@@ -19,7 +19,7 @@ El diagrama ilustra la arquitectura híbrida de BYOC Logs, destacando cómo se p
 
 *   **Ingesta**: Los registros se recopilan de los Datadog Agents y otras fuentes mediante protocolos estándar.
 *   **Su infraestructura**: La plataforma BYOC Logs se ejecuta completamente dentro de su infraestructura. Procesa y almacena registros en su propio almacenamiento de objetos (Amazon S3, Google Cloud Storage o Azure Blob Storage).
-*   **Datadog SaaS**: La plataforma Datadog es el Control Plane de BYOC Logs. Aloja la Datadog UI y se comunica con BYOC Logs a través de una conexión segura para enviar consultas de registros y recibir resultados.
+*   **Datadog SaaS**: La plataforma de Datadog aloja la Datadog UI y se comunica con BYOC Logs a través de una conexión segura para enviar consultas de registros y recibir resultados.
 
 {{< whatsnext desc="Explore la arquitectura y las capacidades de BYOC Logs:">}}
   {{< nextlink href="/byoc-logs/introduction/architecture/" >}}Arquitectura: comprenda cómo funcionan juntos los componentes de BYOC Logs{{< /nextlink >}}

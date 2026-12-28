@@ -132,6 +132,8 @@ Los roles de acceso mínimo le brindan a su organización un control más granul
 
 De forma predeterminada, cada rol incluye un conjunto fundamental de [permisos restringidos](#restricted-permissions) que no se pueden eliminar porque admiten la funcionalidad principal en todo Datadog. Habilitar los roles de acceso mínimo hace que estos permisos se puedan eliminar de los roles personalizados en toda su organización. Los usuarios con solo un rol de acceso mínimo pueden experimentar una funcionalidad limitada o errores inesperados en ciertas páginas de Datadog.
 
+<div class="alert alert-danger">Si utiliza <code>default_permissions_opt_out</code> en <a href="https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/role">recursos de rol de Terraform</a> o automatización basada en API, agregue explícitamente todos los permisos requeridos a la configuración de su rol antes de habilitar Minimal Access Roles. Los permisos restringidos que no se asignen explícitamente pueden eliminarse, lo que resultará en una pérdida de acceso no deseada.</div>
+
 Una vez habilitados, los siguientes permisos se pueden eliminar, lo que le permite crear roles restringidos para flujos de trabajo especializados:
 
 | Permiso | Identificador |
@@ -145,8 +147,6 @@ Una vez habilitados, los siguientes permisos se pueden eliminar, lo que le permi
 | Escritura del perfil propio del usuario | `user_self_profile_write` |
 | Lectura de la configuración de análisis estático | `static_analysis_settings_read` |
 | Lectura de la biblioteca de Vulnerability Management de Application Security Management | `appsec_vm_library_read` |
-
-Si utiliza `default_permissions_opt_out` en [recursos de rol de Terraform][6] o llamadas directas a la API, actualice su automatización para tener en cuenta estos permisos adicionales antes de habilitar los roles de acceso mínimo.
 
 ## Listar permisos {#permissions-list}
 
@@ -168,4 +168,3 @@ Cada rol administrado hereda todos los permisos de los roles con menos privilegi
 [3]: /es/api/latest/roles/#list-permissions
 [4]: /es/api/latest/roles/#create-role
 [5]: /es/api/latest/roles/#update-a-role
-[6]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/role

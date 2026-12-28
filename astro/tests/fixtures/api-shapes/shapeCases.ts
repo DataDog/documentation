@@ -423,11 +423,16 @@ export const SHAPE_CASES: ShapeCase[] = [
   {
     classId: "operation-deprecated",
     operation: "delete-a-salesforce-incident-template",
-    fragment: { sections: ["heading"] },
+    fragment: { sections: ["heading", "overview"] },
   },
   {
     classId: "operation-unstable",
     operation: "delete-jira-issue-template",
+    fragment: { sections: ["overview"] },
+  },
+  {
+    classId: "operation-deprecated-unstable",
+    operation: "get-slo-report-status",
     fragment: { sections: ["overview"] },
   },
   {

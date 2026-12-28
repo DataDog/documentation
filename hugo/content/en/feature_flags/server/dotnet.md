@@ -232,6 +232,10 @@ Console.WriteLine($"Error Message: {details.ErrorMessage}");
 
 Flag details help you debug evaluation behavior and understand why a user received a given value.
 
+## Record exposures in your own data store
+
+Use `ExposureHook` from `Datadog.FeatureFlags.OpenFeature` to record exposures in your own logs, data warehouse, or analytics pipeline. It calls your code after each flag evaluation with the same exposure decision that the provider uses for Datadog. To stop sending exposures to Datadog, set `DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false`. See [Record Feature Flag Exposures in Your Own Data Store][13] for minimum SDK requirements and other details.
+
 ## Waiting for provider initialization
 
 With non-blocking registration, evaluations return default values until the first flag configuration is received. Event handlers can report provider life cycle changes:
@@ -397,3 +401,4 @@ var enabled = client.GetBooleanValueAsync("flag-key", false, context);
 
 [11]: /feature_flags/concepts/configuration_sources/#migrate-an-existing-remote-configuration-setup
 [12]: /feature_flags/guide/server_evaluation_events/
+[13]: /feature_flags/guide/record_exposures_in_your_own_data_store/

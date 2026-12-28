@@ -38,7 +38,7 @@ Common alternatives include:
   - [Funnels in the RUM Session Explorer][30] or funnel widgets based on RUM events
   - Widgets that track user activity, such as button clicks or pageviews
   - Custom metrics or actions that measure flow volume, time to completion, or completed journeys
-  - [Custom vitals][31] that represent key technical steps, which RUM operations can represent within a journey
+  - [Custom vitals][31] that represent key technical steps, which Critical Operations can represent within a journey
 - **Synthetic Monitoring & Testing**: Multiple tests that cover the same flow but are not organized into a journey's test suite
 - **[Product Analytics][22]**: Funnels, journey paths, or other visualizations that track behavior across an end-to-end flow
 
@@ -51,7 +51,7 @@ Review the [Journey Monitoring prerequisites][1]. Journey Monitoring requires an
 Different configuration steps require different products:
 
 - Defining a journey with action or view events requires RUM and Product Analytics Preview, trial, or paid access.
-- Adding RUM operation data requires an active trial or paid subscription to [RUM without Limits&trade;][4].
+- Adding Critical Operations data requires an active trial or paid subscription to [RUM without Limits&trade;][4].
 - Adding Synthetic coverage requires an active trial or paid subscription to [Synthetic Browser Tests][12] or [Synthetic Mobile Tests][13].
 
 ### Permissions and roles
@@ -83,7 +83,7 @@ Follow these guidelines to keep each journey focused:
 
 **Do not:**
 
-- Create a journey for a single, short interaction. Use a RUM operation instead.
+- Create a journey for a single, short interaction. Use Critical Operations instead.
 - Combine several distinct user flows in one journey.
 - Create duplicate journeys that differ only by an attribute value, such as country.
 
@@ -157,19 +157,19 @@ Tags and team ownership help teams find relevant journeys and filter the [journe
 
 With only Synthetic Monitoring & Testing, test suites appear automatically as journeys. Create another test suite to add a journey.
 
-## Step 2: Add RUM operations
+## Step 2: Add Critical Operations
 
-RUM operations measure the availability and latency of critical actions in the journey. Use them to investigate whether technical performance contributes to user drop-off.
+Critical operations measure the availability and latency of critical actions in the journey. Use them to investigate whether technical performance contributes to user drop-off.
 
 SLOs on linked operations contribute to [journey status][6].
 
 ### Review matching operations
 
-Datadog uses time correlation to identify existing RUM operations that may be part of the journey. These operations appear as **Matching** in the details report.
+Datadog uses time correlation to identify existing operations that may be part of the journey. These operations appear as **Matching** in the details report.
 
 Link an operation only if users encounter it while completing the journey.
 
-{{< img src="journey_monitoring/journey-monitoring-matching-operations.png" alt="The Journey Monitoring details report showing time-based matching RUM operations with executions, success rate, latency, and SLO creation options." style="width:100%;" >}}
+{{< img src="journey_monitoring/journey-monitoring-matching-operations.png" alt="The Journey Monitoring details report showing time-based matching operations with executions, success rate, latency, and SLO creation options." style="width:100%;" >}}
 
 ### Create operations
 
@@ -192,7 +192,7 @@ Linking an operation:
 
 ### Manage operation SLOs
 
-Each linked operation requires at least one SLO for Datadog to evaluate its contribution to the journey. An operation can have availability SLOs, latency SLOs, or both. For guidance, see [Best practices for creating SLOs on RUM operations][11].
+Each linked operation requires at least one SLO for Datadog to evaluate its contribution to the journey. An operation can have availability SLOs, latency SLOs, or both. For guidance, see [Best practices for creating SLOs on Critical Operations][11].
 
 <div class="alert alert-tip">
 Start with the operation that has the greatest effect on journey conversion. Add more operations as needed.
@@ -244,7 +244,7 @@ After you configure a journey, verify that:
 - Its start and end events represent the intended user flow.
 - Its KPIs align with expected traffic and user behavior.
 - Its variants represent distinct expected paths.
-- Each linked RUM operation represents a critical action and has at least one SLO.
+- Each linked operation represents a critical action and has at least one SLO.
 - Its test suite contains tests that cover critical paths.
 - Its tags and team ownership help users find the journey in the catalog.
 
@@ -259,12 +259,12 @@ After you change a journey's start or end events, review its variants, matching 
 [1]: /journey_monitoring/#prerequisites
 [2]: /journey_monitoring/suggested_journeys/
 [3]: /journey_monitoring/variants/
-[4]: /real_user_monitoring/rum_without_limits/
+[4]: /real_user_monitoring/
 [5]: /journey_monitoring/details_report/
 [6]: /journey_monitoring/status/
-[8]: /real_user_monitoring/operations_monitoring/?tab=browser#create-operations-from-datadog
+[8]: /real_user_monitoring/track_critical_operations/?tab=browser#create-operations-from-datadog
 [9]: /api/latest/rum-operations/
-[10]: /real_user_monitoring/operations_monitoring/?tab=browser#create-operations-with-the-sdk-apis
+[10]: /real_user_monitoring/track_critical_operations/?tab=browser#create-operations-with-the-sdk-apis
 [11]: /real_user_monitoring/guide/best-practices-for-creating-slos-on-operations/
 [12]: /synthetics/browser_tests/
 [13]: /synthetics/mobile_app_testing/
@@ -274,7 +274,7 @@ After you change a journey's start or end events, review its variants, matching 
 [17]: /journey_monitoring/details_report/#synthetic-monitoring--testing
 [18]: https://www.datadoghq.com/blog/bits-testing-test-coverage/
 [20]: /journey_monitoring/overview/#journey-catalog
-[21]: /real_user_monitoring/operations_monitoring/
+[21]: /real_user_monitoring/track_critical_operations/
 [22]: /product_analytics/
 [24]: /journey_monitoring/configuring_journeys/#step-3-add-synthetic-test-coverage
 [25]: /service_level_objectives/
@@ -282,6 +282,6 @@ After you change a journey's start or end events, review its variants, matching 
 [27]: /product_analytics/charts/funnel_analysis/
 [28]: /journey_monitoring/#rum-and-product-analytics
 [29]: /journey_monitoring/#synthetics-only
-[30]: /real_user_monitoring/explorer/visualize/#funnels
-[31]: /real_user_monitoring/application_monitoring/browser/monitoring_page_performance/#measure-component-level-performance-with-custom-vitals
+[30]: /real_user_monitoring/investigate_problems/explore_retained_data/visualize/#funnels
+[31]: /real_user_monitoring/setup/enable_rum/track_ui_latency/?platform=browser#measure-component-level-performance-with-custom-vitals
 [32]: /mcp_server/tools/#create_rum_operation

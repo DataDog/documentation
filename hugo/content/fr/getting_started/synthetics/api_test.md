@@ -45,14 +45,14 @@ Les exemples ci-dessous montrent comment créer un [test HTTP][3], un sous-type 
    - **Créer un test à partir d'un modèle** :
 
       1. Survolez l'un des modèles pré-remplis et cliquez sur {{< ui >}}View Template{{< /ui >}}. Cela ouvre un panneau latéral affichant des informations de configuration pré-remplies, notamment : Détails du test, Détails de la requête, Assertions, Conditions d'alerte et Paramètres du monitor.
-      2. Cliquez sur {{< ui >}}+Create Test{{< /ui >}} pour ouvrir la page {{< ui >}}Define Request{{< /ui >}}, où vous pouvez examiner et modifier les options de configuration pré-remplies. Les champs présentés sont identiques à ceux disponibles lors de la création d'un test à partir de zéro.
+      2. Cliquez sur {{< ui >}}\+ Create Test{{< /ui >}} pour ouvrir la page {{< ui >}}Define Request{{< /ui >}}, où vous pouvez examiner et modifier les options de configuration pré-remplies. Les champs présentés sont identiques à ceux disponibles lors de la création d'un test à partir de zéro.
       3. Cliquez sur {{< ui >}}Save Details{{< /ui >}} pour soumettre votre test d'API.<br /><br>
 
         {{< img src="getting_started/synthetics/synthetics_templates_api_video.mp4" alt="Vidéo de la page d'accueil des tests d'API Synthetics avec des modèles" video="true" >}}
 
    - **Créer un test à partir de zéro** :
 
-      1. Pour créer un test à partir de zéro, cliquez sur le modèle {{< ui >}}+ Start from scratch{{< /ui >}}, puis sélectionnez le type de requête `HTTP`.
+      1. Pour créer un test à partir de zéro, cliquez sur le modèle {{< ui >}}\+ Start from scratch{{< /ui >}}, puis sélectionnez le type de requête `HTTP`.
 
       2. Ajoutez l'URL de l'endpoint que vous souhaitez surveiller. Si vous ne savez pas par où commencer, vous pouvez utiliser `https://www.shopist.io/`, une application web de commerce électronique de test. Si vous utilisez l'URL de test Shopist, le nom de votre test est automatiquement renseigné en tant que `Test on shopist.io`.  
 
@@ -66,13 +66,13 @@ Les exemples ci-dessous montrent comment créer un [test HTTP][3], un sous-type 
 
          {{< img src="getting_started/synthetics/api-test-config-4.png" alt="Configuration de test d'API" style="width:90%;">}}
 
-      6. Click {{< ui >}}Create Test{{< /ui >}} to submit your API test.
+      6. Click {{< ui >}}Save Test{{< /ui >}} to submit your API test.
 
 ### Définissez des assertions {#define-assertions}
 
 Cliquez sur {{< ui >}}Send{{< /ui >}} pour remplir automatiquement les assertions de base concernant la réponse de votre endpoint. Les assertions définissent ce qu'est une exécution de test réussie.
 
-Ici, trois assertions par défaut sont ajoutées après l'exécution de l'exemple de test :
+Ici, trois assertions par défaut sont ajoutées après l'exécution de l'exemple de test :
 
 {{< img src="getting_started/synthetics/assertions-example-2.png" alt="Assertions par défaut" style="width:100%;">}}
 
@@ -96,7 +96,7 @@ Vous pouvez non seulement planifier l'exécution de votre test Synthetic, mais �
 
 Vous pouvez définir des conditions d'alerte afin de veiller à ce que votre test n'échoue pas en cas d'erreur réseau isolée. Ainsi, vous recevez uniquement des alertes lorsque votre endpoint rencontre un réel problème.
 
-Vous pouvez spécifier le nombre d'échecs consécutifs avant qu'un emplacement ne soit considéré comme défaillant :
+Vous pouvez spécifier le nombre d'échecs consécutifs avant qu'un emplacement ne soit considéré comme défaillant :
 
 ```text
 Retry test 2 times after 300 ms in case of failure
@@ -146,7 +146,7 @@ L'exemple de test ci-dessous démontre la création d'un test API à plusieurs �
 - Obtention d'un produit
 - Ajout du produit au panier
 
-Si vous ne savez pas quels endpoints d'API utiliser pour créer votre test API à plusieurs étapes, utilisez les exemples d'endpoint ci-dessous : 
+Si vous ne savez pas quels endpoints d'API utiliser pour créer votre test API à plusieurs étapes, utilisez les exemples d'endpoint ci-dessous : 
 
 Pour créer un nouveau test API à plusieurs étapes, cliquez sur {{< ui >}}New Test{{< /ui >}} > [{{< ui >}}Multistep API test{{< /ui >}}][12]. Ajoutez un nom de test tel que `Add product to cart`, incluez des tags et sélectionnez des emplacements. 
 
@@ -172,7 +172,7 @@ Pour créer un nouveau test API à plusieurs étapes, cliquez sur {{< ui >}}New 
    {{< img src="getting_started/synthetics/multistep-test-extract-variables.png" alt="Variable extraite du contenu de la réponse" style="width:100%;" >}}
 
 8. Cliquez sur {{< ui >}}Save Variable{{< /ui >}}.
-9. Une fois la création de cette étape de test terminée, cliquez sur {{< ui >}}Save Step{{< /ui >}}.
+9. Une fois cette étape de test créée, cliquez sur {{< ui >}}Save Step{{< /ui >}}.
 
 ### Obtenir un produit {#get-a-product}
    
@@ -188,7 +188,7 @@ Pour créer un nouveau test API à plusieurs étapes, cliquez sur {{< ui >}}New 
     - Cliquez sur l'onglet {{< ui >}}Response Body{{< /ui >}}.
     - Cliquez sur la clé `$oid` de n'importe quel produit pour générer un chemin JSON tel que `$[0].id['$oid']`.
 8. Cliquez sur {{< ui >}}Save Variable{{< /ui >}}.
-9. Une fois la création de cette étape de test terminée, cliquez sur {{< ui >}}Save Step{{< /ui >}}.
+9. Une fois cette étape de test créée, cliquez sur {{< ui >}}Save Step{{< /ui >}}.
 
 ### Ajouter le produit au panier {#add-product-to-cart}
 

@@ -7,13 +7,13 @@ further_reading:
   text: Reference Tables와 Observability Pipelines를 사용하여 로그에 동적으로 업데이트되는 컨텍스트 추가
 - link: https://www.datadoghq.com/blog/otel-ai-observability-pipelines-clickhouse/
   tag: 블로그
-  text: Observability Pipelines를 사용하여 AI 앱의 OTel 데이터를 ClickHouse 및 Datadog으로 라우팅
+  text: Observability Pipelines를 사용하여 AI 앱의 OTel 데이터를 ClickHouse 및 Datadog으로 라우팅하기
 - link: https://www.datadoghq.com/blog/observability-pipelines-servicenow-cmdb-enrichment
   tag: 블로그
   text: SIEM 또는 로깅 도구로 라우팅하기 전에 ServiceNow CMDB 컨텍스트로 로그 보강
 products:
 - icon: logs
-  name: 로그
+  name: Logs
   url: /observability_pipelines/configuration/?tab=logs#pipeline-types
 title: Enrichment Table 프로세서
 ---
@@ -79,8 +79,8 @@ Datadog의 Snowflake 통합 문서에서 Snowflake용 Reference Tables를 설정
 
 Enrichment Table 프로세서를 설정하려면 다음 단계를 따르세요.
 
-1. {{< ui >}}Add enrichment{{< /ui >}}를 클릭합니다.
-1. {{< ui >}}filter query{{< /ui >}}를 정의합니다. 자세한 내용은 [로그 검색 구문][8]을 참조하세요.
+1. 을 클릭합니다{{< ui >}}Add enrichment{{< /ui >}}.
+1. {{< ui >}}filter query{{< /ui >}}를 정의합니다. 자세한 내용은 [Logs Search Syntax][8]을 참조하세요.
    - 필터와 일치하는 로그만 프로세서를 통해 전송됩니다.
    - 모든 로그는 필터 쿼리와 일치하는지 여부에 관계없이 파이프라인의 다음 단계로 전송됩니다.
 1. {{< ui >}}Set lookup mapping{{< /ui >}} 섹션에서 사용할 조회 데이터셋 유형을 선택합니다.
@@ -141,7 +141,7 @@ Enrichment Table 프로세서를 설정하려면 다음 단계를 따르세요.
   | 536      | Cindy's Couches | Boulder   | Colorado |
   | 235      | Debra's Benches | Las Vegas | Nevada   |
 - `merchant_id`는 소스 속성으로, `merchant_info`는 대상 속성으로 사용됩니다.
-프로세서가 소스 속성의 값을 찾는 데 사용하는 열 이름은 - `merch_id`로 설정됩니다. **참고**: 소스 속성 값이 열 이름과 일치하지 않아도 됩니다.
+- `merch_id` 설정됩니다. **참고**: 소스 속성 값이 열 이름과 일치하지 않아도 됩니다.
 
 보강 프로세서가 `"merchant_id":"536"`를 포함한 로그를 수신하는 경우 다음과 같이 처리합니다.
 
@@ -285,11 +285,11 @@ Datadog은 카디널리티가 높은(10분 시간 프레임 내에 10,000개 이
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /ko/reference_tables/?tab=cloudstorage
-[2]: /ko/integrations/salesforce/#optional-enable-ingestion-of-reference-tables
-[3]: /ko/integrations/snowflake-web/#reference-tables
+[2]: /ko/reference_tables/?tab=integrations#salesforce
+[3]: /ko/reference_tables/?tab=integrations#snowflake
 [4]: https://docs.datadoghq.com/ko/reference_tables/?tab=cloudstorage#reference-table-limits
 [5]: /ko/help/
-[6]: /ko/integrations/databricks/?tab=useaserviceprincipalforoauth#reference-table-configuration
-[7]: /ko/integrations/guide/servicenow-cmdb-enrichment-setup/#reference-tables
+[6]: /ko/reference_tables/?tab=integrations#databricks
+[7]: /ko/reference_tables/?tab=integrations#servicenow
 [8]: /ko/observability_pipelines/search_syntax/logs/
 [9]: /ko/observability_pipelines/sources/splunk_hec/?tab=secretsmanagement

@@ -13,8 +13,6 @@ further_reading:
   text: "Agent Observability"
 ---
 
-<div class="alert alert-info">Custom AI gateway allocation is in Preview.</div>
-
 ## Overview
 
 If your teams send LLM requests through a shared AI gateway, the provider bill shows that traffic under a single API key or project. Connect your AI gateway to split that spend across the teams, users, or services that sent the requests, using token usage reported by your gateway.

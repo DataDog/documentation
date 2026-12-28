@@ -85,7 +85,6 @@ Incident search uses the same event-based [search syntax][33] as Logs and Event 
 
 - **Filter by properties**: Use the facet panel on the left to filter by Status, Severity, Time To Repair (hours), and other configured properties.
 - **Export search results**: Export your search results using the Export button at the top of the incident list.
-- **Save views**: Save your frequently used search queries and filters for quick access.
 
 ### Mobile access
 

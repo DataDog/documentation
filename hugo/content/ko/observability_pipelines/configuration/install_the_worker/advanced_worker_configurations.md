@@ -6,14 +6,14 @@ description: Worker 부트스트랩 옵션 및 기타 구성 옵션에 대해 �
 disable_toc: false
 further_reading:
 - link: /observability_pipelines/sensitive_data_redaction/
-  tag: 설명서
+  tag: Documentation
   text: Observability Pipelines를 사용한 데이터 마스킹
 - link: /observability_pipelines/configuration/update_existing_pipelines/
-  tag: 설명서
+  tag: Documentation
   text: 기존 파이프라인 업데이트
 title: 고급 Worker 구성
 ---
-## 개요 {#overview}
+## Overview {#overview}
 
 이 문서는 Observability Pipelines Worker를 위한 [부트스트래핑](#bootstrap-options), [기타 Worker 구성 옵션](#other-worker-configuration-options), 그리고 [상태 확인 엔드포인트와 활성 및 준비 상태 프로브를 활성화](#enable-the-health-check-endpoint-and-the-liveness-and-readiness-probes)하는 방법을 설명합니다.
 
@@ -75,7 +75,7 @@ OPW가 실행되는 동안 해당 위치의 파일을 수정하면 부정적인 
 : **참고**:
 : <li style="list-style-type: '- '">이 옵션은 Observability Pipelines Worker 2.1 이상에서 사용할 수 있습니다.</li>
 : <li style="list-style-type: '- '">Observability Pipelines Worker는 HAProxy 및 NGINX와 같은 리버스 프록시를 통해 외부 요청을 라우팅할 수 없습니다.</li>
-: <li style="list-style-type: '- '"> <code>DD_PROXY_HTTP(S)</code> 및 <code>HTTP(S)_PROXY</code> 환경 변수는 Worker가 해당 값을 확인할 수 있도록 환경에 미리 내보내져 있어야 합니다. Worker 설치 스크립트 앞에 추가할 수 없습니다.</li>
+: <li style="list-style-type: '- '"> <code>DD_PROXY_HTTP(S)</code> and <code>HTTP(S)_PROXY</code> 환경 변수는 Worker가 해당 값을 확인할 수 있도록 환경에 미리 내보내져 있어야 합니다. Worker 설치 스크립트 앞에 추가할 수 없습니다.</li>
 
 `secret`
 : **파이프라인 환경 변수**: 없음
@@ -100,13 +100,23 @@ OPW가 실행되는 동안 해당 위치의 파일을 수정하면 부정적인 
 
 ## 기타 Worker 구성 옵션 {#other-worker-configuration-options}
 
+### 호스트 이름 지정 {#assign-a-hostname}
+
 `VECTOR_HOSTNAME` 환경 변수를 사용하여 고유한 호스트 이름을 할당하고 Worker를 식별하세요.
+
+### 정상 종료 시간 제한 설정 {#set-the-graceful-shutdown-time-limit}
+
+`DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` 환경 변수를 사용하여 Worker가 정상 종료 중에 구성 요소를 중지하기 전에 버퍼링된 이벤트를 얼마나 오래 비우려고 시도할지 설정합니다. 기본값은 60초입니다. 자세한 내용은 [정상 종료 및 비우기][14]를 참조하세요.
+
+**참고**: `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` 환경 변수는 Worker 버전 2.19.0 이상에서 사용할 수 있습니다.
+
+Kubernetes에서 Helm 차트를 사용하는 경우 대신 `terminationGracePeriodSeconds` 항목을 설정하세요. 차트는 `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` 값을 해당 값보다 10초 짧게 설정합니다. 자세한 내용은 [종료 시간 제한 설정][15]을 참조하세요.
 
 ## 상태 확인 엔드포인트와 활성 및 준비 상태 프로브 활성화 {#enable-the-health-check-endpoint-and-the-liveness-and-readiness-probes}
 
-Worker가 정상적으로 실행 중인지 확인하기 위해 `/health` 엔드포인트로 로드 밸런서의 상태 확인을 구성하세요. Worker 앞에 로드 밸런서를 설정하는 방법에 대한 자세한 권장 사항은 [로드 밸런서 구성][13]을 참조하십시오.
+Worker가 정상적으로 실행 중인지 확인하기 위해 `/health` 엔드포인트로 로드 밸런서의 상태 확인을 구성하세요. Worker 앞에 로드 밸런서를 설정하는 방법에 대한 자세한 권장 사항은 [로드 밸런서 구성][13]을 참조하세요.
 
-Kubernetes의 경우, 활성 및 준비 상태 프로브는 [Helm 차트][9]와 [values.yaml][10] 파일에서 기본적으로 활성화되어 있습니다. 이러한 프로브는 `/health` 엔드포인트 대신 Worker API 포트의 TCP 소켓을 검사합니다.
+Kubernetes의 경우, 활성 및 준비 상태 프로브는 [Helm 차트][9]와 [values.yaml][10] 파일에서 기본적으로 활성화되어 있습니다. 이 프로브는 `/health` 엔드포인트 대신 Worker API 포트의 TCP 소켓을 확인합니다.
 
 VM 기반 설치와 같은 다른 설치의 경우, `DD_OP_API_ENABLED`를`true`로 설정하고 `DD_OP_API_ADDRESS`를 `0.0.0.0:8686`으로 설정하여 `/health` 엔드포인트를 노출하세요. 구성 예시:
 
@@ -133,3 +143,5 @@ api:
 [11]: /ko/remote_configuration/#security-considerations
 [12]: /ko/observability_pipelines/configuration/secrets_management/
 [13]: /ko/observability_pipelines/scaling_and_performance/best_practices_for_scaling_observability_pipelines/#load-balancer-configurations
+[14]: /ko/observability_pipelines/scaling_and_performance/buffering_and_backpressure/#graceful-shutdown-and-draining
+[15]: /ko/observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes/#set-the-shutdown-time-limit

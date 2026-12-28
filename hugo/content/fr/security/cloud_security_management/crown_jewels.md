@@ -16,6 +16,9 @@ further_reading:
 - link: https://www.datadoghq.com/blog/cisa-bod-26-04-vulnerability-prioritization/
   tag: Blog
   text: Comment la directive BOD 26-04 de la CISA modifie la priorisation des vulnérabilités
+- link: https://www.datadoghq.com/blog/prioritize-security-findings-crown-jewels/
+  tag: Blog
+  text: Prioriser les résultats de sécurité avec Datadog Crown Jewels
 title: Crown Jewels
 ---
 ## Présentation {#overview}
@@ -50,12 +53,11 @@ Si une source de télémétrie pour un type de signal est manquante et que Datad
 | Champs sensibles dans les logs | Sensitive Data Scanner sur les logs | Un service avec des numéros de carte de crédit, des e-mails ou des identifiants détectés dans les événements de log |
 | Noms de colonnes sensibles | Sensitive Data Scanner sur APM | Une base de données avec des colonnes nommées `password`, `ssn`, `email`, etc. |
 | Données sensibles au repos | Agentless Scanning + Sensitive Data Scanner | Un bucket S3 contenant des PII, des identifiants ou tout autre contenu sensible |
-| Dépendances entrantes d’un service | Carte des services APM | Un service dont dépendent de nombreux autres services et qui possède lui-même de nombreuses dépendances a un rayon d’impact important s’il est compromis |
-| Données sensibles dans le trafic API | App and API Protection | Un service exposant des endpoints avec des données sensibles comme des PII |
+| Fan-in des dépendances d'un service | Carte des services APM | Un service présentant un fort fan-in et de nombreuses dépendances a un rayon d'impact majeur s'il est compromis |
 
 ## Utilisez la liste pour filtrer les résultats {#use-the-list-to-filter-findings}
 
-Le modèle de données de sécurité de Datadog propage le tag `@risk.is_crown_jewel:true` à chaque résultat lié à une ressource figurant sur la liste des joyaux de la couronne. Tous les éléments suivants sont des résultats concernant des joyaux de la couronne :
+Le modèle de données de sécurité de Datadog propage le tag `@risk.is_crown_jewel:true` à chaque résultat lié à une ressource figurant sur la liste des Crown Jewels. Tous les éléments suivants sont des résultats liés aux Crown Jewels :
 
 - Une mauvaise configuration sur une machine virtuelle attachée à un service Crown Jewels
 - Une vulnérabilité dans une image de conteneur utilisée par un service Crown Jewels

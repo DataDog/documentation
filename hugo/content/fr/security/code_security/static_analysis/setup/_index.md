@@ -36,7 +36,7 @@ Vous pouvez exécuter Datadog Static Code Analysis (SAST) directement sur l'infr
 
 Pour commencer, accédez à la [{{< ui >}}Code Security{{< /ui >}} page][1].
 
-### Analyser dans les pipelines CI {#scan-in-ci-pipelines}
+### Analyse dans les pipelines CI {#scan-in-ci-pipelines}
 Datadog Static Code Analysis s'exécute dans vos pipelines CI à l'aide de la [`datadog-ci` CLI][8].
 
 Configurez d'abord vos clés d'API et d'application Datadog. Ajoutez `DD_APP_KEY` et `DD_API_KEY` en tant que secrets. Veuillez vous assurer que votre clé d'application Datadog dispose du périmètre `code_analysis_read`.
@@ -60,7 +60,7 @@ Lors de l'installation d'une application GitHub, les autorisations suivantes son
 
 - `Content: Read`, ce qui vous permet de voir les extraits de code affichés dans Datadog
 - `Pull Request: Read & Write`, ce qui permet à Datadog d'ajouter des commentaires sur les violations directement dans vos demandes de tirage à l'aide de [commentaires sur les demandes de tirage][3], ainsi que d'ouvrir des demandes de tirage pour [corriger les vulnérabilités][4]
-- `Checks: Read & Write`, ce qui vous permet de créer des vérifications sur les violations SAST pour bloquer les demandes de tirage
+- `Checks: Read & Write`, ce qui vous permet de créer des checks sur les violations SAST pour bloquer les demandes de tirage
 
 [1]: /fr/integrations/github/#link-a-repository-in-your-organization-or-personal-account
 [2]: /fr/integrations/guide/source-code-integration
@@ -77,7 +77,7 @@ Consultez les [instructions de configuration du code source GitLab][1] pour conn
 {{% /tab %}}
 {{% tab "Azure DevOps" %}}
 
-**Remarque :** Vos intégrations Azure DevOps doivent être connectées à un locataire Microsoft Entra. Azure DevOps Server **n'est pas** pris en charge.
+**Remarque :** Vos intégrations Azure DevOps doivent être connectées à un locataire Microsoft Entra. Azure DevOps Server **n'est pas** pris en charge.
 
 Consultez les [instructions de configuration du code source Azure][4] pour connecter des dépôts Azure DevOps à Datadog.
 
@@ -107,20 +107,20 @@ Vous **devez** exécuter une analyse de votre dépôt sur la branche par défaut
 
 Par défaut, l'analyse de code statique (SAST) de Datadog analyse vos dépôts avec les [ensembles de règles par défaut de Datadog][6] pour chaque langage de programmation. Vous pouvez personnaliser les ensembles de règles ou les règles qui s'exécutent, ainsi que d'autres paramètres, dans Datadog ou dans un fichier `code-security.datadog.yaml`. Pour obtenir la référence complète de la configuration, consultez [Configuration de l'analyse de code statique (SAST)][27].
 
-## Liez les résultats aux services et équipes Datadog {#link-findings-to-datadog-services-and-teams}
+## Liez les résultats aux services et Datadog Teams {#link-findings-to-datadog-services-and-teams}
 
 {{% security-products/link-findings-to-datadog-services-and-teams %}}
 
 
 ## Analyse différentielle {#diff-aware-scanning}
 
-L'analyse différentielle permet à l'analyseur statique de Datadog de n'analyser que les fichiers modifiés par un commit dans une branche de fonctionnalité. Elle accélère considérablement le temps d'analyse en évitant d'exécuter l'analyse sur chaque fichier du dépôt à chaque scan. Pour activer l'analyse différentielle dans votre pipeline CI, suivez ces étapes :
+L'analyse différentielle permet à l'analyseur statique de Datadog de n'analyser que les fichiers modifiés par un commit dans une branche de fonctionnalité. Elle accélère considérablement le temps d'analyse en évitant d'exécuter l'analyse sur chaque fichier du dépôt à chaque scan. Pour activer l'analyse différentielle dans votre pipeline CI, suivez ces étapes :
 
 1. Assurez-vous que vos variables `DD_APP_KEY`, `DD_SITE` et `DD_API_KEY` sont définies dans votre pipeline CI.
 2. Ajoutez un appel à `datadog-ci git-metadata upload` avant d'invoquer l'analyseur statique. Cette commande garantit que les métadonnées Git sont disponibles pour le backend Datadog. Les métadonnées Git sont nécessaires pour calculer le nombre de fichiers à analyser.
 3. Assurez-vous que le datadog-static-analyzer est invoqué avec l'indicateur `--diff-aware`.
 
-Exemple de séquence de commandes (ces commandes doivent être invoquées dans votre dépôt Git) :
+Exemple de séquence de commandes (ces commandes doivent être invoquées dans votre dépôt Git) :
 
 ```bash
 datadog-ci git-metadata upload
@@ -128,7 +128,7 @@ datadog-ci git-metadata upload
 datadog-static-analyzer -i /path/to/directory -g -o sarif.json -f sarif –-diff-aware <...other-options...>
 ```
 
-**Remarque :** Lorsqu'une analyse différentielle ne peut pas être effectuée, le répertoire entier est analysé.
+**Remarque :** Lorsqu'une analyse différentielle ne peut pas être effectuée, le répertoire entier est analysé.
 
 ## Téléverser les résultats d'analyse statique tiers vers Datadog {#upload-third-party-static-analysis-results-to-datadog}
 
@@ -138,11 +138,11 @@ datadog-static-analyzer -i /path/to/directory -g -o sarif.json -f sarif –-diff
 
 Vous pouvez envoyer les résultats d'outils d'analyse statique tiers à Datadog, à condition qu'ils soient au format interopérable [Static Analysis Results Interchange Format (SARIF) Format][2]. Node.js version 14 ou ultérieure est requis.
 
-Pour importer un rapport SARIF, procédez comme suit :
+Pour importer un rapport SARIF, procédez comme suit :
 
 1. Assurez-vous que les variables [`DD_API_KEY` et `DD_APP_KEY` sont définies][4].
 2. Optionnellement, définissez une [`DD_SITE` variable][7] (la valeur par défaut est `datadoghq.com`).
-3. Installez l'utilitaire `datadog-ci` :
+3. Installez l'utilitaire `datadog-ci` :
 
    ```bash
    npm install -g @datadog/datadog-ci
@@ -262,13 +262,13 @@ Lors de l'ingestion de fichiers SARIF, Datadog mappe les sévérités SARIF vers
 
 Datadog conserve les résultats conformément à nos [Périodes de conservation des données](https://docs.datadoghq.com/fr/data_security/data_retention_periods/) . Datadog ne stocke ni ne conserve le code source des clients .
 
-## <!-- Lectures complémentaires
+## <!-- Pour aller plus loin
 
 {{< partial name="whats-next/whats-next.html" >}} -->
 
 [1]: https://app.datadoghq.com/security/configuration/code-security/setup
 [2]: https://www.oasis-open.org/committees/tc_home.php?wg_abbrev=sarif
-[3]: /fr/ide_plugins/idea/#static-analysis
+[3]: /fr/ide_plugins/idea/code_security/
 [4]: /fr/account_management/api-app-keys/
 [6]: /fr/security/code_security/static_analysis/static_analysis_rules
 [7]: /fr/getting_started/site/

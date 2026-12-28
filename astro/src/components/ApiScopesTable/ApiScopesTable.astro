@@ -4,7 +4,9 @@
 //
 // Endpoint pages link to `/api/latest/scopes/#<tag anchor>`. Each anchor is an
 // empty span placed before its heading, so a jump lands with the heading in
-// view.
+// view. A group can have several anchors, so the heading links to the first
+// one rather than carrying an id of its own.
+import Heading from "@components/Heading/Heading.astro";
 import styles from "./ApiScopesTable.module.css";
 import { classListFactory } from "@lib/cssUtils/classListFactory";
 import { localizedHref, resolveLocale } from "@lib/i18n/locale";
@@ -14,8 +16,9 @@ import { getScopeGroupsView, type ScopeGroup } from "@lib/api/scopesBuilder";
 interface Props {
   /** Defaults to the groups built from the spec. Passed only by tests. */
   groups?: ScopeGroup[];
-  /** The level of each group's heading. Defaults to 3. */
-  headingLevel?: 2 | 3 | 4 | 5 | 6;
+  /** The level of each group's heading. Defaults to 3. No h6: `Heading`
+   * doesn't link h6. */
+  headingLevel?: 2 | 3 | 4 | 5;
 }
 
 const { groups = getScopeGroupsView(), headingLevel = 3 } = Astro.props;
@@ -32,9 +35,19 @@ const cl = classListFactory(styles);
         {group.anchors.map((anchor) => (
           <span id={anchor} class={cl("api-scopes-table__anchor")} />
         ))}
-        <HeadingTag class={cl("api-scopes-table__heading")}>
-          {group.heading}
-        </HeadingTag>
+        {group.anchors[0] ? (
+          <Heading
+            level={headingLevel}
+            href={`#${group.anchors[0]}`}
+            class={cl("api-scopes-table__heading")}
+          >
+            {group.heading}
+          </Heading>
+        ) : (
+          <HeadingTag class={cl("api-scopes-table__heading")}>
+            {group.heading}
+          </HeadingTag>
+        )}
         <table class={cl("api-scopes-table__table")}>
           <thead>
             <tr>

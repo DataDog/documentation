@@ -258,11 +258,7 @@ API 요청 단계를 생성하려면 {{< ui >}}Create Your First Step{{< /ui >}}
 
 ### 액세스 제한 {#restrict-access}
 
-[사용자 지정 역할][18]을 사용하는 고객은 액세스 제한 기능을 이용할 수 있습니다.
-
-조직 내 역할을 기반으로 다단계 API 테스트에 대한 액세스를 제한할 수 있습니다. 다단계 API 테스트를 생성할 때 사용자 본인 외에 어떤 역할에 테스트 읽기 및 쓰기 권한을 부여할지 선택하세요. 
-
-{{< img src="synthetics/settings/restrict_access_1.png" alt="테스트에 대한 권한 설정" style="width:70%;" >}}
+{{% synthetics_grace_permissions %}}
 
 ## 추가 자료 {#further-reading}
 
@@ -285,6 +281,5 @@ API 요청 단계를 생성하려면 {{< ui >}}Create Your First Step{{< /ui >}}
 [15]: /ko/synthetics/api_tests/grpc_tests?tab=unarycall#test-failure
 [16]: /ko/account_management/rbac/
 [17]: /ko/account_management/rbac#custom-roles
-[18]: /ko/account_management/rbac/#create-a-custom-role
 [19]: /ko/synthetics/api_tests/errors/
 [20]: /ko/synthetics/platform/private_locations/configuration/#advanced-configuration

@@ -5,13 +5,13 @@ further_reading:
 - link: /opentelemetry/
   tag: Documentación
   text: Soporte de OpenTelemetry en Datadog
-title: Asignación de convenciones semánticas de OpenTelemetry a nombres de host
+title: Asignación de convenciones semánticas de OpenTelemetry a nombres de servidor
 ---
 ## Descripción general {#overview}
 
 OpenTelemetry define ciertas convenciones semánticas para atributos de recursos relacionados con nombres de host. Si una carga útil del Protocolo OpenTelemetry (OTLP) para cualquier tipo de señal tiene atributos de recurso de nombre de host conocidos, Datadog respeta estas convenciones e intenta utilizar su valor como nombre de host. El algoritmo de resolución de nombre de host predeterminado está diseñado teniendo en cuenta la compatibilidad con el resto de los productos de Datadog, pero puede anularlo si es necesario.
 
-Este algoritmo se utiliza en la ingesta de OTLP de Datadog, el [Datadog Exporter][3], la [canalización de ingesta de OTLP en el Datadog Agent][2] y el [DDOT Collector][5]. Cuando ejecuta un Collector, el [procesador de detección de recursos][1] agrega los atributos de recurso que necesita el algoritmo. Para obtener orientación por ruta, consulte [Nombre de host y etiquetado][4].
+Este algoritmo se utiliza en la ingesta de OTLP de Datadog, el [Datadog Exporter][3], la [canalización de ingesta de OTLP en el Datadog Agent][2] y el [Agent's Collector][5]. Cuando ejecuta un Collector, el [procesador de detección de recursos][1] agrega los atributos de recurso que necesita el algoritmo. Para obtener orientación por ruta, consulte [Nombre de host y etiquetado][4].
 
 ## Convenciones utilizadas para determinar el nombre de host {#conventions-used-to-determine-the-hostname}
 
@@ -44,7 +44,7 @@ transform:
 
 No olvide agregar el procesador `transform` a sus canalizaciones.
 
-Debido a cómo el backend procesa la deduplicación de nombres de host, es posible que ocasionalmente vea un alias para su host. Si esto le causa problemas, comuníquese con el soporte técnico.
+Debido a cómo el backend procesa la deduplicación de nombres de servidor, es posible que ocasionalmente vea un alias para su servidor. Si esto le causa problemas, comuníquese con el soporte técnico.
 
 ### Convenciones específicas del proveedor de nube {#cloud-provider-specific-conventions}
 
@@ -82,9 +82,9 @@ Para obtener el nombre del clúster, se verifican las siguientes convenciones:
 
 ### `host.id` y `host.name` {#hostid-and-hostname}
 
-Si ninguna de las convenciones anteriores está presente, los atributos de recurso `host.id` y `host.name` se utilizan tal cual para determinar el nombre de host. Primero se verifica `host.id` y luego se verifica `host.name` si `host.id` no estaba configurado.
+Si ninguna de las convenciones anteriores está presente, los atributos de recurso `host.id` y `host.name` se utilizan tal cual para determinar el nombre de host. Se verifica primero `host.id` y luego se verifica `host.name` si `host.id` no se estableció.
 
-**Nota:** La especificación de OpenTelemetry permite que `host.id` y `host.name` tengan valores que podrían no coincidir con los utilizados por otros productos de Datadog en un entorno determinado. Si utiliza varios productos de Datadog para hacer un seguimiento del mismo host, es posible que deba anular el nombre de host usando `datadog.host.name` para garantizar la coherencia.
+**Nota:** La especificación de OpenTelemetry permite que `host.id` y `host.name` tengan valores que podrían no coincidir con los utilizados por otros productos de Datadog en un entorno determinado. Si utiliza varios productos de Datadog para hacer un seguimiento del mismo servidor, es posible que deba anular el nombre de servidor usando `datadog.host.name` para garantizar la coherencia.
 
 ## Procesador de atributos de infraestructura {#infra-attributes-processor}
 
@@ -98,7 +98,7 @@ processors:
    allow_hostname_override: true
 ```
 
-**Nota**: Esta configuración solo está disponible para el Collector de DDOT. 
+**Nota**: Esta configuración solo está disponible para el Agent's Collector. 
 
 ## Lógica de nombre de host de respaldo {#fallback-hostname-logic}
 

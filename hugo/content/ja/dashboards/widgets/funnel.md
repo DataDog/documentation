@@ -5,16 +5,16 @@ description: ファネル分析の可視化を使用して、コンバージョ�
 further_reading:
 - link: https://docs.datadoghq.com/product_analytics/journeys/funnel_analysis/
   tag: ドキュメント
-  text: ファネル分析の詳細
+  text: ファネル分析の詳細はこちら
 - link: https://www.datadoghq.com/blog/reduce-customer-friction-funnel-analysis/
   tag: ブログ
-  text: ファネル分析により、主要なユーザーフローを理解し、最適化する
+  text: ファネル分析を使用して、主要なユーザーフローを理解し、最適化します
 title: ファネルウィジェット
 widget_type: funnel
 ---
-ファネル分析は、エンドツーエンドのユーザージャーニーにおける重要なワークフロー全体のコンバージョン率を追跡し、ボトルネックを特定して対処する上で役立ちます。ファネルウィジェットは、ユーザーのワークフローとエンドツーエンドのユーザージャーニーにおけるコンバージョン率を視覚化します。
+ファネル分析は、主要なワークフロー全体のコンバージョン率を追跡し、エンドツーエンドのユーザージャーニーにおけるボトルネックを特定して対処するのに役立ちます。ファネルウィジェットは、ユーザーワークフローおよびエンドツーエンドのユーザージャーニー全体のコンバージョン率を可視化します。
 
-{{< img src="dashboards/widgets/funnel/funnel.png" alt="e コマースサイトにおけるユーザーのドロップオフ率を視覚化するファネルウィジェット" >}}
+{{< img src="dashboards/widgets/funnel/funnel.png" alt="E コマースサイトにおけるユーザーの離脱率を可視化するファネルウィジェット" >}}
 
 ## セットアップ {#setup}
 
@@ -22,28 +22,28 @@ widget_type: funnel
 
 ### 構成 {#configuration}
 
-1. グラフ化するデータを選択します。
-    * RUM: RUM クエリの構成については、[RUM イベントの検索に関するドキュメント][1] を参照してください。
+1. グラフ化するデータを選択します: 
+    * RUM(リアルユーザーモニタリング): RUM クエリを構成するには、[RUM イベントの検索に関するドキュメント][1]を参照します。
 2. {{< ui >}}View{{< /ui >}} または {{< ui >}}Action{{< /ui >}} を選択し、ドロップダウンメニューからクエリを選択します。
-3. {{< ui >}}\+{{< /ui >}} ボタンをクリックし、ドロップダウンメニューから別のクエリを選択すると、ファネルが表示されます。ファネル分析の視覚化の詳細については、[RUM の視覚化に関するドキュメント][2] を参照してください。
+3. {{< ui >}}\+{{< /ui >}} ボタンをクリックし、ドロップダウンメニューから別のクエリを選択してファネルを可視化します。ファネル分析の可視化の詳細については、[RUM Visualize のドキュメント][2]を参照します。
 
 ### オプション {#options}
 
-#### グローバルタイム {#global-time}
+#### グローバル時間 {#global-time}
 
-スクリーンボードとノートブックの場合にのみ、ウィジェットがカスタムタイムフレームを持つか、グローバルタイムフレームを使用するかを選択します。
+スクリーンボードやノートブックで、ウィジェットにカスタム期間を設定するか、グローバル期間を使用するかを選択します。
 
 ## API {#api}
 
-このウィジェットは、[Dashboards API][3] で使用することができます。[ウィジェット JSON スキーマの定義][4] については、次のテーブルを参照してください。
+このウィジェットは [Dashboards API][3] で使用できます。[ウィジェット JSON スキーマ定義][4]については、以下の表を参照します。
 
 {{< dashboards-widgets-api >}}
 
-## 参考資料 {#further-reading}
+## 詳細情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /ja/real_user_monitoring/explorer/search/
+[1]: /ja/real_user_monitoring/investigate_problems/explore_retained_data/search/
 [2]: /ja/product_analytics/journeys/funnel_analysis
 [3]: /ja/api/latest/dashboards/
 [4]: /ja/dashboards/graphing_json/widget_json/

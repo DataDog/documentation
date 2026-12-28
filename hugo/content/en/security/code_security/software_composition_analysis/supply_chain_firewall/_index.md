@@ -42,7 +42,7 @@ To inspect package manager commands in CI instead of locally, see the [Supply Ch
 Use `go install` if you have Go 1.26 and you want the fastest path to a working CLI.
 
 ```bash
-go install github.com/DataDog/supply-chain-firewall/scfw@latest
+go install github.com/DataDog/supply-chain-firewall/v4/scfw@latest
 ```
 
 This installs the `scfw` binary to `$(go env GOPATH)/bin`. Add that directory to your `PATH` if it isn't already there.

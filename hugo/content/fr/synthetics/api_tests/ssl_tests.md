@@ -31,7 +31,7 @@ title: Tests SSL
 
 Les tests SSL vous permettent de surveiller de manière proactive la validité et l'expiration de vos certificats SSL/TLS afin de garantir des connexions sécurisées entre vos services clés et vos utilisateurs. Si votre certificat est sur le point d'expirer ou est compromis, Datadog vous envoie une alerte avec des détails sur l'échec, vous permettant d'identifier la cause profonde du problème et de le résoudre.
 
-Les tests SSL peuvent être exécutés à partir d'emplacements [gérés](#select-locations) ou d'[emplacements privés][1], selon que vous préférez exécuter le test depuis l'extérieur ou l'intérieur de votre réseau. Les tests SSL peuvent être exécutés selon un planning, à la demande ou directement au sein de vos [pipelines CI/CD][2].
+Les tests SSL peuvent être exécutés à partir d'emplacements [gérés](#select-locations) et d'[emplacements privés][1] selon que vous préférez exécuter le test depuis l'extérieur ou l'intérieur de votre réseau. Les tests SSL peuvent être exécutés selon un planning, à la demande ou directement au sein de vos [pipelines CI/CD][2].
 
 ## Configuration {#configuration}
 
@@ -48,13 +48,13 @@ Vous pouvez créer un test en utilisant l'une des options suivantes :
 
    1. Pour créer un test à partir de zéro, cliquez sur le modèle {{< ui >}}\+ Start from scratch{{< /ui >}}, puis sélectionnez le type de requête SSL.
    1. Indiquez le {{< ui >}}Host{{< /ui >}} et le {{< ui >}}Port{{< /ui >}} sur lesquels exécuter votre test. Le port SSL par défaut est `443`.
-   1. Ajoutez {{< ui >}}Advanced Options{{< /ui >}} (facultatif) à votre test :
-      * {{< ui >}}Accept self-signed certificates{{< /ui >}} : Ignore toute erreur de serveur liée à un certificat auto-signé.
-      * {{< ui >}}Fail on revoked certificate in stapled OCSP{{< /ui >}} : Fait échouer le test si le certificat est signalé comme révoqué par l'agrafage OCSP.
-      * {{< ui >}}Fail on incomplete certificate chain{{< /ui >}} : Désactive la récupération AIA, ce qui entraîne l'échec du test si des certificats intermédiaires sont manquants dans la chaîne de certificats du serveur.
+   1. Ajoutez {{< ui >}}Advanced Options{{< /ui >}} (facultatif) à votre test :
+      * {{< ui >}}Accept self-signed certificates{{< /ui >}} : Ignore toute erreur de serveur liée à un certificat auto-signé.
+      * {{< ui >}}Fail on revoked certificate in stapled OCSP{{< /ui >}} : Fait échouer le test si le certificat est marqué comme révoqué par l'agrafage OCSP.
+      * {{< ui >}}Fail on incomplete certificate chain{{< /ui >}} : Désactive la récupération AIA, ce qui entraîne l'échec du test si des certificats intermédiaires sont manquants dans la chaîne de certificats du serveur.
       * {{< ui >}}Timeout{{< /ui >}} : Spécifiez la durée en secondes avant l'expiration du test.
-      * {{< ui >}}Server Name{{< /ui >}} : Spécifie sur quel serveur vous souhaitez initier la négociation TLS, permettant au serveur de présenter l'un des multiples certificats possibles sur la même adresse IP et le même numéro de port TCP. Par défaut, le paramètre est rempli par la valeur {{< ui >}}Host{{< /ui >}}.
-      * {{< ui >}}Client certificate{{< /ui >}} : Authentifiez-vous via mTLS en important votre certificat client (`.crt`) et la clé privée associée (`.key`) au format `PEM`. 
+      * {{< ui >}}Server Name{{< /ui >}} : Spécifie sur quel serveur vous souhaitez initier la négociation TLS, permettant au serveur de présenter l'un des multiples certificats possibles sur la même adresse IP et le même numéro de port TCP. Par défaut, le paramètre est rempli par la valeur {{< ui >}}Host{{< /ui >}}.
+      * {{< ui >}}Client certificate{{< /ui >}} : Authentifiez-vous via mTLS en téléversant votre certificat client (`.crt`) et la clé privée associée (`.key`) au format `PEM`. 
    
       Vous pouvez utiliser la bibliothèque `openssl` pour convertir vos certificats. Par exemple, convertissez un certificat `PKCS12` en clés privées et certificats au format `PEM`.
 
@@ -65,12 +65,12 @@ Vous pouvez créer un test en utilisant l'une des options suivantes :
 
    1. {{< ui >}}Name{{< /ui >}} votre test SSL.
 
-   1. Ajoutez le tag Environment {{< ui >}}Tags{{< /ui >}} ainsi que tout autre tag à votre test SSL. Vous pouvez ensuite utiliser ces tags pour filtrer vos tests Synthetic sur la [page Synthetic Monitoring & Continuous Testing][3].
+   1. Ajoutez Environment {{< ui >}}Tags{{< /ui >}} ainsi que tout autre tag à votre test SSL. Vous pouvez ensuite utiliser ces tags pour filtrer vos tests Synthetic sur la [page Synthetic Monitoring & Continuous Testing][3].
    1. Cliquez sur {{< ui >}}Test Certificate{{< /ui >}} pour tester la configuration de la requête. Un aperçu de la réponse s'affiche sur le côté droit de votre écran.<br /><br>
 
       {{< img src="synthetics/api_tests/synthetics_ssl_test_cert.png" alt="Définir la requête SSL" style="width:90%;" >}}
 
-   1. Cliquez sur {{< ui >}}Create Test{{< /ui >}} pour soumettre votre test d'API.
+   1. Cliquez sur {{< ui >}}Save Test{{< /ui >}} pour soumettre votre test d'API.
 
    
 
@@ -90,13 +90,13 @@ Les assertions définissent ce qu'est un résultat de test attendu. Après avoir
 | version TLS maximale   | `is less than`, `is less than or equal`, `is`, `is more than`, `is more than or equal` | _Décimal_                  |
 | version TLS minimale   | `is more than`, `is more than or equal`                                                | _Décimal_                  |
 
-Les tests SSL utilisent TLS 1.2 ou TLS 1.3 pour se connecter ; le serveur doit donc prendre en charge au moins l'une de ces versions. L'assertion `minimum TLS version` vérifie la plus basse de ces deux versions acceptées par le serveur. Les tests SSL ne testent pas TLS 1.0 ou TLS 1.1.
+Les tests SSL se connectent via TLS 1.2 ou TLS 1.3 ; le serveur doit donc prendre en charge au moins l'une de ces versions. L'assertion `minimum TLS version` vérifie la plus basse de ces deux versions acceptées par le serveur. Les tests SSL ne testent ni TLS 1.0 ni TLS 1.1.
 
 Vous pouvez créer jusqu'à 20 assertions par test d'API en cliquant sur {{< ui >}}New Assertion{{< /ui >}} ou en cliquant directement sur l'aperçu de la réponse :
 
-{{< img src="synthetics/api_tests/assertions_ssl.png" alt="Définissez les assertions qui détermineront si votre test SSL réussit ou échoue" style="width:90%;" >}}
+{{< img src="synthetics/api_tests/assertions_ssl.png" alt="Définir les assertions qui déterminent la réussite ou l'échec de votre test SSL" style="width:90%;" >}}
 
-Pour effectuer une logique `OR` dans une assertion, utilisez les comparateurs `matches regex` ou `does not match regex` pour définir une regex avec plusieurs valeurs attendues pour le même type d'assertion, comme `(0|100)`. Le résultat du test est positif si la valeur de l'assertion de propriété est 0 ou 100.
+Pour effectuer une logique `OR` dans une assertion, utilisez les comparateurs `matches regex` ou `does not match regex` pour définir une expression régulière avec plusieurs valeurs attendues pour le même type d'assertion, comme `(0|100)`. Le test réussit si la valeur de l'assertion de propriété est 0 ou 100.
 
 Si un test ne contient pas d'assertion sur le corps de la réponse, la charge utile du corps est abandonnée et le temps de réponse associé à la requête est renvoyé, dans la limite du délai d'expiration défini par le Synthetics Worker.
 
@@ -110,7 +110,7 @@ Sélectionnez le {{< ui >}}Locations{{< /ui >}} à partir duquel exécuter votre
 
 ### Spécifiez la fréquence du test {#specify-test-frequency}
 
-Les tests SSL peuvent être exécutés :
+Les tests SSL peuvent être exécutés :
 
 * **Selon un planning** pour garantir que vos certificats SSL/TLS sont toujours valides et qu'une connexion sécurisée est assurée pour les utilisateurs de vos services clés. Sélectionnez la fréquence à laquelle vous souhaitez que Datadog exécute votre test SSL.
 * [**Au sein de vos pipelines CI/CD**][2].
@@ -132,13 +132,13 @@ Pour afficher votre liste de variables, tapez `{{` dans le champ souhaité.
 
 Un test est considéré comme `FAILED` s'il ne satisfait pas une ou plusieurs assertions ou si la requête a échoué prématurément. Dans certains cas, le test peut échouer sans tester les assertions par rapport à l'endpoint.
 
-Pour obtenir une liste complète des codes d'erreur SSL, consultez [Erreurs de test d'API][10].
+Pour obtenir une liste complète des codes d'erreur SSL, consultez [API Testing Errors][10].
 
 ## Autorisations {#permissions}
 
-Par défaut, seuls les utilisateurs disposant des [rôles Datadog Admin et Datadog Standard][11] peuvent créer, modifier et supprimer des tests SSL Synthetic. Pour pouvoir créer, modifier et supprimer des tests SSL Synthetic, attribuez à votre utilisateur l’un de ces deux [rôles par défaut][11].
+Par défaut, seuls les utilisateurs disposant des [rôles Datadog Admin et Datadog Standard][11] peuvent créer, modifier et supprimer des tests SSL Synthetic. Pour obtenir les droits de création, de modification et de suppression des tests SSL Synthetic, attribuez à votre utilisateur l'un de ces deux [rôles par défaut][11].
 
-Si vous utilisez la [fonctionnalité de rôle personnalisé][12], ajoutez votre utilisateur à tout rôle personnalisé incluant les autorisations `synthetics_read` et `synthetics_write`.
+Si vous utilisez la [fonctionnalité de rôle personnalisé][12], ajoutez votre utilisateur à un rôle personnalisé comprenant les autorisations `synthetics_read` et `synthetics_write`.
 
 ### Restreindre l'accès {#restrict-access}
 

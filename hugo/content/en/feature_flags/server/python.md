@@ -171,6 +171,10 @@ if maintenance_mode:
     return "Service temporarily unavailable"
 {{< /code-block >}}
 
+## Record exposures in your own data store
+
+Use `ExposureHook` from `ddtrace.openfeature` to record exposures in your own logs, data warehouse, or analytics pipeline. It calls your code after each flag evaluation with the same exposure decision that the provider uses for Datadog. To stop sending exposures to Datadog, set `DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false`. See [Record Feature Flag Exposures in Your Own Data Store][14] for minimum SDK requirements and other details.
+
 ## Waiting for provider initialization
 
 Blocking registration waits up to 10 seconds for the first configuration and raises an error if the wait expires. Background registration returns before initialization completes. The provider can recover when configuration arrives later. Use an event handler to observe readiness after background registration:
@@ -319,3 +323,4 @@ Verify the following:
 {{< partial name="whats-next/whats-next.html" >}}
 
 [13]: /feature_flags/guide/server_evaluation_events/
+[14]: /feature_flags/guide/record_exposures_in_your_own_data_store/

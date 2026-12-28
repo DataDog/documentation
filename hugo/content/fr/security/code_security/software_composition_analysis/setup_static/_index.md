@@ -4,19 +4,19 @@ aliases:
 - /fr/code_analysis/software_composition_analysis/github_actions/
 - /fr/code_analysis/software_composition_analysis/setup/
 description: Découvrez Datadog Software Composition Analysis pour analyser vos bibliothèques
-  open source importées à la recherche de vulnérabilités de sécurité connues avant
-  de passer en production.
+  open-source importées à la recherche de vulnérabilités de sécurité connues avant
+  de déployer en production.
 disable_toc: false
-title: Configurez la SCA dans vos dépôts
+title: Configurer SCA dans vos dépôts
 ---
 ## Présentation {#overview}
 
-Datadog Software Composition Analysis (SCA) analyse vos dépôts à la recherche de bibliothèques open source et détecte les vulnérabilités de sécurité connues avant que vous ne passiez en production.
+Datadog Software Composition Analysis (SCA) analyse vos dépôts à la recherche de bibliothèques open-source et détecte les vulnérabilités de sécurité connues avant que vous ne déployiez en production.
 
-Pour commencer
+Pour commencer :
 1. Ouvrez les [paramètres de Code Security][2].
 2. Dans {{< ui >}}Activate scanning for your repositories{{< /ui >}}, cliquez sur {{< ui >}}Manage Repositories{{< /ui >}}.
-3. Choisissez [où exécuter les analyses SCA](#select-where-to-run-static-sca-scans) (Datadog-hosted ou CI pipelines).
+3. Choisissez [où exécuter les analyses SCA](#select-where-to-run-static-sca-scans) (hébergées par Datadog ou exécutées dans des pipelines CI).
 4. Suivez les instructions de configuration pour votre fournisseur de code source.
 
 ## Langages et manifestes de dépendances pris en charge {#supported-languages-and-dependency-manifests}
@@ -24,7 +24,7 @@ Datadog SCA analyse les bibliothèques dans les langages suivants en utilisant d
 
 | Langage   | Gestionnaire de paquets    | Fichier                                |
 |------------|-------------------|------------------------------------------|
-| C#         | .NET              | `packages.lock.json`, fichiers `.csproj`    |
+| C#         | .NET              fichiers | `packages.lock.json` et `.csproj`    |
 | C++        | Conan             | `conan.lock`                             |
 | Dart       | pub               | `pubspec.lock`                           |
 | Go         | mod               | `go.mod`                                 |
@@ -42,12 +42,17 @@ Datadog SCA analyse les bibliothèques dans les langages suivants en utilisant d
 | Ruby       | bundler           | `Gemfile.lock`                           |
 | Rust       | Cargo             | `cargo.lock`                             |
 | Swift      | SwiftPM           | `Package.swift`, `Package.resolved`      |
+| YAML       | GitHub Actions    fichiers | `.yml` et `.yaml` dans `.github/workflows/` et `.github/workflow-templates/`, `action.yml`, `action.yaml` |
 
-**Remarque :** Si un fichier `packages.lock.json` et un fichier `.csproj` sont tous deux présents, le `packages.lock.json` prévaut et permet une résolution de version plus précise.
+L'analyse statique SCA détecte les vulnérabilités dans les bibliothèques répertoriées dans les manifestes de dépendances et les fichiers de verrouillage pris en charge. L'analyse statique SCA ne détecte pas les vulnérabilités dans les environnements d'exécution de langage autres que Go et .NET, tels que l'interpréteur PHP ou la JVM. Pour la couverture des environnements d'exécution de langage, consultez [Couverture de détection par type de composant][28].
+
+**Remarque :** Si un fichier `packages.lock.json` et un fichier `.csproj` sont tous deux présents, le `packages.lock.json` prévaut et fournit une résolution de version plus précise.
+
+**Remarque :** Pour GitHub Actions, SCA signale les actions et les workflows réutilisables référencés dans les clés `uses:`, telles que `actions/checkout@v4`, et vérifie leurs versions pour détecter les vulnérabilités connues. Les fichiers de workflow sont analysés dans `.github/workflows/` et `.github/workflow-templates/`, et les fichiers `action.yml` et `action.yaml` des actions composite sont analysés dans n'importe quel répertoire. Les actions locales (`./path`) et les images Docker (`docker://`) ne sont pas signalées.
 
 ## Analyse sans fichier de verrouillage {#lockfile-less-scanning}
 
-Datadog SCA analyse les fichiers manifestes **uniquement lorsqu'aucun fichier de verrouillage pris en charge n'est détecté**. Lorsqu'un fichier de verrouillage est présent, il a priorité et le manifeste n'est pas analysé.
+Datadog SCA analyse les fichiers de manifeste **uniquement lorsqu'aucun fichier de verrouillage pris en charge n'est détecté**. Lorsqu'un fichier de verrouillage est présent, il prévaut et le manifeste n'est pas analysé.
 
 | Langage | Gestionnaire de paquets        | Fichier             |
 |----------|------------------------|------------------|
@@ -56,31 +61,31 @@ Datadog SCA analyse les fichiers manifestes **uniquement lorsqu'aucun fichier de
 
 **Sections prises en charge :**
 - `package.json` : `dependencies`, `devDependencies` et `optionalDependencies`
-- `pyproject.toml` : PEP 621 `dependencies` et `optional-dependencies`, PEP 735 `dependency-groups`, ainsi que les sections de dépendances de Poetry
+- `pyproject.toml` : PEP 621 `dependencies` et `optional-dependencies`, PEP 735 `dependency-groups` et sections de dépendances Poetry
 
 <div class="alert alert-info">
-Comme les manifestes peuvent déclarer des plages de versions (telles que <code>^2.3.4</code> ou <code>&gt;=1.0,&lt;2</code>) plutôt que des versions épinglées, Datadog résout chaque plage en sélectionnant la version publiée la plus récente qui satisfait cette plage. Les versions préliminaires sont exclues.
+Comme les manifestes peuvent déclarer des plages de versions (telles que <code>^2.3.4</code> ou <code>&gt;=1.0,&lt;2</code>) plutôt que des versions fixées, Datadog résout chaque plage en sélectionnant la version publiée la plus récente qui respecte cette plage. Les versions de pré-publication sont exclues.
 </div>
 
-## Sélectionnez l'emplacement d'exécution des analyses SCA statiques {#select-where-to-run-static-sca-scans}
-Par défaut, les analyses s'exécutent lorsque vous validez des modifications qui mettent à jour les manifestes de dépendances ou les fichiers de verrouillage pris en charge dans un dépôt activé. Vous pouvez également exécuter SCA dans vos pipelines CI ; les jobs CI sont pris en charge pour les événements `push`.
+## Choisir où exécuter les analyses SCA statiques {#select-where-to-run-static-sca-scans}
+Par défaut, les scans s'exécutent lorsque vous validez des modifications qui mettent à jour les manifestes de dépendances ou les fichiers de verrouillage pris en charge dans un dépôt activé. Vous pouvez également exécuter le SCA dans vos pipelines CI ; les jobs CI sont pris en charge pour les événements `push`.
 
 ### Analyser avec l'analyse hébergée par Datadog {#scan-with-datadog-hosted-scanning}
 
-Vous pouvez exécuter les analyses SCA statiques de Datadog directement sur l'infrastructure Datadog. Les types de référentiels pris en charge incluent :
+Vous pouvez exécuter les scans SCA statiques de Datadog directement sur l'infrastructure Datadog. Les types de référentiels pris en charge incluent :
 - [GitHub](/security/code_security/software_composition_analysis/setup_static/?tab=github#select-your-source-code-management-provider) (à l'exclusion des dépôts qui utilisent [Git Large File Storage][21])
 - [GitLab.com et GitLab Self-Managed](/security/code_security/software_composition_analysis/setup_static/?tab=gitlab#select-your-source-code-management-provider)
 - [Azure DevOps](/security/code_security/software_composition_analysis/setup_static/?tab=azuredevops#select-your-source-code-management-provider)
 - [Bitbucket Cloud](/security/code_security/software_composition_analysis/setup_static/?tab=bitbucketcloud#select-your-source-code-management-provider)
 
-Pour commencer, accédez à la page [{{< ui >}}Code Security{{< /ui >}}][2].
+Pour commencer, accédez à la [page {{< ui >}}Code Security{{< /ui >}}][2].
 
 <div class="alert alert-info">
-L'analyse SCA hébergée par Datadog n'est pas prise en charge pour les dépôts contenant des noms de fichiers de plus de 255 caractères. <br>
-Dans ces cas, effectuez l'analyse à l'aide de CI pipelines.
+Le scan SCA hébergé par Datadog n'est pas pris en charge pour les dépôts contenant des noms de fichiers de plus de 255 caractères. <br>
+Dans ces cas, effectuez le scan à l'aide des pipelines CI.
 </div>
 
-### Analyser dans les pipelines CI {#scan-in-ci-pipelines}
+### Analyse dans les pipelines CI {#scan-in-ci-pipelines}
 
 Datadog Software Composition Analysis s'exécute dans vos pipelines CI à l'aide de l'[`datadog-ci` CLI][8].
 
@@ -95,11 +100,11 @@ Vous devez analyser votre branche par défaut au moins une fois avant que les r�
     {{< nextlink href="security/code_security/software_composition_analysis/setup_static/generic_ci_providers" >}}Fournisseurs de CI génériques{{< /nextlink >}}
 {{< /whatsnext >}}
 
-Si votre projet Java inclut directement des fichiers JAR tiers dans le dépôt au lieu d'utiliser un manifeste Maven ou Gradle, consultez [Analyser les répertoires JAR Java][27].
+Si votre projet Java inclut directement des JAR tiers dans le dépôt au lieu d'utiliser un manifeste Maven ou Gradle, consultez [Analyser les répertoires JAR Java][27].
 
 ## Sélectionnez votre fournisseur de gestion de code source {#select-your-source-code-management-provider}
 
-Quel que soit le mode d'analyse utilisé, connectez votre fournisseur de gestion de code source pour activer les fonctionnalités natives telles que les extraits de code en ligne et les commentaires de pull request. Datadog SCA prend en charge tous les fournisseurs et offre une prise en charge native pour GitHub, GitLab, Azure DevOps et Bitbucket Cloud Premium.
+Quel que soit le mode d'analyse utilisé, connectez votre fournisseur de gestion de code source pour activer des fonctionnalités natives telles que les extraits de code en ligne et les commentaires sur les pull requests. Datadog SCA prend en charge tous les fournisseurs et offre une prise en charge native pour GitHub, GitLab, Azure DevOps et Bitbucket Cloud Premium.
 
 {{< tabs >}}
 {{% tab "GitHub" %}}
@@ -109,8 +114,8 @@ Configurez une application GitHub avec la [tuile d'intégration GitHub][1] et co
 Lors de l'installation d'une application GitHub, les autorisations suivantes sont requises pour activer certaines fonctionnalités :
 
 - `Content: Read`, ce qui vous permet de voir les extraits de code affichés dans Datadog
-- `Pull Request: Read & Write`, ce qui permet à Datadog d'ajouter des commentaires sur les violations directement dans vos pull requests à l'aide de [commentaires de pull request][3].
-- `Checks: Read & Write`, ce qui vous permet de créer des vérifications sur les violations SAST pour bloquer les demandes de tirage
+- `Pull Request: Read & Write`, ce qui permet à Datadog d'ajouter des commentaires sur les violations directement dans vos pull requests à l'aide des [commentaires sur les pull requests][3].
+- `Checks: Read & Write`, ce qui vous permet de créer des checks sur les violations SAST pour bloquer les demandes de tirage
 
 [1]: /fr/integrations/github/#link-a-repository-in-your-organization-or-personal-account
 [2]: /fr/integrations/guide/source-code-integration
@@ -126,7 +131,7 @@ Consultez les [instructions de configuration du code source GitLab][1] pour conn
 {{% /tab %}}
 {{% tab "Azure DevOps" %}}
 
-**Remarque :** Vos intégrations Azure DevOps doivent être connectées à un locataire Microsoft Entra. Azure DevOps Server **n'est pas** pris en charge.
+**Remarque :** Vos intégrations Azure DevOps doivent être connectées à un locataire Microsoft Entra. Azure DevOps Server **n'est pas** pris en charge.
 
 Consultez les [instructions de configuration du code source Azure][4] pour connecter des dépôts Azure DevOps à Datadog.
 
@@ -146,49 +151,49 @@ Consultez les [instructions de configuration du code source Bitbucket][1] pour c
 {{% /tab %}}
 {{% tab "Other" %}}
 
-Si vous utilisez un autre fournisseur de gestion de code source, configurez SCA pour qu'il s'exécute dans vos pipelines CI à l'aide de l'outil CLI `datadog-ci` et [téléversez les résultats](#upload-third-party-sbom-to-datadog) vers Datadog.
+Si vous utilisez un autre fournisseur de gestion de code source, configurez SCA pour qu'il s'exécute dans vos pipelines CI à l'aide de l'outil CLI `datadog-ci` et [envoyez les résultats](#upload-third-party-sbom-to-datadog) à Datadog.
 
 {{% /tab %}}
 {{< /tabs >}}
 
-## Liez les résultats aux services et équipes Datadog {#link-findings-to-datadog-services-and-teams}
+## Liez les résultats aux services et Datadog Teams {#link-findings-to-datadog-services-and-teams}
 
 {{% security-products/link-findings-to-datadog-services-and-teams %}}
 
-## Téléverser un SBOM tiers vers Datadog {#upload-third-party-sbom-to-datadog}
+## Importer une SBOM tierce dans Datadog {#upload-third-party-sbom-to-datadog}
 
-Datadog recommande d'utiliser le [générateur SBOM Datadog][10], mais il est également possible d'ingérer un SBOM tiers.
+Datadog recommande d'utiliser le [générateur de SBOM Datadog][10], mais il est également possible d'ingérer une SBOM tierce.
 
-Vous pouvez téléverser des SBOM générés par d'autres outils s'ils répondent à ces exigences :
+Vous pouvez importer des SBOM générées par d'autres outils si elles répondent aux exigences suivantes :
 - Schéma JSON CycloneDX [1.4][18], [1.5][19] ou [1.6][20] valide
 - Tous les composants ont le type `library`
 - Tous les composants ont un attribut `purl` valide
 
-Les fichiers SBOM tiers sont téléversés vers Datadog à l'aide de la commande [`datadog-ci`](https://github.com/DataDog/datadog-ci/?tab=readme-ov-file#how-to-install-the-cli).
+Les fichiers SBOM tiers sont importés dans Datadog à l'aide de la commande [`datadog-ci`](https://github.com/DataDog/datadog-ci/?tab=readme-ov-file#how-to-install-the-cli).
 
-Vous trouverez des arguments optionnels et d'autres informations dans le `datadog-ci` [README][22].
+Vous pouvez trouver des arguments optionnels et d'autres informations dans le `datadog-ci` [README][22].
 
-Vous pouvez utiliser la commande suivante pour téléverser votre SBOM tiers. Assurez-vous que les variables d'environnement `DD_API_KEY`, `DD_APP_KEY` et `DD_SITE`
-sont définies respectivement sur votre clé d'API, votre clé d'application et votre [site Datadog][12].
+Vous pouvez utiliser la commande suivante pour importer votre SBOM provenant d'un tiers. Assurez-vous que les variables d'environnement `DD_API_KEY`, `DD_APP_KEY` et `DD_SITE`
+sont définies sur votre clé d'API, votre clé APP et votre [site Datadog][12], respectivement.
 
 ```bash
 datadog-ci sbom upload /path/to/third-party-sbom.json
 ```
 
 <div class="alert alert-info">
-Si l'analyse automatique est déjà activée pour un dépôt, un téléversement manuel remplacera tout résultat existant pour ce commit.
+Si l'analyse automatique est déjà activée pour un dépôt, une importation manuelle remplacera tout résultat existant pour ce commit.
 </div>
 
 
-## Filtrer par vulnérabilités atteignables{#filter-by-reachable-vulnerabilities}
+## Filtrer par vulnérabilités atteignables {#filter-by-reachable-vulnerabilities}
 
-Datadog propose une analyse statique de la facilité d'accès pour aider les équipes à évaluer si les chemins de code vulnérables dans les dépendances sont référencés au sein de leur code applicatif. Cette fonctionnalité permet une priorisation plus efficace en identifiant les vulnérabilités qui sont statiquement inatteignables et qui présentent donc un risque immédiat minimal.
+Datadog propose une analyse statique de la facilité d'accès pour aider les équipes à évaluer si les chemins de code vulnérables dans les dépendances sont référencés au sein de leur code applicatif. Cette fonctionnalité permet une priorisation plus efficace en identifiant les vulnérabilités qui sont statiquement inatteignables et présentent donc un risque immédiat minimal.
 
-Cette fonctionnalité n'est prise en charge que lors de l'utilisation du [générateur SBOM Datadog][1] avec le flag `--reachability` activé ou lors de l'exécution d'analyses via l'infrastructure hébergée par Datadog.
+Cette fonctionnalité n'est prise en charge que lors de l'utilisation du [Datadog SBOM Generator][1] avec l'indicateur `--reachability` activé ou lors de l'exécution d'analyses via l'infrastructure hébergée par Datadog.
 
 L'analyse de la facilité d'accès est disponible exclusivement pour les projets Java et s'applique uniquement à un ensemble défini d'avis de sécurité approuvés. Les vulnérabilités non incluses dans cet ensemble sont exclues de l'évaluation de la facilité d'accès.
 
-{{% collapse-content title="Avis pris en charge" level="h3" expanded=true id="supported-advisories" %}}
+{{% collapse-content title="Avis de sécurité pris en charge" level="h3" expanded=true id="supported-advisories" %}}
 L'analyse statique de la facilité d'accès est disponible pour les avis suivants :
 - [GHSA-h7v4-7xg3-hxcc](https://osv.dev/vulnerability/GHSA-h7v4-7xg3-hxcc)
 - [GHSA-jfh8-c2jp-5v3q](https://osv.dev/vulnerability/GHSA-jfh8-c2jp-5v3q)
@@ -238,14 +243,14 @@ Datadog conserve les résultats conformément à nos [Périodes de conservation 
 
 ## Pour aller plus loin {#further-reading}
 
-{{< whatsnext desc="En savoir plus sur l'analyse SCA :">}}
-    {{< nextlink href="/security/code_security/software_composition_analysis/setup_runtime/" >}}Configurez la détection des vulnérabilités des bibliothèques à l'exécution{{< /nextlink >}}
+{{< whatsnext desc="En savoir plus sur SCA">}}
+    {{< nextlink href="/security/code_security/software_composition_analysis/setup_runtime/" >}}Configurer la détection à l'exécution des vulnérabilités de bibliothèque{{< /nextlink >}}
 {{< /whatsnext >}}
 
-{{< whatsnext desc="Autres analyses de Code Security pour vos dépôts :">}}
-    {{< nextlink href="/security/code_security/static_analysis/" >}}Analyse statique du code (SAST){{< /nextlink >}}
-    {{< nextlink href="/security/cloud_security_management/iac_scanning/" >}}Infrastructure en tant que code (IaC){{< /nextlink >}}
-    {{< nextlink href="/security/code_security/secret_scanning/" >}}Analyse des secrets{{< /nextlink >}}
+{{< whatsnext desc="Autres analyses de Code Security pour vos dépôts :">}}
+    {{< nextlink href="/security/code_security/static_analysis/" >}}Static Code Analysis (SAST){{< /nextlink >}}
+    {{< nextlink href="/security/cloud_security_management/iac_scanning/" >}}Infrastructure as Code (IaC){{< /nextlink >}}
+    {{< nextlink href="/security/code_security/secret_scanning/" >}}Secrets Scanning{{< /nextlink >}}
 {{< /whatsnext >}}
 
 [1]: /fr/security/code_security/software_composition_analysis/
@@ -277,3 +282,4 @@ Datadog conserve les résultats conformément à nos [Périodes de conservation 
 [102]: https://docs.datadoghq.com/fr/internal_developer_portal/catalog/entity_model/?tab=v30#codelocations
 [103]: https://docs.datadoghq.com/fr/data_security/data_retention_periods/
 [27]: /fr/security/code_security/troubleshooting/#scan-java-jar-directories
+[28]: /fr/security/code_security/software_composition_analysis/#detection-coverage-by-component-type

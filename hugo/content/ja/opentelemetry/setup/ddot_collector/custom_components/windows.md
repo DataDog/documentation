@@ -1,0 +1,291 @@
+---
+code_lang: windows
+code_lang_weight: 3
+further_reading:
+- link: /opentelemetry/setup/ddot_collector/install/windows
+  tag: ドキュメント
+  text: Windows で Agent の Collector をセットアップする
+title: Windows で Agent の Collector にコンポーネントを追加する
+type: multi-code-lang
+---
+このガイドでは、Windows のベアメタルホスト向けに、Agent の Collector にデフォルトでは含まれていない OpenTelemetry コンポーネントを追加した OCI パッケージを構築する方法を説明します。含まれているコンポーネントを確認するには、[含まれているコンポーネント][1] を参照します。
+
+## 前提条件 {#prerequisites}
+
+このガイドを完了するには、以下が必要です。
+
+- [Docker][2] (Linux または macOS で実行。クロスコンパイルはビルドコンテナ内で実行されます)
+- GitHub、および Agent の Collector を含む [Datadog Agent][3] のソースコードへのアクセス権。
+- カスタムパッケージをホストするための、OCI 互換のプライベートコンテナレジストリ。
+- 追加予定の OpenTelemetry コンポーネントは、Agent の Collector のバージョンと互換性がある必要があります。
+
+**推奨**: 
+
+- [カスタムコレクターの構築][4] および [OpenTelemetry Collector Builder][5] (OCB) に関する知識。
+- [Go](https://go.dev/) のコンパイルプロセスおよび [Go modules](https://go.dev/blog/using-go-modules) に関する基本的な理解。
+
+## 目的の Datadog Agent バージョンをシェル変数に保存します {#store-the-desired-datadog-agent-version-in-a-shell-variable}
+
+これにより、すべてのファイルに互換性があることが保証されます。
+
+```shell
+DD_AGENT_VERSION="{{< version key="ddot_version" >}}"
+```
+
+## Dockerfile のダウンロード {#download-the-dockerfile}
+
+1. ターミナルで任意のディレクトリに移動します。以下のコマンドを実行して新しいフォルダーを作成し(例: `agent-ddot`)、そのディレクトリに移動します。
+   ```shell
+   mkdir -p agent-ddot
+   cd agent-ddot
+   ```
+2. Dockerfile をダウンロードします: 
+   ```shell
+   curl -o Dockerfile https://raw.githubusercontent.com/DataDog/datadog-agent/refs/tags/$DD_AGENT_VERSION/Dockerfiles/agent-ddot/Dockerfile.agent-otel
+   ```
+
+Dockerfile: 
+
+- Ubuntu 24.04 をビルド環境として使用します(`UBUNTU_VERSION` ビルド引数で制御)。
+- Go および必要な依存関係をインストールします。
+- Agent の Collector のソースコードをダウンロードして展開します。
+- Windows 用に Agent の Collector (`otel-agent` バイナリ)をクロスコンパイルします。
+- ソース OCI パッケージ(`AGENT_OCI`)内の `otel-agent.exe` バイナリを置き換え、結果を `OUTPUT_OCI` にプッシュする [`build-ddot-byoc`][6] ツールをビルドします。
+
+## OpenTelemetry Collector Builder マニフェストを作成する{#create-an-opentelemetry-collector-builder-manifest}
+
+カスタム Collector に含めるコンポーネントを定義する OpenTelemetry Collector Builder (OCB) マニフェストファイルを作成してカスタマイズします。
+
+1. Datadog のデフォルトマニフェストをダウンロードします: 
+   ```shell
+   curl -o manifest.yaml https://raw.githubusercontent.com/DataDog/datadog-agent/refs/tags/$DD_AGENT_VERSION/comp/otelcol/collector-contrib/impl/manifest.yaml
+   ```
+2. `manifest.yaml` ファイルを開き、追加の OpenTelemetry コンポーネントを対応するセクション(extensions、exporters、processors、receivers、または connectors)に追加します。
+   この例で強調表示されている行は、[metrics transform processor][7] を追加します: 
+   {{< highlight json "hl_lines=22" >}}
+connectors:
+# You will see a list of connectors already included by Datadog
+# Add your desired connectors here
+
+dist:
+  description: Datadog OpenTelemetry Collector
+  module: github.com/DataDog/datadog-agent/comp/otelcol/collector-contrib/impl
+  name: otelcol-contrib
+  output_path: ./comp/otelcol/collector-contrib/impl
+  version: {{< version key="collector_version" >}}
+
+exporters:
+# You will see a list of exporters already included by Datadog
+# Add your desired exporters here
+
+extensions:
+# You will see a list of extensions already included by Datadog
+# Add your desired extensions here
+
+processors:
+# adding metrics transform processor to modify metrics
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/processor/metricstransformprocessor v{{< version key="collector_version" >}}
+
+providers:
+# You will see a list of config providers already included by Datadog
+# Add your desired providers here
+
+receivers:
+# You will see a list of receivers already included by Datadog
+# Add your desired receivers here
+
+replaces:
+# You will see a list of go module replacements included by Datadog
+# Add your desired dependency overrides here
+{{< /highlight >}}
+1. マニフェストファイルへの変更を保存します。
+
+## Agent の Collector パッケージのビルドとプッシュ {#build-and-push-the-ddot-collector-agent-package}
+
+ビルドプロセスは `otel-agent.exe` バイナリをクロスコンパイルして Datadog Agent OCI パッケージ内で置き換え、`build-ddot-byoc` ツールを使用して結果を直接レジストリにプッシュします。新しい Agent リリースとの互換性を維持するため、Agent のバージョンを更新するたびにこのプロセスを繰り返す必要があります。
+
+ビルドには以下が必要です。
+- `AGENT_OCI`: ソース Datadog Agent OCI パッケージの URL (例: `install.datadoghq.com/agent-package:{{% version key="ddot_version" %}}-1`)
+- `OUTPUT_OCI`: 宛先レジストリとイメージ参照。タグは `AGENT_OCI` で使用されているタグと完全に一致している必要があります(例: `<YOUR-REGISTRY>/agent-package:{{% version key="ddot_version" %}}-1`)
+
+<div class="alert alert-warning">のタグは、 <code>OUTPUT_OCI</code> のバージョンタグと完全に一致している必要があります <code>AGENT_OCI</code>。インストーラーはこのタグを使用して、カスタム OCI パッケージとインストールされている Agent バージョン間の互換性を検証します。タグが一致しない場合、インストールは失敗します。</div>
+
+レジストリの認証方法を以下から 1 つ選択します: 
+
+**Docker 設定ファイル(デフォルト)**: 
+
+```shell
+docker build . \
+  --target builder \
+  --secret id=dockerconfig,src=$HOME/.docker/config.json \
+  --build-arg AGENT_VERSION=$DD_AGENT_VERSION \
+  --build-arg PACKAGE_TYPE=windows \
+  --build-arg AGENT_OCI=install.datadoghq.com/agent-package:${DD_AGENT_VERSION}-1 \
+  --build-arg OUTPUT_OCI=<YOUR-REGISTRY>/agent-package:${DD_AGENT_VERSION}-1
+```
+
+**Google Cloud (GCR / Artifact Registry)**: 
+
+```shell
+docker build . \
+  --target builder \
+  --build-arg AGENT_VERSION=$DD_AGENT_VERSION \
+  --build-arg PACKAGE_TYPE=windows \
+  --build-arg AGENT_OCI=install.datadoghq.com/agent-package:${DD_AGENT_VERSION}-1 \
+  --build-arg OUTPUT_OCI=<YOUR-REGISTRY>/agent-package:${DD_AGENT_VERSION}-1 \
+  --build-arg REGISTRY_AUTH=gcr
+```
+
+**ユーザー名とパスワード**: 
+
+```shell
+REGISTRY_AUTH=password \
+REGISTRY_USERNAME=<YOUR-USERNAME> \
+REGISTRY_PASSWORD=<YOUR-PASSWORD> \
+docker build . \
+  --target builder \
+  --build-arg REGISTRY_AUTH \
+  --secret id=registry_username,env=REGISTRY_USERNAME \
+  --secret id=registry_password,env=REGISTRY_PASSWORD \
+  --build-arg AGENT_VERSION=$DD_AGENT_VERSION \
+  --build-arg PACKAGE_TYPE=windows \
+  --build-arg AGENT_OCI=install.datadoghq.com/agent-package:${DD_AGENT_VERSION}-1 \
+  --build-arg OUTPUT_OCI=<YOUR-REGISTRY>/agent-package:${DD_AGENT_VERSION}-1
+```
+
+このツールは Windows バイナリをクロスコンパイルし、OCI パッケージ内の `otel-agent.exe` バイナリを置き換えて、その結果を直接 `OUTPUT_OCI` にプッシュします。別途`docker push`ステップを実行する必要はありません。
+
+## Agent の Collector パッケージのインストール {#install-the-ddot-collector-agent-package}
+
+ビルド完了後、カスタム Collector パッケージをインストールして、カスタム `otel-agent.exe` バイナリに追加コンポーネントが含まれていることを確認します。すべてのコマンドを **管理者権限で実行した PowerShell セッション**から実行します。
+
+1. ホストの準備:
+   - Datadog Agent が **未**インストールの場合は、まず Datadog Agent をインストールします: 
+     ```powershell
+     $p = Start-Process -Wait -PassThru msiexec -ArgumentList '/qn /i "https://windows-agent.datadoghq.com/datadog-agent-7-latest.amd64.msi" /log C:\Windows\SystemTemp\install-datadog.log APIKEY="<DATADOG_API_KEY>" SITE="{{< region-param key="dd_site" >}}"'
+     if ($p.ExitCode -ne 0) {
+       Write-Host "msiexec failed with exit code $($p.ExitCode) please check the logs at C:\Windows\SystemTemp\install-datadog.log" -ForegroundColor Red
+     }
+     ```
+   - Agent の Collector が **すでに**インストールされている場合は、続行する前に既存のパッケージを削除します: 
+     ```powershell
+     & "$env:ProgramFiles\Datadog\Datadog Agent\bin\agent.exe" otel remove
+     ```
+
+2. カスタム Collector パッケージをインストールします: 
+   ```powershell
+   & "$env:ProgramFiles\Datadog\Datadog Agent\bin\agent.exe" otel install --registry <YOUR-REGISTRY>
+   ```
+   レジストリで認証が必要な場合は、`DD_INSTALLER_REGISTRY_AUTH` をレジストリに適した値に設定します。サポートされている値: 
+   - `gcr`: Google Cloud (GCR / Artifact Registry)
+   - `password`: ユーザー名とパスワード(`DD_INSTALLER_REGISTRY_USERNAME` と `DD_INSTALLER_REGISTRY_PASSWORD` も設定します)
+   - `dockerconfig`: Docker 設定ファイル(デフォルト、`~/.docker/config.json` を使用)
+
+3. 追加のコンポーネントを含めるには、`C:\ProgramData\Datadog\otel-config.yaml` にある OpenTelemetry 設定ファイルを編集します。
+   次の例では、追加の [メトリクス変換プロセッサ][7] を設定します: 
+   ```yaml
+   receivers:
+     prometheus:
+       config:
+         scrape_configs:
+           - job_name: "otelcol"
+             scrape_interval: 60s
+             static_configs:
+               - targets: ["0.0.0.0:8888"]
+     otlp:
+       protocols:
+         grpc:
+           endpoint: 0.0.0.0:4317
+         http:
+           endpoint: 0.0.0.0:4318
+   exporters:
+     debug:
+       verbosity: detailed
+     datadog:
+       api:
+         key: <DATADOG_API_KEY>
+         site: <DATADOG_SITE>
+       sending_queue:
+         batch:
+   processors:
+     # Rename system.cpu.usage to system.cpu.usage_time
+     metricstransform:
+       transforms:
+         - include: system.cpu.usage
+           action: update
+           new_name: system.cpu.usage_time
+     infraattributes:
+       cardinality: 2
+     cumulativetodelta:
+   connectors:
+     datadog/connector:
+       traces:
+         compute_top_level_by_span_kind: true
+         peer_tags_aggregation: true
+         compute_stats_by_span_kind: true
+   service:
+     pipelines:
+       traces:
+         receivers: [otlp]
+         processors: [infraattributes]
+         exporters: [datadog, datadog/connector]
+       metrics:
+         receivers: [otlp, datadog/connector, prometheus]
+         processors: [metricstransform, infraattributes, cumulativetodelta]
+         exporters: [datadog]
+       logs:
+         receivers: [otlp]
+         processors: [infraattributes]
+         exporters: [datadog]
+   ```
+
+4. 設定を適用するには、Datadog Agent を再起動します: 
+   ```powershell
+   & "$env:ProgramFiles\Datadog\Datadog Agent\bin\agent.exe" restart-service
+   ```
+
+5. Agent の Collector が起動すれば、ビルドプロセスは成功です。
+
+## トラブルシューティング {#troubleshooting}
+
+このセクションでは、カスタム Collector のビルド中に発生する可能性のある一般的な問題と、その解決策について説明します。
+
+### `awscontainerinsightreceiver` {#compatibility-issues-with-awscontainerinsightreceiver}との互換性の問題
+
+**問題**: ビルド中に `awscontainerinsightreceiver` に関連するエラーが発生する場合があります: 
+
+```text
+# github.com/opencontainers/runc/libcontainer/cgroups/ebpf
+/go/pkg/mod/github.com/opencontainers/runc@v1.1.12/libcontainer/cgroups/ebpf/ebpf_linux.go:190:3: unknown field Replace in struct literal of type link.RawAttachProgramOptions
+# github.com/open-telemetry/opentelemetry-collector-contrib/receiver/awscontainerinsightreceiver/internal/k8sapiserver
+/go/pkg/mod/github.com/open-telemetry/opentelemetry-collector-contrib/receiver/awscontainerinsightreceiver@v0.115.0/internal/k8sapiserver/k8sapiserver.go:47:68: undefined: record.EventRecorderLogger
+```
+
+**解決策**: `manifest.yaml` ファイルから `awscontainerinsightreceiver` を削除します。このレシーバーには互換性のないライブラリが含まれており、ビルドに含めることはできません。
+
+### ディスク容量不足 {#insufficient-disk-space}
+
+**問題**: ディスク容量不足に関連するエラーが発生する場合があります。例: 
+
+```text
+no space left on device
+```
+
+**解決策**: Docker の容量を解放します: 
+
+```shell
+docker system prune -a
+```
+
+## 詳細情報 {#further-reading}
+
+{{< partial name="whats-next/whats-next.html" >}}
+
+[1]: /ja/opentelemetry/agent/#included-components
+[2]: https://docs.docker.com/engine/install/
+[3]: https://github.com/DataDog/datadog-agent
+[4]: https://opentelemetry.io/docs/collector/custom-collector/
+[5]: https://github.com/open-telemetry/opentelemetry-collector/blob/main/cmd/builder/README.md
+[6]: https://github.com/DataDog/datadog-agent/tree/main/tools/build-ddot-byoc
+[7]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/processor/metricstransformprocessor/README.md
+[8]: /ja/opentelemetry/setup/ddot_collector/install/windows#installation

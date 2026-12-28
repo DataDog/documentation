@@ -23,11 +23,11 @@ further_reading:
 title: Configuración del SDK de Node.js
 type: multi-code-lang
 ---
-Después de configurar el SDK con su código y configurar el Agent para recopilar datos de APM, configure opcionalmente el SDK como desee, incluida la configuración de [unified service tagging][1].
+Después de preparar el SDK con su código y configurar el Agent para recopilar datos de APM, puede configurar el SDK según sus necesidades, incluida la configuración de [Unified Service Tagging][1].
 
 {{% apm-config-visibility %}}
 
-Se recomienda que utilice `DD_ENV`, `DD_SERVICE` y `DD_VERSION` para establecer `env`, `service` y `version` para sus servicios. Revise la documentación de [unified service tagging][1] para obtener recomendaciones sobre la configuración de estas variables de entorno.
+Se recomienda que utilice `DD_ENV`, `DD_SERVICE` y `DD_VERSION` para establecer `env`, `service` y `version` para sus servicios. Revise la documentación de [Unified Service Tagging][1] para obtener recomendaciones sobre la configuración de estas variables de entorno.
 
 Para obtener más ejemplos sobre cómo trabajar con la biblioteca, consulte la [documentación de la API][2].
 
@@ -45,14 +45,14 @@ export DD_API_KEY=<YOUR_API_KEY>
 export DD_SITE={{< region-param key="dd_site" >}}
 ```
 
-Si `DD_AGENTLESS_ENABLED` es `true` y `DD_API_KEY` no está establecido, el SDK registra un error y no envía trazas, solicitudes de Remote Configuration ni datos de Dynamic Instrumentation.
+Si `DD_AGENTLESS_ENABLED` es `true` y `DD_API_KEY` no está configurado, el SDK registra un error y no envía trazas, solicitudes de Remote Configuration ni datos de Live Debugger.
 
 En el modo Agentless, el SDK envía los siguientes datos directamente a Datadog:
 
 - Trazas
 - [Remote Configuration][9]
-- [Dynamic Instrumentation][10]
-- Logs de Bunyan, Pino y Winston
+- [Live Debugger][10]
+- Registros de Bunyan, Pino y Winston
 - [Test Optimization][11]
 - [LLM Observability][12]
 - Configuración de [Feature Flags][16]
@@ -62,12 +62,12 @@ Las siguientes funciones requieren un Agent y están deshabilitadas en el modo A
 - [Métricas de tiempo de ejecución][17]
 - [Data Streams Monitoring][18]
 - Métricas personalizadas de DogStatsD
-- [Profiling][19], a menos que `DD_PROFILING_EXPORTERS` incluya un exportador distinto a `agent`
+- [Profiling][19], a menos que `DD_PROFILING_EXPORTERS` incluya un exportador distinto de `agent`
 
 El modo Agentless también cambia el siguiente comportamiento:
 
 - `DD_TRACE_SAMPLING_RULES` y `DD_TRACE_RATE_LIMIT` se ignoran. `DD_TRACE_SAMPLE_RATE` sigue aplicándose.
-- Para dejar de enviar logs directamente, establezca `DD_AGENTLESS_LOG_SUBMISSION_ENABLED` en `false`.
+- Para dejar de enviar registros directamente, establezca `DD_AGENTLESS_LOG_SUBMISSION_ENABLED` en `false`.
 
 ## Claves de configuración {#configuration-keys}
 
@@ -86,7 +86,7 @@ El modo Agentless también cambia el siguiente comportamiento:
 [7]: /es/account_management/api-app-keys/#api-keys
 [8]: /es/getting_started/site/
 [9]: /es/remote_configuration/
-[10]: /es/tracing/trace_collection/dynamic_instrumentation/
+[10]: /es/tracing/live_debugger/?prog_lang=node_js
 [11]: /es/tests/
 [12]: /es/llm_observability/
 [13]: /es/agent/configuration/network/#configure-ports

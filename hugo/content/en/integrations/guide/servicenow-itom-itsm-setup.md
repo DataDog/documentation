@@ -28,6 +28,8 @@ There are two ways to install the integration:
 - Datadog recommends installing the latest version of the [ITOM/ITSM Integration for Datadog][1] integration from the ServiceNow store.
 - Alternatively, you can download the latest Update Set ([Datadog-Snow_Update_Set_v2.9.3.xml][2]) and upload it to your ServiceNow instance manually.
 
+    **Note**: When you preview the update set before committing it, ServiceNow may report errors such as `Could not find a table field (x_datad_datadog_...)`. These errors are expected, because the update set creates those tables when you commit it. Select all errors in the table, then use the {{< ui >}}Actions on selected rows{{< /ui >}} dropdown to choose {{< ui >}}Accept remote update{{< /ui >}}. Then click {{< ui >}}Commit Update Set{{< /ui >}}.
+
 ## Configure the integration
 
 ### Configure templated monitor notifications {#monitor-notifications}
@@ -294,10 +296,6 @@ In ServiceNow, you can sync state, impact, and urgency bidirectionally with both
 The ServiceNow integration writes from Datadog to interim tables, which transform to records in ServiceNow. For any customizations (for example, [custom field mappings](#custom-field-mappings)), you can extend the transform maps to specify what fields you want to map to from Datadog to ServiceNow.
 
 ## Additional configuration options
-
-{{% collapse-content title="Datadog import host auto-flush rule" level="h3" expanded=false id="import-host-auto-flush" %}}
-To prevent the import set table `x_datad_datadog_import_host` from accumulating too many rows, an auto-flush rule has been added to the Table Cleaner tool to keep only the last 24 hours of data. This configuration setting can be changed as needed by navigating to `sys_auto_flush_list.do` in the filter navigator and going into the rule for the `x_datad_datadog_import_host` table. The `Age in seconds` field can be updated accordingly.
-{{% /collapse-content %}}
 
 {{% collapse-content title="Create custom field mappings in ServiceNow" level="h3" expanded=false id="custom-field-mappings" %}}
 To create a custom field mapping in ServiceNow:

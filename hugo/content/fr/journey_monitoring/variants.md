@@ -40,7 +40,7 @@ Datadog analyse les séquences courantes d'événements d'action et de vue inter
 
 ## Analysez les variantes {#analyze-variants}
 
-Sélectionnez une variante dans le [rapport de détails du parcours][2] pour filtrer les métriques et les données de télémétrie du parcours afin de n'afficher que celles correspondant à ce chemin. Utilisez les données filtrées pour comparer le volume, le taux de conversion, le temps moyen de conversion, les [erreurs frontend][5], les [opérations RUM][6] et la [couverture des tests Synthetic][7] entre les chemins.
+Sélectionnez une variante dans le [rapport de détails du parcours][2] pour filtrer les métriques et les données de télémétrie du parcours afin de n'afficher que celles correspondant à ce chemin. Utilisez les données filtrées pour comparer le volume, le taux de conversion, le temps moyen de conversion, les [erreurs frontend][5], les [Critical Operations][6] et la [couverture des tests Synthetic][7] entre les parcours.
 
 ## Supprimez une variante {#delete-a-variant}
 
@@ -54,7 +54,7 @@ Dans le rapport de détails du parcours, survolez la variante et cliquez sur l'i
 [3]: /fr/journey_monitoring/details_report/#traffic-and-conversion-trends
 [4]: /fr/product_analytics/charts/funnel_analysis/
 [5]: /fr/error_tracking/
-[6]: /fr/real_user_monitoring/operations_monitoring/
+[6]: /fr/real_user_monitoring/track_critical_operations/
 [7]: /fr/journey_monitoring/configuring_journeys/#step-3-add-synthetic-test-coverage
 [8]: /fr/journey_monitoring/configuring_journeys/#define-start-and-end-conditions
 [9]: /fr/product_analytics/data_collected/

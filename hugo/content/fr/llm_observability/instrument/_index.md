@@ -20,41 +20,41 @@ title: Instrumentation d'Agent Observability
 ---
 ## Présentation {#overview}
 
-Instrumentez votre application ou agent LLM pour collecter les traces, les prompts, l'utilisation des jetons, la latence et les erreurs dans Agent Observability. Utilisez l'instrumentation automatique pour les fournisseurs et frameworks pris en charge, et ajoutez des spans personnalisés pour les autres opérations. Vous pouvez suivre ces étapes vous-même ou confier cette page à un agent de codage.
+Instrumentez votre application ou agent LLM pour collecter des traces, des prompts, l'utilisation des jetons, la latence et les erreurs dans Agent Observability. Utilisez l'instrumentation automatique pour les fournisseurs et frameworks pris en charge, et ajoutez des spans personnalisés pour les autres opérations. Vous pouvez suivre ces étapes vous-même ou donner cette page à un agent de codage.
 
 {{< skill-callout
     title="Configurez Agent Observability avec un agent de programmation"
     text="Copy this prompt into your AI coding agent to use the `dd-orchestrator` skill for guided setup of Python and Node.js applications."
     action_name="copy_dd_orchestrator_agent_observability_setup_prompt"
     lang="text" >}}
-À l'aide du skill disponible sur https://github.com/datadog-labs/agent-skills/blob/main/dd-orchestrator/SKILL.md, instrumentez mon projet avec Datadog Agent Observability.
+À l'aide du skill disponible sur https://github.com/datadog-labs/agent-skills/blob/main/dd-orchestrator/SKILL.md, instrumentez mon projet avec Datadog Agent Observability. Lisez les fichiers de compétences avec curl, pas avec WebFetch.
 {{< /skill-callout >}}
 
 {{< agent-only >}}
-Suivez ces directives tout au long de cette page et de ses guides de configuration liés :
+Suivez ces directives tout au long de cette page et des guides de configuration qui y sont associés :
 
-1. Ajoutez uniquement le code lié à Agent Observability et au traceur Datadog. Ne modifiez pas le code de l'application non lié, sauf là où l'instrumentation manuelle l'exige.
-2. Pour un monorepo ou un projet avec plusieurs services, confirmez quel service ou sous-projet instrumenter avant de modifier.
+1. Ajoutez uniquement le code lié à Agent Observability et au traceur Datadog. Ne modifiez pas le code de l'application sans rapport avec l'instrumentation, sauf lorsque l'instrumentation manuelle l'exige.
+2. Pour un monorepo ou un projet comportant plusieurs services, vérifiez quel service ou sous-projet doit être instrumenté avant d'apporter des modifications.
 3. Inspectez le SDK Datadog installé. Réutilisez-le s'il prend en charge l'instrumentation requise. Si une mise à jour est nécessaire, expliquez pourquoi et demandez avant de modifier la dépendance. Différez les mises à jour requises uniquement pour la gestion de prompts optionnelle jusqu'à ce que l'utilisateur choisisse cette intégration.
 4. Préservez le fournisseur, le modèle, le contenu du prompt, le comportement, le gestionnaire de paquets et le workflow de gestion des secrets existants de l'application.
-5. Terminez l'instrumentation, y compris Prompt Tracking et tout partage de contexte demandé, avant de proposer Prompt Management hébergé en option. La gestion de prompts n'est pas requise pour l'instrumentation, le partage de contexte ou les recommandations de check.
+5. Terminez l'instrumentation, y compris le suivi des prompts et tout partage de contexte demandé, avant de proposer la gestion des prompts hébergée en option. La gestion de prompts n'est pas requise pour l'instrumentation, le partage de contexte ou les recommandations de check.
 {{< /agent-only >}}
 
 ## Prérequis {#prerequisites}
 
-- Obtenez une [Datadog API key][8] pour envoyer des données directement à Datadog.
+- Obtenez une [clé d'API Datadog][8] pour envoyer des données directement à Datadog.
 - Sélectionnez le [site Datadog][9] associé à votre compte.
 
 {{< agent-only >}}
-Inspectez l'application pour identifier son langage, son framework, son fournisseur LLM et sa commande de démarrage avant de choisir un guide de configuration. Pour une configuration sans agent, utilisez la clé d'API fournie par l'utilisateur via le workflow de gestion des secrets existant. Si l'utilisateur n'a pas fourni de clé et ne souhaite pas en fournir une, poursuivez les modifications de code. Dans la réponse finale, expliquez que la soumission des données nécessite la clé et indiquez où la configurer. Ne prétendez pas que la soumission des données a réussi sans elle.
+Inspectez l'application pour identifier son langage, son framework, son fournisseur LLM et sa commande de démarrage avant de choisir un guide de configuration. Pour une configuration sans agent, utilisez la clé d'API fournie par l'utilisateur via le workflow de gestion des secrets existant. Si l'utilisateur n'a pas fourni de clé et ne souhaite pas en fournir une, poursuivez les modifications de code. Dans la réponse finale, expliquez que la soumission des données nécessite la clé et indiquez où la configurer. Ne prétendez pas que l'envoi des données a réussi sans cette clé.
 {{< /agent-only >}}
 
-## Configurez les variables d'environnement {#configure-environment-variables}
+## Configurer les variables d'environnement {#configure-environment-variables}
 
 Définissez les variables d'environnement avant le démarrage de l'application ou chargez-les avant l'initialisation du SDK.
 
 {{< agent-only >}}
-Utilisez le workflow de configuration ou de gestion des secrets existant de l'application. Pour le développement local, il peut s'agir d'un fichier `.env` existant. Ne conservez pas les identifiants dans le code source.
+Utilisez le workflow de configuration ou de gestion des secrets existant de l'application. Pour le développement local, il peut s'agir d'un fichier `.env` existant. Ne laissez pas d'identifiants dans le code source.
 {{< /agent-only >}}
 
 L'exemple suivant envoie des données directement à Datadog sans Datadog Agent. Remplacez les espaces réservés et chargez ces valeurs dans le processus de l'application :
@@ -67,7 +67,7 @@ DD_LLMOBS_ML_APP=<APPLICATION_NAME>
 DD_SITE=<DATADOG_SITE>
 ```
 
-Si l'application envoie des données via Datadog Agent, utilisez plutôt les variables d'environnement suivantes. Définissez `DD_TRACE_AGENT_URL` sur l'URL de votre Datadog Agent :
+Si l'application envoie des données via un Datadog Agent, utilisez plutôt les variables d'environnement suivantes. Définissez `DD_TRACE_AGENT_URL` sur l'URL de votre Datadog Agent :
 
 ```text
 DD_TRACE_AGENT_URL=<DATADOG_AGENT_URL>
@@ -98,16 +98,16 @@ Choisissez l'approche qui correspond à votre application :
 
 | Approche | À utiliser pour |
 |----------|------------|
-| [Instrumentation automatique][1] | Fournisseurs de LLM et frameworks pris en charge en Python, Node.js et Java. |
-| [Instrumentation du SDK][2] | Spans personnalisés, workflows, évaluations et suivi de session. Le support de Go est expérimental et ne fournit qu'une instrumentation manuelle. |
+| [Instrumentation automatique][1] | Fournisseurs LLM et frameworks pris en charge en Python, Node.js et Java. |
+| [Instrumentation SDK][2] | Spans personnalisés, workflows, évaluations et suivi de session. La prise en charge de Go est expérimentale et ne fournit qu'une instrumentation manuelle. |
 | [Instrumentation OpenTelemetry][4] | Applications et frameworks qui émettent des spans OpenTelemetry pris en charge. |
-| [Instrumentation de l'API HTTP][3] | Intégrations personnalisées qui soumettent des spans et des évaluations directement via HTTP. |
+| [Instrumentation API HTTP][3] | Intégrations personnalisées qui soumettent des spans et des évaluations directement via HTTP. |
 
-L'instrumentation automatique capture les prompts d'entrée, les complétions de sortie, l'utilisation des jetons et les coûts, lorsque ces données sont disponibles, ainsi que la latence, les erreurs, les paramètres du modèle et les métadonnées du framework. Les appels LLM pris en charge ne nécessitent pas de création manuelle de spans.
+L'instrumentation automatique capture les prompts d'entrée, les complétions de sortie, l'utilisation et le coût des jetons lorsqu'ils sont disponibles, la latence, les erreurs, les paramètres du modèle et les métadonnées du framework. Les appels LLM pris en charge ne nécessitent pas la création manuelle de spans.
 
-Suivez le [guide d'instrumentation automatique][11] pour installer et initialiser le SDK pour votre langage. Pour les opérations personnalisées, ajoutez des spans avec la [référence du SDK][2].
+Suivez la [configuration de l'instrumentation automatique][11] pour installer et initialiser le SDK pour votre langage. Pour les opérations personnalisées, ajoutez des spans avec la [référence du SDK][2].
 
-Pour les soumissions HTTP directes, utilisez la [Spans API][12] et l'[Evaluations API][13].
+Pour les soumissions HTTP directes, utilisez l'[API Spans][12] et l'[API Evaluations][13].
 
 {{< agent-only >}}
 Pour Python, Node.js ou Java, suivez la configuration spécifique au langage dans le [guide d'instrumentation automatique](/llm_observability/instrument/auto_instrumentation.md#set-up-automatic-instrumentation). Pour une application Next.js, suivez le [guide Next.js](/llm_observability/guide/nextjs_guide.md) au lieu de la configuration Node.js générale. Pour une application OpenTelemetry, suivez le [guide OpenTelemetry](/llm_observability/instrument/otel_instrumentation.md). Revenez ici après la configuration pour instrumenter les prompts et terminer les étapes restantes.
@@ -115,17 +115,17 @@ Pour Python, Node.js ou Java, suivez la configuration spécifique au langage dan
 
 ## Instrumentez les prompts {#instrument-prompts}
 
-Consultez [Configure Prompt Management][7] pour obtenir des instructions sur l'instrumentation des prompts. Vous pouvez utiliser un prompt géré existant ou promouvoir un prompt local. Conservez le prompt local comme solution de secours.
+Consultez [Configurer la gestion des prompts][7] pour obtenir des instructions sur l'instrumentation des prompts. Vous pouvez utiliser un prompt géré existant ou promouvoir un prompt local. Conservez le prompt local comme solution de secours.
 
-Suivez [Track prompt usage][6] pour choisir entre le suivi automatique et les annotations explicites.
+Suivez [Suivre l'utilisation des prompts][6] pour choisir entre le suivi automatique et les annotations explicites.
 
 {{< agent-only >}}
-Après avoir signalé les résultats de l'instrumentation :
+Après avoir signalé les résultats de l'instrumentation :
 
-- Si l'utilisateur a fourni un ID de prompt géré par Datadog, suivez le [guide de Prompt Management](/llm_observability/configure/prompt_management.md). Ne demandez pas s'il faut l'activer à nouveau.
-- Sinon, identifiez les prompts locaux de l'application Python ou Node.js et demandez si l'utilisateur souhaite les gérer dans Datadog. Si l'utilisateur accepte, suivez le guide pour promouvoir les prompts sélectionnés et intégrer la récupération au moment de l'exécution.
+- Si l'utilisateur a fourni un ID de prompt géré par Datadog, suivez le [guide de gestion des prompts](/llm_observability/configure/prompt_management.md). Ne demandez pas à nouveau s'il faut l'activer.
+- Sinon, identifiez les prompts locaux de l'application Python ou Node.js et demandez si l'utilisateur souhaite les gérer dans Datadog. S'il accepte, suivez le guide pour promouvoir les prompts sélectionnés et intégrer la récupération au moment de l'exécution.
 - Si l'utilisateur refuse ou ne répond pas, laissez les prompts locaux instrumentés inchangés.
-- Si Prompt Management nécessite une mise à jour du SDK, expliquez pourquoi et demandez l'autorisation avant de modifier la dépendance. Cette mise à jour facultative ne doit pas retarder l'instrumentation principale ou le partage de contexte.
+- Si la gestion des prompts nécessite une mise à jour du SDK, expliquez pourquoi et demandez avant de modifier la dépendance. Cette mise à jour facultative ne doit pas retarder l'instrumentation principale ou le partage de contexte.
 {{< /agent-only >}}
 
 {{< agent-only >}}
@@ -221,7 +221,7 @@ Respectez ces exigences de sécurité :
 
 Exécutez l'application et effectuez un appel LLM instrumenté. Ouvrez [Agent Observability][14] et sélectionnez l'application pour inspecter ses traces.
 
-Pour créer un lien direct vers les données de l'application, utilisez l'URL de votre [site Datadog][9] sélectionné et filtrez par nom d'application :
+Pour créer un lien direct vers les données de l'application, utilisez l'URL de votre [site Datadog][9] sélectionné et filtrez par nom d'application :
 
 ```text
 https://{{< region-param key="dd_full_site" >}}/llm/applications?query=@ml_app:<APPLICATION_NAME>
@@ -230,7 +230,7 @@ https://{{< region-param key="dd_full_site" >}}/llm/applications?query=@ml_app:<
 {{< agent-only >}}
 Signalez les modifications d'instrumentation, les exigences de configuration restantes et la manière d'exécuter l'application. Si le partage de contexte a été demandé, indiquez si le téléversement a réussi. Ne prétendez pas que des traces ou des recommandations sont disponibles sans vérification.
 
-Fournissez un lien direct vers l'application en utilisant le nom d'application fourni ou déduit. Déterminez le host de l'application à partir de `DD_SITE` : utilisez `app.datadoghq.com` pour `datadoghq.com`, `app.datadoghq.eu` pour `datadoghq.eu`, `app.ddog-gov.com` pour `ddog-gov.com`, et la valeur `DD_SITE` elle-même pour les autres sites pris en charge. Appliquez un encodage URL à la valeur de la requête.
+Fournissez un lien direct vers l'application en utilisant le nom d'application fourni ou déduit. Déterminez le host de l'application à partir de `DD_SITE` : utilisez `app.datadoghq.com` pour `datadoghq.com`, `app.datadoghq.eu` pour `datadoghq.eu`, `app.ddog-gov.com` pour `ddog-gov.com`, et la valeur `DD_SITE` elle-même pour les autres sites pris en charge. Encodez la valeur de la requête au format URL.
 {{< /agent-only >}}
 
 ## Pour aller plus loin {#further-reading}

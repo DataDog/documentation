@@ -1,0 +1,17 @@
+| Champ                         | Description                                                                                                                                           |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vault_auth_type`             | Méthode d'authentification. Valeurs prises en charge : `aws`, `kubernetes`. S'il n'est pas défini, AppRole, userpass ou LDAP est utilisé en fonction des informations d'identification fournies. |
+| `vault_role_id`               | ID de rôle AppRole. À utiliser avec `vault_secret_id`.                                                                                                          |
+| `vault_secret_id`             | ID secret AppRole. À utiliser avec `vault_role_id`.                                                                                                          |
+| `vault_username`              | Nom d'utilisateur pour l'authentification userpass. À utiliser avec `vault_password`.                                                                                      |
+| `vault_password`              | Mot de passe pour l'authentification userpass. À utiliser avec `vault_username`.                                                                                      |
+| `vault_ldap_username`         | Nom d'utilisateur pour l'authentification LDAP. À utiliser avec `vault_ldap_password`.                                                                                     |
+| `vault_ldap_password`         | Mot de passe pour l'authentification LDAP. À utiliser avec `vault_ldap_username`.                                                                                     |
+| `vault_aws_role`              | Nom du rôle Vault pour l'authentification AWS IAM. Requis lorsque `vault_auth_type: aws`.                                                                     |
+| `vault_aws_iam_server_id`     | Valeur pour l'en-tête `X-Vault-AWS-IAM-Server-ID`, utilisée pour empêcher les attaques par rejeu.                                                                     |
+| `aws_region`                  | Région AWS pour les demandes d'authentification IAM. La valeur par défaut est `us-east-1`.                                                                                  |
+| `vault_kubernetes_role`       | Nom du rôle Vault pour l'authentification Kubernetes. Requis lorsque `vault_auth_type: kubernetes`.                                                           |
+| `vault_kubernetes_jwt`        | Jeton JWT du compte de service Kubernetes sous forme de chaîne.                                                                                                     |
+| `vault_kubernetes_jwt_path`   | Chemin vers le fichier de jeton JWT Kubernetes. La valeur par défaut est `/var/run/secrets/kubernetes.io/serviceaccount/token`.                                             |
+| `vault_kubernetes_mount_path` | Chemin de montage Vault pour la méthode d'authentification Kubernetes.                                                                                                      |
+| `implicit_auth`               | Définissez ce champ sur `true` pour ignorer l'authentification et utiliser le jeton déjà défini dans l'environnement du client Vault (par exemple, `VAULT_TOKEN`).                      |

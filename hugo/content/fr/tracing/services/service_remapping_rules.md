@@ -5,14 +5,16 @@ aliases:
 further_reading:
 - link: https://www.datadoghq.com/blog/service-remapping/
   tag: Blog
-  text: Connectez l’ensemble de vos données de service avec Service Remapping
-title: Règles Service Remapping
+  text: Connectez l'ensemble de vos données de service avec Service Remapping
+title: Règles de remappage de service
 ---
 ## Présentation {#overview}
 
 Mettez à jour la façon dont vos services apparaissent dans Datadog sans modifier la configuration du traceur ni redéployer le code. Les règles de remappage de service vous permettent de renommer, fusionner ou diviser des services, ou de créer de nouveaux services en vous basant sur des tags d'infrastructure depuis l'interface utilisateur Datadog Vous pouvez également créer des règles de remappage pour d'autres types d'entités, tels que les services déduits, les magasins de données et les files d'attente
 
 <div class="alert alert-info">Chaque organisation peut contenir jusqu'à 100 règles de remappage.</div>
+
+**Remarque** : Pour réécrire les noms de ressources APM, par exemple en regroupant des ressources qui ne diffèrent que par un ID, consultez les [Règles de renommage des ressources][17].
 
 ## Prérequis {#prerequisites}
 
@@ -46,10 +48,11 @@ Vous pouvez créer des règles de remappage de service uniquement pour les servi
 1. Choisissez une action de remappage à effectuer pour votre nouvelle règle de remappage de service.
    - Sélectionnez {{< ui >}}Remap services{{< /ui >}} pour diviser une entité unique, renommer une entité, fusionner plusieurs entités ensemble ou renommer plusieurs entités.
    - Sélectionnez {{< ui >}}Correlate telemetry{{< /ui >}} pour identifier un service basé sur un tag d'infrastructure.
-1. Utilisez la barre de recherche pour sélectionner les entités que vous souhaitez remapper.
+1. Utilisez la barre de recherche pour créer une requête portant sur les entités que vous souhaitez remapper.
    - Vous pouvez sélectionner une ou plusieurs entités, mais elles doivent toutes être du même type (service, service déduit, magasin de données ou file d'attente). Sélectionnez les services en fonction de leur tag `service` ou `peer.service`, et non par leurs métadonnées de nom d'affichage.
-   - Au fur et à mesure que vous sélectionnez des entités, une requête de span est créée en arrière-plan. Pour modifier la requête, sélectionnez {{< ui >}}Build Advanced Query{{< /ui >}}.
-   - Si vous corrélez un service avec des balises d'infrastructure, vous ne pouvez sélectionner que _un_ seul service. Choisissez le ou les tags d'infrastructure sur lesquels corréler la télémétrie. Toute la télémétrie possédant le ou les mêmes tags d'infrastructure que le service choisi sera remappée vers un nom de service unifié
+   - Vous pouvez également utiliser des caractères génériques (*) pour sélectionner plusieurs entités à la fois.
+   - La requête de service prend en charge tous les tags et les attributs suivants : `@language`, `@http.endpoint`, `@http.method`, `@peer.*`.
+   - Si vous corrélez un service avec des tags d'infrastructure, vous ne pouvez sélectionner qu'_un_ seul service. Choisissez le ou les tags d'infrastructure sur lesquels corréler la télémétrie. Toute la télémétrie possédant le ou les mêmes tags d'infrastructure que le service choisi sera remappée vers un nom de service unifié
 
 ### Étape 2 : Spécifiez le nouveau nom d'entité {#step-2-specify-new-entity-name}
 
@@ -62,6 +65,9 @@ Dans la zone de texte, saisissez un nom unique pour l'entité (ou les entités) 
 1. Optionnellement, saisissez un nom descriptif pour la règle de remappage afin de pouvoir l'identifier ultérieurement.
 1. Vérifiez et enregistrez votre règle de remappage. Après avoir enregistré votre règle, _il peut s'écouler environ une minute avant qu'elle ne prenne effet_.
 
+## Remappage de service avec Bits Chat {#service-remapping-with-bits-chat}
+Renommez vos services avec la compétence de remappage de service Bits Chat. Pour activer la compétence, accédez à **Bits AI** > **Bits Chat** > **Settings**. Accédez à **Skills** et activez `service-remapping`. Ensuite, demandez à Bits Chat de créer, supprimer ou mettre à jour des règles de remappage.
+
 ## Comportement des règles de remappage {#remapping-rules-behavior}
 
 Les règles de remappage de service fonctionnent en remplaçant le tag `service` pour remapper les services, ou le tag `peer.service` pour remapper les services déduits, les magasins de données et les files d'attente Les services sont remappés lors de l'ingestion, et toute configuration préexistante spécifiant un nom de service ne change pas lorsqu'une règle de remappage de service est créée Les règles de remappage de service prévalent sur toutes les autres configurations de nom de service
@@ -72,7 +78,7 @@ Les règles de remappage de service sont appliquées sur APM, Logs, Metrics, USM
 - **Ordre des règles :** Les règles de remappage de service sont appliquées dans l'ordre Les règles de remappage de service situées en haut de la liste sont appliquées en premier Un service n'est remappé que par la première règle de remappage de service qui le capture (plusieurs règles ne sont pas appliquées au même service)
 - **Expressions régulières :** Les expressions régulières peuvent être utilisées pour définir de nouveaux noms de service, mais les quantificateurs gourmands ne sont pas autorisés à l'intérieur du groupe de capture.
 - **Remappeur de service de logs :** Les règles de remappage de service s'appliquent avant les pipelines de logs Si le remappeur de service de logs et les règles de remappage de service sont tous deux appliqués à un service, les règles de remappage de service ont la priorité 
-- **Dashboards et monitors :** Les requêtes existantes qui font référence à d'anciens noms de service ne sont pas automatiquement mises à jour. Examinez et mettez-les à jour manuellement.
+- **Dashboards et monitors :** Les requêtes existantes qui font référence à d'anciens noms de service ne sont pas automatiquement mises à jour. Examinez et mettez-les à jour manuellement.
 **Intégration et remplacements personnalisés :** Si les remplacements d'intégration ou les remplacements personnalisés entrent dans le champ d'application d'une règle de remappage de service, ils sont également remappés [Supprimer les remplacements d'intégration][15] pour une expérience APM optimale.
 - **Hiérarchie de nommage des services :** Les noms de service sont déterminés par la hiérarchie suivante, de la priorité la plus élevée à la plus basse :
   1. Règles de remappage de service
@@ -97,6 +103,7 @@ Les règles de remappage de service sont appliquées sur APM, Logs, Metrics, USM
 [14]: https://app.datadoghq.com/software
 [15]: /fr/tracing/services/service_override_removal
 [16]: https://github.com/DataDog/dd-trace-js/releases/tag/v3.37.0
+[17]: /fr/tracing/services/resource_renaming_rules/
 
 ## Pour aller plus loin {#further-reading}
 

@@ -3,76 +3,74 @@ aliases:
 - /es/synthetics/ci
 - /es/synthetics/cicd_testing
 - /es/synthetics/cicd_integrations
-description: Ejecuta tests de Continuous Testing a petición o a intervalos predefinidos
-  en tus pipelines de CI/CD.
+description: Ejecute pruebas de Continuous Testing bajo demanda o en intervalos predefinidos
+  en sus canalizaciones de CI/CD.
 further_reading:
 - link: https://www.datadoghq.com/blog/datadog-synthetic-ci-cd-testing/
   tag: Blog
-  text: Incorporar los tests de Datadog Synthetic a tu pipeline de CI/CD
+  text: Incorpore pruebas Synthetic de Datadog en su canalización de CI/CD
 - link: https://www.datadoghq.com/blog/shift-left-testing-best-practices/
   tag: Blog
-  text: Prácticas recomendadas para los tests de desplazamiento a la izquierda
+  text: Prácticas recomendadas para pruebas de shift-left
 - link: https://learn.datadoghq.com/courses/synthetic-tests-ci-cd-pipeline
   tag: Centro de aprendizaje
-  text: Aprender a ejecutar tests de Synthetic en un pipeline de CI/CD
+  text: Aprenda a ejecutar pruebas Synthetic en una canalización de CI/CD
 - link: /synthetics/api_tests/
   tag: Documentación
-  text: Aprender a configurar un test de API
+  text: Aprenda a configurar una prueba de API
 - link: /synthetics/multistep
   tag: Documentación
-  text: Aprender a configurar un test de API de varios pasos
+  text: Aprenda a configurar una prueba de API en varios pasos
 - link: /synthetics/browser_tests/
   tag: Documentación
-  text: Aprender a configurar un test de navegador
+  text: Aprenda a configurar una prueba de navegador
 title: Continuous Testing y CI/CD
 ---
+<div class="alert alert-info">Esta página trata sobre la ejecución de pruebas de Continuous Testing en sus canalizaciones de integración continua (CI) y entrega continua (CD). Si desea incluir sus métricas y datos de CI/CD en los paneles de Datadog, consulte la sección <a href="/continuous_integration/" target="_blank">CI Visibility</a>.</div>
 
-<div class="alert alert-info">Esta página trata sobre la ejecución de tests de Continuous Testing en tus pipelines de integración continua (CI) y de entrega continua (CD). Si deseas llevar tus métricas de CI/CD y los datos a dashboards de Datadog, consulta la sección <a href="/continuous_integration/" target="_blank">CI Visibility</a>.</div>
+{{< partial name="synthetics/access-token-enforcement.html" >}}
 
-## Información general
+## Descripción general {#overview}
 
-Además de ejecutar tests a intervalos predefinidos, puedes reutilizar tus tests de Datadog Synthetic y ejecutarlos bajo demanda utilizando el paquete `@datadog/datadog-ci` o la API. Ejecuta tests de Datadog Continuous Testing en tus pipelines de integración continua (CI) para bloquear ramas y evitar que se desplieguen y rompan tu aplicación en producción.
+Además de ejecutar pruebas en intervalos predefinidos, puede reutilizar sus pruebas Synthetic de Datadog y ejecutarlas bajo demanda utilizando el paquete `@datadog/datadog-ci` o la API. Ejecute pruebas de Datadog Continuous Testing en sus canalizaciones de integración continua (CI) para evitar que las ramas se implementen y dañen su aplicación en producción.
 
-Utiliza Continuous Testing y CI/CD para ejecutar también tests como parte de tu proceso de entrega continua (CD) y evaluar el estado de tus aplicaciones y servicios en producción inmediatamente después de que finalice un despliegue o esté recién lanzada una nueva versión. Puedes detectar posibles regresiones que puedan afectar a tus usuarios y activar automáticamente una reversión cuando falle un test crítico.
+Utilice Continuous Testing y CI/CD para ejecutar también pruebas como parte de su proceso de entrega continua (CD) y evaluar el estado de sus aplicaciones y servicios en producción inmediatamente después de que finalice una implementación o se cree una nueva versión. Puede detectar posibles regresiones que puedan afectar a sus usuarios y activar automáticamente una reversión cuando una prueba crítica falla.
 
-Esta funcionalidad reduce el tiempo dedicado a solucionar problemas en producción al detectar proactivamente errores y regresiones en una fase más temprana del proceso, lo que permite a tus equipos de ingeniería centrarse en tareas no urgentes. 
+Esta funcionalidad reduce el tiempo dedicado a solucionar problemas en producción al detectar de forma proactiva errores y regresiones al principio del proceso, lo que permite que sus equipos de ingeniería se concentren en trabajos no urgentes. 
 
-Para empezar, consulta [integraciones](#integrations) y [usa la API](#use-the-api) o el [paquete de CLI de código abierto](#use-the-cli).
+Para comenzar, consulte [Integrations](#integrations) y [utilice la API](#use-the-api) o el [paquete CLI de código abierto](#use-the-cli). 
 
-## Integraciones
+## Integrations {#integrations}
 
-{{< whatsnext desc="With Continuous Testing and CI/CD, you can run Continuous Testing tests in any CI platform provider of choice. See the documentation for information about the following integrations, or read more about the Datadog CI NPM package:">}}
-    {{< nextlink href="continuous_testing/cicd_integrations/azure_devops_extension" >}}Extensión de Azure DevOps{{< /nextlink >}}
-    {{< nextlink href="continuous_testing/cicd_integrations/circleci_orb" >}}CircleCI Orb{{< /nextlink >}}
-    {{< nextlink href="continuous_testing/cicd_integrations/github_actions" >}}Acciones de GitHub{{< /nextlink >}}
-    {{< nextlink href="continuous_testing/cicd_integrations/gitlab" >}}GitLab{{< /nextlink >}}
-    {{< nextlink href="continuous_testing/cicd_integrations/jenkins" >}}Jenkins{{< /nextlink >}}
-    {{< nextlink href="continuous_testing/cicd_integrations/bitrise_upload" >}}Caragar aplicaciones con Bitrise{{< /nextlink >}}
-    {{< nextlink href="continuous_testing/cicd_integrations/bitrise_run" >}}Ejecutar tests con Bitrise{{< /nextlink >}}
-    {{< nextlink href="continuous_testing/cicd_integrations/configuration" >}}Paquete de NPM{{< /nextlink >}}
-{{< /whatsnext >}}
+Con Continuous Testing y CI/CD, puede ejecutar pruebas de Continuous Testing en cualquier proveedor de plataforma de CI de su elección. Para obtener información sobre las siguientes integraciones:
 
-## Utilizar la CLI
+{{< partial name="continuous_testing/ct-cicd-integrations.html" >}}
 
-El [paquete `@datadog/datadog-ci`][1] te permite ejecutar tests de Continuous Testing directamente dentro de tu pipeline CI/CD. Para utilizar el [paquete de NPM `@datadog/datadog-ci`][2], consulta [Configuración][3].
+<br>
 
-Puedes activar los tests buscando con etiquetas (tags). Por ejemplo, utiliza `"ci": "datadog-ci synthetics run-tests --config fileconfig.json -s 'tag:staging'"`. Este comando funciona como argumento. No lo utilices en tus archivos de configuración.
+O bien, lea más sobre la [configuración del paquete NPM de Datadog CI][3].
 
-## En la API
+## Utilice la CLI {#use-the-cli}
 
-Los endpoints de la API de Synthetics te permiten lanzar tests en cualquier etapa de tu ciclo de vida de presentación y despliegue. Por ejemplo, después de un despliegue canary con una reversión automatizada.
+El [`@datadog/datadog-ci` paquete][1] le permite ejecutar pruebas de Continuous Testing directamente dentro de su canalización de CI/CD. Para utilizar el [`@datadog/datadog-ci` paquete NPM][2], consulte [Configuration][3].
 
-Utiliza los endpoints de la API para verificar rápidamente que un nuevo despliegue no introduce ninguna regresión. Consulta los endpoints [Activar tests desde pipeline de CI/CD][4] y [Obtener detalles del lote][5] para utilizarlos en tu CI mediante cURL o un cliente compatible.
+Puede activar pruebas buscando con etiquetas. Por ejemplo, utilice `"ci": "datadog-ci synthetics run-tests --config fileconfig.json -s 'tag:staging'"`. Este comando funciona como un argumento. No utilice esto en sus archivos de configuración.
 
-### Tests de activación de pipelines CI/CD
+## Utilice la API {#use-the-api}
 
-El endpoint de activación de tests admite hasta 100 tests en una solicitud.
+Los puntos de conexión de la API de Synthetics le permiten lanzar pruebas en cualquier etapa del ciclo de vida de staging y despliegue. Por ejemplo, después de un despliegue canario con una reversión automatizada.
 
-* **Endpoint**: `https://api.{{< region-param key="dd_site" >}}/api/v1/synthetics/tests/trigger/ci`
+Utilice los puntos de conexión de la API para verificar rápidamente que un nuevo despliegue no introduzca ninguna regresión. Consulte los puntos de conexión [Activar pruebas desde canalizaciones de CI/CD][4] y [Obtener detalles del lote][5] para utilizarlos dentro de su CI mediante cURL o un cliente compatible.
+
+### Activar pruebas desde canalizaciones de CI/CD {#trigger-tests-from-cicd-pipelines}
+
+El punto de conexión de activación de pruebas admite hasta 100 pruebas en una sola solicitud.
+
+* **Punto de conexión**: `https://api.{{< region-param key="dd_site" >}}/api/v1/synthetics/tests/trigger/ci`
 * **Método**: `POST`
-* **Argumento**: un objeto JSON que contiene la lista de todos los tests a activar y tu anulación de configuración.
+* **Argumento**: Un objeto JSON que contiene la lista de todas las pruebas que se van a activar y su anulación de configuración.
 
-#### Estructura de datos de la solicitud
+#### Estructura de datos de la solicitud {#request-data-structure}
 
 ```json
 {
@@ -80,23 +78,23 @@ El endpoint de activación de tests admite hasta 100 tests en una solicitud.
 }
 ```
 
-Los objetos `TEST_TO_TRIGGER` se componen de los campos `public_id` necesarios para el test que deseas activar y las anulaciones de campos opcionales de configuración. Para obtener descripciones de cada campo, consulta [Configurar tests][6].
+Los objetos `TEST_TO_TRIGGER` se componen del `public_id` obligatorio para la prueba que desea activar y las anulaciones de configuración opcionales. Para obtener descripciones de cada campo, consulte [Configurar pruebas][6].
 
-El identificador público de un test es el identificador del test que se encuentra en la URL de la página de detalles de un test (por ejemplo: el identificador de `https://app.datadoghq.com/synthetics/details/abc-def-ghi` es `abc-def-ghi`) o la URL completa de la página de detalles de un test (por ejemplo: `https://app.datadoghq.com/synthetics/details/abc-def-ghi`).
+El identificador público de una prueba es el identificador de la prueba que se encuentra en la URL de la página de detalles de una prueba (por ejemplo: el identificador de `https://app.datadoghq.com/synthetics/details/abc-def-ghi` es `abc-def-ghi`) o la URL completa de la página de detalles de una prueba (por ejemplo: `https://app.datadoghq.com/synthetics/details/abc-def-ghi`).
 
-Para más información, consulta la [Documentación del endpoint de la API Synthetics][4].
+Para obtener más información, consulte la [documentación del punto de conexión de la API de Synthetics][4].
 
-### Obtener detalles del lote
+### Obtener detalles del lote {#get-details-of-batch}
 
-El endpoint Obtener detalles del lote recupera los resultados del grupo de tests activados en tu canal de CI/CD, también conocido como lote. Debes proporcionar la dirección `batch_id` para la ejecución de CI correspondiente.
+El punto de conexión para obtener detalles del lote recupera los resultados del grupo de pruebas activadas en su canalización de CI/CD, también conocido como lote. Debe proporcionar el `batch_id` para la ejecución de CI correspondiente.
 
-* **Endpoint**: `https://api.{{< region-param key="dd_site" >}}/api/v1/synthetics/ci/batch/{batch_id}`
+* **Punto de conexión**: `https://api.{{< region-param key="dd_site" >}}/api/v1/synthetics/ci/batch/{batch_id}
 * **Método**: `GET`
-* **Parámetros**: la dirección `batch_id` para el lote de resultados de tests que deseas inspeccionar.
+* **Parámetros**: El `batch_id` para el lote de resultados de prueba que desea inspeccionar.
 
-Para más información, consulta la [Documentación del endpoint de la API Synthetics][5].
+Para obtener más información, consulte la [documentación del punto de conexión de la API de Synthetics][5].
 
-## Para leer más
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

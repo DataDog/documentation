@@ -23,14 +23,14 @@ title: Configurer des monitors
 ---
 ## Présentation {#overview}
 
-Pour commencer à configurer le monitor, complétez les sections suivantes :
+Pour commencer à configurer le monitor, complétez les sections suivantes :
 
 * {{< ui >}}Define the search query{{< /ui >}} : Construisez une requête pour compter les événements, mesurer des métriques, grouper par une ou plusieurs dimensions, et plus encore.
 * {{< ui >}}Set alert conditions{{< /ui >}} : Définissez des seuils d'alerte et d'avertissement, des délais d'évaluation, et configurez des options d'alerte avancées.
 * {{< ui >}}Configure notifications and automations{{< /ui >}} : Rédigez un titre et un message de notification personnalisés avec des variables. Choisissez comment les notifications sont envoyées à vos équipes (e-mail, Slack ou PagerDuty). Incluez des automatisations de workflow ou des cas dans la notification d'alerte.
-* {{< ui >}}Define permissions and audit notifications{{< /ui >}} : Configurez des contrôles d'accès granulaires et désignez des rôles et des utilisateurs spécifiques pouvant modifier un monitor. Activez les notifications d'audit pour générer une alerte si un monitor est modifié.
+* {{< ui >}}Define permissions and audit notifications{{< /ui >}} : Configurez des contrôles d'accès granulaires et désignez des rôles et des utilisateurs spécifiques pouvant modifier un monitor. Activez les notifications d'audit pour générer une alerte si un monitor est modifié.
 
-## Définissez la requête de recherche {#define-the-search-query}
+## Définir la requête de recherche {#define-the-search-query}
 
 Pour savoir comment construire la requête de recherche, consultez les pages des [types de monitor][1] individuels.
 
@@ -108,14 +108,14 @@ Le schéma ci-dessous illustre la différence entre les périodes cumulées et l
 
 Une fenêtre temporelle glissante a une taille fixe et déplace son point de départ au fil du temps. Les monitors peuvent examiner les {{< ui >}}5 minutes{{< /ui >}}, {{< ui >}}15 minutes{{< /ui >}}, {{< ui >}}1 hour{{< /ui >}} derniers, ou une fenêtre temporelle personnalisée allant jusqu'à 1 mois.
 
-**Remarque** : Les [monitors de logs][6] ont une fenêtre temporelle glissante maximale de `2 days`.
+**Remarque** : Les [monitors de logs][6] ont une fenêtre temporelle glissante maximale de `2 days`.
 
 #### Fenêtres temporelles cumulatives {#cumulative-time-windows}
-Une fenêtre temporelle cumulative a un point de départ fixe et s'étend au fil du temps. Les monitors prennent en charge trois fenêtres temporelles cumulatives différentes :
+Une fenêtre temporelle cumulative a un point de départ fixe et s'étend au fil du temps. Les monitors prennent en charge trois fenêtres temporelles cumulatives différentes :
 
-- {{< ui >}}Current hour{{< /ui >}} : Une fenêtre temporelle d'une heure maximum commençant à une minute configurable de l'heure. Par exemple, surveillez le nombre d'appels qu'un endpoint HTTP reçoit en une heure commençant à la minute 0.
-- {{< ui >}}Current day{{< /ui >}} : Une fenêtre temporelle de 24 heures maximum commençant à une heure et une minute configurables de la journée. Par exemple, surveillez un [quota d'index de logs quotidien][3] en utilisant la fenêtre temporelle {{< ui >}}Current day{{< /ui >}} et en la faisant commencer à 14h00 UTC.
-- {{< ui >}}Current month{{< /ui >}} : Examine le mois en cours en commençant à un jour du mois, une heure et une minute configurables. Cette option représente une fenêtre temporelle du début du mois à aujourd'hui et n'est disponible que pour les monitors de métriques.
+- {{< ui >}}Current hour{{< /ui >}} : Une fenêtre temporelle d'une heure maximum commençant à une minute configurable de l'heure. Par exemple, surveillez le nombre d'appels qu'un endpoint HTTP reçoit en une heure commençant à la minute 0.
+- {{< ui >}}Current day{{< /ui >}} : Une fenêtre temporelle de 24 heures maximum commençant à une heure et une minute configurables de la journée. Par exemple, surveillez un [quota d'index de logs quotidien][3] en utilisant la fenêtre temporelle {{< ui >}}Current day{{< /ui >}} et en la faisant commencer à 14h00 UTC.
+- {{< ui >}}Current month{{< /ui >}} : Examine le mois en cours en commençant à un jour du mois, une heure et une minute configurables. Cette option représente une fenêtre temporelle du début du mois à aujourd'hui et n'est disponible que pour les monitors de métriques.
 
 {{< img src="/monitors/create/cumulative_window_example_more_options.png" alt="Capture d'écran de la configuration d'une fenêtre cumulative dans l'interface Datadog. L'utilisateur a recherché aws.sqs.number_of_messages_received. Les options sont définies pour évaluer la SOMME de la requête sur le MOIS EN COURS." style="width:100%;">}}
 
@@ -139,7 +139,9 @@ Pour plus d'informations, consultez le guide sur la manière de [personnaliser l
 
 ### Seuils {#thresholds}
 
-Utilisez des seuils pour définir une valeur numérique permettant de déclencher une alerte. Selon la métrique choisie, l'éditeur affiche l'unité utilisée (`byte`, `kibibyte`, `gibibyte`, etc.).
+Utilisez des seuils pour définir quand un monitor déclenche une alerte. Un seuil statique compare la valeur évaluée à un nombre fixe. Les monitors de métriques prennent également en charge les seuils relatifs, qui s'adaptent à une référence historique. Consultez la section [Seuils relatifs](#relative-thresholds). Selon la métrique choisie, l'éditeur affiche l'unité utilisée (`byte`, `kibibyte`, `gibibyte`).
+
+#### Seuils statiques {#static-thresholds}
 
 Datadog propose deux types de notifications (alerte et avertissement). Les monitors se rétablissent automatiquement en fonction du seuil d'alerte ou d'avertissement, mais des conditions supplémentaires peuvent être spécifiées. Pour plus d'informations sur les seuils de rétablissement, consultez [Qu'est-ce que les seuils de rétablissement ?][5]. Par exemple, si un monitor envoie une alerte lorsque la métrique est supérieure à `3` et qu'aucun seuil de rétablissement n'est spécifié, le monitor se rétablit une fois que la valeur de la métrique repasse en dessous de `3`.
 
@@ -156,6 +158,27 @@ Lorsque vous modifiez un seuil, l'aperçu du graphique dans l'éditeur affiche u
 
 **Remarque** : Lors de la saisie de valeurs décimales pour les seuils, si votre valeur est `<1`, ajoutez un `0` au début du nombre. Par exemple, utilisez `0.5`, pas `.5`.
 
+#### Seuils relatifs {#relative-thresholds}
+
+{{< callout url="#" btn_hidden="true" header="Preview" >}}
+Les seuils relatifs sont disponibles en Preview pour les monitors de métriques.
+{{< /callout >}}
+
+Un seuil relatif utilise les données historiques de la même requête de monitor comme référence. Datadog applique un multiplicateur à la référence agrégée pour calculer le seuil. Pour les monitors regroupés par tags, chaque groupe possède sa propre référence et son propre seuil.
+
+Pour configurer un seuil relatif dans **Set alert conditions** :
+
+1. Sélectionnez un seuil relatif. Un multiplicateur supérieur à un détecte les augmentations. Un multiplicateur inférieur à un détecte les baisses.
+2. Sélectionnez une agrégation historique et une fenêtre de rétrospection allant de 1 semaine à 6 mois. La fenêtre historique doit être au moins aussi longue que la fenêtre d'évaluation du monitor.
+3. Définissez le multiplicateur et, éventuellement, un seuil de rétablissement critique. Par exemple, déclenchez une alerte au-dessus de `1.5x` la moyenne historique et revenez à l'état normal à `1.2x` cette moyenne ou en dessous.
+
+Les agrégations d'évaluation et historiques peuvent différer, y compris les agrégations de centile et de moyenne pour les métriques de distribution. Avec une variable de métrique `p95:`, `.rollup("percentile")` calcule le p95 sur les données de distribution de la fenêtre, tandis que `.rollup("avg")` calcule la moyenne des valeurs de la série temporelle du p95. Consultez [Requêtes de centile dans le guide des seuils relatifs][8] pour des exemples.
+
+Les seuils historiques sont recalculés quotidiennement à minuit UTC et restent constants entre les mises à jour. La fréquence d'évaluation du monitor continue de contrôler la fréquence à laquelle Datadog compare les valeurs actuelles à ces seuils.
+
+Les seuils relatifs prennent en charge les requêtes de seuil critique et les requêtes de seuil de rétablissement critique. Les seuils d'avertissement relatifs ne sont pas pris en charge en Preview, et les seuils statiques et relatifs ne peuvent pas être combinés dans le même monitor.
+
+Pour des exemples de configuration, la syntaxe des requêtes et les limitations, consultez le [guide des seuils relatifs][7].
 
 [1]: /fr/monitors/guide/monitor_aggregators/
 [2]: /fr/monitors/guide/as-count-in-monitor-evaluations/
@@ -163,10 +186,12 @@ Lorsque vous modifiez un seuil, l'aperçu du graphique dans l'éditeur affiche u
 [4]: /fr/monitors/guide/custom_schedules
 [5]: /fr/monitors/guide/recovery-thresholds/
 [6]: /fr/monitors/types/log/
+[7]: /fr/monitors/guide/relative-thresholds/
+[8]: /fr/monitors/guide/relative-thresholds/#percentile-queries
 {{% /tab %}}
 {{% tab "Vérifier l'alerte" %}}
 
-Une alerte de check récupère les statuts consécutifs envoyés pour chaque groupe de checks et les compare à vos seuils. Configurez l'alerte de check pour :
+Une alerte de check récupère les statuts consécutifs envoyés pour chaque groupe de checks et les compare à vos seuils. Configurez l'alerte de check pour :
 
 1. Déclenchez l'alerte après le nombre sélectionné d'échecs consécutifs : `<NUMBER>`
 
@@ -198,9 +223,9 @@ Les notifications pour les données manquantes sont utiles si vous attendez d'un
 
 Dans ce cas, vous devez activer les notifications pour les données manquantes. Les sections ci-dessous expliquent comment accomplir cela avec chaque option.
 
-**Remarque** : Le monitor doit être capable d'évaluer les données avant d'alerter sur des données manquantes. Par exemple, si vous créez un monitor pour `service:abc` et que les données de ce `service` ne sont pas transmises, le monitor n'envoie pas d'alertes.
+**Remarque** : Le monitor doit être capable d'évaluer les données avant d'alerter sur des données manquantes. Par exemple, si vous créez un monitor pour `service:abc` et que les données de ce `service` ne sont pas transmises, le monitor n'envoie pas d'alertes.
 
-Si des données sont manquantes pendant `N` minutes, sélectionnez une option dans le menu déroulant :
+Si des données sont manquantes pendant `N` minutes, sélectionnez une option dans le menu déroulant :
 
 {{< img src="/monitors/create/on_missing_data.png" alt="Options en cas d'absence de données" style="width:70%;">}}
 
@@ -230,7 +255,7 @@ L'utilisation de default_zero() dans une requête verrouille le comportement en 
 
 La résolution automatique fonctionne lorsque les données ne sont plus soumises. Les monitors ne se résolvent pas automatiquement à partir d'un état ALERT ou WARN si des données sont toujours rapportées. Si des données sont toujours soumises, la fonctionnalité [renotify][2] peut être utilisée pour informer votre équipe lorsqu'un problème n'est pas résolu.
 
-Pour certaines métriques qui sont rapportées périodiquement, il peut être judicieux que les alertes déclenchées se résolvent automatiquement après une certaine période. Par exemple, si vous avez un compteur qui ne rapporte que lorsqu'une erreur est enregistrée, l'alerte ne se résout jamais car la métrique ne rapporte jamais `0` comme nombre d'erreurs. Dans ce cas, configurez votre alerte pour qu'elle se résolve après une certaine durée d'inactivité de la métrique. **Remarque** : Si un monitor se résout automatiquement et que la valeur de la requête n'atteint pas le seuil de rétablissement lors de l'évaluation suivante, le monitor déclenche à nouveau une alerte.
+Pour certaines métriques qui sont rapportées périodiquement, il peut être judicieux que les alertes déclenchées se résolvent automatiquement après une certaine période. Par exemple, si vous avez un compteur qui ne rapporte que lorsqu'une erreur est enregistrée, l'alerte ne se résout jamais car la métrique ne rapporte jamais `0` comme nombre d'erreurs. Dans ce cas, configurez votre alerte pour qu'elle se résolve après une certaine durée d'inactivité de la métrique. **Remarque** : Si un monitor se résout automatiquement et que la valeur de la requête n'atteint pas le seuil de rétablissement lors de l'évaluation suivante, le monitor déclenche à nouveau une alerte.
 
 Dans la plupart des cas, ce paramètre n'est pas utile car vous souhaitez qu'une alerte ne se résolve qu'une fois le problème réellement corrigé. Par conséquent, en général, il est logique de laisser ce paramètre sur {{< ui >}}[Never]{{< /ui >}} afin que les alertes ne se résolvent que lorsque la métrique est au-dessus ou en dessous du seuil défini.
 
@@ -238,9 +263,9 @@ Dans la plupart des cas, ce paramètre n'est pas utile car vous souhaitez qu'une
 
 La rétention de groupe contrôle la durée pendant laquelle un groupe de monitors est conservé dans le statut du monitor après l'arrêt de la transmission des données. Une fois la période de rétention écoulée, le groupe expire et est supprimé du statut du monitor.
 
-Par défaut, un groupe conserve son statut pendant 24 heures avant d'être supprimé. Les monitors de hosts et les checks de service qui notifient en cas de données manquantes conservent le statut pendant 48 heures.
+Par défaut, un groupe conserve son statut pendant 24 heures avant d'être supprimé. Les monitors de hosts et les checks de service qui notifient en cas de données manquantes conservent le statut pendant 48 heures.
 
-Pour les monitors comportant de nombreux groupes, la rétention dynamique des groupes est activée par défaut. Datadog raccourcit automatiquement la période de rétention pour les groupes qui cessent de transmettre des données. Plus les groupes apparaissent et disparaissent fréquemment, plus la période de rétention devient courte, ce qui permet de maintenir la rapidité et l'efficacité du monitor. Ce comportement affecte uniquement les groupes qui ont cessé de transmettre des données ; les groupes qui transmettent activement des données ne sont jamais supprimés.
+Pour les monitors comportant de nombreux groupes, la rétention dynamique des groupes est activée par défaut. Datadog raccourcit automatiquement la période de rétention pour les groupes qui cessent de transmettre des données. Plus les groupes apparaissent et disparaissent fréquemment, plus la période de rétention devient courte, ce qui permet de maintenir la rapidité et l'efficacité du monitor. Ce comportement affecte uniquement les groupes qui ont cessé de transmettre des données ; les groupes qui transmettent activement des données ne sont jamais supprimés.
 
 Pour les types de monitors multi-alertes qui prennent en charge la rétention personnalisée, vous pouvez définir une valeur comprise entre 1 heure et 72 heures. Sélectionnez {{< ui >}}Remove the non-reporting group after N (length of time){{< /ui >}}.
 
@@ -253,7 +278,7 @@ Voici quelques cas d'utilisation pour définir une durée de rétention de group
 - Lorsque vous souhaitez supprimer le groupe immédiatement ou peu de temps après l'arrêt de la transmission des données
 - Lorsque vous souhaitez conserver le groupe dans le statut pendant la durée habituelle de votre dépannage
 
-**Remarque** : L'option de durée de rétention de groupe personnalisée nécessite un monitor multi-alertes qui prend en charge l'option [`On missing data`][4]. Ces types de monitors sont les monitors APM Trace Analytics, Audit Logs, CI Pipelines, Error Tracking, Events, Logs et RUM.
+**Remarque** : L'option de durée de rétention de groupe personnalisée nécessite un monitor multi-alertes qui prend en charge l'option [`On missing data`][4]. Ces types de monitors sont les monitors Agent Observability, APM Trace Analytics, Audit Logs, CI Pipelines, DBM, Error Tracking, Événements, Live Process, Logs, Metric, Network, NDM, Process Check, RUM et Service Check.
 
 #### Délai de nouveau groupe {#new-group-delay}
 
@@ -280,7 +305,7 @@ Configurez vos messages de notification de façon à inclure les informations qu
 
 ### Message {#message}
 
-Utilisez cette section pour configurer les notifications envoyées à votre équipe et la façon dont elles sont envoyées :
+Utilisez cette section pour configurer les notifications envoyées à votre équipe et la façon dont elles sont envoyées :
 
   - [Configurez votre notification avec des variables de modèle][5]
   - [Envoyez des notifications à votre équipe par e-mail, Slack ou PagerDuty][6]
@@ -324,7 +349,7 @@ Lors de la surveillance d'un grand groupe d'entités, les alertes multiples peuv
 
 Lors de l'agrégation des notifications en mode {{< ui >}}Multi Alert{{< /ui >}}, les dimensions sur lesquelles l'agrégation n'est pas effectuée deviennent {{< ui >}}Sub Groups{{< /ui >}} dans l'interface utilisateur.
 
-**Remarque** : Si votre métrique ne fait l'objet de rapports que par `host` sans tag `service`, elle n'est pas détectée par le monitor. Les métriques avec les tags `host` et `service` sont détectées par le monitor.
+**Remarque** : Si votre métrique ne fait l'objet de rapports que par `host` sans tag `service`, elle n'est pas détectée par le monitor. Les métriques avec les tags `host` et `service` sont détectées par le monitor.
 
 Si vous configurez des tags ou des dimensions dans votre requête, ces valeurs sont disponibles pour chaque groupe évalué dans l'alerte multiple afin de remplir dynamiquement les notifications avec un contexte utile. Consultez [Variables d'attribut et de tag][10] pour savoir comment référencer les valeurs de tag dans le message de notification.
 
@@ -339,7 +364,7 @@ Tous les utilisateurs peuvent voir tous les monitors, quelle que soit l'équipe 
 
 Vous pouvez restreindre davantage votre monitor en spécifiant une liste d'[équipes][17], de [rôles][15] ou d'utilisateurs autorisés à le modifier ou à le mettre en sourdine. Le créateur du monitor dispose par défaut des droits de modification sur celui-ci.
 
-**Remarque** : Les limitations s'appliquent à la fois dans l'interface utilisateur et dans l'API.
+**Remarque** : Les limitations s'appliquent à la fois dans l'interface utilisateur et dans l'API.
 
 ### Niveaux d'accès {#access-levels}
 
@@ -347,7 +372,7 @@ Vous pouvez restreindre davantage votre monitor en spécifiant une liste d'[équ
 Le niveau d'accès Muter et les contrôles d'accès aux downtimes sont en Preview.
 {{< /callout >}}
 
-Chaque équipe, chaque rôle ou chaque utilisateur ayant accès à un monitor restreint dispose de l'un des niveaux d'accès suivants :
+Chaque équipe, chaque rôle ou chaque utilisateur ayant accès à un monitor restreint dispose de l'un des niveaux d'accès suivants :
 
 | Niveau d'accès | Autorisations |
 |--------------|-------------|
@@ -359,11 +384,11 @@ Utilisez le niveau d'accès Muter pour permettre aux ingénieurs d'astreinte ou 
 
 Pour mettre un monitor en sourdine, un utilisateur a également besoin de l'[autorisation Manage Downtimes][11]. Un downtime ne met en sourdine que les monitors auxquels son créateur a accès avec le niveau Muter ou Editor. Pour plus d'informations, consultez [Downtimes][18].
 
-**Remarque** : Restreindre l'accès à la modification d'un monitor supprime également l'accès à sa mise en sourdine pour les utilisateurs ayant le niveau Viewer, y compris par le biais des downtimes. Pour permettre à ces utilisateurs de mettre le monitor en sourdine, accordez-leur le niveau d'accès Muter.
+**Remarque** : Restreindre l'accès à la modification d'un monitor supprime également l'accès à sa mise en sourdine pour les utilisateurs ayant le niveau Viewer, y compris par le biais des downtimes. Pour permettre à ces utilisateurs de mettre le monitor en sourdine, accordez-leur le niveau d'accès Muter.
 
 ### Contrôles d'accès granulaires {#granular-access-controls}
 
-Utilisez les [contrôles d'accès granulaires][16] pour limiter les équipes, les rôles ou les utilisateurs pouvant modifier ou mettre en sourdine un monitor :
+Utilisez les [contrôles d'accès granulaires][16] pour limiter les équipes, les rôles ou les utilisateurs pouvant modifier ou mettre en sourdine un monitor :
 1. Lors de la modification ou de la configuration d'un monitor, recherchez la section {{< ui >}}Define permissions and audit notifications{{< /ui >}}.
   {{< img src="monitors/configuration/define_permissions_audit_notifications.png" alt="Options de configuration du monitor pour définir les autorisations" style="width:70%;" >}}
 1. Cliquez sur {{< ui >}}Edit Access{{< /ui >}}.
@@ -374,9 +399,9 @@ Utilisez les [contrôles d'accès granulaires][16] pour limiter les équipes, le
 1. La boîte de dialogue se met à jour pour indiquer que le rôle que vous avez sélectionné dispose de l'autorisation {{< ui >}}Editor{{< /ui >}}. Pour donner à la sélection un accès limité à la mise en sourdine, remplacez {{< ui >}}Editor{{< /ui >}} par {{< ui >}}Muter{{< /ui >}}.
 1. Cliquez sur {{< ui >}}Done{{< /ui >}}.
 
-**Remarque :** Pour conserver votre accès à la modification du monitor, le système exige que vous incluiez au moins un rôle ou une équipe dont vous êtes membre et disposant d'un accès {{< ui >}}Editor{{< /ui >}} avant d'enregistrer.
+**Remarque :** Pour conserver votre accès à la modification du monitor, le système exige que vous incluiez au moins un rôle ou une équipe dont vous êtes membre et disposant d'un accès {{< ui >}}Editor{{< /ui >}} avant d'enregistrer.
 
-Pour rétablir les autorisations globales d'un monitor restreint, procédez comme suit :
+Pour rétablir les autorisations globales d'un monitor restreint, procédez comme suit :
 1. Lors de la consultation d'un monitor, cliquez sur le menu déroulant {{< ui >}}More{{< /ui >}}.
 1. Sélectionnez {{< ui >}}Permissions{{< /ui >}}.
 1. Cliquez sur {{< ui >}}Restore Full Access{{< /ui >}}.

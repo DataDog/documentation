@@ -76,6 +76,8 @@ Usage tracking and product access are managed in [**Plan & Usage > AI Credits**]
 
 To cap AI Credit consumption at the organization, role, per-user, or service account level, see [AI Credit Limits][8].
 
+In Bits Chat, a {{< ui >}}Turbo{{< /ui >}} mode response can consume up to twice as many AI Credits as a {{< ui >}}Standard{{< /ui >}} mode response. Turbo usage counts toward the same AI Credit limits as other Bits Chat usage. See the [Turbo mode][14] section of the Bits Chat page.
+
 ### Disable specific products
 
 All AI Credits products are enabled by default with the Datadog Standard Role. To disable specific products, remove the following permissions per user or role:
@@ -142,3 +144,4 @@ AI Credits are available to all Datadog customers except:
 [11]: /database_monitoring/bits_database_optimization/
 [12]: /bits_ai/bits_remediation/
 [13]: /synthetics/bits_testing/
+[14]: /bits_ai/bits_chat/#turbo-mode

@@ -64,7 +64,7 @@ The process differs depending on whether you're using automatic or manual instru
 
 #### Ensure only delta metrics are sent
 
-The Datadog OTLP metrics intake endpoint accepts only **delta** metrics. If you attempt to send **cumulative** metrics (the default in most SDKs), you will receive an error. Make sure to configure your OpenTelemetry SDK or Collector to produce delta metrics.
+The Datadog OTLP metrics intake endpoint requires **delta** temporality for monotonic sums, histograms, and exponential histograms. These include metrics from Counter and Histogram instruments, which most SDKs export as **cumulative** by default. If you send them as cumulative, the endpoint returns a success response but drops them, so they don't appear in Datadog. The endpoint stores cumulative non-monotonic sums, such as UpDownCounter metrics, as gauges. Configure your OpenTelemetry SDK or Collector to export delta metrics.
 
 - For [supported languages][7], set the `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` environment variable to `delta`.
 - Otherwise, set the temporality preference in your code. For more information, read [Configure delta temporality in OpenTelemetry][5].
@@ -266,6 +266,12 @@ If you receive a `413 Request Entity Too Large` error when sending metrics to th
 This error usually occurs when the OpenTelemetry SDK batches too much telemetry data in a single request payload.
 
 **Solution**: Reduce the export batch size of the SDK's batch processor. For example, in the OpenTelemetry Java SDK, you can adjust `BatchMetricExportProcessor`.
+
+### Issue: Metrics don't appear and no error is returned
+
+If the endpoint returns a success response but some metrics don't appear in Datadog, check their temporality. The endpoint drops monotonic sums, histograms, and exponential histograms sent with cumulative temporality, without returning an error.
+
+**Solution**: Configure your SDK or Collector to send delta temporality. See [Ensure only delta metrics are sent](#ensure-only-delta-metrics-are-sent).
 
 ### Issue: Missing datapoints or lower than expected metric values
 

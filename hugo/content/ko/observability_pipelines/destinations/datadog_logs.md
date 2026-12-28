@@ -4,7 +4,7 @@ description: Observability Pipelines Worker를 사용하여 Datadog Log Manageme
 disable_toc: false
 products:
 - icon: logs
-  name: 로그
+  name: Logs
   url: /observability_pipelines/configuration/?tab=logs#pipeline-types
 title: Datadog Logs 목적지
 ---
@@ -16,9 +16,9 @@ Observability Pipelines의 Datadog Logs 목적지를 사용하여 Datadog Log Ma
 
 ## 설정 {#setup}
 
-[파이프라인을 설정][4]할 때 Datadog Logs 목적지를 구성하세요. 파이프라인은 [UI][1]에서 설정할 수 있으며, [API][5] 또는 [Terraform][6]을 사용하여 설정할 수 있습니다. 이 섹션에서 설명하는 단계는 UI에서 설정합니다.
+[파이프라인을 설정][4]할 때 Datadog Logs 목적지를 구성하세요. 파이프라인은 [UI][1]에서 설정할 수 있으며, [API][5] 또는 [Terraform][6]을 사용하여 설정할 수 있습니다. 이 섹션에서 설명한 단계는 UI에서 구성합니다.
 
-<div class="alert alert-info">Observability Pipelines를 통해 로그를 라우팅하기 전에 <code>datadog.pipelines:false</code> 태그를 사용하는 인덱스, 파이프라인 또는 제외 필터를 검토하세요. Datadog Agent 소스에서 수집된 로그의 경우, Datadog Logs 목적지는 <code>source_type</code> 을 <code>datadog_agent</code> 로 설정합니다(로그 검색에서는<code>@source_type:datadog_agent</code> ). 그런 다음 Datadog은 해당 로그를 <code>datadog_agent</code> 로그로 평가합니다( <code>datadog.pipelines:false</code> 태그의 적용 여부를 결정할 때). 로그가 전달되기 전에 이 동작을 변경하려면 <a href="/observability_pipelines/processors/edit_fields/">Edit Fields 프로세서</a> 또는 <a href="/observability_pipelines/processors/custom_processor/">Custom Processor</a>를 사용하여 <code>source_type</code> 속성을 로그에서 제거하세요.</div>
+<div class="alert alert-info">Observability Pipelines를 통해 로그를 라우팅하기 전에 <code>datadog.pipelines:false</code> 태그를 사용하는 인덱스, 파이프라인 또는 제외 필터를 검토하세요. Datadog Agent 소스에서 수집된 로그의 경우, Datadog Logs 목적지는 <code>source_type</code> 을 <code>datadog_agent</code> 로 설정합니다(로그 검색에서는<code>@source_type:datadog_agent</code> ). 그런 다음 Datadog은 해당 로그를 <code>datadog_agent</code> 로그로 평가합니다( <code>datadog.pipelines:false</code> 태그를 사용하는 인덱스, 파이프라인 또는 제외 필터를 검토하세요. 로그가 전달되기 전에 이 동작을 변경하려면 <a href="/observability_pipelines/processors/edit_fields/">Edit Fields 프로세서</a> 또는 <a href="/observability_pipelines/processors/custom_processor/">Custom Processor</a>를 사용하여 <code>source_type</code> 속성을 로그에서 제거하세요.</div>
 
 ### 선택적 설정 {#optional-settings}
 
@@ -106,47 +106,16 @@ Observability Pipelines의 Datadog Logs 목적지를 사용하여 Datadog Log Ma
 
 ## 상태 메트릭 {#health-metrics}
 
-모든 목적지에서 내보내는 [구성 요소 메트릭][7] 및 [목적지 버퍼 메트릭][8]에 대해서는 [Pipelines 사용량 메트릭][9] 설명서를 참조하세요.
-
-{{< site-region region="us,ap1,ap2,uk1" >}}
-
-## AWS PrivateLink {#aws-privatelink}
-
-Observability Pipelines에서 AWS PrivateLink를 사용하여 Datadog으로 로그를 전송하려면 [AWS PrivateLink를 통해 Datadog에 연결][1]에서 설정 지침을 참조하세요. 설정해야 하는 두 가지 엔드포인트는 다음과 같습니다.
-
-- 로그(사용자 HTTP 수집): {{< region-param key=http_endpoint_private_link code="true" >}}
-- Remote Configuration: {{< region-param key=remote_config_endpoint_private_link code="true" >}}
-
-**참고**: `obpipeline-intake.datadoghq.com` 엔드포인트는 Live Capture에 사용되며 PrivateLink 엔드포인트로 사용할 수 없습니다.
-
-[1]: /ko/agent/guide/private-link/?tab=crossregionprivatelinkendpoints
-
-{{< /site-region >}}
-{{< site-region region="us3" >}}
-
-<!-- vale Datadog.headings = NO -->
-## Azure Private Link {#azure-private-link}
-<!-- vale Datadog.headings = YES -->
-
-Observability Pipelines에서 Azure Private Link를 사용하여 Datadog으로 로그를 전송하려면 [Azure Private Link를 통해 Datadog에 연결][1]에서 설정 지침을 참조하세요. 설정해야 하는 두 가지 엔드포인트는 다음과 같습니다.
-
-- 로그(사용자 HTTP 수집): `http-intake.logs.us3.datadoghq.com`
-- Remote Configuration: `config.us3.datadoghq.com`
-
-**참고**: `obpipeline-intake.datadoghq.com` 엔드포인트는 Live Capture에 사용되며 Private Link 엔드포인트로 사용할 수 없습니다.
-
-[1]: /ko/agent/guide/azure-private-link/?site=us3
-
-{{< /site-region >}}
+모든 목적지에서 내보내는 [구성 요소 메트릭][7] 및 [목적지 버퍼 메트릭][8]에 대해서는 [Pipelines Usage Metrics][9] 설명서를 참조하세요.
 
 ### Datadog Logs 메트릭 {#datadog-logs-metrics}
 
-- 개별 구성 요소별로 필터링하거나 그룹화하려면 `component_id` 태그를 사용하세요.
-- Datadog Logs 목적지 메트릭에서 `component_type`태그 값은 `datadog_logs`입니다.
+- `component_id` 태그를 사용하여 개별 구성 요소별로 필터링하거나 그룹화하세요.
+- Datadog Logs 목적지 메트릭에서 `component_type` 태그 값은 `datadog_logs`입니다.
 
 `pipelines.datadog_logs_reserved_attribute_conflicts_total`
 : **설명**: 의미를 지닌 필드를 Datadog [예약 속성][10]으로 재배치할 때 발생하는 충돌 수입니다. [예시](#example-of-relocating-fields-with-semantic-meaning-to-a-datadog-reserved-attribute)를 참조하세요. Worker 버전 2.18 이상에서 사용할 수 있습니다.
-: **메트릭 유형**: count
+: **메트릭 유형**: 개수
 
 #### 의미를 지닌 필드를 Datadog 예약 속성으로 재배치하는 예시 {#example-of-relocating-fields-with-semantic-meaning-to-a-datadog-reserved-attribute}
 
@@ -188,15 +157,48 @@ OpenTelemetry 소스는 다음 이벤트를 디코딩하며, 여기서 `severity
 }
 ```
 
+{{< site-region region="us,ap1,ap2,uk1" >}}
+
+## AWS PrivateLink {#aws-privatelink}
+
+Observability Pipelines에서 AWS PrivateLink를 사용하여 Datadog으로 로그를 전송하려면 [AWS PrivateLink를 통해 Datadog에 연결][1]에서 설정 지침을 참조하세요. 설정해야 하는 두 가지 엔드포인트는 다음과 같습니다.
+
+- 로그(사용자 HTTP 수집): {{< region-param key=http_endpoint_private_link code="true" >}}
+- Remote Configuration: {{< region-param key=remote_config_endpoint_private_link code="true" >}}
+
+**참고**: `obpipeline-intake.datadoghq.com` 엔드포인트는 Live Capture에 사용되며 PrivateLink 엔드포인트로 사용할 수 없습니다.
+
+[1]: /ko/agent/guide/private-link/?tab=crossregionprivatelinkendpoints
+
+{{< /site-region >}}
+{{< site-region region="us3" >}}
+
+<!-- vale Datadog.headings = NO -->
+## Azure Private Link {#azure-private-link}
+<!-- vale Datadog.headings = YES -->
+
+Observability Pipelines에서 Azure Private Link를 사용하여 Datadog으로 로그를 전송하려면 [Azure Private Link를 통해 Datadog에 연결][1]에서 설정 지침을 참조하세요. 설정해야 하는 두 가지 엔드포인트는 다음과 같습니다.
+
+- 로그(사용자 HTTP 수집): `http-intake.logs.us3.datadoghq.com`
+- Remote Configuration: `config.us3.datadoghq.com`
+
+**참고**: `obpipeline-intake.datadoghq.com` 엔드포인트는 Live Capture에 사용되며 Private Link 엔드포인트로 사용할 수 없습니다.
+
+[1]: /ko/agent/guide/azure-private-link/?site=us3
+
+{{< /site-region >}}
+
 ## 목적지의 작동 방식 {#how-the-destination-works}
 
 ### 이벤트 배치 처리 {#event-batching}
 
 이벤트 배치는 다음 중 하나의 파라미터를 충족하면 플러시됩니다. 자세한 내용은 [목적지 이벤트 배치 처리][2]를 참조하세요.
 
-| 최대 이벤트 | 최대 크기(MB) | 타임아웃(초)   |
+| 최대 이벤트 | 최대 크기(MB) | 시간 초과(초)   |
 |----------------|-------------------|---------------------|
 | 1,000          | 4.25              | 5                   |
+
+**참고**: Datadog Logs 목적지에서는 900KB보다 큰 로그 이벤트를 잘라냅니다.
 
 [1]: https://app.datadoghq.com/observability-pipelines
 [2]: /ko/observability_pipelines/destinations/#event-batching

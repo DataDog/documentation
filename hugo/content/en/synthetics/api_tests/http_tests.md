@@ -63,7 +63,7 @@ You may create a test using one of the following options:
 
        {{< img src="getting_started/synthetics/api-test-config-4.png" alt="Define HTTP request" style="width:90%;" >}}
 
-     5. Click {{< ui >}}Create Test{{< /ui >}} to submit your API test.
+     5. Click {{< ui >}}Save Test{{< /ui >}} to submit your API test.
 
 ### Snippets
 
@@ -155,7 +155,7 @@ This script runs before Datadog sends the HTTP request. To read or assert on the
 
 ### Define assertions
 
-Assertions define what an expected test result is. After you click {{< ui >}}Test URL{{< /ui >}}, basic assertions on `response time`, `status code`, and `header` `content-type` are added based on the response that was obtained. You must define at least one assertion for your test to monitor.
+Assertions define what an expected test result is. After you click {{< ui >}}Send{{< /ui >}}, basic assertions on `response time`, `status code`, and `header` `content-type` are added based on the response that was obtained. You must define at least one assertion for your test to monitor.
 
 <div class="alert alert-info">The assertions header, body, and JavaScript sections are only for defining assertions. They cannot be used to make additional HTTP requests.</div>
 
@@ -179,8 +179,6 @@ You can create up to 20 assertions per API test by clicking {{< ui >}}New Assert
 To perform `OR` logic in an assertion, use the `matches regex` comparator to define a regex with multiple expected values like `(200|302)`. For example, you may want your HTTP test to succeed when a server must respond with a `200` or `302` status code. The `status code` assertion succeeds if the status code is 200 or 302. You can also add `OR` logic on a `body` or `header` assertion with the `matches regex` comparator.
 
 If a test does not contain an assertion on the response body, the body payload drops and returns an associated response time for the request within the timeout limit set by the Synthetics Worker.
-
-The response body is only returned if you have added assertions on its content and these assertions have failed. If a test contains an assertion on the response body and succeeds, the body payload drops and only a snippet of the first 50 characters of the response body is shown.
 
 If a test contains an assertion on the response body and the timeout limit is reached, an `Assertions on the body/response cannot be run beyond this limit` error appears.
 

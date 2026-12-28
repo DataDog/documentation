@@ -27,6 +27,7 @@ The right configuration depends on how you send telemetry to Datadog. Find each 
 | How you send telemetry | Recommendation |
 |---|---|
 | [OTLP ingestion by the Datadog Agent](#otlp-ingestion-by-the-datadog-agent) | Run an Agent on every host that generates telemetry. Omit hostname attributes, or set them to the Agent hostname. |
+| [DDOT Collector without the Datadog Agent](#ddot-collector-without-the-datadog-agent) | On each Kubernetes node, set `DD_HOSTNAME` to `<NODE_NAME>-<CLUSTER_NAME>`. |
 | [Agent's Collector exporting directly to Datadog](#ddot-collector-exporting-directly-to-datadog) | The Agent's Collector adds the `infraattributes` processor to Datadog Exporter pipelines by default. On hosts, enable `allow_hostname_override`. On Fargate, supply platform resource attributes. |
 | [Upstream OpenTelemetry Collector exporting to Datadog over OTLP](#opentelemetry-collector-exporting-to-datadog-over-otlp) | Run a Collector on each host or Kubernetes node. Keep the recommended configuration's `resource_detection` processor, and on Kubernetes, its `k8s_attributes` processor. |
 | [Direct OTLP intake without a Collector](#direct-otlp-intake-without-a-collector) | Set host or platform resource attributes in your SDK or managed platform before export. |
@@ -38,6 +39,14 @@ The right configuration depends on how you send telemetry to Datadog. Find each 
 Deploy the Datadog Agent on every host that generates OTLP telemetry. Datadog doesn't support sending telemetry from one host to an Agent on another host. For setup instructions, see [Set Up the Agent's OTLP Endpoint][11].
 
 If incoming telemetry has no valid [hostname attributes][8], Datadog uses the Agent hostname. If you set `host.name`, `host.id`, or another hostname attribute, set it to the Agent hostname to avoid duplicate hosts. To override hostname resolution, set the `datadog.host.name` resource attribute to the Agent hostname.
+
+### DDOT Collector without the Datadog Agent
+
+This applies to the [DDOT Collector on Kubernetes][26] when it runs without the Datadog Agent.
+
+Set the `DD_HOSTNAME` environment variable to `<NODE_NAME>-<CLUSTER_NAME>` so that each node reports a consistent hostname. Datadog uses the same name for the node's Kubernetes metrics, so each node appears as one host. For the configuration, see [Install the DDOT Collector on Kubernetes][26].
+
+**Note**: Before version 7.86.0, the DDOT Collector can fail to start without `DD_HOSTNAME` on a node without cloud provider metadata. Its pod exits with the error `unable to reliably determine the host name`.
 
 ### Agent's Collector exporting directly to Datadog {#ddot-collector-exporting-directly-to-datadog}
 
@@ -76,13 +85,17 @@ Run one Collector on each host or Kubernetes node, and send telemetry to the Col
 
 - **Hosts and VMs**: The `resource_detection` processor with the `system` detector. On a cloud provider, add its detector.
 - **Docker**: The Collector cannot detect the host from inside its container. Set `host.name` in the Collector's `OTEL_RESOURCE_ATTRIBUTES` environment variable.
-- **Kubernetes**: The `k8s_attributes` and `resource_detection` processors. On non-cloud Kubernetes, set `k8s.node.name` in the Collector's `OTEL_RESOURCE_ATTRIBUTES` environment variable. On cloud Kubernetes, use the detector for your cloud provider instead of the environment variable.
+- **Kubernetes**: The `k8s_attributes` and `resource_detection` processors. On non-cloud Kubernetes, set `k8s.node.name` in the Collector's `OTEL_RESOURCE_ATTRIBUTES` environment variable. On cloud Kubernetes, use the detector for your cloud provider instead of the environment variable. If the telemetry also has `k8s.cluster.name` and no `cloud.provider` attribute, Datadog names the host `<NODE_NAME>-<CLUSTER_NAME>`.
 
 To add host detection to a Collector configuration that doesn't include it, see [Configure hostname processors in the Collector](#collector-configuration).
 
 The recommended setup's `span_metrics` connector uses host attributes as dimensions, so APM trace metrics keep their host tags. If you adapt the configuration, keep all of its dimensions. For details, see [Span metrics connector][24].
 
-The recommended setup does not support serverless or task-based runtimes such as AWS Lambda, ECS Fargate, and EKS Fargate. For those, see [Direct OTLP intake without a Collector](#direct-otlp-intake-without-a-collector).
+The recommended configurations set `host.name`, so they don't support serverless or task-based runtimes such as AWS Lambda, ECS Fargate, and EKS Fargate as written:
+
+- **ECS Fargate**: Use the [Agent's Collector][16], or [adapt the upstream Collector configuration][25].
+- **EKS Fargate**: Use the [Agent's Collector][17]. Datadog doesn't support the upstream OpenTelemetry Collector on EKS Fargate.
+- **AWS Lambda and other serverless platforms**: See [Direct OTLP intake without a Collector](#direct-otlp-intake-without-a-collector).
 
 <div class="alert alert-info">Hostname resource attributes identify telemetry, but they don't add hosts to the <a href="/infrastructure/list/">Infrastructure Host List</a>. The recommended configuration includes the <a href="/opentelemetry/integrations/host_metrics/">host metrics receiver</a>, which populates the Infrastructure Host List. If you remove it, hosts don't appear there. The GKE Autopilot and AKS Automatic example configurations omit it.</div>
 
@@ -206,7 +219,7 @@ processors:
 
 These examples use the [OpenTelemetry Collector Helm chart][101].
 
-Add the following to `values.yaml`. The service account and cluster role give the `k8s_attributes` processor read access to pod metadata. On non-cloud Kubernetes, `OTEL_RESOURCE_ATTRIBUTES` sets the node name as the host. The Helm chart sets `OTEL_K8S_NODE_NAME`.
+Add the following to `values.yaml`. The service account and cluster role give the `k8s_attributes` processor read access to pod metadata. On non-cloud Kubernetes, `OTEL_RESOURCE_ATTRIBUTES` sets the node name, which Datadog uses for the host. If the telemetry also has `k8s.cluster.name`, the host is `<NODE_NAME>-<CLUSTER_NAME>`. The Helm chart sets `OTEL_K8S_NODE_NAME`.
 
 ```yaml
 extraEnvs:
@@ -600,18 +613,20 @@ processors:
 [6]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/exporter/datadogexporter/examples/collector.yaml
 [7]: /opentelemetry/mapping/host_metadata/
 [8]: /opentelemetry/mapping/hostname/
-[9]: /opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/
+[9]: /opentelemetry/setup/agent/collector/kubernetes_daemonset/
 [10]: /opentelemetry/troubleshooting/#infrastructure-tags-are-missing-from-telemetry
 [11]: /opentelemetry/setup/otlp_ingest_in_the_agent/
 [12]: /opentelemetry/setup/otlp_ingest/serverless/
 [13]: /opentelemetry/setup/otlp_ingest/managed_platforms/
-[14]: /opentelemetry/setup/ddot_collector/install/linux/
-[15]: /opentelemetry/setup/ddot_collector/install/windows/
-[16]: /opentelemetry/setup/ddot_collector/install/ecs_fargate/
-[17]: /opentelemetry/setup/ddot_collector/install/eks_fargate/
-[18]: /opentelemetry/setup/ddot_collector/install/kubernetes_gateway/
+[14]: /opentelemetry/setup/agent/collector/linux/
+[15]: /opentelemetry/setup/agent/collector/windows/
+[16]: /opentelemetry/setup/agent/collector/ecs_fargate/
+[17]: /opentelemetry/setup/agent/collector/eks_fargate/
+[18]: /opentelemetry/setup/agent/collector/kubernetes_gateway/
 [19]: /opentelemetry/troubleshooting/#gateway-collector-not-forwarding-host-metadata
 [20]: /opentelemetry/setup/collector_exporter/datadog_exporter/
 [21]: /opentelemetry/setup/collector_exporter/
 [22]: /opentelemetry/setup/otlp_ingest/
 [24]: /opentelemetry/setup/collector_exporter/#span-metrics-connector
+[25]: /opentelemetry/setup/collector_exporter/#serverless-and-task-based-runtimes
+[26]: /opentelemetry/setup/ddot_collector/kubernetes/

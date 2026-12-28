@@ -17,15 +17,20 @@ Amazon CloudWatch Metric Streams 및 Amazon Data Firehose를 사용하면 2~3분
 
 1. 메트릭을 스트림하려는 각 AWS 계정 및 리전에서 CloudWatch Metric Stream을 생성합니다.
    - 필요시 스트림할 제한된 네임스페이스 또는 메트릭 세트를 지정합니다.
-2. Metric Stream을 생성하면 Datadog은 즉시 스트림된 메트릭 수신을 시작하고 추가 설정 없이 이를 Datadog 사이트에 표시합니다.
+2. Metric Stream을 생성하면 Datadog은 스트리밍된 메트릭을 즉시 수신하기 시작하고 Datadog 사이트에 표시합니다.
 
-<div class="alert alert-warning">AWS 통합 타일에서 구성된 태그 필터링은 CloudWatch Metric Streams에도 <b>적용됩니다</b>.</div>
+<div class="alert alert-warning">AWS Integration 타일의 설정은 CloudWatch Metric Streams에 영향을 미칩니다.
+<ul>
+<li><b>Metric collection</b>이 AWS 계정에 대해 활성화되어 있어야 합니다. 메트릭 수집이 비활성화된 경우 Datadog이 스트리밍된 메트릭을 올바르게 처리하지 못하거나 해당 계정의 활성 Metric Streams를 탐지하지 못할 수 있습니다.</li>
+<li>타일에 구성된 태그 필터링은 스트리밍된 메트릭에도 적용됩니다.</li>
+</ul>
+</div>
 
 ### 메트릭 스트리밍과 API 폴링 비교 {#streaming-vs-polling}
 
 다음은 CloudWatch Metric Streams 사용과 API 폴링 사용 간의 주요 차이점입니다.
 
-- **2시간 이상 지연되어 보고된 메트릭**: API 폴링은 메트릭 스트리밍이 활성화된 후에도 계속해서 `aws.s3.bucket_size_bytes` 및 `aws.billing.estimated_charges`와 같은 메트릭을 수집합니다. 이러한 메트릭은 CloudWatch Metric Stream을 통해 전송할 수 없기 때문입니다.
+- **2시간을 초과하여 지연되어 보고된 메트릭**: API 폴링은 메트릭 스트리밍이 활성화된 후에도 계속해서 `aws.s3.bucket_size_bytes` 및 `aws.billing.estimated_charges`와 같은 메트릭을 수집합니다. 이러한 메트릭은 CloudWatch Metric Stream을 통해 전송할 수 없기 때문입니다.
 
 - **메트릭 메타데이터**: Datadog은 계속해서 API 폴링을 사용하여 스트림된 메트릭에 대한 사용자 지정 태그 및 기타 메타데이터를 수집합니다. 이러한 메트릭을 계속 수신하려면 AWS 통합의 설정을 변경하지 마세요.
 
@@ -62,7 +67,7 @@ AWS는 CloudWatch Metric Stream의 메트릭 업데이트 수와 Amazon Data Fir
 
 ## 설정 {#setup}
 
-### 시작 전 참고 사항{#before-you-begin}
+### 시작하기 전에 {#before-you-begin}
 
 1. 메트릭 스트리밍을 활성화하기 전에 차이점을 이해하려면 [메트릭 스트리밍과 API 폴링 비교](#streaming-vs-polling) 섹션을 주의 깊게 읽으세요.
 

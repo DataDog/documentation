@@ -24,6 +24,7 @@ To fetch Azure app registration details, the [Datadog-Azure integration][1] requ
    - `AuditLog.Read.All`
    - `Directory.Read.All`
    - `Domain.Read.All`
+   - `EntitlementManagement.Read.All`
    - `Group.Read.All`
    - `Policy.Read.All`
    - `PrivilegedAssignmentSchedule.Read.AzureADGroup`

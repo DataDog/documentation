@@ -8,7 +8,7 @@ further_reading:
   text: Funnel 분석에 대해 자세히 알아보기
 - link: https://www.datadoghq.com/blog/reduce-customer-friction-funnel-analysis/
   tag: 블로그
-  text: 퍼널 분석을 사용하여 주요 사용자 흐름을 파악하고 최적화
+  text: 퍼널 분석을 사용하여 주요 사용자 흐름을 파악하고 최적화하기
 title: Funnel 위젯
 widget_type: funnel
 ---
@@ -43,7 +43,7 @@ Funnel 분석을 이용하면 주요 워크플로 전반의 전환율을 추적�
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /ko/real_user_monitoring/explorer/search/
+[1]: /ko/real_user_monitoring/investigate_problems/explore_retained_data/search/
 [2]: /ko/product_analytics/journeys/funnel_analysis
 [3]: /ko/api/latest/dashboards/
 [4]: /ko/dashboards/graphing_json/widget_json/

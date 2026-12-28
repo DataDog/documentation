@@ -23,16 +23,48 @@ Use severity level settings to:
 
 **Note**: If you attempt to delete a severity that is referenced in a [notification rule][2], you are prompted to confirm your decision. Choosing to proceed disables the impacted notification rules as they are no longer valid. Deleting a severity or changing the starting severity does not automatically update any [Incident Management Analytics][3] queries.
 
-## Status levels
+<!-- vale Datadog.words_case_insensitive = NO -->
+## Lifecycle {#status-levels}
+<!-- vale Datadog.words_case_insensitive = YES -->
 
-{{< img src="/incident_response/incident_management/setup_and_configuration/settings_info_status_levels.png" alt="Customizable status levels in incident settings" style="width:100%;" >}}
+Configure statuses for each incident type so responders can track the steps in their response. Each status belongs to one of three categories.
 
-Use status level settings to:
+**Live**
+: The response is in progress. For example, add **Investigating** and **Monitoring** so responders can show their progress while the incident is open.
 
-1. Customize the descriptions of the statuses
-2. Enable the optional `Completed` status
+**Resolved**
+: The immediate response is complete. Follow-up work can continue after resolution.
 
-**Note**: Deleting the `Completed` status does not automatically update incidents in the `Completed` status and does not automatically update any [Incident Management Analytics][3] query that explicitly references it. Any notification rule that references the `Completed` status becomes disabled.
+**Completed**
+: All post-incident work is complete. Use this optional category to track when follow-ups are done.
+
+{{< img src="/incident_response/incident_management/setup_and_configuration/settings_info_lifecycle.png" alt="Investigating and Monitoring listed under the Live category in Incident Settings." style="width:100%;" >}}
+
+### Add a custom status
+
+You need the **Incident Settings Write** permission to configure statuses.
+
+<!-- vale Datadog.words_case_insensitive = NO -->
+1. Go to [Incident Settings][7].
+2. Under **Incident Types**, select the incident type to configure.
+3. On the **Information** tab, go to **Lifecycle** and click **Add Status**.
+4. Enter a **Status Name** and a **Description** that tells responders when to use it.
+5. Select a **Category** and a **Color**.
+6. (Optional) For a **Live** status, turn on **Set As Default** to use the status when declaring new incidents of this type.
+7. Click **Save**. The status appears under the selected category.
+<!-- vale Datadog.words_case_insensitive = YES -->
+
+{{< img src="/incident_response/incident_management/setup_and_configuration/add-custom-incident-status.png" alt="Add Status form with Monitoring as the status name and Live as its category." style="width:70%;" >}}
+
+To run a workflow when an incident moves to a status, configure an [incident automation][8]. To collect required information from responders when they change the status, configure a [transition form][9].
+
+### Manage existing statuses
+
+Click **Reorder** to change the order of statuses within a category. If you disable a status, responders can no longer select it. Incidents already in that status keep it.
+
+You can delete a built-in or custom status if no incidents use it. To delete the default status, first set a different **Live** status as the default. Keep at least one enabled status in each of the **Live** and **Resolved** categories.
+
+Before disabling or deleting a status, review any [incident automations][8] that reference it. Manually update any [notification rules][2] and [Incident Management Analytics][3] queries that reference the status.
 
 ## Helper text
 
@@ -96,3 +128,6 @@ For more information, see [Using Test Incidents][6].
 [4]: /incident_response/incident_management/#from-the-incidents-page
 [5]: https://app.datadoghq.com/incidents
 [6]: /incident_response/incident_management/guides/test_incidents
+[7]: https://app.datadoghq.com/incidents/settings
+[8]: /incident_response/incident_management/setup_and_configuration/automations
+[9]: /incident_response/incident_management/setup_and_configuration/transition_forms

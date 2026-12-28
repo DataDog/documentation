@@ -14,6 +14,7 @@ further_reading:
   - link: "/account_management/org_settings/mobile_third_party_access/"
     tag: "Documentation"
     text: "Mobile and Third-Party Access"
+site_support_id: mcp_server
 ---
 
 The [Datadog MCP Server][1] lets AI agents and clients, such as Claude Code, Cursor, and ChatGPT, read and act on Datadog data on behalf of a signed-in user. You can control which users can access the MCP Server, whether they can write through it, and which actions each AI client can perform, even when the user can perform those actions elsewhere in Datadog.
@@ -23,7 +24,7 @@ Datadog evaluates MCP access in layers. A request through the MCP Server succeed
 | Layer | Control | Scope | Default |
 |-------|---------|-------|---------|
 | 1 | [{{< ui >}}MCP Access{{< /ui >}} organization setting](#enable-or-disable-the-datadog-mcp-server) | Entire organization | On |
-| 2 | [{{< ui >}}MCP Write Access{{< /ui >}} organization setting](#enable-or-disable-mcp-write-access) | Entire organization | Off |
+| 2 | [{{< ui >}}MCP Write Access{{< /ui >}} organization setting](#enable-or-disable-mcp-write-access) | Entire organization | On |
 | 3 | [IP allowlist](#restrict-network-access) | Entire organization | Off |
 | 4 | [{{< ui >}}MCP Read{{< /ui >}} and {{< ui >}}MCP Write{{< /ui >}} role permissions](#control-mcp-access-for-specific-users) | Per role | - Datadog Read Only role: MCP Read<br>- Datadog Standard and Admin roles: MCP Read and MCP Write |
 | 5 | [OAuth application scopes](#restrict-actions-for-a-specific-ai-client), or [access token scopes](#limit-connections-that-dont-use-oauth) for connections that don't use OAuth | Per AI client (OAuth) or per token | - OAuth: All requested scopes allowed<br>- Access tokens: Scopes selected when the token is created |
@@ -44,7 +45,7 @@ To change this setting, you must be an organization administrator.
 
 ## Enable or disable MCP write access
 
-The {{< ui >}}MCP Write Access{{< /ui >}} organization setting controls whether agents can create, modify, or delete resources through the MCP Server. It is disabled by default.
+The {{< ui >}}MCP Write Access{{< /ui >}} organization setting controls whether agents can create, modify, or delete resources through the MCP Server. It is enabled by default.
 
 When {{< ui >}}MCP Write Access{{< /ui >}} is disabled, the MCP Server hides write tools from all users, regardless of their role permissions. Read tools remain available to users with the {{< ui >}}MCP Read{{< /ui >}} permission.
 
@@ -53,7 +54,7 @@ To change this setting, you must be an organization administrator.
 1. Navigate to [{{< ui >}}Organization Settings{{< /ui >}} > {{< ui >}}MCP{{< /ui >}}][2].
 2. Toggle {{< ui >}}MCP Write Access{{< /ui >}} on or off.
 
-<div class="alert alert-info">Enabling {{< ui >}}MCP Write Access{{< /ui >}} does not let every user write. Each user also needs the {{< ui >}}MCP Write{{< /ui >}} permission and the standard write permission for the resource, such as {{< ui >}}Monitors Write{{< /ui >}}.</div>
+<div class="alert alert-info">{{< ui >}}MCP Write Access{{< /ui >}} alone does not let every user write. Each user also needs the {{< ui >}}MCP Write{{< /ui >}} permission and the standard write permission for the resource, such as {{< ui >}}Monitors Write{{< /ui >}}.</div>
 
 ## Restrict network access
 
@@ -90,7 +91,7 @@ Scope changes apply to every user in your organization who uses that AI client.
 
 ### Prerequisites
 
-You need the Datadog Admin role, or a role with both the {{< ui >}}Org Authorized Apps Read{{< /ui >}} (`org_authorized_apps_read`) and {{< ui >}}Org Authorized Apps Write{{< /ui >}} (`org_authorized_apps_write`) permissions.
+You need the Datadog Admin role, or a role with the {{< ui >}}Org Management{{< /ui >}} (`org_management`) permission.
 
 ### Manage scopes
 
@@ -107,7 +108,7 @@ You need the Datadog Admin role, or a role with both the {{< ui >}}Org Authorize
 
 To let agents read data across Datadog but only write to Notebooks:
 
-1. Enable {{< ui >}}MCP Write Access{{< /ui >}} for your organization.
+1. Confirm that {{< ui >}}MCP Write Access{{< /ui >}} is enabled for your organization.
 2. Confirm that users have both the {{< ui >}}MCP Read{{< /ui >}} and {{< ui >}}MCP Write{{< /ui >}} permissions.
 3. On the AI client's OAuth application, keep all read scopes and `notebooks_write` allowed, and clear the {{< ui >}}Allowed{{< /ui >}} checkbox for every other write scope.
 4. Clear {{< ui >}}Automatically allow new scopes{{< /ui >}}, then click {{< ui >}}Save{{< /ui >}}.

@@ -2,7 +2,7 @@
 disable_sidebar: true
 further_reading:
 - link: /profiler/enabling
-  tag: 문서
+  tag: 설명서
   text: Profiler 활성화하기
 title: Profiler 기능별 언어 및 라이브러리 버전
 ---
@@ -22,7 +22,7 @@ Datadog Profiler를 사용하려면 다음 표에 요약된 최소 버전 이상
 | <strong>모든 기능을 지원하는 런타임 버전</strong>       | [JDK&nbsp;11+][17] | Python&nbsp;3.6+ | [최신 주요 Go 릴리스][21] | Ruby&nbsp;3.2+ | Node.js&nbsp;18+ |                              .NET&nbsp;7+                               | PHP&nbsp;8.0+ |                 |
 | <strong>모든 기능을 지원하는 SDK 버전</strong>        | [최신][9]  |   [최신][10]   | [최신][11]  |  [최신][12]  | [최신][13]  |                              [최신][14]                               | [최신][15]  |  [최신][16]   |
 
-## 프로필 유형 {#profile-types}
+## 프로파일 유형 {#profile-types}
 
 다음 표는 언어별 프로필 유형의 지원 여부를 보여줍니다. 최적의 성능과 모든 기능을 사용하려면 Datadog은 해당 언어의 최신 SDK 버전을 사용할 것을 권장합니다. 특정 런타임 버전이 표시되지 않은 경우 해당 프로필 유형은 [런타임 및 SDK 버전](#runtime-and-sdk-versions)에 나열된 최소 런타임 버전에서 사용할 수 있습니다.
 

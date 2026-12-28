@@ -20,12 +20,16 @@ further_reading:
   text: Parcourez les actions disponibles dans l'Action Catalog.
 - link: /security/cloud_security_management/workflows
   tag: Documentation
-  text: Automatisez les Security Workflows avec Workflow Automation.
+  text: Automatisez les workflows de sécurité avec Workflow Automation.
 - link: /actions/workflows/variables
   tag: Documentation
   text: Variables et paramètres
 title: Créez des workflows
 ---
+{{< site-region region="gov2" >}}
+<div class="alert alert-info">Workflow Automation est en préversion sur votre site Datadog sélectionné ({{< region-param key=dd_site_name >}}).</div>
+{{< /site-region >}}
+
 Vous pouvez créer des workflows ou modifier des workflows existants depuis la page [Workflow Automation][1]. La page répertorie des informations sur les workflows existants, telles que le propriétaire du workflow, le type de déclencheur, les dates auxquelles chaque workflow a été modifié et exécuté pour la dernière fois, et si le workflow est publié ou non.
 - Survolez un workflow pour afficher les options permettant de supprimer, cloner ou modifier les autorisations du workflow.
 - Activez {{< ui >}}My workflows{{< /ui >}} si vous souhaitez voir uniquement les workflows que vous avez créés.
@@ -49,7 +53,7 @@ Vous pouvez créer des workflows ou modifier des workflows existants depuis la p
 
 Utilisez l'assistance IA dans [Bits Chat][15] pour créer un workflow à partir d'un prompt ou mettre à jour un workflow existant. Bits Chat peut poser des questions de suivi avant de créer ou de mettre à jour le workflow.
 
-Pour créer un workflow :
+Pour créer un workflow :
 1. Depuis la page [Workflow Automation][1], cliquez sur {{< ui >}}New workflow{{< /ui >}}.
 1. Sous {{< ui >}}Build a workflow with AI{{< /ui >}}, saisissez un prompt détaillé ou sélectionnez un prompt suggéré.
 1. Cliquez sur la flèche vers le haut ({{< ui >}}↑{{< /ui >}}) pour soumettre le prompt.
@@ -67,7 +71,7 @@ Pour mettre à jour un workflow existant :
 
 Pour créer un workflow, cliquez sur {{< ui >}}New workflow{{< /ui >}} sur la page [Workflow Automation][1].
 
-Pour configurer votre workflow :
+Pour configurer votre workflow :
 1. Dans le panneau de configuration du workflow, saisissez un {{< ui >}}Name{{< /ui >}} pour votre workflow.
 1. Optionnellement, sélectionnez ou saisissez les tags que vous souhaitez appliquer au workflow. Pour plus d'informations sur les tags Datadog, consultez [Débuter avec les tags][7].
 1. Optionnellement, sélectionnez les [services][8] associés à ajouter au workflow.
@@ -191,13 +195,13 @@ Pour ajouter une condition :
    - Seules les variables de sortie de l'étape actuelle peuvent être utilisées dans une instruction conditionnelle personnalisée.
 1. Saisissez un temps d'attente maximal pour le workflow. Si la condition n'est pas remplie à temps, l'étape échoue.
 
-{{< img src="actions/workflows/build/wait-until-condition2.png" alt="Un exemple de condition « attendre jusqu'à »" style="width:100%;" >}}
+{{< img src="actions/workflows/build/wait-until-condition2.png" alt="Un exemple de condition « attendre jusqu'à »" style="width:100%;" >}}
 
 ## Modifier un workflow avec JSON {#edit-a-workflow-with-json}
 
 Modifier un workflow en JSON en cliquant sur {{< ui >}}Edit JSON Spec{{< /ui >}} sur votre page de workflow. L'éditeur JSON vous permet également de :
-- {{< ui >}}Format JSON{{< /ui >}} : Optimisez la mise en forme de votre JSON.
-- {{< ui >}}Export JSON{{< /ui >}} : Téléchargez le workflow.
+- {{< ui >}}Format JSON{{< /ui >}} : Optimisez la mise en forme de votre JSON.
+- {{< ui >}}Export JSON{{< /ui >}} : Téléchargez le workflow.
 
 ## Interagir avec le workflow en utilisant l'API {#interact-with-workflows-using-the-api}
 

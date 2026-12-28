@@ -10,11 +10,6 @@ title: Destination Databricks (Zerobus)
 ---
 {{< product-availability >}}
 
-{{< callout url="#"
- btn_hidden="true" header="Rejoignez la Preview !">}}
-La destination Databricks (Zerobus) est en préversion. Contactez votre responsable de compte pour demander l'accès.
-{{< /callout >}}
-
 ## Présentation {#overview}
 
 Utilisez la destination Databricks (Zerobus) des Observability Pipelines pour envoyer des logs vers un tableau Databricks Unity Catalog. La destination diffuse les logs vers le [Zerobus Ingest API][1] et s'authentifie auprès de Databricks avec un principal de service OAuth.
@@ -119,7 +114,7 @@ Après avoir sélectionné la destination Databricks (Zerobus) dans l'interface 
 
 {{% observability_pipelines/secrets_env_var_note %}}
 
-### Paramètres optionnels {#optional-settings}
+### Paramètres facultatifs {#optional-settings}
 
 #### Mise en mémoire tampon {#buffering}
 
@@ -176,11 +171,11 @@ Pour éviter cette erreur, utilisez le [Processeur personnalisé][17] afin de co
 
 ## Métriques de santé {#health-metrics}
 
-Pour les [métriques de composants][14] et les [métriques de tampon de destination][15] émises par toutes les destinations, consultez la documentation sur les [Métriques d'utilisation des pipelines][16]. Pour filtrer ou regrouper par métriques de destination Databricks, utilisez le tag `component_type:databricks_zerobus`.
+Pour les [métriques de composants][14] et les [métriques de tampon de destination][15] émises par toutes les destinations, consultez la documentation sur les [Pipelines Usage Metrics][16]. Pour filtrer ou regrouper par métriques de destination Databricks, utilisez le tag `component_type:databricks_zerobus`.
 
 ## Comment fonctionne la destination {#how-the-destination-works}
 
-### Traitement par lots d'événements {#event-batching}
+### Regroupement d'événements {#event-batching}
 
 Un lot d'événements est vidé lorsque l'un de ces paramètres est atteint. Consultez [Regroupement d'événements par destination][10] pour plus d'informations.
 

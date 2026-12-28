@@ -77,6 +77,8 @@ Datadog은 OpenAI, Hugging Face, Gemini, Anthropic부터 OpenRouter에서 제공
 
 해당하는 세부 내역 태그에서 확인할 수 없는 세부 정보에는 `unknown`을 사용합니다. `unknown` 값은 사용량이 0임을 의미하지 않습니다. 예를 들어, 공급자가 캐시 사용량을 보고하지 않는 경우 입력 토큰에 `input_type:unknown`로 태그를 지정합니다. 캐시 또는 추론 사용량을 개별 모달리티에 할당할 수 없는 경우, 값은 알려진 범주를 유지하고 `token_modality:unknown`을 사용합니다.
 
+{{< img src="llm_observability/input_token_breakdown.png" alt="캐시되지 않은 토큰과 캐시 읽기 토큰으로 구분된 텍스트 및 오디오 사용량을 보여주는 입력 토큰 툴팁" caption="모달리티 및 캐시 범주별로 분류된 LLM 스팬의 입력 토큰" style="width:100%;" >}}
+
 ### 총계 메트릭과 세부 내역 메트릭 중에서 선택 {#choose-between-total-and-breakdown-metrics}
 
 스팬별 통계에는 총계 메트릭을 사용하고, 범주 간 사용량을 비교하려면 세부 내역 메트릭을 사용하세요.
@@ -102,6 +104,8 @@ avg:ml_obs.span.llm.total.tokens{ml_app:my-app}
 sum:ml_obs.span.llm.cost{ml_app:my-app} by {io_type,token_modality}.as_count()
 sum:ml_obs.span.llm.tokens{ml_app:my-app,io_type:input} by {input_type,token_modality}.as_count()
 ```
+
+{{< img src="llm_observability/cost_by_token_modality.png" alt="오디오와 텍스트 비용을 센트 단위로 보여주는 토큰 모달리티별 예상 LLM 비용 꺾은선 차트" caption="센트 단위로 표시된 토큰 모달리티별 예상 LLM 비용" style="width:100%;" >}}
 
 유효한 총 비용 또는 토큰 수가 있는 스팬의 경우, 해당 세부 내역 값의 합계는 총계와 같습니다. 비용이나 토큰에 대한 총계를 사용할 수 없는 경우, 세부 내역 메트릭은 사용 가능한 입력 또는 출력 값을 유지합니다. 해당 총계 분포에는 관측치가 기록되지 않습니다.
 

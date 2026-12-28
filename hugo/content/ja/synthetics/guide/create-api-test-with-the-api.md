@@ -5,26 +5,27 @@ further_reading:
   text: Synthetics API
 - link: /synthetics/
   tag: ドキュメント
-  text: Synthetic モニタリングについて
+  text: Synthetic Monitoring について学ぶ
 - link: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/synthetics_test
   tag: 外部サイト
-  text: Terraform による Synthetic API テストの作成と管理
-title: API で API テストを作成する
+  text: Terraform を使用して Synthetic API テストを作成および管理する
+title: API を使用して API テストを作成する
 ---
+## 概要 {#overview}
 
-## 概要
+{{< partial name="synthetics/access-token-enforcement.html" >}}
 
-このガイドには、 API テストを作成するために使用できるコンフィギュレーションファイルの例や [Terraform][2] リソースへのリンク、グローバル変数などの関連する Synthetic リソースが含まれています。
+このガイドには、API テストやグローバル変数などの関連する Synthetics リソースを作成するために使用できる、設定ファイルの例と [Terraform][2] リソースへのリンクが含まれています。
 
-   - API を使用している場合は、[JSON の構成例](#json-configuration)を参照してください。
-   - Python クライアントを使用している場合は、 [Python クライアントの例](#python-client)を参照してください。
-   - Terraform を使用している場合は、 [Terraform の例](#terraform)を参照してください。
+   - API を使用している場合は、[JSON 設定例](#json-configuration) を参照します。
+   - Python クライアントを使用している場合は、[Python クライアントの例](#python-client)を参照します。
+   - Terraform を使用している場合は、[Terraform の例](#terraform)を参照します。
 
-詳しくは、API ドキュメントの [API テストの作成][1]をご覧ください。
+詳細については、API ドキュメントの「[API テストの作成][1]」を参照します。
 
-## JSON コンフィギュレーション
+## JSON 設定 {#json-configuration}
 
-### HTTP テスト
+### HTTP テスト {#http-test}
 
 {{< code-block lang="json" disable_copy="false" collapsible="true" >}}
 {
@@ -80,7 +81,7 @@ title: API で API テストを作成する
 }
 {{< /code-block >}}
 
-### SSL テスト
+### SSL テスト {#ssl-test}
 
 {{< code-block lang="json" disable_copy="false" collapsible="true" >}}
 {
@@ -135,7 +136,7 @@ title: API で API テストを作成する
 }
 {{< /code-block >}}
 
-### DNS テスト
+### DNS テスト {#dns-test}
 
 {{< code-block lang="json" disable_copy="false" collapsible="true" >}}
 {
@@ -191,7 +192,7 @@ title: API で API テストを作成する
 }
 {{< /code-block >}}
 
-### WebSocket テスト
+### WebSocket テスト {#websocket-test}
 
 {{< code-block lang="json" disable_copy="false" collapsible="true" >}}
 {
@@ -240,7 +241,7 @@ title: API で API テストを作成する
 }
 {{< /code-block >}}
 
-### TCP テスト
+### TCP テスト {#tcp-test}
 
 {{< code-block lang="json" disable_copy="false" collapsible="true" >}}
 {
@@ -285,7 +286,7 @@ title: API で API テストを作成する
 }
 {{< /code-block >}}
 
-### UDP テスト
+### UDP テスト {#udp-test}
 
 {{< code-block lang="json" disable_copy="false" collapsible="true" >}}
 {
@@ -335,7 +336,7 @@ title: API で API テストを作成する
 }
 {{< /code-block >}}
 
-### ICMP テスト
+### ICMP テスト {#icmp-test}
 
 {{< code-block lang="json" disable_copy="false" collapsible="true" >}}
 {
@@ -391,9 +392,9 @@ title: API で API テストを作成する
 }
 {{< /code-block >}}
 
-## Python クライアント
+## Python クライアント {#python-client}
 
-### HTTP テスト
+### HTTP テスト {#http-test-1}
 
 {{< code-block lang="python" disable_copy="false" collapsible="true" >}}
 import os
@@ -406,11 +407,12 @@ from pprint import pprint
 // See configuration.py for a list of all supported configuration parameters
 configuration = Configuration(
     host = "https://api.datadoghq.com",
-    api_key= {"apiKeyAuth": "<YOUR_API_KEY>","appKeyAuth": "<YOUR_APPLICATION_KEY>"}
+    # Pass a Service Access Token or Personal Access Token in place of the application key
+    api_key= {"appKeyAuth": "<YOUR_ACCESS_TOKEN>"}
 )
 
-// ApiClient 構成に api_client が設定された API クライアントのインスタンスを持つコンテキストを入力します:
-    // API クラスのインスタンスを作成します
+// Enter a context with an instance of the API client where the ApiClient configuration is set as api_client:
+    // Create an instance of the API class
     api_instance = synthetics_api.SyntheticsApi(api_client)
     body = SyntheticsAPITest(
         config=SyntheticsAPITestConfig(
@@ -454,36 +456,36 @@ configuration = Configuration(
             "python-client",
         ],
         type=SyntheticsAPITestType("api"),
-    )  # SyntheticsAPITest | 作成するテストの詳細。
+    )  # SyntheticsAPITest | Details of the test to create.
 
-    // デフォルトが設定されていない必須の値のみを渡す例
+    // example passing only required values which don't have defaults set
     try:
-        // API テストを作成します
+        // Create an API test
         api_response = api_instance.create_synthetics_api_test(body)
         pprint(api_response)
     except ApiException as e:
         print("Exception when calling SyntheticsApi->create_synthetics_api_test: %s\n" % e)
 {{< /code-block >}}
 
-## Terraform
+## Terraform {#terraform}
 
-### API テスト
+### API テスト {#api-tests}
 
-`type` を `api` に設定した [Synthetic テストリソース][7]を使って、 Terraform で API テストを作成・管理することができます。
+`type`が `api`に設定されている [Synthetic テストリソース][7] を使用して、Terraform で API テストを作成および管理できます。
 
-### プライベートロケーション
+### プライベートロケーション {#private-locations}
 
-カスタムロケーションやセキュリティ保護されたロケーションから Synthetic テストを実行する必要がある場合は、 [プライベートロケーションリソース][3]を使ってテストを実行するプライベートロケーションを作成・管理できます。詳しくは[プライベートロケーション][4]のページをご覧ください。
+カスタムロケーションやセキュリティで保護されたロケーションから Synthetic テストを実行する必要がある場合は、[プライベートロケーションリソース][3] を使用して、テストを実行するプライベートロケーションを作成および管理できます。詳細については、[プライベートロケーション][4]ページをご覧ください。
 
-### グローバル変数とローカル変数
+### グローバル変数およびローカル変数 {#global-and-local-variables}
 
-[Synthetics グローバル変数リソース][5]を使用して、Synthetics グローバル変数を作成・管理します。これはテスト間で安全に共有できる変数です。また、[config_variable][9] でネストされたスキーマを使用して、テスト固有の[組み込みのローカル変数][8]を作成することもできます。
+[Synthetics グローバル変数リソース][5] を使用して、テスト間で安全に共有できる Synthetics グローバル変数を作成および管理します。また、Synthetic テストリソース内で `type = "text"` を指定して [config_variable][9] のネストされたスキーマを定義することで、テスト固有の [組み込み値を使用したローカル変数][8] を作成することもできます。
 
-### 同時実行数の上限
+### 同時実行上限 {#concurrency-cap}
 
-[Synthetics 同時実行数の上限リソース][6]を使用すると、並列で実行される Synthetic テストの数を制限することができます。
+[Synthetic テストの同時実行上限リソース][6] を使用すると、並行して実行される Synthetic テストの数を制限できます。
 
-## その他の参考資料
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

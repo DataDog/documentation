@@ -88,6 +88,9 @@ Grants a role the ability to create and modify [log processing pipelines][9]. Th
 - Setting pipelines filters for what logs should enter the processing pipeline
 - Reorder pipelines
 - Managing [standard attributes][10] or [aliasing facets][11]
+- Creating, editing, and deleting processors (including nested pipelines) in the pipeline
+
+**Note**: On pipelines with edit restrictions, only the users, teams, or roles listed in the pipeline's restriction list can edit the pipeline and its processors. See the [Pipeline permissions][19] section of the Pipelines page.
 
 ### `logs_write_archives`
 
@@ -376,3 +379,4 @@ curl -X POST \
 [15]: /api/v2/logs-restriction-queries/
 [16]: /logs/explorer/live_tail/
 [18]: /logs/explorer/archive_search/
+[19]: /logs/log_configuration/pipelines/#pipeline-permissions

@@ -1,18 +1,21 @@
 ---
 title: Windows Containers Issues
 further_reading:
-- link: "/agent/docker/?tab=windows"
+- link: "/containers/docker/?tab=windows"
   tag: "Documentation"
   text: Docker Agent
-- link: "/agent/kubernetes/"
+- link: "/containers/kubernetes/"
   tag: "Documentation"
   text: Kubernetes Agent
 - link: "/agent/troubleshooting/"
   tag: "Documentation"
   text: "Agent Troubleshooting"
+- link: "/containers/guide/kubernetes-windows-deployments"
+  tag: Documentation
+  text: Install the Datadog Agent on Kubernetes with Windows Nodes
 ---
 
-This page describes known and open issues for Containerized Windows Applications Monitoring.
+This page describes known and open issues for Containerized Windows Applications Monitoring. For initial setup on mixed-node Kubernetes clusters, see [Install the Datadog Agent on Kubernetes with Windows nodes][1].
 
 ## Common issues
 
@@ -39,73 +42,19 @@ Live processes do not appear in containers (except for the Datadog Agent).
 
 ### Mixed clusters (Linux + Windows)
 
-The recommended way of deploying the Datadog Agent on a mixed cluster is to perform two installations of the Helm chart with different `targetSystem`s. 
+For the recommended way to deploy the Datadog Agent on mixed-node clusters, see [Install the Datadog Agent on Kubernetes with Windows Nodes][1]. This setup deploys one Cluster Agent Deployment for cluster-level monitoring and two DaemonSets: one for Linux nodes and one for Windows nodes. Each Agent pod monitors its own node. The DaemonSets use `nodeSelector` and `nodeAffinity` rules to schedule pods on the correct nodes.
 
-The Datadog Agent uses a `nodeSelector` to automatically select Linux or Windows nodes based on `targetSystem`.
+If your nodes do not have the default `kubernetes.io/os: linux` and `kubernetes.io/os: windows` labels, the default DaemonSet setup fails. Add the matching label to each node.
 
-However, this is not the case for Kube State Metrics (which is installed by default), leading to situations where Kube State Metrics cannot be scheduled on Windows nodes.
-
-Three options are available to avoid this issue:
-
-* Taint your Windows nodes. On Windows, the Agent always allows the `node.kubernetes.io/os=windows:NoSchedule` taint.
-* Set Kube State Metrics node selector through Datatog Helm chart `values.yaml`:
-
-   ```
-   kube-state-metrics:
-     nodeSelector:
-       beta.kubernetes.io/os: linux // Kubernetes < 1.14
-       kubernetes.io/os: linux // Kubernetes >= 1.14
-   ```
-
-* Deploy Kube State Metrics yourself separately by setting `datadog.kubeStateMetricsEnabled` to `false`.
-
-**Note**: When using two Datadog installations (one with `targetSystem: linux`, one with `targetSystem: windows`), make sure the second one has `datadog.kubeStateMetricsEnabled` set to `false` to avoid deploying two instances of Kube State Metrics.
-
-Some metrics are not available for Windows deployments. See [available metrics](#limited-metrics-for-windows-deployments).
-
-#### Mixed clusters with the Datadog Cluster Agent
-
-With Cluster Agent v1.18+, a configuration with mixed clusters is supported by the Datadog Cluster Agent.
-
-Use the following `values.yaml` file to configure communication between Agents deployed on Windows nodes and the Cluster Agent.
-
-```yaml
-targetSystem: windows
-existingClusterAgent:
-  join: true
-  serviceName: "<EXISTING_DCA_SERVICE_NAME>" # from the first Datadog Helm chart
-  tokenSecretName: "<EXISTING_DCA_SECRET_NAME>" # from the first Datadog Helm chart
-
-# Disable datadogMetrics deployment since it should have been already deployed with the first chart.
-datadog-crds:
-  crds:
-    datadogMetrics: false
-# Disable kube-state-metrics deployment
-datadog:
-  kubeStateMetricsEnabled: false
-```
-
-#### Limited configuration options for Windows deployments
+### Limited configuration options for Windows deployments
 
 <div class="alert alert-info">Deploying the Agent on Windows nodes with the <code>DatadogAgent</code> resource alone is not supported.</div>
 
-As of Datadog Operator v1.30.0, Windows node support is available for mixed-node (Windows and Linux) clusters. To use it, add a Windows-targeted [DatadogAgentProfile](/containers/datadog_operator/datadog_agent_profiles) alongside your `DatadogAgent` resource. If you're not using a `DatadogAgentProfile`, use the [Helm chart](/containers/kubernetes/installation/?tab=helm) to deploy the Agent on Windows nodes.
+Some features are not available on Windows Kubernetes nodes. For the list, see [Limited configuration options for Windows deployments][2].
 
-Some configuration options are not available on Windows. The following is a list of **unsupported** options:
+### Limited metrics for Windows deployments
 
-| Parameter                      | Reason |
-| --- | ----------- |
-| `datadog.dogstatsd.useHostPID` |  Host PID not supported on Windows containers |
-| `datadog.dogstatsd.useSocketVolume` | Unix sockets not supported on Windows |
-| `datadog.dogstatsd.socketPath` |  Unix sockets not supported on Windows |
-| `datadog.processAgent.processCollection` |  Unable to access host/other containers processes |
-| `datadog.systemProbe.seccomp` | System probe is not available for Windows |
-| `datadog.systemProbe.seccompRoot` | System probe is not available for Windows |
-| `datadog.systemProbe.debugPort` | System probe is not available for Windows |
-| `datadog.systemProbe.enableConntrack` | System probe is not available for Windows |
-| `datadog.systemProbe.bpfDebug` |  System probe is not available for Windows |
-| `datadog.systemProbe.apparmor` |  System probe is not available for Windows |
-| `agents.useHostNetwork` | Host network not supported by Windows Containers |
+Because of platform limitations, Agent pods on Windows nodes report a subset of the standard metrics. For the list, see [Data collected][3].
 
 ### HostPort for APM or DogStatsD
 
@@ -115,12 +64,13 @@ Requirements to have `HostPort` working are the following:
 * Windows Server version must be >= 1909
 * CNI plugin must support `portMappings` capability
 
-Currently, at least two CNI plugins support this capability:
+The following CNI plugins support this capability:
 
 * Official `win-bridge` plugin (version >= 0.8.6) - used by GKE
 * Azure CNI Plugin - used by AKS
+* `vpc-bridge` plugin (Kubernetes 1.27.1 and later) - used by EKS
 
-If your setup does not meet these requirements, APM and DogStatsD will only work when pod-to-pod networking is configured between the Tracer and the Agent.
+If your setup does not meet these requirements, APM and DogStatsD will only work when pod-to-pod networking is configured between the Tracer and the Agent. To set up pod-to-pod networking, use [Kubernetes Service-based communication][4].
 
 ### Kubelet check
 
@@ -132,29 +82,11 @@ For optimal experience, please use any of the following with Datadog Agent v7.19
 * Kubelet v1.18.6+
 * Kubelet v1.19+
 
-### Limited metrics for Windows deployments
+## Further Reading
 
-The following `kubernetes.*` metrics are available for Windows containers:
+{{< partial name="whats-next/whats-next.html" >}}
 
-* `kubernetes.cpu.usage.total`
-* `kubernetes.containers.restarts`
-* `kubernetes.containers.running`
-* `kubernetes.cpu.capacity`
-* `kubernetes.ephemeral_storage.usage`
-* `kubernetes.kubelet.container.log_filesystem.used_bytes`
-* `kubernetes.kubelet.network_plugin.latency.count`
-* `kubernetes.kubelet.network_plugin.latency.quantile`
-* `kubernetes.kubelet.network_plugin.latency.sum`
-* `kubernetes.kubelet.runtime.errors`
-* `kubernetes.kubelet.runtime.operations`
-* `kubernetes.memory.capacity`
-* `kubernetes.pods.running`
-* `kubernetes.rest.client.latency.count`
-* `kubernetes.rest.client.latency.sum`
-* `kubernetes.rest.client.requests`
-* `kubernetes.network.tx_bytes`
-* `kubernetes.network.rx_bytes`
-* `kubernetes.cpu.usage.total`
-* `kubernetes.memory.working_set`
-* `kubernetes.filesystem.usage`
-* `kubernetes.filesystem.usage_pct`
+[1]: /containers/guide/kubernetes-windows-deployments
+[2]: /containers/guide/kubernetes-windows-deployments#limited-configuration-options-for-windows-deployments
+[3]: /containers/guide/kubernetes-windows-deployments#data-collected
+[4]: /tracing/guide/setting_up_apm_with_kubernetes_service

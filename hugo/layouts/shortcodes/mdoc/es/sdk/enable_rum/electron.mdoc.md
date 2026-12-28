@@ -1,0 +1,1 @@
+RUM se habilita automáticamente cuando [inicializa el SDK de Electron](/real_user_monitoring/setup/install/) llamando a `init` en el proceso principal. Los procesos de renderizado que informan a través del proceso principal utilizan la configuración de RUM de esa llamada.

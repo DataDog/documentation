@@ -1,0 +1,10 @@
+{
+  "data": {
+    "attributes": {
+      "enabled": true,
+      "retention_days": 90
+    },
+    "id": "15941ba1-e256-4701-9443-96c824b13e88",
+    "type": "rum_archive_config"
+  }
+}

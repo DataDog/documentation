@@ -11,3 +11,25 @@ entries:
       - ListMonitorDowntimes
       - UpdateDowntime
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-07'
+    link: https://github.com/DataDog/documentation/pull/41944
+    operations:
+      - CreateDowntime
+      - GetDowntime
+      - ListDowntimes
+      - UpdateDowntime
+    title: Add run_as to v2 downtime create/update and return it as user 
+      principals
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CancelDowntime
+      - CancelDowntimesByScope
+      - CreateDowntime
+      - GetDowntime
+      - ListDowntimes
+      - ListMonitorDowntimes
+      - UpdateDowntime
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas

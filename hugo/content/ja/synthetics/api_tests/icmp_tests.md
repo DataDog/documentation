@@ -2,11 +2,11 @@
 algolia:
   category: Documentation
   rank: 70
-  subcategory: Synthetic API テスト
+  subcategory: Synthetic API Tests
   tags:
   - icmp
-  - icmp テスト
-  - icmp テスト
+  - icmp test
+  - icmp tests
 aliases:
 - /ja/synthetics/icmp_test
 - /ja/synthetics/icmp_check
@@ -14,119 +14,117 @@ description: ホストの可用性を監視し、ネットワークの問題を�
 further_reading:
 - link: https://www.datadoghq.com/blog/introducing-synthetic-monitoring/
   tag: ブログ
-  text: Datadog Synthetic モニタリングの紹介
+  text: Datadog Synthetic Monitoring の紹介
 - link: /getting_started/synthetics/api_test
-  tag: Documentation
-  text: API テストの概要
+  tag: ドキュメント
+  text: API テストを開始する
 - link: /synthetics/private_locations
-  tag: Documentation
-  text: 内部エンドポイントで ICMP Ping を実行する
+  tag: ドキュメント
+  text: 内部エンドポイントで ICMP ping を実行する
 - link: /synthetics/guide/synthetic-test-monitors
   tag: ドキュメント
-  text: Synthetic テストモニターについて
+  text: Synthetic テストモニターについて学ぶ
 title: ICMP テスト
 ---
+## 概要 {#overview}
 
-## 概要
+ICMP テストでは、ホストの可用性を監視し、ネットワーク通信の問題を診断できます。エンドポイントへの 1 回以上の ICMP ping から受信した値に対してアサーションを行うことで、Datadog は接続の問題、往復時間が設定した上限を超える遅延、セキュリティファイアウォール設定の予期しない変更の検出を支援します。このテストでは、ホストへの接続に必要なネットワークホップ数 (TTL) を追跡し、traceroute の結果を表示して、経路上の各ネットワークホップの詳細を確認することもできます。
 
-ICMP テストを使用すると、ホストの可用性を監視し、ネットワーク通信の問題を診断できます。Datadog は、エンドポイントへの 1 つ以上の ICMP ping から受信した値をアサートすることにより、接続の問題、ラウンドトリップ時間のクォータを超えるレイテンシー、セキュリティファイアウォールコンフィギュレーションの予期しない変更を検出するのに役立ちます。テストでは、ホストに接続するために必要なネットワークホップ (TTL) の数を追跡し、traceroute の結果を表示して、パスに沿った各ネットワークホップの詳細を検出することもできます。
+ICMP テストは、ネットワークの外部からエンドポイントに ICMP ping を送信するか、内部から送信するかに応じて、[マネージド](#select-locations)ロケーションと[プライベートロケーション][1]の両方から実行できます。ICMP テストは、指定したスケジュール、オンデマンド、または[CI/CD パイプライン][2]内から実行できます。
 
-ICMP テストは、ネットワークの外部または内部のどちらからエンドポイントへの ICMP ping をトリガーするかに応じて、[管理ロケーション](#select-locations)および[プライベートロケーション][1]の両方から実行できます。ICMP テストは、定義されたスケジュールで、オンデマンドで、または [CI/CD パイプライン][2]内から実行できます。
+## 設定 {#configuration}
 
-## 構成
+以下のいずれかのオプションを使用してテストを作成できます。
 
-You may create a test using one of the following options:
+   - **テンプレートからテストを作成する**: 
 
-   - **Create a test from a template**:
+       1. 事前入力されたテンプレートのいずれかにカーソルを合わせ、{{< ui >}}View Template{{< /ui >}}をクリックします。これによりサイドパネルが開き、{{< ui >}}Test Details{{< /ui >}}、{{< ui >}}Request Details{{< /ui >}}、{{< ui >}}Assertions{{< /ui >}}、{{< ui >}}Alert Conditions{{< /ui >}}、{{< ui >}}Monitor Settings{{< /ui >}}を含む、事前入力された設定情報が表示されます。
+       2. {{< ui >}}\+ Create Test{{< /ui >}}をクリックして{{< ui >}}Define Request{{< /ui >}}ページを開くと、事前入力された設定オプションを確認および編集できます。表示されるフィールドは、テストをゼロから作成する場合に使用できるものと同一です。
+       3. {{< ui >}}Save Details{{< /ui >}}をクリックして、API テストを送信します。<br /><br>
+          {{< img src="getting_started/synthetics/synthetics_templates_api_video.mp4" alt="テンプレートを使用した Synthetics API テストランディングページの動画" video="true" >}}
 
-       1. Hover over one of the pre-populated templates and click **View Template**. This opens a side panel displaying pre-populated configuration information, including: Test Details, Request Details, Assertions, Alert Conditions, and Monitor Settings.
-       2. Click **+Create Test** to open the **Define Request** page, where you can review and edit the pre-populated configuration options. The fields presented are identical to those available when creating a test from scratch.
-       3. Click **Save Details** to submit your API test.<br /><br>
-          {{< img src="getting_started/synthetics/synthetics_templates_api_video.mp4" alt="Video of Synthetics API test landing page with templates" video="true" >}}
+   - **テストをゼロから作成**: 
 
-   - **Build a test from scratch**:
+      1. テストをゼロから作成するには、{{< ui >}}\+ Start from scratch{{< /ui >}}テンプレートをクリックし、`ICMP`リクエストタイプを選択します。
+      1. テストを実行する{{< ui >}}Domain Name{{< /ui >}}または{{< ui >}}IP address{{< /ui >}}を指定します。
+      1. {{< ui >}}Track number of network hops (TTL){{< /ui >}}を選択または選択解除します。このオプションを選択すると、「traceroute」プローブが有効になり、宛先ホストまでの経路にあるすべてのゲートウェイが検出されます。
+      1. テストセッションごとにトリガーする {{< ui >}}Number of Pings{{< /ui >}} を選択します。デフォルトでは、ping の回数は 4 回に設定されています。この回数を減らすことも、最大 10 回まで増やすこともできます。
+      1. {{< ui >}}Name{{< /ui >}} ICMPテスト。
+      1. 環境{{< ui >}}Tags{{< /ui >}}やその他のタグを ICMP テストに追加します。これらのタグを使用して、[Synthetic Monitoring & Continuous Testing ページ][3]で Synthetic テストをフィルタリングできます。
+      1. {{< ui >}}Test Host{{< /ui >}}をクリックして、リクエスト構成を試します。画面の右側にレスポンスのプレビューが表示されます。<br /><br>
 
-      1. テストを一から作成するには、**+ Start from scratch** テンプレートをクリックし、`ICMP` リクエストタイプを選択します。
-      1. テストを実行する**ドメイン名**または **IP アドレス**を指定します。
-      1. **Track number of network hops (TTL)** (ネットワークホップ数 (TTL) の追跡) を選択または選択解除します。このオプションを選択すると、"traceroute" プローブをオンにして、ホストの宛先へのパスに沿ったすべてのゲートウェイを検出します。
-      1. テストセッションごとにトリガーする **Number of Pings** (Ping の数) を選択します。 デフォルトでは、ping の数は 4 に設定されています。この数値は、減らすか最大 10 まで増やすかを選択できます。
-      1. ICMP テストに**名前**を付けます。
-      1. ICMP テストに Environment **タグ**とその他のタグを追加します。次に、これらのタグを使用して、[Synthetic Monitoring & Continuous Testing ページ][3]で Synthetic テストをフィルタリングできます。
-      1. **Test Host** をクリックして、リクエストの構成をテストします。画面の右側に応答プレビューが表示されます。<br /><br>
-
-        {{< img src="synthetics/api_tests/icmp_test_config_2.png" alt="ICMP リクエストを定義する" style="width:90%;" >}}
-      8. Click **Create Test** to submit your API test.
-
+        {{< img src="synthetics/api_tests/icmp_test_config_2.png" alt="ICMP リクエストの定義" style="width:90%;" >}}
+      8. Click {{< ui >}}Save Test{{< /ui >}} to submit your API test.
 
 
+      
 
-### スニペット
+### スニペット {#snippets}
 
 {{% synthetics-api-tests-snippets %}}
 
-### アサーションを定義する
+### アサーションの定義 {#define-assertions}
 
-アサーションは、期待されるテスト結果が何であるかを定義します。**Test URL** をクリックすると、`latency`、`packet loss`、`packet received` の基本的なアサーションが追加されます。テストで監視するには、少なくとも 1 つのアサーションを定義する必要があります。
+アサーションは、期待されるテスト結果を定義します。{{< ui >}}Test URL{{< /ui >}}をクリックすると、`latency`、`packet loss`、および`packet received`に関する基本的なアサーションが追加されます。テストを監視するには、少なくとも 1 つのアサーションを定義する必要があります。
 
-| タイプ          | 集計    |演算子                                                                               | 値の型       |
+| タイプ          | 集計    |演算子                                                                               | 値のタイプ       |
 |-----------------|----------------|------------------------------------------------------------------------|------------------|
-| レイテンシー         | `avg`、`max`、`min` または `stddev` (別名 `jitter`) |`is less than`、`is less than or equal`、<br> `is`、`is more than`、`is more than or equal` | 整数 (ms)    |
-| パケットロス     | - |`is less than`、`is less than or equal`、`is`、`is more than`、`is more than or equal` | パーセント (%) |
-| 受信したパケット | - |`is less than`、`is less than or equal`、`is`、`is more than`、`is more than or equal` | _integer_        |
-| ネットワークホップ    | - |`is less than`、`is less than or equal`、`is`、`is more than`、`is more than or equal` | _integer_        |
+| レイテンシー         | `avg`、`max`、`min`、または `stddev` (別名 `jitter`) |`is less than`、`is less than or equal`、<br> `is`、`is more than`、`is more than or equal` | _整数 (ms)_    |
+| パケットロス     | - |`is less than`、`is less than or equal`、`is`、`is more than`、`is more than or equal` | _パーセンテージ (%)_ |
+| パケット受信 | - |`is less than`、`is less than or equal`、`is`、`is more than`、`is more than or equal` | _整数_        |
+| ネットワークホップ    | - |`is less than`、`is less than or equal`、`is`、`is more than`、`is more than or equal` | _整数_        |
 
-**New Assertion** を選択するか、応答プレビューを直接選択することで、API テストごとに最大 20 個のアサーションを作成できます。
+{{< ui >}}New Assertion{{< /ui >}}を選択するか、レスポンスプレビューを直接選択することで、API テストごとに最大 20 個のアサーションを作成できます: 
 
-{{< img src="synthetics/api_tests/icmp_assertion.png" alt="ICMP テストが成功または失敗するためのアサーションを定義する" style="width:90%;" >}}
+{{< img src="synthetics/api_tests/icmp_assertion.png" alt="ICMP テストの成功または失敗を判定するアサーションの定義" style="width:90%;" >}}
 
-テストがレスポンス本文にアサーションを含まない場合、本文のペイロードはドロップし、Synthetics Worker で設定されたタイムアウト制限内でリクエストに関連するレスポンスタイムを返します。
+テストにレスポンスボディに対するアサーションが含まれていない場合、ボディのペイロードは破棄され、Synthetics Worker が設定したタイムアウト時間内に、リクエストに対するレスポンス時間が返されます。
 
-テストがレスポンス本文に対するアサーションを含み、タイムアウトの制限に達した場合、`Assertions on the body/response cannot be run beyond this limit` というエラーが表示されます。
+テストにレスポンスボディのアサーションが含まれており、タイムアウト制限に達した場合、`Assertions on the body/response cannot be run beyond this limit` エラーが表示されます。
 
-### ロケーションを選択する
+### ロケーションを選択{#select-locations}
 
-ICMP テストを実行する**ロケーション**を選択します。ICMP テストは、ネットワークの外部または内部のどちらから ICMP ping をトリガーするかの好みによって、管理ロケーションと[プライベートロケーション][1]の両方から実行できます。
+ICMP テストの実行元となる {{< ui >}}Locations{{< /ui >}} を選択します。ICMP テストは、ネットワークの外部または内部のどちらから ICMP ping を送信するかに応じて、マネージドロケーションまたは[プライベートロケーション][1]から実行できます。
 
 {{% managed-locations %}}
 
-### テストの頻度を指定する
+### テスト頻度を指定{#specify-test-frequency}
 
-ICMP テストは次の頻度で実行できます。
+ICMP テストは以下のように実行できます。
 
-* **On a schedule**: 最も重要なサービスにユーザーが常にアクセスできるようにします。Datadog で ICMP テストを実行する頻度を選択します。
-* [**Within your CI/CD pipelines**][2]。
-* **On-demand**: チームにとって最も意味のあるときにいつでもテストを実行します。
+* **スケジュールに基づいて**実行し、最も重要なサービスをユーザーが常に利用できるようにします。Datadog で ICMP テストを実行する頻度を選択します。
+* [**CI/CD パイプライン内**][2]。
+* **オンデマンド**で、チームにとって最も適切なタイミングでテストを実行します。
 
 {{% synthetics-alerting-monitoring %}}
 
+{{% synthetics-downtimes %}}
+
 {{% synthetics-variables %}}
 
-### 変数を使用する
+### 変数を使用する{#use-variables}
 
-ICMP テストの URL およびアサーションで、[**Settings** ページで定義されたグローバル変数][8]を使用できます。
+[{{< ui >}}Settings{{< /ui >}}ページで定義されたグローバル変数][8]は、ICMP テストの URL やアサーションで使用できます。
 
-変数のリストを表示するには、目的のフィールドに `{{` と入力します。
+変数の一覧を表示するには、`{{` を目的のフィールドに入力します。
 
-## テストの失敗
+## テストの失敗{#test-failure}
 
-テストが 1 つ以上のアサーションを満たさない場合、またはリクエストが時期尚早に失敗した場合、テストは `FAILED` と見なされます。場合によっては、エンドポイントに対してアサーションをテストすることなくテストが実際に失敗することがあります。
+1 つ以上のアサーションが満たされない場合、またはリクエストが途中で失敗した場合、テストは `FAILED` とみなされます。場合によっては、エンドポイントに対してアサーションをテストすることなく、テストが失敗することがあります。
 
-これらの理由には以下が含まれます。
+エラーコードの完全なリストについては、[API テストエラー][11]を参照してください。
 
-`DNS`
-: テスト URL に対応する DNS エントリが見つかりませんでした。原因としては、テスト URL の誤構成や DNS エントリの誤構成が考えられます。
+## 権限{#permissions}
 
-## 権限
-
-デフォルトでは、[Datadog 管理者および Datadog 標準ロール][9]を持つユーザーのみが、Synthetic ICMP テストを作成、編集、削除できます。Synthetic ICMP テストの作成、編集、および削除のアクセス権を取得するには、ユーザーのロールをこれら 2 つの[デフォルトのロール][9]のいずれかにアップグレードしてください。
+デフォルトでは、[Datadog Admin および Datadog Standard ロール][9]を持つユーザーのみが、Synthetic ICMP テストを作成、編集、削除できます。Synthetic ICMP テストの作成、編集、削除の権限を取得するには、ユーザーをこれら 2 つの[デフォルトロール][9]のいずれかにアップグレードします。
 
 [カスタムロール機能][10]を使用している場合は、`synthetics_read` および `synthetics_write` 権限を含むカスタムロールにユーザーを追加します。
 
-### アクセス制限
+### アクセスを制限する{#restrict-access}
 
 {{% synthetics_grace_permissions %}}
 
-## その他の参考資料
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -140,3 +138,4 @@ ICMP テストの URL およびアサーションで、[**Settings** ページ�
 [8]: /ja/synthetics/settings/#global-variables
 [9]: /ja/account_management/rbac/
 [10]: /ja/account_management/rbac#custom-roles
+[11]: /ja/synthetics/api_tests/errors/#icmp-errors

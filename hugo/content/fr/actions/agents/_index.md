@@ -2,6 +2,12 @@
 description: Créez et déployez des agents IA personnalisés qui automatisent les tâches
   opérationnelles à l'aide des outils et intégrations de Datadog.
 further_reading:
+- link: /actions/agents/improve_agents_with_traces/
+  tag: Documentation
+  text: Améliorer les agents à l'aide de leurs traces d'exécution
+- link: /bits_ai/skills_library/
+  tag: Documentation
+  text: Bibliothèque de compétences
 - link: /actions/actions_catalog/
   tag: Documentation
   text: Action Catalog
@@ -24,6 +30,7 @@ further_reading:
 - link: https://www.datadoghq.com/blog/build-datadog-workflows-ai-agents/
   tag: Blog
   text: Créez et exécutez des workflows Datadog depuis Bits Chat ou des agents d'IA
+site_support_id: bits_agent_builder
 title: Bits Agent Builder
 ---
 ## Présentation {#overview}
@@ -48,11 +55,11 @@ Depuis la [page Bits Agent Builder][1], cliquez sur **Nouvel agent**. À partir 
 
 ## Configurez votre agent{#configure-your-agent}
 
-### Instructions{#instructions}
+### Instructions {#instructions}
 
 Les instructions indiquent à l'agent ce qu'il doit faire lorsqu'il s'exécute. Rédigez-les en langage naturel — décrivez l'objectif, le processus et les éventuelles contraintes. Modifiez les instructions directement ou affinez-les via l'interface de chat.
 
-Rédigez des instructions spécifiques et axées sur les résultats. Exemple :
+Rédigez des instructions spécifiques et axées sur les résultats. Par exemple :
 
 ```
 You are an Incident Responder AI assistant specialized in managing
@@ -89,6 +96,19 @@ Cliquez sur n'importe quel outil ajouté pour coder en dur ses paramètres. Par 
 
 Le [Datadog MCP Server][8] est activé par défaut. Vous pouvez vous connecter à n'importe quelle API en utilisant des [custom HTTP actions][12].
 
+### Skills {#skills}
+
+Ajoutez des compétences depuis la [Skills Library][18] pour donner à un agent des connaissances et des procédures spécifiques à une tâche sans les ajouter à ses instructions principales.
+
+Les agents chargent automatiquement les compétences via le [Datadog MCP Server][8], qui est activé par défaut. Si vous désactivez le Datadog MCP Server sur un agent, celui-ci ne peut pas utiliser ses compétences.
+
+Pour ajouter une compétence :
+* Dans la section **Skills** de la configuration de l'agent, cliquez sur l'icône plus ({{< ui >}}\+{{< /ui >}}) et sélectionnez la compétence.
+
+{{< img src="/actions/agents/agent-builder-add-skills.png" alt="L'éditeur Bits Agent Builder avec la section Skills mise en surbrillance, montrant le bouton plus pour ajouter une compétence" style="width:80%;" >}}
+
+Pour créer des compétences, consultez la [Skills Library][18]. Pour décider quelles instructions déplacer vers des compétences, consultez [Améliorer les agents à l'aide de leurs traces d'exécution][19].
+
 ### Automations {#automations}
 
 Configurez votre agent pour qu'il s'exécute automatiquement avec un [planning][13], ou déclenchez-le à partir d'un [monitor][14], d'un [incident][15] ou d'un [signal de sécurité][16] Datadog. Ces automatisations utilisent [Workflow Automation][9].
@@ -99,7 +119,7 @@ Utilisez l'interface de chat intégrée pour tester votre agent. Envoyez des mes
 
 ## Orchestration d'Agent {#agent-orchestration}
 
-Utilisez des agents dans [Workflow Automation][9] et [App Builder][10] via l'action **Run Agent**. Cela vous permet d'intégrer le raisonnement IA dans n'importe quel workflow :
+Utilisez des agents dans [Workflow Automation][9] et [App Builder][10] via l'action **Run Agent**. Cela vous permet d'intégrer le raisonnement IA dans n'importe quel workflow :
 
 {{< img src="/actions/agents/run-agent-step.png" alt="Configuration de l'étape Run Agent dans un workflow, montrant la sélection de l'agent, les instructions d'exécution, l'ID de conversation et les champs de schéma de sortie." style="width:100%;" >}}
 
@@ -108,9 +128,9 @@ Utilisez des agents dans [Workflow Automation][9] et [App Builder][10] via l'act
 1. Sélectionnez l'agent à exécuter.
 1. Rédigez les **Run Instructions**—l'invite que l'agent reçoit à chaque exécution. Utilisez des variables telles que `{{Source.form}}` pour transmettre les données de déclenchement.
 
-L'étape **Run Agent** prend également en charge les champs optionnels suivants :
+L'étape **Run Agent** prend également en charge les champs optionnels suivants :
 
-- **Output Schema** : définissez un schéma JSON pour la réponse de l'agent. Lorsqu'il est défini, l'agent structure sa sortie pour correspondre au schéma afin de l'utiliser dans les étapes suivantes. Par exemple, vous pouvez définir un schéma avec un champ `requestType`, puis effectuer une branche sur `Run Agent.finalResponse.requestType` dans une étape de condition If.
+- **Output Schema** : définissez un schéma JSON pour la réponse de l'agent. Lorsqu'il est défini, l'agent structure sa sortie pour correspondre au schéma afin de l'utiliser dans les étapes suivantes. Par exemple, vous pouvez définir un schéma avec un champ `requestType`, puis effectuer une branche sur `Run Agent.finalResponse.requestType` dans une étape de condition If.
 
   {{< img src="/actions/agents/output-schema-example.png" alt="Un workflow utilisant un schéma de sortie pour effectuer une branche sur les champs de réponse de l'agent." style="width:100%;" >}}
 
@@ -150,3 +170,5 @@ L'agent s'exécute avec ses outils et instructions configurés, puis renvoie sa 
 [15]: /fr/actions/workflows/trigger/#incident-triggers
 [16]: /fr/actions/workflows/trigger/#security-triggers
 [17]: /fr/incident_response/work_management/ai/custom_agents/
+[18]: /fr/bits_ai/skills_library/
+[19]: /fr/actions/agents/improve_agents_with_traces/#move-conditional-instructions-into-skills

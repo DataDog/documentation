@@ -62,6 +62,9 @@ View and edit your postmortem based on its destination:
 - **Confluence**: Edit in Confluence (click the link in the **Post-Incident** tab to open your Confluence workspace).
 - **Google Drive**: Edit in Google Docs (click the link in the **Post-Incident** tab to open Google Docs).
 
+{{< youtube id="AKbC6Uy1EzU" title="Generate AI-Powered Incident Postmortems in Notion with Datadog" >}}
+<br/>
+
 ## Convert timestamps to date chips
 
 Postmortems often record times as plain text, such as `Jul 23, 4:30 pm UTC`. You can convert this text into [date chips][7], which display the time in each reader's own time zone.

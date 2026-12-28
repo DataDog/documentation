@@ -8,7 +8,7 @@ beta: true
 description: Découvrez comment envoyer des actions personnalisées pour recueillir
   des interactions utilisateur supplémentaires.
 further_reading:
-- link: /real_user_monitoring/explorer
+- link: /real_user_monitoring/investigate_problems/explore_retained_data/
   tag: Documentation
   text: Visualiser vos données RUM dans le RUM Explorer
 - link: https://learn.datadoghq.com/courses/custom-data-rum-javascript
@@ -44,9 +44,9 @@ function onCheckoutButtonClick(cart) {
 ```
 
 {{% /tab %}}
-{{% tab "CDN async" %}}
+{{% tab "CDN asynchrone" %}}
 
-Assurez-vous d'encapsuler l'appel d'API avec le rappel `onReady` :
+Assurez-vous d'encapsuler l'appel d'API avec le rappel `onReady` :
 
 ```javascript
 function onCheckoutButtonClick(cart) {
@@ -60,9 +60,9 @@ function onCheckoutButtonClick(cart) {
 ```
 
 {{% /tab %}}
-{{% tab "CDN sync" %}}
+{{% tab "CDN synchrone" %}}
 
-Assurez-vous de vérifier `window.DD_RUM` avant l'appel d'API :
+Assurez-vous de vérifier `window.DD_RUM` avant l'appel d'API :
 
 ```javascript
 window.DD_RUM && window.DD_RUM.addAction('<NAME>', '<JSON_OBJECT>');
@@ -84,9 +84,9 @@ Tout le contexte RUM, comme les informations sur l'affichage de la page en cours
 
 Après avoir déployé le code qui crée vos actions personnalisées, celles-ci apparaissent dans l'onglet {{< ui >}}Actions{{< /ui >}} du RUM Explorer [3].
 
-Pour filtrer vos actions personnalisées, utilisez l'attribut `Action Target Name` : `@action.target.name:<ACTION_NAME>`.
+Pour filtrer vos actions personnalisées, utilisez l'attribut `Action Target Name` : `@action.target.name:<ACTION_NAME>`.
 
-L'exemple ci-dessous utilise le filtre suivant : `@action.target.name:checkout`.
+L'exemple ci-dessous utilise le filtre suivant : `@action.target.name:checkout`.
 
 {{< img src="real_user_monitoring/guide/send-custom-user-actions/facet-from-user-action-3.mp4" alt="Créez une facette pour les actions RUM personnalisées" video=true style="width:100%;">}}
 
@@ -106,6 +106,6 @@ L'exemple suivant affiche la valeur moyenne du panier par pays au cours des deux
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /fr/real_user_monitoring/application_monitoring/browser/data_collected/?tab=useraction#action-attributes
-[2]: /fr/real_user_monitoring/application_monitoring/browser/advanced_configuration/#replace-global-context
-[3]: /fr/real_user_monitoring/explorer
+[1]: /fr/real_user_monitoring/setup/data_collected/?platform=browser&tab=useraction#action-attributes
+[2]: /fr/real_user_monitoring/enrich_rum_data/add_custom_context/?platform=browser#add-global-attributes
+[3]: /fr/real_user_monitoring/investigate_problems/explore_retained_data/

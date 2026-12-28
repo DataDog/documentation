@@ -8,7 +8,9 @@ aliases:
 
 Agentless Scanning is supported on AWS, Azure, and Google Cloud. Datadog-hosted scanning is supported on AWS only. For more information, see [Choose where scanners run][19].
 
-The following table provides a summary of Agentless Scanning technologies in relation to their corresponding components for each supported cloud provider:
+For Misconfigurations and Identity Risks coverage, see [cloud integrations][20]. For an overview of all Cloud Security capabilities, see [Cloud Security Coverage and Data Collection Methods][21].
+
+Agentless Scanning is not supported on OCI. The following table summarizes the assets and technologies supported by Agentless Scanning for each cloud provider:
 
 | Component                                       | AWS                                                                                                                           | Azure                                                                                                                                                                             | Google Cloud                                                                                                                                                                                                                       |
 |-------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -73,6 +75,7 @@ Registry scanning support depends on how Datadog accesses the registry. Some reg
 | Azure Container Registry (ACR)                                                    | Authenticated pull   | Images are scanned when running in a workload or cached on a scanned node<br />**Note**: At-rest registry scanning is not supported. To request it, contact [Datadog Support][16] |
 | Docker Hub                                                                        | Authenticated pull   | Images are scanned when running in a workload or cached on a scanned node                                                                                 |
 | GitHub Container Registry (GHCR)                                                  | Authenticated pull   | Images are scanned when running in a workload or cached on a scanned node                                                                                 |
+| Quay (`quay.io`)                                                                  | Authenticated pull   | Images are scanned when running in a workload or cached on a scanned node                                                                                 |
 | Microsoft Container Registry (MCR)                                                | Authenticated pull   | Images are scanned when running in a workload or cached on a scanned node                                                                                 |
 | Kubernetes registry (`registry.k8s.io`)                                           | Authenticated pull   | Images are scanned when running in a workload or cached on a scanned node                                                                                 |
 
@@ -110,3 +113,5 @@ The following container runtimes are supported:
 [17]: /security/cloud_security_management/setup/agentless_scanning/update
 [18]: /containers/cluster_agent/setup/
 [19]: /security/cloud_security_management/setup/agentless_scanning#choose-where-scanners-run
+[20]: /security/cloud_security_management/setup/cloud_integrations/
+[21]: /security/cloud_security_management/setup/coverage_data_collection_methods/

@@ -126,6 +126,12 @@ If you enabled [disk buffering][24] for destinations and see a Worker pod stuck 
 
 Datadog recommends keeping the Worker StatefulSet's default `podManagementPolicy: Parallel` setting even when you see this error. Switching to `OrderedReady` reduces how often the error appears but it blocks the StatefulSet from scaling up while terminating replicas finish their graceful shutdown. This slows your pipeline's response to a burst of events.
 
+### Disk buffer writer has encountered an unrecoverable error
+
+If the Worker logs `Disk buffer writer has encountered an unrecoverable error` and the pod eventually enters `CrashLoopBackOff`, the volume storing the [disk buffer][24] ran out of space. When the volume is full, partial writes corrupt the buffer, and the Worker repeatedly tries to recover. Recovery requires manually deleting the PVC, which discards all events buffered on it.
+
+To prevent the volume from running out of space, make it at least 20% larger than the buffer size and set up a monitor on the volume's free space. See [Configure Durable Disk Buffers on Kubernetes][33] for more information.
+
 ### Certificate verify failed
 
 If you see an error with `certificate verify failed` and `self-signed certificate in certificate chain`, see [TLS certificates][16]. Observability Pipelines does not accept self-signed certificates because they are not secure.
@@ -262,7 +268,7 @@ See [Destinations event batching][6] for more information.
 
 ### Failed to sync quota state error
 
-The quota processor is synchronized across all Workers in a Datadog organization. For the synchronization, there is a default rate limit of 50 Workers per organization. When there are more than 50 Workers for an organization:
+The quota processor is synchronized across all Workers in a Datadog organization. For the synchronization, there is a default rate limit of 100 Workers per organization. When there are more Workers than this limit for an organization:
 - The processor continues to run, but does not sync correctly with the other Workers, which can result in logs being sent after the quota limit has been reached.
 - The Worker prints `Failed to sync quota state errors`.
 - [Contact support][20] if you want to increase the default number of Workers per organization.
@@ -313,3 +319,4 @@ If your log timestamps are in string format and your Databricks table has a time
 [30]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/?tab=sources#component-metrics
 [31]: /observability_pipelines/monitoring_and_troubleshooting/monitoring_pipelines/
 [32]: /getting_started/site/
+[33]: /observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes/

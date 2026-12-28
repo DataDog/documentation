@@ -40,7 +40,7 @@ Learn how serverless monitoring enables your teams to stay agile and focus their
 
 [Datadog Serverless Monitoring][1] provides full visibility into all of the managed services that power your serverless applications by bringing together real-time metrics, logs and traces from your serverless compute as well as related fully-managed APIs, queues, streams and data stores.
 
-Datadog provides solutions for monitoring [AWS Lambda](#aws-lambda), [Azure App Service](#azure-app-service), [Azure Container Apps](#azure-container-apps), [Google Cloud Run](#google-cloud-run), and [Vercel](#vercel).
+Datadog provides solutions for monitoring [AWS Lambda](#aws-lambda), [Azure App Service](#azure-app-service), [Azure Container Apps](#azure-container-apps), [Azure Functions](#azure-functions), [Google Cloud Run](#google-cloud-run), and [Vercel](#vercel).
 
 ### AWS Lambda
 
@@ -86,9 +86,15 @@ Azure Container Apps is a fully managed serverless platform for deploying and sc
 
 Datadog also provides a solution for [instrumenting your Container Apps applications][10] with a Serverless Agent to enable tracing, custom metrics, and direct log collection.
 
+### Azure Functions
+
+Azure Functions is an event-driven serverless compute service that runs your code in response to triggers such as HTTP requests, queue messages, and timers. Datadog collects Azure Functions metrics through the [Azure integration][20].
+
+Datadog also provides a solution for [instrumenting your Azure Functions][21] to enable tracing, enhanced metrics, and custom metrics. Instrumentation supports .NET, Node.js, Python, and Java functions on Windows and Linux, across the Dedicated, Premium, Consumption, and Flex Consumption hosting plans.
+
 ### Google Cloud Run
 
-Google Cloud Run is a lightweight, event-based, asynchronous compute solution that allows you to create small, single-purpose functions. To monitor serverless functions running on Google Cloud Platform, enable the [Google Cloud Platform integration][11].
+Google Cloud Run is a lightweight, event-based, asynchronous compute solution that allows you to create small, single-purpose functions. To monitor serverless functions running on Google Cloud, enable the [Google Cloud integration][11].
 
 Datadog also provides a solution for [instrumenting your Cloud Run applications][12] with a Serverless Agent to enable tracing, custom metrics, and direct log collection.
 
@@ -123,3 +129,5 @@ To get started, install [Datadog from the Vercel Marketplace][18], then follow t
 [17]: /integrations/vercel/#error-tracking
 [18]: https://vercel.com/marketplace/datadog
 [19]: /integrations/vercel/#setup
+[20]: /integrations/azure_functions/
+[21]: /serverless/azure_functions/

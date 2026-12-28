@@ -1,66 +1,66 @@
 ---
+description: Tutoriel étape par étape pour activer le traçage distribué d'une application
+  Python et du Datadog Agent s'exécutant dans des conteneurs séparés.
 further_reading:
 - link: /tracing/trace_collection/library_config/python/
-  tags: Documentation
-  text: Autres options de configuration de la bibliothèque de tracing
+  tag: Documentation
+  text: Options de configuration supplémentaires du SDK
 - link: /tracing/trace_collection/dd_libraries/python/
-  tags: Documentation
-  text: Instructions détaillées de configuration de la bibliothèque de tracing
+  tag: Documentation
+  text: Instructions détaillées de configuration du SDK
 - link: /tracing/trace_collection/compatibility/python/
-  tags: Documentation
-  text: Frameworks Python compatibles avec lʼinstrumentation automatique
-- link: tracing/trace_collection/custom_instrumentation/python/
-  tags: Documentation
-  text: Configurer manuellement les traces et spans
-- link: https://github.com/DataDog/dd-trace-php
-  tags: GitHub
-  text: Référentiel du code open source de la bibliothèque de tracing
-
-title: 'Tutoriel : Activer le tracing pour une application Python et lʼAgent Datadog
-  dans des conteneurs'
+  tag: Documentation
+  text: Frameworks Python pris en charge pour l'instrumentation automatique
+- link: /tracing/trace_collection/custom_instrumentation/python/
+  tag: Documentation
+  text: Configuration manuelle des traces et des spans
+- link: https://github.com/DataDog/dd-trace-py
+  tag: Code source
+  text: Dépôt de code open source de la bibliothèque de traçage
+title: Tutoriel - Activation du traçage d'une application Python et du Datadog Agent
+  dans des conteneurs
 ---
+## Présentation {#overview}
 
-## Présentation
+Ce tutoriel vous explique étape par étape comment activer le traçage d'une application Python d'exemple installée dans un conteneur. Dans ce scénario, le Datadog Agent est également installé dans un conteneur.
 
-Ce tutoriel détaille les étapes permettant l'activation du tracing sur un exemple d'application Python installée dans un conteneur. Pour cet exemple, l'Agent Datadog est également installé dans le conteneur.
+{{< img src="tracing/guide/tutorials/tutorial-python-containers-overview.png" alt="Diagramme illustrant le scénario d'installation pour ce tutoriel" style="width:100%;" >}}
 
-{{< img src="tracing/guide/tutorials/tutorial-python-containers-overview.png" alt="Diagramme illustrant un scénario dʼinstallation pour ce tutoriel" style="width:100%;" >}}
+Pour d'autres scénarios, notamment l'application et l'Agent sur un host, l'application dans un conteneur et l'Agent sur un host, ainsi que pour les applications écrites dans d'autres langages, consultez les autres [tutoriels d'activation du traçage][1].
 
-Pour les autres scénarios, y compris lʼapplication et lʼAgent sur un host, lʼapplication dans un conteneur et lʼAgent sur un host, et sur les applications écrites dans dʼautres langages, consultez les autres [tutoriels relatifs à lʼactivation du tracing][1].
+Consultez [Traçage d'applications Python][2] pour obtenir une documentation complète et générale sur la configuration du traçage pour Python.
 
-Référez-vous à la section [Tracer des applications Python][2] pour consulter la documentation complète relative à la configuration du tracing pour Python.
+### Prérequis {#prerequisites}
 
-### Prérequis
-
-- Un compte Datadog et une [clé d'API de l'organisation][3]
+- Un compte Datadog et une [clé d'API d'organisation][3]
 - Git
-- Python répondant aux [exigences de la bibliothèque de tracing][4]
+- Python répondant aux [exigences du SDK][4]
 
-## Installer lʼexemple dʼapplication Python Dockérisée
+## Installez l'exemple d'application Python conteneurisée avec Docker {#install-the-sample-dockerized-python-application}
 
-L'exemple de code pour ce tutoriel se trouve sur GitHub, à l'adresse suivante : [github.com/Datadog/apm-tutorial-python][9]. Pour commencer, dupliquez le référentiel :
+L'exemple de code pour ce tutoriel se trouve sur GitHub, à l'adresse [github.com/Datadog/apm-tutorial-python][9]. Pour commencer, clonez le dépôt :
 
 {{< code-block lang="sh" >}}
 git clone https://github.com/DataDog/apm-tutorial-python.git
 {{< /code-block >}}
 
-Ce référentiel contient une application Python dotée de plusieurs services, préconfigurée pour être exécutée au sein des conteneurs de Docker. Dans cet exemple, lʼapp est une app de note basique avec une API REST pour ajouter et modifier des données.
+Le dépôt contient une application Python multi-service préconfigurée pour être exécutée dans des conteneurs Docker. L'exemple d'application est une application de notes basique dotée d'une API REST pour ajouter et modifier des données.
 
-### Débuter et sʼentraîner avec lʼexemple dʼapplication
+### Démarrage et test de l'application d'exemple {#starting-and-exercising-the-sample-application}
 
-1. Créez le conteneur de lʼapplication en exécutant :
+1. Construisez le conteneur de l'application en exécutant :
 
    {{< code-block lang="sh" >}}
 docker-compose -f docker/containers/exercise/docker-compose.yaml build notes_app
 {{< /code-block >}}
 
-2. Démarrez le conteneur :
+2. Démarrez le conteneur :
 
    {{< code-block lang="sh" >}}
 docker-compose -f docker/containers/exercise/docker-compose.yaml up db notes_app
 {{< /code-block >}}
 
-   Lʼapplication est prête à être utilisée lorsque le résultat suivant sʼaffiche dans le terminal : 
+   L'application est prête à être utilisée lorsque vous voyez la sortie suivante dans le terminal : 
 
    ```
    notes          |  * Debug mode: on
@@ -74,9 +74,9 @@ docker-compose -f docker/containers/exercise/docker-compose.yaml up db notes_app
    notes          | INFO:werkzeug: * Debugger PIN: 143-375-699
    ```
 
-   Vous pouvez également vérifier quʼelle sʼexécute en consultant les conteneurs exécutés avec la commande `docker ps`.
+   Vous pouvez également vérifier qu'elle est en cours d'exécution en affichant les conteneurs actifs avec la commande `docker ps`.
 
-3. Ouvrez un autre terminal et envoyez des requêtes d'API pour entraîner l'application. L'application notes est une API REST qui stocke les données dans une base de données Postgres exécutée sur un autre conteneur. Envoyez-lui quelques commandes :
+3. Ouvrez un autre terminal et envoyez des requêtes API pour tester l'application. L'application de notes est une API REST qui stocke les données dans une base de données Postgres s'exécutant dans un autre conteneur. Envoyez-lui quelques commandes :
 
 `curl -X GET 'localhost:8080/notes'`
 : `{}`
@@ -96,25 +96,25 @@ docker-compose -f docker/containers/exercise/docker-compose.yaml up db notes_app
 `curl -X DELETE 'localhost:8080/notes?id=1'`
 : `Deleted`
 
-### Arrêter lʼapplication
+### Arrêter l'application {#stop-the-application}
 
-Une fois que vous avez vu lʼapplication sʼexécuter, arrêtez-la afin de pouvoir activer le tracing dessus.
+Une fois que vous avez vu l'application fonctionner, arrêtez-la afin de pouvoir activer le traçage sur celle-ci.
 
-1. Arrêtez les conteneurs :
+1. Arrêtez les conteneurs :
    {{< code-block lang="sh" >}}
 docker-compose -f docker/containers/exercise/docker-compose.yaml down
 {{< /code-block >}}
 
-2. Supprimez les conteneurs :
+2. Supprimez les conteneurs :
    {{< code-block lang="sh" >}}
 docker-compose -f docker/containers/exercise/docker-compose.yaml rm
 {{< /code-block >}}
 
-## Activer le tracing
+## Activer le traçage {#enable-tracing}
 
-Maintenant que vous disposez d'une application Python fonctionnelle, configurez-la de façon à activer le tracing.
+Maintenant que vous avez une application Python fonctionnelle, configurez-la pour activer le traçage.
 
-1. Ajoutez le package de tracing Python à votre projet. Ouvrez le fichier `apm-tutorial-python/requirements.txt` et ajoutez `ddtrace` à la liste sʼil nʼest pas déjà présent :
+1. Ajoutez le package de traçage Python à votre projet. Ouvrez le fichier `apm-tutorial-python/requirements.txt` et ajoutez `ddtrace` à la liste s'il n'y est pas déjà :
 
    ```
    flask==2.2.2
@@ -123,16 +123,16 @@ Maintenant que vous disposez d'une application Python fonctionnelle, configurez-
    ddtrace
    ```
 
-2. Dans lʼapplication de note Dockerfile, `docker/containers/exercise/Dockerfile.notes`, changez la ligne de commande qui lance lʼapplication afin dʼutiliser le package `ddtrace` :
+2. Dans le Dockerfile de l'application de notes, `docker/containers/exercise/Dockerfile.notes`, modifiez la ligne CMD qui démarre l'application pour utiliser le package `ddtrace` :
 
    ```
    # Run the application with Datadog 
    CMD ["ddtrace-run", "python", "-m", "notes_app.app"]
    ```
 
-   Cela instrumente automatiquement lʼapplication avec les services de Datadog.
+   Cela instrumente automatiquement l'application avec les services Datadog.
 
-3. Appliquez le [tagging de service unifié][10], qui identifie les services tracés sur différentes versions et différents environnements de déploiement. Ainsi, ces services peuvent être mis en corrélation au sein de Datadog, et vous pouvez les rechercher et appliquer des filtres basés sur ces services. Les trois variables d'environnement utilisées pour le tagging de service unifié sont `DD_SERVICE`, `DD_ENV` et `DD_VERSION`. Ajoutez les variables d'environnement suivantes dans le Dockerfile :
+3. Appliquez les [Universal Service Tags][10], qui identifient les services tracés dans les différentes versions et les différents environnements de déploiement afin de pouvoir les corréler dans Datadog et les utiliser pour effectuer des recherches et des filtrages. Les trois variables d'environnement utilisées pour l'Unified Service Tagging sont `DD_SERVICE`, `DD_ENV` et `DD_VERSION`. Ajoutez les variables d'environnement suivantes dans le Dockerfile :
 
    ```
    ENV DD_SERVICE="notes"
@@ -140,7 +140,7 @@ Maintenant que vous disposez d'une application Python fonctionnelle, configurez-
    ENV DD_VERSION="0.1.0"
    ```
 
-4. Ajoutez les étiquettes Docker qui correspondent aux tags de service unifié. Cela vous permet également dʼobtenir des métriques Docker une fois que votre application est exécutée. 
+4. Ajoutez des étiquettes Docker qui correspondent aux Universal Service Tags. Cela vous permet également d'obtenir des métriques Docker une fois que votre application est en cours d'exécution. 
 
    ```
    LABEL com.datadoghq.tags.service="notes"
@@ -148,17 +148,17 @@ Maintenant que vous disposez d'une application Python fonctionnelle, configurez-
    LABEL com.datadoghq.tags.version="0.1.0"
    ```
 
-Pour vérifier que votre configuration est correcte, comparez votre fichier Dockerfile avec celui fourni dans le fichier de solution du référentiel de l'exemple, `docker/containers/solution/Dockerfile.notes`.
+Pour vérifier que vous avez correctement configuré les choses, comparez votre fichier Dockerfile avec celui fourni dans le fichier de solution du dépôt d'exemple, `docker/containers/solution/Dockerfile.notes`.
 
-## Ajouter le conteneur de l'Agent
+## Ajouter le conteneur Agent {#add-the-agent-container}
 
-Ajoutez le conteneur de l'Agent dans la section services du fichier `docker/containers/exercise/docker-compose.yaml` :
+Ajoutez le Datadog Agent dans la section services du fichier `docker/containers/exercise/docker-compose.yaml` :
 
-1. Ajoutez la configuration de l'Agent et indiquez votre propre [clé d'API Datadog][3] et [site][6] :
+1. Ajoutez la configuration de l'Agent et spécifiez votre propre [clé d'API Datadog][3] et votre [site][6] :
    ```yaml
      datadog:
        container_name: dd-agent
-       image: "gcr.io/datadoghq/agent:latest"
+       image: "registry.datadoghq.com/agent:latest"
        environment:
           - DD_API_KEY=<DD_API_KEY>
           - DD_SITE=datadoghq.com  # Default. Change to eu.datadoghq.com, us3.datadoghq.com, us5.datadoghq.com as appropriate for your org
@@ -169,28 +169,28 @@ Ajoutez le conteneur de l'Agent dans la section services du fichier `docker/cont
           - /sys/fs/cgroup/:/host/sys/fs/cgroup:ro
    ```
 
-2. Ajoutez la variable d'environnement `DD_AGENT_HOST` et indiquez le hostname du conteneur de l'Agent dans la section de chaque conteneur avec le code que vous souhaitez surveiller. Dans cet exemple, il s'agit du conteneur `notes_app` :
+2. Ajoutez la variable d'environnement `DD_AGENT_HOST` et indiquez le nom de host du conteneur Agent dans la section de chaque conteneur contenant du code que vous souhaitez surveiller, en l'occurrence le conteneur `notes_app` :
    ```yaml
        environment:
         - DD_AGENT_HOST=datadog
    ```
 
-Pour vérifier que votre configuration est correcte, comparez votre fichier `docker-compose.yaml` avec celui fourni dans le fichier de solution du référentiel de l'exemple, `docker/containers/solution/docker-compose.yaml`.
+Pour vérifier que vous avez correctement configuré les éléments, comparez votre fichier `docker-compose.yaml` avec celui fourni dans le fichier de solution du dépôt exemple, `docker/containers/solution/docker-compose.yaml`.
 
-## Démarrer les conteneurs pour afficher le tracing automatique
+## Lancer les conteneurs pour voir le traçage automatique {#launch-the-containers-to-see-automatic-tracing}
 
-Maintenant que la bibliothèque de tracing est installée, redémarrez votre application et commencez à recevoir des traces. Exécutez les commandes suivantes :
+Maintenant que le SDK est installé, redémarrez votre application et commencez à recevoir des traces. Exécutez les commandes suivantes :
 
 ```
 docker-compose -f docker/containers/exercise/docker-compose.yaml build notes_app
 docker-compose -f docker/containers/exercise/docker-compose.yaml up db datadog notes_app
 ```
 
-Vous pouvez savoir si l'Agent fonctionne en observant les sorties en continu du terminal, ou en ouvrant l'[Events Explorer][8] dans Datadog et en affichant l'événement de départ de l'Agent :
+Vous pouvez vérifier que l'Agent fonctionne en observant la sortie continue dans le terminal ou en ouvrant [Events Explorer][8] dans Datadog et en visualisant l'événement de démarrage de l'Agent :
 
-{{< img src="tracing/guide/tutorials/tutorial-python-container-agent-start-event.png" alt="Événement de départ de l'Agent affiché dans l'Events Explorer" style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-python-container-agent-start-event.png" alt="Événement de démarrage de l'Agent affiché dans Events Explorer" style="width:100%;" >}}
 
-Lorsque l'application est exécutée, envoyez-lui des requêtes curl   :
+Une fois l'application en cours d'exécution, envoyez-lui quelques requêtes curl :
 
 `curl -X POST 'localhost:8080/notes?desc=hello'`
 : `(1, hello)`
@@ -204,75 +204,75 @@ Lorsque l'application est exécutée, envoyez-lui des requêtes curl   :
 `curl -X DELETE 'localhost:8080/notes?id=1'`
 : `Deleted`
 
-Patientez un moment, puis accédez à [**APM > Traces**][11] dans Datadog. Vous y trouverez une liste des traces correspondant à vos appels d'API :
+Attendez quelques instants et accédez à [{{< ui >}}APM{{< /ui >}} > {{< ui >}}Traces{{< /ui >}}][11] dans Datadog, où vous pouvez voir une liste de traces correspondant à vos appels API :
 
-{{< img src="tracing/guide/tutorials/tutorial-python-container-traces.png" alt="Traces de l'exemple d'application dans l'APM Trace Explorer" style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-python-container-traces.png" alt="Traces de l'application exemple dans APM Trace Explorer" style="width:100%;" >}}
 
-Si aucune trace ne s'affiche après quelques minutes, effacez les filtres actifs dans le champ Traces Search (il peut arriver qu'une variable d'environnement telle que `ENV` soit filtrée alors que vous ne l'utilisez pas).
+Si vous ne voyez pas de traces après plusieurs minutes, effacez tout filtre dans le champ Traces Search (il filtre parfois sur une variable d'environnement telle que `ENV` que vous n'utilisez pas).
 
-### Examiner une trace
+### Examiner une trace {#examine-a-trace}
 
-Sur la page Traces, cliquez sur une trace `POST /notes`. Vous verrez alors un flamegraph affichant la durée de chaque span ainsi que les autres spans exécutées avant la finalisation d'une span. La barre située en haut du graphique correspond à la span que vous avez sélectionnée sur l'écran précédent (dans le cas présent, le point d'entrée initial dans l'application notes).
+Sur la page Traces, cliquez sur une trace `POST /notes` pour afficher un graphique en flamme qui montre combien de temps chaque span a pris et quels autres spans se sont produits avant qu'un span ne soit terminé. La barre en haut du graphique est le span que vous avez sélectionné sur l'écran précédent (dans ce cas, le point d'entrée initial dans l'application de notes). 
 
-La largeur d'une barre indique la durée de finalisation d'une t
+La largeur d'une barre indique le temps nécessaire à l'exécution du span correspondant. Une barre à une profondeur inférieure représente un span qui se termine pendant la durée de vie d'une barre à une profondeur supérieure. 
 
-Le flamegraph d'une trace `POST` ressemble à ceci :
+Le graphique en flamme pour une trace `POST` ressemble à ceci :
 
-{{< img src="tracing/guide/tutorials/tutorial-python-container-post-flame.png" alt="Un flamegraph pour une trace POST." style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-python-container-post-flame.png" alt="Un graphique en flamme pour une trace POST." style="width:100%;" >}}
 
-Une trace `GET /notes` ressemble à ceci :
+Une trace `GET /notes` ressemble à ceci :
 
-{{< img src="tracing/guide/tutorials/tutorial-python-container-get-flame.png" alt="Un flamegraph pour une trace GET." style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-python-container-get-flame.png" alt="Un graphique en flamme pour une trace GET." style="width:100%;" >}}
 
 
-## Ajouter une instrumentation personnalisée à l'application Python
+## Ajouter une instrumentation personnalisée à l'application Python {#add-custom-instrumentation-to-the-python-application}
 
-L'instrumentation automatique est une fonctionnalité pratique, mais il se peut que vous ayez besoin de spans plus précises. L'API Python DD Trace de Datadog vous permet de spécifier des spans au sein de votre code à l'aide d'annotations ou de code.
+L'instrumentation automatique est pratique, mais vous souhaitez parfois des spans plus précis. L'API Python DD Trace de Datadog vous permet de spécifier des spans dans votre code à l'aide d'annotations ou de code.
 
-Les étapes suivantes décrivent comment ajouter des annotations au code pour tracer des exemples de méthodes. 
+Les étapes suivantes vous guident dans l'ajout d'annotations au code pour tracer quelques méthodes d'exemple.
 
 1. Ouvrez `notes_app/notes_helper.py`.
-2. Ajoutez l'importation suivante :
+2. Ajoutez l'importation suivante :
    {{< code-block lang="python" >}}
 from ddtrace import tracer{{< /code-block >}}
 
-3. Dans la classe `NotesHelper`, ajoutez un wrapper de traceur nommé `notes_helper` pour mieux comprendre le fonctionnement de la méthode `notes_helper.long_running_process` :
+3. À l'intérieur de la classe `NotesHelper`, ajoutez un wrapper de traceur appelé `notes_helper` pour mieux voir comment fonctionne la méthode `notes_helper.long_running_process` :
    {{< code-block lang="python" >}}class NotesHelper:
 
     @tracer.wrap(service="notes_helper")
     def long_running_process(self):
         time.sleep(.3)
-        logging.info("Le processus à longue exécution dit bonjour")
+        logging.info("Hello from the long running process")
         self.__private_method_1(){{< /code-block >}}
 
-    Désormais, le traceur ajoute automatiquement une étiquette à la ressource avec le nom de la fonction qu'il entoure. Dans cet exemple : `long_running_process`.
+    Désormais, le traceur attribue automatiquement à la ressource le nom de la fonction enveloppée, ici `long_running_process`.
 
-4. Recréer les conteneurs en exécutant :
+4. Reconstruisez les conteneurs en exécutant :
    {{< code-block lang="sh" >}}
 docker-compose -f docker/containers/exercise/docker-compose.yaml build notes_app
 docker-compose -f docker/containers/exercise/docker-compose.yaml up db datadog notes_app
 {{< /code-block >}}
-4. Renvoyez des requêtes HTTP, spécifiquement des requêtes `GET`.
-5. Dans le Trace Explorer,, cliquez sur l'une des nouvelles requêtes `GET` et le flamegraph s'affiche ainsi :
+4. Renvoyez quelques requêtes HTTP, plus précisément des requêtes `GET`.
+5. Dans Trace Explorer, cliquez sur l'une des nouvelles requêtes `GET` et affichez un graphique en flamme comme celui-ci :
 
-   {{< img src="tracing/guide/tutorials/tutorial-python-container-custom-flame.png" alt="Un flamegraph pour une trace GET avec une instrumentation personnalisée." style="width:100%;" >}}
+   {{< img src="tracing/guide/tutorials/tutorial-python-container-custom-flame.png" alt="Un graphique en flamme pour une trace GET avec instrumentation personnalisée." style="width:100%;" >}}
+   
+   Notez le niveau de détail plus élevé dans la trace de pile maintenant que la fonction `get_notes` dispose d'un traçage personnalisé.
 
-   Vous remarquerez que le niveau de détail est plus élevé dans la stack trace, maintenant que la fonction `get_notes` dispose de tracing personnalisé.
+Pour plus d'informations, lisez [Instrumentation personnalisée][12].
 
-Pour ens avoir plus, consultez la section [Instrumentation personnalisée][12].
+## Ajouter une seconde application pour voir les traces distribuées {#add-a-second-application-to-see-distributed-traces}
 
-## Ajouter une deuxième application pour voir ses traces distribuées
+Tracer une seule application est un excellent début, mais la véritable valeur du traçage réside dans la visualisation du flux des requêtes à travers vos services. C'est ce qu'on appelle le _traçage distribué_. 
 
-Le tracing d'une seule application est un excellent début. Toutefois, le tracing sert surtout à voir la façon dont les requêtes circulent dans vos services. On appelle ceci le _tracing distribué_. 
+Le projet d'exemple inclut une seconde application appelée `calendar_app` qui renvoie une date aléatoire chaque fois qu'elle est invoquée. L'endpoint `POST` dans l'application Notes possède un second paramètre de requête nommé `add_date`. Lorsqu'il est défini sur `y`, Notes appelle l'application calendrier pour obtenir une date à ajouter à la note.
 
-L'exemple de projet comprend une deuxième application, appelée `calendar_app`, qui renvoie une date aléatoire lorsqu'elle est appelée. L'endpoint `POST` dans l'application Notes possède un deuxième paramètre de requête appelé `add_date`. Lorsque la valeur est `y`, Notes appelle l'application de calendrier pour obtenir une date à ajouter à la note.
-
-1. Configurez l'app de calendrier pour le tracing en ajoutant `dd_trace` à la commande de démarrage dans le Dockerfile, comme vous l'avez déjà fait pour l'app de notes. Ouvrez `docker/containers/exercise/Dockerfile.calendar` et mettez à jour la ligne de commande comme suit :
+1. Configurez l'application calendrier pour le traçage en ajoutant `dd_trace` à la commande de démarrage dans le Dockerfile, comme vous l'avez fait précédemment pour l'application Notes. Ouvrez `docker/containers/exercise/Dockerfile.calendar` et mettez à jour la ligne CMD comme suit :
    ```
    CMD ["ddtrace-run", "python", "-m", "calendar_app.app"] 
    ```
 
-3. Appliquez des tags de service unifié, comme nous l'avons déjà fait pour l'app de notes. Ajoutez les variables d'environnement suivantes dans le fichier `Dockerfile.calendar` :
+3. Appliquez les balises de service universelles, tout comme nous l'avons fait pour l'application Notes. Ajoutez les variables d'environnement suivantes dans le fichier `Dockerfile.calendar` :
 
    ```
    ENV DD_SERVICE="calendar"
@@ -280,7 +280,7 @@ L'exemple de projet comprend une deuxième application, appelée `calendar_app`,
    ENV DD_VERSION="0.1.0"
    ```
 
-4. Une fois encore, ajoutez les étiquettes Docker qui correspondent aux tags de service unifié. Cela vous permet également dʼobtenir des métriques Docker une fois que votre application est exécutée. 
+4. Ajoutez à nouveau des étiquettes Docker qui correspondent aux balises de service universelles, ce qui vous permettra également d'obtenir des métriques Docker une fois votre application en cours d'exécution. 
 
    ```
    LABEL com.datadoghq.tags.service="calendar"
@@ -288,39 +288,39 @@ L'exemple de projet comprend une deuxième application, appelée `calendar_app`,
    LABEL com.datadoghq.tags.version="0.1.0"
    ```
 
-2. Ajoutez le hostname du conteneur de l'Agent, `DD_AGENT_HOST`, au conteneur de l'application de calendrier pour envoyer des traces à la bonne destination. Ouvrez `docker/containers/exercise/docker-compose.yaml` et ajoutez les lignes suivantes à la section `calendar_app` :
+2. Ajoutez le nom de host du conteneur de l'Agent, `DD_AGENT_HOST`, au conteneur de l'application calendrier pour envoyer les traces au bon emplacement. Ouvrez `docker/containers/exercise/docker-compose.yaml` et ajoutez les lignes suivantes à la section `calendar_app` :
 
    ```yaml
        environment:
         - DD_AGENT_HOST=datadog
    ```
 
-   Pour vérifier que votre configuration est correcte, comparez votre configuration avec le fichier Dockerfile et `docker-config.yaml`, dans le répertoire `docker/containers/solution` du référentiel de l'exemple.
+   Pour vérifier que vous avez correctement configuré les choses, comparez votre configuration avec le Dockerfile et les fichiers `docker-config.yaml` fournis dans le répertoire `docker/containers/solution` du dépôt d'exemple.
 
-5. Créez l'application dotée de plusieurs services en redémarrant les conteneurs. Commencez par arrêter l'exécution de tous les conteneurs :
+5. Construisez l'application multi-services en redémarrant les conteneurs. Tout d'abord, arrêtez tous les conteneurs en cours d'exécution :
    ```
    docker-compose -f docker/containers/exercise/docker-compose.yaml down
    ```
 
-   Exécutez ensuite les commandes suivantes pour les lancer :
+   Ensuite, exécutez les commandes suivantes pour les démarrer :
    ```
    docker-compose -f docker/containers/exercise/docker-compose.yaml build
    docker-compose -f docker/containers/exercise/docker-compose.yaml up
    ```
 
-6. Envoyez une requête POST avec le paramètre `add_date` :
+6. Envoyez une requête POST avec le paramètre `add_date` :
 
 `curl -X POST 'localhost:8080/notes?desc=hello_again&add_date=y'`
 : `(2, hello_again with date 2022-11-06)`
 
 
-7. Dans le Trace Explorer, cliquez sur la dernière trace pour afficher une trace distribuée entre les deux services :
+7. Dans Trace Explorer, cliquez sur cette dernière trace pour voir une trace distribuée entre les deux services :
 
-   {{< img src="tracing/guide/tutorials/tutorial-python-container-distributed.png" alt="Un flamegraph pour une trace distribuée." style="width:100%;" >}}
+   {{< img src="tracing/guide/tutorials/tutorial-python-container-distributed.png" alt="Un graphique en flamme pour une trace distribuée." style="width:100%;" >}}
 
-## Ajouter davantage d'instrumentation personnalisée
+## Ajouter davantage d'instrumentation personnalisée {#add-more-custom-instrumentation}
 
-Vous pouvez ajouter de l'instrumentation personnalisée à l'aide de code. Imaginons que vous souhaitiez instrumenter davantage le service de calendrier pour mieux voir la trace :
+Vous pouvez ajouter une instrumentation personnalisée en utilisant du code. Supposons que vous souhaitiez instrumenter davantage le service de calendrier pour mieux voir la trace :
 
 1. Ouvrez `notes_app/notes_logic.py`. 
 2. Ajoutez l'importation suivante
@@ -328,12 +328,12 @@ Vous pouvez ajouter de l'instrumentation personnalisée à l'aide de code. Imagi
    ```python
    from ddtrace import tracer
    ```
-3. Dans le bloc `try`, au niveau de la ligne 28, ajoutez l'instruction `with` suivante :
+3. À l'intérieur du bloc `try`, vers la ligne 28, ajoutez l'instruction `with` suivante :
 
    ```python
    with tracer.trace(name="notes_helper", service="notes_helper", resource="another_process") as span:
    ```
-   Voici le résultat :
+   Ce qui donne ceci :
    {{< code-block lang="python" >}}
 def create_note(self, desc, add_date=None):
         if (add_date):
@@ -351,21 +351,21 @@ def create_note(self, desc, add_date=None):
         note = Note(description=desc, id=None)
         note.id = self.db.create_note(note){{< /code-block >}}
 
-4. Recréez les conteneurs :
+4. Reconstruisez les conteneurs :
    ```
    docker-compose -f docker/containers/exercise/docker-compose.yaml build notes_app
    docker-compose -f docker/containers/exercise/docker-compose.yaml up
    ```
 
-5. Envoyez d'autres requêtes HTTP, spécifiquement des requêtes `POST`, avec l'argument `add_date`.
-6. Dans le Trace Explorer, cliquez sur une de ces nouvelles traces `POST` pour voir une trace personnalisée dans plusieurs services :
-   {{< img src="tracing/guide/tutorials/tutorial-python-container-cust-dist.png" alt="Un flamegraph pour une trace distribuée avec une instrumentation personnalisée." style="width:100%;" >}}
-   Notez la nouvelle span portant l'étiquette `notes_helper.another_process`.
+5. Envoyez d'autres requêtes HTTP, plus précisément des requêtes `POST`, avec l'argument `add_date`.
+6. Dans Trace Explorer, cliquez sur l'une de ces nouvelles traces `POST` pour voir une trace personnalisée à travers plusieurs services :
+   {{< img src="tracing/guide/tutorials/tutorial-python-container-cust-dist.png" alt="Un graphique en flamme pour une trace distribuée avec une instrumentation personnalisée." style="width:100%;" >}}
+   Notez le nouveau span intitulé `notes_helper.another_process`.
 
-Si vous ne recevez pas les traces comme prévu, configurez le mode debugging dans le package Python `ddtrace`. Consultez la rubrique [Activer le mode debugging][13] pour en savoir plus.
+Si vous ne recevez pas les traces comme prévu, configurez le mode débogage dans le package Python `ddtrace`. Lisez [Activer le mode débogage][13] pour en savoir plus.
 
 
-## Pour aller plus loin
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

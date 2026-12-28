@@ -1,0 +1,19 @@
+{
+  "data": {
+    "attributes": {
+      "filter": {
+        "tags": [
+          "test:example-monitor"
+        ]
+      },
+      "name": "test rule",
+      "dynamic_recipients": {
+        "type": "team",
+        "fallback_recipients": [
+          "slack-test-channel"
+        ]
+      }
+    },
+    "type": "monitor-notification-rule"
+  }
+}

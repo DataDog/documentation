@@ -10,11 +10,9 @@ further_reading:
   tag: Blog
   text: Dépannez et sécurisez votre code plus rapidement grâce à l'intégration du
     code source de Bitbucket Cloud de Datadog
-title: Intégration du code source
+title: Source Code Integration
 ---
-## Présentation {#overview}
-
-L'intégration du code source de Datadog vous permet de connecter vos dépôts Git à Datadog afin d'activer diverses fonctionnalités liées au code source sur la plateforme Datadog. Elle permet de déboguer les traces de pile, les profils lents et d'autres problèmes en accédant aux lignes pertinentes de votre code source.
+La Source Code Integration de Datadog vous permet de connecter vos dépôts Git à Datadog afin d'activer diverses fonctionnalités liées au code source sur la plateforme Datadog. Elle permet de déboguer les traces de pile, les profils lents et d'autres problèmes en accédant aux lignes pertinentes de votre code source.
 
 {{< img src="source_code_integration/inline-code-snippet.png" alt="Extrait de code en ligne d'une RuntimeException Java avec un bouton pour afficher le code dans GitHub" style="width:100%;">}}
 
@@ -25,7 +23,8 @@ L'intégration du code source de Datadog vous permet de connecter vos dépôts G
     {{< nextlink href="source_code/service-mapping" >}}Mappage de services
   et marquage de télémétrie{{< /nextlink >}}
     {{< nextlink href="source_code/resource-mapping" >}}Mappage des ressources Kubernetes{{< /nextlink >}}
-    {{< nextlink href="source_code/features" >}}Fonctionnalités de l'intégration du code source{{< /nextlink >}}
+    {{< nextlink href="source_code/snippets-and-links" >}}Extraits de code et liens contextuels{{< /nextlink >}}
+    {{< nextlink href="source_code/pr-comments" >}}Commentaires de PR{{< /nextlink >}}
 {{< /whatsnext >}}
 
 ## Pour aller plus loin {#further-reading}

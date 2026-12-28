@@ -19,6 +19,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/datadog-distribution-otel-collector/"
   tag: "Blog"
   text: "Unify OpenTelemetry and Datadog with the DDOT Collector"
+- link: "https://www.datadoghq.com/blog/datadog-opentelemetry/"
+  tag: "Blog"
+  text: "Move to OpenTelemetry at your own pace with Datadog OpenTelemetry (DDOT)"
 - link: "https://www.datadoghq.com/architecture/monitoring-kubernetes-with-datadog-distribution/"
   tag: "Architecture Center"
   text: "Monitoring Kubernetes with the DDOT Collector"
@@ -35,12 +38,12 @@ The Datadog OpenTelemetry (DDOT) Collector is Datadog's version of the OpenTelem
 
 {{< img src="/opentelemetry/setup/otel-ddot-collector.png" alt="An OpenTelemetry SDK sends OTLP to the DDOT Collector, which exports to Datadog. A recommended Datadog Agent provides Remote Configuration." style="width:100%;" >}}
 
-- **Use OpenTelemetry tooling**: Deploy the Collector on Kubernetes with the OpenTelemetry Operator or Helm charts.
+- **Use OpenTelemetry tooling**: Deploy the DDOT Collector on Kubernetes with the OpenTelemetry Operator, which Datadog recommends but doesn't require, or with Helm charts.
 - **Configure your pipelines**: Receive telemetry from [DDOT SDKs][67], upstream OpenTelemetry SDKs, and other sources. Process it, and route it to Datadog and to other destinations.
 - **Start with included components**: Use the curated set of [OpenTelemetry](#opentelemetry-collector-components) and [Datadog components](#datadog-components) on this page.
 - **Get troubleshooting support**: Datadog Support troubleshoots Datadog-supported components. For coverage of community and custom components, see [Support levels][57].
 
-The DDOT Collector sends telemetry with the Datadog Exporter, which compresses data and reduces egress. Pipelines that use the OTLP HTTP exporter also work.
+The DDOT Collector sends telemetry with the Datadog Exporter, which improves export performance and reduces network traffic compared to OTLP export. Pipelines that use the OTLP HTTP exporter also work.
 
 Datadog recommends running the Datadog Agent alongside the Collector for the Datadog-specific capabilities of DDOT SDKs and for Datadog Agent-based features, such as Cloud Network Monitoring. Traces, metrics, and logs still go over OTLP to the Collector. See [Feature Compatibility][77]. For the OpenTelemetry Collector that runs alongside the Datadog Agent, see [Agent's Collector][69]. On platforms other than Kubernetes, use the [upstream OpenTelemetry Collector][68] or the [Datadog Agent][64].
 
@@ -53,7 +56,7 @@ Datadog recommends running the Datadog Agent alongside the Collector for the Dat
     {{< /nextlink >}}
     {{< nextlink href="/opentelemetry/setup/ddot_collector/kubernetes/" >}}
     <h3>Install the DDOT Collector on Kubernetes</h3>
-    Deploy and configure the Collector yourself, with the OpenTelemetry Operator or the Collector Helm chart.
+    Deploy and configure the DDOT Collector yourself, with the OpenTelemetry Operator (recommended) or the OpenTelemetry Collector Helm chart.
     {{< /nextlink >}}
     {{< nextlink href="/opentelemetry/migrate/upstream_to_ddot_collector/" >}}
     <h3>Migrate from the upstream Collector</h3>
@@ -198,7 +201,7 @@ Each DDOT release includes these OpenTelemetry Collector versions:
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[2]: /opentelemetry/setup/ddot_collector/custom_components
+[2]: /opentelemetry/setup/agent/custom_components
 [11]: https://github.com/DataDog/datadog-agent/blob/{{% version key="ddot_version" %}}/comp/otelcol/collector-contrib/impl/manifest.yaml
 [16]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/filelogreceiver/README.md
 [17]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/fluentforwardreceiver/README.md

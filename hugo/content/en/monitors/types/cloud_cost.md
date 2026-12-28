@@ -42,6 +42,7 @@ Choose the setup that matches the cost data you want to alert on:
 
 -   [Create a monitor](#create-a-monitor) for changes, thresholds, forecasts, budgets, and finalized cost anomalies. These monitors use finalized billing data, a 30-minute evaluation frequency, and a 48-hour delayed evaluation window, since billing data may not be available until 48 hours after usage. For example, a 7-day lookback evaluated on January 15 examines cost data from January 6 to January 13.
 -   [Create a real-time anomaly monitor](#create-a-real-time-anomaly-monitor) to alert within 15 minutes when estimated AI cost (from [Agent Observability][102]) or estimated cloud compute cost (from [Real-Time Costs][105]) increases unexpectedly.
+-   [Set up commitment alerts][108] from Commitment Programs to alert on low Azure commitment utilization or coverage, or on commitments expiring across AWS, Azure, and Google Cloud.
 
 ## Create a monitor
 
@@ -132,15 +133,23 @@ If you are using the {{< ui >}}Cost Forecast{{< /ui >}} monitor type, you can tr
 {{% tab "Budget" %}}
 If you are using the {{< ui >}}Budget{{< /ui >}} monitor type, you can trigger an alert when the actual or the forecasted cloud cost exceeds a percentage of the budget you selected in the previous step.
 
-| Step             | Purpose                                                                           | Values                            |
-| ---------------- | --------------------------------------------------------------------------------- | --------------------------------- |
-| Evaluation basis | Whether the monitor compares actual spend or forecasted spend against the budget. | `actual`, `forecasted`            |
-| Granularity      | Level of detail at which the cost is evaluated.                                   | `overall` (total cost), `per_row` |
-| Threshold        | Percentage of budget that is utilized to trigger the alert.                       | Number between 0 and 100 (%)      |
-| Timeframe        | Evaluation window used to assess if the threshold is breached.                    | `all_months`, `current_month`     |
+| Step              | Purpose                                                                           | Values                                 |
+| ----------------- | --------------------------------------------------------------------------------- | -------------------------------------- |
+| Evaluation basis  | Whether the monitor compares actual spend or forecasted spend against the budget. | `actual`, `forecasted`                 |
+| Granularity       | Level of detail at which the cost is evaluated.                                   | `overall` (total cost), `per_row`      |
+| Alert threshold   | Percentage of budget that triggers the alert (`Over Budget`). Required.           | 100% or more                           |
+| Warning threshold | Percentage of budget that triggers a warning (`At Risk`). Optional.               | 1% or more, below the alert threshold  |
+| Timeframe         | Evaluation window used to assess if the threshold is breached.                    | `all_months`, `current_month`          |
 
 When you select {{< ui >}}is forecasted to reach{{< /ui >}}, the monitor uses the same [forecasting model][8] as budget cards and the budget status page.
 
+Set a warning threshold to get notified before your costs go over budget. For example, with a warning threshold of 80% and an alert threshold of 100%, the monitor warns you when costs exceed 80% of the budget, and alerts you when they exceed the full budget. If you leave the warning threshold empty, the monitor only alerts. You can also set both thresholds when you [create or edit a budget][7].
+
+When a budget monitor is in a warning state, the budget status page shows a yellow {{< ui >}}Warning{{< /ui >}} badge that lists the monitors in warning. An alerting monitor takes precedence over a warning.
+
+**Note**: An existing budget monitor with an alert threshold below 100% must have its alert threshold raised to 100% or more before you can save changes to it.
+
+[7]: /cloud_cost_management/planning/budgets/#create-an-alert-for-your-budget
 [8]: /cloud_cost_management/planning/forecasting/
 {{% /tab %}}
 {{< /tabs >}}
@@ -227,3 +236,4 @@ To monitor finalized cloud billing data instead, set {{< ui >}}Alert on{{< /ui >
 [105]: /cloud_cost_management/cost_changes/real_time_costs/
 [106]: /cloud_cost_management/cost_changes/anomalies/#real-time-anomaly-notifications
 [107]: /cloud_cost_management/cost_changes/real_time_costs/#requirements
+[108]: /cloud_cost_management/planning/commitment_programs/#commitment-alerts

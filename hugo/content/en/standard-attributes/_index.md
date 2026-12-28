@@ -9,8 +9,12 @@ further_reading:
     - link: '/tracing/trace_collection/tracing_naming_convention/'
       tag: 'Documentation'
       text: 'Span Tag Semantics'
+    - link: '/real_user_monitoring/setup/data_collected/'
+      tag: 'Documentation'
+      text: 'RUM Data Collected'
 filter_all: All
 content: "The following table lists the attributes automatically applied to data sent to Datadog by the Agent by each of the RUM, Logs, and APM products, as applicable to the data domain. Optionally, filter the list by product or search by keyword or description text to find the attributes you're interested in."
+rum_content: "For the full list of attributes collected by each RUM SDK, including event-specific attributes, see <a href=\"/real_user_monitoring/setup/data_collected/\">RUM Data Collected</a>."
 
 attributes:
   - name: host
@@ -37,14 +41,14 @@ attributes:
     type: string
     domain: Reserved
   - name: status
-    description: This corresponds to the level or severity of the data. For logs, it is used to define [log patterns](/logs/explorer/patterns/) and has a dedicated layout in the Log Management UI.
+    description: This corresponds to the level or severity of the data. For logs, it is used to define [log patterns](/logs/explorer/patterns/) and has a dedicated layout in the Log Management UI. By default, for JSON logs, Datadog reads the status from the `status`, `severity`, `level`, or `syslog.severity` attribute. For the values that set each status, such as Syslog severity integers `0` to `7` or strings like `error` and `warn`, see [Log Status Remapper](/logs/log_configuration/processors/log_status_remapper/).
     product_source: 
       - icon-log
       - icon-apm
     type: string
     domain: Reserved
   - name: service
-    description: The [unified service name](/getting_started/tagging/unified_service_tagging/) for the application or service that is generating the data, used to correlate user sessions. It is used to switch from APM to other products, so make sure you define the same value when you use both products. In the RUM Browser SDK, a service denotes a set of pages built by a team that offers a specific functionality in your browser application. You can assign web pages to a service with [manual view tracking](/real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#override-default-rum-view-names).
+    description: The [unified service name](/getting_started/tagging/unified_service_tagging/) for the application or service that is generating the data, used to correlate user sessions. It is used to switch from APM to other products, so make sure you define the same value when you use both products. In the RUM Browser SDK, a service denotes a set of pages built by a team that offers a specific functionality in your browser application. You can assign web pages to a service with [manual view tracking](/real_user_monitoring/setup/enable_rum/track_navigation/?platform=browser#manually-track-views).
     product_source: 
       - icon-log
       - icon-rum
@@ -462,6 +466,63 @@ attributes:
     type: string
     domain: Device (Android, iOS, Roku)
 
+  - name: device.architecture
+    description: The CPU architecture of the device.
+    product_source:
+      - icon-rum
+      - android
+      - ios
+    type: string
+    domain: Device (Android, iOS, Roku)
+
+  - name: device.locale
+    description: The user's locale as a language tag combining language and region (for example, `en-US`).
+    product_source:
+      - icon-rum
+      - ios
+    type: string
+    domain: Device (Android, iOS, Roku)
+
+  - name: device.locales
+    description: Ordered list of the user's preferred system languages as IETF language tags.
+    product_source:
+      - icon-rum
+      - ios
+    type: array (string)
+    domain: Device (Android, iOS, Roku)
+
+  - name: device.time_zone
+    description: The device's current time zone identifier.
+    product_source:
+      - icon-rum
+      - ios
+    type: string
+    domain: Device (Android, iOS, Roku)
+
+  - name: device.battery_level
+    description: The current battery level of the device (0.0 to 1.0). Not collected on macOS.
+    product_source:
+      - icon-rum
+      - ios
+    type: number
+    domain: Device (Android, iOS, Roku)
+
+  - name: device.brightness_level
+    description: The current screen brightness level (0.0 to 1.0). Not collected on macOS.
+    product_source:
+      - icon-rum
+      - ios
+    type: number
+    domain: Device (Android, iOS, Roku)
+
+  - name: device.power_saving_mode
+    description: Whether the device is in power saving mode. Always `false` on macOS.
+    product_source:
+      - icon-rum
+      - ios
+    type: Boolean
+    domain: Device (Android, iOS, Roku)
+
   - name: connectivity.status
     description: Status of device network reachability (`connected`, `not connected`, or `maybe`).
     product_source:
@@ -528,6 +589,14 @@ attributes:
     type: string
     domain: Operating System (Android, iOS, Roku)
   
+  - name: os.build
+    description: The OS build number.
+    product_source:
+      - icon-rum
+      - ios
+    type: string
+    domain: Operating System (Android, iOS, Roku)
+
   - name: geo.country
     description: Name of the country.
     product_source:
@@ -625,6 +694,26 @@ attributes:
     type: string
     domain: Global user attributes (Android, iOS, Browser, Roku)
  
+  - name: account.id
+    description: Identifier of the account, such as an organization, workspace, or tenant, associated with the session. Set it with the SDK account API. See [Track users and accounts](/real_user_monitoring/enrich_rum_data/track_user_ids/).
+    product_source:
+      - icon-rum
+      - android
+      - ios
+      - browser
+    type: string
+    domain: Account attributes (Android, iOS, Browser)
+
+  - name: account.name
+    description: Friendly name of the account, displayed by default in the RUM UI.
+    product_source:
+      - icon-rum
+      - android
+      - ios
+      - browser
+    type: string
+    domain: Account attributes (Android, iOS, Browser)
+
   - name: session.id
     description: Unique ID of the session.
     product_source:
@@ -948,7 +1037,7 @@ attributes:
     type: string
     domain: Action (Browser events, Android events, iOS events, Roku events)
   - name: action.type
-    description: Type of the user action (for example, `tap` or `application_start`). For [Custom Browser User Actions](/real_user_monitoring/application_monitoring/browser/tracking_user_actions/?tab=npm#custom-actions), it is set to `custom`. 
+    description: Type of the user action (for example, `tap` or `application_start`). For [Custom Browser User Actions](/real_user_monitoring/setup/enable_rum/track_user_interactions/?platform=browser#manually-track-actions-and-send-custom-events), it is set to `custom`. 
     product_source:
       - icon-rum
       - android
@@ -977,7 +1066,7 @@ attributes:
     domain: View (Browser)
     
   - name: view.loading_type
-    description: The type of page load, `initial_load` or `route_change`. For more information, see the [single page applications support docs](/real_user_monitoring/application_monitoring/browser/monitoring_page_performance/#monitoring-single-page-applications-spa).
+    description: The type of page load, `initial_load` or `route_change`. For more information, see the [single page applications support docs](/real_user_monitoring/setup/enable_rum/track_ui_latency/?platform=browser#view-loading-time).
     product_source:
       - icon-rum
       - browser

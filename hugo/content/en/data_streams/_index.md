@@ -4,6 +4,7 @@ aliases:
 - /data_streams/troubleshooting
 - /data_streams/data_pipeline_lineage
 - /data_streams/business_transaction_tracking
+- /data_streams/schema_tracking
 further_reading:
     - link: '/integrations/kafka/'
       tag: 'Documentation'

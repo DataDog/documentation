@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title description">
-  <title id="title">Durable BYOC Logs ingestion architecture with disk buffers</title>
-  <desc id="description">BYOC Logs combines Observability Pipelines with the BYOC Engine. At 50 terabytes per day, a one-hour BYOC Engine outage creates a 2.08 terabyte backlog. Log sources send data to 25 Observability Pipelines Workers, each with a 100 gigabyte persistent disk buffer. After a Worker stops accepting new logs, it drains to BYOC Engine indexers at up to 120 megabytes per second. Each indexer uses a persistent write-ahead log before uploading index files to object storage. Scale-down grace periods allow both buffers and write-ahead logs to drain before pods exit.</desc>
+  <title id="title">Durable BYOC for Logs ingestion architecture with disk buffers</title>
+  <desc id="description">BYOC for Logs combines Observability Pipelines with the BYOC Engine. At 50 terabytes per day, a one-hour BYOC Engine outage creates a 2.08 terabyte backlog. Log sources send data to 25 Observability Pipelines Workers, each with a 100 gigabyte persistent disk buffer. After a Worker stops accepting new logs, it drains to BYOC Engine indexers at up to 120 megabytes per second. Each indexer uses a persistent write-ahead log before uploading index files to object storage. Scale-down grace periods allow both buffers and write-ahead logs to drain before pods exit.</desc>
 
   <defs>
     <linearGradient id="datadogGradient" x1="0" y1="0" x2="0" y2="1">
@@ -31,8 +31,8 @@
   <rect x="32" y="28" width="1536" height="842" rx="28" fill="#FFFFFF" stroke="#111111" stroke-width="3" stroke-dasharray="15 12"/>
 
   <text x="58" y="72" fill="#0A0A0A" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="700">USER ENVIRONMENT</text>
-  <text x="58" y="111" fill="#0A0A0A" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700">DURABLE BYOC LOGS INGESTION</text>
-  <text x="430" y="111" fill="#4D4D4D" font-family="Arial, Helvetica, sans-serif" font-size="15">Persistent queues protect log data during downstream incidents and scale-down events.</text>
+  <text x="58" y="111" fill="#0A0A0A" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700">DURABLE BYOC FOR LOGS INGESTION</text>
+  <text x="466" y="111" fill="#4D4D4D" font-family="Arial, Helvetica, sans-serif" font-size="15">Persistent queues protect log data during downstream incidents and scale-down events.</text>
 
   <!-- Log sources -->
   <rect x="66" y="172" width="208" height="364" rx="18" fill="url(#datadogGradient)"/>

@@ -1,42 +1,42 @@
 ---
-title: Configurer Database Monitoring pour Amazon DocumentDB
+title: Configuration de Database Monitoring pour Amazon DocumentDB
 ---
+Database Monitoring offre des informations complètes sur vos bases de données Amazon DocumentDB (avec compatibilité MongoDB) en fournissant un accès à des métriques critiques, des échantillons d'opérations, des plans d'exécution et des changements d'état de réplication. Pour tirer pleinement parti de Database Monitoring pour Amazon DocumentDB, assurez-vous que le Datadog Agent est installé et configuré pour se connecter à vos instances Amazon DocumentDB. Ce guide décrit les étapes pour configurer Database Monitoring pour Amazon DocumentDB.
 
-Database Monitoring offre des informations détaillées sur vos bases de données Amazon DocumentDB (avec compatibilité MongoDB) en donnant accès à des métriques essentielles, des échantillons d'opérations, des plans d'explication et des changements d'état de réplication. Pour tirer parti de Database Monitoring pour Amazon DocumentDB, assurez-vous que l'Agent Datadog est installé et configuré pour se connecter à vos instances Amazon DocumentDB. Ce guide décrit les étapes de configuration de Database Monitoring pour Amazon DocumentDB.
-
-## Avant de commencer
+## Avant de commencer {#before-you-begin}
 
 Versions majeures d'Amazon DocumentDB prises en charge
-: 4.0.0, 5.0.0
+: 4.0.0 (Agent 7.84.x ou version antérieure uniquement), 5.0.0<br /><br />
+**Remarque**: L'Agent 7.85.0 et les versions ultérieures nécessitent Amazon DocumentDB 5.0.0 ou une version ultérieure. Pour surveiller un cluster 4.0.0, utilisez l'Agent 7.84.x.
 
 Types de clusters Amazon DocumentDB pris en charge
-: Clusters basés sur des instances.<br /><br />
-**Remarque** : les clusters élastiques Amazon DocumentDB ne sont pas pris en charge.
+: clusters basés sur des instances.<br /><br />
+**Remarque** : le cluster Amazon DocumentDB Elastic n'est pas pris en charge.
 
 {{% dbm-documentdb-before-you-begin %}}
 
-## Configuration
+## Configuration {#setup}
 
 Pour activer Database Monitoring pour votre base de données :
 
-1. [Accorder à l'Agent l'accès à vos instances Amazon DocumentDB](#accorder-à-lagent-laccès-à-vos-instances-amazon-documentdb)
-2. [Installer et configurer l'Agent](#installer-et-configurer-lagent)
-3. [(Facultatif) Installer l'intégration Amazon DocumentDB](#installer-lintégration-amazon-documentdb)
+1. [Accorder à l'Agent l'accès à vos instances Amazon DocumentDB](#grant-the-agent-access-to-your-amazon-documentdb-instances)
+2. [Installer et configurer l'Agent](#install-and-configure-the-agent)
+3. [(Facultatif) Installer l'intégration Amazon DocumentDB](#install-the-amazon-documentdb-integration)
 
-### Accorder à l'Agent l'accès à vos instances Amazon DocumentDB
+### Accorder à l'Agent l'accès à vos instances Amazon DocumentDB {#grant-the-agent-access-to-your-amazon-documentdb-instances}
 
-L'Agent Datadog nécessite un accès en lecture seule à l'instance Amazon DocumentDB pour collecter des statistiques et des requêtes.
+Le Datadog Agent nécessite un accès en lecture seule à l'instance Amazon DocumentDB pour collecter des statistiques et des requêtes.
 
-Dans un shell Mongo, authentifiez-vous sur le nœud primaire du replica set, créez un utilisateur en lecture seule pour l'Agent Datadog dans la base de données `admin` et accordez les autorisations requises :
+Dans un shell Mongo, authentifiez-vous auprès du nœud primaire du jeu de réplicas, créez un utilisateur en lecture seule pour le Datadog Agent dans la base de données `admin` et accordez les autorisations requises :
 
 {{< code-block lang="shell" >}}
 
-# Authentifiez-vous en tant qu'utilisateur admin.
+# Authenticate as the admin user.
 
 use admin
 db.auth("admin", "<YOUR_AMAZON_DOCUMENTDB_ADMIN_PASSWORD>")
 
-# Créez l'utilisateur pour l'Agent Datadog.
+# Create the user for the Datadog Agent.
 
 db.createUser({
 "user": "datadog",
@@ -58,7 +58,7 @@ db.grantRolesToUser("datadog", [
 ])
 {{< /code-block >}}
 
-Vous pouvez également accorder le rôle `readAnyDatabase` à l'utilisateur `datadog` dans la base de données `admin` pour surveiller toutes les bases de données :
+Alternativement, vous pouvez accorder le rôle `readAnyDatabase` à l'utilisateur `datadog` dans la base de données `admin` pour surveiller toutes les bases de données :
 
 {{< code-block lang="shell" >}}
 db.grantRolesToUser("datadog", [
@@ -66,20 +66,20 @@ db.grantRolesToUser("datadog", [
 ])
 {{< /code-block >}}
 
-### Stocker votre mot de passe de manière sécurisée
+### Stockez votre mot de passe de manière sécurisée {#securely-store-your-password}
 
 {{% dbm-secret %}}
 
-### Installer et configurer l'Agent
+### Installez et configurez l'Agent {#install-and-configure-the-agent}
 
-Pour surveiller votre cluster Amazon DocumentDB, vous devez installer et configurer l'Agent Datadog sur un host pouvant [accéder à distance][1] à votre cluster Amazon DocumentDB. Ce host peut être un host Linux, un conteneur Docker ou un pod Kubernetes.
+Pour surveiller votre cluster Amazon DocumentDB, vous devez installer et configurer le Datadog Agent sur un host capable d'[accéder à distance][1] à votre cluster Amazon DocumentDB. Ce host peut être un host Linux, un conteneur Docker ou un pod Kubernetes.
 
-#### Créer le fichier de configuration
+#### Créez le fichier de configuration {#create-the-configuration-file}
 
 {{% dbm-amazon-documentdb-agent-config-replica-set %}}
 
 Si vous avez installé l'[intégration Amazon DocumentDB][3] pour enrichir les instances
-avec les données de télémétrie de l'intégration Amazon DocumentDB, ajoutez cette section à votre configuration :
+avec la télémétrie de l'intégration Amazon DocumentDB, ajoutez cette section à votre configuration :
 
 ```yaml
 ## @param aws - mapping - optional
@@ -105,10 +105,10 @@ aws:
     cluster_identifier: <AMAZON_DOCUMENTDB_CLUSTER_IDENTIFIER>
 ```
 
-#### Configurer l'Agent
+#### Configurez l'Agent {#set-up-the-agent}
 
 {{< tabs >}}
-{{% tab "Linux Host" %}}
+{{% tab "Host Linux" %}}
 {{% dbm-mongodb-agent-setup-linux %}}
 {{% /tab %}}
 {{% tab "Docker" %}}
@@ -119,15 +119,15 @@ aws:
 {{% /tab %}}
 {{< /tabs >}}
 
-### Installer l'intégration Amazon DocumentDB
+### Installer l'intégration Amazon DocumentDB {#install-the-amazon-documentdb-integration}
 
-Pour collecter des métriques de base de données plus complètes depuis Amazon DocumentDB, installez l'[intégration Amazon DocumentDB][3] (facultatif).
+Pour collecter des métriques de base de données plus complètes à partir d'Amazon DocumentDB, installez l'[intégration Amazon DocumentDB][3] (facultatif).
 
-## Données collectées
+## Données collectées {#data-collected}
 
-### Métriques
+### Métriques {#metrics}
 
-Consultez la [documentation de l'intégration][2] pour obtenir la liste complète des métriques collectées par l'intégration.
+Consultez la [documentation de l'intégration][2] pour obtenir une liste complète des métriques collectées par l'intégration.
 
 {{% dbm-amazon-documentdb-agent-data-collected %}}
 

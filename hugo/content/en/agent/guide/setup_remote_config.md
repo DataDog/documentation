@@ -115,11 +115,23 @@ remote_configuration:
 [101]: /agent/configuration/agent-configuration-files/?tab=agentv6v7#main-configuration-file
 {{% /tab %}}
 {{% tab "Environment variable" %}}
-Add the following to your Datadog Agent manifest:
-```yaml
-DD_REMOTE_CONFIGURATION_ENABLED=false
-```
+Set the `DD_REMOTE_CONFIGURATION_ENABLED` environment variable to `false` in the environment used by the Agent, then [restart the Agent][102].
 
+For example, to set the variable for a containerized Agent:
+
+- **Kubernetes manifest**:
+  ```yaml
+  env:
+    - name: DD_REMOTE_CONFIGURATION_ENABLED
+      value: "false"
+  ```
+- **Docker Compose**:
+  ```yaml
+  environment:
+    - DD_REMOTE_CONFIGURATION_ENABLED=false
+  ```
+
+[102]: /agent/configuration/agent-commands/#start-stop-and-restart-the-agent
 {{% /tab %}}
 {{% tab "Helm" %}}
 Add the following to your Helm chart:

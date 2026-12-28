@@ -195,6 +195,6 @@ To fix this, give the schedule's creator access to the skipped Agents, or have a
 [7]: /agent/configuration/secrets-management/
 [8]: /account_management/rbac/data_access/
 [9]: /account_management/teams/manage/#team-hierarchies
-[10]: /opentelemetry/setup/ddot_collector/install/
+[10]: /opentelemetry/setup/agent/collector/
 [11]: /infrastructure/hostmap/
 [12]: /infrastructure/list/

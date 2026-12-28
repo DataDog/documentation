@@ -127,6 +127,8 @@ PUT 요청 볼륨 및 비용을 추정하려면 [객체 스토리지 요청 추�
 
 ## Helm 차트 크기 조정 계층 {#helm-chart-sizing-tiers}
 
+이 프리셋은 Helm 배포에 적용됩니다. `DatadogBYOCCluster`에 대해서는 [오퍼레이터 리소스 구성](#operator-resource-configuration) 섹션을 참조하세요.
+
 [시작 구성](#starter-configurations)의 포드당 CPU 및 메모리와 일치하도록 `indexer.podSize` 및 `searcher.podSize`를 설정하세요. 기본값은 `xlarge`입니다. 각 프리셋은 수집 큐 및 검색 캐시 크기에도 적용됩니다.
 
 | `podSize` | CPU | 메모리 |
@@ -158,6 +160,51 @@ Actual memory request/limit = (nominal pod memory - Kubernetes system memory res
 
 전체 구성은 [Helm 차트 크기 조정 맵][1]을 참조하세요.
 
+## 오퍼레이터 리소스 구성 {#operator-resource-configuration}
+
+Datadog Operator를 사용하여 `DatadogBYOCCluster` 리소스에서 CPU 요청, 메모리 요청 및 제한, 복제본, 스토리지를 설정합니다. 오퍼레이터는 메모리 제한 및 디스크 용량에서 엔진 캐시 및 큐 설정을 도출합니다. 클러스터의 용량을 선택하고 Kubernetes 노드를 프로비저닝합니다.
+
+구성 요소 리소스나 복제본 수가 생략되면 오퍼레이터는 다음 기본값을 적용합니다.
+
+| 구성 요소 | 포드당 CPU 요청 | 포드당 메모리 요청 및 제한 | 복제본 |
+|---|---:|---:|---:|
+| 인덱서 | `4` | `16Gi` | `2` |
+| 서처 | `4` | `16Gi` | `2` |
+| 메타스토어 | `2` | `4Gi` | `2` |
+| 컨트롤 플레인 | `2` | `4Gi` | `1` |
+| 제니터 | `2` | `4Gi` | `1` |
+| 각 파이프라인의 워커 | `2` | `4Gi` | `2` |
+
+[설치 예시][7]는 메타스토어, 인덱서, 서처, 콤팩터 및 워커에 대해 복제본 1개를 명시적으로 설정합니다. 필수 구성 요소에는 기본 리소스를 사용하고 콤팩터에는 4개의 CPU와 16 GiB의 메모리를 명시적으로 요청합니다. 총합은 오퍼레이터, Agent 및 Kubernetes 오버헤드를 제외하고 20개의 CPU와 64 GiB의 메모리입니다. [시작 구성](#starter-configurations)의 권장 사항을 사용하여 프로덕션 리소스와 복제본 수를 선택하세요.
+
+예를 들어 리소스 설정을 기존 구성 요소에 병합하세요.
+
+```yaml
+spec:
+  components:
+    indexer:
+      replicas: 2
+      resources:
+        requests:
+          cpu: "4"
+          memory: 16Gi
+        limits:
+          memory: 16Gi
+      storage:
+        volumeClaimTemplate:
+          spec:
+            accessModes:
+              - ReadWriteOnce
+            storageClassName: "<STORAGE_CLASS>"
+            resources:
+              requests:
+                storage: 250Gi
+```
+
+매니페스트의 다른 필수 필드를 보존한 다음 `kubectl apply -f byoc-cluster.yaml` 명령을 실행하세요. 워크로드를 생성하기 전에 스토리지 요구 사항을 설정하세요. 생성 후에는 볼륨 클레임 템플릿을 변경해도 볼륨 크기가 조정되지 않습니다.
+
+명시적인 스토리지 설정이 없으면 인덱서와 워커는 클러스터의 기본 StorageClass를 사용하여 30 GiB 영구 볼륨을 요청합니다. 서처는 기본적으로 `emptyDir`를 사용합니다. 수집 내구성 및 캐시 요구 사항을 충족하도록 이러한 기본값을 재정의하세요. [영구 워커 버퍼][8] 및 [CRD 참조][9]를 참조하세요.
+
 ## 추가 자료 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -168,3 +215,6 @@ Actual memory request/limit = (nominal pod memory - Kubernetes system memory res
 [4]: /ko/byoc-logs/operate/best_practices/#scale-searchers-based-on-your-query-patterns
 [5]: /ko/byoc-logs/operate/best_practices/#enable-automated-backups-on-your-metastore-database
 [6]: /ko/byoc-logs/operate/object_storage_requests/
+[7]: /ko/byoc-logs/install/datadog_operator/
+[8]: /ko/byoc-logs/operate/disk_buffer_durability/
+[9]: /ko/containers/datadog_operator/crd_byoccluster/

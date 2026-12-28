@@ -15,61 +15,60 @@ algolia:
 aliases:
 - /es/real_user_monitoring/faq/content_security_policy
 categories:
-- recopilación de logs
-- seguridad
-custom_kind: integración
+- log collection
+- security
+custom_kind: integration
 dependencies:
 - https://github.com/DataDog/documentation/blob/master/content/en/integrations/content_security_policy_logs.md
-description: Detectar y agregar infracciones de CSP con Datadog
+description: Detecte y agregue violaciones de CSP con Datadog
 doc_link: /integrations/content_security_policy_logs/
 further_reading:
 - link: /getting_started/tagging/unified_service_tagging/
   tag: Documentación
-  text: Más información sobre el etiquetado unificado de servicios
+  text: Obtenga información sobre Unified Service Tagging
 - link: https://www.datadoghq.com/blog/content-security-policy-reporting-with-datadog/
   tag: Blog
-  text: Monitorizar las infracciones a Content Security Policy con Datadog
+  text: Monitoree las violaciones de la Política de seguridad de contenido con Datadog
 has_logo: true
 integration_id: content_security_policy_logs
 integration_title: Política de seguridad de contenido
 is_public: true
 name: content_security_policy_logs
 public_title: Datadog-Content Security Policy
-short_description: Detectar infracciones de CSP
+short_description: Detecte violaciones de CSP
 version: '1.0'
 ---
+## Descripción general {#overview}
 
-## Información general
+La integración Datadog Content Security Policy (CSP) envía registros a Datadog desde los navegadores web a medida que interpretan su CSP y detectan violaciones. Al usar la integración de CSP, no tiene que alojar ni administrar un punto de conexión dedicado para agregar sus datos de CSP.
 
-La integración de Datadog Content Security Policy (CSP) envía logs a Datadog desde los navegadores web a medida que interpretan tu CSP y detectan infracciones. Al utilizar la integración de CSP, no tienes que alojar ni gestionar un endpoint dedicado para agregar tus datos de CSP.
+Para obtener más información sobre CSP, consulte [Content-Security-Policy][1].
 
-Para más información sobre CSP, véase [Content-Security-Policy][1].
+## Requisitos previos {#prerequisites}
 
-## Requisitos previos
+Antes de agregar una directiva a un encabezado CSP, [genere un token de cliente en su cuenta de Datadog][2].
 
-Antes de añadir una directiva a un encabezado de CSP, [genera un token de cliente en tu cuenta de Datadog][2].
+<div class="alert alert-info">Por razones de seguridad, debe usar un token de cliente para recopilar registros de los navegadores web. No puede usar claves de API de Datadog para configurar Datadog Browser Logs SDK, ya que quedarían expuestas en el lado del cliente. Para obtener más información, consulte la <a href="https://docs.datadoghq.com/logs/log_collection/?tab=host#setup">documentación del token de cliente para obtener más detalles</a>.</div>
 
-<div class="alert alert-info">Por motivos de seguridad, debes utilizar un token de cliente para recopilar logs de los navegadores web. No puedes utilizar claves de API de Datadog para configurar el SDK de los logs de navegador de Datadog, ya que quedarían expuestas en el lado del cliente. Para más información, <a href="https://docs.datadoghq.com/logs/log_collection/?tab=host#setup">consulta la documentación del token de cliente</a>.</div>
+## Prepare una URL para el CSP {#prepare-a-url-for-the-csp}
 
-## Preparar una URL para CSP
-
-Necesitas una URL a la que los navegadores puedan enviar informes de infracción de la política. La URL debe tener el siguiente formato:
+Necesita una URL donde los navegadores puedan enviar informes de violaciones de la política. La URL debe tener el siguiente formato:
 
 ```
 https://{{< region-param key=browser_sdk_endpoint_domain >}}/api/v2/logs?dd-api-key=<client-token>&dd-evp-origin=content-security-policy&ddsource=csp-report
 ```
 
-Opcionalmente, añade la clave `ddtags` (nombre de servicio, el entorno y la versión de servicio) a la URL para configurar el [etiquetado unificado de servicios][3]:
+Opcionalmente, agregue la clave `ddtags` (nombre del servicio, el entorno y la versión del servicio) a la URL para configurar [Unified Service Tagging][3]:
 - `env`: el entorno de la aplicación.
-- `service`: el nombre de servicio para tu aplicación.
+- `service`: el nombre del servicio para su aplicación.
 - `version`: la versión de la aplicación.
 
-Al formatear los valores de `ddtags`, debes:
-- Agrupar claves y valores con dos puntos (`:`)
-- Concatenar claves y valores con una coma (`,`)
-- Utilizar la codificación de URL
+Al formatear los valores `ddtags`, debe:
+- Agrupe las claves y los valores con dos puntos (`:`)
+- Concatene las claves y los valores con una coma (`,`)
+- Use codificación de URL
 
-Por ejemplo, dados los pares clave-valor `{"service": "billingService", "env": "production"}`, la cadena codificada en URL tendría el siguiente aspecto:
+Por ejemplo, dados los pares clave-valor `{"service": "billingService", "env": "production"}`, la cadena codificada en URL se vería así:
 
 ```
 service%3AbillingService%2Cenv%3Aproduction
@@ -81,39 +80,40 @@ Y la URL final con etiquetas sería:
 https://{{< region-param key=browser_sdk_endpoint_domain >}}/api/v2/logs?dd-api-key=<client-token>&dd-evp-origin=content-security-policy&ddsource=csp-report&ddtags=service%3AbillingService%2Cenv%3Aproduction
 ```
 
-## Añadir la URL a CSP
+## Agregue la URL al CSP {#add-the-url-to-the-csp}
 
-Puedes integrar la URL en un encabezado HTTP (recomendado), o integrarla en una etiqueta HTML `<meta>`.
+Puede incrustar la URL en un encabezado HTTP (recomendado) o incrustarla en una etiqueta HTML `<meta>`.
 
-### Integrar la política en un encabezado HTTP
+### Incruste la política en un encabezado HTTP {#embed-the-policy-in-an-http-header}
 
-Datadog recomienda integrar la Content Security Policy en un encabezado HTTP. Puedes utilizar la directiva `report-uri` o la directiva `reporting-endpoints`. La directiva `reporting-endpoints` sustituirá con el tiempo a `report-uri`, pero aún no es compatible con todos los navegadores.
+Datadog recomienda incrustar la Política de seguridad de contenido en un encabezado HTTP. Puede usar la directiva `report-uri` o la directiva `reporting-endpoints`. La directiva `reporting-endpoints` reemplazará con el tiempo a `report-uri`, pero aún no es compatible con todos los navegadores.
 
-- Si utilizas la directiva `report-uri`:
+- Si está usando la directiva `report-uri`:
   ```bash
   Content-Security-Policy: ...; report-uri https://{{< region-param key=browser_sdk_endpoint_domain >}}/api/v2/logs?dd-api-key=<client-token>&dd-evp-origin=content-security-policy&ddsource=csp-report
   ```
 
-- Si utilizas la directiva `reporting-endpoints`:
+- If you're using the `reporting-endpoints` directive:
   ```json
   Content-Security-Policy: ...; report-to browser-intake-datadoghq
   Reporting-Endpoints: browser-intake-datadoghq="https://{{< region-param key=browser_sdk_endpoint_domain >}}/api/v2/logs?dd-api-key=<client-token>&dd-evp-origin=content-security-policy&ddsource=csp-report"
   ```
 
-### La política integrada en una etiqueta HTML `<meta>`
+### Policy embedded in a `<meta>` HTML tag 
 
-También puedes integrar la URL en una etiqueta HTML `<meta>`.
+You can also embed the URL in a `<meta>` HTML tag.
 
 ```html
 <meta http-equiv="Content-Security-Policy"
     content="...; report-uri 'https://{{< region-param key=browser_sdk_endpoint_domain >}}/api/v2/logs?dd-api-key=<client-token>&dd-evp-origin=content-security-policy&ddsource=csp-report'">
 ```
-## Ejemplos de informes de infracción
+## Violation reports examples 
 
-Cada navegador interpreta el formato del informe de forma diferente:
+Each browser interprets the report format differently:
 
 {{< tabs >}}
 {{% tab "Firefox" %}}
+
 ```json
 {
   'csp-report': {
@@ -128,6 +128,7 @@ Cada navegador interpreta el formato del informe de forma diferente:
 {{% /tab %}}
 
 {{% tab "Chrome" %}}
+
 ```json
 {
   'csp-report': {
@@ -146,6 +147,7 @@ Cada navegador interpreta el formato del informe de forma diferente:
 {{% /tab %}}
 
 {{% tab "Safari" %}}
+
 ```json
 {
   'csp-report': {
@@ -162,39 +164,39 @@ Cada navegador interpreta el formato del informe de forma diferente:
 {{% /tab %}}
 {{< /tabs >}}
 
-## Utilizar CSP con Real User Monitoring y Session Replay
+## Use CSP con Real User Monitoring y Session Replay {#use-csp-with-real-user-monitoring-and-session-replay}
 
-Si utilizas CSP en tus sitios web, añade las siguientes URL a tus [directivas][15] existentes en función de tu caso de uso.
+Si utiliza CSP en sus sitios web, agregue las siguientes URLs a sus [directivas][15] existentes según su caso de uso.
 
-### URL de admisión
+### URL de recepción {#intake-urls}
 
-Según la opción `site` utilizada para inicializar [Real User Monitoring][4] o la [recopilación de logs de navegador][5], añade la entrada `connect-src` apropiada:
+Dependiendo de la opción `site` utilizada para inicializar [Real User Monitoring][4] o [recopilación de registros del navegador][5], agregue la entrada `connect-src` apropiada:
 
 ```txt
 connect-src https://{{< region-param key="browser_sdk_endpoint_domain" >}}
 ```
 
-### Worker web
+### Web Worker {#web-worker}
 
-Si estás utilizando Session Replay o el [parámetro de inicialización `compressIntakeRequests`][4] de RUM, asegúrate de permitir workers con esquemas de URI `blob:` añadiendo la siguiente entrada `worker-src`:
+Si utiliza Session Replay o el [parámetro de inicialización `compressIntakeRequests`][4] de RUM, asegúrese de permitir los trabajadores web con esquemas URI `blob:` agregando la siguiente entrada `worker-src`:
 
 ```txt
 worker-src blob:;
 ```
 
-Alternativamente, a partir de la [versión 4.47.0][8], puedes autoalojar el archivo JavaScript del worker del SDK de navegador de Datadog y proporcionar la opción `workerUrl` para inicializar el [SDK del RUM Browser][8] realizando una de las siguientes acciones:
+Como alternativa, a partir de la [versión 4.47.0][8], puede alojar usted mismo el archivo JavaScript de Datadog Browser SDK Worker y proporcionar la opción `workerUrl` para inicializar el [RUM Browser SDK][8] de una de las siguientes maneras:
 
-* Descárgalo de https://unpkg.com/@datadog/browser-worker, y almacénalo junto a los activos de tu aplicación web.
-* Instala el [paquete NPM `@datadog/browser-worker`][9] y utiliza tu herramienta de compilación para incluirlo en los activos compilados (consulta la documentación de [Webpack 4][10], [Webpack 5][11], [Vite][12] y [rollup][13]).
+* Descárguelo desde https://unpkg.com/@datadog/browser-worker y guárdelo junto con los activos de su aplicación web.
+* Instale el [paquete NPM `@datadog/browser-worker`][9] y utilice su herramienta de compilación para incluirlo en los archivos generados (consulte la documentación de [Webpack 4][10], [Webpack 5][11], [Vite][12] y [Rollup][13]).
 
-Requisitos:
+Requisitos
 
-* Asegúrate de que la versión principal del worker coincide con la versión del SDK del navegador que estás utilizando.
-* Aloja el archivo en el mismo origen que tu aplicación web. Debido a [restricciones del navegador][14], no se puede alojar en un dominio separado (por ejemplo, un host de CDN de terceros) o un esquema diferente.
+* Asegúrese de que la versión principal de Worker coincida con la versión del Browser SDK que está utilizando.
+* Aloje el archivo en el mismo origen que su aplicación web. Debido a las [restricciones del navegador][14], no puede alojarse en un dominio distinto (por ejemplo, en un servidor CDN de terceros) ni utilizar un esquema diferente.
 
-### URL del paquete de CDN
+### URL del paquete de CDN {#cdn-bundle-url}
 
-Si utilizas la configuración CDN async o CDN sync para [Real User Monitoring][6] o la [recopilación de los logs de navegador][7], añade también la siguiente entrada `script-src`:
+Si está utilizando la configuración CDN async o CDN sync para [Real User Monitoring][6] o [recopilación de registros del navegador][7], agregue también la siguiente entrada de `script-src`:
 
 ```txt
 script-src https://www.datadoghq-browser-agent.com
@@ -203,9 +205,9 @@ script-src https://www.datadoghq-browser-agent.com
 [1]: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy
 [2]: https://app.datadoghq.com/organization-settings/client-tokens
 [3]: /es/getting_started/tagging/unified_service_tagging
-[4]: /es/real_user_monitoring/application_monitoring/browser/setup/#initialization-parameters
+[4]: /es/real_user_monitoring/setup/install/?platform=browser
 [5]: /es/logs/log_collection/javascript/#initialization-parameters
-[6]: /es/real_user_monitoring/application_monitoring/browser/setup/
+[6]: /es/real_user_monitoring/setup/install/?platform=browser
 [7]: /es/logs/log_collection/javascript/#cdn-async
 [8]: https://github.com/DataDog/browser-sdk/blob/main/CHANGELOG.md#v4470
 [9]: https://www.npmjs.com/package/@datadog/browser-worker

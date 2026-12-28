@@ -26,11 +26,11 @@ title: Feature Flags de Ruby
 ---
 ## Descripción general {#overview}
 
-El SDK de Ruby de Datadog recibe la configuración de flags directamente de Datadog de forma predeterminada y evalúa los flags localmente. Se integra con [OpenFeature][3], un estándar abierto para la gestión de flags.
+El SDK de Ruby de Datadog recibe la configuración de marcadores directamente de Datadog de forma predeterminada y evalúa los marcadores localmente. Se integra con [OpenFeature][3], un estándar abierto para la gestión de marcadores.
 
 ## Primeros pasos {#getting-started}
 
-Utilice Ruby 3.1 o posterior con `datadog` 2.49.0 o posterior y `openfeature-sdk` 0.5.1 o posterior. La gema `datadog` incluye la extensión nativa necesaria para la evaluación de flags. El soporte para producción está limitado a [sistemas operativos Linux compatibles][2]. Para JRuby, utilice el [SDK de Java](#use-the-java-sdk-on-jruby).
+Utilice Ruby 3.1 o posterior con `datadog` 2.49.0 o posterior y `openfeature-sdk` 0.5.1 o posterior. La gema `datadog` incluye la extensión nativa necesaria para la evaluación de marcadores. El soporte de producción está limitado a [sistemas operativos Linux compatibles][2]. Para JRuby, utilice el [SDK de Java](#use-the-java-sdk-on-jruby).
 
 1. Agregue estas dependencias a su `Gemfile`, luego ejecute `bundle install`:
 
@@ -39,7 +39,7 @@ Utilice Ruby 3.1 o posterior con `datadog` 2.49.0 o posterior y `openfeature-sdk
    gem 'openfeature-sdk', '>= 0.5.1'
    ```
 
-2. Configure su [clave de API][4] de Datadog y el entorno de flags en el proceso de la aplicación:
+2. Configure su [clave de API][4] de Datadog y el entorno de marcadores en el proceso de la aplicación:
 
    ```bash
    export DD_API_KEY='<DATADOG_API_KEY>'
@@ -66,7 +66,7 @@ Utilice Ruby 3.1 o posterior con `datadog` 2.49.0 o posterior y `openfeature-sdk
 
 No se requiere el Datadog Agent, instrumentación de APM, configuración de habilitación ni configuración de fuente. El registro del proveedor inicia la entrega de la configuración. La instalación de la gema o la construcción del proveedor por sí solas no inician el sondeo.
 
-Para instalaciones existentes que utilizan la entrega mediante el Agent, siga [Migrar una configuración existente](#migrate-an-existing-setup) antes de utilizar estas instrucciones.
+Para instalaciones existentes que utilizan la entrega mediante el Agent, siga [Migrar una configuración existente](#migrate-an-existing-setup) antes de usar estas instrucciones.
 
 ## Inicialice el proveedor {#initialize-the-provider}
 
@@ -94,9 +94,9 @@ context = OpenFeature::SDK::EvaluationContext.new(
 
 La clave de segmentación se utiliza para una distribución de tráfico consistente (lanzamientos porcentuales). Los atributos adicionales permiten reglas de segmentación, como "habilitar para usuarios en EE. UU." o "habilitar para usuarios de nivel premium" en el ejemplo anterior.
 
-## Controlar la telemetría de evaluación de flags y la participación en experimentos {#control-flag-evaluation-telemetry-and-experiment-participation}
+## Controlar la telemetría de evaluación de marcadores y la participación en experimentos {#control-flag-evaluation-telemetry-and-experiment-participation}
 
-La exclusión voluntaria de la telemetría requiere `datadog` en la versión `2.47.0` o posterior. La exclusión voluntaria de Experimentation requiere `datadog` en la versión `2.49.0` o posterior. El ejemplo combinado requiere `2.49.0` o posterior. Ambos controles son independientes y están deshabilitados de forma predeterminada. Consulte [Flag Evaluation and Experimentation Opt-Out][15] para conocer el comportamiento compartido.
+La exclusión voluntaria de telemetría requiere la versión `datadog` `2.47.0` o posterior. La exclusión voluntaria de Experimentation requiere la versión `datadog` `2.49.0` o posterior. El ejemplo combinado requiere `2.49.0` o posterior. Ambos controles son independientes y están deshabilitados de forma predeterminada. Consulte [Exclusión voluntaria de la evaluación de marcadores y de Experimentation][15] para conocer el comportamiento compartido.
 
 Establezca estas variables antes de construir el proveedor:
 
@@ -129,11 +129,11 @@ enabled = client.fetch_boolean_value(
 
 Reemplace la marca de tiempo del ejemplo con la preferencia almacenada del sujeto.
 
-Las opciones de proveedor equivalentes son `enable_evaluation_telemetry_opt_out_parameter: true` y `experimentation_opt_out_mode: :immediate`. Las opciones de proveedor explícitas anulan la configuración de implementación. Use `:disabled` para anular una política de implementación habilitada, o bien omita la opción para usar la configuración de implementación.
+Las opciones de proveedor equivalentes son `enable_evaluation_telemetry_opt_out_parameter: true` y `experimentation_opt_out_mode: :immediate`. Las opciones explícitas del proveedor anulan la configuración de implementación. Use `:disabled` para anular una política de implementación habilitada, u omita la opción para usar la configuración de implementación.
 
-Use `future_experiments_only` o `experimentation_opt_out_mode: :future_experiments_only` para retener las asignaciones activadas estrictamente antes de la marca de tiempo. Ambos modos habilitados rechazan las marcas de tiempo de sujeto mal formadas con `INVALID_CONTEXT` y devuelven el valor predeterminado de la aplicación. El modo de solo experimentos futuros verifica la activación de la asignación, no la inscripción previa.
+Use `future_experiments_only` o `experimentation_opt_out_mode: :future_experiments_only` para retener las asignaciones activadas estrictamente antes de la marca de tiempo. Ambos modos habilitados rechazan las marcas de tiempo del sujeto mal formadas con `INVALID_CONTEXT` y devuelven el valor predeterminado de la aplicación. El modo de solo experimentos futuros verifica la activación de la asignación, no la inscripción previa.
 
-La exclusión voluntaria de telemetría suprime cada uno de estos elementos que la aplicación habilita: nuevos eventos de evaluación, métricas de evaluación y anotaciones automáticas de tramos de flags. Las exposiciones permanecen habilitadas para las asignaciones elegibles. Proporcione un contexto separado para cada solicitud. Para reanudar la telemetría, proporcione el valor booleano `false` o elimine el atributo. Para permitir la experimentación nuevamente, elimine la marca de tiempo. Consulte [Configure server SDKs][16] para saber cómo se aplican los valores de contexto heredados.
+La exclusión voluntaria de la telemetría suprime cada uno de estos elementos que la aplicación tenga habilitados: nuevos eventos de evaluación, métricas de evaluación y anotaciones automáticas de marcadores en tramos. Las exposiciones permanecen habilitadas para las asignaciones elegibles. Proporcione un contexto separado para cada solicitud. Para reanudar la telemetría, proporcione el booleano `false` o elimine el atributo. Para permitir la experimentación nuevamente, elimine la marca de tiempo. Consulte [Configurar los SDK de servidor][16] para saber cómo se aplican los valores de contexto heredados.
 
 ## Evalúe marcadores {#evaluate-flags}
 
@@ -207,7 +207,7 @@ batch_size = client.fetch_number_value(
 
 ### Marcadores de objeto {#object-flags}
 
-Para datos estructurados, use `fetch_object_value()`. Este método devuelve un hash. Use flags de objeto cuando varias propiedades de configuración pertenezcan juntas.
+Para datos estructurados, use `fetch_object_value()`. Este método devuelve un hash. Use marcadores de objeto cuando varias propiedades de configuración pertenezcan juntas.
 
 ```ruby
 config = client.fetch_object_value(
@@ -261,23 +261,23 @@ end
 
 ## Registre las exposiciones en su propio almacén de datos {#record-exposures-in-your-own-data-store}
 
-Use `Datadog::OpenFeature::ExposureHook` para registrar las exposiciones en sus propios registros, almacén de datos o canalización de análisis. Llama a su código después de cada evaluación de flag con la misma decisión de exposición que el proveedor utiliza para Datadog. Para dejar de enviar exposiciones a Datadog, establezca `DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false`. Consulte [Record Feature Flag Exposures in Your Own Data Store][13] para conocer los requisitos mínimos del SDK y otros detalles.
+Use `Datadog::OpenFeature::ExposureHook` para registrar las exposiciones en sus propios registros, almacén de datos o canalización de análisis. Llama a su código después de cada evaluación de un marcador con la misma decisión de exposición que el proveedor utiliza para Datadog. Para dejar de enviar exposiciones a Datadog, establezca `DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false`. Consulte [Registrar exposiciones de Feature Flag en su propio almacén de datos][13] para conocer los requisitos mínimos del SDK y otros detalles.
 
 ## Configuración avanzada {#advanced-configuration}
 
-`DD_SERVICE` y `DD_VERSION` agregan información sobre la versión del servicio y de la aplicación. Son opcionales para recibir la configuración de flags. El entorno selecciona la configuración de flags.
+`DD_SERVICE` y `DD_VERSION` agregan información sobre la versión del servicio y de la aplicación. Son opcionales para recibir la configuración de marcadores. El entorno selecciona la configuración de marcadores.
 
-El SDK realiza sondeos cada 30 segundos y utiliza un tiempo de espera de solicitud de 5 segundos de forma predeterminada. Después de recibir una configuración válida, retiene dicha configuración durante errores temporales de entrega. Consulte [Configuration Sources][6] para conocer la configuración de sondeo y del punto de conexión personalizado.
+El SDK realiza sondeos cada 30 segundos y utiliza un tiempo de espera de solicitud de 5 segundos de forma predeterminada. Después de recibir una configuración válida, la conserva durante errores temporales de entrega. Consulte [Fuentes de configuración][6] para conocer la configuración de sondeo y de puntos de conexión personalizados.
 
-### Enviar exposiciones y eventos de evaluación {#send-exposures-and-evaluation-events}
+### Envíe exposiciones y eventos de evaluación {#send-exposures-and-evaluation-events}
 
-Con la entrega sin agente, Ruby prefiere un relé de Event Platform Proxy (EVP) local compatible para las exposiciones de experimentos y los eventos de evaluación de flags agregados. Si no hay un relé compatible disponible, envía ambos tipos de eventos directamente a Datadog. La entrega directa utiliza la configuración de `DD_API_KEY` y `DD_SITE` de la aplicación.
+Con la entrega sin agente, Ruby prefiere un relé de Event Platform Proxy (EVP) local compatible para las exposiciones de experimentos y los eventos agregados de evaluación de marcadores. Si no hay un relé compatible disponible, envía ambos tipos de eventos directamente a Datadog. La entrega directa utiliza la configuración de `DD_API_KEY` y `DD_SITE` de la aplicación.
 
-Para ver las opciones de telemetría sin servidor, consulte [Enviar telemetría de Feature Flags][12]. Las métricas de evaluación de flags utilizan una ruta de exportación de OpenTelemetry independiente.
+Para ver opciones de telemetría sin servidor, consulte [Enviar telemetría de marcadores][12]. Las métricas de evaluación de marcadores utilizan una ruta de exportación de OpenTelemetry independiente.
 
 ### Entrega mediante Agent {#agent-delivery}
 
-Para recibir la configuración de flags a través de un Agent, seleccione Remote Configuration explícitamente:
+Para recibir la configuración de marcadores a través de un Agent, seleccione Remote Configuration explícitamente:
 
 ```bash
 export DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config
@@ -285,41 +285,91 @@ export DD_REMOTE_CONFIGURATION_ENABLED=true
 export DD_ENV='<YOUR_ENVIRONMENT>'
 ```
 
-Utilice Datadog Agent versión 7.55 o posterior con [Remote Configuration][1] habilitada. Configure la clave de API en el Agent. Registre el proveedor con el mismo código de aplicación de [Primeros pasos](#getting-started).
+Utilice Datadog Agent versión 7.55 o posterior con [Remote Configuration][1] habilitada. Configure la clave de API en el Agent. Registre el proveedor con el mismo código de aplicación de [Introducción](#getting-started).
 
 Seleccionar `remote_config` habilita la suscripción a Feature Flags cuando se inicia el SDK de Datadog, incluso antes del registro del proveedor. Esta fuente utiliza el Agent para la configuración y la entrega de eventos.
 
 ### Migrar una configuración existente {#migrate-an-existing-setup}
 
-El valor heredado `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true` o `config.open_feature.enabled = true` conserva Remote Configuration cuando no se selecciona explícitamente ninguna fuente. Un valor heredado de `false` deshabilita Feature Flags.
+El valor heredado `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true` o `config.open_feature.enabled = true` conserva Remote Configuration cuando no se selecciona ninguna fuente explícitamente. Un valor heredado de `false` deshabilita Feature Flags.
 
 Para migrar a la entrega sin agente:
 
 1. Actualice a `datadog` 2.49.0 o posterior.
-2. Establezca `DD_API_KEY` en el proceso de la aplicación y conserve el entorno de flags en `DD_ENV`.
+2. Establezca `DD_API_KEY` en el proceso de la aplicación y conserve el entorno de marcadores en `DD_ENV`.
 3. Si su organización utiliza un sitio distinto a `datadoghq.com`, establezca `DD_SITE`.
 4. Establezca `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless`.
 5. Elimine `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED` y cualquier asignación de `config.open_feature.enabled`.
-6. Reinicie la aplicación y verifique una flag conocida después de la inicialización del proveedor.
+6. Reinicie la aplicación y verifique un marcador conocido después de la inicialización del proveedor.
 
-Para mantener la entrega mediante Agent, establezca `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config` antes de eliminar la configuración heredada. Para deshabilitar Feature Flags, utilice `DD_FEATURE_FLAGS_ENABLED=false`.
+Para mantener la entrega mediante Agent, establezca `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config` antes de eliminar la configuración heredada. Para deshabilitar Feature Flags, use `DD_FEATURE_FLAGS_ENABLED=false`.
 
 Consulte [Migrar una configuración existente de Remote Configuration][7] para conocer los pasos de verificación y reversión.
 
-### Métricas de evaluación de flags {#flag-evaluation-metrics}
+### Métricas de evaluación de marcadores {#flag-evaluation-metrics}
 
-Las métricas de evaluación de flags utilizan una canalización de OpenTelemetry independiente. Agregue las gemas de métricas al paquete de la aplicación:
+Las métricas de evaluación de marcadores utilizan una canalización de OpenTelemetry independiente. Agregue las gemas de métricas al paquete de la aplicación:
 
 ```ruby
 gem 'opentelemetry-metrics-sdk', '>= 0.8.0'
 gem 'opentelemetry-exporter-otlp-metrics', '>= 0.4.0'
 ```
 
-Establezca `DD_METRICS_OTEL_ENABLED=true` y configure el exportador como se describe en [Configurar métricas de evaluación de flags del lado del servidor][5]. Habilitar la entrega sin agente no configura la exportación de métricas.
+Establezca `DD_METRICS_OTEL_ENABLED=true` y configure el exportador como se describe en [Configurar las métricas de evaluación de marcadores del lado del servidor][5]. Habilitar la entrega sin agente no configura la exportación de métricas.
+
+## Configure la telemetría de evaluación y las exposiciones {#configure-evaluation-telemetry-and-exposures}
+
+Ambas opciones están habilitadas de forma predeterminada y se aplican solo al proveedor que configure.
+
+| Opción del proveedor | Cuando se establece en `false` |
+| --- | --- |
+| `evaluation_telemetry_enabled` | El proveedor no envía eventos de evaluación de marcadores, no registra la métrica `feature_flag.evaluations` y no agrega datos de evaluación de marcadores a los tramos de APM. |
+| `exposures_enabled` | Las evaluaciones a través del proveedor no se registran como exposiciones. El proveedor no envía exposiciones a Datadog y no informa ninguna a `Datadog::OpenFeature::ExposureHook`. Estas evaluaciones no cuentan para la deduplicación de exposiciones para otros proveedores. |
+
+Las dos opciones son independientes. Ninguna cambia los valores de flag ni la asignación. El proveedor los lee cuando se crea.
+
+Pase las opciones a `Datadog::OpenFeature::Provider.new`:
+
+```ruby
+OpenFeature::SDK.set_provider_and_wait(
+  Datadog::OpenFeature::Provider.new(evaluation_telemetry_enabled: false, exposures_enabled: false)
+)
+```
+
+Para un control a nivel de proceso, utilice estas variables de entorno:
+
+- `DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false` deja de enviar exposiciones a Datadog. A diferencia de establecer `exposures_enabled` en `false`, sigue registrando exposiciones y `Datadog::OpenFeature::ExposureHook` aún las recibe.
+- `DD_FLAGGING_EVALUATION_COUNTS_ENABLED=false` detiene solo los eventos de evaluación de flags.
+
+### Registre la exposición en una evaluación posterior {#record-the-exposure-at-a-later-evaluation}
+
+Algunas aplicaciones asignan una variante antes de que el sujeto la experimente. Por ejemplo, una aplicación elige qué versión de una notificación enviar, y el sujeto ve esa versión cuando abre la notificación. Para registrar la exposición solo en la evaluación posterior, registre un segundo proveedor bajo su propio dominio de OpenFeature con ambas opciones establecidas en `false`. Mantenga el proveedor predeterminado para todas las demás evaluaciones:
+
+```ruby
+OpenFeature::SDK.set_provider_and_wait(Datadog::OpenFeature::Provider.new)
+OpenFeature::SDK.set_provider_and_wait(
+  Datadog::OpenFeature::Provider.new(evaluation_telemetry_enabled: false, exposures_enabled: false),
+  domain: "no-exposures"
+)
+
+client = OpenFeature::SDK.build_client
+no_exposures_client = OpenFeature::SDK.build_client(domain: "no-exposures")
+user = OpenFeature::SDK::EvaluationContext.new(targeting_key: "user-123")
+
+# When sending the notification: the variant, with no exposure or evaluation telemetry.
+planned = no_exposures_client.fetch_string_value(flag_key: "digest-subject-line", default_value: "control", evaluation_context: user)
+
+# When the subject opens the notification: the same variant, and the exposure.
+seen = client.fetch_string_value(flag_key: "digest-subject-line", default_value: "control", evaluation_context: user)
+```
+
+- Ambos proveedores utilizan la misma configuración de flag, por lo que para el mismo flag, clave de segmentación y atributos, devuelven la misma variante.
+- Las evaluaciones a través del cliente `no-exposures` no marcan al sujeto como expuesto, por lo que la evaluación posterior a través del cliente predeterminado aún registra la exposición.
+- Los resultados del experimento cuentan solo las exposiciones registradas. Si un sujeto experimenta una variante sin una evaluación a través del proveedor predeterminado, el sujeto no aparece en los resultados. Utilice el cliente `no-exposures` solo para las evaluaciones que ocurren antes de una evaluación que registra la exposición.
 
 ## Eventos de evaluación y privacidad {#evaluation-events-and-privacy}
 
-Utilice `datadog` 2.46.0 o posterior para el hashing de la clave de segmentación y la recopilación de contexto controlada por el entorno en los eventos de evaluación de flags de EVP. Estos eventos están habilitados de forma predeterminada. Establezca `DD_FLAGGING_EVALUATION_COUNTS_ENABLED=false` para deshabilitar solo esta ruta de eventos. Consulte [Server-Side Evaluation Events and Privacy][14] para conocer los datos recopilados, el contexto de la exclusión y los requisitos de entrega.
+Utilice `datadog` 2.46.0 o posterior para aplicar hash a la clave de segmentación y recopilar contexto según la configuración del entorno en los eventos de evaluación de flags de EVP. Estos eventos están habilitados de forma predeterminada. Configure `DD_FLAGGING_EVALUATION_COUNTS_ENABLED=false` para deshabilitar solo esta ruta de evento. Consulte [Eventos de evaluación del lado del servidor y privacidad][14] para conocer los datos recopilados, el contexto de la exclusión voluntaria y los requisitos de entrega.
 
 ## Pruebas {#testing}
 
@@ -370,10 +420,10 @@ Para modificar el estado de los Feature Flags durante una prueba, llame a `add_f
 
 El SDK de Ruby no admite Feature Flags en JRuby. En JRuby, el SDK de Ruby escribe una advertencia en el registro y no habilita los Feature Flags. Utilice el [SDK de Java][8] en su lugar. JRuby llama al SDK de Java a través de su integración con Java.
 
-Utilice `dd-openfeature` 1.69.0 o posterior y las dependencias enumeradas en [Requisitos de compatibilidad del SDK de Java][9]. La entrega Agentless independiente no requiere `dd-java-agent`.
+Utilice `dd-openfeature` 1.69.0 o posterior y las dependencias enumeradas en [Requisitos de compatibilidad del SDK de Java][9]. La entrega independiente Agentless no requiere `dd-java-agent`.
 
 1. Obtenga el archivo JAR `dd-openfeature` y sus dependencias. Por ejemplo, utilice Maven para copiarlos a un directorio.
-2. Establezca la clave de API y el entorno de los flags antes de iniciar JRuby. Si su organización utiliza un sitio distinto a `datadoghq.com`, establezca `DD_SITE`.
+2. Configure la clave de API y el entorno de flag antes de iniciar JRuby. Si su organización utiliza un sitio distinto a `datadoghq.com`, configure `DD_SITE`.
 3. Cargue los archivos JAR en su aplicación con `require` y registre el proveedor.
 
 ```shell
@@ -404,32 +454,32 @@ context.add('tier', 'premium')
 enabled = client.getBooleanValue('checkout.new', false, context)
 ```
 
-Para la entrega mediante el Agent, establezca `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config` y cargue un `dd-java-agent` compatible con la opción de JVM `-javaagent`. Por ejemplo, ejecute `jruby -J-javaagent:/path/to/dd-java-agent.jar app.rb`. Consulte la página de [configuración del SDK de Java][8] para conocer los requisitos del Agent.
+Para la entrega mediante Agent, configure `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config` y cargue un `dd-java-agent` compatible con la opción de JVM `-javaagent`. Por ejemplo, ejecute `jruby -J-javaagent:/path/to/dd-java-agent.jar app.rb`. Consulte la página de [configuración del SDK de Java][8] para conocer los requisitos del Agent.
 
 Para eventos del proveedor, manejo de errores y los métodos de evaluación, consulte la página del [SDK de Java][8]. JRuby utiliza las mismas clases y métodos.
 
 ## Solución de problemas {#troubleshooting}
 
-Si la aplicación se ejecuta en JRuby, utilice el SDK de Java. Consulte [Utilice el SDK de Java en JRuby][10].
+Si la aplicación se ejecuta en JRuby, utilice el SDK de Java. Consulte [Use el SDK de Java en JRuby][10].
 
 ### La entrega Agentless no funciona {#agentless-delivery-not-working}
 
 - Verifique que `datadog` 2.49.0 o posterior esté instalado y que la aplicación registre el proveedor OpenFeature de Datadog.
 - Verifique `DD_API_KEY` y `DD_ENV` en el proceso de la aplicación. Si su organización utiliza un sitio distinto a `datadoghq.com`, verifique `DD_SITE`.
 - Confirme que `DD_FEATURE_FLAGS_ENABLED` no sea `false`.
-- Deje `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE` sin configurar para una nueva configuración, o establézcalo en `agentless`. Elimine la configuración de habilitación heredada al realizar la migración.
+- Deje `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE` sin configurar para una nueva instalación, o establézcalo en `agentless`. Elimine la configuración de habilitación heredada al realizar la migración.
 - Permita el tráfico HTTPS saliente hacia `ufc-server.ff-cdn.<DD_SITE>`.
 - Habilite `DD_TRACE_DEBUG=true` y revise los registros del tracer en busca de errores de autenticación, tiempo de espera o configuración.
 
-Antes de la primera configuración válida, las evaluaciones devuelven los valores predeterminados proporcionados por el llamador. Después de una inicialización correcta, los errores temporales de entrega conservan la última configuración válida.
+Antes de la primera configuración válida, las evaluaciones devuelven los valores predeterminados proporcionados por el llamador. Después de una inicialización exitosa, los errores de entrega temporales conservan la última configuración válida.
 
 ### Problemas de conexión de Remote Configuration {#remote-configuration-connection-issues}
 
 - Confirme que `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE` esté establecido en `remote_config`.
-- Verifique que Remote Configuration esté habilitada en el Agent y en el tracer de Ruby.
+- Verifique que Remote Configuration esté habilitado en el Agent y en el tracer de Ruby.
 - Verifique que el Datadog Agent estuviera disponible cuando se inició la aplicación. Si los problemas continúan después de que el Agent esté disponible, reinicie la aplicación. Consulte [Disponibilidad del Agent][11].
-- Verifique la clave de API en el Agent y `DD_ENV` en la aplicación.
-- Confirme que la aplicación pueda comunicarse con el Agent. Habilite `DD_TRACE_DEBUG=true` y revise los registros del tracer para ver si hay errores de Remote Configuration.
+- Compruebe la clave de API en el Agent y `DD_ENV` en la aplicación.
+- Confirme que la aplicación pueda comunicarse con el Agent. Habilite `DD_TRACE_DEBUG=true` y revise los registros del tracer en busca de errores de Remote Configuration.
 
 ## Lecturas adicionales {#further-reading}
 

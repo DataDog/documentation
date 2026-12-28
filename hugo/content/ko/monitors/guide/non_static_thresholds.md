@@ -1,23 +1,36 @@
 ---
-description: 계절성 패턴, 참조 메트릭, 복합 조건 모니터를 사용하여 동적 경보 시나리오의 가변 임계값을 모니터링하세요.
+description: 상대 임계값, 계절성 패턴, 참조 메트릭 및 복합 조건 모니터를 사용하여 가변 임계값을 모니터링하세요.
 further_reading:
 - link: /monitors/types/composite/
-  tag: 설명서
+  tag: Documentation
   text: 복합 조건 모니터
 - link: /monitors/types/anomaly/
-  tag: 설명서
+  tag: Documentation
   text: 이상 탐지 모니터
 title: 비정적 임계값을 모니터링하는 방법
 ---
-## 개요 {#overview}
+## Overview {#overview}
 
 일반적인 메트릭 모니터는 단일 메트릭이 특정 임계값을 초과하면 경보를 트리거합니다. 예를 들어, 디스크 사용량이 80%를 초과하면 경보가 트리거되도록 설정할 수 있습니다. 이 접근 방식은 많은 사용 사례에 효율적이지만, 임계값이 절대적인 숫자가 아닌 변수일 때는 어떻게 될까요?
 
 Watchdog 기반 모니터(특히 [이상][1] 및 [이상치][2] 모니터)는 메트릭이 정상 범위를 벗어났다는 명확한 정의가 없을 때 특히 유용합니다. 그러나 가능하면 특정 사용 사례에 맞게 경보 조건을 설정한 일반 모니터를 사용하여 정확도를 극대화하고 경보가 발생하기까지 걸리는 시간을 최소화해야 합니다.
 
-이 가이드는 비정적 임계값에 따른 경보의 일반적인 사용 사례를 다룹니다.
+필요한 비교에 따라 접근 방식을 선택하세요.
+  - [**상대 임계값**을 사용하여 메트릭을 과거 기준선과 비교하세요](#relative-thresholds)
   - [메트릭이 **계절적 변동**](#seasonal-threshold)  범위를 벗어나 예상과 다르게 움직일 때 경보 설정
   - [다른 **참조** 메트릭의 값을 기반으로 경보 설정](#reference-threshold)
+
+## 상대 임계값 {#relative-thresholds}
+
+상대 임계값은 메트릭 모니터의 평가된 값을 동일한 쿼리의 과거 기준선과 비교합니다. Datadog은 각 그룹에 대해 별도의 임계값을 계산하므로 하나의 모니터로 정상 값이 다른 리소스를 포괄할 수 있습니다.
+
+예를 들어, 5분 동안의 평균 작업 소요 시간이 `1.5x`지난주의 평균을  초과할 때 경보가 발생하도록 설정하세요.
+
+현재 값과 과거 기준선은 서로 다른 집계를 사용할 수 있습니다. 분포 메트릭의 경우 백분위수를 과거 백분위수 또는 과거 평균과 비교하세요. `p95:` 메트릭 변수를 사용하면 `avg` 롤업을 통해 p95 시계열 값의 평균을 구합니다. 세 가지 비교 예시를 모두 보려면 [상대 임계값 가이드의 백분위수 쿼리][7]를 참조하세요.
+
+1주에서 6개월 사이의 과거 집계 및 조회 기간을 선택하세요. 과거 임계값은 매일 UTC 자정에 다시 계산되며 업데이트 사이에는 일정하게 유지됩니다. 모니터는 구성된 평가 빈도로 현재 값을 계속 평가합니다.
+
+구성 단계, 쿼리 구문, 심각 경보의 복구 임계값 및 제한 사항은 [상대 임계값 가이드][6]를 참조하세요.
 
 ## 계절적 임계값 {#seasonal-threshold}
 
@@ -187,3 +200,5 @@ The second monitor calculates the error rate. Create a query on the number of er
 [3]: /ko/integrations/nginx/?tab=host#data-collected
 [4]: /ko/account_management/billing/usage_metrics/estimated_usage_metrics/#types-of-usage
 [5]: /ko/logs/log_configuration/logs_to_metrics/#logs-usage-metrics
+[6]: /ko/monitors/guide/relative-thresholds/
+[7]: /ko/monitors/guide/relative-thresholds/#percentile-queries

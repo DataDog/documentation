@@ -23,7 +23,7 @@ The Datadog Agent's OTLP endpoint is a way to send telemetry data directly from 
 
 The Datadog Agent's OTLP endpoint allows you to use observability features in the Datadog Agent. Some Datadog products, such as App and API Protection, Continuous Profiler, and Ingestion Rules, don't support data from applications instrumented with upstream OpenTelemetry SDKs. [OpenTelemetry Runtime Metrics are supported for some languages][10].
 
-{{< img src="/opentelemetry/setup/dd-agent-otlp-ingest.png" alt="Diagram: OpenTelemetry SDK sends data through OTLP to the Datadog Agent, which forwards it to Datadog." style="width:100%;" >}}
+{{< img src="/opentelemetry/setup/otel-agents-otlp-endpoint.png" alt="Your application, instrumented with an OpenTelemetry SDK, sends OTLP to the Datadog Agent's OTLP endpoint. The Datadog Agent sends it to Datadog." style="width:100%;" >}}
 
 ## Initial setup
 
@@ -381,6 +381,34 @@ env:
 {{< /tabs >}}
 
 <div class="alert alert-info">When configuring the endpoint for sending traces, ensure you use the correct path required by your OTLP library. Some libraries expect traces to be sent to the <code>/v1/traces</code> path, while others use the root path <code>/</code>.</div>
+
+## Receive OTLP over a Unix domain socket
+
+The Datadog Agent's OTLP endpoint can listen on a Unix domain socket instead of a TCP port. For each protocol, set `transport` to `unix` and set `endpoint` to the socket path:
+
+```yaml
+otlp_config:
+  receiver:
+    protocols:
+      grpc:
+        transport: unix
+        endpoint: /var/run/datadog/otlp-grpc.sock
+      http:
+        transport: unix
+        endpoint: /var/run/datadog/otlp-http.sock
+```
+
+For gRPC, you can also set the `DD_OTLP_CONFIG_RECEIVER_PROTOCOLS_GRPC_TRANSPORT` and `DD_OTLP_CONFIG_RECEIVER_PROTOCOLS_GRPC_ENDPOINT` environment variables.
+
+HTTP over a Unix domain socket requires Datadog Agent v7.76.0 or later. Earlier versions reject the `transport` key under `http`, and the OTLP endpoint doesn't start for any protocol.
+
+If the Agent stops without a clean shutdown, the socket file can remain, and the OTLP endpoint fails to start with `bind: address already in use`. Delete the socket file before you restart the Agent.
+
+Your application must be able to reach the socket file. In containers, mount the socket's directory into both the Agent container and the application container.
+
+Connecting to the socket requires write permission on the socket file. The Agent creates the socket with its process's default file permissions, which typically allow only the Agent's user to write to it. Run the application as the same user, or change the socket's permissions.
+
+Configure your OpenTelemetry SDK's OTLP exporter to connect to the socket. Unix domain socket support depends on the SDK and exporter, so check your SDK's exporter documentation.
 
 ## Further reading
 

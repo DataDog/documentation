@@ -86,7 +86,7 @@ For more information, see [Synthetic Monitoring notifications][6].
 
 ## Launch a Bits Investigation
 
-When a Synthetic Browser or API test monitor enters an alert state, you can launch a [Bits Investigation][8] to identify the root cause. Bits Investigation analyzes test results, traces, logs, and metrics to surface a root cause and flag if the failure is a regression or a misconfiguration. You can also toggle {{< ui >}}Auto-Investigate{{< /ui >}} on a Synthetic monitor to start investigations automatically when it alerts.
+When a Synthetic Browser or API test monitor enters an alert state, you can launch a [Bits Investigation][8] to identify the root cause. Bits Investigation analyzes test results, traces, logs, and metrics to surface a root cause and flag if the failure is a regression or a misconfiguration. To triage and investigate Synthetic monitor alerts automatically, [create an Autonomous Ops scope](/bits_ai/bits_autonomous_operations/#create-a-scope) that watches those monitors.
 
 ## Best practices
 

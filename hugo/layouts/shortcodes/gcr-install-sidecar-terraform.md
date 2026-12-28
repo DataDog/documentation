@@ -1,3 +1,4 @@
+{{- /* Keep in sync with gcr-install-sidecar-terraform-ssi.md */ -}}
 The [Datadog Terraform module for Google Cloud Run][1001] wraps the [`google_cloud_run_v2_service`][1002] resource and automatically configures your Cloud Run app for Datadog Serverless Monitoring by adding required environment variables and the serverless-init sidecar.
 
 If you don't already have Terraform set up, [install Terraform][1003], create a new directory, and make a file called `main.tf`.
@@ -13,7 +14,7 @@ variable "datadog_api_key" {
 
 module "my-cloud-run-app" {
   source  = "DataDog/cloud-run-datadog/google"
-  version = "~> 1.0"
+  version = "~> 2.3"
 
   project  = "my-gcp-project"
   name     = "my-cloud-run-app"
@@ -23,7 +24,7 @@ module "my-cloud-run-app" {
   datadog_service = "test-service" // your application service
   datadog_version = "0.0.0" // your code version
   datadog_env     = "prod" // your application environment
-  
+
   datadog_enable_logging = true
 
   deletion_protection = false
@@ -60,7 +61,6 @@ module "my-cloud-run-app" {
 See the [Environment Variables](#environment-variables) for more information on the configuration options available through the `env`.
 
 Ensure the container port for the main container is the same as the one exposed in your Dockerfile/service.
-
 
 If you haven't already, initialize your Terraform project:
 ```shell

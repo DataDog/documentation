@@ -24,6 +24,9 @@ further_reading:
 - link: /monitors/
   tag: 설명서
   text: 모니터
+- link: https://www.datadoghq.com/blog/agentic-reporting-product-analytics/
+  tag: 블로그
+  text: Dashboard Reporter Agent를 사용하여 제품 대시보드에서 자동으로 보고서 받기
 title: Dashboard Reporter Agent
 ---
 ## 개요 {#overview}
@@ -32,7 +35,7 @@ Dashboard Reporter Agent는 선택한 Product Analytics 대시보드를 모니�
 
 Dashboard Reporter Agent는 [Bits Agent Builder][1]를 기반으로 구축되었습니다.
 
-<div class="alert alert-info">Dashboard Reporter Agent는 <a href="/account_management/billing/ai_credits/">AI Credits</a>을 사용합니다.</div>
+<div class="alert alert-info">Dashboard Reporter Agent는 <a href="/account_management/billing/ai_credits/">AI 크레딧</a>을 사용합니다.</div>
 
 보고서는 일정에 따라 전달되는 텍스트 요약입니다. 메트릭이 임계값을 넘을 때 알림을 받으려면 [모니터][2]를 사용하세요.
 
@@ -43,7 +46,7 @@ Dashboard Reporter Agent를 사용하여 다음을 수행하세요.
 - **한 번에 여러 기능 모니터링**: 하나의 에이전트로 여러 대시보드를 모니터링할 수 있습니다.
 - **출시 현황을 계속 확인**: 출시 대시보드를 구독하여 출시 후 관심이 줄어든 뒤에도 계속 검토되도록 합니다.
 - **주간 상태 업데이트 공유**: 팀 채널에 주간 보고서를 게시하여 모두가 동일한 신호를 확인할 수 있도록 합니다.
-- **간결한 리더십 보고**: 슬라이드를 만들지 않고도 주요 메트릭과 전반적인 제품 상태를 전달합니다.
+- **간결한 리더십 보고**: 슬라이드를 생성하지 않고도 주요 메트릭과 전반적인 제품 상태를 전달합니다.
 - **성능 저하 조기 발견**: 일일 보고서는 수치 하락과 오류 급증을 발생 직후에 빠르게 포착합니다.
 
 ## 에이전트가 보고서를 작성하는 방법 {#how-the-agent-builds-a-report}
@@ -63,7 +66,7 @@ Dashboard Reporter Agent를 사용하여 다음을 수행하세요.
 - Slack으로 보고서를 전달하려면 조직에 [Datadog Slack 통합][3]이 설치되어 있어야 합니다.
 - Microsoft Teams로 보고서를 전달하려면 조직에 [Microsoft Teams 통합][4]이 설치되어 있어야 합니다.
 
-## Dashboard Reporter Agent 만들기 {#create-a-dashboard-reporter-agent}
+## Dashboard Reporter Agent 생성 {#create-a-dashboard-reporter-agent}
 
 대시보드에서 시작하거나 Product Analytics의 Agents 페이지에서 시작할 수 있습니다.
 
@@ -81,7 +84,7 @@ Dashboard Reporter Agent를 사용하여 다음을 수행하세요.
 {{% tab "Agents 페이지에서" %}}
 
 1. Datadog에서 [**Product Analytics > Agents**][1]로 이동합니다.
-2. {{< ui >}}\+ New Agent{{< /ui >}}를 클릭하세요.
+2. {{< ui >}}\+ New Agent{{< /ui >}}를 클릭합니다.
 3. {{< ui >}}Dashboard Reporter{{< /ui >}} 블루프린트를 선택합니다.
 
 {{< img src="product_analytics/dashboards/dashboard_reporter_agent/from-agents.png" alt="Start from blueprint 아래에 Dashboard Reporter 블루프린트가 강조 표시된 새 에이전트 페이지입니다." style="width:60%;" >}}
@@ -92,12 +95,12 @@ Dashboard Reporter Agent를 사용하여 다음을 수행하세요.
 
 ### 에이전트 구성 {#configure-the-agent}
 
-1. 독자들이 보고서의 내용을 알 수 있도록 '주간 상태 점검'과 같은 이름을 입력합니다. 이 이름은 모든 보고서의 제목에 표시됩니다.
+1. 읽는 사람이 보고서의 내용을 알 수 있도록 '주간 상태 점검'과 같은 이름을 입력합니다. 이 이름은 모든 보고서의 제목에 표시됩니다.
 2. 모니터링할 대시보드를 하나 이상 선택합니다. 나중에 대시보드를 추가할 수 있습니다.
 3. Team Update 또는 Leadership Update와 같은 사전 정의된 보고서 형식을 선택하거나 직접 작성합니다. 사용자 지정 형식의 경우, 각 실행 시 보고서가 답변해야 할 질문과 서식 요구 사항을 설명하세요.
 4. 보고서를 받을 Slack 채널, Microsoft Teams 채널 또는 이메일 주소를 선택합니다.
 5. 에이전트 실행 빈도(일간, 주간 또는 월간), 보고서 전송 시간 및 시간대를 선택합니다.
-6. {{< ui >}}Create{{< /ui >}}를 클릭하세요.
+6. {{< ui >}}Create{{< /ui >}}를 클릭합니다.
 
 ## 보고서 읽기 {#read-reports}
 
@@ -105,21 +108,21 @@ Dashboard Reporter Agent를 사용하여 다음을 수행하세요.
 
 ### 보고서에 대해 후속 질문하기 {#ask-follow-up-questions-about-a-report}
 
-Datadog에서 보고서를 열고 에이전트에게 후속 질문을 할 수 있습니다. 예를 들어, 어떤 세그먼트가 변화를 주도했는지 또는 동시에 어떤 다른 변화가 있었는지 질문할 수 있습니다.
+Datadog에서 보고서를 열고 에이전트에 후속 질문을 할 수 있습니다. 예를 들어, 어떤 세그먼트로 인해 변경 사항이 발생했는지 또는 동시에 무엇이 또 변경되었는지 질문할 수 있습니다.
 
 1. 보고서를 엽니다.
    - **보고서 메시지에서**: Slack, Microsoft Teams 또는 이메일 메시지에서 {{< ui >}}Chat with this report{{< /ui >}}를 클릭합니다.
    - **Datadog에서**: Agents 페이지로 이동하여 에이전트를 선택합니다.
 2. 메시지 상자에 질문을 입력하고 <kbd>Enter</kbd> 키를 누릅니다.
 
-### Slack에서 Bits AI에게 질문하기 {#ask-bits-ai-in-slack}
+### Slack에서 Bits AI에 질문하기 {#ask-bits-ai-in-slack}
 
 보고서가 Slack으로 전송되고 Datadog Slack 통합에서 Bits AI가 활성화된 경우, Slack을 나가지 않고도 Bits Chat에 보고서에 대해 질문할 수 있습니다. 질문과 함께 `@Datadog`을 언급하세요(예: `@Datadog Why did checkout conversion drop this week?`). 설정 방법은 [Slack에서 Bits Chat 사용][5]을 참조하세요.
 
 
 ## Dashboard Reporter Agent 관리 {#manage-dashboard-reporter-agents}
 
-에이전트를 확인하려면 [**Product Analytics > Agents**][6]으로 이동합니다.
+에이전트를 확인하려면 [**Product Analytics > Agents**][6]로 이동하세요.
 
 ### 에이전트 편집 {#edit-an-agent}
 
@@ -127,23 +130,23 @@ Datadog에서 보고서를 열고 에이전트에게 후속 질문을 할 수 �
 
 1. Agents 페이지에서 해당 에이전트를 클릭합니다.
 2. 다음 방법 중 하나로 변경합니다.
-   - **에이전트에게 요청**: 채팅에서 변경 사항을 설명합니다. 예: `Add the Checkout Funnel dashboard and send reports on Mondays at 9:00 AM.`
-   - **구성 편집**: Agents 페이지 또는 구독된 대시보드에서 에이전트 위에 마우스를 올린 다음 {{< ui >}}Edit{{< /ui >}}을 클릭하세요. 구독된 대시보드, 보고서 형식, 주기 또는 대상을 수정할 수 있습니다.
+   - **에이전트에 요청**: 채팅에서 변경 사항을 설명합니다. 예: `Add the Checkout Funnel dashboard and send reports on Mondays at 9:00 AM.`
+   - **구성 편집**: Agents 페이지 또는 구독된 대시보드에서 에이전트 위로 마우스를 가져가 {{< ui >}}Edit{{< /ui >}}을 클릭합니다. 구독된 대시보드, 보고서 형식, 주기 또는 대상을 수정할 수 있습니다.
 
 ### 에이전트 일시 중지 또는 재개 {#pause-or-resume-an-agent}
 
-사용량이 적은 기간이나 대시보드를 재구축하는 동안처럼 보고서 전송을 일시적으로 중지하려면 에이전트를 일시 중지하세요. 일시 중지된 에이전트는 구성을 유지합니다.
+사용량이 적은 기간이나 대시보드를 재구축하는 동안 등에 보고서 전송을 일시적으로 중지하려면 에이전트를 일시 중지하세요. 일시 중지된 에이전트는 구성을 유지합니다.
 
 - **에이전트를 일시 중지하려면**: Agents 페이지에서 에이전트 위로 마우스를 가져가 {{< ui >}}Pause{{< /ui >}}를 클릭합니다. 확인 창에서 {{< ui >}}Pause{{< /ui >}}를 다시 클릭합니다.
-- **에이전트를 다시 시작하려면**: Agents 페이지에서 에이전트 위로 마우스를 가져가 {{< ui >}}Resume{{< /ui >}}을 클릭합니다. 확인 창에서 {{< ui >}}Resume{{< /ui >}}을 클릭합니다.
+- **에이전트를 재개하려면**: Agents 페이지에서 에이전트 위로 마우스를 가져가 {{< ui >}}Resume{{< /ui >}}을 클릭합니다. 확인 창에서 {{< ui >}}Resume{{< /ui >}}을 클릭합니다.
 
 ### 에이전트 삭제 {#delete-an-agent}
 
 보고서를 일시적으로 중지하려면 대신 [에이전트를 일시 중지](#pause-or-resume-an-agent)하세요.
 
-<div class="alert alert-warning">에이전트 삭제는 영구적입니다. 에이전트는 보고서 전송을 중단하고, <a href="/actions/workflows/">Workflow Automation</a>에서 해당 에이전트 기반 워크플로도 삭제되며, 둘 다 복원할 수 없습니다.</div>
+<div class="alert alert-warning">에이전트 삭제는 영구적입니다. 에이전트가 보고서 전송을 중단하고 <a href="/actions/workflows/">Workflow Automation</a>에서 해당 에이전트 기반 워크플로도 삭제됩니다. 둘 다 복원할 수 없습니다.</div>
 
-에이전트를 삭제하려면 Agents 페이지로 이동하여 해당 에이전트 위로 마우스를 가져간 다음 {{< ui >}}Delete{{< /ui >}}를 클릭합니다.
+에이전트를 삭제하려면 Agents 페이지로 이동하여 해당 에이전트 위로 마우스를 가져가 {{< ui >}}Delete{{< /ui >}}를 클릭합니다.
 
 ## 추가 자료 {#further-reading}
 

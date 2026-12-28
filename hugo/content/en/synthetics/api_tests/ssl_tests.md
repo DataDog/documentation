@@ -67,7 +67,7 @@ You may create a test using one of the following options:
 
       {{< img src="synthetics/api_tests/synthetics_ssl_test_cert.png" alt="Define SSL request" style="width:90%;" >}}
 
-   1. Click {{< ui >}}Create Test{{< /ui >}} to submit your API test.
+   1. Click {{< ui >}}Save Test{{< /ui >}} to submit your API test.
 
    
 

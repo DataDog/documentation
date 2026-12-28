@@ -3,91 +3,85 @@ description: Datadog Feature Flags サーバー SDK がどのようにフラグ�
 further_reading:
 - link: /feature_flags/server/
   tag: ドキュメント
-  text: サーバーサイドの Feature Flags をセットアップする
+  text: Server-Side Feature Flags をセットアップする
 - link: /feature_flags/implementation_patterns/serverless/
   tag: ドキュメント
   text: サーバーレス環境で Feature Flags を使用する
 - link: /remote_configuration/
   tag: ドキュメント
-  text: Remote Configuration について学習する
+  text: Remote Configuration について
 title: サーバー SDK 構成ソース
 ---
-Datadog Feature Flags [サーバーサイド SDK][3] は、フラグ構成からローカルでフラグを評価します。_構成ソース_は、SDK がその構成をどのように受信するかを決定します。OpenFeature の評価セマンティクスは変更されません。
+Datadog Feature Flags [サーバー SDK][3] は、ローカルでフラグを評価します。構成ソースによって、フラグ構成の受信方法が決まります。サーバー SDK は 2 つの配信モデルをサポートしています。
 
-## 構成ソースを選択する{#choose-a-configuration-source}
+- **Agentless 配信**: SDK は HTTPS を介して Datadog が管理するコンテンツ配信ネットワーク (CDN) をポーリングします。Agentless 配信は常に CDN を使用し、Datadog Agent を使用しません。
+- **Agent 配信**: Datadog Agent は [Remote Configuration][1] を通じてフラグ構成を受信し、それを SDK に配信します。
 
-サポートされているサーバー SDK では、以下の構成ソースオプションを利用できます。
+## 構成ソースを選択する {#choose-a-configuration-source}
 
-`agentless`
-: SDK は、Datadog が管理する CDN から HTTPS 経由で定期的にフラグ構成をフェッチします。
-  - ポーリングは、アプリケーションコードが Datadog OpenFeature プロバイダーを初期化またはアクセスしたときに開始されます。
-  - フラグ構成に Datadog Agent は不要です。
+| ソース | 配信モデル | 要件 |
+|---|---|---|
+| `agentless` | Datadog が管理する CDN からの Agentless 配信。これは、新規セットアップのデフォルトです。| アプリケーション内の API キーとアウトバウンド HTTPS。PHP では明示的なソース設定が必要です。|
+| `remote_config` | Remote Configuration を介した Agent 配信。| Remote Configuration が有効で API キーが設定された、到達可能な Agent。Java には `-javaagent` も必要です。|
 
-`remote_config`
-: Datadog Agent は、Remote Configuration を通じてフラグ構成を受信し、それを SDK に配信します。
-  - `remote_config` を選択すると、Feature Flags Remote Configuration サブスクリプションが有効になります。
-  - Remote Configuration が有効な Datadog Agent が必要です。
+最小限のセットアップには[言語別の利用開始ガイド][3]を使用します。構成ソースを変更した後、アプリケーションを再起動します。
 
-Agentless 配信は、[サポートされている SDK バージョン](#use-agentless-delivery)のデフォルトです。その他のサーバー SDK は、フラグ配信に [Agent Remote Configuration](#use-agent-remote-configuration) を使用します。
+## Agentless 配信を使用する {#use-agentless-delivery}
 
-ソースを明示的に選択する場合にのみ、`DD_FEATURE_FLAGS_CONFIGURATION_SOURCE` を設定してください。
+以下のバージョン以降を使用します。
 
-{{< code-block lang="bash" >}}
-DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless
-{{< /code-block >}}
-
-SDK は、初期化中に一度ソースを解決します。ソースを変更するには、アプリケーションを再起動してください。
-
-## Agentless 配信を使用する{#use-agentless-delivery}
-
-Agentless 配信を開始するには、以下のいずれかの最小バージョンを使用してください。
-
-| SDK | 最小バージョン |
+| SDK | 本ガイドの最小バージョン |
 |---|---|
-| Java `dd-openfeature` および `dd-java-agent` | 1.65.0 |
-| Node.js `dd-trace` v5 | 5.116.0 |
-| Node.js `dd-trace` v6 | 6.5.0 |
-| Python `ddtrace` | 4.14.0 |
+| Java `dd-openfeature` | 1.69.0 |
+| Node.js `dd-trace` | 6.24.0 |
+| Python `ddtrace` | 4.17.0 |
+| .NET トレーサーおよび `Datadog.FeatureFlags.OpenFeature` | 3.57.0 および 2.3.2 |
+| Ruby `datadog` | 2.49.0 |
+| Go `dd-trace-go` | 2.12.0 |
+| PHP `datadog/dd-trace` | 1.28.0 |
 
-Java CDN 配信には `dd-openfeature` および `dd-java-agent` が必要です。フラグ構成に Datadog Agent は必要ありません。
+起動前にアプリケーションを構成します。
 
-アプリケーションプロセスで API キー、Datadog サイト、および環境を構成してください。
+```bash
+export DD_API_KEY='<DATADOG_API_KEY>'
+export DD_ENV='<YOUR_ENVIRONMENT>'
+```
 
-{{< code-block lang="bash" >}}
-DD_API_KEY=<DATADOG_API_KEY>
-DD_SITE={{< region-param key="dd_site" code="true" >}}
-DD_ENV=<YOUR_ENVIRONMENT>
-{{< /code-block >}}
+組織が `datadoghq.com` 以外のサイトを使用している場合は、`DD_SITE` を設定します。選択されたサイトについては、 {{< region-param key="dd_site" code="true" >}}を使用します。`DD_ENV` は目的のフラグ環境を選択する必要があります。`DD_SERVICE` および `DD_VERSION` はオプションのアトリビューション設定です。
 
-次に、アプリケーションコードで Datadog OpenFeature プロバイダーを初期化するか、アクセスしてください。[Java][4]、[Node.js][2]、または [Python][5] のセットアップ手順を参照してください。
+言語ページに示されているように Datadog プロバイダーを初期化します。新規セットアップの場合、PHP を除き、ソースや有効化の設定は不要です。PHP の場合は、プロセス開始前に以下を設定します。
 
-configuration-source や provider-enable の設定は不要です。ポーリングが開始されるのは、アプリケーションコードがプロバイダーを初期化またはアクセスした場合のみ開始です。トレーサーのインストールや初期化だけでは、Feature Flags CDN トラフィックは発生しません。
+```bash
+export DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless
+```
 
-<div class="alert alert-warning">初期の Node.js Agentless リリースでは、構成配信とローカルフラグ評価のみがサポートされています。評価メトリクスやエクスポージャーイベントはエクスポートされません。Java および Python の Agentless 配信では、構成ソースのみが変更されます。サポートされている Datadog Agent またはサーバーレステレメトリパスがない場合、Java および Python はこれらのシグナルをエクスポートしません。</div>
+Java Agentless 配信では、スタンドアロンの `dd-openfeature` SDK を使用します。.NET には自動インスツルメンテーションが必要であり、PHP にはネイティブ拡張機能が必要です。
 
-### Agentless 配信を構成する{#configure-agentless-delivery}
+フラグ構成とイベント配信にはそれぞれ別の接続を使用します。エクスポージャーおよび集計された評価イベントについては、[機能フラグテレメトリを送信する][6]を参照してください。
 
-`DD_SITE` を組織の Datadog サイトに設定してください。このドキュメントページで選択したサイトについては、以下を使用してください。 {{< region-param key="dd_site" code="true" >}}Agentless ソースは、以下の運用設定もサポートしています。
+### Agentless 配信を構成する {#configure-agentless-delivery}
+
+Agentless 配信は、以下の運用設定もサポートしています。
 
 | 環境変数 | デフォルト | 説明 |
 |---|---|---|
-| `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE_AGENTLESS_BASE_URL` | Datadog 管理エンドポイント | Agentless フラグ構成エンドポイントまたはベース URL を上書きします。『[カスタム Agentless エンドポイントを使用する](#use-a-custom-agentless-endpoint)』を参照してください。|
-| `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE_AGENTLESS_POLL_INTERVAL_SECONDS` | `30` | 完了したポーリング試行間の時間を設定する正の整数。Java は試行を制限しませんが、Node.js と Python は値を 3600 秒に制限します。|
-| `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE_AGENTLESS_REQUEST_TIMEOUT_SECONDS` | `5` | 個別の構成リクエストのタイムアウトを設定する正の整数。|
+| `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE_AGENTLESS_BASE_URL` | Datadog 管理エンドポイント | Agentless フラグ構成エンドポイントまたはベース URL を上書きします。[カスタム Agentless エンドポイントを使用する](#use-a-custom-agentless-endpoint)を参照してください。|
+| `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE_AGENTLESS_POLL_INTERVAL_SECONDS` | `30` | 完了したポーリング試行間の時間を設定する正の整数。Java および Ruby では、この間隔に上限はありません。Node.js、Python、および .NET では、上限が 3600 秒です。Go は最大 3600 秒までの値を受け入れ、無効な値や範囲外の値の場合は 30 秒に戻ります。|
+| `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE_AGENTLESS_REQUEST_TIMEOUT_SECONDS` | `5` | 個別の構成リクエストのタイムアウトを設定する正の整数。Go は最大 300 秒までの値を受け入れ、無効な値や範囲外の値の場合は 5 秒に戻ります。|
 
-SDK はバックグラウンドで構成を取得し、フラグをローカルで評価します。個別のフラグ評価では、ネットワークリクエストは行われません。Agentless ソースは、以下の処理を行います。
+SDK はバックグラウンドで構成を取得し、フラグをローカルで評価します。個別のフラグ評価では、ネットワークリクエストは行われません。Agentless 配信では、SDK は以下を行います。
 
-- デフォルトで 30 秒ごとにポーリングします
-- デフォルトで 5 秒のリクエストタイムアウトを使用します
-- ETag を使用して、変更されていない構成のダウンロードを回避します
-- 一時的なネットワークエラーやペイロードエラーが発生した場合でも、最後に受け取った構成を保持します
-- ポーリングの重複の防止
+- デフォルトで 30 秒ごとにポーリングする
+- デフォルトで 5 秒のリクエストタイムアウトを使用する
+- ETag を使用して、変更されていない構成のダウンロードを回避する
+- 一時的なネットワークエラーやペイロードエラーが発生した場合でも、最後に受け取った構成を保持する
+- ポーリングの重複を防止する
 
-Datadog 管理 CDN は、世界中に分散した拠点、ネットワークピアリング、および冗長ルーティングを使用します。そのため、サービスを提供する場所は、ほとんどのアプリケーションワークロードに対して地理的に近くなる可能性が高いです。
+Datadog 管理 CDN は、世界中に分散した拠点、ネットワークピアリング、および冗長ルーティングを使用します。そのため、サービスを提供する場所はほとんどのアプリケーションワークロードに対して地理的に近くなる可能性が高くなります。
 
-`DD_API_KEY` はシークレットマネージャーに保管し、フラグ設定を読み込むアプリケーションプロセスにのみ公開してください。Agentless 構成配信では、API キーがアプリケーションから Datadog へ HTTPS 経由で直接送信されます。
+`DD_API_KEY` はシークレットマネージャーに保管し、フラグ構成を読み込むアプリケーションプロセスにのみ公開してください。Agentless 配信では、API キーがアプリケーションから Datadog へ HTTPS 経由で直接送信されます。
 
-### カスタム Agentless エンドポイントを使用する{#use-a-custom-agentless-endpoint}
+### カスタム Agentless エンドポイントを使用する {#use-a-custom-agentless-endpoint}
 
 標準的なデプロイメントには、Datadog 管理エンドポイントが推奨されます。高度なテスト、ローカル開発、またはオペレーター管理のプロキシの場合は、`DD_FEATURE_FLAGS_CONFIGURATION_SOURCE_AGENTLESS_BASE_URL` で上書きします。
 
@@ -97,77 +91,105 @@ DD_FEATURE_FLAGS_CONFIGURATION_SOURCE_AGENTLESS_BASE_URL=http://localhost:8080
 
 カスタム URL は、HTTP または HTTPS を使用する必要があります。オリジンまたはルートパスしか含まれていない場合、SDK は標準のフラグ構成パスを追加します。ルート以外のパスが含まれている場合、SDK はそのパスを完全なエンドポイントとして使用します。
 
-SDK は、`DD_API_KEY` を HTTPS 経由でのみ、デフォルトの Datadog 管理エンドポイントに送信します。Datadog API キーをカスタムエンドポイントに転送することはありません。カスタムエンドポイントは、制御されたローカル開発環境では HTTP を使用できますが、ローカル開発環境外のエンドポイントには HTTPS を使用してください。
+SDK は `DD_API_KEY` を HTTPS 経由でのみデフォルトの Datadog 管理エンドポイントに送信します。Datadog API キーをカスタムエンドポイントに転送することはありません。カスタムエンドポイントは制御されたローカル開発環境では HTTP を使用できますが、ローカル開発環境外のエンドポイントには HTTPS を使用してください。
 
 カスタムエンドポイントの設定が無効な場合、SDK はプロバイダーを無効のままにし、構成エラーをログに記録し、評価は呼び出し元が提供したデフォルト値を返します。
 
-サポートされている SDK バージョンの Datadog for Government では、Datadog 管理 Agentless 配信は利用できません。そのサイト上のアプリケーションは、Agent Remote Configuration を使用しない限り、呼び出し元が提供したデフォルト値を使用し続けます。
+サポートされている SDK バージョンの Datadog for Government では、Agentless 配信は利用できません。そのサイト上のアプリケーションは、Agent 配信を使用しない限り、呼び出し元が提供したデフォルト値を使用し続けます。
 
-### 既存の Remote Configuration セットアップを移行する{#migrate-an-existing-remote-configuration-setup}
+### 既存の Remote Configuration セットアップを移行する {#migrate-an-existing-remote-configuration-setup}
 
-`DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true`を設定した既存のお客様は、移行期間中、Remote Configuration のままとなります。この非推奨の設定は互換性のためのブリッジであり、長期的な構成ではありません。
+SDK をアップグレードしても、既存のアプリケーションの構成ソースが必ずしも変更されるわけではありません。非推奨の `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true` 設定は、ソースが明示的に選択されていない場合に Remote Configuration を保持できます。
 
-Agentless 配信を使用する準備ができた場合、以下の手順に従います。
+#### Agentless 配信に切り替える {#switch-to-agentless-delivery}
 
-1. `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless` を設定してください。
-2. Datadog 管理エンドポイントについては、アプリケーションで `DD_API_KEY`、`DD_SITE`、および`DD_ENV` を設定してください。
-3. プロバイダーを初期化し、フラグの更新を受信していることを確認してください。
-4. `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED` を削除してください。移行が完了した後は、非推奨の設定が有効なままにしないでください。
+1. [Agentless バージョンテーブル](#use-agentless-delivery)に記載されたバージョン以降の SDK をインストールします。各言語ガイドの初期化コードを使用します。
+2. アプリケーションプロセスに `DD_API_KEY` を追加します。Agent 上でのみ構成された API キーは、SDK には使用できません。
+3. 同じ `DD_ENV` を保持して、目的のフラグ環境を選択します。組織が `datadoghq.com` 以外のサイトを使用している場合は、`DD_SITE` を設定します。
+4. 移行中に `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless` を明示的に設定します。
+5. デプロイ構成から `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED` を削除します。アプリケーションコードから Ruby `config.open_feature.enabled` および Node.js `experimental.flaggingProvider.enabled` 設定を削除します。
+6. アプリケーションとそのワーカーを再起動します。SDK がサポートしている場合は、プロバイダーを初期化し、初期構成が完了するまで待ちます。PHP は最初の評価中に待機します。
+7. 呼び出し元が提供したデフォルト値とは異なる構成値を持つ既知のフラグを評価します。評価の詳細でエラーを確認します。フラグをリモートで変更し、アプリケーションが更新を受信することを確認します。
+8. アプリケーションが実験のエクスポージャーや評価イベントを使用している場合は、それらを個別に検証します。フラグの評価が成功したからといって、イベントの配信が証明されるわけではありません。
 
-一時的に Agent Remote Configuration のままにするには、`DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config` を設定してから `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED` を削除してください。API キーは Agent 上に残ります。
+移行後、PHP を除き、明示的なソースはオプションです。デプロイで Agentless 配信を明示的に選択する必要がある場合は保持します。
 
-`DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=false` を設定している場合は、`DD_FEATURE_FLAGS_ENABLED=false` に置き換えてください。
+Java の場合は、`dd-openfeature` 1.69.0 以降の `com.datadog.openfeature.Provider` を使用します。スタンドアロン SDK は `-javaagent` を必要としません。アプリケーションが APM またはほかのエージェント機能を使用している場合は、Java エージェントを保持します。
 
-明示的な `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE` 値は、レガシー設定よりも優先されます。レガシー設定が削除された後、明示的なソースを持たないアプリケーションは Agentless 配信を使用します。Agent 配信を継続したい場合は、非推奨のレガシー設定が削除される前に `remote_config` を明示的に設定してください。
+ほかの製品が使用している場合は、グローバル Remote Configuration を無効にしたり、Datadog Agent を削除したりしないでください。Feature Flags ソースを変更しても、それらの製品は変更されません。
 
-## Agent Remote Configuration を使用する{#use-agent-remote-configuration}
+#### Agent 配信を継続するか、ロールバックする {#remain-on-agent-delivery-or-roll-back}
 
-Agent 管理配信を使用するには、ソースを `remote_config` に設定します。
+従来の有効化設定を削除する前に、ソースを明示的に設定します。
 
-{{< code-block lang="bash" >}}
-DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config
-{{< /code-block >}}
+```bash
+export DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config
+```
 
-Java の場合、Remote Configuration には互換性のある `dd-openfeature` および `dd-java-agent` バージョンが必要です。両方のコンポーネントでバージョン 1.65.0 以降を使用してください。
+Agent の API キー、ネットワークアクセス、および Remote Configuration の設定を保持します。Java では、`-javaagent` で読み込まれた `dd-java-agent` も必要です。アプリケーションを再起動し、フラグの更新を確認します。SDK は、配信失敗後に Agentless 配信と Agent 配信を自動的に切り替えることはありません。
 
-API キーはアプリケーションプロセス内ではなく、Agent 上で設定してください。Agent で Remote Configuration が無効になっている場合は、再度有効にしてください。Agent のセットアップとネットワーク要件については、[Remote Configuration][1] を参照してください。
+従来の設定が `false` だった場合は、Feature Flags を無効のままにするために `DD_FEATURE_FLAGS_ENABLED=false` に置き換えます。
+
+<a id="use-agent-remote-configuration"></a>
+
+## Agent 配信を使用する {#use-agent-delivery}
+
+Datadog Agent 7.55 以降を使用します。組織と Agent に対して Remote Configuration を有効にし、Agent 上で API キーを構成します。セットアップとネットワーク要件については、[Remote Configuration][1] を参照してください。
+
+起動前にアプリケーションでこれを設定します。
+
+```bash
+export DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config
+```
+
+Java の場合は、`dd-openfeature` および `dd-java-agent` 1.69.0 以降を使用します。Java エージェントを JVM に読み込みます。
+
+```bash
+java -javaagent:/path/to/dd-java-agent.jar -jar your-application.jar
+```
+
+プロバイダー登録については、[Java のセットアップ][4]を参照してください。Java Remote Configuration には、インプロセス Java エージェントと個別の Datadog Agent の両方が必要です。
+
+### Agent の可用性 {#agent-availability}
+
+Agent 配信では、SDK は Datadog Agent からフラグ構成を受信します。SDK は、Agent を介して実験のエクスポージャーイベントも送信します。Agent の可用性には以下の影響があります。
+
+- **アプリケーションより前に Agent を起動します。**Agent が利用可能になる前にアプリケーションが起動した場合は、Agent が利用可能になった後でアプリケーションを再起動します。一部の SDK では、Agent が利用可能になった後、フラグ構成の読み込みや実験のエクスポージャーイベントの送信に失敗する可能性があります。
+- **最初の構成が届くまで、フラグ評価はデフォルト値を返します。**
+- **SDK が構成を受信した後に Agent が停止した場合、SDK は最後の構成を保持します。**フラグ評価では、引き続きこの構成が使用されます。
+- **Agent が利用できない間、SDK はエクスポージャーイベントを失う可能性があります。**Agent が利用可能になった後に SDK がこれらのイベントを送信すると想定することはしないでください。
 
 ## 高度な構成 {#advanced-configuration}
 
-### Feature Flags の有効化または無効化{#enable-or-disable-feature-flags}
+### 機能フラグの有効化または無効化 {#enable-or-disable-feature-flags}
 
-`DD_FEATURE_FLAGS_ENABLED` はデフォルトで `true` に設定されているため、新規セットアップで設定する必要はありません。`false` に設定すると、プロバイダーと両方の構成配信パスが無効になります。
+`DD_FEATURE_FLAGS_ENABLED=false` を設定すると、プロバイダーと両方の配信パスが無効になります。新規セットアップでは、明示的な `true` 値は必要ありません。PHP では、`true` だけでは配信が有効になりません。ソースを明示的に選択してください。
 
-{{< code-block lang="bash" >}}
-DD_FEATURE_FLAGS_ENABLED=false
-{{< /code-block >}}
+### アクティベーションと課金 {#activation-and-billing}
 
-### アクティベーションと課金{#activation-and-billing}
+エージェントレス配信または Agent 配信による構成リクエストは、サーバーの Feature Flags の課金対象となります。
 
-Server Feature Flags の課金は、Remote Configuration または CDN を介して行われた構成リクエストに基づきます。トレーサーのインストールのみでは、どちらの配信パスもアクティブになりません。
+- Java、Go、Python、Ruby、Node.js、.NET では、アプリケーションコードがプロバイダーを初期化するかプロバイダーにアクセスすると、エージェントレスポーリングが開始されます。
+- PHP では、明示的なソース設定により、プロセス起動時に配信が有効になります。プロバイダー登録だけでは有効になりません。
+- `remote_config` を選択すると、Feature Flags Remote Configuration サブスクリプションが有効になります。プロバイダーの初期化前に開始される場合があります。
 
-- デフォルトの Agentless ソースの場合、アプリケーションコードが Datadog OpenFeature プロバイダーを初期化またはアクセスしないと、CDN ポーリングは開始されません。
-- `remote_config` を明示的に選択すると、Agent Feature Flags サブスクリプションが開始されます。プロバイダーを初期化するためにアプリケーションコードは必要ありません。
+### 構成の優先順位 {#configuration-precedence}
 
-### 構成の優先順位{#configuration-precedence}
+言語ごとの SDK が従来の設定を解釈する際の違いを避けるため、移行時に明示的なソースを使用します。
 
-| 構成 | 結果 |
+| 設定 | 結果 |
 |---|---|
-| `DD_FEATURE_FLAGS_ENABLED=false` | 他の設定に関係なく、プロバイダーと両方の配信パスが無効になります。|
-| 明示的な `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless` | CDN 配信を選択します。アプリケーションコードがプロバイダーを初期化またはアクセスすると、ポーリングが開始されます。|
-| 明示的な `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config` | Agent 配信が選択され、Feature Flags Remote Configuration サブスクリプションが有効になります。|
-| 空白の、または空白文字のみの `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE` | ソースが未設定として扱われるため、レガシー移行設定または Agentless のデフォルトが適用されます。|
-| 明示的な `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=offline` またはその他のサポートされていない空白以外の値 | アプリケーションコードがプロバイダーにアクセスしたときに、フェイルクローズします。SDK は CDN または Remote Configuration 配信を選択しません。|
-| ソースなし、かつ `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true` | 移行期間中は Remote Configuration を保持します。|
-| ソースなし、かつ `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=false` | プロバイダーと両方の配信パスを無効のままにします。|
-| `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE` も `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED` も設定されていない| Agentless 配信が選択されます。アプリケーションコードがプロバイダーを初期化またはアクセスすると、ポーリングが開始されます。|
+| `DD_FEATURE_FLAGS_ENABLED=false` | ソースに関係なく、Feature Flags を無効にします。|
+| 明示的な `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless` | エージェントレス配信を選択します。PHP でも配信を有効にするためにこれを使用します。|
+| 明示的な `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config` | Agent 配信を選択します。|
+| 明示的なソースを使用しない従来の有効化 | Agent 配信または無効な動作が維持される可能性があります。移行時に削除してください。|
+| ソースまたは従来の設定なし | PHP を除き、プロバイダーの初期化時にエージェントレス配信を使用します。PHP ではソースを明示的に選択する必要があります。|
 
 ## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /ja/remote_configuration/
-[2]: /ja/feature_flags/server/nodejs/
 [3]: /ja/feature_flags/server/
-[4]: /ja/feature_flags/server/java/
-[5]: /ja/feature_flags/server/python/
+[4]: /ja/feature_flags/server/java/#use-agent-delivery
+[6]: /ja/feature_flags/implementation_patterns/serverless/#send-feature-flag-telemetry

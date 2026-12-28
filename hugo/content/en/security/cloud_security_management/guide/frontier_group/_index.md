@@ -12,9 +12,9 @@ further_reading:
   text: "Learn more about Cloud Security Vulnerabilities"
 ---
 
-{{< learning-center-callout header="Join the frontier group" hide_image="true" btn_title="Sign Up" btn_url="https://frontier-signup.vercel.app/">}}
+{{< callout url="#" btn_hidden="true" header="Join the frontier group" >}}
 The frontier group is an opt-in program where you get access to the newest AI features Datadog is developing. We'll only enable what we would be comfortable enabling for our own internal security team.
-{{< /learning-center-callout >}}
+{{< /callout >}}
 
 ## What's included
 

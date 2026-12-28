@@ -78,6 +78,17 @@ If you haven't already, set up the [Datadog-Azure integration][3]. You can verif
 </div>
 
 {{< tabs >}}
+{{% tab "Agent skill" %}}
+
+Paste this prompt into your coding assistant, such as Claude Code, Cursor, or Codex, from your project directory:
+
+{{< code-block lang="text" >}}
+Using the skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-azure-serverless/SKILL.md, set up Datadog Serverless Monitoring for my Azure App Service web apps.
+{{< /code-block >}}
+
+The skill detects how your web app is deployed (Terraform, Bicep or ARM, or the Datadog CLI) and installs the Datadog site extension, which brings the Datadog SDK. It edits your code and configuration but doesn't deploy, and it asks before the Datadog CLI changes live resources.
+
+{{% /tab %}}
 {{% tab "Datadog CLI" %}}
 
 #### Locally
@@ -944,6 +955,24 @@ It is likely that you do not have the Azure integration configured to monitor yo
 
 Still need help? Contact [Datadog support][4].
 
+### App stops sending traces and logs after a restart or instance move
+
+If your .NET app keeps serving requests but stops sending traces and Datadog logs, the app probably started without the Datadog extension's settings. This usually happens after a restart, scale operation, or instance move. When the app starts, the startup step that applies site extension settings must finish within 60 seconds, and you can't change this limit. Under heavy CPU load, this step can time out. App Service then starts the app without the settings, doesn't retry, and doesn't report an error.
+
+Timeouts are more likely on plans that run many apps. The 60-second limit is part of Azure App Service, so for questions about the limit itself, contact Microsoft Azure support.
+
+To check whether this happened, download the transform logs from `%HOME%\LogFiles\Transform` in Kudu. The files are named by instance and start time. A completed log ends with `sandboxproc.exe complete successfully`. If a log ends about 60 seconds after it starts without that line, the settings weren't applied, even if the log includes `Successful ... site extension transform`.
+
+To reduce how often this happens:
+
+- Upgrade to extension version 3.58.000 or later. This version shortens the step, but the step can still time out under heavy CPU load.
+- Scale up the App Service plan, or move CPU-intensive apps to a separate plan.
+- Set the experimental App Setting `DD_AAS_DOTNET_ONE_STEP_XDT_ENABLED=true`, then uninstall and reinstall extension version 3.58.000 or later. This setting shortens the step further. **Note**: This setting might not work well with other Azure extensions or with changes to Azure's underlying runtimes, so it stays experimental.
+
+If an app is already affected, restart it when CPU capacity is available. A restart applies the settings again. To find affected apps, create a [metric monitor][7] that alerts when an app's trace metrics (e.g. `trace.aspnet_core.request.hits`) drop to zero while `azure.app_services.requests` still reports traffic.
+
+If the app still doesn't send traces, contact [Datadog support][4].
+
 ### If you see an unrelated span in a trace
 
 If Automatic Scaling is enabled on the App Service Plan and you see unrelated traces merged together, Azure platform health probes (`User-Agent: HttpScaleManager`) might carry stale W3C trace context. If all callers to the app are Datadog-instrumented, set `DD_TRACE_PROPAGATION_STYLE_EXTRACT=datadog` on the affected app to restrict trace context extraction to Datadog's format. For apps with callers that aren't Datadog-instrumented, this setting causes Datadog to ignore their W3C trace context, breaking those requests into disconnected traces instead of merging them into the parent trace.
@@ -958,3 +987,4 @@ If Automatic Scaling is enabled on the App Service Plan and you see unrelated tr
 [4]: /help
 [5]: https://app.datadoghq.com/integrations/azure
 [6]: /profiler/
+[7]: /monitors/types/metric/

@@ -31,7 +31,7 @@ Chaque organisation :
 * Peut exécuter jusqu'à 50 workflows par minute pour une source (telle qu'un monitor spécifique).
 * Peut mettre en mémoire tampon jusqu'à 500 requêtes.
 
-Lorsqu'une organisation dépasse un seuil, les requêtes d'exécution en attente sont mises en file d'attente jusqu'à un maximum de 500 par organisation, puis traitées selon les limites décrites précédemment. Par exemple, si un monitor déclenche 500 exécutions de workflow, seules 50 sont déclenchées la première minute. Les 450 exécutions de workflow restantes sont mises en file d'attente et 50 exécutions de workflow sont déclenchées chaque minute, jusqu'à ce que toutes soient déclenchées.
+Lorsqu'une organisation dépasse un seuil, les requêtes d'exécution de workflow en attente sont mises en file d'attente jusqu'à un maximum de 500 par organisation, puis traitées selon les limites décrites précédemment. Par exemple, si un monitor déclenche 500 exécutions de workflow, seules 50 sont déclenchées la première minute. Les 450 exécutions de workflow restantes sont mises en file d'attente et 50 exécutions de workflow sont déclenchées chaque minute, jusqu'à ce que toutes soient déclenchées.
 
 ### Comptes d'essai {#trial-accounts}
 
@@ -42,7 +42,7 @@ Chaque organisation :
 * Peut exécuter jusqu'à 20 workflows par minute pour une source (telle qu'un monitor spécifique).
 * Peut mettre en mémoire tampon jusqu'à 100 requêtes.
 
-Lorsqu'une organisation dépasse un seuil, les requêtes d'exécution en attente sont mises en file d'attente jusqu'à un maximum de 100 par organisation, puis traitées selon les limites décrites précédemment. Par exemple, si un monitor déclenche 100 exécutions de workflow, seules 50 sont déclenchées au cours des 20 premières minutes. Les 50 exécutions de workflow restantes sont mises en file d'attente et se déclenchent après 20 minutes.
+Lorsqu'une organisation dépasse un seuil, les requêtes d'exécution de workflow en attente sont mises en file d'attente jusqu'à un maximum de 100 par organisation, puis traitées selon les limites décrites précédemment. Par exemple, si un monitor déclenche 100 exécutions de workflow, seules 50 sont déclenchées au cours des 20 premières minutes. Les 50 exécutions de workflow restantes sont mises en file d'attente et se déclenchent après 20 minutes.
 
 ## Limites au niveau du workflow {#workflow-level-limits}
 

@@ -10,11 +10,6 @@ title: Destino Databricks (Zerobus)
 ---
 {{< product-availability >}}
 
-{{< callout url="#"
- btn_hidden="true" header="¡Únase a la vista previa!">}}
-El destino Databricks (Zerobus) está en versión preliminar. Comuníquese con su administrador de cuenta para solicitar acceso.
-{{< /callout >}}
-
 ## Descripción general {#overview}
 
 Utilice el destino Databricks (Zerobus) de Observability Pipelines para enviar registros a una tabla de Databricks Unity Catalog. El destino transmite registros a la [Zerobus Ingest API][1] y se autentica en Databricks con un service principal OAuth.
@@ -96,7 +91,7 @@ Consulte la documentación de Databricks sobre [Agregar servicio principals a su
 
 <div class="alert alert-danger">Para la administración de secretos: solo ingrese el identificador del secreto de cliente OAuth. <b>No</b> ingrese el valor real.</div>
 
-Configure el destino Databricks (Zerobus) cuando [configure una canalización][6]. Puede configurar una canalización en la [UI][7], utilizando la [API][8] o con [Terraform][9]. Los pasos en esta sección se configuran en la interfaz de usuario.
+Configure el destino Databricks (Zerobus) cuando [configure una canalización][6]. Puede configurar una canalización en la [UI][7], utilizando la [API][8] o con [Terraform][9]. Los pasos de esta sección se configuran en la interfaz de usuario.
 
 **Nota**: Los campos de registro que no están presentes en el esquema de la tabla se descartan. Por ejemplo, si un registro tiene los campos `id`, `name` y `host`, y el esquema de la tabla solo contiene las columnas `name` y `host`, entonces el campo `id` se descarta y no se escribe en la tabla.
 
@@ -154,12 +149,12 @@ error=Some(EncodingError { message: "Failed to encode batch: SerializingError(Ar
 
 Para evitar este error, utilice el [Procesador personalizado][17] para convertir los campos de registro al tipo de datos esperado por el esquema de la tabla.
 
-## Valores predeterminados de secretos {#secret-defaults}
+## Valores predeterminados de Secret {#secret-defaults}
 
 {{% observability_pipelines/set_secrets_intro %}}
 
 {{< tabs >}}
-{{% tab "Administración de secretos" %}}
+{{% tab "Gestión de secretos" %}}
 
 - Identificador del secreto de cliente de OAuth de Databricks:
     - Hace referencia al secreto de cliente de OAuth para el servicio principal que utiliza el Observability Pipelines Worker para autenticarse en Databricks.
@@ -174,9 +169,9 @@ Para evitar este error, utilice el [Procesador personalizado][17] para convertir
 {{% /tab %}}
 {{< /tabs >}}
 
-## Métricas de estado {#health-metrics}
+## Métricas de salud {#health-metrics}
 
-Para [métricas de componentes][14] y [métricas de búfer de destino][15] emitidas por todos los destinos, consulte la documentación de [Métricas de uso de Pipelines][16]. Para filtrar o agrupar por métricas de destino de Databricks, utilice la etiqueta `component_type:databricks_zerobus`.
+Para [métricas de componentes][14] y [métricas de búfer de destino][15] emitidas por todos los destinos, consulte la documentación de [Pipelines Usage Metrics][16]. Para filtrar o agrupar por métricas de destino de Databricks, utilice la etiqueta `component_type:databricks_zerobus`.
 
 ## Cómo funciona el destino {#how-the-destination-works}
 

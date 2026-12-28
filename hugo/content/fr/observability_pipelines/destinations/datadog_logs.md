@@ -28,7 +28,7 @@ Après avoir sélectionné la destination Datadog Logs dans l'interface utilisat
 
 Vous pouvez acheminer les logs vers plusieurs organisations Datadog. Une fois le routage configuré, vous pouvez [afficher les métriques du composant ou d'organisations spécifiques](#view-metrics-for-the-component-or-specific-organizations) vers lesquelles vous acheminez les logs.
 
-**Remarque** : Vous pouvez acheminer vers jusqu'à 100 organisations Datadog.
+**Remarque** : Vous pouvez acheminer vers jusqu'à 100 organisations Datadog.
 
 {{< img src="observability_pipelines/destinations/multi_dd_orgs.png" alt="La destination Datadog Logs nous montrant les organisations us1 et us3" style="width:45%;" >}}
 
@@ -48,18 +48,18 @@ Cliquez sur {{< ui >}}Route to Multiple Organizations{{< /ui >}} pour configurer
 <div class="alert alert-warning">Les logs qui ne correspondent à aucun des filtres d'organisation sont supprimés. La <a href="#component-level-metrics">métrique du composant</a> <code>Data dropped (intentional)</code> indique le nombre de logs qui ne correspondent pas aux filtres et qui sont supprimés.</div>
 
 1. Saisissez un nom pour l'organisation.
-	- **Remarque** : Le nom n'a pas besoin de correspondre au nom réel de l'organisation Datadog.
+	- **Remarque** : Le nom n'a pas besoin de correspondre au nom réel de l'organisation Datadog.
 1. Définissez une requête de filtre. Seuls les logs qui correspondent à la requête de filtre spécifiée sont envoyés à l'organisation. Consultez la [Observability Pipelines Search Syntax][3] pour plus d'informations sur la rédaction de requêtes de filtrage.
 1. Sélectionnez le site de l'organisation Datadog.
 1. Saisissez l'identifiant de la clé d'API pour cette organisation Datadog.
-	- **Remarque** : Saisissez uniquement l'identifiant de la clé d'API. Ne **saisissez pas** la clé d'API réelle.
+	- **Remarque** : Saisissez uniquement l'identifiant de la clé d'API. Ne **saisissez pas** la clé d'API réelle.
 1. Cliquez sur {{< ui >}}Save{{< /ui >}}.
 
-#### Mise en tampon {#buffering}
+#### Mise en mémoire tampon {#buffering}
 
 {{% observability_pipelines/destination_buffer %}}
 
-## Valeurs par défaut du secret {#secret-defaults}
+## Valeurs par défaut des secrets {#secret-defaults}
 
 {{< tabs >}}
 {{% tab "Gestion des secrets" %}}
@@ -83,7 +83,7 @@ Vous pouvez afficher les métriques au [niveau du composant](#component-level-me
 
 ### Métriques au niveau du composant {#component-level-metrics}
 
-Pour afficher les métriques de la destination Datadog Logs globale :
+Pour afficher les métriques de la destination Datadog Logs globale :
 
 1. Accédez à [Observability Pipelines][1].
 1. Sélectionnez votre pipeline.
@@ -93,7 +93,7 @@ Pour afficher les métriques de la destination Datadog Logs globale :
 
 ### Métriques au niveau de l'organisation {#organization-level-metrics}
 
-Pour afficher les métriques d'une organisation Datadog spécifique :
+Pour afficher les métriques d'une organisation Datadog spécifique :
 
 1. Accédez à [Observability Pipelines][1].
 1. Sélectionnez votre pipeline.
@@ -107,37 +107,6 @@ Sinon, cliquez sur {{< ui >}}Review Configured Organizations{{< /ui >}} dans la 
 ## Métriques de santé {#health-metrics}
 
 Pour les [métriques de composant][7] et les [métriques de tampon de destination][8] émises par toutes les destinations, consultez la documentation [Pipelines Usage Metrics][9].
-
-{{< site-region region="us,ap1,ap2,uk1" >}}
-
-## AWS PrivateLink {#aws-privatelink}
-
-Pour envoyer des logs depuis Observability Pipelines vers Datadog en utilisant AWS PrivateLink, consultez [Connect to Datadog over AWS PrivateLink][1] pour obtenir les instructions de configuration. Les deux endpoints que vous devez configurer sont :
-
-- Logs (User HTTP intake): {{< region-param key=http_endpoint_private_link code="true" >}}
-- Remote Configuration: {{< region-param key=remote_config_endpoint_private_link code="true" >}}
-
-**Remarque** : L'endpoint `obpipeline-intake.datadoghq.com` est utilisé pour Live Capture et n'est pas disponible en tant qu'endpoint PrivateLink.
-
-[1]: /fr/agent/guide/private-link/?tab=crossregionprivatelinkendpoints
-
-{{< /site-region >}}
-{{< site-region region="us3" >}}
-
-<!-- vale Datadog.headings = NO -->
-## Azure Private Link {#azure-private-link}
-<!-- vale Datadog.headings = YES -->
-
-Pour envoyer des logs depuis Observability Pipelines vers Datadog en utilisant Azure Private Link, consultez [Connect to Datadog over Azure Private Link][1] pour obtenir les instructions de configuration. Les deux endpoints que vous devez configurer sont :
-
-- Logs (User HTTP intake): `http-intake.logs.us3.datadoghq.com`
-- Remote Configuration: `config.us3.datadoghq.com`
-
-**Remarque** : L'endpoint `obpipeline-intake.datadoghq.com` est utilisé pour Live Capture et n'est pas disponible en tant que Private Link endpoint.
-
-[1]: /fr/agent/guide/azure-private-link/?site=us3
-
-{{< /site-region >}}
 
 ### Métriques Datadog Logs {#datadog-logs-metrics}
 
@@ -188,15 +157,48 @@ Comme l'attribut `status` réservé existe déjà, la destination le renomme en 
 }
 ```
 
+{{< site-region region="us,ap1,ap2,uk1" >}}
+
+## AWS PrivateLink {#aws-privatelink}
+
+Pour envoyer des logs depuis Observability Pipelines vers Datadog en utilisant AWS PrivateLink, consultez [Connect to Datadog over AWS PrivateLink][1] pour obtenir les instructions de configuration. Les deux endpoints que vous devez configurer sont :
+
+- Logs (User HTTP intake): {{< region-param key=http_endpoint_private_link code="true" >}}
+- Remote Configuration: {{< region-param key=remote_config_endpoint_private_link code="true" >}}
+
+**Remarque** : L'endpoint `obpipeline-intake.datadoghq.com` est utilisé pour Live Capture et n'est pas disponible en tant qu'endpoint PrivateLink.
+
+[1]: /fr/agent/guide/private-link/?tab=crossregionprivatelinkendpoints
+
+{{< /site-region >}}
+{{< site-region region="us3" >}}
+
+<!-- vale Datadog.headings = NO -->
+## Azure Private Link {#azure-private-link}
+<!-- vale Datadog.headings = YES -->
+
+Pour envoyer des logs depuis Observability Pipelines vers Datadog en utilisant Azure Private Link, consultez [Connect to Datadog over Azure Private Link][1] pour obtenir les instructions de configuration. Les deux endpoints que vous devez configurer sont :
+
+- Logs (User HTTP intake): `http-intake.logs.us3.datadoghq.com`
+- Remote Configuration: `config.us3.datadoghq.com`
+
+**Remarque** : L'endpoint `obpipeline-intake.datadoghq.com` est utilisé pour Live Capture et n'est pas disponible en tant que Private Link endpoint.
+
+[1]: /fr/agent/guide/azure-private-link/?site=us3
+
+{{< /site-region >}}
+
 ## Comment fonctionne la destination {#how-the-destination-works}
 
 ### Regroupement d'événements {#event-batching}
 
 Un lot d'événements est vidé lorsque l'un de ces paramètres est atteint. Consultez [Regroupement d'événements par destination][2] pour plus d'informations.
 
-| Nombre maximal d'événements | Taille maximale (Mo) | Délai d'expiration (secondes)   |
+| Nombre maximal d'événements | Taille maximale (Mo) | Délai d'attente (secondes)   |
 |----------------|-------------------|---------------------|
 | 1 000          | 4,25              | 5                   |
+
+**Remarque** : la destination Datadog Logs tronque les événements de log supérieurs à 900 Ko.
 
 [1]: https://app.datadoghq.com/observability-pipelines
 [2]: /fr/observability_pipelines/destinations/#event-batching

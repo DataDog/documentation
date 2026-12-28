@@ -70,6 +70,8 @@ To configure a fallback Zoom user:
 4. (Optional) To use the fallback user as the host for all Zoom meetings, toggle on **Always use this account as the meeting host**.
 5. Save your settings.
 
+**Note**: The fallback Zoom user must be allowed meeting hosting and scheduling capabilities in Zoom.
+
 ### Slack bookmark
 
 To add the incident's Zoom meeting to the incident Slack channel's bookmarks:

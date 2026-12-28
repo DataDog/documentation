@@ -21,7 +21,7 @@ To clone a flag in Datadog, you need the following [organization-level permissio
 
 - **Feature Flag Config Read**
 - **Feature Flag Config Write**
-- **Feature Flag Environment Config Read**
+- **Feature Flag Environment Read**
 
 You must also have access to view the source flag.
 

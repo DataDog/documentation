@@ -33,7 +33,7 @@ further_reading:
   text: Mejores prácticas para redactar análisis post mortem de incidentes
 - link: https://www.datadoghq.com/blog/how-datadog-manages-incidents/
   tag: Blog
-  text: Cómo gestionamos los incidentes en Datadog
+  text: Cómo gestionamos incidentes en Datadog
 title: Introducción a Incident Management
 ---
 ## Descripción general {#overview}
@@ -169,7 +169,11 @@ Si hay tareas de seguimiento que usted y su equipo deben completar para garantiz
 {{< img src="getting_started/incident_management/generate_postmortem.png" alt="Generar postmortem" responsive="true" style="width:80%;">}}
 ## Personalización de su flujo de trabajo de gestión de incidentes {#customizing-your-incident-management-workflow}
 
-Datadog Incident Management se puede personalizar con diferentes niveles de gravedad y estado, según las necesidades de su organización, y también incluir información adicional, como servicios de APM y equipos relacionados con el incidente. Para obtener más información, consulte esta [sección][9] de la página de Incident Management.
+<!-- vale Datadog.words_case_insensitive = NO -->
+Para configurar estados personalizados, consulte [Lifecycle][9].
+<!-- vale Datadog.words_case_insensitive = YES -->
+
+También puede personalizar los niveles de gravedad para cada tipo de incidente y agregar servicios de APM y equipos relacionados a un incidente.
 
 También puede configurar reglas de notificación para notificar automáticamente a personas o servicios específicos según el nivel de gravedad de un incidente. Para obtener más información, consulte la documentación de [Incident Settings][10].
 
@@ -181,7 +185,7 @@ La [aplicación móvil de Datadog][12], disponible en [Apple App Store][13] y [G
 
 También puede declarar y editar incidentes, y comunicarse rápidamente con sus equipos a través de integraciones con Slack, Zoom y muchas más.
 
-{{< img src="incident_response/incident_management/iOS_Incident_V2.png" style="width:100%; background:none; border:none; box-shadow:none;" alt="Dos vistas en la aplicación móvil de Datadog: una que muestra una lista de incidentes con detalles de alto nivel sobre cada incidente, y otra que muestra un panel detallado para un solo incidente">}}
+{{< img src="incident_response/incident_management/iOS_Incident_V2.png" style="width:100%; background:none; border:none; box-shadow:none;" alt="Dos vistas en la aplicación móvil de Datadog: una que muestra una lista de incidentes con detalles de alto nivel sobre cada incidente, y otra que muestra un panel detallado para un solo incidente.">}}
 
 ## Lecturas adicionales {#further-reading}
 
@@ -195,7 +199,7 @@ También puede declarar y editar incidentes, y comunicarse rápidamente con sus 
 [6]: /es/api/latest/incidents/#create-an-incident
 [7]: https://app.datadoghq.com/notebook/list
 [8]: https://app.datadoghq.com/incidents/settings#Messages
-[9]: /es/incident_response/incident_management/#status-levels
+[9]: /es/incident_response/incident_management/setup_and_configuration/information/#status-levels
 [10]: /es/incident_response/incident_management/incident_settings
 [11]: https://app.datadoghq.com/incidents/settings
 [12]: /es/mobile/

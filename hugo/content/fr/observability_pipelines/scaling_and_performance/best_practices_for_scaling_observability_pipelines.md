@@ -11,6 +11,13 @@ further_reading:
 - link: https://www.datadoghq.com/architecture/observability-pipelines-kubernetes-deployment/
   tag: Architecture Center
   text: Déploiement d'Observability Pipelines pour Kubernetes
+- link: https://www.datadoghq.com/architecture/observability-pipelines-a-guide-to-sizing-scaling-and-performance/
+  tag: Architecture Center
+  text: 'Observability Pipelines : un guide de dimensionnement, de mise à l''échelle
+    et de performance'
+- link: https://www.datadoghq.com/architecture/observability-pipelines-sensitive-data-scanner-optimization/
+  tag: Architecture Center
+  text: Optimisation du Sensitive Data Scanner pour les Observability Pipelines
 title: Recommandations pour la mise à l'échelle des Observability Pipelines
 ---
 <div class="alert alert-info">
@@ -186,7 +193,7 @@ Lors de la configuration des clients et des équilibreurs de charge, Datadog rec
 
 - Utilisez une stratégie d'équilibrage de charge round-robin simple.
 - N'activez pas l'équilibrage de charge inter-zones à moins que le trafic entre les zones ne soit très déséquilibré.
-- Configurez les équilibreurs de charge pour utiliser l'endpoint de l'API health d'Observability Pipelines Worker pour l'état de la cible.
+- Configurez les équilibreurs de charge pour utiliser l'endpoint de l'API health d'Observability Pipelines Worker pour l'état de la cible. Consultez [Activer l'endpoint de vérification de l'état de santé ainsi que les sondes d'activité et de disponibilité][11] pour plus d'informations.
 - Assurez-vous que vos instances d'Observability Pipelines Worker s'enregistrent ou se désenregistrent automatiquement lors de leur mise à l'échelle.
 - Activez le keep-alive avec un délai d'inactivité d'une minute maximum pour vos clients et vos équilibreurs de charge.
 - Si cela est pris en charge, activez la simultanéité et le regroupement de connexions sur vos agents. Si cela n'est pas pris en charge, envisagez l'architecture unifiée qui déploie Observability Pipelines Worker à la périphérie. Le regroupement de connexions garantit que de grands volumes de données sont répartis sur plusieurs connexions pour aider à équilibrer le trafic.
@@ -214,7 +221,7 @@ La mise à l'échelle automatique doit être basée sur l'utilisation moyenne du
 - CPU moyen avec un objectif d'utilisation de 85 %.
 - Une période de stabilisation de cinq minutes pour le passage à l'échelle supérieure et inférieure.
 
-## Lectures complémentaires {#further-reading}
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -228,3 +235,4 @@ La mise à l'échelle automatique doit être basée sur l'utilisation moyenne du
 [8]: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-network-bandwidth.html
 [9]: https://www.datadoghq.com/architecture/op-vm-deployment/
 [10]: https://www.datadoghq.com/architecture/observability-pipelines-kubernetes-deployment/
+[11]: /fr/observability_pipelines/configuration/install_the_worker/advanced_worker_configurations/#enable-the-health-check-endpoint-and-the-liveness-and-readiness-probes

@@ -34,7 +34,7 @@ title: 프로필 관리 및 사용자 지정 속성 통합
 각 프로필에는 사용자를 더 효과적으로 세분화하는 데 도움이 되는 속성이 있습니다. 이러한 속성을 기반으로 전체 텍스트 검색을 수행하거나 정렬 및 필터링할 수 있습니다. 분석 요구 사항과 관련된 속성으로 이 페이지를 사용자 지정할 수도 있습니다. 방법을 알아보려면 [사용자 지정 속성 섹션](#use-custom-attributes-to-enrich-profiles)을 참조하세요.
 
 
-{{% collapse-content title="사용자 프로필 속성 목록" level="h4" expanded=true id="user-profile-attributes" %}}
+{{% collapse-content title="사용자 프로필 속성 목록" level="h4" expanded=false id="user-profile-attributes" %}}
 
 <!-- #### User attributes  -->
 User ID `REQUIRED`
@@ -52,6 +52,28 @@ First Seen
 
 Last Seen
 : `type:timestamp`  <br> 사용자의 가장 최근 세션 날짜입니다.
+
+<!-- #### First touch attribution  -->
+최초 리퍼러
+: `type:string`  <br> 사용자의 첫 세션에서 사용자를 유입시킨 페이지의 URL입니다. 사용자가 애플리케이션으로 직접 이동한 경우 비어 있습니다.
+
+최초 리퍼러 호스트
+: `type:string`  <br> 사용자의 첫 세션에서 사용자를 유입시킨 페이지의 호스트 이름입니다. 사용자가 애플리케이션으로 직접 이동한 경우 비어 있습니다.
+
+최초 UTM 캠페인
+: `type:string`  <br> 사용자의 첫 세션 URL에 있는 `utm_campaign` 매개변수의 값입니다.
+
+최초 UTM 콘텐츠
+: `type:string`  <br> 사용자의 첫 세션 URL에 있는 `utm_content` 매개변수의 값입니다.
+
+최초 UTM 매체
+: `type:string`  <br> 사용자의 첫 세션 URL에 있는 `utm_medium` 매개변수의 값입니다.
+
+최초 UTM 소스
+: `type:string`  <br> 사용자의 첫 세션 URL에 있는 `utm_source` 매개변수의 값입니다.
+
+최초 UTM 검색어
+: `type:string`  <br> 사용자의 첫 세션 URL에 있는 `utm_term` 매개변수의 값입니다.
 
 
 <!-- #### application based attributes  -->
@@ -84,10 +106,10 @@ Last Region
 
 <!-- #### Device related attributes  -->
 First Device Type
-: `type:string` <br> 사용자의 첫 번째 세션에서 사용된 기기 유형입니다(예: 데스크톱, 태블릿).
+: `type:string` <br> 사용자의 첫 번째 세션에서 사용된 장치 유형입니다(예: 데스크톱, 태블릿).
 
 Last Device Type
-: `type:string` <br> 사용자의 마지막 세션에서 사용된 기기 유형입니다(예: 데스크톱, 태블릿).
+: `type:string` <br> 사용자의 마지막 세션에서 사용된 장치 유형입니다(예: 데스크톱, 태블릿).
 
 
 <!-- #### OS related attributes  -->
@@ -182,11 +204,11 @@ Last Browser Version
 {{< partial name="whats-next/whats-next.html" >}}
 
 
-[2]: /ko/real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#identify-user-session
-[3]: https://docs.datadoghq.com/ko/real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#identify-account
+[2]: /ko/real_user_monitoring/enrich_rum_data/track_user_ids/?platform=browser#set-user-information
+[3]: https://docs.datadoghq.com/ko/real_user_monitoring/enrich_rum_data/track_user_ids/?platform=browser#set-account-information
 [4]: https://app.datadoghq.com/product-analytics/integrations
 [5]: https://app.datadoghq.com/product-analytics/integrations/custom-attributes
 [6]: https://app.datadoghq.com/product-analytics/segments
 [7]: https://app.datadoghq.com/product-analytics/profiles
 [8]: https://app.datadoghq.com/product-analytics/profiles/accounts
-[9]: /ko/real_user_monitoring/application_monitoring/browser/advanced_configuration/#track-unauthenticated-users
+[9]: /ko/real_user_monitoring/enrich_rum_data/track_user_ids/?platform=browser#track-unauthenticated-users

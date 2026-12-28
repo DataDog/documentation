@@ -35,7 +35,7 @@ Pour créer et enregistrer des monitors à l'état de brouillon :
 
 Lorsque votre monitor est prêt :
 
-1. Ouvrez le brouillon depuis [{{< ui >}}Monitors List{{< /ui >}}][3] en utilisant la facette d'état de brouillon ou filtrez par `status:draft`.  
+1. Ouvrez le brouillon depuis [{{< ui >}}Monitors List{{< /ui >}}][3] en utilisant la facette de statut de brouillon ou filtrez par `draft_status:draft`.  
 2. Examinez la configuration.  
 3. Cliquez sur {{< ui >}}Publish Monitor{{< /ui >}}.  
 4. Ceci publie votre monitor et commence à envoyer des alertes en fonction de vos conditions.

@@ -87,7 +87,7 @@ Azure Container Apps는 컨테이너 기반 애플리케이션을 배포하고 �
 
 ### Google Cloud Run {#google-cloud-run}
 
-Google Cloud Run은 소규모의 단일 기능 함수를 생성할 수 있는 이벤트 기반 비동기식 경량 컴퓨팅 솔루션입니다. Google Cloud Platform에서 실행되는 Serverless 함수를 모니터링하려면 [Google Cloud Platform 통합][11]을 활성화하세요.
+Google Cloud Run은 소규모의 단일 기능 함수를 생성할 수 있는 이벤트 기반 비동기식 경량 컴퓨팅 솔루션입니다. Google Cloud에서 실행되는 서버리스 함수를 모니터링하려면 [Google Cloud 통합][11]을 활성화하세요.
 
 또한 Datadog은 Serverless Agent를 사용하여 [Cloud Run 애플리케이션을 계측][12]하고 트레이싱, 사용자 지정 메트릭, 직접 로그 수집을 가능하게 하는 솔루션을 제공합니다.
 

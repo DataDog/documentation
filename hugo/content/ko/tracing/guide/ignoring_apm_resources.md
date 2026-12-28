@@ -151,7 +151,7 @@ Datadog은 수집 후 백엔드에서 다음과 같은 스팬 태그를 생성�
 | `http.useragent_details.device.family`  | User-Agent에서 보고한 디바이스 제품군입니다.     |
 
 <div class="alert alert-danger">2022년 10월 1일부터 Datadog 백엔드는 모든 수집된 스팬의 트레이서에서 <a href="/tracing/trace_collection/tracing_naming_convention">Span Tags Semantics
-</a>를 적용하기 위해 재매핑을 적용합니다. Datadog Agent 수준에서 루트 스팬 태그를 기준으로 트레이스를 삭제하려면 <strong>리매핑 소스</strong> 열에 있는 태그를 사용하세요.</div>
+</a>를 적용하기 위해 재매핑을 적용합니다. Datadog Agent 수준에서 루트 스팬 태그를 기준으로 트레이스를 삭제하려면 {{< ui >}}Remap from{{< /ui >}} 열의 태그를 사용하세요.</div>
 
 ##### 네트워크 통신 {#network-communications}
 
@@ -175,7 +175,7 @@ Datadog은 수집 후 백엔드에서 다음과 같은 스팬 태그를 생성�
 |----------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `db.system`                      | `db.type` - Java, Python, Node.js, Go<br>`active_record.db.vendor` - Ruby<br>`sequel.db.vendor` - Ruby                                                                                                                          |
 | `db.instance`                    | `mongodb.db` - Python<br> `sql.db` - Python<br> `db.name` - 모든 언어                                           |
-| `db.statement`                   | `cassandra.query` - Go<br>`consul.command` - Python<br>`memcached.query` - Python<br>`mongodb.query` - Python, .NET, Go<br>`redis.command` - Python<br>`redis.raw_command` - Python<br>`sql.query` - Python, PHP, Node.js, Java |
+| `db.statement`                   | `cassandra.query` - Go<br>`consul.command` - Python<br>`memcached.query` - Python<br>`mongodb.query` - Python, .NET, Go<br>`redis.raw_command` - Python<br>`sql.query` - Python, PHP, Node.js, Java |
 | `db.row_count`                   | `cassandra.row_count` - Python<br>`db.rowcount` - Python, PHP<br>`mongodb.rows` - Python<br>`sql.rows` - Python                                                                                                                 |
 | `db.cassandra.cluster`           | `cassandra.cluster` - Python, Go                                                                                                                                                                                                |
 | `db.cassandra.consistency_level` | `cassandra.consistency_level` - Python, Go                                                                                                                                                                                      |
@@ -246,13 +246,13 @@ apm_config:
 DD_APM_IGNORE_RESOURCES="(GET|POST) /healthcheck,API::NotesController#index"
 ```
 
-**참고**:
+**Notes**:
 - 환경 변수 형식(`DD_APM_IGNORE_RESOURCES`)을 사용할 경우 값은 쉼표로 구분된 문자열 목록으로 제공해야 합니다.
 - Trace Agent가 수용하는 정규식 구문은 Go의 [regexp][6]로 평가됩니다.
 - 배포 전략에 따라 특수문자를 이스케이프하여 정규식을 조정해야 할 수 있습니다.
 - Kubernetes로 전용 컨테이너를 사용하는 경우 ignore resources 옵션으로 사용하는 환경 변수가 **trace-agent** 컨테이너에 적용되는지 다시 확인하세요.
 
-#### 예시{#example}
+#### 예시 {#example}
 
 트레이스에 포함하고 싶지 않은 `/api/healthcheck` 호출이 있는 트레이스 예시를 보겠습니다.
 
@@ -428,6 +428,24 @@ Amazon ECS(예: EC2)를 사용하는 경우, Datadog Agent 컨테이너 정의�
 
 {{% /tab %}}
 {{< /tabs >}}
+
+### 필터 태그와 리소스 무시 중 선택 {#choosing-between-filter-tags-and-ignore-resources}
+
+두 옵션 모두 트레이스의 루트 스팬만 확인합니다.
+
+- **필터 태그**는 루트 스팬의 태그 키와 값을 일치시킵니다. 작업 이름과 리소스 이름은 태그가 아니므로 필터 태그로 일치시킬 수 없습니다.
+- **리소스 무시**는 루트 스팬의 리소스 이름을 정규식과 비교합니다.
+
+예를 들어, 루트 스팬이 Redis `SET` 명령인 트레이스를 삭제하려면 먼저 Trace Explorer에서 루트 스팬을 찾은 다음 해당 작업 이름, 리소스 이름 및 태그를 확인하세요. Python SDK의 경우:
+
+- 작업 이름은 `redis.command`입니다. 태그가 아니므로 `DD_APM_FILTER_TAGS_REJECT="redis.command:SET"`으로는 이러한 트레이스를 삭제할 수 없습니다.
+- 기본적으로 리소스 이름은 명령 이름인 `SET`입니다. 리소스 무시를 사용하여 일치시키세요.
+
+  ```shell
+  DD_APM_IGNORE_RESOURCES="^SET$"
+  ```
+
+Redis 호출이 웹 요청과 같은 더 큰 트레이스의 하위 스팬인 경우, 두 옵션 모두 이를 삭제하지 않습니다.
 
 <div class="alert alert-danger">이렇게 트레이스를 필터링하면 해당 요청이 <a href="/tracing/guide/metrics_namespace/">트레이스 메트릭</a>에서도 제거됩니다. 트레이스 메트릭에 영향을 주지 않고 수집량을 줄이는 방법에 대한 정보는 <a href="/tracing/trace_ingestion/ingestion_controls">수집 제어</a>.</div>를 참조하세요.
 

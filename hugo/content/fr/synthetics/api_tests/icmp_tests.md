@@ -1,4 +1,12 @@
 ---
+algolia:
+  category: Documentation
+  rank: 70
+  subcategory: Synthetic API Tests
+  tags:
+  - icmp
+  - icmp test
+  - icmp tests
 aliases:
 - /fr/synthetics/icmp_test
 - /fr/synthetics/icmp_check
@@ -7,185 +15,128 @@ description: Surveillez la disponibilité de vos hosts et diagnostiquez les prob
 further_reading:
 - link: https://www.datadoghq.com/blog/introducing-synthetic-monitoring/
   tag: Blog
-  text: Présentation de la surveillance Synthetic Datadog
+  text: Présentation de Datadog Synthetic Monitoring
 - link: /getting_started/synthetics/api_test
   tag: Documentation
   text: Débuter avec les tests API
 - link: /synthetics/private_locations
   tag: Documentation
-  text: Exécuter des pings ICMP sur des endpoints internes
+  text: Exécutez des pings ICMP sur des endpoints internes
 - link: /synthetics/guide/synthetic-test-monitors
   tag: Documentation
   text: En savoir plus sur les monitors de test Synthetic
-title: Tests ICMP
+title: Test ICMP
 ---
+## Présentation {#overview}
 
-## Présentation
+Les tests ICMP vous permettent de surveiller la disponibilité de vos hosts et de diagnostiquer les problèmes de communication réseau. En effectuant des assertions sur les valeurs reçues à partir d'un ou plusieurs pings ICMP vers votre endpoint, Datadog peut aider à détecter les problèmes de connectivité, une latence supérieure au quota pour les temps d'aller-retour et des changements inattendus dans la configuration du pare-feu de sécurité. Les tests peuvent également suivre le nombre de sauts réseau (TTL) requis pour se connecter à votre host et afficher les résultats de traceroute pour découvrir des détails sur chaque saut réseau le long du chemin.
 
-Les tests ICMP vous permettent de surveiller la disponibilité de vos hosts et de diagnostiquer les problèmes de communication réseau. En appliquant des assertions sur les valeurs d'un ou de plusieurs pings ICMP vers votre endpoint, Datadog peut vous aider à détecter les problèmes de connectivité, les durées d'aller-retour qui dépassent la limite de latence, ainsi que les changements inattendus de configuration du pare-feu de sécurité. Les tests peuvent également surveiller le nombre de hops réseau (TTL) requis pour se connecter à votre host et afficher les résultats du traceroute, afin de visualiser les détails de chaque hop réseau durant l'itinéraire.
+Les tests ICMP peuvent s'exécuter à partir d'emplacements [gérés](#select-locations) et d'[emplacements privés][1], selon que vous souhaitez déclencher des pings ICMP vers vos endpoints depuis l'extérieur ou l'intérieur de votre réseau. Vous pouvez exécuter des tests ICMP selon un planning défini, à la demande ou depuis vos [pipelines CI/CD][2].
 
-Les tests ICMP peuvent être exécutés depuis des [emplacements gérés](#selectionner-des-emplacements) et des [emplacements privés][1], selon que vous souhaitez déclencher vos pings ICMP vers vos endpoints depuis l'extérieur ou au sein de votre réseau. L'exécution des tests ICMP peut être planifiée, peut s'effectuer à la demande ou peut être lancée directement depuis vos [pipelines de CI/CD][2].
+## Configuration {#configuration}
 
-## Configuration
+Vous pouvez créer un test en utilisant l'une des options suivantes :
 
-Après avoir choisi de créer un test `ICMP`, définissez la requête de votre test.
+   - **Créer un test à partir d'un modèle** :
 
-### Définir la requête
+       1. Survolez l'un des modèles pré-remplis et cliquez sur {{< ui >}}View Template{{< /ui >}}. Cela ouvre un panneau latéral affichant des informations de configuration pré-remplies, notamment : {{< ui >}}Test Details{{< /ui >}}, {{< ui >}}Request Details{{< /ui >}}, {{< ui >}}Assertions{{< /ui >}}, {{< ui >}}Alert Conditions{{< /ui >}} et {{< ui >}}Monitor Settings{{< /ui >}}.
+       2. Cliquez sur {{< ui >}}\+ Create Test{{< /ui >}} pour ouvrir la page {{< ui >}}Define Request{{< /ui >}}, où vous pouvez examiner et modifier les options de configuration pré-remplies. Les champs présentés sont identiques à ceux disponibles lors de la création d'un test à partir de zéro.
+       3. Cliquez sur {{< ui >}}Save Details{{< /ui >}} pour soumettre votre test d'API.<br /><br>
+          {{< img src="getting_started/synthetics/synthetics_templates_api_video.mp4" alt="Vidéo de la page d'accueil des tests d'API Synthetics avec des modèles" video="true" >}}
 
-1. Indiquez le **nom de domaine** ou l'**adresse IP** sur lequel ou laquelle vous souhaitez exécuter votre test.
-2. Cochez ou décochez l'option **Track number of network hops (TTL)**. Lorsque cette option est cochée, elle active une sonde traceroute afin de découvrir toutes les passerelles qui se trouvent sur le chemin jusqu'à la destination du host.
-3. Sélectionnez le **nombre de pings** à déclencher lors de chaque session du test. Par défaut, cette valeur est définie sur quatre. Vous pouvez choisir de la diminuer ou de l'augmenter. Elle ne peut pas dépasser dix.
-4. **Attribuez un nom** à votre test ICMP.
-5. Ajoutez des **tags** `env` et tout autre tag de votre choix à votre test ICMP. Vous pourrez par la suite utiliser ces tags pour filtrer rapidement vos tests Synthetic depuis la [page d'accueil de la surveillance Synthetic][3].
+   - **Créer un test à partir de zéro** :
 
-{{< img src="synthetics/api_tests/icmp_test_config.png" alt="Définir la requête ICMP" style="width:90%;" >}}
+      1. Pour créer un test à partir de zéro, cliquez sur le modèle {{< ui >}}\+ Start from scratch{{< /ui >}}, puis sélectionnez le type de requête `ICMP`.
+      1. Spécifiez le {{< ui >}}Domain Name{{< /ui >}} ou {{< ui >}}IP address{{< /ui >}} sur lequel exécuter votre test.
+      1. Sélectionnez ou désélectionnez {{< ui >}}Track number of network hops (TTL){{< /ui >}}. Lorsqu'elle est sélectionnée, cette option active une sonde « traceroute » pour découvrir toutes les passerelles sur le chemin menant au host de destination.
+      1. Sélectionnez le {{< ui >}}Number of Pings{{< /ui >}} à déclencher par session de test. Par défaut, le nombre de pings est défini sur quatre. Vous pouvez choisir de diminuer ce nombre ou de l'augmenter jusqu'à dix.
+      1. {{< ui >}}Name{{< /ui >}} votre test ICMP.
+      1. Ajoutez le tag Environment {{< ui >}}Tags{{< /ui >}} ainsi que tout autre tag à votre test ICMP. Vous pouvez ensuite utiliser ces tags pour filtrer vos tests Synthetic sur la [page Synthetic Monitoring & Continuous Testing][3].
+      1. Cliquez sur {{< ui >}}Test Host{{< /ui >}} pour tester la configuration de la requête. Un aperçu de la réponse s'affiche sur le côté droit de votre écran.<br /><br>
 
-Cliquez sur **Test URL** pour essayer la configuration de requête. Un aperçu de la réponse s'affiche sur le côté droit de votre écran.
+        {{< img src="synthetics/api_tests/icmp_test_config_2.png" alt="Définir la requête ICMP" style="width:90%;" >}}
+      8. Click {{< ui >}}Save Test{{< /ui >}} to submit your API test.
 
-### Définir des assertions
 
-Les assertions définissent un résultat de test escompté. Cliquez sur **Test URL** pour ajouter les assertions de base pour `latency`, `packet loss` et `packet received`. Vous devez définir au moins une assertion à surveiller pour votre test.
+      
 
-| Type          | Agrégation    |Opérateur                                                                               | Type de valeur       |
+### Extraits {#snippets}
+
+{{% synthetics-api-tests-snippets %}}
+
+### Définissez des assertions {#define-assertions}
+
+Les assertions définissent ce qu'est un résultat de test attendu. Après avoir cliqué sur {{< ui >}}Test URL{{< /ui >}}, des assertions de base sur `latency`, `packet loss` et `packet received` sont ajoutées. Vous devez définir au moins une assertion pour que votre test puisse effectuer une surveillance.
+
+| Type          | Aggregation    |Operator                                                                               | Value Type       |
 |-----------------|----------------|------------------------------------------------------------------------|------------------|
-| latency         | `avg`, `max`, `min` ou `stddev` (à savoir `jitter`) |`is less than`, `is less than or equal`, <br> `is`, `is more than`, `is more than or equal` | _Nombre entier (ms)_    |
-| packet loss     | - |`is less than`, `is less than or equal`, `is`, `is more than`, `is more than or equal` | _Pourcentage (%)_ |
-| packet received | - |`is less than`, `is less than or equal`, `is`, `is more than`, `is more than or equal` | _Nombre entier_        |
-| network hops    | - |`is less than`, `is less than or equal`, `is`, `is more than`, `is more than or equal` | _Nombre entier_        |
+| latency         | `avg`, `max`, `min` ou `stddev` (alias `jitter`) |`is less than`, `is less than or equal`, <br> `is`, `is more than`, `is more than or equal` | _integer (ms)_    |
+| packet loss     | - |`is less than`, `is less than or equal`, `is`, `is more than`, `is more than or equal` | _percentage (%)_ |
+| packet received | - |`is less than`, `is less than or equal`, `is`, `is more than`, `is more than or equal` | _integer_        |
+| network hops    | - |`is less than`, `is less than or equal`, `is`, `is more than`, `is more than or equal` | _integer_        |
 
-Vous pouvez créer jusqu'à 20 assertions par test API en cliquant sur **New Assertion** ou en sélectionnant directement l'aperçu de la réponse : 
+Vous pouvez créer jusqu'à 20 assertions par test d'API en sélectionnant {{< ui >}}New Assertion{{< /ui >}} ou en sélectionnant directement l'aperçu de la réponse :
 
-{{< img src="synthetics/api_tests/icmp_assertion.png" alt="Définir des assertions pour déterminer la réussite ou l'échec de votre test ICMP" style="width:90%;" >}}
+{{< img src="synthetics/api_tests/icmp_assertion.png" alt="Définir les assertions qui déterminent la réussite ou l'échec de votre test ICMP" style="width:90%;" >}}
 
-Si un test ne contient pas d'assertion sur le corps de la réponse, la charge utile du corps est abandonnée et le temps de réponse associé à la requête est renvoyé, dans la limite du délai d'expiration défini par le worker Synthetic.
+Si un test ne contient pas d'assertion sur le corps de la réponse, la charge utile du corps est abandonnée et le temps de réponse associé à la requête est renvoyé, dans la limite du délai d'expiration défini par le Synthetics Worker.
 
-Si un test contient une assertion sur le corps de la réponse et que le délai d'expiration est atteint, une erreur `Assertions on the body/response cannot be run beyond this limit` apparaît.
+Si un test contient une assertion sur le corps de la réponse et que la limite de délai d'attente est atteinte, une erreur `Assertions on the body/response cannot be run beyond this limit` apparaît.
 
-### Sélectionner des emplacements
+### Sélectionnez des emplacements {#select-locations}
 
-Sélectionnez les **emplacements** à partir desquels vous souhaitez exécuter votre test ICMP. Les tests ICMP peuvent être exécutés depuis des emplacements gérés et des [emplacements privés][1], selon que vous souhaitez déclencher vos pings ICMP à l'extérieur ou au sein de votre réseau.
+Sélectionnez le {{< ui >}}Locations{{< /ui >}} à partir duquel exécuter votre test ICMP. Les tests ICMP peuvent être exécutés depuis des emplacements gérés ou des [emplacements privés][1], selon que vous préférez envoyer les requêtes ping ICMP depuis l'extérieur ou l'intérieur de votre réseau.
 
-{{% managed-locations %}} 
+{{% managed-locations %}}
 
-### Indiquer la fréquence du test
+### Spécifiez la fréquence du test {#specify-test-frequency}
 
-Les tests ICMP peuvent être exécutés :
+Les tests ICMP peuvent être exécutés :
 
-* **Selon un programme**, pour vous assurer que vos utilisateurs peuvent toujours accéder à vos principaux services. Sélectionnez la fréquence à laquelle vous souhaitez que Datadog exécute votre test ICMP.
-* [**Dans vos pipelines de CI/CD**][2].
-* **À la demande**, afin d'exécuter les tests au moment le plus opportun pour votre équipe.
+* **Selon un calendrier** pour garantir que vos services les plus importants sont toujours accessibles à vos utilisateurs. Sélectionnez la fréquence à laquelle vous souhaitez que Datadog exécute votre test ICMP.
+* [**Au sein de vos pipelines CI/CD**][2].
+* **À la demande** pour exécuter vos tests au moment le plus opportun pour votre équipe.
 
-### Définir des conditions d'alerte
+{{% synthetics-alerting-monitoring %}}
 
-Vous pouvez définir des conditions d'alerte afin de spécifier les circonstances dans lesquelles vous souhaitez qu'un test échoue et déclenche une alerte.
+{{% synthetics-downtimes %}}
 
-#### Règle d'alerte
+{{% synthetics-variables %}}
 
-Lorsque vous définissez les conditions d'alerte sur `An alert is triggered if your test fails for X minutes from any n of N locations`, une alerte se déclenche uniquement si les deux conditions suivantes se vérifient :
+### Utilisez des variables {#use-variables}
 
-* Au moins un emplacement a donné lieu à un échec (au moins une assertion a échoué) au cours des *X* dernières minutes.
-* À un moment au cours des *X* dernières minutes, au moins *n* emplacements ont donné lieu à un échec.
+Vous pouvez utiliser les [variables globales définies sur la page {{< ui >}}Settings{{< /ui >}}][8] dans l'URL et les assertions de vos tests ICMP.
 
-#### Nouvelle tentative rapide
+Pour afficher votre liste de variables, tapez `{{` dans le champ souhaité.
 
-Votre test peut déclencher `X` nouvelles tentatives après `Y` ms en cas d'échec. Cet intervalle peut être personnalisé en fonction de vos préférences en matière d'alertes.
+## Échec du test {#test-failure}
 
-La disponibilité d'un emplacement est calculée pour chaque évaluation (quels que soient les résultats du dernier test avant l'évaluation). La disponibilité totale est calculée selon les conditions d'alerte configurées. Les notifications envoyées se basent sur la disponibilité totale.
+Un test est considéré comme `FAILED` s'il ne satisfait pas une ou plusieurs assertions ou si la requête a échoué prématurément. Dans certains cas, le test peut échouer sans tester les assertions par rapport à l'endpoint.
 
-### Configurer le monitor de test
+Pour obtenir une liste complète des codes d'erreur, consultez [Erreurs de test d'API][11].
 
-Votre test envoie une notification selon les [conditions d'alerte](#definir-des-conditions-d-alerte) définies au préalable. Cette section vous permet de définir les conditions et le message à envoyer à vos équipes.
+## Autorisations {#permissions}
 
-1. [Tout comme pour les monitors][4], sélectionnez **les utilisateurs et/ou services** qui doivent recevoir des notifications. Pour ce faire, ajoutez `@notification` au message, ou cherchez des membres d'équipe ou des intégrations connectées à l'aide de la liste déroulante.
+Par défaut, seuls les utilisateurs disposant des [rôles Datadog Admin et Datadog Standard][9] peuvent créer, modifier et supprimer des tests ICMP Synthetic. Pour obtenir les droits de création, de modification et de suppression des tests ICMP Synthetic, attribuez à votre compte utilisateur l'un de ces deux [rôles par défaut][9].
 
-2. Saisissez un **message** de notification pour le test. Ce champ accepte [le format de mise en forme Markdown][5] standard ainsi que les [variables conditionnelles][6] suivantes :
+Si vous utilisez la [fonctionnalité de rôle personnalisé][10], ajoutez votre utilisateur à tout rôle personnalisé incluant les autorisations `synthetics_read` et `synthetics_write`.
 
-    | Variable conditionnelle       | Description                                                         |
-    |----------------------------|---------------------------------------------------------------------|
-    | `{{#is_alert}}`            | S'affiche lorsque le test envoie une alerte.                                            |
-    | `{{^is_alert}}`            | S'affiche lorsque le test n'envoie pas d'alerte.                                          |
-    | `{{#is_recovery}}`         | S'affiche lorsque le test est rétabli depuis un état d'alerte.                             |
-    | `{{^is_recovery}}`         | S'affiche lorsque le test n'est pas rétabli depuis un état d'alerte.                           |
-    | `{{#is_renotify}}`         | S'affiche lorsque le monitor renvoie des notifications.                                   |
-    | `{{^is_renotify}}`          | S'affiche lorsque le monitor ne renvoie pas de notification.                                   |
-    | `{{#is_priority}}`         | S'affiche lorsque le monitor correspond à la priorité (P1 à P5).                  |
-    | `{{^is_priority}}`         | S'affiche lorsque le monitor ne correspond pas à la priorité (P1 à P5).                  |
+### Restreindre l'accès {#restrict-access}
 
-3. Indiquez une fréquence de **renvoi du message de notification** en cas d'échec d'un test. Si vous ne souhaitez pas renvoyer de notification en cas d'échec, définissez l'option sur `Never renotify if the monitor has not been resolved`.
+{{% synthetics_grace_permissions %}}
 
-4. Cliquez sur **Create** pour enregistrer la configuration de votre test et votre monitor.
-
-Pour en savoir plus, consultez la section [Utiliser les monitors de test Synthetic][7].
-
-## Variables
-
-### Créer des variables locales
-
-Pour créer une variable locale, cliquez sur **Create Local Variable** en haut à droite de l'interface. Vous pouvez sélectionner l'un des builtins suivants :
-
-`{{ numeric(n) }}`
-: Génère une chaîne numérique de `n` chiffres.
-
-`{{ alphabetic(n) }}`
-: Génère une chaîne alphabétique de `n` lettres.
-
-`{{ alphanumeric(n) }}`
-: Génère une chaîne alphanumérique de `n` caractères.
-
-`{{ uuid }}`
-: Génère un identifiant unique universel (UUID) de version 4.
-
-`{{ date(n unit, format) }}`
-: Génère une date dans l'un des formats acceptés de Datadog. Sa valeur correspond à la date UTC d'initiation du test + ou - `n` unités.
-
-`{{ timestamp(n, unit) }}` 
-: Génère un timestamp dans l'une des unités acceptées de Datadog. Sa valeur correspond au timestamp UTC d'initiation du test +/-  `n` unités.
-
-Pour obfusquer les valeurs des variables locales dans les résultats des tests, sélectionnez **Hide and obfuscate variable value**. Une fois la chaîne de la variable définie, cliquez sur **Add Variable**.
-
-### Utiliser des variables
-
-Les [variables globales définies sur la page `Settings`][8] peuvent être utilisées dans l'URL et les assertions de vos tests ICMP.
-
-Pour afficher votre liste de variables, tapez `{{` dans le champ souhaité :
-
-{{< img src="synthetics/api_tests/use_variable.mp4" alt="Utiliser des variables dans les tests API" video="true" width="90%" >}}
-
-## Échec de test
-
-Un test est considéré comme `FAILED` s'il ne répond pas à une ou plusieurs de ses assertions ou si la requête a échoué prématurément. Dans certains cas, le test peut en effet échouer sans que les assertions n'aient pu être comparées à l'endpoint.
-
-Voici la liste des erreurs concernées :
-
-`DNS`
-: L'entrée DNS est introuvable pour l'URL du test. Causes possibles : URL du test mal configurée, ou configuration des entrées DNS incorrecte.
-
-## Autorisations
-
-Par défaut, seuls les utilisateurs disposant des [rôles Admin ou Standard Datadog][9] peuvent créer, modifier et supprimer des tests ICMP Synthetic. Pour que votre utilisateur puisse effectuer ces opérations, vous devez donc lui accorder l'un de ces deux [rôles par défaut][9].
-
-Si vous utilisez des [rôles personnalisés][10], ajoutez votre utilisateur à un rôle personnalisé disposant des autorisations `synthetics_read` et `synthetics_write`.
-
-### Restreindre l'accès
-
-Les clients qui ont configuré des [rôles personnalisés][11] sur leur compte peuvent utiliser la fonctionnalité de restriction d'accès.
-
-Vous pouvez faire en sorte que certains rôles au sein de votre organisation ne puissent pas accéder à un test ICMP. Lors de la création du test ICMP, choisissez les rôles (en plus des utilisateurs) auxquels vous souhaitez attribuer des autorisations de lecture/écriture pour votre test.
-
-{{< img src="synthetics/settings/restrict_access.png" alt="Définir des autorisations pour votre test" style="width:70%;" >}}
-
-## Pour aller plus loin
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /fr/synthetics/private_locations
 [2]: /fr/synthetics/cicd_integrations
 [3]: /fr/synthetics/search/#search
-[4]: /fr/monitors/notify/#notify-your-team
+[4]: /fr/monitors/notify/#configure-notifications-and-automations
 [5]: https://www.markdownguide.org/basic-syntax/
 [6]: /fr/monitors/notify/?tab=is_recoveryis_alert_recovery#conditional-variables
 [7]: /fr/synthetics/guide/synthetic-test-monitors
 [8]: /fr/synthetics/settings/#global-variables
 [9]: /fr/account_management/rbac/
 [10]: /fr/account_management/rbac#custom-roles
-[11]: /fr/account_management/rbac/#create-a-custom-role
+[11]: /fr/synthetics/api_tests/errors/#icmp-errors

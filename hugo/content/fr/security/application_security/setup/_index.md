@@ -8,18 +8,18 @@ aliases:
 - /fr/security/application_security/setup/threat_detection
 disable_sidebar: true
 disable_toc: false
-title: Activation de la protection des applications et des API
+title: Activation d'App and API Protection
 ---
-Découvrez comment activer la protection des applications et des API sur les plateformes et environnements suivants, pris en charge.
+Découvrez comment activer App and API Protection sur toutes les plateformes et tous les environnements pris en charge suivants.
 
-Pour configurer votre application avec un assistant de codage, consultez [Agentic Onboarding][1].
+Pour configurer votre application avec un assistant de codage, consultez [Onboarding assisté par agent][1].
 
 <div class="alert alert-info">
-  <p class="fs-bold m-0">Votre environnement est-il manquant ?</p>
-  <span>Envoyez-nous une demande pour votre environnement manquant <a href="https://forms.gle/nMGq2Hhe7Z4sCKdy6">ici</a>.</span>
+  <p class="fs-bold m-0">Votre environnement ne figure pas dans la liste ?</p>
+  <span>Demandez-nous d'ajouter votre environnement <a href="https://forms.gle/nMGq2Hhe7Z4sCKdy6">ici</a>.</span>
 </div>
 
-## Langues {#languages}
+## Langages {#languages}
 
 {{< appsec-integrations >}}
   {{< appsec-integration name="Python" avatar="python" link="./python" >}}
@@ -31,7 +31,7 @@ Pour configurer votre application avec un assistant de codage, consultez [Agenti
   {{< appsec-integration name="PHP" avatar="php" link="./php" >}}
 {{< /appsec-integrations >}}
 
-## Proxies {#proxies}
+## Serveurs proxy {#proxies}
 
 {{< appsec-integrations >}}
   {{< appsec-integration name="NGINX" avatar="nginx" link="./nginx" >}}
@@ -85,4 +85,4 @@ Pour configurer votre application avec un assistant de codage, consultez [Agenti
   {{< appsec-integration name="Azure API Management" avatar="azure-apimanagement" link="./azure/api-management" >}}
 {{< /appsec-integrations >}}
 
-[1]: /fr/security/application_security/agentic_onboarding/
+[1]: /fr/agentic_onboarding/

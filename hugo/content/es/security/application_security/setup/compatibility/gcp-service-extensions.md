@@ -30,11 +30,9 @@ El callout de las extensiones de servicio de Datadog admite el procesamiento de 
 
 ## Soporte de las extensiones de servicio de GCP para App and API Protection {#app-and-api-protection-gcp-service-extensions-support}
 
-<div class="alert alert-info">App and API Protection GCP Service Extensions está en vista previa.</div>
-
 <div class="alert alert-info">Si desea que se agregue soporte para alguna de
 las capacidades no compatibles, ¡háganoslo saber! Complete <a
-href=\"https://forms.gle/gHrxGQMEnAobukfn7\">este breve formulario para enviar
+href="https://forms.gle/gHrxGQMEnAobukfn7">este breve formulario para enviar
 detalles</a>.</div>
 
 [1]: /es/security/application_security/setup/gcp/service-extensions

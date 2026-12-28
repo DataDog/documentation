@@ -67,7 +67,7 @@ Budget d'erreur
 
 ## Types de SLO {#slo-types}
 
-Lorsque vous créez des SLO, vous pouvez choisir parmi les types suivants :
+Lorsque vous créez des SLO, vous pouvez choisir parmi les types suivants :
 - **SLO basés sur des métriques** : peuvent être utilisés lorsque vous souhaitez que le calcul du SLI soit basé sur le nombre d'événements ; le SLI est calculé comme la somme des bons événements divisée par la somme des événements totaux.
 - **SLO basés sur des monitors** : peuvent être utilisés lorsque vous souhaitez que le calcul du SLI soit basé sur le temps ; le SLI est basé sur la disponibilité du monitor. Les SLO basés sur des monitors doivent être basés sur un monitor Datadog nouveau ou existant ; tout ajustement doit être effectué sur le monitor sous-jacent (cela ne peut pas être fait lors de la création du SLO).
 - **SLO basés sur des tranches de temps** : peuvent être utilisés lorsque vous souhaitez que le calcul du SLI soit basé sur le temps ; le SLI est basé sur votre définition personnalisée de la disponibilité (la durée pendant laquelle votre système présente un bon comportement divisée par la durée totale). Les SLO basés sur des tranches de temps ne nécessitent pas de monitor Datadog ; vous pouvez essayer différents filtres de métriques et seuils et explorer instantanément le downtime lors de la création du SLO.
@@ -80,10 +80,11 @@ Utilisez la [page de gestion des Service Level Objectives][2] de Datadog pour cr
 
 ### Configuration {#configuration}
 
-1. Sur la [page de gestion des SLO][2], sélectionnez {{< ui >}}New SLO +{{< /ui >}}.
-2. Sélectionnez le type de SLO. Vous pouvez créer un SLO avec l'un des types suivants : [Basé sur une métrique][3], [Basé sur un monitor][4] ou [Tranches temporelles][5].
-3. Définissez une cible et une fenêtre temporelle glissante (7, 30 ou 90 derniers jours) pour le SLO. Datadog vous recommande de rendre la cible plus stricte que vos SLA stipulés. Cette fenêtre temporelle est affichée sur les listes de SLO. Par défaut, la fenêtre temporelle la plus courte est sélectionnée.
-4. Enfin, donnez un titre au SLO, décrivez-le plus en détail ou ajoutez des liens dans la description, ajoutez des tags et enregistrez-le.
+1. Sur la [page de gestion des SLO][2], cliquez sur {{< ui >}}\+ New SLO{{< /ui >}}.
+2. Sélectionnez le mode de mesure du SLO : {{< ui >}}By Count{{< /ui >}} pour un [SLO basé sur des métriques][3], {{< ui >}}By Monitor Uptime{{< /ui >}} pour un [SLO basé sur des moniteurs][4] ou {{< ui >}}By Time Slices{{< /ui >}} pour un [SLO de type Time Slice][5].
+3. Définissez le SLI. Pour un SLO basé sur des métriques, saisissez les requêtes d'événements bons et mauvais. Pour un SLO basé sur des moniteurs, sélectionnez un ou plusieurs moniteurs. Pour un SLO de type Time Slice, définissez la condition de disponibilité. Pour plus de détails, consultez la page correspondant à chaque type de SLO.
+4. Définissez une cible et une fenêtre temporelle glissante (les 7, 30 ou 90 derniers jours) pour le SLO. Datadog vous recommande de rendre la cible plus stricte que vos SLA stipulés. Cette fenêtre temporelle est affichée sur les listes de SLO. Par défaut, la fenêtre temporelle la plus courte est sélectionnée.
+5. Enfin, donnez un titre au SLO, décrivez-le plus en détail ou ajoutez des liens dans la description, ajoutez des tags et enregistrez-le.
 
 Une fois le SLO configuré, sélectionnez-le dans la [vue de liste Service Level Objectives][2] pour ouvrir le panneau latéral des détails. Le panneau latéral affiche le pourcentage de statut global et le budget d'erreur restant pour chacune des cibles du SLO, ainsi que des barres de statut (SLO basés sur des monitors) ou des graphiques à barres (SLO basés sur des métriques) de l'historique du SLI. Si vous avez créé un SLO groupé basé sur un monitor en utilisant un [monitor multi-alertes][6] ou un SLO groupé basé sur une métrique en utilisant la clause [`sum by`][7], le pourcentage de statut et le budget d'erreur restant pour chaque groupe individuel sont affichés en plus du pourcentage de statut global et du budget d'erreur restant.
 
@@ -111,7 +112,7 @@ Définir une cible de 100 % signifie avoir un budget d'erreur de 0 %, puisque 
 
 Tous les utilisateurs peuvent consulter les SLO et les [corrections de statut des SLO](#slo-status-corrections), quel que soit leur [rôle][10] associé. Seuls les utilisateurs rattachés à des rôles disposant de l'autorisation `slos_write` peuvent créer, modifier et supprimer des SLO.
 
-Pour créer, modifier et supprimer des corrections de statut, les utilisateurs doivent disposer de l'autorisation `slos_corrections`. Un utilisateur disposant de cette autorisation peut effectuer des corrections de statut, même s'il ne possède pas l'autorisation `slos_write`. Pour créer une correction pour un seul SLO doté de [contrôles d'accès granulaires](#granular-access-controls), un utilisateur doit également disposer d'un accès en modification à ce SLO. Les [corrections basées sur des tags](#tag-based-corrections) ne vérifient pas les contrôles d'accès granulaires ; elles s'appliquent donc à tous les SLO correspondant à la requête, y compris les SLO restreints. Pour obtenir la liste complète des autorisations, consultez la [documentation RBAC][11].
+Pour créer, modifier et supprimer des corrections de statut, les utilisateurs doivent disposer de l'autorisation `slos_corrections`. Un utilisateur disposant de cette autorisation peut effectuer des corrections de statut, même s'il ne dispose pas de l'autorisation `slos_write`. Pour créer une correction pour un seul SLO doté de [contrôles d'accès granulaires](#granular-access-controls), un utilisateur doit également disposer d'un accès en modification à ce SLO. [Les corrections basées sur des tags](#tag-based-corrections) ne vérifient pas les contrôles d'accès granulaires ; elles s'appliquent donc à tous les SLO correspondant à la requête, y compris les SLO restreints. Pour obtenir la liste complète des autorisations, consultez la [documentation RBAC][11].
 
 ### Contrôles d'accès granulaires {#granular-access-controls}
 
@@ -141,7 +142,7 @@ Pour modifier un SLO, passez le curseur sur la rangée du SLO dans la liste et c
 
 La [page de gestion des Service Level Objectives][2] vous permet d'effectuer une recherche avancée sur tous les SLO afin de trouver, consulter, modifier, cloner ou supprimer des SLO à partir des résultats de recherche.
 
-La recherche avancée vous permet d'interroger les SLO en combinant différents attributs de SLO :
+La recherche avancée vous permet d'interroger les SLO en combinant différents attributs de SLO :
 
 * `name` et `description` - recherche textuelle
 * `time window` - 7d, 30d, 90d
@@ -161,7 +162,7 @@ Les SLO supprimés sont conservés pendant 30 jours avant d'être définitivemen
 1. Sélectionnez le ou les SLO que vous souhaitez restaurer.
 1. Cliquez sur {{< ui >}}Restore{{< /ui >}}.
 
-**Remarque** : Les corrections de statut des SLO supprimés ne peuvent pas être restaurées. Ce processus de récupération s'applique uniquement aux SLO supprimés.
+**Remarque** : Les corrections de statut des SLO supprimés ne peuvent pas être restaurées. Ce processus de récupération s'applique uniquement aux SLO supprimés.
 
 ## Visualisation des SLO {#viewing-slos}
 
@@ -202,7 +203,7 @@ Les SLO peuvent être filtrés par statut de taux de consommation : Critique, É
 
 La vue par défaut des SLO apparaît lorsque vous accédez à la liste des SLO.
 
-La vue par défaut comprend :
+La vue par défaut comprend :
 
 - Une requête de recherche vide
 - Une liste de tous les SLO définis dans votre organisation
@@ -210,7 +211,7 @@ La vue par défaut comprend :
 
 ### Vues enregistrées {#saved-views}
 
-Les vues enregistrées vous permettent d'enregistrer des recherches personnalisées dans la liste des SLO et de les partager. Consultez facilement les SLO pertinentes pour votre équipe et vous-même en partageant les éléments suivants :
+Les vues enregistrées vous permettent d'enregistrer des recherches personnalisées dans la liste des SLO et de les partager. Consultez facilement les SLO pertinentes pour votre équipe et vous-même en partageant les éléments suivants :
 
 - Une requête de recherche
 - Un sous-ensemble sélectionné de facettes
@@ -219,7 +220,7 @@ Après avoir filtré un sous-ensemble de SLO dans la liste, vous pouvez ajouter 
 
 #### Ajouter une vue enregistrée {#add-a-saved-view}
 
-Pour ajouter une vue enregistrée :
+Pour ajouter une vue enregistrée :
 
 1. Interrogez vos SLO.
 2. Cliquez sur {{< ui >}}Save{{< /ui >}} en haut à gauche de la page.
@@ -243,14 +244,14 @@ Les événements d'audit des SLO vous permettent de suivre l'historique de vos c
 
 ### Événements d'audit des SLO {#slo-audit-events}
 
-Chaque événement inclut les informations de configuration SLO suivantes :
+Chaque événement inclut les informations de configuration SLO suivantes :
 
 - Nom
 - Description
 - Pourcentages cibles et fenêtres temporelles
 - Sources de données (ID de monitor ou requête de métrique)
 
-Trois types d'événements d'audit SLO figurent dans l'Event Explorer :
+Trois types d'événements d'audit SLO figurent dans l'Event Explorer :
 
 - `SLO Created` les événements affichent les informations de configuration du SLO au moment de la création
 - `SLO Modified` les événements affichent les informations de configuration qui ont été modifiées lors d'une modification
@@ -258,13 +259,13 @@ Trois types d'événements d'audit SLO figurent dans l'Event Explorer :
 
 ### Événements d'audit de correction de statut {#status-correction-audit-events}
 
-Chaque événement inclut les informations de configuration de la correction de statut du SLO suivantes :
+Chaque événement inclut les informations de configuration de la correction de statut du SLO suivantes :
 
 - Nom du SLO
 - Heures de début et de fin de la correction de statut avec fuseau horaire
 - Catégorie de correction de statut
 
-Trois types d'événements d'audit de correction de statut de SLO figurent dans l'Event Explorer :
+Trois types d'événements d'audit de correction de statut de SLO figurent dans l'Event Explorer :
 
 - `SLO Correction Created` les événements affichent les informations de configuration de la correction de statut au moment de la création
 - `SLO Correction Modified` les événements affichent les informations de configuration qui ont été modifiées lors d'une modification
@@ -280,7 +281,7 @@ Vous pouvez également utiliser l'onglet {{< ui >}}Audit History{{< /ui >}} dans
 
 {{< img src="service_level_objectives/slo_audit_history_tab.png" alt="Onglet historique d'audit des détails du SLO" >}}
 
-Avec les [monitors d'événement][28], vous pouvez configurer des notifications pour suivre les événements d'audit SLO. Par exemple, si vous souhaitez être averti lorsque la configuration d'un SLO spécifique est modifiée, configurez un monitor d'événement pour suivre le texte `[SLO Modified]` sur les tags `audit,slo_id:<SLO ID>`.
+Avec les [monitors d'événement][28], vous pouvez configurer des notifications pour suivre les événements d'audit SLO. Par exemple, si vous souhaitez être averti lorsque la configuration d'un SLO spécifique est modifiée, configurez un Event Monitor pour suivre le texte `[SLO Modified]` sur les tags `audit,slo_id:<SLO ID>`.
 
 ## Widgets SLO {#slo-widgets}
 
@@ -300,12 +301,12 @@ Les corrections de statut vous permettent d'exclure des périodes spécifiques d
 
 Lorsque vous appliquez une correction, la période spécifiée n'est plus incluse dans les calculs du SLO.
 - Pour les SLO basés sur des métriques, tous les événements bons et mauvais dans la fenêtre de correction ne sont pas comptabilisés.
-- Pour les SLO basés sur des tranches horaires, la fenêtre temporelle de correction est traitée comme du temps de disponibilité.
+- Pour les SLO de type Time Slice, la fenêtre temporelle de correction est traitée comme du temps de disponibilité.
 - Pour les SLO basés sur des monitors, la fenêtre temporelle de correction n'est pas comptabilisée.
 
-Chaque correction s'applique soit à un seul SLO, soit à tous les SLO correspondant à une requête par tag :
-- **By SLO name** : La correction s'applique à un seul SLO.
-- **By tags** : La correction s'applique à chaque SLO dont les tags correspondent à une requête, telle que `env:prod service:checkout`. Cela inclut les SLO que vous créez ou taguez après avoir créé la correction. Pour plus d'informations, consultez [Corrections basées sur des tags](#tag-based-corrections).
+Chaque correction s'applique soit à un seul SLO, soit à tous les SLO correspondant à une requête de tag :
+- **Par nom de SLO** : la correction s'applique à un seul SLO.
+- **Par tags** : la correction s'applique à chaque SLO dont les tags correspondent à une requête, telle que `env:prod service:checkout`. Cela inclut les SLO que vous créez ou taguez après avoir créé la correction. Pour plus d'informations, consultez [Corrections basées sur des tags](#tag-based-corrections).
 
 Vous avez la possibilité de créer des corrections ponctuelles pour des ajustements ad hoc, ou des corrections récurrentes pour des ajustements prévisibles qui se produisent à un rythme régulier. Les corrections ponctuelles nécessitent une heure de début et de fin, tandis que les corrections récurrentes nécessitent une heure de début, une durée et un intervalle. Les corrections récurrentes sont basées sur la [spécification RRULE de la RFC 5545 iCalendar][24]. Les règles prises en charge sont `FREQ`, `INTERVAL`, `COUNT`, `UNTIL` et `BYDAY`. La spécification d'une date de fin pour les corrections récurrentes est facultative si vous avez besoin que la correction se répète indéfiniment.
 
@@ -315,7 +316,7 @@ Chaque SLO a une limite maximale de corrections pouvant être configurées pour 
 - Si l'heure de fin d'une correction ponctuelle remonte à plus de 90 jours, elle n'est pas comptabilisée dans votre limite.
 - Si l'heure de fin de la dernière répétition d'une correction récurrente est antérieure aux 90 derniers jours, elle n'est pas comptabilisée dans votre limite.
 
-Voici les limites de correction sur 90 jours applicables par SLO :
+Voici les limites de correction sur 90 jours applicables par SLO :
 
 | Type de correction   | Limite par SLO |
 | ----------------- | ------------- |
@@ -327,46 +328,46 @@ Voici les limites de correction sur 90 jours applicables par SLO :
 
 Ces limites s'appliquent uniquement aux corrections créées par nom de SLO. Elles ne s'appliquent pas aux [corrections basées sur des tags](#tag-based-corrections).
 
-Vous pouvez configurer les corrections de statut dans l'interface utilisateur, avec l'[API de corrections de statut SLO][25] ou avec une [ressource Terraform][26].
+Vous pouvez configurer des corrections de statut dans l'interface utilisateur, avec l'[API de corrections de statut SLO][25] ou avec une [ressource Terraform][26].
 
 Pour créer une correction basée sur des tags avec l'API ou Terraform, définissez l'attribut `slo_query` au lieu de `slo_id`.
 
 #### Corrections basées sur des tags {#tag-based-corrections}
 
-Une correction basée sur des tags utilise une requête pour sélectionner des SLO par leurs tags, afin que vous puissiez appliquer une seule correction à de nombreux SLO. Par exemple, utilisez une correction basée sur des tags pour couvrir les périodes en dehors des heures de bureau pour tous les SLO d'une équipe ou tous les SLO d'un environnement.
+Une correction basée sur des tags utilise une requête pour sélectionner des SLO par leurs tags, ce qui vous permet d'appliquer une seule correction à plusieurs SLO. Par exemple, utilisez une correction basée sur des tags pour couvrir les périodes en dehors des heures de bureau pour chaque SLO appartenant à une équipe ou chaque SLO dans un environnement.
 
-Les corrections basées sur des tags sont évaluées lorsque le statut du SLO est calculé, de sorte que la correction s'applique à tous les SLO qui correspondent à la requête à ce moment-là. Si vous créez un nouveau SLO ou ajoutez des tags à un SLO existant qui correspondent à la requête, la correction s'applique également à ce SLO.
+Les corrections basées sur des tags sont évaluées lors du calcul du statut du SLO, de sorte que la correction s'applique à tous les SLO qui correspondent à la requête à ce moment-là. Si vous créez un nouveau SLO ou ajoutez des tags à un SLO existant qui correspondent à la requête, la correction s'applique également à ce SLO.
 
-Les requêtes utilisent la [syntaxe de recherche d'événements][29], et chaque terme est comparé aux tags des SLO. Vous pouvez combiner des termes avec `AND`, `OR` et `NOT` (ou `-`), grouper des termes avec des parenthèses et utiliser `*` comme caractère générique. Les termes séparés par un espace sont combinés avec `AND`.
+Les requêtes utilisent la [syntaxe de recherche des Événements][29], et chaque terme est comparé aux tags des SLO. Vous pouvez combiner des termes avec `AND`, `OR` et `NOT` (ou `-`), grouper des termes avec des parenthèses et utiliser `*` comme caractère générique. Les termes séparés par un espace sont combinés avec `AND`.
 
 | Requête                          | SLO correspondants                                            |
 | ------------------------------ | ------------------------------------------------------- |
-| `env:prod`                     | Avec le tag `env:prod`                                       |
-| `team:payments -env:staging`   | Avec le tag `team:payments` et sans le tag `env:staging`     |
-| `team:(payments OR checkout)`  | Avec le tag `team:payments` ou le tag `team:checkout`               |
+| `env:prod`                     | Tagué `env:prod`                                       |
+| `team:payments -env:staging`   | Tagué `team:payments` et non tagué `env:staging`     |
+| `team:(payments OR checkout)`  | Tagué `team:payments` ou `team:checkout`               |
 | `service:web-*`                | Avec un tag `service` dont la valeur commence par `web-`     |
 
 Une requête ne peut pas être vide ou composée uniquement de `*`.
 
-#### Gérer les corrections dans votre organisation {#manage-corrections-across-your-organization}
+#### Gérer les corrections dans toute votre organisation {#manage-corrections-across-your-organization}
 
-L’[onglet {{< ui >}}Corrections{{< /ui >}}][31] de la [page de gestion des SLO][2] répertorie toutes les corrections de statut dans votre organisation, y compris les corrections pour un seul SLO et les corrections basées sur des tags. Depuis cette page, vous pouvez créer, modifier et supprimer des corrections. Utilisez la barre de recherche et les facettes sur la gauche pour filtrer les corrections par {{< ui >}}Category{{< /ui >}}, {{< ui >}}Creator{{< /ui >}}, {{< ui >}}Frequency{{< /ui >}} et {{< ui >}}SLO Tags{{< /ui >}}. 
+L'[onglet {{< ui >}}Corrections{{< /ui >}}][31] sur la [page de gestion des SLO][2] liste toutes les corrections de statut de votre organisation, y compris les corrections pour un seul SLO et les corrections basées sur des tags. Depuis cette page, vous pouvez créer, modifier et supprimer des corrections. Utilisez la barre de recherche et les facettes sur la gauche pour filtrer les corrections par {{< ui >}}Category{{< /ui >}}, {{< ui >}}Creator{{< /ui >}}, {{< ui >}}Frequency{{< /ui >}} et {{< ui >}}SLO Tags{{< /ui >}}. 
 
-{{< img src="service_level_objectives/slo-corrections-tab.png" alt="L’onglet Corrections de la page de gestion des SLO présente les corrections avec leur portée, leur durée, leur planification et leur auteur, ainsi que des facettes de filtrage sur la gauche." style="width:80%;">}}
+{{< img src="service_level_objectives/slo-corrections-tab.png" alt="L'onglet Corrections de la page de gestion des SLO, listant les corrections avec leur périmètre, leur durée, leur planning et leur créateur, avec des facettes sur la gauche pour le filtrage." style="width:80%;">}}
 
-#### Créer des corrections à partir des périodes d'indisponibilité des moniteurs {#create-corrections-from-monitor-downtimes}
+#### Créer des corrections à partir des downtimes de moniteur {#create-corrections-from-monitor-downtimes}
 
-Pour créer une correction à partir d'une période d'indisponibilité, vous avez besoin de l'autorisation `slos_corrections`.
+Pour créer une correction à partir d'un downtime, vous avez besoin de l'autorisation `slos_corrections`.
 
-Lorsque vous planifiez une nouvelle [période d'indisponibilité de moniteur][30] par tags de moniteur, Datadog recherche les SLO qui possèdent les mêmes tags. Si des SLO correspondent, l'éditeur de période d'indisponibilité affiche une carte avec le nombre de SLO correspondants. Pour créer une correction pour la même fenêtre temporelle :
+Lorsque vous planifiez un nouveau [downtime de moniteur][30] par tags de moniteur, Datadog recherche les SLO qui possèdent les mêmes tags. Si des SLO correspondent, l'éditeur de downtime affiche une carte avec le nombre de SLO correspondants. Pour créer une correction pour la même fenêtre temporelle :
 
-1. Sur la carte, cliquez sur {{< ui >}}Preview SLO Correction{{< /ui >}}. Le formulaire de correction s’ouvre avec {{< ui >}}By Tags{{< /ui >}} sélectionné, les tags de moniteur de la période d’indisponibilité comme requête, et les champs de planification et de message préremplis à partir de cette période d’indisponibilité.
+1. Sur la carte, cliquez sur {{< ui >}}Preview SLO Correction{{< /ui >}}. Le formulaire de correction s'ouvre avec {{< ui >}}By Tags{{< /ui >}} sélectionné, les tags de moniteur du downtime comme requête, et le planning ainsi que le message du downtime préremplis.
 2. Examinez la requête et les SLO qui y correspondent, sélectionnez un {{< ui >}}Category{{< /ui >}} et cliquez sur {{< ui >}}Apply{{< /ui >}}.
-3. Enregistrez la période d'indisponibilité. Datadog crée la correction de SLO.
+3. Enregistrez le downtime. Datadog crée la correction SLO.
 
-**Remarque** : La carte n'apparaît pas lorsque vous modifiez une période d'indisponibilité existante.
+**Remarque** : La carte n'apparaît pas lorsque vous modifiez un downtime existant.
 
-{{< img src="service_level_objectives/slo-corrections-on-monitor-downtimes.png" alt="La page Schedule Downtime, avec un périmètre défini par des tags de moniteur. Une carte en surbrillance en bas à droite affiche « We found 5 SLOs with this scope » et contient un lien Preview SLO Correction." style="width:80%;">}}
+{{< img src="service_level_objectives/slo-corrections-on-monitor-downtimes.png" alt="La page Schedule Downtime, dont le périmètre est défini par des tags de moniteur. Une carte en surbrillance en bas à droite affiche We found 5 SLOs with this scope et comporte un lien Preview SLO Correction." style="width:80%;">}}
 
 #### Accès dans l'interface utilisateur {#access-in-the-ui}
 
@@ -375,19 +376,19 @@ Pour créer une correction de statut dans l'interface utilisateur :
 1. Ouvrez le formulaire de correction de l'une des manières suivantes :
    - Sur l'onglet [{{< ui >}}Corrections{{< /ui >}}][31] de la [page de gestion des SLO][2], cliquez sur {{< ui >}}New Correction{{< /ui >}}.
    - Dans le panneau latéral des détails d'un SLO, sous l'icône d'engrenage, sélectionnez {{< ui >}}Correct status{{< /ui >}}. Le formulaire s'ouvre avec ce SLO sélectionné.
-2. Sous {{< ui >}}Select SLOs and category{{< /ui >}}, choisissez la portée de la correction :
+2. Sous {{< ui >}}Select SLOs and category{{< /ui >}}, choisissez le périmètre de la correction :
    - {{< ui >}}By Tags{{< /ui >}} : Saisissez une requête de tag. Le formulaire affiche les SLO qui correspondent à la requête.
    - {{< ui >}}By SLO Name{{< /ui >}} : Recherchez et sélectionnez un seul SLO.
 3. Sélectionnez un {{< ui >}}Category{{< /ui >}}.
-4. Sous {{< ui >}}Select time window{{< /ui >}}, choisissez {{< ui >}}One-Time{{< /ui >}} ou {{< ui >}}Recurring{{< /ui >}} et spécifiez la période à corriger. Pour les corrections récurrentes, utilisez l'onglet {{< ui >}}Basic{{< /ui >}} pour définir un calendrier ou l'onglet {{< ui >}}Advanced{{< /ui >}} pour saisir une règle RRULE.
-5. Vous pouvez également ajouter des notes sous {{< ui >}}Add any notes{{< /ui >}}.
+4. Sous {{< ui >}}Select time window{{< /ui >}}, choisissez {{< ui >}}One-Time{{< /ui >}} ou {{< ui >}}Recurring{{< /ui >}}, et spécifiez la période à corriger. Pour les corrections récurrentes, utilisez l'onglet {{< ui >}}Basic{{< /ui >}} pour définir un planning, ou l'onglet {{< ui >}}Advanced{{< /ui >}} pour saisir une règle RRULE.
+5. Optionnellement, ajoutez des notes sous {{< ui >}}Add any notes{{< /ui >}}.
 6. Cliquez sur {{< ui >}}Apply{{< /ui >}}.
 
-{{< img src="service_level_objectives/slo-corrections-ui-1.png" alt="Le formulaire New SLO Correction, avec les options By Tags et One-Time sélectionnées, affichant les champs pour une requête de tag, une catégorie, une fenêtre temporelle et des notes." style="width:80%;">}}
+{{< img src="service_level_objectives/slo-corrections-ui-1.png" alt="Le formulaire New SLO Correction, avec By Tags et One-Time sélectionnés, affichant les champs pour une requête de tag, une catégorie, une fenêtre temporelle et des notes." style="width:80%;">}}
 
-**Remarque** : Une fois que vous avez créé une correction, vous ne pouvez plus modifier sa portée ni passer d'une correction ponctuelle à une correction récurrente, ou inversement.
+**Remarque** : Après avoir créé une correction, vous ne pouvez pas modifier son périmètre ni la faire passer de ponctuelle à récurrente, ou inversement.
 
-Pour afficher, modifier et supprimer des corrections de statut existantes, utilisez l'onglet {{< ui >}}Corrections{{< /ui >}} sur la [page de gestion des SLO][2] ou l'onglet {{< ui >}}Corrections{{< /ui >}} dans le panneau latéral des détails d'un SLO. L'onglet du panneau latéral inclut les corrections basées sur des tags qui s'appliquent au SLO.
+Pour afficher, modifier et supprimer des corrections de statut existantes, utilisez l'onglet {{< ui >}}Corrections{{< /ui >}} sur la [page de gestion des SLO][2], ou l'onglet {{< ui >}}Corrections{{< /ui >}} dans le panneau latéral des détails d'un SLO. L'onglet du panneau latéral inclut des corrections basées sur des tags qui s'appliquent au SLO.
 
 #### Visualisation des corrections d'état {#visualizing-status-corrections}
 

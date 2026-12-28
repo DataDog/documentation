@@ -42,14 +42,19 @@ Datadog SCA analiza bibliotecas en los siguientes lenguajes utilizando manifiest
 | Ruby       | bundler           | `Gemfile.lock`                           |
 | Rust       | Cargo             | `cargo.lock`                             |
 | Swift      | SwiftPM           | `Package.swift`, `Package.resolved`      |
+| YAML       | GitHub Actions    | `.yml` y `.yaml` archivos en `.github/workflows/` y `.github/workflow-templates/`, `action.yml`, `action.yaml` |
+
+Static SCA detecta vulnerabilidades en las bibliotecas enumeradas en los manifiestos de dependencias y archivos de bloqueo compatibles. Static SCA no detecta vulnerabilidades en los entornos de ejecución de lenguajes distintos de Go y .NET, como el intérprete de PHP o la JVM. Para obtener información sobre la cobertura de los entornos de ejecución de lenguajes, consulte [Cobertura de detección por tipo de componente][28].
 
 **Nota:** Si ambos archivos, un `packages.lock.json` y un `.csproj`, están presentes, el `packages.lock.json` tiene prioridad y proporciona una resolución de versión más precisa.
+
+**Nota:** Para GitHub Actions, SCA informa sobre las acciones y los flujos de trabajo reutilizables a los que se hace referencia en las claves `uses:`, como `actions/checkout@v4`, y verifica sus versiones en busca de vulnerabilidades conocidas. Los archivos de flujo de trabajo se escanean en `.github/workflows/` y `.github/workflow-templates/`, y los archivos `action.yml` y `action.yaml` de acciones composite se escanean en cualquier directorio. Las acciones locales (`./path`) y las imágenes de Docker (`docker://`) no se reportan.
 
 ## Escaneo sin archivo de bloqueo {#lockfile-less-scanning}
 
 Datadog SCA analiza los archivos de manifiesto **solo cuando no se detecta ningún archivo de bloqueo compatible**. Cuando hay un archivo de bloqueo presente, este tiene prioridad y el manifiesto no se analiza.
 
-| Lenguaje   | Gestor de paquetes        | Archivo             |
+| Lenguaje | Gestor de paquetes        | Archivo             |
 |----------|------------------------|------------------|
 | Node.js  | npm, yarn, pnpm, Bun   | `package.json`   |
 | Python   | Poetry, PDM, UV, pip   | `pyproject.toml` |
@@ -277,3 +282,4 @@ Datadog almacena los hallazgos de acuerdo con nuestros [Periodos de retención d
 [102]: https://docs.datadoghq.com/es/internal_developer_portal/catalog/entity_model/?tab=v30#codelocations
 [103]: https://docs.datadoghq.com/es/data_security/data_retention_periods/
 [27]: /es/security/code_security/troubleshooting/#scan-java-jar-directories
+[28]: /es/security/code_security/software_composition_analysis/#detection-coverage-by-component-type

@@ -11,6 +11,9 @@ further_reading:
 - link: /account_management/rbac/permissions/
   tag: Documentación
   text: Permisos de roles de Datadog
+- link: /account_management/rbac/mcp_access/
+  tag: Documentación
+  text: Access Control para MCP
 title: Acceso móvil y de terceros
 ---
 ## Descripción general {#overview}
@@ -20,7 +23,7 @@ Utilice la página {{< ui >}}Mobile and Third-Party Access{{< /ui >}} en [Config
 {{< img src="account_management/mobile_third_party_access/org-management-page.png" alt="Página de gestión de Acceso móvil y de terceros en Datadog" style="width:100%;">}}
 
 ## Configuración {#setup}
-### Permisos{#permissions}
+### Permisos {#permissions}
 
 De forma predeterminada, los usuarios con el [rol de Datadog Admin][2] pueden acceder a la página de Acceso móvil y de terceros. Si su organización tiene [roles personalizados][3] definidos, agregue a su usuario a cualquier rol personalizado con los permisos `org_authorized_apps_read` y `org_authorized_apps_write`.
 
@@ -62,6 +65,8 @@ Use {{< ui >}}Automatically allow new scopes{{< /ui >}} para elegir cómo Datado
 
 Para la aplicación móvil de Datadog, los contextos requeridos siempre están permitidos y no se pueden deshabilitar.
 
+Cada cliente de IA que se conecta al Datadog MCP Server a través de OAuth, como Claude Code, aparece como su propia aplicación. Eliminar un contexto de un cliente de IA bloquea esa acción a través del cliente, incluso si el usuario tiene permiso para realizarla en otra parte de Datadog. Consulte [Access Control para MCP][4].
+
 1. En la página {{< ui >}}Mobile and Third-Party Access{{< /ui >}}, haga clic en una aplicación para abrir su vista detallada.
 
 2. Seleccione la pestaña {{< ui >}}Scopes{{< /ui >}} y use la casilla de verificación {{< ui >}}Allowed{{< /ui >}} para cada contexto para controlar si se le concede ese contexto a la aplicación.
@@ -79,3 +84,4 @@ Para la aplicación móvil de Datadog, los contextos requeridos siempre están p
 [1]: https://app.datadoghq.com/organization-settings/
 [2]: /es/account_management/rbac/permissions/#general-permissions
 [3]: /es/account_management/rbac/?tab=datadogapplication#custom-role
+[4]: /es/account_management/rbac/mcp_access/#restrict-actions-for-a-specific-ai-client

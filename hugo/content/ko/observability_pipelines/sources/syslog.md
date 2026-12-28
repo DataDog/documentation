@@ -4,7 +4,7 @@ description: Observability Pipelines Worker를 사용하여 rsyslog 또는 syslo
 disable_toc: false
 products:
 - icon: logs
-  name: 로그
+  name: Logs
   url: /observability_pipelines/configuration/?tab=logs#pipeline-types
 title: Syslog 소스
 ---
@@ -24,7 +24,7 @@ Observability Pipelines의 rsyslog 또는 syslog-ng를 사용하여 rsyslog 또�
 
 ## 설정 {#setup}
 
-<div class="alert alert-danger">시크릿 관리: syslog 주소의 식별자와 해당하는 경우 TLS 키 암호만 입력하세요. 실제 값은 입력하지 <b>마세요</b>.</div>
+<div class="alert alert-danger">시크릿 관리: syslog 주소의 식별자와 해당하는 경우 TLS 키 암호만 입력하세요. 실제 값을 입력하지 <b>마세요</b>.</div>
 
 [파이프라인을 설정할 때][1] 이 소스를 설정하세요. 파이프라인은 [UI][7]에서 설정할 수 있으며, [API][8] 또는 [Terraform][9]을 사용하여 설정할 수 있습니다. 이 섹션의 지침은 UI에서 소스를 설정하기 위한 것입니다.
 
@@ -35,7 +35,7 @@ Observability Pipelines의 rsyslog 또는 syslog-ng를 사용하여 rsyslog 또�
 
 {{% observability_pipelines/secrets_env_var_note %}}
 
-### 선택 사항 TLS 설정 {#optional-tls-settings}
+### 선택적 TLS 설정 {#optional-tls-settings}
 
 {{% observability_pipelines/tls_settings %}}
 
@@ -59,7 +59,15 @@ Worker가 로그의 구문 분석을 수행할 수 없는 경우 오류가 기�
 1. 로그를 수신하려면 Syslog 소스 대신 [Socket 소스][13]를 사용합니다.
 1. 파이프라인에 [사용자 지정 프로세서][14]를 추가하여 VRL로 로그 구문 분석을 수행합니다. 예를 들면 다음과 같습니다.
     - `parse_regex`를 사용하여 고유한 구문 분석 규칙을 작성합니다.
-    - `parse_syslog`를 사용하고 구문 분석 오류를 직접 처리합니다.
+    - `parse_syslog`를 사용하고 구문 분석 오류를 직접 처리합니다. 예를 들어, 다음 스크립트는 구문 분석에 실패한 로그를 유지하고 `parse_error` 필드에 오류를 추가합니다.
+        ```
+        parsed, err = parse_syslog(string!(.message))
+        if err == null {
+          . = merge(., parsed)
+        } else {
+          .parse_error = err
+        }
+        ```
 
 ## 시크릿 기본값 {#secret-defaults}
 
@@ -94,6 +102,22 @@ Syslog는 네트워크 로그를 중앙 서버로 전송할 때 널리 사용되
 ### Fortinet {#fortinet}
 - [로그 포워딩 구성][2]
 - [syslog 설정 구성][3]
+
+#### 표준이 아닌 타임스탬프가 포함된 FortiAnalyzer 로그 구문 분석 {#parse-fortianalyzer-logs-with-nonstandard-timestamps}
+
+RFC 5424 형식으로 로그를 전달하는 일부 FortiAnalyzer 7.6 버전은 `2026-11-18T11:36:36:000Z`과 같이 밀리초 앞에 콜론이 있는 헤더 타임스탬프를 보냅니다. 이 타임스탬프 형식은 `fwd-syslog-transparent` 설정값이 `disable`일 때 발생합니다. Syslog 소스는 이 타임스탬프를 구문 분석할 수 없으므로 해당 로그를 삭제합니다.
+
+이 로그를 구문 분석하려면 Syslog 소스 대신 [Socket source][13]를 사용하고, 로그를 구문 분석하기 전에 타임스탬프를 수정하는 [Custom Processor][14]를 추가하세요.
+
+```
+fixed = replace(string!(.message), r'^(?P<h><\d+>1 \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}):(?P<ms>\d{3})', "$h.$ms")
+parsed, err = parse_syslog(fixed)
+if err == null {
+  . = merge(., parsed)
+} else {
+  .parse_error = err
+}
+```
 
 ### Palo Alto Networks {#palo-alto-networks}
 - [로그 포워딩 구성][4]

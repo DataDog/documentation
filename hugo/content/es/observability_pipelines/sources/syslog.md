@@ -1,6 +1,6 @@
 ---
-description: Aprenda a recopilar registros enviados a rsyslog o syslog-ng utilizando
-  Observability Pipelines Worker.
+description: Aprenda a recopilar registros enviados a rsyslog o syslog-ng con el Observability
+  Pipelines Worker.
 disable_toc: false
 products:
 - icon: logs
@@ -14,7 +14,7 @@ title: Fuente Syslog
 
 Utilice rsyslog o syslog-ng de Observability Pipelines para recibir registros enviados a rsyslog o syslog-ng.
 
-También puede [reenviar registros de terceros a syslog](#forward-third-party-logs-to-syslog) y luego enviarlos a Observability Pipelines Worker.
+También puede [reenviar registros de terceros a syslog](#forward-third-party-logs-to-syslog) y luego enviarlos al Observability Pipelines Worker.
 
 Si sus registros utilizan un formato que la fuente Syslog no admite, consulte [Parseo](#parsing).
 
@@ -24,18 +24,18 @@ Si sus registros utilizan un formato que la fuente Syslog no admite, consulte [P
 
 ## Configuración {#setup}
 
-<div class="alert alert-danger">Para la gestión de secretos: solo ingrese los identificadores para la dirección de syslog y, si corresponde, la contraseña de la clave TLS. <b>No</b> ingrese los valores reales.</div>
+<div class="alert alert-danger">Para Secrets Management: solo ingrese los identificadores de la dirección syslog y, si corresponde, de la contraseña de la clave TLS. <b>No</b> ingrese los valores reales.</div>
 
 Configure esta fuente cuando [configure una canalización][1]. Puede configurar una canalización en la [UI][7], utilizando la [API][8] o con [Terraform][9]. Las instrucciones de esta sección son para configurar la fuente en la interfaz de usuario.
 
-Después de seleccionar la fuente Syslog en la interfaz de usuario de la canalización:
+Después de seleccionar la fuente Syslog en la pipeline UI:
 
-1. Ingrese el identificador para su dirección de syslog. Si lo deja en blanco, se utiliza el [predeterminado](#secret-defaults).
+1. Ingrese el identificador para su dirección syslog. Si lo deja en blanco, se utiliza el [predeterminado](#secret-defaults).
 1. En el menú desplegable {{< ui >}}Socket Type{{< /ui >}}, seleccione el protocolo de comunicación que desea utilizar: {{< ui >}}TCP{{< /ui >}} o {{< ui >}}UDP{{< /ui >}}.
 
 {{% observability_pipelines/secrets_env_var_note %}}
 
-### Configuración de TLS opcional {#optional-tls-settings}
+### Configuración TLS opcional {#optional-tls-settings}
 
 {{% observability_pipelines/tls_settings %}}
 
@@ -43,23 +43,31 @@ Después de seleccionar la fuente Syslog en la interfaz de usuario de la canaliz
 
 ## Parseo {#parsing}
 
-Observability Pipelines Worker hace todo lo posible por realizar el parseo de los siguientes formatos de syslog:
+El Observability Pipelines Worker hace todo lo posible por parsear los siguientes formatos de syslog:
 
 - [RFC 6587][10]
 - [RFC 5424][11]
 - [RFC 3164][12]
 - Otras variaciones comunes, como el estilo syslog de NGINX
 
-Si el Worker no puede realizar el parseo de un registro, se registra un error.
+Si el Worker no puede parsear un registro, se registra un error.
 
-### Realice el parseo de los formatos de syslog no admitidos {#parse-unsupported-syslog-formats}
+### Parsear formatos de syslog no admitidos {#parse-unsupported-syslog-formats}
 
 Si sus registros utilizan un formato que la fuente Syslog no admite, o si el parseo falla con frecuencia:
 
 1. Utilice la [fuente Socket][13] en lugar de la fuente Syslog para recibir los registros.
-1. Agregue un [Procesador personalizado][14] a la canalización para realizar el parseo de los registros con VRL. Por ejemplo:
+1. Agregue un [Custom Processor][14] a la canalización para parsear los registros con VRL. Por ejemplo:
     - Utilice `parse_regex` para escribir sus propias reglas de parseo.
-    - Utilice `parse_syslog` y gestione usted mismo los errores de parseo.
+    - Utilice `parse_syslog` y gestione usted mismo los errores de parseo. Por ejemplo, el siguiente script conserva los registros que no se pueden parsear y añade el error a un campo `parse_error`:
+        ```
+        parsed, err = parse_syslog(string!(.message))
+        if err == null {
+          . = merge(., parsed)
+        } else {
+          .parse_error = err
+        }
+        ```
 
 ## Valores predeterminados de Secret {#secret-defaults}
 
@@ -68,10 +76,10 @@ Si sus registros utilizan un formato que la fuente Syslog no admite, o si el par
 {{< tabs >}}
 {{% tab "Gestión de secretos" %}}
 
-- Identificador de dirección de rsyslog o syslog-ng:
-	- Hace referencia a la dirección de enlace, como `0.0.0.0:9997`, en la que Observability Pipelines Worker escucha para recibir registros del reenviador de Syslog.
+- Identificador de la dirección de rsyslog o syslog-ng:
+	- Hace referencia a la dirección de enlace, como `0.0.0.0:9997`, en la que el Observability Pipelines Worker escucha para recibir registros del reenviador Syslog.
 	- El identificador predeterminado es `SOURCE_SYSLOG_ADDRESS`.
-- Identificador de frase de contraseña TLS de rsyslog o syslog-ng (cuando TLS está habilitado):
+- Identificador de la frase de contraseña TLS de rsyslog o syslog-ng (cuando TLS está habilitado):
 	- El identificador predeterminado es `SOURCE_SYSLOG_KEY_PASS`.
 
 {{% /tab %}}
@@ -89,11 +97,27 @@ Si sus registros utilizan un formato que la fuente Syslog no admite, o si el par
 
 ## Reenvíe registros de terceros al Observability Pipelines Worker {#forward-third-party-logs-to-the-observability-pipelines-worker}
 
-Syslog es un protocolo de registro ampliamente utilizado para enviar registros de red a un servidor central. Muchos dispositivos de red admiten la salida syslog, por lo que puede reenviar registros de terceros a la fuente de syslog de Observability Pipelines para su procesamiento y enrutamiento. Ejemplos de estos servicios de terceros incluyen:
+Syslog es un protocolo de registro ampliamente utilizado para enviar registros de red a un servidor central. Muchos dispositivos de red admiten la salida syslog, por lo que puede reenviar registros de terceros a la fuente syslog de Observability Pipelines para su procesamiento y enrutamiento. Estos son algunos ejemplos de servicios de terceros:
 
 ### Fortinet {#fortinet}
 - [Configurar el reenvío de registros][2]
 - [Configuración de los ajustes de syslog][3]
+
+#### Parsear registros de FortiAnalyzer con marcas de tiempo no estándar {#parse-fortianalyzer-logs-with-nonstandard-timestamps}
+
+Algunas versiones de FortiAnalyzer 7.6 que reenvían registros en formato RFC 5424 envían una marca de tiempo de encabezado con dos puntos antes de los milisegundos, como `2026-11-18T11:36:36:000Z`. Este formato de marca de tiempo ocurre cuando `fwd-syslog-transparent` está configurado en `disable`. La fuente Syslog no puede parsear esta marca de tiempo, por lo que descarta estos registros.
+
+Para parsear estos registros, utilice la [fuente Socket][13] en lugar de la fuente Syslog y agregue un [Custom Processor][14] que corrija la marca de tiempo antes de parsear el registro:
+
+```
+fixed = replace(string!(.message), r'^(?P<h><\d+>1 \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}):(?P<ms>\d{3})', "$h.$ms")
+parsed, err = parse_syslog(fixed)
+if err == null {
+  . = merge(., parsed)
+} else {
+  .parse_error = err
+}
+```
 
 ### Palo Alto Networks {#palo-alto-networks}
 - [Configurar el reenvío de registros][4]
