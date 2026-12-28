@@ -536,7 +536,7 @@ If you didn't save all the configuration in the secret manager, you can still pa
 }
 ```
 
-**Note**: AWS Fargate doesn't support the `NET_ADMIN` capability, so the worker can't apply `iptables` rules to block reserved IPs. The worker still filters network requests for API tests. In worker version 1.76.0 and later, Chrome and Edge browser tests are also protected against blocked IP ranges. Use version 1.77.0 or later to include the fix for proxy and loopback access. This protection is not equivalent to a kernel firewall.
+**Note**: AWS Fargate doesn't support the `NET_ADMIN` capability, so the worker can't use `iptables` rules to block [reserved IPs](#blocking-reserved-ips). The worker still blocks reserved IPs for API tests. In worker version 1.76.0 and later, it also blocks them for Chrome and Edge browser tests. Use version 1.77.0 or later, which also blocks loopback addresses for browser tests that use a proxy. Without `iptables`, the worker enforces these blocks itself, without the extra protection of kernel-level rules.
 
 [25]: https://docs.aws.amazon.com/AmazonECS/latest/developerguide/specifying-sensitive-data-tutorial.html
 
