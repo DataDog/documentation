@@ -47,6 +47,8 @@ The `default_zero()` function is intended to address the following use cases (th
 - Filling in empty intervals in sparse series for visual reasons or to affect the min/max/average of a timeseries in a monitor evaluation.
 - Showing the value 0 on the timeseries widget when there is no data.
 
+**Note**: Scalar widgets, such as Query Value and Table, skip empty intervals even if you use `as_count()`, `as_rate()`, or `default_zero()`. See [Empty intervals in scalar widgets](#empty-intervals-in-scalar-widgets).
+
 ### Example
 
 To demonstrate how the `default_zero()` function works, consider this single point created for a custom metric [using DogStatsD][4]:
@@ -92,6 +94,20 @@ default_zero(avg:custom_metric{*})
 ...
 +---------------------+-----------------------------+
 ```
+
+## Empty intervals in scalar widgets
+
+Scalar widgets, such as Query Value, Table, Top List, Pie Chart, and Scatter Plot, reduce a metric query to a single value. The reduction skips intervals with no data, including in `as_count()` and `as_rate()` queries. If the query returns any data, adding `default_zero()` does not change the result.
+
+For sparse metrics, the effect depends on how the widget reduces the query:
+
+- `avg` is the average of only the intervals that contain data. It can be higher than the total divided by the length of the time frame.
+- `min` and `last` also use only the intervals that contain data, so they do not return 0 for empty intervals.
+- `sum` is not affected.
+
+For example, a service receives 300 requests in one 5-minute interval and no requests for the rest of the hour. With a 5-minute rollup interval, the `avg` of the `as_rate()` query is 1 request per second (300 requests / 300 seconds). The average rate over the full hour is about 0.083 requests per second (300 requests / 3,600 seconds).
+
+To calculate the average rate over the full time frame, query the metric with `as_count()` and reduce it with `sum`. Then, add a formula that divides the result by the length of the time frame in seconds. For example, use `a / 86400` for a widget with a fixed time frame of one day. If you change the time frame, update the number of seconds in the formula.
 
 ## Further reading
 

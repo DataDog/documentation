@@ -33,6 +33,8 @@ The table visualization displays columns of aggregated data grouped by tag key. 
 
 2. Add additional columns to the table by using the {{< ui >}}\+ Add Query{{< /ui >}} and {{< ui >}}\+ Add Formula{{< /ui >}} buttons.
 
+**Note**: For metric queries, cell values are calculated only from intervals that contain data. As a result, the `avg` of a sparse metric can be higher than expected. See [Empty intervals in scalar widgets][13].
+
 ### Options
 
 * Rename column headers by setting aliases, click the {{< ui >}}as...{{< /ui >}} button.
@@ -86,3 +88,4 @@ The dedicated [widget JSON schema definition][9] for the table widget is:
 [10]: /dashboards/guide/context-links/
 [11]: /dashboards/querying/#advanced-graphing
 [12]: /dashboards/widgets/configuration/#export-widget-data-to-csv
+[13]: /dashboards/functions/interpolation/#empty-intervals-in-scalar-widgets
