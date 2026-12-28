@@ -33,15 +33,15 @@ further_reading:
 
 ## Overview
 
-[Cloud SIEM's User Inventory][6] is a synced, normalized copy of your user directory inside Cloud SIEM. It lists every user that Cloud SIEM has synced from your identity providers, regardless of whether that user has any associated activity, signals, or risks. When you need to know who a user is, what their account looks like, and how it has changed, you can answer the question in Cloud SIEM instead of having to switch to your identity provider.
+[Cloud SIEM's User Inventory][6] is a synced, normalized copy of your user directory inside Cloud SIEM. It lists every user that Cloud SIEM has synced from your identity sources, regardless of whether that user has any associated activity, signals, or risks. When you need to know who a user is, what their account looks like, and how it has changed, you can answer the question in Cloud SIEM instead of having to switch to your identity source.
 
-A person often has an identity in more than one provider, such as an Okta identity and a Google Workspace identity. User Inventory links the identities that belong to the same person into one user, so each person appears once in the list.
+A person often has an identity in more than one identity source, such as an Okta identity and a Google Workspace identity. User Inventory links the identities that belong to the same person into one user, so each person appears once in the list.
 
 With User Inventory, you can:
 
 - Browse every synced user and service account in one list.
 - See every identity that belongs to a user in one record, and review suggested matches.
-- Filter users by account status, job title, principal ID, provider, and user type.
+- Filter users by account status, job title, principal ID, identity source, and user type.
 - Search the inventory by name or principal ID.
 - Review a user's current configuration, including job title, department, office location, and multi-factor authentication (MFA) status.
 - See the risk score for each account associated with a user, along with how that score has changed.
@@ -58,16 +58,16 @@ The following Cloud SIEM permissions apply to User Inventory:
 | Permission | What it grants |
 | ---------- | -------------- |
 | **SIEM Entities Notification** | Users with this permission can modify Entity Risk notifications. |
-| **SIEM Entities Read** | View the User Inventory Explorer and search it, open the user side panel, and see the correlated-user pill in the Signals side panel. Also grants read access to Entity Pack side panels in the Content Packs explorer and to the identity provider priority. |
-| **SIEM Entities Admin** | Everything SIEM Entities Read grants, plus the ability to configure Entity Packs and other Entity Risks settings, including the identity provider priority. Also required to link and unlink identities and to review suggested identities. Required to complete the Entity Packs prerequisite below. |
+| **SIEM Entities Read** | View the User Inventory Explorer and search it, open the user side panel, and see the correlated-user pill in the Signals side panel. Also grants read access to Entity Pack side panels in the Content Packs explorer and to the identity source priority. |
+| **SIEM Entities Admin** | Everything SIEM Entities Read grants, plus the ability to configure Entity Packs and other Entity Risks settings, including the identity source priority. Also required to link and unlink identities and to review suggested identities. Required to complete the Entity Packs prerequisite below. |
 
 <div class="alert alert-info">An empty User Inventory with no filters applied has two possible causes: no Entity Packs are enabled, or you do not have the <strong>SIEM Entities Read</strong> permission. Confirm your Entity Pack configuration first, then confirm your permissions.</div>
 
 ### Entity Packs
 
-User Inventory is populated by Entity Packs, which sync user and identity context from your identity provider. At least one Entity Pack must be enabled before User Inventory returns results.
+User Inventory is populated by Entity Packs, which sync user and identity context from your identity sources. At least one Entity Pack must be enabled before User Inventory returns results.
 
-Entity Packs are available for the following providers:
+Entity Packs are available for the following identity sources:
 
 - [Microsoft Entra ID][2]
 - [Okta][3]
@@ -81,30 +81,30 @@ An active Open Cybersecurity Schema Framework (OCSF) pipeline is optional. Cloud
 
 ## How identities are linked into users
 
-Each Entity Pack syncs one identity per account from its provider. User Inventory links identities that belong to the same person into one user:
+Each Entity Pack syncs one identity per account from its identity source. User Inventory links identities that belong to the same person into one user:
 
 - **Linked automatically**: Identities that share a principal ID or an email address are linked to the same user.
 - **Suggested**: When a match is less certain, such as two identities with the same display name and no shared identifier, the identity appears as a suggestion for you to review. Display names alone never link identities automatically. See [Review suggested identities](#review-suggested-identities).
 
 You can also link and unlink identities yourself. See [Manage linked identities](#manage-linked-identities).
 
-### Identity provider priority
+### Identity source priority
 
-A user's identities can report different values for the same attribute, such as job title. User Inventory uses the value from the highest-ranked identity provider.
+A user's identities can report different values for the same attribute, such as job title. User Inventory uses the value from the highest-ranked identity source.
 
-To set the identity provider priority:
+To set the identity source priority:
 
 1. Go to the [Entity Risks settings][7] page.
-1. In the {{< ui >}}User Inventory{{< /ui >}} section, under {{< ui >}}Identity Provider Priority{{< /ui >}}, drag the providers into order, or use the up and down arrows. Position 1 has the highest priority.
+1. In the {{< ui >}}User Inventory{{< /ui >}} section, under {{< ui >}}Identity Provider Priority{{< /ui >}}, drag the identity sources into order, or use the up and down arrows. Position 1 has the highest priority.
 1. Click {{< ui >}}Save Changes{{< /ui >}}.
 
-The new priority applies to all existing and future users. Only providers with an active Entity Pack are included in the priority. If you have more than one configuration for a provider, each configuration is ranked separately.
+The new priority applies to all existing and future users. Only identity sources with an active Entity Pack are included in the priority. If you have more than one configuration for an identity source, each configuration is ranked separately.
 
 ## Explore the User Inventory
 
 To open User Inventory, go to **Cloud SIEM** > **Investigate** > [**User Inventory**][6].
 
-{{< img src="security/cloud_siem/user_inventory_explorer.png" alt="The User Inventory Explorer listing synced users with their principal ID, user type, account status, and provider" style="width:100%;" >}}
+{{< img src="security/cloud_siem/user_inventory_explorer.png" alt="The User Inventory Explorer listing synced users with their principal ID, user type, account status, and identity source" style="width:100%;" >}}
 
 ### Search and filter users
 
@@ -114,13 +114,13 @@ To narrow the list by attribute, use the filter dropdowns. Each filter defaults 
 
 | Filter | What it matches |
 | ------ | --------------- |
-| Account Status | The status of the account in your identity provider, such as `ACTIVE`, `SUSPENDED`, or `DELETED`. |
-| Job Title | The user's job title, as reported by your identity provider. |
-| Principal ID | The user's principal ID, as reported by your identity provider. |
-| Provider | The identity provider the user was synced from. |
+| Account Status | The status of the account in your identity source, such as `ACTIVE`, `SUSPENDED`, or `DELETED`. |
+| Job Title | The user's job title, as reported by your identity source. |
+| Principal ID | The user's principal ID, as reported by your identity source. |
+| Provider | The identity source the user was synced from. |
 | User Type | The type of account: `human`, `service_account`, or `guest`. |
 
-Job title and principal ID are passed through from your identity provider. If a value looks wrong or is missing in Cloud SIEM, check the corresponding field in your identity provider.
+Job title and principal ID are passed through from your identity source. If a value looks wrong or is missing in Cloud SIEM, check the corresponding field in your identity source.
 
 ### Browse users in SIEM
 
@@ -152,7 +152,7 @@ The **Current state** section shows the user's configuration as of the most rece
 
 | Field | Description |
 | ----- | ----------- |
-| Identity Source(s) | The identity providers this user was synced from. |
+| Identity Source(s) | The identity sources this user was synced from. |
 | Email | The user's email address. |
 | Name | The user's display name. |
 | Job | The user's job title, department, and office location. |
@@ -186,7 +186,7 @@ The **Linked Identities** section of the user side panel lists the user's other 
 
 | Column | Description |
 | ------ | ----------- |
-| Source | The identity provider the identity was synced from. |
+| Source | The identity source the identity was synced from. |
 | Display name | The identity's display name. |
 | Linked | How the identity was linked: `Auto` if User Inventory linked it automatically, or `Analyst` if someone linked it or accepted a suggestion. |
 | Actions | The unlink action. |
