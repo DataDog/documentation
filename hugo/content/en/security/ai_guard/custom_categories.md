@@ -49,10 +49,6 @@ For each enabled category, AI Guard returns a confidence score for the evaluated
 
 <div class="alert alert-warning">A category set to block returns <code>DENY</code> with blocking enabled even when the policy is in {{< ui >}}Monitor only{{< /ui >}} mode. Before you set a category to block, update every agent in the policy scope to handle blocked requests. Otherwise, a blocked request can make the agent fail or let the request through. See <a href="/security/ai_guard/policies/#handle-blocked-requests">Handle blocked requests</a>.</div>
 
-### Long inputs
-
-Long inputs are scored in overlapping windows, so long conversations are still evaluated.
-
 ## Create a category
 
 Creating and managing categories requires the {{< ui >}}AI Guard Write{{< /ui >}} permission.
