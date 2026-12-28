@@ -166735,6 +166735,22 @@ components:
       properties:
         filter:
           $ref: "#/components/schemas/SpansQueryFilter"
+        include_fields:
+          description: |-
+            Span fields to return, for example `error.message`, `http.*`, or `kube_cluster_name`. Each entry matches custom attribute
+            paths and tag keys, with or without a leading `@`, and `*` matches any run of characters.
+            Selecting a parent such as `error` or `http` returns its whole object.
+            The `custom`, `tags`, and `error` fields are filtered; top-level span fields such as IDs, `service`,
+            `resource_name`, `status`, and timestamps are always returned.
+            When omitted, all fields are returned. At most 100 entries of up to 256 characters each.
+          example:
+            - error.message
+            - http.status_code
+          items:
+            maxLength: 256
+            type: string
+          maxItems: 100
+          type: array
         options:
           $ref: "#/components/schemas/SpansQueryOptions"
         page:
@@ -314981,6 +314997,26 @@ paths:
             format: int32
             maximum: 1000
             type: integer
+        - description: |-
+            Span fields to return, for example `error.message`, `http.*`, or `kube_cluster_name`. Each entry matches custom attribute
+            paths and tag keys, with or without a leading `@`, and `*` matches any run of characters.
+            Selecting a parent such as `error` or `http` returns its whole object.
+            The `custom`, `tags`, and `error` fields are filtered; top-level span fields such as IDs, `service`,
+            `resource_name`, `status`, and timestamps are always returned.
+            When omitted, all fields are returned. At most 100 entries of up to 256 characters each.
+            Values may be passed as repeated query parameters or as a single comma-separated value.
+          example:
+            - error.message
+            - http.status_code
+          in: query
+          name: include_fields
+          required: false
+          schema:
+            items:
+              maxLength: 256
+              type: string
+            maxItems: 100
+            type: array
       responses:
         "200":
           content:
