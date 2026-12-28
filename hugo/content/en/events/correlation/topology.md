@@ -35,8 +35,6 @@ To create a topology correlator:
 1. On the [Correlation Settings][4] page, select a project, then click {{< ui >}}New Correlator{{< /ui >}}.
 1. Select {{< ui >}}Create a Topological Correlator from your system topology{{< /ui >}}.
 
-   {{< img src="events/correlation/topology/topology_correlator_new.png" alt="New Correlator page with the topological correlator option selected, showing the Define Correlator and Define Topology settings next to a list of services" style="width:100%;" >}}
-
 1. Under {{< ui >}}Define Correlator{{< /ui >}}, select one or more alert sources, then configure which alerts to evaluate:
 
    - {{< ui >}}That meet these conditions{{< /ui >}}: (Optional) Enter a query to include or exclude events, such as `env:prod` or `-env:qa`.
