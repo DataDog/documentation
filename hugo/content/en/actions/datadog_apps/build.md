@@ -17,27 +17,23 @@ Build an app with Bits AI in App Builder, or develop locally with an AI coding a
 
 ## Build an app with Bits AI
 
-
 You can build an app in App Builder by prompting [Bits Code][1]. Apps built with Bits AI are code-based. In the [App list][2], they appear as {{< ui >}}Apps AI{{< /ui >}} in the {{< ui >}}Built With{{< /ui >}} column.
+
+To publish your app and use it across Datadog, you need a connected GitHub repository. The repository must include the Datadog Apps deploy workflow and deploy credentials. Complete the prerequisites and [repository setup](#set-up-a-repository-for-your-apps) before following the build steps.
 
 ### Bits AI prerequisites
 
-To build an app with Bits AI, you need:
+To build and publish an app with Bits AI, you need:
 
-- [AI credits][3] enabled for your organization.
-- The [Bits Code Write (`bits_dev_write`) permission][4].
-- The [Apps View and Apps Write permissions][5].
-- Permission for Bits Code to download npm packages.
-
-To allow package downloads, select {{< ui >}}Default Allowlist{{< /ui >}} in the [{{< ui >}}Internet Access{{< /ui >}}][6] section of Bits Code settings. Custom allowlists that allow `registry.npmjs.org` also work. If your repository overrides this setting, its policy must allow package downloads. If you can't change the setting, contact a Datadog admin.
-
-To save your app to a repository and publish it, you also need:
-
-- The Datadog GitHub App installed on the GitHub organization or personal account that stores your apps. For more information, see [Bits Code setup][7].
+- The Datadog GitHub App installed on the GitHub organization or personal account that stores your apps. For more information, see [Bits Code setup][3].
 - Your GitHub account connected to Datadog through the {{< ui >}}Setup Guide{{< /ui >}}.
 - Write access to a GitHub repository with the Datadog Apps deploy workflow and the `DATADOG_API_KEY` and `DATADOG_APP_KEY` repository secrets. See [Set up a repository for your apps](#set-up-a-repository-for-your-apps).
+- [AI credits][4] enabled for your organization.
+- The [Bits Code Write (`bits_dev_write`) permission][5].
+- The [Apps View and Apps Write permissions][6].
+- Permission for Bits Code to download npm packages.
 
-You can start building without a repository and complete its setup when you're ready to save your app.
+To allow package downloads, select {{< ui >}}Default Allowlist{{< /ui >}} in the [{{< ui >}}Internet Access{{< /ui >}}][7] section of Bits Code settings. Custom allowlists that allow `registry.npmjs.org` also work. If your repository overrides this setting, its policy must allow package downloads. If you can't change the setting, contact a Datadog admin.
 
 ### Set up a repository for your apps
 
@@ -66,13 +62,11 @@ To create a personal repository:
 When setup is needed, App Builder opens the {{< ui >}}Setup Guide{{< /ui >}}. The guide helps you connect your GitHub account, set up a repository, and allow package installs. Authorize your GitHub organization's SSO if prompted. To reopen the guide, click {{< ui >}}Required Steps{{< /ui >}}, or open {{< ui >}}Settings{{< /ui >}} > {{< ui >}}GitHub & Repositories{{< /ui >}}.
 
 1. In the [App list][2], click {{< ui >}}New App{{< /ui >}} > {{< ui >}}Build with Bits AI{{< /ui >}}.
-1. If the {{< ui >}}Setup Guide{{< /ui >}} opens, complete {{< ui >}}Allow package installs{{< /ui >}} and connect your GitHub account if you're using a repository.
-1. In the {{< ui >}}Repository{{< /ui >}} dropdown, select your repository. To start without one, select {{< ui >}}No repository{{< /ui >}}.
+1. If the {{< ui >}}Setup Guide{{< /ui >}} opens, connect your GitHub account, set up your repository, and complete {{< ui >}}Allow package installs{{< /ui >}}.
+1. In the {{< ui >}}Repository{{< /ui >}} dropdown, select your repository.
 1. In the prompt field, describe the app you want to build. Optionally, select a model.
 1. As Bits Code works, view your app in the {{< ui >}}Preview{{< /ui >}} tab, and view its code in the {{< ui >}}Files{{< /ui >}} tab.
-1. When the app is ready, create a pull request:
-   - If you selected a repository, click {{< ui >}}Create PR{{< /ui >}}. Review the title, branch name, and description, then click {{< ui >}}Create{{< /ui >}}.
-   - If you started without a repository, click {{< ui >}}Save to Repo{{< /ui >}}. Complete the [repository setup](#set-up-a-repository-for-your-apps), select your repository, and click {{< ui >}}Attach to Repository{{< /ui >}}. Wait for Bits Code to save the app and open a pull request.
+1. When the app is ready, click {{< ui >}}Create PR{{< /ui >}}. Review the title, branch name, and description, then click {{< ui >}}Create{{< /ui >}}.
 1. Review and merge the pull request in GitHub. Merging the pull request triggers a GitHub Action that uploads and publishes the app.
 
 The {{< ui >}}Preview{{< /ui >}} tab shows a live preview of your app, which runs on a temporary sandbox:
@@ -83,6 +77,8 @@ The {{< ui >}}Preview{{< /ui >}} tab shows a live preview of your app, which run
 After the GitHub Action succeeds, your app appears as {{< ui >}}Published{{< /ui >}} in the [App list][2].
 
 To change a published app, open it and prompt Bits Code again, then create and merge a new pull request. If a pull request is still open, click {{< ui >}}Update PR{{< /ui >}} to add your changes to it.
+
+**Preview without a repository**: You can build and preview an app without a repository by selecting {{< ui >}}No repository{{< /ui >}}. To publish it, click {{< ui >}}Save to Repo{{< /ui >}} and complete the [repository setup](#set-up-a-repository-for-your-apps). Select your repository and click {{< ui >}}Attach to Repository{{< /ui >}}. Wait for Bits Code to save the app and open a pull request, then review and merge it in GitHub.
 
 ## Build an app with an AI coding agent
 
@@ -206,7 +202,7 @@ Backend functions can call any action in Datadog's [Action Catalog][18] through 
 
 The library is a fully typed TypeScript client that wraps integrations, including AWS, Azure, GCP, the Datadog API, GitHub, GitLab, Slack, Jira, PagerDuty, ServiceNow, OpenAI, Anthropic, and generic HTTP. Importing actions from `@datadog/action-catalog` gives you typed inputs and responses for each action.
 
-You can view backend utilities through the [@datadog/apps-backend][20] package. Use utilities to help with common actions such as retrieving the invoking user's information.
+You can view backend utilities through the [`@datadog/apps-backend`][20] package. Use utilities to help with common actions such as retrieving the invoking user's information.
 
    ```
 import { getInitiatingUser, type User } from '@datadog/apps-backend/user';
@@ -546,11 +542,11 @@ The scaffolding tool requires Node.js 20.12.0 or later. If you see errors even o
 
 [1]: /bits_ai/bits_code/
 [2]: https://app.datadoghq.com/app-builder/apps/list
-[3]: /account_management/billing/ai_credits
-[4]: /bits_ai/bits_code/setup/#prerequisites
-[5]: /actions/app_builder/access_and_auth/#permissions-and-access-control
-[6]: /bits_ai/bits_code/setup/#configure-internet-access
-[7]: /bits_ai/bits_code/setup/
+[3]: /bits_ai/bits_code/setup/
+[4]: /account_management/billing/ai_credits
+[5]: /bits_ai/bits_code/setup/#prerequisites
+[6]: /actions/app_builder/access_and_auth/#permissions-and-access-control
+[7]: /bits_ai/bits_code/setup/#configure-internet-access
 [8]: https://cli.github.com/
 [9]: /account_management/api-app-keys/#actions-api-access
 [10]: https://github.com/datadog-labs/agent-skills/tree/main/dd-apps/datadog-app
