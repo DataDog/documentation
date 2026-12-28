@@ -9,19 +9,23 @@ further_reading:
   text: Agent 구성 파일
 - link: /agent/guide/upgrade/
   tag: 가이드
-  text: Datadog Agent 업그레이드하기
-private: true
-title: 인프라 모드
+  text: Datadog Agent 업그레이드
+- link: https://www.datadoghq.com/blog/infrastructure-monitoring-basic/
+  tag: 블로그
+  text: Infrastructure Basic으로 워크로드 요구 사항에 맞춰 모니터링 수준 조정
+title: Agent 인프라 모드 구성
 ---
 ## 개요 {#overview}
 
 인프라 모드는 Datadog Agent가 호스트에서 활성화하는 인프라 모니터링 기능을 결정합니다. 이 모드를 사용하여 Agent의 동작을 호스트의 역할에 맞추세요. 전체 인프라 모니터링, 기본 시스템 리소스 메트릭, 인프라 모니터링 없음 또는 End User Device 모니터링 중에서 선택할 수 있습니다.
 
+인프라 모드를 선택하면 Agent의 동작이 제어되지만, 조직이 제품에 등록되거나 구독이 변경되지는 않습니다. End User Device Monitoring 기능 및 액세스 요구 사항은 [End User Device Monitoring][32]을 참조하세요.
+
 ## 사용 가능한 모드 {#available-modes}
 
 Datadog Agent는 네 가지 인프라 모드를 지원합니다. 체크 표시({{< X >}})는 해당 모드에서 기능을 사용할 수 있음을 나타냅니다.
 
-| 기능 | [전체](#full) (기본값) | [기본](#basic) | [최종 사용자 장치](#end-user-device) | [없음](#none) |
+| 기능 | [Full](#full) (기본값) | [Basic](#basic) | [End User Device](#end-user-device) | [None](#none) |
 |------------|-------------------------|-----------------|-------------------------------------|---------------|
 | 시스템 리소스 메트릭 | {{< X >}} | {{< X >}} | {{< X >}} | |
 | 인프라 통합 | {{< X >}} (모두) | {{< X >}} ([제한된 세트](#basic)) | {{< X >}} | |
@@ -66,9 +70,11 @@ Datadog Agent는 네 가지 인프라 모드를 지원합니다. 체크 표시({
   - [WMI Check][14] (7.80+)
   - [사용자 지정 검사][15] (접두사: `custom_`)
 
+Basic 모드에서 vSphere, Proxmox 또는 Nutanix를 통해 호스트를 모니터링하려면 [가상화 통합을 위한 Basic 모드 구성](#configure-basic-mode-for-virtualization-integrations)을 참조하세요.
+
 ### 최종 사용자 장치 {#end-user-device}
 
-<div class="alert alert-info">최종 사용자 장치 모드는 미리 보기로 제공되고 있습니다. 구성 단계 및 액세스 요청에 대한 내용은 <a href="/infrastructure/end_user_device_monitoring/">End User Device Monitoring</a>을 참조하세요.</div>
+<div class="alert alert-info">최종 사용자 장치 모드는 미리 보기로 제공되고 있습니다. 제품 기능을 확인하고 액세스를 요청하려면 <a href="/infrastructure/end_user_device_monitoring/">End User Device Monitoring</a>을 참조하세요.</div>
 
 `end_user_device`
 : **최소 Datadog Agent 버전**: 7.76.2<br>
@@ -80,7 +86,7 @@ Datadog Agent는 네 가지 인프라 모드를 지원합니다. 체크 표시({
   - Windows Crash Detection
   - Network Path Monitoring
 
-: 전체 설명은 [주요 기능][18]을 참조하세요.
+: 전체 설명은 [주요 기능][18]을 참조하세요. 장치별 요구 사항 및 설치 지침은 [End User Device Monitoring 설정][33]을 참조하세요.
 
 ### 없음 {#none}
 
@@ -92,13 +98,15 @@ Datadog Agent는 네 가지 인프라 모드를 지원합니다. 체크 표시({
 
 ## Agent 인프라 모드 구성 {#configure-agent-infrastructure-mode}
 
+모니터링하려는 각 호스트에서 Agent의 인프라 모드를 설정합니다.
+
 ### 새 호스트 {#new-hosts}
 
 Agent를 처음 설치할 때 인프라 모드를 구성하려면 설치 스크립트가 호출되기 전에 `DD_INFRASTRUCTURE_MODE=<MODE>` 환경 변수를 설정하세요.
 
 {{< tabs >}}
 {{% tab "Linux" %}}
-다음 명령에서 `<API_KEY>`를 조직의 [Datadog API 키](https://app.datadoghq.com/organization-settings/api-keys)로, `<DD_SITE>`를 **로 바꾸고{{< region-param key="dd_site" >}}**, `<MODE>`를 `full`, `basic`, `end_user_device` 또는 `none`으로 바꾸세요.
+다음 명령에서 `<API_KEY>`를 조직의 [Datadog API 키](https://app.datadoghq.com/organization-settings/api-keys)로, `<DD_SITE>`를 **{{< region-param key="dd_site" >}}**로, `<MODE>`를 `full`, `basic`, `end_user_device` 또는 `none`으로 바꾸세요.
 
 ```shell
 DD_API_KEY="<API_KEY>" \
@@ -108,10 +116,10 @@ bash -c "$(curl -L https://install.datadoghq.com/scripts/install_script_agent7.s
 ```
 {{% /tab %}}
 {{% tab "Windows" %}}
-다음 명령에서 `<API_KEY>`를 조직의 [Datadog API 키](https://app.datadoghq.com/organization-settings/api-keys)로, `<DD_SITE>`를 **로 바꾸고{{< region-param key="dd_site" >}}**, `<MODE>`를 `full`, `basic`, `end_user_device` 또는 `none`으로 바꾸세요.
+다음 명령에서 `<API_KEY>`를 조직의 [Datadog API 키](https://app.datadoghq.com/organization-settings/api-keys)로, `<DD_SITE>`를 **{{< region-param key="dd_site" >}}**로, `<MODE>`를 `full`, `basic`, `end_user_device` 또는 `none`으로 바꾸세요.
 
 ```powershell
-$p = Start-Process -Wait -PassThru msiexec -ArgumentList '/qn /i "https://windows-agent.datadoghq.com/datadog-agent-7-latest.amd64.msi" /log C:\Windows\SystemTemp\install-datadog.log APIKEY="<API_KEY>" SITE="<DD_SITE>" DD_INFRASTRUCTRURE_MODE="<MODE>"'
+$p = Start-Process -Wait -PassThru msiexec -ArgumentList '/qn /i "https://windows-agent.datadoghq.com/datadog-agent-7-latest.amd64.msi" /log C:\Windows\SystemTemp\install-datadog.log APIKEY="<API_KEY>" SITE="<DD_SITE>" DD_INFRASTRUCTURE_MODE="<MODE>"'
 if ($p.ExitCode -ne 0) {
   Write-Host "msiexec failed with exit code $($p.ExitCode) please check the logs at C:\Windows\SystemTemp\install-datadog.log" -ForegroundColor Red
 }
@@ -123,7 +131,7 @@ if ($p.ExitCode -ne 0) {
 
 기존 호스트의 인프라 모드를 설정하려면 다음 단계를 따르세요.
 
-1. [Agent configuration file][23]을 열고 루트 수준에 `infrastructure_mode`를 추가합니다. `<MODE>`를 `full`, `basic`, `end_user_device` 또는 `none`으로 바꿉니다.
+1. [Agent 구성 파일][23]을 열고 루트 수준에 `infrastructure_mode`를 추가합니다. `<MODE>`를 `full`, `basic`, `end_user_device` 또는 `none`으로 바꿉니다.
 
     {{< code-block lang="yaml" filename="datadog.yaml" disable_copy="true"
       collapsible="true" >}}
@@ -132,11 +140,58 @@ infrastructure_mode: <MODE>
 
 2. [Datadog Agent 재시작][24].
 
+## 가상화 통합을 위한 Basic 모드 구성 {#configure-basic-mode-for-virtualization-integrations}
+
+Datadog Agent를 실행하지 않는 VM을 포함하여 검색된 호스트 및 VM을 Basic으로 보고하도록 가상화 통합 인스턴스에서 `infrastructure_mode: basic`을 설정합니다. 이 설정은 통합을 실행하는 호스트의 `datadog.yaml`에서 구성된 모드와는 별개입니다. Basic 모드의 Agent는 가상화 통합을 실행할 수 없으므로 해당 호스트의 Agent는 Full 모드를 사용해야 합니다.
+
+모니터링되는 VM이 Full 또는 Basic 모드에서 Datadog Agent를 실행하는 경우 가상화 통합의 모드보다 Agent의 모드가 우선합니다. 해당 Agent가 Basic 모드를 사용하도록 구성합니다. 다음 표는 모니터링되는 VM의 유효 모드를 보여줍니다.
+
+| 모니터링되는 VM의 Agent | VM의 유효 모드 |
+|---|---|
+| Agent 없음 또는 None 모드의 Agent | 통합의 모드 |
+| Basic 모드의 Agent | Basic |
+| Full 모드의 Agent | Full |
+
+아래 예시는 기존 통합 구성에서 추가하거나 업데이트할 필드를 보여줍니다. 통합 설정 지침의 인증 설정 및 기타 필수 옵션을 유지합니다. 구성을 업데이트한 후 통합을 실행 중인 [Agent를 다시 시작][24]합니다.
+
+### vSphere {#vsphere}
+
+vSphere 통합을 실행 중인 호스트에서 Agent 버전 7.74.0 이상을 사용합니다. [vSphere 통합 설정 지침][29]을 따르고 관련 인스턴스에서 `infrastructure_mode`를 `basic`으로 설정합니다.
+
+```yaml
+instances:
+  - host: <VCENTER_HOSTNAME>
+    infrastructure_mode: basic
+    # Retain the other required settings for this instance.
+```
+
+### Proxmox {#proxmox}
+
+Proxmox 통합을 실행 중인 호스트에서 Agent 버전 7.82.0 이상을 사용합니다. [Proxmox 통합 설정 지침][30]을 따르고 관련 인스턴스에서 `infrastructure_mode`를 `basic`으로 설정합니다.
+
+```yaml
+instances:
+  - proxmox_server: <PROXMOX_API_ENDPOINT>
+    infrastructure_mode: basic
+    # Retain the other required settings for this instance.
+```
+
+### Nutanix {#nutanix}
+
+Nutanix 통합을 실행 중인 호스트에서 Agent 버전 7.83.0 이상을 사용합니다. [Nutanix 통합 설정 지침][31]을 따르고 관련 인스턴스에서 `infrastructure_mode`를 `basic`으로 설정합니다.
+
+```yaml
+instances:
+  - pc_ip: <PRISM_CENTRAL_HOSTNAME>
+    infrastructure_mode: basic
+    # Retain the other required settings for this instance.
+```
+
 ## 인프라 모드 검증 {#verify-infrastructure-mode}
 
 호스트에 설정된 인프라 모드를 검증하려면 다음 단계를 따르세요.
 
-1. [Fleet Automation][22]으로 이동하여 {{< ui >}}View Agents{{< /ui >}} 탭을 클릭합니다.
+1. [Fleet Automation][22]으로 이동하여 {{< ui >}}View Agents{{< /ui >}} 탭을 선택합니다.
 1. {{< ui >}}Group by{{< /ui >}} 드롭다운에서 {{< ui >}}Infrastructure Mode{{< /ui >}}를 선택합니다.
 1. 모드 그룹을 클릭하여 확장하고 포함된 호스트를 조회합니다.
 1. 필요시 검색 창을 사용하여 특정 호스트 이름으로 필터링합니다(예: `hostname:worker1`).
@@ -175,3 +230,8 @@ infrastructure_mode: <MODE>
 [26]: /ko/integrations/cisco-sdwan/
 [27]: /ko/integrations/versa/
 [28]: /ko/integrations/snmp/
+[29]: /ko/integrations/vsphere/#setup
+[30]: /ko/integrations/proxmox/#setup
+[31]: /ko/integrations/nutanix/#setup
+[32]: /ko/infrastructure/end_user_device_monitoring/
+[33]: /ko/infrastructure/end_user_device_monitoring/setup/

@@ -51,7 +51,7 @@ further_reading:
     Database Monitoring
 - link: /byoc-apm/
   tag: Documentation
-  text: BYOC APM (Preview)
+  text: BYOC for APM (Preview)
 - link: https://app.datadoghq.com/release-notes?category=APM
   tag: Notes de version
   text: Découvrez les dernières versions de Datadog APM ! (Connexion à l'application
@@ -91,6 +91,7 @@ Découvrez comment la solution Datadog APM peut vous permettre de répondre à v
 | Surveillez l'état de santé et les performances des services individuels. | Utilisez les [pages de service][26] et les [pages de ressources][28] pour évaluer l'état de santé des services en analysant les métriques de performance, en suivant les déploiements et en identifiant les ressources problématiques. |
 | Corrélez les traces avec DBM, RUM, les logs, les tests Synthetic et les profils. | [Corrélez les données APM avec d'autres données de télémétrie][20] pour donner du contexte à vos données et obtenir une analyse plus complète. |
 | Contrôlez la manière dont les données circulent dans Datadog. | Utilisez les [contrôles d'ingestion][6] pour ajuster la configuration de l'ingestion et les taux d'échantillonnage par service et par ressource. Utilisez les [filtres de rétention][7] pour choisir les spans à conserver pendant 15 jours. |
+| Conservez les données de trace dans votre propre compte cloud. | Utilisez [BYOC for APM][31] (Preview) pour exécuter l'ingestion, le traitement et le stockage des spans dans votre propre compte cloud. Vous examinez les spans dans l'interface utilisateur Datadog APM. |
 
 ### Trace Explorer{#trace-explorer}
 
@@ -160,3 +161,4 @@ En cas de problème, vous pouvez consulter le guide [Dépannage d'APM][29].
 [28]: /fr/tracing/services/resource_page/
 [29]: /fr/tracing/troubleshooting/
 [30]: /fr/tracing/dynamic_instrumentation/
+[31]: /fr/byoc-apm/
