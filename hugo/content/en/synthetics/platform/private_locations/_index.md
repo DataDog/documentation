@@ -189,7 +189,7 @@ Launch your private location on:
 You can run the private location worker on Docker in two modes:
 
 - **Standard (single-container)**: Runs all worker processes in one container. Requires `sudo` inside the container and `NET_ADMIN` for `iptables` reserved IP blocking.
-- **Non-root (multi-container)**: Runs separate non-root containers with read-only root file systems, `--cap-drop ALL`, and `--security-opt no-new-privileges:true`. Does not use `sudo` or `NET_ADMIN`.
+- **Non-root (multi-container)**: Runs the long-running worker processes in separate non-root containers with read-only root file systems, `--cap-drop ALL`, and `--security-opt no-new-privileges:true`. Uses a one-shot root setup container with only the `CHOWN` capability for volume ownership. Does not use `sudo` or `NET_ADMIN`.
 
 #### Standard (single-container)
 
@@ -240,7 +240,7 @@ Run all the commands below from the same directory and in the same shell session
     )
     ```
 
-3. Prepare the shared volumes. The first command sets the volume owners. It runs as root with only the `CHOWN` capability and exits. The second copies the browser policies from the image. Run this step again before every start, including after an upgrade:
+3. Prepare the shared volumes. The first command sets the volume owners. It runs as root with only the `CHOWN` capability and exits. The second copies the browser policies from the image. Run this step again when containers are stopped and before you run steps 4 and 5, for example during an upgrade:
 
     ```shell
     docker run --rm --read-only --network none \
