@@ -1,16 +1,16 @@
 ---
 title: OpenTelemetry Compatibility Requirements
-description: Learn which App and API Protection capabilities DDOT SDKs support over OTLP in each OpenTelemetry setup.
+description: Learn which App and API Protection capabilities work with DDOT SDKs, and from which version.
 code_lang: opentelemetry
 type: multi-code-lang
 code_lang_weight: 95
 further_reading:
-- link: "/opentelemetry/compatibility/"
-  tag: "Documentation"
-  text: "Datadog and OpenTelemetry Compatibility"
 - link: "/opentelemetry/instrument/ddot_sdks/"
   tag: "Documentation"
   text: "DDOT SDKs"
+- link: "/opentelemetry/compatibility/"
+  tag: "Documentation"
+  text: "Datadog and OpenTelemetry Compatibility"
 - link: "/security/application_security/setup/compatibility/"
   tag: "Documentation"
   text: "App and API Protection Compatibility Requirements"
@@ -18,79 +18,40 @@ further_reading:
 
 ## Overview
 
-Datadog Distribution of OpenTelemetry (DDOT) SDKs support [App and API Protection][3] (AAP) capabilities over OpenTelemetry Protocol (OTLP) traces (`OTEL_TRACES_EXPORTER=otlp`). See [DDOT SDKs][1] for setup instructions and each language's [compatibility page][2] for framework and library support. Ruby and PHP do not export traces over OTLP.
+[App and API Protection][1] (AAP) works with [DDOT SDKs][2], Datadog's version of the OpenTelemetry SDKs, which are in Preview. DDOT SDKs send AAP data in OpenTelemetry Protocol (OTLP) traces, through an OpenTelemetry Collector, through the Datadog Agent, or directly to Datadog.
 
-## Datadog Agent for add-ons {#datadog-agent-add-ons}
+## Requirements
 
-- **Remote Configuration and Runtime Activation**: Rule updates, blocking lists, exclusions, and Runtime Activation require running the [Datadog Agent][4] alongside your Collector. Without it, only bundled or local static rules apply.
+- **Datadog trace semantics**: Set `DD_TRACE_OTEL_SEMANTICS_ENABLED=false` explicitly. The DDOT SDK setup instructions set this variable to `true`, but AAP doesn't fully support OpenTelemetry trace semantics yet. With `false`, all the traces of the service use Datadog attribute names. They are still exported over OTLP.
+- **Datadog Agent or DDOT Collector**: If your traces go through the Datadog Agent, the Agent's Collector, or the DDOT Collector, use version 7.87.0 or later.
+- **Remote Configuration**: To activate AAP from Datadog, or to manage rules, blocking, and exclusions remotely, also run the [Datadog Agent for the add-ons][3]. Without it, AAP uses the rules built into the SDK.
 
-## Agent's OTLP endpoint and Agent's Collector {#agents-collector}
+## Supported capabilities
 
-OTLP traces sent to the Datadog Agent OTLP endpoint or the Agent's Collector.
-
-| App and API Protection capability | Java | .NET | Node.js | Python | Go |
-| --- | --- | --- | --- | --- | --- |
-| HTTP Monitoring | 1.62.0 | 3.60.0 | 5.98.0 | 4.8.0 | Not supported |
-| Exploit Prevention | 1.62.0 | 3.60.0 | 5.98.0 | 4.8.0 | Not supported |
-| Exploit Prevention stack traces | 1.70.0 | 3.60.0 | 6.28.0 | 4.8.0 | Not supported |
-| API Security | 1.62.0 | 3.45.0 | 5.98.0 | 4.8.0 | 2.8.0 |
-| Account Takeover Protection | 1.62.0 | 3.45.0 | 5.98.0 | 4.8.0 | 2.8.0 |
-
-**Notes:**
-
-- **Java** (Exploit Prevention stack traces): Requires Datadog Agent 7.87.0 or later.
-- **.NET** (API Security, Account Takeover Protection): 3.41.0 (.NET 6 or later).
-- **.NET** (HTTP Monitoring, Exploit Prevention, Exploit Prevention stack traces): Requires Datadog Agent 7.87.0 or later.
-- **Node.js** (Exploit Prevention stack traces): Requires Datadog Agent 7.87.0 or later; supported also in ^5.139.0.
-- **Python** (HTTP Monitoring, Exploit Prevention, Exploit Prevention stack traces): Requires Datadog Agent 7.87.0 or later.
-
-## DDOT Collector and upstream OpenTelemetry Collector {#otel-collector}
-
-<span id="ddot-collector"></span><span id="upstream-otel-collector"></span>
-
-OTLP traces sent to the DDOT Collector or an upstream OpenTelemetry Collector using the Datadog Exporter.
+The following App and API Protection capabilities are supported with DDOT SDKs, from the specified SDK version:
 
 | App and API Protection capability | Java | .NET | Node.js | Python | Go |
 | --- | --- | --- | --- | --- | --- |
-| HTTP Monitoring | 1.62.0 | 3.60.0 (partial) | 5.98.0 | 4.8.0 (partial) | 2.8.0 (partial) |
-| Exploit Prevention | 1.62.0 | 3.60.0 (partial) | 5.98.0 | 4.8.0 (partial) | 2.8.0 (partial) |
-| Exploit Prevention stack traces | 1.70.0 (partial) | 3.60.0 (partial) | 6.28.0 (partial) | 4.8.0 (partial) | Not supported |
-| API Security | 1.62.0 | 3.45.0 | 5.98.0 | 4.8.0 | 2.8.0 |
-| Account Takeover Protection | 1.62.0 | 3.45.0 | 5.98.0 | 4.8.0 | 2.8.0 |
+| HTTP Monitoring | 1.68.0 | 3.60.0 | 6.0.0 or 5.110.0 | 4.17.0 | 2.12.0 (partial) |
+| Exploit Prevention | 1.68.0 | 3.60.0 | 6.0.0 or 5.110.0 | 4.17.0 | 2.12.0 (partial) |
+| API Security | 1.68.0 | 3.55.0 | 6.0.0 or 5.110.0 | 4.17.0 | 2.12.0 |
+| Account Takeover Protection | 1.68.0 | 3.55.0 | 6.0.0 or 5.110.0 | 4.17.0 | 2.12.0 |
 
-**Notes:**
+Ruby and PHP don't have a DDOT SDK. For the supported frameworks and libraries, see the [compatibility page of your language][4].
 
-- **Java** (Exploit Prevention stack traces): Requires DDOT Collector 7.87.0 or later (not yet supported in upstream OpenTelemetry Collector).
-- **.NET** (API Security, Account Takeover Protection): 3.41.0 (.NET 6 or later).
-- **.NET** (HTTP Monitoring, Exploit Prevention): Without the Datadog Agent for add-ons, or with DDOT Collector 7.87.0 or later (not yet supported in upstream OpenTelemetry Collector with the add-on Agent).
-- **.NET** (Exploit Prevention stack traces): Requires DDOT Collector 7.87.0 or later (not yet supported in upstream OpenTelemetry Collector).
-- **Node.js** (Exploit Prevention stack traces): Requires DDOT Collector 7.87.0 or later (not yet supported in upstream OpenTelemetry Collector); supported also in ^5.139.0.
-- **Python** (HTTP Monitoring, Exploit Prevention, Exploit Prevention stack traces): Requires DDOT Collector 7.87.0 or later (not yet supported in upstream OpenTelemetry Collector).
-- **Go** (HTTP Monitoring, Exploit Prevention): Without the Datadog Agent for add-ons.
+### Limitations
 
-## Direct OTLP ingest {#direct-otlp-ingest}
-
-OTLP traces sent directly to Datadog OTLP intake, or through a Collector using the OTLP HTTP exporter.
-
-| App and API Protection capability | Java | .NET | Node.js | Python | Go |
-| --- | --- | --- | --- | --- | --- |
-| HTTP Monitoring | 1.62.0 | 3.60.0 | 5.98.0 | 4.8.0 | 2.8.0 (partial) |
-| Exploit Prevention | 1.62.0 | 3.60.0 | 5.98.0 | 4.8.0 | 2.8.0 (partial) |
-| Exploit Prevention stack traces | 1.70.0 | 3.60.0 | 6.28.0 | 4.8.0 | Not supported |
-| API Security | 1.62.0 | 3.45.0 | 5.98.0 | 4.8.0 | 2.8.0 |
-| Account Takeover Protection | 1.62.0 | 3.45.0 | 5.98.0 | 4.8.0 | 2.8.0 |
-
-**Notes:**
-
-- **.NET** (API Security, Account Takeover Protection): 3.41.0 (.NET 6 or later).
-- **Node.js** (Exploit Prevention stack traces): Supported also in ^5.139.0.
-- **Go** (HTTP Monitoring, Exploit Prevention): Without the Datadog Agent for add-ons.
+- **Java** (Exploit Prevention): Stack traces require at least 1.70.0. With an upstream OpenTelemetry Collector, they also require the OTLP HTTP exporter.
+- **.NET, Python** (HTTP Monitoring, Exploit Prevention): With an upstream OpenTelemetry Collector, export traces to Datadog with the OTLP HTTP exporter. The Datadog Exporter doesn't support these capabilities yet.
+- **Node.js** (Exploit Prevention): Stack traces require at least 6.28.0 or 5.139.0. With an upstream OpenTelemetry Collector, they also require the OTLP HTTP exporter.
+- **Go** (HTTP Monitoring, Exploit Prevention): Only supported when the application doesn't use a Datadog Agent, including the Datadog Agent for the add-ons.
+- **Go** (Exploit Prevention): Stack traces aren't supported.
 
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /opentelemetry/instrument/ddot_sdks/
-[2]: /security/application_security/setup/compatibility/
-[3]: /security/application_security/
-[4]: /opentelemetry/compatibility/#ddot-sdk-setups
+[1]: /security/application_security/
+[2]: /opentelemetry/instrument/ddot_sdks/
+[3]: /opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons
+[4]: /security/application_security/setup/compatibility/

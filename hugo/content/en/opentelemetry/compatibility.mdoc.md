@@ -183,8 +183,7 @@ point the frontmatter at them, and update each row.
 ---
 - [App and API Protection][64] (AAP)
 -
-  {% if and(equals($otel_sdk, "datadog_sdk"), includes($otel_destination, ["agents_collector", "datadog_agent"])) %}{% x/ %}{% /if %}
-  {% if and(equals($otel_sdk, "ddot_sdk"), includes($otel_destination, ["ddot_collector", "upstream_otel_collector"])) %}{% tooltip contents="Support varies by language and capability. Remote Configuration requires running the Datadog Agent alongside the Collector." %}Partial{% /tooltip %}{% /if %}
+  {% if or(and(equals($otel_sdk, "ddot_sdk"), includes($otel_destination, ["ddot_collector", "upstream_otel_collector"])), and(equals($otel_sdk, "datadog_sdk"), includes($otel_destination, ["agents_collector", "datadog_agent"]))) %}{% x/ %}{% /if %}
 ---
 - [Code Security][48]
 -
@@ -251,7 +250,7 @@ Datadog recommends that you run the Datadog Agent with DDOT SDKs. Features marke
 - **Host data**: For [Cloud Network Monitoring][18], [Live Container Monitoring][19], [Live Processes][20], and [Universal Service Monitoring][21], the Datadog Agent collects data from the host.
 - **Database Monitoring**: DDOT SDKs provide SQL query-level monitoring in your traces, with no Datadog Agent. To monitor your database servers for [Database Monitoring][17], run the Datadog Agent. It can run on your database hosts instead of alongside your applications.
 - **Data Streams Monitoring**: For [Data Streams Monitoring][25], DDOT SDKs instrument the applications that produce and consume messages, and send Data Streams Monitoring data to the Datadog Agent. Run the Datadog Agent where your applications can reach it. Monitoring your message brokers with Datadog Agent integrations is optional.
-- **App and API Protection and Code Security**: [App and API Protection][64] and Runtime Code Analysis (IAST) of [Code Security][48] export telemetry in OTLP traces; support varies by language and destination. Rule updates, blocking lists, exclusions, and Runtime Activation require the Datadog Agent for Remote Configuration. Without the Datadog Agent, Software Composition Analysis (SCA) requires `DD_API_KEY` on workloads.
+- **App and API Protection and Code Security**: [App and API Protection][22] threat detection and exploit prevention with the rules built into the SDK, and the Runtime Code Analysis (IAST) of [Code Security][48], work without the Datadog Agent: their findings travel in the traces over OTLP. Features managed from Datadog, such as rule updates, blocking lists, exclusion filters, and turning on App and API Protection from the Datadog UI, use Remote Configuration and need the Datadog Agent. Without the Datadog Agent, Software Composition Analysis (SCA) needs `DD_API_KEY` set in each workload to send its dependency inventory. App and API Protection also requires `DD_TRACE_OTEL_SEMANTICS_ENABLED=false`. For the supported versions, see [OpenTelemetry Compatibility Requirements][64].
 {% /if %}
 
 ## API support
