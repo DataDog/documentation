@@ -45,7 +45,7 @@ To test a workflow step:
 1. Click {{< ui >}}Test{{< /ui >}} to test the action.
 1. When you're finished testing the step, click {{< ui >}}Use in configuration{{< /ui >}} to use your new configuration in the workflow, or close the screen to return to the workflow without saving your test configuration.
 
-Testing is not available for branching and logic actions. For JavaScript steps that use outputs from a previous step, see [Test expressions and functions][6].
+Testing is not available for branching and logic actions. For JavaScript steps that use outputs from a previous step, see the [Test expressions and functions][6] section of the JavaScript Expressions page.
 
 
 ## Debug a failed step
