@@ -38,7 +38,7 @@ To create a topology correlator:
 1. Under {{< ui >}}Define Correlator{{< /ui >}}, select one or more alert sources, then configure which alerts to evaluate:
 
    - {{< ui >}}That meet these conditions{{< /ui >}}: (Optional) Enter a query to include or exclude events, such as `env:prod` or `-env:qa`.
-   - {{< ui >}}Grouped by these tags{{< /ui >}}: Select a tag that connected nodes have in common, such as `env`. The correlator only groups alerts that share the same values for these tags. If you group by the tag that identifies the node, such as `service`, the correlator does not group alerts from different services together.
+   - {{< ui >}}Grouped by these tags{{< /ui >}}: Select one or more tags that connected nodes have in common, such as `env`. The correlator only groups alerts that share the same values for these tags. If you group by the tag that identifies the node, such as `service`, the correlator does not group alerts from different services together.
 
 1. Under {{< ui >}}Define Topology{{< /ui >}}, select a map, then configure how alerts are related:
 
@@ -47,7 +47,9 @@ To create a topology correlator:
 
 1. (Optional) Under {{< ui >}}Advanced Settings{{< /ui >}}, configure the following:
 
-   - {{< ui >}}Correlator Logic{{< /ui >}}: Set how long alerts and events can be added to the same work item. This window begins with the first alert, and later alerts do not extend it.
+   - {{< ui >}}Correlator Logic{{< /ui >}}:
+     - {{< ui >}}Deduplicate events for correlated alerts for{{< /ui >}}: Set how long the correlator can add alerts and events to the same work item. This window begins with the first alert, and later alerts do not extend it.
+     - {{< ui >}}Only use this Correlator for enrichment{{< /ui >}}: Enable this setting to use the correlator only to enrich [pattern-based correlators][1], without creating its own work items.
    - {{< ui >}}Organization{{< /ui >}}: Select the project that receives the work items, name the correlator, and customize the title, description, and tags of the work items it creates.
 
 1. Click {{< ui >}}Save & Activate{{< /ui >}}.
