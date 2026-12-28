@@ -22,7 +22,7 @@ further_reading:
 
 ## Requirements
 
-- **Datadog trace semantics**: Set `DD_TRACE_OTEL_SEMANTICS_ENABLED=false` explicitly. The DDOT SDK setup instructions set this variable to `true`, but AAP doesn't fully support OpenTelemetry trace semantics yet. With `false`, all the traces of the service use Datadog attribute names. They are still exported over OTLP.
+- **Datadog trace semantics**: Set `DD_TRACE_OTEL_SEMANTICS_ENABLED=false`, instead of the `true` value used in the DDOT SDK setup instructions. AAP doesn't fully support OpenTelemetry trace semantics yet. Your traces are still exported over OTLP, with Datadog attribute names.
 - **Datadog Agent or DDOT Collector**: If your traces go through the Datadog Agent, the Agent's Collector, or the DDOT Collector, use version 7.87.0 or later.
 - **Remote Configuration**: To activate AAP from Datadog, or to manage rules, blocking, and exclusions remotely, also run the [Datadog Agent for the add-ons][3]. Without it, AAP uses the rules built into the SDK.
 
