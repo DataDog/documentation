@@ -155,6 +155,7 @@ The following attributes are specific to each event type.
 | `view.action.count` | number | Count of all actions collected for this view. |
 | `view.loading_time` | number (nanoseconds) | Time until the view is ready and no network request or DOM mutation is occurring. |
 | `view.interaction_to_next_view_time` | number (nanoseconds) | Time between the last user interaction in the previous view and the start of this view. |
+| `view.network_settled_time` | number (nanoseconds) | Time it took for the view to fully load, including all relevant network calls initiated at the start of the view. Only available for iOS and Android applications. |
 
 #### UTM attributes
 
