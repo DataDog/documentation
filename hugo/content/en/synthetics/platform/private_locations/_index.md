@@ -449,7 +449,7 @@ Create a new Fargate task definition that matches the following. Replace each pa
 }
 ```
 
-**Note**: AWS Fargate does not support the `NET_ADMIN` capability. The private location still blocks reserved IPs for API tests. The block does not protect Chrome and Edge browser tests. To disable the block, set `enableDefaultBlockedIpRanges` to `false`.
+**Note**: AWS Fargate doesn't support the `NET_ADMIN` capability, so the worker can't apply `iptables` rules to block reserved IPs. The worker still filters network requests for API tests. In worker version 1.76.0 and later, Chrome and Edge browser tests are also protected against blocked IP ranges. Use version 1.77.0 or later to include the fix for proxy and loopback access. This protection is not equivalent to a kernel firewall.
 
 {{< /tab >}}
 
@@ -536,7 +536,7 @@ If you didn't save all the configuration in the secret manager, you can still pa
 }
 ```
 
-**Note**: AWS Fargate does not support the `NET_ADMIN` capability. The private location still blocks reserved IPs for API tests. The block does not protect Chrome and Edge browser tests. To disable the block, set `enableDefaultBlockedIpRanges` to `false`.
+**Note**: AWS Fargate doesn't support the `NET_ADMIN` capability, so the worker can't apply `iptables` rules to block reserved IPs. The worker still filters network requests for API tests. In worker version 1.76.0 and later, Chrome and Edge browser tests are also protected against blocked IP ranges. Use version 1.77.0 or later to include the fix for proxy and loopback access. This protection is not equivalent to a kernel firewall.
 
 [25]: https://docs.aws.amazon.com/AmazonECS/latest/developerguide/specifying-sensitive-data-tutorial.html
 
