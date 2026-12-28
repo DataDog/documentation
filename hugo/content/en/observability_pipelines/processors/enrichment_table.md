@@ -16,9 +16,6 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/observability-pipelines-servicenow-cmdb-enrichment"
   tag: "Blog"
   text: "Enrich logs with ServiceNow CMDB context before routing to any SIEM or logging tool"
-- link: "https://www.datadoghq.com/blog/observability-pipelines-crowdstrike-fdr/"
-  tag: "Blog"
-  text: "Route relevant CrowdStrike FDR data to your SIEM with Datadog Observability Pipelines"
 ---
 
 {{< product-availability >}}
