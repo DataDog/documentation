@@ -18,7 +18,7 @@ Setting the infrastructure mode to `none` is the recommended approach for hosts 
 For instructions, see the [Configure Agent infrastructure mode][5] section of the infrastructure modes page.
 
 
-## Disable Payloads
+## Disable payloads
 For Datadog Agent versions earlier than v7.77, disable metrics and events payloads to use the Datadog Agent for log collection only.
 
 <div class="alert alert-warning">Disabling payloads stops all metric submission from the host, including APM runtime metrics and custom metrics. If this host also sends APM data, follow the guidance for your APM plan:
