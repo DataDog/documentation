@@ -162,10 +162,6 @@ With `cargo nextest run --retries`, the second and later attempts of a test are 
 
 Under `cargo test`, tests marked `#[ignore]` are reported as skipped, with the reason when you give one. Under `cargo nextest run`, ignored tests are not executed by default and are not reported. When you filter tests, a test binary without a matching test reports nothing.
 
-### Code owners
-
-`dd-test-rs` reads your repository's `CODEOWNERS` file and attaches matching owners to test and suite events in the `test.codeowners` tag for test source files inside the repository.
-
 ### Build cache
 
 The first build with the wrapper recompiles the workspace crates, because Cargo includes the wrapper in its build fingerprint. Dependencies stay cached.
