@@ -11,6 +11,12 @@ further_reading:
 - link: "/account_management/api-app-keys/"
   tag: "Documentation"
   text: "API and application keys"
+- link: "/experiments/metric_property_breakouts/"
+  tag: "Documentation"
+  text: "Break Out Metrics by Property"
+- link: "https://github.com/DataDog/experiments-metric-sync-cli"
+  tag: "Source Code"
+  text: "Metric Sync CLI repository"
 ---
 
 ## Overview
@@ -218,19 +224,16 @@ When you omit `--idempotency-key`, the CLI generates a key. Locally, each comman
 
 ## Adopt existing metrics and sources {#manage-existing-metrics-with-yaml}
 
-The CLI does not export existing metrics to YAML. Create the YAML from the source and metric definitions, then store it in version control.
+To manage a source or metric created in Datadog with YAML, adopt it into Metric Sync. The CLI does not export existing definitions, so write the YAML yourself.
 
-To manage an existing manual source or metric with YAML:
+1. Add the object's full definition with a stable `sync_id`. Include every setting and source mapping you want to keep. Omitted fields can revert to defaults or remove mappings.
+2. Set `existing_id` to the object's Datadog UUID.
+3. Set `options.upgrade_mode: by_id` in every submitted file.
+4. Set `options.is_certified` explicitly. It defaults to `true` and applies to every object in the submission.
+5. Run `plan`, review the changes, then run `execute`.
+6. In Datadog, check the object IDs, settings, and certification.
 
-1. Include its full definition and assign a stable `sync_id`. See the [Sync tags and IDs](#sync-tags-and-ids) section.
-2. Set `existing_id` on that source or metric to its Datadog object UUID. This differs from the `sync_id` that you choose for YAML.
-3. Set `options.upgrade_mode: by_id` in every submitted file, then run `plan` and review the changes before `execute`.
-
-Adoption applies the YAML definition and assigns sync ownership to the existing object. Later syncs identify it by the same `sync_tag` and `sync_id`. Include the settings and source mappings you want to keep; omitted fields can use defaults or remove mappings.
-
-Adoption keeps the existing source and metric UUIDs, but applies every setting in the YAML, including `options.is_certified` (default `true`), even when the metric calculation is unchanged. Set this option explicitly. One value applies to every source and metric in the submission, so you cannot set a different certification state for each object.
-
-Adoption does not recompute existing experiment results. Review all definition settings before adopting objects used by running experiments. After execution, check the object IDs, settings, and certification in Datadog. After adoption, changing only `options.is_certified` does not update certification on an otherwise unchanged source or metric.
+Adoption keeps the object's UUID and assigns it to the sync tag. It does not recompute existing experiment results, so review the settings before you adopt objects that running experiments use. After adoption, changing only `options.is_certified` does not update certification on an otherwise unchanged object.
 
 ## Remove synced metrics
 
@@ -754,6 +757,10 @@ Use `metric-sync plan` to review breakout changes before `execute`. Planning doe
 | A sync is blocked. | Read the object details and blocked reasons in the console output. To save the API response, run `metric-sync result <METRIC_SYNC_ID> --log-file ./metric-sync.log`. Possible causes include experiment references, metrics outside the sync tag that reference a source, and adoption conflicts. |
 | An operation fails. | Run `metric-sync result <METRIC_SYNC_ID> --log-file ./metric-sync-result.log` to retrieve available errors and inspect the API response. Some server failures return no error details; keep the operation ID for support. |
 | Local validation passes, but `plan` rejects the YAML. | Local checks do not verify warehouse queries. Read the error details in the console output. To save the API response, run `metric-sync plan ./metrics --log-file ./metric-sync.log`. Use those details to correct the definition. |
+
+## Further reading
+
+{{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /experiments/guide/connecting_a_data_warehouse/
 [2]: /account_management/rbac/permissions/#product-analytics
