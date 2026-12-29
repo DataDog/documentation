@@ -35,7 +35,7 @@ further_reading:
 
 [Cloud SIEM's User Inventory][6] is a synced, normalized copy of your user directory inside Cloud SIEM. It lists every user that Cloud SIEM has synced from your identity sources, regardless of whether that user has any associated activity, signals, or risks. When you need to know who a user is, what their account looks like, and how it has changed, you can answer the question in Cloud SIEM instead of having to switch to your identity source.
 
-A person often has an identity in more than one identity source, such as an Okta identity and a Google Workspace identity. User Inventory links the identities that belong to the same person into one user, so each person appears once in the list.
+A person often has identities in more than one identity source, such as Okta and Google Workspace. User Inventory links the identities that belong to the same person into one user, so each person appears once in the list.
 
 With User Inventory, you can:
 
