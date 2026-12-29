@@ -216,6 +216,22 @@ Datadog uses the idempotency key to detect repeated submissions. When the key an
 
 When you omit `--idempotency-key`, the CLI generates a key. Locally, each command gets a new key. In CI, the key also depends on the run, such as the GitHub run ID and attempt number. Rerunning a job usually counts as a new submission. To retry the same submission, choose a key before you submit and set it explicitly.
 
+## Adopt existing metrics and sources {#manage-existing-metrics-with-yaml}
+
+The CLI does not export existing metrics to YAML. Create the YAML from the source and metric definitions, then store it in version control.
+
+To manage an existing manual source or metric with YAML:
+
+1. Include its full definition and assign a stable `sync_id`. See the [Sync tags and IDs](#sync-tags-and-ids) section.
+2. Set `existing_id` on that source or metric to its Datadog object UUID. This differs from the `sync_id` that you choose for YAML.
+3. Set `options.upgrade_mode: by_id` in every submitted file, then run `plan` and review the changes before `execute`.
+
+Adoption applies the YAML definition and assigns sync ownership to the existing object. Later syncs identify it by the same `sync_tag` and `sync_id`. Include the settings and source mappings you want to keep; omitted fields can use defaults or remove mappings.
+
+Adoption keeps the existing source and metric UUIDs, but applies every setting in the YAML, including `options.is_certified` (default `true`), even when the metric calculation is unchanged. Set this option explicitly. One value applies to every source and metric in the submission, so you cannot set a different certification state for each object.
+
+Adoption does not recompute existing experiment results. Review all definition settings before adopting objects used by running experiments. After execution, check the object IDs, settings, and certification in Datadog. After adoption, changing only `options.is_certified` does not update certification on an otherwise unchanged source or metric.
+
 ## Remove synced metrics
 
 Metric Sync owns the sources and metrics managed by a `sync_tag`. Deleting one of them in Datadog returns a `409` conflict error. To remove a synced object, delete its definition from your YAML files and submit the remaining definitions for the tag.
@@ -321,22 +337,6 @@ Changing a `sync_id` can delete the object with the old ID and create another in
 To delete synced sources and metrics, see the [Remove synced metrics](#remove-synced-metrics) section.
 
 All files in an operation must use the same `schema_version` and `sync_tag`. Their `options` must match after defaults are applied. For example, omitting `is_certified` is equivalent to setting it to `true`. Nonempty top-level `reference_url` and `warehouse_connection_id` values must also agree across files.
-
-### Manage existing metrics and sources with YAML {#manage-existing-metrics-with-yaml}
-
-The CLI does not export existing metrics to YAML. Create the YAML from the source and metric definitions, then store it in version control. For migrations, `existing_id` refers to an object already present in the target Datadog organization.
-
-To manage an existing manual source or metric with YAML:
-
-1. Include its full definition and assign a stable `sync_id`.
-2. Set `existing_id` on that source or metric to its Datadog object UUID. This differs from the `sync_id` that you choose for YAML.
-3. Set `options.upgrade_mode: by_id` in every submitted file, then run `plan` and review the changes before `execute`.
-
-Adoption applies the YAML definition and assigns sync ownership to the existing object. Later syncs identify it by the same `sync_tag` and `sync_id`. Include the settings and source mappings you want to keep; omitted fields can use defaults or remove mappings.
-
-Adoption keeps the existing source and metric UUIDs, but applies every setting in the YAML, including `options.is_certified` (default `true`), even when the metric calculation is unchanged. Set this option explicitly. One value applies to every source and metric in the submission, so you cannot set a different certification state for each object.
-
-Adoption does not recompute existing experiment results. Review all definition settings before adopting objects used by running experiments. After execution, check the object IDs, settings, and certification in Datadog. After adoption, changing only `options.is_certified` does not update certification on an otherwise unchanged source or metric.
 
 ### Top-level fields
 
