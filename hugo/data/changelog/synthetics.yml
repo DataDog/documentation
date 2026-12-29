@@ -200,3 +200,14 @@ entries:
       - UpdateBrowserTest
       - UpdateTest
     title: Add assertVideoPlaying as a new Synthetics browser step type
+  - change_type: modified
+    date: '2026-12-29'
+    link: https://github.com/DataDog/documentation/pull/43447
+    operations:
+      - CreateSyntheticsDowntime
+      - DeleteSyntheticsDowntime
+      - GetSyntheticsDowntime
+      - ListSyntheticsDowntimes
+      - UpdateSyntheticsDowntime
+    title: Align Synthetics downtime permissions with backend and add 
+      synthetics-downtime restriction policy type
