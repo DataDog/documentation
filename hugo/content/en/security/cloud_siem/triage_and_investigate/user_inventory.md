@@ -200,6 +200,8 @@ Linking, unlinking, and reviewing suggestions require the **SIEM Entities Admin*
 1. In the {{< ui >}}Person{{< /ui >}} field, search for and select the user to link.
 1. Click {{< ui >}}Link{{< /ui >}}.
 
+If the selected user has identities of their own, linking merges all of those identities into this user. To reverse a link, see [Unlink an identity](#unlink-an-identity).
+
 ### Unlink an identity
 
 1. In the {{< ui >}}Linked Identities{{< /ui >}} table, click the unlink icon on the identity's row.
