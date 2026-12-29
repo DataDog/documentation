@@ -10,6 +10,9 @@ further_reading:
 - link: /agent/guide/upgrade/
   tag: 가이드
   text: Datadog Agent 업그레이드
+- link: /cloud_cost_management/setup/agent_cloud_cost_only_mode/
+  tag: 설명서
+  text: Cloud Cost Only 모드에서 Agent를 사용하여 컨테이너 및 호스트 데이터 수집
 - link: https://www.datadoghq.com/blog/infrastructure-monitoring-basic/
   tag: 블로그
   text: Infrastructure Basic으로 워크로드 요구 사항에 맞춰 모니터링 수준 조정
@@ -17,23 +20,24 @@ title: Agent 인프라 모드 구성
 ---
 ## 개요 {#overview}
 
-인프라 모드는 Datadog Agent가 호스트에서 활성화하는 인프라 모니터링 기능을 결정합니다. 이 모드를 사용하여 Agent의 동작을 호스트의 역할에 맞추세요. 전체 인프라 모니터링, 기본 시스템 리소스 메트릭, 인프라 모니터링 없음 또는 End User Device 모니터링 중에서 선택할 수 있습니다.
+인프라 모드는 Datadog Agent가 호스트에서 활성화하는 인프라 모니터링 기능을 결정합니다. 전체 인프라 모니터링, 기본 시스템 리소스 메트릭, End User Device 모니터링, Cloud Cost Management 전용 또는 인프라 모니터링 없음 중에서 모드를 선택하여 Agent의 동작을 호스트의 역할에 맞춥니다.
 
 인프라 모드를 선택하면 Agent의 동작이 제어되지만, 조직이 제품에 등록되거나 구독이 변경되지는 않습니다. End User Device Monitoring 기능 및 액세스 요구 사항은 [End User Device Monitoring][32]을 참조하세요.
 
 ## 사용 가능한 모드 {#available-modes}
 
-Datadog Agent는 네 가지 인프라 모드를 지원합니다. 체크 표시({{< X >}})는 해당 모드에서 기능을 사용할 수 있음을 나타냅니다.
+Agent는 다섯 가지 인프라 모드를 지원합니다. 체크 표시({{< X >}})는 해당 모드에서 기능을 사용할 수 있음을 나타냅니다.
 
-| 기능 | [Full](#full) (기본값) | [Basic](#basic) | [End User Device](#end-user-device) | [None](#none) |
-|------------|-------------------------|-----------------|-------------------------------------|---------------|
-| 시스템 리소스 메트릭 | {{< X >}} | {{< X >}} | {{< X >}} | |
-| 인프라 통합 | {{< X >}} (모두) | {{< X >}} ([제한된 세트](#basic)) | {{< X >}} | |
-| Container Monitoring | {{< X >}} | | | |
-| Live Processes | {{< X >}} | | {{< X >}} | |
-| 사용자 지정 검사 및 로그 전용 통합 | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |
-| 사용자 지정 메트릭 | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |
-| 인프라 대시보드에 표시 | {{< X >}} | {{< X >}} | | |
+| 기능 | [Full](#full) (기본값) | [Basic](#basic) | [End User Device](#end-user-device) | [Cloud Cost Only](#cloud-cost-only) | [None](#none) |
+|------------|-------------------------|-----------------|-------------------------------------|-------------------------------------|---------------|
+| 시스템 리소스 메트릭 | {{< X >}} | {{< X >}} | {{< X >}} | Cloud Cost Management 전용 | |
+| 인프라 통합 | {{< X >}} (모두) | {{< X >}} ([제한된 세트](#basic)) | {{< X >}} | Cloud Cost Management 전용 | |
+| Container Monitoring | {{< X >}} | | | | |
+| Live Processes | {{< X >}} | | {{< X >}} | | |
+| 사용자 지정 검사 및 로그 전용 통합 | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |
+| 사용자 지정 메트릭 | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |
+| 컨테이너 및 영구 볼륨 비용 할당 | {{< X >}} | | | {{< X >}} | |
+| 인프라 대시보드에 표시 | {{< X >}} | {{< X >}} | | | |
 
 ### 전체 {#full}
 
@@ -88,10 +92,19 @@ Basic 모드에서 vSphere, Proxmox 또는 Nutanix를 통해 호스트를 모니
 
 : 전체 설명은 [주요 기능][18]을 참조하세요. 장치별 요구 사항 및 설치 지침은 [End User Device Monitoring 설정][33]을 참조하세요.
 
+### Cloud Cost Only {#cloud-cost-only}
+
+`cloud_cost_only`
+: **최소 Agent 버전**: 7.82.0 (Kubernetes의 경우 7.86.0 이상 권장)<br>
+**권장 대상**: Infrastructure 또는 Container Monitoring 없이 [Cloud Cost Management][34]를 사용하는 호스트 및 Kubernetes 클러스터<br>
+: Agent는 Cloud Cost Management가 컨테이너 비용 할당, 영구 볼륨 비용 할당 및 컴퓨팅 리소스 최적화 권장 사항을 위해 필요로 하는 데이터를 전송합니다. 이 모드의 Agent에서 수집된 메트릭은 Cloud Cost Management에서만 사용할 수 있으며, Metrics Explorer, 대시보드, 모니터 또는 인프라 뷰에는 표시되지 않습니다. 이 모드의 호스트와 컨테이너에는 Infrastructure 또는 Container Monitoring 비용이 청구되지 않습니다.
+: 커스텀 메트릭 및 [커스텀 체크][15]에 `custom_` 접두사가 붙으면 Full 모드와 동일하게 작동하며 커스텀 메트릭으로 청구됩니다.
+: Kubernetes에서는 노드 Agent, Cluster Agent 및 모든 Cluster Check Runner에서 모드를 설정합니다. 요구 사항, Kubernetes 구성 및 청구 관련 고려 사항은 [Cloud Cost Only 모드에서 Agent를 사용하여 컨테이너 및 호스트 데이터 수집][35]을 참조하세요.
+
 ### 없음 {#none}
 
 `none`
-: **최소 Datadog Agent 버전**: 7.77.0<br>
+: **최소 Agent 버전**: 7.77.0<br>
 **권장 대상**: [Log Management][19], [APM][20] 또는 [Error Tracking][21] 전용으로 구성된 호스트<br>
 : Agent는 인프라 메트릭을 수집하거나 인프라 통합을 실행하지 않습니다. 사용자 지정 메트릭, `custom_` 접두사가 붙은 [사용자 지정 검사][15], [journald][16] 또는 [Windows Event Log][17]와 같은 로그 전용 통합은 계속 사용할 수 있습니다.
 : `none` 모드의 호스트는 Agent가 Datadog으로 메타데이터를 계속 전송하기 때문에 [Fleet Automation][22]의 {{< ui >}}View Agents{{< /ui >}} 탭에 표시됩니다. 그러나 이러한 호스트는 인프라 대시보드나 인프라 메트릭에 의존하는 쿼리에는 표시되지 않습니다.
@@ -106,7 +119,7 @@ Agent를 처음 설치할 때 인프라 모드를 구성하려면 설치 스크�
 
 {{< tabs >}}
 {{% tab "Linux" %}}
-다음 명령에서 `<API_KEY>`를 조직의 [Datadog API 키](https://app.datadoghq.com/organization-settings/api-keys)로, `<DD_SITE>`를 **{{< region-param key="dd_site" >}}**로, `<MODE>`를 `full`, `basic`, `end_user_device` 또는 `none`으로 바꾸세요.
+다음 명령에서 `<API_KEY>`를 조직의 [Datadog API 키](https://app.datadoghq.com/organization-settings/api-keys)로, `<DD_SITE>`를 **{{< region-param key="dd_site" >}}**, 그리고 `<MODE>`를 `full`, `basic`, `end_user_device`, `cloud_cost_only` 또는 `none`으로 바꿉니다:
 
 ```shell
 DD_API_KEY="<API_KEY>" \
@@ -116,7 +129,7 @@ bash -c "$(curl -L https://install.datadoghq.com/scripts/install_script_agent7.s
 ```
 {{% /tab %}}
 {{% tab "Windows" %}}
-다음 명령에서 `<API_KEY>`를 조직의 [Datadog API 키](https://app.datadoghq.com/organization-settings/api-keys)로, `<DD_SITE>`를 **{{< region-param key="dd_site" >}}**로, `<MODE>`를 `full`, `basic`, `end_user_device` 또는 `none`으로 바꾸세요.
+다음 명령에서 `<API_KEY>`를 조직의 [Datadog API 키](https://app.datadoghq.com/organization-settings/api-keys)로, `<DD_SITE>`를 **{{< region-param key="dd_site" >}}**, 그리고 `<MODE>`를 `full`, `basic`, `end_user_device`, `cloud_cost_only` 또는 `none`으로 바꿉니다:
 
 ```powershell
 $p = Start-Process -Wait -PassThru msiexec -ArgumentList '/qn /i "https://windows-agent.datadoghq.com/datadog-agent-7-latest.amd64.msi" /log C:\Windows\SystemTemp\install-datadog.log APIKEY="<API_KEY>" SITE="<DD_SITE>" DD_INFRASTRUCTURE_MODE="<MODE>"'
@@ -131,7 +144,7 @@ if ($p.ExitCode -ne 0) {
 
 기존 호스트의 인프라 모드를 설정하려면 다음 단계를 따르세요.
 
-1. [Agent 구성 파일][23]을 열고 루트 수준에 `infrastructure_mode`를 추가합니다. `<MODE>`를 `full`, `basic`, `end_user_device` 또는 `none`으로 바꿉니다.
+1. [Agent 구성 파일][23]을 열고 루트 수준에 `infrastructure_mode`를 추가합니다. `<MODE>`를 `full`, `basic`, `end_user_device`, `cloud_cost_only` 또는 `none`으로 바꿉니다.
 
     {{< code-block lang="yaml" filename="datadog.yaml" disable_copy="true"
       collapsible="true" >}}
@@ -235,3 +248,5 @@ instances:
 [31]: /ko/integrations/nutanix/#setup
 [32]: /ko/infrastructure/end_user_device_monitoring/
 [33]: /ko/infrastructure/end_user_device_monitoring/setup/
+[34]: /ko/cloud_cost_management/
+[35]: /ko/cloud_cost_management/setup/agent_cloud_cost_only_mode/

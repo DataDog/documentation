@@ -7,9 +7,9 @@ content_filters:
     label: "SDK"
 -->
 
-## 개요 {% #overview %}
+##  개요 {% #overview %}
 
-Session Replay는 모든 규모의 조직이 민감한 데이터나 개인정보를 노출하지 않도록 하는 데 도움이 되는 개인정보 보호 제어 기능을 제공합니다. 데이터는 Datadog이 관리하는 클라우드 인스턴스에 저장되며 저장 시 암호화됩니다.
+Session Replay는 모든 규모의 조직이 민감한 데이터나 개인정보를 노출하지 않도록 돕는 개인정보 보호 제어 기능을 제공합니다. 데이터는 Datadog이 관리하는 클라우드 인스턴스에 저장되며 저장 시 암호화됩니다.
 
 Session Replay의 기본 개인정보 보호 옵션은 최종 사용자의 개인정보를 보호하고 조직의 민감한 정보가 수집되지 않도록 합니다.
 
@@ -23,19 +23,19 @@ Electron용 Session Replay를 활성화하면 렌더러 프로세스에서 기�
 Mobile Session Replay를 활성화하면 RUM Mobile SDK를 통해 기록되는 민감한 요소를 자동으로 마스킹할 수 있습니다. 데이터가 마스킹되면 해당 데이터는 Datadog SDK에 의해 원래 형태로 수집되지 않으므로 백엔드로 전송되지 않습니다.
 {% /if %}
 
-**참고**: Session Replay 마스킹은 영구적이며 나중에 되돌릴 수 없습니다. 이는 수집 시 일치하는 값을 난독화하지만 `Data Scanner Unmask` 권한이 있는 사용자가 원래 값을 조회할 수 있는 [Sensitive Data Scanner masking][5]과는 다릅니다.
+**참고**: Session Replay 마스킹은 영구적이며 나중에 되돌릴 수 없습니다. 이는 수집 시 일치하는 값을 난독화하지만 `Data Scanner Unmask` 권한이 있는 사용자가 원래 값을 조회할 수 있는 [Sensitive Data Scanner masking][5]와는 다릅니다.
 
 <!-- Browser -->
 {% if equals($platform, "browser") %}
 ## 구성 {% #configuration %}
 
 {% alert level="danger" %}
-SDK v3.6.0 이상에서는 `defaultPrivacyLevel` 및 `mask-user-input` 기능을 사용할 수 있습니다.
+SDK v3.6.0 이상에서 `defaultPrivacyLevel` 및 `mask-user-input`을 사용할 수 있습니다.
 {% /alert %}
 
-개인정보 보호 설정을 활성화하려면 JavaScript 구성에서 `defaultPrivacyLevel` 값을 `mask`, `mask-user-input` 또는 `allow`로 설정합니다.
+개인정보 보호 설정을 활성화하려면 JavaScript 구성에서 `defaultPrivacyLevel` 값을 `mask`, `mask-user-input` 또는 `allow` 중 하나로 설정합니다.
 
-**참고**: Session Replay를 활성화할 때 개인정보 보호 설정을 지정하지 않으면 기본적으로 `mask` 설정이 활성화됩니다.
+**참고**: Session Replay를 활성화할 때 개인정보 보호 설정을 지정하지 않으면 `mask-user-input` 설정이 기본적으로 활성화됩니다.
 
 ```javascript
 import { datadogRum } from '@datadog/browser-rum';
@@ -60,21 +60,21 @@ datadogRum.init({
 
 ### 마스크 모드 {% #mask-mode %}
 
-`defaultPrivacyLevel` 값을 `mask` 모드로 설정하면 모든 HTML 텍스트, 사용자 입력, 이미지, 캔버스 콘텐츠, 링크 및 [`data-*` 속성][3]을 마스킹합니다. 애플리케이션의 텍스트는 `X`로 대체되어 페이지가 와이어프레임으로 렌더링됩니다.
+`defaultPrivacyLevel` 값을 `mask` 모드로 설정하면 모든 HTML 텍스트, 사용자 입력, 이미지, 캔버스 콘텐츠, 링크 및 [`data-*` 속성][3]이 마스킹됩니다. 애플리케이션의 텍스트는 `X`로 대체되어 페이지가 와이어프레임으로 렌더링됩니다.
 
 {% img src="real_user_monitoring/session_replay/browser-privacy-mask-all.png" alt="마스크 모드" style="width:100%;" /%}
 
 **참고**: 마스킹된 데이터는 Datadog 서버에 저장되지 않습니다.
 
-### 사용자 입력 마스킹 모드 {% #mask-user-input-mode %}
+### 사용자 입력 마스크 모드 {% #mask-user-input-mode %}
 
 입력, 텍스트 영역, 체크박스 값과 같은 대부분의 양식 필드를 마스킹하는 동시에 다른 모든 텍스트는 그대로 기록합니다. 입력값은 별표 세 개(`***`)로 대체되며 텍스트 영역은 공백을 유지하는 `x` 문자로 난독화됩니다.
 
-{% img src="real_user_monitoring/session_replay/browser-privacy-mask-input.png" alt="사용자 입력 마스킹 모드" style="width:100%;" /%}
+{% img src="real_user_monitoring/session_replay/browser-privacy-mask-input.png" alt="사용자 입력 마스크 모드" style="width:100%;" /%}
 
 ### 허용 모드 {% #allow-mode %}
 
-모든 내용을 마스킹하지 않고 기록합니다.
+모든 내용을 마스크 처리하지 않고 기록합니다.
 
 {% img src="real_user_monitoring/session_replay/browser-privacy-allow-all.png" alt="허용 모드" style="width:100%;" /%}
 
@@ -82,7 +82,7 @@ datadogRum.init({
 
 ### HTML 요소 재정의 {% #override-an-html-element %}
 
-애플리케이션 전체의 기본값을 설정하고 다음 두 가지 방법 중 하나를 사용하여 개별 HTML 요소의 개인정보 보호 수준에 태그를 지정할 수 있습니다.
+애플리케이션 전체의 기본값을 설정하고 다음 두 가지 방법 중 하나로 개별 HTML 요소에 개인정보 보호 수준의 태그를 지정할 수 있습니다.
 
 1. `data-dd-privacy="allow" | "mask" | "hidden" | "mask-user-input"`와 같은 HTML 속성 또는
 2. `class="dd-privacy-allow" | "dd-privacy-mask-user-input" | "dd-privacy-mask" | "dd-privacy-hidden"`와 같은 HTML 클래스 이름.
@@ -100,21 +100,21 @@ datadogRum.init({
 
 장바구니의 금액은 별표로 대체됩니다.
 
-{% img src="real_user_monitoring/session_replay/example-mask.png" alt="마스크 모드가 금액을 난독화하는 예시" style="width:70%;" /%}
+{% img src="real_user_monitoring/session_replay/example-mask.png" alt="금액을 난독화하는 마스크 모드 예시" style="width:70%;" /%}
 
 ## 개인정보 보호 제한 사항{% #privacy-restrictions %}
 
-최종 사용자의 개인정보를 보호하기 위해 개인정보 보호 설정과 관계없이 다음 HTML 요소는 **항상 마스킹됩니다**.
-- `password`, `email` 및 `tel` 유형의 입력 요소
+최종 사용자의 개인정보를 보호하기 위해 개인정보 보호 설정과 관계없이 다음 HTML 요소는 **항상 마스크 처리됩니다**.
+- 유형이 `password`, `email` 및 `tel`인 입력 요소
 - 신용카드 번호, 만료일 및 보안 코드와 같은 `autocomplete` 속성이 있는 요소
 
 ## 고급 개인정보 보호 옵션 {% #advanced-privacy-options %}
 
-### 요소 완전히 숨기기{% #completely-hide-an-element %}
+### 요소 완전히 숨기기 {% #completely-hide-an-element %}
 
-`hidden`는 텍스트를 가리는 대신 특정 요소를 완전히 숨기는 고급 개인정보 보호 설정입니다.
+`hidden` 설정은 텍스트를 난독화하는 대신 특정 요소를 완전히 숨기는 고급 개인정보 보호 설정입니다.
 
-민감한 필드에 표시되는 요소의 수가 우려되는 경우, 특정 요소에 대해 `hidden`를 활성화하세요. 이러한 HTML 요소는 기록 시점에 회색 블록으로 대체됩니다.
+민감한 필드에 표시되는 요소의 수가 우려되는 경우, 특정 요소에 대해 `hidden` 설정을 활성화하세요. 이러한 HTML 요소는 기록 시점에 회색 블록으로 대체됩니다.
 
 이 예시 리플레이 세션에서는 Datadog 탐색의 사용자 이름이 난독화되어 있습니다.
 
@@ -122,18 +122,18 @@ datadogRum.init({
 
 ### 액션 이름 재정의 {% #override-the-action-name %}
 
-기본 액션 이름을 가리고 개별 액션에 대한 명명 규칙을 업데이트하려면 개별 액션 이름에 대한 재정의를 설정하세요.
+기본 액션 이름을 가리고 개별 액션의 명명 규칙을 업데이트하려면 개별 액션 이름에 대한 재정의를 설정합니다.
 
-특정 HTML 요소의 이름을 더 일반적인 이름으로 재정의하여 기본 액션 이름을 변경할 수 있습니다. 기본적으로 Datadog은 사용자 지정 재정의 이름을 표시합니다.
+특정 HTML 요소의 이름을 더 일반적인 이름으로 재정의하여 기본 액션 이름을 바꿀 수 있습니다. 기본적으로 Datadog은 사용자 지정 재정의 이름을 표시합니다.
 
-예를 들어, 다음 이름을 `<div data-dd-action-name="Address" > → Action: "Click on Address"`로 재정의하세요.
+예를 들어 다음 이름을 `<div data-dd-action-name="Address" > → Action: "Click on Address"` 값으로 재정의합니다.
 
-기본 액션 이름을 재정의하는 추가적인 사용 사례로는 RUM 탐색기에서 민감한 데이터를 마스킹하고 사용자 지정 명명 규칙으로 분석 및 검색을 간소화하는 것이 있습니다.
+기본 액션 이름을 재정의하는 추가 사용 사례로는 RUM Explorer에서 민감한 데이터를 마스킹하고 사용자 지정 명명 규칙으로 분석 및 검색을 간소화하는 것이 있습니다.
 
 ### 액션 이름 마스킹 {% #mask-action-names %}
 기본적으로 모든 액션 이름을 마스킹하려면 `enablePrivacyForActionName` 옵션과 함께 `mask` 개인정보 보호 설정을 사용할 수 있습니다. 이 작업은 재정의되지 않은 모든 액션 이름을 자동으로 `Masked Element` 플레이스홀더로 대체합니다. 이 설정은 기존 [HTML 재정의 속성](#override-an-html-element)과도 호환되도록 설계되었습니다.
 
-유용한 액션 이름과 Session Replay 텍스트는 유지하면서 민감한 데이터만 마스킹하려면 [개인정보 보호 플러그인][6]을 사용하세요. 이 플러그인은 빌드 시점에 안전한 정적 문자열의 허용 목록을 생성합니다. `mask-unless-allowlisted` 개인정보 보호 수준을 사용하면 SDK는 허용 목록과 일치하는 텍스트만 표시합니다.
+유용한 액션 이름과 Session Replay 텍스트를 계속 표시하면서 민감한 데이터만 마스킹하려면 [개인정보 보호 플러그인][6]을 사용하세요. 이 플러그인은 빌드 시점에 안전한 정적 문자열의 허용 목록을 생성합니다. `mask-unless-allowlisted` 개인정보 보호 수준을 사용하면 SDK는 허용 목록과 일치하는 텍스트만 표시합니다.
 
 {% alert level="info" %}
 Datadog은 RUM 및 Session Replay에 더 많은 개인정보 보호 기능을 추가하기 위해 노력하고 있습니다. 추가되었으면 하는 기능이 있으신가요? [Datadog 지원팀][4]에 문의하세요.
@@ -145,7 +145,7 @@ Datadog은 RUM 및 Session Replay에 더 많은 개인정보 보호 기능을 �
 {% if equals($platform, "electron") %}
 ## 구성 {% #configuration-1 %}
 
-개인정보 보호 설정을 활성화하려면 메인 프로세스의 `init` 호출에서 `defaultPrivacyLevel` 값을 `mask`, `mask-user-input` 또는 `allow`로 설정합니다. 개인정보 보호 설정이 지정되지 않은 경우, `mask` 설정이 기본적으로 활성화됩니다.
+개인정보 보호 설정을 활성화하려면 메인 프로세스의 `init` 호출에서 `defaultPrivacyLevel` 값을 `mask`, `mask-user-input` 또는 `allow` 중 하나로 설정합니다. 개인정보 보호 설정을 지정하지 않으면 `mask` 설정이 기본적으로 활성화됩니다.
 
 ```typescript
 await init({
@@ -155,9 +155,9 @@ await init({
 });
 ```
 
-SDK는 메인 프로세스의 `defaultPrivacyLevel` 설정을 각 렌더러의 레코더에 적용하므로 마스킹이 종단 간에 적용됩니다. 렌더러의 `datadogRum.init` 호출에서 설정한 `defaultPrivacyLevel` 설정은 무시됩니다.
+SDK는 메인 프로세스에 설정된 `defaultPrivacyLevel` 값을 각 렌더러의 레코더에 적용합니다. 렌더러 `datadogRum.init` 호출에서 설정한 `defaultPrivacyLevel` 값이 메인 프로세스 값보다 우선합니다.
 
-렌더러는 브라우저 SDK에 의해 기록됩니다. 각 개인정보 보호 수준에서 마스킹되는 항목, HTML 요소 재정의, 항상 마스킹되는 요소에 대한 자세한 내용은 [브라우저 개인정보 보호 옵션][1]을 참조하세요.
+렌더러는 브라우저 SDK에 의해 기록됩니다. 각 개인정보 보호 수준이 무엇을 마스킹하는지, HTML 요소 재정의, 그리고 항상 마스킹되는 요소에 대해서는 [브라우저 개인정보 보호 옵션][1]을 참조하세요.
 {% /if %}
 <!-- end Electron -->
 
@@ -171,7 +171,7 @@ SDK는 메인 프로세스의 `defaultPrivacyLevel` 설정을 각 렌더러의 �
 
 기본적으로 `mask_all` 설정은 모든 데이터에 대해 활성화되어 있습니다. 이 설정이 활성화되면 아래와 같이 화면의 모든 텍스트 및 입력 콘텐츠가 마스킹됩니다.
 
-{% img src="real_user_monitoring/session_replay/mobile/masking-mode-mask-all-2.png" alt="`mask` 활성화 시 애플리케이션 화면의 모습." style="width:50%;" /%}
+{% img src="real_user_monitoring/session_replay/mobile/masking-mode-mask-all-2.png" alt="`mask` 설정을 활성화했을 때 애플리케이션 화면의 예시" style="width:50%;" /%}
 
 #### 민감한 입력 마스킹{% #mask-sensitive-inputs %}
 
@@ -1497,39 +1497,39 @@ const App = () => {
 
 ### WebView 관련 참고 사항{% #notes-on-webviews %}
 
-- `hidden` 및 `touch` 옵션을 제외한 개인정보 보호 재정의는 WebView에서 지원되지 않습니다. [브라우저 SDK 개인정보 보호 설정][1]을 사용하여 주로 개인정보를 관리할 수 있습니다.
-- WebView에 `hidden` 표시가 지정되면 리플레이에서 플레이스홀더로 대체됩니다. 하지만 WebView 자체는 계속해서 데이터를 수집하고 전송합니다. 이를 방지하려면 더 세밀한 제어가 가능한 [브라우저 SDK 개인정보 보호 설정][1]을 사용하여 WebView 개인정보를 관리하는 것이 좋습니다.
+- `hidden` 및 `touch` 옵션을 제외한 개인정보 보호 재정의는 WebView에서 지원되지 않습니다. 주로 [브라우저 SDK 개인정보 보호 설정][1]을 사용하여 개인정보를 관리할 수 있습니다.
+- WebView가 `hidden`로 표시되면 리플레이에서 플레이스홀더로 대체됩니다. 하지만 WebView 자체는 계속해서 데이터를 수집하고 전송합니다. 이를 방지하려면 더 세밀한 제어가 가능한 [브라우저 SDK 개인정보 보호 설정][1]을 사용하여 WebView 개인정보를 관리하세요.
 {% /if %}
 <!-- end Privacy overrides (not supported in .NET MAUI) -->
 
-## 데이터 마스킹 방식과 마스킹 대상 {% #how-and-what-data-is-masked %}
+## 어떤 데이터가 어떻게 마스킹되는가 {% #how-and-what-data-is-masked %}
 
 이 섹션에서는 Datadog 레코더가 데이터 유형에 따라 마스킹을 처리하는 방법과 해당 데이터가 정의되는 방식을 설명합니다.
 
 ### 텍스트 마스킹 전략 {% #text-masking-strategies %}
 
-개인정보 보호 설정 구성 방식, 텍스트 유형, 데이터 민감도에 따라 Datadog의 마스킹 규칙은 서로 다른 텍스트 필드 유형에 서로 다른 전략을 적용합니다.
+개인정보 보호 설정 구성 방식, 텍스트 유형, 데이터 민감도에 따라 Datadog의 마스킹 규칙은 서로 다른 유형의 텍스트 필드에 서로 다른 전략을 적용합니다.
 
 | 텍스트 마스킹 전략 | 설명 | 예시 |
 |-----------------------|-------------|---------|
-| 마스크 없음 | 세션 리플레이에서 텍스트가 그대로 표시됨 | `"Hello world"` → `"Hello world"` |
-| 공백 유지 마스크 | 표시되는 각 문자가 소문자 'x'로 대체됨 | `"Hello world"` → `"xxxxx xxxxx"` |
-| 고정 길이 마스크 | 전체 텍스트 필드가 3개의 별표(***)로 대체됨 | `"Hello world"` → `"***"`
+| 마스킹 없음 | 세션 리플레이에서 텍스트가 그대로 표시됨 | `"Hello world"` → `"Hello world"` |
+| 공백 유지 마스킹 | 표시되는 각 문자가 소문자 'x'로 대체됨 | `"Hello world"` → `"xxxxx xxxxx"` |
+| 고정 길이 마스킹 | 전체 텍스트 필드가 별표 세 개(***)로 대체됨 | `"Hello world"` → `"***"`
 
-위의 텍스트 전략을 고려할 때, 구성에서 `mask`의 기본 개인정보 보호 규칙을 재정의하려는 경우 몇 가지 다른 옵션이 있습니다.
+위의 텍스트 전략을 고려할 때, 구성에서 `mask`의 기본 개인정보 보호 규칙을 재정의하려는 경우 몇 가지 다른 옵션을 사용할 수 있습니다.
 
-다음 차트는 설정에서 지정한 규칙에 따라 Datadog가 아래 텍스트 유형에 서로 다른 텍스트 마스킹 전략을 적용하는 방식을 보여줍니다.
+다음 차트는 구성에서 설정한 규칙에 따라 Datadog이 아래 텍스트 유형에 서로 다른 텍스트 마스킹 전략을 적용하는 방식을 보여줍니다.
 
 | 유형 | 모두 허용 | 모두 마스킹 | 사용자 입력 마스킹 |
 |------|-------------|------------|-------------------|
-| [민감한 텍스트](#sensitive-text) | 고정 길이 마스크 | 고정 길이 마스크 | 고정 길이 마스크 |
-| [입력 및 옵션 텍스트](#input-and-option-text) | 마스크 없음 | 고정 길이 마스크 | 고정 길이 마스크 |
-| [정적 텍스트](#static-text) | 마스크 없음 | 공백 유지 마스크 | 마스크 없음 |
-| [힌트 텍스트](#hint-text) | 마스크 없음 | 고정 길이 마스크 | 마스크 없음 |
+| [민감한 텍스트](#sensitive-text) | 고정 길이 마스킹 | 고정 길이 마스킹 | 고정 길이 마스킹 |
+| [입력 및 옵션 텍스트](#input-and-option-text) | 마스킹 없음 | 고정 길이 마스킹 | 고정 길이 마스킹 |
+| [정적 텍스트](#static-text) | 마스킹 없음 | 공백 유지 마스킹 | 마스킹 없음 |
+| [힌트 텍스트](#hint-text) | 마스킹 없음 | 고정 길이 마스킹 | 마스킹 없음 |
 
 ### 텍스트 마스킹 정의 {% #text-masking-definitions %}
 
-아래에서 Datadog 레코더가 각 텍스트 유형을 처리하는 방법을 확인하세요.
+Datadog 레코더가 각 텍스트 유형을 처리하는 방법은 아래 설명을 참조하세요.
 
 #### 민감한 텍스트 {% #sensitive-text %}
 민감한 텍스트에는 플랫폼별 방식으로 표시된 비밀번호, 이메일, 전화번호가 포함되며,
@@ -1537,7 +1537,7 @@ const App = () => {
 
 <!-- Android -->
 {% if equals($platform, "android") %}
-민감한 텍스트는 다음에서 감지될 수 있습니다.
+민감한 텍스트는 다음에서 감지될 수 있습니다:
 
 - 텍스트 편집
 - 주소 정보
@@ -1545,7 +1545,7 @@ const App = () => {
 
 <!-- iOS -->
 {% if equals($platform, "ios") %}
-민감한 텍스트는 다음에서 감지될 수 있습니다.
+민감한 텍스트는 다음에서 감지될 수 있습니다:
 
 - 텍스트 필드
 - 텍스트 뷰
@@ -1556,7 +1556,7 @@ const App = () => {
 
 <!-- React Native -->
 {% if equals($platform, "react_native") %}
-민감한 텍스트는 다음에서 감지될 수 있습니다.
+민감한 텍스트는 다음에서 감지될 수 있습니다:
 
 - 텍스트 필드 (iOS)
 - 텍스트 뷰 (iOS)
@@ -1569,7 +1569,7 @@ const App = () => {
 
 <!-- Kotlin Multiplatform -->
 {% if equals($platform, "kotlin_multiplatform") %}
-민감한 텍스트는 다음에서 감지될 수 있습니다.
+민감한 텍스트는 다음에서 감지될 수 있습니다:
 
 - 텍스트 필드 (iOS)
 - 텍스트 뷰 (iOS)
@@ -1585,7 +1585,7 @@ const App = () => {
 민감한 텍스트는 `EditableText` 위젯의 `obscureText` 및 `keyboardType` 멤버를 확인하여 감지되며,
 이는 대부분의 `TextField` 유사 위젯에서 제공됩니다.
 
-다음 `TextInputType`은 민감한 것으로 간주됩니다:
+다음 `TextInputType` 항목은 민감한 것으로 간주됩니다:
 
 - `TextInputType.name`
 - `TextInputType.phone`
@@ -1600,7 +1600,7 @@ const App = () => {
 
 입력 및 옵션 텍스트는 사용자가 키보드나 기타 텍스트 입력 장치를 사용하여 입력한 텍스트 또는 선택 요소의 사용자 지정(비일반) 값입니다.
 
-여기에는 다음이 포함됩니다.
+여기에는 다음이 포함됩니다:
 
 <!-- iOS -->
 {% if equals($platform, "ios") %}
@@ -1640,7 +1640,7 @@ const App = () => {
   - 드롭다운 목록(Android)
 - 주요 제외 항목:
   - 텍스트 필드, 텍스트 뷰 및 텍스트 편집의 플레이스홀더(힌트) 텍스트(사용자가 입력하지 않음)
-  - 텍스트 뷰의 편집 불가능한 텍스트(iOS)
+  - 텍스트 뷰(iOS)의 편집 불가능한 텍스트.
   - 날짜 선택기의 월, 일, 연도 레이블(일반 값)
 {% /if %}
 
@@ -1650,7 +1650,7 @@ const App = () => {
   - 텍스트 필드(iOS)
   - 텍스트 뷰(iOS)
   - 텍스트 편집(Android)
-- 사용자가 선택한 옵션:
+- 다음 항목에서 사용자가 선택한 옵션:
   - 값 선택기(iOS, Android)
   - 세그먼트(iOS)
   - 드롭다운 목록(Android)
@@ -1664,7 +1664,7 @@ const App = () => {
 
 <!-- Flutter -->
 {% if equals($platform, "flutter") %}
-- 다음에서 사용되는 EditableText에 사용자가 입력한 텍스트:
+- EditableText에 사용자가 입력한 텍스트(다음 항목에 사용됨):
   - TextField
   - CupertinoTextField
   - 다수의 사용자 지정 TextField 구현
@@ -1675,7 +1675,7 @@ const App = () => {
 {% /if %}
 
 #### 정적 텍스트 {% #static-text %}
-정적 텍스트는 사용자가 직접 입력하지 않는 모든 텍스트를 의미합니다. 여기에는 다음이 포함됩니다.
+정적 텍스트는 사용자가 직접 입력하지 않는 모든 텍스트입니다. 여기에는 다음이 포함됩니다.
 
 다음의 모든 텍스트:
 
@@ -1723,7 +1723,7 @@ const App = () => {
 {% /if %}
 
 #### 힌트 텍스트 {% #hint-text %}
-힌트 텍스트는 값이 지정되지 않았을 때 표시되는 편집 가능한 텍스트 요소나 옵션 선택기의 정적 텍스트입니다. 변수에는 다음이 포함됩니다.
+힌트 텍스트는 값이 입력되지 않았을 때 표시되는 편집 가능한 텍스트 요소나 옵션 선택기의 정적 텍스트입니다. 변수에는 다음이 포함됩니다.
 
 <!-- iOS -->
 {% if equals($platform, "ios") %}
@@ -1764,29 +1764,29 @@ const App = () => {
 
 | 유형 | 모두 허용 | 모두 마스킹 | 사용자 입력 마스킹 |
 |------|-------------|------------|-------------------|
-| [값 노출 속성](#revealing-attributes) |  | {% x/ %}  | {% x/ %}  |
+| [노출 속성](#revealing-attributes) |  | {% x/ %}  | {% x/ %}  |
 | [기타 속성](#other-attributes) |  |  |  |
 
-#### 값 노출 속성 {% #revealing-attributes %}
-값 노출 속성은 입력 요소의 값을 드러내거나 암시할 수 있으며 사용자의 입력이나 선택을 추론하는 데 사용될 수 있는 속성입니다.
+#### 노출 속성 {% #revealing-attributes %}
+노출 속성은 입력 요소의 값을 드러내거나 암시할 수 있으며 사용자의 입력이나 선택을 추론하는 데 사용될 수 있는 속성입니다.
 
 변수에는 다음이 포함됩니다.
 
 <!-- iOS -->
 {% if equals($platform, "ios") %}
-**도형**
+**모양**
 - 세그먼트에서 선택된 옵션의 배경
 - 날짜 선택기에서 선택된 날짜를 둘러싼 원
 - 슬라이더의 핸들
 
 **텍스트 속성**
-- 날짜 선택기에서 선택된 날짜를 표시하는 레이블의 색상
+- 날짜 선택기에서 선택된 날짜를 렌더링하는 레이블의 색상
 - 값 선택기에서 첫 번째 및 마지막 옵션의 위치
 {% /if %}
 
 <!-- Android -->
 {% if equals($platform, "android") %}
-**도형**
+**모양**
 - 체크박스의 선택 표시
 - 슬라이더의 핸들
 
@@ -1796,41 +1796,41 @@ const App = () => {
 
 <!-- React Native -->
 {% if equals($platform, "react_native") %}
-**도형**
-- 세그먼트(iOS)에서 선택된 옵션의 배경
-- 날짜 선택기(iOS)에서 선택된 날짜를 둘러싼 원
-- 체크박스(Android)의 선택 표시
-- 슬라이더(iOS, Android)의 핸들
+**모양**
+- 세그먼트에서 선택된 옵션의 배경(iOS)
+- 날짜 선택기에서 선택된 날짜를 둘러싼 원(iOS)
+- 체크박스의 선택 표시(Android)
+- 슬라이더의 핸들(iOS, Android)
 
 **텍스트 속성**
-- 날짜 선택기(iOS)에서 선택된 날짜를 표시하는 레이블의 색상
-- 값 선택기(iOS, Android)에서 첫 번째 및 마지막 옵션의 위치
+- 날짜 선택기에서 선택된 날짜를 렌더링하는 레이블의 색상(iOS)
+- 값 선택기에서 첫 번째 및 마지막 옵션의 위치(iOS, Android)
 {% /if %}
 <!-- end React Native -->
 
 <!-- Kotlin Multiplatform -->
 {% if equals($platform, "kotlin_multiplatform") %}
-##### 도형 {% #shapes %}
-- 세그먼트(iOS)에서 선택된 옵션의 배경
-- 날짜 선택기(iOS)에서 선택된 날짜를 둘러싼 원
-- 체크박스(Android)의 선택 표시
-- 슬라이더(iOS, Android)의 핸들
+##### 모양 {% #shapes %}
+- 세그먼트에서 선택된 옵션의 배경(iOS)
+- 날짜 선택기에서 선택된 날짜를 둘러싼 원(iOS)
+- 체크박스의 선택 표시(Android)
+- 슬라이더의 핸들(iOS, Android)
 
 ##### 텍스트 속성 {% #text-attributes %}
-- 날짜 선택기(iOS)에서 선택된 날짜를 표시하는 레이블의 색상
-- 값 선택기(iOS, Android)에서 첫 번째 및 마지막 옵션의 위치
+- 날짜 선택기에서 선택된 날짜를 렌더링하는 레이블의 색상(iOS)
+- 값 선택기에서 첫 번째 및 마지막 옵션의 위치(iOS, Android)
 {% /if %}
 <!-- end Kotlin Multiplatform -->
 
 <!-- Flutter -->
 {% if equals($platform, "flutter") %}
-**도형**
+**모양**
 - 세그먼트에서 선택된 옵션의 배경
 - 날짜 선택기에서 선택된 날짜를 둘러싼 원
 - 슬라이더의 핸들
 
 **텍스트 속성**
-- 날짜 선택기에서 선택된 날짜를 표시하는 레이블의 색상
+- 날짜 선택기에서 선택된 날짜를 렌더링하는 레이블의 색상
 - 값 선택기에서 첫 번째 및 마지막 옵션의 위치
 {% /if %}
 

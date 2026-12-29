@@ -14,16 +14,16 @@ Session Replay fournit des contrôles de confidentialité pour aider les organis
 Les options de confidentialité par défaut de Session Replay protègent la vie privée des utilisateurs finaux et empêchent la collecte d'informations organisationnelles sensibles.
 
 {% if equals($platform, "browser") %}
-En activant Session Replay, vous pouvez masquer automatiquement les éléments sensibles pour qu'ils ne soient pas enregistrés via le SDK navigateur RUM. Lorsque les données sont masquées, elles ne sont pas collectées sous leur forme originale par les SDK de Datadog et ne sont donc pas envoyées au backend.
+En activant Session Replay, vous pouvez masquer automatiquement les éléments sensibles pour qu'ils ne soient pas enregistrés via le SDK RUM Browser. Lorsque des données sont masquées, elles ne sont pas collectées sous leur forme originale par les SDK de Datadog et ne sont donc pas envoyées au backend.
 {% /if %}
 {% if equals($platform, "electron") %}
-En activant Session Replay pour Electron, vous pouvez masquer automatiquement les éléments sensibles pour qu'ils ne soient pas enregistrés dans les processus de rendu. Lorsque les données sont masquées, elles ne sont pas collectées sous leur forme originale par les SDK de Datadog et ne sont donc pas envoyées au backend.
+En activant Session Replay pour Electron, vous pouvez masquer automatiquement les éléments sensibles pour qu'ils ne soient pas enregistrés dans les processus de rendu. Lorsque des données sont masquées, elles ne sont pas collectées sous leur forme originale par les SDK de Datadog et ne sont donc pas envoyées au backend.
 {% /if %}
 {% if includes($platform, ["android", "ios", "kotlin_multiplatform", "react_native", "flutter", "maui"]) %}
-En activant Mobile Session Replay, vous pouvez masquer automatiquement les éléments sensibles pour qu'ils ne soient pas enregistrés via le SDK mobile RUM. Lorsque les données sont masquées, elles ne sont pas collectées sous leur forme originale par les SDK de Datadog et ne sont donc pas envoyées au backend.
+En activant Mobile Session Replay, vous pouvez masquer automatiquement les éléments sensibles pour qu'ils ne soient pas enregistrés via le SDK RUM Mobile. Lorsque des données sont masquées, elles ne sont pas collectées sous leur forme originale par les SDK de Datadog et ne sont donc pas envoyées au backend.
 {% /if %}
 
-**Remarque** : le masquage de Session Replay est permanent et ne peut pas être annulé ultérieurement. Cela diffère du [masquage par Sensitive Data Scanner][5], qui masque les valeurs correspondantes lors de l'ingestion, mais permet aux utilisateurs disposant de l'autorisation `Data Scanner Unmask` de voir la valeur d'origine.
+**Remarque** : le masquage de Session Replay est permanent et ne peut pas être annulé ultérieurement. Cela diffère du [masquage par Sensitive Data Scanner][5], qui obfusque les valeurs correspondantes lors de l'ingestion mais permet aux utilisateurs disposant de l'autorisation `Data Scanner Unmask` de voir la valeur d'origine.
 
 <!-- Browser -->
 {% if equals($platform, "browser") %}
@@ -35,7 +35,7 @@ En activant Mobile Session Replay, vous pouvez masquer automatiquement les élé
 
 Pour activer vos paramètres de confidentialité, définissez `defaultPrivacyLevel` sur `mask`, `mask-user-input` ou `allow` dans votre configuration JavaScript.
 
-**Remarque** : si le paramètre de confidentialité n'est pas spécifié lors de l'activation de Session Replay, `mask` est activé par défaut.
+**Remarque** : si le paramètre de confidentialité n'est pas spécifié lors de l'activation de Session Replay, `mask-user-input` est activé par défaut.
 
 ```javascript
 import { datadogRum } from '@datadog/browser-rum';
@@ -56,11 +56,11 @@ datadogRum.init({
 });
 ```
 
-Après avoir mis à jour votre configuration, vous pouvez appliquer des exceptions aux éléments de vos documents HTML à l'aide des options de confidentialité ci-dessous.
+Après avoir mis à jour votre configuration, vous pouvez définir des exceptions pour les éléments de vos documents HTML à l'aide des options de confidentialité ci-dessous.
 
 ### Mode de masquage {% #mask-mode %}
 
-Définir `defaultPrivacyLevel` sur le mode `mask` masque tout le texte HTML, les saisies des utilisateurs, les images, le contenu des canevas, les liens et les [attributs `data-*`][3]. Le texte de votre application est remplacé par `X`, transformant la page en maquette filaire.
+Le réglage de `defaultPrivacyLevel` sur le mode `mask` masque tout le texte HTML, les saisies des utilisateurs, les images, le contenu des canevas, les liens et les [attributs `data-*`][3]. Le texte de votre application est remplacé par `X`, transformant la page en maquette filaire.
 
 {% img src="real_user_monitoring/session_replay/browser-privacy-mask-all.png" alt="Mode de masquage" style="width:100%;" /%}
 
@@ -68,26 +68,26 @@ Définir `defaultPrivacyLevel` sur le mode `mask` masque tout le texte HTML, les
 
 ### Mode de masquage des saisies utilisateur {% #mask-user-input-mode %}
 
-Masque la plupart des champs de formulaire tels que les entrées, les zones de texte et les valeurs des cases à cocher, tout en enregistrant tout le reste du texte tel quel. Les entrées sont remplacées par trois astérisques (`***`) et les zones de texte sont masquées par des caractères `x` qui préservent les espaces.
+Masque la plupart des champs de formulaire tels que les entrées, les zones de texte et les valeurs des cases à cocher tout en enregistrant tout le reste du texte tel quel. Les entrées sont remplacées par trois astérisques (`***`) et les zones de texte sont obscurcies par des caractères `x` préservant les espaces.
 
 {% img src="real_user_monitoring/session_replay/browser-privacy-mask-input.png" alt="Mode de masquage des saisies utilisateur" style="width:100%;" /%}
 
-### Mode d'autorisation{% #allow-mode %}
+### Mode d'autorisation {% #allow-mode %}
 
-Enregistre tout sans masquage.
+Enregistre tout sans masquer les données.
 
 {% img src="real_user_monitoring/session_replay/browser-privacy-allow-all.png" alt="Mode d'autorisation" style="width:100%;" /%}
 
 ## Options de confidentialité {% #privacy-options %}
 
-### Définir une exception pour un élément HTML {% #override-an-html-element %}
+### Modifier les paramètres d'un élément HTML {% #override-an-html-element %}
 
 Vous pouvez définir une valeur par défaut pour toute l'application et taguer le niveau de confidentialité d'un élément HTML individuel en utilisant l'une des deux méthodes suivantes :
 
 1. Un attribut HTML tel que `data-dd-privacy="allow" | "mask" | "hidden" | "mask-user-input"` ou
 2. Un nom de classe HTML tel que `class="dd-privacy-allow" | "dd-privacy-mask-user-input" | "dd-privacy-mask" | "dd-privacy-hidden"`.
 
-L'exemple ci-dessous montre comment vous pouvez définir des exceptions pour certains éléments de votre HTML afin de personnaliser leur masquage :
+L'exemple ci-dessous montre comment modifier les paramètres de certains éléments de votre HTML pour personnaliser le masquage :
 
 ```html
 <div class="line-item" data-dd-privacy="allow">
@@ -105,7 +105,7 @@ Le montant en dollars dans le panier est remplacé par des astérisques.
 ## Restrictions de confidentialité {% #privacy-restrictions %}
 
 Pour protéger la confidentialité des utilisateurs finaux, quelle que soit votre configuration de confidentialité, les éléments HTML suivants sont **toujours masqués** :
-- Éléments de saisie de type `password`, `email` et `tel`
+- Éléments d'entrée de type `password`, `email` et `tel`
 - Éléments avec des attributs `autocomplete` tels que les numéros de carte de crédit, les dates d'expiration et les codes de sécurité
 
 ## Options de confidentialité avancées {% #advanced-privacy-options %}
@@ -114,29 +114,29 @@ Pour protéger la confidentialité des utilisateurs finaux, quelle que soit votr
 
 `hidden` est un paramètre de confidentialité avancé qui masque complètement des éléments spécifiques au lieu d'obscurcir le texte.
 
-Si le nombre d'éléments visibles dans les champs sensibles vous préoccupe, activez `hidden` pour les éléments concernés. Ces éléments HTML sont remplacés par un bloc gris au moment de l'enregistrement.
+Si vous êtes préoccupé par le nombre d'éléments visibles dans les champs sensibles, activez `hidden` pour vos éléments spécifiques. Ces éléments HTML sont remplacés par un bloc gris au moment de l'enregistrement.
 
-Dans cet exemple de session de relecture, le nom d'utilisateur dans la navigation Datadog est masqué.
+Dans cet exemple de session de relecture, le nom d'utilisateur dans la navigation Datadog est obscurci.
 
 {% img src="real_user_monitoring/session_replay/hidden.png" alt="Exemple de masquage d'un nom d'utilisateur en mode de masquage complet" style="width:60%;" /%}
 
 ### Remplacer le nom de l'action {% #override-the-action-name %}
 
-Pour masquer le nom d'action par défaut et modifier la convention de nommage des actions individuelles, définissez un nom de remplacement pour chacune de ces actions.
+Pour masquer le nom d'action par défaut et modifier la convention de nommage des actions individuelles, remplacez le nom de chacune de ces actions.
 
-Vous pouvez remplacer le nom d'action par défaut d'un élément HTML spécifique par un nom plus général. Par défaut, Datadog affiche le nom de remplacement personnalisé.
+Vous pouvez modifier le nom d'action par défaut en remplaçant le nom d'un élément HTML spécifique par un nom plus général. Par défaut, Datadog affiche le nom de remplacement personnalisé.
 
 Par exemple, remplacez le nom suivant par `<div data-dd-action-name="Address" > → Action: "Click on Address"`.
 
-Vous pouvez également remplacer le nom d'action par défaut pour masquer les données sensibles dans RUM Explorer et faciliter vos analyses et vos recherches grâce à des conventions de nommage personnalisées.
+D'autres cas d'utilisation du remplacement du nom d'action par défaut comprennent le masquage des données sensibles dans RUM Explorer et la simplification de vos analyses et de vos recherches grâce à des conventions de nommage personnalisées.
 
 ### Masquer les noms d'action {% #mask-action-names %}
 Par défaut, si vous souhaitez masquer tous les noms d'action, vous pouvez utiliser l'option `enablePrivacyForActionName` conjointement avec le paramètre de confidentialité `mask`. Cette opération remplace automatiquement tous les noms d'action non remplacés par l'espace réservé `Masked Element`. Ce paramètre est également conçu pour être compatible avec les [attributs HTML de remplacement](#override-an-html-element) existants.
 
-Pour conserver des noms d'action utiles et le texte de Session Replay visibles tout en masquant les données sensibles, utilisez le [plugin de confidentialité][6]. Le plugin génère une liste d'autorisation de chaînes statiques sécurisées au moment de la compilation. Avec le niveau de confidentialité `mask-unless-allowlisted`, le SDK affiche uniquement le texte qui correspond à la liste d'autorisation.
+Pour conserver des noms d'action utiles et rendre le texte de Session Replay visible tout en masquant les données sensibles, utilisez le [plugin de confidentialité][6]. Le plugin génère une liste d'autorisation de chaînes statiques sécurisées au moment de la compilation. Avec le niveau de confidentialité `mask-unless-allowlisted`, le SDK affiche uniquement le texte qui correspond à la liste d'autorisation.
 
 {% alert level="info" %}
-Datadog travaille à l'ajout de fonctionnalités de confidentialité supplémentaires à RUM & Session Replay. Vous avez une idée que vous aimeriez voir mise en œuvre ? [Contactez le support Datadog][4].
+Datadog travaille à l'ajout de fonctionnalités de confidentialité supplémentaires pour RUM et Session Replay. Vous avez une idée que vous aimeriez voir implémentée ? [Contactez le support Datadog][4].
 {% /alert %}
 {% /if %}
 <!-- end Browser -->
@@ -155,9 +155,9 @@ await init({
 });
 ```
 
-Le SDK applique le `defaultPrivacyLevel` du processus principal à l'enregistreur dans chaque processus de rendu, de sorte que le masquage est appliqué de bout en bout. Un `defaultPrivacyLevel` défini dans l'appel `datadogRum.init` du processus de rendu est ignoré.
+Le SDK applique le `defaultPrivacyLevel` du processus principal à l'enregistreur dans chaque processus de rendu. Un `defaultPrivacyLevel` défini dans l'appel `datadogRum.init` du processus de rendu prévaut sur la valeur du processus principal.
 
-Les processus de rendu sont enregistrés par le Browser SDK. Pour savoir ce que chaque niveau de confidentialité masque, connaître les remplacements d'éléments HTML et les éléments qui sont toujours masqués, consultez les [options de confidentialité du navigateur][1].
+Les processus de rendu sont enregistrés par le SDK pour navigateur. Pour savoir ce que chaque niveau de confidentialité masque, connaître les remplacements d'éléments HTML et les éléments qui sont toujours masqués, consultez les [options de confidentialité du navigateur][1].
 {% /if %}
 <!-- end Electron -->
 
@@ -165,17 +165,17 @@ Les processus de rendu sont enregistrés par le Browser SDK. Pour savoir ce que 
 {% if includes($platform, ["android", "ios", "kotlin_multiplatform", "react_native", "flutter", "maui"]) %}
 ## Masquage précis {% #fine-grained-masking %}
 
-En utilisant les modes de masquage ci-dessous, vous pouvez remplacer la configuration par défaut par application. Le masquage est précis, ce qui signifie que vous pouvez modifier séparément le masquage du texte et des entrées, des images et des interactions tactiles afin de créer une configuration personnalisée adaptée à vos besoins.
+En utilisant les modes de masquage ci-dessous, vous pouvez remplacer la configuration par défaut par application. Le masquage est granulaire : vous pouvez donc modifier séparément le masquage du texte et des champs de saisie, des images et des interactions tactiles afin de créer une configuration personnalisée adaptée à vos besoins.
 
 ### Masquage du texte et des entrées {% #text-and-input-masking %}
 
 Par défaut, le paramètre `mask_all` est activé pour toutes les données. Lorsque ce paramètre est activé, tout le texte et le contenu saisi à l'écran sont masqués, comme illustré ci-dessous.
 
-{% img src="real_user_monitoring/session_replay/mobile/masking-mode-mask-all-2.png" alt="À quoi peut ressembler votre écran d'application lorsque `mask` est activé." style="width:50%;" /%}
+{% img src="real_user_monitoring/session_replay/mobile/masking-mode-mask-all-2.png" alt="À quoi peut ressembler l'écran de votre application lorsque `mask` est activé." style="width:50%;" /%}
 
 #### Masquer les entrées sensibles {% #mask-sensitive-inputs %}
 
-Avec le paramètre `mask_sensitive_inputs` activé, tout le texte et toutes les entrées sont affichés, à l'exception de ceux considérés comme sensibles (mots de passe, e-mails et numéros de téléphone).
+Avec le paramètre `mask_sensitive_inputs` activé, tout le texte et toutes les entrées sont affichés, à l'exception de ceux et celles considérés comme sensibles (mots de passe, e-mails et numéros de téléphone).
 
 <!-- Android -->
 {% if equals($platform, "android") %}
@@ -1495,14 +1495,14 @@ const App = () => {
 {% /if %}
 <!-- end React Native -->
 
-### Remarques sur les WebView {% #notes-on-webviews %}
+### Remarques sur les WebViews {% #notes-on-webviews %}
 
-- Les remplacements de confidentialité, en dehors des options `hidden` et `touch`, ne sont pas pris en charge pour les WebView. Vous pouvez principalement gérer leur confidentialité à l'aide des [paramètres de confidentialité du SDK navigateur][1].
+- Les remplacements de confidentialité, en dehors des options `hidden` et `touch`, ne sont pas pris en charge pour les WebViews. Vous pouvez principalement gérer leur confidentialité à l'aide des [paramètres de confidentialité du SDK navigateur][1].
 - Lorsqu'une WebView est marquée comme `hidden`, elle est remplacée par un espace réservé dans la relecture. Cependant, la WebView elle-même continue de collecter et d'envoyer des données. Pour éviter cela, il est recommandé d'utiliser les [paramètres de confidentialité du SDK navigateur][1] pour gérer la confidentialité des WebView, car ils offrent un contrôle plus ciblé.
 {% /if %}
 <!-- end Privacy overrides (not supported in .NET MAUI) -->
 
-## Comment les données sont masquées et quelles données sont concernées {% #how-and-what-data-is-masked %}
+## Comment les données sont masquées et lesquelles {% #how-and-what-data-is-masked %}
 
 Cette section décrit comment l'enregistreur Datadog gère le masquage en fonction du type de données et comment ces données sont définies.
 
@@ -1514,32 +1514,32 @@ Selon la configuration de vos paramètres de confidentialité, le type de texte 
 |-----------------------|-------------|---------|
 | Aucun masquage | Le texte est révélé dans la relecture de session | `"Hello world"` → `"Hello world"` |
 | Masquage préservant les espaces | Chaque caractère visible est remplacé par un « x » minuscule | `"Hello world"` → `"xxxxx xxxxx"` |
-| Masque de longueur fixe | L'intégralité du champ de texte est remplacée par une chaîne constante de trois astérisques (***) | `"Hello world"` → `"***"`
+| Masquage à longueur fixe | L'intégralité du champ de texte est remplacée par une séquence fixe de trois astérisques (***) | `"Hello world"` → `"***"`
 
-En gardant à l'esprit les stratégies de texte ci-dessus, vous disposez de plusieurs options si vous souhaitez remplacer la règle de confidentialité par défaut de `mask` dans votre configuration.
+En gardant à l'esprit les stratégies de masquage du texte ci-dessus, vous disposez de plusieurs options si vous souhaitez remplacer la règle de confidentialité par défaut de `mask` dans votre configuration.
 
 Le tableau suivant montre comment Datadog applique différentes stratégies de masquage de texte, en utilisant les règles que vous avez définies dans votre configuration, aux types de texte ci-dessous.
 
 | Type | Tout autoriser | Tout masquer | Masquer la saisie utilisateur |
 |------|-------------|------------|-------------------|
-| [Texte sensible](#sensitive-text) | Masque de longueur fixe | Masque de longueur fixe | Masque de longueur fixe |
-| [Texte de saisie et d'option](#input-and-option-text) | Aucun masquage | Masque de longueur fixe | Masque de longueur fixe |
+| [Texte sensible](#sensitive-text) | Masquage à longueur fixe | Masquage à longueur fixe | Masquage à longueur fixe |
+| [Texte de saisie et d'option](#input-and-option-text) | Aucun masquage | Masquage à longueur fixe | Masquage à longueur fixe |
 | [Texte statique](#static-text) | Aucun masquage | Masquage préservant les espaces | Aucun masquage |
-| [Texte d'indication](#hint-text) | Aucun masquage | Masque de longueur fixe | Aucun masquage |
+| [Texte d'indication](#hint-text) | Aucun masquage | Masquage à longueur fixe | Aucun masquage |
 
 ### Définitions du masquage de texte {% #text-masking-definitions %}
 
-Vous trouverez ci-dessous une description de la façon dont l'enregistreur Datadog traite chaque type de texte.
+Vous trouverez ci-dessous une description de la manière dont l'enregistreur Datadog traite chaque type de texte.
 
 #### Texte sensible {% #sensitive-text %}
 Le texte sensible inclut les mots de passe, les e-mails et les numéros de téléphone marqués d'une manière spécifique à la plateforme,
-ainsi que d'autres types de texte sensible propres à chaque plateforme.
+ainsi que d'autres formes de sensibilité dans le texte disponibles pour chaque plateforme.
 
 <!-- Android -->
 {% if equals($platform, "android") %}
 Le texte sensible peut être détecté dans :
 
-- Champ de texte modifiable
+- Champ de saisie
 - Informations sur l'adresse
 {% /if %}
 
@@ -1560,7 +1560,7 @@ Le texte sensible peut être détecté dans :
 
 - Champ de texte (iOS)
 - Vue texte (iOS)
-- Champ de texte modifiable (Android)
+- Champ de saisie (Android)
 - Informations sur l'adresse (iOS, Android)
 - Numéros de carte de crédit (iOS)
 - Codes à usage unique (iOS)
@@ -1573,7 +1573,7 @@ Le texte sensible peut être détecté dans :
 
 - Champ de texte (iOS)
 - Vue texte (iOS)
-- Champ de texte modifiable (Android)
+- Champ de saisie (Android)
 - Informations sur l'adresse (iOS, Android)
 - Numéros de carte de crédit (iOS)
 - Codes à usage unique (iOS)
@@ -1585,7 +1585,7 @@ Le texte sensible peut être détecté dans :
 Le texte sensible est détecté en vérifiant les membres `obscureText` et `keyboardType` du widget `EditableText`,
 qui sont fournis par la plupart des widgets de type `TextField`.
 
-Les `TextInputType` suivants sont considérés comme sensibles :
+Les `TextInputType`s suivants sont considérés comme sensibles :
 
 - `TextInputType.name`
 - `TextInputType.phone`
@@ -1619,12 +1619,12 @@ Cela inclut les éléments ci-dessous :
 <!-- Android -->
 {% if equals($platform, "android") %}
 - Texte saisi par l'utilisateur dans :
-  - Champ de texte modifiable
+  - Champ de saisie
 - Options sélectionnées par l'utilisateur dans :
   - Sélecteur de valeur
   - Liste déroulante
 - Exclusions notables :
-  - Textes d'espace réservé (indication) dans le champ de texte modifiable (non saisis par l'utilisateur)
+  - Textes d'espace réservé (indication) dans le champ de saisie (non saisis par l'utilisateur)
   - Étiquettes de mois, jour et année dans le sélecteur de date (valeurs génériques)
 {% /if %}
 
@@ -1633,13 +1633,13 @@ Cela inclut les éléments ci-dessous :
 - Texte saisi par l'utilisateur dans :
   - Champ de texte (iOS)
   - Vue texte (iOS)
-  - Champ de texte modifiable (Android)
+  - Champ de saisie (Android)
 - Options sélectionnées par l'utilisateur dans :
   - Sélecteur de valeur (iOS + Android)
   - Segment (iOS)
   - Liste déroulante (Android)
 - Exclusions notables :
-  - Textes d'espace réservé (indication) dans le champ de texte, la vue texte et le champ de texte modifiable (non saisis par l'utilisateur)
+  - Textes d'espace réservé (indication) dans le champ de texte, la vue texte et le champ de saisie (non saisis par l'utilisateur)
   - Textes non modifiables dans la vue texte (iOS).
   - Étiquettes de mois, jour et année dans le sélecteur de date (valeurs génériques)
 {% /if %}
@@ -1649,14 +1649,14 @@ Cela inclut les éléments ci-dessous :
 - Texte saisi par l'utilisateur dans :
   - Champ de texte (iOS)
   - Vue texte (iOS)
-  - Champ de texte modifiable (Android)
+  - Champ de saisie (Android)
 - Options sélectionnées par l'utilisateur dans :
   - Sélecteur de valeur (iOS, Android)
   - Segment (iOS)
   - Liste déroulante (Android)
 
 Exclusions notables :
-- Textes d'espace réservé (indication) dans le champ de texte, la vue texte et le champ de texte modifiable (non saisis par l'utilisateur)
+- Textes d'espace réservé (indication) dans le champ de texte, la vue texte et le champ de saisie (non saisis par l'utilisateur)
 - Textes non modifiables dans la vue texte (iOS)
 - Étiquettes de mois, jour et année dans le sélecteur de date (valeurs génériques)
 {% /if %}
@@ -1669,9 +1669,9 @@ Exclusions notables :
   - CupertinoTextField
   - de nombreuses implémentations personnalisées de TextField
 - Exclusions notables :
-  - Textes d'espace réservé (indications) dans le champ de texte et la vue texte (non saisis par l'utilisateur)
+  - Textes d'espace réservé (indication) dans le champ de texte et la vue texte (non saisis par l'utilisateur)
   - Texte dans les décorations de texte (non saisi par l'utilisateur)
-  - Libellés de mois, jour et année dans le sélecteur de date (valeurs génériques)
+  - Libellés de mois, de jour et d'année dans le sélecteur de date (valeurs génériques)
 {% /if %}
 
 #### Texte statique {% #static-text %}
@@ -1681,16 +1681,16 @@ Tous les textes dans :
 
 <!-- iOS -->
 {% if equals($platform, "ios") %}
-- Textes dans une vue texte non modifiable
-- Libellés de mois, jour et année dans le sélecteur de date et d'heure
+- Textes dans une vue de texte non modifiable
+- Libellés de mois, de jour et d'année dans le sélecteur de date et d'heure
 - Valeurs mises à jour en réponse à une interaction gestuelle avec des éléments de saisie, comme la valeur actuelle du curseur
-- Autres contrôles, non considérés comme des « éléments de saisie utilisateur », tels que les étiquettes, la barre d'onglets et la barre de navigation
+- Autres contrôles, non considérés comme des « éléments de saisie utilisateur », tels que les libellés, la barre d'onglets et la barre de navigation
 {% /if %}
 
 <!-- Android -->
 {% if equals($platform, "android") %}
 - Titres des cases à cocher et des boutons radio
-- Libellés de mois, jour et année dans le sélecteur de date et d'heure
+- Libellés de mois, de jour et d'année dans le sélecteur de date et d'heure
 - Valeurs mises à jour en réponse à une interaction gestuelle avec des éléments de saisie, comme la valeur actuelle du curseur
 - Autres contrôles, non considérés comme des « éléments de saisie utilisateur », tels que les onglets
 {% /if %}
@@ -1698,26 +1698,26 @@ Tous les textes dans :
 <!-- React Native -->
 {% if equals($platform, "react_native") %}
 - Titres des cases à cocher et des boutons radio (Android)
-- Textes dans une vue texte non modifiable (iOS)
-- Libellés de mois, jour et année dans le sélecteur de date et d'heure
+- Textes dans une vue de texte non modifiable (iOS)
+- Libellés de mois, de jour et d'année dans le sélecteur de date et d'heure
 - Valeurs mises à jour en réponse à une interaction gestuelle avec des éléments de saisie, comme la valeur actuelle du curseur
-- Autres contrôles, non considérés comme des « éléments de saisie utilisateur », tels que les étiquettes, la barre d'onglets et la barre de navigation (iOS), ou les onglets (Android)
+- Autres contrôles, non considérés comme des « éléments de saisie utilisateur », tels que les libellés, la barre d'onglets et la barre de navigation (iOS), ou les onglets (Android)
 {% /if %}
 
 <!-- Kotlin Multiplatform -->
 {% if equals($platform, "kotlin_multiplatform") %}
 - Titres des cases à cocher et des boutons radio (Android)
-- Textes dans une vue texte non modifiable (iOS)
-- Libellés de mois, jour et année dans le sélecteur de date et d'heure
+- Textes dans une vue de texte non modifiable (iOS)
+- Libellés de mois, de jour et d'année dans le sélecteur de date et d'heure
 - Valeurs mises à jour en réponse à une interaction gestuelle avec des éléments de saisie, comme la valeur actuelle du curseur
-- Autres contrôles, non considérés comme des « éléments de saisie utilisateur », tels que les étiquettes, la barre d'onglets et la barre de navigation (iOS), ou les onglets (Android)
+- Autres contrôles, non considérés comme des « éléments de saisie utilisateur », tels que les libellés, la barre d'onglets et la barre de navigation (iOS), ou les onglets (Android)
 {% /if %}
 <!-- end Kotlin Multiplatform -->
 
 <!-- Flutter -->
 {% if equals($platform, "flutter") %}
 - Titres des cases à cocher et des boutons radio
-- Libellés de mois, jour et année dans le sélecteur de date et d'heure
+- Libellés de mois, de jour et d'année dans le sélecteur de date et d'heure
 - Valeurs mises à jour en réponse à une interaction gestuelle avec des éléments de saisie, comme la valeur actuelle du curseur
 - Autres contrôles, non considérés comme des « éléments de saisie utilisateur », tels que le texte, la barre d'onglets et la barre de navigation inférieure
 {% /if %}
@@ -1728,27 +1728,27 @@ Le texte d'indication est un texte statique dans des éléments de texte modifia
 <!-- iOS -->
 {% if equals($platform, "ios") %}
 - Espaces réservés dans le champ de texte
-- Espaces réservés dans la vue texte
+- Espaces réservés dans la vue de texte
 {% /if %}
 
 <!-- Android -->
 {% if equals($platform, "android") %}
-- Indications dans le texte modifiable
-- Invites dans les listes déroulantes
+- Indications dans le champ de texte modifiable
+- Messages d'invite dans les listes déroulantes
 {% /if %}
 
 <!-- React Native -->
 {% if equals($platform, "react_native") %}
-- Espaces réservés dans le champ de texte (iOS) et dans la vue texte (iOS)
-- Indications dans le texte modifiable (Android)
-- Invites dans les listes déroulantes (Android)
+- Espaces réservés dans le champ de texte (iOS) et la vue de texte (iOS)
+- Indications dans le champ de texte modifiable (Android)
+- Messages d'invite dans les listes déroulantes (Android)
 {% /if %}
 
 <!-- Kotlin Multiplatform -->
 {% if equals($platform, "kotlin_multiplatform") %}
-- Espaces réservés dans le champ de texte (iOS) et dans la vue texte (iOS)
-- Indications dans le texte modifiable (Android)
-- Invites dans les listes déroulantes (Android)
+- Espaces réservés dans le champ de texte (iOS) et la vue de texte (iOS)
+- Indications dans le champ de texte modifiable (Android)
+- Messages d'invite dans les listes déroulantes (Android)
 {% /if %}
 <!-- end Kotlin Multiplatform -->
 
@@ -1762,13 +1762,13 @@ Le texte d'indication est un texte statique dans des éléments de texte modifia
 
 Le tableau suivant montre comment nous appliquons différentes stratégies de masquage de l'apparence, en utilisant les règles que vous avez définies dans votre configuration, aux types de texte ci-dessous.
 
-| Type | Tout autoriser | Tout masquer | Masquer la saisie utilisateur |
+| Type | Allow all | Mask all | Mask user input |
 |------|-------------|------------|-------------------|
 | [Attributs révélateurs](#revealing-attributes) |  | {% x/ %}  | {% x/ %}  |
 | [Autres attributs](#other-attributes) |  |  |  |
 
 #### Attributs révélateurs {% #revealing-attributes %}
-Les attributs révélateurs sont des attributs qui peuvent révéler ou suggérer la valeur des éléments de saisie et peuvent être utilisés pour déduire la saisie ou la sélection d'un utilisateur.
+Les attributs révélateurs peuvent révéler ou suggérer la valeur des éléments de saisie et servir à déduire la saisie ou la sélection d'un utilisateur.
 
 Ceci inclut :
 
@@ -1780,7 +1780,7 @@ Ceci inclut :
 - Poignée d'un curseur
 
 **Attributs de texte**
-- La couleur d'une étiquette affichant la date sélectionnée dans le sélecteur de date
+- La couleur d'un libellé affichant la date sélectionnée dans le sélecteur de date
 - La position de la première et de la dernière option dans le sélecteur de valeur
 {% /if %}
 
@@ -1803,7 +1803,7 @@ Ceci inclut :
 - Poignée d'un curseur (iOS, Android)
 
 **Attributs de texte**
-- La couleur d'une étiquette affichant la date sélectionnée dans le sélecteur de date (iOS)
+- La couleur d'un libellé affichant la date sélectionnée dans le sélecteur de date (iOS)
 - La position de la première et de la dernière option dans le sélecteur de valeur (iOS, Android)
 {% /if %}
 <!-- end React Native -->
@@ -1817,7 +1817,7 @@ Ceci inclut :
 - Poignée d'un curseur (iOS, Android)
 
 ##### Attributs de texte {% #text-attributes %}
-- La couleur d'une étiquette affichant la date sélectionnée dans le sélecteur de date (iOS)
+- La couleur d'un libellé affichant la date sélectionnée dans le sélecteur de date (iOS)
 - La position de la première et de la dernière option dans le sélecteur de valeur (iOS, Android)
 {% /if %}
 <!-- end Kotlin Multiplatform -->
@@ -1830,22 +1830,22 @@ Ceci inclut :
 - Poignée d'un curseur
 
 **Attributs de texte**
-- La couleur d'une étiquette affichant la date sélectionnée dans le sélecteur de date
+- La couleur d'un libellé affichant la date sélectionnée dans le sélecteur de date
 - La position de la première et de la dernière option dans le sélecteur de valeur
 {% /if %}
 
 ### Interactions tactiles {% #touch-interactions %}
 
-Le tableau suivant montre comment nous appliquons différentes stratégies d'interaction tactile, à l'aide des règles que vous avez définies dans votre configuration, aux types de texte ci-dessous. Bien que toute interaction se produisant sur un clavier à l'écran soit masquée, les interactions avec d'autres éléments ne le sont pas.
+Le tableau suivant montre comment nous appliquons différentes stratégies de gestion des interactions tactiles aux types de texte ci-dessous, selon les règles définies dans votre configuration. Bien que toute interaction se produisant sur un clavier à l'écran soit masquée, les interactions avec d'autres éléments ne le sont pas.
 
-| Type | Tout autoriser | Tout masquer | Masquer la saisie utilisateur |
+| Type | Allow all | Mask all | Mask user input |
 |------|-------------|------------|-------------------|
 | [Autres attributs](#other-attributes) |  |  |  |
 | [Clavier à l'écran](#on-screen-keyboard) | {% x/ %}  | {% x/ %}  | {% x/ %}  |
 
 ### Masquage d'image {% #image-masking-definition %}
 
-Le schéma suivant montre comment Datadog applique différentes stratégies de masquage d'image :
+Le tableau suivant montre comment Datadog applique différentes stratégies de masquage d'image :
 
 {% table %}
 - Type
@@ -1858,12 +1858,12 @@ Le schéma suivant montre comment Datadog applique différentes stratégies de m
   {% if equals($platform, "flutter") %}Mask Non Assets Only{% /if %}
 - Mask All
 ---
-- Image de contenu
+- Content Image
 - Shown
 - Masked
 - Masked
 ---
-- Image système
+- System Image
 - Shown
 - Shown
 - Masked

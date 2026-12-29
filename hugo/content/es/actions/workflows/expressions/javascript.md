@@ -23,7 +23,7 @@ La biblioteca de utilidades [Lodash][1] está disponible en las expresiones en l
 
 #### Obtener una marca de tiempo {#retrieve-a-timestamp}
 
-El siguiente ejemplo utiliza la función `now()` de Lodash dentro de un paso {{< ui >}}Get hosts total{{< /ui >}} para obtener el recuento de hosts en el último minuto.
+El siguiente ejemplo utiliza la función `now()` de Lodash dentro de un paso {{< ui >}}Get hosts total{{< /ui >}} para obtener el recuento de servidores en el último minuto.
 
 La acción utiliza la siguiente expresión en línea en el campo {{< ui >}}From{{< /ui >}}:
 
@@ -92,7 +92,25 @@ En un paso de expresión, la ejecución utiliza _copias_ de todas las variables 
 
 ## Probar expresiones y funciones {#test-expressions-and-functions}
 
-Consulte la página de prueba y depuración para aprender a [probar un paso de un flujo de trabajo][3].
+Para [probar un paso del flujo de trabajo][3] sin ejecutar los pasos anteriores, introduzca salidas de muestra en {{< ui >}}Resolve variables{{< /ui >}} en el cuadro de diálogo de prueba. Mantenga las referencias de las variables en su expresión o función sin cambios.
+
+Por ejemplo, para probar la siguiente expresión:
+
+```js
+_.includes($.Steps.Array_function.data, "Bits")
+```
+
+Introduzca esta salida de muestra para `$.Steps.Array_function` en {{< ui >}}Resolve variables{{< /ui >}}:
+
+```json
+{"data": ["Bits", "Logs"]}
+```
+
+Haga clic en {{< ui >}}Test{{< /ui >}}. La expresión devuelve `true`. Para probar el caso `false`, cambie la salida de muestra a:
+
+```json
+{"data": ["Logs"]}
+```
 
 [1]: https://lodash.com/
 [2]: /es/actions/workflows/variables/

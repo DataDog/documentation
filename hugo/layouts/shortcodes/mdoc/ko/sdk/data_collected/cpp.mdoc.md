@@ -3,21 +3,21 @@ This partial contains data collected information for the C++ SDK.
 It can be included directly in language-specific pages or wrapped in conditionals.
 -->
 
-##  개요 {% #overview %}
+## 개요 {% #overview %}
 
-RUM C++ SDK는 연결된 속성을 가진 이벤트를 생성합니다. 정량화 가능한 속성은 이벤트와 관련된 측정에 사용할 수 있으며, 정량화할 수 없는 속성은 분석에서 텔레메트리를 분할(그룹화)하는 데 사용할 수 있습니다.
+RUM C++ SDK는 연결된 속성을 가진 이벤트를 생성합니다. 정량화 가능한 속성은 이벤트 관련 측정에 사용할 수 있으며, 정량화할 수 없는 속성은 분석에서 텔레메트리를 분할(그룹화)하는 데 사용할 수 있습니다.
 
-모든 RUM 이벤트에는 장치 유형(`device.type`)과 이름(`usr.name`) 및 국가(`geo.country`)와 같은 사용자 정보를 비롯한 [기본 속성](#default-attributes-cpp)이 모두 포함됩니다. [이벤트별 속성](#event-specific-attributes-cpp)도 있습니다. [사용자 지정 속성을 추가][1]하여 세션 데이터를 더욱 풍부하게 만들 수 있습니다.
+모든 RUM 이벤트에는 장치 유형(`device.type`)과 이름(`usr.name`), 국가(`geo.country`) 등의 사용자 정보를 비롯한 [기본 속성](#default-attributes-cpp)이 모두 포함됩니다. [이벤트별 속성](#event-specific-attributes-cpp)도 있습니다. [사용자 지정 속성을 추가][1]하여 세션 데이터를 더욱 풍부하게 만드세요.
 
 ## 이벤트 {% #events %}
 
 | 이벤트 유형 | 보존 | 설명 |
 |------------|-----------|-------------|
-| 세션    | 30일   | 세션은 애플리케이션에서의 연속적인 사용 기간을 나타냅니다. 세션은 `StartView()`을 처음 호출할 때 시작되며 애플리케이션이 사용되는 동안 활성 상태를 유지합니다. 세션 중에 생성된 모든 RUM 이벤트는 동일한 `session.id`을 공유합니다. **참고:** 세션은 15분 동안 활동이 없으면 재설정되고 4시간 동안 지속적으로 활동하면 만료됩니다. |
-| 뷰       | 30일   | 뷰는 `StartView()` 및 `StopView()`를 사용하여 수동으로 추적되는 논리적 화면 또는 장면을 나타냅니다. 뷰가 활성화된 동안 생성된 모든 이벤트(오류, 리소스 및 작업)는 고유한 `view.id`을 통해 해당 뷰에 연결됩니다. |
-| 리소스   | 15일   | 리소스는 `StartResource()` 및 `StopResource()`을 사용하여 수동으로 추적되는 네트워크 요청을 나타냅니다. 리소스는 활성 뷰와 연결됩니다. |
-| 오류      | 30일   | 오류는 애플리케이션의 예외 또는 문제를 나타내며, `AddError()`을 사용하여 보고되거나 비정상 종료로 자동 캡처됩니다. 오류는 활성 뷰에 연결됩니다. |
-| 작업     | 30일   | 작업은 중요한 애플리케이션 또는 사용자 이벤트를 나타내며, 순간적인 이벤트의 경우 `AddAction()`으로, 지속적인 이벤트의 경우 `StartAction()` 및 `StopAction()`로 추적됩니다. 작업은 활성 뷰에 연결됩니다. |
+| 세션    | 30일   | 세션은 애플리케이션의 연속적인 사용 기간을 나타냅니다. `StartView()`의 첫 호출과 함께 시작되며 애플리케이션이 사용되는 동안 활성 상태로 유지됩니다. 세션 중에 생성된 모든 RUM 이벤트는 `session.id`을 공유합니다. **참고:** 세션은 15분 동안 활동이 없으면 재설정되고 4시간 동안 연속으로 활동하면 만료됩니다. |
+| 뷰       | 30일   | 뷰는 `StartView()` 및 `StopView()` 사용을 통해 수동으로 추적되는 논리적 화면 또는 장면을 나타냅니다. 뷰가 활성화된 동안 생성된 모든 이벤트(오류, 리소스 및 작업)는 고유한 `view.id`를 통해 해당 뷰에 연결됩니다. |
+| 리소스   | 15일   | 리소스는 `StartResource()` 및 `StopResource()` 사용을 통해 수동으로 추적되는 네트워크 요청을 나타냅니다. 리소스는 활성 뷰와 연결됩니다. |
+| 오류      | 30일   | 오류는 애플리케이션의 예외 또는 문제를 나타내며, `AddError()` 사용을 통해 보고되거나 크래시로 자동 캡처됩니다. 오류는 활성 뷰에 연결됩니다. |
+| 작업     | 30일   | 작업은 중요한 애플리케이션 또는 사용자 이벤트를 나타내며, 순간적인 이벤트의 경우 `AddAction()`으로, 연속적인 이벤트의 경우 `StartAction()` 및 `StopAction()`로 추적됩니다. 작업은 활성 뷰에 연결됩니다. |
 
 다음 다이어그램은 RUM 이벤트 계층 구조를 보여줍니다.
 
@@ -25,7 +25,7 @@ RUM C++ SDK는 연결된 속성을 가진 이벤트를 생성합니다. 정량�
 
 ## 기본 속성 {% #default-attributes-cpp %}
 
-기본적으로 RUM은 모든 이벤트에 대한 공통 속성과 아래 나열된 이벤트별 속성을 수집합니다. [사용자 지정 속성을 추가][1]하여 세션 데이터를 더욱 풍부하게 만들 수 있습니다.
+기본적으로 RUM은 모든 이벤트에 대한 공통 속성과 아래 나열된 이벤트별 속성을 수집합니다. [사용자 지정 속성을 추가][1]하여 세션 데이터를 더욱 풍부하게 만드세요.
 
 ### 공통 핵심 속성 {% #common-core-attributes %}
 
@@ -33,7 +33,7 @@ RUM C++ SDK는 연결된 속성을 가진 이벤트를 생성합니다. 정량�
 |--------------------|---------|-------------|
 | `application.id`   | string  | RUM 애플리케이션 ID입니다. |
 | `application.name` | string  | RUM 애플리케이션 이름입니다. |
-| `date`             | integer | 에포크 기준 이벤트 시작 시각(밀리초 단위)입니다. |
+| `date`             | integer | epoch 기준 이벤트 시작 시각(밀리초 단위)입니다. |
 | `service`          | string  | 이 애플리케이션의 [통합 서비스 이름][2]입니다. |
 | `env`              | string  | 환경 태그입니다(예: `production` 또는 `staging`). |
 | `version`          | string  | `SetVersion()`으로 설정된 애플리케이션 버전입니다. |
@@ -41,7 +41,7 @@ RUM C++ SDK는 연결된 속성을 가진 이벤트를 생성합니다. 정량�
 
 ### 운영 체제 {% #operating-system %}
 
-다음 OS 관련 속성은 Datadog에서 수집하는 모든 이벤트에 자동으로 첨부됩니다.
+다음 OS 관련 속성은 Datadog에서 수집한 모든 이벤트에 자동으로 첨부됩니다.
 
 | 속성 이름      | 유형   | 설명 |
 |---------------------|--------|-------------|
@@ -75,8 +75,8 @@ RUM C++ SDK는 연결된 속성을 가진 이벤트를 생성합니다. 정량�
 | `geo.country`              | string | 국가 이름입니다. |
 | `geo.country_iso_code`     | string | 국가의 ISO 코드입니다(예: 미국의 경우 `US`, 프랑스의 경우 `FR`). |
 | `geo.country_subdivision`  | string | 국가의 1차 행정 구역 이름입니다(예: 미국의 경우 `California`). |
-| `geo.continent_code`       | string | 대륙의 ISO 코드입니다(`EU`, `AS`, `NA`, `AF`, `AN`, `SA`, `OC`). |
-| `geo.continent`            | string | 대륙 이름입니다(`Europe`, `Australia`, `North America`, `Africa`, `Antarctica`, `South America`, `Oceania`). |
+| `geo.continent_code`       | string | 대륙의 ISO 코드(`EU`, `AS`, `NA`, `AF`, `AN`, `SA`, `OC`)입니다. |
+| `geo.continent`            | string | 대륙 이름(`Europe`, `Australia`, `North America`, `Africa`, `Antarctica`, `South America`, `Oceania`)입니다. |
 | `geo.city`                 | string | 도시 이름입니다(예: `San Francisco`, `Paris` 또는 `New York`). |
 
 ### 전역 사용자 속성 {% #global-user-attributes %}
@@ -91,12 +91,12 @@ RUM C++ SDK는 연결된 속성을 가진 이벤트를 생성합니다. 정량�
 
 ### 계정 속성 {% #account-attributes %}
 
-[계정 정보 추적][5]을 전역으로 활성화하여 계정(조직, 작업 공간, 테넌트 등)을 현재 세션과 연결할 수 있습니다.
+[계정 정보 추적][5]을 전역으로 활성화하여 현재 세션에 계정(조직, 작업 공간, 테넌트 등)을 연결할 수 있습니다.
 
 | 속성 이름 | 유형   | 설명 |
 |----------------|--------|-------------|
-| `acc.id`       | string | 계정의 식별자입니다. |
-| `acc.name`     | string | 계정의 이름입니다. |
+| `account.id`   | string | 계정의 식별자입니다. |
+| `account.name` | string | 계정의 이름입니다. |
 
 ## 이벤트별 속성 {% #event-specific-attributes-cpp %}
 
@@ -127,15 +127,15 @@ RUM C++ SDK는 연결된 속성을 가진 이벤트를 생성합니다. 정량�
 | `view.url`              | string      | 네이티브 애플리케이션의 경우 `view.name`와 동일합니다. |
 | `view.time_spent`       | number (ns) | 뷰에 소요된 시간입니다. |
 | `view.is_active`        | Boolean     | 뷰가 활성 상태인지 여부를 나타냅니다. |
-| `view.error.count`      | number      | 이 뷰에서 생성된 오류의 수입니다. |
-| `view.action.count`     | number      | 이 뷰에서 생성된 액션의 수입니다. |
-| `view.resource.count`   | number      | 이 뷰에서 추적된 리소스의 수입니다. |
+| `view.error.count`      | number      | 이 뷰에서 발생한 오류 수입니다. |
+| `view.action.count`     | number      | 이 뷰에서 생성된 액션 수입니다. |
+| `view.resource.count`   | number      | 이 뷰에서 추적된 리소스 수입니다. |
 
 ### 리소스 {% #resource %}
 
 | 속성 이름           | 유형        | 설명 |
 |--------------------------|-------------|-------------|
-| `resource.id`            | string      | 리소스에 대한 고유 식별자입니다. |
+| `resource.id`            | string      | 리소스의 고유 식별자입니다. |
 | `resource.type`          | string      | 수집 중인 리소스 유형입니다(예: `native`, `image`, `fetch`, `xhr`, `css` 또는 `js`). |
 | `resource.method`        | string      | HTTP 메서드입니다(예: `GET`, `POST`, `PUT` 또는 `DELETE`). |
 | `resource.url`           | string      | 리소스 URL입니다. |
@@ -145,16 +145,16 @@ RUM C++ SDK는 연결된 속성을 가진 이벤트를 생성합니다. 정량�
 
 ### 오류 {% #error %}
 
-프런트엔드 오류는 Real User Monitoring(RUM)을 통해 수집됩니다. 오류 메시지와 스택 트레이스는 사용 가능한 경우 포함됩니다.
+프런트엔드 오류는 Real User Monitoring (RUM)을 통해 수집됩니다. 오류 메시지와 스택 트레이스는 사용 가능한 경우 포함됩니다.
 
 | 속성 이름   | 유형    | 설명 |
 |------------------|---------|-------------|
-| `error.source`   | string  | 오류가 발생한 곳(예: `source`, `network` 또는 `custom`)입니다. |
+| `error.source`   | string  | 오류가 발생한 곳(예: `source`, `network` 또는 `custom`). |
 | `error.type`     | string  | `AddError()`에 제공된 오류 유형 또는 종류 문자열입니다. |
-| `error.message`  | string  | 이벤트를 설명하는 간결하고 사람이 읽을 수 있는 한 줄 메시지입니다. |
+| `error.message`  | string  | 이벤트를 설명하는 간결하고 사람이 읽을 수 있는 한 줄짜리 메시지입니다. |
 | `error.stack`    | string  | 스택 트레이스 또는 오류에 대한 보완 정보입니다. |
 | `error.category` | string  | 오류 유형에 대한 상위 수준 그룹화입니다. 가능한 값: `Exception`, `Network`. |
-| `error.is_crash` | Boolean | `true` 오류로 인해 애플리케이션이 충돌한 경우에 해당합니다. |
+| `error.is_crash` | Boolean | `true`오류로 인해 애플리케이션이 충돌한 경우입니다. |
 
 #### 네트워크 오류 {% #network-errors %}
 
@@ -179,7 +179,7 @@ RUM C++ SDK는 연결된 속성을 가진 이벤트를 생성합니다. 정량�
 
 ## 데이터 저장소 {% #data-storage %}
 
-SDK는 이벤트를 Datadog에 업로드하기 전에 디스크에 저장합니다. 이벤트는 애플리케이션을 다시 시작해도 유지되므로 예기치 않은 종료 전에 수집된 데이터는 다음 실행 시 전송됩니다. SDK는 디스크 사용량을 자동으로 관리하며 제한에 도달하면 가장 오래된 이벤트를 삭제합니다. 저장 위치는 `CoreConfig`에서 `SetApplicationStoragePath()`을 통해 구성할 수 있습니다. 자세한 내용은 [이벤트 저장 위치][3]를 참조하세요.
+SDK는 이벤트를 Datadog에 업로드하기 전에 디스크에 저장합니다. 이벤트는 애플리케이션을 다시 시작해도 유지되므로 예기치 않은 종료 전에 수집된 데이터는 다음 실행 시 전송됩니다. SDK는 디스크 사용량을 자동으로 관리하며 제한에 도달하면 가장 오래된 이벤트부터 삭제합니다. `CoreConfig`에서 `SetApplicationStoragePath()`로 저장 위치를 설정할 수 있습니다. 자세한 내용은 [이벤트 저장 위치][3]에서 확인하세요.
 
 [1]: /ko/real_user_monitoring/enrich_rum_data/add_custom_context/?platform=cpp
 [2]: /ko/getting_started/tagging/unified_service_tagging/

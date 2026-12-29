@@ -47,7 +47,7 @@ further_reading:
   text: Datadog Database Monitoring を使用した Supabase のクエリパフォーマンスの監視と最適化
 - link: /byoc-apm/
   tag: ドキュメント
-  text: BYOC APM (プレビュー)
+  text: BYOC for APM (プレビュー版)
 - link: https://app.datadoghq.com/release-notes?category=APM
   tag: リリースノート
   text: Datadog APM の最新リリースをチェックしてください。(アプリログインが必要です)
@@ -86,6 +86,7 @@ Datadog APM がそれぞれのユースケースにどのように対応でき�
 | 個別サービスの健全性とパフォーマンスを監視します。| [サービス詳細ページ][26]と[リソースページ][28]を使用し、パフォーマンスメトリクスの分析、デプロイメントの追跡、問題のあるリソースの特定を通じてサービスの健全性を評価します。|
 | トレースを DBM、RUM、ログ、Synthetics、プロファイルと相関付けます。| [APM データとその他のテレメトリとの相関付け][20]を実行し、データにコンテキストを付与して、より包括的な分析を可能にします。|
 | Datadog へのデータの流れを制御します。| [Ingestion Controls][6] を使用して、サービスやリソースごとの取り込みの構成とサンプリングレートを調整します。[保持フィルター][7]を使用して、どのスパンを 15 日間保持するかを選択します。|
+| トレースデータをお客様自身のクラウドアカウントに保持します。| [BYOC for APM][31] (プレビュー版) を使用して、スパンの取り込み、処理、保存をお客様自身のクラウドアカウントで実行します。Datadog APM UI でスパンを調査します。|
 
 ### Trace Explorer {#trace-explorer}
 
@@ -155,3 +156,4 @@ Datadog APM には、トレースデータの量と保持を管理するため�
 [28]: /ja/tracing/services/resource_page/
 [29]: /ja/tracing/troubleshooting/
 [30]: /ja/tracing/dynamic_instrumentation/
+[31]: /ja/byoc-apm/
