@@ -1,6 +1,12 @@
 ---
 description: Datadog のツールとインテグレーションを使用して、運用タスクを自動化するカスタム AI エージェントを構築、デプロイします。
 further_reading:
+- link: /actions/agents/improve_agents_with_traces/
+  tag: ドキュメント
+  text: 実行トレースを使用してエージェントを改善する
+- link: /bits_ai/skills_library/
+  tag: ドキュメント
+  text: スキルライブラリ
 - link: /actions/actions_catalog/
   tag: ドキュメント
   text: Action Catalog
@@ -12,7 +18,7 @@ further_reading:
   text: AI クレジット
 - link: /incident_response/case_management/ai/custom_agents/
   tag: ドキュメント
-  text: Bits Agent Builder とのワークマネジメント統合
+  text: Bits Agent Builder とのワークマネジメントインテグレーション
 - link: https://www.datadoghq.com/knowledge-center/aiops/ai-agents/
   tag: ナレッジセンター
   text: AI エージェントとは何か、どのように機能するのでしょうか
@@ -21,7 +27,8 @@ further_reading:
   text: 'Bits Agent Builder の紹介: アラート対応と修復のためのエージェントワークフローを構築する'
 - link: https://www.datadoghq.com/blog/build-datadog-workflows-ai-agents/
   tag: ブログ
-  text: Bits ChatやAIエージェントからDatadogワークフローを構築し、実行してください。
+  text: Bits Chat または AI エージェントから Datadog ワークフローを構築および実行します。
+site_support_id: bits_agent_builder
 title: Bits Agent Builder
 ---
 ## 概要 {#overview}
@@ -32,7 +39,7 @@ Bits Agent Builder を使用すると、Datadog のツールとインテグレ�
 
 <div class="alert alert-info">Bits Agent Builder は <a href="/account_management/billing/ai_credits/">AI クレジット</a> を消費します。</div>
 
-{{< img src="/actions/agents/agent-builder-interface.png" alt="指示、モデル、ツール、自動化の設定を表示する Bits Agent Builder エディタ" style="width:100%;" >}}
+{{< img src="/actions/agents/agent-builder-interface.png" alt="指示、モデル、ツール、自動化の設定を表示する Bits Agent Builder エディター" style="width:100%;" >}}
 
 ## エージェントを作成する {#create-an-agent}
 
@@ -50,7 +57,7 @@ Bits Agent Builder を使用すると、Datadog のツールとインテグレ�
 
 手順では、エージェントの実行時に行う処理を指定します。自然言語で記述し、目標、プロセス、および制約事項を説明します。手順を直接編集するか、チャットインターフェイスを使用して調整します。
 
-具体的で、成果を重視した手順を記述します。たとえば、次のようにします。
+具体的で、成果を重視した手順を記述します。例:
 
 ```
 You are an Incident Responder AI assistant specialized in managing
@@ -87,9 +94,22 @@ improvement of incident response capabilities.
 
 [Datadog MCP Server][8] はデフォルトで有効になっています。[カスタム HTTP アクション][12] を使用して、任意の API に接続できます。
 
+### スキル {#skills}
+
+[スキルライブラリ][18]からスキルを追加すると、メインの指示に追加することなく、タスク固有の知識や手順をエージェントに提供できます。
+
+エージェントは、デフォルトで有効になっている [Datadog MCP Server][8] を通じてスキルを自動的に読み込みます。エージェントで Datadog MCP Server を無効にすると、そのエージェントはスキルを使用できなくなります。
+
+スキルを追加するには、次の操作を行います。
+* エージェント構成の [**Skills**] (スキル) セクションで、プラス ({{< ui >}}\+{{< /ui >}}) アイコンをクリックしてスキルを選択します。
+
+{{< img src="/actions/agents/agent-builder-add-skills.png" alt="[Skills] セクションが強調表示され、スキルを追加するためのプラスボタンが表示されている Bits Agent Builder エディター" style="width:80%;" >}}
+
+スキルを作成するには、「[スキルライブラリ][18]」を参照してください。どの指示をスキルに移行するかを決定するには、「[実行トレースを使用したエージェントの改善][19]」を参照してください。
+
 ### 自動化 {#automations}
 
-[スケジュール][13] に従ってエージェントが自動的に実行されるように設定するか、Datadog の [モニター][14]、[インシデント][15]、または [セキュリティシグナル][16] からトリガーします。これらの自動化には [Workflow Automation][9] を使用します。
+[スケジュール][13]に従ってエージェントが自動的に実行されるように設定するか、Datadog の[モニター][14]、[インシデント][15]、または[セキュリティシグナル][16]からトリガーします。これらの自動化には [Workflow Automation][9] を使用します。
 
 ## エージェントのテスト {#test-your-agent}
 
@@ -102,9 +122,9 @@ improvement of incident response capabilities.
 {{< img src="/actions/agents/run-agent-step.png" alt="ワークフロー内の Run Agent ステップの設定。エージェントの選択、実行手順、会話 ID、出力スキーマの各フィールドを表示" style="width:100%;" >}}
 
 1. [Workflow Automation][9] でワークフローを開くか作成するか、[App Builder][10] でアプリを開くか作成します。
-1. アクションカタログから **Run Agent** ステップを追加します。
+1. Action Catalogから **Run Agent** ステップを追加します。
 1. 実行するエージェントを選択します。
-1. **Run Instructions** を記述します。これは、エージェントが実行されるたびに受け取るプロンプトです。{{Source.form}} などの変数を使用して、トリガーデータを渡します。
+1. **Run Instructions** を記述します。これは、エージェントが実行されるたびに受け取るプロンプトです。`{{Source.form}}` などの変数を使用して、トリガーデータを渡します。
 
 **Run Agent** ステップでは、以下のオプションフィールドもサポートされています。
 
@@ -120,7 +140,7 @@ improvement of incident response capabilities.
 
 [Work Management][17] は、人間やエージェントの作業を追跡するための Datadog の組み込みチケットツールです。カスタムエージェントを作成して作業のトリアージや解決を支援し、これらのエージェントを作業項目に自動的に割り当てることができます。
 
-## トラブルシューティング{#troubleshooting}
+## トラブルシューティング {#troubleshooting}
 
 **エージェントがツールを使用していない**: ツールがエージェントの構成に追加されていることを確認してください。エージェントは、明示的に追加されたツールのみを使用できます。
 
@@ -148,3 +168,5 @@ improvement of incident response capabilities.
 [15]: /ja/actions/workflows/trigger/#incident-triggers
 [16]: /ja/actions/workflows/trigger/#security-triggers
 [17]: /ja/incident_response/work_management/ai/custom_agents/
+[18]: /ja/bits_ai/skills_library/
+[19]: /ja/actions/agents/improve_agents_with_traces/#move-conditional-instructions-into-skills

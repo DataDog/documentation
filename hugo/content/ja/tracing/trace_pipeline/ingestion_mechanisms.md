@@ -14,7 +14,7 @@ further_reading:
   text: 使用量メトリクス
 - link: https://www.datadoghq.com/blog/zendesk-cost-optimization/#improving-tracing-efficiency-through-targeted-changes
   tag: ブログ
-  text: 'Datadog の大規模な最適化: Zendesk におけるコスト効率のよい監視可能性'
+  text: 'Datadog の大規模な最適化: Zendesk におけるコスト効率の良い監視可能性'
 - link: https://learn.datadoghq.com/courses/apm-rate-limit-retention
   tag: ラーニングセンター
   text: APM レート制限と保持
@@ -29,17 +29,17 @@ title: 取り込みのメカニズム
 {{< img src="tracing/apm_lifecycle/ingestion_sampling_rules.png" style="width:100%; background:none; border:none; box-shadow:none;" alt="取り込みサンプリングルール" >}}
 
 
-アプリケーションによって生成されたスパンを Datadog に送信するかどうか (_取り込み_) の判断は、複数のメカニズムによってなされます。これらのメカニズムの背後にあるロジックは、[SDK][1] と Datadog Agent にあります。構成に応じて、インスツルメントされたサービスによって生成されたすべてまたは一部のトラフィックが取り込まれます。
+アプリケーションによって生成されたスパンを Datadog に送信するかどうか (_取り込み_) の判断は、複数のメカニズムによって行われます。これらのメカニズムの背後にあるロジックは、[SDK][1] と Datadog Agent にあります。構成に応じて、インスツルメントされたサービスによって生成されたすべてまたは一部のトラフィックが取り込まれます。
 
 取り込まれた各スパンには、このページで説明されているメカニズムのいずれかを指す固有の**取り込み理由**があります。[使用量メトリクス][2] `datadog.estimated_usage.apm.ingested_bytes` と `datadog.estimated_usage.apm.ingested_spans` は `ingestion_reason` によってタグ付けされています。
 
-[取り込み理由ダッシュボード][3] を使用することにより、文脈の中で各取り込み理由を調査し、注目すべき構成オプションを特定します。
+[取り込み理由ダッシュボード][3]を使用することにより、文脈の中で各取り込み理由を調査し、注目すべき構成オプションを特定します。
 
 ## ヘッドベースサンプリング {#head-based-sampling}
 
-デフォルトのサンプリングメカニズムは、_ヘッドベースサンプリング_と呼ばれています。トレースを保持するか削除するかの決定は、[ルートスパン][4] の開始時になされ、その後、リクエストコンテキストの一部として他のサービスに伝播します (たとえば HTTP リクエストヘッダーとして)。
+デフォルトのサンプリングメカニズムは、_ヘッドベースサンプリング_と呼ばれています。トレースを保持するか削除するかの決定は、[ルートスパン][4]の開始時に行われ、その後、リクエストコンテキストの一部として他のサービスに伝播します (たとえば HTTP リクエストヘッダーとして)。
 
-この判断はトレースの最初になされ、その後すべての部分に伝えられるため、トレースは全体として保持または削除されます。
+この判断はトレースの最初に行われ、その後すべての部分に伝えられるため、トレースは全体として保持または削除されます。
 
 {{< img src="/tracing/guide/ingestion_sampling_use_cases/head-based-sampling.png" alt="ヘッドベースサンプリング" style="width:100%;" >}}
 
@@ -54,7 +54,7 @@ Datadog Agent は、トレースのルートで適用するために、SDK に�
 
 たとえば、サービス `A` がサービス `B` よりもトラフィックが多い場合、Agent は `A` のサンプリングレートを変化させて、`A` が 1 秒間に 7 つのトレースを超えないようにし、同じように `B` のサンプリングレートを調整して `B` が 1 秒間に 3 つのトレースを超えないようにします。これにより、合計で 1 秒間に最大 10 個のトレースとなります。
 
-#### リモート設定{#remote-configuration}
+#### リモート設定 {#remote-configuration}
 
 Agent のサンプリングレート設定は、Agent バージョン [7.42.0][20] 以上を使用している場合、リモートで設定可能です。始めるには、[Remote Configuration][21] をセットアップした後、[Ingestion Control ページ][5] から `ingestion_reason` パラメーターを設定します。Remote Configuration を使用すると、Agent を再起動することなくパラメーターを変更できます。リモートで設定された設定内容は、環境変数や `datadog.yaml` からの設定を含むローカル設定よりも優先されます。
 
@@ -71,7 +71,7 @@ Agent のメイン構成ファイル (`datadog.yaml`) または環境変数に�
 - Agent で設定された 1 秒あたりのトレース数のサンプリングレートは、Datadog SDK にのみ適用されます。OpenTelemetry SDK などの他の SDK には影響しません。
 - 目標は固定値ではありません。実際には、トラフィックの急増や他の要因に応じて変動します。
 
-Datadog Agent の[自動サンプリングレート](#in-the-agent)によってサンプリングされたトレースのスパンには、取り込み理由 `auto` がタグ付けされます。`ingestion_reason` タグは [使用状況メトリクス][2] にも設定されています。このデフォルトメカニズムを使用しているサービスは、[Ingestion Control ページ][5] の [Configuration] (設定) 列で `Automatic` としてラベル付けされています。
+Datadog Agent の[自動サンプリングレート](#in-the-agent)によってサンプリングされたトレースのスパンには、取り込み理由 `auto` がタグ付けされます。`ingestion_reason` タグは[使用状況メトリクス][2]にも設定されています。このデフォルトメカニズムを使用しているサービスは、[Ingestion Control ページ][5]の Configuration 列で `Automatic` としてラベル付けされています。
 
 ### SDK: ユーザー定義ルール {#in-sdks-user-defined-rules}
 `ingestion_reason: rule`
@@ -82,7 +82,7 @@ Datadog Agent の[自動サンプリングレート](#in-the-agent)によって�
 
 **注**: サンプリングルールは、ヘッドベースのサンプリング制御でもあります。サービスのトラフィックが設定された 1 秒あたりの最大トレース数を超える場合、ルートでトレースが削除されます。不完全なトレースは作成されません。
 
-構成は、環境変数で設定するか、コードで直接設定することができます。
+この構成は、環境変数で設定するか、コードで直接設定することができます。
 
 {{< tabs >}}
 {{% tab "Java" %}}
@@ -90,7 +90,7 @@ Datadog Agent の[自動サンプリングレート](#in-the-agent)によって�
 
 バージョン <a href="https://github.com/DataDog/dd-trace-java/releases/tag/v1.34.0">1.34.0</a> から、Java アプリケーションでは、<a href="/tracing/trace_pipeline/ingestion_controls#configure-the-service-ingestion-rate">Ingestion Control ページ</a>の UI からサービスごとおよびリソースごとのサンプリングレートを設定します。
 
-サービスごとおよびリソースごとのサンプリングレートをリモートで設定する方法については、[リソースベースのサンプリングガイド][1] を参照してください。
+サービスごとおよびリソースごとのサンプリングレートをリモートで設定する方法については、[リソースベースのサンプリングガイド][1]を参照してください。
 
 **注**: リモートで設定された設定内容は、ローカル設定よりも優先されます。
 
@@ -114,7 +114,7 @@ export DD_TRACE_SAMPLING_RULES='[{"service": "my-service", "resource":"GET /chec
 
 **注**: `DD_TRACE_SAMPLE_RATE` の使用は非推奨です。代わりに `DD_TRACE_SAMPLING_RULES` を使用してください。たとえば、すでに `DD_TRACE_SAMPLE_RATE` を `0.1` に設定している場合は、代わりに `DD_TRACE_SAMPLING_RULES` を `[{"sample_rate":0.1}]` に設定してください。
 
-サンプリングコントロールについては、[Java SDK ドキュメント][2] を参照してください。
+サンプリングコントロールについては、[Java SDK ドキュメント][2]を参照してください。
 
 [1]: /ja/tracing/guide/resource_based_sampling
 [2]: /ja/tracing/trace_collection/dd_libraries/java
@@ -125,7 +125,7 @@ export DD_TRACE_SAMPLING_RULES='[{"service": "my-service", "resource":"GET /chec
 
 バージョン <a href="https://github.com/DataDog/dd-trace-py/releases/tag/v2.9.0">2.9.0</a> から、Python アプリケーションでは、<a href="/tracing/trace_pipeline/ingestion_controls#configure-the-service-ingestion-rate">Ingestion Control ページ</a>の UI からサービスごとおよびリソースごとのサンプリングレートを設定します。
 
-サービスごとおよびリソースごとのサンプリングレートをリモートで設定する方法については、[リソースベースのサンプリングガイド][3] を参照してください。
+サービスごとおよびリソースごとのサンプリングレートをリモートで設定する方法については、[リソースベースのサンプリングガイド][3]を参照してください。
 
 **注**: リモートで設定された設定内容は、ローカル設定よりも優先されます。
 
@@ -142,7 +142,7 @@ export DD_TRACE_SAMPLING_RULES='[{"service": "my-service", "resource": "GET /che
 
 **注**: `DD_TRACE_SAMPLE_RATE` の使用は非推奨です。代わりに `DD_TRACE_SAMPLING_RULES` を使用してください。たとえば、すでに `DD_TRACE_SAMPLE_RATE` を `0.1` に設定している場合は、代わりに `DD_TRACE_SAMPLING_RULES` を `[{"sample_rate":0.1}]` に設定してください。
 
-サンプリングコントロールについては、[Python SDK ドキュメント][2] を参照してください。
+サンプリングコントロールについては、[Python SDK ドキュメント][2]を参照してください。
 
 [1]: https://github.com/DataDog/dd-trace-py/releases/tag/v2.8.0
 [2]: /ja/tracing/trace_collection/dd_libraries/python
@@ -153,7 +153,7 @@ export DD_TRACE_SAMPLING_RULES='[{"service": "my-service", "resource": "GET /che
 
 バージョン <a href="https://github.com/DataDog/dd-trace-rb/releases/tag/v2.0.0">2.0.0</a> から、Ruby アプリケーションでは、<a href="/tracing/trace_pipeline/ingestion_controls#configure-the-service-ingestion-rate">Ingestion Control ページ</a>の UI からサービスごとおよびリソースごとのサンプリングレートを設定します。
 
-サービスごとおよびリソースごとのサンプリングレートをリモートで設定する方法については、[リソースベースのサンプリングガイド][1] を参照してください。
+サービスごとおよびリソースごとのサンプリングレートをリモートで設定する方法については、[リソースベースのサンプリングガイド][1]を参照してください。
 
 **注**: リモートで設定された設定内容は、ローカル設定よりも優先されます。
 
@@ -169,7 +169,7 @@ export DD_TRACE_SAMPLING_RULES='[{"service": "my-service", "sample_rate": 0.5}]'
 
 環境変数 `DD_TRACE_RATE_LIMIT` に、サービスインスタンスごとの 1 秒あたりの最大トレース数を設定して、レート制限を構成します。`DD_TRACE_RATE_LIMIT` の値が設定されていない場合、1 秒あたり 100 トレースの制限が適用されます。
 
-サンプリングコントロールについては、[Ruby SDK ドキュメント][1] を参照してください。
+サンプリングコントロールについては、[Ruby SDK ドキュメント][1]を参照してください。
 
 [1]: /ja/tracing/trace_collection/dd_libraries/ruby#sampling
 {{% /tab %}}
@@ -178,7 +178,7 @@ export DD_TRACE_SAMPLING_RULES='[{"service": "my-service", "sample_rate": 0.5}]'
 
 バージョン <a href="https://github.com/DataDog/dd-trace-go/releases/tag/v1.64.0">1.64.0</a> から、Go アプリケーションでは、<a href="/tracing/trace_pipeline/ingestion_controls#configure-the-service-ingestion-rate">Ingestion Control ページ</a>の UI からサービスごとおよびリソースごとのサンプリングレートを設定します。
 
-サービスごとおよびリソースごとのサンプリングレートをリモートで構成する方法については、[こちらの記事][3] を参照してください。
+サービスごとおよびリソースごとのサンプリングレートをリモートで構成する方法については、[こちらの記事][3]を参照してください。
 
 **注**: リモートで設定された設定内容は、ローカル設定よりも優先されます。
 
@@ -196,7 +196,7 @@ export DD_TRACE_SAMPLING_RULES='[{"service": "my-service", "resource": "GET /che
 
 **注**: `DD_TRACE_SAMPLE_RATE` の使用は非推奨です。代わりに `DD_TRACE_SAMPLING_RULES` を使用してください。たとえば、すでに `DD_TRACE_SAMPLE_RATE` を `0.1` に設定している場合は、代わりに `DD_TRACE_SAMPLING_RULES` を `[{"sample_rate":0.1}]` に設定してください。
 
-サンプリングコントロールについては、[Go SDK ドキュメント][1] を参照してください。
+サンプリングコントロールについては、[Go SDK ドキュメント][1]を参照してください。
 
 [1]: /ja/tracing/trace_collection/dd_libraries/go
 [2]: https://github.com/DataDog/dd-trace-go/releases/tag/v1.60.0
@@ -207,7 +207,7 @@ export DD_TRACE_SAMPLING_RULES='[{"service": "my-service", "resource": "GET /che
 
 バージョン <a href="https://github.com/DataDog/dd-trace-js/releases/tag/v5.16.0">5.16.0</a> から、Go アプリケーションでは、<a href="/tracing/trace_pipeline/ingestion_controls#configure-the-service-ingestion-rate">Ingestion Control ページ</a>の UI からサービスごとおよびリソースごとのサンプリングレートを設定します。
 
-サービスごとおよびリソースごとのサンプリングレートをリモートで設定する方法については、[リソースベースのサンプリングガイド][1] を参照してください。
+サービスごとおよびリソースごとのサンプリングレートをリモートで設定する方法については、[リソースベースのサンプリングガイド][1]を参照してください。
 
 **注**: リモートで設定された設定内容は、ローカル設定よりも優先されます。
 
@@ -232,7 +232,7 @@ tracer.init({
 
 環境変数 `DD_TRACE_RATE_LIMIT` に、サービスインスタンスごとの 1 秒あたりの最大トレース数を設定して、レート制限を構成します。`DD_TRACE_RATE_LIMIT` の値が設定されていない場合、1 秒あたり 100 トレースの制限が適用されます。
 
-サンプリングコントロールについては、[Node.js SDK ドキュメント][1] を参照してください。
+サンプリングコントロールについては、[Node.js SDK ドキュメント][1]を参照してください。
 
 [1]: /ja/tracing/trace_collection/dd_libraries/nodejs
 {{% /tab %}}
@@ -241,7 +241,7 @@ tracer.init({
 
 バージョン <a href="https://github.com/DataDog/dd-trace-php/releases/tag/1.4.0">1.4.0</a> から、PHP アプリケーションでは、<a href="https://app.datadoghq.com/apm/traces/ingestion-control">Ingestion Control ページ</a>の UI からサービスごとおよびリソースごとのサンプリングレートを設定します。
 
-サービスごとおよびリソースごとのサンプリングレートをリモートで設定する方法については、[リソースベースのサンプリングガイド][1] を参照してください。
+サービスごとおよびリソースごとのサンプリングレートをリモートで設定する方法については、[リソースベースのサンプリングガイド][1]を参照してください。
 
 **注**: リモートで設定された設定内容は、ローカル設定よりも優先されます。
 
@@ -256,7 +256,7 @@ export DD_TRACE_SAMPLE_RATE=0.1
 export DD_TRACE_SAMPLING_RULES='[{"service": "my-service", "resource":"GET /checkout", "sample_rate": 1},{"service": "my-service", "sample_rate": 0.2}]'
 ```
 
-サンプリングコントロールについては、[PHP SDK ドキュメント][1] を参照してください。
+サンプリングコントロールについては、[PHP SDK ドキュメント][1]を参照してください。
 
 [1]: /ja/tracing/trace_collection/dd_libraries/php
 {{% /tab %}}
@@ -265,7 +265,7 @@ export DD_TRACE_SAMPLING_RULES='[{"service": "my-service", "resource":"GET /chec
 
 バージョン <a href="https://github.com/DataDog/dd-trace-cpp/releases/tag/v0.2.2">0.2.2</a> から、C++ アプリケーションでは、<a href="/tracing/trace_pipeline/ingestion_controls#configure-the-service-ingestion-rate">Ingestion Control ページ</a>の UI からサービスごとおよびリソースごとのサンプリングレートを設定します。
 
-サービスごとおよびリソースごとのサンプリングレートをリモートで設定する方法については、[リソースベースのサンプリングガイド][1] を参照してください。
+サービスごとおよびリソースごとのサンプリングレートをリモートで設定する方法については、[リソースベースのサンプリングガイド][1]を参照してください。
 
 **注**: リモートで設定された設定内容は、ローカル設定よりも優先されます。
 
@@ -282,7 +282,7 @@ export DD_TRACE_SAMPLE_RATE=0.1
 export DD_TRACE_SAMPLING_RULES='[{"service": "my-service", "sample_rate": 0.5}]'
 ```
 
-C++ は自動インスツルメンテーションのインテグレーションを提供しません。Envoy、NGINX、Istio などのプロキシのトレースに C++ を使用します。プロキシのサンプリング設定方法については、[プロキシのトレース][2] を参照してください。
+C++ は自動インスツルメンテーションのインテグレーションを提供しません。Envoy、NGINX、Istio などのプロキシのトレースに C++ を使用します。プロキシのサンプリング設定方法については、[プロキシのトレース][2]を参照してください。
 
 [1]: https://github.com/DataDog/dd-trace-cpp/releases/tag/v0.1.0
 [2]: /ja/tracing/trace_collection/proxy_setup
@@ -333,7 +333,7 @@ $env:DD_TRACE_SAMPLING_RULES='[{"service": "my-service", "sample_rate": 0.5}]'
 {{% /tab %}}
 {{< /tabs >}}
 
-**注**: SDK の構成を使用してサンプリングされたトレースのすべてのスパンには、取り込み理由 `rule` がタグ付けされています。ユーザー定義のサンプリングルールで設定されたサービスは、[Ingestion Control ページ][5]の [Configuration] 列で `Configured` としてマークされます。
+**注**: SDK の構成を使用してサンプリングされたトレースのすべてのスパンには、取り込み理由 `rule` がタグ付けされています。ユーザー定義のサンプリングルールで設定されたサービスは、[Ingestion Control ページ][5]の Configuration 列で `Configured` としてマークされます。
 
 ## エラーとレアトレース {#error-and-rare-traces}
 
@@ -361,7 +361,7 @@ Agent バージョン 7.33 以降では、Agent のメイン構成ファイル (
 **注**:
 1. エラーサンプラーを無効にするには、このパラメーターを `0` に設定します。
 2. エラーサンプラーは、Agent レベルでローカルエラートレースを取得します。トレースが分散している場合、完全なトレースが Datadog に送信されないことがあります。
-3. デフォルトでは、SDK のルールや `manual.drop` などのカスタムロジックによってドロップされるスパンは、エラーサンプラーでは**除外**されます。
+3. デフォルトでは、SDK のルールや `manual.drop` などのカスタムロジックによってドロップされるスパンはエラーサンプラーで**除外**されます。
 
 #### Datadog Agent 7.42.0 以降 {#datadog-agent-7420-and-higher}
 
@@ -369,7 +369,7 @@ Agent バージョン 7.33 以降では、Agent のメイン構成ファイル (
 
 #### Datadog Agent 6/7.41.0 以降 {#datadog-agent-67410-and-higher}
 
-SDK のルールや `manual.drop` などのカスタムロジックではドロップされるスパンが、エラーサンプラーに**含められる**ようにデフォルトの動作をオーバーライドするには、この機能を有効にするため、Datadog Agent (または Kubernetes の Datadog Agent Pod 内の専用 Trace Agent コンテナ) で `DD_APM_FEATURES=error_rare_sample_tracer_drop` とします。
+SDK のルールや `manual.drop` などのカスタムロジックではドロップされるスパンが、エラーサンプラーに**含められる**ようにデフォルトの動作をオーバーライドするには、この機能を有効にするために Datadog Agent (または Kubernetes の Datadog Agent Pod 内の専用 Trace Agent コンテナ) で `DD_APM_FEATURES=error_rare_sample_tracer_drop` とします。
 
 #### Datadog Agent 6/7.33 〜 6/7.40.x {#datadog-agent-6733-to-6740x}
 
@@ -716,15 +716,15 @@ span.trace_segment().override_sampling_priority(int(dd::SamplingPriority::USER_D
 {{< /programming-lang >}}
 {{< /programming-lang-wrapper >}}
 
-コンテキスト伝播の前に手動保持を設定します。コンテキスト伝播の後に設定した場合、複数サービス間でトレース全体が保持されない可能性があります。この決定はトレースクライアントで設定されるため、トレースはサンプリングルールに基づいて Agent により、またはサーバーによりドロップされる可能性があります。
+コンテキスト伝播の前に手動保持を設定します。コンテキスト伝播の後に設定した場合、複数サービス間でトレース全体が保持されない可能性があります。この決定はトレースクライアントで設定されるため、トレースはサンプリングルールに基づいて、Agent により、またはサーバーによりドロップされる可能性があります。
 
 
 ## シングルスパン {#single-spans}
 `ingestion_reason: single_span`
 
-特定のスパンをサンプリングする必要があるが、完全なトレースは必要ない場合、SDK では、単一スパンにサンプリングレートを設定することができます。
+特定のスパンをサンプリングする必要があるものの、完全なトレースは必要ない場合、SDK では、単一スパンにサンプリングレートを設定することができます。
 
-たとえば、特定のサービスをモニターするために [スパンからのメトリクス][6] を構築する場合、スパンのサンプリングルールを構成することで、サービスを流れるすべてのリクエストのトレースを 100% 取り込む必要がなく、これらのメトリクスが 100% のアプリケーショントラフィックに基づくようにすることができます。
+たとえば、特定のサービスをモニターするために[スパンからのメトリクス][6]を構築する場合、スパンのサンプリングルールを構成することで、サービスを流れるすべてのリクエストのトレースを 100% 取り込む必要がなく、これらのメトリクスが 100% のアプリケーショントラフィックに基づくようにすることができます。
 
 この機能は、Datadog Agent v[7.40.0][19]+ で利用可能です。
 
@@ -740,7 +740,7 @@ SDK の[バージョン 1.7.0][1] 以降、Java アプリケーションの場�
 @env DD_SPAN_SAMPLING_RULES=[{"service": "my-service", "name": "http.request", "sample_rate":1.0, "max_per_second": 50}]
 ```
 
-サンプリングコントロールについては、[Java SDK ドキュメント][2] を参照してください。
+サンプリングコントロールについては、[Java SDK ドキュメント][2]を参照してください。
 
 [1]: https://github.com/DataDog/dd-trace-java/releases/tag/v1.7.0
 [2]: /ja/tracing/trace_collection/dd_libraries/java
@@ -754,7 +754,7 @@ SDK の[バージョン 1.7.0][1] 以降、Java アプリケーションの場�
 @env DD_SPAN_SAMPLING_RULES=[{"service": "my-service", "name": "http.request", "sample_rate":1.0, "max_per_second": 50}]
 ```
 
-サンプリングコントロールについては、[Python SDK ドキュメント][2] を参照してください。
+サンプリングコントロールについては、[Python SDK ドキュメント][2]を参照してください。
 
 [1]: https://github.com/DataDog/dd-trace-py/releases/tag/v1.4.0
 [2]: /ja/tracing/trace_collection/dd_libraries/python
@@ -804,7 +804,7 @@ Node.js アプリケーションの場合、環境変数 `DD_SPAN_SAMPLING_RULES
 @env DD_SPAN_SAMPLING_RULES=[{"service": "my-service", "name": "http.request", "sample_rate":1.0, "max_per_second": 50}]
 ```
 
-サンプリングコントロールについては、[Node.js SDK ドキュメント][1] を参照してください。
+サンプリングコントロールについては、[Node.js SDK ドキュメント][1]を参照してください。
 
 [1]: /ja/tracing/trace_collection/dd_libraries/nodejs
 {{% /tab %}}
@@ -864,7 +864,7 @@ $env:DD_SPAN_SAMPLING_RULES='[{"service": "my-service", "name": "http.request", 
 {{% /tab %}}
 {{< /tabs >}}
 
-<div class="alert alert-warning"><a href="/tracing/legacy_app_analytics/">App Analytics</a> レガシーメカニズムは完全に廃止されました。個々のスパンを取り込む場合には、<strong>シングルスパンサンプリング</strong> (上記参照) を使用します。またはトレース全体を取り込む場合には、<a href="#head-based-sampling">ヘッドベースのサンプリング</a>を使用します。</div>
+<div class="alert alert-warning">従来の <a href="/tracing/legacy_app_analytics/">App Analytics</a> メカニズムは完全に廃止されました。個々のスパンを取り込む場合には、<strong>シングルスパンサンプリング</strong> (上記参照) を使用します。またはトレース全体を取り込む場合には、<a href="#head-based-sampling">ヘッドベースのサンプリング</a>を使用します。</div>
 
 ## 製品が取り込んだスパン {#product-ingested-spans}
 
@@ -900,7 +900,8 @@ HTTP およびブラウザテストにより、バックエンドサービスが
 | 製品    | 取り込み理由                    | 取り込みメカニズムの説明 |
 |------------|-------------------------------------|---------------------------------|
 | Serverless | `lambda` および `xray`                   | Datadog SDK または AWS X-Ray インテグレーションでトレースされた [Serverless アプリケーション][14]から受信したトレース。|
-| アプリと API の保護     | `appsec`                            | Datadog SDK から取り込まれ、[AAP][15] によって脅威としてフラグ付けされたトレース。|
+| App and API Protection     | `appsec`                            | Datadog SDK から取り込まれ、[AAP][15] によって脅威としてフラグ付けされたトレース。|
+| AI Guard     | `aiguard`                            | AI エージェントの [AI Guard][23] 評価から取り込まれたスパン。|
 | Data Observability: Jobs Monitoring    | `data_jobs`                            | Datadog Java Tracer Spark インテグレーションまたは Databricks インテグレーションから取り込まれたトレース。|
 
 ## OpenTelemetry の取り込みメカニズム {#ingestion-mechanisms-in-opentelemetry}
@@ -934,3 +935,4 @@ OpenTelemetry SDK (OpenTelemetry Collector または Datadog Agent を使用) �
 [20]: https://github.com/DataDog/datadog-agent/releases/tag/7.42.0
 [21]: /ja/tracing/guide/remote_config/
 [22]: /ja/opentelemetry/guide/ingestion_sampling_with_opentelemetry
+[23]: /ja/security/ai_guard/
