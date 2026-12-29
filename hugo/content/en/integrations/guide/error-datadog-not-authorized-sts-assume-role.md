@@ -95,6 +95,13 @@ Service control policies (SCPs) are a type of organization policy that you can u
 
 To remove the error in the integration page, you can exclude regions in your AWS integration under the **General** tab, or use the [Update an AWS integration][5] API.
 
+If the IAM role name, trust policy, and AWS External ID are all correct, an [AWS Resource Control Policy (RCP)][7] could be blocking access. An RCP can deny `sts:AssumeRole` requests from principals outside your organization, including Datadog, even when the role's trust policy allows them.
+
+If your AWS account is an AWS project (managed in AWS Settings at `settings.aws.com`), AWS applies an RCP named [`ManagedAccountResourceControlPolicy`][8] to it. This policy denies `sts:*` actions to principals outside your organization.
+
+- **If you manage the RCP**: Add an exception for the Datadog AWS account ID used in your trust policy.
+- If you activated advanced features in AWS, see [Remove organization policies][9] for how to modify RCPs, and check whether **Edit policy** is available for this policy.
+
 Still need help? Contact [Datadog support][6].
 
 ## Further Reading
@@ -106,3 +113,6 @@ Still need help? Contact [Datadog support][6].
 [4]: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html
 [5]: https://docs.datadoghq.com/api/latest/aws-integration/#update-an-aws-integration
 [6]: /help/
+[7]: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html
+[8]: https://docs.aws.amazon.com/accounts/latest/reference/scps-and-rcps-for-projects.html#rcps-for-projects
+[9]: https://docs.aws.amazon.com/accounts/latest/reference/remove-org-policies.html
