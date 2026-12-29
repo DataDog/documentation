@@ -120,13 +120,14 @@ From the metric scorecard, hover over a metric name to view exploration options.
 Click {{< ui >}}Chart{{< /ui >}} on any metric to open an interactive visualization of how a metric performed during the experiment. Within the chart, you can:
 
 - **Split by segmentation properties**: Compare lift across cohorts such as device type or user tier. Properties reflect subject attributes at the initial time of exposure.
-- **Plot lift over time**: See how lift trends across the experiment, plotted by calendar date or by days since each subject's first experiment exposure.
+- **Plot lift over time**: Set {{< ui >}}Visualization{{< /ui >}} to {{< ui >}}Time series{{< /ui >}}, then use the {{< ui >}}X-axis{{< /ui >}} dropdown to plot lift by {{< ui >}}Experiment dates{{< /ui >}} or by {{< ui >}}Time since assignment{{< /ui >}}.
 - **Add filters**: Narrow the chart to a specific subset of subjects.
-- **Switch lift types**: Toggle between relative lift and absolute lift (Treatment − Control).
+- **Switch lift types**: Use the {{< ui >}}Lift calculation{{< /ui >}} dropdown to switch between relative lift and absolute lift (Treatment − Control).
+- **Turn CUPED on or off**: Use the {{< ui >}}CUPED{{< /ui >}} dropdown to compare [CUPED][15]-adjusted results with unadjusted results.
 
-The example below shows a segment-level breakout by country. Use this view to understand when certain cohorts reacted differently to the new experience.
+Splitting by a property such as country shows whether some cohorts reacted differently to the new experience.
 
-{{< img src="/product_analytics/experiment/exp_segment_view.png" alt="Segment-level view of a metric split by Country ISO Code, showing a bar chart of relative lift and a data table with control and treatment values per country." style="width:90%;" >}}
+{{< img src="/product_analytics/experiment/exp_segment_view_v2.png" alt="The Chart view for a Revenue metric split by Country. Visualization, Lift calculation, and CUPED dropdowns sit above a column chart of relative lift with confidence intervals for each country. A table lists the CUPED-adjusted relative lift and margin of error per country." style="width:90%;" >}}
 
 ### Copy SQL
 
