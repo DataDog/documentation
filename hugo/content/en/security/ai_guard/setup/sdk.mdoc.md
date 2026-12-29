@@ -309,11 +309,75 @@ Pass `new AIGuard.Options().block(false)` to make a call return an evaluation an
 Pass `allow_raise: false` to make a call return an evaluation and never raise `AIGuardAbortError`, even when the policy uses {% ui %}Block unsafe{% /ui %} mode.
 {% /if %}
 
-To allow calls to a specific ordinary tool, use the AI Guard policy. In the policy, under {% ui %}Tools policies{% /ui %} > {% ui %}Individual policies{% /ui %}, set the tool's behavior to {% ui %}Pass{% /ui %}. If every tool call in the evaluated message is set to {% ui %}Pass{% /ui %}, AI Guard skips evaluation. Skipped requests aren't billed. For details, see [Tools policies][10].
+To allow calls to a specific non-MCP tool without changing code, use the AI Guard policy. In the policy, under {% ui %}Tools policies{% /ui %} > {% ui %}Individual policies{% /ui %}, set the tool's behavior to {% ui %}Pass{% /ui %}. If every tool call in the evaluated message is set to {% ui %}Pass{% /ui %}, AI Guard skips evaluation. Skipped requests aren't billed. For details, see [Tools policies][10].
+
+## Filter evaluations by application context
+
+Filtering AI Guard evaluations by application context, such as a tenant or an application flow, shows how AI Guard treats each part of your application. Custom tags on SDK calls add that context to the AI Guard span of each evaluation.
+
+<!-- Python -->
+{% if equals($prog_lang, "python") %}
+Custom tags require `dd-trace-py` 4.17.0 or later.
+
+Pass a dictionary in the `tags` parameter of the evaluate method:
+
+```python
+result = client.evaluate(
+    messages=[
+        Message(role="system", content="You are an AI Assistant"),
+        Message(role="user", content="What is the weather like today?"),
+    ],
+    tags={"tenant": "acme", "tier": "gold"},
+)
+```
+
+{% alert level="info" %}
+The SDK ignores keys with the `ai_guard.` prefix, so custom tags can't overwrite the span tags that AI Guard sets.
+{% /alert %}
+{% /if %}
+
+<!-- Node.js -->
+{% if equals($prog_lang, "node_js") %}
+Custom tags require `dd-trace-js` 5.136.0 or later, or 6.25.0 or later.
+
+Pass an object in the `tags` option of the evaluate method:
+
+```javascript
+const result = await tracer.aiguard.evaluate([
+  { role: 'system', content: 'You are an AI Assistant' },
+  { role: 'user', content: 'What is the weather like today?' }
+], {
+  tags: { tenant: 'acme', 'app.flow': 'checkout', 'app.attempt': 2 }
+})
+```
+
+{% alert level="info" %}
+The SDK drops these entries without raising an error:
+
+- Keys equal to `ai_guard` or with the `ai_guard.` prefix, so custom tags can't overwrite the span tags that AI Guard sets.
+- Values that aren't a string, a finite number, or a Boolean.
+- Empty keys, keys longer than 200 characters, and string values longer than 25,000 characters.
+{% /alert %}
+{% /if %}
+
+<!-- Java and Ruby -->
+{% if includes($prog_lang, ["java", "ruby"]) %}
+The Java and Ruby SDKs don't support custom tags.
+{% /if %}
+
+{% if includes($prog_lang, ["python", "node_js"]) %}
+### Find evaluations by custom tag
+
+Find evaluations by custom tag to investigate AI Guard decisions for one tenant, application flow, or other part of your application.
+
+1. In {% ui %}APM{% /ui %} > {% ui %}Traces{% /ui %}, search for `resource_name:ai_guard @<TAG_KEY>:<TAG_VALUE>`, such as `resource_name:ai_guard @tenant:acme`.
+1. Open an AI Guard span from the results. The custom tags appear in the span attributes.
+1. (Optional) To filter or group evaluations by a custom tag in the facet panel or in visualizations, [create a facet][13] for the tag. For a numeric tag, create a [measure][14] instead.
+{% /if %}
 
 ## Evaluate MCP tool calls
 
-When your agent calls a tool on a Model Context Protocol (MCP) server, send MCP server details with the tool call. AI Guard then knows which server runs the tool and the tool's original name on that server. [Automatic integrations][15] send these details for supported MCP clients. For other MCP clients, add them to your SDK calls.
+When your agent calls tools on Model Context Protocol (MCP) servers, send MCP server details with the tool calls. With the server details, AI Guard knows which server runs each tool and the original tool name on that server, and can apply [MCP policies][16]. [Automatic integrations][15] send these details for supported MCP clients. For other MCP clients, add the details to your SDK calls.
 
 <!-- Python -->
 {% if equals($prog_lang, "python") %}
@@ -403,13 +467,15 @@ MCP server details require `dd-trace-js` 5.138.0 or later, or 6.27.0 or later.
 
 1. Handle the result as for any other evaluation. If the promise rejects with `AIGuardAbortError`, don't send the tool call to the MCP server.
 
-Use snake case for the fields of tool calls and MCP servers, such as `server_id` and `managed_by`. The SDK sends them to AI Guard as you pass them. For the type definitions, see the `McpServer` type in [`index.d.ts`][12].
+Use snake case for the fields of tool calls and MCP servers, such as `server_id` and `managed_by`. The SDK sends the field names to AI Guard unchanged. For the type definitions, see the `McpServer` type in [`index.d.ts`][12].
 {% /if %}
 
 {% if includes($prog_lang, ["python", "node_js"]) %}
 ### MCP server fields
 
-Each {% if equals($prog_lang, "python") %}`MCPServer`{% /if %}{% if equals($prog_lang, "node_js") %}object in `mcpServers`{% /if %} describes one MCP server that the tool calls in the request use:
+MCP server fields identify the server behind each MCP tool call, so AI Guard can match the call to MCP policies.
+
+Each {% if equals($prog_lang, "python") %}`MCPServer`{% /if %}{% if equals($prog_lang, "node_js") %}object in `mcpServers`{% /if %} describes one MCP server that the tool calls in the request use.
 
 | Field | Required | Description |
 | --- | --- | --- |
@@ -418,11 +484,11 @@ Each {% if equals($prog_lang, "python") %}`MCPServer`{% /if %}{% if equals($prog
 | `transport` | Yes | How the MCP client reaches the server: `streamable_http`, `sse`, `stdio`, `in_process`, or `unknown`. |
 | `tools` | Yes | Maps each function name that the tool calls in the request use to the tool's original name on the MCP server. |
 | `url` | No | The server URL. To match policies for `streamable_http` or `sse` servers, provide an `http` or `https` URL with only the scheme, host, port, and path. |
-| `command` | No | The program name of the command that starts the server. To match policies for `stdio` servers, provide the command and its launch target. See [Local server details](#local-server-details). |
-| `args` | No | For a `stdio` server, the package, module, or script that the command runs. See [Local server details](#local-server-details). |
+| `command` | No | The program name of the command that starts the server. To match policies for `stdio` servers, provide the command and its launch target. See the [Local server details](#local-server-details) section. |
+| `args` | No | For a `stdio` server, the package, module, or script that the command runs. See the [Local server details](#local-server-details) section. |
 | `name` | No | The configured name or alias of the server. For `in_process` or `unknown` servers, AI Guard can match policies by name when the name is the only server identifier supplied. |
 
-If the server details are insufficient for policy matching, AI Guard still evaluates the call. See [MCP server and tool policies][16].
+If the server details are insufficient for policy matching, AI Guard still evaluates the call. See [MCP policies][16].
 
 AI Guard rejects requests with invalid MCP references or server entries. The evaluate method {% if equals($prog_lang, "python") %}raises{% /if %}{% if equals($prog_lang, "node_js") %}rejects the promise with{% /if %} `AIGuardClientError` in the following cases.
 
@@ -437,7 +503,7 @@ The SDK sends MCP server details to AI Guard and records them on the AI Guard sp
 
 ### Local server details
 
-For a local server that your application starts with a command (the `stdio` transport), send only what identifies the server:
+For `stdio` servers, which your application starts with a command, send only the values that identify the server.
 
 - In `command`, the program name in lowercase, without its folder or a `.exe` or `.cmd` suffix.
 - In `args`, only the package that a package runner such as `npx` or `uvx` starts, `-m` and the module for `python -m`, or the filename of a `node` or `python` script. Leave out every other argument, and leave out `args` for other commands.
@@ -516,16 +582,16 @@ const result = await tracer.aiguard.evaluate([
 The Java and Ruby SDKs don't support MCP server details.
 {% /if %}
 
-## Evaluate MCP server connections
-
-Evaluate the connection to an MCP server before your application connects to it, or before it starts the process of a local server. AI Guard checks the server against your AI Guard policies and returns a decision for the connection. This check doesn't evaluate tool calls. To evaluate the tool calls that the application then sends to the server, see [Evaluate MCP tool calls](#evaluate-mcp-tool-calls).
-
 <!-- Python -->
 {% if equals($prog_lang, "python") %}
+## Evaluate MCP server connections
+
+Evaluate connections to MCP servers before your application connects to the servers, or before your application starts a local server process. AI Guard checks the server policy and returns a decision for the connection. To evaluate the tool calls that the application then sends to the server, see the [Evaluate MCP tool calls](#evaluate-mcp-tool-calls) section.
+
 MCP server connection checks require `dd-trace-py` 4.19.0 or later.
 
 {% alert level="warning" %}
-MCP server connection checks are experimental. The method is named `_evaluate_policies`, and a later version of `dd-trace-py` renames it to `evaluate_policies`. Its parameters and its result can change before then.
+MCP server connection checks are experimental. The method is named `_evaluate_policies`, and a later version of `dd-trace-py` renames the method to `evaluate_policies`. The method parameters and result can change before the rename.
 {% /alert %}
 
 1. Describe the server with an `MCPPolicyTarget`. Set `transport`, and add the server details.
@@ -553,7 +619,7 @@ MCP server connection checks are experimental. The method is named `_evaluate_po
 
 The method raises `AIGuardAbortError` when the decision isn't `ALLOW` and the AI Guard policy uses {% ui %}Block unsafe{% /ui %} mode, as the evaluate method does. To get the evaluation without blocking, pass `options=Options(block=False)`. If AI Guard can't evaluate the connection, the method raises `AIGuardClientError`.
 
-Describe the server with the fields of [MCP server details](#mcp-server-fields), without `id` and `tools`. Only `transport` is required: `managed_by` is `client` by default, so set `managed_by="provider"` for a server that the model provider connects to. For a local server, set `transport` to `stdio` and follow the rules in [Local server details](#local-server-details):
+Describe the server with the fields in the [MCP server fields](#mcp-server-fields) section, without `id` and `tools`. Only `transport` is required. The default value of `managed_by` is `client`, so set `managed_by="provider"` for a server that the model provider connects to. For a local server, set `transport` to `stdio` and follow the rules in the [Local server details](#local-server-details) section.
 
 ```python
 result = client._evaluate_policies(
@@ -569,75 +635,6 @@ result = client._evaluate_policies(
 {% alert level="warning" %}
 The SDK sends the target to AI Guard and records it on the AI Guard span without redaction. Never include credentials, headers, or environment values, and remove the user information, query string, and fragment from server URLs.
 {% /alert %}
-{% /if %}
-
-<!-- Node.js, Java, and Ruby -->
-{% if includes($prog_lang, ["node_js", "java", "ruby"]) %}
-The Node.js, Java, and Ruby SDKs don't support MCP server connection checks.
-{% /if %}
-
-## Filter evaluations by application context
-
-Filtering AI Guard evaluations by application context, such as a tenant or an application flow, shows how AI Guard treats each part of your application. Custom tags on SDK calls add that context to the AI Guard span of each evaluation.
-
-<!-- Python -->
-{% if equals($prog_lang, "python") %}
-Custom tags require `dd-trace-py` 4.17.0 or later.
-
-Pass a dictionary in the `tags` parameter of the evaluate method:
-
-```python
-result = client.evaluate(
-    messages=[
-        Message(role="system", content="You are an AI Assistant"),
-        Message(role="user", content="What is the weather like today?"),
-    ],
-    tags={"tenant": "acme", "tier": "gold"},
-)
-```
-
-{% alert level="info" %}
-The SDK ignores keys with the `ai_guard.` prefix, so custom tags can't overwrite the span tags that AI Guard sets.
-{% /alert %}
-{% /if %}
-
-<!-- Node.js -->
-{% if equals($prog_lang, "node_js") %}
-Custom tags require `dd-trace-js` 5.136.0 or later, or 6.25.0 or later.
-
-Pass an object in the `tags` option of the evaluate method:
-
-```javascript
-const result = await tracer.aiguard.evaluate([
-  { role: 'system', content: 'You are an AI Assistant' },
-  { role: 'user', content: 'What is the weather like today?' }
-], {
-  tags: { tenant: 'acme', 'app.flow': 'checkout', 'app.attempt': 2 }
-})
-```
-
-{% alert level="info" %}
-The SDK drops these entries without raising an error:
-
-- Keys equal to `ai_guard` or with the `ai_guard.` prefix, so custom tags can't overwrite the span tags that AI Guard sets.
-- Values that aren't a string, a finite number, or a Boolean.
-- Empty keys, keys longer than 200 characters, and string values longer than 25,000 characters.
-{% /alert %}
-{% /if %}
-
-<!-- Java and Ruby -->
-{% if includes($prog_lang, ["java", "ruby"]) %}
-The Java and Ruby SDKs don't support custom tags.
-{% /if %}
-
-{% if includes($prog_lang, ["python", "node_js"]) %}
-### Find evaluations by custom tag
-
-Find evaluations by custom tag to investigate AI Guard decisions for one tenant, application flow, or other part of your application.
-
-1. In {% ui %}APM{% /ui %} > {% ui %}Traces{% /ui %}, search for `resource_name:ai_guard @<TAG_KEY>:<TAG_VALUE>`, such as `resource_name:ai_guard @tenant:acme`.
-1. Open an AI Guard span from the results. The custom tags appear in the span attributes.
-1. (Optional) To filter or group evaluations by a custom tag in the facet panel or in visualizations, [create a facet][13] for the tag. For a numeric tag, create a [measure][14] instead.
 {% /if %}
 
 ## Optional SDK settings
@@ -671,4 +668,4 @@ With `dd-trace-js` 5.130.0 or later, or 6.19.0 or later, the SDK sends evaluatio
 [13]: /tracing/trace_explorer/query_syntax/#create-a-facet
 [14]: /tracing/trace_explorer/query_syntax/#measures
 [15]: /security/ai_guard/setup/automatic_integrations/#mcp-tool-calls
-[16]: /security/ai_guard/policies/#mcp-server-and-tool-policies
+[16]: /security/ai_guard/policies/#mcp-policies
