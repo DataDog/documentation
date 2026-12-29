@@ -4205,7 +4205,7 @@ These tools can't modify Datadog-provided skills or shared Skills Library skills
 ### `create_datadog_skill`
 *Toolset: **skills***\
 *Permissions Required: `MCP Write`*\
-Creates a private skill in the Skills Library that is visible only to you. Requires a name, a unique slug (the skill ID), and a description. Optionally, include the skill's instructions in Markdown and tags.
+Creates a private skill in the Skills Library that is visible only to you. Requires a name, a unique slug (the skill ID), and a description. Optionally, include tags and the skill's instructions in Markdown.
 
 - Create a skill called "Deploy runbook" from the deployment steps in this conversation.
 - Turn this `SKILL.md` file into a Datadog skill with the slug `incident-summary`.
