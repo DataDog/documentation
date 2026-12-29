@@ -57,12 +57,23 @@ When a monitor is configured to [send renotifications][8] to an On-Call Team, th
 
 Generate a unique email address to trigger a Page directly to a Team's on-call responders. Emails sent to this address follow the Team's configured routing and escalation policies.
 
-Some teams embed this address in a human-readable distribution list (for example, `page-network@company.com`) to make it more recognizable.
+Each Team can have up to five email addresses. Use separate addresses to route different kinds of alerts to the same Team, for example one address for high-urgency Pages and another for low-urgency Pages.
 
-To page a Team through email:
+Some teams embed an address in a human-readable distribution list (for example, `page-network@company.com`) to make it more recognizable.
+
+To generate an email address for a Team:
 
 1. Go to the Team's page and scroll to **Custom Triggering Sources**.
-1. Under the email trigger section, click **Generate**.
+1. Under **Email Trigger**, click **Generate**.
+1. (Optional) Enter a **Description** to explain what the email address is used for.
+1. (Optional) Add **Tags** in `key:value` format. Every Page triggered through this email address includes these tags.
+1. Click **Generate**.
+
+#### Add tags from the email body
+
+To add tags that vary from one email to the next, include them in the email body using the `#key:value` syntax. Each tag in the body is added to the Page triggered by that email, in addition to any tags configured on the email address.
+
+For example, an email body that contains `#service:checkout #env:prod` triggers a Page with the tags `service:checkout` and `env:prod`.
 
 ### Trigger Pages through incidents
 
