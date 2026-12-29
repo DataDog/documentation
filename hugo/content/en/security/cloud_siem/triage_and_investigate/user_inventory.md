@@ -205,7 +205,7 @@ Linking, unlinking, and reviewing suggestions require the **SIEM Entities Admin*
 1. In the {{< ui >}}Linked Identities{{< /ui >}} table, click the unlink icon on the identity's row.
 1. Click {{< ui >}}Unlink{{< /ui >}} to confirm.
 
-The identity moves to its own user. After you unlink an identity, User Inventory does not link it to that user automatically again.
+The unlinked identity becomes a separate user. User Inventory does not automatically link it back to the original user.
 
 You cannot unlink a user's only identity, or the identity shown in the panel header.
 
