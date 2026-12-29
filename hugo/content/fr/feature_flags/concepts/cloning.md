@@ -21,11 +21,11 @@ Pour cloner un flag dans Datadog, vous avez besoin des [autorisations au niveau 
 
 - **Feature Flag Config Read**
 - **Feature Flag Config Write**
-- **Feature Flag Environment Config Read**
+- **Feature Flag Environment Read**
 
-Vous devez également être autorisé à consulter le flag source.
+Vous devez également pouvoir consulter le flag source.
 
-Le clone copie les [contrôles d'accès granulaires][4] du flag source, y compris les accès accordés aux utilisateurs, aux comptes de service, aux rôles et aux équipes. Datadog ajoute la personne qui crée le clone en tant qu'**Editor** sur le clone. Si le flag source ne comporte aucune restriction d'accès granulaire, le clone n'en comporte aucune.
+Le clone copie les [contrôles d'accès granulaires][4] du flag source, y compris les accès accordés aux utilisateurs, aux comptes de service, aux rôles et aux équipes. Datadog ajoute la personne qui crée le clone en tant qu'**Editor** sur le clone. Si la source ne comporte aucune restriction d'accès granulaire, le clone n'en comporte aucune.
 
 ## Cloner un flag {#clone-a-flag}
 
@@ -36,7 +36,7 @@ Le clone copie les [contrôles d'accès granulaires][4] du flag source, y compri
 
    Sinon, ouvrez la page de détails du flag, cliquez sur les points de suspension (**...**) à côté de **Implementation** et sélectionnez **Clone**.
 
-   {{< img src="feature_flags/concepts/clone-flag-from-details.png" alt="Page de détails de l'indicateur de fonctionnalité avec le menu d'actions ouvert à côté de Implementation et l'option Clone mise en surbrillance." style="width:100%;" >}}
+   {{< img src="feature_flags/concepts/clone-flag-from-details.png" alt="Page de détails de l'indicateur de fonctionnalité avec le menu d'actions ouvert à côté d'Implementation et l'option Clone mise en surbrillance." style="width:100%;" >}}
 
 3. Saisissez un nom pour le clone. Datadog génère une clé de flag à partir du nom. Pour personnaliser la clé, cliquez sur l'icône en forme de crayon à côté de celle-ci et confirmez votre modification. La clé ne doit pas appartenir à un flag actif et elle ne peut pas être modifiée après sa création. Pour réutiliser la clé d'un flag archivé, confirmez lorsque vous y êtes invité.
 4. Examinez les variantes, les règles de ciblage et la variante par défaut pour chaque environnement. Seuls le nom et la clé sont modifiables dans cette boîte de dialogue.
@@ -50,14 +50,14 @@ Le clone copie la configuration suivante du flag source :
 
 | Configuration | Paramètres copiés |
 |---------------|-----------------|
-| Variantes | Type de variante, noms, clés, valeurs et schéma JSON, s'ils sont définis. |
+| Variantes | Type de variante, noms, clés, valeurs et schéma JSON, s'il est défini. |
 | Paramètres du flag | Description, tags, canal de distribution du SDK, durée de vie temporaire ou permanente et paramètre d'approbation. |
 | Paramètres d'environnement | Règles de ciblage dans l'ordre d'évaluation, variantes par défaut et remplacements de variantes pour chaque environnement. |
 | Déploiements | Configurations de déploiement progressif et canary, y compris les étapes de déploiement et les métriques de garde-fou. |
 | Notifications | Canaux de notification. |
 | Autorisations | Contrôles d'accès granulaires pour les utilisateurs, les comptes de service, les rôles et les équipes. La personne qui crée le clone reçoit également un accès **Editor**. |
 
-Les remplacements de variantes copiés prévalent sur les règles de ciblage et les variantes par défaut, comme c'est le cas sur le flag source.
+Les remplacements de variantes copiés ont priorité sur les règles de ciblage et les variantes par défaut, comme pour le flag source.
 
 ## Déploiements, planifications et expérimentations {#rollouts-schedules-and-experiments}
 

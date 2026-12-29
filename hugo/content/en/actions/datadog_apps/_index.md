@@ -44,32 +44,27 @@ Choose Apps when you need:
 - **Custom cloud providers and APIs**: Integrate with services beyond the [Action Catalog][5] using your own backend code.
 - **Complex UI and logic**: Full React and TypeScript control over components, state, and rendering.
 
-## Choose a workflow to build an app
+## Build apps
 
-You can build an app in one of three ways:
+You can build an app with Bits AI in App Builder, or develop locally with an AI coding agent or the CLI. To compare the workflows and get started, see [Build Apps][6].
 
-| Workflow | Where you build | How it works |
-|---|---|---|
-| [Build with Bits AI][6] | App Builder | Describe your app in Datadog, preview it, then publish it through a pull request in GitHub. No local development environment is required unless you set up a personal repository. |
-| [Build with an AI agent][7] | Your local environment | Install the `datadog-app` skill in your coding agent, then prompt the agent to scaffold, develop, and upload your app. |
-| [Build with the CLI][8] | Your local environment | Run the scaffolding, development, and upload commands yourself. |
+For backend functions, secrets, UI components, and Datadog visualizations, see [App Development Reference][7].
 
-## Publish and manage your apps
+## Publish and manage apps
 
-After you upload an app, it appears in your [App list][9]. From the App list, you can:
+After the upload command or GitHub deployment workflow succeeds, it appears in your [App list][8]. From the App list, you can:
 
-- [Publish your app][10]
-- [Edit the app name and description][10]
-- Manage [permissions][11]
+- Edit the app name and description
+- Manage [permissions][9]
 - [Embed the app][4] in dashboards, notebooks, and the Internal Developer Portal
 
 <div class="alert alert-danger">
-The following features are not available for locally-built apps:
+The following features are not available for Datadog Apps:
 <ul>
 <li>UI editing with drag-and-drop components</li>
 <li>Variables, events, and expressions managed in the App Builder UI</li>
 </ul>
-To change an app's UI or logic, update the code in your local project and re-upload.
+To change an app's UI or logic, update its code and publish a new version.
 </div>
 
 ## Further reading
@@ -81,9 +76,7 @@ To change an app's UI or logic, update the code in your local project and re-upl
 [3]: /actions/app_builder/
 [4]: /actions/datadog_apps/embed_apps/
 [5]: /actions/actions_catalog/
-[6]: /actions/datadog_apps/build/#build-an-app-with-bits-ai
-[7]: /actions/datadog_apps/build/#build-an-app-with-an-ai-coding-agent
-[8]: /actions/datadog_apps/build/#build-an-app-with-the-cli
-[9]: https://app.datadoghq.com/app-builder/apps/list
-[10]: /actions/app_builder/build/#customize-your-app
-[11]: /actions/app_builder/access_and_auth/#app-permissions
+[6]: /actions/datadog_apps/build/
+[7]: /actions/datadog_apps/development_reference/
+[8]: https://app.datadoghq.com/app-builder/apps/list
+[9]: /actions/app_builder/access_and_auth/#app-permissions

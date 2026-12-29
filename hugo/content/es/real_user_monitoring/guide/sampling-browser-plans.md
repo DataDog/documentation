@@ -1,51 +1,50 @@
 ---
 aliases:
 - /es/real_user_monitoring/guide/sampling-browser-and-browser-premium/
-description: Aprende a personalizar tu configuración de muestreo de RUM de navegador
-  y de RUM de navegador y Session Replay.
+description: Aprenda a personalizar su configuración de muestreo de Browser RUM y
+  Browser RUM & Session Replay.
 further_reading:
-- link: /real_user_monitoring/browser/
+- link: /real_user_monitoring/application_monitoring/browser/
   tag: Documentación
-  text: Más información sobre la monitorización de RUM de navegador
-title: Configuración de tus parámetros de muestreo de RUM de navegador y de RUM de
-  navegador y Session Replay
+  text: Obtenga información sobre RUM Browser Monitoring
+title: Configure los ajustes de muestreo de Browser RUM y Browser RUM & Session Replay
 ---
+## Descripción general {#overview}
 
-## Información general
+Al instrumentar una [aplicación de Browser RUM][1], establezca la tasa de muestreo para la cantidad total de sesiones de usuario que desea recopilar y el porcentaje de sesiones de usuario recopiladas que incluyen capacidades de [Browser RUM & Session Replay][2].
 
-Al instrumentar una [aplicación RUM de navegador][1], define la frecuencia de muestreo para la cantidad total de sesiones de usuario que quieres recopilar y el porcentaje de sesiones de usuario recopiladas que incluyan funciones [RUM de navegador y Session Replay][2].
+Esta guía proporciona un ejemplo de cómo personalizar la cantidad de sesiones de Browser RUM & Session Replay que desea recopilar del total de sesiones de usuario en Datadog.
 
-Esta guía proporciona un ejemplo de cómo personalizar la cantidad de sesiones RUM de navegador y Session Replay que quieres recopilar a partir de la cantidad total de sesiones de usuario en Datadog.
-
-## Configuración
+## Configuración {#setup}
 
 El parámetro `sessionReplaySampleRate` es un porcentaje de `sessionSampleRate`.
 
-Esta función requiere el SDK del navegador Datadog v3.0.0 o posterior.
+Esta función requiere el SDK de Datadog Browser v3.0.0+.
 
-<blockquote class="alert alert-info">
-El SDK del navegador Datadog v4.20.0 introduce el parámetro de inicialización <code>sessionReplaySampleRate</code>, lo que deja obsoletos los parámetros de inicialización <code>premiumSampleRate</code> y <code>replaySampleRate</code>.
-</blockquote>
-<blockquote class="alert alert-info">
-El SDK del navegador Datadog v5.0.0 introduce dos importantes cambios de comportamiento:
+<div class="alert alert-info">
+El SDK de Datadog Browser v4.20.0 introduce el <code>sessionReplaySampleRate</code> parámetro de inicialización, que deja obsoleto al <code>premiumSampleRate</code> y <code>replaySampleRate</code> parámetro de inicialización.
+</div>
+<div class="alert alert-info">
+El SDK de Datadog Browser v5.0.0 introduce dos cambios importantes en el comportamiento:
 
-- Sólo las sesiones que han grabado una repetición se consideran como RUM de navegador y Session Replay
-- El valor por defecto del parámetro de inicialización <code>sessionReplaySampleRate</code> es `0`. Las versiones anteriores del SDK utilizan `100`.
-</blockquote>
-Cuando se crea una sesión, RUM la rastrea como:
+<ul>
+<li>Solo las sesiones que tienen una grabación de Session Replay se consideran Browser RUM & Session Replay</li>
+<li>El <code>sessionReplaySampleRate</code> valor predeterminado del parámetro de inicialización es <code>0</code>. Las versiones anteriores del SDK utilizan <code>100</code>.</li>
+</ul>
+</div>
+Cuando se crea una sesión, RUM la rastrea como una de estas dos opciones:
 
-- [**RUM de navegador**][2]: Se recopilan sesiones, vistas, acciones, recursos, tareas prolongadas y errores.
-- [**RUM de navegador y Session Replay**][2]: Se recopila todo lo del RUM del navegador, incluidas las grabaciones de repeticiones.
+- [**Browser RUM**][2]: se recopilan sesiones, vistas, acciones, recursos, tareas largas y errores.
+- [**Browser RUM & Session Replay**][2]: Se recopila todo lo de Browser RUM, incluidas las grabaciones de Session Replay.
 
-Existen dos parámetros de inicialización para controlar el seguimiento de la sesión:
+Hay dos parámetros de inicialización disponibles para controlar cómo se realiza el seguimiento de la sesión:
 
-- `sessionSampleRate` controla el porcentaje total de sesiones que se rastrean. El valor predeterminado es `100%`, por lo que, por defecto, se realiza un seguimiento de todas las sesiones.
-- `sessionReplaySampleRate` se aplica **después** de la frecuencia de muestreo total y controla el porcentaje de sesiones rastreadas como de RUM de navegador y Session Replay. A partir del SDK del navegador v5.0.0, el valor predeterminado es `0`, por lo que, por defecto, no se realiza el seguimiento de ninguna sesión como de RUM de navegador y Session Replay.
+- `sessionSampleRate` controla el porcentaje del total de sesiones de las que se realiza el seguimiento. Su valor predeterminado es `100%`, por lo que se realiza el seguimiento de cada sesión de forma predeterminada.
+- `sessionReplaySampleRate` se aplica **después** de la tasa de muestreo general y controla el porcentaje de sesiones de las que se realiza el seguimiento como Browser RUM & Session Replay. A partir de la versión v5.0.0 del SDK de Datadog Browser, su valor predeterminado es `0`, por lo que no se realiza el seguimiento de ninguna sesión como Browser RUM & Session Replay de forma predeterminada.
 
-Para realizar un seguimiento del 100% de tus sesiones como de RUM de navegador:
+Para realizar el seguimiento del 100 % de sus sesiones como Browser RUM:
 
-<details open>
-  <summary>Última versión</summary>
+{{% collapse-content title="Versión más reciente" level="h3" expanded=true %}}
 
 ```
 datadogRum.init({
@@ -55,10 +54,9 @@ datadogRum.init({
 });
 ```
 
-</details>
+{{% /collapse-content %}}
 
-<details>
-  <summary>antes de<code>v4.30.0</code></summary>
+{{% collapse-content title="Antes de la v4.30.0" level="h3" expanded=false %}}
 
 ```
 datadogRum.init({
@@ -68,10 +66,9 @@ datadogRum.init({
 });
 ```
 
-</details>
+{{% /collapse-content %}}
 
-<details>
-  <summary>antes de<code>v4.20.0</code></summary>
+{{% collapse-content title="Antes de la v4.20.0" level="h3" expanded=false %}}
 
 ```
 datadogRum.init({
@@ -81,10 +78,9 @@ datadogRum.init({
 });
 ```
 
-</details>
+{{% /collapse-content %}}
 
-<details>
-  <summary>antes de<code>v4.10.2</code></summary>
+{{% collapse-content title="Antes de la v4.10.2" level="h3" expanded=false %}}
 
 ```
 datadogRum.init({
@@ -94,12 +90,11 @@ datadogRum.init({
 });
 ```
 
-</details>
+{{% /collapse-content %}}
 
-Para realizar un seguimiento del 100% de tus sesiones como de RUM de navegador y Session Replay:
+Para realizar el seguimiento del 100 % de sus sesiones como Browser RUM & Session Replay:
 
-<details open>
-  <summary>Última versión</summary>
+{{% collapse-content title="Versión más reciente" level="h3" expanded=true %}}
 
 ```
 datadogRum.init({
@@ -109,10 +104,9 @@ datadogRum.init({
 });
 ```
 
-</details>
+{{% /collapse-content %}}
 
-<details>
-  <summary>antes de<code>v4.30.0</code></summary>
+{{% collapse-content title="Antes de la v4.30.0" level="h3" expanded=false %}}
 
 ```
 datadogRum.init({
@@ -122,10 +116,9 @@ datadogRum.init({
 });
 ```
 
-</details>
+{{% /collapse-content %}}
 
-<details>
-  <summary>antes de<code>v4.20.0</code></summary>
+{{% collapse-content title="Antes de la v4.20.0" level="h3" expanded=false %}}
 
 ```
 datadogRum.init({
@@ -135,11 +128,9 @@ datadogRum.init({
 });
 ```
 
-</details>
+{{% /collapse-content %}}
 
-
-<details>
-  <summary>antes de<code>v4.10.2</code></summary>
+{{% collapse-content title="Antes de la v4.10.2" level="h3" expanded=false %}}
 
 ```
 datadogRum.init({
@@ -149,16 +140,15 @@ datadogRum.init({
 });
 ```
 
-</details>
+{{% /collapse-content %}}
 
-Utiliza el control deslizante para definir el porcentaje de sesiones de RUM de navegador y Session Replay recopiladas a partir del porcentaje de sesiones de usuario totales recopiladas para tu aplicación.
+Utilice el control deslizante para establecer el porcentaje de sesiones de Browser RUM & Session Replay recopiladas a partir del porcentaje de sesiones totales de usuario recopiladas para su aplicación.
 
 {{< img src="real_user_monitoring/browser/example-initialization-snippet.mp4" alt="Ejemplo de fragmento de inicialización para una aplicación de navegador con porcentajes personalizados" video="true" width="100%" >}}
 
-Si defines `sessionSampleRate` en 60 y `sessionReplaySampleRate` en 50, el 40% de las sesiones se eliminan, el 30% de las sesiones se recopilan como de RUM de navegador y el 30% de las sesiones se recopilan como de RUM de navegador y Session Replay.
+Si establece `sessionSampleRate` en 60 y `sessionReplaySampleRate` en 50, se descarta el 40 % de las sesiones, el 30 % de las sesiones se recopilan como Browser RUM y el 30 % de las sesiones se recopilan como Browser RUM & Session Replay.
 
-<details open>
-  <summary>Última versión</summary>
+{{% collapse-content title="Versión más reciente" level="h3" expanded=true %}}
 
 ```
 datadogRum.init({
@@ -168,10 +158,9 @@ datadogRum.init({
 });
 ```
 
-</details>
+{{% /collapse-content %}}
 
-<details>
-  <summary>antes de<code>v4.30.0</code></summary>
+{{% collapse-content title="Antes de la v4.30.0" level="h3" expanded=false %}}
 
 ```
 datadogRum.init({
@@ -181,10 +170,9 @@ datadogRum.init({
 });
 ```
 
-</details>
+{{% /collapse-content %}}
 
-<details>
-  <summary>antes de<code>v4.20.0</code></summary>
+{{% collapse-content title="Antes de la v4.20.0" level="h3" expanded=false %}}
 
 ```
 datadogRum.init({
@@ -194,10 +182,9 @@ datadogRum.init({
 });
 ```
 
-</details>
+{{% /collapse-content %}}
 
-<details>
-  <summary>antes de<code>v4.10.2</code></summary>
+{{% collapse-content title="Antes de la v4.10.2" level="h3" expanded=false %}}
 
 ```
 datadogRum.init({
@@ -207,9 +194,9 @@ datadogRum.init({
 });
 ```
 
-</details>
+{{% /collapse-content %}}
 
-A partir de v5.0.0, para realizar un seguimiento del 100% de las sesiones que alcanzan un estado personalizado como RUM de navegador y Session Replay:
+A partir de la v5.0.0, para realizar el seguimiento del 100 % de las sesiones que alcanzan un estado personalizado como Browser RUM & Session Replay:
 
 ```
 datadogRum.init({
@@ -223,14 +210,14 @@ datadogRum.init({
 datadogRum.startSessionReplayRecording()
 ```
 
-Con el uso de `startSessionReplayRecordingManually: true`, las sesiones que no llaman a `startSessionReplayRecording()` se consideran como de RUM de navegador.
+Con el uso de `startSessionReplayRecordingManually: true`, las sesiones que no llaman a `startSessionReplayRecording()` se consideran como Browser RUM.
 
-Para obtener más información sobre el etiquetado y la exploración de atributos, consulta la [monitorización del navegador][3].
+Para obtener más información sobre el etiquetado y la exploración de atributos, consulte [Browser Monitoring][3].
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /es/real_user_monitoring/browser#setup
+[1]: /es/real_user_monitoring/application_monitoring/browser#setup
 [2]: https://www.datadoghq.com/pricing/?product=real-user-monitoring--session-replay#real-user-monitoring--session-replay
-[3]: /es/real_user_monitoring/browser#tagging
+[3]: /es/real_user_monitoring/application_monitoring/browser#tagging

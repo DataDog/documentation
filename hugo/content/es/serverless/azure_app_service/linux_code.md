@@ -36,14 +36,14 @@ Pegue este prompt en su asistente de codificación, como Claude Code, Cursor o C
 Using the skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-azure-serverless/SKILL.md, set up Datadog Serverless Monitoring for my Azure App Service web apps.
 {{< /code-block >}}
 
-La habilidad detecta cómo se despliega su aplicación web (Terraform, Bicep o ARM, o la CLI de Datadog) y agrega el sidecar `serverless-init` y el SDK de Datadog a su aplicación. Edita su código y configuración, pero no realiza el despliegue, y solicita confirmación antes de que la CLI de Datadog cambie los recursos activos. Debido a que la habilidad instala el SDK, omita [Configurar el rastreo de APM](#set-up-apm-tracing).
+La habilidad detecta cómo se despliega su aplicación web (Terraform, Bicep o ARM, o la CLI de Datadog) y agrega el sidecar `serverless-init` y el SDK de Datadog a su aplicación. Edita su código y configuración pero no realiza la implementación, y solicita confirmación antes de que la CLI de Datadog cambie los recursos activos. Debido a que la habilidad instala el SDK, omita [Configurar el rastreo de APM](#set-up-apm-tracing).
 
 {{% /tab %}}
 {{% tab "Datadog CLI" %}}
 
-Utilice la [CLI de Datadog][201] más reciente desde un shell autenticado con Azure (como [Azure Cloud Shell][203] o localmente después de ejecutar `az login` con la [CLI de Azure][202]).
+Utilice la versión más reciente de [Datadog CLI][201] desde un shell autenticado con Azure (como [Azure Cloud Shell][203] o localmente después de ejecutar `az login` con la [CLI de Azure][202]).
 
-Ejecute el siguiente comando para configurar el contenedor sidecar e instalar el SDK de Datadog con Single Step Instrumentation (vista previa):
+Ejecute el siguiente comando para configurar el contenedor sidecar e instalar el SDK de Datadog con Single Step Instrumentation (Preview):
 
 ```shell
 export DD_API_KEY=<DATADOG_API_KEY>
@@ -51,11 +51,11 @@ export DD_SITE=<DATADOG_SITE>
 npx -y @datadog/datadog-ci@latest aas instrument -s <subscription-id> -g <resource-group-name> -n <app-service-name> --apm-enabled
 ```
 
-Establezca `DD_SITE` en {{< region-param key="dd_site" code="true" >}} (se establece de forma predeterminada en `datadoghq.com`). Use flags como `--service`, `--env` y `--version` para Unified Service Tagging. Para todas las opciones, agregue `--help` al comando.
+Establezca `DD_SITE` en {{< region-param key="dd_site" code="true" >}} (se establece de forma predeterminada en `datadoghq.com`). Use opciones como `--service`, `--env` y `--version` para Unified Service Tagging. Para todas las opciones, agregue `--help` al comando.
 
-**Single Step Instrumentation (vista previa)**: `--apm-enabled` instala el SDK de Datadog automáticamente, por lo que puede omitir la sección Configurar el rastreo de APM. Consulte [Compatibilidad con Single Step Instrumentation][204] para conocer los entornos de ejecución compatibles. Para acelerar los tiempos de despliegue o administrar el SDK usted mismo, omita `--apm-enabled` e instálelo manualmente en la sección [Configurar el rastreo de APM](#set-up-apm-tracing).
+**Single Step Instrumentation (Preview)**: `--apm-enabled` instala el SDK de Datadog automáticamente, por lo que puede omitir la sección Configurar el rastreo de APM. Consulte [Compatibilidad de Single Step Instrumentation][204] para conocer los entornos de ejecución compatibles. Para acelerar los tiempos de implementación o administrar el SDK usted mismo, omita `--apm-enabled` e instálelo manualmente en la sección [Configurar el rastreo de APM](#set-up-apm-tracing).
 
-El comando `aas instrument` debe ejecutarse solo una vez y su configuración persiste en todos los despliegues. Para detener el rastreo automático o administrar el SDK de Datadog usted mismo, vuelva a ejecutar el comando sin `--apm-enabled`. Para dejar de enviar datos y eliminar toda la instrumentación de Datadog de esta aplicación web, ejecute `npx -y @datadog/datadog-ci@latest aas uninstrument` con los mismos especificadores.
+El comando `aas instrument` debe ejecutarse solo una vez y su configuración persiste en todas las implementaciones. Para detener el rastreo automático o administrar el SDK de Datadog usted mismo, vuelva a ejecutar el comando sin `--apm-enabled`. Para dejar de enviar datos y eliminar toda la instrumentación de Datadog de esta aplicación web, ejecute `npx -y @datadog/datadog-ci@latest aas uninstrument` con los mismos especificadores.
 
 [201]: https://github.com/DataDog/datadog-ci#how-to-install-the-cli
 [202]: https://learn.microsoft.com/en-us/cli/azure/install-azure-cli
@@ -169,7 +169,7 @@ resource sidecar 'Microsoft.Web/sites/sitecontainers@2025-03-01' = {
   parent: webApp
   name: 'datadog-sidecar'
   properties: {
-    image: 'index.docker.io/datadog/serverless-init:latest'
+    image: 'datadoghq.azurecr.io/serverless-init:1'
     isMain: false
     targetPort: '8126'
     environmentVariables: [for v in datadogAppSettings: { name: v.name, value: v.name }]
@@ -244,7 +244,7 @@ Actualice su aplicación web existente para incluir la configuración de la apli
       "apiVersion": "2025-03-01",
       "name": "[concat(parameters('webAppName'), '/datadog-sidecar')]",
       "properties": {
-        "image": "index.docker.io/datadog/serverless-init:latest",
+        "image": "datadoghq.azurecr.io/serverless-init:1",
         "isMain": false,
         "targetPort": "8126",
         "copy": [{
@@ -277,9 +277,9 @@ Consulte la pestaña [Manual](?tab=manual#instrumentation) para ver las descripc
    1. Haga clic en {{< ui >}}Add{{< /ui >}} y seleccione {{< ui >}}Custom container{{< /ui >}}.
    1. En el formulario {{< ui >}}Edit container{{< /ui >}}, proporcione lo siguiente:
       - {{< ui >}}Image source{{< /ui >}}: Otros registros de contenedores
-      - {{< ui >}}Image type{{< /ui >}}: Público
-      - {{< ui >}}Registry server URL{{< /ui >}}: `index.docker.io`
-      - {{< ui >}}Image and tag{{< /ui >}}: `datadog/serverless-init:latest`
+      - {{< ui >}}Image type{{< /ui >}}: Public
+      - {{< ui >}}Registry server URL{{< /ui >}}: `datadoghq.azurecr.io`
+      - {{< ui >}}Image and tag{{< /ui >}}: `serverless-init:1`
       - {{< ui >}}Port{{< /ui >}}: 8126
       - En {{< ui >}}Environment variables{{< /ui >}}, habilite la opción {{< ui >}}Allow access to all app settings{{< /ui >}}.
 
@@ -470,7 +470,7 @@ Para instrumentar una [ranura de implementación][801] en lugar de la aplicació
 {{< tabs >}}
 {{% tab "Datadog CLI" %}}
 
-Con la versión más reciente de [Datadog CLI][1], agregue el flag `--slot`. Use `--service`, `--env` y `--version` para establecer valores distintos de Unified Service Tagging para la ranura, y agregue `--apm-enabled` para usar Single Step Instrumentation (vista previa).
+Con la versión más reciente de [Datadog CLI][1], agregue la opción `--slot`. Use `--service`, `--env` y `--version` para establecer valores distintos de Unified Service Tagging para la ranura, y agregue `--apm-enabled` para usar Single Step Instrumentation (Preview).
 
 Para encontrar los nombres de sus ranuras de implementación, ejecute:
 
@@ -600,7 +600,7 @@ resource sidecar 'Microsoft.Web/sites/slots/sitecontainers@2025-03-01' = {
   parent: slot
   name: 'datadog-sidecar'
   properties: {
-    image: 'index.docker.io/datadog/serverless-init:latest'
+    image: 'datadoghq.azurecr.io/serverless-init:1'
     isMain: false
     targetPort: '8126'
     environmentVariables: [for v in datadogAppSettings: { name: v.name, value: v.name }]
@@ -684,7 +684,7 @@ Actualice su plantilla para apuntar a una ranura de implementación en lugar de 
       "apiVersion": "2025-03-01",
       "name": "[concat(parameters('webAppName'), '/', parameters('slotName'), '/datadog-sidecar')]",
       "properties": {
-        "image": "index.docker.io/datadog/serverless-init:latest",
+        "image": "datadoghq.azurecr.io/serverless-init:1",
         "isMain": false,
         "targetPort": "8126",
         "copy": [{

@@ -1,14 +1,20 @@
 ---
 description: Permita que los visitantes se suscriban a las actualizaciones de la página
-  de estado por correo electrónico, Slack, Microsoft Teams, webhook o un feed RSS
-  o Atom, y administre a los suscriptores.
+  de estado por correo electrónico, Slack, Microsoft Teams, webhook o mediante una
+  fuente RSS o Atom, y gestione a los suscriptores.
 further_reading:
 - link: /incident_response/status_pages/
   tag: Documentación
-  text: Páginas de estado de Datadog
+  text: Datadog Status Pages
+- link: /events/
+  tag: Documentación
+  text: Event Management
+- link: /incident_response/on-call/
+  tag: Documentación
+  text: Datadog On-Call
 title: Suscripciones
 ---
-Los visitantes de la página de estado pueden suscribirse a las actualizaciones por correo electrónico, Slack, Microsoft Teams, webhook o un feed RSS o Atom. Cada tipo de suscripción se activa o desactiva de forma independiente para cada página de estado. Cuando se publica un aviso o un mantenimiento programado con **Notify subscribers** habilitado, los suscriptores por correo electrónico, Slack, Microsoft Teams y webhook reciben actualizaciones de los componentes que siguen.
+Los visitantes de la página de estado pueden suscribirse a las actualizaciones por correo electrónico, Slack, Microsoft Teams, webhook o mediante una fuente RSS o Atom. Cada tipo de suscripción se activa o desactiva de forma independiente para cada página de estado. Cuando se publica un aviso o un mantenimiento programado con **Notify subscribers** habilitado, los suscriptores por correo electrónico, Slack, Microsoft Teams y webhook reciben actualizaciones de los componentes que siguen.
 
 Cuando hay más de un tipo de suscripción habilitado, al hacer clic en **Subscribe** en la página publicada se abre un modal con una pestaña para cada tipo habilitado.
 
@@ -27,7 +33,7 @@ Para las páginas de estado **privadas**, los visitantes solo pueden suscribirse
 Dos configuraciones controlan las suscripciones por correo electrónico:
 
 - **Notify subscribers**: Envía un correo electrónico a todos los suscriptores cuando se publican nuevas actualizaciones. Cuando está desactivado, los avisos siguen enviándose a otros tipos de suscripción, como Slack y Microsoft Teams.
-- **Show subscribe option to visitors**: Agrega una opción **Subscribe** a la página publicada.
+- **Show subscribe option to visitors**: Agrega la opción **Subscribe** a la página publicada.
 
 1. Desde su página de estado, haga clic en **Settings** y luego seleccione **Email** en **Subscriptions**.
 2. Habilite **Notify subscribers**.
@@ -36,7 +42,7 @@ Dos configuraciones controlan las suscripciones por correo electrónico:
 
 {{< img src="incident_response/status_pages/status_pages_enable_email.png" alt="Configuración de suscripción por correo electrónico de la página de estado que muestra los interruptores Notify subscribers y Show subscribe option to visitors" style="width:80%;" >}}
 
-Desactive **Show subscribe option to visitors** para controlar quién recibe actualizaciones, como al migrar desde otra página de estado, retirar una página o limitar las actualizaciones a una audiencia específica. Los administradores aún pueden [agregar o importar suscriptores](#add-or-import-subscribers), y los suscriptores existentes seguirán recibiendo notificaciones.
+Desactive **Show subscribe option to visitors** para controlar quién recibe actualizaciones, por ejemplo, al migrar desde otra página de estado, retirar una página o limitar las actualizaciones a un público específico. Los administradores aún pueden [agregar o importar suscriptores](#add-or-import-subscribers), y los suscriptores existentes seguirán recibiendo notificaciones.
 
 ### Agregar o importar suscriptores {#add-or-import-subscribers}
 
@@ -45,7 +51,7 @@ Puede agregar o importar suscriptores antes de publicar su página o habilitar *
 1. Desde su página de estado, haga clic en **Settings** y luego seleccione **Email** en **Subscriptions**.
 2. En **Email Subscribers**, realice una de las siguientes acciones:
    - Para agregar un suscriptor, haga clic en **Add Subscriber** e ingrese una dirección de correo electrónico.
-   - Para importar una lista, haga clic en **Import Subscribers** y cargue un archivo `.txt` con una dirección de correo electrónico por línea. Puede importar hasta 1.000 suscriptores a la vez.
+   - Para importar una lista, haga clic en **Import Subscribers** y cargue un archivo `.txt` con una dirección de correo electrónico por línea. Usted puede importar hasta 1000 suscriptores a la vez.
 
 Los nuevos suscriptores deben confirmar su dirección de correo electrónico antes de recibir notificaciones:
 
@@ -54,7 +60,7 @@ Los nuevos suscriptores deben confirmar su dirección de correo electrónico ant
 
 Anular la publicación de una página no afecta a los suscriptores existentes.
 
-### Configurar un dominio de remitente de correo electrónico personalizado {#configure-a-custom-email-sender-domain}
+### Configurar un dominio personalizado para el remitente de correo electrónico {#configure-a-custom-email-sender-domain}
 
 De forma predeterminada, los correos electrónicos de suscripción a la página de estado se envían desde una dirección de correo electrónico de Datadog. Para enviar notificaciones desde su propio dominio, configure un servidor SMTP personalizado en la Configuración de la organización.
 
@@ -63,7 +69,7 @@ De forma predeterminada, los correos electrónicos de suscripción a la página 
 1. Desde su página de estado, haga clic en **Settings** y luego seleccione **Email** en **Subscriptions**.
 2. En **Dominio del remitente de correo electrónico**, haga clic en **Configuración de la organización**.
 3. En Organization Settings, [agregue y valide un servidor SMTP][1].
-4. Regrese a **Settings** de su página de estado, seleccione **Email** en **Subscriptions** y seleccione su servidor SMTP como el dominio de remitente de correo electrónico.
+4. Regrese a **Settings** de su página de estado, seleccione **Email** en **Subscriptions** y seleccione su servidor SMTP como dominio remitente del correo electrónico.
 
 <div class="alert alert-info">
 Si el servidor SMTP seleccionado falla, las notificaciones se envían a los suscriptores a través de <strong>Datadog Default</strong> (<code>no-reply@dtdg.co</code>).
@@ -106,11 +112,11 @@ Los propietarios de la página de estado pueden revisar a los suscriptores en la
 
 ## Suscripciones de Microsoft Teams {#microsoft-teams-subscriptions}
 
-Los visitantes pueden suscribir un canal de Microsoft Teams a las actualizaciones de la página de estado a través de un flujo de trabajo de Teams. Cuando se publica un aviso o un mantenimiento programado con **Notify subscribers** habilitado, Datadog publica una Adaptive Card en cada canal suscrito con información sobre los componentes que sigue ese canal.
+Los visitantes pueden suscribir un canal de Microsoft Teams a las actualizaciones de la página de estado a través de un flujo de trabajo de Teams. Cuando se publica un aviso o un mantenimiento programado con **Notify subscribers** habilitado, Datadog publica una Adaptive Card en cada canal suscrito para los componentes que sigue.
 
 ### Habilitar suscripciones de Microsoft Teams {#enable-microsoft-teams-subscriptions}
 
-1. Desde su página de estado, haga clic en **Settings** y luego seleccione **Microsoft Teams** en **Subscriptions**.
+1. Desde su página de estado, haga clic en **Configuración**, luego seleccione **Microsoft Teams** en **Suscripciones**.
 1. Active el interruptor **Enable Microsoft Teams subscriptions**.
 1. Haga clic en **Guardar**.
 
@@ -142,7 +148,7 @@ Luego, desde una página publicada con las suscripciones de Microsoft Teams habi
 
 Después de suscribirse, aparece un mensaje de confirmación.
 
-La URL debe usar HTTPS y ser una URL de flujo de trabajo de Power Automate, con un servidor cuyo nombre termine en `.logic.azure.com` o `.environment.api.powerplatform.com`. El botón **Subscribe** permanece deshabilitado hasta que la URL sea válida. Una URL solo puede usarse una vez para suscribirse a una página. En las páginas de estado **internas**, los usuarios deben haber iniciado sesión en la misma organización de Datadog para suscribirse.
+La URL debe usar HTTPS y ser una URL de flujo de trabajo de Power Automate, con un servidor que termine en `.logic.azure.com` o `.environment.api.powerplatform.com`. El botón **Subscribe** permanece deshabilitado hasta que la URL sea válida. Una URL solo puede suscribirse a una página una vez. En las páginas de estado **internas**, los usuarios deben haber iniciado sesión en la misma organización de Datadog para suscribirse.
 
 ### Notifications {#notifications}
 
@@ -150,27 +156,27 @@ Cada notificación de Microsoft Teams es una Adaptive Card que incluye:
 
 - El nombre de la página y el título del aviso vinculado al aviso en su página de estado, seguido del tipo de evento: **New Degradation**, **Degradation Updated**, **Scheduled Maintenance**, **Maintenance Schedule Changed**, **Maintenance Canceled** o **Maintenance Updated**.
 - El mensaje de la actualización, si existe alguno.
-- El **Status** del aviso. Para las ventanas de mantenimiento, la tarjeta también muestra las horas de **Start** y **End** y las horas anteriores cuando se reprograma una ventana.
-- Una lista de **Components Impacted**. Cada componente muestra su estado, excepto en las notificaciones de mantenimiento programado, que solo enumeran los nombres de los componentes. Las listas largas se acortan con una fila **+N more**.
-Botones - **Manage subscription** y **Unsubscribe**.
+- El **Status** del aviso. Para las ventanas de mantenimiento, la tarjeta también muestra las horas de **Start** y **End**, y las horas anteriores cuando se reprograma una ventana.
+- Una lista de **Components Impacted**. Cada componente muestra su estado, excepto en las notificaciones de mantenimiento programado, que solo enumeran los nombres de los componentes. Las listas largas se acortan con una fila de **+N more**.
+Botones de - **Manage subscription** y **Unsubscribe**.
 
 Solo las suscripciones **Active** reciben notificaciones.
 
-### Administrar suscripciones {#manage-subscriptions-1}
+### Manage subscriptions {#manage-subscriptions-1}
 
 Los suscriptores pueden cambiar los componentes que siguen o cancelar la suscripción en cualquier momento con los botones **Manage subscription** y **Unsubscribe** en cualquier notificación.
 
-Los propietarios de la página de estado pueden revisar a los suscriptores en la configuración de la página de estado. Para una página publicada, la lista **Microsoft Teams Subscribers** muestra la URL, los componentes, la fecha de suscripción y el estado de cada suscripción, y se puede filtrar por estado. Pase el cursor sobre una URL truncada para ver el valor completo. Para eliminar suscriptores, seleccione una o más filas y haga clic en **Unsubscribe**.
+Los propietarios de la página de estado pueden revisar a los suscriptores en la configuración de la página de estado. Para una página publicada, la lista de **Microsoft Teams Subscribers** muestra la URL, los componentes, la fecha de suscripción y el estado de cada suscripción, y se puede filtrar por estado. Pase el cursor sobre una URL truncada para ver el valor completo. Para eliminar suscriptores, seleccione una o más filas y haga clic en **Unsubscribe**.
 
-Una suscripción está **Active** mientras Datadog le envía actualizaciones. Si Datadog no puede enviar actualizaciones a la URL, por ejemplo, porque el flujo de trabajo se eliminó o se desactivó, la suscripción se marca como **Undeliverable** y deja de recibir actualizaciones. Para reanudar las actualizaciones, elimine la suscripción de la lista y luego suscríbase nuevamente con una URL que funcione.
+Una suscripción está **Active** mientras Datadog le envía actualizaciones. Si Datadog no puede enviar actualizaciones a la URL, por ejemplo, porque el flujo de trabajo se eliminó o se desactivó, la suscripción se marca como **Undeliverable** y deja de recibir actualizaciones. Para reanudar las actualizaciones, elimine la suscripción de la lista y luego suscríbase de nuevo con una URL que funcione.
 
 ## Suscripciones de webhook {#webhook-subscriptions}
 
-Los visitantes pueden suscribir un punto de conexión HTTPS a las actualizaciones de la página de estado, por ejemplo, para enviarlas a sus propias herramientas. Datadog envía una solicitud JSON `POST` al punto de conexión por cada actualización de los componentes que sigue.
+Los visitantes pueden suscribir un punto de conexión HTTPS a las actualizaciones de la página de estado, por ejemplo, para enviarlas a sus propias herramientas o a Datadog Event Management (consulte [Enviar actualizaciones a Datadog](#send-updates-to-datadog)). Datadog envía una solicitud JSON `POST` al punto de conexión por cada actualización de los componentes que sigue.
 
 ### Habilitar suscripciones de webhook {#enable-webhook-subscriptions}
 
-1. Desde su página de estado, haga clic en **Settings**, luego seleccione **Webhook** en **Subscriptions**.
+1. Desde su página de estado, haga clic en **Settings** y luego seleccione **Webhook** en **Subscriptions**.
 1. Active el interruptor **Enable webhook subscriptions**.
 1. Haga clic en **Guardar**.
 
@@ -182,11 +188,45 @@ Desde una página publicada con suscripciones de webhook habilitadas:
 1. En **Webhook URL**, ingrese la URL del punto de conexión. Debe usar HTTPS y resolverse a una dirección pública.
 1. En **Email Address**, ingrese una dirección de correo electrónico para confirmar la suscripción y recibir alertas si no se pueden entregar las actualizaciones. En páginas de estado **privadas**, la dirección debe coincidir con las reglas de correo electrónico de la página.
 1. (Opcional) Seleccione **Suscribirse a servicios específicos** para elegir componentes individuales, o déjelo sin marcar para seguir toda la página.
-1. Haga clic en **Subscribe**, luego haga clic en el enlace de confirmación enviado a la dirección de correo electrónico. Las actualizaciones comienzan después de que se confirma la suscripción.
+1. Haga clic en **Subscribe** y luego haga clic en el enlace de confirmación enviado a la dirección de correo electrónico. Las actualizaciones comienzan después de que se confirma la suscripción.
 
-Una URL solo puede suscribirse a una página una vez. Las URL de flujo de trabajo de Microsoft Teams no se aceptan. Use [suscripciones de Microsoft Teams](#microsoft-teams-subscriptions) en su lugar. En las páginas de estado **internas**, los usuarios deben haber iniciado sesión en la misma organización de Datadog para suscribirse.
+Solo se puede suscribir una URL a una página una vez. Las URL de flujo de trabajo de Microsoft Teams no se aceptan. Use [suscripciones de Microsoft Teams](#microsoft-teams-subscriptions) en su lugar. En las páginas de estado **internas**, los usuarios deben haber iniciado sesión en la misma organización de Datadog para suscribirse.
 
-### Carga útil de webhook{#webhook-payload}
+### Enviar actualizaciones a Datadog {#send-updates-to-datadog}
+
+Para realizar un seguimiento de las degradaciones y el mantenimiento de una página de estado en [Event Management][4], suscríbase a la página con un webhook que apunte a su URL de ingesta de Event Management. Puede suscribirse a cualquier página de estado que tenga habilitadas las suscripciones por webhook, incluidas las páginas de estado alojadas por otras organizaciones. Los eventos van a la organización que posee la clave de API en la URL.
+
+Utilice esta URL como la **Webhook URL**:
+
+```text
+https://event-management-intake.<DATADOG_SITE>/api/v2/events/webhook?dd-api-key=<DATADOG_API_KEY>&integration_id=status-pages
+```
+
+- `<DATADOG_SITE>`: Su [sitio de Datadog][5], por ejemplo, `datadoghq.com`.
+- `<DATADOG_API_KEY>`: Una [clave de API][6] de la organización de Datadog que recibe los eventos. Si la clave se revoca, las entregas fallan y, después de tres fallos consecutivos, la suscripción se marca como **Undeliverable** (consulte [Entrega y reintentos](#delivery-and-retries)).
+
+Para enviar Pages a un Team de [Datadog On-Call][7], agregue `&oncall_team=<TEAM_HANDLE>` a la URL, donde `<TEAM_HANDLE>` es el identificador del Team. Los eventos con un estado `error` o `warn` envían una Page al Team. Los eventos con un estado `ok`, como una degradación resuelta o un mantenimiento programado en cualquier etapa, no envían una Page: resuelven las Pages abiertas del Team para el mismo aviso. Para limitar las Pages a los componentes que posee el Team, seleccione **Subscribe to specific services**.
+
+Los eventos con `source:status_pages` aparecen en el [Event Explorer][8] a los pocos minutos de cada actualización. Para verificar la configuración, publique un aviso de prueba con **Notify subscribers** habilitado en una página de estado de prueba dedicada. En una página activa, el aviso de prueba llega a todos los suscriptores de correo electrónico, Slack, Microsoft Teams y webhook.
+
+Cada evento:
+
+- Utiliza el título del aviso como su título y el mensaje de actualización como su mensaje.
+- Enlaza al aviso en la página de estado.
+- Está etiquetado con `status_page_id`, `status_page_notice_id`, `status_page_notice_type` y `status_page_component:<COMPONENT_NAME>` para cada componente afectado.
+- Comparte una clave de agregación con los otros eventos para el mismo aviso, por lo que Event Management agrupa todas las actualizaciones de un aviso.
+
+El estado del evento depende de la actualización:
+
+| Actualización | Estado del evento |
+| ------ | ------------ |
+| Degradación con un componente en `partial_outage` o `major_outage` | `error` |
+| Actualización de degradación donde todos los componentes listados están `operational` | `ok` |
+| Cualquier otra degradación abierta, por ejemplo, una cuyos componentes son solo `degraded`, o una nueva cuyos componentes son todos `operational` | `warn` |
+| Degradación resuelta | `ok` |
+| Mantenimiento programado, en cualquier etapa | `ok` |
+
+### Carga útil del webhook {#webhook-payload}
 
 Por ejemplo, una nueva degradación envía:
 
@@ -227,25 +267,25 @@ Por ejemplo, una nueva degradación envía:
 | `notice.type` | `degradation` o `maintenance`. |
 | `notice.status` | Para degradaciones: `investigating`, `identified`, `monitoring` o `resolved`. Para mantenimiento: `scheduled`, `in_progress`, `completed` o `canceled`. |
 | `notice.description` | El mensaje de la actualización. Se omite cuando la actualización no tiene mensaje. |
-| `notice.components_affected` | El `id`, `name` y `status` de cada componente afectado: `operational`, `degraded`, `partial_outage`, `major_outage` o `maintenance`. |
+| `notice.components_affected` | `id`, `name` y `status` de cada componente afectado: `operational`, `degraded`, `partial_outage`, `major_outage` o `maintenance`. |
 | `notice.start`, `notice.end` | Solo mantenimiento. La ventana programada. |
-| `notice.previous_start`, `notice.previous_end` | `maintenance.schedule_changed` solamente. La ventana antes de que se moviera. |
+| `notice.previous_start`, solo `notice.previous_end` | `maintenance.schedule_changed`. La ventana antes de que se moviera. |
 | `notice.published_at` | Cuando se publicó el aviso por primera vez. |
 | `manage_url`, `unsubscribe_url` | Enlaces para cambiar los componentes seguidos o cancelar la suscripción. Cualquier persona con estos enlaces puede administrar la suscripción, así que no los guarde donde otros puedan leerlos. |
 
 ### Entrega y reintentos {#delivery-and-retries}
 
-Los webhooks se envían desde su sitio de Datadog. Si el punto de conexión de un suscriptor restringe el tráfico entrante por dirección IP, debe incluir en la lista de permitidos las direcciones enumeradas en `webhooks` en `https://ip-ranges.`{{< region-param key="dd_site" code="true" >}}.
+Los Webhooks se envían desde su sitio de Datadog. Si el punto de conexión de un suscriptor restringe el tráfico entrante por dirección IP, debe agregar a la allowlist las direcciones enumeradas en `webhooks` en `https://ip-ranges.`{{< region-param key="dd_site" code="true" >}}.
 
-Las solicitudes tienen un encabezado `Content-Type: application/json`. Una entrega se considera exitosa cuando el punto de conexión devuelve una respuesta `2xx` en un plazo de 10 segundos. Los tiempos de espera y las respuestas `5xx` se reintentan con un tiempo de espera progresivamente mayor. Otras respuestas, como `4xx`, no se reintentan.
+Las solicitudes tienen un encabezado `Content-Type: application/json`. Una entrega se realiza correctamente cuando el punto de conexión devuelve una respuesta `2xx` en un plazo de 10 segundos. Los timeouts y las respuestas `5xx` se reintentan con backoff. Otras respuestas, como `4xx`, no se reintentan.
 
-Después de tres entregas fallidas consecutivas, la suscripción se marca como **Undeliverable**, deja de recibir actualizaciones y Datadog envía un correo electrónico a la dirección asociada a la suscripción. Para reanudar las actualizaciones, corrija el punto de conexión y luego suscríbase de nuevo con la misma URL.
+Después de tres entregas fallidas consecutivas, la suscripción se marca como **Undeliverable**, deja de recibir actualizaciones y Datadog envía un correo electrónico a la dirección de correo de la suscripción. Para reanudar las actualizaciones, corrija el punto de conexión y luego suscríbase de nuevo con la misma URL.
 
 ### Administrar suscripciones {#manage-subscriptions-2}
 
 Los propietarios de la página de estado pueden revisar a los suscriptores en **Settings** > **Subscriptions** > **Webhook**. La lista muestra la URL, los componentes, la fecha de suscripción y el estado de cada suscripción (**Active** o **Undeliverable**). Para eliminar suscriptores, seleccione una o más filas y haga clic en **Unsubscribe**.
 
-## Fuentes RSS y Atom {#rss-and-atom-feeds}
+## Feeds RSS y Atom {#rss-and-atom-feeds}
 
 Las páginas de estado públicas pueden publicar su historial de avisos como un feed RSS 2.0 o Atom. Los visitantes se suscriben en cualquier lector de feeds y reciben nuevos avisos y actualizaciones.
 
@@ -268,9 +308,9 @@ Después de publicar la página, sus feeds se sirven en las siguientes rutas:
 
 Si [configura un dominio personalizado][3], los feeds también se sirven desde ese dominio; por ejemplo, `https://status.acme.com/history.rss`, donde `status.acme.com` es el dominio personalizado configurado.
 
-Cada entrada del feed corresponde a un aviso publicado en la página e incluye el título del aviso, el estado, el mensaje y la hora en que se publicó la actualización. Los avisos resueltos permanecen en el feed como parte del historial de la página. Los últimos 20 avisos se muestran en el feed.
+Cada entrada del feed corresponde a un aviso publicado en la página e incluye el título del aviso, el estado, el mensaje y la hora en que se publicó la actualización. Los avisos resueltos permanecen en el feed como parte del historial de la página. Se muestran los últimos 20 avisos en el feed.
 
-**Nota**: Los feeds no están autenticados. Cualquier persona que pueda ver la página de estado puede leer su feed.
+**Nota**: Los feeds no requieren autenticación. Cualquier persona que pueda ver la página de estado puede leer su feed.
 
 ## Lecturas adicionales {#further-reading}
 
@@ -279,3 +319,8 @@ Cada entrada del feed corresponde a un aviso publicado en la página e incluye e
 [1]: /es/account_management/org_settings/smtp_configuration
 [2]: /es/incident_response/status_pages/#publish-your-status-page
 [3]: /es/incident_response/status_pages/#set-a-custom-domain
+[4]: /es/events/
+[5]: /es/getting_started/site/
+[6]: https://app.datadoghq.com/organization-settings/api-keys
+[7]: /es/incident_response/on-call/
+[8]: https://app.datadoghq.com/event/explorer?query=source%3Astatus_pages

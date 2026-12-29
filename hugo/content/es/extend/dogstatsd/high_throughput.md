@@ -11,12 +11,12 @@ further_reading:
   text: Bibliotecas de cliente para API y DogStatsD oficiales y creadas por la comunidad
 title: Envío de grandes volúmenes de métricas
 ---
-DogStatsD funciona enviando las métricas generadas por su aplicación al [Agent][1] a través de un protocolo de transporte. Este protocolo puede ser UDP (User Datagram Protocol) o [UDS (Unix Domain Socket)][2].
+DogStatsD funciona enviando métricas generadas desde su aplicación al [Agent][1] a través de un protocolo de transporte. Este protocolo puede ser UDP (User Datagram Protocol) o [UDS (Unix Domain Socket)][2].
 
 Cuando se utiliza DogStatsD para enviar un gran volumen de métricas a un solo Agent, si no se toman las medidas adecuadas, es común terminar con los siguientes síntomas:
 
-- Alto uso de CPU del Agent
-- Datagramas/métricas perdidos
+- Uso elevado de CPU del Agent
+- Datagramas/métricas descartados
 - La biblioteca cliente de DogStatsD (UDS) devuelve errores
 
 La mayoría de las veces, los síntomas pueden aliviarse ajustando algunas opciones de configuración descritas a continuación.
@@ -36,7 +36,7 @@ Datadog recomienda utilizar la versión más reciente de los [clientes oficiales
 Algunos clientes de StatsD y DogStatsD, de forma predeterminada, envían una métrica por datagrama. Esto añade una sobrecarga considerable al cliente, al sistema operativo y al Agent. Si su cliente admite el almacenamiento en búfer de varias métricas en un solo datagrama, habilitar esta opción genera mejoras notables.
 
 <div class="alert alert-info">
-  Si está utilizando un cliente de DogStatsD compatible con la comunidad que admite el almacenamiento en búfer, asegúrese de configurar un tamaño máximo de datagrama que no exceda el tamaño del búfer por datagrama del lado del Agent (8KB de forma predeterminada, configurable en el Agent con <code>dogstatsd_buffer_size</code>) y el tamaño máximo de datagrama de la red/SO.
+  Si está utilizando un cliente de DogStatsD mantenido por la comunidad que admite el almacenamiento en búfer, asegúrese de configurar un tamaño máximo de datagrama que no exceda el tamaño del búfer por datagrama del Agent (8KB de forma predeterminada, configurable en el Agent con <code>dogstatsd_buffer_size</code>) y el tamaño máximo de datagrama de la red/SO.
 </div>
 
 Aquí hay algunos ejemplos para [clientes oficiales compatibles con DogStatsD][3]:
@@ -44,7 +44,7 @@ Aquí hay algunos ejemplos para [clientes oficiales compatibles con DogStatsD][3
 {{< programming-lang-wrapper langs="go,python,ruby,java,.NET,PHP" >}}
 {{< programming-lang lang="go" >}}
 
-De forma predeterminada, la biblioteca oficial de Datadog para Golang [DataDog/datadog-go][1] utiliza almacenamiento en búfer. El tamaño de cada paquete y la cantidad de mensajes tienen distintos valores predeterminados para `UDS` y `UDP`. Consulte [DataDog/datadog-go][1] para obtener más información sobre la configuración del cliente.
+De forma predeterminada, la biblioteca oficial de Datadog para Golang [DataDog/datadog-go][1] utiliza almacenamiento en búfer. El tamaño de cada paquete y la cantidad de mensajes utilizan diferentes valores predeterminados para `UDS` y `UDP`. Consulte [DataDog/datadog-go][1] para obtener más información sobre la configuración del cliente.
 
 ```go
 package main
@@ -69,7 +69,7 @@ func main() {
 {{< /programming-lang >}}
 {{< programming-lang lang="python" >}}
 
-Al utilizar la biblioteca oficial de Datadog para Python [datadogpy][1], el siguiente ejemplo utiliza un cliente de DogStatsD con búfer que envía métricas en una cantidad mínima de paquetes. Con el almacenamiento en búfer, el vaciado automático se realiza en el límite de tamaño del paquete y cada 300ms (configurable).
+Al utilizar la biblioteca oficial de Datadog para Python [datadogpy][1], el siguiente ejemplo utiliza un cliente de DogStatsD con búfer que envía métricas en una cantidad mínima de paquetes. Con el almacenamiento en búfer, el vaciado automático se realiza al alcanzar el límite de tamaño del paquete y cada 300ms (configurable).
 
 ```python
 from datadog import DogStatsd
@@ -202,7 +202,7 @@ $client->increment('example_metric.increment', $sampleRate->0.5 , array('environ
 
 ### Muestree sus métricas {#sample-your-metrics}
 
-Es posible reducir el tráfico desde su cliente de DogStatsD al Agent estableciendo un valor de tasa de muestreo para su cliente. Por ejemplo, una tasa de muestreo de `0.5` reduce a la mitad el número de paquetes UDP enviados. Esta solución implica una compensación: reduce el tráfico, pero pierde un poco de precisión y granularidad.
+Es posible reducir el tráfico desde su cliente de DogStatsD al Agent estableciendo un valor de tasa de muestreo para su cliente. Por ejemplo, una tasa de muestreo de `0.5` reduce a la mitad el número de paquetes UDP enviados. Esta solución es un compromiso: usted disminuye el tráfico pero pierde ligeramente en precisión y granularidad.
 
 Para obtener más información y ejemplos de código, consulte [Explicación del parámetro "Sample Rate" de DogStatsD][4].
 
@@ -212,7 +212,7 @@ UDS es un protocolo de comunicación entre procesos utilizado para [transportar 
 
 ### Agregación del lado del cliente {#client-side-aggregation}
 
-Las bibliotecas cliente pueden agregar métricas del lado del cliente. Esto reduce la cantidad de mensajes que deben enviarse al Datadog Agent y mejora el rendimiento de IO y el caudal.
+Las bibliotecas cliente pueden agregar métricas en el lado del cliente, reduciendo el número de mensajes que deben enviarse al Datadog Agent, mejorando el rendimiento de IO y el caudal.
 
 {{< programming-lang-wrapper langs="go,java,.NET" >}}
 {{< programming-lang lang="go" >}}
@@ -243,7 +243,7 @@ Consulte [Agregación del lado del cliente][1] para obtener más información.
 
 {{< programming-lang lang=".NET" >}}
 
-La agregación del lado del cliente está disponible en el cliente de DogStatsD para C# v7.0.0+ y está habilitada de forma predeterminada. La agregación del lado del cliente está disponible para gauges, counters y sets.
+La agregación del lado del cliente está disponible en el cliente de C# de DogStatsD v7.0.0+ y está habilitada de forma predeterminada. La agregación del lado del cliente está disponible para gauges, counters y sets.
 
 ```csharp
 var dogstatsdConfig = new StatsdConfig
@@ -264,7 +264,7 @@ Para obtener más información, consulte el [repositorio de DogStatsD para C#][1
 
 ### Ejecute múltiples canalizaciones de procesamiento de métricas para limitar la pérdida de paquetes {#run-multiple-metrics-processing-pipelines-to-limit-packet-drops}
 
-Si su servidor DogStatsD utiliza UDS y pierde paquetes a una alta capacidad de procesamiento, configurar el servidor para que utilice más CPU puede mejorar la velocidad de procesamiento y reducir la pérdida de paquetes.
+Si su servidor DogStatsD utiliza UDS y está perdiendo paquetes al procesar un alto volumen de tráfico, configurar el servidor para que utilice más CPU puede mejorar la velocidad de procesamiento y disminuir la pérdida de paquetes.
 
 También puede configurar su servidor DogStatsD si la telemetría del cliente indica pérdida de paquetes y el servidor no utiliza más de 2 CPU o 2 núcleos, incluso si están disponibles.
 
@@ -300,7 +300,7 @@ Agregue la siguiente configuración a `/etc/sysctl.conf` para que este cambio se
 net.core.rmem_max = 26214400
 ```
 
-Luego, establezca la opción de configuración `dogstatsd_so_rcvbuf` del Agent al mismo número en `datadog.yaml`:
+Luego, establezca la opción de configuración `dogstatsd_so_rcvbuf` del Agent en el mismo número en `datadog.yaml`:
 
 ```yaml
 dogstatsd_so_rcvbuf: 26214400
@@ -308,7 +308,7 @@ dogstatsd_so_rcvbuf: 26214400
 
 Consulte la sección [Nota sobre sysctl en Kubernetes][5] si está implementando el Agent o DogStatsD en Kubernetes.
 
-### A través de UDS (socket de dominio Unix) {#over-uds-unix-domain-socket}
+### A través de UDS (Unix Domain Socket) {#over-uds-unix-domain-socket}
 
 #### Linux {#linux-1}
 
@@ -337,7 +337,7 @@ el rendimiento de escritura del cliente:
 net.core.wmem_max = 4194304
 ```
 
-Luego, establezca la opción de configuración `dogstatsd_so_rcvbuf` del Agent al mismo número en `datadog.yaml`:
+Luego, establezca la opción de configuración `dogstatsd_so_rcvbuf` del Agent en el mismo número en `datadog.yaml`:
 
 ```yaml
 dogstatsd_so_rcvbuf: 4194304
@@ -345,7 +345,7 @@ dogstatsd_so_rcvbuf: 4194304
 
 #### Nota sobre sysctl en Kubernetes {#note-on-sysctl-in-kubernetes}
 
-Si está utilizando Kubernetes para implementar el Agent y/o DogStatsD y desea configurar los sysctls como se mencionó anteriormente, establezca su valor por contenedor. Si los sysctls `net.*` están aislados por espacios de nombres, puede establecerlos por pod. Consulte la documentación de Kubernetes sobre [Uso de sysctls en un clúster de Kubernetes][6].
+Si está utilizando Kubernetes para implementar el Agent y/o DogStatsD y desea configurar los sysctls como se mencionó anteriormente, establezca su valor por contenedor. Si los sysctls `net.*` están aislados por espacio de nombres, puede establecerlos por pod. Consulte la documentación de Kubernetes sobre [Uso de sysctls en un clúster de Kubernetes][6].
 
 ## Asegure tamaños de paquete adecuados {#ensure-proper-packet-sizes}
 
@@ -353,31 +353,31 @@ Evite el uso adicional de CPU enviando paquetes con un tamaño adecuado al servi
 
 Puede omitir esta sección si está utilizando uno de los clientes de Datadog DogStatsD más recientes.
 
-Si los paquetes enviados son demasiado pequeños, el Datadog Agent agrupa varios para procesarlos en lotes más adelante en la canalización. Los clientes oficiales de DogStatsD son capaces de agrupar métricas para obtener la mejor relación de número de métricas por paquete.
+Si los paquetes enviados son demasiado pequeños, el Datadog Agent agrupa varios para procesarlos en lotes más adelante en la canalización. Los clientes oficiales de DogStatsD pueden agrupar métricas para obtener la mejor relación de métricas por paquete.
 
-El Datadog Agent funciona de manera óptima si los clientes de DogStatsD envían paquetes del tamaño del `dogstatsd_buffer_size`. Los paquetes no deben ser más grandes que el tamaño del búfer; de lo contrario, el Agent no podrá cargarlos completamente en el búfer sin que las métricas queden mal formadas. Utilice el campo de configuración correspondiente en sus clientes de DogStatsD.
+El Datadog Agent funciona de manera óptima si los clientes de DogStatsD envían paquetes del tamaño de `dogstatsd_buffer_size`. Los paquetes no deben ser más grandes que el tamaño del búfer; de lo contrario, el Agent no puede cargarlos completamente en el búfer sin que las métricas queden malformadas. Utilice el campo de configuración correspondiente en sus clientes de DogStatsD.
 
 <div class="alert alert-info">
-  <strong>Nota para UDP</strong>: Como los paquetes UDP generalmente pasan por las capas Ethernet e IP, puede evitar la fragmentación de paquetes IP si limita el tamaño del paquete a un valor inferior al de una sola trama Ethernet en su red. La mayoría de las veces, las redes IPv4 están configuradas con una MTU de 1500 bytes, por lo que en esta situación el tamaño de los paquetes enviados debe limitarse a 1472.
+  <strong>Nota para UDP</strong>: Debido a que los paquetes UDP generalmente pasan por las capas Ethernet e IP, puede evitar la fragmentación de paquetes IP limitando el tamaño del paquete a un valor inferior al de una sola trama de Ethernet en su red. La mayoría de las veces, las redes IPv4 están configuradas con una MTU de 1500 bytes, por lo que en esta situación el tamaño de los paquetes enviados debe limitarse a 1472.
 </div>
 
 <div class="alert alert-info">
-  <strong>Nota para UDS</strong>: para obtener el mejor rendimiento, el tamaño del paquete UDS debe ser de 8192 bytes.
+  <strong>Nota para UDS</strong>: para obtener el mejor rendimiento, el tamaño del paquete UDS debe ser de 8192 bytes.
 </div>
 
-## Limite el uso máximo de memoria del Agent {#limit-the-maximum-memory-usage-of-the-agent}
+## Limitar el uso máximo de memoria del Agent {#limit-the-maximum-memory-usage-of-the-agent}
 
-El Agent intenta absorber la ráfaga de métricas enviadas por los clientes de DogStatsD, pero para hacerlo, necesita usar memoria. Aunque esto dure poco tiempo y la memoria se libere rápidamente al OS, se produce un pico que podría causar problemas en entornos con contenedores, donde el límite de uso de memoria podría provocar la expulsión de pods o contenedores.
+El Agent intenta absorber la ráfaga de métricas enviadas por los clientes de DogStatsD, pero para hacerlo, necesita usar memoria. Aunque esto dure poco tiempo y la memoria se libere rápidamente y vuelva a estar disponible para el sistema operativo, se produce un pico que podría ser un problema en entornos de contenedores, donde los límites de uso de memoria podrían provocar la expulsión de pods o contenedores.
 
 Evite enviar métricas en ráfagas en su aplicación; esto evita que el Datadog Agent alcance su uso máximo de memoria.
 
-Otra cosa a considerar para limitar el uso máximo de memoria es reducir el almacenamiento en búfer. El búfer principal del servidor DogStatsD dentro del Agent se configura con el campo `dogstatsd_queue_size` (desde Datadog Agent 6.1.0); su valor predeterminado de `1024` da lugar a un uso máximo de memoria aproximado de 768MB.
+Otra cosa a tener en cuenta para limitar el uso máximo de memoria es reducir el almacenamiento en búfer. El búfer principal del servidor DogStatsD dentro del Agent se puede configurar mediante el campo `dogstatsd_queue_size` (desde Datadog Agent 6.1.0); su valor predeterminado de `1024` supone un uso máximo aproximado de memoria de 768MB.
 
 <div class="alert alert-danger">
   <strong>Nota</strong>: Reducir el tamaño del búfer podría aumentar la cantidad de paquetes descartados.
 </div>
 
-Este ejemplo reduce el uso máximo de memoria de DogStatsD a aproximadamente 384MB:
+Este ejemplo disminuye el uso máximo de memoria de DogStatsD a aproximadamente 384MB:
 
 ```yaml
 dogstatsd_queue_size: 512
@@ -385,7 +385,7 @@ dogstatsd_queue_size: 512
 
 Consulte la siguiente sección sobre detección de ráfagas para ayudarle a detectar ráfagas de métricas de sus aplicaciones.
 
-## Habilite las estadísticas de procesamiento de métricas y la detección de ráfagas {#enable-metrics-processing-stats-and-burst-detection}
+## Habilitar estadísticas de procesamiento de métricas y detección de ráfagas {#enable-metrics-processing-stats-and-burst-detection}
 
 DogStatsD tiene un modo de estadísticas en el que puede ver qué métricas son las más procesadas.
 
@@ -393,17 +393,17 @@ DogStatsD tiene un modo de estadísticas en el que puede ver qué métricas son 
   <strong>Nota</strong>: Habilitar el modo de estadísticas de métricas puede disminuir el rendimiento de DogStatsD.
 </div>
 
-Para habilitar el modo de estadísticas, puede hacerlo de cualquiera de estas formas:
+Para habilitar el modo de estadísticas, puede:
 
-- Establezca `dogstatsd_stats_enable` en `true` en su archivo de configuración
-- Establezca la variable de entorno `DD_DOGSTATSD_STATS_ENABLE` en `true`
+- Establezca `dogstatsd_metrics_stats_enable` en `true` en su archivo de configuración
+- Establezca la variable de entorno `DD_DOGSTATSD_METRICS_STATS_ENABLE` en `true`
 - Utilice el comando `datadog-agent config set dogstatsd_stats true` para habilitarlo en tiempo de ejecución. Puede deshabilitarlo en tiempo de ejecución utilizando el comando `datadog-agent config set dogstatsd_stats false`.
 
 Cuando este modo esté habilitado, ejecute el comando `datadog-agent dogstatsd-stats`. Se devuelve una lista de las métricas procesadas en orden descendente según las métricas recibidas.
 
 **Nota**: Si el [Agent Data Plane][7] está habilitado, el modo de estadísticas siempre está disponible y no es necesario habilitarlo. Ejecute `agent-data-plane dogstatsd stats` en su lugar.
 
-Cuando funciona en este modo, el servidor DogStatsD ejecuta un mecanismo de detección de ráfagas. Si se detecta una ráfaga, se emite un registro de advertencia. Por ejemplo:
+Mientras funciona en este modo, el servidor DogStatsD ejecuta un mecanismo de detección de ráfagas. Si se detecta una ráfaga, se emite un registro de advertencia. Por ejemplo:
 
 ```text
 A burst of metrics has been detected by DogStatSd: here is the last 5 seconds count of metrics: [250 230 93899 233 218]
@@ -411,7 +411,7 @@ A burst of metrics has been detected by DogStatSd: here is the last 5 seconds co
 
 ## Telemetría del lado del cliente {#client-side-telemetry}
 
-Los clientes de DogStatsD envían métricas de telemetría al Agent de forma predeterminada. Esto le permite identificar mejor dónde se encuentran los cuellos de botella. Cada métrica está etiquetada con el lenguaje del cliente y la versión del cliente. Estas métricas no se cuentan como métricas personalizadas.
+Los clientes de DogStatsD envían métricas de telemetría al Agent de forma predeterminada. Esto le permite identificar mejor dónde hay cuellos de botella y solucionar los problemas. Cada métrica está etiquetada con el lenguaje del cliente y la versión del cliente. Estas métricas no se cuentan como métricas personalizadas.
 
 Cada cliente comparte un conjunto de etiquetas comunes.
 
@@ -421,7 +421,7 @@ Cada cliente comparte un conjunto de etiquetas comunes.
 | `client_version`   | La versión del cliente                         | `client_version:1.2.3` |
 | `client_transport` | El transporte utilizado por el cliente (`udp` o `uds`) | `client_transport:uds` |
 
-**Nota**: Al usar UDP, el cliente no puede detectar los errores de red y las métricas correspondientes no reflejan las pérdidas de bytes o paquetes.
+**Nota**: Al usar UDP, el cliente no puede detectar errores de red y las métricas correspondientes no reflejan pérdidas de bytes o paquetes.
 
 {{< programming-lang-wrapper langs="python,ruby,go,java,PHP,.NET" >}}
 {{< programming-lang lang="python" >}}
@@ -430,7 +430,7 @@ A partir de la versión `0.34.0` del cliente de Python.
 
 `datadog.dogstatsd.client.metrics`
 : **Tipo de métrica**: conteo<br>
-El número de `metrics` enviados al cliente de DogStatsD por su aplicación (antes del muestreo).
+El número de `metrics` enviados al cliente DogStatsD por su aplicación (antes del muestreo).
 
 `datadog.dogstatsd.client.events`
 : **Tipo de métrica**: conteo<br>
@@ -469,19 +469,19 @@ Consulte [DataDog/datadogpy][1] para obtener más información sobre la configur
 {{< /programming-lang >}}
 {{< programming-lang lang="ruby" >}}
 
-A partir de la versión `4.6.0` del cliente de Ruby.
+A partir de la versión `4.6.0` del cliente Ruby.
 
 `datadog.dogstatsd.client.metrics`
 : **Tipo de métrica**: conteo<br>
-El número de `metrics` enviados al cliente de DogStatsD por su aplicación (antes del muestreo).
+El número de `metrics` enviados al cliente DogStatsD por su aplicación (antes del muestreo).
 
 `datadog.dogstatsd.client.events`
 : **Tipo de métrica**: conteo<br>
-La cantidad de `events` enviados al cliente de DogStatsD por su aplicación.
+La cantidad de `events` enviados al cliente DogStatsD por su aplicación.
 
 `datadog.dogstatsd.client.service_checks`
 : **Tipo de métrica**: conteo<br>
-La cantidad de `service_checks` enviados al cliente de DogStatsD por su aplicación.
+La cantidad de `service_checks` enviados al cliente DogStatsD por su aplicación.
 
 `datadog.dogstatsd.client.bytes_sent`
 : **Tipo de métrica**: conteo<br>
@@ -489,7 +489,7 @@ La cantidad de bytes enviados correctamente al Agent.
 
 `datadog.dogstatsd.client.bytes_dropped`
 : **Tipo de métrica**: conteo<br>
-La cantidad de bytes descartados por el cliente de DogStatsD.
+La cantidad de bytes descartados por el cliente DogStatsD.
 
 `datadog.dogstatsd.client.packets_sent`
 : **Tipo de métrica**: conteo<br>
@@ -497,7 +497,7 @@ La cantidad de datagramas enviados correctamente al Agent.
 
 `datadog.dogstatsd.client.packets_dropped` 
 : **Tipo de métrica**: conteo<br>
-La cantidad de datagramas descartados por el cliente de DogStatsD.
+La cantidad de datagramas descartados por el cliente DogStatsD.
 
 Para deshabilitar la telemetría, establezca el parámetro `disable_telemetry` en `true`:
 
@@ -512,24 +512,24 @@ Consulte [DataDog/dogstatsd-ruby][1] para obtener más información sobre la con
 {{< /programming-lang >}}
 {{< programming-lang lang="go" >}}
 
-A partir de la versión `3.4.0` del cliente de Go.
+A partir de la versión `3.4.0` del cliente Go.
 
 `datadog.dogstatsd.client.metrics`
 : **Tipo de métrica**: conteo<br>
-La cantidad de `metrics` enviada al cliente de DogStatsD por su aplicación (antes del muestreo y la agregación).
+La cantidad de `metrics` enviados al cliente DogStatsD por su aplicación (antes del muestreo y la agregación).
 
 `datadog.dogstatsd.client.metrics_by_type`
 : **Tipo de métrica**: conteo<br>
-La cantidad de `metrics` enviada por el cliente de DogStatsD, antes del muestreo y la agregación, etiquetada por tipo de métrica (`gauge`,
-`set`, `count`, `timing`, `histogram`, o `distribution`). A partir de la v5.0.0 del cliente de Go.
+La cantidad de `metrics` enviados por el cliente DogStatsD, antes del muestreo y la agregación, etiquetados por tipo de métrica (`gauge`,
+`set`, `count`, `timing`, `histogram` o `distribution`). A partir de la versión v5.0.0 del cliente Go.
 
 `datadog.dogstatsd.client.events`
 : **Tipo de métrica**: conteo<br>
-La cantidad de `events` enviada al cliente de DogStatsD por su aplicación.
+La cantidad de `events` enviados al cliente DogStatsD por su aplicación.
 
 `datadog.dogstatsd.client.service_checks`
 : **Tipo de métrica**: conteo<br>
-La cantidad de `service_checks` enviada al cliente de DogStatsD por su aplicación.
+La cantidad de `service_checks` enviados al cliente DogStatsD por su aplicación.
 
 `datadog.dogstatsd.client.bytes_sent`
 : **Tipo de métrica**: conteo<br>
@@ -537,16 +537,16 @@ La cantidad de bytes enviados correctamente al Agent.
 
 `datadog.dogstatsd.client.bytes_dropped`
 : **Tipo de métrica**: conteo<br>
-La cantidad de bytes descartados por el cliente de DogStatsD (esto incluye `datadog.dogstatsd.client.bytes_dropped_queue` y
+La cantidad de bytes descartados por el cliente DogStatsD (esto incluye `datadog.dogstatsd.client.bytes_dropped_queue` y
 `datadog.dogstatsd.client.bytes_dropped_writer`).
 
 `datadog.dogstatsd.client.bytes_dropped_queue`
 : **Tipo de métrica**: conteo<br>
-La cantidad de bytes descartados porque la cola del cliente de DogStatsD estaba llena.
+La cantidad de bytes descartados porque la cola del cliente DogStatsD estaba llena.
 
 `datadog.dogstatsd.client.bytes_dropped_writer`
 : **Tipo de métrica**: conteo<br>
-La cantidad de bytes descartados por un error al escribir en Datadog debido a un tiempo de espera agotado o a un error de red.
+La cantidad de bytes descartados debido a un error al escribir en Datadog causado por un tiempo de espera agotado o un error de red.
 
 `datadog.dogstatsd.client.packets_sent`
 : **Tipo de métrica**: conteo<br>
@@ -554,32 +554,32 @@ La cantidad de datagramas enviados correctamente al Agent.
 
 `datadog.dogstatsd.client.packets_dropped`
 : **Tipo de métrica**: conteo<br>
-La cantidad de datagramas descartados por el cliente de DogStatsD (esto incluye `datadog.dogstatsd.client.packets_dropped_queue`
+La cantidad de datagramas descartados por el cliente DogStatsD (esto incluye `datadog.dogstatsd.client.packets_dropped_queue`
 y `datadog.dogstatsd.client.packets_dropped_writer`).
 
 `datadog.dogstatsd.client.packets_dropped_queue`
 : **Tipo de métrica**: conteo<br>
-La cantidad de datagramas descartados porque la cola del cliente de DogStatsD estaba llena.
+La cantidad de datagramas descartados porque la cola del cliente DogStatsD estaba llena.
 
 `datadog.dogstatsd.client.packets_dropped_writer`
 : **Tipo de métrica**: conteo<br>
-La cantidad de datagramas descartados por un error al escribir en Datadog debido a un tiempo de espera agotado o a un error de red.
+La cantidad de datagramas descartados debido a un error al escribir en Datadog causado por un tiempo de espera agotado o un error de red.
 
 `datadog.dogstatsd.client.metric_dropped_on_receive` 
 : **Tipo de métrica**: conteo<br>
 La cantidad de métricas descartadas porque el canal de recepción interno está lleno (al usar `WithChannelMode()`). A partir de
-la v3.6.0 del cliente de Go cuando `WithChannelMode()` está habilitado.
+la versión v3.6.0 del cliente Go cuando `WithChannelMode()` está habilitado.
 
 `datadog.dogstatsd.client.aggregated_context`
 : **Tipo de métrica**: conteo<br>
-El número total de contextos vaciados por el cliente cuando la agregación del lado del cliente está habilitada. A partir de la v5.0.0 del cliente
-Go. Esta métrica se informa solo cuando la agregación está habilitada (que es el valor predeterminado).
+El número total de contextos vaciados por el cliente cuando la agregación del lado del cliente está habilitada. A partir de la versión v5.0.0 del
+cliente Go. Esta métrica se informa solo cuando la agregación está habilitada (como ocurre de forma predeterminada).
 
 `datadog.dogstatsd.client.aggregated_context_by_type`
 : **Tipo de métrica**: conteo<br>
 El número total de contextos vaciados por el cliente, cuando la agregación del lado del cliente está habilitada, etiquetados por tipo de métrica
-(`gauge`, `set`, `count`, `timing`, `histogram` o `distribution`). A partir de la v5.0.0 del cliente de Go. Esta métrica se
-informa solo cuando la agregación está habilitada (que es el valor predeterminado).
+(`gauge`, `set`, `count`, `timing`, `histogram` o `distribution`). A partir de la versión v5.0.0 del cliente Go. Esta métrica se
+informa solo cuando la agregación está habilitada (como ocurre de forma predeterminada).
 
 Para deshabilitar la telemetría, use la configuración `WithoutTelemetry`:
 
@@ -594,19 +594,19 @@ Consulte [DataDog/datadog-go][1] para obtener más información sobre la configu
 {{< /programming-lang >}}
 {{< programming-lang lang="java" >}}
 
-A partir de la versión `2.10.0` del cliente de Java.
+A partir de la versión `2.10.0` del cliente Java.
 
 `datadog.dogstatsd.client.metrics`
 : **Tipo de métrica**: conteo<br>
-El número de `metrics` enviados al cliente de DogStatsD por su aplicación (antes del muestreo).
+El número de `metrics` enviados al cliente DogStatsD por su aplicación (antes del muestreo).
 
 `datadog.dogstatsd.client.events`
 : **Tipo de métrica**: conteo<br>
-La cantidad de `events` enviados al cliente de DogStatsD por su aplicación.
+La cantidad de `events` enviados al cliente DogStatsD por su aplicación.
 
 `datadog.dogstatsd.client.service_checks`
 : **Tipo de métrica**: conteo<br>
-La cantidad de `service_checks` enviados al cliente de DogStatsD por su aplicación.
+La cantidad de `service_checks` enviados al cliente DogStatsD por su aplicación.
 
 `datadog.dogstatsd.client.bytes_sent`
 : **Tipo de métrica**: conteo<br>
@@ -614,7 +614,7 @@ La cantidad de bytes enviados correctamente al Agent.
 
 `datadog.dogstatsd.client.bytes_dropped`
 : **Tipo de métrica**: conteo<br>
-La cantidad de bytes descartados por el cliente de DogStatsD.
+La cantidad de bytes descartados por el cliente DogStatsD.
 
 `datadog.dogstatsd.client.packets_sent`
 : **Tipo de métrica**: conteo<br>
@@ -622,11 +622,11 @@ La cantidad de datagramas enviados correctamente al Agent.
 
 `datadog.dogstatsd.client.packets_dropped`
 : **Tipo de métrica**: conteo<br>
-La cantidad de datagramas descartados por el cliente de DogStatsD.
+La cantidad de datagramas descartados por el cliente DogStatsD.
 
 `datadog.dogstatsd.client.packets_dropped_queue` 
 : **Tipo de métrica**: conteo<br>
-La cantidad de datagramas descartados porque la cola del cliente de DogStatsD estaba llena.
+La cantidad de datagramas descartados porque la cola del cliente DogStatsD estaba llena.
 
 `datadog.dogstatsd.client.aggregated_context`
 : **Tipo de métrica**: conteo<br>
@@ -638,7 +638,7 @@ El número de contextos agregados por tipo cuando la agregación del lado del cl
 
 `datadog.dogstatsd.client.metrics_by_type`
 : **Tipo de métrica**: conteo<br>
-El número de métricas etiquetadas por tipo que su aplicación envía al cliente DogStatsD (antes del muestreo). A partir de la versión `v2.13.0` cuando se usa `enableDevMode(true)` y de forma predeterminada a partir de `v3.0.0`. La métrica está etiquetada por `metrics_type`.
+El número de métricas enviadas al cliente DogStatsD por su aplicación etiquetadas por tipo (antes del muestreo). A partir de la versión `v2.13.0` cuando se usa `enableDevMode(true)` y de forma predeterminada a partir de `v3.0.0`. La métrica está etiquetada por `metrics_type`.
 
 Para deshabilitar la telemetría, use la opción de constructor `enableTelemetry(false)`:
 
@@ -689,11 +689,11 @@ La cantidad de datagramas enviados correctamente al Agent.
 : **Tipo de métrica**: conteo<br>
 La cantidad de datagramas descartados por el cliente DogStatsD.
 
-Para habilitar o deshabilitar la telemetría, use el argumento `disable_telemetry`. Tenga cuidado:
+Para habilitar o deshabilitar la telemetría, use el argumento `disable_telemetry`. Tenga cuidado,
 el uso de telemetría con el cliente `DogStatsd` aumenta el uso de la red
-significativamente. Se recomienda usar `BatchedDogStatsd` al utilizar telemetría.
+significativamente. Se recomienda usar el `BatchedDogStatsd` al utilizar telemetría.
 
-Para habilitarla en el cliente `DogStatsd`:
+Para habilitarlo en el cliente `DogStatsd`:
 
 ```php
 use DataDog\DogStatsd;

@@ -35,12 +35,12 @@ title: Azure App Service - Linux 코드
 Using the skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-azure-serverless/SKILL.md, set up Datadog Serverless Monitoring for my Azure App Service web apps.
 {{< /code-block >}}
 
-이 스킬은 웹 앱이 배포되는 방식(Terraform, Bicep 또는 ARM, Datadog CLI)을 감지하고 `serverless-init` 사이드카와 Datadog SDK를 앱에 추가합니다. 이 스킬은 코드와 구성을 편집하지만 배포는 수행하지 않으며, Datadog CLI가 라이브 리소스를 변경하기 전에 확인을 요청합니다. 이 스킬은 SDK를 설치하므로 [APM 트레이싱 설정](#set-up-apm-tracing)을 건너뛰세요.
+이 스킬은 웹 앱의 배포 방식(Terraform, Bicep, ARM 또는 Datadog CLI)을 감지하고 `serverless-init` 사이드카와 Datadog SDK를 앱에 추가합니다. 이 스킬은 코드와 구성을 편집하지만 배포는 수행하지 않으며, Datadog CLI가 라이브 리소스를 변경하기 전에 확인을 요청합니다. 이 스킬은 SDK를 설치하므로 [APM 추적 설정](#set-up-apm-tracing) 항목은 건너뛰세요.
 
 {{% /tab %}}
 {{% tab "Datadog CLI" %}}
 
-Azure로 인증된 셸([Azure Cloud Shell][203] 또는 [Azure CLI][202]로 `az login`을 실행한 후 로컬에서)에서 최신 [Datadog CLI][201]를 사용하세요.
+Azure로 인증된 셸([Azure Cloud Shell][203] 또는 [Azure CLI][202]로 `az login` 명령을 실행한 후 로컬 셸)에서 최신 [Datadog CLI][201]를 사용하세요.
 
 다음 명령을 실행하여 사이드카 컨테이너를 구성하고 Single Step Instrumentation (Preview)으로 Datadog SDK를 설치하세요.
 
@@ -50,11 +50,11 @@ export DD_SITE=<DATADOG_SITE>
 npx -y @datadog/datadog-ci@latest aas instrument -s <subscription-id> -g <resource-group-name> -n <app-service-name> --apm-enabled
 ```
 
-`DD_SITE`을 다음으로 설정합니다 {{< region-param key="dd_site" code="true" >}} (기본값: `datadoghq.com`)입니다. Unified Service Tagging을 위해 `--service`, `--env`, `--version`와 같은 플래그를 사용하세요. 모든 옵션을 확인하려면 명령에 `--help`를 추가하세요.
+`DD_SITE` 값을 다음으로 설정하세요. {{< region-param key="dd_site" code="true" >}} (기본값: `datadoghq.com`)입니다. Unified Service Tagging을 위해 `--service`, `--env`, `--version`와 같은 플래그를 사용하세요. 사용 가능한 모든 옵션을 보려면 명령에 `--help`를 추가하세요.
 
-**Single Step Instrumentation (Preview)**: `--apm-enabled`가 Datadog SDK를 자동으로 설치하므로 APM 트레이싱 설정 섹션을 건너뛸 수 있습니다. 지원되는 런타임은 [Single Step Instrumentation 호환성][204]을 참조하세요. 배포 시간을 단축하거나 SDK를 직접 관리하려면 `--apm-enabled`를 생략하고 [APM 트레이싱 설정](#set-up-apm-tracing) 섹션에서 수동으로 설치하세요.
+**Single Step Instrumentation (Preview)**: `--apm-enabled` 명령이 Datadog SDK를 자동으로 설치하므로 APM 추적 설정 섹션을 건너뛸 수 있습니다. 지원되는 런타임은 [Single Step Instrumentation compatibility][204]를 참조하세요. 배포 시간을 단축하거나 SDK를 직접 관리하려면 `--apm-enabled` 옵션을 생략하고 [APM 추적 설정](#set-up-apm-tracing) 섹션에서 수동으로 설치하세요.
 
-`aas instrument` 명령은 한 번만 실행하면 되며, 해당 구성은 배포 전반에 걸쳐 유지됩니다. 자동 추적을 중지하거나 Datadog SDK를 직접 관리하려면 `--apm-enabled` 없이 명령을 다시 실행하세요. 데이터 전송을 중지하고 이 Web App에서 모든 Datadog 계측을 제거하려면 동일한 지정자를 사용하여 `npx -y @datadog/datadog-ci@latest aas uninstrument`를 실행하세요.
+`aas instrument` 명령은 한 번만 실행하면 되며, 해당 구성은 배포 전반에 걸쳐 유지됩니다. 자동 추적을 중지하거나 Datadog SDK를 직접 관리하려면 `--apm-enabled` 없이 명령을 다시 실행하세요. 데이터 전송을 중지하고 이 웹 앱에서 모든 Datadog 계측을 제거하려면 동일한 지정자를 사용하여 `npx -y @datadog/datadog-ci@latest aas uninstrument` 명령을 실행하세요.
 
 [201]: https://github.com/DataDog/datadog-ci#how-to-install-the-cli
 [202]: https://learn.microsoft.com/en-us/cli/azure/install-azure-cli
@@ -168,7 +168,7 @@ resource sidecar 'Microsoft.Web/sites/sitecontainers@2025-03-01' = {
   parent: webApp
   name: 'datadog-sidecar'
   properties: {
-    image: 'index.docker.io/datadog/serverless-init:latest'
+    image: 'datadoghq.azurecr.io/serverless-init:1'
     isMain: false
     targetPort: '8126'
     environmentVariables: [for v in datadogAppSettings: { name: v.name, value: v.name }]
@@ -243,7 +243,7 @@ az deployment group create --resource-group <RESOURCE GROUP> --template-file <TE
       "apiVersion": "2025-03-01",
       "name": "[concat(parameters('webAppName'), '/datadog-sidecar')]",
       "properties": {
-        "image": "index.docker.io/datadog/serverless-init:latest",
+        "image": "datadoghq.azurecr.io/serverless-init:1",
         "isMain": false,
         "targetPort": "8126",
         "copy": [{
@@ -277,8 +277,8 @@ az deployment group create --resource-group <RESOURCE GROUP> --template-file <TE
    1. {{< ui >}}Edit container{{< /ui >}} 양식에 다음 정보를 입력합니다.
       - {{< ui >}}Image source{{< /ui >}}: 기타 컨테이너 레지스트리
       - {{< ui >}}Image type{{< /ui >}}: 공개
-      - {{< ui >}}Registry server URL{{< /ui >}}: `index.docker.io`
-      - {{< ui >}}Image and tag{{< /ui >}}: `datadog/serverless-init:latest`
+      - {{< ui >}}Registry server URL{{< /ui >}}: `datadoghq.azurecr.io`
+      - {{< ui >}}Image and tag{{< /ui >}}: `serverless-init:1`
       - {{< ui >}}Port{{< /ui >}}: 8126
       - {{< ui >}}Environment variables{{< /ui >}} 아래에서 {{< ui >}}Allow access to all app settings{{< /ui >}} 옵션을 활성화합니다.
 
@@ -368,7 +368,7 @@ Datadog .NET 계측 라이브러리의 식별자입니다.<br>
 
 {{% svl-tracing-env %}}
 
-### APM 트레이싱 설정 {#set-up-apm-tracing}
+### APM 추적 설정{#set-up-apm-tracing}
 
 **참고**: Single Step Instrumentation을 활성화했거나 Agent 스킬로 설정한 경우 이 섹션을 건너뛰세요.
 
@@ -469,7 +469,7 @@ service nginx reload
 {{< tabs >}}
 {{% tab "Datadog CLI" %}}
 
-최신 [Datadog CLI][1]를 사용하여 `--slot` 플래그를 추가합니다. `--service`, `--env`, `--version`를 사용하여 슬롯에 대한 고유한 Unified Service Tagging 값을 설정하고, `--apm-enabled`를 추가하여 Single Step Instrumentation (Preview)을 사용하세요.
+최신 [Datadog CLI][1]를 사용하여 `--slot` 플래그를 추가합니다. `--service`, `--env`, `--version`를 사용하여 슬롯에 대한 고유한 Unified Service Tagging 값을 설정하고, `--apm-enabled`를 추가하여 Single Step Instrumentation (Preview)을 사용합니다.
 
 배포 슬롯의 이름을 찾으려면 다음을 실행하세요.
 
@@ -599,7 +599,7 @@ resource sidecar 'Microsoft.Web/sites/slots/sitecontainers@2025-03-01' = {
   parent: slot
   name: 'datadog-sidecar'
   properties: {
-    image: 'index.docker.io/datadog/serverless-init:latest'
+    image: 'datadoghq.azurecr.io/serverless-init:1'
     isMain: false
     targetPort: '8126'
     environmentVariables: [for v in datadogAppSettings: { name: v.name, value: v.name }]
@@ -683,7 +683,7 @@ az deployment group create --resource-group <RESOURCE GROUP> --template-file <TE
       "apiVersion": "2025-03-01",
       "name": "[concat(parameters('webAppName'), '/', parameters('slotName'), '/datadog-sidecar')]",
       "properties": {
-        "image": "index.docker.io/datadog/serverless-init:latest",
+        "image": "datadoghq.azurecr.io/serverless-init:1",
         "isMain": false,
         "targetPort": "8126",
         "copy": [{
@@ -730,7 +730,7 @@ az deployment group create --resource-group <RESOURCE GROUP> --template-file <TE
 
 ### Datadog에서 트레이스 확인 {#view-traces-in-datadog}
 
-애플리케이션을 수정했다면(예: Datadog SDK 추가 또는 로깅 업데이트), 다시 배포하세요. 애플리케이션이 다시 시작되면 Datadog의 [APM 서비스 페이지][2]로 이동하여 애플리케이션에 설정한 서비스 이름(`DD_SERVICE`)을 검색합니다.
+애플리케이션을 수정한 경우(예: Datadog SDK 추가 또는 로깅 업데이트) 다시 배포하세요. 애플리케이션이 다시 시작되면 Datadog의 [APM 서비스 페이지][2]로 이동하여 애플리케이션에 설정한 서비스 이름(`DD_SERVICE`)을 검색합니다.
 
 ### 사용자 지정 메트릭 {#custom-metrics}
 
