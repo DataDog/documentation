@@ -9,24 +9,24 @@ description: Docker コンテナおよびコンテナランタイム用の Datad
 further_reading:
 - link: https://app.datadoghq.com/release-notes?category=Container%20Monitoring
   tag: リリースノート
-  text: Datadog コンテナの最新リリースをチェックしてください。(アプリログインが必要です)
+  text: Datadog コンテナの最新リリースをチェックしてください。(アプリログインが必要です)。
 - link: /agent/docker/log/
-  tag: よくあるご質問
+  tag: ドキュメント
   text: アプリケーションログの収集
 - link: /agent/docker/apm/
-  tag: よくあるご質問
+  tag: ドキュメント
   text: アプリケーショントレースの収集
 - link: /agent/docker/prometheus/
-  tag: よくあるご質問
+  tag: ドキュメント
   text: Prometheus メトリクスの収集
 - link: /agent/docker/integrations/
-  tag: よくあるご質問
+  tag: ドキュメント
   text: アプリケーションのメトリクスとログを自動的に収集する
 - link: /agent/guide/autodiscovery-management/
-  tag: よくあるご質問
+  tag: ドキュメント
   text: データ収集をコンテナのサブセットのみに制限
 - link: /agent/docker/tag/
-  tag: よくあるご質問
+  tag: ドキュメント
   text: コンテナから送信された全データにタグを割り当て
 - link: https://learn.datadoghq.com/courses/agent-on-docker
   tag: ラーニングセンター
@@ -35,10 +35,10 @@ title: Docker、containerd、Podman に対応した Docker Agent
 ---
 ## 概要 {#overview}
 
-Datadog Docker Agent は、Docker、containerd、Podman ランタイムに対応した [Datadog Agent][1] です。サポートされている Docker バージョンについては、[サポート対象のプラットフォーム][2] を参照してください。
+Datadog Docker Agent は、Docker、containerd、Podman ランタイムに対応した [Datadog Agent][1] です。サポートされている Docker バージョンについては、[サポート対象のプラットフォーム][2]を参照してください。
 
 ## Datadog Docker Agent をインストールする {#install-the-datadog-docker-agent}
-[Datadog のインアプリインストールのフロー][3] の手順に従います。これは推奨されるフローです。API キー、最小必要構成、およびさまざまな Datadog 機能のトグルを使用して `docker run` コマンドを作成するのに役立ちます。
+[Datadog のインアプリインストールのフロー][3]の手順に従います。これは推奨されるフローです。API キー、最小必要構成、およびさまざまな Datadog 機能のトグルを使用して `docker run` コマンドを作成するのに役立ちます。
 
 {{< img src="/agent/basic_agent_usage/agent_install_docker.png" alt="Docker に Datadog Agent をインストールするためのアプリ内手順。" style="width:90%;">}}
 
@@ -46,7 +46,7 @@ Datadog Docker Agent は、Docker、containerd、Podman ランタイムに対応
 
 Fleet Automation フローは、Datadog の推奨手順に従って Datadog Agent コンテナを構成するのに役立ちます。これを手動で構成する場合は、以下の例を参照してください。
 
-モニターするホストごとに 1 回ずつ Agent を Docker コンテナとして実行するには、次のコマンドを使用します。`<DATADOG_API_KEY>` をご使用の Datadog API キーに置き換え、`<DATADOG_SITE>` をご使用の {{< region-param key=dd_site code="true" >}}に置き換えます。
+モニターするホストごとに 1 回ずつ Agent を Docker コンテナとして実行するには、次のコマンドを使用します。`<DATADOG_API_KEY>` をご使用の Datadog API キーに置き換え、`<DATADOG_SITE>` を {{< region-param key=dd_site code="true" >}}に置き換えます。
 
 {{< tabs >}}
 {{% tab "Linux" %}}
@@ -74,11 +74,11 @@ docker run -d --name dd-agent `
 {{% /tab %}}
 {{< /tabs >}}
 
-**注**: Docker Compose については、[Compose と Datadog Agent][4] を参照してください。Podman に Datadog Agent をデプロイする手順については、[Podman コンテナランタイムとの Docker インテグレーションの使用][5] を参照してください。
+**注**: Docker Compose については、[Compose と Datadog Agent][4] を参照してください。Podman に Datadog Agent をデプロイする手順については、[Podman コンテナランタイムとの Docker インテグレーションの使用][5]を参照してください。
 
-## インテグレーション {#integrations}
+## Integrations {#integrations}
 
-Datadog Docker Agent が起動し、実行状態になったら、[Datadog インテグレーションを構成][6] して、アプリケーションコンテナからメトリクスとログを自動的に収集できます。Datadog の [コンテナ Autodiscovery][7] を使用すると、コンテナ化されたシステムの動的リソースに対するモニター構成を定義できます。
+Datadog Docker Agent が起動し、実行状態になったら、[Datadog インテグレーションを構成][6]して、アプリケーションコンテナからメトリクスとログを自動的に収集できます。Datadog の [コンテナ Autodiscovery][7] を使用すると、コンテナ化されたシステムの動的リソースに対するモニター構成を定義できます。
 
 ## Datadog Docker Agent の構成オプション {#configuration-options-for-the-datadog-docker-agent}
 
@@ -90,7 +90,7 @@ Datadog Docker Agent が起動し、実行状態になったら、[Datadog イ�
 
 デフォルトでは、上記の手順は Datadog コンテナレジストリ (`registry.datadoghq.com`) からイメージをプルします。このレジストリを使用する場合は、ファイアウォールで `us-docker.pkg.dev/datadog-prod/public-images` へのトラフィックが許可されていることを確認してください。これは、レジストリがこの URL にリクエストをリダイレクトすることがあるためです。
 
-<div class="alert alert-warning">Docker Hub はイメージプルレート制限の対象です。Docker Hub をご利用でない場合は、別のレジストリから取得するように構成を更新することをお勧めします。その手順については、<a href="/agent/guide/changing_container_registry">コンテナのレジストリを変更する</a>を参照してください。</div>
+<div class="alert alert-warning">Docker Hub には、イメージプルレート制限が適用されます。Docker Hub をご利用でない場合は、別のレジストリから取得するように構成を更新することをお勧めします。その手順については、<a href="/agent/guide/changing_container_registry">コンテナのレジストリを変更する</a>を参照してください。</div>
 
 ### 環境変数 {#environment-variables}
 
@@ -111,7 +111,7 @@ Datadog Docker Agent が起動し、実行状態になったら、[Datadog イ�
 : 環境によっては、ホスト名の自動検出では十分でなく、環境変数で値を設定できない場合があります。そのような場合、ホスト上のファイルを使用して適切な値を提供することができます。`DD_HOSTNAME` が空でない値に設定されている場合、このオプションは無視されます。
 
 `DD_TAGS`
-: ホストタグはスペースで区切ります。例: : `key1:value1 key2:value2`
+: ホストタグはスペースで区切ります。例: : `key1:value1 key2:value2`。
 
 `DD_SITE`
 : メトリクス、トレース、およびログの送信先サイト。Datadog サイトを以下に設定します: `{{< region-param key="dd_site" >}}`. Defaults to `datadoghq.com`
@@ -126,14 +126,14 @@ Datadog Docker Agent が起動し、実行状態になったら、[Datadog イ�
 : Agent はデフォルトですべてのチェックを同時に実行します (デフォルト値は `4` ランナーです)。チェックを順次実行する場合は、値を `1` に設定します。多数のチェック (または時間のかかるチェック) を実行する必要がある場合、`collector-queue` コンポーネントが遅延して、ヘルスチェックに失敗する可能性があります。ランナーの数を増やすと、チェックを並行して実行できます。
 
 `DD_APM_ENABLED`
-: トレース収集を有効にします。デフォルトは `true` です。トレース収集の追加環境変数について詳しくは、[Docker アプリケーションのトレース][9] をご覧ください。
+: トレース収集を有効にします。デフォルトは `true` です。トレース収集の追加環境変数について詳しくは、[Docker アプリケーションのトレース][9]をご覧ください。
 
 `DD_LOGS_CONFIG_EXPECTED_TAGS_DURATION`
 : 環境によっては、ホストからの最初のログに正しいタグが含まれないことがあります。新しいホストのタグがログに含まれていない場合は、この環境変数を含めて `"10m"` に設定してください。
 
 #### プロキシ設定 {#proxy-settings}
 
-Agent v6.4.0 (トレース Agent の場合は v6.5.0) より、以下の環境変数を使用して Agent のプロキシ設定を上書きできるようになりました。
+Agent v6.4.0 (Trace Agent の場合は v6.5.0) より、以下の環境変数を使用して Agent のプロキシ設定を上書きできるようになりました。
 
 `DD_PROXY_HTTP`
 : `http` リクエスト用のプロキシとして使用する HTTP URL です。
@@ -144,24 +144,24 @@ Agent v6.4.0 (トレース Agent の場合は v6.5.0) より、以下の環境�
 `DD_PROXY_NO_PROXY`
 : プロキシを使用すべきではない場合に必要となる、URL をスペースで区切ったリストです。
 
-プロキシ設定の詳細については、[Agent v6 Proxy のドキュメント][10] を参照してください。
+プロキシ設定の詳細については、[Agent v6 Proxy のドキュメント][10]を参照してください。
 
 #### オプションの収集 Agent {#optional-collection-agents}
 
 セキュリティまたはパフォーマンス上の理由により、オプションの収集 Agent はデフォルトで無効になっています。有効にするには、以下の環境変数を使用します。
 
 `DD_APM_NON_LOCAL_TRAFFIC`
-: [他のコンテナからのトレース][11] 時に非ローカルなトラフィックを許可します。
+: [他のコンテナからのトレース][11]時に非ローカルなトラフィックを許可します。
 
 `DD_LOGS_ENABLED`
-: ログ Agent による [ログの収集][12] を有効にします。
+: ログ Agent による [ログの収集][12]を有効にします。
 
 `DD_PROCESS_CONFIG_PROCESS_COLLECTION_ENABLED`
-: プロセスエージェントで [ライブプロセスの収集][13] を有効にします。Docker ソケットが利用可能な場合、[ライブコンテナビュー][14] はデフォルトですでに有効になっています。
+: Process Agent で [ライブプロセスの収集][13]を有効にします。Docker ソケットが利用可能な場合、[ライブコンテナビュー][14]はデフォルトですでに有効になっています。
 
 #### DogStatsD (Custom Metrics) {#dogstatsd-custom-metrics}
 
-Custom Metrics を [StatsD プロトコル][15] を使用して送信します。
+Custom Metrics を [StatsD プロトコル][15]を使用して送信します。
 
 `DD_DOGSTATSD_NON_LOCAL_TRAFFIC`
 : ほかのコンテナからの DogStatsD パケットをリスニングします (Custom Metrics の送信に必要)。
@@ -200,11 +200,11 @@ Datadog は Docker、Kubernetes、ECS、Swarm、Mesos、Nomad、Rancher から�
 `DD_COLLECT_EC2_TAGS`
 : AWS インテグレーションを使用せずに、カスタム EC2 タグを抽出します。
 
-詳細については、[Docker タグの抽出][18] ドキュメントを参照してください。
+詳細については、[Docker タグの抽出][18]ドキュメントを参照してください。
 
 #### シークレットファイルの使用 {#using-secret-files}
 
-インテグレーションの資格情報を Docker や Kubernetes のシークレットに格納し、Autodiscovery テンプレートで使用できます。詳細については、[機密情報管理のドキュメント][19] を参照してください。
+インテグレーションの資格情報を Docker や Kubernetes のシークレットに格納し、Autodiscovery テンプレートで使用できます。詳細については、[機密情報管理のドキュメント][19]を参照してください。
 
 #### コンテナの無視 {#ignore-containers}
 
@@ -234,7 +234,7 @@ Datadog は Docker、Kubernetes、ECS、Swarm、Mesos、Nomad、Rancher から�
 `DD_AC_EXCLUDE`
 : **非推奨**:処理対象から除外するコンテナのブロックリスト (スペース区切り)。すべてを除外する場合は `.*` を使用します。例: `"image:image_name_3 image:image_name_4"`、`image:.*` (**注**: この変数は Autodiscovery に対してのみ有効です。)
 
-その他の例は [コンテナのディスカバリー管理][20] ページでご確認いただけます。
+その他の例は [コンテナのディスカバリー管理][20]ページでご確認いただけます。
 
 **注**: `kubernetes.containers.running`、`kubernetes.pods.running`、`docker.containers.running`、`.stopped`、`.running.total`、および `.stopped.total` メトリクスはこれらの設定の影響を受けません。すべてのコンテナを対象とします。これは、コンテナ単位の課金には影響しません。
 
@@ -246,7 +246,7 @@ Datadog は Docker、Kubernetes、ECS、Swarm、Mesos、Nomad、Rancher から�
 : 実行する Autodiscovery リスナー。
 
 `DD_EXTRA_LISTENERS`
-: 実行する追加の Autodiscovery リスナー。これは `datadog.yaml` 構成ファイルの `listeners` セクションで定義された変数に加えて追加されます。
+: 実行する追加の Autodiscovery リスナー。これは `listeners` 構成ファイルの `datadog.yaml` セクションで定義された変数に加えて追加されます。
 
 `DD_CONFIG_PROVIDERS`
 : Agent がチェック構成を収集するために呼び出す必要があるプロバイダー。デフォルトのプロバイダーは `docker` です。Docker プロバイダーはコンテナラベルに埋め込まれたテンプレートを処理します。
@@ -264,9 +264,9 @@ Datadog は Docker、Kubernetes、ECS、Swarm、Mesos、Nomad、Rancher から�
 
 ## コマンド {#commands}
 
-すべての Docker Agent コマンドは [Agent コマンドガイド][21] でご確認いただけます。
+すべての Docker Agent コマンドは [Agent コマンドガイド][21]でご確認いただけます。
 
-## 収集データ {#data-collected}
+## 収集されるデータ {#data-collected}
 
 ### メトリクス {#metrics}
 
@@ -300,7 +300,7 @@ Agent チェックが Datadog にメトリクスを送信できない場合は `
 
 ## Single Step APM Instrumentation のアンインストール {#uninstall-single-step-apm-instrumentation}
 
-Single Step APM Instrumentation とともに Datadog Docker Agent をインストールしていて、Agent をアンインストールする場合は、APM Instrumentation をアンインストールするために [追加のコマンドを実行][28] する必要があります。
+Single Step APM Instrumentation とともに Datadog Docker Agent をインストールしていて、Agent をアンインストールする場合は、APM Instrumentation をアンインストールするために [追加のコマンドを実行][28]する必要があります。
 
 ## 参考資料 {#further-reading}
 

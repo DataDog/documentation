@@ -1,8 +1,8 @@
 ---
-id: error_rum
 core_product:
 - real user monitoring
 - error tracking
-title: error
+id: error_rum
+title: エラー
 ---
-Datadog RUM では、エラーはイベントの一種です。ブラウザがフロントエンドエラーを発すると、エラーイベントが生成されます。
+Datadog RUM において、エラーはイベントの一種です。お使いの Web アプリケーションまたはモバイルアプリケーションがフロントエンドエラー、未処理の例外、またはクラッシュを発生させると、エラーイベントが生成されます。

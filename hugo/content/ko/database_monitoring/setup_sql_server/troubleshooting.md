@@ -366,6 +366,18 @@ CREATE USER datadog FOR LOGIN datadog;
 GRANT SELECT to datadog;
 ```
 
+### 'The datadog_query_plans XE session doesn't exist or isn't running' 경고와 함께 실제 실행 계획 누락 {#real-execution-plans-are-missing-with-the-warning-the-datadog-query-plans-xe-session-doesnt-exist-or-isnt-running}
+
+실제 실행 계획 수집(`collect_xe.query_plans`)은 사용자가 생성하고 시작하는 `datadog_query_plans` 확장 이벤트 세션을 읽습니다. Agent는 이를 생성하거나 시작하지 않습니다. 세션이 누락되었거나 중지된 경우, Agent는 이 경고를 기록하고 `query_plans_xe_session_missing` 상태 이벤트를 보고합니다. Agent의 `diagnose` 명령에 대한 `query-plans-xe-session` 결과도 경고를 보고합니다.
+
+배포 환경에 맞는 스크립트로 세션을 생성하거나 세션을 시작합니다.
+
+```SQL
+ALTER EVENT SESSION datadog_query_plans ON SERVER STATE = START;
+```
+
+스크립트와 이 세션에 관한 다른 경고는 [SQL Server에서 실제 실행 계획 수집][16]을 참조하세요.
+
 ## 알려진 제한 사항 {#known-limitations}
 
 ### SQL Server 2012 {#sql-server-2012}
@@ -417,3 +429,4 @@ SQL Server 2014에서는 교착 상태 수집(`collect_deadlocks: enabled: true`
 [13]: https://learn.microsoft.com/en-us/sql/connect/oledb/oledb-driver-for-sql-server?view=sql-server-ver16
 [14]: https://github.com/DataDog/integrations-core/blob/master/sqlserver/assets/configuration/spec.yaml#L201-L208
 [15]: /ko/agent/configuration/agent-commands/#other-commands
+[16]: /ko/database_monitoring/guide/sql_real_execution_plans/#troubleshooting

@@ -56,7 +56,7 @@ AI Guard はプレビュー版です。AI アプリおよびエージェント�
 
 {{% /site-region %}}
 
-{{< img src="/security/application_security/app-sec-landing-page.png" alt="攻撃フローおよびフレームグラフが表示される Datadog のセキュリティシグナルパネル" width="75%">}}
+{{< img src="/security/application_security/app-sec-landing-page.png" alt="攻撃フローおよびフレームチャートが表示される Datadog のセキュリティシグナルパネル" width="75%">}}
 
 **App and API Protection (AAP)** は、統合された可視性とセキュリティをアプリケーションと API に提供し、最新のワークロード全体で脅威を検出、調査、防止するのに役立ちます。
 

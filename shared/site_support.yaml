@@ -439,6 +439,10 @@ site_support_ids:
       - /integrations/oracle-fusion/**
   oracle_fusion_integration_setup:
     regions: [gov, gov2]
+  organization_groups:
+    regions: [gov, gov2]
+    url_paths:
+      - /account_management/organization_groups/**
   ovhcloud:
     regions: [gov, gov2]
     url_paths:

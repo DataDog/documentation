@@ -248,11 +248,11 @@ To pin a chart to its own range, pass the `timeFrame` prop.
 Use native Datadog query editors to let app users build metric queries with autocomplete and syntax validation. Import the components from `@datadog/apps-frontend/queries/react`:
 
 - `DatadogMetricQueryInput`: A single metric query field for forms, such as SLO numerator and denominator inputs. Its `value` is a query string.
-- `DatadogQueryBuilder`: Multiple metric queries and formulas, for tools that combine or compare data. Its `value` is a `DatadogQueryValue` containing queries and optional formulas.
+- `DatadogQueryBuilder`: Multiple metric queries and formulas for tools that combine or compare data. Its `value` is a `DatadogQueryValue` containing queries and optional formulas.
 
-Use [`@datadog/apps-frontend`][11] version 0.0.15 or later with the [visualization requirements](#requirements). Version 0.0.15 requires `@datadog/action-catalog` in the range `>=0.0.7 <0.1.0`.
+Follow the [visualization requirements](#requirements), but use [`@datadog/apps-frontend`][11] version 0.0.15 or later for query editors. To render charts with version 0.0.15, install [`@datadog/action-catalog`][3] in the range `>=0.0.7 <0.1.0`.
 
-Use `onStateChange` to check validation before rendering a chart or submitting a query. The callback reports `empty`, `invalid`, or `valid` in `state.status`. Convert valid builder values into a chart definition with `toVisualizationDefinition`:
+Use `onStateChange` to check whether a query is valid before rendering a chart or submitting a query. The callback reports `empty`, `invalid`, or `valid` in `state.status`. Convert valid builder values into a chart definition with `toVisualizationDefinition`:
 
 ```tsx
 import { useState } from 'react';

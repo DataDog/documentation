@@ -1,7 +1,9 @@
 ---
-id: flame_graph
 core_product:
-- apm
-title: flamegraph
+- continuous profiler
+id: flame_graph
+title: graphique en flammes
 ---
-Un flamegraph est une visualisation d'une trace, où les barres représentent des spans et indiquent le temps d'exécution de ces dernières, ainsi que l'origine de leur appel et les appels qu'elles ont émis. Les flamegraphs sont également utilisés pour représenter des profils.
+Un graphique en flammes est la <a href="/profiler/profile_visualizations/#flame-graph">visualisation par défaut</a> de Continuous Profiler. Il affiche la consommation de ressources (telle que l'utilisation du processeur) par méthode, ainsi que la manière dont chaque méthode a été appelée. Un graphique en flammes agrège les échantillons et ne possède pas d'axe temporel.
+
+Dans APM, la visualisation de trace est un <a href="/tracing/trace_explorer/trace_view/">graphique en flammes chronologique</a>, qui représente les spans au fil du temps.

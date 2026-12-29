@@ -7,7 +7,9 @@ title: Agentless Scanning 호환성
 
 Agentless Scanning은 AWS, Azure, Google Cloud에서 지원됩니다. Datadog 호스팅 스캔은 AWS에서만 지원됩니다. 자세한 내용은 [스캐너 실행 위치 선택][19]을 참조하세요.
 
-다음 표는 지원되는 각 클라우드 제공업체의 구성 요소에 대해 Agentless Scanning 기술이 적용되는 방식을 요약한 것입니다.
+잘못된 구성 및 Identity Risks의 적용 범위에 대해서는 [클라우드 통합][20]을 참조하세요. 모든 Cloud Security 기능에 대한 개요는 [Cloud Security 적용 범위 및 데이터 수집 방법][21]을 참조하세요.
+
+Agentless 스캔은 OCI에서 지원되지 않습니다. 다음 표는 각 클라우드 공급자에 대해 Agentless 스캔이 지원하는 자산 및 기술을 요약합니다.
 
 | 구성 요소                                       | AWS                                                                                                                           | Azure                                                                                                                                                                             | Google Cloud                                                                                                                                                                                                                       |
 |-------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -72,6 +74,7 @@ Agentless Scanning은 AWS, Azure, Google Cloud에서 지원됩니다. Datadog �
 | Azure Container Registry(ACR)                                                    | 인증된 풀   | 워크로드에서 실행 중이거나 스캔된 노드에 캐시된 이미지를 스캔합니다.<br />**참고**: 레지스트리에 저장된 이미지의 스캔은 지원되지 않습니다. 요청하려면 [Datadog 지원팀][16]에 문의하세요. |
 | Docker Hub                                                                        | 인증된 풀   | 워크로드에서 실행 중이거나 스캔된 노드에 캐시된 이미지를 스캔합니다.                                                                                 |
 | GitHub Container Registry(GHCR)                                                  | 인증된 풀   | 워크로드에서 실행 중이거나 스캔된 노드에 캐시된 이미지를 스캔합니다.                                                                                 |
+| Quay (`quay.io`)                                                                  | 인증된 풀   | 워크로드에서 실행 중이거나 스캔된 노드에 캐시된 이미지를 스캔합니다.                                                                                 |
 | Microsoft Container Registry(MCR)                                                | 인증된 풀   | 워크로드에서 실행 중이거나 스캔된 노드에 캐시된 이미지를 스캔합니다.                                                                                 |
 | Kubernetes 레지스트리(`registry.k8s.io`)                                           | 인증된 풀   | 워크로드에서 실행 중이거나 스캔된 노드에 캐시된 이미지를 스캔합니다.                                                                                 |
 
@@ -109,3 +112,5 @@ Agentless Scanning은 AWS, Azure, Google Cloud에서 지원됩니다. Datadog �
 [17]: /ko/security/cloud_security_management/setup/agentless_scanning/update
 [18]: /ko/containers/cluster_agent/setup/
 [19]: /ko/security/cloud_security_management/setup/agentless_scanning#choose-where-scanners-run
+[20]: /ko/security/cloud_security_management/setup/cloud_integrations/
+[21]: /ko/security/cloud_security_management/setup/coverage_data_collection_methods/

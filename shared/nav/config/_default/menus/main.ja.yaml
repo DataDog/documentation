@@ -54,7 +54,7 @@ menu:
       pre: hex-ringed
       parent: essentials_heading
       weight: 10000
-    - name: Datadog Agent
+    - name: エージェント
       identifier: getting_started_agent
       url: getting_started/agent/
       parent: getting_started
@@ -64,7 +64,7 @@ menu:
       url: getting_started/api/
       parent: getting_started
       weight: 2
-    - name: APM トレーシング
+    - name: APMトレーシング
       identifier: getting_started_collect_traces
       url: getting_started/tracing/
       parent: getting_started
@@ -204,7 +204,7 @@ menu:
       url: getting_started/security/
       parent: getting_started
       weight: 21
-    - name: アプリおよびAPI保護
+    - name: アプリおよび API 保護
       identifier: getting_started_application_security
       url: getting_started/security/application_security
       parent: getting_started_security
@@ -214,7 +214,7 @@ menu:
       url: getting_started/security/cloud_security_management/
       parent: getting_started_security
       weight: 2102
-    - name: クラウドSIEM
+    - name: クラウド SIEM
       identifier: getting_started_cloud_siem
       url: getting_started/security/cloud_siem/
       parent: getting_started_security
@@ -224,7 +224,7 @@ menu:
       url: getting_started/code_security/
       parent: getting_started_security
       weight: 2104
-    - name: AWS Lambda向けサーバーレス
+    - name: AWS Lambda 向けサーバーレス
       identifier: getting_started_serverless
       url: getting_started/serverless/
       parent: getting_started
@@ -259,7 +259,7 @@ menu:
       url: getting_started/software_delivery_mcp_tools/
       parent: getting_started_software_delivery
       weight: 2305
-    - name: Synthetic モニタリングとテスト
+    - name: シンセティックモニタリングおよびテスト
       identifier: getting_started_synthetics
       url: getting_started/synthetics/
       parent: getting_started
@@ -324,7 +324,7 @@ menu:
       url: getting_started/access_for_enterprises/
       parent: getting_started
       weight: 30
-    - name: Datadogトポロジーの選択
+    - name: Datadog トポロジーの選択
       identifier: getting_started_access_for_enterprises_organizing
       url: getting_started/access_for_enterprises/choosing_topology/
       parent: getting_started_access_for_enterprises
@@ -354,7 +354,7 @@ menu:
       url: getting_started/access_for_enterprises/credential_management/
       parent: getting_started_access_for_enterprises
       weight: 3006
-    - name: アクセス権限ポリシーの作成
+    - name: アクセスポリシーの作成
       identifier: getting_started_access_for_enterprises_creating_access_policies
       url: getting_started/access_for_enterprises/creating_access_policies/
       parent: getting_started_access_for_enterprises
@@ -407,7 +407,7 @@ menu:
       identifier: guides
       parent: essentials_heading
       weight: 40000
-    - name: Datadog Agent
+    - name: エージェント
       url: agent/
       pre: agent-fill
       parent: essentials_heading
@@ -488,7 +488,7 @@ menu:
       identifier: agent_logs
       parent: agent
       weight: 5
-    - name: ログ Agent のタグ
+    - name: ログエージェントのタグ
       url: agent/logs/agent_tags/
       parent: agent_logs
       identifier: agent_logs_tags
@@ -548,12 +548,12 @@ menu:
       url: agent/configuration/proxy/
       parent: agent_configuration
       weight: 606
-    - name: Squidプロキシ設定
+    - name: Squid プロキシ設定
       identifier: proxy_squid
       url: agent/configuration/proxy_squid
       parent: agent_configuration_proxy
       weight: 6001
-    - name: FIPSコンプライアンス
+    - name: FIPS コンプライアンス
       identifier: agent_configuration_fips_compliance
       url: agent/configuration/fips-compliance/
       parent: agent_configuration
@@ -568,12 +568,12 @@ menu:
       url: agent/configuration/secrets-management/
       parent: agent_configuration
       weight: 609
-    - name: インフラストラクチャーモード
+    - name: インフラストラクチャモード
       identifier: agent_configuration_infrastructure_modes
       url: agent/configuration/infrastructure-modes/
       parent: agent_configuration
       weight: 610
-    - name: Agent データプレーン
+    - name: エージェントデータプレーン
       identifier: agent_configuration_agent_data_plane
       url: agent/configuration/agent-data-plane/
       parent: agent_configuration
@@ -593,7 +593,7 @@ menu:
       url: agent/fleet_automation/access_control
       parent: agent_fleet_automation
       weight: 802
-    - name: Agent の設定
+    - name: エージェントの設定
       identifier: configure_agents
       url: agent/fleet_automation/configure_agents
       parent: agent_fleet_automation
@@ -603,7 +603,7 @@ menu:
       url: agent/fleet_automation/supported_datadog_yaml_fields
       parent: agent_fleet_automation
       weight: 804
-    - name: Agent インテグレーションの設定
+    - name: エージェントインテグレーションの設定
       identifier: configure_integrations
       url: agent/fleet_automation/configure_integrations
       parent: agent_fleet_automation
@@ -623,7 +623,7 @@ menu:
       url: agent/fleet_automation/configuration_policies
       parent: agent_fleet_automation
       weight: 808
-    - name: Agent のアップグレード
+    - name: エージェントのアップグレード
       identifier: upgrade_agents
       url: agent/fleet_automation/upgrade_agents
       parent: agent_fleet_automation
@@ -653,12 +653,12 @@ menu:
       url: agent/troubleshooting/debug_mode/
       parent: agent_troubleshooting
       weight: 1002
-    - name: Agent Flare
+    - name: エージェントフレア
       identifier: agent_troubleshooting_agent_flare
       url: agent/troubleshooting/send_a_flare/
       parent: agent_troubleshooting
       weight: 1003
-    - name: Agent チェックのステータス
+    - name: エージェントチェックステータス
       identifier: agent_troubleshooting_agent_check_status
       url: agent/troubleshooting/agent_check_status/
       parent: agent_troubleshooting
@@ -693,17 +693,17 @@ menu:
       url: agent/troubleshooting/windows_containers
       weight: 1010
       parent: agent_troubleshooting
-    - name: Agent のランタイム構成
+    - name: エージェントランタイム構成
       identifier: agent_troubleshooting_runtime_configuration
       url: agent/troubleshooting/config
       weight: 1011
       parent: agent_troubleshooting
-    - name: CPU 使用率またはメモリ使用量が高い
+    - name: CPU またはメモリの使用量が多い
       identifier: agent_troubleshooting_high_cpu_memory_consumption
       url: agent/troubleshooting/high_memory_usage/
       weight: 1012
       parent: agent_troubleshooting
-    - name: ログのバイトデータの欠落
+    - name: ログバイトの欠落
       identifier: agent_troubleshooting_missing_log_bytes
       url: agent/troubleshooting/missing_log_bytes/
       weight: 1013
@@ -1135,12 +1135,12 @@ menu:
       parent: otel_guides
       weight: 1000
       identifier: otel_guides_otel_demo_to_datadog
-    - name: デルタ型の時間的集計によるメトリクスの生成
+    - name: デルタ時間性のメトリクスの生成
       url: /opentelemetry/guide/otlp_delta_temporality
       parent: otel_guides
       weight: 1001
       identifier: otel_guides_otlp_delta_temporality
-    - name: サポートされていないランタイムの計測
+    - name: サポートされていないランタイムにインスツルメンテーションを適用する
       url: /opentelemetry/guide/instrument_unsupported_runtimes
       parent: otel_guides
       weight: 1003
@@ -1262,7 +1262,7 @@ menu:
       url: extend/dogstatsd/datagram_shell
       parent: dev_tools_dogstatsd
       weight: 201
-    - name: Unixドメインソケット
+    - name: Unix ドメインソケット
       identifier: dev_tools_dogstatsd_unix_socket
       url: /extend/dogstatsd/unix_socket
       parent: dev_tools_dogstatsd
@@ -1287,7 +1287,7 @@ menu:
       parent: dev_tools
       identifier: custom_checks
       weight: 3
-    - name: カスタム Agent チェックの作成
+    - name: カスタムエージェントチェックの作成
       identifier: dev_tools_write_agent_check
       url: extend/custom_checks/write_agent_check/
       parent: custom_checks
@@ -1302,12 +1302,12 @@ menu:
       parent: dev_tools
       identifier: dev_tools_integrations
       weight: 4
-    - name: Datadog インテグレーションの構築
+    - name: Datadog とのインテグレーションの構築
       identifier: dev_tools_integrations_build
       url: extend/integrations/build_integration/
       parent: dev_tools_integrations
       weight: 401
-    - name: Agent ベースのインテグレーションの作成
+    - name: エージェントベースのインテグレーションの作成
       identifier: dev_tools_integrations_agent
       url: extend/integrations/agent_integration/
       parent: dev_tools_integrations
@@ -1347,7 +1347,7 @@ menu:
       url: extend/integrations/create-a-cloud-siem-detection-rule
       parent: dev_tools_integrations
       weight: 409
-    - name: Agent インテグレーション開発ツールのインストール
+    - name: エージェントインテグレーション開発ツールのインストール
       identifier: dev_tools_integrations_install_developer_tool
       url: extend/integrations/python/
       parent: dev_tools_integrations
@@ -1357,7 +1357,7 @@ menu:
       parent: dev_tools
       identifier: dev_tools_service_check
       weight: 6
-    - name: "送信  Agent チェック "
+    - name: "送信: エージェントチェック "
       url: extend/service_checks/agent_service_checks_submission/
       parent: dev_tools_service_check
       identifier: dev_tools_service_check_agent_check
@@ -1367,7 +1367,7 @@ menu:
       parent: dev_tools_service_check
       identifier: dev_tools_service_check_dogstatsd
       weight: 602
-    - name: 送信  API
+    - name: "送信: API"
       url: api/v1/service-checks/
       parent: dev_tools_service_check
       identifier: dev_tools_service_check_api
@@ -1398,12 +1398,12 @@ menu:
       parent: administrators_guide
       identifier: administrators_guide_getting_started
       weight: 1
-    - name: 計画
+    - name: プラン
       url: administrators_guide/plan/
       parent: administrators_guide
       identifier: administrators_guide_plan
       weight: 2
-    - name: 構築
+    - name: ビルド
       url: administrators_guide/build/
       parent: administrators_guide
       identifier: administrators_guide_build
@@ -1581,7 +1581,7 @@ menu:
       identifier: cloudcraft_api_aws_accounts_snapshot
       parent: cloudcraft_api_aws_accounts
       weight: 5
-    - name: 自分の AWS IAM ロールのパラメータを取得
+    - name: 自分の AWS iam ロールのパラメータを取得
       url: cloudcraft/api/aws-accounts/#get-aws-iam-role-parameters
       identifier: cloudcraft_api_aws_accounts_iam
       parent: cloudcraft_api_aws_accounts
@@ -1641,12 +1641,12 @@ menu:
       identifier: cloudcraft_api_blueprints_retrieve
       parent: cloudcraft_api_blueprints
       weight: 4
-    - name: ブループリントの更新
+    - name: ブループリントを更新
       url: cloudcraft/api/blueprints/#update-a-blueprint
       identifier: cloudcraft_api_blueprints_update
       parent: cloudcraft_api_blueprints
       weight: 5
-    - name: ブループリントの画像としてのエクスポート
+    - name: ブループリントを画像としてエクスポート
       url: cloudcraft/api/blueprints/#export-a-blueprint-as-an-image
       identifier: cloudcraft_api_blueprints_export
       parent: cloudcraft_api_blueprints
@@ -1656,7 +1656,7 @@ menu:
       identifier: cloudcraft_api_budgets
       parent: cloudcraft_api
       weight: 4
-    - name: ブループリントの予算のエクスポート
+    - name: ブループリントの予算をエクスポート
       url: cloudcraft/api/budgets/#export-budget-for-a-blueprint
       identifier: cloudcraft_api_budgets_export
       parent: cloudcraft_api_budgets
@@ -1666,7 +1666,7 @@ menu:
       identifier: cloudcraft_api_teams
       parent: cloudcraft_api
       weight: 5
-    - name: チームの一覧表示
+    - name: チームの一覧を表示
       url: cloudcraft/api/teams/#list-teams
       identifier: cloudcraft_api_teams_list
       parent: cloudcraft_api_teams
@@ -1676,7 +1676,7 @@ menu:
       identifier: cloudcraft_api_users
       parent: cloudcraft_api
       weight: 6
-    - name: ユーザープロファイルの取得
+    - name: ユーザープロファイルを取得
       url: cloudcraft/api/users/#get-user-profile
       identifier: cloudcraft_api_users_info
       parent: cloudcraft_api_users
@@ -1692,7 +1692,7 @@ menu:
       identifier: bits_ai_agent_builder
       parent: bits_ai
       weight: 1
-    - name: トレースを使用したエージェントの改善
+    - name: トレースを使用してエージェントを改善する
       url: actions/agents/improve_agents_with_traces/
       identifier: bits_ai_agent_builder_improve_with_traces
       parent: bits_ai_agent_builder
@@ -1712,7 +1712,7 @@ menu:
       identifier: bits_ai_sre
       parent: bits_ai_autonomous_operations
       weight: 202
-    - name: 問題の調査
+    - name: 問題を調査する
       url: bits_ai/bits_investigation/investigate_issues
       identifier: bits_ai_sre_investigate_issues
       parent: bits_ai_sre
@@ -1787,7 +1787,7 @@ menu:
       parent: bits_ai_dev_agent
       identifier: bits_ai_dev_agent_automations
       weight: 402
-    - name: Slackのコードチャンネル
+    - name: Slack のコードチャンネル
       url: bits_ai/bits_code/slack_code_channels
       parent: bits_ai_dev_agent
       identifier: bits_ai_dev_agent_slack_code_channels
@@ -1857,7 +1857,7 @@ menu:
       identifier: bits_security_analyst_respond
       parent: bits_ai_bits_security_analyst
       weight: 1004
-    - name: APIおよびMCP
+    - name: API および MCP
       url: bits_ai/bits_security_analyst/mcp_api
       identifier: bits_security_analyst_mcp_api
       parent: bits_ai_bits_security_analyst
@@ -1993,7 +1993,7 @@ menu:
       url: dashboards/graph_insights/correlations/
       parent: dashboards_graph_insights
       weight: 601
-    - name: 異常の調査
+    - name: 異常を調査する
       identifier: dashboards_investigate_anomalies
       url: dashboards/graph_insights/investigate_anomalies/
       parent: dashboards_graph_insights
@@ -2038,7 +2038,7 @@ menu:
       url: dashboards/sharing/secure_embedded_dashboards
       parent: dashboards_sharing
       weight: 1004
-    - name: グラフの共有
+    - name: グラフを共有する
       identifier: dashboards_sharing_graphs
       url: dashboards/sharing/graphs
       parent: dashboards_sharing
@@ -2069,7 +2069,7 @@ menu:
       parent: notebooks_advanced_analysis
       identifier: notebooks_advanced_analysis_getting_started
       weight: 101
-    - name: Markdown形式
+    - name: Markdown 形式
       url: notebooks/notebooks_flavored_markdown/
       parent: notebooks
       identifier: notebooks_markdown
@@ -2219,17 +2219,17 @@ menu:
       weight: 70000
       parent: platform_heading
       identifier: slos
-    - name: モニターベースのSLO
+    - name: モニターベースの SLO
       url: service_level_objectives/monitor/
       parent: slos
       identifier: slos_monitor
       weight: 1
-    - name: メトリクスベースの SLO (サービスレベル目標)
+    - name: メトリクスベースの SLO
       url: service_level_objectives/metric/
       parent: slos
       identifier: slos_metric
       weight: 2
-    - name: タイムスライス SLO
+    - name: タイムスライス SLO(サービスレベル目標)
       url: service_level_objectives/time_slice/
       parent: slos
       identifier: slos_time_slice
@@ -2285,7 +2285,7 @@ menu:
       parent: metrics_custom_metrics
       identifier: dev_tools_metrics_powershell
       weight: 105
-    - name: "API (アプリケーションプログラミングインターフェース) による送信 "
+    - name: "API(アプリケーションプログラミングインターフェース) による送信 "
       url: api/latest/metrics/#submit-metrics
       parent: metrics_custom_metrics
       identifier: dev_tools_metrics_api
@@ -2295,7 +2295,7 @@ menu:
       parent: metrics_top_level
       identifier: metrics_otel
       weight: 2
-    - name: OTLP (OpenTelemetry Protocol) メトリクスタイプ
+    - name: OTLP(OpenTelemetry Protocol) のメトリクスタイプ
       url: metrics/open_telemetry/otlp_metric_types
       parent: metrics_otel
       identifier: metrics_otlp_types
@@ -2345,7 +2345,7 @@ menu:
       parent: metrics_top_level
       identifier: metrics_nested_queries
       weight: 10
-    - name: 参照テーブルとメトリクスの結合
+    - name: メトリクスを使用した参照テーブル結合
       url: metrics/reference_table_joins_with_metrics
       parent: metrics_top_level
       identifier: metrics_reference_table_joins_with_metrics
@@ -2396,7 +2396,7 @@ menu:
       identifier: watchdog_faulty_deployment_detection
       parent: watchdog_top_level
       weight: 5
-    - name: 障害のあるクラウド API および SaaS (Software as a Service) API の検出
+    - name: 障害のあるクラウドおよび SaaS(Software as a Service) API の検出
       url: watchdog/faulty_cloud_saas_api_detection
       parent: watchdog_top_level
       weight: 6
@@ -2452,7 +2452,7 @@ menu:
       parent: catalog_entity_model
       identifier: catalog_custom_entities
       weight: 1022
-    - name: AI (人工知能) 生成システム
+    - name: AI(人工知能) 生成システム
       url: internal_developer_portal/catalog/entity_model/ai-generated-systems
       parent: catalog_entity_model
       identifier: catalog_ai_generated_systems
@@ -2462,17 +2462,22 @@ menu:
       parent: catalog_entity_model
       identifier: catalog_v3_migration
       weight: 1024
+    - name: カタログマネージャー
+      url: internal_developer_portal/catalog/manager
+      parent: catalog
+      identifier: catalog_manager
+      weight: 103
     - name: トラブルシューティング
       url: internal_developer_portal/catalog/troubleshooting
       parent: catalog
       identifier: catalog_troubleshooting
-      weight: 103
+      weight: 104
     - name: スコアカード
       url: internal_developer_portal/scorecards
       parent: internal_developer_portal
       identifier: idp_scorecards
       weight: 2
-    - name: スコアカードの設定
+    - name: スコアカード設定
       url: internal_developer_portal/scorecards/scorecard_configuration
       parent: idp_scorecards
       identifier: scorecard_configuration
@@ -2618,7 +2623,7 @@ menu:
       parent: error_tracking
       identifier: error_tracking_states
       weight: 2
-    - name: 推定される原因
+    - name: 疑わしい原因
       url: error_tracking/suspected_causes
       parent: error_tracking
       identifier: error_tracking_suspected_causes
@@ -2633,7 +2638,7 @@ menu:
       parent: error_tracking
       identifier: error_tracking_error_grouping
       weight: 4
-    - name: Bits による調査
+    - name: ビット調査
       url: error_tracking/bits_investigation
       parent: error_tracking
       identifier: error_tracking_bits_investigation
@@ -2673,7 +2678,7 @@ menu:
       parent: error_tracking_frontend
       identifier: error_tracking_mobile
       weight: 102
-    - name: リプレイエラー
+    - name: エラーをリプレイ
       url: error_tracking/frontend/replay_errors
       parent: error_tracking_frontend
       identifier: error_tracking_replays
@@ -2688,12 +2693,12 @@ menu:
       parent: error_tracking_frontend
       identifier: error_tracking__fe_logs
       weight: 105
-    - name: ブラウザとモバイルのエラーの追跡
+    - name: ブラウザおよびモバイルエラーの追跡
       url: error_tracking/frontend
       parent: error_tracking
       identifier: error_tracking_frontend
       weight: 11
-    - name: バックエンドのエラーの追跡
+    - name: バックエンドエラーの追跡
       url: error_tracking/backend
       parent: error_tracking
       identifier: error_tracking_backend
@@ -2703,7 +2708,7 @@ menu:
       parent: error_tracking_backend
       identifier: error_tracking_backend_setup
       weight: 100
-    - name: シングルステップインストルメンテーションの使用
+    - name: シングルステップインスツルメンテーションの使用
       url: error_tracking/backend/getting_started/single_step_instrumentation
       parent: error_tracking_backend_setup
       identifier: error_tracking_backend_setup_ssi
@@ -2718,7 +2723,7 @@ menu:
       parent: error_tracking_backend
       identifier: error_tracking_exception_replay
       weight: 101
-    - name: 処理済みエラーのキャプチャ
+    - name: ハンドリングされたエラーのキャプチャ
       url: error_tracking/backend/capturing_handled_errors
       parent: error_tracking_backend
       identifier: error_tracking_capturing_handled_errors
@@ -2805,17 +2810,17 @@ menu:
       identifier: event_ingest
       parent: events
       weight: 1
-    - name: パイプラインとプロセッサ
+    - name: パイプラインとプロセッサー
       url: events/pipelines_and_processors/
       identifier: overview
       parent: events
       weight: 2
-    - name: 集計キープロセッサ
+    - name: 集計キープロセッサー
       url: events/pipelines_and_processors/aggregation_key
       identifier: aggregation_key_processor
       parent: overview
       weight: 201
-    - name: 算術プロセッサ
+    - name: 算術プロセッサー
       url: events/pipelines_and_processors/arithmetic_processor
       identifier: arithmetic_processor
       parent: overview
@@ -2825,7 +2830,7 @@ menu:
       identifier: date_remapper
       parent: overview
       weight: 203
-    - name: カテゴリプロセッサ
+    - name: カテゴリプロセッサー
       url: events/pipelines_and_processors/category_processor
       identifier: category_processor
       parent: overview
@@ -2835,7 +2840,7 @@ menu:
       identifier: grok_parser
       parent: overview
       weight: 205
-    - name: ルックアッププロセッサ
+    - name: ルックアッププロセッサー
       url: events/pipelines_and_processors/lookup_processor
       identifier: lookup_processor
       parent: overview
@@ -2855,12 +2860,12 @@ menu:
       identifier: status_remapper
       parent: overview
       weight: 209
-    - name: 文字列ビルダープロセッサ
+    - name: 文字列ビルダープロセッサー
       url: events/pipelines_and_processors/string_builder_processor
       identifier: string_builder_processor
       parent: overview
       weight: 210
-    - name: VRL プロセッサ
+    - name: VRL プロセッサー
       url: events/pipelines_and_processors/vrl_processor
       identifier: vrl_processor
       parent: overview
@@ -2905,7 +2910,7 @@ menu:
       identifier: event_explorer_analytics
       parent: events_explorer
       weight: 307
-    - name: 保存済みビュー
+    - name: 保存されたビュー
       url: events/explorer/saved_views
       identifier: event_explorer_saved_views
       parent: events_explorer
@@ -2981,7 +2986,7 @@ menu:
       parent: incident_investigate
       identifier: incident_investigate_timeline
       weight: 105
-    - name: インシデント AI
+    - name: Incident AI
       url: incident_response/incident_management/investigate/incident_ai
       identifier: incident_ai
       parent: incident_investigate
@@ -3041,7 +3046,7 @@ menu:
       parent: incidents
       identifier: post_incident
       weight: 3
-    - name: フォローアップ事項
+    - name: フォローアップ
       url: incident_response/incident_management/post_incident/follow-ups
       parent: post_incident
       identifier: post_incident_follow_ups
@@ -3111,28 +3116,28 @@ menu:
       parent: incidents
       identifier: incidents_guides
       weight: 6
-    - name: OnCall
+    - name: オンコール
       url: incident_response/on-call/
       pre: on-call
       parent: incident_response_heading
       identifier: oncall
       weight: 30000
-    - name: チームのオンボーディング
+    - name: チームをオンボーディングする
       url: incident_response/on-call/teams/
       parent: oncall
       identifier: oncall_teams
       weight: 1
-    - name: ページ
+    - name: 呼び出し
       url: incident_response/on-call/pages/
       parent: oncall
       identifier: oncall_pages
       weight: 2
-    - name: ライブコールルーティング
+    - name: ライブ通話ルーティング
       url: incident_response/on-call/pages/live_call_routing/
       identifier: oncall_live_call_routing
       parent: oncall_pages
       weight: 1
-    - name: 組織間のページング
+    - name: 組織間ページング
       url: incident_response/on-call/pages/cross_org_paging/
       identifier: oncall_cross_org_paging
       parent: oncall_pages
@@ -3203,12 +3208,12 @@ menu:
       parent: status_pages
       identifier: status_pages_components
       weight: 1
-    - name: 通知
+    - name: お知らせ
       url: incident_response/status_pages/notices/
       parent: status_pages
       identifier: status_pages_notices
       weight: 2
-    - name: 通知テンプレート
+    - name: お知らせテンプレート
       url: incident_response/status_pages/templates/
       parent: status_pages
       identifier: status_pages_templates
@@ -3234,7 +3239,7 @@ menu:
       parent: case_management_projects
       identifier: case_management_settings
       weight: 102
-    - name: 作業項目の作成
+    - name: 作業項目を作成する
       url: incident_response/work_management/create_work_item
       parent: case_management
       identifier: case_management_create_case
@@ -3244,12 +3249,12 @@ menu:
       parent: case_management
       identifier: case_management_customization
       weight: 3
-    - name: 作業項目の表示と管理
+    - name: 作業項目を表示および管理する
       url: incident_response/work_management/view_and_manage
       parent: case_management
       identifier: case_management_view_and_manage
       weight: 4
-    - name: 通知とインテグレーション
+    - name: 通知と統合
       url: incident_response/work_management/notifications_integrations
       parent: case_management
       identifier: case_management_notifications_and_integrations
@@ -3281,7 +3286,7 @@ menu:
       weight: 9
     - name: エージェント
       weight: 7
-    - name: Bits エージェントビルダー
+    - name: Bits Agent Builder
       url: actions/agents/
       pre: robot-wui
       identifier: agents
@@ -3292,7 +3297,7 @@ menu:
       parent: agents
       identifier: agents_improve_with_traces
       weight: 1
-    - name: ワークフローの自動化
+    - name: ワークフロー自動化
       url: actions/workflows/
       pre: workflows
       identifier: workflows
@@ -3456,7 +3461,7 @@ menu:
       parent: datastores
       identifier: create
       weight: 1
-    - name: アプリとワークフローでのデータストアの使用
+    - name: アプリやワークフローでのデータストアの使用
       url: actions/datastores/use
       parent: datastores
       identifier: use
@@ -3508,7 +3513,7 @@ menu:
       parent: actions_connections
       identifier: actions_http
       weight: 101
-    - name: インテグレーション接続
+    - name: 統合接続
       url: actions/connections/integration/
       parent: actions_connections
       identifier: actions_integration
@@ -3599,7 +3604,7 @@ menu:
       parent: datadog_cloudcraft_overlays
       identifier: datadog_cloudcraft_overlays_infrastructure
       weight: 101
-    - name: エージェント
+    - name: Agent
       url: datadog_cloudcraft/overlays/observability/
       parent: datadog_cloudcraft_overlays
       identifier: datadog_cloudcraft_overlays_observability
@@ -3666,7 +3671,7 @@ menu:
       parent: usm_parent
       identifier: universal_service_monitoring_guides
       weight: 2
-    - name: エンドユーザーデバイスモニタリング
+    - name: エンドユーザーデバイス監視
       url: infrastructure/end_user_device_monitoring/
       pre: desktop-wui
       identifier: end_user_device_monitoring
@@ -3698,7 +3703,7 @@ menu:
       parent: infrastructure_heading
       weight: 50000
       pre: host-map
-    - name: ホスト一覧
+    - name: ホストリスト
       identifier: infrastructure_list
       url: infrastructure/list/
       parent: hosts
@@ -3724,7 +3729,7 @@ menu:
       parent: infrastructure_livecontainers
       identifier: infrastructure_livecontainers_container_images
       weight: 102
-    - name: Kubernetes エクスプローラー
+    - name: Kubernetes Explorer
       url: containers/monitoring/kubernetes_explorer
       parent: infrastructure_livecontainers
       identifier: infrastructure_livecontainers_explorer
@@ -3754,7 +3759,7 @@ menu:
       parent: infrastructure_livecontainers_explorer
       identifier: infrastructure_livecontainers_kubernetes_actions
       weight: 10305
-    - name: Amazon ECS エクスプローラー
+    - name: Amazon ECS Explorer
       url: containers/monitoring/amazon_elastic_container_explorer
       parent: infrastructure_livecontainers
       identifier: infrastructure_livecontainers_amazon_elastic_container_explorer
@@ -3789,7 +3794,7 @@ menu:
       parent: containers_docker
       identifier: containers_docker_log
       weight: 302
-    - name: タグの抽出
+    - name: タグ抽出
       url: containers/docker/tag/
       parent: containers_docker
       identifier: containers_docker_tag
@@ -3844,7 +3849,7 @@ menu:
       parent: containers_kubernetes
       identifier: containers_kubernetes_apm
       weight: 406
-    - name: アプリおよび API 保護
+    - name: アプリおよびAPI保護
       url: containers/kubernetes/appsec/
       parent: containers_kubernetes
       identifier: containers_kubernetes_appsec
@@ -3854,7 +3859,7 @@ menu:
       parent: containers_kubernetes
       identifier: containers_kubernetes_log
       weight: 408
-    - name: タグの抽出
+    - name: タグ抽出
       url: containers/kubernetes/tag/
       parent: containers_kubernetes
       identifier: containers_kubernetes_tag
@@ -3884,7 +3889,7 @@ menu:
       parent: containers_kubernetes
       identifier: containers_kubernetes_kubectlplugin
       weight: 414
-    - name: Datadog CSI ドライバー
+    - name: Datadog CSI Driver
       url: containers/kubernetes/csi_driver
       parent: containers_kubernetes
       identifier: csi_driver
@@ -3909,17 +3914,17 @@ menu:
       identifier: cluster_agent_commands
       parent: containers_cluster
       weight: 502
-    - name: Cluster Checks
+    - name: クラスターチェック
       identifier: containers_cluster_agent_clusterchecks
       url: containers/cluster_agent/clusterchecks/
       parent: containers_cluster
       weight: 503
-    - name: Endpoint Checks
+    - name: エンドポイントチェック
       identifier: containers_cluster_agent_endpoint_checks
       url: containers/cluster_agent/endpointschecks/
       parent: containers_cluster
       weight: 504
-    - name: Admission Controller
+    - name: アドミッションコントローラー
       identifier: containers_cluster_agent_admission_controller
       url: containers/cluster_agent/admission_controller/
       parent: containers_cluster
@@ -3939,7 +3944,7 @@ menu:
       parent: containers_amazon_ecs
       identifier: containers_amazon_ecs_logs
       weight: 602
-    - name: タグの抽出
+    - name: タグ抽出
       url: containers/amazon_ecs/tags/
       parent: containers_amazon_ecs
       identifier: containers_amazon_ecs_tags
@@ -3954,7 +3959,7 @@ menu:
       parent: containers_amazon_ecs
       identifier: containers_amazon_ecs_managed_instances
       weight: 605
-    - name: ECSを使用したAWS Fargate
+    - name: AWS Fargate with ECS
       url: integrations/ecs_fargate/
       parent: containers_amazon_ecs
       identifier: ecs_fargate
@@ -4034,7 +4039,7 @@ menu:
       parent: containers
       identifier: containers_troubleshooting
       weight: 9
-    - name: 重複するホスト
+    - name: 重複ホスト
       url: containers/troubleshooting/duplicate_hosts
       parent: containers_troubleshooting
       identifier: containers_troubleshooting_duplicate_hosts
@@ -4044,7 +4049,7 @@ menu:
       parent: containers_troubleshooting
       identifier: containers_troubleshooting_cluster_agent
       weight: 902
-    - name: Cluster Checks
+    - name: クラスターチェック
       url: containers/troubleshooting/cluster-and-endpoint-checks
       parent: containers_troubleshooting
       identifier: containers_troubleshooting_cluster_and_endpoint_checks
@@ -4054,7 +4059,7 @@ menu:
       parent: containers_troubleshooting
       identifier: containers_troubleshooting_hpa
       weight: 904
-    - name: Admission Controller
+    - name: アドミッションコントローラー
       url: containers/troubleshooting/admission-controller
       parent: containers_troubleshooting
       identifier: containers_troubleshooting_admission_controller
@@ -4151,7 +4156,7 @@ menu:
       parent: serverless_aws_lambda
       identifier: serverless_aws_lambda_securing_functions
       weight: 111
-    - name: デプロイトラッキング
+    - name: デプロイメント追跡
       url: serverless/aws_lambda/deployment_tracking
       parent: serverless_aws_lambda
       identifier: serverless_aws_lambda_deployment_tracking
@@ -4171,7 +4176,7 @@ menu:
       parent: serverless_aws_lambda
       identifier: serverless_aws_lambda_lwa
       weight: 115
-    - name: FIPS 準拠
+    - name: FIPSコンプライアンス
       url: serverless/aws_lambda/fips-compliance
       parent: serverless_aws_lambda
       identifier: serverless_aws_lambda_fips_compliance
@@ -4186,7 +4191,7 @@ menu:
       parent: serverless_step_functions
       identifier: serverless_step_functions_installation
       weight: 201
-    - name: Step Functions と Lambda のトレースの統合
+    - name: Step FunctionsとLambdaのトレースをマージする
       url: serverless/step_functions/merge-step-functions-lambda
       parent: serverless_step_functions
       identifier: serverless_step_functions_merge_lambda_traces
@@ -4196,7 +4201,7 @@ menu:
       parent: serverless_step_functions
       identifier: serverless_step_functions_enhanced_metrics
       weight: 203
-    - name: 実行の再駆動
+    - name: 実行の再駆動 (Redrive)
       url: serverless/step_functions/redrive
       parent: serverless_step_functions
       identifier: serverless_step_functions_redrive
@@ -4251,7 +4256,7 @@ menu:
       parent: serverless_container_apps
       identifier: serverless_container_apps_manual
       weight: 1
-    - name: マネージドOpenTelemetryエージェント
+    - name: マネージド OpenTelemetry エージェント
       url: serverless/azure_container_apps/otel_managed_agent
       parent: serverless_container_apps
       identifier: serverless_container_apps_otel_managed_agent
@@ -4296,27 +4301,27 @@ menu:
       parent: serverless
       identifier: serverless_google
       weight: 3
-    - name: Cloud Run コンテナ
+    - name: Cloud Runコンテナ
       url: serverless/google_cloud_run/containers
       parent: serverless_google
       weight: 301
       identifier: serverless_gcr_containers
-    - name: Cloud Run ジョブ
+    - name: Cloud Runジョブ
       url: serverless/google_cloud_run/jobs
       parent: serverless_google
       weight: 302
       identifier: serverless_gcr_jobs
-    - name: Cloud Run Functions
+    - name: Cloud Run関数
       url: serverless/google_cloud_run/functions
       parent: serverless_google
       weight: 303
       identifier: serverless_gcr_functions
-    - name: Cloud Run Functions (第 1 世代)
+    - name: Cloud Run 関数 (第 1 世代)
       url: serverless/google_cloud_run/functions_1st_gen
       parent: serverless_google
       weight: 304
       identifier: serverless_gcr_functions_1st_gen
-    - name: ライブラリとインテグレーション
+    - name: ライブラリと統合
       url: serverless/libraries_integrations
       parent: serverless
       identifier: libraries_integrations
@@ -4452,7 +4457,7 @@ menu:
       parent: ndm_profiles
       identifier: ndm_profiles_getting_started
       weight: 30401
-    - name: 高度な設定
+    - name: 高度な内容
       url: network_monitoring/devices/profiles/advanced_profiles
       parent: ndm_profiles
       identifier: ndm_profiles_advanced
@@ -4668,7 +4673,7 @@ menu:
       parent: cloud_cost_setup
       identifier: cloud_cost_custom
       weight: 209
-    - name: クラウドコストのみモードのエージェント
+    - name: クラウドコストのみのモードのエージェント
       url: cloud_cost_management/setup/agent_cloud_cost_only_mode/
       parent: cloud_cost_setup
       identifier: cloud_cost_agent_cloud_cost_only_mode
@@ -4728,7 +4733,7 @@ menu:
       parent: cloud_cost
       identifier: cloud_cost_reporting
       weight: 6
-    - name: スケジュールされたレポート
+    - name: スケジュール済みレポート
       url: cloud_cost_management/reporting/scheduled_reports
       parent: cloud_cost_reporting
       identifier: cloud_cost_scheduled_reports
@@ -4788,7 +4793,7 @@ menu:
       parent: cloud_cost_planning
       identifier: cloud_cost_planning_outcomes
       weight: 804
-    - name: コストの変更
+    - name: コスト変動
       url: cloud_cost_management/cost_changes
       parent: cloud_cost
       identifier: cloud_cost_cost_changes
@@ -4798,7 +4803,7 @@ menu:
       parent: cloud_cost_cost_changes
       identifier: cloud_cost_cost_changes_monitors
       weight: 901
-    - name: 異常
+    - name: 異常値
       url: cloud_cost_management/cost_changes/anomalies
       parent: cloud_cost_cost_changes
       identifier: cloud_cost_cost_changes_anomalies
@@ -4819,17 +4824,17 @@ menu:
       identifier: tracing
       parent: apm_heading
       weight: 10000
-    - name: APM の用語と概念
+    - name: APMの用語と概念
       url: tracing/glossary/
       parent: tracing
       identifier: tracing_glossary
       weight: 1
-    - name: アプリケーションのインストルメンテーション
+    - name: アプリケーションのインスツルメンテーション
       url: tracing/trace_collection/
       parent: tracing
       identifier: tracing_trace_collection
       weight: 2
-    - name: シングルステップインストルメンテーション
+    - name: シングルステップインスツルメンテーション
       url: tracing/trace_collection/single-step-apm/
       parent: tracing_trace_collection
       identifier: single_step_apm
@@ -4854,6 +4859,11 @@ menu:
       parent: single_step_apm
       identifier: single_step_apm_windows
       weight: 2014
+    - name: サーバーレス
+      url: tracing/trace_collection/single-step-apm/serverless
+      parent: single_step_apm
+      identifier: single_step_apm_serverless
+      weight: 2015
     - name: 手動で管理される SDK
       url: tracing/trace_collection/dd_libraries/
       parent: tracing_trace_collection
@@ -4919,7 +4929,7 @@ menu:
       parent: auto_dd_libraries
       identifier: auto_dd_libraries_ios
       weight: 2032
-    - name: コードベースのカスタムインストルメンテーション
+    - name: コードベースのカスタムインスツルメンテーション
       url: tracing/trace_collection/custom_instrumentation/
       parent: tracing_trace_collection
       identifier: custom_instrumentation
@@ -4934,7 +4944,7 @@ menu:
       parent: custom_instrumentation
       identifier: custom_instrumentation_client_side
       weight: 2032
-    - name: 動的インストルメンテーション
+    - name: 動的インスツルメンテーション
       url: tracing/trace_collection/dynamic_instrumentation/
       identifier: dyninst
       parent: tracing_trace_collection
@@ -5024,7 +5034,7 @@ menu:
       parent: tracing_trace_collection
       identifier: tracing_span_links
       weight: 213
-    - name: APM メトリクス収集
+    - name: APM メトリクスの収集
       url: tracing/metrics/
       parent: tracing
       identifier: tracing_metrics
@@ -5039,7 +5049,7 @@ menu:
       parent: tracing_metrics
       identifier: tracing_runtime_metrics
       weight: 302
-    - name: トレースパイプライン設定
+    - name: トレースパイプラインの構成
       url: tracing/trace_pipeline/
       parent: tracing
       identifier: tracing_trace_pipeline
@@ -5054,7 +5064,7 @@ menu:
       parent: tracing_trace_pipeline
       identifier: tracing_ingestion_controls
       weight: 402
-    - name: アダプティブサンプリング
+    - name: 適応型サンプリング
       url: tracing/trace_pipeline/adaptive_sampling/
       parent: tracing_trace_pipeline
       identifier: tracing_adaptive_sampling
@@ -5079,7 +5089,7 @@ menu:
       parent: tracing_trace_pipeline
       identifier: tracing_pipeline_metrics
       weight: 407
-    - name: トレースと他のテレメトリーの関連付け
+    - name: トレースと他のテレメトリの関連付け
       url: tracing/other_telemetry/
       parent: tracing
       identifier: tracing_other_telemetry
@@ -5099,7 +5109,7 @@ menu:
       parent: tracing_other_telemetry
       identifier: tracing_connect_rum
       weight: 503
-    - name: Synthetics とトレースの関連付け
+    - name: 合成監視とトレースの関連付け
       url: /tracing/other_telemetry/synthetics/
       parent: tracing_other_telemetry
       identifier: tracing_connect_synthetics
@@ -5129,7 +5139,7 @@ menu:
       parent: trace_explorer
       weight: 603
       identifier: trace_explorer_trace_queries
-    - name: スパンタグおよび属性
+    - name: スパンタグと属性
       url: tracing/trace_explorer/span_tags_attributes/
       parent: trace_explorer
       identifier: span_attributes
@@ -5179,7 +5189,7 @@ menu:
       parent: tracing_services
       identifier: tracing_resource_page
       weight: 903
-    - name: デプロイメント追跡
+    - name: デプロイトラッキング
       url: tracing/services/deployment_tracking/
       parent: tracing_services
       identifier: tracing_deployment_tracking
@@ -5189,7 +5199,7 @@ menu:
       parent: tracing_services
       identifier: tracing_service_map
       weight: 905
-    - name: 推定サービス
+    - name: 推定されたサービス
       url: tracing/services/inferred_services
       parent: tracing_services
       identifier: tracing_inferred_services
@@ -5204,12 +5214,12 @@ menu:
       parent: tracing_services
       identifier: tracing_env_remapping_rules
       weight: 909
-    - name: リソース名変更ルール
+    - name: リソース名前変更ルール
       url: tracing/services/resource_renaming_rules
       parent: tracing_services
       identifier: tracing_resource_renaming_rules
       weight: 910
-    - name: タグエンリッチメント
+    - name: タグのエンリッチメント
       url: tracing/services/tag_enrichment
       parent: tracing_services
       identifier: tracing_tag_enrichment
@@ -5219,7 +5229,7 @@ menu:
       parent: tracing_services
       identifier: tracing_service_override_removal
       weight: 912
-    - name: APM モニター
+    - name: APMモニター
       url: /monitors/create/types/apm/
       parent: tracing_services
       identifier: tracing_apm_monitors
@@ -5244,7 +5254,7 @@ menu:
       identifier: live_debugger
       parent: tracing
       weight: 12
-    - name: Bits ライブデバッガー
+    - name: Bits Live Debugger
       url: tracing/live_debugger/bits-live-debugger/
       identifier: live_debugger_bits_live_debugger
       parent: live_debugger
@@ -5264,7 +5274,7 @@ menu:
       parent: tracing_error_tracking
       identifier: tracing_error_tracking_explorer
       weight: 1301
-    - name: イシューの状態
+    - name: 問題の状態
       url: tracing/error_tracking/issue_states
       parent: tracing_error_tracking
       identifier: tracing_error_tracking_states
@@ -5329,7 +5339,7 @@ menu:
       identifier: tracing_troubleshooting_connection_errors
       parent: tracing_troubleshooting
       weight: 1603
-    - name: SDK 設定
+    - name: SDK設定
       url: tracing/troubleshooting/sdk_configurations
       identifier: tracing_troubleshooting_sdk_configurations
       parent: tracing_troubleshooting
@@ -5339,7 +5349,7 @@ menu:
       identifier: tracing_troubleshooting_rate_limits
       parent: tracing_troubleshooting
       weight: 1404
-    - name: エージェントの APM メトリクス
+    - name: エージェントAPMメトリクス
       url: tracing/troubleshooting/agent_apm_metrics
       identifier: tracing_troubleshooting_apm_metrics
       parent: tracing_troubleshooting
@@ -5369,7 +5379,7 @@ menu:
       identifier: tracing_troubleshooting_quantization
       parent: tracing_troubleshooting
       weight: 1410
-    - name: Go のコンパイル時インスツルメンテーション
+    - name: Go コンパイル時インストルメンテーション
       url: /tracing/troubleshooting/go_compile_time
       identifier: tracing_troubleshooting_go_instrumentation
       parent: tracing_troubleshooting
@@ -5405,7 +5415,7 @@ menu:
       parent: profiler
       identifier: profiler_search_profiles
       weight: 3
-    - name: 低速なトレースやエンドポイントの調査
+    - name: 低速なトレースまたはエンドポイントの調査
       url: profiler/connect_traces_and_profiles/
       parent: profiler
       identifier: profiler_traces_profiles
@@ -5481,7 +5491,7 @@ menu:
       parent: dbm_setup
       identifier: dbm_setup_architecture
       weight: 101
-    - name: Agent インテグレーションのオーバーヘッド
+    - name: エージェント統合のオーバーヘッド
       url: database_monitoring/agent_integration_overhead
       parent: dbm_setup
       identifier: dbm_agent_integration_overhead
@@ -5741,7 +5751,7 @@ menu:
       parent: dbm_setup_documentdb
       identifier: dbm_troubleshooting_documentdb
       weight: 11102
-    - name: Terraformを使用したエージェントのプロビジョニング
+    - name: Terraform を使用したエージェントのプロビジョニング
       url: database_monitoring/setup_agent_terraform/
       parent: dbm_setup
       identifier: dbm_setup_agent_terraform
@@ -5796,12 +5806,12 @@ menu:
       parent: dbm
       identifier: dbm_database_investigator
       weight: 5
-    - name: Bits によるデータベース最適化
+    - name: Bits Database Optimization
       url: database_monitoring/bits_database_optimization
       parent: dbm
       identifier: dbm_bits_database_optimization
       weight: 6
-    - name: データベース監視ワークベンチ
+    - name: データベースモニタリングワークベンチ
       url: database_monitoring/database_monitoring_workbench/
       parent: dbm
       identifier: dbm_workbench
@@ -5821,7 +5831,7 @@ menu:
       parent: dbm
       identifier: dbm_guides
       weight: 11
-    - name: データストリームの監視
+    - name: データストリームのモニタリング
       url: data_streams/
       pre: datastreams-monitoring
       identifier: data_streams
@@ -5857,7 +5867,7 @@ menu:
       identifier: data_streams_metrics_and_tags
       parent: data_streams
       weight: 5
-    - name: データ可観測性の概要
+    - name: データオブザーバビリティの概要
       url: data_observability/
       pre: data-observability-wui
       identifier: data_observability
@@ -5916,7 +5926,7 @@ menu:
       identifier: clickhouse_cloud_data_obs
       parent: data_warehouses
       weight: 5000000
-    - name: Microsoft Fabric ウェアハウス
+    - name: Microsoft Fabric Warehouse
       url: data_observability/quality_monitoring/data_warehouses/fabric
       identifier: data_obs_fabric_warehouse
       parent: data_warehouses
@@ -5936,7 +5946,7 @@ menu:
       identifier: aws_glue_iceberg
       parent: data_lakes
       weight: 1000000
-    - name: Amazon Athena クエリ履歴
+    - name: Amazon Athena のクエリ履歴
       url: data_observability/quality_monitoring/data_lakes/amazon_athena
       identifier: amazon_athena_query_history
       parent: data_lakes
@@ -6033,7 +6043,7 @@ menu:
       identifier: jobs_monitoring_databricks
       parent: data_jobs
       weight: 100000
-    - name: プライベートリンク接続
+    - name: Private Link 接続
       url: data_observability/jobs_monitoring/databricks/private_link
       identifier: jobs_monitoring_databricks_private_link
       parent: jobs_monitoring_databricks
@@ -6043,7 +6053,7 @@ menu:
       identifier: jobs_monitoring_airflow
       parent: data_jobs
       weight: 200000
-    - name: ログの関連付け
+    - name: ログの相関付け
       url: data_observability/jobs_monitoring/airflow_log_context
       identifier: jobs_monitoring_airflow_log_context
       parent: jobs_monitoring_airflow
@@ -6108,13 +6118,13 @@ menu:
       identifier: openlineage_datadog_agent_for_openlineage
       parent: openlineage_integrations
       weight: 1000000
-    - name: 統合のオーバーヘッド
+    - name: 統合オーバーヘッド
       url: data_observability/integration_overhead
       pre: data-observability-wui
       identifier: data_observability_integration_overhead
       parent: data_observability_heading
       weight: 90000
-    - name: エージェントの可観測性
+    - name: エージェントのオブザーバビリティ
       url: llm_observability/
       pre: llm-observability
       identifier: llm_obs
@@ -6135,7 +6145,7 @@ menu:
       parent: llm_obs
       identifier: llm_obs_build_with_ai
       weight: 2
-    - name: 計装する
+    - name: 計測
       url: llm_observability/instrument/
       parent: llm_obs
       identifier: llm_obs_instrumentation
@@ -6160,7 +6170,7 @@ menu:
       parent: llm_obs_instrumentation
       identifier: llm_obs_instrumentation_otel
       weight: 304
-    - name: APM との関連付け
+    - name: APM との相関付け
       url: llm_observability/instrument/agent_observability_and_apm
       parent: llm_obs_instrumentation
       identifier: llm_obs_correlate_apm
@@ -6185,7 +6195,7 @@ menu:
       parent: llm_obs
       identifier: llm_obs_monitoring
       weight: 4
-    - name: スパンとトレースのクエリ実行
+    - name: スパンとトレースのクエリ
       url: llm_observability/investigate/querying
       parent: llm_obs_monitoring
       identifier: llm_obs_monitoring_querying
@@ -6215,7 +6225,7 @@ menu:
       parent: llm_obs_monitoring
       identifier: llm_obs_evaluations
       weight: 406
-    - name: Datadogにより提供
+    - name: Datadog提供
       url: llm_observability/investigate/evaluations/evaluators_provided_by_datadog
       parent: llm_obs_evaluations
       identifier: llm_obs_evaluators_provided_by_datadog
@@ -6345,7 +6355,7 @@ menu:
       parent: llm_obs
       identifier: llm_obs_guide
       weight: 10
-    - name: GPU 監視
+    - name: GPU監視
       url: gpu_monitoring/
       pre: gpu-monitoring-wui
       identifier: gpu_monitoring
@@ -6417,7 +6427,7 @@ menu:
       parent: ai_agents_console
       identifier: ai_agents_console_setup
       weight: 1
-    - name: AI Gateway
+    - name: AI ゲートウェイ
       url: ai_gateway/
       pre: llm-observability
       identifier: ai_gateway
@@ -6428,32 +6438,32 @@ menu:
       parent: ai_gateway
       identifier: ai_gateway_getting_started
       weight: 1
-    - name: プロバイダーの接続
+    - name: プロバイダーを接続する
       url: ai_gateway/providers/
       parent: ai_gateway
       identifier: ai_gateway_providers
       weight: 2
-    - name: リクエストの送信
+    - name: リクエストを送信する
       url: ai_gateway/requests/
       parent: ai_gateway
       identifier: ai_gateway_requests
       weight: 3
-    - name: アプリケーションの接続
+    - name: アプリケーションを接続する
       url: ai_gateway/applications/
       parent: ai_gateway
       identifier: ai_gateway_applications
       weight: 4
-    - name: リクエストのルーティング
+    - name: リクエストをルーティングする
       url: ai_gateway/routing/
       parent: ai_gateway
       identifier: ai_gateway_routing
       weight: 5
-    - name: モデルアクセスの制御
+    - name: モデルアクセスを制御する
       url: ai_gateway/access_control/
       parent: ai_gateway
       identifier: ai_gateway_access_control
       weight: 6
-    - name: コストと使用量の管理
+    - name: 支出と使用量を制御する
       url: ai_gateway/spend_controls/
       parent: ai_gateway
       identifier: ai_gateway_spend_controls
@@ -6463,7 +6473,7 @@ menu:
       parent: ai_gateway
       identifier: ai_gateway_security
       weight: 8
-    - name: AI Gateway アクティビティの監視
+    - name: AI ゲートウェイのアクティビティの監視
       url: ai_gateway/observability/
       parent: ai_gateway
       identifier: ai_gateway_observability
@@ -6554,7 +6564,7 @@ menu:
       parent: cicd
       identifier: cicd_test_optimization
       weight: 3
-    - name: 言語設定
+    - name: 言語のセットアップ
       url: cicd/test_optimization/setup/
       parent: cicd_test_optimization
       identifier: cicd_test_setup
@@ -6604,17 +6614,17 @@ menu:
       parent: cicd_test_setup
       identifier: cicd_test_setup_bazel
       weight: 209
-    - name: Go テスト用の Bazel ルール
+    - name: Go テスト用 Bazel ルール
       url: cicd/test_optimization/setup/bazel/go/
       parent: cicd_test_setup_bazel
       identifier: cicd_test_setup_bazel_go
       weight: 20901
-    - name: Java テスト用の Bazel ルール
+    - name: Java テスト用 Bazel ルール
       url: cicd/test_optimization/setup/bazel/java/
       parent: cicd_test_setup_bazel
       identifier: cicd_test_setup_bazel_java
       weight: 20902
-    - name: Python テスト用の Bazel ルール
+    - name: Python テスト用 Bazel ルール
       url: cicd/test_optimization/setup/bazel/python/
       parent: cicd_test_setup_bazel
       identifier: cicd_test_setup_bazel_python
@@ -6624,7 +6634,7 @@ menu:
       parent: cicd_test_optimization
       identifier: cicd_test_setup_network
       weight: 210
-    - name: コンテナ内でのテスト
+    - name: コンテナ内のテスト
       url: cicd/test_optimization/containers/
       parent: cicd_test_optimization
       identifier: cicd_test_setup_containers
@@ -6679,7 +6689,7 @@ menu:
       parent: cicd
       identifier: cicd_features
       weight: 8
-    - name: 自動テスト再試行
+    - name: テストの自動再試行
       url: cicd/features/auto_test_retries/
       parent: cicd_features
       identifier: cicd_features_auto_test_retries
@@ -6694,7 +6704,7 @@ menu:
       parent: cicd_features
       identifier: cicd_features_developer_workflows
       weight: 602
-    - name: 早期の不安定なテストの検出
+    - name: 不安定なテストの早期検出
       url: cicd/features/early_flake_detection/
       parent: cicd_features
       identifier: cicd_features_early_flake_detection
@@ -6704,7 +6714,7 @@ menu:
       parent: cicd_features
       identifier: cicd_flaky_management
       weight: 604
-    - name: 不安定なテストの取り扱い
+    - name: 不安定なテストへの対応
       url: cicd/features/flaky_tests/
       parent: cicd_flaky_management
       identifier: cicd_flaky_management_working_with
@@ -6901,7 +6911,7 @@ menu:
       parent: deployment_gates_setup
       identifier: deployment_gates_setup_inline
       weight: 1
-    - name: 事前設定済みゲート
+    - name: 事前設定されたゲート
       url: deployment_gates/setup/preconfigured/
       parent: deployment_gates_setup
       identifier: deployment_gates_setup_preconfigured
@@ -6979,7 +6989,7 @@ menu:
       parent: dora_metrics
       identifier: dora_metrics_setup
       weight: 1
-    - name: 変更失敗の検出
+    - name: 変更失敗検出
       url: delivery_performance/dora_metrics/change_failure_detection/
       parent: dora_metrics
       identifier: dora_metrics_change_failure_detection
@@ -7095,7 +7105,7 @@ menu:
       parent: feature_flags_server
       identifier: feature_flags_server_ruby
       weight: 207
-    - name: コンセプト
+    - name: 概念
       url: feature_flags/concepts
       parent: feature_flags
       identifier: feature_flags_concepts
@@ -7170,7 +7180,7 @@ menu:
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_mfcr
       weight: 314
-    - name: 権限とアクセス制御
+    - name: 権限およびアクセス制御
       url: feature_flags/concepts/permissions
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_permissions
@@ -7180,7 +7190,7 @@ menu:
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_rollout_durations
       weight: 316
-    - name: 保存済みフィルター
+    - name: 保存されたフィルター
       url: feature_flags/concepts/saved_filters
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_saved_filters
@@ -7190,7 +7200,7 @@ menu:
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_scheduled_rollouts
       weight: 318
-    - name: 使用されていないフラグ
+    - name: 古いフラグ
       url: feature_flags/concepts/stale_flags
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_stale_flags
@@ -7377,7 +7387,7 @@ menu:
       parent: ide_plugins_idea
       identifier: ide_plugins_idea_code_security
       weight: 101
-    - name: VS Code &amp; Cursor
+    - name: VS Code および Cursor
       url: ide_plugins/vscode/
       parent: ide_plugins
       identifier: ide_plugins_vscode
@@ -7403,12 +7413,12 @@ menu:
       parent: observability_pipelines
       identifier: observability_pipelines_configuration
       weight: 1
-    - name: テンプレートを探索する
+    - name: テンプレートの探索
       url: observability_pipelines/configuration/explore_templates/
       parent: observability_pipelines_configuration
       identifier: observability_pipelines_explore_templates
       weight: 101
-    - name: パイプラインをセットアップする
+    - name: パイプラインのセットアップ
       url: observability_pipelines/configuration/set_up_pipelines/
       parent: observability_pipelines_configuration
       identifier: observability_pipelines_set_up_pipelines
@@ -7418,7 +7428,7 @@ menu:
       parent: observability_pipelines_configuration
       identifier: observability_pipelines_pipeline_simulation
       weight: 103
-    - name: ワーカーをインストールする
+    - name: ワーカーのインストール
       url: observability_pipelines/configuration/install_the_worker/
       identifier: observability_pipelines_install_the_worker
       parent: observability_pipelines_configuration
@@ -7428,7 +7438,7 @@ menu:
       parent: observability_pipelines_install_the_worker
       identifier: observability_pipelines_advanced_worker_configurations
       weight: 10401
-    - name: ホスト上で複数のパイプラインを実行する
+    - name: ホスト上での複数パイプラインの実行
       identifier: observability_run_multiple_pipelines_on_a_host
       url: /observability_pipelines/configuration/install_the_worker/run_multiple_pipelines_on_a_host/
       parent: observability_pipelines_install_the_worker
@@ -7443,12 +7453,12 @@ menu:
       url: /observability_pipelines/configuration/live_capture/
       parent: observability_pipelines_configuration
       weight: 106
-    - name: 既存のパイプラインを更新する
+    - name: 既存のパイプラインの更新
       url: observability_pipelines/configuration/update_existing_pipelines
       parent: observability_pipelines_configuration
       identifier: observability_pipelines_update_existing_pipelines
       weight: 107
-    - name: パイプラインをエクスポートする
+    - name: パイプラインのエクスポート
       url: observability_pipelines/configuration/export_pipeline_configuration/
       parent: observability_pipelines_configuration
       identifier: observability_pipelines_export_pipeline_configuration
@@ -7468,7 +7478,7 @@ menu:
       parent: observability_pipelines_configuration
       identifier: observability_pipelines_access_control
       weight: 111
-    - name: AI (人工知能) エージェントによるパイプラインの管理
+    - name: AI(人工知能) エージェントによるパイプライン管理
       url: observability_pipelines/configuration/manage_pipelines_with_ai_agents/
       parent: observability_pipelines_configuration
       identifier: observability_pipelines_manage_pipelines_with_ai_agents
@@ -7538,7 +7548,7 @@ menu:
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_google_pubsub
       weight: 212
-    - name: HTTP (Hypertext Transfer Protocol) クライアント
+    - name: HTTP クライアント
       url: observability_pipelines/sources/http_client/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_http_client
@@ -7548,35 +7558,35 @@ menu:
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_http_server
       weight: 214
-    - name: OpenTelemetry
-      url: observability_pipelines/sources/opentelemetry/
-      parent: observability_pipelines_sources
-      identifier: observability_pipelines_sources_opentelemetry
-      weight: 215
-    - name: Prometheus
-      url: observability_pipelines/sources/prometheus/
-      parent: observability_pipelines_sources
-      identifier: observability_pipelines_sources_prometheus
-      weight: 216
     - name: Kafka
       url: observability_pipelines/sources/kafka/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_kafka
-      weight: 217
+      weight: 215
     - name: Logstash
       url: observability_pipelines/sources/logstash/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_logstash
-      weight: 218
+      weight: 216
     - name: MySQL
       url: observability_pipelines/sources/mysql/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_mysql
-      weight: 219
+      weight: 217
     - name: Okta
       url: observability_pipelines/sources/okta/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_okta
+      weight: 218
+    - name: OpenTelemetry
+      url: observability_pipelines/sources/opentelemetry/
+      parent: observability_pipelines_sources
+      identifier: observability_pipelines_sources_opentelemetry
+      weight: 219
+    - name: Prometheus
+      url: observability_pipelines/sources/prometheus/
+      parent: observability_pipelines_sources
+      identifier: observability_pipelines_sources_prometheus
       weight: 220
     - name: ソケット
       url: observability_pipelines/sources/socket/
@@ -7638,17 +7648,17 @@ menu:
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_custom_processor
       weight: 304
-    - name: 重複を削除
+    - name: 重複排除
       url: observability_pipelines/processors/dedupe
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_dedupe
       weight: 305
-    - name: フィールドを編集
+    - name: フィールドの編集
       url: observability_pipelines/processors/edit_fields
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_edit_fields
       weight: 306
-    - name: タグを編集
+    - name: タグの編集
       url: observability_pipelines/processors/edit_tags
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_edit_tags
@@ -7663,7 +7673,7 @@ menu:
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_filter
       weight: 309
-    - name: メトリクスを生成
+    - name: メトリクスの生成
       url: observability_pipelines/processors/generate_metrics
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_generate_metrics
@@ -7673,12 +7683,12 @@ menu:
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_grok_parser
       weight: 311
-    - name: JSON を解析
+    - name: JSON の解析
       url: observability_pipelines/processors/parse_json
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_parse_json
       weight: 312
-    - name: XML を解析
+    - name: XML の解析
       url: observability_pipelines/processors/parse_xml
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_parse_xml
@@ -7688,12 +7698,12 @@ menu:
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_quota
       weight: 314
-    - name: 削減
+    - name: 集約
       url: observability_pipelines/processors/reduce
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_reduce
       weight: 315
-    - name: OCSF に再マッピング
+    - name: OCSF への再マッピング
       url: observability_pipelines/processors/remap_ocsf
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_remap_ocsf
@@ -7708,7 +7718,7 @@ menu:
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_integration_pipelines
       weight: 318
-    - name: Sensitive Data Scanner
+    - name: 機密データスキャナー
       url: observability_pipelines/processors/sensitive_data_scanner
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_sensitive_data_scanner
@@ -7718,12 +7728,12 @@ menu:
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_spike_protection
       weight: 320
-    - name: 配列を分割
+    - name: 配列の分割
       url: observability_pipelines/processors/split_array
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_split_array
       weight: 321
-    - name: タグの許可/ブロックリスト
+    - name: タグ許可/ブロックリスト
       url: observability_pipelines/processors/tag_allow_block_list
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_tag_allow_block_list
@@ -7738,7 +7748,7 @@ menu:
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_tag_cardinality_control
       weight: 324
-    - name: スロットル
+    - name: スロットリング
       url: observability_pipelines/processors/throttle
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_throttle
@@ -8099,7 +8109,7 @@ menu:
       url: logs/log_configuration/attributes_naming_convention/
       parent: log_configuration
       weight: 205
-    - name: メトリクスを生成
+    - name: メトリクスの生成
       url: logs/log_configuration/logs_to_metrics/
       parent: log_configuration
       identifier: log_to_metrics
@@ -8129,7 +8139,7 @@ menu:
       url: logs/log_configuration/forwarding_custom_destinations/
       parent: log_configuration
       weight: 212
-    - name: Log Optimizer
+    - name: ログオプティマイザー
       url: logs/log_configuration/log_optimizer/
       parent: log_configuration
       identifier: log_optimizer
@@ -8139,12 +8149,12 @@ menu:
       parent: log_configuration
       identifier: log_configuration_external_sources
       weight: 214
-    - name: Log Explorer
+    - name: ログエクスプローラー
       url: logs/explorer/
       parent: log_management
       identifier: log_explorer
       weight: 5
-    - name: Live Tail
+    - name: ライブテール
       identifier: log_explorer_live_tail
       url: logs/explorer/live_tail/
       parent: log_explorer
@@ -8229,7 +8239,7 @@ menu:
       url: logs/explorer/archive_search/
       parent: log_explorer
       weight: 515
-    - name: 調査結果
+    - name: 検出結果
       identifier: log_explorer_findings
       url: logs/explorer/findings/
       parent: log_explorer
@@ -8239,12 +8249,12 @@ menu:
       url: logs/explorer/federated_logs/
       parent: log_explorer
       weight: 517
-    - name: Error Tracking
+    - name: エラー追跡
       url: logs/error_tracking/
       parent: log_management
       identifier: log_management_error_tracking
       weight: 7
-    - name: Error Tracking Explorer
+    - name: エラー追跡エクスプローラー
       url: logs/error_tracking/explorer
       parent: log_management_error_tracking
       identifier: log_management_error_tracking_explorer
@@ -8324,7 +8334,7 @@ menu:
       parent: log_management
       identifier: log_troubleshooting
       weight: 12
-    - name: Live Tail
+    - name: ライブテール
       url: logs/troubleshooting/live_tail
       parent: log_troubleshooting
       identifier: log_troubleshooting_live_tail
@@ -8586,12 +8596,12 @@ menu:
       parent: automation_pipelines
       identifier: automation_pipelines_create_ticket
       weight: 10005
-    - name: Security Inbox
+    - name: セキュリティインボックス
       url: security/security_inbox
       parent: security_platform
       identifier: security_inbox
       weight: 5
-    - name: Remediation Inbox
+    - name: 修復インボックス
       url: security/remediation_inbox
       parent: security_platform
       identifier: security_remediation_inbox
@@ -8822,7 +8832,7 @@ menu:
       parent: cloud_siem_respond_and_report
       identifier: siem_security_operational_metrics
       weight: 401
-    - name: Bits セキュリティアナリスト
+    - name: Bits Security Analyst
       url: bits_ai/bits_security_analyst
       parent: cloud_siem
       identifier: siem_bits_security_analyst
@@ -8888,7 +8898,7 @@ menu:
       url: /security/code_security/static_analysis/custom_rules/guide/
       parent: sec_static_analysis
       weight: 8
-    - name: 静的コード解析 (SAST) ルール
+    - name: SAST カスタムルール
       identifier: sec_static_analysis_rules
       url: /security/code_security/static_analysis/static_analysis_rules/
       parent: sec_static_analysis
@@ -8973,7 +8983,7 @@ menu:
       url: /security/code_security/iast/security_controls/
       parent: sec_iast
       weight: 2
-    - name: Infrastructure as Code（IaC）のセキュリティ
+    - name: コードとしてのインフラストラクチャ (IaC) のセキュリティ
       identifier: code_security_iac_security
       url: /security/code_security/iac_security/
       parent: code_security
@@ -9119,12 +9129,12 @@ menu:
       parent: csm_setup
       identifier: csm_setup_ci_cd
       weight: 103
-    - name: CloudTrail ログをセットアップする
+    - name: CloudTrail ログのセットアップ
       url: security/cloud_security_management/setup/cloudtrail_logs
       parent: csm_setup
       identifier: csm_setup_cloudtrail
       weight: 104
-    - name: イメージを Dockerfile にリンクする
+    - name: イメージと Dockerfile の関連付け
       url: security/cloud_security_management/setup/dockerfile_labels
       parent: csm_setup
       identifier: csm_setup_dockerfile_labels
@@ -9209,7 +9219,7 @@ menu:
       parent: csm
       identifier: csm_crown_jewels
       weight: 7
-    - name: OOTB ルール
+    - name: OOTBルール
       url: security/default_rules/#cat-cloud-security-management
       parent: csm
       identifier: csm_default_rules
@@ -9370,7 +9380,7 @@ menu:
       parent: application_security_policies
       identifier: application_security_policies_custom_rules
       weight: 1
-    - name: OOTB ルール
+    - name: OOTBルール
       url: security/default_rules/
       parent: application_security_policies
       identifier: application_security_policies_ootb_rules
@@ -9390,7 +9400,7 @@ menu:
       parent: application_security_threat_protection
       identifier: exploit_prevention
       weight: 4
-    - name: WAF 統合
+    - name: WAF統合
       url: security/application_security/threat_protection/waf-integration/
       parent: application_security_threat_protection
       identifier: aws_waf_int
@@ -9425,7 +9435,7 @@ menu:
       parent: asm_api_security
       identifier: asm_api_security_services
       weight: 10001
-    - name: API 検出結果
+    - name: API の検出結果
       url: security/application_security/api_posture/api_findings/
       parent: application_security_api_security
       identifier: application_security_api_findings
@@ -9455,13 +9465,13 @@ menu:
       parent: application_security
       identifier: appsec_troubleshooting
       weight: 8
-    - name: AI Guard
+    - name: AIガード
       url: /security/ai_guard/
       pre: siem
       identifier: ai_guard
       parent: security_platform_heading
       weight: 60000
-    - name: AI Guard のセットアップ
+    - name: AIガードのセットアップ
       url: /security/ai_guard/setup/
       identifier: ai_guard_setup
       parent: ai_guard
@@ -9597,7 +9607,7 @@ menu:
       parent: workload_protection_detect_and_monitor_detection_and_finding_rules
       identifier: workload_protection_detect_and_monitor_detection_and_finding_rules_detection_rules
       weight: 10
-    - name: 検出ルール
+    - name: 検出結果ルール
       url: security/workload_protection/detect_and_monitor/detection_and_finding_rules/finding_rules
       parent: workload_protection_detect_and_monitor_detection_and_finding_rules
       identifier: workload_protection_detect_and_monitor_detection_and_finding_rules_finding_rules
@@ -9677,7 +9687,7 @@ menu:
       parent: workload_protection
       identifier: workload_protection_troubleshooting
       weight: 206
-    - name: Sensitive Data Scanner
+    - name: 機密データスキャナー
       url: /security/sensitive_data_scanner/
       pre: sensitive-data-scanner
       identifier: sensitive_data_scanner
@@ -9890,12 +9900,12 @@ menu:
       parent: synthetics
       identifier: synthetics_test_suites
       weight: 6
-    - name: ビットテスト
+    - name: Bits テスト
       url: synthetics/bits_testing/
       parent: synthetics
       identifier: synthetics_bits_testing
       weight: 7
-    - name: 目標ベースのテスト
+    - name: GoalBased テスト
       url: synthetics/goal_based_testing/
       parent: synthetics
       identifier: synthetics_goal_based_testing
@@ -9910,7 +9920,7 @@ menu:
       parent: synthetics_platform
       identifier: synthetics_platform_dashboards
       weight: 701
-    - name: API(アプリケーションプログラミングインターフェース) テスト
+    - name: API テスト
       url: synthetics/platform/dashboards/api_test
       parent: synthetics_platform_dashboards
       identifier: synthetics_platform_dashboards_api_test
@@ -9960,12 +9970,12 @@ menu:
       parent: synthetics_private_location
       identifier: synthetics_private_location_network_security
       weight: 7044
-    - name: APM(アプリケーションパフォーマンス監視) に接続
+    - name: APM との接続
       url: synthetics/platform/apm/
       parent: synthetics_platform
       identifier: synthetics_platform_apm
       weight: 705
-    - name: RUM(リアルユーザーモニタリング) に接続
+    - name: RUM との接続
       url: synthetics/platform/rum/
       parent: synthetics_platform
       identifier: synthetics_platform_rum
@@ -10263,42 +10273,42 @@ menu:
       parent: rum_setup_enable
       identifier: rum_setup_enable_manage_data_collection
       weight: 102
-    - name: エラーとクラッシュを追跡する
+    - name: エラーとクラッシュの追跡
       url: real_user_monitoring/setup/enable_rum/track_errors/
       parent: rum_setup_enable
       identifier: rum_setup_enable_track_errors
       weight: 103
-    - name: ネットワークリクエストを追跡する
+    - name: ネットワークリクエストの追跡
       url: real_user_monitoring/setup/enable_rum/track_network_requests/
       parent: rum_setup_enable
       identifier: rum_setup_enable_track_network_requests
       weight: 104
-    - name: アプリケーションの起動を追跡する
+    - name: アプリケーション起動の追跡
       url: real_user_monitoring/setup/enable_rum/track_application_startups/
       parent: rum_setup_enable
       identifier: rum_setup_enable_track_application_startups
       weight: 105
-    - name: UI のレイテンシーを追跡する
+    - name: UI レイテンシの追跡
       url: real_user_monitoring/setup/enable_rum/track_ui_latency/
       parent: rum_setup_enable
       identifier: rum_setup_enable_track_ui_latency
       weight: 106
-    - name: ナビゲーションを追跡する
+    - name: ナビゲーションの追跡
       url: real_user_monitoring/setup/enable_rum/track_navigation/
       parent: rum_setup_enable
       identifier: rum_setup_enable_track_navigation
       weight: 107
-    - name: ユーザーのインタラクションを追跡する
+    - name: ユーザーインタラクションの追跡
       url: real_user_monitoring/setup/enable_rum/track_user_interactions/
       parent: rum_setup_enable
       identifier: rum_setup_enable_track_user_interactions
       weight: 108
-    - name: フラストレーションシグナルを追跡する
+    - name: フラストレーションシグナルの追跡
       url: real_user_monitoring/setup/enable_rum/track_frustration_signals/
       parent: rum_setup_enable
       identifier: rum_setup_enable_track_frustration_signals
       weight: 109
-    - name: バックグラウンドイベントを追跡する
+    - name: バックグラウンドイベントの追跡
       url: real_user_monitoring/setup/enable_rum/track_background_events/
       parent: rum_setup_enable
       identifier: rum_setup_enable_track_background_events
@@ -10308,7 +10318,7 @@ menu:
       parent: rum_setup_enable
       identifier: rum_setup_enable_advanced_configuration
       weight: 111
-    - name: セッションリプレイを収集する
+    - name: セッションリプレイの収集
       url: session_replay/setup_and_configuration/
       parent: rum_setup
       identifier: rum_setup_session_replays
@@ -10323,107 +10333,107 @@ menu:
       parent: rum_setup
       identifier: rum_setup_additional_plugins
       weight: 206
-    - name: 収集されるデータ
+    - name: 収集されたデータ
       url: real_user_monitoring/setup/data_collected/
       parent: rum
       identifier: rum_setup_data_collected
       weight: 3
-    - name: RUM データをエンリッチする
+    - name: RUM データのエンリッチメント
       url: real_user_monitoring/enrich_rum_data/
       parent: rum
       identifier: rum_setup_enrich_rum_data
       weight: 4
-    - name: カスタムコンテキストを追加する
+    - name: カスタムコンテキストの追加
       url: real_user_monitoring/enrich_rum_data/add_custom_context
       parent: rum_setup_enrich_rum_data
       identifier: rum_setup_enrich_rum_add_custom_context
       weight: 401
-    - name: ユーザーとアカウントを追跡する
+    - name: ユーザーとアカウントの追跡
       url: real_user_monitoring/enrich_rum_data/track_user_ids
       parent: rum_setup_enrich_rum_data
       identifier: rum_setup_enrich_rum_track_user_ids
       weight: 402
-    - name: クライアントサイドで RUM イベントを変更または破棄する
+    - name: クライアントサイドでの RUM イベントの変更または破棄
       url: real_user_monitoring/enrich_rum_data/modify_or_drop_rum_events/
       parent: rum_setup_enrich_rum_data
       identifier: rum_setup_enrich_rum_data_modify_or_drop_rum_events
       weight: 403
-    - name: Web ビュー間のナビゲーションを追跡する
+    - name: Web ビュー間でのナビゲーションの追跡
       url: real_user_monitoring/enrich_rum_data/track_navigation_across_web_views/
       parent: rum_setup_enrich_rum_data
       identifier: rum_setup_enrich_rum_data_track_navigation_across_web_views
       weight: 404
-    - name: フロントエンドからバックエンドへのトレースを追跡する
+    - name: フロントエンドからバックエンドへのトレースの追跡
       url: real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/
       parent: rum_setup_enrich_rum_data
       identifier: rum_setup_enrich_rum_data_track_frontend_to_backend_traces
       weight: 405
-    - name: フロントエンドプロファイルを収集する
+    - name: フロントエンドプロファイルの収集
       url: real_user_monitoring/enrich_rum_data/collect_frontend_profiles/
       parent: rum_setup_enrich_rum_data
       identifier: rum_setup_enrich_rum_data_collect_frontend_profiles
       weight: 406
-    - name: フィーチャーフラグを追跡する
+    - name: フィーチャーフラグの追跡
       url: real_user_monitoring/enrich_rum_data/track_feature_flags/
       parent: rum_setup_enrich_rum_data
       identifier: rum_setup_enrich_rum_data_track_feature_flags
       weight: 407
-    - name: ビューの所有者を定義する
+    - name: ビューの所有者の定義
       url: real_user_monitoring/enrich_rum_data/define_view_owners/
       parent: rum_setup_enrich_rum_data
       identifier: rum_setup_enrich_rum_data_define_view_owners
       weight: 408
-    - name: GeoIP エンリッチメントを有効にする
+    - name: GeoIP エンリッチメントの有効化
       url: real_user_monitoring/enrich_rum_data/enable_geoip_enrichment/
       parent: rum_setup_enrich_rum_data
       identifier: rum_setup_enrich_rum_data_enable_geoip_enrichment
       weight: 409
-    - name: メトリクスで健全性を測定する
+    - name: メトリクスによる健全性の測定
       url: real_user_monitoring/measure_health_with_metrics/
       parent: rum
       identifier: rum_setup_measure_health_with_metrics
       weight: 5
-    - name: 組み込みメトリクス
+    - name: 標準メトリクス
       url: real_user_monitoring/measure_health_with_metrics/out_of_the_box_metrics/
       parent: rum_setup_measure_health_with_metrics
       identifier: rum_setup_measure_health_with_metrics_out_of_the_box_metrics
       weight: 501
-    - name: カスタムメトリクスを作成する
+    - name: カスタムメトリクスの作成
       url: real_user_monitoring/measure_health_with_metrics/create_custom_metrics/
       parent: rum_setup_measure_health_with_metrics
       identifier: rum_setup_measure_health_with_metrics_create_custom_metrics
       weight: 502
-    - name: 価値のあるセッションを保持および復元する
+    - name: 価値のあるセッションの保持と復元
       url: real_user_monitoring/retain_and_recover_valuable_sessions/
       parent: rum
       identifier: rum_retain_and_recover_valuable_sessions
       weight: 6
-    - name: 保持フィルターを設定する
+    - name: 保持フィルターの設定
       url: real_user_monitoring/retain_and_recover_valuable_sessions/configure_retention_filters/
       parent: rum_retain_and_recover_valuable_sessions
       identifier: rum_retain_and_recover_valuable_sessions_configure_retention_filters
       weight: 601
-    - name: クォータでデータ量を制御する
+    - name: クォータによるデータ量の制御
       url: real_user_monitoring/retain_and_recover_valuable_sessions/control_volumes_with_quotas/
       parent: rum_retain_and_recover_valuable_sessions
       identifier: rum_retain_and_recover_valuable_sessions_control_volumes_with_quotas
       weight: 602
-    - name: 管理対象アーカイブからセッションを復元する
+    - name: 管理アーカイブからのセッションの復元
       url: real_user_monitoring/retain_and_recover_valuable_sessions/recover_sessions_from_managed_archives/
       parent: rum_retain_and_recover_valuable_sessions
       identifier: rum_retain_and_recover_valuable_sessions_recover_sessions_from_managed_archives
       weight: 603
-    - name: 問題を調査する
+    - name: 問題の調査
       url: real_user_monitoring/investigate_problems/
       parent: rum
       identifier: rum_investigate_problems
       weight: 7
-    - name: 保持されたデータを探索する
+    - name: 保持されたデータの探索
       url: real_user_monitoring/investigate_problems/explore_retained_data/
       parent: rum_investigate_problems
       identifier: rum_investigate_problems_explore_retained_data
       weight: 701
-    - name: RUM イベントを検索する
+    - name: RUM イベントの検索
       url: real_user_monitoring/investigate_problems/explore_retained_data/search/
       parent: rum_investigate_problems_explore_retained_data
       identifier: rum_setup_investigate_problems_explore_retained_data_search
@@ -10433,12 +10443,12 @@ menu:
       parent: rum_investigate_problems_explore_retained_data
       identifier: rum_setup_investigate_problems_explore_retained_data_search_syntax
       weight: 102
-    - name: RUM イベントをグループ化する
+    - name: RUM イベントのグループ化
       url: real_user_monitoring/investigate_problems/explore_retained_data/group/
       parent: rum_investigate_problems_explore_retained_data
       identifier: rum_setup_investigate_problems_explore_retained_data_group
       weight: 103
-    - name: 可視化する
+    - name: 可視化
       url: real_user_monitoring/investigate_problems/explore_retained_data/visualize/
       parent: rum_investigate_problems_explore_retained_data
       identifier: rum_setup_investigate_problems_explore_retained_data_visualize
@@ -10453,17 +10463,17 @@ menu:
       parent: rum_investigate_problems_explore_retained_data
       identifier: rum_setup_investigate_problems_explore_retained_data_saved_views
       weight: 106
-    - name: RUM イベントとグラフをエクスポートする
+    - name: RUM イベントとグラフのエクスポート
       url: real_user_monitoring/investigate_problems/explore_retained_data/export/
       parent: rum_investigate_problems_explore_retained_data
       identifier: rum_setup_investigate_problems_explore_retained_data_export
       weight: 107
-    - name: RUM 向け Watchdog インサイト
+    - name: RUM の Watchdog インサイト
       url: real_user_monitoring/investigate_problems/explore_retained_data/watchdog_insights/
       parent: rum_investigate_problems_explore_retained_data
       identifier: rum_setup_investigate_problems_explore_retained_data_watchdog_insights
       weight: 108
-    - name: エラーとクラッシュをトリアージする
+    - name: エラーとクラッシュのトリアージ
       url: real_user_monitoring/investigate_problems/triage_errors_and_crashes/
       parent: rum_investigate_problems
       identifier: rum_investigate_problems_triage_errors_and_crashes
@@ -10473,7 +10483,7 @@ menu:
       parent: rum_investigate_problems_triage_errors_and_crashes
       identifier: rum_investigate_problems_triage_errors_and_crashes_explorer
       weight: 101
-    - name: イシューのステータス
+    - name: イシューの状態
       url: real_user_monitoring/investigate_problems/triage_errors_and_crashes/issue_states
       parent: rum_investigate_problems_triage_errors_and_crashes
       identifier: rum_investigate_problems_triage_errors_and_crashes_states
@@ -10513,7 +10523,7 @@ menu:
       parent: rum_investigate_problems_troubleshoot_with_ai
       identifier: rum_investigate_problems_troubleshoot_with_ai_investigate_regressions
       weight: 102
-    - name: RUM の Bits Chat
+    - name: RUM での Bits Chat
       url: real_user_monitoring/investigate_problems/troubleshoot_with_ai/bits_chat/
       parent: rum_investigate_problems_troubleshoot_with_ai
       identifier: rum_investigate_problems_troubleshoot_with_ai_bits_chat
@@ -10558,12 +10568,12 @@ menu:
       parent: rum_administer_and_extend_rum
       identifier: rum_administer_and_extend_rum_monitors
       weight: 902
-    - name: 権限の設定
+    - name: 権限の構成
       url: real_user_monitoring/administer_and_extend_rum/configure_permissions/
       parent: rum_administer_and_extend_rum
       identifier: rum_administer_and_extend_rum_configure_permissions
       weight: 903
-    - name: RUM と他のテレメトリの相関分析
+    - name: RUM と他のテレメトリを関連付ける
       url: real_user_monitoring/administer_and_extend_rum/correlate_with_other_telemetry/
       parent: rum_administer_and_extend_rum
       identifier: rum_administer_and_extend_rum_correlate_with_other_telemetry
@@ -10583,7 +10593,7 @@ menu:
       parent: rum_administer_and_extend_rum_correlate_with_other_telemetry
       identifier: rum_administer_and_extend_rum_correlate_with_other_telemetry_logs
       weight: 102
-    - name: シンセティックス
+    - name: Synthetics
       url: real_user_monitoring/administer_and_extend_rum/correlate_with_other_telemetry/synthetics/
       parent: rum_administer_and_extend_rum_correlate_with_other_telemetry
       identifier: rum_administer_and_extend_rum_correlate_with_other_telemetry_synthetics
@@ -10669,7 +10679,7 @@ menu:
       parent: pa_analytics_explorer
       identifier: pa_analytics_explorer_group
       weight: 1062
-    - name: 可視化する
+    - name: 可視化
       url: product_analytics/charts/analytics_explorer/visualize
       parent: pa_analytics_explorer
       identifier: pa_analytics_explorer_visualize
@@ -10714,7 +10724,7 @@ menu:
       parent: product_analytics
       identifier: pa_profiles
       weight: 6
-    - name: アイデンティティ解決
+    - name: ID の解決
       url: product_analytics/profiles/identity_resolution
       parent: pa_profiles
       identifier: pa_identity_resolution
@@ -10724,7 +10734,7 @@ menu:
       parent: product_analytics
       identifier: pa_tracking_plans
       weight: 7
-    - name: 収集されるデータ
+    - name: 収集されたデータ
       url: product_analytics/data_collected
       parent: product_analytics
       identifier: pa_data_collected
@@ -10765,7 +10775,7 @@ menu:
       parent: pa_experiments
       identifier: pa_experiments_metrics
       weight: 1
-    - name: YAML からメトリクスを同期する
+    - name: YAML からメトリクスを同期
       url: experiments/defining_metrics/metric_sync/
       parent: pa_experiments_metrics
       identifier: pa_experiments_metric_sync
@@ -10790,7 +10800,7 @@ menu:
       parent: pa_experiments
       identifier: pa_experiments_results
       weight: 5
-    - name: 実験の診断
+    - name: 実験診断
       url: experiments/diagnostics
       parent: pa_experiments
       identifier: pa_experiments_diagnostics
@@ -10810,7 +10820,7 @@ menu:
       parent: pa_experiments_concepts
       identifier: pa_experiments_exposure_sql
       weight: 2
-    - name: アイデンティティ解決
+    - name: ID の解決
       url: experiments/concepts/identity_resolution
       parent: pa_experiments_concepts
       identifier: pa_experiments_identity_resolution
@@ -10865,12 +10875,12 @@ menu:
       parent: pa_experiments_statistics
       identifier: pa_experiments_lift_and_interval_calculations
       weight: 6
-    - name: 期待リグレットおよび EVSI
+    - name: 期待後悔および EVSI
       url: experiments/statistics/expected_regret_and_evsi
       parent: pa_experiments_statistics
       identifier: pa_experiments_expected_regret_and_evsi
       weight: 7
-    - name: プロパティ別のメトリクスの内訳
+    - name: プロパティ別の指標の内訳
       url: experiments/metric_property_breakouts
       parent: pa_experiments
       identifier: pa_experiments_metric_property_breakouts
@@ -10896,7 +10906,7 @@ menu:
       identifier: session_replay
       parent: digital_experience_heading
       weight: 50000
-    - name: 設定
+    - name: セットアップ
       url: /session_replay/setup_and_configuration
       parent: session_replay
       identifier: session_replay_setup
@@ -10992,7 +11002,7 @@ menu:
       url: account_management/org_settings/domain_allowlist
       parent: organization_settings
       weight: 307
-    - name: 組織間の可視性
+    - name: 組織間可視性
       identifier: account_management_org_settings_cross_org_visibility
       url: account_management/org_settings/cross_org_visibility
       parent: organization_settings
@@ -11002,7 +11012,7 @@ menu:
       parent: organization_settings
       identifier: account_management_org_settings_smtp_configuration
       weight: 309
-    - name: アプリ間のアクセス
+    - name: アプリ間アクセス
       url: account_management/org_settings/cross_app_access
       parent: organization_settings
       identifier: account_management_org_settings_cross_app_access
@@ -11027,7 +11037,7 @@ menu:
       parent: account_management_rbac
       identifier: account_management_rbac_data_access
       weight: 403
-    - name: アクセスをリクエスト
+    - name: アクセスリクエスト
       url: account_management/rbac/request_access
       parent: account_management_rbac
       identifier: account_management_rbac_request_access
@@ -11207,27 +11217,27 @@ menu:
       parent: account_management
       identifier: safety_center
       weight: 16
-    - name: プランと使用量
+    - name: プランと利用状況
       url: account_management/plan_and_usage/
       parent: account_management
       identifier: account_management_plan_and_usage
       weight: 17
-    - name: 請求概要
+    - name: 請求の概要
       identifier: account_management_bill_overview
       url: account_management/plan_and_usage/bill_overview/
       parent: account_management_plan_and_usage
       weight: 1400
-    - name: パートナー経由のコスト可視化
+    - name: パートナーを通じたコストの可視化
       identifier: account_management_partner_purchased_cost_visibility
       url: account_management/plan_and_usage/bill_overview/partner_purchased_cost_visibility/
       parent: account_management_bill_overview
       weight: 140001
-    - name: コスト詳細
+    - name: コストの詳細
       identifier: account_management_cost_details
       url: account_management/plan_and_usage/cost_details/
       parent: account_management_plan_and_usage
       weight: 1401
-    - name: 使用状況詳細
+    - name: 利用状況の詳細
       identifier: account_management_usage_details
       url: account_management/plan_and_usage/usage_details/
       parent: account_management_plan_and_usage
@@ -11392,7 +11402,7 @@ menu:
       url: account_management/guide/
       parent: account_management
       weight: 20
-    - name: ワークロードIDフェデレーション
+    - name: ワークロード ID フェデレーション
       identifier: account_management_workload_identity_federation
       url: account_management/workload_identity_federation/
       parent: account_management
@@ -11424,7 +11434,7 @@ menu:
       url: data_security/agent/
       parent: data_security
       weight: 1
-    - name: Cloud SIEM
+    - name: クラウド SIEM
       identifier: data_security_cloud_siem
       url: data_security/cloud_siem/
       parent: data_security

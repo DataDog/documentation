@@ -18,7 +18,7 @@ further_reading:
     guardadas
 - link: https://www.datadoghq.com/blog/process-level-data/
   tag: Blog
-  text: Solucione problemas más rápido con datos de red y aplicaciones a nivel de
+  text: Solucione problemas más rápido con datos de aplicaciones y redes a nivel de
     proceso
 - link: https://www.datadoghq.com/blog/watchdog-live-processes/
   tag: Blog
@@ -38,7 +38,7 @@ Live Processes de Datadog le brinda visibilidad en tiempo real de los procesos q
 * Desglosar el consumo de recursos en sus servidores y contenedores a nivel de proceso
 * Consultar los procesos que se ejecutan en un servidor específico, en una zona específica o que ejecutan una carga de trabajo específica
 * Monitorear el rendimiento del software interno y de terceros que ejecuta utilizando métricas del sistema con una granularidad de dos segundos
-* Agregar contexto a sus paneles y cuadernos
+* Agregar contexto a sus paneles y notebooks
 
 {{< img src="infrastructure/process/live_processes_main.png" alt="Descripción general de Live Processes" >}}
 
@@ -69,7 +69,7 @@ Una vez completada la configuración, [reinicie el Agent][2].
 {{% /tab %}}
 {{% tab "Docker" %}}
 
-Siga las instrucciones para el [Docker Agent][1], pasando los siguientes atributos, además de cualquier otra configuración personalizada según corresponda:
+Siga las instrucciones para el [Docker Agent][1] e incluya los siguientes atributos, además de cualquier otra configuración personalizada que corresponda:
 
 ```text
 -v /etc/passwd:/etc/passwd:ro
@@ -92,7 +92,6 @@ Actualice su archivo [datadog-values.yaml][1] con la siguiente configuración de
 datadog:
     # (...)
     processAgent:
-        enabled: true
         processCollection: true
 ```
 
@@ -130,7 +129,7 @@ spec:
 **Nota**: Ejecutar el Agent como contenedor aún le permite recopilar procesos del servidor.
 
 {{% /tab %}}
-{{% tab "Kubernetes (Manual)" %}}
+{{% tab "Kubernetes (manual)" %}}
 
 En el manifiesto `datadog-agent.yaml` utilizado para crear el DaemonSet, agregue las siguientes variables de entorno, montaje de volumen y volumen:
 
@@ -148,7 +147,7 @@ En el manifiesto `datadog-agent.yaml` utilizado para crear el DaemonSet, agregue
       name: passwd
 ```
 
-Consulte las páginas de documentación de la [instalación de DaemonSet][1] estándar y del [Docker Agent][2] para obtener más información.
+Consulte las páginas de información de [instalación de DaemonSet][1] estándar y del [Docker Agent][2] para obtener más documentación.
 
 **Nota**: Ejecutar el Agent como contenedor aún le permite recopilar procesos del servidor.
 
@@ -161,7 +160,7 @@ Consulte las páginas de documentación de la [instalación de DaemonSet][1] est
 
 Para recopilar procesos, el Datadog Agent debe ejecutarse como un contenedor dentro de la tarea.
 
-Para habilitar el monitoreo de procesos en ECS Fargate, establezca la variable de entorno `DD_PROCESS_AGENT_PROCESS_COLLECTION_ENABLED` en `true` en la definición del contenedor del Datadog Agent dentro de la definición de la tarea.
+Para habilitar la supervisión de procesos en ECS Fargate, establezca la variable de entorno `DD_PROCESS_AGENT_PROCESS_COLLECTION_ENABLED` en `true` en la definición del contenedor del Datadog Agent dentro de la definición de la tarea.
 
 Por ejemplo:
 
@@ -206,9 +205,9 @@ Para obtener más información sobre la instalación del Datadog Agent con AWS E
 {{% /tab %}}
 {{< /tabs >}}
 
-### Estadísticas de E/S {#io-stats}
+### Estadísticas de I/O {#io-stats}
 
-El system-probe de Datadog, que se ejecuta con privilegios elevados, puede recopilar estadísticas de E/S y de archivos abiertos. Para recopilar estas estadísticas, habilite el módulo de procesos del system-probe:
+El system-probe de Datadog, que se ejecuta con privilegios elevados, puede recopilar estadísticas de I/O y archivos abiertos. Para recopilar estas estadísticas, habilite el módulo de procesos del system-probe:
 
 1. Copie la configuración de ejemplo del system-probe:
 
@@ -276,9 +275,9 @@ Process Component
     Number of submission errors: 0
 ```
 
-### Depuración de argumentos de proceso {#process-arguments-scrubbing}
+### Depuración de argumentos de proceso{#process-arguments-scrubbing}
 
-Para ocultar datos confidenciales en la página Live Processes, el Agent depura los argumentos confidenciales de la línea de comandos del proceso. Esta función está habilitada de forma predeterminada y oculta el valor de cualquier argumento de proceso que coincida con una de las siguientes palabras.
+Para ocultar datos confidenciales en la página Live Processes, el Agent depura los argumentos confidenciales de la línea de comandos del proceso. Esta función está habilitada de forma predeterminada y se oculta el valor de cualquier argumento de proceso que coincida con una de las siguientes palabras.
 
 ```text
 "password", "passwd", "mysql_pwd", "access_token", "auth_token", "api_key", "apikey", "secret", "credentials", "stripetoken"
@@ -289,7 +288,7 @@ Para ocultar datos confidenciales en la página Live Processes, el Agent depura 
 {{< tabs >}}
 {{% tab "Linux/Windows" %}}
 
-Defina su propia lista para combinarla con la predeterminada, usando el campo `custom_sensitive_words` en el archivo `datadog.yaml` bajo la sección `process_config`. Use comodines (`*`) para definir su propio contexto de coincidencia. Sin embargo, no se admite un solo comodín (`'*'`) como palabra confidencial.
+Defina su propia lista para fusionarla con la predeterminada mediante el campo `custom_sensitive_words` del archivo `datadog.yaml`, en la sección `process_config`. Use comodines (`*`) para definir su propio contexto de coincidencia. Sin embargo, un solo comodín (`'*'`) no se admite como palabra confidencial.
 
 ```yaml
 process_config:
@@ -299,13 +298,13 @@ process_config:
 
 **Nota**: Las palabras en `custom_sensitive_words` deben contener solo caracteres alfanuméricos, guiones bajos o comodines (`'*'`). No se admite una palabra confidencial que consista únicamente en comodines.
 
-La siguiente imagen muestra un proceso en la página Live Processes cuyos argumentos han sido ocultados mediante la configuración anterior.
+La siguiente imagen muestra un proceso en la página Live Processes cuyos argumentos se ocultaron mediante la configuración anterior.
 
 {{< img src="infrastructure/process/process_arg_scrubbing.png" alt="Depuración de argumentos de proceso" style="width:100%;">}}
 
-Establezca `scrub_args` en `false` para deshabilitar por completo la depuración de argumentos de proceso.
+Establezca `scrub_args` en `false` para desactivar por completo la depuración de argumentos de proceso.
 
-También puede depurar **todos** los argumentos de los procesos habilitando la marca `strip_proc_arguments` en su archivo de configuración `datadog.yaml`:
+También puede depurar **todos** los argumentos de los procesos habilitando el flag `strip_proc_arguments` en su archivo de configuración `datadog.yaml`:
 
 ```yaml
 process_config:
@@ -316,44 +315,36 @@ process_config:
 
 {{% tab "Helm" %}}
 
-Puede usar el chart de Helm para definir su propia lista, la cual se combina con la predeterminada. Agregue las variables de entorno `DD_SCRUB_ARGS` y `DD_CUSTOM_SENSITIVE_WORDS` a su archivo `datadog-values.yaml` y actualice su Helm chart de Datadog:
+Puede usar el Helm chart para definir su propia lista, que se fusiona con la predeterminada. Agregue `DD_CUSTOM_SENSITIVE_WORDS` a `datadog.envDict` en su archivo `datadog-values.yaml`:
+
+```yaml
+datadog:
+    # (...)
+    envDict:
+        DD_CUSTOM_SENSITIVE_WORDS: "personal_key,*token,sql*,*pass*d*"
+```
+
+Si su archivo ya tiene un bloque `datadog.envDict` o `datadog.processAgent`, agregue estas claves a él, ya que Helm solo conserva el último de dos bloques con el mismo nombre. Separe las palabras con comas y sin espacios. Las palabras deben contener solo caracteres alfanuméricos, guiones bajos o comodines (`*`).
+
+Use comodines (`*`) para definir su propio contexto de coincidencia. Sin embargo, un solo comodín (`'*'`) no se admite como palabra confidencial.
+
+Establezca `DD_SCRUB_ARGS` en `"false"` en `datadog.envDict` para desactivar la coincidencia de palabras confidenciales.
+
+También puede depurar **todos** los argumentos de los procesos estableciendo `datadog.processAgent.stripProcessArguments` en `true` en su archivo `datadog-values.yaml`:
 
 ```yaml
 datadog:
     # (...)
     processAgent:
-        enabled: true
         processCollection: true
-    agents:
-        containers:
-            processAgent:
-                env:
-                - name: DD_SCRUB_ARGS
-                  value: "true"
-                - name: DD_CUSTOM_SENSITIVE_WORDS
-                  value: "personal_key,*token,*token,sql*,*pass*d*"
+        stripProcessArguments: true
 ```
 
+La eliminación se aplica incluso cuando `DD_SCRUB_ARGS` es `"false"`. Establezca `stripProcessArguments` en lugar de `DD_STRIP_PROCESS_ARGS`. El chart ya establece `DD_STRIP_PROCESS_ARGS` a partir de `stripProcessArguments`, por lo que una segunda entrada en `datadog.env` o `datadog.envDict` hace que la instalación o actualización falle con la aplicación del lado del servidor, la opción predeterminada de Helm 4; con la aplicación del lado del cliente, cualquiera de los dos valores puede entrar en vigor.
 
-Use comodines (`*`) para definir su propio contexto de coincidencia. Sin embargo, no se admite un solo comodín (`'*'`) como palabra confidencial.
+Si su `datadog-values.yaml` establece `DD_SCRUB_ARGS`, `DD_CUSTOM_SENSITIVE_WORDS` o `DD_STRIP_PROCESS_ARGS` bajo `agents.containers.processAgent` o `datadog.agents.containers.processAgent`, elimine esas entradas y utilice la configuración anterior. El chart ignora `datadog.agents`. Con el chart 3.84.0 o posterior y Agent v7.60.0 o posterior en Linux, el contenedor `agent` recopila procesos y lee estas variables de su propio entorno.
 
-Establezca `DD_SCRUB_ARGS` en `false` para deshabilitar por completo la depuración de argumentos de proceso.
-
-Alternativamente, puede depurar **todos** los argumentos de los procesos habilitando la variable `DD_STRIP_PROCESS_ARGS` en su archivo `datadog-values.yaml`:
-
-```yaml
-datadog:
-    # (...)
-    processAgent:
-        enabled: true
-        processCollection: true
-agents:
-    containers:
-        processAgent:
-            env:
-            - name: DD_STRIP_PROCESS_ARGS
-              value: "true"
-```
+Después de editar `datadog-values.yaml`, actualice su chart de Helm.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -361,15 +352,15 @@ agents:
 
 ## Consultas {#queries}
 
-### Delimitar el contexto de los procesos {#scoping-processes}
+### Delimitación de procesos {#scoping-processes}
 
-Los procesos son, por naturaleza, objetos de cardinalidad extremadamente alta. Para refinar su contexto y ver los procesos relevantes, puede usar filtros de texto y de etiquetas.
+Los procesos son, por naturaleza, objetos de cardinalidad extremadamente alta. Para refinar su contexto y ver los procesos relevantes, puede usar filtros de texto y etiquetas.
 
 #### Filtros de texto {#text-filters}
 
 Cuando ingresa una cadena de texto en la barra de búsqueda, se utiliza la búsqueda difusa para consultar los procesos que contienen esa cadena de texto en sus líneas de comando o rutas. Ingrese una cadena de dos o más caracteres para ver los resultados. A continuación se muestra el entorno de demostración de Datadog, filtrado con la cadena `postgres /9.`.
 
-**Nota**: `/9.` ha coincidido en la ruta del comando y `postgres` coincide con el comando en sí.
+**Nota**: `/9.` ha coincidido en la ruta del comando, y `postgres` coincide con el comando en sí.
 
 {{< img src="infrastructure/process/postgres.png" alt="Postgres" style="width:80%;">}}
 
@@ -384,11 +375,11 @@ Para combinar varias búsquedas de cadenas en una consulta compleja, utilice cua
 `NOT` / `!`
 : **Exclusión**: el siguiente término NO está en el evento. Puede usar la palabra `NOT` o el carácter `!` para realizar la misma operación<br> **Ejemplo**: `java NOT elasticsearch` o `java !elasticsearch`
 
-Use paréntesis para agrupar operadores. Por ejemplo, `(NOT (elasticsearch OR kafka) java) OR python`.
+Use paréntesis para agrupar operadores. Por ejemplo, `(NOT (elasticsearch OR kafka) java) OR python` .
 
 #### Filtros de etiquetas {#tag-filters}
 
-También puede filtrar sus procesos mediante [etiquetas][3] de Datadog, como `host`, `pod`, `user` y `service`. Ingrese los filtros de etiquetas directamente en la barra de búsqueda o selecciónelos en el panel de facetas a la izquierda de la página.
+También puede filtrar sus procesos usando [etiquetas][3] de Datadog, como `host`, `pod`, `user` y `service`. Ingrese filtros de etiquetas directamente en la barra de búsqueda o selecciónelos en el panel de facetas a la izquierda de la página.
 
 Datadog genera automáticamente una etiqueta `command` para que pueda filtrar por:
 
@@ -415,13 +406,13 @@ Los procesos en contenedores de Kubernetes se etiquetan mediante:
 - `kube_deployment`
 - `kube_cluster_name`
 
-Si tiene configurado [Unified Service Tagging][4], `env`, `service` y `version` se detectan automáticamente.
-Tener estas etiquetas disponibles le permite vincular datos de APM, registros, métricas y procesos.
-**Nota**: Esta configuración se aplica solo a entornos en contenedores.
+Si tiene una configuración para [Unified Service Tagging][4], `env`, `service` y `version` se detectan automáticamente.
+Tener estas etiquetas disponibles le permite vincular APM, registros, métricas y datos de procesos.
+**Nota**: esta configuración se aplica solo a entornos en contenedores.
 
 #### Reglas para crear etiquetas personalizadas {#rules-to-create-custom-tags}
 <div class="alert alert-info">
-Requiere los <code>Process Tags Read</code> y <code>Process Tag Write</code>  permisos de rol de Datadog<br/>
+Requiere los <code>Process Tags Read</code> y <code>Process Tag Write</code>  permisos de roles de Datadog<br/>
 </div>
 
 Puede crear definiciones de reglas para agregar etiquetas manuales a los procesos según la línea de comandos.
@@ -431,7 +422,7 @@ Puede crear definiciones de reglas para agregar etiquetas manuales a los proceso
 3. Defina los criterios de parseo y coincidencia para su etiqueta
 4. Si la validación es correcta, cree una nueva regla
 
-Una vez creada una regla, las etiquetas están disponibles para todos los valores de línea de comandos de procesos que coincidan con los criterios de la regla. Estas etiquetas están disponibles en la búsqueda y se pueden usar en la definición de [Live Process Monitors][6] y [Custom Metrics][13].
+Una vez creada una regla, las etiquetas están disponibles para todos los valores de línea de comandos de proceso que coincidan con los criterios de la regla. Estas etiquetas están disponibles en la búsqueda y se pueden usar en la definición de [Live Process Monitors][6] y [Custom Metrics][13].
 
 ## Gráfico de dispersión {#scatter-plot}
 
@@ -445,7 +436,7 @@ De forma predeterminada, el gráfico agrupa por la clave de etiqueta `command`. 
 
 Las opciones en la parte superior del gráfico le permiten controlar su análisis de gráfico de dispersión:
 
-- Selección de métricas para mostrar.
+- Selección de métricas a mostrar.
 - Selección del método de agregación para ambas métricas.
 - Selección de la escala de ambos ejes X e Y (_Linear_/_Log_).
 
@@ -453,43 +444,43 @@ Las opciones en la parte superior del gráfico le permiten controlar su análisi
 
 ## Monitores de procesos {#process-monitors}
 
-Use el [Live Process Monitor][6] para generar alertas basadas en el conteo de cualquier grupo de procesos en servidores o etiquetas. Puede configurar alertas de procesos en la [página Monitors][7]. Para obtener más información, consulte la [documentación de Live Process Monitor][6].
+Utilice el [Live Process Monitor][6] para generar alertas basadas en el conteo de cualquier grupo de procesos en servidores o etiquetas. Puede configurar alertas de procesos en la [página de monitores][7]. Para obtener más información, consulte la [documentación del Live Process Monitor][6].
 
 {{< img src="infrastructure/process/process_monitor.png" alt="Process Monitor" style="width:80%;">}}
 
 ## Procesos en paneles y cuadernos {#processes-in-dashboards-and-notebooks}
 
-Puede graficar métricas de procesos en paneles y cuadernos usando el [widget de series temporales][8]. Para configurar:
+Puede graficar métricas de procesos en paneles y cuadernos utilizando el [widget de series temporales][8]. Para configurar:
 1. Seleccione Processes como fuente de datos
 2. Filtre usando cadenas de texto en la barra de búsqueda
 3. Seleccione una métrica de proceso para graficar
 4. Filtre usando etiquetas en el campo `From`
 
-{{< img src="infrastructure/process/process_widget.png" alt="widget de procesos" style="width:80%;">}}
+{{< img src="infrastructure/process/process_widget.png" alt="Widget de procesos" style="width:80%;">}}
 
 ## Monitoreo de software de terceros {#monitoring-third-party-software}
 
 ### Integraciones autodetectadas {#autodetected-integrations}
 
-Datadog utiliza la recolección de procesos para autodetectar las tecnologías que se ejecutan en sus servidores. Esto identifica las Integrations de Datadog que pueden ayudarle a hacer un seguimiento de estas tecnologías. Estas integraciones autodetectadas se muestran en la [búsqueda de Integrations][1]:
+Datadog utiliza la recopilación de procesos para autodetectar las tecnologías que se ejecutan en sus servidores. Esto identifica las Integrations de Datadog que pueden ayudarle a hacer un seguimiento de estas tecnologías. Estas integraciones autodetectadas se muestran en la [búsqueda de Integrations][1]:
 
 {{< img src="getting_started/integrations/ad_integrations.png" alt="Integrations autodetectadas" >}}
 
 Cada integración tiene uno de dos tipos de estado:
 
 - **+ Detected**: Esta integración no está habilitada en ninguno de los servidores que la ejecutan.
-- **✓ Partial Visibility**: Esta integración está habilitada en algunos de los servidores pertinentes, pero no en todos.
+- **✓ Partial Visibility**: Esta integración está habilitada en algunos de los servidores pertinentes que la ejecutan, pero no en todos.
 
-Los servidores que ejecutan la integración, pero en los que no está habilitada, se pueden encontrar en la pestaña **Hosts** del mosaico de integraciones.
+Los servidores que ejecutan la integración, pero en los que esta no está habilitada, se pueden encontrar en la pestaña **Hosts** del mosaico de integraciones.
 
 ### Vistas de integración {#integration-views}
 
 {{< img src="infrastructure/process/integration_views.png" alt="Vistas de integración" >}}
 
 Después de que se ha detectado un software de terceros, Live Processes ayuda a analizar el rendimiento de ese software.
-1. Para comenzar, haga clic en *Views* en la parte superior derecha de la página para abrir una lista de opciones preestablecidas, incluidas Nginx, Redis y Kafka.
+1. Para comenzar, haga clic en *Views* en la parte superior derecha de la página para abrir una lista de opciones preestablecidas, como Nginx, Redis y Kafka.
 2. Seleccione una vista para limitar la página solo a los procesos que ejecutan ese software.
-3. Al inspeccionar un proceso pesado, cambie a la pestaña *Integration Metrics* para analizar el estado del software en el servidor subyacente. Si ya ha habilitado la integración de Datadog correspondiente, puede ver todas las métricas de rendimiento recopiladas de la integración para distinguir entre un problema a nivel de servidor y uno a nivel de software. Por ejemplo, ver picos correlacionados en la CPU del proceso y la latencia de consultas de MySQL puede indicar que una operación intensiva, como un escaneo completo de tabla, está retrasando la ejecución de otras consultas de MySQL que dependen de los mismos recursos subyacentes.
+3. Al inspeccionar un proceso que consume muchos recursos, cambie a la pestaña *Integration Metrics* para analizar el estado del software en el servidor subyacente. Si ya ha habilitado la integración correspondiente de Datadog, puede ver todas las métricas de rendimiento recopiladas de la integración para distinguir entre un problema a nivel de servidor y uno a nivel de software. Por ejemplo, observar picos correlacionados en el uso de CPU del proceso y la latencia de las consultas de MySQL puede indicar que una operación intensiva, como un escaneo completo de la tabla, está retrasando la ejecución de otras consultas de MySQL que dependen de los mismos recursos subyacentes.
 
 Puede personalizar las vistas de integración (por ejemplo, al agregar una consulta para procesos de Nginx por servidor) y otras consultas personalizadas haciendo clic en el botón *+Save* en la parte superior de la página. Esto guarda su consulta, las selecciones de columnas de la tabla y la configuración de visualización. Cree vistas guardadas para acceder rápidamente a los procesos que le interesan sin configuración adicional y para compartir datos de procesos con sus compañeros de equipo.
 
@@ -497,7 +488,7 @@ Puede personalizar las vistas de integración (por ejemplo, al agregar una consu
 
 ### Live Containers {#live-containers}
 
-Live Processes añade visibilidad adicional a sus implementaciones de contenedores mediante el monitoreo de los procesos que se ejecutan en cada uno de sus contenedores. Haga clic en un contenedor en la página [Live Containers][9] para ver su árbol de procesos, incluidos los comandos que está ejecutando y su consumo de recursos. Utilice estos datos junto con otras métricas de contenedores para determinar la causa raíz de los contenedores o implementaciones con fallas.
+Live Processes añade visibilidad adicional a sus despliegues de contenedores mediante el monitoreo de los procesos que se ejecutan en cada uno de sus contenedores. Haga clic en un contenedor en la página [Live Containers][9] para ver su árbol de procesos, incluidos los comandos que está ejecutando y su consumo de recursos. Utilice estos datos junto con otras métricas de contenedores para determinar la causa raíz de los contenedores o despliegues con fallas.
 
 ### APM {#apm}
 
@@ -505,16 +496,16 @@ En [APM Traces][10], puede hacer clic en el tramo de un servicio para ver los pr
 
 ### Cloud Network Monitoring {#cloud-network-monitoring}
 
-Cuando inspecciona una dependencia en la página [Network Analytics][11], puede ver los procesos que se ejecutan en la infraestructura subyacente de los endpoints, como los servicios que se comunican entre sí. Utilice los metadatos de proceso para determinar si una conectividad de red deficiente (indicada por un alto número de retransmisiones TCP) o una alta latencia de llamadas de red (indicada por un alto tiempo de ida y vuelta TCP) podrían deberse a cargas de trabajo pesadas que consumen los recursos de esos endpoints y, por lo tanto, afectan la salud y la eficiencia de su comunicación.
+Cuando inspecciona una dependencia en la página [Network Analytics][11], puede ver los procesos que se ejecutan en la infraestructura subyacente de los endpoints, como los servicios que se comunican entre sí. Utilice los metadatos de los procesos para determinar si una mala conectividad de red (indicada por un alto número de retransmisiones TCP) o una alta latencia en las llamadas de red (indicada por un alto tiempo de ida y vuelta TCP) podrían deberse a cargas de trabajo pesadas que consumen los recursos de esos endpoints y, por lo tanto, afectan la salud y la eficiencia de su comunicación.
 
 ## Monitoreo en tiempo real {#real-time-monitoring}
 
-Los procesos normalmente se recopilan con una resolución de 10 s. Mientras trabaja activamente con la página Live Processes, las métricas se recopilan con una resolución de 2 s y se muestran en tiempo real, lo cual es importante para métricas volátiles como la CPU. Sin embargo, para el contexto histórico, las métricas se ingieren con la resolución predeterminada de 10 s.
+Los procesos normalmente se recopilan con una resolución de 10s. Mientras trabaja activamente con la página Live Processes, las métricas se recopilan con una resolución de 2s y se muestran en tiempo real, lo cual es importante para métricas volátiles como la CPU. Sin embargo, para el contexto histórico, las métricas se ingieren con la resolución predeterminada de 10s.
 
 ## Información adicional {#additional-information}
 
-- La recopilación de datos en tiempo real (2 s) se desactiva después de 30 minutos. Para reanudar la recopilación en tiempo real, actualice la página.
-- En implementaciones de contenedores, el archivo `/etc/passwd` montado en el `docker-dd-agent` es necesario para recopilar nombres de usuario para cada proceso. Este es un archivo público y Process Agent no utiliza ningún campo excepto el nombre de usuario. Si el Agent se ejecuta sin privilegios, el montaje no ocurre. Incluso sin acceso al archivo `/etc/passwd`, todas las funciones excepto el campo de metadatos `user` siguen funcionando. **Nota**: Live Processes solo utiliza el archivo `passwd` del servidor y no realiza la resolución de nombres de usuario para los usuarios creados dentro de los contenedores.
+- La recopilación de datos en tiempo real (2s) se desactiva después de 30 minutos. Para reanudar la recopilación en tiempo real, actualice la página.
+- En despliegues de contenedores, el archivo `/etc/passwd` montado en `docker-dd-agent` es necesario para recopilar los nombres de usuario de cada proceso. Este es un archivo público y el Process Agent no utiliza ningún campo excepto el nombre de usuario. Si el Agent se ejecuta sin privilegios, el montaje no ocurre. Incluso sin acceso al archivo `/etc/passwd`, todas las funciones excepto el campo de metadatos `user` siguen funcionando. **Nota**: Live Processes solo utiliza el archivo `passwd` del servidor y no realiza la resolución de nombres de usuario para los usuarios creados dentro de los contenedores.
 
 ## Lecturas adicionales {#further-reading}
 

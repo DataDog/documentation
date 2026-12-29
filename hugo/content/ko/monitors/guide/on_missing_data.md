@@ -7,7 +7,7 @@ further_reading:
   text: 모니터 API 설명서
 title: On Missing Data 구성으로 마이그레이션하기
 ---
-## 개요 {#overview}
+## Overview {#overview}
 
 메트릭 모니터는 누락된 데이터를 처리하기 위한 향상된 옵션을 제공하여 누락된 데이터를 실패 모드와 정상 상태로 구분할 수 있도록 합니다. 
 
@@ -24,6 +24,8 @@ UI에서 모니터를 관리하는 경우, 다음에 모니터를 편집할 때 
 ## API 또는 Terraform을 통해 관리되는 모니터 {#monitors-managed-through-the-api-or-terraform}
 
 API 또는 Terraform으로 모니터를 관리하는 경우 `notify_no_data` 및 `no_data_timeframe`을 `on_missing_data`로 교체하세요. `on_missing_data`가 시간 창과 동일한 시간 프레임을 사용하므로 `no_data_timeframe` 파라미터는 필요하지 않습니다.  
+
+**참고**: Service Check 모니터의 데이터 누락 기간은 2분으로 고정되어 있으며 변경할 수 없습니다.
 
 ### API 파라미터 {#api-parameters}
 
@@ -87,7 +89,7 @@ SLO는 다음 매핑에 따라 가동 시간과 가동 중지를 처리합니다
 | {{< ui >}}Show last known status{{< /ui >}}        | 마지막 상태              | OK인 경우, 가동 시간<br>Alert인 경우, 가동 중지 |
 | {{< ui >}}Evaluate as zero{{< /ui >}}              | 임계값 구성에 따라 다름 | OK인 경우, 가동 시간<br>Alert인 경우, 가동 중지 |
 
-## 추가 자료 {#further-reading}
+## Further reading {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

@@ -41,6 +41,10 @@ further_reading:
 - link: https://www.datadoghq.com/blog/secure-your-github-ecosystem/
   tag: Blog
   text: 'Sécurité CI/CD : comment sécuriser votre écosystème GitHub'
+- link: https://www.datadoghq.com/blog/sca-impacted-infrastructure/
+  tag: Blog
+  text: Prioriser les vulnérabilités de bibliothèque avec le contexte d'exécution
+    dans Datadog SCA
 title: Software Composition Analysis
 ---
 ## Présentation {#overview}
@@ -63,24 +67,24 @@ Lorsque Datadog ingère un nouvel avis, il est comparé à votre dernier inventa
 
 ## Couverture de détection par type de composant {#detection-coverage-by-component-type}
 
-La détection statique et la détection à l'exécution analysent différentes parties d'une application. Savoir ce que chaque mode de détection couvre vous aide à choisir une configuration et à savoir où chercher lorsqu'une vulnérabilité affecte votre pile.
+La détection statique et la détection à l'exécution analysent différentes parties d'une application. Savoir ce que chaque mode de détection couvre vous aide à choisir une configuration et à savoir où chercher lorsqu'une vulnérabilité affecte votre pile technologique.
 
 | Composant | SCA statique | SCA à l'exécution |
 |---|---|---|
-| Bibliothèques open source | Détectées lorsqu'elles sont listées dans un fichier de verrouillage ou un manifeste pris en charge. | Détectées lorsqu'un service charge la bibliothèque. |
+| Bibliothèques open source | Détectées lorsqu'elles sont listées dans un fichier de verrouillage ou un manifeste pris en charge. | Détectée lorsqu'un service charge la bibliothèque. |
 | Environnements d'exécution Go et .NET | Détectés. | Détectés. |
 | Autres environnements d'exécution de langage, tels que l'interpréteur PHP et la JVM | Non détectés. | Non détectés. |
-| Paquets du système d'exploitation et binaires autonomes | Non détectés. | Non détectés. |
+| Paquets de système d'exploitation et binaires autonomes | Non détectés. | Non détectés. |
 
-Pour détecter les vulnérabilités dans les paquets du système d'exploitation, les images de conteneur et les environnements d'exécution de langage installés via un gestionnaire de paquets du système d'exploitation, utilisez [Cloud Security Vulnerabilities][35]. Cloud Security Vulnerabilities prend en charge [uniquement les paquets officiels des fournisseurs de systèmes d'exploitation][38], il ne détecte donc pas les environnements d'exécution de langage compilés à partir de la source.
+Pour détecter les vulnérabilités dans les paquets de système d'exploitation, les images de conteneur et les environnements d'exécution de langage installés via un gestionnaire de paquets du système d'exploitation, utilisez [Cloud Security Vulnerabilities][35]. Cloud Security Vulnerabilities prend uniquement en charge les [paquets officiels des fournisseurs de systèmes d'exploitation][38], il ne détecte donc pas les environnements d'exécution de langage compilés à partir du code source.
 
-## Renseignements sur les vulnérabilités {#vulnerability-intelligence}
+## Veille sur les vulnérabilités {#vulnerability-intelligence}
 
-Les données sur les vulnérabilités à l'origine des résultats SCA déterminent les vulnérabilités que Datadog détecte, la rapidité avec laquelle les nouvelles vulnérabilités apparaissent et les résultats à traiter en priorité.
+Les données de vulnérabilité à l'origine des résultats SCA déterminent quelles vulnérabilités Datadog détecte, la rapidité avec laquelle de nouvelles vulnérabilités apparaissent et quels résultats traiter en priorité.
 
 ### Sources de vulnérabilité {#vulnerability-sources}
 
-L'éventail des sources qui alimentent la base de données de vulnérabilités de Datadog détermine les vulnérabilités que SCA peut détecter et la rapidité avec laquelle les vulnérabilités nouvellement publiées apparaissent dans vos résultats.
+L'éventail des sources alimentant la base de données de vulnérabilités de Datadog détermine quelles vulnérabilités SCA peut détecter et à quelle vitesse les vulnérabilités nouvellement publiées apparaissent dans vos résultats.
 
 Datadog SCA s'appuie sur de multiples sources publiques et privées pour constituer une base de données propriétaire organisée. Ces sources incluent la [National Vulnerability Database (NVD)][21], la [GitHub Advisory Database][22], [osv.dev][23], des avis spécifiques aux écosystèmes tels que la [PyPA's Advisory Database][24] et la [Global Security Database][25], [Datadog GuardDog][26], ainsi que Datadog Security Research. 
 
@@ -94,15 +98,15 @@ Lorsque Datadog identifie un exploit public pour une vulnérabilité provenant d
 
 ### Vulnérabilités émergentes {#emerging-vulnerabilities}
 
-Les vulnérabilités émergentes sont des vulnérabilités de haute gravité, largement discutées, qui nécessitent une attention immédiate de la part des équipes de sécurité. Datadog Security Research suit les vulnérabilités émergentes et signale les résultats affectés, afin que vous puissiez identifier et hiérarchiser l'exposition sans attendre votre prochaine analyse.
+Les vulnérabilités émergentes sont des vulnérabilités de gravité élevée, largement discutées et qui nécessitent une attention immédiate des équipes de sécurité. Datadog Security Research suit les vulnérabilités émergentes et signale les résultats affectés, afin que vous puissiez repérer et hiérarchiser les cas d'exposition sans attendre votre prochaine analyse.
 
-Datadog Security Research classe une vulnérabilité comme émergente en fonction des [critères de vulnérabilité émergente][36]. Pour chaque vulnérabilité émergente, Datadog :
+Datadog Security Research classe une vulnérabilité comme émergente sur la base des [critères de vulnérabilité émergente][36]. Pour chaque vulnérabilité émergente, Datadog :
 
 - Publie un article dans le [Security Research Feed][37] avec une analyse, des correspondances dans votre environnement et des conseils de remédiation.
-- Signale les résultats SCA correspondants comme émergents. Dans le Vulnerabilities Explorer, la facette {{< ui >}}Emerging Vulnerability{{< /ui >}} permet de filtrer ces résultats.
+- Marque les résultats SCA correspondants comme émergents. Dans le Vulnerabilities Explorer, la facette {{< ui >}}Emerging Vulnerability{{< /ui >}} filtre ces résultats.
 - Affiche une bannière sur l'onglet {{< ui >}}Vulnerabilities{{< /ui >}} lorsque des vulnérabilités émergentes affectent vos dépôts ou services.
 
-Une vulnérabilité reste classée comme émergente pendant deux semaines après que Datadog l'a signalée.
+Une vulnérabilité reste classée comme émergente pendant deux semaines après que Datadog l'a marquée.
 
 Pour vérifier l'exposition à une vulnérabilité émergente, ouvrez l'article sur la vulnérabilité dans le Security Research Feed ou recherchez le CVE dans le [CVE Explorer][27].
 
@@ -116,26 +120,26 @@ Le [Vulnerabilities Explorer][11] fournit une vue centrée sur les vulnérabilit
 
 <!-- The Documentation link in the Severity Breakdown of the product targets #datadog-severity-score through the /security/application_security/vulnerability_management/ alias. Don't rename this heading without updating the product link. -->
 
-Le **Datadog Severity Score** vous aide à vous concentrer sur les vulnérabilités qui comptent le plus dans votre environnement. Le score CVSS de base est utilisé par défaut, et Datadog ajuste ce score en fonction de facteurs de risque liés à la vulnérabilité et aux services qu'elle affecte. Dans la plupart des cas, l'ajustement diminue le score, par exemple lorsqu'aucun exploit public n'existe. Cependant, lorsqu'un service affecté a accès à des données sensibles ou dispose d'un accès privilégié, l'ajustement augmente le score.
+Le **Datadog Severity Score** vous aide à vous concentrer sur les vulnérabilités qui comptent le plus dans votre environnement. Le score CVSS de base est la valeur par défaut, et Datadog ajuste ce score en fonction de facteurs de risque concernant la vulnérabilité et les services qu'elle affecte. Dans la plupart des cas, l'ajustement abaisse le score, par exemple lorsqu'aucun exploit public n'existe. Cependant, lorsqu'un service affecté a accès à des données sensibles ou dispose d'un accès privilégié, l'ajustement augmente le score.
 
 | Facteur de risque | Comment il est évalué | Effet sur le score |
 | --- | --- | --- |
-| Base score | Le score CVSS publié pour la vulnérabilité, utilisant CVSS 3 ou CVSS 4. | Point de départ pour le Datadog Severity Score. |
-| Reachable | Indique si votre code utilise la fonction vulnérable, ce qui est détecté par analyse statique au niveau du dépôt. | Le code atteignable ne modifie pas le score. {{< ui >}}Not Reachable{{< /ui >}} diminue le score. |
-| Service In Production | Indique si un service affecté par la vulnérabilité s'exécute dans un environnement de production. | {{< ui >}}Service Not In Production{{< /ui >}} diminue le score. |
-| Exposed to Attacks | Indique si un service affecté par la vulnérabilité a subi des attaques au cours des 15 derniers jours. | {{< ui >}}Not Exposed to Attacks{{< /ui >}} diminue le score. |
-| Exploit Available | Indique si un exploit public existe pour la vulnérabilité. Pour plus de détails, consultez la section [Sources d'exploits publics](#public-exploit-sources). | {{< ui >}}Exploit Not Available{{< /ui >}} diminue le score. |
-| High Exploitation Risk | Indique si le score Exploit Prediction Scoring System (EPSS) de la vulnérabilité révèle une forte probabilité d'exploitation. | {{< ui >}}Low Exploitation Risk{{< /ui >}} diminue le score. |
-| Sensitive Data | Indique si un service affecté par la vulnérabilité s'exécute sur une infrastructure ayant accès à des données sensibles. | Augmente le score. |
-| Privileged Access | Indique si un service affecté par la vulnérabilité s'exécute avec des privilèges élevés ou peut assumer un rôle privilégié. | Augmente le score. |
+| Score de base | Le score CVSS publié pour la vulnérabilité, selon CVSS 3 ou CVSS 4. | Point de départ du Datadog Severity Score. |
+| Atteignable | Indique si votre code utilise la fonction vulnérable, ce qui est détecté par analyse statique au niveau du dépôt. | Le code atteignable ne modifie pas le score. {{< ui >}}Not Reachable{{< /ui >}} abaisse le score. |
+| Service en production | Indique si un service affecté par la vulnérabilité s'exécute dans un environnement de production. | {{< ui >}}Service Not In Production{{< /ui >}} abaisse le score. |
+| Exposé aux attaques | Indique si un service affecté par la vulnérabilité a reçu des attaques au cours des 15 derniers jours. | {{< ui >}}Not Exposed to Attacks{{< /ui >}} abaisse le score. |
+| Exploit disponible | Indique si un exploit public existe pour la vulnérabilité. Pour plus de détails, consultez la section [Sources d'exploits publics](#public-exploit-sources). | {{< ui >}}Exploit Not Available{{< /ui >}} abaisse le score. |
+| Risque d'exploitation élevé | Indique si le score de l'Exploit Prediction Scoring System (EPSS) pour la vulnérabilité révèle une forte probabilité d'exploitation. | {{< ui >}}Low Exploitation Risk{{< /ui >}} abaisse le score. |
+| Données sensibles | Indique si un service affecté par la vulnérabilité s'exécute sur une infrastructure ayant accès à des données sensibles. | Augmente le score. |
+| Accès privilégié | Indique si un service affecté par la vulnérabilité s'exécute avec des privilèges élevés ou peut assumer un rôle privilégié. | Augmente le score. |
 
-Le risque d'exécution {{< ui >}}Publicly Accessible{{< /ui >}} est disponible en tant que filtre mais ne modifie pas le score.
+Le risque d'exécution {{< ui >}}Publicly Accessible{{< /ui >}} est disponible en tant que filtre, mais ne modifie pas le score.
 
-Les vulnérabilités détectées par SCA dans un dépôt héritent des risques d'exécution des services auxquels le dépôt est associé. Pour plus de détails sur l'association, consultez [Comment les résultats sont associés aux services][39]. Pour savoir comment fonctionnent les risques d'exécution dans les produits Code Security, consultez [Prioriser les résultats avec le contexte d'exécution][40].
+Les vulnérabilités que SCA détecte dans un dépôt héritent des risques d'exécution des services auxquels le dépôt est associé. Pour plus de détails sur l'association, consultez [Comment les résultats sont associés aux services][39]. Pour savoir comment les risques d'exécution fonctionnent dans les produits Code Security, consultez [Prioriser les résultats avec le contexte d'exécution][40].
 
-Dans la colonne {{< ui >}}Severity{{< /ui >}} du Vulnerabilities Explorer, une flèche à côté du score indique que celui-ci diffère du score de base. Une flèche vers le bas signifie {{< ui >}}Severity Lowered{{< /ui >}} et une flèche vers le haut signifie {{< ui >}}Severity Increased{{< /ui >}}. Survolez la flèche pour voir la gravité de base et la gravité ajustée.
+Dans la colonne {{< ui >}}Severity{{< /ui >}} du Vulnerabilities Explorer, une flèche à côté du score indique que le score diffère du score de base. Une flèche vers le bas signifie {{< ui >}}Severity Lowered{{< /ui >}} et une flèche vers le haut signifie {{< ui >}}Severity Increased{{< /ui >}}. Survolez la flèche pour voir la gravité de base et la gravité ajustée.
 
-Pour voir quels facteurs de risque ont modifié le score d'une vulnérabilité, ouvrez la section {{< ui >}}Severity Breakdown{{< /ui >}} dans le panneau latéral. La section montre comment Datadog a calculé le score pour l'instance de la vulnérabilité présentant la gravité la plus élevée qui correspond à vos filtres dans le Vulnerabilities Explorer. La modification des filtres peut changer la répartition. La répartition comprend :
+Pour voir quels facteurs de risque ont modifié le score d'une vulnérabilité, ouvrez la section {{< ui >}}Severity Breakdown{{< /ui >}} dans le panneau latéral. La section montre comment Datadog a calculé le score pour l'instance de vulnérabilité présentant la gravité la plus élevée qui correspond à vos filtres dans le Vulnerabilities Explorer. La modification des filtres peut modifier la répartition. La répartition comprend :
 
 - Le score de base
 - Une carte pour chaque facteur de risque, étiquetée {{< ui >}}Lowering score{{< /ui >}}, {{< ui >}}No change to score{{< /ui >}} ou {{< ui >}}Raising score{{< /ui >}}

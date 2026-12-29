@@ -12,7 +12,7 @@ further_reading:
   text: Comprendre le comportement de l'injecteur avec l'instrumentation en une étape
 - link: /tracing/trace_collection/automatic_instrumentation/single-step-apm/troubleshooting/
   tag: Documentation
-  text: Dépannage de l'APM en une étape
+  text: Dépannage de l'instrumentation APM en une étape
 - link: /tracing/guide/local_sdk_injection
   tag: Documentation
   text: Instrumentez vos applications à l'aide de l'injection de SDK locale
@@ -29,7 +29,7 @@ further_reading:
     seule commande
 - link: https://www.datadoghq.com/blog/single-step-instrumentation-rules/
   tag: Blog
-  text: Gérez le traçage des services entre les hôtes avec les règles d'instrumentation
+  text: Gérez le traçage des services entre les hosts avec les règles d'instrumentation
     en une étape
 - link: https://www.datadoghq.com/blog/choosing-apm-instrumentation/
   tag: Blog
@@ -44,7 +44,7 @@ L'instrumentation en une étape (SSI) installe automatiquement les SDK Datadog s
 Pour en savoir plus sur son fonctionnement, consultez le [guide de l'injecteur pour l'instrumentation en une étape][8].
 
 {{< skill-callout
-    title="Configurer l'APM avec un agent"
+    title="Configurer APM avec un agent"
     text="Install the `dd-apm` skill in your AI coding agent for guided APM setup."
     action_name="copy_dd_apm_skill_install_cmd" >}}
 npx skills add https://github.com/datadog-labs/agent-skills --skill dd-apm --full-depth -y
@@ -57,10 +57,12 @@ npx skills add https://github.com/datadog-labs/agent-skills --skill dd-apm --ful
 
 ## Instrumenter les SDK dans les applications {#instrument-sdks-across-applications}
 
-Lorsque vous [installez ou mettez à jour l'Agent Datadog][1] avec {{< ui >}}APM Instrumentation{{< /ui >}} activé, l'Agent instrumente vos applications en chargeant le SDK Datadog dans les processus pris en charge. Cela permet le traçage distribué en capturant et en envoyant les données de trace depuis vos services sans nécessiter de modifications de code.
+Lorsque vous [installez ou mettez à jour le Datadog Agent][1] avec {{< ui >}}APM Instrumentation{{< /ui >}} activé, l'Agent instrumente vos applications en chargeant le SDK Datadog dans les processus pris en charge. Cela permet le traçage distribué en capturant et en envoyant les données de trace depuis vos services sans nécessiter de modifications de code.
+
+<div class="alert alert-info">Sur les plateformes serverless prises en charge, SSI utilise Datadog CLI, Terraform ou AWS CDK pour ajouter le sidecar du Datadog Agent et le SDK Datadog à vos charges de travail.</div>
 
 Après l'instrumentation, vous pouvez éventuellement :
-- [configurer les balises de service unifiées (USTs)][14]
+- [configurer les tags de service unifiés (USTs)][14]
 - activez des produits et fonctionnalités supplémentaires dépendants du SDK, tels que Continuous Profiler ou Application Security Monitoring
 
 Cliquez sur l'une des tuiles suivantes pour savoir comment configurer SSI pour votre type de déploiement :
@@ -70,6 +72,7 @@ Cliquez sur l'une des tuiles suivantes pour savoir comment configurer SSI pour v
   {{< image-card href="docker/" src="integrations_logos/docker.png" alt="docker" >}}
   {{< image-card href="kubernetes/" src="integrations_logos/kubernetes.png" alt="kubernetes" >}}
   {{< image-card href="windows/" src="integrations_logos/windows.png" alt="windows" >}}
+  {{< image-card href="serverless/" src="svg-icons/serverless.svg" alt="Serverless" title="Serverless" image_width="64" >}}
 {{< /card-grid >}}
 
 ## Dépannage {#troubleshooting}
