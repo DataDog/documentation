@@ -26,7 +26,12 @@ After you [launch an experiment][1], the experiment results page is the central 
 
 ## Results summary
 
-The top of the experiment results page summarizes the experiment's status. It shows the diagnostics result, how much of the planned duration has passed, how the primary metric changed, and exposures over time.
+The top of the experiment results page summarizes the experiment's status and includes:
+
+- {{< ui >}}Diagnostics{{< /ui >}}: The result of the experiment diagnostics checks.
+- {{< ui >}}Duration{{< /ui >}}: How much of the planned duration has passed.
+- {{< ui >}}Primary metric{{< /ui >}}: How the primary metric changed.
+- {{< ui >}}Exposures{{< /ui >}}: The number of exposures over time.
 
 {{< img src="/product_analytics/experiment/exp_reading_scorecard_v2.png" alt="The experiment results page with a Ready for Decision summary and a Decision Metrics table of control and treatment values, relative lift, and confidence intervals." style="width:90%;" >}}
 
@@ -48,8 +53,8 @@ Use the lift dropdown above the scorecard to switch views:
 
 - {{< ui >}}Relative lift{{< /ui >}} (default): The lift as a percentage of the control value.
 - {{< ui >}}Absolute lift{{< /ui >}}: The lift in the metric's own units (Treatment − Control).
-- {{< ui >}}Global lift{{< /ui >}}: The estimated effect of rolling out the treatment to all eligible users. See [Global lift](#global-lift).
-- {{< ui >}}Statistical details{{< /ui >}}: Additional statistics for the experiment's analysis method. See [Statistical details](#statistical-details).
+- {{< ui >}}Global lift{{< /ui >}}: The estimated effect of rolling out the treatment to all eligible users. See the [Global lift](#global-lift) section.
+- {{< ui >}}Statistical details{{< /ui >}}: Additional statistics for the experiment's analysis method. See the [Statistical details](#statistical-details) section.
 
 {{% collapse-content title="How metrics are calculated" level="h4" expanded=false id="how-metrics-are-calculated" %}}
 
@@ -116,9 +121,9 @@ From the metric scorecard, hover over a metric name to view exploration options.
 
 Click {{< ui >}}Chart{{< /ui >}} on any metric to open an interactive visualization of how a metric performed during the experiment. Within the chart, you can:
 
-- **Split by segmentation properties**: Compare lift across cohorts such as device type or user tier. Properties reflect subject attributes at the initial time of exposure.
+- **Split by segmentation properties**: Use the {{< ui >}}Split by{{< /ui >}} dropdown to compare lift across cohorts such as device type or user tier. Properties reflect subject attributes at the initial time of exposure.
 - **Plot lift over time**: Set {{< ui >}}Visualization{{< /ui >}} to {{< ui >}}Time series{{< /ui >}}, then use the {{< ui >}}X-axis{{< /ui >}} dropdown to plot lift by {{< ui >}}Experiment dates{{< /ui >}} or by {{< ui >}}Time since assignment{{< /ui >}}.
-- **Add filters**: Narrow the chart to a specific subset of subjects.
+- **Add filters**: Click {{< ui >}}Add Filter{{< /ui >}} to narrow the chart to a specific subset of subjects.
 - **Switch lift types**: Use the {{< ui >}}Lift calculation{{< /ui >}} dropdown to switch between relative lift and absolute lift.
 - **Turn CUPED on or off**: Use the {{< ui >}}CUPED{{< /ui >}} dropdown to compare [CUPED][15]-adjusted results with unadjusted results.
 
