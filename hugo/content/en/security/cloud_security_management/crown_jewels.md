@@ -19,6 +19,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/prioritize-security-findings-crown-jewels/"
   tag: "Blog"
   text: "Prioritize security findings with Datadog Crown Jewels"
+- link: "https://www.datadoghq.com/blog/sca-impacted-infrastructure/"
+  tag: "Blog"
+  text: "Prioritize library vulnerabilities with runtime context in Datadog SCA"
 ---
 
 ## Overview

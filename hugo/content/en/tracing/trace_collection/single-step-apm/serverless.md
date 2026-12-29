@@ -13,6 +13,9 @@ further_reading:
   - link: /getting_started/tagging/unified_service_tagging/
     tag: Documentation
     text: Unified Service Tagging
+  - link: "https://www.datadoghq.com/blog/serverless-single-step-instrumentation/"
+    tag: "Blog"
+    text: "Enable serverless tracing with Single Step Instrumentation"
 ---
 
 ## Overview

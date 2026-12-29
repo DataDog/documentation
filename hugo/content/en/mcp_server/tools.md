@@ -28,6 +28,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/amazon-ecs-datadog-mcp-server/"
   tag: "Blog"
   text: "Troubleshoot Amazon ECS workloads from your AI agent with the Datadog MCP Server"
+- link: "https://www.datadoghq.com/blog/debug-production-code-freeze/"
+  tag: "Blog"
+  text: "Debug production during a code freeze with Live Debugger"
 ---
 
 ## Overview

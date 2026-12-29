@@ -14,6 +14,9 @@ further_reading:
   - link: "/account_management/org_settings/mobile_third_party_access/"
     tag: "Documentation"
     text: "Mobile and Third-Party Access"
+  - link: "https://www.datadoghq.com/blog/amazon-ecs-datadog-mcp-server/"
+    tag: "Blog"
+    text: "Troubleshoot Amazon ECS workloads from your AI agent with the Datadog MCP Server"
 site_support_id: mcp_server
 ---
 

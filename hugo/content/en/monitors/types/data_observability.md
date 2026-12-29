@@ -20,6 +20,9 @@ further_reading:
   - link: "/monitors/status/"
     tag: "Documentation"
     text: "Consult your monitor status"
+  - link: "https://www.datadoghq.com/blog/openlineage-custom-jobs/"
+    tag: "Blog"
+    text: "Monitor custom and legacy data jobs with OpenLineage"
 ---
 
 ## Overview

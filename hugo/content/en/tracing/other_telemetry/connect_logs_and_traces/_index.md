@@ -7,6 +7,10 @@ aliases:
     - /tracing/connect_logs_and_traces/
 algolia:
   tags: ["logs and traces"]
+further_reading:
+- link: "https://www.datadoghq.com/blog/aws-lambda-microvm-monitoring/"
+  tag: "Blog"
+  text: "Monitor and troubleshoot AWS Lambda MicroVMs with Datadog"
 ---
 
 {{< img src="tracing/connect_logs_and_traces/logs-trace-correlation.png" alt="Logs in Traces" style="width:100%;">}}
@@ -37,3 +41,7 @@ To learn more about automatically or manually connecting your logs to your trace
 [3]: /agent/logs/#enabling-log-collection-from-integrations
 [4]: /tracing/trace_pipeline/ingestion_controls/
 [5]: /logs/troubleshooting/#log-has-a-trace-id-but-the-associated-trace-is-missing
+
+## Further reading
+
+{{< partial name="whats-next/whats-next.html" >}}

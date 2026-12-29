@@ -8,6 +8,9 @@ further_reading:
   - link: '/getting_started/containers/datadog_operator'
     tag: 'guide'
     text: 'Getting Started with the Datadog Operator'
+  - link: "https://www.datadoghq.com/blog/datadog-byoc-for-apm/"
+    tag: "Blog"
+    text: "Process and store traces in your cloud account with Datadog BYOC for APM"
   - link: 'https://github.com/DataDog/datadog-operator/blob/main/docs/installation.md'
     tag: "Source Code"
     text: 'Datadog Operator: Advanced Installation'

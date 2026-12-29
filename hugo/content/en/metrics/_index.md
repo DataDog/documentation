@@ -10,6 +10,10 @@ cascade:
     algolia:
         rank: 70
         tags: ["submit metrics", "metrics submission"]
+further_reading:
+- link: "https://www.datadoghq.com/blog/serverless-single-step-instrumentation/"
+  tag: "Blog"
+  text: "Enable serverless tracing with Single Step Instrumentation"
 ---
 
 {{< learning-center-callout header="Join an enablement webinar session" hide_image="true" btn_title="Sign Up" btn_url="https://www.datadoghq.com/technical-enablement/sessions/?tags.topics-0=Metrics">}}

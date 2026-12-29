@@ -27,6 +27,12 @@ further_reading:
     - link: "https://www.datadoghq.com/blog/best-practices-for-monitoring-software-testing/"
       tag: "Blog"
       text: "Best practices for monitoring software testing in CI/CD"
+    - link: "https://www.datadoghq.com/blog/engineering/measuring-agent-experience/"
+      tag: "Blog"
+      text: "How we measured whether our CI/CD tooling was ready for AI agents"
+    - link: "https://www.datadoghq.com/blog/frontend-testing-intro/"
+      tag: "Blog"
+      text: "Frontend testing for backend developers"
 cascade:
     site_support_id: test_optimization
     algolia:

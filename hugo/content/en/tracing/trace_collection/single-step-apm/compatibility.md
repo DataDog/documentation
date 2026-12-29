@@ -6,6 +6,9 @@ further_reading:
 - link: /tracing/trace_collection/automatic_instrumentation/single-step-apm/
   tag: "Documentation"
   text: "Single Step APM Instrumentation"
+- link: "https://www.datadoghq.com/blog/serverless-single-step-instrumentation/"
+  tag: "Blog"
+  text: "Enable serverless tracing with Single Step Instrumentation"
 ---
 
 ## Overview

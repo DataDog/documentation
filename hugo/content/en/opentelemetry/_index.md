@@ -45,6 +45,12 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/datadog-opentelemetry/"
   tag: "Blog"
   text: "Move to OpenTelemetry at your own pace with Datadog OpenTelemetry (DDOT)"
+- link: "https://www.datadoghq.com/blog/monitor-tensormesh-inference/"
+  tag: "Blog"
+  text: "Monitor Tensormesh Platform inference with Datadog"
+- link: "https://www.datadoghq.com/blog/datadog-byoc-for-apm/"
+  tag: "Blog"
+  text: "Process and store traces in your cloud account with Datadog BYOC for APM"
 algolia:
   tags: ['opentelemetry', 'open telemetry', 'otel']
 cascade:

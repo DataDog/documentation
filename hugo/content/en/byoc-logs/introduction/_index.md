@@ -3,6 +3,10 @@ title: Introduction to BYOC for Logs
 description: Learn about BYOC for Logs architecture, components, and supported features
 aliases:
   - /cloudprem/introduction/
+further_reading:
+- link: "https://www.datadoghq.com/blog/datadog-byoc-for-apm/"
+  tag: "Blog"
+  text: "Process and store traces in your cloud account with Datadog BYOC for APM"
 ---
 
 ## Overview
@@ -34,3 +38,7 @@ The diagram illustrates the BYOC hybrid architecture, highlighting how data is p
   {{< nextlink href="/byoc-logs/install/" >}}Installation - Deploy BYOC on AWS, GCP, or Azure{{< /nextlink >}}
   {{< nextlink href="/byoc-logs/ingest/agent/" >}}Ingest Logs - Configure the Datadog Agent to send logs to BYOC{{< /nextlink >}}
 {{< /whatsnext >}}
+
+## Further reading
+
+{{< partial name="whats-next/whats-next.html" >}}

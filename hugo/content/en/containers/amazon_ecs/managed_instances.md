@@ -17,6 +17,9 @@ further_reading:
     - link: "https://www.datadoghq.com/blog/ecs-default-monitors/"
       tag: "Blog"
       text: "Catch and remediate ECS issues faster with default monitors and the ECS Explorer"
+    - link: "https://www.datadoghq.com/blog/ecs-managed-instances-log-collection/"
+      tag: "Blog"
+      text: "Collect ECS Managed Instances logs without sidecars using the Datadog Agent"
 ---
 
 Datadog Container Monitoring enables visibility into applications running on [Amazon ECS Managed Instances][29].

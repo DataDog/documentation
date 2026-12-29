@@ -21,6 +21,9 @@ further_reading:
 - link: https://www.datadoghq.com/blog/datadog-forms
   tag: Blog
   text: Turn feedback into action across your engineering org with Datadog Forms
+- link: "https://www.datadoghq.com/blog/datadog-byoc-for-apm/"
+  tag: "Blog"
+  text: "Process and store traces in your cloud account with Datadog BYOC for APM"
 algolia:
   tags: ['software catalog', 'catalog']
 ---

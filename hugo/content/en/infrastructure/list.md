@@ -13,6 +13,9 @@ further_reading:
 - link: "/infrastructure/process/"
   tag: "Documentation"
   text: "Live Process Monitoring"
+- link: "https://www.datadoghq.com/blog/monitor-tensormesh-inference/"
+  tag: "Blog"
+  text: "Monitor Tensormesh Platform inference with Datadog"
 ---
 
 ## Overview

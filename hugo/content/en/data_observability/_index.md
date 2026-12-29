@@ -20,6 +20,9 @@ further_reading:
  - link: "https://www.datadoghq.com/blog/aws-glue-data-observability/"
    tag: "Blog"
    text: "Catch stale AWS Glue data before it impacts your business"
+ - link: "https://www.datadoghq.com/blog/openlineage-custom-jobs/"
+   tag: "Blog"
+   text: "Monitor custom and legacy data jobs with OpenLineage"
  - link: 'https://www.datadoghq.com/architecture/monitoring-financial-data-mesh-on-aws-using-datadog/'
    tag: 'Architecture Center'
    text: 'Monitoring Financial Data Mesh on AWS using Datadog'

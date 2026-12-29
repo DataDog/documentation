@@ -15,18 +15,21 @@ further_reading:
     - link: 'https://learn.datadoghq.com/courses/getting-started-apm'
       tag: 'Learning Center'
       text: 'Getting Started with APM Metrics & Traces'
-    - link: 'https://www.datadoghq.com/blog/engineering/how-we-optimized-our-akka-application-using-datadogs-continuous-profiler/'
-      tag: 'Blog'
-      text: "How we optimized our Akka application using Datadog's Continuous Profiler"
-    - link: 'https://www.datadoghq.com/blog/request-latency-profiling/'
-      tag: 'Blog'
-      text: 'Understanding Request Latency with Profiling'
     - link: "https://learn.datadoghq.com/courses/continuous-profiler-course"
       tag: "Learning Center"
       text: "Diagnose Code Performance Issues with Continuous Profiler"
     - link: "https://learn.datadoghq.com/courses/profiling-timeline"
       tag: "Learning Center"
       text: "Optimize Request Latency with Profiling Timeline"
+    - link: 'https://www.datadoghq.com/blog/engineering/how-we-optimized-our-akka-application-using-datadogs-continuous-profiler/'
+      tag: 'Blog'
+      text: "How we optimized our Akka application using Datadog's Continuous Profiler"
+    - link: 'https://www.datadoghq.com/blog/request-latency-profiling/'
+      tag: 'Blog'
+      text: 'Understanding Request Latency with Profiling'
+    - link: "https://www.datadoghq.com/blog/continuous-profiler-reliability-testing/"
+      tag: "Blog"
+      text: "How we make Continuous Profiler reliable in production"
 
 ---
 
