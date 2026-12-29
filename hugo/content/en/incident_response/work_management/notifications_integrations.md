@@ -96,7 +96,9 @@ To automatically trigger a page, configure automated paging rules in your projec
 1. (Optional) Toggle on the ability to automatically assign the work item to the on-call user when a page is triggered.
 
 ## Third party tickets
-Integration templates define where Work Management creates third-party tickets (Jira issues, ServiceNow incidents, or Linear issues) and how those tickets sync with work items. Templates are shared across projects, so you can create a template once and use it in any project.
+Integration templates define where Work Management creates third-party tickets (Jira issues, ServiceNow incidents, or Linear issues) and how those tickets sync with work items. Templates are shared across projects, so you can create a template once and use it in any project. Tickets are created automatically through automation rules, or manually from a work item:
+
+{{< img src="incident_response/work_management/notifications_integrations/automation_template_config_v2.png" alt="Diagram showing that work items matching an automation rule create third-party tickets automatically, and that you can also create or link tickets manually from a work item." style="width:80%;" >}}
 
 **Note**: Work Management converts existing project-level Jira, ServiceNow, and Linear settings into an integration template and sets it as the project's default template. If a project had automatic ticket creation turned on, Work Management also adds an automation rule that routes to the converted template.
 
@@ -173,8 +175,6 @@ To create third-party tickets automatically, add an [automation rule][10] that r
 1. (Optional) Enter a query to scope the rule to specific work items. To route **all work items**, leave the query blank.
 1. Select **Route to Jira**, **Route to ServiceNow**, or **Route to Linear**, and choose the integration template to use.
 1. Name and enable your rule, then save it.
-
-{{< img src="incident_response/work_management/notifications_integrations/automation_template_config_v2.png" alt="Diagram showing that an integration template and a project automation rule apply to two paths. In the automated path, a new work item that matches the automation rule creates a third-party ticket from the rule's integration template, and a work item that doesn't match creates no ticket. In the manual path, you use a template, create a ticket with custom settings, or link an existing ticket, and the third-party ticket is linked to the work item." style="width:100%;" >}}
 
 **Note**: If more than one enabled routing rule for the same integration matches a work item, the oldest rule runs and the others are skipped.
 
