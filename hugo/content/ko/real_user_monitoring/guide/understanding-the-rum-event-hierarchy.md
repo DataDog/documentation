@@ -1,113 +1,123 @@
 ---
+description: 세션, 뷰, 작업, 리소스 및 오류를 포함한 RUM 이벤트 유형과 그 계층적 관계에 대해 알아보세요.
 further_reading:
-- link: /real_user_monitoring/explorer/
+- link: /real_user_monitoring/investigate_problems/explore_retained_data/
   tag: 설명서
-  text: RUM 탐색기에 대해 자세히 알아보기
+  text: RUM Explorer에 대해 자세히 알아보기
 - link: /real_user_monitoring/
   tag: 설명서
-  text: RUM 데이터 가시화에 대해 알아보기
-title: RUM 이벤트 계층 이해
+  text: RUM 데이터 시각화 방법
+title: RUM 이벤트 계층 구조 이해
 ---
+## 개요 {#overview}
 
-## 개요
+이 가이드에서는 RUM이 수집하는 [데이터 유형][1]을 살펴보고 각 이벤트 유형의 계층 구조를 설명합니다. 
 
-이 가이드에서는 RUM에서 수집하는 여러 [데이터 유형][1]을 알아보고 각 이벤트 유형의 계층을 설명합니다.
+{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-session-hierarchy-overview-3.png" alt="여러 뷰를 포함하는 단일 세션을 보여주는 RUM 이벤트 계층 구조 다이어그램입니다." style="width:40%;">}}
 
-{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-session-hierarchy-overview.png" alt="RUM 이벤트 계층 다이어그램, 여러 보기를 포함하고 있는 단일 세션" style="width:50%;">}}
+## 세션 {#sessions}
+모든 RUM 데이터는 이벤트 계층 구조의 최상위에 있는 사용자 또는 합성 세션을 참조합니다. 세션은 단일 사용자의 활동을 나타내며 사용자가 트리거한 모든 것(예: 조회된 페이지, 뷰, 클릭, 스크롤 및 오류)을 포함합니다. 세션은 활동이 계속되면 최대 4시간 동안 지속되며, [15분 동안 활동이 없으면][2] 만료될 수 있습니다. 세션은 사용자의 모든 활동을 포함하므로 해당 사용자와 연결된 모든 [속성][3]도 해당 세션과 연결됩니다. 예를 들어, `action count`과 같은 기본 속성을 쿼리한 다음 [사용자 속성][4]과 같이 더 사용자 지정된 항목을 추가할 수 있습니다.
 
-## 세션
-RUM 데이터는 사용자 세션과 신서틱 세션을 모두 포함하고 있고, 이는 이벤트 계층에서 상위를 차지합니다. 세션이란 고유한 사용자 여정을 뜻하는데, 여기에는 사용자가 트리거한 모든 항목이 포함되어 있습니다(예: 확인한 페이지, 보기, 클릭, 스크롤, 오류). 세션은 연속 활동으로 네 시간까지 이어지거나 [15분 동안 활동이 없으면][2] 만료될 수 있습니다. 한 세션에 전체 여정이 모두 포함되어 있기 때문에 사용자에게 연결된 [속성][3] 전체가 해당 세션과 연결됩니다. 예를 들어 `action count`와 같은 기본 속성을 쿼리하고 싶을 경우 [사용자 속성][4]과 같은 커스텀 속성을 추가할 수 있습니다.
+#### 샘플 검색: 사용자 {#sample-search-list-all-sessions-from-a-user}의 모든 세션 나열
 
-#### 검색 예시: 사용자의 모든 세션 목록 보기
+특정 사용자의 모든 세션을 나열하려면 이벤트 유형 드롭다운에서 {{< ui >}}Sessions{{< /ui >}} 항목을 선택한 다음 세션 유형 및 사용자에 대한 검색 쿼리를 만드세요.
 
-특정 사용자의 세션 목록 전체를 불러오고 싶으면 이벤트 유형 드롭다운에서 **Sessions**를 선택한 후 세션 상태와 사용자로 쿼리를 검색하세요.
+{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-sample-search-all-session-user-3.png" alt="사용자 'Chantal Loya'의 모든 세션을 나열하는 샘플 검색입니다." style="width:90%;">}}
 
-{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-sample-search-all-session-user-1.png" alt="사용자 'Lee Davis'의 모든 세션 목록을 보여주는 검색 예시" style="width:80%;">}}
+각 세션에는 고유한 `session.id` 항목이 자동으로 연결됩니다.
 
-각 세션에는 고유 `session.id`가 부여됩니다.
+## 보기 {#views}
+세션 내에서 사용자가 애플리케이션의 페이지(브라우저 RUM) 또는 화면이나 화면 세그먼트(모바일 RUM)로 이동할 때마다 뷰 이벤트가 생성됩니다. 
 
-## 보기
-세션에는 사용자가 애플리케이션에서 페이지(Browser RUM), 스크린, 또는 스크린 세그먼트(Mobile RUM)를 이동할 때마다 보기 이벤트가 생성됩니다.
+각 뷰는 URL의 텍스트 및 특정 페이지의 로드 시간과 같은 타이밍 메트릭 등 뷰별 속성과 데이터를 자동으로 수집합니다. 특정 뷰를 쿼리할 때 예를 들어 장치, 운영 체제 또는 사용자 정보와 같은 기본 수준 속성을 추가할 수 있습니다. 그러나 이벤트별 속성은 뷰별 속성이어야 합니다. 뷰 이벤트만 보려면 아래 이미지와 같이 이벤트 선택기를 조정할 수 있습니다.
 
-각 보기에서는 URL 텍스트와 같은 다양한 보기 전용 속성 및 데이터와 페이지 로드 타임과 같은 타이밍 메트릭을 수집합니다. 특정 보기를 쿼리할 때 디바이스, 운영 체제, 또는 사용자 정보와 같은 기본 수준 속성을 추가할 수 있습니다. 그러나 이벤트 전용 속성은 보기 전용이어야 합니다. 이벤트만 보려면 아래 이미지와 같이 이벤트 선택기를 조정하세요.
+{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-switch-views-1.png" alt="RUM 뷰" style="width:90%;">}}
 
-{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-switch-views.png" alt="RUM 보기" style="width:80%;">}}
+`session.id` 항목과 유사하게, 각 뷰에는 고유한 `view.id` 항목이 자동으로 연결됩니다. 
 
-`session.id`와 마찬가지로 각 보기에는 고유한 `view.id`가 할당됩니다.
+### 액션, 오류, 리소스 및 긴 작업 {#actions-errors-resources-and-long-tasks}
 
-### 활동, 오류, 리소스, 긴 작업
+뷰 내에서 SDK는 모두 동일한 계층 수준에 속하는 더 세분화된 이벤트를 생성합니다. 그러나 각 이벤트는 고유하며 자체 속성과 특성을 가집니다.
 
-SDK는 보기 내에 동일한 계층 수준에 속하는 세부 이벤트를 생성합니다. 그러나 각 이벤트는 고유하며 서로 다른 속성과 특징을 가지고 있습니다.
+### 액션 {#actions}
 
-### 작업
+액션은 페이지에서의 사용자 활동을 나타냅니다. 브라우저에서는 모든 클릭 액션이 자동으로 수집됩니다. 모바일에서는 모든 탭, 스와이프 및 스크롤이 수집됩니다. 이러한 기본 액션 외에도 양식 작성 및 비즈니스 트랜잭션과 같은 [사용자 지정 액션][5]을 보낼 수도 있습니다. 
 
-활동이란 페이지에서 사용자가 한 활동을 뜻합니다. 브라우저에서는 모든 클릭 활동이 자동으로 수집됩니다. 모바일 환경에서는 탭, 밀기, 스크롤과 같은 활동이 수집됩니다. 이와 같은 기본 활동 외에도 서식 완성 및 비즈니스 거래와 같은 [커스텀 활동][5]도 전송할 수 있습니다.
+#### 샘플 검색: 오류로 이어지는 액션 상위 목록 {#sample-search-top-list-of-actions-leading-to-an-error}
 
-#### 검색 예시: 오류로 이어진 상위 활동 목록
+이 예제는 사용자가 Add to cart 버튼을 클릭한 액션 중 오류로 이어진 모든 액션을 검색하는 쿼리를 보여줍니다.
 
-이 예시에서는 사용자가 "카트에 추가" 버튼을 클릭하여 오류가 발생한 활동 모두를 검색하는 쿼리를 보여줍니다.
+{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-actions-all-add-to-cart-2.png" alt="오류로 이어진 모든 Add to Cart 액션에 대한 샘플 검색입니다." style="width:90%;">}}
 
-{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-actions-all-add-to-cart-1.png" alt="오류로 이어진 '카트에 추가' 활동을 보여주는 검색 예시" style="width:80%;">}}
+### 오류 {#errors}
 
-### Errors
+RUM을 사용하여 사용자 세션 중에 발생하는 [프론트엔드 오류][6]를 수집할 수 있습니다. 기본적으로 브라우저 SDK는 처리되지 않은 예외 및 콘솔 오류에 대한 오류 이벤트를 생성합니다. 또한 RUM `addError` API([브라우저][7] 및 [모바일][8]용)를 통해 사용자 지정 오류를 수집할 수 있습니다. 모바일 앱에서는 오류가 세션 종료(크래시라고도 함)로 이어졌는지 확인할 수도 있습니다.
 
-RUM을 사용해 사용자 세션 중 [프론트엔드 오류][6]를 수집할 수 있습니다. 기본적으로 브라우저 SDK에서는 처리하지 않은 예외나 콘솔 오류에 대해 오류 이벤트를 생성합니다. 또 RUM `addError` API로 커스텀 오류를 수집할 수 있습니다([브라우저][7]와 [모바일][8]에서 모두 사용 가능). 모바일 앱의 경우에는 오류가 세션 종료로 이어졌는지(크래시)도 확인할 수 있습니다.
+오류는 RUM과 Error Tracking 모두에서 볼 수 있습니다. Error Tracking은 스택 트레이스가 포함된 소스, 사용자 지정, 보고서 및 콘솔 오류를 처리합니다.
 
-RUM과 Error Tracking 모두에서 오류를 확인할 수 있습니다. 소스 오류와 커스텀 오류는 Error Tracking에서 처리되고 콘솔 오류는 RUM에서만 처리됩니다.
+#### 샘플 검색: 애플리케이션의 페이지에서 발생한 모든 크래시 목록 {#sample-search-list-of-all-crashes-that-occurred-on-a-page-in-the-application}
 
-#### 검색 예시: 애플리케이션에서 발생한 크래시 목록 전체 보기
+이 예제는 특정 애플리케이션의 cart 페이지에서 발생한 모든 크래시를 보기 위해 오류 이벤트 내에서 검색하는 쿼리를 보여줍니다.
 
-이 예시에서는 오류 이벤트 내에서 특정 애플리케이션의 "HomeViewController" 페이지에서 발생한 모든 크래시 목록을 띄우는 쿼리를 보여줍니다.
+{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-sample-search-errors.png" alt="페이지에서 발생한 모든 크래시에 대한 샘플 검색입니다." style="width:90%;">}}
 
-{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-sample-search-checkoutviewcontroller.png" alt="페이지에서 발생한 모든 크래시를 보여주는 검색 예시" style="width:80%;">}}
+### 리소스 {#resources}
+리소스는 뷰에서 수집되며, 예를 들어 XHR, JS 로딩, 이미지 또는 글꼴과 같이 애플리케이션에서 네트워크 공급자로 보내는 외부 요청을 포함합니다. 뷰에서 수집되므로 애플리케이션에서 로드된 모든 리소스를 쿼리하거나 단일 뷰에서 발생한 리소스만으로 범위를 좁힐 수 있습니다. 
 
-### 리소스
-애플리케이션에서 네트워크 공급자로 보내는 외부 요청(예:  XHR, JS 로딩, 이미지, 또는 글꼴)을 포함한 리소스도 보기에서 수집됩니다. 보기에서 수집되기 때문에 애플리케이션에서 로드되는 리소스 모두를 쿼리하거나 단일 보기에서 발생한 리소스로 범위를 좁혀서 쿼리할 수 있습니다.
+#### 샘플 검색: `/demo` 뷰에서 로드된 모든 이미지를 이미지 크기로 필터링한 목록 {#sample-search-a-list-of-all-images-loaded-on-the-demo-view-filtered-by-image-size}
 
-#### 검색 예시:  `/cart` 보기에서 로딩된 모든 이미지 목록, 이미지 크기로 필터링됨 
+이 예시에서는 이벤트 유형 드롭다운에서 {{< ui >}}Resources{{< /ui >}}을 선택한 다음, 쿼리를 통해 `/demo` 뷰에서 로드된 1000kilobytes 이상의 이미지를 나열합니다.
 
-이 예시는 이벤트 유형 드롭다운에서 **Resources**를 선택한 후 카트 보기에서 로딩한 이미지 중 1000 킬로바이트 이상인 이미지 목록을 쿼리한 것입니다.
+{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-resources-1.png" alt="homepage 뷰에서 로드된 1000kilobytes 이상의 모든 이미지에 대한 샘플 검색입니다." style="width:90%;">}}
 
-{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-resources.png" alt="카트 보기에서 로딩된 이미지 중 1000 킬로바이트 이상인 이미지 목록을 검색한 예시" style="width:80%;">}}
+### 긴 작업 {#long-tasks}
+긴 작업은 지정된 시간 동안 UI 스레드를 차단하는 모든 작업을 의미합니다. 예를 들어 모바일에서는 화면이 300milliseconds 넘게 차단될 경우 프레임 정지가 긴 작업에 해당할 수 있습니다.
 
-### 긴 작업
-긴 작업이란 UI 스레드가 특정 시간 동안 차단된 작업을 뜻합니다. 예를 들어 모바일 환경에서 스크린이 300 밀리초 이상 차단되어 화면이 멈춘 경우 긴 작업이라고 합니다.
+#### 샘플 검색: 500ms 넘게 지속된 모든 프레임 정지 긴 작업 {#sample-search-all-frozen-frame-long-tasks-that-lasted-more-than-500-ms}
 
-#### 검색 예시: 500ms를 초과해 화면이 멈춘 긴 작업 전체 목록
+이 예시에서는 이벤트 유형 드롭다운에서 {{< ui >}}Long tasks{{< /ui >}}를 선택한 다음 지속 시간을 지정합니다.
 
-이 예시에서는 이벤트 유형 드롭다운에서 **Long Tasks**를 선택한 후 시간을 지정했습니다.
+{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-long-tasks-1.png" alt="500milliseconds 넘게 지속된 모든 프레임 정지 긴 작업에 대한 샘플 검색입니다." style="width:90%;">}}
 
-{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-long-tasks.png" alt="500 밀리초를 초과해 화면이 멈춘 긴 작업 전체를 검색한 예시" style="width:80%;">}}
+### Vitals {#vitals}
 
-## 트러블슈팅
+Vitals는 구성 요소 수준에서 애플리케이션의 성능을 측정하기 위해 생성한 사용자 지정 Vitals입니다. 예를 들어 페이지의 일부가 렌더링되거나 구성 요소가 사용자 상호 작용에 응답하는 데 걸리는 시간을 측정할 수 있습니다.
 
-### 쿼리를 썼는데도 아무런 데이터가 나타나지 않음
+#### 샘플 검색: 사용자 지정 바이탈 checkout loading time이 1000ms 넘게 지속된 모든 세션 목록 {#sample-search-a-list-of-all-sessions-where-the-custom-vital-checkout-loading-time-lasted-more-than-1000ms}
 
-{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-no-data-appears-3.png" alt="쿼리를 쓴 후 아무런 데이터가 나타나지 않는 예시" style="width:80%;">}}
+이 예시에서는 이벤트 유형 드롭다운에서 {{< ui >}}Vitals{{< /ui >}}를 선택하고 checkout loading time을 지정합니다.
 
-쿼리를 쓴 후 아무런 데이터가 나타나지 않는 경우 검색 창에 있는 내용과 이벤트 선택기가 일치하는지 확인하세요. 위 예시에서는 이벤트 선택기가 **views** 내에서 검색하도록 설정되어 있는데 검색 창에는 **action** 속성만 포함되어 있는 것을 확인할 수 있습니다. 활동 관련 데이터를 보려면 보기 선택기를 활동으로 바꿔야 합니다. 그래도 데이터가 보이지 않으면 시간대 선택기를 확인하여 데이터에 맞는 시간대를 선택했는지 확인하세요.
+{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-events-vitals-1.png" alt="사용자 지정 바이탈 `checkout-loading-time`의 지속 시간이 1000ms를 초과한 모든 세션에 대한 샘플 검색입니다." style="width:90%;">}}
 
-{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-data-now-appears.png" alt="보기와 시간대 선택기로 쿼리 업데이트하기 예시" style="width:80%;">}}
+## 문제 해결 {#troubleshooting}
 
-### 다른 이벤트 유형과 중첩된 이벤트 유형 쿼리하기
+### 쿼리 작성 후 데이터 미표시 {#no-data-appears-after-writing-a-query}
 
-특정 활동을 쿼리하고 싶을 경우 상위 이벤트 유형을 사용할 수 있으나 동일하거나 하위 수준에 있는 이벤트는 사용할 수 없습니다. 예를 들어 활동은 보기 아래에 중첩되어 있고 활동과 오류는 동일한 계층 체인입니다. 따라서 특정 페이지에서 발생한 모든 활동과 오류를 쿼리할 수 있으나 특정 오류 유형을 가진 활동을 쿼리할 수는 없습니다.
+{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-no-data-appears-4.png" alt="쿼리를 작성한 후 데이터가 나타나지 않는 예시입니다." style="width:90%;">}}
 
-#### 검색 예시: `/`에서 발생한 상위 활동 10개
+쿼리를 작성한 후 데이터가 보이지 않으면 이벤트 선택기가 검색창의 내용과 일치하는지 확인하세요. 위 예시에서 이벤트 선택기는 {{< ui >}}sessions{{< /ui >}} 내에서 검색하도록 설정되어 있지만, 검색창에는 {{< ui >}}action{{< /ui >}} 속성만 포함되어 있습니다. 액션 관련 데이터를 보려면 뷰 선택기를 actions로 전환하세요. 여전히 데이터가 보이지 않으면 시간 범위 선택기를 확인하여 데이터가 나타나야 하는 시간 창에 있는지 확인하세요.
 
-이 검색 예시에서는 활동 이벤트 유형 내에서 상위 목록 보기 이름을 적용해 `/`(홈페이지)에서 발생한 상위 활동 10개를 보여줍니다.
+{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-data-now-appears-1.png" alt="뷰 및 시간 범위 선택기를 사용하여 쿼리를 업데이트하는 예시입니다." style="width:90%;">}}
 
-{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-top-ten-actions.png" alt="홈페이지에서 발생한 상위 활동 10개를 보여주는 검색 예시" style="width:80%;">}}
+### 다른 이벤트 유형에 중첩된 이벤트 유형 쿼리 {#querying-an-event-type-that-is-nested-in-a-different-event-type}
 
-## 참고 자료
+특정 액션을 쿼리할 때는 상위 이벤트 유형을 사용할 수 있지만, 동일하거나 더 낮은 수준의 이벤트 유형은 사용할 수 없습니다. 예를 들어, 액션은 뷰 아래에 중첩되어 있으며, 액션과 오류는 계층 구조상 동일한 수준에 있습니다. 즉, 특정 페이지에서 발생한 모든 액션과 오류를 쿼리할 수는 있지만, 특정 오류 유형이 포함된 모든 액션을 쿼리할 수는 없습니다.
+
+#### 샘플 검색: `/`에서 발생한 상위 10개 액션 {#sample-search-the-top-10-actions-that-occurred-on}
+
+이 예시는 홈페이지를 나타내는 `/`에서 발생한 상위 10개 액션을 확인하기 위해 상위 목록 뷰를 사용하여 actions 이벤트 유형에서 모든 뷰 이름을 검색합니다.
+
+{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-top-ten-actions-1.png" alt="홈페이지에서 발생한 상위 10개 액션에 대한 샘플 검색입니다." style="width:90%;">}}
+
+## 추가 자료 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /ko/real_user_monitoring/browser/data_collected
+[1]: /ko/real_user_monitoring/setup/data_collected/?platform=browser
 [2]: /ko/account_management/billing/rum/#when-does-a-session-expire
-[3]: /ko/real_user_monitoring/browser/data_collected/#event-specific-metrics-and-attributes
-[4]: /ko/real_user_monitoring/browser/data_collected/#user-attributes
+[3]: /ko/real_user_monitoring/setup/data_collected/?platform=browser#event-specific-attributes
+[4]: /ko/real_user_monitoring/setup/data_collected/?platform=browser#default-attributes
 [5]: /ko/real_user_monitoring/guide/send-rum-custom-actions/?tab=npm
-[6]: /ko/real_user_monitoring/browser/collecting_browser_errors/?tab=npm
-[7]: /ko/real_user_monitoring/browser/collecting_browser_errors/?tab=npm#collect-errors-manually
-[8]: /ko/real_user_monitoring/mobile_and_tv_monitoring/advanced_configuration/ios/?tab=swift#custom-errors
+[6]: /ko/real_user_monitoring/setup/enable_rum/track_errors/?platform=browser
+[7]: /ko/real_user_monitoring/setup/enable_rum/track_errors/?platform=browser#manual-error-reporting
+[8]: /ko/real_user_monitoring/setup/enable_rum/track_errors/?platform=ios#manually-report-errors

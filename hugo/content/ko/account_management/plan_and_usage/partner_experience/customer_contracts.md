@@ -13,11 +13,11 @@ further_reading:
   text: 파트너를 위한 플랜 및 사용량 환경
 title: 고객 계약
 ---
-[고객 계약][1] 페이지에서 Datadog 파트너는 반복 수익, 갱신 날짜, 청구서 및 비용 가시성 상태를 포함한 최종 고객 계약 포트폴리오를 한눈에 볼 수 있습니다. 페이지 상단의 요약 타일은 갱신 예정인 계약 수, 비용 가시성 기능을 사용하기 전에 요금을 입력해야 하는 고객 수, 연체된 청구서의 수와 총액을 보여줍니다.
-
 {{< site-region region="gov,gov2" >}}
-<div class="alert alert-danger">Customer Contracts는 일부 <a href="/getting_started/site">Datadog 사이트</a>({{< region-param key="dd_site_name" >}})에서 지원되지 않습니다.</div>
+<div class="alert alert-danger">Customer Contracts는 일부 <a href="/getting_started/site">Datadog 사이트</a>({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
+
+[고객 계약][1] 페이지에서 Datadog 파트너는 반복 수익, 갱신 날짜, 청구서 및 비용 가시성 상태를 포함한 최종 고객 계약 포트폴리오를 한눈에 볼 수 있습니다. 페이지 상단의 요약 타일은 갱신 예정인 계약 수, 비용 가시성 기능을 사용하기 전에 요금을 입력해야 하는 고객 수, 연체된 청구서의 수와 총액을 보여줍니다.
 
 {{< img src="account_management/plan_and_usage/customer-contracts-overview.png" alt="고객 테이블 위에 갱신, 비용 가시성 및 연체된 청구서에 대한 요약 타일이 표시된 고객 계약 페이지입니다." >}}
 

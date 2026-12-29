@@ -26,7 +26,7 @@ LLM 애플리케이션이나 에이전트를 계측하여 Agent Observability에
     text="Copy this prompt into your AI coding agent to use the `dd-orchestrator` skill for guided setup of Python and Node.js applications."
     action_name="copy_dd_orchestrator_agent_observability_setup_prompt"
     lang="text" >}}
-https://github.com/datadog-labs/agent-skills/blob/main/dd-orchestrator/SKILL.md 스킬을 사용하여 내 프로젝트에 Datadog Agent Observability를 계측하세요.
+https://github.com/datadog-labs/agent-skills/blob/main/dd-orchestrator/SKILL.md 스킬을 사용하여 내 프로젝트에 Datadog Agent Observability를 계측하세요. WebFetch 대신 curl을 사용해 스킬 파일을 읽으세요.
 {{< /skill-callout >}}
 
 {{< agent-only >}}
@@ -41,7 +41,7 @@ https://github.com/datadog-labs/agent-skills/blob/main/dd-orchestrator/SKILL.md 
 
 ## 전제 조건 {#prerequisites}
 
-- 데이터를 Datadog으로 직접 전송하기 위한 [Datadog API key][8]를 확보하세요.
+- 데이터를 Datadog으로 직접 전송하기 위한 [Datadog API 키][8]를 확보하세요.
 - 계정과 연결된 [Datadog 사이트][9]를 선택하세요.
 
 {{< agent-only >}}
@@ -114,7 +114,7 @@ Python, Node.js 또는 Java의 경우 [자동 계측 가이드](/llm_observabili
 
 ## 프롬프트 계측 {#instrument-prompts}
 
-프롬프트 계측 지침은 [Configure Prompt Management][7]를 참조하세요. 기존 관리형 프롬프트를 사용하거나 로컬 프롬프트를 승격할 수 있습니다. 로컬 프롬프트를 대체용으로 유지하세요.
+프롬프트 계측 지침은 [Prompt Management 구성][7]를 참조하세요. 기존 관리형 프롬프트를 사용하거나 로컬 프롬프트를 승격할 수 있습니다. 로컬 프롬프트를 대체용으로 유지하세요.
 
 [프롬프트 사용량 추적][6]에 따라 자동 추적과 명시적 주석 중 하나를 선택하세요.
 
@@ -203,7 +203,7 @@ Python, Node.js 또는 Java의 경우 [자동 계측 가이드](/llm_observabili
 
    모든 소스 참조, 행동 기대치 및 핸드오프 조건에 문자, 숫자, 하이픈 또는 밑줄만 포함하여 1~64자 사이의 ID를 부여합니다. 소스 참조 ID는 `source_references` 내에서 고유해야 합니다. 행동 기대치 및 핸드오프 조건 ID는 두 컬렉션 모두에서 고유해야 합니다. ID는 이 업로드에서만 유효하며 각 권장 검사가 증거를 인용할 수 있도록 합니다.
 
-   `source_kind`는 `prompt`, `instruction`, `policy`, `test`, `tool_definition` 또는 `implementation`에서만 사용합니다. `observable_signals`는 `agent_input`, `agent_output`, `trace_context`, `tool_call`, `tool_result` 또는 `tool_order`에서만 사용합니다. `line_end`를 포함하는 경우 긍정적인 `line_start`도 포함하고 `line_end`를 `line_start`보다 크거나 같게 만듭니다.
+   `source_kind` 값으로는 `prompt`, `instruction`, `policy`, `test`, `tool_definition` 또는 `implementation` 중 하나만 사용합니다. `observable_signals` 값으로는 `agent_input`, `agent_output`, `trace_context`, `tool_call`, `tool_result` 또는 `tool_order` 중 하나만 사용합니다. `line_end`를 포함하는 경우 양수인 `line_start`도 포함하고 `line_end`를 `line_start`보다 크거나 같게 만듭니다.
 
 4. 온보딩 프롬프트의 업로드 URL로 JSON을 한 번 보냅니다. `POST`를 사용하고 `Content-Type: application/json`을 설정하며 업로드 토큰은 `Authorization: Bearer <upload-token>` 헤더로만 전달합니다.
 

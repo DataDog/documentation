@@ -317,6 +317,56 @@ gem 'opentelemetry-exporter-otlp-metrics', '>= 0.4.0'
 
 `DD_METRICS_OTEL_ENABLED=true`를 설정하고 [서버 측 플래그 평가 메트릭 설정][5]에 설명된 대로 익스포터를 구성하세요. Agentless 전달을 활성화해도 메트릭 내보내기는 구성되지 않습니다.
 
+## 평가 텔레메트리 및 노출 설정 {#configure-evaluation-telemetry-and-exposures}
+
+두 옵션 모두 기본적으로 활성화되어 있으며 구성하는 공급자에만 적용됩니다.
+
+| 공급자 옵션 | `false` | 값으로 설정한 경우
+| --- | --- |
+| `evaluation_telemetry_enabled` | 공급자는 플래그 평가 이벤트를 전송하지 않고, `feature_flag.evaluations` 메트릭을 기록하지 않으며, APM 스팬에 플래그 평가 데이터를 추가하지 않습니다. |
+| `exposures_enabled` | 공급자를 통한 평가는 노출로 기록되지 않습니다. 공급자는 Datadog으로 노출을 전송하지 않으며 `Datadog::OpenFeature::ExposureHook`에도 노출을 보고하지 않습니다. 이러한 평가는 다른 공급자에 대한 노출 중복 제거에 포함되지 않습니다. |
+
+두 옵션은 독립적입니다. 어느 옵션도 플래그 값이나 할당을 변경하지 않습니다. 공급자는 생성될 때 해당 옵션을 읽습니다.
+
+`Datadog::OpenFeature::Provider.new`에 옵션을 전달하세요.
+
+```ruby
+OpenFeature::SDK.set_provider_and_wait(
+  Datadog::OpenFeature::Provider.new(evaluation_telemetry_enabled: false, exposures_enabled: false)
+)
+```
+
+프로세스 전체 제어를 위해서는 다음 환경 변수를 사용하세요.
+
+- `DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false`는 Datadog으로 노출 전송을 중지합니다. `exposures_enabled`를 `false` 값으로 설정하는 것과 달리, 노출 기록은 계속되며 `Datadog::OpenFeature::ExposureHook`도 여전히 노출 데이터를 수신합니다.
+- `DD_FLAGGING_EVALUATION_COUNTS_ENABLED=false` 플래그 평가 이벤트만 중지합니다.
+
+### 나중에 평가할 때 노출 기록 {#record-the-exposure-at-a-later-evaluation}
+
+일부 애플리케이션은 대상이 경험하기 전에 변형을 할당합니다. 예를 들어, 애플리케이션이 보낼 알림 버전을 선택하고, 대상은 알림을 열 때 해당 버전을 확인합니다. 나중에 평가할 때만 노출을 기록하려면, 두 옵션을 모두 `false` 값으로 설정하여 자체 OpenFeature 도메인 아래에 두 번째 공급자를 등록하세요. 다른 모든 평가에는 기본 공급자를 유지하세요.
+
+```ruby
+OpenFeature::SDK.set_provider_and_wait(Datadog::OpenFeature::Provider.new)
+OpenFeature::SDK.set_provider_and_wait(
+  Datadog::OpenFeature::Provider.new(evaluation_telemetry_enabled: false, exposures_enabled: false),
+  domain: "no-exposures"
+)
+
+client = OpenFeature::SDK.build_client
+no_exposures_client = OpenFeature::SDK.build_client(domain: "no-exposures")
+user = OpenFeature::SDK::EvaluationContext.new(targeting_key: "user-123")
+
+# When sending the notification: the variant, with no exposure or evaluation telemetry.
+planned = no_exposures_client.fetch_string_value(flag_key: "digest-subject-line", default_value: "control", evaluation_context: user)
+
+# When the subject opens the notification: the same variant, and the exposure.
+seen = client.fetch_string_value(flag_key: "digest-subject-line", default_value: "control", evaluation_context: user)
+```
+
+- 두 공급자 모두 동일한 플래그 구성을 사용하므로, 동일한 플래그, 타겟팅 키 및 속성에 대해 동일한 변형을 반환합니다.
+-  `no-exposures` 클라이언트를 통한 평가는 대상을 노출된 것으로 표시하지 않으므로, 이후 기본 클라이언트를 통한 평가에서 여전히 노출이 기록됩니다.
+- 실험 결과는 기록된 노출만 집계합니다. 대상이 기본 공급자를 통한 평가 없이 변형을 경험하면, 해당 대상은 결과에서 누락됩니다. `no-exposures` 클라이언트는 노출을 기록하는 평가 이전에 수행되는 평가에만 사용하세요.
+
 ## 평가 이벤트 및 개인정보 보호 {#evaluation-events-and-privacy}
 
 EVP 플래그 평가 이벤트에서 타겟팅 키 해싱 및 환경 제어 컨텍스트 수집을 위해 `datadog` 2.46.0 이상을 사용하세요. 이 이벤트는 기본적으로 활성화되어 있습니다. 이 이벤트 경로만 비활성화하려면 `DD_FLAGGING_EVALUATION_COUNTS_ENABLED=false`를 설정하세요. 수집되는 데이터, 옵트아웃 범위 및 전달 요구 사항에 대해서는 [서버 측 평가 이벤트 및 개인정보 보호][14]를 참조하세요.

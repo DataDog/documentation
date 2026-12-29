@@ -21,13 +21,13 @@ further_reading:
   tag: 설명서
   text: Datadog Cluster Agent 문제 해결
 - link: https://www.datadoghq.com/architecture/kubernetes-workload-autoscaling-with-datadog/
-  tag: 아키텍처 센터
+  tag: Architecture Center
   text: Datadog을 이용한 Kubernetes 워크로드 자동 확장
 - link: https://www.datadoghq.com/architecture/efficient-kubernetes-monitoring-with-the-datadog-cluster-agent/
-  tag: 아키텍처 센터
+  tag: Architecture Center
   text: Datadog Cluster Agent를 이용한 효율적인 Kubernetes 모니터링
 - link: https://www.datadoghq.com/architecture/real-world-applications-of-the-datadog-cluster-agent-part-one/
-  tag: 아키텍처 센터
+  tag: Architecture Center
   text: Datadog Cluster Agent의 실제 활용 사례(1부)
 title: Datadog Cluster Agent 설정
 ---
@@ -157,7 +157,7 @@ Cluster Agent에 제공되는 기본 `cluster-agent-deployment.yaml`은 이미 �
 
 **참고**: Datadog Cluster Agent에서 환경 변수 `DD_SITE`를 Datadog 사이트로 설정하세요. {{< region-param key="dd_site" code="true" >}}. 기본값은 `US` 사이트 `datadoghq.com`입니다.
 
-### 확인 {#verification}
+### 검증 {#verification}
 
 이 시점에서 다음을 확인할 수 있습니다.
 
@@ -259,29 +259,9 @@ Kubernetes 이벤트가 Datadog 계정으로 들어오기 시작합니다. Agent
 
 ## Windows 컨테이너 {#windows-containers}
 
-Datadog Cluster Agent는 Linux 노드에만 배포할 수 있습니다.
+Datadog Cluster Agent는 Linux 노드에만 배포할 수 있습니다. 혼합 노드(Windows 및 Linux) Kubernetes 클러스터에서는 단일 Cluster Agent 배포가 Windows 및 Linux 노드 모두에서 Agent 파드를 처리합니다. 이 설정을 배포하려면 `DatadogAgentProfiles`과 함께 Datadog Operator를 사용하거나 서로 연동된 두 개의 Helm 차트 설치를 사용하세요.
 
-Windows 컨테이너를 모니터링하려면 혼합 클러스터에서 Helm 차트를 두 번 설치하세요. 첫 번째 Helm 차트는 Datadog Cluster Agent와 Linux 노드용 Agent DaemonSet을 배포합니다(`targetSystem: linux` 포함). 두 번째 Helm 차트(`targetSystem: windows` 포함)는 Windows 노드에만 Agent를 배포하고 첫 번째 Helm 차트의 일부로 배포된 기존 Cluster Agent에 연결합니다.
-
-다음 `datadog-values.yaml` 파일을 사용하여 Windows 노드에 배포된 Agent와 Cluster Agent 간의 통신을 구성하세요.
-
-```yaml
-targetSystem: windows
-existingClusterAgent:
-  join: true
-  serviceName: "<EXISTING_DCA_SECRET_NAME>" # from the first Datadog Helm chart
-  tokenSecretName: "<EXISTING_DCA_SERVICE_NAME>" # from the first Datadog Helm chart
-
-# Disable datadogMetrics deployment since it should have been already deployed with the first chart.
-datadog-crds:
-  crds:
-    datadogMetrics: false
-# Disable kube-state-metrics deployment
-datadog:
-  kubeStateMetricsEnabled: false
-```
-
-자세한 내용은 [Windows 컨테이너 문제 해결][2]을 참조하세요.
+자세한 내용은 [Windows 노드가 있는 Kubernetes에 Datadog Agent 설치][2]를 참조하세요.
 
 ## AWS 매니지드 서비스 모니터링 {#monitoring-aws-managed-services}
 
@@ -305,9 +285,9 @@ clusterAgent:
           region_name: us-west-2
 {{< /code-block >}}
 
-## 추가 자료 {#further-reading}
+## Further Reading {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: https://docs.datadoghq.com/ko/agent/configuration/agent-commands/?tab=agentv6v7#agent-information
-[2]: https://docs.datadoghq.com/ko/agent/troubleshooting/windows_containers/#mixed-clusters-linux--windows
+[1]: /ko/agent/configuration/agent-commands/?tab=agentv6v7#agent-information
+[2]: /ko/containers/guide/kubernetes-windows-deployments

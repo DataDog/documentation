@@ -3,20 +3,20 @@ aliases:
 - /ja/tracing/connect_logs_and_traces/opentelemetry
 code_lang: opentelemetry
 code_lang_weight: 80
-description: アプリケーションログと OpenTelemetry トレースを接続して Datadog で関連付ける
+description: アプリケーションログと OpenTelemetry トレースを Datadog で関連付ける
 further_reading:
 - link: /opentelemetry/setup/
   tag: ドキュメント
   text: OpenTelemetry データを Datadog に送信する
 - link: https://opentelemetry.io/docs/collector/
   tag: 外部サイト
-  text: コレクタードキュメント
+  text: コレクターのドキュメント
 - link: https://www.datadoghq.com/blog/opentelemetry-instrumentation/
   tag: ブログ
   text: Datadog と OpenTelemetry のパートナーシップ
 - link: /logs/guide/ease-troubleshooting-with-cross-product-correlation/
   tag: ガイド
-  text: クロスプロダクト相関で容易にトラブルシューティング。
+  text: 製品間の関連付けにより、トラブルシューティングを容易にします。
 title: OpenTelemetry トレースとログの関連付け
 type: multi-code-lang
 ---
@@ -26,26 +26,26 @@ type: multi-code-lang
 
 ## 要件 {#requirements}
 
-開始する前に、[Unified Service Tagging][1] が構成されていることを確認してください。これは、Datadog におけるすべてのデータ関連付けに必要です。
+開始する前に、[統合サービスタグ付け][1] が設定されていることを確認してください。これは、Datadog でのすべてのデータ関連付けに必要です。
 
 ## セットアップ {#setup}
 
-Datadog で OpenTelemetry トレースとログを関連付けるには、以下を行うことが必要です。
+Datadog で OpenTelemetry トレースとログを関連付けるには、次の操作が必要です。
 
-- **トレースコンテキストを挿入する**: アプリケーションのロガーは、アクティブなトレースから `trace_id` および `span_id` でログをエンリッチするように構成する必要があります。推奨アプローチは、OpenTelemetry 対応のロギングライブラリまたはアペンダーを使用することです。これらのツールは、アクティブなトレースコンテキストを自動的にキャプチャし、関連付けの標準的な方法として `trace_id` および `span_id` をログレコードのトップレベルフィールドに埋め込みます。
+- **トレースコンテキストの注入**: アプリケーションのロガーを設定し、アクティブなトレースから `trace_id` と `span_id` をログに追加する必要があります。推奨されるアプローチは、OpenTelemetry対応のロギングライブラリまたはアペンダーを使用することです。これらのツールは、アクティブなトレースコンテキストを自動的に取得し、`trace_id` と `span_id` をログレコードのトップレベルフィールドとして埋め込みます。
 
-- **ログを Datadog に送信する**: トレースコンテキストでエンリッチされたログを収集し、Datadog に送信する必要があります。
+- **ログを Datadog に送信する**: トレースコンテキストを追加したログを収集し、Datadog に送信する必要があります。
 
-### 1. トレースコンテキストをログに挿入する {#1-inject-trace-context-into-your-logs}
+### 1. ログにトレースコンテキストを注入する {#1-inject-trace-context-into-your-logs}
 
-以下の例では、ロギングブリッジまたは自動インスツルメンテーションを使用します。これらのツールは、一般的なロギングライブラリ (`zap`、`Logback`、`Winston` など) からのログをインターセプトし、OpenTelemetry ログデータモデルに変換し、OpenTelemetry SDK に転送します。このプロセスにより、ログはアクティブなトレースコンテキストで自動的にエンリッチされます。
+以下の例では、ロギングブリッジまたは自動インストルメンテーションを使用しています。これらのツールは、一般的なロギングライブラリ (`zap`、`Logback`、`Winston` など) のログをインターセプトし、OpenTelemetry ログデータモデルに変換して、OpenTelemetry SDK に転送します。このプロセスにより、ログはアクティブなトレースコンテキストで自動的に強化されます。
 
-完全な動作アプリケーションについては、[Datadog OpenTelemetry Examples リポジトリ][2]を参照してください。
+完全に動作するアプリケーションについては、[Datadog OpenTelemetry Examples リポジトリ][2]を参照してください。
 
 {{< tabs >}}
 {{% tab "Go" %}}
 
-まず、OpenTelemetry `LoggerProvider` が初期化されていることを確認します。次に、それを使用して `zap` ロガーインスタンスを作成します。
+まず、OpenTelemetry `LoggerProvider` が初期化されていることを確認してください。次に、それを使用して `zap` ロガーインスタンスを作成します: 
 
 ```go
 import "go.opentelemetry.io/contrib/bridges/otelzap"
@@ -60,7 +60,7 @@ logger := zap.New(otelzap.NewCore(
 logger.Info("Processing user request")
 ```
 
-完全なアプリケーションで `LoggerProvider` がどのように構成されているかを確認するには、[サンプルリポジトリの完全な Go サンプル][100]を参照してください。
+完全なアプリケーションで `LoggerProvider` がどのように構成されているかを確認するには、[examples リポジトリの完全な Go の例][100]を参照してください。
 
 [100]: https://github.com/DataDog/opentelemetry-examples/blob/main/apps/rest-services/golang/calendar/main.go
 
@@ -68,7 +68,7 @@ logger.Info("Processing user request")
 
 {{% tab "Java" %}}
 
-Java でトレースコンテキストを挿入するには、OpenTelemetry Logback Appender を使用できます。`io.opentelemetry.instrumentation:opentelemetry-logback-appender-1.0` 依存関係をプロジェクトに追加し、`logback.xml` で構成します。
+Java でトレースコンテキストを注入するには、OpenTelemetry Logback Appender を使用できます。`io.opentelemetry.instrumentation:opentelemetry-logback-appender-1.0` の依存関係をプロジェクトに追加し、`logback.xml` で構成します: 
 
 ```xml
 <configuration>
@@ -83,7 +83,7 @@ Java でトレースコンテキストを挿入するには、OpenTelemetry Logb
 </configuration>
 ```
 
-完全な動作構成例については、[サンプルリポジトリの完全な Java サンプル][200]を参照してください。
+完全に動作する構成例については、[examples リポジトリの完全な Java の例][200]を参照してください。
 
 [200]: https://github.com/DataDog/opentelemetry-examples/blob/main/apps/rest-services/java/calendar/src/main/resources/logback.xml
 
@@ -91,13 +91,13 @@ Java でトレースコンテキストを挿入するには、OpenTelemetry Logb
 
 {{% tab "Node.js" %}}
 
-Node.js の場合は、`@opentelemetry/instrumentation-winston` パッケージと [Winston][300] を使用して、トレースコンテキストをログに自動的に挿入します。必要なパッケージをインストールします。
+Node.js の場合は、`@opentelemetry/instrumentation-winston` パッケージと [Winston][300] を使用して、ログにトレースコンテキストを自動的に注入します。必要なパッケージをインストールします: 
 
 ```shell
 npm install winston @opentelemetry/instrumentation-winston
 ```
 
-次に、OpenTelemetry SDK のセットアップの一部として Winston インスツルメンテーションを登録します。
+次に、OpenTelemetry SDK のセットアップの一部として Winston インストルメンテーションを登録します: 
 
 ```javascript
 const { WinstonInstrumentation } = require('@opentelemetry/instrumentation-winston');
@@ -112,7 +112,7 @@ const sdk = new NodeSDK({
 sdk.start();
 ```
 
-インスツルメンテーションを登録すると、アクティブなトレース内でログが出力される際に、`trace_id`、`span_id`、`trace_flags` フィールドが Winston ロガーに自動的に含まれます。
+インストルメンテーションが登録されると、アクティブなトレース内でログが出力される際、どの Winston ロガーでも `trace_id`、`span_id`、`trace_flags` フィールドが自動的に含まれます: 
 
 ```javascript
 const winston = require('winston');
@@ -127,7 +127,7 @@ const logger = winston.createLogger({
 logger.info('Processing user request');
 ```
 
-[Pino][301] でも、`@opentelemetry/instrumentation-pino` パッケージを使用して同じアプローチが可能です。
+[Pino][301] でも、`@opentelemetry/instrumentation-pino` パッケージを使用して同じ方法を適用できます。
 
 [300]: https://github.com/winstonjs/winston
 [301]: https://github.com/pinojs/pino
@@ -137,15 +137,15 @@ logger.info('Processing user request');
 
 ### 2. ログパイプラインを選択する {#2-choose-your-log-pipeline}
 
-ログにトレースコンテキストがインスツルメントされたら、それらを Datadog に送信する必要があります。最もシンプルなアプローチは、OTLP を使用してアプリケーションから OpenTelemetry Collector に直接送信することです。ただし、ファイルからログをスクレイプしたり、Datadog Agent を使用してログを収集したりすることも可能です。
+ログにトレースコンテキストが組み込まれたら、それらを Datadog に送信する必要があります。最も簡単な方法は、OTLP を使用してアプリケーションから OpenTelemetry Collector に直接送信することです。ただし、ファイルからログを収集したり、Datadog Agent を使用してログを収集したりすることもできます。
 
 #### OTLP を使用してログを送信する {#send-logs-using-otlp}
 
-これが最もシンプルで直接的な方法です。アプリケーションから OTLP エンドポイントに直接ログを送信することで、ローカルファイルへの書き込みやパースといった複雑な処理を回避できます。
+これが最も単純で直接的な方法です。アプリケーションはログを OTLP エンドポイントに直接送信するため、ローカルファイルへの書き込みや解析の複雑さを回避できます。
 
 OpenTelemetry Collector と Datadog Agent はどちらも OTLP ログを受信できます。
 
-1. **OTLP を使用してログをエクスポートするようにアプリケーションを構成する**: OpenTelemetry SDK のセットアップで、`LogRecordProcessor` を構成して `OTLPLogExporter` を使用します。次の例は、Python でこれを行う方法を示しています。
+1. **OTLP を使用してログをエクスポートするようにアプリケーションを設定する**: OpenTelemetry SDK のセットアップで、`LogRecordProcessor` が `OTLPLogExporter` を使用するように設定します。Python でこれを行う方法を次の例に示します: 
    ```python
    # In your OTel SDK setup for Python
    import logging
@@ -165,7 +165,7 @@ OpenTelemetry Collector と Datadog Agent はどちらも OTLP ログを受信�
    handler = LoggingHandler(logger_provider=log_provider)
    logging.getLogger().addHandler(handler)
    ```
-2. **Collector を構成して OTLP ログを受信およびエクスポートする**: Collector の `config.yaml` で、`otlp` レシーバーを有効にし、それを `logs` パイプラインに追加します。[OpenTelemetry Collector をセットアップする][7]から OTLP HTTP エクスポーター構成を使用します。
+2. **OTLP ログを受信してエクスポートするように Collector を設定する**: Collector の `config.yaml` で、`otlp` レシーバーを有効にし、`logs` パイプラインに追加します。[OpenTelemetry Collector のセットアップ][7]の OTLP HTTP エクスポーター設定を使用します: 
    ```yaml
    receivers:
      otlp:
@@ -191,20 +191,20 @@ OpenTelemetry Collector と Datadog Agent はどちらも OTLP ログを受信�
          exporters: [otlp_http]
    ```
    
-#### ファイルからログをスクレイプする {#scrape-logs-from-files}
+#### ファイルからログをスクレイピングする{#scrape-logs-from-files}
 
 このアプローチは、コンプライアンスやその他のツールのためにローカルログファイルを保持する必要がある場合に役立ちます。
 
-Datadog がログとトレースを関連付けるには、ログファイルに正しい形式の特定のフィールドが含まれている必要があります。
-- `trace_id`: トレースの ID。32 文字の小文字の 16 進文字列でなければなりません。
-- `span_id`: スパンの ID。16 文字の小文字の 16 進文字列でなければなりません。
+Datadogがログとトレースを関連付けるには、ログファイルに正しくフォーマットされた特定のフィールドが含まれている必要があります。
+- `trace_id`: トレースの ID。32 文字の小文字の 16 進文字列である必要があります。
+- `span_id`: スパンの ID。16 文字の小文字の 16 進文字列である必要があります。
 
-OpenTelemetry SDK は通常、これらを整数やバイト配列などの生の形式で提供するため、16 進文字列に変換する際は <code>0x</code> プレフィックスを使用しないでください。
+OpenTelemetry SDK は通常、これらを整数やバイト配列などの生の形式で提供するため、16 進文字列に変換する必要があり、その際、 <code>0x</code> プレフィックスは付けないでください。
 
-##### JSON ログ {#json-logs}
+##### JSONログ{#json-logs}
 
-1. **アプリケーションを構成して JSON ログを出力する**: 標準ロギングライブラリを使用して、ログを JSON としてファイルまたは `stdout` に書き込みます。以下の Python の例では、標準 `logging` ライブラリを使用しています。
-2. **トレースコンテキストを手動で挿入する**: アプリケーションコード内で、現在のスパンコンテキストを取得し、`trace_id` および `span_id` をログレコードに追加します。以下の Python の例は、これを自動的に行うためのカスタム `logging.Filter` を作成する方法を示しています。
+1. **アプリケーションが JSON ログを出力するように設定する**: 標準のロギングライブラリを使用して、ログを JSON 形式でファイルまたは `stdout` に書き込みます。以下の Python の例では、標準の `logging` ライブラリを使用しています。
+2. **トレースコンテキストを手動で注入する**: アプリケーションコード内で現在のスパンコンテキストを取得し、`trace_id` と `span_id` をログレコードに追加します。以下の Python の例は、これを自動的に行うためのカスタム `logging.Filter` を作成する方法を示しています: 
 
    ```python
    import logging
@@ -240,7 +240,7 @@ OpenTelemetry SDK は通常、これらを整数やバイト配列などの生�
    logger.info("Processing user request with trace context.")
    ```
 
-3. **Collector を構成してログファイルをスクレイプする**: Collector の `config.yaml` で、`filelog` レシーバーを有効にします。それを構成してログファイルを検出し、JSON としてパースします。
+3. **ログファイルを収集するように Collector を設定する**: Collector の `config.yaml` で、`filelog` レシーバーを有効にします。ログファイルを見つけて JSON として解析するように設定します。
    ```yaml
    receivers:
      filelog:
@@ -256,11 +256,11 @@ OpenTelemetry SDK は通常、これらを整数やバイト配列などの生�
    # ... your logs pipeline ...
    ```
 
-##### JSON 以外のログ {#non-json-logs}
+##### 非 JSON ログ {#non-json-logs}
 
-アプリケーションが JSON ではなくプレーンテキストや key-value 形式でログを出力する場合でも、トレースと関連付けることができます。トレースコンテキストをログ文字列に手動で挿入し、`regex_parser` を使用してそれを抽出するように Collector を構成する必要があります。
+アプリケーションが JSON ではなくプレーンテキストやキーと値の形式でログを出力する場合でも、それらをトレースと関連付けることができます。ログ文字列にトレースコンテキストを手動で挿入し、`regex_parser`を使用してそれを抽出するようにコレクターを設定する必要があります。
 
-以下の Node.js の例では、Winston とカスタムフォーマッターを使用して `trace_id` および `span_id` をプレーンテキストのログ行に挿入しています。
+以下の Node.js の例では、Winston とカスタムフォーマッターを使用して、プレーンテキストのログ行に `trace_id` と `span_id` を挿入しています: 
 
 ```javascript
 const { trace, context } = require('@opentelemetry/api');
@@ -295,7 +295,7 @@ const logger = winston.createLogger({
 logger.info('Processing request');
 ```
 
-その後、プレーンテキストのログ行からトレースコンテキストを抽出するため、`regex_parser` を使用して Collector の `filelog` レシーバーを構成します。
+次に、Collector の `filelog` レシーバーに `regex_parser` を設定し、プレーンテキストのログ行からトレースコンテキストを抽出します: 
 
 ```yaml
 receivers:
@@ -317,44 +317,44 @@ receivers:
 # ... your logs pipeline ...
 ```
 
-このアプローチは、どのようなロギングライブラリや言語でも機能します。主な要件は以下のとおりです。
-- `trace_id` および `span_id` をログ出力の解析可能なフィールドとして含めます。
-- Collector の `regex_parser` をログ形式に合わせて構成し、トレースコンテキストフィールドを抽出します。
+このアプローチは、どのログライブラリや言語でも機能します。主な要件は以下の通りです。
+- `trace_id` と `span_id` を、ログ出力に解析可能なフィールドとして含めます。
+- Collector の `regex_parser` をログ形式に合わせて設定し、トレースコンテキストフィールドを抽出します。
 
 #### Datadog Agent を使用してログを収集する {#collect-logs-using-the-datadog-agent}
 
-Datadog Agent で直接ログを収集する場合 (OpenTelemetry Collector から送信しない場合)、トレース ID がログに存在することを確認する必要があります。
+Datadog Agent を使用して直接ログを収集する場合 (OpenTelemetry Collector を経由させない場合)、ログにトレース ID が含まれていることを確認する必要があります。
 
-- **トレース ID 形式**: Datadog は、Datadog SDK で使用される `dd.trace_id` および `dd.span_id` の規則と、OpenTelemetry 標準の `trace_id` および `span_id` を自動的に検出します。標準的な方法の詳細については、[OpenTelemetry 互換性ドキュメント][6]を参照してください。
+- **トレース ID 形式**: Datadog は、Datadog SDK で使用される `dd.trace_id` および `dd.span_id` の規則と、OpenTelemetry 標準の `trace_id` および `span_id` を自動的に検出します。標準の詳細については、[OpenTelemetry互換性ドキュメント][6]を参照してください。
 
-<div class="alert alert-info">ロギングインスツルメンテーションでトレース/スパン ID に異なる属性名を使用する場合は、その属性が <a href="/logs/log_configuration/pipelines/?tab=traceid#preprocessing">JSON ログの事前処理</a>設定に追加され、有効なトレース ID として認識されるようにする必要があります。</div>
+<div class="alert alert-info">ログのインスツルメンテーションでトレース ID/スパン ID に異なる属性名を使用している場合は、その属性を [<a href="/logs/log_configuration/pipelines/?tab=traceid#preprocessing">Preprocessing for JSON logs</a>](JSON ログの前処理) 設定に追加し、有効な Trace ID として認識されるようにする必要があります。</div>
 
-- **属性マッピング**: Datadog Agent は、OTel リソース属性 (例: `service.name`) を Datadog の標準タグに自動的に変換しません。Unified Service Tagging を維持するために、ログ処理パイプラインでこれらの属性を手動で再マッピングしなければならない場合があります。
+- **属性マッピング**: Datadog Agent は、OTel(OpenTelemetry) のリソース属性(例: `service.name`)を Datadog の標準タグに自動的に変換しません。統合サービスタグ付けを維持するために、ログ処理パイプラインでこれらの属性を手動で再マッピングする必要がある場合があります。
 
-## Datadog で相関データを確認する {#view-correlated-data-in-datadog}
+## Datadog で相関データを確認{#view-correlated-data-in-datadog}
 
-アプリケーションがトレースを送信するようになった後、Datadog でトレース間を移動できます。
+アプリケーションがトレースを送信し始めたら、Datadog でトレース間を行き来できます。
 
-### トレースからログへ {#from-a-trace-to-logs}
+### トレースからログへ{#from-a-trace-to-logs}
 
 1. [{{< ui >}}APM{{< /ui >}} > {{< ui >}}Traces{{< /ui >}}][3] に移動します。
-2. インスツルメントされたサービスのトレースを検索してクリックします。
-3. 詳細を表示するには、フレームグラフ内の任意のスパンを選択します。
-4. {{< ui >}}Logs{{< /ui >}} タブをクリックします。
+2. 計装したサービスのトレースを見つけてクリックします。
+3. フレームチャートで任意のスパンを選択し、詳細を表示します。
+4. [{{< ui >}}Logs{{< /ui >}}] タブをクリックします。
 
 ここでは、その特定のスパンの実行中に生成されたすべてのログを確認できます。
 
-### ログからトレースへ {#from-a-log-to-a-trace}
+### ログからトレースへ{#from-a-log-to-a-trace}
 
 1. [{{< ui >}}Logs{{< /ui >}} > {{< ui >}}Explorer{{< /ui >}}][4] に移動します。
-2. インスツルメントされたサービスからログエントリを検索してクリックします。
-3. {{< ui >}}Trace{{< /ui >}} タブをクリックします。
+2. 計装したサービスのログエントリを見つけてクリックします。
+3. [{{< ui >}}Trace{{< /ui >}}] タブをクリックします。
 
-ここでは、ログを生成したスパンを含む、関連付けられたトレースのフレームグラフを確認できます。
+ここでは、ログを生成したスパンを含む、関連するトレースのフレームチャートを確認できます。
 
-{{< ui >}}View Trace in APM{{< /ui >}} をクリックすると、そのログイベントに関連付けられた APM トレース全体に直接移動して、リクエスト全体のコンテキストを確認できます。
+[{{< ui >}}View Trace in APM{{< /ui >}}] をクリックすると、そのログイベントに関連付けられた完全な APM(アプリケーションパフォーマンスモニタリング) トレースに直接移動し、リクエスト全体のコンテキストを確認できます。
 
-## 参考資料 {#further-reading}
+## 関連資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
