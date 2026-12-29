@@ -274,6 +274,7 @@ If an active or in-flight experiment references a metric or source, the plan sho
 
 The following workflow runs `plan` on pull requests and `execute` after changes merge to `main`:
 
+{{% collapse-content title="Example GitHub Actions workflow" level="p" expanded=false %}}
 ```yaml
 name: Sync Datadog experiment metrics
 
@@ -320,6 +321,7 @@ jobs:
           DD_APP_KEY: ${{ secrets.DD_APP_KEY }}
         run: metric-sync execute ./metrics --idempotency-key "example-checkout-execute-${GITHUB_RUN_ID}"
 ```
+{{% /collapse-content %}}
 
 Store your Datadog API and application keys as GitHub Actions secrets. If your organization uses a Datadog site other than `datadoghq.com`, add `DD_SITE` to the workflow environment.
 
@@ -656,6 +658,7 @@ This example includes events where country is US and platform is web. It uses th
 
 For alternatives (OR), use nested groups. Conditions inside each group use AND; separate groups use OR:
 
+{{% collapse-content title="Example OR filter groups" level="p" expanded=false %}}
 ```yaml
 property_filters:
   -
@@ -682,7 +685,10 @@ property_filters:
       values: [mobile]
 ```
 
-This example includes events where country is US and platform is web, or country is CA and platform is mobile. Each group must contain at least one condition. Do not mix individual filters and groups in the same list.
+This example includes events where country is US and platform is web, or country is CA and platform is mobile.
+{{% /collapse-content %}}
+
+Each group must contain at least one condition. Do not mix individual filters and groups in the same list.
 
 Use `operation` in new YAML. The previous `operator` field remains an alias, but the CLI rejects a filter that sets both. Requests always use `operation`. Filter values retain their text, including numeric-looking values such as `001`. Quote values when you need other YAML tools to preserve them as strings. YAML anchors and aliases are optional and work within a single document.
 
@@ -696,6 +702,7 @@ Set `property_breakouts` directly on a metric to select properties and values fo
 
 Define the property on the warehouse metric source, then reference it from the metric:
 
+{{% collapse-content title="Example breakout configuration" level="p" expanded=false %}}
 ```yaml
 warehouse_metric_sources:
   - sync_id: checkout_events
@@ -723,7 +730,10 @@ metrics:
         measure_sync_id: revenue
 ```
 
-This example shows only the property and metric settings. When you submit the configuration, keep the complete source definition and all other objects managed by the sync tag.
+This example shows only the property and metric settings.
+{{% /collapse-content %}}
+
+When you submit the configuration, keep the complete source definition and all other objects managed by the sync tag.
 
 | <span style="display:inline-block; min-width:280px">Field</span> | Required | Description |
 | ----- | -------- | ----------- |
