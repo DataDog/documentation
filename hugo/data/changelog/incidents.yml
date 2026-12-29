@@ -279,3 +279,9 @@ entries:
       - ListIncidentTransitionForms
       - UpdateIncidentTransitionForm
     title: Document the incident transition forms endpoints
+  - change_type: added
+    date: '2026-12-29'
+    link: https://github.com/DataDog/documentation/pull/43399
+    operations:
+      - ImportIncidentUserDefinedFieldValues
+    title: Document the incident user-defined field values import endpoint
