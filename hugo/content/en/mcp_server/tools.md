@@ -327,7 +327,7 @@ Replaces the definition of one widget in a notebook and leaves the rest of the n
 ### `list_datadog_skills`
 *Toolsets: **core**, **skills***\
 *Permissions Required: None for Datadog-provided skills. `MCP Read` for skills from your organization's Skills Library.*\
-Lists the skills available to your agent. Skills are guides that give agents task-specific knowledge, such as query syntax, attribute names, and common pitfalls. Results include skills provided by Datadog and skills enabled for you in the [Skills Library][157]. Skills Library skills have names that start with `skills-library/`. Optionally, filter with a fuzzy search query or include a one-line description of each skill.
+Lists the skills available to your agent. Skills are guides that give agents task-specific knowledge, such as query syntax, attribute names, and common pitfalls. Results include skills provided by Datadog and skills enabled for you in the [Skills Library][157]. Skills Library skills are listed as `skills-library/<SLUG>`, where `<SLUG>` is the skill's slug. Optionally, filter with a fuzzy search query or include a one-line description of each skill.
 
 - What Datadog skills are available for investigating slow traces?
 - List my Skills Library skills with their descriptions.
