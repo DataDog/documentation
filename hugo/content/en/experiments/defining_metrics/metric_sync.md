@@ -24,7 +24,7 @@ Use Metric Sync when you want to:
 - Apply metric changes from CI after they are approved.
 - Mark synced metrics as certified by default for experiment decision-making.
 
-Metric Sync uses a plan-and-apply workflow: `plan` previews changes, and `execute` applies them. Metric Sync manages warehouse metric sources and metrics. It does not manage warehouse assignment (exposure) sources; manage those in Datadog.
+Metric Sync manages warehouse metric sources and metrics. To sync a change, run `plan` to preview it, then run `execute` to apply it. Metric Sync doesn't manage warehouse assignment (exposure) sources; manage those in Datadog.
 
 ## Prerequisites
 
