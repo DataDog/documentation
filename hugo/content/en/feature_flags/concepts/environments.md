@@ -26,6 +26,8 @@ Manage environments from **Feature Flags > Settings > Environments**:
 
 {{< img src="feature_flags/concepts/environments-list-2.png" alt="Environments list in Feature Flags settings." style="width:100%;" >}}
 
+To manage environments as code, see [Manage Feature Flag Environments with Terraform][5].
+
 ### Add an environment
 
 1. Navigate to [**Feature Flags > Settings > Environments**][1].
@@ -118,3 +120,4 @@ These settings apply to all server SDKs. PHP also requires explicit source selec
 [2]: /feature_flags/concepts/permissions/#environment-permissions
 [3]: /feature_flags/concepts/subject_authorization/
 [4]: /feature_flags/concepts/subject_authorization/#enable-authorization-through-the-api
+[5]: /feature_flags/guide/manage_environments_with_terraform/

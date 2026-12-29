@@ -5,6 +5,9 @@ further_reading:
 - link: "https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/feature_flag"
   tag: "External Site"
   text: "datadog_feature_flag resource reference"
+- link: "/feature_flags/guide/manage_environments_with_terraform/"
+  tag: "Guide"
+  text: "Manage Feature Flag Environments with Terraform"
 - link: "/getting_started/integrations/terraform/"
   tag: "Documentation"
   text: "Getting Started with Terraform"
@@ -34,7 +37,7 @@ The `datadog_feature_flag` resource manages the definition of a flag: its key, n
 
 You can automate some of these tasks with the [Feature Flags API][12] or the [Feature Flags MCP Server][13].
 
-To manage the environments themselves, use the [`datadog_feature_flag_environment`][6] resource.
+To define the environments themselves as code, see [Manage Feature Flag Environments with Terraform][6].
 
 ## Prerequisites
 
@@ -287,7 +290,7 @@ If someone archives the flag outside Terraform, Terraform does not unarchive it.
 [3]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/data-sources/feature_flag
 [4]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/data-sources/feature_flags
 [5]: /feature_flags/concepts/distribution_channels/
-[6]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/feature_flag_environment
+[6]: /feature_flags/guide/manage_environments_with_terraform/
 [7]: /integrations/terraform/
 [8]: /feature_flags/concepts/permissions/#organization-level-permissions
 [9]: /feature_flags/concepts/permissions/#required-environment-access

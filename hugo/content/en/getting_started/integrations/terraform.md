@@ -44,7 +44,7 @@ To further analyze or display your data for an audience, create [Datadog dashboa
 
 ### Feature flags
 
-See the [Manage Feature Flags with Terraform guide][32] for instructions on creating, updating, and importing feature flags with Terraform.
+See the [Manage Feature Flags with Terraform guide][32] for instructions on creating, updating, and importing feature flags with Terraform. To manage the environments that flags run in, see [Manage Feature Flag Environments with Terraform][33].
 
 ### Synthetic tests
 
@@ -91,3 +91,4 @@ Follow the [Terraform Datadog Provider][28] tutorial for a detailed walk-through
 [30]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/webhook
 [31]: /synthetics/
 [32]: /feature_flags/guide/manage_flags_with_terraform/
+[33]: /feature_flags/guide/manage_environments_with_terraform/
