@@ -2,9 +2,9 @@
 title: User Provisioning with SCIM
 description: Automate user provisioning and deprovisioning in Datadog using SCIM integration with Microsoft Entra ID and Okta identity providers.
 further_reading:
-    - link: '/account_management/scim/azure/'
+    - link: '/account_management/scim/entra/'
       tag: 'Documentation'
-      text: 'Configure SCIM with Azure Active Directory'
+      text: 'Configure SCIM with Microsoft Entra ID'
     - link: 'account_management/scim/okta'
       tag: 'Documentation'
       text: 'Configure SCIM with Okta'
@@ -67,7 +67,7 @@ The service account requires at minimum the `user_access_invite` and `user_acces
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /account_management/scim/#email-verification
-[2]: /account_management/scim/azure
+[2]: /account_management/scim/entra
 [3]: /account_management/scim/okta
 [4]: /account_management/scim/#using-a-service-account-with-scim
 [5]: /account_management/api-app-keys

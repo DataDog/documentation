@@ -20,7 +20,7 @@ cascade:
 
 ## Communication and security
 
-* [How do I configure Azure AD as a SAML IdP?][9]
+* [How do I configure Microsoft Entra ID as a SAML IdP?][9]
 * [Why are users being added as "none none"?][10]
 * [How do I configure NoPassword as a SAML IdP?][11]
 * [Legacy Okta SAML IdP configuration][12]
@@ -37,7 +37,7 @@ cascade:
 [6]: /account_management/faq/how-do-i-add-new-users-to-sub-organizations/
 [7]: /account_management/faq/as-a-parent-account-admin-how-do-i-create-new-sub-organizations/
 [8]: /account_management/faq/do-you-support-custom-domains-for-each-of-my-sub-organizations/
-[9]: /account_management/faq/how-do-i-configure-azure-ad-as-a-saml-idp/
+[9]: /account_management/saml/entra/
 [10]: /account_management/faq/why-are-users-being-added-as-none-none/
 [11]: /account_management/faq/how-do-i-configure-nopassword-as-a-saml-idp/
 [12]: /account_management/faq/okta/
