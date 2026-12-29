@@ -143,10 +143,7 @@ Each policy sets a default behavior for non-MCP tool calls in its scope. Individ
 
 Tools with their own behavior appear in the {{< ui >}}Individual policies{{< /ui >}} table. To give a tool its own behavior, see the [Set behavior for specific tools](#set-behavior-for-specific-tools) section.
 
-AI Guard still records non-MCP tool calls set to {{< ui >}}Pass{{< /ui >}} or {{< ui >}}Block{{< /ui >}} on AI Guard spans.
-
-- Spans for tool calls set to {{< ui >}}Block{{< /ui >}} have the `tool-blocked` attack category and the `reason` field `Blocked by tool policy`.
-- Spans for tool calls set to {{< ui >}}Pass{{< /ui >}} have the `tool-allowed` attack category and the `reason` field `Allowed by tool policy`.
+When a non-MCP tool policy determines the action, AI Guard sets a tag on the evaluation span. For {{< ui >}}Pass{{< /ui >}}, the tag is `ai_guard.policy.tool_allowed:true`. For {{< ui >}}Block{{< /ui >}}, the tag is `ai_guard.policy.tool_blocked:true`.
 
 ### MCP policies
 
@@ -160,9 +157,18 @@ Enter the same server details that the integration or application sends to AI Gu
 - {{< ui >}}stdio{{< /ui >}}: In {{< ui >}}Command{{< /ui >}}, enter the program name. In {{< ui >}}Arguments{{< /ui >}}, enter the package, module, or script that the command runs, one per line. For the supported launch patterns, see [Local server details][13].
 - {{< ui >}}In-process{{< /ui >}} or {{< ui >}}Unknown{{< /ui >}}: In {{< ui >}}Name{{< /ui >}}, enter the configured name of the server.
 
-AI Guard selects the most specific matching server policy and tool policy, based on the rules in the [Policy scope and inheritance](#policy-scope-and-inheritance) section. If a server policy and a policy for a tool on that server both match, AI Guard applies the stricter behavior. From least to most strict, the behaviors are {{< ui >}}Pass{{< /ui >}}, {{< ui >}}Evaluate{{< /ui >}}, and {{< ui >}}Block{{< /ui >}}. MCP tool calls default to {{< ui >}}Evaluate{{< /ui >}} when no MCP policy matches, including when the server details are insufficient for policy matching.
+AI Guard selects the most specific matching server policy and tool policy, based on the rules in the [Policy scope and inheritance](#policy-scope-and-inheritance) section. In a custom policy, turning on {{< ui >}}Overridden{{< /ui >}} lets you set MCP policies for that scope. Servers and tools without a policy in that scope continue to inherit from broader scopes.
+
+If a server policy and a policy for a tool on that server both match, AI Guard applies the stricter behavior. From least to most strict, the behaviors are {{< ui >}}Pass{{< /ui >}}, {{< ui >}}Evaluate{{< /ui >}}, and {{< ui >}}Block{{< /ui >}}. MCP tool calls default to {{< ui >}}Evaluate{{< /ui >}} when no MCP policy matches, including when the server details are insufficient for policy matching.
 
 An MCP client can expose a tool to the model under a different name. When you set a behavior for an individual tool, use the name that the MCP server gives the tool. For example, set the server at `https://mcp.example.com/mcp` to {{< ui >}}Evaluate{{< /ui >}} and the `search` tool on that server to {{< ui >}}Block{{< /ui >}}. AI Guard returns `DENY` for `search` even when the model calls the tool `docs_search`. Whether a `DENY` stops the request depends on the enforcement mode. See the [Enforcement mode](#enforcement-mode) section.
+
+When an MCP policy determines a {{< ui >}}Pass{{< /ui >}} or {{< ui >}}Block{{< /ui >}} action, AI Guard tags the evaluation span.
+
+| Policy | Pass tag | Block tag |
+| --- | --- | --- |
+| MCP server | `ai_guard.policy.mcp_allowed:true` | `ai_guard.policy.mcp_blocked:true` |
+| Individual MCP tool | `ai_guard.policy.mcp_tool_allowed:true` | `ai_guard.policy.mcp_tool_blocked:true` |
 
 If your application [checks MCP server connections with the SDK][14], AI Guard applies the server policy to the connection check. A server policy set to {{< ui >}}Block{{< /ui >}} returns `DENY` for the connection. Policies for individual tools on the server apply during tool call evaluation.
 
@@ -207,13 +213,15 @@ For details about tool behavior, see the [Tools policies](#tools-policies) secti
 1. Under {{< ui >}}Behavior{{< /ui >}}, select {{< ui >}}Evaluate{{< /ui >}}, {{< ui >}}Pass{{< /ui >}}, or {{< ui >}}Block{{< /ui >}}, then click {{< ui >}}Add{{< /ui >}}.
 1. Save the policy.
 
-### Set behavior for MCP servers
+### Set behavior for MCP servers and tools
 
-Set a behavior for every tool on an MCP server. For details, see [MCP policies](#mcp-policies).
+Set a behavior for every tool on an MCP server or for specific tools on that server. For details, see [MCP policies](#mcp-policies).
 
 1. In the policy editor, under {{< ui >}}MCP policies{{< /ui >}}, click {{< ui >}}Add{{< /ui >}}.
-1. In {{< ui >}}Add MCP policy{{< /ui >}}, select {{< ui >}}MCP server{{< /ui >}}.
-1. Select a {{< ui >}}Transport{{< /ui >}} and enter the server details described in the [MCP policies](#mcp-policies) section.
+1. In {{< ui >}}Add MCP policy{{< /ui >}}, select the target for the policy.
+   - For a whole server, select {{< ui >}}MCP server{{< /ui >}}. Select a {{< ui >}}Transport{{< /ui >}} and enter the [server details](#mcp-policies).
+   - For specific tools, select {{< ui >}}Tools in a server{{< /ui >}}, then select a {{< ui >}}Server{{< /ui >}}. The list includes servers already added and servers AI Guard has seen in traffic. If the server is missing, add it with {{< ui >}}MCP server{{< /ui >}}.
+     If the editor asks for details, confirm the transport and enter the [server details](#mcp-policies). In {{< ui >}}Tools{{< /ui >}}, type each tool's original name or select a name already listed.
 1. Under {{< ui >}}Behavior{{< /ui >}}, select {{< ui >}}Evaluate{{< /ui >}}, {{< ui >}}Pass{{< /ui >}}, or {{< ui >}}Block{{< /ui >}}, then click {{< ui >}}Add{{< /ui >}}.
 1. Save the policy.
 
