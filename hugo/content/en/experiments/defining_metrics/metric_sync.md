@@ -80,15 +80,16 @@ export DD_SITE={{< region-param key="dd_site" >}}
 
 ## Create a metric definition
 
-Create one or more YAML files in a dedicated directory in your repository. The CLI accepts a file, multiple files, a directory, or multiple directories. When you pass a directory, the CLI recursively discovers `.yaml` and `.yml` files, except in hidden subdirectories. Use one YAML document per file. The CLI rejects additional documents in the same file, including an empty document after a `---` separator. Put additional definitions in separate files and submit the directory together.
+Create your YAML files in a dedicated directory in your repository. You can pass the CLI one or more files or directories. In a directory, the CLI finds `.yaml` and `.yml` files recursively and skips hidden subdirectories.
 
-The following example defines one warehouse metric source and one metric with `metric_type: simple`. The metric includes events from the US and CA. Before using the example:
+Put one YAML document in each file. The CLI rejects a file with more than one document, including an empty document after a `---` separator.
 
-- Replace the SQL query with a query for your warehouse. Return every column used by a timestamp, subject mapping, measure, or property.
-- Match the YAML column names to the names returned by the query, including letter case.
-- Replace `User` with an existing Datadog subject type name. Metric Sync does not create the subject type.
-- Choose a stable `sync_tag` for this set of definitions and replace `reference_url` with your repository URL.
-- If the organization has more than one warehouse connection, set `warehouse_connection_id`. See the [Top-level fields](#top-level-fields) section.
+The following example defines one source and one `simple` metric that includes events from the US and CA. Before you use it:
+
+- Replace the SQL query with one for your warehouse. The query must return every column that the YAML references, with matching names and letter case.
+- Replace `User` with an existing subject type. Metric Sync does not create subject types.
+- Choose a stable `sync_tag`, and set `reference_url` to your repository URL.
+- If your organization has more than one warehouse connection, set `warehouse_connection_id`. See the [Top-level fields](#top-level-fields) section.
 
 ```yaml
 schema_version: 1
@@ -322,7 +323,7 @@ Adoption applies the YAML definition and assigns sync ownership to the existing 
 
 Adoption keeps the existing source and metric UUIDs, but applies every setting in the YAML, including `options.is_certified` (default `true`), even when the metric calculation is unchanged. Set this option explicitly. One value applies to every source and metric in the submission, so you cannot set a different certification state for each object.
 
-Adoption does not recompute existing experiment results. Review all definition settings before adopting objects used by running experiments. After execution, check the object IDs, settings, and certification in Datadog. After adoption, changing only `options.is_certified` does not update certification on an otherwise unchanged source or metric. Check certification in Datadog.
+Adoption does not recompute existing experiment results. Review all definition settings before adopting objects used by running experiments. After execution, check the object IDs, settings, and certification in Datadog. After adoption, changing only `options.is_certified` does not update certification on an otherwise unchanged source or metric.
 
 ### Top-level fields
 
@@ -340,9 +341,9 @@ Adoption does not recompute existing experiment results. Review all definition s
 
 | <span style="display:inline-block; min-width:280px">Field</span> | Default | Description |
 | ----- | ------- | ----------- |
-| `is_certified` | `true` | Marks synced metrics as certified. Because this option defaults to `true`, syncing metrics requires the Product Analytics Certified Metrics Write permission unless you set it to `false`. |
+| `is_certified` | `true` | Marks synced metrics as certified. Requires Product Analytics Certified Metrics Write. See the [Permissions for plans and execution][7] section. |
 | `upgrade_mode` | `none` | Use `by_id` with an object's `existing_id` to adopt it into sync ownership. The CLI does not support adoption by name. |
-| `force_delete` | `false` | Allows deletion despite references from active or in-flight experiments. Sources referenced by metrics outside this sync tag remain blocked. Ordinary deletions of unreferenced objects do not require this option. |
+| `force_delete` | `false` | Allows deletion despite references from active or in-flight experiments. Ordinary deletions do not require this option. See the [Delete objects used by experiments](#delete-objects-used-by-experiments) section. |
 
 ### Warehouse metric sources
 
@@ -441,21 +442,21 @@ Omitting `winsorization_strategy` applies the default, including when you update
 
 ### Supported operations
 
-`simple_metric_aggregation` supports all of the following operations. Ratio components support every operation except `average`. Percentile metrics use `percentile` instead of `operation`.
+<div class="alert alert-info"><code>simple_metric_aggregation</code> supports all of the following operations. Ratio components support every operation except <code>average</code>. Percentile metrics use <code>percentile</code> instead of <code>operation</code>.</div>
 
-| <span style="display:inline-block; min-width:280px">Operation</span> | What it calculates for each subject | Measure selector |
-| --------- | ----------------------------------- | ---------------- |
-| `count` | Number of rows returned by the source. | `kind: each_record` |
-| `sum` | Sum of a measure. | `measure_sync_id` |
-| `average` | Average of a measure. | `measure_sync_id` |
-| `countDistinctValue` | Number of distinct values of a measure or subject column. To count unique subjects, such as converted users, select `subject_type_name`. | `measure_sync_id` or `subject_type_name` |
-| `firstValue` | First value of a numeric measure. | `measure_sync_id` for an `INTEGER` or `FLOAT` column |
-| `lastValue` | Last value of a numeric measure. | `measure_sync_id` for an `INTEGER` or `FLOAT` column |
-| `threshold` | Whether the subject's count or sum crosses a breach value. See the [Threshold metrics](#threshold-metrics) section. | With `threshold_aggregation_type: sum`, `measure_sync_id` for an `INTEGER` or `FLOAT` column. With `count`, any selector. |
+| <span style="display:inline-block; min-width:180px">Operation</span> | What it calculates for each subject | Measure selector | Checked by `plan` |
+| --------- | ----------------------------------- | ---------------- | ----------------- |
+| `count` | Number of rows returned by the source. | `kind: each_record` | {{< X >}} |
+| `sum` | Sum of a measure. | `measure_sync_id` | {{< X >}} |
+| `average` | Average of a measure. | `measure_sync_id` | {{< X >}} |
+| `countDistinctValue` | Number of distinct values of a measure or subject column. To count unique subjects, such as converted users, select `subject_type_name`. | `measure_sync_id` or `subject_type_name` | {{< X >}} |
+| `firstValue` | First value of a numeric measure. | `measure_sync_id` for an `INTEGER` or `FLOAT` column | |
+| `lastValue` | Last value of a numeric measure. | `measure_sync_id` for an `INTEGER` or `FLOAT` column | |
+| `threshold` | Whether the subject's count or sum crosses a breach value. See the [Threshold metrics](#threshold-metrics) section. | With `threshold_aggregation_type: sum`, `measure_sync_id` for an `INTEGER` or `FLOAT` column. With `count`, any selector. | {{< X >}} With `count` only |
 
-`plan` does not check the selector or column type for `firstValue`, `lastValue`, or a `sum` threshold. A plan can pass and `execute` can still fail, so confirm these selectors before you execute.
+For operations without a check, `plan` does not verify the selector or column type. A plan can pass and `execute` can still fail, so confirm these selectors before you execute.
 
-`uniqueSubjects` is deprecated. Metric Sync accepts it with a warning and stores the metric as `countDistinctValue`. For new definitions, use `countDistinctValue` with `subject_type_name`. For an example, see the [Measure references][4] section.
+<div class="alert alert-info"><code>uniqueSubjects</code> is deprecated. Metric Sync accepts it with a warning and stores the metric as <code>countDistinctValue</code>. For new definitions, use <code>countDistinctValue</code> with <code>subject_type_name</code>. For an example, see the <a href="#measure-references">Measure references</a> section.</div>
 
 ### Threshold metrics
 
@@ -491,7 +492,7 @@ simple_metric_aggregation:
 
 ### Ratio metric aggregation
 
-Use `ratio_metric_aggregation` to define a metric as a numerator divided by a denominator. Both `numerator_aggregation` and `denominator_aggregation` use the same fields as `simple_metric_aggregation`, but neither component supports `operation: average`.
+Use `ratio_metric_aggregation` to define a metric as a numerator divided by a denominator. Both `numerator_aggregation` and `denominator_aggregation` use the same fields as `simple_metric_aggregation`.
 
 Set `winsorization_strategy` separately on each aggregation. If omitted, each aggregation uses `all_assigned_subjects`.
 
@@ -726,7 +727,7 @@ measure:
   measure_sync_id: revenue
 ```
 
-Run `validate` for local checks, then run `plan` to preview changes. Local validation checks source mappings in the submitted files. An explicit tag equal to the file's `sync_tag` still checks local mappings when that source is in the submitted files. External references are resolved during `execute`; a successful plan does not confirm that an external source or selected measure exists.
+Local validation checks source mappings in the submitted files. An explicit tag equal to the file's `sync_tag` still checks local mappings when that source is in the submitted files. External references are resolved during `execute`; a successful plan does not confirm that an external source or selected measure exists.
 
 The sync API does not support `warehouse_metric_measure_id`. Replace raw measure IDs with a source and one of the preceding selectors.
 
@@ -734,12 +735,12 @@ The sync API does not support `warehouse_metric_measure_id`. Replace raw measure
 
 | Error | What to check |
 | ----- | ------------- |
-| The API returns `403`, including for `plan`, `status`, or `result`. | Check the [permissions for plans and execution][7]. These commands require write permissions. `plan` and `execute` with `is_certified: true` also require Product Analytics Certified Metrics Write. |
+| The API returns `403`, including for `plan`, `status`, or `result`. | These commands require write permissions, even though `plan`, `status`, and `result` do not change definitions. See the [Permissions for plans and execution][7] section. |
 | Polling fails, the CLI times out, or a CI job is canceled. | The server operation can continue. Check `status` and `result` with the saved operation ID. To retry, resubmit the same files and options with the same `--idempotency-key`. See the [Retry a submission](#retry-a-submission) section. |
 | A warehouse connection was not found. | Confirm the target Datadog organization has a warehouse connection configured. If you set `warehouse_connection_id`, confirm that it belongs to the target organization. |
 | A subject type was not found. | Confirm the `subject_types[].name` value matches an existing Datadog subject type. |
 | A successful result shows no changes. | The service detected no changes to apply. If you changed only `options.is_certified`, check certification in Datadog; a successful sync does not confirm that this setting changed. A failed operation does not establish that the YAML matches Datadog. |
-| A sync is blocked. | Read the object details and blocked reasons in the console output. To save the API response, run `metric-sync result <METRIC_SYNC_ID> --log-file ./metric-sync.log`. Possible causes include experiment references, metrics outside the sync tag that reference a source, and adoption conflicts. A blocked result exits with a nonzero status. |
+| A sync is blocked. | Read the object details and blocked reasons in the console output. To save the API response, run `metric-sync result <METRIC_SYNC_ID> --log-file ./metric-sync.log`. Possible causes include experiment references, metrics outside the sync tag that reference a source, and adoption conflicts. |
 | An operation fails. | Run `metric-sync result <METRIC_SYNC_ID> --log-file ./metric-sync-result.log` to retrieve available errors and inspect the API response. Some server failures return no error details; keep the operation ID for support. |
 | Local validation passes, but `plan` rejects the YAML. | Local checks do not verify warehouse queries. Read the error details in the console output. To save the API response, run `metric-sync plan ./metrics --log-file ./metric-sync.log`. Use those details to correct the definition. |
 
