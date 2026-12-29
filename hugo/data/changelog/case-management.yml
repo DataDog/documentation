@@ -375,3 +375,9 @@ entries:
       - UpdateCaseComment
     title: Add thread replies, mentions, and attachments to Case Management 
       timeline endpoints
+  - change_type: modified
+    date: '2026-12-28'
+    link: https://github.com/DataDog/documentation/pull/43417
+    operations:
+      - SearchCases
+    title: Fix SearchCases page number default

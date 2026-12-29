@@ -194723,7 +194723,16 @@ paths:
       operationId: SearchCases
       parameters:
         - $ref: "#/components/parameters/PageSize"
-        - $ref: "#/components/parameters/PageNumber"
+        - description: Page number to return, starting at 1.
+          in: query
+          name: page[number]
+          required: false
+          schema:
+            default: 1
+            example: 1
+            format: int64
+            minimum: 1
+            type: integer
         - $ref: "#/components/parameters/CaseSortableFieldParameter"
         - description: |-
             Search query, in the syntax of the Work Management search bar. Insight filters match work items of any type
