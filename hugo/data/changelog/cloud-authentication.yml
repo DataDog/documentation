@@ -181,3 +181,72 @@ entries:
       - DeleteOIDCCloudAuthIntakeMapping
       - GetOIDCCloudAuthIntakeMapping
     title: Generate Terraform resource for Custom OIDC intake mappings
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateAWSCloudAuthIntakeMapping
+      - CreateAWSCloudAuthPersonaMapping
+      - CreateGitHubCloudAuthIntakeMapping
+      - CreateGitHubCloudAuthPersonaMapping
+      - CreateOIDCCloudAuthIntakeMapping
+      - CreateOIDCCloudAuthPersonaMapping
+      - CreateOIDCCloudAuthProvider
+      - CreateTerraformCloudAuthPersonaMapping
+      - DeleteAWSCloudAuthIntakeMapping
+      - DeleteAWSCloudAuthPersonaMapping
+      - DeleteGitHubCloudAuthIntakeMapping
+      - DeleteGitHubCloudAuthPersonaMapping
+      - DeleteOIDCCloudAuthIntakeMapping
+      - DeleteOIDCCloudAuthPersonaMapping
+      - DeleteOIDCCloudAuthProvider
+      - DeleteTerraformCloudAuthPersonaMapping
+      - GetAWSCloudAuthIntakeMapping
+      - GetAWSCloudAuthPersonaMapping
+      - GetGitHubCloudAuthIntakeMapping
+      - GetGitHubCloudAuthPersonaMapping
+      - GetOIDCCloudAuthIntakeMapping
+      - GetOIDCCloudAuthPersonaMapping
+      - GetOIDCCloudAuthProvider
+      - GetTerraformCloudAuthPersonaMapping
+      - ListAWSCloudAuthIntakeMappings
+      - ListAWSCloudAuthPersonaMappings
+      - ListGitHubCloudAuthIntakeMappings
+      - ListGitHubCloudAuthPersonaMappings
+      - ListOIDCCloudAuthIntakeMappings
+      - ListOIDCCloudAuthPersonaMappings
+      - ListOIDCCloudAuthProviders
+      - ListTerraformCloudAuthPersonaMappings
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: added
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42674
+    operations:
+      - UpdateAWSCloudAuthIntakeMapping
+    title: Add intake mapping workload capabilities and AWS intake mapping 
+      update endpoint
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42674
+    operations:
+      - CreateAWSCloudAuthIntakeMapping
+      - CreateOIDCCloudAuthIntakeMapping
+      - CreateOIDCCloudAuthPersonaMapping
+      - CreateOIDCCloudAuthProvider
+      - CreateTerraformCloudAuthPersonaMapping
+      - DeleteOIDCCloudAuthIntakeMapping
+      - DeleteOIDCCloudAuthPersonaMapping
+      - DeleteOIDCCloudAuthProvider
+      - DeleteTerraformCloudAuthPersonaMapping
+      - GetAWSCloudAuthIntakeMapping
+      - GetOIDCCloudAuthIntakeMapping
+      - GetOIDCCloudAuthPersonaMapping
+      - GetOIDCCloudAuthProvider
+      - GetTerraformCloudAuthPersonaMapping
+      - ListAWSCloudAuthIntakeMappings
+      - ListOIDCCloudAuthIntakeMappings
+      - ListOIDCCloudAuthPersonaMappings
+      - ListOIDCCloudAuthProviders
+      - ListTerraformCloudAuthPersonaMappings
+    title: Add intake mapping workload capabilities and AWS intake mapping 
+      update endpoint

@@ -91,6 +91,14 @@ Attribution determines whose limit applies to a given unit of AI usage, and who 
 
 To get notified before users reach their limit, use the AI Credits [usage metrics][10], grouped by `user_handle`, in a [metric monitor][9].
 
+## Temporary credit grants
+
+Users approaching their monthly AI Credit limit can request a temporary increase from the personal AI Credit usage view. Each request requires a justification.
+
+Admins can enable notifications for new requests and specify the email recipients and Slack channels that receive them.
+
+Datadog notifies the requester when an approved grant increases their limit. The grant expires at the start of the next usage month, and the user's standard monthly limit applies. To submit or manage requests programmatically, use the preview endpoints in the [Usage Metering API][15].
+
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -109,3 +117,4 @@ To get notified before users reach their limit, use the AI Credits [usage metric
 [12]: /account_management/org_settings/service_accounts/
 [13]: /database_monitoring/bits_database_optimization/
 [14]: /actions/workflows/access_and_auth/#workflow-identity
+[15]: /api/latest/usage-metering/

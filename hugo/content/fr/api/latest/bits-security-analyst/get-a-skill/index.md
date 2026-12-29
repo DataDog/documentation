@@ -1,0 +1,3 @@
+---
+title: Acquérir une compétence
+---

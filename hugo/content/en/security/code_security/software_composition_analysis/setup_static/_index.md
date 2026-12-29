@@ -40,10 +40,13 @@ Datadog SCA scans libraries in the following languages using dependency manifest
 | Ruby       | bundler           | `Gemfile.lock`                           |
 | Rust       | Cargo             | `cargo.lock`                             |
 | Swift      | SwiftPM           | `Package.swift`, `Package.resolved`      |
+| YAML       | GitHub Actions    | `.yml` and `.yaml` files in `.github/workflows/` and `.github/workflow-templates/`, `action.yml`, `action.yaml` |
 
 Static SCA detects vulnerabilities in the libraries listed in supported dependency manifests and lockfiles. Static SCA doesn't detect vulnerabilities in language runtimes other than Go and .NET, such as the PHP interpreter or the JVM. For coverage of language runtimes, see [Detection coverage by component type][28].
 
 **Note:** If both a `packages.lock.json` and a `.csproj` file are present, the `packages.lock.json` takes precedence and provides more precise version resolution.
+
+**Note:** For GitHub Actions, SCA reports the actions and reusable workflows referenced in `uses:` keys, such as `actions/checkout@v4`, and checks their versions for known vulnerabilities. Workflow files are scanned in `.github/workflows/` and `.github/workflow-templates/`, and `action.yml` and `action.yaml` files of composite actions are scanned in any directory. Local actions (`./path`) and Docker images (`docker://`) are not reported.
 
 ## Lockfile-less scanning
 

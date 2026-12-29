@@ -6,7 +6,9 @@ aliases:
   - /security/cloud_security_management/setup/cloud_accounts
 ---
 
-Use the following instructions to enable Misconfigurations and Identity Risks (CIEM) on AWS, Azure, GCP, and OCI.
+Cloud integrations are an Agentless collection method for [Misconfigurations][cloud-misconfigurations] and [Identity Risks][cloud-identity-risks]. Misconfigurations supports AWS, Azure, Google Cloud, and OCI. Identity Risks supports AWS, Azure, and Google Cloud.
+
+Cloud integrations do not provide vulnerability scanning. For vulnerability coverage on AWS, Azure, and Google Cloud, see [Agentless Scanning][agentless-vulnerabilities]. For more information, see [Cloud Security Coverage and Data Collection Methods][cloud-coverage].
 
 {{< site-region region="gov,gov2" >}}
 <div class="alert alert-danger">Oracle Cloud Infrastructure (OCI) is not supported for the selected site ({{< region-param key="dd_site_name" >}}).</div>
@@ -52,6 +54,7 @@ If you haven't already, set up the [Microsoft Azure integration][1].
 - `Application.Read.All`
 - `Directory.Read.All`
 - `Domain.Read.All`
+- `EntitlementManagement.Read.All`
 - `Group.Read.All`
 - `Policy.Read.All`
 - `PrivilegedAssignmentSchedule.Read.AzureADGroup`
@@ -165,3 +168,8 @@ If you haven't already, set up the [Oracle Cloud Infrastructure integration][1].
 [1]: https://app.datadoghq.com/security/configuration/csm/setup
 {{% /tab %}}
 {{< /tabs >}}
+
+[cloud-misconfigurations]: /security/cloud_security_management/misconfigurations/
+[cloud-identity-risks]: /security/cloud_security_management/identity_risks/
+[agentless-vulnerabilities]: /security/cloud_security_management/setup/agentless_scanning/
+[cloud-coverage]: /security/cloud_security_management/setup/coverage_data_collection_methods/

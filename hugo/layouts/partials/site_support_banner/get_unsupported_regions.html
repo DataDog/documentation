@@ -6,7 +6,10 @@
 
     Lookup order:
       1. If the page has a `site_support_id` param (frontmatter or cascade), use
-         that key. An unknown key fails the build.
+         that key. An unknown key fails the build on English pages. On
+         translated pages, it logs a warning and falls through to step 2,
+         because translation syncs can restore an ID that English removed.
+         Astro builds every language from English content, so it needs no such rule.
       2. Otherwise, match the page URL against each key's `url_paths` globs.
          The URL is compared without the language prefix or a trailing slash,
          so /fr/logs/ is matched as /logs.
@@ -21,13 +24,21 @@
 {{ $result := slice }}
 
 {{ $site_support_id := $page.Params.site_support_id }}
+{{ $use_url_paths := true }}
 {{ if $site_support_id }}
     {{ with index $ids $site_support_id }}
         {{ $result = .regions }}
+        {{ $use_url_paths = false }}
     {{ else }}
-        {{ errorf "site_support_id '%s' at '%s' not found in shared/site_support.yaml. If the site_support_id is correct, add it to that file." $site_support_id $page.Path }}
+        {{ if eq $page.Language.Lang site.Sites.Default.Language.Lang }}
+            {{ errorf "site_support_id '%s' at '%s' not found in shared/site_support.yaml. If the site_support_id is correct, add it to that file." $site_support_id $page.Path }}
+        {{ else }}
+            {{ warnidf "site-support-unknown-id" "site_support_id '%s' at '%s' (%s) not found in shared/site_support.yaml. Falling back to url_paths." $site_support_id $page.Path $page.Language.Lang }}
+        {{ end }}
     {{ end }}
-{{ else }}
+{{ end }}
+
+{{ if $use_url_paths }}
     {{ $path := $page.RelPermalink }}
     {{/* Strip the language prefix (and any base URL path) by stripping the home page's path. */}}
     {{ $path = strings.TrimPrefix (strings.TrimSuffix "/" $page.Site.Home.RelPermalink) $path }}

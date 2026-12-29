@@ -29,14 +29,14 @@ To create a segment:
 1. Replace {{< ui >}}New Segment{{< /ui >}} with a name for the segment. Optionally, click {{< ui >}}Add a description{{< /ui >}}.
 1. Next to {{< ui >}}Show{{< /ui >}}, use the toggle to choose the type of profiles to include in the segment:
    - {{< ui >}}Users{{< /ui >}}: Create a segment of individual users.
-   - {{< ui >}}Accounts{{< /ui >}}: Create a segment of accounts (organizations). See the [Account segments](#segment-accounts) section.
+   - {{< ui >}}Accounts{{< /ui >}}: Create a segment of accounts (organizations). See the [Account segments](#account-segments) section.
 
    <div class="alert alert-info">A segment returns either user or account profiles, not both.</div>
 
 1. Add one or more filters:
-   - {{< ui >}}Add Property{{< /ui >}}: Match users or accounts by attribute, such as email, last seen, or any custom attributes you've imported. See the [Filter by properties and events](#segment-pana) section.
-   - {{< ui >}}Add Event{{< /ui >}}: Match users or accounts by what they did over the time frame you choose. Use a single event, or a multistep funnel that users converted through or dropped off from. See [Filter by properties and events](#segment-pana).
-   - {{< ui >}}Import CSV{{< /ui >}}: Match a list you already have by uploading a CSV file of IDs to include or exclude. See the [Import a CSV file](#segment-csv) section.
+   - {{< ui >}}Add Property{{< /ui >}}: Match users or accounts by attribute, such as email, last seen, or any custom attributes you've imported. See the [Filter by properties and events](#filter-by-properties-and-events) section.
+   - {{< ui >}}Add Event{{< /ui >}}: Match users or accounts by what they did over the time frame you choose. Use a single event, or a multistep funnel that users converted through or dropped off from. See the [Filter by properties and events](#filter-by-properties-and-events) section.
+   - {{< ui >}}Import CSV{{< /ui >}}: Match a list you already have by uploading a CSV file of IDs to include or exclude. See the [Import a CSV file](#import-a-csv-file) section.
 
    Filters combine with AND. To exclude matches instead, change any filter's operator, such as **did** to **did not**.
 
@@ -44,7 +44,7 @@ To create a segment:
 
 1. Click {{< ui >}}Save Segment{{< /ui >}}.
 
-{{% collapse-content title="Filter by properties and events" level="h3" expanded=false id="segment-pana" %}}
+### Filter by properties and events
 
 Combine property and event filters to focus on the users you care about:
 
@@ -53,7 +53,11 @@ Combine property and event filters to focus on the users you care about:
 
 As you add filters, the {{< ui >}}Dynamic segment{{< /ui >}} preview lists the users who match.
 
-For example, to segment users in Brazil who clicked the **In Stock** button in the past three months:
+You can also start from the [{{< ui >}}User Profiles{{< /ui >}}][2] page. Filter your users, then click {{< ui >}}Create Segment{{< /ui >}}. The segment editor opens with your filters already applied.
+
+#### Example: Find users in a country who clicked a button
+
+To segment users in Brazil who clicked the **In Stock** button in the past three months:
 
 1. Click {{< ui >}}Add Event{{< /ui >}} and select the `"In Stock" Clicked` action.
 1. Set the time frame to {{< ui >}}Past 3 Months{{< /ui >}}.
@@ -72,41 +76,30 @@ To find mobile users who viewed their cart but didn't check out:
 
 {{< img src="product_analytics/segmentation/user_profile_example_3.png" alt="A segment of mobile users who viewed Cart but didn't click checkout within one day, with a preview of matching users." style="width:100%">}}
 
-You can also start from the [{{< ui >}}User Profiles{{< /ui >}}][2] page. Filter your users, then click {{< ui >}}Create Segment{{< /ui >}}. The segment editor opens with your filters already applied.
+### Import a CSV file
 
-{{% /collapse-content %}}
-
-{{% collapse-content title="Import a CSV file" level="h3" expanded=false id="segment-csv" %}}
-
-If you have a list of users from a survey, experiment, or CRM, upload it as a CSV file to turn it into a segment.
+If you have a list of users from a survey, experiment, or CRM, upload it as a CSV file to turn it into a segment. The file needs a column with user IDs or user emails that match the `usr.id` or `usr.email` attribute in Product Analytics.
 
 To create a segment from your own file:
 
 1. Click {{< ui >}}Import CSV{{< /ui >}} and upload your CSV file.
 1. Next to {{< ui >}}column{{< /ui >}}, select the column in your file that holds user IDs or emails, such as `id`.
 1. Next to {{< ui >}}with{{< /ui >}}, select the Product Analytics attribute to match, such as {{< ui >}}User Id (@usr.id){{< /ui >}}.
-1. To exclude the users in the file instead, click {{< ui >}}matching{{< /ui >}} and select {{< ui >}}not matching{{< /ui >}} the filter into an exclusion.
-
-The file needs a column with user IDs or user emails that match the `usr.id` or `usr.email` attribute in Product Analytics.
+1. To exclude the users in the file instead, click {{< ui >}}matching{{< /ui >}} and select {{< ui >}}not matching{{< /ui >}}.
 
 {{< img src="product_analytics/segmentation/segment_link_csv_1.png" alt="A CSV import filter that reads: who are matching column id from segment-test-users.csv with User Id (@usr.id). The filter is highlighted." style="width:100%">}}
 
-{{% /collapse-content %}}
-
-{{% collapse-content title="Account segments" level="h3" expanded=false id="segment-accounts" %}}
+### Account segments
 
 Account segments group accounts, such as organizations or companies, based on their attributes or the events their users performed. Use them to analyze groups such as accounts with ARR over a specific amount or accounts that adopted a specific feature.
 
-To create an account segment:
+To create an account segment, follow the steps in the [Build a segment](#build-a-segment) section and select {{< ui >}}Accounts{{< /ui >}} next to {{< ui >}}Show{{< /ui >}}. Each filter matches accounts in the following way:
 
-1. Next to {{< ui >}}Show{{< /ui >}}, switch the toggle from {{< ui >}}Users{{< /ui >}} to {{< ui >}}Accounts{{< /ui >}}.
-1. Add one or more filters:
-   - {{< ui >}}Add Property{{< /ui >}}: Filter by account properties such as ARR, start date, account IDs, or any imported account attributes. To import custom attributes, see [User and Account Profiles][3].
-   - {{< ui >}}Add Event{{< /ui >}}: Include accounts where at least one user performed the specified event.
-   - {{< ui >}}Import CSV{{< /ui >}}: Upload a CSV file with a column of account IDs. The IDs map to the account ID attribute in Product Analytics.
-1. Click {{< ui >}}Save Segment{{< /ui >}}.
-
-{{% /collapse-content %}}
+| Filter | Matches accounts by |
+|---|---|
+| {{< ui >}}Add Property{{< /ui >}} | Account properties, such as ARR, start date, account IDs, or any imported account attributes. To import custom attributes, see [User and Account Profiles][3]. |
+| {{< ui >}}Add Event{{< /ui >}} | Events performed by at least one user in the account. |
+| {{< ui >}}Import CSV{{< /ui >}} | A CSV file with a column of account IDs. The IDs map to the account ID attribute in Product Analytics. |
 
 ## Use segments across Product Analytics
 

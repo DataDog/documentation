@@ -91,9 +91,14 @@ const hasOverview =
       {/* No id: the operation page's `{slug}-{version}` tab panel is the
         anchor, and a bare-slug id here would repeat once per version. */}
       {/* Status alerts */}
-      {/* MISSING_TRANSLATION_LABEL: translate the unstable/region-not-supported messages,
-        permissions label, and the "Body Data" label and "(required)" marker
+      {/* MISSING_TRANSLATION_LABEL: translate the deprecated/unstable/region-not-supported
+        messages, permissions label, and the "Body Data" label and "(required)" marker
         once authoritative translation keys exist in the Hugo i18n bundle. */}
+      {/* viewsBuilder clears `unstable` on deprecated endpoints, so at most
+        one of these alerts shows. */}
+      {ep.deprecated && (
+        <Alert level="warning">This endpoint is deprecated.</Alert>
+      )}
       {ep.unstable && (
         <Alert level="warning">
           <Fragment

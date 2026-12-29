@@ -58,13 +58,13 @@ To change an existing connection, click {{< ui >}}Configure Connection{{< /ui >}
 
 ### User configuration
 
-After an admin enables team provisioning from GitHub, a notification appears on the Team detail page. The notification asks users {{< ui >}}Log in to GitHub{{< /ui >}} to connect their accounts from Datadog to GitHub through OAuth.
+After an admin enables team provisioning from GitHub, a notification appears in the side navigation of the team's {{< ui >}}Info{{< /ui >}} page. The notification asks users to {{< ui >}}Log in to GitHub{{< /ui >}} to connect their accounts from Datadog to GitHub through OAuth.
 
-{{< img src="account_management/teams/github/connect-to-github-v2.png" alt="'Not Connected to GitHub' box with button to 'Log in to GitHub'" style="width:60%;">}}
+{{< img src="account_management/teams/github/connect-to-github-v3.png" alt="'Not Connected to GitHub' box with button to 'Log in to GitHub'" style="width:60%;">}}
 
 Each user must manually link their GitHub account to Datadog to establish the connection between Datadog and GitHub. This behavior is required by GitHub's OAuth and user privacy policies.
 
-After a user links their accounts, Datadog adds the user to any Datadog Teams that correspond to GitHub teams where the user is a member.
+After a user links their accounts, Datadog adds the user to any Datadog Teams that correspond to GitHub teams where the user is a member. Team membership can take up to 24 hours to appear in Datadog.
 
 For example, assume that user B is a member of team A in GitHub. The following sequence occurs in Datadog:
 1. An admin enables Datadog Teams provisioning and user syncing from GitHub.

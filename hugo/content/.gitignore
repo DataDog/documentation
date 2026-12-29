@@ -46,6 +46,7 @@
 /*/error_tracking/error_grouping.md
 /*/experiments/guide/connecting_a_data_warehouse.md
 /*/logs/error_tracking/error_grouping.md
+/*/opentelemetry/instrument/dd_sdks/api_support.md
 /*/opentelemetry/instrument/ddot_sdks/api_support.md
 /*/opentelemetry/compatibility.md
 /*/profiler/enabling/_index.md
@@ -163,4 +164,7 @@
 /*/security/cloud_security_management/setup/agentless_scanning/enable.md
 /*/tests/test_parallelization/setup.md
 /*/dd_e2e/cdocs/integration/filter_style.md
+/*/opentelemetry/instrument/code_based_instrumentation/logs.md
+/*/opentelemetry/instrument/code_based_instrumentation/metrics.md
+/*/opentelemetry/instrument/code_based_instrumentation/traces.md
 /*/cicd/features/test_parallelization/setup.md

@@ -1,13 +1,9 @@
 ---
 title: Relative Thresholds
-description: "Configure relative thresholds (Preview) to compare metric values with historical baselines, including percentile queries, recovery thresholds, and limitations."
+description: "Configure relative thresholds to compare metric values with historical baselines, including percentile queries, recovery thresholds, and limitations."
 ---
 
 ## Overview
-
-{{< callout url="#" btn_hidden="true" header="Preview" >}}
-Relative thresholds are in Preview and are available for metric monitors.
-{{< /callout >}}
 
 Relative thresholds let you alert when a metric deviates from its historical behavior, without choosing a fixed threshold.
 
@@ -284,7 +280,7 @@ Relative thresholds have the following restrictions:
 |---|---|
 | Monitor types | Supported for metric monitors using Formulas and Functions queries. |
 | Historical window | Must be between 1 week and 6 months and at least as long as the monitor's evaluation window. |
-| Threshold types | Supports critical threshold queries and critical recovery threshold queries. Relative warning thresholds are not supported in this Preview. |
+| Threshold types | Supports critical threshold queries and critical recovery threshold queries. Relative warning thresholds are not supported. |
 | Static thresholds | Relative and static thresholds cannot be combined in the same monitor. |
 | Query result | The threshold query must produce a numeric threshold for each matching group that can be compared with the current evaluated value. |
 | Historical data | Sufficient historical data must be available to calculate the threshold for a group. |

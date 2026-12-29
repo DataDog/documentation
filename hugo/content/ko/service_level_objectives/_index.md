@@ -9,7 +9,7 @@ description: SLO 상태 추적
 further_reading:
 - link: https://learn.datadoghq.com/courses/intro-to-slo
   tag: 학습 센터
-  text: 서비스 수준 목표(Service Level Objectives)에 대한 소개
+  text: Service Level Objectives에 대한 소개
 - link: https://www.datadoghq.com/blog/service-page/
   tag: 블로그
   text: 서비스 텔레메트리, Error Tracking, SLO 등
@@ -27,7 +27,7 @@ further_reading:
   text: Burn Rate는 오류율보다 더 나은 지표입니다.
 - link: https://www.datadoghq.com/blog/datadog-executive-dashboards
   tag: 블로그
-  text: Datadog으로 효과적인 임원 대시보드 설계
+  text: Datadog으로 효과적인 임원 대시보드 설계하기
 - link: https://www.datadoghq.com/blog/slo-monitoring-tracking/
   tag: 블로그
   text: Datadog을 사용하여 SLO의 상태 및 오류 예산 추적
@@ -40,20 +40,20 @@ title: Service Level Objectives
 
 <br />
 
-{{< learning-center-callout header="활성화 웨비나 세션에 참가" hide_image="true" btn_title="등록" btn_url="https://www.datadoghq.com/technical-enablement/sessions/?tags.topics-0=SLOs&tags.topics-1=Monitors">}}
+{{< learning-center-callout header="활성화 웨비나 세션 참가" hide_image="true" btn_title="등록" btn_url="https://www.datadoghq.com/technical-enablement/sessions/?tags.topics-0=SLOs&tags.topics-1=Monitors">}}
   기반 활성화 세션을 탐색하고 등록하세요. 네이티브 SLO 및 SLA 추적을 통해 비즈니스에 가장 중요한 문제를 우선순위에 두고 해결하는 방법을 알아보세요.
 {{< /learning-center-callout >}}
 
 ## 개요 {#overview}
 
-Service Level Objectives(SLO)는 사이트 신뢰성 엔지니어링 도구 키트의 핵심 요소입니다. SLO는 애플리케이션 성능에 관한 명확한 목표를 정하는 프레임워크입니다. 이를 통해 궁극적으로 팀이 일관된 고객 경험을 제공하고, 기능 개발과 플랫폼 안정성의 균형을 잡고, 사내외 사용자와 커뮤니케이션을 개선하는 데 도움이 됩니다.
+Service Level Objectives(SLO)는 Site Reliability Engineering 도구 키트의 핵심 요소입니다. SLO는 애플리케이션 성능에 관한 명확한 목표를 정하는 프레임워크입니다. 이를 통해 궁극적으로 팀이 일관된 고객 경험을 제공하고, 기능 개발과 플랫폼 안정성의 균형을 잡고, 사내외 사용자와 커뮤니케이션을 개선하는 데 도움이 됩니다.
 
 **팁**: Datadog의 글로벌 검색에서 Service Level Objectives를 열려면 <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>K</kbd>를 누르고 `slo`를 검색하세요.
 
 ## 주요 용어 {#key-terminology}
 
 서비스 수준 지표(SLI)
-: 서비스의 성능 또는 신뢰성을 정량적으로 측정한 것입니다. Datadog SLO에서 SLI는 모니터링 하나 이상의 메트릭 또는 집계입니다.
+: 서비스의 성능 또는 신뢰성을 정량적으로 측정한 것입니다. Datadog SLO에서 SLI는 메트릭 또는 하나 이상의 모니터링을 집계한 값입니다.
 
 서비스 수준 목표(SLO)
 : 특정 기간 동안 SLI에 대한 목표 백분율입니다.
@@ -62,13 +62,13 @@ Service Level Objectives(SLO)는 사이트 신뢰성 엔지니어링 도구 키�
 : 클라이언트와 서비스 공급자 간의 명시적 또는 묵시적 계약으로, 클라이언트의 신뢰성 기대치와 이를 충족하지 못할 경우 서비스 공급자가 받게 될 결과를 규정합니다.
 
 오류 예산
-: SLO 목표 백분율(100% - 목표 백분율)에서 파생되며, 제품 개발에 투자되는 불확실성이 허용되는 양입니다.
+: 제품 개발에 투자하기 위해 허용되는 서비스 신뢰성 저하의 양으로, SLO 목표 백분율에서 산출됩니다(100% - 목표 백분율).
 
 ## SLO 유형 {#slo-types}
 
 SLO를 생성할 때 다음 유형 중에서 선택할 수 있습니다.
 - **메트릭 기반 SLO**: SLI 계산을 개수 기반으로 하고자 할 때 사용할 수 있으며, SLI는 좋은 이벤트의 합계를 총 이벤트의 합계로 나누어 계산됩니다.
-- **모니터링 기반 SLO**: SLI 계산을 시간 기반으로 하고자 할 때 사용할 수 있으며, SLI는 모니터링의 가동 시간을 기준으로 합니다. 모니터링 기반 SLO는 새로운 Datadog 모니터링 또는 기존 모니터링을 기반으로 해야 하며, 모든 조정은 기본 모니터링에서 이루어져야 합니다( SLO 생성으로는 불가능합니다).
+- **모니터링 기반 SLO**: SLI 계산을 시간 기반으로 하고자 할 때 사용할 수 있으며, SLI는 모니터링의 가동 시간을 기준으로 합니다. 모니터링 기반 SLO는 새로운 Datadog 모니터링 또는 기존 모니터링을 기반으로 해야 하며, 모든 조정은 기본 모니터링에서 이루어져야 합니다(SLO 생성으로는 불가능합니다).
 - **시간 슬라이스 SLO**: SLI 계산을 시간 기반으로 하고자 할 때 사용할 수 있으며, SLI는 시스템이 좋은 동작을 보이는 시간의 양을 총 시간으로 나누어 정의한 사용자 지정 가동 시간을 기준으로 합니다. Time Slice SLO는 Datadog 모니터링이 필요하지 않으며, 다양한 메트릭 필터와 임계값을 시도하고 SLO 생성 중에 가동 중지를 즉시 탐색할 수 있습니다.
 
 전체 비교는 [SLO 유형 비교][1] 차트를 참조하세요.
@@ -79,14 +79,15 @@ Datadog의 [Service Level Objectives 관리 페이지][2]를 사용하여 새 SL
 
 ### 구성 {#configuration}
 
-1. [SLO 관리 페이지][2]에서 {{< ui >}}New SLO +{{< /ui >}}를 선택합니다.
-2. SLO 유형을 선택합니다. [메트릭-기반][3], [모니터링 기반][4] 또는 [시간 슬라이스][5] 유형 중 하나로 SLO를 생성할 수 있습니다.
-3. SLO에 대한 목표와 롤링 시간 창(지난 7일, 30일 또는 90일)을 설정합니다. Datadog은 목표를 정해진 SLA보다 더 엄격하게 설정할 것을 권장합니다. 이 시간 창은 SLO 목록에 표시됩니다. 기본적으로 가장 짧은 시간 창이 선택됩니다.
-4. 마지막으로 SLO 제목을 입력하고 설명을 더 자세히 작성하거나 설명에 링크를 추가하고 태그를 추가한 후 저장합니다.
+1. [SLO 관리 페이지][2]에서 {{< ui >}}\+ New SLO{{< /ui >}}을 클릭합니다.
+2. SLO 측정 방법으로 [메트릭 기반 SLO][3]의 경우 {{< ui >}}By Count{{< /ui >}}, [모니터 기반 SLO][4]의 경우 {{< ui >}}By Monitor Uptime{{< /ui >}}, [타임 슬라이스 SLO][5]의 경우 {{< ui >}}By Time Slices{{< /ui >}}를 선택합니다.
+3. SLI를 정의합니다. 메트릭 기반 SLO의 경우, 정상 및 비정상 이벤트 쿼리를 입력합니다. 모니터 기반 SLO의 경우, 하나 이상의 모니터를 선택합니다. 타임 슬라이스 SLO의 경우, 가동 시간 조건을 정의합니다. 자세한 내용은 각 SLO 유형 페이지를 참조하세요.
+4. SLO에 대한 목표와 롤링 시간 창(지난 7일, 30일 또는 90일)을 설정합니다. Datadog은 목표를 정해진 SLA보다 더 엄격하게 설정할 것을 권장합니다. 이 시간 창은 SLO 목록에 표시됩니다. 기본적으로 가장 짧은 시간 창이 선택됩니다.
+5. 마지막으로 SLO 제목을 입력하고 설명을 더 자세히 작성하거나 설명에 링크를 추가하고 태그를 추가한 후 저장합니다.
 
 SLO를 설정한 후 [Service Level Objectives 목록 조회][2]에서 선택하여 세부 정보 사이드 패널을 엽니다. 사이드 패널은 각 SLO 목표에 대한 전체 상태 백분율과 남은 오류 예산을 표시하며, SLI의 이력에 대한 상태 막대(모니터링 기반 SLO) 또는 막대 그래프(메트릭 기반 SLO)를 포함합니다. 하나의 [다중 경보 모니터링][6]을 사용하여 그룹화된 모니터링 기반 SLO를 생성하거나 [`sum by` 절][7]을 사용하여 그룹화된 메트릭 기반 SLO를 생성한 경우, 전체 상태 백분율 및 남은 오류 예산 외에도 각 개별 그룹에 대한 상태 백분율과 남은 오류 예산이 표시됩니다.
 
-**예:** Availability Zone 기준 지연 시간을 추적하기 위해 모니터링 기반 SLO를 생성하는 경우, 전체 SLO 및 SLO가 추적 중인 개별 Availability Zone 에 대한 상태 백분율과 남은 오류 예산이 표시됩니다.
+**예:** Availability Zone 기준 지연 시간을 추적하기 위해 모니터링 기반 SLO를 생성하는 경우, 전체 SLO 및 SLO가 추적 중인 개별 Availability Zone에 대한 상태 백분율과 남은 오류 예산이 표시됩니다.
 
 **참고:** 남은 오류 예산은 백분율로 표시되며 다음 공식을 사용하여 계산됩니다.
 
@@ -108,13 +109,13 @@ $$\text"error budget remaining" = 100 * {\text"current status" - \text" target"}
 
 ### 역할 기반 액세스 {#role-based-access}
 
-모든 사용자는 관련된 [역할][10]에 관계없이 SLO 및 [SLO 상태 수정](#slo-status-corrections)을 볼 수 있습니다. 오직 `slos_write`권한이 있는 역할에 연결된 사용자만 SLO를 생성, 수정 및 삭제할 수 있습니다.
+모든 사용자는 관련된 [역할][10]에 관계없이 SLO 및 [SLO 상태 수정](#slo-status-corrections)을 볼 수 있습니다. 오직 `slos_write` 권한이 있는 역할에 연결된 사용자만 SLO를 생성, 수정 및 삭제할 수 있습니다.
 
 상태 수정을 생성, 수정 및 삭제하려면 사용자에게 `slos_corrections` 권한이 필요합니다. 이 권한이 있는 사용자는 `slos_write` 권한이 없더라도 상태 수정을 할 수 있습니다. [세분화된 액세스 제어](#granular-access-controls)가 적용된 개별 SLO에 대한 수정을 생성하려면 사용자에게 해당 SLO에 대한 편집 권한도 있어야 합니다. [태그 기준 수정](#tag-based-corrections)은 세분화된 액세스 제어를 확인하지 않으므로 액세스가 제한된 SLO를 포함하여 쿼리와 일치하는 모든 SLO에 적용됩니다. 전체 권한 목록은 [RBAC 문서][11]를 참조하세요.
 
 ### 세분화된 액세스 제어 {#granular-access-controls}
 
-편집할 수 있는 [역할][10]의 목록 을 지정하여 개별 SLO에 대한 액세스를 제한합니다.
+편집할 수 있는 [역할][10]의 목록을 지정하여 개별 SLO에 대한 액세스를 제한합니다.
 
 {{< img src="service_level_objectives/slo_set_permissions.png" style="width:100%; background:none; border:none; box-shadow:none;" alt="톱니바퀴 메뉴의 SLO 권한 옵션">}}
 
@@ -143,10 +144,10 @@ SLO를 편집하려면 목록 보기에서 SLO의 행 위로 마우스를 가져
 고급 검색을 사용하면 다양한 SLO의 특성을 조합해 SLO를 조회할 수 있습니다.
 
 * `name` 및 `description` - 텍스트 검색
-* `time window` - 7일, 30일, 90일
-* `type` - 메트릭, 모니터링
+* `time window` - 7d, 30d, 90d
+* `type` - metric, monitor
 * `creator`
-* `tags` - 데이터 센터, env, 서비스, 팀 등.
+* `tags` - datacenter, env, service, team 등.
 
 검색을 실행하려면 왼쪽의 패싯 확인란과 상단의 검색창을 사용하세요. 확인란을 선택하면 검색창이 해당 쿼리로 업데이트됩니다. 마찬가지로, 검색창 쿼리를 수정하거나 새로 작성하면 확인란이 변경 사항을 반영하도록 업데이트됩니다. 쿼리를 편집할 때 쿼리 결과가 실시간으로 업데이트됩니다. 클릭할 'Search' 버튼이 없습니다.
 
@@ -156,15 +157,15 @@ SLO를 편집하려면 목록 보기에서 SLO의 행 위로 마우스를 가져
 
 삭제된 SLO는 영구적으로 삭제되기 전까지 30일 동안 보관됩니다. 최근에 삭제된 SLO를 복원하려면 다음 단계를 따르세요.
 
-1. [SLO 관리 페이지][2]에서 오른쪽 상단의 **설정** 톱니바퀴 아이콘을 클릭합니다.
+1. [SLO 관리 페이지][2]에서 오른쪽 상단의 **Settings** 톱니바퀴 아이콘을 클릭합니다.
 1. 복원하려는 SLO를 선택합니다.
-1. {{< ui >}}Restore{{< /ui >}}를 클릭합니다.
+1. {{< ui >}}Restore{{< /ui >}}을 클릭합니다.
 
 **참고**: 삭제된 SLO 상태 수정 사항은 복원할 수 없습니다. 이 복구 프로세스는 삭제된 SLO에만 적용됩니다.
 
 ## SLO 보기{#viewing-slos}
 
-SLO를 *태그별로* 그룹화하여 데이터의 요약 보기를 확인하세요. 각 상태(위반, 경고, 정상, 데이터 없음)에 있는 SLO의 수를 서비스, 팀, 사용자 여정, 계층 또는 기타 설정된 태그별로 그룹화하여 빠르게 분석할 수 있습니다.
+SLO를 *어떤* 태그로든 그룹화하여 데이터의 요약 보기를 확인하세요. 각 상태(위반, 경고, 정상, 데이터 없음)에 있는 SLO의 수를 서비스, 팀, 사용자 여정, 계층 또는 기타 설정된 태그별로 그룹화하여 빠르게 분석할 수 있습니다.
 
 {{< img src="service_level_objectives/slo_group_by_new.png" alt="팀별로 그룹화된 SLO의 요약 보기" style="width:100%;" >}}
 
@@ -176,12 +177,12 @@ SLO를 *태그별로* 그룹화하여 데이터의 요약 보기를 확인하세
 
 ### SLO 태그{#slo-tags}
 
-SLO 태그는 [SLO 관리 페이지][2]에서 필터링, [SLO 저장된 보기][17] 생성 또는 SLO를 그룹화하여 볼 때 사용할 수 있습니다. 태그는 다음 방법으로 SLO에 추가할 수 있습니다.
+SLO 태그는 [SLO 관리 페이지][2]에서 필터링, [SLO Saved Views][17] 생성 또는 SLO를 그룹화하여 볼 때 사용할 수 있습니다. 태그는 다음 방법으로 SLO에 추가할 수 있습니다.
 
 - SLO를 생성하거나 편집할 때 태그를 추가할 수 있습니다.
 - SLO 목록 보기에서 SLO 목록 상단의 {{< ui >}}Edit Tags{{< /ui >}} 및 [{{< ui >}}Edit Teams{{< /ui >}}][18] 드롭다운 옵션을 사용하여 태그를 일괄 추가하고 업데이트할 수 있습니다.
 
-{{< img src="service_level_objectives/slo_bulk_tag.png" alt="SLO 목록 페이지는 대량 태그 편집을 위한 편집 태그 드롭다운을 표시합니다." >}}
+{{< img src="service_level_objectives/slo_bulk_tag.png" alt="SLO 목록 페이지는 대량 태그 편집을 위한 Edit Tag 드롭다운을 표시합니다." >}}
 
 ### SLO 소모 비율 지표 {#slo-burn-rate-indicator}
 
@@ -195,7 +196,7 @@ SLO 태그는 [SLO 관리 페이지][2]에서 필터링, [SLO 저장된 보기][
 
 각 지표에는 소모 비율이 상승 및 심각한 임계값에 비해 어디에 위치하는지를 보여주는 시각적 차트가 동반되어 있어 심각성을 빠르게 평가할 수 있습니다.
 
-SLO는 소모 비율 상태(심각, 상승, 건강)에 따라 필터링할 수 있습니다. 서비스 태그가 있는 SLO의 경우, 각 소모 비율 지표에는 추가 조사를 위한 관련 서비스 페이지로의 직접 링크가 포함됩니다.
+SLO는 소모 비율 상태(Critical, Elevated, Healthy)에 따라 필터링할 수 있습니다. 서비스 태그가 있는 SLO의 경우, 각 소모 비율 지표에는 추가 조사를 위한 관련 서비스 페이지로의 직접 링크가 포함됩니다.
 
 ### SLO 기본 보기 {#slo-default-view}
 
@@ -207,34 +208,34 @@ SLO 목록 보기에서 기본 SLO 페이지가 나타납니다.
 - 조직에서 정의된 모든 SLO 목록
 - 왼쪽 패싯 목록에서 사용 가능한 패싯 목록
 
-### 저장된 보기 {#saved-views}
+### Saved Views {#saved-views}
 
-저장된 보기를 사용하면 다음을 공유하여 SLO에 대한 맞춤 검색을 SLO 목록 보기에 저장하고 팀과 공유할 수 있습니다.
+Saved Views를 사용하면 다음을 공유하여 SLO에 대한 맞춤 검색을 SLO 목록 보기에 저장하고 팀과 공유할 수 있습니다.
 
 - 검색 쿼리
 - 패싯의 선택된 하위 집합
 
-목록 보기에서 SLO의 하위 집합을 조회한 후 해당 쿼리를 저장된 보기에 추가할 수 있습니다.
+목록 보기에서 SLO의 하위 집합을 조회한 후 해당 쿼리를 Saved Views에 추가할 수 있습니다.
 
-#### 저장된 보기 추가 {#add-a-saved-view}
+#### Saved Views 추가 {#add-a-saved-view}
 
-저장된 보기를 추가하려면 다음 단계를 따르세요.
+Saved Views를 추가하려면 다음 단계를 따르세요.
 
 1. SLO를 조회합니다.
 2. 페이지 왼쪽 상단의 {{< ui >}}Save{{< /ui >}}를 클릭합니다.
 3. 조회의 이름을 입력하고 저장합니다.
 
-#### 저장된 보기 불러오기 {#load-a-saved-view}
+#### Saved Views 불러오기 {#load-a-saved-view}
 
-저장된 보기를 로드하려면 페이지 상단 왼쪽에 있는 {{< ui >}}Views{{< /ui >}} 버튼을 눌러 {{< ui >}}Saved Views{{< /ui >}} 패널을 열고 목록에서 저장된 보기를 선택합니다. 같은 {{< ui >}}Saved Views{{< /ui >}} 패널의 상단에 있는 {{< ui >}}Filter Saved Views{{< /ui >}} 검색 상자에서 저장된 보기를 검색할 수도 있습니다.
+Saved Views를 로드하려면 페이지 상단 왼쪽에 있는 {{< ui >}}Views{{< /ui >}} 버튼을 눌러 {{< ui >}}Saved Views{{< /ui >}} 패널을 열고 목록에서 Saved Views를 선택합니다. 같은 {{< ui >}}Saved Views{{< /ui >}} 패널의 상단에 있는 {{< ui >}}Filter Saved Views{{< /ui >}} 검색 상자에서 Saved Views를 검색할 수도 있습니다.
 
-#### 저장된 보기 공유 {#share-a-saved-view}
+#### Saved Views 공유 {#share-a-saved-view}
 
-목록에 있는 저장된 보기 위로 마우스를 가져가면 하이퍼링크 아이콘이 나타납니다. 아이콘을 클릭해 링크를 복사한 후 팀원들과 공유할 수 있습니다.
+목록에 있는 Saved Views 위로 마우스를 가져가면 하이퍼링크 아이콘이 나타납니다. 아이콘을 클릭해 링크를 복사한 후 팀원들과 공유할 수 있습니다.
 
-#### 저장된 보기 관리 {#manage-saved-views}
+#### Saved Views 관리 {#manage-saved-views}
 
-저장된 보기를 사용 중인 경우, 해당 저장된 보기를 선택하고 쿼리를 수정한 후 {{< ui >}}Saved Views{{< /ui >}} 패널에서 이름 아래의 {{< ui >}}Update{{< /ui >}} 버튼을 클릭하여 업데이트할 수 있습니다. 저장된 보기의 이름을 변경하거나 삭제하려면 {{< ui >}}Saved Views{{< /ui >}} 패널에서 해당 행 위로 마우스를 가져가고 연필 아이콘 또는 휴지통 아이콘을 클릭하세요.
+Saved Views를 사용 중인 경우, 해당 Saved Views를 선택하고 쿼리를 수정한 후 {{< ui >}}Saved Views{{< /ui >}} 패널에서 이름 아래의 {{< ui >}}Update{{< /ui >}} 버튼을 클릭하여 업데이트할 수 있습니다. Saved Views의 이름을 변경하거나 삭제하려면 {{< ui >}}Saved Views{{< /ui >}} 패널에서 해당 행 위로 마우스를 가져가고 연필 아이콘 또는 휴지통 아이콘을 클릭하세요.
 
 ## SLO 및 SLO 상태 수정 감사 이벤트 {#slo-and-slo-status-correction-audit-events}
 
@@ -279,11 +280,11 @@ Event Explorer에 세 가지 유형의 SLO 상태 수정 감사 이벤트가 표
 
 {{< img src="service_level_objectives/slo_audit_history_tab.png" alt="SLO 세부 정보 감사 기록 탭" >}}
 
-[이벤트 모니터링][28]을 사용하면 SLO 감사 이벤트를 추적하기 위한 알림을 설정할 수 있습니다. 예를 들어, 특정 SLO의 구성이 수정될 때 알림을 받으려면 태그 `audit,slo_id:<SLO ID>`를 통해 텍스트 `[SLO Modified]`를 추적하도록 이벤트 모니터링을 설정하세요.
+[이벤트 모니터링][28]을 사용하면 SLO 감사 이벤트를 추적하기 위한 알림을 설정할 수 있습니다. 예를 들어, 특정 SLO의 구성이 수정될 때 알림을 받으려면 태그 `audit,slo_id:<SLO ID>`를 통해 텍스트 `[SLO Modified]`를 추적하도록 Event Monitor를 설정하세요.
 
 ## SLO 위젯 {#slo-widgets}
 
-SLO를 생성한 후에는 대시보드 및 위젯 을 통해 데이터를 시각화할 수 있습니다.
+SLO를 생성한 후에는 Dashboards 및 위젯을 통해 데이터를 시각화할 수 있습니다.
   - SLO 위젯을 사용하여 단일 SLO의 상태를 시각화하세요.
   - SLO 목록 위젯을 사용하여 SLO 집합을 시각화하세요.
   - 시계열 및 스칼라(쿼리 값, 상위 목록, 표, 변경) 위젯으로 15개월 분량의 메트릭 기반 SLO 데이터를 [SLO 데이터 소스][20]로 그래프화하세요.
@@ -336,7 +337,7 @@ API 또는 Terraform으로 태그 기준 수정을 생성하려면 `slo_id` 대�
 
 태그 기준 수정은 SLO 상태를 계산할 때 평가되므로 해당 시점에 쿼리와 일치하는 모든 SLO에 수정이 적용됩니다. 새 SLO를 생성하거나 쿼리와 일치하는 태그를 기존 SLO에 추가하면 해당 SLO에도 수정이 적용됩니다.
 
-쿼리는 [Events search syntax][29]를 사용하며, 각 용어는 SLO 태그와 비교됩니다. `AND`, `OR` 및 `NOT`(또는 `-`)을 사용하여 용어를 결합하고, 괄호로 용어를 그룹화하며, `*`을 와일드카드로 사용할 수 있습니다. 공백으로 구분된 용어는 `AND`로 결합됩니다.
+쿼리는 [이벤트 검색 구문][29]를 사용하며, 각 용어는 SLO 태그와 비교됩니다. `AND`, `OR` 및 `NOT`(또는 `-`)을 사용하여 용어를 결합하고, 괄호로 용어를 그룹화하며, `*`을 와일드카드로 사용할 수 있습니다. 공백으로 구분된 용어는 `AND`로 결합됩니다.
 
 | 쿼리                          | 일치하는 SLO                                            |
 | ------------------------------ | ------------------------------------------------------- |

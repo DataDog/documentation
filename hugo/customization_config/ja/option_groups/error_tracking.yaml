@@ -1,0 +1,31 @@
+error_tracking_product_options:
+  - id: apm
+    default: true
+  - id: logs
+  - id: rum
+
+apm_error_grouping_context_options:
+  - id: server
+    default: true
+
+logs_error_grouping_context_options:
+  - id: show_all
+  - id: server
+    default: true
+  - id: android
+    label: Android ecosystem
+  - id: flutter
+  - id: ios
+    label: Apple ecosystem
+  - id: react_native
+
+rum_error_grouping_context_options:
+  - id: show_all
+  - id: browser
+    default: true
+  - id: android
+    label: Android ecosystem
+  - id: flutter
+  - id: ios
+    label: Apple ecosystem
+  - id: react_native

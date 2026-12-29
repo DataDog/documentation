@@ -64,8 +64,6 @@ In order to use application keys with these APIs, you must enable Actions API ac
 
 {{< img src="account_management/click-enable-actions-api-access.png" alt="Click Enable for Actions API Access" style="width:80%;" >}}
 
-**Note**: The {{< ui >}}Last used{{< /ui >}} timestamp is visible to all customers. [Audit Trail][22] extends how far back this information is available.
-
 ## Client tokens
 
 For security reasons, API keys cannot be used to send data from a browser, mobile, or TV app, as they would be exposed client-side. Instead, end user facing applications use client tokens to send data to Datadog.
@@ -98,7 +96,7 @@ To add a Datadog API key or client token:
 
 To revoke a Datadog API key, navigate to the list of keys, and click the {{< ui >}}Revoke{{< /ui >}} {{< img src="icons/delete.png" inline="true" style="width:14px;">}} icon next to the key. To remove a client token, navigate to the list of tokens, and click the {{< ui >}}Delete{{< /ui >}} {{< img src="icons/delete.png" inline="true" style="width:14px;">}} icon next to the token.
 
-A revoked API key stays in the list with a {{< ui >}}Revoked{{< /ui >}} status for 7 days, during which you can restore it. See [Unrevoke an API key](#unrevoke-an-api-key). Client tokens don't support this restoration window; after you remove a client token, it can't be recovered.
+A revoked API key stays in the list with a {{< ui >}}Revoked{{< /ui >}} status for 7 days, during which you can restore it. See [Unrevoke an API key](#unrevoke-an-api-key). A revoked API key doesn't count toward your organization's API key limit, even during those 7 days. Client tokens don't support this restoration window; after you remove a client token, it can't be recovered.
 
 ## Unrevoke an API key
 
@@ -116,6 +114,14 @@ To unrevoke an API key:
 The key returns to {{< ui >}}Active{{< /ui >}} status with its original name, ID, and value unchanged.
 
 Unrevoking an API key is available in the UI only; there is no public API endpoint for it.
+
+## Check when a key was last used
+
+The {{< ui >}}Last used{{< /ui >}} timestamp for an API or application key shows when the key was last used in the past 30 days. If your organization has [Audit Trail][22] enabled, the timestamp covers the past 90 days.
+
+If a key wasn't used during that period, {{< ui >}}Last used{{< /ui >}} is empty. An empty value doesn't distinguish a key that was never used from a key that was last used before that period.
+
+To see which requests used a specific API key, filter Audit Trail events by the key's ID. See [API key auditing][25].
 
 ## Add application keys
 
@@ -141,7 +147,7 @@ Because API keys and application keys are long-lived and have no built-in expira
 
 To remove a Datadog application key, navigate to [**Organization Settings** > **Application Keys**][2]. If you have the [permission][3] to create and manage application keys, you can see your own keys and click {{< ui >}}Revoke{{< /ui >}} next to the key you want to revoke. If you have the permission to manage all org application keys, you can search for the key you want to revoke and click {{< ui >}}Revoke{{< /ui >}} next to it.
 
-**Note**: Revoking an application key is permanent. The 7-day restoration window described in [Unrevoke an API key](#unrevoke-an-api-key) applies only to API keys.
+**Note**: You can't restore a revoked application key yourself. The 7-day restoration window described in [Unrevoke an API key](#unrevoke-an-api-key) applies only to API keys.
 
 ## Key propagation delay and eventual consistency
 
@@ -175,6 +181,12 @@ If your organization needs more than the built-in limit of 50 API keys, contact 
 
 If a user's account is disabled, any application keys that the user created are revoked. Any API keys that were created by the disabled account are not deleted, and are still valid.
 
+## Disabling an organization
+
+If an organization is disabled, all of its API keys, application keys, and client tokens are revoked.
+
+If the organization is re-enabled, you can restore its API keys within 7 days of revocation. See [Unrevoke an API key](#unrevoke-an-api-key). To request that application keys or client tokens be restored, contact [Datadog support][19]. Support reviews these requests case by case.
+
 ## Transferring keys
 
 Due to security reasons, Datadog does not transfer application keys from one user to another. If you need to share an application key, use a [service account][20].
@@ -197,8 +209,18 @@ Follow these steps to help safeguard your account:
     - Users that have been recently added
     - New resources
     - Roles or permission changes
+    - Requests made with the affected key. See [Check when a key was last used](#check-when-a-key-was-last-used).
+    - Leaked key alerts in [Safety Center][26]
 
 If any unusual activity is identified, or you need additional help securing your account, contact [Datadog support][19].
+
+## Automatic revocation of leaked application keys
+
+If Datadog detects a publicly exposed application key that hasn't been used in the past 30 days, Datadog revokes the key automatically. Datadog doesn't send a separate email notification when it revokes the key.
+
+Each automatic revocation is recorded in [Audit Trail][22] as an application key `deleted` event with a System actor and the reason `leaked_and_unused`. To see this event, you need access to Audit Trail.
+
+If a key was revoked in error, contact [Datadog support][19].
 
 ## Troubleshooting
 
@@ -228,3 +250,5 @@ Need help? Contact [Datadog support][19].
 [22]: /account_management/audit_trail/#setup
 [23]: /account_management/rbac/permissions/#compliance
 [24]: https://aws.amazon.com/about-aws/whats-new/2026/05/secrets-manager-managed-external-secrets-datadog-snowflake/
+[25]: /account_management/audit_trail/#api-key-auditing
+[26]: /account_management/safety_center/#security-alerts

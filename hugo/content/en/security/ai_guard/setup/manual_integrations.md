@@ -91,7 +91,7 @@ Enable the Amazon Strands integration for each Strands agent you want to protect
    - `detailed_error=True`: Add the AI Guard reason to the blocked message. Default: `False`.
    - `raise_error_on_tool_calls=True`: Raise `AIGuardAbortError` for blocked tool calls, instead of canceling the tool call or replacing the tool result. Default: `False`.
 
-**What's next?** [Create a retention filter for AI Guard spans][5], optionally [limit access to AI Guard spans][6], then [verify the setup][7].
+**What's next?** Optionally [limit access to AI Guard spans][6], then [verify the setup][7].
 
 ## Enable LiteLLM Proxy integrations {#litellm-proxy}
 
@@ -138,13 +138,12 @@ Enable the LiteLLM Proxy integration for each LiteLLM Proxy, so AI Guard evaluat
 
 For more about LiteLLM Proxy guardrails, see the [LiteLLM custom guardrail documentation][8].
 
-**What's next?** [Create a retention filter for AI Guard spans][5], optionally [limit access to AI Guard spans][6], then [verify the setup][7].
+**What's next?** Optionally [limit access to AI Guard spans][6], then [verify the setup][7].
 
 [1]: /security/ai_guard/setup/automatic_integrations/
 [2]: /security/ai_guard/setup/sdk/
 [3]: /security/ai_guard/setup/#prerequisites
 [4]: /security/ai_guard/setup/#create-keys
-[5]: /security/ai_guard/setup/#retention-filter
 [6]: /security/ai_guard/setup/#limit-access
 [7]: /security/ai_guard/setup/#verify
 [8]: https://docs.litellm.ai/docs/proxy/guardrails/custom_guardrail

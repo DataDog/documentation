@@ -7,6 +7,7 @@ disable_toc: true
 {{< whatsnext desc="General Guides:" >}}
     {{< nextlink href="/security/guide/aws_fargate_config_guide" >}}AWS Fargate Configuration Guide for Datadog Security{{< /nextlink >}}
     {{< nextlink href="/security/guide/byoti_guide" >}}Bring Your Own Threat Intelligence{{< /nextlink >}}
+    {{< nextlink href="/security/guide/weekly_digest_to_scheduled_reports" >}}Migrate from the Weekly Security Digest to Scheduled Reports{{< /nextlink >}}
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Reference:" >}}
@@ -49,6 +50,7 @@ disable_toc: true
 {{< whatsnext desc="Workload Protection Guides:" >}}
     {{< nextlink href="/security/workload_protection/guide/dual-shipping-sub-orgs-and-infra" >}}Safely Dual Ship Workload Protection to Multiple Organizations{{< /nextlink >}}
     {{< nextlink href="/security/workload_protection/guide/tuning-rules" >}}Best Practices for Tuning Workload Protection Security Signals{{< /nextlink >}}
+    {{< nextlink href="/security/cloud_security_management/guide/identify-unauthorized-anomalous-procs" >}}Identifying Unauthorized and Anomalous Processes{{< /nextlink >}}
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Sensitive Data Scanner Guides:" >}}

@@ -3,7 +3,7 @@ description: Datadog Feature Flags 서버 SDK가 플래그 구성을 수신하�
 further_reading:
 - link: /feature_flags/server/
   tag: 설명서
-  text: 서버 측 Feature Flags 설정
+  text: Server-Side Feature Flags 설정
 - link: /feature_flags/implementation_patterns/serverless/
   tag: 설명서
   text: 서버리스 환경에서 Feature Flags 사용
@@ -12,70 +12,64 @@ further_reading:
   text: Remote Configuration 알아보기
 title: 서버 SDK 구성 소스
 ---
-Datadog Feature Flags [서버 측 SDK][3]는 플래그 구성에서 플래그를 로컬로 평가합니다. _구성 소스_는 SDK가 해당 구성을 수신하는 방법을 결정하며, OpenFeature 평가 의미 체계는 변경하지 않습니다.
+Datadog Feature Flags [서버 SDK][3]는 플래그를 로컬에서 평가합니다. 구성 소스는 플래그 구성을 수신하는 방법을 결정합니다. 서버 SDK는 두 가지 전송 방식을 지원합니다.
+
+- **Agentless 전송**: SDK는 HTTPS를 통해 Datadog 관리 콘텐츠 전송 네트워크(CDN)를 폴링합니다. Agentless 전송은 항상 CDN을 사용하며 Datadog Agent를 사용하지 않습니다.
+- **Agent 전송**: Datadog Agent는 [Remote Configuration][1]을 통해 플래그 구성을 수신하고 이를 SDK에 전송합니다.
 
 ## 구성 소스 선택 {#choose-a-configuration-source}
 
-지원되는 서버 SDK에서 다음 구성 소스 옵션을 사용할 수 있습니다.
+| 소스 | 전송 방식 | 요구 사항 |
+|---|---|---|
+| `agentless` | Datadog 관리 CDN을 통한 Agentless 전송. 이는 새로운 설정의 기본값입니다. | 애플리케이션의 API 키 및 아웃바운드 HTTPS. PHP는 명시적인 소스 설정이 필요합니다. |
+| `remote_config` | Remote Configuration을 통한 Agent 전송. | Remote Configuration이 활성화되고 API 키가 있는 연결 가능한 Agent. Java는 `-javaagent`도 필요합니다. |
 
-`agentless`
-: SDK는 HTTPS를 통해 Datadog 관리 CDN에서 주기적으로 플래그 구성을 가져옵니다.
-  - 애플리케이션 코드가 Datadog OpenFeature 공급자를 초기화하거나 액세스할 때 폴링이 시작됩니다.
-  - 플래그 구성을 위해 Datadog Agent는 필요하지 않습니다.
+최소 설정을 위해 [언어별 시작 가이드][3]를 사용하세요. 구성 소스를 변경한 후 애플리케이션을 다시 시작하세요.
 
-`remote_config`
-: Datadog Agent는 Remote Configuration을 통해 플래그 구성을 수신하고 이를 SDK에 전달합니다.
-  - `remote_config`를 선택하면 Feature Flags Remote Configuration 구독이 활성화됩니다.
-  - Remote Configuration이 활성화된 Datadog Agent가 필요합니다.
+## Agentless 전송 사용 {#use-agentless-delivery}
 
-Agentless 전달은 [지원되는 SDK 버전](#use-agentless-delivery)의 기본값입니다. 기타 서버 SDK는 플래그 전달을 위해 [Agent Remote Configuration](#use-agent-remote-configuration)을 사용합니다.
+다음 버전 이상을 사용하세요.
 
-소스를 명시적으로 선택하려는 경우에만 `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE`를 설정하세요.
-
-{{< code-block lang="bash" >}}
-DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless
-{{< /code-block >}}
-
-SDK는 초기화 중에 소스를 한 번 결정합니다. 소스를 변경하려면 애플리케이션을 다시 시작하세요.
-
-## Agentless 전달 사용 {#use-agentless-delivery}
-
-Agentless 전달을 시작하려면 다음 최소 버전 중 하나를 사용하세요.
-
-| SDK | 최소 버전 |
+| SDK | 이 가이드를 위한 최소 버전 |
 |---|---|
-| Java `dd-openfeature` 및 `dd-java-agent` | 1.65.0 |
-| Node.js `dd-trace` v5 | 5.116.0 |
-| Node.js `dd-trace` v6 | 6.5.0 |
-| Python `ddtrace` | 4.14.0 |
+| Java `dd-openfeature` | 1.69.0 |
+| Node.js `dd-trace` | 6.24.0 |
+| Python `ddtrace` | 4.17.0 |
+| .NET 트레이서 및 `Datadog.FeatureFlags.OpenFeature` | 3.57.0 및 2.3.2 |
+| Ruby `datadog` | 2.49.0 |
+| Go `dd-trace-go` | 2.12.0 |
+| PHP `datadog/dd-trace` | 1.28.0 |
 
-Java CDN 전달에는 `dd-openfeature` 및 `dd-java-agent`가 필요합니다. Feature Flags 구성에는 Datadog Agent가 필요하지 않습니다.
+애플리케이션을 시작하기 전에 다음과 같이 설정하세요.
 
-애플리케이션 프로세스에서 API 키, Datadog 사이트 및 환경을 구성하세요.
+```bash
+export DD_API_KEY='<DATADOG_API_KEY>'
+export DD_ENV='<YOUR_ENVIRONMENT>'
+```
 
-{{< code-block lang="bash" >}}
-DD_API_KEY=<DATADOG_API_KEY>
-DD_SITE={{< region-param key="dd_site" code="true" >}}
-DD_ENV=<YOUR_ENVIRONMENT>
-{{< /code-block >}}
+조직에서 `datadoghq.com` 이외의 사이트를 사용하는 경우 `DD_SITE`를 설정하세요. 현재 선택된 사이트에는 {{< region-param key="dd_site" code="true" >}}을 사용하세요. `DD_ENV`에는 사용하려는 플래그 환경을 지정해야 합니다. `DD_SERVICE`와 `DD_VERSION`은 데이터를 서비스 및 버전과 연결하는 데 사용되며, 설정하지 않아도 됩니다.
 
-그런 다음 애플리케이션 코드에서 Datadog OpenFeature 공급자를 초기화하거나 액세스하세요. [Java][4], [Node.js][2] 또는 [Python][5] 설정 지침을 참조하세요.
+언어 페이지에 표시된 대로 Datadog 공급자를 초기화하세요. PHP를 제외하고 새로운 설정에는 소스나 활성화 설정이 필요하지 않습니다. PHP의 경우 프로세스가 시작되기 전에 다음을 설정하세요.
 
-구성 소스 또는 공급자 활성화 설정이 필요하지 않습니다. 폴링은 애플리케이션 코드가 공급자를 초기화하거나 액세스할 때만 시작됩니다. 트레이서를 설치하거나 초기화하는 것만으로는 Feature Flags CDN 트래픽이 생성되지 않습니다.
+```bash
+export DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless
+```
 
-<div class="alert alert-warning">초기 Node.js Agentless 릴리스는 구성 전달 및 로컬 플래그 평가만 지원합니다. 평가 메트릭이나 노출 이벤트를 내보내지 않습니다. Java 및 Python Agentless 전달은 구성 소스만 변경합니다. Java와 Python은 지원되는 Datadog Agent나 Serverless 텔레메트리 경로 없이는 이러한 신호를 내보내지 않습니다.</div>
+Java Agentless 전송은 독립형 `dd-openfeature` SDK를 사용합니다. .NET은 자동 계측이 필요하며, PHP는 네이티브 확장이 필요합니다.
 
-### Agentless 전달 구성 {#configure-agentless-delivery}
+플래그 구성 및 이벤트 전송은 별도의 연결을 사용합니다. 노출 및 집계된 평가 이벤트에 대해서는 [기능 플래그 텔레메트리 보내기][6]를 참조하세요.
 
-`DD_SITE`를 조직의 Datadog 사이트로 설정합니다. 이 문서 페이지에서 선택한 사이트의 경우 다음을 사용합니다. {{< region-param key="dd_site" code="true" >}}. Agentless 소스는 다음 운영 설정도 지원합니다.
+### Agentless 전송 구성 {#configure-agentless-delivery}
+
+Agentless 전송은 다음과 같은 운영 설정도 지원합니다.
 
 | 환경 변수 | 기본값 | 설명 |
 |---|---|---|
 | `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE_AGENTLESS_BASE_URL` | Datadog 관리형 엔드포인트 | Agentless 플래그 구성 엔드포인트 또는 기본 URL을 재정의합니다. [사용자 지정 Agentless 엔드포인트 사용](#use-a-custom-agentless-endpoint)을 참조하세요. |
-| `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE_AGENTLESS_POLL_INTERVAL_SECONDS` | `30` | 완료된 폴링 시도 사이의 시간을 설정하는 양의 정수입니다. Java는 시도 횟수를 제한하지 않지만, Node.js와 Python은 값을 3600초로 제한합니다. |
-| `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE_AGENTLESS_REQUEST_TIMEOUT_SECONDS` | `5` | 개별 구성 요청에 대한 시간 제한을 설정하는 양의 정수입니다. |
+| `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE_AGENTLESS_POLL_INTERVAL_SECONDS` | `30` | 완료된 폴링 시도 사이의 시간을 설정하는 양의 정수입니다. Java와 Ruby는 이 간격에 상한선을 두지 않습니다. Node.js, Python 및 .NET은 값을 3600초로 제한합니다. Go는 최대 3,600초까지 값을 허용하며, 잘못되었거나 범위를 벗어난 값의 경우 30초로 대체합니다. |
+| `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE_AGENTLESS_REQUEST_TIMEOUT_SECONDS` | `5` | 개별 구성 요청에 대한 시간 제한을 설정하는 양의 정수입니다. Go는 최대 300초까지 허용하며, 값이 유효하지 않거나 허용 범위를 벗어나면 5초를 사용합니다. |
 
-SDK는 백그라운드에서 구성을 가져와 로컬에서 플래그를 평가합니다. 개별 플래그 평가는 네트워크 요청을 수행하지 않습니다. Agentless 소스는 다음을 수행합니다.
+SDK는 백그라운드에서 구성을 가져와 로컬에서 플래그를 평가합니다. 개별 플래그 평가는 네트워크 요청을 수행하지 않습니다. Agentless 전송을 사용하면 SDK는 다음을 수행합니다.
 
 - 기본적으로 30초마다 폴링
 - 기본적으로 5초의 요청 시간 제한 사용
@@ -85,7 +79,7 @@ SDK는 백그라운드에서 구성을 가져와 로컬에서 플래그를 평�
 
 Datadog 관리형 CDN은 전 세계적으로 분산된 거점, 네트워크 피어링 및 중복 라우팅을 사용합니다. 따라서 서비스 제공 위치는 대부분의 애플리케이션 워크로드와 지리적으로 가까울 가능성이 높습니다.
 
-`DD_API_KEY`를 시크릿 관리자에 보관하고 플래그 구성을 로드하는 애플리케이션 프로세스에만 노출하세요. Agentless 구성 전달은 HTTPS를 통해 애플리케이션에서 Datadog으로 API 키를 직접 보냅니다.
+`DD_API_KEY`를 시크릿 관리자에 보관하고 플래그 구성을 로드하는 애플리케이션 프로세스에만 노출하세요. Agentless 전송은 HTTPS를 통해 애플리케이션에서 Datadog으로 API 키를 직접 보냅니다.
 
 ### 사용자 지정 Agentless 엔드포인트 사용 {#use-a-custom-agentless-endpoint}
 
@@ -101,73 +95,101 @@ SDK는 `DD_API_KEY`를 HTTPS를 통해서만 기본 Datadog 관리형 엔드포�
 
 사용자 지정 엔드포인트 설정이 유효하지 않은 경우, SDK는 공급자를 비활성화 상태로 유지하고 구성 오류를 기록하며, 평가 시 호출자가 제공한 기본값을 반환합니다.
 
-지원되는 SDK 버전에서는 Datadog for Government에 Datadog 관리형 Agentless 전달을 사용할 수 없습니다. 해당 사이트의 애플리케이션은 Agent Remote Configuration을 사용하지 않는 한 호출자가 제공한 기본값을 계속 사용합니다.
+지원되는 SDK 버전에서는 Datadog for Government에 Agentless 전송을 사용할 수 없습니다. 해당 사이트의 애플리케이션은 Agent를 통한 전송을 사용하지 않는 한 호출자가 제공한 기본값을 계속 사용합니다.
 
 ### 기존 Remote Configuration 설정 마이그레이션 {#migrate-an-existing-remote-configuration-setup}
 
-`DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true`를 설정한 기존 고객은 마이그레이션 기간 동안 Remote Configuration을 유지합니다. 이 지원 중단된 설정은 장기적으로 사용할 구성이 아니라 호환성을 위한 브리지입니다.
+SDK를 업그레이드한다고 해서 기존 애플리케이션의 구성 소스가 반드시 변경되는 것은 아닙니다. 더 이상 사용되지 않는 `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true` 설정은 소스가 명시적으로 선택되지 않은 경우 Remote Configuration을 유지할 수 있습니다.
 
-Agentless 전달을 사용할 준비가 되면 다음 단계를 따르세요.
+#### Agentless 전송로 전환{#switch-to-agentless-delivery}
 
-1. `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless`를 설정합니다.
-2. Datadog 관리형 엔드포인트의 경우 애플리케이션에서 `DD_API_KEY`, `DD_SITE` 및 `DD_ENV`를 구성합니다.
-3. 공급자를 초기화하고 플래그 업데이트를 수신하는지 확인합니다.
-4. `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED`를 삭제합니다. 마이그레이션이 완료된 후 지원 중단된 설정을 활성화된 상태로 두지 마세요.
+1. [Agentless 버전 표](#use-agentless-delivery)에 나온 버전 이상의 SDK를 설치하세요. 해당 언어 가이드의 초기화 코드를 사용하세요.
+2. 애플리케이션 프로세스에 `DD_API_KEY`를 추가하세요. Agent에만 구성된 API 키는 SDK에서 사용할 수 없습니다.
+3. 의도한 플래그 환경을 선택하려면 동일한 `DD_ENV`를 유지하세요. 조직에서 `datadoghq.com` 이외의 사이트를 사용하는 경우 `DD_SITE`를 설정하세요.
+4. 마이그레이션 중에 `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless`을 명시적으로 설정하세요.
+5. 배포 구성에서 `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED`을 제거하세요. 애플리케이션 코드에서 Ruby `config.open_feature.enabled` 및 Node.js `experimental.flaggingProvider.enabled` 설정을 제거하세요.
+6. 애플리케이션과 해당 워커를 다시 시작하세요. SDK가 지원하는 경우 공급자를 초기화하고 초기 구성을 기다리세요. PHP는 첫 번째 평가 중에 대기합니다.
+7. 호출자가 제공한 기본값과 다른 값으로 구성된 알려진 플래그를 평가하세요. 평가 세부 정보에서 오류를 확인하세요. 원격으로 플래그를 변경하고 애플리케이션이 업데이트를 수신하는지 확인하세요.
+8. 애플리케이션이 실험 노출 또는 평가 이벤트를 사용하는 경우 이를 별도로 확인하세요. 성공적인 플래그 평가가 이벤트 전송을 보장하지는 않습니다.
 
-Agent Remote Configuration을 일시적으로 유지하려면 `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config`를 설정한 다음 `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED`를 삭제하세요. API 키는 Agent에 그대로 유지됩니다.
+마이그레이션 후, PHP를 제외하고 명시적 소스는 선택 사항입니다. 배포 시 Agentless 전송을 명시적으로 선택해야 하는 경우 유지하세요.
 
-`DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=false`를 설정한 경우 `DD_FEATURE_FLAGS_ENABLED=false`로 대체하세요.
+Java의 경우 `com.datadog.openfeature.Provider`를 `dd-openfeature` 1.69.0 이상에서 사용하세요. 독립형 SDK에는 `-javaagent`가 필요하지 않습니다. 애플리케이션이 APM 또는 다른 에이전트 기능을 사용하는 경우 Java 에이전트를 유지하세요.
 
-명시적인 `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE` 값이 레거시 설정보다 우선합니다. 레거시 설정이 삭제되면 명시적 소스가 없는 애플리케이션은 Agentless 전달을 사용합니다. Agent 전달을 유지하려면 지원 중단된 레거시 설정을 삭제하기 전에 `remote_config`를 명시적으로 설정하세요.
+다른 제품에서 사용하는 경우 전역 Remote Configuration을 비활성화하거나 Datadog Agent를 제거하지 마세요. Feature Flags 소스를 변경해도 해당 제품들은 변경되지 않습니다.
 
-## Agent Remote Configuration 사용 {#use-agent-remote-configuration}
+#### Agent 전송 유지 또는 롤백 {#remain-on-agent-delivery-or-roll-back}
 
-Agent 관리형 전달을 사용하려면 소스를 `remote_config`로 설정하세요.
+레거시 활성화 설정을 제거하기 전에 소스를 명시적으로 설정하세요.
 
-{{< code-block lang="bash" >}}
-DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config
-{{< /code-block >}}
+```bash
+export DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config
+```
 
-Java의 경우 Remote Configuration에는 호환되는 `dd-openfeature` 및 `dd-java-agent` 버전이 필요합니다. 두 구성 요소 모두 버전 1.65.0 이상을 사용하세요.
+Agent의 API 키, 네트워크 액세스 및 Remote Configuration 설정을 유지하세요. Java의 경우 `-javaagent`를 사용하여 `dd-java-agent`를 로드해야 합니다. 애플리케이션을 재시작하고 플래그 업데이트를 확인하세요. SDK는 전송 실패 후 Agentless 전송과 Agent 전송 사이를 자동으로 전환하지 않습니다.
 
-애플리케이션 프로세스가 아닌 Agent에서 API 키를 구성하세요. Agent에서 Remote Configuration이 비활성화된 경우 다시 활성화하세요. Agent 설정 및 네트워크 요구 사항은 [Remote Configuration][1]을 참조하세요.
+레거시 설정이 `false`인 경우, Feature Flags를 비활성화 상태로 유지하려면 `DD_FEATURE_FLAGS_ENABLED=false`로 교체하세요.
+
+<a id="use-agent-remote-configuration"></a>
+
+## Agent 전송 사용 {#use-agent-delivery}
+
+Datadog Agent 7.55 이상을 사용하세요. 조직 및 Agent에 대해 Remote Configuration을 활성화하고 Agent에서 API 키를 구성하세요. 설정 및 네트워크 요구 사항은 [Remote Configuration][1]을 참조하세요.
+
+시작하기 전에 애플리케이션에서 이를 설정하세요.
+
+```bash
+export DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config
+```
+
+Java의 경우 `dd-openfeature` 및 `dd-java-agent` 1.69.0 이상을 사용하세요. Java 에이전트를 JVM에 로드합니다.
+
+```bash
+java -javaagent:/path/to/dd-java-agent.jar -jar your-application.jar
+```
+
+공급자 등록에 대한 [Java 설정][4]을 참조하세요. Java Remote Configuration을 위해서는 프로세스 내 Java 에이전트와 별도의 Datadog Agent가 모두 필요합니다.
+
+### Agent 가용성 {#agent-availability}
+
+Agent 전송을 사용하면 SDK는 Datadog Agent로부터 플래그 구성을 받습니다. 또한 SDK는 Agent를 통해 실험 노출 이벤트를 보냅니다. Agent 가용성은 다음과 같은 영향을 미칩니다.
+
+- **애플리케이션보다 먼저 Agent를 시작하세요.** 애플리케이션이 Agent를 사용할 수 있기 전에 시작되면 Agent를 사용할 수 있게 된 후 애플리케이션을 다시 시작하세요. 일부 SDK는 Agent를 사용할 수 있게 된 후에도 플래그 구성을 로드하지 못하거나 실험 노출 이벤트를 보내지 못할 수 있습니다.
+- **첫 번째 구성이 도착하기 전까지 플래그 평가는 기본값을 반환합니다.**
+- **SDK가 구성을 받은 후 Agent가 중지되면 SDK는 마지막 구성을 유지합니다.** 플래그 평가는 이 구성을 계속 사용합니다.
+- **Agent를 사용할 수 없는 동안 SDK는 노출 이벤트를 잃을 수 있습니다.** Agent를 사용할 수 있게 된 후 SDK가 이러한 이벤트를 보낸다고 가정하지 마세요.
 
 ## 고급 구성 {#advanced-configuration}
 
-### Feature Flags 활성화 또는 비활성화 {#enable-or-disable-feature-flags}
+### 기능 플래그 활성화 또는 비활성화 {#enable-or-disable-feature-flags}
 
-`DD_FEATURE_FLAGS_ENABLED`는 기본값이 `true`이므로 새 설정에서는 이를 설정할 필요가 없습니다. 공급자와 두 구성 전달 경로를 모두 비활성화하려면 이를 `false`로 설정하세요.
-
-{{< code-block lang="bash" >}}
-DD_FEATURE_FLAGS_ENABLED=false
-{{< /code-block >}}
+공급자와 두 전송 경로를 모두 비활성화하려면 `DD_FEATURE_FLAGS_ENABLED=false` 값을 설정하세요. 새 설정에는 명시적인 `true` 값이 필요하지 않습니다. PHP에서는 `true`만으로는 전송이 활성화되지 않으므로 소스를 명시적으로 선택하세요.
 
 ### 활성화 및 청구 {#activation-and-billing}
 
-서버 Feature Flags 청구는 Remote Configuration 또는 CDN을 통해 이루어진 구성 요청을 기준으로 합니다. 트레이서를 설치하는 것만으로는 두 전달 경로가 활성화되지 않습니다.
+Agent를 사용하지 않는 전송 또는 Agent를 통한 전송의 구성 요청은 서버 Feature Flags 청구에 포함됩니다.
 
-- 기본 Agentless 소스의 경우, 애플리케이션 코드가 Datadog OpenFeature 공급자를 초기화하거나 액세스할 때만 CDN 폴링이 시작됩니다.
-- 명시적으로 `remote_config`를 선택하면 Agent Feature Flags 구독이 시작됩니다. 애플리케이션 코드가 공급자를 초기화할 필요가 없습니다.
+- Java, Go, Python, Ruby, Node.js 및 .NET에서 에이전트 없는 폴링은 애플리케이션 코드가 공급자를 초기화하거나 액세스할 때 시작됩니다.
+- PHP에서 명시적 소스 설정은 프로세스 시작 중에 전송을 활성화합니다. 공급자 등록만으로는 활성화되지 않습니다.
+- `remote_config`를 선택하면 Feature Flags Remote Configuration 구독이 활성화됩니다. 공급자 초기화 전에 시작될 수 있습니다.
 
 ### 구성 우선 순위{#configuration-precedence}
 
-| 구성 | 결과 |
+언어 SDK가 레거시 설정을 해석하는 방식의 차이를 피하려면 마이그레이션 중에 명시적 소스를 사용하세요.
+
+| 설정 | 결과 |
 |---|---|
-| `DD_FEATURE_FLAGS_ENABLED=false` | 다른 설정과 관계없이 공급자와 두 전달 경로를 모두 비활성화합니다. |
-| 명시적 `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless` | CDN 전달을 선택합니다. 애플리케이션 코드가 공급자를 초기화하거나 액세스할 때 폴링이 시작됩니다. |
-| 명시적 `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config` | Agent 전달을 선택하고 Feature Flags Remote Configuration 구독을 활성화합니다. |
-| 비어 있거나 공백만 있는 경우 `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE` | 소스가 설정되지 않은 것으로 간주되며, 레거시 마이그레이션 설정 또는 Agentless 기본값이 적용됩니다. |
-| 명시적으로 `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=offline`을 설정했거나 기타 지원되지 않는 공백이 아닌 값을 설정한 경우 | 애플리케이션 코드가 공급자에 액세스할 때 안전을 위해 비활성화 상태로 실패합니다. SDK는 CDN 또는 Remote Configuration 전달을 선택하지 않습니다. |
-| 소스가 없고 `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true` | 인 경우 마이그레이션 기간 동안 Remote Configuration을 유지합니다. |
-| 소스가 없고 `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=false` | 인 경우 공급자와 두 전달 경로를 모두 비활성화 상태로 유지합니다. |
-| `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE`와 `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED`이 모두 설정되지 않은 경우 | Agentless 전달을 선택합니다. 애플리케이션 코드가 공급자를 초기화하거나 액세스할 때 폴링이 시작됩니다. |
+| `DD_FEATURE_FLAGS_ENABLED=false` | 소스에 관계없이 Feature Flags를 비활성화합니다. |
+| 명시적 `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless` | 에이전트 없는 전송을 선택합니다. PHP도 이를 사용하여 전송을 활성화합니다. |
+| 명시적 `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config` | Agent를 통한 전송을 선택합니다. |
+| 명시적 소스가 없는 레거시 활성화 | Agent를 통한 전송 또는 비활성화된 동작을 유지할 수 있습니다. 마이그레이션할 때 제거하세요. |
+| 소스 또는 레거시 설정 없음 | 공급자가 초기화될 때 에이전트 없는 전송을 사용합니다(명시적 소스 선택이 필요한 PHP는 제외). |
 
 ## 추가 자료 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /ko/remote_configuration/
-[2]: /ko/feature_flags/server/nodejs/
 [3]: /ko/feature_flags/server/
-[4]: /ko/feature_flags/server/java/
-[5]: /ko/feature_flags/server/python/
+[4]: /ko/feature_flags/server/java/#use-agent-delivery
+[6]: /ko/feature_flags/implementation_patterns/serverless/#send-feature-flag-telemetry

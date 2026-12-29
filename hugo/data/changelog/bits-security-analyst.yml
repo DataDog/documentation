@@ -43,3 +43,92 @@ entries:
       - UpdateSecurityAgentOutreachMode
       - UpdateSecurityAgentOutreachPolicyRules
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - AddSecurityAgentOutreachPolicyDomain
+      - CountSecurityAgentInvestigations
+      - GetSecurityAgentInvestigation
+      - GetSecurityAgentOutreachPolicy
+      - ListSecurityAgentInvestigations
+      - RemoveSecurityAgentOutreachPolicyDomain
+      - UpdateSecurityAgentOutreachMode
+      - UpdateSecurityAgentOutreachPolicyRules
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: added
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/41893
+    operations:
+      - CreateSecurityAgentInvestigation
+    title: Add Bits Security Analyst investigation create endpoint
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/41893
+    operations:
+      - AddSecurityAgentOutreachPolicyDomain
+      - GetSecurityAgentOutreachPolicy
+      - RemoveSecurityAgentOutreachPolicyDomain
+      - UpdateSecurityAgentOutreachMode
+      - UpdateSecurityAgentOutreachPolicyRules
+    title: Add Bits Security Analyst investigation create endpoint
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42612
+    operations:
+      - GetSecurityAgentInvestigation
+    title: Add new attributes to Bits Security Analyst investigations
+  - change_type: added
+    date: '2026-12-15'
+    link: https://github.com/DataDog/documentation/pull/42715
+    operations:
+      - GetSecurityAgentGlobalKnowledge
+      - UpdateSecurityAgentGlobalKnowledge
+    title: Publish the Bits Security Analyst global knowledge API
+  - change_type: added
+    date: '2026-12-15'
+    link: https://github.com/DataDog/documentation/pull/42716
+    operations:
+      - CreateSecurityAgentSituationalKnowledge
+      - DeleteSecurityAgentSituationalKnowledge
+      - GetSecurityAgentSituationalKnowledge
+      - ListSecurityAgentSituationalKnowledge
+      - UpdateSecurityAgentSituationalKnowledge
+    title: Publish the Bits Security Analyst situational knowledge API
+  - change_type: added
+    date: '2026-12-16'
+    link: https://github.com/DataDog/documentation/pull/42719
+    operations:
+      - CreateSecurityAgentSkill
+      - DeleteSecurityAgentSkill
+      - GetSecurityAgentSkill
+      - ListSecurityAgentSkills
+      - UpdateSecurityAgentSkill
+    title: Publish the Bits Security Analyst skills API
+  - change_type: modified
+    date: '2026-12-21'
+    link: https://github.com/DataDog/documentation/pull/43271
+    operations:
+      - CountSecurityAgentInvestigations
+      - CreateSecurityAgentInvestigation
+      - GetSecurityAgentInvestigation
+      - ListSecurityAgentInvestigations
+    title: Promote Bits Security Analyst investigation endpoints to general 
+      availability
+  - change_type: modified
+    date: '2026-12-21'
+    link: https://github.com/DataDog/documentation/pull/43258
+    operations:
+      - CreateSecurityAgentSituationalKnowledge
+      - CreateSecurityAgentSkill
+      - DeleteSecurityAgentSituationalKnowledge
+      - DeleteSecurityAgentSkill
+      - GetSecurityAgentGlobalKnowledge
+      - GetSecurityAgentSituationalKnowledge
+      - GetSecurityAgentSkill
+      - ListSecurityAgentSituationalKnowledge
+      - ListSecurityAgentSkills
+      - UpdateSecurityAgentGlobalKnowledge
+      - UpdateSecurityAgentSituationalKnowledge
+      - UpdateSecurityAgentSkill
+    title: Graduate Bits Security Analyst org context endpoints out of preview

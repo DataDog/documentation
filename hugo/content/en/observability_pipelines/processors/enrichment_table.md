@@ -181,10 +181,9 @@ For this example, enter `Splunk HEC token (secret)` as the column name when you 
 
 ```
 {
-  "message": "this is a test"
+  "message": "this is a test",
   "token_value": "hec_token_one"
 }
-
 ```
 
 You can filter and route logs based on `token_value: hec_token_one`.

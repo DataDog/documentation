@@ -2,33 +2,32 @@
 further_reading:
 - link: /logs/log_configuration/processors
   tag: ドキュメント
-  text: ログの処理方法について
+  text: ログの処理方法を確認する
 - link: /logs/log_configuration/parsing
   tag: ドキュメント
-  text: パースの詳細
+  text: パースの詳細を確認する
 - link: /logs/live_tail/
   tag: ドキュメント
-  text: Datadog Live Tail 機能
+  text: Datadog ライブテール機能
 - link: /logs/explorer/
   tag: ドキュメント
-  text: ログの調査方法
+  text: ログの探索方法を確認する
 - link: /logs/logging_without_limits/
   tag: ドキュメント
-  text: 無制限のロギング*
-title: ページ区切りで複数のログを収集する
+  text: 制限なしのログ記録*
+title: ページネーションを使用して複数のログを収集する
 ---
+## 概要 {#overview}
 
-## 概要
+[Logs API][1] が 1 回のレスポンスで返す最大ログ数を超えるログリストを取得するには、ページネーションを使用します。最大値は、v1 API の場合は `1000` 件のログ、v2 API の場合は `5000` 件のログです。
 
-[ログ API][1] によって返される最大 1000 個のログ制限より長いログリストを取得するには、ページ区切り機能を使用する必要があります。
-
-適切な API エンドポイントに POST リクエストを送信すると、Datadog サイトからログを取得できます。URL 内の `<DATADOG_SITE>` は、実際の Datadog サイト ドメイン (`{{< region-param key="dd_site" >}}`) に置き換えてください。
+適切な API エンドポイントに POST リクエストを送信することで、Datadog サイトからログを取得できます。URL 内の `<DATADOG_SITE>` を実際の Datadog サイトのドメイン (` に置き換えます{{< region-param key="dd_site" >}}`).
 
 {{< tabs >}}
 
 {{% tab "V1 API" %}}
 
-まず、クエリを作成して、特定のコンテキスト、たとえば設定されたタイムフレームでの特定のクエリのログを取得します。
+まず、特定のコンテキストのログを取得するためのクエリを作成します。たとえば、設定した期間内の特定のクエリに対しては次のようになります。
 
 ```bash
 curl -X POST "https://api.<DATADOG_SITE>/api/v1/logs-queries/list" \
@@ -46,7 +45,7 @@ curl -X POST "https://api.<DATADOG_SITE>/api/v1/logs-queries/list" \
     }'
 ```
 
-結果例:
+結果の例:
 
 ```json
 {
@@ -57,11 +56,11 @@ curl -X POST "https://api.<DATADOG_SITE>/api/v1/logs-queries/list" \
 }
 ```
 
-`logs` パラメーターは Log オブジェクトの配列であり、最大でクエリの `limit` パラメーターで定義された数のログが含まれます。このパラメーターはデフォルトで `50` ですが、最大 `1000` に設定できます。クエリに一致したログの量が  `limit` より大きい場合、`nextLogId` パラメーターは `null` と等しくなりません。
+`logs` パラメータはログオブジェクトの配列であり、最大でクエリ内の `limit` パラメータで定義された数と同じ数のログが含まれます。このパラメータはデフォルトで `50` ですが、最大 `1000` まで設定できます。クエリに一致したログの数が `limit` を超える場合、`nextLogId` パラメータは `null` と等しくなりません。
 
-**`nextLogId` パラメーターが `null` 以外の値を返す場合、入力したクエリが、返されたものよりも多くのログに一致したことを示します**。
+**`nextLogId` パラメータが `null` 以外の値を返す場合、入力したクエリが返されたログだけでなく、それ以上のログに一致したことを示しています**。
 
-ログの次のページを取得するにはクエリを再送信しますが、今回は、前の呼び出しから `nextLogId` 値を取得する `startAt` パラメーターを使用します。
+ログの次のページを取得するには、前回の呼び出しで返された `nextLogId` の値を `startAt` パラメータに指定して、クエリを再送信します。
 
 ```bash
 curl -X POST "https://api.<DATADOG_SITE>/api/v1/logs-queries/list" \
@@ -80,7 +79,7 @@ curl -X POST "https://api.<DATADOG_SITE>/api/v1/logs-queries/list" \
     }'
 ```
 
-これは次の結果を返します。
+結果は以下の通りです。
 
 ```json
 {
@@ -91,14 +90,14 @@ curl -X POST "https://api.<DATADOG_SITE>/api/v1/logs-queries/list" \
 }
 ```
 
-ログのすべてのページを見るには、`startAt` パラメーターが前の呼び出しから `nextLogId` 値を取得するクエリを再送信し続けます。`nextLogId` が `null` を返したら、クエリに関連付けられたログのすべてのページが返ったことになります。
+ログのすべてのページを確認するには、前回の呼び出しで返された `nextLogId` の値を `startAt` パラメータに指定して、クエリを再送信し続けます。`nextLogId` が `null` を返すと、クエリに関連付けられたすべてのログページが取得されたことになります。
 
-**注**: ページ区切りの結果をより適切に制御するには、絶対的な `time` パラメーターを使用します。`now` キーワードは使用しないでください。
+**注**: ページネーション結果をより細かく制御するには、`time` パラメータに絶対値を指定します。`now` キーワードは使用しません。
 
 {{% /tab %}}
 
 {{% tab "V2 API" %}}
-まず、クエリを作成して、特定のコンテキスト、たとえば設定されたタイムフレームでの特定のクエリのログを取得します。
+まず、特定のコンテキストのログを取得するためのクエリを作成します。たとえば、設定した期間内の特定のクエリに対しては次のようになります。
 
 ```bash
 curl -X POST "https://api.<DATADOG_SITE>/api/v2/logs/events/search" \
@@ -118,7 +117,7 @@ curl -X POST "https://api.<DATADOG_SITE>/api/v2/logs/events/search" \
         }
 }'
 ```
-結果例:
+結果の例:
 
 ```json
 {
@@ -139,9 +138,9 @@ curl -X POST "https://api.<DATADOG_SITE>/api/v2/logs/events/search" \
   }
 }
 ```
-`data` パラメーターは Log オブジェクトの配列であり、最大でクエリの `limit` パラメーターで定義された数のログが含まれます。このパラメーターはデフォルトで `50` ですが、最大 `1000` に設定できます。
+`data` パラメータはログオブジェクトの配列であり、最大でクエリ内の `limit` パラメータで定義された数と同じ数のログが含まれます。このパラメータはデフォルトで `10` ですが、最大 `5000` まで設定できます。
 
-ログの次のページを見るには、前の呼び出しから `after` 値を取得する `cursor` パラメーターを含めてクエリを再送信し続けます。`data` が `null` を返したら、クエリに関連付けられたログのすべてのページが返ったことになります。
+ログの次のページを確認するには、前回の呼び出しで返された `after` の値を `cursor` パラメータに指定して、クエリを再送信し続けます。`data` が `null` を返したら、クエリに関連付けられたログの全ページを取得したことになります。
 
 ```bash
 curl -X POST https://api.<DATADOG_SITE>/api/v2/logs/events/search \
@@ -162,7 +161,7 @@ curl -X POST https://api.<DATADOG_SITE>/api/v2/logs/events/search \
         }
 }'
 ```
-これは次の結果を返します。
+結果は以下の通りです。
 
 ```json
 {
@@ -188,7 +187,7 @@ curl -X POST https://api.<DATADOG_SITE>/api/v2/logs/events/search \
 
 {{< /tabs >}}
 
-## その他の参考資料
+## 詳細情報{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

@@ -78,7 +78,7 @@ To enable instrumentation of `pytest` tests, add the `--ddtrace` option when run
 pytest --ddtrace
 {{< /code-block >}}
 
-If you also want to enable the rest of the APM integrations to get more information in your flamegraph, add the `--ddtrace-patch-all` option:
+If you also want to enable the rest of the APM integrations to get more information in your flame chart, add the `--ddtrace-patch-all` option:
 
 {{< code-block lang="shell" >}}
 pytest --ddtrace --ddtrace-patch-all

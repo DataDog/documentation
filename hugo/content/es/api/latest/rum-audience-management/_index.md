@@ -1,3 +1,3 @@
 ---
-title: Gestión de la audiencia de RUM
+title: Administración de audiencia de RUM
 ---

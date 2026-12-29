@@ -1,81 +1,94 @@
 ---
 aliases:
 - /es/synthetics/private_locations/dimensioning
-description: Requisitos de dimensionamiento para tus localizaciones privadas contenedorizadas.
+description: Requisitos de dimensionamiento para sus ubicaciones privadas en contenedores.
 further_reading:
 - link: /synthetics/private_locations/monitoring
   tag: Documentación
-  text: Monitorizar tus localizaciones privadas
-title: Dimensionar localizaciones privadas
+  text: Haga un seguimiento de sus Private Locations
+title: Dimensionamiento de ubicaciones privadas
 ---
+<div class="alert alert-info">Las recomendaciones de dimensionamiento son para la ubicación privada en contenedores.</div>
 
-<div class="alert alert-info">Las recomendaciones de dimensionamiento se aplican a la localización privada contenedorizada.</div>
+## Descripción general {#overview}
 
-## Información general
+Las ubicaciones privadas pueden ejecutar [API][1], [API de varios pasos][2] y [pruebas de navegador][3]. Las pruebas de navegador consumen más recursos que las pruebas de API y de API de varios pasos. Una ubicación privada también puede ejecutar varios tipos de pruebas.
 
-Las localizaciones privadas pueden ejecutar la [API][1], la [API de varios pasos][2] y [tests de navegador][3]. Los tests de navegador requieren más cantidad de recursos que los tests de API y API de varios pasos. Una localización privada también puede ejecutar varios tipos de tests.
+Al definir un tipo de prueba, el número máximo de ejecuciones de prueba y los requisitos totales de hardware, puede calcular las dimensiones de sus ubicaciones privadas y distribuir los recursos entre varios trabajadores para mejorar la eficiencia de sus ejecuciones de prueba.
 
-Al definir un tipo de test, el número máximo de ejecuciones de tests y los requisitos totales de hardware, puedes calcular las dimensiones de tus localizaciones privadas y distribuir los recursos entre varios workers para mejorar la eficiencia de tus tests.
+Para mejorar el dimensionamiento, divida sus asignaciones de prueba según los tipos de prueba. Por ejemplo, puede hacer que algunas ubicaciones privadas ejecuten solo pruebas de API y de API de varios pasos, mientras que otras ubicaciones privadas ejecutan solo pruebas de navegador.
 
-Para mejorar el dimensionamiento, divide tus asignaciones de tests en función de los tipos de tests. Por ejemplo, puedes hacer que algunas localizaciones privadas ejecuten sólo tests de API y de API de varios pasos, y que otras sólo ejecuten tests de navegador.
+### Requisitos previos {#prerequisites}
 
-### Requisitos previos
+Para comenzar con el dimensionamiento de sus ubicaciones privadas, necesita lo siguiente:
 
-Para empezar a dimensionar tus localizaciones privadas, necesitas lo siguiente:
+1. Un conocimiento básico de la orquestación de contenedores y la opción particular que está utilizando para ejecutar su ubicación privada.
+2. El archivo de configuración de la ubicación privada, montado con el orquestador que elija y accesible para los contenedores subyacentes de su ubicación privada.
+3. Si está utilizando [pruebas de navegador con bloqueo de IP][4], puede ser necesario tener acceso a `sudo`.
 
-1. Nociones básicas de orquestación de contenedores y de la opción concreta que utilizas para ejecutar tu localización privada.
-2. El archivo de configuración de la localización privada integrado con el orquestador que elijas y al que puedan acceder los contenedores de localización privada subyacentes.
-3. Si estás utilizando [tests de navegador con bloqueo de IP][4], puede ser necesario el acceso `sudo`.
+### Defina su número máximo de ejecuciones de prueba {#define-your-maximum-number-of-test-runs}
 
-### Definir el número máximo de ejecuciones de tests
+Los requisitos de recursos dependen del número máximo de ejecuciones de prueba que su ubicación privada pueda ejecutar en paralelo y de las aplicaciones que desea probar. Tenga en cuenta los picos que pueden ocurrir con las pruebas bajo demanda (por ejemplo, al ejecutar pruebas como parte de sus [canalizaciones de CI/CD][5]), así como el tamaño y la cantidad de activos que deben cargarse.
 
-Los requisitos de recursos dependen del número máximo de ejecuciones de tests que tu localización privada puede ejecutar en paralelo y de las aplicaciones que quieras someter a test. Ten en cuenta los picos que pueden producirse con los tests bajo demanda (por ejemplo, al ejecutar tests como parte de tus [pipelines de integración/distribución continua CI/CD][5]), así como el tamaño y el número de recursos que deben cargarse.
+Defina el parámetro `concurrency` de su ubicación privada con el número máximo de ejecuciones de prueba. De forma predeterminada, el número máximo de pruebas ejecutadas en paralelo es 10.
 
-Define el parámetro `concurrency` de tu localización privada con el número máximo de ejecuciones de tests. Por defecto, el número máximo de tests ejecutados en paralelo es 10.
+Para obtener más información, consulte [Configuración avanzada][4].
 
-Para obtener más información, consulta [Configuración avanzada][4].
+### Defina sus requisitos totales de hardware {#define-your-total-hardware-requirements}
 
-### Definir los requisitos totales de hardware
+Una vez que sepa qué tipo de prueba desea ejecutar y la cantidad máxima de ejecuciones de prueba que desea realizar en paralelo, defina los requisitos totales de hardware para su ubicación privada.  
 
-Una vez sepas qué tipo de test quieres ejecutar y el número máximo de tests que quieres ejecutar en paralelo, define los requisitos totales de hardware para tu localización privada.
+El requisito base para la CPU es de 150mCores (es decir, 0.15 de un núcleo de CPU) y, para la memoria, es de 150 MiB.
 
-El requisito básico para la CPU es de núcleos de 150m y para la memoria es de 150MiB.
+Los requisitos adicionales varían según el tipo de prueba para la ubicación privada.
 
-Los requisitos adicionales varían en función del tipo de test para la localización privada.
-
-| Tipo de test                                     | Recomendación de CPU/Memoria/Disco    |
+| Tipo de prueba                                     | Recomendación de CPU/memoria/disco    |
 | --------------------------------------------- | --------------------------------- |
-| [Tests de API][1] y [test de API de varios pasos][2] | Núcleos de 100m/200MiB/100MiB por ejecución de test   |
-| [Tests de navegador][3]                           | Núcleos de 800m/1GiB/500MiB por ejecución de test |
+| [Pruebas de API][1] y [Pruebas de API de varios pasos][2] | 100mCores/200MiB/100MiB por ejecución de prueba   |
+| [Pruebas de navegador][3]                           | 800mCores/1GiB/500MiB por ejecución de prueba |
 
-Por ejemplo, Datadog recomienda ~ 8 núcleos de CPU `(150mCores + (800mCores*10 test runs))`, ~ 10 GiB de memoria `(150MiB + (1GiB*10 test runs))` y ~ 5 GiB de disco `(500MiB*10 test runs)` para una localización privada que ejecute sólo tests de navegador con un número máximo de tests concurrentes de `10`.
+Por ejemplo, Datadog recomienda ~ 8 núcleos de CPU `(150mCores + (800mCores*10 test runs))`, ~ 10GiB de memoria `(150MiB + (1GiB*10 test runs))` y ~ 5GiB de disco `(500MiB*10 test runs)` para una ubicación privada que ejecute solo pruebas de navegador con una cantidad máxima de ejecuciones de prueba simultáneas de `10`.
 
-**Nota:** Si quieres ejecutar tests de API o API de varios pasos y tests de navegador en una localización privada, Datadog recomienda calcular los requisitos totales de hardware con los requisitos de los tests de navegador.
+**Nota:** Si desea ejecutar pruebas de API o de API de varios pasos y pruebas de navegador en una ubicación privada, Datadog recomienda calcular los requisitos totales de hardware a partir de los requisitos de las pruebas de navegador.
 
-### Asignar recursos a tu localización privada
+### Asigne recursos a su ubicación privada {#assign-resources-to-your-private-location}
 
-Una vez que hayas determinado los [requisitos totales para tu localización privada](#define-your-total-hardware-requirements), decide cómo quieres que se distribuyan estos recursos: asignando todos los recursos a un único worker o distribuyendo todos los recursos entre varios workers.
-Para asignar todos los recursos a un único worker, ejecuta un contenedor para una localización privada con un archivo de configuración.
-1. Define el [parámetro `concurrency`][4] como `maximum number of test runs that can be executed in parallel on your private location`.
-2. Asigna tus [requisitos totales de recursos de localización privada](#define-your-total-hardware-requirements) a tu contenedor único.
+Una vez que haya determinado los [requisitos totales para su ubicación privada](#define-your-total-hardware-requirements), decida cómo desea que se distribuyan estos recursos: asignando todos los recursos a un solo trabajador o distribuyendo todos los recursos entre varios trabajadores.
+Para asignar todos los recursos a un solo trabajador, ejecute un contenedor para una ubicación privada con un archivo de configuración.
+1. Establezca el [`concurrency` parámetro][4] en `maximum number of test runs that can be executed in parallel on your private location`.
+2. Asigne sus [requisitos totales de recursos de la ubicación privada](#define-your-total-hardware-requirements) a su contenedor único.
+  
+Para distribuir los recursos entre varios trabajadores, ejecute varios contenedores para una ubicación privada con un archivo de configuración.
+ 
+ 1. Establezca el [`concurrency` parámetro][4] en `maximum number of test runs that can be executed on your private location / number of workers associated with your private location`.
+ 2. Asigne `total private location resource requirements / number of workers` recursos a cada contenedor de ubicación privada.
 
-Para distribuir recursos entre varios workers, ejecuta varios contenedores para una localización privada con un archivo de configuración.
 
- 1. Define el [parámetro `concurrency`][4] como `maximum number of test runs that can be executed on your private location / number of workers associated with your private location`.
- 2. Asigna recursos `total private location resource requirements / number of workers` a cada contenedor de localización privada.
+Por ejemplo, Datadog recomienda ~ 8 núcleos de CPU, ~ 10GiB de memoria y ~ 5GiB de disco para una ubicación privada que ejecute solo pruebas de navegador con una cantidad máxima de ejecuciones de prueba simultáneas de `10`. Para distribuir estos recursos entre dos trabajadores, establezca el [`concurrency` parámetro][4] en 5 y asigne ~ 4 núcleos de CPU, ~ 5GiB de memoria y ~ 2.5GiB de disco a cada trabajador.
 
+#### Mecanismo de cola {#queueing-mechanism}
 
-Por ejemplo, Datadog recomienda ~ 8 núcleos de CPU, ~ 10 GiB de memoria y ~ 5 GiB de disco para una localización privada que ejecute sólo tests de navegador con un número máximo de ejecuciones concurrentes de tests de `10`. Para distribuir estos recursos entre dos workers, define el [parámetro `concurrency`][4] como 5 y asigna ~ 4 núcleos de CPU, ~ 5 GiB de memoria y ~ 2,5 GiB de disco a cada worker.
+Cuando hay varios trabajadores asociados a una ubicación privada, cada trabajador solicita un par de ejecuciones de prueba, que dependen del parámetro [`concurrency`][4] y del número de ejecuciones de prueba adicionales que se pueden asignar.   
 
-#### Mecanismo de colas
+Por ejemplo, diez pruebas están programadas para ejecutarse simultáneamente en una ubicación privada que tiene dos trabajadores en funcionamiento. Si el Trabajador 1 está ejecutando dos pruebas, el Trabajador 1 puede solicitar tres pruebas adicionales para ejecutar. Si el Trabajador 2 no está ejecutando ninguna prueba, el Trabajador 2 puede solicitar las cinco pruebas siguientes. 
 
-Cuando se asocian varios workers a una localización privada, cada worker solicita un par de ejecuciones de test, que dependen del [parámetro `concurrency`][4] y del número de ejecuciones de test adicionales que se pueden asignar.
+Las dos pruebas restantes pueden ser solicitadas por el trabajador que haya terminado de ejecutar su prueba primero (cualquier trabajador que tenga espacios disponibles).
 
-Por ejemplo, diez tests están programadas para ejecutarse simultáneamente en una localización privada que tiene dos workers en ejecución. Si el worker 1 está ejecutando dos tests, el worker 1 puede solicitar que se ejecuten tres tests adicionales. Si el worker 2 no está ejecutando ningún test, puede solicitar los cinco tests siguientes.
+#### Modo de contenedor múltiple de Helm {#helm-multi-container-mode}
 
-Los dos tests restantes pueden ser solicitados por cualquier worker que haya terminado de ejecutar tu test antes que el otro (cualquier worker que tenga ranuras disponibles).
+Al implementar con el [chart de Helm][6] en modo de múltiples contenedores sin root (`multiContainer.enabled=true`), el chart ignora el valor `resources` de nivel superior. Configure las solicitudes y los límites para cada contenedor en su lugar:
 
-## Referencias adicionales
+| Valor de Helm | Predeterminado | Notas |
+| --- | --- | --- |
+| `multiContainer.worker.resources` | `500m` CPU, `1Gi` de memoria | Los navegadores se ejecutan en `browser-pool`, por lo que el trabajador necesita menos recursos que en el modo de un solo contenedor. |
+| `multiContainer.browserPool.resources` | `2` CPU, `6Gi` de memoria | Dimensione este contenedor según la cantidad de pruebas de navegador simultáneas. |
+| `multiContainer.browserPool.shmSizeLimit` | `2Gi` | Tamaño del volumen `/dev/shm` en memoria. El límite de tiempo de ejecución `64Mi` predeterminado provoca fallos en los renderizadores en páginas más pesadas. |
+| `multiContainer.denoExecutor.resources` | `200m` CPU, `1Gi` de memoria | Cada paso de prueba de JavaScript utiliza entre 30 y 50 MiB de memoria. |
+| `multiContainer.tracerouteServer.resources` | `100m` CPU, `128Mi` de memoria | Se utiliza para las funciones de ruta de red (traceroute). |
+
+Mantenga `multiContainer.browserPool.maxConcurrent` (valor predeterminado: `20`) al doble de `concurrency` del trabajador (valor predeterminado: `10`) y ajuste `multiContainer.browserPool.resources` en consecuencia.
+
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -84,3 +97,4 @@ Los dos tests restantes pueden ser solicitados por cualquier worker que haya ter
 [3]: /es/synthetics/browser_tests/?tab=requestoptions
 [4]: /es/synthetics/private_locations/configuration#advanced-configuration
 [5]: /es/synthetics/cicd_integrations
+[6]: /es/synthetics/platform/private_locations/?tab=helmchart

@@ -2,65 +2,64 @@
 further_reading:
 - link: /tracing/trace_collection/library_config/java/
   tag: Documentación
-  text: Opciones adicionales de configuración de librerías de rastreo
+  text: Opciones de configuración adicionales del SDK
 - link: /tracing/trace_collection/dd_libraries/java/
   tag: Documentación
-  text: Instrucciones detalladas de configuración de librerías de rastreo
+  text: Instrucciones detalladas de configuración del SDK
 - link: /tracing/trace_collection/compatibility/java/
   tag: Documentación
-  text: Marcos de trabajo compatibles Java para la instrumentación automática
+  text: Frameworks de Java compatibles para la instrumentación automática
 - link: /tracing/trace_collection/custom_instrumentation/java/
   tag: Documentación
-  text: Configuración manual de trazas (traces) y tramos (spans)
+  text: Configuración manual de trazas y tramos
 - link: https://github.com/DataDog/dd-trace-java
   tag: Código fuente
-  text: Rastreo del repositorio de código fuente abierto de librerías
-title: Tutorial - Habilitación del rastreo de una aplicación Java en el mismo host
-  que el Datadog Agent
+  text: Repositorio de código abierto de la biblioteca de rastreo
+title: 'Tutorial: habilitación del rastreo para una aplicación Java en el mismo servidor
+  que el Datadog Agent'
 ---
+## Descripción general {#overview}
 
-## Información general
+Este tutorial explica los pasos para habilitar el rastreo en una aplicación Java de ejemplo instalada en un servidor. En este escenario, usted instala un Datadog Agent en el mismo servidor que la aplicación.
 
-.Este tutorial te guiará a través de los pasos para habilitar el rastreo en una aplicación de ejemplo Java instalada en un host. En este caso, el Datadog Agent está instalado en el mismo host que la aplicación
+Para otros escenarios, incluidas las aplicaciones en contenedores o en infraestructura en la nube, el Agent en un contenedor y las aplicaciones escritas en diferentes lenguajes, consulte los otros [tutoriales de habilitación del rastreo][1].
 
-Para otros casos, incluyendo el de aplicaciones en contenedores o en infraestructuras en la nube, el de un Agent en un contenedor y el de aplicaciones escritas en otros lenguajes, consulta [Tutoriales: Habilitación del rastreo][1].
+Consulte [Rastreo de aplicaciones Java][2] para obtener documentación general y completa sobre la configuración del rastreo para Java.
 
-Para obtener documentación general sobre la configuración del rastreo en Java, consulta [Rastreo de aplicaciones Java][2].
-
-### Requisitos previos
+### Requisitos previos {#prerequisites}
 
 - Una cuenta de Datadog y una [clave de API de la organización][3]
 - Git
 - Curl
-- Host Linux físico o virtual host con acceso root (raíz) cuando se utiliza sudo
-- JDK compatible con Java 11  (no sólo un JRE) en el host. En este tutorial, estás creando y desplegando en la misma máquina.
+- Un servidor Linux físico o virtual con acceso root al usar sudo
+- JDK compatible con Java 11 (no solo un JRE) en el servidor. En este tutorial, usted compilará y desplegará en la misma máquina.
 
-## Instalación del Agent
+## Instale el Agent {#install-the-agent}
 
-Si no tienes instalado el Datadog Agent en tu máquina, ve a [**Integrations > Agent** (Integraciones > Agent)][5] y selecciona tu sistema operativo. Por ejemplo, en la mayoría de las plataformas Linux, puedes instalar el Agent ejecutando el siguiente script, sustituyendo `<YOUR_API_KEY>` por tu [clave de API Datadog][3]:
+Si no ha instalado un Datadog Agent en su máquina, vaya a [{{< ui >}}Integrations{{< /ui >}} > {{< ui >}}Agent{{< /ui >}}][5] y seleccione su sistema operativo. Por ejemplo, en la mayoría de las plataformas Linux, puede instalar el Agent ejecutando el siguiente script, reemplazando `<YOUR_API_KEY>` con su [clave de API de Datadog][3]:
 
 {{< code-block lang="shell" >}}
-DD_AGENT_MAJOR_VERSION=7 DD_API_KEY=<YOUR_API_KEY> DD_SITE="datadoghq.com" bash -c "$(curl -L https://install.datadoghq.com/scripts/install_script.sh)"
+DD_AGENT_MAJOR_VERSION=7 DD_API_KEY=<YOUR_API_KEY> DD_SITE="datadoghq.com" bash -c "$(curl -L https://install.datadoghq.com/scripts/install_script_agent7.sh)" 
 {{< /code-block >}}
 
-Para enviar datos a un sitio Datadog distinto de `datadoghq.com`, sustituye la variable de entorno `DD_SITE` por [tu sitio Datadog ][6].
+Para enviar datos a un sitio de Datadog distinto de `datadoghq.com`, reemplace la variable de entorno `DD_SITE` con [su sitio de Datadog][6].
 
-Verifica que el Agent se está ejecutando y enviando datos a Datadog, accediendo a [**Events > Explorer** (Eventos > Explorador)][8]. También puedes filtrar por la faceta `Datadog` de origen y buscar un evento que confirme la instalación del Agent en el host:
+Verifique que el Agent se esté ejecutando y enviando datos a Datadog. Para ello, vaya a [{{< ui >}}Events{{< /ui >}} > {{< ui >}}Explorer{{< /ui >}}][8], filtre opcionalmente por la faceta `Datadog`Source  y busque un evento que confirme la instalación del Agent en el servidor:
 
-{{< img src="tracing/guide/tutorials/tutorial-python-host-agent-verify.png" alt="Event Explorer que muestra un mensaje de Datadog que indica que el Agent se ha instalado en un host." style="width:70%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-python-host-agent-verify.png" alt="Event Explorer muestra un mensaje de Datadog que indica que el Agent se instaló en un servidor." style="width:70%;" >}}
 
-<div class="alert alert-info">Si al cabo de unos minutos no ves tu host en Datadog en (<strong>Infraestructure > Host map</strong> (Infraestructura > Asignación de hosts), asegúrate de haber utilizado la clave de API correcta para tu organización, disponible en <a href="https://app.datadoghq.com/organization-settings/api-keys"><strong>Organization Settings > API Keys</strong></a> (Parámetros de organización > Claves de API).</div>
+<div class="alert alert-info">Si después de unos minutos no ve su servidor en Datadog (en <strong>Infrastructure > Mapa de servidores</strong>), asegúrese de haber utilizado la clave de API correcta para su organización, disponible en <a href="https://app.datadoghq.com/organization-settings/api-keys"><strong>Organization Settings > API Keys</strong></a>.</div>
 
 
-## Instalación y ejecución de la aplicación de ejemplo Java
+## Instale y ejecute una aplicación Java de muestra {#install-and-run-a-sample-java-application}
 
-A continuación, instala una aplicación de ejemplo para rastrear. El código de ejemplo para este tutorial se puede encontrar en [github.com/DataDog/apm-tutorial-java-host][9]. Clona el repositorio git ejecutando:
+A continuación, instale una aplicación de muestra para rastrear. El código de muestra para este tutorial se puede encontrar en [github.com/DataDog/apm-tutorial-java-host][9]. Clone el repositorio de git ejecutando:
 
 {{< code-block lang="shell" >}}
 git clone https://github.com/DataDog/apm-tutorial-java-host.git
 {{< /code-block >}}
 
-Crea la aplicación de ejemplo utilizando Maven o Gradle, el que te resulte más cómodo. Ve al directorio `notes` dentro de `apm-tutorial-java-host` y ejecuta uno de los siguientes:
+Compile la aplicación de muestra utilizando Maven o Gradle, con el que se sienta más cómodo. Navegue al directorio `notes` dentro de `apm-tutorial-java-host` y ejecute uno de los siguientes:
 
 {{< tabs >}}
 
@@ -78,13 +77,13 @@ Crea la aplicación de ejemplo utilizando Maven o Gradle, el que te resulte más
 ./gradlew clean bootJar
 ```
 
-Esta opción utiliza el complemento Jar de Spring Boot para crear un único archivo Jar que contiene todos los archivos necesarios para ejecutar la aplicación Java.
+Esto utiliza el complemento Jar de Spring Boot para crear un único archivo Jar que contiene todos los archivos necesarios para ejecutar la aplicación Java.
 
 {{% /tab %}}
 
 {{< /tabs >}}
 
-Inicia la aplicación ejecutando:
+Inicie la aplicación ejecutando:
 
 {{< tabs >}}
 
@@ -106,7 +105,7 @@ java -jar build/libs/notes-0.0.1-SNAPSHOT.jar
 
 {{< /tabs >}}
 
-Alternativamente, si tu sistema operativo es compatible, puedes crear y ejecutar la aplicación utilizando los siguientes scripts proporcionados en el directorio `scripts`:
+Alternativamente, si su sistema operativo lo admite, puede compilar y ejecutar la aplicación utilizando los siguientes scripts proporcionados en el directorio `scripts`:
 
 {{< tabs >}}
 
@@ -128,53 +127,53 @@ sh ./scripts/gradle_run.sh
 
 {{< /tabs >}}
 
-La aplicación de ejemplo `notes_app` es una API REST básica que almacena datos en una base de datos en la memoria. Abre otro terminal y utiliza `curl` para enviar unas cuantas solicitudes de API:
+La aplicación de `notes_app` de muestra es una API REST básica que almacena datos en una base de datos en memoria. Abra otra terminal y utilice `curl` para enviar algunas solicitudes de API:
 
 `curl localhost:8080/notes`
-: Devuelve `[]` porque todavía no hay nada en la base de datos.
+: Devuelve `[]` porque todavía no hay nada en la base de datos
 
 `curl -X POST 'localhost:8080/notes?desc=hello'`
-: Añade una nota con la descripción `hello` y un valor de ID `1`. Devuelve `{"id":1,"description":"hello"}`.
+: Agrega una nota con la descripción `hello` y un valor de ID de `1`. Devuelve `{"id":1,"description":"hello"}`.
 
 `curl localhost:8080/notes/1`
-: Devuelve la nota con el valor `id` de `1`: `{"id":1,"description":"hello"}`
+: Devuelve la nota cuyo `id` tiene el valor `1`: `{"id":1,"description":"hello"}`
 
 `curl -X POST 'localhost:8080/notes?desc=otherNote'`
-: Añade una nota con la descripción `otherNote` y un valor de ID `2`. Devuelve `{"id":2,"description":"otherNote"}`
+: Agrega una nota con la descripción `otherNote` y un valor de ID de `2`. Devuelve `{"id":2,"description":"otherNote"}`
 
 `curl localhost:8080/notes`
 : Devuelve el contenido de la base de datos: `[{"id":1,"description":"hello"},{"id";2,"description":"otherNote"}]`
 
-Ejecuta más llamadas a la API para ver la aplicación en acción. Cuando hayas terminado, pulsa Ctrl+C para detener la aplicación.
+Ejecute más llamadas a la API para ver la aplicación en acción. Cuando termine, presione Ctrl+C para detener la aplicación.
 
-## Instalación del rastreo de Datadog
+## Instale el rastreo de Datadog {#install-datadog-tracing}
 
-A continuación, descarga la librería de rastreo Java (a veces denominada Java Agent). Desde tu directorio `apm-tutorial-java-host`, ejecuta:
+A continuación, descargue el SDK de Java (a veces llamado Agent de Java). Desde el directorio `apm-tutorial-java-host`, ejecute:
 
 {{< code-block lang="sh" >}}
 curl -Lo dd-java-agent.jar 'https://dtdg.co/latest-java-tracer'
 {{< /code-block >}}
 
-Si tu sistema operativo no es compatible con curl, puedes ir directamente a `'https://dtdg.co/latest-java-tracer' ` para descargar el archivo `dd-java-agent.jar`.
+Si su sistema operativo no es compatible con curl, puede ir directamente a `'https://dtdg.co/latest-java-tracer' ` para descargar el archivo `dd-java-agent.jar`.
 
-## Para iniciar la aplicación Java con la instrumentación automática
+## Inicie la aplicación Java con instrumentación automática {#launch-the-java-application-with-automatic-instrumentation}
 
-Para empezar a generar y recopilar trazas, reinicia la aplicación de ejemplo con marcas adicionales que hagan que los datos de rastreo se envíen a Datadog.
+Para comenzar a generar y recopilar trazas, reinicie la aplicación de muestra con indicadores adicionales que hagan que los datos de rastreo se envíen a Datadog.
 
-<div class="alert alert-danger"><strong>Nota</strong>: Las marcas de estos comandos de ejemplo, en particular la frecuencia de muestreo, no son necesariamente apropiadas para los entornos que no figuran en este tutorial. Para obtener más información sobre qué necesitas utilizar en tu entorno real, consulta <a href="#tracing-configuration">Configuración del rastreo</a>.</div>
+<div class="alert alert-warning">Los indicadores en estos comandos de ejemplo, particularmente la tasa de muestreo, no son necesariamente apropiados para entornos fuera de este tutorial. Para obtener información sobre qué usar en su entorno real, consulte <a href="#tracing-configuration">Configuración del rastreo</a>.</div>
 
 
 {{< tabs >}}
 
 {{% tab "Maven" %}}
 
-Desde el directorio `notes`, ejecuta:
+Desde el directorio `notes`, ejecute:
 
 ```sh
 java -javaagent:../dd-java-agent.jar -Ddd.trace.sample.rate=1 -Ddd.service=notes -Ddd.env=dev -jar -Ddd.version=0.0.1 target/notes-0.0.1-SNAPSHOT.jar
 ```
 
-O utiliza el script proporcionado:
+O use el script proporcionado:
 
 ```sh
 sh ./scripts/mvn_instrumented_run.sh
@@ -184,13 +183,13 @@ sh ./scripts/mvn_instrumented_run.sh
 
 {{% tab "Gradle" %}}
 
-Desde el directorio `notes`, ejecuta:
+Desde el directorio `notes`, ejecute:
 
 ```sh
 java -javaagent:../dd-java-agent.jar -Ddd.trace.sample.rate=1 -Ddd.service=notes -Ddd.env=dev -jar -Ddd.version=0.0.1 build/libs/notes-0.0.1-SNAPSHOT.jar
 ```
 
-O utiliza el script proporcionado:
+O use el script proporcionado:
 
 ```sh
 sh ./scripts/gradle_instrumented_run.sh
@@ -201,7 +200,7 @@ sh ./scripts/gradle_instrumented_run.sh
 {{< /tabs >}}
 
 
-Utiliza `curl` para volver a enviar solicitudes a la aplicación:
+Use `curl` para volver a enviar solicitudes a la aplicación:
 
 `curl localhost:8080/notes`
 : `[]`
@@ -215,49 +214,49 @@ Utiliza `curl` para volver a enviar solicitudes a la aplicación:
 `curl localhost:8080/notes`
 : `[{"id":1,"description":"hello"}]`
 
-Espera unos instantes y echa un vistazo a tu interfaz de usuario Datadog. Ve a [**APM > Traces** (APM > Trazas)][11]. La lista de trazas muestra algo como lo siguiente:
+Espere unos momentos y revise la interfaz de Datadog. Vaya a [{{< ui >}}APM{{< /ui >}} > {{< ui >}}Traces{{< /ui >}}][11]. La lista de trazas muestra algo como esto:
 
-{{< img src="tracing/guide/tutorials/tutorial-java-host-traces_cropped.png" alt="Vista de las trazas que muestra los datos de rastreo provenientes del host." style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-java-host-traces_cropped.png" alt="La vista de trazas muestra datos de traza provenientes del servidor." style="width:100%;" >}}
 
-La base de datos en memoria integrada para este tutorial es `h2` y la aplicación Spring Boot es `notes`. La lista de trazas muestra todos los tramos, cuándo se han iniciado, qué recurso se ha rastreado con el tramo y cuánto tiempo ha tardado.
+`h2` es la base de datos en memoria integrada para este tutorial, y `notes` es la aplicación de Spring Boot. La lista de trazas muestra todos los tramos, cuándo comenzaron, qué recurso se rastreó con cada tramo y cuánto tiempo tomó.
 
-Si no ves trazas después de varios minutos, borra cualquier filtro en el campo de búsqueda de trazas (a veces se filtra sobre una variable de entorno como `ENV` que no estás utilizando).
+Si no ve trazas, elimine los filtros del campo Traces Search (a veces filtra por una variable de entorno como `ENV` que usted no utiliza).
 
-### Análisis de una traza
+### Examine una traza {#examine-a-trace}
 
-En la página de trazas, haz clic en una traza `POST /notes` para ver un gráfico de llamas que muestra cuánto tiempo ha tardado cada tramo y qué otros tramos han ocurrido antes de que se completara un tramo. La barra de la parte superior del gráfico es el tramo seleccionado en la pantalla anterior (en este caso, el punto de entrada inicial en la aplicación de notas).
+En la página Traces, haga clic en una traza `POST /notes` y verá un gráfico de llama que muestra cuánto duró cada tramo y qué otros tramos ocurrieron antes de que se completara. La barra en la parte superior del gráfico es el tramo que seleccionó en la pantalla anterior (en este caso, el punto de entrada inicial a la aplicación de notas).
 
-El ancho de una barra indica el tiempo que ha tardado en completarse. Una barra de menor profundidad representa un tramo que se completa durante el tiempo de vida de una barra a mayor profundidad.
+El ancho de una barra indica cuánto tiempo tomó completarse. Una barra a una profundidad menor representa un tramo que se completa durante el tiempo de vida de una barra a una profundidad mayor.
 
-El gráfico de llamas de una traza `POST` tiene este aspecto:
+El gráfico de llama para una traza `POST` se ve más o menos así:
 
-{{< img src="tracing/guide/tutorials/tutorial-java-container-post-flame.png" alt="Gráfico de llamas de una traza POST." style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-java-host-post-flame.png" alt="Un gráfico de llama para una traza POST." style="width:100%;" >}}
 
-Una traza `GET /notes` tiene este aspecto:
+Una traza `GET /notes` se ve más o menos así:
 
-{{< img src="tracing/guide/tutorials/tutorial-java-host-get-flame.png" alt="Gráfico de llamas de una traza GET." style="width:100%;" >}}
-
-
-### Configuración del rastreo
-
-La librería de rastreo Java utiliza el Agent incorporado y el soporte de monitorización Java. La marca `-javaagent:../dd-java-agent.jar` indica a la máquina virtual Java dónde encontrar la librería de rastreo Java para que pueda ejecutarse como un Agent Java. Para obtener más información sobre Agents Java, consulta [https://www.baeldung.com/java-instrumentation][7].
-
-Además de la marca `javaagent`, que habilita el Java Agent, los comandos de inicio especifican tres parámetros de [etiquetado unificado de servicios[10] para identificar de forma única tu aplicación en Datadog. Especifica siempre las etiquetas `env`, `service`y `version` para cada aplicación monitorizada.
-
-Por último, la marca `dd.trace.sample.rate` configura la frecuencia de muestreo para esta aplicación. El comando ENTRYPOINT en el archivo Docker configura su valor en `1`, lo que significa que el 100% de todas las solicitudes al servicio `notes` se envían al backend Datadog para su análisis y visualización. Para una aplicación de prueba de bajo volumen, esto está bien. Pero no lo hagas en producción o en entornos de gran volumen, ya que esto generará un volumen muy elevado de datos. En su lugar, muestrea algunas de tus solicitudes. Elige un valor entre 0 y 1. Por ejemplo, `-Ddd.trace.sample.rate=0.1` envía trazas del 10% de tus solicitudes a Datadog. Consulta la documentación para obtener más información sobre [parámetros de configuración del rastreo][14] y [mecanismos de muestreo][15].
-
-Fíjate que la marca de la frecuencia de muestreo en el comando aparece antes que la marca `-jar`. Esto se debe a que se trata de un parámetro para la máquina virtual Java y no para tu aplicación. Cuando añadas el Agent Java a tu aplicación, asegúrate de especificar la marca en la ubicación correcta.
+{{< img src="tracing/guide/tutorials/tutorial-java-host-get-flame.png" alt="Un gráfico de llama para una traza GET." style="width:100%;" >}}
 
 
-## Añadir la instrumentación manual a la aplicación Java
+### Configuración de rastreo {#tracing-configuration}
 
-La instrumentación automática es práctica, pero a veces prefieres utilizar tramos más precisos. La API de rastreo DD Java Datadog te permite especificar tramos en tu código mediante anotaciones o código.
+El SDK de Java utiliza el agente integrado y el soporte de monitoreo de Java. La bandera `-javaagent:../dd-java-agent.jar` le indica a la JVM dónde encontrar el SDK de Java para que pueda ejecutarse como un Agent de Java. Obtenga más información sobre los Agents de Java en [https://www.baeldung.com/java-instrumentation][7].
 
-Los siguientes pasos te guiarán a través de la adición de anotaciones al código para rastrear algunos métodos de ejemplo.
+Además de la bandera `javaagent`, que habilita el Agent de Java, los comandos de inicio especifican tres configuraciones de [Unified Service Tagging][10] para identificar de forma única su aplicación dentro de Datadog. Especifique siempre las etiquetas `env`, `service` y `version` para cada aplicación monitoreada.
 
-1. Abre `/notes/src/main/java/com/datadog/example/notes/NotesHelper.java`. Este ejemplo ya contiene código comentado que muestra las diferentes formas de configurar el rastreo personalizado en el código.
+Y finalmente, la bandera `dd.trace.sample.rate` establece la tasa de muestreo para esta aplicación. Los comandos de inicio anteriores establecen su valor en `1`, lo que significa que el 100% de todas las solicitudes al servicio `notes` se envían al backend de Datadog para su análisis y visualización. Para una aplicación de prueba de bajo volumen, esto está bien. No haga esto en producción ni en ningún entorno de alto volumen, porque esto resulta en un volumen de datos muy grande. En su lugar, muestree algunas de sus solicitudes. Elija un valor entre 0 y 1. Por ejemplo, `-Ddd.trace.sample.rate=0.1` envía trazas del 10% de sus solicitudes a Datadog. Lea más sobre [los ajustes de configuración del rastreo][14] y [los mecanismos de muestreo][15].
 
-2. Descomenta las líneas que importan bibliotecas para permitir el rastreo manual:
+Note que las banderas en los comandos aparecen _antes_ de la bandera `-jar`. Eso es porque estos son parámetros para la máquina virtual de Java, no para su aplicación. Asegúrese de que cuando agregue el Agent de Java a su aplicación, especifique las banderas en la ubicación correcta.
+
+
+## Agregue instrumentación manual a la aplicación Java {#add-manual-instrumentation-to-the-java-application}
+
+La instrumentación automática es conveniente, pero a veces usted desea tramos más detallados. La API de Java DD Trace de Datadog le permite especificar tramos dentro de su código usando anotaciones o código.
+
+Los siguientes pasos le muestran cómo agregar anotaciones al código para rastrear algunos métodos de ejemplo.
+
+1. Abra `/notes/src/main/java/com/datadog/example/notes/NotesHelper.java`. Este ejemplo ya contiene código comentado que demuestra las diferentes formas de configurar el rastreo personalizado en el código.
+
+2. Quite los comentarios de las líneas que importan bibliotecas para admitir el rastreo manual:
 
    ```java
    import datadog.trace.api.Trace;
@@ -271,14 +270,14 @@ Los siguientes pasos te guiarán a través de la adición de anotaciones al cód
    import java.io.StringWriter
    ```
 
-3. Descomenta las líneas que rastrean manualmente los dos procesos públicos. Éstas muestran el uso de anotaciones `@Trace` para especificar aspectos como `operationName` y `resourceName` en una traza:
+3. Quite los comentarios de las líneas que rastrean manualmente los dos procesos públicos. Estas muestran el uso de las anotaciones `@Trace` para especificar aspectos como `operationName` y `resourceName` en una traza:
    ```java
    @Trace(operationName = "traceMethod1", resourceName = "NotesHelper.doLongRunningProcess")
    // ...
    @Trace(operationName = "traceMethod2", resourceName = "NotesHelper.anotherProcess")
    ```
 
-4. También puedes crear un tramo separado para un bloque de código específico en la aplicación. Dentro del tramo, añade etiquetas (tags) de servicio y de nombre de recurso y etiquetas de gestión de errores. Estas etiquetas dan como resultado un gráfico de llamas que muestra tramos y métricas en visualizaciones de Datadog. Descomenta las líneas que rastrean manualmente el método privado:
+4. También puede crear un tramo separado para un bloque de código específico en la aplicación. Dentro del tramo, agregue etiquetas de nombre de servicio y recurso y etiquetas de manejo de errores. Estas etiquetas dan como resultado un gráfico de llama que muestra el tramo y las métricas en las visualizaciones de Datadog. Quite los comentarios de las líneas que rastrean manualmente el método privado:
 
    ```java
            Tracer tracer = GlobalTracer.get();
@@ -310,73 +309,59 @@ Los siguientes pasos te guiarán a través de la adición de anotaciones al cód
         }
    ```
 
-5. Actualiza la configuración de tu script de compilación y crea la aplicación:
+5. Actualice la configuración de su script de compilación y compile la aplicación:
 {{< tabs >}}
-
 {{% tab "Maven" %}}
+   1. Abra `notes/pom.xml` y quite los comentarios de las líneas que configuran las dependencias para el rastreo manual. La biblioteca `dd-trace-api` se utiliza para las anotaciones `@Trace`, y `opentracing-util` y `opentracing-api` se utilizan para la creación manual de tramos.
+   1. Ejecute:
+      ```sh
+      ./mvnw clean package
 
-a. Abre `notes/pom.xml` y descomenta las líneas que configuran dependencias para el rastreo manual. La librería `dd-trace-api` se utiliza para las anotaciones `@Trace`, y `opentracing-util` y `opentracing-api` se utilizan para la creación manual de tramos.
-
-b. Ejecuta:
-
-   ```sh
-   ./mvnw clean package
-
-   java -javaagent:../dd-java-agent.jar -Ddd.trace.sample.rate=1 -Ddd.service=notes -Ddd.env=dev -jar -Ddd.version=0.0.1 target/notes-0.0.1-SNAPSHOT.jar
-   ```
-
-   O utiliza el script:
-
-   ```sh
-   sh ./scripts/mvn_instrumented_run.sh
-   ```
-
+      java -javaagent:../dd-java-agent.jar -Ddd.trace.sample.rate=1 -Ddd.service=notes -Ddd.env=dev -jar -Ddd.version=0.0.1 target/notes-0.0.1-SNAPSHOT.jar
+      ```
+      Or use the script:
+      ```sh
+      sh ./scripts/mvn_instrumented_run.sh
+      ```
 {{% /tab %}}
-
 {{% tab "Gradle" %}}
+  1. Abra `notes/build.gradle` y quite los comentarios de las líneas que configuran las dependencias para el rastreo manual. La biblioteca `dd-trace-api` se utiliza para las anotaciones `@Trace`, y `opentracing-util` y `opentracing-api` se utilizan para la creación manual de tramos.
+  1. Ejecute:
+      ```sh
+      ./gradlew clean bootJar
 
-a. Abre `notes/build.gradle` y descomenta las líneas que configuran dependencias para el rastreo manual. La librería `dd-trace-api` se utiliza para las anotaciones `@Trace`, y `opentracing-util` y `opentracing-api` se utilizan para la creación manual de tramos.
-
-b. Ejecuta:
-   ```sh
-   ./gradlew clean bootJar
-
-   java -javaagent:../dd-java-agent.jar -Ddd.trace.sample.rate=1 -Ddd.service=notes -Ddd.env=dev -jar -Ddd.version=0.0.1 build/libs/notes-0.0.1-SNAPSHOT.jar
-   ```
-
-   O utiliza el script:
-
-   ```sh
-   sh ./scripts/gradle_instrumented_run.sh
-   ```
-
+      java -javaagent:../dd-java-agent.jar -Ddd.trace.sample.rate=1 -Ddd.service=notes -Ddd.env=dev -jar -Ddd.version=0.0.1 build/libs/notes-0.0.1-SNAPSHOT.jar
+      ```
+      Or use the script:
+      ```sh
+      sh ./scripts/gradle_instrumented_run.sh
+      ```
 {{% /tab %}}
-
 {{< /tabs >}}
 
-6. Reenvía algunas solicitudes HTTP, concretamente algunas solicitudes `GET`.
-7. En el Trace Explorer, haz clic en una de las nuevas solicitudes `GET` y verás un gráfico de llamas como éste:
+6. Vuelva a enviar algunas solicitudes HTTP, específicamente algunas solicitudes `GET`.
+7. En Trace Explorer, haga clic en una de las nuevas solicitudes `GET` y vea un gráfico de llama como este:
 
-   {{< img src="tracing/guide/tutorials/tutorial-java-host-custom-flame.png" alt="Gráfico de llamas de una traza GET con instrumentación personalizada." style="width:100%;" >}}
+   {{< img src="tracing/guide/tutorials/tutorial-java-host-custom-flame.png" alt="Un gráfico de llama para una traza GET con instrumentación personalizada." style="width:100%;" >}}
 
-   Observa el mayor nivel de detalle de la traza del stack tecnológico ahora que la función `getAll` cuenta con el rastreo personalizado.
+   Observe el mayor nivel de detalle en la traza de pila ahora que la función `getAll` tiene rastreo personalizado.
 
-   El `privateMethod` alrededor del cual has creado un tramo manual aparece ahora como un bloque separado de las otras llamadas y está resaltado con un color diferente. Los otros métodos en los que has utilizado la anotación `@Trace` se muestran bajo el mismo servicio y color que la solicitud `GET`, que es la aplicación `notes`. La instrumentación personalizada es valiosa cuando hay partes clave del código que necesitan ser resaltadas y monitorizadas.
+   El `privateMethod` alrededor del cual creó un tramo manual ahora aparece como un bloque separado de las otras llamadas y está resaltado con un color diferente. Los otros métodos donde utilizó la anotación `@Trace` se muestran bajo el mismo servicio y color que la solicitud `GET`, que es la aplicación `notes`. La instrumentación personalizada es valiosa cuando hay partes clave del código que se deben destacar y monitorear.
 
-Para obtener más información, consulta la [instrumentación personalizada][12].
+Para obtener más información, lea [Instrumentación personalizada][12].
 
-## Añadir una segunda aplicación para ver trazas distribuidas
+## Agregue una segunda aplicación para ver trazas distribuidas {#add-a-second-application-to-see-distributed-traces}
 
-El rastreo de una única aplicación es un buen comienzo, pero el verdadero valor del rastreo consiste en ver cómo fluyen las solicitudes a través de tus servicios. Esto se llama rastreo distribuido.
+Rastrear una sola aplicación es un buen comienzo, pero el valor real del rastreo es ver el flujo de las solicitudes a través de sus servicios. Esto se llama _rastreo distribuido_.
 
-El proyecto de ejemplo incluye una segunda aplicación llamada `calendar` que devuelve una fecha aleatoria cada vez que se invoca. El endpoint `POST` de la aplicación de notas tiene un segundo parámetro de consulta llamado `add_date`. Cuando se configura en `y`, la aplicación de notas llama a la aplicación de calendario para obtener una fecha y añadirla a una nota.
+El proyecto de muestra incluye una segunda aplicación llamada `calendar` que devuelve una fecha aleatoria cada vez que se invoca. El punto de conexión `POST` en la aplicación Notes tiene un segundo parámetro de consulta llamado `add_date`. Cuando se establece en `y`, Notes llama a la aplicación de calendario para obtener una fecha que agregar a la nota.
 
-1. Ve al directorio `/calendar` en el repositorio de ejemplo, luego crea y ejecuta la aplicación de calendario:
+1. Vaya al directorio `/calendar` en el repositorio de ejemplo, compile y ejecute la aplicación de calendario:
 {{< tabs >}}
 
 {{% tab "Maven" %}}
 
-Ejecuta:
+Ejecute:
 
 ```sh
 ./mvnw clean package
@@ -384,7 +369,7 @@ Ejecuta:
 java -javaagent:../dd-java-agent.jar -Ddd.trace.sample.rate=1 -Ddd.service=calendar -Ddd.env=dev -jar -Ddd.version=0.0.1 target/calendar-0.0.1-SNAPSHOT.jar
 ```
 
-O utiliza el script:
+O utilice el script:
 
 ```sh
 sh ./scripts/mvn_instrumented_run.sh
@@ -394,14 +379,15 @@ sh ./scripts/mvn_instrumented_run.sh
 
 {{% tab "Gradle" %}}
 
-Ejecuta:
+Ejecute:
+
 ```sh
 ./gradlew bootJar
 
 java -javaagent:../dd-java-agent.jar -Ddd.trace.sample.rate=1 -Ddd.service=calendar -Ddd.env=dev -jar -Ddd.version=0.0.1 build/libs/calendar-0.0.1-SNAPSHOT.jar
 ```
 
-O utiliza el script:
+O utilice el script:
 
 ```sh
 sh ./scripts/gradle_instrumented_run.sh
@@ -412,25 +398,25 @@ sh ./scripts/gradle_instrumented_run.sh
 {{< /tabs >}}
 
 
-2. Envía una solicitud POST con el parámetro `add_date`:
+2. Envíe una solicitud POST con el parámetro `add_date`:
 
 `curl -X POST 'localhost:8080/notes?desc=hello_again&add_date=y'`
 : `{"id":1,"description":"hello_again with date 2022-11-06"}`
 
 
-3. En el Trace Explorer, haz clic en esta última traza `notes` para ver un rastreo distribuido entre ambos servicios:
+3. En Trace Explorer, haga clic en esta última traza `notes` para ver una traza distribuida entre los dos servicios:
 
-   {{< img src="tracing/guide/tutorials/tutorial-java-container-distributed.png" alt="Gráfico de llamas de una traza distribuida." style="width:100%;" >}}
+   {{< img src="tracing/guide/tutorials/tutorial-java-host-distributed.png" alt="Un gráfico de llama para una traza distribuida." style="width:100%;" >}}
 
-Observa que no has cambiado nada en la aplicación `notes`. Datadog instrumenta automáticamente tanto la librería `okHttp` utilizada para realizar la llamada HTTP de `notes` a `calendar`, como la librería Jetty utilizada para escuchar solicitudes HTTP en `notes` y `calendar`. Esto permite que la información de rastreo pase de una aplicación a la otra, registrando un rastreo distribuido.
-
-
-## Solucionar problemas
-
-Si no recibes trazas como esperabas, configura el modo de depuración para el rastreador de Java. Para obtener más información, consulta [Habilitar el modo de depuración][13].
+Tenga en cuenta que no cambió nada en la aplicación `notes`. Datadog instrumenta automáticamente tanto la biblioteca `okHttp` utilizada para realizar la llamada HTTP de `notes` a `calendar`, como la biblioteca Jetty utilizada para escuchar las solicitudes HTTP en `notes` y `calendar`. Esto permite transmitir la información de la traza de una aplicación a otra y capturar una traza distribuida.
 
 
-## Leer más
+## Solución de problemas {#troubleshooting}
+
+Si no está recibiendo trazas como se espera, configure el modo de depuración para el rastreador de Java. Lea [Habilitar modo de depuración][13] para obtener más información.
+
+
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

@@ -4,7 +4,7 @@ algolia:
   - browser logs
 aliases:
 - /es/logs/log_collection/web_browser
-title: Recopilación de registros del navegador
+title: Log Collection del navegador
 ---
 Envíe registros a Datadog desde páginas de navegadores web con el SDK de registros del navegador.
 
@@ -34,7 +34,7 @@ En Datadog, navegue a [{{< ui >}}Organization Settings{{< /ui >}} > {{< ui >}}Ne
 
 <div class="alert alert-info">Por razones de seguridad, las <a href="https://docs.datadoghq.com/account_management/api-app-keys/#api-keys">claves de API</a> no se pueden utilizar para configurar el SDK de registros del navegador, ya que quedarían expuestas en el lado del cliente en el código JavaScript. Para recopilar registros de navegadores web, se debe utilizar un <a href="https://docs.datadoghq.com/account_management/api-app-keys/#client-tokens">token de cliente</a>.</div>  
 
-### Paso 2 - Instalar el SDK de registros del navegador {#step-2-install-the-logs-browser-sdk}
+### Paso 2 - Instalar el Logs Browser SDK {#step-2-install-the-logs-browser-sdk}
 
 Elija el método de instalación para el SDK de registros del navegador.
 
@@ -258,7 +258,7 @@ Agregue el fragmento de código generado a la etiqueta head (antes de cualquier 
 {{% /tab %}}
 {{< /tabs >}}
 
-### Paso 3 - Inicializar el SDK de registros del navegador {#step-3-initialize-the-logs-browser-sdk}
+### Paso 3 - Inicializar el Logs Browser SDK {#step-3-initialize-the-logs-browser-sdk}
 
 El SDK debe inicializarse lo antes posible en el ciclo de vida de la aplicación. Esto garantiza que todos los registros se capturen correctamente.
 
@@ -330,7 +330,7 @@ Si utiliza la integración de Política de Seguridad de Contenido (CSP) de Datad
 
 Ahora que ha completado la configuración básica para registros, su aplicación está recopilando registros del navegador y puede comenzar a monitorear y depurar problemas en tiempo real.
 
-Visualice los registros en el [Explorador de registros][7].
+Visualice los registros en el [Log Explorer][7].
 
 ## Uso {#usage}
 
@@ -591,7 +591,7 @@ Los posibles valores de `context` son:
 | Valor | Tipo de datos | Caso de uso |
 |-------|---------|------------|
 | `isAborted` | Booleano | Para eventos de registros de red, esta propiedad le indica si la solicitud fallida fue abortada por la aplicación, en cuyo caso es posible que no desee enviar este evento porque puede haber sido abortado intencionalmente. |
-| `handlingStack` | Cadena | Una traza de pila de dónde se manejó el evento de registro. Esto se puede usar para identificar desde qué [micro-frontend][9] se envió el registro. |
+| `handlingStack` | Cadena | Una traza de pila de dónde se manejó el evento de registro. Esto se puede usar para identificar desde qué [micro-frontend][16] se envió el registro. |
 
 Para anonimizar las direcciones de correo electrónico de las URL de su aplicación web:
 
@@ -937,7 +937,7 @@ window.DD_LOGS && window.DD_LOGS.getGlobalContext() // => {}
 
 #### Contexto de usuario {#user-context}
 
-El SDK de logs de Datadog proporciona funciones convenientes para asociar un `User` con los logs generados.
+El SDK de registros de Datadog proporciona funciones convenientes para asociar un `User` con los registros generados.
 
 - Establezca el usuario para todos sus registradores con la API `setUser (newUser: User)`.
 - Agregue o modifique una propiedad de usuario en todos sus registradores con la API `setUserProperty (key: string, value: any)`.
@@ -945,7 +945,7 @@ El SDK de logs de Datadog proporciona funciones convenientes para asociar un `Us
 - Elimine una propiedad de usuario con la API `removeUserProperty (key: string)`.
 - Borre todas las propiedades de usuario existentes con la API `clearUser ()`.
 
-**Nota**: El contexto de usuario se aplica antes que el contexto global. Por lo tanto, cada propiedad de usuario incluida en el contexto global anulará el contexto de usuario al generar logs.
+**Nota**: El contexto de usuario se aplica antes que el contexto global. Por lo tanto, cada propiedad de usuario incluida en el contexto global anulará el contexto de usuario al generar registros.
 
 {{< tabs >}}
 {{% tab "NPM" %}}
@@ -1031,7 +1031,7 @@ window.DD_LOGS && window.DD_LOGS.getUser() // => {}
 
 #### Contexto de cuenta {#account-context}
 
-El SDK de logs de Datadog proporciona funciones convenientes para asociar una `Account` con los logs generados.
+El SDK de registros de Datadog proporciona funciones convenientes para asociar una `Account` con los registros generados.
 
 - Establezca la cuenta para todos sus registradores con la API `setAccount (newAccount: Account)`.
 - Agregue o modifique una propiedad de cuenta en todos sus registradores con la API `setAccountProperty (key: string, value: any)`.
@@ -1184,6 +1184,32 @@ window.DD_LOGS && window.DD_LOGS.setContextProperty('referrer', document.referre
 {{% /tab %}}
 {{< /tabs >}}
 
+### Atribución de micro frontend {#micro-frontend-attribution}
+
+[Browser Logs SDK versión 7.16.0][15] o posterior atribuye los registros al `service` y a la `version` de cada micro frontend. Inicialice el SDK de Logs una vez en la aplicación shell.
+
+Configure el contexto del código fuente en el plugin de compilación de Datadog de cada micro frontend. Por ejemplo, instale `@datadog/webpack-plugin` y agréguelo a la configuración de webpack:
+
+```javascript
+const { datadogWebpackPlugin } = require('@datadog/webpack-plugin');
+
+module.exports = {
+    plugins: [
+        datadogWebpackPlugin({
+            rum: {
+                enable: true,
+                sourceCodeContext: {
+                    service: 'checkout',
+                    version: '1.0.0',
+                },
+            },
+        }),
+    ],
+};
+```
+
+El SDK de RUM no es necesario. Los registros con un bundle coincidente utilizan su servicio y versión; los demás registros mantienen los valores predeterminados de la shell.
+
 ### Filtrar por estado {#filter-by-status}
 
 Después de inicializar el SDK de registro para navegador de Datadog, el nivel de registro mínimo para su registrador se establece con la API:
@@ -1278,19 +1304,19 @@ window.DD_LOGS && window.DD_LOGS.logger.setHandler(['<HANDLER1>', '<HANDLER2>'])
 
 ### Consentimiento de seguimiento del usuario {#user-tracking-consent}
 
-Para cumplir con el RGPD, la CCPA y regulaciones similares, el SDK de registro para navegador le permite proporcionar el valor de consentimiento de seguimiento durante la inicialización.
+Para cumplir con el RGPD, la CCPA y regulaciones similares, el Logs Browser SDK le permite proporcionar el valor de consentimiento de seguimiento durante la inicialización.
 
 El parámetro de inicialización `trackingConsent` puede ser uno de los siguientes valores:
 
-1. `"granted"`: El SDK de registro para navegador comienza a recopilar datos y los envía a Datadog.
-2. `"not-granted"`: El SDK de registro para navegador no recopila ningún dato.
+1. `"granted"`: El Logs Browser SDK comienza a recopilar datos y los envía a Datadog.
+2. `"not-granted"`: El Logs Browser SDK no recopila ningún dato.
 
-Para cambiar el valor de consentimiento de seguimiento después de que el SDK de registro para navegador se haya inicializado, utilice la llamada API `setTrackingConsent()`. El SDK de registro para navegador cambia su comportamiento de acuerdo con el nuevo valor:
+Para cambiar el valor de consentimiento de seguimiento después de que el Logs Browser SDK se haya inicializado, utilice la llamada API `setTrackingConsent()`. El Logs Browser SDK cambia su comportamiento de acuerdo con el nuevo valor:
 
 - cuando se cambia de `"granted"` a `"not-granted"`, la sesión de registro se detiene y los datos ya no se envían a Datadog.
 - cuando se cambia de `"not-granted"` a `"granted"`, se crea una nueva sesión de registro si no hay ninguna sesión previa activa, y la recopilación de datos se reanuda.
 
-Este estado no se sincroniza entre pestañas ni persiste entre navegaciones. Es su responsabilidad proporcionar la decisión del usuario durante la inicialización del SDK de registro para navegador o mediante el uso de `setTrackingConsent()`.
+Este estado no se sincroniza entre pestañas ni persiste entre navegaciones. Es su responsabilidad proporcionar la decisión del usuario durante la inicialización del Logs Browser SDK o mediante el uso de `setTrackingConsent()`.
 
 Cuando se utiliza `setTrackingConsent()` antes de `init()`, el valor proporcionado tiene prioridad sobre el parámetro de inicialización.
 
@@ -1393,6 +1419,8 @@ window.DD_LOGS && window.DD_LOGS.getInternalContext() // { session_id: "xxxx-xxx
 [7]: /es/logs/explorer/
 [8]: <https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error>
 [9]: https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage
-[11]: /es/real_user_monitoring/browser/advanced_configuration/?tab=npm#enrich-and-control-rum-data
-[12]: /es/real_user_monitoring/browser/advanced_configuration/?tab=npm#discard-a-rum-event
+[11]: /es/real_user_monitoring/enrich_rum_data/modify_or_drop_rum_events/?platform=browser#modify-rum-events
+[12]: /es/real_user_monitoring/enrich_rum_data/modify_or_drop_rum_events/?platform=browser#drop-rum-events
 [14]: /es/real_user_monitoring/guide/upload-webassembly-symbols/
+[15]: https://github.com/DataDog/browser-sdk/releases/tag/v7.16.0
+[16]: /es/logs/log_collection/javascript/#micro-frontend-attribution

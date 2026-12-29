@@ -22,7 +22,7 @@ further_reading:
   text: Configure un ejecutor de acciones privado independiente
 title: Configure un ejecutor de acciones privado en el Datadog Agent
 ---
-{{< site-region region="gov,gov2" >}}<div class="alert alert-danger">El ejecutor del Datadog Agent no es compatible con su <a href="/getting_started/site">sitio de Datadog</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< site-region region="gov,gov2" >}}<div class="alert alert-danger">El runner del Datadog Agent no es compatible con su <a href="/getting_started/site">sitio de Datadog</a> ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
 ## Descripción general {#overview}
@@ -132,7 +132,7 @@ kubectl create secret generic datadog-secret \
   --from-literal api-key=<DD_API_KEY>
 ```
 
-Este ejemplo inscribe al ejecutor como **sin propietario** (`apiKeyOnlyEnrollment: true`, usando solo la clave de API), lo cual lo autoriza con Execution Policies. Para otras opciones de inscripción y cómo funciona la propiedad, consulte [Enrollment and ownership][2].
+Este ejemplo inscribe al runner como **sin propietario** (`apiKeyOnlyEnrollment: true`, usando solo la clave de API), lo cual lo autoriza con Execution Policies. Para otras opciones de inscripción y cómo funciona la propiedad, consulte [Enrollment and ownership][2].
 
 La configuración de Helm utiliza la clave `privateActionRunner.*` en camelCase. Cree un `values.yaml`:
 
@@ -253,6 +253,8 @@ Para obtener más información sobre el proceso, consulte [Enrollment and owners
 
 ## Administrar el ejecutor de acciones privado{#manage-the-runner}
 
+Para Datadog Agent 7.86 o posterior, defina las credenciales del runner en la configuración del Agent. Consulte [Credenciales del runner en el Datadog Agent][9].
+
 ### Cambiar la lista de permitidos {#change-the-allowlist}
 
 Para editar la lista de permitidos de un runner en el Datadog Agent:
@@ -278,7 +280,7 @@ Para editar la lista de permitidos de un runner en el Datadog Agent:
 
 ### Eliminación automática de runners inactivos {#automatic-deletion-of-inactive-runners}
 
-Para liberar recursos no utilizados, Datadog elimina automáticamente los ejecutores de acciones privadas inactivos basados en el Agent de nodo que utilizan una configuración solo con clave de API (sin propietario). Un ejecutor se considera inactivo si no ha enviado una comprobación de estado a Datadog durante 35 días. Esta limpieza automática no se aplica a los runners con propietario ni al runner del Cluster Agent.
+Para liberar recursos no utilizados, Datadog elimina automáticamente los runners de acciones privadas basados en el Agent de nodo que estén inactivos y utilicen una configuración solo con clave de API (sin propietario). Un runner se considera inactivo si no ha enviado una comprobación de estado a Datadog durante 35 días. Esta limpieza automática no se aplica a los runners con propietario ni al runner del Cluster Agent.
 
 Si su runner se elimina debido a la inactividad, reiniciarlo resultará en un error. Debe volver a inscribir el runner repitiendo los pasos de instalación.
 
@@ -448,3 +450,4 @@ terraform apply -var="datadog_api_key=<YOUR_API_KEY>" -var="datadog_app_key=<YOU
 [6]: https://app.datadoghq.com/actions/action-catalog
 [7]: /es/actions/private_actions/reference/
 [8]: /es/actions/private_actions/enroll_runner/
+[9]: /es/actions/connections/private_action_credentials/#runner-credentials-in-the-datadog-agent

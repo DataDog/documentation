@@ -7,6 +7,7 @@ further_reading:
 - link: /actions/private_actions/
   tag: Documentación
   text: Private Action Runner
+site_support_id: network_config_management_rollback
 title: Reversiones de Network Configuration Management
 ---
 ## Descripción general {#overview}

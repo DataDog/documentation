@@ -11,6 +11,10 @@ further_reading:
   tag: Blog
   text: Administre el rastreo de servicios entre servidores con reglas de instrumentación
     de Single Step
+- link: https://www.datadoghq.com/blog/how-american-family-insurance-untangled-service-detection-for-hundreds-of-java-apps-with-datadog-apm/
+  tag: Blog
+  text: Cómo American Family Insurance desenredó la detección de servicios para cientos
+    de aplicaciones Java con Datadog APM
 title: Instrumentación de Single Step APM en Linux
 type: multi-code-lang
 ---
@@ -66,17 +70,17 @@ Luego, copie y ejecute el comando generado.
 
 ### Instalación de Agent existente {#existing-agent-installation}
 
-Si ya tiene instalado un Datadog Agent, habilite SSI de forma remota desde Datadog. No necesita ejecutar comandos en cada servidor.
+Si ya tiene un Datadog Agent instalado, habilite SSI de forma remota desde Datadog. No necesita ejecutar comandos en cada servidor.
 
 1. En Datadog, vaya a [**APM > Instrument a Service**][21].
 
 1. En {{< ui >}}How do you want to instrument these hosts?{{< /ui >}}, seleccione {{< ui >}}Deploy on existing hosts{{< /ui >}} para instrumentar sus servicios de forma remota a través del Datadog Agent.
 
-1. En {{< ui >}}Which hosts should we instrument?{{< /ui >}}, utilice los filtros de contexto ({{< ui >}}Environments{{< /ui >}}, {{< ui >}}Hostname{{< /ui >}}, {{< ui >}}APM enabled{{< /ui >}}) para acotar la lista de servidores. Luego seleccione las instancias del Agent que desea instrumentar en la pestaña {{< ui >}}Eligible for deployment{{< /ui >}}. Los servidores que no se pueden instrumentar aparecen en la pestaña {{< ui >}}Excluded from deployment{{< /ui >}}.
+1. En {{< ui >}}Which hosts should we instrument?{{< /ui >}}, utilice los filtros de contexto ({{< ui >}}Environments{{< /ui >}}, {{< ui >}}Hostname{{< /ui >}}, {{< ui >}}APM enabled{{< /ui >}}) para limitar los servidores. Luego, seleccione los Agents que desea instrumentar en la pestaña {{< ui >}}Eligible for deployment{{< /ui >}}. Los servidores que no se pueden instrumentar aparecen en la pestaña {{< ui >}}Excluded from deployment{{< /ui >}}.
 
 1. En {{< ui >}}Configure SDKs installation{{< /ui >}}, haga clic en {{< ui >}}Yes{{< /ui >}} para que Datadog instale automáticamente los SDK de rastreo. Para fijar versiones específicas del SDK en lugar de la más reciente, expanda {{< ui >}}Customize library versions{{< /ui >}}.
 
-1. En {{< ui >}}Configure rollout strategy{{< /ui >}}, elija qué porcentaje de instancias del Agent implementar a la vez. Datadog muestra las etapas resultantes y una duración estimada. Las implementaciones se pausan automáticamente si fallan tres instancias consecutivas del Agent o si las fallas alcanzan el 10 % del total. Puede volver a ejecutar la implementación más tarde.
+1. En {{< ui >}}Configure rollout strategy{{< /ui >}}, elija qué porcentaje de Agents implementar a la vez. Datadog muestra las etapas resultantes y una duración estimada. Las implementaciones se pausan automáticamente si tres Agents consecutivos fallan o si los errores alcanzan el 10% del total. Puede volver a ejecutar la implementación más tarde.
 
 1. En {{< ui >}}Review and apply APM instrumentation{{< /ui >}}, marque {{< ui >}}Configuration Summary{{< /ui >}} (cambie entre {{< ui >}}Summary{{< /ui >}} y {{< ui >}}YAML{{< /ui >}}), luego haga clic en {{< ui >}}Apply Instrumentation{{< /ui >}}.
 
@@ -135,11 +139,11 @@ Para actualizar las versiones del SDK:
 <div class="alert alert-warning">Las reglas de instrumentación no son compatibles con su <a href="/getting_started/site">sitio de Datadog</a> seleccionado ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
-Las reglas de instrumentación le permiten controlar qué procesos instrumenta SSI automáticamente en servidores Linux. Cada regla identifica los procesos según sus atributos y luego permite o bloquea la instrumentación de los procesos que coincidan. Puede implementar una regla en todos los servidores elegibles o limitar su contexto a uno o más [grupos de servidores](#create-host-groups) para restringir dónde se aplica.
+Las reglas de instrumentación le permiten controlar qué procesos instrumenta SSI automáticamente en servidores Linux. Cada regla coincide con los atributos del proceso y, a continuación, permite o bloquea la instrumentación para los procesos coincidentes. Puede implementar una regla en todos los servidores elegibles o limitar su contexto a uno o más [grupos de servidores](#create-host-groups) para restringir dónde se aplica.
 
 Para ver y administrar las reglas de instrumentación, vaya a {{< ui >}}APM{{< /ui >}} > {{< ui >}}Instrument a Service{{< /ui >}} > [{{< ui >}}Instrumentation Rules{{< /ui >}}][20].
 
-{{< img src="tracing/trace_collection/apm-instrumentation-rules-for-hosts.png" alt="La página APM Instrumentation Rules, con la opción Hosts seleccionada, muestra las tarjetas Default Behavior, Hosts in Scope y Deployment Status encima de una lista de reglas de instrumentación" style="width:100%;" >}}
+{{< img src="tracing/trace_collection/apm-instrumentation-rules-for-hosts.png" alt="La página APM Instrumentation Rules con Hosts seleccionados, que muestra las tarjetas Default Behavior, Hosts in Scope y Deployment Status sobre una lista de reglas de instrumentación" style="width:100%;" >}}
 
 #### Requisitos previos para las reglas de instrumentación {#prerequisites-for-instrumentation-rules}
 
@@ -151,7 +155,7 @@ Para ver y administrar las reglas de instrumentación, vaya a {{< ui >}}APM{{< /
 El comportamiento predeterminado se aplica a los procesos en servidores elegibles que no coinciden con ninguna regla de instrumentación. También se aplica cuando no ha creado ninguna regla.
 
 1. En la página [Instrumentation Rules][20], vaya a la tarjeta {{< ui >}}Default Behavior{{< /ui >}} y haga clic en {{< ui >}}Edit{{< /ui >}}.
-1. Elija una de las siguientes opciones:
+1. Seleccione una de las siguientes opciones:
    - {{< ui >}}Allow everything else{{< /ui >}}: Las aplicaciones compatibles se instrumentan a menos que una regla las bloquee.
    - {{< ui >}}Block everything else{{< /ui >}}: Las aplicaciones no se instrumentan a menos que una regla las permita.
 1. Haga clic en {{< ui >}}Save{{< /ui >}}.
@@ -166,9 +170,9 @@ Para crear un grupo de servidores:
 1. Haga clic en {{< ui >}}New Host Group{{< /ui >}} e ingrese un nombre para el grupo.
 1. Haga clic en {{< ui >}}Add Hosts{{< /ui >}}, luego busque y seleccione los servidores que desea agregar. Puede buscar por nombre de servidor, facetas o etiquetas de servidor.
 
-   <div class="alert alert-info">Los grupos de servidores son dinámicos, por lo que los servidores nuevos que coincidan con su búsqueda se agregan al grupo automáticamente. Un servidor puede pertenecer a más de un grupo, pero todos los servidores de un grupo deben ejecutarse en la misma plataforma, como Linux o Windows.</div>
+   <div class="alert alert-info">Los grupos de servidores son dinámicos, por lo que los nuevos servidores que coincidan con su búsqueda se agregan al grupo automáticamente. Un servidor puede pertenecer a más de un grupo, pero todos los servidores de un grupo deben ejecutarse en la misma plataforma, como Linux o Windows.</div>
 
-   {{< img src="tracing/trace_collection/instrumentation-rules-add-hosts.png" alt="El formulario de nuevo grupo de servidores, con dos de tres servidores seleccionados en la lista Add Hosts" style="width:80%;" >}}
+   {{< img src="tracing/trace_collection/instrumentation-rules-add-hosts.png" alt="El formulario para crear un grupo de servidores, con dos de los tres servidores seleccionados en la lista Add Hosts" style="width:80%;" >}}
 
 1. Haga clic en {{< ui >}}Save Group{{< /ui >}}.
 
@@ -176,9 +180,9 @@ Datadog mantiene un grupo {{< ui >}}All hosts{{< /ui >}} automáticamente. Enume
 
 Si elimina un grupo de servidores, Datadog elimina las reglas del grupo y el Agent deja de aplicarlas la próxima vez que consulte Remote Configuration.
 
-Para cambiar el orden de los grupos de servidores, arrastre un grupo desde el control de arrastre en la lista de grupos. El orden de los grupos afecta [cómo se evalúan las reglas de instrumentación](#how-instrumentation-rules-are-evaluated).
+Para cambiar el orden de los grupos de servidores, arrastre un grupo por su asa en la lista de grupos. El orden de los grupos afecta [cómo se evalúan las reglas de instrumentación](#how-instrumentation-rules-are-evaluated).
 
-{{< img src="tracing/trace_collection/instrumentation-rules-host-groups.png" alt="La página Host Groups, que muestra el grupo Canary por encima del grupo All hosts y enumera los servidores del grupo Canary" style="width:100%;" >}}
+{{< img src="tracing/trace_collection/instrumentation-rules-host-groups.png" alt="La página Host Groups, que muestra el grupo Canary por encima del grupo All hosts, con los servidores del grupo Canary en la lista" style="width:100%;" >}}
 
 #### Crear reglas de instrumentación {#create-instrumentation-rules}
 
@@ -193,27 +197,27 @@ Para crear una regla de instrumentación:
 
 1. En {{< ui >}}Set host targeting{{< /ui >}}, seleccione {{< ui >}}All eligible hosts{{< /ui >}} o {{< ui >}}Select host groups{{< /ui >}}.
 
-   Si selecciona más de un grupo, los grupos comparten una única regla y, al editarla más tarde, se actualizan todos los grupos seleccionados.
+   Si selecciona más de un grupo, los grupos comparten una única regla y editarla más tarde actualiza todos los grupos seleccionados.
 
-   {{< img src="tracing/trace_collection/instrumentation-rules-host-targeting.png" alt="El paso Set host targeting, con la opción Select host groups seleccionada y un grupo de servidores llamado Test seleccionado" style="width:80%;" >}}
+   {{< img src="tracing/trace_collection/instrumentation-rules-host-targeting.png" alt="El paso Set host targeting, con Select host groups seleccionado y un grupo de servidores llamado Test seleccionado" style="width:80%;" >}}
 
 1. Asigne un nombre a la regla y, luego, haga clic en {{< ui >}}Next{{< /ui >}}.
-1. Revise la regla. Datadog agrega nuevas reglas al final de la lista de reglas de cada grupo de destino. Opcionalmente, en {{< ui >}}Set evaluation order{{< /ui >}}, arrastre las reglas para cambiar su orden en cada grupo. Consulte la sección [Cómo se evalúan las reglas de instrumentación](#how-instrumentation-rules-are-evaluated).
+1. Revise la regla. Datadog agrega nuevas reglas al final de la lista de reglas de cada grupo segmentado. Opcionalmente, en {{< ui >}}Set evaluation order{{< /ui >}}, arrastre las reglas para cambiar su orden en cada grupo. Consulte la sección [Cómo se evalúan las reglas de instrumentación](#how-instrumentation-rules-are-evaluated).
 
    {{< img src="tracing/trace_collection/instrumentation-rules-review-order.png" alt="El paso de revisión de la regla, que muestra el resumen de la regla y el orden de evaluación de las reglas en el grupo de servidores Test" style="width:100%;" >}}
 
 1. Haga clic en {{< ui >}}Create Rule{{< /ui >}}.
 
-Datadog implementa las reglas en los servidores elegibles a través de Remote Configuration en un plazo de 50 segundos. Después de implementar las reglas, reinicie los servicios afectados para que los cambios surtan efecto. La tarjeta {{< ui >}}Deployment Status{{< /ui >}} en la página [Instrumentation Rules][20] muestra cuántos servidores elegibles han recibido las reglas actuales.
+Datadog implementa reglas en los servidores elegibles a través de Remote Configuration en un plazo de 50 segundos. Después de implementar las reglas, reinicie los servicios afectados para que los cambios surtan efecto. La tarjeta {{< ui >}}Deployment Status{{< /ui >}} en la página [Instrumentation Rules][20] muestra cuántos servidores elegibles han recibido las reglas actuales.
 
-Para aplicar las reglas manualmente, por ejemplo, en servidores que no tienen habilitada Remote Configuration, haga clic en {{< ui >}}Export{{< /ui >}} sobre la lista de reglas para exportar el archivo de configuración y, luego, aplíquelo a sus servidores.
+Para aplicar reglas manualmente, como en servidores sin Remote Configuration habilitada, haga clic en {{< ui >}}Export{{< /ui >}} sobre la lista de reglas para exportar el archivo de configuración y, luego, aplíquelo a sus servidores.
 
 #### Cómo se evalúan las reglas de instrumentación {#how-instrumentation-rules-are-evaluated}
 
 Para cada proceso, Datadog evalúa las reglas de instrumentación en el siguiente orden y aplica la primera regla que coincida:
 
-1. Reglas de los grupos a los que pertenece el servidor del proceso, en el orden de los grupos de arriba hacia abajo. Dentro de cada grupo, las reglas se evalúan en el orden establecido en {{< ui >}}Set evaluation order{{< /ui >}}.
-1. Reglas que tienen como objetivo {{< ui >}}All eligible hosts{{< /ui >}}. Estas reglas se aplican a todos los servidores elegibles, incluidos los servidores en grupos de servidores.
+1. Reglas de los grupos a los que pertenece el servidor del proceso, en el orden de los grupos de arriba abajo. Dentro de cada grupo, las reglas se evalúan en el orden establecido en {{< ui >}}Set evaluation order{{< /ui >}}.
+1. Reglas que tienen como destino {{< ui >}}All eligible hosts{{< /ui >}}. Estas reglas se aplican a todos los servidores elegibles, incluidos los servidores de los grupos de servidores.
 
 Si ninguna regla coincide, se aplica el [comportamiento predeterminado](#set-the-default-behavior).
 
@@ -248,8 +252,8 @@ Instrumentar todos los procesos de forma predeterminada. Agregue reglas de bloqu
 
    | Nombre de la regla | Condición | Acción |
    | --------- | --------- | ------ |
-   | Excluir trabajo cron de análisis | <code>Working Directory</code> <code>contains</code> <code>analytics-service</code> | Block Instrumentation |
-   | Excluir servicios por lotes | <code>Entry Point File</code> <code>contains</code> <code>batch-processor.jar</code> | Block Instrumentation |
+   | Excluir trabajo cron de análisis | <code>Working Directory</code> <code>contains</code> <code>analytics-service</code> | Bloquear instrumentación |
+   | Excluir servicios por lotes | <code>Entry Point File</code> <code>contains</code> <code>batch-processor.jar</code> | Bloquear instrumentación |
 
 {{% /collapse-content %}}
 
@@ -264,26 +268,26 @@ Por ejemplo, para instrumentar solo un servicio de pago y un portal de clientes:
 
    | Nombre de la regla | Condición | Acción |
    | --------- | --------- | ------ |
-   | Servicio de pago | <code>Working Directory</code> <code>equals</code> <code>/srv/checkout</code> | Allow Instrumentation |
-   | Portal del cliente | <code>Working Directory</code> <code>equals</code> <code>/srv/customer-portal</code> | Allow Instrumentation |
+   | Servicio de pago | <code>Working Directory</code> <code>equals</code> <code>/srv/checkout</code> | Permitir instrumentación |
+   | Portal del cliente | <code>Working Directory</code> <code>equals</code> <code>/srv/customer-portal</code> | Permitir instrumentación |
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="Ejemplo 3: Implementar la instrumentación gradualmente con un grupo de servidores" level="h5" %}}
+{{% collapse-content title="Ejemplo 3: implementar la instrumentación gradualmente con un grupo de servidores" level="h5" %}}
 
-Bloquee toda la instrumentación de forma predeterminada y permítala solo en un pequeño conjunto de servidores canario. Después de validar los resultados, agregue más servidores al grupo o cambie la regla para dirigirse a todos los servidores elegibles.
+Bloquee toda la instrumentación de forma predeterminada y permítala solo en un pequeño conjunto de servidores canary. Después de validar los resultados, agregue más servidores al grupo o cambie la regla para dirigirse a todos los servidores elegibles.
 
 1. Establezca el comportamiento predeterminado en {{< ui >}}Block everything else{{< /ui >}}.
-1. Cree un grupo de servidores llamado <code>canary</code> y agregue los servidores que se instrumentarán primero.
+1. Cree un grupo de servidores llamado <code>canary</code> y agregue primero los servidores que se van a instrumentar.
 1. Cree una regla con la siguiente configuración:
 
    | Configuración | Valor |
    | ------- | ----- |
    | Condición | <code>Language</code> <code>equals</code> <code>python</code> |
-   | Acción | Allow Instrumentation |
-   | Host targeting | Select host groups: <code>canary</code> |
+   | Acción | Permitir instrumentación |
+   | Selección de servidores | Seleccionar grupos de servidores: <code>canary</code> |
 
-Solo las aplicaciones de Python en los servidores del <code>canary</code> grupo están instrumentadas. Todas las demás aplicaciones no están instrumentadas.
+Solo las aplicaciones de Python en los servidores del grupo <code>canary</code> están instrumentadas. Todas las demás aplicaciones no están instrumentadas.
 
 {{% /collapse-content %}}
 

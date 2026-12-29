@@ -10,16 +10,16 @@ further_reading:
   text: Historique des versions de Synthetic Monitoring
 - link: /synthetics/private_locations
   tag: Documentation
-  text: Exécutez des tests API à plusieurs étapes sur des endpoints internes
+  text: Exécuter des tests API à plusieurs étapes sur des endpoints internes
 - link: /synthetics/guide/synthetic-test-monitors
   tag: Documentation
   text: En savoir plus sur les monitors de test Synthetic
 - link: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/synthetics_test
   tag: Site externe
-  text: Créez et gérez des tests API à plusieurs étapes Synthetic avec Terraform
+  text: Créer et gérer des tests API à plusieurs étapes Synthetic avec Terraform
 - link: /synthetics/guide/export-tests-to-terraform
   tag: Guide
-  text: Exportez les tests API Synthetic vers Terraform
+  text: Exporter les tests API Synthetic vers Terraform
 - link: https://learn.datadoghq.com/courses/getting-started-with-synthetic-browser-testing
   tag: Centre d'apprentissage
   text: Premiers pas avec Synthetic Monitoring et les tests de navigateur
@@ -33,17 +33,17 @@ Vous pouvez effectuer les opérations suivantes :
 
 * Exécutez des requêtes HTTP sur des endpoints d'API nécessitant une authentification (par exemple, via un jeton)
 * Surveillez les transactions métier clés au niveau de l'API
-* Simulez des parcours d'application mobile de bout en bout
+* Simulez des parcours d'applications mobiles de bout en bout
 
 {{< img src="synthetics/multistep_tests/multistep_test_steps.png" alt="Étapes de test multiples dans un test API à plusieurs étapes" style="width:90%;" >}}
 
-Si l'un de vos services commence à répondre plus lentement ou de manière inattendue (par exemple, corps de réponse ou code de statut inattendu), votre test peut [**alerter votre équipe**][2], [**bloquer votre pipeline CI**][3] ou même [**annuler le déploiement défectueux**][3].
+Si l'un de vos services commence à répondre plus lentement, ou de manière inattendue (par exemple, corps de réponse ou code de statut inattendu), votre test peut [**alerter votre équipe**][2], [**bloquer votre pipeline CI**][3], ou même [**annuler le déploiement défectueux**][3].
 
-Les tests API à plusieurs étapes peuvent être exécutés depuis des emplacements [gérés](#select-locations) par Datadog et des [emplacements privés][4], permettant une **couverture complète de vos systèmes**, qu'ils soient externes ou internes.
+Les tests API à plusieurs étapes peuvent s'exécuter depuis des emplacements [gérés](#select-locations) par Datadog et des [emplacements privés][4], permettant une **couverture complète de vos systèmes**, aussi bien externes qu'internes.
 
 ## Configuration {#configuration}
 
-### Nommez et taguez votre test {#name-and-tag-your-test}
+### Nommer et taguer votre test {#name-and-tag-your-test}
 
 1. Nommez votre test API à plusieurs étapes.
 2. Ajoutez `env` et d'autres tags à votre test API à plusieurs étapes. Vous pouvez utiliser ces tags pour filtrer vos tests Synthetic sur la [page Synthetic Monitoring & Continuous Testing][5].
@@ -54,15 +54,15 @@ Sélectionnez le {{< ui >}}Locations{{< /ui >}} pour votre test API à plusieurs
 
 {{% managed-locations %}} 
 
-### Définissez les étapes {#define-steps}
+### Définir les étapes {#define-steps}
 
 Pour créer une étape de requête API, cliquez sur {{< ui >}}Create Your First Step{{< /ui >}}.
 
-{{< img src="synthetics/api_tests/ms_create_request.png" alt="Créez les requêtes de votre test API à plusieurs étapes" style="width:90%;" >}}
+{{< img src="synthetics/api_tests/ms_create_request.png" alt="Créer vos requêtes de test API à plusieurs étapes" style="width:90%;" >}}
 
-Par défaut, vous pouvez créer jusqu'à 10 étapes de test. Pour augmenter cette limite, contactez <a href="https://docs.datadoghq.com/help/">Datadog Support</a>.
+Par défaut, vous pouvez créer jusqu'à 10 étapes de test. Pour augmenter cette limite, contactez le <a href="https://docs.datadoghq.com/help/">support Datadog</a>.
 
-#### Définissez la requête {#define-the-request}
+#### Définir la requête {#define-the-request}
 
 1. **Nommez** votre étape.
 2. Choisissez un type de requête :
@@ -133,55 +133,55 @@ Par défaut, vous pouvez créer jusqu'à 10 étapes de test. Pour augmenter cett
 
    {{< /tabs >}}
 
-### Ajoutez des paramètres d'exécution {#add-execution-settings}
+### Ajouter des paramètres d'exécution {#add-execution-settings}
 
 Sous {{< ui >}}Execution Settings{{< /ui >}}, les options suivantes sont disponibles :
 
 #### Succès de l'étape : {#step-success}
 
-Cliquez sur {{< ui >}}If step succeeds, continue to next step{{< /ui >}} pour laisser votre test se poursuivre avec les étapes suivantes après des étapes réussies.  
+Cliquez sur {{< ui >}}If step succeeds, continue to next step{{< /ui >}} pour permettre à votre test de passer aux étapes suivantes après la réussite des étapes précédentes.  
 
-{{< img src="synthetics/multistep_tests/multistep_test_success.png" alt="Capture d'écran des paramètres d'exécution montrant l'option « Continuer à l'étape suivante » en cas de réussite d'une étape" style="width:90%;" >}}
+{{< img src="synthetics/multistep_tests/multistep_test_success.png" alt="Capture d'écran des paramètres d'exécution montrant l'option Continue to next step en cas de réussite d'une étape" style="width:90%;" >}}
 
-Cliquez sur {{< ui >}}If step succeeds, exit test and mark it as passed{{< /ui >}} pour quitter le test après la réussite d'une étape. Cela empêche l'exécution d'étapes inutiles et évite de marquer le test comme échoué. 
+Cliquez sur {{< ui >}}If step succeeds, exit test and mark it as passed{{< /ui >}} pour quitter le test après la réussite d'une étape. Cela évite d'exécuter des étapes inutiles et de marquer le test comme échoué. 
 
-{{< img src="synthetics/multistep_tests/multistep_execution_settings.png" alt="Capture d'écran des paramètres d'exécution montrant l'option « Quitter et marquer comme réussi » en cas de réussite d'une étape" style="width:90%;" >}}
+{{< img src="synthetics/multistep_tests/multistep_execution_settings.png" alt="Capture d'écran des paramètres d'exécution montrant l'option Exit and mark as passed en cas de réussite d'une étape" style="width:90%;" >}}
 
 #### Échec de l'étape {#step-failure}
 
-Cliquez sur {{< ui >}}If step fails, continue to next step{{< /ui >}} pour poursuivre avec les étapes suivantes après l'échec d'une étape. Lorsque vous sélectionnez cette option, un menu {{< ui >}}and mark test as{{< /ui >}} apparaît. Conservez {{< ui >}}failed{{< /ui >}} (sélectionné par défaut) pour que le test échoue si cette étape échoue. Sélectionnez {{< ui >}}passed{{< /ui >}} afin qu'un échec de cette étape ne fasse pas échouer le test.
+Cliquez sur {{< ui >}}If step fails, continue to next step{{< /ui >}} pour poursuivre avec les étapes suivantes après l'échec d'une étape. Lorsque vous sélectionnez cette option, un menu {{< ui >}}and mark test as{{< /ui >}} apparaît. Conservez {{< ui >}}failed{{< /ui >}} (sélectionné par défaut) pour faire échouer le test si cette étape échoue. Sélectionnez {{< ui >}}passed{{< /ui >}} afin qu'un échec de cette étape ne fasse pas échouer le test.
 
 Poursuivre après une étape ayant échoué peut être utile pour les tâches de nettoyage lorsque vous souhaitez que les étapes suivantes se déroulent. Par exemple, un test crée une ressource, effectue plusieurs actions dessus, puis la supprime.
 
 Si l'une des étapes intermédiaires échoue, vous souhaitez que ce paramètre soit activé sur chaque étape intermédiaire pour garantir que la ressource soit supprimée à la fin du test et qu'aucun faux positif ne soit créé.
 
-Le test génère une alerte si un endpoint ne répond pas comme prévu. En cas d'échec du test, votre test peut effectuer X nouvelles tentatives, espacées de Y ms. Personnalisez l'intervalle entre les nouvelles tentatives selon votre sensibilité aux alertes.
+Le test génère une alerte si un endpoint ne répond pas comme prévu. Votre test peut effectuer jusqu'à X nouvelles tentatives espacées de Y ms en cas d'échec du test. Personnalisez l'intervalle entre les nouvelles tentatives en fonction de votre sensibilité aux alertes.
 
 {{< img src="synthetics/multistep_tests/step_failure.png" alt="Capture d'écran des paramètres d'exécution montrant l'échec d'une étape" style="width:90%;" >}}
 
-#### Extrayez des variables de la réponse {#extract-variables-from-the-response}
+#### Extraire des variables de la réponse {#extract-variables-from-the-response}
 
-Vous pouvez également extraire des variables de la réponse de votre requête API en effectuant un parsing des en-têtes ou du corps de la réponse. La valeur de la variable est mise à jour à chaque exécution de l'étape de requête API.
+Vous pouvez également extraire des variables de la réponse de votre requête API en effectuant le parsing de ses en-têtes ou de son corps. La valeur de la variable est mise à jour à chaque exécution de l'étape de requête API.
 
 Pour commencer le parsing d'une variable, cliquez sur {{< ui >}}Extract a variable from response content{{< /ui >}} :
 
-1. Saisissez un {{< ui >}}Variable Name{{< /ui >}}. Le nom de votre variable ne peut utiliser que des lettres majuscules, des chiffres et des traits de soulignement, et doit comporter au moins trois caractères.
+1. Saisissez un {{< ui >}}Variable Name{{< /ui >}}. Le nom de votre variable ne peut contenir que des lettres majuscules, des chiffres et des traits de soulignement, et doit comporter au moins trois caractères.
 2. Déterminez si vous souhaitez extraire votre variable des en-têtes de réponse ou du corps de réponse.
 
-   * Extrayez la valeur de {{< ui >}}response header{{< /ui >}} : utilisez l'en-tête de réponse complet de votre requête API comme valeur de variable, ou analysez-le avec un [`regex`][8].
-   * Extrayez la valeur de {{< ui >}}response body{{< /ui >}} : utilisez le corps de réponse complet de votre requête API comme valeur de variable ou analysez-le avec un [`regex`][8], un [`JSONPath`][6] ou un [`XPath`][7].
+   * Extraire la valeur de {{< ui >}}response header{{< /ui >}} : utilisez l'en-tête de réponse complet de votre requête API comme valeur de variable, ou effectuez son parsing avec un [`regex`][8].
+   * Extraire la valeur de {{< ui >}}response body{{< /ui >}} : utilisez le corps de réponse complet de votre requête API comme valeur de variable, ou effectuez son parsing avec un [`regex`][8], un [`JSONPath`][6] ou un [`XPath`][7].
 
-{{< img src="synthetics/api_tests/ms_extract_variable.png" alt="Extrayez des variables des requêtes API dans un test API à plusieurs étapes" style="width:90%;" >}}
+{{< img src="synthetics/api_tests/ms_extract_variable.png" alt="Extraire des variables de requêtes API dans un test API à plusieurs étapes" style="width:90%;" >}}
 
 Vous pouvez extraire jusqu'à dix variables par étape de test. Une fois créée, cette variable peut être utilisée dans les étapes suivantes de votre test API à plusieurs étapes. Pour plus d'informations, consultez [Utiliser des variables](#use-variables).
 
 ### Spécifiez la fréquence du test {#specify-test-frequency}
 
-Les tests API à plusieurs étapes peuvent s'exécuter :
+Les tests API à plusieurs étapes peuvent s'exécuter :
 
 * **Selon un planning** pour garantir que vos endpoints les plus importants sont toujours accessibles à vos utilisateurs. Sélectionnez la fréquence à laquelle vous souhaitez que Datadog exécute votre test API à plusieurs étapes.
 * [**Au sein de vos pipelines CI/CD**][3] pour commencer à livrer sans craindre qu'un code défectueux n'impacte l'expérience de vos clients.
-* **On-demand** pour exécuter vos tests au moment le plus opportun pour vos équipes.
+* **À la demande** pour exécuter vos tests au moment le plus opportun pour vos équipes.
 
 {{% synthetics-alerting-monitoring %}}
 
@@ -189,7 +189,7 @@ Les tests API à plusieurs étapes peuvent s'exécuter :
 
 {{% synthetics-variables %}}
 
-### Extrayez des variables {#extract-variables}
+### Extraire des variables {#extract-variables}
 
 En plus de créer des variables locales, vous pouvez [extraire des variables de n'importe quelle étape](#extract-variables-from-the-response) de votre test API à plusieurs étapes et [réinjecter les valeurs dans les étapes suivantes](#use-variables).
 
@@ -205,12 +205,12 @@ Pour afficher votre liste de variables, tapez `{{` dans le champ souhaité.
 
 Les tests API à plusieurs étapes prennent en charge les sous-tests, ce qui vous permet de réutiliser des tests API à plusieurs étapes existants ou d'extraire des étapes pour en faire des composants réutilisables. Vous pouvez imbriquer des sous-tests jusqu'à deux niveaux de profondeur.
 
-Les étapes de sous-test ont une limite de 60 secondes. Une étape de sous-test expire si la durée combinée des étapes du sous-test, y compris les étapes d'attente, dépasse 60 secondes. Cela peut se produire même lorsque le sous-test réussit en tant que test autonome.
+Les étapes de sous-test ont une limite de 60 secondes. Une étape de sous-test expire si la durée combinée des étapes du sous-test, y compris les étapes d'attente, dépasse 60 secondes. Cela peut se produire même lorsque le sous-test réussit en tant que test autonome.
 
-- **Nouvelles tentatives** : Chaque nouvelle tentative de l'étape de sous-test dispose à nouveau de 60 secondes.
-- **Emplacements privés** : Le paramètre `apiRequestMaxTimeout` contrôle cette limite, en millisecondes (par défaut : `60000`). Consultez la section [Configuration avancée][20] de la page de configuration des emplacements privés.
+- **Nouvelles tentatives** : chaque nouvelle tentative de l'étape de sous-test dispose d'un nouveau délai de 60 secondes.
+- **Emplacements privés** : Le paramètre `apiRequestMaxTimeout` contrôle cette limite, en millisecondes (par défaut : `60000`). Consultez la section [Configuration avancée][20] de la page de configuration des emplacements privés.
 
-Pour exécuter un flux qui dure plus de 60 secondes, divisez-le en plusieurs étapes de sous-test ou ajoutez ses étapes directement au test parent.
+Pour exécuter un flux qui dure plus de 60 secondes, divisez-le en plusieurs étapes de sous-test ou ajoutez ses étapes directement au test parent.
 
 Pour utiliser un test API à plusieurs étapes existant comme sous-test, cliquez sur {{< ui >}}Subtest{{< /ui >}}, accédez à l'onglet {{< ui >}}From Existing Test{{< /ui >}} et sélectionnez un test API à plusieurs étapes dans le menu déroulant.
 
@@ -218,52 +218,48 @@ Pour convertir des étapes de votre test API à plusieurs étapes actuel en sous
 
 {{< img src="synthetics/multistep_tests/subtest.png" alt="Interface utilisateur pour ajouter un sous-test à un test API à plusieurs étapes" width="60%" >}}
 
-Pour remplacer une variable de sous-test dans un test API à plusieurs étapes, définissez-la dans le test parent en utilisant le même nom. Une variable utilise toujours la première valeur qui lui est assignée.
+Pour remplacer une variable de sous-test dans un test API à plusieurs étapes, définissez-la dans le test parent en utilisant le même nom. Une variable utilise toujours la première valeur qui lui est attribuée.
 
-Si vous n'avez pas besoin d'exécuter un sous-test indépendamment, vous pouvez le mettre en pause. Il s'exécute toujours dans le cadre du test API à plusieurs étapes mais n'est pas exécuté seul.
+Si vous n'avez pas besoin d'exécuter un sous-test indépendamment, vous pouvez le suspendre. Il s'exécute toujours dans le cadre du test API à plusieurs étapes, mais n'est pas exécuté seul.
 
-**Remarque :** Seuls les tests API à plusieurs étapes peuvent être ajoutés en tant que sous-tests. L'utilisation de [tests API][1] comme sous-tests n'est pas prise en charge.
+**Remarque :** Seuls les tests API à plusieurs étapes peuvent être ajoutés en tant que sous-tests. L'utilisation de [tests API][1] comme sous-tests n'est pas prise en charge.
 
 ## Échec du test {#test-failure}
 
-Un test est considéré comme `FAILED` si une étape ne satisfait pas une ou plusieurs assertions ou si la requête d'une étape a échoué prématurément. Une étape échouée ne fait pas échouer le test lorsque son option {{< ui >}}and mark test as{{< /ui >}} est définie sur {{< ui >}}passed{{< /ui >}}. Pour plus d'informations, consultez la section [Échec d'étape](#step-failure). Dans certains cas, le test échoue avant de pouvoir vérifier les assertions par rapport à l'endpoint. Les causes possibles sont les suivantes :
+Un test est considéré comme `FAILED` si une étape ne satisfait pas une ou plusieurs assertions ou si la requête d'une étape a échoué prématurément. Une étape échouée ne fait pas échouer le test lorsque son option {{< ui >}}and mark test as{{< /ui >}} est définie sur {{< ui >}}passed{{< /ui >}}. Pour plus d'informations, consultez la section [Échec d'étape](#step-failure). Dans certains cas, le test échoue avant de pouvoir vérifier les assertions par rapport à l'endpoint. Les causes possibles sont les suivantes :
 
 `CONNREFUSED`
 : Aucune connexion n'a pu être établie car la machine cible l'a activement refusée.
 
 `CONNRESET`
-: La connexion a été brusquement fermée par le serveur distant. Les causes possibles incluent une erreur ou un plantage du serveur web lors de la réponse, ou une perte de connectivité du serveur web.
+: La connexion a été brusquement fermée par le serveur distant. Les causes possibles comprennent une erreur ou un plantage du serveur web pendant qu'il répond à la requête, ou une perte de connectivité du serveur web.
 
 `DNS`
-: Entrée DNS introuvable pour l'URL de test. Les causes possibles incluent une URL de test mal configurée ou une mauvaise configuration dans vos entrées DNS.
+: Entrée DNS introuvable pour l'URL de test. Les causes possibles comprennent une URL de test mal configurée ou une mauvaise configuration de vos entrées DNS.
 
 `INVALID_REQUEST` 
 : La configuration du test est invalide (par exemple, une faute de frappe dans l'URL).
 
 `SSL`
-: La connexion SSL n'a pas pu être effectuée. [Consultez la page d'erreur dédiée pour plus d'informations][14].
+: La connexion SSL n'a pas pu être établie. [Consultez la page d'erreur dédiée pour plus d'informations][14].
 
 `TIMEOUT`
-: La requête n'a pas pu être terminée dans un délai raisonnable. Deux types de `TIMEOUT` peuvent se produire :
+: La requête n'a pas pu être terminée dans un délai raisonnable. Deux types de `TIMEOUT` peuvent se produire :
   - `TIMEOUT: The request couldn't be completed in a reasonable time.` indique que la durée de la requête a atteint le délai d'expiration défini pour le test (la valeur par défaut est de 60 s). 
   Pour chaque requête, seules les étapes terminées sont affichées dans la cascade réseau. Par exemple, si seul `Total response time` est affiché, le délai d'expiration s'est produit pendant la résolution DNS.
   - `TIMEOUT: Overall test execution couldn't be completed in a reasonable time.` indique que la durée de la requête et des assertions a atteint la durée maximale (30 minutes).
 
-Pour obtenir une liste complète des autres codes d'erreur de test d'API, consultez [Erreurs de test d'API][19].
+Pour obtenir une liste complète des autres codes d'erreur des tests API, consultez [Erreurs des tests API][19].
 
 ## Autorisations {#permissions}
 
-Par défaut, seuls les utilisateurs disposant des [rôles Datadog Admin et Datadog Standard][16] peuvent créer, modifier et supprimer des tests API Synthetic à plusieurs étapes. Pour obtenir les droits de création, de modification et de suppression des tests API Synthetic à plusieurs étapes, attribuez à votre utilisateur l'un de ces deux [rôles par défaut][16].
+Par défaut, seuls les utilisateurs disposant des [rôles Datadog Admin et Datadog Standard][16] peuvent créer, modifier et supprimer des tests API à plusieurs étapes Synthetic. Pour obtenir les droits de création, de modification et de suppression des tests API à plusieurs étapes Synthetic, attribuez à votre compte utilisateur l'un de ces deux [rôles par défaut][16].
 
 Si vous utilisez la [fonctionnalité de rôle personnalisé][17], ajoutez votre utilisateur à tout rôle personnalisé incluant les autorisations `synthetics_read` et `synthetics_write` pour Synthetic Monitoring.
 
 ### Restreindre l'accès {#restrict-access}
 
-La restriction d'accès est disponible pour les clients utilisant des [rôles personnalisés][18] sur leurs comptes.
-
-Vous pouvez restreindre l'accès à un test API à plusieurs étapes en fonction des rôles de votre organisation. Lors de la création d'un test API à plusieurs étapes, choisissez les rôles (en plus de votre utilisateur) qui peuvent lire et modifier votre test. 
-
-{{< img src="synthetics/settings/restrict_access_1.png" alt="Définissez les autorisations de votre test" style="width:70%;" >}}
+{{% synthetics_grace_permissions %}}
 
 ## Pour aller plus loin {#further-reading}
 
@@ -286,6 +282,5 @@ Vous pouvez restreindre l'accès à un test API à plusieurs étapes en fonction
 [15]: /fr/synthetics/api_tests/grpc_tests?tab=unarycall#test-failure
 [16]: /fr/account_management/rbac/
 [17]: /fr/account_management/rbac#custom-roles
-[18]: /fr/account_management/rbac/#create-a-custom-role
 [19]: /fr/synthetics/api_tests/errors/
 [20]: /fr/synthetics/platform/private_locations/configuration/#advanced-configuration

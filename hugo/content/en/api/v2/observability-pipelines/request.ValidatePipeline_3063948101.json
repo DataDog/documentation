@@ -1,0 +1,48 @@
+{
+  "data": {
+    "attributes": {
+      "config": {
+        "destinations": [
+          {
+            "id": "datadog-logs-destination",
+            "inputs": [
+              "my-processor-group"
+            ],
+            "type": "datadog_logs"
+          }
+        ],
+        "processor_groups": [
+          {
+            "enabled": true,
+            "id": "my-processor-group",
+            "include": "service:my-service",
+            "inputs": [
+              "opentelemetry-source"
+            ],
+            "processors": [
+              {
+                "enabled": true,
+                "id": "filter-processor",
+                "include": "status:error",
+                "type": "filter"
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "opentelemetry-source",
+            "type": "opentelemetry",
+            "http": {
+              "headers": [
+                "X-Tenant-Id"
+              ]
+            }
+          }
+        ]
+      },
+      "name": "Pipeline with OpenTelemetry request headers"
+    },
+    "type": "pipelines"
+  }
+}

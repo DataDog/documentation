@@ -16,6 +16,10 @@ further_reading:
   text: "Bill Overview"
 ---
 
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Customer Pricing is not available for the selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 The [Customer Pricing][2] page lets partners set customer-specific rates that enable cost visibility for their reseller customers. Setting rates is a one-time setup per customer, and you can update pricing at any time. To learn about the customer experience or to find a resource to share with your customers, see [Cost Visibility for Customers Who Purchase Through a Partner][1].
 
 ## Prerequisites
@@ -50,12 +54,11 @@ To change a customer's rates after publishing, return to the {{< ui >}}Customer 
 
 ## Limitations
 
-To appear in the customer dropdown, a customer must have an eligible resell contract. Customer Pricing does not support the following contract types and organizations:
+To appear in the customer dropdown, a customer must have an eligible resell contract. Customer Pricing does not support the following contract types:
 
 - **Legacy managed service provider (MSP) contracts**, where many customers are covered by a single contract.
 - **Cloud Marketplace contracts without a drawdown agreement**, for customers purchasing through AWS, Google Cloud, or Azure Marketplace.
 - **Contracts where the customer procures through two channel partners at the same time.** For example, Datadog to Partner 1 to Partner 2 to the customer.
-- **GovCloud organizations.**
 
 For the full list of limitations, including feature availability and cost accuracy caveats, see [Cost Visibility for Customers Who Purchase Through a Partner][1].
 

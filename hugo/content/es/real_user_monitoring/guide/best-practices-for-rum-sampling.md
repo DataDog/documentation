@@ -1,100 +1,109 @@
 ---
-description: Guía para el muestreo en RUM.
+description: Guía para el muestreo de RUM.
 further_reading:
 - link: /monitors/create/types/real_user_monitoring/
   tag: Documentación
-  text: Más información sobre los monitores RUM
-title: Prácticas recomendadas para el muestreo en RUM
+  text: Obtenga información sobre los monitores de RUM
+- link: https://learn.datadoghq.com/courses/rum-retention-filters
+  tag: Centro de aprendizaje
+  text: 'Laboratorio interactivo: Filtros de retención de RUM'
+title: Prácticas recomendadas para el muestreo de RUM
 ---
+## Descripción general {#overview}
 
-## Información general
+El muestreo en el producto Real User Monitoring de Datadog le permite recopilar datos de un cierto porcentaje del tráfico de usuarios.
 
-El muestreo en el producto Real User Monitoring de Datadog te permite recopilar datos de un determinado porcentaje del tráfico de usuarios.
+Existen dos formas diferentes de muestreo, que controlan los datos que envía a Datadog:
 
-Hay dos formas diferentes de muestreo, que controlan los datos que envías a Datadog:
+- **Muestreo del lado del cliente (basado en el inicio)**: Toma la decisión de muestreo al comienzo de una sesión de usuario, antes de que se recopile cualquier dato. El SDK de RUM en su aplicación determina si debe rastrear toda la sesión o no, lo que reduce la recopilación de datos y la ingesta de sesiones que no se analizan.
 
-- **Muestreo del lado del cliente (basado en head)**: Toma la decisión de muestreo al principio de una sesión de usuario, antes de que se recopile ningún dato. El kit de desarrollo de software (SDK) de RUM de tu aplicación determina si se rastrea toda la sesión o no, lo que reduce la recopilación de datos y la ingesta de sesiones que no se analizan.
+- **Muestreo del lado del servidor (basado en el final)**: Toma la decisión de muestreo después de que los datos se han recopilado y enviado a Datadog. Le permite filtrar y retener sesiones específicas según sus características (como errores o atributos de usuario) mediante filtros de retención.
 
-- **Muestreo del lado del servidor (basado en tail (seguimiento de logs)): Toma la decisión de muestreo después de que los datos se hayan recopilado y enviado a Datadog. Permite filtrar y retener sesiones específicas en función de sus características (como errores o atributos de usuario) mediante filtros de retención.
+  **Nota**: El muestreo del lado del servidor solo es posible con los [filtros de retención][12] proporcionados por [RUM without Limits][2]. Si necesita usar esto, pero utiliza el modelo heredado que solo admite el muestreo del lado del cliente, comuníquese con su equipo de cuenta.
 
-  **Nota**: El muestreo del lado del servidor solo es posible con los [filtros de retención][12] proporcionados por [RUM without Limits][2]. Si necesitas utilizar esto, pero estás en el modelo heredado, solo del lado del cliente, ponte en contacto con tu equipo de cuentas.
+Esta guía lo orienta sobre las prácticas recomendadas para el muestreo de RUM para que pueda capturar sesiones y recopilar datos según sus necesidades de monitoreo. Obtenga más información sobre cómo [se definen las sesiones][1] en RUM.
 
-Esta guía te explica las prácticas recomendadas para el muestreo de RUM para que puedas capturar sesiones y recopilar datos en función de tus necesidades de monitorización. Obtén más información sobre cómo [se definen las sesiones][1] en RUM.
+## Configuración de muestreo {#sampling-configuration}
 
-## Configuración del muestreo
+### Configure la tasa de muestreo {#configure-the-sampling-rate}
 
-### Configuración de la frecuencia de muestreo
+#### Tasa de muestreo del lado del cliente (basada en el inicio) {#client-side-head-based-sampling-rate}
 
-#### Frecuencia de muestreo del lado del cliente (basado en head)
+Con [RUM without Limits][2], la tasa de muestreo del lado del cliente lo ayuda a controlar cuántas sesiones envía desde sus aplicaciones a Datadog.
 
-Con [RUM without Limits][2], la frecuencia de muestreo del lado del cliente te ayuda a controlar cuántas sesiones envías desde tus aplicaciones a Datadog.
+Antes de cada nueva sesión de usuario, el SDK genera un número de punto flotante aleatorio entre 0 y 100, que luego se compara con el valor establecido en la configuración del SDK. Si el número aleatorio es menor que el valor establecido en la configuración del SDK, la sesión se mantiene y los eventos comienzan a recopilarse. Si el número aleatorio es mayor, la sesión no se mantiene y los eventos no se recopilan hasta el final de la sesión.
 
-Antes de cada nueva sesión de usuario, el kit de desarrollo de software (SDK) extrae un número aleatorio de coma flotante entre 0 y 100, que se compara con el valor establecido en la configuración del kit de desarrollo de software (SDK). Si el número aleatorio es inferior al valor establecido en la configuración del kit de desarrollo de software (SDK), se mantiene la sesión y comienzan a recopilarse los eventos. Si el número aleatorio es mayor, la sesión no se mantiene y los eventos no se recogen hasta el final de la sesión.
+Puede configurar la tasa de muestreo con el SDK ([Browser][3], [Android][4], [iOS][5], [Flutter][6], [Kotlin Multiplatform][7], [React Native][8], [Roku][9], [Unity][10]) y luego implementarla en el código de la aplicación.
 
-Puedes configurar la frecuencia de muestreo con el kit de desarrollo de software (SDK) ([Navegador][3], [Android][4], [iOS][5], [Flutter][6], [Kotlin Multiplataform][7], [React Native][8], [Roku][9], [Unity][10]) y, a continuación, desplegarla en el código de la aplicación.
+#### Tasa de muestreo del lado del servidor (basada en el final de la sesión) {#server-side-tail-based-sampling-rate}
 
-#### Frecuencia de muestreo del lado del servidor (basado en tail (seguimiento de logs))
+Con RUM without Limits, la tasa de muestreo del lado del servidor define qué sesiones desea conservar en Datadog (consulte los detalles sobre el [período de retención][11]).
 
-Con RUM without Limits, la frecuencia de muestreo del lado del servidor define las sesiones que deseas conservar en Datadog (consulta los detalles sobre el [periodo de retención][11]).
+La tasa de muestreo del lado del servidor se define como parte de los filtros de retención para sus sesiones. Cuando un filtro de retención coincide con una sesión o con uno de los eventos que componen las sesiones (vista/acción/error/recurso, etc.), toda la sesión se almacena junto con todos sus eventos (incluidos los que precedieron a la decisión de muestreo). La tasa de retención le permite almacenar solo un porcentaje específico de sesiones que cumplen con los criterios del filtro y descartar el resto. Obtenga más información sobre [cómo funcionan los filtros de retención][12].
 
-La frecuencia de muestreo del lado del servidor se define como parte de los filtros de retención de las sesiones. Cuando un retention filter (filtro de retención) coincide con una sesión o coincide con uno de los eventos que componen las sesiones (vista/acción/error/recurso, etc.), la sesión completa se almacena junto con todos sus eventos (e incluidos los que precedieron a la decisión de muestreo). La tasa de retención permite almacenar solo un porcentaje específico de sesiones que cumplen los criterios del filtro y descartar el resto. Más información sobre [cómo funcionan los filtros de retención][12].
+### El efecto del muestreo en los datos y las métricas disponibles en RUM {#the-effect-of-sampling-on-data-and-metrics-that-are-available-in-rum}
 
-### Efecto del muestreo en datos y métricas disponibles en RUM
+Las métricas de RUM, incluidas las que vienen [listas para usar con RUM without Limits][13] (como Core Web Vitals y las cifras de uso) y las [personalizadas][16] que usted mismo puede crear, se calculan todas en función de las sesiones que se ingieren en Datadog. Por ejemplo, si la tasa de muestreo del lado del cliente se configura para capturar el 60 % de las sesiones, las Core Web Vitals y el número total de sesiones se calculan en función del 60 % de esas sesiones.
 
-Todas las métricas RUM, incluidas las que vienen [predefinidas con RUM without Limits][13] (como las Core Web Vitals y las cifras de uso) y las [personalizadas][16] que puedes crear tú mismo, se calculan en función de las sesiones que se ingieren en Datadog. Por ejemplo, si la tasa de muestreo del lado del cliente está configurada para capturar el 60 % de las sesiones, entonces las Core Web Vitals y el número total de sesiones se calculan basándose en el 60 % de esas sesiones.
+**Nota**: Con RUM without Limits, esas métricas se calculan antes de los [filtros de retención][12]; es decir, antes del muestreo del lado del servidor.
 
-**Nota**: Con RUM without Limits, esas métricas se calculan antes de los [filtros de retención][12], es decir, antes del muestreo del lado del servidor.
+### Tasa de muestreo recomendada {#recommended-sampling-rate}
 
-### Frecuencia de muestreo recomendada
+#### Tasa de muestreo del lado del cliente (basada en el inicio de la sesión) {#client-side-head-based-sampling-rate-1}
 
-#### Frecuencia de muestreo del lado del cliente (basado en head)
+Para un monitoreo óptimo, Datadog recomienda enviar el 100 % de sus sesiones a Datadog. Esto garantiza métricas personalizadas precisas listas para usar y una visibilidad completa de la experiencia de sus usuarios.
 
-Para una monitorización óptima, Datadog recomienda enviar el 100 % de tus sesiones a Datadog. Esto garantiza la precisión de las métricas personalizadas predefinidas y una visibilidad completa de la experiencia del usuario.
+Sin embargo, si su aplicación experimenta un tráfico elevado y los costos de ingesta son una preocupación, puede reducir la tasa de muestreo. Tenga en cuenta que las tasas de muestreo más bajas afectan proporcionalmente la precisión de sus [métricas][13].
 
-Sin embargo, si tu aplicación experimenta un alto tráfico y los costos de ingesta son una preocupación, puedes reducir la frecuencia de muestreo. Ten en cuenta que las tasas de muestreo más bajas afectan proporcionalmente a la precisión de tus [métricas][13].
+#### Tasa de muestreo del lado del servidor (basada en el final de la sesión) {#server-side-tail-based-sampling-rate-1}
 
-#### Frecuencia de muestreo del lado del servidor (basado en tail (seguimiento de logs))
+Para el muestreo del lado del servidor, Datadog recomienda un enfoque de dos pasos:
 
-Para el muestreo del lado del servidor, Datadog recomienda un enfoque de dos steps (UI) / pasos (generic):
+1. Comience con filtros de retención básicos para capturar sesiones con recorridos críticos de los usuarios, como sesiones con errores o de usuarios específicos.
 
-1. Comienza con filtros de retención básicos para capturar sesiones con rutas de usuario críticas, como errores o de usuarios específicos.
+2. Ajuste la tasa de muestreo según sus necesidades:
+   - Asegúrese de tener suficientes sesiones para la resolución de problemas
+   - Mantenga suficientes datos para la correlación de APM
+   - Conserve suficientes muestras para el análisis de rendimiento (vistas de cascada, tareas largas)
 
-2. Ajusta la frecuencia de muestreo en función de tus necesidades:
-   - Asegúrate de tener suficientes sesiones para la resolución de problemas
-   - Mantén datos suficientes para la correlación de APM 
-   - Conserva muestras suficientes para el análisis del rendimiento (vistas en cascada, tareas largas)
+Con RUM without Limits, su muestreo del lado del servidor debería proporcionar suficientes datos tanto para la resolución de problemas como para el análisis de rendimiento, mientras gestiona el volumen de sus datos de manera efectiva.
 
-Con RUM without Limits, el muestreo del lado del servidor debería proporcionar datos suficientes tanto para la resolución de problemas como para el análisis del rendimiento, al tiempo que se gestiona el volumen de datos de forma eficaz.
+### Muestreo basado en atributos específicos {#sampling-based-on-specific-attributes}
 
-### Muestreo basado en atributos específicos
+Puede configurar el muestreo según atributos específicos mediante [filtros de retención][12], por ejemplo, para muestrear el 100 % de las sesiones con errores y el 5 % de las demás, o solo las sesiones que pasan por el flujo de pago. Consulte la guía de [Mejores prácticas de filtros de retención][14] para comprender los tipos comunes de filtros de retención.
 
-La configuración del muestreo basado en atributos específicos, como el muestreo del 100 % de las sesiones con errores y del 5 % en caso contrario o el muestreo únicamente de las sesiones que pasan por el flujo de pago, es compatible con el uso de [filtros de retención][12]. Consulta la guía [Prácticas recomendadas de filtros de retención][14] para comprender los tipos habituales de retention filter (filtro de retención).
+### Cambiar la tasa de muestreo en la interfaz de usuario de Datadog RUM {#changing-the-sampling-rate-in-the-datadog-rum-ui}
 
-### Cambio de la frecuencia de muestreo en la interfaz de usuario de RUM en Datadog
+Durante interrupciones en curso, incidentes o investigaciones de errores, y para clientes que aún no utilizan [RUM without Limits][2], puede aumentar el muestreo del lado del cliente (basado en el inicio) para recopilar el 100 % de sus sesiones y asegurarse de que no se pierda nada, o para tener más ejemplos de un problema en particular.
 
-La modificación de la frecuencia de muestreo solo se admite para el muestreo del lado del servidor y puede realizarse [modificando la frecuencia de retención][15] desde la page (página) de filtros de retención.
+Solo puede cambiar la tasa de muestreo **basada en el inicio** desde la interfaz de usuario de Datadog si utiliza el [**método de inyección del lado del servidor**][17] para agregar el Browser RUM SDK a su aplicación web. Para hacer esto, [modifique la tasa de muestreo][17] en la página {{< ui >}}SDK Configuration{{< /ui >}}.
 
-Durante las interrupciones en directo, los incidentes o las investigaciones de errores, puedes aumentar el muestreo para recopilar el 100 % de las sesiones y asegurarte de que no se pase nada por alto o para tener más ejemplos de un problema concreto.
+{{< img src="/real_user_monitoring/browser/browser-change-sampling.png" alt="Controles deslizantes Session Sampling y Session Replay Sampling visibles en la página RUM SDK Configuration." style="width:100%;" >}}
 
-**Nota**: Este comportamiento solo se aplica a las aplicaciones móviles que utilizan kits de desarrollo de software (SDK) móviles de RUM.
+Para otros métodos de instrumentación (como npm o CDN), para modificar la tasa de muestreo **basada en el inicio**:
+- Implemente una nueva versión de su aplicación con un valor de `sessionSampleRate` actualizado
+- Utilice un marcador o un servicio de configuración remota para establecer la tasa dinámicamente cuando se inicialice el SDK 
 
-## Referencias adicionales
+Para modificar la tasa de muestreo **basada en el inicio de la sesión** para los SDK móviles, vuelva a implementar su aplicación con un valor de `sessionSampleRate` actualizado.
+
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /es/real_user_monitoring/guide/understanding-the-rum-event-hierarchy/#sessions
-[2]: /es/real_user_monitoring/rum_without_limits/
+[2]: /es/real_user_monitoring/retain_and_recover_valuable_sessions/
 [3]: /es/real_user_monitoring/guide/sampling-browser-plans/#overview
-[4]: /es/real_user_monitoring/application_monitoring/android/advanced_configuration/?tab=kotlin#initialization-parameters
-[5]: /es/real_user_monitoring/application_monitoring/ios/setup/#sample-session-rates
-[6]: /es/real_user_monitoring/application_monitoring/flutter/setup/#sample-session-rates
-[7]: /es/real_user_monitoring/application_monitoring/kotlin_multiplatform/setup/?tab=rum#sample-rum-sessions
-[8]: /es/real_user_monitoring/reactnative/#initialize-the-library-with-application-context
-[9]: /es/real_user_monitoring/application_monitoring/roku/setup/#step-3---initialize-the-library
-[10]: /es/real_user_monitoring/application_monitoring/unity/setup#sample-rum-sessions
+[4]: /es/real_user_monitoring/setup/enable_rum/advanced_configuration/?platform=android#initialization-parameters
+[5]: /es/real_user_monitoring/setup/enable_rum/manage_sessions/?platform=ios
+[6]: /es/real_user_monitoring/setup/enable_rum/manage_sessions/?platform=flutter
+[7]: /es/real_user_monitoring/setup/enable_rum/manage_sessions/?platform=kotlin_multiplatform
+[8]: /es/real_user_monitoring/setup/enable_rum/manage_sessions/?platform=react_native
+[9]: /es/real_user_monitoring/setup/install/?platform=roku
+[10]: /es/real_user_monitoring/setup/enable_rum/manage_sessions/?platform=unity
 [11]: /es/data_security/data_retention_periods/
-[12]: /es/real_user_monitoring/rum_without_limits/retention_filters
-[13]: /es/real_user_monitoring/rum_without_limits/metrics
+[12]: /es/real_user_monitoring/retain_and_recover_valuable_sessions/configure_retention_filters/
+[13]: /es/real_user_monitoring/measure_health_with_metrics/out_of_the_box_metrics/
 [14]: /es/real_user_monitoring/guide/retention_filter_best_practices/
-[15]: /es/real_user_monitoring/rum_without_limits/retention_filters#modifying-filters
-[16]: /es/real_user_monitoring/platform/generate_metrics
+[15]: /es/real_user_monitoring/retain_and_recover_valuable_sessions/configure_retention_filters/#modifying-filters
+[16]: /es/real_user_monitoring/measure_health_with_metrics/create_custom_metrics
+[17]: /es/real_user_monitoring/application_monitoring/browser/setup/server/

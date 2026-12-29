@@ -1,7 +1,7 @@
 ---
-id: custom_span
 core_product:
 - ci-cd
-title: 커스텀 스팬(span)
+id: custom_span
+title: 사용자 지정 스팬
 ---
-커스텀 스팬은 파이프라인의 불꽃 그래프 시각화에 표시되는 CI 파이프라인 가시성에 명령 수준 이벤트를 통합하는 기능입니다. 자세한 내용은 <a href="/continuous_integration/pipelines/#supported-features">설명서를 참조하세요</a>.
+사용자 지정 스팬은 명령 수준 이벤트를 CI Pipeline Visibility에 통합할 수 있는 기능이며, 이러한 이벤트는 파이프라인의 플레임 차트 시각화에 표시됩니다. 자세한 내용은 <a href="/continuous_integration/pipelines/custom_commands/">설명서를 참조하세요</a>.

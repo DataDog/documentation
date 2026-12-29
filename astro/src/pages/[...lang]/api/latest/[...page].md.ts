@@ -12,6 +12,7 @@ import { API_CONTENT_DIR, isApiSubPage } from "@lib/api/overviewPages";
 import { apiBreadcrumbs } from "@lib/api/pageMeta";
 import { getScopeGroupsView } from "@lib/api/scopesBuilder";
 import { apiScopesTableNodes } from "@components/ApiScopesTable/plaintext/ApiScopesTable";
+import { furtherReadingNodes } from "@components/WhatsNext/plaintext/FurtherReading";
 
 /**
  * Swap each `{% api-scopes /%}` for its twin. The twin transform doesn't know
@@ -74,6 +75,7 @@ export const GET: APIRoute = async ({ params, url, site }) => {
         lang,
         site,
       ),
+      ...furtherReadingNodes(entry.data.further_reading, { lang, site }),
     ],
     {
       title: entry.data.title,

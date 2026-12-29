@@ -1,7 +1,7 @@
 entries:
-  - change_type: modified
-    date: '2026-11-12'
-    link: https://github.com/DataDog/documentation/pull/41548
+  - change_type: removed
+    date: '2026-12-11'
+    link: https://github.com/DataDog/documentation/pull/42782
     operations:
       - CreateChangeRequest
       - CreateChangeRequestBranch
@@ -9,15 +9,4 @@ entries:
       - GetChangeRequest
       - UpdateChangeRequest
       - UpdateChangeRequestDecision
-    title: Add AI Gateway route permissions and safe editing
-  - change_type: modified
-    date: '2026-11-20'
-    link: https://github.com/DataDog/documentation/pull/41900
-    operations:
-      - CreateChangeRequest
-      - CreateChangeRequestBranch
-      - DeleteChangeRequestDecision
-      - GetChangeRequest
-      - UpdateChangeRequest
-      - UpdateChangeRequestDecision
-    title: Document rate-limit headers on the shared 429 responses
+    title: Remove deprecated Change Management API

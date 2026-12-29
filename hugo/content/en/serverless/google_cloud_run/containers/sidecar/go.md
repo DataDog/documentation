@@ -16,32 +16,7 @@ further_reading:
 
 ## Setup
 
-1. **Install the Datadog Go SDK**.
-
-   1. In your main application, add the SDK from `dd-trace-go`.
-
-      {{< code-block lang="shell" disable_copy="false" >}}
-go get github.com/DataDog/dd-trace-go/v2/ddtrace/tracer
-{{< /code-block >}}
-
-   2. Add the following to your application code to initialize the tracer:
-      {{< code-block lang="go" disable_copy="false" >}}
-tracer.Start()
-defer tracer.Stop()
-{{< /code-block >}}
-
-   You can also add additional packages:
-   {{< code-block lang="shell" disable_copy="false" >}}
-# Enable Profiling
-go get github.com/DataDog/dd-trace-go/v2/profiler
-
-# Patch /net/http
-go get github.com/DataDog/dd-trace-go/contrib/net/http/v2
-{{< /code-block >}}
-
-   For more information, see [Tracing Go Applications][1] and the [Tracer README][2].
-
-2. **Install serverless-init as a sidecar**.
+### Instrumentation
 
    {{% serverless-init-install mode="sidecar" %}}
 
@@ -61,15 +36,44 @@ go get github.com/DataDog/dd-trace-go/contrib/net/http/v2
 
    {{% tab "Other" %}}
    {{% gcr-install-sidecar-other %}}
+
+5. {{% gcr-service-label %}}
    {{% /tab %}}
 
    {{< /tabs >}}
 
-3. **Set up logs**.
+### Set up APM tracing
 
-   In the previous step, you created a shared volume. You may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
+   1. In your main application, add the SDK from `dd-trace-go`.
 
-   In this step, configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. In Go, we recommend writing logs in a JSON format. For example, you can use a third-party logging library such as `logrus`:
+      {{< code-block lang="shell" disable_copy="false" >}}
+go get github.com/DataDog/dd-trace-go/v2/ddtrace/tracer
+{{< /code-block >}}
+
+   2. Add the following to your application code to initialize the tracer:
+      {{< code-block lang="go" disable_copy="false" >}}
+tracer.Start()
+defer tracer.Stop()
+{{< /code-block >}}
+
+   You can also add additional packages:
+
+   {{< code-block lang="shell" disable_copy="false" >}}
+# Enable Profiling
+go get github.com/DataDog/dd-trace-go/v2/profiler
+
+# Patch /net/http
+go get github.com/DataDog/dd-trace-go/contrib/net/http/v2
+{{< /code-block >}}
+
+   For more information, see [Tracing Go Applications][1] and the [Tracer README][2].
+
+### Set up logs
+
+   In the [Instrumentation](#instrumentation) step, you created a shared volume. You may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
+
+   Configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. In Go, Datadog recommends writing logs in a JSON format. For example, you can use a third-party logging library such as `logrus`:
+
    {{< code-block lang="go" disable_copy="false" >}}
 const LOG_FILE = "/shared-volume/logs/app.log"
 
@@ -88,11 +92,13 @@ logrus.WithContext(ctx).Info("Hello World!")
 
    For more information, see [Correlating Go Logs and Traces][3].
 
-4. {{% gcr-service-label %}}
-
-5. **Send custom metrics**.
+### Send custom metrics
 
    To send custom metrics, [install the DogStatsD client][4] and [view code examples][5]. In serverless, only the *distribution* metric type is supported.
+
+### Redeploy your application
+
+   If you changed your application code or Dockerfile in the previous sections, rebuild your container image and redeploy your Cloud Run service. If you instrumented with the Datadog CLI and your deployment replaces the Cloud Run service configuration, run the `datadog-ci cloud-run instrument` command again after redeploying.
 
 {{% serverless-init-env-vars-sidecar language="go" defaultSource="cloudrun" %}}
 

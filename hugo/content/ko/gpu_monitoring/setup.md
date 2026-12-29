@@ -1,13 +1,13 @@
 ---
 further_reading:
 - link: /gpu_monitoring/summary
-  tag: 설명서
+  tag: Documentation
   text: GPU Monitoring Summary 페이지
 - link: /gpu_monitoring/explorer
-  tag: 설명서
+  tag: Documentation
   text: GPU Monitoring 탐색기
 - link: https://www.datadoghq.com/blog/datadog-gpu-monitoring/
-  tag: 블로그
+  tag: Blog
   text: Datadog GPU Monitoring으로 AI 인프라 최적화 및 문제 해결하기
 title: GPU Monitoring 설정
 ---
@@ -44,6 +44,8 @@ GKE(Google Kubernetes Engine)에서 COS(Container-Optimized OS) 노드를 사용
 ## GPU Monitoring 설정 {#setting-up-gpu-monitoring}
 
 GPU Monitoring을 구성할 때 DCGM은 필요하지 않습니다. Agent에서 GPU Monitoring 메트릭 수집을 명시적으로 활성화해야 합니다. 설정 방법은 비 Kubernetes 환경, 균일한 Kubernetes 클러스터 또는 혼합 클러스터에 따라 다릅니다.
+
+핵심 Agent는 NVIDIA Management Library(NVML)를 통해 온도 및 메모리 사용량과 같은 표준 NVIDIA GPU 메트릭을 수집합니다. System Probe GPU 모니터링 모듈은 GKE에서 GPU 장치 권한 패치를 지원하며 일부 고급 NVLink 메트릭을 수집합니다.
 
 GPU Monitoring 메트릭 수집을 활성화한 후, 더욱 심층적인 인사이트를 얻기 위해 필요에 따라 여러 통합을 활성화할 수 있습니다.
 - 클라우드 비용 및 클라우드 인스턴스 유형 정보를 확인하려면 Datadog UI에서 [AWS][9], [Google Cloud][10], [Azure][11] 또는 [Oracle][12] 클라우드 통합을 활성화하세요.
@@ -194,36 +196,27 @@ services:
 {{% /tab %}}
 {{% tab "Linux(비컨테이너 환경)" %}}
 
-GPU Monitoring을 사용하려면 `datadog.yaml` 및 `system-probe.yaml` **두 파일 모두**에 구성이 필요합니다. `datadog.yaml`만 구성하면 eBPF 모듈이 로드되지 않아 메트릭이 수집되지 않습니다.
+Linux 호스트에서 표준 NVIDIA GPU 메트릭을 수집하려면 핵심 Agent에서 GPU 점검을 활성화합니다.
 
-1. 다음 내용을 `/etc/datadog-agent/datadog.yaml`에 추가합니다.
+1. `/etc/datadog-agent/datadog.yaml`에서 `gpu.enabled: true`를 설정합니다.
 
     ```yaml
     gpu:
       enabled: true
-    collect_gpu_tags: true
-    enable_nvml_detection: true
     ```
 
-2. `/etc/datadog-agent/system-probe.yaml`이 없으면 다음 예시를 참고하여 생성합니다.
-
-    ```shell
-    sudo -u dd-agent install -m 0640 /etc/datadog-agent/system-probe.yaml.example /etc/datadog-agent/system-probe.yaml
-    ```
-
-3. 다음 내용을 `/etc/datadog-agent/system-probe.yaml`에 추가합니다.
-
-    ```yaml
-    gpu_monitoring:
-      enabled: true
-    ```
-
-4. Agent와 system-probe를 모두 다시 시작합니다.
+2. Agent를 다시 시작하고 상태를 확인합니다.
 
     ```shell
     sudo systemctl restart datadog-agent
-    sudo systemctl restart datadog-agent-sysprobe
+    sudo datadog-agent status
     ```
+
+    Under **Running Checks**, confirm the `gpu` check reports metric samples.
+
+3. [Metrics Explorer][16]에서 호스트로 필터링하고 `gpu.device.total`와 같은 표준 GPU 메트릭에 최근 데이터 포인트가 있는지 확인합니다.
+
+[16]: /ko/metrics/explorer/
 
 {{% /tab %}}
 
@@ -322,47 +315,50 @@ GPU Monitoring을 사용하려면 `datadog.yaml` 및 `system-probe.yaml` **두 �
 
 1. 모니터링하려는 모든 GPU 호스트에 [최신 버전의 Datadog Agent][4]가 [설치 및 배포][1]되어 있는지 확인합니다.
 
-2. `DatadogAgent` 리소스를 다음과 같이 수정합니다.
+2. `DatadogAgent` 리소스의 `spec` 아래에 다음 재정의를 추가합니다.
 
    ```yaml
    spec:
-     features:
-       oomKill:
-         # Only enable this feature if there is nothing else that requires the system-probe container in all Agent pods
-         # Examples of system-probe features are npm, cws, usm
-         enabled: true
-
-   override:
-     nodeAgent:
-       volumes:
-         - name: nvidia-devices
-           hostPath:
-             path: /dev/null
-         - name: pod-resources
-           hostPath:
-             path: /var/lib/kubelet/pod-resources
-       containers:
-         agent:
-           env:
-             - name: NVIDIA_VISIBLE_DEVICES
-               value: "all"
-           volumeMounts:
-             - name: nvidia-devices
-               mountPath: /dev/nvidia-visible-devices
-             - name: pod-resources
-               mountPath: /var/lib/kubelet/pod-resources
-         system-probe:
-           env:
-             - name: NVIDIA_VISIBLE_DEVICES
-               value: "all"
-           volumeMounts:
-             - name: nvidia-devices
-               mountPath: /dev/nvidia-visible-devices
-             - name: pod-resources
-               mountPath: /var/lib/kubelet/pod-resources
+     override:
+       nodeAgent:
+         volumes:
+           - name: nvidia-devices
+             hostPath:
+               path: /dev/null
+           - name: pod-resources
+             hostPath:
+               path: /var/lib/kubelet/pod-resources
+         containers:
+           agent:
+             env:
+               - name: NVIDIA_VISIBLE_DEVICES
+                 value: "all"
+             volumeMounts:
+               - name: nvidia-devices
+                 mountPath: /dev/nvidia-visible-devices
+               - name: pod-resources
+                 mountPath: /var/lib/kubelet/pod-resources
    ```
 
-2. `DatadogAgent` 리소스에 변경 사항을 적용합니다. 이러한 변경 사항은 GPU 노드에서 실행되는지 여부와 관계없이 모든 Datadog Agent에 안전하게 적용할 수 있습니다.
+   GKE에서 System Probe가 GPU 장치에 액세스할 수 있도록 다음 컨테이너 재정의도 추가합니다. 다른 활성화된 기능이 System Probe 컨테이너를 시작하지 않는 경우, 동일한 리소스에서 `spec.features.oomKill.enabled: true`를 설정합니다.
+
+   ```yaml
+   spec:
+     override:
+       nodeAgent:
+         containers:
+           system-probe:
+             env:
+               - name: NVIDIA_VISIBLE_DEVICES
+                 value: "all"
+             volumeMounts:
+               - name: nvidia-devices
+                 mountPath: /dev/nvidia-visible-devices
+               - name: pod-resources
+                 mountPath: /var/lib/kubelet/pod-resources
+   ```
+
+   `DatadogAgent` 리소스에 변경 사항을 적용합니다. 이러한 변경 사항은 GPU 노드에서 실행되는지 여부와 관계없이 모든 Datadog Agent에 안전하게 적용할 수 있습니다.
 
 3. GPU 노드를 대상으로 하고 해당 노드에서 GPU Monitoring을 활성화하는 [Datadog Agent Profile][2]을 생성합니다.
 
@@ -385,22 +381,19 @@ GPU Monitoring을 사용하려면 `datadog.yaml` 및 `system-probe.yaml` **두 �
          nodeAgent:
            runtimeClassName: nvidia  # Only if not in AWS EKS or Oracle Cloud
            containers:
-             # Change system-probe environment variables only for advanced
-             # eBPF metrics, or if running in GKE
-             system-probe:
-               env:
-                 - name: DD_GPU_MONITORING_ENABLED
-                   value: "true"
-                 # cgroup permission patching only for GKE
-                 - name: DD_GPU_MONITORING_CONFIGURE_CGROUP_PERMS
-                   value: "true"
              agent:
                env:
                  - name: DD_GPU_ENABLED
                    value: "true"
-                 # Only for advanced eBPF metrics
-                 - name: DD_GPU_MONITORING_ENABLED
-                   value: "true"
+   ```
+
+   GKE에서 GPU 장치 권한 패치를 활성화하려면 프로필의 `config.override.nodeAgent.containers.system-probe.env`에 다음 환경 변수도 추가합니다.
+
+   ```yaml
+   - name: DD_GPU_MONITORING_ENABLED
+     value: "true"
+   - name: DD_GPU_MONITORING_CONFIGURE_CGROUP_PERMS
+     value: "true"
    ```
 
 4. 이 새로운 Datadog Agent Profile을 적용하면 Datadog Operator가 `datadog-agent-with-profile-<namespace>-gpu-nodes`라는 새 DaemonSet을 생성합니다.

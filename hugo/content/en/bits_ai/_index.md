@@ -29,6 +29,9 @@ further_reading:
     - link: "https://www.datadoghq.com/blog/bits-ai-autonomous-ops/"
       tag: "Blog"
       text: "Find and fix production issues autonomously with Bits AI"
+    - link: "https://www.datadoghq.com/blog/bits-autonomous-operations-infrastructure/"
+      tag: "Blog"
+      text: "Fix infrastructure issues automatically with Bits Autonomous Operations"
     - link: "https://www.datadoghq.com/product/ai/bits-ai-agents/"
       tag: "Product page"
       text: "Bits AI Agents"
@@ -101,6 +104,12 @@ For more information, see [Bits AI Settings][4].
    {{< nextlink href="bits_ai/bits_remediation" >}}Take action on root causes with Bits Remediation{{< /nextlink >}}
 {{< /whatsnext >}}
 
+## Availability
+
+Bits AI is not supported on the US1-FED and US2-FED [Datadog sites][13].
+
+AI Credit products, such as Bits Chat, Bits Investigation, and Bits Code, are not supported for Federal Risk and Authorization Management Program (FedRAMP) customers. For details, see the [Availability][14] section of the AI Credits page.
+
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -112,3 +121,5 @@ For more information, see [Bits AI Settings][4].
 [10]: /actions/agents/
 [11]: /bits_ai/bits_remediation/guardrails/
 [12]: https://app.datadoghq.com/bits/automations/activity
+[13]: /getting_started/site/
+[14]: /account_management/billing/ai_credits/#availability

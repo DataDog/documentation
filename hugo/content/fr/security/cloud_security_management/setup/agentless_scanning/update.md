@@ -8,15 +8,17 @@ further_reading:
   text: Cloud Security Agentless Scanning
 title: Mise à jour de Agentless Scanning
 ---
-Les étapes sur cette page s'appliquent aux scanners auto-hébergés. Si vous utilisez l'analyse hébergée par Datadog, Datadog met à jour le scanner automatiquement et vous n'avez aucune action à entreprendre. Pour plus d'informations, consultez [Choisir où les scanners s'exécutent][4].
+Les étapes décrites sur cette page s'appliquent aux scanners auto-hébergés. Si vous utilisez l'analyse hébergée par Datadog, Datadog met à jour le scanner automatiquement et vous n'avez aucune action à effectuer. Pour plus d'informations, consultez [Choisir où les scanners s'exécutent][4].
 
-Les instances de scanner sont remplacées toutes les 24 heures et installent la dernière version corrective de la version du scanner fixée par votre déploiement. Mettez à jour votre déploiement pour bénéficier des nouvelles versions du scanner, des changements d'autorisations et des correctifs d'infrastructure.
+Les instances de scanner sont remplacées toutes les 24 heures et installent la dernière version corrective de la version du scanner fixée par votre déploiement. Mettez à jour votre déploiement pour bénéficier des nouvelles versions du scanner, des modifications d'autorisations et des correctifs d'infrastructure.
+
+<div class="alert alert-warning">Ne forcez pas la version du scanner dans votre déploiement (dans le <code>ScannerVersion</code> paramètre CloudFormation, dans la <code>scanner_version</code> variable Terraform ou <code>DD_AGENTLESS_VERSION</code> dans les scripts cloud-init personnalisés). Chaque version de modèle et de module définit la version de scanner recommandée. Une version fixée manuellement empêche le scanner de recevoir des mises à jour, même après la mise à jour du modèle ou du module. Si vous en avez déjà défini une, supprimez-la pour que la valeur par défaut s'applique.</div>
 
 ## Mettre à jour la pile CloudFormation {#update-the-cloudformation-stack}
 
-Datadog recommande de mettre à jour régulièrement la pile CloudFormation afin que vous puissiez accéder aux nouvelles fonctionnalités et aux correctifs de bogues dès leur publication.
+Datadog recommande de mettre à jour régulièrement la pile CloudFormation afin de pouvoir accéder aux nouvelles fonctionnalités et aux correctifs de bogues dès leur publication.
 
-1. Connectez-vous à votre console AWS et accédez à la page CloudFormation Stacks.
+1. Connectez-vous à votre console AWS et accédez à la page Stacks de CloudFormation.
 1. Développez la pile parente {{< ui >}}DatadogIntegration{{< /ui >}} pour afficher ses sous-piles imbriquées. Sélectionnez la sous-pile {{< ui >}}DatadogIntegration-DatadogAgentlessScanning-...{{< /ui >}}, cliquez sur {{< ui >}}Update{{< /ui >}}, puis cliquez sur {{< ui >}}Update nested stack{{< /ui >}}.
 1. Cliquez sur {{< ui >}}Replace existing template{{< /ui >}}.
 1. Dans l'URL S3 suivante : `https://datadog-cloudformation-template-quickstart.s3.amazonaws.com/aws/<VERSION>/datadog_agentless_scanning.yaml`, remplacez `<VERSION>` par la version indiquée dans [aws_quickstart/version.txt][1]. Collez cette URL dans le champ {{< ui >}}Amazon S3 URL{{< /ui >}}.

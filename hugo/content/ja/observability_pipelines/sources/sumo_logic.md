@@ -13,34 +13,42 @@ title: Sumo Logic Hosted Collector
 
 Observability Pipelines の Sumo Logic Hosted Collector ソースを使用して、Sumo Logic Hosted Collector に送信されたログを受信します。
 
-## 前提条件{#prerequisites}
+## 前提条件 {#prerequisites}
 
 {{% observability_pipelines/prerequisites/sumo_logic %}}
 
 ## セットアップ {#setup}
 
-<div class="alert alert-danger">シークレット管理を使用する場合は、Sumo Logic アドレスの識別子のみを入力してください。実際の値を<b>入力しないでください</b>。</div>
+<div class="alert alert-danger">シークレット管理の場合: Sumo Logic アドレスの識別子のみを入力します。実際の値は入力<b>しないで</b>ください。</div>
 
-[パイプラインを設定する][1]際に、このソースを設定します。[UI][2]、[API][3]、または [Terraform][4] を使用してパイプラインを設定できます。このセクションでは、UI でソースを設定するための手順を説明します。
+[パイプラインを設定][1]する際に、このソースをセットアップします。パイプラインは、[UI][2]、[API][3]、または [Terraform][4] を使用して設定できます。このセクションの手順は、UI でソースを設定するためのものです。
 
 パイプライン UI で Sumo Logic ソースを選択した後、Sumo Logic アドレスの識別子を入力します。空白のままにすると、[デフォルト](#secret-defaults)が使用されます。
 
 {{% observability_pipelines/secrets_env_var_note %}}
 
-### オプション設定{#optional-settings}
+### デコード {#decoding}
 
-{{< ui >}}Decoding{{< /ui >}}ドロップダウンメニューで、入力形式が未加工の {{< ui >}}Bytes{{< /ui >}}、{{< ui >}}JSON{{< /ui >}}、Graylog Extended Log Format ({{< ui >}}Gelf{{< /ui >}})、または {{< ui >}}Syslog{{< /ui >}} のいずれであるかを選択します。デコード方式を選択しない場合、デフォルトで JSON が使用されます。
+このソースに対してデコード形式を設定する必要はありません。Worker は `Content-Type` ヘッダーに基づいて各リクエストをデコードし、リクエスト本文の各行を個別のログイベントとして扱います。
 
-## シークレットのデフォルト{#secret-defaults}
+| `Content-Type`ヘッダー | デコード結果 |
+|---|---|
+| `text/plain` | 生のバイト列 |
+| `application/json`、`application/ld+json`、または `application/x-www-form-urlencoded` | JSON |
+| 未設定 | JSON |
+
+Worker は、それ以外の `Content-Type` 値を持つリクエストを `400 Bad Request` レスポンスで拒否します。プレーンテキストのログを送信するには、リクエストに `Content-Type: text/plain` ヘッダーを設定します。
+
+## シークレットのデフォルト値 {#secret-defaults}
 
 {{% observability_pipelines/set_secrets_intro %}}
 
 {{< tabs >}}
 {{% tab "シークレット管理" %}}
 
-- Sumo Logic アドレスの識別子:
-	- Sumo Logic HTTP Source に送信される予定だったログを受信するために、Observability Pipelines Worker がリッスンするバインドアドレス (`0.0.0.0:80.` など) を参照します。
-	- デフォルトの識別子は `SOURCE_SUMO_LOGIC_ADDRESS` です。
+- Sumo Logic アドレス識別子: 
+	- Observability Pipelines Worker が、元々 Sumo Logic HTTP Source 宛てのログを受信するためにリッスンする、`0.0.0.0:80.` のようなバインドアドレスを参照します。
+	- デフォルトの識別子は`SOURCE_SUMO_LOGIC_ADDRESS`です。
 
 {{% /tab %}}
 

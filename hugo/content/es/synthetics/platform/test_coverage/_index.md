@@ -11,7 +11,7 @@ further_reading:
 - link: /synthetics/browser_tests
   tag: Documentación
   text: Obtenga más información sobre las pruebas Synthetic de navegador
-- link: /real_user_monitoring/application_monitoring/browser/tracking_user_actions
+- link: /real_user_monitoring/setup/enable_rum/track_user_interactions/?platform=browser
   tag: Documentación
   text: Obtenga más información sobre las acciones de RUM
 - link: /real_user_monitoring/session_replay
@@ -81,7 +81,7 @@ Agregue las secciones más populares de su aplicación a una prueba de navegador
 
 [1]: https://app.datadoghq.com/synthetics/test-coverage/browser
 [2]: /es/synthetics/guide/explore-rum-through-synthetics/
-[3]: /es/real_user_monitoring/application_monitoring/browser/data_collected/
+[3]: /es/real_user_monitoring/setup/data_collected/?platform=browser
 [4]: /es/synthetics/browser_tests/
 [5]: /es/real_user_monitoring/guide/send-rum-custom-actions/
 [6]: /es/synthetics/metrics/

@@ -10,6 +10,9 @@ further_reading:
 - link: "/opentelemetry/guide/semantic_mapping"
   tag: "Documentation"
   text: "Resource attribute mapping from OpenTelemetry to Datadog"
+- link: "https://www.datadoghq.com/blog/opentelemetry-native-database-metrics/"
+  tag: "Blog"
+  text: "OpenTelemetry-native database monitoring with Datadog"
 disable_sidebar: true
 ---
 

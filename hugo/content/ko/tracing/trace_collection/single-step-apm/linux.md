@@ -10,6 +10,10 @@ further_reading:
 - link: https://www.datadoghq.com/blog/single-step-instrumentation-rules/
   tag: 블로그
   text: 단일 단계 계측 규칙을 사용하여 호스트 전반의 서비스 트레이싱 관리하기
+- link: https://www.datadoghq.com/blog/how-american-family-insurance-untangled-service-detection-for-hundreds-of-java-apps-with-datadog-apm/
+  tag: 블로그
+  text: American Family Insurance가 Datadog APM으로 수백 개의 Java 앱에서 복잡하게 얽힌 서비스 탐지 문제를
+    해결한 방법
 title: Linux의 단일 단계 APM 계측
 type: multi-code-lang
 ---

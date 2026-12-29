@@ -6,10 +6,12 @@ RUM Resources inherit from all the context related to the active RUM View at the
 
 ### Early data collection
 
-To also capture unhandled rejections, uncaught exceptions, and XHR/Fetch requests that occur before the SDK finishes loading, set `trackEarlyRequests` to `true` in your initialization script (requires Browser SDK v6.21.0+).
+Starting with Browser SDK v7, the SDK automatically collects XHR and Fetch requests and resources that occur before it initializes. Some early resources can be missing properties, such as the status code.
+
+On Browser SDK v6.21.0 to v6.x, set the `trackEarlyRequests` init parameter to `true` to enable early data collection. The parameter was removed in v7. See the [Browser SDK upgrade guide][16].
 
 {% alert level="danger" %}
-If you are using `beforeSend` with `trackEarlyRequests` enabled, properties associated with the request can be undefined.
+If you use `beforeSend`, properties associated with early requests can be undefined.
 {% /alert %}
 
 For example:
@@ -141,7 +143,7 @@ To get end-to-end visibility into requests as they move across layers of your st
 
 * Locate backend problems that resulted in a user-facing error.
 * Identify the extent to which users are affected by an issue within your stack.
-* See complete end-to-end requests on the flame graphs, allowing you to navigate between RUM and APM and back with precise context.
+* See complete end-to-end requests on the flame charts, allowing you to navigate between RUM and APM and back with precise context.
 
 See [Track Frontend-to-Backend Traces][6] for information about setting up this feature.
 
@@ -178,3 +180,4 @@ For the timing and attributes collected for resources, see [Data Collected][12].
 [13]: https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API
 [14]: https://datadoghq.dev/browser-sdk/interfaces/_datadog_browser-rum.RumInitConfiguration.html#betatrackwebsockets
 [15]: /real_user_monitoring/setup/data_collected/?platform=browser#websocket-attributes
+[16]: /real_user_monitoring/guide/browser-sdk-upgrade/#early-requests-always-collected

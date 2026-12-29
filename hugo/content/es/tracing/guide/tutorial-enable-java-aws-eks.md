@@ -4,115 +4,114 @@ description: Tutorial paso a paso para habilitar el rastreo distribuido para una
 further_reading:
 - link: /tracing/trace_collection/library_config/java/
   tag: Documentación
-  text: Opciones adicionales de configuración de bibliotecas de rastreo
+  text: Opciones de configuración adicionales del SDK
 - link: /tracing/trace_collection/dd_libraries/java/
   tag: Documentación
-  text: Instrucciones detalladas de configuración de bibliotecas de rastreo
+  text: Instrucciones detalladas de configuración del SDK
 - link: /tracing/trace_collection/compatibility/java/
   tag: Documentación
-  text: Frameworks compatibles Java para la instrumentación automática
+  text: Frameworks de Java compatibles para la instrumentación automática
 - link: /tracing/trace_collection/custom_instrumentation/java/
   tag: Documentación
-  text: Configuración manual de trazas (traces) y tramos (spans)
+  text: Configuración manual de trazas y spans
 - link: https://github.com/DataDog/dd-trace-java
   tag: Código fuente
-  text: Rastreo del repositorio de código fuente abierto de bibliotecas
-title: Tutorial - Habilitación del rastreo de una aplicación Java en AWS Elastic Kubernetes
-  Service
+  text: Repositorio de código abierto de la biblioteca de rastreo
+title: 'Tutorial: habilitación del rastreo para una aplicación Java en AWS Elastic
+  Kubernetes Service'
 ---
+## Descripción general {#overview}
 
-## Información general
+Este tutorial lo guía a través de los pasos para habilitar el rastreo en una aplicación Java de muestra instalada en un clúster en AWS Elastic Kubernetes Service (EKS). En este escenario, el Datadog Agent también está instalado en el clúster.
 
-Este tutorial te guiará a través de los pasos para habilitar el rastreo en una aplicación de ejemplo Java instalada en un clúster en AWS Elastic Kubernetes Service (EKS). En este caso, el Datadog Agent también está instalado en el clúster.
+Para otros escenarios, incluyendo en un servidor, en un contenedor, en otra infraestructura en la nube y en aplicaciones escritas en otros lenguajes, consulte los otros [tutoriales de habilitación de rastreo][1].
 
-Para otros casos, incluyendo el de un host, un contenedor, otra infraestructura en la nube y aplicaciones escritas en otros lenguajes, consulta [Tutoriales: Habilitación del rastreo][1].
+Consulte [Rastreo de aplicaciones Java][2] para obtener documentación completa y general sobre la configuración del rastreo para Java.
 
-Para obtener documentación general sobre la configuración del rastreo en Java, consulta [Rastreo de aplicaciones Java][2].
+### Requisitos previos {#prerequisites}
 
-### Requisitos previos
-
-- Una cuenta de Datadog y una [clave de API de la organización][3]
+- Una cuenta de Datadog y una [clave de API de organización][3]
 - Git
 - Kubectl
 - eksctl
-- Helm - Instálalo ejecutando estos comandos:
+- Helm: instálelo ejecutando estos comandos:
   {{< code-block lang="sh" >}}
 curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
 chmod 700 get_helm.sh
 ./get_helm.sh{{< /code-block >}}
-  Configura Helm ejecutando estos comandos:
+  Configure Helm ejecutando estos comandos:
   {{< code-block lang="sh" >}}
 helm repo add datadog-crds https://helm.datadoghq.com
 helm repo add kube-state-metrics https://prometheus-community.github.io/helm-charts
 helm repo add datadog https://helm.datadoghq.com
 helm repo update{{< /code-block >}}
 
-## Instalación de la aplicación de ejemplo Kubernetes Java 
+## Instale la aplicación Java de muestra en Kubernetes {#install-the-sample-kubernetes-java-application}
 
-El código de ejemplo para este tutorial está en GitHub, en [github.com/DataDog/apm-tutorial-java-host][9]. Para empezar, clona el repositorio:
+El código de muestra para este tutorial se encuentra en GitHub, en [github.com/DataDog/apm-tutorial-java-host][9]. Para comenzar, clone el repositorio:
 
 {{< code-block lang="sh" >}}
 git clone https://github.com/DataDog/apm-tutorial-java-host.git
 {{< /code-block >}}
 
-El repositorio contiene una aplicación Java preconfigurada de servicio múltiple para ejecutarse dentro de un clúster Kubernetes. La del ejemplo es una aplicación básica de notas con una API REST para añadir y modificar datos. Los archivos `docker-compose` YAML para la creación de contenedores para pods Kubernetes se encuentran en el directorio `docker`. Este tutorial utiliza el archivo `service-docker-compose-k8s.yaml`, que crea contenedores para la aplicación.
+El repositorio contiene una aplicación Java de servicios múltiples preconfigurada para ejecutarse dentro de un clúster de Kubernetes. La aplicación de muestra es una aplicación de notas básica con una API REST para agregar y cambiar datos. Los archivos YAML `docker-compose` para crear los contenedores para los pods de Kubernetes se encuentran en el directorio `docker`. Este tutorial utiliza el archivo `service-docker-compose-k8s.yaml`, que crea contenedores para la aplicación.
 
-En cada uno de los directorios `notes` y `calendar`, hay dos conjuntos de archivos de Docker para crear aplicaciones, ya sea con Maven o con Gradle. Este tutorial utiliza la creación con Maven, pero si Gradle te resulta más sencillo, puedes utilizarlo en su lugar con los cambios correspondientes en los comandos de creación.
+En cada uno de los directorios `notes` y `calendar`, hay dos conjuntos de Dockerfiles para compilar las aplicaciones, ya sea con Maven o con Gradle. Este tutorial utiliza la compilación de Maven, pero si está más familiarizado con Gradle, puede usarlo en su lugar con los cambios correspondientes en los comandos de compilación.
 
-Los archivos de configuración Kubernetes para las aplicaciones `notes`, `calendar` y el Datadog Agent se encuentran en el directorio `kubernetes`.
+Los archivos de configuración de Kubernetes para la aplicación `notes`, la aplicación `calendar` y el Datadog Agent se encuentran en el directorio `kubernetes`.
 
-El proceso para obtener la aplicación de ejemplo implica crear las imágenes desde la carpeta `docker`, cargarlas en un registro y crear recursos Kubernetes desde la carpeta `kubernetes`.
+El proceso para obtener la aplicación de muestra implica compilar las imágenes desde la carpeta `docker`, cargarlas en un registro y crear recursos de Kubernetes desde la carpeta `kubernetes`.
 
-### Para iniciar el clúster
+### Inicio del clúster {#starting-the-cluster}
 
-Si aún no dispones de un clúster EKS que quieras reutilizar, crea uno ejecutando el siguiente comando y sustituyendo `<CLUSTER_NAME>` por el nombre que quieres utilizar:
+Si aún no tiene un clúster de EKS que desee reutilizar, cree uno ejecutando el siguiente comando, reemplazando `<CLUSTER_NAME>` con el nombre que desea usar:
 
 {{< code-block lang="sh" >}}
 eksctl create cluster --name <CLUSTER_NAME>{{< /code-block >}}
 
-Esta acción crea un clúster EKS con un grupo de nodos gestionado, donde puedes desplegar pods. Para obtener más información sobre la resolución de problemas y la configuración, consulta [la documentación de eksctl para la creación de clústeres][16]. Si estás utilizando un clúster creado de otra forma (por ejemplo, utilizando la consola web AWS), asegúrate de que el clúster está conectado a tu archivo local `kubeconfig`, tal y como se describe en la documentación de eksctl.
+Esto crea un clúster de EKS con un grupo de nodos administrado donde puede implementar pods. Lea [la documentación de eksctl sobre la creación de clústeres][16] para obtener más información sobre la resolución de problemas y la configuración. Si está utilizando un clúster creado de otra manera (por ejemplo, mediante la consola web de AWS), asegúrese de que el clúster esté conectado a su archivo `kubeconfig` local como se describe en la documentación de eksctl.
 
-La creación de un clúster puede tardar entre 15 y 20 minutos. Mientras esperas a que el clúster termine de crearse, continúa con otros pasos.
+La creación de los clústeres puede tardar de 15 a 20 minutos en completarse. Continúe con otros pasos mientras espera a que finalice la creación del clúster.
 
-### Creación y carga de la imagen de la aplicación
+### Compilación y carga de la imagen de la aplicación {#build-and-upload-the-application-image}
 
-Si no te resulta familiar Amazon ECR, que es un registro para imágenes EKS, podría serte útil consultar el [uso de Amazon ECR con la AWS CLI][17].
+Si no está familiarizado con Amazon ECR, un registro para imágenes de EKS, podría ser útil leer [Uso de Amazon ECR con la CLI de AWS][17].
 
-En el directorio `/docker` del proyecto de ejemplo, ejecuta los siguientes comandos:
+En el directorio `/docker` del proyecto de muestra, ejecute los siguientes comandos:
 
-1. Autentícate con ECR introduciendo tu nombre de usuario y contraseña en este comando:
+1. Autentíquese con ECR proporcionando su nombre de usuario y contraseña en este comando:
    {{< code-block lang="sh" >}}
 aws ecr get-login-password --region us-east-1 | docker login --username <YOUR_AWS_USER> --password-stdin <USER_CREDENTIALS>{{< /code-block >}}
 
-2. Crea una imagen Docker para la aplicación de ejemplo, ajustando la configuración de la plataforma para que coincida con la tuya:
+2. Cree una imagen de Docker para la aplicación de muestra y ajuste la configuración de la plataforma para que coincida con la suya:
    {{< code-block lang="sh" >}}
 DOCKER_DEFAULT_PLATFORM=linux/amd64 docker-compose -f service-docker-compose-k8s.yaml build notes{{< /code-block >}}
 
-3. Etiqueta el contenedor con el destino ECR:
+3. Etiquete el contenedor con el destino de ECR:
    {{< code-block lang="sh" >}}
 docker tag docker-notes:latest <ECR_REGISTRY_URL>:notes{{< /code-block >}}
 
-4. Carga el contenedor en el registro de ECR:
+4. Suba el contenedor al registro de ECR:
    {{< code-block lang="sh" >}}
 docker push <ECR_REGISTRY_URL>:notes{{< /code-block >}}
 
-Tu aplicación está contenedorizada y se encuentra disponible para su extracción por clústeres EKS.
+Su aplicación está contenerizada y disponible para que los clústeres de EKS la extraigan.
 
-### Actualización de las políticas de seguridad de entrada del clúster AWS
+### Actualice las políticas de seguridad de entrada del clúster de AWS {#update-aws-cluster-inbound-security-policies}
 
-Para comunicarte con las aplicaciones de ejemplo, asegúrate de que las reglas de seguridad del clúster están configuradas con los puertos `30080` y `30090` abiertos.
+Para comunicarse con las aplicaciones de muestra, asegúrese de que las reglas de seguridad del clúster estén configuradas con los puertos `30080` y `30090` abiertos.
 
-1. Abre la consola AWS y ve hasta tu clúster desplegado dentro del servicio EKS.
+1. Abra la consola de AWS y navegue hasta su clúster desplegado dentro del servicio EKS.
 
-2. En la consola del clúster, selecciona la pestaña de redes y haz clic en el grupo de seguridad de tu clúster.
+2. En la consola del clúster, seleccione la pestaña de redes y haga clic en su grupo de seguridad del clúster.
 
-3. En la configuración de tu grupo de seguridad, edita las reglas de entrada. Añade una regla que permita el tráfico TCP personalizado, un intervalo de puertos de `30060` a `30100` y el origen de `0.0.0.0/0`.
+3. En la configuración de su grupo de seguridad, edite las reglas de entrada. Agregue una regla que permita tráfico TCP personalizado, un rango de puertos de `30060` a `30100` y una fuente de `0.0.0.0/0`.
 
-4. Guarda la regla.
+4. Guarde la regla.
 
-### Configuración local y despliegue de la aplicación
+### Configuración local e implementación de la aplicación {#configure-the-application-locally-and-deploy}
 
-1. Abre `kubernetes/notes-app.yaml` y actualiza la entrada `image` con la URL de la imagen ECR, donde introdujiste el contenedor anterior:
+1. Abra `kubernetes/notes-app.yaml` y actualice la entrada `image` con la URL de la imagen de ECR, donde envió el contenedor anteriormente:
    {{< code-block lang="yaml" >}}
     spec:
       containers:
@@ -121,27 +120,27 @@ Para comunicarte con las aplicaciones de ejemplo, asegúrate de que las reglas d
           imagePullPolicy: Always
 {{< /code-block >}}
 
-2. Desde el directorio `/kubernetes`, ejecuta el siguiente comando para desplegar la aplicación `notes`:
+2. Desde el directorio `/kubernetes`, ejecute el siguiente comando para desplegar la aplicación `notes`:
    {{< code-block lang="sh" >}}
 kubectl create -f notes-app.yaml{{< /code-block >}}
 
-3. Para ejercitar la aplicación, es necesario encontrar su dirección IP externa para llamar a su API REST. En primer lugar, busca el pod `notes-app-deploy` en el resultado de la lista con el siguiente comando y anota su nodo:
+3. Para probar la aplicación, necesita encontrar su dirección IP externa para llamar a su API REST. Primero, encuentre el pod `notes-app-deploy` en la lista que arroja el siguiente comando y anote su nodo:
 
    {{< code-block lang="sh" >}}
 kubectl get pods -o wide{{< /code-block >}}
 
-   {{< img src="tracing/guide/tutorials/tutorial-java-eks-pods.png" alt="Resultado del comando kubectl que muestra el pod notes-app-deploy y su nombre de nodo asociado" style="width:100%;" >}}
+   {{< img src="tracing/guide/tutorials/tutorial-java-eks-pods.png" alt="Resultado del comando kubectl que muestra el pod notes-app-deploy y el nombre de su nodo asociado" style="width:100%;" >}}
 
-   A continuación, busca el nombre del nodo en el resultado del siguiente comando y anota el valor de la IP externa:
+   Luego encuentre ese nombre de nodo en el resultado del siguiente comando y anote el valor de la IP externa:
 
       {{< code-block lang="sh" >}}
 kubectl get nodes -o wide{{< /code-block >}}
 
    {{< img src="tracing/guide/tutorials/tutorial-java-eks-external-ip.png" alt="Resultado del comando kubectl que muestra el valor de la IP externa para el nodo" style="width:100%;" >}}
 
-   En los ejemplos mostrados, `notes-app` se ejecuta en el nodo `ip-192-189-63-129.ec2.internal`, cuya IP externa es `34.230.7.210`.
+   En los ejemplos mostrados, `notes-app` se está ejecutando en el nodo `ip-192-189-63-129.ec2.internal`, el cual tiene una IP externa de `34.230.7.210`.
 
-3. Abre otro terminal y envía solicitudes API para ejercitar la aplicación. La aplicación de notas es una API REST que almacena datos en una base de datos H2 en memoria que se ejecuta en el mismo contenedor. Envíale algunos comandos:
+3. Abra otra terminal y envíe solicitudes de API para probar la aplicación. La aplicación de notas es una API REST que almacena datos en una base de datos H2 en memoria que se ejecuta en el mismo contenedor. Envíele algunos comandos:
 
 `curl '<EXTERNAL_IP>:30080/notes'`
 : `[]`
@@ -155,33 +154,33 @@ kubectl get nodes -o wide{{< /code-block >}}
 `curl '<EXTERNAL_IP>:30080/notes'`
 : `[{"id":1,"description":"hello"}]`
 
-4. Una vez que hayas comprobado que la aplicación se ejecuta, detenla para poder habilitar el rastreo en ella:
+4. Después de ver la aplicación en ejecución, deténgala para que pueda habilitar el rastreo en ella:
    {{< code-block lang="sh" >}}
 kubectl delete -f notes-app.yaml{{< /code-block >}}
 
-## Activación del rastreo
+## Habilitar rastreo {#enable-tracing}
 
-Ahora que ya tienes una aplicación Java en funcionamiento, configúrala para habilitar el rastreo.
+Ahora que tiene una aplicación Java funcional, configúrela para habilitar el rastreo.
 
-1. Añade el paquete de rastreo Java a tu proyecto. Como el Agent se ejecuta en un clúster EKS, asegúrate de que los archivos Docker están correctamente configurados y que no es necesario instalar nada. Abre el archivo `notes/dockerfile.notes.maven` y descomenta la línea que descarga `dd-java-agent`:
+1. Agregue el paquete de rastreo de Java a su proyecto. Debido a que el Agent se ejecuta en un clúster de EKS, asegúrese de que los Dockerfiles estén configurados correctamente; no es necesario instalar nada. Abra el archivo `notes/dockerfile.notes.maven` y quite el comentario de la línea que descarga `dd-java-agent`:
 
    ```
    RUN curl -Lo dd-java-agent.jar 'https://dtdg.co/latest-java-tracer'
    ```
 
-2. Dentro del mismo archivo `notes/dockerfile.notes.maven`, comenta la línea `ENTRYPOINT` para una ejecución sin rastreo. A continuación, elimina los comentarios de la línea `ENTRYPOINT`, que ejecuta la aplicación con el rastreo habilitado:
+2. Dentro del mismo archivo `notes/dockerfile.notes.maven`, comente la línea `ENTRYPOINT` para ejecutar sin rastreo. Luego quite el comentario de la línea `ENTRYPOINT`, la cual ejecuta la aplicación con el rastreo habilitado:
 
    ```
    ENTRYPOINT ["java" , "-javaagent:../dd-java-agent.jar", "-Ddd.trace.sample.rate=1", "-jar" , "target/notes-0.0.1-SNAPSHOT.jar"]
    ```
 
-   De este modo, la aplicación se instrumenta automáticamente con servicios Datadog.
+   Esto instrumenta automáticamente la aplicación con los servicios de Datadog.
 
-   <div class="alert alert-danger">Los indicadores de estos comandos de ejemplo, en particular la frecuencia de muestreo, no son necesariamente apropiados para entornos ajenos a este tutorial. Para obtener información sobre lo que debes utilizar en tu entorno real, lee <a href="#tracing-configuration">Configuración de rastreo</a>.</div>
+   <div class="alert alert-danger">Las banderas en estos comandos de ejemplo, particularmente la tasa de muestreo, no son necesariamente apropiadas para entornos fuera de este tutorial. Para obtener información sobre qué usar en su entorno real, lea <a href="#tracing-configuration">Configuración de rastreo</a>.</div>
 
-3. El [Etiquetado unificado de servicios][10] identifica servicios rastreados en diferentes versiones y entornos de despliegue, para que puedan correlacionarse en Datadog y puedas utilizarlos para buscar y filtrar. Las tres variables de entorno utilizadas para el etiquetado unificado de servicios son `DD_SERVICE`, `DD_ENV` y `DD_VERSION`. Para las aplicaciones desplegadas con Kubernetes, estas variables de entorno pueden añadirse en el archivo YAML de despliegue, específicamente para el objeto de despliegue, las especificaciones del pod y la plantilla del contenedor del pod.
+3. [Universal Service Tags][10] identifican los servicios rastreados en diferentes versiones y entornos de implementación para que puedan correlacionarse dentro de Datadog y usted pueda usarlos para buscar y filtrar. Las tres variables de entorno utilizadas para Unified Service Tagging son `DD_SERVICE`, `DD_ENV` y `DD_VERSION`. Para aplicaciones implementadas con Kubernetes, estas variables de entorno se pueden agregar dentro del archivo YAML de implementación, específicamente para el objeto de implementación, la especificación del pod y la plantilla del contenedor del pod.
 
-   En este tutorial, el archivo `kubernetes/notes-app.yaml` ya tiene definidas estas variables de entorno para la aplicación de notas para el objeto de despliegue, las especificaciones del pod y la plantilla del contenedor del pod.:
+   Para este tutorial, el archivo `kubernetes/notes-app.yaml` ya tiene estas variables de entorno definidas para la aplicación de notas para el objeto de implementación, la especificación del pod y la plantilla del contenedor del pod, por ejemplo:
 
    ```yaml
    ...
@@ -203,34 +202,34 @@ Ahora que ya tienes una aplicación Java en funcionamiento, configúrala para ha
       ...
    ```
 
-### Recrear y cargar la imagen de la aplicación
+### Vuelva a construir y cargue la imagen de la aplicación {#rebuild-and-upload-the-application-image}
 
-Reconstruir la imagen con el rastreo habilitado utilizando los [mismos pasos que antes](#build-and-upload-the-application-image):
+Vuelva a construir la imagen con el rastreo habilitado siguiendo los [mismos pasos que antes](#build-and-upload-the-application-image):
 {{< code-block lang="sh" >}}
 aws ecr get-login-password --region us-east-1 | docker login --username <YOUR_AWS_USER> --password-stdin <USER_CREDENTIALS>
 DOCKER_DEFAULT_PLATFORM=linux/amd64 docker-compose -f service-docker-compose-k8s.yaml build notes
 docker tag docker-notes:latest <ECR_REGISTRY_URL>:notes
 docker push <ECR_REGISTRY_URL>:notes{{< /code-block >}}
 
-Tu aplicación con el rastreo habilitado está contenedorizada y se encuentra disponible para su extracción por clústeres EKS.
+Su aplicación con el rastreo habilitado está contenerizada y disponible para que los clústeres de EKS la extraigan.
 
-## Instalación y ejecución del Agent con Helm
+## Instale y ejecute el Agent usando Helm {#install-and-run-the-agent-using-helm}
 
-A continuación, despliega el Agent en EKS para recopilar los datos de rastreo de tu aplicación instrumentada.
+A continuación, implemente el Agent en EKS para recopilar los datos de rastreo de su aplicación instrumentada.
 
-1. Abre `kubernetes/datadog-values.yaml` para ver la configuración mínima requerida para el Agent y APM en GKE. Este archivo de configuración es utilizado por el comando que se ejecuta a continuación.
+1. Abra `kubernetes/datadog-values.yaml` para ver la configuración mínima requerida para el Agent y APM en GKE. El comando que ejecutará a continuación utiliza este archivo de configuración.
 
-2. Desde el directorio `/kubernetes`, ejecuta el siguiente comando, introduciendo tu clave de API y el nombre de clúster:
+2. Desde el directorio `/kubernetes`, ejecute el siguiente comando, insertando su clave de API y el nombre del clúster:
    {{< code-block lang="sh" >}}
 helm upgrade -f datadog-values.yaml --install --debug latest --set datadog.apiKey=<DD_API_KEY> --set datadog.clusterName=<CLUSTER_NAME> --set datadog.site=datadoghq.com datadog/datadog{{< /code-block >}}
 
-   Para despliegues más seguros que no exponen la clave de API, consulta [esta guía sobre el uso de secretos][18]. Además, si utilizas un [sitio Datadog][6] distinto de `us1`, sustituye `datadoghq.com` por tu sitio.
+   Para implementaciones más seguras que no expongan la clave de API, lea [esta guía sobre el uso de secretos][18]. Además, si utiliza un [sitio de Datadog][6] distinto a `us1`, reemplace `datadoghq.com` con su sitio.
 
-## Inicio de la aplicación para observar el rastreo automático
+## Inicie la aplicación para ver el rastreo automático {#launch-the-app-to-see-automatic-tracing}
 
-Siguiendo [los mismos pasos que antes](#configure-the-application-locally-and-deploy), despliega la aplicación `notes` con `kubectl create -f notes-app.yaml` y busca la dirección IP externa del nodo en el que se ejecuta.
+Usando [los mismos pasos que antes](#configure-the-application-locally-and-deploy), implemente la aplicación `notes` con `kubectl create -f notes-app.yaml` y encuentre la dirección IP externa del nodo en el que se ejecuta.
 
-Ejecuta algunos comandos curl para ejercitar la aplicación:
+Ejecute algunos comandos curl para probar la aplicación:
 
 `curl '<EXTERNAL_IP>:30080/notes'`
 : `[]`
@@ -245,49 +244,49 @@ Ejecuta algunos comandos curl para ejercitar la aplicación:
 : `[{"id":1,"description":"hello"}]`
 
 
-Espera unos instantes y ve a [**APM > Traces** (APM > Trazas)][11] en Datadog, donde podrás ver una lista de trazas correspondiente a tus llamadas de API:
+Espere unos momentos y vaya a [{{< ui >}}APM{{< /ui >}} > {{< ui >}}Traces{{< /ui >}}][11] en Datadog, donde puede ver una lista de trazas correspondientes a sus llamadas a la API:
 
 {{< img src="tracing/guide/tutorials/tutorial-java-container-traces2.png" alt="Trazas de la aplicación de ejemplo en APM Trace Explorer" style="width:100%;" >}}
 
-La base de datos en memoria integrada para este tutorial es `h2` y la aplicación Spring Boot es `notes`. La lista de trazas muestra todos los tramos, cuándo se han iniciado, qué recurso se ha rastreado con el tramo y cuánto tiempo ha tardado.
+`h2` es la base de datos en memoria integrada para este tutorial, y `notes` es la aplicación de Spring Boot. La lista de trazas muestra todos los tramos, cuándo comenzaron, qué recurso se rastreó con cada tramo y cuánto tiempo tomó.
 
-Si no ves trazas después de varios minutos, borra cualquier filtro en el campo de búsqueda de trazas (a veces se filtra sobre una variable de entorno como `ENV` que no estás utilizando).
+Si no ve trazas después de varios minutos, borre cualquier filtro en el campo Traces Search (a veces filtra por una variable de entorno como `ENV` que no está utilizando).
 
-### Examinar una traza
+### Examine una traza {#examine-a-trace}
 
-En la página Traces (Trazas), haz clic en una traza `POST /notes` para ver una gráfica de llamas que muestra cuánto tiempo ha tardado cada tramo y qué otros tramos han ocurrido antes de que se completara un tramo. La barra de la parte superior del gráfico es el tramo seleccionado en la pantalla anterior (en este caso, el punto de entrada inicial en la aplicación de notas).
+En la página de trazas, haga clic en una traza `POST /notes` para ver un gráfico de llama que muestra cuánto tiempo tomó cada tramo y qué otros tramos ocurrieron antes de que se completara un tramo. La barra en la parte superior del gráfico es el tramo que seleccionó en la pantalla anterior (en este caso, el punto de entrada inicial a la aplicación de notas).
 
-El ancho de una barra indica el tiempo que tardó en completarse. Una barra más angosta representa un tramo que se completa durante el tiempo de vida de una barra de mayor ancho.
+El ancho de una barra indica cuánto tiempo tardó en completarse. Una barra a menor profundidad representa un tramo que se completa durante la vida útil de una barra a mayor profundidad.
 
-El gráfico de llamas de una traza `POST` tiene este aspecto:
+El gráfico de llama de una traza `POST` se ve más o menos así:
 
-{{< img src="tracing/guide/tutorials/tutorial-java-container-post-flame.png" alt="Gráfico de llamas de una traza POST." style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-java-container-post-flame.png" alt="Un gráfico de llama de una traza POST." style="width:100%;" >}}
 
-Una traza `GET /notes` tiene este aspecto:
+Una traza `GET /notes` se ve más o menos así:
 
-{{< img src="tracing/guide/tutorials/tutorial-java-container-get-flame.png" alt="Gráfico de llamas de una traza GET." style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-java-container-get-flame.png" alt="Un gráfico de llama de una traza GET." style="width:100%;" >}}
 
-### Configuración del rastreo
+### Configuración de rastreo {#tracing-configuration}
 
-La biblioteca de rastreo de Java utiliza el Agent incorporado y el soporte de monitorización de Java. El indicador `-javaagent:../dd-java-agent.jar` en el archivo Docker indica a la máquina virtual Java dónde encontrar la biblioteca de rastreo de Java para que pueda ejecutarse como un Agent de Java. Para obtener más información sobre Agents de Java, consulta [https://www.baeldung.com/java-instrumentation][7].
+El SDK de Java utiliza el soporte de agente y monitoreo integrado de Java. La bandera `-javaagent:../dd-java-agent.jar` en el Dockerfile le indica a la JVM dónde encontrar el SDK de Java para que pueda ejecutarse como un Agent de Java. Obtenga más información sobre los Agents de Java en [https://www.baeldung.com/java-instrumentation][7].
 
-La marca `dd.trace.sample.rate` configura la frecuencia de muestreo para esta aplicación. El comando ENTRYPOINT en el archivo Docker configura su valor en `1`, lo que significa que el 100% de todas las solicitudes al servicio `notes` se envían al backend Datadog para su análisis y visualización. Para una aplicación de prueba de bajo volumen, esto está bien. Pero no lo hagas en producción o en entornos de gran volumen, ya que esto generará un volumen muy elevado de datos. En su lugar, muestrea algunas de tus solicitudes. Elige un valor entre 0 y 1. Por ejemplo, `-Ddd.trace.sample.rate=0.1` envía trazas del 10% de tus solicitudes a Datadog. Consulta la documentación para obtener más información sobre [parámetros de configuración del rastreo][14] y [mecanismos de muestreo][15].
+La bandera `dd.trace.sample.rate` establece la tasa de muestreo para esta aplicación. El comando ENTRYPOINT en el Dockerfile establece su valor en `1`, lo que significa que el 100% de todas las solicitudes al servicio `notes` se envían al backend de Datadog para su análisis y visualización. Para una aplicación de prueba de bajo volumen, esto está bien. No haga esto en producción ni en ningún entorno de alto volumen, porque esto resulta en un volumen de datos muy grande. En su lugar, muestree algunas de sus solicitudes. Elija un valor entre 0 y 1. Por ejemplo, `-Ddd.trace.sample.rate=0.1` envía rastreos del 10% de sus solicitudes a Datadog. Lea más sobre [configuración de rastreo][14] y [mecanismos de muestreo][15].
 
-Fíjate que la marca de la frecuencia de muestreo en el comando aparece antes que la marca `-jar`. Esto se debe a que se trata de un parámetro para la máquina virtual Java y no para tu aplicación. Cuando añadas el Agent Java a tu aplicación, asegúrate de especificar la marca en la ubicación correcta.
+Observe que la bandera de tasa de muestreo en el comando aparece _antes_ de la bandera `-jar`. Eso es porque este es un parámetro para la máquina virtual de Java, no para su aplicación. Asegúrese de que, al agregar el Agent de Java a su aplicación, especifique la bandera en la ubicación correcta.
 
-## Añadir la instrumentación manual a la aplicación Java 
+## Agregue instrumentación manual a la aplicación Java {#add-manual-instrumentation-to-the-java-application}
 
-La instrumentación automática es práctica, pero a veces prefieres utilizar tramos más precisos. La API de rastreo DD Java Datadog te permite especificar tramos en tu código mediante anotaciones o código.
+La instrumentación automática es conveniente, pero a veces usted desea tramos más detallados. La Java DD Trace API de Datadog le permite especificar tramos dentro de su código mediante anotaciones o código.
 
-Los siguientes pasos te guiarán a través de la modificación de los scripts de compilación para descargar la biblioteca de rastreo Java y añadir algunas anotaciones al código para rastrear en algunos métodos de ejemplo.
+Los siguientes pasos lo guían a través de la modificación de los scripts de compilación para descargar el SDK de Java y agregar algunas anotaciones al código para rastrear algunos métodos de muestra.
 
-1. Elimina los despliegues de aplicaciones actuales:
+1. Elimine los despliegues actuales de la aplicación:
    {{< code-block lang="sh" >}}
 kubectl delete -f notes-app.yaml{{< /code-block >}}
 
-2. Abre `/notes/src/main/java/com/datadog/example/notes/NotesHelper.java`. Este ejemplo ya contiene código comentado que muestra las diferentes formas de configurar el rastreo personalizado en el código.
+2. Abra `/notes/src/main/java/com/datadog/example/notes/NotesHelper.java`. Este ejemplo ya contiene código comentado que demuestra las diferentes formas de configurar el rastreo personalizado en el código.
 
-3. Elimina los comentarios de las líneas que importan bibliotecas para permitir el rastreo manual:
+3. Descomente las líneas que importan bibliotecas para admitir el rastreo manual:
 
    ```java
    import datadog.trace.api.Trace;
@@ -301,14 +300,14 @@ kubectl delete -f notes-app.yaml{{< /code-block >}}
    import java.io.StringWriter
    ```
 
-4. Elimina los comentarios de las líneas que rastrean manualmente los dos procesos públicos. Éstas muestran el uso de anotaciones `@Trace` para especificar aspectos como `operationName` y `resourceName` en una traza:
+4. Descomente las líneas que rastrean manualmente los dos procesos públicos. Estas líneas demuestran el uso de anotaciones `@Trace` para especificar aspectos como `operationName` y `resourceName` en una traza:
    ```java
    @Trace(operationName = "traceMethod1", resourceName = "NotesHelper.doLongRunningProcess")
    // ...
    @Trace(operationName = "traceMethod2", resourceName = "NotesHelper.anotherProcess")
    ```
 
-5. También puedes crear un tramo independiente para un bloque de código específico en la aplicación. Dentro del tramo, añade etiquetas (tags) de servicio y de nombre de recurso, y etiquetas de gestión de errores. Estas etiquetas dan como resultado una gráfica de llamas que muestra tramos y métricas en visualizaciones de Datadog. Elimina los comentarios de las líneas que rastrean manualmente el método privado:
+5. También puede crear un tramo separado para un bloque de código específico en la aplicación. Dentro del tramo, agregue etiquetas de nombre de servicio y recurso y etiquetas de manejo de errores. Estas etiquetas dan como resultado un gráfico de llama que muestra el tramo y las métricas en las visualizaciones de Datadog. Descomente las líneas que rastrean manualmente el método privado:
 
    ```java
            Tracer tracer = GlobalTracer.get();
@@ -323,7 +322,7 @@ kubectl delete -f notes-app.yaml{{< /code-block >}}
                Thread.sleep(30);
                Log.info("Hello from the custom privateMethod1");
    ```
-   Y también las líneas que fijan etiquetas en los errores:
+   Y también las líneas que establecen etiquetas en los errores:
    ```java
         } catch (Exception e) {
             // Set error on span
@@ -340,9 +339,9 @@ kubectl delete -f notes-app.yaml{{< /code-block >}}
         }
    ```
 
-6. Actualiza tu compilación Maven al abrir `notes/pom.xml` y eliminar los comentarios de las líneas que configuran dependencias para el rastreo manual. La biblioteca `dd-trace-api` se utiliza para las anotaciones `@Trace`, y `opentracing-util` y `opentracing-api` se utilizan para la creación manual de tramos.
+6. Actualice su compilación de Maven abriendo `notes/pom.xml` y descomentando las líneas que configuran las dependencias para el rastreo manual. La biblioteca `dd-trace-api` se utiliza para las anotaciones `@Trace`, y `opentracing-util` y `opentracing-api` se utilizan para la creación manual de tramos.
 
-7. Reconstruye la aplicación y cárgala a ECR siguiendo los [mismos pasos que antes](#build-and-upload-the-application-image), ejecutando estos comandos:
+7. Recompile la aplicación y súbala a ECR siguiendo los [mismos pasos que antes](#build-and-upload-the-application-image), ejecutando estos comandos:
 
    {{< code-block lang="sh" >}}
 aws ecr get-login-password --region us-east-1 | docker login --username <YOUR_AWS_USER> --password-stdin <USER_CREDENTIALS>
@@ -351,40 +350,40 @@ docker tag docker-notes:latest <ECR_REGISTRY_URL>:notes
 docker push <ECR_REGISTRY_URL>:notes
 {{< /code-block >}}
 
-8. Siguiendo [los mismos pasos que antes](#configure-the-application-locally-and-deploy), despliega la aplicación `notes` con `kubectl create -f notes-app.yaml` y busca la dirección IP externa del nodo en el que se ejecuta.
+8. Usando [los mismos pasos que antes](#configure-the-application-locally-and-deploy), despliegue la aplicación `notes` con `kubectl create -f notes-app.yaml` y encuentre la dirección IP externa del nodo en el que se ejecuta.
 
-9. Reenvía algunas solicitudes HTTP, concretamente algunas solicitudes `GET`.
-10. En el Trace Explorer, haz clic en una de las nuevas solicitudes `GET` y verás un gráfico de llamas como éste:
+9. Vuelva a enviar algunas solicitudes HTTP, específicamente algunas solicitudes `GET`.
+10. En Trace Explorer, haga clic en una de las nuevas solicitudes `GET` y vea un gráfico de llama como este:
 
-    {{< img src="tracing/guide/tutorials/tutorial-java-container-custom-flame.png" alt="Una gráfica de llamas para una traza GET con instrumentación personalizada." style="width:100%;" >}}
+    {{< img src="tracing/guide/tutorials/tutorial-java-container-custom-flame.png" alt="Un gráfico de llama para una traza GET con instrumentación personalizada." style="width:100%;" >}}
 
-    Observa el mayor nivel de detalle de la traza del stack tecnológico ahora que la función `getAll` cuenta con el rastreo personalizado.
+    Note the higher level of detail in the stack trace now that the `getAll` function has custom tracing.
 
-    El `privateMethod` alrededor del cual has creado un tramo manual aparece ahora como un bloque separado de las otras llamadas y está resaltado con un color diferente. Los otros métodos en los que has utilizado la anotación `@Trace` se muestran bajo el mismo servicio y color que la solicitud `GET`, que es la aplicación `notes`. La instrumentación personalizada es valiosa cuando hay partes clave del código que necesitan ser resaltadas y monitorizadas.
+    The `privateMethod` around which you created a manual span now shows up as a separate block from the other calls and is highlighted by a different color. The other methods where you used the `@Trace` annotation show under the same service and color as the `GET` request, which is the `notes` application. Custom instrumentation is valuable when there are key parts of the code that need to be highlighted and monitored.
 
-Para obtener más información, consulta la [instrumentación personalizada][12].
+Para obtener más información, lea [Instrumentación personalizada][12].
 
-## Añadir una segunda aplicación para ver trazas distribuidas
+## Agregue una segunda aplicación para ver trazas distribuidas {#add-a-second-application-to-see-distributed-traces}
 
-El rastreo de una única aplicación es un buen comienzo, pero el verdadero valor del rastreo consiste en ver cómo fluyen las solicitudes a través de tus servicios. Esto se llama _rastreo distribuido_.
+Rastrear una sola aplicación es un buen punto de partida, pero el valor del rastreo está en ver cómo fluyen las solicitudes a través de sus servicios. Esto se llama _rastreo distribuido_.
 
-El proyecto de ejemplo incluye una segunda aplicación llamada `calendar` que devuelve una fecha aleatoria cada vez que se invoca. El endpoint `POST` de la aplicación de notas tiene un segundo parámetro de consulta llamado `add_date`. Cuando se configura en `y`, la aplicación de notas llama a la aplicación de calendario para obtener una fecha y añadirla a una nota.
+El proyecto de muestra incluye una segunda aplicación llamada `calendar` que devuelve una fecha aleatoria cada vez que se invoca. El punto de conexión `POST` en la aplicación Notes tiene un segundo parámetro de consulta llamado `add_date`. Cuando se establece en `y`, Notes llama a la aplicación de calendario para obtener una fecha para agregar a la nota.
 
-1. Configura la aplicación `calendar` para el rastreo añadiendo `dd-java-agent` al comando de inicio en el archivo Docker, como hiciste anteriormente para la aplicación de notas. Abre `calendar/dockerfile.calendar.maven` y comprueba que ya está descargando `dd-java-agent`:
+1. Configure la aplicación `calendar` para el rastreo agregando `dd-java-agent` al comando de inicio en el Dockerfile, como hizo anteriormente para la aplicación de notas. Abra `calendar/dockerfile.calendar.maven` y vea que ya está descargando `dd-java-agent`:
 
    ```
    RUN curl -Lo dd-java-agent.jar 'https://dtdg.co/latest-java-tracer'
    ```
 
-2. Dentro del mismo archivo `calendar/dockerfile.calendar.maven`, comenta la línea `ENTRYPOINT` para ejecutar sin rastreo. A continuación, descomenta la línea `ENTRYPOINT`, que ejecuta la aplicación con el rastreo habilitado:
+2. Dentro del mismo archivo `calendar/dockerfile.calendar.maven`, comente la línea `ENTRYPOINT` para ejecutar sin rastreo. Luego quite el comentario de la línea `ENTRYPOINT`, la cual ejecuta la aplicación con el rastreo habilitado:
 
    ```
    ENTRYPOINT ["java" , "-javaagent:../dd-java-agent.jar", "-Ddd.trace.sample.rate=1", "-jar" , "target/calendar-0.0.1-SNAPSHOT.jar"]
    ```
 
-   <div class="alert alert-danger">Nuevamente, los indicadores, en particular la frecuencia de muestreo, no son necesariamente apropiados para entornos ajenos a este tutorial. Para obtener información sobre qué utilizar en tu entorno real, lee <a href="#tracing-configuration">Configuración de rastreo</a>.</div>
+   <div class="alert alert-danger">Nuevamente, las banderas, particularmente la tasa de muestreo, no son necesariamente apropiadas para entornos fuera de este tutorial. Para obtener información sobre qué usar en su entorno real, lea <a href="#tracing-configuration">Configuración de rastreo</a>.</div>
 
-3. Crea ambas aplicaciones y publícalas en ECR. Desde el directorio `docker`, ejecuta:
+3. Compile ambas aplicaciones y publíquelas en ECR. Desde el directorio `docker`, ejecute:
    {{< code-block lang="sh" >}}
 aws ecr get-login-password --region us-east-1 | docker login --username <YOUR_AWS_USER> --password-stdin <USER_CREDENTIALS>
 DOCKER_DEFAULT_PLATFORM=linux/amd64 docker-compose -f service-docker-compose-k8s.yaml build calendar
@@ -392,7 +391,7 @@ docker tag docker-calendar:latest <ECR_REGISTRY_URL>:calendar
 docker push <ECR_REGISTRY_URL>:calendar
 {{< /code-block >}}
 
-4. Abre `kubernetes/calendar-app.yaml` y actualiza la entrada `image` con la dirección URL de la imagen ECR, donde introdujiste la aplicación `calendar` en el paso anterior:
+4. Abra `kubernetes/calendar-app.yaml` y actualice la entrada `image` con la URL de la imagen de ECR, donde envió la aplicación `calendar` en el paso anterior:
    {{< code-block lang="yaml" >}}
     spec:
       containers:
@@ -401,36 +400,36 @@ docker push <ECR_REGISTRY_URL>:calendar
           imagePullPolicy: Always
 {{< /code-block >}}
 
-5. Despliega las aplicaciones `notes` y `calendar`, ahora con instrumentación personalizada, en el clúster:
+5. Implemente ambas aplicaciones, `notes` y `calendar`, ahora con instrumentación personalizada, en el clúster:
    {{< code-block lang="sh" >}}
 kubectl create -f notes-app.yaml
 kubectl create -f calendar-app.yaml{{< /code-block >}}
 
-6. Utilizando el método que utilizaste antes, busca la IP externa de la aplicación `notes`.
+6. Usando el método que utilizó anteriormente, encuentre la IP externa de la aplicación `notes`.
 
-7. Envía una petición POST con el parámetro `add_date`:
+7. Envíe una solicitud POST con el parámetro `add_date`:
 
 `curl -X POST '<EXTERNAL_IP>:30080/notes?desc=hello_again&add_date=y'`
 : `{"id":1,"description":"hello_again with date 2022-11-06"}`
 
-8. En el Trace Explorer, haz clic en esta última traza para ver un rastreo distribuido entre ambos servicios:
+8. En Trace Explorer, haga clic en esta última traza para ver una traza distribuida entre los dos servicios:
 
-   {{< img src="tracing/guide/tutorials/tutorial-java-container-distributed.png" alt="Gráfico de llamas de una traza distribuida." style="width:100%;" >}}
+   {{< img src="tracing/guide/tutorials/tutorial-java-container-distributed.png" alt="Un gráfico de llama para una traza distribuida." style="width:100%;" >}}
 
-   Observa que no has cambiado nada en la aplicación `notes`. Datadog instrumenta automáticamente tanto la biblioteca `okHttp` utilizada para realizar la llamada HTTP de `notes` a `calendar`, como la biblioteca Jetty utilizada para escuchar solicitudes HTTP en `notes` y `calendar`. Esto permite que la información de rastreo pase de una aplicación a la otra, registrando una traza distribuida.
+   Tenga en cuenta que no cambió nada en la aplicación `notes`. Datadog instrumenta automáticamente tanto la biblioteca `okHttp` utilizada para realizar la llamada HTTP desde `notes` a `calendar` como la biblioteca Jetty utilizada para escuchar solicitudes HTTP en `notes` y `calendar`. Esto permite pasar la información de la traza de una aplicación a otra y capturar una traza distribuida.
 
-9. Cuando hayas terminado de explorar, limpia todos los recursos y elimina los despliegues:
+9. Cuando termine de explorar, limpie todos los recursos y elimine las implementaciones:
    {{< code-block lang="sh" >}}
 kubectl delete -f notes-app.yaml
 kubectl delete -f calendar-app.yaml{{< /code-block >}}
 
-   Para obtener información sobre la eliminación de clústeres, consulta [la documentación de EKS][19].
+   Consulte [la documentación de EKS][19] para obtener información sobre cómo eliminar el clúster.
 
-## Solucionar problemas
+## Solución de problemas {#troubleshooting}
 
-Si no recibes trazas como esperabas, configura el modo de depuración para el rastreador de Java. Para obtener más información, consulta [Habilitar el modo de depuración][13].
+Si no está recibiendo trazas como esperaba, configure el modo de depuración para el rastreador de Java. Lea [Habilitar el modo de depuración][13] para obtener más información.
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

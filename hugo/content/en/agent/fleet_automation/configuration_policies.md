@@ -13,8 +13,8 @@ further_reading:
   text: "Modify Tags"
 ---
 
-{{< callout url="#" btn_hidden="true" header="Preview" >}}
-Configuration policies are in Preview. To request access, contact your Customer Success Manager or <a href="/help/">Datadog Support</a>.
+{{< callout url="https://www.datadoghq.com/product-preview/fleet-automation-configuration-policies/" header="Join the Preview!" >}}
+Configuration policies are in Preview. If you're interested in this feature, complete the form to request access.
 {{< /callout >}}
 
 Define a desired Agent configuration once and apply it to all Agents or to a subset that you filter by host information or tags. Fleet Automation re-applies the policy on a schedule and reports Agents that drift from it.

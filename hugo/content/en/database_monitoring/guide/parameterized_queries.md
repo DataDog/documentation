@@ -9,6 +9,9 @@ further_reading:
 - link: "/database_monitoring/setup_sql_server/"
   tag: "Documentation"
   text: "Setting Up SQL Server"
+- link: "/database_monitoring/setup_mysql/"
+  tag: "Documentation"
+  text: "Setting Up MySQL"
 - link: "/database_monitoring/troubleshooting/"
   tag: "Documentation"
   text: "Troubleshooting Database Monitoring"
@@ -16,7 +19,7 @@ further_reading:
 
 The Database Monitoring integrations collect aggregated query metrics, in-flight query executions, and query explain plans across your database. By default, query SQL texts and explain plans are obfuscated and normalized in the Agent before being sent to Datadog in order to protect sensitive data, which may be exposed in query parameters.
 
-However, exposing query statements with actual parameter values provides enhanced observability and debugging capabilities. Database Monitoring currently supports query capture with parameter values on the PostgreSQL and SQL Server integrations.
+However, exposing query statements with actual parameter values provides enhanced observability and debugging capabilities. Database Monitoring supports query capture with parameter values on the PostgreSQL, SQL Server, and MySQL integrations.
 
 Having access to query parameters enables:
 
@@ -33,7 +36,7 @@ Having access to query parameters enables:
 You must configure Database Monitoring for your database instance before continuing with this guide.
 
 Supported databases
-: PostgreSQL, SQL Server
+: PostgreSQL, SQL Server, MySQL
 
 Supported deployments
 : All deployment types.
@@ -46,6 +49,7 @@ To view query parameter values in the Database Monitoring UI, users need the **D
 To capture SQL query text and execution plans with parameter values, update the appropriate integration `conf.yaml` file based on your database type:
 - For PostgreSQL: edit `postgres.d/conf.yaml`
 - For SQL Server: edit `sqlserver.d/conf.yaml`
+- For MySQL: edit `mysql.d/conf.yaml`
 
 ```yaml
   collect_raw_query_statement:
@@ -63,7 +67,7 @@ For SQL Server, capturing parameter values from prepared statements requires ena
       enabled: true
 ```
 
-Prepared statement support is currently available only for SQL Server. For more details, see [Why prepared statement parameter values are limited](#why-prepared-statement-parameter-values-are-limited).
+Prepared statement support is available for SQL Server and, with limitations, for MySQL. For more details, see [Why prepared statement parameter values are limited](#why-prepared-statement-parameter-values-are-limited).
 
 ## Query parameter value capture by DBMS type
 
@@ -85,14 +89,35 @@ Prepared statement support is currently available only for SQL Server. For more 
 | Stored Procedures | {{< X >}} |  Procedures invoked with EXEC. | `EXEC GetUser @id = 123;` | 7.64.0+ |
 | Prepared Statements | {{< X >}} | Support requires [query completions][1] configuration. Parameterized queries executed through prepared statements. Can be created explicitly or through drivers. | `sp_prepare @handle, N'SELECT * FROM users WHERE id = @id'; sp_execute @handle, @id = 123;` | 7.67.0+ |
 
+### MySQL
+
+| Query Execution Method | Support | Description | Example | Supported Agent Version |
+|------------|---------|-------------|---------|---------------|
+| Direct Executions | {{< X >}} | Ad-hoc SQL statements with literal values in the query text. Most drivers fill in values on the client side, including Connector/J (JDBC) with default settings, PyMySQL, and mysql2. Query samples and explain plans show these values. | `SELECT * FROM users WHERE id = 123` | 7.87.0+ |
+| Functions | {{< X >}} | Stored functions invoked with SELECT. | `SELECT get_user_name(123);` | 7.87.0+ |
+| Stored Procedures | {{< X >}} | Procedures invoked with CALL. | `CALL procname(123)` | 7.87.0+ |
+| Prepared Statements (binary protocol) | {{< X >}} | Server-side prepared statements over the binary protocol (for example, Connector/J with `useServerPrepStmts=true` or `go-sql-driver/mysql`). On MySQL 8.0 and later, values appear in query samples from query activity only. Explain plans are not collected. | `SELECT * FROM users WHERE id = ?` executed with bound value `123` | 7.87.0+ |
+| Prepared Statements (SQL) |  | Not supported. Prepared statements run with SQL `PREPARE` and `EXECUTE ... USING @var` record no parameter values. | `PREPARE stmt FROM 'SELECT * FROM users WHERE id = ?'; EXECUTE stmt USING @id;` | |
+
+The Agent captures parameter values from the query text it reads, with the following limitations:
+
+- **Literal values required**: Query text with no literal values (only `?` placeholders or user variables) is not collected as raw text.
+- **Truncation**: Query text is limited by [`performance_schema_max_sql_text_length`][4] (default `1024` bytes); see [Query samples are truncated][5]. Server-side prepared statement text from query activity is limited to `1024` bytes regardless of that setting. Truncated text is still collected, and values past the limit are lost.
+- **Azure Database for MySQL Flexible Server**: Query activity is not collected, so parameter values from query activity are not available. See [Query activity is missing][6].
+
 ### Why prepared statement parameter values are limited
 
 Datadog uses activity sampling to capture currently running SQL queries. However, for prepared statements, the Database Management System replaces parameter values with placeholders at execution time. As a result, activity sampling cannot observe the actual values.
 
 To capture prepared statements with parameter values in SQL Server, you must [configure your SQL Server instance and integration to capture query completions][1], which provides the Datadog Agent rich visibility into prepared statement execution.
 
+On MySQL 8.0 and later, binary-protocol prepared statements include bound values in the running query text, so activity sampling can capture them. See [MySQL](#mysql) for limitations.
+
 Support for PostgreSQL prepared statement parameter value capture is not available at this time.
 
 [1]: /database_monitoring/guide/sql_extended_events/
 [2]: /account_management/rbac/permissions/
 [3]: /account_management/rbac/
+[4]: https://dev.mysql.com/doc/refman/8.0/en/performance-schema-system-variables.html#sysvar_performance_schema_max_sql_text_length
+[5]: /database_monitoring/setup_mysql/troubleshooting/#query-samples-are-truncated
+[6]: /database_monitoring/setup_mysql/troubleshooting/#query-activity-is-missing

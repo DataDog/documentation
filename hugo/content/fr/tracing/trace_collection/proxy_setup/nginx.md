@@ -18,7 +18,7 @@ further_reading:
 title: Instrumentation de NGINX
 type: multi-code-lang
 ---
-Datadog APM prend en charge NGINX dans les configurations suivantes :
+Datadog APM prend en charge NGINX dans les configurations suivantes :
 - NGINX utilisé comme proxy avec traçage fourni par le module Datadog.
 - NGINX en tant que contrôleur d'entrée pour Kubernetes.
 - [OpenResty](#openresty-with-datadog-module), qui est basé sur NGINX, avec traçage fourni par une version spécifique à OpenResty du module Datadog.
@@ -27,14 +27,14 @@ Datadog APM prend en charge NGINX dans les configurations suivantes :
 Datadog fournit un module NGINX pour le traçage distribué.
 
 ### Installation du module {#module-installation}
-Pour installer le module Datadog NGINX, suivez ces instructions :
+Pour installer le module Datadog NGINX, suivez ces instructions :
 1. Téléchargez la version appropriée depuis la [dernière publication de nginx-datadog sur GitHub][1]
 2. Choisissez l'archive correspondant à la version spécifique de NGINX et à l'architecture CPU.
 
 Chaque version inclut deux archives par combinaison de version NGINX et d'architecture CPU.
-L'archive principale contient un seul fichier, `ngx_http_datadog_module.so`, qui est le module Datadog NGINX. Le second contient les symboles de débogage ; il est facultatif.
+L'archive principale contient un seul fichier, `ngx_http_datadog_module.so`, qui est le module Datadog NGINX. Le second contient les symboles de débogage ; il est facultatif.
 
-Par souci de simplicité, le script suivant télécharge uniquement le module pour la dernière version :
+Par souci de simplicité, le script suivant télécharge uniquement le module pour la dernière version :
 
 ```bash
 get_latest_release() {
@@ -99,7 +99,7 @@ http {
 ## Ingress-NGINX Controller pour Kubernetes {#ingress-nginx-controller-for-kubernetes}
 
 Datadog prend en charge la surveillance d'Ingress-NGINX Controller dans Kubernetes.
-Choisissez parmi les méthodes d'instrumentation suivantes en fonction de votre version de contrôleur et de vos besoins :
+Choisissez parmi les méthodes d'instrumentation suivantes en fonction de votre version de contrôleur et de vos besoins :
 
 - [v1.10.0+ avec les fonctionnalités Datadog](#controller-v1100-using-datadogs-features).
 - [v1.10.0+ avec OpenTelemetry](#controller-v1100-using-opentelemetry).
@@ -110,7 +110,7 @@ Choisissez parmi les méthodes d'instrumentation suivantes en fonction de votre 
 Cette méthode d'instrumentation utilise [nginx-datadog][6] et tire parti du mécanisme [init-container][7] de Kubernetes
 pour installer le module au sein de l'instance du contrôleur Ingress-NGINX.
 
-Pour instrumenter Ingress-NGINX **v1.10.0+** avec le module Datadog, suivez ces étapes :
+Pour instrumenter Ingress-NGINX **v1.10.0+** avec le module Datadog, suivez ces étapes :
 
 {{< tabs >}}
 {{% tab "Kubernetes" %}}
@@ -123,7 +123,7 @@ Par exemple, si vous exécutez Ingress-NGINX v1.11.3, vous avez besoin de [datad
 <div class="alert alert-info">Les rolling tags tels que <code>v1.11.3</code> sont des tags dont la version peut changer. Le module Datadog NGINX sous-jacent peut être mis à jour alors que le tag reste le même. Pour fixer une version exacte, référencez l'image par son digest (par exemple, <code>datadog/ingress-nginx-injection@sha256:...</code>).</div>
 
 **2. Modifiez la spécification de pod de votre contrôleur**<br>
-Mettez à jour la spécification de pod du contrôleur pour inclure l'init-container et configurez la variable d'environnement du host du Datadog Agent :
+Mettez à jour la spécification de pod du contrôleur pour inclure l'init-container et configurez la variable d'environnement du host du Datadog Agent :
 
 
 {{< highlight yaml "hl_lines=4-10 13-16 19-22 25-26" >}}
@@ -155,10 +155,10 @@ Mettez à jour la spécification de pod du contrôleur pour inclure l'init-conta
               emptyDir: {}
 {{< /highlight >}}
 
-**Note** : Pour une autre façon d'accéder au Datadog Agent, consultez le [guide d'installation Kubernetes][1].
+**Note** : Pour une autre façon d'accéder au Datadog Agent, consultez le [guide d'installation Kubernetes][1].
 
 **3. Configurez Ingress-NGINX** <br>
-Créez ou modifiez le `ConfigMap` pour charger le module Datadog :
+Créez ou modifiez le `ConfigMap` pour charger le module Datadog :
 
 {{< highlight yaml "hl_lines=5 7-8" >}}
     kind: ConfigMap
@@ -189,14 +189,13 @@ Par exemple, si vous exécutez Ingress-NGINX v1.11.3, vous avez besoin de [datad
 <div class="alert alert-info">Les rolling tags tels que <code>v1.11.3</code> sont des tags dont la version peut changer. Le module Datadog NGINX sous-jacent peut être mis à jour alors que le tag reste le même. Pour fixer une version exacte, référencez l'image par son digest (par exemple, <code>datadog/ingress-nginx-injection@sha256:...</code>).</div>
 
 **2. Remplacement des valeurs du chart Helm**<br>
-Pour personnaliser le chart Helm Ingress-NGINX et charger le module Datadog requis, créez un fichier YAML ou modifiez-en un existant avec la configuration suivante :
+Pour personnaliser le chart Helm Ingress-NGINX et charger le module Datadog requis, créez un fichier YAML ou modifiez-en un existant avec la configuration suivante :
 
 {{< code-block lang="yaml" filename="values.yaml" >}}
 controller:
   config:
+    enable-opentelemetry: "false"
     main-snippet: "load_module /modules_mount/ngx_http_datadog_module.so;"
-  opentelemetry:
-    enabled: false
   extraModules:
     - name: nginx-datadog
       image:
@@ -215,7 +214,7 @@ controller:
           fieldPath: status.hostIP
 {{< /code-block >}}
 
-**3. Déployez**<br>
+**3. Déployer**<br>
 Installez ou mettez à niveau la release Helm en utilisant l'option `-f` pour appliquer les valeurs personnalisées créées à l'étape précédente.
 
 ```shell
@@ -237,7 +236,7 @@ helm install my-release ingress-nginx/ingress-nginx -f values.yaml
 Assurez-vous que [gRPC OTLP Ingestion est activé][1] sur votre Datadog Agent pour qu'il puisse agir en tant qu'OpenTelemetry Collector.
 
 **2. Configurez le contrôleur Ingress** <br>
-Pour commencer, vérifiez que la variable d'environnement `HOST_IP` est définie dans la spécification du pod de votre contrôleur Ingress. Si ce n'est pas le cas, ajoutez l'entrée suivante au bloc `env` dans la spécification du pod :
+Pour commencer, vérifiez que la variable d'environnement `HOST_IP` est définie dans la spécification du pod de votre contrôleur Ingress. Si ce n'est pas le cas, ajoutez l'entrée suivante au bloc `env` dans la spécification du pod :
 
 ```yaml
 - name: HOST_IP
@@ -248,7 +247,7 @@ Pour commencer, vérifiez que la variable d'environnement `HOST_IP` est définie
   value: "http://$(HOST_IP):4317"
 ```
 
-Ensuite, activez l'instrumentation OpenTelemetry pour le contrôleur. Créez ou modifiez une ConfigMap avec les détails suivants :
+Ensuite, activez l'instrumentation OpenTelemetry pour le contrôleur. Créez ou modifiez une ConfigMap avec les détails suivants :
 
 {{< highlight yaml "hl_lines=7-11" >}}
 apiVersion: v1
@@ -273,13 +272,12 @@ data:
 Assurez-vous que [gRPC OTLP Ingestion est activé][1] sur votre Datadog Agent pour qu'il puisse agir en tant qu'OpenTelemetry Collector.
 
 **2. Remplacement des valeurs du chart Helm**<br>
-Pour personnaliser le chart Helm Ingress-NGINX et charger le module Datadog requis, créez un fichier YAML ou modifiez-en un existant avec la configuration suivante :
+Pour personnaliser le chart Helm Ingress-NGINX et activer l'instrumentation OpenTelemetry, créez un fichier YAML ou modifiez-en un existant avec la configuration suivante :
 
 {{< code-block lang="yaml" filename="values.yaml" >}}
 controller:
-  opentelemetry:
-    enabled: true
   config:
+    enable-opentelemetry: "true"
     otel-service-name: "nginx"
     otel-sampler: AlwaysOn
     otel-sampler-ratio: 0.01
@@ -338,7 +336,7 @@ De plus, assurez-vous que la variable d'environnement `HOST_IP` est définie dan
       fieldPath: status.hostIP
 ```
 
-Pour définir un nom de service différent par Ingress à l'aide d'annotations :
+Pour définir un nom de service différent par Ingress à l'aide d'annotations :
 
 ```yaml
   nginx.ingress.kubernetes.io/configuration-snippet: |
@@ -350,11 +348,11 @@ Ce qui précède remplace le nom de service `nginx-ingress-controller.ingress-ng
 
 OpenResty est basé sur NGINX, et chaque version `nginx-datadog` inclut une compilation distincte du module pour OpenResty.
 
-Pour installer le module Datadog NGINX pour OpenResty :
+Pour installer le module Datadog NGINX pour OpenResty :
 1. Téléchargez la version appropriée préfixée par `openresty-` depuis la [dernière version GitHub `nginx-datadog`][1].
 2. Choisissez l'archive tar qui correspond à votre version d'OpenResty et à votre architecture CPU. Utilisez la version OpenResty en quatre parties de `openresty -v` (par exemple, `1.31.1.1`), et non la version du cœur NGINX sur laquelle elle est basée.
 3. Extrayez `ngx_http_datadog_module.so` de l'archive tar et placez-le dans `/usr/local/openresty/nginx/modules`. Créez le répertoire s'il n'existe pas.
-4. En haut de `/usr/local/openresty/nginx/conf/nginx.conf`, chargez le module :
+4. En haut de `/usr/local/openresty/nginx/conf/nginx.conf`, chargez le module :
 
     ```nginx
     load_module modules/ngx_http_datadog_module.so;
@@ -368,11 +366,11 @@ Une fois le traçage APM activé, vous pouvez connecter vos traces aux logs NGIN
 
 ### Prérequis {#prerequisites}
 
-Avant de commencer, assurez-vous d'avoir effectué les opérations suivantes :
+Avant de commencer, assurez-vous d'avoir effectué les opérations suivantes :
 - Activé le traçage APM pour NGINX en suivant les étapes décrites plus haut dans ce guide.
 - Configuré la collecte des logs NGINX dans Datadog.
 
-### Étape 1 : injectez les ID de trace et de span dans les logs NGINX {#step-1-inject-trace-and-span-ids-into-nginx-logs}
+### Étape 1 : injectez les ID de trace et de span dans les logs NGINX {#step-1-inject-trace-and-span-ids-into-nginx-logs}
 
 Modifiez votre directive `log_format` pour inclure l'ID de trace et l'ID de span. Les variables que vous utilisez dépendent de votre méthode d'instrumentation. Sélectionnez l'onglet approprié ci-dessous pour obtenir les instructions correspondant à votre configuration.
 
@@ -381,7 +379,7 @@ Modifiez votre directive `log_format` pour inclure l'ID de trace et l'ID de span
 
 Si vous avez installé le [module Datadog NGINX][100], utilisez les variables `$datadog_trace_id` et `$datadog_span_id`. Cette valeur est `-` pour les requêtes qui ne sont pas tracées.
 
-Mettez à jour votre fichier de configuration NGINX (par exemple, `/etc/nginx/nginx.conf`) :
+Mettez à jour votre fichier de configuration NGINX (par exemple, `/etc/nginx/nginx.conf`) :
 
 ```nginx
 http {
@@ -400,7 +398,7 @@ http {
 
 Si vous utilisez le [module NGINX OpenTelemetry][100], utilisez les variables `$otel_trace_id` et `$otel_span_id`. Cette valeur est une chaîne vide pour les requêtes qui ne sont pas tracées.
 
-Mettez à jour votre fichier de configuration NGINX (par exemple, `/etc/nginx/nginx.conf`) :
+Mettez à jour votre fichier de configuration NGINX (par exemple, `/etc/nginx/nginx.conf`) :
 
 ```nginx
 http {
@@ -416,15 +414,15 @@ http {
 {{% /tab %}}
 {{< /tabs >}}
 
-Après avoir enregistré vos modifications, rechargez la configuration NGINX. Par exemple :
+Après avoir enregistré vos modifications, rechargez la configuration NGINX. Par exemple :
 
 ```sh
 sudo nginx -s reload
 ```
 
-### Étape 2 : Configurez le pipeline de logs pour analyser les ID de trace et de span {#step-2-configure-the-log-pipeline-to-parse-the-trace-and-span-ids}
+### Étape 2 : Configurez le pipeline de logs pour analyser les ID de trace et de span {#step-2-configure-the-log-pipeline-to-parse-the-trace-and-span-ids}
 
-Par défaut, les logs capturent `dd.trace_id` et `dd.span_id` au format hexadécimal :
+Par défaut, les logs capturent `dd.trace_id` et `dd.span_id` au format hexadécimal :
 
 ```
 10.244.0.1 - - [12/Sep/2025:22:41:03 +0000] "GET /health HTTP/1.1" 200 87 0.002 "-" "kube-probe/1.32" "-" dd.trace_id="68c4a17f000000009aed12af2ccb1ead" dd.span_id="9aed12af2ccb1ead"
@@ -437,7 +435,7 @@ Pour activer la corrélation entre les logs et les traces dans Datadog, configur
 3. Cliquez sur le pipeline cloné.
 4. Cliquez sur {{< ui >}}Add Processor{{< /ui >}}.
 5. Sélectionnez [Grok Parser][11] comme type de processeur.
-6. Définissez la règle de parsing suivante pour extraire l'attribut d'ID de trace d'un événement de log. Cette règle fonctionne à la fois pour le module Datadog et pour les sorties OpenTelemetry :
+6. Définissez la règle de parsing suivante pour extraire l'attribut d'ID de trace d'un événement de log. Cette règle fonctionne à la fois pour le module Datadog et pour les sorties OpenTelemetry :
    ```text
    extract_correlation_ids %{data} dd.trace_id="%{notSpace:dd.trace_id:nullIf("-")}" dd.span_id="%{notSpace:dd.span_id:nullIf("-")}"
    ```

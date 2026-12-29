@@ -1,52 +1,55 @@
 ---
 aliases:
 - /es/synthetics/cicd_integrations/jenkins
-description: Configura tu instancia Jenkins para ejecutar tests de Continuous Testing
-  en tus pipelines CI/CD.
+description: Configure su instancia de Jenkins para ejecutar pruebas de Continuous
+  Testing en sus canalizaciones de CI/CD.
 further_reading:
 - link: https://www.datadoghq.com/blog/jenkins-testing/
   tag: Blog
-  text: Ejecutar tests Synthetic de Datadog en tus pipelines Jenkins
+  text: Ejecute pruebas Synthetic de Datadog en sus canalizaciones de Jenkins
 - link: /continuous_integration/setup_pipelines/jenkins/
   tag: Documentación
-  text: Configurar el rastreo en un pipeline Jenkins
+  text: Configure Tracing en una canalización de Jenkins
 title: Jenkins
 ---
+## Descripción general {#overview}
 
-## Información general
+Agregue pruebas de Continuous Testing a su entorno de Jenkins.
 
-Añade tests de Continuous Testing a tu entorno Jenkins.
+Datadog recomienda hablar con sus equipos de SRE e Infrastructure para determinar una solución que modele su arquitectura de Jenkins existente y personalice una instalación que se ajuste a los requisitos de su negocio.
 
-Datadog te recomienda conversar con tus equipos de ingeniería de confiabilidad del sitio (SRE) y de infraestructura para definir una solución que modele tu arquitectura Jenkins existente y personalice una instalación que se adapte a tus requisitos empresariales.
+## Configuración {#setup}
 
-## Ajustes
+Para usar Docker en su entorno de Jenkins, consulte [Uso de Docker con canalización][1].
 
-Para utilizar Docker en tu entorno Jenkins, consulta [Uso de Docker con pipelines][1].
+### Requisitos previos {#prerequisites}
 
-### Requisitos previos
+* Node.js v10.24.1+
+* Un archivo de configuración JSON global cargado en su instancia de Jenkins a través de [Config File Provider][2]. Necesita este archivo para definir las propiedades globales de su configuración de pruebas de Synthetics.
 
-* Node.js v10.24.1 o posterior
-* Archivo de configuración global JSON cargado en tu instancia Jenkins a través del [proveedor de archivos de configuración][2]. Necesitas este archivo para definir las propiedades globales de configuración de tus tests Synthetic.
+Puede almacenar variables de entorno directamente dentro del archivo de configuración global o [usar credenciales][3]. Para obtener más información sobre las configuraciones de prueba, consulte [Configurar pruebas][4].
 
-Puedes almacenar variables de entorno directamente dentro del archivo de configuración global o puedes [utilizar credenciales][3]. Para obtener más información sobre la configuración de tests, consulta [Configurar tests][4].
+Los ejemplos de esta página leen un [Service Access Token][6] de una credencial de Jenkins llamada `datadog-access-token` y lo exponen como la variable de entorno `DD_ACCESS_TOKEN`. Esto requiere `datadog-ci` v5.29.0 o posterior. Con versiones anteriores, configure el token de acceso en `DATADOG_APP_KEY` en su lugar.
 
-### Ejecuta el paquete `@datadog/datadog-ci`.
+{{< partial name="synthetics/access-token-enforcement.html" >}}
 
-Instala y ejecuta los paquetes Node.js y npm en tu entorno Jenkins con el complemento Node.js de Jenkins.
+### Ejecute el paquete `@datadog/datadog-ci` {#run-the-datadogdatadog-ci-package}
 
-Para obtener más información sobre la integración Datadog-Jenkins existente, consulta [Configurar el rastreo en un pipeline Jenkins][5].
+Instale y ejecute los paquetes de Node.js y npm dentro de su entorno de Jenkins con el plugin de Node.js de Jenkins.
 
-### Añadir una instalación de Node.js
+Para obtener más información sobre la integración existente de Datadog-Jenkins, consulte [Configurar Tracing en una canalización de Jenkins][5].
 
-Ve al panel de configuración global de Jenkins y añade una instalación Node.js.
+### Agregue una instalación de Node.js {#add-a-nodejs-installation}
 
-{{< img src="synthetics/cicd_integrations/jenkins/nodejs-installation.png" alt="Instalaciones Node.js en Jenkins" style="width:80%;">}}
+Navegue al panel global de {{< ui >}}Configuration{{< /ui >}} de Jenkins y agregue una instalación de {{< ui >}}Node.js{{< /ui >}}.
 
-Instala `@datadog/datadog-ci` globalmente para todas las instalaciones Node.js relevantes.
+{{< img src="synthetics/cicd_integrations/jenkins/nodejs-installation.png" alt="Instalaciones de Node.js en Jenkins" style="width:80%;">}}
 
-#### Etiquetas (tags)
+Instale `@datadog/datadog-ci` globalmente para todas las instalaciones de Node.js relevantes.
 
-Para ejecutar tests de Continuous Testing con etiquetas en un pipeline Jenkins declarativo:
+#### Etiquetas {#tags}
+
+Para ejecutar pruebas de Continuous Testing con etiquetas en una canalización declarativa de Jenkins:
 
 {{< code-block lang="groovy" disable_copy="false" collapsible="true" >}}
 pipeline {
@@ -54,7 +57,7 @@ pipeline {
    stages {
        stage('Run e2e tests') {
            steps {
-               withCredentials([string(credentialsId: 'datadog-api-key', variable: 'DATADOG_API_KEY'), string(credentialsId: 'datadog-app-key', variable: 'DATADOG_APP_KEY')]) {
+               withCredentials([string(credentialsId: 'datadog-access-token', variable: 'DD_ACCESS_TOKEN')]) {
                    nodejs(nodeJSInstallationName: 'Node 10.24.x') {
                        configFileProvider(
                            [configFile(fileId: 'config-file-id', variable: 'DATADOG_CI_CONFIG')]) {
@@ -67,9 +70,9 @@ pipeline {
    }
 {{< /code-block >}}
 
-#### Archivo de test personalizado
+#### Archivo de prueba personalizado {#custom-test-file}
 
-Para ejecutar tests de Continuous Testing con un archivo de test personalizado en un pipeline Jenkins declarativo:
+Para ejecutar pruebas de Continuous Testing con un archivo de prueba personalizado en una canalización declarativa de Jenkins:
 
 {{< code-block lang="groovy" disable_copy="false" collapsible="true" >}}
 pipeline {
@@ -77,7 +80,7 @@ pipeline {
    stages {
        stage('Run e2e tests') {
            steps {
-               withCredentials([string(credentialsId: 'datadog-api-key', variable: 'DATADOG_API_KEY'), string(credentialsId: 'datadog-app-key', variable: 'DATADOG_APP_KEY')]) {
+               withCredentials([string(credentialsId: 'datadog-access-token', variable: 'DD_ACCESS_TOKEN')]) {
                    nodejs(nodeJSInstallationName: 'Node 10.24.x') {
                        configFileProvider(
                            [configFile(fileId: 'config-file-id', variable: 'DATADOG_CI_CONFIG'), configFile(fileId: 'test-file-id', variable: 'DATADOG_CI_TEST_FILE')]) {
@@ -91,11 +94,11 @@ pipeline {
 }
 {{< /code-block >}}
 
-Puedes esperar el resultado siguiente:
+El resultado esperado es el siguiente:
 
-{{< img src="synthetics/cicd_integrations/jenkins/example-test-run.png" alt="Ejemplo de ejecución de test en Jenkins" style="width:80%;">}}
+{{< img src="synthetics/cicd_integrations/jenkins/example-test-run.png" alt="Ejemplo de ejecución de prueba en Jenkins" style="width:80%;">}}
 
-## Lectura adicional
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -104,3 +107,4 @@ Puedes esperar el resultado siguiente:
 [3]: https://www.jenkins.io/doc/book/using/using-credentials/#adding-new-global-credentials
 [4]: /es/continuous_testing/cicd_integrations/configuration#configure-tests
 [5]: /es/continuous_integration/pipelines/jenkins/
+[6]: /es/account_management/service-access-tokens/

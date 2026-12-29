@@ -1,5 +1,7 @@
 ---
+core_product:
+- real user monitoring
 id: action_rum
 title: action
 ---
-Dans le service RUM de Datadog, une action est un type d'événement. Les événements de type Action permettent de suivre les interactions d'un utilisateur tout au long de son parcours.
+Dans Datadog RUM, une action est un type d'événement. Les événements d'action suivent les interactions des utilisateurs, telles que les clics et les appuis, au cours d'une session.

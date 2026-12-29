@@ -197,7 +197,7 @@ Trajectory handles blocked requests in each coding agent, so blocking doesn't re
 
 ## View results {#view-results}
 
-To view coding agent evaluations, filter on `@ai_guard.coding_agent:*` on the AI Guard {{< ui >}}Investigate{{< /ui >}} tab. To keep every evaluation, [create a retention filter for AI Guard spans][13]. To restrict who can view the evaluations, see [Limit access to AI Guard spans][14].
+To view coding agent evaluations, filter on `@ai_guard.coding_agent:*` on the AI Guard {{< ui >}}Investigate{{< /ui >}} tab. To restrict who can view the evaluations, see [Limit access to AI Guard spans][14].
 
 ## Disable AI Guard for coding agents {#disable}
 
@@ -222,5 +222,4 @@ trajectory plugins security disable --clients cc,codex,cursor --remove-hooks
 [10]: /security/ai_guard/policies/#policy-scope-and-inheritance
 [11]: /security/ai_guard/policies/#tools-policies
 [12]: /security/ai_guard/policies/#sensitive-data-scanning
-[13]: /security/ai_guard/setup/#retention-filter
 [14]: /security/ai_guard/setup/#limit-access

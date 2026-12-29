@@ -12,6 +12,9 @@
  *     ("Identity Providers" before "IP Allowlist").
  *   - Each tag anchor appears once, under the first heading that lists the
  *     tag, so IDs stay unique.
+ *   - A heading whose tags were all anchored earlier gets one numbered anchor
+ *     named after its first tag ("API Management, Synthetics" gets
+ *     `api-management-2`), so every heading has a short anchor to link to.
  *   - Endpoint links use the category slug overrides, and each link is listed
  *     once even when v1 and v2 both use the scope.
  *
@@ -47,7 +50,9 @@ export interface ScopeRow {
 export interface ScopeGroup {
   /** The group's tags, sorted and comma-joined, e.g. "Downtimes, Monitors". */
   heading: string;
-  /** Tag anchors (and their camelCase-split aliases) under this heading. */
+  /** Tag anchors (and their camelCase-split aliases) under this heading, or
+   * one heading anchor when an earlier heading already anchored every tag.
+   * Never empty. */
   anchors: string[];
   scopes: ScopeRow[];
 }
@@ -208,6 +213,9 @@ function buildGroupsWithAnchors(
   const tagLabel = (tag: string) =>
     displayNames.categoryNamesBySlug.get(toCategorySlug(tag)) ?? tag;
   const anchoredTags = new Set<string>();
+  const usedAnchors = new Set(
+    [...tagsByHeading.values()].flat().flatMap(anchorsForTag),
+  );
 
   return sortedKeys(Object.fromEntries(tagsByHeading)).map((heading) => {
     const tags = tagsByHeading.get(heading)!;
@@ -216,11 +224,14 @@ function buildGroupsWithAnchors(
     );
     const newTags = tags.filter((tag) => !anchoredTags.has(tag));
     newTags.forEach((tag) => anchoredTags.add(tag));
+    const anchors = newTags.length
+      ? newTags.flatMap(anchorsForTag)
+      : [claimHeadingAnchor(tags, usedAnchors)];
 
     return {
       // Grouping and ordering use canonical tags; only the label is relabeled.
       heading: tags.map(tagLabel).join(", "),
-      anchors: newTags.flatMap(anchorsForTag),
+      anchors,
       scopes: scopeNames.map((name) => {
         const scope = scopesByName.get(name)!;
         return {
@@ -244,6 +255,19 @@ function groupScopeNamesByTag(
     }
   }
   return scopeNamesByTag;
+}
+
+/** A heading's anchor: its first canonical tag's anchor plus the lowest unused
+ * number. Adds the anchor to `usedAnchors`. */
+function claimHeadingAnchor(tags: string[], usedAnchors: Set<string>): string {
+  // The first tag's own anchor is always taken: an earlier heading anchored
+  // every tag in this one. So numbering starts at 2.
+  const base = toScopeAnchor(tags[0]);
+  let suffix = 2;
+  while (usedAnchors.has(`${base}-${suffix}`)) suffix++;
+  const anchor = `${base}-${suffix}`;
+  usedAnchors.add(anchor);
+  return anchor;
 }
 
 function anchorsForTag(tag: string): string[] {

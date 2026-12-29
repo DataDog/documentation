@@ -61,31 +61,31 @@ Les métriques de coût incluent un tag `source` pour indiquer l'origine de la v
 
 ### Répartitions des coûts et des jetons {#cost-and-token-breakdowns}
 
-`ml_obs.span.llm.cost` et `ml_obs.span.llm.tokens` sont des métriques de comptage qui répartissent les coûts et l'utilisation des jetons selon les tags suivants. Le coût inclut les spans LLM et d'embedding, ainsi que les coûts des spans d'outils fournis par l'utilisateur. L'utilisation des jetons inclut uniquement les spans LLM. Pour l'utilisation des jetons d'embedding, utilisez `ml_obs.span.embedding.input.tokens`.
+`ml_obs.span.llm.cost` et `ml_obs.span.llm.tokens` sont des métriques Count qui répartissent les coûts et l'utilisation des jetons selon les tags suivants. Le coût inclut les spans de LLM et d'embedding, ainsi que les coûts des spans d'outils fournis par l'utilisateur. L'utilisation des jetons inclut uniquement les spans de LLM. Pour l'utilisation des jetons d'embedding, utilisez `ml_obs.span.embedding.input.tokens`.
 
-Les répartitions automatiques des jetons OpenAI Realtime nécessitent `ddtrace` 4.17.0 ou une version ultérieure pour Python. Pour Node.js, utilisez `dd-trace` 6.25.0 ou une version ultérieure (v6), ou 5.136.0 ou une version ultérieure (v5). Consultez [l'instrumentation multimodale][11] pour les intégrations prises en charge.
+Les répartitions automatiques des jetons OpenAI Realtime nécessitent `ddtrace` 4.17.0 ou une version ultérieure pour Python. Pour Node.js, utilisez `dd-trace` 6.25.0 ou une version ultérieure (v6), ou 5.136.0 ou une version ultérieure (v5). Consultez [l'instrumentation multimodale][11] pour connaître les intégrations prises en charge.
 
-Les frais facturés par le fournisseur pour les outils intégrés, tels que la recherche sur le Web, sont associés aux spans LLM. Les coûts des spans d'outils fournis par l'utilisateur sont ceux que vous renseignez manuellement sur ces spans.
+Les frais facturés par le fournisseur pour les outils intégrés, tels que la recherche sur le Web, sont associés aux spans de LLM. Les coûts des spans d'outils fournis par l'utilisateur sont les coûts que vous renseignez manuellement sur ces spans.
 
 | Tag | Valeurs | Description |
 |-----|--------|-------------|
 | `io_type` | `input`, `output`, `unknown` | Contribution d'entrée ou de sortie. |
 | `input_type` | `non_cached`, `cache_read`, `cache_write`, `unknown` | Catégorie de cache pour les valeurs d'entrée. Omis pour les autres directions. |
-| `output_type` | `reasoning`, `non_reasoning`, `unknown` | Catégorie de raisonnement pour les valeurs de sortie lorsque les données établissent la catégorie. Les frais d'outils non liés aux jetons omettent ce tag. |
-| `token_modality` | `text`, `audio`, `image`, `unknown`, `other` | Modalité de jeton. `other` s'applique uniquement aux contributions aux coûts non liées aux jetons, telles que les frais facturés par les fournisseurs pour les outils et les coûts des spans d'outils fournis par l'utilisateur. |
+| `output_type` | `reasoning`, `non_reasoning`, `unknown` | Catégorie de raisonnement pour les valeurs de sortie lorsque les données établissent la catégorie. Les frais d'outils ne correspondant pas à des jetons omettent ce tag. |
+| `token_modality` | `text`, `audio`, `image`, `unknown`, `other` | Modalité de jeton. `other` s'applique uniquement aux contributions aux coûts hors jetons, telles que les frais facturés par les fournisseurs pour les outils et les coûts des spans d'outils fournis par l'utilisateur. |
 | `ttl` | `5m`, `1h` | Durée de vie de l'écriture en cache lorsque cette répartition est disponible. Omis pour les autres contributions. |
 
-Pour les tags de répartition applicables, les détails indisponibles sont indiqués par `unknown`. Une valeur `unknown` ne signifie pas une utilisation nulle. Par exemple, si un fournisseur ne signale pas l'utilisation du cache, les jetons d'entrée sont marqués `input_type:unknown`. Lorsque l'utilisation du cache ou du raisonnement ne peut pas être attribuée à des modalités individuelles, les valeurs conservent leur catégorie connue et utilisent `token_modality:unknown`.
+Pour les tags de répartition applicables, les détails indisponibles utilisent `unknown`. Une valeur `unknown` ne signifie pas une utilisation nulle. Par exemple, si un fournisseur ne signale pas l'utilisation du cache, les jetons d'entrée sont tagués `input_type:unknown`. Lorsque l'utilisation du cache ou du raisonnement ne peut pas être attribuée à des modalités individuelles, les valeurs conservent leur catégorie connue et utilisent `token_modality:unknown`.
 
 {{< img src="llm_observability/input_token_breakdown.png" alt="Info-bulle de jetons d'entrée montrant la répartition de l'utilisation du texte et de l'audio en jetons non mis en cache et jetons lus en cache." caption="Jetons d'entrée pour un span LLM, ventilés par modalité et catégorie de cache." style="width:100%;" >}}
 
 ### Choisir entre les métriques totales et les métriques de répartition {#choose-between-total-and-breakdown-metrics}
 
-Utilisez les métriques totales pour les statistiques par span, et les métriques de répartition pour comparer l'utilisation entre les catégories.
+Utilisez les métriques totales pour les statistiques par span et les métriques de répartition pour comparer l'utilisation entre les catégories.
 
 #### Analyser les totaux par span {#analyze-totals-per-span}
 
-Utilisez les distributions `ml_obs.span.llm.total.cost` et `ml_obs.span.llm.total.tokens` pour les moyennes et les centiles par span. Chaque distribution enregistre une observation totale par span applicable. Le coût total inclut les spans LLM et d'embedding, ainsi que les coûts des spans d'outils renseignés par l'utilisateur. Les jetons totaux incluent uniquement les spans LLM.
+Utilisez les distributions `ml_obs.span.llm.total.cost` et `ml_obs.span.llm.total.tokens` pour les moyennes et les centiles par span. Chaque distribution enregistre une observation totale par span applicable. Le coût total inclut les spans LLM et d'embedding, ainsi que les coûts des spans d'outils fournis par l'utilisateur. Le nombre total de jetons inclut uniquement les spans LLM.
 
 Par exemple, tracez le coût moyen et l'utilisation moyenne des jetons par span :
 
@@ -107,9 +107,9 @@ sum:ml_obs.span.llm.tokens{ml_app:my-app,io_type:input} by {input_type,token_mod
 
 {{< img src="llm_observability/cost_by_token_modality.png" alt="Graphique linéaire du coût estimé des LLM par modalité de jeton, affichant l'audio et le texte en cents." caption="Coût estimé des LLM regroupé par modalité de jeton, affiché en cents." style="width:100%;" >}}
 
-Pour un span avec un coût total valide ou un nombre de jetons valide, ses valeurs de répartition s'additionnent pour former ce total. Lorsqu'un total n'est pas disponible pour le coût ou les jetons, les métriques de répartition conservent les valeurs d'entrée ou de sortie disponibles. La distribution totale correspondante ne reçoit aucune observation.
+Pour un span avec un coût total ou un nombre de jetons valide, les valeurs de sa répartition s'additionnent pour former ce total. Lorsqu'un total n'est pas disponible pour le coût ou les jetons, les métriques de répartition conservent les valeurs d'entrée ou de sortie disponibles. La distribution totale correspondante ne reçoit aucune observation.
 
-N'ajoutez pas les métriques de répartition aux métriques `.total.*` correspondantes lors du calcul des totaux, car cela compterait deux fois la même utilisation.
+N'ajoutez pas les métriques de répartition à leurs métriques `.total.*` correspondantes lors du calcul des totaux, car cela compterait deux fois la même utilisation.
 
 ## Tags personnalisés sur les métriques de coût et de tokens {#custom-tags-on-cost-and-tokens-metrics}
 
@@ -120,7 +120,7 @@ Les métriques de coût et de tokens LLM de Datadog sont fournies avec des tags 
 ### Fonctionnement {#how-it-works}
 
 1. Taguez vos spans LLM avec les attributs selon lesquels vous souhaitez ventiler les dépenses, en utilisant le paramètre `tags` du SDK (ou l'auto-instrumentation)
-2. Dans la même annotation, indiquez lesquelles de ces clés de tag doivent être propagées aux métriques de coût en transmettant les clés au paramètre `cost_tags` (Python) ou `costTags` (Node.js). Consultez [SDK Reference][7] pour connaître la syntaxe d'instrumentation complète et les règles concernant le moment où effectuer l'instrumentation
+2. Dans la même annotation, indiquez lesquelles de ces clés de tag doivent être propagées aux métriques de coût en transmettant les clés au paramètre `cost_tags` (Python) ou `costTags` (Node.js). Consultez la [référence du SDK][7] pour connaître la syntaxe complète de l'instrumentation et les règles de chronométrage. Pour l'instrumentation OpenTelemetry, définissez l'attribut de span `_dd.ml_obs.cost_tags`. Consultez [les tags de coût OpenTelemetry][12]
 3. Une fois propagées, ces clés de tag apparaissent en tant que tags sur les métriques de coût et de tokens LLM. Vous pouvez les utiliser partout dans Datadog où ces métriques sont exploitées : les dashboards, les monitors, les notebooks et la recherche de traces
 
 <div class="alert alert-warning">Configurez uniquement des tags avec des valeurs bornées (telles que <code>team</code>, <code>customer_tier</code>, ou <code>feature</code>). Les tags avec des valeurs non bornées ou à haute cardinalité (telles que les ID utilisateur ou les ID de requête) ne sont pas entièrement pris en charge et peuvent être tronqués ou omis des métriques résultantes.</div>
@@ -145,9 +145,9 @@ Dans Agent Observability, sélectionnez {{< ui >}}Cost{{< /ui >}} dans la naviga
 
 Cost Overview comprend :
 - {{< ui >}}Spend breakdown{{< /ui >}} : un diagramme de Sankey de vos {{< ui >}}Total Estimated Spend{{< /ui >}}, comparé à la période précédente. Sélectionnez {{< ui >}}By app{{< /ui >}}, {{< ui >}}By provider{{< /ui >}} ou {{< ui >}}Custom Tags{{< /ui >}} pour déterminer quelles applications, quels fournisseurs ou quels [tags personnalisés](#custom-tags-on-cost-and-tokens-metrics) sont à l'origine de vos dépenses. Chaque entrée indique le montant dépensé, sa part dans les dépenses totales et l'évolution par rapport à la période précédente.
-- {{< ui >}}Cost Savings Opportunity{{< /ui >}} : des [Insights][8] qui identifient des moyens concrets de réduire les dépenses, comme les prompts qui n'utilisent pas le cache de prompts du fournisseur. Chaque insight indique l'application concernée et les économies estimées. [Le dimensionnement des modèles Frontier][9] met en évidence les dépenses liées aux modèles haut de gamme afin de donner la priorité aux essais avec des modèles moins coûteux.
+- {{< ui >}}Cost Savings Opportunity{{< /ui >}} : des [Insights][8] qui identifient des moyens concrets de réduire les dépenses, comme les prompts qui n'utilisent pas le cache de prompts du fournisseur. Chaque insight indique l'application concernée et les économies estimées. [Frontier model sizing][9] met en évidence les dépenses liées aux modèles premium afin de privilégier les essais avec des modèles moins coûteux.
 - {{< ui >}}Cost Trend{{< /ui >}} : une série temporelle des dépenses pour une application ou pour toutes les applications. Regroupez-la par application, service, nom de modèle, fournisseur de modèle ou tag personnalisé, et ajoutez des filtres pour affiner les résultats.
-- {{< ui >}}Wasted Spend{{< /ui >}} : les dépenses liées aux appels ayant échoué, aux réponses de faible qualité et aux problèmes détectés par [Insights][8], ventilées par application. Pour le gaspillage identifié par Insights, ouvrez le résultat pour examiner la cause profonde, les traces affectées et la correction recommandée. Consultez [comment Insights mesure les dépenses inutiles][10].
+- {{< ui >}}Wasted Spend{{< /ui >}} : les dépenses liées aux appels ayant échoué, aux réponses de faible qualité et aux problèmes détectés par [Insights][8], ventilées par application. Pour le gaspillage identifié par Insights, ouvrez le résultat pour examiner la cause première, les traces affectées et la correction recommandée. Voir [comment Insights mesure les dépenses inutiles][10].
 - {{< ui >}}Cache Efficiency{{< /ui >}} : les économies nettes réalisées grâce à la mise en cache des prompts, ainsi que le taux de succès du cache, le taux de réutilisation du cache et le coût des entrées non mises en cache. Pour obtenir des métriques de cache précises, fournissez la [ventilation complète des jetons de cache](#how-token-counts-are-calculated).
 
 Pour afficher les coûts d'une seule application, cliquez sur l'application dans le diagramme de Sankey de Cost Overview. Vous pouvez également la sélectionner dans {{< ui >}}Applications{{< /ui >}} et ouvrir l'onglet {{< ui >}}Cost{{< /ui >}}. La _vue Cost_ de l'application propose :

@@ -5,6 +5,12 @@ aliases:
   - /agent/fleet_automation/remote_management
 disable_toc: false
 further_reading:
+- link: "/remote_configuration"
+  tag: "Documentation"
+  text: "Find out more about Remote Configuration"
+- link: "/infrastructure/list/#agent-configuration"
+  tag: "Documentation"
+  text: "Learn about the Agent configuration view"
 - link: https://www.datadoghq.com/blog/fleet-automation-central-configuration
   tag: Blog
   text: Centrally set up and scale monitoring of your infrastructure and apps with Datadog Fleet Automation
@@ -14,12 +20,6 @@ further_reading:
 - link: https://www.datadoghq.com/blog/ddot-gateway
   tag: Blog
   text: Centralize and govern your OpenTelemetry pipeline with the DDOT gateway
-- link: "/remote_configuration"
-  tag: "Documentation"
-  text: "Find out more about Remote Configuration"
-- link: "/infrastructure/list/#agent-configuration"
-  tag: "Documentation"
-  text: "Learn about the Agent configuration view"
 - link: "https://www.datadoghq.com/blog/fleet-automation/"
   tag: "Blog"
   text: "Centrally govern and remotely manage Datadog Agents at scale with Fleet Automation"
