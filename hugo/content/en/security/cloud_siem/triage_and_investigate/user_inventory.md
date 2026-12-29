@@ -84,7 +84,7 @@ An active Open Cybersecurity Schema Framework (OCSF) pipeline is optional. Cloud
 Each Entity Pack syncs one identity per account from its identity source. User Inventory links identities that belong to the same person into one user:
 
 - **Linked automatically**: Identities that share a principal ID or an email address are linked to the same user.
-- **Suggested**: When a match is less certain, such as two identities with the same display name and no shared identifier, the identity appears as a suggestion for you to review. Display names alone never link identities automatically. See [Review suggested identities](#review-suggested-identities).
+- **Suggested**: When a match is less certain, such as when two identities have the same display name but no shared identifier, the identity appears as a suggestion for you to review. Display names alone never link identities automatically. See [Review suggested identities](#review-suggested-identities).
 
 You can also link and unlink identities yourself. See [Manage linked identities](#manage-linked-identities).
 
