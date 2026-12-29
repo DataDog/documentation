@@ -25,8 +25,8 @@ Datadog recommends this setup because:
 
 | Data | Direction | Description |
 |------|-----------|-------------|
-| Search queries | Datadog → BYOC | Queries from Log Explorer, dashboards, monitors |
-| Query results | BYOC → Datadog | Matching log entries for Log Explorer, dashboards, monitors, and Bits Investigation |
+| Search queries | Datadog → BYOC | Queries from Log Explorer, dashboards, monitors, and AI features |
+| Query results | BYOC → Datadog | Matching log entries for Log Explorer, dashboards, monitors, and AI features |
 | Index management | Datadog → BYOC | Index creation, updates, deletion |
 
 Query results go to the Datadog site that your organization uses. For more information, see [Query path][3].

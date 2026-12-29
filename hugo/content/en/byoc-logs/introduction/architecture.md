@@ -92,6 +92,8 @@ Notebooks, dashboards, monitors, Bits Investigation, and MCP Server query BYOC d
 
 Query results go to the [Datadog site][5] that your organization uses, and Datadog processes them there. The location of the user who runs the query does not change where results are sent or processed. Datadog does not have a site in every country. Make sure that the location of your site meets your data residency requirements.
 
+For Log Explorer searches, Datadog processes query results in memory and does not cache or store them.
+
 ## Connection to Datadog UI
 
 Connect the Datadog UI to the BYOC engine in one of the following ways. Deployments managed by the [Datadog Operator][4] support only the reverse connection:
