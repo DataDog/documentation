@@ -34,9 +34,9 @@ Datadog runs [experiment diagnostics][9] with experiment analysis to check expos
 
 The top of the experiment results page summarizes the experiment's status. It shows the diagnostics result, how much of the planned duration has passed, how the primary metric changed, and exposures over time.
 
-Below the summary, the {{< ui >}}Decision Metrics{{< /ui >}} table shows a scorecard for each decision metric. Each row summarizes how one metric compared between the treatment and control variants.
+The {{< ui >}}Decision Metrics{{< /ui >}} table shows a scorecard for each decision metric. Each row summarizes how one metric compared between the treatment and control variants.
 
-{{< img src="/product_analytics/experiment/exp_reading_scorecard_v2.png" alt="The experiment results page. A summary shows a Ready for Decision status, a decision breakdown with diagnostics passed, duration of 22 of 22 days, and the primary metric up 15.4%, and an exposures chart. Below it, the Decision Metrics table shows control and treatment values, relative lift, and confidence interval bars for two metrics." style="width:90%;" >}}
+{{< img src="/product_analytics/experiment/exp_reading_scorecard_v2.png" alt="The experiment results page. A summary shows a Ready for Decision status, a decision breakdown with diagnostics passed, duration of 22 of 22 days, and the primary metric up 15.4%, and an exposures chart. It also shows the Decision Metrics table with control and treatment values, relative lift, and confidence interval bars for two metrics." style="width:90%;" >}}
 
 ### What the scorecard shows
 
