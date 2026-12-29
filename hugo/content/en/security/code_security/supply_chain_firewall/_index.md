@@ -12,7 +12,7 @@ further_reading:
 
 Supply Chain Firewall (SCFW) prevents malicious open source packages from entering your development environments at the point of installation, before they reach repositories or CI/CD pipelines.
 
-SCFW wraps supported package manager commands. The CLI supports `npm`, `pip`, and `poetry`, and the GitHub Action also supports `uv`, `pnpm`, `yarn`, and `bun`. SCFW evaluates each package in an installation command in this order:
+SCFW wraps supported package manager commands. The CLI supports `npm`, `pip`, and `poetry`, and the GitHub Action also supports `uv`, `pnpm`, `yarn`, and `bun`. SCFW evaluates each package in an installation command in the following order:
 
 1. The [custom allow and block policies](#organization-policies) you configure for your organization.
 1. The Datadog Security Research threat intelligence feed of known-malicious and compromised open source packages.
@@ -31,9 +31,8 @@ SCFW evaluates packages in one of two evaluation modes:
 - **Datadog**: Used when your Datadog API and application keys are available. SCFW evaluates packages with Datadog, including the Datadog Security Research threat intelligence feed and your organization policy, and reports outcomes to Datadog.
 - **Local**: Used when no Datadog keys are available. SCFW evaluates packages against public data sources, including the [malicious packages dataset][1] and OSV.dev, and doesn't report to Datadog. Organization policies and the SCFW Explorer are not available.
 
-When you run a package manager command, SCFW does the following:
+When you run a package manager command, such as `npm install react`, directly or through a shell alias, SCFW inspects the command as follows:
 
-1. You run a package manager command, such as `npm install react`, directly or through a shell alias.
 1. SCFW collects the packages the command would install.
 1. SCFW evaluates the packages and reports Allow, Warn, or Block.
 1. If the outcome is Allow, or you confirm a Warn, the installation proceeds. If the outcome is Block, no changes are made.
@@ -44,19 +43,17 @@ When you run a package manager command, SCFW does the following:
 SCFW includes the following capabilities. Select a card to read more about each capability:
 
 {{< card-grid card_width="220px" >}}
-  {{< image-card href="/security/code_security/supply_chain_firewall/install_cli/#install-the-cli" title="Block malicious packages" subtitle="Stop known-malicious and compromised packages before they are installed." >}}
+  {{< image-card href="#how-scfw-inspects-an-installation" title="Block malicious packages" subtitle="Stop known-malicious and compromised packages before they are installed." >}}
   {{< image-card href="#policy-schema" title="Control recently published packages" subtitle="Block, warn about, or allow package versions published within a set time window." >}}
   {{< image-card href="#organization-policies" title="Set allow and block rules" subtitle="Apply organization-wide policies to specific packages and versions." >}}
-  {{< image-card href="/security/code_security/supply_chain_firewall/install_cli/#install-the-cli" title="Allow, warn, or block installs" subtitle="Get an outcome and an actionable message for every install." >}}
+  {{< image-card href="#how-scfw-inspects-an-installation" title="Allow, warn, or block installs" subtitle="Get an outcome and an actionable message for every install." >}}
   {{< image-card href="/security/code_security/supply_chain_firewall/github_action/" title="Protect CI pipelines" subtitle="Inspect package installs on CI runners with the GitHub Action." >}}
   {{< image-card href="#investigate-installation-outcomes" title="Audit every outcome" subtitle="Search installation outcomes across developer machines and CI in the SCFW Explorer." >}}
 {{< /card-grid >}}
 
 ## Compatibility
 
-SCFW inspects installation commands for the following package managers. The CLI supports npm, pip, and Poetry. The GitHub Action supports all seven.
-
-SCFW supports these package manager versions and subcommands:
+SCFW supports the following package managers, versions, and subcommands:
 
 | Package manager | Available in | Supported versions | Inspected subcommands |
 |------------------|--------------|--------------------|-------------------------|
@@ -77,8 +74,6 @@ If a package manager version is below its minimum supported version, SCFW refuse
 - macOS or a common Linux distribution. Windows is not supported.
 - A supported package manager version. See [Compatibility](#compatibility).
 - SCFW 4.0.0 or later.
-
-Each setup path lists its own additional prerequisites.
 
 ## Get started
 
@@ -132,7 +127,7 @@ The `behaviours` and `recent_packages_behaviour` keys use British spelling.
 | `policies.block` | List of rules for package versions SCFW blocks. | None |
 | `policies.allow` | List of rules for package versions SCFW allows. | None |
 
-Rules in both `policies.block` and `policies.allow` accept these fields:
+Rules in both `policies.block` and `policies.allow` accept the following fields:
 
 | Field | Description |
 | --- | --- |
@@ -184,7 +179,7 @@ The SCFW Explorer includes every installation command that SCFW inspects, on dev
 
 The `security` toolset of the [Datadog MCP Server][7] gives AI clients access to your SCFW data. Use it to ask questions in natural language, such as which packages SCFW blocked this week or which rules your organization policy defines.
 
-<div class="alert alert-info">The SCFW MCP tools are in Preview. To use them, add <code>security</code> to the <code>toolsets</code> parameter. Preview tools are not included in <code>toolsets=all</code>.</div>
+<div class="alert alert-info">The SCFW MCP tools are in Preview and are not included in <code>toolsets=all</code>.</div>
 
 To enable the tools, [set up the Datadog MCP Server][8] and add `security` to the `toolsets` parameter in the endpoint URL. For example:
 

@@ -28,13 +28,13 @@ The [Supply Chain Firewall GitHub Action][5] installs Datadog's [Supply Chain Fi
 - A Linux or macOS runner
 - A package manager listed in the `package-managers` input: `npm`, `pip`, `poetry`, `uv`, `pnpm`, `yarn`, or `bun`
 - A supported package manager version. See [Compatibility](/security/code_security/supply_chain_firewall/#compatibility).
-- For `uv`, SCFW 4.2.0 or later. For `pnpm`, `yarn`, and `bun`, SCFW 4.2.1 or later. Set the `version` input accordingly.
+- If you pin the `version` input, SCFW 4.2.0 or later for `uv`, and SCFW 4.2.1 or later for `pnpm`, `yarn`, and `bun`
 
 The action requires Datadog keys and doesn't support local evaluation mode.
 
 ## Usage
 
-<div class="alert alert-warning">The action writes environment variables to <code>GITHUB_ENV</code>, which are accessible to all subsequent steps in the job, including third-party actions that run after this one. Because you supply <code>dd-api-key</code> or <code>dd-app-key</code>, audit the actions that follow in your workflow.</div>
+<div class="alert alert-warning">The action writes your Datadog keys and other environment variables to <code>GITHUB_ENV</code>. All subsequent steps in the job can read them, including third-party actions, so audit the actions that follow in your workflow.</div>
 
 Add the action to a job before the steps that install packages:
 
@@ -50,7 +50,7 @@ steps:
       dd-site: {{< region-param key="dd_site" >}}
 
   # npm and pip commands are inspected by SCFW before they run.
-  # Malicious packages are blocked; other installs proceed normally.
+  # SCFW blocks malicious packages and, by default, packages with warnings.
   - run: pip install -r requirements.txt
   - run: npm install
 ```
@@ -59,16 +59,9 @@ When SCFW blocks an installation, the step fails because `error-on-block` is `tr
 
 ### Control how SCFW handles warnings
 
-In CI, SCFW can't prompt for confirmation, so **it blocks warning-level findings by default**. To change this for a workflow, set the `SCFW_ON_WARNING` environment variable to `allow` or `block` on the step that runs the package manager command:
+In CI, SCFW can't prompt for confirmation, so **it blocks warning-level findings by default**. The action runs SCFW in Datadog evaluation mode, so your [organization policy][4] controls this behavior. To allow warning-level findings, set `behaviours.non_interactive_block_on_warning` to `false`. The setting defaults to `true`.
 
-```yaml
-steps:
-  - run: npm install
-    env:
-      SCFW_ON_WARNING: allow
-```
-
-To change this for your organization, set `behaviours.non_interactive_block_on_warning` in your [organization policy][4]. In CI, the organization policy takes precedence over `SCFW_ON_WARNING`.
+In CI, the organization policy takes precedence over the `SCFW_ON_WARNING` environment variable.
 
 ## Inputs
 
@@ -76,7 +69,7 @@ To change this for your organization, set `behaviours.non_interactive_block_on_w
 |-------|-------------|---------|
 | `version` | The SCFW release to install. Use `"latest"`, or pin to a specific release, v4 or later (for example, `"4.0.0"`). | `latest` |
 | `package-managers` | Comma-separated list of package managers to inspect. Supported: `npm`, `pip`, `poetry`, `uv` (SCFW 4.2.0 or later), `pnpm`, `yarn`, and `bun` (SCFW 4.2.1 or later). | `npm,pip,poetry` |
-| `error-on-block` | Fail the workflow step with a non-zero exit code when an installation is blocked. | `true` |
+| `error-on-block` | Fails the workflow step with a non-zero exit code when an installation is blocked. | `true` |
 | `dd-api-key` | Required. Datadog API key used for policy evaluation and reporting. Use `${{ secrets.DD_API_KEY }}`. | None |
 | `dd-app-key` | Required. Datadog application key used for policy evaluation and reporting. Use `${{ secrets.DD_APP_KEY }}`. | None |
 | `dd-site` | Your Datadog site ({{< region-param key="dd_site" code="true" >}}). | `datadoghq.com` |
@@ -89,7 +82,7 @@ To change this for your organization, set `behaviours.non_interactive_block_on_w
 |--------|-------------|
 | `scfw-version` | The installed version of Supply Chain Firewall. |
 
-## How it works
+## How the action works
 
 1. **Install**: The action downloads the SCFW binary for the runner's operating system and architecture from the SCFW GitHub release, and verifies it against the release's SHA-256 checksum manifest.
 

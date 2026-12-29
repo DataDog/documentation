@@ -102,7 +102,7 @@ scfw configure \
     --alias-poetry
 ```
 
-The `--dd-*` options are optional. Without them, SCFW runs in [local evaluation mode](/security/code_security/supply_chain_firewall/#how-scfw-inspects-an-installation). The preceding example enables aliases for npm, pip, and poetry.
+The `--dd-*` options are optional. Without them, SCFW runs in [local evaluation mode](/security/code_security/supply_chain_firewall/#how-scfw-inspects-an-installation). The preceding example enables aliases for npm, pip, and Poetry.
 
 The configuration command does the following:
 
@@ -150,7 +150,7 @@ The `SCFW_ON_WARNING` environment variable has the same effect as the `--allow-o
 
 In non-interactive contexts with no terminal, SCFW cannot prompt for confirmation, so it blocks warning-level results by default unless `--allow-on-warning`, `--block-on-warning`, or `SCFW_ON_WARNING` is set.
 
-For SCFW CLIs connected to Datadog, the organization policy setting `behaviours.non_interactive_block_on_warning` takes precedence over these options in non-interactive contexts. See the [Policy schema](/security/code_security/supply_chain_firewall/#policy-schema) section.
+In Datadog evaluation mode, the organization policy setting `behaviours.non_interactive_block_on_warning` takes precedence over these options in non-interactive contexts. See the [Policy schema](/security/code_security/supply_chain_firewall/#policy-schema) section.
 
 ### Command options
 
@@ -169,15 +169,15 @@ To upgrade, install the latest version with the method you used originally: run 
 
 ## Uninstall SCFW
 
-Uninstalling SCFW removes the CLI and the configuration it manages from your environment.
+To uninstall SCFW:
 
-Before removing the binary, run `scfw configure --remove` to remove SCFW-managed configuration from your environment:
+1. Remove SCFW-managed configuration from your environment:
 
-```bash
-scfw configure --remove
-```
+   ```bash
+   scfw configure --remove
+   ```
 
-Then remove the `scfw` binary, for example by deleting it from `/usr/local/bin`, or from `$(go env GOPATH)/bin` if you installed it with `go install`.
+1. Remove the `scfw` binary, for example by deleting it from `/usr/local/bin`, or from `$(go env GOPATH)/bin` if you installed it with `go install`.
 
 ## Troubleshoot
 
