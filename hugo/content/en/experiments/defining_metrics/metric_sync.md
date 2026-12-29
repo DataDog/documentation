@@ -44,9 +44,9 @@ Before using Metric Sync, you need:
 | Product Analytics Metrics Write<br>(`product_analytics_metrics_write`) | `plan`, `execute`, `status`, and `result` |
 | Product Analytics Certified Metrics Write<br>(`product_analytics_certified_metrics_write`) | `plan` and `execute`, when `options.is_certified` is `true` (default) |
 
-- **`plan` requires write permissions.** A server-side plan does not change definitions, but it requires the same permissions as `execute`. There is no plan-only application key scope, so give the application key only to trusted CI jobs, including jobs that run `plan`.
-- **Skip the certified metrics permission.** Set `options.is_certified: false` to sync metrics without certifying them.
-- **Check YAML without credentials.** Run `metric-sync validate ./metrics`. Validation runs locally and does not replace a server-side `plan`.
+- **`plan` requires write permissions**: A server-side plan does not change definitions, but it requires the same permissions as `execute`. There is no plan-only application key scope, so give the application key only to trusted CI jobs, including jobs that run `plan`.
+- **Skip the certified metrics permission**: Set `options.is_certified: false` to sync metrics without certifying them.
+- **Check YAML without credentials**: Run `metric-sync validate ./metrics`. Validation runs locally and does not replace a server-side `plan`.
 
 ## Install the CLI
 
