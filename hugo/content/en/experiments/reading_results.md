@@ -22,7 +22,7 @@ After you [launch an experiment][1], the experiment results page is the central 
 - **Measure metrics**: Review scorecards that compare control and treatment performance on your decision metrics.
 - **Analyze results further**: Break metric lift down by user segments or plot lift over time to understand how your change performed across cohorts.
 - **Inspect session replays**: Open individual user session replays to see how specific users experienced each variant.
-- **Document learnings**: Record conclusions and takeaways for your team.
+- **Document learnings**: Record a hypothesis and a summary of conclusions for your team.
 
 The following sections explain the metric scorecard and how to explore results.
 
@@ -32,9 +32,11 @@ Datadog runs [experiment diagnostics][9] with experiment analysis to check expos
 
 ## Metric scorecard
 
-The experiment results page shows a scorecard for each decision metric. Each row summarizes how one metric compared between the treatment and control variants.
+The top of the experiment results page summarizes the experiment's status. It shows the diagnostics result, how much of the planned duration has passed, how the primary metric changed, and exposures over time.
 
-{{< img src="/product_analytics/experiment/exp_reading_exps_scorecard.png" alt="The experiment results overview showing a decision metrics table with control and treatment values, relative lift, and confidence interval bars for three metrics." style="width:90%;" >}}
+Below the summary, the {{< ui >}}Decision Metrics{{< /ui >}} table shows a scorecard for each decision metric. Each row summarizes how one metric compared between the treatment and control variants.
+
+{{< img src="/product_analytics/experiment/exp_reading_scorecard_v2.png" alt="The experiment results page. A summary shows a Ready for Decision status, a decision breakdown with diagnostics passed, duration of 22 of 22 days, and the primary metric up 15.4%, and an exposures chart. Below it, the Decision Metrics table shows control and treatment values, relative lift, and confidence interval bars for two metrics." style="width:90%;" >}}
 
 ### What the scorecard shows
 
@@ -43,6 +45,8 @@ For each metric, the scorecard displays:
 - **Control and treatment values**: The average per-subject metric value in each variant.
 - **Relative lift**: The percent change in that average between treatment and control.
 - **Confidence interval**: A range of lift values consistent with the observed data, shown as a bar centered on the relative lift estimate.
+
+The scorecard shows relative lift by default. To see the difference in the metric's own units (Treatment − Control), select {{< ui >}}Absolute lift{{< /ui >}} from the lift dropdown above the scorecard.
 
 The width and interpretation of the confidence interval depend on the experiment's configured [analysis method][2].
 
@@ -74,27 +78,27 @@ If [multiple testing correction][8] is enabled, confidence intervals are wider b
 
 ### Global lift
 
-Experiments typically enroll only a subset of eligible users. Switch to the {{< ui >}}Global lift{{< /ui >}} tab on the metric scorecard to estimate how rolling out the treatment to all eligible users would affect your overall metric totals. See [Global Lift][7] for the full methodology.
+Experiments typically enroll only a subset of eligible users. Select {{< ui >}}Global lift{{< /ui >}} from the lift dropdown above the scorecard to estimate how rolling out the treatment to all eligible users would affect your overall metric totals. See [Global Lift][7] for the full methodology.
 
 {{< img src="/product_analytics/experiment/exp_reading_global_lift.png" alt="The Global lift tab of the experiment scorecard showing control and treatment average metric values, coverage, and global lift for each decision metric." style="width:90%;" >}}
 
-For each metric, the {{< ui >}}Global lift{{< /ui >}} tab displays:
+For each metric, the {{< ui >}}Global lift{{< /ui >}} view displays:
 
-- **Control and treatment values**: The average per-subject metric value in each variant—the same values shown on the main scorecard tab.
+- **Control and treatment values**: The average per-subject metric value in each variant—the same values shown in the {{< ui >}}Relative lift{{< /ui >}} view.
 - **Coverage**: The estimated proportion of your global metric total associated with the experiment's eligible population (excluding the effect of the experiment).
 - **Global lift**: The estimated change to your overall metric totals if the treatment were released to all eligible users. Datadog calculates global lift as the product of coverage and the experiment's local (relative) lift.
 
 ### Statistical details
 
-The {{< ui >}}Statistical details{{< /ui >}} tab (calculator icon) on the metric scorecard shows additional statistics for the experiment's [analysis method][2], beyond the group means and lift estimates. When [CUPED][15] is on, the statistics use the CUPED-adjusted results. See [Lift and Interval Calculations][12] and [Expected Regret and EVSI][13] for the full methodology.
+Select {{< ui >}}Statistical details{{< /ui >}} from the lift dropdown above the scorecard to see additional statistics for the experiment's [analysis method][2], beyond the group means and lift estimates. When [CUPED][15] is on, the statistics use the CUPED-adjusted results. See [Lift and Interval Calculations][12] and [Expected Regret and EVSI][13] for the full methodology.
 
-For fixed-sample, sequential, and sequential hybrid analysis, the tab includes:
+For fixed-sample, sequential, and sequential hybrid analysis, the view includes:
 
 - **Standard Error**: The standard error of the relative lift estimate, in percentage points. A smaller value means a more precise estimate.
 - **p-value**: Smaller values mean stronger evidence of a real effect. For the technical interpretation for each analysis method, see [Lift and Interval Calculations][14].
 - **z-score**: The number of standard errors between the lift estimate and zero. The sign shows the direction of the change, not whether it is desirable.
 
-For Bayesian analysis, the tab includes:
+For Bayesian analysis, the view includes:
 
 - **Prob. Beats Control**: The posterior probability that the treatment moves the metric in the desired direction.
 - **Min. Expected Regret**: The lift you lose if the better-looking variant turns out to be the wrong choice, averaged over the chance that it is. Datadog shows it as a percentage of the control value.
