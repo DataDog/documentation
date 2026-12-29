@@ -194,31 +194,27 @@ To sync your changes:
 
 ### Interrupted and failed operations
 
-An execute operation applies all of its source and metric changes together. If the operation fails at any step, Datadog applies none of its changes.
+An `execute` operation applies all of its source and metric changes together. If any step fails, Datadog applies none of them.
 
-After Datadog accepts the submission, the operation runs independently of the CLI. Stopping the CLI, canceling a CI job, or reaching the command timeout does not cancel the server operation. A polling error does not mean the operation failed. Use the operation ID (`metric_sync_id`) with `status` and `result` to confirm the outcome. The operation ID differs from the stable `sync_id` values in YAML.
+After Datadog accepts a submission, the operation runs on the server, independent of the CLI. Stopping the CLI, canceling a CI job, or reaching the command timeout does not cancel the operation. A polling error does not mean that the operation failed. To confirm the outcome, run `status` and `result` with the operation ID (`metric_sync_id`). The operation ID is different from the `sync_id` values in your YAML.
 
 ### Retry a submission
 
-If a command stops before you see the result, follow these steps before you submit again:
+If a command stops before you see the result, check what happened before you submit again:
 
-1. Run `metric-sync status <METRIC_SYNC_ID>` with the printed operation ID.
-2. If the operation is still running, wait for it to finish.
-3. If the operation succeeded, you do not need to retry.
-4. If the operation failed, correct the cause and submit with a new idempotency key.
-5. If you cannot confirm that Datadog received the submission, resubmit the same definitions and options with the same `--idempotency-key`:
+- **If you have the operation ID**, run `metric-sync status <METRIC_SYNC_ID>`:
+  - If the operation is still running, wait for it to finish.
+  - If the operation succeeded, you do not need to retry.
+  - If the operation failed, correct the cause and submit with a new idempotency key. Reusing the failed operation's key returns the same failed operation.
+- **If you cannot confirm that Datadog received the submission**, resubmit the same definitions and options with the same idempotency key:
 
-   ```shell
-   metric-sync execute ./metrics --idempotency-key <EXECUTION_KEY>
-   ```
+  ```shell
+  metric-sync execute ./metrics --idempotency-key <EXECUTION_KEY>
+  ```
 
-Choose the key before you submit and reuse it for retries of that request. For a matching key and request, Datadog returns the existing operation instead of creating a new one. Reusing a key with a different request returns a conflict, so use separate keys for `plan` and `execute`.
+Datadog uses the idempotency key to detect repeated submissions. When the key and request match an earlier submission, Datadog returns that operation instead of creating a new one. Reusing a key with a different request returns a conflict, so use separate keys for `plan` and `execute`.
 
-When you omit `--idempotency-key`, the CLI generates a key. A CI job rerun or a new local command can generate a different key, so Datadog treats it as a new submission. To retry the same submission, set the key explicitly.
-
-A CI retry that submits the same files and options can also reuse the generated key and return the earlier result.
-
-If the server operation failed, reusing its key returns the same failed operation. Correct the cause and use a new key for the next attempt.
+When you omit `--idempotency-key`, the CLI generates a key. Locally, each command gets a new key. In CI, the key also depends on the run, such as the GitHub run ID and attempt number. Rerunning a job usually counts as a new submission. To retry the same submission, choose a key before you submit and set it explicitly.
 
 ## Remove synced metrics
 
