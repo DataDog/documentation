@@ -10,27 +10,27 @@ further_reading:
   text: Configurer les remplacements d'image
 - link: /byoc-logs/operate/troubleshooting/
   tag: Documentation
-  text: Dépannage BYOC
+  text: Résoudre les problèmes liés à BYOC
 - link: https://www.datadoghq.com/blog/simplify-byoc-cluster-operations-with-datadog-operator/
   tag: Blog
-  text: Simplifier les opérations de cluster BYOC avec le Datadog Operator
-title: Installer BYOC Logs avec le Datadog Operator
+  text: Simplifier les opérations du cluster BYOC avec le Datadog Operator
+title: Installer BYOC for Logs avec le Datadog Operator
 ---
 ## Présentation {#overview}
 
 Utilisez le Datadog Operator v1.33.0 ou une version ultérieure pour déployer un nouveau cluster BYOC sur Amazon EKS. Une ressource personnalisée `DatadogBYOCCluster` déclare les composants du moteur BYOC et les Observability Pipelines Workers qui leur envoient des logs. L'opérateur crée et réconcilie leurs ressources Kubernetes, configure la connexion entre les Workers et les indexeurs et signale leur disponibilité.
 
-Ce guide couvre les nouveaux déploiements sur AWS qui utilisent la [connexion inverse vers Datadog][1]. L'opérateur ne prend pas en charge la configuration d'Ingress BYOC. Si votre déploiement nécessite Ingress, contactez votre représentant Datadog. Pour GCP ou Azure, utilisez les [guides d'installation Helm][2].
+Ce guide couvre les nouveaux déploiements sur AWS en utilisant la [connexion inverse vers Datadog][1]. L'opérateur ne prend pas en charge la configuration d'Ingress BYOC. Si votre déploiement nécessite Ingress, contactez votre représentant Datadog. Pour GCP ou Azure, utilisez les [guides d'installation Helm][2].
 
-L'opérateur utilise des images par défaut pour le moteur BYOC et les Workers. La mise à niveau de l'opérateur met également à jour ces images par défaut. Les tags ou digests d'image explicites dans `spec.imageOverrides` épinglent l'image correspondante. Voir [Remplacements d'image][3].
+L'opérateur utilise des images par défaut pour le moteur BYOC et les Workers. La mise à niveau de l'opérateur met également à jour ces images par défaut. Les tags ou digests d'image explicites dans `spec.imageOverrides` verrouillent l'image correspondante. Voir [Remplacements d'image][3].
 
 ## Prérequis {#prerequisites}
 
-- BYOC Logs et Observability Pipelines activés dans votre organisation Datadog. Pour demander l'accès à BYOC Logs, contactez votre équipe de compte Datadog ou le [support Datadog][22].
+- BYOC for Logs et Observability Pipelines activés dans votre organisation Datadog. Pour demander l'accès à BYOC, contactez votre équipe de compte Datadog ou le [support Datadog][22].
 - Un cluster EKS qui répond aux [exigences du cluster Kubernetes BYOC][21], avec un accès `kubectl` et Helm installé.
 - Un bucket S3 et une base de données PostgreSQL accessibles depuis les pods BYOC. L'opérateur ne provisionne pas ces services. Consultez les [prérequis AWS][4].
 - Un rôle IAM avec les [autorisations S3 requises][5] et une politique de confiance IRSA pour le compte de service BYOC.
-- Un provisionneur de volumes persistants et une StorageClass, cette dernière étant définie par défaut ou spécifiée dans les modèles de demande de volume.
+- Un provisionneur de volumes persistants et une StorageClass, soit définis par défaut, soit spécifiés dans les modèles de demande de volume.
 - Accès sortant vers Datadog et les registres d'images, ainsi qu'une connectivité vers S3 et PostgreSQL. Les sources de logs doivent pouvoir atteindre le Service du Worker.
 
 L'exemple utilise une réplique par composant requis. Dimensionnez les [ressources, répliques et stockage][7] pour votre charge de travail. Les paramètres omis utilisent les [valeurs par défaut de l'opérateur][7].
@@ -79,7 +79,7 @@ watchNamespaces:
   - ""
 ```
 
-Utilisez la version 2.33.0 ou ultérieure du chart Helm de Datadog Operator avec l'image par défaut de l'opérateur fournie par le chart. La version du chart et la version de l'image de l'opérateur sont des numéros de version distincts.
+Utilisez la version 2.33.0 ou ultérieure du chart Helm du Datadog Operator avec l'image par défaut de l'opérateur fournie par le chart. La version du chart et la version de l'image de l'opérateur sont des numéros de version distincts.
 
 `watchNamespaces: [""]` surveille tous les espaces de noms, y compris l'espace de noms `byoc` utilisé dans ce guide. Pour restreindre le périmètre de surveillance, listez les espaces de noms à gérer, y compris `byoc`. Si vous omettez ce paramètre, l'opérateur ne surveille que son espace de noms d'installation.
 
@@ -93,7 +93,7 @@ helm install datadog-operator datadog/datadog-operator \
   --values operator-values.yaml
 ```
 
-Si un opérateur est déjà installé, activez `datadogBYOCCluster` et les deux CRD liés au BYOC dans son fichier de valeurs existant. Mettez à niveau cette version dans son espace de noms existant. Conservez les autres contrôleurs et CRD activés. N'appliquez pas les paramètres `false` de l'exemple précédent. Incluez `byoc` dans son périmètre de surveillance. Voir [Installation de l'opérateur][9].
+Si un opérateur est déjà installé, activez `datadogBYOCCluster` et les deux CRD liés à BYOC dans son fichier de valeurs existant. Mettez à niveau cette version dans son espace de noms existant. Conservez les autres contrôleurs et CRD activés. N'appliquez pas les paramètres `false` de l'exemple précédent. Incluez `byoc` dans son périmètre de surveillance. Voir [Installation de l'opérateur][9].
 
 Vérifiez que les deux CRD sont installés et que le pod de l'opérateur est en cours d'exécution :
 
@@ -120,7 +120,7 @@ Créez l'espace de noms :
 kubectl create namespace byoc
 ```
 
-Stockez la clé d'API Datadog et l'URI de connexion PostgreSQL dans des Secrets dans cet espace de noms :
+Stockez la clé d'API Datadog et l'URI de connexion PostgreSQL dans des secrets au sein de cet espace de noms :
 
 ```shell
 kubectl create secret generic datadog-secret \
@@ -132,7 +132,7 @@ kubectl create secret generic byoc-postgres \
   --from-literal=primary-uri='postgresql://<USERNAME>:<PASSWORD>@<HOST>:<PORT>/<DATABASE>'
 ```
 
-Utilisez les paramètres de connexion à la base de données requis par votre service PostgreSQL, y compris les paramètres TLS si nécessaire. Encodez pour les URL les caractères spéciaux du nom d'utilisateur et du mot de passe.
+Utilisez les paramètres de connexion à la base de données requis par votre service PostgreSQL, y compris les paramètres TLS si nécessaire. Encodez en URL les caractères spéciaux du nom d'utilisateur et du mot de passe.
 
 ## Créer le cluster BYOC {#create-the-byoc-cluster}
 
@@ -207,35 +207,35 @@ kubectl wait --for=condition=Available \
   datadogbyoccluster/byoc-demo -n byoc --timeout=10m
 ```
 
-Vérifiez que `Reconciled` et `Available` sont `True` pour la génération actuelle de la ressource. `Available` agrège l'état de santé de la charge de travail ; il ne vérifie pas qu'un log a atteint BYOC. Si le délai d'attente est dépassé, inspectez les conditions, les événements de pod et le statut des PVC à l'aide du [guide de dépannage][14].
+Vérifiez que `Reconciled` et `Available` sont `True` pour la génération actuelle de la ressource. `Available` agrège l'état de santé de la charge de travail ; il ne vérifie pas qu'un log a atteint BYOC. Si le délai d'attente est dépassé, inspectez les conditions, les événements de pod et le statut PVC à l'aide du [guide de dépannage][14].
 
-Dans Datadog, ouvrez la [page **BYOC Logs**][20] et confirmez que le cluster est connecté.
+Dans Datadog, ouvrez la [page **BYOC for Logs**][20] et confirmez que le cluster est connecté.
 
 ### Envoyer un log de test {#send-a-test-log}
 
-Envoyez un log de test via la source configurée dans votre pipeline. Pour les sources qui envoient des logs au Worker, utilisez l'adresse de Service `byoc-demo-pipeline-default.byoc.svc.cluster.local` avec le port source et le protocole configurés. Ce Service est accessible depuis l'intérieur du cluster Kubernetes. Suivez la [documentation de la source][11] pour la configuration de l'expéditeur.
+Envoyez un log de test via la source configurée dans votre pipeline. Pour les sources qui envoient des logs au Worker, utilisez l'adresse de service `byoc-demo-pipeline-default.byoc.svc.cluster.local` avec le port source et le protocole configurés. Ce service est accessible depuis l'intérieur du cluster Kubernetes. Suivez la [documentation de la source][11] pour la configuration de l'expéditeur.
 
-Dans [Log Explorer][15], sélectionnez l'index BYOC Logs du cluster et confirmez que le log de test apparaît.
+Dans [Log Explorer][15], sélectionnez l'index BYOC du cluster et confirmez que le log de test apparaît.
 
 ## Configurer un déploiement de production {#configure-a-production-deployment}
 
 - Définissez les demandes de ressources, les limites de mémoire, le nombre de réplicas et le stockage à l'aide du [guide de dimensionnement][7].
-- Configurez les [tampons de Worker persistants et le temps d'arrêt][16] pour vos besoins d'ingestion.
+- Configurez les [tampons persistants des Workers et leur délai d'arrêt][16] selon vos besoins d'ingestion.
 - Configurez la [mise à l'échelle automatique][17] et la [surveillance][18]. Déployez le Datadog Agent ou DogStatsD séparément pour collecter les métriques du moteur.
 - Ajoutez des composants optionnels, plusieurs pipelines et des paramètres de planification partagés à l'aide de la [référence CRD][8].
-- Mettez à jour le manifeste `DatadogBYOCCluster` pour modifier les charges de travail gérées. L'Opérateur réconcilie les modifications manuelles apportées aux ressources générées avec la configuration déclarée.
+- Mettez à jour le manifeste `DatadogBYOCCluster` pour modifier les charges de travail gérées. L'Operator ramène les ressources générées modifiées manuellement à la configuration déclarée.
 
-## Supprimer le déploiement {#delete-the-deployment}
+## Supprimez le déploiement {#delete-the-deployment}
 
-Arrêtez les sources de logs en amont et laissez les Workers vider leurs tampons avant de supprimer le cluster :
+Arrêtez les sources de logs en amont et laissez les Workers se vider avant de supprimer le cluster :
 
 ```shell
 kubectl delete datadogbyoccluster byoc-demo -n byoc
 ```
 
-L'Opérateur attend que les Workers gérés soient supprimés avant de supprimer l'indexeur. Maintenez l'Opérateur en cours d'exécution jusqu'à ce que le nettoyage soit terminé. L'ordre d'arrêt ne garantit pas que les tampons se vident pendant le délai de grâce configuré pour l'arrêt.
+L'Operator attend que les Workers gérés soient supprimés avant de supprimer l'indexeur. Maintenez l'Operator en fonctionnement jusqu'à la fin du nettoyage. L'ordre d'arrêt ne garantit pas que les tampons se vident pendant le délai de grâce configuré pour leur arrêt.
 
-La suppression du cluster ne supprime pas le bucket S3 ou la base de données PostgreSQL correspondant. Inspectez les PVC restants avant tout nettoyage de stockage séparé ; ils peuvent contenir des données mises en tampon. Ne supprimez l'Opérateur qu'une fois le nettoyage de ses ressources gérées terminé et après avoir vérifié qu'aucune autre ressource n'en dépend.
+La suppression du cluster ne supprime pas le bucket S3 ou la base de données PostgreSQL correspondant. Inspectez les PVC restants avant tout nettoyage distinct du stockage ; ils peuvent contenir des données mises en tampon. Supprimez l'Operator seulement une fois le nettoyage de ses ressources gérées terminé et lorsqu'aucune autre ressource n'en dépend.
 
 ## Pour aller plus loin {#further-reading}
 

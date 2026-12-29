@@ -16,9 +16,9 @@ title: Instrumenter des applications Node.js avec OpenTelemetry
 ---
 ## Présentation {#overview}
 
-Instrumentez une application Node.js en installant un SDK OpenTelemetry pour Node.js et en le chargeant avant le code de l'application avec `--require`. Le SDK OpenTelemetry instrumente les frameworks et bibliothèques pris en charge sans modification de code. Il envoie des traces, des métriques et des logs via OTLP vers un collecteur OpenTelemetry.
+Instrumentez une application Node.js en installant un SDK OpenTelemetry pour Node.js et en le chargeant avant le code de l'application avec `--require`. Le SDK OpenTelemetry instrumente les frameworks et bibliothèques pris en charge sans modification de code. Il envoie des traces, des métriques et des logs via OTLP à un OpenTelemetry Collector.
 
-- **SDK DDOT pour Node.js** (préversion) : le package `dd-trace`, avec les variables d'environnement qui activent l'exportation OTLP et les conventions sémantiques OpenTelemetry. Il ajoute [des fonctionnalités spécifiques à Datadog](#enable-datadog-specific-capabilities).
+- **SDK DDOT pour Node.js** (Preview) : le package `dd-trace`, avec les variables d'environnement qui activent l'exportation OTLP et les conventions sémantiques OpenTelemetry. Il ajoute des [fonctionnalités spécifiques à Datadog](#enable-datadog-specific-capabilities).
 - **SDK OpenTelemetry amont pour Node.js** : le package `@opentelemetry/auto-instrumentations-node` du projet OpenTelemetry.
 
 ## Installer et exécuter {#install-and-run}
@@ -30,17 +30,18 @@ Instrumentez une application Node.js en installant un SDK OpenTelemetry pour Nod
 
 **Prérequis**
 
-- Un [runtime Node.js pris en charge][30] : Node.js 22 ou version ultérieure pour le SDK DDOT pour Node.js v6, ou Node.js 18 ou version ultérieure pour la gamme de versions v5. Sur un runtime plus ancien, le SDK DDOT pour Node.js v6 ne se charge pas et ne génère aucun log d'erreur. Sur Node.js 18 et 20, utilisez la gamme de versions v5.
+- Un [runtime Node.js pris en charge][30] : Node.js 22 ou version ultérieure pour le SDK DDOT pour Node.js v6, ou Node.js 18 ou version ultérieure pour la ligne de version v5. Sur un runtime plus ancien, le SDK DDOT pour Node.js v6 ne se charge pas et ne consigne aucune erreur. Sur Node.js 18 et 20, utilisez la ligne de version v5.
 - Le SDK DDOT pour Node.js :
-  - **Version minimale** : v6.0.0, ou v5.110.0 sur la gamme de versions v5. `npm install dd-trace` obtient la dernière version v6. Sur Node.js 18 ou 20, utilisez `npm install dd-trace@5`.
+  - **Version minimale** : v6.0.0, ou v5.110.0 sur la ligne de version v5. `npm install dd-trace` obtient la dernière version v6. Sur Node.js 18 ou 20, utilisez `npm install dd-trace@5`.
   - **Protocoles pris en charge** : `http/json`
-- Un récepteur OTLP que l'application peut atteindre. Datadog recommande le [collecteur DDOT][31], qui est en préversion. Le [collecteur OpenTelemetry en amont][32] fonctionne également. Vous choisissez le SDK OpenTelemetry et le collecteur OpenTelemetry indépendamment.
+- Un récepteur OTLP accessible par l'application. Sur Kubernetes, Datadog recommande le [DDOT Collector][31], qui est en Preview. Sur d'autres plateformes, Datadog recommande l'[Agent's Collector][42]. Il s'exécute parallèlement au Datadog Agent, dont certaines fonctionnalités du SDK DDOT ont besoin. L'[OpenTelemetry Collector amont][32] fonctionne également. Vous choisissez le SDK OpenTelemetry et l'OpenTelemetry Collector indépendamment.
 - Recommandé : un [Datadog Agent pour les modules complémentaires du SDK DDOT](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons), tels que Live Debugger et Continuous Profiler.
 
 
 [30]: /fr/tracing/trace_collection/compatibility/nodejs/
 [31]: /fr/opentelemetry/setup/ddot_collector/
 [32]: /fr/opentelemetry/setup/collector_exporter/
+[42]: /fr/opentelemetry/setup/agent/collector/
 
 1. Définissez les variables d'environnement. Remplacez `my-service`, les attributs de ressource, les espaces réservés `<OTEL_COLLECTOR_HOST>` et `<DATADOG_AGENT_HOST>`, ainsi que `app.js` par vos valeurs.
 
@@ -83,13 +84,13 @@ Instrumentez une application Node.js en installant un SDK OpenTelemetry pour Nod
 
 Conservez les quatre variables qui activent les SDK DDOT.
 
-Avec `DD_LOGS_INJECTION=true`, le SDK DDOT ajoute les identifiants de trace et de span aux logs que votre application écrit. Les logs collectés à partir de fichiers ou de la sortie standard sont alors corrélés avec les traces. L'attribut de ressource `datadog.log.source` active le [pipeline d'intégration de logs][2] Datadog qui analyse ces logs. Sur Kubernetes, vous pouvez le définir avec l'annotation de pod `resource.opentelemetry.io/datadog.log.source` à la place.
+Avec `DD_LOGS_INJECTION=true`, le SDK DDOT ajoute les ID de trace et de span aux logs écrits par votre application. Les logs collectés à partir de fichiers ou de la sortie standard sont alors corrélés avec les traces. L'attribut de ressource `datadog.log.source` active le [pipeline d'intégration de logs][2] Datadog qui analyse ces logs. Sur Kubernetes, vous pouvez le définir avec l'annotation de pod `resource.opentelemetry.io/datadog.log.source` à la place.
 
-**Pourquoi `DD_LOGS_OTEL_ENABLED=false`** : avec `DD_LOGS_OTEL_ENABLED=true`, le SDK DDOT pour Node.js désactive l'injection de logs, même avec `DD_LOGS_INJECTION=true`. Les logs collectés à partir de la sortie standard perdent alors leurs identifiants de trace et de span. Lorsque l'exportation des logs via OTLP est désactivée, ces logs conservent leur corrélation avec les traces.
+**Pourquoi `DD_LOGS_OTEL_ENABLED=false`** : Avec `DD_LOGS_OTEL_ENABLED=true`, le SDK DDOT pour Node.js désactive l'injection de logs, même avec `DD_LOGS_INJECTION=true`. Les logs collectés à partir de la sortie standard perdent alors leurs ID de trace et de span. Avec l'exportation des logs OTLP désactivée, ces logs conservent leur corrélation trace-log.
 
 [2]: /fr/opentelemetry/config/log_collection/#activate-log-integration-pipelines
 
-Le Datadog Agent ne prend en charge que les fonctionnalités spécifiques à Datadog. Vos traces, métriques et logs sont envoyés au collecteur OpenTelemetry, que vous déployiez ou non le Datadog Agent. Consultez [Le Datadog Agent pour les modules complémentaires](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons).
+Le Datadog Agent ne prend en charge que les fonctionnalités spécifiques à Datadog. Vos traces, métriques et logs sont envoyés à l'OpenTelemetry Collector, que vous déployiez ou non le Datadog Agent. Consultez [Le Datadog Agent pour les modules complémentaires](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons).
 
 **Spans créés avec l'API OpenTelemetry** : si votre application crée des spans avec l'API OpenTelemetry, enregistrez le `TracerProvider` du SDK DDOT au démarrage de l'application, avant le code qui crée les spans. Le SDK DDOT enregistre lui-même les API de métriques et de logs OpenTelemetry. Pour des exemples complets, consultez [Utiliser l'API OpenTelemetry avec les SDK DDOT][1].
 
@@ -106,7 +107,7 @@ new tracer.TracerProvider().register()
 **Prérequis**
 
 - Un runtime Node.js pris en charge par le [SDK OpenTelemetry amont pour JavaScript][33].
-- Un récepteur OTLP accessible par l'application. Datadog recommande le [collecteur DDOT][34], qui est en préversion. Le [collecteur OpenTelemetry en amont][35] fonctionne également. Vous choisissez le SDK OpenTelemetry et le collecteur OpenTelemetry indépendamment.
+- Un récepteur OTLP accessible par l'application. Datadog recommande le [DDOT Collector][34], qui est en Preview. L'[OpenTelemetry Collector amont][35] fonctionne également. Vous choisissez le SDK OpenTelemetry et l'OpenTelemetry Collector indépendamment.
 
 
 [33]: https://github.com/open-telemetry/opentelemetry-js#supported-runtimes
@@ -143,7 +144,7 @@ new tracer.TracerProvider().register()
 {{% /tab %}}
 {{< /tabs >}}
 
-Pour basculer entre le SDK DDOT et le SDK OpenTelemetry amont, modifiez le package installé, le module `--require` et les variables du SDK DDOT. La configuration principale et votre instrumentation de l'API OpenTelemetry restent les mêmes.
+Pour basculer entre le SDK DDOT et le SDK OpenTelemetry amont, modifiez le package installé, le module `--require` et les variables du SDK DDOT. La configuration principale et votre instrumentation de l'API OpenTelemetry restent identiques.
 
 ### Containers {#containers}
 
@@ -162,9 +163,9 @@ Pour exporter les métriques de runtime Node.js via OTLP, avec les noms des conv
 Avec le SDK DDOT pour Node.js, vous pouvez utiliser des fonctionnalités spécifiques à Datadog telles que :
 
 - [Continuous Profiler][6] : profils de CPU et de mémoire. Nécessite le Datadog Agent.
-- [Database Monitoring au niveau des requêtes SQL][7] : connecte les requêtes de base de données aux traces qui les exécutent.
+- [Database Monitoring au niveau des requêtes SQL][7] : relie les requêtes de base de données aux traces qui les exécutent.
 - [Data Streams Monitoring][8] : latence et débit de bout en bout de vos files d'attente et flux. Nécessite le Datadog Agent.
-- [Live Debugger][9] et [Dynamic Instrumentation][10] : inspectez et instrumentez le code en cours d'exécution depuis l'interface utilisateur Datadog, sans redéploiement. Ils nécessitent le Datadog Agent pour la Remote Configuration.
+- [Live Debugger][9] et [Dynamic Instrumentation][10] : inspectez et instrumentez le code en cours d'exécution depuis l'interface utilisateur Datadog, sans redéploiement. Ils ont besoin du Datadog Agent pour Remote Configuration.
 
 Pour les activer, ajoutez des variables comme celles-ci aux variables d'environnement du SDK DDOT ci-dessus :
 
@@ -187,7 +188,7 @@ Pour les fonctionnalités, leurs versions minimales et leurs prérequis, consult
 1. Vérifiez la configuration effective du SDK OpenTelemetry. Avec les SDK DDOT, utilisez les [logs de démarrage][12].
 2. Générez du trafic, puis recherchez les traces du service dans le [Trace Explorer][13], ses métriques dans le [Metrics Explorer][14] et ses logs dans le [Log Explorer][15].
 
-Pour les données de télémétrie manquantes et les autres problèmes, consultez [Dépannage de l'instrumentation d'application][16].
+Pour les données de télémétrie manquantes et autres problèmes, consultez [Dépanner l'instrumentation d'application][16].
 
 ## Pour aller plus loin {#further-reading}
 

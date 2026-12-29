@@ -92,7 +92,25 @@ Dans une étape d'expression, l'exécution utilise des _copies_ de toutes les va
 
 ## Tester des expressions et des fonctions {#test-expressions-and-functions}
 
-Consultez la page de test et de débogage pour savoir comment [tester une étape de workflow][3].
+Pour [tester une étape de workflow][3] sans exécuter les étapes précédentes, entrez des exemples de sorties sous {{< ui >}}Resolve variables{{< /ui >}} dans la boîte de dialogue de test. Conservez les références de variable dans votre expression ou fonction inchangées.
+
+Par exemple, pour tester l'expression suivante :
+
+```js
+_.includes($.Steps.Array_function.data, "Bits")
+```
+
+Entrez cet exemple de sortie pour `$.Steps.Array_function` sous {{< ui >}}Resolve variables{{< /ui >}} :
+
+```json
+{"data": ["Bits", "Logs"]}
+```
+
+Cliquez sur {{< ui >}}Test{{< /ui >}}. L'expression renvoie `true`. Pour tester le cas `false`, modifiez l'exemple de sortie comme suit :
+
+```json
+{"data": ["Logs"]}
+```
 
 [1]: https://lodash.com/
 [2]: /fr/actions/workflows/variables/

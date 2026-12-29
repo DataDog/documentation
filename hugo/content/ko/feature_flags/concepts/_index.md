@@ -20,9 +20,11 @@ Datadog Feature Flags의 작동 방식과 플래그, 환경, 타겟팅 및 거�
     {{< nextlink href="/feature_flags/concepts/flag_key_obfuscation" >}}플래그 키 난독화{{< /nextlink >}}
     {{< nextlink href="/feature_flags/concepts/monthly_flag_configuration_requests" >}}월간 플래그 구성 요청(MFCR){{< /nextlink >}}
     {{< nextlink href="/feature_flags/concepts/permissions" >}}권한 및 Access Control{{< /nextlink >}}
+    {{< nextlink href="/feature_flags/concepts/rollout_durations" >}}롤아웃 단계별 소요 시간{{< /nextlink >}}
     {{< nextlink href="/feature_flags/concepts/saved_filters" >}}저장된 필터{{< /nextlink >}}
     {{< nextlink href="/feature_flags/concepts/scheduled_rollouts" >}}예약된 롤아웃{{< /nextlink >}}
     {{< nextlink href="/feature_flags/concepts/stale_flags" >}}오래된 플래그{{< /nextlink >}}
+    {{< nextlink href="/feature_flags/concepts/subject_authorization" >}}주체 인가{{< /nextlink >}}
     {{< nextlink href="/feature_flags/concepts/targeting_attributes" >}}타겟팅 속성{{< /nextlink >}}
     {{< nextlink href="/feature_flags/concepts/targeting_rules" >}}타겟팅 규칙 및 필터{{< /nextlink >}}
     {{< nextlink href="/feature_flags/concepts/traffic_splitting" >}}트래픽 분할 및 무작위화{{< /nextlink >}}

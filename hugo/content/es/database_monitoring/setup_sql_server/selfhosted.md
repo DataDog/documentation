@@ -1,35 +1,38 @@
 ---
-description: Instalar y configurar Database Monitoring para SQL Server autoalojado
+description: Instale y configure Database Monitoring para SQL Server autohospedado
 further_reading:
 - link: /integrations/sqlserver/
   tag: Documentación
   text: Integración básica de SQL Server
 - link: /database_monitoring/troubleshooting/?tab=sqlserver
   tag: Documentación
-  text: Solucionar problemas comunes
+  text: Solucione problemas comunes
 - link: /database_monitoring/guide/sql_deadlock/
   tag: Documentación
-  text: Configurar la supervisión de bloqueos
+  text: Configure la supervisión de interbloqueos
 - link: /database_monitoring/guide/sql_extended_events/
   tag: Documentación
-  text: Configurar la recopilación de finalización de consultas y errores de consultas
+  text: Configure la recopilación de finalizaciones de consultas y errores de consultas
 - link: /database_monitoring/guide/parameterized_queries/
   tag: Documentación
-  text: Capturando valores de parámetros de consultas SQL
+  text: Captura de valores de parámetros de consultas SQL
+- link: /database_monitoring/guide/sql_real_execution_plans/
+  tag: Documentación
+  text: Recopilación de planes de ejecución reales
 - link: https://www.datadoghq.com/blog/migrate-sql-workloads-to-azure-with-datadog/
   tag: Blog
-  text: Estrategice su migración a Azure para cargas de trabajo de SQL con Datadog
+  text: Planifique su migración a Azure para cargas de trabajo de SQL con Datadog
 - link: https://www.datadoghq.com/blog/datadog-monitoring-always-on/
   tag: Blog
-  text: Monitorea tus grupos de disponibilidad AlwaysOn con Datadog Database Monitoring
-title: Configurando Database Monitoring para SQL Server autoalojado
+  text: Supervise sus grupos de disponibilidad AlwaysOn con Datadog Database Monitoring
+title: Configuración de Database Monitoring para SQL Server autohospedado
 ---
-Database Monitoring proporciona una visibilidad profunda de tus bases de datos de Microsoft SQL Server al exponer métricas de consultas, muestras de consultas, planes de explicación, estados de bases de datos, conmutaciones por error y eventos.
+Database Monitoring proporciona una visibilidad profunda de sus bases de datos Microsoft SQL Server al exponer métricas de consultas, muestras de consultas, planes de ejecución, estados de bases de datos, conmutaciones por error y eventos.
 
 Realice los siguientes pasos para habilitar Database Monitoring con su base de datos:
 
-1. [Conceder acceso al Agent](#grant-the-agent-access)
-1. [Instalar el Agent](#install-the-agent)
+1. [Otorgue al Agent acceso](#grant-the-agent-access)
+1. [Instale el Agent](#install-the-agent)
 
 ## Antes de comenzar {#before-you-begin}
 
@@ -38,11 +41,11 @@ Versiones de SQL Server compatibles
 
 {{% dbm-sqlserver-before-you-begin %}}
 
-## Conceder acceso al Agent {#grant-the-agent-access}
+## Otorgue al Agent acceso {#grant-the-agent-access}
 
-El Agent de Datadog requiere acceso de solo lectura al servidor de bases de datos para poder recopilar estadísticas y consultas.
+El Datadog Agent requiere acceso de solo lectura al servidor de base de datos para recopilar estadísticas y consultas.
 
-Cree un inicio de sesión de solo lectura para conectarse a su servidor y otorgue los permisos requeridos:
+Cree un inicio de sesión de solo lectura para conectarse a su servidor y otorgue los permisos necesarios:
 
 {{< tabs >}}
 {{% tab "SQL Server 2014+" %}}
@@ -74,7 +77,7 @@ CREATE USER datadog FOR LOGIN datadog;
 GRANT SELECT to datadog;
 ```
 
-Cree el `datadog`usuario en cada base de datos de aplicación adicional:
+Cree el usuario `datadog` en cada base de datos de aplicación adicional:
 
 ```SQL
 USE [database_name];
@@ -83,12 +86,12 @@ CREATE USER datadog FOR LOGIN datadog;
 {{% /tab %}}
 {{< /tabs >}}
 
-### Almacene su contraseña de manera segura {#securely-store-your-password}
+### Almacene su contraseña de forma segura {#securely-store-your-password}
 {{% dbm-secret %}}
 
-## Instala el Agent {#install-the-agent}
+## Instale el Agent {#install-the-agent}
 
-Se recomienda instalar el Agent directamente en el servidor de SQL Server, ya que esto permite al Agent recopilar una variedad de telemetría del sistema (CPU, memoria, disco, red) además de la telemetría específica de SQL Server.
+Se recomienda instalar el Agent directamente en el servidor de SQL Server, ya que esto permite que el Agent recopile una variedad de telemetría del sistema (CPU, memoria, disco, red) además de la telemetría específica de SQL Server.
 
 {{< tabs >}}
 {{% tab "Servidor Windows" %}}
@@ -101,9 +104,9 @@ Se recomienda instalar el Agent directamente en el servidor de SQL Server, ya qu
 {{% /tab %}}
 {{< /tabs >}}
 
-## Ejemplos de configuraciones del Agent {#example-agent-configurations}
+## Ejemplos de configuraciones de Agent {#example-agent-configurations}
 {{% dbm-sqlserver-agent-config-examples %}}
 
-## Lectura adicional {#further-reading}
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}

@@ -14,16 +14,16 @@ Session Replay proporciona controles de privacidad para ayudar a garantizar que 
 Las opciones de privacidad predeterminadas para Session Replay protegen la privacidad del usuario final y evitan que se recopile información confidencial de la organización.
 
 {% if equals($platform, "browser") %}
-Al habilitar Session Replay, puede enmascarar automáticamente elementos confidenciales para que no se graben a través del SDK de RUM para navegadores. Cuando los datos están enmascarados, esos datos no se recopilan en su forma original mediante los SDK de Datadog y, por lo tanto, no se envían al backend.
+Al habilitar Session Replay, puede enmascarar automáticamente elementos confidenciales para que no se graben a través del RUM Browser SDK. Cuando los datos están enmascarados, esos datos no se recopilan en su forma original mediante los SDK de Datadog y, por lo tanto, no se envían al backend.
 {% /if %}
 {% if equals($platform, "electron") %}
 Al habilitar Session Replay para Electron, puede enmascarar automáticamente elementos confidenciales para que no se graben en los procesos de renderizado. Cuando los datos están enmascarados, esos datos no se recopilan en su forma original mediante los SDK de Datadog y, por lo tanto, no se envían al backend.
 {% /if %}
 {% if includes($platform, ["android", "ios", "kotlin_multiplatform", "react_native", "flutter", "maui"]) %}
-Al habilitar Mobile Session Replay, puede enmascarar automáticamente elementos confidenciales para que no se graben a través del SDK de RUM para dispositivos móviles. Cuando los datos están enmascarados, esos datos no se recopilan en su forma original mediante los SDK de Datadog y, por lo tanto, no se envían al backend.
+Al habilitar Mobile Session Replay, puede enmascarar automáticamente elementos confidenciales para que no se graben a través del RUM Mobile SDK. Cuando los datos están enmascarados, esos datos no se recopilan en su forma original mediante los SDK de Datadog y, por lo tanto, no se envían al backend.
 {% /if %}
 
-**Nota**: El enmascaramiento de Session Replay es permanente y no se puede revertir más tarde. Esto difiere del [enmascaramiento de Sensitive Data Scanner][5], que ofusca los valores coincidentes en la ingesta pero permite a los usuarios con el permiso `Data Scanner Unmask` ver el valor original.
+**Nota**: El enmascaramiento de Session Replay es permanente y no se puede revertir más tarde. Esto difiere del [enmascaramiento de Sensitive Data Scanner][5], que ofusca los valores coincidentes durante la ingesta, pero permite a los usuarios con el permiso `Data Scanner Unmask` ver el valor original.
 
 <!-- Browser -->
 {% if equals($platform, "browser") %}
@@ -35,7 +35,7 @@ Al habilitar Mobile Session Replay, puede enmascarar automáticamente elementos 
 
 Para habilitar sus ajustes de privacidad, establezca `defaultPrivacyLevel` en `mask`, `mask-user-input` o `allow` en su configuración de JavaScript.
 
-**Nota**: Si no se especifica el ajuste de privacidad al habilitar Session Replay, `mask` se habilita de forma predeterminada.
+**Nota**: Si no se especifica el ajuste de privacidad al habilitar Session Replay, `mask-user-input` se habilita de forma predeterminada.
 
 ```javascript
 import { datadogRum } from '@datadog/browser-rum';
@@ -56,38 +56,38 @@ datadogRum.init({
 });
 ```
 
-Después de actualizar su configuración, puede modificar la configuración de los elementos de sus documentos HTML con las siguientes opciones de privacidad.
+Después de actualizar su configuración, puede anular elementos de sus documentos HTML con las siguientes opciones de privacidad.
 
 ### Modo de enmascaramiento {% #mask-mode %}
 
-Establecer `defaultPrivacyLevel` en el modo `mask` enmascara todo el texto HTML, la entrada del usuario, las imágenes, el contenido de canvas, los enlaces y los [atributos `data-*`][3]. El texto de su aplicación se reemplaza con `X`, lo que convierte la página en un esquema visual.
+Configurar `defaultPrivacyLevel` en modo `mask` enmascara todo el texto HTML, la entrada del usuario, las imágenes, el contenido de canvas, los enlaces y los [atributos `data-*`][3]. El texto en su aplicación se reemplaza con `X`, convirtiendo la página en un wireframe.
 
 {% img src="real_user_monitoring/session_replay/browser-privacy-mask-all.png" alt="Modo de enmascaramiento" style="width:100%;" /%}
 
 **Nota**: Los datos enmascarados no se almacenan en los servidores de Datadog.
 
-### Modo de enmascaramiento de entradas del usuario {% #mask-user-input-mode %}
+### Modo de enmascaramiento de la entrada del usuario {% #mask-user-input-mode %}
 
-Enmascara la mayoría de los campos de formulario, como los campos de entrada, las áreas de texto y los valores de las casillas de verificación, mientras registra el resto del texto tal cual. Los campos de entrada se reemplazan con tres asteriscos (`***`) y las áreas de texto se ofuscan con caracteres `x` que preservan los espacios.
+Enmascara la mayoría de los campos de formulario, como entradas, áreas de texto y valores de casillas de verificación, mientras registra todo el resto del texto tal cual. Las entradas se reemplazan con tres asteriscos (`***`) y las áreas de texto se ofuscan con caracteres `x` que conservan los espacios.
 
-{% img src="real_user_monitoring/session_replay/browser-privacy-mask-input.png" alt="Modo de enmascaramiento de entradas del usuario" style="width:100%;" /%}
+{% img src="real_user_monitoring/session_replay/browser-privacy-mask-input.png" alt="Modo de enmascaramiento de la entrada del usuario" style="width:100%;" /%}
 
-### Modo sin enmascaramiento {% #allow-mode %}
+### Modo Allow {% #allow-mode %}
 
 Registra todo sin enmascarar.
 
-{% img src="real_user_monitoring/session_replay/browser-privacy-allow-all.png" alt="Modo sin enmascaramiento" style="width:100%;" /%}
+{% img src="real_user_monitoring/session_replay/browser-privacy-allow-all.png" alt="Modo Allow" style="width:100%;" /%}
 
 ## Opciones de privacidad {% #privacy-options %}
 
-### Modificar la configuración de un elemento HTML {% #override-an-html-element %}
+### Anular un elemento HTML {% #override-an-html-element %}
 
-Puede establecer un valor predeterminado para toda la aplicación y etiquetar el nivel de privacidad de un elemento HTML individual mediante uno de dos métodos:
+Puede establecer un valor predeterminado para toda la aplicación y etiquetar el nivel de privacidad de un elemento HTML individual mediante uno de estos dos métodos:
 
 1. Un atributo HTML como `data-dd-privacy="allow" | "mask" | "hidden" | "mask-user-input"` o
 2. Un nombre de clase HTML como `class="dd-privacy-allow" | "dd-privacy-mask-user-input" | "dd-privacy-mask" | "dd-privacy-hidden"`.
 
-El siguiente ejemplo muestra cómo puede modificar la configuración de determinados elementos en su HTML para personalizar la ofuscación:
+El siguiente ejemplo demuestra cómo puede anular ciertos elementos en su HTML para personalizar su ofuscación:
 
 ```html
 <div class="line-item" data-dd-privacy="allow">
@@ -100,13 +100,13 @@ El siguiente ejemplo muestra cómo puede modificar la configuración de determin
 
 El monto en dólares en el carrito se reemplaza con asteriscos.
 
-{% img src="real_user_monitoring/session_replay/example-mask.png" alt="Ejemplo de cómo el modo de enmascaramiento ofusca el monto en dólares" style="width:70%;" /%}
+{% img src="real_user_monitoring/session_replay/example-mask.png" alt="Ejemplo del modo de enmascaramiento que ofusca el monto en dólares" style="width:70%;" /%}
 
 ## Restricciones de privacidad {% #privacy-restrictions %}
 
-Para proteger la privacidad del usuario final, independientemente de su configuración de privacidad, los siguientes elementos HTML **siempre se enmascaran**:
-- Campos de entrada de tipo `password`, `email` y `tel`
-- Elementos con atributos `autocomplete`, como los que contienen números de tarjetas de crédito, fechas de vencimiento y códigos de seguridad
+Para proteger la privacidad del usuario final, independientemente de su configuración de privacidad, los siguientes elementos HTML están **siempre enmascarados**:
+- Elementos de entrada de tipo `password`, `email` y `tel`
+- Elementos con atributos `autocomplete` como números de tarjeta de crédito, fechas de vencimiento y códigos de seguridad
 
 ## Opciones de privacidad avanzadas {% #advanced-privacy-options %}
 
@@ -114,26 +114,26 @@ Para proteger la privacidad del usuario final, independientemente de su configur
 
 `hidden` es una configuración de privacidad avanzada que oculta completamente elementos específicos en lugar de ofuscar el texto.
 
-Si le preocupa la cantidad de elementos visibles en los campos confidenciales, habilite `hidden` para esos elementos específicos. Estos elementos HTML se reemplazan con un bloque gris al momento de la grabación.
+Si le preocupa la cantidad de elementos visibles en campos confidenciales, habilite `hidden` para sus elementos específicos. Estos elementos HTML se reemplazan con un bloque gris al momento de la grabación.
 
-En este ejemplo de una sesión reproducida, el nombre de usuario en la barra de navegación de Datadog está ofuscado.
+En esta sesión de reproducción de ejemplo, el nombre de usuario en la navegación de Datadog está ofuscado.
 
-{% img src="real_user_monitoring/session_replay/hidden.png" alt="Ejemplo de cómo el modo oculto ofusca un nombre de usuario" style="width:60%;" /%}
+{% img src="real_user_monitoring/session_replay/hidden.png" alt="Ejemplo del modo oculto que ofusca un nombre de usuario" style="width:60%;" /%}
 
 ### Anular el nombre de la acción {% #override-the-action-name %}
 
-Para ofuscar el nombre de acción predeterminado y actualizar la convención de nomenclatura para acciones individuales, establezca la anulación para los nombres de sus acciones individuales.
+Para ofuscar el nombre de acción predeterminado y actualizar la convención de nomenclatura para acciones individuales, establezca la anulación para sus nombres de acción individuales.
 
 Puede cambiar el nombre de la acción predeterminada anulando el nombre de un elemento HTML específico con un nombre más general. De forma predeterminada, Datadog muestra el nombre de anulación personalizado.
 
 Por ejemplo, anule el siguiente nombre con `<div data-dd-action-name="Address" > → Action: "Click on Address"`.
 
-Casos de uso adicionales para anular el nombre de acción predeterminado incluyen enmascarar datos confidenciales en el RUM Explorer y optimizar sus análisis y búsquedas con convenciones de nomenclatura personalizadas.
+Los casos de uso adicionales para anular el nombre de acción predeterminado incluyen el enmascaramiento de datos confidenciales en el RUM Explorer y la optimización de sus análisis y búsquedas con convenciones de nomenclatura personalizadas.
 
 ### Enmascarar nombres de acciones {% #mask-action-names %}
 De forma predeterminada, si desea enmascarar todos los nombres de acciones, puede usar la opción `enablePrivacyForActionName` junto con la configuración de privacidad `mask`. Esta operación sustituye automáticamente todos los nombres de acciones no anulados por el marcador de posición `Masked Element`. Esta configuración también está diseñada para ser compatible con los [atributos de anulación HTML](#override-an-html-element) existentes.
 
-Para mantener visibles los nombres de acciones útiles y el texto de Session Replay mientras se enmascaran los datos confidenciales, utilice el [complemento de privacidad][6]. El complemento genera una lista de permitidos de cadenas estáticas y seguras en el momento de la compilación. Con el nivel de privacidad `mask-unless-allowlisted`, el SDK muestra solo el texto que coincide con la lista de permitidos.
+Para mantener visibles los nombres de acciones útiles y el texto de Session Replay mientras se enmascaran los datos confidenciales, utilice el [privacy plugin][6]. El plugin genera una allowlist de cadenas estáticas y seguras en el momento de la compilación. Con el nivel de privacidad `mask-unless-allowlisted`, el SDK muestra solo el texto que coincide con la allowlist.
 
 {% alert level="info" %}
 Datadog está trabajando para agregar más funciones de privacidad a RUM y Session Replay. ¿Tiene algo en mente que le gustaría ver? [Comuníquese con el soporte de Datadog][4].
@@ -145,7 +145,7 @@ Datadog está trabajando para agregar más funciones de privacidad a RUM y Sessi
 {% if equals($platform, "electron") %}
 ## Configuración {% #configuration-1 %}
 
-Para habilitar su configuración de privacidad, establezca `defaultPrivacyLevel` en `mask`, `mask-user-input` o `allow` en la llamada a `init` del proceso principal. Si no se especifica la configuración de privacidad, `mask` se habilita de forma predeterminada.
+Para habilitar sus configuraciones de privacidad, establezca `defaultPrivacyLevel` en `mask`, `mask-user-input` o `allow` en la llamada a `init` del proceso principal. Si no se especifica la configuración de privacidad, `mask` se habilita de forma predeterminada.
 
 ```typescript
 await init({
@@ -155,9 +155,9 @@ await init({
 });
 ```
 
-El SDK aplica el `defaultPrivacyLevel` del proceso principal al grabador de cada renderizador, por lo que el enmascaramiento se aplica de extremo a extremo. Se ignora un `defaultPrivacyLevel` establecido en la llamada a `datadogRum.init` del renderizador.
+El SDK aplica el `defaultPrivacyLevel` del proceso principal al recorder de cada renderer. Un `defaultPrivacyLevel` establecido en la llamada a `datadogRum.init` del renderer tiene prioridad sobre el valor del proceso principal.
 
-Los renderizadores se graban mediante el SDK del navegador. Para saber qué enmascara cada nivel de privacidad, las anulaciones de elementos HTML y los elementos que siempre están enmascarados, consulte las [opciones de privacidad del navegador][1].
+Los renderers se graban mediante el Browser SDK. Para saber qué enmascara cada nivel de privacidad, las anulaciones de elementos HTML y los elementos que siempre están enmascarados, consulte las [opciones de privacidad del navegador][1].
 {% /if %}
 <!-- end Electron -->
 
@@ -165,7 +165,7 @@ Los renderizadores se graban mediante el SDK del navegador. Para saber qué enma
 {% if includes($platform, ["android", "ios", "kotlin_multiplatform", "react_native", "flutter", "maui"]) %}
 ## Enmascaramiento detallado {% #fine-grained-masking %}
 
-Al utilizar los modos de enmascaramiento a continuación, puede anular la configuración predeterminada por aplicación. El enmascaramiento es granular, lo que significa que puede anular el enmascaramiento de texto y entradas, imágenes y toques de forma individual para crear una configuración personalizada que se adapte a sus necesidades.
+Al utilizar los modos de enmascaramiento a continuación, puede anular la configuración predeterminada por aplicación. El enmascaramiento es detallado, lo que significa que puede anular el enmascaramiento para texto y entradas, imágenes y toques de forma individual para crear una configuración personalizada que se adapte a sus necesidades.
 
 ### Enmascaramiento de texto y entradas {% #text-and-input-masking %}
 
@@ -175,7 +175,7 @@ De forma predeterminada, la configuración `mask_all` está habilitada para todo
 
 #### Enmascarar entradas confidenciales {% #mask-sensitive-inputs %}
 
-Con la configuración `mask_sensitive_inputs` habilitada, se muestran todo el texto y todas las entradas, excepto las entradas consideradas confidenciales (contraseñas, correos electrónicos y números de teléfono).
+Con la configuración `mask_sensitive_inputs` habilitada, se muestran todos los textos y entradas, excepto aquellos considerados confidenciales (contraseñas, correos electrónicos y números de teléfono).
 
 <!-- Android -->
 {% if equals($platform, "android") %}
@@ -1512,43 +1512,43 @@ Dependiendo de cómo haya configurado sus ajustes de privacidad, el tipo de text
 
 | Estrategia de enmascaramiento de texto | Descripción | Ejemplo |
 |-----------------------|-------------|---------|
-| Sin enmascaramiento | El texto se revela en la reproducción de la sesión | `"Hello world"` → `"Hello world"` |
+| Sin máscara | El texto se revela en la reproducción de la sesión | `"Hello world"` → `"Hello world"` |
 | Máscara que preserva espacios | Cada carácter visible se reemplaza con una "x" minúscula | `"Hello world"` → `"xxxxx xxxxx"` |
 | Máscara de longitud fija | Todo el campo de texto se reemplaza con una constante de tres asteriscos (***) | `"Hello world"` → `"***"`
 
-Con las estrategias de enmascaramiento de texto anteriores en mente, tiene algunas opciones si desea anular la regla de privacidad predeterminada de `mask` en su configuración.
+Con las estrategias de texto anteriores en mente, tiene algunas opciones diferentes si desea anular la regla de privacidad predeterminada de `mask` en su configuración.
 
-El siguiente gráfico muestra cómo Datadog aplica diferentes estrategias de enmascaramiento de texto a los tipos de texto indicados a continuación, según las reglas que configuró.
+El siguiente gráfico muestra cómo Datadog aplica diferentes estrategias de enmascaramiento a los tipos de texto que se indican a continuación, según las reglas definidas en su configuración.
 
-| Tipo | Permitir todo | Enmascarar todo | Enmascarar entrada del usuario |
+| Tipo | Permitir todo | Enmascarar todo | Enmascarar entrada de usuario |
 |------|-------------|------------|-------------------|
-| [Texto sensible](#sensitive-text) | Máscara de longitud fija | Máscara de longitud fija | Máscara de longitud fija |
-| [Texto de entrada y opción](#input-and-option-text) | Sin enmascaramiento | Máscara de longitud fija | Máscara de longitud fija |
-| [Texto estático](#static-text) | Sin enmascaramiento | Máscara que preserva espacios | Sin enmascaramiento |
-| [Texto de sugerencia](#hint-text) | Sin enmascaramiento | Máscara de longitud fija | Sin enmascaramiento |
+| [Texto confidencial](#sensitive-text) | Máscara de longitud fija | Máscara de longitud fija | Máscara de longitud fija |
+| [Texto de entrada y opción](#input-and-option-text) | Sin máscara | Máscara de longitud fija | Máscara de longitud fija |
+| [Texto estático](#static-text) | Sin máscara | Máscara que preserva espacios | Sin máscara |
+| [Texto de sugerencia](#hint-text) | Sin máscara | Máscara de longitud fija | Sin máscara |
 
 ### Definiciones de enmascaramiento de texto {% #text-masking-definitions %}
 
 A continuación encontrará una descripción de cómo el grabador de Datadog trata cada tipo de texto.
 
-#### Texto sensible {% #sensitive-text %}
-El texto sensible incluye contraseñas, correos electrónicos y números de teléfono marcados de una manera específica para cada plataforma,
-y otras formas de texto sensible disponibles en cada plataforma.
+#### Texto confidencial {% #sensitive-text %}
+El texto confidencial incluye contraseñas, correos electrónicos y números de teléfono marcados de una manera específica de la plataforma,
+y otras formas de confidencialidad en el texto disponibles para cada plataforma.
 
 <!-- Android -->
 {% if equals($platform, "android") %}
-El texto sensible puede detectarse en:
+El texto confidencial puede detectarse en:
 
-- Campo de edición de texto
+- Edit Text
 - Información de dirección
 {% /if %}
 
 <!-- iOS -->
 {% if equals($platform, "ios") %}
-El texto sensible puede detectarse en:
+El texto confidencial puede detectarse en:
 
-- Campo de texto
-- Vista de texto
+- Text Field
+- Text View
 - Información de dirección
 - Números de tarjeta de crédito
 - Códigos de un solo uso
@@ -1556,11 +1556,11 @@ El texto sensible puede detectarse en:
 
 <!-- React Native -->
 {% if equals($platform, "react_native") %}
-El texto sensible puede detectarse en:
+El texto confidencial puede detectarse en:
 
-- Campo de texto (iOS)
-- Vista de texto (iOS)
-- Campo de edición de texto (Android)
+- Text Field (iOS)
+- Text View (iOS)
+- Edit Text (Android)
 - Información de dirección (iOS, Android)
 - Números de tarjeta de crédito (iOS)
 - Códigos de un solo uso (iOS)
@@ -1569,11 +1569,11 @@ El texto sensible puede detectarse en:
 
 <!-- Kotlin Multiplatform -->
 {% if equals($platform, "kotlin_multiplatform") %}
-El texto sensible puede detectarse en:
+El texto confidencial puede detectarse en:
 
-- Campo de texto (iOS)
-- Vista de texto (iOS)
-- Campo de edición de texto (Android)
+- Text Field (iOS)
+- Text View (iOS)
+- Edit Text (Android)
 - Información de dirección (iOS, Android)
 - Números de tarjeta de crédito (iOS)
 - Códigos de un solo uso (iOS)
@@ -1582,10 +1582,10 @@ El texto sensible puede detectarse en:
 
 <!-- Flutter -->
 {% if equals($platform, "flutter") %}
-El texto sensible se detecta verificando los miembros `obscureText` y `keyboardType` del widget `EditableText`,
+El texto confidencial se detecta verificando los miembros `obscureText` y `keyboardType` del widget `EditableText`,
 que son proporcionados por la mayoría de los widgets tipo `TextField`.
 
-Los siguientes `TextInputType` se consideran sensibles:
+Los siguientes `TextInputType` se consideran confidenciales:
 
 - `TextInputType.name`
 - `TextInputType.phone`
@@ -1605,60 +1605,60 @@ Esto incluye lo siguiente:
 <!-- iOS -->
 {% if equals($platform, "ios") %}
 - Texto ingresado por el usuario en:
-  - Campo de texto
-  - Vista de texto
+  - Text Field
+  - Text View
 - Opciones seleccionadas por el usuario en:
-  - Selector de valores
-  - Segmento
+  - Value Picker
+  - Segment
 - Exclusiones notables:
-  - Textos de marcador de posición (sugerencia) en el campo de texto y la vista de texto (no ingresados por el usuario)
-  - Textos no editables en la vista de texto
-  - Etiquetas de mes, día y año en el selector de fecha (valores genéricos)
+  - Textos de marcador de posición (sugerencia) en Text Field y Text View (no ingresados por el usuario)
+  - Textos no editables en Text View
+  - Etiquetas de mes, día y año en Date Picker (valores genéricos)
 {% /if %}
 
 <!-- Android -->
 {% if equals($platform, "android") %}
 - Texto ingresado por el usuario en:
-  - Campo de edición de texto
+  - Edit Text
 - Opciones seleccionadas por el usuario en:
-  - Selector de valores
-  - Lista desplegable
+  - Value Picker
+  - Drop Down List
 - Exclusiones notables:
-  - Textos de marcador de posición (sugerencia) en el campo de edición de texto (no ingresados por el usuario)
-  - Etiquetas de mes, día y año en el selector de fecha (valores genéricos)
+  - Textos de marcador de posición (sugerencia) en Edit Text (no ingresados por el usuario)
+  - Etiquetas de mes, día y año en Date Picker (valores genéricos)
 {% /if %}
 
 <!-- React Native -->
 {% if equals($platform, "react_native") %}
 - Texto ingresado por el usuario en:
-  - Campo de texto (iOS)
-  - Vista de texto (iOS)
-  - Campo de edición de texto (Android)
+  - Text Field (iOS)
+  - Text View (iOS)
+  - Edit Text (Android)
 - Opciones seleccionadas por el usuario en:
-  - Selector de valores (iOS + Android)
-  - Segmento (iOS)
-  - Lista desplegable (Android)
+  - Value Picker (iOS + Android)
+  - Segment (iOS)
+  - Drop Down List (Android)
 - Exclusiones notables:
-  - Textos de marcador de posición (sugerencia) en el campo de texto, la vista de texto y el campo de edición de texto (no ingresados por el usuario)
-  - Textos no editables en la vista de texto (iOS).
-  - Etiquetas de mes, día y año en el selector de fecha (valores genéricos)
+  - Textos de marcador de posición (sugerencia) en Text Field, Text View y Edit Text (no ingresados por el usuario)
+  - Textos no editables en Text View (iOS).
+  - Etiquetas de mes, día y año en Date Picker (valores genéricos)
 {% /if %}
 
 <!-- Kotlin Multiplatform -->
 {% if equals($platform, "kotlin_multiplatform") %}
 - Texto ingresado por el usuario en:
-  - Campo de texto (iOS)
-  - Vista de texto (iOS)
-  - Campo de edición de texto (Android)
+  - Text Field (iOS)
+  - Text View (iOS)
+  - Edit Text (Android)
 - Opciones seleccionadas por el usuario en:
-  - Selector de valores (iOS, Android)
-  - Segmento (iOS)
-  - Lista desplegable (Android)
+  - Value Picker (iOS, Android)
+  - Segment (iOS)
+  - Drop Down List (Android)
 
 Exclusiones notables:
-- Textos de marcador de posición (sugerencia) en el campo de texto, la vista de texto y el campo de edición de texto (no ingresados por el usuario)
-- Textos no editables en la vista de texto (iOS)
-- Etiquetas de mes, día y año en el selector de fecha (valores genéricos)
+- Textos de marcador de posición (sugerencia) en Text Field, Text View y Edit Text (no ingresados por el usuario)
+- Textos no editables en Text View (iOS)
+- Etiquetas de mes, día y año en Date Picker (valores genéricos)
 {% /if %}
 <!-- end Kotlin Multiplatform -->
 
@@ -1669,7 +1669,7 @@ Exclusiones notables:
   - CupertinoTextField
   - muchas implementaciones personalizadas de TextField
 - Exclusiones notables:
-  - Textos de marcador de posición (sugerencia) en el campo de texto y la vista de texto (no ingresados por el usuario)
+  - Textos de marcador de posición (sugerencia) en Text Field y Text View (no ingresados por el usuario)
   - Texto en Text Decorations (no ingresado por el usuario)
   - Etiquetas de mes, día y año en Date Picker (valores genéricos)
 {% /if %}
@@ -1684,7 +1684,7 @@ Todos los textos en:
 - Textos en Text View no editable
 - Etiquetas de mes, día y año en el selector de fecha y hora
 - Valores actualizados en respuesta a la interacción gestual con elementos de entrada, como el valor actual de Slider
-- Otros controles que no se consideran "elementos de entrada del usuario", como Labels, Tab Bar y Navigation Bar
+- Otros controles, no considerados "elementos de entrada del usuario", como Labels, Tab Bar y Navigation Bar
 {% /if %}
 
 <!-- Android -->
@@ -1692,7 +1692,7 @@ Todos los textos en:
 - Títulos de Checkbox y Radio Button
 - Etiquetas de mes, día y año en el selector de fecha y hora
 - Valores actualizados en respuesta a la interacción gestual con elementos de entrada, como el valor actual de Slider
-- Otros controles que no se consideran "elementos de entrada del usuario", como Tabs
+- Otros controles, no considerados "elementos de entrada del usuario", como Tabs
 {% /if %}
 
 <!-- React Native -->
@@ -1701,7 +1701,7 @@ Todos los textos en:
 - Textos en Text View no editable (iOS)
 - Etiquetas de mes, día y año en el selector de fecha y hora
 - Valores actualizados en respuesta a la interacción gestual con elementos de entrada, como el valor actual de Slider
-- Otros controles que no se consideran "elementos de entrada del usuario", como Labels, Tab Bar y Navigation Bar (iOS), o Tabs (Android)
+- Otros controles, no considerados "elementos de entrada del usuario", como Labels, Tab Bar y Navigation Bar (iOS), o Tabs (Android)
 {% /if %}
 
 <!-- Kotlin Multiplatform -->
@@ -1710,7 +1710,7 @@ Todos los textos en:
 - Textos en Text View no editable (iOS)
 - Etiquetas de mes, día y año en el selector de fecha y hora
 - Valores actualizados en respuesta a la interacción gestual con elementos de entrada, como el valor actual de Slider
-- Otros controles que no se consideran "elementos de entrada del usuario", como Labels, Tab Bar y Navigation Bar (iOS), o Tabs (Android)
+- Otros controles, no considerados "elementos de entrada del usuario", como Labels, Tab Bar y Navigation Bar (iOS), o Tabs (Android)
 {% /if %}
 <!-- end Kotlin Multiplatform -->
 
@@ -1719,7 +1719,7 @@ Todos los textos en:
 - Títulos de Checkbox y Radio Button
 - Etiquetas de mes, día y año en el selector de fecha y hora
 - Valores actualizados en respuesta a la interacción gestual con elementos de entrada, como el valor actual de Slider
-- Otros controles que no se consideran "elementos de entrada del usuario", como Text, Tab Bar y Bottom Navigation Bar
+- Otros controles, no considerados "elementos de entrada del usuario", como Text, Tab Bar y Bottom Navigation Bar
 {% /if %}
 
 #### Texto de sugerencia {% #hint-text %}
@@ -1734,33 +1734,33 @@ El texto de sugerencia es texto estático en elementos de texto editables o sele
 <!-- Android -->
 {% if equals($platform, "android") %}
 - Sugerencias en Edit Text
-- Indicaciones en listas de Drop Down
+- Indicaciones en listas desplegables
 {% /if %}
 
 <!-- React Native -->
 {% if equals($platform, "react_native") %}
-- Marcadores de posición en Text Field (iOS) y Text View (iOS)
+- Marcadores de posición en Text Field (iOS), Text View (iOS)
 - Sugerencias en Edit Text (Android)
-- Indicaciones en listas de Drop Down (Android)
+- Indicaciones en listas desplegables (Android)
 {% /if %}
 
 <!-- Kotlin Multiplatform -->
 {% if equals($platform, "kotlin_multiplatform") %}
 - Marcadores de posición en Text Field (iOS), Text View (iOS)
 - Sugerencias en Edit Text (Android)
-- Indicaciones en listas de Drop Down (Android)
+- Indicaciones en listas desplegables (Android)
 {% /if %}
 <!-- end Kotlin Multiplatform -->
 
 <!-- Flutter -->
 {% if equals($platform, "flutter") %}
-- Elementos InputDecoration en TextView
+- Elementos de InputDecoration en TextView
 - Texto de marcador de posición en CupertinoTextField
 {% /if %}
 
 ### Enmascaramiento de apariencia {% #appearance-masking %}
 
-El siguiente gráfico muestra cómo aplicamos diferentes estrategias de enmascaramiento de apariencia, utilizando las reglas que estableció en su configuración, a los siguientes tipos de texto.
+El siguiente gráfico muestra cómo aplicamos diferentes estrategias de enmascaramiento de apariencia, utilizando las reglas que configuró, a los tipos de texto a continuación.
 
 | Tipo | Permitir todo | Enmascarar todo | Enmascarar entrada de usuario |
 |------|-------------|------------|-------------------|
@@ -1768,7 +1768,7 @@ El siguiente gráfico muestra cómo aplicamos diferentes estrategias de enmascar
 | [Otros atributos](#other-attributes) |  |  |  |
 
 #### Atributos reveladores {% #revealing-attributes %}
-Los atributos reveladores son atributos que pueden revelar o sugerir el valor de los elementos de entrada y pueden utilizarse para inferir la entrada o selección de un usuario.
+Los atributos reveladores son atributos que pueden revelar o sugerir el valor de los elementos de entrada y pueden usarse para inferir la entrada o selección de un usuario.
 
 Esto incluye:
 
@@ -1776,8 +1776,8 @@ Esto incluye:
 {% if equals($platform, "ios") %}
 **Formas**
 - Fondo de la opción seleccionada en Segment
-- Círculo que rodea la fecha seleccionada en un selector de fecha
-- Control móvil de Slider
+- Círculo que rodea la fecha seleccionada en un Date Picker
+- Perilla de Slider
 
 **Atributos de texto**
 - El color de una etiqueta que muestra la fecha seleccionada en Date Picker
@@ -1788,7 +1788,7 @@ Esto incluye:
 {% if equals($platform, "android") %}
 **Formas**
 - Marca de selección en Checkbox
-- Control móvil de Slider
+- Perilla de Slider
 
 **Atributos de texto**
 - La posición de la primera y la última opción en Value Picker
@@ -1800,7 +1800,7 @@ Esto incluye:
 - Fondo de la opción seleccionada en Segment (iOS)
 - Círculo que rodea la fecha seleccionada en Date Picker (iOS)
 - Marca de selección en Checkbox (Android)
-- Control móvil de Slider (iOS, Android)
+- Perilla de Slider (iOS, Android)
 
 **Atributos de texto**
 - El color de una etiqueta que muestra la fecha seleccionada en Date Picker (iOS)
@@ -1814,7 +1814,7 @@ Esto incluye:
 - Fondo de la opción seleccionada en Segment (iOS)
 - Círculo que rodea la fecha seleccionada en Date Picker (iOS)
 - Marca de selección en Checkbox (Android)
-- Control móvil de Slider (iOS, Android)
+- Perilla de Slider (iOS, Android)
 
 ##### Atributos de texto {% #text-attributes %}
 - El color de una etiqueta que muestra la fecha seleccionada en Date Picker (iOS)
@@ -1826,8 +1826,8 @@ Esto incluye:
 {% if equals($platform, "flutter") %}
 **Formas**
 - Fondo de la opción seleccionada en Segment
-- Círculo que rodea la fecha seleccionada en un selector de fecha
-- Control móvil de Slider
+- Círculo que rodea la fecha seleccionada en un Date Picker
+- Perilla de Slider
 
 **Atributos de texto**
 - El color de una etiqueta que muestra la fecha seleccionada en Date Picker
@@ -1849,14 +1849,14 @@ El siguiente gráfico muestra cómo Datadog aplica diferentes estrategias de enm
 
 {% table %}
 - Tipo
-- No enmascarar
+- Mask None
 - 
-  {% if equals($platform, "android") %}Enmascarar solo las imágenes grandes{% /if %}
-  {% if equals($platform, "ios") %}Enmascarar solo las imágenes no incluidas en el paquete{% /if %}
-  {% if equals($platform, "kotlin_multiplatform") %}Enmascarar solo las grandes{% /if %}
-  {% if equals($platform, "react_native") %}Enmascarar solo las grandes (Android) / Enmascarar solo las no incluidas en el paquete (iOS){% /if %}
-  {% if equals($platform, "flutter") %}Enmascarar solo los elementos que no son recursos{% /if %}
-- Enmascarar todo
+  {% if equals($platform, "android") %}Mask Large Only{% /if %}
+  {% if equals($platform, "ios") %}Mask Non Bundled Only{% /if %}
+  {% if equals($platform, "kotlin_multiplatform") %}Mask Large Only{% /if %}
+  {% if equals($platform, "react_native") %}Mask Large Only (Android) / Mask Non Bundled Only (iOS){% /if %}
+  {% if equals($platform, "flutter") %}Mask Non Assets Only{% /if %}
+- Mask All
 ---
 - Imagen de contenido
 - Mostrada

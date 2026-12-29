@@ -21,9 +21,11 @@ Apprenez comment fonctionnent les Feature Flags de Datadog et comment configurer
     {{< nextlink href="/feature_flags/concepts/flag_key_obfuscation" >}}Obfuscation de clé de flag{{< /nextlink >}}
     {{< nextlink href="/feature_flags/concepts/monthly_flag_configuration_requests" >}}Demandes de configuration de flag mensuelles (MFCR){{< /nextlink >}}
     {{< nextlink href="/feature_flags/concepts/permissions" >}}Autorisations et Access Control{{< /nextlink >}}
+    {{< nextlink href="/feature_flags/concepts/rollout_durations" >}}Durées des étapes de déploiement progressif{{< /nextlink >}}
     {{< nextlink href="/feature_flags/concepts/saved_filters" >}}Filtres enregistrés{{< /nextlink >}}
     {{< nextlink href="/feature_flags/concepts/scheduled_rollouts" >}}Déploiements planifiés{{< /nextlink >}}
     {{< nextlink href="/feature_flags/concepts/stale_flags" >}}Feature Flags obsolètes{{< /nextlink >}}
+    {{< nextlink href="/feature_flags/concepts/subject_authorization" >}}Autorisation du sujet{{< /nextlink >}}
     {{< nextlink href="/feature_flags/concepts/targeting_attributes" >}}Attributs de ciblage{{< /nextlink >}}
     {{< nextlink href="/feature_flags/concepts/targeting_rules" >}}Règles de ciblage et filtres{{< /nextlink >}}
     {{< nextlink href="/feature_flags/concepts/traffic_splitting" >}}Répartition et randomisation du trafic{{< /nextlink >}}

@@ -11,31 +11,36 @@ further_reading:
 - link: /agent/guide/upgrade/
   tag: Guía
   text: Actualice su Datadog Agent
+- link: /cloud_cost_management/setup/agent_cloud_cost_only_mode/
+  tag: Documentación
+  text: Recopile datos de contenedores y servidores con el Agent en modo Cloud Cost
+    Only
 - link: https://www.datadoghq.com/blog/infrastructure-monitoring-basic/
   tag: Blog
-  text: Ajuste la profundidad de monitoreo a las necesidades de la carga de trabajo
+  text: Adapte la profundidad de la supervisión a las necesidades de la carga de trabajo
     con Infrastructure Basic
 title: Configure los modos de infraestructura del Agent
 ---
 ## Descripción general {#overview}
 
-Los modos de infraestructura determinan qué capacidades de supervisión de infraestructura habilita el Datadog Agent en un servidor. Utilice estos modos para adaptar el comportamiento del Agent al rol del servidor: supervisión de infraestructura completa, métricas básicas de recursos del sistema, sin supervisión de infraestructura, o End User Device Monitoring.
+Los modos de infraestructura determinan qué capacidades de supervisión de infraestructura habilita el Datadog Agent en un servidor. Utilice estos modos para adaptar el comportamiento del Agent al rol del servidor: supervisión de infraestructura completa, métricas básicas de recursos del sistema, End User Device Monitoring, solo Cloud Cost Management o sin supervisión de infraestructura.
 
-Seleccionar un modo de infraestructura controla el comportamiento del Agent; no inscribe a su organización en un producto ni cambia su suscripción. Para conocer las capacidades de End User Device Monitoring y los requisitos de acceso, consulte [End User Device Monitoring][32].
+La selección de un modo de infraestructura controla el comportamiento del Agent; no inscribe a su organización en un producto ni cambia su suscripción. Para conocer las capacidades y los requisitos de acceso de End User Device Monitoring, consulte [End User Device Monitoring][32].
 
 ## Modos disponibles {#available-modes}
 
-El Agent admite cuatro modos de infraestructura. Una marca de verificación ({{< X >}}) indica que la capacidad está disponible en ese modo.
+El Agent admite cinco modos de infraestructura. Una marca de verificación ({{< X >}}) indica que la capacidad está disponible en ese modo.
 
-| Capacidad | [Full](#full) (predeterminado) | [Basic](#basic) | [End User Device](#end-user-device) | [None](#none) |
-|------------|-------------------------|-----------------|-------------------------------------|---------------|
-| Métricas de recursos del sistema | {{< X >}} | {{< X >}} | {{< X >}} | |
-| Integraciones de infraestructura | {{< X >}} (todo) | {{< X >}} ([conjunto limitado](#basic)) | {{< X >}} | |
-| Container Monitoring | {{< X >}} | | | |
-| Live Processes | {{< X >}} | | {{< X >}} | |
-| Verificaciones personalizadas e integraciones solo de registros | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |
-| Métricas personalizadas | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |
-| Visible en los paneles de infraestructura | {{< X >}} | {{< X >}} | | |
+| Capacidad | [Full](#full) (predeterminado) | [Basic](#basic) | [End User Device](#end-user-device) | [Cloud Cost Only](#cloud-cost-only) | [None](#none) |
+|------------|-------------------------|-----------------|-------------------------------------|-------------------------------------|---------------|
+| Métricas de recursos del sistema | {{< X >}} | {{< X >}} | {{< X >}} | Solo Cloud Cost Management | |
+| Integraciones de infraestructura | {{< X >}} (todo) | {{< X >}} ([conjunto limitado](#basic)) | {{< X >}} | Solo Cloud Cost Management | |
+| Container Monitoring | {{< X >}} | | | | |
+| Live Processes | {{< X >}} | | {{< X >}} | | |
+| Verificaciones personalizadas e integraciones solo de registros | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |
+| Métricas personalizadas | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |
+| Asignación de costos de contenedores y volúmenes persistentes | {{< X >}} | | | {{< X >}} | |
+| Visible en los paneles de infraestructura | {{< X >}} | {{< X >}} | | | |
 
 ### Full {#full}
 
@@ -72,7 +77,7 @@ El Agent admite cuatro modos de infraestructura. Una marca de verificación ({{<
   - [Verificación WMI][14] (7.80+)
   - [Verificaciones personalizadas][15] con el prefijo `custom_`
 
-Para monitorear servidores a través de vSphere, Proxmox o Nutanix en modo Basic, consulte [Configure el modo Basic para integraciones de virtualización](#configure-basic-mode-for-virtualization-integrations).
+Para supervisar servidores a través de vSphere, Proxmox o Nutanix en modo Basic, consulte [Configurar el modo Basic para las integraciones de virtualización](#configure-basic-mode-for-virtualization-integrations).
 
 ### Dispositivo de usuario final {#end-user-device}
 
@@ -89,6 +94,15 @@ Para monitorear servidores a través de vSphere, Proxmox o Nutanix en modo Basic
   - Network Path Monitoring
 
 : Para obtener descripciones completas, consulte [Key capabilities][18]. Para conocer los requisitos específicos del dispositivo y las instrucciones de instalación, consulte [Configurar End User Device Monitoring][33].
+
+### Cloud Cost Only {#cloud-cost-only}
+
+`cloud_cost_only`
+: **Versión mínima del Agent**: 7.82.0 (se recomienda 7.86.0 o posterior para Kubernetes)<br>
+**Recomendado para**: Servidores y clústeres de Kubernetes donde utiliza [Cloud Cost Management][34] sin Infrastructure o Container Monitoring<br>
+: El Agent envía los datos que Cloud Cost Management necesita para la asignación de costos de contenedores, la asignación de costos de volúmenes persistentes y las recomendaciones para ajustar el tamaño de los recursos de cómputo. Las métricas del Agent en este modo solo están disponibles en Cloud Cost Management y no aparecen en Metrics Explorer, paneles, monitores o vistas de infraestructura. Los servidores y contenedores en este modo no se facturan por Infrastructure o Container Monitoring.
+: Las métricas personalizadas y las [comprobaciones personalizadas][15] con el prefijo `custom_` funcionan de la misma manera que en el modo Full y se facturan como métricas personalizadas.
+: En Kubernetes, configure el modo en el Agent del nodo, el Cluster Agent y cualquier Cluster Check Runner. Para conocer los requisitos, la configuración de Kubernetes y las consideraciones de facturación, consulte [Recopilar datos de contenedores y servidores con el Agent en modo Cloud Cost Only][35].
 
 ### None {#none}
 
@@ -108,7 +122,7 @@ Para configurar el modo de infraestructura al instalar el Agent por primera vez,
 
 {{< tabs >}}
 {{% tab "Linux" %}}
-En el siguiente comando, reemplace `<API_KEY>` con la [clave de API de Datadog](https://app.datadoghq.com/organization-settings/api-keys) de su organización, `<DD_SITE>` con **{{< region-param key="dd_site" >}}**, y `<MODE>` con `full`, `basic`, `end_user_device` o `none`:
+En el siguiente comando, reemplace `<API_KEY>` con la [clave de API de Datadog](https://app.datadoghq.com/organization-settings/api-keys) de su organización, `<DD_SITE>` con **{{< region-param key="dd_site" >}}**, y `<MODE>` con `full`, `basic`, `end_user_device`, `cloud_cost_only` o `none`:
 
 ```shell
 DD_API_KEY="<API_KEY>" \
@@ -118,7 +132,7 @@ bash -c "$(curl -L https://install.datadoghq.com/scripts/install_script_agent7.s
 ```
 {{% /tab %}}
 {{% tab "Windows" %}}
-En el siguiente comando, reemplace `<API_KEY>` con la [clave de API de Datadog](https://app.datadoghq.com/organization-settings/api-keys) de su organización, `<DD_SITE>` con **{{< region-param key="dd_site" >}}**, y `<MODE>` con `full`, `basic`, `end_user_device` o `none`:
+En el siguiente comando, reemplace `<API_KEY>` con la [clave de API de Datadog](https://app.datadoghq.com/organization-settings/api-keys) de su organización, `<DD_SITE>` con **{{< region-param key="dd_site" >}}**, y `<MODE>` con `full`, `basic`, `end_user_device`, `cloud_cost_only` o `none`:
 
 ```powershell
 $p = Start-Process -Wait -PassThru msiexec -ArgumentList '/qn /i "https://windows-agent.datadoghq.com/datadog-agent-7-latest.amd64.msi" /log C:\Windows\SystemTemp\install-datadog.log APIKEY="<API_KEY>" SITE="<DD_SITE>" DD_INFRASTRUCTURE_MODE="<MODE>"'
@@ -133,7 +147,7 @@ if ($p.ExitCode -ne 0) {
 
 Para establecer el modo de infraestructura para un servidor existente:
 
-1. Abra el [archivo de configuración del Agent][23] y agregue `infrastructure_mode` en el nivel raíz. Reemplace `<MODE>` con `full`, `basic`, `end_user_device` o `none`.
+1. Abra el [archivo de configuración del Agent][23] y agregue `infrastructure_mode` en el nivel raíz. Reemplace `<MODE>` por `full`, `basic`, `end_user_device`, `cloud_cost_only` o `none`.
 
     {{< code-block lang="yaml" filename="datadog.yaml" disable_copy="true"
       collapsible="true" >}}
@@ -144,21 +158,21 @@ infrastructure_mode: <MODE>
 
 ## Configure el modo Basic para integraciones de virtualización {#configure-basic-mode-for-virtualization-integrations}
 
-Establezca `infrastructure_mode: basic` en la instancia de integración de virtualización para reportar los servidores y las VM que descubre como Basic, incluidas las VM que no ejecutan el Datadog Agent. Esta configuración es independiente del modo configurado en `datadog.yaml` en el servidor que ejecuta la integración. El Agent de ese servidor debe usar el modo Full, ya que un Agent en modo Basic no puede ejecutar integraciones de virtualización.
+Configure `infrastructure_mode: basic` en la instancia de integración de virtualización para reportar los servidores y las VM que descubre como Basic, incluidas las VM que no ejecutan el Datadog Agent. Esta configuración es independiente del modo configurado en `datadog.yaml` en el servidor que ejecuta la integración. El Agent de ese servidor debe usar el modo Full, ya que un Agent en modo Basic no puede ejecutar integraciones de virtualización.
 
 Si una VM monitoreada también ejecuta el Datadog Agent en modo Full o Basic, el modo del Agent tiene prioridad sobre el modo de la integración. Configure ese Agent para usar el modo Basic. La siguiente tabla muestra el modo efectivo para una VM monitoreada:
 
 | Agent en la VM monitoreada | Modo efectivo para la VM |
 |---|---|
-| Sin Agent o con Agent en modo None | El modo de la integración |
+| Sin Agent, o Agent en modo None | El modo de la integración |
 | Agent en modo Basic | Basic |
 | Agent en modo Full | Full |
 
-Los ejemplos a continuación muestran los campos que se deben agregar o actualizar en una configuración de integración existente. Conserve la configuración de autenticación y las demás opciones requeridas que se indican en las instrucciones de configuración de la integración. Después de actualizar la configuración, [reinicie el Agent][24] que ejecuta la integración.
+Los ejemplos a continuación muestran los campos que se deben agregar o actualizar en una configuración de integración existente. Conserve la configuración de autenticación y otras opciones requeridas de las instrucciones de configuración de la integración. Después de actualizar la configuración, [reinicie el Agent][24] que ejecuta la integración.
 
 ### vSphere {#vsphere}
 
-En el servidor que ejecuta la integración de vSphere, utilice la versión 7.74.0 o posterior de Agent. Siga las [instrucciones de configuración de la integración de vSphere][29] y, a continuación, establezca `infrastructure_mode` en `basic` en la instancia correspondiente:
+En el servidor que ejecuta la integración de vSphere, utilice la versión 7.74.0 o posterior del Agent. Siga las [instrucciones de configuración de la integración de vSphere][29], luego establezca `infrastructure_mode` en `basic` en la instancia correspondiente:
 
 ```yaml
 instances:
@@ -169,7 +183,7 @@ instances:
 
 ### Proxmox {#proxmox}
 
-En el servidor que ejecuta la integración de Proxmox, utilice la versión 7.82.0 o posterior de Agent. Siga las [instrucciones de configuración de la integración de Proxmox][30] y, a continuación, establezca `infrastructure_mode` en `basic` en la instancia correspondiente:
+En el servidor que ejecuta la integración de Proxmox, utilice la versión 7.82.0 o posterior del Agent. Siga las [instrucciones de configuración de la integración de Proxmox][30], luego establezca `infrastructure_mode` en `basic` en la instancia correspondiente:
 
 ```yaml
 instances:
@@ -180,7 +194,7 @@ instances:
 
 ### Nutanix {#nutanix}
 
-En el servidor que ejecuta la integración de Nutanix, utilice la versión 7.83.0 o posterior de Agent. Siga las [instrucciones de configuración de la integración de Nutanix][31] y, a continuación, establezca `infrastructure_mode` en `basic` en la instancia correspondiente:
+En el servidor que ejecuta la integración de Nutanix, utilice la versión 7.83.0 o posterior del Agent. Siga las [instrucciones de configuración de la integración de Nutanix][31], luego establezca `infrastructure_mode` en `basic` en la instancia correspondiente:
 
 ```yaml
 instances:
@@ -237,3 +251,5 @@ Para verificar el modo de infraestructura establecido en sus servidores:
 [31]: /es/integrations/nutanix/#setup
 [32]: /es/infrastructure/end_user_device_monitoring/
 [33]: /es/infrastructure/end_user_device_monitoring/setup/
+[34]: /es/cloud_cost_management/
+[35]: /es/cloud_cost_management/setup/agent_cloud_cost_only_mode/

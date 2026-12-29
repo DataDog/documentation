@@ -111,6 +111,8 @@ Utilice la variable de entorno `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` para estable
 
 **Nota**: La variable de entorno `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` está disponible para las versiones 2.19.0 y posteriores del Worker.
 
+En Kubernetes, si utiliza el chart de Helm, establezca `terminationGracePeriodSeconds` en su lugar. El chart establece `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` en 10 segundos menos que ese valor. Consulte [Establecer el límite de tiempo de apagado][15] para obtener más información.
+
 ## Habilite el punto de conexión de verificación de estado y los sondeos de actividad y preparación {#enable-the-health-check-endpoint-and-the-liveness-and-readiness-probes}
 
 Configure la verificación de estado de su balanceador de carga con el punto de conexión `/health` para verificar que el Worker esté en funcionamiento. Consulte [Configuraciones del balanceador de carga][13] para obtener más recomendaciones sobre cómo configurar un balanceador de carga frente al Worker.
@@ -143,3 +145,4 @@ api:
 [12]: /es/observability_pipelines/configuration/secrets_management/
 [13]: /es/observability_pipelines/scaling_and_performance/best_practices_for_scaling_observability_pipelines/#load-balancer-configurations
 [14]: /es/observability_pipelines/scaling_and_performance/buffering_and_backpressure/#graceful-shutdown-and-draining
+[15]: /es/observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes/#set-the-shutdown-time-limit

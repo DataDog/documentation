@@ -5,19 +5,19 @@ It can be included directly in language-specific pages or wrapped in conditional
 
 ## Présentation {% #overview %}
 
-Le SDK RUM C++ génère des événements qui possèdent des attributs associés. Les attributs quantifiables peuvent être utilisés pour des mesures liées à l'événement, tandis que les attributs non quantifiables peuvent être utilisés pour segmenter la télémétrie dans les analyses (regroupement par).
+Le SDK C++ RUM génère des événements qui possèdent des attributs associés. Les attributs quantifiables peuvent être utilisés pour des mesures liées à l'événement, tandis que les attributs non quantifiables peuvent être utilisés pour segmenter la télémétrie dans les analyses (regroupement par).
 
-Chaque événement RUM possède tous les [attributs par défaut](#default-attributes-cpp), par exemple, le type d'appareil (`device.type`) et les informations sur l'utilisateur, telles que son nom (`usr.name`) et son pays (`geo.country`). Il existe également des [attributs spécifiques à l'événement](#event-specific-attributes-cpp). Vous pouvez enrichir davantage vos données de session en [ajoutant des attributs personnalisés][1].
+Chaque événement RUM possède tous les [attributs par défaut](#default-attributes-cpp), par exemple, le type d'appareil (`device.type`) et les informations utilisateur telles que son nom (`usr.name`) et son pays (`geo.country`). Il existe également des [attributs spécifiques à l'événement](#event-specific-attributes-cpp). Vous pouvez enrichir davantage vos données de session en [ajoutant des attributs personnalisés][1].
 
 ## Événements {% #events %}
 
-| Type d'événement | Durée de conservation | Description |
+| Type d'événement | Conservation | Description |
 |------------|-----------|-------------|
 | Session    | 30 jours   | Une session représente une période d'utilisation continue dans votre application. Elle commence avec le premier appel à `StartView()` et reste active tant que l'application est utilisée. Tous les événements RUM générés pendant la session partagent le même `session.id`. **Remarque :** La session se réinitialise après 15 minutes d'inactivité et expire après 4 heures d'activité continue. |
-| Vue       | 30 jours   | Une vue correspond à un écran ou une scène logique, suivie manuellement à l'aide de `StartView()` et `StopView()`. Tous les événements (erreurs, ressources et actions) générés pendant qu'une vue est active lui sont associés au moyen d'un `view.id` unique. |
+| Vue       | 30 jours   | Une vue correspond à un écran ou une scène logique, suivie manuellement à l'aide de `StartView()` et `StopView()`. Tous les événements (erreurs, ressources et actions) générés pendant qu'une vue est active lui sont associés avec un `view.id` unique. |
 | Ressource   | 15 jours   | Une ressource représente une requête réseau, suivie manuellement à l'aide de `StartResource()` et `StopResource()`. Les ressources sont associées à la vue active. |
-| Erreur      | 30 jours   | Une erreur représente une exception ou un problème dans l'application ; elle est signalée à l'aide de `AddError()` ou capturée automatiquement sous forme de plantage. Les erreurs sont associées à la vue active. |
-| Action     | 30 jours   | Une action représente un événement significatif de l'application ou de l'utilisateur, suivi à l'aide de `AddAction()` pour les événements instantanés ou de `StartAction()` et `StopAction()` pour les événements continus. Les actions sont associées à la vue active. |
+| Erreur      | 30 jours   | Une erreur représente une exception ou un problème dans l'application, signalée avec `AddError()` ou capturée automatiquement en tant que plantage. Les erreurs sont associées à la vue active. |
+| Action     | 30 jours   | Une action représente un événement significatif de l'application ou de l'utilisateur, suivie avec `AddAction()` pour les événements instantanés ou `StartAction()` et `StopAction()` pour les événements continus. Les actions sont attachées à la vue active. |
 
 Le diagramme suivant illustre la hiérarchie des événements RUM :
 
@@ -27,21 +27,21 @@ Le diagramme suivant illustre la hiérarchie des événements RUM :
 
 Par défaut, RUM collecte des attributs communs pour tous les événements ainsi que les attributs spécifiques aux événements listés ci-dessous. Vous pouvez enrichir davantage vos données de session en [ajoutant des attributs personnalisés][1].
 
-### Attributs de base communs {% #common-core-attributes %}
+### Attributs principaux communs {% #common-core-attributes %}
 
 | Nom de l'attribut     | Type    | Description |
 |--------------------|---------|-------------|
 | `application.id`   | chaîne  | L'ID de l'application RUM. |
-| `application.name` | chaîne | Le nom de l'application RUM. |
+| `application.name` | chaîne  | Le nom de l'application RUM. |
 | `date`             | entier | Début de l'événement en millisecondes depuis l'époque. |
-| `service`          | chaîne | Le [nom de service unifié][2] pour cette application. |
-| `env`              | chaîne | Le tag d'environnement (par exemple, `production` ou `staging`). |
-| `version`          | chaîne | La version de l'application définie avec `SetVersion()`. |
-| `type`             | chaîne | Le type de l'événement (par exemple, `view` ou `error`). |
+| `service`          | chaîne  | Le [nom de service unifié][2] pour cette application. |
+| `env`              | chaîne  | Le tag d'environnement (par exemple, `production` ou `staging`). |
+| `version`          | chaîne  | La version de l'application définie avec `SetVersion()`. |
+| `type`             | chaîne  | Le type de l'événement (par exemple, `view` ou `error`). |
 
 ### Système d'exploitation {% #operating-system %}
 
-Les attributs suivants liés au système d'exploitation sont automatiquement associés à tous les événements collectés par Datadog :
+Les attributs liés au système d'exploitation suivants sont automatiquement attachés à tous les événements collectés par Datadog :
 
 | Nom de l'attribut      | Type   | Description |
 |---------------------|--------|-------------|
@@ -52,7 +52,7 @@ Les attributs suivants liés au système d'exploitation sont automatiquement ass
 
 ### Appareil {% #device %}
 
-Les attributs suivants liés à l'appareil sont automatiquement associés à tous les événements collectés par Datadog :
+Les attributs suivants liés à l'appareil sont automatiquement joints à tous les événements collectés par Datadog :
 
 | Nom de l'attribut        | Type   | Description |
 |-----------------------|--------|-------------|
@@ -61,12 +61,12 @@ Les attributs suivants liés à l'appareil sont automatiquement associés à tou
 | `device.model`        | chaîne | L'identifiant du modèle de l'appareil (par exemple, `MacBookPro16,1`). |
 | `device.brand`        | chaîne | La marque ou le fabricant de l'appareil (par exemple, `Apple`, `Dell Inc.`). |
 | `device.architecture` | chaîne | L'architecture du processeur (par exemple, `x86_64`, `arm64`). |
-| `device.locale`       | chaîne | Les paramètres régionaux du système sous forme de tag de langue (par exemple, `en-US`, `fr-FR`). |
+| `device.locale`       | chaîne | La locale du système sous forme de tag de langue (par exemple, `en-US`, `fr-FR`). |
 | `device.time_zone`    | chaîne | L'identifiant de fuseau horaire IANA (par exemple, `America/New_York`, `Europe/Berlin`). |
 
 ### Géolocalisation {% #geolocation %}
 
-Les attributs suivants sont liés à la géolocalisation des adresses IP. Datadog détermine ces attributs côté serveur à partir de l'adresse IP du client utilisée pour la connexion d'ingestion. Le SDK n'accède pas au GPS ou à la localisation du système d'exploitation de l'appareil.
+Les attributs suivants sont liés à la géolocalisation des adresses IP. Datadog résout ces attributs côté serveur à partir de l'adresse IP du client sur la connexion d'ingestion. Le SDK n'accède pas au GPS ou à la localisation du système d'exploitation de l'appareil.
 
 **Remarque :** Si vous souhaitez arrêter la collecte des attributs de géolocalisation, modifiez le paramètre dans vos [détails de l'application][4].
 
@@ -91,12 +91,12 @@ Vous pouvez activer le [suivi des informations utilisateur][5] globalement pour 
 
 ### Attributs de compte {% #account-attributes %}
 
-Vous pouvez activer le [suivi des informations de compte][5] globalement pour associer un compte (tel qu'une organisation, un espace de travail ou une entité cliente) à la session actuelle.
+Vous pouvez activer le [suivi des informations de compte][5] globalement pour associer un compte (tel qu'une organisation, un espace de travail ou un locataire) à la session actuelle.
 
 | Nom de l'attribut | Type   | Description |
 |----------------|--------|-------------|
-| `acc.id`       | chaîne | Identifiant du compte. |
-| `acc.name`     | chaîne | Nom du compte. |
+| `account.id`   | chaîne | Identifiant du compte. |
+| `account.name` | chaîne | Nom du compte. |
 
 ## Attributs spécifiques à l'événement {% #event-specific-attributes-cpp %}
 
@@ -104,11 +104,11 @@ Vous pouvez activer le [suivi des informations de compte][5] globalement pour as
 
 | Attribut              | Type        | Description |
 |------------------------|-------------|-------------|
-| `session.id`           | chaîne      | ID unique de la session. |
+| `session.id`           | chaîne      | Identifiant unique de la session. |
 | `session.type`         | chaîne      | Type de la session (`user`). |
 | `session.is_active`    | Booléen     | Indique si la session est active. La session se termine après 15 minutes d'inactivité ou 4 heures d'activité continue. |
-| `session.ip`           | chaîne      | Adresse IP de la session extraite de la connexion TCP de l'ingestion. Si vous souhaitez arrêter la collecte de cet attribut, modifiez le paramètre dans les [détails de votre application][6]. |
-| `session.time_spent`   | nombre (ns) | Temps passé sur la session. |
+| `session.ip`           | chaîne | Adresse IP de la session extraite de la connexion TCP au point de collecte. Si vous souhaitez arrêter la collecte de cet attribut, modifiez le paramètre dans les [détails de l'application][6]. |
+| `session.time_spent`   | nombre (ns) | Temps passé dans la session. |
 | `session.view.count`   | nombre      | Nombre total de vues collectées pour cette session. |
 | `session.action.count` | nombre      | Nombre total d'actions collectées pour cette session. |
 | `session.error.count`  | nombre      | Nombre total d'erreurs collectées pour cette session. |
@@ -141,7 +141,7 @@ Vous pouvez activer le [suivi des informations de compte][5] globalement pour as
 | `resource.url`           | chaîne      | L'URL de la ressource. |
 | `resource.status_code`   | nombre      | Le code d'état de la réponse HTTP. |
 | `resource.duration`      | nombre (ns) | Temps passé à charger la ressource. |
-| `resource.size`          | nombre (bytes) | Taille du corps de la réponse en bytes. |
+| `resource.size`          | nombre (octets) | Taille du corps de la réponse en octets. |
 
 ### Erreur {% #error %}
 
@@ -151,7 +151,7 @@ Les erreurs frontend sont collectées avec le Real User Monitoring (RUM). Le mes
 |------------------|---------|-------------|
 | `error.source`   | chaîne  | L'origine de l'erreur (par exemple, `source`, `network` ou `custom`). |
 | `error.type`     | chaîne  | Le type d'erreur ou la chaîne de type fournie à `AddError()`. |
-| `error.message`  | chaîne  | Un message concis, sur une seule ligne et facile à comprendre, expliquant l'événement. |
+| `error.message`  | chaîne  | Un message concis, compréhensible par tous, tenant sur une seule ligne et expliquant l'événement. |
 | `error.stack`    | chaîne  | La trace de pile ou des informations complémentaires sur l'erreur. |
 | `error.category` | chaîne  | Regroupement de haut niveau pour le type d'erreur. Valeurs possibles : `Exception`, `Network`. |
 | `error.is_crash` | Booléen | `true` si l'erreur a provoqué le plantage de l'application. |
