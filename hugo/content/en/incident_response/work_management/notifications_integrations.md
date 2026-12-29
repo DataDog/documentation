@@ -174,7 +174,7 @@ To create third-party tickets automatically, add an [automation rule][10] that r
 1. Select **Route to Jira**, **Route to ServiceNow**, or **Route to Linear**, and choose the integration template to use.
 1. Name and enable your rule, then save it.
 
-{{< img src="incident_response/work_management/notifications_integrations/automation_template_config.png" alt="Diagram showing how an integration template and a project automation rule create a third-party ticket automatically, and how tickets are created or linked manually from a work item." style="width:100%;" >}}
+{{< img src="incident_response/work_management/notifications_integrations/automation_template_config_v2.png" alt="Diagram showing that an integration template and a project automation rule apply to two paths. In the automated path, a new work item that matches the automation rule creates a third-party ticket from the rule's integration template, and a work item that doesn't match creates no ticket. In the manual path, you use a template, create a ticket with custom settings, or link an existing ticket, and the third-party ticket is linked to the work item." style="width:100%;" >}}
 
 **Note**: If more than one enabled routing rule for the same integration matches a work item, the oldest rule runs and the others are skipped.
 
