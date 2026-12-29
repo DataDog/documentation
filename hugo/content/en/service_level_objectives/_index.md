@@ -201,11 +201,13 @@ SLOs can be filtered by burn rate status: Critical, Elevated, and Healthy. For S
 
 ### SLO diagnostics and recommendations
 
-For SLOs with a `service` tag, the SLO details side panel includes {{< ui >}}Diagnostics{{< /ui >}} and {{< ui >}}Recommendations{{< /ui >}} tabs that surface context from other Datadog products for the SLO's services, so you can investigate degraded performance without leaving the SLO.
+<div class="alert alert-info">SLO diagnostics and recommendations are in Preview.</div>
 
-The {{< ui >}}Diagnostics{{< /ui >}} tab shows a burn rate chart alongside a table of incidents, [Watchdog][32] alerts, and faulty changes for the SLO's services. Select a time range on the burn rate chart to filter the table to that period. Use the {{< ui >}}Open in Watchdog{{< /ui >}} and {{< ui >}}Open in Incidents{{< /ui >}} links to investigate further.
+For SLOs with a `service` tag, the SLO details side panel includes {{< ui >}}Diagnostics{{< /ui >}} and {{< ui >}}Recommendations{{< /ui >}} tabs. These tabs surface context from other Datadog products for the SLO's services, so you can investigate degraded performance without leaving the SLO. If the SLO has more than one `service` tag, use the {{< ui >}}Service{{< /ui >}} selector to view data for a single service or for {{< ui >}}All services{{< /ui >}}.
 
-The {{< ui >}}Recommendations{{< /ui >}} tab shows [APM recommendations][33] for the SLO's services over the last 7 days. Use the {{< ui >}}Open in APM Recommendations{{< /ui >}} link to investigate further.
+The {{< ui >}}Diagnostics{{< /ui >}} tab shows the SLO's burn rate chart and an {{< ui >}}Events{{< /ui >}} table that lists incidents, [Watchdog][32] alerts, and [faulty version changes][33] for the SLO's services. By default, the tab covers the SLO's time window. To change the time range, use the date picker or select a range on the burn rate chart. Hover over a row in the {{< ui >}}Events{{< /ui >}} table to mark when the event occurred on the burn rate chart. Click a row to open the incident or Watchdog alert, or use the {{< ui >}}Open in Watchdog{{< /ui >}} and {{< ui >}}Open in Incidents{{< /ui >}} links to view all events for the services.
+
+The {{< ui >}}Recommendations{{< /ui >}} tab shows open [APM recommendations][34] for the SLO's services from the last 7 days. Click a recommendation to view its details, or use the {{< ui >}}Open in APM Recommendations{{< /ui >}} link to view all recommendations for the services.
 
 ### SLO default view
 
@@ -445,5 +447,6 @@ The SLO Calendar View is available on the [SLO manage page][2]. On the top right
 [29]: /events/explorer/searching/
 [30]: /monitors/downtimes/
 [31]: https://app.datadoghq.com/slo/corrections
-[32]: /watchdog/faulty_deployment_detection/
-[33]: https://app.datadoghq.com/apm/recommendations
+[32]: /watchdog/
+[33]: /watchdog/faulty_deployment_detection/
+[34]: /tracing/recommendations/
