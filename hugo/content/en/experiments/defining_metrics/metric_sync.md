@@ -216,6 +216,41 @@ A CI retry that submits the same files and options can also reuse the generated 
 
 If the server operation failed, reusing its key returns the same failed operation. Correct the cause and use a new key for the next attempt.
 
+## Remove synced metrics
+
+Metric Sync owns the sources and metrics managed by a `sync_tag`. Deleting one of them in Datadog returns a `409` conflict error. To remove a synced object, delete its definition from your YAML files and submit the remaining definitions for the tag.
+
+### Remove a metric
+
+1. Delete the metric definition from your YAML files. Keep every other source and metric for the tag.
+2. Run `plan` and confirm that the metric appears as a deletion.
+3. Run `execute`.
+
+### Remove a source and its metrics
+
+Remove a source and its dependent metrics in two submissions:
+
+1. Remove the metric definitions. Keep the source and all unrelated definitions, then run `plan` and `execute`.
+2. Remove the source, then submit the remaining definitions.
+
+A plan that removes both the source and its metrics in one operation can pass but fail during execution. References from other sync tags must also be removed before deleting the source.
+
+### Remove everything managed by a sync tag
+
+1. Set `metrics` to an empty list and keep `warehouse_metric_sources`. Run `plan` and `execute`.
+2. Set `warehouse_metric_sources` to an empty list, then run `plan` and `execute` again:
+
+   ```yaml
+   schema_version: 1
+   sync_tag: example-checkout
+   warehouse_metric_sources: []
+   metrics: []
+   ```
+
+### Delete objects used by experiments
+
+If an active or in-flight experiment references a metric or source, the plan shows the deletion as blocked. To delete it anyway, set `options.force_delete: true`. Sources referenced by metrics outside this sync tag remain blocked, even with `force_delete`. Remove those references first.
+
 ## GitHub Actions example
 
 The following workflow runs `plan` on pull requests and `execute` after changes merge to `main`:
@@ -283,7 +318,7 @@ Within a `sync_tag`, each warehouse metric source and metric has a stable `sync_
 
 Changing a `sync_id` can delete the object with the old ID and create another in its place. To rename an object, change its `name` and keep the same `sync_tag` and `sync_id`.
 
-Remove a source and its dependent metrics in two submissions. First remove the metric definitions, keep the source and all unrelated definitions, and run `plan` and `execute`. Then remove the source and submit the remaining definitions. A plan that removes both the source and its metrics in one operation can pass but fail during execution. References from other sync tags must also be removed before deleting the source.
+To delete synced sources and metrics, see [Remove synced metrics](#remove-synced-metrics).
 
 All files in an operation must use the same `schema_version` and `sync_tag`. Their `options` must match after defaults are applied. For example, omitting `is_certified` is equivalent to setting it to `true`. Nonempty top-level `reference_url` and `warehouse_connection_id` values must also agree across files.
 
@@ -402,12 +437,14 @@ Winsorization percentiles and percentile metrics use decimal fractions. For exam
 
 | Field | Required | Description |
 | ----- | -------- | ----------- |
-| `operation` | Yes | Aggregation operation, such as `sum`, `average`, `count`, or `countDistinctValue`. |
+| `operation` | Yes | Aggregation operation. See [Supported operations](#supported-operations). |
 | `measure` | Yes | Measure reference. |
 | `property_filters` | No | Filters on events included in the aggregation. See the [Filters][5] section. |
 | `timeframe_start_value` | No | Start offset for the metric time frame. |
 | `timeframe_end_value` | No | End offset for the metric time frame. |
-| `timeframe_unit` | No | Time frame unit. |
+| `timeframe_unit` | No | Time frame unit. Supported values are `calendar_days`, `days`, `weeks`, `hours`, `minutes`, and `seconds`. |
+| `enable_aging_subject_filter` | No | When `true`, includes only subjects assigned long enough ago to complete the metric time frame. Requires `aging_threshold_days`, or both `timeframe_end_value` and `timeframe_unit`. Bandits do not support aging settings. |
+| `aging_threshold_days` | No | Minimum number of days since assignment for a subject to be included, as a whole number of 0 or more. Applies only when `enable_aging_subject_filter` is `true`. If omitted, Datadog uses the time frame end from `timeframe_end_value` and `timeframe_unit`. |
 | `winsor_lower_percentile` | No | Lower winsorization percentile, from zero to one inclusive. Must be less than `winsor_upper_percentile` when both are set. |
 | `winsor_upper_percentile` | No | Upper winsorization percentile, from zero to one inclusive. |
 | `winsor_lower_fixed_value` | No | Lower fixed winsorization value. |
@@ -415,6 +452,56 @@ Winsorization percentiles and percentile metrics use decimal fractions. For exam
 | `winsorization_strategy` | No | Supported values are `all_assigned_subjects` (default) and `nonzero`. For `operation: threshold`, omit this field or use `all_assigned_subjects`. |
 
 Omitting `additional_timestamp_columns` or `winsorization_strategy` applies the defaults above, including when you update or adopt an existing object. Include these fields in YAML to set their values.
+
+### Supported operations
+
+`simple_metric_aggregation` and both ratio components support these operations. Ratio components do not support `average`.
+
+| Operation | What it calculates for each subject | Measure selector |
+| --------- | ----------------------------------- | ---------------- |
+| `count` | Number of rows returned by the source. | `kind: each_record` |
+| `sum` | Sum of a measure. | `measure_sync_id` |
+| `average` | Average of a measure. | `measure_sync_id` |
+| `countDistinctValue` | Number of distinct values of a measure or subject column. To count unique subjects, such as converted users, select `subject_type_name`. | `measure_sync_id` or `subject_type_name` |
+| `firstValue` | First value of a measure. | Any selector |
+| `lastValue` | Last value of a measure. | Any selector |
+| `threshold` | Whether the subject's count or sum crosses a breach value. | See [Threshold metrics](#threshold-metrics) |
+
+`uniqueSubjects` is deprecated. Metric Sync accepts it with a warning and stores the metric as `countDistinctValue`. For new definitions, use `countDistinctValue` with `subject_type_name`. For an example, see [Measure references][4].
+
+The CLI schema accepts `timeTo`, but Datadog rejects the metric when it saves it. Experiment metrics do not support the Time to aggregation.
+
+### Threshold metrics
+
+A threshold metric measures the share of subjects whose total crosses a breach value. For example, it can measure the share of users who spend more than 100 within seven days of assignment.
+
+| Field | Required | Description |
+| ----- | -------- | ----------- |
+| `threshold_aggregation_type` | Yes | How to total each subject's rows before the comparison. Supported values are `count` and `sum`. |
+| `threshold_comparison_operator` | Yes | Comparison with the breach value. Supported values are `gt`, `gte`, `lt`, `lte`, `eq`, and `neq`. |
+| `threshold_breach_value` | Yes | Number to compare each subject's total against. |
+| `threshold_timeframe_value` | No | Length of the window for the comparison. Set together with `threshold_timeframe_dimension`. |
+| `threshold_timeframe_dimension` | No | Unit for `threshold_timeframe_value`, such as `days`. Set together with `threshold_timeframe_value`. |
+
+With `operation: threshold`:
+
+- Omit `timeframe_end_value`, `timeframe_unit`, and the `winsor_*` percentile and fixed-value fields.
+- Omit `timeframe_start_value` or set it to `0`.
+- Omit `winsorization_strategy` or set it to `all_assigned_subjects`.
+- If `enable_aging_subject_filter` is `true`, set `aging_threshold_days`.
+
+```yaml
+simple_metric_aggregation:
+  operation: threshold
+  threshold_aggregation_type: sum
+  threshold_comparison_operator: gt
+  threshold_breach_value: 100
+  threshold_timeframe_value: 7
+  threshold_timeframe_dimension: days
+  measure:
+    warehouse_metric_source_sync_id: checkout_events
+    measure_sync_id: revenue
+```
 
 ### Ratio metric aggregation
 
@@ -607,7 +694,7 @@ Use this reference format in `simple_metric_aggregation`, both ratio components,
 - `count` requires `kind: each_record`.
 - `sum` and `average` require `measure_sync_id`.
 - `countDistinctValue` accepts `measure_sync_id` or `subject_type_name`. It cannot use `each_record`.
-- `uniqueSubjects` requires `subject_type_name`. Use `countDistinctValue` for new definitions.
+- `uniqueSubjects` (deprecated) requires `subject_type_name`. Use `countDistinctValue` for new definitions.
 
 To select a declared measure, use its `sync_id`:
 
