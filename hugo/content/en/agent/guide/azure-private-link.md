@@ -13,7 +13,7 @@ You can configure Azure Private Link to expose a private IP address for each Dat
 
 ## Supported traffic
 
-Private Link supports traffic that starts in your Azure virtual network (VNet) and goes to a Datadog intake service listed in the [Published services](#published-services) section of this page. Traffic that starts outside your VNet can't use Private Link.
+Private Link supports traffic that goes from a network that can reach your private endpoint to a Datadog intake service listed in the [Published services](#published-services) section of this page. This includes your Azure virtual network (VNet), peered VNets, and on-premises networks connected through VPN or ExpressRoute. Traffic that starts outside these networks can't use Private Link.
 
 | Traffic | Can use Private Link? | Details |
 | --- | --- | --- |
