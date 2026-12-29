@@ -181,7 +181,7 @@ For how risk scores are calculated and how to customize them, see [Entity Risks]
 
 ## Manage linked identities
 
-The **Linked Identities** section of the user side panel lists the user's other identities. The identity shown in the panel header is not listed. The section header shows how many identities are active and how many have ended.
+The **Linked Identities** section of the user side panel lists the identities linked to the user, except the identity shown in the panel header. The section header shows how many identities are active and how many are inactive.
 
 | Column | Description |
 | ------ | ----------- |
