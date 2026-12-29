@@ -4213,7 +4213,7 @@ Creates a private skill in the Skills Library that is visible only to you. Requi
 ### `update_datadog_skill`
 *Toolset: **skills***\
 *Permissions Required: `MCP Read` and `MCP Write`*\
-Updates the name, description, instructions, or tags of a private skill that you created. New values replace the existing ones, and the agent must confirm the change with you first. You can't update a skill's slug or a remote skill that is managed by an external source.
+Updates the name, description, instructions, or tags of a private skill that you created. New values replace the existing ones, and the agent must confirm the change with you first. You can't update a skill's slug.
 
 - Add a rollback section to my `deploy-runbook` skill.
 - Change the description of my `incident-summary` skill to mention severity levels.
