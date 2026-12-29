@@ -182,7 +182,7 @@ The following attributes are specific to each event type.
 | `action.resource.count` | number | Count of all resources loaded during this action. |
 | `action.long_task.count` | number | Count of all long tasks that occurred during this action. |
 
-**Note:** Product Analytics doesn't keep error, resource, or long task events, but the SDK still counts them on each action.
+**Note:** Product Analytics does not keep error, resource, or long task events, but the SDK still counts them on each action.
 
 ### Frustration signals
 
