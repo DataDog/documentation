@@ -41,7 +41,7 @@ With User Inventory, you can:
 
 - Browse every synced user and service account in one list.
 - See every identity that belongs to a user in one record, and review suggested matches.
-- Filter users by account status, job title, principal ID, identity source, and user type.
+- Filter users by account status, job title, identity source, and user type.
 - Search the inventory by name or principal ID.
 - Review a user's current configuration, including job title, department, office location, and multi-factor authentication (MFA) status.
 - See the risk score for each account associated with a user, along with how that score has changed.
@@ -116,7 +116,6 @@ To narrow the list by attribute, use the filter dropdowns. Each filter defaults 
 | ------ | --------------- |
 | Account Status | The status of the account in your identity source, such as `ACTIVE`, `SUSPENDED`, or `DELETED`. |
 | Job Title | The user's job title, as reported by your identity source. |
-| Principal ID | The user's principal ID, as reported by your identity source. |
 | Identity Source | The identity source the user was synced from. |
 | User Type | The type of account: `human`, `service_account`, or `guest`. |
 
