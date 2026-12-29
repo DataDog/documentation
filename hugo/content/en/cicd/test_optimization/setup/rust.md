@@ -22,95 +22,74 @@ further_reading:
 
 <div class="alert alert-info">Rust Test Optimization is in Preview. Features, settings, and behavior can change before general availability. <a href="https://github.com/DataDog/dd-test-rs/issues/new/choose">Share feedback or report a problem</a>.</div>
 
+Datadog Test Optimization for Rust (`dd-test-rs`) distributes a single `dd-test-wrapper` binary that Cargo runs as `RUSTC_WORKSPACE_WRAPPER`. The wrapper instruments tests at compile time, so you do not need to change `Cargo.toml` or your test source code.
+
 ## Compatibility
 
 Supported test frameworks:
 
 | Test framework | Version |
 | --- | --- |
-| The standard Rust test harness, run with `cargo test` | Rust `1.81` or later |
-| [`cargo-nextest`][1] | `0.9.130` or later for single-session grouping. Earlier versions report one session per test process. |
+| The standard Rust test harness, run with `cargo test`. | Rust `1.81` or later |
+| [`cargo-nextest`][1] | Any version (`0.9.130` or later recommended) |
 
-Requirements:
+`dd-test-rs` requires Cargo and runs on Linux and macOS on `amd64` and `arm64` architectures. Windows and build systems other than Cargo, such as Bazel, are not supported.
 
-- Rust 1.81 or later, with Cargo
-- Linux or macOS, on `amd64` or `arm64`
-- A Datadog API key
+## Set up Test Optimization for Rust
 
-Windows and build systems other than Cargo, such as Bazel, are not supported.
+Both setup methods send test results directly to Datadog without the Datadog Agent. Agent-based reporting is not supported, and `dd-test-rs` does not read `DD_CIVISIBILITY_AGENTLESS_ENABLED`.
 
-## Configuring reporting method
+Both manual and automatic setup replace any existing `RUSTC_WORKSPACE_WRAPPER` value.
 
-To report test results to Datadog, configure how `dd-test-rs` sends them:
+### Set up with CI auto-instrumentation
 
-{{< tabs >}}
+1. Add the Datadog setup step for your CI provider after the job checks out the repository and provides a Rust toolchain. Set `site` (`SITE` in GitLab) to {{< region-param key="dd_site" code="true" >}}.
 
-{{% tab "CI Provider with Auto-Instrumentation Support" %}}
-Auto-instrumentation installs `dd-test-wrapper` and sets `RUSTC_WORKSPACE_WRAPPER`, `DD_SITE`, and `DD_ENV=ci` when `DD_ENV` is unset. Run the setup step after the job checks out the repository and provides a Rust toolchain. Then run `cargo test` or `cargo nextest run` in a later step of the same job. With auto-instrumentation, skip [Installing dd-test-wrapper](#installing-dd-test-wrapper) and the manual `export` commands in [Instrumenting tests](#instrumenting-tests).
+   | CI Provider | Integration and minimum version | Rust and API key settings |
+   | --- | --- | --- |
+   | GitHub Actions | [Datadog Test Visibility GitHub Action][11], `v3.5.0` or later | Pass `languages: rust` and `api_key`. |
+   | GitLab | [Datadog Test Optimization GitLab Script][12], `v1.4.0` or later | Set `LANGUAGES="rust"` and `API_KEY`, or `DD_API_KEY`. |
+   | CircleCI | [Datadog Test Optimization CircleCI Orb][13], `2.5.0` or later | Add `DD_API_KEY` to the project settings or an organization context, and set `languages: rust` in the `autoinstrument` step. |
 
-| CI Provider | Auto-Instrumentation method |
-|---|---|
-| GitHub Actions | [Datadog Test Visibility GitHub Action][1], `v3.5.0` or later |
-| GitLab | [Datadog Test Optimization GitLab Script][2], `v1.4.0` or later |
-| CircleCI | [Datadog Test Optimization CircleCI Orb][3], `2.5.0` or later |
+2. Optionally, configure any additional [configuration settings](#configuration-settings).
+3. Run `cargo test` or `cargo nextest run` in a later step of the same job.
 
-Configure Rust and your API key for your provider:
+Auto-instrumentation installs `dd-test-wrapper` and sets `RUSTC_WORKSPACE_WRAPPER`, `DD_SITE`, and `DD_ENV=ci` when `DD_ENV` is unset. Each integration repository provides a complete job example.
 
-- In GitHub Actions, pass `languages: rust` and `api_key`.
-- In GitLab, set `LANGUAGES="rust"` and `API_KEY`, or `DD_API_KEY`.
-- In CircleCI, add `DD_API_KEY` to the project settings or to an organization context, and set `languages: rust` in the `autoinstrument` step.
+Auto-instrumentation runs on the CI executor and does not automatically apply to tests in a separate container. For containerized tests, see [Tests in Containers][14].
 
-Set `site` (`SITE` in GitLab) if your organization is on a [site][5] other than US1, which is the default `datadoghq.com`. Each repository provides a complete job example.
+### Set up manually
 
-Auto-instrumentation runs on the CI executor and does not automatically apply to tests in a separate container. For containerized tests, see [Tests in Containers][4].
+1. Install `dd-test-wrapper` with the install script:
 
-[1]: https://github.com/DataDog/test-visibility-github-action
-[2]: https://github.com/DataDog/test-optimization-gitlab-script
-[3]: https://github.com/DataDog/test-optimization-circleci-orb
-[4]: /tests/containers/#choose-an-instrumentation-method
-[5]: /getting_started/site/
-{{% /tab %}}
+   {{< code-block lang="bash" >}}
+   curl -fsSL https://github.com/DataDog/dd-test-rs/releases/latest/download/install.sh | bash
+   {{< /code-block >}}
 
-{{% tab "Manual Setup (Agentless)" %}}
-`dd-test-rs` sends test results directly to Datadog without the Datadog Agent. It does not read `DD_CIVISIBILITY_AGENTLESS_ENABLED`, and Agent-based reporting is not supported.
+   The script detects Linux or macOS on `amd64` or `arm64`, verifies the archive against the release's `SHA256SUMS` file, and installs `dd-test-wrapper` in `$HOME/.local/bin`. In GitHub Actions, the script adds the install directory to `GITHUB_PATH` for later steps.
 
-`DD_API_KEY` (Required)
-: The [Datadog API key][1] to authenticate test result uploads.<br/>
-**Default**: `(empty)`
+   To pin a release or install in another directory, pass `--version` or `--dir`. For example, to pin `v0.3.0`:
 
-`DD_SITE` (Optional)
-: The [Datadog site][2] to upload test results to. Set this configuration when using a site other than US1.<br/>
-**Default**: `datadoghq.com`
+   {{< code-block lang="bash" >}}
+   curl -fsSL https://github.com/DataDog/dd-test-rs/releases/latest/download/install.sh | bash -s -- --version v0.3.0
+   {{< /code-block >}}
 
-[1]: https://app.datadoghq.com/organization-settings/api-keys
-[2]: /getting_started/site/
-{{% /tab %}}
+   Alternatively, you can [download a release archive manually](#manual-download).
 
-{{< /tabs >}}
+2. Set `RUSTC_WORKSPACE_WRAPPER`, `DD_API_KEY`, and `DD_SITE` (set `DD_SITE` to {{< region-param key="dd_site" code="true" >}}). `RUSTC_WORKSPACE_WRAPPER` accepts the name of a binary on your `PATH` or a full path.
+3. Optionally, configure any additional [configuration settings](#configuration-settings).
+4. Run your tests with `cargo test` or `cargo nextest run`:
 
-## Installing dd-test-wrapper
+   {{< code-block lang="bash" >}}
+   export RUSTC_WORKSPACE_WRAPPER="$HOME/.local/bin/dd-test-wrapper"
+   export DD_API_KEY="<DATADOG_API_KEY>"
+   # export DD_SITE="<DATADOG_SITE>" # Optional; defaults to datadoghq.com
+   cargo test
+   # Or, with cargo-nextest:
+   # cargo nextest run
+   {{< /code-block >}}
 
-<div class="alert alert-info">This section is only required when your CI provider does not support auto-instrumentation. If you use the GitHub Action, the GitLab script, or the CircleCI orb, run <code>cargo test</code> or <code>cargo nextest run</code> directly. Skip to <a href="#configuration-settings">Configuration settings</a> only if you want to set optional overrides.</div>
-
-`dd-test-rs` distributes one `dd-test-wrapper` binary, and Cargo runs it as `RUSTC_WORKSPACE_WRAPPER`. The wrapper instruments tests at compile time, so you do not change `Cargo.toml` or your test source code.
-
-Install the latest release with the install script, available in `dd-test-rs` `v0.3.0` or later:
-
-{{< code-block lang="bash" >}}
-curl -fsSL https://github.com/DataDog/dd-test-rs/releases/latest/download/install.sh | bash
-{{< /code-block >}}
-
-The script detects Linux or macOS on `amd64` or `arm64`, checks the archive against the `SHA256SUMS` file of the release, and installs `dd-test-wrapper` in `$HOME/.local/bin/dd-test-wrapper`.
-
-Add the install directory (by default `$HOME/.local/bin`) to your `PATH` to use `RUSTC_WORKSPACE_WRAPPER=dd-test-wrapper`, or set `RUSTC_WORKSPACE_WRAPPER` to the full path of the installed binary. In GitHub Actions, the script adds the install directory to `GITHUB_PATH` for later steps.
-
-To pin a release or install in another directory, pass `--version` or `--dir`:
-
-{{< code-block lang="bash" >}}
-curl -fsSL https://github.com/DataDog/dd-test-rs/releases/latest/download/install.sh | bash -s -- --version v0.3.0
-{{< /code-block >}}
-
-### Manual download
+#### Manual download
 
 Each [release][2] provides an archive for every supported platform and a `SHA256SUMS` file:
 
@@ -135,49 +114,27 @@ tar -xzf dd-test-wrapper-linux-amd64.tar.gz -C "$HOME/.local/bin" dd-test-wrappe
 "$HOME/.local/bin/dd-test-wrapper" --version
 {{< /code-block >}}
 
-For other platforms, replace `dd-test-wrapper-linux-amd64.tar.gz` with the archive for your platform. On macOS, also use `shasum -a 256 --check` in place of `sha256sum --check`. To pin a release, replace `latest/download` in both URLs with `download/<TAG>`, for example `download/v0.3.0`.
+For other platforms, replace `dd-test-wrapper-linux-amd64.tar.gz` with the archive for your platform. On macOS, use `shasum -a 256 --check` in place of `sha256sum --check`. To pin a release, replace `latest/download` in both URLs with `download/<TAG>`, for example `download/v0.3.0`.
 
-## Instrumenting tests
+## Verify your setup
 
-{{< tabs >}}
-{{% tab "cargo test" %}}
-Set `RUSTC_WORKSPACE_WRAPPER` and `DD_API_KEY`, then run `cargo test`:
+After running your tests, verify that results appear in the [Test Optimization Explorer][15] in Datadog.
 
-{{< code-block lang="bash" >}}
-export RUSTC_WORKSPACE_WRAPPER="$HOME/.local/bin/dd-test-wrapper"
-export DD_API_KEY="<DATADOG_API_KEY>"
-# export DD_SITE="<DATADOG_SITE>" # Optional
-cargo test
-{{< /code-block >}}
+When `DD_API_KEY` is missing or Datadog is unreachable, the tests run as usual and print a warning.
 
-If you use auto-instrumentation, the action, script, or orb sets these variables already.
-{{% /tab %}}
+The test binary prints a summary line to `stderr` when any of the following occur:
 
-{{% tab "cargo-nextest" %}}
-Set `RUSTC_WORKSPACE_WRAPPER` and `DD_API_KEY`, then run `cargo nextest run`:
+- Tests are retried, including by Early Flake Detection and Attempt to Fix
+- Quarantined or Attempt to Fix tests fail
+- Disabled tests are skipped
 
-{{< code-block lang="bash" >}}
-export RUSTC_WORKSPACE_WRAPPER="$HOME/.local/bin/dd-test-wrapper"
-export DD_API_KEY="<DATADOG_API_KEY>"
-# export DD_SITE="<DATADOG_SITE>" # Optional
-cargo nextest run
-{{< /code-block >}}
+Example summary line: `Datadog Test Optimization: 2 retried executions, 1 quarantined failures ignored`
 
-If you use auto-instrumentation, the action, script, or orb sets these variables already.
-{{% /tab %}}
-{{< /tabs >}}
+To inspect requests to Datadog, timings, and errors, run your tests with `DD_TRACE_DEBUG=true`.
 
-`RUSTC_WORKSPACE_WRAPPER` accepts the name of a binary on your `PATH` or a full path. If you installed `dd-test-wrapper` with `--dir`, use the path in that directory. `DD_SITE` is optional and defaults to `datadoghq.com`.
+## How dd-test-rs reports tests
 
-The first build with the wrapper recompiles the workspace crates, because Cargo includes the wrapper in its build fingerprint. Dependencies stay cached.
-
-`RUSTC_WRAPPER` tools such as [sccache][3] continue caching dependencies, though workspace crates are not cached by `RUSTC_WRAPPER`. Manual and automatic setup both replace any existing `RUSTC_WORKSPACE_WRAPPER` value.
-
-When `DD_API_KEY` is missing, or Datadog is unreachable, the tests run as usual and print a warning.
-
-When retries run, including Early Flake Detection and Attempt to Fix, when quarantined or Attempt to Fix tests fail, or when disabled tests are skipped, the test binary prints a summary line to `stderr`, such as `Datadog Test Optimization: 2 retried executions, 1 quarantined failures ignored`.
-
-### Test sessions and modules
+### Test levels
 
 `dd-test-rs` reports the following test levels:
 
@@ -190,29 +147,51 @@ When retries run, including Early Flake Detection and Attempt to Fix, when quara
 
 Under `cargo test`, each test binary reports its own session, so a workspace with several test binaries reports several sessions.
 
-Under `cargo nextest run` with `dd-test-rs` `v0.2.1` or later and `cargo-nextest` `0.9.130` or later, the run reports one session with one module per Cargo package. Earlier `cargo-nextest` versions report one session per test process.
+Under `cargo nextest run` with `cargo-nextest` `0.9.130` or later, the run reports one session with one module per Cargo package. Earlier `cargo-nextest` versions report one session per test process.
 
-With `--retries`, retried attempts, which are attempt two and later, are tagged as retries with `test.is_retry=true`. `test.final_status` is set on the passing or final attempt. Suite, module, and session statuses use the last attempt of each test. Both require `dd-test-rs` `v0.2.1` or later: folded container statuses require `cargo-nextest` `0.9.130` or later, and per-test retry tagging requires `0.9.116` or later.
+### Retries
+
+Retries for Auto Test Retries, Early Flake Detection, and Attempt to Fix run in fresh child subprocesses so each retry starts with clean process state. Passing `--ensure-time` disables retries.
+
+With `cargo nextest run --retries`, the second and later attempts of a test are tagged with `test.is_retry=true`, and `test.final_status` is set on the passing or final attempt. Suite, module, and session statuses use the last attempt of each test. These behaviors require:
+
+- `cargo-nextest` `0.9.116` or later for per-test retry tagging
+- `cargo-nextest` `0.9.130` or later for suite, module, and session statuses
+
+### Ignored and filtered tests
 
 Under `cargo test`, tests marked `#[ignore]` are reported as skipped, with the reason when you give one. Under `cargo nextest run`, ignored tests are not executed by default and are not reported. When you filter tests, a test binary without a matching test reports nothing.
 
 ### Code owners
 
-Starting in `dd-test-rs` `v0.3.0`, `dd-test-rs` reads the first readable `CODEOWNERS` file at `.github/CODEOWNERS`, `CODEOWNERS`, `docs/CODEOWNERS`, or `.gitlab/CODEOWNERS`, up to 3 MiB, relative to the detected workspace root (the CI workspace or Git repository root, falling back to the working directory).
+`dd-test-rs` reads your repository's `CODEOWNERS` file and attaches matching owners to test and suite events in the `test.codeowners` tag for test source files inside the repository.
 
-It attaches matching owners to test and suite events in `test.codeowners` for test source files inside the repository.
+### Build cache
+
+The first build with the wrapper recompiles the workspace crates, because Cargo includes the wrapper in its build fingerprint. Dependencies stay cached.
+
+`RUSTC_WRAPPER` tools such as [sccache][3] continue to cache dependencies, but they do not cache workspace crates.
 
 ## Configuration settings
 
-Set the following environment variables before starting the test process:
+Set the following environment variables before starting the test process.
+
+### Required settings
+
+`RUSTC_WORKSPACE_WRAPPER` (Required)
+: Name of the `dd-test-wrapper` binary on your `PATH`, or the full path to the installed binary.<br/>
+**Default**: `(empty)`
 
 `DD_API_KEY` (Required)
 : The [Datadog API key][4] to authenticate test result uploads.<br/>
 **Default**: `(empty)`
 
+### Naming and tagging
+
 `DD_SITE` (Optional)
-: The [Datadog site][5] to upload test results to. Set this configuration when using a site other than US1.<br/>
-**Default**: `datadoghq.com`
+: The [Datadog site][5] to upload test results to.<br/>
+**Default**: `datadoghq.com`<br/>
+**Selected site**: {{< region-param key="dd_site" code="true" >}}
 
 `DD_SERVICE` (Optional)
 : Name of the service or library under test.<br/>
@@ -221,15 +200,15 @@ Set the following environment variables before starting the test process:
 
 `DD_ENV` (Optional)
 : Name of the environment where tests are run.<br/>
-**Default**: `none`, or `ci` under auto-instrumentation when it is unset<br/>
+**Default**: `none` (`ci` with auto-instrumentation)<br/>
 **Examples**: `local`, `ci`
 
 For more information about the `service` and `env` reserved tags, see [Unified Service Tagging][6].
 
 `DD_TEST_SESSION_NAME` (Optional)
 : Identifies a group of tests, such as `unit-tests`, `integration-tests`, or `smoke-tests`.<br/>
-**Default**: The CI job name and test command, or the test command if the CI job name is unavailable.<br/>
-**Example**: `unit-tests`, `integration-tests`, `smoke-tests`
+**Default**: The CI job name and test command, or the test command if the CI job name is unavailable<br/>
+**Examples**: `unit-tests`, `integration-tests`, `smoke-tests`
 
 `DD_TAGS` (Optional)
 : Custom tags for every test event, as `key:value` pairs separated by commas or by spaces. Do not mix the delimiters. Tags named `test.configuration.<name>` also add a [test configuration][7].<br/>
@@ -240,10 +219,12 @@ For more information about the `service` and `env` reserved tags, see [Unified S
 **Default**: `true`
 
 `DD_TRACE_DEBUG` (Optional)
-: Print debug logs, including the requests to Datadog, their timings, and their errors.<br/>
+: Set this configuration to `true` to print debug logs, including requests to Datadog, their timings, and their errors.<br/>
 **Default**: `false`
 
-Auto Test Retries, Early Flake Detection, and Flaky Test Management are enabled in the Test Optimization settings of your repository in Datadog. The following environment variables override or turn off those settings. Boolean variables accept `true`, `false`, `1`, or `0`.
+### Feature overrides
+
+You enable Auto Test Retries, Early Flake Detection, and Flaky Test Management in your repository's {{< ui >}}CI/CD Optimization settings{{< /ui >}} in Datadog. The following environment variables override or turn off those settings. Boolean variables accept `true`, `false`, `1`, or `0`.
 
 `DD_CIVISIBILITY_FLAKY_RETRY_ENABLED` (Optional)
 : Set this configuration to `false` to turn off [Auto Test Retries][8] even when it is enabled in Datadog.<br/>
@@ -276,7 +257,7 @@ Auto Test Retries, Early Flake Detection, and Flaky Test Management are enabled 
 **Default**: Derived from `DD_SITE`
 
 `DD_INSTRUMENTATION_TELEMETRY_ENABLED` (Optional)
-: Send telemetry about the library itself, independent of the Test Optimization settings of the repository.<br/>
+: Set this configuration to `false` to stop sending telemetry about the library itself. This setting is independent of your repository's Test Optimization settings.<br/>
 **Default**: `true`
 
 `DD_INSTRUMENTATION_TELEMETRY_URL` (Optional)
@@ -292,14 +273,14 @@ Auto Test Retries, Early Flake Detection, and Flaky Test Management are enabled 
 **Default**: The Cargo package name
 
 `DD_TEST_READ_CACHE_DIR` (Optional)
-: Absolute directory path where the test binaries of a run share Datadog responses and git metadata.<br/>
+: Absolute directory path where the test binaries of a run share Datadog responses and Git metadata.<br/>
 **Default**: The user cache directory
 
 ## Collecting Git metadata
 
 {{% ci-git-metadata %}}
 
-`dd-test-rs` also reads `DD_GIT_PULL_REQUEST_BASE_BRANCH`, `DD_GIT_PULL_REQUEST_BASE_BRANCH_SHA`, and `DD_GIT_COMMIT_HEAD_SHA` when set, for example on pull request builds.
+`dd-test-rs` also reads `DD_GIT_PULL_REQUEST_BASE_BRANCH`, `DD_GIT_PULL_REQUEST_BASE_BRANCH_SHA`, and `DD_GIT_COMMIT_HEAD_SHA` when set, for example, on pull request builds.
 
 ## Best practices
 
@@ -330,11 +311,9 @@ Datadog recommends using `DD_TEST_SESSION_NAME` when your test commands vary bet
 
 - Doctests and `--bench` benchmarks are not reported.
 - Tests with a custom harness (`harness = false` or `#![test_runner]`) run without reporting. Test builds compiled with `-C panic=abort` (such as nightly `-Z panic-abort-tests`) are not supported.
-- Windows and build systems other than Cargo, such as Bazel, are not supported.
 - Test Impact Analysis, code coverage, and Agent-based reporting are not supported.
-- In `dd-test-rs` `v0.2.2` or later, retries for Auto Test Retries, Early Flake Detection, and Attempt to Fix run in fresh child subprocesses with `stdin` redirected from `/dev/null` and replayed output limited to 16 MiB unless `--nocapture` is set (earlier versions run retries in the same process). Retries fall back to running in the same process if a child subprocess cannot be prepared or started, and `--ensure-time` disables retries.
 - Under `cargo-nextest`, a CI executor that terminates background processes immediately after the test command exits can drop session, module, and suite events. Stopping the run early (such as with fail-fast, a timeout, or a canceled run) can omit the final status of a retried test.
-- Under `cargo-nextest`, Early Flake Detection does not enforce the run-wide new-test threshold.
+- Under `cargo-nextest`, because each test runs in its own process, Early Flake Detection does not automatically abort when a large percentage of tests in the run are new. (Normally, Early Flake Detection aborts a session if more than 30 tests and a configured percentage of the session are new, to avoid retrying an entire suite when a baseline is missing.)
 - Test results can be lost if the test process stops with `SIGKILL` or if Ctrl-C reaches the whole process group.
 - A test binary run outside Cargo or `cargo-nextest` reports the crate name as the test module. Set `DD_TEST_MODULE` to match Early Flake Detection and Flaky Test Management baselines. Set `DD_TEST_AGENT` when `dd-test-wrapper` is moved and not on `PATH`, or when running test binaries on another machine.
 
@@ -351,3 +330,8 @@ Datadog recommends using `DD_TEST_SESSION_NAME` when your test commands vary bet
 [8]: /tests/flaky_test_management/auto_test_retries
 [9]: /tests/flaky_test_management/early_flake_detection
 [10]: /tests/flaky_management/
+[11]: https://github.com/DataDog/test-visibility-github-action
+[12]: https://github.com/DataDog/test-optimization-gitlab-script
+[13]: https://github.com/DataDog/test-optimization-circleci-orb
+[14]: /tests/containers/#choose-an-instrumentation-method
+[15]: https://app.datadoghq.com/ci/test-runs

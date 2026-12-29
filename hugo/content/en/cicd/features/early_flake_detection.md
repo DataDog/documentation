@@ -127,7 +127,7 @@ The test framework compatibility is the same as [Test Optimization Compatibility
 
 `dd-test-rs >= 0.1.0`
 
-Under `cargo-nextest`, Early Flake Detection does not enforce the run-wide new-test threshold.
+Under `cargo-nextest`, because each test runs in its own process, Early Flake Detection does not automatically abort when a large percentage of tests in the run are new. (Normally, Early Flake Detection aborts a session if more than 30 tests and a configured percentage of the session are new, to avoid retrying an entire suite when a baseline is missing.)
 
 {{% /tab %}}
 
