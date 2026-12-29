@@ -833,7 +833,7 @@ Provide tool names as a comma-separated list. When both parameters are present, 
 
 These toolsets are generally available. See [Datadog MCP Server Tools][49] for a complete reference of available tools organized by toolset, with example prompts.
 
-- `core`: The default toolset for logs, metrics, traces, dashboards, monitors, incidents, hosts, services, events, notebooks, code execution, and documentation.
+- `core`: The default toolset for logs, metrics, traces, dashboards, monitors, incidents, hosts, services, events, notebooks, code execution, documentation, and skills.
 - `alerting`: Tools for validating and creating monitors, searching monitor groups, retrieving monitor templates, analyzing monitor coverage, and searching, creating, and updating SLOs.
 - `apm`: Tools for [APM][34], including investigating errors and latency across services and traces, finding optimization opportunities, and reviewing ingestion and retention configuration. Some tools in this toolset are in Preview and are available only when you request `apm` by name and have Preview access ([sign up][45]). See [Datadog MCP Server Tools][49] for details.
 - `audit-trail`: Tools for [Audit Trail][70], including searching and retrieving Audit Trail events and forming Audit Trail search queries.
@@ -872,6 +872,7 @@ These toolsets are generally available. See [Datadog MCP Server Tools][49] for a
 - `security`: Tools for code security scanning and searching [security signals][39] and [security findings][40].
 - `sheets`: Tools for creating, reading, updating, and deleting [Datadog spreadsheets][75].
 - `signals`: Tools for retrieving [Watchdog stories and monitor alert histories][104] for a service.
+- `skills`: Tools for finding and loading skills that give agents task-specific knowledge, and for creating, updating, and deleting your own private skills in the [Skills Library][106]. The tools for finding and loading skills are also included in the default `core` toolset.
 - `software-delivery`: Tools for interacting with Software Delivery ([CI Visibility][30] and [Test Optimization][31]).
 - `synthetics`: Tools for interacting with Datadog [Synthetic tests][29].
 - `widgets`: Tools for [dashboard][46] and [notebook][54] widget visualization, validation, and type conversion.
@@ -1166,3 +1167,4 @@ After you change any of these settings, refresh the tool list in your AI client.
 [103]: /internal_developer_portal/
 [104]: /mcp_server/tools/#signals
 [105]: /bits_ai/bits_autonomous_operations/
+[106]: /bits_ai/skills_library/
