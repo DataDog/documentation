@@ -449,9 +449,11 @@ Omitting `winsorization_strategy` applies the default, including when you update
 | `sum` | Sum of a measure. | `measure_sync_id` |
 | `average` | Average of a measure. | `measure_sync_id` |
 | `countDistinctValue` | Number of distinct values of a measure or subject column. To count unique subjects, such as converted users, select `subject_type_name`. | `measure_sync_id` or `subject_type_name` |
-| `firstValue` | First value of a measure. | Any selector |
-| `lastValue` | Last value of a measure. | Any selector |
-| `threshold` | Whether the subject's count or sum crosses a breach value. | See the [Threshold metrics](#threshold-metrics) section |
+| `firstValue` | First value of a numeric measure. | `measure_sync_id` for an `INTEGER` or `FLOAT` column |
+| `lastValue` | Last value of a numeric measure. | `measure_sync_id` for an `INTEGER` or `FLOAT` column |
+| `threshold` | Whether the subject's count or sum crosses a breach value. See the [Threshold metrics](#threshold-metrics) section. | With `threshold_aggregation_type: sum`, `measure_sync_id` for an `INTEGER` or `FLOAT` column. With `count`, any selector. |
+
+`plan` does not check the selector or column type for `firstValue`, `lastValue`, or a `sum` threshold. A plan can pass and `execute` can still fail, so confirm these selectors before you execute.
 
 `uniqueSubjects` is deprecated. Metric Sync accepts it with a warning and stores the metric as `countDistinctValue`. For new definitions, use `countDistinctValue` with `subject_type_name`. For an example, see the [Measure references][4] section.
 
@@ -461,7 +463,7 @@ A threshold metric measures the share of subjects whose total crosses a breach v
 
 | <span style="display:inline-block; min-width:280px">Field</span> | Required | Description |
 | ----- | -------- | ----------- |
-| `threshold_aggregation_type` | Yes | How to total each subject's rows before the comparison. Supported values are `count` and `sum`. |
+| `threshold_aggregation_type` | Yes | How to total each subject's rows before the comparison. Supported values are `count` and `sum`. With `sum`, the measure must be a numeric column selected with `measure_sync_id`. |
 | `threshold_comparison_operator` | Yes | Comparison with the breach value. Supported values are `gt`, `gte`, `lt`, `lte`, `eq`, and `neq`. |
 | `threshold_breach_value` | Yes | Number to compare each subject's total against. |
 | `threshold_timeframe_value` | No | Length of the window for the comparison. Set together with `threshold_timeframe_dimension`. |
@@ -733,7 +735,7 @@ The sync API does not support `warehouse_metric_measure_id`. Replace raw measure
 | Error | What to check |
 | ----- | ------------- |
 | The API returns `403`, including for `plan`, `status`, or `result`. | Check the [permissions for plans and execution][7]. These commands require write permissions. `plan` and `execute` with `is_certified: true` also require Product Analytics Certified Metrics Write. |
-| Polling fails, the CLI times out, or a CI job is canceled. | The server operation can continue. Check `status` and `result` with the saved operation ID. To retry, resubmit the same files and options with the same `--idempotency-key`. See [Retry a submission](#retry-a-submission). |
+| Polling fails, the CLI times out, or a CI job is canceled. | The server operation can continue. Check `status` and `result` with the saved operation ID. To retry, resubmit the same files and options with the same `--idempotency-key`. See the [Retry a submission](#retry-a-submission) section. |
 | A warehouse connection was not found. | Confirm the target Datadog organization has a warehouse connection configured. If you set `warehouse_connection_id`, confirm that it belongs to the target organization. |
 | A subject type was not found. | Confirm the `subject_types[].name` value matches an existing Datadog subject type. |
 | A successful result shows no changes. | The service detected no changes to apply. If you changed only `options.is_certified`, check certification in Datadog; a successful sync does not confirm that this setting changed. A failed operation does not establish that the YAML matches Datadog. |
