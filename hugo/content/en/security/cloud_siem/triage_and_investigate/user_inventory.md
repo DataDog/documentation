@@ -95,7 +95,7 @@ A user's identities can report different values for the same attribute, such as 
 To set the identity source priority:
 
 1. Go to the [Entity Risks settings][7] page.
-1. In the {{< ui >}}User Inventory{{< /ui >}} section, under {{< ui >}}Identity Provider Priority{{< /ui >}}, drag the identity sources into order, or use the up and down arrows. Position 1 has the highest priority.
+1. In the {{< ui >}}User Inventory{{< /ui >}} section, under {{< ui >}}Identity Source Priority{{< /ui >}}, drag the identity sources into order, or use the up and down arrows. Position 1 has the highest priority.
 1. Click {{< ui >}}Save Changes{{< /ui >}}.
 
 The new priority applies to all existing and future users. Only identity sources with an active Entity Pack are included in the priority. If you have more than one configuration for an identity source, each configuration is ranked separately.
@@ -117,7 +117,7 @@ To narrow the list by attribute, use the filter dropdowns. Each filter defaults 
 | Account Status | The status of the account in your identity source, such as `ACTIVE`, `SUSPENDED`, or `DELETED`. |
 | Job Title | The user's job title, as reported by your identity source. |
 | Principal ID | The user's principal ID, as reported by your identity source. |
-| Provider | The identity source the user was synced from. |
+| Identity Source | The identity source the user was synced from. |
 | User Type | The type of account: `human`, `service_account`, or `guest`. |
 
 Job title and principal ID are passed through from your identity source. If a value looks wrong or is missing in Cloud SIEM, check the corresponding field in your identity source.
@@ -186,7 +186,7 @@ The **Linked Identities** section of the user side panel lists the user's other 
 
 | Column | Description |
 | ------ | ----------- |
-| Source | The identity source the identity was synced from. |
+| Identity source | The identity source the identity was synced from. |
 | Display name | The identity's display name. |
 | Linked | How the identity was linked: `Auto` if User Inventory linked it automatically, or `Analyst` if someone linked it or accepted a suggestion. |
 | Actions | The unlink action. |
