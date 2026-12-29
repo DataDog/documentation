@@ -88,7 +88,7 @@ The following example defines one warehouse metric source and one metric with `m
 - Match the YAML column names to the names returned by the query, including letter case.
 - Replace `User` with an existing Datadog subject type name. Metric Sync does not create the subject type.
 - Choose a stable `sync_tag` for this set of definitions and replace `reference_url` with your repository URL.
-- If the organization has more than one warehouse connection, set `warehouse_connection_id`. See [Top-level fields](#top-level-fields).
+- If the organization has more than one warehouse connection, set `warehouse_connection_id`. See the [Top-level fields](#top-level-fields) section.
 
 ```yaml
 schema_version: 1
@@ -304,7 +304,7 @@ Within a `sync_tag`, each warehouse metric source and metric has a stable `sync_
 
 Changing a `sync_id` can delete the object with the old ID and create another in its place. To rename an object, change its `name` and keep the same `sync_tag` and `sync_id`.
 
-To delete synced sources and metrics, see [Remove synced metrics](#remove-synced-metrics).
+To delete synced sources and metrics, see the [Remove synced metrics](#remove-synced-metrics) section.
 
 All files in an operation must use the same `schema_version` and `sync_tag`. Their `options` must match after defaults are applied. For example, omitting `is_certified` is equivalent to setting it to `true`. Nonempty top-level `reference_url` and `warehouse_connection_id` values must also agree across files.
 
@@ -423,7 +423,7 @@ Winsorization percentiles and percentile metrics use decimal fractions. For exam
 
 | <span style="display:inline-block; min-width:280px">Field</span> | Required | Description |
 | ----- | -------- | ----------- |
-| `operation` | Yes | Aggregation operation. See [Supported operations](#supported-operations). |
+| `operation` | Yes | Aggregation operation. See the [Supported operations](#supported-operations) section. |
 | `measure` | Yes | Measure reference. |
 | `property_filters` | No | Filters on events included in the aggregation. See the [Filters][5] section. |
 | `timeframe_start_value` | No | Start offset for the metric time frame. |
@@ -441,7 +441,7 @@ Omitting `winsorization_strategy` applies the default, including when you update
 
 ### Supported operations
 
-`simple_metric_aggregation` and both ratio components support these operations. Ratio components do not support `average`.
+`simple_metric_aggregation` supports all of the following operations. Ratio components support every operation except `average`. Percentile metrics use `percentile` instead of `operation`.
 
 | <span style="display:inline-block; min-width:280px">Operation</span> | What it calculates for each subject | Measure selector |
 | --------- | ----------------------------------- | ---------------- |
@@ -451,9 +451,9 @@ Omitting `winsorization_strategy` applies the default, including when you update
 | `countDistinctValue` | Number of distinct values of a measure or subject column. To count unique subjects, such as converted users, select `subject_type_name`. | `measure_sync_id` or `subject_type_name` |
 | `firstValue` | First value of a measure. | Any selector |
 | `lastValue` | Last value of a measure. | Any selector |
-| `threshold` | Whether the subject's count or sum crosses a breach value. | See [Threshold metrics](#threshold-metrics) |
+| `threshold` | Whether the subject's count or sum crosses a breach value. | See the [Threshold metrics](#threshold-metrics) section |
 
-`uniqueSubjects` is deprecated. Metric Sync accepts it with a warning and stores the metric as `countDistinctValue`. For new definitions, use `countDistinctValue` with `subject_type_name`. For an example, see [Measure references][4].
+`uniqueSubjects` is deprecated. Metric Sync accepts it with a warning and stores the metric as `countDistinctValue`. For new definitions, use `countDistinctValue` with `subject_type_name`. For an example, see the [Measure references][4] section.
 
 ### Threshold metrics
 
@@ -673,7 +673,7 @@ Each aggregation must select a source with `warehouse_metric_source_sync_id` and
 | `kind: each_record` | Each row returned by the source. No measure declaration is required. |
 | `subject_type_name` | The column mapped to a name in the source's `subject_types` list. No measure declaration is required. |
 
-Use this reference format in `simple_metric_aggregation`, both ratio components, and `percentile_metric_aggregation`. The aggregation operation determines which selector to use. See [Supported operations](#supported-operations).
+Use this reference format in `simple_metric_aggregation`, both ratio components, and `percentile_metric_aggregation`. The aggregation operation determines which selector to use. See the [Supported operations](#supported-operations) section.
 
 To select a declared measure, use its `sync_id`:
 
