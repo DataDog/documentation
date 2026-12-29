@@ -453,7 +453,7 @@ Winsorization percentiles and percentile metrics use decimal fractions. For exam
 
 Omitting `winsorization_strategy` applies the default, including when you update or adopt an existing metric. Include the field in YAML to set its value.
 
-### Supported operations
+#### Supported operations
 
 <div class="alert alert-info"><code>simple_metric_aggregation</code> supports all of the following operations. Ratio components support every operation except <code>average</code>. Percentile metrics use <code>percentile</code> instead of <code>operation</code>.</div>
 
@@ -471,7 +471,7 @@ For operations without a check, `plan` does not verify the selector or column ty
 
 <div class="alert alert-info"><code>uniqueSubjects</code> is deprecated. Metric Sync accepts it with a warning and stores the metric as <code>countDistinctValue</code>. For new definitions, use <code>countDistinctValue</code> with <code>subject_type_name</code>. For an example, see the <a href="#measure-references">Measure references</a> section.</div>
 
-### Threshold metrics
+#### Threshold metrics
 
 A threshold metric measures the share of subjects whose total crosses a breach value. For example, it can measure the share of users who spend more than 100 within seven days of assignment.
 
@@ -553,62 +553,70 @@ percentile_metric_aggregation:
     measure_sync_id: revenue
 ```
 
-### Metric-property breakouts
+### Measure references
 
-This option requires Metric Sync CLI v0.4.0 or later and metric-property breakouts enabled for the organization. If the API reports that metric-property breakouts are not enabled for your organization, contact [Datadog Support][10] to request access.
+Each aggregation must select a source with `warehouse_metric_source_sync_id` and exactly one of these measure selectors:
 
-Set `property_breakouts` directly on a metric to select properties and values for breakouts in experiment analysis and Deep Dive. Unlike aggregation `property_filters`, this setting does not restrict the parent metric to the selected values. For example, a revenue metric with country breakouts for `US` and `CA` still includes revenue from all countries in its parent result.
+| <span style="display:inline-block; min-width:280px">Selector</span> | What it selects |
+| -------- | --------------- |
+| `measure_sync_id` | A measure declared in the source's `measures` list. |
+| `kind: each_record` | Each row returned by the source. No measure declaration is required. |
+| `subject_type_name` | The column mapped to a name in the source's `subject_types` list. No measure declaration is required. |
 
-Define the property on the warehouse metric source, then reference it from the metric:
+Use this reference format in `simple_metric_aggregation`, both ratio components, and `percentile_metric_aggregation`. The aggregation operation determines which selector to use. See the [Supported operations](#supported-operations) section.
+
+To select a declared measure, use its `sync_id`:
 
 ```yaml
-warehouse_metric_sources:
-  - sync_id: checkout_events
-    # Keep the source SQL, timestamp, subject mappings, and measures.
-    # The SQL must return the country column.
-    properties:
-      - sync_id: country
-        property_name: Country
-        property_column: country
-        property_type: STRING
-
-metrics:
-  - sync_id: revenue
-    name: Revenue
-    metric_type: simple
-    property_breakouts:
-      - property:
-          warehouse_metric_source_sync_id: checkout_events
-          property_sync_id: country
-        values: ["US", "CA"]
-    simple_metric_aggregation:
-      operation: sum
-      measure:
-        warehouse_metric_source_sync_id: checkout_events
-        measure_sync_id: revenue
+measure:
+  warehouse_metric_source_sync_id: checkout_events
+  measure_sync_id: revenue
 ```
 
-This example shows only the property and metric settings. When you submit the configuration, keep the complete source definition and all other objects managed by the sync tag.
+To count rows returned by the source:
 
-| <span style="display:inline-block; min-width:280px">Field</span> | Required | Description |
-| ----- | -------- | ----------- |
-| `property` | Yes | Reference to the source and property, containing `warehouse_metric_source_sync_id` and `property_sync_id`. For a source outside the submission, include `warehouse_metric_source_sync_tag` on both this reference and the aggregation measure reference. |
-| `values` | Yes | Nonempty list of distinct string values to analyze. Quote values such as `"true"` and `"123"` to keep them as strings. Values don't need to appear in your data yet. |
+```yaml
+simple_metric_aggregation:
+  operation: count
+  measure:
+    warehouse_metric_source_sync_id: checkout_events
+    kind: each_record
+  timeframe_start_value: 0
+```
 
-Property breakouts have the following requirements:
+To count distinct users, first map the `User` subject type to a column on the `checkout_events` source:
 
-- Each property can appear once per metric.
-- The property must belong to the same source as every aggregation in the metric.
-- Same-source `simple`, `ratio`, and `percentile` metrics support breakouts. Ratios with different numerator and denominator sources do not.
-- Breakouts use metric-event properties, not exposure or subject properties.
+```yaml
+subject_types:
+  - name: User
+    column_name: user_id
+```
 
-| <span style="display:inline-block; min-width:280px">YAML setting</span> | Effect |
-| ------------ | ------ |
-| Omit `property_breakouts` | Preserve existing breakout selections, including when adopting a metric. A new metric has no breakouts. |
-| `property_breakouts: []` | Clear all breakout selections on the metric. |
-| Nonempty list | Replace the selection with the listed properties and values. |
+Then select that subject mapping in the metric:
 
-Use `metric-sync plan` to review breakout changes before `execute`. Planning does not create property values or change metric configurations. Syncing the configuration does not recompute historical experiment results. For analysis behavior, see [Break Out Metrics by Property][8].
+```yaml
+simple_metric_aggregation:
+  operation: countDistinctValue
+  measure:
+    warehouse_metric_source_sync_id: checkout_events
+    subject_type_name: User
+  timeframe_start_value: 0
+```
+
+`User` must exist as a subject type in the organization. The selected name must match a `subject_types[].name` entry on the referenced source.
+
+To reference a source from another sync tag, include `warehouse_metric_source_sync_tag` with any of the three selectors:
+
+```yaml
+measure:
+  warehouse_metric_source_sync_tag: shared-sources
+  warehouse_metric_source_sync_id: checkout_events
+  measure_sync_id: revenue
+```
+
+Local validation checks source mappings in the submitted files. An explicit tag equal to the file's `sync_tag` still checks local mappings when that source is in the submitted files. External references are resolved during `execute`; a successful plan does not confirm that an external source or selected measure exists.
+
+The sync API does not support `warehouse_metric_measure_id`. Replace raw measure IDs with a source and one of the preceding selectors.
 
 ### Filters
 
@@ -679,70 +687,62 @@ Use `operation` in new YAML. The previous `operator` field remains an alias, but
 
 Percentile metrics support only property filters with `IS` or `IS_NOT`. They do not support measure filters or null checks.
 
-### Measure references
+### Metric-property breakouts
 
-Each aggregation must select a source with `warehouse_metric_source_sync_id` and exactly one of these measure selectors:
+This option requires Metric Sync CLI v0.4.0 or later and metric-property breakouts enabled for the organization. If the API reports that metric-property breakouts are not enabled for your organization, contact [Datadog Support][10] to request access.
 
-| <span style="display:inline-block; min-width:280px">Selector</span> | What it selects |
-| -------- | --------------- |
-| `measure_sync_id` | A measure declared in the source's `measures` list. |
-| `kind: each_record` | Each row returned by the source. No measure declaration is required. |
-| `subject_type_name` | The column mapped to a name in the source's `subject_types` list. No measure declaration is required. |
+Set `property_breakouts` directly on a metric to select properties and values for breakouts in experiment analysis and Deep Dive. Unlike aggregation `property_filters`, this setting does not restrict the parent metric to the selected values. For example, a revenue metric with country breakouts for `US` and `CA` still includes revenue from all countries in its parent result.
 
-Use this reference format in `simple_metric_aggregation`, both ratio components, and `percentile_metric_aggregation`. The aggregation operation determines which selector to use. See the [Supported operations](#supported-operations) section.
-
-To select a declared measure, use its `sync_id`:
+Define the property on the warehouse metric source, then reference it from the metric:
 
 ```yaml
-measure:
-  warehouse_metric_source_sync_id: checkout_events
-  measure_sync_id: revenue
+warehouse_metric_sources:
+  - sync_id: checkout_events
+    # Keep the source SQL, timestamp, subject mappings, and measures.
+    # The SQL must return the country column.
+    properties:
+      - sync_id: country
+        property_name: Country
+        property_column: country
+        property_type: STRING
+
+metrics:
+  - sync_id: revenue
+    name: Revenue
+    metric_type: simple
+    property_breakouts:
+      - property:
+          warehouse_metric_source_sync_id: checkout_events
+          property_sync_id: country
+        values: ["US", "CA"]
+    simple_metric_aggregation:
+      operation: sum
+      measure:
+        warehouse_metric_source_sync_id: checkout_events
+        measure_sync_id: revenue
 ```
 
-To count rows returned by the source:
+This example shows only the property and metric settings. When you submit the configuration, keep the complete source definition and all other objects managed by the sync tag.
 
-```yaml
-simple_metric_aggregation:
-  operation: count
-  measure:
-    warehouse_metric_source_sync_id: checkout_events
-    kind: each_record
-  timeframe_start_value: 0
-```
+| <span style="display:inline-block; min-width:280px">Field</span> | Required | Description |
+| ----- | -------- | ----------- |
+| `property` | Yes | Reference to the source and property, containing `warehouse_metric_source_sync_id` and `property_sync_id`. For a source outside the submission, include `warehouse_metric_source_sync_tag` on both this reference and the aggregation measure reference. |
+| `values` | Yes | Nonempty list of distinct string values to analyze. Quote values such as `"true"` and `"123"` to keep them as strings. Values don't need to appear in your data yet. |
 
-To count distinct users, first map the `User` subject type to a column on the `checkout_events` source:
+Property breakouts have the following requirements:
 
-```yaml
-subject_types:
-  - name: User
-    column_name: user_id
-```
+- Each property can appear once per metric.
+- The property must belong to the same source as every aggregation in the metric.
+- Same-source `simple`, `ratio`, and `percentile` metrics support breakouts. Ratios with different numerator and denominator sources do not.
+- Breakouts use metric-event properties, not exposure or subject properties.
 
-Then select that subject mapping in the metric:
+| <span style="display:inline-block; min-width:280px">YAML setting</span> | Effect |
+| ------------ | ------ |
+| Omit `property_breakouts` | Preserve existing breakout selections, including when adopting a metric. A new metric has no breakouts. |
+| `property_breakouts: []` | Clear all breakout selections on the metric. |
+| Nonempty list | Replace the selection with the listed properties and values. |
 
-```yaml
-simple_metric_aggregation:
-  operation: countDistinctValue
-  measure:
-    warehouse_metric_source_sync_id: checkout_events
-    subject_type_name: User
-  timeframe_start_value: 0
-```
-
-`User` must exist as a subject type in the organization. The selected name must match a `subject_types[].name` entry on the referenced source.
-
-To reference a source from another sync tag, include `warehouse_metric_source_sync_tag` with any of the three selectors:
-
-```yaml
-measure:
-  warehouse_metric_source_sync_tag: shared-sources
-  warehouse_metric_source_sync_id: checkout_events
-  measure_sync_id: revenue
-```
-
-Local validation checks source mappings in the submitted files. An explicit tag equal to the file's `sync_tag` still checks local mappings when that source is in the submitted files. External references are resolved during `execute`; a successful plan does not confirm that an external source or selected measure exists.
-
-The sync API does not support `warehouse_metric_measure_id`. Replace raw measure IDs with a source and one of the preceding selectors.
+Use `metric-sync plan` to review breakout changes before `execute`. Planning does not create property values or change metric configurations. Syncing the configuration does not recompute historical experiment results. For analysis behavior, see [Break Out Metrics by Property][8].
 
 ## Troubleshooting
 
