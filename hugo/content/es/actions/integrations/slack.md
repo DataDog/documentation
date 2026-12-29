@@ -21,7 +21,7 @@ further_reading:
   text: Conexiones
 title: Usar Slack en Actions
 ---
-{{< site-region region="gov,gov2" >}}<div class="alert alert-danger">Las políticas de ejecución de Slack no se admiten en su <a href="/getting_started/site">sitio de Datadog</a> ({{< region-param key="dd_site_name" >}}). Las acciones de Slack no pueden actuar sobre canales privados en este sitio.</div>
+{{< site-region region="gov,gov2" >}}<div class="alert alert-danger">Las políticas de ejecución de Slack no son compatibles con su <a href="/getting_started/site">sitio de Datadog</a> ({{< region-param key="dd_site_name" >}}). Las acciones de Slack no pueden actuar sobre canales privados en este sitio.</div>
 {{< /site-region >}}
 
 ## Descripción general {#overview}
@@ -29,9 +29,9 @@ title: Usar Slack en Actions
 Las acciones de Slack le permiten enviar mensajes, leer el historial de canales, administrar canales y más. Las acciones de Slack están disponibles en [Workflow Automation][1], [App Builder][2] y el [Action Catalog][3].
 
 - **Canales públicos**: Las acciones de Slack funcionan sin configuración adicional.
-- **Canales privados**: Un administrador autoriza el acceso con una **política de ejecución de Slack**. La política especifica las acciones, los espacios de trabajo y los canales que cubre, así como los usuarios a los que se aplica.
+- **Canales privados**: Un administrador autoriza el acceso con una **política de ejecución de Slack**. La política nombra las acciones, los espacios de trabajo y los canales que cubre, así como los usuarios a los que se aplica.
 
-Las acciones de Slack se ejecutan en la nube de Datadog, no en un ejecutor de acciones privado. Las políticas de ejecución de Slack utilizan el mismo modelo de permisos y denegaciones que las acciones privadas, pero seleccionan espacios de trabajo y canales de Slack en lugar de Agents. Para saber cómo se estructuran y evalúan las políticas, consulte [Políticas de ejecución][4].
+Las acciones de Slack se ejecutan en la nube de Datadog, no en un ejecutor de acciones privado. Las políticas de ejecución de Slack utilizan el mismo modelo de permitir y denegar que las acciones privadas, pero seleccionan espacios de trabajo y canales de Slack en lugar de Agents. Para saber cómo se estructuran y evalúan las políticas, consulte [Políticas de ejecución][4].
 
 ## Autenticación {#authentication}
 
@@ -43,7 +43,7 @@ Las políticas de ejecución de Slack no cambian la forma en que se autentican l
 
 - La [integración de Slack][5] instalada para su espacio de trabajo de Slack.
 - La aplicación de Datadog invitada a cada canal privado al que se dirigen sus acciones. En el canal, ejecute `/invite @Datadog`. Para obtener más información, consulte [Configurar qué canales de Slack pueden recibir notificaciones][9].
-- Para crear, actualizar o eliminar políticas de ejecución de Slack: el permiso **Execution Groups Write** (`ExecutionGroupWrite`). El rol predeterminado **Datadog Admin** incluye este permiso. Para otorgarlo a otros usuarios, agréguelo a un [rol personalizado][6].
+- Para crear, actualizar o eliminar políticas de ejecución de Slack: el permiso **Execution Groups Write** (`execution_groups_write`). El rol predeterminado **Datadog Admin** incluye este permiso. Para otorgarlo a otros usuarios, agréguelo a un [rol personalizado][6].
 
 ## Cómo funcionan las políticas de ejecución de Slack {#how-slack-execution-policies-work}
 
@@ -69,7 +69,7 @@ Efecto
 : **Allow** o **Deny**. Las políticas nuevas tienen **Allow** como valor predeterminado.
 
 Acciones
-: Las acciones de Slack que cubre la política. Seleccione acciones específicas, **Select all** para cubrir todas las acciones de Slack elegibles (incluidas las acciones agregadas posteriormente), o **Select all read-only**. Solo las acciones de Slack que tienen como objetivo un canal pueden estar cubiertas por una política.
+: Las acciones de Slack que cubre la política. Seleccione acciones específicas, **Select all** para cubrir todas las acciones de Slack elegibles (incluidas las que se agreguen más adelante), o **Select all read-only**. Una política solo puede cubrir acciones de Slack que tengan un canal como destino.
 
 Espacios de trabajo
 : Los espacios de trabajo de Slack a los que se aplica la política. Seleccione uno o más espacios de trabajo, o **All workspaces**. Una política sin espacios de trabajo está inactiva.
@@ -86,13 +86,13 @@ Las políticas de ejecución de Slack se aplican solo a canales privados. Los se
 
 - Ingrese un nombre de canal exacto, como `incident-response`.
 - Use `*` para coincidir con cualquier secuencia de caracteres, como `incident-*`. `*` es el único comodín. Todos los demás caracteres se comparan literalmente.
-- Deje vacío el campo **Channels** para que coincida con todos los canales privados en los espacios de trabajo seleccionados.
+- Deje vacío el campo **Channels** para que coincida con todos los canales privados de los espacios de trabajo seleccionados.
 
-Para seleccionar mensajes directos con un usuario de Slack, ingrese el ID de miembro de Slack del usuario, como `U0123ABCDEF`.
+Para seleccionar los mensajes directos con un usuario de Slack, ingrese el ID de miembro de Slack de ese usuario, como `U0123ABCDEF`.
 
 Los selectores siguen estas reglas:
 
-- La coincidencia distingue entre mayúsculas y minúsculas. Los nombres de los canales de Slack están en minúsculas, así que use selectores en minúsculas. Los IDs de miembro de Slack están en mayúsculas.
+- La coincidencia distingue entre mayúsculas y minúsculas. Los nombres de los canales de Slack están en minúsculas, así que use selectores en minúsculas. Los ID de miembro de Slack están en mayúsculas.
 - Los selectores pueden contener letras, números, `_`, `.`, `-` y `*`. No incluya un `#` inicial.
 - Cada selector puede tener hasta 80 caracteres. Una política puede tener hasta 100 selectores.
 
@@ -100,9 +100,9 @@ Los selectores siguen estas reglas:
 
 {{% collapse-content title="Acceso" level="h3" id="access" %}}
 
-Las políticas de ejecución de Slack tienen configuraciones de **Access** que controlan quién puede visualizarlas y administrarlas, y a quién se aplica una política. El permiso **Execution Groups Write** determina quién puede administrar las políticas en general. El acceso determina qué políticas específicas puede ver o editar cada usuario y cuáles se le aplican.
+Las políticas de ejecución de Slack tienen configuraciones de **Access** que controlan quién puede verlas y administrarlas, y a quién se aplica una política. El permiso **Execution Groups Write** determina quién puede administrar políticas en general. Access determina qué políticas específicas puede ver o editar cada usuario y cuáles se le aplican.
 
-Las políticas de ejecución de Slack no almacenan credenciales. El acceso controla solo la autorización.
+Las políticas de ejecución de Slack no almacenan credenciales. Access controla solo la autorización.
 
 | Nivel de acceso | Puede visualizar | Puede editar | La política se les aplica |
 |---|:---:|:---:|:---:|
@@ -110,7 +110,7 @@ Las políticas de ejecución de Slack no almacenan credenciales. El acceso contr
 | **Resolutor** | Sí | No | Sí |
 | **Editor** | Sí | Sí | Sí |
 
-Para ejecutar acciones de Slack en canales privados, un usuario necesita al menos acceso de **Resolver** a una política de **Allow** que cubra la acción y el canal. Un **Visualizador** puede ver la política, pero nunca se le otorgan ni se le restringen permisos mediante ella.
+Para ejecutar acciones de Slack en canales privados, un usuario necesita al menos acceso de **Resolver** a una política **Allow** que cubra la acción y el canal. Un **Visualizador** puede ver la política, pero nunca se le otorgan ni se le restringen permisos mediante ella.
 
 Cuando crea una política de ejecución de Slack, usted se convierte en su Editor y todos los demás en su organización obtienen acceso de Viewer. Hasta que cambie su acceso, la política se aplica solo a usted. Para aplicarla a otros, haga clic en **Edit access** y otorgue acceso de **Resolver** o **Editor** a usuarios, equipos o su organización.
 
@@ -119,11 +119,11 @@ Cuando crea una política de ejecución de Slack, usted se convierte en su Edito
 ## Crear una política de ejecución de Slack {#create-a-slack-execution-policy}
 
 1. Vaya a [**Actions > Execution Policies**][7] y haga clic en **Create Execution Policy**.
-2. Ingrese un **Name** (por ejemplo, `read-incident-channels`) o use el nombre generado automáticamente.
+2. Ingrese un **Name** (por ejemplo, `read-incident-channels`) o use el generado automáticamente.
 3. Establezca el **Effect** en **Allow** o **Deny**.
-4. En **Actions**, seleccione **Slack** como **Integration** y, a continuación, seleccione las acciones que desea incluir. Para obtener más información, consulte [Policy structure](#policy-structure).
+4. En **Actions**, seleccione **Slack** como **Integration**, luego seleccione las acciones a incluir. Para obtener más información, consulte [Estructura de la política](#policy-structure).
 5. En **Workspaces**, seleccione uno o más espacios de trabajo de Slack, o **All workspaces**.
-6. En **Channels**, ingrese nombres o patrones de canales, como `incident-*`, o deje el campo vacío para cubrir todos los canales privados. Para obtener más información, consulte [Channels](#channels).
+6. En **Channels**, ingrese nombres o patrones de canales, como `incident-*`, o deje el campo vacío para cubrir todos los canales privados. Para obtener más información, consulte [Canales](#channels).
 7. En **Access**, haga clic en **Edit access** y otorgue acceso de **Resolver** a los usuarios o equipos a los que se aplica la política. Para obtener más información, consulte [Access](#access).
 8. Haga clic en **Create**.
 
@@ -145,7 +145,7 @@ Para ver solo las políticas de Slack en la página Execution Policies, seleccio
 Solo el propietario del flujo de trabajo puede activar las políticas de ejecución para un flujo de trabajo.
 
 1. Abra un flujo de trabajo del que sea propietario.
-1. Haga clic en el ícono de engranaje (Settings) y luego en **Edit permissions**.
+1. Haga clic en el icono de engranaje (Settings) y luego haga clic en **Edit permissions**.
 1. En **Execution Policies**, active **Enable actions to run using Execution Policies**.
 1. Haga clic en **Guardar**.
 
@@ -155,7 +155,7 @@ Si las políticas de ejecución están desactivadas, los pasos de Slack en el fl
 
 Las políticas de ejecución no controlan quién puede ver los resultados de las acciones. Cualquier persona que pueda ver las ejecuciones de un flujo de trabajo puede ver el contenido del canal privado que devuelven sus pasos de Slack. Restrinja el acceso a los flujos de trabajo que leen desde canales privados.
 
-<div class="alert alert-warning">Si un flujo de trabajo se ejecuta como su propietario, sus editores pueden ejecutar acciones de Slack en cualquier canal privado que permitan las políticas del propietario. Para limitar esto, establezca la identidad <a href="/actions/workflows/access_and_auth/#workflow-identity">Run as</a> del flujo de trabajo en <strong>Initiator</strong> o <strong>Service Account</strong>.</div>
+<div class="alert alert-warning">Si un flujo de trabajo se ejecuta como su propietario, sus editores pueden ejecutar acciones de Slack en cualquier canal privado que permitan las políticas del propietario. Para limitar esto, establezca la identidad <a href="/actions/workflows/access_and_auth/#workflow-identity">Run as</a> del flujo de trabajo en <strong>Initiator</strong> o <strong>Cuenta de servicio</strong>.</div>
 
 ## Política de ejecución de Slack predeterminada {#default-slack-execution-policy}
 

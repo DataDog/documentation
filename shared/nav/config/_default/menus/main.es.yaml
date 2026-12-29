@@ -42,7 +42,7 @@ menu:
     - name: Log Management
       identifier: log_management_heading
       weight: 14000000
-    - name: Bring Your Own Cloud
+    - name: BYOC
       identifier: byoc_heading
       weight: 14500000
     - name: Administración
@@ -865,7 +865,7 @@ menu:
       identifier: otel-setup-ddot-migrate-upstream
       parent: otel-setup-ddot
       weight: 4012
-    - name: Colector upstream de OpenTelemetry
+    - name: OpenTelemetry Collector upstream
       url: /opentelemetry/setup/collector_exporter/
       identifier: otel-setup-collector-exporter
       parent: otel_collect
@@ -1747,7 +1747,7 @@ menu:
       identifier: bits_remediation
       parent: bits_ai_autonomous_operations
       weight: 203
-    - name: Acciones de Infrastructure
+    - name: Acciones de infraestructura
       url: bits_ai/bits_remediation/infrastructure_actions
       identifier: bits_remediation_infrastructure_actions
       parent: bits_remediation
@@ -2203,7 +2203,7 @@ menu:
       weight: 10
       parent: alerting
       identifier: monitor_quality
-    - name: Monitores de referencia
+    - name: Monitores de línea base
       url: monitors/baseline_monitors/
       weight: 11
       parent: alerting
@@ -2462,11 +2462,16 @@ menu:
       parent: catalog_entity_model
       identifier: catalog_v3_migration
       weight: 1024
+    - name: Administrador de catálogo
+      url: internal_developer_portal/catalog/manager
+      parent: catalog
+      identifier: catalog_manager
+      weight: 103
     - name: Solución de problemas
       url: internal_developer_portal/catalog/troubleshooting
       parent: catalog
       identifier: catalog_troubleshooting
-      weight: 103
+      weight: 104
     - name: Scorecards
       url: internal_developer_portal/scorecards
       parent: internal_developer_portal
@@ -4854,6 +4859,11 @@ menu:
       parent: single_step_apm
       identifier: single_step_apm_windows
       weight: 2014
+    - name: Serverless
+      url: tracing/trace_collection/single-step-apm/serverless
+      parent: single_step_apm
+      identifier: single_step_apm_serverless
+      weight: 2015
     - name: SDK administrados manualmente
       url: tracing/trace_collection/dd_libraries/
       parent: tracing_trace_collection
@@ -6335,7 +6345,7 @@ menu:
       parent: llm_obs
       identifier: llm_obs_lapdog
       weight: 8
-    - name: Servidores de MCP
+    - name: Servidores MCP
       url: llm_observability/mcp_server_observability
       parent: llm_obs
       identifier: llm_obs_mcp_server_observability
@@ -6396,7 +6406,7 @@ menu:
       parent: gpu_monitoring
       identifier: gpu_monitoring_benchmarks
       weight: 7
-    - name: Rastreo continuo
+    - name: Tracing continuo
       url: gpu_monitoring/tracing/
       parent: gpu_monitoring
       identifier: gpu_monitoring_tracing
@@ -7150,7 +7160,7 @@ menu:
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_flag_graphs
       weight: 310
-    - name: Desactivación de la evaluación de Feature Flags y Experimentation
+    - name: Exclusión de la evaluación de flags y de Experimentation
       url: feature_flags/concepts/opt_out
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_opt_out
@@ -7548,35 +7558,35 @@ menu:
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_http_server
       weight: 214
-    - name: OpenTelemetry
-      url: observability_pipelines/sources/opentelemetry/
-      parent: observability_pipelines_sources
-      identifier: observability_pipelines_sources_opentelemetry
-      weight: 215
-    - name: Prometheus
-      url: observability_pipelines/sources/prometheus/
-      parent: observability_pipelines_sources
-      identifier: observability_pipelines_sources_prometheus
-      weight: 216
     - name: Kafka
       url: observability_pipelines/sources/kafka/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_kafka
-      weight: 217
+      weight: 215
     - name: Logstash
       url: observability_pipelines/sources/logstash/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_logstash
-      weight: 218
+      weight: 216
     - name: MySQL
       url: observability_pipelines/sources/mysql/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_mysql
-      weight: 219
+      weight: 217
     - name: Okta
       url: observability_pipelines/sources/okta/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_okta
+      weight: 218
+    - name: OpenTelemetry
+      url: observability_pipelines/sources/opentelemetry/
+      parent: observability_pipelines_sources
+      identifier: observability_pipelines_sources_opentelemetry
+      weight: 219
+    - name: Prometheus
+      url: observability_pipelines/sources/prometheus/
+      parent: observability_pipelines_sources
+      identifier: observability_pipelines_sources_prometheus
       weight: 220
     - name: Socket
       url: observability_pipelines/sources/socket/
@@ -8500,12 +8510,12 @@ menu:
       parent: cloudprem
       identifier: cloudprem_guides
       weight: 10
-    - name: Consultar logs con DDSQL
+    - name: Hacer consultas de logs con DDSQL
       url: /byoc-logs/guides/query_logs_with_ddsql/
       parent: cloudprem_guides
       identifier: cloudprem_guides_ddsql
       weight: 1001
-    - name: Consultar logs con el Datadog MCP Server
+    - name: Hacer consultas de logs con el Datadog MCP Server
       url: /byoc-logs/guides/query_logs_with_mcp/
       parent: cloudprem_guides
       identifier: cloudprem_guides_mcp
@@ -8672,7 +8682,7 @@ menu:
       parent: cloud_siem_ingest_and_enrich
       identifier: cloud_siem_threat_intelligence
       weight: 102
-    - name: Ingestar TAXII Threat Intelligence
+    - name: Ingestar Threat Intelligence de TAXII
       url: security/cloud_siem/ingest_and_enrich/taxii_threat_intelligence
       parent: cloud_siem_threat_intelligence
       identifier: cloud_siem_taxii_threat_intelligence
@@ -10298,7 +10308,7 @@ menu:
       parent: rum_setup_enable
       identifier: rum_setup_enable_track_frustration_signals
       weight: 109
-    - name: Rastrear Eventos en segundo plano
+    - name: Rastrear eventos en segundo plano
       url: real_user_monitoring/setup/enable_rum/track_background_events/
       parent: rum_setup_enable
       identifier: rum_setup_enable_track_background_events
@@ -10343,12 +10353,12 @@ menu:
       parent: rum_setup_enrich_rum_data
       identifier: rum_setup_enrich_rum_track_user_ids
       weight: 402
-    - name: Modificar o descartar Eventos de RUM del lado del cliente
+    - name: Modificar o descartar eventos de RUM en el lado del cliente
       url: real_user_monitoring/enrich_rum_data/modify_or_drop_rum_events/
       parent: rum_setup_enrich_rum_data
       identifier: rum_setup_enrich_rum_data_modify_or_drop_rum_events
       weight: 403
-    - name: Hacer un seguimiento de la navegación entre vistas web
+    - name: Hacer un seguimiento de la navegación en vistas web
       url: real_user_monitoring/enrich_rum_data/track_navigation_across_web_views/
       parent: rum_setup_enrich_rum_data
       identifier: rum_setup_enrich_rum_data_track_navigation_across_web_views
@@ -10433,7 +10443,7 @@ menu:
       parent: rum_investigate_problems_explore_retained_data
       identifier: rum_setup_investigate_problems_explore_retained_data_search_syntax
       weight: 102
-    - name: Agrupar Eventos de RUM
+    - name: Agrupar eventos de RUM
       url: real_user_monitoring/investigate_problems/explore_retained_data/group/
       parent: rum_investigate_problems_explore_retained_data
       identifier: rum_setup_investigate_problems_explore_retained_data_group
@@ -10453,7 +10463,7 @@ menu:
       parent: rum_investigate_problems_explore_retained_data
       identifier: rum_setup_investigate_problems_explore_retained_data_saved_views
       weight: 106
-    - name: Exportar Eventos y gráficos de RUM
+    - name: Exportar eventos y gráficos de RUM
       url: real_user_monitoring/investigate_problems/explore_retained_data/export/
       parent: rum_investigate_problems_explore_retained_data
       identifier: rum_setup_investigate_problems_explore_retained_data_export
