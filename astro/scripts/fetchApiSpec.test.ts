@@ -5,6 +5,7 @@ describe("parseCommandLineArguments", () => {
   it("defaults to the network bundle, no forced refetch, and a fatal failure", () => {
     expect(parseCommandLineArguments([])).toEqual({
       bundlePath: null,
+      fromDir: null,
       force: false,
       bestEffort: false,
     });
@@ -13,6 +14,7 @@ describe("parseCommandLineArguments", () => {
   it("accepts --bundle as a separate argument", () => {
     expect(parseCommandLineArguments(["--bundle", "/tmp/api.tgz"])).toEqual({
       bundlePath: "/tmp/api.tgz",
+      fromDir: null,
       force: false,
       bestEffort: false,
     });
@@ -21,6 +23,7 @@ describe("parseCommandLineArguments", () => {
   it("accepts --bundle=<path>", () => {
     expect(parseCommandLineArguments(["--bundle=/tmp/api.tgz"])).toEqual({
       bundlePath: "/tmp/api.tgz",
+      fromDir: null,
       force: false,
       bestEffort: false,
     });
@@ -29,6 +32,7 @@ describe("parseCommandLineArguments", () => {
   it("combines flags", () => {
     expect(parseCommandLineArguments(["--best-effort", "--force"])).toEqual({
       bundlePath: null,
+      fromDir: null,
       force: true,
       bestEffort: true,
     });
@@ -45,5 +49,33 @@ describe("parseCommandLineArguments", () => {
     expect(() => parseCommandLineArguments(["--bundel", "x"])).toThrow(
       /--bundel/,
     );
+  });
+
+  it("accepts --from <dir> and --from=<dir>, for staging a spec under test", () => {
+    const expected = {
+      bundlePath: null,
+      fromDir: "/tmp/documentation",
+      force: false,
+      bestEffort: false,
+    };
+    expect(parseCommandLineArguments(["--from", "/tmp/documentation"])).toEqual(
+      expected,
+    );
+    expect(parseCommandLineArguments(["--from=/tmp/documentation"])).toEqual(
+      expected,
+    );
+  });
+
+  it("rejects --from with no value", () => {
+    expect(() => parseCommandLineArguments(["--from"])).toThrow(/--from/);
+    expect(() => parseCommandLineArguments(["--from", "--force"])).toThrow(
+      /--from/,
+    );
+  });
+
+  it("rejects --from together with --bundle, since each names the whole source", () => {
+    expect(() =>
+      parseCommandLineArguments(["--from", "/tmp/d", "--bundle", "/tmp/a.tgz"]),
+    ).toThrow(/--from.*--bundle|--bundle.*--from/);
   });
 });

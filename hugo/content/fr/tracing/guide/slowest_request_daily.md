@@ -1,72 +1,68 @@
 ---
-title: Débuguer la trace la plus lente sur l'endpoint le plus lent d'un service web
-
 further_reading:
-  - link: /tracing/guide/alert_anomalies_p99_database/
-    tag: "3\_minutes"
-    text: Être alerté en cas de latence au 99e centile anormale pour un service de base de données
-  - link: /tracing/guide/week_over_week_p50_comparison/
-    tag: "2\_minutes"
-    text: Comparer la latence d'un service avec celle de la semaine précédente
-  - link: /tracing/guide/apm_dashboard/
-    tag: "4\_minutes"
-    text: Créer un dashboard pour suivre et corréler les métriques APM
-  - link: /tracing/guide/add_span_md_and_graph_it/
-    tag: "7\_minutes"
-    text: Ajouter des tags de span et filtrer ou regrouper les données de performance de votre application
-  - link: /tracing/guide/
-    tag: ''
-    text: Tous les guides
+- link: /tracing/guide/alert_anomalies_p99_database/
+  tag: 3 min
+  text: Alerter sur une latence p99 anormale d'un service de base de données
+- link: /tracing/guide/week_over_week_p50_comparison/
+  tag: 2 min
+  text: Comparer la latence d'un service à celle de la semaine précédente
+- link: /tracing/guide/apm_dashboard/
+  tag: 4 min
+  text: Créer un Dashboard pour suivre et corréler les métriques APM
+- link: /tracing/guide/
+  tag: ''
+  text: Tous les guides
+title: Déboguer la trace la plus lente sur l'endpoint le plus lent d'un service web
 ---
-_Temps de lecture : 3 minutes_
+_3 minutes pour terminer_
 
-{{< img src="tracing/guide/slowest_request_daily/slowest_trace_1.mp4" video="true" alt="Identifier la trace la plus lente et trouver ses métriques de host" style="width:90%;">}}
+{{< img src="tracing/guide/slowest_request_daily/slowest_trace_1_cropped.mp4" video="true" alt="Identifier la trace la plus lente et trouver les métriques du host associées" style="width:90%;">}}
 
-Avec l'APM Datadog, vous pouvez examiner les performances de vos endpoints, identifier les requêtes lentes et trouver l'origine des problèmes de latence. Cet exemple permet d'identifier la [trace][1] la plus lente de la journée pour un endpoint de paiement d'une plateforme e-commerce et d'attribuer l'origine de ce ralentissement à une charge processeur élevée.
+Avec Datadog APM, vous pouvez étudier les performances de vos endpoints, identifier les requêtes lentes et rechercher la cause profonde des problèmes de latence. Cet exemple montre la [trace][1] la plus lente de la journée pour un endpoint de paiement e-commerce et comment son exécution est ralentie par une utilisation élevée du processeur.
 
-1. **Ouvrez la [page Services][2]**.
+1. **Ouvrez le [Catalog][2]**.
 
-    Cette page affiche la liste de tous les [services][3] instrumentés disponibles dans l'APM Datadog. Notez que vous pouvez rechercher des mots clés, filtrer par `env-tag` et définir la chronologie.
+    Cette page contient une liste de tous les services envoyant des données à Datadog. Notez que vous pouvez rechercher des mots-clés, filtrer par `env-tag` et définir la période.
 
-2. **Recherchez un service web pertinent et actif, puis ouvrez la page Service**.
+2. **Recherchez un service web pertinent et actif, puis ouvrez la Service Page**.
 
-    Cet exemple s'intéresse au service web-store, car il s'agit du serveur principal parmi l'ensemble des ressources et qu'il contrôle la plupart des appels aux services tiers.
+    Le service `web-store` est utilisé dans cet exemple car il s'agit du serveur principal de la pile technologique et il contrôle la plupart des appels vers des services tiers.
 
-    {{< img src="tracing/guide/slowest_request_daily/slowest_trace_2.png" alt="Identifier la trace la plus lente et identifier le goulot d'étranglement à son origine" style="width:90%;">}}
+    {{< img src="tracing/guide/slowest_request_daily/slowest_trace_2_cropped.png" alt="Identifier la trace la plus lente et trouver le goulot d'étranglement qui la provoque" style="width:90%;">}}
 
-    En plus d'afficher le débit, la latence et le taux d'erreur, la page Service contient une liste des ressources (opérations principales comme les endpoints d'API, les requêtes SQL et les requêtes web) identifiées pour le service.
+    In addition to throughput, latency, and error rate information, the service details page contains a list of Resources (major operations like API endpoints, SQL queries, and web requests) identified for the service.
 
-3. **Triez le tableau des ressources selon la p99 latency (latence au 99e centile)** et cliquez sur la ressource la plus lente.
-   **Remarque** : si vous ne voyez pas la colonne p99 latency, cliquez sur l'icône en forme d'engrenage `Change Columns` et activez l'option `p99`.
+3. **Triez le tableau Resource par latence p99** et cliquez sur la ressource la plus lente.
+    **Note** : si vous ne voyez pas de colonne de latence p99, vous pouvez cliquer sur l'icône en forme de roue dentée {{< ui >}}Change Columns{{< /ui >}} et activer le commutateur pour `p99`.
 
-    La page [Ressource][4] affiche les métriques de haut niveau sur cette ressource, telles que le débit, la latence et le taux d'erreur, ainsi que la répartition de la latence en fonction des différents services en aval de la ressource. De plus, elle affiche les [traces][1] spécifiques qui traversent la ressource et une vue agrégée des [spans][5] qui composent ces traces.
+    La page [Resource][4] contient des métriques de haut niveau sur cette ressource, telles que le débit, la latence, le taux d'erreur et une répartition du temps passé sur chaque service en aval à partir de la ressource. De plus, elle contient les [traces][1] spécifiques qui passent par la ressource et une vue agrégée des [spans][5] qui composent ces traces.
 
-     {{< img src="tracing/guide/slowest_request_daily/slowest_trace_3.png" alt="Identifier la trace la plus lente et identifier le goulot d'étranglement à son origine" style="width:90%;">}}
+     {{< img src="tracing/guide/slowest_request_daily/slowest_trace_3_cropped.png" alt="Identifier la trace la plus lente et trouver le goulot d'étranglement qui la provoque" style="width:90%;">}}
 
-4. Définissez le filtre d'intervalle sur `1d One Day`. Faites défiler la page vers le bas jusqu'au tableau des traces et **filtrez-le par durée**. Ensuite, passez votre curseur sur la première trace dans le tableau et cliquez sur **View Trace**
+4. Réglez le filtre temporel sur `1d One Day`. Faites défiler jusqu'au tableau Traces et **triez-le par durée**, survolez la première trace du tableau et cliquez sur {{< ui >}}View Trace{{< /ui >}}
 
-    Le Flamegraph et des informations connexes apparaissent alors. C'est ici que vous pouvez consulter la durée de chaque étape dans la trace et vérifier la présence d'anomalies. Cela facilite l'identification des composants lents ou à l'origine d'un grand nombre d'erreurs. Vous pouvez agrandir, faire défiler et explorer le Flamegraph comme bon vous semble. Les métadonnées, les logs et les informations sur le host associés s'affichent sous le Flamegraph.
+    Il s'agit du graphique en flammes et des informations associées. Ici, vous pouvez voir la durée de chaque étape de la trace et si elle est erronée. Ceci est utile pour identifier les composants lents et ceux sujets aux erreurs. Vous pouvez zoomer, faire défiler et explorer intuitivement le graphique en flammes. Sous le graphique en flammes, vous pouvez voir les métadonnées associées, les Logs et les informations sur le host.
 
-    Le Flamegraph est idéal pour identifier précisément quelle partie de votre stack est à l'origine d'erreurs ou d'une latence élevée. Les erreurs sont surlignées en rouge, et la durée est représentée par la longueur horizontale de la span. Les spans les plus longues sont donc les plus lentes. Consultez le [guide sur la Vue Trace][6] pour en savoir plus sur l'utilisation du Flamegraph.
+    Le graphique en flammes est un excellent moyen d'identifier précisément la partie de votre pile qui présente des erreurs ou des lenteurs. Les erreurs sont signalées en rouge et la durée est représentée par la longueur horizontale du span, ce qui signifie que les spans les plus longs sont les plus lents. Apprenez-en davantage sur l'utilisation du graphique en flammes dans le [guide Trace View][6].
 
-    Sous le Flamegraph, la liste de tous les tags (y compris des [tags custom][7]) s'affiche. De là, vous pouvez également voir les logs associés (si vous avez [connecté les logs à vos traces][8]) et les informations sur le host, comme l'utilisation de la mémoire et du processeur.
+    Sous le graphique en flammes, vous pouvez voir toutes les balises (y compris les [balises personnalisées][7]). À partir d'ici, vous pouvez également voir les logs associés (si vous avez [connecté Logs à Traces][8]) et consulter les informations sur le host, telles que l'utilisation du processeur et de la mémoire.
 
-    {{< img src="tracing/guide/slowest_request_daily/slowest_trace_4.png" alt="Identifier la trace la plus lente et identifier le goulot d'étranglement à son origine" style="width:90%;">}}
+    {{< img src="tracing/guide/slowest_request_daily/slowest_trace_4_cropped.png" alt="Identifier la trace la plus lente et trouver le goulot d'étranglement qui la provoque" style="width:90%;">}}
 
-5. **Cliquez sur l'onglet Host** pour consulter les performances du processeur et de la mémoire du host sous-jacent au moment de la requête.
-6. **Cliquez sur Open Host Dashboard** pour consulter toutes les données pertinentes sur le host.
+5. Cliquez sur l'onglet {{< ui >}}Host{{< /ui >}} et observez les performances du processeur et de la mémoire du host sous-jacent au moment où il traitait la requête.
+6. Cliquez sur {{< ui >}}Open Host Dashboard{{< /ui >}} pour afficher toutes les données pertinentes concernant le host
 
-L'APM Datadog prend automatiquement en compte les autres informations et métriques de Datadog, telles que les métriques d'infrastructure et les logs. Le Flamegraph vous donne accès à ces informations ainsi qu'à toutes les [métadonnées personnalisées][7] que vous envoyez avec vos traces.
+Datadog APM s'intègre parfaitement aux autres métriques et informations de Datadog, comme les métriques d'infrastructure et les Logs. Le graphique en flammes vous donne accès à ces informations ainsi qu'à toutes les [métadonnées personnalisées][7] que vous envoyez avec vos traces.
 
-## Pour aller plus loin
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /fr/tracing/visualization/#trace
-[2]: https://app.datadoghq.com/apm/services
-[3]: /fr/tracing/visualization/#services
-[4]: /fr/tracing/visualization/#resources
-[5]: /fr/tracing/visualization/#spans
-[6]: /fr/tracing/visualization/trace/?tab=spanmetadata
+[1]: /fr/tracing/glossary/#trace
+[2]: https://app.datadoghq.com/services
+[3]: /fr/tracing/glossary/#services
+[4]: /fr/tracing/glossary/#resources
+[5]: /fr/tracing/glossary/#spans
+[6]: /fr/tracing/trace_explorer/trace_view/?tab=spanmetadata
 [7]: /fr/tracing/guide/adding_metadata_to_spans/
-[8]: /fr/tracing/connect_logs_and_traces/
+[8]: /fr/tracing/other_telemetry/connect_logs_and_traces/

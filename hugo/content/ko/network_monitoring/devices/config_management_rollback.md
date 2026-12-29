@@ -2,11 +2,12 @@
 description: NDM에서 네트워크 장치를 이전 구성으로 롤백하세요.
 further_reading:
 - link: /network_monitoring/devices/config_management
-  tag: 문서
+  tag: 설명서
   text: Network Configuration Management
 - link: /actions/private_actions/
-  tag: 문서
+  tag: 설명서
   text: Private Action Runner
+site_support_id: network_config_management_rollback
 title: Network Configuration Management 롤백
 ---
 ## 개요 {#overview}
@@ -66,7 +67,7 @@ Network Configuration Management(NCM) 롤백을 사용하면 Datadog에서 직�
 
 4. Agent 프로세스는 롤백 데이터가 로컬에 저장되는 `run_path` 디렉터리에 대한 쓰기 권한이 필요합니다.
 
-5. 구성 변경 사항을 적용하려면 Agent를 재시작합니다.
+5. 구성 변경 사항을 적용하려면 Agent를 다시 시작합니다.
 
 ### Private Action Runner {#private-action-runner}
 

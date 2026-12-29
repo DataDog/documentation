@@ -18,11 +18,11 @@ further_reading:
     grande échelle avec Fleet Automation
 title: Remote Configuration pour Fleet Automation
 ---
-Cette page explique comment configurer et utiliser {{< tooltip glossary="remote_configuration" case="title" >}} avec [Fleet Automation][11]. Les fonctionnalités Fleet Automation suivantes nécessitent Remote Configuration :
+Cette page explique comment configurer et utiliser {{< tooltip glossary="remote_configuration" case="title" >}} avec [Fleet Automation][11]. Les fonctionnalités Fleet Automation suivantes nécessitent Remote Configuration :
 | Fonctionnalité | Description | Version minimale de l'Agent |
 |---------|-------------|------------------------|
 | **[Agent flares][9]** | Envoyez un flare depuis le site Datadog à l'aide de Fleet Automation | 7.47+<br>7.66+ recommandé |
-| **[Agent upgrades][10]** | Mettez à niveau vos Agents à distance | Linux : 7.69.0+<br>Windows : 7.71.1+ |
+| **[Agent upgrades][10]** | Mettez à niveau vos Agents à distance | Linux : 7.69.0+<br>Windows : 7.71.1+ |
 | **[Agent configuration][13]** | Configurez vos Agents à distance | 7.73+ |
 
 {{< site-region region="gov,gov2" >}}
@@ -47,7 +47,7 @@ Remote Configuration n'est pas activée par défaut pour les organisations sur U
 </div>
 {{< /site-region >}}
 
-Dans la plupart des cas, Remote Configuration est activé par défaut pour votre organisation. Vous pouvez vérifier si Remote Configuration est activée pour votre organisation depuis la page des paramètres [Remote Configuration][3]. Si vous devez l'activer :
+Dans la plupart des cas, Remote Configuration est activé par défaut pour votre organisation. Vous pouvez vérifier si Remote Configuration est activée pour votre organisation depuis la page des paramètres [Remote Configuration][3]. Si vous devez l'activer :
 1. Assurez-vous que vos autorisations RBAC incluent [`org_management`][1] afin de pouvoir activer Remote Configuration pour votre organisation.
 1. Depuis la page Organization Settings, activez [Remote Configuration][3]. Cela permet aux composants Datadog de votre organisation de recevoir des configurations de la part de Datadog.
 
@@ -57,10 +57,10 @@ Pour mettre à niveau ou configurer à distance des Agents sur des VM Linux ou W
 
 À partir de la version 7.73.0 de l'Agent, `remote_updates` est défini par défaut sur `true`. Sur les versions prises en charge antérieures, définissez-le explicitement sur `true`.
 
-Les Agents qui communiquent avec US1-FED ou US2-FED, ou qui s'exécutent en mode FIPS, nécessitent une activation explicite de Remote Configuration. Définissez `remote_configuration.enabled` sur `true` en suivant les étapes suivantes. L'activation de `remote_updates` seule n'active pas Remote Configuration.
+Les Agents qui envoient des données à US1-FED ou US2-FED, ou qui s'exécutent en mode FIPS, nécessitent une activation explicite de Remote Configuration. Définissez `remote_configuration.enabled` sur `true` en suivant les étapes ci-dessous. L'activation de `remote_updates` seule n'active pas Remote Configuration.
 
 1. Activez Remote Configuration pour votre organisation et [pour la clé d'API de l'Agent](#enable-remote-configuration-on-the-api-key).
-1. Dans le [fichier de configuration][16] de l'Agent, activez les paramètres suivants. `remote_updates` est un paramètre de niveau supérieur :
+1. Dans le [fichier de configuration][16] de l'Agent, activez les paramètres suivants. `remote_updates` est un paramètre de niveau supérieur :
 
    ```yaml
    remote_configuration:
@@ -73,7 +73,7 @@ Les Agents qui communiquent avec US1-FED ou US2-FED, ou qui s'exécutent en mode
 1. [Redémarrez l'Agent][14] pour appliquer les modifications.
 1. Dans Fleet Automation, ouvrez le panneau latéral de l'Agent et vérifiez son statut **Remote Agent Management**. Si la gestion à distance reste indisponible, consultez [Dépanner la gestion à distance des Agents](#troubleshoot-remote-agent-management).
 
-## Statut Remote Configuration de l'Agent {#agent-remote-configuration-status}
+## Statut Agent Remote Configuration {#agent-remote-configuration-status}
 
 Vous pouvez consulter le statut Remote Configuration de votre Agent dans l'[interface Remote Configuration][3].
 
@@ -101,13 +101,13 @@ Désactivez la clé d'API de votre choix sur la page [API Keys][5]. Vous avez be
 
 ### Au niveau de l'Agent {#at-the-agent-level}
 
-À partir de la version 7.47.0 de l'Agent, Remote Configuration est activée par défaut, sauf pour les Agents qui communiquent avec GovCloud ou qui s'exécutent en mode FIPS. Pour ces Agents, activez-la explicitement comme décrit dans [Activer la gestion à distance de l'Agent](#enable-remote-agent-management).
+À partir de la version 7.47.0 de l'Agent, Remote Configuration est activée par défaut, sauf pour les Agents qui envoient des données à GovCloud ou qui s'exécutent en mode FIPS. Pour ces Agents, activez-la explicitement comme décrit dans [Activer la gestion à distance de l'Agent](#enable-remote-agent-management).
 
 Si vous ne souhaitez pas que votre Agent envoie des demandes de configuration à Datadog, vous pouvez définir `remote_configuration.enabled` sur `false` dans l'Agent.
 
 {{< tabs >}}
 {{% tab "Fichier YAML de configuration" %}}
-Modifiez `remote_configuration.enabled` de `true` à `false` dans votre [fichier YAML de configuration][101] :
+Modifiez `remote_configuration.enabled` de `true` à `false` dans votre [fichier YAML de configuration][101] :
 
 ```yaml
 remote_configuration:
@@ -117,12 +117,23 @@ remote_configuration:
 [101]: /fr/agent/configuration/agent-configuration-files/?tab=agentv6v7#main-configuration-file
 {{% /tab %}}
 {{% tab "Variable d'environnement" %}}
-Ajoutez ce qui suit à votre manifeste de Datadog Agent :
+Définissez la variable d'environnement `DD_REMOTE_CONFIGURATION_ENABLED` sur `false` dans l'environnement utilisé par l'Agent, puis [redémarrez l'Agent][102].
 
-```yaml
-DD_REMOTE_CONFIGURATION_ENABLED=false
-```
+Par exemple, pour définir la variable pour un Agent conteneurisé :
 
+- **Manifeste Kubernetes** :
+  ```yaml
+  env:
+    - name: DD_REMOTE_CONFIGURATION_ENABLED
+      value: "false"
+  ```
+- **Docker Compose** :
+  ```yaml
+  environment:
+    - DD_REMOTE_CONFIGURATION_ENABLED=false
+  ```
+
+[102]: /fr/agent/configuration/agent-commands/#start-stop-and-restart-the-agent
 {{% /tab %}}
 {{% tab "Helm" %}}
 Ajoutez ce qui suit à votre chart Helm :
@@ -140,7 +151,7 @@ datadog:
 
 <div class="alert alert-warning"><strong>Datadog ne recommande pas de désactiver Remote Configuration au niveau de l'organisation. La désactivation de Remote Configuration au niveau de l'organisation empêche les composants Datadog de plusieurs produits de votre organisation de recevoir des configurations de la part de Datadog.</strong></div>
 
-Pour désactiver Remote Configuration au niveau de l'organisation :
+Pour désactiver Remote Configuration au niveau de l'organisation :
 1. Assurez-vous de disposer de l'autorisation `org_management` requise.
 1. Accédez à la page des paramètres [Remote Configuration][3]. 
 1. Cliquez sur {{< ui >}}Disable{{< /ui >}}. 
@@ -154,7 +165,7 @@ Si vous rencontrez des problèmes lors de l'utilisation de Remote Configuration 
 
 Si le panneau latéral de l'Agent affiche **Remote Agent Management: NOT ENABLED**, vérifiez que `remote_updates` est activé dans la configuration effective.
 
-Si la gestion à distance reste indisponible, vérifiez :
+Si la gestion à distance reste indisponible, vérifiez :
 
 - Les exigences de version et de plateforme pour les [mises à niveau de l'Agent][10] ou la [configuration de l'Agent][13].
 - La [connectivité à Remote Configuration](#agent-remote-configuration-status) de l'Agent.
@@ -172,7 +183,7 @@ Pour utiliser Remote Configuration, l'Agent déployé dans votre environnement d
 
 Pour authentifier et autoriser l'Agent à recevoir une configuration, activez Remote Configuration sur la clé d'API concernée. Seuls les utilisateurs disposant de l'autorisation RBAC [`api_keys_write`][2] peuvent activer Remote Configuration sur la clé d'API.
 
-**Remarque :** Si vous disposez de l'autorisation RBAC [`api_keys_write`][2], mais pas des autorisations Remote Configuration au niveau [Organization][3], vous ne pouvez pas activer Remote Configuration sur une clé d'API nouvelle ou existante. Vous avez uniquement l'autorisation de désactiver Remote Configuration sur une clé d'API existante.
+**Remarque :** Si vous disposez de l'autorisation RBAC [`api_keys_write`][2], mais pas des autorisations Remote Configuration au niveau [Organization][3], vous ne pouvez pas activer Remote Configuration sur une clé d'API nouvelle ou existante. Vous avez uniquement l'autorisation de désactiver Remote Configuration sur une clé d'API existante.
 
 [1]: /fr/account_management/rbac/permissions#access-management
 [2]: /fr/account_management/rbac/permissions#api-and-application-keys

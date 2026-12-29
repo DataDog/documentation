@@ -220,9 +220,6 @@ datadog:
   ...
   apm:
     portEnabled: true
-    peer_tags_aggregation: true
-    compute_stats_by_span_kind: true
-    peer_service_aggregation: true
   orchestratorExplorer:
     enabled: true
   processAgent:

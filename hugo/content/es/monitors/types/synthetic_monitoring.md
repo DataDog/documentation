@@ -86,11 +86,11 @@ Para obtener más información, consulte [Synthetic Monitoring Notifications][6]
 
 ## Inicie una Bits Investigation {#launch-a-bits-investigation}
 
-Cuando un monitor de prueba Synthetic Browser o API entre en estado de alerta, puede iniciar una [Bits Investigation][8] para identificar la causa raíz. Bits Investigation analiza los resultados de las pruebas, trazas, registros y métricas para revelar una causa raíz y marcar si el fallo es una regresión o una configuración incorrecta. También puede activar {{< ui >}}Auto-Investigate{{< /ui >}} en un monitor de prueba Synthetic para iniciar investigaciones automáticamente cuando este alerte.
+Cuando un monitor de prueba Synthetic Browser o API entre en estado de alerta, puede iniciar una [Bits Investigation][8] para identificar la causa raíz. Bits Investigation analiza los resultados de las pruebas, trazas, registros y métricas para revelar una causa raíz y marcar si el fallo es una regresión o una configuración incorrecta. Para clasificar e investigar automáticamente las alertas de monitores sintéticos, [cree un contexto de Autonomous Ops](/bits_ai/bits_autonomous_operations/#create-a-scope) que supervise esos monitores.
 
 ## Mejores prácticas {#best-practices}
 
-- Siempre incluya un `@notification` predeterminado (fuera de cualquier condición) para evitar que se pierdan mensajes.
+- Siempre incluya un `@notification` predeterminado (fuera de cualquier condición) para evitar que se descarten mensajes.
 - Evite la lógica compleja para herramientas de paginación como PagerDuty, que requieren un enrutamiento consistente para la recuperación.
 - Utilice lógica condicional para anular el texto de la alerta, cambiar la prioridad o dividir las notificaciones entre equipos.
 

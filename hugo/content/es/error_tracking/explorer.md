@@ -118,7 +118,7 @@ Puede exportar directamente su consulta de búsqueda desde el explorador para cr
 [1]: /es/events
 [2]: /es/error_tracking/issue_team_ownership
 [3]: /es/error_tracking/suspected_causes
-[4]: /es/real_user_monitoring/explorer/search/#event-types
+[4]: /es/real_user_monitoring/investigate_problems/explore_retained_data/search/#event-types
 [5]: /es/error_tracking/issue_states
 [6]: /es/error_tracking/regression_detection
 [7]: /es/monitors/types/error_tracking

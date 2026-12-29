@@ -19,12 +19,12 @@ title: Agentes de codificación
 {{< /site-region >}}
 
 {{< callout url="https://www.datadoghq.com/product-preview/coding-agent-security-guardrails/" header="false" >}}
-AI guard para agentes de codificación está en versión preliminar.
+AI guard para agentes de codificación se encuentra en versión preliminar.
 {{< /callout >}}
 
 AI guard puede proteger a los agentes de codificación que los desarrolladores ejecutan en sus computadoras, como Claude Code, Codex y Cursor. AI guard evalúa los prompts, las llamadas a herramientas y los resultados de las herramientas de cada sesión de agente de codificación en tiempo real. Puede bloquear acciones inseguras antes de que se ejecuten.
 
-AI guard trata al desarrollador como confiable y marca las acciones que no coinciden con lo que el desarrollador solicitó. Algunos ejemplos incluyen instrucciones ocultas en archivos o páginas web (inyección indirecta de prompts), intentos de leer o enviar credenciales, comandos destructivos e instalaciones de paquetes maliciosos.
+AI guard considera que el desarrollador es confiable y marca las acciones que no coinciden con lo que el desarrollador solicitó. Algunos ejemplos incluyen instrucciones ocultas en archivos o páginas web (inyección indirecta de prompts), intentos de leer o enviar credenciales, comandos destructivos e instalaciones de paquetes maliciosos.
 
 ## Cómo funciona AI guard para agentes de codificación {#how-ai-guard-for-coding-agents-works}
 
@@ -32,12 +32,12 @@ AI guard para agentes de codificación se ejecuta dentro de [Trajectory][1], una
 
 1. Trajectory instala hooks en cada agente de codificación que usted seleccione.
 1. Cuando el desarrollador envía un prompt, o cuando el agente de codificación llama a una herramienta o recibe el resultado de una herramienta, el hook envía la conversación reciente a AI guard.
-1. AI guard evalúa la conversación utilizando la configuración de la [política](#configure-policies) aplicable y devuelve una acción de `ALLOW` o `DENY`, junto con su motivo.
+1. AI guard evalúa la conversación utilizando la configuración de la [política](#configure-policies) aplicable y devuelve una acción de `ALLOW` o `DENY`, junto con el motivo.
 1. Si el bloqueo está activado y la acción es `DENY`, el hook detiene el prompt o la llamada a la herramienta, y el desarrollador ve el motivo.
 
 Un bloqueo en el resultado de una herramienta no puede deshacer la llamada a la herramienta que lo produjo. El bloqueo impide que el agente de codificación utilice el resultado.
 
-Trajectory se ejecuta en modo observe, que registra los resultados sin bloquear, o en modo enforce, que puede bloquear acciones. Consulte la sección [Opciones de configuración](#configuration-options).
+Trajectory se ejecuta en modo de observación, que registra los resultados sin bloquear, o en modo de aplicación, que puede bloquear acciones. Consulte la sección [Opciones de configuración](#configuration-options).
 
 ## Agentes de codificación compatibles {#supported-coding-agents}
 
@@ -82,7 +82,7 @@ AI guard para agentes de codificación no utiliza el Datadog Agent ni el SDK de 
    export DD_APP_KEY=<YOUR_APPLICATION_KEY>
    ```
 
-1. Ejecute el instalador de Trajectory en modo observe. Este comando establece el [modo de privacidad](#privacy-mode) en `unredacted`, lo cual almacena los prompts completos y el contenido de las herramientas en Datadog:
+1. Ejecute el instalador de Trajectory en modo de observación. Este comando establece el [modo de privacidad](#privacy-mode) en `unredacted`, lo cual almacena los prompts completos y el contenido de las herramientas en Datadog:
 
    ```bash
    bash <(curl -fsSL https://raw.githubusercontent.com/datadog-labs/trajectory/main/install.sh) --security --security-mode observe --security-privacy unredacted
@@ -131,7 +131,7 @@ Puede establecer las siguientes opciones al ejecutar el instalador, o cambiarlas
 
 ### Modo {#mode}
 
-El modo controla si AI guard puede bloquear las acciones de los agentes de codificación:
+El modo controla si AI guard puede bloquear las acciones del agente de codificación:
 - `observe` (predeterminado): AI guard evalúa cada acción y registra el resultado, pero no bloquea nada. Utilice este modo para revisar los resultados y ajustar sus políticas antes de activar el bloqueo.
 - `enforce`: AI guard puede bloquear acciones. El bloqueo también requiere que el modo de cumplimiento de políticas sea {{< ui >}}Block unsafe{{< /ui >}}. Consulte la sección [Activar el bloqueo](#turn-on-blocking).
 
@@ -166,23 +166,23 @@ trajectory plugins modules evaluator configure agent-security ai_guard --privacy
 ## Verifique la instalación {#verify}
 
 1. Ejecute `trajectory plugins security status` para comprobar que AI guard esté activado y en qué modo.
-1. Ejecute `trajectory doctor` para comprobar la instalación de Trajectory, incluidas las claves. Si Trajectory no puede leer las claves, las evaluaciones fallan y el agente de codificación continúa sin protección.
-1. Inicie una sesión en un agente de codificación protegido y luego confirme que sus evaluaciones aparezcan en la pestaña {{< ui >}}Investigate{{< /ui >}} de AI guard.
+1. Ejecute `trajectory doctor` para verificar la instalación de Trajectory, incluidas las claves. Si Trajectory no puede leer las claves, las evaluaciones fallan y el agente de codificación continúa sin protección.
+1. Inicie una sesión en un agente de codificación protegido y, a continuación, confirme que sus evaluaciones aparecen en la pestaña AI guard {{< ui >}}Investigate{{< /ui >}}.
 
 ## Configurar políticas {#configure-policies}
 
-Los agentes de codificación tienen sus propias políticas de AI guard, separadas de las políticas para agentes personalizados. Las políticas de agentes de codificación tienen la misma [configuración de política][8] que las políticas de agentes personalizados. Su contexto es un agente de codificación, como Claude Code o Codex, en lugar de un servicio y un entorno.
+Los agentes de codificación tienen sus propias políticas de AI guard, separadas de las políticas para agentes personalizados. Las políticas de agentes de codificación tienen la misma [configuración de políticas][8] que las políticas de agentes personalizados. El contexto de cada una es un agente de codificación, como Claude Code o Codex, en lugar de un servicio y un entorno.
 
-Para administrar las políticas de agentes de codificación, seleccione {{< ui >}}Coding Agents{{< /ui >}} en la pestaña {{< ui >}}Policies{{< /ui >}} de AI guard y luego [edite o cree una política][9]. Las políticas van de la menos a la más específica:
+Para administrar las políticas de agentes de codificación, seleccione {{< ui >}}Coding Agents{{< /ui >}} en la pestaña AI guard {{< ui >}}Policies{{< /ui >}} y, a continuación, [edite o cree una política][9]. Las políticas se ordenan de la menos específica a la más específica:
 
-1. Política predeterminada, que se aplica a cada agente de codificación
+1. Política predeterminada, que se aplica a todos los agentes de codificación
 1. Política para un agente de codificación específico
 
 Cuando más de una política coincide con una solicitud, AI guard aplica la más específica. La herencia funciona igual que para las políticas de agentes personalizados. Consulte [Contexto y herencia de políticas][10].
 
-Para [políticas de herramientas][11], utilice el nombre de la herramienta que usa el agente de codificación, por ejemplo `Bash` para la herramienta de shell en Claude Code. El [escaneo de datos confidenciales][12] es solo de monitoreo. AI guard informa sobre los hallazgos, pero Trajectory no oculta los datos que el agente de codificación envía al modelo.
+Para [políticas de herramientas][11], utilice el nombre de la herramienta que usa el agente de codificación; por ejemplo, `Bash` para la herramienta de shell en Claude Code. El [escaneo de datos confidenciales][12] solo sirve para monitorear. AI guard informa sobre los hallazgos, pero Trajectory no enmascara los datos que el agente de codificación envía al modelo.
 
-## Activar el bloqueo {#turn-on-blocking}
+## Active el bloqueo {#turn-on-blocking}
 
 Después de revisar los resultados en modo de observación y ajustar sus políticas:
 
@@ -193,11 +193,11 @@ Después de revisar los resultados en modo de observación y ajustar sus políti
    trajectory plugins security setup --mode enforce --clients <CLIENT_IDS> --yes
    ```
 
-Trajectory maneja las solicitudes bloqueadas en cada agente de codificación, por lo que el bloqueo no requiere cambios en los agentes de codificación.
+Trajectory gestiona las solicitudes bloqueadas en cada agente de codificación, por lo que el bloqueo no requiere cambios en los agentes de codificación.
 
 ## Ver resultados {#view-results}
 
-Para ver las evaluaciones de los agentes de codificación, filtre por `@ai_guard.coding_agent:*` en la pestaña {{< ui >}}Investigate{{< /ui >}} de AI guard. Para conservar todas las evaluaciones, [cree un filtro de retención para los spans de AI guard][13]. Para restringir quién puede ver las evaluaciones, consulte [Limitar el acceso a los spans de AI guard][14].
+Para ver las evaluaciones de los agentes de codificación, filtre por `@ai_guard.coding_agent:*` en la pestaña {{< ui >}}Investigate{{< /ui >}} de AI guard. Para restringir quién puede ver las evaluaciones, consulte [Limitar el acceso a los spans de AI guard][14].
 
 ## Deshabilitar AI guard para agentes de codificación {#disable}
 
@@ -222,5 +222,4 @@ trajectory plugins security disable --clients cc,codex,cursor --remove-hooks
 [10]: /es/security/ai_guard/policies/#policy-scope-and-inheritance
 [11]: /es/security/ai_guard/policies/#tools-policies
 [12]: /es/security/ai_guard/policies/#sensitive-data-scanning
-[13]: /es/security/ai_guard/setup/#retention-filter
 [14]: /es/security/ai_guard/setup/#limit-access

@@ -23,10 +23,11 @@ title: Guides d'utilisation de la solution Database Monitoring
     {{< nextlink href="database_monitoring/guide/sql_deadlock" >}}Configuration de la surveillance des blocages sur SQL Server{{< /nextlink >}}
     {{< nextlink href="database_monitoring/guide/sql_extended_events" >}}Configuration de la collecte de l'achèvement des requêtes et des erreurs de requête sur SQL Server{{< /nextlink >}}
     {{< nextlink href="database_monitoring/guide/parameterized_queries" >}}Capture des valeurs des paramètres de requête SQL avec Database Monitoring{{< /nextlink >}}
+    {{< nextlink href="database_monitoring/guide/sql_real_execution_plans" >}}Collecte de plans d'exécution réels sur SQL Server{{< /nextlink >}}
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Guides PostgreSQL :" >}}
-    {{< nextlink href="database_monitoring/guide/pg15_upgrade" >}}Mise à niveau vers PostgreSQL 15 et les versions ultérieures{{< /nextlink >}}
+    {{< nextlink href="database_monitoring/guide/pg15_upgrade" >}}Mise à niveau vers PostgreSQL 15 et les versions ultérieures{{< /nextlink >}}
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Guides ClickHouse :" >}}

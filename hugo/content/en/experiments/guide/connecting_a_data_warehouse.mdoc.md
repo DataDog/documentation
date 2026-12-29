@@ -118,7 +118,7 @@ To assign IAM roles so Datadog Experiments can read and write data, and run jobs
 1. Select the {% ui %}Allow{% /ui %} tab and click {% ui %}Grant access{% /ui %}.
 1. In the {% ui %}New principals{% /ui %} field, enter the service account email.
 1. Using the {% ui %}Select a role{% /ui %} dropdown, add the following roles:
-   1. [BigQuery Job User][6]: Allows the service account to run BigQuery jobs.
+   1. [BigQuery Job User][6]: Allows the service account to run BigQuery jobs. Grant this role in the project where jobs run: the {% ui %}Job Project{% /ui %} if you set one in [Step 3](#step-3-configure-experiment-settings), otherwise the project that contains your output dataset.
    1. [BigQuery Data Owner][7]: Grants the service account full access to the Datadog Experiments output dataset.
    1. [Storage Object User][8]: Allows the service account to read and write objects in the storage bucket that Datadog Experiments uses.
    1. [BigQuery Data Viewer][9]: Allows the service account to read tables used in warehouse-native metrics.
@@ -703,7 +703,8 @@ After you set up your Google Cloud resources and IAM roles, configure the experi
 1. Select the {% ui %}BigQuery{% /ui %} tile.
 1. Under {% ui %}Select BigQuery Account{% /ui %}, enter:
    - {% ui %}GCP service account{% /ui %}: The [service account](#prerequisites) you are using for Datadog Experiments.
-   - {% ui %}Project{% /ui %}: Your Google Cloud project.
+   - {% ui %}Project{% /ui %}: The Google Cloud project that contains the dataset you created in [Step 1](#create-a-bigquery-dataset).
+   - {% ui %}Job Project{% /ui %} (optional): A separate Google Cloud project where Datadog runs scheduled and manual jobs that sync experiment exposure data into BigQuery. The `g_exposures` table stays in your output dataset. Exposure sync still requires a {% ui %}GCS Bucket{% /ui %}. If you leave this blank, these jobs run in the {% ui %}Project{% /ui %}.
 1. Under {% ui %}Dataset and GCS Bucket{% /ui %}, enter:
    - {% ui %}Dataset{% /ui %}: The dataset you created in [Step 1](#create-a-bigquery-dataset) (for example, `datadog_experiments_output`).
    - {% ui %}GCS Bucket{% /ui %}: The Cloud Storage bucket you created in [Step 1](#create-a-cloud-storage-bucket).
@@ -711,6 +712,8 @@ After you set up your Google Cloud resources and IAM roles, configure the experi
 1. Click {% ui %}Save{% /ui %}.
 
 {% img src="/product_analytics/experiment/guide/bigquery_experiment_setup_dd.png" alt="The Edit Data Warehouse modal with BigQuery selected, showing two sections: Select BigQuery Account with fields for GCP service account and Project, and Dataset and GCS Bucket with fields for Dataset and GCS Bucket." style="width:90%;" /%}
+
+**Note**: If Datadog disabled exposure sync for your existing connection because it used a separate {% ui %}Job Project{% /ui %}, click {% ui %}Edit{% /ui %} and save the connection again with a {% ui %}GCS Bucket{% /ui %} configured. This makes the connection eligible for exposure sync again.
 
 After you save your warehouse connection, [create experiment metrics][1] using your BigQuery data.
 

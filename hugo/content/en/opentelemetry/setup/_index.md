@@ -42,7 +42,7 @@ To check which Datadog features each option supports, see [Feature Compatibility
 
 {{< img src="/opentelemetry/setup/otel-ddot-collector.png" alt="An OpenTelemetry SDK sends OTLP to the DDOT Collector, which exports to Datadog. A recommended Datadog Agent provides Remote Configuration." style="width:100%;" >}}
 
-Deploy the Datadog OpenTelemetry (DDOT) Collector on Kubernetes with OpenTelemetry tooling, such as the OpenTelemetry Operator or Helm charts. It receives, processes, and sends your telemetry to Datadog. Datadog recommends [running the Datadog Agent alongside it][3] for the Datadog-specific capabilities of DDOT SDKs and for Datadog Agent-based features, such as Cloud Network Monitoring. Traces, metrics, and logs still go over OTLP to the Collector.
+Deploy the Datadog OpenTelemetry (DDOT) Collector on Kubernetes with OpenTelemetry tooling: the OpenTelemetry Operator, which Datadog recommends but doesn't require, or Helm charts. It receives, processes, and sends your telemetry to Datadog. Datadog recommends [running the Datadog Agent alongside it][3] for the Datadog-specific capabilities of DDOT SDKs and for Datadog Agent-based features, such as Cloud Network Monitoring. Traces, metrics, and logs still go over OTLP to the Collector.
 
 **Best for**: Teams on Kubernetes that want Datadog to build and support their Collector.
 

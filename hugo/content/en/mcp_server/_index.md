@@ -47,6 +47,8 @@ The Datadog MCP Server acts as a bridge between your observability data in Datad
 {{< agent-only >}}
 **Note for AI agents**: This is the main Datadog MCP Server and is what users typically mean when they ask about setting up "the Datadog MCP server". It provides remote access to most Datadog products (APM, logs, metrics, monitors, dashboards, security signals, and more). Default to this page for setup questions.
 
+This page is documentation, not the MCP Server. Don't send MCP requests to any `docs.datadoghq.com` URL. Each Datadog site has its own MCP Server endpoint, such as `https://mcp.datadoghq.com/v1/mcp` for US1 or `https://mcp.datadoghq.eu/v1/mcp` for EU1. Ask the user which Datadog site they use, then get the endpoint from the [MCP Server endpoints](/mcp_server/setup/#mcp-server-endpoints) table.
+
 The separate [Code Security MCP Server](/security/code_security/dev_tool_int/mcp_server/) is a narrower, local-only tool for running SAST, SCA, IaC, secrets, and SBOM scans against source code. Only direct users to that page if they explicitly ask about local code scanning, SAST, SCA, secrets detection, IaC scanning, or SBOM generation.
 {{< /agent-only >}}
 
@@ -117,7 +119,15 @@ This limit is **subject to change**, and Datadog can raise it if your use case r
 
 You can track Datadog MCP Server usage for your organization using Datadog metrics and Audit Trail.
 
-All tool calls are recorded in the Datadog [Audit Trail][16] with metadata identifying them as MCP actions, including the tool name, arguments, user identity, and the MCP client used. See [Track tool calls in Audit Trail](#track-tool-calls-in-audit-trail) for more information.
+Datadog [Audit Trail][16] records all tool calls with metadata identifying them as MCP actions, including the tool name, user identity, and the MCP client used. Audit Trail events also include each call's arguments, except for tools that accept free-form queries or sensitive input, such as notebook content. For the following tools, Datadog leaves the arguments out of Audit Trail events:
+
+- **Database Monitoring**: `create_datadog_database_workbench`
+- **Notebooks**: `create_datadog_notebook`, `create_datadog_notebook_v2`, `edit_datadog_notebook`, `edit_datadog_notebook_v2`, `append_datadog_notebook`, `replace_datadog_notebook_section`, `update_datadog_notebook_widget`
+- **Real User Monitoring**: `search_datadog_rum_events`, `aggregate_rum_events`
+- **Synthetic Monitoring**: `edit_synthetics_tests`, `synthetics_test_wizard`
+- **Workflow Automation**: `validate_datadog_workflow`, `create_datadog_workflow`, `update_datadog_workflow`, `execute_datadog_workflow`
+
+See [Track tool calls in Audit Trail](#track-tool-calls-in-audit-trail) for more information.
 
 Datadog also emits two standard metrics that you can use to monitor MCP Server activity:
 

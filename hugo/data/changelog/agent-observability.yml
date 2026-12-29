@@ -294,3 +294,14 @@ entries:
       - UpdateLLMObsCustomEvalConfig
     title: Graduate Agent Observability custom evaluator config endpoints to 
       /api/v2
+  - change_type: modified
+    date: '2026-12-11'
+    link: https://github.com/DataDog/documentation/pull/42088
+    operations:
+      - CreateLLMObsExperimentEvents
+      - ListLLMObsExperimentEvents
+      - ListLLMObsExperimentEventsV1
+      - ListLLMObsExperimentEventsV2
+      - ListLLMObsSpans
+      - SearchLLMObsSpans
+    title: Add score direction to Agent Observability experiment metrics

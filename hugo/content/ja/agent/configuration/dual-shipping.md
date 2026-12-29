@@ -1,40 +1,40 @@
 ---
 aliases:
 - /ja/agent/guide/dual-shipping
-description: Datadog Agent を構成して、メトリクス、ログ、トレースを複数の Datadog 組織に同時に送信します。
+description: Datadog Agentを構成して、メトリクス、ログ、トレースを複数のDatadog組織に同時に送信します。
 further_reading:
 - link: https://www.datadoghq.com/blog/ddot-gateway
   tag: ブログ
-  text: DDOT ゲートウェイを使用して、OpenTelemetry パイプラインを一元管理する
+  text: DDOT ゲートウェイによる OpenTelemetry パイプラインの一元管理と統制
 - link: /agent/configuration/network/
   tag: ガイド
   text: ネットワークトラフィック
 - link: /observability_pipelines/
   tag: ドキュメント
-  text: Observability Pipelines を使用してログを外部の宛先に送信する
+  text: Observability Pipelines による外部の送信先へのログ送信
 title: デュアルシッピング
 ---
 <div class="alert alert-warning">
-複数の Datadog 組織にデータを送信している場合、デュアルシッピングは請求に影響を与える可能性があります。この構成の影響について詳しくは、<a href="/help/">Datadog サポート</a>にお問い合わせください。
+複数のDatadog組織にデータを送信している場合、デュアルシッピングは請求に影響を与える可能性があります。この構成の影響について詳しくは、<a href="/help/">Datadog Support</a> にお問い合わせください。
 </div>
 
 ## 概要 {#overview}
 
-このガイドでは、さまざまな種類のデータ (APM、ログ、Cluster Agent メトリクスなど) を複数の Datadog 組織やサイトにデュアルシッピングするための Agent 構成例を紹介します。Datadog サイトの詳細については、[Datadog サイトの概要][3] を参照してください。
+このガイドでは、さまざまな種類のデータ(APM(アプリケーションパフォーマンスモニタリング)、ログ、Cluster Agent メトリクスなど)を複数の Datadog 組織やサイトにデュアルシッピングするための Agent 構成例を示します。Datadog サイトの詳細については、[Datadog サイトの使用開始][3]を参照してください。
 
-**注**: ログをデュアルシッピングする場合、またはログトラフィックを異なるログベンダー、クラウドストレージ、SIEM プロバイダー間で分割する場合は、[Observability Pipelines][1] を使用してください。
+**注**: ログをデュアルシッピングする場合、またはログトラフィックを異なるログベンダー、クラウドストレージ、SIEM(セキュリティ情報イベント管理)プロバイダー間で分割する場合は、[Observability Pipelines][1]を使用します。
 
-ネットワークトラフィックの送信先の完全なリストについては、[ネットワークトラフィック][2] を参照してください。
+ネットワークトラフィックの送信先の全リストについては、[ネットワークトラフィック][2]を参照してください。
 
 ## メトリクスとサービスチェック {#metrics-and-service-checks}
 
-YAML 構成を `datadog.yaml` に追加するか、適切な環境変数で Agent を起動します。
+YAML 構成を `datadog.yaml` に追加するか、適切な環境変数を使用して Agent を起動できます。
 
 ### YAML 構成 {#yaml-configuration}
 
-Agent バージョン 6.17 または 7.17 以上が必要です。
+Agent バージョン 6.17 以降または 7.17 以降が必要です。
 
-`datadog.yaml` で、次のようにします。
+`datadog.yaml` 内:
 
 ```yaml
 additional_endpoints:
@@ -45,9 +45,9 @@ additional_endpoints:
   - apikey4
 ```
 
-### 環境変数の構成 {#environment-variable-configuration}
+### 環境変数の設定 {#environment-variable-configuration}
 
-Agent バージョン 6.18 または 7.18 以上が必要です。
+Agent バージョン 6.18 以降または 7.18 以降が必要です。
 
 ```bash
 DD_ADDITIONAL_ENDPOINTS='{\"https://app.{{< region-param key="dd_site">}}\": [\"apikey2\", \"apikey3\"], \"https://app.<DD_SITE>\": [\"apikey4\"]}' # Replace <DD_SITE> with your Datadog site parameter (for example, datadoghq.eu).
@@ -57,9 +57,9 @@ DD_ADDITIONAL_ENDPOINTS='{\"https://app.{{< region-param key="dd_site">}}\": [\"
 
 ### YAML 構成 {#yaml-configuration-1}
 
-Agent バージョン 6.7.0 以上が必要です。
+Agent バージョン 6.7.0 以降が必要です。
 
-`datadog.yaml` で、次のようにします。
+`datadog.yaml` 内:
 
 ```yaml
 apm_config:
@@ -72,9 +72,9 @@ apm_config:
     - apikey4
 ```
 
-### 環境変数の構成 {#environment-variable-configuration-1}
+### 環境変数の設定 {#environment-variable-configuration-1}
 
-Agent バージョン 6.19 または 7.19 以上が必要です。
+Agent バージョン 6.19 以降または 7.19 以降が必要です。
 
 ```bash
 DD_APM_ADDITIONAL_ENDPOINTS='{\"https://trace.agent.{{< region-param key="dd_site">}}\": [\"apikey2\", \"apikey3\"], \"https://trace.agent.<DD_SITE>\": [\"apikey4\"]}' # Replace <DD_SITE> with your Datadog site parameter (for example, datadoghq.eu).
@@ -84,9 +84,9 @@ DD_APM_ADDITIONAL_ENDPOINTS='{\"https://trace.agent.{{< region-param key="dd_sit
 
 ### YAML 構成 {#yaml-configuration-2}
 
-Agent バージョン 6.7.0 以上が必要です。
+Agent バージョン 6.7.0 以降が必要です。
 
-`datadog.yaml` で、次のようにします。
+`datadog.yaml` 内:
 
 ```yaml
 apm_config:
@@ -99,25 +99,25 @@ apm_config:
     - apikey4
 ```
 
-### 環境変数の構成 {#environment-variable-configuration-2}
+### 環境変数の設定 {#environment-variable-configuration-2}
 
-Agent バージョン 6.19 または 7.19 以上が必要です。
+Agent バージョン 6.19 以降または 7.19 以降が必要です。
 
 ```bash
 DD_APM_PROFILING_ADDITIONAL_ENDPOINTS='{\"https://intake.profile.{{< region-param key="dd_site">}}/api/v2/profile\": [\"apikey2\", \"apikey3\"], \"https://intake.profile.<DD_SITE>/api/v2/profile\": [\"apikey4\"]}' # Replace <DD_SITE> with your Datadog site parameter (for example, datadoghq.eu).
 ```
 
-**注:** Continuous Profiler 製品の追加エンドポイントへのアップロードは、ベストエフォート型配信で行われます。
-* メインエンドポイントが最も優先されます。追加のエンドポイントへのアップロードは、メインエンドポイントへのアップロードが正常に完了した後にのみ処理されます。
+**注:** Continuous Profiler の追加エンドポイントへのアップロードは、ベストエフォート方式で行われます。
+* メインエンドポイントが最も優先されます。追加エンドポイントへのアップロードは、メインエンドポイントへのアップロードが正常に完了した後にのみ処理されます。
 * 追加エンドポイントからの応答は、プロファイラーに転送されません。追加エンドポイントへの配信中に発生したエラーは、Agent のエラーログに記録されます。
 
 ## Live Processes {#live-processes}
 
 ### YAML 構成 {#yaml-configuration-3}
 
-Agent バージョン 6.4.0 以上が必要です。
+Agent バージョン 6.4.0 以降が必要です。
 
-`datadog.yaml` で、次のようにします。
+`datadog.yaml` 内:
 
 ```yaml
 process_config:
@@ -130,9 +130,9 @@ process_config:
     - apikey4
 ```
 
-### 環境変数の構成 {#environment-variable-configuration-3}
+### 環境変数の設定 {#environment-variable-configuration-3}
 
-Agent バージョン 6.20 または 7.20 以上が必要です。
+Agent バージョン 6.20 以降または 7.20 以降が必要です。
 
 ```bash
 DD_PROCESS_ADDITIONAL_ENDPOINTS='{\"https://process.{{< region-param key="dd_site">}}\": [\"apikey2\", \"apikey3\"], \"https://process.<DD_SITE>\": [\"apikey4\"]}' # Replace <DD_SITE> with your Datadog site parameter (for example, datadoghq.eu).
@@ -140,10 +140,10 @@ DD_PROCESS_ADDITIONAL_ENDPOINTS='{\"https://process.{{< region-param key="dd_sit
 
 ## Cluster Agent メトリクス {#cluster-agent-metrics}
 
-Kubernetes State Metrics Core などの Cluster Agent メトリクスを追加のエンドポイントに送信するように Agent を構成します。
+Kubernetes State Metrics Core などの Cluster Agent メトリクスを追加エンドポイントに送信するように Agent を設定します。
 
 ### HELM 構成 {#helm-configuration}
-Datadog `values.yaml`:
+Datadog `values.yaml` 内:
 
 ```yaml
 clusterAgent:
@@ -153,7 +153,7 @@ clusterAgent:
 ```
 ### Cluster Agent メトリクスプロバイダー {#cluster-agent-metrics-provider}
 
-オートスケーリングの耐障害性を確保するために、HPA のメトリクスクエリを複数の Datadog リージョンに対して実行し、デュアルシッピングを行うように Cluster Agent を構成します。Datadog Cluster Agent マニフェストを複数のエンドポイントで構成します。
+オートスケーリングの耐障害性を確保するため、データがデュアルシッピングされた複数の Datadog リージョンに対して HPA(Horizontal Pod Autoscaler)のメトリクスクエリを実行するよう、Cluster Agent を設定します。Datadog Cluster Agent のマニフェストに複数のエンドポイントを設定します:
 
 {{< code-block lang="yaml" filename="cluster-agent-deployment.yaml" collapsible="true" >}}
 external_metrics_provider:
@@ -169,7 +169,7 @@ external_metrics_provider:
 ## オーケストレーター {#orchestrator}
 
 ### HELM 構成 {#helm-configuration-1}
-Datadog `values.yaml`:
+Datadog `values.yaml` 内:
 
 ```yaml
 agents:
@@ -192,7 +192,7 @@ clusterAgent:
         - apikey4
 ```
 
-### 環境変数の構成 {#environment-variable-configuration-4}
+### 環境変数の設定 {#environment-variable-configuration-4}
 
 ```bash
 DD_ORCHESTRATOR_EXPLORER_ORCHESTRATOR_ADDITIONAL_ENDPOINTS='{\"https://orchestrator.{{< region-param key="dd_site">}}\": [\"apikey2\", \"apikey3\"], \"https://orchestrator.<DD_SITE>\": [\"apikey4\"]}' # Replace <DD_SITE> with your Datadog site parameter (for example, ddog-gov.com).
@@ -202,9 +202,9 @@ DD_ORCHESTRATOR_EXPLORER_ORCHESTRATOR_ADDITIONAL_ENDPOINTS='{\"https://orchestra
 
 ### YAML 構成 {#yaml-configuration-4}
 
-Agent 6.38 または 7.38 以上が必要です。
+Agent バージョン 6.38 以降または 7.38 以降が必要です。
 
-`datadog.yaml` で、次のようにします。
+`datadog.yaml` 内:
 
 ```yaml
 evp_proxy_config:
@@ -217,7 +217,7 @@ evp_proxy_config:
     - apikey4
 ```
 
-### 環境変数の構成 {#environment-variable-configuration-5}
+### 環境変数の設定 {#environment-variable-configuration-5}
 
 ```bash
 DD_EVP_PROXY_CONFIG_ADDITIONAL_ENDPOINTS='{\"https://<VERSION>-app.agent.{{< region-param key="dd_site">}}\": [\"apikey2\", \"apikey3\"], \"https://<VERSION>-app.agent.<DD_SITE>\": [\"apikey4\"]}'  # Replace <VERSION> and <DD_SITE> with your Agent version and Datadog site parameter (for example, 7-38-0 and datadoghq.eu).
@@ -225,13 +225,13 @@ DD_EVP_PROXY_CONFIG_ADDITIONAL_ENDPOINTS='{\"https://<VERSION>-app.agent.{{< reg
 
 ## ログ {#logs}
 
-複数の Datadog 組織にログをデュアルシッピングする場合は、Agent を使用します。ログを Datadog および外部の宛先に送信する場合は、[Observability Pipelines][2] を使用します。
+複数の Datadog 組織にログをデュアルシッピングする場合は、Agent を使用します。Datadog と外部の送信先にログを送信する場合は、[Observability Pipelines][1]を使用します。
 
-TCP には Agent バージョン 6.6 以上が必要です。<br/>
-HTTPS には Agent バージョン 6.13 以上が必要です。
+TCP(Transmission Control Protocol)には Agent バージョン 6.6 以降が必要です。<br/>
+HTTPS(Hypertext Transfer Protocol Secure)には Agent バージョン 6.13 以降が必要です。
 
 ### YAML 構成 {#yaml-configuration-5}
-`datadog.yaml` で、次のようにします。
+`datadog.yaml` 内:
 
 ```yaml
 logs_config:
@@ -243,9 +243,9 @@ logs_config:
     is_reliable: true
 ```
 
-### 環境変数の構成 {#environment-variable-configuration-6}
+### 環境変数の設定 {#environment-variable-configuration-6}
 
-Agent 6.18 または 7.18 以上が必要です。
+Agent バージョン 6.18 以降または 7.18 以降が必要です。
 
 ```bash
 DD_LOGS_CONFIG_FORCE_USE_HTTP=true
@@ -258,9 +258,9 @@ DD_LOGS_CONFIG_ADDITIONAL_ENDPOINTS="[{\"api_key\": \"apiKey2\", \"Host\": \"age
 
 ### YAML 構成 {#yaml-configuration-6}
 
-Agent 6.29 または 7.29 以上が必要です。
+Agent 6.29 以降または 7.29 以降が必要です。
 
-`datadog.yaml` で、次のようにします。
+`datadog.yaml` 内:
 
 ```yaml
 database_monitoring:
@@ -287,7 +287,7 @@ database_monitoring:
       is_reliable: true
 ```
 
-### 環境変数の構成 {#environment-variable-configuration-7}
+### 環境変数の設定 {#environment-variable-configuration-7}
 
 ```bash
 DD_DATABASE_MONITORING_SAMPLES_USE_HTTP=true
@@ -300,13 +300,13 @@ DD_DATABASE_MONITORING_METRICS_ADDITIONAL_ENDPOINTS="[{\"api_key\": \"apiKey2\",
 
 {{% agent-dual-shipping %}}
 
-## ネットワークデバイス {#network-devices}
+## Network Devices {#network-devices}
 
 ### YAML 構成 {#yaml-configuration-7}
 
-Agent 6.29 または 7.29 以上が必要です。
+Agent 6.29 以降または 7.29 以降が必要です。
 
-`datadog.yaml` で、次のようにします。
+`datadog.yaml` 内:
 
 ```yaml
 network_devices:
@@ -335,7 +335,7 @@ network_devices:
         is_reliable: true
 ```
 
-### 環境変数の構成 {#environment-variable-configuration-8}
+### 環境変数の設定 {#environment-variable-configuration-8}
 
 ```bash
 DD_NETWORK_DEVICES_METADATA_USE_HTTP=true
@@ -348,9 +348,9 @@ DD_NETWORK_DEVICES_METADATA_ADDITIONAL_ENDPOINTS="[{\"api_key\": \"apiKey2\", \"
 
 ### YAML 構成 {#yaml-configuration-8}
 
-Agent 6.55 または 7.55 以上が必要です。
+Agent 6.55 以降または 7.55 以降が必要です。
 
-`datadog.yaml` で、次のようにします。
+`datadog.yaml` 内:
 
 ```yaml
 network_path:
@@ -363,7 +363,7 @@ network_path:
       is_reliable: true
 ```
 
-### 環境変数の構成 {#environment-variable-configuration-9}
+### 環境変数の設定 {#environment-variable-configuration-9}
 
 ```bash
 DD_NETWORK_PATH_FORWARDER_USE_HTTP=true
@@ -372,11 +372,11 @@ DD_NETWORK_PATH_FORWARDER_ADDITIONAL_ENDPOINTS="[{\"api_key\": \"apiKey2\", \"Ho
 
 {{% agent-dual-shipping %}}
 
-## Cloud Security の誤構成 {#cloud-security-misconfigurations}
+## Cloud Security Misconfigurations {#cloud-security-misconfigurations}
 
 ### YAML 構成 {#yaml-configuration-9}
 
-`datadog.yaml` で、次のようにします。
+`datadog.yaml` 内:
 
 ```yaml
 compliance_config:
@@ -388,7 +388,7 @@ compliance_config:
       is_reliable: true
 ```
 
-### 環境変数の構成 {#environment-variable-configuration-10}
+### 環境変数の設定 {#environment-variable-configuration-10}
 
 ```bash
 DD_COMPLIANCE_CONFIG_ENDPOINTS_USE_HTTP=true
@@ -400,7 +400,7 @@ DD_COMPLIANCE_CONFIG_ENDPOINTS_ADDITIONAL_ENDPOINTS="[{\"api_key\": \"apiKey2\",
 ## Workload Protection {#workload-protection}
 
 ### YAML 構成 {#yaml-configuration-10}
-`datadog.yaml` で、次のようにします。
+`datadog.yaml` 内:
 
 ```yaml
 runtime_security_config:
@@ -412,7 +412,7 @@ runtime_security_config:
       is_reliable: true
 ```
 
-### 環境変数の構成 {#environment-variable-configuration-11}
+### 環境変数の設定 {#environment-variable-configuration-11}
 
 ```bash
 DD_RUNTIME_SECURITY_CONFIG_ENDPOINTS_USE_HTTP=true
@@ -421,11 +421,11 @@ DD_RUNTIME_SECURITY_CONFIG_ENDPOINTS_ADDITIONAL_ENDPOINTS="[{\"api_key\": \"apiK
 
 {{% agent-dual-shipping %}}
 
-## Kubernetes のデュアルシッピング {#dual-shipping-in-kubernetes}
+## Kubernetes でのデュアルシッピング {#dual-shipping-in-kubernetes}
 
 {{< tabs >}} {{% tab "Helm" %}}
 
-[Datadog Agent Helm チャート][1] を使用している場合、これらの設定を configmap で構成できます。`values.yaml` で、`useConfigMap: true` を設定し、
+[Datadog Agent Helm チャート][1]を使用している場合は、ConfigMap を使用してこれらの設定を構成できます。`values.yaml` で `useConfigMap: true` を設定し、
 関連する設定を `customAgentConfig` に追加します。
 
 ```yaml
@@ -453,13 +453,13 @@ DD_RUNTIME_SECURITY_CONFIG_ENDPOINTS_ADDITIONAL_ENDPOINTS="[{\"api_key\": \"apiK
         is_reliable: true
 ```
 
-`ConfigMap` 内のクリアテキストで API キーを公開しないようにするため、環境変数の構成を使用して Kubernetes シークレットを参照することもできます。メトリクスを追加リージョンに送信する例を以下に示します。
+`ConfigMap` 内で API(アプリケーションプログラミングインターフェース)キーが平文で公開されないように、環境変数による構成を使用して Kubernetes シークレットを参照することもできます。追加のリージョンにメトリクスを送信する例を以下に示します。
 
-1. このガイドの環境変数構成値を使用して Kubernetes シークレットを作成します。
+1. このガイドに記載された環境変数の構成値を使用して、Kubernetes シークレットを作成します:
     ```bash
     kubectl create -n <DATADOG AGENT NAMESPACE> secret generic dual-shipping --from-literal metrics='{"https://app.<DD_SITE>": ["apikey4"]}' # Replace <DD_SITE> with your Datadog site parameter (for example, datadoghq.eu).
     ```
-2. 構成内でこのシークレットを参照するには、[Helm チャートパラメーター][2] `datadog.env` または `datadog.envFrom` を使用します。
+2. [Helm チャートのパラメータ][2] `datadog.env` または `datadog.envFrom` を使用して、構成内でこのシークレットを参照します:
     ```yaml
     datadog:
       [...]
@@ -478,7 +478,7 @@ DD_RUNTIME_SECURITY_CONFIG_ENDPOINTS_ADDITIONAL_ENDPOINTS="[{\"api_key\": \"apiK
 
 {{% tab "Datadog Operator" %}}
 
-[Datadog Agent オペレーター][1] を使用している場合は、`[key].customConfigurations.[key].configData` [オーバーライド][2] キーを設定してこれらの設定を行うことができます。以下の例では、ノード Agent の `datadog.yaml` 構成ファイルを置き換えて、メトリクスとログを追加リージョンに送信します。
+[Datadog Agent Operator][1]を使用している場合は、`[key].customConfigurations.[key].configData` [override][2] キーを設定することで、これらの設定を構成できます。以下の例では、ノード Agent の `datadog.yaml` 構成ファイルを置き換えて、メトリクスとログを追加のリージョンに送信します。
 
 ```yaml
 apiVersion: datadoghq.com/v2alpha1
@@ -507,13 +507,13 @@ spec:
                 is_reliable: true
 ```
 
-`ConfigMap` 内のクリアテキストで API キーを公開しないようにするため、環境変数の構成を使用して Kubernetes シークレットを参照することもできます。メトリクスを追加リージョンに送信する例を以下に示します。
+`ConfigMap` 内で API キーが平文で公開されないように、環境変数による構成を使用して Kubernetes シークレットを参照することもできます。追加のリージョンにメトリクスを送信する例を以下に示します。
 
-1. このガイドの環境変数構成値を使用して Kubernetes シークレットを作成します。
+1. このガイドに記載された環境変数の構成値を使用して、Kubernetes シークレットを作成します:
     ```bash
     kubectl create -n <DATADOG AGENT NAMESPACE> secret generic dual-shipping --from-literal metrics='{"https://app.<DD_SITE>": ["apikey4"]}'  # Replace <DD_SITE> with your Datadog site parameter (for example, datadoghq.eu).
     ```
-2. 構成内でこのシークレットを参照するには、`[key].env` パラメーターを使用します。
+2. `[key].env` パラメータを使用して、構成内でこのシークレットを参照します:
     ```yaml
     apiVersion: datadoghq.com/v2alpha1
     kind: DatadogAgent
@@ -535,7 +535,7 @@ spec:
 
 {{% /tab %}} {{< /tabs >}}
 
-## 参考資料 {#further-reading}
+## 関連資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

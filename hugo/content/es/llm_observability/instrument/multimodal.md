@@ -15,11 +15,17 @@ further_reading:
 - link: https://www.datadoghq.com/blog/agent-observability-voice-agent/
   tag: Blog
   text: Rastree agentes de voz con Datadog Agent Observability
+- link: https://www.datadoghq.com/blog/audio-image-evaluators/
+  tag: Blog
+  text: Evalúe la calidad de los agentes de voz e imagen con Datadog
 title: Soporte multimodal
 ---
 ## Descripción general {#overview}
 
 Adjunte imágenes y audio a los tramos de LLM para solucionar problemas de agentes de voz y agentes que procesan imágenes. Inspeccione las imágenes que recibió un modelo y reproduzca su audio de entrada y salida directamente en la vista de traza, junto con otros datos del tramo. No necesita reconstruir la interacción a partir de registros o almacenamiento independiente. Para conversaciones de voz, vea la transcripción de cada turno junto con su audio.
+
+{{< youtube id="P_rIkL5lVcs" title="Depure agentes de IA de voz con Datadog Agent Observability" >}}
+<br/>
 
 {{< img src="llm_observability/instrumentation/image_example.png" alt="Un tramo de LLM en la vista de traza de Agent Observability. El mensaje de entrada del USUARIO muestra el prompt 'What is in this image?' con una foto en línea de un cachorro negro, y el mensaje de salida del ASISTENTE lo describe como un cachorro de Labrador Retriever negro sobre una superficie de madera." style="width:100%;" >}}
 
@@ -38,7 +44,7 @@ No se aplica ninguna versión mínima del SDK de Datadog a la [API HTTP de Agent
 
 ## Instrumentación automática {#automatic-instrumentation}
 
-Habilite [la instrumentación automática][3] para capturar medios de las siguientes bibliotecas.
+Habilite la [instrumentación automática][3] para capturar medios de las siguientes bibliotecas.
 
 {{< tabs >}}
 {{% tab "Python" %}}
@@ -47,6 +53,7 @@ Habilite [la instrumentación automática][3] para capturar medios de las siguie
 | ----------- | -------------- | ------------------- |
 | Finalizaciones de chat de OpenAI | Contenido de entrada `input_audio` y audio de salida, incluida la transcripción de audio del modelo | >= 4.12.0 |.
 | API de Realtime de OpenAI | Audio de entrada y salida por turno, transcripciones, uso de tokens y llamadas a herramientas | >= 4.13.0 |.
+| OpenAI Agents Realtime SDK | Audio de entrada y salida por turno, transcripciones, uso de tokens y llamadas a herramientas para conversaciones WebSocket y adjuntos de llamadas SIP/WebRTC | >= 4.19.0 |
 | Amazon Nova 2 Sonic (`aws-sdk-bedrock-runtime`) | Audio de entrada y salida por turno, transcripciones, uso de tokens y llamadas a herramientas | >= 4.17.0 |
 | ElevenLabs Agents (WebSocket) | Audio de entrada y salida de la conversación, transcripciones y llamadas a herramientas del cliente | >= 4.17.0 |
 | LiteLLM | Audio de entrada y salida, a través del formato de finalizaciones de chat de OpenAI | >= 4.12.0 |.
@@ -55,6 +62,8 @@ Habilite [la instrumentación automática][3] para capturar medios de las siguie
 | Anthropic | Imágenes codificadas en base64 en línea | >= 4.15.0 |.
 
 Nova 2 Sonic y ElevenLabs requieren `ddtrace` 4.17 o posterior. Nova 2 Sonic también requiere Python 3.12+ y `aws-sdk-bedrock-runtime` 0.11.0+; ElevenLabs requiere `elevenlabs` 2.70.0+.
+
+OpenAI Agents Realtime requiere `openai-agents` 0.2.0 o posterior (0.5.0 o posterior para adjuntos de llamadas SIP/WebRTC) y `websockets` 14.0 o posterior. Para deshabilitar las recuperaciones de audio adicionales para adjuntos de llamadas, establezca `DD_OPENAI_REALTIME_SIDEBAND_AUDIO_RETRIEVAL_ENABLED=false`.
 
 El audio en las finalizaciones de chat transmitidas (`stream=True`) no se captura.
 
@@ -70,14 +79,14 @@ El audio en las finalizaciones de chat transmitidas (`stream=True`) no se captur
 | Amazon Nova 2 Sonic (`@aws-sdk/client-bedrock-runtime`) | Audio de entrada y salida por turno, transcripciones, uso de tokens y llamadas a herramientas | v6: >= 6.22.0; v5: >= 5.133.0 |
 | ElevenLabs Agents (WebSocket) | Audio de entrada y salida de la conversación, transcripciones y llamadas a herramientas del cliente | v6: >= 6.25.0; v5: >= 5.136.0 |
 
-La instrumentación de OpenAI Agents Realtime SDK requiere `@openai/agents-realtime` 0.20.0 o posterior. Para deshabilitar las recuperaciones de audio emitidas por el rastreador para sidebands SIP, configure `DD_OPENAI_REALTIME_SIDEBAND_AUDIO_RETRIEVAL_ENABLED=false`.
+La instrumentación de OpenAI Agents Realtime SDK requiere `@openai/agents-realtime` 0.20.0 o posterior. Para deshabilitar las recuperaciones de audio emitidas por el trazador para sidebands SIP, establezca `DD_OPENAI_REALTIME_SIDEBAND_AUDIO_RETRIEVAL_ENABLED=false`.
 
 El audio en las finalizaciones de chat transmitidas no se captura.
 
 {{% /tab %}}
 {{< /tabs >}}
 
-{{< img src="llm_observability/instrumentation/voice_conversation_playback.png" alt="Conversación de voz en Agent Observability con una línea de tiempo de reproducción de audio, segmentos de habla del usuario y del agente, insignias de latencia de respuesta y transcripciones de turnos." caption="Reproducción de conversaciones de voz y transcripciones de turnos capturadas mediante instrumentación automática." style="width:100%;" >}}
+{{< img src="llm_observability/instrumentation/voice_conversation_playback.png" alt="Conversación de voz en Agent Observability con una línea de tiempo de reproducción de audio, segmentos de habla del usuario y del agente, insignias de latencia de respuesta y transcripciones de turnos." caption="Reproducción de conversación de voz y transcripciones de turnos capturadas con instrumentación automática." style="width:100%;" >}}
 
 Integrations no obtienen imágenes referenciadas por una URL remota o un ID de archivo. Solo capturan las imágenes que la aplicación envía en línea como datos base64. Cuando una integración no puede capturar medios, registra un marcador de texto como `[image]` o `[audio]` en el mensaje.
 

@@ -31,7 +31,7 @@ Use this method to test a single machine, or for devices that are not managed by
 
 - Administrator (`sudo`) access on the Mac.
 - A valid Datadog API key. For instructions, see [API and Application Keys][101].
-- macOS 11 or later.
+- macOS 13 or later.
 - An active internet connection on the device.
 
 ### Install the Agent
@@ -76,7 +76,7 @@ You can use other MDMs; however, this procedure walks through Jamf Pro as an exa
 
 - Access to the Jamf Pro admin console.
 - A valid Datadog API key. For instructions, see [API and Application Keys][201].
-- Devices running macOS 11 or later.
+- Devices running macOS 13 or later.
 - Target devices enrolled in Jamf Pro with an active internet connection.
 
 ### Create the install script in Jamf

@@ -47,7 +47,7 @@ You cannot create both a gate for all environments and an environment-specific g
 Each gate requires one or more rules to evaluate. All rules must pass for the gate to succeed. For each rule, specify:
 
 1. {{< ui >}}Name{{< /ui >}}: A descriptive label that appears on the [Deployment Gates Evaluations][7] page (for example, `Check all P0 monitors`).
-2. {{< ui >}}Type{{< /ui >}}: Select {{< ui >}}Monitor{{< /ui >}} or {{< ui >}}Faulty Deployment Detection{{< /ui >}}.
+2. {{< ui >}}Type{{< /ui >}}: Select {{< ui >}}Bits Deployment Analysis{{< /ui >}}, {{< ui >}}Monitor{{< /ui >}}, or {{< ui >}}Faulty Deployment Detection{{< /ui >}}.
 3. Additional settings based on the selected rule type. See the [Rules](#rules) section for the available settings.
 4. {{< ui >}}Evaluation Mode{{< /ui >}}: When a rule is set as a {{< ui >}}Dry Run{{< /ui >}}, its result is not taken into account when computing the overall gate result.
 
@@ -56,6 +56,29 @@ Each gate requires one or more rules to evaluate. All rules must pass for the ga
 This section lists the settings for each rule type. For how each rule type is evaluated, see [Rules in the Deployment Gates overview][8]. For the full schema and all available options, see the [Deployment Gates API reference][4].
 
 {{< tabs >}}
+{{% tab "Bits Deployment Analysis" %}}
+<div class="alert alert-info">Bits Deployment Analysis is in Preview. To request access, see the <a href="https://www.datadoghq.com/product-preview/bits-deployment-analysis/">preview page</a>.</div>
+
+For how Bits Deployment Analysis rules are evaluated, see [Bits Deployment Analysis rules][1]. Before you add this rule, review the [prerequisites for Bits Deployment Analysis][3].
+
+Settings for preconfigured Bits Deployment Analysis rules:
+
+- {{< ui >}}Duration{{< /ui >}}: The period of time (in seconds) to observe the new version before checking health signals, up to 7200 (2 hours). For more guidance, see [Set the evaluation period based on service traffic][2].
+
+Evaluation requests for gates with Bits Deployment Analysis rules must include `version`.
+
+Example `options` object for a preconfigured Bits Deployment Analysis rule, created through the API:
+
+```json
+"options": {
+  "duration": 900
+}
+```
+
+[1]: /deployment_gates/#bits-deployment-analysis-rules
+[2]: /deployment_gates/#set-the-evaluation-period-based-on-service-traffic
+[3]: /deployment_gates/#prerequisites-for-bits-deployment-analysis
+{{% /tab %}}
 {{% tab "Monitor" %}}
 For how monitor rules are evaluated, see [Monitor rules][1].
 
@@ -73,7 +96,7 @@ Example `options` object for a preconfigured monitor rule with specific monitor 
     {"id": "12345678", "groups": []},
     {"id": "87654321", "groups": ["service:api", "env:prod"]}
   ],
-  "duration": 300
+  "duration": 900
 }
 ```
 
@@ -112,7 +135,7 @@ The [datadog-ci][1] `deployment gate` command runs the evaluation in a single co
 datadog-ci deployment gate --service transaction-backend --env staging --identifier default
 ```
 
-If the Deployment Gate contains Watchdog Faulty Deployment Detection rules, also specify the version (for example, `--version 1.0.1`).
+If the Deployment Gate contains Bits Deployment Analysis or Watchdog Faulty Deployment Detection rules, also specify the version (for example, `--version 1.0.1`).
 
 The command:
 
@@ -220,7 +243,7 @@ spec:
                 valueFrom:
                   fieldRef:
                     fieldPath: metadata.labels['tags.datadoghq.com/service']
-              - name: version # Required for Watchdog Faulty Deployment Detection rules
+              - name: version # Required for Bits Deployment Analysis and Watchdog Faulty Deployment Detection rules
                 valueFrom:
                   fieldRef:
                     fieldPath: metadata.labels['tags.datadoghq.com/version']
@@ -271,7 +294,7 @@ jobs:
           # Your deployment commands here
 ```
 
-If the Deployment Gate contains Watchdog Faulty Deployment Detection rules, also specify the version (for example, `version: 1.0.1`).
+If the Deployment Gate contains Bits Deployment Analysis or Watchdog Faulty Deployment Detection rules, also specify the version (for example, `version: 1.0.1`).
 
 The action:
 
@@ -420,7 +443,7 @@ done
 
 The script:
 
-- Receives three inputs: `service`, `environment`, and `version`. `version` is required if the gate has Watchdog Faulty Deployment Detection rules. You can also add `identifier` and `primary_tag` if needed.
+- Receives three inputs: `service`, `environment`, and `version`. `version` is required if the gate has Bits Deployment Analysis or Watchdog Faulty Deployment Detection rules. You can also add `identifier` and `primary_tag` if needed.
 - Sends a request to start the evaluation and records the `evaluation_id`. Handles HTTP response codes:
   - 5xx: server error, retries with delay.
   - 4xx: client error, evaluation fails.
@@ -479,7 +502,7 @@ EOF
 Optional attributes:
 
 - `identifier`: Optional, defaults to `default`.
-- `version`: Required for Watchdog Faulty Deployment Detection rules.
+- `version`: Required for Bits Deployment Analysis and Watchdog Faulty Deployment Detection rules.
 - `primary_tag`: Optional, scopes down Watchdog Faulty Deployment Detection analysis to the selected primary tag.
 
 **Note**: A 404 HTTP response can mean the gate was not found, or the gate was found but has no rules.

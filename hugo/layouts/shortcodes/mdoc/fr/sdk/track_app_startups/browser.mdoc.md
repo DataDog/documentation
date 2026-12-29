@@ -1,0 +1,1 @@
+Le suivi du démarrage de l'application mesure les temps de lancement des applications mobiles et ne s'applique pas aux applications Browser. Pour mesurer la vitesse de chargement de vos pages web, consultez [Suivre la latence de l'UI](/real_user_monitoring/setup/enable_rum/track_ui_latency/?platform=browser).

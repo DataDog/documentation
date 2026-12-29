@@ -1,0 +1,3 @@
+- URI 연결 문자열:
+    - 데이터베이스 엔진, 호스트, 포트, 자격 증명 등 데이터베이스에 연결하는 데 필요한 매개변수가 포함된 URI입니다.
+    - 기본 환경 변수는 `DD_OP_SOURCE_DATABASE_CONNECTION_STRING`입니다.

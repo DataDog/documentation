@@ -2,58 +2,75 @@
 aliases:
 - /ja/mobile_testing/mobile_app_tests/steps
 - /ja/mobile_app_testing/mobile_app_tests/steps
-description: モバイルテストの記録の自動記録と手動でのステップ設定方法について説明します。
+- /ja/synthetics/mobile_app_testing/mobile_app_tests/webview/
+description: モバイルテストのレコーディングで、ステップを自動的に記録および手動で設定する方法を学びます。
 further_reading:
 - link: /synthetics/mobile_app_testing/
   tag: ドキュメント
-  text: Synthetic モバイルテストについて
+  text: Synthetic モバイルテストについて学ぶ
 - link: /synthetics/mobile_app_testing/mobile_app_tests/advanced_options
   tag: ドキュメント
-  text: モバイルテストの高度なオプションについて
-title: Mobile App Testing のステップ
+  text: モバイルテストの高度なオプションについて学ぶ
+title: モバイルアプリのテストステップ
 ---
+## 概要 {#overview}
 
-## 概要
+ステップは、テストで実行したい個別に記録された操作やアサーションを表します。ステップを定義するには、{{< ui >}}Start Recording{{< /ui >}} をクリックして通常どおりデバイスを操作するか、{{< ui >}}Assertion{{< /ui >}} または {{< ui >}}Interaction{{< /ui >}} をクリックして手動でステップを作成します。
 
-ステップは、テストで実行したいインタラクションやアサーションを 1 つずつ記録したものです。ステップを定義するには、**Start Recording** をクリックして通常どおりデバイスを操作するか、**Assertion** または **Interaction** をクリックして手動でステップを作成します。
+## デバイスを起動する {#launch-a-device}
 
-## デバイスの起動
+レコーディングを開始してステップを追加するには、ドロップダウンメニューからモバイルアプリテストを開始するデバイスを選択し、{{< ui >}}Launch Device{{< /ui >}} をクリックします。
 
-ステップの記録と追加を開始するには、ドロップダウンメニューからモバイルアプリのテストを開始するデバイスを選択し、**Launch Device** をクリックします。
+{{< img src="mobile_app_testing/launch_device.png" alt="モバイルテストを実行するデバイスの選択" style="width:60%" >}}
 
-{{< img src="mobile_app_testing/launch_device.png" alt="モバイルテストを実行するデバイスを選択する" style="width:60%" >}}
+テストの待ち時間を短縮するには、利用可能なデバイスが最も多い {{< ui >}}Show only available devices. Available devices load faster{{< /ui >}} を選択します。
 
-**Show only available devices. Available devices load faster** (利用可能なデバイスのみを表示します。利用可能なデバイスの読み込みが速くなります) を選択すると、最も利用可能なデバイスが表示され、テストの待ち時間が短縮されます。
+### 通知 {#notifications}
 
-### 通知
+{{< ui >}}Launch a device to start recording{{< /ui >}} モーダル内の緑色の {{< ui >}}Device Connection Notification{{< /ui >}} ボタンをクリックすると、デバイスの準備ができたときや、操作がないためにデバイスがタイムアウトしそうなときに通知を受け取れます。
 
-**Launch a device to start recording** モーダルで緑色の **Device Connection Notification** ボタンをクリックすると、デバイスの準備ができたときと、デバイスが非アクティブでタイムアウトになるときの通知を有効にすることができます。
+## 自動的に記録されたステップ {#automatically-recorded-steps}
 
-## 自動記録されたステップ
+{{< ui >}}Start Recording{{< /ui >}} をクリックすると、Datadog はデバイスに対する操作を自動的に記録し、左側のステップリストに表示します。
 
-**Start Recording** をクリックすると、Datadog がデバイス上の操作を自動的に記録し、左側のステップ一覧に表示します。
+レコーディングを停止するには、{{< ui >}}Stop Recording{{< /ui >}} をクリックします。
 
-記録を停止するには、**Stop Recording** をクリックします。
+### WebView 内のステップを記録する {#record-steps-inside-webviews}
 
-## 手動で追加したステップ
+一部のモバイルアプリは、アプリ内の購入手続き画面、ログインページ、ヘルプセンターなどの Web コンテンツを WebView に埋め込んでいます。WebView モードを使用すると、ネイティブ UI 要素に加えて、これらの WebView 内の要素に対する操作やアサーションを記録できます。
 
-デバイスを直接操作してステップを自動作成する方法に加えて、[要素インスペクター](#element-inspector)、[アサーション](#assertion)、[インタラクション](#interaction) を使って手動でステップを作成することもできます。また、記録済みのステップをクリックして内容を更新したり、ステップ一覧で上下にドラッグして [ステップを並べ替える](#manage-step-order) こともできます。
+iOS 16.4 以降を実行しているデバイスでは、アプリが WebView に `isInspectable = true` を設定している場合にのみ、レコーダーは WebView を安定して検出できます。詳細については、Apple の[アプリ内コンテンツの検査を有効にする方法][14]に関するドキュメントを参照してください。
 
-### Element Inspector
+WebView でステップを記録するには: 
 
-Element Inspector を使うと、要素階層を可視化したり、属性をコピーしたり、XML を使って対象要素を指定しながらインタラクション ステップを生成したりできます。
+1. WebView ページを含むアプリのテストの記録を開始します。
+2. レコーダーが WebView を検出すると、トグルが表示されます。{{< ui >}}Webview mode{{< /ui >}} をクリックします。
+3. ブラウザテストの場合と同じ方法でステップを記録します。
+4. WebView のステップの記録が完了したら、{{< ui >}}Native mode{{< /ui >}} をクリックします。
 
-この機能は、テスト レコーダーを開いてデバイスを起動し、Element Inspector ボタンをクリックすると利用できます。Element Inspector では、次のことができます。
+WebView モードで記録されたステップには、ステップリストで {{< ui >}}WebView{{< /ui >}} タグが表示されます。
 
-- **要素ツリーを可視化**: アプリケーション内の要素階層を全体として表示し、構造を整理して把握できます。
-- **属性をコピー**: 要素名や XPATH 値などの属性を、インスペクターから直接コピーできます。
-- **要素をターゲット化**: 要素ツリー内で対象要素を選択して、_tap_ や _scroll_ などのステップを生成できます。
+{{< img src="mobile_app_testing/test_steps/webview.mp4" alt="ユーザーが WebView を開き、WebView モードに切り替えて、その中でステップを記録するモバイルアプリの記録" video=true >}}
 
-{{< img src="mobile_app_testing/element_inspector_3.mp4" alt="Mobile App Tests の Element Inspector を示す動画" style="width:60%; height:300px;" video="true" >}}
+## 手動で追加されたステップ {#manually-added-steps}
 
-### アサーション
+デバイスを直接操作してステップを自動的に作成するだけでなく、手動でステップを作成することもできます ([要素インスペクター](#element-inspector)、[アサーション](#assertion)、[インタラクション](#interaction) を使用)。また、以前に記録されたステップをクリックしてステップを更新したり、ステップリスト内で上下にドラッグして [ステップを並べ替え](#manage-step-order) たりすることもできます。
 
-アサーションによって、テストフローの特定のセクションで表示される (または表示されない) コンテンツを検証できます。
+### 要素インスペクター {#element-inspector}
+
+要素インスペクターを使用すると、要素階層を視覚化し、属性をコピーし、要素を対象にして XML を使用したインタラクションステップを生成できます。
+
+この機能を使用するには、テストレコーダーに移動してデバイスを起動し、{{< ui >}}Element Inspector{{< /ui >}} ボタンをクリックします。要素インスペクターを使用して、次のことを行います。
+
+- **要素ツリーを視覚化する**: アプリケーション内の要素の完全な階層を表示し、明確で構造化された概要を確認します。
+- **属性をコピーする**: 要素名や XPATH 値などの属性をインスペクターから直接コピーします。
+- **要素を対象にする**: 要素ツリー内で要素を選択し、_タップ_ や _スクロール_ などのステップを生成します。
+
+{{< img src="mobile_app_testing/element_inspector_3.mp4" alt="モバイルアプリテストにおける要素インスペクターを示す動画" style="width:60%; height:300px;" video="true" >}}
+
+### アサーション {#assertion}
+
+アサーションを使用すると、テストフローの特定のセクション内に表示される（または表示されない）コンテンツを検証できます。
 
 
 {{< img src="mobile_app_testing/assertions.png" alt="モバイルテストにおけるアサーションのオプション" style="width:60%;" >}}
@@ -62,285 +79,285 @@ Element Inspector を使うと、要素階層を可視化したり、属性を�
 ステップを作成するには、アサーションタイプを選択します。
 
 {{< tabs >}}
-{{% tab "アクティブ画面で要素をテストする" %}}
+{{% tab "アクティブな画面上の要素をテストする" %}}
 
-#### 要素のコンテンツをテストする
+#### 要素のコンテンツをテストする {#test-an-elements-content}
 
-このアサーションステップを作成すると、モバイルアプリテストでページ要素を選択し、特定の値が含まれているかどうかを確認することができます。
+このアサーションステップを作成すると、モバイルアプリテストでページ要素を選択し、特定の値が含まれているかどうかを確認できます。
 
 {{% /tab %}}
-{{% tab "アクティブ画面コンテンツのテスト" %}}
+{{% tab "アクティブな画面のコンテンツをテストする" %}}
 
-#### テキストがアクティブ画面に存在することをテストする
+#### アクティブな画面上に特定のテキストが存在することを確認する {#test-that-some-text-is-present-on-the-active-screen}
 
-このアサーションステップを作成すると、`Value` フィールドに指定したテキストが、記録中の現在のページに存在することをモバイルアプリテストで確認することができます。
+このアサーションステップを作成すると、モバイルアプリテストで、`Value` フィールドに指定したテキストが現在記録中のページに存在することを確認できます。
 
-#### テキストがアクティブ画面に存在しないことをテストする
+#### アクティブな画面上に特定のテキストが存在しないことを確認する {#test-that-some-text-is-not-present-on-the-active-screen}
 
-このアサーションステップを作成すると、`Value` フィールドに指定したテキストが、記録中の現在のページに**存在しない**ことをモバイルアプリテストで確認することができます。
+このアサーションステップを作成すると、モバイルアプリテストで、`Value` フィールドに指定したテキストが現在記録中のページに **存在しない** ことを確認できます。
 
 {{% /tab %}}
 {{< /tabs >}}
 
-### インタラクション
+### インタラクション {#interaction}
 
-デバイスを操作してステップを自動記録するだけでなく、**Interaction** をクリックして手動でステップを作成することもできます。
+デバイスのアサーションに基づいてステップを自動的に記録するだけでなく、{{< ui >}}Interaction{{< /ui >}} をクリックして手動でステップを作成することもできます。
 
-{{< img src="mobile_app_testing/test_steps/mobile_app_interaction_2.png" alt="インタラクションステップを追加するためのアクションタイプを選択" style="width:60%;" >}}
+{{< img src="mobile_app_testing/test_steps/mobile_app_interaction_2.png" alt="インタラクションステップを追加するアクションタイプの選択" style="width:60%;" >}}
 
-#### ダブルタップ
+#### ダブルタップ {#double-tap}
 
-モバイルアプリケーションのダブルタップで要素を操作すると、ステップが記録されます。
+モバイルアプリケーションで要素をダブルタップして操作すると、ステップが記録されます。
 
-{{< img src="mobile_app_testing/test_steps/double_tap_2.mp4" alt="モバイル テストでダブル タップのステップを記録している様子" style="width:60%" video=true >}}
+{{< img src="mobile_app_testing/test_steps/double_tap_2.mp4" alt="モバイルテストでのダブルタップステップの記録" style="width:60%" video=true >}}
 
-#### デバイスの回転
+#### デバイスを回転 {#rotate-device}
 
-ステップに名前を付け、**Portrait** または **Landscape** モードを選択します。
+ステップに名前を追加し、{{< ui >}}Portrait{{< /ui >}} または {{< ui >}}Landscape{{< /ui >}} モードを選択します。
 
 {{< img src="mobile_app_testing/rotate_device.png" alt="モバイルテストでのデバイス回転ステップの記録" style="width:60%" >}}
 
-#### スクロール
+#### スクロール{#scroll}
 
-モバイルアプリテストでは、操作が必要な要素まで自動的にスクロールします。ほとんどの場合、手動でスクロールステップを追加する必要はありません。スクロールステップを使用するのは、無限スクロールのような追加の操作を発生させる必要がある場合です。
+モバイルアプリテストでは、操作が必要な要素まで自動的にスクロールします。ほとんどの場合、手動でスクロールステップを追加する必要はありません。無限スクロールなど、追加の操作をトリガーする必要がある場合は、スクロールステップを使用します。
 
-モバイルアプリテストで縦横にスクロールさせたいピクセル数を指定します。
+モバイルアプリテストで垂直方向および水平方向にスクロールさせるピクセル数を指定します。
 
-{{< img src="mobile_app_testing/scroll_step.png" alt="モバイルテスト記録のスクロールステップ" style="width:60%;" >}}
+{{< img src="mobile_app_testing/scroll_step.png" alt="モバイルテスト記録でのスクロールステップ" style="width:60%;" >}}
 
-デフォルトでは、**Scroll** ステップは、ページ全体をスクロールします。特定の要素 (例えば、特定の `<div>`) でスクロールする必要がある場合、**Starting Element** をクリックして、モバイルアプリテストでスクロールさせたい要素を選択します。
+デフォルトでは、{{< ui >}}Scroll{{< /ui >}} ステップはページ全体をスクロールします。特定の要素 (特定の `<div>` など) でスクロールする必要がある場合は、{{< ui >}}Starting Element{{< /ui >}} をクリックし、モバイルアプリテストでスクロールさせたい要素を選択します。
 
-#### Scroll to element
+#### 要素までスクロール{#scroll-to-element}
 
-このアクションでは、指定した要素まで横方向または縦方向にスクロールできます。
+このアクションを使用すると、特定の要素まで水平方向または垂直方向にスクロールできます。
 
-{{< img src="mobile_app_testing/test_steps/scroll_to_element_3.mp4" alt="モバイル テストで Scroll to element を記録している様子" style="width:60%" video=true >}}
+{{< img src="mobile_app_testing/test_steps/scroll_to_element_3.mp4" alt="モバイルテストでの要素までのスクロールの記録" style="width:60%" video=true >}}
 
-#### タップ
+#### タップ{#tap}
 
-モバイルアプリケーションのタップで要素を操作すると、ステップが記録されます。
+モバイルアプリケーション上の要素をタップして操作すると、ステップが記録されます。
 
-{{< img src="mobile_app_testing/test_steps/tap_2.mp4" alt="モバイル テストで tap のステップを記録している様子" video=true >}}
+{{< img src="mobile_app_testing/test_steps/tap_2.mp4" alt="モバイルテストでのタップステップの記録" video=true >}}
 
-#### テキストを入力する
+#### テキストを入力{#type-text}
 
-モバイルアプリケーションのテキスト入力フィールドを操作して、名前を追加し、値を設定すると、ステップが記録されます。
+モバイルアプリケーション上のテキスト入力フィールドを操作し、名前を追加して値を設定すると、ステップが記録されます。
 
-{{< img src="mobile_app_testing/test_steps/type_text_2.mp4" alt="モバイル テストで Type Text のステップを記録している様子" video=true >}}
+{{< img src="mobile_app_testing/test_steps/type_text_2.mp4" alt="モバイルテストでのテキスト入力ステップの記録" video=true >}}
 
-手動で追加したステップで利用可能なすべての変数を表示するには、入力フィールドに `{{` と入力します。
+手動で追加したステップで使用可能なすべての変数を表示するには、`{{` を入力フィールドに入力します。
 
-{{< img src="mobile_app_testing/injecting_variable.png" alt="モバイルテストにおける変数を使用するためのテキスト入力ステップ" style="width:25%" >}}
+{{< img src="mobile_app_testing/injecting_variable.png" alt="モバイルテストで変数を使用するためのテキスト入力ステップ" style="width:25%" >}}
 
-自動記録されたステップで変数を使用するには、ステップ名を追加して変数値を指定し、記録中に変数値を入力します。
+自動的に記録されたステップで変数を使用するには、ステップ名を追加し、記録中に入力する変数の値を指定します。
 
-#### 戻るを押す
+#### 戻るを押す{#press-back}
 
-モバイル アプリケーションの下にある **Back** ボタンを操作すると、ステップが記録されます。Android のみで利用できます。
+モバイルアプリケーションの下にある {{< ui >}}Back{{< /ui >}} ボタンを操作すると、ステップが記録されます。Android でのみ利用可能です。
 
-{{< img src="mobile_app_testing/test_steps/press_back_2.mp4" alt="モバイル テストで Press Back のステップを記録している様子" video=true >}}
+{{< img src="mobile_app_testing/test_steps/press_back_2.mp4" alt="モバイルテストで「戻るを押す」ステップを記録する" video=true >}}
 
-#### Extract variable from element
+#### 要素から変数を抽出する{#extract-variable-from-element}
 
-このアクションでは、要素の値を抽出して変数として保存できます。
+このアクションを使用すると、要素の値を抽出して変数として保存できます。
 
-{{< img src="/mobile_app_testing/test_steps/extract_variable_from_element_2.mp4" alt="モバイル テストで要素から変数を抽出する手順を記録している様子" style="width:60%" video=true >}}
+{{< img src="/mobile_app_testing/test_steps/extract_variable_from_element_2.mp4" alt="モバイルテストで要素から変数を抽出する方法の記録" style="width:60%" video=true >}}
 
-#### ディープリンクを開く
+#### ディープリンクを開く{#open-deep-link}
 
-ステップに名前を追加し、ディープリンク URI を入力します。
+ステップに名前を追加し、ディープリンクURIを入力します。
 
-{{< img src="mobile_app_testing/open_deep_link.png" alt="モバイルテストでのディープリンクを開くステップの記録" style="width:60%" >}}
+{{< img src="mobile_app_testing/open_deep_link.png" alt="モバイルテストでの [Open Deep Link](ディープリンクを開く) ステップの記録" style="width:60%" >}}
 
-#### Restart application
+#### アプリケーションを再起動する{#restart-application}
 
-このアクションを使うと、アプリケーションを再起動できます。
-アプリケーションの再インストールは行わず、いったん終了してから再度起動します。
+このアクションを使用すると、アプリケーションを再起動できます。
+このアクションはアプリケーションを再インストールするのではなく、アプリケーションを一度閉じてから再度起動します。
 
-{{< img src="mobile_app_testing/test_steps/restart_application_2.mp4" alt="アプリケーションの再起動手順を記録している様子" style="width:60%" video=true >}}
+{{< img src="mobile_app_testing/test_steps/restart_application_2.mp4" alt="アプリケーションを再起動する方法の記録" style="width:60%" video=true >}}
 
-#### 待機
+#### 待機{#wait}
 
-ページやページ要素の読み込みに 60 秒以上かかることがわかっている場合、最大値 300 秒の待機ステップを追加することができます。
+ページやページ要素の読み込みに 60 秒を超える時間がかかることがわかっている場合は、最大 300 秒の待機ステップを追加できます。
 
-{{< img src="mobile_app_testing/wait_step.png" alt="モバイルテストでの待機ステップの記録" style="width:60%;" >}}
+{{< img src="mobile_app_testing/wait_step.png" alt="モバイルテストでの [Wait](待機) ステップの記録" style="width:60%;" >}}
 
-デフォルトでは、モバイルアプリテストは、ステップまたは次のステップを実行する前に、ページが完全に読み込まれるのを 60 秒のタイムアウトで待ちます。この追加時間は、モバイルアプリのテスト記録の**すべての実行**に体系的に追加されます。
+デフォルトでは、モバイルアプリのテストは、ステップまたは次のステップを実行する前に、60 秒のタイムアウトでページが完全に読み込まれるのを待機します。この追加時間は、モバイルアプリテストの記録の **すべての実行**に追加されます。
 
-#### Toggle Wi-Fi
+#### Wi-Fi の切り替え{#toggle-wi-fi}
 
-このアクションでは、テスト中に Wi-Fi を有効化または無効化し、インターネット接続の有無によるアプリケーションの動作を確認できます。
+このアクションを使用すると、テスト内で Wi-Fi を有効または無効にして、インターネット接続の有無にかかわらずアプリケーションがどのように動作するかを監視できます。
 
-{{< img src="mobile_app_testing/test_steps/toggle_wifi.png" alt="Toggle Wi-Fi のインタラクション ステップ" style="width:60%" >}}
+{{< img src="mobile_app_testing/test_steps/toggle_wifi.png" alt="Wi-Fi の切り替えインタラクションステップ" style="width:60%" >}}
 
-#### HTTP リクエスト
+#### HTTP リクエスト{#http-requests}
 
-モバイル アプリ テストでは、HTTP リクエストの実行、[アサーションの追加](#add-assertions)、[レスポンスからの変数抽出](#extract-a-variable-from-the-response) を行えます。[制限付きネットワーク][8] を使用している場合は、必要な IP アドレス範囲を許可リスト (allowlist) に追加し、Synthetic Monitoring の Mobile テストで HTTP ステップが実行できるようにしてください。
+モバイルアプリテストの一環として、HTTP リクエストの実行、[アサーション](#add-assertions)の追加、[変数の抽出](#extract-a-variable-from-the-response)を行うことができます。[制限付きネットワーク][8]を使用している場合は、Synthetic Monitoring Mobile テストで HTTP ステップを実行できるように、必要な IP アドレス範囲が許可リストに追加されていることを確認してください。
 
-**注**: Synthetic Monitoring の Mobile テストから HTTP ステップをコピーして、Synthetic Monitoring の Browser テストで再利用できます。ただし、Browser テストから Mobile テストへのステップ コピーはサポートされていません。
+**注**: Synthetic Monitoring Mobile テストから HTTP ステップをコピーし、Synthetic Monitoring Browser テストで再利用できます。ただし、ブラウザテストからモバイルテストへのステップのコピーはサポートされていません。
 
-{{< img src="mobile_app_testing/test_steps/http_interaction.png" alt="モバイル アプリ テストのインタラクション (HTTP テストの実行)" style="width:70%;" >}}
+{{< img src="mobile_app_testing/test_steps/http_interaction.png" alt="モバイルアプリテストのインタラクション HTTP テストの実行" style="width:70%;" >}}
 
-HTTP リクエストを定義するには、
+HTTP リクエストを定義するには: 
 
-1. テストしたい URL を入力します。
-2. オプションで、**Advanced Options** を指定します。
-
+1. テストする URL を入力します。
+2. 必要に応じて、以下を指定します{{< ui >}}Advanced Options{{< /ui >}}: 
+   
    {{< tabs >}}
 
    {{% tab "リクエストオプション" %}}
 
-   * **Follow redirects**: このオプションを選択すると、HTTP テストが最大 10 回のリダイレクトを追従します。
-   * **Ignore server certificate error**: SSL 証明書の検証でエラーが発生しても、HTTP テストを継続する場合にこのオプションを選択します。
-   * **Request headers**: HTTP リクエストに追加するヘッダーを定義します。デフォルトのヘッダー (たとえば、`user-agent` ヘッダー) をオーバーライドすることもできます。
-   * **Cookies**: HTTP リクエストに追加するクッキーを定義します。`<COOKIE_NAME1>=<COOKIE_VALUE1>; <COOKIE_NAME2>=<COOKIE_VALUE2>` の形式を使用して複数のクッキーを設定します。
+   * {{< ui >}}Follow redirects{{< /ui >}}: このオプションを選択すると、HTTP テストでリクエストを実行する際に最大 10 回までリダイレクトを追跡できます。
+   * {{< ui >}}Ignore server certificate error{{< /ui >}}: このオプションを選択すると、SSL 証明書の検証時にエラーが発生した場合でも、HTTP テストで接続を継続できます。
+   * {{< ui >}}Request headers{{< /ui >}}: HTTP リクエストに追加するヘッダーを定義します。デフォルトのヘッダー (例: `user-agent` ヘッダー) を上書きすることもできます。
+   * {{< ui >}}Cookies{{< /ui >}}: HTTP リクエストに追加する Cookie を定義します。`<COOKIE_NAME1>=<COOKIE_VALUE1>; <COOKIE_NAME2>=<COOKIE_VALUE2>`の形式を使用して、複数の Cookie を設定します。
 
    {{% /tab %}}
 
    {{% tab "認証" %}}
 
-   * **Client certificate**: クライアント証明書と関連する秘密キーをアップロードして、mTLS を介して認証します。
-   * **HTTP Basic Auth**: HTTP 基本認証資格情報を追加します。
-   * **Digest Auth**: ダイジェスト認証の資格情報を追加します。
-   * **AWS Signature**: AWS Access Key ID と Secret Access Key を追加します。
-   * **NTLM**: NTLM 認証の資格情報を追加します。NTLMv2 と NTLMv1 の両方をサポートします。
-   * **OAuth 2.0**: Grant Type (Client credentials または Resource owner password) を選択します。
+   * {{< ui >}}Client certificate{{< /ui >}}: クライアント証明書と関連する秘密鍵をアップロードして、mTLS 経由で認証します。
+   * {{< ui >}}HTTP Basic Auth{{< /ui >}}: HTTP 基本認証の資格情報を追加します。
+   * {{< ui >}}Digest Auth{{< /ui >}}: ダイジェスト認証の資格情報を追加します。
+   * {{< ui >}}AWS Signature{{< /ui >}}: AWS Access Key ID と Secret Access Key を追加します。
+   * {{< ui >}}NTLM{{< /ui >}}: NTLM 認証の資格情報を追加します。NTLMv2 と NTLMv1 の両方をサポートします。
+   * {{< ui >}}OAuth 2.0{{< /ui >}}: 付与タイプ ({{< ui >}}Client credentials{{< /ui >}} または {{< ui >}}Resource owner password{{< /ui >}}) を選択します。
 
    {{% /tab %}}
 
-   {{% tab "クエリパラメーター" %}}
+   {{% tab "クエリパラメータ" %}}
 
-   * **Encode parameters**: エンコーディングが必要なクエリパラメーターの名前と値を追加します。
+   * {{< ui >}}Encode parameters{{< /ui >}}: エンコードが必要なクエリパラメータの名前と値を追加します。
 
    {{% /tab %}}
 
-   {{% tab "リクエスト本文" %}}
+   {{% tab "リクエストボディ" %}}
 
-   * **Body type**: HTTP リクエストに追加するリクエスト本文のタイプ (`text/plain`、`application/json`、`text/xml`、`text/html`、`application/x-www-form-urlencoded`、`GraphQL`、または `None`) を選択します。
-   * **Request body**: HTTP リクエストの本文を追加します。リクエスト本文のサイズ上限は最大 50 KB です。
+   * {{< ui >}}Body type{{< /ui >}}: HTTP リクエストに追加するリクエストボディのタイプ (`text/plain`、`application/json`、`text/xml`、`text/html`、`application/x-www-form-urlencoded`、`GraphQL`、または `None`) を選択します。
+   * {{< ui >}}Request body{{< /ui >}}: HTTP リクエストボディの内容を追加します。リクエストボディの最大サイズは 50 KB です。
 
    {{% /tab %}}
 
    {{% tab "プロキシ" %}}
 
-   * **Proxy URL**: HTTP リクエストが通過する必要があるプロキシの URL (`http://<YOUR_USER>:<YOUR_PWD>@<YOUR_IP>:<YOUR_PORT>`) を指定します。
-   * **Proxy Header**: プロキシへの HTTP リクエストに含めるヘッダーを追加します。
+   * {{< ui >}}Proxy URL{{< /ui >}}: HTTP リクエストの経由先となるプロキシの URL (`http://<YOUR_USER>:<YOUR_PWD>@<YOUR_IP>:<YOUR_PORT>`) を指定します。
+   * {{< ui >}}Proxy Header{{< /ui >}}: プロキシへの HTTP リクエストに含めるヘッダーを追加します。
 
    {{% /tab %}}
+  
+   {{% tab "プライバシー" %}}
 
-   {{% tab "Privacy" %}}
-
-   * **Do not save response body**: レスポンスの本文が実行時に保存されないようにするには、このオプションを選択します。これは、テスト結果に機密データが表示されないようにするために役立ちますが、障害のトラブルシューティングが困難になる可能性があります。セキュリティに関する完全な推奨事項については、[Synthetic モニタリングデータセキュリティ][1]を参照してください。
+   * {{< ui >}}Do not save response body{{< /ui >}}: 実行時にレスポンスボディが保存されないようにするには、このオプションを選択します。これにより、テスト結果に機密データが表示されないようにできますが、失敗時のトラブルシューティングが困難になる可能性があります。セキュリティに関する推奨事項の詳細については、[Synthetic Monitoring Data Security][1]を参照してください。
 
 [1]: /ja/data_security/synthetics
    {{% /tab %}}
 
    {{< /tabs >}}
    </br>
-3. **Send** をクリックしてリクエストを送信すると、レスポンスのプレビューが表示されます。
+3. {{< ui >}}Send{{< /ui >}}をクリックして、リクエスト構成を試します。レスポンスプレビューが表示されます。
 
-{{< img src="mobile_app_testing/test_steps/http_mobile_request.png" alt="HTTP リクエストを実行" style="width:80%;" >}}
+{{< img src="mobile_app_testing/test_steps/http_mobile_request.png" alt="HTTP リクエストを実行する" style="width:80%;" >}}
 
-##### アサーションの追加
+##### アサーションを追加{#add-assertions}
 
-アサーションは、期待されるテスト結果を定義するものです。**Send** をクリックすると、テストのレスポンスに基づいて `status code`、`response time`、および `header` の `content-type` に関する基本的なアサーションが追加されます。モバイル アプリ テストの HTTP ステップでは、アサーションは任意です。
+アサーションは、期待されるテスト結果を定義します。{{< ui >}}Send{{< /ui >}}をクリックすると、テストレスポンスに基づいて、`status code`、`response time`、および`header` `content-type`に対する基本的なアサーションが追加されます。モバイルアプリテストの HTTP ステップでは、アサーションはオプションです。
 
-| タイプ            | 演算子                                                                                                               | 値の型                                               |
+| タイプ            | 演算子                                                                                                               | 値のタイプ                                               |
 |-----------------|------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------|
-| `body`          | `contains`、`does not contain`、`is`、`is not`、<br> `matches`、`does not match`、<br> [`jsonpath`][11]、[`xpath`][12] | _String_ <br> _[Regex][13]_ <br> _String_, _[Regex][13]_ |
+| `body`          | `contains`、`does not contain`、`is`、`is not`、<br> `matches`、`does not match`、<br> [`jsonpath`][11]、[`xpath`][12] | _文字列_ <br> _[正規表現][13]_ <br> _文字列_、_[正規表現][13]_ |
 | `header`        | `contains`、`does not contain`、`is`、`is not`、<br> `matches`、`does not match`                                       | _文字列_ <br> _[正規表現][13]_                              |
-| `response time` | `is less than`                                                                                                         | 整数 (ms)                                           |
-| `status code`   | `is`、`is not`                                                                                                         | 整数                                                |
+| `response time` | `is less than`                                                                                                         | _整数 (ms)_                                           |
+| `status code`   | `is`、`is not`                                                                                                         | _整数_                                                |
 
-HTTP リクエストでは、`br`、`deflate`、`gzip`、`identity` の `content-encoding` ヘッダーを使用して本文を解凍することが可能です。
+HTTP リクエストでは、次の `content-encoding` ヘッダーを使用してボディを解凍できます: `br`、`deflate`、`gzip`、および `identity`。
 
-- テストがレスポンス本文にアサーションを含まない場合、本文のペイロードはドロップし、Synthetics Worker で設定されたタイムアウト制限内でリクエストに関連するレスポンスタイムを返します。
+- テストにレスポンスボディに対するアサーションが含まれていない場合、ボディのペイロードは破棄され、Synthetics Worker によって設定されたタイムアウト制限内に、そのリクエストのレスポンス時間が返されます。
 
-- テストがレスポンス本文に対するアサーションを含み、タイムアウトの制限に達した場合、`Assertions on the body/response cannot be run beyond this limit` というエラーが表示されます。
+- テストにレスポンスボディに対するアサーションが含まれており、タイムアウト制限に達した場合、`Assertions on the body/response cannot be run beyond this limit` エラーが表示されます。
 
-{{< img src="synthetics/browser_tests/assertions.png" alt="ブラウザテストが成功または失敗するためのアサーションを定義する" style="width:80%;" >}}
+{{< img src="synthetics/browser_tests/assertions.png" alt="ブラウザテストの成功または失敗を判断するアサーションの定義対象" style="width:80%;" >}}
 
-**New Assertion** をクリックするか、応答プレビューを直接クリックすることで、ステップごとに最大 20 個のアサーションを作成できます。
+{{< ui >}}New Assertion{{< /ui >}}をクリックするか、レスポンスプレビューを直接クリックすることで、ステップごとに最大 20 個のアサーションを作成できます。
 
-##### 応答から変数を抽出する
+##### レスポンスから変数を抽出する{#extract-a-variable-from-the-response}
 
-オプションで、応答ヘッダーまたは本文をパースすることにより、HTTP リクエストの応答から変数を抽出します。変数の値は、HTTP リクエストステップが実行されるたびに更新されます。一度作成すると、この変数はブラウザテストの[次のステップ](#use-variables)で使用することができます。
+必要に応じて、HTTP リクエストのレスポンスヘッダーまたはレスポンスボディを解析して、レスポンスから変数を抽出します。変数の値は、HTTP リクエストステップが実行されるたびに更新されます。作成した変数は、ブラウザテストの[以降のステップ](#use-variables)で使用できます。
 
-変数のパースを開始するには、**Extract a variable from response content** をクリックします。
+変数の解析を開始するには、{{< ui >}}Extract a variable from response content{{< /ui >}}をクリックします。
 
-1. **Variable Name** を入力します。変数名に使用できるのは大文字、数字、アンダースコアのみです。また、3 文字以上にする必要があります。
-2. 変数をレスポンスのヘッダーから抽出するか、本文から抽出するか決定します。
+1. **変数名**を入力します。変数名には、英大文字、数字、アンダースコアのみを使用でき、3 文字以上である必要があります。
+2. 変数をレスポンスヘッダーから抽出するか、レスポンスボディから抽出するかを決定します。
 
-   * レスポンスヘッダーから値を抽出する場合は、HTTP リクエストのレスポンスヘッダー全体を変数として使用するか、[`regex`][13] で解析します。
-   * レスポンスボディから値を抽出する場合は、HTTP リクエストの完全なレスポンスボディをそのまま変数の値として利用するか、[`regex`][13]、[`JSONPath`][11]、[`XPath`][12] で解析します。
+   * **レスポンスヘッダー**から値を抽出します: HTTP リクエストの完全なレスポンスヘッダーを変数値として使用するか、[`regex`][13]で解析します。
+   * **レスポンス本文**から値を抽出: HTTP リクエストのレスポンス本文全体を変数の値として使用するか、[`regex`][13]、[`JSONPath`][11]、または [`XPath`][12] で解析します。
 
-{{< img src="synthetics/browser_tests/extracted_variable.png" alt="応答から抽出された変数" style="width:80%;" >}}
+{{< img src="synthetics/browser_tests/extracted_variable.png" alt="レスポンスから抽出された変数" style="width:80%;" >}}
 
 </br>
 
-テストステップの追加構成の詳細については、[モバイルアプリのテストステップの詳細オプション][4]を参照してください。
+テストステップの追加設定の詳細については、[モバイルアプリテストステップの高度なオプション][4]を参照してください。
 
-### サブテスト
+### サブテスト{#subtests}
 
-既存のワークフローを再利用するために、他のモバイルアプリテストの中でモバイルアプリテストを実行し、最大 2 レベルまで入れ子にすることができます。
+モバイルアプリテストを他のモバイルアプリテスト内で実行し、既存のワークフローを最大2レベルのネストまで再利用できます。
 
-既存のモバイルアプリテストをサブテストとして使用するには、**Subtest** をクリックし、ドロップダウンメニューからモバイルアプリテストを選択し、**Add Subtest** をクリックします。
+既存のモバイルアプリテストをサブテストとして使用するには、{{< ui >}}Subtest{{< /ui >}}をクリックし、ドロップダウンメニューからモバイルアプリテストを選択して、{{< ui >}}Add Subtest{{< /ui >}}をクリックします。
 
-{{< img src="mobile_app_testing/example_subtest.png" alt="サブテストとして追加するモバイルテストを選択" style="width:60%" >}}
+{{< img src="mobile_app_testing/example_subtest.png" alt="サブテストとして追加するモバイルテストの選択" style="width:60%" >}}
 
-サブテストにある変数を親テストでオーバーライドするには、親テストレベルで作成された変数が、サブテストに存在する変数と同じ名前であることを確認してください。変数は、常に最初に代入された値を使用します。
+親テストでサブテストの変数を上書きするには、親テストレベルで作成された変数が、サブテストに存在する変数と同じ名前であることを確認してください。変数は常に、最初に割り当てられた値を使用します。
 
 サブテストの高度なオプションの詳細については、[モバイルアプリテストステップの高度なオプション][5]を参照してください。
 
-サブテストを独立して実行することに意味がない場合は、一時停止することができます。このテストは親テストの一部として引き続き呼び出され、個別には実行されません。詳しくは、[ブラウザのテストジャーニーをテストスイート全体で再利用する][6]を参照ください。
+サブテストを独立して実行することに意味がない場合は、一時停止することができます。テストは引き続き親テストの一部として呼び出されますが、個別には実行されません。詳細については、[テストスイート全体でのブラウザテストジャーニーの再利用][6]を参照してください。
 
-#### ステップ プレビュー
+#### ステップのプレビュー {#step-preview}
 
-モバイル テストにサブテストを追加するときは、**steps** ドロップダウンをクリックすると、サブテスト内の各ステップのプレビューを確認できます。
+モバイルテストにサブテストを追加する際、{{< ui >}}steps{{< /ui >}}ドロップダウンをクリックすると、サブテスト内の各ステップのプレビューが表示されます: 
 
-{{< img src="mobile_app_testing/test_steps/subtest_mobile_preview_steps.png" alt="サブテストを追加し、既存のサブテストを選択するか steps から抽出する" style="width:60%" >}}
+{{< img src="mobile_app_testing/test_steps/subtest_mobile_preview_steps.png" alt="サブテストの追加と、既存のサブテストの選択またはステップからの抽出" style="width:60%" >}}
 
-サブテストをモバイル テストに追加した後は、サブテストをクリックすると、サブテスト内の各ステップのプレビューをもう一度表示できます。
+モバイルテストにサブテストを追加した後、そのサブテストをクリックすると、サブテスト内の各ステップの別のプレビューが表示されます: 
 
-{{< img src="mobile_app_testing/test_steps/subtest_preview_steps_click.png" alt="サブテストを選択するとステップのプレビューが表示される" style="width:60%" >}}
+{{< img src="mobile_app_testing/test_steps/subtest_preview_steps_click.png" alt="サブテストの選択時に表示されるステップのプレビュー" style="width:60%" >}}
 
-## 変数
+## 変数 {#variables}
 
 {{% synthetics-variables %}}
 
-**注**: サブテストを別のテストにインポートすると、サブテスト内で定義された変数はメイン テストに引き継がれます。
-これらの変数を上書きするには、親テスト側で、サブテスト内の変数と同じ名前の変数を作成してください。
+**注**: サブテストを別のテストにインポートすると、サブテストで定義された変数はすべてメインテストに継承されます。
+これらの変数を上書きするには、サブテスト内の変数と同じ名前の変数を親テストで作成します。
 
-### グローバル変数を使用する
+### グローバル変数の使用 {#use-global-variables}
 
-モバイル アプリ テストの詳細画面では、**Advanced Options** で [**Settings** で定義したグローバル変数][4] を使用できるほか、記録中にローカル変数を定義することもできます。利用可能な変数の一覧を確認するには、該当フィールドに `{{` と入力します。
+[{{< ui >}}Settings{{< /ui >}}で定義されたグローバル変数][4]は、モバイルアプリテストの詳細の{{< ui >}}Advanced Options{{< /ui >}}や、ローカル変数を定義するためのテスト記録で使用できます。利用可能な変数の一覧を表示するには、目的のフィールドに`{{`と入力します。
 
-記録を開始する前に、ユーザー ジャーニーで使用する変数をあらかじめ定義しておいてください。
+記録を開始する前に、ユーザーのジャーニーで使用する変数を必ず定義してください。
 
-記録中に、利用可能な変数をテスト ステップへ直接挿入できます。
+記録中に、利用可能な変数をテストステップに直接挿入できます。
 
-## ステップ順序の管理
+## ステップの順序の管理 {#manage-step-order}
 
-個々のステップをドラッグアンドドロップして新しいステップを手動で並べ替える代わりに、記録の特定の段階でテストステップにカーソルをセットし、追加のステップを挿入することができます。
+個々のステップをドラッグ＆ドロップして手動で並べ替える代わりに、記録中の特定の段階でテストステップにカーソルを設定し、追加のステップを挿入できます。
 
-1. 記録済みの 2 つのテスト ステップの間にカーソルを合わせ、**Add Steps here** をクリックします。テスト ステップの上に青い線が表示されます。
-2. [テストステップ](#automatically-recorded-steps)を追加記録するか、[ステップを手動で](#manually-added-steps)追加します。
-3. テスト ステップの上に追加ステップを挿入し終えたら、**Clear** をクリックして終了します。
+1. 記録された 2 つのテストステップの間にカーソルを合わせ、{{< ui >}}Add Steps here{{< /ui >}}をクリックします。テストステップの上に青い線が表示されます。
+2. 追加の[テストステップ](#automatically-recorded-steps)を記録するか、[手動でステップ](#manually-added-steps)を追加します。
+3. テストステップの上へのステップの追加が完了したら、{{< ui >}}Clear{{< /ui >}}をクリックして終了します。
 
-{{< img src="mobile_app_testing/test_steps/manage_step_order_2.mp4" alt="テスト ステップにカーソルを合わせ、当該ステップの前に追加ステップを挿入する" video=true >}}
+{{< img src="mobile_app_testing/test_steps/manage_step_order_2.mp4" alt="テストステップへのカーソル設定による、そのステップの前へのステップの追加" video=true >}}
 
-## 記録を編集する
+## レコーディングの編集 {#edit-a-recording}
 
-保存したモバイル レコーディングを編集する手順は次のとおりです。
+保存済みのモバイルレコーディングを編集するには、次の操作を行います: 
 
-- [Synthetic Monitoring > Tests.][7] に移動します。
-- 保存済みのモバイル テストをクリックします。
-- 左側パネルのビデオ アイコンをクリックし、続けて "edit recording" をクリックします。
-- 削除または再生する複数のステップまたは単一のステップを選択し、**Save &amp; Quit** をクリックします。
+- [Synthetic Monitoring > Tests.][7]に移動します。
+- 以前に保存したモバイルテストをクリックします。
+- 左側のパネルにあるビデオアイコンをクリックし、[edit recording](レコーディングを編集)をクリックします。
+- 削除またはリプレイするステップを1つまたは複数選択し、{{< ui >}}Save & Quit{{< /ui >}}をクリックします。
 
-{{< img src="mobile_app_testing/test_steps/edit_recording_2.png" alt="モバイル レコーディングを編集し、複数選択機能を使用している様子" width="70%" >}}
+{{< img src="mobile_app_testing/test_steps/edit_recording_2.png" alt="モバイルレコーディングの編集と複数選択機能の使用" width="70%" >}}
 
-## 参考資料
+## 詳細情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -355,3 +372,4 @@ HTTP リクエストでは、`br`、`deflate`、`gzip`、`identity` の `content
 [11]: https://restfulapi.net/json-jsonpath/
 [12]: https://www.w3schools.com/xml/xpath_syntax.asp
 [13]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions
+[14]: https://developer.apple.com/documentation/safari-developer-tools/enabling-inspecting-content-in-your-apps

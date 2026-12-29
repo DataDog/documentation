@@ -11,6 +11,9 @@ further_reading:
 - link: "/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/template_evaluations"
   tag: "Documentation"
   text: "LLM-as-a-Judge Evaluator Templates"
+- link: "https://www.datadoghq.com/blog/audio-image-evaluators/"
+  tag: "Blog"
+  text: "Evaluate voice and image agent quality with Datadog"
 ---
 
 A custom LLM-as-a-judge evaluator can send the images and audio attached to your spans to the LLM judge, along with the text of the prompt. Use image and audio evaluators to evaluate voice agents and agents that process images. For example, you can check whether a transcription matches the spoken input, whether generated speech is clear, or whether an image contains explicit content.

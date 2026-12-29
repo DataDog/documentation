@@ -227,7 +227,7 @@ In addition to the [Prompt Management prerequisites][11], your role needs:
 | Action | Required permission |
 |--------|---------------------|
 | Set up an A/B test from a prompt | Product Analytics Experiments Write |
-| Start a Guarded Rollout | LLM Observability Write and Feature Flags Environment Config Read |
+| Start a Guarded Rollout | LLM Observability Write and Feature Flag Environment Read |
 | Pause or resume a Guarded Rollout | Feature Flags Config Write |
 | Stop a Guarded Rollout | LLM Observability Read and Write |
 

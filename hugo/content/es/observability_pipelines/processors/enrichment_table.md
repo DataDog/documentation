@@ -184,13 +184,12 @@ Para este ejemplo, ingrese `Splunk HEC token (secret)` como el nombre de la colu
 
 ```
 {
-  "message": "this is a test"
+  "message": "this is a test",
   "token_value": "hec_token_one"
 }
-
 ```
 
-Puede filtrar y enrutar los registros según `token_value: hec_token_one`.
+Puede filtrar y enrutar registros según `token_value: hec_token_one`.
 
 ## Métricas de salud {#health-metrics}
 

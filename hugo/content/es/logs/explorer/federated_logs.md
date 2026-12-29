@@ -16,16 +16,16 @@ Federated Logs está en vista previa. Utilice este formulario para enviar su sol
 
 ## Descripción general {#overview}
 
-Federated Logs le permite buscar registros almacenados en su propia plataforma de datos, como Databricks, desde [Log Explorer][1], sin ingerirlos en Datadog. Datadog traduce su consulta de Log Explorer al lenguaje de consulta de la fuente y la ejecuta en su tabla. Los datos permanecen en su plataforma de datos.
+Federated Logs le permite buscar registros almacenados en su propia plataforma de datos, como Databricks o ClickHouse, desde [Log Explorer][1], sin ingerirlos en Datadog. Datadog traduce su consulta de Log Explorer al lenguaje de consulta de la fuente y la ejecuta en su tabla. Los datos permanecen en su plataforma de datos.
 
-Utilice Federated Logs para investigar registros que mantiene en su plataforma de datos, como los registros conservados para fines de cumplimiento o análisis.
+Utilice Federated Logs para investigar registros que conserva en su plataforma de datos, como registros conservados por motivos de cumplimiento normativo o análisis.
 
-Con una fuente externa, usted puede:
+Con una fuente externa, puede:
 
 - Buscar y filtrar registros con la [sintaxis de búsqueda de Log Explorer][2].
-- Ver resultados en la vista de lista y en un histograma de línea de tiempo agrupado por estado.
-- Abrir un registro en el panel lateral y compartir un enlace al mismo.
-- Agregar o eliminar columnas y exportar resultados a CSV.
+- Ver resultados en la vista de lista y en un histograma de la línea de tiempo agrupado por estado.
+- Abrir un registro en el panel lateral y compartir un enlace al registro.
+- Agregar o eliminar columnas, y exportar resultados a CSV.
 
 ## Requisitos previos {#prerequisites}
 
@@ -36,7 +36,7 @@ Con una fuente externa, usted puede:
 ## Buscar registros federados {#search-federated-logs}
 
 1. Vaya a [Log Explorer][1].
-2. Haga clic en el menú desplegable de fuente de datos junto a la barra de búsqueda, que está configurado en {{< ui >}}Indexes{{< /ui >}} de forma predeterminada.
+2. Haga clic en el menú desplegable de la fuente de datos junto a la barra de búsqueda, que está configurado en {{< ui >}}Indexes{{< /ui >}} de forma predeterminada.
 3. En {{< ui >}}External Sources{{< /ui >}}, seleccione su tipo de fuente y, a continuación, seleccione una fuente externa.
 4. Seleccione un intervalo de tiempo e ingrese una consulta, como `service:web status:error`.
 
@@ -59,7 +59,6 @@ Para buscar en una columna de su tabla, anteponga `@` a su nombre. Un término `
 
 - La búsqueda de texto completo, las consultas CIDR y los filtros en campos JSON o STRUCT anidados no son compatibles.
 - Los comodines y rangos en etiquetas no son compatibles.
-- Las columnas que no están asignadas a un campo de Datadog no se muestran como atributos en el panel lateral.
 - Las vistas de análisis, como la agrupación y las series temporales, no están disponibles.
 
 ## Lecturas adicionales {#further-reading}

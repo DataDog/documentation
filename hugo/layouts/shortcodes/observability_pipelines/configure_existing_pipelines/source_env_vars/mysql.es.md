@@ -1,0 +1,3 @@
+- Cadena de conexión URI:
+    - El URI que contiene los parámetros necesarios, como el motor de base de datos, el servidor, el puerto y las credenciales, para conectarse a una base de datos.
+    - La variable de entorno predeterminada es `DD_OP_SOURCE_DATABASE_CONNECTION_STRING`.

@@ -43,6 +43,7 @@ SCA is configured by setting the `-Ddd.appsec.sca.enabled` flag or the `DD_APPSE
 - PHP
 - Node.js
 - Python
+- Rust
 
 This topic explains how to set up SCA using a Java example.
 

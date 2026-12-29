@@ -25,7 +25,7 @@ further_reading:
 
 Each investigation uses [AI Credits][10]. This includes investigations that Error Tracking monitors start automatically. To control usage, admins can set [AI Credit limits][11]. To stop investigations, see [Disable Bits Investigation][12].
 
-To list all investigations triggered from Error Tracking, open [Bits AI Activity][9] and filter on `source:error-tracking-issue`.
+To list investigations triggered from Error Tracking, open [{{< ui >}}Autonomous Ops{{< /ui >}} > {{< ui >}}Runs{{< /ui >}}][9]. Filter on {{< ui >}}Source{{< /ui >}}: {{< ui >}}Error Tracking Issue{{< /ui >}}.
 
 ## Prerequisites
 

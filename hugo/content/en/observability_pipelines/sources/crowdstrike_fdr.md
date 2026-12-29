@@ -13,6 +13,9 @@ further_reading:
 - link: "/observability_pipelines/sources/amazon_s3/"
   tag: "Documentation"
   text: "Amazon S3 source"
+- link: "https://www.datadoghq.com/blog/observability-pipelines-crowdstrike-fdr/"
+  tag: "Blog"
+  text: "Route relevant CrowdStrike FDR data to your SIEM with Datadog Observability Pipelines"
 ---
 
 {{< product-availability >}}

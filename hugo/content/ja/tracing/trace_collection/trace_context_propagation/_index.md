@@ -8,69 +8,68 @@ aliases:
 - /ja/tracing/trace_collection/trace_context_propagation/php
 - /ja/tracing/trace_collection/trace_context_propagation/python
 - /ja/tracing/trace_collection/trace_context_propagation/ruby
-description: Datadog、B3、W3C Trace Context のヘッダーを抽出・挿入し、分散型トレーシングのコンテキストを伝搬させます。
+description: Datadog、B3、および W3C Trace Context ヘッダーを抽出して挿入し、分散トレースのコンテキストを伝播します。
 further_reading:
 - link: tracing/glossary/
-  tag: よくあるご質問
-  text: APM の用語を理解する
+  tag: ドキュメント
+  text: APM(アプリケーションパフォーマンス監視) の用語を理解する
 - link: https://www.datadoghq.com/blog/monitor-otel-with-w3c-trace-context/
   tag: ブログ
-  text: W3C Trace Context に対応した OpenTelemetry インスツルメンテーションされたアプリのモニタリング
+  text: W3C Trace Context に対応し、OpenTelemetry で計装されたアプリを監視する
 - link: /opentelemetry/guide/otel_api_tracing_interoperability
-  tag: よくあるご質問
-  text: OpenTelemetry API と Datadog でインスツルメントされたトレースの相互運用性
-title: トレースコンテキスト伝搬
+  tag: ドキュメント
+  text: OpenTelemetry API と Datadog で計装されたトレースの相互運用性
+title: トレースコンテキストの伝播
 type: multi-code-lang
 ---
-トレースコンテキスト伝搬とは、分散アプリケーション内のコンポーネント間で、トレース ID、スパン ID、およびサンプリング決定などのトレース情報を渡すメカニズムです。これにより、リクエスト内のすべてのトレース (および追加のテレメトリ) を関連付けることができます。自動インスツルメンテーションが有効になっている場合、トレースコンテキスト伝搬は Datadog SDK によって自動的に処理されます。
+トレース ID、スパン ID、サンプリング決定などのトレーシング情報を、分散アプリケーションのある部分から別の部分へ渡す仕組みです。これにより、リクエスト内のすべてのトレース（および追加のテレメトリ）を関連付けることができます。自動インスツルメンテーションが有効な場合、トレースコンテキストの伝播は Datadog SDK によって自動的に処理されます。
 
-デフォルトでは、Datadog SDK は以下の形式を用いて分散トレーシングヘッダーの抽出と注入を行います:
+デフォルトでは、Datadog SDK は以下の形式を使用して分散トレーシングヘッダーを抽出して挿入します。
 
-- [Datadog][1] (ヘッダーを抽出する際はこちらが優先されます)
+- [Datadog][1] (ヘッダーの抽出時に優先されます)
 - [W3C Trace Context][2]
 - [Baggage][10]
 
-このデフォルト設定により、以前の Datadog SDK バージョンや製品との互換性を最大限に保ちつつ、OpenTelemetry のような他の分散トレーシングシステムとの相互運用も可能になります。
+このデフォルト設定では、古い Datadog SDK のバージョンや製品との互換性を最大限に保ちながら、OpenTelemetry などの他の分散トレーシングシステムとの相互運用が可能になります。
 
-## トレースコンテキスト伝搬をカスタマイズする {#customize-trace-context-propagation}
+## トレースコンテキストの伝播をカスタマイズする {#customize-trace-context-propagation}
 
-以下のようなケースでは、トレースコンテキスト伝搬の設定をカスタマイズする必要があるかもしれません:
+アプリケーションが以下のいずれかに該当する場合は、トレースコンテキストの伝播設定のカスタマイズが必要になることがあります。
 
-- サポートされている別の形式で分散トレーシング情報をやりとりしている
-- 分散トレーシングヘッダーを抽出または注入しないようにしたい
+- サポートされている別の形式で分散トレーシング情報をやり取りする
+- 分散トレーシングヘッダーの抽出または挿入を防止する必要がある
 
-分散トレーシングヘッダーの読み取りおよび書き込み形式を構成するには、以下の環境変数を使用してください。言語別の設定値については、[言語サポート][6] セクションを参照してください。
+以下の環境変数を使用して、分散トレーシングヘッダーの読み取りおよび書き込み形式を設定します。言語固有の設定値については、[言語サポート][6]セクションを参照します。
 
 `DD_TRACE_PROPAGATION_STYLE`
-: 抽出および注入のためのトレースコンテキスト伝搬形式を、カンマ区切りのリストで指定します。抽出または注入の設定によって上書きされる場合があります。<br>
+: 抽出と挿入に使用するトレースコンテキストの伝播形式を、カンマ区切りのリストで指定します。抽出または挿入に固有の設定によって上書きされる場合があります。<br>
 **デフォルト**: `datadog,tracecontext,baggage` <br>
-**注**: 複数のトレースコンテキスト形式がある場合、抽出は指定された順序に従います (たとえば、`datadog,tracecontext` は最初に Datadog ヘッダーをチェックします)。最初の有効なコンテキストがトレースを継続し、追加の有効なコンテキストはスパンリンクになります。`baggage` が含まれている場合、既存のコンテキストに [Baggage](#baggage) として追加されます。
+**注:**: 複数のトレースコンテキスト形式がある場合、指定された順序で抽出します(例: `datadog,tracecontext` は Datadog ヘッダーを最初に確認します)。最初の有効なコンテキストがトレースを継続し、追加の有効なコンテキストはスパンリンクになります。`baggage` が含まれる場合、既存のコンテキストに [baggage](#baggage) として追加されます。
 
 `OTEL_PROPAGATORS`
-: 抽出と注入の両方におけるトレースコンテキスト伝搬形式を指定します (カンマ区切りのリスト)。最も低い優先度です。他の Datadog トレースコンテキスト伝搬環境変数が設定されている場合は無視されます。<br>
-**注**: この設定は、アプリケーションを OpenTelemetry SDK から Datadog SDK に移行する場合にのみ使用してください。この設定やその他の OpenTelemetry 環境変数に関する詳細は、[Datadog SDK を使用した OpenTelemetry 環境変数の利用][9] を参照してください。
+: 抽出と挿入の両方に使用するトレースコンテキストの伝播形式を指定します(カンマ区切りのリスト)。優先順位は最も低く、他の Datadog トレースコンテキスト伝播環境変数が設定されている場合は無視されます。<br>
+**注:**: この設定は、アプリケーションを OpenTelemetry SDK から Datadog SDK に移行する場合にのみ使用します。この設定やその他の OpenTelemetry 環境変数の詳細については、[Using OpenTelemetry Environment Variables with Datadog SDKs][9] を参照します。
 
 `DD_TRACE_PROPAGATION_BEHAVIOR_EXTRACT`
-: サービスレベルで、受信した分散トレースヘッダーをどのように処理するかを指定します。指定可能な値は次のとおりです。<br>
-`continue`: 受信した分散トレースヘッダーが有効なトレースコンテキストを表している場合、SDK は分散トレースを継続します。<br>
-`restart`: SDK は常に新しいトレースを開始します。受信した分散トレースヘッダーが有効なトレースコンテキストを表している場合、そのトレースコンテキストはサービスエントリスパンのスパンリンクとして表現されます (`continue` 設定の親スパンとは異なります)。<br>
-`ignore`: SDK は常に新しいトレースを開始し、受信したすべての分散トレースヘッダーは無視されます。<br>
+: サービスレベルで受信した分散トレーシングヘッダーをどのように処理するかを指定します。指定可能な値は以下のとおりです: <br>
+`continue`: 受信した分散トレーシングヘッダーが有効なトレースコンテキストを表している場合、SDK は分散トレースを継続します。<br>
+`restart`: SDK は常に新しいトレースを開始します。受信した分散トレーシングヘッダーが有効なトレースコンテキストを表している場合、そのトレースコンテキストはサービスエントリースパン上のスパンリンクとして表現されます(`continue` 設定で親スパンとして扱われる場合とは異なります)。<br>
+`ignore`: SDK は常に新しいトレースを開始し、受信したすべての分散トレーシングヘッダーを無視します。<br>
 **デフォルト**: `continue` <br>
-**注**: これは、.NET、Node.js、Python、および Java ライブラリでのみ実装されています。
 
-### 高度な構成 {#advanced-configuration}
+### 高度な設定 {#advanced-configuration}
 
-ほとんどのサービスは、同じ形式を使用してトレースコンテキストヘッダーを送受信します。ただし、サービスが 1 つの形式でトレースコンテキストヘッダーを受け取り、別の形式で送信する必要がある場合は、以下の設定を使用してください。
+ほとんどのサービスは、同じ形式を使用してトレースコンテキストヘッダーを送受信します。ただし、サービスがトレースコンテキストヘッダーをある形式で受け取り、別の形式で送信する必要がある場合は、次の設定を使用します:
 
 `DD_TRACE_PROPAGATION_STYLE_EXTRACT`
-: 抽出のみを対象としたトレースコンテキスト伝搬形式を、カンマ区切りのリストで指定します。抽出プロパゲーターを設定するための最も高い優先順位です。
+: 抽出専用のトレースコンテキスト伝播形式をカンマ区切りのリストで指定します。抽出プロパゲーターを設定するための最も優先度の高い設定です。
 
 `DD_TRACE_PROPAGATION_STYLE_INJECT`
-: 注入のみを対象としたトレースコンテキスト伝搬形式を、カンマ区切りのリストで指定します。注入プロパゲーターを設定するための最も高い優先順位です。
+: 挿入専用のトレースコンテキスト伝播形式をカンマ区切りのリストで指定します。挿入プロパゲーターを設定する際の優先順位が最も高い設定です。
 
-## 対応している形式 {#supported-formats}
+## サポートされている形式 {#supported-formats}
 
-Datadog SDK は、以下のトレースコンテキスト形式をサポートしています:
+Datadog SDK は、以下のトレースコンテキスト形式をサポートしています。
 
 | 形式                 | 設定値        |
 |------------------------|----------------------------|
@@ -89,9 +88,9 @@ Datadog SDK は、以下のトレースコンテキスト形式をサポート�
 
 {{% tab "Java" %}}
 
-### 対応している形式 {#supported-formats-1}
+### サポートされている形式 {#supported-formats-1}
 
-Datadog Java SDK は、以下のトレースコンテキスト形式をサポートしています (非推奨の設定値も含む):
+Datadog Java SDK は、非推奨の設定値を含め、以下のトレースコンテキスト形式をサポートしています。
 
 | 形式                 | 設定値 |
 |------------------------|---------------------|
@@ -100,14 +99,16 @@ Datadog Java SDK は、以下のトレースコンテキスト形式をサポー
 | [B3 Single][3]         | `b3 single header`  |
 |                        | `b3single`          |
 | [B3 Multi][4]          | `b3multi`           |
-|                        | `b3` (非推奨)   |
+|                        | `b3`(非推奨)   |
 | [Baggage][7]          | `baggage`           |
-| [AWS X-Ray][5]         | `xray`              |
+| [AWS X-Ray][5]         | `xray`<sup>*</sup>  |
 | [None][6]              | `none`              |
 
-### 追加の構成 {#additional-configuration}
+<sup>*</sup> **注**: Java SDK は、SDK が挿入する形式を使用している場合にのみ、`X-Amzn-Trace-Id` ヘッダーを抽出します。その形式では、`Root` トレース ID のタイムスタンプの後に 8 個のゼロがあり、その後に Datadog トレース ID が続きます(例: `Root=1-5759e988-00000000e1be46a994272793`)。SDK は、Application Load Balancer がリクエストに追加する `Root` 値など、AWS サービスが生成するトレース ID を無視します。AWS が生成したヘッダーをスパンタグとして保存するには、[`DD_TRACE_HEADER_TAGS`][8] に `X-Amzn-Trace-Id` を追加します。そのタグは、AWS トレースと Datadog トレースを関連付けません。
 
-環境変数での設定に加えて、システムプロパティを使ってプロパゲーターを更新することもできます:
+### 追加設定 {#additional-configuration}
+
+環境変数の設定に加え、システムプロパティの設定を使用してプロパゲーターを更新することもできます:
 - `-Ddd.trace.propagation.style=datadog,b3multi`
 - `-Dotel.propagators=datadog,b3multi`
 - `-Ddd.trace.propagation.style.inject=datadog,b3multi`
@@ -120,14 +121,15 @@ Datadog Java SDK は、以下のトレースコンテキスト形式をサポー
 [5]: https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html#xray-concepts-tracingheader
 [6]: #none-format
 [7]: https://www.w3.org/TR/baggage/
+[8]: /ja/tracing/configure_data_security/#collect-headers
 
 {{% /tab %}}
 
 {{% tab "Python" %}}
 
-### 対応している形式 {#supported-formats-2}
+### サポートされている形式 {#supported-formats-2}
 
-Datadog Python SDK は、以下のトレースコンテキスト形式をサポートしています (非推奨の設定値も含む):
+Datadog Python SDK は、非推奨の設定値を含め、以下のトレースコンテキスト形式をサポートしています:
 
 | 形式                 | 設定値             |
 |------------------------|---------------------------------|
@@ -137,7 +139,7 @@ Datadog Python SDK は、以下のトレースコンテキスト形式をサポ�
 | [B3 Single][3]         | `b3`                            |
 |                        | `b3 single header` (v3.0 で削除) |
 | [B3 Multi][4]          | `b3multi`                       |
-| [None][5] | `none`                          |
+| [None][5]              | `none`                          |
 
 [1]: #datadog-format
 [2]: https://www.w3.org/TR/trace-context/
@@ -150,9 +152,9 @@ Datadog Python SDK は、以下のトレースコンテキスト形式をサポ�
 
 {{% tab "Ruby" %}}
 
-### 対応している形式 {#supported-formats-3}
+### サポートされている形式 {#supported-formats-3}
 
-Datadog Ruby SDK は、以下のトレースコンテキスト形式をサポートしています (非推奨の設定値も含む):
+Datadog Ruby SDK は、非推奨の設定値を含め、以下のトレースコンテキスト形式をサポートしています: 
 
 | 形式                 | 設定値 |
 |------------------------|---------------------|
@@ -161,11 +163,11 @@ Datadog Ruby SDK は、以下のトレースコンテキスト形式をサポー
 | [Baggage][6]          | `baggage`           |
 | [B3 Single][3]         | `b3`                |
 | [B3 Multi][4]          | `b3multi`           |
-| [None][5] | `none`              |
+| [None][5]              | `none`              |
 
-### 追加の構成 {#additional-configuration-1}
+### 追加設定 {#additional-configuration-1}
 
-環境変数の設定に加えて、`Datadog.configure` を使用してコード内でプロパゲーターを更新することもできます:
+環境変数による設定に加え、`Datadog.configure` を使用してコード内でプロパゲーターを更新することもできます: 
 
 ```ruby
 Datadog.configure do |c|
@@ -188,9 +190,9 @@ end
 
 {{% tab "Go" %}}
 
-### 対応している形式 {#supported-formats-4}
+### サポートされている形式 {#supported-formats-4}
 
-Datadog Go SDK は、以下のトレースコンテキスト形式をサポートしています (非推奨の設定値も含む):
+Datadog Go SDK は、非推奨の設定値を含め、以下のトレースコンテキスト形式をサポートしています: 
 
 | 形式                 | 設定値 |
 |------------------------|---------------------|
@@ -200,7 +202,7 @@ Datadog Go SDK は、以下のトレースコンテキスト形式をサポー�
 | [B3 Single][3]         | `B3 single header`  |
 | [B3 Multi][4]          | `b3multi`           |
 |                        | `b3` (非推奨)   |
-| [None][5] | `none`              |
+| [None][5]              | `none`              |
 
 [1]: #datadog-format
 [2]: https://www.w3.org/TR/trace-context/
@@ -213,9 +215,9 @@ Datadog Go SDK は、以下のトレースコンテキスト形式をサポー�
 
 {{% tab "Node.js" %}}
 
-### 対応している形式 {#supported-formats-5}
+### サポートされている形式 {#supported-formats-5}
 
-Datadog Node.js SDK は、以下のトレースコンテキスト形式をサポートしています (非推奨の設定値も含む):
+Datadog Node.js SDK は、非推奨の設定値を含め、以下のトレースコンテキスト形式をサポートしています: 
 
 | 形式                 | 設定値 |
 |------------------------|---------------------|
@@ -224,8 +226,8 @@ Datadog Node.js SDK は、以下のトレースコンテキスト形式をサポ
 | [Baggage][6]          | `baggage`           |
 | [B3 Single][3]         | `B3 single header`  |
 | [B3 Multi][4]          | `b3multi`           |
-|                        | `B3` (非推奨) |
-| [None][5] | `none`              |
+|                        | `B3` (非推奨)   |
+| [None][5]              | `none`              |
 
 [1]: #datadog-format
 [2]: https://www.w3.org/TR/trace-context/
@@ -238,9 +240,9 @@ Datadog Node.js SDK は、以下のトレースコンテキスト形式をサポ
 
 {{% tab "PHP" %}}
 
-### 対応している形式 {#supported-formats-6}
+### サポートされている形式 {#supported-formats-6}
 
-Datadog PHP SDK は、以下のトレースコンテキスト形式をサポートしています (非推奨の設定値も含む):
+Datadog PHP SDK は、非推奨の設定値を含め、以下のトレースコンテキスト形式をサポートしています: 
 
 | 形式                 | 設定値 |
 |------------------------|---------------------|
@@ -249,16 +251,16 @@ Datadog PHP SDK は、以下のトレースコンテキスト形式をサポー�
 | [Baggage][6]          | `baggage`           |
 | [B3 Single][3]         | `B3 single header`  |
 | [B3 Multi][4]          | `b3multi`           |
-|                        | `B3` (非推奨) |
-| [None][5] | `none`              |
+|                        | `B3` (非推奨)   |
+| [None][5]              | `none`              |
 
-### さまざまな使用例 {#additional-use-cases}
+### その他のユースケース {#additional-use-cases}
 
-以下のユースケースは、Datadog PHP SDK 特有のものです:
+以下のユースケースは、Datadog PHP SDK 固有のものです: 
 
-{{% collapse-content title="PHP スクリプト起動時の分散トレーシング" level="h4" %}}
+{{% collapse-content title="PHP スクリプト起動時の分散トレース" level="h4" %}}
 
-新しい PHP スクリプトが起動されると、Datadog SDK は分散トレーシング用の Datadog ヘッダーが存在するかどうかを自動的にチェックします。
+新しい PHP スクリプトが起動すると、Datadog SDK は分散トレース用の Datadog ヘッダーが存在するかどうかを自動的に確認します: 
 - `x-datadog-trace-id` (環境変数: `HTTP_X_DATADOG_TRACE_ID`)
 - `x-datadog-parent-id` (環境変数: `HTTP_X_DATADOG_PARENT_ID`)
 - `x-datadog-origin` (環境変数: `HTTP_X_DATADOG_ORIGIN`)
@@ -266,9 +268,9 @@ Datadog PHP SDK は、以下のトレースコンテキスト形式をサポー�
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="分散トレーシングコンテキストを手動で設定する" level="h4" %}}
+{{% collapse-content title="分散トレースコンテキストの手動設定" level="h4" %}}
 
-新しいトレースまたは既存のトレースに対して CLI スクリプトでトレーシング情報を手動で設定するには、`DDTrace\set_distributed_tracing_context(string $trace_id, string $parent_id, ?string $origin = null, ?array $tags = null)` 関数を使用してください。
+CLI(コマンドラインインターフェース) スクリプトで新規または既存のトレースのトレース情報を手動で設定するには、`DDTrace\set_distributed_tracing_context(string $trace_id, string $parent_id, ?string $origin = null, ?array $tags = null)` 関数を使用します。
 
 ```php
 <?php
@@ -285,7 +287,7 @@ function processIncomingQueueMessage($message) {
 );
 ```
 
-バージョン **0.87.0** 以降、生ヘッダーが利用可能な場合は、`DDTrace\consume_distributed_tracing_headers(array|callable $headersOrCallback)` 関数を使用してください。**注**: ヘッダー名は小文字にする必要があります。
+バージョン **0.87.0** 以降で、生のヘッダーが利用可能な場合は、`DDTrace\consume_distributed_tracing_headers(array|callable $headersOrCallback)` 関数を使用します。**注**: ヘッダー名は小文字である必要があります。
 
 ```php
 $headers = [
@@ -296,7 +298,7 @@ $headers = [
 \DDTrace\consume_distributed_tracing_headers($headers);
 ```
 
-トレースコンテキストをヘッダーとして直接抽出するには、`DDTrace\generate_distributed_tracing_headers(?array $inject = null): array` 関数を使用してください。
+トレースコンテキストをヘッダーとして直接抽出するには、`DDTrace\generate_distributed_tracing_headers(?array $inject = null): array` 関数を使用します。
 
 ```php
 $headers = DDTrace\generate_distributed_tracing_headers();
@@ -304,13 +306,13 @@ $headers = DDTrace\generate_distributed_tracing_headers();
 // These $headers can also be read back by \DDTrace\consume_distributed_tracing_headers from another process.
 ```
 
-この関数のオプション引数は、注入スタイル名の配列を受け取ります。デフォルトでは、設定された注入スタイルが使用されます。
+この関数のオプション引数は、インジェクションスタイル名の配列を受け付けます。デフォルトでは、設定されたインジェクションスタイルが使用されます。
 
 {{% /collapse-content %}}
 
 {{% collapse-content title="RabbitMQ" level="h4" %}}
 
-PHP SDK は、`php-amqplib/php-amqplib` ライブラリ (バージョン 0.87.0 以上) の自動トレースをサポートしています。ただし、場合によっては分散トレースが途切れることがあります。たとえば、既存のトレースの外で `basic_get` メソッドを使用して分散キューからメッセージを読み取る場合、`basic_get` 呼び出しと、それに対応するメッセージ処理の周りにカスタムトレースを追加する必要があります。
+PHP SDK は、`php-amqplib/php-amqplib` ライブラリ (バージョン 0.87.0 以降) の自動トレースをサポートしています。ただし、場合によっては、分散トレースが切断されることがあります。例えば、既存のトレース外で `basic_get` メソッドを使用して分散キューからメッセージを読み取る場合、`basic_get` の呼び出しとそれに対応するメッセージ処理を囲むカスタムトレースを追加する必要があります: 
 
 ```php
 // Create a surrounding trace
@@ -330,7 +332,7 @@ if ($msg) {
 \DDTrace\close_span();
 ```
 
-この囲むトレースを消費処理ロジックに作成することで、分散キューの観測可能性を確保することができます。
+消費・処理ロジックを囲むこのトレースを作成することで、分散キューの可観測性が確保されます。
 
 {{% /collapse-content %}}
 
@@ -345,9 +347,9 @@ if ($msg) {
 
 {{% tab "C++" %}}
 
-### 対応している形式 {#supported-formats-7}
+### サポートされている形式 {#supported-formats-7}
 
-Datadog C++ SDK は、以下のトレースコンテキスト形式をサポートしています (非推奨の設定値も含む):
+Datadog C++ SDK は、非推奨の設定値を含め、以下のトレースコンテキスト形式をサポートしています: 
 
 | 形式                 | 設定値 |
 |------------------------|---------------------|
@@ -356,11 +358,11 @@ Datadog C++ SDK は、以下のトレースコンテキスト形式をサポー�
 | [Baggage][6]          | `baggage`           |
 | [B3 Multi][4]          | `b3`                |
 |                        | `b3multi`           |
-| [None][5] | `none`              |
+| [None][5]              | `none`              |
 
-### 追加の構成 {#additional-configuration-2}
+### 追加設定 {#additional-configuration-2}
 
-環境変数での設定に加えて、コード内でもプロパゲーターを更新できます:
+環境変数の設定に加えて、コード内でプロパゲーターを更新することもできます。
 
 ```cpp
 #include <datadog/tracer_config.h>
@@ -392,13 +394,13 @@ int main() {
 }
 ```
 
-### さまざまな使用例 {#additional-use-cases-1}
+### その他のユースケース {#additional-use-cases-1}
 
-{{% collapse-content title="伝播されたコンテキストを手動で抽出する" level="h4" %}}
+{{% collapse-content title="伝播されたコンテキストの手動抽出" level="h4" %}}
 
-伝播コンテキストを抽出するには、カスタム `DictReader` インターフェイスを実装し、`Tracer::extract_span` または `Tracer::extract_or_create_span` を呼び出します。
+伝播コンテキストを抽出するには、カスタム `DictReader` インターフェースを実装し、`Tracer::extract_span` または `Tracer::extract_or_create_span` を呼び出します。
 
-以下は、HTTP ヘッダーからプロパゲーションコンテキストを抽出するサンプルです:
+HTTP(ハイパーテキスト転送プロトコル) ヘッダーから伝播コンテキストを抽出する例を次に示します: 
 
 ```cpp
 #include <datadog/dict_reader.h>
@@ -446,9 +448,9 @@ void handle_http_request(const Request& request, datadog::tracing::Tracer& trace
 ```
 {{% /collapse-content %}}
 
-{{% collapse-content title="分散トレース用のコンテキストを手動で注入する" level="h4" %}}
+{{% collapse-content title="分散トレーシングのためのコンテキストの手動注入" level="h4" %}}
 
-伝播コンテキストを注入するには、`DictWriter` インターフェイスを実装し、スパンインスタンスに対して `Span::inject` を呼び出します。
+伝播コンテキストを注入するには、`DictWriter` インターフェースを実装し、スパンインスタンスで `Span::inject` を呼び出します: 
 
 ```cpp
 #include <datadog/dict_writer.h>
@@ -495,9 +497,9 @@ void handle_http_request(const Request& request, dd::Tracer& tracer) {
 
 {{% tab ".NET" %}}
 
-### 対応している形式 {#supported-formats-8}
+### サポートされている形式 {#supported-formats-8}
 
-Datadog .NET SDK は、以下のトレースコンテキスト形式をサポートしています (非推奨の設定値も含む):
+Datadog .NET SDK は、非推奨の設定値を含め、以下のトレースコンテキスト形式をサポートしています: 
 
 | 形式                 | 設定値           |
 |------------------------|-------------------------------|
@@ -511,20 +513,20 @@ Datadog .NET SDK は、以下のトレースコンテキスト形式をサポー
 |                        | `B3` (非推奨)             |
 | [None][5]              | `none`                        |
 
-### さまざまな使用例 {#additional-use-cases-2}
+### その他のユースケース {#additional-use-cases-2}
 
-{{% collapse-content title="以前の構成におけるデフォルト設定" level="h4" %}}
+{{% collapse-content title="以前の設定のデフォルト値" level="h4" %}}
 
-- バージョン [2.48.0][6] 以降、デフォルトの伝播スタイルは `datadog, tracecontext` です。これは、Datadog ヘッダーが優先的に使用され、次に W3C Trace Context が使用されることを意味します。
-- バージョン 2.48.0 より前は、抽出および注入の両方で `tracecontext, Datadog` の順序が用いられていました。
-- バージョン [2.22.0][7] より前のバージョンでは、`Datadog` の注入スタイルのみが有効でした。
-- バージョン [2.42.0][8] 以降、複数のエクストラクターが指定されている場合、`DD_TRACE_PROPAGATION_EXTRACT_FIRST=true` 設定は、最初の有効な `tracecontext` を検出した際にコンテキスト抽出を直ちに終了するかどうかを指定します。デフォルト値は `false` です。
+- バージョン [2.48.0][6] 以降、デフォルトの伝播スタイルは `datadog, tracecontext` です。つまり、Datadog ヘッダーが最初に使用され、次に W3C Trace Context が使用されます。
+- バージョン 2.48.0 より前は、抽出とインジェクションの両方で、伝播スタイルの順序は `tracecontext, Datadog` でした。
+- バージョン [2.22.0][7] より前は、`Datadog` インジェクションスタイルのみが有効でした。
+- バージョン [2.42.0][8] 以降、複数のエクストラクターが指定されている場合、`DD_TRACE_PROPAGATION_EXTRACT_FIRST=true` の設定によって、最初の有効な `tracecontext` が検出されたときにコンテキスト抽出を直ちに終了するかどうかが指定されます。デフォルト値は `false` です。
 
 {{% /collapse-content %}}
 
 {{% collapse-content title="メッセージキューを使用した分散トレーシング" level="h4" %}}
 
-ほとんどの場合、ヘッダーの抽出および注入は自動的に行われます。ただし、分散トレースが切断される既知のケースがいくつか存在します。たとえば、分散キューからメッセージを読み取る際、一部のライブラリではスパンコンテキストが失われる可能性があります。Kafka メッセージを消費する際に `DD_TRACE_KAFKA_CREATE_CONSUMER_SCOPE_ENABLED` を `false` に設定した場合にも、同様のことが発生します。これらのケースでは、以下のコードを使用してカスタムトレースを追加できます。
+ほとんどの場合、ヘッダーの抽出とインジェクションは自動的に行われます。ただし、分散トレースが切断される可能性がある既知のケースがいくつかあります。例えば、分散キューからメッセージを読み取る際、一部のライブラリではスパンコンテキストが失われることがあります。また、Kafka メッセージを処理する際に `DD_TRACE_KAFKA_CREATE_CONSUMER_SCOPE_ENABLED` を `false` に設定した場合にも発生します。このような場合は、以下のコードを使用してカスタムトレースを追加できます。
 
 ```csharp
 var spanContextExtractor = new SpanContextExtractor();
@@ -533,9 +535,9 @@ var spanCreationSettings = new SpanCreationSettings() { Parent = parentContext }
 using var scope = Tracer.Instance.StartActive("operation", spanCreationSettings);
 ```
 
-`GetHeaderValues` メソッドを提供します。このメソッドの実装方法は、`SpanContext` を保持する構造体によって異なります。
+`GetHeaderValues` メソッドを用意します。このメソッドの実装方法は、`SpanContext`を保持する構造によって異なります。
 
-以下はその例です。
+例をいくつか挙げます。
 
 ```csharp
 // Confluent.Kafka
@@ -589,9 +591,9 @@ public static IEnumerable<string> GetHeaderValues(IDictionary<string, MessageAtt
 }
 ```
 
-`SpanContextExtractor` API を使用して Kafka コンシューマースパンをトレースする場合は、`DD_TRACE_KAFKA_CREATE_CONSUMER_SCOPE_ENABLED` を `false` に設定してください。これにより、トピックからメッセージが消費された直後にコンシューマースパンが正しく終了し、メタデータ (`partition` や `offset` など) が正しく記録されます。`SpanContextExtractor` API を使用して Kafka メッセージから作成されたスパンは、プロデューサースパンの子であり、コンシューマースパンの兄弟となります。
+`SpanContextExtractor` API を使用して Kafka コンシューマースパンをトレースする場合は、`DD_TRACE_KAFKA_CREATE_CONSUMER_SCOPE_ENABLED` を `false` に設定します。これにより、トピックからメッセージを取り出した直後にコンシューマースパンが確実に閉じられ、メタデータ(`partition` や `offset` など)が正しく記録されます。`SpanContextExtractor` API を使用して Kafka メッセージから作成されたスパンは、プロデューサースパンの子であり、コンシューマースパンの兄弟です。
 
-トレースコンテキストを手動で伝播させる必要がある場合 (WCF クライアントのように自動的に計測されないライブラリなど)、`SpanContextInjection` API を使用できます。以下は、`this` が WCF クライアントである場合の WCF の例です。
+WCF クライアントなど、自動的にインストルメントされないライブラリでトレースコンテキストを手動で伝播する必要がある場合は、`SpanContextInjection` API を使用できます。`this` が WCF クライアントの場合の例を以下に示します。
 
 ```csharp
 
@@ -625,35 +627,35 @@ void SetHeaderValues(MessageHeaders headers, string name, string value)
 
 {{% tab "Rust" %}}
 
-<div class="alert alert-info">Datadog Rust SDK は現在プレビュー版です。</div>
+<div class="alert alert-info">Datadog Rust SDK はプレビュー版です。</div>
 
-Datadog Rust SDK は、OpenTelemetry (OTel) SDK をベースに構築されています。
+Datadog Rust SDK は、OpenTelemetry (OTel) SDK に基づいて構築されています。
 
-トレースコンテキスト伝搬は OTel SDK によって処理されます。この SDK は `datadog-opentelemetry` によって設定され、`datadog` および `tracecontext` (W3C) 形式の両方をサポートしています。
+トレースコンテキストの伝播は OTel SDK によって処理され、この SDK は `datadog-opentelemetry` によって `datadog` 形式と `tracecontext` (W3C)形式の両方をサポートするように構成されています。
 
-### 対応している形式 {#supported-formats-9}
+### サポートされている形式{#supported-formats-9}
 
-| 形式 | 設定値 |
+| 形式| 設定値|
 |---|---|
 | [Datadog][1] | `datadog` |
 | [W3C Trace Context][2] | `tracecontext` |
 
-### 構成 {#configuration}
+### 設定{#configuration}
 
-`DD_TRACE_PROPAGATION_STYLE` 環境変数を設定することで、使用する伝播形式を制御できます。カンマ区切りでリストを提供することも可能です。
+`DD_TRACE_PROPAGATION_STYLE` 環境変数を設定することで、使用する伝播形式を制御できます。カンマ区切りのリストを指定できます。
 
-たとえば、以下のとおりです。
+例: 
 
 ```bash
 # To support both W3C and Datadog
 export DD_TRACE_PROPAGATION_STYLE="tracecontext,datadog"
 ```
 
-### 手動での注入と抽出 {#manual-injection-and-extraction}
+### 手動でのインジェクションと抽出{#manual-injection-and-extraction}
 
-Rust には自動インスツルメンテーション機能がないため、リモート呼び出し (HTTP リクエストなど) を送受信する際には、手動でコンテキストを伝播させる必要があります。
-- `HeaderExtractor`で、受信リクエストヘッダーから親コンテキストを**抽出**します。
-- `HeaderInjector`で、現在のコンテキストを送信リクエストヘッダーに**注入**します。
+Rust には自動インスツルメンテーションがないため、リモート呼び出し(HTTP リクエストなど)を送受信する際には、手動でコンテキストを伝播させる必要があります。
+- `HeaderExtractor`受信したリクエストヘッダーから親コンテキストを**抽出**します。
+- `HeaderInjector`送信するリクエストヘッダーに現在のコンテキストを**注入**します。
 
 まず、`opentelemetry-http` を `Cargo.toml` に追加します。
 
@@ -667,11 +669,11 @@ opentelemetry-http = "0.31"
 http-body-util = "0.1"
 ```
 
-<div class="alert alert-danger">バージョン競合を避けるため、 <code>opentelemetry-http</code> には他の OpenTelemetry 依存関係と同じクレートバージョンを使用してください。</div>
+<div class="alert alert-danger"> には、クレートバージョンを <code>opentelemetry-http</code> 他の OpenTelemetry 依存関係と同じにして、バージョンの競合を回避します。</div>
 
-### コンテキストの注入 (クライアント側) {#injecting-context-client-side}
+### コンテキストの注入（クライアント側）{#injecting-context-client-side}
 
-HTTP リクエストを行う際 (たとえば、`hyper` 1.0 を使用する場合)、`HeaderInjector` を使用して現在のスパンコンテキストをリクエストヘッダーに注入します。
+HTTP リクエストを行う際(例えば `hyper` 1.0 を使用する場合)、`HeaderInjector` を使用して現在のスパンコンテキストをリクエストヘッダーに注入します。
 
 ```rust
 use opentelemetry::{global, Context};
@@ -694,11 +696,11 @@ fn build_outbound_request(url: &str) -> http::Result<Request<Empty<Bytes>>> {
 }
 ```
 
-### コンテキストの抽出 (サーバー側) {#extracting-context-server-side}
+### コンテキストの抽出（サーバー側）{#extracting-context-server-side}
 
-HTTP リクエストを受信する際、`HeaderExtractor` を使用してヘッダーからトレースコンテキストを抽出します。
+HTTP リクエストを受信した際は、`HeaderExtractor` を使用してヘッダーからトレースコンテキストを抽出します。
 
-非同期ランタイム (Tokio など) を使用する場合、抽出したコンテキストを Future に添付する必要があります。これにより、非同期タスクチェーンを通じてコンテキストが正しく伝播されます。
+非同期ランタイム(Tokio など)を使用する場合は、非同期タスクチェーン全体で正しく伝播されるように、抽出したコンテキストをフューチャーにアタッチする必要があります。
 
 ```rust
 use opentelemetry::{
@@ -759,36 +761,36 @@ async fn hyper_handler(req: Request<Incoming>) -> Response<Full<Bytes>> {
 
 ### Datadog 形式 {#datadog-format}
 
-Datadog SDK が抽出または注入 (あるいはその両方) で Datadog 形式を使用するように設定されている場合、Datadog SDK は以下のリクエストヘッダーを処理します:
+Datadog SDK が抽出または注入(あるいはその両方)のために Datadog 形式で構成されている場合、Datadog SDK は以下のリクエストヘッダーとやり取りします。
 
 `x-datadog-trace-id`
-: 128 ビットのトレース ID の下位 64 ビットを、10 進数形式で指定します。
+: 128ビットトレースIDの下位64ビットを、10進数形式で指定します。
 
 `x-datadog-parent-id`
-: 現在のスパンに対応する 64 ビットのスパン ID を、10 進数形式で指定します。
+: 現在のスパンの64ビットスパンIDを、10進数形式で指定します。
 
 `x-datadog-origin`
-: トレースを開始した Datadog 製品を指定します。たとえば、[Real User Monitoring][7] や [Synthetic Monitoring][8] があります。このヘッダーが存在する場合、その値は : `rum`、`synthetics`、`synthetics-browser` のいずれかであることが期待されます。
+: [Real User Monitoring][7] や [Synthetic Monitoring][8] など、トレースを開始した Datadog 製品を指定します。このヘッダーが存在する場合、その値は : `rum`、`synthetics`、`synthetics-browser` のいずれかである必要があります。
 
 `x-datadog-sampling-priority`
-: 表示されるスパンに対するサンプリング決定を、10 進数の整数で指定します。
+: 対象のスパンに対して行われたサンプリングの決定を、10進数の整数で指定します。
 
 `x-datadog-tags`
-: 128 ビットのトレース ID の上位 64 ビット (16 進数表現) など、Datadog トレースの追加情報を指定します。
+: 128 ビットのトレース ID の上位 64 ビット(16 進数形式)など、Datadog のトレース状態に関する補足情報を指定します。
 
-### None 形式 {#none-format}
+### None形式 {#none-format}
 
-Datadog SDK が抽出または注入 (あるいはその両方) で None 形式を使用するように設定されている場合、Datadog SDK はリクエストヘッダーとやりとりを_行いません_。つまり、対応するコンテキスト伝搬処理は何もしません。
+Datadog SDK が抽出または注入(あるいはその両方)のために None 形式で構成されている場合、Datadog SDK はリクエストヘッダーと _やり取りしません_。つまり、対応するコンテキスト伝播操作は何も行いません。
 
 ### Baggage {#baggage}
 
-デフォルトでは、Baggage は OpenTelemetry の [W3C 互換ヘッダー][10] を使用して分散リクエスト全体で自動的に伝搬されます。Baggage を無効化するには、[DD_TRACE_PROPAGATION_STYLE][12] を `datadog,tracecontext` に設定してください。
+デフォルトでは、Baggage は OpenTelemetry の [W3C 互換ヘッダー][10] を使用して、分散リクエスト全体に自動的に伝播されます。Baggage を無効にするには、[DD_TRACE_PROPAGATION_STYLE][12] を `datadog,tracecontext` に設定します。
 
-#### Baggage をスパンタグとして追加する {#adding-baggage-as-span-tags}
+#### Baggage をスパンタグとして追加 {#adding-baggage-as-span-tags}
 
-デフォルトでは、`user.id,session.id,account.id` の Baggage キーはスパンタグとして追加されます。この設定をカスタマイズするには、[コンテキスト伝播設定][13] を参照してください。指定された Baggage キーは自動的にスパンタグ `baggage.<key>` として追加されます (たとえば、`baggage.user.id`)。
+デフォルトでは、`user.id,session.id,account.id` の Baggage キーがスパンタグとして追加されます。この構成をカスタマイズするには、[コンテキスト伝播の構成][13]を参照してください。指定された Baggage キーは、スパンタグ `baggage.<key>` として自動的に追加されます(例: `baggage.user.id`)。
 
-Baggage をスパンタグとしてサポートする機能は、以下のリリースで導入されました:
+スパンタグとしての Baggage のサポートは、以下のリリースで導入されました。
 
 | 言語  | 最小 SDK バージョン                         |
 |-----------|---------------------------------------------|
@@ -799,10 +801,10 @@ Baggage をスパンタグとしてサポートする機能は、以下のリリ
 | .NET      | 3.23.0                                      |
 | Node      | 5.54.0                                      |
 | PHP       | 1.10.0                                      |
-| C++/Proxy | 1.9.0 (Nginx)。他のプロキシはサポートされていません。|
+| C++/Proxy | 1.9.0 (Nginx).その他のプロキシはサポートされていません。|
 | Rust      | サポートされていません                               |
 
-## 参考資料 {#further-reading}
+## 詳細情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -812,7 +814,7 @@ Baggage をスパンタグとしてサポートする機能は、以下のリリ
 [4]: https://github.com/openzipkin/b3-propagation#multiple-headers
 [5]: #none-format
 [6]: #language-support
-[7]: /ja/real_user_monitoring/correlate_with_other_telemetry/apm
+[7]: /ja/real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/
 [8]: /ja/synthetics/platform/apm
 [9]: /ja/opentelemetry/interoperability/environment_variable_support
 [10]: https://www.w3.org/TR/baggage/

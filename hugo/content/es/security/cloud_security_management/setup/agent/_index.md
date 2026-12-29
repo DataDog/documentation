@@ -6,7 +6,9 @@ aliases:
 title: Implementación de Cloud Security en el Agent
 type: multi-code-lang
 ---
-Utilice las siguientes instrucciones para habilitar las funciones de Cloud Security (Misconfigurations y Cloud Security Vulnerabilities) en el Datadog Agent.
+Utilice las siguientes instrucciones para habilitar Cloud Security Misconfigurations y Vulnerabilities en el Unified Datadog Agent. Las implementaciones del Agent añaden contexto del servidor y del entorno de ejecución, actualizaciones de vulnerabilidades en tiempo real y benchmarks del servidor.
+
+Para Identity Risks, que no utiliza el Agent, consulte [integraciones en la nube][1]. Para comparar todos los métodos de recopilación de datos, consulte [Cobertura de Cloud Security y métodos de recopilación de datos][2].
 
 {{< partial name="security-platform/CSW-billing-note.html" >}}
 
@@ -17,3 +19,6 @@ Utilice las siguientes instrucciones para habilitar las funciones de Cloud Secur
   {{< image-card href="/security/cloud_security_management/setup/agent/windows/" src="integrations_logos/windows.png" alt="Windows" >}}
   {{< image-card href="/security/cloud_security_management/setup/agent/linux/" src="integrations_logos/linux.png" alt="Linux" >}}
 {{< /card-grid >}}
+
+[1]: /es/security/cloud_security_management/setup/cloud_integrations/
+[2]: /es/security/cloud_security_management/setup/coverage_data_collection_methods/

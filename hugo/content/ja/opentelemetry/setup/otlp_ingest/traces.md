@@ -23,26 +23,26 @@ Datadog の OpenTelemetry Protocol (OTLP) トレース取り込み API エンド
 
 サーバーレスワークロードについては、[OTLP Intake for Serverless][8] を参照します。Cloudflare、Vercel、Heroku などのマネージドプラットフォームについては、[OTLP Intake for Managed Platforms][9] を参照します。
 
-<div class="alert alert-info">OTLP トレース取り込みエンドポイントは、以下をサポートします <code>http/protobuf</code> および <code>http/json</code> エンコーディング<code>grpc</code> はサポートされていません。</div>
+<div class="alert alert-info">OTLP トレース取り込みエンドポイントは、以下をサポートしています <code>http/protobuf</code> および <code>http/json</code> エンコーディング。<code>grpc</code> はサポートされていません。</div>
 
 ## 設定 {#configuration}
 
-OTLP データを Datadog OTLP トレース取り込みエンドポイントにエクスポートするには、以下を行います。
+Datadog OTLP トレース取り込みエンドポイントに OTLP データをエクスポートするには、以下を行います: 
 
 1. [OTLP HTTP Protobuf エクスポーターを設定します](#configure-the-exporter)。
    - Datadog OTLP トレース取り込みエンドポイントを設定します。
    - 必要な HTTP ヘッダーを設定します。
-1. (オプション) [スパンをマッピングまたはフィルタリングするには、`dd-otlp-span-mapping` HTTP ヘッダー](#optional-map-or-filter-span-names)を設定します。
+1. (任意) [スパンをマッピングまたはフィルタリングするには、`dd-otlp-span-mapping` HTTP ヘッダー](#optional-map-or-filter-span-names)を設定します。
 
-### エクスポーターを設定します{#configure-the-exporter}
+### エクスポーターの設定 {#configure-the-exporter}
 
-Datadog OTLP トレース取り込みエンドポイントに OTLP データを送信するには、OTLP HTTP Protobuf エクスポーターを使用する必要があります。OpenTelemetry の自動インスツルメンテーションと手動インスツルメンテーションのどちらを使用しているかによって、手順が異なります。
+Datadog OTLP トレース取り込みエンドポイントに OTLP データを送信するには、OTLP HTTP Protobuf エクスポーターを使用する必要があります。OpenTelemetry の自動インスツルメンテーションと手動インスツルメンテーションのどちらを使用しているかによって、プロセスが異なります。
 
-[トレースメトリクス][7] は、Datadog OTLP トレース取り込みエンドポイントに直接送信されたトレースに対しては、デフォルトでは計算されません。以下の例には、トレースメトリクスを有効にするための`compute_stats=true`が含まれています。
+[トレースメトリクス][7] は、Datadog OTLP トレース取り込みエンドポイントに直接送信されたトレースに対しては、デフォルトでは計算されません。以下の例には、トレースメトリクスを有効にするための `compute_stats=true` が含まれています。
 
 #### 自動インスツルメンテーション{#automatic-instrumentation}
 
-[OpenTelemetry 自動インスツルメンテーション][3] を使用している場合は、次の環境変数を設定します。
+[OpenTelemetry 自動インスツルメンテーション][3] を使用している場合は、以下の環境変数を設定します。
 
 ```shell
 export OTEL_EXPORTER_OTLP_TRACES_PROTOCOL="http/protobuf"
@@ -52,14 +52,14 @@ export OTEL_EXPORTER_OTLP_TRACES_HEADERS="dd-api-key=${DD_API_KEY},compute_stats
 
 #### 手動インスツルメンテーション{#manual-instrumentation}
 
-OpenTelemetry SDK で手動インスツルメンテーションを使用している場合は、OTLP HTTP Protobuf エクスポーターをプログラムから設定します。
+OpenTelemetry SDK で手動インスツルメンテーションを使用している場合は、OTLP HTTP Protobuf エクスポーターをプログラムで設定します。
 
-<div class="alert alert-info"><a href="/getting_started/site/">Datadog サイト</a>に応じて、 {{< region-param key=dd_datacenter code="true" >}}、置き換えます <code>${YOUR_ENDPOINT}</code> を {{< region-param key="otlp_trace_endpoint" code="true" >}}.</div>
+<div class="alert alert-info">お客様の <a href="/getting_started/site/">Datadog サイト</a>(場所は {{< region-param key=dd_datacenter code="true" >}}) に応じて、次を置き換えます:  <code>${YOUR_ENDPOINT}</code> に {{< region-param key="otlp_trace_endpoint" code="true" >}}.</div>
 
 {{< tabs >}}
 {{% tab "JavaScript" %}}
 
-JavaScriptエクスポーターは[`exporter-trace-otlp-proto`][100]です。エクスポーターを設定するには、次のコードスニペットを使用します: 
+JavaScript エクスポーターは [`exporter-trace-otlp-proto`][100] です。エクスポーターを設定するには、次のコードスニペットを使用します: 
 
 ```javascript
 const { OTLPTraceExporter } = require('@opentelemetry/exporter-trace-otlp-proto');  // OTLP http/protobuf exporter
@@ -78,7 +78,7 @@ const exporter = new OTLPTraceExporter({
 
 {{% tab "Java" %}}
 
-Javaエクスポーターは[`OtlpHttpSpanExporter`][200]です。エクスポーターを設定するには、次のコードスニペットを使用します: 
+Java エクスポーターは [`OtlpHttpSpanExporter`][200] です。エクスポーターを設定するには、次のコードスニペットを使用します: 
 
 ```java
 import io.opentelemetry.exporter.otlp.http.trace.OtlpHttpSpanExporter;
@@ -95,7 +95,7 @@ OtlpHttpSpanExporter exporter = OtlpHttpSpanExporter.builder()
 {{% /tab %}}
 {{% tab "Go" %}}
 
-Goエクスポーターは[`otlptracehttp`][300]です。エクスポーターを設定するには、次のコードスニペットを使用します: 
+Go エクスポーターは [`otlptracehttp`][300] です。エクスポーターを設定するには、次のコードスニペットを使用します: 
 
 ```go
 import "go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp"
@@ -117,7 +117,7 @@ traceExporter, err := otlptracehttp.New(
 {{% /tab %}}
 {{% tab "Python" %}}
 
-Pythonエクスポーターは[`OTLPSpanExporter`][400]です。エクスポーターを設定するには、次のコードスニペットを使用します: 
+Python エクスポーターは [`OTLPSpanExporter`][400] です。エクスポーターを設定するには、次のコードスニペットを使用します: 
 
 ```python
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
@@ -136,12 +136,12 @@ exporter = OTLPSpanExporter(
 {{% /tab %}}
 {{< /tabs >}}
 
-### (オプション) スパン名のマッピングまたはフィルタリング {#optional-map-or-filter-span-names}
+### (任意) スパン名のマッピングまたはフィルタリング {#optional-map-or-filter-span-names}
 
-`dd-otlp-span-mapping` ヘッダーを使用して、スパンのマッピングとフィルタリングを設定します。JSON ヘッダーには、以下のフィールドが含まれています。
+`dd-otlp-span-mapping` ヘッダーを使用して、スパンのマッピングとフィルタリングを設定します。JSON ヘッダーには、次のフィールドが含まれています。
 
 - `ignore_resources`: リソース名に基づいてトレースを無効にするための正規表現のリスト。
-- `span_name_remappings`: Datadog スパン名から推奨名へのマップ。
+- `span_name_remappings`: Datadog スパン名から優先名へのマップ。
 
 例: 
 
@@ -157,19 +157,21 @@ exporter = OTLPSpanExporter(
 ```
 ## OpenTelemetry Collector {#opentelemetry-collector}
 
-[推奨される OpenTelemetry Collector セットアップ][10] を設定して、トレースをこのエンドポイントにエクスポートし、サンプリング前に APM トレースメトリクスを生成します。
+{{< site-region region="gov,gov2" >}}<div class="alert alert-warning">自己管理型の OpenTelemetry Collector から OTLP HTTP エクスポーターを使用してトレースを送信することは、 {{< region-param key="dd_site_name" >}}.</div>{{< /site-region >}}
+
+[推奨される OpenTelemetry Collector のセットアップ][10] を構成して、このエンドポイントにトレースをエクスポートし、サンプリング前に APM トレースメトリクスを生成します。
 
 ## トラブルシューティング {#troubleshooting}
 
 ### エラー: 403 Forbidden {#error-403-forbidden}
 
-Datadog OTLP トレース取り込みエンドポイントにトレースを送信する際に `403 Forbidden` エラーが発生する場合は、エンドポイントが Datadog サイトと一致していることを確認してください。お客様のサイトは {{< region-param key=dd_datacenter code="true" >}}、そのため  {{< region-param key="otlp_trace_endpoint" code="true" >}} エンドポイントを使用してください。
+Datadog OTLP トレース取り込みエンドポイントにトレースを送信する際に `403 Forbidden` エラーが発生する場合は、エンドポイントがお客様の Datadog サイトと一致していることを確認します。お客様のサイトは {{< region-param key=dd_datacenter code="true" >}}なので、次の {{< region-param key="otlp_trace_endpoint" code="true" >}} エンドポイントを使用します。
 
 ### エラー: 413 Request Entity Too Large {#error-413-request-entity-too-large}
 
 Datadog OTLP トレース取り込みエンドポイントにトレースを送信する際に `413 Request Entity Too Large` エラーが発生する場合、OTLP エクスポーターが送信したペイロードのサイズが、Datadog トレース取り込みエンドポイントの上限である 15 MiB (非圧縮) を超えていることを示します。
 
-このエラーは通常、OpenTelemetry SDK が 1 つのリクエストペイロードに大量のテレメトリーデータをバッチ処理した際に発生します。
+このエラーは通常、OpenTelemetry SDK が 1 つのリクエストペイロードに大量のテレメトリデータをまとめた際に発生します。
 
 **解決策**: SDK のバッチスパンプロセッサーのエクスポートバッチサイズを減らします。OpenTelemetry Java SDK で `BatchSpanProcessorBuilder` を変更する方法の例を以下に示します。
 
@@ -180,20 +182,20 @@ CopyBatchSpanProcessor batchSpanProcessor =
         .setMaxExportBatchSize(10)  // Default is 512
         .build();
 ```
-`setMaxExportBatchSize` の値を必要に応じて調整します。値を小さくするとエクスポートの頻度が高まり、ペイロードが小さくなるため、15 MiB の制限を超える可能性が低くなります。
+必要に応じて `setMaxExportBatchSize` の値を調整します。値を小さくするとエクスポートの頻度が高まり、ペイロードが小さくなるため、15 MiB の制限を超える可能性が低くなります。
 
 ### 警告: Go での「traces export: failed … 202 Accepted」{#warning-traces-export-failed-202-accepted-in-go}
 
 
 OpenTelemetry Go SDK を使用していて `traces export: failed … 202 Accepted` のような警告メッセージが表示される場合、それは OpenTelemetry Go OTLP HTTP エクスポーターの既知の問題によるものです。
 
-OpenTelemetry Go OTLP HTTP エクスポーターは、エクスポートが成功した場合でも、200 以外の HTTP ステータスコードをすべてエラーとして扱います ([Issue 3706][5])。対照的に、他の OpenTelemetry SDK では、[200, 300) の範囲内のステータスコードはすべて成功とみなされます。Datadog OTLP トレース取り込みエンドポイントは、エクスポートが成功すると `202 Accepted` のステータスコードを返します。
+OpenTelemetry Go OTLP HTTP エクスポーターは、エクスポートが成功した場合でも、200 以外の HTTP ステータスコードをエラーとして扱います ([Issue 3706][5])。対照的に、他の OpenTelemetry SDK では、[200, 300) の範囲内のステータスコードはすべて成功とみなされます。Datadog OTLP トレース取り込みエンドポイントは、エクスポートが成功すると `202 Accepted` ステータスコードを返します。
 
 OpenTelemetry コミュニティでは、他の `2xx` ステータスコードを成功として扱うべきかどうかについて現在も議論が続いています ([Issue 3203][6])。
 
 **解決策**: Datadog OTLP トレース取り込みエンドポイントを OpenTelemetry Go SDK で使用している場合、この警告メッセージは無視しても問題ありません。警告が表示されていても、トレースは正常にエクスポートされています。
 
-## 関連資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

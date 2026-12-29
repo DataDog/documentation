@@ -23,8 +23,8 @@ Pour utiliser Azure Cloud Cost Management dans Datadog, vous devez configurer l'
 Datadog offre une visibilité sur les coûts au niveau de l'abonnement, du groupe de ressources et du compte de facturation. Les contrats client Microsoft (MCA) peuvent être configurés aux trois niveaux. Pour déterminer votre type de compte, consultez la [documentation Azure][10].
 
 <div id="unused-commitment-costs" class="alert alert-warning">
-<strong>Coûts inutilisés des réservations et des plans d'épargne</strong>
-<p>Azure inclut les coûts inutilisés des réservations et des plans d'épargne dans les exportations du compte de facturation. Les exportations à un périmètre plus restreint, comme celui d'un abonnement, d'un groupe de ressources, d'un service EA ou d'une section de facture MCA, ne les incluent pas. Les données relatives à l'utilisation des engagements, aux coûts inutilisés et aux économies sont donc incomplètes dans Datadog. Pour suivre vos engagements, créez vos exportations au périmètre du compte de facturation. Pour plus d'informations, consultez la <a href="https://learn.microsoft.com/en-us/azure/cost-management-billing/reservations/view-amortized-costs">documentation sur les coûts des avantages amortis</a> de Microsoft.</p>
+<strong>Coûts des réservations et des plans d'épargne inutilisés</strong>
+<p>Azure inclut les coûts des réservations et des plans d'épargne inutilisés dans les exportations de compte de facturation. Les exportations à un périmètre plus restreint, tel qu'un abonnement, un groupe de ressources, un département EA ou une section de facture MCA, ne les incluent pas ; par conséquent, l'utilisation des engagements, les coûts inutilisés et les économies sont incomplets dans Datadog. Pour suivre vos engagements, créez vos exportations au périmètre du compte de facturation. Pour plus d'informations, consultez la <a href="https://learn.microsoft.com/en-us/azure/cost-management-billing/reservations/view-amortized-costs">documentation sur les coûts des avantages amortis</a> de Microsoft.</p>
 </div>
 
 <div class="alert alert-info">
@@ -213,7 +213,7 @@ Accédez à [Setup & Configuration][3] et suivez les étapes.
 
 Azure ne migre pas automatiquement les définitions d'exportation de coûts d'un Enterprise Agreement (EA) vers un Microsoft Customer Agreement (MCA). Pour plus d'informations, consultez la [documentation d'intégration MCA][15] de Microsoft.
 
-Le processus suivant préserve les données historiques EA pour les configurations Datadog qui utilisent un périmètre de compte de facturation, d'abonnement ou de groupe de ressources.
+Le processus suivant préserve les données historiques EA pour les configurations Datadog qui utilisent un périmètre de compte de facturation, d'abonnement ou de groupe de ressources. Cela nécessite de réutiliser la destination de stockage existante et la même Azure App Registration configurée dans Datadog.
 
 1. Notez les paramètres suivants pour les exportations EA réelles et amorties :
    * Nom de l'exportation, y compris les majuscules
@@ -221,11 +221,15 @@ Le processus suivant préserve les données historiques EA pour les configuratio
    * Conteneur de stockage
    * Répertoire de stockage et préfixe d'exportation
    * Version du jeu de données, format et type de compression
+   * App Registration (`client_id` et `tenant_id`) utilisée par votre intégration Azure Datadog
 1. Une fois les dernières exportations de la période EA terminées, désactivez les exportations EA planifiées, mais conservez leurs définitions. Ne permettez pas aux exportations planifiées EA et MCA d'écrire vers la même destination en même temps.
 1. Laissez la configuration Azure Cloud Cost Management dans Datadog activée et inchangée. Pour un périmètre de compte de facturation, Datadog conserve l'ID EA.
-1. Une fois le MCA activé, recréez les exportations réelles et amorties au périmètre MCA correspondant en utilisant Terraform ou le portail Azure. Utilisez les noms d'exportation, le compte de stockage, le conteneur, le répertoire et le préfixe enregistrés à partir des exportations EA.
+1. Une fois le MCA activé, recréez les exportations réelles et amorties au périmètre MCA correspondant en utilisant Terraform ou le portail Azure. Utilisez le même compte de stockage et le même conteneur, ainsi que les noms d'exportation, le répertoire et le préfixe enregistrés à partir des exportations EA.
    * Pour Terraform, suivez le [flux de configuration Terraform][19] à travers les étapes HCL des ressources Azure. N'appliquez pas de nouveau HCL Datadog et ne remplacez pas la configuration existante Azure Cloud Cost Management.
    * Pour le portail Azure, suivez les [instructions d'exportation manuelle des coûts][17].
+1. Vérifiez que l'App Registration existante dispose toujours des autorisations requises pour les nouvelles exportations MCA :
+   * {{< ui >}}Storage Blob Data Reader{{< /ui >}} sur le conteneur de stockage. Si le compte de stockage ou le conteneur a été recréé avec le même nom, vous devez réattribuer ce rôle à l'App Registration précédemment configurée.
+   * {{< ui >}}Cost Management Reader{{< /ui >}} sur l'abonnement, si votre périmètre est un abonnement ou un groupe de ressources.
 
 Datadog continue de lire les fichiers EA historiques à partir de la destination existante et ajoute les données MCA au même historique des coûts.
 
@@ -310,7 +314,7 @@ Les tags prêts à l'emploi suivants sont dérivés de votre [rapport de coût d
 | `partnumber` | L'ID utilisé pour obtenir une tarification spécifique du compteur. |
 | `planname` | Le nom du plan de la place de marché s'il a été acheté via la place de marché. |
 | `previousinvoiceid` | Référence à une facture d'origine si cette ligne de facturation correspond à un remboursement. |
-| `pricingcurrency` | La devise utilisée pour calculer les tarifs à partir des prix négociés. |
+| `pricingcurrency` | La devise utilisée pour calculer le tarif sur la base des prix négociés. |
 | `pricingmodel` | Le type d'utilisation (tel que `Reservation`). |
 | `productid` | L'identifiant d'un produit Azure spécifique. |
 | `productname` | Le nom du produit Azure à un niveau granulaire, tel que le type de VM ou de disque et la région. |

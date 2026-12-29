@@ -6,16 +6,16 @@ further_reading:
   tag: 외부 사이트
   text: Terraform으로 Synthetic 전역 변수 생성 및 관리하기
 - link: /synthetics/api_tests/
-  tag: 설명서
+  tag: Documentation
   text: API 테스트 설정하기
 - link: /synthetics/multistep/
-  tag: 설명서
+  tag: Documentation
   text: 다단계 API 테스트 설정하기
 - link: /synthetics/browser_tests/
-  tag: 설명서
+  tag: Documentation
   text: 브라우저 테스트 설정하기
 - link: /mobile_app_testing/
-  tag: 설명서
+  tag: Documentation
   text: 모바일 테스트 설정하기
 - link: /synthetics/private_locations/
   tag: 설명서
@@ -25,7 +25,7 @@ further_reading:
   text: RUM을 Synthetic Monitoring에 연결하기
 title: Synthetic Testing 및 Monitoring 설정
 ---
-## 개요 {#overview}
+## Overview {#overview}
 
 [Synthetic Monitoring & Continuous Testing Settings 페이지][1]에서 다음 항목에 접근 및 제어할 수 있습니다:
 
@@ -117,7 +117,11 @@ Datadog이 제공하는 사용 가능한 모든 관리 위치와 계정에서 �
 
 ## 가동 중지 {#downtimes}
 
-자세한 내용은 [예약된 가동 중지][25]을 참조하세요.
+<!-- vale Datadog.words_case_sensitive = NO -->
+
+가동 중지는 **Synthetics Downtime Read** 및 **Synthetics Downtime Write**라는 자체 권한을 사용합니다. 가동 중지를 보거나 관리하는 데 기본 설정 권한은 필요하지 않습니다. 자세한 내용은 [예약된 가동 중지][25]을 참조하세요.
+
+<!-- vale Datadog.words_case_sensitive = YES -->
 
 ## 프라이빗 위치 {#private-locations}
 
@@ -274,7 +278,7 @@ Synthetic 테스트에서 패스키를 사용하여 사용자 여정을 완료�
 | ------------ | --------------| ---------------- | -------------- | ----------------------- |
 | 액세스 없음    |               |                  |                |                         |
 | Viewer       | {{< X >}}     | {{< X >}}        | {{< X >}}      |                         |
-| 편집자       | {{< X >}}     | {{< X >}}        | {{< X >}}      | {{< X >}}               |
+| Editor       | {{< X >}}     | {{< X >}}        | {{< X >}}      | {{< X >}}               |
 
 **참고**: 변수를 제한하면 다른 사용자가 이를 테스트에 추가하거나 사용할 수 없게 되지만, 이미 기존 테스트에서 사용 중인 경우 변수 이름이 숨겨지지 않습니다.
 

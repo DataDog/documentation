@@ -396,8 +396,8 @@ DogStatsD has a stats mode in which you can see which metrics are the most proce
 
 To enable the stats mode, you can either:
 
-- Set `dogstatsd_stats_enable` to `true` in your configuration file
-- Set the environment variable `DD_DOGSTATSD_STATS_ENABLE` to `true`
+- Set `dogstatsd_metrics_stats_enable` to `true` in your configuration file
+- Set the environment variable `DD_DOGSTATSD_METRICS_STATS_ENABLE` to `true`
 - Use the `datadog-agent config set dogstatsd_stats true` command to enable it at runtime. You can disable it at runtime using the command `datadog-agent config set dogstatsd_stats false`.
 
 When this mode is enabled, run the command `datadog-agent dogstatsd-stats`. A list of the processed metrics is returned in descending order by the metrics received.

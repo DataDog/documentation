@@ -5,35 +5,35 @@ aliases:
 - /ja/tracing/trace_collection/automatic_instrumentation/dd_libraries/android
 code_lang: android
 code_lang_weight: 80
-description: Android アプリケーションからトレースを収集する。
+description: Androidアプリケーションからトレースを収集します。
 further_reading:
 - link: https://github.com/DataDog/dd-sdk-android
   tag: ソースコード
   text: dd-sdk-android ソースコード
 - link: tracing/visualization/
   tag: ドキュメント
-  text: サービス、リソース、トレースの調査
+  text: サービス、リソース、トレースを探索
 title: Android アプリケーションのトレース
 type: multi-code-lang
 ---
-[Datadog の `dd-sdk-android-trace` クライアントサイド SDK][2] を使用して Android アプリケーションから Datadog へ [トレース][1] を送信し、以下の機能を利用します。
+[Datadog の `dd-sdk-android-trace` クライアント側 SDK][2]を使用して Android アプリケーションから Datadog に[トレース][1]を送信し、以下の機能を活用します。
 
-* アプリケーションでの操作用にカスタム [スパン][3] を作成します。
-* 送信される各スパンに `context` およびカスタム属性を追加する。
-* 自動一括ポストによってネットワークの利用を最適化する。
+* アプリケーション内の操作に対してカスタム[スパン][3]を作成します。
+* 送信される各スパンに`context`と追加のカスタム属性を付与します。
+* 自動一括送信によるネットワーク使用の最適化。
 
 {{% android-trace-datadog-api-waning %}}
 {{% android-otel-note %}}
 
 ## セットアップ {#setup}
 
-1. `build.gradle` ファイルでライブラリを依存関係として宣言して、Gradle 依存関係を追加します。
+1. `build.gradle` ファイルでライブラリを依存関係として宣言し、Gradle の依存関係を追加します: 
    ```groovy
    dependencies {
        implementation "com.datadoghq:dd-sdk-android-trace:x.x.x"
    }
    ```
-2. アプリケーションコンテキスト、追跡に関する同意、[Datadog クライアントトークン][4] を使用して Datadog SDK を初期化します。セキュリティ上の理由から、クライアントトークンを使用する必要があります。[Datadog API キー][5] は、クライアント側の Android アプリケーションの APK バイトコード内で公開されてしまうため、Datadog SDK の構成には使用できません。クライアントトークンのセットアップの詳細については、[クライアントトークンに関するドキュメント][4] を参照してください。
+2. アプリケーションコンテキスト、追跡への同意、[Datadog クライアントトークン][4]を使用して Datadog SDK を初期化します。セキュリティ上の理由からクライアントトークンを使用する必要があります。[Datadog API キー][5]は Android アプリケーションの APK バイトコード内でクライアント側に公開されるため、Datadog SDK の設定には使用できません。クライアントトークンの設定について詳しくは、[クライアントトークンのドキュメント][4]を参照します: 
    {{< site-region region="us" >}}
    {{< tabs >}}
    {{% tab "Kotlin" %}}
@@ -409,37 +409,37 @@ type: multi-code-lang
    {{< /tabs >}}
    {{< /site-region >}}
 
-   GDPR 規制を遵守するため、SDK は
-   初期化時に追跡に関する同意を求めます。
-   追跡に関する同意は以下のいずれかの値で示されます。
+   GDPR規則に準拠するため、SDKでは追跡への同意の値を
+   初期化時に指定する必要があります。
+   追跡同意には、次のいずれかの値を指定できます。
 
-   * `TrackingConsent.PENDING`: SDK はデータの収集とバッチ処理を開始しますが、
+   * `TrackingConsent.PENDING`：SDKはデータの収集とバッチ処理を開始しますが、
      データ
-     収集エンドポイントには送信しません。SDK は、バッチ処理が完了したデータをどうするかについての新たな同意値が得られるまで
-     待機します。
-   * `TrackingConsent.GRANTED`: SDK はデータの収集を開始し、データ収集
-     エンドポイントへ送信します。
-   * `TrackingConsent.NOT_GRANTED`: SDK がデータを収集することはありません。ログ、トレース、
-     RUM イベントを手動で
-     送信することもできません。
+     収集エンドポイントには送信しません。SDKは、追跡への同意の新しい値に応じて、
+     バッチ処理されたデータをどう扱うか決定するまで待機します。
+   * `TrackingConsent.GRANTED`：SDKはデータの収集を開始し、データ収集
+     エンドポイントに送信します。
+   * `TrackingConsent.NOT_GRANTED`: SDK はデータを一切収集しません。手動で
+     ログ、トレース、
+     RUMイベントを送信することもできません。
 
-   SDK の初期化後に追跡に関する同意を更新するには、
-   `Datadog.setTrackingConsent(<NEW CONSENT>)` を呼び出します。
-   SDK は新しい同意に応じて動作を変更します。たとえば、現在の追跡に関する
-   同意が `TrackingConsent.PENDING` であり、
+   SDK の初期化後に追跡への同意を更新するには、次を呼び出します: 
+   `Datadog.setTrackingConsent(<NEW CONSENT>)`.
+   SDKは新しい同意に従って動作を変更します。例えば、現在の追跡への
+   同意が `TrackingConsent.PENDING` で、それを次の値に更新した場合: 
 
-   * `TrackingConsent.GRANTED` に更新した場合、SDK は現在のバッチデータと将来的なデータをすべて
+   * `TrackingConsent.GRANTED`: SDK は現在バッチ処理されているすべてのデータと今後のデータを、
      データ収集エンドポイントに直接送信します。
-   * `TrackingConsent.NOT_GRANTED`: SDK はすべてのバッチデータを消去し、以後のデータを一切
-     収集しません。
+   * `TrackingConsent.NOT_GRANTED`：SDKはバッチ処理されたすべてのデータを消去し、今後の
+     データを一切収集しません。
 
-   **注**: 初期化に必要な認証情報では、アプリケーションのバリアント名も
-   必要となり、`BuildConfig.FLAVOR` の値 (バリアントがない場合は
-   空白の文字列) の使用が求められます。これは適切な ProGuard `mapping.txt` ファイルを有効化し、
-   ビルド時にこのファイルが自動的にアップロードされるようにするために重要です。この操作により、難読化を解除された RUM エラースタックトレースを表示できるようになります。詳細については、
-   [Android ソースマッピングファイルのアップロードガイド][7] を参照してください。
+   **注**: 初期化に必要な認証情報には、アプリケーションのバリアント名も
+   必要であり、`BuildConfig.FLAVOR` の値(バリアントを使用していない場合は空の文字列)を使用する必要が
+   あります。これは、適切なProGuard `mapping.txt`ファイルを
+   ビルド時に自動的にアップロードし、難読化が解除されたRUMエラーのスタックトレースを表示できるようにするために重要です。詳細については、
+   [Androidソースマッピングファイルのアップロードガイド][7]を参照してください。
 
-   ユーティリティメソッド `isInitialized` を使用して SDK が適切に初期化されていることを確認します。
+   SDK が正しく初期化されているかを確認するには、ユーティリティメソッド `isInitialized` を使用します: 
 
    ```kotlin
    if (Datadog.isInitialized()) {
@@ -447,14 +447,14 @@ type: multi-code-lang
    }
    ```
 
-   アプリケーションを作成する際、`setVerbosity` メソッドを呼び出すことで開発ログを有効にできます。
-   指定したレベル以上の優先度を持つライブラリ内のすべての内部メッセージが
-   Android の Logcat に記録されます。
+   アプリケーションを作成する際、`setVerbosity`メソッドを呼び出すことで開発ログを有効にできます。
+   ライブラリ内で優先度が指定レベル以上のすべての内部メッセージは、
+   Android の Logcat に記録されます: 
 
    ```kotlin
    Datadog.setVerbosity(Log.INFO)
    ```
-3. トレース機能を構成し、有効にします。
+3. トレース機能を設定して有効にします: 
    {{< tabs >}}
    {{% tab "Kotlin" %}}
    ```kotlin
@@ -469,7 +469,7 @@ type: multi-code-lang
    ```
    {{% /tab %}}
    {{< /tabs >}}
-4. `DatadogTracer` を構成して登録します。通常はアプリケーションの `onCreate()` メソッドで一度だけ実行する必要があります。
+4. `DatadogTracer`を設定および登録します。アプリケーションの `onCreate()` メソッド内で行うのが一般的で、設定と登録は 1 回だけで済みます: 
    {{< tabs >}}
    {{% tab "Kotlin" %}}
    ```kotlin
@@ -494,7 +494,7 @@ type: multi-code-lang
    ```
    {{% /tab %}}
    {{< /tabs >}}
-5. (オプション) -アプリケーションが生成するスパン数に基づいて SDK のワークロードを最適化するために、部分フラッシュしきい値を設定します。ライブラリは、終了したスパンをディスクに書き込む前に、終了したスパンの数がしきい値を超えるまで待機します。この値を `1` に設定すると、各スパンは終了次第すぐに書き込まれます。
+5. (オプション) アプリケーションが生成するスパンの数に応じて SDK の処理負荷を最適化するため、部分フラッシュのしきい値を設定します。ライブラリは、完了したスパンの数がしきい値を超えるまで待機してから、それらをディスクに書き込みます。この値を`1`に設定すると、各スパンは完了次第すぐに書き込まれます。
    {{< tabs >}}
    {{% tab "Kotlin" %}}
 
@@ -514,7 +514,7 @@ type: multi-code-lang
    ```
    {{% /tab %}}
    {{< /tabs >}}
-6. 次のメソッドでカスタムスパンを開始します。
+6. 次のメソッドを使用してカスタムスパンを開始します: 
    {{< tabs >}}
    {{% tab "Kotlin" %}}
    ```kotlin
@@ -537,7 +537,7 @@ type: multi-code-lang
    ```
    {{% /tab %}}
    {{< /tabs >}}
-7. 同期呼び出しでスコープを使用するには、次のようにします。
+7. 同期呼び出しでスコープを使用するには: 
    {{< tabs >}}
    {{% tab "Kotlin" %}}
    ```kotlin
@@ -593,7 +593,7 @@ type: multi-code-lang
    ```
    {{% /tab %}}
    {{< /tabs >}}
-8. 非同期呼び出しでスコープを使用するには、次のようにします。
+8. 非同期呼び出しでスコープを使用するには: 
    {{< tabs >}}
    {{% tab "Kotlin" %}}
    ```kotlin
@@ -644,8 +644,8 @@ type: multi-code-lang
    {{% /tab %}}
    {{< /tabs >}}
 
-9. (オプション) フロントエンド - バックエンドなど、環境間でトレースを手動で分散します。
-   1. クライアントリクエストにトレーサーコンテキストを挿入します。
+9. (オプション) 環境間でのトレースの手動分散(例: フロントエンドからバックエンドへ): 
+   1. クライアントリクエストにトレーサーコンテキストを注入します。
    {{< tabs >}}
    {{% tab "Kotlin" %}}
    ```kotlin
@@ -683,7 +683,7 @@ type: multi-code-lang
    ```
    {{% /tab %}}
    {{< /tabs >}}
-   1. サーバーコードのヘッダーからクライアントトレーサーコンテキストを抽出します。
+   1. サーバーコード内のヘッダーからクライアントのトレーサーコンテキストを抽出します。
    {{< tabs >}}
    {{% tab "Kotlin" %}}
    ```kotlin
@@ -728,18 +728,18 @@ type: multi-code-lang
 
    **注**: OkHttp クライアントを使用するコードベースの場合、Datadog は [以下の実装](#okhttp)を提供します。
 
-10. (オプション) スパンと一緒に追加のタグを指定するには、次のようにします。
+10. (オプション) スパンに追加のタグを付けるには: 
     ```kotlin
     span.setTag("http.url", url)
     ```
-11. (オプション) スパンをエラーがあるとマークし、対応するメソッドを使用してログに記録するには、次のようにします。
+11. (オプション) スパンをエラーがあるものとしてマークするには、対応するメソッドでエラーを記録します: 
     ```kotlin
     span.logThrowable(throwable)
     ```
     ```kotlin
     span.logErrorMessage(message)
     ```
-12. バッチ処理前にスパンイベントで属性を変更する必要がある場合は、トレース機能の有効化時に `SpanEventMapper` を実装することでそれらの属性を変更できるようになります。
+12. バッチ処理前に Span イベントの属性を変更する必要がある場合は、トレース機能を有効にするときに `SpanEventMapper` の実装を指定します: 
    {{< tabs >}}
    {{% tab "Kotlin" %}}
    ```kotlin
@@ -759,11 +759,11 @@ type: multi-code-lang
    {{% /tab %}}
    {{< /tabs >}}
 
-## Kotlin 拡張機能 {#kotlin-extensions}
+## Kotlin Extensions {#kotlin-extensions}
 
-### スパン内での Lambda の実行 {#running-a-lambda-within-a-span}
+### スパン内でのラムダの実行 {#running-a-lambda-within-a-span}
 
-特定の Lambda のパフォーマンスを監視するには、`withinSpan()` メソッドを使用できます。デフォルトではスパンのスコープが作成されますが、`activate` パラメーターを false に設定することでこの動作を無効にできます。
+特定のラムダのパフォーマンスを監視するには、`withinSpan()`メソッドを使用できます。デフォルトではスパンのスコープが作成されますが、`activate` パラメータを false に設定すると、この動作を無効にできます。
 
 ```kotlin
 import com.datadog.android.trace.withinSpan
@@ -776,7 +776,7 @@ withinSpan("<SPAN_NAME>", parentSpan, activate) {
 
 ### SQLite トランザクションのトレース {#tracing-sqlite-transaction}
 
-`SQLiteDatabase` を使用してローカルにデータを保存している場合は、以下の方法でデータベースのトランザクションをトレースすることができます。
+`SQLiteDatabase`を使用してデータをローカルに永続化している場合は、次のメソッドでデータベーストランザクションをトレースできます: 
 
 ```kotlin
 import com.datadog.android.trace.sqlite.transactionTraced
@@ -790,23 +790,23 @@ sqliteDatabase.transactionTraced("<SPAN_NAME>", isExclusive) { database ->
   setTag("<TAG_KEY>", "<TAG_VALUE>")
 }
 ```
-このメソッドは `core-ktx` AndroidX パッケージで提供されている `SQLiteDatabase.transaction` メソッドと同じように動作し、スパンオペレーション名のみを必要とします。
+これは`core-ktx` AndroidXパッケージで提供されている`SQLiteDatabase.transaction`メソッドと同様に動作し、スパン操作名のみが必要です。
 
-## インテグレーション {#integrations}
+## 統合{#integrations}
 
-Datadog SDK は、手動トレースに加えて、以下のインテグレーションを提供します。
+手動トレースに加えて、Datadog SDKは以下の統合を提供します。
 
 ### OkHttp {#okhttp}
 
-OkHttp リクエストをトレースする場合は、次のようにして提供された [インターセプター][6] (`dd-sdk-android-okhttp` ライブラリにあります) を追加できます。
+OkHttp リクエストをトレースする場合は、提供されている [Interceptor][6](`dd-sdk-android-okhttp` ライブラリにあります)を次のように追加します: 
 
-1. モジュールレベルの `build.gradle` ファイルに `dd-sdk-android-okhttp` ライブラリへの Gradle 依存関係を追加します。
+1. モジュールレベルの `build.gradle` ファイルに `dd-sdk-android-okhttp` ライブラリの Gradle 依存関係を追加します: 
    ```groovy
    dependencies {
      implementation "com.datadoghq:dd-sdk-android-okhttp:x.x.x"
    }
    ```
-2. `DatadogInterceptor` を `OkHttpClient` に追加します。各ホストエントリーは、プレーンなホスト名 (例: `"example.com"`) また単一 `*` を含むワイルドカードパターン (例: `"*.example.com"`) を受け入れます。ワイルドカードは登録可能なドメインのサブドメインのみに一致するため、`"*.com"` のようなパターンは拒否されます。
+2. `OkHttpClient`に`DatadogInterceptor`を追加します。各ホストエントリには、通常のホスト名(例: `"example.com"`)または単一の `*` を含むワイルドカードパターン(例: `"*.example.com"`)を指定できます。ワイルドカードは登録可能なドメインのサブドメインにのみ一致するため、`"*.com"`のようなパターンは拒否されます。
    {{< tabs >}}
    {{% tab "Kotlin" %}}
    ```kotlin
@@ -834,11 +834,11 @@ OkHttp リクエストをトレースする場合は、次のようにして提�
    {{% /tab %}}
    {{< /tabs >}}
 
-これにより、OkHttpClient によって処理される各リクエストに関するスパンが作成され (提供されたホストに一致)、関連するすべての情報 (URL、メソッド、ステータスコード、エラー) が自動的に入力され、トレース情報がバックエンドに伝播されて、Datadog 内で統合されたトレースが取得されます
+これにより、OkHttpClient が処理する各リクエスト(指定されたホストに一致するもの)にスパンが作成され、関連情報(URL、メソッド、ステータスコード、エラー)が自動的に設定され、トレース情報がバックエンドに伝播して Datadog 内で統合されたトレースを取得できます。
 
-ネットワークトレースは、調整可能なサンプリングレートでサンプリングされます。デフォルトでは、100% のサンプリングが適用されます。
+ネットワークトレースは、調整可能なサンプリングレートでサンプリングされます。デフォルトでは100%のサンプリングが適用されます。
 
-このインターセプターは、アプリケーションレベルでリクエストを追跡します。ネットワークレベルで `TracingInterceptor` を追加すると、リダイレクトの追跡時などにより詳細な情報を取得できます。
+インターセプターは、アプリケーションレベルでリクエストを追跡します。ネットワークレベルで `TracingInterceptor` を追加して、リダイレクトの追跡時など、より詳細な情報を取得することもできます。
 
 {{< tabs >}}
 {{% tab "Kotlin" %}}
@@ -879,9 +879,9 @@ OkHttpClient okHttpClient = new OkHttpClient.Builder()
 {{% /tab %}}
 {{< /tabs >}}
 
-この場合、特定のリクエストに対して上流のインターセプターが行ったトレースサンプリングの判断は、下流のインターセプターによって尊重されます。
+この場合、特定のリクエストに対してアップストリームのインターセプターが行ったトレースサンプリングの決定は、ダウンストリームのインターセプターによって尊重されます。
 
-OkHttp リクエストの実行方法 ( スレッドプールを使用) のため、リクエストスパンはリクエストをトリガーしたスパンと自動的にリンクされません。次のように、`Request.Builder.parentSpan` 拡張メソッドを使用して `OkHttp Request.Builder` で親スパンを手動で指定することは可能です。
+OkHttp リクエストはスレッドプールを使用して実行されるため、リクエストのスパンは、そのリクエストを開始したスパンに自動的にはリンクされません。次のように `Request.Builder.parentSpan` 拡張メソッドを使用して、`OkHttp Request.Builder` に親スパンを手動で指定できます: 
 
 {{< tabs >}}
 {{% tab "Kotlin" %}}
@@ -906,13 +906,13 @@ Request request = OkHttpRequestExtKt
 {{% /tab %}}
 {{< /tabs >}}
 
-**注**:
-* 複数のインターセプターを使用する場合、このインターセプターを最初に呼び出す必要があります。
-* Datadog 構成でカスタムトレースヘッダータイプを定義し、`GlobalDatadogTracer` で登録された SDK を使用している場合は、使用中の SDK に対して同じトレースヘッダータイプが設定されていることを確認してください。
+**注**: 
+* 複数のインターセプターを使用する場合は、このインターセプターを最初に呼び出す必要があります。
+* Datadog 設定でカスタムトレースヘッダータイプを定義し、`GlobalDatadogTracer` に登録された SDK を使用している場合は、使用中の SDK にも同じトレースヘッダータイプが設定されていることを確認してください。
 
 ### Cronet {#cronet}
 
-OkHttp の代わりに Cronet を使用する場合は、分散トレースのために `CronetEngine` をインスツルメントできます。
+OkHttp の代わりに Cronet を使用している場合は、分散トレース用に `CronetEngine` をインスツルメントできます。
 
 1. モジュールレベルの `build.gradle` ファイルに Gradle 依存関係を追加します。
    ```groovy
@@ -949,11 +949,11 @@ OkHttp の代わりに Cronet を使用する場合は、分散トレースの�
    {{% /tab %}}
    {{< /tabs >}}
 
-これにより、指定されたホストに一致する `CronetEngine` によって処理される各リクエストに関するスパンが作成されます。関連するすべての情報 (URL、メソッド、ステータスコード、エラー) が自動的に入力され、トレース情報がバックエンドに伝播されます。
+これにより、指定されたホストに一致し、`CronetEngine` によって処理される各リクエストに対してスパンが作成されます。関連するすべての情報(URL、メソッド、ステータスコード、エラー)が自動的に入力され、トレース情報がバックエンドに伝播されます。
 
 #### リダイレクトのトレース {#tracing-redirects}
 
-デフォルトでは、トレースはアプリケーションレベルで適用されます。リダイレクトされたリクエストもトレースするには、トレーススコープを `ALL` に設定します。
+デフォルトでは、トレーシングはアプリケーションレベルで適用されます。リダイレクトされたリクエストもトレースするには、トレーススコープを `ALL` に設定します。
 
 {{< tabs >}}
 {{% tab "Kotlin" %}}
@@ -985,11 +985,11 @@ CronetEngine cronetEngine = CronetIntegrationPluginKt
 {{% /tab %}}
 {{< /tabs >}}
 
-#### ヘッダー伝播専用 {#header-propagation-only}
+#### ヘッダー伝播のみ {#header-propagation-only}
 
 ローカルスパンを作成せずにトレースヘッダーを伝播するには、ヘッダー伝播専用モードを使用します。
 
-**注**: このモードでは、リソースの追跡が RUM インスツルメンテーションによって処理されるため、RUM を有効にする必要があります。`configureDatadogInstrumentation` 呼び出しに `RumNetworkInstrumentationConfiguration` を指定する必要があります。
+**注**: このモードでは RUM を有効にする必要があります。リソーストラッキングは RUM のインスツルメンテーションによって処理されるためです。`configureDatadogInstrumentation` 呼び出しで `RumNetworkInstrumentationConfiguration` を指定する必要があります。
 
 {{< tabs >}}
 {{% tab "Kotlin" %}}
@@ -1024,7 +1024,7 @@ CronetEngine cronetEngine = CronetIntegrationPluginKt
 
 #### サンプリングレート {#sampling-rate}
 
-トレースのサンプリングレートを構成するには、次のようにします。
+トレースサンプリングレートを設定するには: 
 
 {{< tabs >}}
 {{% tab "Kotlin" %}}
@@ -1056,32 +1056,32 @@ CronetEngine cronetEngine = CronetIntegrationPluginKt
 {{% /tab %}}
 {{< /tabs >}}
 
-**既知の制限**:
-* Cronet API の制限により、リダイレクトされたリクエストのトレースヘッダーが伝播されません。
-* 再試行はインスツルメントできません。
+**既知の制限事項**: 
+* Cronet API の制限により、リダイレクトされたリクエストに対してトレースヘッダーは伝播されません。
+* リトライをインスツルメントすることはできません。
 
-## バッチコレクション {#batch-collection}
+## バッチ収集 {#batch-collection}
 
-すべてのスパンは、最初にローカルデバイスにバッチで格納されます。各バッチは、取り込み仕様に従います。バッチは、ネットワークが利用可能でバッテリー残量が十分に高い場合に送信され、Datadog SDK がエンドユーザーの体験に影響を与えないようになっています。アプリケーションがフォアグラウンドにある間にネットワークが利用できない場合、またはデータのアップロードが失敗した場合、送信に成功するまでバッチは保持されます。
+すべてのスパンは、まずローカルデバイスにバッチで保存されます。各バッチはインテーク仕様に従います。ネットワークが利用可能で、Datadog SDK がエンドユーザーのエクスペリエンスに影響を与えないようバッテリー残量が十分にある場合に送信されます。アプリケーションがフォアグラウンドにあるときにネットワークが利用できない場合、またはデータのアップロードが失敗した場合、バッチは正常に送信されるまで保持されます。
 
-つまり、ユーザーがオフラインでアプリケーションを開いても、データが失われることはありません。
+つまり、ユーザーがオフライン中にアプリケーションを開いたとしても、データが失われることはありません。
 
-ディスク上のデータは、古すぎる場合は SDK がディスク容量を使いすぎないようにするために自動的に破棄されます。
+ディスク上のデータは、SDK がディスク容量を過度に使用しないよう、古くなりすぎると自動的に破棄されます。
 
 ## 初期化 {#initialization}
-`DatadogTracer` を初期化する際には、`DatadogTracerBuilder` の以下のメソッドを使用できます。
+`DatadogTracer` を初期化する際には、`DatadogTracerBuilder` の以下のメソッドを使用できます: 
 
 | メソッド                                            | 説明                                                                                                                                                                                  |
 |---------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `withServiceName(<SERVICE_NAME>)	`                | `service` の値を設定します。                                                                                                                                                            |
-| `withPartialFlushMinSpans(<INT>)`                 | このしきい値に達すると (特定の `<INT>` 量のクローズされたスパンが待機している)、フラッシュメカニズムがトリガーされ、保留中のクローズされたスパンがすべて処理されインテークに送られます。|
-| `withTag(<KEY>, <VALUE>)`                         | トレーサーが作成するスパンに追加するタグを `<KEY>:<VALUE>` のペアで設定します。                                                                                                              |
-| `setBundleWithRumEnabled(true)`                   | スパンを現在の RUM View 情報でリッチ化することを有効にするには、`true` に設定します。これにより、RUM エクスプローラーで特定の View ライフスパン中に生成されたすべてのスパンを確認することができます。  |
-| `withSampleRate(<FLOAT>)`                         | トレースを収集する割合を設定します (`0-100`)。                                                                                                                          |
-| `withTracingHeadersTypes(Set<TracingHeaderType>)` | トレーサーによって挿入されるトレースヘッダースタイルを設定します。                                                                                                                          |
-| `setTraceRateLimit(<INT>)`                        | トレースレート制限を設定します。これは、受け入れられる 1 秒あたりの最大トレース数です。                                                                                           |
+| `withServiceName(<SERVICE_NAME>)	`                | `service`の値を設定します。                                                                                                                                                            |
+| `withPartialFlushMinSpans(<INT>)`                 | このしきい値に達すると(送信待ちの終了済みスパンの数が指定された `<INT>` に達すると)、フラッシュ処理が開始され、保留中の終了済みスパンがすべて処理されてインテークに送信されます。|
+| `withTag(<KEY>, <VALUE>)`                         | Tracer によって作成されたスパンに追加する `<KEY>:<VALUE>` タグのペアを設定します。                                                                                                              |
+| `setBundleWithRumEnabled(true)`                   | スパンに現在の RUM View 情報を付加するには、`true` に設定します。これにより、RUM Explorer で特定の View の存続期間中に生成されたすべてのスパンを確認できます。  |
+| `withSampleRate(<FLOAT>)`                         | 収集するトレースの割合を定義するには、`0-100` の値を設定します。                                                                                                                          |
+| `withTracingHeadersTypes(Set<TracingHeaderType>)` | Tracer によって注入される可能性のあるトレースヘッダースタイルを設定します。                                                                                                                          |
+| `setTraceRateLimit(<INT>)`                        | トレースレート制限を設定します。これは、受け入れられる 1 秒あたりのトレースの最大数です。                                                                                           |
 
-## 参考資料 {#further-reading}
+## 関連情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -1092,4 +1092,4 @@ CronetEngine cronetEngine = CronetIntegrationPluginKt
 [5]: /ja/account_management/api-app-keys/#api-keys
 [6]: https://square.github.io/okhttp/interceptors/
 
-[7]: /ja/real_user_monitoring/error_tracking/mobile/android/?tab=us#upload-your-mapping-file
+[7]: /ja/error_tracking/frontend/mobile/android/?tab=us#upload-your-mapping-file

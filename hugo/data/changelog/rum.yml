@@ -175,3 +175,16 @@ entries:
       - AggregateRUMTimeseries
       - QueryRUMTimeseries
     title: Update RUM Performance Timeseries docs
+  - change_type: modified
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42849
+    operations:
+      - CreateRUMApplication
+    title: Document 409 Conflict on CreateRUMApplication
+  - change_type: added
+    date: '2026-12-15'
+    link: https://github.com/DataDog/documentation/pull/42860
+    operations:
+      - GetRUMGeoIPProcessing
+      - UpdateRUMGeoIPProcessing
+    title: Add GeoIP processing configuration endpoints

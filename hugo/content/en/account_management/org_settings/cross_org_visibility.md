@@ -14,7 +14,7 @@ Cross-organization visibility allows customers to share data between different o
 This document explains:
 - What cross-organization visibility [enables](#capabilities)
 - How to [share](#create-a-connection) data across your organizations
-- How to create a [Dashboard and Notebook widget](#create-a-widget-with-cross-organization-data) or [API query](#in-the-api-1) with data from your other organizations
+- How to create a [Dashboard and Notebook widget](#create-a-widget-with-cross-organization-data) or [API query](#in-the-api) with data from your other organizations
 
 ## Capabilities
 
@@ -76,9 +76,29 @@ Deleting a connection stops the destination organization from querying the sourc
 1. Click the trash can ({{< ui >}}Delete{{< /ui >}}) icon on the connection you wish to delete. The {{< ui >}}Are you sure?{{< /ui >}} prompt appears.
 1. Click {{< ui >}}Delete{{< /ui >}}.
 
-### In the API
+### Manage connections with the API
 
 To configure connections using the API, see the [cross-organizations connections API][7].
+
+### Manage connections with Terraform
+
+You can use the [`datadog_org_connection`][16] resource to configure cross-organization connections with Terraform. The `datadog_org_connection` resource is available in version 3.75.0 and later of the Datadog Terraform provider.
+
+To create a cross-organization connection with Terraform:
+
+1. Configure the Datadog Terraform provider with an API key and application key from the _source_ organization.
+1. Add the `datadog_org_connection` resource with the following arguments:
+   - `sink_org_id`: The UUID of the destination organization. Get the UUID from the [Organizations endpoint][9].
+   - `connection_types`: The data types to share with the destination organization. For example, `metrics` and `logs`. For the full list of supported values, see [Create Org Connection][17] in the API reference.
+
+   For example:
+
+   {{< code-block lang="hcl" >}}
+resource "datadog_org_connection" "example" {
+  sink_org_id      = "<DESTINATION_ORG_UUID>"
+  connection_types = ["metrics", "logs"]
+}
+{{< /code-block >}}
 
 ## Create a widget with cross-organization data
 
@@ -102,7 +122,7 @@ The following screenshot shows an example of a cross-organization formula query.
 ### In the API
 
 <div class="alert alert-info">
-The <a href="https://registry.terraform.io/providers/DataDog/datadog/latest/docs">Datadog Terraform Provider</a> does not support creation of cross-organization connections. However, you can manage a dashboard containing widgets with cross-org queries through Terraform by exporting the dashboard to JSON.
+You can manage a dashboard containing widgets with cross-org queries through the <a href="https://registry.terraform.io/providers/DataDog/datadog/latest/docs">Datadog Terraform Provider</a> by exporting the dashboard to JSON.
 </div>
 
 You can include cross-organization data in Dashboard and Notebook widget JSON with the `cross_org_uuids` field. The same field is available in the Metrics API formula query endpoints:
@@ -202,3 +222,5 @@ To restore general access to a cross-organization connection with restricted acc
 [13]: /account_management/rbac/data_access/
 [14]: /logs/guide/logs-rbac-permissions/?tab=ui#create-a-restriction-query
 [15]: /api/latest/metrics/#query-scalar-data-across-multiple-products
+[16]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/org_connection
+[17]: /api/latest/org-connections/#create-org-connection

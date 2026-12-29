@@ -31,6 +31,7 @@ Use this table to find troubleshooting steps for common errors.
 | `Element not found`                            | [Test execution → Element selection issues](#element-detection-warning-in-browser-test-steps) |
 | `Unsupported browser version`                  | [Private Locations → Browser compatibility](?tab=common#requirements-for-browser-tests-running-on-private-location) |
 | `Failed to load resource: ERR_INVALID_ARGUMENT` | [Private Locations → Chrome 149 issue](?tab=common#chrome-149-issue-on-private-locations) |
+| `Request denied because hostname resolves to blocked` | [Private Locations → Blocked private IP addresses](?tab=common#requests-to-private-ip-addresses-blocked-in-worker-1760-and-later) |
 
 
 ## API tests
@@ -250,6 +251,38 @@ Additionally, `ping` requires elevated privileges to create the raw socket. The 
 
 {{< img src="synthetics/timeout.png" alt="API test on private location timing out" style="width:70%;" >}}
 
+### Requests to private IP addresses blocked in worker 1.76.0 and later
+
+Tests on a private location fail with an error such as the following:
+
+```text
+Request denied because hostname resolves to blocked <IP_ADDRESS>.
+```
+
+**Cause**: In worker version 1.76.0 and later, the worker blocks reserved and private IP ranges by default. These ranges include `10.0.0.0/8`, `172.16.0.0/12`, and `192.168.0.0/16`. The default applies to every private location that doesn't set `enableDefaultBlockedIpRanges`.
+
+You can set `enableDefaultBlockedIpRanges` in the configuration file, with an environment variable, or with a command-line option. If none of these sets it, the worker blocks these ranges by default after it upgrades to version 1.76.0 or later. If your worker uses the `latest` image tag, the upgrade happens the next time the container restarts, even if you don't change your configuration.
+
+**Solution**:
+
+1. Find the IP addresses or hostnames that your failing tests target.
+2. Add the addresses to `allowedIPRanges` in your worker configuration. For targets whose IP address changes, such as Kubernetes pods, add a CIDR range that covers all of them instead of a single `/32` address. For example:
+
+   ```json
+   {
+     "allowedIPRanges": {
+       "4": ["10.20.0.0/16"]
+     }
+   }
+   ```
+
+   To allow a hostname instead, add it to `allowedDomainNames`.
+3. Restart the worker to apply the change.
+
+To set these options with environment variables or command-line options, see [Private Location Network Security Hardening][107]. Datadog doesn't recommend setting `enableDefaultBlockedIpRanges` to `false`, because tests can then reach every reserved IP range.
+
+<div class="alert alert-info"><code>allowedIPRanges</code> and <code>allowedDomainNames</code> don't apply to critical infrastructure, such as HashiCorp Vault or the Kubernetes API. If your tests target these services, see <a href="/synthetics/platform/private_locations/network_security/#critical-infrastructure-blocking">Critical infrastructure blocking</a>.</div>
+
 ### Chrome 149 issue on private locations
 
 Chrome version 149 introduced stricter validation for request headers, which can cause subresource requests to fail with `net::ERR_INVALID_ARGUMENT`. Earlier Chrome versions were more permissive.
@@ -262,6 +295,7 @@ Chrome version 149 introduced stricter validation for request headers, which can
 [104]: /help/
 [105]: https://docs.aws.amazon.com/general/latest/gr/signature-version-4.html
 [106]: https://hub.docker.com/r/datadog/synthetics-private-location-worker
+[107]: /synthetics/platform/private_locations/network_security/#recommended-defaults
 
 {{% /tab %}}
 {{% tab "Docker" %}}

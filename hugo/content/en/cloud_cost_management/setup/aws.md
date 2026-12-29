@@ -281,8 +281,6 @@ The **Set up with AI Agent** flow creates or imports a Cost and Usage Report and
 
 {{< /tabs >}}
 
-<div class="alert alert-warning">Deleting a Legacy CUR account and configuring a new CUR 2.0 account can result in duplicate charges. Enable CUR 2.0 only when you configure a new AWS account.</div>
-
 #### Permissions for AWS Cost Optimization Hub recommendations
 
 Cloud Cost Management generates some [recommendations][30] from data sourced from [AWS Cost Optimization Hub][31]. For Datadog to receive these recommendations, the Datadog AWS integration IAM role must include the following permissions:
@@ -311,6 +309,101 @@ Navigate to [**Cloud Cost** > **Settings**, select **Accounts**][17], and then c
 Click {{< ui >}}Billing dataset{{< /ui >}} to access the Account Filtering UI.
 
 {{< img src="cloud_cost/account_filtering/account_filtering.png" alt="Account Filtering UI to filter AWS member accounts" style="width:100%;" >}}
+
+### Migrate to CUR 2.0
+
+To migrate a Legacy CUR account to CUR 2.0, navigate to [**Cloud Cost** > **Settings**, select **Accounts**][17], click {{< ui >}}Migrate to CUR 2.0{{< /ui >}} on the Legacy CUR account, and follow the CUR 2.0 setup. Your cost data has no gaps or duplicate costs during the migration. Cloud Cost Management keeps showing Legacy CUR data until CUR 2.0 data is available, then progressively replaces it with CUR 2.0 data.
+
+**Note**: The {{< ui >}}Migrate to CUR 2.0{{< /ui >}} button only appears if the Legacy CUR account is active and no CUR 2.0 account exists for the same AWS account.
+
+{{< img src="cloud_cost/setup/aws_migrate_to_cur2.png" alt="Migrate to CUR 2.0 button on a Legacy CUR account card" style="width:100%;" >}}
+
+#### Migrate with Terraform
+
+Migrating with Terraform requires version 4.34.0 or later of the Datadog provider, Terraform 1.7 or later, and a CUR 2.0 export that the Datadog integration role can read.
+
+1. Find the Legacy CUR account ID: run `terraform state show datadog_aws_cur_config.<RESOURCE_NAME>` and copy the `id` value from the output.
+2. Replace the `datadog_aws_cur_config` resource with a `removed` block so that Terraform stops managing the Legacy CUR account without deleting it.
+3. Add a [`datadog_integration_aws_account_ccm_config`][34] resource for the CUR 2.0 export, and set `migrate_from_cloud_account_id` to the Legacy CUR account ID from step 1.
+4. Run `terraform apply` to start the migration.
+
+The following example shows the configuration after these steps:
+
+```hcl
+removed {
+  from = datadog_aws_cur_config.legacy
+  lifecycle {
+    destroy = false
+  }
+}
+
+data "datadog_integration_aws_account" "main" {
+  aws_account_id = "<AWS_ACCOUNT_ID>"
+}
+
+resource "datadog_integration_aws_account_ccm_config" "cur2" {
+  aws_account_config_id         = data.datadog_integration_aws_account.main.id
+  migrate_from_cloud_account_id = <LEGACY_CUR_ACCOUNT_ID>
+
+  ccm_config {
+    data_export_configs {
+      report_name   = "<CUR_2.0_EXPORT_NAME>"
+      report_prefix = "<EXPORT_PATH_PREFIX>"
+      report_type   = "CUR2.0"
+      bucket_name   = "<BUCKET_NAME>"
+      bucket_region = "<BUCKET_REGION>"
+    }
+  }
+}
+```
+
+#### Update Terraform after migrating in Datadog
+
+If your configuration still has the `datadog_aws_cur_config` resource after you migrate the account in Datadog, `terraform apply` fails with an error like the following:
+
+```text
+AWS account <AWS_ACCOUNT_ID> was migrated to CUR 2.0, so its legacy CUR config can't be created again.
+```
+
+Updating your configuration requires version 4.20.0 or later of the Datadog provider and Terraform 1.7 or later.
+
+1. Replace the `datadog_aws_cur_config` resource with a `removed` block.
+2. Add a `datadog_integration_aws_account_ccm_config` resource with the account's CUR 2.0 export settings, and an `import` block for it.
+3. Run `terraform plan` and confirm that it only imports the CUR 2.0 configuration and removes the Legacy CUR resource from state. Then run `terraform apply`.
+
+The following example shows the configuration after these steps:
+
+```hcl
+removed {
+  from = datadog_aws_cur_config.legacy
+  lifecycle {
+    destroy = false
+  }
+}
+
+data "datadog_integration_aws_account" "main" {
+  aws_account_id = "<AWS_ACCOUNT_ID>"
+}
+
+import {
+  to = datadog_integration_aws_account_ccm_config.cur2
+  id = data.datadog_integration_aws_account.main.id
+}
+
+resource "datadog_integration_aws_account_ccm_config" "cur2" {
+  aws_account_config_id = data.datadog_integration_aws_account.main.id
+
+  ccm_config {
+    data_export_configs {
+      report_name   = "<CUR_2.0_EXPORT_NAME>"
+      report_prefix = "<EXPORT_PATH_PREFIX>"
+      report_type   = "CUR2.0"
+      bucket_name   = "<BUCKET_NAME>"
+      bucket_region = "<BUCKET_REGION>"
+    }
+  }
+}
+```
 
 ### Getting historical data
 
@@ -581,3 +674,4 @@ After the billing conductor CUR is created, follow the Cloud Cost Management ins
 [31]: https://docs.aws.amazon.com/cost-management/latest/userguide/cost-optimization-hub.html
 [32]: /integrations/amazon_web_services/
 [33]: https://docs.aws.amazon.com/cur/latest/userguide/table-dictionary-cur2.html
+[34]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/integration_aws_account_ccm_config

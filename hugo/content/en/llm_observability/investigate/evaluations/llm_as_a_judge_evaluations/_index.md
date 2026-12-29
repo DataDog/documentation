@@ -5,15 +5,6 @@ aliases:
 - /llm_observability/configure/evaluations/llm_as_a_judge_evaluations/
 description: How to create custom LLM-as-a-judge evaluators, and how to use their evaluation results across Agent Observability.
 further_reading:
-- link: "https://www.datadoghq.com/blog/manage-ai-cost-and-performance-with-datadog/"
-  tag: "Blog"
-  text: "Driving AI ROI: How Datadog connects cost, performance, and infrastructure so you can scale responsibly"
-- link: https://www.datadoghq.com/blog/llm-aws-strands
-  tag: Blog
-  text: Gain visibility into Strands Agents workflows with Datadog LLM Observability
-- link: "https://www.datadoghq.com/blog/llm-evaluation-framework-best-practices/"
-  tag: "Blog"
-  text: "Building an LLM evaluation framework: best practices"
 - link: "/llm_observability/quickstart/terms/"
   tag: "Documentation"
   text: "Learn about Agent Observability terms and concepts"
@@ -23,6 +14,18 @@ further_reading:
 - link: "/llm_observability/investigate/evaluations/managed_evaluations"
   tag: "Documentation"
   text: "Learn about managed evaluators"
+- link: "https://www.datadoghq.com/blog/manage-ai-cost-and-performance-with-datadog/"
+  tag: "Blog"
+  text: "Driving AI ROI: How Datadog connects cost, performance, and infrastructure so you can scale responsibly"
+- link: https://www.datadoghq.com/blog/llm-aws-strands
+  tag: Blog
+  text: Gain visibility into Strands Agents workflows with Datadog LLM Observability
+- link: "https://www.datadoghq.com/blog/llm-evaluation-framework-best-practices/"
+  tag: "Blog"
+  text: "Building an LLM evaluation framework: best practices"
+- link: "https://www.datadoghq.com/blog/audio-image-evaluators/"
+  tag: "Blog"
+  text: "Evaluate voice and image agent quality with Datadog"
 - link: "https://huggingface.co/learn/cookbook/llm_judge"
   tag: "Hugging Face"
   text: "Using LLM-as-a-judge for an automated and versatile evaluation"

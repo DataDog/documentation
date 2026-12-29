@@ -22,7 +22,7 @@ Serverless 워크로드는 일반 [OTLP 로그][3] 및 [OTLP 메트릭][4] 수�
 - **Azure**: Container Apps, Web Apps(App Service), Azure Functions
 - **GCP**: Cloud Run, Cloud Run Functions, GKE Autopilot
 
-<div class="alert alert-info">Collector를 실행하기 어려운 경우(예: Lambda) 직접 수집을 사용하세요. Collector는 메타데이터 보강, 정규화 및 중앙 집중식 샘플링을 추가합니다. ECS Fargate에서 <a href="/opentelemetry/setup/ddot_collector/install/ecs_fargate/">Agent의 Collector</a>를 실행하거나 <a href="/opentelemetry/setup/collector_exporter/#serverless-and-task-based-runtimes">업스트림 Collector 구성</a>을 조정하세요. EKS Fargate에서 <a href="/opentelemetry/setup/ddot_collector/install/eks_fargate/">Agent의 Collector</a>를 실행하세요. 다른 플랫폼의 경우 <a href="/opentelemetry/setup/">Datadog으로 OpenTelemetry 데이터 전송</a>을 참조하여 설정을 선택하세요.</div>
+<div class="alert alert-info">Collector를 실행하기 어려운 경우(예: Lambda) 직접 수집을 사용하세요. Collector는 메타데이터 보강, 정규화 및 중앙 집중식 샘플링을 추가합니다. ECS Fargate에서 <a href="/opentelemetry/setup/agent/collector/ecs_fargate/">Agent의 Collector</a>를 실행하거나 <a href="/opentelemetry/setup/collector_exporter/#serverless-and-task-based-runtimes">업스트림 Collector 구성</a>을 조정하세요. EKS Fargate에서 <a href="/opentelemetry/setup/agent/collector/eks_fargate/">Agent의 Collector</a>를 실행하세요. 다른 플랫폼의 경우 <a href="/opentelemetry/setup/">Datadog으로 OpenTelemetry 데이터 전송</a>을 참조하여 설정을 선택하세요.</div>
 
 ## 전제 조건 {#prerequisites}
 
@@ -122,9 +122,9 @@ export OTEL_RESOURCE_ATTRIBUTES="aws.ecs.task.arn=arn:aws:ecs:us-east-1:12345678
 {{% /tab %}}
 {{% tab "Azure" %}}
 
-<div class="alert alert-info">OpenTelemetry Collector를 사용하는 설정에서는 <a href="https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/resourcedetectionprocessor#azure">Azure 리소스 감지 프로세서</a>를 사용하여 리소스 속성을 채울 수 있습니다. Collector 없이 직접 OTLP를 수집하려면 다음 섹션에 나열된 속성을 수동으로 설정하거나 사용 가능한 경우 SDK 수준의 Azure 리소스 감지기를 사용하세요(언어 SDK별로 지원 범위가 다름).</div>
+<div class="alert alert-info">OpenTelemetry Collector를 사용하는 설정에서는 <a href="https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/resourcedetectionprocessor#azure">Azure 리소스 감지 프로세서</a>를 사용하여 리소스 속성을 채울 수 있습니다. Collector 없이 직접 OTLP를 수집하려면 다음 섹션에 나열된 속성을 수동으로 설정하거나, 사용 가능한 경우 SDK 수준의 Azure 리소스 감지기를 사용하세요(언어 SDK별로 지원 범위가 다름).</div>
 
-### 컨테이너 앱 {#container-apps}
+### Container Apps {#container-apps}
 
 Container Apps에 대한 Azure 리소스 탐지기 지원은 언어별 SDK에 따라 다릅니다. 리소스 속성을 수동으로 설정하세요.
 
@@ -136,11 +136,11 @@ export OTEL_SERVICE_NAME="my-container-app"
 export OTEL_RESOURCE_ATTRIBUTES="cloud.provider=azure,cloud.platform=azure.container_apps,cloud.resource_id=/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.App/containerApps/{appName}"
 ```
 
-사이드카로 OpenTelemetry Collector를 실행하는 경우 대신 `resourcedetection` 프로세서(Collector Contrib v0.159.0 이상)의 Azure Container Apps 감지기를 사용할 수 있습니다. 감지기가 Container Apps 환경에서 구독 ID 또는 리소스 그룹을 읽을 수 없으므로 `cloud.account.id={subscriptionId}` 및 `azure.resource_group.name={resourceGroup}`을 리소스 속성으로 설정하세요. 나머지는 모두 감지기에 의해 자동으로 설정됩니다.
+사이드카로 OpenTelemetry Collector를 실행하는 경우, 대신 `resourcedetection` 프로세서(Collector Contrib v0.159.0 이상)의 Azure Container Apps 감지기를 사용할 수 있습니다. 감지기가 Container Apps 환경에서 구독 ID나 리소스 그룹을 읽을 수 없으므로 `cloud.account.id={subscriptionId}`와 `azure.resource_group.name={resourceGroup}`을 리소스 속성으로 설정하세요. 나머지 모든 항목은 감지기에 의해 자동으로 설정됩니다.
 
 ### Web Apps(App Service) {#web-apps-app-service}
 
-[Java][101], [.NET][102], [Node.js][103] 또는 [Python][104] SDK용 Azure App Service 리소스 감지기를 사용하거나 `OTEL_RESOURCE_ATTRIBUTES`를 수동으로 설정하세요.
+[Java][101], [.NET][102], [Node.js][103] 또는 [Python][104] SDK에 Azure App Service 리소스 감지기를 사용하거나 `OTEL_RESOURCE_ATTRIBUTES`을 수동으로 설정하세요.
 
 ```shell
 export OTEL_EXPORTER_OTLP_TRACES_PROTOCOL="http/protobuf"
@@ -150,11 +150,11 @@ export OTEL_SERVICE_NAME="my-web-app"
 export OTEL_RESOURCE_ATTRIBUTES="cloud.provider=azure,cloud.platform=azure.app_service,cloud.resource_id=/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.Web/sites/{appName}"
 ```
 
-사이드카로 OpenTelemetry Collector를 실행하는 경우 이러한 리소스 속성을 수동으로 설정하는 대신 `resourcedetection` 프로세서(Collector Contrib v0.160.0 이상)의 Azure App Service 감지기(`azureappservice`)를 사용할 수 있습니다.
+사이드카로 OpenTelemetry Collector를 실행하는 경우, 이러한 리소스 속성을 수동으로 설정하는 대신 `resourcedetection` 프로세서(Collector Contrib v0.160.0 이상)의 Azure App Service 감지기(`azureappservice`)를 사용할 수 있습니다.
 
 ### Azure Functions {#azure-functions}
 
-[Node.js][103], [Python][104] 또는 [Java][101] SDK용 Azure Functions 리소스 감지기를 사용하거나 `OTEL_RESOURCE_ATTRIBUTES`를 수동으로 설정하세요.
+[Node.js][103], [Python][104] 또는 [Java][101] SDK에 Azure Functions 리소스 감지기를 사용하거나 `OTEL_RESOURCE_ATTRIBUTES`을 수동으로 설정하세요.
 
 ```shell
 export OTEL_EXPORTER_OTLP_TRACES_PROTOCOL="http/protobuf"

@@ -200,6 +200,7 @@ If you encounter any of the following issues, you may be exceeding [Datadog's vo
 - Your trace metrics are not reporting as you would expect in the Datadog platform.
 - You are missing some of your resources that you expected to see in the Datadog platform.
 - You are seeing traces from your service but are not able to find this service on the [Catalog page][32].
+- Inferred entities (for example, databases or external APIs) are missing from Catalog, or service map stats look incorrect.
 
 {{% collapse-content title="Data volume guidelines" level="h3" %}}
 
@@ -212,6 +213,7 @@ Datadog accepts the following combinations for a given 40-minute interval:
 - 100 unique `operation names` per environment and service
 - 1000 unique `resources` per environment, service, and operation name
 - 30 unique `versions` per environment and service
+- 100 unique `inferred entities` (combinations of peer tags) per environment, service, and operation name
 
 If you need to accommodate larger volumes, contact [Datadog support][1] with your use case.
 

@@ -19,21 +19,7 @@
 
 {{ define "main" }}
   {{ $ctx := . }}
-  <div class="row">
-    <div class="col-12 order-1">
-        <h1 id="pagetitle">{{ .Title }}</h1>
-        <p>{{ .Params.content | safeHTML }}</p>
-
-    </div>
-    <div class="col-12">
-        {{ partial "breadcrumbs.html" . }}
-    </div>
-  </div>
-  {{ partial "translate_status_banner/translate_status_banner.html" . }}
-
-  {{ $products := slice }}
   <div
-  class="filter-search-main row w-100"
   x-data="{
     filterValue: '',
     searchValue: '',
@@ -77,6 +63,25 @@
     }
   }"
   x-init="updateWithURLParams()">
+  <div class="row">
+    <div class="col-12 order-1">
+        <h1 id="pagetitle">{{ .Title }}</h1>
+        <p>{{ .Params.content | safeHTML }}</p>
+        {{ with .Params.rum_content }}
+          {{/*  Shown only when the RUM filter or a RUM SDK filter is selected  */}}
+          <p style="display: none;" x-show="['rum', 'android', 'ios', 'browser', 'roku', 'flutter', 'kotlin-multiplatform'].includes(filterValue)">{{ . | safeHTML }}</p>
+        {{ end }}
+
+    </div>
+    <div class="col-12">
+        {{ partial "breadcrumbs.html" . }}
+    </div>
+  </div>
+  {{ partial "translate_status_banner/translate_status_banner.html" . }}
+
+  {{ $products := slice }}
+  <div
+  class="filter-search-main row w-100">
     <div
     class="standard-attributes table-wrapper order-1">
       <table>
@@ -195,4 +200,5 @@
 
 
   {{ .Content }}
+  </div>
 {{ end }}

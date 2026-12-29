@@ -28,8 +28,10 @@ Each supported SDK includes an `ExposureHook`, an [OpenFeature hook][1] that cal
 | [Browser][4] (JavaScript, React, Angular) | `@datadog/openfeature-browser` 2.3.0 |
 | [Flutter][13] (Dart) | `datadog_flags` 1.2.0 or `datadog_flags_flutter` 1.2.0, with `openfeature_dart_client_sdk` 0.0.1 |
 | [Go][3] | `dd-trace-go` 2.12.0 |
+| [iOS][19] (Swift) | `dd-sdk-ios` 3.24.0 and `DatadogOpenFeatureProvider` 0.4.0, with OpenFeature Swift SDK 0.7.1, through Swift Package Manager with Xcode 26 |
 | [Java][2] | `dd-java-agent` and `dd-openfeature` 1.68.0 |
 | [Node.js][9] | `dd-trace` 6.24.0 (6.x) or 5.135.0 (5.x) |
+| [PHP][18] | `dd-trace-php` 2.1.1, with `open-feature/sdk` 2.1 |
 | [Python][11] | `ddtrace` 4.18.0 |
 | [Ruby][10] | `datadog` 2.49.0, with `openfeature-sdk` 0.5.1 |
 
@@ -41,7 +43,7 @@ The SDK deduplicates exposures for each flag and subject. It records an exposure
 
 ## Record exposures with ExposureHook
 
-Create an `ExposureHook` with a callback and register it with OpenFeature. The callback runs for every completed evaluation, including evaluations that error, evaluations that are not exposures, and repeats. Use `shouldSend()` to keep only new exposures.
+Create an `ExposureHook` with a callback and register it with OpenFeature. The callback runs for every completed evaluation, including evaluations that error, evaluations that are not exposures, and repeats. Use `shouldSend()` to keep only new exposures. In PHP, the hook reports every exposure, including repeats, and you deduplicate the records yourself. See the PHP tab.
 
 The callback runs on the evaluation thread, inside your request. Do not write to your data store or do other blocking I/O in the callback. Copy the values you need to a background queue, and write them to your data store from that queue. An error in the callback does not affect the flag evaluation.
 
@@ -215,6 +217,44 @@ Create the hook once and reuse it. The callback can run concurrently, so make it
 Do not change `e.Details.Value`. For object flags, the value can share data with the provider. Copy it before you change it or process it in the background.
 
 {{% /tab %}}
+{{% tab "iOS" %}}
+
+{{< code-block lang="swift" >}}
+import DatadogOpenFeatureProvider
+import OpenFeature
+
+// Register the hook before the first evaluation.
+OpenFeatureAPI.shared.addHooks(hooks: ExposureHook { evaluation in
+    guard evaluation.shouldSend else {
+        return
+    }
+    // ExposureRecord is your application's own type.
+    // exposureQueue is your application's own thread-safe, bounded queue.
+    exposureQueue.enqueue(
+        ExposureRecord(
+            timestamp: Date(),
+            subject: evaluation.targetingKey,
+            flag: evaluation.flagKey,
+            allocation: evaluation.allocationKey,
+            variant: evaluation.variant,
+            features: evaluation.features
+        )
+    )
+})
+// A background queue takes records from `exposureQueue` and writes them to your data store.
+{{< /code-block >}}
+
+Register the hook on `OpenFeatureAPI.shared` or on a client before the first evaluation. The SDK records exposures with or without a hook, so a hook that you register later reports repeats of earlier exposures as cache hits. The hook reports evaluations of `DatadogProvider`, and it skips other providers with one warning.
+
+The callback runs in the hook's `finally` stage, on the thread that evaluated the flag, including the main thread. Several threads can call it at the same time, so make it thread-safe.
+
+`targetingKey` is the subject that the Datadog SDK evaluated, as in the Datadog exposure. Before the first evaluation context is set, or while a context change is in progress, it can differ from the targeting key of the OpenFeature context.
+
+Each `FlagsClient` keeps its exposure cache in memory, for up to 5,000 subject and flag pairs. After the app restarts, the first evaluation of a flag is a new exposure.
+
+`ExposureHook` requires Swift Package Manager, because CocoaPods offers `dd-sdk-ios` up to version 3.20.0.
+
+{{% /tab %}}
 {{% tab "Java" %}}
 
 {{< code-block lang="java" >}}
@@ -273,6 +313,48 @@ OpenFeature.addHooks(
 await OpenFeature.setProviderAndWait(tracer.openfeature)
 // A background task writes the records in `exposures` to your data store.
 {{< /code-block >}}
+
+{{% /tab %}}
+{{% tab "PHP" %}}
+
+{{< code-block lang="php" >}}
+use DDTrace\OpenFeature\ExposureEvaluation;
+use DDTrace\OpenFeature\ExposureHook;
+use OpenFeature\OpenFeatureAPI;
+
+$maxQueuedExposures = 10_000;
+$exposures = new ArrayObject();
+
+OpenFeatureAPI::getInstance()->addHooks(new ExposureHook(
+    function (ExposureEvaluation $evaluation) use ($exposures, $maxQueuedExposures): void {
+        if (!$evaluation->isExposure()) {
+            return;
+        }
+        // The buffer is full. Drop the record instead of letting memory grow.
+        if (count($exposures) >= $maxQueuedExposures) {
+            return;
+        }
+        $exposures->append([
+            'timestamp' => microtime(true),
+            'subject' => $evaluation->getTargetingKey(),
+            'flag' => $evaluation->getFlagKey(),
+            'allocation' => $evaluation->getAllocationKey(),
+            'variant' => $evaluation->getVariant(),
+            'split_serial_id' => $evaluation->getSplitSerialId(),
+            'features' => $evaluation->getFeatures(),
+        ]);
+    }
+));
+// After the response is sent, deduplicate the records in `$exposures` and write them to your data store.
+{{< /code-block >}}
+
+The PHP hook reports every exposure, including repeats: `isExposure()` is `true` for every successful evaluation of an allocation that logs exposures. Deduplicate the records yourself. For each flag and subject, record an exposure only when the allocation, variant, or split serial ID differs from the last record. Include the split serial ID in the comparison because it changes when the exposure context changes, such as when a covered experiment in a holdout ships, even if the variant stays the same.
+
+The callback receives only the flag that you evaluate through the OpenFeature client. Datadog can also receive exposures for that flag's prerequisite flags, so your records can have fewer exposures than Datadog has.
+
+Evaluate flags through an OpenFeature client. If you call the Datadog provider's `resolve*` methods directly, no hooks run and the SDK records no exposure.
+
+With `open-feature/sdk` 2.4.0 or later, the provider also writes the split features to the flag metadata, under keys that start with `__dd_feature.`.
 
 {{% /tab %}}
 {{% tab "Python" %}}
@@ -376,8 +458,10 @@ The following table lists the member names for each SDK:
 | Browser | `isExposure()` | `isCacheHit()` | `shouldSend()` | `getFeatures()` | `flagKey`, `variant`, `allocation`, `targetingKey`, and `context` | `details` |
 | Flutter | `isExposure` | `isCacheHit` | `shouldSend` | `features` | `flagKey`, `variant`, `allocationKey`, `targetingKey`, and `evaluationContext` | Not available |
 | Go | `IsExposure()` | `IsCacheHit()` | `ShouldSend()` | `Features()` | `Details.FlagKey`, `Details.Variant`, `AllocationKey()`, and `Context` | `Details` |
+| iOS | `isExposure` | `isCacheHit` | `shouldSend` | `features` | `flagKey`, `variant`, `allocationKey`, `targetingKey`, and `evaluationContext` | Not available |
 | Java | `isExposure()` | `isCacheHit()` | `shouldSend()` | `getFeatures()` | `getFlagKey()`, `getVariant()`, `getAllocationKey()`, `getTargetingKey()`, and `getContext()` | `getDetails()` |
 | Node.js | `isExposure()` | `isCacheHit()` | `shouldSend()` | `getFeatures()` | `flagKey`, `variant`, `allocation`, `targetingKey`, and `context` | `details` |
+| PHP | `isExposure()` | Not available | Not available | `getFeatures()` | `getFlagKey()`, `getVariant()`, `getAllocationKey()`, `getSplitSerialId()`, `getTargetingKey()`, and `getEvaluationContext()` | Not available |
 | Python | `is_exposure` | `is_cache_hit` | `should_send` | `features` | `flag_key`, `variant`, `allocation_key`, `targeting_key`, and `evaluation_context` | `details` |
 | Ruby | `exposure?` | `cache_hit?` | `should_send?` | `features` | `flag_key`, `variant`, `allocation_key`, `targeting_key`, and `evaluation_context` | `evaluation_details` |
 
@@ -412,7 +496,7 @@ To analyze exposures in Datadog Experiments with an [Exposure SQL Model][6], rec
 | Timestamp | The time of the evaluation. |
 | Subject | The targeting key of the evaluation context. |
 | Flag key | The evaluation details. |
-| Allocation key | Java: `getAllocationKey()`, or the `allocationKey` flag metadata key in 1.68.x. Go: `AllocationKey()`. Node.js and browser: `allocation`. Ruby and Python: `allocation_key`. .NET: `AllocationKey`. Android and Flutter: `allocationKey`. |
+| Allocation key | Java: `getAllocationKey()`, or the `allocationKey` flag metadata key in 1.68.x. Go: `AllocationKey()`. Node.js and browser: `allocation`. Ruby and Python: `allocation_key`. .NET: `AllocationKey`. Android, Flutter, and iOS: `allocationKey`. PHP: `getAllocationKey()`. |
 | Variant | The evaluation details. |
 | `holdout.key`, `holdout.assignment_group`, `holdout.should_include_in_holdout_analysis` | The split features, for flags in a holdout. |
 
@@ -430,7 +514,7 @@ Set this environment variable on your application before it starts:
 DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false
 {{< /code-block >}}
 
-This setting applies to the Java, Go, Node.js, Ruby, Python, and .NET SDKs. In Ruby, you can also set `c.feature_flags.exposures_datadog_logging_enabled = false` in a `Datadog.configure` block.
+This setting applies to the Java, Go, Node.js, PHP, Ruby, Python, and .NET SDKs. In PHP, the hook receives the same evaluations with either setting. In Ruby, you can also set `c.feature_flags.exposures_datadog_logging_enabled = false` in a `Datadog.configure` block.
 
 This setting stops only the exposures sent to Datadog. It does not stop the aggregated flag evaluation events. To stop those events too, set:
 
@@ -481,6 +565,18 @@ final provider = DatadogProvider.fromConfiguration(
 
 To also stop the aggregated flag evaluation telemetry, set `trackEvaluations` to `false`.
 
+### iOS SDK
+
+Set `trackExposures` to `false` in the `Flags.Configuration` that you pass to `Flags.enable(with:)`:
+
+{{< code-block lang="swift" >}}
+Flags.enable(with: Flags.Configuration(trackExposures: false))
+{{< /code-block >}}
+
+This setting stops the exposures sent to Datadog. `ExposureHook` keeps working, and `isExposure` and `shouldSend` give the same results.
+
+Passing a `FlagsClient.Configuration` with `trackExposures: false` to `DatadogProvider(configuration:)` gives the hook no exposures: `isExposure` and `shouldSend` are `false` for all its evaluations. To record exposures in your own data store only, use the SDK-wide `Flags.Configuration` setting.
+
 ## Limitations
 
 - **OpenFeature MultiProvider**:
@@ -494,6 +590,7 @@ To also stop the aggregated flag evaluation telemetry, set `trackEvaluations` to
   - If you wrap `DatadogProvider` in your own provider, return its `GetProviderHooks()` from your wrapper and pass its `FlagMetadata` through unchanged. Otherwise, the SDK sends no exposures, and the `ExposureHook` exposure decisions are unreliable.
 - **Android**: Under a composed provider, such as `MultiProvider`, the SDK records no exposures. Register the Datadog provider directly with OpenFeature.
 - **Flutter**: `ExposureHook` handles evaluations from `DatadogProvider`, or from a provider that wraps it and returns its `hooks` and `metadata`. It skips evaluations from other providers and logs a warning. Register `DatadogProvider` directly with OpenFeature.
+- **PHP**: Under an OpenFeature `MultiProvider`, the SDK records no exposures and sends none to Datadog. `ExposureHook` skips the callback and logs one warning. Register the Datadog provider directly with OpenFeature.
 - **Java agent version**: Split features require `dd-java-agent` 1.68.0 or later. With an earlier agent, `getFeatures()` is empty.
 
 ## Further reading
@@ -517,3 +614,5 @@ To also stop the aggregated flag evaluation telemetry, set `trackEvaluations` to
 [15]: /feature_flags/server/java/#configure-evaluation-telemetry-and-exposures
 [16]: /feature_flags/server/go/#configure-evaluation-telemetry-and-exposures
 [17]: /feature_flags/server/ruby/#configure-evaluation-telemetry-and-exposures
+[18]: /feature_flags/server/php/
+[19]: /feature_flags/client/ios/

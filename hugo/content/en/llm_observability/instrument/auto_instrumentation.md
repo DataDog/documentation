@@ -721,18 +721,22 @@ The MCP client-side instrumentation records client tool calls.
 
 #### MCP servers
 
-The MCP server-side integration instruments [`initialize`][3] and [`tools/call`][4] MCP methods. [`tools/list`][5] calls are optionally intercepted when intent capture is enabled.
+The MCP server-side integration instruments [`initialize`][3] and [`tools/call`][4] MCP methods, for the stateful and stateless protocols. [`tools/list`][5] responses are changed when [MCP enrichment][7] is enabled.
 
 The following tags are recorded on server spans:
 - `mcp_method`: The MCP method called.
+- `mcp_tool`: The name of the called tool.
 - `mcp_session_id`: The MCP [session ID][6], recorded when available in the request.
-- `client_name`: The name of the client as provided to `initialize`.
-- `client_version`: The version of the client as provided to `initialize`.
+- `mcp_client_name`, `mcp_client_title`, `mcp_client_version`: The client identity. Requires `ddtrace` 4.17.0 or later.
+- `mcp_session_source`: How the session ID was set by [MCP enrichment][7].
 
-- Server methods instrumented:
+- Server methods instrumented (`mcp` 1.x):
   - `mcp.server.shared.session.RequestResponder.__enter__`
   - `mcp.server.shared.session.RequestResponder.__exit__`
   - `mcp.server.shared.session.RequestResponder.respond`
+- `mcp` 2.x: a Datadog middleware is added to `Server.middleware`. Requires `ddtrace` 4.17.0 or later.
+
+For setup and the data recorded on server spans, see [MCP Server Observability][7].
 
 [1]: https://modelcontextprotocol.io/docs/getting-started/intro
 [2]: https://github.com/modelcontextprotocol/python-sdk?tab=readme-ov-file#writing-mcp-clients
@@ -740,24 +744,41 @@ The following tags are recorded on server spans:
 [4]: https://modelcontextprotocol.io/specification/2025-11-25/server/tools#calling-tools
 [5]: https://modelcontextprotocol.io/specification/2025-11-25/server/tools#listing-tools
 [6]: https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#session-management
+[7]: /llm_observability/mcp_server_observability
 {{% /tab %}}
 
 {{% tab "Node.js" %}}
-The Model Context Protocol (MCP) integration instruments client tool calls in the [MCP JavaScript SDK][1].
+The Model Context Protocol (MCP) integration instruments client and server calls in the [MCP TypeScript SDK][1].
 
-**Package name:** `@modelcontextprotocol/sdk`\
+**Package name:** `@modelcontextprotocol/sdk` (1.x), `@modelcontextprotocol/client` and `@modelcontextprotocol/server` (2.x)\
 **Integration name:** `modelcontextprotocol-sdk`
 
 ### Traced methods
 
-The MCP integration instruments the following methods:
+The MCP integration instruments both MCP clients and servers.
+
+#### MCP clients
 
 - [Client Tool Calls][2]:
   - `Client.callTool()`
   - `Client.listTools()`
+- With SDK 2.x, also `Client.listResources()`, `Client.readResource()`, `Client.listPrompts()`, and `Client.getPrompt()`. Requires `dd-trace` 5.137.0 or 6.26.0 or later.
+
+#### MCP servers
+
+Requires `dd-trace` 5.137.0 or 6.26.0 or later. The server-side integration records a span for each request: a `tool` span for `tools/call`, and a `task` span named `mcp.<method>` for other methods. It supports SDK 1.x and 2.x servers, with the stateful and stateless protocols.
+
+The following tags are recorded on server spans:
+- `mcp_method`: The MCP method called.
+- `mcp_tool`: The name of the called tool.
+- `mcp_session_id`: The MCP session ID, recorded when available in the request.
+- `mcp_client_name`, `mcp_client_title`, `mcp_client_version`: The client identity.
+
+For setup, intent capture, and sessions, see [MCP Server Observability][3].
 
 [1]: https://github.com/modelcontextprotocol/typescript-sdk
 [2]: https://github.com/modelcontextprotocol/typescript-sdk/blob/main/docs/client.md#tools
+[3]: /llm_observability/mcp_server_observability
 {{% /tab %}}
 {{< /tabs >}}
 {{% /collapse-content %}}
@@ -915,6 +936,8 @@ The following operations are supported:
 - [`function`][9]
 - [`custom`][10]
 
+`ddtrace` 4.19.0 or later also captures Realtime WebSocket conversations and SIP/WebRTC call attachments, independently of the SDK's built-in tracing. For captured media, requirements, and settings, see [Multimodal Support][11].
+
 [1]: https://openai.github.io/openai-agents-python/tracing/
 [2]: https://openai.github.io/openai-agents-python/
 [3]: https://openai.github.io/openai-agents-python/ref/tracing/traces/
@@ -925,6 +948,7 @@ The following operations are supported:
 [8]: https://openai.github.io/openai-agents-python/ref/tracing/#agents.tracing.handoff_span
 [9]: https://openai.github.io/openai-agents-python/ref/tracing/#agents.tracing.function_span
 [10]: https://openai.github.io/openai-agents-python/ref/tracing/#agents.tracing.custom_span
+[11]: /llm_observability/instrument/multimodal/?tab=python
 {{% /tab %}}
 
 {{% tab "Node.js" %}}

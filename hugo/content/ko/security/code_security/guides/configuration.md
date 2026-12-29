@@ -10,7 +10,7 @@ further_reading:
   text: Software Composition Analysis(SCA) 구성
 - link: /security/code_security/iac_security/configuration/
   tag: 설명서
-  text: Infrastructure as Code(IaC) Security 구성
+  text: 코드형 인프라(IaC) Security 구성
 - link: /security/code_security/secret_scanning/configuration/
   tag: 설명서
   text: Secret Scanning 구성
@@ -22,21 +22,23 @@ Datadog Code Security는 Datadog 내, 리포지토리 루트의 파일, 또는 �
 
 구성 파일은 `schema-version` 키로 시작해야 하며, 그 뒤에는 구성하려는 각 제품의 최상위 키를 입력해야 합니다. 구성하려는 제품과 일치하는 스키마 버전을 사용하세요.
 
-| 스키마 버전 | 지원되는 제품 |
-|---|---|
-| `v1.0` | SAST |
-| `v1.1` | SAST, SCA |
-| `v1.2` | SAST, SCA, IaC Security |
-| `v1.3` | SAST, SCA, IaC Security |
-| `v1.4` | SAST, SCA, IaC Security |
-| `v1.5` | SAST, SCA, IaC Security, Secret Scanning |
+| 스키마 버전 | 지원되는 제품 | 이 버전에서 추가된 항목 |
+|---|---|---|
+| `v1.0` | SAST | SAST 구성 |
+| `v1.1` | SAST, SCA | SCA 경로 제외 |
+| `v1.2` | SAST, SCA, IaC Security | IaC Security 구성 |
+| `v1.3` | SAST, SCA, IaC Security | 경로 범위 지정 및 심각도 재정의를 포함한 IaC 규칙별 구성과 플랫폼 필터 |
+| `v1.4` | SAST, SCA, IaC Security | IaC 규칙에 대한 규칙별 `arguments` |
+| `v1.5` | SAST, SCA, IaC Security, Secret Scanning | Secret Scanning 파일 구성 |
+| `v1.6` | SAST, SCA, IaC Security, Secret Scanning | Secret Scanning을 위한 실험적 AST 기반 필터링 |
+| `v1.7` | SAST, SCA, IaC Security, Secret Scanning | SCA 생태계 및 패키지 제외 |
 
-모든 새 구성에는 `schema-version: v1.5`를 사용하세요. `v1.4`와 동일한 제품을 지원하며 Secret Scanning이 추가됩니다. 버전 `v1.4`에서는 IaC 규칙에 대한 규칙별 `arguments`가 추가되며, `v1.3`의 경우 규칙별 경로 범위 지정, 규칙별 심각도 재정의, 플랫폼 필터 등 IaC 구성 옵션이 추가됩니다. IaC 관련 필드 정보는 [Infrastructure as Code(IaC) Security 구성][3]을, Secret 관련 필드 정보는 [Secret Scanning 구성][4]을 참조하세요.
+새로운 모든 구성에는 `schema-version: {{< version key="code_security_schema_version" >}}을 사용하세요. 또한 각 필드는 고유한 최소` for all new configurations. Each field also has its own minimum `schema-version`을 갖습니다. 구성하는 필드에서 요구하는 가장 높은 버전을 사용하세요. 각 필드의 최소 버전은 제품 구성 페이지([SAST][1], [SCA][2], [IaC Security][3], [Secret Scanning][4])에 나열되어 있습니다.
 
 다음 예시는 최상위 구조를 제시합니다.
 
 ```yaml
-schema-version: v1.5
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   # Static Code Analysis (SAST) configuration
 sca:
@@ -47,7 +49,7 @@ secrets:
   # Secret Scanning configuration
 ```
 
-`sast`, `sca`, `iac`, `secrets` 섹션은 선택 사항입니다. 조직 수준, 리포지토리 수준, 리포지토리 파일을 비롯한 모든 구성 위치에 하나 이상의 섹션을 포함할 수 있습니다. 또한 `sast` 섹션은 Datadog 호스팅 스캔을 위한 AI 네이티브 SAST 규칙 세트를 제어합니다. `secrets` 섹션은 시크릿을 스캔하려는 파일을 제어하며, 규칙 자체는 Datadog에서 구성합니다. 각 섹션의 전체 스키마는 [정적 코드 분석(SAST) 구성][1], [소프트웨어 구성 요소 분석(SCA) 구성][2], [Infrastructure as Code(IaC) Security 구성][3], [시크릿 스캐닝 구성][4]을 참조하세요. SAST 페이지에는 AI 네이티브 SAST 규칙 세트의 이름이 명시되어 있습니다.
+`sast`, `sca`, `iac`, `secrets` 섹션은 선택 사항입니다. 조직 수준, 리포지토리 수준, 리포지토리 파일을 비롯한 모든 구성 위치에 하나 이상의 섹션을 포함할 수 있습니다. 또한 `sast` 섹션은 Datadog 호스팅 스캔을 위한 AI 네이티브 SAST 규칙 세트를 제어합니다. `secrets` 섹션은 시크릿을 스캔하려는 파일을 제어하며, 규칙 자체는 Datadog에서 구성합니다. 각 섹션의 전체 스키마는 [정적 코드 분석(SAST) 구성][1], [Software Composition Analysis(SCA) 구성][2], [Infrastructure as Code(IaC) Security 구성][3], [Secret Scanning 구성][4]을 참조하세요. SAST 페이지에는 AI 네이티브 SAST 규칙 세트의 이름이 명시되어 있습니다.
 
 ## 구성 정의 위치 {#where-to-define-configurations}
 
@@ -91,14 +93,14 @@ secrets:
 | 스칼라 값(문자열, 숫자, 불리언) |  우선순위가 가장 높은 구성의 값 사용 | `use-default-rulesets`, `use-gitignore`, `max-file-size-kb`, `category` |
 | 맵 | 재귀적으로 병합됨 | `ruleset-configs`, `rule-configs`, `arguments` |
 
-전체 필드 목록은 [정적 코드 분석(SAST) 구성][1], [소프트웨어 구성 요소 분석(SCA) 구성][2], [Infrastructure as Code(IaC) Security 구성][3]을 참조하세요.
+전체 필드 목록은 [정적 코드 분석(SAST) 구성][1], [Software Composition Analysis(SCA) 구성][2], [Infrastructure as Code(IaC) Security 구성][3]을 참조하세요.
 
 다음 예시는 구성의 병합 방식을 보여줍니다.
 
 #### 조직 수준 {#org-level}
 
 ```yaml
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   use-default-rulesets: false
   use-rulesets:
@@ -125,7 +127,7 @@ iac:
 #### 리포지토리 수준 {#repo-level}
 
 ```yaml
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   use-rulesets:
     - B
@@ -154,7 +156,7 @@ iac:
 #### 병합 결과 {#merged-result}
 
 ```yaml
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   use-default-rulesets: false
   use-rulesets:

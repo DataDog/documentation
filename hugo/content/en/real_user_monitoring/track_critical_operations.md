@@ -19,6 +19,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/rum-synthetic-slos-slis/"
   tag: "Blog"
   text: "Build better SLOs with RUM and synthetic SLIs"
+- link: "https://www.datadoghq.com/blog/rum-bits-ai/"
+  tag: "Blog"
+  text: "Troubleshoot with AI-powered investigations and search in Datadog RUM"
 ---
 
 ## Overview

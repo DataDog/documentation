@@ -218,3 +218,10 @@ entries:
       - ListUserNotificationRules
       - UpdateUserNotificationRule
     title: Promote list and get On-Call teams operations to public
+  - change_type: modified
+    date: '2026-12-15'
+    link: https://github.com/DataDog/documentation/pull/43014
+    operations:
+      - GetOnCallTeamRoutingRules
+      - SetOnCallTeamRoutingRules
+    title: Document On-Call team routing transformations

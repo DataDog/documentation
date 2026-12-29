@@ -1,7 +1,3 @@
-{% callout url="https://www.datadoghq.com/product-preview/ios-profiler/" header="Join the Preview!" btn_hidden=false %}
-iOS Profiling is in Preview.
-{% /callout %}
-
 **Note**: Profiling is not available on macOS.
 
 {% img src="real_user_monitoring/ios/ios-profiling-ttid.png" alt="iOS profiling data in a time to initial display vital event." style="width:90%;" /%}

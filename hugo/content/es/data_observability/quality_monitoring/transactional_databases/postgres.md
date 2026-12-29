@@ -16,10 +16,6 @@ further_reading:
   text: Remote Configuration
 title: PostgreSQL
 ---
-{{< callout url="#" btn_hidden="true" header="Preview" >}}
-Data Observability para PostgreSQL está en versión preliminar. Comuníquese con su representante de Datadog para habilitarlo en su organización.
-{{< /callout >}}
-
 ## Descripción general {#overview}
 
 La integración de PostgreSQL para Datadog Data Observability rastrea los metadatos de las tablas, proporcionando visibilidad de los esquemas, las dimensiones de las tablas y los volúmenes de filas en todo su entorno.
@@ -33,7 +29,20 @@ Antes de comenzar, asegúrese de tener:
 - Datadog Agent `7.81.0` o posterior instalado en un servidor que pueda acceder a sus instancias de PostgreSQL. Consulte [Instalación del Agent][1] para su plataforma.
 - [Remote Configuration][8] habilitada para su organización, en la clave de API que utiliza el Agent y en el propio Agent. Los seguimientos de la calidad de los datos se envían al Agent a través de Remote Configuration, por lo que, sin ella, sus tablas se sincronizan, pero los seguimientos nunca se ejecutan. Consulte [Habilitar Remote Configuration](#enable-remote-configuration).
 - Acceso de superusuario a su instancia de PostgreSQL, para crear el usuario de Datadog y otorgar privilegios.
-- Acceso a la versión preliminar habilitado para su organización por un representante de Datadog.
+- [PostgreSQL habilitado en la configuración de Data Observability](#enable-postgresql-in-data-observability).
+
+## Habilitar PostgreSQL en Data Observability {#enable-postgresql-in-data-observability}
+
+Los metadatos de PostgreSQL llegan a Data Observability solo después de que active la integración para su organización.
+
+1. Vaya a [{{< ui >}}Datadog Data Observability{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][15] y expanda la fila {{< ui >}}PostgreSQL{{< /ui >}}.
+2. Active {{< ui >}}Sync PostgreSQL to Data Observability{{< /ui >}}.
+
+   {{< img src="data_observability/transactional_databases/postgres-settings-toggle.png" alt="Fila de PostgreSQL en la página Integrations de la configuración de Data Observability con el interruptor Sync PostgreSQL to Data Observability activado." style="width:100%;" >}}
+
+Desactivar el interruptor impide que los nuevos metadatos de PostgreSQL lleguen a Data Observability. Los datos ya recopilados no se eliminan.
+
+Cambiar la configuración requiere el permiso [`manage_integrations`][11].
 
 ## Habilite Remote Configuration {#enable-remote-configuration}
 
@@ -234,13 +243,13 @@ Si sus tablas no aparecen, verifique que:
    psql -U datadog -d <DATABASE_NAME> -c 'SELECT 1 FROM <YOUR_SCHEMA>.orders LIMIT 1'
    ```
 
-3. Un representante de Datadog ha habilitado el acceso a Preview para su organización.
+3. El interruptor {{< ui >}}Sync PostgreSQL to Data Observability{{< /ui >}} está activo en [la configuración de Data Observability][15].
 
 ## Cree seguimientos de calidad de datos {#create-data-quality-monitors}
 
 Después de que sus tablas aparezcan en el catálogo, puede configurar alertas sobre su estado.
 
-Navegue a una tabla en el [Data Observability catalog][3], seleccione la pestaña {{< ui >}}Monitors{{< /ui >}} y haga clic en {{< ui >}}Add Monitor{{< /ui >}}. En Preview, puede crear:
+Navegue a una tabla en el [Data Observability catalog][3], seleccione la pestaña {{< ui >}}Monitors{{< /ui >}} y haga clic en {{< ui >}}Add Monitor{{< /ui >}}. Puede crear:
 
 - **Recuento de filas**: Configure alertas sobre fluctuaciones de volumen, como caídas repentinas o tendencias de estancamiento.
 - **Métricas a nivel de columna**: Haga un seguimiento de atributos de columna como proporciones de nulos, cardinalidades o cambios en la distribución.
@@ -275,3 +284,4 @@ Data Observability enumera todas las tablas de PostgreSQL de las instancias dond
 [12]: /es/account_management/rbac/permissions/#permissions-list
 [13]: /es/agent/configuration/agent-configuration-files/#main-configuration-file
 [14]: /es/agent/guide/setup_remote_config/#agent-remote-configuration-status
+[15]: https://app.datadoghq.com/data-obs/settings/integrations

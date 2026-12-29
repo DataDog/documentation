@@ -4,7 +4,7 @@ description: Observability Pipelines Worker를 사용하여 TCP를 통해 Splunk
 disable_toc: false
 products:
 - icon: logs
-  name: 로그
+  name: Logs
   url: /observability_pipelines/configuration/?tab=logs#pipeline-types
 title: Splunk Heavy 또는 Universal Forwarders(TCP) 소스
 ---
@@ -20,15 +20,13 @@ Observability Pipelines의 Splunk Heavy 및 Universal Forwarders(TCP) 소스를 
 
 ## 설정 {#setup}
 
-<div class="alert alert-danger">시크릿 관리: Splunk TCP 주소의 식별자와 해당하는 경우 TLS 키 암호의 식별자만 입력합니다. 실제 값은 입력하지 <b>마세요</b>.</div>
+<div class="alert alert-danger">시크릿 관리: Splunk TCP 주소의 식별자와 해당하는 경우 TLS 키 암호의 식별자만 입력합니다. 실제 값을 입력하지 <b>마세요</b>.</div>
 
-[파이프라인을 설정할 때][1] 이 소스를 설정하세요. 파이프라인은 [UI][2], [API][3] 또는 [Terraform][4]을 사용하여 설정할 수 있습니다. 이 섹션의 지침은 UI에서 소스를 설정하기 위한 것입니다.
+[파이프라인을 설정할 때][1] 이 소스를 설정하세요. 파이프라인은 [UI][2]에서 [API][3] 또는 [Terraform][4]을 사용하여 설정할 수 있습니다. 이 섹션의 지침은 UI에서 소스를 설정하기 위한 것입니다.
 
 파이프라인 UI에서 Splunk TCP 소스를 선택한 후 Splunk TCP 주소에 대한 식별자를 입력하세요. 비워두면 [기본값](#secret-defaults)이 사용됩니다.
 
-**참고**:
-- 기본적으로 Splunk TCP 소스는 이벤트 크기를 제한하지 않습니다. 잘못된 형식의 연결이나 무기한 열린 연결 등으로 인한 무제한 메모리 사용을 방지하려면 환경 변수 `DD_OP_SPLUNK_TCP_MAX_FRAME_LENGTH`를 사용하여 최대 프레임 길이를 바이트 단위로 설정하세요.
-- 보안 식별자를 입력한 후 환경 변수 사용을 선택하면, 환경 변수는 입력한 식별자 앞에 `DD_OP_`가 추가된 형태가 됩니다. 예를 들어, 다음을 입력하여 <code>PASSWORD_1</code> 암호 식별자로 사용했다면 해당 암호의 환경 변수는 `DD_OP_PASSWORD_1`입니다.
+{{% observability_pipelines/secrets_env_var_note %}}
 
 ### 선택적 설정 {#optional-settings}
 
@@ -42,6 +40,20 @@ Observability Pipelines의 Splunk Heavy 및 Universal Forwarders(TCP) 소스를 
 
 {{% observability_pipelines/tls_settings_mtls %}}
 
+### 환경 변수를 사용하여 구성된 설정 {#settings-configured-with-environment-variables}
+
+#### 연결 제한 {#connection-limit}
+
+기본적으로 Splunk TCP 소스는 연결 수를 제한하지 않습니다. 최대 연결 수를 설정하려면 `DD_OP_SPLUNK_TCP_CONNECTION_LIMIT` 환경 변수를 설정하세요. 이 변수를 설정하지 않거나 `0`으로 설정하면 연결 수에 제한이 없습니다.
+
+#### 최대 프레임 길이 {#maximum-frame-length}
+
+기본적으로 Splunk TCP 소스는 이벤트 크기를 제한하지 않습니다. 잘못된 형식의 연결이나 무기한 열린 연결 등으로 인한 무제한 메모리 사용을 방지하려면 `DD_OP_SPLUNK_TCP_MAX_FRAME_LENGTH` 환경 변수를 최대 프레임 길이(바이트 단위)로 설정하세요.
+
+#### TCP keepalive {#tcp-keepalive}
+
+TCP keepalive는 기본적으로 활성화되어 있으며 유휴 시간은 60초입니다. 이는 클라이언트가 연결을 끊지 않고 접속을 종료할 때 끊어진 연결을 감지하는 데 도움이 됩니다. 유휴 시간을 변경하려면 `DD_OP_SPLUNK_TCP_KEEPALIVE_TIME_SECS` 환경 변수를 초 단위의 값으로 설정하세요.
+
 ## 시크릿 기본값 {#secret-defaults}
 
 {{% observability_pipelines/set_secrets_intro %}}
@@ -52,7 +64,7 @@ Observability Pipelines의 Splunk Heavy 및 Universal Forwarders(TCP) 소스를 
 - Splunk TCP 주소 식별자는 다음과 같습니다.
 	- Observability Pipelines Worker가 Splunk Forwarder에서 로그를 수신하기 위해 수신 대기하는 소켓 주소(예: `0.0.0.0:9997`)를 참조합니다.
 	- 기본 식별자는 `SOURCE_SPLUNK_TCP_ADDRESS`입니다.
-- Splunk TCP TLS 암호문 식별자(TLS가 활성화된 경우)는 다음과 같습니다.
+- Splunk TCP TLS 암호 구문 식별자(TLS가 활성화된 경우)는 다음과 같습니다.
 	- 기본 식별자는 `SOURCE_SPLUNK_TCP_KEY_PASS`입니다.
 
 {{% /tab %}}

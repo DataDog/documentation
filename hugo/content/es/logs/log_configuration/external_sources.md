@@ -8,19 +8,22 @@ further_reading:
 - link: /observability_pipelines/destinations/databricks/
   tag: Documentación
   text: Envíe registros a Databricks con Observability Pipelines
+- link: /integrations/clickhouse-open-source/
+  tag: Documentación
+  text: Integración de ClickHouse Open Source
 title: Fuentes externas
 ---
 {{< callout url="https://www.datadoghq.com/product-preview/federated-search/" btn_hidden="false" header="¡Únase a la vista previa!" >}}
-Federated Logs está en versión preliminar. Utilice este formulario para enviar su solicitud hoy mismo.
+Federated Logs está en vista previa. Utilice este formulario para enviar su solicitud hoy mismo.
 {{< /callout >}}
 
 ## Descripción general {#overview}
 
-Una fuente externa es una tabla que contiene registros en su propia plataforma de datos, como Databricks. Después de conectarla, puede buscarla desde Log Explorer con [Federated Logs][1], sin ingerir los registros en Datadog.
+Una fuente externa es una tabla que contiene registros en su propia plataforma de datos, como Databricks o ClickHouse. Después de conectarla, puede buscarla desde Log Explorer con [Federated Logs][1], sin ingerir los registros en Datadog.
 
 ## Requisitos previos {#prerequisites}
 
-- Acceso a la versión preliminar de Federated Logs. Para solicitar acceso, complete el [formulario de versión preliminar][2].
+- Acceso a la vista previa de Federated Logs. Para solicitar acceso, complete el [formulario de vista previa][2].
 - El permiso Logs Federated Query Write (`logs_federated_query_write`), que le permite conectar, editar y eliminar fuentes. Para obtener más información, consulte [Role Based Access Control][3].
 
 ## Configure su fuente {#set-up-your-source}
@@ -47,7 +50,7 @@ Datadog ejecuta consultas con la API de ejecución de sentencias SQL de Databric
    GRANT SELECT ON TABLE <catalog_name>.<schema_name>.<table_name> TO `<application_id>`;
    ```
 
-La página {{< ui >}}External Sources{{< /ui >}} solo enumera los catálogos, esquemas y tablas a los que tiene acceso la entidad de servicio. Las consultas consumen cómputo en su SQL warehouse.
+La página {{< ui >}}External Sources{{< /ui >}} enumera solo los catálogos, esquemas y tablas a los que tiene acceso la entidad de servicio. Las consultas consumen cómputo en su SQL warehouse.
 
 ### Tipos de columna admitidos {#supported-column-types}
 
@@ -61,13 +64,69 @@ La página {{< ui >}}External Sources{{< /ui >}} solo enumera los catálogos, es
 
 No se admiten marcas de tiempo numéricas, como los valores epoch.
 
-### Campos de la fuente {#source-fields}
+### Campos de fuente {#source-fields}
 
-Cuando [conecte la fuente](#connect-a-source), seleccione {{< ui >}}Databricks{{< /ui >}} como tipo de fuente y su cuenta de integración. Luego, seleccione el catálogo, el esquema y la tabla que contiene sus registros.
+Cuando [conecte la fuente](#connect-a-source), seleccione {{< ui >}}Databricks{{< /ui >}} como el tipo de fuente y su cuenta de integración. Luego, seleccione el catálogo, el esquema y la tabla que contiene sus registros.
 
 [1]: /es/integrations/databricks/
 [2]: /es/observability_pipelines/destinations/databricks/
 [3]: https://docs.databricks.com/aws/en/security/auth/entitlements
+{{% /tab %}}
+{{% tab "ClickHouse" %}}
+
+### Requisitos previos de ClickHouse {#clickhouse-prerequisites}
+
+- Una cuenta de la [integración de ClickHouse Open Source][1] configurada en Datadog, con {{< ui >}}Allow Federated Logs to query this cluster{{< /ui >}} habilitado. La integración funciona con clústeres de ClickHouse autogestionados y con servicios de ClickHouse Cloud.
+- Una tabla de ClickHouse que contenga sus registros.
+
+### Permita que Datadog acceda a su clúster {#allow-datadog-to-reach-your-cluster}
+
+Datadog se conecta a la interfaz HTTPS de su clúster de ClickHouse, en la URL configurada en la cuenta de integración.
+
+- La URL debe usar HTTPS y el servidor de la URL debe resolverse a una dirección IP pública. Datadog no se conecta a direcciones privadas o internas.
+- Si su clúster solo acepta conexiones de direcciones IP conocidas, como a través de un firewall o una lista de acceso de IP de ClickHouse Cloud, permita los rangos de IP enumerados en `webhooks` en los [rangos de IP de Datadog][2] para su sitio de Datadog. Datadog envía consultas de Federated Logs desde estos rangos.
+
+### Cree un usuario de ClickHouse {#create-a-clickhouse-user}
+
+Datadog ejecuta consultas como el usuario configurado en la cuenta de integración. Datadog puede leer cada fila a la que este usuario tenga acceso, así que otórguele acceso de solo lectura a las tablas que desee buscar.
+
+El usuario también debe aceptar dos configuraciones que Datadog envía con cada consulta:
+
+- `max_execution_time`, que Datadog establece en 65 segundos. Si el usuario tiene un máximo para esta configuración, debe ser de al menos 65.
+- `cancel_http_readonly_queries_on_client_close`, que detiene una consulta en ClickHouse cuando Datadog deja de esperar por ella.
+
+Por ejemplo, los siguientes comandos crean un usuario de solo lectura que acepta ambas configuraciones y le otorgan acceso de lectura a una tabla:
+
+```sql
+CREATE USER datadog_federated_logs IDENTIFIED WITH sha256_password BY '<password>'
+  SETTINGS readonly = 1,
+    max_execution_time = 60 MAX 120 CHANGEABLE_IN_READONLY,
+    cancel_http_readonly_queries_on_client_close CHANGEABLE_IN_READONLY;
+GRANT SELECT ON <database_name>.<table_name> TO datadog_federated_logs;
+```
+
+Con `readonly = 1`, un usuario no puede cambiar ninguna configuración a menos que la configuración esté marcada como `CHANGEABLE_IN_READONLY`. Si ClickHouse rechaza cualquiera de las configuraciones para este usuario, las consultas fallan con el código de error de ClickHouse 164 (`READONLY`) o 452 (`SETTING_CONSTRAINT_VIOLATION`).
+
+La página {{< ui >}}External Sources{{< /ui >}} enumera solo las bases de datos y tablas a las que el usuario tiene acceso. Las consultas consumen recursos en su clúster de ClickHouse.
+
+### Tipos de columna admitidos {#supported-column-types-1}
+
+| Campo de Datadog | Tipos de columna admitidos |
+|---|---|
+| Marca de tiempo | `DateTime`, `DateTime64` |
+| Identificador único (`_id`) | `String`, `FixedString(N)`, `Enum8`, `Enum16` |
+| Estado | `String`, `FixedString(N)`, `Enum8`, `Enum16` |
+| Mensaje, Servidor, Servicio, Fuente | `String`, `FixedString(N)`, `Enum8`, `Enum16` |
+| Etiquetas | `Array(String)`, con cada elemento en formato `key:value` |
+
+También se admiten las versiones `Nullable(...)` y `LowCardinality(...)` de estos tipos. No se admiten las marcas de tiempo almacenadas como cadenas o números ni las columnas `Map`, `JSON` y `Tuple`.
+
+### Campos de fuente {#source-fields-1}
+
+Cuando [conecte la fuente](#connect-a-source), seleccione {{< ui >}}ClickHouse{{< /ui >}} como tipo de fuente y su cuenta de integración. Luego, seleccione la base de datos y la tabla que contiene sus registros.
+
+[1]: /es/integrations/clickhouse-open-source/
+[2]: /es/api/latest/ip-ranges/
 {{% /tab %}}
 {{< /tabs >}}
 
