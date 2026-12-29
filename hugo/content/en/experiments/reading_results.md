@@ -24,31 +24,32 @@ After you [launch an experiment][1], the experiment results page is the central 
 - **Inspect session replays**: Open individual user session replays to see how specific users experienced each variant.
 - **Document learnings**: Record a hypothesis and a summary of conclusions for your team.
 
-The following sections explain the metric scorecard and how to explore results.
+## Results summary
 
-## Experiment diagnostics
+The top of the experiment results page summarizes the experiment's status. It shows the diagnostics result, how much of the planned duration has passed, how the primary metric changed, and exposures over time.
+
+{{< img src="/product_analytics/experiment/exp_reading_scorecard_v2.png" alt="The experiment results page. A summary shows a Ready for Decision status, a decision breakdown with diagnostics passed, duration of 22 of 22 days, and the primary metric up 15.4%, and an exposures chart. It also shows the Decision Metrics table with control and treatment values, relative lift, and confidence interval bars for two metrics." style="width:90%;" >}}
+
+### Experiment diagnostics
 
 Datadog runs [experiment diagnostics][9] with experiment analysis to check exposure data, metric data, randomization, and analysis health. Review diagnostic warnings before interpreting results, especially when a metric is missing, unexpectedly zero, or marked with a warning.
 
 ## Metric scorecard
 
-The top of the experiment results page summarizes the experiment's status. It shows the diagnostics result, how much of the planned duration has passed, how the primary metric changed, and exposures over time.
-
-The {{< ui >}}Decision Metrics{{< /ui >}} table shows a scorecard for each decision metric. Each row summarizes how one metric compared between the treatment and control variants.
-
-{{< img src="/product_analytics/experiment/exp_reading_scorecard_v2.png" alt="The experiment results page. A summary shows a Ready for Decision status, a decision breakdown with diagnostics passed, duration of 22 of 22 days, and the primary metric up 15.4%, and an exposures chart. It also shows the Decision Metrics table with control and treatment values, relative lift, and confidence interval bars for two metrics." style="width:90%;" >}}
-
-### What the scorecard shows
-
-For each metric, the scorecard displays:
+The {{< ui >}}Decision Metrics{{< /ui >}} table shows a scorecard for each decision metric. Each row summarizes how one metric compared between the treatment and control variants. For each metric, the scorecard displays:
 
 - **Control and treatment values**: The average per-subject metric value in each variant.
 - **Relative lift**: The percent change in that average between treatment and control.
 - **Confidence interval**: A range of lift values consistent with the observed data, shown as a bar centered on the relative lift estimate.
 
-The scorecard shows relative lift by default. To see the difference in the metric's own units (Treatment − Control), select {{< ui >}}Absolute lift{{< /ui >}} from the lift dropdown above the scorecard.
-
 The width and interpretation of the confidence interval depend on the experiment's configured [analysis method][2].
+
+Use the lift dropdown above the scorecard to switch views:
+
+- {{< ui >}}Relative lift{{< /ui >}} (default): The lift as a percentage of the control value.
+- {{< ui >}}Absolute lift{{< /ui >}}: The lift in the metric's own units (Treatment − Control).
+- {{< ui >}}Global lift{{< /ui >}}: The estimated effect of rolling out the treatment to all eligible users. See [Global lift](#global-lift).
+- {{< ui >}}Statistical details{{< /ui >}}: Additional statistics for the experiment's analysis method. See [Statistical details](#statistical-details).
 
 {{% collapse-content title="How metrics are calculated" level="h4" expanded=false id="how-metrics-are-calculated" %}}
 
@@ -78,7 +79,7 @@ If [multiple testing correction][8] is enabled, confidence intervals are wider b
 
 ### Global lift
 
-Experiments typically enroll only a subset of eligible users. Select {{< ui >}}Global lift{{< /ui >}} from the lift dropdown above the scorecard to estimate how rolling out the treatment to all eligible users would affect your overall metric totals. See [Global Lift][7] for the full methodology.
+Experiments typically enroll only a subset of eligible users. The {{< ui >}}Global lift{{< /ui >}} view estimates how rolling out the treatment to all eligible users would affect your overall metric totals. See [Global Lift][7] for the full methodology.
 
 {{< img src="/product_analytics/experiment/exp_reading_global_lift_v2.png" alt="The Decision Metrics table with Global lift selected in the lift dropdown, which is highlighted. For each metric, the table shows control and treatment values, relative lift, coverage, and global lift." style="width:90%;" >}}
 
@@ -91,7 +92,7 @@ For each metric, the {{< ui >}}Global lift{{< /ui >}} view displays:
 
 ### Statistical details
 
-Select {{< ui >}}Statistical details{{< /ui >}} from the lift dropdown above the scorecard to see additional statistics for the experiment's [analysis method][2], beyond the group means and lift estimates. When [CUPED][15] is on, the statistics use the CUPED-adjusted results. See [Lift and Interval Calculations][12] and [Expected Regret and EVSI][13] for the full methodology.
+The {{< ui >}}Statistical details{{< /ui >}} view shows additional statistics for the experiment's [analysis method][2], beyond the group means and lift estimates. When [CUPED][15] is on, the statistics use the CUPED-adjusted results. See [Lift and Interval Calculations][12] and [Expected Regret and EVSI][13] for the full methodology.
 
 For fixed-sample, sequential, and sequential hybrid analysis, the view includes:
 
@@ -106,10 +107,6 @@ For Bayesian analysis, the view includes:
 - **EVSI**: The expected value of sample information, as a percentage of the control value. EVSI quantifies how much the minimum expected regret would decrease if the experiment kept running at its recent traffic. If EVSI is small compared with the minimum expected regret, collecting more data is expected to add little value. The column heading's tooltip shows the period and traffic that Datadog assumes.
 
 A dash (—) means that a statistic isn't available. For EVSI, hover over the dash to see why.
-
-## Holdout results
-
-For a [holdout][10], the scorecard compares the shipped-changes group with the control group. Preliminary results give an early read while changes roll out. The primary analysis measures the combined effect during the analysis phase. See [Interpret results][11].
 
 ## Exploring results
 
@@ -138,6 +135,10 @@ For [warehouse-native metrics][3], click {{< ui >}}Copy SQL{{< /ui >}} to copy a
 ### Replays
 
 For metrics built on [RUM][4] or [Product Analytics][5] data, click {{< ui >}}Replays{{< /ui >}} to watch [session replays][6] for users enrolled in the experiment. Review how subjects in each variant experienced the product.
+
+## Holdout results
+
+For a [holdout][10], the scorecard compares the shipped-changes group with the control group. Preliminary results give an early read while changes roll out. The primary analysis measures the combined effect during the analysis phase. See [Interpret results][11].
 
 ## Further reading
 {{< partial name="whats-next/whats-next.html" >}}
