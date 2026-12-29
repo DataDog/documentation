@@ -28,7 +28,7 @@ After you [launch an experiment][1], the experiment results page is the central 
 
 The top of the experiment results page summarizes the experiment's status. It shows the diagnostics result, how much of the planned duration has passed, how the primary metric changed, and exposures over time.
 
-{{< img src="/product_analytics/experiment/exp_reading_scorecard_v2.png" alt="The experiment results page. A summary shows a Ready for Decision status, a decision breakdown with diagnostics passed, duration of 22 of 22 days, and the primary metric up 15.4%, and an exposures chart. It also shows the Decision Metrics table with control and treatment values, relative lift, and confidence interval bars for two metrics." style="width:90%;" >}}
+{{< img src="/product_analytics/experiment/exp_reading_scorecard_v2.png" alt="The experiment results page with a Ready for Decision summary and a Decision Metrics table of control and treatment values, relative lift, and confidence intervals." style="width:90%;" >}}
 
 ### Experiment diagnostics
 
@@ -36,7 +36,7 @@ Datadog runs [experiment diagnostics][9] with experiment analysis to check expos
 
 ## Metric scorecard
 
-The {{< ui >}}Decision Metrics{{< /ui >}} table shows a scorecard for each decision metric. Each row summarizes how one metric compared between the treatment and control variants. For each metric, the scorecard displays:
+The {{< ui >}}Decision Metrics{{< /ui >}} table shows a scorecard for each decision metric. Each row compares one metric between the treatment and control variants and includes:
 
 - **Control and treatment values**: The average per-subject metric value in each variant.
 - **Relative lift**: The percent change in that average between treatment and control.
@@ -119,12 +119,12 @@ Click {{< ui >}}Chart{{< /ui >}} on any metric to open an interactive visualizat
 - **Split by segmentation properties**: Compare lift across cohorts such as device type or user tier. Properties reflect subject attributes at the initial time of exposure.
 - **Plot lift over time**: Set {{< ui >}}Visualization{{< /ui >}} to {{< ui >}}Time series{{< /ui >}}, then use the {{< ui >}}X-axis{{< /ui >}} dropdown to plot lift by {{< ui >}}Experiment dates{{< /ui >}} or by {{< ui >}}Time since assignment{{< /ui >}}.
 - **Add filters**: Narrow the chart to a specific subset of subjects.
-- **Switch lift types**: Use the {{< ui >}}Lift calculation{{< /ui >}} dropdown to switch between relative lift and absolute lift (Treatment − Control).
+- **Switch lift types**: Use the {{< ui >}}Lift calculation{{< /ui >}} dropdown to switch between relative lift and absolute lift.
 - **Turn CUPED on or off**: Use the {{< ui >}}CUPED{{< /ui >}} dropdown to compare [CUPED][15]-adjusted results with unadjusted results.
 
-Splitting by a property such as country shows whether some cohorts reacted differently to the new experience.
+Splitting by a property such as country shows whether the treatment affected some cohorts differently than others.
 
-{{< img src="/product_analytics/experiment/exp_segment_view_v2.png" alt="The Chart view for a Revenue metric split by Country. Visualization, Lift calculation, and CUPED dropdowns sit above a column chart of relative lift with confidence intervals for each country. A table lists the CUPED-adjusted relative lift and margin of error per country." style="width:90%;" >}}
+{{< img src="/product_analytics/experiment/exp_segment_view_v2.png" alt="The Chart view for a Revenue metric split by Country, showing a column chart of relative lift with confidence intervals and a table of CUPED-adjusted lift per country." style="width:90%;" >}}
 
 ### Copy SQL
 
@@ -138,7 +138,12 @@ For metrics built on [RUM][4] or [Product Analytics][5] data, click {{< ui >}}Re
 
 ## Holdout results
 
-For a [holdout][10], the scorecard compares the shipped-changes group with the control group. Preliminary results give an early read while changes roll out. The primary analysis measures the combined effect during the analysis phase. See [Interpret results][11].
+For a [holdout][10], the scorecard compares users who receive the shipped changes from the included experiments against a control group that keeps the original experiences. Holdout results come in two stages:
+
+- **Preliminary results**: An early, directional read while changes are still rolling out. These results do not reflect the full combined effect.
+- **Primary analysis**: The combined effect of all shipped changes, measured during the holdout's analysis phase.
+
+For more information, see [Interpret results][11].
 
 ## Further reading
 {{< partial name="whats-next/whats-next.html" >}}
