@@ -24,7 +24,7 @@ Use Metric Sync when you want to:
 - Apply metric changes from CI after they are approved.
 - Mark synced metrics as certified by default for experiment decision-making.
 
-Metric Sync supports a plan-and-apply workflow. The `plan` command validates your YAML and previews the changes Datadog would make. The `execute` command validates the YAML, submits a write operation, and waits for completion. Results include change counts, object IDs, field changes, blocked reasons, warnings, and available error details.
+Metric Sync uses a plan-and-apply workflow: `plan` previews changes, and `execute` applies them. Metric Sync manages warehouse metric sources and metrics. It does not manage warehouse assignment (exposure) sources; manage those in Datadog.
 
 ## Prerequisites
 
@@ -88,7 +88,7 @@ The following example defines one warehouse metric source and one metric with `m
 - Match the YAML column names to the names returned by the query, including letter case.
 - Replace `User` with an existing Datadog subject type name. Metric Sync does not create the subject type.
 - Choose a stable `sync_tag` for this set of definitions and replace `reference_url` with your repository URL.
-- If the organization has multiple warehouse connections, set `warehouse_connection_id` at the top level or on each source. A source-level value overrides the top-level value. If the organization has exactly one connection, the CLI selects it when the ID is omitted.
+- If the organization has more than one warehouse connection, set `warehouse_connection_id`. See [Top-level fields](#top-level-fields).
 
 ```yaml
 schema_version: 1
@@ -152,8 +152,9 @@ Each submission defines the complete set of sources and metrics managed by its `
 | `validate` | Checks YAML syntax and supported local rules. Does not call Datadog. | No |
 | `plan` | Runs local checks, then requests a server preview of proposed changes. | No |
 | `execute` | Runs local checks, then submits an operation to apply the definitions. Waits for completion unless you use `--no-poll`. Changes apply only if the operation succeeds. | Yes |
-
-A successful plan does not confirm that an external source or selected measure exists. Datadog resolves external references during `execute`.
+| `status` | Checks an operation by ID. | No |
+| `result` | Fetches the result of a finished `plan` or `execute` operation. | No |
+| `version` | Prints build metadata. | No |
 
 To preview the changes before applying them, run `plan`:
 
@@ -169,24 +170,7 @@ After reviewing the plan, run `execute` to apply the changes:
 metric-sync execute ./metrics
 ```
 
-`execute` performs local validation, submits a Metric Sync write operation to Datadog, polls the operation until it reaches a terminal state, and prints the result summary.
-
 `execute` reads the YAML again and creates a new operation. It does not apply a saved plan by ID. Use the same reviewed files and options for both commands.
-
-You can also run:
-
-```shell
-metric-sync validate ./metrics
-metric-sync status <METRIC_SYNC_ID>
-metric-sync result <METRIC_SYNC_ID>
-metric-sync version
-```
-
-The commands do the following:
-
-- `status`: Checks an operation by ID.
-- `result`: Fetches the terminal plan or execute result.
-- `version`: Prints build metadata.
 
 Use `--timeout 20m` to change the default 10-minute command timeout. To submit without waiting, use `--no-poll`, then check `status` and `result`. A successful `--no-poll` command confirms submission only.
 
@@ -338,7 +322,7 @@ Adoption applies the YAML definition and assigns sync ownership to the existing 
 
 Adoption keeps the existing source and metric UUIDs, but applies every setting in the YAML, including `options.is_certified` (default `true`), even when the metric calculation is unchanged. Set this option explicitly. One value applies to every source and metric in the submission, so you cannot set a different certification state for each object.
 
-Adoption does not recompute existing experiment results. Review all definition settings before adopting objects used by running experiments. After execution, check the object IDs, settings, and certification in Datadog. After adoption, changing only `options.is_certified` does not update certification; see [CLI limitations][6].
+Adoption does not recompute existing experiment results. Review all definition settings before adopting objects used by running experiments. After execution, check the object IDs, settings, and certification in Datadog. After adoption, changing only `options.is_certified` does not update certification on an otherwise unchanged source or metric. Check certification in Datadog.
 
 ### Top-level fields
 
@@ -370,7 +354,7 @@ Adoption does not recompute existing experiment results. Review all definition s
 | `description` | No | Description for the source. |
 | `sql` | Yes | SQL query that returns the timestamp, subject columns, and measures used by metrics. |
 | `timestamp_column` | Yes | Column containing the event or metric timestamp. |
-| `additional_timestamp_columns` | No | Up to four additional timestamp columns returned by `sql`. Each name must contain at least one character other than whitespace and no more than 255 characters. Names must be unique after trimming whitespace and must not include `timestamp_column`. If omitted, the source has no additional timestamp columns. |
+| `additional_timestamp_columns` | No | Up to four additional timestamp columns returned by `sql`. Each name must contain at least one character other than whitespace and no more than 255 characters. Names must be unique after trimming whitespace and must not include `timestamp_column`. If omitted, the source has no additional timestamp columns, including when you update or adopt an existing source. |
 | `warehouse_connection_id` | No | Warehouse connection UUID for this source. Overrides the top-level value. |
 | `reference_url` | No | Source-specific reference URL. |
 | `subject_types` | Yes | At least one subject mapping for the source. |
@@ -453,7 +437,7 @@ Winsorization percentiles and percentile metrics use decimal fractions. For exam
 | `winsor_upper_fixed_value` | No | Upper fixed winsorization value. |
 | `winsorization_strategy` | No | Supported values are `all_assigned_subjects` (default) and `nonzero`. For `operation: threshold`, omit this field or use `all_assigned_subjects`. |
 
-Omitting `additional_timestamp_columns` or `winsorization_strategy` applies the defaults above, including when you update or adopt an existing object. Include these fields in YAML to set their values.
+Omitting `winsorization_strategy` applies the default, including when you update or adopt an existing metric. Include the field in YAML to set its value.
 
 ### Supported operations
 
@@ -689,12 +673,7 @@ Each aggregation must select a source with `warehouse_metric_source_sync_id` and
 | `kind: each_record` | Each row returned by the source. No measure declaration is required. |
 | `subject_type_name` | The column mapped to a name in the source's `subject_types` list. No measure declaration is required. |
 
-Use this reference format in `simple_metric_aggregation`, both ratio components, and `percentile_metric_aggregation`. The aggregation operation determines which selector to use:
-
-- `count` requires `kind: each_record`.
-- `sum` and `average` require `measure_sync_id`.
-- `countDistinctValue` accepts `measure_sync_id` or `subject_type_name`. It cannot use `each_record`.
-- `uniqueSubjects` (deprecated) requires `subject_type_name`. Use `countDistinctValue` for new definitions.
+Use this reference format in `simple_metric_aggregation`, both ratio components, and `percentile_metric_aggregation`. The aggregation operation determines which selector to use. See [Supported operations](#supported-operations).
 
 To select a declared measure, use its `sync_id`:
 
@@ -749,16 +728,6 @@ Run `validate` for local checks, then run `plan` to preview changes. Local valid
 
 The sync API does not support `warehouse_metric_measure_id`. Replace raw measure IDs with a source and one of the preceding selectors.
 
-## CLI limitations
-
-Metric Sync manages warehouse metric sources and metrics. It does not manage warehouse assignment (exposure) sources; manage those in Datadog.
-
-Changing only `options.is_certified` does not update certification on an otherwise unchanged existing source or metric. Check certification in Datadog after managing existing definitions with YAML; a successful sync alone does not confirm a certification change.
-
-The CLI does not export existing definitions or convert Eppo YAML automatically. Create and review the full definitions before managing existing metrics with YAML.
-
-For adoption, use `existing_id` with `options.upgrade_mode: by_id`. Setting `upgrade_mode: by_name` alone does not adopt objects with matching names.
-
 ## Troubleshooting
 
 | Error | What to check |
@@ -777,7 +746,6 @@ For adoption, use `existing_id` with `options.upgrade_mode: by_id`. Setting `upg
 [3]: /account_management/api-app-keys/
 [4]: #measure-references
 [5]: #filters
-[6]: #cli-limitations
 [7]: #permissions-for-plans-and-execution
 [8]: /experiments/metric_property_breakouts/
 [9]: #metric-property-breakouts
