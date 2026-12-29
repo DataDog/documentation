@@ -83,10 +83,7 @@ To create a personal repository:
 1. When the app is ready, click {{< ui >}}Create PR{{< /ui >}}. Review the title, branch name, and description, then click {{< ui >}}Create{{< /ui >}}.
 1. Review and merge the pull request in GitHub. Merging the pull request triggers a GitHub Action that uploads and publishes the app.
 
-The {{< ui >}}Preview{{< /ui >}} tab shows a live preview of your app, which runs on a temporary sandbox:
-
-- If the sandbox shuts down, click {{< ui >}}Restart preview{{< /ui >}}. The restarted preview shows this session's version of the app.
-- If the sandbox shuts down before you save the app to a repository, Bits Code rebuilds the app. The rebuilt app might look different.
+The {{< ui >}}Preview{{< /ui >}} tab runs your app in a temporary sandbox. If the sandbox shuts down, click {{< ui >}}Restart preview{{< /ui >}} to resume your work. If you haven't saved your app to a repository, Bits Code might rebuild it, and the result might differ from the original preview.
 
 After the GitHub Action succeeds, your app appears as {{< ui >}}Published{{< /ui >}} in the [App list][3].
 
