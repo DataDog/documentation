@@ -211,7 +211,7 @@ You cannot unlink a user's only identity, or the identity shown in the panel hea
 
 ### Review suggested identities
 
-When User Inventory finds an identity that may belong to the user but is not a certain match, it appears in the **Suggested Identities** section of the user side panel. The section appears only when the user has suggestions.
+When User Inventory finds an identity that might belong to the user but is not a certain match, it appears in the **Suggested Identities** section of the user side panel. The section appears only when the user has suggestions.
 
 - To link the identity to the user, click {{< ui >}}Accept{{< /ui >}}.
 - To dismiss the suggestion, click {{< ui >}}Reject{{< /ui >}}, then click {{< ui >}}Reject{{< /ui >}} again to confirm. Rejecting a suggestion does not remove the identity from User Inventory, and User Inventory does not suggest that match again.
