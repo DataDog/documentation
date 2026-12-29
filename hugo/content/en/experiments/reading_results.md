@@ -80,11 +80,12 @@ If [multiple testing correction][8] is enabled, confidence intervals are wider b
 
 Experiments typically enroll only a subset of eligible users. Select {{< ui >}}Global lift{{< /ui >}} from the lift dropdown above the scorecard to estimate how rolling out the treatment to all eligible users would affect your overall metric totals. See [Global Lift][7] for the full methodology.
 
-{{< img src="/product_analytics/experiment/exp_reading_global_lift.png" alt="The Global lift tab of the experiment scorecard showing control and treatment average metric values, coverage, and global lift for each decision metric." style="width:90%;" >}}
+{{< img src="/product_analytics/experiment/exp_reading_global_lift_v2.png" alt="The Decision Metrics table with Global lift selected in the lift dropdown, which is highlighted. For each metric, the table shows control and treatment values, relative lift, coverage, and global lift." style="width:90%;" >}}
 
 For each metric, the {{< ui >}}Global lift{{< /ui >}} view displays:
 
 - **Control and treatment values**: The average per-subject metric value in each variant—the same values shown in the {{< ui >}}Relative lift{{< /ui >}} view.
+- **Relative lift**: The experiment's local lift, also shown in the {{< ui >}}Relative lift{{< /ui >}} view.
 - **Coverage**: The estimated proportion of your global metric total associated with the experiment's eligible population (excluding the effect of the experiment).
 - **Global lift**: The estimated change to your overall metric totals if the treatment were released to all eligible users. Datadog calculates global lift as the product of coverage and the experiment's local (relative) lift.
 
