@@ -328,15 +328,13 @@ The execute key includes the sync tag, command, and GitHub run ID. It stays the 
 
 ### Sync tags and IDs
 
-A `sync_tag` identifies the set of metric definitions that are managed together. Use a stable `sync_tag` for each repository, team, or metric domain that you want to manage independently. For example, a growth team and a checkout team can sync metrics from different repositories by using different `sync_tag` values, such as `growth-metrics` and `checkout-metrics`.
+A `sync_tag` groups the definitions that Metric Sync manages together. Use one stable tag for each repository, team, or metric domain, such as `growth-metrics` or `checkout-metrics`.
 
-Within a `sync_tag`, each warehouse metric source and metric has a stable `sync_id`. Each declared property and measure also requires a `sync_id`, unique within its own list on that source. Choose stable IDs; they do not need to be UUIDs. Metric aggregations use `warehouse_metric_source_sync_id` to select a warehouse metric source. Each aggregation also selects a declared measure, each row, or a subject mapping. See the [Measure references][4] section.
+Each source, metric, measure, and property needs a stable `sync_id`. Source and metric IDs must be unique within the tag. Measure and property IDs must be unique within their list on the source. IDs do not need to be UUIDs.
 
-Changing a `sync_id` can delete the object with the old ID and create another in its place. To rename an object, change its `name` and keep the same `sync_tag` and `sync_id`.
+Changing a `sync_id` can delete the object and create another in its place. To rename an object, change its `name` and keep its `sync_id`.
 
-To delete synced sources and metrics, see the [Remove synced metrics](#remove-synced-metrics) section.
-
-All files in an operation must use the same `schema_version` and `sync_tag`. Their `options` must match after defaults are applied. For example, omitting `is_certified` is equivalent to setting it to `true`. Nonempty top-level `reference_url` and `warehouse_connection_id` values must also agree across files.
+All files in a submission must use the same `schema_version`, `sync_tag`, and `options`. Options are compared after defaults are applied, so omitting `is_certified` in one file and setting it to `false` in another is a conflict. Nonempty top-level `reference_url` and `warehouse_connection_id` values must also match.
 
 ### Top-level fields
 
@@ -760,7 +758,6 @@ Use `metric-sync plan` to review breakout changes before `execute`. Planning doe
 [1]: /experiments/guide/connecting_a_data_warehouse/
 [2]: /account_management/rbac/permissions/#product-analytics
 [3]: /account_management/api-app-keys/
-[4]: #measure-references
 [5]: #filters
 [7]: #permissions-for-plans-and-execution
 [8]: /experiments/metric_property_breakouts/
