@@ -146,7 +146,7 @@ metrics:
 
 ## Preview and sync changes
 
-Each submission defines the complete set of sources and metrics managed by its `sync_tag`. Objects already managed by that tag but absent from the submitted files are candidates for deletion. Submit all files for the tag together, including unchanged definitions.
+Each submission must include every source and metric for its `sync_tag`, including unchanged ones. Datadog deletes any object the tag manages that is missing from the submission, unless the deletion is blocked.
 
 | <span style="display:inline-block; min-width:100px">Command</span> | What it checks or does | Changes definitions? |
 | ------- | ---------------------- | -------------------- |
@@ -157,23 +157,40 @@ Each submission defines the complete set of sources and metrics managed by its `
 | `result` | Fetches the result of a finished `plan` or `execute` operation. | No |
 | `version` | Prints build metadata. | No |
 
-To preview the changes before applying them, run `plan`:
+To sync your changes:
 
-```shell
-metric-sync plan ./metrics
-```
+1. (Optional) Check the YAML locally. This step does not need credentials:
 
-The plan output shows the operation ID, sync tag, status, proposed field changes, and blocked reasons. Review these details before executing. The `plan`, `execute`, and `result` commands exit with a nonzero status if an operation fails or its result contains blocked objects or errors. To save the API response for troubleshooting, add `--log-file ./metric-sync-plan.log`.
+   ```shell
+   metric-sync validate ./metrics
+   ```
 
-After reviewing the plan, run `execute` to apply the changes:
+2. Preview the changes:
 
-```shell
-metric-sync execute ./metrics
-```
+   ```shell
+   metric-sync plan ./metrics
+   ```
 
-`execute` reads the YAML again and creates a new operation. It does not apply a saved plan by ID. Use the same reviewed files and options for both commands.
+   Review the operation ID, sync tag, status, proposed field changes, and blocked reasons in the output.
 
-Use `--timeout 20m` to change the default 10-minute command timeout. To submit without waiting, use `--no-poll`, then check `status` and `result`. A successful `--no-poll` command confirms submission only.
+3. Apply the changes with the same files and options that you reviewed:
+
+   ```shell
+   metric-sync execute ./metrics
+   ```
+
+   `execute` reads the YAML again and creates a new operation. It does not apply the saved plan.
+
+`plan`, `execute`, and `result` exit with a nonzero status when an operation fails or its result contains blocked objects or errors. In CI, a blocked or failed sync fails the job.
+
+### Command options
+
+| <span style="display:inline-block; min-width:220px">Option</span> | Description |
+| ------ | ----------- |
+| `--log-file <PATH>` | Saves the API response to a file for troubleshooting. |
+| `--timeout <DURATION>` | Sets the command timeout. The default is 10 minutes. For example, `--timeout 20m`. |
+| `--no-poll` | Submits without waiting for the operation to finish. A successful command confirms submission only. Check `status` and `result` afterward. |
+| `--idempotency-key <KEY>` | Identifies a submission so you can retry it safely. See the [Retry a submission](#retry-a-submission) section. |
 
 ### Interrupted and failed operations
 
