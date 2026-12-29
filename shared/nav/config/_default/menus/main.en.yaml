@@ -3374,11 +3374,16 @@ menu:
       parent: datadog_apps
       identifier: datadog_apps_build
       weight: 1
+    - name: App Development Reference
+      url: actions/datadog_apps/development_reference/
+      parent: datadog_apps
+      identifier: datadog_apps_development_reference
+      weight: 2
     - name: Embed Apps
       url: actions/datadog_apps/embed_apps/
       parent: datadog_apps
       identifier: datadog_apps_embed_apps
-      weight: 2
+      weight: 3
     - name: App Builder
       url: actions/app_builder/
       pre: app-builder
