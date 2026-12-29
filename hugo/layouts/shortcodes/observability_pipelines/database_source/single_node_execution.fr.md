@@ -1,0 +1,2 @@
+- Les Workers d'Observability Pipelines sont déployés dans une architecture sans partage.
+- Datadog recommande de déployer les pipelines en utilisant la {{ .Get "source" }} source sur un seul nœud Worker. Sinon, vous risquez de récupérer des données en double sur plusieurs Workers.
