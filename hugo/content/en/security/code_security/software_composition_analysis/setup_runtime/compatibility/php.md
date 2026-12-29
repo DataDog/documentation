@@ -29,11 +29,14 @@ The following code security capabilities are supported in the PHP library, for t
 
 <div class="alert alert-info">
 <strong>Note:</strong>
-It's recommended to use <a href="https://www.php.net/supported-versions">officially supported versions</a> of PHP, especially 8.0, 8.1 and 8.2.
+It's recommended to use <a href="https://www.php.net/supported-versions">officially supported versions</a> of PHP, especially 8.0+.
 </div>
 
 | PHP Version    | Support level                         | Package version |
 |:---------------|:--------------------------------------|:----------------|
+| 8.6.x          | General Availability                  | > `1.27.0+`     |
+| 8.5.x          | General Availability                  | > `1.14.0+`     |
+| 8.4.x          | General Availability                  | > `1.5.0+`      |
 | 8.3.x          | General Availability                  | > `0.95.0+`     |
 | 8.2.x          | General Availability                  | > `0.82.0+`     |
 | 8.1.x          | General Availability                  | > `0.66.0+`     |
