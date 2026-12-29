@@ -40,7 +40,7 @@ Before using Metric Sync, you need:
 
 The `plan`, `execute`, `status`, and `result` commands require both Product Analytics Warehouse Model Write (`product_analytics_warehouse_model_write`) and Product Analytics Metrics Write (`product_analytics_metrics_write`). A server-side plan does not change definitions, but it requires the same write permissions as execution. There is no plan-only application key scope.
 
-For `plan` and `execute`, `options.is_certified: true` also requires Product Analytics Certified Metrics Write (`product_analytics_certified_metrics_write`). This option defaults to `true`. Setting it to `false` removes only this certified metrics requirement.
+By default, Metric Sync marks synced metrics as certified (`options.is_certified: true`). Certifying metrics also requires Product Analytics Certified Metrics Write (`product_analytics_certified_metrics_write`) for `plan` and `execute`. To sync without this permission, set `options.is_certified: false`. The other write permissions still apply.
 
 To check YAML without credentials, run `metric-sync validate ./metrics`. Validation runs locally and does not replace a server-side `plan`.
 
@@ -192,7 +192,7 @@ Use `--timeout 20m` to change the default 10-minute command timeout. To submit w
 
 An execute operation applies all of its source and metric changes together. If the operation fails at any step, Datadog applies none of its changes.
 
-After Datadog accepts the submission, the operation runs independently of the CLI. Stopping the CLI, canceling a CI job, or reaching the command timeout does not cancel the server operation, and a polling error does not mean the operation failed. Use the operation ID (`metric_sync_id`) with `status` and `result` to confirm the outcome. The operation ID differs from the stable `sync_id` values in YAML.
+After Datadog accepts the submission, the operation runs independently of the CLI. Stopping the CLI, canceling a CI job, or reaching the command timeout does not cancel the server operation. A polling error does not mean the operation failed. Use the operation ID (`metric_sync_id`) with `status` and `result` to confirm the outcome. The operation ID differs from the stable `sync_id` values in YAML.
 
 ### Retry a submission
 
@@ -340,19 +340,19 @@ Adoption does not recompute existing experiment results. Review all definition s
 
 ### Top-level fields
 
-| Field | Required | Description |
+| <span style="display:inline-block; min-width:280px">Field</span> | Required | Description |
 | ----- | -------- | ----------- |
 | `schema_version` | Yes | Must be `1`. |
 | `sync_tag` | Yes | Stable ownership key for this group of metric definitions. All files in a single operation must use the same `sync_tag`.<br>Must start with an alphanumeric character and can contain alphanumeric characters, underscores, dots, colons, and dashes. |
 | `reference_url` | No | URL to the source repository, runbook, or other reference for the synced metrics. |
-| `warehouse_connection_id` | No | Default warehouse connection UUID for sources in this submission. If a source needs a connection and no ID is set, the CLI selects the organization's only connection or reports an error if the choice is not unique. |
+| `warehouse_connection_id` | No | Default warehouse connection UUID for sources in this submission. If a source needs a connection and no ID is set, the CLI uses the organization's only connection. If the organization has more than one connection, the CLI reports an error. |
 | `warehouse_metric_sources` | No | Warehouse SQL models and measures that metrics use. Include every source managed by this tag that you want to keep. |
 | `metrics` | No | Experiment metrics to create or update. Include every metric managed by this tag that you want to keep. |
 | `options` | No | Sync options such as certification and upgrade behavior. |
 
 ### Options
 
-| Field | Default | Description |
+| <span style="display:inline-block; min-width:280px">Field</span> | Default | Description |
 | ----- | ------- | ----------- |
 | `is_certified` | `true` | Marks synced metrics as certified. Because this option defaults to `true`, syncing metrics requires the Product Analytics Certified Metrics Write permission unless you set it to `false`. |
 | `upgrade_mode` | `none` | Use `by_id` with an object's `existing_id` to adopt it into sync ownership. The CLI does not support adoption by name. |
@@ -360,7 +360,7 @@ Adoption does not recompute existing experiment results. Review all definition s
 
 ### Warehouse metric sources
 
-| Field | Required | Description |
+| <span style="display:inline-block; min-width:280px">Field</span> | Required | Description |
 | ----- | -------- | ----------- |
 | `sync_id` | Yes | Stable identifier for the source within this `sync_tag`.<br>Must start with an alphanumeric character and can contain alphanumeric characters, underscores, dots, colons, and dashes. |
 | `existing_id` | No | Datadog warehouse metric source UUID to adopt with `options.upgrade_mode: by_id`. |
@@ -377,14 +377,14 @@ Adoption does not recompute existing experiment results. Review all definition s
 
 ### Subject types
 
-| Field | Required | Description |
+| <span style="display:inline-block; min-width:280px">Field</span> | Required | Description |
 | ----- | -------- | ----------- |
 | `name` | Yes | Datadog subject type name, such as `User` or `Account`. |
 | `column_name` | Yes | SQL result column that contains the subject identifier. |
 
 ### Measures
 
-| Field | Required | Description |
+| <span style="display:inline-block; min-width:280px">Field</span> | Required | Description |
 | ----- | -------- | ----------- |
 | `sync_id` | Yes | Stable identifier within the warehouse metric source. |
 | `name` | Yes | Display name in Datadog. |
@@ -396,7 +396,7 @@ Adoption does not recompute existing experiment results. Review all definition s
 
 Use `properties` on a warehouse metric source to declare columns for filters and metric-property breakouts. Declaring a property does not select it for a metric breakout; use metric-level `property_breakouts` to select properties and values.
 
-| Field | Required | Description |
+| <span style="display:inline-block; min-width:280px">Field</span> | Required | Description |
 | ----- | -------- | ----------- |
 | `sync_id` | Yes | Stable identifier within the source's properties list. Filters and breakouts reference it with `property_sync_id`. |
 | `property_name` | Yes | Display name in Datadog. |
@@ -410,7 +410,7 @@ The Datadog YAML format differs from Eppo's format. When migrating, replace `fac
 
 ### Metrics
 
-| Field | Required | Description |
+| <span style="display:inline-block; min-width:280px">Field</span> | Required | Description |
 | ----- | -------- | ----------- |
 | `sync_id` | Yes | Stable identifier for the metric within this `sync_tag`. |
 | `existing_id` | No | Datadog metric UUID to adopt with `options.upgrade_mode: by_id`. |
@@ -435,7 +435,7 @@ Add the aggregation field that matches the metric type:
 
 Winsorization percentiles and percentile metrics use decimal fractions. For example, `0.95` means the 95th percentile in both cases.
 
-| Field | Required | Description |
+| <span style="display:inline-block; min-width:280px">Field</span> | Required | Description |
 | ----- | -------- | ----------- |
 | `operation` | Yes | Aggregation operation. See [Supported operations](#supported-operations). |
 | `measure` | Yes | Measure reference. |
@@ -457,7 +457,7 @@ Omitting `additional_timestamp_columns` or `winsorization_strategy` applies the 
 
 `simple_metric_aggregation` and both ratio components support these operations. Ratio components do not support `average`.
 
-| Operation | What it calculates for each subject | Measure selector |
+| <span style="display:inline-block; min-width:280px">Operation</span> | What it calculates for each subject | Measure selector |
 | --------- | ----------------------------------- | ---------------- |
 | `count` | Number of rows returned by the source. | `kind: each_record` |
 | `sum` | Sum of a measure. | `measure_sync_id` |
@@ -469,13 +469,11 @@ Omitting `additional_timestamp_columns` or `winsorization_strategy` applies the 
 
 `uniqueSubjects` is deprecated. Metric Sync accepts it with a warning and stores the metric as `countDistinctValue`. For new definitions, use `countDistinctValue` with `subject_type_name`. For an example, see [Measure references][4].
 
-The CLI schema accepts `timeTo`, but Datadog rejects the metric when it saves it. Experiment metrics do not support the Time to aggregation.
-
 ### Threshold metrics
 
 A threshold metric measures the share of subjects whose total crosses a breach value. For example, it can measure the share of users who spend more than 100 within seven days of assignment.
 
-| Field | Required | Description |
+| <span style="display:inline-block; min-width:280px">Field</span> | Required | Description |
 | ----- | -------- | ----------- |
 | `threshold_aggregation_type` | Yes | How to total each subject's rows before the comparison. Supported values are `count` and `sum`. |
 | `threshold_comparison_operator` | Yes | Comparison with the breach value. Supported values are `gt`, `gte`, `lt`, `lte`, `eq`, and `neq`. |
@@ -509,7 +507,7 @@ Use `ratio_metric_aggregation` to define a metric as a numerator divided by a de
 
 Set `winsorization_strategy` separately on each aggregation. If omitted, each aggregation uses `all_assigned_subjects`.
 
-| Field | Required | Description |
+| <span style="display:inline-block; min-width:280px">Field</span> | Required | Description |
 | ----- | -------- | ----------- |
 | `numerator_aggregation` | Yes | Aggregation used as the numerator. |
 | `denominator_aggregation` | Yes | Aggregation used as the denominator. |
@@ -535,7 +533,7 @@ ratio_metric_aggregation:
 
 ### Percentile metric aggregation
 
-| Field | Required | Description |
+| <span style="display:inline-block; min-width:280px">Field</span> | Required | Description |
 | ----- | -------- | ----------- |
 | `measure` | Yes | Measure reference. |
 | `property_filters` | No | Filters on events included in the aggregation. See the [Filters][5] section. |
@@ -590,7 +588,7 @@ metrics:
 
 This example shows only the property and metric settings. When you submit the configuration, keep the complete source definition and all other objects managed by the sync tag.
 
-| Field | Required | Description |
+| <span style="display:inline-block; min-width:280px">Field</span> | Required | Description |
 | ----- | -------- | ----------- |
 | `property` | Yes | Reference to the source and property, containing `warehouse_metric_source_sync_id` and `property_sync_id`. For a source outside the submission, include `warehouse_metric_source_sync_tag` on both this reference and the aggregation measure reference. |
 | `values` | Yes | Nonempty list of distinct string values to analyze. Quote values such as `"true"` and `"123"` to keep them as strings. Values don't need to appear in your data yet. |
@@ -602,7 +600,7 @@ Property breakouts have the following requirements:
 - Same-source `simple`, `ratio`, and `percentile` metrics support breakouts. Ratios with different numerator and denominator sources do not.
 - Breakouts use metric-event properties, not exposure or subject properties.
 
-| YAML setting | Effect |
+| <span style="display:inline-block; min-width:280px">YAML setting</span> | Effect |
 | ------------ | ------ |
 | Omit `property_breakouts` | Preserve existing breakout selections, including when adopting a metric. A new metric has no breakouts. |
 | `property_breakouts: []` | Clear all breakout selections on the metric. |
@@ -683,7 +681,7 @@ Percentile metrics support only property filters with `IS` or `IS_NOT`. They do 
 
 Each aggregation must select a source with `warehouse_metric_source_sync_id` and exactly one of these measure selectors:
 
-| Selector | What it selects |
+| <span style="display:inline-block; min-width:280px">Selector</span> | What it selects |
 | -------- | --------------- |
 | `measure_sync_id` | A measure declared in the source's `measures` list. |
 | `kind: each_record` | Each row returned by the source. No measure declaration is required. |
