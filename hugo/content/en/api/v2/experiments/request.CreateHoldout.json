@@ -1,0 +1,22 @@
+{
+  "data": {
+    "attributes": {
+      "analysis_end": "2021-11-25T11:11:11+00:00",
+      "analysis_start": "2021-11-18T11:11:11+00:00",
+      "decision_metrics": [
+        {
+          "is_primary": true,
+          "metric_id": "550e8400-e29b-41d4-a716-446655440002"
+        }
+      ],
+      "experiment_inclusion_end": "2021-11-18T11:11:11+00:00",
+      "experiment_inclusion_start": "2021-11-12T11:11:11+00:00",
+      "holdout_type": "SELECTIVE",
+      "uses_datadog_feature_flags": true,
+      "name": "holdout-14bb9543f523edde",
+      "subject_type_id": "550e8400-e29b-41d4-a716-446655440010",
+      "traffic_allocation": 0.05
+    },
+    "type": "holdouts"
+  }
+}

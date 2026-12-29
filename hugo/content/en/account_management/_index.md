@@ -47,6 +47,8 @@ Under email subscriptions, you have access to the following reports:
 * Weekly Digest
 
 If you are unsure if an email digest is relevant to you, you can view an example by clicking the {{< ui >}}Example{{< /ui >}} link next to each email subscription. You can also use the {{< ui >}}Unsubscribe From All{{< /ui >}} button to unsubscribe from all email subscriptions.
+
+Deactivated users do not receive email digests. If an active user does not receive an email digest, see [Troubleshooting Email Delivery][17].
 {{% /site-region %}}
 
 
@@ -134,10 +136,6 @@ View Datadog in dark mode by hovering over your avatar in the sidebar, or by pre
 
 To adapt to your computer's appearance setting, select the {{< ui >}}System{{< /ui >}} option. This automatically matches Datadog's appearance to the theme you've set at the OS level.
 
-## Connecting to GitHub
-
-If you have installed the [GitHub integration][9] to create events in Datadog, link your personal GitHub account to your Datadog user account. By linking your accounts, any comments you post to GitHub events in Datadog are automatically posted back into the corresponding issue or pull request in GitHub.
-
 ## Disabling your organization's account
 
 To disable your Datadog organization account, contact [Datadog support][10].
@@ -158,3 +156,4 @@ To disable your Datadog organization account, contact [Datadog support][10].
 [14]: https://app.datadoghq.com/personal-settings/apps
 [15]: /account_management/organization_topology/
 [16]: /getting_started/access_for_enterprises/
+[17]: /account_management/email_delivery/troubleshooting_email_delivery/

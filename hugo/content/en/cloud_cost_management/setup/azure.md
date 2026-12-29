@@ -24,6 +24,11 @@ To use Azure Cloud Cost Management in Datadog, you must configure the Datadog Az
 
 Datadog provides cost visibility on a Subscription, Resource Group, and Billing Account Level. Microsoft Customer Agreements (MCA) can be set up at all three scopes. To determine your account type, see the [Azure documentation][10].
 
+<div id="unused-commitment-costs" class="alert alert-warning">
+<strong>Unused reservation and savings plan costs</strong>
+<p>Azure includes unused reservation and savings plan costs in billing account exports. Exports at a lower scope, such as a subscription, resource group, EA department, or MCA invoice section, don't include them, so commitment utilization, unused costs, and savings are incomplete in Datadog. To track your commitments, create your exports at the billing account scope. For more information, see Microsoft's <a href="https://learn.microsoft.com/en-us/azure/cost-management-billing/reservations/view-amortized-costs">amortized benefit costs documentation</a>.</p>
+</div>
+
 <div class="alert alert-info">
 <strong>Pay as you go (PAYG) accounts</strong>
 <p>Datadog Cloud Cost Management requires <strong>Actual Cost</strong> and <strong>Amortized Cost</strong> exports from Azure. PAYG (Microsoft Online Services Program) subscriptions typically provide only <strong>Usage details (usage only)</strong> exports, so they can't be set up for CCM. For the export types available to each Azure account type, see Microsoft's <a href="https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-improved-exports">Cost Management exports documentation</a>.</p>
@@ -210,7 +215,7 @@ Navigate to [Setup & Configuration][3] and follow the steps.
 
 Azure does not automatically migrate cost export definitions from an Enterprise Agreement (EA) to a Microsoft Customer Agreement (MCA). For more information, see Microsoft's [MCA onboarding documentation][15].
 
-The following process preserves historical EA data for Datadog configurations that use a billing account, subscription, or resource group scope.
+The following process preserves historical EA data for Datadog configurations that use a billing account, subscription, or resource group scope. It requires reusing the existing storage destination and the same Azure App Registration configured in Datadog.
 
 1. Record the following settings for both the actual and the amortized EA exports:
    * Export name, including capitalization
@@ -218,11 +223,15 @@ The following process preserves historical EA data for Datadog configurations th
    * Storage container
    * Storage directory and export prefix
    * Dataset version, format, and compression type
+   * App Registration (`client_id` and `tenant_id`) used by your Datadog Azure integration
 1. After the final EA-period exports run, disable the scheduled EA exports, but keep their definitions. Do not allow the EA and MCA scheduled exports to write to the same destination at the same time.
 1. Leave the Azure Cloud Cost Management configuration in Datadog enabled and unchanged. For a billing account scope, Datadog retains the EA ID.
-1. After the MCA becomes active, recreate the actual and amortized exports at the corresponding MCA scope using Terraform or the Azure portal. Use the export names, storage account, container, directory, and prefix recorded from the EA exports.
+1. After the MCA becomes active, recreate the actual and amortized exports at the corresponding MCA scope using Terraform or the Azure portal. Use the same storage account and container, along with the export names, directory, and prefix recorded from the EA exports.
    * For Terraform, follow the [Terraform setup flow][19] through the Azure resource HCL steps. Do not apply new Datadog HCL or replace the existing Cloud Cost Management configuration.
    * For the Azure portal, follow the [manual cost export instructions][17].
+1. Confirm that the existing App Registration still has the required permissions for the new MCA exports:
+   * {{< ui >}}Storage Blob Data Reader{{< /ui >}} on the storage container. If the storage account or container was recreated with the same name, you must re-assign this role to the previously configured App Registration.
+   * {{< ui >}}Cost Management Reader{{< /ui >}} on the subscription, if your scope is a subscription or resource group.
 
 Datadog continues to read the historical EA files from the existing destination and adds MCA data to the same cost history.
 
@@ -285,23 +294,15 @@ The following out-of-the-box tags are derived from your [usage cost report][9] a
 | `billingaccountid` | The ID of the billing account associated with the line item. |
 | `billingaccountname` | The name of the billing account associated with the line item. |
 | `billingcurrency` | The currency associated with the billing account. |
-| `billingperiod` | The billing period of the charge. |
-| `billingperiodenddate` | The end date of the billing period. |
-| `billingperiodstartdate` | The start date of the billing period. |
+| `billingperiod` | The billing period of the charge. This tag is available only if your export includes the `billingperiod` column. |
 | `billingprofileid` | The unique identifier of the Enterprise Agreement enrollment. |
 | `billingprofilename` | The name of the Enterprise Agreement enrollment. |
 | `chargetype` | The type of charge covering the line item: `Usage`, `Purchase`, or `Refund`. |
 | `consumedservice` | The name of the service the line item is associated with. |
 | `costcenter` | The cost center defined for the subscription for tracking costs. |
-| `costinbillingcurrency` | The cost in the billing currency before credits or taxes. |
-| `costinpricingcurrency` | The cost in the pricing currency before credits or taxes. |
 | `currency` | The currency associated with the billing account. |
-| `date` | The usage or purchase date of the charge. |
-| `effectiveprice` | The blended unit price for the period. Blended prices average out any fluctuations in the unit price, like graduated tiering, which lowers the price as quantity increases. |
-| `exchangeratedate` | The date the exchange rate was established. |
-| `exchangeratepricingtobilling` | The exchange rate used to convert the cost in the pricing currency to the billing currency. |
 | `frequency` | Indicates whether a charge is expected to repeat. Charges can either happen once (`OneTime`), repeat on a monthly or yearly basis (`Recurring`), or be based on usage (`Usage`) |
-| `InvoiceId` | The unique document ID listed on the invoice PDF. |
+| `invoiceid` | The unique document ID listed on the invoice PDF. |
 | `invoicesectionid` | The ID of the MCA invoice section. |
 | `invoicesectionname` | The name of the Enterprise Agreement (EA) department. |
 | `isazurecrediteligible` | `true` if the charge is eligible to be paid for using Azure credits. |
@@ -314,10 +315,10 @@ The following out-of-the-box tags are derived from your [usage cost report][9] a
 | `offerid` | The name of the offer purchased. |
 | `partnumber` | The ID used to get specific meter pricing. |
 | `planname` | The marketplace plan name if purchased through marketplace. |
-| `PreviousInvoiceId` | Reference to an original invoice if this line item is a refund. |
-| `PricingCurrency` | The currency used when rating based on negotiated prices. |
+| `previousinvoiceid` | Reference to an original invoice if this line item is a refund. |
+| `pricingcurrency` | The currency used when rating based on negotiated prices. |
 | `pricingmodel` | The type of usage (such as `Reservation`). |
-| `ProductId` | The identifier for a specific Azure product. |
+| `productid` | The identifier for a specific Azure product. |
 | `productname` | The name of the Azure product at a granular level, such as VM or disk type and region. |
 | `productorderid` | The ID for the product order. Use `productname` to see top level product information without `N/A`. |
 | `productordername` | The name of the product order. Use `productname` to see top level product information without `N/A`. |
@@ -331,8 +332,6 @@ The following out-of-the-box tags are derived from your [usage cost report][9] a
 | `resourcename` | The name of the resource. Not all charges come from deployed resources. |
 | `resourcetype` | The type of the Azure resource. |
 | `servicefamily` | The service family that the service belongs to (such as `Compute`). The tag `consumedservice` has deeper insights on infrastructure types. |
-| `ServicePeriodEndDate` | The termination date of the Azure service period. |
-| `ServicePeriodStartDate` | The start date the Azure service period. |
 | `subscriptionid` | The ID of the Azure subscription. |
 | `subscriptionname` | The name of the Azure subscription. |
 | `term` | Describes the duration or term of the Savings Plan in months (such as `12`). |

@@ -1,7 +1,6 @@
 ---
 title: Browser Error Tracking
 aliases:
-- /real_user_monitoring/error_tracking/browser_errors
 - /error_tracking/standalone_frontend/browser
 further_reading:
 - link: "https://learn.datadoghq.com/courses/tracking-errors-rum-javascript"
@@ -13,6 +12,9 @@ further_reading:
 - link: "/real_user_monitoring/guide/upload-javascript-source-maps"
   tag: "Documentation"
   text: "Upload JavaScript source maps"
+- link: "/real_user_monitoring/guide/upload-webassembly-symbols"
+  tag: "Documentation"
+  text: "Upload WebAssembly symbols"
 - link: "/error_tracking/explorer"
   tag: "Documentation"
   text: "Learn about the Error Tracking Explorer"
@@ -161,9 +163,11 @@ window.DD_RUM.init({
 
 Deploy the changes to your application. After your deployment is live, Datadog collects events from your users' browsers.
 
-### Step 5 - Upload source maps (optional but recommended)
+### Step 5 - Upload source maps and WebAssembly symbols (optional but recommended)
 
 Upload your JavaScript source maps to access unminified stack traces. See the [source map upload guide][17].
+
+If your browser application uses WebAssembly, [configure the Browser SDK WASM plugin][20] and [upload the module's debug symbols][21].
 
 ### Step 6 - Visualize your data
 
@@ -211,13 +215,13 @@ You can monitor unhandled exceptions, unhandled promise rejections, handled exce
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /error_tracking/
-[2]: /real_user_monitoring/application_monitoring/browser/data_collected/?tab=error#source-errors
+[2]: /real_user_monitoring/setup/data_collected/?platform=browser&tab=error#source-errors
 [3]: /error_tracking/frontend/collecting_browser_errors/
 [4]: /error_tracking/frontend/collecting_browser_errors/?tab=npm#error-sources
 [5]: https://www.npmjs.com/package/@datadog/browser-rum
 [6]: https://app.datadoghq.com/error-tracking/settings/setup/client
-[7]: /real_user_monitoring/application_monitoring/browser/data_collected/
-[8]: /real_user_monitoring/platform/dashboards/errors/
+[7]: /real_user_monitoring/setup/data_collected/?platform=browser
+[8]: /real_user_monitoring/administer_and_extend_rum/dashboards/errors/
 [9]: https://datadoghq.dev/browser-sdk/interfaces/_datadog_browser-rum.RumInitConfiguration.html
 [10]: /session_replay/privacy_options?platform=browser#mask-action-names
 [11]: https://github.com/DataDog/datadog-ci/tree/master/packages/datadog-ci/src/commands/sourcemaps#sourcemaps-command
@@ -229,3 +233,5 @@ You can monitor unhandled exceptions, unhandled promise rejections, handled exce
 [17]: /real_user_monitoring/guide/upload-javascript-source-maps
 [18]: /getting_started/tagging/unified_service_tagging/
 [19]: /getting_started/tagging/
+[20]: /real_user_monitoring/setup/enable_rum/track_errors/?platform=browser#configure-webassembly-error-tracking
+[21]: /real_user_monitoring/guide/upload-webassembly-symbols/#upload-your-symbols

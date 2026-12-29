@@ -15,14 +15,23 @@ Datadog On-Call supports multiple notification channels for your contact methods
 
 Support for SMS and phone call notifications varies by country because of local regulations and restrictions. Use the following table to check whether your country is supported before adding a phone contact method to your On-Call profile.
 
+{{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
 <div class="alert alert-info">
 If your country isn't listed in the following table, contact <a href="https://docs.datadoghq.com/help/">Datadog Support</a> to request phone number support for that country.
 </div>
+{{< /site-region >}}
 
 <div class="alert alert-info">
 For the best experience, download the Datadog <a href="https://docs.datadoghq.com/mobile">Mobile App</a> and use push notifications as your primary method of getting paged. SMS and phone call notifications are also available, but local carrier restrictions and regional regulations can affect their reliability.
 </div>
 
+{{< site-region region="gov,gov2" >}}
+| Country | Country code |
+|---|---|
+| United States | +1 |
+{{< /site-region >}}
+
+{{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
 | Country | Country code |
 |---|---|
 | Åland Islands | +358 |
@@ -124,6 +133,7 @@ For the best experience, download the Datadog <a href="https://docs.datadoghq.co
 | United Kingdom | +44 |
 | United States | +1 |
 | Uruguay* | +598 |
+| Vietnam | +84 |
 
 \* Partial support: Your ability to receive or respond to notifications in these countries might be limited. Datadog sends notification requests to its provider partners in these countries, but local carrier restrictions or government regulations can limit delivery.
 
@@ -132,5 +142,6 @@ For the best experience, download the Datadog <a href="https://docs.datadoghq.co
 <div class="alert alert-info">
 Not all countries listed in the table are available during a trial. If you need to test SMS or phone call notifications for a country that isn't available during your trial, contact <a href="https://docs.datadoghq.com/help/">Datadog Support</a>.
 </div>
+{{< /site-region >}}
 
 [1]: /incident_response/on-call/notification_preferences/#supported-contact-methods

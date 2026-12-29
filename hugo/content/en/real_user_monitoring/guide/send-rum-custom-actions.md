@@ -7,7 +7,7 @@ description: Learn how to send custom actions to extend your collection of user 
 aliases:
 - /real_user_monitoring/guide/send-custom-user-actions/
 further_reading:
-- link: '/real_user_monitoring/explorer'
+- link: '/real_user_monitoring/investigate_problems/explore_retained_data/'
   tag: 'Documentation'
   text: 'Visualize your RUM data in the RUM Explorer'
 - link: "https://learn.datadoghq.com/courses/custom-data-rum-javascript"
@@ -87,7 +87,7 @@ To filter on your custom actions, use the `Action Target Name` attribute: `@acti
 
 The example below uses the following filter: `@action.target.name:checkout`.
 
-{{< img src="real_user_monitoring/guide/send-custom-user-actions/facet-from-user-action.mp4" alt="Create a facet for custom RUM actions" video=true style="width:100%;">}}
+{{< img src="real_user_monitoring/guide/send-custom-user-actions/facet-from-user-action-3.mp4" alt="Create a facet for custom RUM actions" video=true style="width:100%;">}}
 
 After clicking on an action, a side panel with metadata appears. You can find your action attributes in the {{< ui >}}Custom Attributes{{< /ui >}} section and create facets or measures for these attributes by clicking on them.
 
@@ -99,12 +99,12 @@ You can use action attributes along with facets and measures in the [RUM Explore
 
 The following example displays the average cart value per country in the last two days. Click the {{< ui >}}Export{{< /ui >}} button to export the search query into a dashboard widget or monitor.
 
-{{< img src="real_user_monitoring/guide/send-custom-user-actions/custom-action-analytics.png" alt="Use RUM actions in the RUM Explorer" style="width:100%;">}}
+{{< img src="real_user_monitoring/guide/send-custom-user-actions/custom-action-analytics-2.png" alt="Use RUM actions in the RUM Explorer" style="width:100%;">}}
 
 ## Further Reading
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /real_user_monitoring/application_monitoring/browser/data_collected/?tab=useraction#action-attributes
-[2]: /real_user_monitoring/application_monitoring/browser/advanced_configuration/#replace-global-context
-[3]: /real_user_monitoring/explorer
+[1]: /real_user_monitoring/setup/data_collected/?platform=browser&tab=useraction#action-attributes
+[2]: /real_user_monitoring/enrich_rum_data/add_custom_context/?platform=browser#add-global-attributes
+[3]: /real_user_monitoring/investigate_problems/explore_retained_data/

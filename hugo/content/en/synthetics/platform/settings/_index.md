@@ -21,9 +21,9 @@ further_reading:
 - link: "/synthetics/private_locations/"
   tag: "Documentation"
   text: "Create a Private Location"
-- link: "/synthetics/guide/explore-rum-through-synthetics/"
+- link: "/synthetics/platform/rum/"
   tag: "Documentation"
-  text: "Explore RUM & Session Replay in Synthetics"
+  text: "Connect RUM to Synthetic Monitoring"
 ---
 
 ## Overview
@@ -118,7 +118,11 @@ If you are using the [custom role feature][12], add your user to any custom role
 
 ## Downtimes
 
-For more information, see [Scheduled Downtime][25].
+<!-- vale Datadog.words_case_sensitive = NO -->
+
+Downtimes use their own permissions, **Synthetics Downtime Read** and **Synthetics Downtime Write**. You don't need the default settings permissions to view or manage downtimes. For more information, see [Scheduled Downtime][25].
+
+<!-- vale Datadog.words_case_sensitive = YES -->
 
 ## Private locations
 
@@ -128,7 +132,7 @@ For more information, see [Run Synthetic Tests from Private Locations][3].
 
 Global variables are variables that are accessible from all your Synthetic tests. They can be used in all [single][4], [multistep API tests][5], [browser tests][6], and [mobile app tests][17] of your test suite.
 
-To create a global variable, navigate to the {{< ui >}}Global Variables{{< /ui >}} tab on the [{{< ui >}}Synthetic Monitoring & Continuous Testing{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} page][7] and click {{< ui >}}+ New Global Variable{{< /ui >}}.
+To create a global variable, navigate to the {{< ui >}}Global Variables{{< /ui >}} tab on the [{{< ui >}}Synthetic Monitoring & Continuous Testing{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} page][7] and click {{< ui >}}\+ New Global Variable{{< /ui >}}.
 
 Choose the type of variable you want to create:
 
@@ -216,7 +220,7 @@ To generate and use a TOTP in your tests, create a global variable where you ent
 2. In {{< ui >}}Define Variable{{< /ui >}}, enter a {{< ui >}}Variable Name{{< /ui >}}. Your variable name can only use uppercase letters, numbers, and underscores.
 3. Optionally, enter a {{< ui >}}Description{{< /ui >}} and select {{< ui >}}Tags{{< /ui >}} to associate with your variable.
 4. Enter the {{< ui >}}Secret Key{{< /ui >}} to your variable or upload a QR code image.
-5. Click {{< ui >}}+ Generate{{< /ui >}} to create an OTP. You can copy the generated OTP with the {{< ui >}}Copy{{< /ui >}} icon.
+5. Click {{< ui >}}\+ Generate{{< /ui >}} to create an OTP. You can copy the generated OTP with the {{< ui >}}Copy{{< /ui >}} icon.
 
 {{< img src="synthetics/guide/browser-tests-totp/new-variable-totp.png" alt="Create a MFA token" style="width:100%;" >}}
 
@@ -231,7 +235,7 @@ For more information about TOTP-based MFA in a browser test, see [TOTPs For Mult
 
 To complete a user journey with a passkey in your Synthetics tests, create a Virtual Authenticator global variable. This global variable is used to generate and store passkeys for all your Synthetics browser tests. For more information, see [Using passkeys In Browser Tests][1].
 
-1. Navigate to the {{< ui >}}Global Variables{{< /ui >}} tab in [{{< ui >}}Synthetic Monitoring & Continuous Testing{{< /ui >}} > {{< ui >}}Settings{{< /ui >}}][1] and click {{< ui >}}+ New Global Variable{{< /ui >}}.
+1. Navigate to the {{< ui >}}Global Variables{{< /ui >}} tab in [{{< ui >}}Synthetic Monitoring & Continuous Testing{{< /ui >}} > {{< ui >}}Settings{{< /ui >}}][1] and click {{< ui >}}\+ New Global Variable{{< /ui >}}.
 
 1. In the {{< ui >}}Choose variable type{{< /ui >}} section, select {{< ui >}}Virtual Authenticator{{< /ui >}}.
 2. In the {{< ui >}}Specify variable details{{< /ui >}} section, enter a {{< ui >}}Variable Name{{< /ui >}}. Your variable name can only use uppercase letters, numbers, and underscores.
@@ -245,7 +249,7 @@ To complete a user journey with a passkey in your Synthetics tests, create a Vir
 {{% /tab %}}
 {{< /tabs >}}
 
-Once created, global variables can be used in all Synthetic tests. To import your global variables into your test, click {{< ui >}}+ Variables{{< /ui >}}, type `{{` in a field you want to add the variable, and select your global variable.
+Once created, global variables can be used in all Synthetic tests. To import your global variables into your test, click {{< ui >}}\+ Variables{{< /ui >}}, type `{{` in a field you want to add the variable, and select your global variable.
 
 
 For more information about variables, see the [HTTP test][8], [Multistep API test][9], [Browser test][10], [Mobile app test][19], and [Browser Test Steps documentation][16].
@@ -299,7 +303,7 @@ To allow Datadog to collect RUM data from your browser test runs, click {{< ui >
 
 Select a RUM application from the {{< ui >}}Default Application{{< /ui >}} dropdown menu that collects browser test data. When you are done specifying a default application, click {{< ui >}}Save RUM Data Applications{{< /ui >}}.
 
-For more information, see [Explore RUM & Session Replay][14].
+For more information, see [Connect RUM to Synthetic Monitoring][14].
 
 ### Synthetic mobile application test data collection
 
@@ -322,7 +326,7 @@ To allow Datadog to collect RUM data from your mobile application test runs, con
 [11]: /account_management/rbac/?tab=datadogapplication#datadog-default-roles
 [12]: /account_management/rbac/?tab=datadogapplication#custom-roles
 [13]: /account_management/billing/usage_attribution
-[14]: /synthetics/guide/explore-rum-through-synthetics/
+[14]: /synthetics/platform/rum/
 [15]: /synthetics/apm/#prerequisites
 [16]: /synthetics/browser_tests/test_steps/#use-variables
 [17]: /synthetics/mobile_app_testing/
@@ -331,6 +335,6 @@ To allow Datadog to collect RUM data from your mobile application test runs, con
 [20]: https://app.datadoghq.com/synthetics/settings/default
 [21]: https://app.datadoghq.com/monitors/settings/policies
 [22]: /account_management/rbac/granular_access
-[23]: https://docs.datadoghq.com/real_user_monitoring/application_monitoring/ios/setup?tab=swiftpackagemanagerspm
-[24]: https://docs.datadoghq.com/real_user_monitoring/application_monitoring/android/setup?tab=rum
+[23]: https://docs.datadoghq.com/real_user_monitoring/setup/install/?platform=ios
+[24]: https://docs.datadoghq.com/real_user_monitoring/setup/install/?platform=android
 [25]: /synthetics/platform/downtime/

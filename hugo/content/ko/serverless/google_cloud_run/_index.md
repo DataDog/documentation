@@ -30,7 +30,7 @@ Datadog은 [Google Cloud 통합][1]을 통해 Cloud Run에 대한 모니터링 �
 
 {{< card-grid card_width="350px" >}}
   {{< image-card href="/serverless/google_cloud_run/containers" title="Containers" >}}
-  {{< image-card href="/serverless/google_cloud_run/jobs" title="작업" subtitle="(미리 보기)" >}}
+  {{< image-card href="/serverless/google_cloud_run/jobs" title="작업" >}}
   {{< image-card href="/serverless/google_cloud_run/functions" title="함수" >}}
   {{< image-card href="/serverless/google_cloud_run/functions_1st_gen" title="함수" subtitle="(1세대)" >}}
 {{< /card-grid >}}

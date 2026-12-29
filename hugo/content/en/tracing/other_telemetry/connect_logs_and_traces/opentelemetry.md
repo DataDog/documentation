@@ -7,9 +7,9 @@ code_lang_weight: 80
 aliases:
   - /tracing/connect_logs_and_traces/opentelemetry
 further_reading:
-- link: "/opentelemetry/otel_tracing/"
+- link: "/opentelemetry/setup/"
   tag: "Documentation"
-  text: "Send OpenTelemetry Traces to Datadog"
+  text: "Send OpenTelemetry Data to Datadog"
 - link: "https://opentelemetry.io/docs/collector/"
   tag: "External Site"
   text: "Collector documentation"
@@ -166,24 +166,30 @@ The OpenTelemetry Collector and the Datadog Agent can both receive OTLP logs.
    handler = LoggingHandler(logger_provider=log_provider)
    logging.getLogger().addHandler(handler)
    ```
-2. **Configure the Collector to Receive OTLP Logs**: In your Collector's `config.yaml`, enable the `otlp` receiver and add it to your `logs` pipeline:
+2. **Configure the Collector to receive and export OTLP logs**: In the Collector's `config.yaml`, enable the `otlp` receiver and add it to the `logs` pipeline. Use the OTLP HTTP exporter configuration from [Set Up the OpenTelemetry Collector][7]:
    ```yaml
    receivers:
      otlp:
        protocols:
          grpc:
          http:
-   
+
+   processors:
+     resource_detection:
+       detectors: [env, system]
+
    exporters:
-     datadog:
-       # ... your datadog exporter config
-   
+     otlp_http:
+       endpoint: https://otlp.${env:DD_SITE}
+       headers:
+         dd-api-key: ${env:DD_API_KEY}
+
    service:
      pipelines:
        logs:
          receivers: [otlp]
-         processors: [batch]
-         exporters: [datadog]
+         processors: [resource_detection]
+         exporters: [otlp_http]
    ```
    
 #### Scrape logs from files
@@ -334,7 +340,7 @@ After your application is sending traces, you can navigate between them in Datad
 
 1. Navigate to [{{< ui >}}APM{{< /ui >}} > {{< ui >}}Traces{{< /ui >}}][3].
 2. Find and click on a trace from your instrumented service.
-3. Select any span in the flame graph to view its details.
+3. Select any span in the flame chart to view its details.
 4. Click the {{< ui >}}Logs{{< /ui >}} tab.
 
 Here, you can see all the logs generated during the execution of that specific span.
@@ -345,7 +351,7 @@ Here, you can see all the logs generated during the execution of that specific s
 2. Find and click a log entry from your instrumented service.
 3. Click the {{< ui >}}Trace{{< /ui >}} tab.
 
-Here, you can see a flame graph of the associated trace, with the span that generated the log. 
+Here, you can see a flame chart of the associated trace, with the span that generated the log. 
 
 Click {{< ui >}}View Trace in APM{{< /ui >}} to pivot directly to the full APM trace associated with that log event, allowing you to see the context of the entire request.
 
@@ -359,3 +365,4 @@ Click {{< ui >}}View Trace in APM{{< /ui >}} to pivot directly to the full APM t
 [4]: https://app.datadoghq.com/logs
 [5]: /logs/log_configuration/processors
 [6]: https://opentelemetry.io/docs/specs/otel/compatibility/logging_trace_context/
+[7]: /opentelemetry/setup/collector_exporter/

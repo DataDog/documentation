@@ -1,9 +1,9 @@
 {
   "integration_count": {
-    "other": "1,000"
+    "other": "1 000"
   },
   "beta_sentence": {
-    "other": "Bêta : pour obtenir de l'aide ou signaler tout problème, contactez"
+    "other": "Bêta : pour obtenir de l'aide ou signaler tout problème, contactez"
   },
   "additional_sentence": {
     "other": "Documentation, liens et articles supplémentaires utiles"
@@ -21,7 +21,7 @@
     "other": "Rassembler des données de tous vos systèmes, toutes vos applications et tous vos services"
   },
   "graphing_sentence": {
-    "other": "Visualiser vos données<br> pour mieux les comprendre"
+    "other": "Visualiser vos données pour<br> mieux les comprendre"
   },
   "alerting_sentence": {
     "other": "Créer et gérer vos <br> monitors et notifications"
@@ -30,19 +30,34 @@
     "other": "Instrumenter votre code <br> pour améliorer ses performances"
   },
   "developer_tools_sentence": {
-    "other": "Recueillir des métriques custom <br> et créer une nouvelle intégration"
+    "other": "Collecter des Custom Metrics <br> &amp; créer une nouvelle intégration"
   },
   "help_sentence": {
-    "other": "Nos ingénieurs sont là pour vous aider !"
+    "other": "Nos ingénieurs sont là pour vous aider !"
   },
   "email_support_sentence": {
-    "other": "Pour échanger avec notre équipe d'assistance, rendez-vous sur le <a href=\"http://help.datadoghq.com\" target=\"_blank\" rel=\"noopener\">site Web de l'assistance Datadog</a> (pour tous les sites). <br><br> Pour découvrir comment vous connecter au site Web de l'assistance, consultez la section <a href=\"https://docs.datadoghq.com/account_management/faq/access-your-support-ticket\" target=\"_blank\">Accéder à votre ticket d'assistance</a>."
+    "other": "Vous pouvez contacter notre équipe d'assistance en consultant le <a href=\"http://help.datadoghq.com\" target=\"_blank\" rel=\"noopener\">site Web d'assistance de Datadog</a>. (tous les sites). <br><br> Pour plus de détails sur la façon de vous connecter au site Web d'assistance, consultez <a href=\"https://docs.datadoghq.com/account_management/faq/access-your-support-ticket\" target=\"_blank\"> Accéder à votre ticket d'assistance</a>."
   },
   "live_chat_support_sentence": {
-    "other": "Discutez avec l'équipe d'assistance Datadog du lundi au vendredi entre 16 h et 2 h HNEC (Heure normale d'Europe centrale) via le chat intégré à l'application."
+    "other": "Dans <a href=\"https://app.datadoghq.com/\" target=\"_blank\" rel=\"noopener\">Datadog</a>, cliquez sur Support > Live Chat with Human pour discuter avec notre équipe d'assistance du lundi au vendredi de 10:00 à 19:00 (heure de l'Est). Consultez <a href=\"https://docs.datadoghq.com/getting_started/support/#reaching-out-on-chat\" target=\"_blank\" rel=\"noopener\">Reaching out on chat</a> pour connaître les meilleures pratiques."
   },
   "event_stream_support_sentence": {
-    "other": "Le <a href=\"http://chat.datadoghq.com/\" target=\"_blank\" rel=\"noopener\">programme de la communauté Slack</a> est un réseau conçu par les utilisateurs Datadog, pour les utilisateurs Datadog, afin d'obtenir des réponses ou de partager des conseils et astuces sur les différentes solutions de Datadog."
+    "other": "Le <a href=\"http://chat.datadoghq.com/\" target=\"_blank\" rel=\"noopener\">programme de la communauté Slack</a> est un réseau créé par des utilisateurs de Datadog pour des utilisateurs de Datadog, afin de s'aider mutuellement à trouver des réponses à leurs questions ou à partager des conseils et astuces sur les produits."
+  },
+  "foundation_enablement_sentence": {
+    "other": "<a href=\"https://dtdg.co/fe_sessions\" target=\"_blank\" rel=\"noopener\">Inscrivez-vous</a> à l'une de nos sessions de formation fondamentales en direct, animées par des experts, sur diverses fonctionnalités et produits Datadog."
+  },
+  "learning_center_sentence": {
+    "other": "Suivez un <a href=\"https://dtdg.co/47QnE99\" target=\"_blank\" rel=\"noopener\">cours pratique</a> en autonomie pour apprendre et mettre en pratique les concepts clés de Datadog."
+  },
+  "learning_resources": {
+    "other": "Ressources d'apprentissage"
+  },
+  "learning_sentence": {
+    "other": "Enrichissez vos connaissances sur la plateforme Datadog grâce à des ressources d'apprentissage gratuites."
+  },
+  "webinars_sentence": {
+    "other": "Assistez aux prochains <a href=\"https://dtdg.co/3PeuldT\" target=\"_blank\" rel=\"noopener\">webinaires Datadog</a> ou regardez les enregistrements de webinaires sur divers sujets liés aux produits."
   },
   "agent_started_sentence": {
     "other": "Pour commencer à utiliser l'Agent, sélectionnez votre plateforme."
@@ -78,13 +93,10 @@
     "other": "Confidentialité"
   },
   "cookies": {
-    "other": "Cookies"
+    "other": "Des cookies"
   },
   "toc": {
     "other": "Table des matières"
-  },
-  "get_started_free": {
-    "other": "COMMENCER GRATUITEMENT"
   },
   "get_started_free_short": {
     "other": "ESSAI GRATUIT"
@@ -98,14 +110,14 @@
   },
   "tags": {
     "one": "Tag",
-    "other": "Tags"
+    "other": "Les tags"
   },
   "language": {
-    "one": "Langage",
+    "one": "Language",
     "other": "Langages"
   },
   "library": {
-    "one": "Bibliothèque",
+    "one": "Library",
     "other": "Bibliothèques"
   },
   "official": {
@@ -115,7 +127,7 @@
     "other": "API"
   },
   "docs": {
-    "other": "Docs"
+    "other": "Documentation"
   },
   "home": {
     "other": "Accueil"
@@ -124,7 +136,7 @@
     "other": "Documentation de Datadog"
   },
   "datadog_api": {
-    "other": "API Datadog"
+    "other": "Datadog API"
   },
   "dogstatsd": {
     "other": "DogStatsD"
@@ -133,23 +145,23 @@
     "other": "Auteur"
   },
   "notes": {
-    "other": "Notes"
+    "other": "Remarques"
   },
   "agent": {
     "other": "Agent"
   },
   "integrations": {
     "one": "integration",
-    "other": "integrations"
+    "other": "intégrations"
   },
   "graphing": {
-    "other": "Graphiques"
+    "other": "Graphing"
   },
   "alerting": {
-    "other": "Alertes"
+    "other": "Alerting"
   },
   "apm_tracing": {
-    "other": "APM (tracing)"
+    "other": "APM (Tracing)"
   },
   "developer_tools": {
     "other": "Outils de développement"
@@ -164,19 +176,25 @@
     "other": "Suivi des incidents"
   },
   "platform": {
-    "other": "Plateforme d'assistance<br>Datadog"
+    "other": "Assistance Datadog<br>Plateforme"
   },
   "live_chat": {
-    "other": "Chat en direct avec<br>notre équipe d'assistance"
+    "other": "chat en direct avec<br>notre équipe d'assistance"
   },
   "event_stream_messaging": {
-    "other": "Slack Datadog"
+    "other": "nous contacter<br>sur Slack"
+  },
+  "learning_center": {
+    "other": "centre de formation<br>Datadog"
+  },
+  "foundation_enablement": {
+    "other": "rejoindre une session<br>de formation en direct"
+  },
+  "webinars": {
+    "other": "Webinaires<br>Datadog"
   },
   "questions": {
-    "other": "Des questions ?"
-  },
-  "search": {
-    "other": "Recherche"
+    "other": "Des questions ?"
   },
   "type": {
     "other": "Type"
@@ -194,7 +212,7 @@
     "other": "Sur cette page"
   },
   "edit": {
-    "other": "Modifier cette page"
+    "other": "Modifier la recherche"
   },
   "overview": {
     "other": "Présentation"
@@ -215,13 +233,19 @@
     "other": "Requête"
   },
   "model": {
-    "other": "Modèle"
+    "other": "Model"
   },
   "example": {
     "other": "Exemple"
   },
   "copy": {
     "other": "Copier"
+  },
+  "copy_page": {
+    "other": "Copier la page"
+  },
+  "copied": {
+    "other": "Copié"
   },
   "response": {
     "other": "Réponse"
@@ -230,7 +254,7 @@
     "other": "Exemple de code"
   },
   "name": {
-    "other": "Nom"
+    "other": "Name"
   },
   "description": {
     "other": "Description"
@@ -238,46 +262,70 @@
   "field": {
     "other": "Champ"
   },
-  "product": {
-    "other": "Produit"
-  },
-  "blog": {
-    "other": "Blog"
-  },
   "footer_blurb_heading": {
-    "other": "Besoin d'aide ?"
+    "other": "Besoin d'aide ?"
   },
   "footer_blurb_desc": {
-    "other": "Nos ingénieurs sont là pour vous aider !"
+    "other": "Nos ingénieurs sont là pour vous aider !"
   },
   "integration_version": {
-    "other": "Intégration"
+    "other": "Version de l'intégration :"
   },
   "beta_check": {
-    "other": "Bêta"
+    "other": "Beta"
+  },
+  "learn_more": {
+    "other": "En savoir plus"
+  },
+  "personalized_demo": {
+    "other": "Demander une démonstration personnalisée"
   },
   "configuration_management": {
-    "other": "Configuration management"
+    "other": "Gestion de configuration"
   },
   "cloud_and_container": {
-    "other": "Cloud and container"
+    "other": "Cloud et conteneur"
   },
   "source": {
     "other": "Source"
   },
+  "legacy": {
+    "other": "Ancien Agent"
+  },
+  "try_this_rule": {
+    "other": "ESSAYER CETTE RÈGLE"
+  },
   "available_for": {
     "other": "Disponible pour"
+  },
+  "join_now": {
+    "other": "Rejoignez-nous maintenant"
+  },
+  "datadog_partner_network": {
+    "other": "Documentation du réseau de partenaires Datadog"
   },
   "alert_note": {
     "other": "REMARQUE"
   },
   "alert_warning": {
-    "other": "AVERTISSEMENT"
+    "other": "WARNING"
   },
   "alert_caution": {
     "other": "ATTENTION"
   },
   "alert_tip": {
     "other": "CONSEIL"
+  },
+  "site_support_banner": {
+    "other": "Ce produit n'est pas pris en charge pour votre <a href=\"/getting_started/site\">site Datadog</a> sélectionné."
+  },
+  "site_support_banner_plaintext": {
+    "other": "Ce produit ou cette fonctionnalité n'est pas pris en charge pour les sites suivants :"
+  },
+  "home_enablement_banner_title": {
+    "other": "Apprenez les fondamentaux de Datadog lors d'une session en direct de 60 minutes."
+  },
+  "home_enablement_banner_cta": {
+    "other": "View Sessions >"
   }
 }

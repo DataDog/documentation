@@ -4,16 +4,11 @@ description: Databricks (Zerobus) 목적지를 사용하여 Databricks Unity Cat
 disable_toc: false
 products:
 - icon: logs
-  name: 로그
+  name: Logs
   url: /observability_pipelines/configuration/?tab=logs#pipeline-types
 title: Databricks(Zerobus) 목적지
 ---
 {{< product-availability >}}
-
-{{< callout url="#"
- btn_hidden="true" header="미리 보기에 참여하세요!">}}
-Databricks(Zerobus) 목적지는 미리 보기로 제공되고 있습니다. 액세스 권한을 요청하려면 계정 관리자에게 문의하세요.
-{{< /callout >}}
 
 ## 개요 {#overview}
 
@@ -96,7 +91,7 @@ Databricks [Zerobus Ingest API][1]는 OAuth 인증을 사용합니다. 서비스
 
 <div class="alert alert-danger">시크릿 관리: OAuth 클라이언트 시크릿의 식별자만 입력하세요. 실제 값은 입력하지 <b>마세요</b></div>.
 
-파이프라인을 [설정할 때][6] Databricks(Zerobus) 목적지를 구성하세요. 파이프라인은 [UI][7]에서 설정할 수 있으며, [API][8] 또는 [Terraform][9]을 사용하여 설정할 수 있습니다. 이 섹션에서 설명하는 단계는 UI에서 설정합니다.
+파이프라인을 [설정할 때][6] Databricks(Zerobus) 목적지를 구성하세요. 파이프라인은 [UI][7]에서 설정할 수 있으며, [API][8] 또는 [Terraform][9]을 사용하여 설정할 수 있습니다. 이 섹션에서 설명한 단계는 UI에서 구성합니다.
 
 **참고**: 표 스키마에 없는 로그 필드는 삭제됩니다. 예를 들어 로그에 `id`, `name`, `host` 필드가 있고 표 스키마에 `name` 및 `host` 열만 포함되어 있다면 `id` 필드는 삭제되어 표에 기록되지 않습니다.
 
@@ -115,7 +110,7 @@ Databricks [Zerobus Ingest API][1]는 OAuth 인증을 사용합니다. 서비스
 1. {{< ui >}}Table Name{{< /ui >}}을 `catalog.schema.table` 형식(예: `main.obs_pipelines.apache_common_logs`)으로 입력하세요.
 1. Databricks 작업 영역의 {{< ui >}}Unity Catalog Endpoint{{< /ui >}}(예: `https://<workspace>.cloud.databricks.com`)를 입력하세요. Worker는 이 엔드포인트를 사용하여 표의 스키마를 읽습니다.
 1. {{< ui >}}Auth - Client ID{{< /ui >}} 필드에 서비스 주체의 애플리케이션 ID(예: `abcdefgh-1234-5678-abcd-ef0123456789`)를 입력하세요.
-1. {{< ui >}}Auth - Client Secret{{< /ui >}} 필드에 OAuth 클라이언트 시크릿의 식별자를 입력하십시오. 비워두면 [기본값](#secret-defaults)이 사용됩니다.
+1. {{< ui >}}Auth - Client Secret{{< /ui >}} 필드에 OAuth 클라이언트 시크릿의 식별자를 입력하세요. 비워두면 [기본값](#secret-defaults)이 사용됩니다.
 
 {{% observability_pipelines/secrets_env_var_note %}}
 
@@ -176,15 +171,15 @@ error=Some(EncodingError { message: "Failed to encode batch: SerializingError(Ar
 
 ## 상태 메트릭 {#health-metrics}
 
-모든 목적지에서 내보내는 [구성 요소 메트릭][14] 및 [목적지 버퍼 메트릭][15]에 대해서는 [Pipelines 사용량 메트릭][16] 문서를 참조하세요. Databricks 목적지 메트릭을 필터링하거나 그룹화하려면 태그 `component_type:databricks_zerobus`를 사용하세요.
+모든 목적지에서 내보내는 [구성 요소 메트릭][14] 및 [목적지 버퍼 메트릭][15]에 대해서는 [Pipelines Usage Metrics][16] 문서를 참조하세요. Databricks 목적지 메트릭을 필터링하거나 그룹화하려면 태그 `component_type:databricks_zerobus`를 사용하세요.
 
-## 목적지 작동 방식 {#how-the-destination-works}
+## 목적지의 작동 방식 {#how-the-destination-works}
 
 ### 이벤트 배치 처리 {#event-batching}
 
 이벤트 배치는 다음 중 하나의 파라미터를 충족하면 플러시됩니다. 자세한 내용은 [목적지 이벤트 배치 처리][10]를 참조하세요.
 
-| 최대 이벤트 | 최대 크기(MB) | 타임아웃(초)   |
+| 최대 이벤트 | 최대 크기(MB) | 시간 초과(초)   |
 |----------------|-------------------|---------------------|
 | 없음           | 10                | 1                   |
 

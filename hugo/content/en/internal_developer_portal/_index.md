@@ -38,6 +38,10 @@ further_reading:
   text: 'Exploring IDP in Datadog'
 ---
 
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-warning">Scorecards are not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 {{< img src="tracing/internal_developer_portal/scrolling_the_catalog.mp4" alt="A video that scrolls through the Internal Developer Portal Catalog page and clicks on a service to show a dependency graph with parent and child services represented" video=true >}}
 
 ## Overview
@@ -50,7 +54,7 @@ Creating an IDP is a critical part of [Platform Engineering][7] best practices. 
 
 If you're new to IDP, start with the [Getting Started guide][5], which walks through setup and basic usage.
 
-{{< callout url="https://www.datadoghq.com/product-preview/idp-preview-features/" d_target="#signupModal" btn_hidden="false" header="Sign up for early access to our upcoming features!" >}}
+{{< callout url="https://www.datadoghq.com/product-preview/?product=internal-developer-portal-idp" header="Sign up for early access to our upcoming features!" >}}
 {{< /callout >}}
 
 ## Common use cases

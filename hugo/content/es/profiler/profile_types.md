@@ -163,7 +163,7 @@ _Requiere: Ruby 3.1+_ y [habilitación manual][2]
 
 Tamaño de objetos vivos en heap (Vista previa, v2.18.0+)
 : La cantidad de memoria del montón asignada por cada método que aún no ha sido recolectada por el recolector de basura. Esto es útil para investigar el uso general de memoria de su servicio e identificar posibles fugas de memoria.<br />
-_Requiere: Ruby 3.1+_ y [habilitación manual][2] (Actualmente no es compatible con Ruby 4)
+_Requiere: Ruby 3.1+_ y [habilitación manual][2]
 
 Generación de perfiles de GVL (en Línea de tiempo) (v2.11.0+)
 : Registra el tiempo en que se impide que los hilos trabajen debido a otros hilos de "vecinos ruidosos", incluidos los hilos en segundo plano. Esto es útil para investigar picos de latencia en la aplicación al usar la visualización de línea de tiempo.<br />
@@ -289,12 +289,12 @@ Memoria asignada
 {{< /programming-lang >}}
 {{< programming-lang lang="full_host" >}}
 
-Una vez que el perfilado está habilitado, se recopilan los siguientes tipos de perfil para [lenguajes y versiones compatibles][1]:
+Después de habilitar la generación de perfiles, el generador de perfiles recopila el siguiente tipo de perfil para [lenguajes y entornos de ejecución compatibles][1]:
 
 Tiempo de CPU (eBPF)
 : Tiempo que cada método o función pasó ejecutándose en la CPU. En programas con múltiples hilos, el tiempo de CPU puede ser mayor que el tiempo transcurrido: si 2 hilos se ejecutan durante 45s cada uno, verá "Tiempo de CPU eBPF, 1m 30s por minuto".
 
-[1]: /es/profiler/enabling/full_host/
+[1]: /es/profiler/enabling/full_host/#supported-languages-and-runtimes
 {{< /programming-lang >}}
 {{< /programming-lang-wrapper >}}
 

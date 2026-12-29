@@ -12,15 +12,11 @@ further_reading:
   text: "Correlate OpenTelemetry Traces and Logs"
 ---
 
-<div class="alert alert-info">
-The Datadog Agent logs pipeline is enabled by default in the Datadog Exporter in v0.108.0. This may cause a breaking change if <a href="https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/b52e760f184b77c6e1a9ccc5121ff7b88d2b8f75/exporter/datadogexporter/examples/collector.yaml#L456-L463"><code>logs::dump_payloads</code></a> is in use while upgrading, since this option is invalid when the Datadog Agent logs pipeline is enabled. To avoid this issue, remove the <code>logs::dump_payloads</code> config option or temporarily disable the <code>exporter.datadogexporter.UseLogsAgentExporter</code> feature gate.
-</div>
-
 ## Overview
 
 {{< img src="/opentelemetry/collector_exporter/log_collection.png" alt="An information log sent from OpenTelemetry" style="width:100%;" >}}
 
-To collect logs from files, configure the [filelog receiver][1] in your Datadog Exporter.
+To collect logs from files, configure the [filelog receiver][1] in your OpenTelemetry Collector and include it in the logs pipeline that exports data to Datadog.
 
 For more information, see the OpenTelemetry project documentation for the [filelog receiver][1].
 
@@ -90,6 +86,69 @@ filelog:
 
 {{< /tabs >}}
 
+### Activate log integration pipelines
+
+Datadog [log integration pipelines][4] parse the logs of well-known technologies, such as Java, Python, PostgreSQL, or Kafka. A pipeline processes logs whose `source` tag matches its technology. Logs collected with OpenTelemetry get the generic `source:otlp_log_ingestion` tag, unless they carry the `datadog.log.source` resource attribute, which Datadog maps to the `source` tag.
+
+As a best practice, set `datadog.log.source` on every workload whose logs reach Datadog, applications and middleware alike. Use the source of the matching integration pipeline: for an application, its language (`java`, `go`, `python`, `nodejs`, `csharp`); for middleware, the integration's log source (`postgresql`, `mysql`, `redis`, `kafka`, `nginx`). This works the same with DDOT SDKs and upstream OpenTelemetry SDKs, for logs exported over OTLP and for logs that the Collector reads from files.
+
+{{< tabs >}}
+{{% tab "Kubernetes" %}}
+
+Annotate the pod template of each workload:
+
+```yaml
+spec:
+  template:
+    metadata:
+      annotations:
+        resource.opentelemetry.io/datadog.log.source: postgresql
+```
+
+The `k8sattributes` processor turns `resource.opentelemetry.io/*` pod annotations into resource attributes when `extract.otel_annotations` is `true`. Add the processor to the logs pipeline, and associate each log with its pod:
+
+```yaml
+processors:
+  k8sattributes:
+    extract:
+      otel_annotations: true
+    pod_association:
+      - sources:
+          - from: resource_attribute
+            name: k8s.pod.uid
+service:
+  pipelines:
+    logs:
+      receivers: [otlp, filelog]
+      processors: [k8sattributes, batch]
+```
+
+For logs read from `/var/log/pods`, the `container` operator of the filelog receiver extracts `k8s.pod.uid` from the log file path.
+
+{{% /tab %}}
+{{% tab "Host" %}}
+
+For logs that the Collector reads from files, set the attribute with the `resource` setting of the filelog receiver, with one receiver per technology:
+
+```yaml
+receivers:
+  filelog/postgresql:
+    include: [/var/log/postgresql/*.log]
+    resource:
+      datadog.log.source: postgresql
+```
+
+For applications instrumented with an OpenTelemetry SDK, set the attribute in the application's environment:
+
+```shell
+OTEL_RESOURCE_ATTRIBUTES=datadog.log.source=java
+```
+
+{{% /tab %}}
+{{< /tabs >}}
+
+An integration pipeline parses the default log format of its technology. Custom log formats, or log lines that the filelog receiver's operators changed, might not match the pipeline's parsing rules.
+
 ### Custom tags
 In order to add custom Datadog tags to logs, set the `ddtags` attribute on the logs. For example, this can be done with the [transform processor][3]:
 ```yaml
@@ -105,10 +164,6 @@ processors:
 
 Logs from the configured files.
 
-
-## Full example configuration
-
-For a full working example configuration with the Datadog exporter, see [`logs.yaml`][2].
 
 ## Example logging output
 
@@ -163,5 +218,5 @@ Flags: 0
 
 
 [1]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/filelogreceiver
-[2]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/exporter/datadogexporter/examples/logs.yaml
 [3]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/transformprocessor
+[4]: /logs/log_configuration/pipelines/?tab=source#integration-pipelines

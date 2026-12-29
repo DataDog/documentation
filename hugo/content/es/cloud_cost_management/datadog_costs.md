@@ -3,78 +3,62 @@ disable_toc: false
 further_reading:
 - link: /cloud_cost_management/
   tag: Documentación
-  text: Más información sobre Cloud Cost Management
+  text: Obtenga información sobre Cloud Cost Management
 - link: https://www.datadoghq.com/blog/total-cost-of-service-ownership-ccm/
   tag: Blog
-  text: Analizar de forma rápida y exhaustiva los costes de la nube y SaaS en tus
-    servicios
+  text: Analice de forma rápida y exhaustiva los costos de la nube y SaaS detrás de
+    sus servicios
 - link: https://www.datadoghq.com/blog/datadog-costs/
   tag: Blog
-  text: Comprende y gestiona tus gastos en Datadog con los datos de costes de Datadog
+  text: Comprenda y gestione su gasto en Datadog con los datos de costos de Datadog
     en Cloud Cost Management
-title: Costes de Datadog
+title: Costos de Datadog
 ---
+## Descripción general {#overview}
 
-## Información general
+Los costos diarios de Datadog le brindan visibilidad del gasto diario en Datadog a través de paneles, notebooks, [monitores de costos][1], Cloud Cost Explorer, [informes][12], [presupuestos][11] y [anomalías][13], junto con los costos de proveedores de nube y los [costos de SaaS][2] de toda su organización.
 
-Los costos diarios de Datadog te ofrecen visibilidad del gasto diario de Datadog a través de dashboards, notebooks, [monitores de costos][1], Cloud Cost Explorer,y [presupuestos][11], junto con el proveedor de la nube de toda tu organización y los [costas de SaaS][2].
+Puede ver los costos diarios de Datadog en [Cloud Cost Management][3](CCM) y acceder a otras funciones relacionadas con los costos de Datadog, como [Cost Summary][5] y [Cost Chargebacks][6], en la [{{< ui >}}Plan & Usage{{< /ui >}} página][7].
 
-Puedes visualizar los costos diarios de Datadog en [Cloud Cost Management][3](CCM) y acceder a funciones adicionales de costos de Datadog como [Resumen de costos][5] y [Devolución de costos][6] en la [page (página) **Plan and Usage** (Plan y consumo)][7].
+No hay **cargos adicionales** por Datadog Costs, que está disponible tanto para clientes de CCM como para clientes que no son de CCM con un contrato directo a través de Datadog o un contrato de deducción de External Marketplace.
 
-Datadog Costs no supone **ningún cargo adicional** y está disponible para los clientes de CCM y para los que no lo son y tienen un contrato directo a través de Datadog o un contrato de retiro del Mercado Externo.
+## Permisos requeridos {#required-permissions}
 
-## Permisos necesarios
+Ver los costos de Datadog en Cloud Cost Management requiere los permisos `billing_read` y `usage_read`: `billing_read` otorga acceso a los datos de costos de Datadog y `usage_read` otorga acceso a los datos de uso de Datadog. Este requisito se aplica en todas partes donde aparecen los datos de costos de Datadog, incluidos Cloud Cost Management, los paneles y los notebooks. El permiso `cloud_cost_management_read` otorga acceso a Cloud Cost Management y a los costos de sus proveedores de nube y SaaS, pero no otorga acceso a los datos de costos de Datadog por sí solo.
 
-Datadog Costs requiere permisos diferentes según se trate de activar la función o de visualizar los datos:
-
-### Para activar Datadog Costs (participación)
-Para activar Datadog Costs para tu organización, debes tener los siguientes permisos:
-
-| Permiso | Descripción | Funciones disponibles |
+| Permiso | Descripción | Roles disponibles |
 |------------|-------------|-----------------|
-| `billing_read` | Acceso de lectura a la información de facturación. | - Datadog Admin |
-| `usage_read` | Acceso de lectura a los datos de consumo. | - Datadog Admin |
-| `cloud_cost_management_read` | Acceso de lectura a Cloud Cost Management. | - Datadog Admin<br>- Datadog solo lectura (predeterminado) |
+| `billing_read` | Acceso de lectura a la información de facturación. **Requerido, junto con `usage_read`, para ver los datos de costos de Datadog.** | • Datadog Admin |
+| `usage_read` | Acceso de lectura a los datos de uso. **Requerido, junto con `billing_read`, para ver los datos de costos de Datadog.** | • Datadog Admin |
 
-### Para visualizar Datadog Costs en Cloud Cost Management
-Después de activar Datadog Costs, los usuarios necesitan los siguientes permisos para visualizar los datos:
+**Nota**: Un usuario con `cloud_cost_management_read` pero sin `billing_read` y `usage_read` puede usar Cloud Cost Management para sus proveedores de nube y SaaS, pero no puede ver los costos de Datadog. `cloud_cost_management_read` no es necesario para ver los costos de Datadog. Para dar a un usuario acceso a los datos de costos de Datadog, asígnele un rol que incluya los permisos `billing_read` y `usage_read`. Para obtener más información sobre la gestión de roles, consulte [Role Based Access Control][14].
 
-| Permiso | Descripción | Funciones disponibles |
-|------------|-------------|-----------------|
-| `cloud_cost_management_read` | Acceso de lectura a Cloud Cost Management. **Requerido para visualizar los datos de Datadog Costs en Cloud Cost Management.** | • Datadog Admin<br>• Datadog solo lectura (predeterminado) |
+## Disponibilidad de datos para suborganizaciones {#data-availability-to-sub-organizations}
 
-## Activar Datadog Costs
+Los datos diarios de costos de Datadog están disponibles para las suborganizaciones con la función [Sub Organization Cost Summary][10] habilitada. Para solicitar acceso, comuníquese con su representante de cuenta o con [Datadog Support][8].
 
-Para activar Datadog Costs, ve a la [page (página) **Plan & Usage** (Plan y consumo)][7] y haz clic en **Get Started** (Empezar con) en el modal para "Visualizar Datadog Costs en Cloud Cost Management". También puedes ponerte en contacto con tu representante de cuenta o con [Asistencia técnica de Datadog][8].
+## Visualice y desglose los costos {#visualize-and-break-down-costs}
 
-Tras registrarte en Datadog Costs, aparecerá un mensaje de confirmación y los datos de costos empezarán a aparecer en CCM Explorer en un plazo de 2 a 3 horas.
+Los costos en Cloud Cost Management pueden no coincidir con los costos estimados del mes a la fecha (MTD) en la [{{< ui >}}Plan & Usage{{< /ui >}} página][7] porque los costos de Plan & Usage son acumulativos y se prorratean mensualmente. Solo Cloud Cost Management proporciona cálculos de costos diarios.
 
-## Disponibilidad de datos para las suborganizaciones
+Los datos de costos de Datadog tienen un retraso de datos esperado de 48 horas y están disponibles durante los últimos 15 meses. Los cargos de Datadog del mes anterior se finalizan alrededor del día 16 de cada mes. Antes de que se finalicen los costos, el interruptor {{< ui >}}Usage Charges Only: Enabled{{< /ui >}} representa solo los cargos estimados basados en el uso. Cuando se finalizan los cargos, el interruptor {{< ui >}}Usage Charges Only: Disabled{{< /ui >}} también incluye cualquier registro de ajuste. Estos ajustes se aplican al mes anterior y reflejan los montos de costos finalizados.
 
-Los datos de costos diarios de Datadog están disponibles para las suborganizaciones con la función [Resumen de costos de suborganizaciones][10] activada. Para solicitar acceso, ponte en contacto con tu representante de cuenta o con [Asistencia técnica de Datadog][8].
+Los datos de costos se pueden usar en paneles y notebooks bajo la fuente de datos {{< ui >}}Cloud Cost{{< /ui >}}. Cree paneles para monitorear los costos diarios, identificar tendencias y optimizar el uso de recursos.
 
-## Visualizar y desglosar los costes
+{{< img src="cloud_cost/datadog_costs/dashboard.png" alt="Costos de Datadog como opción para la fuente de datos de Cloud Cost en un panel" style="width:100%;" >}}
 
-Es posible que los costos de Cloud Cost Management no coincidan con los costos estimados del mes hasta la fecha (MTD) en la [page (página) **Plan & Usage** (Plan y consumo)][7] porque los costos de plan y consumo son acumulativos y se prorratean mensualmente. Solo Cloud Cost Management proporciona cálculos de costos diarios.
-
-Los datos de costos de Datadog tienen un retraso previsto de 48 horas y están disponibles para los últimos 15 meses. Los gastos del mes anterior de Datadog se finalizan alrededor del día 16 de cada mes. Antes de que se finalicen los costos, la opción **Usage Charges Only: Enabled** (Solo cargos por consumo: Activado) representa solo los gastos estimados en función del consumo. Cuando se finalizan los gastos, la opción **Usage Charges Only: Disabled** (Solo gastos por consumo: Desactivado) también incluye cualquier registro de ajuste. Estos ajustes se aplican al mes anterior y reflejan los importes de costos finalizados.
-
-Los datos de costos pueden utilizarse en dashboards y notebooks con la source (fuente) de datos de **Cloud Cost**. Crea dashboards para monitorizar costos diarios, identificar tendencias y optimizar el uso de recursos.
-
-{{< img src="cloud_cost/datadog_costs/dashboard.png" alt="Costes de Datadog como opción de fuente de datos de Costes de nube en un dashboard" style="width:100%;" >}}
-
-Puedes utilizar etiquetas (tags) para desglosar y asignar los datos de tus costes de Datadog.
+Puede usar etiquetas predefinidas para desglosar y asignar sus datos de costos de Datadog.
 
 | Nombre de la etiqueta | Descripción de la etiqueta |
 |---|---|
-| Organización | Nombre de la organización matriz o suborganización. |
-| nombre_dimensión / dimensión | `dimension_name` es el nombre del producto individual que se está facturando (por ejemplo, `Indexed Logs (15 Day Retention)`). </br></br> `dimension` es la versión en mayúsculas y minúsculas del nombre del producto, optimizada para su uso programático y fácil búsqueda (por ejemplo, `logs_indexed_15day`). |
-| nombre_producto / producto_datadog | `product_name` es el nombre de agrupación de alto nivel de productos Datadog (por ejemplo, `Logs`). </br></br> `datadog_product` es la versión en mayúsculas y minúsculas del nombre de agrupación de productos, optimizada para su uso programático y fácil búsqueda (por ejemplo, `logs`). |
-| `<Usage Attribution tags>` | Puedes añadir hasta tres claves de tags (etiquetas), configuradas en [Atribución de consumo][9], con sus valores asociados (por ejemplo, `team` o `service`). |
-| tipo_coste | El tipo de gasto cubierto por este elemento (por ejemplo, `usage` o `adjustment`). |
-| categoría_precios | Tipo específico de gasto cubierto por este ítem (por ejemplo, `committed` o `on-demand`). |
+| organization | El nombre de la organización principal o suborganización. |
+| dimension_name / dimension | `dimension_name` es el nombre del producto individual que se está facturando (por ejemplo, `Indexed Logs (15 Day Retention)`). </br></br> `dimension` es la versión en snake case del nombre del producto, la cual está optimizada para uso programático y una búsqueda más sencilla (por ejemplo, `logs_indexed_15day`). |
+| product_name / datadog_product | `product_name` es el nombre de agrupación de alto nivel para los productos de Datadog (por ejemplo, `Logs`). </br></br> `datadog_product` es la versión en snake case del nombre de la agrupación de productos, la cual está optimizada para uso programático y una búsqueda más sencilla (por ejemplo, `logs`). |
+| `<Usage Attribution tags>` | Puede agregar hasta tres claves de etiqueta, configuradas en [Usage Attribution][9], con sus valores asociados (por ejemplo, `team` o `service`). |
+| cost_type | El tipo de cargo cubierto por este elemento (por ejemplo, `usage` o `adjustment`). |
+| pricing_category | El tipo específico de cargo cubierto por este elemento (por ejemplo, `committed` o `on-demand`). |
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -89,3 +73,6 @@ Puedes utilizar etiquetas (tags) para desglosar y asignar los datos de tus coste
 [9]: /es/account_management/billing/usage_attribution/
 [10]: /es/account_management/plan_and_usage/cost_details/#cost-summary-sub-organization
 [11]: /es/cloud_cost_management/planning/budgets?tab=basic
+[12]: /es/cloud_cost_management/reporting
+[13]: /es/cloud_cost_management/cost_changes/anomalies/
+[14]: /es/account_management/rbac/permissions/

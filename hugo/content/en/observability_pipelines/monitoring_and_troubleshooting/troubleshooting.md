@@ -28,15 +28,39 @@ If you can access your Observability Pipelines Workers locally, use the `tap` co
 
  **Note**: See [Enable liveness and readiness probe][15] for instructions on how to expose the `/health` endpoint. After the endpoint is exposed, configure load balancers to use the `/health` API endpoint to check that the Worker is up and running.
 
-### Use `top` to find the component ID
+### Find the component ID
 
-You need the source's or processor's component ID to `tap` into it. Use the `top` command to find the ID of the component you want to `tap` into:
+You need the source's, processor's, or destination's component ID to [`tap`](#use-tap-to-see-your-data) into it or to view [component metrics][30] with the `component_id` tag.
+
+{{< tabs >}}
+{{% tab "Command line" %}}
+
+Use the `top` command to find the component ID:
 
 ```
 observability-pipelines-worker top
 ```
 
-See [Worker Commands][13] for a list of commands and options.
+See [Worker CLI Commands][1] for a list of commands and options.
+
+[1]: /observability_pipelines/monitoring_and_troubleshooting/worker_cli_commands/
+
+{{% /tab %}}
+{{% tab "UI" %}}
+
+To copy the component ID in the UI:
+
+1. Navigate to [Observability Pipelines][1].
+1. Select your pipeline.
+1. Open the component's side panel:
+    - For a source or destination, click the component.
+    - For a processor, hover over the component and click the graph icon.
+1. Click the copy icon next to the component's name at the top of the side panel.
+
+[1]: https://app.datadoghq.com/observability-pipelines
+
+{{% /tab %}}
+{{< /tabs >}}
 
 ### Use `tap` to see your data
 
@@ -96,13 +120,72 @@ If the Worker is not starting, Worker logs are not sent to Datadog and are not v
     ```
     An example of `<pod-name>` is `opw-observability-pipelines-worker-0`.
 
+### Multi-attach error when using persistence on Kubernetes
+
+If you enabled [disk buffering][24] for destinations and see a Worker pod stuck in `Pending` with a volume multi-attach error after Kubernetes reschedules it to a new node, this is expected. The error occurs because the persistent volume from the previous node hasn't finished detaching. The pod recovers on its own.
+
+Datadog recommends keeping the Worker StatefulSet's default `podManagementPolicy: Parallel` setting even when you see this error. Switching to `OrderedReady` reduces how often the error appears but it blocks the StatefulSet from scaling up while terminating replicas finish their graceful shutdown. This slows your pipeline's response to a burst of events.
+
+### Disk buffer writer has encountered an unrecoverable error
+
+If the Worker logs `Disk buffer writer has encountered an unrecoverable error` and the pod eventually enters `CrashLoopBackOff`, the volume storing the [disk buffer][24] ran out of space. When the volume is full, partial writes corrupt the buffer, and the Worker repeatedly tries to recover. Recovery requires manually deleting the PVC, which discards all events buffered on it.
+
+To prevent the volume from running out of space, make it at least 20% larger than the buffer size and set up a monitor on the volume's free space. See [Configure Durable Disk Buffers on Kubernetes][33] for more information.
+
 ### Certificate verify failed
 
 If you see an error with `certificate verify failed` and `self-signed certificate in certificate chain`, see [TLS certificates][16]. Observability Pipelines does not accept self-signed certificates because they are not secure.
 
-### Ensure your organization is enabled for RC
+### Remote Configuration loading errors
 
-If you see the error `Please ensure you organization is enabled for RC`, ensure your Worker API key has [Remote Configuration enabled][17]. See [Security considerations][19] for information on safeguards implemented for Remote Configuration.
+The Worker uses [Remote Configuration][17] to load the pipelines you deploy in the Observability Pipelines UI. If the Worker can't reach Remote Configuration, it continues to run its current pipeline and keeps retrying. If the Worker receives a new pipeline that fails to load, it stops the previous pipeline. No data flows through that Worker until a pipeline loads successfully.
+
+The Worker checks for configuration changes every 5 seconds, so a Worker that can't reach Datadog writes about 12 error logs a minute. That rate is expected for a retry loop and doesn't mean the issue is getting worse. To determine whether you need to take action, check which error the Worker is logging and how long the error persists.
+
+**Note**: Use [pipeline metrics][30] and [monitors][31] to detect pipeline issues, and use Worker error and warning logs to investigate the cause.
+
+#### Remote Configuration errors that require action
+
+Take the action listed for each of the following errors:
+
+`Fatal error, worker will now exit.`
+: **Description**: The configuration reload encountered an unrecoverable error. This message usually appears in the `errors` field of a `Failed to reload remote configuration.` log.
+: **Impact**: The Worker stops.
+: **Action**: Investigate immediately. Check the `errors` field in the log and whether the Worker is restarting.
+
+`Please ensure that the API key you are using is scoped for RC...` or `Please ensure your organisation is enabled for RC...`
+: **Description**: The API key doesn't have the Remote Configuration scope, or Remote Configuration isn't enabled for your organization.
+: **Impact**: The Worker exits and doesn't retry.
+: **Action**: Make sure Remote Configuration is [enabled for your organization and your Worker API key][17], then restart the Worker. See [Security considerations][19] for information on safeguards implemented for Remote Configuration.
+
+`Configuration is invalid.`
+: **Description**: The deployed pipeline failed validation.
+: **Impact**: The previous pipeline stops, and no data is sent through it. The Worker reports `status:errored`.
+: **Action**: Check the `errors` field in the log for details, then fix and redeploy the pipeline in the Observability Pipelines UI. The Worker doesn't retry the invalid version, but it loads the next valid version it receives. If the issue persists, contact [Datadog support][1].
+
+`Failed to reload remote configuration.`
+: **Description**: The new pipeline was built but failed to start. For example, a port is already in use or a destination setting is invalid.
+: **Impact**: The previous pipeline stops, and no data flows through that Worker. The Worker reports `status:errored`.
+: **Action**: Check the `errors` field in the log for details. The Worker retries the same pipeline every 5 seconds. A temporary issue, such as a port that's briefly in use, resolves on its own. Otherwise, fix and redeploy the pipeline. If the issue persists, contact [Datadog support][1].
+
+`RC client wasn't initialized, will retry.`
+: **Description**: The Worker can't reach Remote Configuration at startup. The Worker retries every 30 seconds.
+: **Impact**: No pipeline runs on that Worker.
+: **Action**: If the error persists for more than 5 minutes, check your network, proxy, DNS, and `DD_SITE` settings. See [Add domains to firewall allowlist][21] for more information.
+
+`Received config is not valid JSON.`, `Received config version is invalid.`, or `Unexpected config type`
+: **Description**: The Worker received a malformed payload from Remote Configuration.
+: **Impact**: The configuration change isn't applied.
+: **Action**: Contact [Datadog support][1].
+
+#### Transient Remote Configuration errors
+
+Investigate the following errors only if they persist:
+
+`Failed to update remote configuration.` or `Failed to fetch remote configuration target.`
+: **Description**: A single request to Remote Configuration failed because of a network issue, timeout, or server error.
+: **Impact**: None. The current pipeline continues to run.
+: **When to investigate**: When the error persists for more than 15 minutes or occurs on all Workers at the same time. In that case, the Workers don't receive pipeline changes you make in the UI. Check that your firewall and proxy settings allow outbound traffic from the Workers to your [Datadog site][32]. See [Add domains to firewall allowlist][21] for the list of domains to allow.
 
 ### The Worker is not receiving logs from the source
 
@@ -145,6 +228,20 @@ The curl command you use is based on the port you are using, as well as the path
 
 If you see the error `Too many files` and the Worker processes repeatedly restart, it could be due to a low file descriptor limit on the host. To resolve this issue for Linux environments, set `LimitNOFILE` in the systemd service configuration to `65,536` to increase the file descriptor limit.
 
+### Source send interrupted mid-flight
+
+If you see `Source send interrupted mid-flight; pipeline may be overloaded or shutting down` error logs, an issue interrupted the send operation before the Worker sent all events in the batch downstream. The Worker drops any remaining events in that batch and increments the `component_discarded_events_total` metric. Possible causes for the interruption can include backpressure, Worker shutdown, or Worker restarts.
+
+To investigate whether the interruption was due to a Worker restart or shutdown, try correlating the timestamp of the error with Worker lifecycle logs, such as `Vector has stopped`, `Shutting down...`, or with pod or container restart events around the same time.
+
+To investigate whether the error is due to backpressure, use the [Observability Pipelines Overview][29] dashboard to troubleshoot. You can filter by pipelines ID, host, Worker ID, and components. Check the following:
+
+1. Destination buffer utilization
+    - A buffer near its maximum capacity is a sign of backpressure. Consider [choosing a disk buffer][26] or increasing the buffer size to help absorb traffic spikes and mitigate backpressure. See [buffer metrics][25] to monitor buffer utilization.
+2. Worker CPU utilization
+    - Sustained high CPU usage on Workers during traffic spikes indicates the pipeline doesn't have enough compute capacity. See [Best practices for scaling Observability Pipelines][27] for guidance on sizing and autoscaling Workers.
+    - The Sensitive Data Scanner processor is CPU-intensive and can also cause high CPU usage. See [Best practices to optimize performance][28] for more information.
+
 ## General pipeline issues
 
 ### Missing environment variable
@@ -171,7 +268,7 @@ See [Destinations event batching][6] for more information.
 
 ### Failed to sync quota state error
 
-The quota processor is synchronized across all Workers in a Datadog organization. For the synchronization, there is a default rate limit of 50 Workers per organization. When there are more than 50 Workers for an organization:
+The quota processor is synchronized across all Workers in a Datadog organization. For the synchronization, there is a default rate limit of 100 Workers per organization. When there are more Workers than this limit for an organization:
 - The processor continues to run, but does not sync correctly with the other Workers, which can result in logs being sent after the quota limit has been reached.
 - The Worker prints `Failed to sync quota state errors`.
 - [Contact support][20] if you want to increase the default number of Workers per organization.
@@ -202,7 +299,7 @@ If your log timestamps are in string format and your Databricks table has a time
 [10]: /observability_pipelines/configuration/install_the_worker/#index-your-worker-logs
 [11]: /observability_pipelines/install_the_worker#uninstall-the-worker
 [12]: https://app.datadoghq.com/logs
-[13]: /observability_pipelines/configuration/install_the_worker/worker_commands/
+[13]: /observability_pipelines/monitoring_and_troubleshooting/worker_cli_commands/
 [14]: https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/7/html/security_guide/sec-port_forwarding#sec-Adding_a_Port_to_Redirect
 [15]: /observability_pipelines/configuration/install_the_worker/advanced_worker_configurations/#enable-the-health-check-endpoint-and-the-liveness-and-readiness-probes
 [16]: /observability_pipelines/sources/#tls-certificates
@@ -213,3 +310,13 @@ If your log timestamps are in string format and your Databricks table has a time
 [21]: /observability_pipelines/configuration/install_the_worker/#add-domains-to-firewall-allowlist
 [22]: /observability_pipelines/destinations/databricks#convert-string-timestamps-to-timestamp-format
 [23]: /observability_pipelines/processors/generate_metrics/#convert-string-timestamp-to-timestamp-format
+[24]: /observability_pipelines/scaling_and_performance/buffering_and_backpressure/#destination-buffers
+[25]: /observability_pipelines/scaling_and_performance/buffering_and_backpressure/#buffer-metrics
+[26]: /observability_pipelines/scaling_and_performance/buffering_and_backpressure/#choosing-buffer-types
+[27]: /observability_pipelines/scaling_and_performance/best_practices_for_scaling_observability_pipelines/
+[28]: /observability_pipelines/processors/sensitive_data_scanner/?tab=libraryrules#best-practices-to-optimize-performance
+[29]: https://app.datadoghq.com/dash/integration/32326/observability-pipelines-overview
+[30]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/?tab=sources#component-metrics
+[31]: /observability_pipelines/monitoring_and_troubleshooting/monitoring_pipelines/
+[32]: /getting_started/site/
+[33]: /observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes/

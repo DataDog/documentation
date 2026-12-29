@@ -11,6 +11,9 @@ further_reading:
 - link: "/feature_flags/concepts/environments"
   tag: "Documentation"
   text: "Environments"
+- link: "/feature_flags/concepts/evaluation_results"
+  tag: "Documentation"
+  text: "Flag Evaluation Results"
 ---
 
 ## Overview
@@ -37,7 +40,7 @@ The evaluation tester evaluates your flag's [targeting rules][3] against a targe
 You can provide values for the targeting key and attributes in two ways:
 
 - {{< ui >}}Form{{< /ui >}}: Datadog generates an input field for the targeting key and each attribute referenced by the targeting rules in the selected environment. Each attribute field lists the rules that reference it. If no targeting rules in the environment reference any attributes, the form only shows the targeting key.
-- {{< ui >}}JSON{{< /ui >}}: Enter a raw JSON object of a targeting key and attributes. Use JSON mode when you need to test non-string attribute values, such as numbers, Booleans, arrays, or nested objects.
+- {{< ui >}}JSON{{< /ui >}}: Enter a raw JSON object of a targeting key and attributes. Use JSON mode when you need to test non-string attribute values, such as numbers or Booleans. SDKs support only flat primitive attributes, so a test that uses arrays or nested objects might not match production behavior. See [Context attributes][6].
 
 The [evaluation result](#understand-the-result) updates automatically as you edit the targeting key or attributes.
 
@@ -59,7 +62,7 @@ The matched rule is also highlighted on the {{< ui >}}Targeting rules{{< /ui >}}
 
 ## Testing a disabled flag
 
-If the flag is disabled in the selected environment, the evaluation tester shows what a subject would receive if the flag were enabled, rather than returning the coded default. A warning banner reminds you that your application receives the coded default value while the flag remains disabled. Client SDKs always resolve to the coded default for disabled flags; only server SDKs evaluate targeting rules for disabled flags.
+If the flag is disabled in the selected environment, the evaluation tester shows what a subject would receive if the flag were enabled. This simulation differs from runtime SDK behavior: Client-side and server-side SDKs return the default value supplied by your application for disabled flags. Detailed evaluations report `ERROR` with `FLAG_NOT_FOUND`. For more information, see [Flag Evaluation Results][5].
 
 ## Further reading
 
@@ -69,3 +72,5 @@ If the flag is disabled in the selected environment, the evaluation tester shows
 [2]: /feature_flags/concepts/targeting_attributes/
 [3]: /feature_flags/concepts/targeting_rules/
 [4]: /feature_flags/concepts/environments/
+[5]: /feature_flags/concepts/evaluation_results/
+[6]: /feature_flags/concepts/evaluation_context/#context-attributes

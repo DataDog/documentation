@@ -21,7 +21,7 @@ further_reading:
 
 ## Overview
 
-To retrieve a log list longer than the maximum 1000 logs limit returned by the [Logs API][1], you must use the Pagination feature.
+To retrieve a log list longer than the maximum number of logs that the [Logs API][1] returns in one response, use pagination. The maximum is `1000` logs for the v1 API and `5000` logs for the v2 API.
 
 You can retrieve logs from your Datadog site by sending a POST request to the appropriate API endpoint. Make sure to replace `<DATADOG_SITE>` in the URL with your actual Datadog site domain (`{{< region-param key="dd_site" >}}`).
 
@@ -140,7 +140,7 @@ Example result:
   }
 }
 ```
-The `data` parameter is an array of Log objects and at maximum it contains as many logs as defined with the `limit` parameter in your query. This parameter equals `50` by default, but can be set up to `1000`.
+The `data` parameter is an array of Log objects and at maximum it contains as many logs as defined with the `limit` parameter in your query. This parameter equals `10` by default, but can be set up to `5000`.
 
 To see next page of your logs, continue to resend your query but include the `cursor` parameter where it takes the `after` value from the previous call. When you see `data` returns `null`, you have returned all pages of logs associated with your query.
 

@@ -8,31 +8,31 @@ aliases:
 further_reading:
 - link: /tracing/
   tag: Documentación
-  text: APM y trazado distribuido
+  text: APM y traza distribuida
 - link: /real_user_monitoring
   tag: Documentación
-  text: RUM y reproducción de sesión
+  text: RUM y Session Replay
 - link: /logs/guide/ease-troubleshooting-with-cross-product-correlation/
   tag: Guía
-  text: Facilitar la resolución de problemas con correlación entre productos
+  text: Facilite la resolución de problemas con la correlación entre productos
 - link: https://www.datadoghq.com/blog/real-user-monitoring-with-datadog/
   tag: Blog
   text: Real User Monitoring
 - link: https://www.datadoghq.com/blog/modern-frontend-monitoring/
   tag: Blog
-  text: Comenzar a monitorear aplicaciones de una sola página
+  text: Comience a monitorear aplicaciones de una sola página
 - link: https://www.datadoghq.com/blog/troubleshoot-with-session-replay-developer-tools/
   tag: Blog
-  text: Resolver problemas con las herramientas de desarrollo del navegador de reproducción
-    de sesión
+  text: Solucione problemas con las herramientas de desarrollo del navegador de Session
+    Replay
 - link: https://www.datadoghq.com/blog/correlate-traces-datadog-rum-otel/
   tag: Blog
-  text: Correlacionar eventos de RUM de Datadog con trazas de aplicaciones instrumentadas
+  text: Correlacione eventos de Datadog RUM con trazas de aplicaciones instrumentadas
     con OpenTelemetry
 - link: https://www.datadoghq.com/blog/rum-apm-single-step
   tag: Blog
-  text: Habilitar visibilidad de extremo a extremo en sus aplicaciones Java con un
-    solo comando
-title: Conectar RUM y trazas
+  text: Habilite la visibilidad de extremo a extremo en sus aplicaciones Java con
+    un solo comando
+title: Conecte RUM y Traces
 ---
-{{< include-markdown "real_user_monitoring/correlate_with_other_telemetry/apm" >}}
+{{< include-markdown "real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces" >}}

@@ -6,6 +6,10 @@ type: multi-code-lang
 code_lang_weight: 10
 ---
 
+{{< site-region region="gov2" >}}
+<div class="alert alert-info">Workflow Automation is in Preview on your selected Datadog site ({{< region-param key=dd_site_name >}}).</div>
+{{< /site-region >}}
+
 JavaScript (JS) is available in workflows using inline expressions or through the dedicated JS {{< ui >}}Function{{< /ui >}} and {{< ui >}}Expression{{< /ui >}} actions.
 
 ## Inline JavaScript expressions
@@ -87,7 +91,25 @@ In an expression step, execution uses _copies_ of all available variables. Mutat
 
 ## Test expressions and functions
 
-See the test and debug page to learn how to [test a workflow step][3].
+To [test a workflow step][3] without running the previous steps, enter sample outputs under {{< ui >}}Resolve variables{{< /ui >}} in the test dialog. Keep the variable references in your expression or function unchanged.
+
+For example, to test the following expression:
+
+```js
+_.includes($.Steps.Array_function.data, "Bits")
+```
+
+Enter this sample output for `$.Steps.Array_function` under {{< ui >}}Resolve variables{{< /ui >}}:
+
+```json
+{"data": ["Bits", "Logs"]}
+```
+
+Click {{< ui >}}Test{{< /ui >}}. The expression returns `true`. To test the `false` case, change the sample output to:
+
+```json
+{"data": ["Logs"]}
+```
 
 [1]: https://lodash.com/
 [2]: /actions/workflows/variables/

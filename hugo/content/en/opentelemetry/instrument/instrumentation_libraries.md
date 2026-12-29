@@ -1,0 +1,454 @@
+---
+title: OpenTelemetry Instrumentation Libraries
+aliases:
+  - /opentelemetry/instrument/ddot_sdks/instrumentation_libraries/
+  - /opentelemetry/instrument/dd_sdks/instrumentation_libraries/
+  - /opentelemetry/instrument/dd_otel_sdks/instrumentation_libraries/
+  - /opentelemetry/interoperability/instrumentation_libraries
+further_reading:
+    - link: 'tracing/guide/instrument_custom_method'
+      text: 'Instrument a custom method to get deep visibility into your business logic'
+    - link: 'tracing/connect_logs_and_traces'
+      text: 'Connect your Logs and Traces together'
+    - link: 'tracing/visualization/'
+      text: 'Explore your services, resources, and traces'
+    - link: 'https://www.datadoghq.com/blog/opentelemetry-instrumentation/'
+      text: 'Learn More about Datadog and the OpenTelemetry initiative'
+description: Use upstream OpenTelemetry instrumentation libraries with DDOT SDKs and upstream OpenTelemetry SDKs, for the libraries that the OpenTelemetry SDK's zero-code instrumentation doesn't cover.
+algolia:
+  tags: ['otel instrumentation']
+---
+
+## Overview
+
+OpenTelemetry instrumentation libraries add instrumentation for the libraries and frameworks that the OpenTelemetry SDK's zero-code instrumentation doesn't cover. They create spans with the OpenTelemetry API, so the SDK in the process exports them with the rest of the telemetry.
+
+- **Upstream OpenTelemetry SDKs**: use the upstream OpenTelemetry instrumentation libraries as the OpenTelemetry project documents them. See the [OpenTelemetry Registry][33] and the documentation of your language.
+- **DDOT SDKs**: the DDOT SDKs instrument many libraries themselves, and also work with upstream OpenTelemetry instrumentation libraries for the others. The language tabs below show how to add them.
+
+Use one instrumentation for each library. If you use both the DDOT SDK's instrumentation and an OpenTelemetry instrumentation library for the same library, you get duplicate spans. Check the libraries that each DDOT SDK instruments in its [compatibility requirements][34].
+
+## Prerequisites
+
+- A DDOT SDK, set up as its [language page][35] describes. That setup includes `DD_TRACE_OTEL_ENABLED=true`, which turns on the OpenTelemetry API.
+- An OpenTelemetry Collector that the application can reach. Datadog recommends the [DDOT Collector][36], which is in Preview.
+
+## Configuration
+
+Configure DDOT SDKs with the [supported OpenTelemetry environment variables][16].
+
+## Language support
+
+The following tabs give the requirements and setup for each language. Java, Python, Go, Node.js, and .NET use their DDOT SDK. Ruby and PHP use their Datadog SDK, which isn't a DDOT SDK. For the minimum DDOT SDK versions, see each [language page][35]. Some instrumentation libraries also need upstream OpenTelemetry SDK components, such as span processors. See each tab for details.
+
+{{< tabs >}}
+
+{{% tab "Java" %}}
+
+## Compatibility requirements
+
+1. The DDOT SDK for Java supports library instrumentation using OpenTelemetry's [instrumentation API][4] and `javaagent` [extension API][5].
+2. Each instrumentation must be packaged as an OpenTelemetry [extension][6] in its own JAR.
+3. OpenTelemetry provides an [example extension project][7] that registers a custom [instrumentation for Servlet 3 classes][8].
+4. The DDOT SDK for Java also accepts select individual instrumentation JARs produced by OpenTelemetry's [opentelemetry-java-instrumentation][9] build, for example the [R2DBC instrumentation JAR][11].
+
+
+<div class="alert alert-danger">
+OpenTelemetry incubator APIs are not supported.
+</div>
+
+## Setup
+
+To use an OpenTelemetry instrumentation with the DDOT SDK for Java:
+
+1. Set the `dd.trace.otel.enabled` system property or the `DD_TRACE_OTEL_ENABLED` environment variable to `true`.
+2. Copy the OpenTelemetry extension JAR containing the instrumentation to the same container as the application.
+3. Set the `otel.javaagent.extensions` system property or the `OTEL_JAVAAGENT_EXTENSIONS` environment variable to the extension JAR path.
+
+## Example
+
+The following example uses R2DBC in Java to show how to add OpenTelemetry instrumentation to your service and send the missing spans to Datadog.
+
+```sh
+git clone https://github.com/eugenp/tutorials
+cd tutorials/spring-reactive-modules/spring-reactive-data
+
+curl -Lo dd-java-agent.jar 'https://dtdg.co/latest-java-tracer'
+```
+
+Download the OpenTelemetry R2DBC agent and run your Spring Boot application with both the Datadog Java agent and the OpenTelemetry R2DBC agent.
+
+```sh
+curl -Lo opentelemetry-javaagent-r2dbc.jar \
+  'https://repo1.maven.org/maven2/io/opentelemetry/javaagent/instrumentation/opentelemetry-javaagent-r2dbc-1.0/2.5.0-alpha/opentelemetry-javaagent-r2dbc-1.0-2.5.0-alpha.jar'
+
+mvn spring-boot:run -Dstart-class=com.baeldung.pagination.PaginationApplication \
+  -Dspring-boot.run.jvmArguments='-javaagent:dd-java-agent.jar -Ddd.trace.otel.enabled=true -Dotel.javaagent.extensions=opentelemetry-javaagent-r2dbc.jar -Ddd.trace.split-by-tags=db.name,db.sql.table -Ddd.trace.debug=true'
+```
+
+Open `http://127.0.0.1:8080/products` to exercise the product query. With this setup, OpenTelemetry's instrumentation captures the R2DBC queries.
+
+
+<div class="alert alert-danger">
+The DDOT SDK for Java doesn't support versions 2.6.0-alpha and later of these OpenTelemetry instrumentations.
+</div>
+
+## Verified OpenTelemetry extensions
+
+| Framework           | Versions | OpenTelemetry Extension                         | Instrumentation Names |
+|---------------------|----------|-------------------------------------------------|-----------------------|
+| Apache CXF (Jax-WS) | 3.0+     | [opentelemetry-javaagent-jaxws-2.0-cxf-3.0][10] | `otel.cxf`                 |
+| R2DBC               | 1.0+     | [opentelemetry-javaagent-r2dbc-1.0][11]         | `otel.r2dbc`          |
+
+[4]: https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/
+[5]: https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/
+[6]: https://opentelemetry.io/docs/zero-code/java/agent/extensions/
+[7]: https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/examples/extension/README.md
+[8]: https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/examples/extension/src/main/java/com/example/javaagent/instrumentation/DemoServlet3InstrumentationModule.java
+[9]: https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/
+[10]: https://search.maven.org/search?q=a:opentelemetry-javaagent-jaxws-2.0-cxf-3.0
+[11]: https://search.maven.org/search?q=a:opentelemetry-javaagent-r2dbc-1.0
+[12]: https://opentelemetry.io/docs/zero-code/java/agent/configuration/
+
+{{% /tab %}}
+
+{{% tab "Python" %}}
+
+## Compatibility requirements
+
+1. The DDOT SDK for Python supports library [instrumentations][13] using the OpenTelemetry Python Trace API.
+2. OpenTelemetry provides an [example][14] for instrumenting a sample application.
+
+## Setup
+
+To use OpenTelemetry instrumentations with the DDOT SDK for Python:
+
+1. Follow the instructions in the [OpenTelemetry API][15] section in the Datadog Python library docs.
+2. Follow the steps for instrumenting your service with your chosen `opentelemetry-python-contrib` library.
+
+## Example
+
+The following example uses the OpenTelemetry instrumentation for kafka-python with the DDOT SDK for Python:
+
+```python
+from kafka import KafkaProducer, KafkaConsumer
+from opentelemetry.instrumentation.kafka import KafkaInstrumentor
+from opentelemetry import trace
+
+# Instrument Kafka with OpenTelemetry
+KafkaInstrumentor().instrument()
+
+# Kafka configuration
+KAFKA_TOPIC = 'demo-topic0'
+KAFKA_BROKER = 'localhost:9092'
+
+def produce_message():
+    producer = KafkaProducer(bootstrap_servers=KAFKA_BROKER)
+    message = b'Hello, OpenTelemetry!'
+
+    # No manual span creation, relying on automatic instrumentation
+    producer.send(KAFKA_TOPIC, message)
+    producer.flush()
+
+    print(f"Produced message: {message}")
+
+def consume_message():
+    consumer = KafkaConsumer(KAFKA_TOPIC, bootstrap_servers=KAFKA_BROKER, auto_offset_reset='earliest', group_id='demo-group')
+
+    # No manual span creation, relying on automatic instrumentation
+    for message in consumer:
+        print(f"Consumed message: {message.value}")
+        break  # For simplicity, consume just one message
+
+if __name__ == "__main__":
+    # manual span here
+    tracer = trace.get_tracer(__name__)
+    with tracer.start_as_current_span("Span") as parent_span:
+        parent_span.set_attribute("Hello", "World")
+        produce_message()
+        consume_message()
+```
+
+[13]: https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation#readme
+[14]: https://opentelemetry.io/docs/zero-code/python/example/
+[15]: https://ddtrace.readthedocs.io/en/stable/api.html?highlight=opentelemetry%20api#module-ddtrace.opentelemetry
+
+{{% /tab %}}
+
+{{% tab "Go" %}}
+
+## Compatibility requirements
+
+The DDOT SDK for Go supports library instrumentations written using the [OpenTelemetry-Go Trace API][21], including the [`opentelemetry-go-contrib/instrumentation`][22] libraries.
+
+{{% tracing-go-v2 %}}
+
+OpenTelemetry support has not changed between v1 and v2 of the Go Tracer.
+
+## Setup
+
+To use OpenTelemetry integrations with the DDOT SDK for Go:
+
+1. Follow the instructions in the Imports and Setup sections of the [Go Custom Instrumentation using OpenTelemetry API][23] page.
+2. Follow the steps for instrumenting your service with your chosen `opentelemetry-go-contrib` library.
+
+## Example
+
+The following example instruments the `net/http` library with the DDOT SDK for Go and OpenTelemetry's `net/http` integration:
+
+```go
+import (
+	"fmt"
+	"log"
+	"net/http"
+
+  ddotel "github.com/DataDog/dd-trace-go/v2/ddtrace/opentelemetry"
+  ddtracer "github.com/DataDog/dd-trace-go/v2/ddtrace/tracer"
+
+	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
+	"go.opentelemetry.io/otel"
+)
+
+func main() {
+	// register tracer
+	provider := ddotel.NewTracerProvider(ddtracer.WithDebugMode(true))
+	defer provider.Shutdown()
+	otel.SetTracerProvider(provider)
+
+	// configure the server with otelhttp instrumentation as you normally would using opentelemetry: https://pkg.go.dev/go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp
+	var mux http.ServeMux
+	mux.Handle("/hello", http.HandlerFunc(hello))
+	http.HandleFunc("/hello", hello)
+	log.Fatal(http.ListenAndServe(":8080", otelhttp.NewHandler(&mux, "server")))
+}
+
+func hello(w http.ResponseWriter, req *http.Request) {
+	fmt.Fprintf(w, "hello\n")
+}
+```
+
+{{< img src="opentelemetry/interoperability/go-otel-dropin-support.png" alt="go-dd-otelhttp">}}
+
+
+[21]: https://github.com/open-telemetry/opentelemetry-go/tree/main/trace
+[22]: https://github.com/open-telemetry/opentelemetry-go-contrib/tree/main/instrumentation
+[23]: /tracing/trace_collection/custom_instrumentation/server-side/?api_type=otel_api&prog_lang=go
+
+{{% /tab %}}
+
+{{% tab "Node.js" %}}
+
+## Compatibility requirements
+
+The DDOT SDK for Node.js supports library [instrumentations][17] using the OpenTelemetry Node.js Trace API.
+
+## Setup
+
+To use OpenTelemetry instrumentations with the DDOT SDK for Node.js:
+
+1. Enable OpenTelemetry API support as described in [Node.js Custom Instrumentation using OpenTelemetry API][18].
+2. Follow the steps for instrumenting your service with your chosen `opentelemetry-js-contrib` library.
+
+## Example
+
+The following example uses the `http` and `express` OpenTelemetry integrations with the DDOT SDK for Node.js:
+
+```js
+const tracer = require('dd-trace').init()
+const { TracerProvider } = tracer
+const provider = new TracerProvider()
+provider.register()
+
+const { registerInstrumentations } = require('@opentelemetry/instrumentation')
+const { HttpInstrumentation } = require('@opentelemetry/instrumentation-http')
+const { ExpressInstrumentation } = require('@opentelemetry/instrumentation-express')
+
+// Register the instrumentation with the Datadog trace provider
+// and the OpenTelemetry instrumentation of your choice
+registerInstrumentations({
+  instrumentations: [
+    new HttpInstrumentation({
+      ignoreIncomingRequestHook (req) {
+        // Ignore spans created from requests to the agent
+        return req.path === '/v0.4/traces' || req.path === '/v0.7/config' ||
+        req.path === '/telemetry/proxy/api/v2/apmtelemetry'
+      },
+      ignoreOutgoingRequestHook (req) {
+        // Ignore spans created from requests to the agent
+        return req.path === '/v0.4/traces' || req.path === '/v0.7/config' ||
+        req.path === '/telemetry/proxy/api/v2/apmtelemetry'
+      }
+    }),
+    new ExpressInstrumentation()
+  ],
+  tracerProvider: provider
+})
+
+const express = require('express')
+const http = require('http')
+
+// app code below ....
+```
+
+## Configuration
+
+To avoid duplicate spans, disable the corresponding Datadog instrumentations.
+
+Set the `DD_TRACE_DISABLED_INSTRUMENTATIONS` environment variable to a comma-separated list of integration names to disable. For example, to disable Datadog instrumentations for the libraries in the example, set the following:
+
+```sh
+DD_TRACE_DISABLED_INSTRUMENTATIONS=http,dns,express,net
+```
+
+[17]: https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/metapackages/auto-instrumentations-node#supported-instrumentations
+[18]: /tracing/trace_collection/custom_instrumentation/server-side/?api_type=otel_api&prog_lang=node_js
+
+{{% /tab %}}
+
+{{% tab "PHP" %}}
+
+## Compatibility requirements
+
+The Datadog SDK for PHP supports library [instrumentation][25] using the `stable` OpenTelemetry PHP Trace API. OpenTelemetry provides an [example][26] for instrumenting a sample PHP application.
+
+## Setup
+
+To use OpenTelemetry integrations with the Datadog SDK for PHP:
+
+1. Enable OpenTelemetry API support as described in [configuring OpenTelemetry][27] in the Datadog SDK for PHP documentation.
+2. Follow the steps for instrumenting your service with your chosen `opentelemetry-php-contrib` library.
+
+## Example
+
+See the sample [PHP application][28] with OpenTelemetry and Datadog automatic instrumentation in the `DataDog/trace-examples` GitHub repository.
+
+## Configuration
+
+To avoid duplicate spans, disable the corresponding Datadog integrations. To disable an integration, set its `DD_TRACE_<INTEGRATION>_ENABLED` environment variable to `0` or `false`. See [Integration names][29].
+
+Use the integration name in integration-specific configuration. For example, the Laravel variable is `DD_TRACE_LARAVEL_ENABLED`:
+
+```sh
+DD_TRACE_LARAVEL_ENABLED=false
+```
+
+[25]: https://github.com/open-telemetry/opentelemetry-php-contrib/tree/main/src/Instrumentation
+[26]: https://opentelemetry.io/docs/zero-code/php/
+[27]: /tracing/trace_collection/custom_instrumentation/server-side/?api_type=otel_api&prog_lang=php
+[28]: https://github.com/DataDog/trace-examples/tree/master/php/Slim4OtelDropIn
+[29]: /tracing/trace_collection/library_config/php/#integration-names
+
+{{% /tab %}}
+
+{{% tab ".NET" %}}
+
+## Compatibility requirements
+
+The DDOT SDK for .NET supports library instrumentations that come with [built-in OpenTelemetry support][1].
+
+## Setup
+
+To use OpenTelemetry instrumentation libraries with the DDOT SDK for .NET:
+
+1. Set the `DD_TRACE_OTEL_ENABLED` environment variable to `true`.
+2. If a library needs configuration to generate OpenTelemetry-compatible instrumentation through `ActivitySource`, follow its steps.
+
+## Example
+
+The following example uses the `Hangfire` OpenTelemetry integration with the DDOT SDK for .NET:
+
+```csharp
+using System;
+using Hangfire;
+using Hangfire.MemoryStorage;
+using OpenTelemetry.Trace;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Instrumentation.Hangfire;
+using OpenTelemetry;
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        // Create an OpenTelemetry TracerProvider to initialize the OpenTelemetry Hangfire instrumentation and build the configuration
+        var openTelemetry = Sdk.CreateTracerProviderBuilder()
+            .SetResourceBuilder(ResourceBuilder.CreateDefault().AddService("hangfire-demo2"))
+            .AddHangfireInstrumentation() // This line generates the OpenTelemetry spans
+            .Build();
+
+        // Configure Hangfire to use memory storage
+        GlobalConfiguration.Configuration.UseMemoryStorage();
+
+        // Create a new Hangfire server
+        using (var server = new BackgroundJobServer())
+        {
+            // Enqueue a background job
+            BackgroundJob.Enqueue(() => RunBackgroundJob());
+
+            Console.WriteLine("Hangfire Server started. Press any key to exit...");
+            Console.ReadKey();
+        }
+
+        // Dispose OpenTelemetry resources
+        openTelemetry?.Dispose();
+    }
+
+    // Define the background job method
+    public static void RunBackgroundJob()
+    {
+        Console.WriteLine("Hello from Hangfire!");
+    }
+}
+```
+
+## Verified OpenTelemetry Instrumentation Libraries
+
+| Library           | Versions | NuGet package                     | Integration Name     | Setup instructions            |
+| ----------------- | -------- | --------------------------------- | -------------------- | ----------------------------- |
+| Azure Service Bus | 7.14.0+ | [Azure.Messaging.ServiceBus][2]  | `AzureServiceBus`    | See `Azure SDK` section below |
+| Quartz            | 3.1.0+  | [Quartz][30]                     | `Quartz`             | `DD_TRACE_OTEL_ENABLED=true`  |
+
+### Azure SDK
+
+The Azure SDK provides built-in OpenTelemetry support. Enable it by setting the `AZURE_EXPERIMENTAL_ENABLE_ACTIVITY_SOURCE` environment variable to `true` or by setting the `Azure.Experimental.EnableActivitySource` context switch to `true` in your application code. For details, see the [Azure SDK documentation][3].
+
+[1]: https://opentelemetry.io/docs/languages/net/libraries/#use-natively-instrumented-libraries
+[2]: https://www.nuget.org/packages/Azure.Messaging.ServiceBus
+[3]: https://github.com/Azure/azure-sdk-for-net/blob/main/sdk/core/Azure.Core/samples/Diagnostics.md#enabling-experimental-tracing-features
+[30]: https://www.nuget.org/packages/Quartz
+{{% /tab %}}
+
+{{% tab "Ruby" %}}
+
+## Compatibility requirements
+
+The Datadog SDK for Ruby supports library [instrumentation][18] using the OpenTelemetry Ruby Trace API.
+
+OpenTelemetry provides an [example][19] for instrumenting a sample application.
+
+## Setup
+
+To use OpenTelemetry integrations with the Datadog SDK for Ruby:
+
+1. Follow the instructions in [configuring OpenTelemetry][20] in the Datadog SDK for Ruby documentation.
+2. Follow the steps for instrumenting your service with your chosen `opentelemetry-ruby-contrib` library.
+
+[18]: https://github.com/open-telemetry/opentelemetry-ruby-contrib/tree/main/instrumentation#opentelemetry-instrumentation-libraries
+[19]: https://github.com/open-telemetry/opentelemetry-ruby-contrib/tree/main/instrumentation/faraday/example
+[20]: /tracing/trace_collection/custom_instrumentation/server-side/?api_type=otel_api&prog_lang=ruby
+
+
+{{% /tab %}}
+
+
+{{< /tabs >}}
+
+## Further reading
+
+{{< partial name="whats-next/whats-next.html" >}}
+
+[16]: /opentelemetry/instrument/configuration/
+[33]: https://opentelemetry.io/ecosystem/registry/
+[34]: /tracing/trace_collection/compatibility/
+[35]: /opentelemetry/instrument/manually_managed_sdks/
+[36]: /opentelemetry/setup/ddot_collector/

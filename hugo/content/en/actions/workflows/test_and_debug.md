@@ -18,6 +18,10 @@ further_reading:
   text: "Trigger workflows"
 ---
 
+{{< site-region region="gov2" >}}
+<div class="alert alert-info">Workflow Automation is in Preview on your selected Datadog site ({{< region-param key=dd_site_name >}}).</div>
+{{< /site-region >}}
+
 ## Test a monitor trigger
 
 You can test a monitor trigger during workflow creation. Testing a monitor generates a snippet that you can paste into your monitor notification window to trigger the workflow.
@@ -41,7 +45,7 @@ To test a workflow step:
 1. Click {{< ui >}}Test{{< /ui >}} to test the action.
 1. When you're finished testing the step, click {{< ui >}}Use in configuration{{< /ui >}} to use your new configuration in the workflow, or close the screen to return to the workflow without saving your test configuration.
 
-Testing is not available for branching and logic actions. To test a JavaScript function or expression action that uses output variables from a previous step, comment out the variables in your code and replace them with test data. For more information, see [Test expressions and functions][6].
+Testing is not available for branching and logic actions. For JavaScript steps that use outputs from a previous step, see the [Test expressions and functions][6] section of the JavaScript Expressions page.
 
 
 ## Debug a failed step
@@ -52,7 +56,7 @@ Clicking on a failed step gives you the inputs, outputs, and execution context f
 
 {{< img src="actions/workflows/test_and_debug/failed-step4.png" alt="A workflow with a failed step." >}}
 
-The initial run history for a workflow provides a panel with the list of previous workflow executions and whether each execution succeeded or failed. Failures include a link to the failed workflow step. Click on a workflow execution in the list to inspect it. You can return to the initial execution history at any time by clicking anywhere on the workflow canvas.
+The initial run history for a workflow provides a panel with the list of previous workflow runs and whether each run succeeded or failed. Failures include a link to the failed workflow step. Click on a workflow run in the list to inspect it. You can return to the initial run history at any time by clicking anywhere on the workflow canvas.
 
 
 ## Fix a failed step with AI
@@ -74,6 +78,6 @@ If the failed step triggers another workflow, Bits Chat can trace the failure in
 
 <br>Do you have questions or feedback? Join the **#workflows** channel on the [Datadog Community Slack][10].
 
-[6]: /actions/workflows/expressions/
+[6]: /actions/workflows/expressions/javascript/#test-expressions-and-functions
 [7]: /bits_ai/bits_chat/
 [10]: https://chat.datadoghq.com/

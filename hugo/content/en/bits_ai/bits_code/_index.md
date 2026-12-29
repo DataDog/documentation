@@ -3,20 +3,28 @@ title: Bits Code
 aliases:
 - /bits_ai/bits_ai_dev_agent/
 further_reading:
+  - link: "/account_management/billing/ai_credits/"
+    tag: "Documentation"
+    text: "AI Credits"
+  - link: "https://learn.datadoghq.com/courses/apm-error-tracking-bits-code"
+    tag: "Learning Center"
+    text: "APM Error Tracking with Bits Code"
   - link: "https://www.datadoghq.com/blog/bits-ai-dev-agent/"
     tag: "Blog"
     text: "Automatically identify issues and generate fixes with Bits Code"
   - link: "https://www.datadoghq.com/blog/bitsai-dev-agent-code-security"
     tag: "Blog"
     text: "Introducing Bits Code for Code Security"
-  - link: "/account_management/billing/ai_credits/"
-    tag: "Documentation"
-    text: "AI Credits"
+  - link: "https://www.datadoghq.com/blog/agentic-tracking-plans-product-analytics/"
+    tag: "Blog"
+    text: "Ship features faster with full product telemetry using Agentic Tracking Plans"
 ---
 
 ## Overview
 
-Bits Code is a generative AI coding assistant that uses Datadog observability data to automatically diagnose and fix issues in your code. It integrates with [source code providers](#supported-source-code-providers) to create production-ready pull or merge requests, then iterates on changes using CI logs and developer feedback.
+Bits Code is a generative AI coding assistant that uses Datadog observability data to automatically diagnose and fix issues in your code. It integrates with [source code providers](#supported-source-code-providers) to create production-ready pull or merge requests, then iterates on changes using CI logs and developer feedback. 
+
+You can work with Bits Code in Datadog (including in the [Datadog Mobile App][45]) or in a [Slack code channel][40].
 
 {{< img src="bits_ai/dev_agent/sessions_overview.png" alt="A tab titled 'Sessions' shows a text field with suggestions underneath" style="width:100%;" >}}
 
@@ -36,6 +44,8 @@ After [completing setup][6], do one of the following to start a Bits Code sessio
 - Enter a freeform prompt at [{{< ui >}}Sessions{{< /ui >}}][7]: enter a custom prompt or generate one by clicking a suggested prompt card
 - Invoke Bits Code in a [supported Datadog product](#supported-datadog-products)
 - Set up a Bits Code [automation][28]
+- Invoke the {{< ui >}}Create code session{{< /ui >}} action from the [Action Catalog][42], for example, in a workflow in [Workflow Automation][43] or an app in [App Builder][44]
+- In Slack, ask [Bits Chat][16] (with `@Datadog`) to make a code change, which hands off the task to Bits Code and creates a [code channel][40]
 
 A session can also be created when another Bits AI agent (like [Bits Chat][16] or [Bits Investigation][17]) hands off a coding task to Bits Code.
 
@@ -50,15 +60,21 @@ Click a session to view its details and continue working with Bits Code. To remo
 - <i class="icon-eye-slashed-wui"></i> ({{< ui >}}Unwatch session{{< /ui >}}): removes the session from your own {{< ui >}}My Sessions{{< /ui >}} list only. Other users are not affected.
 - <i class="icon-archive-wui"></i> ({{< ui >}}Archive for everyone{{< /ui >}}): archives the session for all users in your organization.
 
+### Comment on code changes
+To give Bits Code feedback on specific code, select a line or a range of lines in a session's code diff, then click ({{< ui >}}Add comment{{< /ui >}}). Enter your comment in the {{< ui >}}Request a change{{< /ui >}} field.
+
+Adding a comment appends the file path, line or line range, code snippet, and your comment to the draft in the session's chat input, along with any text you've already typed. Review the draft, then send it to Bits Code as a regular message. You can add comments while Bits Code is still running, which lets you prepare feedback without waiting for the run to finish. Commenting isn't available in read-only views of a session.
+
 ## Supported source code providers
 Bits Code supports the following source code providers:
 - **GitHub**: GitHub.com, [GitHub Enterprise Cloud][30], [GitHub Enterprise Cloud with data residency][31], and [GitHub Enterprise Server][38].
 - **GitLab**: GitLab.com and GitLab Self-Managed.
 - **Azure DevOps Cloud**: [dev.azure.com and *.visualstudio.com][39].
+- **Bitbucket**: Bitbucket.org with a [Premium plan][41].
 
 The following plans are not supported:
 - **Azure DevOps Server**: On-premises instances are not supported by Bits Code or Datadog [Source Code Integration][37].
-- **Bitbucket**: Neither Bitbucket.org, Bitbucket Data Center, nor Bitbucket Data Server (On-Prem) are supported by Bits Code. Datadog [Source Code Integration][37] does not support On-Prem Bitbucket deployments.
+- **Bitbucket**: Data Center and Server on-premises deployments are not supported by Bits Code or Datadog [Source Code Integration][37].
 
 ## Supported Datadog products
 
@@ -106,12 +122,22 @@ Bits Code automatically invokes appropriate skills based on their `name` and `de
 
 Bits Code also [ingests custom instructions][33] defined in your repository and Bits Code settings.
 
+### Code channels in Slack
+
+When you ask [Bits Chat][16] in Slack to make a code change, Bits Code creates a dedicated [code channel][40] for that task. In the code channel, you and your team can steer the agent, view a diff of proposed changes, and open a pull or merge request.
+
+### Bits Code on mobile
+
+Start and monitor Bits Code sessions from the [Datadog Mobile App][45]. Track a session's progress, see when Bits Code needs your input, and take action without returning to your computer.
+
 ### Pull or merge request collaboration
 
 Bits Code integrates with [source code providers](#supported-source-code-providers) to:
 - Create pull or merge requests, generating titles and descriptions based on your repository's pull or merge request template
-- Iterate on pull requests in response to comments (GitHub only); mention `@Datadog` in a comment to prompt Bits for updates
+- Iterate on pull or merge requests in response to comments on GitHub, GitLab, and Azure DevOps: mention `@Datadog` in a comment to ask Bits Code for updates
 - Monitor CI logs and pull or merge request state to fix failures and merge blockers
+
+While Bits Code works on your request, it keeps a single status comment up to date on the pull or merge request. The comment shows the state of the run and the actions and links available to you, including a link to the Datadog session when the request is backed by one. When CI Auto-fix is available, the comment also shows its status and controls to fix failing CI checks.
 
 Bits Code never auto-merges PRs or MRs. See all the PRs or MRs that Bits Code is working on in {{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Bits Code{{< /ui >}} > [{{< ui >}}Sessions{{< /ui >}}][7].
 
@@ -119,7 +145,6 @@ Bits Code never auto-merges PRs or MRs. See all the PRs or MRs that Bits Code is
 
 - Bits Code is an AI product, which means it can make mistakes. Use best practices when reviewing and testing agent-generated code.  
 - Bits Code does not support multi-repository investigations.
-- When using GitLab, mentioning `@Datadog` in a comment to prompt Bits for updates is not supported.
 
 ## Further reading
 
@@ -159,3 +184,9 @@ Bits Code never auto-merges PRs or MRs. See all the PRs or MRs that Bits Code is
 [37]: /source_code/source-code-management#source-code-management-providers
 [38]: https://docs.github.com/en/enterprise-server@3.17/admin/overview/about-github-enterprise-server
 [39]: https://learn.microsoft.com/en-us/azure/devops/?view=azure-devops
+[40]: /bits_ai/bits_code/slack_code_channels/
+[41]: https://bitbucket.org/product/premium
+[42]: /actions/actions_catalog/
+[43]: /actions/workflows/
+[44]: /actions/app_builder/
+[45]: /mobile/#bits-code

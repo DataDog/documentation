@@ -1,62 +1,119 @@
 ---
-description: ユーザーベースの特定のグループやセグメントを分析し、理解します。
+description: ユーザーベースのセグメントを分析し、理解します。
 further_reading:
 - link: /product_analytics/
   tag: ドキュメント
-  text: 製品分析
-title: セグメンテーション
+  text: Product Analytics
+- link: https://learn.datadoghq.com/courses/getting-started-product-analytics
+  tag: ラーニングセンター
+  text: Product Analytics の使用開始
+- link: https://www.datadoghq.com/blog/product-analytics-account-segments/
+  tag: ブログ
+  text: Product Analytics のアカウントセグメントを使用したアカウントレベルの解約リスクの調査
+title: セグメント
 ---
+## 概要 {#overview}
 
-## 概要
+セグメント化を行うと、特性や行動に基づいて特定のユーザーグループやアカウントに焦点を当てることができます。これにより、インサイトを発見し、傾向を特定して、Product Analytics に関するデータに基づいた意思決定を行えます。
 
-セグメンテーションは製品分析の機能で、ユーザーベースの特定のグループまたはセグメントを分析し、理解することができます。ユーザーをさまざまな特性や行動に基づいてセグメント化することで、貴重なインサイトを発見し、傾向を掴み、データドリブンな意思決定で製品およびユーザーエクスペリエンスを最適化することができます。例えば、ユーザーを購入金額、特定の国のアクティブユーザー、トライアル中のユーザー、トライアル後に有料組織に移行したユーザーといった基準でセグメント化することができます。
+例えば、購入金額、特定の国でのアクティビティ、またはトライアルステータスによってユーザーをセグメント化できます。また、年間経常収益(ARR)や開始日などの属性によってアカウントをセグメント化できます。
 
-## セグメントの構築
+セグメントを作成した後は、チャートやダッシュボード全体で再利用して、グループごとの行動の違いを比較できます。
 
-新しいセグメントを作成するには、ナビゲーションから **[Digital Experience Monitoring > Product Analytics > User Segments][1]** に移動します。新しいセグメントを作成する際に選択できるソースは 2 つあります。
+## セグメントの作成 {#build-a-segment}
 
-- 製品分析データ
-- 外部データ (リファレンステーブルをアップロードします)
+セグメントを作成するには: 
 
-{{< img src="product_analytics/segmentation/segmentation-1.png" alt="製品分析データまたは外部データに基づいてユーザーセグメントを作成。">}}
+1. [{{< ui >}}Digital Experience Monitoring{{</ ui >}} > {{< ui >}}Product Analytics{{</ ui >}} > {{< ui >}}Users{{</ ui >}} > {{< ui >}}Segments{{</ ui >}}][1] に移動し、{{< ui >}}Create Segment{{< /ui >}} をクリックします。
+1. {{< ui >}}New Segment{{< /ui >}} をセグメントの名前に置き換えます。必要に応じて、{{< ui >}}Add a description{{< /ui >}} をクリックします。
+1. {{< ui >}}Show{{< /ui >}} の横にあるトグルを使用して、セグメントに含めるプロファイルの種類を選択します。
+   - {{< ui >}}Users{{< /ui >}}: 個々のユーザーのセグメントを作成します。
+   - {{< ui >}}Accounts{{< /ui >}}: アカウント(組織)のセグメントを作成します。[アカウントセグメント](#account-segments) セクションを参照します。
 
-### 製品分析データを使用する
+   <div class="alert alert-info">セグメントはユーザープロファイルかアカウントプロファイルのいずれか一方を返し、両方は返しません。</div>
 
-製品分析データを使用して新しいセグメントを作成するには:
+1. 1 つ以上のフィルタを追加します。
+   - {{< ui >}}Add Property{{< /ui >}}: メールアドレス、最終アクセス日時、インポートしたカスタム属性などに基づいて、ユーザーまたはアカウントを絞り込みます。[プロパティとイベントによるフィルタリング](#filter-by-properties-and-events) セクションを参照します。
+   - {{< ui >}}Add Event{{< /ui >}}: 選択した期間中の行動に基づいて、ユーザーまたはアカウントを絞り込みます。単一のイベントを使用するか、ユーザーがコンバージョンに至った、または離脱したマルチステップのファネルを使用します。[プロパティとイベントによるフィルタリング](#filter-by-properties-and-events) セクションを参照します。
+   - {{< ui >}}Import CSV{{< /ui >}}: 含める、または除外する ID の CSV ファイルをアップロードして、既存のリストを照合します。[CSV ファイルのインポート](#import-a-csv-file) セクションを参照します。
 
-1. データを接続したいユーザー属性を選択します。下の例では、`usr.id` となっていますが、`usr.email` や `usr.name` など、利用可能なユーザー属性を自由に使用することができます。
+   フィルタは AND で結合されます。一致するものを除外するには、**did** を **did not** に変更するなど、フィルタの演算子を変更します。
 
-2. **Filter your segment** セクションでは、SDK によって収集された任意の属性、または詳細なユーザーセグメントを作成するために追加したカスタム属性でフィルタリングすることができます。
+   {{< img src="product_analytics/segmentation/segment_editor.png" alt="セグメント名フィールド、[Show](表示) 設定、プロパティ、イベント、CSV インポートを追加するボタンがある [Create Segment](セグメントの作成) ページ。" style="width:100%;">}}
 
-   下の例では、`/cart` のページにいて、チェックアウトボタンを (ブラジルから) クリックしたすべてのユーザーにセグメントを絞り込んでいます。
+1. {{< ui >}}Save Segment{{< /ui >}} をクリックします。
 
-   {{< img src="product_analytics/segmentation/segmentation-2.png" alt="`/cart` ページにいてチェックアウトボタンをクリックしたブラジルのすべてのユーザーに絞り込み。">}}
+### プロパティとイベントによるフィルタリング {#filter-by-properties-and-events}
 
-### 外部または第三者のデータを使用する
+プロパティフィルタとイベントフィルタを組み合わせて、対象とするユーザーに絞り込みます。
 
-外部または第三者のデータを使用してセグメントを作成するには:
+- **プロパティフィルタ** は、国、プラン、登録日、インポートしたカスタム属性などに基づいてユーザーを照合します。たとえば、`have the property plan is premium`。カスタム属性をインポートするには、[ユーザーおよびアカウントプロファイル][3] を参照します。
+- **イベントフィルタ** は、選択した期間中のユーザーの行動に基づいてユーザーを照合します。単一のイベントを使用するか、{{< ui >}}Add step{{< /ui >}} をクリックして、ユーザーがコンバージョンに至った、または離脱したマルチステップのファネルを作成します。例: `did convert after Sign up → Start trial`。国やデバイスの種類などの属性でイベントを絞り込むには、{{< ui >}}Add filter{{< /ui >}} をクリックします。
 
-1. リファレンステーブルのアップロードと作成の方法については、[リファレンステーブル][2]のドキュメントを参照してください。
-2. データタイプ (例えば、`usr.id`、`usr.name` 、`usr.email`) と列名を正しく結びつけてください。
-3. 正確を期すため、セグメント内のユーザーのデータが製品分析に存在することを確認してください。
+フィルタを追加すると、{{< ui >}}Dynamic segment{{< /ui >}} プレビューに一致するユーザーが一覧表示されます。
 
-## 製品分析におけるセグメントの活用
+[{{< ui >}}User Profiles{{< /ui >}}][2] ページから開始することもできます。ユーザーを絞り込んでから、{{< ui >}}Create Segment{{< /ui >}} をクリックします。フィルタが適用された状態でセグメントエディタが開きます。
 
-### サンキー図の場合
+#### 例: 特定の国でボタンをクリックしたユーザーの検索 {#example-find-users-in-a-country-who-clicked-a-button}
 
-Sankey ページでは、視覚化のデータをフィルタリングして、選択したユーザーセグメントを反映させることができます。これにより、指定したセグメントにおける特定のユーザー集団のエクスペリエンスおよびトラフィックパターンを見ることができます。下の例では、"Premium users" セグメントのユーザーのみを対象としたサンキー図が表示されています。
+過去 3 か月間に [**In Stock**](在庫あり) ボタンをクリックしたブラジルのユーザーをセグメント化するには: 
 
-{{< img src="product_analytics/segmentation/segmentation-3.png" alt="サンキー図の視覚化をフィルタリングして、特定のユーザーセグメントを反映。">}}
+1. {{< ui >}}Add Event{{< /ui >}} をクリックし、`"In Stock" Clicked` アクションを選択します。
+1. 期間を {{< ui >}}Past 3 Months{{< /ui >}} に設定します。
+1. {{< ui >}}Add filter{{< /ui >}} をクリックし、`Country is Brazil` でフィルタリングします。
 
-### アナリティクスエクスプローラーの場合
+{{< img src="product_analytics/segmentation/pana_example_checkout_brazil.png" alt="過去 3 か月間に [In Stock] をクリックしたブラジルのユーザーのセグメントと、一致するユーザーのプレビュー。" style="width:100%;">}}
 
-アナリティクスエクスプローラーのデータをフィルタリングして、特定のセグメントに属するユーザーを選択して反映させることができます。下の例では、先月アクティブだった "Premium users" セグメントのユーザーのリストを、セッション数で整理して表示しています。
+#### 例: 購入前に離脱したユーザーの検索 {#example-find-users-who-left-before-buying}
 
-{{< img src="product_analytics/segmentation/segmentation-4.png" alt="先月アクティブだった Premium users セグメントのユーザーのリストを、セッション数で整理して表示。">}}
+カートを表示したもののチェックアウトしなかったモバイルユーザーを検索するには: 
 
-## その他の参考資料
+1. {{< ui >}}Add Event{{< /ui >}} をクリックし、`Cart` ビューを選択します。
+1. {{< ui >}}Add step{{< /ui >}} をクリックし、{{< ui >}}then did not{{< /ui >}} を選択して、`Checkout Button Clicked` アクションを選択します。
+1. **1 Day** 以内、{{< ui >}}Past 1 Day{{< /ui >}} の任意の時点など、期間を設定します。
+1. {{< ui >}}Add Property{{< /ui >}} をクリックし、`Last Device Type is Mobile` でフィルタリングします。
+
+{{< img src="product_analytics/segmentation/user_profile_example_3.png" alt="[Cart](カート) を表示したものの 1 日以内に [checkout](チェックアウト) をクリックしなかったモバイルユーザーのセグメントと、一致するユーザーのプレビュー。" style="width:100%">}}
+
+### CSV ファイルのインポート {#import-a-csv-file}
+
+アンケート、実験、CRM(顧客関係管理)から得たユーザーリストがある場合は、CSV ファイルとしてアップロードし、セグメントに変換します。ファイルには、Product Analytics の `usr.id` または `usr.email` 属性と一致するユーザー ID またはユーザーのメールアドレスを含む列が必要です。
+
+独自のファイルからセグメントを作成するには: 
+
+1. {{< ui >}}Import CSV{{< /ui >}} をクリックして、CSV ファイルをアップロードします。
+1. {{< ui >}}column{{< /ui >}} の横で、ユーザー ID またはメールアドレスが格納されているファイルの列(`id` など)を選択します。
+1. {{< ui >}}with{{< /ui >}} の横で、照合する Product Analytics の属性({{< ui >}}User Id (@usr.id){{< /ui >}} など)を選択します。
+1. ファイル内のユーザーを除外するには、{{< ui >}}matching{{< /ui >}} をクリックして {{< ui >}}not matching{{< /ui >}} を選択します。
+
+{{< img src="product_analytics/segmentation/segment_link_csv_1.png" alt="segment-test-users.csv の列 id と User Id (@usr.id) を照合する CSV インポートフィルタ。フィルタが強調表示されます。" style="width:100%">}}
+
+### アカウントセグメント {#account-segments}
+
+アカウントセグメントは、組織や企業などのアカウントを、その属性やユーザーが実行したイベントに基づいてグループ化します。これらを使用して、ARR が特定の金額を超えるアカウントや、特定の機能を導入したアカウントなどのグループを分析します。
+
+アカウントセグメントを作成するには、[セグメントの作成](#build-a-segment) セクションの手順に従い、{{< ui >}}Show{{< /ui >}} の横にある {{< ui >}}Accounts{{< /ui >}} を選択します。各フィルタは、以下の方法でアカウントを照合します: 
+
+| フィルタ | アカウントの照合基準 |
+|---|---|
+| {{< ui >}}Add Property{{< /ui >}} | ARR、開始日、アカウント ID、インポートされたアカウント属性などのアカウントプロパティ。カスタム属性をインポートするには、[ユーザーおよびアカウントプロファイル][3] を参照します。|
+| {{< ui >}}Add Event{{< /ui >}} | アカウント内の少なくとも 1 人のユーザーが実行したイベント。|
+| {{< ui >}}Import CSV{{< /ui >}} | アカウント ID の列を含む CSV ファイル。これらの ID は、Product Analytics のアカウント ID 属性にマッピングされます。|
+
+## Product Analytics 全体でのセグメントの使用 {#use-segments-across-product-analytics}
+
+Pathways、Analytics Explorer、Funnels、Retention を含む Product Analytics のすべてのビューを、セグメントでフィルタリングできます。
+
+セグメントでビューをフィルタリングするには: 
+1. [{{< ui >}}Add filter{{< /ui >}}] をクリックします。
+2. [{{< ui >}}Segments{{< /ui >}}] タブを選択し、セグメントを選択します。セグメントが一覧にない場合は、[{{< ui >}}Create new segment{{< /ui >}}] をクリックします。
+
+{{< img src="product_analytics/segmentation/segments_from_pana.png" alt="Product Analytics ページで [Add filter](フィルターを追加) メニューが開き、[Segments](セグメント) タブが強調表示され、選択できる保存済みセグメントの一覧が表示されています。" style="width:80%;">}}
+
+## 関連資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://app.datadoghq.com/product-analytics/segments
-[2]: /ja/integrations/guide/reference-tables/?tab=manualupload#validation-rules
+[2]: https://app.datadoghq.com/product-analytics/profiles
+[3]: /ja/product_analytics/profiles

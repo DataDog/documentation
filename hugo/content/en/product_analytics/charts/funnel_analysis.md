@@ -6,20 +6,18 @@ aliases:
 - /real_user_monitoring/product_analytics/funnel_analysis
 - /product_analytics/journeys/funnel_analysis/
 further_reading:
-- link: "/product_analytics/analytics_explorer/"
-  tag: "Documentation"
-  text: "Analytics Explorer"
-- link: "/product_analytics/charts/journey_paths/"
-  tag: "Documentation"
-  text: "Journey Paths Analysis"
 - link: https://learn.datadoghq.com/courses/getting-started-product-analytics
   tag: Learning Center
   text: Getting Started with Product Analytics
+- link: https://learn.datadoghq.com/courses/define-user-behavior-with-labeled-actions-in-product-analytics
+  tag: Learning Center
+  text: Define User Behavior with Labeled Actions in Product Analytics
+- link: "https://www.datadoghq.com/blog/product-analytics-visual-labeling/"
+  tag: "Blog"
+  text: "Define user actions on your web app with visual labeling in Product Analytics"
 algolia:
   tags: ['funnel']
 ---
-
-## Overview
 
 Funnel analysis helps you track conversion rates across key workflows to identify and address any bottlenecks in end-to-end journey paths. Specifically, you can:
 
@@ -30,17 +28,13 @@ Funnel analysis helps you track conversion rates across key workflows to identif
 - Filter on individual events at different steps in your funnel
 - Combine multiple events within a given step, as end users might have different ways to achieve the same outcome through different flows
 
+## Create a funnel chart
 
-## Build a funnel
+1. In {{< ui >}}Product Analytics{{< /ui >}}, select {{< ui >}}Create New{{< /ui >}} > {{< ui >}}Funnel{{< /ui >}}.
 
-To start building a funnel, navigate to [{{< ui >}}Product Analytics{{< /ui >}}][1], then select [{{< ui >}}Create New{{< /ui >}} > {{< ui >}}Funnel{{< /ui >}}][2].
-
-{{< img src="product_analytics/journeys/funnel_analysis/funnel_overview.png" alt="The funnel option highlighted in the Create New dialog in Product Analytics" style="width:100%;" >}}
-
-Select the user steps that start the funnel, and use {{< ui >}}Add step{{< /ui >}} to add additional steps. Drag and drop steps to reorder them in the funnel.
+1. Select the user steps that start the funnel, and use {{< ui >}}Add step{{< /ui >}} to add additional steps. Drag and drop steps to reorder them in the funnel.
 
 {{< img src="product_analytics/journeys/funnel_analysis/funnel_add_step_video.mp4" alt="Using the Add step button to add a step to an existing funnel, and using drag and drop to move the new step to the correct place in the funnel." video=true >}}
-
 
 ### Add filters
 
@@ -73,9 +67,26 @@ Select {{< ui >}}Compare{{< /ui >}}, then choose one of the options below to com
 
 {{< ui >}}By time{{< /ui >}}: Compare conversion data side by side between time periods.
 
+## Change the visualization
+
+By default, a funnel displays as steps. Change the visualization to see the same conversion data in a different format.
+
+- {{< ui >}}Timeseries{{< /ui >}}: Plot the conversion metric over time.
+- {{< ui >}}Query value{{< /ui >}}: Display the conversion metric as a single number.
+- {{< ui >}}Top list{{< /ui >}}: Rank the conversion metric by a breakdown, such as country or browser.
+- {{< ui >}}Bar chart{{< /ui >}}: Compare the conversion metric across a breakdown's values, displayed as columns.
+
+Top list and bar chart require a breakdown. Add one under [Compare](#compare-data) if the funnel doesn't already have one.
+
+## View conversion drivers
+
+To get more context about user conversions and dropoffs, click a funnel step. The side panel shows conversion drivers, user journeys, available user replays for conversions and dropoffs, and user details.
+
+{{< img src="product_analytics/journeys/funnel_analysis/funnel_analysis_side_panel.png" alt="The side panel view after clicking a funnel step, showing conversion drivers, available replays, and converted users." style="width:100%;" >}}
+
 ## Refine conversion insights
 
-You can further analyze the information on the funnel page to understand your site's effectiveness in driving conversions. A [conversion](#conversion-computing-metrics) occurs when a user completes the last step defined in the funnel.
+You can further analyze the information on the funnel page to understand your site's effectiveness in driving conversions. A [conversion](#how-datadog-computes-conversions) occurs when a user completes the last step defined in the funnel.
 
 {{< img src="product_analytics/journeys/funnel_analysis/funnel_conversion_dropdown.png" alt="The conversion refinement dropdown with options for analysis by unique or total conversions." style="width:100%;" >}}
 
@@ -93,9 +104,13 @@ Use the dropdown above the chart side panel to select different conversion analy
 
 For any conversion analysis view, you can choose to view conversions by count or rate, and view data for all steps or individual steps. For conversion views by user or account, you can adjust the time frame within which a conversion must occur.
 
-## Conversion computing metrics
+Unique and total views count repeated funnel completions differently. For example, if a user completes the funnel sequence `A → B → C` twice in the same session (`A, B, C, A, B, C`):
 
-### How Datadog computes conversion metrics
+- Unique views count **one conversion**, because they count each session, user, or account only once.
+- {{< ui >}}Total conversions{{< /ui >}} counts **two conversions**, one for each complete flow. Repeating an intermediate step doesn't add conversions.
+
+## How Datadog computes conversions
+
 Consider a funnel with events `A → B → C` and event steps **A**, A, A, **B**, **C**, C.
 
 In this case, Datadog counts one conversion. Each **A** starts an independent attempt. Because all three attempts complete on the same **C** event, Datadog counts only the earliest attempt.
@@ -108,69 +123,6 @@ Datadog calculates the average time between steps by averaging the total duratio
 
 If you analyze your funnel by **user** or by **account**, you can define your conversion time frame in hours or days since the first event. The default time frame for conversions is one day (a 24-hour window, not a calendar date) to determine if a conversion happened.
 
-
-### Conversion counting methods
-
-When computing your conversions, select how conversions are counted by choosing a **unique** conversion option (sessions, users, or accounts) or the {{< ui >}}Total Conversion Count{{< /ui >}} option in your conversion visualization. 
-
-- {{< ui >}}Unique{{< /ui >}}: Counts a conversion only once per session, user, or account. For example, if the user completes the funnel sequence `A → B → C` multiple times within the same session (`A, B, C, A, B, C`), it counts as **one conversion**.
-
-- {{< ui >}}Total{{< /ui >}}: Counts a conversion each time the same session ID, user, or account completes the defined funnel. Using the same example (`A, B, C, A, B, C`), this method counts **two conversions**. The {{< ui >}}Total{{< /ui >}} setting counts complete flows, not the number of times an intermediate step is repeated.
-
-
-## Change the visualization
-After you've defined the step events and conversion measurement, you can switch to a different visualization to better understand user conversions for your app.
-
-
-{{< img src="product_analytics/journeys/funnel_analysis/funnel_visualization_video.mp4" alt="Changing the visualization from Steps to Timeseries using a dropdown." video=true >}}
-
-
-### Timeseries
-Viewing the funnel as a timeseries can be helpful in understanding conversion trends. You can select the time period for graphing the conversion, and can view conversions as an absolute count or a rate.
-
-{{< img src="product_analytics/journeys/funnel_analysis/funnel_timeseries_view.png" alt="The timeseries visualization, configured to show daily unique converted users over the past week." style="width:80%;" >}}
-
-### Query value
-
-The query value visualization displays the current value of a metric.
-
-{{< img src="product_analytics/journeys/funnel_analysis/funnel_query_value.png" alt="The query value visualization, configured to show the total number of unique conversted sessions over the past week." style="width:80%;" >}}
-
-### Top list
-
-The top list visualization identifies the top values from a facet based on a chosen measure.
-
-{{< img src="product_analytics/journeys/funnel_analysis/funnel_top_list.png" alt="The top list visualization, configured to show the top four conversion sources by continent." style="width:80%;" >}}
-
-## View conversion drivers
-
-To gain more context about user conversions and dropoffs, click on a funnel step to access conversion analysis.
-
-<div class="alert alert-info">Conversion analysis is in Preview.</div>
-
-View conversion drivers, user journeys, available user replays for conversions and dropoffs, and user details.
-
-{{< img src="product_analytics/journeys/funnel_analysis/funnel_analysis_side_panel.png" alt="The side panel view after clicking a funnel step, showing conversion drivers, available replays, and converted users." style="width:100%;" >}}
-
-## Share a funnel
-
-Funnels can be shared with your teams on [dashboards][3] to analyze conversion alongside other telemetry metrics, or in a [Notebook][4] to be used for reporting.
-
-You can share the entire visualization or individual widgets.
-
-- Share the entire visualization to Notebooks and dashboards:
-
-  {{< img src="product_analytics/journeys/funnel_analysis/funnels_share_export.png" alt="The expanded visualization Share option, showing the additional option to Export to PNG " style="width:100%;" >}}
-
-- Share individual widgets from a dashboard:
-
-  {{< img src="product_analytics/journeys/funnel_analysis/pana_funnel_share_dashboard.png" alt="Share a widget by clicking the export icon in the upper-right of the widget" style="width:100%;" >}}
-
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
-
-[1]: https://app.datadoghq.com/product-analytics/
-[2]: https://app.datadoghq.com/product-analytics/user-journey/funnel
-[3]: /product_analytics/dashboards/
-[4]: /notebooks/

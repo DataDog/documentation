@@ -4,13 +4,13 @@ aliases:
 - /fr/incident_response/case_management/troubleshooting/
 title: Dépannage
 ---
-## Vue d'ensemble {#overview}
+## Présentation {#overview}
 
 Ce guide est conçu pour vous aider à résoudre les problèmes liés aux intégrations tierces dans Work Management. Si vous continuez à rencontrer des difficultés, contactez le [support Datadog][1] pour obtenir de l'aide.
 
 ## Jira {#jira}
 
-Les types de tickets Jira avec des champs personnalisés, les projets Jira privés et les instances Jira sur site ne sont pas pris en charge. Si vous rencontrez des problèmes avec la création automatique de tickets Jira lors de la synchronisation, consultez les sections suivantes :
+Les types de tickets Jira avec des champs personnalisés, les projets Jira privés et les instances Jira sur site ne sont pas pris en charge. Si vous rencontrez des problèmes avec la création automatique de tickets Jira lors de la synchronisation, consultez les sections suivantes :
 
 ### Configuration {#configuration}
 

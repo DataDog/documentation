@@ -1,0 +1,51 @@
+entries:
+  - change_type: modified
+    date: '2026-11-12'
+    link: https://github.com/DataDog/documentation/pull/41548
+    operations:
+      - BulkDeleteDatastoreItems
+      - BulkWriteDatastoreItems
+      - CreateDatastore
+      - DeleteDatastore
+      - DeleteDatastoreItem
+      - GetDatastore
+      - ListDatastoreItems
+      - UpdateDatastore
+      - UpdateDatastoreItem
+    title: Add AI Gateway route permissions and safe editing
+  - change_type: modified
+    date: '2026-11-20'
+    link: https://github.com/DataDog/documentation/pull/41900
+    operations:
+      - BulkDeleteDatastoreItems
+      - BulkWriteDatastoreItems
+      - CreateDatastore
+      - DeleteDatastore
+      - DeleteDatastoreItem
+      - GetDatastore
+      - ListDatastoreItems
+      - ListDatastores
+      - UpdateDatastore
+      - UpdateDatastoreItem
+    title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-07'
+    link: https://github.com/DataDog/documentation/pull/42501
+    operations:
+      - UpdateDatastoreItem
+    title: Allow implicit set keys in UpdateDatastoreItem item_changes
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - BulkDeleteDatastoreItems
+      - BulkWriteDatastoreItems
+      - CreateDatastore
+      - DeleteDatastore
+      - DeleteDatastoreItem
+      - GetDatastore
+      - ListDatastoreItems
+      - ListDatastores
+      - UpdateDatastore
+      - UpdateDatastoreItem
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas

@@ -1,0 +1,3 @@
+- Chaîne de connexion URI :
+    - L'URI qui contient les paramètres nécessaires pour se connecter à une base de données, tels que le moteur de base de données, le host, le port et les identifiants.
+    - La variable d'environnement par défaut est `DD_OP_SOURCE_DATABASE_CONNECTION_STRING`.

@@ -27,7 +27,7 @@ CI Visibility, or CI Pipeline Visibility, allows you to monitor the health of yo
 
 {{< img src="/getting_started/ci_visibility/pipelines_list.png" alt="A list view of your CI pipelines in Datadog CI Visibility" style="width:100%" >}}
 
-You can forward CI job logs and automatically correlate them with your pipelines in CI Visibility. Depending on the providers you are using, you can either enable job log collection on the [{{< ui >}}Settings{{< /ui >}} page][1] in CI Visibility or in your provider’s settings to integrate with Datadog.
+You can forward CI job logs and automatically correlate them with your pipelines in CI Visibility. Depending on the providers you are using, you can either enable job log collection in [{{< ui >}}CI/CD Optimization{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Repositories{{< /ui >}}][1] or in your provider’s settings to integrate with Datadog.
 
 You can also use the `datadog-ci` CLI to [trace commands][2] in your pipelines, as well as the [custom tags and measures commands][3] to add user-defined text and numerical tags in your pipeline traces.
 
@@ -117,9 +117,9 @@ Navigate to [{{< ui >}}Software Delivery{{< /ui >}} > {{< ui >}}CI Visibility{{<
 
 Use [facets][9] to customize the search query and identify changes in time spent on each level of your pipeline.
 
-Once you click into a pipeline, you can access individual pipeline executions listed in the {{< ui >}}Pipeline Executions{{< /ui >}} section. When you click on a pipeline execution, you can see a flame graph or a list of spans in the {{< ui >}}Trace{{< /ui >}} tab. 
+Once you click into a pipeline, you can access individual pipeline executions listed in the {{< ui >}}Pipeline Executions{{< /ui >}} section. When you click on a pipeline execution, you can see a flame chart or a list of spans in the {{< ui >}}Trace{{< /ui >}} tab. 
 
-{{< img src="/getting_started/ci_visibility/executions.png" alt="Pipeline execution results visualized as a flame graph for the Staging Build and Test pipeline" style="width:100%" >}}
+{{< img src="/getting_started/ci_visibility/executions.png" alt="Pipeline execution results visualized as a flame chart for the Staging Build and Test pipeline" style="width:100%" >}}
 
 You can identify bottlenecks in your pipeline and examine individual nodes ranked from the largest to smallest percentage of execution time. 
 
@@ -155,7 +155,7 @@ To set up a monitor that alerts on your CI pipeline when the average duration in
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: https://app.datadoghq.com/ci/settings
+[1]: https://app.datadoghq.com/ci/settings/ci-cd/repositories
 [2]: /continuous_integration/pipelines/custom_commands/
 [3]: /continuous_integration/pipelines/custom_tags_and_measures/
 [4]: /continuous_integration/pipelines/?tab=githubactions#terminology

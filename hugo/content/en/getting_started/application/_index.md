@@ -27,6 +27,8 @@ further_reading:
 
 This page provides a high-level overview of capabilities available on the [Datadog site][1].
 
+For the browser versions that the Datadog web app supports, see [Supported Browsers][24].
+
 <div class="alert alert-info">
   The Datadog site navigation varies based on the width of your browser. You can have up to three types of navigation. To change the navigation type, adjust your browser width.
   <br><br>
@@ -161,7 +163,7 @@ Navigate to the [{{< ui >}}Monitors List{{< /ui >}}][23] in the app to get start
 [9]: /tracing/
 [10]: https://app.datadoghq.com/apm/home
 [11]: /real_user_monitoring/
-[12]: /session_replay/browser/
+[12]: /session_replay/
 [13]: https://app.datadoghq.com/rum/sessions
 [14]: /synthetics/
 [15]: https://app.datadoghq.com/synthetics/tests
@@ -173,3 +175,4 @@ Navigate to the [{{< ui >}}Monitors List{{< /ui >}}][23] in the app to get start
 [21]: https://app.datadoghq.com/dashboard/lists
 [22]: /monitors/
 [23]: https://app.datadoghq.com/monitors/manage
+[24]: /getting_started/application/supported_browsers/

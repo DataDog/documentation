@@ -1,156 +1,91 @@
 ---
 further_reading:
-- link: /agent/docker/?tab=windows
+- link: /containers/docker/?tab=windows
   tag: Documentación
   text: Docker Agent
-- link: /agent/kubernetes/
+- link: /containers/kubernetes/
   tag: Documentación
   text: Kubernetes Agent
 - link: /agent/troubleshooting/
   tag: Documentación
-  text: Solucionar problemas del Agent
-title: Problemas de los contenedores de Windows
+  text: Agent Troubleshooting
+- link: /containers/guide/kubernetes-windows-deployments
+  tag: Documentación
+  text: Instale el Datadog Agent en Kubernetes con nodos de Windows
+title: Problemas de Containers de Windows
 ---
+Esta página describe los problemas conocidos y abiertos para la supervisión de aplicaciones de Windows en contenedores. Para la configuración inicial en clústeres de Kubernetes con nodos mixtos, consulte [Instale el Datadog Agent en Kubernetes con nodos de Windows][1].
 
-En esta página se describen los problemas detectados y no resueltos de monitorización de aplicaciones contenerizadas de Windows.
+## Problemas comunes {#common-issues}
 
-## Problemas frecuentes
+Containerized Windows Applications Monitoring requires Datadog Agent 7.19+.
 
-La monitorización de aplicaciones contenedorizadas de Windows requiere el Datadog Agent v7.19 o posterior.
-
-Las versiones de sistemas operativos compatibles son:
-- Windows Server 2019 (LTSC /1809)
+Las versiones de SO compatibles son:
+- Windows Server 2019 (LTSC / 1809)
 - Windows Server 2019 1909 (hasta el Agent 7.39, ya no es compatible con Microsoft)
 - Windows Server 2019 2004 o 20H1 (hasta el Agent 7.39, ya no es compatible con Microsoft)
 - Windows Server 2019 20H2 (Agent 7.33 a 7.39, ya no es compatible con Microsoft)
-- Windows Server 2022 LTSC (Agent v7.34 o posterior)
+- Windows Server 2022 LTSC (Agent >=7.34)
 
-El modo de aislamiento Hyper-V no es compatible.
+El modo de aislamiento de Hyper-V no es compatible.
 
-Las métricas de host para disco, E/S y red están deshabilitadas. No son compatibles con Windows Server, por lo que los checks del Agent están deshabilitados de forma predeterminada.
+Las métricas del servidor para disco, E/S y red están deshabilitadas. No son compatibles con Windows Server, por lo que las Agent Checks están deshabilitadas de forma predeterminada.
 
-## Problemas con Docker
+## Problemas de Docker {#docker-issues}
 
-Los Live Processes no aparecen en los contenedores (excepto el Datadog Agent).
+Live processes do not appear in containers (except for the Datadog Agent).
 
-## Problemas con Kubernetes
+## Problemas de Kubernetes {#kubernetes-issues}
 
-Los Live Processes no aparecen en los contenedores (excepto el Datadog Agent).
+Live processes do not appear in containers (except for the Datadog Agent).
 
-### Clústeres mixtos (Linux + Windows)
+### Clústeres mixtos (Linux + Windows) {#mixed-clusters-linux-windows}
 
-El método recomendado para desplegar el Datadog Agent en un clúster mixto es realizar dos instalaciones del Helm chart con diferentes `targetSystem`.
+Para conocer la forma recomendada de implementar el Datadog Agent en clústeres con nodos mixtos, consulte [Instale el Datadog Agent en Kubernetes con nodos de Windows][1]. Esta configuración implementa un Deployment de Cluster Agent para el monitoreo a nivel de clúster y dos DaemonSets: uno para nodos de Linux y otro para nodos de Windows. Cada pod del Agent monitorea su propio nodo. Los DaemonSets utilizan las reglas `nodeSelector` y `nodeAffinity` para programar pods en los nodos correctos.
 
-El Datadog Agent utiliza un `nodeSelector` para seleccionar automáticamente nodos Linux o Windows basados en `targetSystem`.
+Si sus nodos no tienen las etiquetas predeterminadas `kubernetes.io/os: linux` y `kubernetes.io/os: windows`, la configuración predeterminada del DaemonSet fallará. Agregue la etiqueta correspondiente a cada nodo.
 
-Sin embargo, este no es el caso de las métricas de Kube State (que se instala por defecto), lo que lleva a situaciones en las que las métricas de Kube State no se pueden programar en los nodos de Windows.
+### Opciones de configuración limitadas para implementaciones en Windows {#limited-configuration-options-for-windows-deployments}
 
-Para evitar este problema existen tres posibilidades:
+<div class="alert alert-info">Implementar el Agent en nodos de Windows con el <code>DatadogAgent</code> recurso por sí solo no es compatible.</div>
 
-* Usar la función taint en tus nodos Windows. En Windows, el Agent siempre permite el taint `node.kubernetes.io/os=windows:NoSchedule`.
-* Definir el selector de nodo Kube State Metrics a través del Helm chart `values.yaml` de Datadog:
+Algunas funciones no están disponibles en los nodos de Kubernetes con Windows. Para ver la lista, consulte [Opciones de configuración limitadas para implementaciones en Windows][2].
 
-   ```
-   kube-state-metrics:
-     nodeSelector:
-       beta.kubernetes.io/os: linux // Kubernetes < 1.14
-       kubernetes.io/os: linux // Kubernetes >= 1.14
-   ```
+### Métricas limitadas para implementaciones de Windows {#limited-metrics-for-windows-deployments}
 
-* Desplegar Kube State Metrics por tu cuenta de forma independiente estableciendo `datadog.kubeStateMetricsEnabled` como `false`.
+Debido a las limitaciones de la plataforma, los pods del Agent en nodos de Windows reportan un subconjunto de las métricas estándar. Para ver la lista, consulte [Datos recopilados][3].
 
-**Nota**: Cuando se utilizan dos instalaciones de Datadog (una con `targetSystem: linux`, otra con `targetSystem: windows`), es necesario verificar que la segunda tiene `datadog.kubeStateMetricsEnabled` definido como `false` para evitar que se desplieguen dos instancias de Kube State Metrics.
+### HostPort para APM o DogStatsD {#hostport-for-apm-or-dogstatsd}
 
-Algunas métricas no están disponibles para los despliegues de Windows. Consulta [métricas disponibles](#limited-metrics-for-windows-deployments).
+`HostPort` es parcialmente compatible con Kubernetes, dependiendo de la versión del sistema operativo subyacente y del complemento CNI.
+Los requisitos para que `HostPort` funcione son los siguientes:
 
-#### Clústeres mixtos con el Datadog Cluster Agent
+* La versión de Windows Server debe ser >= 1909
+* El complemento CNI debe admitir la capacidad `portMappings`
 
-Con Cluster Agent v1.18 y posteriores, el Datadog Cluster Agent admite una configuración con clústeres mixtos.
+Los siguientes complementos de CNI admiten esta capacidad:
 
-Para configurar la comunicación entre los Agents desplegados en nodos Windows y el Cluster Agent, utiliza el siguiente archivo `values.yaml`.
+* Complemento `win-bridge` oficial (versión >= 0.8.6) - utilizado por GKE
+* Complemento de Azure CNI - utilizado por AKS
+Complemento * `vpc-bridge` (Kubernetes 1.27.1 y versiones posteriores) - utilizado por EKS
 
-```yaml
-targetSystem: windows
-existingClusterAgent:
-  join: true
-  serviceName: "<EXISTING_DCA_SERVICE_NAME>" # from the first Datadog Helm chart
-  tokenSecretName: "<EXISTING_DCA_SECRET_NAME>" # from the first Datadog Helm chart
+Si su configuración no cumple con estos requisitos, APM y DogStatsD solo funcionarán cuando la red pod-to-pod esté configurada entre el Tracer y el Agent. Para configurar la red de pod a pod, utilice [Comunicación basada en servicios de Kubernetes][4].
 
-# Disable datadogMetrics deployment since it should have been already deployed with the first chart.
-datadog-crds:
-  crds:
-    datadogMetrics: false
-# Disable kube-state-metrics deployment
-datadog:
-  kubeStateMetricsEnabled: false
-```
+### Kubelet check {#kubelet-check}
 
-#### Opciones de configuración limitadas para las implementaciones de Windows
-
-Algunas opciones de configuración no están disponibles en Windows. A continuación se muestra una lista de opciones **no compatibles**:
-
-| Parámetro                      | Motivo |
-| --- | ----------- |
-| `datadog.dogstatsd.useHostPID` |  El PID del host no es compatible con los contenedores de Windows |
-| `datadog.dogstatsd.useSocketVolume` | Los sockets del Unix no son compatibles con Windows |
-| `datadog.dogstatsd.socketPath` |  Los sockets del Unix no son compatibles con Windows |
-| `datadog.processAgent.processCollection` |  No es posible acceder a los procesos del host/otros contenedores |
-| `datadog.systemProbe.seccomp` | System probe no está disponible para Windows |
-| `datadog.systemProbe.seccompRoot` | System probe no está disponible para Windows |
-| `datadog.systemProbe.debugPort` | System probe no está disponible para Windows |
-| `datadog.systemProbe.enableConntrack` | System probe no está disponible para Windows |
-| `datadog.systemProbe.bpfDebug` |  System probe no está disponible para Windows |
-| `datadog.systemProbe.apparmor` |  System probe no está disponible para Windows |
-| `agents.useHostNetwork` | La red del host no es compatible con los contenedores de Windows |
-
-### HostPort para el APM o DogStatsD
-
-`HostPort` es compatible parcialmente con Kubernetes, dependiendo de la versión del sistema operativo subyacente y del plugin CNI.
-Los requisitos para que funcione `HostPort` son los siguientes:
-
-* Se requiere la versión de Windows Server 1909 o posterior
-* El plugin CNI debe ser compatible con la función `portMappings`
-
-Actualmente, al menos dos plugins CNI admiten esta función:
-
-* Plugin oficial `win-bridge` (versión 0.8.6 y posteriores), utilizado por GKE
-* Plugin CNI de Azure, utilizado por AKS
-
-Si tu configuración no cumple estos requisitos, APM y DogStatsD solo funcionarán cuando esté configurada la red pod-to-pod entre el Tracer y el Agent.
-
-### Check de Kubelet
-
-Según la versión de Kubernetes, es posible que algunas métricas de Kubelet no estén disponibles (o que el check de Kubelet agote el tiempo de espera).
-Para una experiencia óptima, utiliza cualquiera de las siguientes opciones con el Datadog Agent v7.19.2+:
+Depending on your Kubernetes version, some Kubelet metrics might not be available (or that the Kubelet check times out).
+Para una experiencia óptima, utilice cualquiera de los siguientes con Datadog Agent v7.19.2+:
 
 * Kubelet v1.16.13+ (v1.16.11+ en GKE)
 * Kubelet v1.17.9+ (v1.17.6+ en GKE)
 * Kubelet v1.18.6+
 * Kubelet v1.19+
 
-### Métricas limitadas para despliegues de Windows 
+## Lecturas adicionales {#further-reading}
 
-Las siguientes métricas de `kubernetes.*` están disponibles para los contenedores de Windows:
+{{< partial name="whats-next/whats-next.html" >}}
 
-* `kubernetes.cpu.usage.total`
-* `kubernetes.containers.restarts`
-* `kubernetes.containers.running`
-* `kubernetes.cpu.capacity`
-* `kubernetes.ephemeral_storage.usage`
-* `kubernetes.kubelet.container.log_filesystem.used_bytes`
-* `kubernetes.kubelet.network_plugin.latency.count`
-* `kubernetes.kubelet.network_plugin.latency.quantile`
-* `kubernetes.kubelet.network_plugin.latency.sum`
-* `kubernetes.kubelet.runtime.errors`
-* `kubernetes.kubelet.runtime.operations`
-* `kubernetes.memory.capacity`
-* `kubernetes.pods.running`
-* `kubernetes.rest.client.latency.count`
-* `kubernetes.rest.client.latency.sum`
-* `kubernetes.rest.client.requests`
-* `kubernetes.network.tx_bytes`
-* `kubernetes.network.rx_bytes`
-* `kubernetes.cpu.usage.total`
-* `kubernetes.memory.working_set`
-* `kubernetes.filesystem.usage`
-* `kubernetes.filesystem.usage_pct`
+[1]: /es/containers/guide/kubernetes-windows-deployments
+[2]: /es/containers/guide/kubernetes-windows-deployments#limited-configuration-options-for-windows-deployments
+[3]: /es/containers/guide/kubernetes-windows-deployments#data-collected
+[4]: /es/tracing/guide/setting_up_apm_with_kubernetes_service

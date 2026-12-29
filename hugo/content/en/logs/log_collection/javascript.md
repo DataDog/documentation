@@ -22,6 +22,7 @@ With the browser logs SDK, you can send logs directly to Datadog from web browse
 
 - **Independent of the RUM SDK**: The Browser Logs SDK can be used without the RUM SDK.
 - **Worker environments**: The Browser Logs SDK works in Worker and Service Worker environments using the same setup methods. However, logs sent from Worker environments do not automatically include session information.
+- **WebAssembly errors**: To symbolicate WASM frames in browser logs, [configure the Browser SDK WASM plugin](#webassembly-errors) and [upload the module's debug symbols][14].
 
 ## Setup
 
@@ -493,6 +494,35 @@ The results are the same when using NPM, CDN async, or CDN sync:
 }
 ```
 
+#### WebAssembly errors
+
+To symbolicate WebAssembly (WASM) stack frames, install the Browser SDK WASM plugin. Use the same version for the plugin and the Browser Logs SDK:
+
+```shell
+npm install --save-exact \
+  @datadog/browser-logs@<VERSION> \
+  @datadog/browser-plugin-wasm@<VERSION>
+```
+
+Register the plugin when you initialize Browser Logs:
+
+```javascript
+import { datadogLogs } from '@datadog/browser-logs';
+import { makeWasmPlugin } from '@datadog/browser-plugin-wasm';
+
+datadogLogs.init({
+  // ...
+  forwardErrorsToLogs: true,
+  plugins: [makeWasmPlugin()],
+});
+```
+
+Initialize Browser Logs before loading any WASM modules. The plugin observes modules created with the browser's `WebAssembly` APIs and adds their URLs and build IDs to errors that contain WASM stack frames.
+
+Set `forwardErrorsToLogs` to `true` to forward unhandled WASM errors automatically. When logging a handled WASM error, pass its `Error` object as the third argument to `logger.error()`, as shown in [Error tracking](#error-tracking).
+
+Then, [upload WebAssembly symbols][14] to symbolicate the errors.
+
 ### Generic logger function
 
 The Datadog browser logs SDK adds shorthand functions (`.debug`, `.info`, `.warn`, `.error`) to the loggers for convenience. A generic logger function is also available, exposing the `status` parameter:
@@ -561,7 +591,7 @@ The potential `context` values are:
 | Value | Data Type | Use Case |
 |-------|---------|------------|
 | `isAborted` | Boolean | For network log events, this property tells you whether the failing request was aborted by the application, in which case you might not want to send this event because it may be intentionally aborted. |
-| `handlingStack` | String | A stack trace of where the log event was handled. This can be used to identify which [micro-frontend][9] the log was sent from. |
+| `handlingStack` | String | A stack trace of where the log event was handled. This can be used to identify which [micro-frontend][16] the log was sent from. |
 
 To redact email addresses from your web application URLs:
 
@@ -1154,6 +1184,32 @@ window.DD_LOGS && window.DD_LOGS.setContextProperty('referrer', document.referre
 {{% /tab %}}
 {{< /tabs >}}
 
+### Micro frontend attribution
+
+[Browser Logs SDK version 7.16.0][15] or later attributes logs to each micro frontend's `service` and `version`. Initialize the Logs SDK once in the shell application.
+
+Configure source code context in each micro frontend's Datadog build plugin. For example, install `@datadog/webpack-plugin` and add it to the webpack configuration:
+
+```javascript
+const { datadogWebpackPlugin } = require('@datadog/webpack-plugin');
+
+module.exports = {
+    plugins: [
+        datadogWebpackPlugin({
+            rum: {
+                enable: true,
+                sourceCodeContext: {
+                    service: 'checkout',
+                    version: '1.0.0',
+                },
+            },
+        }),
+    ],
+};
+```
+
+The RUM SDK is not required. Logs with a matching bundle use its service and version; other logs keep the shell defaults.
+
 ### Filter by status
 
 After the Datadog browser logs SDK is initialized, the minimal log level for your logger is set with the API:
@@ -1363,5 +1419,8 @@ window.DD_LOGS && window.DD_LOGS.getInternalContext() // { session_id: "xxxx-xxx
 [7]: /logs/explorer/
 [8]: <https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error>
 [9]: https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage
-[11]: /real_user_monitoring/browser/advanced_configuration/?tab=npm#enrich-and-control-rum-data
-[12]: /real_user_monitoring/browser/advanced_configuration/?tab=npm#discard-a-rum-event
+[11]: /real_user_monitoring/enrich_rum_data/modify_or_drop_rum_events/?platform=browser#modify-rum-events
+[12]: /real_user_monitoring/enrich_rum_data/modify_or_drop_rum_events/?platform=browser#drop-rum-events
+[14]: /real_user_monitoring/guide/upload-webassembly-symbols/
+[15]: https://github.com/DataDog/browser-sdk/releases/tag/v7.16.0
+[16]: /logs/log_collection/javascript/#micro-frontend-attribution

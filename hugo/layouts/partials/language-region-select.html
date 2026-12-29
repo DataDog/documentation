@@ -8,7 +8,7 @@
         <div class="chevron chevron-up d-none"></div>
       </button>
       <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-        <!--  dropdown-item hrefs are updated asynchronously in async-loading.js -->
+        <!-- async-loading.js replaces this list with the new page's on side-nav navigation -->
         <a class="dropdown-item" href="{{ .Permalink }}?lang_pref={{ .Language.Lang }}" {{ if ne .Language.Lang "en" }} data-lang="{{ .Language.Lang }}"{{end}}>{{ .Language.LanguageName }}</a>
 
         <!-- Manually adding English option to non-English sites -->
@@ -36,8 +36,8 @@
         <div class="chevron chevron-up d-none"></div>
       </button>
       <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-        {{ range sort .Site.Params.allowedRegions ".weight" "asc" }}
-          <a class="dropdown-item" data-value="{{ .value }}">{{ .name }}</a>
+        {{ range sort site.Data.regions.regions ".weight" "asc" }}
+          <a class="dropdown-item" data-value="{{ .key }}">{{ .label }}</a>
         {{ end }}
       </div>
     </div>

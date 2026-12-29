@@ -42,7 +42,7 @@ If you haven't already, install the [Datadog-Azure integration][5] to collect me
    Datadog recommends pinning the package versions and regularly upgrading to the latest versions of both `@datadog/serverless-compat` and `dd-trace` to ensure you have access to enhancements and bug fixes.
 
 2. **Start the Datadog Serverless Compatibility Layer and initialize the Datadog Node.js SDK**.
-   
+
    Use the `--require` option to load and initialize the Serverless Compatibility Layer and the Datadog Node.js SDK in one step. Node options in Azure Functions can be configured with the environment variable `languageWorkers__node__arguments`.
 
    ```
@@ -206,6 +206,72 @@ If you haven't already, install the [Datadog-Azure integration][5] to collect me
    | `DD_SERVICE` | How you want to tag your service for [Unified Service Tagging][7].  |
    | `DD_VERSION` | How you want to tag your version for [Unified Service Tagging][7]. |
 
+## Durable functions
+
+To enable durable function instrumentation, add the following settings to your `host.json` file:
+
+<!-- vale off -->
+{{< programming-lang-wrapper langs="nodejs,python,java,dotnet" >}}
+{{< programming-lang lang="nodejs" >}}
+```json
+{
+  "extensions": {
+    "durableTask": {
+      "tracing": {
+        "distributedTracingEnabled": true,
+        "version": "V2"
+      }
+    }
+  }
+}
+```
+{{< /programming-lang >}}
+{{< programming-lang lang="python" >}}
+```json
+{
+  "extensions": {
+    "durableTask": {
+      "tracing": {
+        "distributedTracingEnabled": true,
+        "version": "V2"
+      }
+    }
+  }
+}
+```
+{{< /programming-lang >}}
+{{< programming-lang lang="java" >}}
+```json
+{
+  "telemetryMode": "OpenTelemetry",
+  "extensions": {
+    "durableTask": {
+      "tracing": {
+        "distributedTracingEnabled": true,
+        "version": "V2"
+      }
+    }
+  }
+}
+```
+{{< /programming-lang >}}
+{{< programming-lang lang="dotnet" >}}
+```json
+{
+  "extensions": {
+    "durableTask": {
+      "tracing": {
+        "distributedTracingEnabled": true,
+        "version": "V2"
+      }
+    }
+  }
+}
+```
+{{< /programming-lang >}}
+{{< /programming-lang-wrapper >}}
+<!-- vale on -->
+
 ## What's next?
 
 - You can view your Azure Functions traces in [{{< ui >}}Trace Explorer{{< /ui >}}][3]. Search for the service name you set in the `DD_SERVICE` environment variable to see your traces.
@@ -218,6 +284,22 @@ Datadog's Continuous Profiler is available in preview for Python and Node.js on 
 </div>
 
 To enable the [Continuous Profiler][10], set the environment variable `DD_PROFILING_ENABLED=true`.
+
+## Shared application plans on Windows
+
+Azure's Elastic Premium and Dedicated (App Service) plans run Windows function apps on shared instances. This can cause competition for trace and metric communication ports. Datadog uses Windows named pipes to work around this issue. Named pipes require these versions or later:
+
+- .NET: `Datadog.AzureFunctions` 3.44.0
+- Java: `dd-serverless-compat-java-agent` 0.26.0 and `dd-java-agent` 1.69.0, plus `java-dogstatsd-client` 4.4.6 for custom metrics
+- Node.js: `@datadog/serverless-compat` 0.18.0
+
+Each function app gets its own generated pipe names by default. You can also set the pipe names, without the `\\.\pipe\` prefix, with Datadog environment variables. Windows limits the full pipe name, including the prefix, to 256 characters.
+
+`DD_APM_WINDOWS_PIPE_NAME`
+: Named pipe for traces. For .NET, set `DD_TRACE_PIPE_NAME`, which configures both dd-trace-dotnet and the Serverless Compatibility Layer.
+
+`DD_DOGSTATSD_WINDOWS_PIPE_NAME`
+: Named pipe for custom metrics from .NET and Java.
 
 ## Troubleshooting
 

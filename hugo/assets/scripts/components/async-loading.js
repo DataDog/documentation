@@ -10,9 +10,18 @@ import {updateMainContentAnchors, reloadWistiaVidScripts, gtag, getCookieByName 
 import configDocs from '../config/config-docs';
 import { redirectCodeLang, addCodeTabEventListeners, addCodeBlockVisibilityToggleEventListeners, activateCodeLangNav, toggleMultiCodeLangNav } from './code-languages'; // eslint-disable-line import/no-cycle
 import { loadInstantSearch } from './instantsearch';
+import { getPathElement } from '../datadog-docs'; // eslint-disable-line import/no-cycle
+import { isDifferentPage } from '../helpers/history';
 
 const { env } = document.documentElement.dataset;
 const { gaTag } = configDocs[env];
+
+// pathname of the page in #mainContent, so the popstate handler can tell when Back or Forward changes pages
+let loadedPath = window.location.pathname;
+
+function getLoadedPath() {
+    return loadedPath;
+}
 
 function loadPage(newUrl) {
     // scroll to top of page on new page load
@@ -27,6 +36,7 @@ function loadPage(newUrl) {
     }
 
     const pathName = new URL(newUrl).pathname;
+    loadedPath = pathName;
     const commitRef = document.documentElement.dataset.commitRef
     const commitRefLen = commitRef.length ? (commitRef.length + 1) : 0
 
@@ -41,8 +51,11 @@ function loadPage(newUrl) {
         const httpRequest = new XMLHttpRequest();
         httpRequest.onreadystatechange = function () {
             // cancel httprequest if hash is changed to prevent page replacing
-            window.addEventListener('hashchange', function () {
-                httpRequest.abort();
+            // Back or Forward to a different page that has a hash also fires hashchange, so only cancel on same-page changes
+            window.addEventListener('hashchange', function (event) {
+                if (!isDifferentPage(new URL(event.oldURL).pathname, event.newURL)) {
+                    httpRequest.abort();
+                }
             });
 
             if (httpRequest.readyState !== XMLHttpRequest.DONE) {
@@ -170,15 +183,40 @@ function loadPage(newUrl) {
             // check if loaded page has inline JS. if so, we want to return as script will not execute
             const hasScript = newContent.getElementsByTagName('script').length;
 
+            // The footer language links point at the current page, so they come from the new page.
+            // Moving to or from a footer without them (module footer_slim, disable_footer) needs a
+            // full page load.
+            const currentFooterLangLinks = document.querySelector('.js-footer-lang-links');
+            const newFooterLangLinks = newDocument.querySelector('.js-footer-lang-links');
+            const footerChanges = !currentFooterLangLinks !== !newFooterLangLinks;
+
             // if there is error finding the element, reload page at requested url
-            if (mainContent.parentElement && !hasScript) {
+            if (mainContent.parentElement && !hasScript && !footerChanges) {
                 mainContent.parentElement.replaceChild(newContent, mainContent);
                 mainContent = newContent;
 
                 // update mainContent-wrapper classes
                 mainContentWrapper.className = `${newmainContentWrapper.classList}`;
+
+                // left-nav.html renders scoped to the page's section, so it must be resynced on
+                // every pjax nav or the old section's items would linger. innerHTML swap (not node
+                // replacement) preserves the click listener bound to this container in datadog-docs.js.
+                const currentLeftNav = document.querySelector('.sidenav-nav-js-load');
+                const newLeftNav = newDocument.querySelector('.sidenav-nav-js-load');
+
+                if (currentLeftNav && newLeftNav) {
+                    currentLeftNav.innerHTML = newLeftNav.innerHTML;
+                    getPathElement();
+                }
+
+                // innerHTML swap keeps the Alpine directives on the popup element itself.
+                if (currentFooterLangLinks && newFooterLangLinks) {
+                    currentFooterLangLinks.innerHTML = newFooterLangLinks.innerHTML;
+                }
             } else {
                 window.location.href = newUrl;
+                // Navigation is async: without this, the pageview calls below fire before the reload.
+                return;
             }
 
             const wistiaVid = document.querySelector(
@@ -229,20 +267,13 @@ function loadPage(newUrl) {
                 }
             }
 
-            // Clean window pathname in order to update language dropdown items href
-            const nonEnPage = document.documentElement.lang !== 'en-US' // check if page is not in english
+            // The sidebar language list differs per page (missing translations are not listed).
+            const currentLangMenu = document.querySelector('.language-select-container .dropdown-menu');
+            const newLangMenu = newDocument.querySelector('.language-select-container .dropdown-menu');
 
-            const noCommitRefPathName = pathName.slice(commitRefLen) // adjust pathname to remove commit ref if in preview env
-            const noCommitRefNoLangPathName = nonEnPage ? noCommitRefPathName.slice(3) : noCommitRefPathName // adjust pathname to remove language if not in english e.g. /ja/agent -> /agent
-
-            document.querySelectorAll('.language-select-container .dropdown-menu > a.dropdown-item').forEach((ddItem) => {
-                // Updates langauge dropdown item hrefs on asynchronous page loads
-                const noFtBranchddItemPathName = ddItem.pathname.slice(commitRefLen) // adjust dd item pathname to remove commit ref if in preview env
-                const noFtBranchNoLangddItemPathName = ddItem.dataset.lang ? noFtBranchddItemPathName.slice(3) : noFtBranchddItemPathName // adjust dd item pathname to remove language if not in english e.g. /ja/agent -> /agent
-
-                const updatedURL = ddItem.href.replace(noFtBranchNoLangddItemPathName, noCommitRefNoLangPathName)
-                ddItem.setAttribute('href', updatedURL)
-            })
+            if (currentLangMenu && newLangMenu) {
+                currentLangMenu.innerHTML = newLangMenu.innerHTML;
+            }
 
             // sets query params if code tabs are present
             initCodeTabs();
@@ -290,6 +321,6 @@ function loadPage(newUrl) {
     }
 }
 
-export {loadPage};
+export {loadPage, getLoadedPath};
 
 

@@ -30,11 +30,12 @@ Make sure you have a [Datadog API Key][6] and are using a programming language [
 
 ### Dockerfile
 
-Datadog publishes new releases of the serverless-init container image to Docker Hub, Google's gcr.io, and AWS's ECR:
+Datadog publishes new releases of the serverless-init container image to the Azure Container Registry (ACR). Use ACR for Azure workloads. Docker Hub is available as a fallback:
 
-| dockerhub.io | gcr.io | public.ecr.aws |
-| ---- | ---- | ---- |
-| datadog/serverless-init | gcr.io/datadoghq/serverless-init | public.ecr.aws/datadog/serverless-init |
+| Registry | Image |
+| ---- | ---- |
+| Azure Container Registry (recommended) | `datadoghq.azurecr.io/serverless-init` |
+| Docker Hub (fallback) | `datadog/serverless-init` |
 
 Images are tagged based on semantic versioning, with each new version receiving three relevant tags:
 
@@ -103,7 +104,7 @@ Once the deployment is completed, your metrics and traces are sent to Datadog. I
 
 - **Logs:** If you use the [Azure integration][1], your logs are already being collected. Alternatively, you can set the `DD_LOGS_ENABLED` environment variable to `true` to capture application logs through the serverless instrumentation directly.
 
-- **Custom Metrics:** You can submit custom metrics using a [DogStatsD client][3]. For monitoring Cloud Run and other serverless applications, use [distribution][8] metrics. Distributions provide `avg`, `sum`, `max`, `min`, and `count` aggregations by default. On the {{< ui >}}Metric Summary{{< /ui >}} page, you can enable percentile aggregations (p50, p75, p90, p95, p99) and also manage tags. To monitor a distribution for a gauge metric type, use `avg` for both the [time and space aggregations][9]. To monitor a distribution for a count metric type, use `sum` for both the time and space aggregations.
+- **Custom Metrics:** You can submit custom metrics using a [DogStatsD client][3]. For monitoring Cloud Run and other serverless applications, use [distribution][8] metrics. Distributions provide `avg`, `sum`, `max`, `min`, and `count` aggregations by default. On the {{< ui >}}Metrics Catalog{{< /ui >}} page, you can enable percentile aggregations (p50, p75, p90, p95, p99) and also manage tags. To monitor a distribution for a gauge metric type, use `avg` for both the [time and space aggregations][9]. To monitor a distribution for a count metric type, use `sum` for both the time and space aggregations.
 
 - **Trace Sampling:**  To manage the APM traced request sampling rate for serverless applications, set the DD_TRACE_SAMPLE_RATE environment variable on the function to a value between 0.000 (no tracing of Container App requests) and 1.000 (trace all Container App requests).
 

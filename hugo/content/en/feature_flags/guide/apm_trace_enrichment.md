@@ -1,6 +1,6 @@
 ---
 title: Set Up APM Trace Enrichment for Feature Flags
-description: Automatically attach feature flag evaluation data to APM traces so you can inspect and filter traces by flag variant.
+description: Automatically attach feature flag evaluation data to APM traces so you can inspect traces by flag variant and use APM metrics in canary rollouts.
 further_reading:
 - link: "/feature_flags/server/"
   tag: "Documentation"
@@ -8,6 +8,9 @@ further_reading:
 - link: "/feature_flags/guide/server_flag_evaluation_metrics/"
   tag: "Guide"
   text: "Set Up Server-Side Flag Evaluation Metrics"
+- link: "/feature_flags/use_cases/progressive_rollouts/"
+  tag: "Documentation"
+  text: "Progressive Rollouts and Canaries"
 - link: "/tracing/trace_explorer/"
   tag: "Documentation"
   text: "Trace Explorer"
@@ -18,6 +21,7 @@ further_reading:
 APM trace enrichment automatically attaches feature flag evaluation data to your APM traces. When a feature flag is evaluated during a traced request, the SDK records which flags were evaluated and which variants were returned. This data is written to the root span and processed server-side so you can:
 
 - **Filter traces by flag variant** in [Trace Explorer][1] using `@feature_flags.<flag_key>:<variant>` facets.
+- **Use span duration, error rate, and numeric span attributes as guardrail metrics** for canary rollouts.
 - **Debug flag-related issues** by seeing which flags were active when an error occurred.
 
 <div class="alert alert-warning">APM trace enrichment is experimental and may change in a future release.</div>
@@ -26,9 +30,11 @@ APM trace enrichment is available in the following SDKs:
 
 | Language | Minimum version |
 | -------- | --------------- |
-| Go       | 2.8.0           |
-| Java     | 1.64.1          |
-| Node.js  | 5.105.0         |
+| Go       | 2.12.0          |
+| Java     | 1.69.0          |
+| Node.js  | 6.24.0          |
+
+Use this optional setup after flags evaluate successfully. Keep the application's flag configuration source when adding tracing or enrichment.
 
 ## Prerequisites
 
@@ -36,6 +42,7 @@ Before setting up APM trace enrichment, confirm the following:
 
 - Server-side feature flags are already configured and flags are evaluating in your application.
 - [APM tracing][3] is enabled and traces are flowing to Datadog.
+- For Java, `dd-java-agent` 1.69.0 or later is loaded with `-javaagent`. See [Java tracing setup][5].
 
 ## How APM trace enrichment works
 
@@ -56,7 +63,7 @@ Set the following environment variable to enable span enrichment:
 DD_EXPERIMENTAL_FLAGGING_PROVIDER_SPAN_ENRICHMENT_ENABLED=true
 {{< /code-block >}}
 
-The enrichment environment variable is supported by all supported server-side SDKs. No code changes are required. Enabling the variable activates the enrichment hook automatically when the Datadog OpenFeature provider initializes. Node.js additionally supports code-level configuration as shown in the language tabs below.
+For the SDKs listed above, this variable activates enrichment when the Datadog OpenFeature provider initializes. Node.js also supports code-level configuration as shown below.
 
 ### Language-specific configuration
 
@@ -100,12 +107,18 @@ func main() {
 {{% /tab %}}
 {{% tab "Java" %}}
 
-No additional code configuration is needed. The `DD_EXPERIMENTAL_FLAGGING_PROVIDER_SPAN_ENRICHMENT_ENABLED` environment variable enables span enrichment. Java also supports the system property `-Ddd.experimental.flagging.provider.span.enrichment.enabled=true` as an alternative.
+With Java APM tracing configured, set `DD_EXPERIMENTAL_FLAGGING_PROVIDER_SPAN_ENRICHMENT_ENABLED=true` and start the application with `dd-java-agent`:
+
+```bash
+java -javaagent:/path/to/dd-java-agent.jar -jar your-application.jar
+```
+
+Java also supports the system property `-Ddd.experimental.flagging.provider.span.enrichment.enabled=true` as an alternative to the enrichment environment variable.
 
 {{< code-block lang="java" filename="Main.java" >}}
 import dev.openfeature.sdk.OpenFeatureAPI;
 import dev.openfeature.sdk.Client;
-import datadog.trace.api.openfeature.Provider;
+import com.datadog.openfeature.Provider;
 
 OpenFeatureAPI api = OpenFeatureAPI.getInstance();
 api.setProviderAndWait(new Provider());
@@ -118,13 +131,14 @@ Client client = api.getClient("my-app");
 
 You can also enable span enrichment in code:
 
+Set only the enrichment option below. The deprecated outer `flaggingProvider.enabled` setting also selects Agent delivery when no source is explicit.
+
 {{< code-block lang="javascript" filename="app.js" >}}
 import tracer from 'dd-trace';
 
 tracer.init({
   experimental: {
     flaggingProvider: {
-      enabled: true,
       spanEnrichment: {
         enabled: true,
       },
@@ -186,6 +200,25 @@ Feature flag attributes on traces are available across Datadog:
 - **Notebooks**: Build an investigation notebook comparing performance across feature flag variants.
 - **Visualizations**: Use the Top List view in Trace Explorer to verify that rollout traffic distribution matches your targeting rules.
 
+## Use with canary rollouts
+
+<div class="alert alert-info">APM guardrail metrics for canary rollouts are in Preview. Contact your Datadog representative to request access.</div>
+
+APM trace enrichment is required to use APM metrics as guardrails for [canary rollouts][4]. Enrichment associates each retained trace with the feature flag allocation, variant, and subject used by the canary. Without this metadata, the canary cannot compare APM data between the control and treatment groups.
+
+Canary rollouts support the following APM guardrail metrics:
+
+- Mean span duration
+- Error rate
+- P90 span duration
+- Mean of a numeric span attribute
+
+Canary analysis uses retained traces that match the APM metric query. A low retained-trace volume can delay a decision until enough sampled subjects and events are available. To increase the random retained sample, configure temporary trace retention for the canary.
+
+{{< img src="feature_flags/apm_canaries/apm-canary-metric-monitored-with-retention.png" alt="Canary configuration with a P90 span duration guardrail, abort action, temporary APM trace retention, and a control variant." style="width:90%;" >}}
+
+For setup instructions, see [Progressive Rollouts and Canaries][4].
+
 ## Limits
 
 The SDK enforces the following per-span limits to bound payload size:
@@ -206,3 +239,5 @@ Evaluations beyond these limits are dropped for that span.
 [1]: /tracing/trace_explorer/
 [2]: /feature_flags/server/
 [3]: /tracing/
+[4]: /feature_flags/use_cases/progressive_rollouts/
+[5]: /tracing/trace_collection/dd_libraries/java/

@@ -7,8 +7,8 @@ further_reading:
   text: Flux de métriques - Amazon CloudWatch
 - link: https://www.datadoghq.com/blog/amazon-cloudwatch-metric-streams-datadog/
   tag: Blog
-  text: Recueillez des métriques Amazon CloudWatch à l'aide des flux de métriques.
-title: Flux de métriques AWS CloudWatch avec Amazon Data Firehose
+  text: Recueillez des métriques Amazon CloudWatch à l'aide des Metric Streams.
+title: AWS CloudWatch Metric Streams avec Amazon Data Firehose
 ---
 En utilisant Amazon CloudWatch Metric Streams et Amazon Data Firehose, vous pouvez obtenir les métriques CloudWatch dans Datadog avec une latence de seulement deux à trois minutes. Ceci est nettement plus rapide que l'approche d'interrogation par API par défaut de Datadog, qui fournit des métriques mises à jour toutes les 10 minutes. Vous pouvez en savoir plus sur l'approche d'interrogation par API dans la [documentation sur le délai des métriques Cloud][1].
 
@@ -18,20 +18,25 @@ En utilisant Amazon CloudWatch Metric Streams et Amazon Data Firehose, vous pouv
 
 1. Créez un flux de métriques CloudWatch dans chaque compte et région AWS pour lesquels vous souhaitez diffuser des métriques.
    - Spécifiez éventuellement un ensemble limité d'espaces de nommage ou de métriques à diffuser.
-2. Une fois le flux de métriques créé, Datadog commence immédiatement à recevoir les métriques diffusées et les affiche sur le site Datadog sans configuration supplémentaire nécessaire.
+2. Une fois le Metric Stream créé, Datadog commence immédiatement à recevoir les métriques diffusées et les affiche sur le site Datadog.
 
-<div class="alert alert-warning">Le filtrage par tag configuré dans la tuile d'intégration AWS <b>s'applique également</b> aux flux de métriques CloudWatch.</div>
+<div class="alert alert-warning">Les paramètres de la tuile d'intégration AWS affectent les CloudWatch Metric Streams :
+<ul>
+<li><b>La collecte de métriques</b> doit être activée pour le compte AWS. Si la collecte de métriques est désactivée, Datadog peut ne pas traiter correctement les métriques diffusées ou ne pas détecter les Metric Streams actifs pour ce compte.</li>
+<li>Le filtrage par tags configuré dans la tuile s'applique également aux métriques diffusées.</li>
+</ul>
+</div>
 
 ### Streaming de métriques par rapport à l'interrogation par API {#streaming-vs-polling}
 
-Les principales différences entre les flux de métriques CloudWatch et l'API sont les suivantes :
+Les principales différences entre les CloudWatch Metric Streams et l'API sont les suivantes :
 
-- **Métriques signalées avec un délai supérieur à deux heures** : l'interrogation par API continue de collecter des métriques comme `aws.s3.bucket_size_bytes` et `aws.billing.estimated_charges` après l'activation du streaming de métriques, car celles-ci ne peuvent pas être envoyées via CloudWatch Metric Stream.
+- **Métriques signalées avec un délai supérieur à deux heures** : l'interrogation par API continue de collecter des métriques comme `aws.s3.bucket_size_bytes` et `aws.billing.estimated_charges` après l'activation du streaming de métriques, car celles-ci ne peuvent pas être envoyées via CloudWatch Metric Stream.
 
-- **Métadonnées des métriques** : Datadog continue d'utiliser l'interrogation par API pour collecter des tags personnalisés et d'autres métadonnées pour vos métriques diffusées. Pour vous assurer de continuer à recevoir ces métriques, ne modifiez pas la configuration de l'intégration AWS.
+- **Métadonnées des métriques** : Datadog continue d'utiliser l'interrogation par API pour collecter des tags personnalisés et d'autres métadonnées pour vos métriques diffusées. Pour vous assurer de continuer à recevoir ces métriques, ne modifiez pas la configuration de l'intégration AWS.
 
 #### Passage de l'interrogation par API au streaming de métriques {#switching-from-api-polling-to-metric-streams}
-Si vous recevez déjà des métriques pour un espace de nommage CloudWatch donné via la méthode d'interrogation par API, Datadog le détecte automatiquement et arrête d'interroger les métriques pour cet espace de nommage une fois que vous commencez à les diffuser. Laissez vos paramètres de configuration sur la page d'intégration AWS inchangés ; Datadog continue d'utiliser l'interrogation par API pour collecter des tags personnalisés et d'autres métadonnées pour vos métriques diffusées.
+Si vous recevez déjà des métriques pour un espace de nommage CloudWatch donné via la méthode d'interrogation par API, Datadog le détecte automatiquement et arrête d'interroger les métriques pour cet espace de nommage une fois que vous commencez à les diffuser. Laissez vos paramètres de configuration sur la page d'intégration AWS inchangés ; Datadog continue d'utiliser l'interrogation par API pour collecter des tags personnalisés et d'autres métadonnées pour vos métriques diffusées.
 
 #### Retour du streaming de métriques à l'interrogation par API {#switching-back-from-metric-streams-to-api-polling}
 
@@ -39,16 +44,16 @@ Si vous décidez ultérieurement que vous ne souhaitez plus diffuser de métriqu
 
 #### Éviter les métriques en double pendant la migration {#avoiding-duplicate-metrics-during-migration}
 
-Lors du passage de l'interrogation par API aux flux de métriques, il existe une période de chevauchement où les deux méthodes de collecte peuvent envoyer des données pour les mêmes métriques. Cela peut entraîner un doublement des valeurs de métriques dans Datadog.
+Lors du passage de l'interrogation par API aux Metric Streams, il existe une période de chevauchement où les deux méthodes de collecte peuvent envoyer des données pour les mêmes métriques. Cela peut entraîner un doublement des valeurs de métriques dans Datadog.
 
 Pour minimiser la duplication :
-1. Activez les flux de métriques pour les espaces de noms et les régions souhaités.
+1. Activez les Metric Streams pour les espaces de noms et les régions souhaités.
 2. Attendez que Datadog détecte le flux et arrête l'interrogation pour ces espaces de noms. Cette détection peut prendre jusqu'à cinq minutes, mais en pratique, la période de chevauchement peut durer plus longtemps en fonction du timing des crawlers d'interrogation actifs.
-3. Vérifiez que la transition est terminée en consultant l'onglet **Collecte de métriques** sur la [page d'intégration AWS][5] pour les régions de flux activées.
+3. Vérifiez que la transition est terminée en consultant l'onglet **Metric Collection** sur la [page d'intégration AWS][5] pour les régions de flux activées.
 4. Ne modifiez pas votre configuration d'intégration AWS existante pendant la transition. Datadog continue d'utiliser l'interrogation par API pour collecter des tags personnalisés et des métadonnées pour les métriques diffusées.
 
 <div class="alert alert-info">
-Certaines métriques ne peuvent pas être envoyées via les flux de métriques CloudWatch, notamment <code>aws.s3.bucket_size_bytes</code> et <code>aws.billing.estimated_charges</code>Datadog continue de les collecter via l'interrogation par API, indépendamment de votre configuration de flux de métriques.
+Certaines métriques ne peuvent pas être envoyées via les CloudWatch Metric Streams, notamment <code>aws.s3.bucket_size_bytes</code> et <code>aws.billing.estimated_charges</code>Datadog continue de les collecter via l'interrogation par API, indépendamment de votre configuration de Metric Streams.
 </div>
 
 ### Facturation {#billing}
@@ -59,7 +64,7 @@ AWS facture en fonction du nombre de mises à jour de métriques sur le flux de 
 
 Les métriques EC2 ou Lambda du flux peuvent entraîner une augmentation du nombre d'appels Lambda et de hosts facturables (si ces hosts et fonctions ne sont pas déjà surveillés avec l'intégration AWS ou le Datadog Agent, dans le cas d'EC2).
 
-**Remarque** : vous pouvez créer des filtres dans CloudWatch pour ne diffuser que des métriques spécifiques. Consultez le [guide de l'utilisateur d'Amazon CloudWatch][7] pour plus d'informations.
+**Remarque** : vous pouvez créer des filtres dans CloudWatch pour ne diffuser que des métriques spécifiques. Consultez le [guide de l'utilisateur d'Amazon CloudWatch][7] pour plus d'informations.
 
 ## Configuration {#setup}
 
@@ -94,7 +99,7 @@ Datadog recommande d'utiliser CloudFormation, car c'est automatique et pratique 
 
 ### Résultats {#results}
 
-Une fois la pile créée avec succès, attendez cinq minutes que Datadog reconnaisse le changement. Pour valider l'achèvement, accédez à l'onglet **Collecte de métriques** sur la [page d'intégration AWS][1] de Datadog et vérifiez que les régions activées apparaissent pour le compte sélectionné.
+Une fois la pile créée avec succès, attendez cinq minutes que Datadog reconnaisse le changement. Pour valider l'achèvement, accédez à l'onglet **Metric Collection** sur la [page d'intégration AWS][1] de Datadog et vérifiez que les régions activées apparaissent pour le compte sélectionné.
 
 {{< img src="integrations/guide/aws-cloudwatch-metric-streams-with-kinesis-data-firehose/active-region.png" alt="La section CloudWatch Metric Streams de l'onglet Metric Collection de la page d'intégration AWS avec une région activée" responsive="true" style="width:60%;">}}
 
@@ -125,7 +130,7 @@ Une fois que vous avez constaté que la ressource Metric Stream a été créée 
 
 {{< img src="integrations/guide/aws-cloudwatch-metric-streams-with-kinesis-data-firehose/active-region.png" alt="La section CloudWatch Metric Streams de l'onglet Metric Collection de la page d'intégration AWS avec une région activée" responsive="true" style="width:60%;">}}
 
-**Remarque** : Si vous avez déjà activé l'interrogation des API CloudWatch, la transition vers la diffusion pourrait entraîner une brève période (jusqu'à cinq minutes) pendant laquelle les métriques spécifiques que vous diffusez sont comptabilisées deux fois dans Datadog. Cela est dû à la différence de timing entre le moment où les crawlers de Datadog s'exécutent et soumettent vos métriques CloudWatch, et le moment où Datadog reconnaît que vous avez commencé à diffuser ces métriques et désactive les crawlers.
+**Remarque** : Si vous avez déjà activé l'interrogation des API CloudWatch, la transition vers la diffusion pourrait entraîner une brève période (jusqu'à cinq minutes) pendant laquelle les métriques spécifiques que vous diffusez sont comptabilisées deux fois dans Datadog. Cela est dû à la différence de timing entre le moment où les crawlers de Datadog s'exécutent et soumettent vos métriques CloudWatch, et le moment où Datadog reconnaît que vous avez commencé à diffuser ces métriques et désactive les crawlers.
 
 [1]: https://console.aws.amazon.com/cloudwatch/home?region=us-east-1#metric-streams:streams/create
 [2]: https://app.datadoghq.com/organization-settings/api-keys
@@ -138,11 +143,11 @@ Une fois que vous avez constaté que la ressource Metric Stream a été créée 
 ### Diffusion de métriques inter-comptes{#cross-account-metric-streaming}
 Utilisez la diffusion de métriques inter-comptes pour inclure les métriques dans un seul flux de métriques couvrant plusieurs comptes AWS au sein d'une région AWS. Cela permet de réduire le nombre de flux nécessaires pour collecter des métriques vers une destination commune. Pour ce faire, [connectez vos comptes sources][4] à votre compte de surveillance et activez Cross-account streaming vers Datadog dans votre compte de surveillance AWS.
 
-Pour assurer le bon fonctionnement de la diffusion de métriques entre plusieurs comptes, votre compte de surveillance doit disposer des autorisations suivantes :
+Pour assurer le bon fonctionnement de la diffusion de métriques entre plusieurs comptes, votre compte de surveillance doit disposer des autorisations suivantes :
    * oam:ListSinks
    * oam:ListAttachedLinks
 
-**Remarque :** Pour collecter des tags personnalisés et d'autres métadonnées pour vos métriques diffusées, intégrez vos comptes sources à Datadog.
+**Remarque :** Pour collecter des tags personnalisés et d'autres métadonnées pour vos métriques diffusées, intégrez vos comptes sources à Datadog.
 
 ### Désactiver la diffusion de métriques{#disable-metric-streaming}
 
@@ -205,7 +210,7 @@ Si la livraison ne se rétablit pas, contactez le [support Datadog][15] et fourn
    - Heure approximative de l'arrêt de la livraison
    - Logs d'erreurs Firehose pertinents
 
-**Remarque** : Le redémarrage de la livraison affecte uniquement les nouveaux enregistrements et ne restaure pas les enregistrements ayant échoué pendant l'interruption. Les enregistrements écrits dans la sauvegarde S3 ne sont pas automatiquement ingérés dans Datadog.
+**Remarque** : Le redémarrage de la livraison affecte uniquement les nouveaux enregistrements et ne restaure pas les enregistrements ayant échoué pendant l'interruption. Les enregistrements écrits dans la sauvegarde S3 ne sont pas automatiquement ingérés dans Datadog.
 
 ## Pour aller plus loin {#further-reading}
  {{< partial name="whats-next/whats-next.html" >}}

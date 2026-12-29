@@ -14,6 +14,9 @@ further_reading:
 - link: "/feature_flags/"
   tag: "Documentation"
   text: "Feature Flags"
+- link: "https://www.datadoghq.com/blog/best-practices-for-scaling-ab-testing-with-experiment-protocols/"
+  tag: "Blog"
+  text: "Best practices for scaling A/B testing with experiment protocols"
 ---
 
 ## Overview
@@ -31,6 +34,9 @@ Datadog detects SRM with Pearson's chi-squared goodness-of-fit test. The test co
 We run the test at the more conservative α = 0.001 level because this test is not sequentially valid; the more conservative significance level helps us avoid false positives.
 
 Treat SRM as a blocker for interpreting results. It indicates that the experiment's effective randomization, exposure logging, or analysis population is biased. Until you find and fix the root cause, lift, confidence intervals, and global lift cannot support valid causal inference.
+
+{{< youtube id="5NYIojS0msM" title="Debug Sample Ratio Mismatches in Datadog Experiments with Bits AI" >}}
+<br/>
 
 ### Common causes
 
@@ -212,6 +218,6 @@ The SQL you define depends on how the experiment is randomized. For experiments 
 [4]: /experiments/concepts/subject_types/#product-analytics-and-rum-metrics
 [5]: /experiments/concepts/subject_types/#warehouse-metrics
 [6]: /source_code/
-[7]: /bits_ai/bits_chat/#web-application
+[7]: /bits_ai/bits_chat/usage/#web-application
 [8]: /experiments/plan_and_launch_experiments/#run-a-sample-size-calculation-optional
 [9]: /help/

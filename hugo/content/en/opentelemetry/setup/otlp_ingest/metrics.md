@@ -30,19 +30,17 @@ further_reading:
 
 ## Overview
 
-Datadog's OpenTelemetry Protocol (OTLP) metrics intake API endpoint allows you to send metrics directly to Datadog. With this feature, you don't need to run the [Datadog Agent][2] or [OpenTelemetry Collector + Datadog Exporter][1].
+Datadog's OpenTelemetry Protocol (OTLP) metrics intake API endpoint allows applications, managed platforms, and OpenTelemetry Collectors to send metrics to Datadog over OTLP HTTP.
 
-You might prefer this option if you're looking for a straightforward setup and want to send metrics directly to Datadog without using the Datadog Agent or OpenTelemetry Collector.
+Use the direct configuration on this page when you need to send metrics without the [Datadog Agent][2] or an OpenTelemetry Collector. For production Collector deployments, use [Set Up the OpenTelemetry Collector][1].
 
 This endpoint is particularly useful in the following scenarios:
 
-- **OpenTelemetry distributions without Datadog Exporter support**: Some OpenTelemetry distributions, such as the [AWS Distro for OpenTelemetry (ADOT)][8], have removed vendor-specific exporters in favor of a unified OTLP exporter. The OTLP metrics endpoint enables these distributions to send metrics directly to Datadog seamlessly.
+- **OpenTelemetry distributions that use OTLP exporters**: Some OpenTelemetry distributions, such as the [AWS Distro for OpenTelemetry (ADOT)][8], use a unified OTLP exporter. The OTLP metrics endpoint enables these distributions to send metrics to Datadog.
 
-- **Technical constraints using the Datadog Exporter or Agent**: Ideal for scenarios where installing additional software is impractical or restrictive, such as third-party managed services (for example, Vercel), applications on customer devices, or environments requiring streamlined, Agentless observability pipelines. The OTLP metrics endpoint enables direct OTLP metric ingestion in these scenarios.
+- **Technical constraints using an Agent or Collector**: Direct ingestion supports third-party managed services, applications on customer devices, and other environments where running additional software is impractical.
 
 <div class="alert alert-info">If you are sending metrics from a managed platform (Cloudflare, Vercel, Heroku, and others), see <a href="/opentelemetry/setup/otlp_ingest/managed_platforms/">Managed platforms</a> for the correct endpoint configuration.</div>
-
-<div class="alert alert-danger">Host metadata sent to this endpoint will not populate the <a href="/infrastructure/list/">Infrastructure Host List</a>.</div>
 
 ## Configuration
 
@@ -54,6 +52,8 @@ To export OTLP metrics data to the Datadog OTLP metrics intake endpoint:
    - Configure the required HTTP headers.
 1. (Optional) [Set the `dd-otel-metric-config` HTTP header](#optional-configure-the-metric-translator) to configure the metric translator behavior.
 
+<div class="alert alert-info">As of September 1, 2026, the OTLP metrics intake endpoint stores explicit bucket and exponential histograms natively, keeping their original buckets. Datadog computes percentiles from those buckets. The Metrics Catalog and Metrics Explorer show each histogram's type: Explicit Histogram or Exponential Histogram. Distribution queries on your histogram metrics work without changes. The endpoint ignores the <code>histograms</code> and <code>summaries</code> fields in the <a href="#optional-configure-the-metric-translator"><code>dd-otel-metric-config</code> header</a>.</div>
+
 ### Configure the exporter
 
 To send OTLP data to the Datadog OTLP metrics intake endpoint, use the OTLP HTTP exporter. For metrics, the exporter supports both HTTP Protobuf and HTTP JSON. HTTP Protobuf is recommended for better performance.
@@ -64,7 +64,7 @@ The process differs depending on whether you're using automatic or manual instru
 
 #### Ensure only delta metrics are sent
 
-The Datadog OTLP metrics intake endpoint accepts only **delta** metrics. If you attempt to send **cumulative** metrics (the default in most SDKs), you will receive an error. Make sure to configure your OpenTelemetry SDK or Collector to produce delta metrics.
+The Datadog OTLP metrics intake endpoint requires **delta** temporality for monotonic sums, histograms, and exponential histograms. These include metrics from Counter and Histogram instruments, which most SDKs export as **cumulative** by default. If you send them as cumulative, the endpoint returns a success response but drops them, so they don't appear in Datadog. The endpoint stores cumulative non-monotonic sums, such as UpDownCounter metrics, as gauges. Configure your OpenTelemetry SDK or Collector to export delta metrics.
 
 - For [supported languages][7], set the `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` environment variable to `delta`.
 - Otherwise, set the temporality preference in your code. For more information, read [Configure delta temporality in OpenTelemetry][5].
@@ -188,17 +188,20 @@ If set to `true`, adds the name and version of the instrumentation scope that cr
 
 `histograms.mode`
 : **Type**: String <br>
+**Deprecated**: Ignored as of September 1, 2026. Datadog stores histograms natively regardless of this setting. <br>
 Mode for exporting histograms. Valid values are:
-  - `distributions`: sends histograms as Datadog distributions (recommended).
+  - `distributions`: sends histograms as Datadog distributions.
   - `counters`: sends histograms as Datadog counts, one metric per bucket.
   - `nobuckets`: sends no bucket histogram metrics.
 
 `histograms.send_aggregation_metrics`
 : **Type**: Boolean <br>
+**Deprecated**: Ignored as of September 1, 2026. Datadog doesn't write separate `.sum`, `.count`, `.min`, and `.max` metrics. Query the histogram metric with the matching aggregation instead, such as `count:<METRIC_NAME>{*}.as_count()`. <br>
 If set to `true`, writes additional `.sum`, `.count`, `.min`, and `.max` metrics for histograms.
 
 `summaries.mode`
 : **Type**: String <br>
+**Deprecated**: Ignored as of September 1, 2026. <br>
 Mode for exporting OTLP summaries. Valid values are:
   - `noquantiles`: sends no `.quantile` metrics. `.sum` and `.count` metrics are still sent.
   - `gauges`: sends `.quantile` metrics as gauges tagged by the quantile.
@@ -208,41 +211,44 @@ For example:
 ```json
 {
   "resource_attributes_as_tags": true,
-  "instrumentation_scope_metadata_as_tags": true,
-  "histograms": {
-    "mode": "distributions",
-    "send_aggregation_metrics": true
-  },
-  "summaries": {
-    "mode": "gauges"
-  }
+  "instrumentation_scope_metadata_as_tags": true
 }
 ```
 
 ## OpenTelemetry Collector
 
-If you are using an OpenTelemetry Collector distribution that doesn't support the Datadog Exporter, you can configure the [`otlphttpexporter`][4] to export metrics to the Datadog OTLP metrics intake endpoint.
+If your OpenTelemetry Collector distribution does not include all the components used by Datadog's recommended Collector setup, configure the OTLP HTTP exporter in your own distribution:
 
-For example, your `config.yaml` file would look like this:
+These examples use component identifiers from OpenTelemetry Collector Contrib v0.154.0. For other versions or distributions, use the identifiers that distribution supports.
 
 ```yaml
-...
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  cumulativetodelta: {}
+
 exporters:
-  otlphttp:
+  otlp_http:
     metrics_endpoint: {{< region-param key="otlp_metrics_endpoint" >}}
     headers:
       dd-api-key: ${env:DD_API_KEY}
       dd-otel-metric-config: '{"resource_attributes_as_tags": true}'
-...
 
 service:
   pipelines:
     metrics:
       receivers: [otlp]
-      processors: [batch, cumulativetodelta]
-      exporters: [otlphttp]
+      processors: [cumulativetodelta]
+      exporters: [otlp_http]
 ```
-<div class="alert alert-info">The <code>cumulativetodelta</code> processor in the pipeline converts cumulative metrics to delta metrics. Delta metrics are required for the OTLP metrics intake endpoint. For more information, see <a href="/opentelemetry/guide/otlp_delta_temporality/">Configure delta temporality in OpenTelemetry</a>.</div>
+
+This example converts cumulative metrics to the delta temporality required by the intake endpoint. Add any receivers and processors required by your Collector distribution.
+
+For a production deployment using OpenTelemetry Collector Contrib, use the [recommended OpenTelemetry Collector setup][1]. It also configures sending-queue batching, resource detection, metric tagging, and host metadata enrichment.
 
 ## Troubleshooting
 
@@ -255,11 +261,17 @@ If you receive a `403 Forbidden` error when sending metrics to the Datadog OTLP 
 
 ### Error: 413 Request Entity Too Large
 
-If you receive a `413 Request Entity Too Large` error when sending metrics to the Datadog OTLP metrics intake endpoint, it indicates that the payload size sent by the OTLP exporter exceeds the Datadog metrics intake endpoint's limit of 512 KiB (compressed).
+If you receive a `413 Request Entity Too Large` error when sending metrics to the Datadog OTLP metrics intake endpoint, it indicates that the payload size sent by the OTLP exporter exceeds the Datadog metrics intake endpoint's limit of 5.1 MiB (uncompressed).
 
 This error usually occurs when the OpenTelemetry SDK batches too much telemetry data in a single request payload.
 
 **Solution**: Reduce the export batch size of the SDK's batch processor. For example, in the OpenTelemetry Java SDK, you can adjust `BatchMetricExportProcessor`.
+
+### Issue: Metrics don't appear and no error is returned
+
+If the endpoint returns a success response but some metrics don't appear in Datadog, check their temporality. The endpoint drops monotonic sums, histograms, and exponential histograms sent with cumulative temporality, without returning an error.
+
+**Solution**: Configure your SDK or Collector to send delta temporality. See [Ensure only delta metrics are sent](#ensure-only-delta-metrics-are-sent).
 
 ### Issue: Missing datapoints or lower than expected metric values
 
@@ -274,7 +286,6 @@ If you notice missing datapoints or lower than expected metric values, it may be
 [1]: /opentelemetry/collector_exporter/
 [2]: /opentelemetry/otlp_ingest_in_the_agent/
 [3]: https://opentelemetry.io/docs/reference/specification/glossary/#automatic-instrumentation
-[4]: https://github.com/open-telemetry/opentelemetry-collector/tree/main/exporter/otlphttpexporter
 [5]: /opentelemetry/guide/otlp_delta_temporality/
 [6]: /metrics/otlp/?tab=summary#mapping
 [7]: https://github.com/open-telemetry/opentelemetry-specification/blob/main/spec-compliance-matrix.md#environment-variables

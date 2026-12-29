@@ -2,7 +2,7 @@
 title: Upgrade RUM Mobile SDKs
 description: "Migration guide for upgrading between major versions of RUM, Logs, and Trace mobile SDKs with breaking changes and new features."
 further_reading:
-- link: '/real_user_monitoring/explorer'
+- link: '/real_user_monitoring/investigate_problems/explore_retained_data/'
   tag: 'Documentation'
   text: 'Visualize your RUM data in the Explorer'
 - link: '/real_user_monitoring/guide/mobile-sdk-deprecation-policy'
@@ -537,7 +537,7 @@ SDK v2 offers a unified API layout and naming alignment between the iOS SDK, the
 
 SDK v2 enables the usage of [Mobile Session Replay][2] on Android and iOS applications.
 
-[2]: /session_replay/mobile/
+[2]: /session_replay/?platform=android
 
 {{% /tab %}}
 {{% tab "iOS" %}}
@@ -548,7 +548,7 @@ SDK v2 offers a unified API layout and naming alignment between the iOS SDK, the
 
 SDK v2 enables the usage of [Mobile Session Replay][3] on Android and iOS applications.
 
-[3]: /session_replay/mobile/
+[3]: /session_replay/?platform=ios
 
 {{% /tab %}}
 {{% tab "React Native" %}}

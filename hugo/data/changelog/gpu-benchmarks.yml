@@ -1,0 +1,29 @@
+entries:
+  - change_type: added
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42616
+    operations:
+      - CancelGPUBenchmarkRun
+      - CancelGPUBenchmarkSweep
+      - CompareGPUBenchmarkRun
+      - CompareGPUBenchmarkSweep
+      - CompleteGPUBenchmarkDataset
+      - CreateGPUBenchmark
+      - CreateGPUBenchmarkDataset
+      - CreateGPUBenchmarkRun
+      - CreateGPUBenchmarkSweep
+      - DeclareGPUBenchmarkRunEndpointConfig
+      - DeleteGPUBenchmark
+      - DeleteGPUBenchmarkDataset
+      - GetGPUBenchmark
+      - GetGPUBenchmarkDataset
+      - GetGPUBenchmarkRun
+      - GetGPUBenchmarkSweep
+      - ListGPUBenchmarkDatasets
+      - ListGPUBenchmarkRuns
+      - ListGPUBenchmarkSweeps
+      - ListGPUBenchmarks
+      - TestGPUBenchmarkConnection
+      - UpdateGPUBenchmark
+      - UploadGPUBenchmarkDatasetPart
+    title: Add the GPU Benchmarks API in Preview

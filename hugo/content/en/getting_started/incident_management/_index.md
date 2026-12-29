@@ -93,7 +93,7 @@ To update the severity level and root cause:
     From Slack, you can also update the title, severity, or status of an ongoing issue using the `/datadog incident update` command.
 
 To add the customer impact:
-1. Click {{< ui >}}+ Add{{< /ui >}} in the {{< ui >}}Impact{{< /ui >}} section.
+1. Click {{< ui >}}\+ Add{{< /ui >}} in the {{< ui >}}Impact{{< /ui >}} section.
 2. Change the timestamp to 15 minutes earlier, because that was when the first customer report came in.
 3. Add to descriptions field: `TEST: Some customers seeing pages loading slowly.`
 4. Click {{< ui >}}Save{{< /ui >}} to update the fields. The {{< ui >}}Impact{{< /ui >}} section updates to show how long the customer impact has been going on. All changes made on the {{< ui >}}Overview{{< /ui >}} page are added to the {{< ui >}}Timeline{{< /ui >}}.
@@ -167,7 +167,11 @@ If there are follow-up tasks that you and your team need to complete to ensure t
 {{< img src="getting_started/incident_management/generate_postmortem.png" alt="Generate Postmortem" responsive="true" style="width:80%;">}}
 ## Customizing your incident management workflow
 
-Datadog Incident Management can be customized with different severity and status levels, based on your organization's needs, and also include additional information such as APM services and teams related to the incident. For more information, see this [section][9] of the Incident Management page.
+<!-- vale Datadog.words_case_insensitive = NO -->
+To configure custom statuses, see [Lifecycle][9].
+<!-- vale Datadog.words_case_insensitive = YES -->
+
+You can also customize severity levels for each incident type and add related APM services and teams to an incident.
 
 You can also set up notification rules to automatically notify specific people or services based on an incident's severity level. For more information, see the [Incident Settings][10] documentation.
 
@@ -193,7 +197,7 @@ You can also declare and edit incidents and quickly communicate to your teams th
 [6]: /api/latest/incidents/#create-an-incident
 [7]: https://app.datadoghq.com/notebook/list
 [8]: https://app.datadoghq.com/incidents/settings#Messages
-[9]: /incident_response/incident_management/#status-levels
+[9]: /incident_response/incident_management/setup_and_configuration/information/#status-levels
 [10]: /incident_response/incident_management/incident_settings
 [11]: https://app.datadoghq.com/incidents/settings
 [12]: /mobile/

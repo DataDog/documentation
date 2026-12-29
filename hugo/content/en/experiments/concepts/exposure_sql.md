@@ -18,7 +18,7 @@ further_reading:
 
 ## Overview
 
-Datadog Experiments analyzes experiments run with [Datadog Feature Flags][1] or an independent randomization system. **Exposure SQL Models** tell Datadog who was exposed to your experiment and when, by reading exposure records from your warehouse. If you randomize subjects outside of Datadog Feature Flags, create an Exposure SQL Model for bring-your-own randomization. For a Datadog Feature Flag experiment whose decision metrics use warehouse data, an Exposure SQL Model can supply exposure records as an alternative to Datadog's default exported exposure logs.
+Datadog Experiments analyzes experiments run with [Datadog Feature Flags][1] or an independent randomization system. **Exposure SQL Models** tell Datadog who was exposed to your experiment and when, by reading exposure records from your warehouse. If you randomize subjects outside of Datadog Feature Flags, create an Exposure SQL Model for bring-your-own randomization. For a Datadog Feature Flag experiment whose decision metrics use warehouse data, an Exposure SQL Model can supply exposure records as an alternative to Datadog's default exported exposure logs. To record Datadog Feature Flags exposures in your warehouse, see [Record Feature Flag Exposures in Your Own Data Store][7].
 
 
 Similar to [Metric SQL Models][2], Exposure SQL Models are SQL queries that describe exposure data in your warehouse. Exposure SQL Models return the following columns:
@@ -80,11 +80,25 @@ To create an Exposure SQL Model:
 
 {{< img src="/product_analytics/experiment/exposure-sql/create-exposure-sql-model.png" alt="The Create Exposure SQL Model page showing a SQL editor with an example exposure query and a mapping panel that maps query columns to Datadog fields." style="width:80%;" >}}
 
+For experiments with [identity resolution][6], include both identifiers in the model output and map them under {{< ui >}}Subject columns{{< /ui >}}. Keep rows where the additional identifier is unknown so those participants remain in the experiment population.
+
 For large exposure tables, use [SQL template variables][5] to push Datadog's date filters into your query and reduce the amount of data your warehouse scans on each run.
+
+### Configure flag discovery
+
+Flag discovery scans an Exposure SQL Model for distinct experiment and variant values and lists them in the feature flag selector. It scans the model daily, after you save it, and when you click {{< ui >}}Refresh List{{< /ui >}}.
+
+Flag discovery is on by default for new models. To change the default for your organization, contact [Datadog support][8]. A changed default applies only to models created afterward. Existing models keep their current setting.
+
+To turn off flag discovery for a model, clear {{< ui >}}Scan this model daily for new flag keys{{< /ui >}} on the model's create or edit page, and save the model. Turning off flag discovery stops these scans, but it doesn't affect experiment results or their [update schedule](#update-schedule).
+
+When you turn flag discovery back on, it resumes from the last successful scan. If the model has never been scanned, it scans the model's available history.
 
 ## Create experiments using Exposure SQL Models
 
-After you save an Exposure SQL Model, Datadog scans the model for distinct experiment and variant values. To [create an experiment][4] with warehouse exposures:
+The feature flag selector lists experiment IDs found by [flag discovery](#configure-flag-discovery). If an experiment ID isn't listed, for example because flag discovery is off for its model, enter it manually.
+
+To [create an experiment][4] with warehouse exposures:
 
 1. On the experiment setup page, open the feature flag selector.
 1. Select a warehouse experiment ID from the list, or enter an experiment ID manually if it does not appear in the latest scan.
@@ -124,3 +138,5 @@ To view a simplified version of the pipeline logic, click {{< ui >}}Copy SQL{{< 
 [3]: /experiments/guide/connecting_a_data_warehouse/
 [4]: /experiments/plan_and_launch_experiments/
 [5]: /experiments/concepts/sql_template_variables/
+[6]: /experiments/concepts/identity_resolution/
+[7]: /feature_flags/guide/record_exposures_in_your_own_data_store/

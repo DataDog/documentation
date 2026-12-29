@@ -19,6 +19,7 @@ cascade:
     {{< nextlink href="monitors/guide/recovery-thresholds" >}}Recovery thresholds{{< /nextlink >}}
     {{< nextlink href="monitors/guide/alert_aggregation" >}}Alert aggregation{{< /nextlink >}}
     {{< nextlink href="monitors/guide/notification-message-best-practices" >}}Notification Message Best Practices{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/baseline-monitors-and-bits-detection" >}}Compare Baseline Monitors and Bits Detection{{< /nextlink >}}
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Tutorial:" >}}
@@ -33,6 +34,7 @@ cascade:
 {{< whatsnext desc="Monitor configuration:" >}}
     {{< nextlink href="monitors/guide/best-practices-for-live-process-monitoring" >}}Best practices for Live Process Monitoring{{< /nextlink >}}
     {{< nextlink href="monitors/guide/non_static_thresholds" >}}How to monitor non-static thresholds{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/relative-thresholds" >}}Relative thresholds{{< /nextlink >}}
     {{< nextlink href="monitors/guide/anomaly-monitor" >}}Anomaly monitors{{< /nextlink >}}
     {{< nextlink href="monitors/guide/monitoring-sparse-metrics" >}}Monitoring Sparse Metrics{{< /nextlink >}}
     {{< nextlink href="monitors/guide/monitor-arithmetic-and-sparse-metrics" >}}Monitor arithmetic and sparse metrics{{< /nextlink >}}

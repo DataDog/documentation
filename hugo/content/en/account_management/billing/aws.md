@@ -8,7 +8,7 @@ aliases:
 
 Datadog bills for AWS hosts running the Datadog Agent and all EC2 instances picked up by the Datadog-AWS integration. **You are not billed twice** if you are running the Agent on an EC2 instance picked up by the AWS integration.
 
-**IMPORTANT**: Datadog uses EC2 instance metadata to ensure you aren't billed twice for hosts both running the agent and being crawled by the AWS integration. If your EC2 instances are configured to require the use of [Instance Metadata Service Version 2 (IMDSv2)][1] over IMSDv1, you must do one of the following to avoid double-billing:
+**IMPORTANT**: Datadog uses EC2 instance metadata to avoid billing you twice for hosts that both run the Agent and are crawled by the AWS integration. If your EC2 instances require [Instance Metadata Service Version 2 (IMDSv2)][1] instead of IMDSv1, do one of the following to prevent double-billing:
 - Use Agent version `7.64.0` or above
 - Set the parameter `ec2_prefer_imdsv2` to `true` in your [Agent configuration][2]
 
@@ -18,22 +18,27 @@ Other AWS resources such as ELB, RDS, and DynamoDB are not part of monthly infra
 
 ## AWS resource exclusion
 
-You can limit the AWS metrics collected for some services to specific resources. On the [Datadog-AWS integration page][3], select the AWS account and click on the {{< ui >}}Metric Collection{{< /ui >}} tab. Under {{< ui >}}Limit Metric Collection to Specific Resources{{< /ui >}} you can then limit metrics for one or more of EC2, Lambda, ELB, Application ELB, Network ELB, RDS, SQS, Step Functions, and CloudWatch custom metrics.
-Ensure that the tags added to this section are assigned to the corresponding resources on AWS.
+You can limit the AWS metrics collected for some services to specific resources. On the [Datadog-AWS integration page][3], select the AWS account and click the {{< ui >}}Metric Collection{{< /ui >}} tab. Under {{< ui >}}Limit Metric Collection to Specific Resources{{< /ui >}}, select an AWS service and a resource type. Then, enter a filter expression based on the custom tags set on those resources. Select `* (all resource types)` to apply a filter to every resource type of that service. Resources that don't match a filter for their service don't send metrics.
 
-**Note**: If using exclusion notation (`!`), ensure the resource lacks the specified tag.
+In a filter expression, join tags with `AND` or `OR`, exclude with `!`, group with parentheses, and use `*` or `?` as wildcards. For example: `env:prod AND team:web`.
 
-{{< img src="account_management/billing/aws-resource-exclusion.png" alt="The metric collection tab of an AWS account within the Datadog AWS integration page showing the option to limit metric collection to specific resources with a dropdown menu to select AWS service and a field to add tags in key:value format" >}}
+**Note**: If using exclusion notation (`!`), verify that the resource doesn't have the specified tag.
 
-You can also limit AWS metrics using the [API][4].
+{{< img src="account_management/billing/aws-resource-exclusion.png" alt="The Metric Collection tab of an AWS account in the Datadog AWS integration page, showing the option to limit metric collection to specific resources by selecting an AWS service, a resource type, and a filter expression." >}}
+
+You can also limit AWS metrics with the [v2 AWS Integration API][4] using the `resource_type_tag_filters` field. For details on how resource-type filtering replaces namespace-based filtering, see [Changes to AWS Metric Tag Filtering][10].
 
 **Note**: Only EC2 (hosts), Lambda (active functions), CloudWatch Custom Metrics (custom metrics), and [containers][9] are billable by Datadog. Metrics integrated for the other services you can filter do not incur Datadog charges.
 
 ### EC2
 
-EC2 metrics resource exclusion settings apply to both EC2 instances and any attached EBS volumes. When adding limits to existing AWS accounts within the integration page, the previously discovered instances could stay in the [Infrastructure List][5] for up to two hours. During the transition period, EC2 instances display a status of `???`. This does not count towards your billing.
+To filter EC2 metrics, select `ec2` as the AWS service and either `instance` or `* (all resource types)` as the resource type, then enter your filter expression. For EC2, both options apply to the same resources: EC2 instances and the EBS volumes attached to them. EBS volumes can't be selected as a separate resource type.
 
-Hosts with a running Agent still display and are included in billing. Use the limit option to restrict `aws.ec2.*` metrics collection from AWS and restrict the AWS resource EC2 instance hosts.
+{{< img src="account_management/billing/aws-resource-exclusion-ec2.png" alt="An AWS resource filter with ec2 selected as the AWS service, instance as the resource type, and the filter expression env:prod AND team:web." >}}
+
+When you add limits to an existing AWS account, previously discovered instances can stay in the [Infrastructure List][5] for up to two hours. During the transition period, EC2 instances display a status of `???`. Instances with the `???` status don't count toward your billing.
+
+Hosts with a running Agent still display and are included in billing. Use an EC2 filter to restrict `aws.ec2.*` metrics collection from AWS and to limit which EC2 instances the AWS integration reports as hosts.
 
 #### Examples
 
@@ -43,11 +48,18 @@ The following filter excludes all EC2 instances that contain the tag `datadog:no
 !datadog:no
 ```
 
-The following filter _only_ collects metrics from EC2 instances that contain the tag `datadog:monitored` **or** the tag `env:production` **or** an `instance-type` tag with a `c1.*` value **and not** a `region:us-east-1` tag:
+The following filter only collects metrics from EC2 instances that contain both the `env:prod` and `team:web` tags:
 
 ```
-datadog:monitored,env:production,instance-type:c1.*,!region:us-east-1
+env:prod AND team:web
 ```
+
+The following filter _only_ collects metrics from EC2 instances tagged `datadog:monitored`, `env:production`, **or** `instance-type:c1.*`, **and not** `region:us-east-1`:
+
+```
+(datadog:monitored OR env:production OR instance-type:c1.*) AND !region:us-east-1
+```
+
 **Note**: In Datadog, uppercase letters are changed to lowercase letters and spaces are replaced with underscores. For example, to collect metrics from EC2 instances with the tag `Team:Frontend App`, in Datadog, the tag applied should be `team:frontend_app`.
  
 ### CloudWatch Metric Streams with Amazon Data Firehose
@@ -79,9 +91,10 @@ For billing questions, contact your [Customer Success][7] Manager.
 [1]: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html
 [2]: /agent/configuration/agent-configuration-files/
 [3]: https://app.datadoghq.com/integrations/amazon-web-services
-[4]: /api/latest/aws-integration/#set-an-aws-tag-filter
+[4]: /api/latest/aws-integration/
 [5]: /infrastructure/
 [6]: /help/
 [7]: mailto:success@datadoghq.com
 [8]: /integrations/guide/aws-cloudwatch-metric-streams-with-kinesis-data-firehose/?tab=cloudformation#streaming-vs-polling
 [9]: /account_management/billing/containers/
+[10]: /integrations/guide/aws-tag-filtering-by-resource-type/

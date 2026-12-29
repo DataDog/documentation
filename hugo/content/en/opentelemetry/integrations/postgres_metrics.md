@@ -1,19 +1,25 @@
 ---
 title: PostgreSQL Metrics
 further_reading:
-- link: "/opentelemetry/collector_exporter/"
+- link: "/opentelemetry/setup/collector_exporter/"
   tag: "Documentation"
   text: "Setting Up the OpenTelemetry Collector"
+- link: "https://www.datadoghq.com/blog/opentelemetry-native-database-metrics/"
+  tag: "Blog"
+  text: "How OTel users can monitor databases natively in Datadog"
 ---
 
 ## Overview
 
-<!-- TODO: Add dashboard screenshot once available -->
-<!-- {{< img src="/opentelemetry/collector_exporter/postgres_metrics.png" alt="OpenTelemetry PostgreSQL metrics in a PostgreSQL dashboard" style="width:100%;" >}} -->
+{{< img src="/opentelemetry/collector_exporter/postgres_metrics.png" alt="The Postgres - Overview dashboard, showing tiles for max connections in use and rows fetched and returned, and a graph of dead rows." style="width:100%;" >}}
 
 The [PostgreSQL receiver][1] allows for collection of PostgreSQL metrics and access to the [PostgreSQL Overview][2] and [PostgreSQL Metrics][3] dashboards. Configure the receiver according to the specifications of the latest version of the `postgresqlreceiver`.
 
 For more information, see the OpenTelemetry project documentation for the [PostgreSQL receiver][1].
+
+{{< callout url="https://www.datadoghq.com/product-preview/opentelemetry-powered-apm-database-monitoring/" >}}
+Database Monitoring with OpenTelemetry is in Preview. It uses data from an OpenTelemetry Collector to analyze query performance, inspect live sessions, and correlate database activity with application traces. If you're interested in this feature, complete the form to request access.
+{{< /callout >}}
 
 ## Setup
 

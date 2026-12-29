@@ -1,0 +1,12 @@
+entries:
+  - change_type: removed
+    date: '2026-12-11'
+    link: https://github.com/DataDog/documentation/pull/42782
+    operations:
+      - CreateChangeRequest
+      - CreateChangeRequestBranch
+      - DeleteChangeRequestDecision
+      - GetChangeRequest
+      - UpdateChangeRequest
+      - UpdateChangeRequestDecision
+    title: Remove deprecated Change Management API

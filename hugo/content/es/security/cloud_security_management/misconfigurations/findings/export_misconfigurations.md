@@ -4,23 +4,22 @@ aliases:
 further_reading:
 - link: security/default_rules
   tag: Documentación
-  text: Explorar reglas de cumplimiento de la configuración en la nube de Cloud Security
-    Misconfigurations
-- link: security/cspm/frameworks_and_benchmarks
+  text: Explore las reglas de cumplimiento de configuración en la nube para las Cloud
+    Security Misconfigurations predeterminadas
+- link: security/cloud_security_management/misconfigurations/frameworks_and_benchmarks
   tag: Documentación
-  text: Obtener más información sobre los frameworks y las referencias del sector
-title: Exportar configuraciones erróneas
+  text: Conozca los frameworks y benchmarks de la industria
+title: Exportar configuraciones incorrectas
 ---
+Para exportar la lista de configuraciones incorrectas desde [Misconfigurations explorer][1] como un archivo CSV:
+1. Junto a **Group by**, haga clic en **None**.
+1. Haga clic en **Download as CSV**.
+1. Seleccione el número máximo de configuraciones incorrectas que desea exportar. Puede exportar hasta 50,000 configuraciones incorrectas.
+1. Haga clic en **Download as CSV**.
 
-Para exportar la lista de configuraciones erróneas del [Misconfigurations Explorer][1] como CSV:
-1. Junto a **Group by** (Agrupar por), haz clic en **None** (Ninguno).
-1. Haz clic en **Download as CSV** (Descargar como CSV).
-1. Selecciona el número máximo de configuraciones erróneas a exportar. Puedes exportar hasta 50.000 configuraciones erróneas.
-1. Haz clic en **Download as CSV** (Descargar como CSV).
+{{< img src="security/cspm/findings/export-csv.png" alt="El cuadro de diálogo Export Misconfigurations as CSV con la opción de especificar el número máximo de configuraciones incorrectas que se exportarán" style="width:65%;">}}
 
-{{< img src="security/cspm/findings/export-csv.png" alt="Cuadro de diálogo Export Misconfigurations as CSV (Exportar configuraciones erróneas como CSV), con la opción para especificar el número máximo de configuraciones erróneas a exportar" style="width:65%;">}}
-
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

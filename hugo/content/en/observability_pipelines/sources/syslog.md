@@ -16,6 +16,8 @@ Use Observability Pipelines' rsyslog or syslog-ng to receive logs sent to rsyslo
 
 You can also [forward third-party log to syslog](#forward-third-party-logs-to-syslog) and then send them to the Observability Pipelines Worker.
 
+If your logs use a format that the Syslog source doesn't support, see [Parsing](#parsing).
+
 ## Prerequisites
 
 {{% observability_pipelines/prerequisites/syslog %}}
@@ -38,6 +40,34 @@ After you select the Syslog source in the pipeline UI:
 {{% observability_pipelines/tls_settings %}}
 
 {{% observability_pipelines/tls_settings_mtls %}}
+
+## Parsing
+
+The Observability Pipelines Worker makes a best effort to parse the following syslog formats:
+
+- [RFC 6587][10]
+- [RFC 5424][11]
+- [RFC 3164][12]
+- Other common variations, such as the NGINX syslog style
+
+If the Worker can't parse a log, an error is logged.
+
+### Parse unsupported syslog formats
+
+If your logs use a format that the Syslog source doesn't support, or parsing fails often:
+
+1. Use the [Socket source][13] instead of the Syslog source to receive the logs.
+1. Add a [Custom Processor][14] to the pipeline to parse the logs with VRL. For example:
+    - Use `parse_regex` to write your own parsing rules.
+    - Use `parse_syslog` and handle parsing errors yourself. For example, the following script keeps logs that fail to parse and adds the error to a `parse_error` field:
+        ```
+        parsed, err = parse_syslog(string!(.message))
+        if err == null {
+          . = merge(., parsed)
+        } else {
+          .parse_error = err
+        }
+        ```
 
 ## Secret defaults
 
@@ -73,6 +103,22 @@ Syslog is a widely used logging protocol for sending network logs to a central s
 - [Configure log forwarding][2]
 - [Configuring syslog settings][3]
 
+#### Parse FortiAnalyzer logs with nonstandard timestamps
+
+Some versions of FortiAnalyzer 7.6 that forward logs in RFC 5424 format send a header timestamp with a colon before the milliseconds, such as `2026-11-18T11:36:36:000Z`. This timestamp format occurs when `fwd-syslog-transparent` is set to `disable`. The Syslog source can't parse this timestamp, so it drops these logs.
+
+To parse these logs, use the [Socket source][13] instead of the Syslog source, and add a [Custom Processor][14] that corrects the timestamp before parsing the log:
+
+```
+fixed = replace(string!(.message), r'^(?P<h><\d+>1 \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}):(?P<ms>\d{3})', "$h.$ms")
+parsed, err = parse_syslog(fixed)
+if err == null {
+  . = merge(., parsed)
+} else {
+  .parse_error = err
+}
+```
+
 ### Palo Alto Networks
 - [Configure log forwarding][4]
 - [Forward traffic logs to a syslog server][5]
@@ -85,3 +131,8 @@ Syslog is a widely used logging protocol for sending network logs to a central s
 [7]: https://app.datadoghq.com/observability-pipelines
 [8]: /api/latest/observability-pipelines/
 [9]: https://registry.terraform.io/providers/datadog/datadog/latest/docs/resources/observability_pipeline
+[10]: https://datatracker.ietf.org/doc/html/rfc6587
+[11]: https://datatracker.ietf.org/doc/html/rfc5424
+[12]: https://datatracker.ietf.org/doc/html/rfc3164
+[13]: /observability_pipelines/sources/socket/
+[14]: /observability_pipelines/processors/custom_processor/

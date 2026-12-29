@@ -63,7 +63,7 @@ Notifications can be sent to individuals and teams through Slack, Jira, PagerDut
 You can use webhooks to send alerts to other platforms, such as SOAR. To set up a webhook:
 
 1. Navigate to the [Webhooks][4] integration.
-1. Click {{< ui >}}+ New{{< /ui >}} in the {{< ui >}}Webhooks{{< /ui >}} section.
+1. Click {{< ui >}}\+ New{{< /ui >}} in the {{< ui >}}Webhooks{{< /ui >}} section.
 1. Enter a name for the webhook.
 1. Enter the webhook URL.
 1. In the {{< ui >}}Payload{{< /ui >}} section, select {{< ui >}}Security Signal{{< /ui >}}.
@@ -81,6 +81,8 @@ To use the webhook, add `@webhook-<WEBHOOK_NAME>` to the rule's notification sec
 
 {{% notifications-cases %}}
 
+You can also add related signals to an existing case, instead of creating a new case for each signal. See [Group Signals into Cases][7].
+
 ### Email
 
 {{% notifications-email %}}
@@ -95,3 +97,4 @@ To use the webhook, add `@webhook-<WEBHOOK_NAME>` to the rule's notification sec
 [4]: https://app.datadoghq.com/integrations/webhooks
 [5]: /integrations/webhooks/
 [6]: /security/notifications/rules/#dynamic-routing
+[7]: /security/cloud_siem/triage_and_investigate/signal_grouping/

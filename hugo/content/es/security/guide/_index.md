@@ -6,6 +6,7 @@ title: Guías de Security
 {{< whatsnext desc="Guías generales:" >}}
     {{< nextlink href="/security/guide/aws_fargate_config_guide" >}}Guía de configuración de AWS Fargate para Datadog Security{{< /nextlink >}}
     {{< nextlink href="/security/guide/byoti_guide" >}}Traiga su propia inteligencia de amenazas{{< /nextlink >}}
+    {{< nextlink href="/security/guide/weekly_digest_to_scheduled_reports" >}}Migrar del resumen semanal de Security a los informes programados{{< /nextlink >}}
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Referencia:" >}}
@@ -21,7 +22,6 @@ title: Guías de Security
     {{< nextlink href="/security/cloud_siem/guide/azure-config-guide-for-cloud-siem/" >}}Guía de configuración de Azure para Cloud SIEM{{< /nextlink >}}
     {{< nextlink href="security/cloud_siem/guide/monitor-authentication-logs-for-security-threats" >}}Haga un seguimiento de los registros de autenticación en busca de amenazas de seguridad{{< /nextlink >}}
     {{< nextlink href="/security/cloud_siem/guide/customize-which-logs-cloud-siem-analyzes/" >}}Personalice qué registros analiza Cloud SIEM{{< /nextlink >}}
-    {{< nextlink href="/security/cloud_siem/guide/ingest-stix-threat-intelligence/" >}}Ingiera inteligencia de amenazas STIX{{< /nextlink >}}
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Code Security Guides:" >}}

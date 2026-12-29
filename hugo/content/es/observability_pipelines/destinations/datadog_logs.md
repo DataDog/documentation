@@ -106,38 +106,7 @@ Alternativamente, haga clic en {{< ui >}}Review Configured Organizations{{< /ui 
 
 ## Métricas de salud {#health-metrics}
 
-Para [métricas de componentes][7] y [métricas de búfer de destino][8] emitidas por todos los destinos, consulte la documentación de [Métricas de uso de Pipelines][9].
-
-{{< site-region region="us,ap1,ap2,uk1" >}}
-
-## AWS PrivateLink {#aws-privatelink}
-
-Para enviar registros desde Observability Pipelines a Datadog mediante AWS PrivateLink, consulte [Conectarse a Datadog a través de AWS PrivateLink][1] para obtener instrucciones de configuración. Los dos puntos de conexión que debe configurar son:
-
-- Registros (ingesta HTTP de usuario): {{< region-param key=http_endpoint_private_link code="true" >}}
-- Remote Configuration: {{< region-param key=remote_config_endpoint_private_link code="true" >}}
-
-**Nota**: El punto de conexión `obpipeline-intake.datadoghq.com` se utiliza para Live Capture y no está disponible como punto de conexión de PrivateLink.
-
-[1]: /es/agent/guide/private-link/?tab=crossregionprivatelinkendpoints
-
-{{< /site-region >}}
-{{< site-region region="us3" >}}
-
-<!-- vale Datadog.headings = NO -->
-## Azure Private Link {#azure-private-link}
-<!-- vale Datadog.headings = YES -->
-
-Para enviar registros desde Observability Pipelines a Datadog mediante Azure Private Link, consulte [Connect to Datadog over Azure Private Link][1] para obtener instrucciones de configuración. Los dos puntos de conexión que debe configurar son:
-
-- Registros (ingesta HTTP de usuario): `http-intake.logs.us3.datadoghq.com`
-- Remote Configuration: `config.us3.datadoghq.com`
-
-**Nota**: El punto de conexión `obpipeline-intake.datadoghq.com` se utiliza para Live Capture y no está disponible como punto de conexión de Private Link.
-
-[1]: /es/agent/guide/azure-private-link/?site=us3
-
-{{< /site-region >}}
+Para [métricas de componentes][7] y [métricas de búfer de destino][8] emitidas por todos los destinos, consulte la documentación de [Pipelines Usage Metrics][9].
 
 ### Métricas de Datadog Logs {#datadog-logs-metrics}
 
@@ -146,7 +115,7 @@ Para enviar registros desde Observability Pipelines a Datadog mediante Azure Pri
 
 `pipelines.datadog_logs_reserved_attribute_conflicts_total`
 : **Descripción**: La cantidad de conflictos encontrados al reubicar campos con significado semántico a un [atributo reservado][10] de Datadog. Consulte el [ejemplo](#example-of-relocating-fields-with-semantic-meaning-to-a-datadog-reserved-attribute). Disponible en la versión 2.18 de Worker y posteriores.
-: **Tipo de métrica**: cuenta
+: **Tipo de métrica**: count
 
 #### Ejemplo de reubicación de campos con significado semántico a un atributo reservado de Datadog {#example-of-relocating-fields-with-semantic-meaning-to-a-datadog-reserved-attribute}
 
@@ -188,6 +157,37 @@ Debido a que el atributo reservado `status` ya existe, el destino lo renombra a 
 }
 ```
 
+{{< site-region region="us,ap1,ap2,uk1" >}}
+
+## AWS PrivateLink {#aws-privatelink}
+
+Para enviar registros desde Observability Pipelines a Datadog mediante AWS PrivateLink, consulte [Conectarse a Datadog a través de AWS PrivateLink][1] para obtener instrucciones de configuración. Los dos puntos de conexión que debe configurar son:
+
+- Registros (ingesta HTTP de usuario): {{< region-param key=http_endpoint_private_link code="true" >}}
+- Remote Configuration: {{< region-param key=remote_config_endpoint_private_link code="true" >}}
+
+**Nota**: El punto de conexión `obpipeline-intake.datadoghq.com` se utiliza para Live Capture y no está disponible como punto de conexión de PrivateLink.
+
+[1]: /es/agent/guide/private-link/?tab=crossregionprivatelinkendpoints
+
+{{< /site-region >}}
+{{< site-region region="us3" >}}
+
+<!-- vale Datadog.headings = NO -->
+## Azure Private Link {#azure-private-link}
+<!-- vale Datadog.headings = YES -->
+
+Para enviar registros desde Observability Pipelines a Datadog mediante Azure Private Link, consulte [Connect to Datadog over Azure Private Link][1] para obtener instrucciones de configuración. Los dos puntos de conexión que debe configurar son:
+
+- Registros (ingesta HTTP de usuario): `http-intake.logs.us3.datadoghq.com`
+- Remote Configuration: `config.us3.datadoghq.com`
+
+**Nota**: El punto de conexión `obpipeline-intake.datadoghq.com` se utiliza para Live Capture y no está disponible como punto de conexión de Private Link.
+
+[1]: /es/agent/guide/azure-private-link/?site=us3
+
+{{< /site-region >}}
+
 ## Cómo funciona el destino {#how-the-destination-works}
 
 ### Procesamiento por lotes de eventos {#event-batching}
@@ -196,7 +196,9 @@ Un lote de eventos se vacía cuando se cumple uno de estos parámetros. Consulte
 
 | Máximo de eventos | Tamaño máximo (MB) | Tiempo de espera (segundos)   |
 |----------------|-------------------|---------------------|
-| 1,000          | 4.25              | 5                   |
+| 1.000          | 4.25              | 5                   |
+
+**Nota**: El destino Datadog Logs trunca los eventos de registro mayores a 900 KB.
 
 [1]: https://app.datadoghq.com/observability-pipelines
 [2]: /es/observability_pipelines/destinations/#event-batching

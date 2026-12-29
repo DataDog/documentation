@@ -3,19 +3,19 @@ title: Authorize Private Actions
 description: "Learn how Datadog authorizes private actions using Execution Policies and Connections."
 disable_toc: false
 further_reading:
-- link: "actions/private_actions/"
+- link: "/actions/private_actions/"
   tag: "Documentation"
   text: "Private Actions Overview"
-- link: "actions/private_actions/enroll_runner/"
+- link: "/actions/private_actions/enroll_runner/"
   tag: "Documentation"
   text: "Enrollment and ownership"
-- link: "actions/private_actions/set_up_agent_based/"
+- link: "/actions/private_actions/set_up_agent_based/"
   tag: "Documentation"
   text: "Set up a private action runner"
-- link: "actions/private_actions/execution_policies/"
+- link: "/actions/execution_policies/"
   tag: "Documentation"
   text: "Execution Policies"
-- link: "actions/connections/"
+- link: "/actions/connections/"
   tag: "Documentation"
   text: "Connections"
 ---
@@ -28,7 +28,11 @@ This page explains how that authorization decision is made. It covers the models
 
 ## Find your authorization model
 
-A runner is authorized using one of two models: [**Execution Policies**](#execution-policies) or [**Connections**](#connections). The model is determined by the runner's ownership, set once when the runner is enrolled. A given runner uses exactly one of these models for its entire lifetime; you cannot mix the two on the same runner. Because ownership is set per runner, a single Agent-based fleet can include both ownerless and owned runners, each authorized by its own model.
+A runner is authorized using one of the following models, depending on your Datadog site: [**Execution Policies**](#execution-policies) or [**Connections**](#connections).
+
+<div class="alert alert-danger">On US1-FED and US2-FED, <a href="/actions/connections/">Connections</a> are the supported authorization model.</div>
+
+The model is determined by the runner's ownership, set once when the runner is enrolled. A given runner uses exactly one of these models for its entire lifetime; you cannot mix the two on the same runner. Because ownership is set per runner, a single Agent-based fleet can include both ownerless and owned runners, each authorized by its own model.
 
 - **Runner in the Datadog Agent** depends on how it was enrolled. An ownerless Agent runner uses [Execution Policies](#execution-policies); an owned Agent runner uses [Connections](#connections).
 - **Standalone runner** is always owned, so it always uses [Connections](#connections).
@@ -40,26 +44,31 @@ For how enrollment sets a runner's ownership, see [Enrollment and ownership][1].
 |   | Execution Policies | Connections |
 |---|---|---|
 | **Works with** | Runners in the Datadog Agent only | Both standalone runners and runners in the Datadog Agent |
-| **How access is granted** | Agent tags target one or more sets of runners, so one policy manages access across a fleet instead of a separate connection per integration per runner | A connection stores credentials and pairs them with a single runner |
-| **Credentials** | Execution Policies store no credentials; access is granted by Agent tags. Actions that require credentials (for example HTTP, GitLab, and MongoDB) are not supported. | The connection holds the credentials used to run the action |
-| **Control** | Fine-grained: allow or deny specific actions or sets of actions, plus integration-specific scopes such as the target Kubernetes namespaces for a Kubernetes action | Per-runner: a connection targets one specific runner |
+| **How access is granted** | Agent tags target one or more sets of runners. One policy manages access across a fleet | A connection attached to a runner pairs credentials with that runner |
+| **Credentials** | Execution Policies store no credentials. Actions can use a [credential-only connection](#connections) for service credentials. | The connection references credentials used to run the action |
+| **Control** | Fine-grained: allow or deny specific actions or sets of actions, plus integration-specific scopes | Per-runner: a connection attached to a runner targets only that runner. It does not restrict the list of actions or scopes. |
 
 ## Execution Policies
 
+{{< site-region region="gov,gov2" >}}<div class="alert alert-danger">Execution Policies are not supported for your <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 **Execution Policies** are an authorization model for runners in the Datadog Agent. Each policy manages access across one or more sets of runners at once. Instead of a separate connection per integration per runner, you use **Agent tags** to define the target Agents. You then attach an allow or deny rule to them.
 
-Execution Policies also provide fine-grained control. A policy can allow or deny specific actions or sets of actions. It can also apply integration-specific scopes, such as the target Kubernetes namespaces for a Kubernetes action. Access is granted through Agent tags rather than stored credentials, so Execution Policies store no credentials and are used by ownerless runners in the Agent.
+Execution Policies also provide fine-grained control. A policy can allow or deny specific actions or sets of actions. It can also apply integration-specific scopes, such as the target Kubernetes namespaces for a Kubernetes action. Execution Policies authorize access through Agent tags and are used by ownerless runners in the Agent.
+
+Actions that require authentication can use a [credential-only connection](#connections) to reference credentials on the target Agent. For setup instructions, see [Handling private action credentials][4].
 
 To learn more about Execution Policies and how to set them up (targets, rules, access control, and using Execution Policies in workflows), see [Execution Policies][2].
 
 ## Connections
 
-Connections work for both standalone runners and runners in the Datadog Agent, and are the model used by owned runners.
+A connection references the credentials needed to run an action against your service. The credentials are stored locally with the runner, and the connection points to them. You can use a connection in one of two ways:
 
-A connection does two things:
+- **Attached to a runner**: The connection also authorizes access. It targets one runner, so the credentials are only used by the runner you intend. Owned runners use this model, on both standalone runners and runners in the Datadog Agent.
+- **Credential-only connection**: The connection has no runner attached and only supplies credentials. An [Execution Policy](#execution-policies) authorizes the action, and the connection works on any target Agent that defines the referenced credentials. Credential-only connections support HTTP and MongoDB actions on runners in Datadog Agent 7.86 or later.
 
-- **It references the credentials** needed to run an action against your service. The credentials themselves (for example an API token, or a username and password) are stored locally with the runner, in a credential file on its host or container; the connection points to them.
-- **It pairs those credentials with a single runner.** A connection targets one runner, so the credentials are only ever used by the runner you intend.
+On runners in Datadog Agent 7.86 or later, either kind of connection can use [runner credentials][5] defined in the Agent configuration. Standalone runners use credential files.
 
 To use a connection in a workflow or app, you need the appropriate permission for that connection. Access to a connection can be restricted so that only the people who need it can use it in their workflows and apps.
 
@@ -70,5 +79,7 @@ For the full setup instructions (creating, editing, and restricting connections,
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /actions/private_actions/enroll_runner/
-[2]: /actions/private_actions/execution_policies/
+[2]: /actions/execution_policies/
 [3]: /actions/connections/
+[4]: /actions/connections/private_action_credentials/
+[5]: /actions/connections/private_action_credentials/#runner-credentials-in-the-datadog-agent

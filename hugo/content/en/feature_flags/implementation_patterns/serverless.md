@@ -18,131 +18,96 @@ further_reading:
 
 ## Overview
 
-The Datadog Feature Flags Java, Node.js, and Python SDKs can receive flag configuration directly from the Datadog-managed CDN. This _agentless_ configuration source simplifies onboarding because it does not require a Datadog Agent for flag configuration. It also supports serverless applications that cannot connect to a Datadog Agent.
+All Datadog server SDKs support agentless delivery. The SDK loads configuration from the Datadog-managed CDN over HTTPS and evaluates flags locally. A Datadog Agent is not required.
 
-After configuration is loaded, flag evaluation happens locally in the application. The SDK does not make a network request for each evaluation.
+Use the [server SDK getting-started guides][1] for the canonical versions and minimum configuration. This guide covers serverless deployment and event delivery.
 
-Agentless configuration delivery is available in:
+## Set up agentless delivery
 
-| SDK | Minimum version |
-|---|---|
-| Java `dd-openfeature` and `dd-java-agent` | 1.65.0 |
-| Node.js `dd-trace` v5 | 5.116.0 |
-| Node.js `dd-trace` v6 | 6.5.0 |
-| Python `ddtrace` | 4.14.0 |
+1. Install the SDK and provider for the language. Java uses standalone `dd-openfeature`. .NET requires automatic instrumentation. PHP requires the native extension and a subprocess sidecar.
+2. Configure `DD_API_KEY` and `DD_ENV` in the application before startup. If your organization uses a site other than `datadoghq.com`, set `DD_SITE`.
+3. For PHP, set `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless` before startup. Other new setups do not require source or enablement settings.
+4. Initialize the provider and wait for initial configuration where supported. PHP waits during its first evaluation.
 
-Java CDN delivery requires `dd-openfeature` and `dd-java-agent`. The Java runtime must support loading `dd-java-agent` with the `-javaagent` JVM option. You can pass this option in the Java command or through `JAVA_TOOL_OPTIONS`.
+Store API keys in the platform's secret manager. Allow outbound HTTPS to the Datadog flag configuration service. Each evaluation uses local configuration; it does not send a configuration request.
 
-Other server SDKs and versions earlier than those listed require Agent Remote Configuration for flag delivery.
+The SDK polls every 30 seconds by default. It retains the last accepted configuration during temporary delivery errors. Before the first configuration arrives, evaluations return caller-provided defaults.
 
-<div class="alert alert-warning">The initial Node.js agentless releases load configuration and evaluate flags locally. They do not export evaluation metrics or exposure events. Java and Python agentless delivery change only the configuration source. Java and Python do not export these signals without a supported Datadog Agent or serverless telemetry path.</div>
+See [Configuration Sources][2] for endpoint, polling, and timeout settings. See [Migrate an existing Remote Configuration setup][3] if the application uses legacy enablement settings.
 
-## Agentless architecture
+## Send feature flag telemetry
 
-Use agentless delivery when the serverless runtime can make outbound HTTPS requests to Datadog. For Java, the runtime must also let you set the `-javaagent` JVM option:
+Flag configuration, experiment exposures, aggregated evaluation events, and OTLP metrics use separate delivery paths.
 
-1. Use a [supported SDK version](#overview).
-2. For Java, load `dd-java-agent` with `-javaagent` or `JAVA_TOOL_OPTIONS`. See the Java setup for [Cloud Run Functions][7] or [Cloud Run containers][8] for examples.
-3. Configure the API key, Datadog site, and environment in the serverless application:
+| SDK | Experiment exposures | Aggregated flag evaluation events | Event path with agentless delivery |
+|---|---|---|---|
+| Java | Supported | Supported | Direct HTTPS; a compatible local relay can be used with the Java agent |
+| Node.js | Supported | Supported | Prefer a compatible relay; use direct HTTPS fallback |
+| Python | Supported | Supported | Prefer a compatible relay; use direct HTTPS fallback |
+| .NET | Supported | Not supported by provider versions through 2.3.2 | Prefer a compatible relay; use direct HTTPS fallback for exposures |
+| Ruby | Supported | Supported | Prefer a compatible relay; use direct HTTPS fallback |
+| Go | Supported | Supported | Prefer a compatible relay; use direct HTTPS fallback |
+| PHP | Supported | Supported | Prefer a compatible relay; use direct HTTPS fallback |
 
-   {{< code-block lang="bash" >}}
-   DD_API_KEY=<DATADOG_API_KEY>
-   DD_SITE={{< region-param key="dd_site" code="true" >}}
-   DD_ENV=<YOUR_ENVIRONMENT>{{< /code-block >}}
+These capabilities apply to the [documented SDK versions][1]. Direct event delivery uses the application's API key and Datadog site. With Agent delivery, events go through the Agent. See [Server-Side Evaluation Events and Privacy][8] for collection controls, targeting-key hashing, `DD_FLAGGING_EVALUATION_COUNTS_ENABLED`, and direct-delivery limits.
 
-4. Initialize or access the Datadog OpenFeature provider as described in the [Java][6], [Node.js][3], or [Python][9] setup. This starts CDN polling. No Feature Flags enablement or source setting is required.
-5. Store `DD_API_KEY` in the serverless platform's secret manager and expose it only to the application process.
+Experiment exposures are generated only for flags associated with an experiment. Aggregated evaluation events and the separate `feature_flag.evaluations` OTLP metric are different signals. Configure the metric through [Server-Side Flag Evaluation Metrics][4]. Agentless delivery does not configure an OTLP exporter.
 
-The SDK polls the Datadog-managed CDN every 30 seconds by default and uses ETags for unchanged configuration. It preserves the last accepted configuration during temporary errors. If no configuration has been accepted, OpenFeature evaluations return the caller-provided default value.
+### Use a local telemetry relay
 
-Tracer installation and initialization alone do not start CDN polling. Requests to the CDN contribute to server Feature Flags billing only after application code activates the provider.
+`serverless-init` is an optional local relay for supported event paths. It is not a Feature Flags configuration source. Keep the source set to `agentless` to continue using agentless delivery.
 
-Agentless mode removes the Datadog Agent dependency for _flag configuration_. It does not remove language-specific tracer requirements. It also does not configure or enable APM and serverless telemetry. You can use the Datadog Lambda Extension, `serverless-init`, an Agent sidecar, or another supported telemetry path independently.
+Follow [Serverless Monitoring][5] to configure a supported relay for the platform. Use `serverless-init` 1.9.13 or later for EVP event delivery. Configure its API key and site separately from the application credentials.
 
-## Agent-backed Remote Configuration
+### Verify event delivery
 
-Set `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config` to explicitly use the existing Agent Remote Configuration path:
+1. Confirm that a known flag evaluates from received configuration.
+2. Evaluate a flag associated with an experiment and confirm that the experiment receives an exposure.
+3. If the language supports aggregated evaluation events, confirm that evaluation data appears in Datadog.
+4. If using a local relay, check its connection and forwarding logs.
+5. Verify the OTLP path separately if the application uses `feature_flag.evaluations`.
 
-{{< code-block lang="bash" >}}
-# Serverless application
-DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config
-DD_AGENT_HOST=<PRIVATE_AGENT_HOSTNAME_OR_IP>
-DD_TRACE_AGENT_PORT=8126
-{{< /code-block >}}
+## Agent delivery
 
-For Java, use compatible `dd-openfeature` and `dd-java-agent` versions. Use version 1.65.0 or later for both components.
+Use this path when the application should receive configuration from an existing Datadog Agent. `serverless-init` does not replace the Agent for Remote Configuration.
 
-Configure the Agent with Remote Configuration and the API key:
+Configure the application:
 
-{{< code-block lang="bash" >}}
-DD_REMOTE_CONFIGURATION_ENABLED=true
-DD_API_KEY=<DATADOG_API_KEY>
-DD_SITE=<DATADOG_SITE>
-{{< /code-block >}}
+```bash
+export DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config
+export DD_AGENT_HOST='<PRIVATE_AGENT_HOSTNAME_OR_IP>'
+export DD_TRACE_AGENT_PORT=8126
+export DD_ENV='<YOUR_ENVIRONMENT>'
+```
 
-The serverless workload must be able to reach the Agent on a private network, and the Agent must be able to reach Datadog over HTTPS. Do not expose the Agent trace intake publicly.
+Configure the Agent with its API key, site, and Remote Configuration. The application must reach the Agent over a private network. The Agent must reach Datadog over HTTPS.
 
-Explicitly selecting `remote_config` enables the Feature Flags Remote Configuration subscription, even if application code does not initialize the provider. These requests contribute to server Feature Flags billing.
+For Java, load `dd-java-agent` 1.69.0 or later with `-javaagent`, alongside `dd-openfeature` 1.69.0 or later. Use the Java command or `JAVA_TOOL_OPTIONS` to set the JVM option. See [Java Remote Configuration][6].
 
-## Operational considerations
+## Runtime considerations
 
-- **Cold starts**: Blocking provider initialization waits for the first configuration and can add cold-start latency. Initialize asynchronously if serving caller-provided default values during startup is acceptable.
-- **Outbound connectivity**: Agentless delivery requires outbound HTTPS access to the Datadog-managed flag configuration service.
-- **API key ownership**: In agentless mode, the application owns `DD_API_KEY`. In `remote_config` mode, the Agent owns the API key.
-- **Flag updates**: Delivery is eventually consistent. Allow for the SDK polling interval and application startup time when testing changes.
-- **Last-known-good behavior**: After a configuration has been accepted, temporary network failures or malformed responses do not replace it.
-- **Runtime support**: Java requires Java 11 or later. For Node.js and Python, check the tracer's runtime compatibility requirements.
-- **Kill switch**: `DD_FEATURE_FLAGS_ENABLED` defaults to `true`. Set it to `false` to disable the provider and both configuration delivery paths. Evaluations then return caller-provided default values.
+- **Cold starts:** Blocking initialization adds the time needed to receive initial configuration. Use background initialization if the application can serve default values during startup.
+- **Java:** Standalone `dd-openfeature` does not require a Java agent or a tracing layer for agentless delivery.
+- **.NET:** The runtime must support the Datadog native profiler. The provider package alone is insufficient.
+- **Ruby:** Use a supported runtime and native extension. See [Ruby requirements][7].
+- **PHP:** The runtime must support the extension and subprocess sidecar. Pass deployment variables to PHP workers before startup.
+- **Edge runtimes:** Verify that the platform supports the selected SDK and its native dependencies. Browser-only runtimes cannot use the Node.js tracer provider.
 
-Datadog-managed agentless delivery is not available for Datadog for Government in these versions. Use Agent Remote Configuration on that site.
-
-If your deployment uses `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED`, see [Migrate from the legacy provider setting][5].
-
-## Environment notes
-
-### AWS Lambda
-
-Java, Node.js, and Python Lambda functions can use agentless configuration delivery when they run a minimum SDK version and can reach Datadog over HTTPS. Java functions must load `dd-java-agent` with `-javaagent`, either directly or through `JAVA_TOOL_OPTIONS`. A Java tracing layer can provide this setup. The Datadog Lambda Extension is not required for flag configuration.
-
-### Google Cloud serverless environments
-
-Java workloads can use agentless configuration delivery on Java 11 or later when the runtime can load `dd-java-agent`. The Java setup for [Cloud Run Functions][7] and [Cloud Run containers][8] uses `JAVA_TOOL_OPTIONS` to set `-javaagent`. Node.js and Python workloads require a supported tracer runtime. All runtimes require outbound HTTPS access.
-
-### Azure Functions
-
-Java function apps can use agentless configuration delivery on Java 11 or later when the runtime can load `dd-java-agent`. Node.js and Python function apps require a supported tracer runtime. All runtimes require outbound HTTPS access. An external Datadog Agent is only required when `remote_config` is selected.
-
-### Edge runtimes
-
-Some edge runtimes do not support the Datadog Node.js tracer APIs required by the Feature Flags provider. Verify tracer compatibility for the target platform before relying on agentless configuration delivery.
+Agentless delivery is not available for Datadog for Government. Use a supported configuration source for the selected site.
 
 ## Public API and local evaluation
 
-The public [Feature Flags API][4] is intended for managing flags and environments. It is not a per-request flag evaluation API for server-side applications.
-
-Do not query Datadog APIs from each serverless invocation to evaluate flags. Use the server SDK, which periodically loads flag configuration and evaluates locally.
-
-## Validate your setup
-
-Before enabling Feature Flags in production:
-
-1. Confirm the application uses a [minimum supported SDK version](#overview). For Java, confirm that the JVM loads `dd-java-agent`.
-2. For agentless delivery, confirm the application has `DD_API_KEY`, `DD_SITE`, and `DD_ENV`. For Agent Remote Configuration, confirm the Agent has its API key and Remote Configuration enabled.
-3. Initialize the OpenFeature provider and check that it reaches a ready state.
-4. Change a non-production flag in Datadog and confirm that the workload receives the updated value after the polling interval.
-5. Confirm that your application handles caller-provided defaults if configuration is unavailable during a cold start.
-6. For Node.js, do not plan experimentation workflows around evaluation metrics or exposure data. For Java and Python, configure a supported Datadog Agent or serverless telemetry path before you use these signals.
+The public Feature Flags API manages flags and environments. Use the server SDK to evaluate flags locally instead of querying the management API for each application request.
 
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /remote_configuration/
-[2]: /feature_flags/server/
-[3]: /feature_flags/server/nodejs/
-[4]: /api/latest/feature-flags/
-[5]: /feature_flags/concepts/configuration_sources/#migrate-an-existing-remote-configuration-setup
-[6]: /feature_flags/server/java/
-[7]: /serverless/google_cloud_run/functions/java/?tab=maven
-[8]: /serverless/google_cloud_run/containers/in_container/java/
-[9]: /feature_flags/server/python/
+[1]: /feature_flags/server/#getting-started
+[2]: /feature_flags/concepts/configuration_sources/
+[3]: /feature_flags/concepts/configuration_sources/#migrate-an-existing-remote-configuration-setup
+[4]: /feature_flags/guide/server_flag_evaluation_metrics/
+[5]: /serverless/
+[6]: /feature_flags/server/java/#use-agent-delivery
+[7]: /feature_flags/server/ruby/#getting-started
+[8]: /feature_flags/guide/server_evaluation_events/

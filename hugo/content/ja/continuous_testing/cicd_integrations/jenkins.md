@@ -1,51 +1,55 @@
 ---
 aliases:
 - /ja/synthetics/cicd_integrations/jenkins
-description: CI/CD パイプラインで Continuous Testing テストを実行するために、Jenkins インスタンスを構成します。
+description: CI/CD(継続的インテグレーション/継続的デリバリー) パイプラインで Continuous Testing テストを実行するように Jenkins
+  インスタンスを構成します。
 further_reading:
 - link: https://www.datadoghq.com/blog/jenkins-testing/
-  tag: GitHub
+  tag: ブログ
   text: Jenkins パイプラインで Datadog Synthetic テストを実行する
 - link: /continuous_integration/setup_pipelines/jenkins/
   tag: ドキュメント
-  text: Jenkins パイプラインでトレースを設定する
+  text: Jenkins パイプラインでトレーシングを設定する
 title: Jenkins
 ---
-
-## 概要
+## 概要 {#overview}
 
 Jenkins 環境に Continuous Testing テストを追加します。
 
-Datadog では、既存の Jenkins アーキテクチャーをモデル化し、ビジネス要件に合ったインストールをカスタマイズするソリューションを決定するために、SRE およびインフラストラクチャーチームと話し合うことを推奨しています。
+Datadog では、SRE(サイト信頼性エンジニアリング) チームおよびインフラストラクチャチームと相談し、既存の Jenkins アーキテクチャを反映し、ビジネス要件に合わせてインストールをカスタマイズできるソリューションを決定することを推奨しています。
 
-## セットアップ
+## セットアップ {#setup}
 
-Jenkins 環境で Docker を使用するには、[Docker と Pipeline の併用][1]をご覧ください。
+Jenkins 環境で Docker を使用するには、[Pipeline で Docker を使用する][1]を参照します。
 
-### 前提条件
+### 前提条件 {#prerequisites}
 
 * Node.js v10.24.1+
-* [Config File Provider][2] を介して Jenkins インスタンスにアップロードされたグローバル JSON コンフィギュレーションファイルです。このファイルは、Synthetics のテストセットアップのグローバルプロパティを定義するために必要です。
+* [Config File Provider][2] を通じて Jenkins インスタンスにアップロードされたグローバル JSON(JavaScript Object Notation) 構成ファイル。Synthetics テスト設定のグローバルプロパティを定義するには、このファイルが必要です。
 
-環境変数は、グローバルコンフィギュレーションファイル内に直接保存するか、[認証情報を使用する][3]ことができます。テストの構成について詳しくは、[テストの構成][4] を参照してください。
+環境変数は、グローバル構成ファイル内に直接保存するか、[認証情報を使用する][3]ことができます。テスト構成の詳細については、[テストを構成する][4]を参照します。
 
-### `@datadog/datadog-ci` パッケージの実行
+このページの例では、`datadog-access-token` という名前の Jenkins 認証情報から [サービスアクセストークン][6]を読み取り、`DD_ACCESS_TOKEN` 環境変数として公開します。これには `datadog-ci` v5.29.0 以降が必要です。それより前のバージョンでは、代わりに `DATADOG_APP_KEY` にアクセストークンを設定します。
 
-Jenkins Node.js プラグインを使用して、Jenkins 環境内に Node.js および npm パッケージをインストールし、実行します。
+{{< partial name="synthetics/access-token-enforcement.html" >}}
 
-既存の Datadog と Jenkins のインテグレーションについては、[Jenkins パイプラインにトレースを設定する][5]を参照してください。
+### `@datadog/datadog-ci` パッケージの実行 {#run-the-datadogdatadog-ci-package}
 
-### Node.js のインストールを追加する
+Jenkins Node.js プラグインを使用して、Jenkins 環境内で Node.js と npm のパッケージをインストールして実行します。
 
-Jenkins のグローバルなコンフィギュレーションパネルに移動し、Node.js のインストールを追加します。
+既存の Datadog-Jenkins インテグレーションの詳細については、[Jenkins パイプラインでトレーシングを設定する][5]を参照します。
 
-{{< img src="synthetics/cicd_integrations/jenkins/nodejs-installation.png" alt="Jenkins の Node.js インストール" style="width:80%;">}}
+### Node.js のインストールを追加 {#add-a-nodejs-installation}
 
-Node.js に関連するすべてのインストールに対して、`@datadog/datadog-ci` をグローバルにインストールします。
+Jenkins のグローバル {{< ui >}}Configuration{{< /ui >}} パネルに移動し、{{< ui >}}Node.js{{< /ui >}} のインストールを追加します。
 
-#### タグ
+{{< img src="synthetics/cicd_integrations/jenkins/nodejs-installation.png" alt="Jenkins での Node.js インストール" style="width:80%;">}}
 
-Jenkins の Declarative パイプラインでタグを使った Continuous Testing テストを実行するには
+関連するすべての Node.js インストールに対して、`@datadog/datadog-ci` をグローバルにインストールします。
+
+#### タグ {#tags}
+
+Jenkins の宣言型パイプラインでタグを使用して Continuous Testing テストを実行するには、次の手順に従います。
 
 {{< code-block lang="groovy" disable_copy="false" collapsible="true" >}}
 pipeline {
@@ -53,7 +57,7 @@ pipeline {
    stages {
        stage('Run e2e tests') {
            steps {
-               withCredentials([string(credentialsId: 'datadog-api-key', variable: 'DATADOG_API_KEY'), string(credentialsId: 'datadog-app-key', variable: 'DATADOG_APP_KEY')]) {
+               withCredentials([string(credentialsId: 'datadog-access-token', variable: 'DD_ACCESS_TOKEN')]) {
                    nodejs(nodeJSInstallationName: 'Node 10.24.x') {
                        configFileProvider(
                            [configFile(fileId: 'config-file-id', variable: 'DATADOG_CI_CONFIG')]) {
@@ -66,9 +70,9 @@ pipeline {
    }
 {{< /code-block >}}
 
-#### カスタムテストファイル
+#### カスタムテストファイル {#custom-test-file}
 
-Jenkins の Declarative パイプラインでカスタムテストファイルを使った Continuous Testing テストを実行するには
+Jenkins の宣言型パイプラインでカスタムテストファイルを使用して Continuous Testing テストを実行するには、次の手順に従います。
 
 {{< code-block lang="groovy" disable_copy="false" collapsible="true" >}}
 pipeline {
@@ -76,7 +80,7 @@ pipeline {
    stages {
        stage('Run e2e tests') {
            steps {
-               withCredentials([string(credentialsId: 'datadog-api-key', variable: 'DATADOG_API_KEY'), string(credentialsId: 'datadog-app-key', variable: 'DATADOG_APP_KEY')]) {
+               withCredentials([string(credentialsId: 'datadog-access-token', variable: 'DD_ACCESS_TOKEN')]) {
                    nodejs(nodeJSInstallationName: 'Node 10.24.x') {
                        configFileProvider(
                            [configFile(fileId: 'config-file-id', variable: 'DATADOG_CI_CONFIG'), configFile(fileId: 'test-file-id', variable: 'DATADOG_CI_TEST_FILE')]) {
@@ -90,11 +94,11 @@ pipeline {
 }
 {{< /code-block >}}
 
-以下のような出力が期待できます。
+次のような出力が得られます。
 
 {{< img src="synthetics/cicd_integrations/jenkins/example-test-run.png" alt="Jenkins でのテスト実行例" style="width:80%;">}}
 
-## 参考資料
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -103,3 +107,4 @@ pipeline {
 [3]: https://www.jenkins.io/doc/book/using/using-credentials/#adding-new-global-credentials
 [4]: /ja/continuous_testing/cicd_integrations/configuration#configure-tests
 [5]: /ja/continuous_integration/pipelines/jenkins/
+[6]: /ja/account_management/service-access-tokens/

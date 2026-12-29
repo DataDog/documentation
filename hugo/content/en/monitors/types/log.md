@@ -87,9 +87,11 @@ Trigger when the query meets one of the following conditions compared to a thres
 - `equal to`
 - `not equal to`
 
+Optionally, set an alert recovery threshold and a warning recovery threshold in {{< ui >}}Advanced Options{{< /ui >}} to add a condition for recovery. With the API, use `critical_recovery` and `warning_recovery` in `options.thresholds`. For more information, see [Recovery thresholds][15].
+
 #### No data and below alerts
 
-`NO DATA` is a state given when no logs match the monitor query during the time frame.
+By default, a log monitor doesn't enter the NO DATA state. Count queries evaluate missing data as zero against the thresholds, and other aggregations, such as average, show the last known status. To show NO DATA when no logs match the query, or when a group that previously reported data stops reporting, set the missing-data option to {{< ui >}}Show NO DATA{{< /ui >}} or {{< ui >}}Show NO DATA and notify{{< /ui >}}.
 
 To receive a notification when all groups matching a specific query have stopped sending logs, set the condition to `below 1`. This notifies when no logs match the monitor query in a given time frame across all aggregate groups.
 
@@ -153,3 +155,4 @@ Include a sample of 10 logs in the alert notification:
 [12]: /logs/explorer/analytics/#formulas
 [13]: /logs/explorer/advanced_search/#filter-logs-with-subqueries
 [14]: /logs/explorer/advanced_search/#filter-logs-based-on-reference-tables
+[15]: /monitors/guide/recovery-thresholds/

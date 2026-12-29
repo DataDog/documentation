@@ -51,7 +51,7 @@ El Datadog Agent envía datos a Datadog a través de una conexión TCP cifrada c
 
 ## Redes y proxy {#networking-and-proxying}
 
-Datadog es un producto SaaS: necesita establecer una conexión saliente desde su red a la internet pública para enviar datos de monitoreo. El tráfico siempre es iniciado por el Agent hacia Datadog desde una conexión TCP cifrada con TLS de forma predeterminada. Nunca se inician sesiones desde Datadog hacia el Agent. Consulte la página [Network][7] del Agent para obtener más información sobre cómo configurar firewalls para incluir en la lista de permitidos los dominios y puertos de Datadog requeridos. Además, si desea hacer un seguimiento de hosts sin conectividad directa a la internet pública, o con tráfico saliente restringido, considere enviar datos de seguimiento desde un [proxy][8].
+Datadog es un producto SaaS: necesita establecer una conexión saliente desde su red a la internet pública para enviar datos de monitoreo. El tráfico siempre es iniciado por el Agent hacia Datadog desde una conexión TCP cifrada con TLS de forma predeterminada. Nunca se inician sesiones desde Datadog hacia el Agent. Consulte la página [Network][7] del Agent para obtener más información sobre cómo configurar firewalls para incluir en la lista de permitidos los dominios y puertos de Datadog requeridos. Además, si desea hacer un seguimiento de servidores sin conectividad directa a la internet pública, o con tráfico saliente restringido, considere enviar datos de seguimiento desde un [proxy][8].
 
 ## Ofuscación de registros del Agent {#agent-logs-obfuscation}
 
@@ -71,7 +71,7 @@ El programa de Vulnerability Management de Datadog incluye evaluaciones periódi
 
 Con respecto a su Container Agent específicamente, Datadog realiza análisis estáticos de vulnerabilidad periódicos tanto en sus versiones de disponibilidad general (GA) como en las versiones candidatas (RC). El Datadog Container Agent se puede encontrar en registros públicos como se menciona en [Docker Agent][10], y además, el código fuente del Datadog Agent es de código abierto. Esto permite a los clientes realizar escaneos de vulnerabilidades con sus herramientas preferidas según una cadencia que satisfaga sus necesidades únicas. Esto proporciona la visibilidad necesaria para los clientes inclinados a hacer un seguimiento del Datadog Agent en busca de posibles vulnerabilidades.
 
-Si cree que ha descubierto un error en la seguridad de Datadog, consulte [Reportar un problema][11]. 
+Si cree que ha descubierto un error en la seguridad de Datadog, consulte [Reportar un problema][11].
 Para verificar el estado de una CVE específica, consulte la [página de vulnerabilidades de artefactos públicos][19]. Para obtener información adicional, comuníquese con el [Soporte de Datadog][12] a través de su proceso de soporte estándar. Al enviar un ticket de soporte a través del sitio web de Datadog, establezca el campo {{< ui >}}Product type{{< /ui >}} en {{< ui >}}Vulnerability Inquiry on Datadog Product{{< /ui >}}.
 
 ## Ejecución como usuario sin privilegios {#running-as-an-unprivileged-user}
@@ -153,6 +153,8 @@ agent diagnose show-metadata agent-telemetry
 | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | **Comprobaciones**                                  |                                                                                                                        |
 | checks.execution_time                       | Tiempo de ejecución de la verificación en milisegundos                                                                                 |
+| checks.metadata_message_oversized           | Número de mensajes de error y advertencia por comprobación que exceden el límite de tamaño para la carga útil de metadatos de la comprobación              |
+| checks.metadata_message_oversized_bytes     | Tamaño original, en bytes, de los mensajes de error y advertencia por comprobación que exceden el límite de tamaño para la carga útil de metadatos de la comprobación               |
 | pymem.inuse                                 | Número de bytes asignados por el intérprete de Python                                                                    |
 | **Registros y métricas**                        |                                                                                                                        |
 | dogstatsd.udp_packets_bytes                 | Bytes de paquetes UDP de DogStatsD                                                                                            |
@@ -179,12 +181,15 @@ agent diagnose show-metadata agent-telemetry
 | logs_destination.destination_workers        | Número máximo de conexiones HTTP activas por destino de registro                                                          |
 | point.dropped                               | Número total de métricas descartadas                                                                                        |
 | point.sent                                  | Número total de métricas enviadas                                                                                           |
+| serializer.metadata_payload_dropped         | Número de cargas útiles de metadatos descartadas por exceder los límites de tamaño de la carga útil, etiquetadas por límite excedido (comprimido, sin comprimir o ambos) |
+| serializer.metadata_payload_dropped_bytes   | Tamaño en bytes de las cargas útiles de metadatos descartadas por exceder los límites de tamaño de la carga útil, etiquetadas por tamaño comprimido o sin comprimir |
 | transactions.input_count                    | Número de transacciones entrantes                                                                                             |
 | transactions.input_bytes                    | Tamaño de la carga útil de la transacción entrante en bytes                                                                             |
 | transactions.success                        | Número de transacciones exitosas                                                                                           |
 | transactions.success_bytes                  | Tamaño de la carga útil de la transacción exitosa en bytes                                                                          |
 | transactions.requeued                       | Número de reencolamientos de transacciones                                                                                              |
 | transactions.retries                        | Número de reintentos de transacciones                                                                                                |
+| transactions.http_errors                    | Recuento de errores HTTP de transacciones por código HTTP                                                                         |
 | **Base de datos**                                |                                                                                                                        |
 | oracle.activity_samples_count               | Número de filas obtenidas al medir la actividad de consultas (Número de muestras de actividad recopiladas)                              |
 | oracle.activity_latency                     | Tiempo para recuperar la actividad de consultas en milisegundos                                                                        |
@@ -203,6 +208,8 @@ agent diagnose show-metadata agent-telemetry
 | postgres.schema_tables_count                | Total de tablas en el esquema de Postgres                                                                                        |
 | **API**                                     |                                                                                                                        |
 | api_server.request_duration_seconds         | Rendimiento de ejecución de comandos CLI (si se ejecutan)                                                                       |
+| **Configuración**                           |                                                                                                                        |
+| config.schema_violations                    | Número de ajustes en `datadog.yaml` o `system-probe.yaml` que no coinciden con el esquema de configuración, etiquetados por archivo de configuración, nombre del ajuste, dónde se estableció el ajuste (por ejemplo, un archivo de configuración o una variable de entorno), método de instalación y tipo de error. Los valores configurados no se recopilan. |
 | **Eventos**                                  |                                                                                                                        |
 | agent_bsod                                  | Datos de la pantalla azul de la muerte (BSOD) relacionados con el Agent, incluyendo el código BugCheck, cuatro argumentos asociados y la pila de llamadas de bloqueo sin simbolizar |
 | **Service Discovery**                       |                                                                                                                        |
@@ -210,8 +217,24 @@ agent diagnose show-metadata agent-telemetry
 | **Autodiscovery**                          |                                                                                                                        |
 | autodiscovery.discovery_queue_depth         | Número de servicios actualmente en la cola de descubrimiento de integraciones del Agent                                                |
 | autodiscovery.discovery_results             | Recuento de los intentos de descubrimiento de integraciones del Agent, etiquetados por resultado (éxito o error)                             |
+| **Administrador de procesos**                         |                                                                                                                        |
+| runtime.procmgr_daemon_reachable            | Si el Agent puede comunicarse con el `dd-procmgrd` demonio del administrador de procesos                                                   |
+| runtime.procmgr_daemon_ready                | Si `dd-procmgrd` informa que está listo para supervisar procesos                                                  |
+| runtime.procmgr_daemon_service_state        | Estado de la unidad del SO o del servicio de Windows de `dd-procmgrd` (no la disponibilidad de gRPC), etiquetado por estado                                 |
+| runtime.procmgr_process_running             | Si un proceso supervisado por `dd-procmgrd` se está ejecutando, por proceso                                                  |
+| runtime.procmgr_process_state               | El estado que `dd-procmgrd` informa para un proceso supervisado, etiquetado por proceso y estado                                  |
+| runtime.agent_service_installed             | Si un servicio de Agent está instalado en el servidor, por servicio                                                         |
+| runtime.agent_service_procmgr_configured    | Si un servicio de Agent tiene un archivo de configuración `processes.d` para `dd-procmgrd`, por servicio                         |
+| runtime.agent_service_management_mode       | Qué supervisor gestiona un servicio de Agent, etiquetado por servicio y modo (none, procmgr, systemd, windows_service)        |
+| runtime.agent_service_running               | Si un proceso de servicio de Agent está activo bajo un supervisor, etiquetado por servicio y supervisor (procmgr, systemd, windows_service) |
 | **GPU Monitoring**                          |                                                                                                                        |
 | gpu.device_total                            | Número total de GPUs en el sistema                                                                                     |
+| amd_gpu.device_total                        | Número total de GPUs AMD en el sistema                                                                                 |
+| gpu.collectors__created                     | Número de recopiladores de métricas de GPU creados, etiquetados por resultado (éxito o error), recopilador y propiedades de GPU            |
+| gpu.collectors__collection_runs             | Número de ejecuciones de recopilador de métricas de GPU, etiquetadas por recopilador y propiedades de GPU                                            |
+| gpu.collectors__collection_errors           | Número de ejecuciones fallidas de recopilador de métricas de GPU, etiquetadas por recopilador y propiedades de GPU                                     |
+| gpu.container_gpu_mapping_failure_pct       | Porcentaje de contenedores de GPU cuyas GPU no se pudieron asociar con dispositivos                                                |
+| gpu.driver_events__parse_failures           | Número de eventos del controlador de NVIDIA que no se pudieron analizar, etiquetados por motivo                                              |
 | **APM**                                     |                                                                                                                        |
 | trace.enabled                               | Si el proceso trace-agent se está ejecutando.                                                                            |
 | trace.working                               | Si el proceso trace-agent está recibiendo y enviando trazas.                                                       |
@@ -226,8 +249,8 @@ agent diagnose show-metadata agent-telemetry
 | admission_webhooks.library_injection_attempts | Número de intentos de inyección de biblioteca                                                                                 |
 | admission_webhooks.library_injection_errors | Número de errores de inyección de biblioteca                                                                                     |
 | admission_webhooks.patcher_errors           | Número de errores del parcheador de webhooks de admisión                                                                             |
-| admission_webhooks.rc_provider_configs      | Número de configuraciones del proveedor de configuración remota                                                                        |
-| admission_webhooks.rc_provider_configs_invalid | Número de configuraciones no válidas del proveedor de configuración remota                                                             |
+| admission_webhooks.rc_provider_configs      | Número de configuraciones del proveedor de Remote Configuration                                                                        |
+| admission_webhooks.rc_provider_configs_invalid | Número de configuraciones no válidas del proveedor de Remote Configuration                                                             |
 | admission_webhooks.image_resolution_attempts | Número de intentos de resolución de imagen                                                                                   |
 | autodiscovery.errors                        | Número de errores de Autodiscovery                                                                                         |
 | autodiscovery.watched_resources             | Número de recursos observados por Autodiscovery                                                                              |
@@ -235,14 +258,21 @@ agent diagnose show-metadata agent-telemetry
 | cluster_checks.configs_dangling             | Número de configuraciones de verificación de clúster huérfanas                                                                        |
 | cluster_checks.configs_info                 | Nombres de las comprobaciones de clúster enviadas                                                                             |
 | cluster_checks.unscheduled_check            | Número de comprobaciones de clúster no programadas                                                                                   |
+| cluster_checks.nodes_reporting              | Número de Agents de nodo que informan al Cluster Agent                                                                   |
+| cluster_checks.rebalancing_decisions        | Número de decisiones de reequilibrio de verificación de clúster                                                                          |
+| cluster_checks.successful_rebalancing_moves | Número de movimientos de reequilibrio de verificación de clúster exitosos                                                                   |
+| cluster_checks.failed_stats_collection      | Número de intentos fallidos de recopilación de estadísticas del Cluster Check Runner                                                        |
+| endpoint_checks.configs_dispatched          | Número de configuraciones de verificación de puntos de conexión enviadas                                                                     |
 | instrumentation_controller.resources        | Número de `DatadogInstrumentation` recursos rastreados por el controlador                                                 |
 | instrumentation_controller.reconciliations  | Número de intentos de reconciliación de la sección `DatadogInstrumentation`, etiquetados por sección y estado                       |
 | language_detection_patcher.patches          | Número de parches del parcheador de detección de idioma                                                                           |
+| metadata_streaming.history_resyncs          | Número total de resincronizaciones que ha realizado el Cluster Agent porque un Agent se quedó atrás respecto del historial de versiones conservado |
 | tagger.stored_entities                      | Número de entidades almacenadas en el Tagger                                                                                |
 | workloadmeta.stored_entities                | Número de entidades almacenadas en WorkloadMeta                                                                              |
 | workloadmeta.pull_errors                    | Número de errores de extracción de WorkloadMeta                                                                                     |
 | appsec_injector.watched_changes             | Número de cambios detectados por el inyector de AppSec para los recursos observados                                                |
 | appsec_injector.sidecar_mutations           | Número de resultados de admisión de sidecar del inyector de AppSec (mutación y eliminación de pod)                                       |
+| appsec_injector.enabled                     | Establecido en 1 para cada tipo de proxy para el que se ejecuta el inyector de AppSec, etiquetado por tipo de proxy y modo de inyección                     |
 | agent_performance.containers_restarts       | Número de reinicios de contenedor para los pods del Cluster Agent y del Cluster Checks Runner                                      |
 | agent_performance.containers_terminated     | Número de terminaciones de contenedor para los pods del Cluster Agent y del Cluster Checks Runner, etiquetadas por motivo                |
 | agent_performance.memory_usage              | Uso total de memoria del tiempo de ejecución del contenedor, en bytes, para los pods del Cluster Agent y del Cluster Checks Runner                   |
@@ -251,10 +281,44 @@ agent diagnose show-metadata agent-telemetry
 | **eBPF**                                    |                                                                                                                        |
 | ebpf.core_load_success                      | Número de cargas exitosas de un programa eBPF CO-RE                                                                    |
 | ebpf.core_load_error                        | Número de errores al cargar un programa eBPF CO-RE                                                                         |
-| ebpf.core_remoteconfig_success              | Número de descargas exitosas de datos BTF (BPF Type Format) desde la configuración remota                                 |
-| ebpf.core_remoteconfig_error                | Número de errores al descargar datos BTF desde la configuración remota                                                        |
+| ebpf.core_remoteconfig_success              | Número de descargas exitosas de datos BTF (BPF Type Format) desde la Remote Configuration                                 |
+| ebpf.core_remoteconfig_error                | Número de errores al descargar datos BTF desde la Remote Configuration                                                        |
+| **CSI Driver**                              |                                                                                                                        |
+| datadog_csi_driver.node_publish_volume_attempts   | Número de solicitudes de publicación (montaje) de volumen recibidas por el servidor de nodo CSI, etiquetadas por estado y tipo de volumen      |
+| datadog_csi_driver.node_unpublish_volume_attempts | Número de solicitudes de despublicación (desmontaje) de volumen recibidas por el servidor de nodo CSI, etiquetadas por estado                  |
+| datadog_csi_driver.library_resolutions            | Número de intentos para resolver una biblioteca de APM para un volumen, etiquetado por biblioteca y resultado                          |
+| datadog_csi_driver.library_download_duration_seconds_count | Número de descargas de bibliotecas desde un registro (recuento del histograma de duración de descarga), etiquetado por biblioteca y registro |
+| datadog_csi_driver.library_download_duration_seconds_sum   | Tiempo total dedicado a descargar bibliotecas desde un registro, en segundos (suma del histograma de duración de descarga), etiquetado por biblioteca y registro |
+| datadog_csi_driver.library_cleanup                | Número de intentos de limpieza para bibliotecas en caché no utilizadas, etiquetado por biblioteca, estado y estrategia                  |
+| datadog_csi_driver.libraries_cached               | Número de versiones de biblioteca almacenadas en disco, por biblioteca                                                          |
+| datadog_csi_driver.libraries_cached_bytes         | Tamaño acumulado en disco de las bibliotecas en caché, en bytes, por biblioteca                                              |
+| datadog_csi_driver.library_volume_links           | Número de volúmenes vinculados a una biblioteca, por biblioteca                                                              |
 
 Solo se emiten las métricas aplicables. Por ejemplo, si DBM no está habilitado, no se emite ninguna de las métricas relacionadas con la base de datos.
+
+### Métricas de solución de problemas {#troubleshooting-metrics}
+
+A partir del Agent v7.85.0, el soporte de Datadog puede habilitar temporalmente la recopilación de las siguientes métricas adicionales en un servidor para investigar un problema como la falta de datos.
+Fuera de ese caso, estas métricas no se recopilan; tampoco se recopilan si la telemetría del Agent o Remote Configuration están deshabilitadas.
+
+| Métricas ([source][2])                       | Descripción                                                                                                            |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **Entrega de datos**                           |                                                                                                                        |
+| transactions.errors                         | Recuento de errores de transacción, etiquetado por dominio, punto de conexión y tipo de error (DNS, conexión, TLS, escritura o error HTTP)  |
+| transactions.dropped                        | Recuento de transacciones descartadas por el Agent, etiquetado por dominio y punto de conexión                                              |
+| transactions.retry_queue_size               | Número de transacciones pendientes de reintento, etiquetado por dominio                                                         |
+| transactions.connection_events              | Recuento de búsquedas DNS exitosas y nuevas conexiones a Datadog, etiquetado por tipo de evento                                   |
+| **Agregación**                             |                                                                                                                        |
+| aggregator.flush                            | Recuento de series, sketches, eventos y comprobaciones de servicio vaciados por el agregador del Agent, etiquetado por tipo de datos y estado  |
+| aggregator.processed                        | Recuento de muestras recibidas por el agregador del Agent, etiquetado por tipo de datos                                                 |
+| **DogStatsD**                               |                                                                                                                        |
+| dogstatsd.processed                         | Cantidad de métricas, eventos y comprobaciones de servicio procesados por DogStatsD, etiquetados por tipo de mensaje y estado (ok o error)   |
+| dogstatsd.udp_packets                       | Cantidad de paquetes UDP de DogStatsD, etiquetados por estado (ok o error)                                                         |
+| dogstatsd.uds_packets                       | Cantidad de paquetes UDS de DogStatsD, etiquetados por transporte y estado (ok o error)                                           |
+| dogstatsd.uds_origin_detection_error        | Cantidad de errores de detección del origen en UDS de DogStatsD, etiquetados por transporte                                                    |
+| **Entradas**                                  |                                                                                                                        |
+| checks.warnings                             | Cantidad de advertencias generadas por cada comprobación                                                                          |
+| checks.metrics_samples                      | Cantidad de muestras de métricas enviadas por cada comprobación                                                                 |
 
 
 [1]: https://github.com/DataDog/datadog-agent/blob/4dc6ed6eb069bdea7e93f2d267ac5086a98c968c/comp/core/agenttelemetry/impl/sender.go#L218-L221
@@ -262,7 +326,7 @@ Solo se emiten las métricas aplicables. Por ejemplo, si DBM no está habilitado
 
 {{< /site-region >}}
 
-### Lecturas Adicionales {#further-reading}
+### Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

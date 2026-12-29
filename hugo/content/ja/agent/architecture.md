@@ -1,4 +1,5 @@
 ---
+description: メインプロセス、Collector や Forwarder などのコンポーネント、ポート構成を含む Datadog Agent のアーキテクチャの概要
 disable_toc: false
 further_reading:
 - link: /agent/supported_platforms/
@@ -6,23 +7,23 @@ further_reading:
   text: サポートされているプラットフォーム
 - link: /agent/configuration/
   tag: ドキュメント
-  text: Agent 構成
-title: Agent アーキテクチャ
+  text: Agent の設定
+title: Agent のアーキテクチャ
 ---
+## Agent のアーキテクチャ {#agent-architecture}
 
-## Agent アーキテクチャ
-
-Agent 6 と 7 は、インフラストラクチャーメトリクスとログの収集、および [DogStatsD メトリクス][1]の受信を担当するメインプロセスで構成されています。このプロセスの主なコンポーネントは次のとおりです:
+Agent 6 および 7 は、インフラストラクチャのメトリクスとログを収集し、[DogStatsD メトリクス][1]を受信するメインプロセスで構成されています。このプロセスの主なコンポーネントは次のとおりです: 
 
 * Collector: チェックを実行し、メトリクスを収集します。
-* Forwarder: ペイロードを Datadog へ送信します。
+* Forwarder: Datadog にペイロードを送信します。
 
-`datadog.yaml` 構成ファイルで有効にすると、次の 2 つのオプションのプロセスが Agent によって生成されます。
+以下のオプションのプロセスは、`datadog.yaml` 設定ファイルで有効にすると Agent によって起動されます: 
 
-* APM Agent: [トレース][2]を収集するプロセス。デフォルトで有効です。
-* Process Agent: 実行中のプロセス情報を収集するプロセス。デフォルトでは利用可能なコンテナのみを収集し、それ以外の場合は無効です。
+* APM Agent は、[トレース][2]を収集するプロセスです。デフォルトで有効になっています。
+* Process Agent は、実行中のプロセスの情報を収集するプロセスです。デフォルトでは、Process Agent は利用可能なコンテナの情報のみを収集し、それ以外の場合は無効です。
+* [Agent Data Plane][8] (プレビュー)は、メインプロセスの代わりに [DogStatsD メトリクス][1]を受信、集計、転送するプロセスです。一部の Kubernetes デプロイメントではデフォルトで有効になっています。[デフォルトの有効化][9]を参照します。
 
-Windows では、サービスは次のように一覧表示されます。
+Windows では、サービスは次のように表示されます: 
 
 | サービス               | 説明           |
 |-----------------------|-----------------------|
@@ -30,30 +31,39 @@ Windows では、サービスは次のように一覧表示されます。
 | datadog-trace-agent   | Datadog Trace Agent   |
 | datadog-process-agent | Datadog Process Agent |
 
-デフォルトでは、Agent は Linux で 3 つ、Windows と macOS で 4 つの[ポート][3]をバインドします:
+デフォルトでは、Agent は Linux で 3 つ、Windows および macOS で 4 つの[ポート][3]をバインドします: 
 
 | ポート | 説明                                                                                 |
 |------|---------------------------------------------------------------------------------------------|
-| 5000 | Agent に関するランタイムメトリクスを公開します。                                                    |
-| 5001 | Agent の CLI と GUI で使用され、コマンドを送信して実行中の Agent から情報を取得します。 |
-| 5002 | Windows と macOS で GUI サーバを提供します。                                                   |
-| 8125 | DogStatsD サーバーで使用され、外部メトリクスを受信します。                                  |
+| 5000 | Agent のランタイムメトリクスを公開します。                                                   |
+| 5001 | Agent CLI(コマンドラインインターフェイス)と GUI(グラフィカルユーザーインターフェイス)が、実行中の Agent にコマンドを送信し、情報を取得するために使用します。|
+| 5002 | Windows および macOS で GUI サーバーを提供します。                                                  |
+| 8125 | DogStatsD サーバーが外部メトリクスを受信するために使用します。                                 |
 
-ポートの構成については、[ネットワークトラフィック][4]を参照してください。
+Agent Data Plane が有効な場合、メインプロセスに代わってポート 8125 をバインドし、さらに次のポートをバインドします: 
 
-### コレクター
+| ポート | 説明                                                                                           |
+|------|-------------------------------------------------------------------------------------------------------|
+| 5100 | Agent Data Plane のランタイムメトリクスを公開します。                                                  |
+| 5101 | Agent Data Plane CLI とメインの Agent プロセスが、Agent Data Plane にコマンドを送信するために使用します。|
 
-Collector はすべての標準メトリクスを 15 秒ごとに収集します。Agent 6 には統合および[カスタムチェック][5]を実行するための Python 2.7 インタープリタが組み込まれています。
+ポートの設定については、[Network Traffic][4]を参照します。
 
-### Forwarder
+### Collector {#collector}
 
-Agent Forwarder はメトリクスを HTTPS 経由で Datadog へ送信します。バッファリングによりネットワーク分断がメトリクスレポートへ影響することを防ぎます。メトリクスはメモリ内にバッファされ、サイズまたは未送信リクエスト数が上限に達すると、Forwarder のメモリ使用量を抑えるために最も古いメトリクスから破棄されます。ログは SSL で暗号化された TCP 接続により Datadog へ送信されます。
+コレクターは、15 秒ごとにすべての標準メトリクスを収集します。Agent 6 には、インテグレーションおよび[カスタムチェック][5]を実行するための Python 2.7 インタープリターが組み込まれています。
 
-### DogStatsD
+### Forwarder {#forwarder}
 
-Agent 6 では、DogStatsD は [Etsy の StatsD][6] メトリクス集約デーモンを Golang で実装したものです。DogStatsD は UDP または UNIX ソケット経由で任意のメトリクスを受信してロールアップし、レイテンシを追加することなくカスタムコードを計測できます。詳細は [DogStatsD][7] を参照してください。
+Agent のフォワーダーは、HTTPS 経由で Datadog にメトリクスを送信します。バッファリングにより、ネットワークの分断がメトリクスの報告に影響を与えるのを防ぎます。メトリクスは、サイズまたは未処理の送信リクエスト数の制限に達するまで、メモリにバッファリングされます。その後、フォワーダーのメモリ使用量を管理可能な状態に保つため、最も古いメトリクスから破棄されます。ログは、SSL(セキュアソケットレイヤー)で暗号化された TCP(伝送制御プロトコル)接続を介して Datadog に送信されます。
 
-## 参考資料
+### DogStatsD {#dogstatsd}
+
+Agent 6 では、DogStatsD は [Etsy の StatsD][6]メトリクス集約デーモンの Golang 実装です。DogStatsD は、UDP(ユーザーデータグラムプロトコル)または UNIX ソケットを介して任意のメトリクスを受信・集約し、レイテンシーを増やさずにカスタムコードの計測を可能にします。[DogStatsD][7]の詳細を参照します。
+
+[Agent Data Plane][8]が有効な場合、メインの Agent プロセスに代わって DogStatsD サーバーを実行します。チェックのメトリクスは、引き続きメインの Agent プロセスによって処理されます。
+
+## 詳細情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -61,6 +71,8 @@ Agent 6 では、DogStatsD は [Etsy の StatsD][6] メトリクス集約デー�
 [2]: /ja/tracing/guide/terminology/
 [3]: /ja/agent/configuration/network/#open-ports
 [4]: /ja/agent/configuration/network#configure-ports
-[5]: /ja/developers/custom_checks/write_agent_check/
+[5]: /ja/extend/custom_checks/write_agent_check/
 [6]: https://github.com/etsy/statsd
 [7]: /ja/metrics/custom_metrics/dogstatsd_metrics_submission/
+[8]: /ja/agent/configuration/agent-data-plane/
+[9]: /ja/agent/configuration/agent-data-plane/#default-enablement

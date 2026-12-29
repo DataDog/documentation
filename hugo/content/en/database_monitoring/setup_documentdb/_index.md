@@ -8,10 +8,10 @@ disable_sidebar: true
 
 |       | Instance-based cluster |
 | ----- | ---------------------- |
-| 4.0.0 | {{< X >}}              |
+| 4.0.0 (Agent 7.84.x or earlier only) | {{< X >}} |
 | 5.0.0 | {{< X >}}              |
 
-**Note**: Elastic clusters are not supported for these versions. Amazon DocumentDB version 3.6.0 is also not supported.
+**Note**: Elastic clusters are not supported for these versions. Amazon DocumentDB version 3.6.0 is also not supported. Agent 7.85.0 and later require Amazon DocumentDB 5.0.0 or later. To monitor a 4.0.0 cluster, use Agent 7.84.x.
 
 For setup instructions, select your hosting type:
 

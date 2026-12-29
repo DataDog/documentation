@@ -22,11 +22,15 @@ further_reading:
   text: Déclenchez des workflows
 title: Testez et déboguez
 ---
+{{< site-region region="gov2" >}}
+<div class="alert alert-info">Workflow Automation est en préversion sur votre site Datadog sélectionné ({{< region-param key=dd_site_name >}}).</div>
+{{< /site-region >}}
+
 ## Tester un déclencheur de monitor {#test-a-monitor-trigger}
 
 Vous pouvez tester un déclencheur de monitor lors de la création d'un workflow. Le test d'un monitor génère un extrait que vous pouvez coller dans votre fenêtre de notification de monitor pour déclencher le workflow.
 
-Pour tester un déclencheur de monitor :
+Pour tester un déclencheur de monitor :
 1. Sélectionnez l'action de déclencheur de monitor dans votre workflow.
 1. Cliquez sur {{< ui >}}Test from Monitor{{< /ui >}}.
 1. Si votre monitor transmet des entrées au workflow, saisissez une valeur de test sous {{< ui >}}Workflow Inputs{{< /ui >}}.
@@ -39,7 +43,7 @@ Pour tester un déclencheur de monitor :
 
 Pour vous assurer qu'une étape fonctionne comme souhaité sans avoir à exécuter l'intégralité du workflow, vous pouvez tester l'étape indépendamment.
 
-Pour tester une étape de workflow :
+Pour tester une étape de workflow :
 1. Cliquez sur {{< ui >}}Test{{< /ui >}} dans la section {{< ui >}}Inputs{{< /ui >}} de l'étape.
 1. Optionnellement, ajustez la configuration de l'étape. Si votre étape utilise des variables de sortie d'une étape précédente, saisissez des données de test codées en dur que l'étape pourra utiliser.
 1. Cliquez sur {{< ui >}}Test{{< /ui >}} pour tester l'action.
@@ -52,7 +56,7 @@ Le test n'est pas disponible pour les actions de branchement et de logique. Pour
 
 Vous pouvez utiliser {{< ui >}}Run History{{< /ui >}} d'un workflow pour déboguer une étape ayant échoué. Cliquez sur {{< ui >}}Configuration{{< /ui >}} ou {{< ui >}}Run History{{< /ui >}} en haut à gauche pour basculer entre les vues de configuration et d'historique d'exécution.
 
-Cliquer sur une étape ayant échoué vous donne les entrées, les sorties et le contexte d'exécution de l'étape, ainsi que le message d'erreur associé. L'exemple ci-dessous montre une étape _GitHub pull request status_ ayant échoué. Le message d'erreur indique que l'étape a échoué en raison d'autorisations manquantes :
+Cliquer sur une étape ayant échoué vous donne les entrées, les sorties et le contexte d'exécution de l'étape, ainsi que le message d'erreur associé. L'exemple ci-dessous montre une étape _GitHub pull request status_ ayant échoué. Le message d'erreur indique que l'étape a échoué en raison d'autorisations manquantes :
 
 {{< img src="actions/workflows/test_and_debug/failed-step4.png" alt="Un workflow avec une étape ayant échoué." >}}
 
@@ -72,7 +76,7 @@ Les corrections par IA s'appliquent aux problèmes de configuration du workflow,
 Si l'étape ayant échoué déclenche un autre workflow, Bits Chat peut tracer la défaillance dans le workflow déclenché pour diagnostiquer et proposer une correction également à ce niveau.
 
 
-## Lectures complémentaires {#further-reading}
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

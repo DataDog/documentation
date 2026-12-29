@@ -1,141 +1,128 @@
 ---
 algolia:
-  category: Documentación
+  category: Documentation
   rank: 70
-  subcategory: Tests de API Synthetic
+  subcategory: Synthetic API Tests
   tags:
   - udp
-  - test udp
-  - tests udp
-description: Simular conexiones UDP en tus hosts
+  - udp test
+  - udp tests
+description: Simule conexiones UDP en sus servidores
 further_reading:
 - link: https://www.datadoghq.com/blog/introducing-synthetic-monitoring/
   tag: Blog
-  text: Presentación de la monitorización Synthetic de Datadog
+  text: Introducción a Datadog Synthetic Monitoring
 - link: https://www.datadoghq.com/blog/udp-websocket-api-tests/
   tag: Blog
-  text: Ejecutar tests UDP y WebSocket para monitorizar aplicaciones críticas para
-    la latencia
+  text: Ejecute pruebas UDP y WebSocket para monitorear aplicaciones sensibles a la
+    latencia
 - link: /getting_started/synthetics/api_test/
   tag: Documentación
-  text: Empezando con los tests de API
+  text: Comience con las pruebas de API
 - link: /synthetics/guide/synthetic-test-monitors
   tag: Documentación
-  text: Más información sobre los monitores de test Synthetic
-title: Tests UDP
+  text: Obtenga información sobre los monitores de prueba Synthetic
+title: Pruebas UDP
 ---
-## Información general
+## Descripción general {#overview}
 
-Los tests UDP permiten monitorizar que las conexiones UDP de bajo nivel puedan establecerse en los puertos de los hosts correspondientes, para garantizar la disponibilidad de cualquiera de los servicios presentes en los puertos UDP. Al contar con datos de tiempo de respuesta integrados, podrás realizar un seguimiento del rendimiento de tus aplicaciones de red y recibir alertas en caso de que se produzca una lentitud inesperada. 
+Las pruebas UDP le permiten monitorear si se pueden establecer conexiones UDP de bajo nivel en los puertos de servidores determinados, asegurando la disponibilidad de cualquier servicio que resida en puertos UDP. Con datos de tiempo de respuesta integrados, puede hacer un seguimiento del rendimiento de sus aplicaciones de red y recibir alertas en caso de lentitud inesperada.
 
-En el caso del tráfico UDP normal, se transmite información desde un origen hasta un destino sin solicitar reconocimiento. Para poder monitorizar tus servicios UDP, Datadog recomienda tener un proceso en el host receptor que escuche en el puerto UDP y responda. Luego de configurar este proceso, puedes crear un test UDP y establecer una aserción sobre la respuesta esperada.
+En el tráfico UDP normal, usted transmite información de una fuente a un destino sin solicitar confirmación. Para monitorear sus servicios UDP, Datadog recomienda tener un proceso en el servidor receptor que escuche en el puerto UDP y responda. Después de configurar este proceso, puede crear una prueba UDP y establecer una aserción sobre la respuesta esperada.
 
-Los tests UDP pueden ejecutarse tanto desde [localizaciones gestionadas](#select-locations) como [privadas][1], dependiendo de si prefieres ejecutarlos desde fuera o dentro de tu red. Los tests UDP pueden ejecutarse de forma programada, bajo demanda o directamente dentro de tus [pipelines CI/CD][2].
+Las pruebas UDP pueden ejecutarse desde ubicaciones [administradas](#select-locations) y [ubicaciones privadas][1], según prefiera ejecutar la prueba desde fuera o dentro de su red. Las pruebas UDP pueden ejecutarse según un horario, bajo demanda o directamente dentro de sus [canalizaciones de CI/CD][2].
 
-## Configuración
+## Configuración {#configuration}
 
-Puedes crear un test utilizando una de las siguientes opciones:
+Puede crear una prueba utilizando una de las siguientes opciones:
 
-   - **Crea un test a partir de una plantilla**:
+   - **Cree una prueba a partir de una plantilla**:
 
-     1. Pasa el ratón por encima de una de las plantillas ya rellenadas y haz clic en **View Template** (Ver plantilla). Se abrirá un panel lateral en el que se mostrará la información de configuración rellenada previamente, que incluye: detalles de tests, detalles de solicitudes, aserciones, condiciones de alerta y parámetros de monitor. 
-     2. Haz clic en **+Create Test** (+Crear test) para abrir la página **Define Request** (Definir solicitud), en la que podrás revisar y editar las opciones de configuración rellenadas previamente. Los campos presentados son idénticos a aquellos disponibles cuando se crea un test desde cero.
-     3. Haz clic en **Save Details** (Guardar detalles) para enviar tu test de API. <br /><br>
-        {{< img src="getting_started/synthetics/synthetics_templates_api_video.mp4" alt="Vídeo de la página de inicio del test de la API de Synthetics" video="true" >}}
+     1. Pase el cursor sobre una de las plantillas precargadas y haga clic en {{< ui >}}View Template{{< /ui >}}. Esto abre un panel lateral que muestra información de configuración precargada, incluyendo: {{< ui >}}Test Details{{< /ui >}}, {{< ui >}}Request Details{{< /ui >}}, {{< ui >}}Assertions{{< /ui >}}, {{< ui >}}Alert Conditions{{< /ui >}} y {{< ui >}}Monitor Settings{{< /ui >}}.
+     2. Haga clic en {{< ui >}}\+ Create Test{{< /ui >}} para abrir la página {{< ui >}}Define Request{{< /ui >}}, donde puede revisar y editar las opciones de configuración prellenadas. Los campos presentados son idénticos a los disponibles al crear una prueba desde cero.
+     3. Haga clic en {{< ui >}}Save Details{{< /ui >}} para enviar su prueba de API.<br /><br>
+        {{< img src="getting_started/synthetics/synthetics_templates_api_video.mp4" alt="Video de la página de inicio de la prueba de API de Synthetics con plantillas" video="true" >}}
 
-  - **Crea un test desde cero**:
+  - **Cree una prueba desde cero**:
 
-    1. Para crear un test desde cero, haz clic en la plantilla **+ Start from scratch** (+ Empezar desde cero) y selecciona el tipo de solicitud `UDP`.
-    1. Especifica el **Host** y el **Puerto** para ejecutar tu test.
-    1. Introduce la cadena que quieres enviar en tu test.
-    1. Especifica la cantidad de tiempo en segundos antes de que se inicie un tiempo de espera en el test (opcional).
-    1. **Pon un nombre** a tu test UDP.
-    1. Añade **etiquetas** de entorno así como cualquier otra etiqueta a tu test UDP. A continuación, puedes utilizar estas etiquetas para filtrar a través de tus tests de Synthetic en la [página de monitorización de Synthetic y tests continuos][3]. 
-    1. Haz clic en **Test Host* (Probar host) para probar la configuración de la solicitud. Aparecerá una vista previa de la respuesta en la parte derecha de la pantalla.<br /><br>
+    1. Para crear una prueba desde cero, haga clic en la plantilla {{< ui >}}\+ Start from scratch{{< /ui >}}, luego seleccione el tipo de solicitud `UDP`.
+    1. Especifique el {{< ui >}}Host{{< /ui >}} y el {{< ui >}}Port{{< /ui >}} para ejecutar su prueba.
+    1. Ingrese la cadena que desea enviar en su prueba. 
+    1. Especifique la cantidad de tiempo en segundos antes de que la prueba agote el tiempo de espera (opcional).
+    1. {{< ui >}}Name{{< /ui >}} su prueba UDP.
+    1. Agregue {{< ui >}}Tags{{< /ui >}} de entorno, así como cualquier otra etiqueta a su prueba UDP. Luego puede usar estas etiquetas para filtrar sus pruebas Synthetic en la [{{< ui >}}Synthetic Monitoring & Continuous Testing{{< /ui >}} página][3].
+    1. Haga clic en {{< ui >}}Test Host{{< /ui >}} para probar la configuración de la solicitud. Se muestra una vista previa de la respuesta en el lado derecho de su pantalla. <br /><br>
 
-       {{< img src="synthetics/api_tests/udp_test_config_2.png" alt="Definir test de UDP" style="width:90%;" >}}
+       {{< img src="synthetics/api_tests/udp_test_config_2.png" alt="Definir solicitud UDP" style="width:90%;" >}}
 
-    8. Haz clic en **Create Test** (Crear test) para enviar tu test de API.
+    8. Click {{< ui >}}Save Test{{< /ui >}} to submit your API test.
 
-### Fragmentos
+### Fragmentos {#snippets}
 
 {{% synthetics-api-tests-snippets %}}
 
-### Definición de aserciones
+### Defina aserciones {#define-assertions}
 
-Las aserciones definen cuál es un resultado de test esperado. Al hacer clic en **URL del test**, se añade una aserción básica sobre el `response time`. Debes definir al menos una aserción para que sea monitorizada por tu test.
+Las aserciones definen cuál es el resultado esperado de una prueba. Cuando hace clic en {{< ui >}}Test URL{{< /ui >}}, se agrega una aserción básica en `response time`. Debe definir al menos una aserción para que su prueba haga un seguimiento.
 
 | Tipo            | Operador                                                                        | Tipo de valor                        |
 |-----------------|---------------------------------------------------------------------------------|-----------------------------------|
 | tiempo de respuesta   | `is less than`                                                                  | *Entero (ms)*                    |
 | respuesta de cadena | `contains`, `does not contain`, `is`, `is not`, <br> `matches`, `does not match`| *Cadena* <br> *[Regex][4]*        |
 
-Selecciona la vista previa de la respuesta directamente o haz clic en **Nueva aserción** para crear una aserción. Puedes crear hasta 20 aserciones por cada test UDP.
+Seleccione la vista previa de la respuesta directamente o haga clic en {{< ui >}}New Assertion{{< /ui >}} para crear una aserción. Puede crear hasta 20 aserciones por prueba UDP.
 
-{{< img src="synthetics/api_tests/udp_assertion.png" alt="Definir aserciones en las que tu test UDP tenga éxito o falle" style="width:90%;" >}}
+{{< img src="synthetics/api_tests/udp_assertions.png" alt="Defina las aserciones que determinarán si su prueba UDP pasa o falla" style="width:90%;" >}}
 
-Para aplicar una lógica `OR` en una aserción, utiliza los comparadores `matches regex` o `does not match regex` para definir una expresión regular con varios valores esperados para el mismo tipo de aserción, como `(0|100)`. Se considera que el resultado del test tiene éxito si el valor de respuesta de la cadena o de la aserción de la cabecera es 0 o 100.
+Para realizar lógica `OR` en una aserción, use los comparadores `matches regex` o `does not match regex` para definir una expresión regular con múltiples valores esperados para el mismo tipo de aserción, como `(0|100)`. El resultado de la prueba es exitoso si el valor de la aserción de respuesta de cadena es 0 o 100.
 
-Si un test no contiene una aserción en el cuerpo de la respuesta, la carga útil del cuerpo cae y devuelve un tiempo de respuesta asociado para la solicitud dentro del límite de tiempo de espera establecido por el worker de Synthetics.
+Si una prueba no contiene una aserción sobre el cuerpo de la respuesta, la carga útil del cuerpo se descarta y devuelve un tiempo de respuesta asociado para la solicitud dentro del límite de tiempo de espera establecido por el Synthetics Worker.
 
-Si un test contiene una aserción en el cuerpo de la respuesta y se alcanza el límite de tiempo de espera, aparecerá el error `Assertions on the body/response cannot be run beyond this limit`.
+Si una prueba contiene una aserción en el cuerpo de la respuesta y se alcanza el límite de tiempo de espera, aparece un error `Assertions on the body/response cannot be run beyond this limit`.
 
-### Seleccionar localizaciones
+### Seleccione ubicaciones {#select-locations}
 
-Selecciona las **Localizaciones** desde donde ejecutar tu test UDP. Los tests UDP pueden ejecutarse desde localizaciones gestionadas y también [privadas][1], en función de si prefieres ejecutar el test desde fuera o desde dentro de tu red.
+Seleccione la {{< ui >}}Locations{{< /ui >}} desde la cual ejecutar su prueba UDP. Las pruebas UDP pueden ejecutarse tanto desde ubicaciones administradas como desde [ubicaciones privadas][1], según prefiera ejecutar la prueba desde fuera o dentro de su red.
 
 {{% managed-locations %}}
 
-### Indicar la frecuencia del test
+### Especifique la frecuencia de la prueba {#specify-test-frequency}
 
-Los tests UDP se pueden ejecutar:
+Las pruebas UDP pueden ejecutarse:
 
-- **De forma programada** para garantizar que los servicios más importantes siempre resulten accesibles para tus usuarios. Selecciona la frecuencia con la que quieres que Datadog ejecute tu test UDP.
-- [**Dentro de tus pipelines CI/CD**][2].
-- **Bajo demanda** para ejecutar tus tests cuando sea más conveniente para tu equipo.
+- {{< ui >}}On a schedule{{< /ui >}} para garantizar que sus servicios más importantes estén siempre accesibles para sus usuarios. Seleccione la frecuencia con la que desea que Datadog ejecute su prueba UDP.
+- [**Dentro de sus canalizaciones de CI/CD**][2].
+- **Bajo demanda** para ejecutar sus pruebas cuando tenga más sentido para su equipo.
 
 {{% synthetics-alerting-monitoring %}}
 
+{{% synthetics-downtimes %}}
+
 {{% synthetics-variables %}}
 
-### Usar variables
+### Usar variables {#use-variables}
 
-Puedes utilizar las [variables globales definidas en la página **Parámetros**][7] en la URL y las aserciones de tus tests UDP.
+Puede usar las [variables globales definidas en la página {{< ui >}}Settings{{< /ui >}}][7] en la URL y las aserciones de sus pruebas UDP.
 
-Para visualizar tu lista de variables, escribe `{{` en el campo de tu elección.
+Para mostrar su lista de variables, escriba `{{` en el campo deseado.
 
-## Fallo del test
+## Falla de prueba {#test-failure}
 
-Un test se considera `FAILED` si no satisface una o más aserciones o si la solicitud ha fallado prematuramente. En algunos casos, el test puede fallar sin comprobar las aserciones respecto al endpoint.
+Una prueba se considera `FAILED` si no cumple con una o más aserciones o si la solicitud falló prematuramente. En algunos casos, la prueba puede fallar sin probar las aserciones contra el punto de conexión.
 
-Entre las razones figuran las siguientes:
+Para obtener una lista completa de los códigos de error, consulte [API Testing Errors][11].
 
-`CONNRESET`
-: El servidor remoto ha cerrado bruscamente la conexión. Entre las posibles causas se incluyen que el servidor web haya encontrado un error o falla al responder, o que se haya perdido la conectividad del servidor web.
+## Permisos {#permissions}
 
-`DNS`:
-No se ha encontrado la entrada DNS para la URL del test. Entre las posibles causas se incluyen una URL de test mal configurada o una configuración incorrecta de las entradas DNS.
+De forma predeterminada, solo los usuarios con los roles Datadog Admin y Datadog Standard pueden crear, editar y eliminar pruebas UDP de Synthetic. Para obtener acceso para crear, editar y eliminar pruebas UDP de Synthetic, asigne a su usuario uno de esos dos [roles predeterminados][9].
 
-`INVALID_REQUEST` 
-: La configuración del test no es válida (por ejemplo, un error tipográfico en la URL).
+Si está utilizando la función de rol personalizado [custom role feature][10], agregue su usuario a cualquier rol personalizado que incluya los permisos `synthetics_read` y `synthetics_write`.
 
-`TIMEOUT`
-: La solicitud no se ha podido completar en un plazo razonable. Pueden ocurrir dos tipos de `TIMEOUT`:
-  - `TIMEOUT: The request couldn't be completed in a reasonable time.` indica que la duración de la solicitud ha alcanzado el tiempo de espera definido en el test (por defecto se establece en 60s).
-  Para cada solicitud, en la cascada de la red sólo se muestran las etapas completadas de la solicitud. Por ejemplo, en el caso de que sólo se muestre `Total response time`, el tiempo de espera se produjo durante la resolución DNS.
-  - `TIMEOUT: Overall test execution couldn't be completed in a reasonable time.` indica que la duración del test (solicitud + aserciones) alcanza la duración máxima (60,5 segundos).
-
-## Permisos
-
-De manera predeterminada, sólo los usuarios con los roles de administrador de Datadog y estándar de Datadog pueden crear, editar y eliminar tests UDP Synthetic. Para crear, editar y eliminar tests UDP Synthetic, actualiza tu usuario a uno de esos dos [roles predeterminados][9].
-
-Si estás utilizando la [función de rol personalizado][10], añade tu usuario a cualquier rol que incluya permisos `synthetics_read` y `synthetics_write`.
-
-### Restringir el acceso
+### Restringir acceso {#restrict-access}
 
 {{% synthetics_grace_permissions %}}
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -149,3 +136,4 @@ Si estás utilizando la [función de rol personalizado][10], añade tu usuario a
 [8]: /es/synthetics/guide/synthetic-test-monitors
 [9]: /es/account_management/rbac/
 [10]: /es/account_management/rbac#custom-roles
+[11]: /es/synthetics/api_tests/errors/#udp-errors

@@ -28,9 +28,17 @@ Después de seleccionar la fuente Sumo Logic en la interfaz de usuario de la can
 
 {{% observability_pipelines/secrets_env_var_note %}}
 
-### Configuración opcional {#optional-settings}
+### Decodificación {#decoding}
 
-En el menú desplegable {{< ui >}}Decoding{{< /ui >}}, seleccione si su formato de entrada es raw {{< ui >}}Bytes{{< /ui >}}, {{< ui >}}JSON{{< /ui >}}, Graylog Extended Log Format ({{< ui >}}Gelf{{< /ui >}}) o {{< ui >}}Syslog{{< /ui >}}. Si no se selecciona ninguna decodificación, la decodificación predeterminada es JSON.
+No necesita configurar un formato de decodificación para esta fuente. El Worker decodifica cada solicitud basándose en su encabezado `Content-Type` y trata cada línea del cuerpo de la solicitud como un evento de registro independiente.
+
+| `Content-Type` encabezado | Decodificado como |
+|---|---|
+| `text/plain` | Bytes sin procesar |
+| `application/json`, `application/ld+json` o `application/x-www-form-urlencoded` | JSON |
+| No establecido | JSON |
+
+El Worker rechaza con una respuesta `400 Bad Request` las solicitudes que tengan cualquier otro valor de `Content-Type`. Para enviar registros de texto sin formato, configure el encabezado `Content-Type: text/plain` en sus solicitudes.
 
 ## Valores predeterminados de Secret {#secret-defaults}
 

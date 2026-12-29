@@ -191,5 +191,5 @@ Pour mettre à jour le statut d'un déploiement depuis l'interface utilisateur D
 [1]: https://app.datadoghq.com/ci/settings/dora
 [2]: /fr/delivery_performance/dora_metrics/calculation/#change-failure-rate
 [3]: /fr/delivery_performance/dora_metrics/calculation/#failed-deployment-recovery-time
-[4]: /fr/api/latest/dora-metrics/#patch-a-deployment-event
+[4]: /fr/api/latest/delivery-performance/#mark-a-deployment-as-failed-by-id
 [5]: https://app.datadoghq.com/ci/dora?detail=deployments

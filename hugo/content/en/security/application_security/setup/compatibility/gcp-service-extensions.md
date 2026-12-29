@@ -7,12 +7,6 @@ aliases:
   - /security/application_security/threats/setup/compatibility/gcp-service-extensions
 ---
 
-{{< site-region region="gov" >}}
-<div class="alert alert-info">
-App and API Protection is in Preview on Datadog Government site US1-FED.
-</div>
-{{< /site-region >}}
-
 The following table lists App and API Protection capabilities for GCP Service Extensions according to the specified Datadog Service Extensions callout image version:
 
 | App and API Protection capability        | Minimum App and API Protection Service Extensions callout image version  |
@@ -35,8 +29,6 @@ The Datadog Service Extensions callout supports the processing of request and re
 | JSON         | v2.2.2                                                                   |
 
 ## App and API Protection GCP Service Extensions support
-
-<div class="alert alert-info">App and API Protection GCP Service Extensions is in Preview.</div>
 
 <div class="alert alert-info">If you would like to see support added for any of
 the unsupported capabilities, let us know! Fill out <a

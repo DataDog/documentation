@@ -2,162 +2,148 @@
 algolia:
   category: Documentation
   rank: 70
-  subcategory: Synthetic API テスト
+  subcategory: Synthetic API Tests
   tags:
   - ssl
-  - ssl テスト
-  - ssl テスト
+  - ssl test
+  - ssl tests
 aliases:
 - /ja/synthetics/ssl_test
 - /ja/synthetics/ssl_check
-description: 世界中のロケーションから SSL 証明書を監視します
+description: 世界中のロケーションから SSL 証明書を監視
 further_reading:
 - link: https://www.datadoghq.com/blog/introducing-synthetic-monitoring/
   tag: ブログ
-  text: Datadog Synthetic モニタリングの紹介
+  text: Datadog Synthetic Monitoring の紹介
 - link: /getting_started/synthetics/api_test
-  tag: Documentation
-  text: API テストの概要
+  tag: ドキュメント
+  text: API テストの開始
 - link: /synthetics/private_locations
-  tag: Documentation
-  text: 内部ホストで SSL テストを実行する
+  tag: ドキュメント
+  text: 内部ホストでの SSL テストの実行
 - link: /synthetics/guide/synthetic-test-monitors
   tag: ドキュメント
-  text: Synthetic テストモニターについて
+  text: Synthetic テストモニターの概要
 title: SSL テスト
 ---
+## 概要 {#overview}
 
-## 概要
+SSL テストでは、SSL/TLS 証明書の有効性と有効期限をプロアクティブに監視し、主要なサービスとユーザー間の安全な接続を確保できます。証明書の有効期限が近づいている場合や侵害された場合、Datadog は障害の詳細を含むアラートを送信するため、問題の根本原因を特定して修正できます。
 
-SSL テストを使用すると、SSL/TLS 証明書の有効性と有効期限をプロアクティブに監視して、主要なサービスとユーザー間の安全な接続を確保できます。証明書の有効期限が近づいているか、侵害された場合、Datadog は失敗の詳細を含むアラートを送信し、問題の根本原因をすばやく特定、修正できるようにします。
+SSL テストは、ネットワークの外側と内側のどちらからテストを実行するかに応じて、[管理対象](#select-locations)ロケーションと [プライベートロケーション][1] のどちらからでも実行できます。SSL テストは、スケジュール実行、オンデマンド実行、または [CI/CD パイプライン][2] 内での直接実行が可能です。
 
-SSL テストは、ネットワークの外部または内部からのテストの実行の好みに応じて、[管理ロケーション](#select-locations)と[プライベートロケーション][1]の両方から実行することができます。SSL テストは、スケジュール、オンデマンド、または [CI/CD パイプライン][2]内で直接実行することができます。
+## 構成 {#configuration}
 
-## 構成
+以下のいずれかのオプションを使用してテストを作成できます。
 
-You may create a test using one of the following options:
+- **テンプレートからテストを作成**:
+   
+     1. 事前入力されたテンプレートのいずれかにカーソルを合わせ、{{< ui >}}View Template{{< /ui >}}をクリックします。これによりサイドパネルが開き、テストの詳細、リクエストの詳細、アサーション、アラート条件、モニター設定など、事前入力された構成情報が表示されます。
+     2. {{< ui >}}\+ Create Test{{< /ui >}}をクリックして{{< ui >}}Define Request{{< /ui >}}ページを開くと、事前入力された構成オプションを確認および編集できます。表示されるフィールドは、ゼロからテストを作成する場合に使用できるものと同じです。
+     3. {{< ui >}}Save Details{{< /ui >}}をクリックして、API テストを送信します。<br /><br>
+        {{< img src="getting_started/synthetics/synthetics_templates_api_video.mp4" alt="テンプレート付き Synthetics API テストランディングページの動画" video="true" >}}
 
-- **Create a test from a template**:
+- **テストをゼロから作成する**:
 
-     1. Hover over one of the pre-populated templates and click **View Template**. This opens a side panel displaying pre-populated configuration information, including: Test Details, Request Details, Assertions, Alert Conditions, and Monitor Settings.
-     2. Click **+Create Test** to open the **Define Request** page, where you can review and edit the pre-populated configuration options. The fields presented are identical to those available when creating a test from scratch.
-     3. Click **Save Details** to submit your API test.<br /><br>
-        {{< img src="getting_started/synthetics/synthetics_templates_api_video.mp4" alt="Video of Synthetics API test landing page with templates" video="true" >}}
-
-- **Build a test from scratch**:
-
-   1. テストを一から作成するには、**+ Start from scratch** テンプレートをクリックし、SSL リクエストタイプを選択します。
-   1. テストを実行する **Host** と **Port** を指定します。デフォルトの SSL ポートは `443` です。
-   1. **Advanced Options** (オプション) をテストに追加します。
-      * **Accept self-signed certificates**: 自己署名証明書に関連するサーバーエラーをバイパスします。
-      * **Fail on revoked certificate in stapled OCSP**: 証明書が OCSP ステープリングによって取り消されたとラベル付けされた場合、テストに失敗します。
-      * **Timeout**: テストがタイムアウトするまでの時間を秒単位で指定します。
-      * **Server Name**: TLS ハンドシェイクを開始するサーバーを指定し、サーバーが同じ IP アドレスと TCP ポート番号上の複数の可能な証明書のうちの 1 つを提示することを可能にします。デフォルトでは、このパラメータは **Host** の値で埋められています。
-      * **Client certificate**: クライアント証明書 (`.crt`) と `PEM` 形式の関連する秘密キー (`.key`) をアップロードして、mTLS を介して認証します。
-
-      `openssl` ライブラリを使用して、証明書を変換することができます。例えば、`PKCS12` 形式の証明書を `PEM` 形式の秘密キーや証明書に変換することができます。
+   1. テストをゼロから作成するには、{{< ui >}}\+ Start from scratch{{< /ui >}}テンプレートをクリックし、SSL リクエストタイプを選択します。
+   1. テストを実行する{{< ui >}}Host{{< /ui >}}と{{< ui >}}Port{{< /ui >}}を指定します。デフォルトの SSL ポートは `443` です。
+   1. テストに {{< ui >}}Advanced Options{{< /ui >}} (オプション) を追加します:
+      * {{< ui >}}Accept self-signed certificates{{< /ui >}}: 自己署名証明書に関連するサーバーエラーをバイパスします。
+      * {{< ui >}}Fail on revoked certificate in stapled OCSP{{< /ui >}}: OCSP ステープリングによって証明書が失効済みと判定された場合、テストを失敗とします。
+      * {{< ui >}}Fail on incomplete certificate chain{{< /ui >}}: AIA フェッチを無効にするため、サーバーの証明書チェーンに中間証明書が不足している場合はテストが失敗します。
+      * {{< ui >}}Timeout{{< /ui >}}: テストがタイムアウトするまでの時間を秒単位で指定します。
+      * {{< ui >}}Server Name{{< /ui >}}: TLS ハンドシェイクを開始するサーバーを指定し、同じ IP アドレスと TCP ポート番号でサーバーが複数の証明書のいずれかを提示できるようにします。デフォルトでは、このパラメータには {{< ui >}}Host{{< /ui >}} の値が入力されます。
+      * {{< ui >}}Client certificate{{< /ui >}}: クライアント証明書 (`.crt`) と関連する秘密鍵 (`.key`) を `PEM` 形式でアップロードし、mTLS で認証します。
+   
+      `openssl` ライブラリを使用して、証明書を変換できます。たとえば、`PKCS12` 証明書を `PEM` 形式の秘密鍵と証明書に変換します。
 
       ```
       openssl pkcs12 -in <CERT>.p12 -out <CERT_KEY>.key -nodes -nocerts
       openssl pkcs12 -in <CERT>.p12 -out <CERT>.cert -nokeys
       ```
 
-   1. SSL テストに**名前**を付けます。
+   1. {{< ui >}}Name{{< /ui >}} SSL テスト。
 
-   1. SSL テストに Environment **タグ**とその他のタグを追加します。次に、これらのタグを使用して、[Synthetic Monitoring & Continuous Testing ページ][3]で Synthetic テストをフィルタリングできます。
-   1. **Test Certificate** をクリックして、リクエストの構成をテストします。画面の右側に応答プレビューが表示されます。<br /><br>
+   1. 環境{{< ui >}}Tags{{< /ui >}}タグやその他のタグを SSL テストに追加します。これらのタグを使用して、[Synthetic Monitoring & Continuous Testing ページ][3] で Synthetic テストをフィルタリングできます。
+   1. {{< ui >}}Test Certificate{{< /ui >}}をクリックして、リクエスト設定を試します。画面の右側にレスポンスのプレビューが表示されます。<br /><br>
 
-      {{< img src="synthetics/api_tests/synthetics_ssl_test_cert.png" alt="SSL リクエストを定義する" style="width:90%;" >}}
+      {{< img src="synthetics/api_tests/synthetics_ssl_test_cert.png" alt="SSL リクエストの定義" style="width:90%;" >}}
 
-   1. Click **Create Test** to submit your API test.
+   1. {{< ui >}}Save Test{{< /ui >}}をクリックして、API テストを送信します。
 
+   
 
-
-### スニペット
+### スニペット {#snippets}
 
 {{% synthetics-api-tests-snippets %}}
 
-### アサーションを定義する
+### アサーションを定義する {#define-assertions}
 
-アサーションは、期待されるテスト結果が何であるかを定義します。**Test URL** をクリックした後、証明書の有効性、有効期限データ、TLS バージョン、`response time` の基本的なアサーションが、取得された応答に基づいて追加されます。テストで監視するには、少なくとも 1 つのアサーションを定義する必要があります。
+アサーションは、期待されるテスト結果を定義するものです。{{< ui >}}Test URL{{< /ui >}}をクリックすると、取得されたレスポンスに基づいて、証明書の有効性、有効期限、TLS バージョン、および `response time` に関する基本的なアサーションが追加されます。テストを監視するには、少なくとも 1 つのアサーションを定義する必要があります。
 
-| タイプ                  | 演算子                                                                               | 値の型                 |
+| タイプ                  | 演算子                                                                               | 値のタイプ                 |
 |-----------------------|----------------------------------------------------------------------------------------|----------------------------|
 | 証明書           | `expires in more than`、`expires in less than`                                         | _整数 (日数)_ |
 | プロパティ              | `contains`、`does not contain`、`is`、`is not`、<br> `matches`、`does not match`       | _文字列_ <br> _[正規表現][4]_ |
-| response time         | `is less than`                                                                         | 整数 (ms)             |
-| TLS 最大バージョン   | `is less than`、`is less than or equal`、`is`、`is more than`、`is more than or equal` | _Decimal_                  |
-| TLS 最小バージョン   | `is more than`、`is more than or equal`                                                | _Decimal_                  |
+| 応答時間| `is less than`                                                                         | _整数 (ms)_             |
+| 最大 TLS バージョン| `is less than`、`is less than or equal`、`is`、`is more than`、`is more than or equal` | _10 進数_                  |
+| 最小 TLS バージョン| `is more than`、`is more than or equal`                                                | _10 進数_                  |
 
-**New Assertion** をクリックするか、応答プレビューを直接クリックすることで、API テストごとに最大 20 個のアサーションを作成できます。
+SSL テストは TLS 1.2 または TLS 1.3 で接続するため、サーバーはこれらのバージョンの少なくとも 1 つをサポートしている必要があります。`minimum TLS version` アサーションは、サーバーが受け入れるこれら 2 つのバージョンのうち、低い方をチェックします。SSL テストでは、TLS 1.0 または TLS 1.1 はテストされません。
 
-{{< img src="synthetics/api_tests/assertions_ssl.png" alt="SSL テストが成功または失敗するためのアサーションを定義する" style="width:90%;" >}}
+{{< ui >}}New Assertion{{< /ui >}} をクリックするか、レスポンスのプレビューを直接クリックすることで、API テストごとに最大 20 個のアサーションを作成できます:
 
-アサーションで `OR` ロジックを実行するには、`matches regex` あるいは `does not match regex` コンパレータを使用して、`(0|100)` のように同じアサーションタイプに対して複数の期待値を設定した正規表現を定義します。プロパティアサーションの値が 0 あるいは 100 の場合、テストは成功です。
+{{< img src="synthetics/api_tests/assertions_ssl.png" alt="SSL テストの成功または失敗を判定するためのアサーションの定義" style="width:90%;" >}}
 
-テストがレスポンス本文にアサーションを含まない場合、本文のペイロードはドロップし、Synthetics Worker で設定されたタイムアウト制限内でリクエストに関連するレスポンスタイムを返します。
+アサーションで `OR` ロジックを実行するには、`matches regex` または `does not match regex` 比較演算子を使用して、`(0|100)` のように同じアサーションタイプに対して複数の期待値を持つ正規表現を定義します。プロパティアサーションの値が 0 または 100 の場合、テスト結果は成功となります。
 
-テストがレスポンス本文に対するアサーションを含み、タイムアウトの制限に達した場合、`Assertions on the body/response cannot be run beyond this limit` というエラーが表示されます。
+テストにレスポンスボディに対するアサーションが含まれていない場合、ボディペイロードは破棄され、Synthetics Worker によって設定されたタイムアウト制限内でリクエストに関連付けられた応答時間が返されます。
 
-### ロケーションを選択する
+テストにレスポンスボディに対するアサーションが含まれており、タイムアウト制限に達した場合、`Assertions on the body/response cannot be run beyond this limit` エラーが表示されます。
 
-SSL テストを実行する**ロケーション**を選択します。SSL テストは、ネットワークの外部または内部のどちらから証明書を監視するかの好みによって、管理ロケーションと[プライベートロケーション][1]の両方から実行できます。
+### ロケーションを選択 {#select-locations}
+
+SSL テストを実行する {{< ui >}}Locations{{< /ui >}} を選択します。SSL テストは、ネットワークの外部と内部のどちらから証明書を監視するかに応じて、管理対象ロケーションと [プライベートロケーション][1] のどちらからでも実行できます。
 
 {{% managed-locations %}}
 
-### テストの頻度を指定する
+### テスト頻度を指定 {#specify-test-frequency}
 
-SSL テストは次の頻度で実行できます。
+SSL テストは以下の方法で実行できます:
 
-* **On a schedule**: SSL/TLS 証明書が常に有効であり、主要なサービスのユーザーへの安全な接続が確保されるようにします。Datadog で SSL テストを実行する頻度を選択します。
-* [**Within your CI/CD pipelines**][2]。
-* **On-demand**: チームにとって最も意味のあるときにいつでもテストを実行します。
+* **スケジュールに従って**実行し、SSL/TLS 証明書が常に有効で、主要サービスのユーザーに安全な接続が確保されていることを確認します。Datadog で SSL テストを実行する頻度を選択します。
+* [**CI/CD パイプライン内**][2]。
+* **オンデマンド**：チームにとって最も適切なタイミングでテストを実行します。
 
 {{% synthetics-alerting-monitoring %}}
 
+{{% synthetics-downtimes %}}
+
 {{% synthetics-variables %}}
 
-### 変数を使用する
+### 変数を使用する {#use-variables}
 
-SSL テストの URL、高度なオプション、アサーションで、[**Settings** ページで定義されたグローバル変数][9]を使用することができます。
+SSL テストの URL、詳細オプション、およびアサーションでは、[{{< ui >}}Settings{{< /ui >}}ページで定義されたグローバル変数][9] を使用できます。
 
-変数のリストを表示するには、目的のフィールドに `{{` と入力します。
+変数の一覧を表示するには、目的のフィールドに `{{` と入力します。
 
-## テストの失敗
+## テストの失敗 {#test-failure}
 
-テストが 1 つ以上のアサーションを満たさない場合、またはリクエストが時期尚早に失敗した場合、テストは `FAILED` と見なされます。場合によっては、エンドポイントに対してアサーションをテストすることなくテストが実際に失敗することがあります。
+1 つ以上のアサーションが満たされない場合、またはリクエストが途中で失敗した場合、テストは `FAILED` とみなされます。場合によっては、エンドポイントに対してアサーションをテストすることなくテストが失敗することがあります。
 
-これらの理由には以下が含まれます。
+SSL (セキュアソケットレイヤー) エラーコードの完全なリストについては、[API (アプリケーションプログラミングインターフェース) テストエラー][10]を参照します。
 
-`CONNRESET`
-: 接続がリモートサーバーによって突然閉じられました。Web サーバーにエラーが発生した、応答中にシステムが停止した、Web サーバーへの接続が失われた、などの原因が考えられます。
+## 権限 {#permissions}
 
-`DNS`
-: テスト URL に対応する DNS エントリが見つかりませんでした。原因としては、テスト URL の誤構成や DNS エントリの誤構成が考えられます。
+デフォルトでは、[Datadog Admin と Datadog Standard のロール][11]を持つユーザーのみが、Synthetic SSL テストを作成、編集、削除できます。Synthetic SSL テストの作成、編集、削除の権限を得るには、ユーザーをこれら 2 つの[デフォルトロール][11]のいずれかにアップグレードします。
 
-`INVALID_REQUEST`
-: テストのコンフィギュレーションが無効です (URL に入力ミスがあるなど)。
+[カスタムロール機能][12]を使用している場合は、`synthetics_read` と `synthetics_write` の権限を含むいずれかのカスタムロールにユーザーを追加します。
 
-`SSL`
-: SSL 接続を実行できませんでした。[詳細については、個別のエラーページを参照してください][10]。
-
-`TIMEOUT`
-: リクエストを一定時間内に完了できなかったことを示します。`TIMEOUT` には 2 種類あります。
-  - `TIMEOUT: The request couldn't be completed in a reasonable time.` は、リクエストの持続時間がテスト定義のタイムアウト (デフォルトは 60 秒に設定されています) に当たったことを示します。
-  各リクエストについて、ネットワークウォーターフォールに表示されるのは、リクエストの完了したステージのみです。例えば、`Total response time` だけが表示されている場合、DNS の解決中にタイムアウトが発生したことになります。
-  - `TIMEOUT: Overall test execution couldn't be completed in a reasonable time.`  は、テスト時間 (リクエスト＋アサーション) が最大時間 (60.5s) に達したことを示しています。
-
-## 権限
-
-デフォルトでは、[Datadog 管理者および Datadog 標準ロール][11]を持つユーザーのみが、Synthetic SSL テストを作成、編集、削除できます。Synthetic SSL テストの作成、編集、削除アクセスを取得するには、ユーザーをこれら 2 つの[デフォルトのロール][11]のいずれかにアップグレードします。
-
-[カスタムロール機能][12]を使用している場合は、`synthetics_read` および `synthetics_write` 権限を含むカスタムロールにユーザーを追加します。
-
-### アクセス制限
+### アクセス制限 {#restrict-access}
 
 {{% synthetics_grace_permissions %}}
 
-## その他の参考資料
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -170,6 +156,6 @@ SSL テストの URL、高度なオプション、アサーションで、[**Set
 [7]: /ja/monitors/notify/?tab=is_recoveryis_alert_recovery#conditional-variables
 [8]: /ja/synthetics/guide/synthetic-test-monitors
 [9]: /ja/synthetics/settings/#global-variables
-[10]: /ja/synthetics/api_tests/errors/#ssl-errors
+[10]: /ja/synthetics/api_tests/errors/
 [11]: /ja/account_management/rbac/
 [12]: /ja/account_management/rbac#custom-roles

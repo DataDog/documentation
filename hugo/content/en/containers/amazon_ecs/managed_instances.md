@@ -38,11 +38,11 @@ The following instructions assume that you have configured an ECS Managed Instan
 
 This ECS daemon task definition launches the Datadog Agent container with the necessary configurations.
 
-1. Download [datadog-agent-ecs-managed-instances-daemon.json][7]. This file provides minimal configuration for core infrastructure monitoring. For more sample task definition files with various features enabled, see the [Set up additional Agent features][27] section on this page.
-2. Modify the task definition file:
+1. Download [datadog-agent-ecs-managed-instances-daemon.json][7]. This file provides minimal configuration for core infrastructure monitoring. For more sample daemon task definition files with various features enabled, see the [Set up additional Agent features][27] section on this page.
+2. Modify the daemon task definition file:
     - Set the `DD_API_KEY` environment variable by replacing `<YOUR_DATADOG_API_KEY>` with the [Datadog API key][5] for your account. Alternatively, you can also [supply the ARN of a secret stored in AWS Secrets Manager][9].
     - Set the `DD_SITE` environment variable to your [Datadog site][10]. Your site is: {{< region-param key="dd_site" code="true" >}}
-3. (Optional) To add an Agent health check, add the following to your ECS task definition:
+3. (Optional) To add an Agent health check, add the following to your ECS daemon task definition:
     ```json
     "healthCheck": {
       "retries": 3,
@@ -59,7 +59,7 @@ This ECS daemon task definition launches the Datadog Agent container with the ne
 {{% tab "AWS Console" %}}
 
 1. Log in to your [AWS Console][1] and navigate to the Elastic Container Service section.
-2. Select {{< ui >}}Task Definitions{{< /ui >}} in the navigation pane. On the {{< ui >}}Create new task definition{{< /ui >}} menu, select {{< ui >}}Create new task definition with JSON{{< /ui >}}.
+2. Select {{< ui >}}Daemon Task Definitions{{< /ui >}} in the navigation pane. On the {{< ui >}}Create new daemon task definition{{< /ui >}} menu, select {{< ui >}}Create new daemon task definition with JSON{{< /ui >}}.
 3. In the JSON editor box, paste the contents of your daemon task definition file.
 4. Select {{< ui >}}Create{{< /ui >}}.
 
@@ -86,7 +86,7 @@ The daemon is attached to a capacity provider and deploys automatically to each 
 1. Log in to your [AWS Web Console][1] and navigate to the Elastic Container Service section.
 2. Choose the cluster to run the Datadog Agent on.
 3. On the {{< ui >}}Daemons{{< /ui >}} tab, click {{< ui >}}Create{{< /ui >}}.
-4. For {{< ui >}}Daemon Task Definition{{< /ui >}}, select the task definition created in the previous steps.
+4. For {{< ui >}}Daemon Task Definition{{< /ui >}}, select the daemon task definition created in the previous steps.
 5. Enter a {{< ui >}}Daemon name{{< /ui >}}.
 6. For {{< ui >}}Capacity Provider{{< /ui >}}, choose the capacity provider tied to the cluster.
 7. Fill in the rest of the optional fields based on your preference.
@@ -101,6 +101,7 @@ Use the [AWS CLI][1] to execute the following command:
 aws ecs create-daemon \
 --daemon-name <DAEMON_NAME> \
 --daemon-task-definition-arn <DAEMON_TASK_DEFINITION_ARN> \
+--cluster-arn <CLUSTER_ARN> \
 --capacity-provider-arns <CAPACITY_PROVIDER_ARN>
 ```
 
@@ -122,11 +123,10 @@ To enable integrations, add Docker label annotations to your application contain
 {{% tab "AWS Console" %}}
 
 1. Log in to your [AWS Web Console][1] and navigate to the ECS section.
-2. Choose the cluster the Datadog Agent is running on.
-3. Click the {{< ui >}}Tasks{{< /ui >}} tab, then click the {{< ui >}}Task definition{{< /ui >}} name containing the Datadog Agent container.
+2. Choose the cluster your application is running on.
+3. Click the {{< ui >}}Tasks{{< /ui >}} tab, then click the {{< ui >}}Task definition{{< /ui >}} for your application.
 4. Click the {{< ui >}}Create new revision{{< /ui >}} button.
-5. Select the application container you want to monitor and click {{< ui >}}Edit{{< /ui >}}.
-6. Under {{< ui >}}Docker labels{{< /ui >}}, add the following:
+5. Under the application container, add the following {{< ui >}}Docker labels{{< /ui >}}:
 
 | Key                           | Value                                           |
 |-------------------------------|-------------------------------------------------|
@@ -134,7 +134,7 @@ To enable integrations, add Docker label annotations to your application contain
 | com.datadoghq.ad.check_names  | `["<CHECK_NAME>"]`                              |
 | com.datadoghq.ad.init_configs | `[{}]`                                          |
 
-7. Click the {{< ui >}}Update{{< /ui >}} button, then click the {{< ui >}}Create{{< /ui >}} button.
+6. Click the {{< ui >}}Update{{< /ui >}} button, then click the {{< ui >}}Create{{< /ui >}} button.
 
 [1]: https://aws.amazon.com/console
 {{% /tab %}}
@@ -257,7 +257,7 @@ FROM public.ecr.aws/datadog/agent:latest
 COPY conf.d/ /etc/datadog-agent/conf.d/
 {{< /code-block >}}
 
-After the image is built and pushed to an image registry, reference the custom image in the ECS task definition:
+After the image is built and pushed to an image registry, reference the custom image in the ECS daemon task definition:
 ```
 {
     "containerDefinitions": [
@@ -361,9 +361,85 @@ The Agent maintains socket files at `/var/run/datadog/apm.socket` and `/var/run/
 
 ### Log collection
 
-Container log collection through the agent is not supported in daemon mode on ECS Managed Instances.
+<div class="alert alert-info">Log collection with the <code>json-file</code> log driver requires Datadog Agent 7.87.0+.</div>
 
-To collect container logs, use one of the following alternatives:
+The daemon Agent collects logs from containers that use the `json-file` log driver. ECS writes the logs of each of these containers to a directory on the instance. A log driver volume gives the Agent container read access to these directories.
+
+Consult the sample [datadog-agent-ecs-managed-instances-daemon-logs.json][38] file for a complete daemon task definition.
+
+**Update the daemon task definition** to enable log collection, add a log driver volume, and mount it in the Agent container:
+
+```json
+{
+    "containerDefinitions": [
+        {
+            "name": "datadog-agent",
+            ...
+            "environment": [
+                ...
+                {
+                    "name": "DD_LOGS_ENABLED",
+                    "value": "true"
+                },
+                {
+                    "name": "DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL",
+                    "value": "true"
+                }
+            ],
+            "mountPoints": [
+                ...
+                {
+                    "containerPath": "/var/log/ecs/json-file",
+                    "sourceVolume": "json_file_logs",
+                    "readOnly": true
+                }
+            ]
+        }
+    ],
+    "volumes": [
+        ...
+        {
+            "name": "json_file_logs",
+            "logDriverVolumeConfiguration": {
+                "driver": "json-file"
+            }
+        }
+    ]
+}
+```
+
+The Agent reads the logs from `/var/log/ecs/json-file`, so mount the volume at that path. To register the daemon task definition, use AWS CLI v2.39.4 or later, or an AWS SDK version that supports `logDriverVolumeConfiguration`.
+
+**Update the application task definitions** to use the `json-file` log driver. For each container whose logs you want to collect, set `logConfiguration`:
+
+```json
+{
+    "containerDefinitions": [
+        {
+            "name": "<APP_CONTAINER_NAME>",
+            ...
+            "logConfiguration": {
+                "logDriver": "json-file"
+            }
+        }
+    ]
+}
+```
+
+Register the updated task definitions, then update the daemon and your services to use the new revisions. For more information, see [Amazon ECS Managed Daemons][41].
+
+<div class="alert alert-warning">Updating a daemon starts a rolling deployment that drains and replaces the container instances.</div>
+
+The Agent applies each container's tags, such as its ECS task, service, and cluster, to that container's logs.
+
+#### Containers that use another log driver
+
+The Agent collects logs only from containers that use the `json-file` log driver. When `DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL` is `true`, the Agent flags each container that uses another log driver, such as `awslogs`. For each of these containers, the Agent writes a warning to its log and reports an error in the Agent status. To avoid these messages, do one of the following:
+
+- [Exclude those containers from log collection][39].
+- Leave `DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL` unset, and configure logs for individual containers with [Autodiscovery labels][40].
+
+To collect logs from containers that use another log driver, use one of the following alternatives:
 
 - **AWS FireLens**: Configure a Fluent Bit sidecar in your application task definitions. See the [ECS Fargate log collection documentation][14] for setup instructions.
 - **`awslogs` log driver**: Route logs to Amazon CloudWatch Logs and forward them to Datadog using the [CloudWatch Logs Lambda forwarder][30] or a subscription filter.
@@ -396,7 +472,7 @@ To collect Live Process information for all your containers and send it to Datad
 This feature is only available for Linux.
 </div>
 
-Consult the sample [datadog-agent-ecs-managed-instances-daemon-sysprobe.json][35] file for a complete task definition.
+Consult the sample [datadog-agent-ecs-managed-instances-daemon-sysprobe.json][35] file for a complete daemon task definition.
 
 Update your existing daemon task definition to include the following configuration:
 
@@ -711,3 +787,7 @@ Need help? Contact [Datadog support][26].
 [35]: /resources/json/datadog-agent-ecs-managed-instances-daemon-sysprobe.json
 [36]: /network_monitoring/cloud_network_monitoring/
 [37]: /resources/json/datadog-agent-ecs-managed-instances-daemon-apm.json
+[38]: /resources/json/datadog-agent-ecs-managed-instances-daemon-logs.json
+[39]: /containers/guide/container-discovery-management/
+[40]: /containers/amazon_ecs/logs/#autodiscovery-labels
+[41]: https://docs.aws.amazon.com/AmazonECS/latest/developerguide/managed-daemons.html

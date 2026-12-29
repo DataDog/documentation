@@ -1,21 +1,17 @@
 rum_sdk_platform_options:
   - id: android
+    label: Android ecosystem
     default: true
   - id: ios
+    label: Apple ecosystem
   - id: react_native
 
 rum_sdk_platform_options_v2:
   - id: android
+    label: Android ecosystem
     default: true
   - id: ios
-  - id: react_native
-  - id: flutter
-
-rum_sdk_platform_options_v3:
-  - id: browser
-    default: true
-  - id: android
-  - id: ios
+    label: Apple ecosystem
   - id: react_native
   - id: flutter
 
@@ -23,22 +19,23 @@ rum_sdk_profiling_options:
   - id: browser
     default: true
   - id: android
+    label: Android ecosystem
   - id: ios
+    label: Apple ecosystem
+  - id: electron
 
 rum_session_replay_sdk_options:
   - id: browser
     default: true
   - id: android
+    label: Android ecosystem
   - id: ios
+    label: Apple ecosystem
   - id: kotlin_multiplatform
-  - id: maui
   - id: react_native
   - id: flutter
-
-rum_session_replay_platform_options:
-  - id: browser
-    default: true
-  - id: mobile
+  - id: maui
+  - id: electron
 
 rum_mobile_proxy_protocol_options:
   - id: http_https

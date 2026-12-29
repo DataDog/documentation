@@ -1,93 +1,95 @@
 ---
-description: Obtenir des informations sur les requêtes en cours d'exécution et identifier
-  les singularités problématiques
+description: Obtenez des informations sur les requêtes en cours d'exécution et identifiez
+  les singularités problématiques.
 further_reading:
 - link: /database_monitoring/
   tag: Documentation
   text: Database Monitoring
 - link: /database_monitoring/data_collected/
   tag: Documentation
-  text: Données collectées
+  text: Data Collected
 - link: /database_monitoring/troubleshooting/
   tag: Documentation
   text: Dépannage
-title: Explorer des échantillons de requêtes
+title: Explorer des échantillons de requête
 ---
+La [page Samples][1] vous aide à comprendre quelles requêtes étaient exécutées à un moment donné. Comparez chaque exécution à la performance moyenne de la requête et des requêtes associées.
 
-La [page Samples][1] vous aide à comprendre quelles requêtes s'exécutaient à un moment donné. Comparez chaque exécution aux performances moyennes de la requête et des requêtes associées.
+La page Samples affiche un instantané des requêtes en cours d'exécution et récemment terminées. Comme il s'agit d'un instantané, elle ne montre pas nécessairement une représentation de _toutes_ les requêtes, mais peut indiquer des proportions.
 
-La page Samples affiche un instantané des requêtes en cours d'exécution et récemment terminées. Étant donné qu'il s'agit d'un instantané, elle ne représente pas nécessairement _toutes_ les requêtes, mais peut en indiquer les proportions.
+## Rechercher et filtrer {#search-and-filter}
 
-## Rechercher et filtrer des événements
+La page Samples affiche ensemble les requêtes de tous les produits de base de données pris en charge (contrairement à la page Query Metrics, où vous sélectionnez la base de données à explorer). Filtrez sur la facette `source` pour voir les données d'une base de données particulière (Postgres ou MySQL).
 
-La page Samples affiche les requêtes de tous les produits de base de données pris en charge (contrairement à la page Query Metrics, où vous sélectionnez la base de données à analyser). Filtrez sur la facette `source` pour afficher les données d'une base de données spécifique (Postgres ou MySQL).
+Saisissez des tags dans le champ Search pour filtrer la liste des échantillons de requêtes, ou utilisez les facettes affichées à gauche. Les facettes incluent :
 
-Dans le champ Search, saisissez les tags en fonction desquels filtrer la liste d'échantillons de requêtes. Vous pouvez également utiliser les facettes répertoriées sur la gauche. Les facettes suivantes sont disponibles :
+- {{< ui >}}Core{{< /ui >}} : Services, sources de produits de base de données (Postgres ou MySQL), host et durée.
+- {{< ui >}}Network{{< /ui >}} : Adresse IP et ports client pour les applications ou les proxys qui se connectent à la base de données.
+- {{< ui >}}Database{{< /ui >}} : Noms de bases de données, curseur de coût du plan d'exécution, index, curseur de nombre de lignes pour le nombre de lignes renvoyées ou affectées par les requêtes, instructions de requête et utilisateurs.
+- {{< ui >}}Postgres and MySQL specific facets{{< /ui >}}
 
-- **Core** : services, sources de produits de gestion de bases de données (Postgres ou MySQL), host et durée.
-- **Network** : adresse IP client et ports pour les applications ou proxies qui se connectent à la base de données.
-- **Database** : noms de bases de données, curseur relatif aux coûts de plan d'exécution, index, curseur relatif au nombre de lignes renvoyées ou concernées par les requêtes, instructions de requête et utilisateurs.
-- **Facettes propres à Postgres et MySQL**
+Cliquez sur {{< ui >}}Options{{< /ui >}} pour ajouter des colonnes au tableau. Cliquez sur les en-têtes de colonne pour trier par une métrique particulière.
 
-Cliquez sur **Options** pour ajouter des colonnes au tableau. Cliquez sur les en-têtes des colonnes pour les trier en fonction d'une métrique donnée.
+### Coût du plan d'exécution {#explain-plan-cost}
 
-### Coût de plan d'exécution
+Le coût du plan d'exécution est une mesure sans unité que la base de données utilise pour comparer deux plans entre eux. Il correspond approximativement au nombre de _éléments_ dans la base de données---blocs ou pages---mais il est principalement utile pour comparer deux plans entre eux, et non pour évaluer un seul plan en termes absolus. Le calcul du coût du plan d'exécution aide la base de données à choisir le plan qu'elle va utiliser.
 
-Le coût de plan d'exécution est une mesure sans unité utilisée par la base de données pour comparer deux plans. Cela correspond grossièrement au nombre d'_éléments_ présents dans la base de données (blocs ou pages). Cette mesure sert essentiellement à effectuer des comparaisons relatives de deux plans. Elle ne permet pas d'analyser un seul plan d'exécution. La base de données se base sur cette comparaison pour choisir le plan à utiliser.
+La page Query Samples vous permet de filtrer, de trier et de comparer les coûts des plans d'exécution de plusieurs requêtes. Dans ce contexte, le coût du plan d'exécution ne doit pas être pris de manière absolue. Une requête avec un coût de plan d'exécution de 8,5 n'est pas nécessairement plus performante qu'une requête avec un coût de 8,7. Mais si deux requêtes ont des coûts très différents alors que vous vous attendiez à ce qu'ils soient similaires, il peut être utile d'enquêter sur la raison. De plus, vous pouvez trier vos requêtes par coût pour voir quelles sont vos requêtes coûteuses, indépendamment de facteurs externes comme la latence réseau.
 
-Depuis la page Query Samples, vous pouvez filtrer, trier et comparer les coûts de plan d'exécution de plusieurs requêtes. Dans ce contexte, le coût de plan d'exécution ne doit pas être analysé d'un point de vue absolu. Une requête avec un coût de plan d'exécution de 8,5 n'est pas forcément plus efficace qu'une autre avec un coût de 8,7. Cependant, si deux requêtes présentent des coûts très différents alors que cela ne devrait pas être le cas, il peut être utile d'étudier ce qui crée un tel écart. Vous pouvez également trier vos requêtes par coût pour identifier vos requêtes coûteuses, en isolant des facteurs externes comme la latence réseau.
+### Index {#indexes}
 
-### Index
+Vous pouvez filtrer les requêtes qui ont des plans d'exécution par index de base de données, afin de voir quelles requêtes utilisent un index spécifique. Vous pouvez également trouver les index peu utilisés en sélectionnant une longue période, comme une semaine (pour obtenir un échantillon représentatif des requêtes au fil du temps), puis en examinant les index les moins utilisés (ceux dont le nombre est le plus faible dans la liste des facettes d'index). Vous pouvez ensuite déterminer si les performances gagnées grâce à cet index justifient le coût de son maintien dans la base de données.
 
-Vous pouvez filtrer les requêtes avec un plan d'exécution en fonction de l'index de base de données, afin de visualiser les requêtes qui utilisent un index spécifique. Vous pouvez également identifier les index utilisés moins fréquemment en sélectionnant un intervalle de longue durée (par exemple, une semaine), pour obtenir des échantillons représentatifs de requêtes, puis en affichant les index les moins utilisés (le plus petit nombre dans la liste de facettes d'index). Il ne vous reste alors plus qu'à déterminer si le gain de performance obtenu avec ces index vaut la peine de les conserver dans la base de données.
+### Nombre de lignes {#row-count}
 
-### Nombre de lignes
+Filtrez ou triez pour trouver les requêtes qui renvoient ou affectent un grand nombre de lignes, sur la période sélectionnée.
 
-Filtrez ou triez la vue pour afficher les requêtes qui renvoient ou concernent un grand nombre de lignes lors de l'intervalle sélectionné.
+### Durée {#duration}
 
-### Durée
+Filtrez ou triez pour trouver les requêtes qui prennent le plus de temps à s'exécuter sur la période sélectionnée. Si vous cherchez à optimiser vos performances globales, vous pouvez retrouver le propriétaire de ces requêtes lentes et discuter de leur amélioration.
 
-Filtrez ou triez la vue pour afficher les requêtes avec le temps d'exécution le plus élevé lors de l'intervalle sélectionné. Pour optimiser vos performances globales, vous pouvez rechercher les propriétaires de ces requêtes lentes et échanger avec eux afin d'améliorer les performances de ces requêtes.
+### Détails de l'échantillon {#sample-details}
 
-### Détails d'un échantillon
+Cliquez sur une requête dans le tableau pour ouvrir sa page Sample Details. Utilisez les tuiles {{< ui >}}Source{{< /ui >}}, {{< ui >}}Host{{< /ui >}} et {{< ui >}}Client IP{{< /ui >}} en haut de la page pour filtrer la page Sample Queries selon les valeurs de cet échantillon, ou pour accéder à d'autres informations Datadog, comme le dashboard du host ou les métriques Network traffic de l'adresse IP du client.
 
-Cliquez sur une requête dans le tableau pour ouvrir la page Sample Details correspondante. Utilisez les carrés Source, Host et Client IP en haut de l'interface pour filtrer la page Sample Queries en fonction des valeurs de cet échantillon ou consulter d'autres informations, comme le dashboard du host ou les métriques de trafic réseau de l'IP client.
+{{< img src="database_monitoring/dbm_sd_actions.png" alt="Tuiles d'action des détails de l'échantillon" style="width:100%;">}}
 
-{{< img src="database_monitoring/dbm_sd_actions.png" alt="Carrés d'actions de la page Sample Details" style="width:100%;">}}
+Par exemple, ouvrez la page Network traffic et regroupez les données par service pour voir quel service exécute la requête depuis cette adresse IP.
 
-Par exemple, si vous ouvrez la page du trafic réseau et regroupez les données par service, vous pouvez découvrir le service qui exécute la requête à partir de cette adresse IP.
+Les graphiques montrent les métriques de performance de la requête---nombre d'exécutions, durée et lignes par requête---sur la période spécifiée _s'il s'agit d'une [requête principale][2]_, avec une ligne indiquant la performance pour l'instantané d'échantillon que vous consultez. Si les métriques ne sont pas disponibles parce qu'il ne s'agit pas d'une requête principale, les graphiques sont vides.
 
-Les graphiques affichent les métriques de performance d'une requête (nombre d'exécutions, durée et lignes par requête) au cours de l'intervalle spécifié _s'il s'agit d'une [requête courante][2]_. La ligne représente les performances du snapshot de l'échantillon analysé. S'il ne s'agir pas d'une requête courante, les métriques ne sont pas disponibles et les graphiques demeurent donc vierges.
+{{< img src="database_monitoring/dbm_sd_graphs.png" alt="Graphiques des métriques de performance des requêtes avec l'indicateur This Query" style="width:100%;">}}
 
-{{< img src="database_monitoring/dbm_sd_graphs.png" alt="Graphiques représentant les métriques de performances de requêtes avec l'indicateur de requête" style="width:100%;">}}
+La section Explain Plan affiche les statistiques Duration et Cost de l'échantillon actuel _ainsi que_ les moyennes et le p90 de tous les instantanés collectés sur la période.
 
-La section Explain Plan affiche des statistiques sur la durée et le coût de l'échantillon actif, _ainsi_ que les moyennes et le centile p90 de tous les snapshots recueillis au cours de l'intervalle.
+Le plan d'exécution affiche également des mesures pour chaque nœud (étape) du plan : coût de démarrage, coût total, lignes du plan et largeur du plan. Survolez l'en-tête de colonne pour voir une description de chaque mesure.
 
-Le plan d'exécution affiche également des mesures pour chaque nœud (étape) du plan : le coût de démarrage, le coût total, le nombre de lignes du plan et la largeur du plan. Survolez l'en-tête de colonne pour afficher la description de chaque mesure.
+{{< img src="database_monitoring/dbm_sd_explain_plan.png" alt="Statistiques des échantillons de plans d'exécution et métriques des étapes" style="width:100%;">}}
 
-{{< img src="database_monitoring/dbm_sd_explain_plan.png" alt="Statistiques sur les échantillons avec plan d'exécution et métriques sur les étapes" style="width:100%;">}}
+Pour SQL Server, les plans d'exécution sont des plans estimés par défaut. Pour collecter également les plans d'exécution réels des instructions lentes, avec les valeurs de leurs paramètres à l'exécution, consultez [Collecte de plans d'exécution réels sur SQL Server][3].
 
-## Explorer d'autres visualisations
+## Explorer d'autres visualisations {#explore-other-visualizations}
 
-En plus de la vue liste par défaut, affichez les données des échantillons de requêtes sous forme de séries temporelles, de top lists ou de tableaux en cliquant sur l'un des boutons **Visualize as**. Cela peut révéler des façons efficaces d'analyser les données. Par exemple, pour afficher les requêtes les plus lentes s'exécutant dans un centre de données, sélectionnez **Timeseries**, regroupez par `Statement` et représentez graphiquement la durée moyenne :
+Outre la vue en liste par défaut, vous pouvez afficher les données des échantillons de requêtes sous forme de séries temporelles, de classements ou de tableaux en cliquant sur l'un des boutons {{< ui >}}Visualize as{{< /ui >}}. Cela peut offrir d'autres façons efficaces d'examiner les données. Par exemple, pour voir les requêtes les plus lentes s'exécutant dans un centre de données, sélectionnez {{< ui >}}Timeseries{{< /ui >}}, regroupez par `Statement` et représentez graphiquement la durée moyenne :
 
-{{< img src="database_monitoring/dbm_qs_timeseries_viz.png" alt="Identifier les requêtes les plus lentes" style="width:100%;">}}
+{{< img src="database_monitoring/dbm_qs_timeseries_viz.png" alt="Recherche des requêtes les plus lentes" style="width:100%;">}}
 
-Vous pouvez également identifier une singularité, telle qu'une requête qui s'exécute _généralement_ rapidement, mais parfois lentement, en représentant le centile p90 ou p99 de sa durée.
+Ou identifiez une singularité, telle qu'une requête qui s'exécute _généralement_ rapidement, mais qui est parfois lente, en représentant graphiquement sa durée p90 ou p99.
 
-Utilisez des tableaux pour générer des synthèses (semblables à des rapports) et partagez-les avec d'autres utilisateurs. Par exemple, créez un tableau des requêtes les moins performantes (p75 de la durée), et ajoutez les valeurs moyennes de coût de plan pour chaque requête :
+Utilisez les visualisations sous forme de tableau pour produire des résumés de type rapport à partager avec d'autres personnes. Par exemple, créez un tableau des requêtes les moins performantes (p75 Duration) et incluez le coût moyen du plan pour chaque requête :
 
-{{< img src="database_monitoring/dbm_qs_p75_duration_table.png" alt="Tableau des requêtes avec le centile p75 de la durée" style="width:100%;">}}
+{{< img src="database_monitoring/dbm_qs_p75_duration_table.png" alt="Tableau des requêtes par durée p75" style="width:100%;">}}
 
-Le bouton **Export** vous permet de partager des données avec votre équipe d'ingénieurs afin d'échanger sur les principaux éléments à améliorer en priorité.
+Utilisez le bouton {{< ui >}}Export{{< /ui >}} pour partager les données avec votre équipe d'ingénierie afin d'entamer une discussion sur les points sur lesquels concentrer les efforts d'amélioration.
 
-## Dashboards Database Monitoring
+## Dashboards Database Monitoring {#database-monitoring-dashboards}
 
-Pour accéder rapidement à des dashboards représentant des métriques d'infrastructure et de requête liées à une base de données, cliquez sur le lien **Dashboards** en haut de la page. Vous pouvez utiliser directement les dashboards prêts à l'emploi ou encore les dupliquer et les personnaliser en fonction de vos besoins.
+Pour accéder rapidement aux dashboards présentant des visualisations de métriques d'infrastructure et de requêtes liées aux bases de données, cliquez sur le lien {{< ui >}}Dashboards{{< /ui >}} en haut de la page. Utilisez les dashboards prêts à l'emploi, ou clonez-les et personnalisez-les pour répondre à vos besoins.
 
-## Pour aller plus loin
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://app.datadoghq.com/databases/samples
 [2]: /fr/database_monitoring/data_collected/#which-queries-are-tracked
+[3]: /fr/database_monitoring/guide/sql_real_execution_plans/

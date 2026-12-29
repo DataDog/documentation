@@ -6,35 +6,35 @@ aliases:
 - /ja/logs/archives/gcs/
 - /ja/logs/archives/gcp/
 - /ja/logs/archives/
-description: 収集されたログをすべて長期的なストレージへ転送します。
+description: 収集されたログをすべて長期保存ストレージへ転送します。
 further_reading:
 - link: /logs/archives/rehydrating
-  tag: よくあるご質問
+  tag: ドキュメント
   text: Datadog でアーカイブされたログコンテンツにアクセスする方法について
 - link: /logs/explorer/
-  tag: よくあるご質問
-  text: ログエクスプローラーについて
+  tag: ドキュメント
+  text: Log Explorer について
 - link: /logs/logging_without_limits/
-  tag: よくあるご質問
+  tag: ドキュメント
   text: Logging without Limits* について
-title: ログアーカイブ
+title: Log Archives
 ---
 ## 概要 {#overview}
 
-Datadog アカウントを設定して、取り込まれたすべてのログ ([インデックス化済み][1] かどうかにかかわらず) を、お客様自身のクラウドストレージシステムへ転送します。[リハイドレート][2] や [アーカイブ検索][16] を利用することで、ログをストレージ効率に優れたアーカイブに長期間保存しながら、コンプライアンス要件を満たし、必要に応じた調査のための監査性も維持できます。
+取り込まれたすべてのログ ([インデックス化済み][1]かどうかにかかわらず) を、お客様自身のクラウドストレージシステムへ転送するには、Datadog アカウントを設定します。[リハイドレート][2]や [Archive Search][16] を利用することで、ログをストレージ効率に優れたアーカイブに長期保存しながら、コンプライアンス要件を満たし、必要に応じた調査のための監査性も維持できます。
 
 {{< img src="/logs/archives/log_forwarding_archives_122024.png" alt="[Log Forwarding] ページの [Archives] タブ" style="width:100%;">}}
 
-[**Log Archiving & Forwarding** ページ][3] に移動して、取り込まれたログをお客様自身のクラウドホスト型ストレージバケットへ転送するためのアーカイブを設定します。
+[{{< ui >}}Log Archiving & Forwarding{{< /ui >}} ページ][3]に移動し、取り込んだログを固有のクラウドホストストレージバケットに転送するためのアーカイブをセットアップします。
 
 1. まだ設定していない場合は、お使いのクラウドプロバイダーについて、Datadog の[インテグレーション](#set-up-an-integration)を設定してください。
 2. [ストレージバケット](#create-a-storage-bucket)を作成します。
-3. そのアーカイブに対して、`read`および/または`write`の[権限](#set-permissions)を設定します。
-そのアーカイブへの送信およびそのアーカイブからの取得のために、4. [ログをルーティング](#route-your-logs-to-a-bucket)します。
-5. 暗号化、ストレージクラス、タグなどの[advanced settings](#advanced-settings)を構成します。
-設定を6. [Validate](#validation)し、Datadog で検出される可能性のある構成ミスがないか確認します。
+3. そのアーカイブに対して、`read` および/または `write` の[権限](#set-permissions)を設定します。
+4. [ログをルーティング](#route-your-logs-to-a-bucket)して、そのアーカイブへの送信およびそのアーカイブからの取得をできるようにします。
+5. 暗号化、ストレージクラス、タグなどの[高度な設定](#advanced-settings)を構成します。
+6. [検証](#validation)をセットアップに対して行い、Datadog で検出される可能性のある構成ミスがないかを確認します。
 
-環境から直接ストレージに最適化されたアーカイブにログをルーティングしたい場合は、[Observability Pipelines でログをアーカイブする][4] 方法を参照してください。
+環境から直接ストレージ効率に優れたアーカイブにログをルーティングしたい場合は、[Observability Pipelines でログをアーカイブする][4]方法を参照してください。
 
 次のメトリクスは、再試行後に正常に送信されたログなどの正常にアーカイブされたログについて報告します。
 
@@ -49,7 +49,7 @@ Datadog アカウントを設定して、取り込まれたすべてのログ ([
 {{< tabs >}}
 {{% tab "AWS S3" %}}
 
-まだ構成されていない場合は、S3 バケットを保持する AWS アカウントの [AWS インテグレーション][1] を設定します。
+まだ構成されていない場合は、S3 バケットを保持する AWS アカウントの [AWS インテグレーション][1]を設定します。
    * 一般的なケースでは、これには、Datadog が AWS S3 との統合に使用できるロールの作成が含まれます。
    * 特に AWS China アカウントの場合は、ロール委任の代わりにアクセスキーを使用します。
 
@@ -57,7 +57,7 @@ Datadog アカウントを設定して、取り込まれたすべてのログ ([
 {{% /tab %}}
 {{% tab "Azure Storage" %}}
 
-まだ設定していない場合は、新しいストレージアカウントが属するサブスクリプション内で [Azure インテグレーション][1] を設定してください。これは、[Datadog が統合に使用できるアプリ登録の作成][2] を含みます。
+まだ設定していない場合は、新しいストレージアカウントが属するサブスクリプション内で [Azure インテグレーション][1]を設定します。これには、[Datadog が統合に使用できるアプリ登録の作成][2]が含まれます。
 
 **注:** Azure ChinaCloud および Azure GermanyCloud へのアーカイブはサポートされていません。Azure GovCloud へのアーカイブはプレビュー版でサポートされています。アクセスをリクエストするには、Datadog サポートにお問い合わせください。
 
@@ -67,7 +67,7 @@ Datadog アカウントを設定して、取り込まれたすべてのログ ([
 
 {{% tab "Google Cloud Storage" %}}
 
-まだ設定していない場合は、GCS ストレージバケットが属するプロジェクトで [Google Cloud インテグレーション][1] を設定してください。これは、[Datadog が統合に使用できる Google Cloud サービスアカウントの作成][2] を含みます。
+まだ設定していない場合は、GCS ストレージバケットが属するプロジェクトで [Google Cloud インテグレーション][1]を設定します。これには、[Datadog が統合に使用できる Google Cloud サービスアカウントの作成][2]が含まれます。
 
 [1]: https://app.datadoghq.com/account/settings#integrations/google-cloud-platform
 [2]: /ja/integrations/google_cloud_platform/?tab=datadogussite#setup
@@ -83,16 +83,16 @@ Datadog アカウントを設定して、取り込まれたすべてのログ ([
 {{< tabs >}}
 {{% tab "AWS S3" %}}
 
-[AWS コンソール][1] にアクセスし、アーカイブを転送する [S3 バケットを作成][2] します。
+[AWS コンソール][1]にアクセスし、アーカイブを転送する [S3 バケットを作成][2]します。
 
 {{< site-region region="gov,gov2" >}}
-<div class="alert alert-danger"> Datadog アーカイブは、仮想ホスト形式のアドレッシングを使用する S3 FIPS エンドポイントと統合する場合、ドット (.) を含むバケット名をサポートしていません。AWS のドキュメントで詳細をご確認ください。<a href="https://aws.amazon.com/compliance/fips/">AWS FIPS</a> および <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/VirtualHosting.html">AWS バーチャルホスティング</a>。</div>
+<div class="alert alert-danger">Datadog アーカイブは、仮想ホスト形式のアドレッシングを使用する S3 FIPS エンドポイントと統合する場合、ドット (.) を含むバケット名をサポートしていません。AWS のドキュメントで詳細をご確認ください。<a href="https://aws.amazon.com/compliance/fips/">AWS FIPS</a> および <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/VirtualHosting.html">AWS 仮想ホスティング</a>。</div>
 {{< /site-region >}}
 
 **注:**
 
 - バケットを公開読み取り可能にしないでください。
-- [US1、US3、US5 サイト][3] については、[AWS 料金][4] を参照し、リージョン間データ転送料金およびクラウドストレージコストへの影響をご確認ください。リージョン間データ転送料金を管理するために、`us-east-1` にストレージバケットを作成することを検討してください。
+- [US1、US3、US5 サイト][3]については、[AWS 料金][4]を参照し、リージョン間データ転送料金およびクラウドストレージコストへの影響をご確認ください。リージョン間データ転送料金を管理するために、`us-east-1` にストレージバケットを作成することを検討してください。
 
 [1]: https://s3.console.aws.amazon.com/s3
 [2]: https://docs.aws.amazon.com/AmazonS3/latest/user-guide/create-bucket.html
@@ -102,10 +102,10 @@ Datadog アカウントを設定して、取り込まれたすべてのログ ([
 
 {{% tab "Azure Storage" %}}
 
-* [Azure ポータル][1] に移動し、アーカイブの送信先となる [ストレージアカウントを作成][2] してください。ストレージアカウントに名前を付け、標準パフォーマンスまたは **Block Blob** プレミアムアカウントタイプのいずれかを選択し、**hot**または**cool**アクセス層を選択してください。
-* そのストレージアカウントに、**コンテナ**サービスを作成してください。コンテナ名をメモしておいてください。この後、Datadog アーカイブページに追加する必要があります。
+* [Azure ポータル][1]に移動し、アーカイブの送信先となる[ストレージアカウントを作成][2]します。ストレージアカウントに名前を付け、標準パフォーマンスまたは {{< ui >}}Block blobs{{< /ui >}} プレミアムアカウントタイプのいずれかを選択し、{{< ui >}}hot{{< /ui >}} または {{< ui >}}cool{{< /ui >}} アクセス層を選択します。
+* そのストレージアカウント内に {{< ui >}}container{{< /ui >}} サービスを作成します。コンテナ名をメモしておいてください。この後、Datadog アーカイブページに追加する必要があります。
 
-**注:** まれに最後のデータを書き換える必要があるため、[不変性ポリシー][3] は設定しないでください (通常はタイムアウトが発生します)。
+**注:** まれに最後のデータを書き換える必要がある (通常はタイムアウト時) ため、[不変性ポリシー][3]は設定しないでください。
 
 [1]: https://portal.azure.com/#blade/HubsExtension/BrowseResource/resourceType/Microsoft.Storage%2FStorageAccounts
 [2]: https://docs.microsoft.com/en-us/azure/storage/common/storage-account-create?tabs=azure-portal
@@ -114,9 +114,9 @@ Datadog アカウントを設定して、取り込まれたすべてのログ ([
 
 {{% tab "Google Cloud Storage" %}}
 
-[Google Cloud アカウント][1] に移動し、アーカイブの送信先となる [GCS バケットを作成][2] してください。**オブジェクトへのアクセス制御方法を選択する**の下で、**オブジェクトレベルおよびバケットレベルの権限を設定する**を選択します。
+[Google Cloud アカウント][1] に移動し、アーカイブの送信先となる [GCS バケットを作成][2]します。{{< ui >}}Choose how to control access to objects{{< /ui >}} で、{{< ui >}}Set object-level and bucket-level permissions{{< /ui >}} を選択します。
 
-**注:** まれに最後のデータを書き換える必要があるため、[保持ポリシー][3] を追加しないでください (通常はタイムアウト)。
+**注:** まれに最後のデータを書き換える必要がある (通常はタイムアウト時) ため、[保持ポリシー][3]を追加しないでください。
 
 [1]: https://console.cloud.google.com/storage
 [2]: https://cloud.google.com/storage/docs/quickstart-console
@@ -126,12 +126,12 @@ Datadog アカウントを設定して、取り込まれたすべてのログ ([
 
 ### 権限を設定する{#set-permissions}
 
-[`logs_write_archive`権限][5] を持つ Datadog ユーザーのみが、ログアーカイブ構成を作成、変更、または削除できます。
+[`logs_write_archive` 権限][5]を持つ Datadog ユーザーのみが、ログアーカイブ構成を作成、変更、または削除できます。
 
 {{< tabs >}}
 {{% tab "AWS S3" %}}
 
-1. 次の権限ステートメントを持つ [ポリシーを作成][1] します。
+1. 次の権限ステートメントを持つ[ポリシーを作成][1]します。
 
    ```json
    {
@@ -158,28 +158,28 @@ Datadog アカウントを設定して、取り込まれたすべてのログ ([
      ]
    }
    ```
-     * The `GetObject` and `ListBucket` permissions allow for [rehydrating from archives][2].
+     * The `GetObject` and `ListBucket` permissions allow for [searching archives][2].
      * The `PutObject` permission is sufficient for uploading archives.
      * Ensure that the resource value under the `s3:PutObject` and `s3:GetObject` actions ends with `/*` because these permissions are applied to objects within the buckets.
 
 2. バケット名を編集します。
 3. オプションで、ログアーカイブを含むパスを指定します。
 4. Datadog のインテグレーションロールに新しいポリシーをアタッチします。
-   * AWS IAM コンソールで **Roles** に移動します。
+   * AWS IAM コンソールで {{< ui >}}Roles{{< /ui >}} に移動します。
    * Datadog インテグレーションで使用されているロールを特定します。デフォルトでは **DatadogIntegrationRole** という名前ですが、組織で名称が変更されている場合は異なる可能性があります。ロール名をクリックして、ロールのサマリーページを開きます。
-   * **Add permissions**、**Attach policies** の順にクリックします。
+   * [{{< ui >}}Add permissions{{< /ui >}}]、続いて [{{< ui >}}Attach policies{{< /ui >}}] をクリックします。
    * 上記で作成したポリシーの名称を入力します。
-   * **Attach policies** をクリックします。
+   * [{{< ui >}}Attach policies{{< /ui >}}] (ポリシーをアタッチ) をクリックします。
 
 
 [1]: https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_create-console.html
-[2]: /ja/logs/archives/rehydrating/
+[2]: /ja/logs/explorer/archive_search/
 {{% /tab %}}
 {{% tab "Azure Storage" %}}
 
-1. Datadog アプリに、ストレージアカウントへの書き込みおよびリハイドレートを行うための権限を付与します。
-2. [ストレージアカウントのページ][1] でストレージアカウントを選択し、**Access Control (IAM)** で **Add -> Add Role Assignment** を選択します。
-3. Role に **Storage Blob Data Contributor** を入力し、Azure と統合するために作成した Datadog アプリを選択して、保存します。
+1. Datadog アプリに、ストレージアカウントへの書き込みおよび読み取りを行うためのアクセス許可を付与します。
+2. [ストレージアカウントのページ][1]からストレージアカウントを選択し、[{{< ui >}}Access Control (IAM){{< /ui >}}] に移動して、[{{< ui >}}Add{{< /ui >}} > {{< ui >}}Add Role Assignment{{< /ui >}}] を選択します。
+3. [Role] に **Storage Blob Data Contributor** を入力し、Azure と統合するために作成した Datadog アプリを選択して、保存します。
 
 {{< img src="logs/archives/logs_azure_archive_permissions.png" alt="Storage Blob Data Contributor ロールを Datadog アプリに追加します。" style="width:75%;">}}
 
@@ -188,45 +188,45 @@ Datadog アカウントを設定して、取り込まれたすべてのログ ([
 {{% tab "Google Cloud Storage" %}}
 
 1. Datadog Google Cloud サービスアカウントに、アーカイブをバケットに書き込むための権限を付与します。
-2. [Google Cloud IAM Admin ページ][1] から Datadog の Google Cloud サービスアカウントのプリンシパルを選択し、**Edit principal** を選択します。
-3. **ADD ANOTHER ROLE** をクリックし、**Storage Object Admin** ロールを選択し、保存します。
+2. [Google Cloud IAM Admin ページ][1]から Datadog の Google Cloud サービスアカウントプリンシパルを選択し、[{{< ui >}}Edit principal{{< /ui >}}] を選択します。
+3. [{{< ui >}}ADD ANOTHER ROLE{{< /ui >}}] をクリックし、{{< ui >}}Storage Object Admin{{< /ui >}} ロールを選択して保存します。
 
    {{< img src="logs/archives/gcp_role_storage_object_admin-2.png" alt="Datadog の Google Cloud サービスアカウントに Storage Object Admin ロールを追加します。" style="width:75%;">}}
 
-**Storage Object Admin** ロールは Datadog の推奨構成です。組織で最小権限のカスタムロールが必要な場合、アーカイブのアップロードには以下の個別権限が必要です。
+{{< ui >}}Storage Object Admin{{< /ui >}} ロールは、Datadog が推奨する構成です。組織で最小権限のカスタムロールが必要な場合、アーカイブのアップロードには以下の個別権限が必要です。
 
 - `storage.objects.create`
 - `storage.objects.get`
 - `storage.objects.list`
 - `storage.objects.delete`
 
-`storage.objects.delete`はアーカイブの書き込みリトライをサポートするために必要であり、その際 Datadog はバケット内の既存オブジェクトを上書きします。マルチパートアップロードの権限 (`storage.multipartUploads.*`) は必要ありません。
+`storage.objects.delete` はアーカイブの書き込みリトライをサポートするために必要であり、その際 Datadog はバケット内の既存オブジェクトを上書きします。マルチパートアップロードの権限 (`storage.multipartUploads.*`) は必要ありません。
 
 [1]: https://console.cloud.google.com/iam-admin/iam
 {{% /tab %}}
 {{< /tabs >}}
 
-### ログをバケットにルーティング{#route-your-logs-to-a-bucket}
+### ログをバケットにルーティングする{#route-your-logs-to-a-bucket}
 
-[Log Archiving & Forwarding ページ][6] に移動し、**Archives** タブで **Add a new archive** を選択します。
+[[Log Archiving & Forwarding] ページ][6]に移動し、[{{< ui >}}Archives{{< /ui >}} タブで [{{< ui >}}Add a new archive{{< /ui >}}] を選択します。
 
 **注:**
-* [`logs_write_archive` 権限][5] のある Datadog ユーザーだけがこの手順と次の手順を完了させることができます。
-* ログを Azure Blob Storage にアーカイブするには、アプリ登録が必要です。[Azure 統合ページ][7] の指示を参照し、ドキュメントページ右側の「site」を「US」に設定してください。アーカイブ目的で作成されたアプリ登録には、「Storage Blob Data Contributor」ロールのみが必要です。ストレージバケットが Datadog リソース経由で監視されているサブスクリプションにある場合、アプリ登録が冗長であるという警告が表示されます。この警告は無視できます。
-* バケットのネットワークアクセスが特定の IP に制限されている場合は、 {{< region-param key="ip_ranges_url" link="true" text="IP ranges list">}} に記載されている Webhook IP を許可リストに追加してください。
-* **US1-FED および US2-FED サイト** については、Datadog を構成して Datadog GovCloud 環境外の送信先にログを送信できます。Datadog は、Datadog GovCloud 環境を離れたログについて一切の責任を負いません。さらに Datadog は、GovCloud 環境を離れた後のこれらのログに適用される FedRAMP、DoD インパクトレベル、ITAR、輸出コンプライアンス、データ所在地、または同様の規制に関して、ユーザーが負う義務や要件について一切の責任を負いません。
+* [`logs_write_archive` 権限][5]のある Datadog ユーザーだけがこの手順と次の手順を完了させることができます。
+* ログを Azure Blob Storage にアーカイブするには、アプリ登録が必要です。[Azure インテグレーションページ][7]の指示を参照し、ドキュメントページ右側の「site」を「US」に設定してください＂アーカイブ目的で作成されたアプリ登録には、「Storage Blob Data Contributor」ロールのみが必要です。ストレージバケットが Datadog リソース経由で監視されているサブスクリプションにある場合、アプリ登録が冗長であるという警告が表示されます。この警告は無視できます。
+* バケットのネットワークアクセスが特定の IP に制限されている場合は、 {{< region-param key="ip_ranges_url" link="true" text="IP ranges list">}} からの Webhook IP を許可リストに追加します。
+* **US1-FED および US2-FED サイト**については、Datadog GovCloud 環境外の送信先にログを送信するように Datadog を構成できます。Datadog は、Datadog GovCloud 環境を離れたログについて一切の責任を負いません。さらに Datadog は、GovCloud 環境を離れた後のこれらのログに適用される FedRAMP、DoD インパクトレベル、ITAR、輸出コンプライアンス、データ所在地、または同様の規制に関して、ユーザーが負う義務や要件について一切の責任を負いません。
 
 | サービス                  | ステップ                                                                                                                                                      |
 |--------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Amazon S3**               | - S3 バケットに適した AWS アカウントとロールの組み合わせを選択します。<br>- バケット名を入力します。<br>**オプション**: ログアーカイブのすべてのコンテンツにプレフィックスディレクトリを入力できます。|
-| **Azure Storage**        | - **Azure Storage** アーカイブタイプを選択し、ストレージアカウントで Storage Blob Data Contributor ロールのある Datadog アプリ用の Azure テナントとクライアントを選択します。<br>- ストレージアカウント名とアーカイブのコンテナ名を入力します。<br>**オプション**: ログアーカイブのすべてのコンテンツにプレフィックスディレクトリを入力できます。|
-| **Google Cloud Storage** | - **Google Cloud Storage** のアーカイブタイプを選択し、ストレージバケットに書き込む権限を持つ GCS サービスアカウントを選択します。<br>- バケット名を入力します。<br>**オプション**: ログアーカイブのすべてのコンテンツにプレフィックスディレクトリを入力できます。|
+| **Amazon S3**               | - S3 バケットに適した AWS アカウントとロールの組み合わせを選択します。<br>- バケット名を入力します。<br>**オプション**: ログアーカイブのすべてのコンテンツのためのプレフィックスディレクトリを入力できます。|
+| **Azure Storage**        | - {{< ui >}}Azure Storage{{< /ui >}} アーカイブタイプを選択し、ストレージアカウントに対する Storage Blob Data Contributor ロールを持つ Datadog アプリの Azure テナントおよびクライアントを選択します。<br>- ストレージアカウント名とアーカイブのコンテナ名を入力します。<br>**オプション**: ログアーカイブのすべてのコンテンツのためのプレフィックスディレクトリを入力できます。|
+| **Google Cloud Storage** | - {{< ui >}}Google Cloud Storage{{< /ui >}} アーカイブタイプを選択し、ストレージバケットへの書き込み権限を持つ GCS サービスアカウントを選択します。<br>- バケット名を入力します。<br>**オプション**: ログアーカイブのすべてのコンテンツのためのプレフィックスディレクトリを入力できます。|
 
-### 高度な設定 {#advanced-settings}
+### 高度な設定{#advanced-settings}
 
-{{< img src="/logs/archives/log_archives_advanced_settings.png" alt="オプションのタグを追加し、最大スキャンサイズを設定するための詳細設定" style="width:100%;" >}}
+{{< img src="/logs/archives/log_archives_advanced_settings.png" alt="オプションのタグを追加し、最大スキャンサイズを設定するための高度な設定" style="width:100%;" >}}
 
-#### Datadog タグ {#datadog-tags}
+#### Datadog タグ{#datadog-tags}
 
 以下のためにこのオプションの構成ステップを使用します。
 
@@ -235,32 +235,41 @@ Datadog アカウントを設定して、取り込まれたすべてのログ ([
 
 #### 最大スキャンサイズを定義する{#define-maximum-scan-size}
 
-このオプションの構成ステップを使用して、ログアーカイブでリハイドレートのためにスキャンできるログデータの最大量 (GB 単位) を定義します。
+このオプションの構成ステップを使用して、ログアーカイブの Archive Search または Rehydration でスキャンできるログデータの最大量 (GB 単位) を定義します。
 
-最大スキャンサイズが定義されたアーカイブの場合、すべてのユーザーはリハイドレートを開始する前にスキャンサイズを見積もる必要があります。見積もったスキャンサイズがそのアーカイブで許可されているサイズを超える場合、ユーザーはリハイドレートの対象となる時間範囲を短縮する必要があります。時間範囲を短縮することでスキャンサイズが減少し、ユーザーはリハイドレートを開始できるようになります。
+最大スキャンサイズが定義されたアーカイブの場合、すべてのユーザーは Archive Search または Rehydration を開始する前にスキャンサイズを見積もる必要があります。見積もったスキャンサイズがそのアーカイブで許可されているサイズを超える場合、ユーザーはリクエストの時間範囲を短縮する必要があります。時間範囲を短縮することでスキャンサイズが減少し、ユーザーは Archive Search または Rehydration を開始できるようになります。
 
-#### アーカイブパーティション属性 (プレビュー) {#archive-search-partition-attribute}
+**注**: [Archive Search][16] 中にスキャンされるデータ量を削減するには、アーカイブの[パーティション属性](#archive-partition-attribute)および[ルックアップ属性](#archive-lookup-attribute)を構成します。パーティション属性は無関係なデータセグメントをスキップして検索スコープを絞り込み、ルックアップ属性は特定のログエントリのピンポイント抽出を高速化します。
 
-アーカイブされたログがストレージ内で物理的にどのように整理されるかを最適化し ([アーカイブ検索][16] の高速化のため)、Datadog アーカイブでパーティション属性を構成します。
+両方の属性タイプについて、`env`、`service`、または `trace_id` などのタグおよび[予約済み属性][19]を `@` プレフィックスなしで入力します。他のすべての属性には `@` をプレフィックスとして付けます。
 
-* **パーティション属性**: 検索フィルターとして頻繁に使用する `service`、`source`、`env`、または `status` のような低カーディナリティ属性を追加します。
-* **利点**: 同じパーティション属性値を共有するログは、ストレージ内で同じ場所に配置されます。検索時に、Datadog はクエリに一致しないすべてのパーティションをスキップでき、スキャンするデータ量を大幅に削減します。
+#### アーカイブパーティション属性 {#archive-partition-attribute}
 
-#### アーカイブルックアップ属性 {#archive-lookup-attribute}
+パーティション属性は、アーカイブされたログを共通のフィールド値に基づいてグループに整理します。これらを広範なフィルターとして使用して、無関係なアーカイブセグメントをスキップし、[Archive Search][16] 中のスキャン量を削減します。
 
-アーカイブ内の検索や調査を高速化するために ([アーカイブ検索][16] を使用)、Datadog アーカイブでルックアップ属性を構成します。
+アーカイブごとに最大 **2 つのパーティション属性**を構成できます。
 
-* **ルックアップ属性**: `trace_id`、`container_id`、または`customer_id` のような高カーディナリティ属性を追加します。
-* **利点**: これにより、長期ストレージ内の特定のログをより迅速に特定でき、アドホック調査時のスキャン時間とデータ量を削減できます。
+* **用途**: `service`、`source`、`env`、または `status` などの、検索フィルターとして頻繁に使用する低カーディナリティ属性。
+* **仕組み**: 同じパーティション属性値を共有するログは、ストレージ内で同じ場所に配置されます。Datadog はクエリに一致しないパーティション全体をスキップするため、スキャンされるデータ量が大幅に削減されます。
+
+#### アーカイブのルックアップ属性 {#archive-lookup-attribute}
+
+ルックアップ属性は、特定の値を持つログへの高速なパスを作成します。高カーディナリティの識別子に使用し、[Archive Search][16] を使用した対象を絞った調査を高速化します。
+
+アーカイブごとに最大 **2 つのルックアップ属性**を構成できます。
+
+* **用途**: `trace_id`、`@usr.id`、`@http.request_id`、または `@transaction_id` などの高カーディナリティ属性。
+* **仕組み**: Datadog は書き込み時にこれらの属性のインデックスを作成するため、Archive Search はアーカイブ全体をスキャンすることなく特定のログをピンポイント抽出できます。
 
 **パーティション属性とルックアップ属性の違い**
 
 | | パーティション | ルックアップ |
 |---|---|---|
 | **カーディナリティ** | 低 (数十から数百の値) | 高 (数百万の値) |
-| **典型的な属性** | `service`、`source`、`env`、`status` | `trace_id`、`container_id`、`user_id`、`transaction_id` |
-| **どのように役立つか** | スキャン対象からパーティション全体を除外できる | アーカイブ内の個々のログエントリを特定できる |
+| **典型的な属性** | `service`、`source`、`env`、`status` | `trace_id`、`@usr.id`、`@http.request_id`、`@transaction_id` |
+| **利点** | クエリに一致しないパーティション全体をスキップします | アーカイブ全体をスキャンすることなく特定のログエントリをピンポイント抽出します |
 | **最適な用途** | 環境やサービスによる広範なフィルタリング | 特定の識別子に対するアドホック調査 |
+| **制限** | アーカイブごとに最大 2 つ | アーカイブごとに最大 2 つ |
 
 最大の検索パフォーマンスを得るために、両方を組み合わせて使用します。パーティション属性は検索スコープを関連するデータセグメントに絞り込み、ルックアップ属性はそれらのセグメント内の特定のログを瞬時に見つけることができます。
 
@@ -280,13 +289,13 @@ Datadog アカウントを設定して、取り込まれたすべてのログ ([
 
 #### 圧縮 {#compression}
 
-デフォルトでは、Datadog は **zstd** (Zstandard) 圧縮を使用してログをアーカイブします (`.json.zst`)、これは gzip と比較して、より高い圧縮率と高速な解凍速度を提供します。また、**gzip** 圧縮 (`.json.gz`) を設定することもできます。
+デフォルトでは、Datadog は **zstd** (Zstandard) 圧縮 (`.json.zst`) を使用してログをアーカイブします。これは gzip と比較して、より高い圧縮率と高速な解凍速度を提供します。**gzip** 圧縮 (`.json.gz`) を構成することもできます。
 
 
-圧縮を構成するには、[Log Archiving & Forwarding ページ][6] でアーカイブを作成または編集する際に、**Compression Type** を選択します。
+圧縮を構成するには、[Log Archiving & Forwarding] ページ][6]でアーカイブを作成または編集する際に、[{{< ui >}}Compression Type{{< /ui >}}] を選択します。
 
-- **zstd** (デフォルト): より高い圧縮率と高速な解凍速度。新しいアーカイブに推奨されます。特に、[アーカイブ検索][16] を使用する予定がある場合に適しています。
-- **gzip**: 幅広くサポートされており、ほとんどのツールと互換性があります。
+- {{< ui >}}zstd{{< /ui >}} (デフォルト): より高い圧縮率と高速な解凍速度。新しいアーカイブに推奨されます。特に、[Archive Search][16] を使用する予定がある場合に適しています。
+- {{< ui >}}gzip{{< /ui >}}: 幅広くサポートされており、ほとんどのツールと互換性があります。
 
 **注**: 既存のアーカイブの圧縮形式を変更しても、影響を受けるのは新しいアーカイブファイルのみです。すでにバケットに保存されているファイルは、元の形式のまま保持されます。
 
@@ -295,54 +304,54 @@ Datadog アカウントを設定して、取り込まれたすべてのログ ([
 {{< tabs >}}
 {{% tab "AWS S3" %}}
 
-アーカイブのストレージクラスを選択するか、[S3 バケットにライフサイクル設定を構成][1] して、ログアーカイブを最適なストレージクラスへ自動的に移行できます。
+アーカイブのストレージクラスを選択することも、[S3 バケットにライフサイクル設定を構成][1] して、ログアーカイブを最適なストレージクラスへ自動的に移行することもできます。
 
-[リハイドレート][2] は、以下のストレージクラスのみをサポートします。
+[Archive Search][2] は、以下のストレージクラスのみをサポートします。
 
 * S3 Standard
 * S3 Standard-IA
 * S3 One Zone-IA
 * S3 Glacier Instant Retrieval
-* S3 Intelligent-Tiering、[オプションの非同期アーカイブアクセス階層][3] が両方とも無効化されている場合のみ。
+* S3 Intelligent-Tiering、[オプションの非同期アーカイブアクセス階層][3]が両方とも無効化されている場合のみ。
 
-他のストレージクラスにあるアーカイブからリハイドレートする場合は、まず上記のサポートされているストレージクラスのいずれかに移動させる必要があります。
+アーカイブで別のストレージクラスを使用している場合は、まず上記のサポートされているストレージクラスのいずれかに移動する必要があります。
 
 [1]: https://docs.aws.amazon.com/AmazonS3/latest/dev/how-to-set-lifecycle-configuration-intro.html
-[2]: /ja/logs/archives/rehydrating/
+[2]: /ja/logs/explorer/archive_search/
 [3]: https://aws.amazon.com/s3/storage-classes/intelligent-tiering/
 {{% /tab %}}
 {{% tab "Azure Storage" %}}
 
-アーカイブと [リハイドレート][1] は、以下のアクセス層にのみ対応しています。
+アーカイブおよび [Archive Search][1] は、以下のアクセス層のみをサポートします。
 
 - ホットアクセス層
 - クールアクセス層
 
-他のアクセス層にあるアーカイブからリハイドレートする場合は、まず上記のサポートされている層のいずれかに移動させる必要があります。
+アーカイブで別のアクセス層を使用している場合は、まず上記のサポートされている層のいずれかに移動する必要があります。
 
-[1]: /ja/logs/archives/rehydrating/
+[1]: /ja/logs/explorer/archive_search/
 {{% /tab %}}
 {{% tab "Google Cloud Storage" %}}
 
-アーカイブと [リハイドレート][1] では、以下のアクセス層がサポートされています。
+アーカイブおよび [Archive Search][1] は、以下のアクセス層をサポートします。
 
 - Standard
 - Nearline
 - Coldline
 - Archive
 
-[1]: /ja/logs/archives/rehydrating/
+[1]: /ja/logs/explorer/archive_search/
 {{% /tab %}}
 
 {{< /tabs >}}
 
-#### S3 アーカイブのサーバー側暗号化 (SSE) {#server-side-encryption-sse-for-s3-archives}
+#### S3 アーカイブのサーバーサイド暗号化 (SSE) {#server-side-encryption-sse-for-s3-archives}
 
-Datadog で S3 アーカイブを作成または更新する際に、オプションで **Advanced Encryption** を設定できます。**Encryption Type** のドロップダウンには、3 つのオプションがあります。
+Datadog で S3 アーカイブを作成または更新する際に、オプションで [{{< ui >}}Advanced Encryption{{< /ui >}}] を構成できます。[{{< ui >}}Encryption Type{{< /ui >}}] ドロップダウンには、3 つのオプションがあります。
 
-- **Default S3 Bucket-Level Encryption** (デフォルト): Datadog は S3 バケットのデフォルト暗号化設定を上書きしません。
-- **Amazon S3 managed keys**: S3 バケットのデフォルト暗号化に関係なく、[SSE-S3][17] を使用したサーバー側暗号化を強制します。
-- **AWS Key Management Service**: S3 バケットのデフォルト暗号化に関係なく、[AWS KMS][18] の顧客管理キー (CMK) を使用したサーバー側暗号化を強制します。CMK ARN を指定する必要があります。
+- {{< ui >}}Default S3 Bucket-Level Encryption{{< /ui >}} (デフォルト): Datadog は、S3 バケットのデフォルト暗号化設定を上書きしません。
+- {{< ui >}}Amazon S3 managed keys{{< /ui >}}: S3 バケットのデフォルト暗号化に関係なく、Amazon S3 managed keys ([SSE-S3][17]) を使用したサーバーサイド暗号化を適用します。
+- {{< ui >}}AWS Key Management Service{{< /ui >}}: S3 バケットのデフォルト暗号化に関係なく、[AWS KMS][18] の顧客管理キー (CMK) を使用したサーバーサイド暗号化を適用します。CMK ARN を指定する必要があります。
 
 {{< tabs >}}
 {{% tab "Default S3 Bucket-Level Encryption" %}}
@@ -352,15 +361,15 @@ Datadog で S3 アーカイブを作成または更新する際に、オプシ�
 S3 バケットの暗号化設定を設定または確認するには:
 
 1. S3 バケットに移動します。
-2. **Properties** タブをクリックします。
-3. **Default Encryption** セクションで、暗号化タイプを設定または確認します。暗号化に [AWS KMS][1] を使用している場合は、有効な CMK と CMK ポリシーが CMK にアタッチされていることを確認してください。
+2. [{{< ui >}}Properties{{< /ui >}}] タブをクリックします。
+3. [{{< ui >}}Default Encryption{{< /ui >}}] セクションで、暗号化タイプを構成または確認します。暗号化に [AWS KMS][1] を使用している場合は、有効な CMK と CMK ポリシーが CMK にアタッチされていることを確認してください。
 
 [1]: https://docs.aws.amazon.com/AmazonS3/latest/dev/UsingKMSEncryption.html
 
 {{% /tab %}}
 {{% tab "Amazon S3 managed keys" %}}
 
-このオプションにより、すべてのアーカイブオブジェクトが [SSE_S3][1] を使用して、Amazon S3 managed keys でアップロードされます。これは S3 バケットのデフォルトの暗号化設定を上書きします。
+このオプションにより、すべてのアーカイブオブジェクトが Amazon S3 managed keys を使用して [SSE_S3][1] でアップロードされます。これは S3 バケットのデフォルトの暗号化設定を上書きします。
 
 [1]: https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingServerSideEncryption.html
 {{% /tab %}}
@@ -424,7 +433,7 @@ S3 バケットの暗号化設定を設定または確認するには:
 }
 ```
 
-3. Datadog で **Encryption Type** として **AWS Key Management Service** を選択した後、AWS KMS キー ARN を入力してください。
+3. Datadog で [{{< ui >}}Encryption Type{{< /ui >}}] として [{{< ui >}}AWS Key Management Service{{< /ui >}}] を選択した後、AWS KMS キー ARN を入力します。
 
 [1]: https://docs.aws.amazon.com/AmazonS3/latest/dev/UsingKMSEncryption.html
 
@@ -433,9 +442,9 @@ S3 バケットの暗号化設定を設定または確認するには:
 
 ### 検証 {#validation}
 
-Datadog アカウントでアーカイブ設定が正常に構成された時点から、処理パイプラインは Datadog に取り込まれたすべてのログを加工し始めます。その後アーカイブに転送されます。
+Datadog アカウントでアーカイブ設定が正常に構成された時点から、処理パイプラインは Datadog に取り込まれたすべてのログをリッチ化し始めます。その後アーカイブに転送されます。
 
-ただし、アーカイブ設定を作成または更新した後、次のアーカイブアップロードが試行されるまでに数分かかることがあります。アーカイブのアップロード頻度は異なる場合があります。**15 分後にストレージバケットを確認**し、Datadog アカウントからアーカイブが正常にアップロードされていることを確認してください。
+ただし、アーカイブ構成を作成または更新した後、次のアーカイブアップロードが試行されるまでに数分かかることがあります。アーカイブのアップロード頻度は異なる場合があります。**15 分後にストレージバケットを確認**し、Datadog アカウントからアーカイブが正常にアップロードされていることを確認してください。
 
 その後、アーカイブがまだ保留状態の場合は、インクルージョンフィルターを確認し、クエリが有効であり、[Live Tail][14] のログイベントに一致していることを確認してください。設定や権限の意図しない変更により、Datadog が外部アーカイブへのログのアップロードに失敗すると、該当するログアーカイブが構成ページでハイライト表示されます。
 
@@ -443,17 +452,23 @@ Datadog アカウントでアーカイブ設定が正常に構成された時点
 
 アーカイブにカーソルを合わせると、エラーの詳細と問題を解決するための対処方法が表示されます。[Events Explorer][15] にもイベントが生成されます。これらのイベントに対してモニターを作成し、障害を迅速に検出して修正することができます。
 
+## Observability Pipelines アーカイブ{#observability-pipelines-archives}
+
+Observability Pipelines の Datadog Archives (Amazon S3、Azure Storage、または Google Cloud Storage) の送信先で Archive Search を有効にすると、Datadog はその送信先用の Log Archive を作成します。セットアップの手順については、[Datadog Archives (Amazon S3)][20]、[Google Cloud Storage][21]、または [Azure Storage][22] の送信先に関するドキュメントを参照してください。これらのアーカイブは、[[Log Archiving & Forwarding] ページ][3]の [{{< ui >}}Observability Pipelines Archives{{< /ui >}}] (Observability Pipelines アーカイブ) タブに一覧表示されます。
+
+Observability Pipelines でこれらのアーカイブのバケット構成を管理します。後で送信先のアーカイブ設定を変更した場合は、Observability Pipelines UI から再デプロイして設定を適用します。Datadog では、それらの権限、タグ、および [最大スキャンサイズ](#define-maximum-scan-size)を編集できます。
+
 ## 複数のアーカイブ {#multiple-archives}
 
 複数のアーカイブが定義されている場合、フィルターに基づき、最初のアーカイブにログが入力されます。
 
 {{< img src="logs/archives/log_forwarding_archives_multiple.png" alt="ログは、フィルターに一致する最初のアーカイブに保存されます。" style="width:100%;">}}
 
-アーカイブの順序を慎重に設定することが重要です。たとえば、最初に `env:prod` タグで絞り込まれるアーカイブを作成し、次にフィルターなし (`*` と同等) でアーカイブを作成した場合、すべてのプロダクションログは一方のストレージバケットまたはパスに転送され、その他のログはもう一方のアーカイブに転送されます。
+アーカイブの順序は慎重に設定することが重要です。たとえば、最初に `env:prod` タグで絞り込まれるアーカイブを作成し、次にフィルターなし (`*` と同等) でアーカイブを作成した場合、すべてのプロダクションログは一方のストレージバケットまたはパスに転送され、その他のログはもう一方のアーカイブに転送されます。
 
 ## アーカイブの形式 {#format-of-the-archives}
 
-Datadog がストレージバケットに転送するログアーカイブは、圧縮された JSON 形式になっています。[圧縮設定](#compression)に応じて、アーカイブファイルは zstd (`.json.zst`、デフォルト) または gzip (`.json.gz`) 圧縮を使用します。指定したプレフィックス (ない場合は `/`) を使用して、以下のようなアーカイブファイルが生成された日時を示すディレクトリ構造でアーカイブファイルが保存されます。
+Datadog がストレージバケットに転送するログアーカイブは、圧縮された JSON 形式になっています。[圧縮設定](#compression)に応じて、アーカイブファイルは zstd (`.json.zst`、デフォルト) または gzip (`.json.gz`) 圧縮を使用します。指定したプレフィックス (ない場合は `/`) を使用して、以下のようにアーカイブファイルの生成日時を示すディレクトリ構造でアーカイブファイルが保存されます。
 
 ```
 /my/bucket/prefix/dt=20180515/hour=14/archive_143201.1234.02aafad5-f525-4592-905e-e962d1a5b2f7.json.gz
@@ -462,7 +477,7 @@ Datadog がストレージバケットに転送するログアーカイブは、
 
 このディレクトリ構造により、過去のログアーカイブを日付に基づいてクエリする処理が簡略化されます。
 
-##  参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -485,6 +500,10 @@ Datadog がストレージバケットに転送するログアーカイブは、
 [13]: /ja/account_management/rbac/permissions#logs_read_data
 [14]: /ja/logs/explorer/live_tail/
 [15]: /ja/events/explorer/
-[16]: /ja/logs/log_configuration/archive_search/?tab=amazons3
+[16]: /ja/logs/explorer/archive_search/?tab=amazons3
 [17]: https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingServerSideEncryption.html
 [18]: https://docs.aws.amazon.com/AmazonS3/latest/dev/UsingKMSEncryption.html
+[19]: /ja/logs/explorer/search_syntax/#reserved-attributes
+[20]: /ja/observability_pipelines/destinations/datadog_archives/#archive-search
+[21]: /ja/observability_pipelines/destinations/google_cloud_storage/#archive-search
+[22]: /ja/observability_pipelines/destinations/azure_storage/#archive-search

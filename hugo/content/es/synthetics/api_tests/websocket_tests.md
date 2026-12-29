@@ -1,67 +1,67 @@
 ---
 algolia:
-  category: Documentación
+  category: Documentation
   rank: 70
-  subcategory: Tests de API Synthetic
+  subcategory: Synthetic API Tests
   tags:
   - websocket
-  - test websocket
-  - tests websocket
+  - websocket test
+  - websocket tests
 aliases: null
-description: Simular solicitudes WebSocket para monitorizar endpoints de API públicos
-  e internos
+description: Simule solicitudes WebSocket para hacer un seguimiento de los puntos
+  finales de API públicos e internos.
 further_reading:
 - link: https://www.datadoghq.com/blog/introducing-synthetic-monitoring/
   tag: Blog
-  text: Presentación de la monitorización Synthetic de Datadog
+  text: Introducción a Datadog Synthetic Monitoring
 - link: https://www.datadoghq.com/blog/udp-websocket-api-tests/
   tag: Blog
-  text: Ejecutar tests UDP y WebSocket para monitorizar aplicaciones críticas para
-    la latencia
+  text: Ejecute pruebas UDP y WebSocket para hacer un seguimiento de las aplicaciones
+    para las que la latencia es crítica.
 - link: https://learn.datadoghq.com/courses/intro-to-synthetic-tests
   tag: Centro de aprendizaje
-  text: Introducción a los tests Synthetic
+  text: Introducción a las pruebas Synthetic
 - link: /synthetics/guide/synthetic-test-monitors
   tag: Documentación
-  text: Más información sobre los monitores de test Synthetic
-title: Tests WebSocket
+  text: Obtenga información sobre los monitores de prueba Synthetic
+title: Pruebas de WebSocket
 ---
-## Información general
+## Descripción general {#overview}
 
-Los tests WebSocket te permiten abrir de forma proactiva conexiones WebSocket en tus endpoints para verificar las respuestas y las condiciones definidas, como los tiempos de respuesta generales o las cabeceras esperadas.
+Las pruebas de WebSocket le permiten abrir de forma proactiva conexiones WebSocket en sus puntos finales para verificar las respuestas y las condiciones definidas, como los tiempos totales de respuesta o los encabezados esperados.
 
-Los tests WebSocket pueden ejecutarse tanto desde [localizaciones gestionadas](#select-locations) como desde [localizaciones privadas][1] dependiendo de si prefieres ejecutar el test desde fuera o desde dentro de tu red. Los tests WebSocket pueden ejecutarse de forma programada, bajo demanda o directamente dentro de tus [pipelines CI/CD][2].
+Las pruebas WebSocket pueden ejecutarse desde ubicaciones [administradas](#select-locations) y [ubicaciones privadas][1] según prefiera ejecutar la prueba desde fuera o dentro de su red. Las pruebas WebSocket pueden ejecutarse según un horario, bajo demanda o directamente dentro de sus [canalizaciones de CI/CD][2].
 
-## Configuración
+## Configuración {#configuration}
 
-Puedes crear un test utilizando una de las siguientes opciones:
+Puede crear una prueba utilizando una de las siguientes opciones:
 
-- **Crea un test a partir de una plantilla**:
+- **Cree una prueba a partir de una plantilla**:
+   
+     1. Pase el cursor sobre una de las plantillas precargadas y haga clic en {{< ui >}}View Template{{< /ui >}}. Esto abre un panel lateral que muestra información de configuración precargada, incluyendo: Detalles de la prueba, Detalles de la solicitud, Aserciones, Condiciones de alerta y Configuración del monitor.
+     2. Haga clic en {{< ui >}}\+ Create Test{{< /ui >}} para abrir la página {{< ui >}}Define Request{{< /ui >}}, donde puede revisar y editar las opciones de configuración prellenadas. Los campos presentados son idénticos a los disponibles al crear una prueba desde cero.
+     3. Haga clic en {{< ui >}}Save Details{{< /ui >}} para enviar su prueba de API.<br /><br>
+        {{< img src="getting_started/synthetics/synthetics_templates_api_video.mp4" alt="Video de la página de inicio de la prueba de API de Synthetics con plantillas" video="true" >}}
 
-     1. Pasa el ratón por encima de una de las plantillas ya rellenadas y haz clic en **View Template** (Ver plantilla). Se abrirá un panel lateral en el que se mostrará la información de configuración rellenada previamente, que incluye: detalles de tests, detalles de solicitudes, aserciones, condiciones de alerta y parámetros de monitor. 
-     2. Haz clic en **+Create Test** (+Crear test) para abrir la página **Define Request** (Definir solicitud), en la que podrás revisar y editar las opciones de configuración rellenadas previamente. Los campos presentados son idénticos a aquellos disponibles cuando se crea un test desde cero.
-     3. Haz clic en **Save Details** (Guardar detalles) para enviar tu test de API. <br /><br>
-        {{< img src="getting_started/synthetics/synthetics_templates_api_video.mp4" alt="Vídeo de la página de inicio del test de la API de Synthetics" video="true" >}}
+- **Cree una prueba desde cero**:
 
-- **Crea un test desde cero**:
-
-    1. Para crear un test desde cero, haz clic en la plantilla **+ Start from scratch** (+ Empezar desde cero) y selecciona el tipo de solicitud `WebSocket`.
-    1. Especifica la **URL** donde se ejecutará el test. 
-    1. Introduce la cadena que quieres enviar en tu test.
-    1. Añade **Opciones avanzadas** (opcional) a tu test:<br /><br>
+    1. Para crear una prueba desde cero, haga clic en la plantilla {{< ui >}}\+ Start from scratch{{< /ui >}}, luego seleccione el tipo de solicitud `WebSocket`.
+    1. Especifique el {{< ui >}}URL{{< /ui >}} en el que ejecutar su prueba.
+    1. Ingrese la cadena que desea enviar en su prueba. 
+    1. Agregue {{< ui >}}Advanced Options{{< /ui >}} (opcional) a su prueba:<br /><br>
 
    {{< tabs >}}
 
    {{% tab "Opciones de solicitud" %}}
-   * **Tiempo de espera**: Especifica la cantidad de tiempo en segundos antes de que se inicie un tiempo de espera en el test.
-   * **Cabeceras de solicitud**: Define las cabeceras a añadir a tu solicitud HTTP al iniciar una conexión WebSocket. También puedes anular las cabeceras predeterminadas (por ejemplo, la cabecera `user-agent`).
-   * **Cookies**: Define cookies para añadir a tu solicitud HTTP al iniciar una conexión WebSocket. Define varias cookies utilizando el formato `<COOKIE_NAME1>=<COOKIE_VALUE1>; <COOKIE_NAME2>=<COOKIE_VALUE2>`.
+   * {{< ui >}}Timeout{{< /ui >}}: Especifique la cantidad de tiempo en segundos antes de que la prueba agote el tiempo de espera.
+   * {{< ui >}}Request headers{{< /ui >}}: Defina los encabezados que se agregarán a la solicitud HTTP que inicia la conexión WebSocket. También puede anular los encabezados predeterminados (por ejemplo, el encabezado `user-agent`).
+   * {{< ui >}}Cookies{{< /ui >}}: Defina las cookies que se agregarán a la solicitud HTTP que inicia la conexión WebSocket. Establezca varias cookies utilizando el formato `<COOKIE_NAME1>=<COOKIE_VALUE1>; <COOKIE_NAME2>=<COOKIE_VALUE2>`.
 
    {{% /tab %}}
 
    {{% tab "Autenticación" %}}
 
-   * **HTTP Basic Auth** (Autenticación básica de HTTP): añade credenciales de autenticación básica de HTTP.
+   * {{< ui >}}HTTP Basic Auth{{< /ui >}}: Agregue credenciales de autenticación básica HTTP.
 
    {{% /tab %}}
 
@@ -69,79 +69,81 @@ Puedes crear un test utilizando una de las siguientes opciones:
 
 </br>
 
-  5. **Pon un nombre** a tu test WebSocket.
-  6. Añade **etiquetas** de entorno así como cualquier otra etiqueta a tu test WebSocket. A continuación, puedes utilizar estas etiquetas para filtrar a través de tus tests de Synthetic en la [página de monitorización de Synthetic y tests continuos][3]. 
-  7. Haz clic en **Enviar** para probar la configuración de la solicitud. Aparecerá una vista previa de la respuesta en la parte derecha de la pantalla.
+  5. {{< ui >}}Name{{< /ui >}} su prueba WebSocket.
+  6. Agregue {{< ui >}}Tags{{< /ui >}} de entorno, así como cualquier otra etiqueta a su prueba WebSocket. Luego puede usar estas etiquetas para filtrar sus pruebas Synthetic en la [página de Synthetic Monitoring y Continuous Testing][3].
+  7. Haga clic en {{< ui >}}Send{{< /ui >}} para probar la configuración de la solicitud. Se muestra una vista previa de la respuesta en el lado derecho de su pantalla.
 
-     {{< img src="synthetics/api_tests/websocket_test_config_2.png" alt="Definir solicitud de WebSocket" style="width:90%;" >}}
+     {{< img src="synthetics/api_tests/websocket_test_config_2.png" alt="Definir solicitud WebSocket" style="width:90%;" >}}
 
-  8. Haz clic en **Create Test** (Crear test) para enviar tu test de API.
+  8. Haga clic en {{< ui >}}Save Test{{< /ui >}} para enviar su prueba de API.
 
-### Fragmentos
+### Fragmentos {#snippets}
 
 {{% synthetics-api-tests-snippets %}}
 
-### Definición de aserciones
+### Defina aserciones {#define-assertions}
 
-Las aserciones definen cuál es un resultado de test esperado. Al hacer clic en **URL del test**, se añade una aserción básica sobre el `response time`. Debes definir al menos una aserción para que sea monitorizada por tu test.
+Las aserciones definen cuál es el resultado esperado de una prueba. Cuando hace clic en {{< ui >}}Test URL{{< /ui >}}, se agrega una aserción básica en `response time`. Debe definir al menos una aserción para que su prueba haga un seguimiento.
 
 | Tipo            | Operador                                                                         | Tipo de valor                        |
 |-----------------|----------------------------------------------------------------------------------|-----------------------------------|
 | tiempo de respuesta   | `is less than`                                                                   | _Entero (ms)_                    |
-| respuesta de cadena | `contains`, `does not contain`, `is`, `is not`, <br> `matches`, `does not match` | Cadena <br> [Expresión regular][4]        |
-| encabezado          | `contains`, `does not contain`, `is`, `is not`, <br> `matches`, `does not match` | Cadena <br> [Expresión regular][4]        |
+| respuesta de cadena | `contains`, `does not contain`, `is`, `is not`, <br> `matches`, `does not match` | _Cadena_ <br> _[Regex][4]_        |
+| encabezado          | `contains`, `does not contain`, `is`, `is not`, <br> `matches`, `does not match` | _Cadena_ <br> _[Regex][4]_        |
 
-Selecciona la vista previa de la respuesta directamente o haz clic en **Nueva aserción** para crear una aserción. Puedes crear hasta 20 aserciones por cada test WebSocket.
+Seleccione la vista previa de la respuesta directamente o haga clic en {{< ui >}}New Assertion{{< /ui >}} para crear una aserción. Puede crear hasta 20 aserciones por prueba WebSocket.
 
-{{< img src="synthetics/api_tests/websocket_assertions.png" alt="Definir aserciones en las que tu test WebSocket tenga éxito o falle" style="width:90%;" >}}
+{{< img src="synthetics/api_tests/websocket_assertions.png" alt="Defina las aserciones según las cuales su prueba WebSocket tendrá éxito o fallará" style="width:90%;" >}}
 
-Para aplicar una lógica `OR` en una aserción, utiliza los comparadores `matches regex` o `does not match regex` para definir una expresión regular con varios valores esperados para el mismo tipo de aserción, como `(0|100)`. Se considera que el resultado del test tiene éxito si el valor de respuesta de la cadena o de la aserción de la cabecera es 0 o 100.
+Para realizar lógica `OR` en una aserción, utilice los comparadores `matches regex` o `does not match regex` para definir una expresión regular con múltiples valores esperados para el mismo tipo de aserción, como `(0|100)`. El resultado de la prueba es exitoso si el valor de las aserciones de respuesta de cadena o de encabezado es 0 o 100.
 
-Si un test no contiene una aserción en el cuerpo de la respuesta, la carga útil del cuerpo cae y devuelve un tiempo de respuesta asociado para la solicitud dentro del límite de tiempo de espera establecido por el worker de Synthetics.
+Si una prueba no contiene una aserción sobre el cuerpo de la respuesta, la carga útil del cuerpo se descarta y devuelve un tiempo de respuesta asociado para la solicitud dentro del límite de tiempo de espera establecido por el Synthetics Worker.
 
-Si un test contiene una aserción en el cuerpo de la respuesta y se alcanza el límite de tiempo de espera, aparecerá el error `Assertions on the body/response cannot be run beyond this limit`.
+Si una prueba contiene una aserción en el cuerpo de la respuesta y se alcanza el límite de tiempo de espera, aparece un error `Assertions on the body/response cannot be run beyond this limit`.
 
-### Seleccionar localizaciones
+### Seleccione ubicaciones {#select-locations}
 
-Selecciona las **Localizaciones** desde donde ejecutar tu test WebSocket. Los tests WebSocket pueden ejecutarse desde localizaciones gestionadas y también [privadas][1], en función de si prefieres ejecutar el test desde fuera o desde dentro de tu red.
+Seleccione la {{< ui >}}Locations{{< /ui >}} desde la que ejecutar su prueba WebSocket. Las pruebas WebSocket pueden ejecutarse tanto desde ubicaciones administradas como desde [ubicaciones privadas][1], según prefiera ejecutar la prueba desde fuera o dentro de su red.
 
 {{% managed-locations %}}
 
-### Indicar la frecuencia del test
+### Especifique la frecuencia de la prueba {#specify-test-frequency}
 
-Los tests WebSocket se pueden ejecutar:
+Las pruebas WebSocket pueden ejecutarse:
 
-* **De forma programada** para asegurar que tus endpoints más importantes estén siempre disponibles para tus usuarios. Selecciona la frecuencia con la que quieres que Datadog ejecute tu test WebSocket.
-* [**En tus pipelines CI/CD**][2] para empezar a realizar envíos sin temer que un código defectuoso pueda afectar a la experiencia de tus clientes.
-* **Bajo demanda** para ejecutar tus tests cuando sea más conveniente para tu equipo.
+* **Según un horario** para garantizar que sus puntos de conexión más importantes estén siempre accesibles para sus usuarios. Seleccione la frecuencia con la que desea que Datadog ejecute su prueba WebSocket.
+* [**Dentro de sus CI/CD pipelines**][2] para comenzar a realizar entregas sin temor a que un código defectuoso pueda afectar la experiencia de sus usuarios.
+* **Bajo demanda** para ejecutar sus pruebas cuando tenga más sentido para su equipo.
 
 {{% synthetics-alerting-monitoring %}}
 
+{{% synthetics-downtimes %}}
+
 {{% synthetics-variables %}}
 
-### Usar variables
+### Usar variables {#use-variables}
 
-Puedes utilizar las [variables globales definidas en la página **Parámetros**][4] en la URL, las opciones avanzadas y las aserciones de tus tests WebSocket.
+Puede usar las [variables globales definidas en la página {{< ui >}}Settings{{< /ui >}}][4] en la URL, las opciones avanzadas y las aserciones de sus pruebas WebSocket.
 
-Para visualizar tu lista de variables, escribe `{{` en el campo de tu elección.
+Para mostrar su lista de variables, escriba `{{` en el campo deseado.
 
-## Fallo del test
+## Falla de prueba {#test-failure}
 
-Un test se considera `FAILED` si no satisface una o más aserciones o si la solicitud ha fallado prematuramente. En algunos casos, el test puede fallar sin comprobar las aserciones respecto al endpoint.
+Una prueba se considera `FAILED` si no cumple con una o más aserciones o si la solicitud falló prematuramente. En algunos casos, la prueba puede fallar sin probar las aserciones contra el punto de conexión.
 
-Para obtener una lista completa de los códigos de error de WebSocket, consulta [Errores de test de la API][9].
+Para obtener una lista completa de los códigos de error de WebSocket, consulte [API Testing Errors][9].
 
-## Permisos
+## Permisos {#permissions}
 
-De manera predeterminada, sólo los usuarios con los roles de [administrador de Datadog y estándar de Datadog][10] pueden crear, editar y eliminar tests WebSocket Synthetic. Para crear, editar y eliminar tests WebSocket Synthetic, actualiza tu usuario a uno de esos dos [roles predeterminados][10].
+De forma predeterminada, solo los usuarios con los [roles Datadog Admin y Datadog Standard][10] pueden crear, editar y eliminar pruebas WebSocket sintéticas. Para obtener acceso para crear, editar y eliminar pruebas WebSocket sintéticas, cambie el rol de su usuario a uno de esos dos [roles predeterminados][10].
 
-Si estás utilizando la [función de rol personalizado][11], añade tu usuario a cualquier rol que incluya permisos `synthetics_read` y `synthetics_write`.
+Si utiliza la [función de roles personalizados][11], agregue a su usuario a cualquier rol personalizado que incluya los permisos `synthetics_read` y `synthetics_write`.
 
-### Restringir el acceso
+### Restringir acceso {#restrict-access}
 
 {{% synthetics_grace_permissions %}}
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

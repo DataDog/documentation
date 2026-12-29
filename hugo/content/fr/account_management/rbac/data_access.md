@@ -9,7 +9,7 @@ title: Data Access Control
 ---
 ## Présentation {#overview}
 
-Vos données dans Datadog peuvent contenir des données sensibles et doivent être traitées avec précaution. Si vous ingérez des données sensibles dans Datadog, Data Access Control permet aux administrateurs et aux gestionnaires d'accès au sein d'une organisation Datadog de réguler l'accès à ces données. Utilisez Data Access Control pour identifier les données sensibles avec une requête et restreindre l'accès à des [Teams][1] ou [Roles][2] spécifiques uniquement.
+Vos données dans Datadog peuvent contenir des données sensibles et doivent être traitées avec précaution. Si vous ingérez des données sensibles dans Datadog, Data Access Control permet aux administrateurs et aux gestionnaires d'accès au sein d'une organisation Datadog de réguler l'accès à ces données. Utilisez Data Access Control pour identifier les données sensibles avec une requête et en réserver l'accès à des [Teams][1], des [Roles][2] ou des [agents Bits AI](#agents) pris en charge spécifiques.
 
 Lorsque vous définissez un _jeu de données restreint_, toutes les données situées dans la limite de ce jeu de données sont restreintes. Les données situées en dehors de tout jeu de données restreint restent non restreintes et accessibles aux utilisateurs disposant des autorisations appropriées. Data Access Control fournit une interface intuitive qui permet aux gestionnaires d'accès d'accorder l'accès aux données sensibles contenues dans les jeux de données uniquement aux utilisateurs autorisés.
 
@@ -25,102 +25,122 @@ Data Access Control repose sur des tags et des attributs dans vos données qui p
 
 ## Configurer l'accès aux données {#configure-data-access}
 
-Data Access Control vous permet de créer un jeu de données restreint, en spécifiant les données auxquelles seuls les utilisateurs des équipes ou rôles désignés peuvent accéder.
+Data Access Control vous permet de créer un jeu de données restreint, en spécifiant les données auxquelles seules les équipes, les rôles ou les agents désignés peuvent accéder.
 
-Pour afficher tous vos jeux de données restreints, accédez à [Organization Settings][6] et sélectionnez [Data Access Controls][7] sur la gauche, sous la rubrique {{< ui >}}Access{{< /ui >}}.
+Pour afficher tous vos jeux de données restreints, accédez à [Organization Settings][6]. Dans le volet de gauche, sous l'en-tête {{< ui >}}Access{{< /ui >}}, sélectionnez [Access Control][7]. Cette action ouvre l'onglet {{< ui >}}Data Access Control{{< /ui >}}, qui comporte trois sections :
 
-### Site Datadog {#datadog-site}
+- {{< ui >}}Restricted Datasets{{< /ui >}} : les jeux de données restreints de votre organisation, avec les équipes ou les rôles qui peuvent accéder à chacun d'eux et les données que chacun couvre.
+- {{< ui >}}Unrestricted User Groups{{< /ui >}} : les équipes et les rôles disposant d'un [accès sans restriction](#unrestricted-user-groups) à un type de télémétrie.
+- {{< ui >}}Data Hidden by Default{{< /ui >}} : les types de télémétrie pour lesquels les [données en dehors d'un jeu de données restreint](#strict-mode) sont masquées par défaut.
 
-Connectez-vous en tant qu'utilisateur doté du rôle Datadog Admin, ou tout utilisateur disposant d'un rôle dans votre organisation avec l'[autorisation `user_access_manage`][5].
+### Créer un jeu de données restreint {#create-a-restricted-dataset}
 
+Vous pouvez créer jusqu'à 100 jeux de données restreints avec le forfait Enterprise et jusqu'à 10 avec les autres forfaits. Les clients Enterprise qui définissent un type de télémétrie sur [Restricted](#strict-mode) peuvent créer jusqu'à 1 000 jeux de données restreints.
+
+Pour créer un jeu de données restreint :
+
+1. Connectez-vous en tant qu'utilisateur disposant du rôle Datadog Admin ou d'un rôle doté de l'[`user_access_manage` autorisation][5].
 1. Accédez à [Organization Settings][6].
-1. Sur le côté gauche de la page, sélectionnez [Data Access Controls][7].
-1. Cliquez sur {{< ui >}}New Restricted Dataset{{< /ui >}}.
+1. Dans le volet de gauche, sous {{< ui >}}Access{{< /ui >}}, sélectionnez [Access Control][7].
+1. Dans la section {{< ui >}}Restricted Datasets{{< /ui >}}, cliquez sur {{< ui >}}New Policy{{< /ui >}}.
 
-Afin de créer un jeu de données restreint, identifiez les données à restreindre à l'aide d'une requête.
+    {{< img src="/account_management/rbac/restricted_dataset-4.png" alt="La page New Policy avec l'onglet Restricted Datasets sélectionné et un onglet Unrestricted User Groups à côté, affichant les champs Choose Data Scope, Designate Users with Access et Name Policy.">}}
 
-{{< img src="/account_management/rbac/restricted_dataset-3.png" alt="Boîte de dialogue Créer un jeu de données restreint. Sélectionne les données dans les champs RUM, APM, Logs et Metrics correspondant au tag service:hr. Accorde l'accès à une équipe d'accès privilégié.">}}
-
-Nom du jeu de données
-: Un nom descriptif pour aider les utilisateurs à comprendre quelles données sont contenues dans le jeu de données.
-
-Sélectionnez les données à inclure dans ce jeu de données
-: La définition de périmètre qui décrit quelles données restreindre à un ensemble spécifique d'utilisateurs. Les périmètres sont des instructions de requête avec des limitations qui permettent à un gestionnaire d'accès de définir la portée des données sensibles à protéger. Les [types de télémétrie pris en charge][10] sont les métriques personnalisées, les sessions RUM, les traces APM, les logs, les coûts cloud, les problèmes de suivi des erreurs, les informations de référentiel Software Delivery (pipelines CI Visibility), les événements de l'agent Workload Protection et les signaux de sécurité (signaux Cloud SIEM uniquement).
-
-Autoriser l'accès
-: Sélectionnez une ou plusieurs équipes ou rôles pouvant accéder au contenu lié dans le jeu de données restreint. Tout utilisateur n'étant pas membre de ces groupes est empêché d'accéder à ces données.
-
-**Remarque :** Un maximum de 50 entités (rôles ou équipes) peut être associé à un jeu de données restreint donné.
-
-Vous pouvez créer un maximum de 10 paires clé:valeur par jeu de données restreint. Envisagez de définir un jeu de données restreint supplémentaire si vous avez besoin de paires additionnelles.
-
-Une fois tous les champs définis pour le jeu de données, cliquez sur {{< ui >}}Create Restricted Dataset{{< /ui >}} pour l'appliquer à votre organisation.
-
-Vous pouvez créer un maximum de 100 jeux de données restreints avec le forfait Enterprise, et un maximum de 10 jeux de données autrement. Les clients Enterprise utilisant le [Strict Mode](#strict-mode) peuvent créer jusqu'à 1 000 jeux de données restreints.
+1. Sous {{< ui >}}Choose Data Scope{{< /ui >}}, définissez les données à restreindre :
+    1. À côté de {{< ui >}}In Product{{< /ui >}}, sélectionnez un produit. Voir [Types de télémétrie pris en charge](#supported-telemetry).
+    1. À côté de {{< ui >}}Tagged{{< /ui >}}, sélectionnez une clé de tag et une ou plusieurs valeurs. Un jeu de données restreint peut inclure jusqu'à 10 paires clé:valeur. Si vous en avez besoin de plus, créez un jeu de données restreint supplémentaire.
+    1. (Facultatif) Pour ajouter un autre produit au même jeu de données, cliquez sur {{< ui >}}New Product{{< /ui >}}.
+1. Sous {{< ui >}}Designate Users with Access{{< /ui >}}, sélectionnez les équipes, les rôles ou les agents qui peuvent accéder aux données. Les agents sont répertoriés sous Agents and Automated Processes. Les utilisateurs qui ne sont pas membres de ces groupes ne peuvent pas accéder aux données. Vous pouvez ajouter jusqu'à 50 équipes, rôles ou agents à un jeu de données restreint.
+1. Sous {{< ui >}}Name Policy{{< /ui >}}, saisissez un nom descriptif qui aide les utilisateurs à comprendre quelles données le jeu de données contient.
+1. Enregistrez la politique.
 
 ### Types de télémétrie pris en charge {#supported-telemetry}
 
-- Traces Agent Observability
+- Traces Agent Observability, Experiments, Datasets, Annotation Queues, Evaluator Configs et prompts gérés
 - Traces APM
 - Coûts du cloud
+- Métriques personnalisées
+    - **Remarque :** Les métriques standard ne sont pas prises en charge.
 - Problèmes de Error Tracking
+- Event Management
 - Logs
 - Sessions RUM
-- Signaux de sécurité (signaux Cloud SIEM uniquement)
+- Signaux de sécurité (signaux Cloud SIEM et Workload Protection)
 - Informations sur le référentiel Software Delivery (dans les pipelines CI Visibility)
 - Événements de l'agent Workload Protection
 
 Les éléments suivants sont disponibles en préversion sur demande :
-- Métriques personnalisées
-    - **Remarque :** Les métriques standard et OpenTelemetry (OTel) ne sont pas prises en charge
 - Database Monitoring
 - Hosts
 - Processes
 - Containers
+- Résultats de sécurité (résultats Cloud Security, Code Security, Workload Protection et App and API Protection)
+- Serverless
 
 ## Configuration avancée {#advanced-configuration}
 
-### Mode strict {#strict-mode}
+### Données ne figurant pas dans un jeu de données restreint {#strict-mode}
 
-Par défaut, Data Access Control fonctionne en _Standard Mode_, ce qui signifie que toute donnée en dehors d'un jeu de données restreint reste visible pour les utilisateurs disposant des autorisations appropriées. _Strict Mode_ inverse cela pour un type de télémétrie spécifique : une fois activé, les utilisateurs ne voient aucune donnée pour ce type de télémétrie à moins qu'ils ne se voient explicitement accorder l'accès via un jeu de données restreint.
+Chaque type de télémétrie dispose d'un paramètre qui contrôle qui peut consulter les données en dehors d'un jeu de données restreint. Les types de télémétrie définis sur {{< ui >}}Restricted{{< /ui >}} apparaissent dans la section {{< ui >}}Data Hidden by Default{{< /ui >}} de la page [Access Control][7]. Si aucun type de télémétrie n'est défini sur {{< ui >}}Restricted{{< /ui >}}, la section affiche {{< ui >}}All Products Unrestricted{{< /ui >}}.
 
-Strict Mode est utile pour les données particulièrement sensibles, lorsque :
-- Le marquage de la télémétrie est incohérent, de sorte qu'une limite en mode standard risque de laisser des enregistrements sensibles non couverts.
-- De nouvelles valeurs de tag sont ajoutées fréquemment, et vous ne pouvez pas garantir que chaque nouvelle valeur correspond à un jeu de données restreint existant.
+{{< ui >}}Unrestricted{{< /ui >}} (par défaut)
+: Les données qui ne figurent pas dans un jeu de données restreint, ainsi que les données non taguées, sont visibles par tous les utilisateurs disposant des autorisations appropriées.
+
+{{< ui >}}Restricted{{< /ui >}}
+: Les données en dehors d'un jeu de données restreint ne sont visibles que par les utilisateurs ayant un accès explicite. Les utilisateurs ne peuvent voir les données de ce type de télémétrie que s'ils ont accès à un jeu de données restreint ou s'ils disposent d'un [accès sans restriction](#unrestricted-user-groups).
+
+Le paramètre {{< ui >}}Restricted{{< /ui >}} aide à protéger les données sensibles lorsque :
+- Un étiquetage incohérent de la télémétrie pourrait laisser des enregistrements sensibles visibles avec le paramètre {{< ui >}}Unrestricted{{< /ui >}}.
+- De nouvelles valeurs de tag sont ajoutées fréquemment, et vous ne pouvez pas garantir qu'un jeu de données restreint existant correspond à chaque nouvelle valeur.
 - La posture de Compliance nécessite une position de refus par défaut pour un type de télémétrie.
 
-Le mode strict est configuré par type de télémétrie. Un type de télémétrie doit comporter au moins un jeu de données restreint avant de pouvoir être basculé en mode strict. Cela évite toute perte d'accès involontaire. Si tous les jeux de données restreints sont ultérieurement supprimés d'un type de télémétrie en mode strict, seuls les [groupes d'utilisateurs non restreints](#unrestricted-user-groups) conservent l'accès jusqu'à ce que de nouveaux jeux de données soient créés ou que le mode soit rétabli sur Standard.
+Un type de télémétrie doit avoir au moins un jeu de données restreint avant que vous puissiez le définir sur {{< ui >}}Restricted{{< /ui >}}. Cela évite toute perte d'accès involontaire. Si vous supprimez tous les jeux de données restreints pour un type de télémétrie défini sur {{< ui >}}Restricted{{< /ui >}}, seules les équipes, les rôles et les agents disposant d'un [accès sans restriction](#unrestricted-user-groups) conservent l'accès. Pour restaurer l'accès pour d'autres utilisateurs, accordez-leur l'accès via un nouveau jeu de données restreint ou rétablissez le type de télémétrie sur {{< ui >}}Unrestricted{{< /ui >}}.
 
-Les jeux de données restreints ne peuvent pas être partagés entre les modes Standard et Strict (chaque jeu de données appartient à un seul mode).
+Les jeux de données restreints ne peuvent pas être partagés entre les paramètres {{< ui >}}Unrestricted{{< /ui >}} et {{< ui >}}Restricted{{< /ui >}}. Chaque jeu de données appartient à un seul paramètre.
 
-**Avant d'activer le mode strict**, vérifiez quelles données ne sont _pas_ déjà dans un jeu de données restreint pour ce type de télémétrie. Ces données sont masquées une fois le mode strict activé. Examinez les jeux de données restreints existants sur la page [Contrôles d'accès aux données][7] pour confirmer la couverture.
+**Avant de définir un type de télémétrie sur {{< ui >}}Restricted{{< /ui >}}**, identifiez toutes les données de ce type de télémétrie qui ne sont _pas_ dans un jeu de données restreint. Après avoir enregistré la modification, ces données sont masquées pour les utilisateurs ne disposant pas d'un [accès sans restriction](#unrestricted-user-groups). Consultez la section {{< ui >}}Restricted Datasets{{< /ui >}} sur la page [Access Control][7] pour confirmer la couverture.
 
-Pour modifier le mode de restriction d'un type de télémétrie, accédez à [Contrôles d'accès aux données][7]. Les utilisateurs doivent disposer de la [`user_access_manage` permission][5] pour modifier les modes de restriction.
+Pour modifier le paramètre d'un type de télémétrie, vous devez disposer de l'[`user_access_manage` autorisation][5].
 
-### Groupes d'utilisateurs non restreints {#unrestricted-user-groups}
+1. Accédez à [Access Control][7].
+1. Dans la section {{< ui >}}Data Hidden by Default{{< /ui >}}, cliquez sur {{< ui >}}Add New{{< /ui >}}.
 
-Certains utilisateurs, tels que les administrateurs à privilèges élevés ou les équipes d'observabilité centrale ayant accès aux données de toute l'organisation, ont besoin d'une visibilité complète sur un type de télémétrie, indépendamment des jeux de données restreints. Plutôt que d'ajouter ces utilisateurs individuellement à chaque jeu de données restreint, vous pouvez accorder à leur équipe ou à leur rôle un _unrestricted access_ pour un type de télémétrie spécifique.
+### Accès sans restriction {#unrestricted-user-groups}
 
-Une équipe ou un rôle disposant d'un unrestricted access pour un type de télémétrie voit toutes les données de ce type de télémétrie, indépendamment des limites des jeux de données restreints ou du mode de restriction. Unrestricted access est accordé aux équipes ou aux rôles (et non aux utilisateurs individuels) et est configuré par type de télémétrie. Par exemple, un rôle peut avoir un unrestricted access aux Logs sans affecter l'accès à RUM.
+Certains utilisateurs, tels que les administrateurs à privilèges élevés ou les équipes d'observabilité centrale ayant accès aux données de toute l'organisation, ont besoin d'une visibilité complète sur un type de télémétrie, indépendamment des jeux de données restreints. Plutôt que d'ajouter ces utilisateurs individuellement à chaque jeu de données restreint, vous pouvez accorder à leur équipe ou à leur rôle un _unrestricted access_ pour un type de télémétrie spécifique. Vous pouvez également accorder un accès sans restriction à un agent Bits AI pris en charge.
 
-Les groupes d'utilisateurs non restreints se marient particulièrement bien avec le Strict Mode, car ils permettent aux administrateurs désignés de continuer à travailler sans être ajoutés à chaque jeu de données.
+Une équipe, un rôle ou un agent disposant d'un accès sans restriction pour un type de télémétrie voit toutes les données de ce type de télémétrie, indépendamment des limites des jeux de données restreints ou du paramètre pour les données ne figurant pas dans un jeu de données restreint. L'accès sans restriction est accordé aux équipes, aux rôles ou aux agents (et non aux utilisateurs individuels) et est configuré par type de télémétrie. Par exemple, un rôle peut avoir un unrestricted access aux Logs sans affecter l'accès à RUM. Pour accorder à un agent un accès sans restriction à plusieurs types de télémétrie, ajoutez-le séparément à chaque type de télémétrie.
 
-**Note :** D'autres méthodes de contrôle d'accès (telles que les [Logs Restriction Queries][11] et les [Permissions][3]) s'appliquent toujours aux utilisateurs des groupes d'utilisateurs non restreints.
+Pour accorder un accès sans restriction :
+
+1. Accédez à [Access Control][7].
+1. Cliquez sur {{< ui >}}New Policy{{< /ui >}}, puis sélectionnez l'onglet {{< ui >}}Unrestricted User Groups{{< /ui >}}.
+1. Sous {{< ui >}}Designate User Groups{{< /ui >}}, ajoutez les équipes, les rôles ou les agents.
+1. Sous {{< ui >}}Choose Content Scope{{< /ui >}}, sélectionnez {{< ui >}}Data{{< /ui >}}, {{< ui >}}Assets{{< /ui >}} ou {{< ui >}}Infrastructure{{< /ui >}}. À côté de {{< ui >}}Users can always view{{< /ui >}}, sélectionnez un ou plusieurs types de télémétrie.
+1. Enregistrez la politique. 
+
+La section {{< ui >}}Unrestricted User Groups{{< /ui >}} répertorie ces équipes, rôles et agents, ainsi que les types de télémétrie qu'ils peuvent consulter.
+
+**Remarque :** Un accès sans restriction permet à un agent de lire toutes les données de ce type de télémétrie, y compris les données des jeux de données restreints créés ultérieurement. Lorsqu'un agent n'a besoin que de certaines données restreintes, ajoutez-le plutôt aux jeux de données restreints spécifiques. Réservez l'accès sans restriction aux agents dont le travail nécessite chaque enregistrement d'un type de télémétrie, et examinez régulièrement la section {{< ui >}}Unrestricted User Groups{{< /ui >}}.
+
+L'accès sans restriction fonctionne particulièrement bien avec le paramètre {{< ui >}}Restricted{{< /ui >}} car il permet aux administrateurs désignés de continuer à travailler sans être ajoutés à chaque jeu de données.
+
+**Remarque :** D'autres méthodes de contrôle d'accès (telles que les [Logs Restriction Queries][11] et les [autorisations][3]) s'appliquent toujours aux équipes, rôles et agents disposant d'un accès sans restriction.
 
 ## Contraintes d'utilisation {#usage-constraints}
 
 Après avoir activé Data Access Control, Datadog désactive ou limite d'autres fonctionnalités pour contrôler l'accès aux données sensibles. Consultez la liste des fonctionnalités affectées ci-dessous pour voir comment elles sont restreintes.
 
-### Real User Monitoring (RUM){#real-user-monitoring-rum}
+### Real User Monitoring (RUM) {#real-user-monitoring-rum}
 
 #### Session Replay : Rétention étendue{#session-replay-extended-retention}
-Par défaut, les données Session Replay sont conservées pendant 30 jours. Pour étendre la rétention à 15 mois, vous pouvez activer la rétention étendue sur des sessions Replay individuelles. Lorsque vous créez un jeu de données restreint pour RUM, Datadog désactive l'option de rétention étendue.
+Par défaut, les données Session Replay sont conservées pendant 30 jours. Pour étendre la rétention à 15 mois, vous pouvez activer la rétention étendue sur des sessions Replay individuelles. Lorsque vous créez un jeu de données restreint pour RUM, Datadog désactive l'option de rétention étendue.
 
 #### Session Replay : Playlists{#session-replay-playlists}
 
 Les playlists sont des collections de Session Replays que vous pouvez agréger dans une structure de type dossier. Lorsque vous créez un jeu de données restreint pour RUM, Datadog désactive les playlists Session Replay.
 
-### Logs{#logs}
+### Logs {#logs}
 Data Access Control est distinct de la fonctionnalité [Logs RBAC permissions][11] existante, également appelée requêtes de restriction de logs. Datadog recommande d'utiliser une solution unique pour restreindre les données de logs. Si vous limitez l'accès des utilisateurs à l'aide de Data Access Control et des requêtes de restriction de logs, les deux ensembles de restrictions s'appliquent.
 
 ### Monitors {#monitors}
@@ -140,11 +160,16 @@ Si vous êtes préoccupé par l'accès non autorisé aux données via les monito
 
 ### Agent Observability {#agent-observability}
 
-* **Télémétrie prise en charge** : Les Agent Observability traces sont prises en charge. Les données d'événements (spans et métriques d'évaluation) d'expériences menées dans le cadre d'un projet sont également restreintes par des jeux de données restreints indexés par `ml_app`. Seules les données d'événement sont restreintes ; les vues de liste d'expériences et les métadonnées ne le sont pas. Les jeux de données, les files d'attente d'annotation et les prompts gérés ne sont pas pris en charge.
+* **Télémétrie prise en charge** :
+  * Traces, avec n'importe quel tag.
+  * Expériences, jeux de données et files d'attente d'annotation, restreints par projet. Un filtre `ml_app` défini sur un ID de projet masque ce projet ainsi que ses expériences, jeux de données, enregistrements de jeux de données, spans, métriques d'évaluation et files d'attente d'annotation des vues de liste, de la recherche et des liens directs. Une file d'attente d'annotation qui n'appartient pas à un projet ne peut pas être restreinte. Consultez [Data Access Control in Agent Observability][14].
+  * Configurations d'évaluateur, restreintes par application. Un filtre `ml_app` défini sur un nom d'application empêche les utilisateurs en dehors des équipes ou des rôles autorisés de visualiser, modifier ou créer des configurations d'évaluateur ciblant cette application. Les filtres sur d'autres clés de tag ne restreignent pas les configurations d'évaluateur. Consultez [Data Access Control in Agent Observability][14].
+  * Prompts gérés, restreints par application. Un filtre `ml_app` défini sur un nom d'application empêche les utilisateurs en dehors des équipes ou des rôles autorisés d'accéder aux prompts gérés associés à cette application ou de les modifier. Les prompts créés directement dans la gestion des prompts n'ont aucune association d'application et ne peuvent pas être restreints. Consultez [Data Access Control in Agent Observability][14].
+* **Non pris en charge** : un jeu de données restreint Agent Observability ne restreint pas les métriques `ml_obs.*`, telles que les métriques de coût des spans, de jetons et d'évaluation. Comme il s'agit de métriques standard plutôt que de Custom Metrics, un jeu de données restreint portant sur les Custom Metrics ne peut pas non plus les restreindre. Elles sont distinctes des métriques d'évaluation des exécutions d'expériences, qu'une restriction de projet masque. Les utilisateurs qui peuvent effectuer des requêtes sur les métriques peuvent aussi effectuer des requêtes sur les métriques `ml_obs.*` d'un `ml_app` restreint via l'API des métriques, les dashboards et les moniteurs. Consultez [Data Access Control in Agent Observability][14].
 * **OpenTelemetry** : Lors de l'utilisation de [l'instrumentation OpenTelemetry][13], certaines données envoyées à Agent Observability peuvent également être écrites dans les APM traces, ainsi que dans les métriques et les monitors. Si vous protégez des données sensibles avec un jeu de données restreint sur Agent Observability, envisagez également de configurer des jeux de données restreints sur APM, métriques ou monitors avec des limites de données correspondantes.
 
 
-## Sélectionnez des tags pour l’accès {#select-tags-for-access}
+## Sélectionnez des tags pour l'accès {#select-tags-for-access}
 
 Chaque jeu de données restreint peut contrôler l'accès à plusieurs types de données, comme les métriques. Vous êtes libre d'utiliser les mêmes tags ou des tags différents pour plusieurs types de télémétrie. Au sein de chaque type de télémétrie, vous devez utiliser un _seul_ tag ou attribut pour définir votre stratégie d'accès.
 
@@ -172,15 +197,15 @@ Si vous avez trop de combinaisons de tags ou d'attributs pour respecter ces cont
 * Type de télémétrie : RUM
     * Filtres : `env:prod`
 
-Jeu de données restreint 1 utilise `@application.id` comme tag pour les données RUM, ainsi un nouveau jeu de données restreint ne peut pas changer pour un tag différent. Envisagez plutôt de reconfigurer le jeu de données restreint 2 pour qu'il utilise `@application.id`, ou de modifier tous vos jeux de données restreints contenant des données RUM afin qu'ils utilisent un autre tag.
+Jeu de données restreint 1 utilise `@application.id` comme tag pour les données RUM, ainsi un nouveau jeu de données restreint ne peut pas changer pour un tag différent. Envisagez plutôt de reconfigurer le jeu de données restreint 2 pour qu'il utilise `@application.id`, ou de modifier tous vos jeux de données restreints contenant des données RUM afin qu'ils utilisent un autre tag.
 
 ### Exemple non pris en charge {#not-supported-example-1}
 
-#### jeu de données restreint 1: {#restricted-dataset-1-2}
+#### Jeu de données restreint 1 : {#restricted-dataset-1-2}
 * Type de télémétrie : RUM
     * Filtres : `@application.id:ABCD`
 
-#### jeu de données restreint 2: {#restricted-dataset-2-2}
+#### Jeu de données restreint 2 : {#restricted-dataset-2-2}
 * Type de télémétrie : RUM
     * Filtres : `@application.id:IJKL` `env:prod`
 
@@ -229,9 +254,17 @@ Cet exemple de configuration protège toutes les données prises en charge de `N
 
 ### Équipes et rôles {#teams-and-roles}
 
-Data Access Control permet d'accorder des droits d'accès aux utilisateurs via les rôles ou les équipes Datadog. Lorsque vous accordez un accès, tenez compte de votre configuration de contrôle d'accès et de votre stratégie d'accès actuelles. Si vous adoptez une approche basée sur les services et que vous [personnalisez déjà le catalogue][9], tirez parti du modèle de propriété des services en utilisant Teams dans le cadre de votre configuration Data Access Control.
+Data Access Control permet d'accorder des droits d'accès aux utilisateurs via les rôles ou les équipes Datadog, ainsi qu'aux [agents](#agents). Lorsque vous accordez un accès, tenez compte de votre configuration de contrôle d'accès et de votre stratégie d'accès actuelles. Si vous adoptez une approche basée sur les services et que vous [personnalisez déjà le catalogue][9], tirez parti du modèle de propriété des services en utilisant Teams dans le cadre de votre configuration Data Access Control.
 
 **Remarque** : Les équipes utilisées pour Data Access Control doivent être configurées de manière à ce que l'ajout ou la suppression d'utilisateurs ne puisse être effectué que par les membres de l'équipe ou par un administrateur, et non `Anyone in the organization`.
+
+### Agents {#agents}
+
+Les agents IA autonomes Bits AI, tels que Bits AI Security Analyst, possèdent leur propre identité dans Datadog. Ils ne peuvent pas voir les données d'un jeu de données restreint à moins que vous ne leur en accordiez l'accès. Pour permettre à un agent de travailler avec des données restreintes, accordez-lui l'accès de la même manière que pour une équipe ou un rôle : ajoutez l'agent aux jeux de données restreints dont il a besoin. Par exemple, ajoutez Bits AI Security Analyst à un jeu de données restreint pour les logs de sécurité afin que ses investigations puissent effectuer des requêtes sur ces logs.
+
+Seuls les agents prenant en charge la configuration des accès apparaissent dans le sélecteur d'accès, sous {{< ui >}}Agents and Automated Processes{{< /ui >}}. N'accordez un [accès sans restriction](#unrestricted-user-groups) à un agent que s'il a besoin de chaque enregistrement d'un type de télémétrie.
+
+**Remarque :** Tout utilisateur pouvant utiliser ou interagir avec un agent peut être en mesure de voir les données d'un jeu de données restreint si l'agent affiche ces données. Avant d'accorder à un agent l'accès à un jeu de données restreint, vérifiez qui peut utiliser cet agent.
 
 ## Application du contrôle d'accès {#access-enforcement}
 
@@ -251,7 +284,7 @@ De même que pour l'exploration de données dans un explorateur de données tel 
 
 Lorsqu'ils effectuent des requêtes sur des données via les Datadog API avec les restrictions activées, les utilisateurs ne disposant **pas** des autorisations nécessaires ne voient pas les résultats de requête qui ont été limités par des jeux de données restreints.
 
-## Lectures complémentaires {#further-reading}
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -261,10 +294,10 @@ Lorsqu'ils effectuent des requêtes sur des données via les Datadog API avec le
 [4]: /fr/getting_started/tagging/
 [5]: /fr/account_management/rbac/permissions/#access-management
 [6]: https://app.datadoghq.com/organization-settings/
-[7]: https://app.datadoghq.com/organization-settings/data-access-controls/
+[7]: https://app.datadoghq.com/organization-settings/access-controls
 [8]: /fr/data_security/
 [9]: /fr/internal_developer_portal/catalog/set_up/
-[10]: /fr/account_management/rbac/data_access/#supported-telemetry
 [11]: /fr/logs/guide/logs-rbac/?tab=ui#restrict-access-to-logs
 [12]: /fr/dashboards/sharing/shared_dashboards/
-[13]: /fr/llm_observability/instrumentation/otel_instrumentation/
+[13]: /fr/llm_observability/instrument/otel_instrumentation/
+[14]: /fr/llm_observability/data_governance/access_control/

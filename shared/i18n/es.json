@@ -30,25 +30,25 @@
     "other": "Instrumente su código <br> para mejorar el rendimiento"
   },
   "developer_tools_sentence": {
-    "other": "Recopile métricas personalizadas <br> y cree una nueva integración"
+    "other": "Recopile Custom Metrics <br> &amp; cree una nueva integración"
   },
   "help_sentence": {
     "other": "¡Nuestros amables y expertos ingenieros de soluciones están aquí para ayudarle!"
   },
   "email_support_sentence": {
-    "other": "Puede contactar a nuestro Equipo de Soporte visitando el <a href=\\\"http://help.datadoghq.com\\\" target=\\\"_blank\\\" rel=\\\"noopener\\\">Sitio web de soporte de Datadog</a>. (todos los sitios). <br><br> Para obtener detalles sobre cómo iniciar sesión en el Sitio web de soporte, consulte <a href=\\\"https://docs.datadoghq.com/account_management/faq/access-your-support-ticket\\\" target=\\\"_blank\\\"> Acceda a su ticket de soporte</a>."
+    "other": "Puede contactar a nuestro equipo de soporte visitando el <a href=\"http://help.datadoghq.com\" target=\"_blank\" rel=\"noopener\">sitio web de soporte de Datadog</a>. (todos los sitios). <br><br> Para obtener detalles sobre cómo iniciar sesión en el sitio web de soporte, consulte <a href=\"https://docs.datadoghq.com/account_management/faq/access-your-support-ticket\" target=\"_blank\"> Acceda a su ticket de soporte</a>."
   },
   "live_chat_support_sentence": {
-    "other": "Chatee con el Equipo de Soporte de Datadog de lunes a viernes de 10:00 a 19:00 ET (hora del este) usando el chat en la aplicación. Consulte <a href=\\\"https://docs.datadoghq.com/getting_started/support/#reaching-out-on-chat\\\" target=\\\"_blank\\\" rel=\\\"noopener\\\">Cómo contactar por chat</a> para conocer las mejores prácticas."
+    "other": "En <a href=\"https://app.datadoghq.com/\" target=\"_blank\" rel=\"noopener\">Datadog</a>, haga clic en Support > Live Chat with Human para chatear con nuestro equipo de soporte de lunes a viernes de 10:00 a 19:00 (hora del este). Consulte <a href=\"https://docs.datadoghq.com/getting_started/support/#reaching-out-on-chat\" target=\"_blank\" rel=\"noopener\">Cómo comunicarse por chat</a> para conocer las mejores prácticas."
   },
   "event_stream_support_sentence": {
-    "other": "El <a href=\\\"http://chat.datadoghq.com/\\\" target=\\\"_blank\\\" rel=\\\"noopener\\\">programa de la comunidad de Slack</a> es una red creada por usuarios de Datadog para usuarios de Datadog, con el fin de ayudarse mutuamente a encontrar respuestas a preguntas o compartir consejos y trucos sobre el producto."
+    "other": "El <a href=\"http://chat.datadoghq.com/\" target=\"_blank\" rel=\"noopener\">programa Slack Community</a> es una red creada por usuarios de Datadog para usuarios de Datadog, con el fin de ayudarse mutuamente a encontrar respuestas a preguntas o compartir consejos y trucos sobre el producto."
   },
   "foundation_enablement_sentence": {
-    "other": "<a href=\\\"https://dtdg.co/fe_sessions\\\" target=\\\"_blank\\\" rel=\\\"noopener\\\">Regístrese</a> en una de nuestras sesiones de habilitación fundamentales en vivo, dirigidas por expertos, sobre una variedad de funciones y productos de Datadog."
+    "other": "<a href=\"https://dtdg.co/fe_sessions\" target=\"_blank\" rel=\"noopener\">Regístrese</a> en una de nuestras sesiones en vivo de capacitación básica, dirigidas por expertos, sobre diversas funciones y productos de Datadog."
   },
   "learning_center_sentence": {
-    "other": "Realice un <a href=\\\"https://dtdg.co/47QnE99\\\" target=\\\"_blank\\\" rel=\\\"noopener\\\">curso práctico</a> autoguiado para aprender y practicar conceptos clave de Datadog."
+    "other": "Realice un <a href=\"https://dtdg.co/47QnE99\" target=\"_blank\" rel=\"noopener\">curso práctico</a> autoguiado para aprender y practicar conceptos clave de Datadog."
   },
   "learning_resources": {
     "other": "Recursos de aprendizaje"
@@ -57,7 +57,7 @@
     "other": "Enriquezca sus conocimientos en la plataforma Datadog a través de recursos de aprendizaje gratuitos."
   },
   "webinars_sentence": {
-    "other": "Asista a los próximos <a href=\\\"https://dtdg.co/3PeuldT\\\" target=\\\"_blank\\\" rel=\\\"noopener\\\">seminarios web de Datadog</a> o vea las grabaciones sobre una variedad de temas de productos."
+    "other": "Asista a los próximos <a href=\"https://dtdg.co/3PeuldT\" target=\"_blank\" rel=\"noopener\">seminarios web de Datadog</a> o vea las grabaciones sobre una variedad de temas de productos."
   },
   "agent_started_sentence": {
     "other": "Para comenzar a usar el Agent, seleccione su plataforma."
@@ -176,7 +176,7 @@
     "other": "Twitter de Ops"
   },
   "platform": {
-    "other": "Soporte de Datadog<br>Plataforma"
+    "other": "Datadog Support<br>Platform"
   },
   "live_chat": {
     "other": "chat en vivo con<br>nuestro equipo de soporte"
@@ -185,13 +185,13 @@
     "other": "contáctenos<br>en Slack"
   },
   "learning_center": {
-    "other": "Centro de aprendizaje de<br>Datadog"
+    "other": "centro de aprendizaje<br>de Datadog"
   },
   "foundation_enablement": {
-    "other": "únase a una sesión de<br>capacitación en vivo"
+    "other": "únase a una sesión<br>de capacitación en vivo"
   },
   "webinars": {
-    "other": "Datadog<br>webinars"
+    "other": "seminarios web<br>de Datadog"
   },
   "questions": {
     "other": "¿Preguntas?"
@@ -315,5 +315,17 @@
   },
   "alert_tip": {
     "other": "CONSEJO"
+  },
+  "site_support_banner": {
+    "other": "Este producto no es compatible con el <a href=\"/getting_started/site\">sitio de Datadog</a> seleccionado."
+  },
+  "site_support_banner_plaintext": {
+    "other": "Este producto o función no es compatible con los siguientes sitios:"
+  },
+  "home_enablement_banner_title": {
+    "other": "Aprenda los fundamentos de Datadog en una sesión en vivo de 60 minutos."
+  },
+  "home_enablement_banner_cta": {
+    "other": "View Sessions >"
   }
 }

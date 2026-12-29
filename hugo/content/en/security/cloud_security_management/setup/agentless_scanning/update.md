@@ -9,6 +9,12 @@ further_reading:
     text: "Cloud Security Agentless Scanning"
 ---
 
+The steps on this page apply to self-hosted scanners. If you use Datadog-hosted scanning, Datadog updates the scanner automatically, and you don't need to take any action. For more information, see [Choose where scanners run][4].
+
+Scanner instances are replaced every 24 hours and install the latest patch release of the scanner version pinned by your deployment. Update your deployment to get new scanner versions, permission changes, and infrastructure fixes.
+
+<div class="alert alert-warning">Don't override the scanner version in your deployment (the <code>ScannerVersion</code> CloudFormation parameter, the <code>scanner_version</code> Terraform variable, or <code>DD_AGENTLESS_VERSION</code> in custom cloud-init scripts). Each template and module release sets the recommended scanner version. A pinned version prevents the scanner from receiving updates, even after you update the template or module. If you already set one, remove it so the default applies.</div>
+
 ## Update the CloudFormation stack
 
 Datadog recommends updating the CloudFormation stack regularly so you can get access to new features and bug fixes as they are released.
@@ -32,3 +38,4 @@ For usage examples, see the [GitHub repository][3].
 [1]: https://github.com/DataDog/cloudformation-template/blob/master/aws_quickstart/version.txt
 [2]: https://github.com/DataDog/terraform-module-datadog-agentless-scanner/releases
 [3]: https://github.com/DataDog/terraform-module-datadog-agentless-scanner/tree/main/examples
+[4]: /security/cloud_security_management/setup/agentless_scanning#choose-where-scanners-run

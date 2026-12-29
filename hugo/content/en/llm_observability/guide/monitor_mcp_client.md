@@ -8,6 +8,9 @@ further_reading:
   - link: https://www.datadoghq.com/blog/mcp-client-monitoring
     tag: Blog
     text: Gain end-to-end visibility into MCP clients with Datadog LLM Observability
+  - link: /llm_observability/mcp_server_observability
+    tag: Documentation
+    text: MCP Server Observability
 
 ---
 
@@ -15,6 +18,9 @@ You can monitor your MCP clients with Agent Observability in two ways:
 
 - [Automatic instrumentation](#automatically-instrument-your-mcp-client): If you are using the official [MCP Python SDK][1] or [MCP JavaScript SDK][3]
 - [Manual instrumentation](#manually-instrument-your-mcp-client): If you are not using an official MCP SDK, or your MCP clients are written in Java
+
+{{< youtube id="G6yGcn9RNEc" title="How to Monitor MCP Server Usage and Tool Performance with Datadog Agent Observability" >}}
+<br/>
 
 ## Automatically instrument your MCP client
 
@@ -29,14 +35,14 @@ If you are using the official MCP Python SDK to connect to an MCP server with an
    pip install ddtrace
    ```
 
-2. Set the required environment variables:
+2. Set the required environment variables. Replace `<YOUR_DD_SITE>` with your Datadog site: {{< region-param key="dd_site" code="true" >}}.
 
    ```shell
    export DD_LLMOBS_ENABLED=true
    export DD_LLMOBS_ML_APP=<YOUR_ML_APP_NAME>
    export DD_LLMOBS_AGENTLESS_ENABLED=true
    export DD_API_KEY=<YOUR_API_KEY>
-   export DD_SITE={{< region-param key="dd_site" >}}
+   export DD_SITE=<YOUR_DD_SITE>
    ```
 
 3. Run your application with the `ddtrace-run` command:
@@ -59,14 +65,14 @@ If you are using the official MCP JavaScript SDK to connect to an MCP server wit
    npm install dd-trace
    ```
 
-2. Set the required environment variables:
+2. Set the required environment variables. Replace `<YOUR_DD_SITE>` with your Datadog site: {{< region-param key="dd_site" code="true" >}}.
 
    ```shell
    export DD_LLMOBS_ENABLED=true
    export DD_LLMOBS_ML_APP=<YOUR_ML_APP_NAME>
    export DD_LLMOBS_AGENTLESS_ENABLED=true
    export DD_API_KEY=<YOUR_API_KEY>
-   export DD_SITE={{< region-param key="dd_site" >}}
+   export DD_SITE=<YOUR_DD_SITE>
    ```
 
 3. Run your application:

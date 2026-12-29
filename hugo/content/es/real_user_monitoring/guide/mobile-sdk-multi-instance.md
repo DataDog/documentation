@@ -1,21 +1,22 @@
 ---
+description: Configure y administre varias instancias con nombre de los SDK móviles
+  de RUM para arquitecturas de aplicaciones complejas y escenarios multiinquilino.
 further_reading:
-- link: /real_user_monitoring/explorer
+- link: /real_user_monitoring/investigate_problems/explore_retained_data/
   tag: Documentación
-  text: Visualización de tus datos RUM en el Explorador RUM
-title: Uso de varias instancias del SDK para móviles
+  text: Visualice sus datos de RUM en el explorador
+title: Utilice varias instancias del SDK móvil
 ---
+## Descripción general {#overview}
 
-## Información general
 
+<div class="alert alert-info">Para utilizar varias instancias del SDK, deberá adoptar la versión <code>2.0.0</code> o superior. Consulte la guía <a href="https://docs.datadoghq.com/real_user_monitoring/guide/mobile-sdk-upgrade">Actualizar los SDK móviles de RUM</a>.</div>
 
-<div class="alert alert-info">Para utilizar varias instancias del SDK, deberás adoptar la versión <code>2.0.0</code> o posterior. Consulta la guía <a href="https://docs.datadoghq.com/real_user_monitoring/guide/mobile-sdk-upgrade">Actualizar los SDK móviles de RUM</a>.</div>
+Siga esta guía para utilizar varias instancias con nombre del SDK. Muchos métodos del SDK aceptan opcionalmente una instancia del SDK como argumento. Si no se proporciona ninguna, la llamada se asocia con la instancia del SDK predeterminada (sin nombre).
 
-Sigue esta guía para utilizar varias instancias con nombre del SDK. Muchos métodos del SDK toman opcionalmente una instancia del SDK como argumento. Si no se proporciona ninguna, la llamada se asocia a la instancia del SDK predeterminada (sin nombre).
+**Nota**: El nombre de la instancia del SDK debe ser coherente entre las ejecuciones de la aplicación. Las rutas de almacenamiento para los eventos del SDK dependen de esto.
 
-**Nota**: El nombre de la instancia del SDK debe ser constante entre ejecuciones de la aplicación. Las rutas de almacenamiento para eventos de SDK dependen de esto.
-
-**Nota**: Session Replay sólo puede ejecutarse en un único núcleo a la vez. Para cambiar a otro, detén primero el núcleo que se está ejecutando.
+**Nota**: Session Replay solo puede ejecutarse en un núcleo a la vez. Para cambiar a uno diferente, primero detenga el núcleo existente en el que se está ejecutando.
 
 {{< tabs >}}
 {{% tab "Android" %}}
@@ -28,12 +29,17 @@ Datadog.setUserInfo(userInfo, sdkCore = namedSdkInstance)
 
 Logs.enable(logsConfig, namedSdkInstance)
 val logger = Logger.Builder(namedSdkInstance)
-    ...
+    // ...
     .build()
 
 Trace.enable(traceConfig, namedSdkInstance)
-val tracer = AndroidTracer.Builder(namedSdkInstance)
-    ...
+
+// OpenTelemetry (recommended)
+val tracer  = GlobalOpenTelemetry.get().getTracer("...")
+
+// Datadog API
+val tracer = DatadogTracing.newTracerBuilder(namedSdkInstance)
+    // ...
     .build()
 
 Rum.enable(rumConfig, namedSdkInstance)
@@ -47,13 +53,13 @@ SessionReplay.enable(sessionReplayConfig, namedSdkInstance)
 ```
 
 **Nota**:
-Para que la instrumentación funcione en el componente WebView, es muy importante que JavaScript esté habilitado en el WebView. Para habilitarlo, puedes utilizar el siguiente fragmento de código:
+Para que la instrumentación funcione en el componente WebView, es muy importante que JavaScript esté habilitado en el WebView. Para habilitarlo, puede utilizar el siguiente fragmento de código:
 
 ```kotlin
-    webView.settings.javaScriptEnabled = true
+webView.settings.javaScriptEnabled = true
 ```
 
-Puedes recuperar la instancia del SDK con nombre llamando a `Datadog.getInstance(<name>)` y utilizar el método `Datadog.isInitialized(<name>)` para comprobar si la instancia del SDK en particular está inicializada.
+Puede recuperar la instancia del SDK con nombre llamando a `Datadog.getInstance(<name>)` y utilizar el método `Datadog.isInitialized(<name>)` para comprobar si la instancia del SDK en particular está inicializada.
 
 {{% /tab %}}
 {{% tab "iOS" %}}
@@ -65,8 +71,8 @@ import DatadogLogs
 import DatadogTrace
 
 let core = Datadog.initialize(
-    with: configuration, 
-    trackingConsent: trackingConsent, 
+    with: configuration,
+    trackingConsent: trackingConsent,
     instanceName: "my-instance"
 )
 
@@ -82,7 +88,7 @@ Trace.enable(in: core)
 SessionReplay.enable(with: sessionReplayConfig, in: core)
 ```
 
-Una vez inicializada la instancia del SDK con nombre, puedes recuperarla llamando a `Datadog.sdkInstance(named: "<name>")` y utilizarla como se muestra a continuación.
+Una vez que la instancia del SDK con nombre esté inicializada, puede recuperarla llamando a `Datadog.sdkInstance(named: "<name>")` y utilizarla como se muestra a continuación.
 
 ```swift
 import DatadogCore
@@ -90,32 +96,34 @@ import DatadogCore
 let core = Datadog.sdkInstance(named: "my-instance")
 ```
 
-### Logs
+### Registros {#logs}
+
 ```swift
 import DatadogLogs
 
 let logger = Logger.create(in: core)
 ```
 
-### Traza
+### Trace {#trace}
+
 ```swift
 import DatadogRUM
 
 let monitor = RUMMonitor.shared(in: core)
 ```
 
-### RUM
+### RUM {#rum}
+
 ```swift
 import DatadogRUM
 
 let monitor = RUMMonitor.shared(in: core)
 ```
 
+{{% /tab %}}
+{{< /tabs >}}
 
-{{% /tab%}}
-{{< /tabs>}}
 
-
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}

@@ -5,37 +5,41 @@ aliases:
 - /es/tracing/trace_collection/automatic_instrumentation/dd_libraries/ios
 code_lang: ios
 code_lang_weight: 90
-description: Recopila trazas de tus aplicaciones iOS.
+description: Recopile trazas de sus aplicaciones de iOS.
 further_reading:
 - link: https://github.com/DataDog/dd-sdk-ios
   tag: Código fuente
-  text: Código fuente dd-sdk-ios
+  text: Código fuente de dd-sdk-ios
 - link: tracing/visualization/
   tag: Documentación
-  text: Explorar tus servicios, recursos y trazas
-title: Rastreo de aplicaciones iOS
+  text: Explore sus servicios, recursos y trazas
+title: Trazado de aplicaciones de iOS
 type: multi-code-lang
 ---
-Envía [trazas][1] a Datadog desde tus aplicaciones iOS con [la biblioteca de rastreo del cliente `dd-sdk-ios` de Datadog][2] y aprovecha las siguientes características:
+Envíe [trazas][1] a Datadog desde sus aplicaciones de iOS con el [SDK `dd-sdk-ios` del lado del cliente de Datadog][2] y aproveche las siguientes funciones:
 
-* Crea [tramos (spans)][3] personalizados para las operaciones de tu aplicación.
-* Envía logs para cada tramo individualmente.
-* Utiliza los atributos predeterminados y añade atributos personalizados a cada tramo.
-* Aprovechar el uso optimizado de red con publicaciones masivas automáticas.
+* Cree [tramos][3] personalizados para diversas operaciones en su aplicación.
+* Envíe registros para cada tramo individualmente.
+* Use atributos predeterminados y agregue atributos personalizados a cada tramo.
+* Aproveche el uso optimizado de la red con envíos automáticos por lotes.
 
-<div class="alert alert-info">Datadog factura por la <strong>ingesta e indexación</strong> de tramos (spans) enviados desde tus aplicaciones iOS, pero no factura por los dispositivos subyacentes. Para obtener más información, consulta la <a href="/account_management/billing/apm_tracing_profiler/">documentación de facturación de APM</a>.</div>
+<div class="alert alert-info">Datadog cobra por los tramos <strong>ingeridos e indexados</strong> enviados desde sus aplicaciones de iOS, pero no cobra por los dispositivos subyacentes. Lea más en la <a href="/account_management/billing/apm_tracing_profiler/">documentación de facturación de APM</a>.</div>
 
-## Instalación
+**Nota**: La biblioteca `dd-sdk-ios` también es compatible con macOS 12 o posterior, en versión preliminar. En macOS, instálela con Swift Package Manager. Para obtener más detalles, consulte [Versiones compatibles][13].
 
-1. Declara la biblioteca como una dependencia, en función de tu gestor de paquetes. Se recomienda Swift Package Manager (SPM).
+## Configuración {#setup}
+
+1. Declare la biblioteca como una dependencia según su administrador de paquetes. Se recomienda Swift Package Manager (SPM).
 {{< tabs >}}
 {{% tab "Swift Package Manager (SPM)" %}}
-Para una integración utilizando Swift Package Manager de Apple, añade lo siguiente como una dependencia a tu `Package.swift`:
+Para integrar usando Swift Package Manager de Apple, agregue lo siguiente como una dependencia a su `Package.swift`:
+
 ```swift
-.package(url: "https://github.com/Datadog/dd-sdk-ios.git", .upToNextMajor(from: "2.0.0"))
+.package(url: "https://github.com/Datadog/dd-sdk-ios.git", .upToNextMajor(from: "3.17.0"))
 ```
 
-En tu proyecto, vincula las siguientes bibliotecas:
+En su proyecto, vincule las siguientes bibliotecas:
+
 ```
 DatadogCore
 DatadogTrace
@@ -44,7 +48,8 @@ DatadogTrace
 {{% /tab %}}
 {{% tab "CocoaPods" %}}
 
-Puedes utilizar [CocoaPods][4] para instalar `dd-sdk-ios`:
+Puede usar [CocoaPods][4] para instalar `dd-sdk-ios`:
+
 ```
 pod 'DatadogCore'
 pod 'DatadogTrace'
@@ -54,12 +59,14 @@ pod 'DatadogTrace'
 
 {{% /tab %}}
 {{% tab "Carthage" %}}
-Puedes utilizar [Carthage][5] para instalar `dd-sdk-ios`:
+Puede usar [Carthage][5] para instalar `dd-sdk-ios`:
+
 ```
 github "DataDog/dd-sdk-ios"
 ```
 
-En Xcode, vincula los siguientes frameworks:
+En Xcode, vincule los siguientes frameworks:
+
 ```
 DatadogInternal.xcframework
 DatadogCore.xcframework
@@ -70,9 +77,9 @@ DatadogTrace.xcframework
 
 {{% /tab %}}
 {{< /tabs >}}
-2. Inicializa la biblioteca con el contexto de tu aplicación y tu [token de cliente de Datadog][2]. Por razones de seguridad, debes utilizar un token de cliente: no puedes utilizar [claves de API de Datadog][3] para configurar la biblioteca `dd-sdk-ios`, ya que estarían expuestas del lado del cliente en el código de bytes IPA de la aplicación iOS.
+2. Inicialice la biblioteca con el contexto de su aplicación y su [token de cliente de Datadog][2]. Por razones de seguridad, debe usar un token de cliente: no puede usar [claves de API de Datadog][3] para configurar la biblioteca `dd-sdk-ios`, ya que quedarían expuestas en el lado del cliente en el código de bytes del IPA de la aplicación de iOS.
 
-    Para obtener más información sobre cómo configurar un token de cliente, consulta la [documentación sobre el token de cliente][2].
+    Para obtener más información sobre cómo configurar un token de cliente, consulte la [documentación del token de cliente][2].
 {{< site-region region="us" >}}
 {{< tabs >}}
 {{% tab "Swift" %}}
@@ -91,6 +98,7 @@ Datadog.initialize(
 ```
 {{% /tab %}}
 {{% tab "Objective-C" %}}
+
 ```objective-c
 DDConfiguration *configuration = [[DDConfiguration alloc] initWithClientToken:@"<client token>" env:@"<environment>"];
 configuration.service = @"<service name>";
@@ -104,6 +112,7 @@ configuration.service = @"<service name>";
 {{< site-region region="eu" >}}
 {{< tabs >}}
 {{% tab "Swift" %}}
+
 ```swift
 import DatadogCore
 
@@ -119,6 +128,7 @@ Datadog.initialize(
 ```
 {{% /tab %}}
 {{% tab "Objective-C" %}}
+
 ```objective-c
 DDConfiguration *configuration = [[DDConfiguration alloc] initWithClientToken:@"<client token>" env:@"<environment>"];
 configuration.service = @"<service name>";
@@ -133,6 +143,7 @@ configuration.site = [DDSite eu1];
 {{< site-region region="us3" >}}
 {{< tabs >}}
 {{% tab "Swift" %}}
+
 ```swift
 import DatadogCore
 
@@ -148,6 +159,7 @@ Datadog.initialize(
 ```
 {{% /tab %}}
 {{% tab "Objective-C" %}}
+
 ```objective-c
 DDConfiguration *configuration = [[DDConfiguration alloc] initWithClientToken:@"<client token>" env:@"<environment>"];
 configuration.service = @"<service name>";
@@ -162,6 +174,7 @@ configuration.site = [DDSite us3];
 {{< site-region region="us5" >}}
 {{< tabs >}}
 {{% tab "Swift" %}}
+
 ```swift
 import DatadogCore
 
@@ -177,6 +190,7 @@ Datadog.initialize(
 ```
 {{% /tab %}}
 {{% tab "Objective-C" %}}
+
 ```objective-c
 DDConfiguration *configuration = [[DDConfiguration alloc] initWithClientToken:@"<client token>" env:@"<environment>"];
 configuration.service = @"<service name>";
@@ -191,6 +205,7 @@ configuration.site = [DDSite us5];
 {{< site-region region="gov" >}}
 {{< tabs >}}
 {{% tab "Swift" %}}
+
 ```swift
 import DatadogCore
 
@@ -206,10 +221,43 @@ Datadog.initialize(
 ```
 {{% /tab %}}
 {{% tab "Objective-C" %}}
+
 ```objective-c
 DDConfiguration *configuration = [[DDConfiguration alloc] initWithClientToken:@"<client token>" env:@"<environment>"];
 configuration.service = @"<service name>";
 configuration.site = [DDSite us1_fed];
+
+[DDDatadog initializeWithConfiguration:configuration
+                        trackingConsent:trackingConsent];
+```
+{{% /tab %}}
+{{< /tabs >}}
+{{< /site-region >}}
+
+{{< site-region region="gov2" >}}
+{{< tabs >}}
+{{% tab "Swift" %}}
+
+```swift
+import DatadogCore
+
+Datadog.initialize(
+    with: Datadog.Configuration(
+        clientToken: "<client token>",
+        env: "<environment>",
+        site: .us2_fed,
+        service: "<service name>"
+    ),
+    trackingConsent: trackingConsent
+)
+```
+{{% /tab %}}
+{{% tab "Objective-C" %}}
+
+```objective-c
+DDConfiguration *configuration = [[DDConfiguration alloc] initWithClientToken:@"<client token>" env:@"<environment>"];
+configuration.service = @"<service name>";
+configuration.site = [DDSite us2_fed];
 
 [DDDatadog initializeWithConfiguration:configuration
                         trackingConsent:trackingConsent];
@@ -236,6 +284,7 @@ Datadog.initialize(
 ```
 {{% /tab %}}
 {{% tab "Objective-C" %}}
+
 ```objective-c
 DDConfiguration *configuration = [[DDConfiguration alloc] initWithClientToken:@"<client token>" env:@"<environment>"];
 configuration.service = @"<service name>";
@@ -266,6 +315,7 @@ Datadog.initialize(
 ```
 {{% /tab %}}
 {{% tab "Objective-C" %}}
+
 ```objective-c
 DDConfiguration *configuration = [[DDConfiguration alloc] initWithClientToken:@"<client token>" env:@"<environment>"];
 configuration.service = @"<service name>";
@@ -277,36 +327,70 @@ configuration.site = [DDSite ap2];
 {{% /tab %}}
 {{< /tabs >}}
 {{< /site-region >}}
-Para cumplir con la normativa GDPR, el SDK requiere el valor `trackingConsent` en la inicialización.
-El `trackingConsent` puede ser uno de los siguientes valores:
-    - `.pending`: El SDK empieza a recopilar y procesar los datos por lotes, pero no los envía a Datadog. El SDK espera el nuevo valor del consentimiento de seguimiento para decidir qué hacer con los datos procesados por lotes.
-    - `.granted`: El SDK empieza a recopilar los datos y los envía a Datadog.
-    - `.notGranted`: El SDK no recopila ningún dato: los logs, las trazas (traces) y los eventos RUM no se envían a Datadog.
-
-    Para cambiar el valor del consentimiento de seguimiento una vez inicializado el SDK, utiliza la llamada a la API `Datadog.set(trackingConsent:)`.
-
-    El SDK cambia su comportamiento en función del nuevo valor. Por ejemplo, si el consentimiento de seguimiento actual es `.pending`:
-    - Si cambia a `.granted`, el SDK envía todos los datos actuales y futuros a Datadog.
-    - Si cambia a `.notGranted`, el SDK elimina todos los datos actuales y deja de recopilar los datos futuros.
-
-    Antes de que los datos se carguen a Datadog, se almacenan en texto claro en el directorio de caché (`Library/Caches`) de tu [sandbox de aplicación][6]. El directorio de caché no puede ser leído por ninguna otra aplicación instalada en el dispositivo.
-
-    Cuando escribas tu aplicación, habilita logs de desarrollo para registrar en la consola todos los mensajes internos en el SDK con una prioridad igual o superior al nivel proporcionado.
+{{< site-region region="uk1" >}}
 {{< tabs >}}
 {{% tab "Swift" %}}
+
+```swift
+import DatadogCore
+
+Datadog.initialize(
+    with: Datadog.Configuration(
+        clientToken: "<client token>",
+        env: "<environment>",
+        site: .uk1,
+        service: "<service name>"
+    ),
+    trackingConsent: trackingConsent
+)
+```
+{{% /tab %}}
+{{% tab "Objective-C" %}}
+
+```objective-c
+DDConfiguration *configuration = [[DDConfiguration alloc] initWithClientToken:@"<client token>" env:@"<environment>"];
+configuration.service = @"<service name>";
+configuration.site = [DDSite uk1];
+
+[DDDatadog initializeWithConfiguration:configuration
+                        trackingConsent:trackingConsent];
+```
+{{% /tab %}}
+{{< /tabs >}}
+{{< /site-region >}}
+Para cumplir con el reglamento GDPR, el SDK requiere el valor `trackingConsent` en la inicialización.
+El `trackingConsent` puede ser uno de los siguientes valores:
+    - `.pending`: El SDK comienza a recopilar y procesar los datos por lotes, pero no los envía a Datadog. El SDK espera el nuevo valor de consentimiento de seguimiento para decidir qué hacer con los datos procesados por lotes.
+    - `.granted`: El SDK comienza a recopilar los datos y los envía a Datadog.
+    - `.notGranted`: El SDK no recopila ningún dato: los registros, las trazas y los eventos de RUM no se envían a Datadog.
+
+    To change the tracking consent value after the SDK is initialized, use the `Datadog.set(trackingConsent:)` API call.
+    
+    The SDK changes its behavior according to the new value. For example, if the current tracking consent is `.pending`:
+    - If changed to `.granted`, the SDK send all current and future data to Datadog;
+    - If changed to `.notGranted`, the SDK wipe all current data and stop collecting any future data.
+
+    Before data is uploaded to Datadog, it is stored in cleartext in the cache directory (`Library/Caches`) of your [application sandbox][6]. The cache directory cannot be read by any other app installed on the device.
+
+    When writing your application, enable development logs to log to console all internal messages in the SDK with a priority equal to or higher than the provided level.
+{{< tabs >}}
+{{% tab "Swift" %}}
+
 ```swift
 Datadog.verbosityLevel = .debug
 ```
 {{% /tab %}}
 {{% tab "Objective-C" %}}
+
 ```
 DDDatadog.verbosityLevel = DDSDKVerbosityLevelDebug;
 ```
 {{% /tab %}}
 {{< /tabs >}}
-3. El rastreador de Datadog implementa los estándares [OpenTracing][8] y [OpenTelemetry][12]. Configura y habilita el `Tracer`compartido OpenTracing como `Tracer.shared()`:
+3. El SDK de Datadog implementa los estándares [OpenTracing][8] y [OpenTelemetry][12]. Configure y habilite el  compartido de OpenTracing`Tracer` como `Tracer.shared()`:
 {{< tabs >}}
 {{% tab "Swift" %}}
+
 ```swift
 import DatadogTrace
 
@@ -320,6 +404,7 @@ let tracer = Tracer.shared()
 ```
 {{% /tab %}}
 {{% tab "Objective-C" %}}
+
 ```objective-c
 DDTraceConfiguration *configuration = [[DDTraceConfiguration alloc] init];
 configuration.networkInfoEnabled = YES;
@@ -330,9 +415,10 @@ DDTracer *tracer = [Tracer shared];
 ```
 {{% /tab %}}
 {{< /tabs >}}
-4. Instrumenta tu código utilizando los siguientes métodos:
+4. Instrumente su código utilizando los siguientes métodos:
 {{< tabs >}}
 {{% tab "Swift" %}}
+
 ```swift
 let span = tracer.startSpan(operationName: "<span_name>")
 // do something you want to measure ...
@@ -341,6 +427,7 @@ span.finish()
 ```
 {{% /tab %}}
 {{% tab "Objective-C" %}}
+
 ```objective-c
 id<OTSpan> span = [tracer startSpan:@"<span_name>"];
 // do something you want to measure ...
@@ -349,9 +436,10 @@ id<OTSpan> span = [tracer startSpan:@"<span_name>"];
 ```
 {{% /tab %}}
 {{< /tabs >}}
-5. (Opcional) - Define la relación elemento principal-secundario entre tus tramos:
+5. (Opcional) - Establezca una relación padre-hijo entre sus tramos:
 {{< tabs >}}
 {{% tab "Swift" %}}
+
 ```swift
 let responseDecodingSpan = tracer.startSpan(
     operationName: "response decoding",
@@ -362,6 +450,7 @@ responseDecodingSpan.finish()
 ```
 {{% /tab %}}
 {{% tab "Objective-C" %}}
+
 ```objective-c
 id<OTSpan> responseDecodingSpan = [tracer startSpan:@"response decoding"
                                                             childOf:networkRequestSpan.context];
@@ -370,22 +459,25 @@ id<OTSpan> responseDecodingSpan = [tracer startSpan:@"response decoding"
 ```
 {{% /tab %}}
 {{< /tabs >}}
-6. (Opcional) Proporciona etiquetas (tags) adicionales junto a tu tramo:
+6. (Opcional) - Proporcione etiquetas adicionales junto a su tramo:
 {{< tabs >}}
 {{% tab "Swift" %}}
+
 ```swift
 span.setTag(key: "http.url", value: url)
 ```
 {{% /tab %}}
 {{% tab "Objective-C" %}}
+
 ```objective-c
 [span setTag:@"http.url" value:url];
 ```
 {{% /tab %}}
 {{< /tabs >}}
-7. (Opcional) Adjunta un error a un tramo. Para hacerlo, registra la información del error utilizando los [campos estándar de logs Open Tracing][9]:
+7. (Opcional) Adjunte un error a un tramo; puede hacerlo registrando la información del error utilizando los [campos de registro estándar de Open Tracing][9]:
 {{< tabs >}}
 {{% tab "Swift" %}}
+
 ```swift
 span.log(
     fields: [
@@ -398,6 +490,7 @@ span.log(
 ```
 {{% /tab %}}
 {{% tab "Objective-C" %}}
+
 ```objective-c
 [span log:@{
     @"event": @"error",
@@ -408,11 +501,12 @@ span.log(
 ```
 {{% /tab %}}
 {{< /tabs >}}
-8. (Opcional) Anula una decisión de muestreo forzando a que una traza se conserve o se descarte. Por ejemplo, conserva siempre la traza de una transacción crítica o elimina siempre las trazas innecesarias y repetitivas.
+8. (Opcional) Invalide una decisión de muestreo forzando que una traza se conserve o se descarte. Por ejemplo, conserve siempre la traza de una transacción crítica, o descarte siempre las trazas repetitivas e innecesarias.
 
     Para conservar manualmente una traza:
 {{< tabs >}}
 {{% tab "Swift" %}}
+
 ```swift
 span.keepTrace()
 ```
@@ -422,9 +516,10 @@ span.keepTrace()
 {{% /tab %}}
 {{< /tabs >}}
 
-    Para descartar manualmente una traza:
+    To manually drop a trace:
 {{< tabs >}}
 {{% tab "Swift" %}}
+
 ```swift
 span.dropTrace()
 ```
@@ -436,11 +531,12 @@ span.dropTrace()
     <div class="alert alert-danger">
         Always call <code>keepTrace()</code> or <code>dropTrace()</code> on a root span before child spans are created, and before any context propagation. Otherwise, the system can't ensure consistency, resulting in partial traces being ingested.
     </div>
-9. (Opcional) Para distribuir trazas entre tus entornos, por ejemplo de frontend a backend, puedes hacerlo manualmente o utilizar la instrumentación automática. En ambos casos, puedes optar por inyectar el contexto de rastreo en todas las solicitudes o solo en aquellas muestreadas. Por defecto se aplica un muestreo del 100%.
+9. (Opcional) Para distribuir trazas entre sus entornos, por ejemplo, desde el frontend al backend, puede hacerlo manualmente o utilizar la instrumentación automática. En ambos casos, puede optar por inyectar el contexto de la traza en todas las solicitudes o solo en las muestreadas. De forma predeterminada, se aplica un muestreo del 100%.
 
-    * Para propagar manualmente la traza, inyecta el contexto del tramo en los encabezados `URLRequest`:
+    * Para propagar manualmente la traza, inyecte el contexto del tramo en los encabezados `URLRequest`:
 {{< tabs >}}
 {{% tab "Swift" %}}
+
 ```swift
 var request: URLRequest = ... // the request to your API
 
@@ -456,6 +552,7 @@ for (headerField, value) in headersWriter.traceHeaderFields {
 ```
 {{% /tab %}}
 {{% tab "Objective-C" %}}
+
 ```objective-c
 id<OTSpan> span = [tracer startSpan:@"network request"];
 DDTraceContextInjection traceContextInjection = ...; // either `DDTraceContextInjectionAll` or `DDTraceContextInjectionSampled`
@@ -474,24 +571,26 @@ for (NSString *key in headersWriter.traceHeaderFields) {
 ```
 {{% /tab %}}
 {{< /tabs >}}
-Esto define cabeceras de rastreo adicionales en tu solicitud para que tu backend pueda extraer la solicitud y continuar con el rastreo distribuido. Una vez finalizada la solicitud, llama a `span.finish()` dentro de un controlador de finalización. Si tu backend también está instrumentado con [Datadog APM y el rastreo distribuido][10], la totalidad de la traza frontend-backend aparece en el dashboard de Datadog.
+Esto establece encabezados de traza adicionales en su solicitud para que su backend pueda extraer la solicitud y continuar con la traza distribuida. Una vez finalizada la solicitud, llame a `span.finish()` dentro de un completion handler. Si su backend también está instrumentado con [Datadog APM & Distributed Tracing][10], la traza completa de principio a fin aparecerá en el panel de Datadog.
 
-    * Para rastrear automáticamente todas las solicitudes de red realizadas a los hosts dados, especifica la matriz `firstPartyHosts` en la configuración de la traza con `urlSessionTracking`:
+    * To automatically trace all network requests made to the given hosts, specify the `firstPartyHosts` array in the Trace configuration with `urlSessionTracking`. Each entry accepts a plain hostname (for example, `"example.com"`) or a wildcard pattern with a single `*` (for example, `"*.example.com"`):
 {{< tabs >}}
 {{% tab "Swift" %}}
+
 ```swift
 import DatadogTrace
 
 Trace.enable(
     with: Trace.Configuration(
         urlSessionTracking: Trace.Configuration.URLSessionTracking(
-            firstPartyHostsTracing: .trace(hosts: ["example.com", "api.yourdomain.com"])
+            firstPartyHostsTracing: .trace(hosts: ["example.com", "api.yourdomain.com", "*.api.yourdomain.com"])
         )
     )
 )
 ```
 {{% /tab %}}
 {{% tab "Objective-C" %}}
+
 ```objective-c
 @import DatadogObjc;
 
@@ -499,7 +598,7 @@ DDTraceFirstPartyHostsTracing *firstPartyHosts = [DDTraceFirstPartyHostsTracing 
                                                                                             sampleRate: 20];
 
 DDTraceURLSessionTracking *urlSessionTracking = [DDTraceURLSessionTracking alloc] initWithFirstPartyHostsTracing:firstPartyHosts];
-DDTraceConfiguration *configuration = [[DDTraceConfiguration alloc] init];
+DDTraceConfiguration *configuration = [[DDTraceConfiguration] alloc] init];
 [configuration setURLSessionTracking:urlSessionTracking];
 
 [DDTrace enableWith:configuration];
@@ -508,10 +607,11 @@ DDTraceConfiguration *configuration = [[DDTraceConfiguration alloc] init];
 {{< /tabs >}}
 Esto rastrea automáticamente todas las solicitudes a los hosts `example.com` y `api.yourdomain.com` (por ejemplo, `https://api.yourdomain.com/v2/users` o `https://subdomain.example.com/image.png`).
 
-    _(Opcional)_ Para obtener información **más precisa sobre los tiempos de rastreo** con un desglose detallado de los tiempos (resolución DNS, handshake SSL, tiempo hasta el primer byte, tiempo de conexión, duración de la descarga), activa `URLSessionInstrumentation` para tu tipo de delegado:
+    _(Optional)_ For **more accurate trace timings**, enable `URLSessionInstrumentation` for your delegate type:
 
 {{< tabs >}}
 {{% tab "Swift" %}}
+
 ```swift
 URLSessionInstrumentation.enableDurationBreakdown(
     with: .init(
@@ -527,6 +627,7 @@ let session = URLSession(
 ```
 {{% /tab %}}
 {{% tab "Objective-C" %}}
+
 ```objective-c
 DDURLSessionInstrumentationConfiguration *config = [[DDURLSessionInstrumentationConfiguration alloc] initWithDelegateClass:[<YourSessionDelegate> class]];
 [DDURLSessionInstrumentation enableDurationBreakdownWithConfiguration:config];
@@ -538,34 +639,34 @@ NSURLSession *session = [NSURLSession sessionWithConfiguration:[NSURLSessionConf
 {{% /tab %}}
 {{< /tabs >}}
 
-    **Notas**:
-    - La instrumentación automática del rastreo utiliza el swizzling de `URLSession` y es opcional. Si no especificas las configuraciones `urlSessionTracking` y `firstPartyHosts`, no se aplica el swizzling.
-    - El rastreo funciona automáticamente sin `URLSessionInstrumentation`, pero los tiempos de rastreo son más precisos después de activarlo.
+**Notas**:
+- La auto-instrumentación de trazas utiliza swizzling de `URLSession` y es opcional. Si no especifica las configuraciones `urlSessionTracking` y `firstPartyHosts`, no se aplica el swizzling.
+- El rastreo funciona automáticamente sin `URLSessionInstrumentation`, pero los tiempos de las trazas son más precisos después de habilitarlo.
 
-## Recopilación de lotes
+## Recopilación por lotes {#batch-collection}
 
-Todos los tramos se almacenan primero en el dispositivo local por lotes. Cada lote sigue la especificación de admisión. Se envían en cuanto la red se encuentra disponible y la batería es lo suficientemente alta como para garantizar que el SDK de Datadog no afecte a la experiencia del usuario final. Si la red no se encuentra disponible mientras la aplicación está en primer plano, o si falla una carga de datos, el lote se guarda hasta que pueda enviarse correctamente.
+Todos los tramos se almacenan primero en el dispositivo local en lotes. Cada lote sigue la especificación de ingesta. Se envían periódicamente si la red está disponible y la batería tiene suficiente carga para garantizar que el SDK de Datadog no afecte la experiencia del usuario final. Si la red no está disponible mientras su aplicación está en primer plano, o si falla la carga de datos, el lote se conserva hasta que pueda enviarse correctamente.
 
-Esto significa que aunque los usuarios abran tu aplicación estando desconectados, no se perderá ningún dato.
+Esto significa que, incluso si los usuarios abren su aplicación mientras están desconectados, no se perderán datos.
 
-Los datos en disco se descartarán automáticamente si son demasiado antiguos, para garantizar que el SDK no utiliza demasiado espacio en disco.
+Los datos en el disco se descartarán automáticamente si se vuelven demasiado antiguos para garantizar que el SDK no utilice demasiado espacio en disco.
 
-## Inicialización
+## Inicialización {#initialization}
 
-Los siguientes atributos de `Trace.Configuration` pueden utilizarse al crear el rastreador:
+Los siguientes atributos en `Trace.Configuration` se pueden usar al crear el Tracer:
 
 | Método | Descripción |
 |---|---|
-| `bundleWithRumEnabled` | Configura como `true` para permitir que los tramos se enriquezcan con la información de la vista RUM actual. Esto te permite ver todos los tramos generados durante la vida útil de una vista específica en el Explorador RUM. |
-| `customEndpoint` | Configura la URL para que envíe trazas para un servidor personalizado. |
-| `eventMapper` | Configura el asignador para que modifique los eventos de tramos (spans) antes de enviarlos. |
-| `networkInfoEnabled` | Selecciona `true` para enriquecer las trazas con información sobre la conexión de red (estado de accesibilidad, tipo de conexión, nombre del operador móvil, etc.).|
-| `sampleRate` | Configura un valor `0-100` para definir el porcentaje de trazas a recopilar. |
-| `service` | Configura el valor del `service`. |
-| `tags` | Configura un par de etiquetas `<KEY>:<VALUE>` que se añadirán a tramos creados por el rastreador. |
-| `urlSessionTracking` | Defínelo para configurar el rastreo automático de solicitudes de red. Define los hosts de origen, la frecuencia de muestreo y la estrategia de inyección de contextos de rastreo. No lo definas si ya está configurado por otra función como `RUM`. |
+| `bundleWithRumEnabled` | Establezca en `true` para permitir que los tramos se enriquezcan con la información de la RUM View actual. Esto le permite ver todos los tramos producidos durante el ciclo de vida de una Vista específica en el Explorador de RUM. |
+| `customEndpoint` | Establezca la URL para enviar trazas a un servidor personalizado. |
+| `eventMapper` | Configure el mapper para modificar los eventos de tramo antes de que se envíen. |
+| `networkInfoEnabled` | Establezca en `true` para enriquecer las trazas con información de la conexión de red (estado de conectividad, tipo de conexión, nombre del operador móvil y más).|
+| `sampleRate` | Establezca un valor `0-100` para definir el porcentaje de trazas a recopilar. |
+| `service` | Establezca el valor para `service`. |
+| `tags` | Establezca un par de etiquetas `<KEY>:<VALUE>` para añadir a los tramos creados por el Tracer. |
+| `urlSessionTracking` | Establézcalo para configurar el rastreo automático de solicitudes de red. Define los hosts propios, la tasa de muestreo y la estrategia de inyección del contexto de rastreo. No establezca esto si ya está configurado por otra función como `RUM`. |
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -579,3 +680,4 @@ Los siguientes atributos de `Trace.Configuration` pueden utilizarse al crear el 
 [10]: https://docs.datadoghq.com/es/tracing/
 [11]: https://support.apple.com/guide/security/security-of-runtime-process-sec15bfe098e/web
 [12]: /es/tracing/trace_collection/custom_instrumentation/client-side/ios/otel
+[13]: /es/real_user_monitoring/setup/install/?platform=ios#supported-versions

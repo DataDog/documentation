@@ -166,7 +166,7 @@ _Requires: Ruby 3.1+_ and [manual enablement][2]
 
 Heap Live Size (Preview, v2.18.0+)
 : The amount of heap memory allocated by each method that has not yet been garbage collected. This is useful for investigating the overall memory usage of your service and identifying potential memory leaks.<br />
-_Requires: Ruby 3.1+_ and [manual enablement][2] (Currently not compatible with Ruby 4)
+_Requires: Ruby 3.1+_ and [manual enablement][2]
 
 GVL profiling (in Timeline) (v2.11.0+)
 : Records time when threads are prevented from working by other "noisy neighbor" threads, including background threads. This is useful for investigating latency spikes in the application when using the timeline visualization.<br />
@@ -292,12 +292,12 @@ Allocated memory
 {{< /programming-lang >}}
 {{< programming-lang lang="full_host" >}}
 
-Once profiling is enabled, the following profile types are collected for [supported languages and versions][1]:
+After you enable profiling, the profiler collects the following profile type for [supported languages and runtimes][1]:
 
 CPU Time (eBPF)
 : Time each method or function spent running on the CPU. In multi-threaded programs, CPU time can be greater than elapsed time: if 2 threads are running during 45s each, you'd see "eBPF CPU Time, 1m 30s per minute".
 
-[1]: /profiler/enabling/full_host/
+[1]: /profiler/enabling/full_host/#supported-languages-and-runtimes
 {{< /programming-lang >}}
 {{< /programming-lang-wrapper >}}
 

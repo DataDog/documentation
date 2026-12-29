@@ -1,68 +1,99 @@
 ---
 aliases:
 - /ja/integrations/faq/i-can-t-filter-out-my-elb-instances-will-i-be-charged-for-them/
-title: AWS インテグレーションの請求
+title: AWS インテグレーションの課金
 ---
+## 概要 {#overview}
 
-## 概要
+Datadog は、Datadog Agent を実行している AWS ホストと、Datadog-AWS インテグレーションによって取得されたすべての EC2 インスタンスに対して課金します。AWS インテグレーションによって取得された EC2 インスタンスで Agent を実行している場合、**二重に課金されることはありません**。
 
-Datadog では、Datadog Agent を実行している AWS ホスト、および Datadog-AWS インテグレーションによって使用されるすべての EC2 インスタンスに対して課金が発生します。AWS インテグレーションによって使用される EC2 インスタンスで Agent を実行している場合に、**二重に課金されることはありません**。
+**重要**: Datadog は EC2 インスタンスのメタデータを使用して、Agent を実行し、かつ AWS インテグレーションによってクロールされるホストへの二重課金を防ぎます。EC2 インスタンスで IMDSv1 ではなく[インスタンスメタデータサービスバージョン 2 (IMDSv2)][1]が必要な場合は、二重課金を防ぐために以下のいずれかを行います:
+- Agent バージョン `7.64.0` 以降を使用します
+- [Agent 構成][2]でパラメーター `ec2_prefer_imdsv2` を `true` に設定します
 
-**重要**: Datadog は EC2 インスタンスのメタデータを使用して、Agent を実行しているホストと AWS インテグレーションによってクロールされているホストの両方に対して二重請求が行われないようにします。EC2 インスタンスが [Instance Metadata Service Version 2 (IMDSv2)][1] の使用を必要とするように構成されている場合、二重請求を避けるために、[Agent 構成][2]でパラメーター `ec2_prefer_imdsv2` を `true` に設定しなければなりません。
+Fargate および Lambda インテグレーションタイル、ならびにカスタムメトリクスを設定すると、Datadog の請求に影響します。
 
-Fargate と Lambda のインテグレーションタイル、およびカスタムメトリクスを設定すると、Datadog の請求に影響します。
+ELB、RDS、DynamoDB などのその他の AWS リソースは、月額インフラストラクチャ課金の対象外であり、構成の除外設定は適用されません。
 
-ELB、RDS、DynamoDB などの他の AWS リソースは、インフラストラクチャーの月額請求に含まれず、構成除外も適用されません。
+## AWS リソースの除外 {#aws-resource-exclusion}
 
-## AWS リソースの除外
+一部のサービスについて、収集される AWS メトリクスを特定のリソースに制限できます。[Datadog-AWS インテグレーションページ][3]で、AWS アカウントを選択し、[{{< ui >}}Metric Collection{{< /ui >}}] タブをクリックします。[{{< ui >}}Limit Metric Collection to Specific Resources{{< /ui >}}] で、AWS サービスとリソースタイプを選択します。次に、それらのリソースに設定されたカスタムタグに基づいてフィルター式を入力します。[`* (all resource types)`] を選択して、そのサービスのすべてのリソースタイプにフィルターを適用します。サービスのフィルターに一致しないリソースは、メトリクスを送信しません。
 
-一部のサービスに対して収集する AWS メトリクスを、特定のリソースに限定することができます。[Datadog-AWS インテグレーションページ][3]で、AWS アカウントを選択し、**Metric Collection** タブをクリックします。次に、**Limit Metric Collection to Specific Resources** で、EC2、Lambda、ELB、Application ELB、Network ELB、RDS、SQS、Step Functions、CloudWatch カスタムメトリクスのうち 1 つまたは複数に対するメトリクスを制限することが可能です。
-このセクションに追加されたタグが、AWS 上の該当するリソースに正しく割り当てられていることを確認してください。
+フィルター式では、タグを `AND` または `OR` で結合し、`!` で除外し、括弧でグループ化し、`*` または `?` をワイルドカードとして使用します。例: `env:prod AND team:web`。
 
-**注**: 除外記法 (`!`) を使用する場合は、リソースが指定したタグを含まないことを確認してください。
+**注**: 除外表記 (`!`) を使用する場合は、リソースに指定されたタグが付いていないことを確認してください。
 
-{{< img src="account_management/billing/aws-resource-exclusion.png" alt="Datadog AWS インテグレーションページ内の AWS アカウントのメトリクス収集タブ。AWS サービスを選択するドロップダウンメニューと key:value 形式でタグを追加するフィールドで、特定のリソースにメトリクス収集を制限するオプションが表示されている" >}}
+{{< img src="account_management/billing/aws-resource-exclusion.png" alt="Datadog AWS インテグレーションページの AWS アカウントにある [Metric Collection](メトリクス収集) タブ。AWS サービス、リソースタイプ、フィルター式を選択してメトリクスの収集を特定のリソースに制限するオプションを表示。" >}}
 
-また、[API][4] を利用して AWS のメトリクスを制限することも可能です。
+また、[v2 AWS Integration API][4]を使用して、`resource_type_tag_filters` フィールドで AWS メトリクスを制限することもできます。リソースタイプによるフィルタリングが名前空間ベースのフィルタリングに代わる仕組みの詳細については、[Changes to AWS Metric Tag Filtering][10]を参照してください。
 
-**注**: Datadog の請求対象となるのは、EC2 (ホスト)、Lambda (アクティブ関数)、CloudWatch Custom Metrics (カスタムメトリクス) のみです。フィルターできる他のサービスのためにインテグレーションされたメトリクスは、Datadog の課金対象にはなりません。
+**注**: EC2 (ホスト)、Lambda (アクティブな関数)、CloudWatch カスタムメトリクス (カスタムメトリクス)、および[コンテナ][9]のみが Datadog の課金対象です。フィルタリング可能な他のサービスから統合されたメトリクスには、Datadogの料金は発生しません。
 
-### EC2
+### EC2 {#ec2}
 
-EC2 メトリクスリソースの除外設定は、EC2 インスタンスとアタッチされた EBS ボリュームの両方に適用されます。インテグレーションページで既存の AWS アカウントに制限を追加した場合は、それまでに検出されたインスタンスが[インフラストラクチャーリスト][5]に最長 2 時間残る可能性があります。移行期間中、EC2 インスタンスのステータスは `???` と表示されます。これは課金の対象外です。
+EC2 メトリクスをフィルタリングするには、AWS サービスとして [`ec2`] を選択し、リソースタイプとして [`instance`] または [`* (all resource types)`] を選択してから、フィルター式を入力します。EC2 の場合、どちらのオプションも同じリソース (EC2 インスタンスおよびそれらにアタッチされた EBS ボリューム) に適用されます。EBSボリュームを個別のリソースタイプとして選択することはできません。
 
-Agent が稼働しているホストはまだ表示され、請求に含まれます。limit オプションを使用して、AWS からの `aws.ec2.*` メトリクス収集を制限し、AWS リソース EC2 インスタンスホストを制限します。
+{{< img src="account_management/billing/aws-resource-exclusion-ec2.png" alt="AWS サービスとして ec2、リソースタイプとして instance、フィルター式として env:prod AND team:web を選択した AWS リソースフィルター。" >}}
 
-#### 例
+既存の AWS アカウントに制限を追加すると、以前に検出されたインスタンスが [Infrastructure List][5] に最大 2 時間残る場合があります。移行期間中、EC2 インスタンスには [`???`] というステータスが表示されます。[`???`] ステータスのインスタンスは、課金対象にはなりません。
 
-次のフィルターは、`datadog:no` タグを含む EC2 インスタンスをすべて除外します。
+Agent が実行されているホストは引き続き表示され、課金対象に含まれます。EC2 フィルターを使用して、AWS からの `aws.ec2.*` メトリクス収集を制限し、AWS インテグレーションがホストとして報告する EC2 インスタンスを制限します。
+
+#### 例{#examples}
+
+次のフィルターは、`datadog:no` タグを含むすべての EC2 インスタンスを除外します。
 
 ```
 !datadog:no
 ```
 
-次のフィルターは、`datadog:monitored` タグ、または `env:production` タグ、または `c1.*` 値を持つ `instance-type` タグを含み、`region:us-east-1` タグを含まない EC2 インスタンスからのみメトリクスを収集します。
+次のフィルターは、`env:prod` タグと `team:web` タグの両方を含む EC2 インスタンスからのみメトリクスを収集します。
 
 ```
-datadog:monitored,env:production,instance-type:c1.*,!region:us-east-1
+env:prod AND team:web
 ```
-**注**: Datadog では、大文字は小文字に変換され、スペースはアンダースコアに置換されます。たとえば、`Team:Frontend App` タグを含む EC2 インスタンスからメトリクスを収集する場合、Datadog で適用されるタグは `team:frontend_app` になります。
 
-### Amazon Data Firehose を使用した CloudWatch メトリクスストリーム
+次のフィルターは、`datadog:monitored`、`env:production`、**または** `instance-type:c1.*` のタグが付き、**かつ** `region:us-east-1` のタグが付いていない EC2 インスタンスから_のみ_メトリクスを収集します:
 
-デフォルトの API ポーリング方法の代わりに、オプションで [Amazon Data Firehose を利用して CloudWatch メトリクスを Datadog に送信][8]することができます。組織が Kinesis Data Firehose を使用した CloudWatch メトリクスストリームの方法を利用している場合、Datadog AWS インテグレーションページで定義されている AWS リソースの除外ルールは適用されません。各 AWS アカウントについて、AWS コンソール内の CloudWatch メトリクスストリーム設定で、メトリクスのネームスペースや特定のメトリクス名の含除ルールを全て管理する必要があります。
+```
+(datadog:monitored OR env:production OR instance-type:c1.*) AND !region:us-east-1
+```
 
-## トラブルシューティング
+**注**: Datadog では、大文字は小文字に変更され、スペースはアンダースコアに置き換えられます。例えば、`Team:Frontend App` タグを持つ EC2 インスタンスからメトリクスを収集する場合、Datadog で適用されるタグは `team:frontend_app` である必要があります。
+ 
+### Amazon Data Firehose を使用した CloudWatch メトリクスストリーム {#cloudwatch-metric-streams-with-amazon-data-firehose}
 
-技術的な質問については、[Datadog のサポートチーム][6]にお問い合わせください。
+デフォルトの API ポーリング方法を使用する代わりに、[CloudWatch メトリクスストリームと Amazon Data Firehose を使用して CloudWatch メトリクスを Datadog に送信する][8]ことも可能です。AWS インテグレーションタイルで設定されたタグフィルタリングは、CloudWatch メトリクスストリーム**にも適用されます**。
 
-請求に関するご質問は、[カスタマーサクセス][7]マネージャーにお問い合わせください。
+## Agent または AWS によるホストの監視状況の確認 {#check-if-a-host-is-monitored-by-the-agent-or-aws}
+
+[Infrastructure Host](インフラストラクチャーホスト) リストでは:
+
+- **AWS インテグレーションによる監視**
+
+  ホストに AWS のロゴのみが表示されている場合、またはメトリクスが `aws.*` 名前空間に限定されている場合、そのホストは AWS インテグレーションを通じてのみ監視されていることを示しています。
+
+  {{< img src="account_management/billing/infra-aws.png" alt="AWS のロゴのみが表示され、AWS インテグレーションを通じて監視されている複数のホストを示す Infrastructure Host リスト。" >}}
+
+- **Datadog Agent による監視**
+
+  ホストに Datadog Agent のロゴが表示されているが AWS のロゴが表示されていない場合、またはメトリクスが Datadog Agent から収集されている場合（`datadog.*`、`system.*` など）、そのホストは Datadog Agent によって監視されています。
+
+  {{< img src="account_management/billing/infra-agent.png" alt="Datadog Agent のロゴは表示されているが AWS のロゴは表示されず、Datadog Agent を通じて監視されているホストを示す Infrastructure Host リスト。" >}}
+
+## トラブルシューティング {#troubleshooting}
+
+技術的なご質問については、[Datadog サポート][6]までお問い合わせください。
+
+請求に関するご質問については、担当の [Customer Success][7] マネージャーまでお問い合わせください。
 
 [1]: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html
-[2]: https://github.com/DataDog/datadog-agent/blob/main/pkg/config/config_template.yaml
+[2]: /ja/agent/configuration/agent-configuration-files/
 [3]: https://app.datadoghq.com/integrations/amazon-web-services
-[4]: /ja/api/latest/aws-integration/#set-an-aws-tag-filter
+[4]: /ja/api/latest/aws-integration/
 [5]: /ja/infrastructure/
 [6]: /ja/help/
 [7]: mailto:success@datadoghq.com
 [8]: /ja/integrations/guide/aws-cloudwatch-metric-streams-with-kinesis-data-firehose/?tab=cloudformation#streaming-vs-polling
+[9]: /ja/account_management/billing/containers/
+[10]: /ja/integrations/guide/aws-tag-filtering-by-resource-type/

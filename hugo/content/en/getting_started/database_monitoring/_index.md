@@ -123,13 +123,13 @@ The orders app emits APM traces that are automatically linked to the database qu
 
 1. Navigate to [APM > Traces][7] and find a trace from the orders service.
 
-2. On the trace flame graph, click a database span to open its details panel.
+2. On the trace flame chart, click a database span to open its details panel.
 
 3. In the details panel, click {{< ui >}}View in DBM{{< /ui >}} to jump directly to that query in Database Monitoring.
 
 Conversely, in a Query Sample in Database Monitoring, click {{< ui >}}View Trace{{< /ui >}} to open the originating APM trace.
 
-{{< img src="database_monitoring/dbm_apm_correlation.png" alt="APM trace linked to a DBM query sample" style="width:100%;">}}
+{{< img src="database_monitoring/dbm_query_sample_trace_preview.png" alt="APM trace linked to a DBM query sample" style="width:100%;">}}
 
 ## Visualize database health and performance
 

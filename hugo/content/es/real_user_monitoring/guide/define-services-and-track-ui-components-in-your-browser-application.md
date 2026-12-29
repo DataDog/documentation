@@ -1,129 +1,141 @@
 ---
+description: Organice aplicaciones de navegador grandes definiendo servicios y rastreando
+  componentes de la interfaz de usuario para mejorar la asignación de responsabilidades
+  entre los equipos y la resolución de problemas.
 disable_toc: false
 further_reading:
-- link: /real_user_monitoring/browser/
+- link: /real_user_monitoring/application_monitoring/browser/
   tag: Documentación
-  text: Monitorización DE RUM Browser
-title: Definir servicios y rastrear los componentes de interfaz de usuario en tu aplicación
+  text: Supervisión de navegador de RUM
+title: Defina servicios y rastree componentes de la interfaz de usuario en su aplicación
   de navegador
 ---
+## Descripción general {#overview}
 
-## Información general
+RUM captura eventos de sus aplicaciones de navegador y le permite explorarlos para solucionar problemas de páginas lentas y errores de código, o para analizar el uso de la aplicación. Todos los eventos capturados están disponibles en [RUM Explorer][1] para realizar consultas, crear paneles y configurar alertas.
 
-RUM captura eventos de tus aplicaciones de navegador y te permite explorarlas para solucionar problemas de páginas lentas y errores de código, o para analizar el uso de la aplicación. Todas las capturas de eventos están disponibles en [RUM Explorer][1] para su consulta, análisis y generación de alertas.
+Si su aplicación de navegador es grande, es probable que haya sido creada por múltiples equipos de desarrollo web. Cada equipo tiene un área de responsabilidad en la que se enfoca al solucionar errores o problemas de lentitud, o al analizar el uso.
 
-Si tu aplicación de navegación es grande, es probable que haya sido creada por varios equipos de desarrollo web. Cada equipo tiene un área de propiedad en la que se centran al solucionar problemas, lentitud, o analizar el uso.
+Esta guía describe cómo definir una aplicación en RUM. Además, cubre casos de uso comunes en aplicaciones grandes donde los equipos de desarrollo web pueden requerir visibilidad sobre el estado y el uso de su área de responsabilidad.
 
-Esta guía describe cómo definir una aplicación en RUM. Además, aborda casos de uso comunes en grandes aplicaciones donde los equipos de desarrollo web pueden requerir visibilidad del estado y el uso de su área de propiedad.
+## Cree una aplicación RUM {#create-a-rum-application}
 
-## Crear una aplicación RUM
+El primer paso para rastrear y analizar su aplicación de navegador es [crear una aplicación RUM][2]. Una aplicación RUM representa una aplicación de navegador disponible en un dominio determinado que ofrece la experiencia que los clientes percibirían como un sitio web.
 
-El primer paso para rastrear y analizar tu aplicación de navegador es [crear una aplicación RUM][2]. Una aplicación RUM asigna una aplicación de navegador disponible en un dominio determinado que renderiza la experiencia de lo que los clientes percibirían como un sitio web.
+## Rastree páginas en su aplicación de navegador {#track-pages-in-your-browser-application}
 
-## Rastrear páginas en tu aplicación de navegación
-
-Tanto si tu aplicación de navegador es una aplicación de una sola página como si utilizas la renderización del lado del servidor, el SDK de RUM de navegador rastrea automáticamente los cambios de ruta y crea un evento de vista para cada cambio de ruta.
+Ya sea que su aplicación de navegador sea una aplicación de una sola página o una que utilice renderizado del lado del servidor, el SDK de RUM para navegador rastrea automáticamente los cambios de ruta y crea un evento de vista para cada cambio de ruta.
 
 - Una vista tiene una **URL** disponible en `@view.url`, como `https://www.yourwebsite.com/about`.
 - Una vista tiene una **ruta** disponible en `@view.url_path`, como `/about`.
 
-Si, por ejemplo, la captura automática de vistas de páginas por cambio de ruta no proporciona suficiente visibilidad, puedes especificar un nombre diferente para tus páginas. Para ello, puedes [rastrear las vistas manualmente][3] y asignar a cada una de ellas un nombre disponible en `@view.name`, como "Sobre nosotros".
+Si, por ejemplo, la captura automática de vistas de página por cambio de ruta no proporciona suficiente visibilidad, puede especificar un nombre diferente para sus páginas. Para hacer esto, puede [rastrear vistas manualmente][3] y asignarles a cada una un nombre disponible en `@view.name`, como "About Us".
 
-## Rastrear los tiempos durante el ciclo de renderizado de las páginas
+## Rastree tiempos durante el ciclo de vida de renderizado de sus páginas {#track-timings-during-the-rendering-lifecycle-of-your-pages}
 
-El SDK del navegador realiza un rastreo automático de un conjunto de tiempos estándar del sector, Core Web Vitals, tiempos de carga de páginas [y mucho más][4].
+El SDK de navegador rastrea automáticamente un conjunto de tiempos estándar de la industria, Core Web Vitals, tiempos de carga de página [y más][4].
 
-Además, puedes hacer un rastreo del tiempo que tarda en renderizarse un elemento específico de la página, como una imagen o un componente. Puedes realizar un rastreo de más tiempos capturándolos en código y pegando los valores en los eventos de vista. Para obtener más información sobre cómo hacerlo, consulta la documentación sobre [cómo añadir tus propios tiempos de rendimiento][5].
+Además, puede rastrear el tiempo que tarda en renderizarse un elemento específico en la página, como una imagen o un componente. Puede realizar un seguimiento de más tiempos capturándolos en el código y luego pegando los valores en sus eventos de vista. Para obtener detalles sobre cómo hacerlo, consulte la documentación sobre [cómo agregar su propia medición de rendimiento][5].
 
-Una vez capturados los tiempos, están disponibles como cualquier tiempo recopilado automáticamente. Puedes utilizar los tiempos para hacer lo siguiente:
+Una vez capturados los tiempos, estarán disponibles como cualquier tiempo recopilado automáticamente. Puede usar los tiempos para hacer lo siguiente:
 
 - Analizar la distribución del tiempo entre las versiones del código en el RUM Explorer
-- Solucionar posibles valores altos en la [vista de cascada][6]
+- Investigar posibles valores altos en la [vista de cascada][6]
 
-## Rastrear componentes en páginas web
+## Rastree los componentes en las páginas web {#track-components-in-web-pages}
 
-Si tu aplicación de navegador utiliza componentes de interfaz de usuario que están presentes en varias páginas de una aplicación o en varias aplicaciones, puedes utilizar instrumentación personalizada para realizar un rastreo del uso y el tiempo de renderización de estos componentes en todas las páginas.
+Si su aplicación de navegador utiliza componentes de interfaz de usuario que están presentes en varias páginas de una aplicación y/o en varias aplicaciones, puede usar la instrumentación personalizada para realizar un seguimiento del uso y el tiempo de renderizado de estos componentes en todas las páginas.
 
-[Genera una acción personalizada][7] para realizar un rastreo del ciclo de vida de los componentes a través de las páginas. Imaginemos que tanto la página `/myorders` como la página `/search` utilizan el componente del cuadro de búsqueda.
+[Genere un vital personalizado][7] para realizar un seguimiento del ciclo de vida de los componentes en todas las páginas. Imaginemos que la página `/myorders` y la página `/search` utilizan el componente de cuadro de búsqueda que aparece a continuación.
 
-{{< img src="real_user_monitoring/guide/define-applications-servicios-components-rum/rum-guide-autofill.jpg" alt="Generar una acción personalizada para rastrear el ciclo de vida de componentes a través de páginas" style="width:30%;">}}
+{{< img src="real_user_monitoring/guide/define-applications-services-components-rum/rum-guide-autofill.jpg" alt="Genere un vital personalizado para realizar un seguimiento del ciclo de vida de los componentes en todas las páginas" style="width:30%;">}}
 
-Puedes realizar un rastreo de los siguientes hitos en el ciclo de vida del componente de búsqueda enviando cada vez una acción personalizada:
+Puede realizar un seguimiento de los siguientes hitos en el ciclo de vida del componente de búsqueda enviando un vital personalizado cada vez:
 
-- `search_component_render`: el componente de búsqueda renderiza
-- `search_component_input`: el componente de búsqueda recibe entradas del teclado del usuario
-- `search_component_suggestions_display`: el componente de búsqueda muestra sugerencias
+- `search_component_render`: El componente de búsqueda se renderiza
+- `search_component_input`: El componente de búsqueda recibe información del teclado del usuario
+- `search_component_suggestions_display`: El componente de búsqueda muestra sugerencias
 
-La acción personalizada lleva entonces automáticamente atributos para:
+El vital personalizado incluye automáticamente atributos para:
 
 - La aplicación RUM en la que se utilizó
-- `@view`: la página en la que se renderizó
-- `@geo`: información de geolocalización (si está activada)
-- `@session`: el identificador de sesión del usuario
+- `@view`: La página en la que se renderizó
+- `@geo`: Información de geolocalización (si está habilitada)
+- `@session`: El identificador de sesión del usuario
 
-Con la instrumentación personalizada, se le puede asignar atributos a la acción personalizada para:
+Por ejemplo, con la instrumentación personalizada, al vital personalizado se le pueden asignar atributos para:
 
 - El equipo al que pertenece
-- El tiempo necesario para renderizar
+- El tiempo que tardó en renderizarse
+- Contexto adicional como elementos sugeridos
 
-```
-datadogRum.addAction('search_component_render', {
-    'team': 'Team A', // for example, 42.12
-    'time_to_full_render': 16.5, // for example, ['tomato', 'strawberries']
+```javascript
+window.DD_RUM.startDurationVital('search_component_render', {
+    context: {
+        'team': 'Team A',
+        'suggested_items': ['tomato', 'strawberries']
+    }
 })
+// ... component renders ...
+window.DD_RUM.stopDurationVital('search_component_render')
 ```
 
-A continuación, desde el RUM Explorer, puedes analizar:
+El tiempo que tardó en renderizarse se calcula automáticamente y está disponible en `@vital.duration`.
 
-- La página en la que más se utiliza un componente
-- La aplicación del navegador en la que más se utiliza un componente
-- El percentil P75 para el tiempo que tarda el componente en renderizarse completamente
+Desde el RUM Explorer, puede analizar:
 
-## Rastrear la propiedad del equipo
+- La página donde más se utiliza un componente
+- La aplicación de navegador donde más se utiliza un componente
+- El percentil P75 para el tiempo que tarda el componente en renderizarse por completo
 
-### Los equipos poseen un conjunto de páginas
+## Haga seguimiento de los equipos responsables {#track-team-ownership}
 
-Imagina que un equipo de desarrollo web posee un conjunto de páginas como las del ejemplo siguiente.
+Puede usar [responsabilidad basada en vistas][11] para asignar automáticamente equipos a las vistas de RUM según los nombres de los servicios, lo que permite a los equipos filtrar y monitorear sus áreas de responsabilidad específicas directamente en la página {{< ui >}}RUM Applications Overview{{< /ui >}}.
 
-{{< img src="real_user_monitoring/guide/define-applications-services-components-rum/rum-guide-track-team-ownership-2.png" alt="Ejemplos de conjuntos de páginas que podrían ser de propiedad de un equipo de desarrollo web" style="width:90%;">}}
+### Los equipos son responsables de un conjunto de páginas {#teams-own-a-set-of-pages}
 
-Dentro de tu aplicación RUM, crea servicios para cada conjunto de páginas propiedad de un equipo haciendo lo siguiente:
+Imagine que un equipo de desarrollo web es responsable de un conjunto de páginas como el del ejemplo a continuación.
 
-1. Activa el rastreo manual de la vista con la opción de configuración `trackViewsManually` en `true`.
-2. Para cada página de tu sitio web, asigna un nombre de vista y un servicio siguiendo [las instrucciones para anular los nombres de vista predeterminados de RUM][8].
-   - Servicio `"purchase"` para las páginas disponibles en `/checkout`, `/payment`, `/confirmOrder`.
-   - Servicio `"catalog"` para las páginas disponibles en `/beds`, `/chairs/123`, `/search`.
-3. [Carga un mapa de fuentes para cada servicio][9] para ver stack traces sin minar en el Rastreo de errores.
+{{< img src="real_user_monitoring/guide/define-applications-services-components-rum/rum-guide-track-team-ownership-2.png" alt="Ejemplos de conjuntos de páginas de los que podría ser responsable un equipo de desarrollo web" style="width:90%;">}}
 
-Obtén información sobre el rendimiento o la adopción de un contexto de un determinado equipo utilizando el atributo `service` en RUM:
+Dentro de su aplicación RUM, cree servicios para cada conjunto de páginas del que sea responsable un equipo haciendo lo siguiente:
 
-1. En la página de descripción general de la aplicación RUM, acota todos los gráficos en `service` para obtener una visión global del contexto del equipo
-2. Cualquier consulta realizada en el RUM Explorer puede utilizar el atributo `service` para filtrar:
+1. Active el seguimiento manual de vistas configurando la opción de configuración `trackViewsManually` en `true`.
+2. Para cada página de su sitio web, asigne un nombre de vista y un servicio siguiendo [las instrucciones para anular los nombres de vista de RUM predeterminados][8].
+   - `"purchase"` servicio para las páginas disponibles en `/checkout`, `/payment`, `/confirmOrder`.
+   - `"catalog"` servicio para las páginas disponibles en `/beds`, `/chairs/123`, `/search`.
+3. [Cargue un mapa del código fuente para cada servicio][9] para ver seguimientos de pila sin minificar en Error Tracking.
+
+Obtenga información sobre el rendimiento o la adopción del contexto de un equipo determinado mediante el uso del atributo `service` en RUM:
+
+1. Desde la página {{< ui >}}RUM Application Overview{{< /ui >}}, limite todos los gráficos por `service` para obtener una visión integral del contexto de un equipo
+2. Cualquier consulta realizada en RUM Explorer puede utilizar el atributo `service` para filtrar:
    - Errores por servicio
-   - Vistas de páginas por servicio
+   - Vistas de página por servicio
 
-{{< img src="real_user_monitoring/guide/define-applications-services-components-rum/rum-guide-rum-applications-overview-page-4.png" alt="Consulta de búsqueda para acciones agrupadas por nombre de usuario en la página de compra de Shopist" style="width:90%;">}}
+{{< img src="real_user_monitoring/guide/define-applications-services-components-rum/rum-guide-rum-applications-overview-page-5.png" alt="Consulta de búsqueda de acciones agrupadas por nombre de usuario en la página del carrito de Shopist" style="width:90%;">}}
 
-### Componentes de interfaz de usuario propios de los equipos
+### Los equipos son propietarios de los componentes de la interfaz de usuario {#teams-own-ui-components}
 
-{{< img src="real_user_monitoring/guide/define-applications-services-components-rum/rum-guide-team-owns-ui-components-2.png" alt="Los componentes pueden rastrearse mediante acciones personalizadas" style="width:90%;">}}
+{{< img src="real_user_monitoring/guide/define-applications-services-components-rum/rum-guide-team-owns-ui-components-2.png" alt="Los componentes se pueden rastrear mediante vitales personalizados" style="width:90%;">}}
 
-El rastreo de los componentes se realiza mediante las acciones personalizadas [mencionadas anteriormente][10]:
+Los componentes se rastrean mediante vitales personalizados [mencionados anteriormente][10]:
 
-1. Añade un atributo de equipo dentro de la definición de la acción personalizada.
-2. Registra el tiempo de carga y otros tiempos durante el ciclo de vida del componente como atributos en las acciones personalizadas.
+1. Agregue un atributo de equipo dentro de la definición del vital personalizado.
+2. Realice un seguimiento del tiempo de carga y otros tiempos durante el ciclo de vida del componente como atributos en los vitales personalizados.
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /es/real_user_monitoring/explorer/
-[2]: /es/real_user_monitoring/browser/setup
-[3]: /es/real_user_monitoring/browser/advanced_configuration/?tab=npm#override-default-rum-view-names
-[4]: /es/real_user_monitoring/browser/monitoring_page_performance/#all-performance-metrics
-[5]: /es/real_user_monitoring/browser/monitoring_page_performance/#add-your-own-performance-timing
-[6]: /es/real_user_monitoring/browser/monitoring_page_performance/#overview
-[7]: /es/real_user_monitoring/guide/send-rum-custom-actions/?tab=npm
-[8]: /es/real_user_monitoring/browser/advanced_configuration/?tab=npm#override-default-rum-view-names
+[1]: /es/real_user_monitoring/investigate_problems/explore_retained_data/
+[2]: /es/real_user_monitoring/setup/install/?platform=browser
+[3]: /es/real_user_monitoring/setup/enable_rum/track_navigation/?platform=browser#manually-track-views
+[4]: /es/real_user_monitoring/setup/enable_rum/track_ui_latency/?platform=browser#all-performance-telemetry
+[5]: /es/real_user_monitoring/setup/enable_rum/track_ui_latency/?platform=browser#track-additional-performance-timings
+[6]: /es/real_user_monitoring/investigate_problems/explore_retained_data/
+[7]: /es/real_user_monitoring/setup/enable_rum/track_ui_latency/?platform=browser#measure-component-level-performance-with-custom-vitals
+[8]: /es/real_user_monitoring/setup/enable_rum/track_navigation/?platform=browser#manually-track-views
 [9]: /es/real_user_monitoring/guide/upload-javascript-source-maps/?tabs=webpackjs#upload-your-source-maps
 [10]: #track-components-in-web-pages
+[11]: /es/real_user_monitoring/enrich_rum_data/define_view_owners/

@@ -105,7 +105,7 @@ Si utiliza otro proveedor de gestión de código fuente, configure Static Code A
 
 ## Personalice su configuración {#customize-your-configuration}
 
-De forma predeterminada, Datadog Static Code Analysis (SAST) escanea sus repositorios con los [conjuntos de reglas predeterminados de Datadog][6] para cada lenguaje de programación. Puede personalizar qué conjuntos de reglas o reglas se ejecutan, junto con otros parámetros, en Datadog o en un archivo `code-security.datadog.yaml`. Para obtener la referencia de configuración completa, consulte [Configuración de análisis de código estático (SAST)][27].
+De forma predeterminada, el Análisis de código estático (SAST) de Datadog escanea sus repositorios con los [conjuntos de reglas predeterminados de Datadog][6] para cada lenguaje de programación. Puede personalizar qué conjuntos de reglas o reglas se ejecutan, junto con otros parámetros, en Datadog o en un archivo `code-security.datadog.yaml`. Para obtener la referencia de configuración completa, consulte [Configuración de análisis de código estático (SAST)][27].
 
 ## Vincule los hallazgos a los servicios y equipos de Datadog {#link-findings-to-datadog-services-and-teams}
 
@@ -268,7 +268,7 @@ Datadog almacena los hallazgos de acuerdo con nuestros [Periodos de retención d
 
 [1]: https://app.datadoghq.com/security/configuration/code-security/setup
 [2]: https://www.oasis-open.org/committees/tc_home.php?wg_abbrev=sarif
-[3]: /es/ide_plugins/idea/#static-analysis
+[3]: /es/ide_plugins/idea/code_security/
 [4]: /es/account_management/api-app-keys/
 [6]: /es/security/code_security/static_analysis/static_analysis_rules
 [7]: /es/getting_started/site/

@@ -1,49 +1,49 @@
 ---
 aliases:
 - /ja/graphing/widgets/funnel/
+description: ファネル分析の可視化を使用して、コンバージョン率を追跡し、ユーザーワークフローのボトルネックを特定します。
 further_reading:
 - link: https://docs.datadoghq.com/product_analytics/journeys/funnel_analysis/
   tag: ドキュメント
-  text: ファネル分析の詳細
+  text: ファネル分析の詳細はこちら
 - link: https://www.datadoghq.com/blog/reduce-customer-friction-funnel-analysis/
   tag: ブログ
-  text: ファネル分析により、主要なユーザーフローを理解し、最適化する
+  text: ファネル分析を使用して、主要なユーザーフローを理解し、最適化します
 title: ファネルウィジェット
-widget_type: ファネル
+widget_type: funnel
 ---
+ファネル分析は、主要なワークフロー全体のコンバージョン率を追跡し、エンドツーエンドのユーザージャーニーにおけるボトルネックを特定して対処するのに役立ちます。ファネルウィジェットは、ユーザーワークフローおよびエンドツーエンドのユーザージャーニー全体のコンバージョン率を可視化します。
 
-ファネル分析では、主要なワークフロー全体でコンバージョン率を追跡し、エンドツーエンドのユーザージャーニーにおけるボトルネックを特定して対処できます。ファネルウィジェットは、ユーザーワークフローおよびエンドツーエンドのユーザージャーニーにわたるコンバージョン率を可視化します。
+{{< img src="dashboards/widgets/funnel/funnel.png" alt="E コマースサイトにおけるユーザーの離脱率を可視化するファネルウィジェット" >}}
 
-{{< img src="dashboards/widgets/funnel/funnel.png" alt="EC サイトにおけるユーザーのドロップオフ率を視覚化するファネルウィジェット" >}}
+## セットアップ {#setup}
 
-## セットアップ
+{{< img src="dashboards/widgets/funnel/funnel_setup.png" alt="ファネルウィジェットのセットアップ画面" >}}
 
-{{< img src="dashboards/widgets/funnel/funnel_setup.png" alt="ファネルウィジェット設定画面" >}}
+### 構成 {#configuration}
 
-### 構成
+1. グラフ化するデータを選択します: 
+    * RUM(リアルユーザーモニタリング): RUM クエリを構成するには、[RUM イベントの検索に関するドキュメント][1]を参照します。
+2. {{< ui >}}View{{< /ui >}} または {{< ui >}}Action{{< /ui >}} を選択し、ドロップダウンメニューからクエリを選択します。
+3. {{< ui >}}\+{{< /ui >}} ボタンをクリックし、ドロップダウンメニューから別のクエリを選択してファネルを可視化します。ファネル分析の可視化の詳細については、[RUM Visualize のドキュメント][2]を参照します。
 
-1. グラフ化するデータを選択します。
-    * RUM: RUM クエリの構成については、[RUM イベントの検索のドキュメント][1]を参照してください。
-2. **View** または **Action** を選択し、ドロップダウンメニューからクエリを選択します。
-3. ファネルを視覚化するには、**+** ボタンをクリックし、ドロップダウンメニューから別のクエリを選択します。ファネル分析の視覚化の詳細については、[RUM 視覚化のドキュメント][2]を参照してください。
+### オプション {#options}
 
-### オプション
+#### グローバル時間 {#global-time}
 
-#### グローバルタイム
+スクリーンボードやノートブックで、ウィジェットにカスタム期間を設定するか、グローバル期間を使用するかを選択します。
 
-スクリーンボードとノートブックの場合にのみ、ウィジェットがカスタムタイムフレームを持つか、グローバルタイムフレームを使用するかを選択します。
+## API {#api}
 
-## API
-
-このウィジェットは [Dashboards API][3] で使用できます。[ウィジェット JSON スキーマ定義][4]については、以下の表を参照してください。
+このウィジェットは [Dashboards API][3] で使用できます。[ウィジェット JSON スキーマ定義][4]については、以下の表を参照します。
 
 {{< dashboards-widgets-api >}}
 
-## その他の参考資料
+## 詳細情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /ja/real_user_monitoring/explorer/search/
+[1]: /ja/real_user_monitoring/investigate_problems/explore_retained_data/search/
 [2]: /ja/product_analytics/journeys/funnel_analysis
 [3]: /ja/api/latest/dashboards/
 [4]: /ja/dashboards/graphing_json/widget_json/

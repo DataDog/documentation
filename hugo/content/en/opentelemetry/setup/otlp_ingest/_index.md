@@ -1,5 +1,6 @@
 ---
 title: Datadog OTLP Intake Endpoint
+description: Send OpenTelemetry traces, metrics, and logs straight from your applications to the Datadog OTLP intake, with no Collector or Agent.
 aliases:
 - /opentelemetry/setup/intake_endpoint/
 - /opentelemetry/setup/agentless/
@@ -14,15 +15,11 @@ further_reading:
 
 ## Overview
 
-For production workloads, Datadog recommends sending OpenTelemetry data through a [Datadog Agent][1] or [OpenTelemetry Collector with the Datadog Exporter][2]. These components provide metadata enrichment, signal normalization, and centralized sampling.
-
-<div class="alert alert-info">You can also send data from an OpenTelemetry Collector without Datadog-specific components. This experience is <a href="https://www.datadoghq.com/product-preview/otel-native-instrumentation/">in Preview</a>.</div>
+For production workloads, Datadog recommends sending OpenTelemetry data through a [Datadog Agent][1] or [OpenTelemetry Collector][2]. These components provide metadata enrichment, signal processing, and centralized sampling. The recommended Collector setup exports telemetry to Datadog over OTLP.
 
 Use the direct OTLP intake endpoints on this page when deploying a Collector or Agent is not feasible. Examples include serverless functions, managed platforms that export telemetry on your behalf, and environments with strict resource constraints.
 
 {{< img src="/opentelemetry/setup/direct-ingest.png" alt="Diagram: OpenTelemetry SDK sends data directly to Datadog through the intake endpoint." style="width:100%;" >}}
-
-<div class="alert alert-danger">Host metadata sent to this endpoint does not populate the <a href="/infrastructure/list/">Infrastructure Host List</a>.</div>
 
 Your setup depends on where your telemetry is coming from. Check the [Managed platforms][6] list first; if your platform has a dedicated endpoint, use it. Otherwise, use the serverless or signal-specific pages.
 
@@ -40,7 +37,7 @@ Datadog enforces a maximum payload size per request on each OTLP intake endpoint
 
 | Signal  | Endpoint path   | Maximum payload size    |
 |---------|-----------------|-------------------------|
-| Metrics | `/v1/metrics`   | 512 KiB (compressed)    |
+| Metrics | `/v1/metrics`   | 5.1 MiB (uncompressed)  |
 | Logs    | `/v1/logs`      | 5.1 MiB (uncompressed)  |
 | Traces  | `/v1/traces`    | 15 MiB (uncompressed)   |
 

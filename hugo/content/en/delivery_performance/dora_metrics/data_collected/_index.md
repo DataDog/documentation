@@ -25,7 +25,7 @@ DORA Metrics generates events that have associated fields and tags.
 | Event Type | Description |
 | :--- | :--- |
 |Deployment | A single code deployment uniquely identified by env, service, and version tags.<br><br>Deployments can be [marked as failed][17] and are used to compute deployment frequency, change failure rate, and failed deployment recovery time.
-|Pull Request | A pull request included in a deployment. Contains metadata such as author, reviewers, labels, and time spent drafting, reviewing, and merging. Commits are nested within their associated pull request.<br><br>Pull requests are used to analyze code review workflows and PR-level cycle time.
+|Pull Request | A pull request included in a deployment. Contains metadata such as author, reviewers, labels (not available for Azure DevOps), and time spent drafting, reviewing, and merging. Commits are nested within their associated pull request.<br><br>Pull requests are used to analyze code review workflows and PR-level cycle time.
 |Commit | An event generated for each individual commit included in a deployment. Contains metadata and is automatically linked to the corresponding deployment. Commits are nested within their associated pull request.<br><br>Commits are used to compute change lead time.
 
 **Note**: DORA Metrics events have a 2-year retention period.
@@ -75,7 +75,7 @@ For more information about using custom tags in DORA Metrics, see [DORA Metrics 
 | Field  | Description                |
 |------------|----------------------------|
 | `PR Cycle Time`       | Total duration from the first commit to merge. |
-| `Time to PR Ready`       | Duration from the first commit to when the PR is marked as ready for review. |
+| `Time to PR Ready`       | Duration from the first commit or the pull request creation, whichever comes first, to when the PR is marked as ready for review. |
 | `Review Time`       | Duration from PR being marked ready for review to approval. |
 | `Merge Time`       | Duration from PR approval to merging. |
 | `Time to Deploy`       | Duration from merging to the start of deployment. |
@@ -123,7 +123,7 @@ For more information about using custom tags in DORA Metrics, see [DORA Metrics 
 [3]: /api/latest/metrics/#query-timeseries-data-across-multiple-products
 [5]: https://app.datadoghq.com/event/explorer?query=source%3Asoftware_delivery_insights
 [6]: /getting_started/tagging/
-[7]: /api/latest/dora-metrics/
+[7]: /api/latest/delivery-performance/
 [8]: https://app.datadoghq.com/ci/dora
 [9]: https://docs.datadoghq.com/metrics/
 [10]: /delivery_performance/dora_metrics/setup/

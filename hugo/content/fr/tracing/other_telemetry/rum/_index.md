@@ -11,7 +11,7 @@ further_reading:
   text: APM et tracing distribué
 - link: /real_user_monitoring
   tag: Documentation
-  text: RUM et Session Replay
+  text: RUM et Session Replay
 - link: /logs/guide/ease-troubleshooting-with-cross-product-correlation/
   tag: Guide
   text: Diagnostics simplifiés grâce à la mise en corrélation entre produits
@@ -20,18 +20,19 @@ further_reading:
   text: Real User Monitoring
 - link: https://www.datadoghq.com/blog/modern-frontend-monitoring/
   tag: Blog
-  text: Commencer la surveillance d'applications monopages
+  text: Commencer à surveiller les applications monopages
 - link: https://www.datadoghq.com/blog/troubleshoot-with-session-replay-developer-tools/
   tag: Blog
-  text: Résoudre vos problèmes grâce aux outils de développement Browser de Session Replay
+  text: Résoudre les problèmes à l'aide des outils de développement du navigateur
+    de Session Replay
 - link: https://www.datadoghq.com/blog/correlate-traces-datadog-rum-otel/
   tag: Blog
-  text: Mettre en corrélation les événements RUM Datadog avec les traces de vos applications
+  text: Mettre en corrélation les événements Datadog RUM avec les traces de vos applications
     instrumentées via OpenTelemetry
 - link: https://www.datadoghq.com/blog/rum-apm-single-step
   tag: Blog
-  text: Activez une visibilité de bout en bout sur vos applications Java avec une
-    seule commande.
-title: Associer votre RUM à vos traces
+  text: Activez une visibilité de bout en bout dans vos applications Java avec une
+    seule commande
+title: Connecter RUM et Traces
 ---
-{{< include-markdown "real_user_monitoring/correlate_with_other_telemetry/apm" >}}
+{{< include-markdown "real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces" >}}

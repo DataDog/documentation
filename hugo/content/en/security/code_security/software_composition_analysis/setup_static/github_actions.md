@@ -24,9 +24,11 @@ You can set the following parameters for Software Composition Analysis.
 Create a file at `.github/workflows/datadog-sca.yml` with the following content. Replace the `dd_site` attribute with the [Datadog site][2] you are using.
 
 {{< code-block lang="yaml" filename="datadog-sca.yml" collapsible="true" >}}
+name: Datadog Software Composition Analysis
 on: [push]
 
-name: Datadog Software Composition Analysis
+permissions:
+  contents: read
 
 jobs:
   software-composition-analysis:
@@ -34,10 +36,10 @@ jobs:
     name: Datadog SBOM Generation and Upload
     steps:
     - name: Checkout
-      uses: actions/checkout@v3
+      uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
     - name: Check imported libraries are secure and compliant
       id: datadog-software-composition-analysis
-      uses: DataDog/datadog-sca-github-action@main
+      uses: DataDog/datadog-sca-github-action@37d973e751cff3de3d5dd4fc46160262688e1fa7 # v4.5.0
       with:
         dd_api_key: ${{ secrets.DD_API_KEY }}
         dd_app_key: ${{ secrets.DD_APP_KEY }}

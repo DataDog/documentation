@@ -53,8 +53,6 @@ New issue monitors alert on issues that are in the {{< ui >}}For Review{{< /ui >
 
 Select {{< ui >}}All{{< /ui >}}, {{< ui >}}Browser{{< /ui >}}, {{< ui >}}Mobile{{< /ui >}}, or {{< ui >}}Backend{{< /ui >}} issues and construct a search query using the same logic as the [Error Tracking Explorer search][2] for the issues' error occurrences.
 
-<div class="alert alert-info">New Issue monitors only consider issues that were created or regressed after the monitor was created or last edited. These monitors have a 24-hour lookback period.</div>
-
 #### Define alert threshold
 
 Choose one of the following options:
@@ -95,7 +93,7 @@ If you are using Terraform or custom scripts using our public APIs to manage you
 
 Example:
 ```yaml
-error-tracking("{filter}").source("backend").new().rollup("count").by("@issue.id").last("1d") > 0
+error-tracking("{filter}").source("backend").new().rollup("count").by("issue.id").last("1d") > 0
 ```
 
 [1]: /error_tracking/issue_states
@@ -135,7 +133,7 @@ If you are using Terraform or custom scripts using our public APIs to manage you
 
 Example:
 ```yaml
-error-tracking("{filter}").source("browser").impact().rollup("count").by("@issue.id").last("1d") > 0
+error-tracking("{filter}").source("browser").impact().rollup("count").by("issue.id").last("1d") > 0
 ```
 
 [1]: /error_tracking/issue_states

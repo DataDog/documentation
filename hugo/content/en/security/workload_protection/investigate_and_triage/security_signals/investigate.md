@@ -66,8 +66,23 @@ Use Signal JSON when you need to:
 
 <div class="alert alert-info">Signal JSON is most useful for advanced users who want to query signals programmatically. For most investigations, the investigation graph, timeline, and context tabs provide the information you need.</div>
 
+## Severity escalation from correlated signals
+
+Datadog automatically correlates Workload Protection signals with signals from other Datadog Security products, such as App and API Protection and Cloud SIEM. No setup is required. This differs from [correlated events](#correlated-events), which group runtime events from the same execution chain within a single signal. Signals can be correlated by:
+
+- **Causation**: Activity in one signal directly causes activity in another. For example, an HTTP request detected by App and API Protection spawns a new process on the workload.
+- **Identity**: The signals involve the same identity. For example, a workload accesses a cloud identity that is later used in activity detected by Cloud SIEM.
+- **Shared runtime execution context**: The signals come from the same runtime [execution context](#correlated-events), such as the same `kubectl` session.
+
+When a correlated signal is evidence of the same attack, Datadog escalates the severity of the Workload Protection signal. Correlated signals that aren't evidence of the same attack stay visible for investigation but don't change the Workload Protection signal's severity.
+
+To check whether a signal's severity was adjusted, look for an arrow next to its severity in the [Signals Explorer][1]. Hover over the arrow to see the reason for the adjustment, such as a correlated signal or a [Dynamic Severity][6] rule. In the signal side panel, the severity escalation appears as a separate entry in the [events timeline](#events-timeline).
+
+To adjust signal severity based on the criticality of the affected asset, see [Dynamic Severity][6].
+
 [1]: https://app.datadoghq.com/security/workload-protection/signals
 [2]: /security/workload_protection/detect_and_monitor/agent_rules/variables_and_actions
 [3]: /dashboards/
 [4]: /api/latest/security-monitoring/
 [5]: /security/workload_protection/detect_and_monitor/threat_intelligence
+[6]: /security/cloud_siem/detect_and_monitor/dynamic_severity/

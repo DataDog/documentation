@@ -1,0 +1,14 @@
+View loading time, Time to Network Settled, Interaction to Next View y los tiempos personalizados aún no están disponibles para el SDK de Unity.
+
+## Métricas clave de dispositivos móviles {% #mobile-vitals %}
+
+La siguiente telemetría proporciona información sobre el rendimiento de su aplicación. Los Mobile Vitals van de pobre, moderado a bueno. Consúltela en {% ui %}Digital Experience{% /ui %} > {% ui %}Performance Summary{% /ui %} y seleccione su aplicación.
+
+| Medición | Descripción |
+| --- | --- |
+| Frecuencia de actualización | Para una experiencia de usuario fluida y sin tirones, su aplicación debe renderizar fotogramas a una frecuencia inferior a 60Hz. RUM rastrea la frecuencia de actualización de la pantalla del hilo principal de la aplicación utilizando los atributos de vista `@view.refresh_rate_average` y `@view.refresh_rate_min`. **Nota:** Las frecuencias de actualización se normalizan en un rango de cero a 60fps. |
+| Renderizaciones lentas | Con la renderización lenta, puede monitorear qué vistas tardan más de 16ms o 60Hz en renderizarse, utilizando los mismos atributos de frecuencia de actualización anteriores. |
+| Sesiones sin fallos por versión | Se informa un [fallo de la aplicación](https://developer.apple.com/documentation/xcode/diagnosing-issues-using-crash-reports-and-device-logs) debido a una salida inesperada en la aplicación, generalmente causada por una excepción o señal no controlada. RUM rastrea informes completos de fallos y presenta tendencias a lo largo del tiempo con [Error Tracking](/real_user_monitoring/setup/enable_rum/track_errors/?platform=unity). |
+| Tasa de bloqueo | Tal como lo define Apple, la tasa de bloqueo de una aplicación corresponde a "la cantidad de segundos por hora que la aplicación no responde, contando solo los períodos de falta de respuesta de más de 250 ms". Para calcular la tasa de bloqueo de su aplicación en Datadog, habilite {% ui %}Track Non-Fatal App Hangs{% /ui %} en [Datadog's Settings](/real_user_monitoring/setup/install/?platform=unity). |
+| Ticks de CPU por segundo | El uso elevado de CPU afecta la [duración de la batería](https://developer.apple.com/documentation/xcode/analyzing-your-app-s-battery-use/) en los dispositivos de sus usuarios. RUM rastrea los ticks de CPU por segundo para cada vista y la utilización de CPU a lo largo de una sesión. El rango recomendado es <40 para bueno y <60 para moderado. |
+| Utilización de memoria | El uso elevado de memoria puede provocar [terminaciones por watchdog](/error_tracking/frontend/mobile/ios/?tab=cocoapods#add-watchdog-terminations-reporting), lo que causa una mala experiencia de usuario. RUM rastrea la cantidad de memoria física utilizada por su aplicación en bytes para cada vista, a lo largo de una sesión. El rango recomendado es <200MB para una calificación buena y <400MB para una calificación moderada. |

@@ -1,5 +1,6 @@
 ---
 title: "Service Check Submission: Agent Check"
+description: Submit a service check from a custom Agent check to report the up or down status of a service to Datadog.
 aliases:
     - /developers/service_checks/agent_service_checks_submission/
 further_reading:
@@ -7,6 +8,8 @@ further_reading:
   tag: "Documentation"
   text: "Write an Agent Custom Check"
 ---
+
+A [service check][6] reports the up or down status of a service so you can monitor it in Datadog. Submit one from a custom Agent check when an integration doesn't include a service check for your service, or to monitor an internal service.
 
 To submit a service check to Datadog within a custom Agent check, use the predefined `service_check()` function in the `AgentCheck` class.
 
@@ -88,3 +91,4 @@ class MyClass(AgentCheck):
 [3]: /agent/configuration/agent-commands/#restart-the-agent
 [4]: /agent/configuration/agent-commands/#agent-information
 [5]: https://app.datadoghq.com/check/summary
+[6]: /extend/service_checks/

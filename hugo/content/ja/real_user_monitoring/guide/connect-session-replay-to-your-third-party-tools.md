@@ -1,28 +1,28 @@
 ---
+description: ブラウザからリプレイ URL にアクセスすることで、Session Replay をサードパーティの顧客体験ツールや分析ツールと統合できます。
 further_reading:
-- link: /real_user_monitoring/session_replay/browser/
-  tag: Documentation
-  text: セッションリプレイについて
-title: セッションリプレイとサードパーティツールの接続
+- link: /session_replay/
+  tag: ドキュメント
+  text: Session Replay について学ぶ
+title: Session Replay をサードパーティツールに接続
 ---
+## 概要 {#overview}
 
-## 概要
+Session Replay は、ユーザー分析データを補完する視覚的なインサイトを提供します。顧客体験やウェブサイト分析などのサードパーティツールを使用している場合、それらを Session Replay に接続できます。このガイドでは、セッションが行われているブラウザから直接、統合に使用する Session Replay の URL にアクセスする方法を説明します。
 
-セッションリプレイは、ユーザー分析データを補完する視覚的なインサイトを提供します。カスタマーエクスペリエンス、Web サイト分析などのためにサードパーティツールを使用している場合、それらをセッションリプレイに接続することができます。このガイドでは、インテグレーションで使用するセッションリプレイの URL に、セッションが行われているブラウザからライブでアクセスする方法を説明します。
+## ユースケース {#use-cases}
 
-## ユースケース
+以下のようなユーザー体験指標をより包括的に把握するために、サードパーティツールを Session Replay と接続したい場合があります。
 
-以下のようなユーザーエクスペリエンス指標をより包括的に表示するために、サードパーティーのツールをセッションリプレイと接続するとよいでしょう。
-
-- フォームアンケート結果
-- カスタマーエクスペリエンスツール
+- フォームのアンケート結果
+- 顧客体験ツール
 - データ分析
 
-## セッションリプレイリンクを取得する
+## Session Replay リンクの取得 {#get-the-session-replay-link}
 
-現在のユーザーセッションのレコーディングの URL を取得するには、RUM をセットアップするために使用したインストール方法に応じて、次のスニペットを使用します。
+現在のユーザーセッションの録画 URL を取得するには、RUM(リアルユーザーモニタリング) のセットアップに使用したインストール方法に応じて、以下のスニペットを使用します。
 
-**注**: ユーザーセッションのレコーディング URL を取得する際に `subdomain` の値を指定することはオプションですが、カスタムサブドメインを通して Datadog にアクセスし、返される URL にカスタムドメインを表示したい場合は、必ず指定する必要があります。
+**注**: ユーザーセッションの録画 URL を取得する際、`subdomain` の値の指定は任意ですが、カスタムサブドメイン経由で Datadog にアクセスしており、返される URL にカスタムドメインを表示したい場合は指定する必要があります。
 
 {{< tabs >}}
 {{% tab "NPM" %}}
@@ -32,7 +32,7 @@ import { datadogRum } from '@datadog/browser-rum';
 
 datadogRum.init({
     ...,
-    // オプション。カスタムドメイン名を使用する場合のみ必要です
+    // optional, only needed if using a custom domain name
     subdomain: ''
     ...
 });
@@ -42,13 +42,13 @@ const url = datadogRum.getSessionReplayLink();
 
 {{% /tab %}}
 
-{{% tab "CDN 非同期" %}}
+{{% tab "CDN async" %}}
 
 ```javascript
 window.DD_RUM.onReady(function() {
     window.DD_RUM.init({
         ...,
-        // オプション。カスタムドメイン名を使用する場合のみ必要です
+        // optional, only needed if using a custom domain name
         subdomain: ''
         ...
     })
@@ -59,13 +59,13 @@ window.DD_RUM.onReady(function() {
 
 {{% /tab %}}
 
-{{% tab "CDN 同期" %}}
+{{% tab "CDN sync" %}}
 
 ```javascript
 window.DD_RUM &&
     window.DD_RUM.init({
         ...,
-         // オプション。カスタムドメイン名を使用する場合のみ必要です
+         // optional, only needed if using a custom domain name
         subdomain: ''
         ...
     });
@@ -76,15 +76,15 @@ const url = DD_RUM && DD_RUM.getSessionReplayLink();
 
 {{< /tabs >}}
 
-## サードパーティツールへのリンクを送信する
+## サードパーティツールへのリンク送信 {#send-link-to-a-third-party-tool}
 
-上記のスニペットでリンクを取得した後、サードパーティツールが提供するオプションに応じて、データを渡す方法がいくつかあります。
+上記のスニペットでリンクを取得したら、サードパーティツールで利用できるオプションに応じて、いくつかの方法でデータを渡せます。
 
-- 隠しフォームフィールドとして。
+- 非表示のフォームフィールドとして。
 - JSON フィールドとして。
-- URL パラメーターを通して。
-- JavaScript で選択したインテグレーションに直接。
+- URL パラメータを通じて。
+- JavaScript で選択したインテグレーションに直接渡す。
 
-## その他の参考資料
+## 関連情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}

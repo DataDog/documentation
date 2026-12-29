@@ -1,84 +1,91 @@
 ---
+description: APM トレーシングを使用して Kafka キューを監視し、メッセージ処理、パフォーマンス、メッセージングシステム内のデータフローを追跡する方法を学びます。
 further_reading:
 - link: /tracing/trace_collection
   tag: ドキュメント
-  text: トレース収集の設定
+  text: トレース収集のセットアップ
 - link: /integrations/kafka
   tag: ドキュメント
   text: Kafka インテグレーション
 - link: /data_streams/
   tag: ドキュメント
-  text: データストリーム モニタリング
+  text: Data Streams Monitoring
 title: Kafka キューの監視
 ---
+<div style="background:#f3edfa;border-left:4px solid #632ca6;padding:14px 18px;margin:24px 0;border-radius:4px;">
+  <p style="margin:0;line-height:1.5;">
+    <span style="display:inline-block;background:#632ca6;color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;letter-spacing:0.06em;text-transform:uppercase;margin-right:8px;vertical-align:middle;">新規</span>
+    <strong>Kafka Console</strong> は、コンシューマーラグ、スループット、スキーマを追跡し、メッセージの読み取り機能を追加します。<a href="/data_streams/kafka/?utm_source=docs&utm_medium=callout&utm_campaign=DocsCTA-DSMKafka-TracingGuide">Kafka Console を試す &rarr;</a>
+  </p>
+</div>
 
-## 概要
+## 概要 {#overview}
 
-イベント駆動型パイプラインでは、Kafka のようなキューイングやストリーミングの技術は、システムの正常な演算子として不可欠です。このような環境では、多くのテクノロジーやチームが関与しているため、メッセージの信頼性とサービス間の迅速な伝達を確保することが困難な場合があります。Datadog Kafka インテグレーションと APM は、インフラストラクチャーとパイプラインの健全性と効率性を監視することを可能にします。
+イベント駆動型パイプラインでは、Kafka などのキューイング技術やストリーミング技術が、システムの正常な運用に不可欠です。このような環境では多くの技術やチームが関与しているため、サービス間でメッセージが確実かつ迅速に伝送されていることを保証するのは困難な場合があります。Datadog の Kafka インテグレーションと APM を使用すると、チームはインフラストラクチャとパイプラインの健全性と効率を監視できます。
 
-### Kafka インテグレーション
+### Kafka インテグレーション {#the-kafka-integration}
 
-[Datadog Kafka インテグレーション][1]を使用して、クラスターのパフォーマンスをリアルタイムで視覚化し、Kafka のパフォーマンスを他のアプリケーションと相関させることができます。Datadog は、[MSK インテグレーション][2]も提供しています。
+[Datadog Kafka インテグレーション][1]を使用して、クラスターのパフォーマンスをリアルタイムで可視化し、Kafka のパフォーマンスを他のアプリケーションのパフォーマンスと関連付けます。Datadog は [MSK インテグレーション][2] も提供しています。
 
 {{< img src="tracing/guide/monitor_kafka_queues/kafka_dashboard.png" alt="Kafka ダッシュボード">}}
 
-### Data Stream Monitoring
+### Data Streams Monitoring {#data-stream-monitoring}
 
-[Datadog Data Streams Monitoring][3] は、パイプラインの健全性と、システムを通過するイベントのエンドツーエンドのレイテンシーを測定するための標準的な方法を提供します。Data Streams Monitoring が提供する深い可視性により、パイプラインの遅延や遅れを引き起こしている不良のプロデューサー、コンシューマー、またはキューを正確に特定することが可能になります。ブロックされたメッセージ、ホットパーティション、オフラインのコンシューマーなど、デバッグが困難なパイプラインの問題を発見することができます。また、関連するインフラストラクチャーやアプリのチーム間でシームレスに連携することができます。
+[Datadog Data Streams Monitoring][3] は、チームがパイプラインの健全性と、システムを通過するイベントのエンドツーエンドのレイテンシーを測定するための標準化された方法を提供します。Data Streams Monitoring が提供する詳細な可視性により、パイプラインの遅延やラグの原因となっている問題のあるプロデューサー、コンシューマー、キューを特定できます。ブロックされたメッセージ、ホットパーティション、オフラインコンシューマーなど、デバッグが困難なパイプラインの問題を発見できます。また、関連するインフラストラクチャチームやアプリチームとシームレスに連携できます。
 
-{{< img src="tracing/guide/monitor_kafka_queues/dash-2022-data-streams-compressed-blurb2.mp4" alt="Data Streams Monitoring のデモ" video="true">}}
+{{< img src="tracing/guide/monitor_kafka_queues/dash-2022-data-streams-compressed-blurb2.mp4" alt="Data Streams Monitoring デモ" video="true">}}
 
-### 分散型トレース
+### 分散トレース {#distributed-traces}
 
-APM の分散型トレーシングは、リクエスト量とレイテンシーを測定することにより、サービスのパフォーマンスに対する可視性を拡大します。グラフやアラートを作成して APM データを監視し、下図のようなフレームグラフで 1 つのリクエストのアクティビティを視覚化して、レイテンシーやエラーの原因をより深く理解することができます。
+APM の分散トレースでは、リクエスト量とレイテンシーを測定することで、サービスのパフォーマンスをより詳細に把握できます。グラフやアラートを作成して APM データを監視し、以下に示すようなフレームチャートで 1 件のリクエストのアクティビティを可視化することで、レイテンシーやエラーの原因をより深く理解できます。
 
-{{< img src="tracing/guide/monitor_kafka_queues/kafka_trace.png" alt="Kafka コンシューマースパン" >}} 
+{{< img src="tracing/guide/monitor_kafka_queues/kafka_trace.png" alt="Kafka コンシューマースパン" >}}
 
-APM は、Kafka クライアントとのリクエストを自動的にトレースすることができます。これは、ソースコードを変更することなくトレースを収集できることを意味します。Datadog は、プロデューサーからコンシューマーにトレースのコンテキストを伝播するように、Kafka メッセージのヘッダーを挿入します。
+APM は、Kafka クライアントとの間でやり取りされるリクエストを自動的にトレースできます。つまり、ソースコードを変更することなくトレースを収集できます。Datadog は、プロデューサーからコンシューマーへトレースコンテキストを伝播させるため、Kafka メッセージにヘッダーを挿入します。
 
-対応する Kafka ライブラリは、[互換性ページ][4]でご確認ください。
+サポートされている Kafka ライブラリは、[互換性ページ][4]で確認します。
 
-#### セットアップ
+#### セットアップ {#setup}
 
-Kafka アプリケーションをトレースするために、Datadog は Kafka SDK 内のプロデュースおよびコンシューマーコールをトレースします。そのため、Kafka を監視するためには、サービス上で APM をセットアップする必要があるだけです。APM と分散型トレーシングを始めるためのガイダンスとして、[APM トレース収集ドキュメント][5]を参照してください。
+Kafka アプリケーションをトレースするため、Datadog は Kafka SDK 内のプロデュース呼び出しとコンシューム呼び出しをトレースします。そのため、Kafka を監視するには、サービスで APM をセットアップするだけです。APM と分散トレースの開始方法については、[APM トレース収集のドキュメント][5]を参照します。
 
-## APM でアプリケーションを監視する
+## APM でのアプリケーションの監視 {#monitor-your-application-in-apm}
 
-古典的な Kafka のセットアップでは、プロデューサースパン、および子としてコンシューマースパンを持つトレースが表示されます。消費側でトレースを生成するすべての作業は、コンシューマースパンの子スパンによって表現されます。各スパンは `messaging` というプレフィックスを持つタグのセットを持っています。次の表は、Kafka スパンで見つけることができるタグを説明しています。
+標準的な Kafka のセットアップでは、プロデューサースパンと、その子スパンであるコンシューマースパンを含むトレースが表示されます。コンシューム側でトレースを生成するあらゆる作業は、コンシューマースパンの子スパンとして表現されます。各スパンには、`messaging` プレフィックスが付いたタグのセットがあります。次の表は、Kafka スパンで確認できるタグについて説明しています。
 
 <div class="alert alert-info">
   <div class="alert-info">
-    <div>Datadog のスパンメタデータをよりグローバルに理解するには、<a href="/tracing/trace_collection/tracing_naming_convention">スパンタグのセマンティクス</a>をお読みください</strong>。</div>
+    <div>Datadog のスパンメタデータについて全体像を把握するには、<a href="/tracing/trace_collection/tracing_naming_convention">Span Tags Semantics</a></strong> を参照します。</div>
   </div>
 </div>
 
-| **名前**                         | **型** | **説明**                                                                                                     |
+| **名前**                         | **タイプ** | **説明**                                                                                                     |
 |----------------------------------|----------|---------------------------------------------------------------------------------------------------------------------|
 | `messaging.system`               | `string` | `Kafka`                                                                                                             |
-| `messaging.destination`          | `string` | メッセージの送信先となるトピック。                                                                                   |
+| `messaging.destination`          | `string` | メッセージの送信先トピック。                                                                                  |
 | `messaging.destination_kind`     | `string` | `Queue`                                                                                                             |
-| `messaging.protocol`             | `string` | トランスポートプロトコルの名前。                                                                                 |
-| `messaging.protocol_version`     | `string` | トランスポートプロトコルのバージョン。                                                                              |
-| `messaging.url`                  | `string` | メッセージングシステムへの接続文字列。                                                                      |
-| `messaging.message_id`           | `string` | メッセージングシステムがメッセージの識別子として使用する値で、文字列として表される。                     |
-| `messaging.conversation_id`      | `string` | メッセージが属する会話の ID で、文字列として表現される。             |
-| `messaging.message_payload_size` | `number` | 圧縮されていないメッセージペイロードのサイズ (バイト数)。                                                              |
-| `messaging.operation`            | `string` | 消費メッセージの種類を示す文字列。 <br>例: `send` (プロデューサーに送るメッセージ)、`receive` (コンシューマーが受け取るメッセージ)、または `process` (以前に受け取ったメッセージをコンシューマーが処理する)。                                                                |
-| `messaging.consumer_id`          | `string` | 両方が存在する場合は `{messaging.kafka.consumer_group} - {messaging.kafka.client_id}`。<br>両方が存在しない場合は `messaging.kafka.consumer_group`。                                                                                                                                                                |
-| `messaging.kafka.message_key`    | `string` |  Kafka のメッセージキーは、同じメッセージをグループ化し、同じパーティションで処理されるようにするために使用されます。<br>メッセージキーは `messaging.message_id` とは異なり、一意ではありません。                                                                                                             |
-| `messaging.kafka.consumer_group` | `string` |  メッセージを処理する Kafka コンシューマーグループの名前。コンシューマーにのみ適用され、プロデューサーには適用されない。
-| `messaging.kafka.client_id`      | `string` |  メッセージを処理するコンシューマーまたはプロデューサーのクライアント ID。                                               |
-| `messaging.kafka.partition`      | `string` |  メッセージの送信先となるパーティション。                                                                                  |
-| `messaging.kafka.tombstone`      | `string` |  メッセージが tombstone である場合に真となるブール値。                                                              |
-| `messaging.kafka.client_id`      | `string` |  メッセージを処理するコンシューマーまたはプロデューサーのクライアント ID。                                               |
+| `messaging.protocol`             | `string` | トランスポートプロトコルの名前。                                                                                |
+| `messaging.protocol_version`     | `string` | トランスポートプロトコルのバージョン。                                                                             |
+| `messaging.url`                  | `string` | メッセージングシステムへの接続文字列。                                                                     |
+| `messaging.message_id`           | `string` | メッセージの識別子としてメッセージングシステムによって使用される値（文字列として表現）。                    |
+| `messaging.conversation_id`      | `string` | メッセージが属する会話の会話ID（文字列として表現）。            |
+| `messaging.message_payload_size` | `number` | 圧縮されていないメッセージペイロードのサイズ（バイト単位）。                                                             |
+| `messaging.operation`            | `string` | メッセージ消費の種類を識別する文字列。<br>例: `send` (プロデューサーに送信されたメッセージ)、`receive` (コンシューマーが受信したメッセージ)、または `process` (以前に受信したメッセージがコンシューマーによって処理される)。                                                               |
+| `messaging.consumer_id`          | `string` | `{messaging.kafka.consumer_group} - {messaging.kafka.client_id}`両方が存在する場合。<br>`messaging.kafka.consumer_group`そうでない場合。                                                                                                                                                               |
+| `messaging.kafka.message_key`    | `string` |  Kafka のメッセージキーは、類似したメッセージをグループ化し、同じパーティションで処理されるようにするために使用されます。<br>これらは `messaging.message_id` とは異なり、一意ではありません。                                                                                                            |
+| `messaging.kafka.consumer_group` | `string` |  メッセージを処理している Kafka コンシューマーグループの名前。コンシューマーにのみ適用され、プロデューサーには適用されません。
+| `messaging.kafka.client_id`      | `string` |  メッセージを処理しているコンシューマーまたはプロデューサーのクライアント ID。                                              |
+| `messaging.kafka.partition`      | `string` |  メッセージが送信されるパーティション。                                                                                 |
+| `messaging.kafka.tombstone`      | `string` |  メッセージがトゥームストーンである場合に true となるブール値。                                                             |
+| `messaging.kafka.client_id`      | `string` |  メッセージを処理しているコンシューマーまたはプロデューサーのクライアント ID。                                              |
 
-## 特殊な使用例
+## 特別なユースケース{#special-use-cases}
 
 {{< tabs >}}
 
 {{% tab "Java" %}}
 
-Kafka の設定については、[Java の tracer ドキュメント][7] を参照してください。
+Kafka の設定については、[Java のトレーサードキュメント][7]を参照します。
 
 [7]: /ja/tracing/trace_collection/compatibility/java/#networking-framework-compatibility
 
@@ -86,11 +93,11 @@ Kafka の設定については、[Java の tracer ドキュメント][7] を参�
 
 {{% tab ".NET" %}}
 
-[Kafka .NET Client ドキュメント][9] によると、典型的な Kafka コンシューマー アプリケーションは Consume ループを中心とし、Consume メソッドを繰り返し呼び出してレコードを 1 つずつ取得します。`Consume` メソッドはシステムからメッセージをポーリングします。したがってデフォルトでは、コンシューマー スパンはメッセージが返されたときに作成され、次のメッセージを消費する前に終了します。スパンの長さは、あるメッセージを消費してから次のメッセージを消費するまでの処理時間を表します。
+[Kafka .NET クライアントドキュメント][9]によると、一般的な Kafka コンシューマーアプリケーションは、Consume メソッドを繰り返し呼び出してレコードを 1 つずつ取得するコンシュームループを中心に構成されています。`Consume` メソッドは、システムをポーリングしてメッセージを取得します。したがって、デフォルトでは、コンシューマースパンはメッセージが返されたときに作成され、次のメッセージを消費する前に閉じられます。その場合、スパンの継続時間は、あるメッセージの消費から次のメッセージの消費までの処理時間を表します。
 
-メッセージを完全に処理し終わる前に次のメッセージを消費する場合、または複数のメッセージを一度に消費する場合、あるいは複数のメッセージを一度に消費する場合、消費するアプリケーションで `DD_TRACE_KAFKA_CREATE_CONSUMER_SCOPE_ENABLED` を `false` に設定することができます。この設定が `false` の場合、コンシューマースパンが作成され、すぐに閉じられます。トレースする子スパンがある場合は、[.NET カスタムインストルメンテーションのヘッダー抽出と挿入のドキュメント][10]に従って、トレースコンテキストを抽出してください。
+次のメッセージを消費する前にメッセージの処理が完了しない場合、または複数のメッセージを一度に消費する場合は、コンシューマーアプリケーションで `DD_TRACE_KAFKA_CREATE_CONSUMER_SCOPE_ENABLED` を `false` に設定できます。この設定が `false` の場合、コンシューマースパンは作成されてすぐに閉じられます。トレースする子スパンがある場合は、[.NET カスタムインスツルメンテーションのヘッダー抽出および注入に関するドキュメント][10]に従ってトレースコンテキストを抽出します。
 
-.NET トレーサーは [v1.27.0][11] から Confluent.Kafka をトレースできるようになりました。トレース コンテキスト伝搬 API は [v2.7.0][12] から利用可能です。
+.NET トレーサーは、[v1.27.0][11]以降、Confluent.Kafka のトレースに対応しています。トレースコンテキスト伝播 API は、[v2.7.0][12]以降で利用可能です。
 
 [9]: https://docs.confluent.io/kafka-clients/dotnet/current/overview.html#the-consume-loop
 [10]: /ja/tracing/trace_collection/custom_instrumentation/dotnet/#headers-extraction-and-injection
@@ -101,7 +108,7 @@ Kafka の設定については、[Java の tracer ドキュメント][7] を参�
 
 {{% tab "Ruby" %}}
 
-Kafka インテグレーションでは、`ruby-kafka` gem のトレーシング機能を提供しています。[Ruby のトレーサー ドキュメント][8] に従って有効化してください。
+Kafkaインテグレーションは、`ruby-kafka` gemのトレースを提供します。有効にするには、[Ruby のトレーサードキュメント][8]に従います。
 
 [8]: /ja/tracing/trace_collection/dd_libraries/ruby/#kafka
 
@@ -109,11 +116,11 @@ Kafka インテグレーションでは、`ruby-kafka` gem のトレーシング
 
 {{< /tabs >}}
 
-### Kafka のトレースを無効にする
+### Kafka のトレースの無効化 {#disable-tracing-for-kafka}
 
-アプリケーションで Kafka トレーシングを無効にする場合は、該当する [言語固有の構成][6] を設定してください。
+アプリケーションで Kafka のトレースを無効にするには、適切な[言語固有の設定][6]を行います。
 
-## 参考資料
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

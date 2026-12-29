@@ -1,81 +1,81 @@
 ---
+description: 強化された Lambda メトリクス、トレース、ログを使用してサーバーレスアプリケーションを監視し、パフォーマンスやエラーのトラブルシューティングを行います。
 further_reading:
-- link: /agent/basic_agent_usage/
+- link: agent/
   tag: ドキュメント
-  text: 基本的な Agent の利用方法
+  text: Datadog Agent
 - link: https://dtdg.co/fe
-  tag: Foundation Enablement
-  text: サーバーレスモニタリングについて詳しく知ることができるインタラクティブなセッションに参加できます
-title: AWS Lambda サーバーレスモニタリングの概要
+  tag: 基盤の有効化
+  text: サーバーレスモニタリングの詳細を学ぶインタラクティブなセッション
+title: AWS Lambda サーバーレスモニタリングの開始方法
 ---
+## 概要 {#overview}
 
-## 概要
+_サーバーレス_とは、開発者がインフラストラクチャを自ら管理するのではなく、クラウドプロバイダーを使用してアプリケーションやサービスを構築および実行するモデルです。Datadog [Serverless Monitoring][1] は、サーバーレスインフラストラクチャからメトリクス、ログ、トレースを収集し、アプリケーションの健全性とパフォーマンスを監視できるようにします。
 
-サーバーレスとは、開発者が自分でインフラストラクチャーを管理するのではなく、クラウドプロバイダーを使ってアプリケーションやサービスを構築し、実行するモデルです。Datadog [サーバーレスモニタリング][1]は、サーバーレスインフラクチャーからメトリクス、ログ、トレースを収集し、アプリケーションの健全性とパフォーマンスを監視することを可能にします。
+このガイドでは、使い慣れたプログラミング言語と Infrastructure as Code (IaC) ツールを使用して起動できる、サーバーレスの [サンプルアプリ][2] を使用します。このアプリには、Serverless Monitoring が事前設定されています。このガイドに従って、サンプルアプリの問題をトラブルシューティングする方法と、Serverless Monitoring によってどのような可視性が得られるかを確認します。
 
-このガイドでは、サーバーレスの[サンプルアプリ][2]を使用します。このサンプルアプリは、使い慣れたプログラミング言語と IaC (Infrastructure as Code) ツールを使って起動できます。アプリにはあらかじめ Serverless Monitoring が設定されているため、このガイドに沿ってサンプルアプリの問題をトラブルシューティングする方法や、Serverless Monitoring が提供する可視性の種類を確認してください。
+### サンプルアプリのデプロイ {#deploy-the-sample-app}
 
-### サンプルアプリをデプロイする
+1. [サンプルアプリ][3] リポジトリをローカルマシンにクローンします。
+2. 任意のランタイムと IaC ツールを選択し、リンク先にあるそれぞれのデプロイ手順に従います。
+3. [Datadog API キー][4] と [Datadog サイト][5] を確認します ({{< region-param key="dd_site" code="true" >}}).次のステップでこれらが必要になります。
+4. ランタイムと IaC ツールに固有の手順に従って、サンプルアプリケーションをデプロイします。
+5. デプロイが完了したら、リポジトリのルートにある Postman コレクションを使用するか、[負荷テスト][6] を実行します。
 
-1. [サンプルアプリ][3]のリポジトリをローカルマシンに複製します。
-2. 任意のランタイムおよび IaC ツールを選択し、該当するデプロイ手順のリンクを参照します。
-3. [Datadog API キー][4]と [Datadog サイト][5] ({{< region-param key="dd_site" code="true" >}}) を確認し、次の手順で使用します。
-4. 選択したランタイムと IaC の手順に従い、サンプルアプリケーションをデプロイします。
-5. デプロイが完了したら、リポジトリのルートにある Postman コレクションを使用するか、[負荷テスト][6]を実行します。
+[Serverless View でサンプルアプリの関数を確認][7] できます。
 
-[Serverless View でサンプルアプリの関数を確認できます][7]。
+{{< img src="getting_started/serverless/serverless_view_2024_2.png" alt="Serverless Monitoring: Serverless View (エクスプローラーページ)" style="width:80%;">}}
 
-{{< img src="getting_started/serverless/serverless_view_2024_2.png" alt="サーバーレスモニタリング: サーバーレスビュー (エクスプローラーページ) " style="width:80%;">}}
+## Serverless View {#serverless-view}
 
-## サーバーレスビュー
+Serverless View には、AWS 環境内のすべてのサーバーレスリソースからのテレメトリが表示されます。このページは、アプリケーションの監視、デバッグ、最適化を開始する際の起点として利用できます。
 
-サーバーレスビューは、AWS 環境内のすべてのサーバーレスリソースからのテレメトリーを表示します。このページは、アプリケーションの監視、デバッグ、最適化のための出発点として使用できます。
+Serverless View は、リソースを `SERVICE_NAME` ごとにグループ化します。関数を少なくとも 1 回呼び出していれば、個々のバックエンドサービスごとに個別のサービスグループが表示されます。
 
-サーバーレスビューでは、リソースは `SERVICE_NAME` ごとにグループ化されます。関数を少なくとも一度呼び出していれば、それぞれのバックエンドサービスが別々のサービスグループとして表示されます。
+{{< img src="getting_started/serverless/functions_view_2.png" alt="2 つの関数のクローズアップ" style="width:80%;">}}
 
-{{< img src="getting_started/serverless/functions_view_2.png" alt="2 つの関数をクローズアップした画像" style="width:80%;">}}
+### Serverless Insights {#serverless-insights}
+Serverless View では、一番右の列の見出しは {{< ui >}}Insights{{< /ui >}} です。Datadog は、[エラー率の高さ][8] や [実行時間の長さ][9] など、サーバーレスアプリケーションにおける潜在的な問題を自動的に強調表示し、これらの問題は {{< ui >}}Insights{{< /ui >}} 列に表示されます。
 
-### サーバーレスインサイト
-サーバーレスビューの最も右側の列は **Insights** と呼ばれ、[高いエラー率][8]や[高い処理時間][9]など、サーバーレスアプリケーションの潜在的な問題を Datadog が自動的にハイライトして表示します。
+サーバーレスサンプルアプリケーションについて、Datadog はおそらく [コールドスタート][10] を検出しています。コールドスタートは、サーバーレスアプリケーションへのトラフィックが急増したときに発生します。これは、関数が以前は比較的一定数のリクエストを受けていたのに突然増加し始めた場合や、今回のように、関数が以前は非アクティブで初めて呼び出された場合に発生する可能性があります。
 
-サーバーレスのサンプルアプリケーションでは、[コールドスタート][10]が検出されている可能性があります。コールドスタートは、サーバーレスアプリケーションが突然の大量トラフィックを受け取った場合などに発生します。これは、以前はリクエスト数が比較的一定だった関数が急に多くのリクエストを受け取った場合や、このように関数が非アクティブの状態から初めて呼び出された場合などに起こります。
+## エラーの調査 {#investigate-errors}
 
-## エラーを調査する
+サンプルアプリケーションは定期的にエラーを生成し、応答が遅くなっています。これが原因で、製品価格設定サービスで Lambda のタイムアウトが発生します。
 
-サンプルアプリケーションは定期的にエラーを発生させ、応答が遅くなるように設計されています。その結果、product pricing service (製品価格サービス) で Lambda タイムアウトが発生します。
+{{< img src="getting_started/serverless/dd_serverless_view_error_2.png" alt="2 つの関数のクローズアップ" style="width:80%;">}}
 
-{{< img src="getting_started/serverless/dd_serverless_view_error_2.png" alt="2 つの関数をクローズアップした画像" style="width:80%;">}}
+`product-pricing-service` の下にある両方のサービスにエラーがあることに注目してください。上部にある {{< ui >}}Issues & Insights{{< /ui >}} セクションでも、いずれかのサービスでタイムアウトの問題が発生していることが確認できます。
 
-`product-pricing-service` 下の 2 つのサービスでエラーが起こっていることに注目してください。サーバーレスビュー上部の Issues & Insights セクションでも、タイムアウトが発生しているサービスがあることが示されています。
+{{< img src="getting_started/serverless/insights_and_issues.png" alt="Serverless View におけるインサイトと問題の表示" style="width:80%;">}}
 
-{{< img src="getting_started/serverless/insights_and_issues.png" alt="サーバーレスビューでのインサイトと問題の表示" style="width:80%;">}}
+## 関数の詳細 {#function-details}
+関数をクリックすると、呼び出しや最近のデプロイに関する詳細を確認できます。
 
-## 関数の詳細
-関数をクリックすると、呼び出しや最近のデプロイメントに関する詳細が表示されます。
+{{< img src="getting_started/serverless/details_error_2.png" alt="2 つの関数のクローズアップ" style="width:80%;">}}
 
-{{< img src="getting_started/serverless/details_error_2.png" alt="2 つの関数をクローズアップした画像" style="width:80%;">}}
+上記のように、詳細ビューには 3 つのグラフが含まれています。これらは利用可能な任意のメトリクスを表示するように設定できますが、デフォルトでは、呼び出し、エラー、実行時間という 3 つの [拡張 Lambda メトリクス][11] が表示されます。
 
-詳細ビューには 3 つのグラフが含まれ、利用可能な任意のメトリクスを設定できます。デフォルトでは 3 つの[拡張 Lambda メトリクス][11] (invocations、errors、duration) が表示されます。
-
-Datadog は、拡張 Lambda メトリクスを低レイテンシーかつ数秒単位の粒度で収集し、コールドスタートやカスタムタグに関する詳細なメタデータを付与した状態で提供します。デフォルトの[拡張 Lambda メトリクスダッシュボード][12]もあわせてご確認ください。
+Datadog は、低レイテンシ、数秒単位の粒度、コールドスタートやカスタムタグの詳細なメタデータを備えた拡張 Lambda メトリクスをすぐに生成します。デフォルトの [拡張 Lambda メトリクスダッシュボード][12] を表示することもできます。
 
 
-### Invocations
-**Invocations** タブには、関数の最新の呼び出しが表示されます。
+### 呼び出し {#invocations}
+{{< ui >}}Invocations{{< /ui >}} タブには、関数の最新の呼び出しが表示されます。
 
-各呼び出しは、トレースと関連付けられています。**Open Trace** をクリックすると、各呼び出しのトレースが表示されます。
+各呼び出しはトレースに関連付けられています。{{< ui >}}Open Trace{{< /ui >}} をクリックすると、各呼び出しのトレースが表示されます。
 
-{{< img src="getting_started/serverless/dd_flame_graph_2.png" alt="2 つの関数をクローズアップした画像" style="width:80%;">}}
+{{< img src="getting_started/serverless/dd_flame_graph_2.png" alt="2 つの関数のクローズアップ" style="width:80%;">}}
 
-**Flame Graph** タブでは、呼び出しの期間中にどのサービスが全体の実行時間のうち最大の割合を占めていたかなどが正確に分かります。Flame Graph では、API Gateway を経由して `create-product-function` に至るリクエストの流れを可視化します。
+{{< ui >}}Flame Chart{{< /ui >}} タブには、実行時間全体に占める割合が最も高かったサービスなど、この呼び出しの実行中に何が起きたかが正確に表示されます。フレームチャートには、APIGateway から `create-product-function` を経由するリクエストの流れが表示されます。
 
-ズームアウトすると、下流のすべてのサービスを含むエンドツーエンドのトレース全体を確認できます。
+ズームアウトすると、すべてのダウンストリームサービスを通じたエンドツーエンドのトレース全体も確認できます。
 
-{{< img src="getting_started/serverless/trace_map_2.png" alt="2 つの関数をクローズアップした画像" style="width:80%;">}}
+{{< img src="getting_started/serverless/trace_map_2.png" alt="2 つの関数のクローズアップ" style="width:80%;">}}
 
-**Trace Map** タブでは、サービスの流れや相互の接続を視覚化することができます。
+{{< ui >}}Trace Map{{< /ui >}} タブは、サービスのフローとそれらがどのように相互接続されているかを可視化します。
 
-エラーを含むトレースを表示している場合、詳細ビューの下部にエラーの内容が表示されます。
+エラーを含むトレースを表示している場合、詳細トレースビューの下半分にエラーの詳細が表示されます: 
 
 ```
 Error: Failure generating prices
@@ -84,15 +84,15 @@ Error: Failure generating prices
   at handler (/var/task/index.js:95854:34)
 ```
 
-その下で、Lambda のリクエストとレスポンスのペイロードを調べることもできます。Datadog は、Lambda の起動ごとにイベントペイロードを収集します。
+その下で、Lambda のリクエストおよびレスポンスのペイロードを確認することもできます。Datadog は、すべての Lambda 呼び出しのイベントペイロードを収集します。
 
-### ログ
+### ログ {#logs}
 
-サーバーレスのサンプルアプリは、デフォルトでログが有効になっています。各関数のログは、その **Logs** タブで見ることができます。
+サーバーレスサンプルアプリでは、デフォルトでログが有効になっています。各関数のログは、その {{< ui >}}Logs{{< /ui >}} タブで確認できます。
 
-{{< img src="getting_started/serverless/dd_logs_view_2.png" alt="2 つの関数をクローズアップした画像" style="width:80%;">}}
+{{< img src="getting_started/serverless/dd_logs_view_2.png" alt="2 つの関数のクローズアップ" style="width:80%;">}}
 
-これらのログは、エラーのみを表示するようにフィルタリングしたり、[Log Explorer][13] で閲覧したりできます。
+これらのログをフィルタリングしてエラーのみを表示したり、[Log Explorer][13] で表示したりできます。
 
 
 [1]: /ja/serverless
