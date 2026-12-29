@@ -689,7 +689,10 @@ components:
       schema:
         type: string
     CommitmentsCommitmentType:
-      description: Type of commitment to query. ri for Reserved Instances, sp for Savings Plans. Defaults to ri.
+      description: |-
+        Type of commitment to query: `ri` for Reserved Instances, `sp` for Savings Plans, `ppp` for Azure pre-purchase
+        plans (commitments list only, when enabled for your organization), or `flex-cud` for GCP Flex committed use
+        discounts. Defaults to `flex-cud` for `gcp`, and to `ri` otherwise.
       in: query
       name: commitmentType
       required: false
@@ -712,13 +715,25 @@ components:
       schema:
         type: string
     CommitmentsProduct:
-      description: Cloud product identifier (for example, ec2, rds, virtualmachines).
+      description: |-
+        Cloud product identifier (for example, `ec2`, `rds`, `virtualmachines`). Required for `aws`, and for `azure`
+        when `productScope` is `single`, except when `commitmentType` is `ppp`. Omit it for `gcp`.
       example: ec2
       in: query
       name: product
-      required: true
+      required: false
       schema:
         type: string
+    CommitmentsProductScope:
+      description: |-
+        Whether an Azure request covers a single product or all products. When set to `all`, `product` is ignored.
+        Defaults to `single`.
+      example: all
+      in: query
+      name: productScope
+      required: false
+      schema:
+        $ref: "#/components/schemas/CommitmentsProductScope"
     CommitmentsProvider:
       description: Cloud provider for commitment programs (aws, azure, or gcp).
       example: aws
@@ -31057,6 +31072,7 @@ components:
         - savings_plan_type
       type: object
     CommitmentsAzureComputeSPCommitment:
+      additionalProperties: false
       description: Azure Compute Savings Plan commitment details.
       properties:
         benefit_name:
@@ -31086,6 +31102,8 @@ components:
           description: The start date of the commitment.
           example: "2023-01-01T00:00:00Z"
           type: string
+        status:
+          $ref: "#/components/schemas/CommitmentsAzureSPStatus"
         term_length_months:
           description: The commitment term in whole months. Omitted when the term is unknown.
           example: 12
@@ -31099,7 +31117,143 @@ components:
       required:
         - benefit_name
         - commitment_id
+        - status
       type: object
+    CommitmentsAzurePrePurchasePlanCommitment:
+      description: Azure pre-purchase plan details. Costs are in the unit given by `meta.cost_unit`.
+      properties:
+        commitment_id:
+          description: The product order ID of the plan.
+          example: 11111111-2222-3333-4444-555555555555
+          type: string
+        cost:
+          description: |-
+            The purchase cost of the plan. `null` when unknown.
+          example: 100000
+          format: double
+          nullable: true
+          type: number
+        discount:
+          description: |-
+            The discount on the list value of the purchased units, from 0 to 100. `null` when it cannot be derived.
+          example: 10
+          format: double
+          nullable: true
+          type: number
+        expiration_date:
+          description: The last day of the plan. Omitted when unknown.
+          example: "2026-12-31T00:00:00Z"
+          type: string
+        name:
+          description: The display name of the plan.
+          example: my-databricks-plan
+          type: string
+        purchased_units:
+          description: |-
+            The number of units purchased. `null` when unknown.
+          example: 110000
+          format: double
+          nullable: true
+          type: number
+        realized_savings_in_period:
+          description: |-
+            The savings realized during the requested time range. `null` when unknown.
+          example: 1200
+          format: double
+          nullable: true
+          type: number
+        remaining:
+          description: |-
+            The cost left to use at the end of the requested time range. `null` when unknown.
+          example: 60000
+          format: double
+          nullable: true
+          type: number
+        remaining_percent:
+          description: |-
+            The percentage of the cost left to use, from 0 to 100. `null` when unknown.
+          example: 60
+          format: double
+          nullable: true
+          type: number
+        start_date:
+          description: The start date of the plan. Omitted when unknown.
+          example: "2026-01-01T00:00:00Z"
+          type: string
+        status:
+          $ref: "#/components/schemas/CommitmentsAzurePrePurchasePlanStatus"
+        term_length_months:
+          description: The plan term in whole months. Omitted when the term is unknown.
+          example: 12
+          format: int64
+          type: integer
+        type:
+          description: The Azure meter category of the plan.
+          example: Azure Databricks
+          type: string
+        unit_label:
+          description: The label of the purchased units. `null` when unknown.
+          example: DBCUs
+          nullable: true
+          type: string
+        used:
+          description: |-
+            The cost used from the purchase to the end of the requested time range. `null` when unknown.
+          example: 40000
+          format: double
+          nullable: true
+          type: number
+        used_in_period:
+          description: |-
+            The cost used during the requested time range. `null` when unknown.
+          example: 12000
+          format: double
+          nullable: true
+          type: number
+        wasted:
+          description: |-
+            The cost an expired plan left unused. `0` for an active plan, and `null` when unknown.
+          example: 0
+          format: double
+          nullable: true
+          type: number
+      required:
+        - commitment_id
+        - cost
+        - discount
+        - name
+        - purchased_units
+        - realized_savings_in_period
+        - remaining
+        - remaining_percent
+        - status
+        - type
+        - unit_label
+        - used
+        - used_in_period
+        - wasted
+      type: object
+    CommitmentsAzurePrePurchasePlanStatus:
+      description: Status of an Azure pre-purchase plan. `null` when the expiration date is unknown.
+      enum:
+        - active
+        - expired
+      example: active
+      nullable: true
+      type: string
+      x-enum-varnames:
+        - ACTIVE
+        - EXPIRED
+    CommitmentsAzureSPStatus:
+      description: Status of an Azure Savings Plan.
+      enum:
+        - active
+        - expired
+      example: active
+      type: string
+      x-enum-varnames:
+        - ACTIVE
+        - EXPIRED
     CommitmentsAzureVMRICommitment:
       description: Azure Virtual Machine Reserved Instance commitment details.
       properties:
@@ -31168,15 +31322,21 @@ components:
         - EXPIRED
         - CANCELLED
     CommitmentsCommitmentType:
-      description: Type of commitment. ri for Reserved Instances, sp for Savings Plans.
+      description: |-
+        Type of commitment: `ri` for Reserved Instances, `sp` for Savings Plans, `ppp` for Azure pre-purchase plans,
+        or `flex-cud` for GCP Flex committed use discounts.
       enum:
         - ri
         - sp
+        - ppp
+        - flex-cud
       example: ri
       type: string
       x-enum-varnames:
         - RESERVED_INSTANCES
         - SAVINGS_PLANS
+        - PRE_PURCHASE_PLANS
+        - FLEX_CUD
     CommitmentsCoverageScalarResponse:
       description: Response containing scalar coverage metrics for cloud commitment programs.
       properties:
@@ -31276,6 +31436,89 @@ components:
       type: string
       x-enum-varnames:
         - COVERAGE_TIMESERIES_RESPONSE
+    CommitmentsGcpFlexCUDCommitment:
+      additionalProperties: false
+      description: GCP Flex committed use discount details.
+      properties:
+        commitment_id:
+          description: The unique identifier of the commitment.
+          example: subscriptions/1b2c3d4e-0000-1111-2222-333344445555
+          type: string
+        committed_spend_per_hour:
+          description: The hourly committed spend for the commitment. Omitted when the metadata export is unavailable.
+          example: 1.25
+          format: double
+          type: number
+        description:
+          description: The SKU description of the commitment. Omitted when the metadata export is unavailable.
+          example: Compute Flexible Committed Use Discounts - 3 Year
+          type: string
+        expiration_date:
+          description: The expiration date of the commitment. Omitted when unknown.
+          example: "2029-01-01T00:00:00Z"
+          type: string
+        start_date:
+          description: The start date of the commitment. Omitted when unknown.
+          example: "2026-01-01T00:00:00Z"
+          type: string
+        term_length_months:
+          description: The commitment term in whole months. Omitted when the term is unknown.
+          example: 36
+          format: int64
+          type: integer
+        utilization:
+          description: The utilization percentage of the commitment, from 0 to 100.
+          example: 87.5
+          format: double
+          type: number
+      required:
+        - commitment_id
+      type: object
+    CommitmentsGcpMetadataExportErrorCodes:
+      description: Error codes reported for the metadata export. Omitted when there are none.
+      items:
+        description: A metadata export error code.
+        example: 7
+        format: int32
+        maximum: 2147483647
+        type: integer
+      type: array
+    CommitmentsGcpMetadataExportState:
+      description: State of the committed use discount metadata export of a GCP billing account.
+      enum:
+        - missing
+        - opted_out
+        - pending
+        - ok
+        - error
+      example: ok
+      type: string
+      x-enum-varnames:
+        - MISSING
+        - OPTED_OUT
+        - PENDING
+        - OK
+        - ERROR
+    CommitmentsGcpMetadataExportStatus:
+      description: Health of the committed use discount metadata export of a GCP billing account.
+      properties:
+        billing_account_id:
+          description: The GCP billing account ID.
+          example: 01ABCD-234567-89EFGH
+          type: string
+        error_codes:
+          $ref: "#/components/schemas/CommitmentsGcpMetadataExportErrorCodes"
+        status:
+          $ref: "#/components/schemas/CommitmentsGcpMetadataExportState"
+      required:
+        - billing_account_id
+        - status
+      type: object
+    CommitmentsGcpMetadataExports:
+      description: Metadata export health of each GCP billing account tied to the returned commitments.
+      items:
+        $ref: "#/components/schemas/CommitmentsGcpMetadataExportStatus"
+      type: array
     CommitmentsListItem:
       description: A commitment item, which varies based on the provider, product, and commitment type.
       oneOf:
@@ -31285,6 +31528,8 @@ components:
         - $ref: "#/components/schemas/CommitmentsAwsSPCommitment"
         - $ref: "#/components/schemas/CommitmentsAzureVMRICommitment"
         - $ref: "#/components/schemas/CommitmentsAzureComputeSPCommitment"
+        - $ref: "#/components/schemas/CommitmentsAzurePrePurchasePlanCommitment"
+        - $ref: "#/components/schemas/CommitmentsGcpFlexCUDCommitment"
     CommitmentsListItems:
       description: Array of commitment items.
       example:
@@ -31302,6 +31547,10 @@ components:
       properties:
         committed_spend_unit:
           $ref: "#/components/schemas/CommitmentsUnit"
+        cost_unit:
+          $ref: "#/components/schemas/CommitmentsUnit"
+        metadata_exports:
+          $ref: "#/components/schemas/CommitmentsGcpMetadataExports"
         unused_cost_unavailable:
           description: |-
             Whether Azure cost data lacks the unused cost of some commitments, for example when an export is
@@ -31391,6 +31640,17 @@ components:
         - id
         - type
       type: object
+    CommitmentsProductScope:
+      default: single
+      description: Whether an Azure request covers a single product or all products.
+      enum:
+        - single
+        - all
+      example: all
+      type: string
+      x-enum-varnames:
+        - SINGLE
+        - ALL
     CommitmentsProvider:
       description: Cloud provider for commitment programs.
       enum:
@@ -203550,11 +203810,12 @@ paths:
           - cloud_cost_management_read
   /api/v2/cost/commitments/commitment-list:
     get:
-      description: Get a list of individual cloud commitments (Reserved Instances or Savings Plans) with their utilization details. The response schema varies based on the provider, product, and commitment type.
+      description: Get a list of individual cloud commitments (Reserved Instances, Savings Plans, Azure pre-purchase plans, or GCP Flex committed use discounts) with their utilization details. The response schema varies based on the provider, product, and commitment type.
       operationId: GetCommitmentsCommitmentList
       parameters:
         - $ref: "#/components/parameters/CommitmentsProvider"
         - $ref: "#/components/parameters/CommitmentsProduct"
+        - $ref: "#/components/parameters/CommitmentsProductScope"
         - $ref: "#/components/parameters/CommitmentsStart"
         - $ref: "#/components/parameters/CommitmentsEnd"
         - $ref: "#/components/parameters/CommitmentsFilterBy"
@@ -203618,6 +203879,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/CommitmentsProvider"
         - $ref: "#/components/parameters/CommitmentsProduct"
+        - $ref: "#/components/parameters/CommitmentsProductScope"
         - $ref: "#/components/parameters/CommitmentsStart"
         - $ref: "#/components/parameters/CommitmentsEnd"
         - $ref: "#/components/parameters/CommitmentsFilterBy"
@@ -203683,6 +203945,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/CommitmentsProvider"
         - $ref: "#/components/parameters/CommitmentsProduct"
+        - $ref: "#/components/parameters/CommitmentsProductScope"
         - $ref: "#/components/parameters/CommitmentsStart"
         - $ref: "#/components/parameters/CommitmentsEnd"
         - $ref: "#/components/parameters/CommitmentsFilterBy"
@@ -203767,6 +204030,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/CommitmentsProvider"
         - $ref: "#/components/parameters/CommitmentsProduct"
+        - $ref: "#/components/parameters/CommitmentsProductScope"
         - $ref: "#/components/parameters/CommitmentsStart"
         - $ref: "#/components/parameters/CommitmentsEnd"
         - $ref: "#/components/parameters/CommitmentsFilterBy"
@@ -203845,6 +204109,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/CommitmentsProvider"
         - $ref: "#/components/parameters/CommitmentsProduct"
+        - $ref: "#/components/parameters/CommitmentsProductScope"
         - $ref: "#/components/parameters/CommitmentsStart"
         - $ref: "#/components/parameters/CommitmentsEnd"
         - $ref: "#/components/parameters/CommitmentsFilterBy"
@@ -203918,6 +204183,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/CommitmentsProvider"
         - $ref: "#/components/parameters/CommitmentsProduct"
+        - $ref: "#/components/parameters/CommitmentsProductScope"
         - $ref: "#/components/parameters/CommitmentsStart"
         - $ref: "#/components/parameters/CommitmentsEnd"
         - $ref: "#/components/parameters/CommitmentsFilterBy"
@@ -204005,6 +204271,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/CommitmentsProvider"
         - $ref: "#/components/parameters/CommitmentsProduct"
+        - $ref: "#/components/parameters/CommitmentsProductScope"
         - $ref: "#/components/parameters/CommitmentsStart"
         - $ref: "#/components/parameters/CommitmentsEnd"
         - $ref: "#/components/parameters/CommitmentsFilterBy"
@@ -204073,6 +204340,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/CommitmentsProvider"
         - $ref: "#/components/parameters/CommitmentsProduct"
+        - $ref: "#/components/parameters/CommitmentsProductScope"
         - $ref: "#/components/parameters/CommitmentsStart"
         - $ref: "#/components/parameters/CommitmentsEnd"
         - $ref: "#/components/parameters/CommitmentsFilterBy"
