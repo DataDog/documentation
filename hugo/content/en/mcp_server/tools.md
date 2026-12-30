@@ -2928,7 +2928,7 @@ Deletes a folder without deleting its notebooks or subfolders. Unlike the defaul
 
 ## Published Analysis
 
-Tools for searching and reading [published analyses][157]: notebook analyses shared as datasets across your organization. These tools use the `published-analysis` toolset.
+Tools for searching and reading [published analyses][157]: analyses shared as datasets across your organization. These tools use the `published-analysis` toolset.
 
 Published analyses are readable across your organization. Results are computed with the caller's identity, so access controls on the underlying data still apply. Search returns metadata only and never the analysis definition.
 
