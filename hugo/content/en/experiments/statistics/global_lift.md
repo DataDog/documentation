@@ -6,6 +6,9 @@ aliases:
   - /experiments/global_lift
   - /experiments/global_lift/
 further_reading:
+- link: "/experiments/concepts/global_metric_aggregation/"
+  tag: "Documentation"
+  text: "Global Metric Aggregation for Global Lift"
 - link: "/experiments/reading_results/"
   tag: "Documentation"
   text: "Reading Experiment Results"

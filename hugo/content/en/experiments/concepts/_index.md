@@ -13,5 +13,6 @@ These pages cover foundational Experiments concepts: subject randomization, anal
     {{< nextlink href="/experiments/concepts/identity_resolution" >}}Identity Resolution: Connect experiment exposures and metrics recorded under different identifiers{{< /nextlink >}}
     {{< nextlink href="/experiments/concepts/sql_template_variables" >}}SQL Template Variables: Reduce the data scanned by warehouse-native experiment pipelines{{< /nextlink >}}
     {{< nextlink href="/experiments/concepts/cumulative_impact" >}}Cumulative Impact: Aggregate the noise-adjusted effect of experiments run against a metric over time{{< /nextlink >}}
+    {{< nextlink href="/experiments/concepts/global_metric_aggregation" >}}Global Metric Aggregation: Learn how daily global metric totals power Coverage and Global Lift, including refresh modes and backfills{{< /nextlink >}}
     {{< nextlink href="/experiments/holdouts" >}}Experiment Holdouts: Measure the combined effect of released changes{{< /nextlink >}}
 {{< /whatsnext >}}
