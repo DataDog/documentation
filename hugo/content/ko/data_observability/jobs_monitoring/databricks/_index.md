@@ -5,8 +5,11 @@ description: 'OAuth 또는 개인 액세스 토큰 인증과 Datadog Agent 설�
   Observability: Jobs Monitoring을 활성화합니다.'
 further_reading:
 - link: /data_jobs
-  tag: 문서
+  tag: 설명서
   text: 'Data Observability: Jobs Monitoring'
+- link: /monitors/types/data_observability/
+  tag: 설명서
+  text: Data Observability 모니터
 - link: https://www.datadoghq.com/blog/databricks-serverless-jobs-datadog/
   tag: 블로그
   text: Databricks 서버리스 작업 모니터링으로 문제를 감지하고 비용 최적화하기
@@ -34,17 +37,17 @@ Databricks 작업 공간에 대해 1. [Datadog-Databricks 통합](#configure-the
 
 #### Databricks에서 서비스 주체 생성 및 구성 {#create-and-configure-the-service-principal-in-databricks}
 
-1. Microsoft Entra ID에서 관리하는 **서비스 프린시펄**을 Databricks에서 관리하는 **서비스 프린시펄** 대신 사용하려면, 먼저 Microsoft Entra ID에 애플리케이션을 등록하십시오([Microsoft Entra 설명서][22]).
-   1. [Microsoft Entra 관리 센터][23]에 최소 클라우드 애플리케이션 관리자 권한으로 로그인하십시오. 조직에 테넌트가 여러 개인 경우 **디렉터리 + 구독**을 사용하여 올바른 테넌트로 전환하십시오.
-   1. **Entra ID > 앱 등록**으로 이동한 다음 **새 등록**을 클릭하십시오.
-   1. 이름을 입력하고 **이 조직 디렉터리의 계정만(단일 테넌트)**을 선택한 다음 **등록**을 클릭하십시오.
-   1. 애플리케이션의 **개요** 페이지에서 **애플리케이션(클라이언트) ID** 및 **디렉터리(테넌트) ID**를 기록하십시오.
-   1. **인증서 및 비밀 > 클라이언트 비밀 > 새 클라이언트 비밀**을 클릭하십시오. 설명을 입력하고 만료 기간을 허용되는 최대 기간(730일)으로 설정한 다음 **추가**를 클릭하십시오. 생성된 비밀 값을 복사하십시오. 한 번만 표시됩니다.
+1. **Microsoft Entra ID 관리형** 서비스 주체를 **Databricks 관리형** 서비스 주체 대신 사용하려면 먼저 Microsoft Entra ID([Microsoft Entra 설명서][22])에 애플리케이션을 등록합니다.
+   1. [Microsoft Entra 관리 센터][23]에 최소 Cloud Application Administrator 권한으로 로그인합니다. 조직에 여러 테넌트가 있는 경우 **Directories + subscriptions**를 사용하여 올바른 테넌트로 전환합니다.
+   1. **Entra ID > App registrations**로 이동한 다음 **New registration**을 클릭합니다.
+   1. 이름을 입력하고 **Accounts in this organizational directory only (Single tenant)**를 선택한 다음 **Register**를 클릭합니다.
+   1. 애플리케이션의 **Overview** 페이지에서 **Application (client) ID** 및 **Directory (tenant) ID**를 기록해 둡니다.
+   1. **Certificates & secrets > Client secrets > New client secret**을 클릭합니다. 설명을 입력하고 만료 기간을 허용되는 최대치(730일)로 설정한 다음 **Add**를 클릭합니다. 생성된 시크릿 값을 복사합니다. 한 번만 표시됩니다.
 1. **Databricks 작업 공간 관리자** 권한으로 작업 공간 오른쪽 상단의 프로필을 클릭하여 {{< ui >}}Settings{{< /ui >}}로 이동합니다.
 1. {{< ui >}}Identity and access{{< /ui >}} 탭에서 {{< ui >}}Service principals{{< /ui >}} 옆의 {{< ui >}}Manage{{< /ui >}}를 클릭합니다.
 1. {{< ui >}}Add service principal{{< /ui >}}을 클릭한 다음 {{< ui >}}Add new{{< /ui >}}를 클릭합니다.
 
-   <div class="alert alert-warning">Azure Databricks의 경우 관리 유형으로 'Databricks managed'를 선택하세요. 위에서 Microsoft Entra ID 애플리케이션을 등록한 경우, 대신 "Microsoft Entra ID 관리"를 선택하고 기록해 둔 <strong>애플리케이션(클라이언트) ID</strong>를 붙여넣으십시오.</div>
+   <div class="alert alert-warning">Azure Databricks의 경우 관리 유형으로 'Databricks managed'를 선택하세요. 위에서 Microsoft Entra ID 애플리케이션을 등록한 경우 대신 Microsoft Entra ID managed를 선택하고 기록해 둔 <strong>Application (client) ID</strong>를 붙여넣습니다.</div>
 1. 이름을 입력하고 서비스 주체에 대해 다음 작업 공간 권한을 활성화합니다.
    - {{< ui >}}Workspace access{{< /ui >}}
    - {{< ui >}}Databricks SQL access{{< /ui >}}
@@ -53,8 +56,9 @@ Databricks 작업 공간에 대해 1. [Datadog-Databricks 통합](#configure-the
    <div class="alert alert-info"><strong>관리자 액세스</strong> 권한을 부여할 수 없는 경우, '고급 구성'의 <a href="#permissions">권한</a> 섹션에 설명된 대로 세분화된 액세스 권한을 대신 프로비저닝하세요.</div>
 1. **Add**를 클릭합니다.
 
-1. **Databricks 관리** 서비스 주체를 만든 경우 해당 이름을 클릭하십시오. {{< ui >}}Secrets{{< /ui >}} 탭에서 {{< ui >}}Generate secret{{< /ui >}}을 클릭합니다.
+1. **Databricks 관리형** 서비스 주체를 만든 경우 해당 이름을 클릭합니다. {{< ui >}}Secrets{{< /ui >}} 탭에서 {{< ui >}}Generate secret{{< /ui >}}을 클릭합니다.
    1. {{< ui >}}Lifetime (days){{< /ui >}} 값을 허용되는 최대값(730)으로 설정합니다.
+   1. {{< ui >}}Scope{{< /ui >}}를 `all-apis`로 설정합니다.
 
    1. {{< ui >}}Generate{{< /ui >}}를 클릭합니다.
 
@@ -62,7 +66,7 @@ Databricks 작업 공간에 대해 1. [Datadog-Databricks 통합](#configure-the
 
   {{< img src="data_jobs/databricks/client-id-secret.png" alt="Databricks에서는 새 OAuth 시크릿과 연결된 클라이언트 ID 및 시크릿을 표시하는 모달 창이 나타납니다." style="width:70%;" >}}
 
-   **Microsoft Entra ID 관리** 서비스 주체를 만든 경우 Microsoft Entra ID에서 생성한 클라이언트 ID와 비밀을 사용하십시오.
+   **Microsoft Entra ID 관리형** 서비스 주체를 만든 경우 Microsoft Entra ID에서 생성한 클라이언트 ID와 시크릿을 사용합니다.
 
 1. {{< ui >}}Permissions{{< /ui >}} 탭에서 {{< ui >}}Grant access{{< /ui >}}를 클릭합니다. 새 서비스 주체를 검색한 후 {{< ui >}}Manage{{< /ui >}} 권한을 부여하고 {{< ui >}}Save{{< /ui >}}를 클릭합니다.
 
@@ -72,8 +76,8 @@ Databricks 작업 공간에 대해 1. [Datadog-Databricks 통합](#configure-the
 1. {{< ui >}}Configure{{< /ui >}} 탭에서 {{< ui >}}Add Databricks Workspace{{< /ui >}}를 클릭합니다.
 1. 작업 공간 이름, Databricks 작업 공간 URL, 그리고 생성한 클라이언트 ID 및 시크릿을 입력합니다.
    {{< img src="data_jobs/databricks/connect-workspace-form-m2m.png" alt="Datadog-Databricks 통합 타일에는 Databricks 작업 공간이 표시됩니다. 이 작업 공간에는 이름, URL, 클라이언트 ID 및 클라이언트 시크릿이 포함됩니다." style="width:100%;" >}}
-1. **Microsoft Entra ID 관리** 서비스 주체를 만든 경우 **Microsoft Entra ID 관리 서비스 주체 사용** 확인란을 선택하고 이전에 기록해 둔 **디렉터리(테넌트) ID**를 입력하십시오.
-1. Datadog이 쿼리할 [Databricks SQL Warehouse][19]의 ID를 제공하세요. Datadog은 이 웨어하우스를 사용하여 Unity Catalog [시스템 테이블][20]을 읽습니다. 이 테이블은 Jobs Monitoring 및 [Cloud Cost Management][18], Serverless 작업 모니터링, SQL 웨어하우스 및 쿼리 모니터링, [Quality Monitoring][21]에서 Databricks 비용 가시성을 제공합니다.
+1. **Microsoft Entra ID 관리형** 서비스 주체를 만든 경우 **Use Microsoft Entra ID managed service principal** 확인란을 선택하고 이전에 기록해 둔 **Directory (tenant) ID**를 입력합니다.
+1. Datadog이 쿼리할 [Databricks SQL Warehouse][19]의 ID를 제공하세요. Datadog은 이 웨어하우스를 사용하여 Unity Catalog [시스템 표][20]를 읽습니다. 이 표는 Jobs Monitoring 및 [Cloud Cost Management][18]의 Databricks 비용 가시성, Serverless 작업 모니터링, SQL 웨어하우스 및 쿼리 모니터링, [Quality Monitoring][21]을 지원합니다.
    1. Databricks에서 {{< ui >}}SQL Warehouses{{< /ui >}}로 이동하여 Datadog이 사용할 웨어하우스를 선택합니다. Pro 또는 Serverless여야 합니다. Classic Warehouse는 지원되지 않습니다. 비용을 절감하려면 Auto Stop을 5~10분으로 구성한 전용 2XS 웨어하우스를 사용하세요.
    1. 웨어하우스의 개요 페이지에서 ID를 복사하여(웨어하우스 URL의 마지막 세그먼트이기도 함) 통합 타일에 입력합니다.
    1. 웨어하우스의 {{< ui >}}Permissions{{< /ui >}} 탭(오른쪽 상단)에서 서비스 주체에 `CAN USE`를 부여합니다.
@@ -86,7 +90,7 @@ Databricks 작업 공간에 대해 1. [Datadog-Databricks 통합](#configure-the
       ```
 
       <div class="alert alert-info">이 명령을 실행하는 사용자는 <code>MANAGE</code> 권한을 <code>CATALOG system</code>에서 보유해야 합니다.</div>
-   1. 서비스 주체를 `databricks_pii_access` 계정 수준 그룹에 추가합니다. 서버리스 작업 모니터링과 SQL 웨어하우스 및 쿼리 모니터링에는 이 멤버 자격이 필요합니다. Databricks는 그룹 외부의 주체에 대해 SQL 쿼리 텍스트를 마스킹하기 때문입니다. 전체 요구 사항은 [쿼리 텍스트 액세스](#query-text-access)를 참조하십시오.
+   1. 서비스 주체를 `databricks_pii_access` 계정 수준 그룹에 추가합니다. Databricks가 그룹 외부의 주체에 대해 SQL 쿼리 텍스트를 마스킹하므로 Serverless 작업 모니터링과 SQL 웨어하우스 및 쿼리 모니터링에는 이 그룹의 구성원 자격이 필요합니다. 전체 요구 사항은 [Query text access](#query-text-access)를 참조하세요.
 1. **Select products to set up integration** 섹션에서 Data Observability: Jobs Monitoring이 {{< ui >}}Enabled{{< /ui >}} 상태인지 확인합니다.
 1. {{< ui >}}Datadog Agent Setup{{< /ui >}} 섹션에서 다음 중 하나를 선택합니다.
     - [Datadog에서 관리(권장)](?tab=datadogmanagedglobalinitscriptrecommended#install-the-datadog-agent): Datadog이 작업 공간에 전역 초기화 스크립트를 설치하고 Agent를 관리합니다.
@@ -105,7 +109,7 @@ Databricks 작업 공간에 대해 1. [Datadog-Databricks 통합](#configure-the
 
 Databricks 작업 공간이 [Private Link Connectivity][25]를 사용하여 배포된 경우 Datadog은 Databricks API에 직접 액세스할 수 없습니다. 이 경우 사용자 환경에 배포된 [Private Action Runner][26]를 사용해야 합니다.
 
-전체 설정 방법은 [Private Link Connectivity (Preview)][15]를 참조하세요.
+전체 설정 방법은 [Private Link Connectivity][15]를 참조하세요.
 
 [15]: /ko/data_observability/jobs_monitoring/databricks/private_link
 [25]: https://docs.databricks.com/aws/en/security/network/front-end/front-end-private-connect
@@ -129,20 +133,20 @@ Databricks 작업 공간이 [Private Link Connectivity][25]를 사용하여 배�
 1. {{< ui >}}Configure{{< /ui >}} 탭에서 {{< ui >}}Add Databricks Workspace{{< /ui >}}를 클릭합니다.
 1. 작업 공간 이름, Databricks 작업 공간 URL 및 생성한 Databricks 토큰을 입력합니다.
    {{< img src="data_jobs/databricks/configure-workspace-form.png" alt="Datadog-Databricks 통합 타일에는 Databricks 작업 공간이 표시됩니다. 이 작업 공간에는 이름, URL 및 API 토큰이 포함됩니다." style="width:100%;" >}}
-1. Datadog이 쿼리할 [Databricks SQL Warehouse][19]의 ID를 제공하세요. Datadog은 이 웨어하우스를 사용하여 Unity Catalog [시스템 테이블][20]을 읽습니다. 이 테이블은 Jobs Monitoring 및 [Cloud Cost Management][18], Serverless 작업 모니터링, SQL 웨어하우스 및 쿼리 모니터링, [Quality Monitoring][21]에서 Databricks 비용 가시성을 제공합니다.
+1. Datadog이 쿼리할 [Databricks SQL Warehouse][19]의 ID를 제공하세요. Datadog은 이 웨어하우스를 사용하여 Unity Catalog [시스템 표][20]를 읽습니다. 이 표는 Jobs Monitoring 및 [Cloud Cost Management][18]의 Databricks 비용 가시성, Serverless 작업 모니터링, SQL 웨어하우스 및 쿼리 모니터링, [Quality Monitoring][21]을 지원합니다.
    1. Databricks에서 {{< ui >}}SQL Warehouses{{< /ui >}}로 이동하여 Datadog이 사용할 웨어하우스를 선택합니다. Pro 또는 Serverless여야 합니다. Classic Warehouse는 지원되지 않습니다. 비용을 절감하려면 Auto Stop을 5~10분으로 구성한 전용 2XS 웨어하우스를 사용하세요.
    1. 웨어하우스의 개요 페이지에서 ID를 복사하여(웨어하우스 URL의 마지막 세그먼트이기도 함) 통합 타일에 입력합니다.
    1. 웨어하우스의 {{< ui >}}Permissions{{< /ui >}} 탭(오른쪽 상단)에서 토큰의 주체에 `CAN USE`를 부여합니다.
-   1. 토큰의 주체에 Unity Catalog [시스템 테이블][20]에 대한 읽기 액세스 권한을 부여합니다. {{< ui >}}SQL Editor{{< /ui >}}에서 주체의 클라이언트 ID(표시 이름 아님)를 사용하여 다음 명령을 실행합니다.
+   1. 토큰의 주체에 Unity Catalog [시스템 테이블][20]에 대한 읽기 액세스 권한을 부여합니다. 토큰이 서비스 주체에 속하는 경우 `<PRINCIPAL>`을 애플리케이션(클라이언트) ID로 바꾸고, 토큰이 Databricks 사용자에 속하는 경우 사용자 주체 이름(일반적으로 이메일 주소)으로 바꿉니다. 그런 다음 {{< ui >}}SQL Editor{{< /ui >}}에서 다음 명령을 실행합니다.
 
       ```sql
-      GRANT USE CATALOG ON CATALOG system TO `<CLIENT-ID>`;
-      GRANT USE SCHEMA ON CATALOG system TO `<CLIENT-ID>`;
-      GRANT SELECT ON CATALOG system TO `<CLIENT-ID>`;
+      GRANT USE CATALOG ON CATALOG system TO `<PRINCIPAL>`;
+      GRANT USE SCHEMA ON CATALOG system TO `<PRINCIPAL>`;
+      GRANT SELECT ON CATALOG system TO `<PRINCIPAL>`;
       ```
 
-      <div class="alert alert-info">이 명령을 실행하는 사용자는 <code>MANAGE</code> 권한을 <code>CATALOG system</code>에서 보유해야 합니다.</div>
-   1. 토큰의 주체를 `databricks_pii_access` 계정 수준 그룹에 추가하십시오. 서버리스 작업 모니터링과 SQL 웨어하우스 및 쿼리 모니터링에는 이 멤버 자격이 필요합니다. Databricks는 그룹 외부의 주체에 대해 SQL 쿼리 텍스트를 마스킹하기 때문입니다. 전체 요구 사항은 [쿼리 텍스트 액세스](#query-text-access)를 참조하십시오.
+      <div class="alert alert-info">이 명령을 실행하는 사용자는 <code>MANAGE</code> 권한을 <code>CATALOG system</code>대신 사용합니다.</div>
+   1. 토큰의 주체를 `databricks_pii_access` 계정 수준 그룹에 추가합니다. Databricks가 그룹 외부의 주체에 대해 SQL 쿼리 텍스트를 마스킹하므로 Serverless 작업 모니터링과 SQL 웨어하우스 및 쿼리 모니터링에는 이 그룹의 구성원 자격이 필요합니다. 전체 요구 사항은 [Query text access](#query-text-access)를 참조하세요.
 1.  **Select products to set up integration** 섹션에서 Data Observability: Jobs Monitoring 제품이 **Enabled** 상태인지 확인합니다.
 1. {{< ui >}}Datadog Agent Setup{{< /ui >}} 섹션에서 다음 중 하나를 선택합니다.
     - [Datadog에서 관리(권장)](?tab=datadogmanagedglobalinitscriptrecommended#install-the-datadog-agent): Datadog이 작업 공간에 전역 초기화 스크립트를 설치하고 Agent를 관리합니다.
@@ -204,13 +208,12 @@ Datadog은 Databricks 작업 공간에 전역 초기화 스크립트를 설치�
 |--------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | DD_TAGS                  | Databricks 클러스터 및 Spark 성능 메트릭에 태그를 추가합니다. 쉼표 또는 공백으로 구분된 키:값 쌍을 사용합니다. [Datadog 태그 규칙][1]을 따르세요. 예: `env:staging,team:data_engineering` |
 | DD_ENV                   | 이 클러스터에서 생성되는 메트릭, 트레이스 및 로그의 `env` 환경 태그를 재정의합니다. 기본적으로 Databricks 작업 공간 이름이 env로 사용됩니다.|
-| DD_LOGS_CONFIG_PROCESSING_RULES | 처리 규칙을 사용하여 수집되는 로그를 필터링합니다 자세한 내용은 [고급 로그 수집][3]을 참조하세요. |
+| DD_LOGS_CONFIG_PROCESSING_RULES | 처리 규칙을 사용하여 수집되는 로그를 필터링합니다 자세한 내용은 [고급 Log Collection][3]을 참조하세요. |
 
 
 [1]: /ko/getting_started/tagging/
 [2]: https://docs.databricks.com/api/workspace/clusters/edit#spark_env_vars
 [3]: /ko/agent/logs/advanced_log_collection/?tab=environmentvariable#global-processing-rules
-[4]: https://docs.databricks.com/aws/en/compute/serverless/
 
 {{% /tab %}}
 
@@ -245,7 +248,7 @@ Datadog은 Databricks 작업 공간에 전역 초기화 스크립트를 설치�
 1. {{< ui >}}Compute{{< /ui >}}에서 {{< ui >}}Policies{{< /ui >}} 탭으로 이동합니다. 이미 클러스터에 적용된 정책이 있는 경우 해당 정책을 열어 편집합니다. 이 방법이 더 간단한 이유는 해당 정책을 사용하는 모든 클러스터에 자동으로 적용되기 때문입니다. 그렇지 않은 경우 {{< ui >}}Create Policy{{< /ui >}}를 클릭하여 새 정책을 생성합니다.
 1. 클러스터 정책에 초기화 스크립트를 추가하려면 {{< ui >}}Definition{{< /ui >}} 섹션에서 {{< ui >}}Add Definition{{< /ui >}}을 클릭합니다. 열리는 모달 창에서 다음 필드를 입력합니다.
    1. {{< ui >}}Field{{< /ui >}} 드롭다운에서 {{< ui >}}init_scripts{{< /ui >}}를 선택합니다.
-   1. {{< ui >}}Source{{< /ui >}} 드롭다운에서 {{< ui >}}Volume{{< /ui >}}을 선택합니다.
+   1. {{< ui >}}Source{{< /ui >}} 드롭다운에서 {{< ui >}}Volume{{< /ui >}}를 선택합니다.
    1. {{< ui >}}Destination{{< /ui >}}에 초기화 스크립트의 볼륨 경로를 입력합니다.
    1. {{< ui >}}Add{{< /ui >}}를 클릭합니다.
 1. 환경 변수를 구성합니다. 생성한 클러스터 정책에 다음 환경 변수를 각각 추가해야 합니다.
@@ -260,7 +263,7 @@ Datadog은 Databricks 작업 공간에 전역 초기화 스크립트를 설치�
        1. {{< ui >}}Field{{< /ui >}} 드롭다운에서 {{< ui >}}spark_env_vars{{< /ui >}}를 선택합니다.
        1. {{< ui >}}Key{{< /ui >}} 필드에 환경 변수 키를 입력합니다.
        1. {{< ui >}}Value{{< /ui >}} 필드에 환경 변수 값을 입력합니다.
-       1. {{< ui >}}Type{{< /ui >}} 드롭다운에서 {{< ui >}}Fixed{{< /ui >}}를 선택합니다.
+       1. {{< ui >}}Type{{< /ui >}} 드롭다운에서 {{< ui >}}Fixed{{< /ui >}}을 선택합니다.
        1. 민감한 값 노출을 줄이기 위해 {{< ui >}}Hidden{{< /ui >}} 확인란을 선택합니다.
    1. 선택적으로 `DD_ENV`, `DD_SERVICE` 등의 다른 초기화 스크립트 파라미터와 Datadog 환경 변수를 설정할 수 있습니다. 다음 파라미터를 사용하여 스크립트를 구성할 수 있습니다.
 
@@ -270,7 +273,7 @@ Datadog은 Databricks 작업 공간에 전역 초기화 스크립트를 설치�
       | WORKER_LOGS_ENABLED      | Datadog에서 Spark 워커 로그를 수집합니다.                                                                                                                            | false   |
       | DD_TAGS                  | Databricks 클러스터 및 Spark 성능 메트릭에 태그를 추가합니다. 쉼표 또는 공백으로 구분된 키:값 쌍을 사용합니다. [Datadog 태그 규칙][4]을 따르세요. 예: `env:staging,team:data_engineering` |         |
       | DD_ENV                   | 이 클러스터에서 생성되는 메트릭, 트레이스 및 로그의 `env` 환경 태그를 재정의합니다. 기본적으로 Databricks 작업 공간 이름이 env로 사용됩니다.                                                                                         |         |
-      | DD_LOGS_CONFIG_PROCESSING_RULES | 처리 규칙을 사용하여 수집되는 로그를 필터링합니다 자세한 내용은 [고급 로그 수집][5]을 참조하세요. |         |
+      | DD_LOGS_CONFIG_PROCESSING_RULES | 처리 규칙을 사용하여 수집되는 로그를 필터링합니다 자세한 내용은 [고급 Log Collection][5]을 참조하세요. |         |
 
 1. 새 정책을 생성하는 경우 {{< ui >}}Create{{< /ui >}}를 클릭하고, 기존 정책을 업데이트하는 경우 {{< ui >}}Save{{< /ui >}}를 클릭합니다. 기존 정책을 업데이트하면 해당 정책을 사용하는 모든 클러스터에 다음 재시작 시 변경 사항이 자동으로 적용됩니다. 새 정책을 생성한 경우 아래 단계에 따라 클러스터에 적용하세요.
 
@@ -341,7 +344,7 @@ export DATABRICKS_WORKSPACE="<YOUR WORKSPACE NAME>"
 | WORKER_LOGS_ENABLED      | Datadog에서 Spark 워커 로그를 수집합니다.                                                                                                                         | false   |
 | DD_TAGS                  | Databricks 클러스터 및 Spark 성능 메트릭에 태그를 추가합니다. 쉼표 또는 공백으로 구분된 키:값 쌍을 사용합니다. [Datadog 태그 규칙][4]을 따르세요. 예: `env:staging,team:data_engineering` |         |
 | DD_ENV                   | 이 클러스터에서 생성되는 메트릭, 트레이스 및 로그의 `env` 환경 태그를 재정의합니다. 기본적으로 Databricks 작업 공간 이름이 env로 사용됩니다.                                                                                         |         |
-| DD_LOGS_CONFIG_PROCESSING_RULES | 처리 규칙을 사용하여 수집되는 로그를 필터링합니다 자세한 내용은 [고급 로그 수집][5]을 참조하세요. |         |
+| DD_LOGS_CONFIG_PROCESSING_RULES | 처리 규칙을 사용하여 수집되는 로그를 필터링합니다 자세한 내용은 [고급 Log Collection][5]을 참조하세요. |         |
 
 [1]: https://app.datadoghq.com/organization-settings/api-keys
 [2]: /ko/getting_started/site/
@@ -407,7 +410,7 @@ export DATABRICKS_WORKSPACE="<YOUR WORKSPACE NAME>"
 | WORKER_LOGS_ENABLED      | Datadog에서 Spark 워커 로그를 수집합니다.                                                                                                                         | false   |
 | DD_TAGS                  | Databricks 클러스터 및 Spark 성능 메트릭에 태그를 추가합니다. 쉼표 또는 공백으로 구분된 키:값 쌍을 사용합니다. [Datadog 태그 규칙][4]을 따르세요. 예: `env:staging,team:data_engineering` |         |
 | DD_ENV                   | 이 클러스터에서 생성되는 메트릭, 트레이스 및 로그의 `env` 환경 태그를 재정의합니다. 기본적으로 Databricks 작업 공간 이름이 env로 사용됩니다.                                                                                          |         |
-| DD_LOGS_CONFIG_PROCESSING_RULES | 처리 규칙을 사용하여 수집되는 로그를 필터링합니다 자세한 내용은 [고급 로그 수집][5]을 참조하세요. |         |
+| DD_LOGS_CONFIG_PROCESSING_RULES | 처리 규칙을 사용하여 수집되는 로그를 필터링합니다 자세한 내용은 [고급 Log Collection][5]을 참조하세요. |         |
 
 
 [1]: https://app.datadoghq.com/organization-settings/api-keys
@@ -418,7 +421,7 @@ export DATABRICKS_WORKSPACE="<YOUR WORKSPACE NAME>"
 [26]: https://docs.databricks.com/en/connect/unity-catalog/volumes.html
 [27]: https://docs.databricks.com/en/data-governance/unity-catalog/manage-privileges/allowlist#how-to-add-items-to-the-allowlist
 
-3. {{< ui >}}Confirm{{< /ui >}}을 클릭합니다.
+3. {{< ui >}}Confirm{{< /ui >}}를 클릭합니다.
 
 {{% /tab %}}
 
@@ -437,6 +440,16 @@ export DATABRICKS_WORKSPACE="<YOUR WORKSPACE NAME>"
 Datadog에서 [Data Observability: Jobs Monitoring][6] 페이지를 열어 Databricks 작업 목록을 확인합니다.
 
 일부 작업이 보이지 않는 경우 원인을 확인하기 위해 [Configuration][9] 페이지로 이동하세요. 이 페이지에는 아직 클러스터에 Agent가 구성되지 않은 Databricks 작업 목록과 설정 완료를 위한 안내가 표시됩니다.
+
+## 중첩된 작업 {#nested-jobs}
+
+Databricks 작업은 Run Job 작업을 사용하여 다른 작업을 트리거할 수 있습니다. Jobs Monitoring은 상위 작업과 하위 작업을 각각 고유한 실행을 가진 별도의 작업으로 표시합니다. 상위 작업의 Run Job 작업 스팬에는 트리거된 하위 작업의 실행에 대한 스팬 링크가 포함됩니다.
+
+상위 작업의 실행은 하위 작업이 실행되는 클러스터도 기록합니다. 여기에는 해당 하위 작업이 차례로 트리거하는 작업의 클러스터도 포함됩니다. 상위 실행에 대한 로그에는 이러한 클러스터의 로그가 포함됩니다.
+
+하위 작업이 실행되는 클러스터에도 Datadog Agent가 필요합니다. 각 클러스터의 Agent는 해당 클러스터의 사용률 메트릭과 로그를 전송합니다. [Datadog 관리형 글로벌 초기화 스크립트][36]는 **Standard** 액세스 모드의 클러스터를 제외하고 시작 시 작업 영역의 모든 클러스터에 Agent를 설치합니다. 클러스터 정책을 사용하거나 특정 클러스터에 Agent를 설치하는 경우 하위 작업의 클러스터에도 동일한 설정을 적용합니다.
+
+Datadog을 작업 영역에 연결하는 사용자 또는 서비스 주체에게는 각 하위 작업에 대한 `CAN VIEW` 권한이 필요합니다. 이 권한이 없으면 Datadog은 해당 작업의 클러스터를 상위 실행에서 제외합니다. 그러면 Databricks 통합 타일에 영향을 받는 상위 작업 목록이 포함된 경고가 표시됩니다. 자세한 내용은 [작업 영역 권한](#workspace-permissions) 섹션을 참조하세요.
 
 ## 문제 해결 {#troubleshooting}
 
@@ -494,44 +507,51 @@ Databricks 작업 공간에 연결하는 사용자 또는 서비스 주체에 �
   | [Query][23]                            | CAN VIEW
   | [SQL warehouse][24]                    | CAN MONITOR
 
-#### 비용 데이터 권한 {#cost-data-permissions}
+#### 시스템 표 권한 {#system-table-permissions}
 
-또한 Data Observability: Jobs Monitoring 또는 [Cloud Cost Management][26]에서 Datadog이 Databricks 비용 데이터에 액세스할 수 있으려면 [시스템 테이블][27]을 조회하는 데 사용되는 사용자 또는 서비스 주체에 다음 권한이 있어야 합니다.
-   SQL Warehouse에 대한 - `CAN USE` 권한
-   - Unity Catalog 내 [시스템 테이블][27]에 대한 읽기 권한. Databricks에서 {{< ui >}}SQL Editor{{< /ui >}}를 열고 서비스 주체의 클라이언트 ID(표시 이름 아님)를 사용하여 다음 명령을 실행합니다.
-   ```sql
-   GRANT USE CATALOG ON CATALOG system TO `<CLIENT-ID>`;
-   GRANT USE SCHEMA ON CATALOG system TO `<CLIENT-ID>`;
-   GRANT SELECT ON CATALOG system TO `<CLIENT-ID>`;
-   ```
-   이 권한을 부여하는 사용자는 `CATALOG system`에 대한 `MANAGE` 권한을 보유해야 합니다.
+[설정](#setup) 지침은 `CATALOG system`에 대한 `SELECT`을 부여합니다. 카탈로그 수준 `SELECT`을 부여하지 않으려면 Datadog에 필요한 리소스에 대해서만 서비스 주체에 액세스 권한을 부여하는 다음의 세분화된 대안을 사용합니다.
+
+설정 중에 제공된 SQL 웨어하우스에 대한 - `CAN USE` 권한.
+- `USE CATALOG` 및 `USE SCHEMA` 권한, 그리고 5개의 필수 시스템 표에 대한 읽기 액세스 권한. `<CLIENT-ID>`을 서비스 주체의 표시 이름이 아닌 애플리케이션(클라이언트) ID로 바꿉니다. 그런 다음 Databricks에서 {{< ui >}}SQL Editor{{< /ui >}}를 열고 다음 명령을 실행합니다.
+
+  ```sql
+  GRANT USE CATALOG ON CATALOG system TO `<CLIENT-ID>`;
+  GRANT USE SCHEMA ON CATALOG system TO `<CLIENT-ID>`;
+  GRANT SELECT ON TABLE system.access.column_lineage TO `<CLIENT-ID>`;
+  GRANT SELECT ON TABLE system.billing.usage TO `<CLIENT-ID>`;
+  GRANT SELECT ON TABLE system.access.workspaces_latest TO `<CLIENT-ID>`;
+  GRANT SELECT ON TABLE system.billing.list_prices TO `<CLIENT-ID>`;
+  GRANT SELECT ON TABLE system.billing.account_prices TO `<CLIENT-ID>`;
+  ```
+
+  이 명령을 실행하는 사용자는 `CATALOG system`에 대한 `MANAGE` 권한이 있어야 합니다.
 
 #### 쿼리 텍스트 액세스 {#query-text-access}
 
-Databricks는 계정 관리자가 아니거나 `databricks_pii_access` 계정 수준 그룹의 구성원이 아닌 모든 주체에 대해 SQL 쿼리 텍스트를 마스킹합니다. 마스킹된 주체의 경우, 쿼리 텍스트는 다음에서 `<Redacted>`(으)로 반환됩니다:
+Databricks는 계정 관리자도 아니고 `databricks_pii_access` 계정 수준 그룹의 구성원도 아닌 모든 주체에 대해 SQL 쿼리 텍스트를 마스킹합니다. 마스킹된 주체에 대해서는 다음에서 반환되는 쿼리 텍스트가 `<Redacted>`입니다.
 
-- [`statement_text`][30] 시스템 테이블의 `system.query.history` 열
+- [`system.query.history`][30] 시스템 표의 `statement_text` 열
 - [쿼리 기록 API][31]
 - [쿼리 목록 API][32]
 - SQL 문 텍스트를 캡처하는 감사 로그 이벤트
 
-쿼리 텍스트를 읽는 다음 기능을 사용하려면 서비스 주체를 `databricks_pii_access`에 추가하세요.
+쿼리 텍스트를 읽는 다음 기능을 사용하려면 서비스 주체를 `databricks_pii_access`에 추가합니다.
 
-- **Serverless 작업 모니터링**: 클러스터에서 Datadog Agent가 실행되지 않는 [Serverless compute][34]에서 실행되는 작업을 모니터링합니다.
+- **Serverless 작업 모니터링**: 클러스터에서 Datadog Agent가 실행되지 않는 [Serverless 컴퓨팅][34]에서 실행되는 작업을 모니터링합니다.
 - **SQL 웨어하우스 및 쿼리 모니터링**: SQL 웨어하우스에서 실행되는 쿼리에 대한 가시성과 Datadog에서 생성한 최적화 권장 사항을 제공합니다.
 
-Databricks 비용 데이터, 범용 및 작업 클러스터에서의 Jobs Monitoring, 그리고 테이블 수준 [Quality Monitoring][35] 메트릭은 쿼리 텍스트에 의존하지 않으며 영향을 받지 않습니다.
+Databricks 비용 데이터, 범용 및 작업 클러스터에서의 작업 모니터링, 표 수준 [Quality Monitoring][35] 메트릭은 쿼리 텍스트에 의존하지 않으며 영향을 받지 않습니다.
 
-[시스템 테이블 권한](#cost-data-permissions) 외에도 그룹 멤버십이 필요합니다. 그룹에는 속해 있지만 `CATALOG system`에 대한 `SELECT` 권한이 없는 주체는 여전히 쿼리 기록을 읽을 수 없습니다.
+그룹 멤버십은 SQL 쿼리 텍스트 마스킹 여부를 제어합니다. 이는 통합에 필요한 시스템 표 권한을 대체하지 않습니다. [설정](#setup) 섹션의 카탈로그 전체 권한 부여 또는 [시스템 표 권한](#system-table-permissions) 섹션의 세분화된 권한 부여 중 하나를 사용하세요.
 
 그룹을 생성하고 서비스 주체를 추가하려면 다음을 수행하세요.
 
-1. `databricks_pii_access` 그룹은 기본적으로 Databricks 계정에 존재하지 않으며, 워크스페이스 관리자가 자동으로 해당 그룹의 구성원이 되지는 않습니다. 대소문자를 구분하는 정확한 이름 `databricks_pii_access`로 생성하세요.
+1. `databricks_pii_access` 그룹은 Databricks 계정에 기본적으로 존재하지 않으며, 작업 영역 관리자가 자동으로 해당 그룹의 구성원이 되지는 않습니다. 대소문자를 구분하므로 이름을 정확히 `databricks_pii_access`로 지정해 만듭니다.
    - SCIM 또는 외부 ID 공급자로 그룹을 관리하지 않는 경우 {{< ui >}}Account Console{{< /ui >}} > {{< ui >}}User Management{{< /ui >}} > {{< ui >}}Groups{{< /ui >}} > {{< ui >}}Add Group{{< /ui >}}로 이동합니다.
-   - SCIM 또는 외부 ID 공급자로 그룹을 관리하는 경우 대신 해당 위치에서 그룹을 생성합니다.
-1. Datadog-Databricks 통합에서 사용하는 서비스 주체 또는 토큰 주체를 그룹에 추가하십시오.
+   - SCIM 또는 외부 ID 공급자로 그룹을 관리하는 경우에는 대신 해당 시스템에서 그룹을 만듭니다.
+1. Datadog-Databricks 통합에서 사용하는 서비스 주체 또는 토큰 주체를 그룹에 추가합니다.
 
-자세한 내용은 [계정 수준 그룹 관리][33]에 대한 Databricks 설명서를 참조하십시오.
+자세한 내용은 [계정 수준 그룹 관리][33]에 대한 Databricks 설명서를 참조하세요.
 
 ### 런타임 시 스팬 태그 지정 {#tag-spans-at-runtime}
 
@@ -585,7 +605,7 @@ DD_TAGS=env:staging,team:data_engineering
 
 [IP 액세스 목록][13]을 사용하여 Databricks API 액세스를 제어하는 경우 Datadog의 특정 {{< region-param key="ip_ranges_url_webhooks" link="true" text="webhook IP addresses" >}} 를 허용 목록에 추가하면 Datadog이 작업 공간의 Databricks API에 연결할 수 있습니다. Datadog에 API 액세스 권한을 부여하기 위한 개별 작업 공간의 IP 액세스 목록 구성 방법은 Databricks의 [개별 작업 공간][16] 설명서를 참조하세요.
 
-[Databricks Private Link][14] 연결을 사용하는 작업 공간을 모니터링하려면 [Private Link Connectivity (Preview)][15]를 참조하세요.
+[Databricks Private Link][14] 연결을 사용하는 작업 공간을 모니터링하려면 [Private Link Connectivity][15]를 참조하세요.
 
 [15]: /ko/data_observability/jobs_monitoring/databricks/private_link
 
@@ -594,7 +614,7 @@ DD_TAGS=env:staging,team:data_engineering
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://app.datadoghq.com/integrations/databricks?search=databricks
-[4]: https://docs.databricks.com/en/security/secrets/index.html
+[4]: https://docs.databricks.com/aws/en/compute/serverless/
 [6]: https://app.datadoghq.com/data-jobs/
 [7]: /ko/data_jobs
 [8]: https://docs.databricks.com/api/workspace/jobs/submit
@@ -611,8 +631,6 @@ DD_TAGS=env:staging,team:data_engineering
 [23]: https://docs.databricks.com/aws/en/security/auth/access-control#query-acls
 [24]: https://docs.databricks.com/aws/en/security/auth/access-control#sql-warehouse-acls
 [25]: https://docs.datadoghq.com/ko/api/latest/authentication/?code-lang=curl#validate-api-key
-[26]: https://docs.datadoghq.com/ko/cloud_cost_management
-[27]: https://docs.databricks.com/aws/en/admin/system-tables/
 [28]: /ko/getting_started/tagging/
 [29]: https://docs.databricks.com/aws/en/compute/configure#compute-log-delivery
 [30]: https://docs.databricks.com/aws/en/admin/system-tables/query-history
@@ -621,3 +639,4 @@ DD_TAGS=env:staging,team:data_engineering
 [33]: https://docs.databricks.com/aws/en/admin/users-groups/groups
 [34]: https://docs.databricks.com/aws/en/compute/serverless/
 [35]: /ko/data_observability/quality_monitoring/data_warehouses/databricks/
+[36]: ?tab=datadogmanagedglobalinitscriptrecommended#install-the-datadog-agent

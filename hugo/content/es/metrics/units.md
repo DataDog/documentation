@@ -2,79 +2,86 @@
 aliases:
 - /es/developers/metrics/metrics_units
 - /es/developers/metrics/units/
+description: Establezca unidades en sus métricas para que los valores se muestren
+  en el orden de magnitud correcto en gráficos y widgets.
 further_reading:
 - link: /dashboards/
   tag: Documentación
-  text: Visualiza tus datos para obtener más información
+  text: Visualice sus datos para obtener información
 - link: /dashboards/guide/unit-override/
   tag: Documentación
-  text: Personalizar visualizaciones con la anulación de unidades
+  text: Personalice sus visualizaciones con la anulación de unidades
 title: Unidades de métricas
 ---
+## Descripción general {#overview}
 
-## Información general
+Las unidades de métricas se muestran en lugares como gráficos de series temporales, widgets de valor de consulta y listas principales.
 
-Las unidades de métricas se muestran en lugares como gráficas de series temporales, widgets de valor de consulta y listas de principales.
+{{< img src="metrics/units/redis_dash_metrics_units.png" alt="Unidades de métricas de Redis dash" style="width:100%;">}}
 
-{{< img src="metrics/units/redis_dash_metrics_units.png" alt="Unidades de métricas del dashboard de Redis" style="width:100%;">}}
+En los gráficos de series temporales, puede pasar el cursor sobre cualquier gráfico para ver las unidades relevantes. Las unidades deben especificarse manualmente, pero si no se establece ninguna unidad, se utiliza la notación de orden de magnitud (por ejemplo: k, M y G para miles, millones y miles de millones, respectivamente). Si se establece una unidad, los datos sin procesar se convierten automáticamente a unidades de visualización legibles utilizando sus órdenes de magnitud relevantes.
 
-En las gráficas de series temporales, puedes pasar el cursor sobre cualquier gráfica para ver las unidades relevantes. Las unidades se deben especificar manualmente, pero si no se establece ninguna unidad, se utiliza la notación de orden de magnitud (por ejemplo: K, M y G para miles, millones y billones, respectivamente). Si se establece una unidad, los datos sin procesar se convierten automáticamente a unidades de visualización legibles usando sus órdenes de magnitud correspondientes.
+Por ejemplo, si tiene un punto de datos que es 3,000,000,000:
 
-Por ejemplo, si tienes un punto de datos que es 3.000.000.000:
+* Si no ha especificado una unidad para este punto de datos, se muestra "3G".
+* Si especificó que este punto de datos está en bytes, se muestra "3GB".
 
-* Si no has especificado una unidad para este punto de datos, aparecerá "3G".
-* Si has especificado que este punto de datos está en bytes, aparecerá "3GB".
+Para las métricas enviadas por una integración lista para usar, puede verificar si una
+unidad ya está definida consultando el Data Collected de esa integración:
+Table: los nombres de las métricas seguidos de *Shown as <unit\>* ya tienen una unidad establecida por
+la integración. Las métricas sin esta notación no tienen una unidad configurada
+de forma predeterminada, por lo que debe establecer una manualmente siguiendo los pasos a continuación.
 
-Haz clic en el botón de pantalla completa situado en la esquina superior derecha del gráfico para ver las unidades que aparecen en la parte inferior:
+Haga clic en el botón de pantalla completa en la esquina superior derecha del gráfico para ver las unidades mostradas en la parte inferior:
 
-{{< img src="metrics/units/metrics_units.png" alt="Las unidades de un gráfico de métricas en el modo pantalla completa" style="width:100%;">}}
+{{< img src="metrics/units/metrics_units.png" alt="Las unidades de un gráfico de métricas en modo de pantalla completa" style="width:100%;">}}
 
-En el gráfico de una métrica, haz clic en el menú contextual (tres puntos verticales) para encontrar la opción **Metrics info** (Información de la métrica). Esto abre un panel con una descripción de la métrica. Al hacer clic en el nombre de la métrica en este panel, se abre la métrica en la página del resumen de métricas para su posterior análisis o edición.
+En un gráfico de métricas, haga clic en el menú contextual (tres puntos verticales) para encontrar la opción {{< ui >}}Metrics Info{{< /ui >}}. Esto abre un panel con una descripción de la métrica. Hacer clic en el nombre de la métrica en este panel abre la métrica en la página de resumen de métricas para un análisis o edición posterior.
 
-{{< img src="metrics/units/metrics_info.png" alt="La opción Información de métricas en el menú de contexto ampliado (tres puntos verticales)" style="width:100%;">}}
+{{< img src="metrics/units/metrics_info.png" alt="La opción Metrics Info del menú contextual expandido (tres puntos verticales)" style="width:100%;">}}
 
-Para cambiar una unidad de métrica, ve a la página de [resumen de métricas][1] y selecciona una métrica. Haz clic en **Edit** en **Metadata** y selecciona una unidad, como `bit` o `byte` del menú desplegable.
+Para cambiar una unidad de métrica, navegue a la página [metric summary][1] y seleccione una métrica. Haga clic en {{< ui >}}Edit{{< /ui >}} debajo de {{< ui >}}Metadata{{< /ui >}} y seleccione una unidad, como `bit` o `byte` del menú desplegable.
 
-## Lista de unidades
+## Unit list {#unit-list}
 
 Las siguientes unidades pueden estar asociadas con las métricas enviadas a Datadog:
 
-| tipo        | unidad(es)                                                                                                                                                                                                                                                                                                                    |
+| type        | unit(s) |
 |-------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| BYTES       | bit / byte (b) / kibibyte(KiB) / mebibyte (MiB) / gibibyte (GB) / tebibyte (TiB) / pebibyte (PiB) / exbibyte (EiB)                                                                                                                                                                                                         |
-| TIEMPO        | nanosecond (ns) / microsecond (μs) / millisecond (ms) / second (s) / minute (min) / hour (hr) / day / week (wk)                                                                                                                                                                                                            |
-| PORCENTAJE  | percent_nano (n%) / percent (%) / apdex / fraction                                                                                                                                                                                                                                                                         |
-| RED     | connection (conn) / request (req) / packet (pkt) / segment (seg) / response (rsp) / message (msg) / payload / timeout / datagram / route / session / hop                                                                                                                                                                   |
-| SISTEMA      | process (proc) / thread / host / node / fault / service (svc) / instance / cpu                                                                                                                                                                                                                                             |
-| DISCO        | file / inode / sector / block (blk)                                                                                                                                                                                                                                                                                        |
-| GENERAL     | buffer / error (err) / read (rd) / write (wr) / occurrence / event / time / unit / operation (op) / item / task / worker / resource (res) / garbage collection (gc) / email / sample (smpl) / stage / monitor / location / check / attempt / device (dev) / update (up) / method (mthd) / job / container / execution / throttle / invocation / user / success / build / prediction / exception |
-| BASE DE DATOS          | table / index (idx) / lock / transaction (tx) / query / row / key / command (cmd) / offset / record / object / cursor / assertion (assert) / scan / document / shard / flush / merge / refresh / fetch / column (col) / commit / wait / ticket / question                                                                  |
-| CACHÉ       | hit / miss / eviction / get / set                                                                                                                                                                                                                                                                                          |
-| DINERO       | dollar ($) / cent (¢) / microdollar (μ$) / euro (€) / pound (£) / pence (p) / yen (¥)                                                                                                                                                                                                                                      |
-| MEMORIA      | page (pg) / split                                                                                                                                                                                                                                                                                                          |
+| BYTES       | bit / byte (b) / kibibyte (KiB) / mebibyte (MiB) / gibibyte (GB) / tebibyte (TiB) / pebibyte (PiB) / exbibyte (EiB)                                                                                                                                                                                                         |
+| TIME        | nanosegundo (ns) / microsegundo (μs) / milisegundo (ms) / segundo (s) / minuto (min) / hora (hr) / día / semana (wk)                                                                                                                                                                                                            |
+| PERCENTAGE  | percent_nano (n%) / percent (%) / apdex / fracción                                                                                                                                                                                                                                                                         |
+| NETWORK     | conexión (conn) / solicitud (req) / paquete (pkt) / segmento (seg) / respuesta (rsp) / mensaje (msg) / carga útil / tiempo de espera / datagrama / ruta / sesión / salto                                                                                                                                                                   |
+| SYSTEM      | proceso (proc) / hilo / servidor / nodo / falla / servicio (svc) / instancia / cpu |
+| DISK        | archivo / inodo / sector / bloque (blk)                                                                                                                                                                                                                                                                                        |
+| GENERAL     | búfer / error (err) / lectura (rd) / escritura (wr) / ocurrencia / evento / tiempo / unidad / operación (op) / elemento / tarea / trabajador / recurso (res) / recolección de basura (gc) / correo electrónico / muestra (smpl) / etapa / seguimiento / ubicación / verificación / intento / dispositivo (dev) / actualización (up) / método (mthd) / trabajo / contenedor / ejecución / limitación / invocación / usuario / éxito / compilación / predicción / excepción |
+| DB          | tabla / índice (idx) / bloqueo / transacción (tx) / consulta / fila / clave / comando (cmd) / desplazamiento / registro / objeto / cursor / aserción (assert) / escaneo / documento / fragmento / vaciado / combinación / actualización / recuperación / columna (col) / confirmación / espera / ticket / pregunta                                                                  |
+| CACHE       | acierto / fallo / desalojo / obtener / establecer                                                                                                                                                                                                                                                                                          |
+| MONEY       | dólar ($) / centavo (¢) / microdólar (μ$) / euro (€) / libra (£) / penique (p) / yen (¥)                                                                                                                                                                                                                                      |
+| MEMORY      | página (pg) / split                                                                                                                                                                                                                                                                                                          |
 | FRECUENCIA   | hertz (Hz) / kilohertz (kHz) / megahertz (MHz) / gigahertz (GHz)                                                                                                                                                                                                                                                           |
-| LOGS     | entry                                                                                                                                                                                                                                                                                                                      |
-| TEMPERATURA | decidegree celsius (d°C) / degree celsius (°C) / degree fahrenheit (°F)                                                                                                                                                                                                                                                    |
+| LOGGING     | entry |
+| TEMPERATURA | decigrado celsius (d°C) / grado celsius (°C) / grado fahrenheit (°F)                                                                                                                                                                                                                     |
 | CPU         | nanocore (ncores) / microcore (μcores) / millicore (mcores) / core / kilocore (Kcores) / megacore (Mcores) / gigacore (Gcores) / teracore (Tcores) / petacore (Pcores) / exacore (Ecores)                                                                                                                                  |
-| POTENCIA       | nanowatt (nW) / microwatt (μW) / milliwatt (mW) / deciwatt (dW) / watt / kilowatt / megawatt / gigawatt / terrawatt                                                                                                                                                                                                        |
-| CORRIENTE     | milliampere (mA) / ampere (A)                                                                                                                                                                                                                                                                                              |
-| POTENCIAL   | millivolt (mV) / volt (V)                                                                                                                                                                                                                                                                                                  |
-| APM         | span                                                                                                                                                                                                                                                                                                                       |
-| SYNTHETICS  | run / step                                                                                                                                                                                                                                                                                                                 |
+| POTENCIA       | nanovatio (nW) / microvatio (μW) / milivatio (mW) / decivatio (dW) / vatio / kilovatio / megavatio / gigavatio / teravatio                                                                                                                                                                         |
+| CORRIENTE     | miliamperio (mA) / amperio (A)                                                                                                                                                                                                                                                                                              |
+| POTENCIAL   | milivoltio (mV) / voltio (V)                                                                                                                                                                                                                                                                                                  |
+| APM         | tramo |
+| SYNTHETICS  | run / paso |
 
-## Formato de los números
+## Number formatting {#number-formatting}
 
-### Formato sin unidades
+### Unitless formatting {#unitless-formatting}
 
-Para las métricas sin unidades, Datadog utiliza los [prefijos del SI][2] `K`, `M`, `G` Y `T`. Después de `T`, los números se convierten a notación exponencial, que también se utiliza para números muy pequeños. De forma predeterminada, Datadog redondea a dos decimales. Para la notación exponencial, el valor predeterminado es cero decimales.
+Para métricas sin unidades, Datadog utiliza los [prefijos SI][2] `k`, `M`, `G` y `T`. Después de `T`, los números se convierten a notación exponencial, la cual también se utiliza para números muy pequeños. De forma predeterminada, Datadog redondea a dos decimales. Para la notación exponencial, el valor predeterminado es cero decimales.
 
-#### Ejemplos
+#### Ejemplos {#examples}
 
-| Valor bruto              | Formateado |
+| Raw value              | Formatted |
 |------------------------|-----------|
 | 1                      | 1         |
 | 2.7182818284           | 2.72      |
-| 1337                   | 1.34K     |
+| 1337                   | 1.34k     |
 | 31536000               | 31.54M    |
 | 4294967296             | 4.29G     |
 | 18446744073709552000   | 2e19      |
@@ -82,34 +89,34 @@ Para las métricas sin unidades, Datadog utiliza los [prefijos del SI][2] `K`, `
 | 2.3283064365386963e-10 | 2e-10     |
 | inválido                | N/A       |
 
-### Tratamiento de las unidades
+### Manejo de unidades {#unit-handling}
 
-Las unidades se formatean automáticamente en las gráficas para facilitar su lectura. Para personalizar el etiquetado de las unidades, consulta [Personalizar visualizaciones con la anulación de unidades][3].
+Las unidades se formatean automáticamente en los gráficos para mayor legibilidad. Para personalizar cómo se etiquetan las unidades, consulte [Personaliza tus visualizaciones con la anulación de unidades][3].
 
-#### Ejemplos
+#### Ejemplos {#examples-1}
 
-| Unidad       | Familia    | Valor bruto            | Formateado    |
+| Unidad       | Familia    | Valor sin procesar            | Formateado    |
 |------------|-----------|----------------------|--------------|
 | byte       | bytes     | 1                    | 1 B          |
 | kibibyte   | bytes     | 1234235              | 1.18 GiB     |
 | kibibyte   | bytes     | 45457878236741230000 | 40374.71 EiB |
 | hertz      | frecuencia | 6345223              | 6.35 MHz     |
 | cent       | dinero     | 1337                 | 13.37 $      |
-| nanosecond | tiempo      | 0                    | 0s           |
-| second     | tiempo      | 0.03212              | 32.12ms      |
+| nanosegundo | tiempo      | 0                    | 0s           |
+| segundo     | tiempo      | 0.03212              | 32.12ms      |
 
-### Formato de hora
+### Formato de tiempo {#time-formatting}
 
-Las unidades de tiempo comprendidas entre un minuto y un año se dividen en varias unidades para facilitar su lectura. Se aplican las siguientes convenciones:
+Las unidades de tiempo entre un minuto y un año se dividen en varias unidades para que sean más legibles. Se aplican las siguientes convenciones:
 
 - Los tiempos cortos se formatean en forma decimal.
-- La unidad de tiempo más pequeña es el nanosegundo.
+- La unidad de tiempo más pequeña son los nanosegundos.
 - Los tiempos largos se formatean como días en forma decimal.
 
 
-#### Ejemplos
+#### Ejemplos {#examples-2}
 
-| Segundos en bruto | Formateado               |
+| Segundos sin procesar | Formateado               |
 |-------------|-------------------------|
 | 0.00123     | 1.23ms                  |
 | 0.00012345  | 123.45μs (microsegundos) |
@@ -118,10 +125,10 @@ Las unidades de tiempo comprendidas entre un minuto y un año se dividen en vari
 | 3671        | 1h 1m                   |
 | 86390       | 1d                      |
 | 96400       | 1d 3h                   |
-| 52596400    | 608.75 days             |
+| 52596400    | 608.75 días             |
 
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

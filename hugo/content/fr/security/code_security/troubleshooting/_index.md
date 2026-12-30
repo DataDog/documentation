@@ -49,7 +49,7 @@ Pour télécharger un rapport SARIF, suivez les étapes ci-dessous :
 
 1. Assurez-vous que les variables [`DD_API_KEY` et `DD_APP_KEY` sont définies][4].
 2. Optionnellement, définissez une [`DD_SITE` variable][24] (la valeur par défaut est `datadoghq.com`).
-3. Installez l'utilitaire `datadog-ci` :
+3. Installez l'utilitaire `datadog-ci` :
 
    ```bash
    npm install -g @datadog/datadog-ci
@@ -63,9 +63,9 @@ Pour télécharger un rapport SARIF, suivez les étapes ci-dessous :
    ```
 
 Si les rapports sont manquants dans Datadog, veuillez définir les variables d'environnement suivantes avant d'appeler datadog-ci :
-- `DD_GIT_REPOSITORY_URL` : URL du dépôt
-- `DD_GIT_BRANCH` : branche vers laquelle le commit est effectué
-- `DD_GIT_COMMIT_SHA` : sha du commit
+- `DD_GIT_REPOSITORY_URL` : URL du dépôt
+- `DD_GIT_BRANCH` : branche vers laquelle le commit est effectué
+- `DD_GIT_COMMIT_SHA` : sha du commit
 
 ### Fichier SARIF trop volumineux {#sarif-file-too-large}
 
@@ -122,7 +122,7 @@ Si l'analyse différentielle ne fonctionne pas avec l'analyseur statique, assure
 
 Vous pouvez également exécuter datadog-static-analyzer avec l'option `--debug` pour obtenir plus d'informations.
 
-**Remarque** : L'analyse différentielle ne fonctionne que sur les branches de fonctionnalité. Pour plus d'informations, découvrez les [détails de l'implémentation de l'analyse différentielle][13].
+**Remarque** : L'analyse différentielle ne fonctionne que sur les branches de fonctionnalité. Pour plus d'informations, découvrez les [détails de l'implémentation de l'analyse différentielle][13].
 
 ## Software Composition Analysis (SCA) {#software-composition-analysis-sca}
 
@@ -262,17 +262,17 @@ Les analyses SCA hébergées par Datadog ne prennent **pas** en charge les dép�
 - Contiennent des chemins de fichiers avec traversée de répertoire parent (`..`)
 - Contiennent des noms de fichiers de plus de 255 caractères
 
-Si l'une de ces conditions s'applique à votre dépôt et que vous ne pouvez pas mettre à jour votre dépôt pour tenir compte de ces contraintes, [configurez l'analyse dans un pipeline CI][19] pour exécuter SCA et téléverser les résultats vers Datadog.
+Si l'une de ces conditions s'applique à votre dépôt et que vous ne pouvez pas mettre à jour votre dépôt pour tenir compte de ces contraintes, [configurez l'analyse dans un pipeline CI][32] pour exécuter SCA et téléverser les résultats vers Datadog.
 
 ### Bibliothèques manquantes {#missing-libraries}
 
 Pour garantir la qualité des données, Datadog applique des règles de validation lors du traitement de la SBOM. Les bibliothèques répondant à l'un des critères suivants sont exclues :
 
-- **Version manquante** : La bibliothèque ne spécifie pas de version.
-- **Nom non-ASCII** : Le nom de la bibliothèque contient des caractères en dehors du jeu de caractères ASCII.
-- **Purl vide** : Le champ d'URL du package (purl) est manquant ou vide.
-- **Purl invalide** : L'URL du package est présente mais n'est pas dans un format purl valide.
-- **Langage non pris en charge** : La bibliothèque est associée à un langage de programmation que Datadog ne prend pas en charge.
+- **Version manquante** : La bibliothèque ne spécifie pas de version.
+- **Nom non-ASCII** : Le nom de la bibliothèque contient des caractères en dehors du jeu de caractères ASCII.
+- **Purl vide** : Le champ d'URL du package (purl) est manquant ou vide.
+- **Purl invalide** : L'URL du package est présente mais n'est pas dans un format purl valide.
+- **Langage non pris en charge** : La bibliothèque est associée à un langage de programmation que Datadog ne prend pas en charge.
 
 ### Aucune vulnérabilité détectée par Software Composition Analysis {#no-vulnerabilities-detected-by-software-composition-analysis}
 
@@ -282,7 +282,7 @@ Une série d'étapes doit s'exécuter avec succès pour que les informations sur
 
 Si vous avez activé Software Composition Analysis (SCA) au moment de l'exécution sur vos services, vous pouvez utiliser la métrique `datadog.appsec.risk_management.sca.host_instance` pour vérifier si elle est en cours d'exécution.
 
-1. Accédez à {{< ui >}}Metrics{{< /ui >}} > {{< ui >}}Summary{{< /ui >}} dans Datadog.
+1. Accédez à la page {{< ui >}}Metrics Catalog{{< /ui >}} dans Datadog.
 2. Recherchez la métrique `datadog.appsec.risk_management.sca.host_instance`. Si la métrique n'existe pas, aucun service n'exécute Software Composition Analysis (SCA) au moment de l'exécution. Si la métrique existe, les services sont signalés avec les tags de métrique `host` et `service`.
 3. Sélectionnez la métrique et, dans la section {{< ui >}}Tags{{< /ui >}}, recherchez `service` pour voir quels services exécutent AAP.
 
@@ -290,7 +290,7 @@ Si vous ne voyez pas `datadog.appsec.risk_management.sca.host_instance`, vérifi
 
 Les données de sécurité des applications au moment de l'exécution sont envoyées avec les traces APM. Consultez le [dépannage APM][22] pour [confirmer la configuration d'APM][23] et vérifier les [erreurs de connexion][6].
 
-#### Confirmer que les versions du traceur sont mises à jour {#confirm-tracer-versions-are-updated}
+#### Confirmez que les versions du traceur sont mises à jour {#confirm-tracer-versions-are-updated}
 
 Consultez la documentation de configuration du produit Application Security pour valider que vous utilisez la bonne version du SDK. Ces versions minimales sont requises pour commencer à envoyer des données de télémétrie incluant des informations sur la bibliothèque.
 
@@ -309,7 +309,7 @@ Assurez-vous que la variable d'environnement `DD_IAST_ENABLED` est définie sur 
 
 Si vous avez activé l'analyse de code en temps réel (IAST) sur vos services, vous pouvez utiliser la métrique `datadog.appsec.risk_management.iast.host_instance` pour vérifier si elle est en cours d'exécution.
 
-1. Accédez à {{< ui >}}Metrics{{< /ui >}} > {{< ui >}}Summary{{< /ui >}} dans Datadog.
+1. Accédez à la page {{< ui >}}Metrics Catalog{{< /ui >}} dans Datadog.
 2. Recherchez la métrique `datadog.appsec.risk_management.iast.host_instance`. Si la métrique n'existe pas, aucun service n'exécute l'analyse de code en temps réel (IAST). Si la métrique existe, les services sont signalés avec les tags de métrique `host` et `service`.
 3. Sélectionnez la métrique et, dans la section {{< ui >}}Tags{{< /ui >}}, recherchez `service` pour voir quels services exécutent AAP.
 
@@ -329,16 +329,20 @@ Après l'analyse initiale de l'historique Git, les analyses n'examinent que le d
 ## Comment les contributeurs sont calculés pour Code Security {#how-committers-are-calculated-for-code-security}
 Un **contributeur** est un contributeur Git actif identifié par le champ `author_email` dans les métadonnées des commits Git.
 
-Un contributeur est comptabilisé pour la facturation s'il effectue **au moins trois commits au cours d'un mois civil** dans des dépôts où Code Security est activé.
+Un contributeur est comptabilisé pour la facturation s'il effectue **au moins trois commits au cours d'un mois civil** dans l'ensemble des dépôts où Code Security est activé. Par exemple, deux commits dans un dépôt et un commit dans un autre dépôt comptent pour trois commits. Un commit est comptabilisé pour le mois au cours duquel il est poussé, et non pour le mois de sa date de commit.
+
+Chaque produit Code Security (SAST, SCA, Secret Scanning, IaC Security) comptabilise les contributeurs séparément, en utilisant uniquement les commits dans les dépôts où ce produit est activé. Par exemple, un développeur effectue deux commits dans un dépôt où SAST et SCA sont activés et un commit dans un dépôt où seul SAST est activé. Le développeur est comptabilisé comme contributeur SAST, mais pas comme contributeur SCA.
 
 Plusieurs commits avec la même `author_email` comptent comme un seul contributeur. Par défaut, les commits avec des adresses e-mail différentes sont comptés séparément. Pour les dépôts GitHub qui répondent aux exigences de [Déduplication des contributeurs entre plusieurs adresses e-mail](#deduplicating-committers-across-email-addresses), plusieurs adresses e-mail appartenant au même utilisateur GitHub sont comptabilisées comme un seul contributeur.
 
 ### Comment les adresses e-mail sont comptabilisées en tant que contributeurs {#how-email-addresses-are-counted-as-committers}
 Les contributeurs sont identifiés sur la base de la valeur `author_email` normalisée dans les métadonnées des commits Git.
 
-Les commits finalisés par des comptes système GitHub connus tels que `noreply@github.com` et `actions@github.com` ne sont pas comptabilisés.
+Les commits dont l'adresse e-mail de l'auteur se termine par `@users.noreply.github.com` ne sont pas comptabilisés lorsqu'ils sont finalisés par les comptes système GitHub `noreply@github.com` ou `actions@github.com`. Par exemple, un commit effectué dans l'interface utilisateur Web de GitHub par un développeur qui masque son adresse e-mail n'est pas comptabilisé.
 
-Les commits utilisant `@users.noreply.github.com` ne sont pas automatiquement exclus. Ces adresses sont couramment utilisées par les développeurs qui choisissent de masquer leur adresse e-mail publique sur GitHub. Si le commit peut être attribué à un développeur individuel, il est comptabilisé.
+Les autres commits utilisant `@users.noreply.github.com` sont comptabilisés. Ces adresses sont couramment utilisées par les développeurs qui choisissent de masquer leur adresse e-mail publique sur GitHub.
+
+Les commits dont l'adresse e-mail de l'auteur utilise une adresse noreply provenant d'un fournisseur Git autre que GitHub, comme `@users.noreply.gitlab.com`, ne sont pas comptabilisés.
 
 Pour obtenir des précisions sur la manière dont les contributeurs sont comptabilisés dans votre environnement, [contactez le support Datadog][1].
 
@@ -351,9 +355,47 @@ Ce mappage est disponible uniquement pour les dépôts GitHub. Les dépôts héb
 
 Si votre nombre de contributeurs semble plus élevé que prévu pour les dépôts GitHub, vérifiez que le Datadog [GitHub App] est installé sur ces dépôts avec l'autorisation `Contents: Read`. Vous pouvez examiner votre installation depuis la [tuile d'intégration GitHub][29].
 
+### Estimation du nombre de contributeurs avant d'activer Code Security {#estimating-committers-before-enabling-code-security}
+
+Estimez votre nombre de contributeurs avant d'activer Code Security afin de planifier la facturation basée sur les contributeurs. La commande d'estimation comptabilise les adresses e-mail des auteurs Git ayant au moins trois commits au cours des 30 derniers jours, sur toutes les branches et tous les dépôts.
+
+La commande applique les exclusions d'e-mail décrites dans [Comment les adresses e-mail sont comptabilisées en tant que contributeurs](#how-email-addresses-are-counted-as-committers). Certaines exclusions s'appliquent uniquement à GitHub, comme indiqué dans les commentaires de la commande. Comme l'estimation provient de clones locaux, la commande fonctionne avec n'importe quel fournisseur Git, y compris GitHub, GitLab, Azure DevOps et Bitbucket.
+
+La commande nécessite un shell compatible Bash, tel que le shell par défaut sur macOS ou Linux. Sous Windows, utilisez Windows Subsystem for Linux ou Git Bash, inclus avec Git for Windows. La commande ne s'exécute pas dans PowerShell ou l'invite de commande.
+
+1. Clonez chaque dépôt que vous prévoyez d'analyser dans le même répertoire parent. Pour réduire le temps de clonage et l'utilisation du disque, utilisez `git clone --bare --filter=tree:0 <REPOSITORY_URL>`. Un clone nu et filtré télécharge l'historique des commits sans le contenu des fichiers.
+2. Si vous utilisez des clones existants, mettez-les à jour afin que la commande lise les commits récents sur toutes les branches :
+   - Pour un clone standard, exécutez `git fetch --all`.
+   - Pour un clone nu, exécutez `git fetch origin '+refs/heads/*:refs/heads/*'`. L'exécution de `git fetch --all` ne met pas à jour les branches dans un clone nu.
+3. Depuis le répertoire parent, exécutez la commande suivante :
+
+    ```bash
+    SINCE=$(( $(date +%s) - 30*86400 ))
+    for repo in */; do
+      git -C "$repo" log --all --format='%ct%x09%ae%x09%ce'
+    done | awk -F'\t' -v since="$SINCE" '
+      $1 < since { next }
+      { a = tolower($2); c = tolower($3) }
+      # GitHub only: skip web UI commits by developers who hide their email
+      a ~ /@users\.noreply\.github\.com$/ && (c == "noreply@github.com" || c == "actions@github.com") { next }
+      # Other Git providers: skip noreply addresses, such as @users.noreply.gitlab.com
+      a ~ /@users\.noreply\./ && a !~ /@users\.noreply\.github\.com$/ { next }
+      { print a }' | sort | uniq -c | awk '$1 >= 3' | wc -l
+    ```
+
+    The command prints the estimated number of committers.
+
+Le résultat de la commande est une estimation. Il diffère de la facturation des manières suivantes :
+
+- La commande utilise une fenêtre glissante de 30 jours et les dates de commit. La facturation utilise les mois civils et compte chaque commit au mois où il est poussé.
+- La commande compte chaque adresse e-mail séparément. Pour les dépôts GitHub sur lesquels la Datadog GitHub App est installée, la facturation compte une seule fois les adresses e-mail appartenant au même développeur ; le nombre de contributeurs facturés peut donc être inférieur à l'estimation.
+- La commande compte les commits dans tous les dépôts du répertoire. La facturation compte les contributeurs séparément pour chaque produit Code Security. Pour estimer les contributeurs pour un produit, exécutez la commande dans un répertoire qui contient uniquement les dépôts où vous prévoyez d'activer ce produit.
+
+Après avoir activé Code Security, vous pouvez suivre le nombre de contributeurs depuis le début du mois pour chaque produit grâce aux [métriques d'utilisation estimée][33].
+
 ## Désactivation des fonctionnalités de Code Security {#disabling-code-security-capabilities}
 ### Désactivation de l'analyse statique des dépôts {#disabling-static-repository-scanning}
-Pour désactiver l'analyse statique du code (SAST) ou l'analyse statique de la composition logicielle :
+Pour désactiver l'analyse statique du code (SAST) ou Software Composition Analysis : 
 - Si vous analysez vos dépôts via l'analyse hébergée par Datadog, accédez à Code Security [{{< ui >}}Setup{{< /ui >}}][17], cliquez sur {{< ui >}}Enable scanning for your repositories{{< /ui >}} et désactivez les commutateurs précédemment activés pour l'analyse de tous les dépôts connectés ou de chaque dépôt.
 - Si vous analysez des dépôts de code source via vos pipelines CI, supprimez le ou les jobs concernés de vos pipelines CI.
 
@@ -425,3 +467,5 @@ Pour désactiver l'IAST, supprimez la variable d'environnement `DD_IAST_ENABLED=
 [29]: https://app.datadoghq.com/integrations/github/
 [30]: /fr/bits_ai/bits_code/setup/#configure-internet-access
 [31]: /fr/security/code_security/secret_scanning/#mute-findings
+[32]: /fr/security/code_security/software_composition_analysis/setup_static/?tab=github#scan-in-ci-pipelines
+[33]: /fr/account_management/billing/usage_metrics/

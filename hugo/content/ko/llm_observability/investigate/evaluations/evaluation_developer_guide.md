@@ -6,54 +6,54 @@ aliases:
 description: Learn how to build custom evaluators using the Agent Observability SDK.
 further_reading:
 - link: /llm_observability/investigate/evaluations/external_evaluations
-  tag: Documentation
+  tag: 설명서
   text: Learn about submitting external evaluations
 - link: /llm_observability/setup/sdk/python
-  tag: Documentation
+  tag: 설명서
   text: Learn about the Agent Observability SDK for Python
 - link: /llm_observability/instrument/api
-  tag: Documentation
+  tag: 설명서
   text: Learn about the HTTP API Reference
-title: Evaluation Developer Guide
+title: 평가자 개발자 가이드
 ---
-## Overview {#overview}
+## 개요 {#overview}
 
-This guide covers how to build custom evaluators with the Agent Observability SDK and use them in LLM Experiments and in production. 
+이 가이드에서는 Agent Observability SDK를 사용하여 사용자 지정 평가자를 빌드하고 이를 Offline Experiments 및 프로덕션 환경에서 사용하는 방법을 다룹니다.
 
 ## Key concepts {#key-concepts}
 
 An **evaluation** measures a specific quality of your LLM application's output, such as accuracy, tone, or harmfulness. You write the evaluation logic inside an **evaluator**, which receives context about the LLM interaction and returns a result.
 
 ### Running evaluators in an Experiment {#running-evaluators-in-an-experiment}
-To test your LLM application against a dataset before deploying, run your evaluators in [LLM Experiments][4]. In Experiments, evaluators run automatically: the SDK calls your evaluator on each distinct record. Use evaluators through the SDK.
+배포 전에 데이터 세트를 대상으로 LLM 애플리케이션을 테스트하려면 [Offline Experiments][4]에서 평가자를 실행합니다. Offline Experiments에서 평가자는 자동으로 실행되며, SDK는 각 개별 레코드에 대해 평가자를 호출합니다. Use evaluators through the SDK.
 
 ### Running evaluators in production {#running-evaluators-in-production}
-To monitor the quality of your live LLM responses, run evaluators in production. You can run evaluators manually with `submit_evaluation()`, or automatically with [custom LLM-as-a-judge evaluations][5]. Use evaluators through the SDK, HTTP API, or the Datadog UI.
+To monitor the quality of your live LLM responses, run evaluators in production. `submit_evaluation()`을 사용하여 평가자를 수동으로 실행하거나 [사용자 지정 LLM-as-a-judge 평가자][5]를 사용하여 자동으로 실행할 수 있습니다. Use evaluators through the SDK, HTTP API, or the Datadog UI.
 
 For production, there are two approaches:
 - **Manual evaluations** (this guide): You run evaluators in your application code and submit results with `LLMObs.submit_evaluation()` or the HTTP API. This gives you full control over evaluation logic and timing.
-- **Custom LLM-as-a-judge evaluations**: You configure evaluations in the Datadog UI using natural language prompts. Datadog automatically runs them on production traces in real time, with no code changes required.
+- **사용자 지정 LLM-as-a-judge 평가자**: Datadog UI에서 자연어 프롬프트를 사용하여 평가자를 구성합니다. Datadog automatically runs them on production traces in real time, with no code changes required.
 
-This guide focuses on manual evaluations. For managed LLM-as-a-judge evaluations, see [Custom LLM-as-a-Judge Evaluations][5].
+This guide focuses on manual evaluations. 사용자 지정 LLM-as-a-judge 평가자에 대한 자세한 내용은 [사용자 지정 LLM-as-a-Judge 평가자][5]를 참조하세요.
 
 ### Evaluation components {#evaluation-components}
 
 The evaluation system has four main components:
 
-- **[EvaluatorContext](#evaluatorcontext)**: The input to an evaluator. Contains the LLM's input, output, expected output, and span identifiers. In Experiments, the SDK builds this automatically from each dataset record. In production, you construct the EvaluatorContext yourself.
+- **[EvaluatorContext](#evaluatorcontext)**: The input to an evaluator. Contains the LLM's input, output, expected output, and span identifiers. Offline Experiments에서 SDK는 각 데이터 세트 레코드로부터 이를 자동으로 빌드합니다. In production, you construct the EvaluatorContext yourself.
 - **[EvaluatorResult](#evaluatorresult)**: The output of an evaluator. Contains a typed value, optional reasoning, a pass/fail assessment, metadata, and tags. You can also return a plain value (`str`, `float`, `int`, `bool`, `dict`) instead.
 - **[MultiEvaluatorResult](#multievaluatorresult)**: An optional container for returning multiple named metrics from a single evaluator. Each sub-value can be a plain value or its own `EvaluatorResult`. Useful when one evaluator pass produces several related metrics (for example, precision, recall, and F1).
 - **[Metric type](#metric-types)**: Determines how the evaluation value is interpreted and displayed: `categorical` (string labels), `score` (numeric), `boolean` (pass/fail), or `json` (structured data).
-- **[SummaryEvaluatorContext](#summaryevaluatorcontext)** — Experiments only. After all dataset records are evaluated, summary evaluators receive the aggregated results to compute statistics like averages or pass rates.
+- **[SummaryEvaluatorContext](#summaryevaluatorcontext)** — Offline Experiments 전용. After all dataset records are evaluated, summary evaluators receive the aggregated results to compute statistics like averages or pass rates.
 
 일반적인 흐름:
 
-- **Experiments**: Dataset record → `EvaluatorContext` → Evaluator → `EvaluatorResult` (or `MultiEvaluatorResult`) → (after all records) `SummaryEvaluatorContext` → Summary evaluator → summary result
+- **Offline Experiments**: 데이터 세트 레코드 → `EvaluatorContext` → 평가자 → `EvaluatorResult` (또는 `MultiEvaluatorResult`) → (모든 레코드 처리 후) `SummaryEvaluatorContext` → 요약 평가자 → 요약 결과
 - **Production**: Span data → `EvaluatorContext` (built manually) → Evaluator → `EvaluatorResult` → `LLMObs.submit_evaluation()` or HTTP API
 
 ## Building evaluators {#building-evaluators}
 
-There are two ways to define an evaluator using Agent Observability: class-based and function-based. In addition to these evaluators, Agent Observability has integrations with open source evaluation frameworks, such as [DeepEval][6] and [Pydantic][], that can be used in Agent Observability Experiments.
+There are two ways to define an evaluator using Agent Observability: class-based and function-based. 이러한 평가자 외에도 Agent Observability는 Agent Observability Offline Experiments에서 사용할 수 있는 [DeepEval][6] 및 [Pydantic][]과 같은 오픈 소스 평가 프레임워크와의 통합을 제공합니다.
 
 | | Class-based | Function-based |
 |---|---|---|
@@ -99,7 +99,7 @@ class SemanticSimilarityEvaluator(BaseEvaluator):
 
 #### BaseSummaryEvaluator {#basesummaryevaluator}
 
-<div class="alert alert-info">Summary evaluators are only available in experiments.</div>
+<div class="alert alert-info">요약 평가자는 오프라인 실험에서만 사용할 수 있습니다.</div>
 
 Subclass `BaseSummaryEvaluator` to create an evaluator that operates on the aggregated results of an entire experiment run. It receives a [`SummaryEvaluatorContext`](#summaryevaluatorcontext) containing all inputs, outputs, and per-evaluator results.
 
@@ -277,9 +277,9 @@ judge = LLMJudge(
 - Use `reasoning=True` in structured outputs to include an explanation in results.
 - Define pass/fail criteria with `pass_when` (boolean), `pass_values` (categorical), or `min_threshold`/`max_threshold` (score).
 
-#### Publishing an LLMJudge as a Datadog managed evaluation {#publishing-an-llmjudge-as-a-datadog-managed-evaluation}
+#### LLMJudge를 사용자 지정 LLM-as-a-judge 평가자로 게시 {#publishing-an-llmjudge-as-a-datadog-managed-evaluation}
 
-Use `LLMObs.publish_evaluator()` to push a locally-defined `LLMJudge` configuration to Datadog as a custom LLM-as-a-judge draft. This lets you define and validate an evaluator in experiments, then promote it to production without manually recreating the configuration in the UI.
+Use `LLMObs.publish_evaluator()` to push a locally-defined `LLMJudge` configuration to Datadog as a custom LLM-as-a-judge draft. 이를 통해 오프라인 실험에서 평가자를 정의 및 검증한 다음, UI에서 구성을 수동으로 다시 만들지 않고도 프로덕션 환경으로 승격할 수 있습니다.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
@@ -536,7 +536,7 @@ class ConfusionMatrixEvaluator(BaseEvaluator):
         )
 {{< /code-block >}}
 
-## Using evaluators in experiments {#using-evaluators-in-experiments}
+## 오프라인 실험에서 평가자 사용 {#using-evaluators-in-offline-experiments}
 
 Pass your evaluators to `LLMObs.experiment()` to run them against every record in a dataset. The SDK automatically builds an `EvaluatorContext` for each record and calls your evaluator. After all records are processed, any summary evaluators run on the aggregated results.
 
@@ -578,9 +578,9 @@ experiment = LLMObs.experiment(
 experiment.run()
 {{< /code-block >}}
 
-### Using managed evaluators {#using-managed-evaluators}
+### 사용자 지정 LLM-as-a-judge 평가자 사용 {#using-managed-evaluators}
 
-`RemoteEvaluator` lets you reference a [custom LLM-as-a-judge evaluation][5] configured in the Datadog UI by name, and run it as part of a local experiment. This allows you to reuse your production evaluators in offline experiments without reimplementing the evaluation logic in Python.
+`RemoteEvaluator`를 사용하면 Datadog UI에 구성된 [사용자 지정 LLM-as-a-judge 평가자][5]를 이름으로 참조하고 로컬 실험의 일부로 실행할 수 있습니다. This allows you to reuse your production evaluators in offline experiments without reimplementing the evaluation logic in Python.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
@@ -646,7 +646,7 @@ except RemoteEvaluatorError as e:
 
 ## Using evaluators in production {#using-evaluators-in-production}
 
-<div class="alert alert-info">This section covers evaluations you run and submit manually from your application code. To have Datadog run evaluations automatically on production traces, see <a href="/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations">Custom LLM-as-a-Judge Evaluations</a> instead.</div>
+<div class="alert alert-info">This section covers evaluations you run and submit manually from your application code. Datadog이 프로덕션 트레이스에서 자동으로 평가를 실행하도록 하려면 대신 <a href="/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations">사용자 지정 LLM-as-a-Judge 평가자</a>를 참조하세요.</div>
 
 To submit evaluations from your application code, construct the `EvaluatorContext` yourself, call the evaluator, and submit the result with `LLMObs.submit_evaluation()`. You can also submit evaluations through the HTTP API.
 
@@ -701,19 +701,19 @@ A frozen dataclass containing all the information needed to run an evaluation.
 | `span_id` | `str` | The span's unique identifier. |
 | `trace_id` | `str` | The trace's unique identifier. |
 
-In Experiments, the SDK populates this automatically from each dataset record. In production, you construct it yourself from your span data.
+Offline Experiments에서 SDK는 각 데이터 세트 레코드로부터 이를 자동으로 채웁니다. In production, you construct it yourself from your span data.
 
 ### EvaluatorResult {#evaluatorresult}
 
-Allows you to return rich evaluation results with additional context. Used in both Experiments and production.
+Allows you to return rich evaluation results with additional context. Offline Experiments와 프로덕션 환경 모두에서 사용됩니다.
 
 | Field | Type | Description |
 |-------|------|-------------|
 | `value` | `Union[str, float, int, bool, dict]` | The evaluation value. Type depends on `metric_type`. |
 | `reasoning` | `Optional[str]` | A text explanation of the evaluation result. |
 | `assessment` | `Optional[str]` | An assessment of this evaluation. Accepted values are `pass` and `fail`. |
-| `metadata` | `Optional[Dict[str, Any]]` | Additional metadata about the evaluation. |
-| `metadata` | `Optional[Dict[str, Any]]` | Additional metadata about the evaluation. |
+| `metadata` | `Optional[Dict[str, Any]]` | Additional metadata about the evaluation. Offline Experiments에서 숫자 점수는 낮을수록 좋은 경우 `"higher_is_better": False`를 설정합니다. |
+| `tags` | `Optional[Dict[str, str]]` | 평가 메트릭에 적용할 태그입니다. |
 
 ### MultiEvaluatorResult {#multievaluatorresult}
 
@@ -733,7 +733,7 @@ A frozen dataclass providing aggregated evaluation results across all dataset re
 | Field | Type | Description |
 |-------|------|-------------|
 | `inputs` | `List[Any]` | List of all input data from the experiment. |
-| `inputs` | `List[Any]` | List of all input data from the experiment. |
+| `outputs` | `List[Any]` | 실험에서 나온 모든 출력 데이터 목록입니다. |
 | `expected_outputs` | `List[Any]` | List of all expected outputs from the experiment. |
 | `evaluation_results` | `Dict[str, List[Any]]` | Dictionary mapping evaluator names to their results. |
 | `metadata` | `Dict[str, Any]` | Additional metadata associated with the experiment. |
@@ -764,7 +764,7 @@ Evaluation labels must follow these conventions:
 
 ### Concurrent execution {#concurrent-execution}
 
-Set the `jobs` parameter to run tasks and evaluators concurrently on multiple threads, allowing experiments to complete faster when processing multiple dataset records.
+여러 데이터 세트 레코드를 처리할 때 Offline Experiments를 더 빠르게 완료할 수 있도록 `jobs` 매개변수를 설정해 여러 스레드에서 작업과 평가자를 동시에 실행합니다.
 
 <div class="alert alert-info">Asynchronous evaluators are not yet supported for concurrent execution. Only synchronous evaluators benefit from parallel execution.</div>
 
@@ -779,7 +779,7 @@ When submitting evaluations for [OpenTelemetry-instrumented spans][3], include t
 [1]: /ko/llm_observability/investigate/evaluations/external_evaluations
 [2]: /ko/llm_observability/instrument/api/#evaluations-api
 [3]: /ko/llm_observability/instrument/otel_instrumentation
-[4]: /ko/llm_observability/improve/experiments
+[4]: /ko/llm_observability/improve/offline_experiments
 [5]: /ko/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations
 [6]: /ko/llm_observability/investigate/evaluations/external_evaluations/deepeval/
 [7]: /ko/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations#configure-the-prompt

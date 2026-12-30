@@ -16,6 +16,10 @@ further_reading:
   text: Utilice un bucle for para realizar una acción de forma iterativa
 title: Variables y parámetros
 ---
+{{< site-region region="gov2" >}}
+<div class="alert alert-info">Workflow Automation está en versión preliminar en su sitio de Datadog seleccionado ({{< region-param key=dd_site_name >}}).</div>
+{{< /site-region >}}
+
 Las siguientes variables y parámetros están disponibles en los flujos de trabajo:
 - [Variables de contexto](#context-variables): Las variables de contexto son una categoría amplia de variables inmutables que almacenan información contextual sobre un flujo de trabajo, o contienen datos que se pasan al flujo de trabajo mediante un evento de activación o mediante un paso en el flujo de trabajo.
 - [Parámetros de entrada](#input-parameters): Los parámetros de entrada son pares clave-valor inmutables que puede utilizar para pasar datos a un flujo de trabajo en tiempo de ejecución.
@@ -29,7 +33,7 @@ La creación de flujos de trabajo útiles a veces requiere pasar datos de un pas
 - **Las variables de flujo de trabajo** le brindan información sobre el flujo de trabajo actual:
     - `WorkflowName`: El nombre del flujo de trabajo.
     - `WorkflowId`: El ID del flujo de trabajo.
-    - `InstanceId`: El ID de la instancia de ejecución del flujo de trabajo.
+    - `InstanceId`: El ID de la ejecución del flujo de trabajo.
 - Algunos pasos vienen con **variables de salida de paso** integradas que le permiten pasar datos de ese paso a un paso posterior en su flujo de trabajo.
 - **Las variables de activación** son pasadas al flujo de trabajo por el evento de activación.
 - **Las variables de objeto de fuente** son pasadas al flujo de trabajo por el evento de activación.
@@ -54,7 +58,7 @@ Si no está seguro de qué variable está buscando, Datadog sugiere salidas de p
 
 ### Variables de objeto de fuente {#source-object-variables}
 
-Las variables de objeto de fuente son propiedades del evento desencadenante que se resuelven en la ejecución. Las variables disponibles en el flujo de trabajo dependen del tipo de activador que inició la instancia del flujo de trabajo. Por ejemplo, si la instancia del flujo de trabajo es activada por un monitor, la variable de ID del monitor está disponible usando `{{Source.monitor.id}}`. If the workflow is triggered by a security signal detection or notification rule, the signal ID is available using `{{Source.securitySignal.id}}`.
+Las variables del objeto de fuente son propiedades del evento desencadenante que se resuelven en tiempo de ejecución. Las variables disponibles en el flujo de trabajo dependen del tipo de activador que inició la instancia del flujo de trabajo. Por ejemplo, si la instancia del flujo de trabajo es activada por un monitor, la variable de ID del monitor está disponible usando `{{Source.monitor.id}}`. If the workflow is triggered by a security signal detection or notification rule, the signal ID is available using `{{Source.securitySignal.id}}`.
 
 Todas las variables del objeto fuente son visibles en la pestaña {{< ui >}}Context Variables{{< /ui >}}.
 

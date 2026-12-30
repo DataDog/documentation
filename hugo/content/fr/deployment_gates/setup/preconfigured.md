@@ -2,24 +2,21 @@
 description: Créez des barrières et des règles dans Datadog à l'avance, puis faites-y
   référence par service et par environnement au moment du déploiement.
 further_reading:
-- link: /deployment_gates/setup/jit
+- link: /deployment_gates/setup/inline
   tag: Documentation
-  text: Configurez des barrières de déploiement Just-In-Time (JIT)
-- link: /deployment_gates/explore
-  tag: Documentation
-  text: En savoir plus sur l'explorer de portes de déploiement
+  text: Configurer des Deployment Gates intégrés
+- link: https://www.datadoghq.com/blog/deployment-gates/
+  tag: Blog
+  text: Détectez les incidents et suspendez automatiquement les déploiements défectueux
+    avec les Deployment Gates de Datadog
 - link: /api/latest/deployment-gates
   tag: Référence API
   text: Référence de l'API des portes de déploiement
 title: Configurez des barrières de déploiement préconfigurées
 ---
-{{< callout url="http://datadoghq.com/product-preview/deployment-gates" >}}
-Les portes de déploiement sont en préversion. Si cette fonctionnalité vous intéresse, remplissez le formulaire pour demander l'accès.
-{{< /callout >}}
+Avec une barrière de déploiement **préconfigurée**, la barrière et ses règles sont conservées dans Datadog et référencées par service et par environnement au moment de l'évaluation. Les barrières préconfigurées sont adaptées lorsque vous souhaitez partager des règles entre plusieurs déploiements, gérer la configuration dans Terraform ou permettre à des utilisateurs n'utilisant pas la CI de modifier les règles dans l'interface utilisateur Datadog.
 
-Avec les barrières de déploiement **préconfigurées**, les barrières et les règles sont conservées dans Datadog et référencées par service et par environnement au moment de l'évaluation. Les barrières préconfigurées sont adaptées lorsque vous souhaitez partager des règles entre plusieurs déploiements, gérer la configuration dans Terraform ou permettre à des utilisateurs n'utilisant pas la CI de modifier les règles dans l'interface utilisateur Datadog.
-
-Vous cherchez à définir des règles en ligne dans votre configuration de déploiement ? Consultez [Barrières de déploiement Just-In-Time (JIT)][5].
+Vous cherchez à définir des règles dans votre configuration de déploiement ? Consultez [Deployment Gates intégrés][5].
 
 ## Créer une barrière {#create-a-gate}
 
@@ -29,52 +26,70 @@ Vous cherchez à définir des règles en ligne dans votre configuration de dépl
 2. Cliquez sur {{< ui >}}Create Gate{{< /ui >}}.
 3. Configurez les paramètres suivants :
    - {{< ui >}}Service{{< /ui >}} : Le nom du service (exemple : `transaction-backend`).
-   - {{< ui >}}Environment{{< /ui >}} : L'environnement cible (exemple : `dev`).
+   - {{< ui >}}Environment{{< /ui >}} : L'environnement cible (exemple : `dev`). Laissez la valeur vide pour appliquer la barrière à tous les environnements. En savoir plus dans [Barrières pour tous les environnements](#gates-for-all-environments).
    - {{< ui >}}Identifier{{< /ui >}} (facultatif, la valeur par défaut est `default`) : Nom unique pour plusieurs barrières sur le même service/environnement. Utilisez ceci pour :
      - Autoriser différentes stratégies de déploiement (exemple : `fast-deploy` vs `default`)
      - Distinguer les phases de déploiement (exemple : `pre-deploy` vs `post-deploy`)
      - Définir des phases de Canary (exemple : `pre-deploy` vs `canary-20pct`)
    - {{< ui >}}Evaluation Mode{{< /ui >}} : Activez {{< ui >}}Dry Run{{< /ui >}} pour tester le comportement de la barrière sans impacter les déploiements. L'évaluation d'une barrière en mode Dry Run répond toujours par un statut de réussite, mais le résultat dans l'application reflète l'évaluation réelle. Ceci est utile lors de l'exécution d'une évaluation initiale du comportement de la barrière sans impacter le pipeline de déploiement.
 
+### Barrières pour tous les environnements {#gates-for-all-environments}
+
+Vous pouvez configurer une barrière unique pour qu'elle s'applique à chaque environnement d'un service. Cela peut être utile lorsque vous souhaitez appliquer les mêmes règles à tous les environnements d'un service sans créer une barrière distincte pour chacun d'eux.
+
+Pour créer une barrière qui s'applique à tous les environnements d'un service, laissez le champ {{< ui >}}Environment{{< /ui >}} vide. Si vous utilisez l'[API][4] ou [Terraform][9], définissez `env` sur `*`.
+
+Lorsque vous demandez une évaluation pour la barrière, indiquez l'environnement vers lequel vous effectuez le déploiement. Datadog exécute les règles de la barrière uniquement pour cet environnement et affiche l'environnement sur la page [{{< ui >}}Evaluations{{< /ui >}}][7].
+
+Vous ne pouvez pas créer à la fois une barrière pour tous les environnements et une barrière spécifique à un environnement avec le même service et le même identifiant. Pour utiliser les deux pour un même service, donnez-leur des identifiants différents.
+
 ## Ajouter des règles à une barrière {#add-rules-to-a-gate}
 
 Chaque barrière nécessite une ou plusieurs règles pour être évaluée. Toutes les règles doivent réussir pour que la barrière réussisse. Pour chaque règle, spécifiez :
 
 1. {{< ui >}}Name{{< /ui >}} : Une étiquette descriptive qui apparaît sur la page [Évaluations des barrières de déploiement][7] (par exemple, `Check all P0 monitors`).
-2. {{< ui >}}Type{{< /ui >}} : Sélectionnez {{< ui >}}Monitor{{< /ui >}} ou {{< ui >}}Faulty Deployment Detection{{< /ui >}}.
-3. Paramètres supplémentaires basés sur le type de règle sélectionné. Consultez [Types de règles](#rule-types) pour connaître les options disponibles.
+2. {{< ui >}}Type{{< /ui >}} : Sélectionnez {{< ui >}}Bits Deployment Analysis{{< /ui >}}, {{< ui >}}Monitor{{< /ui >}} ou {{< ui >}}Faulty Deployment Detection{{< /ui >}}.
+3. Paramètres supplémentaires basés sur le type de règle sélectionné. Consultez la section [Règles](#rules) pour connaître les paramètres disponibles.
 4. {{< ui >}}Evaluation Mode{{< /ui >}}: Lorsqu'une règle est définie comme {{< ui >}}Dry Run{{< /ui >}}, son résultat n'est pas pris en compte lors du calcul du résultat global de la porte.
 
-## Types de règles {#rule-types}
+## Règles {#rules}
 
-Pour le schéma complet et toutes les options disponibles, consultez la [référence de l'API des portes de déploiement][4].
+Cette section répertorie les paramètres pour chaque type de règle. Pour savoir comment chaque type de règle est évalué, consultez [Règles dans la vue d'ensemble des Deployment Gates][8]. Pour le schéma complet et toutes les options disponibles, consultez la [référence de l'API des portes de déploiement][4].
 
 {{< tabs >}}
+{{% tab "Analyse de déploiement Bits" %}}
+<div class="alert alert-info">L'analyse de déploiement Bits est en préversion. Pour demander l'accès, consultez la <a href="https://www.datadoghq.com/product-preview/bits-deployment-analysis/">page de préversion</a>.</div>
+
+Pour savoir comment les règles d'analyse de déploiement Bits sont évaluées, consultez [Règles d'analyse de déploiement Bits][1]. Avant d'ajouter cette règle, passez en revue les [prérequis pour l'analyse de déploiement Bits][3].
+
+Paramètres pour les règles d'analyse de déploiement Bits préconfigurées :
+
+- {{< ui >}}Duration{{< /ui >}} : La période (en secondes) pendant laquelle observer la nouvelle version avant de vérifier les signaux d'intégrité, jusqu'à 7 200 (2 heures). Pour plus de conseils, consultez [Définir la période d'évaluation en fonction du trafic de service][2].
+
+Les demandes d'évaluation pour les barrières avec des règles d'analyse de déploiement Bits doivent inclure `version`.
+
+Exemple d'objet `options` pour une règle d'analyse de déploiement Bits préconfigurée, créée via l'API :
+
+```json
+"options": {
+  "duration": 900
+}
+```
+
+[1]: /fr/deployment_gates/#bits-deployment-analysis-rules
+[2]: /fr/deployment_gates/#set-the-evaluation-period-based-on-service-traffic
+[3]: /fr/deployment_gates/#prerequisites-for-bits-deployment-analysis
+{{% /tab %}}
 {{% tab "Monitor" %}}
-La règle Monitor évalue l'état d'un ensemble de monitors sur une période configurable. Sélectionnez des monitors à l'aide d'une requête de recherche ou d'une liste explicite de monitors. Ces méthodes de sélection sont mutuellement exclusives. La règle peut échouer si, à tout moment pendant la période d'évaluation :
+Pour savoir comment les règles de surveillance sont évaluées, consultez [Règles de surveillance][1].
 
-- Aucun groupe de monitors ne correspond à la sélection configurée.
-- Un ID de monitor explicite n'existe pas ou n'est pas disponible pour votre organisation.
-- Plus de 300 monitors correspondent à la sélection configurée.
-- Tout groupe de monitors correspondant est dans l'état `ALERT` ou `NO_DATA`.
+Paramètres pour les règles de surveillance préconfigurées :
 
-##### Paramètres de configuration {#configuration-settings}
+- {{< ui >}}Monitors matching query{{< /ui >}} : Entrez une requête de recherche de moniteurs. Pour la syntaxe et des exemples, consultez [Requêtes de recherche de moniteurs][2]. Ne peut pas être utilisé avec {{< ui >}}Specific monitors{{< /ui >}}.
+- {{< ui >}}Specific monitors{{< /ui >}} : Sélectionnez des monitors individuels et, éventuellement, les groupes exacts à évaluer pour chaque monitor. Seuls les groupes sélectionnés sont évalués, de sorte que les alertes sur d'autres groupes ne font pas échouer la règle. Si vous ne sélectionnez aucun groupe, tous les groupes de ce moniteur sont évalués. Ne peut pas être utilisé avec {{< ui >}}Monitors matching query{{< /ui >}}.
+- {{< ui >}}Duration{{< /ui >}} : La période de temps (en secondes) pendant laquelle les monitors sélectionnés sont évalués. Pour obtenir des conseils sur le choix d'une durée, consultez [Définir la période d'évaluation en fonction du trafic de service][3].
 
-- {{< ui >}}Monitors matching query{{< /ui >}} : Saisissez une requête basée sur la [syntaxe de recherche de monitor][1]. Filtrer sur les tags de monitor :
-  - Tags statiques de monitor : `service:transaction-backend`
-  - Tags dans la requête du monitor : `scope:"service:transaction-backend"`
-  - Tags dans un [regroupement de monitors][2] : `group:"service:transaction-backend"`
-- {{< ui >}}Specific monitors{{< /ui >}} : Sélectionnez des monitors individuels et, éventuellement, les groupes exacts à évaluer pour chaque monitor. Lorsqu'aucun groupe n'est sélectionné, tous les groupes de ce monitor sont évalués.
-- {{< ui >}}Duration{{< /ui >}} : La période de temps (en secondes) pendant laquelle les monitors sélectionnés sont évalués. La valeur par défaut est 0 (les monitors sont évalués instantanément). Le maximum est de 7200 secondes (2 heures).
-
-##### Exemples de requêtes {#example-queries}
-
-- `env:prod service:transaction-backend`
-- `env:prod (service:transaction-backend OR group:"service:transaction-backend" OR scope:"service:transaction-backend")`
-- `tag:"use_deployment_gates" team:payment`
-- `tag:"use_deployment_gates" AND (NOT group:("team:frontend"))`
-
-##### Exemple d'API pour des monitors spécifiques {#specific-monitors-api-example}
+Exemple d'objet `options` pour une règle de surveillance préconfigurée avec des ID de moniteur spécifiques, créé via l'API :
 
 ```json
 "options": {
@@ -82,62 +97,48 @@ La règle Monitor évalue l'état d'un ensemble de monitors sur une période con
     {"id": "12345678", "groups": []},
     {"id": "87654321", "groups": ["service:api", "env:prod"]}
   ],
-  "duration": 300
+  "duration": 900
 }
 ```
 
-Chaque `id` est un ID de monitor décimal. Les valeurs de groupe sont des noms de groupe exacts. N'envoyez pas `query` avec `monitor_ids`.
+Dans chaque entrée `monitor_ids` :
 
-**Remarques** :
-- `group` les filtres de requête et `monitor_ids[].groups` évaluent uniquement les groupes correspondants.
-- Un ID de monitor explicite qui n'existe pas ou qui n'est pas disponible pour votre organisation entraîne l'échec de la règle. Si le monitor existe mais est exclu car mis en sourdine ou si ses groupes sélectionnés ne contiennent aucune donnée, la règle applique le comportement en l'absence de groupes correspondants.
-- Les monitors mis en sourdine sont automatiquement exclus des deux modes de sélection.
+- `id` est l'ID numérique du moniteur, sous forme de chaîne.
+- Chaque valeur `groups` doit correspondre exactement à un nom de groupe sur ce moniteur.
 
-[1]: /fr/monitors/manage/search/
-[2]: /fr/monitors/manage/#triggered-monitors
+[1]: /fr/deployment_gates/#monitor-rules
+[2]: /fr/deployment_gates/#monitor-search-queries
+[3]: /fr/deployment_gates/#set-the-evaluation-period-based-on-service-traffic
 {{% /tab %}}
-{{% tab "Détection de déploiement défectueux APM" %}}
-Ce type de règle utilise l'analyse [Détection de déploiement défectueux APM][1] de Watchdog pour comparer la version déployée aux versions précédentes du même service. L'analyse détecte :
+{{% tab "Watchdog Faulty Deployment Detection" %}}
+Pour savoir comment les règles Watchdog Faulty Deployment Detection (FDD) sont évaluées, consultez [Règles Watchdog Faulty Deployment Detection][1].
 
-- De nouveaux types d'erreurs.
-- Des augmentations significatives des taux d'erreur par rapport aux versions précédentes.
+Paramètres pour les règles FDD préconfigurées :
 
-L'analyse est effectuée automatiquement pour tous les services instrumentés par APM, et aucune configuration préalable n'est requise.
+- {{< ui >}}Allowed Resources{{< /ui >}} : Une liste séparée par des virgules de ressources APM à inclure dans l'analyse. Ne peut pas être utilisé avec {{< ui >}}Excluded Resources{{< /ui >}}.
+- {{< ui >}}Excluded Resources{{< /ui >}} : Une liste séparée par des virgules de ressources APM à exclure de l'analyse. Ne peut pas être utilisé avec {{< ui >}}Allowed Resources{{< /ui >}}.
+- {{< ui >}}Duration{{< /ui >}}: La période de temps (en secondes) pendant laquelle l'analyse s'exécute. Pour obtenir des conseils sur le choix d'une durée, consultez [Définir la période d'évaluation en fonction du trafic de service][2].
 
-##### Paramètres de configuration {#configuration-settings-1}
-
-- {{< ui >}}Operation Name{{< /ui >}}: Rempli automatiquement à partir des paramètres de [l'opération principale APM][3] du service.
-- {{< ui >}}Duration{{< /ui >}}: La période de temps (en secondes) pendant laquelle l'analyse s'exécute. Pour une confiance optimale dans l'analyse, cette valeur doit être d'au moins 900 secondes (15 minutes) après le début d'un déploiement. Le maximum est de 7200 secondes (2 heures).
-- {{< ui >}}Allowed Resources{{< /ui >}} (facultatif) : Une liste séparée par des virgules de [ressources APM][2] à inclure dans l'analyse. Lorsqu'elles sont spécifiées, seules les ressources listées sont analysées. Mutuellement exclusif avec {{< ui >}}Excluded Resources{{< /ui >}}.
-- {{< ui >}}Excluded Resources{{< /ui >}} (facultatif) : Une liste séparée par des virgules de [ressources APM][2] à ignorer (telles que les endpoints à faible volume ou à faible priorité). Mutuellement exclusif avec {{< ui >}}Allowed Resources{{< /ui >}}.
-
-**Remarques** :
-- La règle est évaluée pour chaque valeur de [tag principal supplémentaire][4] ainsi que pour une analyse globale. Pour ne prendre en compte qu'un seul tag principal, spécifiez-le lors de la [demande d'évaluation de la porte](#evaluate-a-gate-from-your-pipeline).
-- De nouvelles erreurs et des augmentations du taux d'erreur sont détectées au niveau de la ressource.
-- Ce type de règle ne prend pas en charge les services marqués comme `database` ou `inferred service`.
-
-[1]: /fr/watchdog/faulty_deployment_detection/
-[2]: /fr/tracing/services/resource_page/
-[3]: /fr/tracing/guide/configuring-primary-operation/#primary-operations
-[4]: /fr/tracing/guide/setting_primary_tags_to_scope/?tab=helm#add-additional-primary-tags-in-datadog
+[1]: /fr/deployment_gates/#watchdog-faulty-deployment-detection-rules
+[2]: /fr/deployment_gates/#set-the-evaluation-period-based-on-service-traffic
 {{% /tab %}}
 {{< /tabs >}}
 
 ## Évaluez une porte depuis votre pipeline {#evaluate-a-gate-from-your-pipeline}
 
-Une fois la porte configurée, demandez une évaluation lors du déploiement du service associé et décidez de bloquer ou de poursuivre le déploiement en fonction du résultat.
+Une fois la barrière configurée, demandez une évaluation pour le service et l'environnement vers lesquels vous effectuez le déploiement, puis décidez de bloquer ou de poursuivre le déploiement en fonction du résultat.
 
 {{< tabs >}}
 {{% tab "Interface de ligne de commande datadog-ci" %}}
-La commande [datadog-ci][1] `deployment gate` exécute l'évaluation en une seule commande :
+La commande [datadog-ci][1] `deployment gate` exécute l'évaluation en une seule commande :
 
 ```bash
 datadog-ci deployment gate --service transaction-backend --env staging --identifier default
 ```
 
-Si la porte de déploiement contient des règles de détection de déploiement défectueux APM, spécifiez également la version (par exemple, `--version 1.0.1`).
+Si la barrière de déploiement contient des règles d'analyse de déploiement Bits ou des règles Watchdog Faulty Deployment Detection, spécifiez également la version (par exemple, `--version 1.0.1`).
 
-La commande :
+La commande :
 
 - Envoie une requête pour démarrer l'évaluation de la porte et bloque jusqu'à ce que l'évaluation soit terminée.
 - Fournit un délai d'expiration configurable pour la durée d'attente d'une évaluation.
@@ -146,10 +147,10 @@ La commande :
 
 La commande `deployment gate` est disponible dans les versions v3.17.0 et ultérieures de datadog-ci.
 
-**Variables d'environnement requises** :
+**Variables d'environnement requises** :
 
-- `DD_API_KEY` : Votre [clé d'API][2].
-- `DD_APP_KEY` : Votre [clé d'application][3].
+- `DD_API_KEY` : Votre [clé d'API][2].
+- `DD_APP_KEY` : Votre [clé d'application][3].
 - `DD_BETA_COMMANDS_ENABLED=1`: La commande `deployment gate` est une commande bêta.
 
 Pour obtenir des options de configuration complètes et des exemples d'utilisation, consultez la [`deployment gate` documentation de la commande][4].
@@ -163,10 +164,10 @@ Pour obtenir des options de configuration complètes et des exemples d'utilisati
 {{% tab "Argo Rollouts" %}}
 Appelez les Deployment Gates depuis une ressource Kubernetes Argo Rollouts en créant un [AnalysisTemplate][1] ou un [ClusterAnalysisTemplate][1]. Le modèle exécute la [commande de porte de déploiement datadog-ci][7] pour interagir avec l'API Deployment Gates.
 
-Utilisez le modèle ci-dessous comme point de départ :
+Utilisez le modèle ci-dessous comme point de départ :
 
 - Remplacez `<YOUR_DD_SITE>` par votre [nom de site Datadog][2] (par exemple, {{< region-param key="dd_site" code="true" >}}).
-- Définissez la [clé d'API][5] et la [clé d'application][6] en tant que variables d'environnement. L'exemple utilise un [Secret Kubernetes][3] nommé `datadog` avec deux valeurs de données : `api-key` et `app-key`. Vous pouvez également transmettre les valeurs en texte brut avec `value` au lieu de `valueFrom`.
+- Définissez la [clé d'API][5] et la [clé d'application][6] en tant que variables d'environnement. L'exemple utilise un [Secret Kubernetes][3] nommé `datadog` avec deux valeurs de données : `api-key` et `app-key`. Vous pouvez également transmettre les valeurs en texte brut avec `value` au lieu de `valueFrom`.
 
 ```yaml
 apiVersion: argoproj.io/v1alpha1
@@ -214,7 +215,7 @@ spec:
 - `ttlSecondsAfterFinished` supprime les jobs terminés après 5 minutes.
 - `backoffLimit` est défini sur 0 car le job ne doit pas être relancé si l'évaluation de la porte échoue.
 
-Après avoir créé le modèle d'analyse, référencez-le depuis la stratégie Argo Rollouts :
+Après avoir créé le modèle d'analyse, référencez-le depuis la stratégie Argo Rollouts :
 
 ```yaml
 apiVersion: argoproj.io/v1alpha1
@@ -243,7 +244,7 @@ spec:
                 valueFrom:
                   fieldRef:
                     fieldPath: metadata.labels['tags.datadoghq.com/service']
-              - name: version #Required for APM Faulty Deployment Detection rules
+              - name: version # Required for Bits Deployment Analysis and Watchdog Faulty Deployment Detection rules
                 valueFrom:
                   fieldRef:
                     fieldPath: metadata.labels['tags.datadoghq.com/version']
@@ -294,7 +295,7 @@ jobs:
           # Your deployment commands here
 ```
 
-Si la porte de déploiement contient des règles de détection de déploiement défectueux APM, spécifiez également la version (par exemple, `version: 1.0.1`).
+Si la barrière de déploiement contient des règles d'analyse de déploiement Bits ou des règles Watchdog Faulty Deployment Detection, spécifiez également la version (par exemple, `version: 1.0.1`).
 
 L'action :
 
@@ -303,10 +304,10 @@ L'action :
 - Dispose de tentatives automatiques intégrées en cas d'erreurs.
 - Accepte `fail-on-error` pour personnaliser le comportement en cas d'erreurs Datadog inattendues.
 
-**Variables d'environnement requises** :
+**Variables d'environnement requises** :
 
-- `DD_API_KEY` : Votre [clé d'API][2].
-- `DD_APP_KEY` : Votre [clé d'application][3].
+- `DD_API_KEY` : Votre [clé d'API][2].
+- `DD_APP_KEY` : Votre [clé d'application][3].
 
 Pour des options de configuration complètes et des exemples d'utilisation, consultez le [`DataDog/deployment-gate-github-action` dépôt][4].
 
@@ -443,16 +444,16 @@ done
 
 Le script :
 
-- Reçoit trois entrées : `service`, `environment` et `version`. `version` est requis si la porte comporte des règles de détection de déploiement défectueux APM. Vous pouvez également ajouter `identifier` et `primary_tag` si nécessaire.
+- Reçoit trois entrées : `service`, `environment` et `version`. `version` est requis si la barrière contient des règles d'analyse de déploiement Bits ou des règles Watchdog Faulty Deployment Detection. Vous pouvez également ajouter `identifier` et `primary_tag` si nécessaire.
 - Envoie une requête pour démarrer l'évaluation et enregistre le `evaluation_id`. Gère les codes de réponse HTTP :
   - 5xx : erreur serveur, réessaie avec un délai.
   - 4xx : erreur client, l'évaluation échoue.
   - 2xx : évaluation lancée.
-- Interroge l'endpoint du statut de l'évaluation avec le `evaluation_id` jusqu'à ce que l'évaluation soit terminée :
+- Interroge l'endpoint du statut de l'évaluation avec le `evaluation_id` jusqu'à ce que l'évaluation soit terminée :
   - 5xx : erreur serveur, réessaie avec un délai.
   - 404 : évaluation pas encore lancée, réessaie avec un délai.
   - 4xx (sauf 404) : erreur client, l'évaluation échoue.
-  - 2xx : vérifiez `gate_status` et réessayez avec un délai si ce n'est pas terminé.
+  - 2xx : vérifiez `gate_status` et réessayez avec un délai si ce n'est pas terminé.
 - Interroge toutes les 15 secondes jusqu'à ce que l'évaluation soit terminée ou que le temps d'interrogation maximal (10800 secondes = 3 heures par défaut) soit atteint.
 - Si toutes les tentatives sont épuisées pour la requête initiale (réponses 5xx), le script traite cela comme un succès pour être résilient aux défaillances de l'API.
 
@@ -502,12 +503,12 @@ EOF
 Attributs facultatifs :
 
 - `identifier`: Facultatif, par défaut `default`.
-- `version`: Requis pour les règles de détection de déploiement défectueux APM.
-- `primary_tag`: Optionnel, restreint l'analyse de détection de déploiement défectueux APM au tag principal sélectionné.
+- `version` : requis pour les règles d'analyse de déploiement Bits et les règles Watchdog Faulty Deployment Detection.
+- `primary_tag` : facultatif, limite l'analyse Watchdog Faulty Deployment Detection au tag principal sélectionné.
 
 **Note** : Une réponse HTTP 404 peut signifier que la porte n'a pas été trouvée, ou que la porte a été trouvée mais ne contient aucune règle.
 
-Si l'évaluation Deployment Gate a été lancée avec succès, un code d'état HTTP 202 est renvoyé :
+Si l'évaluation Deployment Gate a été lancée avec succès, un code d'état HTTP 202 est renvoyé :
 
 ```json
 {
@@ -523,7 +524,7 @@ Si l'évaluation Deployment Gate a été lancée avec succès, un code d'état H
 
 Le champ `data.attributes.evaluation_id` contient l'identifiant unique de cette évaluation Deployment Gate.
 
-Récupérez le statut d'une évaluation Deployment Gate en interrogeant l'endpoint de statut avec l'identifiant d'évaluation :
+Récupérez le statut d'une évaluation Deployment Gate en interrogeant l'endpoint de statut avec l'identifiant d'évaluation :
 
 ```bash
 curl -X GET "https://api.<YOUR_DD_SITE>/api/v2/deployments/gates/evaluation/<evaluation_id>" \
@@ -580,7 +581,7 @@ Lors de l'intégration des portes de déploiement dans votre workflow Continuous
 
 1. Créez une porte pour un service et réglez {{< ui >}}Evaluation Mode{{< /ui >}} sur {{< ui >}}Dry Run{{< /ui >}}.
 2. Ajoutez l'évaluation Deployment Gate à votre processus de déploiement. Tant que la porte est en mode Dry Run, l'API renvoie toujours `pass` et les déploiements ne sont pas affectés par le résultat de la porte.
-3. Après une certaine période (par exemple, 1 à 2 semaines), vérifiez les exécutions de Deployment Gate et des règles sur la page {{< ui >}}Deployment Gates Evaluations{{< /ui >}}. L'interface utilisateur affiche le statut réel, vous permettant ainsi de voir quand Deployment Gate aurait échoué et pour quelle raison.
+3. Après une certaine période (par exemple, 1 à 2 semaines), vérifiez les exécutions de Deployment Gate et des règles sur la page {{< ui >}}Deployment Gates Evaluations{{< /ui >}}. L'interface utilisateur affiche le statut réel, vous permettant ainsi de voir quand Deployment Gate aurait échoué et pour quelle raison.
 4. Lorsque vous êtes certain que le comportement de la porte est conforme à vos attentes, modifiez la porte et passez le mode d'évaluation de {{< ui >}}Dry Run{{< /ui >}} à {{< ui >}}Active{{< /ui >}}. Ensuite, l'API commence à renvoyer le statut réel et les déploiements commencent à être promus ou annulés en fonction du résultat de la Deployment Gate.
 
 ## Pour aller plus loin {#further-reading}
@@ -591,6 +592,8 @@ Lors de l'intégration des portes de déploiement dans votre workflow Continuous
 [2]: https://app.datadoghq.com/organization-settings/api-keys
 [3]: https://app.datadoghq.com/organization-settings/application-keys
 [4]: /fr/api/latest/deployment-gates
-[5]: /fr/deployment_gates/setup/jit
+[5]: /fr/deployment_gates/setup/inline
 [6]: https://app.datadoghq.com/ci/deployment-gates/gates
 [7]: https://app.datadoghq.com/ci/deployment-gates/evaluations
+[8]: /fr/deployment_gates/#rules
+[9]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/deployment_gate

@@ -2,137 +2,137 @@
 aliases:
 - /ja/software_catalog/developer_homepage
 - /ja/internal_developer_portal/developer_homepage
-description: Internal Developer Portal Homepage では、チームのエンティティ、GitHub プルリクエスト、GitLab
-  マージリクエスト、Jira および Linear チケット、Datadog Work Items を一元的に表示します。
+description: Internal Developer Portal Homepage では、チームのエンティティ、GitHub のプルリクエスト、GitLab
+  のマージリクエスト、Jira と Linear のチケット、Datadog Work Items を一元的に確認できます。
 further_reading:
 - link: https://www.datadoghq.com/blog/datadog-idp-homepage/
   tag: ブログ
-  text: IDP Homepage で 1 日を始めましょう
+  text: IDP Homepage で一日を始める
 - link: /integrations/github/
   tag: ドキュメント
-  text: GitHub インテグレーションについて
+  text: GitHub インテグレーションについて学ぶ
 - link: /integrations/gitlab-source-code/
   tag: ドキュメント
-  text: GitLab Source Code インテグレーションについて
+  text: GitLab インテグレーションについて学ぶ
 - link: /integrations/jira/#configure-a-jira-webhook
   tag: ドキュメント
-  text: Jira インテグレーションについて
+  text: Jira インテグレーションについて学ぶ
 - link: /integrations/linear/#configure-a-linear-webhook
   tag: ドキュメント
-  text: Linear インテグレーションについて
+  text: Linear インテグレーションについて学ぶ
 site_support_id: idp
 title: ホームページ
 ---
-{{< img src="tracing/software_catalog/idp_homepage_2.png" alt="レビュー待ちのプルリクエストと割り当てられたチケットが表示されている IDP Homepage。" style="width:100%;" >}}
+{{< img src="tracing/software_catalog/idp_homepage_2.png" alt="レビュー待ちのプルリクエストと割り当てられたチケットを表示する IDP Homepage。" style="width:100%;" >}}
 
 ## 概要 {#overview}
 
-[IDP Homepage][5] では、チームのエンティティと毎日のタスクを一元的に表示します。 
+[IDP Homepage][5] では、チームのエンティティと日々のタスクを一元的に確認できます。 
 
-このビューで、以下のことができます。
-- スコアカード、最近のデプロイ、モニター、問題、インシデント、ダッシュボード、オンコールステータスなど、チームのエンティティに関する主要な情報を表示します。
-- GitHub、GitLab、Jira、Linear で自分に割り当てられたタスクを追跡します。
-- アラートが発生しているモニターや失敗したデプロイを特定します。
+このビューでは、以下のことができます。
+- スコアカード、最近のデプロイ、モニター、課題、インシデント、ダッシュボード、オンコール状況など、チームのエンティティに関する主要な情報を確認できます。
+- GitHub、GitLab、Jira、Linear にまたがる、自分に割り当てられたタスクを追跡できます。
+- アラートが発生しているモニターや失敗したデプロイを特定できます。
 
 ## 前提条件 {#prerequisites}
 
-ホームページは、Datadog インテグレーションからデータを集計します。ホームページを使用する前に、以下を設定してください。
+Homepage は、Datadog インテグレーションからのデータを集約します。Homepage を使用する前に、以下を設定します。
 
-- **GitHub**: **Your PRs** の **GitHub** タブに必要です。管理者が [GitHub インテグレーション][1] と Webhook を設定し、各ユーザーが自分の GitHub アカウントでサインインします。
-- **GitLab Source Code**: **Your PRs** の **GitLab** タブに必要です。管理者が [GitLab Source Code インテグレーション][2] と Webhook を設定し、各ユーザーが自分の GitLab アカウントでサインインします。
-- **Jira**: **Your Tickets** の **Jira** タブに必要です。管理者が [Jira Webhook を設定します][3]。
-- **Linear**: **Your Tickets** の **Linear** タブに必要です。管理者が [Linear Webhook を設定します][4]。
+[- **GitHub**]: [**Your PRs**] の [**GitHub**] タブに必要です。管理者が [GitHub インテグレーション][1] と webhook を設定し、各ユーザーが自身の GitHub アカウントでサインインします。
+[- **GitLab**]: [**Your PRs**] の [**GitLab**] タブに必要です。管理者が [GitLab インテグレーション][2] と webhook を設定し、各ユーザーが自身の GitLab アカウントでサインインします。
+[- **Jira**]: [**Your Tickets**] の [**Jira**] タブに必要です。管理者が [Jira webhook を設定][3] します。
+[- **Linear**]: [**Your Tickets**] の [**Linear**] タブに必要です。管理者が [Linear webhook を設定][4] します。
 
-## ホームページを構成する {#configure-the-homepage}
+## Homepage の設定 {#configure-the-homepage}
 
-ページをパーソナライズするには、[IDP Homepage][5] の上部にある**構成**をクリックします。**ホームページ設定**パネルが開き、**セクションレイアウト**と **Integrations** の 2 つのタブが表示されます。変更を行った後、**保存**をクリックして適用するか、**キャンセル**をクリックして破棄します。
+[IDP Homepage][5] の上部にある [**Configure**](設定) をクリックして、ページをカスタマイズします。[**Homepage settings**](ホームページ設定) パネルが開き、[**Section layout**](セクションレイアウト) と [**Integrations**](インテグレーション) の 2 つのタブが表示されます。変更後、[**Save**](保存) をクリックして適用するか、[**Cancel**](キャンセル) をクリックして破棄します。
 
-### セクションレイアウト {#section-layout}
+### Section layout {#section-layout}
 
-**セクションレイアウト**タブでは、ホームページに表示するセクションとその表示順序を管理できます。利用可能なセクション: **Your PRs**、**Your Tickets**、**Services & Entities**、**Apps**。
+[**Section layout**] タブでは、Homepage に表示するセクションとその表示順序を設定します。利用可能なセクションは、[**Your PRs**]、[**Your Tickets**]、[**Services & Entities**](サービスとエンティティ)、[**Apps**](アプリ) です。
 
 - セクションの順序を変更するには、ハンドルをドラッグして新しい位置に移動します。
 - セクションを表示または非表示にするには、その横にある表示アイコンをクリックします。
-- デフォルトのセクションと順序に戻すには、**レイアウトをリセット**をクリックします。
+- デフォルトのセクションと順序に戻すには、[**Reset Layout**](レイアウトをリセット) をクリックします。
 
 ### Integrations {#integrations}
 
-**Integrations** タブでは、どのインテグレーションを有効にするか、またそれぞれがホームページに何を表示するかを管理できます。Integrations は、**PR** や **Work Items** など、それらが反映されるセクションごとにグループ化されています。
+[**Integrations**] タブでは、どのインテグレーションを有効にするか、また各インテグレーションが Homepage に何を表示するかを設定します。インテグレーションは、[**PRs**](プルリクエスト) や [**Work Items**](作業項目) など、データの表示先となるセクションごとにグループ化されています。
 
-各インテグレーションには、有効または無効にするためのトグルがあります。インテグレーションを無効にすると、そのデータはホームページに表示されなくなります。インテグレーションによっては、以下も可能です。
+各連携には、有効または無効にするための切り替えスイッチがあります。インテグレーションを無効にすると、そのデータは Homepage に表示されなくなります。インテグレーションに応じて、以下の操作もできます。
 
-- 表示する接続済みアカウント、インスタンス、または組織を選択します。たとえば、GitLab インテグレーションには**インスタンス**セレクターが含まれています。
-- インテグレーションの構成を開いて、コネクションを管理します。たとえば、GitHub インテグレーションには**構成**オプションが含まれています。
+- 表示する接続済みアカウント、インスタンス、または組織を選択します。例えば、GitLab インテグレーションには [**Instance**](インスタンス) セレクターがあります。
+- 連携の設定を開いて、接続を管理します。例えば、GitHub インテグレーションには [**Configure**] オプションがあります。
 
-## Your PRs {#your-prs}
+## [Your PRs] {#your-prs}
 
-**Your PRs** セクションでは、ソース管理からの個人のアクションアイテムが集約されるため、ホームページを離れることなく、自分に割り当てられたプルリクエストやマージリクエストを追跡できます。**GitHub** タブと **GitLab** タブを切り替えて、各ソースを表示します。
+[**Your PRs**] セクションには、ソース管理にある自分の対応事項が集約されるため、Homepage を離れることなく、自分に割り当てられたプルリクエストやマージリクエストを追跡できます。[**GitHub**] タブと [**GitLab**] タブを切り替えて、各ソースを表示します。
 
-{{< img src="tracing/software_catalog/your_prs_table.png" alt="ステータスごとにグループ化された GitHub プルリクエストが表示されている Your PRs セクション。" style="width:100%;" >}}
+{{< img src="tracing/software_catalog/your_prs_table.png" alt="ステータスごとにグループ化された GitHub のプルリクエストを表示する [Your PRs] セクション。" style="width:100%;" >}}
 
 ### GitHub {#github}
 
-**GitHub** タブでは、レビュー状態ごとにグループ化された、対応が必要なプルリクエストが表示されるため、ホームページを離れることなく対処できます。
+[**GitHub**] タブには、レビュー状態ごとにグループ化された対応が必要なプルリクエストが表示されるため、Homepage を離れることなく対応できます。
 
-GitHub アカウントでサインインすると、ステータスごとにグループ化されたプルリクエストがタブに読み込まれます。組織が GitHub インテグレーションを構成していない場合、このタブには空の状態が表示され、[GitHub インテグレーションタイル][1] から有効にするよう促すメッセージが表示されます。GitHub からプルリクエストを読み取るには、このインテグレーションに以下の権限が必要です。
+GitHub アカウントでサインインすると、このタブにステータスごとにグループ化されたプルリクエストが読み込まれます。組織が GitHub インテグレーションを設定していない場合、このタブには空の状態と、[GitHub インテグレーションタイル][1] から有効にするよう促すメッセージが表示されます。GitHub から PR (プルリクエスト) を読み取るには、このインテグレーションに以下の権限が必要です。
 
-- メンバー: 読み取り
-- メタデータ: 読み取り
-- プルリクエスト: 読み取り
-- コンテンツ: 読み取り
-- ステータス: 読み取り
-- チェック: 読み取り
+- Members: Read
+- Metadata: Read
+- Pull Requests: Read
+- Contents: Read
+- Statuses: Read
+- Checks: Read
 
-Datadog で複数の GitHub 組織が接続されている場合、それらを切り替えるには Integrations の読み取り権限が必要です。
+Datadog で複数の GitHub 組織が接続されている場合、それらを切り替えるには [Integrations Read] 権限が必要です。
 
 ### GitLab {#gitlab}
 
-**GitLab** タブには、レビュー状態ごとにグループ化された、対応が必要なマージリクエストが表示されます。それぞれについて、レビューと承認のステータス、パイプラインのステータスとマージのブロック要因、解決済みおよび未解決のディスカッション数が表示されます。
+[**GitLab**] タブには、レビュー状態ごとにグループ化された、対応が必要なマージリクエストが表示されます。それぞれについて、レビューと承認のステータス、パイプラインのステータスとマージのブロッカー、解決済みおよび未解決のディスカッション数が表示されます。
 
-GitLab アカウントでサインインすると、ステータスごとにグループ化されたマージリクエストがタブに読み込まれます。組織が GitLab ソースコードインテグレーションを構成していない場合、このタブには空の状態が表示され、[GitLab ソースコードインテグレーションタイル][2] から有効にするよう促すメッセージが表示されます。
+GitLab アカウントでサインインすると、タブにステータスごとにグループ化されたマージリクエストが読み込まれます。組織で GitLab インテグレーションが設定されていない場合、このタブには空の状態と、[GitLab インテグレーションタイル][2] から有効にするよう促すメッセージが表示されます。
 
-Datadog 内に複数の GitLab インスタンスが接続されている場合は、**インスタンス**セレクターを使用して、表示するインスタンスを選択します。
+Datadog 内で複数の GitLab インスタンスが接続されている場合は、[**Instance**] セレクターを使用して、表示するインスタンスを選択します。
 
-## チケット {#your-tickets}
+## [Your tickets] {#your-tickets}
 
-**Your Tickets** セクションでは、Jira、Linear、Datadog Work Management 全体で自分に割り当てられた項目が集約されるため、ホームページを離れることなく未完了の作業を追跡できます。**Jira**、**Linear**、**Work Items** タブを切り替えて各ソースを表示し、**Display** を使用して項目の表示方法を変更します。
+[**Your Tickets**] セクションでは、Jira、Linear、Datadog Work Management で自分に割り当てられた項目が集約されるため、Homepage を離れることなく未完了の作業を追跡できます。[**Jira**]、[**Linear**]、[**Work Items**] タブを切り替えて各ソースを表示し、[**Display**](表示) を使用して項目の表示方法を変更します。
 
-{{< img src="tracing/software_catalog/your_tickets_table.png" alt="ステータス別にグループ化された Jira チケットが表示されている Your Tickets セクション。" style="width:100%;" >}}
+{{< img src="tracing/software_catalog/your_tickets_table.png" alt="ステータスごとにグループ化された Jira チケットを表示する [Your Tickets] セクション。" style="width:100%;" >}}
 
 ### Jira {#jira}
 
-**Jira** タブには、自分に割り当てられた Jira チケットがステータス別にグループ化されて表示されます。設定後、割り当てられたチケットが自動的に表示されます。
+[**Jira**] タブには、自分に割り当てられた Jira チケットがステータスごとに一覧表示されます。セットアップ後、割り当てられたチケットが自動的に表示されます。
 
 ### Linear {#linear}
 
-**Linear** タブには、自分に割り当てられた Linear の問題がステータス別にグループ化されて表示されます。設定後、割り当てられた問題が自動的に表示されます。
+[**Linear**] タブには、自分に割り当てられた Linear の課題がステータスごとに一覧表示されます。セットアップ後、割り当てられた課題が自動的に表示されます。
 
-### Work Items {#work-items}
+### [ Work Items{#work-items}](ワークアイテム)
 
-**Work Items** タブには、自分に割り当てられた Datadog Work Management の作業項目がステータス別にグループ化されて表示されます。作業項目は、自分に割り当てられると自動的に表示されます。詳細については、[Work Management][6] を参照してください。
+[**Work Items**] タブには、ステータス別にグループ化された、自分に割り当てられた Datadog Work Management のワークアイテムが一覧表示されます。ワークアイテムは、あなたに割り当てられると自動的に表示されます。詳細については、[Work Management][6] を参照します。
 
-## サービスおよびエンティティ {#services-and-entities}
+## サービスとエンティティ{#services-and-entities}
 
-{{< img src="tracing/software_catalog/services_entities_table_2.png" alt="チームのサービスがスコアカード、モニター、オンコール情報とともに表示されている、サービスおよびエンティティセクション。" style="width:100%;" >}}
+{{< img src="tracing/software_catalog/services_entities_table_2.png" alt="スコアカード、モニター、オンコール情報を含むチームのサービスを表示する [Services and entities](サービスとエンティティ) セクションです。" style="width:100%;" >}}
 
-**サービスおよびエンティティ**セクションには、リンクされた Datadog 製品および統合から自動的に集約された、チームの主要なサービスとエンティティが表示されます。各エントリーは、スコアカードの健全性、最近のデプロイ、モニターやインシデントのステータス、リンクされたダッシュボード、現在のオンコールなど、エンティティの運用コンテキストを要約します。最近表示したエンティティ、チームが所有するエンティティ、またはお気に入りに追加したエンティティでフィルタリングできます。
+[**Services & Entities**](サービスとエンティティ) セクションには、リンクされた Datadog 製品とインテグレーションから自動的に集約された、チームの主要なサービスとエンティティが表示されます。各エントリは、スコアカードの健全性、最近のデプロイ、モニターとインシデントのステータス、リンクされたダッシュボード、現在のオンコールなど、エンティティの運用コンテキストを要約します。最近表示したエンティティ、チームが所有するエンティティ、またはお気に入りに追加したエンティティでフィルタリングできます。
 
-## カスタムアプリでホームページを拡張する {#extend-the-homepage-with-custom-apps}
+## カスタムアプリで [Homepage](ホームページ) を拡張{#extend-the-homepage-with-custom-apps}
 
-組み込みセクションに加えて、**Apps** セクションではホームページにカスタムアプリを追加できるため、Datadog、社内ツール、サードパーティのサービスのいずれから取得したデータやアクションであっても、最も役立つものを集約できます。Datadog は、これらのアプリを構築するための 2 つの方法を提供しています。
+組み込みセクションに加えて、[**Apps**](アプリ) セクションでは、カスタムアプリを [Homepage] に追加できます。これにより、Datadog、社内ツール、サードパーティーのサービスから、役立つデータやアクションを集約できます。Datadog では、これらのアプリを構築する方法を 2 つ提供しています。
 
-- **App Builder**: 社内ツール向けのローコードのドラッグアンドドロップビルダー。アプリは、構築済みの UI コンポーネント、Datadog データソース (メトリクス、ログ、モニターなど)、および GitHub や AWS などのサービス向けのすぐに使えるアクションを組み合わせたものです。詳細については、[App Builder][7] を参照してください。
-- **Datadog Apps**: CLI と標準の開発ワークフローを使用して、React および TypeScript (または JavaScript) でローカルに構築するアプリ向けのコードベースのパス。ソース管理と CI/CD によるチームコラボレーション、AI アシストによるローカル開発、Action Catalog 以外のサービスとの統合、またはアプリの UI とロジックに対する完全な制御が必要な場合は、Datadog Apps を選択してください。詳細については、[Datadog Apps][8] を参照してください。
+- **App Builder**: 社内ツール向けのローコードのドラッグ＆ドロップビルダーです。アプリは、構築済みの UI(ユーザーインターフェース) コンポーネント、Datadog のデータソース(メトリクス、ログ、モニターなど)、GitHub、GitLab、AWS(Amazon Web Services) などのサービスですぐに使えるアクションを組み合わせたものです。詳細については、[App Builder][7] を参照します。
+- **Datadog Apps**: CLI(コマンドラインインターフェース) と通常の開発ワークフローを使用し、React と TypeScript(または JavaScript) でローカルに構築するアプリ向けの、コードベースの開発方法です。ソース管理と CI/CD(継続的インテグレーション/継続的デリバリー) によるチームでの共同作業、AI(人工知能) を活用したローカル開発、Action Catalog 以外のサービスとのインテグレーション、またはアプリの UI とロジックを完全に制御する必要がある場合は、Datadog Apps を選択します。詳細については、[Datadog Apps][8] を参照します。
 
-カスタムアプリをここで利用できるようにするには、まずアプリを公開し、チームが閲覧および使用できるように権限を定義します。
+カスタムアプリをここで利用できるようにするには、まずアプリを公開し、チームが表示して使用できるように権限を設定します。
 
-ホームページにアプリを追加するには、以下の手順を実行します。
+[Homepage] にアプリを追加するには: 
 
-1. **Apps** セクションで、**Add App** をクリックします。
-2. **ブループリント**を選択して構築済みのアプリから開始するか、組織がすでに構築した**カスタムアプリ**を選択します。
-3. アプリを構成し、ホームページに追加します。
+1. [**Apps**] セクションで、[**Add App**](アプリを追加) をクリックします。
+2. 構築済みのアプリから始めるには [**blueprint**](ブループリント) を選択するか、組織がすでに構築した [**custom app**](カスタムアプリ) を選択します。
+3. アプリを構成してから、[Homepage] に追加します。
 
-## 参考資料 {#further-reading}
+## 詳細情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}  
 

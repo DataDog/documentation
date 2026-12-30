@@ -22,7 +22,7 @@ Pour obtenir la liste complète des ensembles de règles par défaut, consultez 
 
 Le SAST natif par IA utilise la même configuration `sast` que les autres règles d'analyse de code statique et n'est disponible que pour les analyses hébergées par Datadog. La configuration `sast` contrôle quels ensembles de règles SAST natifs pour l'IA sont exécutés ; elle n'active pas l'analyse hébergée par Datadog et ne donne pas accès au SAST natif pour l'IA.
 
-Lorsque le SAST natif pour l'IA est activé, ses ensembles de règles par défaut sont exécutés pour les langages pris en charge détectés dans le dépôt. Les noms des ensembles de règles SAST natifs pour l'IA utilisent le format `<language>-ai_sast` :
+Lorsque le SAST natif pour l'IA est activé, ses ensembles de règles par défaut sont exécutés pour les langages pris en charge détectés dans le dépôt. Les noms des ensembles de règles SAST natifs pour l'IA utilisent le format `<language>-ai_sast` :
 
 | Langage | Ensemble de règles |
 | --- | --- |
@@ -41,12 +41,12 @@ Lorsque le SAST natif pour l'IA est activé, ses ensembles de règles par défau
 | Swift | `swift-ai_sast` |
 | TypeScript | `typescript-ai_sast` |
 
-Les ID de règle SAST natifs de l'IA utilisent le format `datadog/<rule-name>` (par exemple, `datadog/typescript-promptinjection`). Pour cibler une règle SAST native de l'IA spécifique dans `rule-configs` ou un commentaire `no-dd-sa`, utilisez l'ID de règle complet, y compris le préfixe `datadog/`.
+Les identifiants de règle SAST natifs de l'IA utilisent le format `datadog/<rule-name>` (par exemple, `datadog/typescript-promptinjection`). Pour cibler une règle SAST native de l'IA donnée dans `rule-configs` ou dans un commentaire `no-dd-sa`, utilisez l'identifiant complet de la règle, y compris le préfixe `datadog/`.
 
-Le paramètre `use-default-rulesets` s'applique aux ensembles de règles SAST traditionnels et SAST natifs pour l'IA. Si vous définissez `use-default-rulesets: false`, incluez tous les ensembles de règles SAST traditionnels et natifs pour l'IA que vous souhaitez exécuter. Par exemple, la configuration suivante exécute les ensembles de règles de sécurité Ruby et SAST natifs pour l'IA :
+Le paramètre `use-default-rulesets` s'applique aux ensembles de règles SAST traditionnels et SAST natifs pour l'IA. Si vous définissez `use-default-rulesets: false`, incluez tous les ensembles de règles SAST traditionnels et natifs pour l'IA que vous souhaitez exécuter. Par exemple, la configuration suivante exécute les ensembles de règles de sécurité Ruby et SAST natifs pour l'IA :
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   use-default-rulesets: false
   use-rulesets:
@@ -54,10 +54,10 @@ sast:
     - ruby-ai_sast
 {{< /code-block >}}
 
-Pour désactiver un ensemble de règles SAST natif pour l'IA spécifique tout en conservant les autres ensembles de règles par défaut, ajoutez-le à `ignore-rulesets` :
+Pour désactiver un ensemble de règles SAST natif pour l'IA spécifique tout en conservant les autres ensembles de règles par défaut, ajoutez-le à `ignore-rulesets` :
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   use-default-rulesets: true
   ignore-rulesets:
@@ -71,7 +71,7 @@ Le format de configuration suivant s'applique à tous les emplacements de config
 Le fichier de configuration doit commencer par une clé `schema-version`, suivie d'une clé `sast` contenant la configuration de l'analyse. La configuration est structurée comme indiqué ci-dessous :
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   use-default-rulesets: true
   use-rulesets:
@@ -201,12 +201,12 @@ L'objet `global-config` contrôle les paramètres à l'échelle du dépôt:
 | `ignore-generated-files` | Booléen | Indique s'il faut inclure les modèles de fichiers générés courants dans `ignore-paths`. | `true` | `v1.0` |
 | `max-file-size-kb` | Nombre | Taille maximale de fichier (en ko) à analyser. Les fichiers plus volumineux sont ignorés. | `200` | `v1.0` |
 
-Exemple de configuration :
+Exemple de configuration :
 
 Comme cet exemple désactive les ensembles de règles par défaut, il inclut explicitement `python-ai_sast` pour conserver l'analyse SAST native par IA pour Python :
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   use-default-rulesets: false
   use-rulesets:
@@ -276,7 +276,7 @@ Si les deux fichiers sont présents, `code-security.datadog.yaml` prévaut sur `
 Ajoutez une configuration de règle dans votre fichier `code-security.datadog.yaml`. L'exemple suivant ignore la règle `javascript-express/reduce-server-fingerprinting` pour tous les répertoires.
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.0
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   ruleset-configs:
     javascript-express:
@@ -291,7 +291,7 @@ sast:
 Ajoutez une configuration de règle dans votre fichier `code-security.datadog.yaml`. L'exemple suivant ignore la règle `javascript-express/reduce-server-fingerprinting` pour un fichier spécifique. Pour plus d'informations sur la façon d'ignorer par chemin, consultez [Personnalisez votre configuration](#customize-your-configuration).
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.0
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   ruleset-configs:
     javascript-express:
@@ -315,7 +315,7 @@ foo = 1
 bar = 2
 {{< /code-block >}}
 
-Vous pouvez également utiliser `no-dd-sa` pour supprimer uniquement une règle particulière, plutôt que de supprimer toutes les règles. Pour ce faire, spécifiez le nom de la règle que vous souhaitez désactiver à la place de `<rule-name>` en utilisant ce modèle :
+Vous pouvez également utiliser `no-dd-sa` pour supprimer uniquement une règle particulière, plutôt que de supprimer toutes les règles. Pour ce faire, spécifiez le nom de la règle que vous souhaitez désactiver à la place de `<rule-name>` en utilisant ce modèle :
 
 `no-dd-sa:<rule-name>`
 

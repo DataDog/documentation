@@ -26,6 +26,8 @@ title: Instrumenter des applications Node.js Serverless
 
 ## Configuration {#setup}
 
+{{% svl-lambda-memory %}}
+
 {{< tabs >}}
 {{% tab "Datadog UI" %}}
 Vous pouvez instrumenter votre application Node.js AWS Lambda directement dans Datadog. Accédez à la page [{{< ui >}}Serverless{{< /ui >}} > {{< ui >}}AWS Lambda{{< /ui >}}][2] et sélectionnez [{{< ui >}}Settings{{< /ui >}}][3]. Dans la section {{< ui >}}Remote Instrumentation{{< /ui >}}, sélectionnez l'onglet {{< ui >}}AWS Lambda{{< /ui >}}.
@@ -78,9 +80,9 @@ La CLI Datadog modifie les configurations des fonctions Lambda existantes pour a
     export DATADOG_API_KEY="<DATADOG_API_KEY>"
     ```
 
-6. Instrumentez vos fonctions Lambda
+6. Instrumenter vos fonctions Lambda
 
-    **Remarque** : Instrumentez d'abord vos fonctions Lambda dans un environnement de développement ou de pré-production ! Si le résultat de l'instrumentation n'est pas satisfaisant, exécutez `uninstrument` avec les mêmes arguments pour annuler les modifications.
+    **Remarque** : Instrumentez d'abord vos fonctions Lambda dans un environnement de développement ou de pré-production ! Si le résultat de l'instrumentation n'est pas satisfaisant, exécutez `uninstrument` avec les mêmes arguments pour annuler les modifications.
 
     Pour instrumenter vos fonctions Lambda, lancez la commande suivante.
 
@@ -106,7 +108,7 @@ La CLI Datadog modifie les configurations des fonctions Lambda existantes pour a
 
 Le [plug-in Serverless Datadog][1] configure vos fonctions de sorte à ce qu'elles envoient les métriques, les traces et les logs à Datadog via [Datadog Lambda Extension][2].
 
-Pour installer et configurer le plug-in Serverless Datadog, suivez les étapes suivantes :
+Pour installer et configurer le plug-in Serverless Datadog, suivez les étapes suivantes :
 
 1. Installez le Datadog Serverless Plugin :
 
@@ -197,9 +199,9 @@ La [macro CloudFormation Datadog][1] transforme automatiquement votre modèle d'
 
     You cannot install the Datadog Lambda Library as a layer if you are deploying your Lambda function as a container image.
 
-2. Installez le Datadog Lambda Extension
+2. Installez la Datadog Lambda Extension
 
-    Ajoutez Datadog Lambda Extension à votre image de conteneur en ajoutant ce qui suit à votre Dockerfile :
+    Ajoutez Datadog Lambda Extension à votre image de conteneur en ajoutant ce qui suit à votre Dockerfile :
 
     ```dockerfile
     COPY --from=public.ecr.aws/datadog/lambda-extension:<TAG> /opt/. /opt/
@@ -240,7 +242,7 @@ Le module Terraform [`lambda-datadog`][1] encapsule la ressource [`aws_lambda_fu
 ```tf
 module "lambda-datadog" {
   source  = "DataDog/lambda-datadog/aws"
-  version = "4.0.0"
+  version = "4.10.0"
 
   environment_variables = {
     "DD_API_KEY_SECRET_ARN" : "<DATADOG_API_KEY_SECRET_ARN>"
@@ -259,13 +261,13 @@ module "lambda-datadog" {
 
 1. Remplacez la ressource `aws_lambda_function` par le module Terraform `lambda-datadog` puis spécifiez `source` et `version` du module.
 
-2. Définissez les arguments `aws_lambda_function` :
+2. Définissez les arguments `aws_lambda_function` :
 
    Tous les arguments disponibles dans la ressource `aws_lambda_function` sont disponibles dans ce module Terraform. Les arguments définis en tant que blocs dans la ressource `aws_lambda_function` sont redéfinis en tant que variables avec leurs arguments imbriqués.
 
    Par exemple, dans `aws_lambda_function`, `environment` est défini comme un bloc avec un argument `variables`. Dans le module Terraform `lambda-datadog`, la valeur de `environment_variables` est transmise à l'argument `environment.variables` dans `aws_lambda_function`. Voir [inputs][3] pour une liste complète des variables de ce module.
 
-3. Remplissez les espaces réservés des variables d'environnement :
+3. Remplissez les espaces réservés des variables d'environnement :
 
    - Remplacez `<DATADOG_API_KEY_SECRET_ARN>` par l'ARN du secret AWS où votre clé d'API Datadog est stockée en toute sécurité. La clé doit être stockée sous forme de chaîne en texte brut (pas un blob JSON). L'autorisation `secretsmanager:GetSecretValue` est requise. Pour des tests rapides, vous pouvez utiliser à la place la variable d'environnement `DD_API_KEY` et définir votre clé d'API Datadog en texte brut.
    - Remplacez `<ENVIRONMENT>` par l'environnement de la fonction Lambda, tel que `prod` ou `staging`
@@ -318,7 +320,7 @@ Pour configurer Datadog avec SST v3, suivez ces étapes :
 
   2. Ajoutez `dd-trace` et `datadog-lambda-js` à la liste `nodejs.install`
 
-  3. Remplissez les espaces réservés des variables d'environnement :
+  3. Remplissez les espaces réservés des variables d'environnement :
 
      - Remplacez `<DATADOG_API_KEY_SECRET_ARN>` par l'ARN du secret AWS où votre clé d'API Datadog est stockée en toute sécurité. La clé doit être stockée sous forme de chaîne en texte brut (pas un blob JSON). L'autorisation `secretsmanager:GetSecretValue` est requise. Pour des tests rapides, vous pouvez utiliser à la place la variable d'environnement `DD_API_KEY` et définir votre clé d'API Datadog en texte brut.
      - Remplacez `<ENVIRONMENT>` par l'environnement de la fonction Lambda, tel que `prod` ou `staging`
@@ -339,7 +341,7 @@ Pour configurer Datadog avec SST v3, suivez ces étapes :
 
     La Datadog Lambda Library peut être importée soit sous forme de couche (recommandé) _OU_ sous forme de package JavaScript.
 
-    La version mineure du package `datadog-lambda-js` correspond toujours à la version de la couche. Par exemple, datadog-lambda-js v0.5.0 correspond au contenu de la version 5 de la couche.
+    La version mineure du paquet `datadog-lambda-js` correspond toujours à la version de la couche. Par exemple, datadog-lambda-js v0.5.0 correspond au contenu de la version 5 de la couche.
 
     - Option A : [Configurez les couches][1] pour votre fonction Lambda en utilisant l'ARN au format suivant :
 
@@ -359,9 +361,9 @@ Pour configurer Datadog avec SST v3, suivez ces étapes :
       npm install datadog-lambda-js dd-trace
       ```
 
-2. Installez le Datadog Lambda Extension
+2. Installez la Datadog Lambda Extension
 
-    [Configurez les couches][1] pour votre fonction Lambda à l'aide de l'ARN, en respectant le format suivant :
+    [Configurez les couches][1] pour votre fonction Lambda à l'aide de l'ARN, en respectant le format suivant :
 
     ```sh
     # Use this format for x86-based Lambda deployed in AWS commercial regions
@@ -413,12 +415,14 @@ Pour configurer Datadog avec SST v3, suivez ces étapes :
 
 ## Durable Function {#durable-function}
 
+{{< site-region region="gov,gov2" >}}<div class="alert alert-warning">Cette fonctionnalité n'est pas disponible pour {{< region-param key="dd_site_name" >}}.</div>{{< /site-region >}}
+
 {{% svl-lambda-durable-function %}}
 
 ## Quelle est la prochaine étape ? {#whats-next}
 
 - Ajoutez des tags personnalisés à votre télémétrie en utilisant la variable d'environnement `DD_TAGS`
-- Configurez [la collecte de payload][12] pour capturer les payloads de requête et de réponse JSON de vos fonctions
+- Configurez [la collecte de charge utile][12] pour capturer les charges utiles de requête et de réponse JSON de vos fonctions
 - Si vous utilisez Datadog Lambda Extension, désactivez les logs Lambda du Datadog Forwarder
 - Consultez [Configurer Serverless Monitoring pour AWS Lambda][3] pour découvrir d'autres fonctionnalités
 

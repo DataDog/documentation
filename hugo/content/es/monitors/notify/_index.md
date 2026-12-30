@@ -91,6 +91,12 @@ Una @notificación debe tener un espacio entre ella y el último carácter de la
 {{% notifications-email %}}
 {{% /collapse-content %}}
 
+### Notifications agrupadas en hilos {#threading-notifications}
+
+Las Notifications de monitor enviadas a través de [reglas de notificación][22] admiten hilos para [Slack][24], [Microsoft Teams][25] y [Google Chat][26]. Las Notifications enviadas a `@-handles` directamente en el mensaje del monitor no se agrupan en hilos.
+
+Para obtener instrucciones de configuración, los tipos de handle admitidos y la disponibilidad en cada site, consulte [Hilos de notificación][27].
+
 ### Edición masiva de @-handles de seguimientos {#bulk-editing-monitor-handles}
 Datadog permite editar los destinatarios de los mensajes de alerta en varios seguimientos a la vez. Utilice esta función para agregar, eliminar o reemplazar `@-handles` de manera eficiente en el cuerpo del mensaje del seguimiento. Los casos de uso incluyen:
 
@@ -106,7 +112,7 @@ Antes de agregar un flujo de trabajo a un seguimiento, [agregue un activador de 
 Después de agregar el activador del seguimiento, [agregue un flujo de trabajo existente a su seguimiento][10] o cree un nuevo flujo de trabajo. Para crear un nuevo flujo de trabajo desde la página de seguimientos:
 
 1. Haga clic en {{< ui >}}Add Workflow{{< /ui >}}.
-1. Haga clic en el icono {{< ui >}}+{{< /ui >}} y seleccione un Blueprint, o seleccione {{< ui >}}Start From Scratch{{< /ui >}}.
+1. Haga clic en el ícono {{< ui >}}\+{{< /ui >}} y seleccione un Blueprint, o seleccione {{< ui >}}Start From Scratch{{< /ui >}}.
    {{< img src="/monitors/notifications/create-workflow.png" alt="Haga clic en el botón + para agregar un nuevo flujo de trabajo" style="width:90%;">}}
 
 Para obtener más información sobre cómo crear un flujo de trabajo, consulte [Build workflows][11].
@@ -120,7 +126,7 @@ Cuando se crea un incidente desde un seguimiento, los [valores de campo][13] del
 
 Las notificaciones de seguimiento incluyen contenido como la consulta del seguimiento, las @-menciones utilizadas, instantáneas de métricas (para seguimientos de métricas) y enlaces a páginas relevantes en Datadog. Usted tiene la opción de elegir qué contenido desea incluir o excluir de las notificaciones para seguimientos individuales.
 
-<div class="alert alert-danger">Las métricas de distribución con agregadores de percentiles (como `p50`, `p75`, `p95` o `p99`) no generan un gráfico de instantánea en las notificaciones. </div>
+<div class="alert alert-danger">Métricas de distribución con agregadores de percentiles (como <code>p50</code>, <code>p75</code>, <code>p95</code>, o <code>p99</code>) no generan un gráfico de snapshot en las Notifications. </div>
 
 {{< img src="monitors/notifications/monitor_notification_presets.png" alt="Establezca un ajuste preestablecido de seguimiento." style="width:70%;" >}}
 
@@ -197,7 +203,7 @@ Encuentre más información sobre esta función en [Configure Monitors][18]
 
 Después de definir su monitor, pruebe las notificaciones con el botón {{< ui >}}Test Notifications{{< /ui >}} en la parte inferior derecha de la página del monitor.
 
-Las notificaciones de prueba son compatibles con los [tipos de monitor][19]: servidor, métrica, anomalía, valor anómalo, pronóstico, logs, RUM, APM, integración (solo verificación), proceso (solo verificación), red (solo verificación), verificación personalizada, evento y composite.
+Las notificaciones de prueba son compatibles con los [tipos de monitor][19]: servidor, métrica, anomalía, valor anómalo, pronóstico, registros, RUM, APM, integración (solo verificación), proceso (solo verificación), red (solo verificación), verificación personalizada, evento y composite.
 
 1. Desde la ventana emergente de notificaciones de prueba, elija la transición del monitor que desea probar y el grupo (disponible solo si la consulta tiene [grouping][20]). Solo puede probar los estados que están disponibles en la configuración del monitor para los umbrales especificados en las condiciones de alerta. Los [umbrales de recuperación][21] son una excepción, ya que Datadog envía una notificación de recuperación una vez que el monitor ya no está en alerta o no tiene condiciones de alerta.
 
@@ -245,5 +251,9 @@ Las variables de mensaje se completan automáticamente con un grupo seleccionado
 [19]: /es/monitors/types
 [20]: /es/monitors/configuration/
 [21]: /es/monitors/guide/recovery-thresholds/
-[22]: /es/monitors/notify/notification_rules
+[22]: /es/monitors/notify/notification_rules/
 [23]: /es/synthetics/notifications/template_variables/
+[24]: /es/integrations/slack/
+[25]: /es/integrations/microsoft-teams/
+[26]: /es/integrations/google-hangouts-chat/
+[27]: /es/monitors/notify/notification_rules/#notification-threading

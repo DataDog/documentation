@@ -16,7 +16,24 @@ Datadog Disaster Recovery (DDR) maintient votre observabilité opérationnelle l
 
 DDR utilise un modèle actif-passif : votre site secondaire reste synchronisé mais passif jusqu'à ce que vous décidiez d'y basculer. Le basculement n'est jamais automatique ; vous choisissez quand effectuer la transition.
 
-DDR vous permet également d'exécuter des exercices périodiques de reprise après sinistre pour tester votre capacité à vous remettre des pannes et à répondre à vos besoins de conformité commerciale et réglementaire.
+DDR vous permet également d'effectuer des exercices périodiques de reprise après sinistre pour tester votre capacité à rétablir le service après une panne et à répondre à vos besoins de conformité métier et réglementaire.
+
+## Fonctionnement de DDR {#how-ddr-works}
+
+DDR se compose de deux parties indépendantes. Les deux sont nécessaires pour le basculement :
+
+* **Synchronisation de l'organisation** : Datadog réplique régulièrement les dashboards, monitors, utilisateurs, notebooks et autres ressources de votre organisation principale vers une organisation secondaire dans une autre région. Vous êtes responsable de la configuration initiale, notamment la création de l'organisation secondaire, la configuration du SSO et la mise en place des intégrations cloud.
+* **Basculement du trafic** : lorsque votre région principale est indisponible, vos Agents et autres sources de télémétrie doivent envoyer des données vers la région secondaire. Datadog recommande un basculement DNS initié par le client pour rediriger ce trafic. Pour d'autres options de basculement, contactez l'équipe chargée de votre compte Datadog.
+
+## Ce que DDR prend en charge {#what-ddr-supports}
+
+| Catégorie | Pris en charge | Non pris en charge |
+|----------|-----------|---------------|
+| Télémétrie | Traces APM, logs, métriques, processus, profilage et Synthetic Monitoring | Autres types de télémétrie (tels que RUM) |
+| Actifs et configurations | Utilisateurs, rôles, dashboards, monitors, configurations de logs et autres ressources [pris en charge par Datadog Sync CLI][6] | Règles de détection et configuration des signaux Cloud SIEM ; configurations d'Observability Pipelines (pipelines, processeurs, destinations) |
+| Integrations | Intégrations d'Agent et cloud (AWS, Azure, Google Cloud) | Synchronisation automatique des paramètres d'intégration et des identifiants entre les organisations. |
+
+**Configuration des intégrations** : vous devez configurer manuellement les intégrations et les identifiants dans votre organisation secondaire. Consultez [Configurer les intégrations cloud](#set-up-cloud-integrations).
 
 ## Prérequis {#prerequisites}
 
@@ -28,41 +45,53 @@ La version minimale du Datadog Agent requise dépend des produits que vous utili
 |Métriques             |Infrastructure Monitoring   | v7.54+                |
 |Traces              |APM                         | v7.68+                |
 
-<div class="alert alert-info">
-Datadog évalue en permanence les demandes des clients pour prendre en charge DDR pour d'autres produits. Contactez l'équipe <a href="mailto:disaster-recovery@datadoghq.com">Disaster Recovery</a> pour en savoir plus sur les fonctionnalités à venir et sur vos besoins spécifiques s'ils ne sont pas couverts ci-dessus.
-</div>
+Pour chaque source de télémétrie sans Agent prise en charge que vous utilisez, validez son comportement de mise en cache DNS et de réutilisation de connexion. Consultez [Paramètres recommandés pour le basculement DNS][14] pour obtenir des conseils de configuration.
+
+**Exigences pour le basculement DNS initié par le client** : la télémétrie n'est prise en charge que si son type, sa source et son chemin d'ingestion sont répertoriés comme pris en charge dans cette documentation. La source doit envoyer la télémétrie vers le domaine délégué par Datadog et résoudre à nouveau le DNS pour prendre en compte les changements de destination. Les sources qui ne résolvent jamais à nouveau le DNS ou qui mettent le DNS en cache indéfiniment ne sont pas prises en charge.
 
 ## Configuration {#setup}
 
-Suivez ces étapes pour activer Datadog Disaster Recovery. Si vous avez des questions sur l'une de ces étapes, contactez votre [Customer Success Manager][14] ou le [support Datadog][15].
+Suivez ces étapes pour activer Datadog Disaster Recovery. Si vous avez des questions sur l'une de ces étapes, contactez votre [Customer Success Manager][8] ou le [support Datadog][9].
 
-### 1. Créez une organisation DDR et liez-la à votre organisation principale {#1-create-a-ddr-org-and-link-it-to-your-primary-org}
+### 1. Créer et lier votre organisation secondaire {#1-create-and-link-your-secondary-organization}
 
-{{% collapse-content title="Créer et partager votre organisation DDR" level="h4" %}}
+{{% collapse-content title="1\. Créer votre organisation secondaire" level="h4" %}}
 
-<div class="alert alert-info">Si vous le préférez, Datadog peut configurer cela pour vous.</div>
+[Inscrivez-vous][10] pour une nouvelle organisation Datadog sur un site Datadog situé dans une région et un centre de données différents de ceux de votre organisation principale. Cela permet une séparation géographique.
 
-#### Créez votre organisation DDR {#create-your-ddr-org}
-
-1. Accédez à [Get Started with Datadog][16]. Vous devrez peut-être vous déconnecter de votre session actuelle ou utiliser le mode navigation privée pour accéder à cette page.
-2. Choisissez un site Datadog différent de votre site principal (par exemple, si vous êtes sur `US1`, choisissez `EU` ou `US5`). Consultez la [liste des sites Datadog][17] pour connaître les options. Tous les sites Datadog sont séparés géographiquement.
-3. Suivez les instructions pour créer un compte.
-
-#### Partagez les informations de l'organisation DDR avec Datadog {#share-the-ddr-org-information-with-datadog}
-
-Envoyez par e-mail le nom de votre nouvelle organisation à votre [Customer Success Manager][14]. Ensuite, votre [Customer Success Manager] définit cette nouvelle organisation comme votre organisation DDR.
+Cette organisation doit être autonome et ne pas être une organisation enfant d'une autre organisation. Consultez la [liste des sites Datadog][11] pour connaître les sites disponibles. Travaillez avec votre équipe de compte Datadog pour déterminer le site secondaire approprié pour votre organisation.
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="Récupérez les identifiants publics et liez votre organisation DDR à votre organisation principale." level="h4" %}}
+{{% collapse-content title="2\. Créer un compte de service dédié pour la synchronisation" level="h4" id="syncing-data" %}}
 
-<div class="alert alert-info">Pour des raisons de sécurité, Datadog n'est pas en mesure de lier les organisations pour vous.</div>
+Datadog gère la synchronisation des ressources pour vous à l'aide de l'outil open source [datadog-sync-cli][5]. Il réplique les dashboards, les monitors, les utilisateurs, les notebooks et [d'autres types de ressources pris en charge][6] de votre organisation principale vers votre organisation secondaire selon un planning défini.
 
-Une fois que Datadog a désigné votre organisation DDR, liez votre organisation DDR à votre organisation principale :
+Créez un [compte de service][7] Datadog dans votre organisation secondaire pour la synchronisation gérée, et partagez son UUID avec votre équipe de compte Datadog.
 
-1. Utilisez l'endpoint [List your managed organizations][1] pour récupérer les identifiants publics de votre organisation principale et de votre organisation DDR.
-1. Ajoutez le périmètre `disaster_recovery_status_write` à votre clé d'application dans l'organisation principale.
-1. Exécutez les commandes suivantes en remplaçant les espaces réservés par les valeurs appropriées.
+Les ressources synchronisées sont provisionnées au nom d'un utilisateur associé à leur propriétaire d'origine lorsque cela est possible. Sinon, elles sont provisionnées sous le compte de service.
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="3\. Partager les détails de l'organisation avec Datadog" level="h4" %}}
+
+Partagez le nom et les détails de votre nouvelle organisation avec votre équipe de compte Datadog.
+
+Datadog configure votre nouvelle organisation en tant qu'organisation de basculement secondaire et lance le processus de synchronisation. Attendez la confirmation que la synchronisation a démarré.
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="4\. Récupérer les identifiants d'organisation et lier les organisations" level="h4" %}}
+
+<div class="alert alert-info">Pour des raisons de sécurité, Datadog ne peut pas lier les organisations en votre nom.</div>
+
+Une fois que votre équipe de compte Datadog a confirmé que la synchronisation a démarré :
+
+1. Ajoutez le [`disaster_recovery_status_write` périmètre][12] à votre [clé d'application][13] dans l'organisation principale.
+
+1. Utilisez l'endpoint [List your managed organizations][1] pour récupérer les identifiants publics de votre organisation principale et de votre organisation secondaire.
+
+1. Exécutez les commandes suivantes en remplaçant les espaces réservés par les valeurs appropriées :
 
     ```shell
     export PRIMARY_DD_API_KEY=<PRIMARY_ORG_API_KEY>
@@ -79,227 +108,108 @@ Une fois que Datadog a désigné votre organisation DDR, liez votre organisation
     "dd-application-key:${PRIMARY_DD_APP_KEY}" --data "${CONNECTION}" --request POST ${PRIMARY_DD_API_URL}/api/v2/hamr
     ```
 
-Une fois vos organisations liées, l'organisation de basculement affiche cette bannière :
-
-{{< img src="agent/guide/ddr/ddr-banner.png" alt="La bannière DDR dans l'organisation DDR :" >}}
+Une fois vos organisations liées, seule votre organisation secondaire affiche la bannière DDR.
 
 {{% /collapse-content %}}
 
-### 2. Configurez l'accès, les intégrations, la synchronisation et les agents {#2-set-up-access-integrations-syncing-and-agents}
+### 2. Configurer l'accès, les intégrations et la synchronisation {#2-configure-access-integrations-and-sync}
 
-{{% collapse-content title="Configurez l'authentification unique (SSO) pour l'organisation DDR" level="h4" %}}
+{{% collapse-content title="1\. Configurer l'authentification unique (SSO) pour votre organisation secondaire" level="h4" %}}
 
-**Datadog recommande d'utiliser l'authentification unique (SSO)** pour permettre à tous vos utilisateurs de se connecter à votre organisation DDR en cas de panne.
+Datadog recommande d'utiliser le SSO afin que tous vos utilisateurs puissent se connecter à votre organisation secondaire pendant une panne. Accédez à [Organization Settings][2] dans votre organisation secondaire pour configurer [SAML][3] ou Google Login pour vos utilisateurs.
 
-Accédez aux [Paramètres de l'organisation][2] dans votre organisation DDR pour configurer [SAML][3] ou {{< ui >}}Google Login{{< /ui >}} pour vos utilisateurs.
-
-La synchronisation gérée réplique les comptes utilisateur de votre organisation principale vers votre organisation DDR. Datadog recommande de configurer [le provisionnement Just-in-Time avec SAML][4] afin que les utilisateurs puissent accéder à l'organisation DDR pendant un basculement sans avoir besoin de réinitialiser leur mot de passe.
+La synchronisation gérée réplique les comptes utilisateur de votre organisation principale vers votre organisation secondaire. Datadog recommande de configurer [le provisionnement Just-in-Time avec SAML][4] afin que les utilisateurs puissent accéder à votre organisation secondaire pendant un basculement sans avoir besoin de réinitialiser leurs mots de passe.
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="Configurez vos intégrations cloud (AWS, Azure, Google Cloud)" level="h4" %}}
+{{% collapse-content title="2\. Configurer les intégrations cloud" level="h4" id="set-up-cloud-integrations" %}}
 
-Consultez les intégrations [AWS][5], [Azure][6] et [Google Cloud][7] pour connaître les étapes de configuration.
+Les intégrations cloud telles qu'AWS et Google Cloud collectent des données via les API de votre fournisseur cloud. Leur basculement est distinct du basculement DNS.
 
-Vos intégrations cloud doivent être configurées à la fois dans les organisations principale et DDR, mais elles ne s'exécutent que dans une seule organisation à la fois : par défaut dans l'organisation principale, et pendant le basculement dans l'organisation DDR.
+Configurez chaque intégration prise en charge, y compris ses paramètres et ses identifiants, dans vos organisations principale et secondaire avant tout incident. En fonctionnement normal, Datadog collecte des données uniquement via les intégrations de l'organisation principale.
 
-Pour plus d'informations, consultez la section [Basculement des intégrations cloud](#id-for-cloud).
-
-{{% /collapse-content %}}
-
-{{% collapse-content title="Configurez les identifiants pour la synchronisation des ressources gérées" level="h4" id="syncing-data" %}}
-
-Datadog gère la synchronisation des ressources pour vous à l'aide de l'outil open source [datadog-sync-cli][8]. Vous n'avez pas besoin d'exécuter ou d'utiliser cet outil vous-même.
-
-La synchronisation gérée réplique les ressources de votre organisation principale vers votre organisation DDR selon un planning régulier. Les ressources répliquées incluent les dashboards, les monitors, les utilisateurs, les notebooks et [34+ autres types de ressources][9]. La réplication s'exécute selon ce planning afin que votre organisation DDR reste à jour avant une panne.
-
-**Les utilisateurs sont associés à chaque site Datadog.** La synchronisation gérée réplique les comptes d'utilisateurs vers votre organisation DDR. Cependant, les utilisateurs peuvent avoir besoin de réinitialiser leur mot de passe lors de leur première connexion à l'organisation DDR. Datadog recommande de configurer [le provisionnement Just-in-Time avec SAML][4] afin que les utilisateurs puissent accéder à l'organisation DDR sans réinitialisation manuelle du mot de passe.
-
-**La synchronisation gérée utilise un [compte de service][10] Datadog.** Lors de l'intégration, créez un compte de service dans votre organisation DDR pour lire et répliquer les ressources depuis votre organisation principale. Les ressources synchronisées par la synchronisation gérée sont provisionnées par un utilisateur associé à leur propriétaire d'origine, lorsque cela est possible.
+<div class="alert alert-danger">Le basculement des intégrations cloud vers votre organisation secondaire interrompt toute collecte de données par les intégrations cloud dans votre organisation principale tant qu'elles restent basculées. Ne basculez les intégrations cloud que dans le cadre d'un véritable basculement.</div>
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="Activer Remote Configuration (RECOMMANDÉ)" level="h4" %}}
+{{% collapse-content title="3\. Vérifier l'accès et les ressources synchronisées" level="h4" %}}
 
-[Remote Configuration (RC)][11] vous permet de configurer et de modifier à distance le comportement des Agents Datadog déployés dans votre infrastructure.
+Une fois la synchronisation en place, confirmez que :
 
-Remote Configuration est activée par défaut pour les nouvelles organisations, y compris votre organisation DDR. Toutes les nouvelles clés d'API que vous créez sont compatibles RC pour une utilisation avec votre Agent. Pour plus de détails, consultez la [documentation sur Remote Configuration][11].
-
-Datadog recommande vivement d'utiliser Remote Configuration pour un meilleur contrôle du basculement. Comme alternative à RC, vous pouvez configurer manuellement vos Agents ou utiliser des outils de gestion de configuration tels que Puppet, Ansible ou Chef.
-
-{{% /collapse-content %}}
-
-{{% collapse-content title="Envoyer la télémétrie en double vers l'organisation DDR pendant le basculement ou les exercices" level="h4" %}}
-
-Pour activer l'envoi en double, Datadog recommande d'utiliser [Fleet Automation][12] pour une gestion à grande échelle. Alternativement, vous pouvez le configurer manuellement en modifiant votre `datadog.yaml`fichier.
-
-Contactez votre Customer Success Manager Datadog pour planifier des fenêtres de temps dédiées aux tests de basculement afin de mesurer les performances et l'objectif de temps de récupération (RTO).
-
-{{< tabs >}}
-{{% tab "Utilisation de Fleet Automation (recommandée)" %}}
-
-Accédez à [Fleet Automation][100] > {{< ui >}}Configure Agents{{< /ui >}} dans votre organisation DDR pour créer une politique de basculement ou en réutiliser une existante, et appliquez-la à votre parc d'agents. Peu après l'activation de la politique, les Agents commencent à envoyer la télémétrie en double vers les sites d'observabilité de l'organisation principale et DDR (basculement).
-
-Pour créer une politique de basculement, cliquez sur {{< ui >}}Create Failover Policy{{< /ui >}}.
-
-{{< img src="/agent/guide/ddr/ddr-fa-policy.png" alt="Gérer les politiques DDR" style="width:80%;" >}}
-
-Ensuite, suivez l'invite pour définir le périmètre des hosts et de la télémétrie (métriques, logs, traces) que vous devez faire basculer.
-
-{{< img src="/agent/guide/ddr/ddr-fa-policy-scope.png" alt="Définir le périmètre des hosts et de la télémétrie requis pour le basculement" style="width:80%;" >}}
-
-<div class="alert alert-danger">Les intégrations cloud ne peuvent s'exécuter que dans votre site Datadog principal ou DDR, mais pas les deux en même temps. Par conséquent, leur basculement interrompt les données d'intégration cloud dans votre site principal. <strong>Pendant un basculement d'intégration, les intégrations s'exécutent uniquement dans le centre de données DDR.</strong> Lorsque le basculement n'est plus actif, désactivez la politique de basculement pour rétablir la collecte des données d'intégration vers l'organisation principale.</div>
-
-[100]: https://app.datadoghq.com/fleet
-
-{{% /tab %}}
-
-{{% tab "Installation manuelle" %}}
-
-Pendant un basculement ou des exercices de basculement, mettez à jour `datadog.yaml` le fichier de configuration de votre Datadog Agent comme indiqué dans l'exemple suivant, puis redémarrez l'Agent.
-
-- `enabled: true` permet à l'Agent d'envoyer {{< tooltip text="metadata" tooltip="Données sur l'Agent et le host d'infrastructure. Par exemple, `host name`, `host tags`, `Agent version`." >}} vers le site Datadog DDR afin que vous puissiez voir les Agents et vos hosts d'infrastructure dans l'organisation DDR. Cela vous permet de voir vos Agents et vos hosts d'infrastructure dans l'organisation DDR.
-
-- `failover_metrics`, `failover_logs` et `failover_apm` sont `false` par défaut. Leur définition sur `true` amène l'Agent à commencer à envoyer {{< tooltip text="telemetry" tooltip="Les données qui sont envoyées à la plateforme Datadog. Par exemple, `logs`, `metrics`, `traces`." >}} vers l'organisation DDR.
-
-```shell
-multi_region_failover:
-  enabled: true
-  failover_metrics: false
-  failover_logs: false
-  failover_apm: false
-  site: <DDR_SITE>  # For example, "site: us5.datadoghq.com" for a US5 site
-  api_key: <DDR_SITE_API_KEY>
-```
-
-{{% /tab %}}
-{{< /tabs >}}
+- Vous pouvez accéder à votre organisation secondaire.
+- Vos utilisateurs, rôles, dashboards, monitors et configurations de logs ont été copiés depuis votre organisation principale.
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="Configurer le basculement basé sur le DNS" level="h4" %}}
+### 3. Configurer le basculement basé sur le DNS {#3-set-up-dns-based-failover}
 
-Le basculement basé sur le DNS est une approche complémentaire au basculement basé sur l'Agent. Au lieu de configurer les Agents avec un endpoint de site secondaire, vous configurez toutes vos sources de données pour envoyer la télémétrie vers une URL d'ingestion personnalisée unique fournie par Datadog. Lors d'un événement de basculement, Datadog met à jour l'enregistrement DNS pour cette URL afin de rediriger le trafic de votre site principal vers votre site DDR.
+{{% collapse-content title="1\. Configurer le basculement DNS initié par le client" level="h4" id="set-up-customer-initiated-dns-failover" %}}
 
-<div class="alert alert-info">Le basculement DNS est une solution tout ou rien. Toutes les sources de télémétrie utilisant votre endpoint personnalisé basculent simultanément.</div>
+Le basculement DNS initié par le client vous donne un contrôle direct sur le moment et le lieu où le basculement se produit, en utilisant un enregistrement DNS que vous possédez. Il s'agit de la méthode recommandée pour déclencher un basculement DDR, car elle ne nécessite aucune coordination avec Datadog au moment du basculement. Si le basculement DNS initié par le client ne convient pas à votre organisation, contactez votre équipe de compte Datadog pour connaître les alternatives.
 
-#### Recevez votre endpoint DNS personnalisé {#receive-your-custom-dns-endpoint}
+Le basculement DNS initié par le client fonctionne via une délégation DNS en deux étapes :
 
-Si vous choisissez d'utiliser le basculement basé sur le DNS, Datadog provisionne une URL d'ingestion personnalisée pour votre organisation (par exemple, `<your-org>.intake.datadoghq.com`). Configurez toutes vos sources de données (telles que les Agents, les expéditeurs de logs et l'instrumentation personnalisée) pour envoyer la télémétrie vers cet endpoint au lieu de l'URL d'ingestion Datadog par défaut. Il s'agit d'une modification de configuration ponctuelle.
+- Délégation de Datadog vers votre domaine : `<CUSTOMER>.mrf.datadoghq.com` → `CNAME` → `datadog.<YOUR_DOMAIN>`
+- Enregistrement de votre domaine, pointant vers le centre de données actif : `datadog.<YOUR_DOMAIN>` → `CNAME` → `mrf.<DATA_CENTER>.datadoghq.com`
 
-#### Déclencher un basculement DNS {#trigger-a-dns-failover}
+Pour configurer la délégation DNS en deux étapes :
 
-Contactez votre [Customer Success Manager][14] ou [Datadog Support][15] pour initier un basculement DNS. Datadog met à jour l'enregistrement DNS pour rediriger le trafic de votre site principal vers votre site DDR. L'objectif de temps de récupération (RTO) cible est de 2 heures à partir du moment où le basculement est lancé.
-
-<div class="alert alert-info">Un moyen contrôlé par le client pour déclencher le basculement DNS directement depuis l'organisation DDR est en préversion. Contactez votre <a href="mailto:success@datadoghq.com">Customer Success Manager</a> pour en savoir plus.</div>
-
-{{% /collapse-content %}}
-
-### 3. Exécutez des tests de basculement dans divers environnements {#3-run-failover-tests-in-various-environments}
-
-{{% collapse-content title="Activer et tester le basculement DDR dans les environnements basés sur l'Agent" level="h4" %}}
-
-Pour déclencher un basculement de vos Agents, cliquez sur l'une des politiques dans [Fleet Automation][13] au sein de votre organisation DDR, puis cliquez sur {{< ui >}}Enable{{< /ui >}}. Le statut de chaque host se met à jour au fur et à mesure que le basculement se produit.
-
-{{< img src="/agent/guide/ddr/ddr-fa-policy-enable3.png" alt="Activer la politique de basculement dans l'organisation DDR" style="width:80%;" >}}
-
-Utilisez les étapes appropriées à votre environnement pour activer/tester le basculement DDR.
-
-{{< tabs >}}
-{{% tab "Agent dans des environnements non conteneurisés" %}}
-
-Pour les déploiements d'Agent dans des environnements non conteneurisés, utilisez les commandes CLI de l'Agent ci-dessous :
-
-```shell
-agent config set multi_region_failover.failover_metrics true
-agent config set multi_region_failover.failover_logs true
-agent config set multi_region_failover.failover_apm true
-```
-
-{{% /tab %}}
-
-{{% tab "Agent dans des environnements conteneurisés" %}}
-
-Si vous exécutez l'Agent dans un environnement conteneurisé comme Kubernetes, vous pouvez toujours utiliser l'outil de ligne de commande de l'Agent, mais vous devez l'invoquer sur le conteneur exécutant l'Agent. Vous pouvez effectuer des modifications en utilisant l'une des options suivantes, selon vos besoins :
-
-- [kubectl](#using-kubectl)
-- [Fichier de configuration de l'Agent (`datadog.yaml`)](#using-the-agent-configuration-file)
-- [Helm chart ou Datadog Operator](#using-the-helm-chart-or-datadog-operator)
-
-##### Utilisation de kubectl {#using-kubectl}
-
-Vous trouverez ci-dessous un exemple d'utilisation de `kubectl` pour basculer les métriques et les logs d'un pod Datadog Agent déployé avec le Helm chart officiel ou Datadog Operator. `<POD_NAME>` doit être remplacé par le nom du pod Agent :
-
-```shell
-kubectl exec <POD_NAME> -c agent -- agent config set multi_region_failover.failover_metrics true
-kubectl exec <POD_NAME> -c agent -- agent config set multi_region_failover.failover_logs true
-kubectl exec <POD_NAME> -c agent -- agent config set multi_region_failover.failover_apm true
-```
-
-##### Utilisation du fichier de configuration de l'Agent {#using-the-agent-configuration-file}
-
-Alternativement, vous pouvez spécifier les paramètres ci-dessous dans le fichier de configuration principal de l'Agent (`datadog.yaml`) et redémarrer le Datadog Agent pour que les modifications soient appliquées :
-
-```shell
-multi_region_failover:
-  enabled: true
-  failover_metrics: true
-  failover_logs: true
-  failover_apm: true
-  site: NEW_ORG_SITE
-  api_key: NEW_SITE_API_KEY
-```
-
-##### Utilisation du Helm chart ou de Datadog Operator {#using-the-helm-chart-or-datadog-operator}
-
-Vous pouvez effectuer des modifications similaires avec le Helm chart officiel ou Datadog Operator, si vous devez spécifier une configuration personnalisée. Sinon, vous pouvez transmettre les paramètres sous forme de variables d'environnement :
-
-```shell
-DD_MULTI_REGION_FAILOVER_ENABLED=true
-DD_MULTI_REGION_FAILOVER_FAILOVER_METRICS=true
-DD_MULTI_REGION_FAILOVER_FAILOVER_LOGS=true
-DD_MULTI_REGION_FAILOVER_FAILOVER_APM=true
-DD_MULTI_REGION_FAILOVER_SITE=ADD_NEW_ORG_SITE
-DD_MULTI_REGION_FAILOVER_API_KEY=ADD_NEW_SITE_API_KEY
-```
-
-{{% /tab %}}
-{{< /tabs >}}
+1. Créez un enregistrement `CNAME` (par exemple, `datadog.<YOUR_DOMAIN>`) auprès de votre fournisseur DNS.
+1. Faites pointer cet enregistrement vers l'endpoint de votre centre de données Datadog principal. Votre équipe de compte Datadog fournit la liste des endpoints de centre de données disponibles pour votre organisation.
+1. Partagez le domaine choisi avec votre équipe de compte Datadog afin que Datadog puisse configurer la délégation `CNAME` initiale de son côté.
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="Activer et tester le basculement DDR dans les intégrations cloud" level="h4" id="id-for-cloud" %}}
+{{% collapse-content title="2\. Configurer les Agents et autres sources de télémétrie" level="h4" id="optimize-dns-configurations" %}}
 
-Vous pouvez tester le basculement de vos intégrations cloud depuis la page d'accueil de votre organisation DDR.
+La vitesse de basculement dépend de la durée de vie (TTL) de votre enregistrement DNS et de la rapidité avec laquelle les Agents et autres sources de télémétrie prennent en compte les changements DNS. Configurez conjointement la mise en cache DNS et la réutilisation des connexions pour aider à respecter votre objectif de temps de récupération (RTO).
 
-{{< img src="/agent/guide/ddr/ddr-failover-main-page.png" alt="Activer la politique de basculement dans l'organisation DDR" style="width:80%;" >}}
-
-Sur la page d'accueil du basculement, vous pouvez vérifier le statut de votre organisation DDR ou cliquer sur {{< ui >}}Fail over your integrations{{< /ui >}} pour tester le basculement de votre intégration cloud.
-
-Lorsque vous n'êtes plus en basculement, **désactivez la politique de basculement** dans l'organisation DDR pour rétablir la collecte des données d'intégration vers l'organisation principale.
-
-Pendant les tests, la télémétrie d'intégration est répartie entre les deux organisations. Si vous annulez un test de basculement, les intégrations reprennent leur exécution dans le centre de données principal.
+1. Configurez vos Agents et autres sources de télémétrie pour utiliser le domaine délégué par Datadog (`<CUSTOMER>.mrf.datadoghq.com`) comme endpoint d'ingestion au lieu d'une [URL de site Datadog][11] standard.
+1. Appliquez les [Paramètres recommandés pour le basculement DNS][14] pour configurer la mise en cache DNS et la réutilisation des connexions.
+1. Validez la chaîne DNS de bout en bout avec votre équipe de compte Datadog avant de vous y fier lors d'un basculement réel.
 
 {{% /collapse-content %}}
+
+{{% collapse-content title="3\. Tester le basculement DNS" level="h4" %}}
+
+Datadog recommande de valider votre configuration de basculement DNS avec un exercice planifié avant d'en avoir besoin lors d'un incident réel. Ne faites pas basculer les intégrations cloud pendant cet exercice.
+
+1. Mettez à jour votre enregistrement `CNAME` pour qu'il pointe vers l'endpoint du centre de données Datadog secondaire (par exemple, de `mrf.us5.datadoghq.com` à `mrf.us3.datadoghq.com`). Aucune coordination avec Datadog n'est requise pour initier le basculement DNS.
+1. Confirmez que la nouvelle télémétrie apparaît dans votre organisation secondaire.
+1. Rétablissez la valeur d'origine de votre enregistrement `CNAME` pour effectuer un retour arrière.
+1. Confirmez que la transmission de nouvelles données de télémétrie reprend dans votre organisation principale.
+
+Datadog recommande d'effectuer cet exercice au moins une fois par an et après tout changement important apporté à votre fournisseur DNS ou à votre pipeline de télémétrie.
+
+{{% /collapse-content %}}
+
+## Basculer pendant un incident {#fail-over-during-an-incident}
+
+Une fois votre configuration de basculement DNS terminée et testée, vous pouvez effectuer un basculement pendant un incident. Pour effectuer un basculement :
+
+1. Mettez à jour votre enregistrement `CNAME` pour qu'il pointe vers l'endpoint du centre de données Datadog secondaire (par exemple, de `mrf.us5.datadoghq.com` à `mrf.us3.datadoghq.com`). Aucune coordination avec Datadog n'est requise pour initier le basculement DNS.
+1. Si vous utilisez des intégrations cloud prises en charge, accédez à {{< ui >}}Disaster Recovery{{< /ui >}} dans votre organisation secondaire et cliquez sur {{< ui >}}Fail over your integrations{{< /ui >}}. Datadog arrête de collecter les données d'intégration dans l'organisation principale et commence à les collecter dans l'organisation secondaire.
+1. Confirmez que la nouvelle télémétrie apparaît dans votre organisation secondaire.
+
+Lorsque la région principale est disponible et que vous êtes prêt à revenir, restaurez la valeur d'origine de votre enregistrement `CNAME`. Confirmez que la transmission de nouvelles données de télémétrie reprend dans votre organisation principale.
+
+Si vous avez basculé les intégrations cloud, retournez à {{< ui >}}Disaster Recovery{{< /ui >}} dans votre organisation secondaire et utilisez le même bouton pour faire repasser la collecte des données d'intégration à l'organisation principale. Datadog reprend la collecte dans l'organisation principale et arrête la collecte dans l'organisation secondaire. Confirmez que les nouvelles données d'intégration apparaissent dans votre organisation principale.
 
 ## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /fr/api/latest/organizations/#list-your-managed-organizations
+[1]: /fr/api/latest/organizations/list-your-managed-organizations/
 [2]: https://app.datadoghq.com/organization-settings/users
 [3]: /fr/account_management/saml/
 [4]: /fr/account_management/saml/#just-in-time-jit-provisioning
-[5]: /fr/integrations/amazon-web-services/
-[6]: /fr/integrations/azure/
-[7]: /fr/integrations/google-cloud-platform/?tab=organdfolderlevelprojectdiscovery#overview
-[8]: https://github.com/DataDog/datadog-sync-cli
-[9]: https://github.com/DataDog/datadog-sync-cli#supported-resources
-[10]: /fr/account_management/org_settings/service_accounts/
-[11]: /fr/agent/remote_config/?tab=configurationyamlfile
-[12]: /fr/agent/fleet_automation/#overview
-[13]: https://app.datadoghq.com/fleet
-[14]: mailto:success@datadoghq.com
-[15]: https://www.datadoghq.com/support/
-[16]: https://app.datadoghq.com/signup
-[17]: /fr/getting_started/site#access-the-datadog-site
+[5]: https://github.com/DataDog/datadog-sync-cli
+[6]: https://github.com/DataDog/datadog-sync-cli#supported-resources
+[7]: /fr/account_management/org_settings/service_accounts/
+[8]: mailto:success@datadoghq.com
+[9]: https://www.datadoghq.com/support/
+[10]: https://app.datadoghq.com/signup
+[11]: /fr/getting_started/site#access-the-datadog-site
+[12]: /fr/account_management/guide/secure-configuration/#audit-and-compliance
+[13]: /fr/account_management/api-app-keys#application-keys
+[14]: /fr/disaster_recovery/recommended_settings

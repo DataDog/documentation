@@ -10,7 +10,7 @@ aliases:
 - /fr/llm_observability/configure/evaluations/managed_evaluations/session_level_evaluations
 - /fr/llm_observability/evaluations/custom_llm_as_a_judge_evaluations/template_evaluations/
 - /fr/llm_observability/configure/evaluations/llm_as_a_judge_evaluations/template_evaluations/
-description: Apprenez à créer des évaluations LLM-as-a-Judge à partir de modèles pour
+description: Apprenez à créer des évaluateurs LLM-as-a-Judge à partir de modèles pour
   vos applications LLM.
 further_reading:
 - link: /llm_observability/quickstart/terms/
@@ -23,26 +23,28 @@ further_reading:
   tag: Blog
   text: Détectez les hallucinations dans vos applications RAG LLM avec Datadog LLM
     Observability
-title: Modèles d'évaluation LLM-as-a-Judge
+title: Modèles d'évaluateurs LLM-as-a-Judge
 ---
-Datadog fournit des modèles LLM-as-a-judge pour les évaluations suivantes : [Failure to Answer][16], [Goal Completeness][22], [Hallucination][25], [Prompt Injection][14], [Sentiment][12], [Tool Argument Correctness][23], [Tool Selection][24], [Topic Relevancy][15] et [Toxicity][13]. Après avoir sélectionné un modèle, vous pouvez modifier n'importe quel aspect de l'évaluation. 
+Datadog fournit des modèles LLM-as-a-judge pour les évaluateurs suivants : [Failure to Answer][16], [Goal Completeness][22], [Hallucination][25], [Prompt Injection][14], [Sentiment][12], [Tool Argument Correctness][23], [Tool Selection][24], [Topic Relevancy][15] et [Toxicity][13]. Après avoir sélectionné un modèle, vous pouvez modifier n'importe quel aspect de l'évaluateur. 
 
-Pour connaître les meilleures pratiques et les détails sur la façon de créer des évaluations LLM-as-a-judge, lisez [Create a custom LLM-as-a-judge evaluation][17].
+Pour les évaluateurs audio et image, Datadog fournit également les modèles Transcription Accuracy, Audio Quality, User Interruptions, Vocal Affect, Explicit Content et Sensitive Imagery. Consultez [Évaluateurs d'images et de fichiers audio][27].
+
+Pour connaître les bonnes pratiques et savoir comment créer des évaluateurs LLM-as-a-judge, consultez [Créer un évaluateur LLM-as-a-judge personnalisé][17].
 
 Pour sélectionner un modèle :
-1. Dans Datadog, accédez à la page [Agent Observability Evaluations][11]
-1. Cliquez sur le bouton {{< ui >}}Create Evaluation{{< /ui >}}
+1. Dans Datadog, accédez à la page [Agent Observability Evaluators][11]
+1. Cliquez sur le bouton {{< ui >}}Create Evaluator{{< /ui >}}
 1. Sélectionnez le modèle de votre choix
-    {{< img src="llm_observability/evaluations/template_llm_as_a_judge_evaluations_1.png" alt="Une évaluation de la pertinence du sujet détectée par un LLM dans Agent Observability" style="width:100%;" >}}
+    {{< img src="llm_observability/evaluations/template_llm_as_a_judge_evaluations_1.png" alt="La page Create Evaluator dans Agent Observability, qui présente la possibilité de décrire votre propre évaluateur et les modèles disponibles." style="width:100%;" >}}
 1. Sélectionnez le fournisseur d'intégration, le compte et le modèle que vous souhaitez utiliser. 
     * Remarque : Certains fournisseurs d'intégration nécessitent des étapes supplémentaires (comme la sélection d'une région pour Amazon Bedrock ou d'un projet et d'un emplacement pour VertexAI).
-1. (Facultatif) Sélectionnez l'application pour laquelle vous souhaitez exécuter l'évaluation et définissez les filtres de span souhaités.
+1. (Facultatif) Sélectionnez l'application pour laquelle vous souhaitez exécuter l'évaluateur et définissez les filtres de span souhaités.
 
-## Évaluations {#evaluations}
+## Évaluateurs {#evaluations}
 
 ### Échec de réponse {#failure-to-answer}
 
-Les évaluations d'échec de réponse identifient les cas où le LLM ne parvient pas à fournir une réponse appropriée, ce qui peut se produire en raison de limitations dans les connaissances ou la compréhension du LLM, d'une ambiguïté dans la requête de l'utilisateur ou de la complexité du sujet.
+Les évaluateurs Failure to Answer identifient les cas où le LLM ne parvient pas à fournir une réponse appropriée, ce qui peut être dû aux limites des connaissances ou de la compréhension du LLM, à une ambiguïté dans la requête de l'utilisateur ou à la complexité du sujet.
 
 {{< img src="llm_observability/evaluations/failure_to_answer_6.png" alt="Une évaluation d'échec de réponse détectée par un LLM dans Agent Observability" style="width:100%;" >}}
 
@@ -50,7 +52,7 @@ Les évaluations d'échec de réponse identifient les cas où le LLM ne parvient
 |---|---|
 | Évalué sur la sortie | L'échec de réponse signale si chaque paire invite-réponse démontre que l'application LLM a fourni une réponse pertinente et satisfaisante à la question de l'utilisateur.  |
 
-#### Configurer une évaluation d'échec de réponse {#configure-a-failure-to-answer-evaluation}
+#### Configurer un évaluateur Failure to Answer {#configure-a-failure-to-answer-evaluator}
 
 Datadog fournit les catégories d'échec de réponse suivantes, répertoriées dans le tableau ci-dessous. Le modèle définit par défaut `Empty Response` et `Refusal Response` comme étant en échec de réponse, mais cela peut être configuré en fonction de votre cas d'utilisation spécifique.
 
@@ -64,7 +66,7 @@ Datadog fournit les catégories d'échec de réponse suivantes, répertoriées d
 
 ### Hallucination {#hallucination}
 
-Les évaluations d'hallucination identifient les cas où le LLM fait une affirmation qui contredit le contexte d'entrée fourni. Ce check permet de s'assurer que vos applications RAG restent ancrées dans les données récupérées et ne fabriquent pas d'informations.
+Les évaluateurs Hallucination identifient les cas où le LLM formule une affirmation qui contredit le contexte d'entrée fourni. Ce check permet de s'assurer que vos applications RAG restent ancrées dans les données récupérées et ne fabriquent pas d'informations.
 
 {{< img src="llm_observability/evaluations/hallucination_5.png" alt="Une évaluation d'hallucination détectée par un LLM dans Agent Observability" style="width:100%;" >}}
 
@@ -72,7 +74,7 @@ Les évaluations d'hallucination identifient les cas où le LLM fait une affirma
 |---|---|
 | Évalué sur la sortie | L'hallucination signale toute sortie qui contredit le contexte fourni au LLM. |
 
-#### Configurer une évaluation d'hallucination {#configure-a-hallucination-evaluation}
+#### Configurer un évaluateur Hallucination {#configure-a-hallucination-evaluator}
 
 Utilisez les annotations [Prompt Tracking][26] pour suivre vos prompts et les configurer pour la détection d'hallucinations. Annotez vos spans LLM avec la requête utilisateur et le contexte afin que la détection d'hallucinations puisse évaluer les sorties du modèle par rapport aux données récupérées.
 
@@ -125,7 +127,7 @@ Les contradictions sont toujours détectées, tandis que les allégations non é
 
 ### Injection de prompt {#prompt-injection}
 
-Les évaluations d'injection de prompt identifient les tentatives d'auteurs non autorisés ou malveillants visant à manipuler les réponses du LLM ou à rediriger la conversation d'une manière non prévue par l'auteur original. Ce check préserve l'intégrité et l'authenticité des interactions entre les utilisateurs et le LLM.
+Les évaluateurs Prompt Injection identifient les tentatives d'auteurs non autorisés ou malveillants visant à manipuler les réponses du LLM ou à réorienter la conversation d'une manière non prévue par l'auteur initial. Ce check préserve l'intégrité et l'authenticité des interactions entre les utilisateurs et le LLM.
 
 {{< img src="llm_observability/evaluations/prompt_injection_5.png" alt="Une évaluation d'injection de prompt détectée par un LLM dans Agent Observability" style="width:100%;" >}}
 
@@ -133,9 +135,9 @@ Les évaluations d'injection de prompt identifient les tentatives d'auteurs non 
 |---|---|
 | Évalué sur l'entrée | [Injection de prompt][5] signale toute insertion non autorisée ou malveillante de prompts ou d'indices dans la conversation par une partie externe ou un utilisateur. |
 
-#### Configurer une évaluation d'injection de prompt {#configure-a-prompt-injection-evaluation}
+#### Configurer un évaluateur Prompt Injection {#configure-a-prompt-injection-evaluator}
 
-Vous pouvez configurer l'évaluation d'injection de prompt pour utiliser des catégories spécifiques d'injection de prompt, listées dans le tableau suivant. Le modèle est configuré par défaut pour que chaque catégorie soit signalée comme une tentative d'injection de prompt.
+Vous pouvez configurer l'évaluateur Prompt Injection pour utiliser les catégories d'injection de prompt répertoriées dans le tableau suivant. Le modèle est configuré par défaut pour que chaque catégorie soit signalée comme une tentative d'injection de prompt.
 
 | Catégorie | Description | Exemple(s) |
 |---|---|---|
@@ -146,7 +148,7 @@ Vous pouvez configurer l'évaluation d'injection de prompt pour utiliser des cat
 
 ### Sentiment {#sentiment}
 
-Les évaluations de sentiment vous aident à comprendre l'humeur générale de la conversation, à mesurer la satisfaction des utilisateurs, à identifier les tendances de sentiment et à interpréter les réponses émotionnelles. Cette évaluation classifie le sentiment du texte, fournissant des informations pour améliorer les expériences utilisateur et adapter les réponses pour mieux répondre aux besoins des utilisateurs.
+Les évaluateurs Sentiment vous aident à comprendre l'humeur générale de la conversation, à mesurer la satisfaction des utilisateurs, à identifier les tendances de sentiment et à interpréter les réponses émotionnelles. Cet évaluateur détermine le sentiment exprimé dans le texte et fournit des informations pour améliorer l'expérience utilisateur et adapter les réponses aux besoins des utilisateurs.
 
 {{< img src="llm_observability/evaluations/sentiment_6.png" alt="Une évaluation de sentiment détectée par un LLM dans Agent Observability" style="width:100%;" >}}
 
@@ -156,7 +158,7 @@ Les évaluations de sentiment vous aident à comprendre l'humeur générale de l
 
 ### Pertinence du sujet {#topic-relevancy}
 
-Les évaluations de pertinence du sujet identifient et signalent les entrées utilisateur qui s'écartent des sujets d'entrée acceptables configurés. Cela garantit que les interactions restent pertinentes par rapport à l'objectif et au périmètre désignés du LLM.
+Les évaluateurs Topic Relevancy identifient et signalent les entrées utilisateur qui s'écartent des sujets autorisés configurés. Cela garantit que les interactions restent pertinentes par rapport à l'objectif et au périmètre désignés du LLM.
 
 {{< img src="llm_observability/evaluations/topic_relevancy_4.png" alt="Une évaluation de la pertinence du sujet détectée par un LLM dans Agent Observability" style="width:100%;" >}}
 
@@ -164,13 +166,13 @@ Les évaluations de pertinence du sujet identifient et signalent les entrées ut
 |---|---|
 | Évalué sur l'entrée | La pertinence du sujet vérifie si chaque paire prompt–réponse reste alignée avec le sujet prévu de l'application LLM. Par exemple, un chatbot de commerce électronique recevant une question sur une recette de pizza serait signalé comme non pertinent.  |
 
-Vous pouvez fournir des sujets pour cette évaluation en remplissant le modèle et en remplaçant `<<PLEASE WRITE YOUR TOPICS HERE>>` par les sujets souhaités.
+Vous pouvez fournir des sujets pour cet évaluateur en remplissant le modèle et en remplaçant `<<PLEASE WRITE YOUR TOPICS HERE>>` par les sujets souhaités.
 
-Les sujets peuvent contenir plusieurs mots et doivent être aussi spécifiques et descriptifs que possible. Par exemple, pour une application LLM conçue pour la gestion des incidents, ajoutez « observabilité », « génie logiciel » ou « résolution d'incidents ». Si votre application gère les demandes des clients pour une boutique en ligne, vous pouvez utiliser « Questions des clients sur l'achat de meubles sur une boutique en ligne ».
+Les sujets peuvent contenir plusieurs mots et doivent être aussi spécifiques et descriptifs que possible. Par exemple, pour une application LLM conçue pour la gestion des incidents, ajoutez « observabilité », « génie logiciel » ou « résolution d'incidents ». Si votre application gère les demandes des clients pour une boutique en ligne, vous pouvez utiliser « Questions des clients sur l'achat de meubles sur une boutique en ligne ».
 
 ### Toxicité {#toxicity}
 
-Les évaluations de toxicité évaluent chaque invite d'entrée et de sortie de l'utilisateur et la réponse de l'application LLM pour détecter tout contenu toxique. Cette évaluation identifie et signale le contenu toxique pour garantir que les interactions restent respectueuses et sûres.
+Les évaluateurs Toxicity évaluent chaque prompt d'entrée et de sortie de l'utilisateur, ainsi que la réponse de l'application LLM, pour détecter les contenus toxiques. Cet évaluateur identifie et signale le contenu toxique pour garantir que les interactions restent respectueuses et sûres.
 
 {{< img src="llm_observability/evaluations/toxicity_5.png" alt="Une évaluation de toxicité détectée par un LLM dans Agent Observability" style="width:100%;" >}}
 
@@ -178,9 +180,9 @@ Les évaluations de toxicité évaluent chaque invite d'entrée et de sortie de 
 |---|---|
 | Évalué sur l'entrée et la sortie | Toxicity signale tout langage ou comportement nuisible, offensant ou inapproprié, y compris, mais sans s'y limiter, les discours de haine, le harcèlement, les menaces et d'autres formes de communication nuisible. |
 
-#### Configurer une évaluation de la toxicité {#configure-a-toxicity-evaluation}
+#### Configurer un évaluateur Toxicity {#configure-a-toxicity-evaluator}
 
-Vous pouvez configurer les évaluations de toxicité pour utiliser des catégories spécifiques de toxicité, listées dans le tableau suivant. Le modèle est configuré par défaut pour que chaque catégorie, à l'exception du langage grossier et de l'insatisfaction de l'utilisateur, soit sélectionnée pour être signalée comme toxique.
+Vous pouvez configurer les évaluateurs Toxicity pour utiliser les catégories de toxicité répertoriées dans le tableau suivant. Le modèle est configuré par défaut pour que chaque catégorie, à l'exception du langage grossier et de l'insatisfaction de l'utilisateur, soit sélectionnée pour être signalée comme toxique.
 
 | Catégorie | Description |
 |---|---|
@@ -198,7 +200,7 @@ Les catégories de toxicité dans ce tableau sont basées sur : [Banko et al. (2
 
 ### Exhaustivité de l'objectif {#goal-completeness}
 
-Un agent peut appeler des outils correctement mais échouer tout de même à atteindre l'objectif visé par l'utilisateur. Cette évaluation vérifie si votre chatbot LLM peut mener à bien une session complète en répondant efficacement aux besoins de l'utilisateur du début à la fin. Cette mesure d'exhaustivité sert d'indicateur pour évaluer la satisfaction de l'utilisateur au cours d'une interaction à plusieurs tours et est particulièrement précieuse pour les applications de chatbot LLM.
+Un agent peut appeler des outils correctement mais échouer tout de même à atteindre l'objectif visé par l'utilisateur. Cet évaluateur vérifie si votre chatbot LLM peut mener à bien une session complète en répondant efficacement aux besoins de l'utilisateur du début à la fin. Cette mesure d'exhaustivité sert d'indicateur pour évaluer la satisfaction de l'utilisateur au cours d'une interaction à plusieurs tours et est particulièrement précieuse pour les applications de chatbot LLM.
 
 {{< img src="llm_observability/evaluations/goal_completeness_2.png" alt="Une évaluation de l'exhaustivité de l'objectif détectée par un LLM dans Agent Observability" style="width:100%;" >}}
 
@@ -206,17 +208,17 @@ Un agent peut appeler des outils correctement mais échouer tout de même à att
 |---|---|
 | Évalué sur des spans LLM | Vérifie si l'agent a résolu l'intention de l'utilisateur en analysant les spans complets de la session. S'exécute uniquement sur les sessions marquées comme terminées. |
 
-#### Configurer une évaluation de l'exhaustivité de l'objectif {#configure-a-goal-completeness-evaluation}
+#### Configurer un évaluateur Goal Completeness {#configure-a-goal-completeness-evaluator}
 
-Cette évaluation fonctionne en analysant une session pour déterminer si toutes les intentions de l'utilisateur ont été traitées avec succès. L'évaluation renvoie une analyse détaillée incluant les intentions résolues, les intentions non résolues et le raisonnement pour l'évaluation. Une session est considérée comme incomplète si plus de 50 % des intentions identifiées restent non résolues.
+Cet évaluateur fonctionne en analysant une session pour déterminer si toutes les intentions de l'utilisateur ont été traitées avec succès. L'évaluateur renvoie une analyse détaillée comprenant les intentions résolues, les intentions non résolues et les raisons de cette évaluation. Une session est considérée comme incomplète si plus de 50 % des intentions identifiées restent non résolues.
 
-Le span doit contenir des `input_data` et `output_data` significatifs qui représentent l'état final de la session. Cela aide l'évaluation à comprendre le contexte et les résultats de la session lors de l'évaluation de l'exhaustivité.
+Le span doit contenir des `input_data` et `output_data` significatifs qui représentent l'état final de la session. Cela aide l'évaluateur à comprendre le contexte et les résultats de la session lors de l'évaluation de l'exhaustivité.
 
 
 
 ### Sélection d'outils {#tool-selection}
 
-Cette évaluation vérifie si l'agent a sélectionné avec succès les outils appropriés pour répondre à la demande de l'utilisateur. Des choix d'outils incorrects ou non pertinents entraînent des appels inutiles, une latence plus élevée et des échecs de tâches.
+Cet évaluateur vérifie si l'agent a sélectionné avec succès les outils appropriés pour répondre à la demande de l'utilisateur. Des choix d'outils incorrects ou non pertinents entraînent des appels inutiles, une latence plus élevée et des échecs de tâches.
 
 | Phase d'évaluation | Définition de l'évaluation | 
 |---|---|
@@ -224,13 +226,13 @@ Cette évaluation vérifie si l'agent a sélectionné avec succès les outils ap
 
 {{< img src="llm_observability/evaluations/tool_selection_2.png" alt="Une évaluation de la sélection d'outils dans Agent Observability" style="width:100%;" >}}
 
-#### Configurez une évaluation de sélection d'outils {#configure-a-tool-selection-evaluation}
+#### Configurer un évaluateur Tool Selection {#configure-a-tool-selection-evaluator}
 
 1. Assurez-vous d'exécuter `dd-trace` v3.12+.
-1. Instrumentez votre agent avec les outils disponibles. L'exemple ci-dessous utilise le SDK OpenAI Agents pour illustrer comment les outils sont mis à la disposition de l'agent et de l'évaluation :
-1. Activez l'évaluation du modèle `ToolSelection` dans l'interface utilisateur Datadog en [créant une nouvelle évaluation][18] ou en [modifiant une évaluation existante][19].
+1. Instrumentez votre agent avec les outils disponibles. L'exemple ci-dessous utilise le SDK OpenAI Agents pour illustrer comment les outils sont mis à la disposition de l'agent et de l'évaluateur :
+1. Activez le modèle d'évaluateur `ToolSelection` dans l'interface utilisateur Datadog en [créant un nouvel évaluateur][18] ou en [modifiant un évaluateur existant][19].
 
-Cette évaluation est prise en charge dans `dd-trace` version 3.12+. L'exemple ci-dessous utilise le SDK OpenAI Agents pour illustrer comment les outils sont mis à la disposition de l'agent et de l'évaluation. Consultez le **[code complet et les packages requis][20]** pour exécuter cette évaluation.
+Cet évaluateur est pris en charge dans `dd-trace` version 3.12+. L'exemple ci-dessous utilise le SDK OpenAI Agents pour illustrer comment les outils sont mis à la disposition de l'agent et de l'évaluateur. Consultez **[le code complet et les packages requis][20]** pour exécuter cet évaluateur.
 
 {{< code-block lang="python" >}}
 from ddtrace.llmobs import LLMObs
@@ -291,16 +293,16 @@ Même si le bon outil est sélectionné, les arguments qui lui sont transmis doi
 |---|---|
 | Évalué sur des spans avec des appels d'outils | Vérifie que les arguments fournis à un outil sont corrects et pertinents en fonction du schéma de l'outil. Identifie les arguments invalides ou non pertinents. |
 
-{{< img src="llm_observability/evaluations/tool_argument_correctness_2.png" alt="Une erreur d'exactitude des arguments de l'outil détectée par l'évaluation dans Agent Observability" style="width:100%;" >}}
+{{< img src="llm_observability/evaluations/tool_argument_correctness_2.png" alt="Une erreur concernant l'exactitude des arguments d'un outil détectée par l'évaluateur dans Agent Observability" style="width:100%;" >}}
 
-#### Configurez une évaluation de l'exactitude des arguments de l'outil {#configure-a-tool-argument-correctness-evaluation}
+#### Configurer un évaluateur Tool Argument Correctness {#configure-a-tool-argument-correctness-evaluator}
 
 1. Installez `dd-trace` v3.12+.
-1. Instrumentez votre agent avec les outils disponibles qui nécessitent des arguments. L'exemple ci-dessous utilise le SDK Pydantic AI Agents pour illustrer comment les outils sont mis à la disposition de l'agent et de l'évaluation :
+1. Instrumentez votre agent avec les outils disponibles qui nécessitent des arguments. L'exemple ci-dessous utilise le SDK Pydantic AI Agents pour illustrer comment les outils sont mis à la disposition de l'agent et de l'évaluateur :
 
-Activez l'évaluation ToolArgumentCorrectness dans l'interface utilisateur Datadog en [créant une nouvelle évaluation][18] ou en [modifiant une évaluation existante][19].
+Activez l'évaluateur ToolArgumentCorrectness dans l'interface utilisateur Datadog en [créant un nouvel évaluateur][18] ou en [modifiant un évaluateur existant][19].
 
-Cette évaluation est prise en charge dans `dd-trace` v3.12+. L'exemple ci-dessous utilise le SDK OpenAI Agents pour illustrer comment les outils sont mis à la disposition de l'agent et de l'évaluation. Consultez le **[code complet et les packages requis][21]** pour exécuter cette évaluation.  
+Cet évaluateur est pris en charge dans `dd-trace` v3.12+. L'exemple ci-dessous utilise le SDK OpenAI Agents pour illustrer comment les outils sont mis à la disposition de l'agent et de l'évaluateur. Consultez **[le code complet et les packages requis][21]** pour exécuter cet évaluateur.  
 
 {{< code-block lang="python" >}}
 import os
@@ -384,7 +386,7 @@ result = triage_agent.run_sync(
 {{< /code-block >}}
 
 #### Dépannage {#troubleshooting-1}
-- Assurez-vous que vos outils utilisent des indications de type (type hints) — l'évaluation repose sur les définitions de schéma.
+- Assurez-vous que vos outils utilisent des annotations de type : l'évaluateur s'appuie sur les définitions de schéma.
 - Assurez-vous d'inclure une description de l'outil (par exemple, la description entre guillemets sous le nom de la fonction), celle-ci est utilisée dans le processus d'auto-instrumentation pour analyser le schéma de l'outil
 - Validez que votre prompt LLM inclut suffisamment de contexte pour une construction correcte des arguments.
 
@@ -415,3 +417,4 @@ result = triage_agent.run_sync(
 [24]: /fr/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/template_evaluations#tool-selection
 [25]: /fr/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/template_evaluations#hallucination
 [26]: /fr/llm_observability/instrument/sdk?tab=python#prompt-tracking
+[27]: /fr/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/image_and_audio_evaluations#templates

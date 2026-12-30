@@ -10,15 +10,9 @@ further_reading:
   text: 구성 요소
 - link: /actions/app_builder/build/
   tag: 설명서
-  text: 앱 빌드
+  text: 앱 빌드하기
 title: 표
 ---
-{{< site-region region="gov" >}}
-<div class="alert alert-info">
-App Builder는 정부 기관용 Datadog 사이트 US1-FED에서 미리 보기로 제공되고 있습니다.
-</div>
-{{< /site-region >}}
-
 본 페이지에서는 App Builder 앱에서 표 컴포넌트를 조정하는 데 사용할 수 있는 고급 기능에 대해 알아봅니다.
 
 ## 클라이언트 사이드 필터링{#client-side-filtering}
@@ -79,7 +73,7 @@ App Builder는 정부 기관용 Datadog 사이트 US1-FED에서 미리 보기로
 
 1. {{< ui >}}\+{{< /ui >}} 버튼으로 새 쿼리를 추가합니다.
 1. 'list dashboards'를 검색하고 {{< ui >}}List Dashboards{{< /ui >}} 작업을 클릭합니다. 쿼리 이름을 `listDashboards0`으로 지정합니다.
-1. 앱에 텍스트 입력 또는 검색 컴포넌트를 추가합니다. 이름을 `searchInput`으로 지정합니다.
+1. 앱에 텍스트 입력 또는 검색 컴포넌트를 추가합니다. 이름을 `searchInput`로 지정합니다.
 1. 표 컴포넌트를 추가하고 해당 {{< ui >}}data source{{< /ui >}} 속성을 추가한 쿼리로 설정합니다.
 1. 쿼리의 {{< ui >}}Advanced{{< /ui >}} 섹션을 확장하고 {{< ui >}}Post-query Transformation{{< /ui >}}을 찾습니다.
 1. `return outputs`를 다음 줄로 바꿉니다.
@@ -159,7 +153,7 @@ ${(() => {
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-<br>질문이나 피드백이 있으신가요? [Datadog 커뮤니티 슬랙][0]의 **#app-builder** 채널에 참여하세요.
+<br>질문이나 피드백이 있으신가요? [Datadog Community Slack][0]의 **#app-builder** 채널에 참여하세요.
 
 [0]: https://chat.datadoghq.com/
 [1]: https://app.datadoghq.com/app-builder/apps/edit?activeTab=queries&showActionCatalog=false&template=pagerduty_oncall_manager&viewMode=preview

@@ -1,6 +1,8 @@
 ---
-description: Attachez automatiquement les données d'évaluation des feature flags aux
-  traces APM afin que vous puissiez inspecter et filtrer les traces par flag variant.
+description: Attachez automatiquement les données d'évaluation des indicateurs de
+  fonctionnalité aux traces APM afin que vous puissiez inspecter les traces par variante
+  d'indicateur de fonctionnalité et utiliser les métriques APM dans les déploiements
+  canary.
 further_reading:
 - link: /feature_flags/server/
   tag: Documentation
@@ -8,6 +10,9 @@ further_reading:
 - link: /feature_flags/guide/server_flag_evaluation_metrics/
   tag: Guide
   text: Configurer les métriques d'évaluation des Feature Flags côté serveur
+- link: /feature_flags/use_cases/progressive_rollouts/
+  tag: Documentation
+  text: Déploiements progressifs et canaries
 - link: /tracing/trace_explorer/
   tag: Documentation
   text: Trace Explorer
@@ -15,9 +20,10 @@ title: Configurer l'enrichissement des traces APM pour les Feature Flags
 ---
 ## Présentation {#overview}
 
-L'enrichissement des traces APM joint automatiquement les données d'évaluation des feature flags à vos traces APM. Lorsqu'un feature flag est évalué au cours d'une requête tracée, le SDK enregistre quels feature flags ont été évalués et quelles variants ont été retournées. Ces données sont écrites dans le span racine et traitées côté serveur afin que vous puissiez :
+L'enrichissement des traces APM joint automatiquement les données d'évaluation des indicateurs de fonctionnalité à vos traces APM. Lorsqu'un indicateur de fonctionnalité est évalué au cours d'une requête tracée, le SDK enregistre quels indicateurs de fonctionnalité ont été évalués et quelles variants ont été retournées. Ces données sont écrites dans le span racine et traitées côté serveur afin que vous puissiez :
 
 - **Filtrer les traces par flag variant** dans [Trace Explorer][1] à l'aide de facettes `@feature_flags.<flag_key>:<variant>`.
+- **Utilisez la durée des spans, le taux d'erreur et les attributs numériques des spans comme métriques de garde-fou** pour les déploiements canary.
 - **Déboguer les problèmes liés aux feature flags** en visualisant quels feature flags étaient actifs lorsqu'une erreur s'est produite.
 
 <div class="alert alert-warning">L'enrichissement des traces APM est expérimental et pourrait changer dans une version ultérieure.</div>
@@ -26,16 +32,19 @@ L'enrichissement des traces APM est disponible dans les SDK suivants :
 
 | Langage | Version minimale |
 | -------- | --------------- |
-| Go       | 2.8.0           |
-| Java     | 1.64.1          |
-| Node.js  | 5.105.0         |
+| Go       | 2.12.0          |
+| Java     | 1.69.0          |
+| Node.js  | 6.24.0          |
+
+Utilisez cette configuration optionnelle une fois que les indicateurs de fonctionnalité ont été évalués avec succès. Conservez la source de configuration des indicateurs de fonctionnalité de l'application lors de l'ajout du traçage ou de l'enrichissement.
 
 ## Prérequis {#prerequisites}
 
 Avant de configurer l'enrichissement des traces APM, confirmez les points suivants :
 
-- Les feature flags côté serveur sont déjà configurés et les feature flags sont évalués dans votre application.
+- Les indicateurs de fonctionnalité côté serveur sont déjà configurés et les indicateurs de fonctionnalité sont évalués dans votre application.
 - [APM tracing][3] est activé et les traces sont transmises à Datadog.
+- Pour Java, `dd-java-agent` 1.69.0 ou version ultérieure est chargé avec `-javaagent`. Consultez [la configuration du traçage Java][5].
 
 ## Fonctionnement de l'enrichissement des traces APM {#how-apm-trace-enrichment-works}
 
@@ -56,7 +65,7 @@ Définissez la variable d'environnement suivante pour activer l'enrichissement d
 DD_EXPERIMENTAL_FLAGGING_PROVIDER_SPAN_ENRICHMENT_ENABLED=true
 {{< /code-block >}}
 
-La variable d'environnement d'enrichissement est prise en charge par tous les SDK côté serveur compatibles. Aucune modification de code n'est requise. L'activation de la variable active automatiquement le hook d'enrichissement lors de l'initialisation du fournisseur Datadog OpenFeature. Node.js prend également en charge la configuration au niveau du code, comme indiqué dans les onglets de langage ci-dessous.
+Pour les SDK listés ci-dessus, cette variable active l'enrichissement lorsque le fournisseur Datadog OpenFeature s'initialise. Node.js prend également en charge la configuration au niveau du code, comme indiqué ci-dessous.
 
 ### Configuration spécifique au langage {#language-specific-configuration}
 
@@ -100,12 +109,18 @@ func main() {
 {{% /tab %}}
 {{% tab "Java" %}}
 
-Aucune configuration de code supplémentaire n'est nécessaire. La variable d'environnement `DD_EXPERIMENTAL_FLAGGING_PROVIDER_SPAN_ENRICHMENT_ENABLED` active l'enrichissement des spans. Java prend également en charge la propriété système `-Ddd.experimental.flagging.provider.span.enrichment.enabled=true` comme alternative.
+Avec le traçage APM Java configuré, définissez `DD_EXPERIMENTAL_FLAGGING_PROVIDER_SPAN_ENRICHMENT_ENABLED=true` et démarrez l'application avec `dd-java-agent` :
+
+```bash
+java -javaagent:/path/to/dd-java-agent.jar -jar your-application.jar
+```
+
+Java prend également en charge la propriété système `-Ddd.experimental.flagging.provider.span.enrichment.enabled=true` comme alternative à la variable d'environnement d'enrichissement.
 
 {{< code-block lang="java" filename="Main.java" >}}
 import dev.openfeature.sdk.OpenFeatureAPI;
 import dev.openfeature.sdk.Client;
-import datadog.trace.api.openfeature.Provider;
+import com.datadog.openfeature.Provider;
 
 OpenFeatureAPI api = OpenFeatureAPI.getInstance();
 api.setProviderAndWait(new Provider());
@@ -118,13 +133,14 @@ Client client = api.getClient("my-app");
 
 Vous pouvez également activer l'enrichissement des spans dans le code :
 
+Définissez uniquement l'option d'enrichissement ci-dessous. Le paramètre externe obsolète `flaggingProvider.enabled` sélectionne également la transmission via l'Agent lorsqu'aucune source n'est explicitement définie.
+
 {{< code-block lang="javascript" filename="app.js" >}}
 import tracer from 'dd-trace';
 
 tracer.init({
   experimental: {
     flaggingProvider: {
-      enabled: true,
       spanEnrichment: {
         enabled: true,
       },
@@ -140,7 +156,7 @@ tracer.init({
 
 Après le déploiement avec l'enrichissement des spans activé :
 
-1. Déclenchez des requêtes dans votre application qui évaluent les feature flags.
+1. Déclenchez des requêtes dans votre application qui évaluent les indicateurs de fonctionnalité.
 2. Accédez à [Trace Explorer][1] et recherchez une trace récente de votre service.
 3. Ouvrez une trace et recherchez les attributs `@feature_flags.<flag_key>` sur le span racine.
 
@@ -183,8 +199,27 @@ Les attributs des feature flags sur les traces sont disponibles dans Datadog :
 
 - **Monitors** : Alertez lorsque le nombre d'erreurs pour un flag variant spécifique dépasse un seuil afin de détecter les régressions spécifiques à ce flag variant.
 - **Dashboards** : Ajoutez un widget de série temporelle comparant la latence p99 entre les flag variants en utilisant `@feature_flags.<flag_key>` comme dimension de regroupement.
-- **Notebooks** : Créez un notebook d'investigation comparant les performances entre les variantes de flag de fonctionnalité.
+- **Notebooks** : Créez un notebook d'investigation comparant les performances entre les variantes d'indicateur de fonctionnalité.
 - **Visualizations** : Utilisez la vue Top List dans Trace Explorer pour vérifier que la distribution du trafic de déploiement correspond à vos règles de ciblage.
+
+## Utiliser avec des déploiements canary {#use-with-canary-rollouts}
+
+<div class="alert alert-info">Les métriques de garde-fou APM pour les déploiements canary sont en préversion. Contactez votre représentant Datadog pour demander l'accès.</div>
+
+L'enrichissement des traces APM est requis pour utiliser les métriques APM comme garde-fous pour les [déploiements canary][4]. L'enrichissement associe chaque trace conservée à l'allocation de l'indicateur de fonctionnalité, à la variante et au sujet utilisés par le canary. Sans ces métadonnées, le canary ne peut pas comparer les données APM entre les groupes de contrôle et de traitement.
+
+Les déploiements canary prennent en charge les métriques de garde-fou APM suivantes :
+
+- Durée moyenne des spans
+- Taux d'erreur
+- Durée des spans P90
+- Moyenne d'un attribut de span numérique
+
+L'analyse canary utilise les traces conservées qui correspondent à la requête de métrique APM. Un faible volume de traces conservées peut retarder une décision jusqu'à ce qu'un nombre suffisant de sujets et d'événements échantillonnés soit disponible. Pour augmenter l'échantillon aléatoire conservé, configurez une rétention temporaire des traces pour le déploiement canary.
+
+{{< img src="feature_flags/apm_canaries/apm-canary-metric-monitored-with-retention.png" alt="Configuration de déploiement canary avec un garde-fou sur la durée de span P90, une action d'abandon, une rétention temporaire des traces APM et une variante de contrôle." style="width:90%;" >}}
+
+Pour obtenir des instructions de configuration, consultez [Déploiements progressifs et canaries][4].
 
 ## Limites {#limits}
 
@@ -206,3 +241,5 @@ Les évaluations dépassant ces limites sont supprimées pour ce span.
 [1]: /fr/tracing/trace_explorer/
 [2]: /fr/feature_flags/server/
 [3]: /fr/tracing/
+[4]: /fr/feature_flags/use_cases/progressive_rollouts/
+[5]: /fr/tracing/trace_collection/dd_libraries/java/
