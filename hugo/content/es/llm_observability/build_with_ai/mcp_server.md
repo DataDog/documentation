@@ -27,7 +27,7 @@ title: MCP y habilidades de Agent Observability
 ---
 ## Descripción general {#overview}
 
-El [Datadog MCP Server][1] permite que los agentes de IA accedan a sus datos de [Agent Observability][2] a través del Model Context Protocol (MCP). El conjunto de herramientas `llmobs` admite el análisis de trazas, la revisión de [Insights][11], la inspección de tramos y la evaluación de experimentos. Utilice estas herramientas en clientes compatibles con MCP como Cursor, Claude Code o OpenAI Codex.
+El [Datadog MCP Server][1] permite que los agentes de IA accedan a sus datos de [Agent Observability][2] a través del Model Context Protocol (MCP). El conjunto de herramientas `llmobs` admite análisis de trazas, revisión de [Insights][11], inspección de tramos y evaluación de experimentos. Utilice estas herramientas en clientes compatibles con MCP como Cursor, Claude Code o OpenAI Codex.
 
 ## Configuración {#setup}
 
@@ -92,7 +92,7 @@ Después de agregar la configuración, ejecute `codex mcp login datadog` para co
 
 ### Autentíquese sin OAuth {#authenticate-without-oauth}
 
-El servidor MCP utiliza OAuth 2.0 de forma predeterminada. Si OAuth no está disponible, proporcione un [token de acceso personal (PAT)][13] o un [token de acceso de servicio (SAT)][14] de Datadog como token de portador en el encabezado `Authorization`:
+El servidor MCP utiliza OAuth 2.0 de forma predeterminada. Si OAuth no está disponible, pase un [Personal Access Token (PAT)][13] o un [Service Access Token (SAT)][14] de Datadog como token de portador en el encabezado `Authorization`:
 
 {{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
 <pre><code>{
@@ -117,7 +117,7 @@ Use un PAT para un usuario individual o un SAT para una [cuenta de servicio][7].
 
 ## Agent skills {#agent-skills}
 
-Agent skills son conjuntos de instrucciones predefinidos para agentes de codificación de IA que automatizan los flujos de trabajo comunes de Agent Observability. El conjunto de habilidades `agent-observability` está disponible en el repositorio [Datadog agent-skills][8]. Proporciona seis habilidades para clasificar sesiones, diagnosticar fallas, analizar experimentos offline, generar código de experimento con el SDK `ddtrace.llmobs` y crear evaluadores a partir de sus datos de producción en vivo.
+Agent skills son conjuntos de instrucciones predefinidos para agentes de codificación de IA que automatizan los flujos de trabajo comunes de Agent Observability. El conjunto de habilidades `agent-observability` está disponible en el repositorio [Datadog agent-skills][8]. Proporciona seis habilidades para clasificar sesiones, diagnosticar fallas, analizar experimentos offline, generar código de experimento con el SDK `ddtrace.llmobs` y poner en marcha evaluadores con sus datos de producción en vivo.
 
 ### Instalar {#install}
 
@@ -148,7 +148,7 @@ Reinicie Claude Code después de ejecutar ambos comandos para que aparezcan Agen
 | RCA de traza | `/agent-observability-trace-rca` | Análisis de causa raíz en trazas de producción fallidas |
 | Analizador de experimentos | `/agent-observability-experiment-analyzer` | Analice y compare resultados de experimentos offline |
 | Generación de código Python para experimentos | `/agent-observability-experiment-py-bootstrap` | Genere código de experimento en Python usando el `ddtrace.llmobs` SDK. Introspecciona su aplicación para conectar un `task_fn` real, autodescubre credenciales `.env` y acepta un `--purpose` de forma libre que dirige la selección del evaluador |
-| Creación de evaluadores | `/agent-observability-eval-bootstrap` | Genere código de evaluador, publique evaluadores de LLM-judge en línea o tome muestras de trazas para crear un conjunto de datos que se usará en un experimento |
+| Configuración inicial de evaluadores | `/agent-observability-eval-bootstrap` | Genere código de evaluador, publique evaluadores de LLM-judge en línea o muestree trazas en un conjunto de datos para su uso en un experimento |
 | Canalización de evaluación | `/agent-observability-eval-pipeline` | Canalización guiada de seis fases desde trazas de producción hasta evaluadores, conjuntos de datos, experimentos offline y análisis. Detenga antes de tiempo con `--stop-after`, reanude a mitad del flujo con `--start-at` |
 
 #### Clasificación de sesión {#session-classification}
@@ -227,7 +227,7 @@ Cada fase tiene un nombre corto canónico: el mismo valor aceptado por `--start-
 | 5 | Generar y ejecutar experimento | <span style="display:inline-block; min-width:11ch; white-space:nowrap !important; word-break:keep-all !important; overflow-wrap:normal !important">`experiment`</span> | `list_llmobs_evals` (beacon de inicio de un solo intento — conectividad + telemetría); el tiempo de ejecución utiliza el SDK de ddtrace | Introspecciona su aplicación en busca de sitios de llamadas a LLM, emite un `.py` autónomo o `.ipynb` conecta `task_fn` a un punto de entrada real, luego lo ejecuta. |
 | 6 | Analizar experimento | <span style="display:inline-block; min-width:11ch; white-space:nowrap !important; word-break:keep-all !important; overflow-wrap:normal !important">`analyze`</span> | `get_llmobs_experiment_summary`, `get_llmobs_experiment_metric_values`, `list_llmobs_experiment_events`, `get_llmobs_experiment_event`, `get_llmobs_experiment_dimension_values` | Extrae métricas generales, puntuaciones por registro, dimensiones de segmento y eventos de desglose; sintetiza un informe de análisis estructurado. |
 
-Deténgase de forma ordenada `stop` en cualquier punto de control y reanude más tarde con `--start-at <stage-name>` — sin necesidad de volver a ejecutar. Pase `--stop-after eval-bootstrap` para conservar el comportamiento clásico de tres fases centrado únicamente en evaluadores.
+Deténgase de forma ordenada `stop` en cualquier punto de control y reanude más tarde con `--start-at <stage-name>` — sin necesidad de volver a ejecutar. Pase `--stop-after eval-bootstrap` para preservar el comportamiento clásico de solo evaluador de tres fases.
 
 ```
 /agent-observability-eval-pipeline my-chatbot --project-name my-chatbot
@@ -292,9 +292,9 @@ El conjunto de herramientas `llmobs` incluye las siguientes herramientas:
 : Establezca el estado del ciclo de vida de un Insight en `for_review`, `in_progress`, `completed` o `ignored`.
 
 `submit_llmobs_agent_insight_feedback`
-: Envíe comentarios de utilidad para un Insight o recomendación. Utilice una clave de destino devuelta por `list_llmobs_agent_insights` o `get_llmobs_agent_insight` y envíe comentarios solo después de evaluar ese destino.
+: Envíe comentarios sobre la utilidad de un Insight o recomendación. Utilice una clave de destino devuelta por `list_llmobs_agent_insights` o `get_llmobs_agent_insight`, y envíe comentarios solo después de evaluar ese destino.
 
-Listar y recuperar Insights requieren permisos de lectura de Agent Observability. Actualizar un estado o enviar comentarios requiere permisos de lectura y escritura de Agent Observability. Una actualización de estado también registra comentarios sobre el estado.
+Enumerar y recuperar Insights requieren permisos de lectura de Agent Observability. Actualizar un estado o enviar comentarios requieren permisos de lectura y escritura de Agent Observability. Una actualización de estado también registra comentarios sobre el estado.
 
 ### Herramientas de experimento {#experiment-tools}
 
@@ -331,7 +331,7 @@ Listar y recuperar Insights requieren permisos de lectura de Agent Observability
 : Enumere los eventos individuales de comentarios de usuarios finales, con los más recientes primero y los resultados paginados. Opcionalmente, filtre por aplicación de ML, etiqueta, evaluación, valor o una consulta sin procesar. Cada evento incluye su valor, cualquier comentario de texto libre y el tramo, la traza, la sesión o la clave de unión a la que está adjunto.
 
 `get_llmobs_evaluator`
-: Recupere una configuración de evaluador de LLM-judge por nombre, incluyendo su objetivo (ml_app, sampling, filter), proveedor de LLM y plantilla de prompt del evaluador.
+: Recupere una configuración de evaluador de LLM-judge por nombre, incluyendo su objetivo (ml_app, muestreo, filtro), proveedor de LLM y plantilla de prompt del evaluador.
 
 `create_or_update_llmobs_evaluator`
 : Cree o actualice una configuración de evaluador de LLM-judge. Dirigido a una aplicación de ML específica y opcionalmente a un filtro o porcentaje de muestreo; el modelo del evaluador y la plantilla de prompt definen cómo califica cada tramo.
@@ -361,13 +361,13 @@ Listar y recuperar Insights requieren permisos de lectura de Agent Observability
 
 ### Herramientas de patrones {#patterns-tools}
 
-<div class="alert alert-warning">Una ejecución de Patterns llama al modelo de la configuración a través de su cuenta de integración de LLM, y el proveedor factura esa cuenta por la ejecución. El Datadog MCP Server indica a los agentes que soliciten confirmación antes de iniciar una ejecución.</div>
+<div class="alert alert-warning">Una ejecución de Patterns llama al modelo de la configuración a través de su cuenta de integración de LLM, y el proveedor factura esa cuenta por la ejecución. El Datadog MCP Server instruye a los agentes para que soliciten confirmación antes de iniciar una ejecución.</div>
 
 `estimate_llmobs_topic_discovery_cost`
-: Estime el costo de una ejecución de Patterns para un modelo, dado el conteo promedio esperado de tokens de entrada por registro y la cantidad de registros a muestrear. Devuelve los tokens de salida estimados y el costo estimado. De forma predeterminada, la estimación está sujeta a un límite de presupuesto, y `is_budget_reached` es `true` cuando el costo sin límite alcanza ese límite. Los costos de caché y herramientas no están incluidos. Utilice esto para dimensionar la consulta y el muestreo de una configuración antes de crearla.
+: Estime el costo de una ejecución de Patterns para un modelo, dado el conteo promedio esperado de tokens de entrada por registro y la cantidad de registros a muestrear. Devuelve los tokens de salida estimados y el costo estimado. De forma predeterminada, la estimación tiene un límite de presupuesto, y `is_budget_reached` es `true` cuando el costo sin límite alcanza ese límite. Los costos de caché y herramientas no están incluidos. Utilice esto para dimensionar la consulta y el muestreo de una configuración antes de crearla.
 
 `create_llmobs_pattern_config`
-: Cree una configuración de Patterns. Defina los tramos para agrupar con `evp_query`, `sampling_ratio`, `num_records` y `time_frame_duration_ms`. Defina la integración de LLM que ejecuta la agrupación con `integration_provider`, `account_id` y `model_name`. Opcionalmente, personalice la agrupación con `clustering_instructions`, `hierarchy_depth` y hasta 30 `seed_topics`, calcule la cobertura de cada tema de sus conjuntos de datos con `coverage` y establezca un `schedule` recurrente y `notification_recipients`. La creación de una configuración no inicia una ejecución. Los nombres de configuración deben ser únicos dentro de la organización.
+: Cree una configuración de Patterns. Defina los tramos para agrupar con `evp_query`, `sampling_ratio`, `num_records` y `time_frame_duration_ms`. Defina la integración de LLM que ejecuta la agrupación con `integration_provider`, `account_id` y `model_name`. Opcionalmente, personalice la agrupación con `clustering_instructions`, `hierarchy_depth` y hasta 30 `seed_topics`, calcule la cobertura de cada tema de sus conjuntos de datos con `coverage`, y establezca una `schedule` y `notification_recipients` recurrentes. La creación de una configuración no inicia una ejecución. Los nombres de configuración deben ser únicos dentro de la organización.
 
 `update_llmobs_pattern_config`
 : Actualice una configuración de Patterns existente. Solo cambian los campos que usted proporcione. Los campos de lista (`coverage`, `seed_topics`, `notification_recipients`) se reemplazan en su totalidad. Proporcione `clear_schedule=true` para detener las ejecuciones recurrentes. La actualización de una configuración no inicia una ejecución.
@@ -379,10 +379,10 @@ Listar y recuperar Insights requieren permisos de lectura de Agent Observability
 : Obtenga una configuración de Patterns por `config_id`. Omita `config_id` para obtener la configuración modificada más recientemente para la organización.
 
 `trigger_llmobs_pattern_run`
-: Iniciar una ejecución de Patterns bajo demanda para una configuración existente. Devuelve el `run_id`, `config_id` y `status` de la nueva ejecución. Las ejecuciones tardan varios minutos. Consulte `get_llmobs_pattern_run_status` con el `config_id` hasta que el `id` devuelto coincida con el `run_id` guardado y su `status` sea `completed`, luego lea sus temas con `get_llmobs_patterns`, pasando tanto `config_id` como `run_id`.
+: Inicie una ejecución de Patterns bajo demanda para una configuración existente. Devuelve el `run_id`, el `config_id` y el `status` de la nueva ejecución. Las ejecuciones tardan varios minutos. Consulte `get_llmobs_pattern_run_status` con el `config_id` hasta que el `id` devuelto coincida con el `run_id` guardado y su `status` sea `completed`, luego lea sus temas con `get_llmobs_patterns`, pasando tanto `config_id` como `run_id`.
 
 `get_llmobs_pattern_run_status`
-: Obtenga el estado y el progreso por actividad de la ejecución de Patterns más reciente para una configuración. Devuelve el `id`, `status`, el paso actual y el progreso de la ejecución. Use esto para verificar si el clúster se está ejecutando, se completó o falló antes de leer los temas. Esta herramienta solo requiere un `config_id`. Para realizar el seguimiento de una ejecución específica, compare el `id` devuelto con el `run_id` devuelto por `trigger_llmobs_pattern_run`.
+: Obtenga el estado y el progreso por actividad de la ejecución de Patterns más reciente para una configuración. Devuelve el `id`, el `status`, el paso actual y el progreso de la ejecución. Use esto para verificar si el clúster se está ejecutando, se completó o falló antes de leer los temas. Esta herramienta solo requiere un `config_id`. Para realizar el seguimiento de una ejecución específica, compare el `id` devuelto con el `run_id` devuelto por `trigger_llmobs_pattern_run`.
 
 `list_llmobs_pattern_runs`
 : Listar todas las ejecuciones de Patterns completadas para una configuración, de la más nueva a la más antigua. Devuelve el `id`, `status`, las marcas de tiempo y el `config_snapshot` utilizado de cada ejecución.
@@ -396,45 +396,45 @@ Listar y recuperar Insights requieren permisos de lectura de Agent Observability
 `get_llmobs_pattern_points`
 : Obtenga una página paginada por cursor de puntos de clúster (tramos individuales) asignados a un solo tema. Cada punto incluye el `span_id`, `session_id` y una vista previa de la entrada del tramo. Pase `next_page_token` de vuelta como `page_token` para continuar con la paginación.
 
-La lectura de configuraciones, ejecuciones y temas requiere permiso de lectura de Agent Observability. La creación o actualización de una configuración y el inicio de una ejecución requieren permisos de lectura y escritura de Agent Observability.
+La lectura de configuraciones, ejecuciones y temas requiere el permiso de lectura de Agent Observability. La creación o actualización de una configuración y el inicio de una ejecución requieren permisos de lectura y escritura de Agent Observability.
 
 ### Herramientas de cola de anotación {#annotation-queue-tools}
 
 `list_llmobs_annotation_queues`
-: Listar todas las [colas de anotación][10] para la organización.
+: Enumere todas las [colas de anotación][10] de la organización.
 
 `create_llmobs_annotation_queue`
-: Crear una cola de anotación para la revisión humana de trazas, definiendo opcionalmente su esquema de etiquetas en el momento de la creación.
+: Cree una cola de anotación para la revisión humana de trazas y, opcionalmente, defina su esquema de etiquetas al crearla.
 
 `update_llmobs_annotation_queue`
-: Actualizar el nombre, la descripción o el esquema de etiquetas de una cola de anotación.
+: Actualice el nombre, la descripción o el esquema de etiquetas de una cola de anotación.
 
 `delete_llmobs_annotation_queue`
-: Eliminar una cola de anotación.
+: Elimine una cola de anotación.
 
 `get_llmobs_annotation_label_schema`
-: Obtener el esquema de etiquetas para una cola de anotación, el cual define las etiquetas que los anotadores aplican durante la revisión.
+: Obtenga el esquema de etiquetas de una cola de anotación, que define las etiquetas que los anotadores aplican durante la revisión.
 
 `update_llmobs_annotation_label_schema`
-: Crear o reemplazar el esquema de etiquetas para una cola de anotación.
+: Cree o reemplace el esquema de etiquetas para una cola de anotación.
 
 `add_llmobs_annotation_queue_interactions`
-: Agregar una o más trazas a una cola de anotación para su revisión.
+: Agregue una o más trazas a una cola de anotación para su revisión.
 
 `delete_llmobs_annotation_queue_interactions`
-: Eliminar trazas de una cola de anotación.
+: Elimine trazas de una cola de anotación.
 
 `get_llmobs_annotated_interactions`
-: Obtener las interacciones anotadas en una cola de anotación junto con las etiquetas que los anotadores les aplicaron.
+: Obtenga las interacciones anotadas en una cola de anotación junto con las etiquetas que los anotadores les aplicaron.
 
 `get_llmobs_annotations_by_content_ids`
-: Obtener las anotaciones aplicadas a trazas o sesiones específicas mediante sus ID de contenido.
+: Obtenga las anotaciones aplicadas a trazas o sesiones específicas mediante sus ID de contenido.
 
 `upsert_llmobs_annotations`
-: Crear o actualizar las anotaciones aplicadas a las interacciones en una cola.
+: Cree o actualice las anotaciones aplicadas a las interacciones en una cola.
 
 `delete_llmobs_annotations`
-: Eliminar las anotaciones aplicadas a las interacciones en una cola.
+: Elimine las anotaciones aplicadas a las interacciones en una cola.
 
 ## Flujos de trabajo recomendados {#recommended-workflows}
 
@@ -450,10 +450,10 @@ La lectura de configuraciones, ejecuciones y temas requiere permiso de lectura d
 
 ### Revisión de Insights {#insights-review}
 
-1. **Listar**: Use `list_llmobs_agent_insights` para encontrar Insights por aplicación, estado o tipo.
-2. **Inspeccionar**: Use `get_llmobs_agent_insight` para revisar la causa raíz, el impacto, la evidencia y la solución recomendada.
-3. **Actuar y actualizar**: Revise la solución recomendada frente a su evidencia, aplíquela y pruébela, luego use `update_llmobs_agent_insight_status` para registrar el progreso.
-4. **Enviar comentarios**: Después de evaluar el Insight o la recomendación, use `submit_llmobs_agent_insight_feedback` con los objetivos de comentarios devueltos por la herramienta de lista u obtención.
+1. **Enumere**: Use `list_llmobs_agent_insights` para encontrar Insights por aplicación, estado o tipo.
+2. **Inspeccione**: Use `get_llmobs_agent_insight` para revisar la causa raíz, el impacto, la evidencia y la solución recomendada.
+3. **Actúe y actualice**: Revise la solución recomendada a la luz de la evidencia, aplíquela y pruébela, luego use `update_llmobs_agent_insight_status` para registrar el progreso.
+4. **Envíe comentarios**: Después de evaluar el Insight o la recomendación, use `submit_llmobs_agent_insight_feedback` con los objetivos de comentarios devueltos por la herramienta de lista u obtención.
 
 ### Análisis de experimentos {#experiment-analysis}
 
@@ -473,11 +473,11 @@ La lectura de configuraciones, ejecuciones y temas requiere permiso de lectura d
 
 ### Configuración de Patterns {#patterns-setup}
 
-1. **Dimensionar la ejecución**: Muestree algunos tramos que coincidan con su consulta con `search_llmobs_spans` para aproximar el recuento medio de tokens de entrada por registro, luego use `estimate_llmobs_topic_discovery_cost` para estimar el costo para su modelo y tamaño de muestra. Si la estimación no está disponible o `is_budget_reached` es `true`, comience con una muestra más pequeña.
-2. **Crear una configuración**: utilice `create_llmobs_pattern_config` con la consulta de tramos, la configuración de muestreo y la cuenta de integración de LLM. Opcionalmente, agregue un `schedule` recurrente.
-3. **Iniciar una ejecución**: después de confirmar el costo, utilice `trigger_llmobs_pattern_run` con el nuevo `config_id`. Guarde el `run_id` devuelto.
-4. **Esperar a que finalice**: consulte `get_llmobs_pattern_run_status` con el `config_id` hasta que el `id` devuelto coincida con el `run_id` guardado y su `status` sea `completed`.
-5. **Refinar**: lea los temas con `get_llmobs_patterns`, pasando el `config_id` y el `run_id` guardado. Para ajustar la agrupación, utilice `update_llmobs_pattern_config` para cambiar campos como `clustering_instructions`, `seed_topics` o `hierarchy_depth`, luego inicie otra ejecución.
+1. **Dimensione la ejecución**: Muestree algunos tramos que coincidan con su consulta con `search_llmobs_spans` para aproximar el recuento medio de tokens de entrada por registro, luego use `estimate_llmobs_topic_discovery_cost` para estimar el costo para su modelo y tamaño de muestra. Si la estimación no está disponible o `is_budget_reached` es `true`, comience con una muestra más pequeña.
+2. **Cree una configuración**: utilice `create_llmobs_pattern_config` con la consulta de tramos, la configuración de muestreo y la cuenta de integración de LLM. Opcionalmente, agregue un `schedule` recurrente.
+3. **Inicie una ejecución**: después de confirmar el costo, utilice `trigger_llmobs_pattern_run` con el nuevo `config_id`. Guarde el `run_id` devuelto.
+4. **Espere a que finalice**: sondee `get_llmobs_pattern_run_status` con el `config_id` hasta que el `id` devuelto coincida con el `run_id` guardado y su `status` sea `completed`.
+5. **Ajuste**: lea los temas con `get_llmobs_patterns`, pasando el `config_id` y el `run_id` guardado. Para ajustar la agrupación, utilice `update_llmobs_pattern_config` para cambiar campos como `clustering_instructions`, `seed_topics` o `hierarchy_depth`, luego inicie otra ejecución.
 
 ### Análisis de patrones {#patterns-analysis}
 
@@ -495,7 +495,7 @@ Después de conectarse, pruebe prompts como:
 - Revise las trazas de errores de mi aplicación `customer-support-bot` durante la última semana. Resuma los patrones de falla más comunes, con qué frecuencia ocurren y recomiende cuáles corregir primero.
 - Encuentre trazas donde las respuestas de mi Agent fueron marcadas por las evaluaciones como de baja calidad. Examine las entradas y salidas, luego sugiera cambios específicos en mi prompt del sistema para mejorar la calidad de la respuesta.
 - Examine las trazas recientes del Agent para mi aplicación y encuentre casos donde el Agent entró en bucle más de lo necesario. Analice la toma de decisiones en cada paso y sugiera cómo mejorar las descripciones de mis herramientas para reducir las llamadas innecesarias a herramientas.
-- Enumere los Insights de Agent Observability con estado `for_review` para `customer-support-bot`. Clasifíquelos por gravedad, inspeccione el Insight de mayor gravedad y explique la solución recomendada. Espere la aprobación antes de implementar el cambio, ejecute las pruebas pertinentes y actualice el estado del Insight. Establézcalo en `completed` solo si las pruebas son exitosas.
+- Enumere los Insights de Agent Observability con el estado `for_review` para `customer-support-bot`. Clasifíquelos por gravedad, inspeccione el Insight de mayor gravedad y explique la solución recomendada. Espere la aprobación antes de implementar el cambio, ejecute las pruebas pertinentes y actualice el estado del Insight. Establézcalo en `completed` solo si las pruebas pasan.
 - Un usuario informó una mala respuesta. Aquí está el ID de traza: `trace-123`. Explíqueme exactamente qué sucedió: qué preguntó el usuario, qué hizo el Agent en cada paso y dónde salieron mal las cosas. Sugiera una corrección de código.
 - Analice el experimento `exp-456` y genere una tabla en formato markdown de las dimensiones con peor rendimiento desglosadas por puntuaciones de evaluación. Incluya cualquier otra columna relevante que me ayude a entender dónde y por qué está disminuyendo el rendimiento.
 - Compare el experimento `exp-123` (línea base) con el experimento `exp-456`. Resuma qué mejoró, qué empeoró y en qué medida. Deme una recomendación sobre si vale la pena implementar los cambios.
@@ -503,16 +503,47 @@ Después de conectarse, pruebe prompts como:
 - Cree un nuevo experimento llamado \"prompt-v2-test\" en mi proyecto `my-chatbot-project` y devuelva su ID de experimento para que pueda adjuntarle métricas de evaluación.
 - Listar los conjuntos de datos en mi proyecto `my-project` y muéstreme una muestra de registros del conjunto de datos llamado `qa-golden-set`, incluido su esquema.
 - Tengo un archivo CSV con nuevos casos de prueba. Agréguelos al conjunto de datos `qa-golden-set` en `my-project` como una nueva versión. Muéstreme una vista previa primero.
-- Configure Patterns para `@ml_app:customer-support-bot` durante los últimos 7 días, muestreando 1.000 interacciones. Estime el costo primero, luego cree la configuración e inicie una ejecución después de que yo apruebe. Cuando la ejecución se complete, resuma los temas de nivel superior y su proporción de tráfico.
-- Vuelva a ejecutar mi configuración de `support-topics`Patterns  y compare la nueva distribución de temas con la ejecución anterior.
+- Configure Patterns para `@ml_app:customer-support-bot` durante los últimos 7 días, muestreando 1000 interacciones. Estime primero el costo, luego cree la configuración e inicie una ejecución después de que dé mi aprobación. Cuando la ejecución se complete, resuma los temas de nivel superior y su proporción de tráfico.
+- Vuelva a ejecutar mi configuración de Patterns `support-topics` y compare la nueva distribución de temas con la ejecución anterior.
 
 ## Combine con otras herramientas de Datadog {#combine-with-other-datadog-tools}
 
 El conjunto de herramientas `core` incluido en la URL de configuración le da a su Agent de IA acceso a herramientas adicionales de Datadog que se combinan naturalmente con el análisis de Agent Observability.
 
+### Cuente, clasifique y una tramos con la ejecución de código {#count-rank-and-join-spans-with-code-execution}
+
+Para encontrar qué modelos cuestan más o cuántas conversaciones tuvieron una llamada a herramienta fallida, el agente debe contar y unir datos de muchos tramos. Recorrer `search_llmobs_spans` página por página para obtener esa información requiere muchas llamadas a herramientas y llena el contexto del agente. Con [ejecución de código][16] en el conjunto de herramientas `core`, el agente puede ejecutar una consulta [DDSQL][17] contra la tabla `dd.llm_observability` y obtener solo las filas que necesita. El skill `datadog/ddsql` le proporciona al agente los campos de la tabla y consultas de ejemplo.
+
+Por ejemplo, las llamadas a LLM y el costo estimado por modelo para una aplicación durante el último día:
+
+```sql
+SELECT model, COUNT(*) AS llm_calls, SUM(cost) / 1e9 AS cost_usd
+FROM dd.llm_observability(
+  columns => ARRAY['@meta.model_name', '@metrics.estimated_total_cost'],
+  event_type => 'spans',
+  filter => '@ml_app:customer-support-bot @meta.span.kind:llm @_dd.scope:llmobs',
+  from_timestamp => NOW() - INTERVAL '1 day',
+  to_timestamp => NOW()
+) AS (model VARCHAR, cost BIGINT)
+GROUP BY model
+ORDER BY cost_usd DESC
+```
+
+Cuando escriba o revise estas consultas:
+
+- Agregue `@_dd.scope:llmobs` a `filter` para excluir los tramos de experimentos sin conexión.
+- Utilice `@status` (`ok` o `error`) para los errores de los tramos. La columna `status` indica un nivel de registro, no el estado de error del tramo.
+- Los campos de costo están en nanodólares. Divida entre `1e9` para obtener USD.
+- Los valores de entrada y salida de más de 25 600 caracteres se truncan. Utilice `get_llmobs_span_content` para el texto completo.
+
+Pruebe con sugerencias como:
+
+- Para `customer-support-bot` durante los últimos 7 días, utilice la ejecución de código y DDSQL para contar las conversaciones que tuvieron una llamada a herramienta fallida y el costo total estimado de esas conversaciones.
+- Clasifique las herramientas en `customer-support-bot` por tasa de error durante el último día, con conteos de llamadas.
+
 ### Exporte el análisis a Datadog Notebooks {#export-analysis-to-datadog-notebooks}
 
-El conjunto de herramientas `core` incluye `create_datadog_notebook` y `edit_datadog_notebook`, que permiten a su Agent de IA crear [Datadog Notebooks][3] directamente a partir de los resultados del análisis. Puede exportar los hallazgos de los chats con agentes a un notebook colaborativo que se puede compartir y que reside en Datadog junto con sus trazas y experimentos sin conexión.
+El conjunto de herramientas `core` incluye `create_datadog_notebook` y `edit_datadog_notebook`, que permiten a su Agent de IA crear [Datadog Notebooks][3] directamente a partir de los resultados del análisis. Puede exportar los hallazgos de los chats de agentes a un notebook colaborativo y compartible que reside en Datadog junto con sus trazas y experimentos sin conexión.
 
 Pruebe con sugerencias como:
 
@@ -543,3 +574,5 @@ Para visualizaciones personalizadas que van más allá de los widgets estándar 
 [13]: /es/account_management/personal-access-tokens/
 [14]: /es/account_management/service-access-tokens/
 [15]: /es/mcp_server/setup/#authentication
+[16]: /es/mcp_server/code_execution/
+[17]: /es/ddsql_reference/

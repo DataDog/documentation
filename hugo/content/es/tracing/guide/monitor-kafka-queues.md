@@ -1,84 +1,93 @@
 ---
+description: Aprenda a monitorear colas de Kafka con rastreo de APM para realizar
+  un seguimiento del procesamiento de mensajes, el rendimiento y el flujo de datos
+  a través de sus sistemas de mensajería.
 further_reading:
 - link: /tracing/trace_collection
   tag: Documentación
-  text: Configurar la recopilación de trazas
+  text: Configure la recolección de rastreos
 - link: /integrations/kafka
   tag: Documentación
-  text: Integración de Kafka
+  text: Integración con Kafka
 - link: /data_streams/
   tag: Documentación
   text: Data Streams Monitoring
-title: Monitorización de colas de Kafka
+title: Monitoreo de colas de Kafka
 ---
+<div style="background:#f3edfa;border-left:4px solid #632ca6;padding:14px 18px;margin:24px 0;border-radius:4px;">
+  <p style="margin:0;line-height:1.5;">
+    <span style="display:inline-block;background:#632ca6;color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;letter-spacing:0.06em;text-transform:uppercase;margin-right:8px;vertical-align:middle;">Nuevo</span>
+    <strong>Kafka Console</strong> rastrea el retraso de los consumidores, el rendimiento y los esquemas, y agrega funciones de lectura de mensajes. <a href="/data_streams/kafka/?utm_source=docs&utm_medium=callout&utm_campaign=DocsCTA-DSMKafka-TracingGuide">Pruebe Kafka Console &rarr;</a>
+  </p>
+</div>
 
-## Información general
+## Descripción general {#overview}
 
-En los pipelines basados en eventos, las tecnologías de colas y flujo como Kafka son esenciales para el buen funcionamiento de tus sistemas. Asegurar que los mensajes se transmiten de forma fiable y rápida entre servicios puede resultar difícil debido a la gran cantidad de tecnologías y equipos que intervienen en un entorno. La integración de Datadog Kafka y APM permiten a tu equipo monitorizar el estado y la eficiencia de tus infraestructura y pipelines.
+En las canalizaciones controladas por eventos, las tecnologías de cola y transmisión como Kafka son esenciales para el funcionamiento exitoso de sus sistemas. Garantizar que los mensajes se transmitan de manera confiable y rápida entre los servicios puede ser difícil debido a las muchas tecnologías y equipos involucrados en dicho entorno. La integración con Kafka de Datadog y APM permiten a su equipo monitorear la salud y la eficiencia de su infraestructura y canalizaciones.
 
-### La integración de Kafka
+### La integración con Kafka {#the-kafka-integration}
 
-Visualiza el rendimiento de tu clúster en tiempo real y correlaciona el rendimiento de Kafka con el resto de tus aplicaciones mediante [la integración de Datadog Kafka][1]. Datadog también proporciona una [integración de MSK][2].
+Visualice el rendimiento de su clúster en tiempo real y correlacione el rendimiento de Kafka con el resto de sus aplicaciones mediante [la integración con Kafka de Datadog][1]. Datadog también proporciona una [integración con MSK][2].
 
 {{< img src="tracing/guide/monitor_kafka_queues/kafka_dashboard.png" alt="Dashboard de Kafka">}}
 
-### Data Stream Monitoring
+### Data Streams Monitoring {#data-stream-monitoring}
 
-[Datadog Data Streams Monitoring][3] ofrece un método estandarizado para que tus equipos midan el estado de los pipelines y las latencias de extremo a extremo de eventos que atraviesan tu sistema. La amplia visibilidad que ofrece Data Streams Monitoring te permite localizar productores, consumidores o colas defectuosos que provocan retrasos y demoras en el pipeline. Puedes descubrir problemas de pipeline difíciles de depurar, como mensajes bloqueados, particiones en el almacenamiento activo o consumidores desconectados. Y puedes colaborar sin problemas con los equipos de aplicaciones o infraestructura pertinentes.
+[Datadog Data Streams Monitoring][3] proporciona un método estandarizado para que sus equipos midan el estado de las canalizaciones y las latencias de extremo a extremo de los eventos que atraviesan su sistema. La visibilidad profunda que ofrece Data Streams Monitoring le permite identificar productores, consumidores o colas defectuosos que provocan demoras y retrasos en la canalización. Puede descubrir problemas de canalización difíciles de depurar, como mensajes bloqueados, particiones activas o consumidores fuera de línea. Y puede colaborar sin problemas entre los equipos de infraestructura o aplicaciones pertinentes.
 
 {{< img src="tracing/guide/monitor_kafka_queues/dash-2022-data-streams-compressed-blurb2.mp4" alt="Demostración de Data Streams Monitoring" video="true">}}
 
-### Trazas distribuidas
+### Trazas distribuidas {#distributed-traces}
 
-Las trazas (traces) distribuidas de APM te ofrecen una mayor visibilidad del rendimiento de tus servicios, midiendo el volumen de solicitudes y la latencia. Crea gráficos y alertas para monitorizar tus datos de APM, y visualiza la actividad de una sola solicitud en una gráfica de llamas, como la que se muestra a continuación, para comprender mejor las fuentes de latencia y errores.
+El rastreo distribuido de APM le brinda una visibilidad ampliada del rendimiento de sus servicios al medir el volumen de solicitudes y la latencia. Cree gráficos y alertas para monitorear sus datos de APM y visualice la actividad de una sola solicitud en un gráfico de llama, como el que se muestra a continuación, para comprender mejor las fuentes de latencia y errores.
 
-{{< img src="tracing/guide/monitor_kafka_queues/kafka_trace.png" alt="Un tramo (span) de consumidor de Kafka" >}}
+{{< img src="tracing/guide/monitor_kafka_queues/kafka_trace.png" alt="Un tramo de consumidor de Kafka" >}}
 
-APM puede rastrear automáticamente solicitudes hacia y desde clientes de Kafka. Esto significa que puedes recopilar trazas sin modificar tu código fuente. Datadog inyecta encabezados en los mensajes de Kafka para propagar el contexto de la traza del productor al consumidor.
+APM puede rastrear automáticamente las solicitudes hacia y desde los clientes de Kafka. Esto significa que puede recopilar trazas sin modificar su código fuente. Datadog inyecta encabezados en los mensajes de Kafka para propagar el contexto de la traza del productor al consumidor.
 
-Comprueba qué bibliotecas de Kafka son compatibles en nuestras [páginas de compatibilidad][4].
+Consulte qué bibliotecas de Kafka son compatibles en nuestras [páginas de compatibilidad][4].
 
-#### Configuración
+#### Configuración {#setup}
 
-Para rastrear aplicaciones de Kafka, Datadog rastrea las llamadas de producción y consumo dentro del SDK de Kafka. Por lo tanto, para monitorizar a Kafka, solo tienes que configurar APM en tus servicios. Consulta [la documentación de recopilación de trazas de APM][5] para obtener orientación sobre cómo empezar con APM y la traza distribuida.
+Para rastrear aplicaciones de Kafka, Datadog rastrea las llamadas de producción y consumo dentro del SDK de Kafka. Por lo tanto, para monitorear Kafka, solo tiene que configurar APM en sus servicios. Consulte [la documentación de recopilación de trazas de APM][5] para obtener orientación sobre cómo comenzar con APM y el rastreo distribuido.
 
-## Monitoriza tu aplicación en APM
+## Monitoree su aplicación en APM {#monitor-your-application-in-apm}
 
-Una configuración clásica de Kafka muestra una traza con un tramo (span) de productor, y como elemento secundario, un tramo de consumidor. Cualquier trabajo que genere una traza en el lado del consumo está representado por los tramos (spans) secundarios del tramo de consumidor. Cada tramo tiene un conjunto de etiquetas con el prefijo `messaging`. La siguiente tabla describe las etiquetas que se pueden encontrar en tramos de Kafka.
+Una configuración clásica de Kafka muestra una traza con un tramo del productor y, como hijo, un tramo del consumidor. Cualquier trabajo que genere una traza en el lado del consumo se representa mediante tramos hijos del tramo del consumidor. Cada tramo tiene un conjunto de etiquetas con el prefijo `messaging`. La siguiente tabla describe las etiquetas que puede encontrar en los tramos de Kafka.
 
 <div class="alert alert-info">
   <div class="alert-info">
-    <div>Para comprender mejor los metadatos de tramos en Datadog, lee <a href="/tracing/trace_collection/tracing_naming_convention">Semántica de las span tags</a></strong>.</div>
+    <div>Para obtener una comprensión más global de los metadatos de los tramos en Datadog, lea <a href="/tracing/trace_collection/tracing_naming_convention">Semántica de las etiquetas de los tramos</a></strong>.</div>
   </div>
 </div>
 
 | **Nombre**                         | **Tipo** | **Descripción**                                                                                                     |
 |----------------------------------|----------|---------------------------------------------------------------------------------------------------------------------|
 | `messaging.system`               | `string` | `Kafka`                                                                                                             |
-| `messaging.destination`          | `string` | El tema al que se envía el mensaje.                                                                                   |
+| `messaging.destination`          | `string` | El topic al que se envía el mensaje.                                                                                   |
 | `messaging.destination_kind`     | `string` | `Queue`                                                                                                             |
 | `messaging.protocol`             | `string` | El nombre del protocolo de transporte.                                                                                 |
 | `messaging.protocol_version`     | `string` | La versión del protocolo de transporte.                                                                              |
 | `messaging.url`                  | `string` | La cadena de conexión al sistema de mensajería.                                                                      |
-| `messaging.message_id`           | `string` | Valor utilizado por el sistema de mensajería como identificador del mensaje, representado como una cadena.                     |
-| `messaging.conversation_id`      | `string` | El ID de la conversación a la que pertenece el mensaje, representado como una cadena.             |
+| `messaging.message_id`           | `string` | Un valor utilizado por el sistema de mensajería como identificador del mensaje, representado como una cadena.                     |
+| `messaging.conversation_id`      | `string` | El ID de conversación para la conversación a la que pertenece el mensaje, representado como una cadena.             |
 | `messaging.message_payload_size` | `number` | El tamaño de la carga útil del mensaje sin comprimir en bytes.                                                              |
-| `messaging.operation`            | `string` | Cadena que identifica el tipo de consumo del mensaje. <br>Ejemplos: `send` (un mensaje enviado a un productor), `receive` (un mensaje recibido por un consumidor), o `process` (un mensaje previamente recibido procesado por un consumidor).                                                                |
-| `messaging.consumer_id`          | `string` | `{messaging.kafka.consumer_group} - {messaging.kafka.client_id}` si ambos están presentes.<br>`messaging.kafka.consumer_group` en caso contrario.                                                                                                                                                                |
-| `messaging.kafka.message_key`    | `string` |  Las claves de mensaje en Kafka se utilizan para agrupar mensajes similares y asegurar que se procesan en la misma partición.<br> Se diferencian de `messaging.message_id` en que no son únicas.                                                                                                             |
-| `messaging.kafka.consumer_group` | `string` |  Nombre del grupo de consumidores de Kafka que está gestionando el mensaje. Solo se aplica a los consumidores, no a los productores.
-| `messaging.kafka.client_id`      | `string` |  ID de cliente del consumidor o productor que gestiona el mensaje.                                               |
+| `messaging.operation`            | `string` | Una cadena que identifica el tipo de consumo de mensajes. <br>Ejemplos: `send` (un mensaje enviado a un productor), `receive` (un consumidor recibe un mensaje) o `process` (un consumidor procesa un mensaje recibido previamente).                                                                |
+| `messaging.consumer_id`          | `string` | `{messaging.kafka.consumer_group} - {messaging.kafka.client_id}` si ambos están presentes.<br>`messaging.kafka.consumer_group` si no.                                                                                                                                                                |
+| `messaging.kafka.message_key`    | `string` |  Las claves de mensaje en Kafka se utilizan para agrupar mensajes similares para asegurar que sean procesados en la misma partición.<br> Difieren de `messaging.message_id` en que no son únicos.                                                                                                             |
+| `messaging.kafka.consumer_group` | `string` |  Nombre del grupo de consumidores de Kafka que está manejando el mensaje. Solo aplica a consumidores, no a productores.
+| `messaging.kafka.client_id`      | `string` |  ID de cliente para el consumidor o productor que está manejando el mensaje.                                               |
 | `messaging.kafka.partition`      | `string` |  Partición a la que se envía el mensaje.                                                                                  |
-| `messaging.kafka.tombstone`      | `string` |  Un booleano que es true si el mensaje es un tombstone.                                                              |
-| `messaging.kafka.client_id`      | `string` |  ID de cliente del consumidor o productor que gestiona el mensaje.                                               |
+| `messaging.kafka.tombstone`      | `string` |  Un valor booleano que es verdadero si el mensaje es un tombstone.                                                              |
+| `messaging.kafka.client_id`      | `string` |  ID de cliente para el consumidor o productor que está manejando el mensaje.                                               |
 
-## Casos especiales
+## Casos de uso especiales {#special-use-cases}
 
 {{< tabs >}}
 
 {{% tab "Java" %}}
 
-Consulta [la documentación del rastreador de Java][7] para la configuración de Kafka.
+Consulte la [documentación del trazador de Java][7] para la configuración de Kafka.
 
 [7]: /es/tracing/trace_collection/compatibility/java/#networking-framework-compatibility
 
@@ -86,11 +95,11 @@ Consulta [la documentación del rastreador de Java][7] para la configuración de
 
 {{% tab ".NET" %}}
 
-La [documentación de Kafka .NET Client][9] afirma que una aplicación típica de consumidor de Kafka se centra en un bucle de consumo, que llama repetidamente al método Consume para recuperar registros uno a uno. El método `Consume` sondea el sistema en busca de mensajes. Así, por defecto, el tramo del consumidor tramo se crea cuando se devuelve un mensaje y se cierra antes de consumir el siguiente mensaje. La duración del tramo es entonces representativa del cómputo entre el consumo de un mensaje y el siguiente.
+La [documentación del cliente de Kafka para .NET][9] establece que una aplicación consumidora de Kafka típica se centra en un bucle de consumo, el cual llama repetidamente al método Consume para recuperar registros uno por uno. El método `Consume` sondea el sistema en busca de mensajes. Por lo tanto, de forma predeterminada, el tramo del consumidor se crea cuando se devuelve un mensaje y se cierra antes de consumir el siguiente mensaje. La duración del tramo representa entonces el tiempo de procesamiento entre el consumo de un mensaje y el siguiente.
 
-Cuando un mensaje no se procesa completamente antes de consumir el siguiente, o cuando se consumen varios mensajes a la vez, puedes configurar `DD_TRACE_KAFKA_CREATE_CONSUMER_SCOPE_ENABLED` en `false` en tu aplicación de consumo. Cuando esta configuración es `false`, el tramo del consumidor se crea e inmediatamente se cierra. Si tienes tramos secundarios que rastrear, sigue [la documentación de extracción e inyección de encabezados para la instrumentación personalizada de .NET][10] para extraer el contexto de la traza.
+Cuando un mensaje no se procesa completamente antes de consumir el siguiente, o cuando se consumen varios mensajes a la vez, puede establecer `DD_TRACE_KAFKA_CREATE_CONSUMER_SCOPE_ENABLED` en `false` en su aplicación consumidora. Cuando esta configuración es `false`, el tramo del consumidor se crea y se cierra inmediatamente. Si tiene tramos secundarios que rastrear, siga [la documentación de extracción e inyección de encabezados para la instrumentación personalizada de .NET][10] para extraer el contexto de trazas.
 
-El rastreador de .NET permite rastrear Confluent.Kafka desde la [v1.27.0][11]. La API de propagación de contexto de la traza está disponible desde la [v2.7.0][12].
+El rastreador de .NET permite rastrear Confluent.Kafka desde la [v1.27.0][11]. La API de propagación del contexto de trazas está disponible desde la [v2.7.0][12].
 
 [9]: https://docs.confluent.io/kafka-clients/dotnet/current/overview.html#the-consume-loop
 [10]: /es/tracing/trace_collection/custom_instrumentation/dotnet/#headers-extraction-and-injection
@@ -101,7 +110,7 @@ El rastreador de .NET permite rastrear Confluent.Kafka desde la [v1.27.0][11]. L
 
 {{% tab "Ruby" %}}
 
-La integración de Kafka proporciona el rastreo del gem `ruby-kafka`. Sigue [la documentación del rastreador de Ruby][8] para habilitarlo.
+La integración con Kafka proporciona el rastreo de la gema `ruby-kafka`. Siga la [documentación del rastreador de Ruby][8] para habilitarlo.
 
 [8]: /es/tracing/trace_collection/dd_libraries/ruby/#kafka
 
@@ -109,11 +118,11 @@ La integración de Kafka proporciona el rastreo del gem `ruby-kafka`. Sigue [la 
 
 {{< /tabs >}}
 
-### Desactivar el rastreo para Kafka
+### Deshabilitar el rastreo para Kafka {#disable-tracing-for-kafka}
 
-Si deseas desactivar el rastreo de Kafka en una aplicación, establece [la configuración específica del lenguaje][6] apropiada.
+Si desea deshabilitar el rastreo de Kafka en una aplicación, establezca la [configuración específica del lenguaje][6] correspondiente.
 
-## Leer más
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

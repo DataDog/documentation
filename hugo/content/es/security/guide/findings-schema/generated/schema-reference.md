@@ -49,7 +49,7 @@ Estos atributos están presentes en todos los hallazgos de Security y describen 
     <tr>
       <td><code>finding_type</code></td>
       <td>cadena</td>
-      <td><strong>Ruta:</strong> <code>@finding_type</code><br>Categoría del hallazgo. Valores válidos: <code>api_security</code>, <code>attack_path</code>, <code>runtime_code_vulnerability</code>, <code>static_code_vulnerability</code>, <code>host_and_container_vulnerability</code>, <code>iac_misconfiguration</code>, <code>identity_risk</code>, <code>library_vulnerability</code>, <code>misconfiguration</code>, <code>secret</code>, <code>workload_activity</code>, <code>sensitive_data</code>, <code>code_quality</code>.</td>
+      <td><strong>Ruta:</strong> <code>@finding_type</code><br>Categoría del hallazgo. Valores válidos: <code>api_security</code>, <code>attack_path</code>, <code>runtime_code_vulnerability</code>, <code>static_code_vulnerability</code>, <code>host_and_container_vulnerability</code>, <code>iac_misconfiguration</code>, <code>identity_risk</code>, <code>library_vulnerability</code>, <code>misconfiguration</code>, <code>secret</code>, <code>workload_activity</code>, <code>sensitive_data</code>, <code>code_quality</code>, <code>security_testing</code>.</td>
     </tr>
     <tr>
       <td><code>first_seen_at</code></td>
@@ -79,7 +79,7 @@ Estos atributos están presentes en todos los hallazgos de Security y describen 
     <tr>
       <td><code>related_services</code></td>
       <td>matriz (cadena)</td>
-      <td><strong>Ruta:</strong> <code>@related_services</code><br>Servicios que se infieren de la integración de código fuente (por ejemplo, para hallazgos de SAST).</td>
+      <td><strong>Ruta:</strong> <code>@related_services</code><br>Servicios que se infieren de la Source Code Integration (por ejemplo, para hallazgos de SAST).</td>
     </tr>
     <tr>
       <td><code>resource_id</code></td>
@@ -304,7 +304,7 @@ Atributos que identifican el recurso en la nube afectado por el hallazgo.
     <tr>
       <td><code>configuration</code></td>
       <td>objeto</td>
-      <td><strong>Ruta:</strong> <code>@cloud_resource.configuration</code><br>Configuración del recurso en la nube, tal como la devuelve el proveedor de la nube.</td>
+      <td><strong>Ruta:</strong> <code>@cloud_resource.configuration</code><br>Configuración del recurso en la nube, tal como la devuelve el proveedor de la nube. Contiene los atributos del proveedor para el tipo de recurso, por lo que los atributos difieren entre los tipos de recursos. Las consultas pueden filtrar por cualquier atributo, por ejemplo <code>@cloud_resource.configuration.architecture</code> para <code>aws_ec2_instance</code> recursos.</td>
     </tr>
     <tr>
       <td><code>context</code></td>
@@ -564,9 +564,19 @@ Imagen de contenedor donde se detectó el hallazgo, incluyendo información de r
       <td><strong>Ruta:</strong> <code>@container_image.base_image</code><br>Imagen base sobre la que se construye esta imagen de contenedor. Una imagen base es en sí misma una imagen de contenedor y puede tener sus propios <code>base_image</code>. Ausente cuando no se identifica una imagen base.</td>
     </tr>
     <tr>
+      <td><code>built_at</code></td>
+      <td>entero</td>
+      <td><strong>Ruta:</strong> <code>@container_image.built_at</code><br>Marca de tiempo en milisegundos (UTC) en la que se creó la imagen del contenedor. Ausente cuando se desconoce la fecha y hora de creación.</td>
+    </tr>
+    <tr>
+      <td><code>catalog_source</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@container_image.catalog_source</code><br>Indica dónde se identificó la imagen del contenedor. Valores válidos: <code>public_catalog</code>, <code>private_registry</code>. <code>public_catalog</code> cuando la imagen se identifica en el catálogo de imágenes públicas de Datadog. <code>private_registry</code> cuando la imagen se identifica en los registros privados de la organización, incluidas las copias de imágenes públicas almacenadas allí. Ausente cuando no se puede determinar la fuente.</td>
+    </tr>
+    <tr>
       <td><code>git_repository_url</code></td>
       <td>cadena</td>
-      <td><strong>Ruta:</strong> <code>@container_image.git_repository_url</code><br>URL del repositorio Git para el código utilizado para compilar la imagen de contenedor. Disponible solo cuando la Integración de código fuente está configurada.</td>
+      <td><strong>Ruta:</strong> <code>@container_image.git_repository_url</code><br>URL del repositorio Git para el código utilizado para compilar la imagen de contenedor. Disponible solo cuando la Source Code Integration está configurada.</td>
     </tr>
     <tr>
       <td><code>image_layer_diff_ids</code></td>
@@ -774,7 +784,7 @@ Contiene detalles sobre el autor original de la confirmación, incluyendo nombre
   </tbody>
 </table>
 
-### Confirmador {#committer}
+### Responsable del commit {#committer}
 
 Contiene detalles sobre la persona que aplicó por última vez la confirmación al repositorio, incluyendo nombre, correo electrónico y marca de tiempo de la confirmación. Puede diferir del autor cuando la confirmación se rebase, se enmiende o se aplique con `git am`.
 
@@ -895,9 +905,19 @@ Atributos que identifican el recurso de Infraestructura como Código (IaC) relac
   </thead>
   <tbody>
     <tr>
+      <td><code>change</code></td>
+      <td>objeto</td>
+      <td><strong>Ruta:</strong> <code>@iac_resource.change</code><br>Describe el cambio que el plan de Terraform realiza en el recurso afectado. No se establece cuando la acción del plan es desconocida: un hallazgo cuyo <code>detection_sources</code> incluyen <code>plan</code> pero que no tiene <code>change</code> es un hallazgo de plan con una acción desconocida. Los hallazgos detectados solo en archivos HCL tienen <code>detection_sources</code> establecido en <code>hcl</code> únicamente y nunca tienen <code>change</code>. No se establece cuando <code>platform</code> no es <code>terraform</code>.</td>
+    </tr>
+    <tr>
+      <td><code>detection_sources</code></td>
+      <td>matriz (cadena)</td>
+      <td><strong>Ruta:</strong> <code>@iac_resource.detection_sources</code><br>Entradas de Terraform en las que el escáner detectó el hallazgo, ordenadas y sin duplicados. Valores válidos: <code>hcl</code> para archivos HCL (HashiCorp Configuration Language), <code>plan</code> para un plan de Terraform. No se establece cuando <code>platform</code> no es <code>terraform</code>. Puede estar ausente en hallazgos reportados por versiones anteriores del escáner.</td>
+    </tr>
+    <tr>
       <td><code>module</code></td>
       <td>objeto</td>
-      <td><strong>Ruta:</strong> <code>@iac_resource.module</code><br>Módulo de Terraform que declara el recurso afectado.</td>
+      <td><strong>Ruta:</strong> <code>@iac_resource.module</code><br>Describe el módulo que contiene el recurso afectado y cómo el repositorio escaneado llega a él.</td>
     </tr>
     <tr>
       <td><code>platform</code></td>
@@ -912,9 +932,35 @@ Atributos que identifican el recurso de Infraestructura como Código (IaC) relac
   </tbody>
 </table>
 
+### Cambio {#change}
+
+Describe el cambio que el plan de Terraform realiza en el recurso afectado. No se establece cuando la acción del plan es desconocida: un hallazgo cuyos `detection_sources` incluyen `plan` pero que no tiene `change` es un hallazgo de plan con una acción desconocida. Los hallazgos detectados solo en archivos HCL tienen `detection_sources` establecido en `hcl` únicamente y nunca tienen `change`. No se establece cuando `platform` no es `terraform`.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Nombre del atributo</th>
+      <th style="width: 15%;">Tipo</th>
+      <th style="width: 60%;">Descripción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>action</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@iac_resource.change.action</code><br>Indica el cambio que el plan de Terraform realiza en el recurso afectado. Valores válidos: <code>create</code>, <code>update</code>, <code>replace</code>, <code>delete</code>, <code>forget</code>, <code>read</code> (lectura de fuente de datos), <code>no_op</code> (sin cambios). <code>replace</code> crea un objeto nuevo en lugar del existente, el cual se destruye o se olvida. <code>forget</code> elimina el objeto del estado de Terraform pero mantiene la infraestructura, por lo que no es una eliminación. Un hallazgo combinado de varias instancias de recursos o planes contiene su acción más significativa: <code>replace</code>, luego <code>create</code>, <code>update</code>, una acción desconocida, <code>forget</code>, <code>delete</code>, <code>read</code>, y <code>no_op</code>. <code>change</code> no está configurado cuando la acción más significativa es desconocida.</td>
+    </tr>
+    <tr>
+      <td><code>is_importing</code></td>
+      <td>Booleano</td>
+      <td><strong>Ruta:</strong> <code>@iac_resource.change.is_importing</code><br><code>true</code> si el plan importa el recurso afectado al estado de Terraform, independientemente de la acción (una importación puede ser <code>no_op</code>), <code>false</code> de lo contrario. Siempre configurado cuando <code>change</code> está configurado. Un hallazgo combinado es <code>true</code> si alguno de sus hallazgos de plan importa el recurso, a menos que su acción más significativa sea desconocida: entonces <code>change</code> no está configurado.</td>
+    </tr>
+  </tbody>
+</table>
+
 ### Módulo {#module}
 
-Módulo de Terraform que declara el recurso afectado.
+Describe el módulo que contiene el recurso afectado y cómo llega a él el repositorio escaneado.
 
 <table>
   <thead>
@@ -928,44 +974,44 @@ Módulo de Terraform que declara el recurso afectado.
     <tr>
       <td><code>code_location</code></td>
       <td>objeto</td>
-      <td><strong>Ruta:</strong> <code>@iac_resource.module.code_location</code><br>Ubicación del recurso afectado en relación con la raíz del módulo hoja.</td>
+      <td><strong>Ruta:</strong> <code>@iac_resource.module.code_location</code><br>Ubicación del recurso afectado en relación con la raíz de <code>source</code>, o al repositorio escaneado cuando <code>source_type</code> es <code>local</code>.</td>
     </tr>
     <tr>
       <td><code>dependency_type</code></td>
       <td>cadena</td>
-      <td><strong>Ruta:</strong> <code>@iac_resource.module.dependency_type</code><br>Indica cómo el módulo raíz llega al módulo hoja. Valores válidos: <code>direct</code>, <code>transitive</code>.</td>
+      <td><strong>Ruta:</strong> <code>@iac_resource.module.dependency_type</code><br>Indica cómo llega el repositorio al módulo que contiene el recurso afectado. Valores válidos: <code>direct</code> para una llamada de módulo, <code>transitive</code> para dos o más.</td>
     </tr>
     <tr>
       <td><code>module_path</code></td>
       <td>matriz (objeto)</td>
-      <td><strong>Ruta:</strong> <code>@iac_resource.module.module_path</code><br>Cadena de llamada de módulo ordenada desde la declaración en su repositorio hasta el módulo hoja. Omitido para módulos llamados directamente.</td>
+      <td><strong>Ruta:</strong> <code>@iac_resource.module.module_path</code><br>Llamadas de módulo ordenadas desde la declaración del repositorio hasta el módulo que contiene el recurso afectado. Contiene una entrada para <code>direct</code> y dos o más para <code>transitive</code>. Puede estar ausente para <code>direct</code> hallazgos reportados por versiones anteriores del escáner.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td>cadena</td>
-      <td><strong>Ruta:</strong> <code>@iac_resource.module.name</code><br>Etiqueta de Terraform del módulo hoja.</td>
+      <td><strong>Ruta:</strong> <code>@iac_resource.module.name</code><br>(en desuso) Etiqueta de Terraform del módulo que contiene el recurso afectado. Utilice <code>@iac_resource.module.module_path.name</code> en su lugar.</td>
     </tr>
     <tr>
       <td><code>source</code></td>
       <td>cadena</td>
-      <td><strong>Ruta:</strong> <code>@iac_resource.module.source</code><br>Dirección de fuente normalizada del módulo hoja, con las credenciales eliminadas.</td>
+      <td><strong>Ruta:</strong> <code>@iac_resource.module.source</code><br>Fuente normalizada y sin credenciales del repositorio o paquete que contiene <code>code_location</code>, sin su subdirectorio. No se establece cuando <code>source_type</code> es <code>local</code>.</td>
     </tr>
     <tr>
       <td><code>source_type</code></td>
       <td>cadena</td>
-      <td><strong>Ruta:</strong> <code>@iac_resource.module.source_type</code><br>Tipo de fuente utilizada por el módulo hoja. Valores válidos: <code>registry</code>, <code>git</code>, <code>local</code>.</td>
+      <td><strong>Ruta:</strong> <code>@iac_resource.module.source_type</code><br>Tipo de fuente que contiene <code>code_location</code>. Valores válidos: <code>registry</code>, <code>git</code>, <code>local</code>.</td>
     </tr>
     <tr>
       <td><code>version</code></td>
       <td>cadena</td>
-      <td><strong>Ruta:</strong> <code>@iac_resource.module.version</code><br>Versión de registro resuelta o referencia de Git del módulo hoja.</td>
+      <td><strong>Ruta:</strong> <code>@iac_resource.module.version</code><br>Versión resuelta del registro o referencia de Git de <code>source</code>. No se establece cuando <code>source_type</code> es <code>local</code>.</td>
     </tr>
   </tbody>
 </table>
 
 ### Ubicación del código {#code-location}
 
-Ubicación del recurso afectado en relación con la raíz del módulo hoja.
+Ubicación del recurso afectado en relación con la raíz de `source`, o con el repositorio escaneado cuando `source_type` es `local`.
 
 <table>
   <thead>
@@ -1021,7 +1067,7 @@ Ubicación del recurso afectado en relación con la raíz del módulo hoja.
 
 ### Ruta del módulo {#module-path}
 
-Cadena de llamada de módulo ordenada desde la declaración en su repositorio hasta el módulo hoja. Omitido para módulos llamados directamente.
+Llamadas de módulo ordenadas desde la declaración del repositorio hasta el módulo que contiene el recurso afectado. Contiene una entrada para `direct` y dos o más para `transitive`. Puede no estar presente en los hallazgos de `direct` reportados por versiones anteriores del escáner.
 
 <table>
   <thead>
@@ -1035,7 +1081,7 @@ Cadena de llamada de módulo ordenada desde la declaración en su repositorio ha
     <tr>
       <td><code>code_location</code></td>
       <td>objeto</td>
-      <td><strong>Ruta:</strong> <code>@iac_resource.module.module_path.code_location</code><br>Ubicación de la declaración del módulo relativa a su llamador.</td>
+      <td><strong>Ruta:</strong> <code>@iac_resource.module.module_path.code_location</code><br>Ubicación de la llamada al módulo, en relación con la raíz del repositorio o paquete que la declara.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
@@ -1062,7 +1108,7 @@ Cadena de llamada de módulo ordenada desde la declaración en su repositorio ha
 
 ### Ubicación del código {#code-location-1}
 
-Ubicación de la declaración del módulo relativa a su llamador.
+Ubicación de la llamada al módulo, en relación con la raíz del repositorio o paquete que la declara.
 
 <table>
   <thead>
@@ -1296,7 +1342,7 @@ Ubicaciones de código de la definición del paquete.
   </tbody>
 </table>
 
-### Bloqueo {#block}
+### Bloque {#block}
 
 Ubicación del código que declara la declaración completa de la dependencia.
 
@@ -1466,7 +1512,7 @@ Versión declarada para el padre raíz.
 
 ### Ubicaciones en disco {#disk-locations}
 
-Contiene las ubicaciones en disco donde se encontró este paquete.
+Ubicaciones en disco donde se encontró el paquete.
 
 <table>
   <thead>
@@ -1724,7 +1770,7 @@ Versión declarada para el padre raíz.
 
 {{% collapse-content title="Corrección" level="h3" id="remediation" %}}
 
-Información sobre la corrección del hallazgo.
+Información sobre la corrección del hallazgo. Para los hallazgos de `workload_activity`, solo las reglas de endurecimiento de cargas de trabajo la establecen: los demás hallazgos de actividad de cargas de trabajo no tienen corrección.
 
 <table>
   <thead>
@@ -1735,6 +1781,11 @@ Información sobre la corrección del hallazgo.
     </tr>
   </thead>
   <tbody>
+    <tr>
+      <td><code>applies_to_image</code></td>
+      <td>objeto</td>
+      <td><strong>Ruta:</strong> <code>@remediation.applies_to_image</code><br>Imagen a la que se aplica la corrección recomendada. Para una actualización de imagen, esta es la imagen que se debe reemplazar. Para una corrección de paquete, esta es la imagen cuyo paquete debe actualizarse. Ausente cuando no hay corrección disponible o la imagen no tiene un digest conocido.</td>
+    </tr>
     <tr>
       <td><code>base_image</code></td>
       <td>objeto</td>
@@ -1783,7 +1834,7 @@ Información sobre la corrección del hallazgo.
     <tr>
       <td><code>recommended</code></td>
       <td>objeto</td>
-      <td><strong>Ruta:</strong> <code>@remediation.recommended</code><br>Detalles de la corrección recomendada.</td>
+      <td><strong>Ruta:</strong> <code>@remediation.recommended</code><br>Detalles de la corrección recomendada. Su forma depende del tipo de hallazgo. Para hallazgos de vulnerabilidad, contiene el paquete recomendado, tipificado por <code>recommended_type</code>. Para <code>workload_activity</code> hallazgos, contiene un fragmento de configuración: <code>format</code> (<code>yaml</code> o <code>json</code>), <code>fragment</code> (el contenido a aplicar) y un opcional <code>target_path</code>. Cuando está presente, <code>target_path</code> es el JSONPath del punto de inserción en el manifiesto de carga de trabajo; está ausente para cargas de trabajo de servidor y perfiles seccomp JSON.</td>
     </tr>
     <tr>
       <td><code>recommended_type</code></td>
@@ -1794,6 +1845,32 @@ Información sobre la corrección del hallazgo.
       <td><code>root_package</code></td>
       <td>objeto</td>
       <td><strong>Ruta:</strong> <code>@remediation.root_package</code><br>Información del paquete raíz de corrección.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Se aplica a la imagen {#applies-to-image}
+
+Imagen a la que se aplica la corrección recomendada. Para una actualización de imagen, esta es la imagen que se debe reemplazar. Para una corrección de paquete, esta es la imagen cuyo paquete debe actualizarse. Ausente cuando no hay corrección disponible o la imagen no tiene un digest conocido.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Nombre del atributo</th>
+      <th style="width: 15%;">Tipo</th>
+      <th style="width: 60%;">Descripción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>catalog_source</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.applies_to_image.catalog_source</code><br>Catálogo del cual se identificó la imagen referenciada. Valores válidos: <code>public_catalog</code>, <code>private_registry</code>. El valor es igual al <code>catalog_source</code> de esa imagen en la <code>container_image</code> cadena. Ausente cuando no se puede determinar la fuente.</td>
+    </tr>
+    <tr>
+      <td><code>repo_digests</code></td>
+      <td>matriz (cadena)</td>
+      <td><strong>Ruta:</strong> <code>@remediation.applies_to_image.repo_digests</code><br>Digests del repositorio (<code>sha256:...</code>) de la imagen. La lista es igual al <code>repo_digests</code> de la imagen referenciada en la <code>container_image</code> cadena.</td>
     </tr>
   </tbody>
 </table>
@@ -1902,7 +1979,7 @@ Cambios de código necesarios para remediar el hallazgo.
     <tr>
       <td><code>content</code></td>
       <td>cadena</td>
-      <td><strong>Ruta:</strong> <code>@remediation.code_update.edits.content</code><br>Contenido del cambio de código.</td>
+      <td><strong>Ruta:</strong> <code>@remediation.code_update.edits.content</code><br>Contiene el código insertado por el cambio. Requerido cuando <code>type</code> es <code>add</code>, <code>update</code>, o <code>unknown</code>. Puede omitirse cuando <code>type</code> es <code>remove</code>.</td>
     </tr>
     <tr>
       <td><code>line_end</code></td>
@@ -2123,6 +2200,11 @@ Información del paquete de corrección.
       <td><strong>Ruta:</strong> <code>@remediation.package.closest_no_vulnerabilities</code><br>La versión de paquete más cercana sin vulnerabilidades.</td>
     </tr>
     <tr>
+      <td><code>latest_minimum_risk_only_no_fix_vulnerabilities</code></td>
+      <td>matriz (objeto)</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities</code><br>Versión más reciente del paquete que solo contiene vulnerabilidades para las cuales no hay una solución disponible, minimizando la exposición al riesgo.</td>
+    </tr>
+    <tr>
       <td><code>latest_no_critical</code></td>
       <td>matriz (objeto)</td>
       <td><strong>Ruta:</strong> <code>@remediation.package.latest_no_critical</code><br>La versión de paquete de corrección más reciente sin vulnerabilidades críticas (basada en la puntuación base).</td>
@@ -2179,6 +2261,11 @@ Versión actual del paquete en la que se detectó el hallazgo, antes de aplicar 
       <td><strong>Ruta:</strong> <code>@remediation.package.base.original_name</code><br>Nombre original del paquete recomendado que corrige el hallazgo.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>entero</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.base.published_at</code><br>Marca de tiempo en milisegundos (UTC) en la que se publicó la versión recomendada del paquete.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>matriz (objeto)</td>
       <td><strong>Ruta:</strong> <code>@remediation.package.base.remaining_advisories</code><br>Avisos que permanecerán sin corregir si se aplica la corrección.</td>
@@ -2214,6 +2301,11 @@ Avisos que la corrección solucionará.
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.package.base.fixed_advisories.id</code><br>Identificador del aviso.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.base.fixed_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -2239,6 +2331,11 @@ Avisos que aparecerán si se aplica la corrección.
       <td><code>id</code></td>
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.package.base.new_advisories.id</code><br>Identificador del aviso.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.base.new_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -2266,10 +2363,15 @@ Avisos que permanecerán sin corregir si se aplica la corrección.
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.package.base.remaining_advisories.id</code><br>Identificador del aviso.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.base.remaining_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Vulnerabilidades sin solución, de riesgo mínimo, más cercanas {#closest-minimum-risk-only-no-fix-vulnerabilities}
+### Versión más cercana de riesgo mínimo con solo vulnerabilidades sin solución {#closest-minimum-risk-only-no-fix-vulnerabilities}
 
 Versión de paquete más cercana que solo contiene vulnerabilidades para las cuales no hay una corrección disponible, minimizando la exposición al riesgo.
 
@@ -2313,6 +2415,11 @@ Versión de paquete más cercana que solo contiene vulnerabilidades para las cua
       <td><strong>Ruta:</strong> <code>@remediation.package.closest_minimum_risk_only_no_fix_vulnerabilities.original_name</code><br>Nombre original del paquete recomendado que corrige el hallazgo.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>entero</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.closest_minimum_risk_only_no_fix_vulnerabilities.published_at</code><br>Marca de tiempo en milisegundos (UTC) en la que se publicó la versión del paquete recomendada.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>matriz (objeto)</td>
       <td><strong>Ruta:</strong> <code>@remediation.package.closest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories</code><br>Avisos que permanecerán sin corregir si se aplica la corrección.</td>
@@ -2348,6 +2455,11 @@ Avisos que la corrección solucionará.
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.package.closest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.id</code><br>Identificador del aviso.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.closest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -2373,6 +2485,11 @@ Avisos que aparecerán si se aplica la corrección.
       <td><code>id</code></td>
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.package.closest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.id</code><br>Identificador del aviso.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.closest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -2400,10 +2517,15 @@ Avisos que permanecerán sin corregir si se aplica la corrección.
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.package.closest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.id</code><br>Identificador del aviso.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.closest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Más cercano sin críticas {#closest-no-critical}
+### Versión más cercana sin avisos críticos {#closest-no-critical}
 
 Versión de paquete más cercana sin vulnerabilidades críticas (basado en la puntuación base).
 
@@ -2447,6 +2569,11 @@ Versión de paquete más cercana sin vulnerabilidades críticas (basado en la pu
       <td><strong>Ruta:</strong> <code>@remediation.package.closest_no_critical.original_name</code><br>Nombre original del paquete recomendado que corrige el hallazgo.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>entero</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.closest_no_critical.published_at</code><br>Marca de tiempo en milisegundos (UTC) en la que se publicó la versión del paquete recomendada.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>matriz (objeto)</td>
       <td><strong>Ruta:</strong> <code>@remediation.package.closest_no_critical.remaining_advisories</code><br>Avisos que permanecerán sin corregir si se aplica la corrección.</td>
@@ -2482,6 +2609,11 @@ Avisos que la corrección solucionará.
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.package.closest_no_critical.fixed_advisories.id</code><br>Identificador del aviso.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.closest_no_critical.fixed_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -2507,6 +2639,11 @@ Avisos que aparecerán si se aplica la corrección.
       <td><code>id</code></td>
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.package.closest_no_critical.new_advisories.id</code><br>Identificador del aviso.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.closest_no_critical.new_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -2534,10 +2671,15 @@ Avisos que permanecerán sin corregir si se aplica la corrección.
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.package.closest_no_critical.remaining_advisories.id</code><br>Identificador del aviso.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.closest_no_critical.remaining_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Más cercano sin vulnerabilidades {#closest-no-vulnerabilities}
+### Versión más cercana sin vulnerabilidades {#closest-no-vulnerabilities}
 
 Versión del paquete más cercana sin vulnerabilidades.
 
@@ -2581,6 +2723,11 @@ Versión del paquete más cercana sin vulnerabilidades.
       <td><strong>Ruta:</strong> <code>@remediation.package.closest_no_vulnerabilities.original_name</code><br>Nombre original del paquete recomendado que corrige el hallazgo.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>entero</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.closest_no_vulnerabilities.published_at</code><br>Marca de tiempo en milisegundos (UTC) en la que se publicó la versión recomendada del paquete.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>matriz (objeto)</td>
       <td><strong>Ruta:</strong> <code>@remediation.package.closest_no_vulnerabilities.remaining_advisories</code><br>Avisos que permanecerán sin corregir si se aplica la corrección.</td>
@@ -2616,6 +2763,11 @@ Avisos que la corrección solucionará.
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.package.closest_no_vulnerabilities.fixed_advisories.id</code><br>Identificador del aviso.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.closest_no_vulnerabilities.fixed_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -2641,6 +2793,11 @@ Avisos que aparecerán si se aplica la corrección.
       <td><code>id</code></td>
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.package.closest_no_vulnerabilities.new_advisories.id</code><br>Identificador del aviso.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.closest_no_vulnerabilities.new_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -2668,10 +2825,169 @@ Avisos que permanecerán sin corregir si se aplica la corrección.
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.package.closest_no_vulnerabilities.remaining_advisories.id</code><br>Identificador del aviso.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.closest_no_vulnerabilities.remaining_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Más reciente sin vulnerabilidades críticas {#latest-no-critical}
+### Versión más reciente de riesgo mínimo con solo vulnerabilidades sin solución disponible {#latest-minimum-risk-only-no-fix-vulnerabilities}
+
+Versión más reciente del paquete que solo contiene vulnerabilidades para las que no hay una corrección disponible y minimiza la exposición al riesgo.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Nombre del atributo</th>
+      <th style="width: 15%;">Tipo</th>
+      <th style="width: 60%;">Descripción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>fixed_advisories</code></td>
+      <td>matriz (objeto)</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories</code><br>Avisos que la corrección solucionará.</td>
+    </tr>
+    <tr>
+      <td><code>has_incomplete_data</code></td>
+      <td>Booleano</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.has_incomplete_data</code><br>Indicador para señalar si la corrección puede tener datos de dependencia incompletos y, por lo tanto, podría no ser 100% precisa.</td>
+    </tr>
+    <tr>
+      <td><code>is_auto_solvable</code></td>
+      <td>Booleano</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.is_auto_solvable</code><br>Indicador para señalar si la corrección se puede resolver automáticamente (solo se necesita recompilar).</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.name</code><br>Nombre del paquete recomendado que corrige el hallazgo.</td>
+    </tr>
+    <tr>
+      <td><code>new_advisories</code></td>
+      <td>matriz (objeto)</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories</code><br>Avisos que aparecerán si se aplica la corrección.</td>
+    </tr>
+    <tr>
+      <td><code>original_name</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.original_name</code><br>Nombre original del paquete recomendado que corrige el hallazgo.</td>
+    </tr>
+    <tr>
+      <td><code>published_at</code></td>
+      <td>entero</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.published_at</code><br>Marca de tiempo en milisegundos (UTC) en la que se publicó la versión recomendada del paquete.</td>
+    </tr>
+    <tr>
+      <td><code>remaining_advisories</code></td>
+      <td>matriz (objeto)</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories</code><br>Avisos que permanecerán sin corregir si se aplica la corrección.</td>
+    </tr>
+    <tr>
+      <td><code>version</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.version</code><br>Versión del paquete recomendado que corrige el hallazgo.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Avisos corregidos {#fixed-advisories-4}
+
+Avisos que la corrección solucionará.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Nombre del atributo</th>
+      <th style="width: 15%;">Tipo</th>
+      <th style="width: 60%;">Descripción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>base_severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.base_severity</code><br>Gravedad base del aviso.</td>
+    </tr>
+    <tr>
+      <td><code>id</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.id</code><br>Identificador del aviso.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Nuevos avisos {#new-advisories-4}
+
+Avisos que aparecerán si se aplica la corrección.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Nombre del atributo</th>
+      <th style="width: 15%;">Tipo</th>
+      <th style="width: 60%;">Descripción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>base_severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.base_severity</code><br>Gravedad base del aviso.</td>
+    </tr>
+    <tr>
+      <td><code>id</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.id</code><br>Identificador del aviso.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Avisos restantes {#remaining-advisories-4}
+
+Avisos que permanecerán sin corregir si se aplica la corrección.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Nombre del atributo</th>
+      <th style="width: 15%;">Tipo</th>
+      <th style="width: 60%;">Descripción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>base_severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.base_severity</code><br>Gravedad base del aviso.</td>
+    </tr>
+    <tr>
+      <td><code>id</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.id</code><br>Identificador del aviso.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Más reciente sin avisos críticos {#latest-no-critical}
 
 La versión del paquete de corrección más reciente sin vulnerabilidades críticas (basada en la puntuación base).
 
@@ -2715,6 +3031,11 @@ La versión del paquete de corrección más reciente sin vulnerabilidades críti
       <td><strong>Ruta:</strong> <code>@remediation.package.latest_no_critical.original_name</code><br>Nombre original del paquete recomendado que corrige el hallazgo.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>entero</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.latest_no_critical.published_at</code><br>Marca de tiempo en milisegundos (UTC) en la que se publicó la versión recomendada del paquete.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>matriz (objeto)</td>
       <td><strong>Ruta:</strong> <code>@remediation.package.latest_no_critical.remaining_advisories</code><br>Avisos que permanecerán sin corregir si se aplica la corrección.</td>
@@ -2727,7 +3048,7 @@ La versión del paquete de corrección más reciente sin vulnerabilidades críti
   </tbody>
 </table>
 
-### Avisos corregidos {#fixed-advisories-4}
+### Avisos corregidos {#fixed-advisories-5}
 
 Avisos que la corrección solucionará.
 
@@ -2750,10 +3071,15 @@ Avisos que la corrección solucionará.
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.package.latest_no_critical.fixed_advisories.id</code><br>Identificador del aviso.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.latest_no_critical.fixed_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Nuevos avisos {#new-advisories-4}
+### Nuevos avisos {#new-advisories-5}
 
 Avisos que aparecerán si se aplica la corrección.
 
@@ -2776,10 +3102,15 @@ Avisos que aparecerán si se aplica la corrección.
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.package.latest_no_critical.new_advisories.id</code><br>Identificador del aviso.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.latest_no_critical.new_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Avisos restantes {#remaining-advisories-4}
+### Avisos restantes {#remaining-advisories-5}
 
 Avisos que permanecerán sin corregir si se aplica la corrección.
 
@@ -2802,10 +3133,15 @@ Avisos que permanecerán sin corregir si se aplica la corrección.
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.package.latest_no_critical.remaining_advisories.id</code><br>Identificador del aviso.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.latest_no_critical.remaining_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Más reciente sin vulnerabilidades {#latest-no-vulnerabilities}
+### Versión más reciente sin vulnerabilidades {#latest-no-vulnerabilities}
 
 Versión del paquete más reciente sin vulnerabilidades.
 
@@ -2849,6 +3185,11 @@ Versión del paquete más reciente sin vulnerabilidades.
       <td><strong>Ruta:</strong> <code>@remediation.package.latest_no_vulnerabilities.original_name</code><br>Nombre original del paquete recomendado que corrige el hallazgo.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>entero</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.latest_no_vulnerabilities.published_at</code><br>Marca de tiempo en milisegundos (UTC) en la que se publicó la versión recomendada del paquete.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>matriz (objeto)</td>
       <td><strong>Ruta:</strong> <code>@remediation.package.latest_no_vulnerabilities.remaining_advisories</code><br>Avisos que permanecerán sin corregir si se aplica la corrección.</td>
@@ -2861,7 +3202,7 @@ Versión del paquete más reciente sin vulnerabilidades.
   </tbody>
 </table>
 
-### Avisos corregidos {#fixed-advisories-5}
+### Avisos corregidos {#fixed-advisories-6}
 
 Avisos que la corrección solucionará.
 
@@ -2884,10 +3225,15 @@ Avisos que la corrección solucionará.
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.package.latest_no_vulnerabilities.fixed_advisories.id</code><br>Identificador del aviso.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.latest_no_vulnerabilities.fixed_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Nuevos avisos {#new-advisories-5}
+### Nuevos avisos {#new-advisories-6}
 
 Avisos que aparecerán si se aplica la corrección.
 
@@ -2910,10 +3256,15 @@ Avisos que aparecerán si se aplica la corrección.
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.package.latest_no_vulnerabilities.new_advisories.id</code><br>Identificador del aviso.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.latest_no_vulnerabilities.new_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Avisos restantes {#remaining-advisories-5}
+### Avisos restantes {#remaining-advisories-6}
 
 Avisos que permanecerán sin corregir si se aplica la corrección.
 
@@ -2935,6 +3286,11 @@ Avisos que permanecerán sin corregir si se aplica la corrección.
       <td><code>id</code></td>
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.package.latest_no_vulnerabilities.remaining_advisories.id</code><br>Identificador del aviso.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.package.latest_no_vulnerabilities.remaining_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -2971,6 +3327,11 @@ Información del paquete raíz de corrección.
       <td><code>closest_no_vulnerabilities</code></td>
       <td>matriz (objeto)</td>
       <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_no_vulnerabilities</code><br>La versión de paquete más cercana sin vulnerabilidades.</td>
+    </tr>
+    <tr>
+      <td><code>latest_minimum_risk_only_no_fix_vulnerabilities</code></td>
+      <td>matriz (objeto)</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities</code><br>Versión más reciente del paquete que solo contiene vulnerabilidades para las que no hay una corrección disponible, lo que minimiza la exposición al riesgo.</td>
     </tr>
     <tr>
       <td><code>latest_no_critical</code></td>
@@ -3029,6 +3390,11 @@ Versión actual del paquete en la que se detectó el hallazgo, antes de aplicar 
       <td><strong>Ruta:</strong> <code>@remediation.root_package.base.original_name</code><br>Nombre original del paquete recomendado que corrige el hallazgo.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>entero</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.base.published_at</code><br>Marca de tiempo en milisegundos (UTC) en la que se publicó la versión recomendada del paquete.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>matriz (objeto)</td>
       <td><strong>Ruta:</strong> <code>@remediation.root_package.base.remaining_advisories</code><br>Avisos que permanecerán sin corregir si se aplica la corrección.</td>
@@ -3041,7 +3407,7 @@ Versión actual del paquete en la que se detectó el hallazgo, antes de aplicar 
   </tbody>
 </table>
 
-### Avisos corregidos {#fixed-advisories-6}
+### Avisos corregidos {#fixed-advisories-7}
 
 Avisos que la corrección solucionará.
 
@@ -3064,10 +3430,15 @@ Avisos que la corrección solucionará.
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.root_package.base.fixed_advisories.id</code><br>Identificador del aviso.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.base.fixed_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Nuevos avisos {#new-advisories-6}
+### Nuevos avisos {#new-advisories-7}
 
 Avisos que aparecerán si se aplica la corrección.
 
@@ -3090,10 +3461,15 @@ Avisos que aparecerán si se aplica la corrección.
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.root_package.base.new_advisories.id</code><br>Identificador del aviso.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.base.new_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Avisos restantes {#remaining-advisories-6}
+### Avisos restantes {#remaining-advisories-7}
 
 Avisos que permanecerán sin corregir si se aplica la corrección.
 
@@ -3115,6 +3491,11 @@ Avisos que permanecerán sin corregir si se aplica la corrección.
       <td><code>id</code></td>
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.root_package.base.remaining_advisories.id</code><br>Identificador del aviso.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.base.remaining_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -3163,6 +3544,11 @@ Versión de paquete más cercana que solo contiene vulnerabilidades para las cua
       <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_minimum_risk_only_no_fix_vulnerabilities.original_name</code><br>Nombre original del paquete recomendado que corrige el hallazgo.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>entero</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_minimum_risk_only_no_fix_vulnerabilities.published_at</code><br>Marca de tiempo en milisegundos (UTC) en la que se publicó la versión recomendada del paquete.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>matriz (objeto)</td>
       <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories</code><br>Avisos que permanecerán sin corregir si se aplica la corrección.</td>
@@ -3175,7 +3561,7 @@ Versión de paquete más cercana que solo contiene vulnerabilidades para las cua
   </tbody>
 </table>
 
-### Avisos corregidos {#fixed-advisories-7}
+### Avisos corregidos {#fixed-advisories-8}
 
 Avisos que la corrección solucionará.
 
@@ -3198,10 +3584,15 @@ Avisos que la corrección solucionará.
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.id</code><br>Identificador del aviso.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Nuevos avisos {#new-advisories-7}
+### Nuevos avisos {#new-advisories-8}
 
 Avisos que aparecerán si se aplica la corrección.
 
@@ -3224,10 +3615,15 @@ Avisos que aparecerán si se aplica la corrección.
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.id</code><br>Identificador del aviso.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Avisos restantes {#remaining-advisories-7}
+### Avisos restantes {#remaining-advisories-8}
 
 Avisos que permanecerán sin corregir si se aplica la corrección.
 
@@ -3249,6 +3645,11 @@ Avisos que permanecerán sin corregir si se aplica la corrección.
       <td><code>id</code></td>
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.id</code><br>Identificador del aviso.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -3297,6 +3698,11 @@ Versión de paquete más cercana sin vulnerabilidades críticas (basado en la pu
       <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_no_critical.original_name</code><br>Nombre original del paquete recomendado que corrige el hallazgo.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>entero</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_no_critical.published_at</code><br>Marca de tiempo en milisegundos (UTC) en la que se publicó la versión recomendada del paquete.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>matriz (objeto)</td>
       <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_no_critical.remaining_advisories</code><br>Avisos que permanecerán sin corregir si se aplica la corrección.</td>
@@ -3309,7 +3715,7 @@ Versión de paquete más cercana sin vulnerabilidades críticas (basado en la pu
   </tbody>
 </table>
 
-### Avisos corregidos {#fixed-advisories-8}
+### Avisos corregidos {#fixed-advisories-9}
 
 Avisos que la corrección solucionará.
 
@@ -3332,10 +3738,15 @@ Avisos que la corrección solucionará.
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_no_critical.fixed_advisories.id</code><br>Identificador del aviso.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_no_critical.fixed_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Nuevos avisos {#new-advisories-8}
+### Nuevos avisos {#new-advisories-9}
 
 Avisos que aparecerán si se aplica la corrección.
 
@@ -3358,10 +3769,15 @@ Avisos que aparecerán si se aplica la corrección.
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_no_critical.new_advisories.id</code><br>Identificador del aviso.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_no_critical.new_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Avisos restantes {#remaining-advisories-8}
+### Avisos restantes {#remaining-advisories-9}
 
 Avisos que permanecerán sin corregir si se aplica la corrección.
 
@@ -3383,6 +3799,11 @@ Avisos que permanecerán sin corregir si se aplica la corrección.
       <td><code>id</code></td>
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_no_critical.remaining_advisories.id</code><br>Identificador del aviso.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_no_critical.remaining_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -3431,6 +3852,11 @@ Versión del paquete más cercana sin vulnerabilidades.
       <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_no_vulnerabilities.original_name</code><br>Nombre original del paquete recomendado que corrige el hallazgo.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>entero</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_no_vulnerabilities.published_at</code><br>Marca de tiempo en milisegundos (UTC) en la que se publicó la versión recomendada del paquete.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>matriz (objeto)</td>
       <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_no_vulnerabilities.remaining_advisories</code><br>Avisos que permanecerán sin corregir si se aplica la corrección.</td>
@@ -3443,7 +3869,7 @@ Versión del paquete más cercana sin vulnerabilidades.
   </tbody>
 </table>
 
-### Avisos corregidos {#fixed-advisories-9}
+### Avisos corregidos {#fixed-advisories-10}
 
 Avisos que la corrección solucionará.
 
@@ -3466,10 +3892,15 @@ Avisos que la corrección solucionará.
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_no_vulnerabilities.fixed_advisories.id</code><br>Identificador del aviso.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_no_vulnerabilities.fixed_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Nuevos avisos {#new-advisories-9}
+### Nuevos avisos {#new-advisories-10}
 
 Avisos que aparecerán si se aplica la corrección.
 
@@ -3492,10 +3923,15 @@ Avisos que aparecerán si se aplica la corrección.
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_no_vulnerabilities.new_advisories.id</code><br>Identificador del aviso.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_no_vulnerabilities.new_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Avisos restantes {#remaining-advisories-9}
+### Avisos restantes {#remaining-advisories-10}
 
 Avisos que permanecerán sin corregir si se aplica la corrección.
 
@@ -3517,6 +3953,165 @@ Avisos que permanecerán sin corregir si se aplica la corrección.
       <td><code>id</code></td>
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_no_vulnerabilities.remaining_advisories.id</code><br>Identificador del aviso.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.closest_no_vulnerabilities.remaining_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Versión más reciente de riesgo mínimo que solo contiene vulnerabilidades sin corrección {#latest-minimum-risk-only-no-fix-vulnerabilities-1}
+
+Versión más reciente del paquete que solo contiene vulnerabilidades para las que no hay ninguna corrección disponible, lo que minimiza la exposición al riesgo.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Nombre del atributo</th>
+      <th style="width: 15%;">Tipo</th>
+      <th style="width: 60%;">Descripción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>fixed_advisories</code></td>
+      <td>matriz (objeto)</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories</code><br>Avisos que la corrección solucionará.</td>
+    </tr>
+    <tr>
+      <td><code>has_incomplete_data</code></td>
+      <td>Booleano</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.has_incomplete_data</code><br>Indicador para señalar si la corrección puede tener datos de dependencia incompletos y, por lo tanto, podría no ser 100% precisa.</td>
+    </tr>
+    <tr>
+      <td><code>is_auto_solvable</code></td>
+      <td>Booleano</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.is_auto_solvable</code><br>Indicador para señalar si la corrección se puede resolver automáticamente (solo se necesita recompilar).</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.name</code><br>Nombre del paquete recomendado que corrige el hallazgo.</td>
+    </tr>
+    <tr>
+      <td><code>new_advisories</code></td>
+      <td>matriz (objeto)</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories</code><br>Avisos que aparecerán si se aplica la corrección.</td>
+    </tr>
+    <tr>
+      <td><code>original_name</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.original_name</code><br>Nombre original del paquete recomendado que corrige el hallazgo.</td>
+    </tr>
+    <tr>
+      <td><code>published_at</code></td>
+      <td>entero</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.published_at</code><br>Marca de tiempo en milisegundos (UTC) en la que se publicó la versión recomendada del paquete.</td>
+    </tr>
+    <tr>
+      <td><code>remaining_advisories</code></td>
+      <td>matriz (objeto)</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories</code><br>Avisos que permanecerán sin corregir si se aplica la corrección.</td>
+    </tr>
+    <tr>
+      <td><code>version</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.version</code><br>Versión del paquete recomendado que corrige el hallazgo.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Avisos corregidos {#fixed-advisories-11}
+
+Avisos que la corrección solucionará.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Nombre del atributo</th>
+      <th style="width: 15%;">Tipo</th>
+      <th style="width: 60%;">Descripción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>base_severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.base_severity</code><br>Gravedad base del aviso.</td>
+    </tr>
+    <tr>
+      <td><code>id</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.id</code><br>Identificador del aviso.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Nuevos avisos {#new-advisories-11}
+
+Avisos que aparecerán si se aplica la corrección.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Nombre del atributo</th>
+      <th style="width: 15%;">Tipo</th>
+      <th style="width: 60%;">Descripción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>base_severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.base_severity</code><br>Gravedad base del aviso.</td>
+    </tr>
+    <tr>
+      <td><code>id</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.id</code><br>Identificador del aviso.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Avisos restantes {#remaining-advisories-11}
+
+Avisos que permanecerán sin corregir si se aplica la corrección.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Nombre del atributo</th>
+      <th style="width: 15%;">Tipo</th>
+      <th style="width: 60%;">Descripción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>base_severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.base_severity</code><br>Gravedad base del aviso.</td>
+    </tr>
+    <tr>
+      <td><code>id</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.id</code><br>Identificador del aviso.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -3565,6 +4160,11 @@ La versión del paquete de corrección más reciente sin vulnerabilidades críti
       <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_no_critical.original_name</code><br>Nombre original del paquete recomendado que corrige el hallazgo.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>entero</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_no_critical.published_at</code><br>Marca de tiempo en milisegundos (UTC) en la que se publicó la versión recomendada del paquete.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>matriz (objeto)</td>
       <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_no_critical.remaining_advisories</code><br>Avisos que permanecerán sin corregir si se aplica la corrección.</td>
@@ -3577,7 +4177,7 @@ La versión del paquete de corrección más reciente sin vulnerabilidades críti
   </tbody>
 </table>
 
-### Avisos corregidos {#fixed-advisories-10}
+### Avisos corregidos {#fixed-advisories-12}
 
 Avisos que la corrección solucionará.
 
@@ -3600,10 +4200,15 @@ Avisos que la corrección solucionará.
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_no_critical.fixed_advisories.id</code><br>Identificador del aviso.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_no_critical.fixed_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Nuevos avisos {#new-advisories-10}
+### Nuevos avisos {#new-advisories-12}
 
 Avisos que aparecerán si se aplica la corrección.
 
@@ -3626,10 +4231,15 @@ Avisos que aparecerán si se aplica la corrección.
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_no_critical.new_advisories.id</code><br>Identificador del aviso.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_no_critical.new_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Avisos restantes {#remaining-advisories-10}
+### Avisos restantes {#remaining-advisories-12}
 
 Avisos que permanecerán sin corregir si se aplica la corrección.
 
@@ -3651,6 +4261,11 @@ Avisos que permanecerán sin corregir si se aplica la corrección.
       <td><code>id</code></td>
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_no_critical.remaining_advisories.id</code><br>Identificador del aviso.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_no_critical.remaining_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -3699,6 +4314,11 @@ Versión del paquete más reciente sin vulnerabilidades.
       <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_no_vulnerabilities.original_name</code><br>Nombre original del paquete recomendado que corrige el hallazgo.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>entero</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_no_vulnerabilities.published_at</code><br>Marca de tiempo en milisegundos (UTC) en la que se publicó la versión del paquete recomendada.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>matriz (objeto)</td>
       <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_no_vulnerabilities.remaining_advisories</code><br>Avisos que permanecerán sin corregir si se aplica la corrección.</td>
@@ -3711,7 +4331,7 @@ Versión del paquete más reciente sin vulnerabilidades.
   </tbody>
 </table>
 
-### Avisos corregidos {#fixed-advisories-11}
+### Avisos corregidos {#fixed-advisories-13}
 
 Avisos que la corrección solucionará.
 
@@ -3734,10 +4354,15 @@ Avisos que la corrección solucionará.
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_no_vulnerabilities.fixed_advisories.id</code><br>Identificador del aviso.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_no_vulnerabilities.fixed_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Nuevos avisos {#new-advisories-11}
+### Nuevos avisos {#new-advisories-13}
 
 Avisos que aparecerán si se aplica la corrección.
 
@@ -3760,10 +4385,15 @@ Avisos que aparecerán si se aplica la corrección.
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_no_vulnerabilities.new_advisories.id</code><br>Identificador del aviso.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_no_vulnerabilities.new_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Avisos restantes {#remaining-advisories-11}
+### Avisos restantes {#remaining-advisories-13}
 
 Avisos que permanecerán sin corregir si se aplica la corrección.
 
@@ -3785,6 +4415,11 @@ Avisos que permanecerán sin corregir si se aplica la corrección.
       <td><code>id</code></td>
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_no_vulnerabilities.remaining_advisories.id</code><br>Identificador del aviso.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@remediation.root_package.latest_no_vulnerabilities.remaining_advisories.severity</code><br>Contiene la gravedad ajustada del aviso. Valores válidos: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -3960,7 +4595,7 @@ Factores de riesgo contextuales que ayudan a evaluar el impacto potencial de un 
     <tr>
       <td><code>is_image_running</code></td>
       <td>objeto</td>
-      <td><strong>Ruta:</strong> <code>@risk_details.is_image_running</code><br>Evidencia e indicadores sobre si la imagen afectada tiene contenedores o hosts en ejecución.</td>
+      <td><strong>Ruta:</strong> <code>@risk_details.is_image_running</code><br>Evidencia e indicadores sobre si la imagen afectada tiene contenedores o servidores en ejecución.</td>
     </tr>
     <tr>
       <td><code>is_kernel_running</code></td>
@@ -4335,6 +4970,11 @@ Evidencia e indicadores sobre si la vulnerabilidad está clasificada como una vu
   </thead>
   <tbody>
     <tr>
+      <td><code>evidence</code></td>
+      <td>objeto</td>
+      <td><strong>Ruta:</strong> <code>@risk_details.is_emerging.evidence</code><br>Evidencia para la clasificación de la vulnerabilidad como emergente.</td>
+    </tr>
+    <tr>
       <td><code>impact_cvss</code></td>
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@risk_details.is_emerging.impact_cvss</code><br>Cómo el estado de vulnerabilidad emergente afecta la puntuación CVSS. Valores válidos: <code>riskier</code>, <code>neutral</code>, <code>safer</code>, <code>unknown</code>.</td>
@@ -4343,6 +4983,27 @@ Evidencia e indicadores sobre si la vulnerabilidad está clasificada como una vu
       <td><code>value</code></td>
       <td>Booleano</td>
       <td><strong>Ruta:</strong> <code>@risk_details.is_emerging.value</code><br>Igual que <code>risk.is_emerging</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Evidencia {#evidence-5}
+
+Evidencia de la clasificación de la vulnerabilidad como emergente.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Nombre del atributo</th>
+      <th style="width: 15%;">Tipo</th>
+      <th style="width: 60%;">Descripción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>emerging_card_ids</code></td>
+      <td>matriz (cadena)</td>
+      <td><strong>Ruta:</strong> <code>@risk_details.is_emerging.evidence.emerging_card_ids</code><br>Contiene los ID de las tarjetas de investigación de seguridad que clasifican la vulnerabilidad como emergente.</td>
     </tr>
   </tbody>
 </table>
@@ -4378,7 +5039,7 @@ Evidencia e indicadores sobre si el servicio donde se detectó el hallazgo está
   </tbody>
 </table>
 
-### Evidencia {#evidence-5}
+### Evidencia {#evidence-6}
 
 Evidencia de la presencia de ataques.
 
@@ -4440,7 +5101,7 @@ Evidencia e indicadores sobre si la función o el módulo vulnerable se utiliza 
   </tbody>
 </table>
 
-### Evidencia {#evidence-6}
+### Evidencia {#evidence-7}
 
 Evidencia utilizada para determinar si la función es alcanzable.
 
@@ -4514,7 +5175,7 @@ Arreglo de ubicaciones de código donde se llama a la función.
 
 ### ¿Está la imagen en ejecución? {#is-image-running}
 
-Evidencia e indicadores sobre si la imagen afectada tiene contenedores o hosts en ejecución.
+Evidencia e indicadores sobre si la imagen afectada tiene contenedores o servidores en ejecución.
 
 <table>
   <thead>
@@ -4528,12 +5189,12 @@ Evidencia e indicadores sobre si la imagen afectada tiene contenedores o hosts e
     <tr>
       <td><code>evidence</code></td>
       <td>objeto</td>
-      <td><strong>Ruta:</strong> <code>@risk_details.is_image_running.evidence</code><br>Evidencia que demuestra la existencia de contenedores o hosts en ejecución.</td>
+      <td><strong>Ruta:</strong> <code>@risk_details.is_image_running.evidence</code><br>Evidencia que demuestra la existencia de contenedores o servidores en ejecución.</td>
     </tr>
     <tr>
       <td><code>impact_cvss</code></td>
       <td>cadena</td>
-      <td><strong>Ruta:</strong> <code>@risk_details.is_image_running.impact_cvss</code><br>Cómo afecta la ejecución de contenedores o hosts a la puntuación CVSS. Valores válidos: <code>riskier</code>, <code>neutral</code>, <code>safer</code>, <code>unknown</code>.</td>
+      <td><strong>Ruta:</strong> <code>@risk_details.is_image_running.impact_cvss</code><br>Cómo afecta la ejecución de contenedores o servidores a la puntuación CVSS. Valores válidos: <code>riskier</code>, <code>neutral</code>, <code>safer</code>, <code>unknown</code>.</td>
     </tr>
     <tr>
       <td><code>value</code></td>
@@ -4543,7 +5204,7 @@ Evidencia e indicadores sobre si la imagen afectada tiene contenedores o hosts e
   </tbody>
 </table>
 
-### Evidencia {#evidence-7}
+### Evidencia {#evidence-8}
 
 Evidencia que muestra pruebas de contenedores o servidores en ejecución.
 
@@ -4590,7 +5251,7 @@ Evidencia e indicadores sobre si la vulnerabilidad afecta al kernel que se está
   </tbody>
 </table>
 
-### Evidencia {#evidence-8}
+### Evidencia {#evidence-9}
 
 Evidencia que demuestra que la vulnerabilidad afecta al kernel en ejecución.
 
@@ -4699,7 +5360,7 @@ Información sobre si el recurso afectado es accesible desde la internet públic
   </tbody>
 </table>
 
-### Evidencia {#evidence-9}
+### Evidencia {#evidence-10}
 
 Evidencia que muestra una prueba de acceso desde internet.
 
@@ -4888,6 +5549,11 @@ Agrupa atributos relacionados con el contexto de tiempo de ejecución.
       <td><strong>Ruta:</strong> <code>@runtime_context.database_monitoring</code><br>Contiene el contexto de monitoreo de base de datos asociado con el hallazgo.</td>
     </tr>
     <tr>
+      <td><code>is_available</code></td>
+      <td>Booleano</td>
+      <td><strong>Ruta:</strong> <code>@runtime_context.is_available</code><br><code>true</code> si el contexto de tiempo de ejecución está disponible para el hallazgo: el hallazgo se detectó en un servicio en ejecución o el hallazgo estático tiene servicios relacionados. <code>false</code> de lo contrario.</td>
+    </tr>
+    <tr>
       <td><code>span_id</code></td>
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@runtime_context.span_id</code><br>Identificador de tramo donde se detectó el hallazgo. Disponible solo para IAST (Interactive Application Security Testing).</td>
@@ -5004,7 +5670,7 @@ Información específica sobre hallazgos de secretos, como el estado de validaci
 
 {{% collapse-content title="Datos confidenciales" level="h3" id="sensitive-data" %}}
 
-Atributos específicos de los hallazgos de Sensitive Data Scanner (SDS).
+Atributos específicos de los hallazgos de Sensitive Data.
 
 <table>
   <thead>
@@ -5019,6 +5685,11 @@ Atributos específicos de los hallazgos de Sensitive Data Scanner (SDS).
       <td><code>match_action_type</code></td>
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@sensitive_data.match_action_type</code><br>Indica la acción de coincidencia configurada en la regla de Sensitive Data Scanner, tal como <code>redact</code> o <code>hash</code>.</td>
+    </tr>
+    <tr>
+      <td><code>unstable</code></td>
+      <td>objeto</td>
+      <td><strong>Ruta:</strong> <code>@sensitive_data.unstable</code><br>Contiene atributos de vista previa para los hallazgos de Sensitive Data. Estos atributos están sujetos a cambios sin previo aviso.</td>
     </tr>
   </tbody>
 </table>
@@ -5041,12 +5712,12 @@ Información sobre el servicio donde se detectó el hallazgo, incluyendo su nomb
     <tr>
       <td><code>git_commit_sha</code></td>
       <td>cadena</td>
-      <td><strong>Ruta:</strong> <code>@service.git_commit_sha</code><br>SHA de la confirmación de Git de la última confirmación donde se detectó el hallazgo para el servicio. Disponible solo cuando la Integración de código fuente está configurada.</td>
+      <td><strong>Ruta:</strong> <code>@service.git_commit_sha</code><br>SHA de la confirmación de Git de la última confirmación donde se detectó el hallazgo para el servicio. Disponible solo cuando la Source Code Integration está configurada.</td>
     </tr>
     <tr>
       <td><code>git_repository_url</code></td>
       <td>cadena</td>
-      <td><strong>Ruta:</strong> <code>@service.git_repository_url</code><br>URL del repositorio de Git para el servicio asociado con el hallazgo. Disponible solo cuando la Integración de código fuente está configurada.</td>
+      <td><strong>Ruta:</strong> <code>@service.git_repository_url</code><br>URL del repositorio de Git para el servicio asociado con el hallazgo. Disponible solo cuando la Source Code Integration está configurada.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
@@ -5213,11 +5884,6 @@ Información específica sobre vulnerabilidades.
       <td><strong>Ruta:</strong> <code>@vulnerability.cisa</code><br>Metadatos de la Agencia de Ciberseguridad y Seguridad de Infraestructura (CISA) para la vulnerabilidad.</td>
     </tr>
     <tr>
-      <td><code>cisa_bod2604_remediation_timeline</code></td>
-      <td>cadena</td>
-      <td><strong>Ruta:</strong> <code>@vulnerability.cisa_bod2604_remediation_timeline</code><br>(obsoleto) Tiempo máximo, en días naturales, para remediar la vulnerabilidad bajo la Directiva Operativa Vinculante (BOD) 26-04 de CISA. Valores válidos: <code>three_days_and_forensic_triage</code>, <code>three_days</code>, <code>fourteen_days</code>, <code>sixty_days</code>, <code>fix_on_system_upgrade</code>. Datadog vuelve a calcular este valor cuando cambian las entradas de CISA o de exposición. Utilice <code>@vulnerability.cisa.bod2604_remediation_timeline</code> en su lugar.</td>
-    </tr>
-    <tr>
       <td><code>confidence</code></td>
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@vulnerability.confidence</code><br>La probabilidad evaluada de que la vulnerabilidad sea un verdadero positivo.</td>
@@ -5240,12 +5906,17 @@ Información específica sobre vulnerabilidades.
     <tr>
       <td><code>hash</code></td>
       <td>cadena</td>
-      <td><strong>Ruta:</strong> <code>@vulnerability.hash</code><br>Hash de vulnerabilidad utilizado para correlacionar la misma vulnerabilidad en el tiempo de ejecución de SCA (Software Composition Analysis) y el análisis estático.</td>
+      <td><strong>Ruta:</strong> <code>@vulnerability.hash</code><br>Hash de vulnerabilidad utilizado para correlacionar la misma vulnerabilidad entre los análisis de Software Composition Analysis (SCA) en tiempo de ejecución y estáticos. Identifica la misma vulnerabilidad en distintos análisis, en lugar de una correspondencia específica entre un hallazgo estático y uno en tiempo de ejecución.</td>
     </tr>
     <tr>
       <td><code>introduced_at_commit</code></td>
       <td>objeto</td>
       <td><strong>Ruta:</strong> <code>@vulnerability.introduced_at_commit</code><br>Contiene detalles de la confirmación de Git que introdujo la vulnerabilidad.</td>
+    </tr>
+    <tr>
+      <td><code>introduced_in_images</code></td>
+      <td>matriz (objeto)</td>
+      <td><strong>Ruta:</strong> <code>@vulnerability.introduced_in_images</code><br>Imágenes que introducen el paquete vulnerable. La atribución se limita a las imágenes identificadas en la <code>container_image</code> cadena. <code>is_inherited_from_base_image</code> indica si el paquete proviene de una imagen base; este campo identifica las imágenes. No está presente cuando alguna de las imágenes que incorporan el paquete no tiene un digest conocido.</td>
     </tr>
     <tr>
       <td><code>is_emerging</code></td>
@@ -5282,7 +5953,7 @@ Información específica sobre vulnerabilidades.
 
 ### CISA {#cisa}
 
-Metadatos de la Agencia de Seguridad de Infraestructura y Ciberseguridad (CISA) relacionados con esta vulnerabilidad.
+Metadatos de la Cybersecurity and Infrastructure Security Agency (CISA) para la vulnerabilidad.
 
 <table>
   <thead>
@@ -5373,7 +6044,7 @@ Contiene detalles sobre el autor original de la confirmación.
   </tbody>
 </table>
 
-### Confirmador {#committer-1}
+### Committer {#committer-1}
 
 Contiene detalles sobre la persona que aplicó la confirmación al repositorio.
 
@@ -5400,6 +6071,32 @@ Contiene detalles sobre la persona que aplicó la confirmación al repositorio.
       <td><code>name</code></td>
       <td>cadena</td>
       <td><strong>Ruta:</strong> <code>@vulnerability.introduced_at_commit.committer.name</code><br>Nombre del autor de la confirmación.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Introducido en imágenes {#introduced-in-images}
+
+Imágenes que introducen el paquete vulnerable. La atribución se limita a las imágenes identificadas en la `container_image`cadena . `is_inherited_from_base_image` indica si el paquete proviene de una imagen base; este campo identifica las imágenes. Ausente cuando alguna imagen que introduce el paquete no tiene un digest conocido.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Nombre del atributo</th>
+      <th style="width: 15%;">Tipo</th>
+      <th style="width: 60%;">Descripción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>catalog_source</code></td>
+      <td>cadena</td>
+      <td><strong>Ruta:</strong> <code>@vulnerability.introduced_in_images.catalog_source</code><br>Catálogo del cual se identificó la imagen referenciada. Valores válidos: <code>public_catalog</code>, <code>private_registry</code>. El valor es igual al <code>catalog_source</code> de esa imagen en la <code>container_image</code> cadena. Ausente cuando no se puede determinar la fuente.</td>
+    </tr>
+    <tr>
+      <td><code>repo_digests</code></td>
+      <td>matriz (cadena)</td>
+      <td><strong>Ruta:</strong> <code>@vulnerability.introduced_in_images.repo_digests</code><br>Digests del repositorio (<code>sha256:...</code>) de la imagen. La lista es igual al <code>repo_digests</code> de la imagen referenciada en la <code>container_image</code> cadena.</td>
     </tr>
   </tbody>
 </table>

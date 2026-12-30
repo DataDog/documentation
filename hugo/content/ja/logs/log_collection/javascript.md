@@ -4,35 +4,35 @@ algolia:
   - browser logs
 aliases:
 - /ja/logs/log_collection/web_browser
-title: ブラウザログの収集
+title: ブラウザログ収集
 ---
-browser logs SDK を使用して、Web ブラウザのページから Datadog にログを送信します。
+Browser Logs SDK を使用して、Web ブラウザのページから Datadog にログを送信します。
 
-browser logs SDK を使用すると、Web ブラウザのページから Datadog に直接ログを送信し、以下の機能を活用できます: 
+Browser Logs SDK を使用すると、Web ブラウザのページから Datadog に直接ログを送信し、次の機能を利用できます: 
 
 - SDK をロガーとして使用します。すべてが JSON ドキュメントとして Datadog に転送されます。
-- 送信する各ログに `context` と追加のカスタム属性を付けます。
+- 送信する各ログに `context` と追加のカスタム属性を追加します。
 - すべてのフロントエンドエラーを自動的にラップして転送します。
 - フロントエンドエラーを転送します。
 - 実際のクライアント IP アドレスとユーザーエージェントを記録します。
-- 自動バッチ送信によるネットワーク使用量の最適化
+- 自動一括送信によるネットワーク使用の最適化。
 - Worker および Service Worker 環境での使用
 
 **注記**: 
 
-- **RUM SDK に依存しない**: Browser Logs SDK は RUM SDK なしで使用できます。
-- **Worker 環境**: Browser Logs SDK は、同じセットアップ方法で Worker および Service Worker 環境でも動作します。ただし、Worker 環境から送信されたログには、セッション情報が自動的には含まれません。
+- **RUM SDK からの独立**: Browser Logs SDK は RUM SDK なしで使用できます。
+- **Worker 環境**: Browser Logs SDK は、同じセットアップ方法を使用して Worker および Service Worker 環境で動作します。ただし、Worker 環境から送信されたログには、セッション情報が自動的に含まれません。
 - **WebAssembly エラー**: ブラウザログ内の WASM フレームをシンボル化するには、[Browser SDK WASM プラグインを設定](#webassembly-errors)し、[モジュールのデバッグシンボルをアップロード][14]します。
 
 ## セットアップ {#setup}
 
 ### ステップ 1 - クライアントトークンの作成 {#step-1-create-a-client-token}
 
-Datadogで、[{{< ui >}}Organization Settings{{< /ui >}} > {{< ui >}}New Client Tokens{{< /ui >}}][1]に移動します
+Datadog で、[{{< ui >}}Organization Settings{{< /ui >}} > {{< ui >}}New Client Tokens{{< /ui >}}][1] に移動します。
 
-**サポートされている環境**: browser logs SDK は、最新のデスクトップブラウザとモバイルブラウザのすべて、および Worker と Service Worker の環境をサポートしています。[ブラウザサポート][4]の表をご覧ください。
+**サポートされている環境**: Browser Logs SDK は、すべての最新のデスクトップおよびモバイルブラウザと、Worker および Service Worker 環境をサポートしています。[ブラウザサポート][4]の表をご覧ください。
 
-<div class="alert alert-info">セキュリティ上の理由から、JavaScript コード内でクライアント側に公開される <a href="https://docs.datadoghq.com/account_management/api-app-keys/#api-keys">API キー</a>は、browser logs SDK の設定には使用できません。Web ブラウザからログを収集するには、<a href="https://docs.datadoghq.com/account_management/api-app-keys/#client-tokens">クライアントトークン</a>を使用する必要があります。</div> 
+<div class="alert alert-info">セキュリティ上の理由から、<a href="https://docs.datadoghq.com/account_management/api-app-keys/#api-keys">API キー</a>は JavaScript コード内でクライアント側に公開されるため、ブラウザログ SDK の構成には使用できません。Web ブラウザからログを収集するには、<a href="https://docs.datadoghq.com/account_management/api-app-keys/#client-tokens">クライアントトークン</a>を使用する必要があります。</div> 
 
 ### ステップ 2 - Logs Browser SDK のインストール {#step-2-install-the-logs-browser-sdk}
 
@@ -41,18 +41,18 @@ Browser SDK のインストール方法を選択します。
 {{< tabs >}}
 {{% tab "NPM" %}}
 
-最新の Web アプリケーションでは、Datadog は Node Package Manager (npm) を使用したインストールを推奨しています。Browser SDK は、他のフロントエンド JavaScript コードと一緒にパッケージ化されます。ページ読み込みパフォーマンスへの影響はありません。ただし、SDK の初期化前に発生したエラーやコンソールログは、SDK でキャプチャできない場合があります。Datadog は、Browser Logs SDK と一致するバージョンの使用を推奨しています。 
+最新の Web アプリケーションでは、Datadog は Node Package Manager (npm) を使用したインストールを推奨します。Browser SDK は、他のフロントエンド JavaScript コードと一緒にパッケージ化されます。ページ読み込みパフォーマンスへの影響はありません。ただし、SDK の初期化前に発生したエラーやコンソールログは、SDK でキャプチャできない場合があります。Datadog は、Browser Logs SDK と同じバージョンを使用することを推奨します。 
 
-[`@datadog/browser-logs`][13] を `package.json` ファイルに追加します。例えば、npm CLI を使用する場合です。 
+`package.json` ファイルに [`@datadog/browser-logs`][13] を追加します。たとえば、npm CLI を使用する場合です。 
 
 [13]: https://www.npmjs.com/package/@datadog/browser-logs
 
 {{% /tab %}}
 {{% tab "CDN async" %}}
 
-パフォーマンス目標のある Web アプリケーションでは、CDN async 経由でインストールします。Browser SDK は Datadog の CDN から非同期で読み込まれるため、ページの読み込みパフォーマンスに影響を与えません。ただし、SDK の初期化前に発生したエラーやコンソールログは、SDK でキャプチャできない場合があります。 
+パフォーマンス目標がある Web アプリケーションでは、CDN async を使用してインストールします。Browser SDK は Datadog の CDN から非同期に読み込まれるため、ページの読み込みパフォーマンスに影響を与えません。ただし、SDK の初期化前に発生したエラーやコンソールログは、SDK でキャプチャできない場合があります。 
 
-生成されたコードスニペットを、アプリケーション内で監視するすべての HTML ページの head タグに追加します。
+生成されたコードスニペットを、アプリケーションで監視するすべての HTML ページの head タグに追加します。
 
 {{< site-region region="us" >}}
 
@@ -162,9 +162,9 @@ Browser SDK のインストール方法を選択します。
 {{% /tab %}}
 {{% tab "CDN sync" %}}
 
-すべてのイベントを収集するには、CDN sync 経由でインストールします。Browser SDK は Datadog の CDN から同期的に読み込まれるため、SDK が最初に読み込まれ、すべてのエラー、リソース、ユーザーアクションが収集されます。この方法は、ページの読み込みパフォーマンスに影響を与える可能性があります。 
+すべてのイベントを収集するには、CDN sync を使用してインストールする必要があります。Browser SDK は Datadog の CDN から同期的に読み込まれるため、SDK が最初に読み込まれ、すべてのエラー、リソース、ユーザーアクションが収集されます。この方法は、ページの読み込みパフォーマンスに影響を与える可能性があります。 
 
-生成されたコードスニペットを、アプリケーション内で監視するすべての HTML ページの head タグに、他のどの script タグよりも前に追加します。script タグをより上に配置し、同期的に読み込むことで、Datadog RUM がすべてのパフォーマンスデータとエラーを収集できます。
+生成されたコードスニペットを、アプリケーションで監視するすべての HTML ページの head タグ (他の script タグより前) に追加します。script タグをより前に配置して同期的に読み込むことで、Datadog RUM がすべてのパフォーマンスデータとエラーを収集できるようになります。
 
 {{< site-region region="us" >}}
 
@@ -262,7 +262,7 @@ Browser SDK のインストール方法を選択します。
 
 SDK は、アプリのライフサイクルのできるだけ早い段階で初期化する必要があります。これにより、すべてのログが正しくキャプチャされます。
 
-初期化スニペットで、クライアントトークンとサイトを設定します。[初期化パラメータ][4]の全リストを参照してください。
+初期化スニペットで、クライアントトークンとサイトを設定します。[初期化パラメータ][4] の全リストを参照します。
 
 {{< tabs >}}
 {{% tab "NPM" %}}
@@ -318,25 +318,25 @@ datadogLogs.init({
 {{% /tab %}}
 {{< /tabs >}}
 
-#### トラッキング同意の設定 (一般データ保護規則 (GDPR) への準拠) {#configure-tracking-consent-gdpr-compliance}
+#### トラッキング同意の設定 (GDPR コンプライアンス) {#configure-tracking-consent-gdpr-compliance}
 
-GDPR、CCPA (カリフォルニア州消費者プライバシー法)、および同様の規制を遵守するため、RUM Browser SDK では[初期化時にトラッキング同意値を設定][5]できます。
+GDPR、CCPA、および同様の規制を遵守するため、RUM Browser SDK では[初期化時にトラッキング同意値を指定][5]できます。
 
 #### コンテンツセキュリティポリシー (CSP) の設定 {#configure-content-security-policy-csp}
 
-サイトで Datadog のコンテンツセキュリティポリシー (CSP) インテグレーションを使用している場合は、追加のセットアップ手順について [CSP ドキュメント][6]を参照します。
+サイトで Datadog Content Security Policy (CSP) インテグレーションを使用している場合、追加のセットアップ手順について [CSP ドキュメント][6] を参照します。
 
 ### ステップ 4 - データの可視化 {#step-4-visualize-your-data}
 
-Logs の基本セットアップが完了したので、アプリケーションがブラウザログを収集しています。リアルタイムで問題の監視とデバッグを開始できます。
+Logs の基本的なセットアップが完了したため、アプリケーションはブラウザログを収集しており、リアルタイムで問題の監視とデバッグを開始できます。
 
 [Log Explorer][7] でログを可視化します。
 
-## 使用方法{#usage}
+## 使用方法 {#usage}
 
-### カスタムログ{#custom-logs}
+### カスタムログ {#custom-logs}
 
-Datadog browser logs SDK を初期化した後、次の API を使用してカスタムログエントリを Datadog に直接送信します: 
+Datadog ブラウザログ SDK を初期化した後、次の API を使用してカスタムログエントリを Datadog に直接送信します: 
 
 ```typescript
 logger.debug | info | warn | error (message: string, messageContext?: Context, error?: Error)
@@ -360,7 +360,7 @@ window.DD_LOGS.onReady(function () {
 })
 ```
 
-**注**: 初期の API 呼び出しは、`window.DD_LOGS.onReady()` コールバック内でラップする必要があります。これにより、SDK が正しく読み込まれた後にのみコードが実行されます。
+**注**: 初期の API 呼び出しは、`window.DD_LOGS.onReady()` コールバックでラップする必要があります。これにより、SDK が正しく読み込まれた後にのみコードが実行されます。
 
 {{% /tab %}}
 {{% tab "CDN sync" %}}
@@ -369,7 +369,7 @@ window.DD_LOGS.onReady(function () {
 window.DD_LOGS && window.DD_LOGS.logger.info('Button clicked', { name: 'buttonName', id: 123 })
 ```
 
-**注**: `window.DD_LOGS` のチェックにより、SDK の読み込みに失敗した場合に問題が発生するのを防ぎます。
+**注**: `window.DD_LOGS` のチェックにより、SDK の読み込みに失敗した場合の問題を防ぎます。
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -403,22 +403,22 @@ NPM、CDN async、CDN sync のいずれを使用しても、結果は同じで�
 }
 ```
 
-Logs SDKはデフォルトで以下の情報を追加します（RUM SDKが
-ある場合は、さらにフィールドを追加できます）。
+Logs SDK はデフォルトで次の情報を追加します (RUM SDK が
+存在する場合は、さらにフィールドが追加されます): 
 
 - `date`
 - `view.url`
 - `view.referrer`
-- `session_id`（セッションが使用されている場合のみ）
+- `session_id` (セッションが使用されている場合のみ)
 
-Datadog のバックエンドは、以下のようなフィールドを追加します: 
+Datadog バックエンドは、次のようなフィールドを追加します: 
 
 - `http.useragent`
 - `network.client.ip`
 
 ### エラー追跡{#error-tracking}
 
-Datadog browser logs SDK では、オプションの `error` パラメータを使用してエラーを手動で追跡できます (SDK v4.36.0 以降で利用可能)。[JavaScript Error][8] のインスタンスを渡すと、SDK はそのエラーから関連情報 (種類、メッセージ、スタックトレース) を抽出します。
+Datadog ブラウザログ SDK では、オプションの `error` パラメータを使用して手動でエラーを追跡できます (SDK v4.36.0 以降で利用可能)。[JavaScript Error][8] のインスタンスが渡されると、SDK はそのエラーから関連情報 (種類、メッセージ、スタックトレース) を抽出します。
 
 ```typescript
 logger.{debug|info|warn|error}(message: string, messageContext?: Context, error?: Error)
@@ -454,7 +454,7 @@ try {
 }
 ```
 
-**注**: 初期の API 呼び出しは、`window.DD_LOGS.onReady()` コールバック内でラップする必要があります。これにより、SDK が正しく読み込まれた後にのみコードが実行されます。
+**注**: 初期の API 呼び出しは、`window.DD_LOGS.onReady()` コールバックでラップする必要があります。これにより、SDK が正しく読み込まれた後にのみコードが実行されます。
 
 {{% /tab %}}
 {{% tab "CDN sync" %}}
@@ -469,7 +469,7 @@ try {
 }
 ```
 
-**注**: `window.DD_LOGS` のチェックにより、SDK の読み込みに失敗した場合に問題が発生するのを防ぎます。
+**注**: `window.DD_LOGS` のチェックにより、SDK の読み込みに失敗した場合の問題を防ぎます。
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -504,7 +504,7 @@ npm install --save-exact \
   @datadog/browser-plugin-wasm@<VERSION>
 ```
 
-Browser Logs を初期化するときにプラグインを登録します: 
+Browser Logs を初期化する際にプラグインを登録します: 
 
 ```javascript
 import { datadogLogs } from '@datadog/browser-logs';
@@ -517,15 +517,15 @@ datadogLogs.init({
 });
 ```
 
-WASM モジュールを読み込む前に、Browser Logs を初期化します。このプラグインは、ブラウザの `WebAssembly` API で作成されたモジュールを監視し、WASM スタックフレームを含むエラーにそれらの URL とビルド ID を追加します。
+WASM モジュールを読み込む前に、Browser Logs を初期化します。このプラグインは、ブラウザの `WebAssembly` API で作成されたモジュールを監視し、WASM スタックフレームを含むエラーにその URL とビルド ID を追加します。
 
 未処理の WASM エラーを自動的に転送するには、`forwardErrorsToLogs` を `true` に設定します。処理済みの WASM エラーをログに記録する場合は、[エラー追跡](#error-tracking)に示すように、その `Error` オブジェクトを `logger.error()` の第 3 引数として渡します。
 
-その後、[WebAssembly シンボルをアップロード][14]してエラーをシンボル化します。
+次に、[WebAssembly シンボルをアップロード][14]して、エラーをシンボル化します。
 
 ### 汎用ロガー関数{#generic-logger-function}
 
-Datadog ブラウザログ SDK は、利便性のためにロガーに簡易関数 (`.debug`、`.info`、`.warn`、`.error`) を追加します。汎用ロガー関数も利用でき、`status` パラメーターを指定できます: 
+Datadog ブラウザログ SDK は、利便性のためにロガーに簡易関数(`.debug`、`.info`、`.warn`、`.error`)を追加します。`status` パラメータを指定できる汎用ロガー関数も利用できます: 
 
 ```typescript
 log(message: string, messageContext?: Context, status? = 'debug' | 'info' | 'warn' | 'error', error?: Error)
@@ -549,7 +549,7 @@ window.DD_LOGS.onReady(function() {
 })
 ```
 
-**注**: 初期の API 呼び出しは、`window.DD_LOGS.onReady()` コールバックでラップする必要があります。これにより、SDK が適切に読み込まれた後にのみコードが実行されるようになります。
+**注**: 初期 API 呼び出しは、`window.DD_LOGS.onReady()` コールバックでラップする必要があります。これにより、SDK が適切に読み込まれた後にのみコードが実行されるようになります。
 
 {{% /tab %}}
 {{% tab "CDN sync" %}}
@@ -558,7 +558,7 @@ window.DD_LOGS.onReady(function() {
 window.DD_LOGS && window.DD_LOGS.logger.log(<MESSAGE>,<JSON_ATTRIBUTES>,<STATUS>,<ERROR>);
 ```
 
-**注**: `window.DD_LOGS` チェックは、SDK の読み込みに失敗した際に問題が発生するのを防ぎます。
+**注**: `window.DD_LOGS` チェックは、SDK の読み込みに失敗した際の問題を防ぎます。
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -570,30 +570,30 @@ window.DD_LOGS && window.DD_LOGS.logger.log(<MESSAGE>,<JSON_ATTRIBUTES>,<STATUS>
 | プレースホルダー         | 説明                                                                             |
 | ------------------- | --------------------------------------------------------------------------------------- |
 | `<MESSAGE>`         | Datadog によって完全にインデックス化されるログのメッセージ。                              |
-| `<JSON_ATTRIBUTES>` | `<MESSAGE>` に付加されたすべての属性を含む有効な JSON オブジェクト。        |
-| `<STATUS>`          | ログのステータス。使用できるステータス値は `debug`、`info`、`warn`、`error` です。|
+| `<JSON_ATTRIBUTES>` | `<MESSAGE>` に付けられたすべての属性を含む有効な JSON オブジェクト。        |
+| `<STATUS>`          | ログのステータス。指定できるステータス値は `debug`、`info`、`warn`、または `error` です。|
 | `<ERROR>`           | [JavaScript Error][8] オブジェクトのインスタンス。                                        |
 
 ## 高度な使用方法 {#advanced-usage}
 
 ### ブラウザログから機密データをスクラブする {#scrub-sensitive-data-from-your-browser-logs}
 
-ブラウザログに削除が必要な機密情報が含まれている場合は、Browser Log Collector の初期化時に `beforeSend` コールバックを使用し、機密情報を含む文字列をスクラブするように Browser SDK を設定します。
+ブラウザログにマスキングが必要な機密情報が含まれている場合は、Browser Log Collector を初期化する際に `beforeSend` コールバックを使用して、機密情報を除去するように Browser SDK を設定します。
 
-`beforeSend` コールバック関数は、`log` イベントと `context` の 2 つの引数で呼び出すことができます。この関数を使用すると、Browser SDK によって収集された各ログに Datadog への送信前にアクセスでき、コンテキストを使用してログのプロパティを調整できます。コンテキストにはイベントに関連する追加情報が含まれていますが、必ずしもイベントに含まれているとは限りません。通常、この情報を使用してイベントを[エンリッチ][11]したり、[破棄][12]したりできます。
+`beforeSend` コールバック関数は、`log` イベントと `context` の 2 つの引数を指定して呼び出せます。この関数を使用すると、Browser SDK が収集した各ログに Datadog への送信前にアクセスし、コンテキストを使用してログのプロパティを調整できます。コンテキストにはイベントに関連する追加情報が含まれていますが、必ずしもイベントに含まれているとは限りません。通常、この情報を使用してイベントの情報を[補強][11]したり、イベントを[破棄][12]したりできます。
 
 ```javascript
 function beforeSend(log, context)
 ```
 
-考えられる `context` の値は次のとおりです。
+`context` に指定できる値は次のとおりです。
 
 | 値 | データ型 | ユースケース |
 |-------|---------|------------|
-| `isAborted` | ブール値 | ネットワークログイベントでは、このプロパティから失敗したリクエストがアプリケーションによって中止されたかどうかを確認でき、意図的に中止された可能性がある場合は、このイベントを送信しないこともできます。|
-| `handlingStack` | 文字列 | ログイベントが処理された場所のスタックトレース。これは、ログの送信元となった [micro-frontend][9] を特定するために使用できます。|
+| `isAborted` | ブール値 | ネットワークログイベントの場合、このプロパティは失敗したリクエストがアプリケーションによって中止されたかどうかを示します。その場合、意図的に中止された可能性があるため、このイベントを送信したくない場合があります。|
+| `handlingStack` | 文字列 | ログイベントが処理された場所のスタックトレース。これは、ログの送信元である[マイクロフロントエンド][16]を特定するために使用できます。|
 
-Web アプリケーションの URL に含まれるメールアドレスをマスキングするには: 
+Web アプリケーションの URL からメールアドレスをマスキングするには: 
 
 {{< tabs >}}
 {{% tab "NPM" %}}
@@ -627,7 +627,7 @@ window.DD_LOGS.onReady(function() {
 })
 ```
 
-**注**: 初期の API 呼び出しは、`window.DD_LOGS.onReady()` コールバックでラップする必要があります。これにより、SDK が適切に読み込まれた後にのみコードが実行されるようになります。
+**注**: 初期 API 呼び出しは、`window.DD_LOGS.onReady()` コールバックでラップする必要があります。これにより、SDK が適切に読み込まれた後にのみコードが実行されるようになります。
 
 {{% /tab %}}
 {{% tab "CDN sync" %}}
@@ -644,17 +644,17 @@ window.DD_LOGS &&
     });
 ```
 
-**注**: `window.DD_LOGS` チェックは、SDK の読み込みに失敗した際に問題が発生するのを防ぎます。
+**注**: `window.DD_LOGS` チェックは、SDK の読み込みに失敗した際の問題を防ぎます。
 
 {{% /tab %}}
 {{< /tabs >}}
 
-以下のプロパティは SDK によって自動的に収集され、機密データが含まれている可能性があります。
+以下のプロパティは SDK によって自動的に収集され、機密データが含まれている可能性があります: 
 
 | 属性       | 型   | 説明                                                                                      |
 | --------------- | ------ | ------------------------------------------------------------------------------------------------ |
 | `view.url`      | 文字列 | アクティブな Web ページの URL。                                                                 |
-| `view.referrer` | 文字列 | 現在リクエストされているページへのリンクをたどる前に閲覧していた Web ページの URL。|
+| `view.referrer` | 文字列 | 現在リクエストされているページへのリンクをたどった元の Web ページの URL。|
 | `message`       | 文字列 | ログの内容。                                                                         |
 | `error.stack`   | 文字列 | スタックトレースまたはエラーに関する補足情報。                                   |
 | `http.url`      | 文字列 | HTTP URL。                                                                                   |
@@ -663,7 +663,7 @@ window.DD_LOGS &&
 
 `beforeSend` コールバック関数を使用すると、Datadog に送信される前にログを破棄することもできます。
 
-ステータスが 404 のネットワークエラーを破棄するには、次のようにします。
+ステータスが 404 のネットワークエラーを破棄するには: 
 
 {{< tabs >}}
 {{% tab "NPM" %}}
@@ -701,7 +701,7 @@ window.DD_LOGS.onReady(function() {
 })
 ```
 
-**注**: 初期の API 呼び出しは、`window.DD_LOGS.onReady()` コールバックでラップする必要があります。これにより、SDK が適切に読み込まれた後にのみコードが実行されるようになります。
+**注**: 初期 API 呼び出しは、`window.DD_LOGS.onReady()` コールバックでラップする必要があります。これにより、SDK が適切に読み込まれた後にのみコードが実行されるようになります。
 
 {{% /tab %}}
 {{% tab "CDN sync" %}}
@@ -720,7 +720,7 @@ window.DD_LOGS &&
     });
 ```
 
-**注**: `window.DD_LOGS` チェックは、SDK の読み込みに失敗した際に問題が発生するのを防ぎます。
+**注**: `window.DD_LOGS` チェックは、SDK の読み込みに失敗した際の問題を防ぎます。
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -741,11 +741,11 @@ createLogger (name: string, conf?: {
 })
 ```
 
-**注**: これらのパラメーターは、[setLevel](#filter-by-status)、[setHandler](#change-the-destination)、[setContext](#overwrite-context) の API で設定できます。
+**注**: これらのパラメータは、[setLevel](#filter-by-status)、[setHandler](#change-the-destination)、および [setContext](#overwrite-context) API で設定できます。
 
 #### カスタムロガーを取得する{#get-a-custom-logger}
 
-ロガーの作成後、API を使用して JavaScript コードの任意の場所からそのロガーにアクセスします: 
+ロガーの作成後、API を使用して JavaScript コードの任意の場所からアクセスします: 
 
 ```typescript
 getLogger(name: string)
@@ -754,7 +754,7 @@ getLogger(name: string)
 {{< tabs >}}
 {{% tab "NPM" %}}
 
-たとえば、ほかのすべてのロガーとともに `signupLogger` が定義されているとします: 
+例えば、他のすべてのロガーとともに定義された `signupLogger` があるとします: 
 
 ```javascript
 import { datadogLogs } from '@datadog/browser-logs'
@@ -766,7 +766,7 @@ datadogLogs.createLogger('signupLogger', {
 })
 ```
 
-その後、コードの別の場所で次のように使用できます: 
+その後、コードの別の部分で次のように使用できます: 
 
 ```javascript
 import { datadogLogs } from '@datadog/browser-logs'
@@ -778,7 +778,7 @@ signupLogger.info('Test sign up completed')
 {{% /tab %}}
 {{% tab "CDN async" %}}
 
-たとえば、ほかのすべてのロガーとともに `signupLogger` が定義されているとします: 
+例えば、他のすべてのロガーとともに定義された `signupLogger` があるとします: 
 
 ```javascript
 window.DD_LOGS.onReady(function () {
@@ -790,7 +790,7 @@ window.DD_LOGS.onReady(function () {
 })
 ```
 
-その後、コードの別の場所で次のように使用できます: 
+その後、コードの別の部分で次のように使用できます: 
 
 ```javascript
 window.DD_LOGS.onReady(function () {
@@ -799,12 +799,12 @@ window.DD_LOGS.onReady(function () {
 })
 ```
 
-**注**: 初期の API 呼び出しは、`window.DD_LOGS.onReady()` コールバックでラップする必要があります。これにより、SDK が適切に読み込まれた後にのみコードが実行されるようになります。
+**注**: 初期 API 呼び出しは、`window.DD_LOGS.onReady()` コールバックでラップする必要があります。これにより、SDK が適切に読み込まれた後にのみコードが実行されるようになります。
 
 {{% /tab %}}
 {{% tab "CDN sync" %}}
 
-たとえば、ほかのすべてのロガーとともに `signupLogger` が定義されているとします: 
+例えば、他のすべてのロガーとともに定義された `signupLogger` があるとします: 
 
 ```javascript
 if (window.DD_LOGS) {
@@ -816,7 +816,7 @@ if (window.DD_LOGS) {
 }
 ```
 
-その後、コードの別の場所で次のように使用できます: 
+その後、コードの別の部分で次のように使用できます: 
 
 ```javascript
 if (window.DD_LOGS) {
@@ -825,16 +825,16 @@ if (window.DD_LOGS) {
 }
 ```
 
-**注**: `window.DD_LOGS` チェックは、SDK の読み込みに失敗した際に問題が発生するのを防ぎます。
+**注**: `window.DD_LOGS` チェックは、SDK の読み込みに失敗した際の問題を防ぎます。
 
 {{% /tab %}}
 {{< /tabs >}}
 
-### コンテキストの上書き{#overwrite-context}
+### コンテキストを上書き{#overwrite-context}
 
 #### グローバルコンテキスト{#global-context}
 
-Datadog ブラウザログ SDK の初期化後、次の操作ができます。
+Datadog ブラウザログ SDK の初期化後、次の操作ができます: 
 
 - `setGlobalContext (context: object)` APIを使用して、すべてのロガーのコンテキスト全体を設定します。
 - `setGlobalContextProperty (key: string, value: any)` APIを使用して、すべてのロガーにコンテキストを追加します。
@@ -844,15 +844,15 @@ Datadog ブラウザログ SDK の初期化後、次の操作ができます。
 
 > Log Browser SDK v4.17.0 では、いくつかの API 名が更新されました: 
 >
-> - `getGlobalContext` (`getLoggerGlobalContext` の代わり)
-> - `setGlobalContext` (`setLoggerGlobalContext` の代わり)
-> - `setGlobalContextProperty` (`addLoggerGlobalContext` の代わり)
-> - `removeGlobalContextProperty` (`removeLoggerGlobalContext` の代わり)
+`getLoggerGlobalContext` の代わりに > - `getGlobalContext`
+`setLoggerGlobalContext` の代わりに > - `setGlobalContext`
+`addLoggerGlobalContext` の代わりに > - `setGlobalContextProperty`
+`removeLoggerGlobalContext` の代わりに > - `removeGlobalContextProperty`
 
 {{< tabs >}}
 {{% tab "NPM" %}}
 
-NPM では、次を使用します: 
+NPM の場合は、以下を使用します: 
 
 ```javascript
 import { datadogLogs } from '@datadog/browser-logs'
@@ -875,7 +875,7 @@ datadogLogs.getGlobalContext() // => {}
 {{% /tab %}}
 {{% tab "CDN async" %}}
 
-CDN async では、次を使用します: 
+CDN async の場合は、以下を使用します: 
 
 ```javascript
 window.DD_LOGS.onReady(function () {
@@ -907,12 +907,12 @@ window.DD_LOGS.onReady(function () {
 })
 ```
 
-**注**: 初期の API 呼び出しは、`window.DD_LOGS.onReady()` コールバックでラップする必要があります。これにより、SDK が適切に読み込まれた後にのみコードが実行されるようになります。
+**注**: 初期 API 呼び出しは、`window.DD_LOGS.onReady()` コールバックでラップする必要があります。これにより、SDK が適切に読み込まれた後にのみコードが実行されるようになります。
 
 {{% /tab %}}
 {{% tab "CDN sync" %}}
 
-CDN sync では、次を使用します: 
+CDN sync の場合は、以下を使用します: 
 
 ```javascript
 window.DD_LOGS && window.DD_LOGS.setGlobalContext({ env: 'staging' })
@@ -930,7 +930,7 @@ window.DD_LOGS && window.DD_LOGS.clearGlobalContext()
 window.DD_LOGS && window.DD_LOGS.getGlobalContext() // => {}
 ```
 
-**注**: `window.DD_LOGS` チェックは、SDK の読み込みに失敗した際に問題が発生するのを防ぎます。
+**注**: `window.DD_LOGS` チェックは、SDK の読み込みに失敗した際の問題を防ぎます。
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -945,7 +945,7 @@ Datadog logs SDK には、生成されたログに `User` を関連付けるた�
 - `removeUserProperty (key: string)` API を使用して、ユーザープロパティを削除します。
 - `clearUser ()` API を使用して、既存のユーザープロパティをすべてクリアします。
 
-**注**: ユーザーコンテキストは、グローバルコンテキストの前に適用されます。したがって、ログ生成時には、グローバルコンテキストに含まれる各ユーザープロパティが、ユーザーコンテキスト内の同じプロパティを上書きします。
+**注**: ユーザーコンテキストは、グローバルコンテキストの前に適用されます。したがって、グローバルコンテキストに含まれる各ユーザープロパティは、ログ生成時にユーザーコンテキスト内の対応するプロパティを上書きします。
 
 {{< tabs >}}
 {{% tab "NPM" %}}
@@ -1024,12 +1024,12 @@ window.DD_LOGS && window.DD_LOGS.clearUser()
 window.DD_LOGS && window.DD_LOGS.getUser() // => {}
 ```
 
-**注**: `window.DD_LOGS` チェックは、SDK の読み込みに失敗した際に問題が発生するのを防ぎます。
+**注**: `window.DD_LOGS` チェックは、SDK の読み込みに失敗した際の問題を防ぎます。
 
 {{% /tab %}}
 {{< /tabs >}}
 
-#### アカウントコンテキスト{#account-context}
+#### アカウントコンテキスト {#account-context}
 
 Datadog ログ SDK には、生成されたログに `Account` を関連付けるための便利な機能が用意されています。
 
@@ -1039,7 +1039,7 @@ Datadog ログ SDK には、生成されたログに `Account` を関連付け�
 - `removeAccountProperty (key: string)` API を使用して、アカウントプロパティを削除します。
 - `clearAccount ()` API を使用して、既存のアカウントプロパティをすべてクリアします。
 
-**注**: アカウントコンテキストは、グローバルコンテキストの前に適用されます。したがって、ログ生成時には、グローバルコンテキストに含まれるアカウントプロパティが、アカウントコンテキスト内の同じプロパティを上書きします。
+**注**: アカウントコンテキストは、グローバルコンテキストの前に適用されます。したがって、グローバルコンテキストに含まれる各アカウントプロパティは、ログ生成時にアカウントコンテキスト内の対応するプロパティを上書きします。
 
 {{< tabs >}}
 {{% tab "NPM" %}}
@@ -1112,34 +1112,34 @@ window.DD_LOGS && window.DD_LOGS.clearAccount()
 window.DD_LOGS && window.DD_LOGS.getAccount() // => {}
 ```
 
-**注**: `window.DD_LOGS` チェックは、SDK の読み込みに失敗した際に問題が発生するのを防ぎます。
+**注**: `window.DD_LOGS` チェックは、SDK の読み込みに失敗した際の問題を防ぎます。
 
 {{% /tab %}}
 {{< /tabs >}}
 
-#### コンテキストのライフサイクル{#contexts-life-cycle}
+#### コンテキストのライフサイクル {#contexts-life-cycle}
 
-デフォルトでは、コンテキストは現在のページのメモリに保存されるため、以下の状態にはなりません:
+デフォルトでは、コンテキストは現在のページのメモリに保存されるため、次のことはできません:
 
-- ページを完全にリロードしても保持される
-- 同じセッションの異なるタブやウィンドウ間で共有される
+- ページの完全なリロード後もコンテキストを保持する
+- 同じセッションの異なるタブやウィンドウ間でコンテキストを共有する
 
-セッションのすべてのイベントにそれらを追加するには、すべてのページにアタッチする必要があります。
+セッションのすべてのイベントに追加するには、すべてのページにアタッチする必要があります。
 
 ブラウザ SDK の v4.49.0 で `storeContextsAcrossPages` 設定オプションが導入されたことにより、これらのコンテキストを [`localStorage`][9] に保存できるようになり、以下の動作が可能になります:
 
-- 完全リロード後もコンテキストが保持されます
-- 同じオリジンで開かれたタブ間でコンテキストが同期されます
+- コンテキストは完全なリロード後も保持される
+- コンテキストは同じオリジンで開かれたタブ間で同期される
 
-ただし、この機能にはいくつかの**制限**があります。
+ただし、この機能にはいくつかの **制限** があります:
 
-- `localStorage` に保存されたデータはユーザーセッション終了後も保持されるため、これらのコンテキストに個人を特定できる情報 (PII) を設定することは推奨されません。
-- この機能は `trackSessionAcrossSubdomains` オプションと互換性がありません。これは、`localStorage` データが同一オリジン内でのみ共有されるためです (login.site.com ≠ app.site.com)。
-- `localStorage` はオリジンごとに 5 MiB に制限されているため、アプリケーション固有のデータ、Datadog コンテキスト、および `localStorage` に保存されるその他のサードパーティデータは、問題を防ぐためにこの制限内に収める必要があります。
+- `localStorage` に保存されたデータはユーザーセッションを超えて保持されるため、これらのコンテキストに個人を特定できる情報(PII)を設定することは推奨されない
+- この機能は、`localStorage` のデータが同一オリジン内 (login.site.com ≠ app.site.com) でのみ共有されるため、`trackSessionAcrossSubdomains` オプションと互換性がない
+- `localStorage` はオリジンごとに 5 MiB に制限されているため、アプリケーション固有のデータ、Datadog コンテキスト、および `localStorage` に保存されるその他のサードパーティデータは、問題を回避するためにこの制限内に収める必要がある
 
-#### ロガーコンテキスト{#logger-context}
+#### ロガーコンテキスト {#logger-context}
 
-ロガーの作成後、以下のことが可能です。
+ロガーを作成した後、以下のことが可能です:
 
 - `setContext (context: object)` API を使用して、ロガーのコンテキスト全体を設定します。
 - `setContextProperty (key: string, value: any)` API を使用して、ロガーのコンテキストプロパティを設定します:
@@ -1179,14 +1179,40 @@ window.DD_LOGS && window.DD_LOGS.setContext("{'env': 'staging'}")
 window.DD_LOGS && window.DD_LOGS.setContextProperty('referrer', document.referrer)
 ```
 
-**注**: `window.DD_LOGS` チェックは、SDK の読み込みに失敗した際に問題が発生するのを防ぎます。
+**注**: `window.DD_LOGS` チェックは、SDK の読み込みに失敗した際の問題を防ぎます。
 
 {{% /tab %}}
 {{< /tabs >}}
 
-### ステータスによるフィルタリング{#filter-by-status}
+### マイクロフロントエンドへの帰属 {#micro-frontend-attribution}
 
-Datadog ブラウザログ SDK の初期化後、ロガーの最小ログレベルを以下の API で設定します。
+[Browser Logs SDK version 7.16.0][15] 以降では、ログは各マイクロフロントエンドの `service` および `version` に帰属します。シェルアプリケーションで Logs SDK を 1 回初期化します。
+
+各マイクロフロントエンドの Datadog ビルドプラグインでソースコードコンテキストを設定します。例えば、`@datadog/webpack-plugin` をインストールし、webpack 設定に追加します:
+
+```javascript
+const { datadogWebpackPlugin } = require('@datadog/webpack-plugin');
+
+module.exports = {
+    plugins: [
+        datadogWebpackPlugin({
+            rum: {
+                enable: true,
+                sourceCodeContext: {
+                    service: 'checkout',
+                    version: '1.0.0',
+                },
+            },
+        }),
+    ],
+};
+```
+
+RUM(リアルユーザーモニタリング) SDK は不要です。一致するバンドルに対応するログにはそのバンドルのサービスとバージョンが使用され、その他のログにはシェルのデフォルト値が適用されます。
+
+### ステータスでフィルタリング {#filter-by-status}
+
+Datadog ブラウザログ SDK の初期化後、API を使用してロガーの最小ログレベルを設定します:
 
 ```typescript
 setLevel (level?: 'debug' | 'info' | 'warn' | 'error')
@@ -1221,17 +1247,17 @@ window.DD_LOGS.onReady(function () {
 window.DD_LOGS && window.DD_LOGS.logger.setLevel('<LEVEL>')
 ```
 
-**注**: `window.DD_LOGS` チェックは、SDK の読み込みに失敗した際に問題が発生するのを防ぎます。
+**注**: `window.DD_LOGS` チェックは、SDK の読み込みに失敗した際の問題を防ぎます。
 
 {{% /tab %}}
 {{< /tabs >}}
 
-### 送信先の変更{#change-the-destination}
+### 送信先の変更 {#change-the-destination}
 
-デフォルトでは、Datadog ブラウザログ SDK によって作成されたロガーは、Datadog にログを送信します。Datadog ブラウザログ SDK の初期化後、ロガーを以下のように設定できます。
+デフォルトでは、Datadog ブラウザログ SDK によって作成されたロガーは、Datadog にログを送信します。Datadog ブラウザログ SDK の初期化後、ロガーを次のように構成できます:
 
-- `console` と Datadog の両方にログを送信する (`http`)
-- `console`にのみログを送信する
+- `console` と Datadog にログを送信する (`http`)
+- `console` にのみログを送信する
 - ログを一切送信しない (`silent`)
 
 ```typescript
@@ -1271,28 +1297,28 @@ window.DD_LOGS && window.DD_LOGS.logger.setHandler('<HANDLER>')
 window.DD_LOGS && window.DD_LOGS.logger.setHandler(['<HANDLER1>', '<HANDLER2>'])
 ```
 
-**注**: `window.DD_LOGS` チェックは、SDK の読み込みに失敗した際に問題が発生するのを防ぎます。
+**注**: `window.DD_LOGS` チェックは、SDK の読み込みに失敗した際の問題を防ぎます。
 
 {{% /tab %}}
 {{< /tabs >}}
 
-### ユーザー追跡の同意 {#user-tracking-consent}
+### ユーザーのトラッキング同意 {#user-tracking-consent}
 
-GDPR (一般データ保護規則)、CCPA (カリフォルニア州消費者プライバシー法)、および同様の規制を遵守するため、Logs Browser SDK では初期化時に追跡の同意値を指定できます。
+GDPR(一般データ保護規則)、CCPA(カリフォルニア州消費者プライバシー法)、および同様の規制に準拠するため、Logs Browser SDK では初期化時にトラッキング同意の値を指定できます。
 
-`trackingConsent` 初期化パラメータには、次のいずれかの値を指定できます。
+`trackingConsent` 初期化パラメータには、以下のいずれかの値を指定できます:
 
 1. `"granted"`: Logs Browser SDK がデータの収集を開始し、Datadog に送信します。
 2. `"not-granted"`: Logs Browser SDK はデータを収集しません。
 
-Logs Browser SDK の初期化後に追跡の同意値を変更するには、`setTrackingConsent()` API 呼び出しを使用します。Logs Browser SDK は、新しい値に従って動作を変更します。
+Logs Browser SDK の初期化後にトラッキング同意の値を変更するには、`setTrackingConsent()` API 呼び出しを使用します。Logs Browser SDK は、新しい値に応じて動作を変更します:
 
-- `"granted"` から `"not-granted"` に変更された場合、ログセッションは停止され、データは Datadog に送信されなくなります。
-- `"not-granted"` から `"granted"` に変更された場合、アクティブな既存のセッションがなければ新しいログセッションが作成され、データ収集が再開されます。
+- `"granted"` から `"not-granted"` に変更すると、Logs セッションが停止し、Datadog へのデータ送信が停止します。
+- `"not-granted"` から `"granted"` に変更すると、以前のセッションがアクティブでない場合は新しい Logs セッションが作成され、データ収集が再開されます。
 
-この状態は、タブ間で同期されず、ページ遷移後も保持されません。Logs Browser SDK の初期化時、または `setTrackingConsent()` を使用して、ユーザーによる同意の判断を指定するのは、お客様の責任です。
+この状態は、タブ間で同期されず、ページ遷移後も保持されません。Logs Browser SDK の初期化時、または `setTrackingConsent()` を使用して、ユーザーの判断を指定する必要があります。
 
-`setTrackingConsent()` が `init()` の前に使用された場合、指定された値が初期化パラメータよりも優先されます。
+`init()`の前に`setTrackingConsent()`が使用された場合、提供された値が初期化パラメータよりも優先されます。
 
 {{< tabs >}}
 {{% tab "NPM" %}}
@@ -1345,15 +1371,15 @@ acceptCookieBannerButton.addEventListener('click', () => {
 {{% /tab %}}
 {{< /tabs >}}
 
-### 内部コンテキストへのアクセス {#access-internal-context}
+### 内部コンテキストへのアクセス{#access-internal-context}
 
-Datadog ブラウザログ SDK の初期化後、SDK の内部コンテキストにアクセスできます。これにより、`session_id`にアクセスできるようになります。
+Datadog browser logs SDK が初期化された後、SDK の内部コンテキストにアクセスできます。これにより、`session_id`にアクセスできるようになります。
 
 ```typescript
 getInternalContext (startTime?: 'number' | undefined)
 ```
 
-オプションで `startTime` パラメータを使用して、特定の時点のコンテキストを取得できます。パラメータが省略された場合は、現在のコンテキストが返されます。
+オプションで`startTime`パラメータを使用して、特定の時点のコンテキストを取得できます。パラメータを省略した場合は、現在のコンテキストが返されます。
 
 {{< tabs >}}
 {{% tab "NPM" %}}
@@ -1396,3 +1422,5 @@ window.DD_LOGS && window.DD_LOGS.getInternalContext() // { session_id: "xxxx-xxx
 [11]: /ja/real_user_monitoring/enrich_rum_data/modify_or_drop_rum_events/?platform=browser#modify-rum-events
 [12]: /ja/real_user_monitoring/enrich_rum_data/modify_or_drop_rum_events/?platform=browser#drop-rum-events
 [14]: /ja/real_user_monitoring/guide/upload-webassembly-symbols/
+[15]: https://github.com/DataDog/browser-sdk/releases/tag/v7.16.0
+[16]: /ja/logs/log_collection/javascript/#micro-frontend-attribution

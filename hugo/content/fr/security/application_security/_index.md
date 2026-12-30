@@ -45,8 +45,8 @@ further_reading:
   text: Atténuez les prises de contrôle de compte avec Datadog App and API Protection
 - link: https://www.datadoghq.com/blog/engineering/scaling-api-security-findings-with-streaming-and-bounded-memory/
   tag: Blog
-  text: Mise à l'échelle des résultats de sécurité des API grâce au traitement en
-    flux et à une mémoire bornée
+  text: Mise à l'échelle de la détection des problèmes de sécurité des API grâce au
+    traitement en flux et à une consommation de mémoire bornée
 - link: https://www.datadoghq.com/product/security-platform/application-security-monitoring/
   tag: Page de la solution
   text: Datadog App and API Protection
@@ -61,7 +61,7 @@ AI Guard est en avant-première. Obtenez des garde-fous de sécurité en temps r
 
 {{% /site-region %}}
 
-{{< img src="/security/application_security/app-sec-landing-page.png" alt="Un panneau de signalement de sécurité dans Datadog, qui affiche les flux d'attaque et les graphes de flammes" width="75%">}}
+{{< img src="/security/application_security/app-sec-landing-page.png" alt="Un panneau de signal de sécurité dans Datadog, qui affiche les flux d'attaque et les diagrammes de flammes" width="75%">}}
 
 **App and API Protection (AAP)** offre une visibilité et une sécurité unifiées pour vos applications et API, vous aidant à détecter, enquêter et prévenir les menaces sur les charges de travail modernes.
 

@@ -7,10 +7,10 @@ description: Créez et gérez des monitors pour les tests Synthetic afin de rece
 further_reading:
 - link: /monitors/manage/
   tag: Documentation
-  text: Apprendre à générer les monitors
+  text: Apprendre à gérer les moniteurs
 - link: /synthetics/notifications/
   tag: Documentation
-  text: En savoir plus sur les notifications de Synthetic Monitoring
+  text: En savoir plus sur les Notifications de Synthetic Monitoring
 title: Monitors synthétiques
 ---
 ## Présentation {#overview}
@@ -21,9 +21,9 @@ Lorsque vous créez un test Synthetic, Datadog crée automatiquement un monitor 
 
 <div class="alert alert-info">Vous pouvez uniquement créer des <strong>monitors de test Synthetic</strong> dans la section <a href="https://app.datadoghq.com/synthetics/tests">Synthetic Monitoring</a> de l'application. La page générale <a href="https://app.datadoghq.com/monitors">Monitors</a> est utilisée pour créer d'autres types de moniteurs, tels que ceux basés sur des métriques, des logs ou des processus.</div>
 
-Créez un monitor dans la section {{< ui >}}Monitor{{< /ui >}} d'un test Synthetic nouveau ou existant pour envoyer des notifications lorsqu'un test de Synthetic Monitoring échoue. Les monitors sont associés au test Synthetic que vous créez et sont liés aux conditions d'alerte définies dans la configuration de votre test Synthetic. Pour utiliser des attributs de monitor et des variables de tag, créez un [moniteur de métrique][1].
+Créez un monitor dans la section {{< ui >}}Monitor{{< /ui >}} d'un test Synthetic nouveau ou existant pour envoyer des notifications lorsqu'un test de Synthetic Monitoring échoue. Les monitors sont associés au test Synthetic que vous créez et sont liés aux conditions d'alerte définies dans la configuration de votre test Synthetic. Pour utiliser des attributs de monitor et des variables de tag, créez un [monitor de métrique][1].
 
-Les messages de moniteur dans Synthetic Monitoring se composent de :
+Les messages des moniteurs dans Synthetic Monitoring se composent de :
 
 - {{< ui >}}Title{{< /ui >}} : Le nom du monitor.
 - {{< ui >}}Custom message{{< /ui >}} : Texte facultatif rédigé lors de la création du monitor.
@@ -40,18 +40,18 @@ Les messages de moniteur dans Synthetic Monitoring se composent de :
 
 - Si vous avez plusieurs niveaux de notifications (par exemple, notifier davantage d'équipes au fur et à mesure que l'alerte d'un test Synthetic se prolonge), Datadog recommande d'activer la [renotification][5] sur vos monitors Synthetic.
 
-## Balises ajoutées automatiquement {#automatically-added-tags}
+## Tags ajoutés automatiquement {#automatically-added-tags}
 
-En plus des balises personnalisées que vous ajoutez, Datadog ajoute les tags suivants à un monitor de test Synthetic en fonction de la configuration du test. Utilisez ces balises pour rechercher et filtrer sur la page [{{< ui >}}Manage Monitors{{< /ui >}}][2] ou dans la liste des tests de Synthetic Monitoring.
+En plus des tags personnalisés que vous ajoutez, Datadog ajoute les tags suivants à un monitor de test Synthetic en fonction de la configuration du test. Utilisez ces tags pour effectuer des recherches et des filtrages sur la page [{{< ui >}}Manage Monitors{{< /ui >}}][2] ou dans la liste des tests Synthetic Monitoring.
 
 | Clé de tag             | Valeurs disponibles                                                                 | Ce que le tag capture                                                                                                    |
 |----------------------|-----------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|
 | `check_type`         | `api`, `browser`, `api-ssl`, `api-dns`, `api-tcp`, `api-icmp`, `api-grpc`, `api-udp`, `api-websocket`, `api-multi`, `mobile` | Le type de test et, le cas échéant, son sous-type. Le sous-type `http` est omis des tests `api` par souci de concision.        |
 | `check_status`       | `live`, `paused`                                                                   | Indique si le test est actif ou en pause.                                                                              |
-| `probe_dc`           | `aws:us-east-1`, `aws:eu-west-1` et d'autres emplacements gérés ou privés          | Les emplacements depuis lesquels le test s'exécute. Les tests multi-emplacements ont un tag `probe_dc` pour chaque emplacement attribué.         |
+| `probe_dc`           | `aws:us-east-1`, `aws:eu-west-1` et d'autres emplacements gérés ou privés          | Les emplacements depuis lesquels le test est exécuté. Les tests multi-emplacements ont un tag `probe_dc` pour chaque emplacement attribué.         |
 | `ci_execution_rule`  | `blocking`, `non_blocking`                                                         | La règle d'exécution CI/CD du test. Le tag est ajouté lorsque le test est utilisé comme quality gate dans un pipeline CI/CD.              |
 
-Ces balises se mettent à jour automatiquement lorsque vous modifiez le test, afin que les recherches restent précises à mesure que les tests changent d'emplacement, sont mis en pause ou modifient leur configuration CI/CD. Recherchez des balises en utilisant la facette `tag` et en mettant entre guillemets la paire `key:value` complète. Exemple :
+Ces tags se mettent à jour automatiquement lorsque vous modifiez le test, afin que les recherches restent précises lorsque les tests changent d'emplacement, sont mis en pause ou que leur configuration CI/CD change. Recherchez des tags en utilisant la facette `tag` et en mettant entre guillemets la paire `key:value` complète. Par exemple :
 
 - `type:synthetics tag:"check_status:live"` trouve tous les monitors de test Synthetic actifs.
 - `type:synthetics tag:("probe_dc:aws:us-east-1" AND "probe_dc:aws:ap-northeast-1")` trouve les tests s'exécutant depuis les deux emplacements.
@@ -59,7 +59,7 @@ Ces balises se mettent à jour automatiquement lorsque vous modifiez le test, af
 
 ### Personnalisez les notifications de monitor {#tailor-monitor-notifications}
 
-Selon votre stratégie de gestion des incidents, vous pouvez souhaiter impliquer plusieurs équipes lorsqu'un test Synthetic déclenche une alerte. Pour notifier l'équipe B uniquement lors des alertes ultérieures après la première alerte, entourez la notification à l'équipe B avec `{{#is_renotify}}` and `{{/is_renotify}}`. Utilisez des [variables conditionnelles][3] pour caractériser davantage le message de notification en fonction des attributs du monitor. 
+Selon votre stratégie de gestion des incidents, vous pouvez souhaiter impliquer plusieurs équipes lorsqu'un test Synthetic déclenche une alerte. Pour notifier l'équipe B uniquement lors des alertes suivantes après la première alerte, entourez la notification à l'équipe B avec `{{#is_renotify}}` and `{{/is_renotify}}`. Utilisez des [variables conditionnelles][3] pour caractériser davantage le message de notification en fonction des attributs du monitor. 
 
 {{< img src="synthetics/guide/synthetics_test_monitors/renotification_toggle_2.png" alt="Sélectionnez la durée pendant laquelle le monitor d'alerte doit renvoyer une notification" style="width:90%;">}}
 
@@ -87,13 +87,13 @@ Pour plus d'informations, consultez [Notifications de Synthetic Monitoring][6].
 
 ## Lancer Bits Investigation {#launch-a-bits-investigation}
 
-Lorsqu'un monitor de test Synthetic Browser ou API passe à l'état d'alerte, vous pouvez lancer une [Bits Investigation][8] pour identifier la cause première. Bits Investigation analyse les résultats de test, les traces, les logs et les métriques pour faire ressortir une cause première et signaler si l'échec est dû à une régression ou à une mauvaise configuration. Vous pouvez également activer {{< ui >}}Auto-Investigate{{< /ui >}} sur un monitor de test Synthetic pour lancer automatiquement des investigations lorsqu'il déclenche une alerte.
+Lorsqu'un monitor de test Synthetic Browser ou API passe à l'état d'alerte, vous pouvez lancer une [Bits Investigation][8] pour identifier la cause première. Bits Investigation analyse les résultats de test, les traces, les logs et les métriques pour faire ressortir une cause première et signaler si l'échec est dû à une régression ou à une mauvaise configuration. Pour trier et examiner automatiquement les alertes des moniteurs Synthetic, [créez un périmètre Autonomous Ops](/bits_ai/bits_autonomous_operations/#create-a-scope) qui surveille ces moniteurs.
 
 ## Bonnes pratiques {#best-practices}
 
-- Incluez toujours une `@notification` par défaut (en dehors de toute condition) pour éviter les messages perdus.
-- Évitez la logique complexe pour les outils d'appel comme PagerDuty, qui nécessitent un routage cohérent pour le rétablissement.
-- Utilisez la logique conditionnelle pour remplacer le texte d'alerte, modifier la priorité ou répartir les notifications entre les équipes.
+- Incluez toujours une valeur par défaut `@notification` (en dehors de toute condition) pour éviter les messages perdus.
+- Évitez les logiques complexes pour les outils d'astreinte comme PagerDuty, qui nécessitent un routage cohérent pour le rétablissement.
+- Utilisez une logique conditionnelle pour remplacer le texte d'alerte, modifier la priorité ou diviser les notifications entre les équipes.
 
 ## Pour aller plus loin {#further-reading}
 

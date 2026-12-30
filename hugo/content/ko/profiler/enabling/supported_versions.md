@@ -4,6 +4,9 @@ further_reading:
 - link: /profiler/enabling
   tag: 설명서
   text: Profiler 활성화하기
+- link: /real_user_monitoring/enrich_rum_data/collect_frontend_profiles/
+  tag: 설명서
+  text: 프론트엔드 프로필 수집
 title: Profiler 기능별 언어 및 라이브러리 버전
 ---
 다음 표는 각 언어 런타임에서 사용할 수 있는 기능을 요약한 것입니다.
@@ -48,6 +51,14 @@ Datadog Profiler를 사용하려면 다음 표에 요약된 최소 버전 이상
 | {{< ci-details title="타임라인 보기" >}}스팬 기간 동안의 시간 기반 패턴과 작업 분포를 보여줍니다. <a href="/profiler/connect_traces_and_profiles/#span-execution-timeline-view">자세히 알아보기</a>{{< /ci-details >}}   | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | |
 | {{< ci-details title="메모리 누수" >}}메모리 누수 조사를 지원하는 가이드 워크플로입니다. <a href="/profiler/guide/solve-memory-leaks/">자세히 알아보기</a>{{< /ci-details >}}   | {{< X >}} | | {{< X >}} | | {{< X >}} | {{< X >}} | | |
 
+## 프론트엔드 및 모바일(RUM) {#frontend-and-mobile-rum}
+
+프론트엔드 및 모바일 애플리케이션에서는 Real User Monitoring(RUM)을 통해 프로파일링을 지원합니다. 지원되는 런타임 및 SDK 버전, 설정 지침, 사용 가능한 기능은 [프론트엔드 프로필 수집][22]을 참조하세요.
+
+- [Chromium 기반 브라우저][23]
+- [iOS][24]
+- [Android][25]
+
 ## 추가 자료 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -73,3 +84,7 @@ Datadog Profiler를 사용하려면 다음 표에 요약된 최소 버전 이상
 [19]: /ko/profiler/connect_traces_and_profiles/#endpoint-profiling
 [20]: /ko/profiler/connect_traces_and_profiles/#span-execution-timeline-view
 [21]: https://go.dev/doc/devel/release
+[22]: /ko/real_user_monitoring/enrich_rum_data/collect_frontend_profiles/
+[23]: /ko/real_user_monitoring/enrich_rum_data/collect_frontend_profiles/?platform=browser
+[24]: /ko/real_user_monitoring/enrich_rum_data/collect_frontend_profiles/?platform=ios
+[25]: /ko/real_user_monitoring/enrich_rum_data/collect_frontend_profiles/?platform=android

@@ -2,52 +2,54 @@
 further_reading:
 - link: /api/latest/synthetics
   tag: API
-  text: API de Synthetics
+  text: Synthetics API
 - link: https://www.datadoghq.com/blog/private-synthetic-monitoring/
   tag: Blog
-  text: Tests de aplicaciones locales con localizaciones privadas de Datadog Synthetic
+  text: Pruebe aplicaciones en instalaciones propias con ubicaciones privadas de Datadog
+    Synthetic
 - link: /synthetics/browser_tests
   tag: Documentación
-  text: Más información sobre los tests de navegador
-title: Gestión de los tests de navegador mediante programación
+  text: Obtenga más información sobre las pruebas de navegador
+title: Administre sus pruebas de navegador mediante programación
 ---
+## Descripción general {#overview}
 
-## Información general
+{{< partial name="synthetics/access-token-enforcement.html" >}}
 
-La monitorización de tu aplicación de extremo a extremo es crucial para comprender la experiencia de los usuarios. La [grabación de tests de Datadog][1] te permite simplificar la configuración para estos complejos flujos de trabajo de tests. Sin embargo, es posible que desees gestionar tus recursos de Synthetics mediante programación y definir tests de navegador con la API o a través de [Terraform][14].
+Monitorear su aplicación de extremo a extremo es crucial para comprender la experiencia de sus usuarios. El [grabador de pruebas de Datadog][1] le permite simplificar la configuración para estos flujos de trabajo de prueba complejos. Sin embargo, es posible que desee administrar sus recursos de Synthetics mediante programación y definir pruebas de navegador con la API o a través de [Terraform][14].
 
-## Gestión de los tests de navegador con la API
+## Administre sus pruebas de navegador con la API {#manage-your-browser-tests-with-the-api}
 
-Datadog recomienda crear primero los tests de navegador en la IU de Datadog y recuperar las configuraciones de los tests con la API.
+Datadog recomienda crear sus pruebas de navegador en la interfaz de usuario de Datadog primero y recuperar las configuraciones de sus pruebas con la API.
 
-1. [Crea un test de navegador][2] y [guarda una grabación][3].
-2. Utiliza el [endpoint Obtener la lista de todos los tests][4] para recuperar la lista de todos los tests de Synthetic Monitoring.
-3. Filtra en `type: browser` y recupera el `public_ids` de los tests de navegador que deseas gestionar con la API.
-4. Utiliza el [endpoint Get a browser test][5] para recuperar los archivos de configuración de cada test de navegador.
+1. [Cree una prueba de navegador][2] y [guarde una grabación][3].
+2. Utilice el [punto de conexión para obtener la lista de todas las pruebas][4] para recuperar la lista de todas las pruebas de Synthetic Monitoring.
+3. Filtre por `type: browser` y recupere el `public_ids` de las pruebas de navegador que desea administrar mediante la API. 
+4. Utilice el [punto de conexión para obtener una prueba de navegador][5] para recuperar los archivos de configuración de cada prueba de navegador.
 
-Puedes almacenar los archivos de configuración de un test de navegador para su uso posterior o utilizarlos para duplicar, actualizar y eliminar tus tests de navegador mediante programación.
+Puede almacenar los archivos de configuración de las pruebas de navegador para su uso posterior o utilizarlos para duplicar, actualizar y eliminar sus pruebas de navegador mediante programación.
 
-## Gestión de tests de navegador con Terraform
+## Administre sus pruebas de navegador con Terraform {#manage-your-browser-tests-with-terraform}
 
-Puedes utilizar el [proveedor de Datadog Terraform][6] para crear y gestionar tests de navegador y recursos de Synthetics asociados mediante programación a través de una configuración de Terraform. También puedes [importar][7] tus recursos existentes en tu configuración de Terraform o referenciar recursos existentes como [fuentes de datos][9] externas.
+Puede utilizar el [proveedor de Terraform de Datadog][6] para crear y administrar pruebas de navegador y recursos de Synthetics asociados mediante programación a través de una configuración de Terraform. También puede [importar][7] sus recursos existentes a su configuración de Terraform o hacer referencia a recursos existentes como [fuentes de datos][9] externas.
 
-### Tests de navegador
+### Pruebas de navegador {#browser-tests}
 
-El [recurso de test de Synthetic][8], con `type` establecido en `browser`, se puede utilizar para crear y gestionar los tests de navegador a través de Terraform.
+El [recurso de prueba Synthetic][8], con `type` establecido en `browser`, se puede utilizar para crear y administrar sus pruebas de navegador a través de Terraform. 
 
-### Localizaciones privadas
+### Ubicaciones privadas {#private-locations}
 
-Si necesitas ejecutar tests de Synthetic desde localizaciones personalizadas o protegidas, puedes utilizar el [recurso de localización privada][10] para crear y gestionar localizaciones privadas desde las que ejecutarás tus tests. Obtén más información en la página [Localizaciones privadas][11].
+Si necesita ejecutar sus pruebas Synthetic desde ubicaciones personalizadas o seguras, puede utilizar el [recurso de ubicación privada][10] para crear y administrar ubicaciones privadas desde las cuales ejecutar sus pruebas. Obtenga más información en la página de [ubicaciones privadas][11].
 
-### Variables globales y locales
+### Variables globales y locales {#global-and-local-variables}
 
-Utiliza el [recurso de variable global de Synthetics][12] para crear y gestionar variables globales de Synthetics, que son variables que pueden compartirse de forma segura entre tests. También puedes crear [variables locales con funciones integradas][15] específicas para cada test al definir el esquema anidado [config_variable][16] con `type = "text"` en tus recursos de test de Synthetic.
+Utilice el [recurso de variable global de Synthetics][12] para crear y administrar variables globales de Synthetics, que pueden compartirse de forma segura entre pruebas. También puede crear [variables locales con funciones integradas][15] específicas para pruebas definiendo el esquema anidado [config_variable][16] con `type = "text"` en sus recursos de pruebas Synthetic.
 
-### Límite de concurrencia
+### Límite de concurrencia {#concurrency-cap}
 
-El [recurso de límite de concurrencia de Synthetics][13] permite limitar el número de tests de Synthetic que se ejecutan en paralelo.
+El [recurso de límite de concurrencia de pruebas Synthetic][13] le permite limitar la cantidad de pruebas Synthetic que se ejecutan en paralelo.
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

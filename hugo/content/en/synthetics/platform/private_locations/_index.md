@@ -67,7 +67,7 @@ If you require FIPS support, use the [FIPS compliant image][26] on Docker hub.
 [103]: https://www.datadoghq.com/legal/eula/
 
 {{% /tab %}}
-{{% tab "Helm" %}}
+{{% tab "Helm chart" %}}
 
 Private locations are Kubernetes deployments that you can install on your Kubernetes cluster with Helm. The [helm chart][101] can run on Linux-based Kubernetes.
 
@@ -325,7 +325,7 @@ For OpenShift, run the private location with the `anyuid` SCC. This is required 
 
 {{< /tab >}}
 
-{{% tab "Helm Chart" %}}
+{{% tab "Helm chart" %}}
 
 The [Datadog Synthetic Monitoring Private Location Helm chart][2] supports two deployment modes:
 
@@ -449,11 +449,11 @@ Create a new Fargate task definition that matches the following. Replace each pa
 }
 ```
 
-**Note**: AWS Fargate does not support the `NET_ADMIN` capability. The private location still blocks reserved IPs for API tests. The block does not protect Chrome and Edge browser tests. To disable the block, set `enableDefaultBlockedIpRanges` to `false`.
+**Note**: AWS Fargate doesn't support the `NET_ADMIN` capability, so the worker can't use `iptables` rules to block [reserved IPs](#blocking-reserved-ips). The worker still blocks reserved IPs for API tests. In worker version 1.76.0 and later, it also blocks them for Chrome and Edge browser tests. Use version 1.77.0 or later, which also blocks loopback addresses for browser tests that use a proxy. Without `iptables`, the worker enforces these blocks itself, without the extra protection of kernel-level rules.
 
 {{< /tab >}}
 
-{{% tab "Fargate with AWS Secret Manager" %}}
+{{% tab "Fargate with AWS Secrets Manager" %}}
 
 Create a secret in AWS secret manager to store all or part of the previously generated private location configuration. Keep in mind that the `publicKey` cannot be kept as it is in the configuration file. For example:
 
@@ -536,7 +536,7 @@ If you didn't save all the configuration in the secret manager, you can still pa
 }
 ```
 
-**Note**: AWS Fargate does not support the `NET_ADMIN` capability. The private location still blocks reserved IPs for API tests. The block does not protect Chrome and Edge browser tests. To disable the block, set `enableDefaultBlockedIpRanges` to `false`.
+**Note**: AWS Fargate doesn't support the `NET_ADMIN` capability, so the worker can't use `iptables` rules to block [reserved IPs](#blocking-reserved-ips). The worker still blocks reserved IPs for API tests. In worker version 1.76.0 and later, it also blocks them for Chrome and Edge browser tests. Use version 1.77.0 or later, which also blocks loopback addresses for browser tests that use a proxy. Without `iptables`, the worker enforces these blocks itself, without the extra protection of kernel-level rules.
 
 [25]: https://docs.aws.amazon.com/AmazonECS/latest/developerguide/specifying-sensitive-data-tutorial.html
 
@@ -769,7 +769,7 @@ readinessProbe:
 
 {{% /tab %}}
 
-{{% tab "Helm Chart" %}}
+{{% tab "Helm chart" %}}
 
 ```yaml
 livenessProbe:
@@ -886,7 +886,7 @@ livenessProbe:
 
 {{% /tab %}}
 
-{{% tab "Helm Chart" %}}
+{{% tab "Helm chart" %}}
 
 ```yaml
 livenessProbe:

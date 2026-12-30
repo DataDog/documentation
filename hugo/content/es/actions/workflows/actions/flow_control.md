@@ -11,8 +11,8 @@ aliases:
 - /es/workflows/logic_actions
 - /es/service_management/workflows/actions_catalog/logic_actions/
 - /es/service_management/workflows/actions/flow_control
-description: Agregue lógica de control a los flujos de trabajo mediante condiciones
-  if, declaraciones switch, bucles, intervalos de espera y acciones de ramificación.
+description: Agregue lógica de control a los flujos de trabajo mediante AI decisions,
+  if conditions, switch statements, loops, sleep intervals y branching actions.
 disable_toc: false
 further_reading:
 - link: /integrations/
@@ -22,7 +22,25 @@ is_beta: false
 title: Lógica de flujo de trabajo
 type: workflows
 ---
-Utilice [Logic actions][1] para agregar lógica de control a su flujo de trabajo. Por ejemplo, puede ramificar desde una condición, realizar una acción de forma iterativa, incluir un intervalo de espera y más.
+{{< site-region region="gov2" >}}
+<div class="alert alert-info">Workflow Automation está en versión preliminar en su sitio de Datadog seleccionado ({{< region-param key=dd_site_name >}}).</div>
+{{< /site-region >}}
+
+Utilice [Logic actions][1] para agregar lógica de control a su flujo de trabajo. Por ejemplo, puede tomar una AI decision, crear una rama a partir de una condición, realizar una acción de forma iterativa, incluir un sleep interval y más.
+
+## Decision {#decision}
+
+La acción {{< ui >}}Decision{{< /ui >}} toma una decisión que una condición fija no puede. Por ejemplo, puede elegir el equipo que maneja una alerta o calificar qué tan grave es un caso de soporte. Evalúa una o más preguntas con respecto al contexto que proporciona en {{< ui >}}State{{< /ui >}} y devuelve una respuesta para cada pregunta. La acción Decision tiene un tiempo de espera de 60 segundos y acepta solicitudes de hasta 1 MiB. Cada organización puede enviar hasta 100 000 tokens de entrada por minuto.
+
+| Tipo de pregunta | Úselo para | Respuesta |
+|---|---|---|
+| `noul` | Responda a una pregunta de sí o no. | `noul`: la probabilidad de que la respuesta sea sí, de 0 a 1 |
+| `choice` | Elija una de varias opciones con nombre. | `choice`: la opción seleccionada, más `probabilities` para cada opción |
+| `score` | Clasifique según niveles ordenados, como una escala de gravedad de baja a crítica. | `score`: la puntuación numérica, más `legend` y `probabilities` para cada nivel |
+
+Utilice las respuestas como entrada para una [If condition](#if-condition) o un [Switch statement](#switch-statement). Cada respuesta está disponible en `Steps.<step_name>.answers.<question_name>`. Por ejemplo, un Switch statement puede enrutar según `{{ Steps.Decision.answers.team.choice }}`.
+
+{{< img src="actions/workflows/actions/flow_control/decision.png" alt="El lienzo del flujo de trabajo con una acción Decision seleccionada y la pestaña de configuración abierta. El campo State contiene el contexto de pasos anteriores, y una pregunta de elección solicita qué límite de memoria aplicar." >}}
 
 ## Condición If {#if-condition}
 

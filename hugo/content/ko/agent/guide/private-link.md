@@ -22,7 +22,7 @@ further_reading:
   text: AWS VPC 피어링을 사용하여 AWS PrivateLink를 통해 Datadog 연결
 - link: https://www.datadoghq.com/blog/datadog-aws-cross-region-privatelink/
   tag: 블로그
-  text: 교차 리전 Datadog 연결을 위해 AWS PrivateLink를 사용하여 비용을 절감하고 보안을 강화합니다.
+  text: 교차 리전 Datadog 연결을 위해 AWS PrivateLink를 사용하여 비용을 절감하고 보안을 강화하기
 title: AWS PrivateLink를 통한 Datadog 연결
 ---
 {{% site-region region="us3,us5,eu,gov,gov2" %}}
@@ -48,7 +48,7 @@ Datadog은 **{{< region-param key="aws_region" >}}**에서 AWS PrivateLink 엔�
 1. {{< ui >}}Create Endpoint{{< /ui >}}를 클릭합니다.
    {{< img src="agent/guide/private-link-vpc.png" alt="VPC 대시보드의 Endpoints 페이지" style="width:90%;" >}}
 1. {{< ui >}}Find service by name{{< /ui >}}을 선택합니다.
-1. AWS PrivateLink를 설정하려는 서비스에 따라 _Service Name_ 텍스트 상자를 입력합니다.
+1. AWS PrivateLink를 설정하려는 서비스에 따라 _Service Name_ 텍스트 상자에 서비스 이름을 입력합니다.
 
     {{< img src="agent/guide/private_link/vpc_service_name.png" alt="VPC 서비스 이름" style="width:70%;" >}}
 
@@ -113,20 +113,20 @@ UK1 DNS 레코드 및 VPC 서비스 엔드포인트의 전체 목록은 [VPC 엔
 1. {{< ui >}}Create Endpoint{{< /ui >}}를 클릭합니다.
    {{< img src="agent/guide/private-link-vpc.png" alt="VPC 대시보드의 Endpoints 페이지" style="width:90%;" >}}
 1. VPC 인터페이스 엔드포인트 설정을 구성합니다.
-   1. 필요에 따라 {{< ui >}}Name tag{{< /ui >}}를 입력합니다.
+   1. 필요시 {{< ui >}}Name tag{{< /ui >}}를 입력합니다.
    1.  {{< ui >}}Type{{< /ui >}}에서 {{< ui >}}PrivateLink Ready partner services{{< /ui >}}를 선택합니다.
 1. 교차 리전 지원을 사용하여 인터페이스 엔드포인트를 검색하고 구성합니다.
    1. {{< ui >}}Service name{{< /ui >}} 아래에서 아래 [표](#privatelink-service-names)에 있는 유효한 PrivateLink 서비스 이름을 입력합니다.
-   1. {{< ui >}}Service region{{< /ui >}} 아래에서 {{< ui >}}Enable Cross Region endpoint{{< /ui >}}를 클릭하고 **{{< region-param key="aws_private_link_cross_region" >}}**에서 AWS PrivateLink 엔드포인트를 제공합니다.
+   1. {{< ui >}}Service region{{< /ui >}} 아래에서 {{< ui >}}Enable Cross Region endpoint{{< /ui >}}를 클릭하고 **{{< region-param key="aws_private_link_cross_region" >}}** 리전을 선택합니다.
    1. {{< ui >}}Verify service{{< /ui >}}를 클릭한 후 _Service name verified_ 알림이 표시될 때까지 기다립니다.
-      **참고:** 위 단계를 완료한 후에도 서비스를 확인할 수 없는 경우 [Datadog 지원팀][1]에 문의하세요.
+      **참고:** 위 단계를 완료한 후에도 서비스를 검증할 수 없는 경우 [Datadog 지원팀][1]에 문의하세요.
 1. {{< ui >}}Network Settings{{< /ui >}} 아래에서 VPC 인터페이스 엔드포인트를 배포할 VPC를 선택합니다.
 1. {{< ui >}}Enable DNS name{{< /ui >}} 옵션이 선택되어 있는지 확인합니다.
 1. {{< ui >}}Subnets{{< /ui >}} 아래에서 인터페이스 엔드포인트에 사용할 하나 이상의 서브넷을 선택합니다.
 1. {{< ui >}}Security Groups{{< /ui >}} 아래에서 VPC 엔드포인트로 트래픽을 전송할 수 있는 대상을 제어할 보안 그룹을 선택합니다.
 
    **참고**: 보안 그룹은 TCP 포트 443에 대한 인바운드 트래픽을 허용해야 합니다.
-1. 필요에 따라 {{< ui >}}Name tag{{< /ui >}}을 입력한 후 {{< ui >}}Create endpoint{{< /ui >}}를 클릭합니다.
+1. 필요시 {{< ui >}}Name tag{{< /ui >}}를 입력한 후 {{< ui >}}Create endpoint{{< /ui >}}를 클릭합니다.
 1. 엔드포인트 상태가 {{< ui >}}Pending{{< /ui >}}에서 {{< ui >}}Available{{< /ui >}}로 변경될 때까지 몇 분 정도 기다립니다. 최대 10분이 소요될 수 있습니다. 예상보다 오래 걸리는 경우 [Datadog 지원팀][1]에 문의하세요.
 
 엔드포인트 상태가 {{< ui >}}Available{{< /ui >}}로 변경되면 이 엔드포인트를 사용하여 교차 리전 AWS PrivateLink 엔드포인트를 통해 Datadog으로 텔레메트리 데이터를 전송할 수 있습니다.
@@ -159,7 +159,7 @@ UK1 DNS 레코드 및 VPC 서비스 엔드포인트의 전체 목록은 [VPC 엔
 {{< img src="agent/guide/private_link/create_vpc_endpoint.png" alt="VPC 엔드포인트 생성" style="width:80%;" >}}
 
 2. {{< ui >}}Find service by name{{< /ui >}}을 선택합니다.
-3. AWS PrivateLink를 구성하려는 서비스에 따라 _Service Name_ 텍스트 상자를 입력합니다.
+3. AWS PrivateLink를 구성하려는 서비스에 따라 _Service Name_ 텍스트 상자에 서비스 이름을 입력합니다.
 
 {{< img src="agent/guide/private_link/vpc_service_name.png" alt="VPC 서비스 이름" style="width:90%;" >}}
 
@@ -197,7 +197,7 @@ UK1 DNS 레코드 및 VPC 서비스 엔드포인트의 전체 목록은 [VPC 엔
 
 ### Amazon Route53 {#amazon-route53}
 
-1. AWS PrivateLink 엔드포인트를 생성한 각 서비스에 대해 [Route53 프라이빗 호스팅 영역][3]을 생성합니다. 프라이빗 호스팅 영역을 {{< region-param key="aws_region" code="true" >}}.
+1. AWS PrivateLink 엔드포인트를 생성한 각 서비스에 대해 [Route53 프라이빗 호스팅 영역][3]을 생성합니다. 프라이빗 호스팅 영역을 {{< region-param key="aws_region" code="true" >}}리전의 VPC에 연결합니다.
 
 {{< img src="agent/guide/private_link/create-a-route53-private-hosted-zone.png" alt="Route53 프라이빗 호스팅 영역 생성" style="width:80%;" >}}
 
@@ -235,7 +235,7 @@ UK1 DNS 레코드 및 VPC 서비스 엔드포인트의 전체 목록은 [VPC 엔
 
 2. 새 Route53 프라이빗 호스팅 영역마다 동일한 이름의 A 레코드를 생성합니다. {{< ui >}}Alias{{< /ui >}} 옵션을 활성화한 후 {{< ui >}}Route traffic to{{< /ui >}}에서 {{< ui >}}Alias to VPC endpoint{{< /ui >}}, **{{< region-param key="aws_region" >}}**를 선택하고 DNS 이름에 연결된 VPC 엔드포인트의 DNS 이름을 입력합니다.**참고**:
       - DNS 이름을 검색하려면 [엔드포인트 서비스 프라이빗 DNS 이름 구성 보기 설명서][4]를 참조하세요.
-      - Agent는 예를 들어 <code>[version]-app.agent.{{< region-param key="dd_site" >}}</code> 과 같은 버전 지정 엔드포인트로 텔레메트리를 전송하며, 이는 CNAME 별칭을 통해 <code>metrics.agent.{{< region-param key="dd_site" >}}</code> 으로 확인됩니다. 따라서 프라이빗 호스팅 영역은 다음 대상에 대해서만 설정하면 됩니다. <code>metrics.agent.{{< region-param key="dd_site" >}}</code>.
+      - Agent는 예를 들어 <code>[version]-app.agent.{{< region-param key="dd_site" >}}</code> 과 같은 버전 지정 엔드포인트로 텔레메트리를 전송하며, 이는 CNAME 별칭을 통해 <code>metrics.agent.{{< region-param key="dd_site" >}}</code> 으로 확인됩니다. 따라서 프라이빗 호스팅 영역을 설정해야 하는 유일한 대상은 <code>metrics.agent.{{< region-param key="dd_site" >}}</code>입니다.
 
 {{< img src="agent/guide/private_link/create-an-a-record.png" alt="A 레코드 생성" style="width:90%;" >}}
 
@@ -259,7 +259,7 @@ DNS 이름은 {{< region-param key="aws_region" code="true" >}}의 VPC CIDR 블�
 
 DNS가 공용 IP 주소로 확인되는 경우 Route53 영역이 다른 리전의 VPC와 **연결되지 않았거나** A 레코드가 존재하지 않는 것입니다.
 
-DNS는 올바르게 확인되지만 `port 443` 연결이 실패하는 경우 VPC 피어링 또는 라우팅이 잘못 구성되었거나 포트 443이 {{< region-param key="aws_region" code="true" >}}.
+DNS는 올바르게 확인되지만 `port 443` 연결이 실패하는 경우 VPC 피어링 또는 라우팅이 잘못 구성되었거나 {{< region-param key="aws_region" code="true" >}}리전의 VPC CIDR 블록으로 향하는 포트 443 아웃바운드 트래픽이 허용되지 않았을 수 있습니다.
 
 프라이빗 호스팅 영역(PHZ)이 연결된 VPC에서는 몇 가지 설정을 활성화해야 합니다. 특히 PHZ와 연결된 VPC에서 `enableDnsHostnames` 및 `enableDnsSupport`를 활성화해야 합니다. 자세한 내용은 [Amazon VPC 설정][6]을 참조하세요.
 
@@ -356,6 +356,7 @@ US1은 PrivateLink에 2단계 DNS 아키텍처를 사용합니다. 모든 고객
 | `iam-rum-intake.datadoghq.com` | `gray.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0a3b2d86676122d8d` |
 | `rum-http-intake.logs.datadoghq.com` | `gray.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0a3b2d86676122d8d` |
 | `rum.browser-intake-datadoghq.com` | `gray.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0a3b2d86676122d8d` |
+| `cireport-intake.datadoghq.com` | `khaki.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0e90293b1d7e07493` |
 | `data-obs-intake.datadoghq.com` | `lime.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0ee865cd1c0a7ba32` |
 | `trace.agent.datadoghq.com` | `lime.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0ee865cd1c0a7ba32` |
 | `orchestrator.datadoghq.com` | `linen.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0fdf3a096bf56cc3c` |
@@ -368,6 +369,11 @@ US1은 PrivateLink에 2단계 DNS 아키텍처를 사용합니다. 모든 고객
 | `quota.browser-intake-datadoghq.com` | `orchid.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-07895350fd0109264` |
 | `synthetics.datadoghq.com` | `orchid.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-07895350fd0109264` |
 | `sourcemap-intake.datadoghq.com` | `plum.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-064ac68ae9d8cd604` |
+| `runtime-security-http-intake.logs.datadoghq.com` | `red.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0578c90bbd36f1258` |
+| `cspm-intake.datadoghq.com` | `snow.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0846d60dc799572f5` |
+| `aws-kinesis-http-intake.logs.datadoghq.com` | `tan.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-03803a9b8cd428b32` |
+| `eventbridge-intake.logs.datadoghq.com` | `tan.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-03803a9b8cd428b32` |
+| `awsmetrics-intake.datadoghq.com` | `teal.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0dcc91a63c64b565e` |
 | `config.datadoghq.com` | `violet.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-07e4b660e69dd78e3` |
 | `dbm-metrics-intake.datadoghq.com` | `white.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0453781fcd06eb283` |
 | `dbquery-intake.datadoghq.com` | `white.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0453781fcd06eb283` |
@@ -450,7 +456,7 @@ AP2는 PrivateLink에 2단계 DNS 아키텍처를 사용합니다. 모든 고객
 
 AP1은 PrivateLink에 2단계 DNS 아키텍처를 사용합니다. 모든 고객 대면 DNS 레코드는 전용 `color.intake.ap1.datadoghq.com` VPC 엔드포인트 주소에 매핑됩니다. 특정 앵커 주소에 대해 VPC 엔드포인트를 설정하면 해당 주소에 매핑되는 모든 고객 대면 레코드를 포괄합니다.
 
-다음 표에서 사용 중인 Datadog 기능에 대해 설정할 VPC 엔드포인트를 확인하세요. 보다 구체적인 DNS 레코드는 와일드카드보다 우선적으로 적용됩니다. 예를 들어 `trace.agent.ap1.datadoghq.com`는 `lime.intake.ap1.datadoghq.com`으로 확인되지만 `*.agent.ap1.datadoghq.com`은 `beige.intake.ap1.datadoghq.com`을 가리킵니다.
+다음 표에서 사용 중인 Datadog 기능에 대해 설정할 VPC 엔드포인트를 확인하세요. 보다 구체적인 DNS 레코드는 와일드카드보다 우선적으로 적용됩니다. 예를 들어 `trace.agent.ap1.datadoghq.com`은 `lime.intake.ap1.datadoghq.com`으로 확인되지만 `*.agent.ap1.datadoghq.com`은 `beige.intake.ap1.datadoghq.com`을 가리킵니다.
 
 | 이름 | 앵커 | VPC 엔드포인트 서비스 ID |
 |---|---|---|
@@ -517,7 +523,7 @@ AP1은 PrivateLink에 2단계 DNS 아키텍처를 사용합니다. 모든 고객
 
 UK1은 PrivateLink에 2단계 DNS 아키텍처를 사용합니다. 모든 고객 대면 DNS 레코드는 전용 `color.intake.uk1.datadoghq.com` VPC 엔드포인트 주소에 매핑됩니다. 특정 앵커 주소에 대해 VPC 엔드포인트를 설정하면 해당 주소에 매핑되는 모든 고객 대면 레코드를 포괄합니다.
 
-다음 표에서 사용 중인 Datadog 기능에 대해 설정할 VPC 엔드포인트를 확인하세요. 보다 구체적인 DNS 레코드는 와일드카드보다 우선적으로 적용됩니다. 예를 들어, `trace.agent.uk1.datadoghq.com`는 `lime.intake.uk1.datadoghq.com`로 해석되지만, `*.agent.uk1.datadoghq.com`은 `beige.intake.uk1.datadoghq.com`을 가리킵니다.
+다음 표에서 사용 중인 Datadog 기능에 대해 설정할 VPC 엔드포인트를 확인하세요. 보다 구체적인 DNS 레코드는 와일드카드보다 우선적으로 적용됩니다. 예를 들어, `trace.agent.uk1.datadoghq.com`은 `lime.intake.uk1.datadoghq.com`으로 확인되지만, `*.agent.uk1.datadoghq.com`은 `beige.intake.uk1.datadoghq.com`을 가리킵니다.
 
 | 이름 | 앵커 | VPC 엔드포인트 서비스 ID |
 |---|---|---|
@@ -583,9 +589,9 @@ UK1은 PrivateLink에 2단계 DNS 아키텍처를 사용합니다. 모든 고객
 
 {{% site-region region="us,ap1,ap2,uk1" %}}
 
-## PrivateLink를 통해 데이터가 전송되는지 확인 {#verify-that-data-is-being-sent-using-privatelink}
+## PrivateLink를 통해 데이터가 전송되는지 검증 {#verify-that-data-is-being-sent-using-privatelink}
 
-PrivateLink를 설정한 후 데이터가 PrivateLink를 사용하여 전송되는지 확인하려면 해당 VPC에 있는 머신에서 `dig` 명령을 실행합니다. 예를 들어 엔드포인트 `http-intake.logs.datadoghq.com`에 대해 PrivateLink를 구성한 경우 다음 명령을 실행합니다.
+PrivateLink를 설정한 후 데이터가 PrivateLink를 사용하여 전송되는지 검증하려면 해당 VPC에 있는 머신에서 `dig` 명령을 실행합니다. 예를 들어 엔드포인트 `http-intake.logs.datadoghq.com`에 대해 PrivateLink를 구성한 경우 다음 명령을 실행합니다.
 
 ```
 dig http-intake.logs.datadoghq.com

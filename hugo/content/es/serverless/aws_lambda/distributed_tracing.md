@@ -7,38 +7,40 @@ aliases:
 - /es/serverless/distributed_tracing/serverless_trace_propagation
 - /es/serverless/distributed_tracing
 further_reading:
+- link: https://learn.datadoghq.com/courses/visibility-aws-lambda
+  tag: Centro de aprendizaje
+  text: Configurar AWS Lambda para Serverless Monitoring con Datadog
 - link: /tracing/
   tag: Documentación
-  text: Explorar Datadog APM
+  text: Explore Datadog APM
 - link: /tracing/trace_search_and_analytics/#live-search-for-15-minutes
   tag: Documentación
-  text: Búsqueda en vivo
+  text: Live Search
 - link: https://www.datadoghq.com/blog/aws-lambda-tracing-go-java-functions/
   tag: Blog
-  text: Trazado distribuido en tiempo real para funciones Lambda de Go y Java
+  text: Rastreo distribuido en tiempo real para funciones Lambda de Go y Java
 - link: https://www.datadoghq.com/blog/datadog-serverless-view/
   tag: Blog
-  text: Monitoree su pila Serverless en la visualización Serverless
+  text: Supervise su pila sin servidor en la vista Serverless
 - link: https://www.datadoghq.com/blog/monitor-aws-fully-managed-services-datadog-serverless-monitoring/
   tag: Blog
-  text: Serverless Monitoring de Datadog para servicios completamente administrados
-    de AWS
+  text: Datadog Serverless Monitoring para servicios totalmente administrados de AWS
 - link: https://www.datadoghq.com/blog/dotnet-lambda-functions-distributed-tracing/
   tag: Blog
-  text: Trazado distribuido en tiempo real para funciones Lambda de .NET
-title: Trazado distribuido con aplicaciones Serverless de AWS Lambda
+  text: Rastreo distribuido en tiempo real para funciones Lambda de .NET
+title: Rastreo distribuido con aplicaciones Serverless de AWS Lambda
 ---
-{{< img src="tracing/serverless_functions/ServerlessDistributedTrace.png" alt="Trace funciones Serverless" style="width:100%;">}}
+{{< img src="tracing/serverless_functions/ServerlessDistributedTrace.png" alt="Rastrear funciones Serverless" style="width:100%;">}}
 
-Al conectar sus trazas Serverless con métricas, Datadog proporciona una imagen rica en contexto del rendimiento de su aplicación, permitiéndole resolver de forma más efectiva los problemas de rendimiento dada la naturaleza distribuida de las aplicaciones Serverless.
+Al conectar sus rastreos sin servidor con métricas, Datadog proporciona una imagen rica en contexto del rendimiento de su aplicación, lo que le permite solucionar mejor los problemas de rendimiento dada la naturaleza distribuida de las aplicaciones sin servidor.
 
-Los SDK de Datadog para Python, Node.js, Ruby, Go, Java y .NET soportan trazado distribuido para AWS Lambda.
+Los SDK de Datadog para Python, Node.js, Ruby, Go, Java y .NET admiten el rastreo distribuido para AWS Lambda.
 
-## Envíe trazas desde su aplicación Serverless {#send-traces-from-your-serverless-application}
+## Envíe rastreos desde su aplicación sin servidor {#send-traces-from-your-serverless-application}
 
-{{< img src="serverless/serverless_tracing_installation_instructions.png" alt="Diagrama de arquitectura para la traza de AWS Lambda con Datadog" >}}
+{{< img src="serverless/serverless_tracing_installation_instructions.png" alt="Diagrama de arquitectura para el rastreo de AWS Lambda con Datadog" >}}
 
-Los SDK de Datadog para Python, Node.js, Ruby, Go, Java y .NET soportan trazado distribuido para AWS Lambda. Puede instalar el SDK siguiendo las [instrucciones de instalación][5].
+Los SDK de Datadog para Python, Node.js, Ruby, Go, Java y .NET admiten el rastreo distribuido para AWS Lambda. Puede instalar el SDK siguiendo las [instrucciones de instalación][5].
 
 ### Recomendaciones de tiempo de ejecución {#runtime-recommendations}
 
@@ -53,13 +55,13 @@ Los SDK de Datadog para Python, Node.js, Ruby, Go, Java y .NET soportan trazado 
 
 #### Python y Node.js {#python-and-nodejs}
 
-La biblioteca y SDKs de Datadog Lambda para Python y Node.js soportan:
-- Correlación automática de registros y trazas de Lambda con ID de traza e inyección de etiquetas.
-- Instalación sin cambios en el código utilizando Serverless Framework, AWS SAM e integraciones de AWS CDK.
-- Trazado de solicitudes HTTP que invocan funciones Lambda o contenedores descendentes.
-- Trazado de invocaciones consecutivas de Lambda realizadas a través del SDK de AWS.
-- Trazado de inicio en frío
-- Trazado de invocaciones asíncronas de Lambda a través de Servicios Administrados de AWS
+La Datadog Lambda Library y los SDK para Python y Node.js admiten:
+- Correlación automática de registros y rastreos de Lambda con inyección de ID de traza y etiquetas.
+- Instalación sin cambios en el código mediante integraciones de Serverless Framework, AWS SAM y AWS CDK.
+- Rastreo de solicitudes HTTP que invocan funciones Lambda o contenedores descendentes.
+- Rastreo de invocaciones Lambda consecutivas realizadas a través del SDK de AWS.
+- Rastreo de inicios en frío
+- Rastreo de invocaciones Lambda asíncronas a través de servicios administrados de AWS
   - API Gateway
   - SQS
   - SNS
@@ -69,78 +71,78 @@ La biblioteca y SDKs de Datadog Lambda para Python y Node.js soportan:
   - DynamoDB
   - S3
   - Step Functions
-- Trazado de docenas de bibliotecas adicionales listas para usar [Python][3] y [Node.js][4].
+- Rastreo de docenas de bibliotecas adicionales de [Python][3] y [Node.js][4] listas para usar.
 
-Para aplicaciones Serverless en Python y Node.js, Datadog recomienda que [instale los SDKs de Datadog][5].
+Para aplicaciones sin servidor de Python y Node.js, Datadog recomienda [instalar los SDK de Datadog][5].
 
-*¿Busca trazar recursos Serverless que no están listados arriba? [Abra una solicitud de función][7].*
+*¿Busca rastrear recursos sin servidor que no aparecen en la lista anterior? [Abra una solicitud de funcionalidad][7].*
 
 #### Ruby {#ruby}
 
-La Biblioteca Lambda de Datadog y los SDKs para Ruby soportan:
-- Correlación automática de logs y trazas de Lambda con ID de traza e inyección de etiquetas.
-- Trazado de solicitudes HTTP que invocan funciones Lambda o contenedores descendentes.
-- Trazado de docenas de bibliotecas adicionales de [Ruby][8] listas para usar.
+La Datadog Lambda Library y los SDK para Ruby admiten:
+- Correlación automática de registros y rastreos de Lambda con inyección de ID de traza y etiquetas.
+- Rastreo de solicitudes HTTP que invocan funciones Lambda o contenedores descendentes.
+- Rastreo de docenas de bibliotecas [Ruby][8] adicionales listas para usar.
 
-Puede trazar sus funciones Serverless en Datadog con [los SDK de Datadog][5].
+Puede rastrear sus funciones sin servidor en Datadog con los [SDK de Datadog][5].
 
-*¿Busca trazar recursos Serverless que no están listados arriba? [Abra una solicitud de función][7].*
+*¿Busca rastrear recursos sin servidor que no aparecen en la lista anterior? [Abra una solicitud de funcionalidad][7].*
 
 #### Go {#go}
 
-La Biblioteca Lambda de Datadog y los SDKs para Go soportan:
-- Correlación manual de registros y trazas de Lambda con ID de traza e inyección de etiquetas.
-- Trazado de solicitudes HTTP que invocan funciones Lambda o contenedores descendentes.
-- Trazado de docenas de bibliotecas adicionales de [Go][9] listas para usar.
+La Datadog Lambda Library y los SDK para Go admiten:
+- Correlación manual de registros y trazas de Lambda con inyección de ID de traza y etiquetas.
+- Rastreo de solicitudes HTTP que invocan funciones Lambda o contenedores descendentes.
+- Rastreo de docenas de bibliotecas [Go][9] adicionales listas para usar.
 
-Para aplicaciones Serverless en Go, Datadog recomienda instalar [los SDK de Datadog][5].
+Para aplicaciones sin servidor en Go, Datadog recomienda instalar los [SDK de Datadog][5].
 
-*¿Busca trazar recursos Serverless que no están listados arriba? [Abra una solicitud de función][7].*
+*¿Busca rastrear recursos sin servidor que no aparecen en la lista anterior? [Abra una solicitud de funcionalidad][7].*
 
 #### Java {#java}
 
-La Biblioteca Lambda de Datadog y los SDKs para Java soportan:
-- Correlación de los registros y trazas de Lambda con el ID de traza y la inyección de etiquetas. Consulte [Conectando registros y trazas de Java][10] para más detalles.
-- Trazado de solicitudes HTTP que invocan funciones Lambda o contenedores descendentes.
-- Trazado de docenas de bibliotecas adicionales de [Java][11] listas para usar.
+La Datadog Lambda Library y los SDK para Java admiten:
+- Correlación de registros y trazas de Lambda con inyección de ID de traza y etiquetas. Consulte [Conexión de registros y trazas de Java][10] para obtener más detalles.
+- Rastreo de solicitudes HTTP que invocan funciones Lambda o contenedores descendentes.
+- Rastreo de docenas de bibliotecas [Java][11] adicionales listas para usar.
 
-Para aplicaciones Serverless en Java, Datadog recomienda [instalar los SDK de Datadog][5].
+Para aplicaciones sin servidor en Java, Datadog recomienda [instalar los SDK de Datadog][5].
 
-*¿Tiene comentarios sobre los SDK de Datadog para funciones Lambda en Java? Asegúrese de revisar las discusiones que se están llevando a cabo en el canal [#serverless][12] de la [comunidad de Datadog en Slack][13].*
+*¿Tiene comentarios sobre los SDK de Datadog para funciones Lambda en Java? Asegúrese de consultar las discusiones que tienen lugar en el canal [#serverless][12] en la [comunidad de Slack de Datadog][13].*
 
 #### .NET {#net}
 
-El SDK para .NET soporta:
-- Trazado de solicitudes HTTP que invocan funciones Lambda o contenedores descendentes.
-- Trazado de docenas de bibliotecas adicionales de [.NET][14] listas para usar.
+El SDK para .NET admite:
+- Rastreo de solicitudes HTTP que invocan funciones Lambda o contenedores descendentes.
+- Rastreo de docenas de bibliotecas [.NET][14] adicionales listas para usar.
 
 Para aplicaciones sin servidor en .NET, Datadog recomienda [instalar los SDK de Datadog][5].
 
-Aprenda más sobre [el trazado a través de aplicaciones Serverless en .NET Azure][15].
+Obtenga más información sobre el [rastreo de aplicaciones sin servidor de Azure en .NET][15].
 
-## Auto-enlazado de tramos {#span-auto-linking}
-{{< img src="serverless/lambda/tracing/autolink.png" alt="En Datadog, una traza de DynamoDB. En la parte superior, un mensaje dice 'Esta traza está vinculada a otras trazas'. La pestaña Span Links está abierta y muestra un enlace clicable a otra traza de DynamoDB." style="width:100%;" >}}
+## Vinculación automática de tramos {#span-auto-linking}
+{{< img src="serverless/lambda/tracing/autolink.png" alt="En Datadog, una traza de DynamoDB. En la parte superior, un mensaje dice \"Esta traza está vinculada a otras trazas\". La pestaña Span Links está abierta y muestra un enlace en el que se puede hacer clic hacia otra traza de DynamoDB." style="width:100%;" >}}
 
-Datadog detecta automáticamente los tramos vinculados cuando los segmentos de sus solicitudes asíncronas no pueden propagar el contexto de la traza. Por ejemplo, esto puede ocurrir cuando una solicitud activa un [Evento de Cambio de S3][28] o [Flujos de DynamoDB][29]. Puede ver que los tramos auto-enlazados aparecen en la pestaña [Enlaces de Tramos][30]. Estos aparecen como **Hacia Atrás** o **Hacia Adelante**.
+Datadog detecta automáticamente los tramos vinculados cuando los segmentos de sus solicitudes asíncronas no pueden propagar el contexto de la traza. Por ejemplo, esto puede ocurrir cuando una solicitud activa [Eventos de cambio de S3][28] o [DynamoDB Streams][29]. Puede ver los tramos vinculados automáticamente en la [pestaña {{< ui >}}Span Links{{< /ui >}}][30]. Estos aparecen como {{< ui >}}Backward{{< /ui >}} o {{< ui >}}Forward{{< /ui >}}.
 
-_Hacia Atrás_: El tramo enlazado fue causado por la traza que está visualizando.
+_Backward_: El tramo vinculado fue causado por la traza que está viendo.
 
-_Hacia Adelante_: El tramo enlazado causó la traza que está visualizando.
+_Forward_: El tramo vinculado causó la traza que está viendo.
 
 
-<div class="alert alert-info">Los filtros de muestreo y <a href="/tracing/trace_pipeline/trace_retention/">retención de trazas</a> pueden interferir con el auto-enlazado. Para mejorar sus posibilidades de ver tramos auto-enlazados, aumente su tasa de muestreo o ajuste sus filtros de retención de trazas.</div>
+<div class="alert alert-info">El muestreo y los <a href="/tracing/trace_pipeline/trace_retention/">filtros de retención de trazas</a> pueden interferir con la vinculación automática de tramos. Para mejorar sus posibilidades de ver tramos vinculados automáticamente, aumente su tasa de muestreo o ajuste sus filtros de retención.</div>
 
-### Tecnologías soportadas {#supported-technologies}
+### Tecnologías compatibles {#supported-technologies}
 
-El auto-enlazado de tramos está disponible para:
-- Funciones de Python AWS Lambda instrumentadas con [`datadog-lambda-python`][33] capa v101+
-- Aplicaciones de Python instrumentadas con [`dd-trace-py`][31] v2.16+
-- Funciones de Node.js AWS Lambda instrumentadas con [`datadog-lambda-js`][34] capa 118+
-- Aplicaciones de Node.js instrumentadas con [`dd-trace-js`][32] v4.53.0+ o v5.29.0+
+La vinculación automática de tramos está disponible para:
+- Funciones de AWS Lambda en Python instrumentadas con la capa [`datadog-lambda-python`][33] v101+
+- Aplicaciones en Python instrumentadas con [`dd-trace-py`][31] v2.16+
+- Funciones de AWS Lambda en Node.js instrumentadas con la capa [`datadog-lambda-js`][34] 118+
+- Aplicaciones en Node.js instrumentadas con [`dd-trace-js`][32] v4.53.0+ o v5.29.0+
 
-### Auto-enlazado de DynamoDB Change Stream {#dynamodb-change-stream-auto-linking}
+### Vinculación automática de tramos de DynamoDB Change Stream {#dynamodb-change-stream-auto-linking}
 
-Para [DynamoDB Change Streams][29], el auto-enlazado de tramos soporta las siguientes operaciones:
+Para [DynamoDB Change Streams][29], la vinculación automática de tramos admite las siguientes operaciones:
 
 - `PutItem`
 - `UpdateItem`
@@ -148,11 +150,11 @@ Para [DynamoDB Change Streams][29], el auto-enlazado de tramos soporta las sigui
 - `BatchWriteItem`
 - `TransactWriteItems`
 
-<div class="alert alert-info">El <code>PutItem</code> la operación requiere configuración adicional. Para más información, consulte <a href="/serverless/aws_lambda/installation/python/#span-auto-linking">Instrumentando Aplicaciones Serverless en Python</a> o <a href="/serverless/aws_lambda/installation/nodejs/#span-auto-linking">Instrumentando Aplicaciones Serverless en Node.js</a>.</div>
+<div class="alert alert-info">El <code>PutItem</code> la operación requiere configuración adicional. Para obtener más información, consulte <a href="/serverless/aws_lambda/installation/python/#span-auto-linking">Instrumentación de aplicaciones Serverless de Python</a> o <a href="/serverless/aws_lambda/installation/nodejs/#span-auto-linking">Instrumentación de aplicaciones Serverless de Node.js</a>.</div>
 
-### Auto-enlazado de Notificaciones de Cambio en S3 {#s3-change-notification-auto-linking}
+### Vinculación automática de tramos para S3 Change Notifications {#s3-change-notification-auto-linking}
 
-Para [Notificaciones de Cambio en S3][28], el auto-enlazado de tramos soporta las siguientes operaciones:
+Para [S3 Change Notifications][28], la vinculación automática de tramos admite las siguientes operaciones:
 
 - `PutObject`
 - `CompleteMultipartUpload`
@@ -161,78 +163,80 @@ Para [Notificaciones de Cambio en S3][28], el auto-enlazado de tramos soporta la
 
 ## Entornos híbridos {#hybrid-environments}
 
-Para visibilidad de extremo a extremo a través de funciones Lambda, hosts, contenedores y servicios administrados, instale los SDKs de Datadog (`dd-trace`) tanto en sus funciones Lambda como en sus hosts. Sus trazas mostrarán entonces una imagen completa de las solicitudes que cruzan los límites de infraestructura.
+Para obtener visibilidad de extremo a extremo en funciones Lambda, servidores, contenedores y servicios administrados, instale los SDK de Datadog (`dd-trace`) tanto en sus funciones Lambda como en sus servidores. Sus trazas mostrarán entonces una imagen completa de las solicitudes que cruzan los límites de la infraestructura.
 
-En Lambda, instale `dd-trace` con la [Extensión de Lambda de Datadog][35], que ejecuta el Agente de Datadog dentro del entorno de ejecución de Lambda y envía trazas directamente a Datadog con un mínimo de sobrecarga. La Extensión de Lambda es el método de instalación recomendado para nuevas y existentes aplicaciones Serverless.
+En Lambda, instale `dd-trace` con la [Datadog Lambda Extension][35], que ejecuta el Datadog Agent dentro del entorno de ejecución de Lambda y envía las trazas directamente a Datadog con una sobrecarga mínima. La Lambda Extension es el método de instalación recomendado para aplicaciones sin servidor nuevas y existentes.
 
-Consulte la [documentación de APM de Datadog][16] para la configuración de trazado en entornos basados en contenedores y hosts.
+Consulte la [documentación de Datadog APM][16] para la configuración de trazas en entornos basados en contenedores y servidores.
 
-## Perfilando sus Funciones Lambda {#profiling-your-lambda-functions}
+## Perfilado de sus funciones Lambda {#profiling-your-lambda-functions}
 
-El [Continuous Profiler][27] de Datadog está disponible en versión preliminar para Python en la versión 4.62.0 y las versiones de capa 62 y superiores. Esta función opcional se habilita configurando la variable de entorno `DD_PROFILING_ENABLED` a `true`.
+El [Continuous Profiler][27] de Datadog está disponible en vista previa para Python en la versión 4.62.0 y la versión 62 y superiores de la capa. Esta función opcional se habilita configurando la variable de entorno `DD_PROFILING_ENABLED` en `true`.
 
-El Continuous Profiler funciona creando un hilo que se despierta periódicamente y toma una instantánea de la CPU y el heap de todo el código Python en ejecución. Esto puede incluir el propio Continuous Profiler. Si desea que el Continuous Profiler se ignore a sí mismo, configure `DD_PROFILING_IGNORE_PROFILER` a `true`.
+Continuous Profiler funciona generando un hilo que se activa periódicamente y toma una instantánea de la CPU y la memoria heap de todo el código de Python en ejecución. Esto puede incluir al propio generador de perfiles. Si desea que el generador de perfiles se ignore a sí mismo, configure `DD_PROFILING_IGNORE_PROFILER` en `true`.
 
-## Fusión de Trazas {#trace-merging}
+## Combinación de trazas {#trace-merging}
 
 ### Casos de uso {#use-cases}
 
-Datadog recomienda usar solo la biblioteca de traza de Datadog APM (`dd-trace`), pero en algunas situaciones avanzadas, los usuarios pueden combinar Datadog tracing y AWS X-Ray utilizando la fusión de trazas. La fusión de trazas está disponible para funciones de AWS Lambda en Node.js y Python. Si no está seguro de qué SDK usar, lea sobre [elegir su SDK][17].
+Datadog recomienda utilizar únicamente la biblioteca de trazas de Datadog APM (`dd-trace`), pero en algunas situaciones avanzadas, los usuarios pueden combinar el trazado de Datadog y AWS X-Ray mediante la combinación de trazas. La combinación de trazas está disponible para funciones AWS Lambda de Node.js y Python. Si no está seguro de qué SDK utilizar, lea sobre [cómo elegir su SDK][17].
 
-<div class="alert alert-info">El trazado de AWS Step Functions es compatible de forma nativa con Datadog y ya no requiere X-Ray. Vea <a href="/serverless/step_functions/">Serverless Monitoring para AWS Step Functions</a> y <a href="/serverless/step_functions/merge-step-functions-lambda/">Merge Step Functions and Lambda Traces</a>.</div>
+<div class="alert alert-info">El trazado de AWS Step Functions es compatible de forma nativa con Datadog y ya no requiere X-Ray. Consulte <a href="/serverless/step_functions/">Serverless Monitoring para AWS Step Functions</a> y <a href="/serverless/step_functions/merge-step-functions-lambda/">Combinar trazas de Step Functions y Lambda</a>.</div>
 
-Hay dos razones principales para instrumentar tanto `dd-trace` como las bibliotecas de traza de AWS X-Ray:
-- En un entorno serverless de AWS, ya está trazando sus funciones Lambda con `dd-trace`, necesita la traza activa de AWS X-Ray para un servicio administrado por AWS que Datadog APM aún no instrumenta (como AppSync), y desea visualizar los `dd-trace` y los tramos de AWS X-Ray en una sola traza.
-- En un entorno híbrido con funciones Lambda y servidores, `dd-trace` instrumenta sus servidores, AWS X-Ray instrumenta sus funciones Lambda, y desea visualizar trazas conectadas para transacciones a través de funciones Lambda y servidores.
+Existen dos razones principales para instrumentar tanto `dd-trace` como las bibliotecas de trazado de AWS X-Ray:
+- En un entorno serverless de AWS, usted ya está rastreando sus funciones Lambda con `dd-trace`, requiere el trazado activo de AWS X-Ray para un servicio gestionado de AWS que Datadog APM aún no instrumenta (como AppSync), y desea visualizar los tramos de `dd-trace` y AWS X-Ray en una sola traza.
+- En un entorno híbrido con funciones Lambda y servidores, `dd-trace` instrumenta sus servidores, AWS X-Ray instrumenta sus funciones Lambda, y usted desea visualizar trazas conectadas para transacciones entre funciones Lambda y servidores.
 
-**Nota:** Esto puede resultar en facturas de uso más altas. Los tramos de X-Ray continúan disponibles en sus trazas fusionadas después de 2-5 minutos. En muchos casos, Datadog recomienda usar un solo SDK. Aprenda más sobre [elegir su SDK][17].
+**Nota:** Esto puede resultar en facturas más elevadas por consumo. Los tramos de X-Ray siguen estando disponibles en sus trazas combinadas después de entre 2 y 5 minutos. En muchos casos, Datadog recomienda utilizar un solo SDK. Obtenga más información sobre [cómo elegir su SDK][17].
 
-Puede encontrar instrucciones de configuración para cada uno de los casos de uso anteriores a continuación:
+A continuación, puede encontrar las instrucciones de configuración para cada uno de los casos de uso anteriores:
 
-- [Fusión de trazas en un entorno orientado a serverless](#trace-merging-in-an-AWS-serverless-environment)
-- [Fusión de trazas entre AWS Lambda y servidores](#tracing-across-aws-lambda-and-hosts)
+- [Combinación de trazas en un entorno centrado en serverless](#trace-merging-in-an-AWS-serverless-environment)
+- [Combinación de trazas entre AWS Lambda y servidores](#tracing-across-aws-lambda-and-hosts)
 
-### Fusión de trazas en un entorno serverless de AWS {#trace-merging-in-an-aws-serverless-environment}
+### Combinación de trazas en un entorno serverless de AWS {#trace-merging-in-an-aws-serverless-environment}
 
-AWS X-Ray proporciona tanto un servicio backend de AWS (AWS X-Ray active tracing) como un conjunto de bibliotecas de cliente. [Habilitar solo el servicio backend de AWS en la consola de Lambda][18] le brinda `Initialization` y `Invocation` tramos para sus funciones de AWS Lambda. También puede habilitar AWS X-Ray active tracing desde las consolas de API Gateway y Step Function.
+AWS X-Ray proporciona tanto un servicio backend de AWS (trazado activo de AWS X-Ray) como un conjunto de bibliotecas cliente. [Habilitar el servicio backend de AWS únicamente en la consola de Lambda][18] le proporciona tramos de `Initialization` y `Invocation` para sus funciones de AWS Lambda. También puede habilitar el rastreo activo de AWS X-Ray desde las consolas de API Gateway y Step Function.
 
-Tanto el SDK de AWS X-Ray como las bibliotecas de clientes de Datadog APM (`dd-trace`) añaden metadatos y tramos para llamadas descendentes accediendo a la función directamente. Suponiendo que está utilizando `dd-trace` para rastrear a nivel de controlador, su configuración debería ser similar a la siguiente:
+Tanto el SDK de AWS X-Ray como las bibliotecas cliente de Datadog APM (`dd-trace`) agregan metadatos y tramos para llamadas descendentes al acceder a la función directamente. Suponiendo que utiliza `dd-trace` para realizar el rastreo a nivel de controlador, su configuración debería ser similar a la siguiente:
 
 1. Ha habilitado el [rastreo activo de AWS X-Ray][18] en sus funciones Lambda desde la consola de AWS Lambda y nuestra [integración de AWS X-Ray dentro de Datadog][19].
 2. Ha instrumentado sus funciones Lambda con Datadog APM (`dd-trace`) siguiendo las [instrucciones de instalación para su entorno de ejecución de Lambda][5].
-3. Las bibliotecas de terceros son parcheadas automáticamente por `dd-trace`, por lo que no es necesario instalar las bibliotecas de clientes de AWS X-Ray.
+3. Las bibliotecas de terceros se parchean automáticamente mediante `dd-trace`, por lo que no es necesario instalar las bibliotecas cliente de AWS X-Ray.
 4. Establezca la variable de entorno `DD_MERGE_XRAY_TRACES` en `true` en sus funciones Lambda para fusionar las trazas de X-Ray y `dd-trace` (`DD_MERGE_DATADOG_XRAY_TRACES` en Ruby).
+
+<div class="alert alert-warning">Si la primera función Lambda en una solicitud, como un autorizador de API Gateway, tiene el rastreo activo de X-Ray deshabilitado y no tiene contexto de X-Ray ascendente, deje <code>DD_MERGE_XRAY_TRACES</code> sin configurar o establézcalo en <code>false</code> en esa función. En el <a href="https://docs.aws.amazon.com/lambda/latest/dg/services-xray.html#services-xray-default">modo PassThrough</a>, Lambda puede generar un encabezado de X-Ray no muestreado (<code>Sampled=0</code>). Con la combinación habilitada, la traza de Datadog hereda esa decisión de muestreo y puede descartarse. Las funciones descendentes con rastreo activo habilitado aún pueden habilitar la combinación y continúan la traza de Datadog propagada desde la primera función.</div>
 
 ### Rastreo a través de AWS Lambda y servidores {#tracing-across-aws-lambda-and-hosts}
 
 #### Propagación de contexto con los SDK de Datadog (recomendado) {#context-propagation-with-the-datadog-sdks-recommended}
-Instale los SDK de Datadog (`dd-trace`) tanto en sus funciones Lambda como en los servidores. Sus trazas luego muestran automáticamente una imagen completa de las solicitudes que cruzan los límites de infraestructura, ya sea AWS Lambda, contenedores, servidores locales o servicios administrados.
+Instale los SDK de Datadog (`dd-trace`) tanto en sus funciones Lambda como en sus servidores. Sus trazas muestran automáticamente una imagen completa de las solicitudes que cruzan los límites de la infraestructura, ya sea AWS Lambda, contenedores, servidores locales o servicios administrados.
 
-{{< img src="integrations/amazon_lambda/lambda_host_trace.png" alt="traza de una solicitud de un servidor a una función Lambda" >}}
+{{< img src="integrations/amazon_lambda/lambda_host_trace.png" alt="traza de una solicitud desde un servidor a una función Lambda" >}}
 
-## Propagación de traza {#trace-propagation}
-{{< img src="serverless/lambda-non-http-trace.png" alt="Traza distribuida no-HTTP en entornos Serverless" style="width:100%;" >}}
+## Propagación de trazas {#trace-propagation}
+{{< img src="serverless/lambda-non-http-trace.png" alt="Traza distribuida no HTTP de Serverless" style="width:100%;" >}}
 
 ### Configuración requerida {#required-setup}
 
-A veces se requiere instrumentación adicional para ver una sola traza conectada en aplicaciones Serverless de Node y Python que activan funciones Lambda de forma asíncrona. Si recién está comenzando a monitorear aplicaciones Serverless en Datadog, [siga nuestros pasos principales de instalación][21] y [lea esta página sobre cómo elegir su SDK][22]. Una vez que esté enviando trazas desde sus funciones Lambda a Datadog utilizando la [Biblioteca Lambda de Datadog][23], puede seguir estos pasos para conectar trazas entre dos funciones Lambda en casos como:
-- Activando funciones Lambda a través de Step Functions
-- Invocando funciones Lambda a través de protocolos no-HTTP como MQTT
+A veces se requiere instrumentación adicional para ver una única traza conectada en aplicaciones serverless de Node y Python que activan funciones Lambda de forma asíncrona. Si recién comienza a monitorear aplicaciones serverless en Datadog, [siga nuestros pasos principales de instalación][21] y [lea esta página sobre cómo elegir su SDK][22]. Una vez que esté enviando trazas desde sus funciones Lambda a Datadog usando la [Datadog Lambda Library][23], es posible que desee seguir estos pasos para conectar trazas entre dos funciones Lambda en casos como:
+- Activación de funciones Lambda mediante Step Functions
+- Invocación de funciones Lambda mediante protocolos que no son HTTP, como MQTT
 
-El trazado de muchos servicios administrados de AWS (listados [aquí][24]) es compatible de forma predeterminada y no requiere seguir los pasos descritos en esta página.
+El trazado de muchos servicios administrados de AWS (enumerados [aquí][24]) es compatible de forma inmediata y no requiere seguir los pasos descritos en esta página.
 
-Para conectar con éxito el contexto de traza entre los recursos que envían trazas, necesitas:
-- Incluir el contexto de traza de Datadog en los eventos salientes. El evento saliente puede originarse de un host o de una función Lambda con `dd-trace` instalado.
-- Extraer el contexto de traza en la función Lambda consumidora.
+Para conectar con éxito el contexto de rastreo entre los recursos que envían trazas, necesita:
+- Incluir el contexto de rastreo de Datadog en los eventos salientes. El evento saliente puede originarse desde un servidor o una función Lambda con `dd-trace` instalado.
+- Extraiga el contexto de rastreo en la función Lambda consumidora.
 
-### Pasando el contexto de traza {#passing-trace-context}
+### Pasar el contexto de rastreo {#passing-trace-context}
 
-Los siguientes ejemplos de código describen cómo pasar el contexto de traza en las cargas útiles salientes a servicios que no soportan encabezados HTTP, o servicios administrados que no son soportados [nativamente][24] por Datadog en Node y Python:
+Los siguientes ejemplos de código describen cómo pasar el contexto de rastreo en cargas útiles salientes a servicios que no admiten encabezados HTTP, o servicios administrados no admitidos [de forma nativa][24] por Datadog en Node y Python:
 
 {{< tabs >}}
 {{% tab "Python" %}}
 
-En Python, puede usar la función auxiliar `get_dd_trace_context` para pasar el contexto de traza a los eventos salientes en funciones Lambda:
+En Python, puede usar la función auxiliar `get_dd_trace_context` para pasar el contexto de rastreo a eventos salientes en una función Lambda:
 
 ```py
 import json
@@ -256,7 +260,7 @@ def handler(event, context):
 {{% /tab %}}
 {{% tab "Node.js" %}}
 
-En Node, puede usar la función auxiliar `getTraceHeaders` para pasar el contexto de traza a los eventos salientes en una función Lambda:
+En Node, puede usar la función auxiliar `getTraceHeaders` para pasar el contexto de rastreo a eventos salientes en una función Lambda:
 
 ```js
 const { getTraceHeaders } = require("datadog-lambda-js"); // Datadog tracing helper function
@@ -273,7 +277,7 @@ module.exports.handler = async event => {
 
 #### Desde servidores {#from-hosts}
 
-Si no está pasando el contexto de traza desde sus funciones Lambda, puede usar la siguiente plantilla de código en lugar de las funciones auxiliares `getTraceHeaders` y `get_dd_trace_context` para obtener el contexto de tramo actual. Las instrucciones sobre cómo hacer esto en cada entorno de ejecución están descritas [aquí][25].
+Si no está pasando el contexto de rastreo desde sus funciones Lambda, puede usar la siguiente plantilla de código en lugar de las funciones auxiliares `getTraceHeaders` y `get_dd_trace_context` para obtener el contexto del tramo actual. Las instrucciones sobre cómo hacer esto en cada entorno de ejecución se describen [aquí][25].
 
 ```js
 const tracer = require("dd-trace");
@@ -286,17 +290,17 @@ exports.handler = async event => {
   // ...
 ```
 
-### Extrayendo el contexto de traza {#extracting-trace-context}
+### Extracción del contexto de rastreo {#extracting-trace-context}
 
-Para extraer el contexto de traza mencionado anteriormente de la función Lambda consumidora, necesita definir una función extractora que capture el contexto de traza antes de la ejecución del controlador de su función Lambda. Para hacer esto, configure la variable de entorno `DD_TRACE_EXTRACTOR` para apuntar a la ubicación de su función extractora. El formato para esto es `<FILE NAME>.<FUNCTION NAME>`. Por ejemplo, `extractors.json` si el extractor `json` está en el archivo `extractors.js`. Datadog recomienda que coloque todos sus métodos extractores en un solo archivo, ya que los extractores pueden ser reutilizados en múltiples funciones Lambda. Estos extractores son completamente personalizables para adaptarse a cualquier caso de uso.
+Para extraer el contexto de rastreo anterior de la función Lambda consumidora, debe definir una función extractora que capture el contexto de rastreo antes de la ejecución del controlador de su función Lambda. Para hacer esto, configure la variable de entorno `DD_TRACE_EXTRACTOR` para que apunte a la ubicación de su función extractora. El formato para esto es `<FILE NAME>.<FUNCTION NAME>`. Por ejemplo, `extractors.json` si el extractor `json` está en el archivo `extractors.js`. Datadog recomienda que coloque todos sus métodos extractores en un solo archivo, ya que los extractores se pueden reutilizar en múltiples funciones Lambda. Estos extractores son completamente personalizables para adaptarse a cualquier caso de uso.
 
 **Notas**:
-- Si está usando TypeScript o un empaquetador como webpack, debe `import` o `require` su módulo de Node.js donde se definen los extractores. Esto asegura que el módulo se compile y se incluya en su paquete de implementación de Lambda.
-- Si su función de Lambda en Node.js se ejecuta en `arm64`, debe [definir el extractor en el código de su función][26] en lugar de usar la variable de entorno `DD_TRACE_EXTRACTOR`.
+- Si está utilizando TypeScript o un empaquetador como webpack, debe `import` o `require` su módulo de Node.js donde están definidos los extractores. Esto asegura que el módulo se compile y empaquete en su paquete de implementación de Lambda.
+- Si su función Lambda de Node.js se ejecuta en `arm64`, debe [definir el extractor en el código de su función][26] en lugar de usar la variable de entorno `DD_TRACE_EXTRACTOR`.
 
-#### Extractores de muestra {#sample-extractors}
+#### Extractores de ejemplo {#sample-extractors}
 
-El siguiente código muestra extractores de muestra que podrías usar para propagar el contexto de traza a través de un sistema de terceros o una API que no soporta encabezados HTTP estándar.
+Los siguientes ejemplos de código describen extractores de ejemplo que podría usar para propagar el contexto de rastreo a través de un sistema de terceros o una API que no admita encabezados HTTP estándar.
 
 {{< tabs >}}
 {{% tab "Python" %}}
@@ -367,11 +371,11 @@ ddlambda.WrapFunction(handler, cfg)
 {{% /tab %}}
 {{< /tabs >}}
 
-## Enviando trazas a Datadog con la integración de X-Ray {#sending-traces-to-datadog-with-the-x-ray-integration}
+## Envío de trazas a Datadog con la integración de X-Ray {#sending-traces-to-datadog-with-the-x-ray-integration}
 
-Si tiene instrumentación de X-Ray existente y desea seguir usándola, [instale la integración de AWS X-Ray][2] para enviar trazas de X-Ray a Datadog. Para nuevas aplicaciones Serverless, Datadog recomienda instrumentar funciones Lambda con la [Datadog Lambda Extension][35] en su lugar.
+Si tiene una instrumentación de X-Ray existente y desea seguir usándola, [instale la integración de AWS X-Ray][2] para enviar trazas de X-Ray a Datadog. Para nuevas aplicaciones sin servidor, Datadog recomienda instrumentar las funciones Lambda con la [Datadog Lambda Extension][35] en su lugar.
 
-## Lectura adicional {#further-reading}
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

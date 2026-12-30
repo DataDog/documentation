@@ -112,17 +112,17 @@ Pour des informations détaillées sur chaque version, y compris les schémas co
 {{< /site-region >}}
 
 ### Fonctionnalités clés {#key-features}
-- **Modèle de données étendu** : v3.0 prend en charge plusieurs types d'entités. Vous pouvez organiser vos systèmes en utilisant divers composants tels que des systèmes, des services, des files d'attente et des banques de données.
-- **Propriété multiple** : vous pouvez affecter plusieurs propriétaires à tout objet défini via le schéma v3.0 afin de spécifier plusieurs points de contact.
-- **Mappage amélioré des relations** : avec les données APM et USM, vous pouvez détecter automatiquement les dépendances entre les composants. La v3.0 prend en charge la déclaration manuelle pour augmenter la topologie système détectée automatiquement afin de garantir une vue d'ensemble complète de la manière dont les composants interagissent au sein de vos systèmes.
-- **Héritage des métadonnées système** : les composants au sein d'un système héritent automatiquement des métadonnées du système. Il n'est plus nécessaire de déclarer les métadonnées pour tous les composants associés un par un comme dans les versions v2.1 et v2.2.
-- **Emplacement précis du code** : ajoutez le mappage de l'emplacement de votre code pour votre service. La section `codeLocations` dans la v3.0 spécifie les emplacements du code avec le dépôt qui contient le code et son `paths` associé. L'attribut `paths` est une liste de [globs][4] qui doivent correspondre aux chemins dans le dépôt.
-- **Logs et événements filtrés** : déclarez des logs enregistrés et des requêtes d'événements pour un `system` via les sections `logs` et `events` et affichez les résultats sur la page Système.
-- **Entités personnalisées** : définissez des types d'entités personnalisés au-delà de Service, System, Datastore, Queue et API. Restreignez l'application des cartes de score et des actions aux types d'entités spécifiques.
-- **(À venir) Integrations** : intégrez des outils tiers pour obtenir dynamiquement des informations relatives à vos composants (par exemple, GitHub pull requests, incidents PagerDuty et pipelines GitLab). Générez des rapports et rédigez des règles de cartes de score pour toute source tierce.
-- **(À venir) Regroupement par produit ou domaine** : organisez les composants par produit, ce qui permet plusieurs niveaux de regroupement hiérarchique.
+- **Modèle de données étendu** : v3.0 prend en charge plusieurs types d'entités. Vous pouvez organiser vos systèmes en utilisant divers composants tels que des systèmes, des services, des files d'attente et des banques de données.
+- **Propriété multiple** : vous pouvez affecter plusieurs propriétaires à tout objet défini via le schéma v3.0 afin de spécifier plusieurs points de contact.
+- **Mappage amélioré des relations** : avec les données APM et USM, vous pouvez détecter automatiquement les dépendances entre les composants. La v3.0 prend en charge la déclaration manuelle pour augmenter la topologie système détectée automatiquement afin de garantir une vue d'ensemble complète de la manière dont les composants interagissent au sein de vos systèmes.
+- **Héritage des métadonnées système** : les composants au sein d'un système héritent automatiquement des métadonnées du système. Il n'est plus nécessaire de déclarer les métadonnées pour tous les composants associés un par un comme dans les versions v2.1 et v2.2.
+- **Emplacement précis du code** : ajoutez le mappage de l'emplacement de votre code pour votre service. La section `codeLocations` dans la v3.0 spécifie les emplacements du code avec le dépôt qui contient le code et son `paths` associé. L'attribut `paths` est une liste de [globs][4] qui doivent correspondre aux chemins dans le dépôt.
+- **Logs et événements filtrés** : déclarez des logs enregistrés et des requêtes d'événements pour un `system` via les sections `logs` et `events` et affichez les résultats sur la page Système.
+- **Entités personnalisées** : définissez des types d'entités personnalisés au-delà de Service, System, Datastore, Queue et API. Restreignez l'application des cartes de score et des actions aux types d'entités spécifiques.
+- **(À venir) Integrations** : intégrez des outils tiers pour obtenir dynamiquement des informations relatives à vos composants (par exemple, GitHub pull requests, incidents PagerDuty et pipelines GitLab). Générez des rapports et rédigez des règles de cartes de score pour toute source tierce.
+- **(À venir) Regroupement par produit ou domaine** : organisez les composants par produit, ce qui permet plusieurs niveaux de regroupement hiérarchique.
 
-### Structure du schéma{#schema-structure}
+### Structure du schéma {#schema-structure}
 
 Vous pouvez consulter les [définitions complètes du schéma sur Github][1].
 
@@ -549,7 +549,6 @@ integrations:
 Les extensions personnalisées vous permettent d'attacher des métadonnées spécifiques à l'organisation aux entités, permettant la prise en charge d'outils et de workflows personnalisés. Par exemple, utilisez le champ `extensions` pour inclure des notes de version, des tags de conformité ou des modèles de propriété dans vos définitions d'entité.
 
 Datadog prend également en charge des clés d'extension spécifiques pour certaines fonctionnalités. Celles-ci incluent :
-- `datadoghq.com/dora-metrics` : Définissez des modèles de chemin de code source pour filtrer les commits Git lors du calcul des [métriques DORA][21].
 - `datadoghq.com/cd-visibility` : Contrôlez quels commits sont considérés comme faisant partie d'un déploiement dans [CD Visibility][22].
 
 L'exemple suivant définit une extension personnalisée utilisée pour gérer la planification des versions dans les environnements :
@@ -618,5 +617,4 @@ Le [schéma JSON pour les définitions Datadog][20] est enregistré auprès du [
 [18]: http://json-schema.org/
 [19]: https://www.schemastore.org
 [20]: https://raw.githubusercontent.com/DataDog/schema/refs/heads/main/service-catalog/service.schema.json
-[21]: /fr/delivery_performance/dora_metrics/setup/#handling-multiple-services-in-the-same-repository
 [22]: /fr/continuous_delivery/features/code_changes_detection?tab=github#specify-service-file-path-patterns

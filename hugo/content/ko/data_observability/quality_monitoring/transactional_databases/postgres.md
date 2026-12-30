@@ -15,10 +15,6 @@ further_reading:
   text: Remote Configuration
 title: PostgreSQL
 ---
-{{< callout url="#" btn_hidden="true" header="미리 보기" >}}
-PostgreSQL용 Data Observability는 미리 보기로 제공되고 있습니다. 조직에서 이 기능을 활성화하려면 Datadog 담당자에게 문의하세요.
-{{< /callout >}}
-
 ## 개요 {#overview}
 
 Datadog Data Observability용 PostgreSQL 통합은 표 메타데이터를 추적하여 환경 전반의 스키마, 표 크기 및 행 수를 파악할 수 있도록 합니다.
@@ -32,7 +28,20 @@ PostgreSQL은 [데이터 웨어하우스 통합][7]과 같은 직접적인 클�
 - PostgreSQL 인스턴스에 연결할 수 있는 호스트에 설치된 Datadog Agent `7.81.0` 이상 버전 해당 플랫폼의 [Agent 설치][1]를 참조하세요.
 - 조직, Agent가 사용하는 API 키 및 Agent 자체에서 활성화된 [Remote Configuration][8] 데이터 품질 모니터는 Remote Configuration을 통해 Agent로 전달되므로, 이 기능이 없으면 표는 동기화되지만 모니터는 실행되지 않습니다. [Remote Configuration 활성화](#enable-remote-configuration)를 참조하세요.
 - Datadog 사용자를 생성하고 권한을 부여하기 위한 PostgreSQL 인스턴스에 대한 슈퍼유저 액세스 권한
-- Datadog 담당자가 조직에 활성화한 미리 보기 접근 권한
+- [Data Observability 설정에서 PostgreSQL이 활성화되었습니다](#enable-postgresql-in-data-observability).
+
+## Data Observability에서 PostgreSQL 활성화 {#enable-postgresql-in-data-observability}
+
+PostgreSQL 메타데이터는 조직에 대한 통합을 켠 후에만 Data Observability에 도달합니다.
+
+1. [{{< ui >}}Datadog Data Observability{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][15]로 이동하여 {{< ui >}}PostgreSQL{{< /ui >}} 행을 확장합니다.
+2. {{< ui >}}Sync PostgreSQL to Data Observability{{< /ui >}}를 켭니다.
+
+   {{< img src="data_observability/transactional_databases/postgres-settings-toggle.png" alt="Sync PostgreSQL to Data Observability 토글이 켜진 Data Observability 설정의 Integrations 페이지에 있는 PostgreSQL 행" style="width:100%;" >}}
+
+토글을 끄면 새로운 PostgreSQL 메타데이터가 Data Observability에 도달하지 않게 됩니다. 이미 수집된 데이터는 삭제되지 않습니다.
+
+설정을 변경하려면 [`manage_integrations`][11] 권한이 필요합니다.
 
 ## Remote Configuration 활성화 {#enable-remote-configuration}
 
@@ -233,13 +242,13 @@ Remote Configuration
    psql -U datadog -d <DATABASE_NAME> -c 'SELECT 1 FROM <YOUR_SCHEMA>.orders LIMIT 1'
    ```
 
-3. Datadog 담당자가 조직에 미리 보기 접근 권한을 활성화했습니다.
+3. [Data Observability 설정][15]에서 {{< ui >}}Sync PostgreSQL to Data Observability{{< /ui >}} 토글이 켜져 있습니다.
 
 ## 데이터 품질 모니터 생성 {#create-data-quality-monitors}
 
 표가 카탈로그에 표시되면 표의 상태에 대한 경보를 설정할 수 있습니다.
 
-[Data Observability 카탈로그][3]에서 표로 이동하여 {{< ui >}}Monitors{{< /ui >}} 탭을 선택한 다음 {{< ui >}}Add Monitor{{< /ui >}}를 클릭합니다. 미리 보기에서는 다음 항목을 생성할 수 있습니다.
+[Data Observability 카탈로그][3]에서 표로 이동하여 {{< ui >}}Monitors{{< /ui >}} 탭을 선택한 다음 {{< ui >}}Add Monitor{{< /ui >}}를 클릭합니다. 다음 항목을 생성할 수 있습니다.
 
 - **Row count**: 갑작스러운 감소나 정체 추세 등 데이터 양의 변동에 대한 경보를 생성합니다.
 - **Column-level metrics**: null 비율, 카디널리티 또는 분포 변화와 같은 열 속성을 모니터링합니다.
@@ -274,3 +283,4 @@ Data Observability는 `dbm` 및 `collect_schemas`가 활성화된 인스턴스�
 [12]: /ko/account_management/rbac/permissions/#permissions-list
 [13]: /ko/agent/configuration/agent-configuration-files/#main-configuration-file
 [14]: /ko/agent/guide/setup_remote_config/#agent-remote-configuration-status
+[15]: https://app.datadoghq.com/data-obs/settings/integrations

@@ -1,6 +1,6 @@
 ---
 title: Execution Policies
-description: Control who can run which actions, and where, using Execution Policies for private actions and Slack actions.
+description: Control who can run which actions, and where, using Execution Policies for private, Slack, AWS, and Azure actions.
 disable_toc: false
 aliases:
 - /actions/private_actions/execution_policies/
@@ -11,9 +11,15 @@ further_reading:
 - link: "/actions/private_actions/authorize_private_actions/"
   tag: "Documentation"
   text: "Authorize private actions"
+- link: "/actions/integrations/slack/"
+  tag: "Documentation"
+  text: "Use Slack in Actions"
 - link: "/actions/connections/"
   tag: "Documentation"
   text: "Connections"
+- link: "/actions/connections/integration/"
+  tag: "Documentation"
+  text: "Integration Connections"
 ---
 
 {{< site-region region="gov,gov2" >}}<div class="alert alert-danger">Execution Policies are not supported for your <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
@@ -29,27 +35,35 @@ Private actions
 : Actions that run on a [private action runner][1] inside the Datadog Agent. Policies target Agents, which you select by Agent tags. Execution Policies apply only to runners enrolled as *ownerless*. An ownerless runner is enrolled with an API key that has the Private Action Runner capability, rather than tied to a specific user. See [Enrollment and ownership][2].
 
 Slack actions
-: Slack actions that run in the Datadog cloud. Policies target Slack workspaces and private channels. Public channels don't require a policy.
+: Slack actions that run in the Datadog cloud. Policies target Slack workspaces and private channels. Public channels don't require a policy. See [Use Slack in Actions][16] for setup and usage.
+
+AWS actions
+: AWS actions (read and write) that run in the Datadog cloud using an AWS integration connection. Policies target AWS integration accounts, with optional AWS region filtering. AWS enforces the AWS integration's default IAM role alongside your Execution Policies. See the [AWS integration connections][10] section of the Integration Connections page.
+
+Azure actions
+: Azure actions (read and write) that run in the Datadog cloud using an Azure integration connection in Public Azure. Policies target Azure App Registrations configured in the Datadog Azure integration, with optional Azure subscription filtering. Azure enforces the App Registration's Azure RBAC roles and Microsoft Entra ID permissions alongside your Execution Policies. See the [Azure integration connections][11] section of the Integration Connections page.
 
 Execution Policies give you two main advantages:
 
 - **Manage access at scale**: With connections attached to runners, you create one [connection][3] per integration on each private action runner. That approach becomes hard to manage across a large fleet. An Execution Policy controls access to many targets at once. A single policy can also list more than one target, so the same rule can cover several teams or environments without being duplicated.
-- **Fine-grained control**: Allow or deny specific actions or sets of actions. Limit a policy to specific targets, such as Kubernetes namespaces or Slack channels.
+- **Fine-grained control**: Allow or deny specific actions or sets of actions. Limit a policy to specific targets, such as Kubernetes namespaces, Slack channels, AWS regions, or Azure subscriptions.
 
 ## Prerequisites
 
-- The **Execution Groups Write** (`ExecutionGroupWrite`) permission. See the [Permissions](#permissions) section.
+- The **Execution Groups Write** (`execution_groups_write`) permission. See the [Permissions](#permissions) section.
 - For private actions: a private action runner running in the Datadog Agent, enrolled as ownerless.
 - For Slack actions: the [Slack integration][4] installed for your Slack workspace.
+- For AWS actions: an active [Datadog AWS integration][12] configured with [Role Delegation][13] (IAM access keys are not supported).
+- For Azure actions: an active [Datadog Azure integration][14] with an App Registration in Public Azure (Azure Government and sovereign clouds are not supported).
 
 ## Permissions
 
-Creating, updating, and deleting Execution Policies requires the **Execution Groups Write** (`ExecutionGroupWrite`) permission.
+Creating, updating, and deleting Execution Policies requires the **Execution Groups Write** (`execution_groups_write`) permission. Viewing Execution Policies requires the **Execution Groups Read** (`execution_groups_read`) permission.
 
-- The default **Datadog Admin** role includes this permission.
-- To grant it to other users, add it to a [custom role][5] and assign that role to the users or teams who manage Execution Policies.
+- The default **Datadog Admin** role includes **Execution Groups Write** (`execution_groups_write`), and all default managed roles include **Execution Groups Read** (`execution_groups_read`).
+- To grant **Execution Groups Write** to other users, add it to a [custom role][5] and assign that role to the users or teams who manage Execution Policies.
 
-This permission controls who can manage Execution Policies. To control who can use a specific Execution Policy, see that policy's [Access](#access) settings.
+These permissions control who can manage Execution Policies. To control who can use a specific Execution Policy, see the [Access](#access) section. For AWS and Azure actions, integration configuration permissions (**AWS Configuration Read**, **AWS Configuration Edit**, **AWS Configurations Manage**, **Azure Configuration Read**, **Azure Configuration Edit**, and **Azure Configurations Manage**) control only who can view or modify the integration configuration in Datadog, not who can run actions.
 
 ## Policy structure
 
@@ -90,21 +104,41 @@ An Execution Policy with no targets is valid, but has no effect. It never matche
 
 {{% collapse-content title="Slack actions: Workspaces and channels" level="h4" id="targets-slack" %}}
 
-For Slack actions, a policy targets Slack workspaces and private channels:
+Slack policies target workspaces and private channels. For workspace selection, channel names, and channel patterns, see [Slack policy structure][17].
 
-Workspaces
-: The Slack workspaces the policy applies to. Select one or more workspaces, or **All workspaces**. A policy with no workspaces is inactive.
+{{% /collapse-content %}}
 
-Channels
-: The private channels the policy applies to, matched by channel name. Enter an exact channel name, such as `incident-response`, or use `*` to match any sequence of characters, such as `incident-*`. Leave **Channels** empty to match all private channels in the selected workspaces.
+{{% collapse-content title="AWS actions: Accounts and regions" level="h4" id="targets-aws" %}}
 
-A policy can cover only Slack actions that target a channel.
+For AWS actions, a policy targets AWS integration accounts and optionally scopes execution to specific AWS regions:
+
+Target Accounts
+: The AWS accounts configured in the Datadog AWS integration that the policy applies to. Search by account name, 12-digit AWS account ID, or integration ID. Selecting an account matches its Datadog AWS integration UUID (`aws_integration_id:<uuid>`). A policy can include up to 100 targets. Optionally, add a target name to distinguish multiple targets on the same policy.
+
+Target Regions
+: Optional. Limit the policy to specific AWS regions. Select from the list of AWS regions or enter a pattern using `*` as a wildcard (for example, `us-east-*`). Leave **Target Regions** empty to apply the policy to all regions. AWS actions that do not take a `region` input are not restricted by a region filter.
+
+An Execution Policy with no targets is valid, but has no effect and never authorizes actions.
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="Azure actions: App Registrations and subscriptions" level="h4" id="targets-azure" %}}
+
+For Azure actions, a policy targets Azure App Registrations configured in the Datadog Azure integration (Public Azure only) and optionally scopes execution to specific Azure subscriptions:
+
+App Registration
+: The Azure App Registrations configured in the Datadog Azure integration that the policy applies to, identified by tenant ID and client ID (`Tenant: <tenant_id>, Account: <client_id>`). A policy can include up to 100 targets. Optionally, add a target name to distinguish multiple targets on the same policy.
+
+Target Subscriptions
+: Optional. Limit the policy to specific Azure subscriptions. Select from subscriptions belonging to the selected App Registrations, or enter a subscription ID or pattern using `*` as a wildcard. Leave **Target Subscriptions** empty to apply the policy to all subscriptions. Azure actions that do not take a `subscriptionId` input are not restricted by a subscription filter.
+
+An Execution Policy with no targets is valid, but has no effect and never authorizes actions.
 
 {{% /collapse-content %}}
 
 ### Access
 
-Execution Policies have **Access** settings that control who can view and manage them, and who a policy applies to. Access works alongside the [`ExecutionGroupWrite` permission](#permissions). The permission decides who can manage Execution Policies at all, while Access decides which specific policies each user can view, edit, or be governed by.
+Execution Policies have **Access** settings that control who can view and manage them, and who a policy applies to. Access works alongside the **Execution Groups Write** (`execution_groups_write`) permission (see the [Permissions](#permissions) section). The permission decides who can manage Execution Policies at all, while Access decides which specific policies each user can view, edit, or be governed by.
 
 | Access level | Can view | Can edit | Policy applies to them |
 |---|:---:|:---:|:---:|
@@ -118,13 +152,15 @@ When you create an Execution Policy, you become its Editor. To apply the policy 
 
 ## Create an Execution Policy
 
-1. Go to [**Actions > Execution Policies**][6] and click **Create Execution Policy**.
+1. Go to [**Actions > Execution Policies**][6] (or, for AWS or Azure, open the **Amazon Web Services** or **Azure** integration tile, select an account or App Registration, and click **Execution Policies**), then click **Create Execution Policy**.
 2. Enter a **Name** (for example, `read-only-kubernetes`) or use the auto-generated one.
 3. Set the **Effect** to **Allow** or **Deny**.
 4. Under **Actions**, select the **Integration**, then select the actions to include.
 5. Set the targets for the integration:
     - **Private actions**: Optionally, set a scope, such as **Target Namespaces** for Kubernetes. Under **Targets**, add one or more tags to select the Agents this policy applies to. See the [Private actions: Agents](#targets-private-actions) section.
     - **Slack actions**: Under **Workspaces**, select one or more Slack workspaces, or **All workspaces**. Under **Channels**, enter channel names or patterns, or leave the field empty. See the [Slack actions: Workspaces and channels](#targets-slack) section.
+    - **AWS actions**: Under **Targets**, select an account under **Target Accounts** (click **Add target** to add more accounts). Optionally, under **Target Regions**, select AWS regions or enter wildcard patterns, or leave the field empty for all regions. See the [AWS actions: Accounts and regions](#targets-aws) section.
+    - **Azure actions**: Under **Targets**, select an **App Registration** (click **Add target** to add more App Registrations). Optionally, under **Target Subscriptions**, select Azure subscriptions or enter wildcard patterns, or leave the field empty for all subscriptions. See the [Azure actions: App Registrations and subscriptions](#targets-azure) section.
 6. Under **Access**, click **Edit access** and set who can view and edit the policy, and who it applies to. See the [Access](#access) section.
 7. Click **Create**.
 
@@ -158,9 +194,23 @@ For credential configuration instructions, see [Handling private action credenti
 
 ### Target a private Slack channel from a Slack step
 
-In a Slack step, select the workspace and enter a private channel that an Execution Policy allows you to use.
+For Slack step setup, workflow identity, and default policy exceptions, see [Run Slack actions in a workflow][18].
 
-When Execution Policies are off for the workflow, Slack steps that target a private channel show **Enable Execution Policies to target private Slack channels**. If you're the workflow owner, click **Enable**. Otherwise, contact the workflow owner.
+### Target an AWS account from an AWS step
+
+In an AWS step, open the **Connection** dropdown, scroll to **Existing AWS Integrations**, and select an AWS account that an Execution Policy allows you to use.
+
+When Execution Policies are off for the workflow, the workflow editor shows **Enable Execution Policies to save this workflow**. If you're the workflow owner, click **Enable**. Otherwise, contact the workflow owner.
+
+When the workflow runs, Datadog checks Execution Policies for the workflow's [**Run as**][15] identity, and AWS enforces the permissions attached to the AWS integration's default IAM role. To assume a different IAM role in the same AWS account, create a dedicated [AWS Assume Role connection][3].
+
+### Target an Azure App Registration from an Azure step
+
+In an Azure step, open the **Connection** dropdown, scroll to **Existing Azure Integrations**, and select an App Registration that an Execution Policy allows you to use.
+
+When Execution Policies are off for the workflow, the workflow editor shows **Enable Execution Policies to save this workflow**. If you're the workflow owner, click **Enable**. Otherwise, contact the workflow owner.
+
+When the workflow runs, Datadog checks Execution Policies for the workflow's [**Run as**][15] identity, and Azure enforces the Azure RBAC roles and Microsoft Entra ID permissions assigned to the App Registration.
 
 ## Supported integrations
 
@@ -174,6 +224,8 @@ Execution Policies authorize actions for the following integrations:
 | **HTTP** (`com.datadoghq.http.*`) | Private actions | Agents |
 | **MongoDB** (`com.datadoghq.mongodb.*`) | Private actions | Agents |
 | **Slack** | Slack actions | Workspaces and private channels |
+| **AWS** (`com.datadoghq.aws.*`) | AWS actions | AWS integration accounts, with optional Target Regions |
+| **Azure** (`com.datadoghq.azure.*`) | Azure actions | Azure App Registrations (Public Azure), with optional Target Subscriptions |
 
 The [Private Action Runner Reference][7] shows which private actions each runner type supports. If your integration isn't authorizable through Execution Policies, use [Connections][3] instead.
 
@@ -183,9 +235,13 @@ For private actions, Datadog provisions default Execution Policies in your organ
 
 - Target every Agent that runs a private action runner (target selector `*`).
 - Grant read-only Kubernetes and read-only Remote Action actions.
-- Let everyone in your organization run those read-only actions. Users who have the `ExecutionGroupWrite` permission, which the Datadog Admin role includes by default, can also edit them.
+- Let everyone in your organization run those read-only actions. Users who have the `execution_groups_write` permission, which the Datadog Admin role includes by default, can also edit them.
 
 The default Execution Policies cover read-only private actions only. To run write-capable actions, or to scope access to specific Agents, namespaces, teams, or users, see the [Create an Execution Policy](#create-an-execution-policy) section.
+
+For Slack actions covered by the default policy, see [Default Slack execution policy][19].
+
+AWS and Azure actions do not have automatic default Execution Policies. Before running actions that use an AWS or Azure integration connection, a user with the **Execution Groups Write** (`execution_groups_write`) permission must create an **Allow** Execution Policy for the target account or App Registration. See the [Create an Execution Policy](#create-an-execution-policy) section.
 
 ## Authorization workflow
 
@@ -205,12 +261,29 @@ Because authorization happens before a task is dispatched, the runner executes o
 
 ### Slack actions
 
-When a Slack action runs:
+For the Slack authorization workflow, including public channel behavior and the identity used to evaluate policies, see [How Slack execution policies work][20].
 
-1. Datadog resolves the target workspace and channel.
-2. If the channel is public, the action runs. Datadog doesn't check policies.
-3. If the channel is private, Datadog evaluates the Execution Policies for that action, workspace, and channel, and for the identity running the action.
-4. If a policy allows the action and no policy denies it, the action runs. Otherwise, the action is denied.
+### AWS actions
+
+Running an AWS action with an AWS integration connection requires authorization in both Datadog and AWS. Execution Policies do not grant missing AWS IAM permissions, and AWS IAM permissions do not bypass Datadog authorization.
+
+When an AWS action runs using an AWS integration connection:
+
+1. Datadog identifies the target AWS integration account (`aws_integration_id:<uuid>`) and, if the action includes a `region` input, the target AWS region.
+2. Datadog evaluates the Execution Policies that match the action, target account, optional region scope, and the identity running the action (the workflow's [**Run as**][15] identity in a workflow, or the executing user elsewhere).
+3. If no matching **Allow** policy applies to that identity (**Resolver** or **Editor** access), or if any matching **Deny** policy applies, Datadog denies the action before calling AWS.
+4. If Datadog authorizes the action, Datadog assumes the AWS integration's default IAM role and sends the request to AWS. AWS independently checks the IAM role's permissions and runs the operation only if the role permits it.
+
+### Azure actions
+
+Running an Azure action with an Azure integration connection requires authorization in both Datadog and Azure. Execution Policies do not grant missing Azure RBAC or Microsoft Entra ID permissions, and Azure permissions do not bypass Datadog authorization.
+
+When an Azure action runs using an Azure integration connection:
+
+1. Datadog identifies the target Azure App Registration (by tenant ID and client ID) and, if the action includes a `subscriptionId` input, the target Azure subscription.
+2. Datadog evaluates the Execution Policies that match the action, target App Registration, optional subscription scope, and the identity running the action (the workflow's [**Run as**][15] identity in a workflow, or the executing user elsewhere).
+3. If no matching **Allow** policy applies to that identity (**Resolver** or **Editor** access), or if any matching **Deny** policy applies, Datadog denies the action before calling Azure.
+4. If Datadog authorizes the action, Datadog authenticates with the App Registration in Public Azure and sends the request to Azure. Azure independently checks the App Registration's applicable Azure RBAC roles and Microsoft Entra ID permissions. Azure runs the operation only if those permissions permit it.
 
 ## Further reading
 
@@ -225,3 +298,14 @@ When a Slack action runs:
 [7]: /actions/private_actions/reference/
 [8]: /actions/connections/private_action_credentials/
 [9]: /actions/private_actions/authorize_private_actions/#connections
+[10]: /actions/connections/integration/#aws-integration-connections
+[11]: /actions/connections/integration/#azure-integration-connections
+[12]: /integrations/amazon_web_services/
+[13]: /integrations/guide/aws-manual-setup/?tab=roledelegation
+[14]: /integrations/azure/
+[15]: /actions/workflows/access_and_auth/#workflow-identity
+[16]: /actions/integrations/slack/
+[17]: /actions/integrations/slack/#policy-structure
+[18]: /actions/integrations/slack/#in-a-workflow
+[19]: /actions/integrations/slack/#default-slack-execution-policy
+[20]: /actions/integrations/slack/#how-slack-execution-policies-work

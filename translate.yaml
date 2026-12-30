@@ -12,6 +12,8 @@ phrase:
     - "hugo/content/en/security/code_security/iac_security/iac_rules/**/*.md"
     - "hugo/content/en/api/v1/**/*.md"
     - "hugo/content/en/api/v2/**/*.md"
+    - "hugo/content/en/api/latest/*/*/index.md"
+    - "hugo/content/en/dd_e2e/**"
     - "hugo/config/_default/menus/menus.en.yaml"
     - "hugo/content/**/*.mdoc.md"
     - "hugo/layouts/shortcodes/mdoc/en/sdk/track_background_events/cpp.mdoc.md"

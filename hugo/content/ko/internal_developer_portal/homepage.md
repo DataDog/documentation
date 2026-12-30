@@ -13,7 +13,7 @@ further_reading:
   text: GitHub 통합에 대해 알아보기
 - link: /integrations/gitlab-source-code/
   tag: 설명서
-  text: GitLab 소스 코드 통합에 대해 알아보기
+  text: GitLab 통합에 대해 알아보기
 - link: /integrations/jira/#configure-a-jira-webhook
   tag: 설명서
   text: Jira 통합에 대해 알아보기
@@ -39,7 +39,7 @@ title: 홈페이지
 이 Homepage는 Datadog Integrations의 데이터를 집계합니다. Homepage를 사용하기 전에 다음 항목을 구성합니다.
 
 - **GitHub**: **Your PRs**의 **GitHub** 탭에 필요합니다. 관리자가 [GitHub 통합][1] 및 웹훅을 구성하고 각 사용자는 자신의 GitHub 계정으로 로그인합니다.
-- **GitLab Source Code**: **Your PRs**의 **GitLab** 탭에 필요합니다. 관리자가 [GitLab Source Code 통합][2] 및 웹훅을 구성하고 각 사용자는 자신의 GitLab 계정으로 로그인합니다.
+- **GitLab**: **GitLab** 탭을 **Your PRs**에서 사용하려면 필요합니다. 관리자가 [GitLab 통합][2] 및 웹훅을 구성하고 각 사용자는 자신의 GitLab 계정으로 로그인합니다.
 - **Jira**: **Your Tickets**의 **Jira** 탭에 필요합니다. 관리자가 [Jira 웹훅을 구성][3]합니다.
 - **Linear**: **Your Tickets**의 **Linear** 탭에 필요합니다. 관리자가 [Linear 웹훅을 구성][4]합니다.
 
@@ -55,7 +55,7 @@ title: 홈페이지
 - 섹션을 표시하거나 숨기려면 섹션 옆의 표시 여부 아이콘을 클릭합니다.
 - 기본 섹션 및 순서로 복원하려면 **Reset Layout**을 클릭합니다.
 
-### 통합 {#integrations}
+### Integrations {#integrations}
 
 **Integrations** 탭은 활성화할 통합과 각 통합이 Homepage에 표시할 내용을 제어합니다. 통합은 **PR** 및 **Work Items**과 같이 통합이 채워지는 섹션별로 그룹화됩니다.
 
@@ -89,7 +89,7 @@ Datadog에 여러 GitHub 조직이 연결된 경우 조직 간에 전환하려�
 
 **GitLab** 탭은 검토 상태별로 그룹화하여 주의가 필요한 병합 요청을 표시합니다. 각 요청에 대해 검토 및 승인 상태, 파이프라인 상태와 병합 차단 요소, 해결된 토론 및 해결되지 않은 토론 수를 표시합니다. 
 
-GitLab 계정으로 로그인하면 이 탭에는 상태별로 그룹화된 머지 요청이 로드됩니다. 조직에서 GitLab Source Code 통합을 구성하지 않은 경우 이 탭은 [GitLab Source Code 통합 타일][2]에서 활성화하라는 메시지와 함께 빈 상태로 표시됩니다.
+GitLab 계정으로 로그인하면 이 탭에는 상태별로 그룹화된 머지 요청이 로드됩니다. 조직에서 GitLab 통합을 구성하지 않은 경우 이 탭은 [GitLab 통합 타일][2]에서 활성화하라는 메시지와 함께 빈 상태로 표시됩니다.
 
 Datadog 내에 여러 GitLab 인스턴스가 연결된 경우 **인스턴스** 선택기를 사용하여 확인할 인스턴스를 선택합니다. 
 
@@ -121,7 +121,7 @@ Datadog 내에 여러 GitLab 인스턴스가 연결된 경우 **인스턴스** �
 
 내장 섹션 외에도 **Apps** 섹션을 통해 사용자 지정 앱을 Homepage에 추가할 수 있으므로, Datadog, 내부 도구 또는 타사 서비스 등에서 가장 유용하다고 생각되는 데이터와 작업을 한곳에 모을 수 있습니다. Datadog에서는 이러한 앱을 빌드하는 다음 두 가지 방식을 제공합니다. 
 
-- **App Builder**: 내부 도구를 위한 로우 코드 드래그 앤 드롭 빌더입니다. 앱은 사전 구축된 UI 구성 요소, Datadog 데이터 소스(메트릭, 로그, 모니터 등), GitHub 및 AWS와 같은 서비스를 위한 기본 제공 작업을 결합합니다. 자세한 내용은 [App Builder][7]를 참조하세요.
+- **App Builder**: 내부 도구를 위한 로우 코드 드래그 앤 드롭 빌더입니다. 앱은 사전 구축된 UI 구성 요소, Datadog 데이터 소스(메트릭, 로그, 모니터 등), GitHub, GitLab 및 AWS와 같은 서비스를 위한 기본 제공 작업을 결합합니다. 자세한 내용은 [App Builder][7]를 참조하세요.
 - **Datadog Apps**: CLI와 표준 개발 워크플로를 사용하여 React 및 TypeScript(또는 JavaScript)로 로컬에서 앱을 빌드할 수 있는 코드 기반 경로입니다. 소스 제어 및 CI/CD를 통한 팀 협업, AI 지원 로컬 개발, Action Catalog 이외의 서비스와의 통합 또는 앱의 UI와 로직에 대한 완전한 제어가 필요한 경우, Datadog Apps를 선택하세요. 자세한 내용은 [Datadog Apps][8]를 참조하세요.
 
 여기서 사용자 지정 앱을 사용할 수 있도록 하려면 먼저 앱을 게시하고 권한을 정의하여 팀이 앱을 조회하고 사용할 수 있도록 합니다.

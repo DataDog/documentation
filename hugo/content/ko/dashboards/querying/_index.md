@@ -149,15 +149,16 @@ Datadog은 메트릭, 로그, 트레이스 및 기타 데이터 소스를 다양
 
 메트릭을 각각 별도로 표시하려면 쉼표(`,`)를 사용하세요. 예를 들어, `a, b, c`입니다.
 
-**참고**: 쉼표를 사용하는 쿼리는 시각화에서만 지원되며 모니터링에서는 사용할 수 없습니다. 모니터링에서는 여러 메트릭을 결합하기 위해 [부울 연산자][15] 또는 산술 연산을 사용하세요.
+**참고**: 쉼표를 사용하는 쿼리는 시각화에서만 지원되며 모니터링에서는 작동하지 않습니다. 모니터링에서는 여러 메트릭을 결합하기 위해 [부울 연산자][15] 또는 산술 연산을 사용하세요.
 
-#### 정수를 사용한 메트릭 산술 연산 {#metric-arithmetic-using-an-integer}
+{{% collapse-content title="정수를 사용한 메트릭 산술" level="h4" %}}
 
-산술 연산을 수행하여 그래프에 표시되는 메트릭 값을 수정할 수 있습니다. 예를 들어 특정 메트릭의 두 배 값을 시각화하려면 그래프 편집기에서 {{< ui >}}Advanced...{{< /ui >}} 링크를 클릭합니다. 그런 다음 `Formula` 입력란에 다음과 같이 입력합니다. `a * 2`
+산술 연산을 수행하여 그래프에 표시되는 메트릭 값을 수정할 수 있습니다. 예를 들어 특정 메트릭의 두 배 값을 시각화하려면 그래프 편집기에서 {{< ui >}}Advanced...{{< /ui >}} 링크를 클릭합니다. 그런 다음 `Formula` 입력란에 수식을 입력하십시오. 이 케이스에서는 `a * 2`:
 
 {{< img src="dashboards/querying/arithmetic_4.png" alt="수식 예제 - 곱셈" style="width:75%;" >}}
+{{% /collapse-content %}}
 
-#### 두 메트릭 간 산술 연산 {#arithmetic-between-two-metrics}
+{{% collapse-content title="두 메트릭 간 산술" level="h4" %}}
 
 한 메트릭을 다른 메트릭으로 나누어 메트릭의 백분율을 시각화합니다. 예를 들면 다음과 같습니다.
 
@@ -180,12 +181,13 @@ status:error / status:info
 {{< img src="dashboards/querying/arithmetic_6.png" alt="수식 예제 - 로그 비율" style="width:75%;" >}}
 
 **참고**: 수식에는 문자가 할당되지 않습니다. 수식 간에는 산술 연산을 수행할 수 없습니다.
+{{% /collapse-content %}}
 
 #### 시각화에서 쿼리 숨기기{#hide-a-query-from-the-visualization}
 
 위젯에 여러 쿼리와 수식이 있는 경우 개별 쿼리를 숨겨 수식 결과만 그래프에 표시할 수 있습니다. 쿼리의 문자 레이블을 클릭하여 그래프에서 표시 여부를 전환합니다. 파란색 레이블은 쿼리가 표시되고 있음을 의미하며, 회색 레이블은 숨겨져 있음을 의미합니다. 숨겨진 쿼리는 여전히 수식 계산에 사용됩니다.
 
-#### 두 쿼리 간 최소값 또는 최대값 {#minimum-or-maximum-between-two-queries}
+{{% collapse-content title="두 쿼리 간 최소 및 최대" level="h5" %}}
 
 `minimum()` 및 `maximum()`을 사용하여 두 쿼리를 시점별로 비교하고 각 타임스탬프에서 더 낮거나 더 높은 값을 반환할 수 있습니다.
 
@@ -194,10 +196,10 @@ status:error / status:info
 다음은 `maximum()`을 사용하여 두 Availability Zone 간 최대 CPU 사용량을 찾는 예제입니다.
 
 ```text
-maximum(system.cpu.user{availability-zone:eastus-1}, system.cpu.user{availability-zone:eastus-2})
+maximum(system.cpu.user{availability-zone:us-east-1a}, system.cpu.user{availability-zone:us-east-2a})
 ```
 
-{{< img src="dashboards/querying/minmax_metrics_example.png" alt="두 메트릭 쿼리 중 더 높은 값을 표시하는 '최대값' 수식 예제" style="width:75%;" >}}
+{{< img src="dashboards/querying/minmax_metrics_example-2.png" alt="두 메트릭 쿼리 중 더 높은 값을 표시하는 '최대값' 수식 예제" style="width:75%;" >}}
 
 또한 서로 다른 제품의 두 쿼리 간 최소값도 계산할 수 있습니다. 다음은 `minimum()`을 사용하여 오류 상태 로그와 경고 상태 로그 간 최소값을 찾는 예입니다.
 
@@ -206,6 +208,19 @@ minimum(status:error, status:warn)
 ```
 
 {{< img src="dashboards/querying/minmax_logs_platform_example.png" alt="두 로그 쿼리 중 더 낮은 값을 표시하는 '최소값' 수식 예제" style="width:75%;" >}}
+{{% /collapse-content %}}
+
+{{% collapse-content title="time() 함수" level="h5" %}}
+
+`time()` 함수는 현재 Unix 시간을 초 단위의 시계열로 반환합니다. 수식에서 이 함수를 사용하여 메트릭의 타임스탬프를 현재 시간과 비교하십시오. 이렇게 하면 데이터의 최신 상태를 모니터링하거나 만료까지 남은 시간을 계산하는 데 도움이 됩니다.
+
+예를 들어 마지막으로 보고된 백업 이후 경과된 시간을 초 단위로 계산하려면 `time()`를 사용하여 현재 시간과 백업 메트릭의 타임스탬프 간의 차이를 구할 수 있습니다.
+
+```text
+time() - max:backup.last_completed_timestamp{*}
+```
+
+{{% /collapse-content %}}
 
 ### 별칭 생성 {#create-an-alias}
 

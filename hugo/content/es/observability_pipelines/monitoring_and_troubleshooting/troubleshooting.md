@@ -51,7 +51,7 @@ Consulte [Comandos de la CLI del Worker][1] para obtener una lista de comandos y
 
 Para copiar el ID del componente en la interfaz de usuario:
 
-1. Navegue a [Observability Pipelines][1].
+1. Vaya a [Observability Pipelines][1].
 1. Seleccione su canalización.
 1. Abra el panel lateral del componente:
     - Para una fuente o un destino, haga clic en el componente.
@@ -131,7 +131,7 @@ Datadog recomienda mantener la configuración predeterminada `podManagementPolic
 
 Si los registros del Worker muestran `Disk buffer writer has encountered an unrecoverable error` y el pod finalmente entra en `CrashLoopBackOff`, el volumen que almacena el [búfer de disco][24] se quedó sin espacio. Cuando el volumen está lleno, las escrituras parciales corrompen el búfer y el Worker intenta recuperarse repetidamente. La recuperación requiere eliminar manualmente el PVC, lo cual descarta todos los eventos almacenados en búfer en él.
 
-Para evitar que el volumen se quede sin espacio, hágalo al menos un 20% más grande que el tamaño del búfer y configure un monitor para supervisar el espacio libre del volumen. Consulte [Configurar búferes de disco duraderos en Kubernetes][33] para obtener más información.
+Para evitar que el volumen se quede sin espacio, hágalo al menos un 20 % más grande que el tamaño del búfer y configure un monitor en el espacio libre del volumen. Consulte [Configurar búferes de disco duraderos en Kubernetes][33] para obtener más información.
 
 ### Error de verificación de certificado {#certificate-verify-failed}
 
@@ -139,7 +139,7 @@ Si visualiza un error con `certificate verify failed` y `self-signed certificate
 
 ### Errores de carga de Remote Configuration {#remote-configuration-loading-errors}
 
-El Worker utiliza [Remote Configuration][17] para cargar las canalizaciones que usted implementa en la interfaz de usuario de Observability Pipelines. Si el Worker no puede acceder a Remote Configuration, continúa ejecutando su canalización actual y sigue reintentando. Si el Worker recibe una nueva canalización que no logra cargarse, detiene la canalización anterior. No fluyen datos a través de ese Worker hasta que una canalización se carga correctamente.
+El Worker utiliza [Remote Configuration][17] para cargar las canalizaciones que usted implementa en la interfaz de usuario de Observability Pipelines. Si el Worker no puede acceder a Remote Configuration, continúa ejecutando su canalización actual y sigue intentándolo. Si el Worker recibe una nueva canalización que no logra cargarse, detiene la canalización anterior. No fluyen datos a través de ese Worker hasta que una canalización se carga correctamente.
 
 El Worker busca cambios de configuración cada 5 segundos, por lo que un Worker que no puede acceder a Datadog escribe alrededor de 12 registros de error por minuto. Esa tasa es la esperada para un ciclo de reintento y no significa que el problema esté empeorando. Para determinar si necesita tomar medidas, verifique qué error está registrando el Worker y cuánto tiempo persiste el error.
 
@@ -150,14 +150,14 @@ El Worker busca cambios de configuración cada 5 segundos, por lo que un Worker 
 Realice la acción indicada para cada uno de los siguientes errores:
 
 `Fatal error, worker will now exit.`
-: **Descripción**: La recarga de la configuración encontró un error irrecuperable. Este mensaje generalmente aparece en el campo `errors` de un registro `Failed to reload remote configuration.`.
+: **Descripción**: Se produjo un error irrecuperable al recargar la configuración. Este mensaje generalmente aparece en el campo `errors` de un registro `Failed to reload remote configuration.`.
 : **Impacto**: El Worker se detiene.
 : **Acción**: Investigue de inmediato. Verifique el campo `errors` en el registro y si el Worker se está reiniciando.
 
 `Please ensure that the API key you are using is scoped for RC...` o `Please ensure your organisation is enabled for RC...`
-: **Descripción**: La clave de API no tiene el contexto de Remote Configuration o Remote Configuration no está habilitada para su organización.
+: **Descripción**: La clave de API no tiene el contexto de Remote Configuration, o Remote Configuration no está habilitada para su organización.
 : **Impacto**: El Worker se cierra y no vuelve a intentarlo.
-: **Acción**: Asegúrese de que Remote Configuration esté [habilitada para su organización y su clave de API del Worker][17] y luego reinicie el Worker. Consulte [Security considerations][19] para obtener información sobre las salvaguardas implementadas para Remote Configuration.
+: **Acción**: Asegúrese de que Remote Configuration esté [habilitada para su organización y su clave de API de Worker][17], luego reinicie el Worker. Consulte [Security considerations][19] para obtener información sobre las salvaguardas implementadas para Remote Configuration.
 
 `Configuration is invalid.`
 : **Descripción**: La canalización implementada no superó la validación.
@@ -167,7 +167,7 @@ Realice la acción indicada para cada uno de los siguientes errores:
 `Failed to reload remote configuration.`
 : **Descripción**: La nueva canalización se creó pero no pudo iniciarse. Por ejemplo, un puerto ya está en uso o una configuración de destino no es válida.
 : **Impacto**: La canalización anterior se detiene y no fluyen datos a través de ese Worker. El Worker informa `status:errored`.
-: **Acción**: Revise el campo `errors` en el registro para obtener detalles. El Worker vuelve a intentar la misma canalización cada 5 segundos. Un problema temporal, como un puerto que está brevemente en uso, se resuelve por sí solo. De lo contrario, corrija y vuelva a implementar la canalización. Si el problema persiste, comuníquese con el [soporte de Datadog][1].
+: **Acción**: Revise el campo `errors` en el registro para obtener detalles. El Worker vuelve a intentar la misma canalización cada 5 segundos. Un problema temporal, como un puerto que está en uso por poco tiempo, se resuelve por sí solo. De lo contrario, corrija y vuelva a implementar la canalización. Si el problema persiste, comuníquese con el [soporte de Datadog][1].
 
 `RC client wasn't initialized, will retry.`
 : **Descripción**: El Worker no puede comunicarse con Remote Configuration al iniciarse. El Worker vuelve a intentarlo cada 30 segundos.
@@ -269,7 +269,7 @@ Consulte [Procesamiento por lotes de eventos de destinos][6] para obtener más i
 
 ### Error al sincronizar el estado de la cuota {#failed-to-sync-quota-state-error}
 
-El procesador de cuotas está sincronizado en todos los Workers de una organización de Datadog. Para la sincronización, existe un límite de tasa predeterminado de 50 Workers por organización. Cuando hay más de 50 Workers para una organización:
+El procesador de cuotas está sincronizado en todos los Workers de una organización de Datadog. Para la sincronización, existe un límite de tasa predeterminado de 100 Workers por organización. Cuando hay más Workers que este límite para una organización:
 - El procesador continúa ejecutándose, pero no se sincroniza correctamente con los otros Workers, lo que puede provocar que se envíen registros después de haber alcanzado el límite de cuota.
 - El Worker imprime `Failed to sync quota state errors`.
 - [Comuníquese con el soporte técnico][20] si desea aumentar el número predeterminado de Workers por organización.

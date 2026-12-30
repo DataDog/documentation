@@ -49,7 +49,7 @@ These attributes are present on all security findings and describe the fundament
     <tr>
       <td><code>finding_type</code></td>
       <td>string</td>
-      <td><strong>Path:</strong> <code>@finding_type</code><br>Category of the finding. Valid values: <code>api_security</code>, <code>attack_path</code>, <code>runtime_code_vulnerability</code>, <code>static_code_vulnerability</code>, <code>host_and_container_vulnerability</code>, <code>iac_misconfiguration</code>, <code>identity_risk</code>, <code>library_vulnerability</code>, <code>misconfiguration</code>, <code>secret</code>, <code>workload_activity</code>, <code>sensitive_data</code>, <code>code_quality</code>.</td>
+      <td><strong>Path:</strong> <code>@finding_type</code><br>Category of the finding. Valid values: <code>api_security</code>, <code>attack_path</code>, <code>runtime_code_vulnerability</code>, <code>static_code_vulnerability</code>, <code>host_and_container_vulnerability</code>, <code>iac_misconfiguration</code>, <code>identity_risk</code>, <code>library_vulnerability</code>, <code>misconfiguration</code>, <code>secret</code>, <code>workload_activity</code>, <code>sensitive_data</code>, <code>code_quality</code>, <code>security_testing</code>.</td>
     </tr>
     <tr>
       <td><code>first_seen_at</code></td>
@@ -304,7 +304,7 @@ Attributes identifying the cloud resource affected by the finding.
     <tr>
       <td><code>configuration</code></td>
       <td>object</td>
-      <td><strong>Path:</strong> <code>@cloud_resource.configuration</code><br>Configuration of the cloud resource, as returned by the cloud provider.</td>
+      <td><strong>Path:</strong> <code>@cloud_resource.configuration</code><br>클라우드 공급자가 반환한 클라우드 리소스의 구성입니다. 리소스 유형에 대한 공급자의 속성을 포함하므로 속성은 리소스 유형마다 다릅니다. 쿼리는 모든 속성을 기준으로 필터링할 수 있습니다. 예를 들어 <code>@cloud_resource.configuration.architecture</code> 해당 <code>aws_ec2_instance</code> 리소스.</td>
     </tr>
     <tr>
       <td><code>context</code></td>
@@ -564,6 +564,16 @@ Container image where the finding was detected, including registry, repository, 
       <td><strong>Path:</strong> <code>@container_image.base_image</code><br>Base image this container image is built on. A base image is itself a container image and may have its own <code>base_image</code>. Absent when no base image is identified.</td>
     </tr>
     <tr>
+      <td><code>built_at</code></td>
+      <td>integer</td>
+      <td><strong>Path:</strong> <code>@container_image.built_at</code><br>컨테이너 이미지가 빌드된 시점의 타임스탬프(밀리초 단위, UTC). 빌드 시간을 알 수 없는 경우 생략됩니다.</td>
+    </tr>
+    <tr>
+      <td><code>catalog_source</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@container_image.catalog_source</code><br>컨테이너 이미지가 식별된 위치를 나타냅니다. Valid values: <code>public_catalog</code>, <code>private_registry</code>. <code>public_catalog</code> 이미지가 Datadog 공개 이미지 카탈로그에서 식별된 경우. <code>private_registry</code> 조직의 비공개 레지스트리에서 이미지가 식별된 경우(해당 레지스트리에 저장된 공개 이미지의 복사본 포함). 소스를 확인할 수 없는 경우 생략됩니다.</td>
+    </tr>
+    <tr>
       <td><code>git_repository_url</code></td>
       <td>string</td>
       <td><strong>Path:</strong> <code>@container_image.git_repository_url</code><br>URL of the Git repository for the code used to build the container image. Available only when Source Code Integration is configured.</td>
@@ -611,7 +621,7 @@ Container image where the finding was detected, including registry, repository, 
     <tr>
       <td><code>tags</code></td>
       <td>array (string)</td>
-      <td><strong>Path:</strong> <code>@container_image.tags</code><br>Tag part of the container image name (for example, <code>latest</code> or <code>1.2.3</code>).</td>
+      <td><strong>Path:</strong> <code>@container_image.tags</code><br>Tag part of the container image name (for example, <code>latest</code> 또는 <code>1.2.3</code>).</td>
     </tr>
     <tr>
       <td><code>versions</code></td>
@@ -895,9 +905,19 @@ Attributes identifying the Infrastructure as Code (IaC) resource related to the 
   </thead>
   <tbody>
     <tr>
+      <td><code>change</code></td>
+      <td>object</td>
+      <td><strong>Path:</strong> <code>@iac_resource.change</code><br>Terraform 계획이 영향을 받는 리소스에 적용하는 변경 사항을 설명합니다. 계획 작업이 알 수 없는 경우에는 설정되지 않음: 다음의 결과 <code>detection_sources</code> 포함 <code>plan</code> 다음이 없는 <code>change</code> 작업을 알 수 없는 계획 결과입니다. HCL 파일에서만 감지된 결과는 <code>detection_sources</code> 다음으로 설정됨: <code>hcl</code> 만 해당하며 다음은 절대 없음: <code>change</code>. 다음 경우에는 설정되지 않음: <code>platform</code> 다음이 아님 <code>terraform</code>.</td>
+    </tr>
+    <tr>
+      <td><code>detection_sources</code></td>
+      <td>array (string)</td>
+      <td><strong>Path:</strong> <code>@iac_resource.detection_sources</code><br>스캐너가 해당 결과를 감지한 Terraform 입력이며, 정렬되어 있고 중복이 없습니다. Valid values: <code>hcl</code> HCL(HashiCorp Configuration Language) 파일의 경우, <code>plan</code> Terraform 계획의 경우. 다음 경우에는 설정되지 않음: <code>platform</code> 다음이 아님 <code>terraform</code>. 이전 스캐너 버전에서 보고된 결과의 경우 없을 수 있습니다.</td>
+    </tr>
+    <tr>
       <td><code>module</code></td>
       <td>object</td>
-      <td><strong>Path:</strong> <code>@iac_resource.module</code><br>Terraform module that declares the affected resource.</td>
+      <td><strong>Path:</strong> <code>@iac_resource.module</code><br>영향을 받는 리소스를 포함하는 모듈과 스캔된 리포지토리가 해당 모듈에 도달하는 방법을 설명합니다.</td>
     </tr>
     <tr>
       <td><code>platform</code></td>
@@ -912,9 +932,35 @@ Attributes identifying the Infrastructure as Code (IaC) resource related to the 
   </tbody>
 </table>
 
+### 변경 {#change}
+
+Terraform 계획이 영향을 받는 리소스에 적용하는 변경 사항을 설명합니다. 계획 작업을 알 수 없는 경우에는 설정되지 않습니다. `detection_sources`에 `plan` 항목이 포함되지만 `change` 항목은 없는 결과는 작업을 알 수 없는 계획 결과입니다. HCL 파일에서만 감지된 결과는 `detection_sources` 값이 `hcl`로만 설정되며 `change` 항목은 절대 없습니다. `platform` 값이 `terraform` 외의 값이면 설정되지 않습니다.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Attribute name</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>action</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@iac_resource.change.action</code><br>Terraform 계획이 영향을 받는 리소스에 적용하는 변경 사항을 나타냅니다. Valid values: <code>create</code>, <code>update</code>, <code>replace</code>, <code>delete</code>, <code>forget</code>, <code>read</code> (데이터 소스 읽기), <code>no_op</code> (변경 없음). <code>replace</code> 기존 객체를 삭제하거나 Terraform 상태에서 제거하고 그 자리에 새 객체를 생성합니다. <code>forget</code> Terraform 상태에서 객체를 제거하지만 인프라는 유지하므로 삭제가 아닙니다. 여러 리소스 인스턴스나 계획에서 병합된 결과는 가장 중요한 작업을 유지합니다: <code>replace</code>, 그 다음 <code>create</code>, <code>update</code>, 알 수 없는 작업, <code>forget</code>, <code>delete</code>, <code>read</code>, <code>no_op</code>. <code>change</code> 가장 중요한 작업이 알 수 없는 경우 설정되지 않습니다.</td>
+    </tr>
+    <tr>
+      <td><code>is_importing</code></td>
+      <td>boolean</td>
+      <td><strong>Path:</strong> <code>@iac_resource.change.is_importing</code><br><code>true</code> 계획이 영향을 받는 리소스를 Terraform 상태로 가져오는 경우, 작업과 관계없이(가져오기는 <code>no_op</code>), <code>false</code> otherwise. 다음의 경우 항상 설정됩니다: <code>change</code> 가 설정되어 있습니다. 병합된 결과는 다음과 같습니다: <code>true</code> 계획 결과 중 하나라도 리소스를 가져오면 해당하지만, 가장 중요한 작업을 알 수 없는 경우에는 <code>change</code> 설정되지 않습니다.</td>
+    </tr>
+  </tbody>
+</table>
+
 ### Module {#module}
 
-Terraform module that declares the affected resource.
+영향을 받는 리소스를 포함하는 모듈과 스캔된 리포지토리가 해당 모듈에 도달하는 방법을 설명합니다.
 
 <table>
   <thead>
@@ -928,44 +974,44 @@ Terraform module that declares the affected resource.
     <tr>
       <td><code>code_location</code></td>
       <td>object</td>
-      <td><strong>Path:</strong> <code>@iac_resource.module.code_location</code><br>Location of the affected resource relative to the leaf module root.</td>
+      <td><strong>Path:</strong> <code>@iac_resource.module.code_location</code><br>다음의 루트를 기준으로 한 영향을 받는 리소스의 위치 <code>source</code>, 또는 다음의 경우 스캔된 리포지토리를 기준으로 한 위치 <code>source_type</code> is <code>local</code>.</td>
     </tr>
     <tr>
       <td><code>dependency_type</code></td>
       <td>string</td>
-      <td><strong>Path:</strong> <code>@iac_resource.module.dependency_type</code><br>Indicates how the root module reaches the leaf module. Valid values: <code>direct</code>, <code>transitive</code>.</td>
+      <td><strong>Path:</strong> <code>@iac_resource.module.dependency_type</code><br>리포지토리가 영향을 받는 리소스를 보유한 모듈에 도달하는 방법을 나타냅니다. Valid values: <code>direct</code> 모듈 호출이 하나인 경우, <code>transitive</code> 두 개 이상인 경우.</td>
     </tr>
     <tr>
       <td><code>module_path</code></td>
       <td>array (object)</td>
-      <td><strong>Path:</strong> <code>@iac_resource.module.module_path</code><br>Ordered module call chain from the declaration in your repository to the leaf module. Omitted for directly called modules.</td>
+      <td><strong>Path:</strong> <code>@iac_resource.module.module_path</code><br>리포지토리 선언부터 영향받는 리소스를 보유한 모듈까지 순서대로 나열된 모듈 호출. 다음에 대한 항목 하나와 <code>direct</code> 다음에 대한 항목 두 개 이상을 포함합니다 <code>transitive</code>. 다음의 경우 없을 수 있습니다 <code>direct</code> 이전 스캐너 버전에서 보고된 결과.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td>string</td>
-      <td><strong>Path:</strong> <code>@iac_resource.module.name</code><br>Terraform label of the leaf module.</td>
+      <td><strong>Path:</strong> <code>@iac_resource.module.name</code><br>(사용 중단됨) 영향받는 리소스를 보유한 모듈의 Terraform 레이블. Use <code>@iac_resource.module.module_path.name</code> instead.</td>
     </tr>
     <tr>
       <td><code>source</code></td>
       <td>string</td>
-      <td><strong>Path:</strong> <code>@iac_resource.module.source</code><br>Normalized source address of the leaf module, with credentials removed.</td>
+      <td><strong>Path:</strong> <code>@iac_resource.module.source</code><br>다음을 보유한 리포지토리 또는 패키지의 정규화된, 자격 증명이 없는 소스 <code>code_location</code>, 하위 디렉터리 제외. 다음 경우에는 설정되지 않음: <code>source_type</code> is <code>local</code>.</td>
     </tr>
     <tr>
       <td><code>source_type</code></td>
       <td>string</td>
-      <td><strong>Path:</strong> <code>@iac_resource.module.source_type</code><br>Type of source used by the leaf module. Valid values: <code>registry</code>, <code>git</code>, <code>local</code>.</td>
+      <td><strong>Path:</strong> <code>@iac_resource.module.source_type</code><br>다음을 포함하는 소스 유형 <code>code_location</code>. 유효한 값: <code>registry</code>, <code>git</code>, <code>local</code>.</td>
     </tr>
     <tr>
       <td><code>version</code></td>
       <td>string</td>
-      <td><strong>Path:</strong> <code>@iac_resource.module.version</code><br>Resolved registry version or Git reference of the leaf module.</td>
+      <td><strong>Path:</strong> <code>@iac_resource.module.version</code><br>다음에 대한 확인된 레지스트리 버전 또는 Git 참조 <code>source</code>. 다음 경우에는 설정되지 않음: <code>source_type</code> is <code>local</code>.</td>
     </tr>
   </tbody>
 </table>
 
 ### Code Location {#code-location}
 
-Location of the affected resource relative to the leaf module root.
+`source`의 루트를 기준으로 한 영향받는 리소스의 위치, 또는 `source_type`가 `local`일 때 스캔된 리포지토리를 기준으로 한 위치.
 
 <table>
   <thead>
@@ -1021,7 +1067,7 @@ Location of the affected resource relative to the leaf module root.
 
 ### Module Path {#module-path}
 
-Ordered module call chain from the declaration in your repository to the leaf module. Omitted for directly called modules.
+리포지토리 선언부터 영향받는 리소스를 보유한 모듈까지 순서대로 나열된 모듈 호출. `direct`에 대한 항목 하나와 `transitive`에 대한 항목 두 개 이상을 포함합니다. 이전 스캐너 버전에서 보고된 `direct` 결과의 경우 없을 수 있습니다.
 
 <table>
   <thead>
@@ -1035,7 +1081,7 @@ Ordered module call chain from the declaration in your repository to the leaf mo
     <tr>
       <td><code>code_location</code></td>
       <td>object</td>
-      <td><strong>Path:</strong> <code>@iac_resource.module.module_path.code_location</code><br>Location of the module declaration relative to its caller.</td>
+      <td><strong>Path:</strong> <code>@iac_resource.module.module_path.code_location</code><br>모듈 호출을 선언하는 리포지토리 또는 패키지의 루트를 기준으로 한 모듈 호출의 위치.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
@@ -1062,7 +1108,7 @@ Ordered module call chain from the declaration in your repository to the leaf mo
 
 ### Code Location {#code-location-1}
 
-Location of the module declaration relative to its caller.
+모듈 호출을 선언하는 리포지토리 또는 패키지의 루트를 기준으로 한 모듈 호출의 위치.
 
 <table>
   <thead>
@@ -1250,7 +1296,7 @@ Package manager information. A package manager automates the installation, upgra
     <tr>
       <td><code>scope</code></td>
       <td>string</td>
-      <td><strong>Path:</strong> <code>@package.scope</code><br>Intended usage scope of the package (<code>production</code> or <code>development</code>).</td>
+      <td><strong>Path:</strong> <code>@package.scope</code><br>Intended usage scope of the package (<code>production</code> 또는 <code>development</code>).</td>
     </tr>
     <tr>
       <td><code>type</code></td>
@@ -1466,7 +1512,7 @@ Version declared for the root parent.
 
 ### Disk Locations {#disk-locations}
 
-Contains the on-disk locations where this package was found.
+패키지가 발견된 디스크상의 위치.
 
 <table>
   <thead>
@@ -1724,7 +1770,7 @@ Version declared for the root parent.
 
 {{% collapse-content title="Remediation" level="h3" id="remediation" %}}
 
-Information about the finding's remediation.
+Information about the finding's remediation. `workload_activity` 결과의 경우, 워크로드 강화 규칙만 이를 설정하며 다른 워크로드 활동 결과에는 수정 조치가 없습니다.
 
 <table>
   <thead>
@@ -1735,6 +1781,11 @@ Information about the finding's remediation.
     </tr>
   </thead>
   <tbody>
+    <tr>
+      <td><code>applies_to_image</code></td>
+      <td>object</td>
+      <td><strong>Path:</strong> <code>@remediation.applies_to_image</code><br>권장 수정 조치가 적용되는 이미지입니다. 이미지 업그레이드의 경우 교체할 이미지입니다. 패키지 수정의 경우, 패키지를 업그레이드해야 하는 이미지입니다. 수정 조치가 없거나 이미지에 알려진 다이제스트가 없는 경우 표시되지 않습니다.</td>
+    </tr>
     <tr>
       <td><code>base_image</code></td>
       <td>object</td>
@@ -1783,7 +1834,7 @@ Information about the finding's remediation.
     <tr>
       <td><code>recommended</code></td>
       <td>object</td>
-      <td><strong>Path:</strong> <code>@remediation.recommended</code><br>Recommended remediation details.</td>
+      <td><strong>Path:</strong> <code>@remediation.recommended</code><br>권장 수정 조치의 세부 정보. 그 형태는 결과 유형에 따라 다릅니다. 취약점 결과의 경우, 권장 패키지가 포함되며 그 유형은 <code>recommended_type</code>. 다음 <code>workload_activity</code> 결과의 경우, 구성 조각이 포함됩니다: <code>format</code> (<code>yaml</code> 또는 <code>json</code>), <code>fragment</code> (적용할 콘텐츠) 및 선택 사항인 <code>target_path</code>. 존재할 경우, <code>target_path</code> 워크로드 매니페스트에서 삽입 지점의 JSONPath이며, 호스트 워크로드와 JSON seccomp 프로필에는 없습니다.</td>
     </tr>
     <tr>
       <td><code>recommended_type</code></td>
@@ -1794,6 +1845,32 @@ Information about the finding's remediation.
       <td><code>root_package</code></td>
       <td>object</td>
       <td><strong>Path:</strong> <code>@remediation.root_package</code><br>Remediation root package information.</td>
+    </tr>
+  </tbody>
+</table>
+
+### 이미지에 적용 {#applies-to-image}
+
+권장 수정 조치가 적용되는 이미지입니다. 이미지 업그레이드의 경우 교체할 이미지입니다. 패키지 수정의 경우, 패키지를 업그레이드해야 하는 이미지입니다. 수정 조치가 없거나 이미지에 알려진 다이제스트가 없는 경우 표시되지 않습니다.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Attribute name</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>catalog_source</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.applies_to_image.catalog_source</code><br>참조된 이미지가 식별된 카탈로그입니다. Valid values: <code>public_catalog</code>, <code>private_registry</code>. 값은 <code>catalog_source</code> 해당 이미지의 <code>container_image</code> 체인에 있는 값과 같습니다. 소스를 확인할 수 없는 경우 부재합니다.</td>
+    </tr>
+    <tr>
+      <td><code>repo_digests</code></td>
+      <td>array (string)</td>
+      <td><strong>Path:</strong> <code>@remediation.applies_to_image.repo_digests</code><br>이미지의 리포지토리 다이제스트 (<code>sha256:...</code>)입니다. 목록은 <code>repo_digests</code> 참조된 이미지의 <code>container_image</code> 체인에 있는 값과 같습니다.</td>
     </tr>
   </tbody>
 </table>
@@ -1902,7 +1979,7 @@ Code changes required to remediate the finding.
     <tr>
       <td><code>content</code></td>
       <td>string</td>
-      <td><strong>Path:</strong> <code>@remediation.code_update.edits.content</code><br>Contents of the code change.</td>
+      <td><strong>Path:</strong> <code>@remediation.code_update.edits.content</code><br>변경 사항에 의해 삽입된 코드를 포함합니다. 일 때 필수입니다. <code>type</code> is <code>add</code>, <code>update</code>, or <code>unknown</code>. 일 때 생략할 수 있습니다. <code>type</code> is <code>remove</code>.</td>
     </tr>
     <tr>
       <td><code>line_end</code></td>
@@ -2123,6 +2200,11 @@ Remediation package information.
       <td><strong>Path:</strong> <code>@remediation.package.closest_no_vulnerabilities</code><br>Closest package version with no vulnerabilities.</td>
     </tr>
     <tr>
+      <td><code>latest_minimum_risk_only_no_fix_vulnerabilities</code></td>
+      <td>array (object)</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities</code><br>수정 방법이 제공되지 않은 취약점만 포함하는 최신 패키지 버전으로, 위험 노출을 최소화합니다.</td>
+    </tr>
+    <tr>
       <td><code>latest_no_critical</code></td>
       <td>array (object)</td>
       <td><strong>Path:</strong> <code>@remediation.package.latest_no_critical</code><br>The latest remediation package version with no critical vulnerabilities (based on base score).</td>
@@ -2179,6 +2261,11 @@ Current package version that the finding was detected on, before any remediation
       <td><strong>Path:</strong> <code>@remediation.package.base.original_name</code><br>Original name of the recommended package that fixes the finding.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>integer</td>
+      <td><strong>Path:</strong> <code>@remediation.package.base.published_at</code><br>권장 패키지 버전이 게시된 시점의 타임스탬프(밀리초 단위, UTC)입니다.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>array (object)</td>
       <td><strong>Path:</strong> <code>@remediation.package.base.remaining_advisories</code><br>Advisories that will remain unfixed if the remediation is applied.</td>
@@ -2214,6 +2301,11 @@ Advisories that the remediation will fix.
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.package.base.fixed_advisories.id</code><br>Identifier of the advisory.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.base.fixed_advisories.severity</code><br>권고의 조정된 심각도를 포함합니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -2240,6 +2332,11 @@ Advisories that will appear if the remediation is applied.
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.package.base.new_advisories.id</code><br>Identifier of the advisory.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.base.new_advisories.severity</code><br>권고문의 조정된 심각도를 포함합니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -2265,6 +2362,11 @@ Advisories that will remain unfixed if the remediation is applied.
       <td><code>id</code></td>
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.package.base.remaining_advisories.id</code><br>Identifier of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.base.remaining_advisories.severity</code><br>권고문의 조정된 심각도를 포함합니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -2313,6 +2415,11 @@ Closest package version that only contains vulnerabilities for which no fix is a
       <td><strong>Path:</strong> <code>@remediation.package.closest_minimum_risk_only_no_fix_vulnerabilities.original_name</code><br>Original name of the recommended package that fixes the finding.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>integer</td>
+      <td><strong>Path:</strong> <code>@remediation.package.closest_minimum_risk_only_no_fix_vulnerabilities.published_at</code><br>권장 패키지 버전이 게시된 시점의 타임스탬프(밀리초 단위, UTC)입니다.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>array (object)</td>
       <td><strong>Path:</strong> <code>@remediation.package.closest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories</code><br>Advisories that will remain unfixed if the remediation is applied.</td>
@@ -2348,6 +2455,11 @@ Advisories that the remediation will fix.
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.package.closest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.id</code><br>Identifier of the advisory.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.closest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.severity</code><br>권고문의 조정된 심각도를 포함합니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -2374,6 +2486,11 @@ Advisories that will appear if the remediation is applied.
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.package.closest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.id</code><br>Identifier of the advisory.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.closest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.severity</code><br>권고문의 조정된 심각도를 포함합니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -2399,6 +2516,11 @@ Advisories that will remain unfixed if the remediation is applied.
       <td><code>id</code></td>
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.package.closest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.id</code><br>Identifier of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.closest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.severity</code><br>권고문의 조정된 심각도를 포함합니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -2447,6 +2569,11 @@ Closest package version with no critical vulnerabilities (based on base score).
       <td><strong>Path:</strong> <code>@remediation.package.closest_no_critical.original_name</code><br>Original name of the recommended package that fixes the finding.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>integer</td>
+      <td><strong>Path:</strong> <code>@remediation.package.closest_no_critical.published_at</code><br>권장 패키지 버전이 게시된 시점의 타임스탬프(밀리초 단위, UTC)입니다.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>array (object)</td>
       <td><strong>Path:</strong> <code>@remediation.package.closest_no_critical.remaining_advisories</code><br>Advisories that will remain unfixed if the remediation is applied.</td>
@@ -2482,6 +2609,11 @@ Advisories that the remediation will fix.
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.package.closest_no_critical.fixed_advisories.id</code><br>Identifier of the advisory.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.closest_no_critical.fixed_advisories.severity</code><br>권고문의 조정된 심각도를 포함합니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -2508,6 +2640,11 @@ Advisories that will appear if the remediation is applied.
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.package.closest_no_critical.new_advisories.id</code><br>Identifier of the advisory.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.closest_no_critical.new_advisories.severity</code><br>권고문의 조정된 심각도를 포함합니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -2533,6 +2670,11 @@ Advisories that will remain unfixed if the remediation is applied.
       <td><code>id</code></td>
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.package.closest_no_critical.remaining_advisories.id</code><br>Identifier of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.closest_no_critical.remaining_advisories.severity</code><br>권고문의 조정된 심각도를 포함합니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -2581,6 +2723,11 @@ Closest package version with no vulnerabilities.
       <td><strong>Path:</strong> <code>@remediation.package.closest_no_vulnerabilities.original_name</code><br>Original name of the recommended package that fixes the finding.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>integer</td>
+      <td><strong>Path:</strong> <code>@remediation.package.closest_no_vulnerabilities.published_at</code><br>권장 패키지 버전이 게시된 시간(밀리초, UTC 기준)입니다.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>array (object)</td>
       <td><strong>Path:</strong> <code>@remediation.package.closest_no_vulnerabilities.remaining_advisories</code><br>Advisories that will remain unfixed if the remediation is applied.</td>
@@ -2616,6 +2763,11 @@ Advisories that the remediation will fix.
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.package.closest_no_vulnerabilities.fixed_advisories.id</code><br>Identifier of the advisory.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.closest_no_vulnerabilities.fixed_advisories.severity</code><br>권고 사항의 조정된 심각도가 포함되어 있습니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -2642,6 +2794,11 @@ Advisories that will appear if the remediation is applied.
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.package.closest_no_vulnerabilities.new_advisories.id</code><br>Identifier of the advisory.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.closest_no_vulnerabilities.new_advisories.severity</code><br>권고 사항의 조정된 심각도가 포함되어 있습니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -2667,6 +2824,165 @@ Advisories that will remain unfixed if the remediation is applied.
       <td><code>id</code></td>
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.package.closest_no_vulnerabilities.remaining_advisories.id</code><br>Identifier of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.closest_no_vulnerabilities.remaining_advisories.severity</code><br>권고 사항의 조정된 심각도가 포함되어 있습니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### 수정 방법이 없는 취약점만 포함하는 위험 최소화 최신 버전 {#latest-minimum-risk-only-no-fix-vulnerabilities}
+
+수정 방법이 없는 취약점만 포함하여 위험 노출을 최소화하는 최신 패키지 버전입니다.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Attribute name</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>fixed_advisories</code></td>
+      <td>array (object)</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories</code><br>Advisories that the remediation will fix.</td>
+    </tr>
+    <tr>
+      <td><code>has_incomplete_data</code></td>
+      <td>boolean</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.has_incomplete_data</code><br>Flag to indicate whether the remediation may have incomplete dependency data and therefore may not be 100% accurate.</td>
+    </tr>
+    <tr>
+      <td><code>is_auto_solvable</code></td>
+      <td>boolean</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.is_auto_solvable</code><br>Flag to indicate whether the remediation is autosolvable (only recompiling is needed).</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.name</code><br>Recommended package name that fixes the finding.</td>
+    </tr>
+    <tr>
+      <td><code>new_advisories</code></td>
+      <td>array (object)</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories</code><br>Advisories that will appear if the remediation is applied.</td>
+    </tr>
+    <tr>
+      <td><code>original_name</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.original_name</code><br>Original name of the recommended package that fixes the finding.</td>
+    </tr>
+    <tr>
+      <td><code>published_at</code></td>
+      <td>integer</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.published_at</code><br>권장 패키지 버전이 게시된 시간(밀리초, UTC 기준)입니다.</td>
+    </tr>
+    <tr>
+      <td><code>remaining_advisories</code></td>
+      <td>array (object)</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories</code><br>Advisories that will remain unfixed if the remediation is applied.</td>
+    </tr>
+    <tr>
+      <td><code>version</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.version</code><br>Recommended package version that fixes the finding.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Fixed Advisories {#fixed-advisories-4}
+
+Advisories that the remediation will fix.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Attribute name</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>base_severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.base_severity</code><br>Base severity of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>id</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.id</code><br>Identifier of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.severity</code><br>권고 사항의 조정된 심각도가 포함되어 있습니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### New Advisories {#new-advisories-4}
+
+Advisories that will appear if the remediation is applied.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Attribute name</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>base_severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.base_severity</code><br>Base severity of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>id</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.id</code><br>Identifier of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.severity</code><br>권고 사항의 조정된 심각도가 포함되어 있습니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Remaining Advisories {#remaining-advisories-4}
+
+Advisories that will remain unfixed if the remediation is applied.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Attribute name</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>base_severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.base_severity</code><br>Base severity of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>id</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.id</code><br>Identifier of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.severity</code><br>권고 사항의 조정된 심각도가 포함되어 있습니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -2715,6 +3031,11 @@ The latest remediation package version with no critical vulnerabilities (based o
       <td><strong>Path:</strong> <code>@remediation.package.latest_no_critical.original_name</code><br>Original name of the recommended package that fixes the finding.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>integer</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_no_critical.published_at</code><br>권장 패키지 버전이 게시된 시간(밀리초, UTC 기준)입니다.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>array (object)</td>
       <td><strong>Path:</strong> <code>@remediation.package.latest_no_critical.remaining_advisories</code><br>Advisories that will remain unfixed if the remediation is applied.</td>
@@ -2727,7 +3048,7 @@ The latest remediation package version with no critical vulnerabilities (based o
   </tbody>
 </table>
 
-### Fixed Advisories {#fixed-advisories-4}
+### Fixed Advisories {#fixed-advisories-5}
 
 Advisories that the remediation will fix.
 
@@ -2750,10 +3071,15 @@ Advisories that the remediation will fix.
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.package.latest_no_critical.fixed_advisories.id</code><br>Identifier of the advisory.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_no_critical.fixed_advisories.severity</code><br>권고 사항의 조정된 심각도가 포함되어 있습니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### New Advisories {#new-advisories-4}
+### New Advisories {#new-advisories-5}
 
 Advisories that will appear if the remediation is applied.
 
@@ -2776,10 +3102,15 @@ Advisories that will appear if the remediation is applied.
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.package.latest_no_critical.new_advisories.id</code><br>Identifier of the advisory.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_no_critical.new_advisories.severity</code><br>권고 사항의 조정된 심각도를 포함합니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Remaining Advisories {#remaining-advisories-4}
+### Remaining Advisories {#remaining-advisories-5}
 
 Advisories that will remain unfixed if the remediation is applied.
 
@@ -2801,6 +3132,11 @@ Advisories that will remain unfixed if the remediation is applied.
       <td><code>id</code></td>
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.package.latest_no_critical.remaining_advisories.id</code><br>Identifier of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_no_critical.remaining_advisories.severity</code><br>권고 사항의 조정된 심각도를 포함합니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -2849,6 +3185,11 @@ Latest package version with no vulnerabilities.
       <td><strong>Path:</strong> <code>@remediation.package.latest_no_vulnerabilities.original_name</code><br>Original name of the recommended package that fixes the finding.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>integer</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_no_vulnerabilities.published_at</code><br>권장 패키지 버전이 게시된 타임스탬프(밀리초, UTC)입니다.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>array (object)</td>
       <td><strong>Path:</strong> <code>@remediation.package.latest_no_vulnerabilities.remaining_advisories</code><br>Advisories that will remain unfixed if the remediation is applied.</td>
@@ -2861,7 +3202,7 @@ Latest package version with no vulnerabilities.
   </tbody>
 </table>
 
-### Fixed Advisories {#fixed-advisories-5}
+### Fixed Advisories {#fixed-advisories-6}
 
 Advisories that the remediation will fix.
 
@@ -2884,10 +3225,15 @@ Advisories that the remediation will fix.
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.package.latest_no_vulnerabilities.fixed_advisories.id</code><br>Identifier of the advisory.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_no_vulnerabilities.fixed_advisories.severity</code><br>권고 사항의 조정된 심각도를 포함합니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### New Advisories {#new-advisories-5}
+### New Advisories {#new-advisories-6}
 
 Advisories that will appear if the remediation is applied.
 
@@ -2910,10 +3256,15 @@ Advisories that will appear if the remediation is applied.
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.package.latest_no_vulnerabilities.new_advisories.id</code><br>Identifier of the advisory.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_no_vulnerabilities.new_advisories.severity</code><br>권고 사항의 조정된 심각도를 포함합니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Remaining Advisories {#remaining-advisories-5}
+### Remaining Advisories {#remaining-advisories-6}
 
 Advisories that will remain unfixed if the remediation is applied.
 
@@ -2935,6 +3286,11 @@ Advisories that will remain unfixed if the remediation is applied.
       <td><code>id</code></td>
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.package.latest_no_vulnerabilities.remaining_advisories.id</code><br>Identifier of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_no_vulnerabilities.remaining_advisories.severity</code><br>권고 사항의 조정된 심각도를 포함합니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -2971,6 +3327,11 @@ Remediation root package information.
       <td><code>closest_no_vulnerabilities</code></td>
       <td>array (object)</td>
       <td><strong>Path:</strong> <code>@remediation.root_package.closest_no_vulnerabilities</code><br>Closest package version with no vulnerabilities.</td>
+    </tr>
+    <tr>
+      <td><code>latest_minimum_risk_only_no_fix_vulnerabilities</code></td>
+      <td>array (object)</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities</code><br>수정 방법이 제공되지 않는 취약점만 포함하여 위험 노출을 최소화하는 최신 패키지 버전입니다.</td>
     </tr>
     <tr>
       <td><code>latest_no_critical</code></td>
@@ -3029,6 +3390,11 @@ Current package version that the finding was detected on, before any remediation
       <td><strong>Path:</strong> <code>@remediation.root_package.base.original_name</code><br>Original name of the recommended package that fixes the finding.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>integer</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.base.published_at</code><br>권장 패키지 버전이 게시된 타임스탬프(밀리초, UTC)입니다.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>array (object)</td>
       <td><strong>Path:</strong> <code>@remediation.root_package.base.remaining_advisories</code><br>Advisories that will remain unfixed if the remediation is applied.</td>
@@ -3041,7 +3407,7 @@ Current package version that the finding was detected on, before any remediation
   </tbody>
 </table>
 
-### Fixed Advisories {#fixed-advisories-6}
+### Fixed Advisories {#fixed-advisories-7}
 
 Advisories that the remediation will fix.
 
@@ -3064,10 +3430,15 @@ Advisories that the remediation will fix.
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.root_package.base.fixed_advisories.id</code><br>Identifier of the advisory.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.base.fixed_advisories.severity</code><br>권고 사항의 조정된 심각도를 포함합니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### New Advisories {#new-advisories-6}
+### New Advisories {#new-advisories-7}
 
 Advisories that will appear if the remediation is applied.
 
@@ -3090,10 +3461,15 @@ Advisories that will appear if the remediation is applied.
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.root_package.base.new_advisories.id</code><br>Identifier of the advisory.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.base.new_advisories.severity</code><br>권고 사항의 조정된 심각도를 포함합니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Remaining Advisories {#remaining-advisories-6}
+### Remaining Advisories {#remaining-advisories-7}
 
 Advisories that will remain unfixed if the remediation is applied.
 
@@ -3115,6 +3491,11 @@ Advisories that will remain unfixed if the remediation is applied.
       <td><code>id</code></td>
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.root_package.base.remaining_advisories.id</code><br>Identifier of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.base.remaining_advisories.severity</code><br>권고문의 조정된 심각도를 포함합니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -3163,6 +3544,11 @@ Closest package version that only contains vulnerabilities for which no fix is a
       <td><strong>Path:</strong> <code>@remediation.root_package.closest_minimum_risk_only_no_fix_vulnerabilities.original_name</code><br>Original name of the recommended package that fixes the finding.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>integer</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.closest_minimum_risk_only_no_fix_vulnerabilities.published_at</code><br>권장 패키지 버전이 게시된 시점의 타임스탬프(밀리초 단위, UTC)입니다.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>array (object)</td>
       <td><strong>Path:</strong> <code>@remediation.root_package.closest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories</code><br>Advisories that will remain unfixed if the remediation is applied.</td>
@@ -3175,7 +3561,7 @@ Closest package version that only contains vulnerabilities for which no fix is a
   </tbody>
 </table>
 
-### Fixed Advisories {#fixed-advisories-7}
+### Fixed Advisories {#fixed-advisories-8}
 
 Advisories that the remediation will fix.
 
@@ -3198,10 +3584,15 @@ Advisories that the remediation will fix.
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.root_package.closest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.id</code><br>Identifier of the advisory.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.closest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.severity</code><br>권고문의 조정된 심각도를 포함합니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### New Advisories {#new-advisories-7}
+### New Advisories {#new-advisories-8}
 
 Advisories that will appear if the remediation is applied.
 
@@ -3224,10 +3615,15 @@ Advisories that will appear if the remediation is applied.
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.root_package.closest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.id</code><br>Identifier of the advisory.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.closest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.severity</code><br>권고문의 조정된 심각도를 포함합니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Remaining Advisories {#remaining-advisories-7}
+### Remaining Advisories {#remaining-advisories-8}
 
 Advisories that will remain unfixed if the remediation is applied.
 
@@ -3249,6 +3645,11 @@ Advisories that will remain unfixed if the remediation is applied.
       <td><code>id</code></td>
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.root_package.closest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.id</code><br>Identifier of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.closest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.severity</code><br>권고문의 조정된 심각도를 포함합니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -3297,6 +3698,11 @@ Closest package version with no critical vulnerabilities (based on base score).
       <td><strong>Path:</strong> <code>@remediation.root_package.closest_no_critical.original_name</code><br>Original name of the recommended package that fixes the finding.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>integer</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.closest_no_critical.published_at</code><br>권장 패키지 버전이 게시된 시점의 타임스탬프(밀리초 단위, UTC)입니다.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>array (object)</td>
       <td><strong>Path:</strong> <code>@remediation.root_package.closest_no_critical.remaining_advisories</code><br>Advisories that will remain unfixed if the remediation is applied.</td>
@@ -3309,7 +3715,7 @@ Closest package version with no critical vulnerabilities (based on base score).
   </tbody>
 </table>
 
-### Fixed Advisories {#fixed-advisories-8}
+### Fixed Advisories {#fixed-advisories-9}
 
 Advisories that the remediation will fix.
 
@@ -3332,10 +3738,15 @@ Advisories that the remediation will fix.
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.root_package.closest_no_critical.fixed_advisories.id</code><br>Identifier of the advisory.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.closest_no_critical.fixed_advisories.severity</code><br>권고문의 조정된 심각도를 포함합니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### New Advisories {#new-advisories-8}
+### New Advisories {#new-advisories-9}
 
 Advisories that will appear if the remediation is applied.
 
@@ -3358,10 +3769,15 @@ Advisories that will appear if the remediation is applied.
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.root_package.closest_no_critical.new_advisories.id</code><br>Identifier of the advisory.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.closest_no_critical.new_advisories.severity</code><br>권고문의 조정된 심각도를 포함합니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Remaining Advisories {#remaining-advisories-8}
+### Remaining Advisories {#remaining-advisories-9}
 
 Advisories that will remain unfixed if the remediation is applied.
 
@@ -3383,6 +3799,11 @@ Advisories that will remain unfixed if the remediation is applied.
       <td><code>id</code></td>
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.root_package.closest_no_critical.remaining_advisories.id</code><br>Identifier of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.closest_no_critical.remaining_advisories.severity</code><br>권고문의 조정된 심각도를 포함합니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -3431,6 +3852,11 @@ Closest package version with no vulnerabilities.
       <td><strong>Path:</strong> <code>@remediation.root_package.closest_no_vulnerabilities.original_name</code><br>Original name of the recommended package that fixes the finding.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>integer</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.closest_no_vulnerabilities.published_at</code><br>권장 패키지 버전이 게시된 밀리초 단위의 타임스탬프(UTC)입니다.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>array (object)</td>
       <td><strong>Path:</strong> <code>@remediation.root_package.closest_no_vulnerabilities.remaining_advisories</code><br>Advisories that will remain unfixed if the remediation is applied.</td>
@@ -3443,7 +3869,7 @@ Closest package version with no vulnerabilities.
   </tbody>
 </table>
 
-### Fixed Advisories {#fixed-advisories-9}
+### Fixed Advisories {#fixed-advisories-10}
 
 Advisories that the remediation will fix.
 
@@ -3466,10 +3892,15 @@ Advisories that the remediation will fix.
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.root_package.closest_no_vulnerabilities.fixed_advisories.id</code><br>Identifier of the advisory.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.closest_no_vulnerabilities.fixed_advisories.severity</code><br>권고문의 조정된 심각도가 포함되어 있습니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### New Advisories {#new-advisories-9}
+### New Advisories {#new-advisories-10}
 
 Advisories that will appear if the remediation is applied.
 
@@ -3492,10 +3923,15 @@ Advisories that will appear if the remediation is applied.
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.root_package.closest_no_vulnerabilities.new_advisories.id</code><br>Identifier of the advisory.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.closest_no_vulnerabilities.new_advisories.severity</code><br>권고문의 조정된 심각도가 포함되어 있습니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Remaining Advisories {#remaining-advisories-9}
+### Remaining Advisories {#remaining-advisories-10}
 
 Advisories that will remain unfixed if the remediation is applied.
 
@@ -3517,6 +3953,165 @@ Advisories that will remain unfixed if the remediation is applied.
       <td><code>id</code></td>
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.root_package.closest_no_vulnerabilities.remaining_advisories.id</code><br>Identifier of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.closest_no_vulnerabilities.remaining_advisories.severity</code><br>권고문의 조정된 심각도가 포함되어 있습니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### 수정 방법이 없는 취약점만 포함하는 최신 최소 위험 버전 {#latest-minimum-risk-only-no-fix-vulnerabilities-1}
+
+수정 방법이 제공되지 않는 취약점만 포함하여 위험 노출을 최소화하는 최신 패키지 버전입니다.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Attribute name</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>fixed_advisories</code></td>
+      <td>array (object)</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories</code><br>Advisories that the remediation will fix.</td>
+    </tr>
+    <tr>
+      <td><code>has_incomplete_data</code></td>
+      <td>boolean</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.has_incomplete_data</code><br>Flag to indicate whether the remediation may have incomplete dependency data and therefore may not be 100% accurate.</td>
+    </tr>
+    <tr>
+      <td><code>is_auto_solvable</code></td>
+      <td>boolean</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.is_auto_solvable</code><br>Flag to indicate whether the remediation is autosolvable (only recompiling is needed).</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.name</code><br>Recommended package name that fixes the finding.</td>
+    </tr>
+    <tr>
+      <td><code>new_advisories</code></td>
+      <td>array (object)</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories</code><br>Advisories that will appear if the remediation is applied.</td>
+    </tr>
+    <tr>
+      <td><code>original_name</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.original_name</code><br>Original name of the recommended package that fixes the finding.</td>
+    </tr>
+    <tr>
+      <td><code>published_at</code></td>
+      <td>integer</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.published_at</code><br>권장 패키지 버전이 게시된 밀리초 단위의 타임스탬프(UTC)입니다.</td>
+    </tr>
+    <tr>
+      <td><code>remaining_advisories</code></td>
+      <td>array (object)</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories</code><br>Advisories that will remain unfixed if the remediation is applied.</td>
+    </tr>
+    <tr>
+      <td><code>version</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.version</code><br>Recommended package version that fixes the finding.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Fixed Advisories {#fixed-advisories-11}
+
+Advisories that the remediation will fix.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Attribute name</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>base_severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.base_severity</code><br>Base severity of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>id</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.id</code><br>Identifier of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.severity</code><br>권고문의 조정된 심각도가 포함되어 있습니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### New Advisories {#new-advisories-11}
+
+Advisories that will appear if the remediation is applied.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Attribute name</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>base_severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.base_severity</code><br>Base severity of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>id</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.id</code><br>Identifier of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.severity</code><br>권고문의 조정된 심각도가 포함되어 있습니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Remaining Advisories {#remaining-advisories-11}
+
+Advisories that will remain unfixed if the remediation is applied.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Attribute name</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>base_severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.base_severity</code><br>Base severity of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>id</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.id</code><br>Identifier of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.severity</code><br>권고문의 조정된 심각도가 포함되어 있습니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -3565,6 +4160,11 @@ The latest remediation package version with no critical vulnerabilities (based o
       <td><strong>Path:</strong> <code>@remediation.root_package.latest_no_critical.original_name</code><br>Original name of the recommended package that fixes the finding.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>integer</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_no_critical.published_at</code><br>권장 패키지 버전이 게시된 밀리초 단위의 타임스탬프(UTC)입니다.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>array (object)</td>
       <td><strong>Path:</strong> <code>@remediation.root_package.latest_no_critical.remaining_advisories</code><br>Advisories that will remain unfixed if the remediation is applied.</td>
@@ -3577,7 +4177,7 @@ The latest remediation package version with no critical vulnerabilities (based o
   </tbody>
 </table>
 
-### Fixed Advisories {#fixed-advisories-10}
+### 수정된 권고문 {#fixed-advisories-12}
 
 Advisories that the remediation will fix.
 
@@ -3600,10 +4200,15 @@ Advisories that the remediation will fix.
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.root_package.latest_no_critical.fixed_advisories.id</code><br>Identifier of the advisory.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_no_critical.fixed_advisories.severity</code><br>권고문의 조정된 심각도가 포함되어 있습니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### New Advisories {#new-advisories-10}
+### 새 권고문 {#new-advisories-12}
 
 Advisories that will appear if the remediation is applied.
 
@@ -3626,10 +4231,15 @@ Advisories that will appear if the remediation is applied.
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.root_package.latest_no_critical.new_advisories.id</code><br>Identifier of the advisory.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_no_critical.new_advisories.severity</code><br>권고문의 조정된 심각도가 포함되어 있습니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Remaining Advisories {#remaining-advisories-10}
+### 남은 권고 사항 {#remaining-advisories-12}
 
 Advisories that will remain unfixed if the remediation is applied.
 
@@ -3651,6 +4261,11 @@ Advisories that will remain unfixed if the remediation is applied.
       <td><code>id</code></td>
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.root_package.latest_no_critical.remaining_advisories.id</code><br>Identifier of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_no_critical.remaining_advisories.severity</code><br>권고문의 조정된 심각도가 포함되어 있습니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -3699,6 +4314,11 @@ Latest package version with no vulnerabilities.
       <td><strong>Path:</strong> <code>@remediation.root_package.latest_no_vulnerabilities.original_name</code><br>Original name of the recommended package that fixes the finding.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>integer</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_no_vulnerabilities.published_at</code><br>권장 패키지 버전이 게시된 밀리초 단위의 타임스탬프(UTC)입니다.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>array (object)</td>
       <td><strong>Path:</strong> <code>@remediation.root_package.latest_no_vulnerabilities.remaining_advisories</code><br>Advisories that will remain unfixed if the remediation is applied.</td>
@@ -3711,7 +4331,7 @@ Latest package version with no vulnerabilities.
   </tbody>
 </table>
 
-### Fixed Advisories {#fixed-advisories-11}
+### 해결된 권고 사항 {#fixed-advisories-13}
 
 Advisories that the remediation will fix.
 
@@ -3734,10 +4354,15 @@ Advisories that the remediation will fix.
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.root_package.latest_no_vulnerabilities.fixed_advisories.id</code><br>Identifier of the advisory.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_no_vulnerabilities.fixed_advisories.severity</code><br>권고문의 조정된 심각도가 포함되어 있습니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### New Advisories {#new-advisories-11}
+### 새 권고 사항 {#new-advisories-13}
 
 Advisories that will appear if the remediation is applied.
 
@@ -3760,10 +4385,15 @@ Advisories that will appear if the remediation is applied.
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.root_package.latest_no_vulnerabilities.new_advisories.id</code><br>Identifier of the advisory.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_no_vulnerabilities.new_advisories.severity</code><br>권고문의 조정된 심각도가 포함되어 있습니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Remaining Advisories {#remaining-advisories-11}
+### 남은 권고 사항 {#remaining-advisories-13}
 
 Advisories that will remain unfixed if the remediation is applied.
 
@@ -3785,6 +4415,11 @@ Advisories that will remain unfixed if the remediation is applied.
       <td><code>id</code></td>
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.root_package.latest_no_vulnerabilities.remaining_advisories.id</code><br>Identifier of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_no_vulnerabilities.remaining_advisories.severity</code><br>권고문의 조정된 심각도가 포함되어 있습니다. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -4335,6 +4970,11 @@ Evidence and indicators about whether the vulnerability is classified as an emer
   </thead>
   <tbody>
     <tr>
+      <td><code>evidence</code></td>
+      <td>object</td>
+      <td><strong>Path:</strong> <code>@risk_details.is_emerging.evidence</code><br>해당 취약점을 새롭게 나타나는 취약점으로 분류하는 근거.</td>
+    </tr>
+    <tr>
       <td><code>impact_cvss</code></td>
       <td>string</td>
       <td><strong>Path:</strong> <code>@risk_details.is_emerging.impact_cvss</code><br>How emerging vulnerability status affects the CVSS scoring. Valid values: <code>riskier</code>, <code>neutral</code>, <code>safer</code>, <code>unknown</code>.</td>
@@ -4343,6 +4983,27 @@ Evidence and indicators about whether the vulnerability is classified as an emer
       <td><code>value</code></td>
       <td>boolean</td>
       <td><strong>Path:</strong> <code>@risk_details.is_emerging.value</code><br>Same as <code>risk.is_emerging</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Evidence {#evidence-5}
+
+해당 취약점을 새롭게 부상하는 취약점으로 분류하는 근거.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Attribute name</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>emerging_card_ids</code></td>
+      <td>array (string)</td>
+      <td><strong>Path:</strong> <code>@risk_details.is_emerging.evidence.emerging_card_ids</code><br>해당 취약점을 새롭게 부상하는 취약점으로 분류하는 보안 연구 카드의 ID를 포함합니다.</td>
     </tr>
   </tbody>
 </table>
@@ -4378,7 +5039,7 @@ Evidence and indicators about whether the service where the finding was detected
   </tbody>
 </table>
 
-### Evidence {#evidence-5}
+### Evidence {#evidence-6}
 
 Evidence for the presence of attacks.
 
@@ -4440,7 +5101,7 @@ Evidence and indicators about whether the vulnerable function or module is used 
   </tbody>
 </table>
 
-### Evidence {#evidence-6}
+### Evidence {#evidence-7}
 
 Evidence used to determine whether the function is reachable.
 
@@ -4543,7 +5204,7 @@ Evidence and indicators about whether the affected image has running containers 
   </tbody>
 </table>
 
-### Evidence {#evidence-7}
+### Evidence {#evidence-8}
 
 Evidence showing proof of running containers or hosts.
 
@@ -4590,7 +5251,7 @@ Evidence and indicators about whether the vulnerability affects the kernel curre
   </tbody>
 </table>
 
-### Evidence {#evidence-8}
+### Evidence {#evidence-9}
 
 Evidence showing proof that the vulnerability affects the running kernel.
 
@@ -4699,7 +5360,7 @@ Information about whether the affected resource is accessible from the public in
   </tbody>
 </table>
 
-### Evidence {#evidence-9}
+### 근거 {#evidence-10}
 
 Evidence showing proof of access from the internet.
 
@@ -4888,6 +5549,11 @@ Groups attributes related to runtime context.
       <td><strong>Path:</strong> <code>@runtime_context.database_monitoring</code><br>Contains database monitoring context associated with the finding.</td>
     </tr>
     <tr>
+      <td><code>is_available</code></td>
+      <td>boolean</td>
+      <td><strong>Path:</strong> <code>@runtime_context.is_available</code><br><code>true</code> 결과에 런타임 컨텍스트가 있는 경우: 실행 중인 서비스에서 해당 결과가 감지되었거나 정적 결과에 관련 서비스가 있는 경우입니다. <code>false</code> otherwise.</td>
+    </tr>
+    <tr>
       <td><code>span_id</code></td>
       <td>string</td>
       <td><strong>Path:</strong> <code>@runtime_context.span_id</code><br>Span identifier where the finding was detected. Available only for IAST (Interactive Application Security Testing).</td>
@@ -5004,7 +5670,7 @@ Information specific to secret findings, such as the secret's validation status.
 
 {{% collapse-content title="Sensitive Data" level="h3" id="sensitive-data" %}}
 
-Attributes specific to Sensitive Data Scanner (SDS) findings.
+Sensitive Data 결과에 특화된 속성입니다.
 
 <table>
   <thead>
@@ -5018,7 +5684,12 @@ Attributes specific to Sensitive Data Scanner (SDS) findings.
     <tr>
       <td><code>match_action_type</code></td>
       <td>string</td>
-      <td><strong>Path:</strong> <code>@sensitive_data.match_action_type</code><br>Indicates the match action configured on the Sensitive Data Scanner rule, such as <code>redact</code> or <code>hash</code>.</td>
+      <td><strong>Path:</strong> <code>@sensitive_data.match_action_type</code><br>Indicates the match action configured on the Sensitive Data Scanner rule, such as <code>redact</code> 또는 <code>hash</code>.</td>
+    </tr>
+    <tr>
+      <td><code>unstable</code></td>
+      <td>object</td>
+      <td><strong>Path:</strong> <code>@sensitive_data.unstable</code><br>Sensitive Data 결과에 대한 미리 보기 속성을 포함합니다. 이러한 속성은 예고 없이 변경될 수 있습니다.</td>
     </tr>
   </tbody>
 </table>
@@ -5213,11 +5884,6 @@ Information specific to vulnerabilities.
       <td><strong>Path:</strong> <code>@vulnerability.cisa</code><br>Cybersecurity and Infrastructure Security Agency (CISA) metadata for the vulnerability.</td>
     </tr>
     <tr>
-      <td><code>cisa_bod2604_remediation_timeline</code></td>
-      <td>string</td>
-      <td><strong>Path:</strong> <code>@vulnerability.cisa_bod2604_remediation_timeline</code><br>(deprecated) Maximum time, in calendar days, to remediate the vulnerability under CISA Binding Operational Directive (BOD) 26-04. Valid values: <code>three_days_and_forensic_triage</code>, <code>three_days</code>, <code>fourteen_days</code>, <code>sixty_days</code>, <code>fix_on_system_upgrade</code>. Datadog recomputes this value when CISA or exposure inputs change. Use <code>@vulnerability.cisa.bod2604_remediation_timeline</code> instead.</td>
-    </tr>
-    <tr>
       <td><code>confidence</code></td>
       <td>string</td>
       <td><strong>Path:</strong> <code>@vulnerability.confidence</code><br>The assessed likelihood of the vulnerability being a true positive.</td>
@@ -5240,12 +5906,17 @@ Information specific to vulnerabilities.
     <tr>
       <td><code>hash</code></td>
       <td>string</td>
-      <td><strong>Path:</strong> <code>@vulnerability.hash</code><br>Vulnerability hash used to correlate the same vulnerability across SCA (Software Composition Analysis) runtime and static analysis.</td>
+      <td><strong>Path:</strong> <code>@vulnerability.hash</code><br>SCA(Software Composition Analysis) 런타임 및 정적 분석 전반에서 동일한 취약점을 연관 짓는 데 사용되는 취약점 해시입니다. 특정 정적-런타임 결과 일치가 아닌 스캔 전반에서 동일한 취약점을 식별합니다.</td>
     </tr>
     <tr>
       <td><code>introduced_at_commit</code></td>
       <td>object</td>
       <td><strong>Path:</strong> <code>@vulnerability.introduced_at_commit</code><br>Contains details of the Git commit that introduced the vulnerability.</td>
+    </tr>
+    <tr>
+      <td><code>introduced_in_images</code></td>
+      <td>array (object)</td>
+      <td><strong>Path:</strong> <code>@vulnerability.introduced_in_images</code><br>취약한 패키지를 도입하는 이미지입니다. 귀속은 다음에서 식별된 이미지로 제한됩니다 <code>container_image</code> 체인. <code>is_inherited_from_base_image</code> 패키지가 기본 이미지에서 오는지 여부를 나타내며, 이 필드는 해당 이미지를 식별합니다. 도입하는 이미지 중 알려진 다이제스트가 없는 이미지가 있을 경우 표시되지 않습니다.</td>
     </tr>
     <tr>
       <td><code>is_emerging</code></td>
@@ -5280,9 +5951,9 @@ Information specific to vulnerabilities.
   </tbody>
 </table>
 
-### CISA {#cisa}
+### Cisa {#cisa}
 
-Cybersecurity and Infrastructure Security Agency (CISA) metadata related to this vulnerability.
+취약점에 대한 Cybersecurity and Infrastructure Security Agency (CISA) 메타데이터입니다.
 
 <table>
   <thead>
@@ -5400,6 +6071,32 @@ Contains details about the person who applied the commit to the repository.
       <td><code>name</code></td>
       <td>string</td>
       <td><strong>Path:</strong> <code>@vulnerability.introduced_at_commit.committer.name</code><br>Name of the committer.</td>
+    </tr>
+  </tbody>
+</table>
+
+### 취약한 패키지가 도입된 이미지 {#introduced-in-images}
+
+취약한 패키지를 도입하는 이미지입니다. 귀속은 `container_image` 체인에서 식별된 이미지로 제한됩니다. `is_inherited_from_base_image`는 패키지가 기본 이미지에서 오는지 여부를 나타내며, 이 필드는 해당 이미지를 식별합니다. 도입하는 이미지 중 알려진 다이제스트가 없는 이미지가 있을 경우 표시되지 않습니다.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Attribute name</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>catalog_source</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@vulnerability.introduced_in_images.catalog_source</code><br>참조된 이미지가 식별된 카탈로그입니다. Valid values: <code>public_catalog</code>, <code>private_registry</code>. 값은 <code>catalog_source</code> 해당 이미지의 <code>container_image</code> 체인에 있는 값과 같습니다. 소스를 확인할 수 없는 경우 표시되지 않습니다.</td>
+    </tr>
+    <tr>
+      <td><code>repo_digests</code></td>
+      <td>array (string)</td>
+      <td><strong>Path:</strong> <code>@vulnerability.introduced_in_images.repo_digests</code><br>저장소 다이제스트 (<code>sha256:...</code>)는 이미지의 것입니다. 목록은 <code>repo_digests</code> 참조된 이미지의 <code>container_image</code> 체인에 있는 값과 같습니다.</td>
     </tr>
   </tbody>
 </table>

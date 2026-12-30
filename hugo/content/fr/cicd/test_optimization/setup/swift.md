@@ -47,7 +47,7 @@ Frameworks de test pris en charge :
 
 ## Installation du SDK de test Swift {#installing-the-swift-testing-sdk}
 
-Il existe trois façons d'installer le framework de test :
+Il existe deux façons d'installer le framework de test :
 
 {{< tabs >}}
 {{% tab "Swift Package Manager" %}}
@@ -80,22 +80,6 @@ Il existe trois façons d'installer le framework de test :
 
 
 [1]: https://github.com/DataDog/dd-sdk-swift-testing
-{{% /tab %}}
-{{% tab "Cocoapods" %}}
-
-1. Ajoutez la dépendance `DatadogSDKTesting` aux cibles de test de votre `Podfile` :
-
-{{< code-block lang="ruby" >}}
-target 'MyApp' do
-  # ...
-
-  target 'MyAppTests' do
-    inherit! :search_paths
-    pod 'DatadogSDKTesting'
-  end
-end
-{{< /code-block >}}
-
 {{% /tab %}}
 {{% tab "Liaison de framework" %}}
 
@@ -192,7 +176,7 @@ Définissez toutes ces variables dans votre cible de test :
 **Par défaut** : le nom du dépôt<br/>
 **Exemple** : `my-ios-app`
 
-`DD_ENV` (Facultatif)
+`DD_ENV` (facultatif)
 : Nom de l'environnement où les tests sont exécutés.<br/>
 **Par défaut** : `ci` lorsqu'un fournisseur CI est détecté ; sinon, `none`.<br/>
 **Recommandé** : `$(DD_ENV)`<br/>
@@ -310,7 +294,7 @@ Si vous exécutez des tests dans votre propre infrastructure (tests macOS ou sur
 
 Vous pouvez également désactiver ou activer une auto-instrumentation spécifique dans certains tests depuis Swift ou Objective-C en important le module `DatadogSDKTesting` et en utilisant la classe : `DDInstrumentationControl`.
 
-## Balises personnalisées {#custom-tags}
+## Tags personnalisés {#custom-tags}
 
 ### Variables d'environnement {#environment-variables}
 

@@ -44,8 +44,7 @@ further_reading:
     sur notre système de distribution d'e-mails
 - link: https://www.datadoghq.com/blog/auto-processing-log-pipelines/
   tag: Blog
-  text: Obtenez des logs utiles de n'importe quelle source grâce à l'Auto-Processing
-    de Datadog
+  text: Obtenir des logs utiles depuis n'importe quelle source avec Datadog Auto-Processing
 title: Pipelines
 ---
 ## Présentation {#overview}
@@ -190,7 +189,7 @@ Vous pouvez préciser des attributs alternatifs à utiliser comme source pour le
 
 #### Attribut d'ID de trace {#trace-id-attribute}
 
-Par défaut, les [SDK Datadog peuvent injecter automatiquement des ID de trace et de span dans vos logs][1]. Cependant, si un log au format JSON contient l'un des attributs suivants, Datadog interprète sa valeur comme le `trace_id` du log :
+Par défaut, les [SDK Datadog peuvent injecter automatiquement des ID de trace et de span dans vos logs][1]. Cependant, si un log au format JSON contient les attributs suivants, Datadog interprète la valeur de chacun de ces attributs comme le `trace_id` du log :
 
 * `dd.trace_id`
 * `contextMap.dd.trace_id`
@@ -343,7 +342,7 @@ Les métriques d'utilisation estimées sont affichées pour chaque pipeline. Cel
 ## Auto-Processing {#auto-processing}
 <!-- vale Datadog.headings = YES -->
 
-{{< site-region region="us5" >}}
+{{< site-region region="us5,gov,gov2" >}}
 <div class="alert alert-warning">L'Auto-Processing n'est pas disponible pour votre <a href="/getting_started/site">site Datadog</a> sélectionné ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
@@ -353,21 +352,21 @@ L'Auto-Processing ne gère que les logs qui ne correspondent au filtre d'aucune 
 
 <div class="alert alert-warning">Si le filtre d'un pipeline correspond à tous les logs (par exemple, <code>*</code>), l'Auto-Processing ne traite aucun log de votre organisation. Pour utiliser l'Auto-Processing, restreignez le filtre de ce pipeline aux logs qu'il doit traiter.</div>
 
-### Comment les entrées sont créées {#how-entries-are-created}
+### Création des entrées {#how-entries-are-created}
 
 Datadog regroupe les logs pris en charge dans des entrées d'Auto-Processing. Chaque entrée correspond à une paire source-service. Par exemple, les logs avec `source:storefront` et `service:catalog-api` forment une seule entrée. À mesure que de nouveaux modèles de logs apparaissent, Datadog met à jour les entrées pour les prendre en charge sans modifier la façon dont les modèles précédemment pris en charge sont analysés. Les attributs déjà extraits conservent leurs noms, de sorte que les facettes, les dashboards et les moniteurs qui les utilisent continuent de fonctionner.
 
-Datadog crée une entrée pour une nouvelle paire de source et de service environ 15 minutes après avoir reçu les premiers logs pour cette paire. La paire doit avoir au moins 1 000 logs indexés au cours des 24 dernières heures. Les logs exclus par les [filtres d'exclusion][15] ne sont pas pris en compte dans ce seuil. Si le volume est inférieur au seuil, Datadog vérifie à nouveau environ 12 heures plus tard. Si le volume est toujours inférieur au seuil, Datadog ne crée pas d'entrée tant qu'un nouveau modèle de log n'apparaît pas pour cette paire.
+Datadog crée une entrée pour une nouvelle paire de source et de service environ 15 minutes après avoir reçu les premiers logs pour cette paire. La paire doit avoir au moins 1 000 logs indexés au cours des 24 dernières heures. Les logs exclus par les [filtres d'exclusion][15] ne sont pas comptabilisés dans ce seuil. Si le volume est inférieur au seuil, Datadog vérifie à nouveau environ 12 heures plus tard. Si le volume est toujours inférieur au seuil, Datadog ne crée pas d'entrée tant qu'un nouveau modèle de log n'apparaît pas pour cette paire.
 
 Chaque organisation peut avoir jusqu'à 100 entrées d'Auto-Processing. Si votre organisation envoie déjà des logs lorsque vous activez l'Auto-Processing, Datadog crée des entrées pour un maximum de 100 paires de source et de service. Datadog sélectionne les paires qui traiteraient le plus grand nombre de logs. Ensuite, Datadog crée des entrées pour les nouvelles paires à mesure que leurs logs arrivent, jusqu'à ce que l'organisation atteigne 100 entrées.
 
-{{< img src="logs/processing/pipelines/auto_processing_list.png" alt="L'onglet Auto-Processing sur la page Processing, listant les entrées par source et service avec le nombre d'attributs analysés, l'utilisation et un bouton bascule d'activation pour chaque entrée" style="width:100%;" >}}
+{{< img src="logs/processing/pipelines/auto_processing_list.png" alt="L'onglet Auto-Processing sur la page Processing, qui répertorie les entrées par source et service avec le nombre d'attributs analysés, l'utilisation et un bouton bascule d'activation pour chaque entrée" style="width:100%;" >}}
 
 ### Activer ou désactiver Auto-Processing {#turn-auto-processing-on-or-off}
 
-Pour les organisations créées à partir du 2026-11-04, Auto-Processing est activé par défaut et les nouvelles entrées sont activées automatiquement. Pour les organisations créées avant le 2026-11-04, Auto-Processing est désactivé par défaut.
+Pour les organisations créées à partir du 2026-11-04, l'Auto-Processing est activé par défaut et les nouvelles entrées sont activées automatiquement. Pour les organisations créées avant le 2026-11-04, l'Auto-Processing est désactivé par défaut.
 
-Sur la [page {{< ui >}}Processing{{< /ui >}}][8], sélectionnez l'onglet {{< ui >}}Auto-Processing{{< /ui >}} et utilisez le bouton bascule de la fonctionnalité pour activer ou désactiver Auto-Processing pour votre organisation.
+Sur la [page {{< ui >}}Processing{{< /ui >}}][8], sélectionnez l'onglet {{< ui >}}Auto-Processing{{< /ui >}} et utilisez le bouton bascule de la fonctionnalité pour activer ou désactiver l'Auto-Processing pour votre organisation.
 
 ### Choisir comment les nouvelles entrées sont activées {#choose-how-new-entries-are-enabled}
 
@@ -395,14 +394,14 @@ Après le basculement :
 
 - Le pipeline apparaît dans votre liste de pipelines et analyse les logs de la même manière. Les noms des attributs restent identiques, de sorte que les facettes, les dashboards et les moniteurs existants continuent de fonctionner.
 - Datadog ne met plus à jour le pipeline lorsque de nouveaux modèles de logs apparaissent. Vous gérez sa configuration à partir de ce moment-là.
-- Comme le filtre du pipeline correspond à ces logs, Auto-Processing ne les traite plus.
+- Comme le filtre du pipeline correspond à ces logs, l'Auto-Processing ne les traite plus.
 
-Pour revenir à Auto-Processing, supprimez le pipeline manuel. Datadog crée ensuite une nouvelle entrée pour cette paire source et service une fois que ses logs répondent aux [exigences de création d'entrée](#how-entries-are-created). La nouvelle entrée est générée à partir de zéro et ne restaure pas votre entrée précédente ni vos modifications.
+Pour revenir à l'Auto-Processing, supprimez le pipeline manuel. Datadog crée ensuite une nouvelle entrée pour cette paire source et service une fois que ses logs répondent aux [exigences de création d'entrée](#how-entries-are-created). La nouvelle entrée est générée à partir de zéro et ne restaure pas votre entrée précédente ni vos modifications.
 
 ### Limitations {#limitations}
 
-- Chaque organisation peut avoir jusqu'à 100 entrées d'Auto-Processing. Datadog ne traite pas les logs provenant de paires source et service au-delà de cette limite. Pour plus de détails, consultez [Comment les entrées sont créées](#how-entries-are-created).
-- Certains modèles de logs peuvent rester non analysés, même pour une paire source et service déjà couverte par Auto-Processing.
+- Chaque organisation peut avoir jusqu'à 100 entrées d'Auto-Processing. Datadog ne traite pas les logs provenant de paires source et service au-delà de cette limite. Pour plus de détails, consultez [Création des entrées](#how-entries-are-created).
+- Certains modèles de logs peuvent rester non analysés, même pour une paire source et service déjà couverte par l'Auto-Processing.
 
 ## Pour aller plus loin {#further-reading}
 

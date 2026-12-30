@@ -4,13 +4,13 @@ aliases:
 - /ko/llm_observability/configure/evaluations/sensitive_data_scanner
 - /ko/llm_observability/evaluations/managed_evaluations/security_and_safety_evaluations/
 - /ko/llm_observability/configure/evaluations/managed_evaluations/security_and_safety_evaluations/
-description: Learn how to configure managed evaluations for your LLM applications.
+description: LLM 애플리케이션에 대한 관리형 평가자를 구성하는 방법을 알아보세요.
 further_reading:
 - link: /llm_observability/quickstart/terms/
-  tag: Documentation
+  tag: 설명서
   text: Learn about Agent Observability terms and concepts
 - link: /llm_observability/setup
-  tag: Documentation
+  tag: 설명서
   text: Learn how to set up Agent Observability
 title: Sensitive Data Scanner
 ---

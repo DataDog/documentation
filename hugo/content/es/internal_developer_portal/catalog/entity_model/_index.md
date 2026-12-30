@@ -346,7 +346,7 @@ Para crear, obtener y eliminar definiciones para todos los tipos de entidades co
 - Asociar la canalización de CI con un servicio usando `ci-pipeline-fingerprints`
 - Lógica de validación menos restrictiva para `contact.type` y `link.type`
 
-### Estructura del esquema {#schema-structure-1}
+### Estructura del schema {#schema-structure-1}
 
 El [esquema completo está disponible en GitHub][1].
 
@@ -436,7 +436,7 @@ extensions:
 - `Lifecycle`El campo indica la etapa de desarrollo para diferenciar entre servicios `production`, `experimental` o `deprecated`
 - `Tier`El campo indica la criticidad del servicio para establecer prioridades durante la clasificación de incidentes
 
-### Estructura del esquema {#schema-structure-2}
+### Estructura del schema {#schema-structure-2}
 
 El [esquema completo está disponible en GitHub][1].
 
@@ -548,7 +548,6 @@ integrations:
 Las extensiones personalizadas le permiten adjuntar metadatos específicos de la organización a las entidades, lo que permite el soporte para herramientas y flujos de trabajo personalizados. Por ejemplo, utilice `extensions` el campo para incluir notas de la versión, etiquetas de cumplimiento o modelos de propiedad en las definiciones de sus entidades.
 
 Datadog también admite claves de extensión específicas para ciertas funciones. Estas incluyen:
-- `datadoghq.com/dora-metrics`: Defina patrones de ruta de código fuente para filtrar confirmaciones de Git al calcular [métricas DORA][21].
 - `datadoghq.com/cd-visibility`: Controle qué confirmaciones se consideran parte de una implementación en [CD Visibility][22].
 
 El siguiente ejemplo define una extensión personalizada utilizada para gestionar la programación de versiones en todos los entornos:
@@ -617,5 +616,4 @@ El [JSON schema para definiciones de Datadog][20] está registrado en el [Schema
 [18]: http://json-schema.org/
 [19]: https://www.schemastore.org
 [20]: https://raw.githubusercontent.com/DataDog/schema/refs/heads/main/service-catalog/service.schema.json
-[21]: /es/delivery_performance/dora_metrics/setup/#handling-multiple-services-in-the-same-repository
 [22]: /es/continuous_delivery/features/code_changes_detection?tab=github#specify-service-file-path-patterns

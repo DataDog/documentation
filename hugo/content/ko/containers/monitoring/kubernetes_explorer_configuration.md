@@ -17,7 +17,7 @@ title: Kubernetes Explorer 구성
 
 ### 리소스 수집 호환성 매트릭스 {#resource-collection-compatibility-matrix}
 
-다음 표에는 수집된 리소스 목록과 각 리소스에 대한 최소 에이전트, 클러스터 에이전트 및 헬름 차트 버전이 나와 있습니다.
+다음 표에는 수집된 리소스 목록과 각 리소스에 대한 최소 Agent, Cluster Agent 및 헬름 차트 버전이 나와 있습니다.
 
 | 리소스 | 최소 Agent 버전 | 최소 Cluster Agent 버전* | 최소 Helm 차트 버전 | 최소 Kubernetes 버전 |
 |---|---|---|---|---|
@@ -120,7 +120,7 @@ clusterAgent:
 {{% /tab %}}
 {{% tab "DaemonSet" %}}
 
-프로세스 에이전트와 클러스터 에이전트 컨테이너 모두에서 환경 변수를 설정합니다.
+Process Agent와 Cluster Agent 컨테이너 모두에서 환경 변수를 설정합니다.
 
 ```yaml
 - name: DD_ORCHESTRATOR_EXPLORER_EXTRA_TAGS
@@ -253,9 +253,55 @@ clusterAgent:
       ```
 
    {{% /tab %}}
+   {{% tab "OpenTelemetry" %}}
+
+   [OpenTelemetry Collector][1] 또는 [OpenTelemetry Kube Stack][2]로 Kubernetes Explorer를 채울 때, 사용자 지정 리소스는 자동으로 수집되지 않습니다. `k8sobjects` 수신기에 각 사용자 지정 리소스를 나열하고 수집기에 해당 리소스에 대한 읽기 권한을 부여합니다. `kubernetesObjects` 프리셋은 나열한 객체를 이미 수집 중인 핵심 리소스에 추가합니다.
+
+   수집기를 배포하기 전에 클러스터에 CRD가 설치되어 있어야 합니다.
+
+   1. 수집기에 각 사용자 지정 리소스에 대한 읽기 권한을 부여합니다. 리소스에 대해 `get`, `list`, `watch` 작업을 허용하는 최상위 `clusterRole.rules` 항목을 추가합니다. 다음 예시는 Argo Rollouts 및 Datadog 사용자 지정 리소스에 대한 액세스 권한을 부여합니다.
+
+      ```yaml
+      clusterRole:
+        rules:
+          - apiGroups: ["argoproj.io"]
+            resources: ["rollouts"]
+            verbs: ["get", "list", "watch"]
+          - apiGroups: ["datadoghq.com"]
+            resources:
+              - datadoginstrumentations
+            verbs: ["get", "list", "watch"]
+      ```
+
+   1. 수신기의 `objects` 목록에 각 사용자 지정 리소스를 추가합니다. 각 리소스에 대해 주기적인 전체 스냅샷용 `mode: pull` 항목과 실시간 업데이트용 `mode: watch` 항목, 총 2개를 추가합니다. `name`에는 리소스의 복수형 이름을, `group`에는 해당 API 그룹을 설정합니다.
+
+      ```yaml
+      k8sobjects:
+        interval: 3m
+        objects:
+          - name: rollouts
+            group: argoproj.io
+            mode: watch
+          - name: rollouts
+            group: argoproj.io
+            mode: pull
+          - name: datadoginstrumentations
+            group: datadoghq.com
+            mode: watch
+          - name: datadoginstrumentations
+            group: datadoghq.com
+            mode: pull
+      ```
+
+   1. 업데이트된 값 파일을 사용하여 Helm 릴리스를 업그레이드합니다.
+
+   [1]: /containers/monitoring/kubernetes_explorer/?tab=opentelemetrycollector#enable-kubernetes-explorer
+   [2]: /containers/monitoring/kubernetes_explorer/?tab=opentelemetrykubestack#enable-kubernetes-explorer
+
+   {{% /tab %}}
    {{< /tabs >}}
 
-   각 `<CUSTOM_RESOURCE_NAME>`은 `group/version/kind` 형식을 사용해야 합니다.
+   Datadog Agent의 경우, 각 `<CUSTOM_RESOURCE_NAME>` 항목은 `group/version/kind` 형식을 사용해야 합니다.
 
 1. 모달의 **Select indexed fields for filtering/sorting** 섹션에서 필터링 및 정렬에 사용할 사용자 지정 리소스의 인덱싱 대상 필드를 선택합니다. 일부 CRD의 경우 Datadog에서 기본 구성을 제공합니다. 필요한 경우 추가 필드를 선택할 수 있습니다.
 

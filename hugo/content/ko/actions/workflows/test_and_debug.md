@@ -6,12 +6,12 @@ algolia:
   - workflow automation
 aliases:
 - /ko/service_management/workflows/test_and_debug
-description: 실행 기록 및 오류 메시지를 사용하여 모니터 트리거, 개별 워크플로 단계를 테스트하고 실패한 단계를 디버깅하세요.
+description: 실행 기록 및 오류 메시지를 사용하여 모니터링 트리거, 개별 워크플로 단계를 테스트하고 실패한 단계를 디버깅하세요.
 disable_toc: false
 further_reading:
 - link: /getting_started/workflow_automation/
   tag: 설명서
-  text: Workflow Automation 시작
+  text: Workflow Automation 시작하기
 - link: /actions/workflows/build
   tag: 설명서
   text: 워크플로 빌드
@@ -20,16 +20,20 @@ further_reading:
   text: 워크플로를 트리거
 title: 테스트 및 디버깅
 ---
-## 모니터 트리거를 테스트 {#test-a-monitor-trigger}
+{{< site-region region="gov2" >}}
+<div class="alert alert-info">Workflow Automation은 선택한 Datadog 사이트에서 Preview로 제공됩니다({{< region-param key=dd_site_name >}}).</div>
+{{< /site-region >}}
 
-워크플로 생성 중에 모니터 트리거를 테스트할 수 있습니다. 모니터를 테스트하면 워크플로를 트리거하기 위해 모니터 알림창에 붙여넣을 수 있는 스니펫이 생성됩니다.
+## 모니터링 트리거 테스트 {#test-a-monitor-trigger}
 
-모니터 트리거를 테스트하려면 다음 단계를 따르세요.
-1. 워크플로에서 모니터 트리거 액션을 선택합니다.
+워크플로 생성 중에 모니터링 트리거를 테스트할 수 있습니다. 모니터링을 테스트하면 워크플로를 트리거하기 위해 모니터 알림창에 붙여넣을 수 있는 스니펫이 생성됩니다.
+
+모니터링 트리거를 테스트하려면 다음 단계를 따르세요.
+1. 워크플로에서 모니터링 트리거 액션을 선택합니다.
 1. {{< ui >}}Test from Monitor{{< /ui >}}를 클릭합니다.
-1. 모니터가 워크플로에 입력을 전달하는 경우, {{< ui >}}Workflow Inputs{{< /ui >}} 아래에 테스트 값을 입력합니다.
-1. 테스트할 모니터를 선택합니다.
-1. 모니터 상태를 선택합니다.
+1. 모니터링이 워크플로에 입력을 전달하는 경우, {{< ui >}}Workflow Inputs{{< /ui >}} 아래에 테스트 값을 입력합니다.
+1. 테스트할 모니터링을 선택합니다.
+1. 모니터링 상태를 선택합니다.
 1. {{< ui >}}Run From Monitor{{< /ui >}}를 클릭합니다.
 
 
@@ -50,7 +54,7 @@ title: 테스트 및 디버깅
 
 워크플로의 {{< ui >}}Run History{{< /ui >}}를 사용하여 실패한 단계를 디버깅할 수 있습니다. 왼쪽 상단에서 {{< ui >}}Configuration{{< /ui >}} 또는 {{< ui >}}Run History{{< /ui >}}를 클릭하여 구성 조회와 실행 기록 조회 간에 전환하세요.
 
-실패한 단계를 클릭하면 해당 단계의 입력, 출력, 실행 컨텍스트 및 관련 오류 메시지가 표시됩니다. 아래 예시는 실패한 _GitHub 풀 리퀘스트 상태 확인_ 단계를 보여줍니다. 오류 메시지에는 권한 누락으로 인해 단계가 실패했음이 표시됩니다.
+실패한 단계를 클릭하면 해당 단계의 입력, 출력, 실행 컨텍스트 및 관련 오류 메시지가 표시됩니다. 아래 예시는 실패한 _GitHub pull request status_ 단계를 보여줍니다. 오류 메시지에는 권한 누락으로 인해 단계가 실패했음이 표시됩니다.
 
 {{< img src="actions/workflows/test_and_debug/failed-step4.png" alt="실패한 단계가 포함된 워크플로" >}}
 
@@ -74,7 +78,7 @@ AI 수정은 잘못된 입력값이나 오래된 액션 설정과 같은 워크�
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-<br>질문이나 피드백이 있으신가요? [Datadog 커뮤니티 슬랙][10]의 **#workflows** 채널에 참여하세요.
+<br>질문이나 피드백이 있으신가요? [Datadog Community Slack][10]의 **#workflows** 채널에 참여하세요.
 
 [6]: /ko/actions/workflows/expressions/
 [7]: /ko/bits_ai/bits_chat/

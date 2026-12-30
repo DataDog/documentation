@@ -21,7 +21,7 @@ Metric property breakouts let you split a metric by the values of an event prope
 
 A breakout is purely additive: the overall metric is still calculated across all events, and each property value is reported as its own row underneath it.
 
-<div class="alert alert-info">Metric property breakouts split a metric by the event properties you configure on the metric. To compare results by attributes captured when a subject was first exposed (such as a user's region or whether they are a new visitor), use <a href="/experiments/reading_results/#segment-level-results">segment-level results</a> instead.</div>
+<div class="alert alert-info">Metric property breakouts split a metric by the event properties you configure on the metric. To compare results by attributes captured when a subject was first exposed (such as a user's region or whether they are a new visitor), use <a href="/experiments/reading_results/#chart">segment-level results</a> instead.</div>
 
 ## Configure breakouts on a metric
 

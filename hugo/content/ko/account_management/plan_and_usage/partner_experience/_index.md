@@ -17,6 +17,9 @@ further_reading:
 - link: https://docs.datadoghq.com/account_management/plan_and_usage/partner_experience/customer_pricing/
   tag: 설명서
   text: 고객 요금
+- link: https://docs.datadoghq.com/account_management/plan_and_usage/partner_experience/customer_contracts/
+  tag: 설명서
+  text: 고객 계약
 title: 파트너를 위한 플랜 및 사용량 환경
 ---
 Datadog 파트너는 여러 고객 조직을 관리하도록 설계된 맞춤형 Plan and Usage 페이지를 조회합니다. 이 페이지에서는 **Datadog Admin 조직**에서 UI를 조회하는 파트너에게 제공되는 플랜 및 사용량 경험에 대해 설명합니다.
@@ -31,7 +34,7 @@ Datadog 파트너는 여러 고객 조직을 관리하도록 설계된 맞춤형
 
 ## 개요 {#overview}
 
-Datadog Admin 조직에서 플랜 및 사용량에 액세스하는 파트너는 모든 고객 조직의 비용 및 사용량 데이터를 조회할 수 있습니다. 파트너 보기에서는 **Usage & Cost** 탭만 사용할 수 있으며, Plan, Billing History, 및 Usage Notifications 탭은 표시되지 않습니다.
+Datadog Admin 조직에서 플랜 및 사용량에 액세스하는 파트너는 모든 고객 조직의 비용 및 사용량 데이터를 조회할 수 있습니다. 파트너 뷰는 **Usage & Cost** 탭과 파트너 전용 **Customer Pricing** 및 **Customer Contracts** 탭을 제공합니다. Plan, Billing History 및 Usage Notifications 탭은 표시되지 않습니다.
 
 ### 비용 세부 정보 {#cost-details}
 
@@ -53,6 +56,10 @@ Datadog Admin 조직에서 플랜 및 사용량에 액세스하는 파트너는 
 
 고객별 요금을 설정합니다. 따라서 리셀러 고객이 자신의 조직에서 예상 Datadog 비용을 조회할 수 있습니다. 설정 단계는 [고객 요금][12]을 참조하세요.
 
+### 고객 계약 {#customer-contracts}
+
+반복 수익, 갱신 날짜, 인출 잔액, 청구서, 비용 가시성 상태 및 계정 담당자를 포함한 최종 고객 계약 포트폴리오를 한곳에서 확인하세요. [Customer Contracts][13]을 참조하세요.
+
 ## 기능 가용성 {#feature-availability}
 
 다음 표는 각 플랜 및 사용량 기능과 해당 기능에 대한 직접 고객 및 Datadog Admin 조직에서 조회하는 파트너의 가용성을 보여줍니다.
@@ -64,6 +71,7 @@ Datadog Admin 조직에서 플랜 및 사용량에 액세스하는 파트너는 
 | 사용량 요약 | {{< X >}} | {{< X >}} |  |
 | 비용 및 사용량 API 엔드포인트 | {{< X >}} | {{< X >}} | 전체 목록은 [지원되는 API 엔드포인트](#supported-api-endpoints)를 참조하세요. |
 | [고객 요금][12] | | {{< X >}} | 파트너만 해당. | 리셀러 고객에 대한 비용 가시성을 활성화합니다. |
+| [Customer Contracts][13] | | {{< X >}} | 파트너만 해당. | 계약 포트폴리오, 갱신, 청구서 및 계정 담당자 |
 | Cost Attribution | {{< X >}} |  | 개별 고객 조직은 자체 [Plan and Usage][1] 페이지에서 Cost attribution에 액세스할 수 있습니다. |
 | Usage Attribution | {{< X >}} |  | 개별 고객 조직은 자체 [Plan and Usage][1] 페이지에서 Usage Attribution에 액세스할 수 있습니다. |
 | 제품별 사용량 테이블(예: 사용자 지정 메트릭, 인덱스별 로그 사용량) | {{< X >}} |  | 개별 고객 조직은 자체 [Usage Details][3] 페이지에서 이러한 테이블을 조회할 수 있습니다. |
@@ -101,3 +109,4 @@ Datadog Admin 조직에서 플랜 및 사용량에 액세스하는 파트너는 
 [10]: /ko/api/latest/usage-metering/#get-projected-cost-across-your-account
 [11]: /ko/api/latest/usage-metering/#get-usage-across-your-account
 [12]: /ko/account_management/plan_and_usage/partner_experience/customer_pricing/
+[13]: /ko/account_management/plan_and_usage/partner_experience/customer_contracts/

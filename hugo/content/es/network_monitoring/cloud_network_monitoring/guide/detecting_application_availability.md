@@ -1,121 +1,120 @@
 ---
-description: Uso de CNM para detectar la disponibilidad de las aplicaciones
+description: Use CNM para detectar la disponibilidad de las aplicaciones
 further_reading:
 - link: https://www.datadoghq.com/blog/apm-cnm-application-debugging/
   tag: Blog
-  text: Depuración de problemas de aplicaciones con APM y Cloud Network Monitoring
+  text: Depure problemas de aplicaciones con APM y Cloud Network Monitoring
 - link: https://www.datadoghq.com/blog/cnm-best-practices/
   tag: Blog
-  text: Prácticas recomendadas para empezar con Cloud Network Monitoring de Datadog
+  text: Mejores prácticas para comenzar con Datadog Cloud Network Monitoring
 - link: https://www.datadoghq.com/blog/monitor-containers-with-cnm/
   tag: Blog
-  text: Monitorizar la comunicación de redes en contenedores y en mallas de servicios
-    con CNM de Datadog
-title: Detección de la disponibilidad de las aplicaciones utilizando Network Insights
+  text: Cómo monitorear la comunicación de red en contenedores y mallas de servicios
+    con Datadog CNM
+title: Detección de disponibilidad de aplicaciones mediante Network Insights
 ---
+## Descripción general {#overview}
 
-## Información general
+Cuando las aplicaciones dependen unas de otras, una conectividad deficiente o llamadas de servicio lentas pueden causar errores y latencia en la capa de aplicación. Cloud Network Monitoring (CNM) de Datadog ofrece información procesable para resolver problemas de aplicaciones y redes mediante la captura, el análisis y la correlación de métricas de red como latencia, pérdida de paquetes y rendimiento en diversas aplicaciones y servicios.
 
-Cuando las aplicaciones dependen unas de otras, una conectividad deficiente o unas llamadas lentas a servicios pueden provocar errores y latencia en la capa de la aplicación. Cloud Network Monitoring (CNM) de Datadog ofrece información práctica para resolver problemas de aplicaciones y red mediante la captura, el análisis y la correlación de métricas de red como latencia, pérdida de paquetes y rendimiento en varias aplicaciones y servicios.
+## Detección de servicios y conectividad {#discovery-of-services-and-connectivity}
 
-## Detección de de servicios y conectividad
+CNM está diseñado para rastrear el tráfico entre entidades, determinar qué recursos se están comunicando e informar su estado de salud.
 
-CNM está diseñado para rastrear el tráfico entre entidades, determinar qué recursos se están comunicando e informar de su estado.
+Para examinar el flujo de tráfico básico entre entidades, siga estos pasos:
 
-Para examinar un flujo de tráfico básico entre entidades, sigue los siguientes pasos:
+1. En la [página de Network Analytics][1], configure los filtros desplegables {{< ui >}}View clients as{{< /ui >}} y {{< ui >}}View servers as{{< /ui >}} para agrupar por etiquetas `service` y examinar un flujo de servicio a servicio. Aquí puede observar la unidad básica de tráfico: una IP de origen que se comunica a través de un puerto con una IP de destino en un puerto.
 
-1. En la página de [análisis de redes][1], configura tus filtros desplegables **Ver clientes como** y **Ver servidores como** para agrupar por etiquetas (tags) de `service` para examinar un flujo servicio-a-servicio. Aquí puedes observar la unidad básica de tráfico: una IP de origen que se comunica a través de un puerto con una IP de destino en un puerto.
+   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_service_service.png" alt="Página de análisis de CNM, agrupando de servicio a servicio con IP de cliente y servidor resaltadas">}}
 
-   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_service_service.png" alt="Página de análisis de CNM, con una agrupación servicio a servicio, con el cliente y la IP del servidor resaltados">}}
+   Cada fila agrega 5 minutos de conexiones. Aunque es posible que reconozca algunas IP como direcciones o servidores específicos, dependiendo de su familiaridad con la red, esto se vuelve un desafío en redes más grandes y complejas. El nivel de agregación más relevante implica correlacionar cada servidor o contenedor asociado con estas IP con etiquetas en Datadog, como `service`, `availability zone`, `pod` y más, como se muestra en el siguiente ejemplo.
 
-   Cada fila suma 5 minutos de conexiones. Aunque es posible que reconozcas algunas IP como direcciones específicas o hosts, dependiendo de tu familiaridad con la red, esto se convierte en un reto cuando se trata de redes más amplias y complejas. El nivel de agregación más relevante implica correlacionar cada host o contenedor asociado a estas IP con etiquetas de Datadog, como `service`, `availability zone`, `pod` y más, como se muestra en el siguiente ejemplo.
+2. Reduzca sus resultados de búsqueda usando filtros. Por ejemplo, para ver el tráfico de red de todos sus pods `orders-sqlserver*` por servidor y zona de disponibilidad, use el filtro `client_pod_name:orders-sqlserver*`:
 
-2. Limita los resultados de las búsquedas utilizando filtros. Por ejemplo, para ver el tráfico de red de todos tus pods de `orders-sqlserver*` por host y zona de disponibilidad, utiliza el filtro `client_pod_name:orders-sqlserver*`:
+   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_host_az.png" alt="Página de análisis de CNM, agrupando por servidor y zona de disponibilidad para un nombre de pod de cliente específico">}}
 
-   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_host_az.png" alt="Página de análisis de CNM, con una agrupación por host y zona de disponibilidad para el nombre de pod del cliente específico">}}
+Este primer paso le permite monitorear sus redes más complejas y comenzar a obtener información sobre las conexiones entre los puntos de conexión en su entorno, como máquinas virtuales, contenedores, servicios, regiones de la nube, centros de datos y más.
 
-Este primer paso te permite monitorizar tus redes más complejas y obtener información sobre las conexiones entre los endpoints de tu entorno, como máquinas virtuales, contenedores, servicios, regiones en la nube, centros de datos, etc.
+### Seguimiento de dependencias de servicio a servicio {#service-to-service-dependency-tracking}
 
-### Seguimiento de dependencias servicio-a-servicio
+CNM rastrea las dependencias entre servicios, lo cual es esencial para garantizar el rendimiento del sistema. Ayuda a verificar conexiones importantes y destaca los volúmenes de tráfico, asegurando que todas las dependencias críticas estén operativas.
 
-CNM realiza un seguimiento de las dependencias entre servicios, lo que resulta esencial para garantizar el rendimiento del sistema. Ayuda a verificar las conexiones importantes y destaca los volúmenes de tráfico, garantizando que todas las dependencias críticas estén operativas.
+Por ejemplo, una posible causa de la latencia del servicio podría ser que se dirija demasiado tráfico a un punto de conexión de destino, lo que abruma su capacidad para manejar las solicitudes entrantes de manera efectiva.
 
-Por ejemplo, una posible causa de latencia de un servicio podría ser que se dirija demasiado tráfico a un endpoint de destino, lo que desbordaría su capacidad para gestionar eficazmente las solicitudes entrantes.
+Para analizar la causa de la latencia del servicio, siga estos pasos:
 
-Para analizar la causa de la latencia de un servicio, sigue estos pasos:
+1. En la página [Network Analytics][1], agregue el tráfico por `service` y filtre por la región de la nube donde pueda estar notando alertas o latencia de servicio. Esta vista muestra todas las rutas de dependencia de servicio a servicio dentro de esa región. 
 
-1. En la página de [análisis de redes][1], agrega el tráfico por `service` y filtra por la región en la nube en la que puedas estar notando alertas o latencias de servicios. Esta vista muestra todas las rutas de dependencia de servicio-a-servicio en esa región.
+2. Ordene la tabla de dependencias según las retransmisiones o la latencia para identificar las conexiones con la degradación de rendimiento más significativa. Por ejemplo, si nota un número inusualmente alto de conexiones TCP establecidas junto con picos en las retransmisiones y la latencia, puede indicar que la fuente está abrumando la infraestructura del destino con solicitudes.
 
-2. Ordena la tabla de dependencias en función de las retransmisiones o la latencia para identificar las conexiones con la degradación de rendimiento más significativa. Por ejemplo, si observas un número inusualmente alto de conexiones TCP establecidas junto con picos de retransmisiones y latencia, esto puede indicar que el origen está saturando de solicitudes la infraestructura del destino.
+   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_service_region_retransmits.png" alt="Página de análisis de CNM, agrupada por servicio y región para una región de nube específica">}}
 
-   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_service_region_retransmits.png" alt="Página de análisis de CNM, con una agrupación por servicio y región para una región en la nube específica">}}
+3. Haga clic en una de las rutas de tráfico en esta página para abrir el panel lateral. El panel lateral proporciona telemetría más detallada para ayudarle a depurar aún más sus dependencias de red. 
 
-3. Haz clic en una de las rutas de tráfico de esta página para abrir el panel lateral. El panel lateral proporciona telemetría más detallada para ayudarte a depurar mejor las dependencias de red. 
+4. Mientras esté en la vista del panel lateral, revise la pestaña {{< ui >}}Flows{{< /ui >}} para determinar si el protocolo de comunicación es TCP o UDP, y revise métricas como RTT, Jitter y paquetes enviados y recibidos. Si está investigando un recuento alto de retransmisiones, esta información puede ayudarle a identificar la causa.
 
-4. Mientras estás en la vista del panel lateral, consulta la pestaña el **Flujos** para determinar si el protocolo de comunicación es TCP o UDP y revisar métricas como RTT, Jitter y los paquetes enviados y recibidos. Si estás investigando un alto recuento de retransmisiones, esta información puede ayudarte a identificar la causa.
+   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_sidepanel_flows.png" alt="Panel lateral de un flujo de tráfico, destacando la pestaña Flows">}}
 
-   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_sidepanel_flows.png" alt="Panel lateral de un flujo de tráfico con la pestaña Flujos resaltada">}}
+## Información sobre el tráfico de red {#insight-into-network-traffic}
 
-## Información sobre el tráfico de red 
+Datadog CNM consolida trazas distribuidas, registros y datos de infraestructura relevantes en una sola vista, lo que le permite identificar y rastrear problemas hasta la solicitud original de una aplicación.
 
-CNM de Datadog consolida los datos distribuidos relevantes de trazas (traces), logs e infraestructuras en una única vista, lo que te permite identificar y rastrear los problemas hasta la solicitud que se origina en una aplicación.
+En el ejemplo a continuación, revise la pestaña {{< ui >}}Traces{{< /ui >}} en Network Analytics para ver las trazas distribuidas de las solicitudes entre los puntos de conexión de la fuente y del destino, lo que puede ayudarle a identificar dónde ocurren los errores a nivel de aplicación.
 
-En el ejemplo siguiente, consulta la pestaña **Trazas** en Análisis de redes para ver la distribución de trazas de las solicitudes entre los endpoints de origen y destino, lo que puede ayudarte a localizar dónde se producen los errores a nivel de la aplicación.
+Para identificar si un problema es de la aplicación o de la red, puede seguir estos pasos:
 
-Para identificar si un problema es de aplicación o de red, sigue estos pasos:
+1. Navegue a [{{< ui >}}Infrastructure{{< /ui >}} > {{< ui >}}Cloud Network{{< /ui >}} > {{< ui >}}Analytics{{< /ui >}}][1].  
+2. En los gráficos {{< ui >}}Summary{{< /ui >}}, haga clic en una línea de comunicación que tenga mucho volumen y un tiempo de RTT alto:
 
-1. Ve a [**Infraestructura** > **Red en la nube** > **Análisis**][1].
-2. En los gráficos del **Resumen**, haz clic en una línea de comunicación que tenga mucho volumen y un tiempo de RTT elevado:
+   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_isolate_series.png" alt="Página de análisis de CNM, al hacer clic en una ruta con un tiempo de RTT alto">}}
 
-   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_isolate_series.png" alt="Página de análisis de CNM, haciendo clic en una ruta con un tiempo de RTT elevado">}}
+3. Haga clic en {{< ui >}}Isolate this series{{< /ui >}}. Esto abre una página que le permite observar el tráfico de red solo en esta línea de comunicación.
+4. Mientras esté en esta página, haga clic en una de las rutas de comunicación de red y, a continuación, haga clic en la pestaña {{< ui >}}Flows{{< /ui >}} para observar el tiempo de RTT:
 
-3. Haz clic en **Isolate this series** (Aislar estas series). Se abre una página que te permite observar el tráfico de red sólo en esta línea de comunicación.
-4. En esta página, haz clic en una de las rutas de comunicación de red y, a continuación, haz clic en la pestaña **Flujos** para observar el tiempo de RTT:
+   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_sidepanel_rtt.png" alt="Panel lateral de CNM, resaltando la columna de tiempo de RTT">}}
 
-   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_sidepanel_rtt.png" alt="Panel lateral de CNM donde se resalta la columna Tiempo de RTT">}}
+   En esta página, CNM correlaciona la métrica de red del tiempo de ida y vuelta (RTT) con la latencia de las solicitudes de la aplicación para ayudar a identificar si el problema está en la red o en la aplicación. En este ejemplo en particular, observe que el tiempo de RTT es ligeramente alto, pero ha disminuido con el tiempo y necesita ser investigado más a fondo.  
+     
+5. En esta misma página, haga clic en la pestaña {{< ui >}}Traces{{< /ui >}} e investigue la columna {{< ui >}}Duration{{< /ui >}}: 
 
-   En esta página, CNM correlaciona el tiempo de ida y vuelta (RTT) de una métrica de red con la latencia de la solicitud de la aplicación para ayudar a identificar si el problema es de la red o de la aplicación. En este ejemplo concreto, observa que el tiempo de RTT es ligeramente elevado, pero ha disminuido con el tiempo y debe investigarse más a fondo.
+   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_traces_duration.png" alt="Panel lateral de CNM, resaltando la pestaña Traces y la columna de duración">}}
 
-5. En esta misma página, haz clic en la pestaña **Trazas** e investiga la columna **Duración**: 
+   Observe que, aunque la latencia de red (RTT) es alta, la latencia de la solicitud de la aplicación (Duration) es normal, por lo que, en este caso, es probable que el problema esté relacionado con la red y no sea necesario investigar el código de la aplicación. 
 
-   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_traces_duration.png" alt="Panel lateral de CNM donde se resaltan la pestaña Trazas y la columna Duración">}}
+   Por el contrario, *si la latencia de red es estable pero la latencia de la aplicación (Duration) es alta*, es probable que el problema se origine en la aplicación, y puede explorar las trazas a nivel de código haciendo clic en una de las rutas de servicio en la pestaña {{< ui >}}Traces{{< /ui >}} para encontrar la causa raíz, lo que lo llevará al gráfico de llama de APM correspondiente a este servicio:
 
-   Observa que aunque la latencia de red (RTT) es elevada, la latencia de solicitud de la aplicación (Duración) es normal, por lo que, en este caso, el problema está probablemente relacionado con la red y no hay necesidad de investigar el código de la aplicación.
+   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_apm_traces.png" alt="Captura de pantalla del gráfico de llama de APM después de hacer clic en un servicio desde la pestaña Traces del panel lateral de CNM">}}
 
-   Por el contrario, *si la latencia de red es estable, pero la latencia de la aplicación (Duración) es elevada*, es probable que el problema provenga de la aplicación. En este caso puedes explorar las trazas a nivel del código haciendo clic en una de las rutas del servicio en la pestaña **Trazas** para encontrar la causa raíz, lo que le lleva al gráfico de llamas de APM relacionado con este servicio:
+### Network Map {#network-map}
 
-   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_apm_traces.png" alt="Captura de pantalla del gráfico de llamas de APM luego de hacer clic en un servicio en la pestaña Trazas del panel lateral de CNM">}}
+El [Network Map][2] en Datadog proporciona una representación visual de su topología de red, lo que ayuda a identificar particiones, dependencias y cuellos de botella. Consolida los datos de red en un mapa direccional, lo que facilita el aislamiento de las áreas problemáticas. Además, visualiza el tráfico de red entre cualquier objeto etiquetado en su entorno, desde `services` hasta `pods` y hasta `cloud regions`.
 
-### Mapa de red
+Para redes complejas en entornos de gran tamaño con contenedores, el Network Map de Datadog simplifica la resolución de problemas mediante flechas direccionales, o aristas, que permiten visualizar los flujos de tráfico en tiempo real entre contenedores, pods y despliegues, incluso cuando cambian los contenedores. Esto le permite detectar ineficiencias y configuraciones incorrectas. Por ejemplo, el mapa puede revelar si los pods de Kubernetes dentro del mismo clúster se están comunicando a través de un controlador de ingreso, en lugar de directamente entre sí, lo que indica una configuración incorrecta que puede causar una mayor latencia. 
 
-El [Mapa de redes][2] de Datadog proporciona una representación visual de la topología de tu red, lo que te ayuda a identificar particiones, dependencias y cuellos de botella. Consolida los datos de red en un mapa direccional, facilitando el aislamiento de áreas problemáticas. Además, visualiza el tráfico de red entre cualquier objeto etiquetado de tu entorno, desde `services` a `pods` y `cloud regions`.
+Para identificar si podría haber un problema de comunicación con sus pods de Kubernetes y sus servicios subyacentes, realice los siguientes pasos:
 
-Para redes complejas en grandes entornos en contenedores, el Mapa de red de Datadog simplifica la resolución de tus problemas mediante el uso de flechas direccionales, o bordes, para visualizar los flujos de tráfico en tiempo real entre contenedores, pods y despliegues, incluso a medida que cambian los contenedores. Esto te permite detectar ineficiencias y errores de configuración. Por ejemplo, el mapa puede revelar si los pods de Kubernetes dentro del mismo clúster se están comunicando a través de un controlador de entrada, en lugar de hacerlo directamente entre sí, lo que indica un error de configuración que puede causar un aumento de la latencia.
+1. En el [Network Map][2], configure el menú desplegable {{< ui >}}View{{< /ui >}} en `pod_name`, el menú desplegable {{< ui >}}By{{< /ui >}} en {{< ui >}}Client Availability Zone{{< /ui >}} y el menú desplegable {{< ui >}}Metric{{< /ui >}} en {{< ui >}}Volume Sent{{< /ui >}} (esta es la [métrica][6] que desea que representen las aristas):
 
-Para identificar si puede haber un problema de comunicación con tus pods de Kubernetes y sus servicios subyacentes, sigue los siguientes pasos:
+   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_network_map.png" alt="Página del Network Map de CNM que muestra un ejemplo de agrupación">}}
 
-1. En el [Mapa de red][2], define el desplegable **Vista** en `pod_name`, el desplegable **Por** en "Zona de disponibilidad del cliente" y el desplegable **Métrica** en "Volumen enviado" (esta es la [métrica][6] que quieres que representen tus bordes):
+2. Pase el cursor sobre un nodo para observar las aristas (o flechas direccionales) y visualizar el flujo de tráfico entre clústeres y zonas de disponibilidad. En este ejemplo en particular, observe que hay aristas entre todos sus pods. Si no hay aristas, podría indicar un problema de configuración.
 
-   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_network_map.png" alt="Página del mapa de red de CNM que muestra un ejemplo de agrupación">}}
+   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_network_map_node.png" alt="Página del Network Map de CNM que muestra un ejemplo de agrupación, resaltando un nodo específico">}}
 
-2. Pasa el ratón sobre un nodo para observar los bordes (o flechas direccionales) y visualizar el flujo de tráfico entre clústeres y las zonas de disponibilidad. En este ejemplo concreto, observa que existen bordes entre todos tus pods. Si no hay bordes, esto podría significar que existe un problema de configuración.
+    The edge thickness is associated with the metric chosen from the drop down. In this particular example, a thicker edge is associated with the metric `volume sent`. Optionally, you can also navigate directly back to the [Network Analytics][1] page by clicking on the dotted edge directly to investigate the network connections further.
 
-   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_network_map_node.png" alt="Página del mapa de red de CNM que muestra un ejemplo de agrupación con un nodo específico resaltado">}}
+   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_network_map_thicker_edge.png" alt="Página del Network Map de CNM que muestra un ejemplo de agrupación, resaltando una arista más gruesa">}}
 
-   El grosor del borde está asociado a la métrica elegida en el desplegable. En este ejemplo concreto, un borde más grueso se asocia con la métrica `volume sent` . Si quieres, también puedes volver directamente a la página de [análisis de redes][1] haciendo clic directamente en el borde punteado para investigar más a fondo las conexiones de red.
+### Malla de servicios {#service-mesh}
 
-   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_network_map_thicker_edge.png" alt="Página del mapa de red de CNM que muestra un ejemplo de agrupación con un borde más grueso resaltado">}}
+Las mallas de servicios como [Istio][4] ayudan a gestionar la comunicación de microservicios, pero añaden complejidad al monitoreo al introducir capas de abstracción. Datadog CNM simplifica esta complejidad al visualizar los flujos de tráfico a través de redes gestionadas por Istio y proporcionar visibilidad completa del entorno de Istio. Datadog monitorea métricas clave como el ancho de banda y el rendimiento de las solicitudes, registra el estado del plano de control y rastrea las solicitudes de la aplicación a través de la malla.
 
-### Mallas de servicios
+Además, Datadog admite el monitoreo de [Envoy][5], correlacionando los datos de Istio con la malla de proxy de Envoy. Dado que el tráfico se enruta a través de sidecars de Envoy, Datadog los etiqueta como contenedores, lo que permite a los usuarios identificar y diagnosticar problemas de latencia entre pods y determinar si están relacionados con la malla de servicios.
 
-Las mallas de servicios como [Istio][4] ayudan a gestionar la comunicación entre microservicios, pero añaden complejidad a la monitorización introduciendo capas de abstracción. CNM de Datadog simplifica esta complejidad visualizando los flujos de tráfico a través de redes gestionadas por Istio y proporcionando una visibilidad completa del entorno de Istio. Datadog monitoriza métricas clave como el ancho de banda y el rendimiento de las solicitudes, registra el estado del plano de control y rastrea las solicitudes de aplicaciones a través de la malla.
-
-Además, Datadog es compatible con la monitorización [Envoy][5], correlacionando los datos de Istio con la malla de proxies de Envoy. Dado que el tráfico se enruta a través de los sidecars Envoy, Datadog los etiqueta como contenedores, lo que permite a los usuarios identificar y diagnosticar problemas de latencia entre pods y determinar si están relacionados con la malla de servicios.
-
-{{< img src="network_performance_monitoring/guide/detecting_network_insights/service_mesh_edit_2.png" alt="Página del mapa de red de CNM que muestra un ejemplo de malla">}}
+   {{< img src="network_performance_monitoring/guide/detecting_network_insights/service_mesh_edit_2.png" alt="Página del Network Map de CNM que muestra un ejemplo de malla de servicios">}}
 
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://app.datadoghq.com/network
