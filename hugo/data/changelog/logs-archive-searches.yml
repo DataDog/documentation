@@ -54,3 +54,13 @@ entries:
       - ListArchiveSearches
       - RehydrateArchiveSearch
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-21'
+    link: https://github.com/DataDog/documentation/pull/43001
+    operations:
+      - CancelArchiveSearch
+      - CreateArchiveSearch
+      - GetArchiveSearch
+      - ListArchiveSearches
+      - RehydrateArchiveSearch
+    title: Mark the Archive Search API as stable
