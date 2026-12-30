@@ -3559,7 +3559,7 @@ menu:
           - UpdateSignalGroupingStrategyConfiguration
         unstable:
           - v2
-        order: 211
+        order: 209
     - name: Get a signal grouping strategy configuration
       url: /api/latest/security-monitoring/get-a-signal-grouping-strategy-configuration/
       identifier: security-monitoring-get-a-signal-grouping-strategy-configuration
@@ -3572,7 +3572,7 @@ menu:
           - GetSignalGroupingStrategyConfiguration
         unstable:
           - v2
-        order: 210
+        order: 208
     - name: Reset a signal grouping strategy configuration
       url: /api/latest/security-monitoring/reset-a-signal-grouping-strategy-configuration/
       identifier: security-monitoring-reset-a-signal-grouping-strategy-configuration
@@ -3585,7 +3585,7 @@ menu:
           - DeleteSignalGroupingStrategyConfiguration
         unstable:
           - v2
-        order: 212
+        order: 210
     - name: Update a user-defined signal grouping strategy
       url: /api/latest/security-monitoring/update-a-user-defined-signal-grouping-strategy/
       identifier: security-monitoring-update-a-user-defined-signal-grouping-strategy
@@ -3598,7 +3598,7 @@ menu:
           - UpdateSignalGroupingStrategy
         unstable:
           - v2
-        order: 208
+        order: 206
     - name: Get a signal grouping strategy
       url: /api/latest/security-monitoring/get-a-signal-grouping-strategy/
       identifier: security-monitoring-get-a-signal-grouping-strategy
@@ -3611,7 +3611,7 @@ menu:
           - GetSignalGroupingStrategy
         unstable:
           - v2
-        order: 207
+        order: 205
     - name: Delete a user-defined signal grouping strategy
       url: /api/latest/security-monitoring/delete-a-user-defined-signal-grouping-strategy/
       identifier: security-monitoring-delete-a-user-defined-signal-grouping-strategy
@@ -3624,7 +3624,7 @@ menu:
           - DeleteSignalGroupingStrategy
         unstable:
           - v2
-        order: 209
+        order: 207
     - name: Create a user-defined signal grouping strategy
       url: /api/latest/security-monitoring/create-a-user-defined-signal-grouping-strategy/
       identifier: security-monitoring-create-a-user-defined-signal-grouping-strategy
@@ -3637,7 +3637,7 @@ menu:
           - CreateSignalGroupingStrategy
         unstable:
           - v2
-        order: 206
+        order: 204
     - name: List signal grouping strategies
       url: /api/latest/security-monitoring/list-signal-grouping-strategies/
       identifier: security-monitoring-list-signal-grouping-strategies
@@ -3650,7 +3650,7 @@ menu:
           - ListSignalGroupingStrategies
         unstable:
           - v2
-        order: 205
+        order: 203
     - name: Unsubscribe from sample log generation
       url: /api/latest/security-monitoring/unsubscribe-from-sample-log-generation/
       identifier: security-monitoring-unsubscribe-from-sample-log-generation
@@ -3750,7 +3750,7 @@ menu:
         operationids:
           - RecordSecurityMonitoringRuleHygieneAction
         unstable: []
-        order: 202
+        order: 200
     - name: Get a rule's hygiene action
       url: /api/latest/security-monitoring/get-a-rules-hygiene-action/
       identifier: security-monitoring-get-a-rules-hygiene-action
@@ -3762,7 +3762,7 @@ menu:
         operationids:
           - GetSecurityMonitoringRuleHygieneAction
         unstable: []
-        order: 204
+        order: 202
     - name: Get a rule's health
       url: /api/latest/security-monitoring/get-a-rules-health/
       identifier: security-monitoring-get-a-rules-health
@@ -3774,7 +3774,7 @@ menu:
         operationids:
           - GetSecurityMonitoringRuleHealth
         unstable: []
-        order: 201
+        order: 199
     - name: Convert an existing rule from JSON to Terraform
       url: /api/latest/security-monitoring/convert-an-existing-rule-from-json-to-terraform/
       identifier: security-monitoring-convert-an-existing-rule-from-json-to-terraform
@@ -3859,7 +3859,7 @@ menu:
           - GetSecurityMonitoringRuleProposal
         unstable:
           - v2
-        order: 189
+        order: 187
     - name: Start a rule proposal
       url: /api/latest/security-monitoring/start-a-rule-proposal/
       identifier: security-monitoring-start-a-rule-proposal
@@ -3872,7 +3872,7 @@ menu:
           - StartSecurityMonitoringRuleProposal
         unstable:
           - v2
-        order: 188
+        order: 186
     - name: Record hygiene actions for a batch of rules
       url: /api/latest/security-monitoring/record-hygiene-actions-for-a-batch-of-rules/
       identifier: security-monitoring-record-hygiene-actions-for-a-batch-of-rules
@@ -3884,7 +3884,7 @@ menu:
         operationids:
           - BatchRecordSecurityMonitoringRuleHygieneActions
         unstable: []
-        order: 203
+        order: 201
     - name: Get the health of a batch of rules
       url: /api/latest/security-monitoring/get-the-health-of-a-batch-of-rules/
       identifier: security-monitoring-get-the-health-of-a-batch-of-rules
@@ -3896,7 +3896,7 @@ menu:
         operationids:
           - BatchGetSecurityMonitoringRuleHealth
         unstable: []
-        order: 200
+        order: 198
     - name: List rule health
       url: /api/latest/security-monitoring/list-rule-health/
       identifier: security-monitoring-list-rule-health
@@ -3908,7 +3908,7 @@ menu:
         operationids:
           - ListSecurityMonitoringRuleHealth
         unstable: []
-        order: 199
+        order: 197
     - name: Bulk convert rules to Terraform
       url: /api/latest/security-monitoring/bulk-convert-rules-to-terraform/
       identifier: security-monitoring-bulk-convert-rules-to-terraform
@@ -3993,7 +3993,7 @@ menu:
           - GetMatchingSignals
         unstable:
           - v2
-        order: 174
+        order: 172
     - name: Get a single entity context
       url: /api/latest/security-monitoring/get-a-single-entity-context/
       identifier: security-monitoring-get-a-single-entity-context
@@ -4019,7 +4019,7 @@ menu:
           - GetEntityContextRecentlyUpdated
         unstable:
           - v2
-        order: 175
+        order: 173
     - name: Get entity context
       url: /api/latest/security-monitoring/get-entity-context/
       identifier: security-monitoring-get-entity-context
@@ -4368,32 +4368,6 @@ menu:
           - SendSecurityMonitoringNotificationPreview
         unstable: []
         order: 130
-    - name: Deactivate an entity context sync integration
-      url: /api/latest/security-monitoring/deactivate-an-entity-context-sync-integration/
-      identifier: security-monitoring-deactivate-an-entity-context-sync-integration
-      parent: security-monitoring
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - DeactivateIntegration
-        unstable:
-          - v2
-        order: 156
-    - name: Activate an entity context sync integration
-      url: /api/latest/security-monitoring/activate-an-entity-context-sync-integration/
-      identifier: security-monitoring-activate-an-entity-context-sync-integration
-      parent: security-monitoring
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - ActivateIntegration
-        unstable:
-          - v2
-        order: 155
     - name: Validate an entity context sync configuration
       url: /api/latest/security-monitoring/validate-an-entity-context-sync-configuration/
       identifier: security-monitoring-validate-an-entity-context-sync-configuration
@@ -4471,7 +4445,7 @@ menu:
           - GetEntraIdAzureAppRegistrations
         unstable:
           - v2
-        order: 157
+        order: 155
     - name: Get AWS IAM Identity Center account prerequisites
       url: /api/latest/security-monitoring/get-aws-iam-identity-center-account-prerequisites/
       identifier: security-monitoring-get-aws-iam-identity-center-account-prerequisites
@@ -4484,7 +4458,7 @@ menu:
           - GetAWSIdentityCenterAWSAccounts
         unstable:
           - v2
-        order: 191
+        order: 189
     - name: Create an entity context sync configuration
       url: /api/latest/security-monitoring/create-an-entity-context-sync-configuration/
       identifier: security-monitoring-create-an-entity-context-sync-configuration
@@ -4595,7 +4569,7 @@ menu:
           - StartSecurityMonitoringBatchMigration
         unstable:
           - v2
-        order: 187
+        order: 185
     - name: Update a batch migration resource
       url: /api/latest/security-monitoring/update-a-batch-migration-resource/
       identifier: security-monitoring-update-a-batch-migration-resource
@@ -4608,7 +4582,7 @@ menu:
           - UpdateSecurityMonitoringBatchMigrationResource
         unstable:
           - v2
-        order: 186
+        order: 184
     - name: Add resources to a batch migration
       url: /api/latest/security-monitoring/add-resources-to-a-batch-migration/
       identifier: security-monitoring-add-resources-to-a-batch-migration
@@ -4621,7 +4595,7 @@ menu:
           - CreateSecurityMonitoringBatchMigrationResources
         unstable:
           - v2
-        order: 184
+        order: 182
     - name: List batch migration resources
       url: /api/latest/security-monitoring/list-batch-migration-resources/
       identifier: security-monitoring-list-batch-migration-resources
@@ -4634,7 +4608,7 @@ menu:
           - ListSecurityMonitoringBatchMigrationResources
         unstable:
           - v2
-        order: 183
+        order: 181
     - name: Delete resources from a batch migration
       url: /api/latest/security-monitoring/delete-resources-from-a-batch-migration/
       identifier: security-monitoring-delete-resources-from-a-batch-migration
@@ -4647,7 +4621,7 @@ menu:
           - DeleteSecurityMonitoringBatchMigrationResources
         unstable:
           - v2
-        order: 185
+        order: 183
     - name: Publish a batch migration
       url: /api/latest/security-monitoring/publish-a-batch-migration/
       identifier: security-monitoring-publish-a-batch-migration
@@ -4660,7 +4634,7 @@ menu:
           - PublishSecurityMonitoringBatchMigration
         unstable:
           - v2
-        order: 182
+        order: 180
     - name: Cancel a batch migration
       url: /api/latest/security-monitoring/cancel-a-batch-migration/
       identifier: security-monitoring-cancel-a-batch-migration
@@ -4673,7 +4647,7 @@ menu:
           - CancelSecurityMonitoringBatchMigration
         unstable:
           - v2
-        order: 181
+        order: 179
     - name: Update a batch migration
       url: /api/latest/security-monitoring/update-a-batch-migration/
       identifier: security-monitoring-update-a-batch-migration
@@ -4686,7 +4660,7 @@ menu:
           - UpdateSecurityMonitoringBatchMigration
         unstable:
           - v2
-        order: 179
+        order: 177
     - name: Delete a batch migration
       url: /api/latest/security-monitoring/delete-a-batch-migration/
       identifier: security-monitoring-delete-a-batch-migration
@@ -4699,7 +4673,7 @@ menu:
           - DeleteSecurityMonitoringBatchMigration
         unstable:
           - v2
-        order: 180
+        order: 178
     - name: Create a batch migration
       url: /api/latest/security-monitoring/create-a-batch-migration/
       identifier: security-monitoring-create-a-batch-migration
@@ -4712,7 +4686,7 @@ menu:
           - CreateSecurityMonitoringBatchMigration
         unstable:
           - v2
-        order: 178
+        order: 176
     - name: List batch migrations
       url: /api/latest/security-monitoring/list-batch-migrations/
       identifier: security-monitoring-list-batch-migrations
@@ -4725,7 +4699,7 @@ menu:
           - ListSecurityMonitoringBatchMigrations
         unstable:
           - v2
-        order: 177
+        order: 175
     - name: List vulnerable assets
       url: /api/latest/security-monitoring/list-vulnerable-assets/
       identifier: security-monitoring-list-vulnerable-assets
@@ -4973,7 +4947,7 @@ menu:
           - GetRemediationGroup
         unstable:
           - v2
-        order: 198
+        order: 196
     - name: Search remediation groups
       url: /api/latest/security-monitoring/search-remediation-groups/
       identifier: security-monitoring-search-remediation-groups
@@ -4986,7 +4960,7 @@ menu:
           - SearchRemediationGroups
         unstable:
           - v2
-        order: 190
+        order: 188
     - name: Override the severity of security findings
       url: /api/latest/security-monitoring/override-the-severity-of-security-findings/
       identifier: security-monitoring-override-the-severity-of-security-findings
@@ -4998,7 +4972,7 @@ menu:
         operationids:
           - UpdateFindingsSeverity
         unstable: []
-        order: 176
+        order: 174
     - name: Create ServiceNow tickets for security findings
       url: /api/latest/security-monitoring/create-servicenow-tickets-for-security-findings/
       identifier: security-monitoring-create-servicenow-tickets-for-security-findings
@@ -5047,7 +5021,7 @@ menu:
           - UpdateSecurityFindingsNotificationRule
         unstable:
           - v2
-        order: 195
+        order: 193
     - name: Get a findings notification rule
       url: /api/latest/security-monitoring/get-a-findings-notification-rule/
       identifier: security-monitoring-get-a-findings-notification-rule
@@ -5060,7 +5034,7 @@ menu:
           - GetSecurityFindingsNotificationRule
         unstable:
           - v2
-        order: 194
+        order: 192
     - name: Delete a findings notification rule
       url: /api/latest/security-monitoring/delete-a-findings-notification-rule/
       identifier: security-monitoring-delete-a-findings-notification-rule
@@ -5073,7 +5047,7 @@ menu:
           - DeleteSecurityFindingsNotificationRule
         unstable:
           - v2
-        order: 196
+        order: 194
     - name: Send a findings notification preview
       url: /api/latest/security-monitoring/send-a-findings-notification-preview/
       identifier: security-monitoring-send-a-findings-notification-preview
@@ -5086,7 +5060,7 @@ menu:
           - SendSecurityFindingsNotificationPreview
         unstable:
           - v2
-        order: 197
+        order: 195
     - name: Create a findings notification rule
       url: /api/latest/security-monitoring/create-a-findings-notification-rule/
       identifier: security-monitoring-create-a-findings-notification-rule
@@ -5099,7 +5073,7 @@ menu:
           - CreateSecurityFindingsNotificationRule
         unstable:
           - v2
-        order: 193
+        order: 191
     - name: Get all findings notification rules
       url: /api/latest/security-monitoring/get-all-findings-notification-rules/
       identifier: security-monitoring-get-all-findings-notification-rules
@@ -5112,7 +5086,7 @@ menu:
           - ListSecurityFindingsNotificationRules
         unstable:
           - v2
-        order: 192
+        order: 190
     - name: Mute or unmute security findings
       url: /api/latest/security-monitoring/mute-or-unmute-security-findings/
       identifier: security-monitoring-mute-or-unmute-security-findings
@@ -5292,7 +5266,7 @@ menu:
         operationids:
           - UpdateSecurityFindingsAutomationSeverityModifierRule
         unstable: []
-        order: 162
+        order: 160
     - name: Get a severity modifier rule
       url: /api/latest/security-monitoring/get-a-severity-modifier-rule/
       identifier: security-monitoring-get-a-severity-modifier-rule
@@ -5304,7 +5278,7 @@ menu:
         operationids:
           - GetSecurityFindingsAutomationSeverityModifierRule
         unstable: []
-        order: 161
+        order: 159
     - name: Delete a severity modifier rule
       url: /api/latest/security-monitoring/delete-a-severity-modifier-rule/
       identifier: security-monitoring-delete-a-severity-modifier-rule
@@ -5316,7 +5290,7 @@ menu:
         operationids:
           - DeleteSecurityFindingsAutomationSeverityModifierRule
         unstable: []
-        order: 163
+        order: 161
     - name: Reorder severity modifier rules
       url: /api/latest/security-monitoring/reorder-severity-modifier-rules/
       identifier: security-monitoring-reorder-severity-modifier-rules
@@ -5328,7 +5302,7 @@ menu:
         operationids:
           - ReorderSecurityFindingsAutomationSeverityModifierRules
         unstable: []
-        order: 160
+        order: 158
     - name: Create a severity modifier rule
       url: /api/latest/security-monitoring/create-a-severity-modifier-rule/
       identifier: security-monitoring-create-a-severity-modifier-rule
@@ -5340,7 +5314,7 @@ menu:
         operationids:
           - CreateSecurityFindingsAutomationSeverityModifierRule
         unstable: []
-        order: 159
+        order: 157
     - name: Get all severity modifier rules
       url: /api/latest/security-monitoring/get-all-severity-modifier-rules/
       identifier: security-monitoring-get-all-severity-modifier-rules
@@ -5352,7 +5326,7 @@ menu:
         operationids:
           - ListSecurityFindingsAutomationSeverityModifierRules
         unstable: []
-        order: 158
+        order: 156
     - name: Update a mute rule
       url: /api/latest/security-monitoring/update-a-mute-rule/
       identifier: security-monitoring-update-a-mute-rule
@@ -5436,7 +5410,7 @@ menu:
         operationids:
           - UpdateSecurityFindingsAutomationInboxRule
         unstable: []
-        order: 168
+        order: 166
     - name: Get an inbox rule
       url: /api/latest/security-monitoring/get-an-inbox-rule/
       identifier: security-monitoring-get-an-inbox-rule
@@ -5448,7 +5422,7 @@ menu:
         operationids:
           - GetSecurityFindingsAutomationInboxRule
         unstable: []
-        order: 167
+        order: 165
     - name: Delete an inbox rule
       url: /api/latest/security-monitoring/delete-an-inbox-rule/
       identifier: security-monitoring-delete-an-inbox-rule
@@ -5460,7 +5434,7 @@ menu:
         operationids:
           - DeleteSecurityFindingsAutomationInboxRule
         unstable: []
-        order: 169
+        order: 167
     - name: Reorder inbox rules
       url: /api/latest/security-monitoring/reorder-inbox-rules/
       identifier: security-monitoring-reorder-inbox-rules
@@ -5472,7 +5446,7 @@ menu:
         operationids:
           - ReorderSecurityFindingsAutomationInboxRules
         unstable: []
-        order: 166
+        order: 164
     - name: Create an inbox rule
       url: /api/latest/security-monitoring/create-an-inbox-rule/
       identifier: security-monitoring-create-an-inbox-rule
@@ -5484,7 +5458,7 @@ menu:
         operationids:
           - CreateSecurityFindingsAutomationInboxRule
         unstable: []
-        order: 165
+        order: 163
     - name: Get all inbox rules
       url: /api/latest/security-monitoring/get-all-inbox-rules/
       identifier: security-monitoring-get-all-inbox-rules
@@ -5496,7 +5470,7 @@ menu:
         operationids:
           - ListSecurityFindingsAutomationInboxRules
         unstable: []
-        order: 164
+        order: 162
     - name: Update a due date rule
       url: /api/latest/security-monitoring/update-a-due-date-rule/
       identifier: security-monitoring-update-a-due-date-rule
@@ -5580,7 +5554,7 @@ menu:
         operationids:
           - EnableSecurityFindingsAutomationDefaultInboxRule
         unstable: []
-        order: 172
+        order: 170
     - name: Disable a default inbox rule
       url: /api/latest/security-monitoring/disable-a-default-inbox-rule/
       identifier: security-monitoring-disable-a-default-inbox-rule
@@ -5592,7 +5566,7 @@ menu:
         operationids:
           - DisableSecurityFindingsAutomationDefaultInboxRule
         unstable: []
-        order: 173
+        order: 171
     - name: Get a default inbox rule
       url: /api/latest/security-monitoring/get-a-default-inbox-rule/
       identifier: security-monitoring-get-a-default-inbox-rule
@@ -5604,7 +5578,7 @@ menu:
         operationids:
           - GetSecurityFindingsAutomationDefaultInboxRule
         unstable: []
-        order: 171
+        order: 169
     - name: Get all default inbox rules
       url: /api/latest/security-monitoring/get-all-default-inbox-rules/
       identifier: security-monitoring-get-all-default-inbox-rules
@@ -5616,7 +5590,7 @@ menu:
         operationids:
           - ListSecurityFindingsAutomationDefaultInboxRules
         unstable: []
-        order: 170
+        order: 168
     - name: Assign or unassign security findings
       url: /api/latest/security-monitoring/assign-or-unassign-security-findings/
       identifier: security-monitoring-assign-or-unassign-security-findings
