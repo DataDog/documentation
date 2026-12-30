@@ -25,7 +25,7 @@ further_reading:
 {{< site-region region="gov,gov2" >}}<div class="alert alert-danger">AI Guard isn't available in the {{< region-param key="dd_site_name" >}} site.</div>
 {{< /site-region >}}
 
-AI Guard security signals provide visibility into threats and attacks AI Guard detects in your applications. These signals are built on top of [AAP (Application and API Protection) security signals][1] and integrate with Datadog's security monitoring workflows.
+AI Guard security signals provide visibility into threats and attacks AI Guard detects in your applications. These signals are built on top of [AAP (Application and API Protection) security signals][1] and integrate with Datadog's security monitoring workflows. AI Guard also creates signals for behavior anomalies: requests that AI Guard allowed, but that differ from the usual behavior of your AI service. See the [Behavior anomaly signals](#behavior-anomaly-signals) section.
 
 ## Understand AI Guard signals
 
@@ -39,6 +39,18 @@ Datadog creates AI Guard security signals when it detects a threat based on a co
 To help you prioritize your remediation efforts, AI Guard automatically assigns a severity level to every security signal. You can create [custom detection rules](#create-detection-rules) to customize severity levels and define specific security responses.
 
 Datadog automatically investigates the signals created by out-of-the-box AI Guard detection rules, and writes a verdict, severity, and title onto each signal. See the [Dynamic signals](#dynamic-signals) section.
+
+## Behavior anomaly signals
+
+Besides threats, AI Guard also detects unusual behavior in your AI applications. When a request that AI Guard allowed differs from the usual behavior of your AI service, AI Guard creates a behavior anomaly signal.
+
+Behavior anomaly signals come from the out-of-the-box detection rule **Anomalous AI behavior detected**. The rule's severity is `LOW`, and signals are grouped by client IP and service.
+
+You can't clone the **Anomalous AI behavior detected** rule, and you can't create custom detection rules for behavior anomalies.
+
+AI Guard needs the client IP of the request to detect behavior anomalies. Requests without a client IP are not analyzed for anomalies. For how the Datadog SDK determines the client IP, including setting a custom header with the `DD_TRACE_CLIENT_IP_HEADER` environment variable, see [Configuring a client IP header][23].
+
+Behavior anomaly signals are investigated like the signals from other out-of-the-box rules. The investigation writes its verdict, title, and severity onto the signal. Signals with a `false_positive` verdict are hidden by default in the [AI Guard Signals explorer][4]. The investigations count toward the same hourly limit as the other out-of-the-box AI Guard rules. For a behavior anomaly, the investigation reviews the activity from the same client IP and service. See [Dynamic signals](#dynamic-signals).
 
 ## Dynamic signals {#dynamic-signals}
 
@@ -59,7 +71,7 @@ Dynamic signals don't change AI Guard evaluations or blocking: the investigation
 - Datadog investigates signals created by out-of-the-box AI Guard detection rules, which are the Datadog-managed rules in the [AI Guard detection rule explorer][2]. Signals from custom rules, including cloned out-of-the-box rules, are not investigated.
 - Each signal is investigated once, automatically.
 - Signals older than 30 days can't be investigated, because their spans are no longer retained.
-- Datadog runs up to 50 investigations per organization per clock hour. Signals over this limit are not investigated, and their investigation status shows the reason. To increase the limit, contact [Datadog support][13].
+- Datadog runs up to 50 investigations per organization per clock hour, shared by all out-of-the-box AI Guard detection rules. Signals over this limit are not investigated, and their investigation status shows the reason. To increase the limit, contact [Datadog support][13].
 
 ### Investigation results
 
@@ -171,6 +183,7 @@ When an investigation fails, the investigation section of the signal side panel 
 | No spans for this signal are visible to the investigation. They may be restricted by data access controls. | The spans of the AI application are in a Restricted Dataset that AI Guard can't access. | Grant AI Guard access to the spans. See the [Spans restricted by Data Access Control](#spans-restricted-by-data-access-control) section. |
 | The signal could not be found. | The signal was not available when the investigation ran. | No action is needed. If the issue persists, contact [Datadog support][13]. |
 | Not all of the signal's evidence could be retrieved. | The spans of the conversation could not be fully processed. | If the issue persists, contact [Datadog support][13]. |
+| The conversation stored for this signal was redacted by the calling service. | The service that called AI Guard redacted the conversation before AI Guard stored it, so the investigation has no content to review. | No action is possible for this signal. |
 | Too many investigations were requested for this organization in the last hour. | The organization reached the limit of 50 investigations per clock hour. | The limit resets at the start of each hour. To increase the limit, contact [Datadog support][13]. |
 | The investigation timed out. | The investigation did not complete in time. | If the issue persists, contact [Datadog support][13]. |
 | An internal error has occurred. | An unexpected error occurred. | If the issue persists, contact [Datadog support][13]. |
@@ -349,3 +362,4 @@ Follow the instructions to create a [metric monitor][12].
 [20]: /account_management/rbac/data_access/#strict-mode
 [21]: /account_management/rbac/data_access/#unrestricted-user-groups
 [22]: /account_management/audit_trail/
+[23]: /security/application_security/threat_protection/policies/library_configuration/#configuring-a-client-ip-header
