@@ -44,9 +44,11 @@ Before using Metric Sync, you need:
 | Product Analytics Metrics Write<br>(`product_analytics_metrics_write`) | `plan`, `execute`, `status`, and `result` |
 | Product Analytics Certified Metrics Write<br>(`product_analytics_certified_metrics_write`) | `plan` and `execute`, when `options.is_certified` is `true` (default) |
 
-- **`plan` requires write permissions**: A server-side plan does not change definitions, but it requires the same permissions as `execute`. There is no plan-only application key scope, so give the application key only to trusted CI jobs, including jobs that run `plan`.
-- **Skip the certified metrics permission**: Set `options.is_certified: false` to sync metrics without certifying them.
-- **Check YAML without credentials**: Run `metric-sync validate ./metrics`. Validation runs locally and does not replace a server-side `plan`.
+- **`plan` requires write permissions**: A server-side plan does not change definitions, but it requires the same permissions as `execute`. There is no plan-only application key scope.
+- **Sync without certification**: If you set `options.is_certified: false`, metrics sync without certification and do not require the certified metrics permission.
+- **Local validation**: To check YAML without credentials, run `metric-sync validate ./metrics`. Validation runs locally and does not replace a server-side `plan`.
+
+<div class="alert alert-warning">Give the write-capable application key only to trusted CI jobs, including jobs that run <code>plan</code>.</div>
 
 ## Install the CLI
 
@@ -230,12 +232,12 @@ Metric Sync owns the sources and metrics managed by a `sync_tag`. Deleting one o
 
 ### Remove a source and its metrics
 
-Remove a source and its dependent metrics in two submissions:
+A plan that removes both a source and its metrics in one operation can pass but fail during execution. Before you delete a source, also remove any references to it from other sync tags.
+
+To remove a source and its dependent metrics, use two submissions:
 
 1. Remove the metric definitions. Keep the source and all unrelated definitions, then run `plan` and `execute`.
 2. Remove the source, then submit the remaining definitions.
-
-A plan that removes both the source and its metrics in one operation can pass but fail during execution. References from other sync tags must also be removed before deleting the source.
 
 ### Remove everything managed by a sync tag
 
@@ -463,7 +465,13 @@ Omitting `additional_timestamp_columns` or `winsorization_strategy` applies the 
 | `countDistinctValue` | Number of distinct values of a measure or subject column. To count unique subjects, such as converted users, select `subject_type_name`. | `measure_sync_id` or `subject_type_name` | {{< X >}} |
 | `firstValue` | First value of a numeric measure. | `measure_sync_id` for an `INTEGER` or `FLOAT` column | |
 | `lastValue` | Last value of a numeric measure. | `measure_sync_id` for an `INTEGER` or `FLOAT` column | |
-| `threshold` | Whether the subject's count or sum crosses a breach value. | With `threshold_aggregation_type: sum`, `measure_sync_id` for an `INTEGER` or `FLOAT` column. With `count`, any selector. | {{< X >}} With `count` only |
+| `threshold` | Whether the subject's count or sum crosses a breach value.\* | With `threshold_aggregation_type: sum`, `measure_sync_id` for an `INTEGER` or `FLOAT` column. With `count`, any selector. | {{< X >}} With `count` only |
+
+\* A `threshold` metric also requires these fields:
+
+- `threshold_aggregation_type`: `count` or `sum`.
+- `threshold_comparison_operator`: `gt`, `gte`, `lt`, `lte`, `eq`, or `neq`.
+- `threshold_breach_value`: The number to compare each subject's count or sum against.
 
 `plan` does not check the selector or column type for `firstValue`, `lastValue`, or `threshold` with `sum`. Before you run `execute`, confirm that these metrics select a numeric column. Otherwise, `plan` can pass and `execute` can fail.
 
