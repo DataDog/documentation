@@ -2612,6 +2612,15 @@ components:
       required: false
       schema:
         $ref: "#/components/schemas/ServiceDefinitionSchemaVersions"
+    ScorecardWorkflowId:
+      description: The ID of the workflow to link, a UUID.
+      in: path
+      name: workflow_id
+      required: true
+      schema:
+        example: 9a3f1b2c-4d5e-4f60-8a7b-1c2d3e4f5a6b
+        format: uuid
+        type: string
     SearchIssuesIncludeQueryParameter:
       description: |-
         Comma-separated list of relationship objects that should be included in the response. Possible values are
@@ -25827,11 +25836,188 @@ components:
         - name
         - expression
       type: object
+    CampaignIncludedScore:
+      description: |-
+        A score of a campaign, returned with `include=scores`. The campaign score has the ID of the campaign and the aggregation `campaign`.
+        A rule score has the aggregation `campaign-rule`. Scores can lag a few minutes behind a change to the campaign or its rules.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/CampaignIncludedScoreAttributes"
+        id:
+          description: The ID of the score.
+          example: c10ODp0VCrrIpXmz
+          type: string
+        type:
+          $ref: "#/components/schemas/ScorecardScoreDataType"
+      required:
+        - id
+        - type
+      type: object
+    CampaignIncludedScoreAttributes:
+      description: Attributes of a campaign score.
+      properties:
+        aggregation:
+          description: What the score covers, `campaign` or `campaign-rule`.
+          example: campaign
+          type: string
+        denominator:
+          description: The denominator of the score.
+          example: 40
+          format: int64
+          type: integer
+        numerator:
+          description: The numerator of the score.
+          example: 30
+          format: int64
+          type: integer
+        score:
+          description: The score, as a percentage from 0 to 100.
+          example: 75
+          format: double
+          type: number
+        total_fail:
+          description: The number of failing outcomes.
+          example: 8
+          format: int64
+          type: integer
+        total_no_data:
+          description: The number of outcomes with no data.
+          example: 0
+          format: int64
+          type: integer
+        total_pass:
+          description: The number of passing outcomes.
+          example: 30
+          format: int64
+          type: integer
+        total_skip:
+          description: The number of skipped outcomes.
+          example: 2
+          format: int64
+          type: integer
+      type: object
+    CampaignMeta:
+      description: Counts for the campaign, returned with `include_meta=true`. Counts can lag a few minutes behind a change to the campaign or its rules.
+      properties:
+        entity_count:
+          description: The number of entities in the campaign.
+          example: 25
+          format: int64
+          type: integer
+        rule_count:
+          description: The number of rules in the campaign.
+          example: 2
+          format: int64
+          type: integer
+      type: object
+    CampaignPriority:
+      description: The priority of the campaign.
+      enum:
+        - high
+        - medium
+        - low
+        - no_priority
+      example: high
+      type: string
+      x-enum-varnames:
+        - HIGH
+        - MEDIUM
+        - LOW
+        - NO_PRIORITY
+    CampaignRelationshipPolicyScope:
+      description: The policy scope of the campaign, set when the campaign has a scope. The resource is in `included`.
+      properties:
+        data:
+          $ref: "#/components/schemas/CampaignRelationshipPolicyScopeData"
+      required:
+        - data
+      type: object
+    CampaignRelationshipPolicyScopeData:
+      description: A reference to a policy scope.
+      properties:
+        id:
+          description: The ID of the policy scope, which is the ID of the campaign.
+          example: c10ODp0VCrrIpXmz
+          type: string
+        type:
+          $ref: "#/components/schemas/ScorecardIncludedPolicyScopeType"
+      required:
+        - id
+        - type
+      type: object
+    CampaignRelationshipRuleData:
+      description: A reference to a rule.
+      properties:
+        id:
+          $ref: "#/components/schemas/RuleId"
+        type:
+          $ref: "#/components/schemas/RuleType"
+      required:
+        - id
+        - type
+      type: object
+    CampaignRelationshipRules:
+      description: The rules of the campaign.
+      properties:
+        data:
+          description: One item per rule.
+          items:
+            $ref: "#/components/schemas/CampaignRelationshipRuleData"
+          type: array
+      required:
+        - data
+      type: object
+    CampaignRelationshipScore:
+      description: The score of the campaign, returned with `include=scores`. The resource is in `included`.
+      properties:
+        data:
+          $ref: "#/components/schemas/CampaignRelationshipScoreData"
+      required:
+        - data
+      type: object
+    CampaignRelationshipScoreData:
+      description: A reference to a score.
+      properties:
+        id:
+          description: The ID of the score.
+          example: c10ODp0VCrrIpXmz
+          type: string
+        type:
+          $ref: "#/components/schemas/ScorecardScoreDataType"
+      required:
+        - id
+        - type
+      type: object
+    CampaignRelationshipScores:
+      description: The score of each rule of the campaign that has one, returned with `include=scores`. The resources are in `included`.
+      properties:
+        data:
+          description: One item per rule score.
+          items:
+            $ref: "#/components/schemas/CampaignRelationshipScoreData"
+          type: array
+      required:
+        - data
+      type: object
+    CampaignRelationships:
+      description: Resources related to a campaign.
+      properties:
+        campaign_score:
+          $ref: "#/components/schemas/CampaignRelationshipScore"
+        policy_scope:
+          $ref: "#/components/schemas/CampaignRelationshipPolicyScope"
+        rule_scores:
+          $ref: "#/components/schemas/CampaignRelationshipScores"
+        rules:
+          $ref: "#/components/schemas/CampaignRelationshipRules"
+      type: object
     CampaignResponse:
       description: Response containing campaign data.
       properties:
         data:
           $ref: "#/components/schemas/CampaignResponseData"
+        included:
+          $ref: "#/components/schemas/CampaignResponseIncluded"
       required:
         - data
       type: object
@@ -25853,7 +26039,8 @@ components:
           format: date-time
           type: string
         entity_scope:
-          description: Entity scope query to filter entities for this campaign.
+          deprecated: true
+          description: The legacy entity query that filters the entities of the campaign. Read the `policy_scope` resource in `included` instead.
           example: kind:service AND team:platform
           type: string
         guidance:
@@ -25865,7 +26052,7 @@ components:
           example: q1-security-2024
           type: string
         modified_at:
-          description: Time of last campaign modification.
+          description: Time of last campaign modification. Omitted until the campaign is first modified.
           example: "2024-01-05T14:20:00Z"
           format: date-time
           type: string
@@ -25874,8 +26061,12 @@ components:
           example: Q1 Security Campaign
           type: string
         owner:
-          description: The UUID of the campaign owner.
+          description: The ID of the team that owns the campaign.
           example: 550e8400-e29b-41d4-a716-446655440000
+          type: string
+        priority:
+          description: The priority of the campaign, such as `high`, `medium`, or `low`. Omitted when not set; `no_priority` in a request clears it.
+          example: high
           type: string
         start_date:
           description: The start date of the campaign.
@@ -25883,7 +26074,7 @@ components:
           format: date-time
           type: string
         status:
-          description: The status of the campaign.
+          description: The status of the campaign, such as `not_started`, `in_progress`, or `completed`.
           example: in_progress
           type: string
       required:
@@ -25893,7 +26084,6 @@ components:
         - status
         - start_date
         - created_at
-        - modified_at
       type: object
     CampaignResponseData:
       description: Campaign data.
@@ -25904,6 +26094,10 @@ components:
           description: The unique ID of the campaign.
           example: c10ODp0VCrrIpXmz
           type: string
+        meta:
+          $ref: "#/components/schemas/CampaignMeta"
+        relationships:
+          $ref: "#/components/schemas/CampaignRelationships"
         type:
           $ref: "#/components/schemas/CampaignType"
       required:
@@ -25911,6 +26105,16 @@ components:
         - type
         - attributes
       type: object
+    CampaignResponseIncluded:
+      description: Resources related to the returned campaigns. Holds the policy scope of each campaign that has one, and the scores returned with `include=scores`.
+      items:
+        $ref: "#/components/schemas/CampaignResponseIncludedItem"
+      type: array
+    CampaignResponseIncludedItem:
+      description: A resource related to a campaign.
+      oneOf:
+        - $ref: "#/components/schemas/ScorecardIncludedPolicyScope"
+        - $ref: "#/components/schemas/CampaignIncludedScore"
     CampaignStatus:
       description: The status of the campaign.
       enum:
@@ -35994,7 +36198,9 @@ components:
         - data
       type: object
     CreateCampaignRequestAttributes:
-      description: Attributes for creating a new campaign.
+      description: |-
+        Attributes for creating a new campaign. `status` defaults to `not_started`.
+        The entities of a campaign are, for each of its rules, the entities in both the rule's scope and the campaign's scope.
       properties:
         description:
           description: The description of the campaign.
@@ -36006,15 +36212,18 @@ components:
           format: date-time
           type: string
         entity_scope:
-          description: Entity scope query to filter entities for this campaign.
+          deprecated: true
+          description: The legacy entity query that filters the entities of the campaign, up to 2,000 characters. Use `policy_scope` instead.
           example: kind:service AND team:platform
+          maxLength: 2000
           type: string
         guidance:
-          description: Guidance for the campaign.
+          description: Guidance for the campaign, up to 20,000 characters.
           example: Please ensure all services pass the security requirements.
+          maxLength: 20000
           type: string
         key:
-          description: The unique key for the campaign.
+          description: The unique key for the campaign. It cannot be changed later. A key already used in the organization returns 409.
           example: q1-security-2024
           type: string
         name:
@@ -36022,9 +36231,13 @@ components:
           example: Q1 Security Campaign
           type: string
         owner_id:
-          description: The UUID of the campaign owner.
+          description: The ID of the team that owns the campaign, a UUID. Datadog checks only the UUID format, not that the team exists.
           example: 550e8400-e29b-41d4-a716-446655440000
           type: string
+        policy_scope:
+          $ref: "#/components/schemas/ScorecardPolicyScope"
+        priority:
+          $ref: "#/components/schemas/CampaignPriority"
         rule_ids:
           description: Array of rule IDs associated with this campaign.
           example: ["q8MQxk8TCqrHnWkx", "r9NRyl9UDrsIoXly"]
@@ -37812,6 +38025,8 @@ components:
       properties:
         data:
           $ref: "#/components/schemas/CreateRuleResponseData"
+        included:
+          $ref: "#/components/schemas/RuleResponseIncluded"
       type: object
     CreateRuleResponseData:
       description: Create rule response data.
@@ -51659,7 +51874,7 @@ components:
           name: myservice
       type: string
     EntityReference:
-      description: The unique reference for an IDP entity.
+      description: The unique reference for an IDP entity, as `kind:name` or `kind:namespace/name`.
       example: "service:my-service"
       type: string
     EntityRelationships:
@@ -101761,6 +101976,8 @@ components:
       properties:
         data:
           $ref: "#/components/schemas/ListCampaignsResponseData"
+        included:
+          $ref: "#/components/schemas/CampaignResponseIncluded"
         meta:
           $ref: "#/components/schemas/PaginatedResponseMeta"
       required:
@@ -102767,6 +102984,8 @@ components:
       properties:
         data:
           $ref: "#/components/schemas/ListRulesResponseData"
+        included:
+          $ref: "#/components/schemas/RuleResponseIncluded"
         links:
           $ref: "#/components/schemas/ListRulesResponseLinks"
       type: object
@@ -102794,6 +103013,10 @@ components:
           description: |-
             Link for the next set of rules.
           example: "/api/v2/scorecard/rules?page%5Blimit%5D=2&page%5Boffset%5D=2&page%5Bsize%5D=2"
+          type: string
+        previous:
+          description: Link for the previous set of rules. Omitted when the offset is lower than the page size.
+          example: "/api/v2/scorecard/rules?page%5Blimit%5D=2&page%5Boffset%5D=0"
           type: string
       type: object
     ListSCIMResourceTypesResponse:
@@ -127904,6 +128127,115 @@ components:
         - nextStepName
         - branchName
       type: object
+    OutcomeIncludedEntity:
+      description: The entity of an outcome, returned with `include=entity`. Empty attributes are omitted.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/OutcomeIncludedEntityAttributes"
+        id:
+          description: The entity reference, such as `service:default/my-service`.
+          example: "service:default/my-service"
+          type: string
+        type:
+          $ref: "#/components/schemas/EntityResponseDataType"
+      required:
+        - id
+        - type
+      type: object
+    OutcomeIncludedEntityAttributes:
+      description: Attributes of an entity.
+      properties:
+        definition_api_version:
+          description: The API version of the entity definition.
+          type: string
+        definition_ingestion_source:
+          description: How the entity definition was ingested.
+          type: string
+        display_name:
+          description: The display name of the entity.
+          type: string
+        kind:
+          description: The kind of the entity.
+          example: service
+          type: string
+        languages:
+          description: The languages of the entity.
+          items:
+            type: string
+          type: array
+        lifecycle:
+          description: The lifecycle of the entity.
+          type: string
+        name:
+          description: The name of the entity.
+          example: my-service
+          type: string
+        namespace:
+          description: The namespace of the entity.
+          example: default
+          type: string
+        owner:
+          description: The team that owns the entity.
+          type: string
+        tags:
+          description: The tags of the entity.
+          items:
+            type: string
+          type: array
+        tier:
+          description: The tier of the entity.
+          type: string
+      type: object
+    OutcomeIncludedRuleExecutionState:
+      description: The execution state of the rule, returned with `include=rule,execution_state`. The resource is in `included`.
+      properties:
+        data:
+          $ref: "#/components/schemas/OutcomeIncludedRuleExecutionStateData"
+      type: object
+    OutcomeIncludedRuleExecutionStateData:
+      description: A reference to a rule execution state.
+      properties:
+        id:
+          $ref: "#/components/schemas/RuleId"
+        type:
+          $ref: "#/components/schemas/RuleIncludedExecutionStateType"
+      required:
+        - id
+        - type
+      type: object
+    OutcomeIncludedRuleRelationships:
+      description: Resources related to the included rule.
+      properties:
+        execution_state:
+          $ref: "#/components/schemas/OutcomeIncludedRuleExecutionState"
+        scorecard:
+          $ref: "#/components/schemas/RelationshipToRuleData"
+      type: object
+    OutcomeRelationshipEntity:
+      description: The entity of the outcome. With `include=entity`, the entity is in `included`.
+      properties:
+        data:
+          $ref: "#/components/schemas/OutcomeRelationshipEntityData"
+      type: object
+    OutcomeRelationshipEntityData:
+      description: A reference to an entity.
+      properties:
+        id:
+          description: The entity reference, such as `service:my-service`.
+          example: "service:my-service"
+          type: string
+        type:
+          $ref: "#/components/schemas/EntityResponseDataType"
+      required:
+        - id
+        - type
+      type: object
+    OutcomeState:
+      description: The state of an outcome. `n/a` means the rule has no data for the entity; it cannot be written.
+      enum: [pass, fail, skip, n/a]
+      example: pass
+      type: string
+      x-enum-varnames: [PASS, FAIL, SKIP, NOT_APPLICABLE]
     OutcomeType:
       default: outcome
       description: The JSON:API type for an outcome.
@@ -127947,7 +128279,7 @@ components:
         rule_id:
           $ref: "#/components/schemas/RuleId"
         service_name:
-          description: The unique name for a service in the catalog.
+          description: The unique name for a service in the catalog. Deprecated with this endpoint; use `entity_reference` with `POST /api/v2/scorecard/outcomes` instead.
           example: my-service
           type: string
         state:
@@ -127982,7 +128314,7 @@ components:
           format: date-time
           type: string
         modified_at:
-          description: Time of last rule outcome modification.
+          description: Time of last rule outcome modification. Can be omitted.
           format: date-time
           type: string
         remarks:
@@ -127991,11 +128323,18 @@ components:
           example: 'See: <a href="https://app.datadoghq.com/services">Services</a>'
           type: string
         service_name:
-          description: The unique name for a service in the catalog.
+          deprecated: true
+          description: The unique name for a service in the catalog. Use the `entity` relationship instead.
           example: my-service
           type: string
+        source:
+          description: |-
+            What wrote the outcome: `dd_evaluator` (a DDSQL rule evaluation), `dd_workflow` (a workflow), `dd_ui`, `dd_sdk` (a Datadog API client), `dd_terraform`, `api`, `user`, or `system`.
+            On writes, it comes from the `DD-Origin` header when it holds a known value, else from the `User-Agent` header; it defaults to `api`.
+          example: dd_sdk
+          type: string
         state:
-          $ref: "#/components/schemas/State"
+          $ref: "#/components/schemas/OutcomeState"
       type: object
     OutcomesBatchResponseData:
       description: List of rule outcomes which were affected during the bulk operation.
@@ -128052,26 +128391,67 @@ components:
           $ref: "#/components/schemas/OutcomeType"
       type: object
     OutcomesResponseIncluded:
-      description: Array of rule details.
+      description: Resources related to the returned outcomes, requested with `include`. Sparse fieldsets (`fields[<type>]`) can remove their attributes.
       items:
-        $ref: "#/components/schemas/OutcomesResponseIncludedItem"
+        $ref: "#/components/schemas/OutcomesResponseIncludedResource"
       type: array
     OutcomesResponseIncludedItem:
-      description: Attributes of the included rule.
+      description: The rule of an outcome, returned with `include=rule`.
       properties:
         attributes:
           $ref: "#/components/schemas/OutcomesResponseIncludedRuleAttributes"
         id:
           $ref: "#/components/schemas/RuleId"
+        relationships:
+          $ref: "#/components/schemas/OutcomeIncludedRuleRelationships"
         type:
           $ref: "#/components/schemas/RuleType"
+      required:
+        - id
+        - type
       type: object
+    OutcomesResponseIncludedResource:
+      description: A resource related to an outcome.
+      oneOf:
+        - $ref: "#/components/schemas/OutcomesResponseIncludedItem"
+        - $ref: "#/components/schemas/OutcomeIncludedEntity"
+        - $ref: "#/components/schemas/RuleIncludedScorecard"
+        - $ref: "#/components/schemas/RuleIncludedExecutionState"
+        - $ref: "#/components/schemas/RuleIncludedEntityScope"
     OutcomesResponseIncludedRuleAttributes:
       description: Details of a rule.
       properties:
+        category:
+          deprecated: true
+          description: The scorecard name to which this rule belongs. Use `scorecard_name` instead.
+          type: string
+        custom:
+          description: Defines if the rule is a custom rule.
+          example: true
+          type: boolean
+        description:
+          description: Explanation of the rule.
+          type: string
+        enabled:
+          description: If enabled, the rule is calculated as part of the score.
+          example: true
+          type: boolean
+        level:
+          description: The maturity level of the rule, from 1 to 3, or 0 when not set.
+          example: 2
+          format: int32
+          maximum: 3
+          type: integer
         name:
           description: Name of the rule.
           example: Team Defined
+          type: string
+        owner:
+          description: Handle of the team that owns the rule.
+          type: string
+        scope_query:
+          deprecated: true
+          description: The legacy query that filters which entities this rule applies to.
           type: string
         scorecard_name:
           description: The scorecard name to which this rule must belong.
@@ -129255,6 +129635,11 @@ components:
         count:
           description: Number of entities in this response.
           example: 10
+          format: int64
+          type: integer
+        filtered_total:
+          description: On campaign lists, the number of campaigns that match the filters. `total` is then the number of campaigns in the organization.
+          example: 12
           format: int64
           type: integer
         limit:
@@ -145156,7 +145541,10 @@ components:
       properties:
         category:
           deprecated: true
-          description: The scorecard name to which this rule must belong.
+          description: The scorecard name to which this rule must belong. Use `scorecard_name` instead.
+          type: string
+        commit_sha:
+          description: Commit of the Git repository the rule was last ingested from. Set for rules managed in Git.
           type: string
         created_at:
           description: Creation time of the rule outcome.
@@ -145172,6 +145560,9 @@ components:
           description: If enabled, the rule is calculated as part of the score.
           example: true
           type: boolean
+        ingestion_source:
+          description: How a rule defined in a Git repository was ingested. Omitted for rules managed through the API or the UI.
+          type: string
         level:
           $ref: "#/components/schemas/RuleLevel"
         modified_at:
@@ -145183,42 +145574,81 @@ components:
           example: Team Defined
           type: string
         owner:
-          description: Owner of the rule.
+          description: Handle of the team that owns the rule. Datadog does not check that the team exists.
+          type: string
+        policy_definition:
+          description: The DDSQL query that evaluates a `ddsql` rule. See `policy_definition` in the create request for the query contract.
+          example: "SELECT 'service' AS entity_kind, service.name AS entity_key, CASE WHEN service.name IN (SELECT service_name FROM dd.service_deployments) THEN 'pass' ELSE 'fail' END AS state FROM dd.services AS service WHERE service.is_archived = FALSE"
+          type: string
+        policy_type:
+          description: |-
+            How the rule is evaluated: `ddsql` for a rule evaluated by the DDSQL query in `policy_definition`, or `manual` for a rule whose outcomes come from a linked workflow or from the outcomes API.
+            Omitted for a manual rule created without a policy type. Built-in rules can return other values, such as `com.datadoghq.*` types.
+          example: ddsql
           type: string
         scope_query:
-          description: A query to filter which entities this rule applies to.
+          deprecated: true
+          description: |-
+            The legacy query that filters which entities this rule applies to.
+            Read the `policy_scope` resource instead, returned in `included` on create and update, and with `include=policy_scope` on list.
           example: "kind:service"
           type: string
         scorecard_name:
           description: The scorecard name to which this rule must belong.
           example: Deployments automated via Deployment Trains
           type: string
+        source_file_path:
+          description: Path of the file that defines the rule in its Git repository. Set for rules managed in Git.
+          type: string
+        source_repo_id:
+          description: ID of the Git repository that defines the rule. Set for rules managed in Git, whose policy and scope cannot be changed through the API.
+          type: string
       type: object
     RuleAttributesRequest:
-      description: Attributes for creating or updating a rule. Server-managed fields (created_at, modified_at, custom) are excluded.
+      description: |-
+        Attributes for creating or updating a rule. Server-managed fields (created_at, modified_at, custom) are excluded.
+        Set the scorecard with one of `scorecard_id` or `scorecard_name`. When both are sent, `scorecard_id` is used.
+        For a rule defined in a Git repository (`source_repo_id` or `source_file_path` is set), an update ignores the policy and scope fields and changes only the other attributes.
       properties:
+        category:
+          deprecated: true
+          description: The scorecard name to which this rule must belong. Use `scorecard_name` instead.
+          type: string
         description:
           description: Explanation of the rule.
+          maxLength: 512
           type: string
         enabled:
+          default: true
           description: If enabled, the rule is calculated as part of the score.
           example: true
           type: boolean
         level:
           $ref: "#/components/schemas/RuleLevel"
         name:
-          description: Name of the rule.
+          description: Name of the rule. Must be unique in the organization; a duplicate name returns 400.
           example: Team Defined
+          maxLength: 150
           type: string
         owner:
-          description: Owner of the rule.
+          description: Handle of the team that owns the rule. Datadog does not check that the team exists.
           type: string
+        policy_definition:
+          $ref: "#/components/schemas/RulePolicyDefinition"
+        policy_scope:
+          $ref: "#/components/schemas/ScorecardPolicyScope"
+        policy_type:
+          $ref: "#/components/schemas/RulePolicyType"
         scope_query:
-          description: A query to filter which entities this rule applies to.
-          example: "kind:service"
+          deprecated: true
+          description: The legacy query that filters which entities this rule applies to. Use `policy_scope` instead. Do not send both.
+          type: string
+        scorecard_id:
+          description: ID of an existing scorecard the rule belongs to. An unknown ID returns 400.
+          example: q8MQxk8TCqrHnWkp
           type: string
         scorecard_name:
-          description: The scorecard name to which this rule must belong.
+          description: Name of the scorecard the rule belongs to. The scorecard is created if no scorecard has this name. A scorecard is deleted when its last rule is deleted.
           example: Deployments automated via Deployment Trains
           type: string
       type: object
@@ -145410,10 +145840,205 @@ components:
       type: string
       x-enum-varnames:
         - RULE_BASED_VIEW
+    RuleExecutionLifecycle:
+      description: The latest run of one step of a rule execution. `evaluation` computes the outcomes of the rule; `indexing` makes them visible in scores and campaigns.
+      properties:
+        completed_at:
+          description: End time of the latest run. Omitted while it runs.
+          format: date-time
+          type: string
+        last_successful_started_at:
+          description: Start time of the latest successful run.
+          format: date-time
+          type: string
+        stale:
+          description: True when the latest run has been `running` for too long and has probably stopped.
+          example: false
+          type: boolean
+        started_at:
+          description: Start time of the latest run.
+          format: date-time
+          type: string
+        status:
+          description: Status of the latest run, such as `running`, `success`, or `error`.
+          example: success
+          type: string
+      required:
+        - status
+        - stale
+      type: object
     RuleId:
       description: The unique ID for a scorecard rule.
       example: q8MQxk8TCqrHnWkx
       type: string
+    RuleIncludedEntityScope:
+      description: The legacy scope of a rule, returned with `include=scope`. Use `include=policy_scope` instead.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/RuleIncludedEntityScopeAttributes"
+        id:
+          description: The ID of the scope.
+          example: ae07a16e-1319-5e61-bdba-b3026bc2bdcd
+          type: string
+        type:
+          $ref: "#/components/schemas/RuleIncludedEntityScopeType"
+      required:
+        - id
+        - type
+      type: object
+    RuleIncludedEntityScopeAttributes:
+      description: Attributes of a legacy rule scope.
+      properties:
+        active:
+          description: The scope query the rule uses.
+          example: "kind:service"
+          type: string
+        custom:
+          description: The scope query set on the rule.
+          example: "kind:service"
+          type: string
+        required:
+          description: The scope query that a built-in rule always applies.
+          type: string
+      type: object
+    RuleIncludedEntityScopeType:
+      default: entity-scope
+      description: The JSON:API type for a legacy rule scope.
+      enum:
+        - entity-scope
+      example: entity-scope
+      type: string
+      x-enum-varnames:
+        - ENTITY_SCOPE
+    RuleIncludedExecutionState:
+      description: |-
+        The latest evaluation and indexing of a rule, returned with `include=execution_state`.
+        After a change to a rule, its outcomes are up to date once `indexing` has a `completed_at` later than the change, and `evaluation` too for a `ddsql` rule.
+        Returned only for rules that have run at least once. Its ID is the ID of the rule.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/RuleIncludedExecutionStateAttributes"
+        id:
+          $ref: "#/components/schemas/RuleId"
+        type:
+          $ref: "#/components/schemas/RuleIncludedExecutionStateType"
+      required:
+        - id
+        - type
+      type: object
+    RuleIncludedExecutionStateAttributes:
+      description: Attributes of a rule execution state.
+      properties:
+        evaluation:
+          $ref: "#/components/schemas/RuleExecutionLifecycle"
+        indexing:
+          $ref: "#/components/schemas/RuleExecutionLifecycle"
+      type: object
+    RuleIncludedExecutionStateType:
+      default: execution_state
+      description: The JSON:API type for a rule execution state.
+      enum:
+        - execution_state
+      example: execution_state
+      type: string
+      x-enum-varnames:
+        - EXECUTION_STATE
+    RuleIncludedPolicyScopeDiagnostics:
+      description: |-
+        Parts of a rule's legacy `scope_query` that its `policy_scope` cannot express, returned with `include=policy_scope_diagnostics`.
+        Returned only for rules that have such parts. Its ID is the ID of the rule.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/RuleIncludedPolicyScopeDiagnosticsAttributes"
+        id:
+          $ref: "#/components/schemas/RuleId"
+        type:
+          $ref: "#/components/schemas/RuleIncludedPolicyScopeDiagnosticsType"
+      required:
+        - id
+        - type
+      type: object
+    RuleIncludedPolicyScopeDiagnosticsAttributes:
+      description: Attributes of rule policy scope diagnostics.
+      properties:
+        scopes:
+          description: One entry per entity kind that lost part of its scope.
+          items:
+            $ref: "#/components/schemas/RulePolicyScopeDiagnosticsEntry"
+          type: array
+      type: object
+    RuleIncludedPolicyScopeDiagnosticsType:
+      default: policy-scope-diagnostics
+      description: The JSON:API type for rule policy scope diagnostics.
+      enum:
+        - policy-scope-diagnostics
+      example: policy-scope-diagnostics
+      type: string
+      x-enum-varnames:
+        - POLICY_SCOPE_DIAGNOSTICS
+    RuleIncludedScorecard:
+      description: The scorecard a rule belongs to, returned with `include=scorecard`.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/RuleIncludedScorecardAttributes"
+        id:
+          description: The unique ID of the scorecard.
+          example: q8MQxk8TCqrHnWkp
+          type: string
+        type:
+          $ref: "#/components/schemas/ScorecardType"
+      required:
+        - id
+        - type
+      type: object
+    RuleIncludedScorecardAttributes:
+      description: Attributes of a scorecard.
+      properties:
+        description:
+          description: Description of the scorecard. Omitted when empty.
+          type: string
+        name:
+          description: Name of the scorecard.
+          example: Observability Best Practices
+          type: string
+      type: object
+    RuleIncludedTemplate:
+      description: |-
+        The default policy of a built-in rule, returned with `include=template`.
+        Returned only for built-in rules that have a default DDSQL query. Its ID is the ID of the built-in rule template.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/RuleIncludedTemplateAttributes"
+        id:
+          description: The ID of the built-in rule template.
+          example: 7f2c1e5a-3b4d-4e6f-9a8b-0c1d2e3f4a5b
+          type: string
+        type:
+          $ref: "#/components/schemas/RuleIncludedTemplateType"
+      required:
+        - id
+        - type
+      type: object
+    RuleIncludedTemplateAttributes:
+      description: Attributes of a built-in rule template.
+      properties:
+        policy_definition:
+          description: The default DDSQL query of the built-in rule.
+          type: string
+        policy_type:
+          description: How the built-in rule is evaluated by default.
+          example: ddsql
+          type: string
+      type: object
+    RuleIncludedTemplateType:
+      default: template
+      description: The JSON:API type for a built-in rule template.
+      enum:
+        - template
+      example: template
+      type: string
+      x-enum-varnames:
+        - TEMPLATE
     RuleLevel:
       description: The maturity level of the rule (1, 2, or 3).
       example: 2
@@ -145427,11 +146052,100 @@ components:
       example: Rule 1
       type: string
     RuleOutcomeRelationships:
-      description: The JSON:API relationship to a scorecard rule.
+      description: The JSON:API relationships of an outcome.
       properties:
+        entity:
+          $ref: "#/components/schemas/OutcomeRelationshipEntity"
         rule:
           $ref: "#/components/schemas/RelationshipToOutcome"
+        scorecard:
+          $ref: "#/components/schemas/RelationshipToRuleData"
       type: object
+    RulePolicyDefinition:
+      description: |-
+        The DDSQL query that evaluates the rule, required when `policy_type` is `ddsql`.
+        The query must be a single `SELECT` statement that returns these string columns. Other columns are ignored.
+        - `entity_kind`: the kind of the entity, for example `service`.
+        - `entity_key`: the name of the entity, for example `my-service`. Together with `entity_kind`, it must form a valid entity reference.
+        - `state`: `pass`, `fail`, or `skip`. The column must be able to produce both `pass` and `fail`, for example with `CASE WHEN ... THEN 'pass' ELSE 'fail' END AS state`.
+
+        An entity can appear in several rows only with the same state, and the query can return at most 100,000 entities. The query cannot use common table expressions (`WITH`) or set operations (`UNION`, `INTERSECT`, `EXCEPT`).
+        It can read these tables: `dd.services`, `dd.queues`, `dd.datastores`, `dd.systems`, `dd.teams`, `dd.monitors`, `dd.monitor_groups`, `dd.service_level_objectives`, `dd.service_deployments`, `dd.logs`, `dd.oncall_units`, and `dd.services_to_oncall_units`. Some organizations can also read infrastructure tables.
+        The entities the rule applies to are the ones the query returns: put the entity filter in the query's `WHERE` clause rather than in `policy_scope`.
+
+        Datadog runs the query when the rule is saved. A query that reads data the user cannot access returns 403. An invalid query returns 400, and the error in the raw response body has one of these values in its `code` field: `timeout`, `invalid_syntax`, `result_too_large`, `cte_not_allowed`, `set_operation_not_allowed`, `unsupported_table`, `invalid_state_definition`, `missing_columns`, `invalid_state`, or `invalid_entity`.
+
+        Examples:
+        - Services with a deployment recorded in `dd.service_deployments` pass: `SELECT 'service' AS entity_kind, service.name AS entity_key, CASE WHEN service.name IN (SELECT service_name FROM dd.service_deployments) THEN 'pass' ELSE 'fail' END AS state FROM dd.services AS service WHERE service.is_archived = FALSE`
+        - Services with at least one contact pass: `SELECT 'service' AS entity_kind, s.name AS entity_key, CASE WHEN BOOL_OR(contact IS NOT NULL) THEN 'pass' ELSE 'fail' END AS state FROM dd.services AS s LEFT JOIN json_array_elements(s.contacts) AS contact ON true WHERE s.is_archived = FALSE GROUP BY s.name`
+      example: "SELECT 'service' AS entity_kind, service.name AS entity_key, CASE WHEN service.name IN (SELECT service_name FROM dd.service_deployments) THEN 'pass' ELSE 'fail' END AS state FROM dd.services AS service WHERE service.is_archived = FALSE"
+      type: string
+    RulePolicyScopeDiagnosticsEntry:
+      description: The parts of the scope of one entity kind that the policy scope cannot express.
+      properties:
+        dropped_fields:
+          description: Query terms that the policy scope drops.
+          items:
+            $ref: "#/components/schemas/RulePolicyScopeDiagnosticsTerm"
+          type: array
+        kind:
+          description: The entity kind.
+          example: service
+          type: string
+        unsupported_nodes:
+          description: Query terms that the policy scope cannot model, such as comparisons or ranges.
+          items:
+            $ref: "#/components/schemas/RulePolicyScopeDiagnosticsTerm"
+          type: array
+      required:
+        - kind
+        - dropped_fields
+      type: object
+    RulePolicyScopeDiagnosticsTerm:
+      description: A term of a scope query.
+      properties:
+        key:
+          description: The key of the term.
+          example: tier
+          type: string
+        value:
+          description: The value of the term.
+          example: "1"
+          type: string
+      required:
+        - key
+        - value
+      type: object
+    RulePolicyType:
+      description: |-
+        How the rule is evaluated. `ddsql` evaluates the DDSQL query in `policy_definition`. `manual` takes its outcomes from a linked workflow or from the outcomes API, and must be sent without `policy_definition`.
+        `policy_type` and `policy_definition` go together: send both for a `ddsql` rule, and an invalid query returns 400.
+        On create, only `ddsql` is accepted. To create a manual rule, omit `policy_type` and `policy_definition`.
+        On update, omitting both keeps the stored policy, and `manual` removes the DDSQL query.
+      enum:
+        - ddsql
+        - manual
+      example: ddsql
+      type: string
+      x-enum-varnames:
+        - DDSQL
+        - MANUAL
+    RuleResponseIncluded:
+      description: |-
+        Resources related to the returned rules. On create and update, it holds the rule's `policy_scope` when the rule has one; a `ddsql` rule saved without a scope has none.
+        On list, it holds the resources requested with `include`.
+      items:
+        $ref: "#/components/schemas/RuleResponseIncludedItem"
+      type: array
+    RuleResponseIncludedItem:
+      description: A resource related to a rule.
+      oneOf:
+        - $ref: "#/components/schemas/RuleIncludedScorecard"
+        - $ref: "#/components/schemas/ScorecardIncludedPolicyScope"
+        - $ref: "#/components/schemas/RuleIncludedPolicyScopeDiagnostics"
+        - $ref: "#/components/schemas/RuleIncludedEntityScope"
+        - $ref: "#/components/schemas/RuleIncludedTemplate"
+        - $ref: "#/components/schemas/RuleIncludedExecutionState"
     RuleSeverity:
       description: Severity of a security rule.
       enum:
@@ -149432,6 +150146,47 @@ components:
           example: "number_size"
           type: string
       type: object
+    ScorecardIncludedPolicyScope:
+      description: |-
+        The entities a rule or campaign applies to. For a rule, it is returned on create and update when the rule has a scope, and with `include=policy_scope` on list.
+        For a campaign, it is returned whenever the campaign has a scope. Its ID is the ID of the rule or campaign.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/ScorecardIncludedPolicyScopeAttributes"
+        id:
+          description: The ID of the rule or campaign the scope belongs to.
+          example: q8MQxk8TCqrHnWkx
+          type: string
+        type:
+          $ref: "#/components/schemas/ScorecardIncludedPolicyScopeType"
+      required:
+        - id
+        - type
+      type: object
+    ScorecardIncludedPolicyScopeAttributes:
+      description: Attributes of a policy scope.
+      properties:
+        scopes:
+          description: One entry per entity kind.
+          items:
+            $ref: "#/components/schemas/ScorecardPolicyScopeEntry"
+          type: array
+        supported_kinds:
+          description: The entity kinds the scope can use. Set only on built-in rules, which cannot be scoped to other kinds.
+          items:
+            example: service
+            type: string
+          type: array
+      type: object
+    ScorecardIncludedPolicyScopeType:
+      default: policy-scope
+      description: The JSON:API type for a policy scope.
+      enum:
+        - policy-scope
+      example: policy-scope
+      type: string
+      x-enum-varnames:
+        - POLICY_SCOPE
     ScorecardListResponseAttributes:
       description: Scorecard attributes.
       properties:
@@ -149482,6 +150237,36 @@ components:
       type: string
       x-enum-varnames:
         - SCORECARD
+    ScorecardPolicyScope:
+      description: |-
+        The entities a rule or campaign applies to, as one entity query per kind. Replaces `scope_query` on rules and `entity_scope` on campaigns; do not send both.
+      properties:
+        scopes:
+          $ref: "#/components/schemas/ScorecardPolicyScopeEntries"
+      required:
+        - scopes
+      type: object
+    ScorecardPolicyScopeEntries:
+      description: One entry per entity kind. Each kind can appear only once.
+      items:
+        $ref: "#/components/schemas/ScorecardPolicyScopeEntry"
+      minItems: 1
+      type: array
+    ScorecardPolicyScopeEntry:
+      description: The entities of one kind the scope selects.
+      properties:
+        kind:
+          description: The entity kind.
+          example: service
+          type: string
+        query:
+          description: An entity query that selects the entities of this kind. Use `*:*` for every entity of the kind.
+          example: "team:my-team"
+          type: string
+      required:
+        - kind
+        - query
+      type: object
     ScorecardScoreAttributes:
       description: Attributes of a scorecard score.
       properties:
@@ -182535,7 +183320,9 @@ components:
         - data
       type: object
     UpdateCampaignRequestAttributes:
-      description: Attributes for updating a campaign.
+      description: |-
+        Attributes for updating a campaign. The update replaces the campaign: `name`, `owner_id`, `status`, `start_date`, and `rule_ids` are required, and an omitted `description`, `guidance`, `policy_scope`, `entity_scope`, `due_date`, or `priority` is cleared.
+        Unknown rule IDs in `rule_ids` return 400.
       properties:
         description:
           description: The description of the campaign.
@@ -182547,15 +183334,19 @@ components:
           format: date-time
           type: string
         entity_scope:
-          description: Entity scope query to filter entities for this campaign.
+          deprecated: true
+          description: The legacy entity query that filters the entities of the campaign, up to 2,000 characters. Use `policy_scope` instead.
           example: kind:service AND team:platform
+          maxLength: 2000
           type: string
         guidance:
-          description: Guidance for the campaign.
+          description: Guidance for the campaign, up to 20,000 characters.
           example: Please ensure all services pass the security requirements.
+          maxLength: 20000
           type: string
         key:
-          description: The unique key for the campaign.
+          deprecated: true
+          description: Ignored. The key of a campaign cannot be changed.
           example: q1-security-2024
           type: string
         name:
@@ -182563,9 +183354,13 @@ components:
           example: Q1 Security Campaign
           type: string
         owner_id:
-          description: The UUID of the campaign owner.
+          description: The ID of the team that owns the campaign, a UUID. Datadog checks only the UUID format, not that the team exists.
           example: 550e8400-e29b-41d4-a716-446655440000
           type: string
+        policy_scope:
+          $ref: "#/components/schemas/ScorecardPolicyScope"
+        priority:
+          $ref: "#/components/schemas/CampaignPriority"
         rule_ids:
           description: Array of rule IDs associated with this campaign.
           example: ["q8MQxk8TCqrHnWkx", "r9NRyl9UDrsIoXly"]
@@ -182579,7 +183374,7 @@ components:
           format: date-time
           type: string
         status:
-          description: The status of the campaign.
+          description: The status of the campaign. One of `not_started`, `in_progress`, or `completed`; other values return 400.
           example: in_progress
           type: string
       required:
@@ -183293,7 +184088,9 @@ components:
           $ref: "#/components/schemas/UpdateOutcomesAsyncType"
       type: object
     UpdateOutcomesAsyncRequestItem:
-      description: Scorecard outcome for a single entity and rule.
+      description: |-
+        Scorecard outcome for a single entity and rule. A request that sends the same `rule_id` and `entity_reference` twice returns 400. When two references name the same entity in different forms, such as `service:my-service` and `service:default/my-service`, the first result is kept.
+        A result for an unknown `rule_id` is skipped. An outcome counts in scores and campaigns only when its entity is in the rule's scope.
       properties:
         entity_reference:
           $ref: "#/components/schemas/EntityReference"
@@ -183383,6 +184180,8 @@ components:
       properties:
         data:
           $ref: "#/components/schemas/UpdateRuleResponseData"
+        included:
+          $ref: "#/components/schemas/RuleResponseIncluded"
       type: object
     UpdateRuleResponseData:
       description: The data for a rule update response.
@@ -293357,10 +294156,20 @@ paths:
           - user_access_manage
   /api/v2/scorecard/campaigns:
     get:
-      description: Fetches all scorecard campaigns.
+      description: |-
+        Fetches all scorecard campaigns. Filters on campaign attributes and on rules combine: a campaign is returned when it matches the campaign filters and contains at least one rule that matches the rule filters.
       operationId: ListScorecardCampaigns
       parameters:
-        - description: Maximum number of campaigns to return.
+        - description: Maximum number of campaigns to return, up to 25. Larger values are lowered to 25.
+          in: query
+          name: page[size]
+          required: false
+          schema:
+            default: 10
+            example: 10
+            format: int64
+            type: integer
+        - description: Deprecated. Maximum number of campaigns to return. Use `page[size]` instead.
           in: query
           name: page[limit]
           required: false
@@ -293385,20 +294194,99 @@ paths:
           schema:
             example: security
             type: string
-        - description: Filter campaigns by status.
+        - description: Filter campaigns by status, as a comma-separated list of `not_started`, `in_progress`, and `completed`. Other values return 400.
           in: query
           name: filter[campaign][status]
           required: false
           schema:
             example: in_progress
             type: string
-        - description: Filter campaigns by owner UUID.
+        - description: Filter campaigns by owning team IDs, as a comma-separated list.
           in: query
           name: filter[campaign][owner]
           required: false
           schema:
             example: 550e8400-e29b-41d4-a716-446655440000
             type: string
+        - description: Filter campaigns by IDs, as a comma-separated list of UUIDs. Other values return 400.
+          in: query
+          name: filter[campaign][id]
+          required: false
+          schema:
+            example: 550e8400-e29b-41d4-a716-446655440000
+            type: string
+        - description: Return campaigns that contain one of these rules, as a comma-separated list of rule IDs.
+          in: query
+          name: filter[rule][id]
+          required: false
+          schema:
+            example: q8MQxk8TCqrHnWkx
+            type: string
+        - description: Return campaigns that contain a rule of one of these levels, as a comma-separated list. Values that are not numbers return 400.
+          in: query
+          name: filter[rule][level]
+          required: false
+          schema:
+            example: "1,2"
+            type: string
+        - description: Return campaigns that contain a rule with this name.
+          in: query
+          name: filter[rule][name]
+          required: false
+          schema:
+            example: Team Defined
+            type: string
+        - description: Return campaigns that contain a rule owned by one of these team handles, as a comma-separated list.
+          in: query
+          name: filter[rule][owner]
+          required: false
+          schema:
+            example: my-team
+            type: string
+        - description: Return campaigns that contain a rule of one of these scorecards, as a comma-separated list of scorecard IDs.
+          in: query
+          name: filter[rule][scorecard_id]
+          required: false
+          schema:
+            example: q8MQxk8TCqrHnWkp
+            type: string
+        - description: Return campaigns that contain an enabled (`true`) or disabled (`false`) rule.
+          in: query
+          name: filter[rule][enabled]
+          required: false
+          schema:
+            example: true
+            type: boolean
+        - description: Return campaigns that contain a custom (`true`) or built-in (`false`) rule.
+          in: query
+          name: filter[rule][custom]
+          required: false
+          schema:
+            example: true
+            type: boolean
+        - description: |-
+            Comma-separated list of fields to sort by: `name`, `key`, `urgency`, `due_date`, `status`, `priority`, `created_at`, or `modified_at`.
+            Prefix a field with `-` to sort in descending order. Unknown fields are ignored.
+          in: query
+          name: sort
+          required: false
+          schema:
+            example: -priority,due_date
+            type: string
+        - description: Set to `scores` to return the score of each campaign and of its rules in `included`. Other values return 400.
+          in: query
+          name: include
+          required: false
+          schema:
+            example: scores
+            type: string
+        - description: Set to `true` to return the entity and rule counts of each campaign in its `meta`.
+          in: query
+          name: include_meta
+          required: false
+          schema:
+            example: true
+            type: boolean
       responses:
         "200":
           content:
@@ -293461,7 +294349,9 @@ paths:
         - Scorecards
       x-menu-order: 8
     post:
-      description: Creates a new scorecard campaign.
+      description: |-
+        Creates a new scorecard campaign. A key already used in the organization returns 409.
+        The response includes the campaign's `policy_scope` in `included` when the campaign has a scope.
       operationId: CreateScorecardCampaign
       requestBody:
         content:
@@ -293526,6 +294416,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       security:
@@ -293540,7 +294436,8 @@ paths:
       x-menu-order: 9
   /api/v2/scorecard/campaigns/{campaign_id}:
     delete:
-      description: Deletes a single campaign by ID or key.
+      description: |-
+        Deletes a single campaign by ID or key. A `campaign_id` that is a UUID is read as the campaign ID; any other value is read as the campaign key.
       operationId: DeleteScorecardCampaign
       parameters:
         - description: Campaign ID or key.
@@ -293584,7 +294481,8 @@ paths:
         - Scorecards
       x-menu-order: 12
     get:
-      description: Fetches a single campaign by ID or key.
+      description: |-
+        Fetches a single campaign by ID or key. A `campaign_id` that is a UUID is read as the campaign ID; any other value is read as the campaign key.
       operationId: GetScorecardCampaign
       parameters:
         - description: Campaign ID or key.
@@ -293594,14 +294492,14 @@ paths:
           schema:
             example: c10ODp0VCrrIpXmz
             type: string
-        - description: Include related data (for example, scores).
+        - description: Set to `scores` to return the score of the campaign and of its rules in `included`. Other values return 400.
           in: query
           name: include
           required: false
           schema:
             example: scores
             type: string
-        - description: Include metadata (entity and rule counts).
+        - description: Set to `true` to return the entity and rule counts of the campaign in its `meta`.
           in: query
           name: include_meta
           required: false
@@ -293685,7 +294583,9 @@ paths:
         - Scorecards
       x-menu-order: 10
     put:
-      description: Updates an existing campaign.
+      description: |-
+        Updates an existing campaign, selected by ID or key: a `campaign_id` that is a UUID is read as the campaign ID; any other value is read as the campaign key.
+        The update replaces the campaign; see the request attributes for the fields that are required or cleared. The ID and the key of a campaign cannot be changed.
       operationId: UpdateScorecardCampaign
       parameters:
         - description: Campaign ID or key.
@@ -293781,19 +294681,40 @@ paths:
       x-menu-order: 11
   /api/v2/scorecard/outcomes:
     get:
-      description: Fetches all rule outcomes.
+      description: |-
+        Fetches rule outcomes. The request must have at least one of these filters, or it returns 400: `filter[rule][id]`, `filter[rule][scorecard_id]`, `filter[rule][name]`, `filter[rule][level]`, `filter[rule][owner]`, `filter[rule][is_enabled]`, `filter[rule][is_custom]`, `filter[campaign][id]`, `filter[entity][tags]`, `filter[entity][query]`, `filter[entity][reference]`, or the deprecated `filter[outcome][service_name]`.
+        To list the outcomes of every enabled rule, add `filter[rule][is_enabled]=true`.
+        Outcomes written through the API show up after asynchronous processing, usually within a few minutes.
       operationId: ListScorecardOutcomes
       parameters:
-        - $ref: "#/components/parameters/PageSize"
+        - description: Number of outcomes to return, up to 1000.
+          in: query
+          name: page[size]
+          required: false
+          schema:
+            default: 1000
+            example: 100
+            format: int64
+            type: integer
         - $ref: "#/components/parameters/PageOffset"
-        - description: Include related rule details in the response.
+        - description: |-
+            Comma-separated list of related resources to return in `included`: `rule`, `entity`, `scorecard`, and `execution_state` (with `rule`, the latest evaluation and indexing of each rule). Unknown values are ignored.
           in: query
           name: include
           required: false
           schema:
             example: rule
             type: string
-        - description: Return only specified values in the outcome attributes.
+        - description: |-
+            Comma-separated list of fields to sort by: `entity`, `entity.kind`, `entity.name`, `rule`, `rule.name`, `source`, `state`, `created_at`, `modified_at`, or `modified_by`.
+            Prefix a field with `-` to sort in descending order. Unknown fields are ignored.
+          in: query
+          name: sort
+          required: false
+          schema:
+            example: -modified_at
+            type: string
+        - description: Deprecated. Return only specified values in the outcome attributes.
           in: query
           name: fields[outcome]
           required: false
@@ -293807,28 +294728,42 @@ paths:
           schema:
             example: name
             type: string
-        - description: Filter outcomes on a specific service name.
+        - description: Deprecated. Filter outcomes on a specific service name. Use `filter[entity][reference]=service:NAME` or `filter[entity][query]` instead.
           in: query
           name: filter[outcome][service_name]
           required: false
           schema:
             example: web-store
             type: string
-        - description: Filter outcomes by a specific state.
+        - description: Filter outcomes by state, as a comma-separated list of `pass`, `fail`, `skip`, and `n/a` (no data). Other values return 400.
           in: query
           name: filter[outcome][state]
           required: false
           schema:
             example: fail
             type: string
-        - description: Filter outcomes based on whether a rule is enabled or disabled.
+        - description: Deprecated. Filter outcomes based on whether a rule is enabled or disabled. Use `filter[rule][is_enabled]` instead.
           in: query
           name: filter[rule][enabled]
           required: false
           schema:
             example: true
             type: boolean
-        - description: Filter outcomes based on rule ID.
+        - description: Filter outcomes on whether their rule is enabled (`true`) or disabled (`false`).
+          in: query
+          name: filter[rule][is_enabled]
+          required: false
+          schema:
+            example: true
+            type: boolean
+        - description: Filter outcomes on whether their rule is a custom rule (`true`) or a built-in rule (`false`).
+          in: query
+          name: filter[rule][is_custom]
+          required: false
+          schema:
+            example: true
+            type: boolean
+        - description: Filter outcomes on rule IDs, as a comma-separated list.
           in: query
           name: filter[rule][id]
           required: false
@@ -293841,6 +294776,55 @@ paths:
           required: false
           schema:
             example: SLOs Defined
+            type: string
+        - description: Filter outcomes on rule levels, as a comma-separated list.
+          in: query
+          name: filter[rule][level]
+          required: false
+          schema:
+            example: "1,2"
+            type: string
+        - description: Filter outcomes on the team handles that own their rule, as a comma-separated list.
+          in: query
+          name: filter[rule][owner]
+          required: false
+          schema:
+            example: my-team
+            type: string
+        - description: Filter outcomes on the scorecards of their rule, as a comma-separated list of scorecard IDs.
+          in: query
+          name: filter[rule][scorecard_id]
+          required: false
+          schema:
+            example: q8MQxk8TCqrHnWkp
+            type: string
+        - description: Filter outcomes on the campaigns that contain their entity and rule, as a comma-separated list of campaign IDs.
+          in: query
+          name: filter[campaign][id]
+          required: false
+          schema:
+            example: 550e8400-e29b-41d4-a716-446655440000
+            type: string
+        - description: Filter outcomes on one entity, as an entity reference such as `service:my-service`. An invalid reference returns 400.
+          in: query
+          name: filter[entity][reference]
+          required: false
+          schema:
+            example: "service:my-service"
+            type: string
+        - description: Filter outcomes with an entity query, such as `kind:service AND team:my-team`. An invalid query returns 400.
+          in: query
+          name: filter[entity][query]
+          required: false
+          schema:
+            example: "kind:service AND team:my-team"
+            type: string
+        - description: Filter outcomes on entity tags, as a comma-separated list. An outcome matches when its entity has any of the tags.
+          in: query
+          name: filter[entity][tags]
+          required: false
+          schema:
+            example: "env:prod,tier:1"
             type: string
       responses:
         "200":
@@ -293915,8 +294899,6 @@ paths:
           $ref: "#/components/responses/BadRequestResponse"
         "403":
           $ref: "#/components/responses/ForbiddenResponse"
-        "409":
-          $ref: "#/components/responses/ConflictResponse"
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       security:
@@ -294005,14 +294987,21 @@ paths:
       parameters:
         - $ref: "#/components/parameters/PageSize"
         - $ref: "#/components/parameters/PageOffset"
-        - description: Include related scorecard details in the response.
+        - description: |-
+            Comma-separated list of related resources to return in `included`. Unknown values are ignored.
+            - `scorecard`: the scorecard of each rule.
+            - `policy_scope`: the entities each rule applies to.
+            - `policy_scope_diagnostics`: the parts of a legacy `scope_query` that the policy scope cannot express.
+            - `scope`: the legacy scope of each rule. Use `policy_scope` instead.
+            - `template`: the default DDSQL query of built-in rules.
+            - `execution_state`: the latest evaluation and indexing of each rule, to know when its outcomes are up to date.
           in: query
           name: include
           required: false
           schema:
-            example: scorecard
+            example: scorecard,policy_scope
             type: string
-        - description: Filter the rules on a rule ID.
+        - description: Filter the rules on rule IDs, as a comma-separated list.
           in: query
           name: filter[rule][id]
           required: false
@@ -294116,7 +295105,11 @@ paths:
         pageOffsetParam: page[offset]
         resultsPath: data
     post:
-      description: Creates a new rule.
+      description: |-
+        Creates a new rule. `enabled` defaults to `true` and `level` defaults to `3`.
+        To create a rule evaluated by Datadog, send `policy_type: ddsql` with a DDSQL query in `policy_definition`; Datadog runs the query before saving the rule.
+        To create a manual rule, omit both and post its outcomes with the outcomes API, or link a workflow that posts them.
+        A rule name already used in the organization, an unknown `scorecard_id`, or an invalid DDSQL query returns 400. For an invalid query, the `code` field of the error in the raw response body is the reason, such as `invalid_syntax` or `missing_columns`.
       operationId: CreateScorecardRule
       requestBody:
         content:
@@ -294180,7 +295173,9 @@ paths:
       x-menu-order: 1
   /api/v2/scorecard/rules/{rule_id}:
     delete:
-      description: Deletes a single rule.
+      description: |-
+        Deletes a single rule. When it is the last rule of its scorecard, the scorecard is deleted too, and the response is 200 with the deleted rule in `data`.
+        Otherwise, the response is 204 with no body.
       operationId: DeleteScorecardRule
       parameters:
         - $ref: "#/components/parameters/RuleId"
@@ -294205,7 +295200,11 @@ paths:
         - Scorecards
       x-menu-order: 6
     put:
-      description: Updates an existing rule.
+      description: |-
+        Updates an existing rule. The update replaces the rule: an omitted `description`, `owner`, or scope is cleared, and an omitted `enabled` becomes `true`.
+        An omitted `level` is kept, and omitting both `policy_type` and `policy_definition` keeps the stored policy.
+        For a rule defined in a Git repository, the policy and scope in the request are ignored.
+        A rule name already used in the organization, an unknown `scorecard_id`, or an invalid DDSQL query returns 400. For an invalid query, the `code` field of the error in the raw response body is the reason, such as `invalid_syntax` or `missing_columns`.
       operationId: UpdateScorecardRule
       parameters:
         - $ref: "#/components/parameters/RuleId"
@@ -294266,6 +295265,8 @@ paths:
           $ref: "#/components/responses/BadRequestResponse"
         "403":
           $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       security:
@@ -294278,6 +295279,67 @@ paths:
         - Scorecards
       x-codegen-request-body-name: body
       x-menu-order: 2
+  /api/v2/scorecard/rules/{rule_id}/workflow:
+    delete:
+      description: |-
+        Removes the link between a rule and its workflow. The workflow itself is not changed and keeps running on its own trigger.
+        Returns 204 also when no workflow is linked.
+      operationId: UnlinkWorkflowFromScorecardRule
+      parameters:
+        - $ref: "#/components/parameters/RuleId"
+      responses:
+        "204":
+          description: No Content
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - apm_service_catalog_write
+      summary: Unlink the workflow from a rule
+      tags:
+        - Scorecards
+      x-menu-order: 16
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/scorecard/rules/{rule_id}/workflow/{workflow_id}:
+    put:
+      description: |-
+        Links a workflow to a rule, replacing any workflow already linked. Linking does not run the workflow: the workflow runs on its own trigger, such as a schedule, and posts the rule's outcomes with the outcomes API.
+        The link lets the Scorecards UI show the workflow and its runs on the rule. Datadog checks only that `workflow_id` is a UUID, not that the workflow exists.
+      operationId: LinkWorkflowToScorecardRule
+      parameters:
+        - $ref: "#/components/parameters/RuleId"
+        - $ref: "#/components/parameters/ScorecardWorkflowId"
+      responses:
+        "204":
+          description: No Content
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - apm_service_catalog_write
+      summary: Link a workflow to a rule
+      tags:
+        - Scorecards
+      x-menu-order: 15
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/scorecard/scorecards:
     get:
       description: Fetches all scorecards.
@@ -294404,7 +295466,52 @@ paths:
           required: false
           schema:
             type: boolean
-        - description: "Sort scores by field. Use a hyphen prefix for descending order. Options: score, numerator, denominator, total_pass, total_fail, total_skip, total_no_data."
+        - description: Filter scores by the team handles that own the rules, comma-separated.
+          in: query
+          name: filter[rule][owner]
+          required: false
+          schema:
+            example: my-team
+            type: string
+        - description: Filter scores to the entities and rules of these campaigns, as a comma-separated list of campaign IDs.
+          in: query
+          name: filter[campaign][id]
+          required: false
+          schema:
+            example: 550e8400-e29b-41d4-a716-446655440000
+            type: string
+        - description: Filter scores to one entity, as an entity reference such as `service:my-service`. An invalid reference returns 400.
+          in: query
+          name: filter[entity][reference]
+          required: false
+          schema:
+            example: "service:my-service"
+            type: string
+        - description: Filter scores with an entity query, such as `kind:service AND team:my-team`. Use it for entity tags, facets, negations, and wildcards. An invalid query returns 400.
+          in: query
+          name: filter[entity][query]
+          required: false
+          schema:
+            example: "kind:service AND team:my-team"
+            type: string
+        - description: Filter scores on entity tags, as a comma-separated list. An entity matches when it has any of the tags.
+          in: query
+          name: filter[entity][tags]
+          required: false
+          schema:
+            example: "env:prod,tier:1"
+            type: string
+        - description: |-
+            Sparse fieldset for scores: return only these score attributes. `level` (with `by-entity`) adds the rule level, and `total_entities` (with `by-team`) adds the number of entities. Requesting both returns 400.
+          in: query
+          name: fields[score]
+          required: false
+          schema:
+            example: level
+            type: string
+        - description: |-
+            Comma-separated list of fields to sort by: `score`, `id`, `count` (the denominator), `total_fail`, or `entity_name` (with `by-entity` only).
+            Prefix a field with `-` to sort in descending order. Other fields are ignored.
           in: query
           name: sort
           required: false
@@ -294418,12 +295525,20 @@ paths:
             default: 0
             format: int64
             type: integer
-        - description: Number of scores to return. Max is 1000.
+        - description: Number of scores to return, up to 10,000. Larger values are lowered to 10,000.
+          in: query
+          name: page[size]
+          required: false
+          schema:
+            default: 1000
+            format: int64
+            type: integer
+        - description: Deprecated. Number of scores to return, up to 10,000. Use `page[size]` instead.
           in: query
           name: page[limit]
           required: false
           schema:
-            default: 100
+            default: 1000
             format: int64
             type: integer
       responses:

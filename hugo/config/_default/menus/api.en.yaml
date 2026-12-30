@@ -26079,6 +26079,32 @@ menu:
           - ListScorecards
         unstable: []
         order: 13
+    - name: Link a workflow to a rule
+      url: /api/latest/scorecards/link-a-workflow-to-a-rule/
+      identifier: scorecards-link-a-workflow-to-a-rule
+      parent: scorecards
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - LinkWorkflowToScorecardRule
+        unstable:
+          - v2
+        order: 15
+    - name: Unlink the workflow from a rule
+      url: /api/latest/scorecards/unlink-the-workflow-from-a-rule/
+      identifier: scorecards-unlink-the-workflow-from-a-rule
+      parent: scorecards
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UnlinkWorkflowFromScorecardRule
+        unstable:
+          - v2
+        order: 16
     - name: Update an existing scorecard rule
       url: /api/latest/scorecards/update-an-existing-scorecard-rule/
       identifier: scorecards-update-an-existing-scorecard-rule
