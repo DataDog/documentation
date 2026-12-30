@@ -53,7 +53,7 @@ Using [squash and merge][6] to integrate commits into the base branch causes the
 
 ## Test Impact Analysis incorrectly skipped a test
 
-Test Impact Analysis uses per-test code coverage to determine which tests a commit impacts. Code coverage tracks executed source code files rather than non-code files read at runtime.
+Test Impact Analysis uses code coverage to determine which tests a commit impacts. Code coverage tracks executed source code files rather than non-code files read at runtime.
 
 In the following scenarios, Test Impact Analysis can skip a test that should run:
 

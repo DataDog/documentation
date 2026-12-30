@@ -42,7 +42,7 @@ With the default configuration, Test Impact Analysis can skip tests that should 
 - External services
 - Non-code data files, such as test fixtures (JSON, YAML, and CSV), database seed or migration data files, snapshot or golden files, and static configuration files
 
-Test Impact Analysis uses per-test code coverage to track executed source code files. When a commit modifies only a non-code data file without editing code, Test Impact Analysis cannot detect which tests read that file. As a result, Test Impact Analysis may skip impacted tests.
+Test Impact Analysis uses code coverage to track executed source code files. When a commit modifies only a non-code data file without editing code, Test Impact Analysis cannot detect which tests read that file. As a result, Test Impact Analysis may skip impacted tests.
 
 Use the following configuration options to prevent Test Impact Analysis from skipping impacted tests:
 
