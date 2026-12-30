@@ -214,7 +214,7 @@ Behavior anomaly signals come from the out-of-the-box detection rule **Anomalous
 
 You can't clone the **Anomalous AI behavior detected** rule, and you can't create custom detection rules for behavior anomalies.
 
-AI Guard needs the client IP of the request to detect behavior anomalies. Requests without a client IP are not analyzed for anomalies. For how the Datadog SDK determines the client IP, including setting a custom header with the `DD_TRACE_CLIENT_IP_HEADER` environment variable, see [Configuring a client IP header][23].
+AI Guard needs the client IP of the request to detect behavior anomalies. Requests without a client IP, such as those from batch jobs, are not analyzed for anomalies. The Datadog SDK reads the client IP from the headers of the incoming HTTP request, such as `X-Forwarded-For`. If your application receives the client IP in a different header, set the `DD_TRACE_CLIENT_IP_HEADER` environment variable to the name of that header. For Java, this requires `dd-trace-java` 1.63.0 or later.
 
 Behavior anomaly signals are investigated like the other dynamic signals. For a behavior anomaly, the investigation reviews the activity from the same client IP and service.
 
@@ -362,4 +362,3 @@ Follow the instructions to create a [metric monitor][12].
 [20]: /account_management/rbac/data_access/#strict-mode
 [21]: /account_management/rbac/data_access/#unrestricted-user-groups
 [22]: /account_management/audit_trail/
-[23]: /security/application_security/threat_protection/policies/library_configuration/#configuring-a-client-ip-header
