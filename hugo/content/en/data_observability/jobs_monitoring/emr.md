@@ -16,6 +16,8 @@ further_reading:
 
 If you are using [EMR on EKS][13], follow these [instructions for setting up Jobs Monitoring on Kubernetes][14].
 
+If you are using Amazon EMR Serverless, see [Jobs Monitoring for Spark on Amazon EMR Serverless][17].
+
 ## Requirements
 
 [Amazon EMR Release 6.0.1][10] or later is required.
@@ -194,3 +196,4 @@ In Datadog, view the [Data Observability: Jobs Monitoring][8] page to see a list
 [12]: https://github.com/DataDog/datadog-agent/blob/main/pkg/fleet/installer/setup/djm/emr.go
 [13]: https://docs.aws.amazon.com/emr/latest/EMR-on-EKS-DevelopmentGuide/emr-eks.html
 [14]: /data_jobs/kubernetes/
+[17]: /data_observability/jobs_monitoring/emr_serverless/

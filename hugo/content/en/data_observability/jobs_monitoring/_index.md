@@ -59,6 +59,8 @@ Data Observability: Jobs Monitoring also supports Apache Spark jobs on the follo
   {{< image-card href="/data_observability/jobs_monitoring/dataproc/" src="integrations_logos/google_cloud_dataproc.png" alt="GCP Dataproc" >}}
 {{< /card-grid >}}
 
+For Spark on Amazon EMR Serverless (Preview), see [Jobs Monitoring for Spark on Amazon EMR Serverless][4].
+
 ## Explore Data Observability: Jobs Monitoring
 
 ### Easily identify unreliable and inefficient jobs
@@ -96,3 +98,4 @@ To determine why a stage is taking a long time to complete, you can use the {{< 
 [1]: https://app.datadoghq.com/monitors/templates
 [2]: /data_observability/lineage/
 [3]: /monitors/types/data_observability/#job-monitors
+[4]: /data_observability/jobs_monitoring/emr_serverless/
