@@ -2,38 +2,38 @@
 aliases:
 - /ja/llm_observability/evaluations/custom_llm_as_a_judge_evaluations/trace_level_evaluations/
 - /ja/llm_observability/configure/evaluations/llm_as_a_judge_evaluations/trace_level_evaluations/
-description: カスタム LLM-as-a-judge をトレース全体にわたって実行します。スパンスコープではなくトレーススコープを使用する状況の例も紹介します。
+description: トレーススコープをスパンスコープより優先すべき場合の例を交え、カスタム LLM-as-a-judge をトレース全体で実行します。
 further_reading:
 - link: /llm_observability/investigate/evaluations/llm_as_a_judge_evaluations
   tag: ドキュメント
-  text: カスタム LLM-as-a-Judge 評価器
+  text: カスタムLLM-as-a-Judge評価器
 - link: /llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/prompt_templating
   tag: ドキュメント
   text: プロンプトテンプレート
 - link: /llm_observability/quickstart/terms/
   tag: ドキュメント
   text: Agent Observability の用語と概念
-title: トレースレベルの評価器
+title: トレースレベル評価器
 ---
-トレースレベルの評価器はトレースごとに 1 回実行され、トレース内のすべてのスパンが 1 つのプロンプトで LLM ジャッジに与えられます。これは、質問の回答がスパン間の相互作用に応じて決まる場合 (エージェントが目標に到達したか、ツールが正しい順序で呼び出されたか、マルチターン会話がトピックから逸脱していないかなど) に最適な選択肢です。
+トレースレベル評価器はトレースごとに 1 回実行され、トレース内のすべてのスパンが単一のプロンプトで LLM (大規模言語モデル) ジャッジに提供されます。これは、質問への回答がスパン間の相互作用に依存する場合（エージェントが目標に到達したか、ツールが正しい順序で呼び出されたか、マルチターン会話がトピックから逸脱していないかなど）に最適な選択肢です。
 
-対照的に、スパンレベルの評価器は一致するスパンごとに 1 回実行され、そのスパンの入力と出力のみを参照します。
+対照的に、スパンレベル評価器は一致するスパンごとに 1 回実行され、そのスパンの入力と出力のみを参照します。
 
-## スパンスコープではなくトレーススコープを使用する場合 {#when-to-use-trace-scope-over-span-scope}
+## トレーススコープをスパンスコープより優先すべき場合{#when-to-use-trace-scope-over-span-scope}
 
-評価に複数のスパンからのコンテキストが必要な場合は {{< ui >}}Trace{{< /ui >}} スコープを使用します。
+評価に複数のスパンからのコンテキストが必要な場合は、{{< ui >}}Trace{{< /ui >}} スコープを使用します。
 
-- 回答は、ツール呼び出しに続いて LLM の応答がそのツールの出力を使用するという一連のステップに依存します。
-- ジャッジは、中間推論のコンテキストで最終的な回答を確認する必要があります。
-- 「合格」は、トレース内で以前に発生した事象 (検索、ガードレール、拒否など) に応じて決まります。
+- 回答が一連のステップ (ツール呼び出しの後に、そのツールの出力を使用した LLM の応答が続くなど) に依存する場合。
+- 判定者が中間の推論を踏まえて最終的な回答を確認する必要がある場合。
+- 「合格」がトレース内でそれ以前に起きたこと（検索、ガードレール、拒否など）に依存する場合。
 
-評価が隔離されている 1 つのスパンから回答できる場合 (1 つの LLM 応答の品質のスコアリング、ルートスパンでのユーザーの意図の分類、またはツールが適切な形式の引数を受け取ったことの確認など) は、{{< ui >}}Span{{< /ui >}} スコープを使用します。
+評価を単一のスパンだけで判断できる場合は、{{< ui >}}Span{{< /ui >}} スコープを使用します。例えば、1 つの LLM 応答の品質をスコアリングする、ルートスパンでユーザーの意図を分類する、またはツールが適切な形式の引数を受け取ったかを確認する場合などです。
 
-## ユースケースと例 {#use-cases-and-examples}
+## ユースケースと例{#use-cases-and-examples}
 
-### 1. マルチステップエージェントの目標達成 {#1-goal-completion-for-a-multi-step-agent}
+### 1. マルチステップエージェントの目標達成{#1-goal-completion-for-a-multi-step-agent}
 
-ツール呼び出しと推論ステップのシーケンス全体に基づいて、エージェントがユーザーの要求を完了したかどうかをスコアリングします。
+ツール呼び出しと推論ステップの全シーケンスに基づき、エージェントがユーザーの要求を完了したかどうかをスコアリングします。
 
 **システムプロンプト**
 
@@ -59,9 +59,9 @@ Agent steps:
 {{spans}}
 ```
 
-### 2. ツール使用の正確性 {#2-tool-use-correctness}
+### 2. ツールの使用が適切か{#2-tool-use-correctness}
 
-エージェントがユーザーの質問に対して適切な引数で正しいツールを呼び出したかどうかを確認します。
+エージェントがユーザーの質問に対して、適切な引数で正しいツールを呼び出したかどうかを確認します。
 
 **システムプロンプト**
 
@@ -87,7 +87,7 @@ Final response:
 {{spans[*].meta.output.value}}
 ```
 
-### 3. RAG ワークフローにおける忠実性 {#3-faithfulness-in-a-rag-workflow}
+### 3. RAG (検索拡張生成) ワークフローにおける忠実性{#3-faithfulness-in-a-rag-workflow}
 
 最終的な回答が、トレース内で以前に取得されたドキュメントに基づいているかどうかを確認します。
 
@@ -113,9 +113,9 @@ Final answer:
 {{spans[meta.span.kind:llm].meta.output.value}}
 ```
 
-### 4. ターン間の会話の品質 {#4-conversation-quality-across-turns}
+### 4. ターン間の会話品質{#4-conversation-quality-across-turns}
 
-1 つの応答の品質ではなく、ターン間の整合性を考慮して、マルチターン会話の全体的な品質をスコアリングします。
+単一の応答の品質ではなく、ターン間の整合性を考慮して、マルチターン会話の全体的な品質を評価します。
 
 **システムプロンプト**
 
@@ -141,75 +141,77 @@ Assistant responses:
 {{spans[meta.span.kind:llm].meta.output.messages[*].content}}
 ```
 
-## トレース完了の仕組み {#how-trace-completion-works}
+## トレース完了の仕組み{#how-trace-completion-works}
 
-トレースレベルの評価は、Datadog がトレースを完了と見なした後にトリガーされます。トレースは **3 分間**の非アクティブ状態 (そのトレースに対して新しいスパンが到着せずに 3 分が経過した状態) が続くと**完了**と見なされます。
+トレースレベルの評価は、Datadog がトレースを完了とみなした後にトリガーされます。トレースは、**3 分間**の非アクティブ状態が続くと**完了**とみなされます。つまり、そのトレースに新しいスパンが 3 分間到着していない状態です。
 
-トレースの前のスパンから 3 分以上経過して到着したスパンは、トレースレベルの評価には含まれません。アプリケーションが、3 分以上の間隔でステップを実行する長時間実行エージェントを出力する場合は、それらの遅延スパンが除外されることを想定してください。
+トレース上の前のスパンから 3 分を超えて到着したスパンは、トレースレベルの評価には含まれません。アプリケーションが長時間実行されるエージェントを発出し、そのステップの間隔が 3 分を超える場合は、遅れて到着するスパンが除外されることを想定します。
 
-## トレースレベルの評価器の構成 {#configure-a-trace-level-evaluator}
+## トレースレベル評価器の設定{#configure-a-trace-level-evaluator}
 
-以下のウォークスルーでは、トレーススコープに固有の構成部分が強調されています。構成のその他の部分 (アカウント、モデル、出力タイプ、評価基準) は、スパンスコープの評価器と同じです。
+以下の手順では、トレーススコープに固有の設定箇所を説明します。その他の設定（アカウント、モデル、出力タイプ、評価基準）は、スパンスコープの評価器と同じです。
 
-1. Agent Observability の [[Evaluators] (評価器) ページ][1]に移動し、[{{< ui >}}Create Evaluator{{< /ui >}}] (評価器を作成) を選択してから [`Evaluate On`] (評価対象) で [{{< ui >}}Trace{{< /ui >}}] (トレース) を選択します。([評価器テンプレート][2]から開始することもできます。)
-1. カスタム LLM-as-a-judge 評価器の場合と同様に、{{< ui >}}evaluator name{{< /ui >}} (評価器名)、{{< ui >}}account{{< /ui >}} (アカウント)、および {{< ui >}}model{{< /ui >}} (モデル) を入力します。
-1. [{{< ui >}}Evaluation Type{{< /ui >}}] (評価タイプ) で [{{< ui >}}Trace{{< /ui >}}] (トレース) を選択します。
+1. Agent Observability の [Evaluators ページ][1] に移動して {{< ui >}}Create Evaluator{{< /ui >}} を選択し、`Evaluate On` で {{< ui >}}Trace{{< /ui >}} を選択します。([評価器テンプレート][2] から開始することもできます。)
+1. カスタム LLM-as-a-judge 評価器の場合と同様に、{{< ui >}}evaluator name{{< /ui >}}、{{< ui >}}account{{< /ui >}}、{{< ui >}}model{{< /ui >}} を入力します。
+1. {{< ui >}}Evaluation Type{{< /ui >}} > で、{{< ui >}}Trace{{< /ui >}} を選択します。
 
-   {{< img src="llm_observability/evaluations/trace_level_evaluation_scope.png" alt="[Evaluate On] (評価対象) スコープピッカーで [Trace] (トレース) が選択され、代替として [Span] (スパン) が選択されています。" style="width:100%;" >}}
+   {{< img src="llm_observability/evaluations/trace_level_evaluation_scope.png" alt="[Evaluate On](評価対象) スコープピッカーでは [Trace](トレース) が選択され、代替オプションとして [Span](スパン) が表示されています。" style="width:100%;" >}}
 
-   <div class="alert alert-info">トレースは <strong>3 分間</strong> の非アクティブ状態 (そのトレースに対する新しいスパンがない状態) が続くと完了と見なされ、その時点で評価が実行されます。前のスパンから 3 分以上経過して到着したスパンは、評価には含まれません。</div>
+   <div class="alert alert-info">トレースは、<strong>3 分間</strong>の非アクティブ状態 (そのトレースに新しいスパンが到着しない状態) が続くと完了とみなされ、その時点で評価が実行されます。前のスパンから 3 分を超えて到着したスパンは、評価に含まれません。</div>
 
-1. 評価するトレースを制御するため、{{< ui >}}Query{{< /ui >}} (クエリ) と {{< ui >}}Sampling Rate{{< /ui >}} (サンプリングレート) を追加します。クエリはトレースのルートスパンと照合されます。たとえば `@name:agent.workflow` は、ルートスパンの名前が `agent.workflow` であるトレースのみを評価します。
-1. [{{< ui >}}System Prompt{{< /ui >}}] (システムプロンプト) フィールドに、LLM ジャッジへの静的な指示 (ジャッジが使用すべき基準や生成すべき出力など) を入力します。システムプロンプトは `{{ ... }}` プレースホルダーを解決しません。
-1. [{{< ui >}}User{{< /ui >}}] (ユーザー) メッセージで、`{{spans...}} パスを使用してトレースデータを注入するプロンプトを作成します。オートコンプリートドロップダウンの内容がトレーススコープに合わせて調整され、選択されているサンプルトレースで使用可能なすべてのフィールドが表示されます。`` paths. The autocomplete dropdown adapts to trace scope and lists every field available on the selected sample trace. The `{{span_input}}` エイリアスと `` and `{{span_output}}` aliases are not available in trace scope—reference span data through the `` エイリアスはトレーススコープでは使用できません。代わりに、スパンの配列でスパンデータを参照します。一般的なパターン:
+1. {{< ui >}}Query{{< /ui >}} と {{< ui >}}Sampling Rate{{< /ui >}} を追加して、評価するトレースを制御します。クエリはトレースのルートスパンと照合されます。たとえば、`@name:agent.workflow` はルートスパンの名前が `agent.workflow` であるトレースのみを評価します。
+1. {{< ui >}}System Prompt{{< /ui >}} フィールドに、LLM ジャッジへの静的な指示を入力します。たとえば、ジャッジが使用する基準や生成する出力を指定します。[System Prompt](システムプロンプト) は `{{ ... }}` プレースホルダーを解決しません。
+1. {{< ui >}}User{{< /ui >}} メッセージに、`{{spans...}}` paths. The autocomplete dropdown adapts to trace scope and lists every field available on the selected sample trace. The `{{span_input}}` and `{{span_output}}` aliases are not available in trace scope—reference span data through the `spans` 配列を使用します。一般的なパターン: 
 
    ```
-   {{spans}}                                         # トレース内のすべてのスパンの JSON
-   {{spans[0].meta.input.value}}                     # 最初のスパンのみ
-   {{spans[*].name}}                                 # すべてのスパン名 (改行で結合)
-   {{spans[name:my-span].meta.input.value}}          # 属性別のフィルタースパン
-   {{spans[meta.span.kind:llm].meta.output.value}}   # すべての LLM-kind スパンの出力
-   {{*}}                                             # JSON としてのトレースペイロード全体
+   {{spans}}                                                                        # JSON of every span in the trace
+   {{spans[0].meta.input.value}}                                                    # First span only
+   {{spans[*].name}}                                                                # All span names, joined with newlines
+   {{spans[name:my-span].meta.input.value}}                                         # Filter spans by attribute
+   {{spans[meta.span.kind:llm].meta.output.value}}                                  # All LLM-kind spans' outputs
+   {{spans[meta.span.kind:tool].(name,status,meta.input,meta.output,meta.error)}}   # Paired fields per tool span
+   {{spans[meta.span.kind:tool].(-meta.metadata)}}                                  # Tool spans without metadata
+   {{*}}                                                                            # Entire trace payload as JSON
    ```
 
    See [Prompt Templating][3] for the full reference.
 
-   {{< img src="llm_observability/evaluations/trace_level_prompt_editor.png" alt="トレースレベルの評価器のユーザープロンプトエディター。2 つの開き中括弧を入力すると、スパンがプレフィックスとして付いたフィールドがオートコンプリートのドロップダウンに表示されます。" style="width:100%;" >}}
+   {{< img src="llm_observability/evaluations/trace_level_prompt_editor.png" alt="開き波括弧を 2 つ入力すると、オートコンプリートのドロップダウンに `spans` で始まるフィールドが表示される、トレースレベル評価器のユーザープロンプトエディタ。" style="width:100%;" >}}
 
-1. 右側のパネルからサンプルトレースを選択します。ペインのタイトルが {{< ui >}}Spans in Selected Trace{{< /ui >}} (選択されたトレースのスパン) になり、そのトレースのスパンがレンダリングされ、プロンプトで参照されているフィールドが強調表示されます。
+1. 右側のパネルからサンプルとなるトレースを選択します。ペインのタイトルが {{< ui >}}Spans in Selected Trace{{< /ui >}} に変わり、プロンプトで参照しているフィールドがハイライトされた状態で、そのトレースのスパンが表示されます。
 
-   {{< img src="llm_observability/evaluations/trace_level_filtered_traces.png" alt="トレーススコープの構成ページ。右側の [Spans in Selected Trace] (選択されたトレースのスパン) ペインで、1 つのスパンの入力値と出力値が強調表示されています。" style="width:100%;" >}}
+   {{< img src="llm_observability/evaluations/trace_level_filtered_traces.png" alt="トレーススコープの設定ページ。右側の [Spans in Selected Trace](選択したトレース内のスパン) ペインには、1 つのスパンの入力値と出力値がハイライト表示されています。" style="width:100%;" >}}
 
-1. [{{< ui >}}Test Evaluator{{< /ui >}}] (評価器をテスト) をクリックして、選択したトレースに対してプロンプトを実行し、保存前に LLM ジャッジの出力をプレビューします。
-1. [評価器の構成][5]の残りの部分 (出力タイプ、評価基準) を設定し、[{{< ui >}}Save and Publish{{< /ui >}}] (保存して公開) をクリックして、新しいトレースに対して評価器の実行を開始します。
+1. {{< ui >}}Test Evaluator{{< /ui >}} をクリックして、選択したトレースに対してプロンプトを実行し、保存前に LLM ジャッジの出力をプレビューします。
+1. 続けて[評価器の設定][5]の残り (出力タイプ、評価基準) を行い、{{< ui >}}Save and Publish{{< /ui >}} をクリックして新しいトレースに対する評価器の実行を開始します。
 
-## 結果の確認 {#viewing-results}
+## 結果の表示 {#viewing-results}
 
-トレースが完了すると、その評価結果がトレース自体に添付され、Agent Observability 全体でほぼリアルタイムに利用可能になります。トレースが 3 分間の非アクティブ期間内にある間、結果はサイドパネルに [{{< ui >}}Pending{{< /ui >}}] (保留中) として表示されます。トレースが完了すると、保留中の行は最終結果に置き換わります。
+トレースが完了すると、その評価結果がトレース自体に付加され、Agent Observability 全体でほぼリアルタイムに利用可能になります。トレースが 3 分間の非アクティブ期間内にある間、結果はサイドパネルに {{< ui >}}Pending{{< /ui >}} として表示されます。トレースが完了すると、保留中の行は最終結果に置き換わります。
 
-### クエリ結果{#query-results}
+### クエリ結果 {#query-results}
 
-トレースレベルの評価結果では、スパンレベルの評価と同じクエリ構文が使用されます。これらのパターンは、Agent Observability Traces エクスプローラー、ダッシュボード、およびモニタークエリで使用します。
+トレースレベルの評価結果には、スパンレベルの評価と同じクエリ構文が使用されます。これらのパターンは、Agent Observability の Traces エクスプローラー、ダッシュボード、およびモニタークエリで使用します。
 
-| クエリ| 目的|
+| クエリ | 目的 |
 |---|---|
-| `@evaluation.<evaluation_name>.value:complete` | 特定の評価値を持つトレースに絞り込む|
-| `@evaluation.<evaluation_name>.assessment:fail` | 評価器の合格基準を満たさなかったトレースに絞り込む|
-| `@evaluation.<evaluation_name>.value:*` | この評価器の結果を持つすべてのトレース (保留中を除く)|
+| `@evaluation.<evaluation_name>.value:complete` | 特定の評価値を持つトレースにフィルタリングする |
+| `@evaluation.<evaluation_name>.assessment:fail` | 評価器の合格基準を満たさなかったトレースに絞り込む |
+| `@evaluation.<evaluation_name>.value:*` | この評価器の結果があるすべてのトレース (保留中を除く) |
 
-`<evaluation_name>` を、評価器を作成したときに設定した名前に置き換えてください。評価値は、ダッシュボードやモニターでのグループ化のための[ファセット][6]としても使用できます。
+`<evaluation_name>` を、評価器を作成したときに設定した名前に置き換えます。評価値は、ダッシュボードやモニターでグループ化するための[ファセット][6]としても使用できます。
 
-### デバッグ結果{#debug-results}
+### デバッグ結果 {#debug-results}
 
-トレースの [{{< ui >}}Evaluations{{< /ui >}}] (評価) タブを開くと、そのトレースに対して実行されたすべての評価と、設定時に [{{< ui >}}Enable Reasoning{{< /ui >}}] (推論を有効にする) がオンであった場合には LLM ジャッジの推論を確認できます。推論は、ジャッジがその値を生成した*理由*を説明し、判断の根拠となった特定のスパンのフィールドを参照します。これを使用して個々の失敗をトリアージし、プロンプトを改善するか、判定を受け入れるかを決定します。
+トレースの {{< ui >}}Evaluations{{< /ui >}} タブを開くと、そのトレースに対して実行されたすべての評価と、設定時に {{< ui >}}Enable Reasoning{{< /ui >}} を有効にしていた場合は LLM(大規模言語モデル) ジャッジの判断理由を確認できます。判断理由には、ジャッジが *なぜ* その値を出したかが説明され、判断に使用した特定のスパンフィールドも示されるため、個々の失敗のトリアージと、プロンプトを改善するか判定を受け入れるかの判断に使用します。
 
-{{< img src="llm_observability/evaluations/trace_level_results_sidepanel.png" alt="完了したトレースの [Evaluations] (評価) タブ。トレースレベルの評価結果と、展開された LLM ジャッジの推論が表示されています。" style="width:100%;" >}}
+{{< img src="llm_observability/evaluations/trace_level_results_sidepanel.png" alt="完了したトレースの [Evaluations](評価) タブには、LLM ジャッジの判断理由を展開した状態で、トレースレベルの評価結果が表示されています。" style="width:100%;" >}}
 
-### 結果の監視{#monitor-results}
+### モニター結果 {#monitor-results}
 
-リグレッション時にアラートを送信し、失敗を人間によるレビューのためにルーティングするため、トレースレベルの評価結果を[モニター][7]および[アノテーションキュー][8]に組み込みます。
+トレースレベルの評価結果を[モニター][7]や[アノテーションキュー][8]に連携し、性能低下のアラートを出して、失敗したトレースを人によるレビューに回します: 
 
-- **合格率低下を監視する。**ローリング合格率が低下した際にアラートを送信するには、以下のようなクエリを使用してモニターを作成します。
+- **合格率の低下を監視する**移動期間の合格率が低下したときにアラートを出すには、次のようなクエリを使用してモニターを作成します。
 
   ```
   formula(100 * a / b) < 80
@@ -218,13 +220,13 @@ Assistant responses:
   over last_15m
   ```
 
-- **失敗をアノテーションキューにルーティングする。**`@evaluation.<evaluation_name>.assessment:fail` に一致し、人間によるレビューのためにトレースをアノテーションキューに追加する[自動化ルール][8]を構成します。これにより、ジャッジのミスに関する処理が完了します。つまり失敗したトレースがレビューされ、誤ったラベルが修正されます。その修正内容は、評価器のプロンプトを改善するために使用するデータセットとなります。
+- **失敗をアノテーションキューにルーティングする**`@evaluation.<evaluation_name>.assessment:fail` に一致するトレースを人によるレビュー用のアノテーションキューに追加する [Automation Rule][8] を構成します。これにより、ジャッジの誤りへの対応が完結し、失敗したトレースがレビューされ、誤ったラベルが修正され、その修正結果が評価器のプロンプトを改善するためのデータセットになります。
 
-## 権限 {#permissions}
+## 権限{#permissions}
 
 評価器を構成するには、`Agent Observability Write` [権限][4]が必要です。
 
-## 参考資料 {#further-reading}
+## 詳細情報{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

@@ -7,9 +7,9 @@
 | Azure Data Explorer (Queued)               | Aucun          | 100               | 10                  |
 | Azure Storage (Datadog Log Archives)       | Aucun          | 100               | 900                 |
 | CrowdStrike                                | Aucun          | 1                 | 1                   |
-| Datadog BYOC Logs                          | 1 000          | 4,25              | 5                   |
+| Datadog BYOC for Logs                      | 1 000          | 4,25              | 5                   |
 | Datadog Logs                               | 1 000          | 4,25              | 5                   |
-| Datadog Metrics                            | 100 000        | Aucune             | 2                   |
+| Datadog Metrics                            | 100 000        | Aucun             | 2                   |
 | Elasticsearch                              | Aucun          | 10                | 1                   |
 | Google Chronicle                           | Aucun          | 1                 | 15                  |
 | Google Cloud Storage (Datadog Log Archives)| Aucun          | 100               | 900                 |

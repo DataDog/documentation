@@ -14,6 +14,10 @@ The rules, scanning groups, and custom rules described on this page are configur
 ## Scanning groups {#scanning-groups}
 There are two scanning groups that configure Secret Scanning rules.
 ### Managed scanning group {#managed-scanning-group}
+{{< callout url="https://www.datadoghq.com/product-preview/generic-secret-scanning-in-code/" header="코드에서 일반 시크릿 찾기" >}}
+Generic Secret Scanning은 미리 보기로 제공되고 있습니다. 공급자 패턴과 일치하지 않는 내부 토큰 및 비밀번호를 찾습니다.
+{{< /callout >}}
+
 The managed scanning group is managed by Datadog's security team. It automatically receives new rules and updates to rules, and is enabled by default for all organizations.
 
 {{< img src="/code_security/secret_scanning/managed_scanning_group_not_customized.png" alt="Managed scanning group" style="width:100%;">}}
@@ -55,20 +59,20 @@ Rules are configured in Datadog as described in the [Configuring rules](#configu
 
 For information on configuration locations, precedence, and merging, see [Code Security Configuration Reference][4].
 
-The configuration must begin with `schema-version: v1.5`, followed by a `secrets` key containing a `global-config` object. The `global-config` object controls repository-wide settings:
+구성은 `schema-version` 키로 시작해야 하며, 그 뒤에는 `secrets` 키가 와야 하고, 이 키에는 저장소 전체 설정을 제어하는 `global-config` 객체가 포함되어야 합니다. `secrets` 키는 `schema-version: v1.5`에 도입되었습니다. 각 필드에는 최소 `schema-version`가 지정되어 있으므로, 구성하는 필드에서 요구하는 가장 높은 버전을 사용하세요.
 
-| **Property** | **Type** | **Description** | **Default** |
-| --- | --- | --- | --- |
-| `only-paths` | Array | File paths or glob patterns. Only matching files are analyzed. | None |
-| `ignore-paths` | Array | File paths or glob patterns to exclude. Matching files are not analyzed. | None |
-| `use-gitignore` | Boolean | Whether to include entries from the `.gitignore` file in `ignore-paths`. | `true` |
-| `ignore-generated-files` | Boolean | Whether to include common generated file patterns in `ignore-paths`. | `true` |
-| `max-file-size-kb` | Number | Maximum file size (in kB) to analyze. Larger files are ignored. | `10240` |
+| **속성** | **유형** | **설명** | **기본값** | **최소 `schema-version`** |
+| --- | --- | --- | --- | --- |
+| `only-paths` | Array | File paths or glob patterns. Only matching files are analyzed. | 없음 | `v1.5` |
+| `ignore-paths` | Array | File paths or glob patterns to exclude. Matching files are not analyzed. | 없음 | `v1.5` |
+| `use-gitignore` | Boolean | Whether to include entries from the `.gitignore` file in `ignore-paths`. | `true` | `v1.5` |
+| `ignore-generated-files` | Boolean | Whether to include common generated file patterns in `ignore-paths`. | `true` | `v1.5` |
+| `max-file-size-kb` | Number | Maximum file size (in kB) to analyze. Larger files are ignored. | `10240` | `v1.5` |
 
 ### Example configuration {#example-configuration}
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.5
+schema-version: {{< version key="code_security_schema_version" >}}
 secrets:
   global-config:
     # Only analyze the following paths/files

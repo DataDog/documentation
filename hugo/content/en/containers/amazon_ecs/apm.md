@@ -216,7 +216,7 @@ Provide the result of this request to the SDK by setting the `DD_AGENT_HOST` env
 
 ### Configure the Trace Agent endpoint
 
-In cases where variables on your ECS application are set at launch time (Java, .NET, and PHP), you **must** set the hostname of the SDK endpoint as an environment variable with `DD_AGENT_HOST` using one of the above methods. The examples below use the IMDSv1 metadata endpoint, but the configuration can be interchanged if needed. If you have a startup script as your entry point, include this call as part of the script, otherwise add it to the ECS Task Definition's `entryPoint`.
+In cases where variables on your ECS application are set at launch time (Java, .NET, and PHP), you **must** set the hostname of the SDK endpoint as an environment variable with `DD_AGENT_HOST` using one of the above methods. The examples below use the IMDSv1 metadata endpoint, but the configuration can be interchanged if needed. If you have a startup script as your entry point, include this call as part of the script, otherwise add it to the ECS Task Definition's `entryPoint`. If you cannot override your container's entry point, see [Containers with a fixed or custom entry point](#containers-with-a-fixed-or-custom-entry-point).
 
 For other supported languages (Python, JavaScript, Ruby, and Go) you can alternatively set the hostname in your application's source code.
 
@@ -417,6 +417,35 @@ When using IMDSv2, the equivalent `entryPoint` configuration looks like the foll
   "export TOKEN=$(curl -X PUT \"http://169.254.169.254/latest/api/token\" -H \"X-aws-ec2-metadata-token-ttl-seconds: 21600\"); export DD_AGENT_HOST=$(curl -H \"X-aws-ec2-metadata-token: $TOKEN\" http://169.254.169.254/latest/meta-data/local-ipv4); <Startup Command>"
 ]
 ```
+
+### Containers with a fixed or custom entry point
+
+If your container image's `ENTRYPOINT` runs a custom script that you cannot replace, use one of these options to connect your application to the Agent.
+
+#### Use UDS (recommended)
+
+With [UDS](#provide-the-uds-configuration), the SDK connects to the Agent through a socket file. You do not need to set `DD_AGENT_HOST` or change your container's entry point. Set the `DD_TRACE_AGENT_URL` environment variable and the `dd-sockets` volume in your application's task definition.
+
+#### Set `DD_AGENT_HOST` in your entry point script
+
+If you use TCP, add the private IP address lookup to your image's entry point script, before the script starts your application. For example:
+
+```shell
+#!/bin/sh
+export DD_AGENT_HOST=$(curl -s http://169.254.169.254/latest/meta-data/local-ipv4)
+
+# Existing startup logic
+exec "$@"
+```
+
+If your instances require IMDSv2, request a token first:
+
+```shell
+TOKEN=$(curl -s -X PUT "http://169.254.169.254/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 21600")
+export DD_AGENT_HOST=$(curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/local-ipv4)
+```
+
+For PHP-FPM with `clear_env=on`, also set `env[DD_AGENT_HOST] = $DD_AGENT_HOST` in the pool workers file `www.conf`.
 
 ### Windows containers
 

@@ -200,7 +200,7 @@ import { DruidsEnvironmentWithThemeInput } from '@datadog/apps-frontend/druids/r
 </DatadogAppProvider>
 ```
 
-[1]: /actions/datadog_apps/#ui-components
+[1]: /actions/datadog_apps/development_reference/#ui-components
 
 {{% /tab %}}
 {{% tab "Dashboard" %}}
@@ -399,7 +399,41 @@ Do not assume that an input available on one product surface is available on ano
 
 ## Preserve state in shared links
 
-`DatadogAppProvider` preserves the app's query string and URL fragment in shared Datadog links. Store shareable state—such as selected services, filters, records, or in-app routes—in the URL. When another user opens the shared link, the embedded app can restore the same state. [Deep links][5] to a specific app state work without additional configuration, as long as the app remains wrapped in `DatadogAppProvider`.
+`DatadogAppProvider` preserves the app's query string and URL fragment in shared Datadog links. Store shareable state—such as selected services, filters, records, or in-app routes—in the URL. When another user opens the shared link, the embedded app can restore the same state.
+
+### Share embedded app state with deep links
+
+Deep links are automatically supported with the `DatadogAppProvider` wrapper. If deep links don't work in your app, install [`@datadog/apps-frontend`][3] and wrap the app in `DatadogAppProvider` in `main.tsx`:
+
+```shell
+npm install @datadog/apps-frontend@latest
+```
+
+```tsx
+import { DatadogAppProvider } from '@datadog/apps-frontend/embedding/react';
+
+function App() {
+  return (
+    <DatadogAppProvider>
+      {/* your app */}
+    </DatadogAppProvider>
+  );
+}
+```
+
+No other code changes are required. Any `history.pushState`, `history.replaceState`, or hash navigation in the app mirrors into the host page's URL automatically.
+
+To turn off deep links, pass the `datadog.deep-links` module to `disabledModules`:
+
+```tsx
+<DatadogAppProvider disabledModules={['datadog.deep-links']}>
+  {/* your app */}
+</DatadogAppProvider>
+```
+
+<div class="alert alert-info">
+Deep links capture only state stored in the app's URL. They do not capture React component state or data in local storage.
+</div>
 
 ## Verify the app
 
@@ -418,4 +452,3 @@ After you embed the app, check the following on the surface where you embedded i
 [2]: https://app.datadoghq.com/app-builder/apps/list
 [3]: https://www.npmjs.com/package/@datadog/apps-frontend
 [4]: https://www.npmjs.com/package/@datadog/apps-frontend?activeTab=code
-[5]: /actions/datadog_apps/#share-embedded-app-state-with-deep-links

@@ -120,7 +120,7 @@ To retain more data or access logs in other Datadog products, choose one of the 
 - **Rehydrate after completion**:
   During the 24-hour window, you can rehydrate results to extend retention and make them available in Log Explorer, Dashboards, and Notebooks.
 
-When you rehydrate results, you can store them in Standard Indexing or, if your organization uses [Flex Logs][10], in Flex storage.
+When you rehydrate results, you can store them in Standard Indexing or, if your organization uses [Flex Logs][10], in Flex storage. To use Flex storage, select {{< ui >}}30 days (flex){{< /ui >}} as the retention period, either when you launch the search or when you rehydrate results after it completes. Logs rehydrated into Flex storage are kept for 30 days, even if your Flex Logs indexes use a longer retention.
 
 ## Analyze results
 
@@ -189,7 +189,7 @@ Admins with the `Logs Write Archives` permission can configure default controls 
 
 - {{< ui >}}Default Rehydration volume limit{{< /ui >}}: Define the default number of logs (in millions) that can be rehydrated per Archive Search in {{< ui >}}Search & Rehydration{{< /ui >}} mode. If the limit is reached, the Archive Search automatically stops, but already rehydrated logs remain accessible. Admins can also allow this limit to be overridden during Archive Search creation.
 
-- {{< ui >}}Rehydration retention periods{{< /ui >}}: Choose which retention periods are available when rehydrating results. Only the selected durations (for example, 3, 7, 15, 30, 45, 60, 90, or 180 days) appear in the dropdown menu when selecting how long logs should remain searchable in Datadog.
+- {{< ui >}}Rehydration retention periods{{< /ui >}}: Choose which retention periods are available when rehydrating results. Only the selected durations (for example, 3, 7, 15, 30, 45, 60, 90, or 180 days) appear in the dropdown menu when selecting how long logs should remain searchable in Datadog. If your organization uses Flex Logs, you can also choose whether the {{< ui >}}30 days (flex){{< /ui >}} option is available.
 
 When an Archive Search in {{< ui >}}Search & Rehydration{{< /ui >}} mode reaches the volume limit, its status changes to {{< ui >}}Limit reached{{< /ui >}}, indicating that not all logs matching your query and time range were rehydrated. To rehydrate the remaining logs, run a new Archive Search with a higher volume limit, or with a narrower query or time range.
 

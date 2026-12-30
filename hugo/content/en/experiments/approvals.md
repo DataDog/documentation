@@ -17,6 +17,9 @@ further_reading:
 
 Use experiment approvals to require review before starting an experiment, increasing traffic, rolling out a winner, or canceling. Experiments that use Datadog Feature Flags follow the approval requirements on their flag and environment. The UI also calls an approval request a *suggestion*.
 
+{{< youtube id="p3zbzcjVtnE" title="How to Run Experiments on Feature Flags That Require Approval" >}}
+<br/>
+
 <div class="alert alert-info">Submitting a request or approving it without applying does not change traffic. Applying the request performs the action with the reviewed settings.</div>
 
 ## Prerequisites

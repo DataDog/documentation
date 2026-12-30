@@ -4,23 +4,23 @@ description: Observability Pipelines Worker를 사용하여 OpenTelemetry Collec
 disable_toc: false
 further_reading:
 - link: https://www.datadoghq.com/blog/manage-metrics-cost-control-with-observability-pipelines
-  tag: 블로그
+  tag: Blog
   text: Observability Pipelines를 사용하여 환경 내의 메트릭 볼륨과 태그 관리하기
 - link: https://www.datadoghq.com/blog/otel-ai-observability-pipelines-clickhouse/
-  tag: 블로그
+  tag: Blog
   text: Observability Pipelines를 사용하여 AI 앱의 OTel 데이터를 ClickHouse 및 Datadog으로 라우팅하기
 products:
 - icon: logs
-  name: 로그
+  name: Logs
   url: /observability_pipelines/configuration/?tab=logs#pipeline-types
 - icon: metrics
-  name: 메트릭
+  name: Metrics
   url: /observability_pipelines/configuration/?tab=metrics#pipeline-types
 title: OpenTelemetry 소스
 ---
 {{< product-availability >}}
 
-## 개요 {#overview}
+## Overview {#overview}
 
 Observability Pipelines의 OpenTelemetry(OTel) 소스를 사용하여 HTTP 또는 gRPC를 통해 OTel Collector에서 로그 또는 메트릭을 수집하세요.
 
@@ -36,20 +36,20 @@ Observability Pipelines의 OpenTelemetry(OTel) 소스를 사용하여 HTTP 또�
 - 여러 소스에서 데이터를 수집하고 일관된 처리를 위해 중앙 집중식 장소에서 집계하려는 경우입니다.
     - 예를 들어, 일부 서비스는 OpenTelemetry를 사용하여 로그를 내보내고 다른 서비스는 Datadog Agent나 다른 Observability Pipelines [소스][2]를 사용하는 경우, 모든 데이터를 Observability Pipelines로 전송하여 처리할 수 있습니다.
 
-## 전제 조건 {#prerequisites}
+## Prerequisites {#prerequisites}
 
 포워더가 SSL을 사용하도록 전역적으로 설정된 경우 적절한 TLS 인증서 및 개인 키를 만드는 데 사용한 비밀번호가 필요합니다.
 
-## 설정 {#setup}
+## Setup {#setup}
 
-<div class="alert alert-danger">Secrets Management의 경우 OpenTelemetry HTTP 및 gRPC 리스너 주소의 식별자만 입력하고, 해당되는 경우 TLS 키 비밀번호를 입력하세요. 실제 값을 입력하지 <b>마세요</b>.</div>
+<div class="alert alert-danger">Secrets Management의 경우 OpenTelemetry HTTP 및 gRPC 리스너 주소의 식별자만 입력하고, 해당되는 경우 TLS 키 비밀번호를 입력하세요. Do <b>not</b> enter the actual values.</div>
 
 [파이프라인을 설정할][6] 때 이 소스를 설정하세요. 파이프라인은 [UI][10]에서 설정할 수 있으며, [API][11] 또는 [Terraform][12]을 사용하여 설정할 수 있습니다. 이 섹션의 지침은 UI에서 소스를 설정하기 위한 것입니다.
 
 파이프라인 UI에서 OpenTelemetry 소스를 선택한 후 다음 단계를 따르세요.
 
-1. HTTP 리스너 주소의 식별자를 입력합니다. 비워두면 [기본값](#secret-defaults)이 사용됩니다.
-1. gRPC 리스너 주소의 식별자를 입력합니다. 비워두면 [기본값](#secret-defaults)이 사용됩니다.
+1. HTTP 리스너 주소의 식별자를 입력합니다. If you leave it blank, the [default](#secret-defaults) is used.
+1. gRPC 리스너 주소의 식별자를 입력합니다. If you leave it blank, the [default](#secret-defaults) is used.
 
 {{% observability_pipelines/secrets_env_var_note %}}
 
@@ -93,7 +93,7 @@ OTel 익스포터가 HTTP 또는 gRPC를 가리키도록 구성하세요. Worker
 <div class="alert alert-info">아래 표시된 4318(HTTP) 및 4317(gRPC) 포트는 예시일 뿐입니다. Worker에서 두 프로토콜 중 하나에 대한 포트 값을 구성할 수 있습니다. OTel 익스포터가 선택한 포트 값과 일치하는지 확인하세요.</a></div>
 
 {{< tabs >}}
-{{% tab "로그" %}}
+{{% tab "Logs" %}}
 
 ### HTTP 구성 예시 {#http-configuration-example}
 
@@ -128,7 +128,7 @@ Worker는 기본 포트인 4317번 포트에서 gRPC 엔드포인트를 노출�
 
 {{% /tab %}}
 
-{{% tab "메트릭" %}}
+{{% tab "Metrics" %}}
 
 ### HTTP 구성 예시 {#http-configuration-example-1}
 
@@ -167,7 +167,7 @@ Worker는 기본 포트인 4317번 포트에서 gRPC 엔드포인트를 노출�
 ## Agent의 Collector에서 Observability Pipelines로 데이터 전송 {#send-data-from-the-datadog-distribution-of-opentelemetry-collector-to-observability-pipelines}
 
 {{< tabs >}}
-{{% tab "로그" %}}
+{{% tab "Logs" %}}
 
 Agent의 Collector에서 로그를 전송하려면:
 1. Helm을 사용하여 Agent의 Collector를 배포하세요. 지침은 [Kubernetes DaemonSet으로 Agent의 Collector 설정][5]을 참조하세요.
@@ -195,22 +195,22 @@ Agent의 Collector에서 로그를 전송하려면:
         --set-file datadog.otelCollector.config=./otel-config.yaml
         ```
 
-**참고**:
+**Notes**:
 - Datadog Agent 자체가 아니라 Agent의 Collector가 Observability Pipelines로 로그를 전송하므로, 다음 설정은 Agent의 Collector에서 Observability Pipelines로 로그를 전송하는 데 적용되지 않습니다.
     - `DD_OBSERVABILITY_PIPELINES_WORKER_LOGS_ENABLED`
     - `DD_OBSERVABILITY_PIPELINES_WORKER_LOGS_URL`
 - Agent의 Collector에서 전송된 로그에는 Datadog이 로그를 올바르게 구문 분석하지 못하게 하는 중첩된 객체가 포함될 수 있습니다. 이 문제를 해결하려면 Datadog은 [Custom Processor][8]를 사용하여 중첩된 `resource` 객체를 평면화할 것을 권장합니다.
 - Agent의 Collector와 Observability Pipelines Worker가 동일한 호스트에서 실행 중인 경우, 기본 OTLP 수신기 포트(4317/4318)가 충돌할 수 있습니다. 일반적인 Kubernetes 배포에서는 Collector와 Worker가 별도의 포드에서 실행되므로 이 문제는 발생하지 않습니다.
 
-[5]: /ko/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/?tab=datadogoperator
+[5]: /ko/opentelemetry/setup/agent/collector/kubernetes_daemonset/?tab=datadogoperator
 [6]: /ko/observability_pipelines/configuration/set_up_pipelines/
 [7]: /ko/observability_pipelines/processors/edit_fields#add-field
 [8]: /ko/observability_pipelines/processors/custom_processor
-[9]: https://docs.datadoghq.com/ko/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/?tab=helm#configure-the-opentelemetry-collector
+[9]: https://docs.datadoghq.com/ko/opentelemetry/setup/agent/collector/kubernetes_daemonset/?tab=helm#configure-the-opentelemetry-collector
 
 {{% /tab %}}
 
-{{% tab "메트릭" %}}
+{{% tab "Metrics" %}}
 
 Agent의 Collector에서 메트릭을 전송하려면:
 1. Helm을 사용하여 Agent의 Collector를 배포하세요. 지침은 [Kubernetes DaemonSet으로 Agent의 Collector 설정][5]을 참조하세요.
@@ -219,7 +219,7 @@ Agent의 Collector에서 메트릭을 전송하려면:
     1. Worker를 설치할 때 OpenTelemetry 소스 환경 변수에 대해 다음 단계를 따르세요.
         1. HTTP 리스너를 `0.0.0.0:4318`로 설정합니다.
         1. gRPC 리스너를 `0.0.0.0:4317`로 설정합니다.
-    1. Worker를 설치하고 파이프라인을 배포한 후, OpenTelemetry Collector의 [`otel-config.yaml`][9]을 업데이트하여 Observability Pipelines로 메트릭을 전송하는 익스포터를 포함합니다. 예:
+    1. Worker를 설치하고 파이프라인을 배포한 후, OpenTelemetry Collector의 [`otel-config.yaml`][9]을 업데이트하여 Observability Pipelines로 메트릭을 전송하는 익스포터를 포함합니다. 예를 들면 다음과 같습니다.
         ```
         exporters:
             otlphttp:
@@ -245,16 +245,16 @@ Agent의 Collector에서 메트릭을 전송하려면:
 - Agent의 Collector에서 전송된 메트릭에는 Datadog이 메트릭을 올바르게 구문 분석하지 못하게 하는 중첩된 객체가 있을 수 있습니다. 이 문제를 해결하려면 Datadog은 [Custom Processor][8]를 사용하여 중첩된 `resource` 객체를 평면화할 것을 권장합니다.
 - Agent의 Collector와 Observability Pipelines Worker가 동일한 호스트에서 실행 중인 경우, 기본 OTLP 수신기 포트(4317/4318)가 충돌할 수 있습니다. 일반적인 Kubernetes 배포에서는 Collector와 Worker가 별도의 포드에서 실행되므로 이 문제는 발생하지 않습니다.
 
-[5]: /ko/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/?tab=datadogoperator
+[5]: /ko/opentelemetry/setup/agent/collector/kubernetes_daemonset/?tab=datadogoperator
 [6]: /ko/observability_pipelines/configuration/set_up_pipelines/
 [7]: /ko/observability_pipelines/processors/edit_fields#add-field
 [8]: /ko/observability_pipelines/processors/custom_processor
-[9]: https://docs.datadoghq.com/ko/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/?tab=helm#configure-the-opentelemetry-collector
+[9]: https://docs.datadoghq.com/ko/opentelemetry/setup/agent/collector/kubernetes_daemonset/?tab=helm#configure-the-opentelemetry-collector
 
 {{% /tab %}}
 {{< /tabs >}}
 
-## 추가 자료 {#further-reading}
+## Further Reading {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -262,11 +262,11 @@ Agent의 Collector에서 메트릭을 전송하려면:
 [2]: /ko/observability_pipelines/sources/
 [3]: /ko/observability_pipelines/configuration/install_the_worker/advanced_worker_configurations/#bootstrap-options
 [4]: /ko/observability_pipelines/sources/splunk_hec/#send-logs-from-the-splunk-distributor-of-the-opentelemetry-collector-to-observability-pipelines
-[5]: /ko/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/?tab=datadogoperator
+[5]: /ko/opentelemetry/setup/agent/collector/kubernetes_daemonset/?tab=datadogoperator
 [6]: /ko/observability_pipelines/configuration/set_up_pipelines/
 [7]: /ko/observability_pipelines/processors/edit_fields#add-field
 [8]: /ko/observability_pipelines/processors/custom_processor
-[9]: https://docs.datadoghq.com/ko/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/?tab=helm#configure-the-opentelemetry-collector
+[9]: https://docs.datadoghq.com/ko/opentelemetry/setup/agent/collector/kubernetes_daemonset/?tab=helm#configure-the-opentelemetry-collector
 [10]: https://app.datadoghq.com/observability-pipelines
 [11]: /ko/api/latest/observability-pipelines/
 [12]: https://registry.terraform.io/providers/datadog/datadog/latest/docs/resources/observability_pipeline

@@ -591,7 +591,7 @@ function beforeSend(log, context)
 | Valeur | Type de données | Cas d'utilisation |
 |-------|---------|------------|
 | `isAborted` | Booléen | Pour les événements de log réseau, cette propriété vous indique si la requête ayant échoué a été abandonnée par l'application, auquel cas vous pourriez ne pas vouloir envoyer cet événement car il pourrait avoir été abandonné intentionnellement. |
-| `handlingStack` | Chaîne | Une trace de pile de l'endroit où l'événement de log a été traité. Ceci peut être utilisé pour identifier le [micro-frontend][9] à partir duquel le log a été envoyé. |
+| `handlingStack` | Chaîne | Une trace de pile de l'endroit où l'événement de log a été traité. Cela permet d'identifier le [micro-frontend][16] à l'origine du log. |
 
 Pour censurer des adresses e-mail dans les URL de votre application Web :
 
@@ -1184,6 +1184,32 @@ window.DD_LOGS && window.DD_LOGS.setContextProperty('referrer', document.referre
 {{% /tab %}}
 {{< /tabs >}}
 
+### Attribution aux micro-frontends {#micro-frontend-attribution}
+
+[Browser Logs SDK version 7.16.0][15] ou ultérieure attribue les logs au `service` et à la `version` de chaque micro-frontend. Initialisez le SDK Logs une seule fois dans l'application shell.
+
+Configurez le contexte du code source dans le plugin de build Datadog de chaque micro-frontend. Par exemple, installez `@datadog/webpack-plugin` et ajoutez-le à la configuration webpack :
+
+```javascript
+const { datadogWebpackPlugin } = require('@datadog/webpack-plugin');
+
+module.exports = {
+    plugins: [
+        datadogWebpackPlugin({
+            rum: {
+                enable: true,
+                sourceCodeContext: {
+                    service: 'checkout',
+                    version: '1.0.0',
+                },
+            },
+        }),
+    ],
+};
+```
+
+Le SDK RUM n'est pas requis. Les logs avec un bundle correspondant utilisent son service et sa version ; les autres logs conservent les valeurs par défaut du shell.
+
 ### Filtrez par statut {#filter-by-status}
 
 Une fois le SDK Datadog Browser Logs lancé, définissez le niveau de log minimum pour votre logger avec l'API :
@@ -1396,3 +1422,5 @@ window.DD_LOGS && window.DD_LOGS.getInternalContext() // { session_id: "xxxx-xxx
 [11]: /fr/real_user_monitoring/enrich_rum_data/modify_or_drop_rum_events/?platform=browser#modify-rum-events
 [12]: /fr/real_user_monitoring/enrich_rum_data/modify_or_drop_rum_events/?platform=browser#drop-rum-events
 [14]: /fr/real_user_monitoring/guide/upload-webassembly-symbols/
+[15]: https://github.com/DataDog/browser-sdk/releases/tag/v7.16.0
+[16]: /fr/logs/log_collection/javascript/#micro-frontend-attribution

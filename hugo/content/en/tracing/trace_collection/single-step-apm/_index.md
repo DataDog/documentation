@@ -55,6 +55,8 @@ npx skills add https://github.com/datadog-labs/agent-skills --skill dd-apm --ful
 
 When you [install or update the Datadog Agent][1] with {{< ui >}}APM Instrumentation{{< /ui >}} enabled, the Agent instruments your applications by loading the Datadog SDK into supported processes. This enables distributed tracing by capturing and sending trace data from your services without requiring code changes.
 
+<div class="alert alert-info">On supported serverless platforms, SSI uses the Datadog CLI, Terraform, or AWS CDK to add the Datadog Agent sidecar and the Datadog SDK to your workloads.</div>
+
 After instrumentation, you can optionally:
 - [configure Unified Service Tags (USTs)][14]
 - enable additional SDK-dependent products and features, such as Continuous Profiler or Application Security Monitoring
@@ -66,6 +68,7 @@ Click on one of the following tiles to learn how to set up SSI for your deployme
   {{< image-card href="docker/" src="integrations_logos/docker.png" alt="docker" >}}
   {{< image-card href="kubernetes/" src="integrations_logos/kubernetes.png" alt="kubernetes" >}}
   {{< image-card href="windows/" src="integrations_logos/windows.png" alt="windows" >}}
+  {{< image-card href="serverless/" src="svg-icons/serverless.svg" alt="Serverless" title="Serverless" image_width="64" >}}
 {{< /card-grid >}}
 
 ## Troubleshooting

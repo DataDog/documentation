@@ -13,3 +13,9 @@ entries:
       - GetAggregatedConnections
       - GetAggregatedDns
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-21'
+    link: https://github.com/DataDog/documentation/pull/43288
+    operations:
+      - GetAggregatedDns
+    title: Type GetAggregatedDns group_bys value as an array of strings

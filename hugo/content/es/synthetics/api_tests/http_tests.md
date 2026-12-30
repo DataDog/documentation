@@ -15,7 +15,7 @@ description: Simule solicitudes HTTP para hacer un seguimiento de los puntos fin
   de API públicos e internos.
 further_reading:
 - link: https://www.datadoghq.com/blog/introducing-synthetic-monitoring/
-  tag: blog
+  tag: Blog
   text: Introducción a Datadog Synthetic Monitoring
 - link: https://learn.datadoghq.com/courses/intro-to-synthetic-tests
   tag: Centro de aprendizaje
@@ -47,14 +47,14 @@ Puede crear una prueba utilizando una de las siguientes opciones:
    - **Cree una prueba a partir de una plantilla**:
    
      1. Pase el cursor sobre una de las plantillas precargadas y haga clic en {{< ui >}}View Template{{< /ui >}}. Esto abre un panel lateral que muestra información de configuración precargada, incluyendo: {{< ui >}}Test Details{{< /ui >}}, {{< ui >}}Request Details{{< /ui >}}, {{< ui >}}Assertions{{< /ui >}}, {{< ui >}}Alert Conditions{{< /ui >}} y {{< ui >}}Monitor Settings{{< /ui >}}. 
-     2. Haga clic en {{< ui >}}+Create Test{{< /ui >}} para abrir la página {{< ui >}}Define Request{{< /ui >}}, donde puede revisar y editar las opciones de configuración prellenadas. Los campos presentados son idénticos a los disponibles al crear una prueba desde cero.
+     2. Haga clic en {{< ui >}}\+ Create Test{{< /ui >}} para abrir la página {{< ui >}}Define Request{{< /ui >}}, donde puede revisar y editar las opciones de configuración prellenadas. Los campos presentados son idénticos a los disponibles al crear una prueba desde cero.
      3. Haga clic en {{< ui >}}Save Details{{< /ui >}} para enviar su prueba de API. <br /><br>
 
         {{< img src="getting_started/synthetics/synthetics_templates_api_video.mp4" alt="Video de la página de inicio de la prueba de API de Synthetics con plantillas" video="true" >}}
 
   - **Cree una prueba desde cero**:
     
-     1. Para crear una prueba desde cero, haga clic en la plantilla {{< ui >}}+ Start from scratch{{< /ui >}}, luego seleccione el tipo de solicitud `HTTP` y especifique la {{< ui >}}URL{{< /ui >}} a consultar. 
+     1. Para crear una prueba desde cero, haga clic en la plantilla {{< ui >}}\+ Start from scratch{{< /ui >}}, luego seleccione el tipo de solicitud `HTTP` y especifique el {{< ui >}}URL{{< /ui >}} al que se dirigirá la consulta. 
         Los métodos disponibles son: `GET`, `POST`, `PATCH`, `PUT`, `HEAD`, `DELETE` y `OPTIONS`. Se admiten tanto URLs `http` como `https`.
 
         <div class="alert alert-info">Consulte <a href=#advanced-options>Opciones avanzadas</a> para ver más opciones.</div>
@@ -67,13 +67,13 @@ Puede crear una prueba utilizando una de las siguientes opciones:
 
        {{< img src="getting_started/synthetics/api-test-config-4.png" alt="Definir solicitud HTTP" style="width:90%;" >}}
 
-     5. Click {{< ui >}}Create Test{{< /ui >}} to submit your API test.
+     5. Click {{< ui >}}Save Test{{< /ui >}} to submit your API test.
 
 ### Fragmentos {#snippets}
 
 {{% synthetics-api-tests-snippets %}}
 
-### Opciones avanzadas {#advanced-options}
+### Advanced options {#advanced-options}
 
    {{< tabs >}}
 
@@ -126,6 +126,8 @@ Puede crear una prueba utilizando una de las siguientes opciones:
        * El cuerpo de la solicitud está limitado a un tamaño máximo de 50 kilobytes para `application/json`, `application/x-www-form-urlencoded`, `text/html`, `text/plain`, `text/xml`, `GraphQL`.
        * El cuerpo de la solicitud está limitado a un archivo de 3 megabytes para `application/octet-stream`.
        * El cuerpo de la solicitud está limitado a tres archivos de 3 megabytes cada uno para `multipart/form-data`.
+       Las solicitudes * `GET` y `DELETE` pueden incluir un cuerpo solo cuando {{< ui >}}HTTP version{{< /ui >}} está configurado en `HTTP/1.1 only`. Con cualquier otra versión de HTTP, la prueba falla con un error `INVALID_REQUEST`.
+       Las solicitudes * `HEAD` no pueden incluir un cuerpo. Una solicitud `HEAD` con un cuerpo falla con un error `INVALID_REQUEST`.
    {{% /tab %}}
 
    {{% tab "Proxy" %}}
@@ -149,7 +151,7 @@ Defina variables para sus pruebas de API HTTP con JavaScript:
 
 {{< img src="synthetics/api_tests/http_javascript.png" alt="Definir prueba de API HTTP con JavaScript" style="width:90%;" >}}
 
-<div class="alert alert-info">Las capacidades de JavaScript no son compatibles con las pruebas de API en ubicaciones privadas de Windows.</div>
+Este script se ejecuta antes de que Datadog envíe la solicitud HTTP. Para leer o realizar aserciones sobre el cuerpo de la respuesta, utilice [Define assertions > JavaScript](#define-assertions) en su lugar.
 
    {{% /tab %}}
 
@@ -157,7 +159,7 @@ Defina variables para sus pruebas de API HTTP con JavaScript:
 
 ### Defina aserciones {#define-assertions}
 
-Las aserciones definen cuál es el resultado esperado de una prueba. Después de hacer clic en {{< ui >}}Test URL{{< /ui >}}, se agregan aserciones básicas sobre `response time`, `status code` y `header` `content-type` según la respuesta obtenida. Debe definir al menos una aserción para que su prueba haga un seguimiento.
+Las aserciones definen cuál es el resultado esperado de una prueba. Después de hacer clic en {{< ui >}}Send{{< /ui >}}, se agregan aserciones básicas sobre `response time`, `status code` y `header` `content-type` según la respuesta obtenida. Debe definir al menos una aserción para que su prueba haga un seguimiento.
 
 <div class="alert alert-info">Las secciones de encabezado, cuerpo y JavaScript de las aserciones son solo para definir aserciones. No se pueden utilizar para realizar solicitudes HTTP adicionales.</div>
 
@@ -169,7 +171,7 @@ Las aserciones definen cuál es el resultado esperado de una prueba. Después de
 | body          | `contains`, `does not contain`, `is`, `is not`, <br> `matches`, `does not match`, <br> [`jsonpath`][4], [`xpath`][5], <br> [`jsonschema`][7] | _String_ <br> _[Regex][6]_ <br> _String_, _[Regex][6]_ <br> _String_ |
 | body hash     | `md5`, `sha1`, `sha256`                                                                                 | _String_                                                        |
 | header        | `contains`, `does not contain`, `is`, `is not`, <br> `matches`, `does not match`, <br> `does not exist`, <br> `is less than`, `is less than or equal`, `is more than`, `is more than or equal` | _String_ <br> _[Regex][6]_ <br> _None_ <br> _Integer_ |
-| response time | `is less than`                                                                                         | _Integer (ms)_                                                  |
+| tiempo de respuesta | `is less than`                                                                                         | _Entero (ms)_                                                  |
 | status code   | `is`, `is not`, <br> `matches`, `does not match`                                                                                         | _Integer_ <br> _[Regex][6]_                                                     |
 
 Las pruebas HTTP pueden descomprimir cuerpos con los siguientes encabezados `content-encoding`: `br`, `deflate`, `gzip` y `identity`.
@@ -182,9 +184,9 @@ Para realizar lógica `OR` en una aserción, utilice el comparador `matches rege
 
 Si una prueba no contiene una aserción sobre el cuerpo de la respuesta, la carga útil del cuerpo se descarta y devuelve un tiempo de respuesta asociado para la solicitud dentro del límite de tiempo de espera establecido por el Synthetics Worker.
 
-El cuerpo de la respuesta solo se devuelve si ha agregado aserciones sobre su contenido y estas aserciones han fallado. Si una prueba contiene una aserción en el cuerpo de la respuesta y tiene éxito, la carga útil del cuerpo se descarta y solo se muestra un fragmento de los primeros 50 caracteres del cuerpo de la respuesta.
-
 Si una prueba contiene una aserción en el cuerpo de la respuesta y se alcanza el límite de tiempo de espera, aparece un error `Assertions on the body/response cannot be run beyond this limit`.
+
+Si una prueba contiene una aserción sobre el cuerpo de la respuesta y la respuesta es mayor a 150 KB (comprimida), la vista previa muestra solo los primeros 150 KB del cuerpo y las aserciones del cuerpo se marcan como **not evaluated**. Esto no afecta las ejecuciones programadas.
 
 [4]: https://restfulapi.net/json-jsonpath/
 [5]: https://www.w3schools.com/xml/xpath_syntax.asp
@@ -198,11 +200,12 @@ Use aserciones de JavaScript cuando las aserciones de respuesta estándar no sat
 
 Al trabajar con respuestas JSON, use `JSON.parse(dd.response.body)` para analizar el cuerpo de la respuesta antes de acceder a sus propiedades. Esto es necesario para todos los métodos de aserción (`dd.assert()`, `dd.expect()` y `dd.should`) al validar datos JSON.
 
+Las aserciones de JavaScript se ejecutan después de que Datadog recibe la respuesta HTTP. Para establecer variables antes de que se envíe la solicitud, como headers o signatures, use {{< ui >}}Variable From Script{{< /ui >}} en [Advanced Options > Javascript](#advanced-options).
+
 {{< img src="synthetics/api_tests/JS_assertion.png" alt="Aserción de JavaScript para prueba de API HTTP" style="width:90%;" >}}
 
 <div class="alert alert-info">
   <ul>
-    <li>Las capacidades de JavaScript no son compatibles para pruebas de API en ubicaciones privadas de Windows.</li>
     <li>Si el mensaje de error de una aserción de JavaScript fallida puede incluir datos confidenciales, en {{< ui >}}Advanced Options{{< /ui >}} > {{< ui >}}Privacy{{< /ui >}}, habilite {{< ui >}}Do not save response body{{< /ui >}}. Esto trunca el mensaje de error de la aserción.</li>
   </ul>
 </div>
@@ -375,7 +378,7 @@ Para obtener una lista completa de los códigos de error HTTP y SSL, consulte [A
 
 ## Inicie una Bits Investigation {#launch-a-bits-investigation}
 
-Para identificar la causa raíz de una prueba HTTP sintética fallida, inicie una [Bits Investigation][18]. Bits Investigation analiza los resultados de las pruebas, las trazas, los logs y las métricas para determinar la causa raíz y marcar si el error es una regresión o una configuración incorrecta.
+Para identificar la causa raíz de una prueba HTTP sintética fallida, inicie una [Bits Investigation][18]. Bits Investigation analiza los resultados de las pruebas, trazas, registros y métricas para revelar una causa raíz y marcar si el fallo es una regresión o una configuración incorrecta.
 
 ## Permisos {#permissions}
 

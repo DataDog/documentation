@@ -5,13 +5,13 @@ code_lang: kubernetes
 code_lang_weight: 20
 further_reading:
 - link: /tracing/metrics/runtime_metrics/
-  tag: 설명서
+  tag: Documentation
   text: 런타임 메트릭 활성화
 - link: /tracing/guide/init_resource_calc/
-  tag: 설명서
+  tag: Documentation
   text: init 컨테이너 리소스 사용량에 관해 알아보기
 - link: /tracing/guide/local_sdk_injection
-  tag: 설명서
+  tag: Documentation
   text: 로컬 SDK 인젝션을 사용한 애플리케이션 계측
 - link: https://learn.datadoghq.com/courses/configuring-ssi-k8s
   tag: 학습 센터
@@ -19,7 +19,7 @@ further_reading:
 title: Kubernetes에서 Single Step APM Instrumentation 사용
 type: multi-code-lang
 ---
-## 개요 {#overview}
+## Overview {#overview}
 
 APM에 Single Step Instrumentation(SSI)을 사용하여 Datadog Agent를 설치하고 Datadog SDK를 사용해 Kubernetes 애플리케이션을 [계측][3]하세요.
 
@@ -289,8 +289,11 @@ SSI는 여러 인젝션 모드를 지원합니다. 인젝션 모드는 인젝터
 | `auto` | **기본값.** Cluster Agent는 사용 중인 클러스터 및 워크로드에 가장 적합한 인젝션 모드를 선택합니다. 선택 로직은 Agent 버전에 따라 변경될 수 있습니다. | Agent 7.76.0+ |
 | `init_container` | init 컨테이너를 사용하여 인젝터 및 APM 라이브러리 파일을 애플리케이션 컨테이너로 복사합니다. | Helm Chart 또는 Datadog Operator로 배포된 Agent |
 | `csi` | [Datadog CSI 드라이버][37]를 사용하여 인젝터 및 APM 라이브러리 파일을 마운팅합니다. init 컨테이너 모드보다 포드 시작 시간이 단축됩니다. | Agent 7.76.0+, CSI driver 1.2.0+, Helm Chart 3.178.1+ 또는 Datadog Operator 1.25.0+ |
+| `image_volume` | **미리 보기 중** 인젝터 및 APM 라이브러리 이미지를 Kubernetes [이미지 볼륨][44]으로 애플리케이션 컨테이너에 직접 마운트합니다. init 컨테이너가 `/etc/ld.so.preload` 파일을 씁니다. CSI 드라이버가 필요하지 않습니다. | Agent 7.77.0 이상, Kubernetes 1.33 이상(Kubernetes 1.33 및 1.34에서는 `ImageVolume` 기능 게이트를 활성화해야 함), 이미지 볼륨을 지원하는 컨테이너 런타임, Helm Chart 3.176.0 이상 또는 Datadog Operator 1.25.0 이상 |
 
 `csi` 모드를 사용하기 전에 Datadog CSI 드라이버를 설치하고 활성화하세요. Helm을 사용하여 배포하는 경우, `datadog-values.yaml`에서 `datadog.csi.enabled: true`도 설정하세요. Datadog Operator를 사용하여 배포하는 경우 `datadog-agent.yaml`에서 `spec.global.csi.enabled: true`를 설정하세요. 설치 단계 및 GKE Autopilot과 같은 환경별 요구 사항은 [CSI 드라이버 설명서][37]를 참조하세요. `auto` 모드에서는 CSI 드라이버가 설치되어 있고 클러스터에서 안전하게 사용할 수 있는 경우에만 Cluster Agent가 이 드라이버를 선택합니다.
+
+`auto` 모드는 `image_volume`을 선택하지 않습니다. `image_volume`을 사용하려면 명시적으로 설정합니다. 클러스터가 1.33 이전 버전의 Kubernetes를 실행하는 경우, Cluster Agent는 `image_volume` 모드를 사용하는 파드를 계측하지 않습니다.
 
 #### 전역적으로 인젝션 모드 구성 {#configure-injection-mode-globally}
 
@@ -306,7 +309,7 @@ datadog:
       injectionMode: <mode>
 ```
 
-지원되는 값: `auto`(기본값), `init_container`, `csi`.
+지원되는 값: `auto` (기본값), `init_container`, `csi`, `image_volume`.
 
 {{% /tab %}}
 {{% tab "Datadog Operator" %}}
@@ -321,7 +324,7 @@ spec:
         injectionMode: <mode>
 ```
 
-지원되는 값: `auto`(기본값), `init_container`, `csi`.
+지원되는 값: `auto` (기본값), `init_container`, `csi`, `image_volume`.
 
 Datadog Operator 1.25.0 이전 버전을 사용하는 경우, [포드 주석](#configure-injection-mode-per-pod)을 사용하여 특정 포드의 인젝션 모드를 재정의합니다.
 
@@ -338,7 +341,7 @@ metadata:
     admission.datadoghq.com/apm-inject.injection-mode: "<mode>"
 ```
 
-지원되는 값: `auto`, `init_container`, `csi`.
+지원되는 값: `auto`, `init_container`, `csi`, `image_volume`.
 
 ### 특정 워크로드 대상 {#target-specific-workloads}
 
@@ -1244,3 +1247,4 @@ SSI로 APM 활성화와 관련한 문제가 발생하는 경우, [SSI 문제 해
 [42]: https://app.datadoghq.com/apm/services
 [41]: /ko/tracing/guide/injectors/
 [43]: /ko/getting_started/site/
+[44]: https://kubernetes.io/docs/concepts/storage/volumes/#image

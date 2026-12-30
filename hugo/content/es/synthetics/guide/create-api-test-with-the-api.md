@@ -2,29 +2,30 @@
 further_reading:
 - link: /api/latest/synthetics/
   tag: API
-  text: API Synthetics
+  text: Synthetics API
 - link: /synthetics/
   tag: Documentación
-  text: Más información sobre la monitorización Synthetic
+  text: Obtenga más información sobre Synthetic Monitoring
 - link: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/synthetics_test
   tag: Sitio externo
-  text: Crear y gestionar tests de API Synthetic con Terraform
-title: Crear un test de API con la API
+  text: Cree y gestione pruebas Synthetic de API con Terraform
+title: Cree una prueba de API con la API
 ---
+## Descripción general {#overview}
 
-## Información general
+{{< partial name="synthetics/access-token-enforcement.html" >}}
 
-Esta guía contiene ejemplos de archivos de configuración y enlaces a recursos [Terraform][2] que puedes utilizar para crear tests de API, así como recursos sintéticos asociados, como variables globales.
+Esta guía contiene ejemplos de archivos de configuración y enlaces a recursos de [Terraform][2] que puede utilizar para crear pruebas de API, así como recursos de Synthetics asociados, como variables globales.
 
-   - Si utilizas la API, consulta los [ejemplos de configuración de JSON](#json-configuration) 
-   - Si utilizas el cliente Python, consulta el [ejemplo de cliente Python](#python-client)
-   - Si utilizas Terraform, consulta el [ejemplo de Terraform](#terraform)
+   - Si utiliza la API, consulte los [ejemplos de configuración de JSON](#json-configuration) 
+   - Si utiliza el cliente de Python, consulte el [ejemplo del cliente de Python](#python-client)
+   - Si utiliza Terraform, consulte el [ejemplo de Terraform](#terraform)
 
-Para obtener más información, consulta [Crear un test de API][1] en la documentación de la API.
+Para obtener más información, consulte [Crear una prueba de API][1] en la documentación de la API.
 
-## Configuración de JSON
+## Configuración de JSON {#json-configuration}
 
-### Test HTTP
+### Prueba de HTTP {#http-test}
 
 {{< code-block lang="json" disable_copy="false" collapsible="true" >}}
 {
@@ -80,7 +81,7 @@ Para obtener más información, consulta [Crear un test de API][1] en la documen
 }
 {{< /code-block >}}
 
-### Test SSL
+### Prueba de SSL {#ssl-test}
 
 {{< code-block lang="json" disable_copy="false" collapsible="true" >}}
 {
@@ -135,7 +136,7 @@ Para obtener más información, consulta [Crear un test de API][1] en la documen
 }
 {{< /code-block >}}
 
-### Test DNS
+### Prueba de DNS {#dns-test}
 
 {{< code-block lang="json" disable_copy="false" collapsible="true" >}}
 {
@@ -191,7 +192,7 @@ Para obtener más información, consulta [Crear un test de API][1] en la documen
 }
 {{< /code-block >}}
 
-### Test WebSocket
+### Prueba de WebSocket {#websocket-test}
 
 {{< code-block lang="json" disable_copy="false" collapsible="true" >}}
 {
@@ -240,7 +241,7 @@ Para obtener más información, consulta [Crear un test de API][1] en la documen
 }
 {{< /code-block >}}
 
-### Test TCP
+### Prueba de TCP {#tcp-test}
 
 {{< code-block lang="json" disable_copy="false" collapsible="true" >}}
 {
@@ -285,7 +286,7 @@ Para obtener más información, consulta [Crear un test de API][1] en la documen
 }
 {{< /code-block >}}
 
-### Test UDP
+### Prueba de UDP {#udp-test}
 
 {{< code-block lang="json" disable_copy="false" collapsible="true" >}}
 {
@@ -335,7 +336,7 @@ Para obtener más información, consulta [Crear un test de API][1] en la documen
 }
 {{< /code-block >}}
 
-### Test ICMP
+### Prueba de ICMP {#icmp-test}
 
 {{< code-block lang="json" disable_copy="false" collapsible="true" >}}
 {
@@ -391,9 +392,9 @@ Para obtener más información, consulta [Crear un test de API][1] en la documen
 }
 {{< /code-block >}}
 
-## Cliente Python
+## Cliente de Python {#python-client}
 
-### Test HTTP
+### Prueba de HTTP {#http-test-1}
 
 {{< code-block lang="python" disable_copy="false" collapsible="true" >}}
 import os
@@ -403,14 +404,15 @@ from datadog_api_client.v1.api import synthetics_api
 from datadog_api_client.v1.models import *
 from pprint import pprint
 
-// Consultar configuración.py para ver una lista de todos los parámetros de onfiguración compatibles
+// See configuration.py for a list of all supported configuration parameters
 configuration = Configuration(
     host = "https://api.datadoghq.com",
-    api_key= {"apiKeyAuth": "<YOUR_API_KEY>","appKeyAuth": "<YOUR_APPLICATION_KEY>"}
+    # Pass a Service Access Token or Personal Access Token in place of the application key
+    api_key= {"appKeyAuth": "<YOUR_ACCESS_TOKEN>"}
 )
 
-// Ingresar un contexto con una instancia de cliente API donde la configuración de ApiClient esté configurada como api_client:
-    // Crear una instancia de la clase API
+// Enter a context with an instance of the API client where the ApiClient configuration is set as api_client:
+    // Create an instance of the API class
     api_instance = synthetics_api.SyntheticsApi(api_client)
     body = SyntheticsAPITest(
         config=SyntheticsAPITestConfig(
@@ -454,36 +456,36 @@ configuration = Configuration(
             "python-client",
         ],
         type=SyntheticsAPITestType("api"),
-    )  # SyntheticsAPITest | Detalles del test a crear.
+    )  # SyntheticsAPITest | Details of the test to create.
 
-    // ejemplo de transferencia sólo de los valores requeridos que no tienen valores predeterminados definidos
+    // example passing only required values which don't have defaults set
     try:
-        // Crear un test de API
+        // Create an API test
         api_response = api_instance.create_synthetics_api_test(body)
         pprint(api_response)
     except ApiException as e:
         print("Exception when calling SyntheticsApi->create_synthetics_api_test: %s\n" % e)
 {{< /code-block >}}
 
-## Terraform
+## Terraform {#terraform}
 
-### Tests de API
+### Pruebas de API {#api-tests}
 
-El [recurso de test Synthetic][7], con `type` configurado como `api`, se puede utilizar para crear y gestionar tus tests de API a través de Terraform. 
+El [recurso de prueba Synthetic][7], con `type` establecido en `api`, se puede utilizar para crear y gestionar sus pruebas de API a través de Terraform. 
 
-### Localizaciones privadas
+### Ubicaciones privadas {#private-locations}
 
-Si necesitas ejecutar tests de Synthetic desde localizaciones personalizadas o protegidas, puedes utilizar el [recurso de localización privada][3] para crear y gestionar localizaciones privadas desde las que ejecutar tus tests. Para obtener más información, consulta la página de [localizaciones privadas][4].
+Si necesita ejecutar sus pruebas Synthetic desde ubicaciones personalizadas o protegidas, puede usar el [recurso de ubicación privada][3] para crear y administrar ubicaciones privadas desde las cuales ejecutar sus pruebas. Obtenga más información en la página de [ubicaciones privadas][4].
 
-### Variables globales y locales
+### Variables globales y locales {#global-and-local-variables}
 
-Utiliza el [recurso de variable global de Synthetics][5] para crear y gestionar variables globales de Synthetics, que son variables que pueden compartirse de forma segura entre tests. También puedes crear [variables locales con funciones integradas][8] específicas para cada test al definir el esquema anidado [config_variable][9] con `type = "text"` en tus recursos de test de Synthetic.
+Use el [recurso de variable global de Synthetics][5] para crear y administrar variables globales de Synthetics, que se pueden compartir de forma segura entre pruebas. También puede crear [variables locales con funciones integradas][8] específicas para pruebas definiendo el esquema anidado [config_variable][9] con `type = "text"` en sus recursos de prueba Synthetic.
 
-### Límite de concurrencia
+### Límite de concurrencia {#concurrency-cap}
 
-El [recurso de límite de concurrencia Synthetics][6] permite limitar el número de tests Synthetic que se ejecutan en paralelo.
+El [recurso de límite de concurrencia de Synthetics][6] le permite limitar la cantidad de pruebas Synthetic que se ejecutan en paralelo.
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

@@ -35,6 +35,10 @@ In [Catalog][3], click on an entity to open a detailed side panel, and find the 
 
 ### Use Scorecards to track health and performance
 
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-warning">Scorecards are not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 [Scorecards][1] provide a high-level view of best practices across teams and services, helping you communicate effectively and take informed action to improve service health and performance. Entities with defined metadata in Catalog are automatically evaluated against pass-fail criteria for Production Readiness, Observability Best Practices, and Ownership & Documentation.
 
 {{< img src="tracing/software_catalog/production-readiness-governance-and-obs.png" alt="Default scorecards for Production Readiness, Observability Best Practices, and Ownership and Documentation, with percent scores for each" style="width:100%;" >}}

@@ -16,7 +16,7 @@ further_reading:
   text: Guides d'utilisation de Synthetic Monitoring
 - link: https://learn.datadoghq.com/courses/getting-started-with-synthetic-browser-testing
   tag: Centre d'apprentissage
-  text: 'Centre d''apprentissage Datadog : Premiers pas avec les tests de navigateur
+  text: 'Centre d''apprentissage Datadog : Premiers pas avec les tests de navigateur
     Synthetic'
 - link: https://dtdg.co/fe
   tag: Validation des bases
@@ -30,7 +30,7 @@ further_reading:
   text: Comment sécuriser les en-têtes HTTP avec des tests Synthetic
 - link: https://www.datadoghq.com/blog/synthetic-monitoring-updates/
   tag: Blog
-  text: Accélérez votre compréhension de l’expérience utilisateur avec Datadog Synthetic
+  text: Accélérez votre compréhension de l'expérience utilisateur avec Datadog Synthetic
     Monitoring
 - link: https://www.datadoghq.com/blog/smoke-testing-synthetic-monitoring/
   tag: Blog
@@ -66,18 +66,20 @@ further_reading:
 title: Synthetic Testing et Synthetic Monitoring
 ---
 {{< learning-center-callout header="Rejoignez une session de webinaire de formation" hide_image="true" btn_title="S'inscrire" btn_url="https://www.datadoghq.com/technical-enablement/session/synthetics/">}}
-  Explorez et inscrivez-vous aux sessions de formation fondamentale. Découvrez comment Datadog Synthetic Monitoring est une solution de surveillance proactive qui vous permet de créer des tests d'API, de navigateur et mobiles sans code pour simuler automatiquement les parcours utilisateur et les requêtes vers vos applications, points de terminaison clés et couches réseau.
+  Explorez et inscrivez-vous aux sessions de formation fondamentale. Découvrez comment Datadog Synthetic Monitoring est une solution de surveillance proactive qui vous permet de créer des tests d'API, de navigateur et mobiles sans code pour simuler automatiquement les parcours utilisateur et les requêtes vers vos applications, endpoints clés et couches réseau.
 {{< /learning-center-callout >}}
+
+{{< partial name="synthetics/access-token-enforcement.html" >}}
 
 Les tests Synthetic vous permettent d'observer les performances de vos systèmes et applications à l'aide de **requêtes et actions simulées depuis le monde entier**. Datadog suit les performances de vos pages Web et API du backend au frontend, et à différents niveaux réseau (`HTTP`, `SSL`, `DNS`, `WebSocket`, `TCP`, `UDP`, `ICMP` et `gRPC`) de manière contrôlée et stable, en vous alertant sur les comportements défectueux tels que les régressions, les fonctionnalités cassées, les temps de réponse élevés et les codes d'état inattendus. 
 
-**Calculer des SLO** sur vos points de terminaison clés et parcours utilisateur facilite le respect de vos objectifs de performance applicative et permet, en fin de compte, d'offrir une expérience client cohérente.
+**Calculer des SLO** sur vos endpoints clés et parcours utilisateur facilite le respect de vos objectifs de performance applicative et permet, en fin de compte, d'offrir une expérience client cohérente.
 
 Vous pouvez créer des tests Synthetic dans l'[application Datadog][1], avec l'[API][2] ou avec [Terraform][3].
 
 ## Configurer des tests d'API et des tests d'API en plusieurs étapes {#set-up-api-tests-and-multistep-api-tests}
 
-Les tests API vous permettent de lancer des requêtes [individuelles][4] ou des [chaînes][5] de requêtes afin d'effectuer des vérifications sur vos systèmes essentiels à différents niveaux du réseau : [test HTTP][6], [test SSL][7], [test DNS][8], [test WebSocket][9], [test TCP][10], [test UDP test][11], [test ICMP][12] et [test gRPC][13]. 
+Les tests API vous permettent de lancer des requêtes [individuelles][4] ou des [chaînes][5] de requêtes afin d'effectuer des vérifications sur vos systèmes essentiels à différents niveaux du réseau : [test HTTP][6], [test SSL][7], [test DNS][8], [test WebSocket][9], [test TCP][10], [test UDP test][11], [test ICMP][12] et [test gRPC][13]. 
 
 {{< img src="synthetics/api_tests/api_test_shopist.png" alt="Page de détails d'un test d'API HTTP affichant l'onglet Activité avec la disponibilité globale, une chronologie des alertes et une liste des dernières exécutions de test" style="width:100%;">}}
 
@@ -93,12 +95,12 @@ Utilisez des [tests d'application mobile Synthetic][21] pour surveiller l'expér
 
 {{< img src="synthetics/mobile_app_tests.png" alt="Exemples du workflow d'enregistrement pour un test mobile synthétique" style="width:100%;">}}
 
-## Créer des tests de chemin réseau {#create-network-path-tests}
+## Créer des tests de Network Path {#create-network-path-tests}
 
-Créez des [tests de chemin réseau synthétiques][25] depuis des emplacements gérés pour effectuer des vérifications TCP, UDP et ICMP et visualiser les routes des paquets à travers des points de terminaison mondiaux.
+Créez des [tests de Network Path synthétiques][25] depuis des emplacements gérés pour effectuer des vérifications TCP, UDP et ICMP et visualiser les routes des paquets à travers des endpoints mondiaux.
 
 {{< img src="synthetics/network_tests/syn_network_path.png" alt="Exemples d'un test réseau TCP synthétique" style="width:100%;">}}
-## Suites de tests {#test-suites}
+## Collections de tests {#test-suites}
 
 Utilisez les [collections de tests Synthetic][26] pour organiser plusieurs tests en collections logiques regroupées par parcours utilisateur, environnement, emplacement, service ou équipe pour une gestion et un dépannage rationalisés. 
 

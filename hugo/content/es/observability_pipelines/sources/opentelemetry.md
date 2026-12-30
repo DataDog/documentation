@@ -9,7 +9,7 @@ further_reading:
     Pipelines
 - link: https://www.datadoghq.com/blog/otel-ai-observability-pipelines-clickhouse/
   tag: Blog
-  text: Enrutar datos de OTel de aplicaciones de IA a ClickHouse y Datadog usando
+  text: Envíe datos de OTel desde aplicaciones de IA a ClickHouse y Datadog usando
     Observability Pipelines
 products:
 - icon: logs
@@ -27,7 +27,7 @@ title: Fuente de OpenTelemetry
 Utilice la fuente de OpenTelemetry (OTel) de Observability Pipelines para recopilar registros o métricas desde su OTel Collector a través de HTTP o gRPC.
 
 **Notas**:
-- Si está utilizando el Collector del Agent, el OpenTelemetry Collector que se ejecuta junto al Datadog Agent como un proceso independiente, utilice la fuente OpenTelemetry para [enviar datos a Observability Pipelines](#send-data-from-the-datadog-distribution-of-opentelemetry-collector-to-observability-pipelines).
+- Si está utilizando el Collector del Agent, el OpenTelemetry Collector que se ejecuta junto con el Datadog Agent como un proceso independiente, utilice la fuente OpenTelemetry para [enviar datos a Observability Pipelines](#send-data-from-the-datadog-distribution-of-opentelemetry-collector-to-observability-pipelines).
 - Si está utilizando la distribución de Splunk HEC del Collector de OpenTelemetry, utilice la [fuente Splunk HEC][4] para enviar registros a Observability Pipelines.
 
 ### Cuándo utilizar esta fuente {#when-to-use-this-source}
@@ -55,7 +55,7 @@ Después de seleccionar la fuente OpenTelemetry en la interfaz de usuario de la 
 
 {{% observability_pipelines/secrets_env_var_note %}}
 
-### Configuración opcional de TLS {#optional-tls-settings}
+### Configuración TLS opcional {#optional-tls-settings}
 
 {{% observability_pipelines/tls_settings %}}
 
@@ -198,17 +198,17 @@ Para enviar registros desde el Collector del Agent:
         ```
 
 **Notas**:
-- Debido a que el Collector del Agent envía registros a Observability Pipelines y no al Datadog Agent en sí, los siguientes ajustes no funcionan para enviar registros desde el Collector del Agent a Observability Pipelines:
+- Debido a que el Collector del Agent, y no el propio Datadog Agent, envía registros a Observability Pipelines, los siguientes ajustes no funcionan para enviar registros desde el Collector del Agent a Observability Pipelines:
     - `DD_OBSERVABILITY_PIPELINES_WORKER_LOGS_ENABLED`
     - `DD_OBSERVABILITY_PIPELINES_WORKER_LOGS_URL`
 - Los registros enviados desde el Collector del Agent pueden tener objetos anidados que impiden que Datadog realice el parseo de los registros correctamente. Para resolver esto, Datadog recomienda usar el [Custom Processor][8] para aplanar el objeto `resource` anidado.
-- Si el Collector del Agent y el Observability Pipelines Worker se ejecutan en el mismo servidor, sus puertos de receptor OTLP predeterminados (4317/4318) pueden entrar en conflicto. En una implementación típica de Kubernetes, el Collector y el Worker se ejecutan en pods separados, por lo que esto no es un problema.
+- Si el Collector del Agent y el Observability Pipelines Worker se ejecutan en el mismo servidor, sus puertos predeterminados del receptor OTLP (4317/4318) pueden entrar en conflicto. En una implementación típica de Kubernetes, el Collector y el Worker se ejecutan en pods separados, por lo que esto no es un problema.
 
-[5]: /es/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/?tab=datadogoperator
+[5]: /es/opentelemetry/setup/agent/collector/kubernetes_daemonset/?tab=datadogoperator
 [6]: /es/observability_pipelines/configuration/set_up_pipelines/
 [7]: /es/observability_pipelines/processors/edit_fields#add-field
 [8]: /es/observability_pipelines/processors/custom_processor
-[9]: https://docs.datadoghq.com/es/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/?tab=helm#configure-the-opentelemetry-collector
+[9]: https://docs.datadoghq.com/es/opentelemetry/setup/agent/collector/kubernetes_daemonset/?tab=helm#configure-the-opentelemetry-collector
 
 {{% /tab %}}
 
@@ -241,17 +241,17 @@ Para enviar métricas desde el Collector del Agent:
         ```
 
 **Notas**:
-- Debido a que el Collector del Agent envía métricas a Observability Pipelines y no al Datadog Agent en sí, los siguientes ajustes no funcionan para enviar métricas desde el Collector del Agent a Observability Pipelines:
+- Debido a que el Collector del Agent, y no el propio Datadog Agent, envía métricas a Observability Pipelines, los siguientes ajustes no funcionan para enviar métricas desde el Collector del Agent a Observability Pipelines:
     - `DD_OBSERVABILITY_PIPELINES_WORKER_METRICS_ENABLED`
     - `DD_OBSERVABILITY_PIPELINES_WORKER_METRICS_URL`
 - Las métricas enviadas desde el Collector del Agent pueden tener objetos anidados que impiden que Datadog realice el parseo de las métricas correctamente. Para resolver esto, Datadog recomienda usar el [Custom Processor][8] para aplanar el objeto `resource` anidado.
-- Si el Collector del Agent y el Observability Pipelines Worker se ejecutan en el mismo servidor, sus puertos de receptor OTLP predeterminados (4317/4318) pueden entrar en conflicto. En una implementación típica de Kubernetes, el Collector y el Worker se ejecutan en pods separados, por lo que esto no es un problema.
+- Si el Collector del Agent y el Observability Pipelines Worker se ejecutan en el mismo servidor, sus puertos predeterminados del receptor OTLP (4317/4318) pueden entrar en conflicto. En una implementación típica de Kubernetes, el Collector y el Worker se ejecutan en pods separados, por lo que esto no es un problema.
 
-[5]: /es/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/?tab=datadogoperator
+[5]: /es/opentelemetry/setup/agent/collector/kubernetes_daemonset/?tab=datadogoperator
 [6]: /es/observability_pipelines/configuration/set_up_pipelines/
 [7]: /es/observability_pipelines/processors/edit_fields#add-field
 [8]: /es/observability_pipelines/processors/custom_processor
-[9]: https://docs.datadoghq.com/es/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/?tab=helm#configure-the-opentelemetry-collector
+[9]: https://docs.datadoghq.com/es/opentelemetry/setup/agent/collector/kubernetes_daemonset/?tab=helm#configure-the-opentelemetry-collector
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -264,11 +264,11 @@ Para enviar métricas desde el Collector del Agent:
 [2]: /es/observability_pipelines/sources/
 [3]: /es/observability_pipelines/configuration/install_the_worker/advanced_worker_configurations/#bootstrap-options
 [4]: /es/observability_pipelines/sources/splunk_hec/#send-logs-from-the-splunk-distributor-of-the-opentelemetry-collector-to-observability-pipelines
-[5]: /es/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/?tab=datadogoperator
+[5]: /es/opentelemetry/setup/agent/collector/kubernetes_daemonset/?tab=datadogoperator
 [6]: /es/observability_pipelines/configuration/set_up_pipelines/
 [7]: /es/observability_pipelines/processors/edit_fields#add-field
 [8]: /es/observability_pipelines/processors/custom_processor
-[9]: https://docs.datadoghq.com/es/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/?tab=helm#configure-the-opentelemetry-collector
+[9]: https://docs.datadoghq.com/es/opentelemetry/setup/agent/collector/kubernetes_daemonset/?tab=helm#configure-the-opentelemetry-collector
 [10]: https://app.datadoghq.com/observability-pipelines
 [11]: /es/api/latest/observability-pipelines/
 [12]: https://registry.terraform.io/providers/datadog/datadog/latest/docs/resources/observability_pipeline

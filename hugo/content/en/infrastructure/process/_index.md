@@ -283,6 +283,12 @@ In order to hide sensitive data on the Live Processes page, the Agent scrubs sen
 
 **Note**: The matching is **case insensitive**.
 
+In Datadog Agent v7.87.0 or later, the default list also includes `manifest*url*`, which matches the kubelet flags `--manifest-url` and `--manifest-url-header`. On earlier versions, add `manifest*url*` to `custom_sensitive_words`.
+
+The Agent hides the value of a sensitive word up to the first space. In Agent v7.59.0 or later, when the value starts with a quote, the Agent hides it up to the closing quote. On Linux, the shell or systemd removes the quotes before the process starts. For example, the Agent shows `--manifest-url-header="Authorization:Bearer <TOKEN>"` from a unit file as `--manifest-url-header=******** <TOKEN>`. On Windows, the Agent reads the command line with its quotes, and shows `--manifest-url-header="Authorization:Bearer <TOKEN>"` as `--manifest-url-header=********`. A word matches only after a space, or after one or two dashes that follow a space. So the Agent shows `--kubelet-arg=manifest-url=<URL>` and `"--manifest-url-header=Authorization:Bearer <TOKEN>"` unredacted.
+
+To keep the URL and the token off the Live Processes page, move them to `staticPodURL` and `staticPodURLHeader` in the [kubelet configuration file][15], and remove the `--manifest-url` and `--manifest-url-header` flags. The Agent also sends these two settings with the kubelet configuration to the Orchestrator Explorer and to Cloud Security Misconfigurations.
+
 {{< tabs >}}
 {{% tab "Linux/Windows" %}}
 
@@ -523,3 +529,4 @@ Processes are normally collected at 10s resolution. While actively working with 
 [12]: /agent/configuration/agent-commands/#restart-the-agent
 [13]: /metrics/custom_metrics/
 [14]: /network_monitoring/cloud_network_monitoring/
+[15]: https://kubernetes.io/docs/reference/config-api/kubelet-config.v1beta1/

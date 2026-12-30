@@ -203,6 +203,14 @@ Para ejecutar un subconjunto de pruebas:
 
 **Nota**: Puede ejecutar un máximo de 50 pruebas a la vez con {{< ui >}}Run Tests Now{{< /ui >}}.
 
+## Restringir acceso {#restrict-access}
+
+Utilice el [control de acceso granular][5] para limitar quién puede ver, ejecutar o editar un conjunto de pruebas. Los conjuntos de pruebas utilizan los mismos niveles de acceso que las pruebas: Viewer, Runner y Editor.
+
+El acceso de - **Runner** a un conjunto de pruebas permite a un usuario ejecutar todo el conjunto con {{< ui >}}Run Suite Now{{< /ui >}}.
+- Las pruebas no heredan el acceso de los conjuntos de pruebas que las incluyen. Ejecutar una prueba de forma individual, incluso con {{< ui >}}Run Tests Now{{< /ui >}}, sigue dependiendo del nivel de acceso de esa prueba.
+- Para ejecutar un conjunto de pruebas, un usuario también necesita el `synthetics_write` [permiso][6].
+
 ## Solución de problemas {#troubleshooting}
 
 Si algunas pruebas no aparecen en un conjunto de pruebas:
@@ -225,3 +233,5 @@ Si los resultados de la ejecución parecen incompletos:
 [2]: /es/synthetics/notifications/
 [3]: /es/synthetics/platform/downtime/
 [4]: /es/synthetics/bits_testing/
+[5]: /es/account_management/rbac/granular_access
+[6]: /es/account_management/rbac/permissions/#synthetic-monitoring

@@ -30,6 +30,7 @@ title: Guías de Synthetic Monitoring
 {{< whatsnext desc="API:" >}}
     {{< nextlink href="synthetics/guide/create-api-test-with-the-api" >}}Cree sus pruebas de API con la API{{< /nextlink >}}
     {{< nextlink href="synthetics/guide/manage-browser-tests-through-the-api/" >}}Administre sus pruebas de navegador mediante programación{{< /nextlink >}}
+    {{< nextlink href="synthetics/guide/migrate-from-application-keys/" >}}Migre de claves de aplicación a tokens de acceso{{< /nextlink >}}
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Mejores prácticas:" >}}

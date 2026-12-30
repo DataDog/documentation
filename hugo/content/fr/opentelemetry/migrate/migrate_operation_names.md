@@ -15,15 +15,15 @@ Lorsque vous utilisez des SDK OpenTelemetry en amont avec Datadog, vous pouvez c
 Datadog a introduit une nouvelle logique pour générer les noms d'opération pour les traces OpenTelemetry, contrôlée par l'indicateur de fonctionnalité `enable_operation_and_resource_name_logic_v2`. Cette nouvelle logique améliore la visibilité des traces dans les pages de service APM et normalise la dénomination des opérations selon les règles décrites ci-dessous.
 
 <div class="alert alert-warning">
-<strong>Changement majeur :</strong> Lorsque cette nouvelle logique est active (soit par activation volontaire, soit par défaut à l'avenir), il s'agit d'un changement majeur pour les moniteurs ou les dashboards qui font référence aux noms d'opération basés sur les anciennes conventions. Vous devez mettre à jour vos moniteurs et dashboards pour utiliser les nouvelles conventions de dénomination décrites dans <a href="#new-mapping-logic">Nouvelle logique de mappage</a>. Si vous ne pouvez pas encore les mettre à jour, vous pouvez <a href="#disabling-the-new-logic-opt-out">désactiver cette option</a>.
+<strong>Modification incompatible :</strong> Lorsque cette nouvelle logique est active (que vous l'ayez activée volontairement ou qu'elle le soit par défaut à l'avenir), elle constitue une modification incompatible pour les moniteurs ou les dashboards qui font référence aux noms d'opération basés sur les anciennes conventions. Vous devez mettre à jour vos moniteurs et dashboards pour utiliser les nouvelles conventions de dénomination décrites dans <a href="#new-mapping-logic">Nouvelle logique de mappage</a>. Si vous ne pouvez pas encore les mettre à jour, vous pouvez <a href="#disabling-the-new-logic-opt-out">désactiver cette option</a>.
 </div>
 
 ## Planning de déploiement par défaut {#default-rollout-schedule}
 
 L'indicateur de fonctionnalité `enable_operation_and_resource_name_logic_v2` contrôle cette nouvelle logique. Il est activé par défaut à partir des versions suivantes :
 
-- **Collecteur de l'Agent** : Datadog Agent v7.65+
-- **Collecteur OpenTelemetry en amont** : v0.126.0+
+- **Collector de l'Agent** : Datadog Agent v7.65+
+- **Collector OpenTelemetry en amont** : v0.126.0+
 - **Endpoint OTLP du Datadog Agent** : Datadog Agent v7.66+
 
 Si vous utilisez une version antérieure et souhaitez utiliser la nouvelle logique sans effectuer de mise à niveau, vous pouvez [activer explicitement la nouvelle logique](#enabling-the-new-logic-opt-in).
@@ -34,9 +34,9 @@ Lorsque l'indicateur de fonctionnalité `enable_operation_and_resource_name_logi
 
 Par exemple, avec la nouvelle logique active, un span précédemment nommé `go.opentelemetry.io_contrib_instrumentation_net_http_otelhttp.server` est désormais nommé `http.server.request`.
 
-| Condition sur les attributs de span                         | Type de span                       | Nom de l'opération résultante      |
+| Condition sur les attributs du span                         | Type de span                       | Nom de l'opération résultante      |
 |-------------------------------------------------------|---------------------------------|-------------------------------|
-| `operation.name` est défini                               | Tout                             | Valeur de `operation.name`     |
+| `operation.name` est défini                               | Any                             | Valeur de `operation.name`     |
 | `http.request.method` ou `http.method` est défini         | Server                          | `http.server.request`         |
 | `http.request.method` ou `http.method` est défini         | Client                          | `http.client.request`         |
 | `db.system` est défini                                    | Client                          | `<db.system>.query`           |
@@ -47,24 +47,24 @@ Par exemple, avec la nouvelle logique active, un span précédemment nommé `go.
 | `rpc.system` est défini                                   | Server                          | `<rpc.system>.server.request` |
 | `faas.invoked_provider` et `faas.invoked_name` sont définis | Client                          | `<provider>.<name>.invoke`    |
 | `faas.trigger` est défini                                 | Server                          | `<trigger>.invoke`            |
-| `graphql.operation.type` est défini                       | Tout                             | `graphql.server.request`      |
+| `graphql.operation.type` est défini                       | Any                             | `graphql.server.request`      |
 | `network.protocol.name` est défini                        | Server                          | `<protocol>.server.request`   |
 | `network.protocol.name` est défini                        | Client                          | `<protocol>.client.request`   |
 | Aucun attribut correspondant                                | Server                          | `server.request`              |
 | Aucun attribut correspondant                                | Client                          | `client.request`              |
-| Aucun attribut correspondant                                | Tout type autre que Unspecified        | `<spanKind>.String()`         |
+| Aucun attribut correspondant                                | Tout type sauf Unspecified        | `<spanKind>.String()`         |
 | Aucun attribut correspondant                                | Unspecified                     | `internal`                    |
 
 **Remarque** : `<attribute>` les espaces réservés comme `<db.system>` représentent la valeur de l'attribut de span correspondant.
 
-**Remarque** : Les conventions sémantiques actuelles d'OpenTelemetry renomment `db.system` en `db.system.name`. Lorsque vous envoyez des traces au point d'ingestion OTLP de Datadog, `db.system.name` est traité de la même manière que `db.system` pour la dénomination des opérations et des ressources. Si un span possède les deux attributs, `db.system.name` a la priorité.
+**Remarque** : Les conventions sémantiques actuelles d'OpenTelemetry renomment `db.system` en `db.system.name`. Lorsque vous envoyez des traces vers l'ingestion OTLP de Datadog, `db.system.name` est traité de la même manière que `db.system` pour le nommage des opérations et des ressources. Si un span possède les deux attributs, `db.system.name` a la priorité.
 
 ## Prérequis {#prerequisites}
 
-Avant d'activer la nouvelle logique (soit en l'activant volontairement, soit en effectuant une mise à niveau vers une version où elle est activée par défaut), supprimez toutes les anciennes configurations de noms de span susceptibles d'entrer en conflit :
+Avant d'activer la nouvelle logique (en choisissant de l'activer ou en passant à une version où elle est activée par défaut), supprimez toute configuration héritée de nom de span susceptible d'entrer en conflit :
 
 {{< tabs >}}
-{{% tab "Collecteur OpenTelemetry en amont" %}}
+{{% tab "Collector OpenTelemetry en amont" %}}
 
 Supprimez `span_name_as_resource_name` et `span_name_remappings` de vos configurations d'exportateur et de connecteur Datadog :
 
@@ -103,14 +103,14 @@ otlp_config:
 {{% /tab %}}
 {{< /tabs >}}
 
-## Activation de la nouvelle logique (activation volontaire) {#enabling-the-new-logic-opt-in}
+## Activation volontaire de la nouvelle logique {#enabling-the-new-logic-opt-in}
 
-Si vous utilisez une version du Datadog Agent ou du collecteur OpenTelemetry en amont antérieure aux versions indiquées dans le [planning de déploiement](#default-rollout-schedule), vous pouvez activer la nouvelle logique à l'aide des méthodes suivantes. Datadog recommande vivement d'activer cette logique et d'adapter vos moniteurs et dashboards.
+Si vous utilisez une version du Datadog Agent ou du collecteur OpenTelemetry en amont antérieure aux versions indiquées dans [Planning de déploiement](#default-rollout-schedule), vous pouvez activer la nouvelle logique à l'aide des méthodes suivantes. Datadog recommande vivement d'activer cette logique et d'adapter vos moniteurs et dashboards.
 
 {{< tabs >}}
-{{% tab "Collecteur OpenTelemetry en amont" %}}
+{{% tab "Collector OpenTelemetry en amont" %}}
 
-Lancez le collecteur OpenTelemetry en amont avec le mécanisme d'activation de fonctionnalité (nécessite le collecteur v0.98.0+) :
+Lancez le Collector OpenTelemetry en amont avec le feature gate (nécessite Collector v0.98.0 ou une version ultérieure) :
 
 ```shell
 otelcol --config=config.yaml --feature-gates=datadog.EnableOperationAndResourceNameV2
@@ -133,19 +133,19 @@ Activez la fonctionnalité pour l'ingestion OTLP en utilisant l'une de ces méth
    ```shell
    export DD_APM_FEATURES="enable_operation_and_resource_name_logic_v2"
    ```
-   **Remarque :** Si vous ajoutez cette fonctionnalité à celles déjà présentes, utilisez une liste séparée par des virgules, par exemple : `export DD_APM_FEATURES="existing_feature:true,enable_operation_and_resource_name_logic_v2"`
+   **Remarque :** Si vous ajoutez une fonctionnalité à celles déjà définies, utilisez une liste séparée par des virgules, par exemple : `export DD_APM_FEATURES="existing_feature:true,enable_operation_and_resource_name_logic_v2"`
 
 {{% /tab %}}
 {{< /tabs >}}
 
-## Désactivation de la nouvelle logique (désactivation volontaire) {#disabling-the-new-logic-opt-out}
+## Désactivation volontaire de la nouvelle logique {#disabling-the-new-logic-opt-out}
 
-Si vous utilisez une version où cette logique est activée par défaut (voir le [planning de déploiement](#default-rollout-schedule)), ou si vous l'avez activée manuellement, vous pouvez la désactiver et conserver l'ancien comportement des noms d'opération à l'aide des méthodes suivantes :
+Si vous utilisez une version où cette logique est activée par défaut (voir [Planning de déploiement](#default-rollout-schedule)), ou si vous l'avez activée manuellement, vous pouvez la désactiver et conserver l'ancien comportement de nommage des opérations à l'aide des méthodes suivantes :
 
 {{< tabs >}}
-{{% tab "Collecteur OpenTelemetry en amont" %}}
+{{% tab "Collector OpenTelemetry en amont" %}}
 
-Lancez le collecteur OpenTelemetry en amont en désactivant explicitement le mécanisme d'activation de fonctionnalité à l'aide d'un signe moins (`-`) :
+Lancez le Collector OpenTelemetry en amont avec le feature gate explicitement désactivé à l'aide d'un signe moins (`-`) :
 
 ```shell
 otelcol --config=config.yaml --feature-gates=-datadog.EnableOperationAndResourceNameV2
@@ -177,13 +177,13 @@ Désactivez la fonctionnalité pour l'ingestion OTLP en utilisant l'une de ces m
    ```
 
 {{% /tab %}}
-{{% tab "Collecteur de l'Agent" %}}
+{{% tab "Collector de l'Agent" %}}
 
-Comme le collecteur de l'Agent active cette logique par défaut, vous devrez peut-être la désactiver :
+Comme le Collector de l'Agent active cette logique par défaut, vous devrez peut-être la désactiver :
 
 ### Helm {#helm}
 
-Transmettez l'indicateur du mécanisme d'activation de fonctionnalité au collecteur de l'Agent à l'aide des valeurs Helm :
+Transmettez le paramètre feature gate au Collector de l'Agent à l'aide des valeurs Helm :
 
 ```shell
 helm upgrade -i <RELEASE_NAME> datadog/datadog \
@@ -218,15 +218,15 @@ Une fois la nouvelle logique de nommage active, effectuez les étapes suivantes 
 
 1.  **(Obligatoire) Mettez à jour les moniteurs et les dashboards :**
     - Consultez le tableau [Nouvelle logique de mappage](#new-mapping-logic) pour prédire comment vos noms d'opération vont changer.
-    - Mettez à jour tous les moniteurs ou dashboards qui effectuent des requêtes, filtrent ou regroupent les données selon `operation_name` afin d'utiliser les nouveaux noms attendus.
+    - Mettez à jour tous les moniteurs ou dashboards qui interrogent, filtrent ou regroupent par `operation_name` pour utiliser les nouveaux noms attendus.
     - Mettez à jour tous les moniteurs de métriques ou dashboards observant des métriques dérivées de traces susceptibles de changer en raison des nouveaux noms d'opération (par exemple, les métriques commençant par `trace.*` et marquées par nom d'opération).
-2.  **(Facultatif) Répliquez les personnalisations précédentes :**
+2.  **(Facultatif) Reproduisez les personnalisations précédentes :**
     Si vous avez utilisé `span_name_as_resource_name` ou `span_name_remappings`, que vous avez supprimés dans [Prérequis](#prerequisites), remplacez-les comme suit :
 
 {{< tabs >}}
 {{% tab "Upstream OpenTelemetry Collector" %}}
 
-Utilisez un processeur `transform` dans le pipeline de votre Collector :
+Utilisez un processeur `transform` dans le pipeline de votre collecteur :
 
 - **Pour reproduire `span_name_as_resource_name`** : définissez `operation.name` sur le nom du span. Datadog ne recommande pas cette approche, car elle remplace la nouvelle logique de nommage pour tous les spans. Utilisez-la uniquement si vous avez besoin que les noms des spans servent de noms d'opération.
     ```yaml
@@ -237,7 +237,7 @@ Utilisez un processeur `transform` dans le pipeline de votre Collector :
             statements:
             - set(attributes["operation.name"], name)
     ```
-- **Pour reproduire `span_name_remappings`** : définissez `operation.name` uniquement sur les spans que vous faites correspondre. La nouvelle logique de nommage continue de nommer tous les autres spans.
+- **Pour reproduire `span_name_remappings`** : définissez `operation.name` uniquement sur les spans qui correspondent à vos critères. La nouvelle logique de nommage continue de nommer tous les autres spans.
     ```yaml
     processors:
       transform:
@@ -270,7 +270,7 @@ Le collecteur de l'Agent inclut le processeur `transform`. Utilisez-le de la mê
             statements:
             - set(attributes["operation.name"], name)
     ```
-- **Pour reproduire `span_name_remappings`** : définissez `operation.name` uniquement sur les spans que vous faites correspondre. La nouvelle logique de nommage continue de nommer tous les autres spans.
+- **Pour reproduire `span_name_remappings`** : définissez `operation.name` uniquement sur les spans qui correspondent à vos critères. La nouvelle logique de nommage continue de nommer tous les autres spans.
     ```yaml
     processors:
       transform:
@@ -295,7 +295,7 @@ service:
 
 Pour fournir une configuration de collecteur personnalisée avec Helm ou le Datadog Operator, consultez [Configurer le collecteur OpenTelemetry][2].
 
-[2]: /fr/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/#configure-the-opentelemetry-collector
+[2]: /fr/opentelemetry/setup/agent/collector/kubernetes_daemonset/#configure-the-opentelemetry-collector
 
 {{% /tab %}}
 {{< /tabs >}}

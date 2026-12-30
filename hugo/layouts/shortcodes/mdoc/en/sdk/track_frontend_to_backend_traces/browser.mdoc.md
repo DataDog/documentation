@@ -25,7 +25,7 @@
         (url) => url.startsWith("https://api.example.com")
       ],
       sessionSampleRate: 100,
-      sessionReplaySampleRate: 100, // if not specified, defaults to 100
+      sessionReplaySampleRate: 100, // if not specified, defaults to 0
       trackResources: true,
       trackLongTasks: true,
       trackUserInteractions: true,
@@ -50,7 +50,7 @@
         (url) => url.startsWith("https://api.example.com")
       ],
       sessionSampleRate: 100,
-      sessionReplaySampleRate: 100, // if not included, the default is 100
+      sessionReplaySampleRate: 100, // if not included, the default is 0
       trackResources: true,
       trackLongTasks: true,
       trackUserInteractions: true,

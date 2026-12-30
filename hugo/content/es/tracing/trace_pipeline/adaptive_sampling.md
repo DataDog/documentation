@@ -1,8 +1,8 @@
 ---
 aliases:
 - /es/tracing/guide/adaptive_sampling
-description: Ajuste automáticamente las tasas de muestreo para cumplir con presupuestos
-  específicos mientras mantiene la visibilidad sobre los puntos de servicio.
+description: Ajuste automáticamente las sampling rates para cumplir con un objetivo
+  específico mientras mantiene la visibilidad sobre los endpoints del servicio.
 disable_toc: false
 further_reading:
 - link: /tracing/trace_pipeline/ingestion_mechanisms
@@ -20,12 +20,12 @@ title: Muestreo adaptativo
 ---
 ## Descripción general {#overview}
 
-El **muestreo adaptativo** de Datadog le ayuda a capturar trazas más relevantes mientras se mantiene cerca de un presupuesto específico (gigabytes ingeridos).
+El **adaptive sampling** de Datadog le ayuda a capturar traces más relevantes mientras se mantiene cerca de un objetivo específico (gigabytes ingeridos).
 
 Cuando elige el muestreo adaptativo como su estrategia de muestreo, selecciona un volumen mensual objetivo para la ingesta de trazas para uno o más servicios. Esto garantiza que el consumo de estos servicios coincida con el volumen objetivo al final del mes, mientras se mantiene la visibilidad sobre sus puntos de servicio.
 
 El muestreo adaptativo utiliza [Remote Configuration][3] además de los mecanismos de [reglas de muestreo][7] existentes para ajustar dinámicamente las tasas de muestreo para cada combinación de entorno, servicio y recurso. Esto le ayuda a:
-- Cumplir con su presupuesto mensual especificado.
+- Cumpla con su objetivo mensual especificado.
 - Garantizar la visibilidad de los servicios y puntos de servicio con poco tráfico capturando al menos una traza para cada combinación de servicio, recurso y entorno cada 5 minutos.
 
 Para configurar los servicios para usar el muestreo adaptativo, siga las instrucciones que se enumeran a continuación.
@@ -77,25 +77,25 @@ Los límites se aplican a las combinaciones de servicio y entorno según la conf
 
 Para comenzar con el muestreo adaptativo, primero debe elegir una configuración de estrategia objetivo:
 
-- {{< ui >}}Set Budget by Number of APM Hosts{{< /ui >}}: Configure un presupuesto que sea proporcional a su asignación y al número de servicios incorporados (por ejemplo, según el número de hosts de APM)
-- {{< ui >}}Set Budget by Data Volume{{< /ui >}}: Configure un objetivo fijo en gigabytes por mes
+- {{< ui >}}Set Target by Number of APM Hosts{{< /ui >}}: Configure un objetivo que sea proporcional a su asignación y al número de servicios incorporados (por ejemplo, según el número de APM hosts)
+- {{< ui >}}Set Target by Data Volume{{< /ui >}}: Configure un objetivo fijo en gigabytes por mes
 
 
-|          | Presupuesto por número de hosts de APM                                                                                                              | Presupuesto por volumen de datos                                                                 |
+|          | Objetivo por número de APM hosts                                                                                                              | Objetivo por volumen de datos                                                                 |
 |----------|--------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
-| **Ventajas** | Escala con el número de hosts de APM y el número de servicios incorporados; solo tiene que configurarlo una vez                                                 | Asegura que nunca exceda el presupuesto                                                      |
-| **Desventajas** | No es una buena opción si desea mantenerse por debajo de un volumen específico, ya que puede variar según el número de hosts que informan datos de APM a Datadog | Tiene que editar el presupuesto cada vez que incorpora un nuevo servicio al muestreo adaptativo |
+| **Ventajas** | Escala con el número de APM hosts y el número de servicios incorporados; solo tiene que configurarlo una vez                                                 | Le ayuda a mantenerse dentro de su objetivo                                                      |
+| **Desventajas** | No es una buena opción si desea mantenerse por debajo de un volumen específico, ya que puede variar según el número de hosts que informan datos de APM a Datadog | Tiene que editar el objetivo cada vez que incorpora un nuevo servicio a adaptive sampling |
 
 Para establecer el objetivo mensual de muestreo adaptativo:
 1. Navegue a la página [Ingestion Control][18].
 2. Haga clic en {{< ui >}}Manage Adaptive Sampling Target{{< /ui >}}.
   {{< img src="/tracing/guide/adaptive_sampling/adaptive_sampling_target_cta.png" alt="Llamada a la acción para establecer el objetivo de muestreo adaptativo" style="width:100%;">}}
 3. Elija una estrategia de objetivo para el muestreo:
-   - [Establecer presupuesto por número de hosts de APM](#set-budget-by-number-of-apm-hosts-recommended)
-   - [Establecer presupuesto por volumen de datos](#set-budget-by-data-volume)
+   - [Establecer objetivo por número de APM hosts](#set-target-by-number-of-apm-hosts-recommended)
+   - [Establecer objetivo por volumen de datos](#set-target-by-data-volume)
 4. Haga clic en {{< ui >}}Apply{{< /ui >}}.
 
-### Establecer presupuesto por número de hosts de APM (Recomendado) {#set-budget-by-number-of-apm-hosts-recommended}
+### Establecer objetivo por número de APM hosts (recomendado) {#set-target-by-number-of-apm-hosts-recommended}
 
 {{< img src="/tracing/guide/adaptive_sampling/percentage_based_target_setting.png" alt="Configuración de objetivo basada en porcentaje" style="width:100%;">}}
 
@@ -109,12 +109,12 @@ Establezca su objetivo mensual como un porcentaje de su asignación. En la parte
 
 Ese volumen objetivo mensual se vuelve a calcular cada 30 minutos.
 
-### Establezca el presupuesto por volumen de datos {#set-budget-by-data-volume}
+### Establecer objetivo por volumen de datos {#set-target-by-data-volume}
 
 {{< img src="/tracing/guide/adaptive_sampling/volume_based_target_setting.png" alt="Configuración del objetivo basada en volumen" style="width:100%;">}}
 
-Si está configurando el primer servicio para el muestreo adaptativo, asegúrese de que el objetivo de volumen de ingestión sea `>0`. Para servicios posteriores, debe aumentar el presupuesto asignado después de que el nuevo servicio se incorpore para tener en cuenta el nuevo volumen.  
-  <div class="alert alert-info">El presupuesto configurado solo se asigna a los servicios inscritos en el muestreo adaptativo. No incluye el volumen ingerido de servicios no inscritos en el muestreo adaptativo, reglas de muestreo local u otros <a href="/tracing/trace_pipeline/ingestion_mechanisms#in-the-agent">mecanismos de muestreo</a> configurados localmente en el Agent o los SDK.</div>
+Si está configurando el primer servicio para adaptive sampling, establezca el objetivo de volumen de ingestión en un valor mayor que `0`. Para servicios posteriores, debe aumentar el objetivo asignado después de que el nuevo servicio se incorpore para tener en cuenta el nuevo volumen.  
+  <div class="alert alert-info">El objetivo configurado solo se asigna a los servicios incorporados a adaptive sampling. No incluye el volumen ingerido de servicios no incorporados a adaptive sampling, las reglas de sampling local ni otros <a href="/tracing/trace_pipeline/ingestion_mechanisms#in-the-agent">mecanismos de sampling</a> configurados localmente en el Agent o los SDKs.</div>
 
 ## Configure el muestreo adaptativo para un servicio {#configure-adaptive-sampling-for-a-service}
 
@@ -149,10 +149,10 @@ Para incorporar un servicio al muestreo adaptativo:
 2. Haga clic en un servicio para visualizar el {{< ui >}}Service Ingestion Summary{{< /ui >}}.
 3. Haga clic en {{< ui >}}Manage Ingestion Rate{{< /ui >}}.
 4. Elija {{< ui >}}Datadog adaptive sampling rates{{< /ui >}} como la estrategia de muestreo de su servicio.
-5. (Opcional) Configure [tasas de muestreo][15] explícitas para recursos específicos, para los cuales desea capturar más (por ejemplo, el 100% de los endpoints `GET /checkout`) o menos (por ejemplo, el 0.1% de las solicitudes `/health`) datos.
+5. (Opcional) Configure [tasas de muestreo][15] explícitas para recursos específicos, para los cuales desea capturar más (por ejemplo, el 100% de los puntos de conexión `GET /checkout`) o menos (por ejemplo, el 0.1% de las solicitudes `/health`) datos.
 6. Haga clic en {{< ui >}}Apply{{< /ui >}}.
 
-<div class="alert alert-info">Si la aplicación de esta configuración <strong>Remotamente</strong> está deshabilitada, asegúrese de que se cumplan los <a href="#requirements">Remote Configuration requirements</a>.</div>
+<div class="alert alert-info">Si la aplicación de esta configuración <strong>Remotamente</strong> está deshabilitada, asegúrese de que se cumplan los <a href="#requirements">requisitos de Remote Configuration</a>.</div>
 
 {{< img src="/tracing/guide/adaptive_sampling/adaptive_sampling_setting_modal.png" alt="Modal de configuración de muestreo adaptativo" style="width:70%;">}}
 

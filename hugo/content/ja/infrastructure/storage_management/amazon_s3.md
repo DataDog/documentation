@@ -25,7 +25,7 @@ title: Amazon S3 のストレージ管理
 
 [1]: https://app.datadoghq.com/storage-management
 
-{{% collapse-content title="1. AWSアカウントを構成する" level="h4" expanded=false id="datadog-ui-step1" %}}
+{{% collapse-content title="1. AWSアカウントを構成する" level="h3" expanded=false id="datadog-ui-step1" %}}
 
 このステップでは、メトリクスとリソース収集が有効な Datadog AWS インテグレーションをセットアップします。
 
@@ -39,7 +39,7 @@ title: Amazon S3 のストレージ管理
 [2]: /ja/integrations/amazon-web-services/#resource-collection
 {{% /collapse-content %}}
 
-{{% collapse-content title="2. ストレージ管理を構成する" level="h4" expanded=false id="datadog-ui-step2" %}}
+{{% collapse-content title="2. ストレージ管理を構成する" level="h3" expanded=false id="datadog-ui-step2" %}}
 
 このステップでは、モニターするバケットを選択し、インベントリのリンク先を設定し、オプションでアクセスログを有効にします。
 
@@ -75,7 +75,7 @@ title: Amazon S3 のストレージ管理
 [3]: /ja/logs/log_configuration/indexes/#exclusion-filters
 {{% /collapse-content %}}
 
-{{% collapse-content title="3. セットアップを完了する" level="h4" expanded=false id="datadog-ui-step3" %}}
+{{% collapse-content title="3. セットアップを完了する" level="h3" expanded=false id="datadog-ui-step3" %}}
 
 CloudFormation スタックが AWS で完了した後、ストレージ管理に戻り、**セットアップを完了**をクリックします。
 
@@ -112,12 +112,18 @@ provider "datadog" {
 }
 
 module "datadog_storage_management" {
-  source = "DataDog/storage-management/aws"
+  source = "DataDog/storage-management-datadog/aws"
 
   name                              = "<MODULE_NAME>"
   datadog_aws_integration_role_name = "<DATADOG_AWS_INTEGRATION_ROLE_NAME>"
   source_bucket_names               = ["<SOURCE_BUCKET_1>", "<SOURCE_BUCKET_2>"]
   destination_bucket_name           = "<DESTINATION_BUCKET_NAME>"
+
+  # Prefix within the destination bucket where inventory files are written.
+  # Defaults to "datadog-inventories/". The module keeps the inventory
+  # configuration, bucket policy, and IAM permissions consistent with this
+  # value. Datadog recommends to use the default value.
+  # destination_prefix = "datadog-inventories/"
 
   # Bucket policy: "none", "create", or "merge" (default)
   destination_bucket_policy_management = "merge"
@@ -143,18 +149,20 @@ S3 インベントリを有効にした後、最初のインベントリレポ�
 
 [206]: https://docs.aws.amazon.com/AmazonS3/latest/userguide/configure-inventory.html
 
-{{% collapse-content title="1. リンク先バケットを作成する" level="h4" expanded=false id="manual-setup-step1" %}}
+{{% collapse-content title="1. リンク先バケットを作成する" level="h3" expanded=false id="manual-setup-step1" %}}
 
 1. [S3 バケットを作成][201]して、インベントリファイルを保存します。このバケットはインベントリレポートの中央の場所として機能します。
    **注**: AWS アカウント内で生成されるすべてのインベントリファイルに対して、1 つのリンク先バケットのみを使用します。
-2. リンク先バケット内にプレフィックスを作成します (オプション)。
+2. インベントリファイルが書き込まれるバケット内の宛先プレフィックスを決定してください。標準のプレフィックスは `datadog-inventories/` です。値を空のままにした場合もこれがデフォルトになります。バケット全体からインベントリレポートを読み取るには、値を `/` に設定してください。カスタムプレフィックスを使用することもできますが、その後のステップ（S3 Inventory 設定、宛先バケットポリシー、統合ロールの権限、API 登録呼び出し）では同じ値を使用する必要があります。プレフィックスが一致していないと、Datadog はインベントリファイルを読み取ることができません。
 
 [201]: https://console.aws.amazon.com/s3/bucket/create
 {{% /collapse-content %}}
 
-{{% collapse-content title="2. バケットと統合ロールポリシーを構成する" level="h4" expanded=false id="manual-setup-step2" %}}
+{{% collapse-content title="2. バケットと統合ロールポリシーを構成する" level="h3" expanded=false id="manual-setup-step2" %}}
 
-1. Datadog AWS インテグレーションロールがリンク先バケットに対して `s3:GetObject` および `s3:ListBucket` の権限を持っていることを確認します。これらの権限により、Datadog は生成されたインベントリファイルを読み取ることができます。
+1. Datadog AWS 統合ロール **（宛先バケットを所有する AWS アカウント内）** が、宛先バケットに対する `s3:GetObject` および `s3:ListBucket` の権限を持っていることを確認してください。これらの権限により、Datadog は生成されたインベントリファイルを読み取ることができます。そのアカウントは Datadog と統合されている必要があります。
+
+   **注**: 他の AWS アカウントのソースバケットが中央の宛先バケットにインベントリレポートを配信する場合、Datadog は宛先バケットのアカウントの統合ロールを使用してすべてのレポートを読み取ります。ソースアカウントの統合ロールは、宛先バケットへのアクセス権を持つ必要はありません。
 
 2. リンク先バケットポリシーで S3 がインベントリファイルをリンク先バケットに書き込むことが許可されていることを確認します。
 
@@ -183,7 +191,7 @@ S3 インベントリを有効にした後、最初のインベントリレポ�
 [202]: https://docs.aws.amazon.com/AmazonS3/latest/userguide/add-bucket-policy.html
 {{% /collapse-content %}}
 
-{{% collapse-content title="3. インベントリ生成を構成する" level="h4" expanded=false id="manual-setup-step3" %}}
+{{% collapse-content title="3. インベントリ生成を構成する" level="h3" expanded=false id="manual-setup-step3" %}}
 
 モニターしたい各バケット:
 1. AWS コンソールの [Amazon S3 バケットページ][203]に移動し、バケットを選択します。
@@ -197,7 +205,7 @@ S3 インベントリを有効にした後、最初のインベントリレポ�
      {{< img src="integrations/guide/storage_monitoring/all-versions.png" alt="Storage Monitoring を有効にするための宛先バケットを選択する" responsive="true">}}
    - **宛先**: AWS アカウント内のインベントリファイルの共通宛先バケットを選択します。例えば、バケットの名前が `destination-bucket` の場合、`s3://your-destination-bucket` を入力します。
 
-      **注**: 宛先バケットにプレフィックスを使用する場合は、これも追加します。
+      **注**: ステップ 1 で選択した宛先プレフィックスを追加してください。セットアップ後のステップで Datadog に登録する値と同じ値を使用してください。
    - **頻度**: Datadog は**日単位**を選択することを推奨します。この設定により、Datadog でプレフィックスレベルのメトリクスがどれくらいの頻度で更新されるかが決まります。
    - **出力形式**: CSV
    - **ステータス**: 有効
@@ -212,7 +220,7 @@ S3 インベントリを有効にした後、最初のインベントリレポ�
 [204]: https://aws.amazon.com/s3/pricing/
 {{% /collapse-content %}}
 
-{{% collapse-content title="4. S3 アクセスログを有効にする (オプション)" level="h4" expanded=false id="manual-setup-step4" %}}
+{{% collapse-content title="4. S3 アクセスログを有効にする (オプション)" level="h3" expanded=false id="manual-setup-step4" %}}
 
 リクエスト数、サーバーサイドのレイテンシー、およびコールドデータの識別を含むプレフィックスレベルのアクセスメトリクスを取得するには、ソースバケットで S3 サーバーアクセスログを有効にし、それらのログを Datadog に転送します。ステップバイステップの手順については、Amazon S3 統合ドキュメントの [S3 アクセスログの有効化][208]を参照してください。
 
@@ -237,7 +245,7 @@ curl -X PUT "https://api.${DD_SITE}/api/v2/cloudinventoryservice/syncconfigs" \
       "type": "cloud_provider",
       "attributes": {
         "aws": {
-          "aws_account_id": "<AWS_ACCOUNT_ID>",
+          "aws_account_id": "<DESTINATION_ACCOUNT_ID>",
           "destination_bucket_name": "<DESTINATION_BUCKET_NAME>",
           "destination_bucket_region": "<DESTINATION_BUCKET_REGION>",
           "destination_prefix": "<DESTINATION_PREFIX>"
@@ -248,10 +256,10 @@ curl -X PUT "https://api.${DD_SITE}/api/v2/cloudinventoryservice/syncconfigs" \
 ```
 
 上記の例を使用する方法:
-- 宛先バケットを所有する 12 桁の AWS アカウント ID で `<AWS_ACCOUNT_ID>` を置き換えます。
+- 宛先バケットを所有する AWS アカウントの 12 桁の ID で `<DESTINATION_ACCOUNT_ID>` を置き換えてください。クロスアカウント設定の場合、これはソースバケットのアカウントではありません。
 - インベントリレポートを保持する宛先バケット名で `<DESTINATION_BUCKET_NAME>` を置き換えます。
 - 宛先バケットの AWS リージョンで `<DESTINATION_BUCKET_REGION>` を置き換えます。
-- インベントリファイルが書き込まれる宛先バケット内のプレフィックスで `<DESTINATION_PREFIX>` を置き換えます。プレフィックスがない場合は、空の文字列を使用します。
+- S3 Inventory レポートが書き込まれる宛先バケット内のプレフィックス（例: `datadog-inventories/`）で `<DESTINATION_PREFIX>` を置き換えてください。これは、S3 Inventory 設定内のプレフィックスと一致している必要があります。バケット全体からインベントリレポートを読み取るには、値を `/` に設定してください。値を空のままにしてもバケット全体からは読み取られません。デフォルトで `datadog-inventories/` になります。
 
 `200` の応答は、宛先バケットのストレージ管理が有効であることを確認します。
 
@@ -353,4 +361,4 @@ Bits Chat で `storage` スキルが有効になっていると、次のこと�
 [7]: /ja/cloud_cost_management/
 [8]: https://app.datadoghq.com/dash/integration/32296/storage-management-for-amazon-s3
 [9]: https://app.datadoghq.com/storage-management/settings
-[10]: https://docs.datadoghq.com/ja/bits_ai/bits_ai_dev_agent/
+[10]: https://docs.datadoghq.com/ja/bits_ai/bits_code/

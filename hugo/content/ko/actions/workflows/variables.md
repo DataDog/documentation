@@ -15,6 +15,10 @@ further_reading:
   text: for 루프를 사용하여 작업을 반복해서 수행하세요
 title: 변수 및 파라미터
 ---
+{{< site-region region="gov2" >}}
+<div class="alert alert-info">Workflow Automation은 선택한 Datadog 사이트에서 Preview로 제공됩니다({{< region-param key=dd_site_name >}}).</div>
+{{< /site-region >}}
+
 워크플로에서 사용할 수 있는 변수 및 파라미터는 다음과 같습니다.
 - [컨텍스트 변수](#context-variables): 컨텍스트 변수는 워크플로 관련 컨텍스트 정보를 저장하거나 트리거 이벤트 또는 워크플로 단계에서 워크플로로 전달되는 데이터를 포괄하는 광범위한 범주의 변경 불가능한 변수입니다.
 - [입력 파라미터](#input-parameters): 입력 파라미터는 런타임에 워크플로로 데이터를 전달하는 데 사용할 수 있는 변경 불가능한 키값 쌍입니다.
@@ -28,7 +32,7 @@ title: 변수 및 파라미터
 - **워크플로 변수**는 현재 워크플로에 대한 정보를 제공합니다.
     - `WorkflowName`: 워크플로의 이름입니다.
     - `WorkflowId`: 워크플로의 ID입니다.
-    - `InstanceId`: 워크플로 실행 인스턴스의 ID입니다.
+    - `InstanceId`: 워크플로 실행의 ID입니다.
 - 일부 단계의 경우 **단계 출력 변수**를 포함하고 있어 해당 단계에서 워크플로의 후속 단계로 데이터를 전달할 수 있습니다.
 - **트리거 변수**는 트리거 이벤트에 의해 워크플로로 전달됩니다.
 - **소스 객체 변수**는 트리거 이벤트에 의해 워크플로로 전달됩니다.
@@ -37,7 +41,7 @@ title: 변수 및 파라미터
 
 {{< img src="actions/workflows/variables/context-variables5.png" alt="컨텍스트 변수 탭" >}}
 
-특정 단계에서 컨텍스트 변수에 액세스하려면 이중 중괄호(`{{`)로 묶으세요. 컨텍스트 변수 내 필드에 액세스하려면 [Handlebars 표현식 구문][4]을 사용하세요.
+특정 단계에서 컨텍스트 변수에 액세스하려면 이중 중괄호(`{{`). 컨텍스트 변수 내 필드에 액세스하려면 [Handlebars 표현식 구문][4]을 사용하세요.
 
 ### 단계 출력 변수 {#step-output-variables}
 
@@ -53,7 +57,7 @@ title: 변수 및 파라미터
 
 ### 소스 객체 변수 {#source-object-variables}
 
-소스 객체 변수는 실행 시점에 확인되는 트리거 이벤트의 속성입니다. 워크플로에서 사용 가능한 변수는 워크플로 인스턴스 시작을 유발한 트리거 유형에 따라 달라집니다. 예를 들어, 워크플로 인스턴스가 모니터에 의해 트리거된 경우,{{Source.monitor.id}}를 통해 모니터 ID 변수를 사용할 수 있습니다.`. If the workflow is triggered by a security signal detection or notification rule, the signal ID is available using `{{Source.securitySignal.id}}`.
+소스 객체 변수는 런타임에 값이 결정되는 트리거 이벤트의 속성입니다. 워크플로에서 사용 가능한 변수는 워크플로 인스턴스 시작을 유발한 트리거 유형에 따라 달라집니다. 예를 들어, 워크플로 인스턴스가 모니터에 의해 트리거된 경우,{{Source.monitor.id}}를 통해 모니터 ID 변수를 사용할 수 있습니다.`. If the workflow is triggered by a security signal detection or notification rule, the signal ID is available using `{{Source.securitySignal.id}}`.
 
 소스 객체의 모든 변수는 {{< ui >}}Context Variables{{< /ui >}} 탭에서 확인할 수 있습니다.
 
@@ -107,8 +111,8 @@ title: 변수 및 파라미터
 ### 사용자 지정 변수 설정{#set-a-custom-variable}
 
 사용자 지정 변수 설정하기
-1. 워크플로 캔버스에서 + ({{< ui >}}\+{{< /ui >}}) 아이콘을 클릭하여 작업 카탈로그를 엽니다.
-1.  {{< ui >}}Set variable{{< /ui >}}단계를 검색하여 선택합니다.
+1. 워크플로 캔버스에서 더하기({{< ui >}}\+{{< /ui >}}) 아이콘을 클릭하여 작업 카탈로그를 엽니다.
+1. {{< ui >}}Set variable{{< /ui >}} 단계를 검색하고 선택합니다.
 1. {{< ui >}}Set variable{{< /ui >}} 단계를 클릭하고 {{< ui >}}Step name{{< /ui >}}을 입력합니다.
 1. {{< ui >}}variable name{{< /ui >}}을 입력합니다. 변수 이름은 문자로 시작해야 하며 영숫자와 밑줄만 포함할 수 있습니다.
 1. 변수 값을 입력합니다.

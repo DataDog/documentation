@@ -25,9 +25,9 @@ Utilice la página {{< ui >}}Mobile and Third-Party Access{{< /ui >}} en [Config
 ## Configuración {#setup}
 ### Permisos {#permissions}
 
-De forma predeterminada, los usuarios con el [rol de Datadog Admin][2] pueden acceder a la página de Acceso móvil y de terceros. Si su organización tiene [roles personalizados][3] definidos, agregue a su usuario a cualquier rol personalizado con los permisos `org_authorized_apps_read` y `org_authorized_apps_write`.
+De forma predeterminada, los usuarios con el [rol de Datadog Admin][2] pueden acceder a la página de Acceso móvil y de terceros. Si su organización tiene [roles personalizados][3] definidos, agregue a su usuario a cualquier rol personalizado con el permiso {{< ui >}}Org Management{{< /ui >}} (`org_management`).
 
-Solo los usuarios con el rol de Datadog Admin o los permisos `org_authorized_apps_read` y `org_authorized_apps_write` pueden administrar aplicaciones OAuth en esta página, como deshabilitar aplicaciones o revocar el acceso OAuth para un usuario.
+Solo los usuarios con el rol de Datadog Admin o el permiso {{< ui >}}Org Management{{< /ui >}} (`org_management`) pueden administrar aplicaciones OAuth en esta página, como deshabilitar aplicaciones o revocar el acceso OAuth para un usuario.
 
 ### Habilitar {#enable}
 

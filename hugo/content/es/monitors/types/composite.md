@@ -3,65 +3,68 @@ aliases:
 - /es/guides/composite_monitors
 - /es/monitors/monitor_types/composite
 - /es/monitors/create/types/composite/
-description: Alerta sobre una expresión que combina varios monitores
+- /es/monitors/guide/create-monitor-dependencies/
+- /es/monitors/faq/can-i-create-monitor-dependencies
+description: Alertar sobre una expresión que combina varios monitores
 further_reading:
+- link: /monitors/guide/composite_use_cases
+  tag: Documentación
+  text: Casos de uso de monitores composite
 - link: /monitors/notify/
   tag: Documentación
-  text: Configurar las notificaciones de tu monitor
+  text: Configure las notificaciones de seguimiento
 - link: /monitors/downtimes/
   tag: Documentación
-  text: Programar un tiempo de inactividad para silenciar un monitor
-- link: /monitors/manage/status/
+  text: Programe un tiempo de inactividad para silenciar un seguimiento
+- link: /monitors/status/
   tag: Documentación
-  text: Comprobar el estado de tu monitor
-title: Monitor compuesto
+  text: Verifique el estado de su seguimiento.
+title: Monitor composite
 ---
+## Descripción general {#overview}
 
+Los monitores composite combinan monitores individuales en un solo monitor para definir condiciones de alerta más específicas.
 
-## Información general
+Elija monitores existentes para crear un monitor composite, por ejemplo: monitor `A` y monitor `B`. Luego, establezca una condición de activación mediante operadores booleanos, como `A && B`. El monitor composite se activa cuando los monitores individuales tienen simultáneamente valores que hacen que la condición de activación del monitor composite sea verdadera.
 
-Los monitores compuestos combinan monitores individuales en un solo monitor para definir condiciones de alerta más específicas.
+{{< img src="monitors/monitor_types/composite/overview.jpg" alt="ejemplo de composite" style="width:80%;">}}
 
-Elige los monitores existentes para crear un monitor compuesto, por ejemplo: monitor `A` y monitor `B` . A continuación, configura una condición de activación utilizando operadores booleanos, como `A && B`. El monitor compuesto se activa cuando los monitores individuales tienen simultáneamente valores que hacen que la condición de activación del monitor compuesto sea verdadera.
-
-{{< img src="monitors/monitor_types/composite/overview.jpg" alt="Ejemplo de monitor compuesto" style="width:80%;">}}
-
-A efectos de configuración, un monitor compuesto es independiente de los monitores que lo componen. La política de notificación de un monitor compuesto puede modificarse sin que ello afecte a las políticas de los monitores que lo componen, y viceversa. Además, la eliminación de un monitor compuesto no elimina los monitores que lo componen. Un monitor compuesto no es dueño de otros monitores, sino que sólo utiliza sus resultados. Además, muchos monitores compuestos pueden hacer referencia al mismo monitor individual.
+Para fines de configuración, un monitor composite es independiente de sus monitores constituyentes. La política de notificaciones de un monitor composite puede modificarse sin afectar a las políticas de sus monitores constituyentes, y viceversa. Además, eliminar un monitor composite no elimina los monitores constituyentes. Un monitor composite no es propietario de otros monitores; solo utiliza sus resultados. Asimismo, muchos monitores composite pueden hacer referencia al mismo monitor individual.
 
 **Notas**
 
-- Los términos `individual monitors`, `constituent monitors` y `non-composite monitors` se refieren todos a monitores utilizados por un monitor compuesto para calcular su estado.
-- Los resultados compuestos requieren agrupaciones comunes. Si seleccionas monitores que no tienen agrupaciones comunes, es posible que los monitores seleccionados en la expresión no conduzcan a un resultado compuesto.
-- Las monitores compuestos no pueden basarse en otros monitores compuestos.
+- Los términos `individual monitors`, `constituent monitors` y `non-composite monitors` se refieren a los monitores utilizados por un monitor composite para calcular su estado.
+- Los resultados composite requieren agrupaciones comunes. Si elige monitores que no tienen agrupaciones comunes, es posible que los monitores seleccionados en la expresión no generen un resultado composite.
+- Los monitores composite no pueden basarse en otros monitores composite.
 
-## Creación de un monitor
+## Creación de un seguimiento {#monitor-creation}
 
-Para crear un [monitor compuesto][1] en Datadog utiliza la navegación principal: *Monitors --> New Monitor --> Composite* (Monitores > Nuevo monitor > Compuesto).
+Para crear un [monitor composite][1] en Datadog, utilice la navegación principal: {{< ui >}}Monitors{{< /ui >}} --> {{< ui >}}New Monitor{{< /ui >}} --> {{< ui >}}Composite{{< /ui >}}.
 
-### Seleccionar monitores y configurar las condiciones de activación
+### Seleccione los monitores y establezca las condiciones de activación {#select-monitors-and-set-triggering-conditions}
 
-#### Seleccionar monitores
+#### Seleccione los monitores {#select-monitors}
 
-Elige hasta **10** monitores individuales para utilizarlos en un monitor compuesto. Los monitores pueden incluir diferentes tipos de alertas (alertas simples, alertas múltiples o una combinación de ambas). Ningún monitor individual puede a su vez ser un monitor compuesto. Después de elegir tu primer monitor, la interfaz de usuario muestra su tipo de alerta y su estado actual.
+Elija hasta **10** monitores individuales para usar en un monitor composite. Los monitores pueden ser de diferentes tipos de alerta (alertas simples, alertas múltiples o una combinación de ambas). Ningún monitor individual puede ser, por sí mismo, un monitor composite. Después de elegir su primer monitor, la interfaz de usuario muestra su tipo de alerta y su estado actual.
 
-Si eliges un monitor con alertas múltiples, la interfaz de usuario muestra la cláusula de agrupación del monitor y la cantidad de fuentes exclusivas que están informando actualmente, por ejemplo: `Returns 5 host groups`. Cuando se combinan monitores con alertas múltiples, esta información ayuda a elegir monitores que se emparejan de forma natural.
+Si elige un monitor de alerta múltiple, la interfaz de usuario muestra la cláusula de agrupación del monitor y cuántas fuentes únicas están informando actualmente, por ejemplo: `Returns 5 host groups`. Cuando combina monitores de alerta múltiple, esta información le ayuda a elegir monitores que se emparejan naturalmente.
 
-{{< img src="monitors/monitor_types/composite/composite_example.jpg" alt="Ejemplo de monitor compuesto" style="width:80%;">}}
+{{< img src="monitors/monitor_types/composite/composite_example.jpg" alt="ejemplo de composite"style="width:80%;">}}
 
-Debes elegir monitores que tengan los mismos grupos. De lo contrario, la interfaz de usuario te advierte de que es posible que ese monitor compuesto no se active nunca:
+Debe elegir monitores que tengan los mismos grupos. De lo contrario, la interfaz de usuario le advierte que dicho monitor composite podría no activarse nunca:
 
-{{< img src="monitors/monitor_types/composite/composite_common_group.jpg" alt="Grupos comunes de monitores compuestos" style="width:80%;">}}
+{{< img src="monitors/monitor_types/composite/composite_common_group.jpg" alt="grupos comunes del monitor composite" style="width:80%;">}}
 
 
-Aunque elijas monitores con alertas múltiples con los mismos grupos, es posible que sigas viendo un `Group Matching Error`, si los monitores no tienen fuentes de información comunes (también llamadas agrupaciones comunes). Si no hay fuentes de información comunes, Datadog no puede calcular un estado para el monitor compuesto y este nunca se activa. Sin embargo, puedes ignorar la advertencia y crear el monitor de todos modos. Para obtener más información, consulta [cómo los monitores compuestos seleccionan fuentes de informes comunes](#select-monitors-and-set-triggering-conditions).
+Incluso si elige monitores de alerta múltiple con los mismos grupos, es posible que aún vea un `Group Matching Error` si los monitores no tienen fuentes que proporcionen datos en común (también llamadas agrupaciones comunes). Si no hay fuentes que proporcionen datos en común, Datadog no puede calcular un estado para el monitor composite y este nunca se activa. Sin embargo, usted _puede_ ignorar la advertencia y crear el monitor de todos modos. Para obtener más detalles, consulte [Cómo seleccionan los monitores composite las fuentes que proporcionan datos en común](#select-monitors-and-set-triggering-conditions).
 
-Cuando seleccionas un segundo monitor que no genera una advertencia, la interfaz de usuario rellena el campo **Trigger when** (Activar cuando) con la condición de activación predeterminada `a && b` y muestra el estado del monitor compuesto propuesto.
+Cuando selecciona un segundo monitor que no causa una advertencia, la interfaz de usuario completa el campo {{< ui >}}Trigger when{{< /ui >}} con la condición de activación predeterminada `a && b` y muestra el estado del monitor composite propuesto.
 
-#### Establecer las condiciones de activación
+#### Establezca las condiciones de activación {#set-triggering-conditions}
 
-En el campo **Trigger when* (Activar cuando), escribe la condición de activación deseada, utilizando operadores booleanos, referida a monitores individuales por sus etiquetas (labels) con formato `a`, `b`, `c`, etc. Utiliza paréntesis para controlar la precedencia de los operadores y crear condiciones más complejas.
+En el campo {{< ui >}}Trigger when{{< /ui >}}, escriba la condición de activación deseada utilizando operadores booleanos, haciendo referencia a los monitores individuales por sus etiquetas en la forma `a`, `b`, `c`, etc. Utilice paréntesis para controlar la precedencia de los operadores y crear condiciones más complejas.
 
-Todas las siguientes condiciones de activación son válidas:
+Las siguientes son todas condiciones de activación válidas:
 
 ```text
 !(a && b)
@@ -69,137 +72,148 @@ a || b && !c
 (a || b) && (c || d)
 ```
 
-#### Condiciones de alerta avanzadas
+#### Condiciones de alerta avanzadas {#advanced-alert-conditions}
 
-##### Sin datos
+##### Sin datos {#no-data}
 
-`Do not notify` o `Notify` cuando el monitor compuesto está en un estado sin datos. Lo que elijas aquí no afecta a la configuración `Notify no data` de los monitores individuales, pero para que un monitor compuesto envíe alertas cuando no hay datos, tanto los monitores individuales como el monitor compuesto deben estar configurados en `Notify` cuando falten datos.
+Elija qué sucede cuando el monitor composite está en un estado sin datos:
 
-##### Otras opciones
+- {{< ui >}}Show last known status{{< /ui >}}: El monitor composite mantiene su último estado conocido.
+- {{< ui >}}Show NO DATA{{< /ui >}}: El estado del monitor composite se establece en `No Data`.
+- {{< ui >}}Show NO DATA and notify{{< /ui >}}: El estado del monitor composite se establece en `No Data` y se envía una notificación.
 
-Para obtener instrucciones detalladas sobre las opciones avanzadas de alerta (resolución automática, etc.), consulta la página [Configuración de monitores][2].
+Estas opciones solo se aplican cuando la condición de activación se evalúa como `No Data`. Para obtener más información, consulte la sección [Cálculo de condiciones de activación](#computing-trigger-conditions).
 
-### Notificaciones
+Para que un monitor composite detecte la falta de datos de un monitor individual, la [opción de falta de datos][5] del monitor individual debe establecerse en {{< ui >}}Show NO DATA{{< /ui >}} o {{< ui >}}Show NO DATA and notify{{< /ui >}}. Seleccione {{< ui >}}Show NO DATA{{< /ui >}} si no desea que el monitor individual envíe su propia notificación.
 
-Para obtener instrucciones sobre el uso de variables de plantilla a partir de los monitores que componen un monitor compuesto en tus notificaciones, consulta las [variables de monitores compuestos][4]. Para obtener instrucciones detalladas sobre la sección **Configurar notificaciones y automatizaciones**, consulta la página [Notificaciones][3].
+<div class="alert alert-info">Si el monitor individual utiliza la opción heredada <code>notify_no_data</code> en lugar de <code>on_missing_data</code>, establezca <code>notify_no_data</code> a <code>true</code>.</div>
 
-### API
+##### Otras opciones {#other-options}
 
-Cuando se utiliza la API, la consulta de un monitor compuesto se define en términos de sus sub-monitores utilizando los ID de monitores.
+Para obtener instrucciones detalladas sobre las opciones de alerta avanzadas (resolución automática, etc.), consulte la página de [Configuración de monitores][2].
 
-Por ejemplo, dos monitores no compuestos tienen las siguientes consultas y los siguientes ID:
+### Notifications {#notifications}
+
+Para obtener instrucciones sobre el uso de variables de plantilla de los monitores que componen un monitor composite en sus notificaciones, consulte [variables del monitor composite][4]. Para obtener instrucciones detalladas sobre la sección {{< ui >}}Configure notifications and automations{{< /ui >}}, consulte la página de [Notifications][3].
+
+### API {#api}
+
+Al usar la API, la consulta de un monitor composite se define en términos de sus submonitores mediante IDs de monitor.
+
+Por ejemplo, dos monitores no composite tienen las siguientes consultas e IDs:
 
 ```text
 "avg(last_1m):avg:system.mem.free{role:database} < 2147483648" # Monitor ID: 1234
 "avg(last_1m):avg:system.cpu.system{role:database} > 50" # Monitor ID: 5678
 ```
 
-Una consulta de un monitor compuesto que combina las monitores anteriores podría ser `"1234 && 5678"`, `"!1234 || 5678"`, etc.
+La consulta de un monitor composite que combina los monitores anteriores podría ser `"1234 && 5678"`, `"!1234 || 5678"`, etc.
 
-## Funcionamiento de los monitores compuestos
+## Cómo funcionan los monitores composite {#how-composite-monitors-work}
 
-Esta sección utiliza ejemplos para mostrar cómo se calculan las condiciones de activación y el número de alertas que puedes recibir en diferentes escenarios.
+Esta sección utiliza ejemplos para mostrar cómo se calculan las condiciones de activación y la cantidad de alertas que puede recibir en diferentes escenarios.
 
-### Cálculo de las condiciones de activación
+### Cálculo de condiciones de activación {#computing-trigger-conditions}
 
-Hay 4 estados diferentes que puede tener un monitor compuesto y 3 de ellos se consideran capaces de generar alertas:
+Existen 4 estados diferentes que puede tener un monitor composite y 3 de ellos se consideran dignos de alerta:
 
-| Estado    | Capaz de generar alertas         |Gravedad           |
+| Estado    | Digno de alerta         |Gravedad           |
 |-----------|----------------------|-------------------|
-| `Alert`   | Verdadero                 |4 (Más grave)    |
+| `Alert`   | Verdadero                 |4 (más grave)    |
 | `Warn`    | Verdadero                 |3                  |
 | `No Data` | Verdadero                 |2                  |
-| `Ok`      | Falso                |1 (Menos grave)   |
+| `Ok`      | Falso                |1 (menos grave)   |
 
-Los operadores booleanos utilizados (`&&`, `||`, `!`) operan sobre la capacidad del estado del monitor compuesto de generar alertas.
+Los operadores booleanos utilizados (`&&`, `||`, `!`) operan sobre la condición de alerta del estado del monitor composite.
 
-* Si `A && B` es capaz de generar alertas, el resultado es el estado **menos** grave entre A y B.
-* Si `A || B` es capaz de generar alertas, el resultado es el estado **más** grave entre A y B.
+* Si `A && B` requiere una alerta, el resultado es el estado **menos** grave entre A y B.
+* Si `A || B` requiere una alerta, el resultado es el estado **más** grave entre A y B.
 * Si `A` es `No Data`, `!A` es `No Data`
-* Si `A` es capaz de generar alertas, `!A` es. `OK`
-* Si `A` no es capaz de generar alertas, `!A` es. `Alert`
+* Si `A` requiere una alerta, `!A` es `OK`
+* Si `A` no requiere una alerta, `!A` es `Alert`
 
-Consideremos un monitor compuesto que utiliza dos monitores individuales: `A` y `B`. La siguiente tabla muestra el estado resultante del monitor compuesto dada la condición de activación (`&&` o `||`) y los diferentes estados de sus monitores individuales (la capacidad de alerta se indica con V o F):
+Considere un monitor composite que utiliza dos monitores individuales: `A` y `B`. La siguiente tabla muestra el estado resultante del monitor composite dada la condición de activación (`&&` o `||`), y los diferentes estados de sus monitores individuales (se indica con T o F si requieren una alerta):
 
-| Monitor A   | Monitor B   | Condición   | Notificar Sin datos   | Estado compuesto | ¿Alerta activada? |
+| Monitor A   | Monitor B   | Condición   | Notify No Data   | Estado del composite | ¿Alerta activada? |
 |-------------|-------------|-------------|------------------|------------------|------------------|
-| Alerta (V)   | Advertencia (V)    | `A && B`    |                  | Advertencia (V)         | {{< X >}}        |
-| Alerta (V)   | Advertencia (V)    | `A \|\| B`  |                  | Alerta (V)        | {{< X >}}        |
-| Alerta (V)   | Ok (F)      | `A && B`    |                  | Ok (F)           |                  |
-| Alerta (V)   | Ok (F)      | `A \|\| B`  |                  | Alerta (V)        | {{< X >}}        |
-| Advertencia (V)    | Ok (F)      | `A && B`    |                  | Ok (F)           |                  |
-| Advertencia (V)    | Ok (F)      | `A \|\| B`  |                  | Advertencia (V)         | {{< X >}}        |
-| Sin datos (V) | Advertencia (V)    | `A && B`    | Verdadero             | Sin datos (V)      | {{< X >}}        |
-| Sin datos (V) | Advertencia (V)    | `A \|\| B`  | Verdadero             | Advertencia (V)         | {{< X >}}        |
-| Sin datos (V) | Advertencia (V)    | `A && B`    | Falso            | Último conocido       |                  |
-| Sin datos (V) | Advertencia (V)    | `A \|\| B`  | Falso            | Advertencia (V)         | {{< X >}}        |
-| Sin datos (V) | Ok (F)      | `A && B`    | Falso            | Ok (F)           |                  |
-| Sin datos (V) | Ok (F)      | `A \|\| B`  | Falso            | Último conocido       |                  |
-| Sin datos (V) | Ok (F)      | `A && B`    | Verdadero             | Ok (F)           |                  |
-| Sin datos (V) | Ok (F)      | `A \|\| B`  | Verdadero             | Sin datos (V)      | {{< X >}}        |
-| Sin datos (V) | Sin datos (V) | `A && B`    | Verdadero             | Sin datos (V)      | {{< X >}}        |
-| Sin datos (V) | Sin datos (V) | `A \|\| B`  | Verdadero             | Sin datos (V)      | {{< X >}}        |
+| Alerta (T)   | Warn (T)    | `A && B`    |                  | Warn (T)         | {{< X >}}        |
+| Alerta (T)   | Warn (T)    | `A \|\| B`  |                  | Alerta (T)        | {{< X >}}        |
+| Alerta (T)   | Ok (F)      | `A && B`    |                  | OK (F)           |                  |
+| Alerta (T)   | Ok (F)      | `A \|\| B`  |                  | Alerta (T)        | {{< X >}}        |
+| Warn (T)    | Ok (F)      | `A && B`    |                  | OK (F)           |                  |
+| Warn (T)    | Ok (F)      | `A \|\| B`  |                  | Warn (T)         | {{< X >}}        |
+| No Data (T) | Warn (T)    | `A && B`    | True             | No Data (T)      | {{< X >}}        |
+| No Data (T) | Warn (T)    | `A \|\| B`  | True             | Warn (T)         | {{< X >}}        |
+| No Data (T) | Warn (T)    | `A && B`    | False            | Last known       |                  |
+| No Data (T) | Warn (T)    | `A \|\| B`  | False            | Warn (T)         | {{< X >}}        |
+| No Data (T) | OK (F)      | `A && B`    | False            | OK (F)           |                  |
+| No Data (T) | OK (F)      | `A \|\| B`  | False            | Last known       |                  |
+| No Data (T) | OK (F)      | `A && B`    | True             | OK (F)           |                  |
+| No Data (T) | OK (F)      | `A \|\| B`  | True             | No Data (T)      | {{< X >}}        |
+| No Data (T) | No Data (T) | `A && B`    | True             | No Data (T)      | {{< X >}}        |
+| No Data (T) | No Data (T) | `A \|\| B`  | True             | No Data (T)      | {{< X >}}        |
 
-**Nota**: Cuando el monitor compuesto tiene `notify_no_data` como falso y el resultado de la evaluación de los sub-monitores debería terminar en un estado `No Data` para el monitor compuesto, este utiliza el último estado conocido.
+**Nota**: Cuando el composite tiene `notify_no_data` establecido en false y el resultado de la evaluación de los submonitores debería dar lugar a un estado `No Data` para el composite, este utiliza en su lugar el último estado conocido.
 
-### Monitores compuestos y tiempos de inactividad
+### Composites y tiempos de inactividad {#composites-and-downtimes}
 
-Un monitor compuesto y sus monitores individuales son independientes entre sí.
+Un monitor composite y sus monitores individuales son independientes entre sí.
 
-#### Tiempos de inactividad en un monitor compuesto
+#### Tiempo de inactividad en un monitor composite {#downtime-on-a-composite-monitor}
 
-Considera un monitor compuesto `C` que consta de dos monitores individuales con la condición `A || B`. La creación de un tiempo de inactividad en el monitor compuesto suprimirá notificaciones sólo de `C`.
+Considere un monitor composite `C` que consta de dos monitores individuales con la condición `A || B`. Crear un tiempo de inactividad en el monitor composite suprimirá las notificaciones solo de `C`.
 
-Si el monitor `A` o el monitor `B` notifican a servicios o a equipos en sus respectivas configuraciones de monitor, el tiempo de inactividad del monitor compuesto `C` no silencia ninguna notificación generada por `A` o `B`. Para silenciar las notificaciones de `A` o `B`, configura un tiempo de inactividad en esos monitores.
+Si el monitor `A` o el monitor `B` notifican a servicios o equipos en sus respectivas configuraciones de monitor, el tiempo de inactividad en el composite `C` no silencia ninguna notificación causada por `A` o `B`. Para silenciar las notificaciones de `A` o `B`, establezca un tiempo de inactividad en esos monitores.
 
-#### Tiempo de inactividad en un monitor individual utilizado en un monitor compuesto
+#### Tiempo de inactividad en un monitor individual utilizado en un monitor composite {#downtime-on-an-individual-monitor-used-in-a-composite-monitor}
 
-La creación de un tiempo de inactividad en un monitor individual `A`, que se utiliza en un monitor compuesto, no silencia el monitor compuesto.
+Crear un tiempo de inactividad en un monitor individual `A`, que se utiliza dentro de un monitor composite, no silencia el monitor composite.
 
-Por ejemplo, un tiempo de inactividad silencia el monitor `A` , concretamente su grupo `env:staging`. Una vez que el grupo `env:staging` alcanza un estado capaz de generar alertas, la notificación procedente del monitor individual se suprime, mientras que el monitor compuesto envía una notificación de alerta.
+Por ejemplo, un tiempo de inactividad silencia el monitor `A`, específicamente su grupo `env:staging`. Una vez que el grupo `env:staging` alcanza un estado que merece una alerta, la notificación proveniente del monitor individual se suprime mientras el monitor composite envía una notificación de alerta.
 
-### Número de alertas
+### Cantidad de alertas {#number-of-alerts}
 
-El número de alertas que recibes depende del tipo de alerta del monitor individual.
-Si todos los monitores individuales tienen alertas simples, el monitor compuesto también tiene un tipo de alerta simple. El monitor compuesto activa una única notificación cuando todas las consultas para `A` y `B` son `true` al mismo tiempo.
+La cantidad de alertas que recibe depende del tipo de alerta del monitor individual.
+Si todos los monitores individuales son de alerta simple, el monitor composite también tiene un tipo de alerta simple. El monitor composite activa una única notificación cuando las consultas para `A` y `B` están todas `true` al mismo tiempo.
 
-Si un monitor individual tiene alertas múltiples, el monitor compuesto también las tendrá. El número de alertas que puede enviar a la vez depende de si el monitor compuesto utiliza uno o varios monitores.
+Si incluso un monitor individual es de alerta múltiple, entonces el monitor composite también es de alerta múltiple. _Cuántas_ alertas puede enviar a la vez depende de si el monitor composite utiliza uno o varios monitores de alerta múltiple.
 
 
-### Fuentes comunes de información
+### Fuentes de informes comunes {#common-reporting-sources}
 
-Las monitores compuestos que utilizan varias monitores con alertas múltiples sólo tienen en cuenta las *fuentes de información comunes* de los monitores individuales.
+Los monitores composite que utilizan muchos monitores de alerta múltiple solo consideran las *fuentes de informes comunes* de los monitores individuales.
 
 **Ejemplo de alerta múltiple**
 
-Considera un escenario en el que los monitores `A` y `B` tienen alertas múltiples y están agrupados por hosts.
+Considere un escenario donde el monitor `A` y el `B` son de alerta múltiple y están agrupados por servidor.
 
-* Los hosts de `host:web01` a `host:web05` informan al monitor `A`.
-* Los hosts de `host:web04` a `host:web09` informan al monitor `B`.
+* Los servidores desde `host:web01` hasta `host:web05` están informando para el monitor `A`.
+* Los servidores desde `host:web04` hasta `host:web09` están informando para el monitor `B`.
 
-El monitor compuesto sólo tiene en cuenta las fuentes comunes (`web04` y `web05`). Durante un ciclo de evaluación, se pueden recibir hasta dos alertas.
+El monitor composite _solo_ considera las fuentes comunes (`web04` y `web05`). Se pueden recibir hasta dos alertas en un ciclo de evaluación.
 
 **Valor de grupo común con diferentes nombres de grupo**
 
-Los monitores compuestos sólo tienen en cuenta los *valores* de etiquetas (`web04`) y no las *claves* de etiquetas (`host`).
-Si el ejemplo anterior incluyera un monitor con alertas múltiples, `C`, agrupado por `service`, con una única fuente de información, `service:web04`, el monitor compuesto consideraría que `web04` es la única fuente de información común entre `A`, `B` y `C`.
+Los monitores composite solo observan los *valores* de las etiquetas (`web04`), no las *claves* de las etiquetas (`host`).
+Si el ejemplo anterior incluyera un monitor de alerta múltiple `C` agrupado por `service` con una única fuente de informes, `service:web04`, entonces el monitor composite consideraría que `web04` es la única fuente de informes común entre `A`, `B` y `C`.
 
-**Monitores agrupados por dos o más dimensiones**
+**Agrupación de un monitor por dos o más dimensiones**
 
-En el caso de un monitor con alertas múltiples, dividido en dos o más etiquetas (tags), el grupo de monitores corresponde a toda la combinación de etiquetas.
-Por ejemplo, si el monitor `1` tiene alertas múltiples por cada `device,host` y el monitor `2` tiene alertas múltiples por cada `host`, un monitor compuesto puede combinar el monitor `1` y el monitor `2`.
+En el caso de un monitor de alerta múltiple dividido por dos o más etiquetas, un grupo del monitor corresponde a la combinación completa de etiquetas.
+Por ejemplo, si el monitor `1` es de alerta múltiple por `device,host` y el monitor `2` es de alerta múltiple por `host`, un monitor composite puede combinar el monitor `1` y el monitor `2`.
 
-{{< img src="monitors/monitor_types/composite/multi-alert-1.png" alt="Notificación de escritura" style="width:80%;">}}
+{{< img src="monitors/monitor_types/composite/multi-alert-1.png" alt="redacción de notificación" style="width:80%;">}}
 
-Sin embargo, considera el monitor `3` con alertas múltiples por cada `host,url`. El monitor `1` y el monitor `3` podrían no crear un resultado compuesto porque las agrupaciones son demasiado diferentes:
-{{< img src="monitors/monitor_types/composite/multi-alert-2.png" alt="Notificación de escritura" style="width:80%;">}}
+Sin embargo, considere el monitor `3`, de alerta múltiple por `host,url`. Es posible que el monitor `1` y el monitor `3` no creen un resultado composite porque las agrupaciones son demasiado diferentes:
+{{< img src="monitors/monitor_types/composite/multi-alert-2.png" alt="redacción de notificación" style="width:80%;">}}
 
 
-## Leer más
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: https://app.datadoghq.com/monitors#create/composite
+[1]: https://app.datadoghq.com/monitors/create/composite
 [2]: /es/monitors/configuration/#advanced-alert-conditions
 [3]: /es/monitors/notify/
 [4]: /es/monitors/notify/variables/?tab=is_alert#composite-monitor-variables
+[5]: /es/monitors/configuration/#no-data

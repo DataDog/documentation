@@ -14,6 +14,9 @@ further_reading:
 - link: /containers/cluster_agent/
   tag: 설명서
   text: Datadog Cluster Agent
+- link: https://www.datadoghq.com/blog/manage-kubernetes-observability-with-datadoginstrumentation/
+  tag: 블로그
+  text: DatadogInstrumentation으로 Kubernetes 관측 가능성 관리
 title: DatadogInstrumentation CRD로 Autodiscovery 구성
 ---
 ## 개요 {#overview}
@@ -29,6 +32,8 @@ title: DatadogInstrumentation CRD로 Autodiscovery 구성
 
 `DatadogInstrumentation` 리소스를 생성하거나 업데이트하면 [Datadog Cluster Agent][3]가 대상을 검증하고 리소스 상태를 보고하며 대상 워크로드에 Autodiscovery 구성을 적용합니다.
 
+`spec.config.apm`을 통해 APM 단일 단계 계측을 구성하려면 [Kubernetes의 단일 단계 APM 계측][8]을 참조하세요. APM을 위한 Operator 설정에는 Agent 및 Cluster Agent v7.85+와 Datadog Operator v1.31+가 필요합니다. APM 설정은 포드가 생성될 때 적용되므로 변경 사항을 적용하려면 기존 워크로드를 다시 시작해야 합니다. 아래의 설정 및 지원되는 대상은 체크와 로그를 설명합니다.
+
 ## 요구 사항 {#requirements}
 
 Datadog Agent 및 Cluster Agent를 **v7.82 이상**으로 업그레이드하고 다음 중 하나를 사용하여 `DatadogInstrumentation` CRD를 설치합니다.
@@ -37,7 +42,11 @@ Datadog Agent 및 Cluster Agent를 **v7.82 이상**으로 업그레이드하고 
 
 ## 설정 {#setup}
 
-`DatadogInstrumentation` 컨트롤러는 Cluster Agent에서 실행되며 기본적으로 비활성화되어 있습니다. Datadog Operator 또는 Helm에서 활성화하세요.
+Datadog Operator **v1.30+** 또는 Datadog Helm 차트 **v3.241.0+**을 사용하는 경우 `DatadogInstrumentation` 컨트롤러가 기본적으로 활성화되어 있으므로 별도로 활성화할 필요가 없습니다.
+
+{{% collapse-content title="레거시 설정(v1.30 이전의 Datadog Operator, v3.241.0 이전의 Helm 차트)" level="h5" expanded=false id="legacy-setup" %}}
+
+이전 버전에서는 `DatadogInstrumentation` 컨트롤러를 활성화합니다.
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
@@ -102,6 +111,8 @@ helm upgrade -f datadog-values.yaml <RELEASE_NAME> datadog/datadog
 {{% /tab %}}
 {{< /tabs >}}
 
+{{% /collapse-content %}}
+
 리소스를 생성하기 전에 `DatadogInstrumentation` CRD가 설치되어 있는지 확인하세요.
 
 ```shell
@@ -129,10 +140,13 @@ Autodiscovery용 `DatadogInstrumentation`(DDI)은 다음과 같은 세 부분으
 | Deployment | `apps/v1/deployments` | 7.82.0 | |
 | DaemonSet | `apps/v1/daemonsets` | 7.82.0 | |
 | StatefulSet | `apps/v1/statefulsets` | 7.82.0 | |
+| StrimziPodSet | `apps.strimzi.io/v1beta2/strimzipodsets` | 7.84.0 | |
 | CronJob | `batch/v1/cronjobs` | 7.82.0 | |
 | Job | `batch/v1/jobs` | 7.82.0 | |
 | Service | `core/v1/services` | 7.82.0 | 검사만 지원합니다. [대상 서비스 지정](#target-services)을 참조하세요. |
 | Rollout | `argoproj.io/v1alpha1/rollouts` | 7.83.0 | [Argo Rollouts][7]가 필요합니다. |
+| Workflow | `argoproj.io/v1alpha1/workflows` | 7.86.0 | 필요: [Argo Workflows](https://argo-workflows.readthedocs.io/en/latest/). |
+| CronWorkflow | `argoproj.io/v1alpha1/cronworkflows` | 7.86.0 | 필요: [Argo Workflows](https://argo-workflows.readthedocs.io/en/latest/). |
 
 이 예시에서는 이 [주석 기반 예시][2]를 미러링하여 `StatefulSet`라는 이름의 `redis`에 대한 [Redis 통합][4]을 구성합니다.
 
@@ -187,6 +201,12 @@ kubectl describe datadoginstrumentation <YOUR_CR_NAME> -n <YOUR_TARGETS_NAMESPAC
 
 `instances`
 : 선택 사항입니다. 인스턴스 설정을 검사합니다. 각 인스턴스는 `%%host%%`를 포함하여 [Autodiscovery 템플릿 변수][5]를 사용할 수 있습니다.
+
+`checkTagCardinality`
+: 선택 사항입니다. 이 체크에 대한 Agent의 체크 태그 카디널리티 설정을 재정의합니다. 허용되는 값은 `low`, `orchestrator` 또는 `high`입니다. 생략하면 검사에 Agent 설정이 상속됩니다. 이 필드는 DogStatsD 메트릭에 영향을 주지 않습니다.
+
+`ignoreAutodiscoveryTags`
+: 선택 사항입니다. Autodiscovery에서 추가한 컨테이너 및 포드 태그가 포함되지 않도록 `true`로 설정합니다. 기본값은 `false`입니다. 이 체크는 명시적으로 구성된 태그와 통합에서 내보낸 태그를 유지합니다.
 
 `logs`의 각 항목은 `tags`, `type`, `path` 등과 같이 Autodiscovery 로그 주석과 동일한 로그 수집 옵션을 허용합니다. 각 항목에는 포드 내의 컨테이너와 일치하는 `containerName`이 필요합니다.
 
@@ -278,3 +298,4 @@ Auto-discovery IDs:
 [5]: /ko/containers/guide/template_variables/
 [6]: /ko/containers/cluster_agent/endpointschecks/
 [7]: https://argoproj.github.io/rollouts/
+[8]: /ko/tracing/trace_collection/single-step-apm/kubernetes/?tab=datadoginstrumentationcrdv785#enable-apm-with-datadoginstrumentation

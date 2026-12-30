@@ -23,6 +23,9 @@ further_reading:
 
 Attach images and audio to LLM spans to troubleshoot voice agents and agents that process images. Inspect the images a model received and play its input and output audio directly in the trace view, alongside other span data. You don't need to reconstruct the interaction from logs or separate storage. For voice conversations, view each turn's transcript alongside its audio.
 
+{{< youtube id="P_rIkL5lVcs" title="Debug Voice AI Agents with Datadog Agent Observability" >}}
+<br/>
+
 {{< img src="llm_observability/instrumentation/image_example.png" alt="An LLM span in the Agent Observability trace view. The input USER message shows the prompt 'What is in this image?' with an inline photo of a black puppy, and the output ASSISTANT message describes it as a black Labrador Retriever puppy on a wooden surface." style="width:100%;" >}}
 
 Media belongs to individual messages within an LLM span. [Automatic instrumentation](#automatic-instrumentation) captures media from supported libraries. For other libraries, use [manual instrumentation](#manual-instrumentation) to attach media. For OpenTelemetry spans, see [OpenTelemetry instrumentation](#opentelemetry-instrumentation).

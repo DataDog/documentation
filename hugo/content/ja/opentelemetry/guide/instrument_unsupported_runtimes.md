@@ -3,35 +3,35 @@ further_reading:
 - link: /opentelemetry/compatibility/
   tag: ドキュメント
   text: Datadog と OpenTelemetry の互換性
-- link: /opentelemetry/setup/ddot_collector/custom_components
+- link: /opentelemetry/setup/agent/custom_components
   tag: ドキュメント
-  text: Agent のコレクターにコンポーネントを追加する
+  text: Agent の Collector にコンポーネントを追加する
 - link: /opentelemetry/instrument/
   tag: ドキュメント
   text: OpenTelemetry を使用してアプリケーションをインスツルメントする
-title: OpenTelemetry を使用してサポートされていないランタイムをインスツルメントする。
+title: OpenTelemetry を使用してサポートされていないランタイムをインスツルメントする
 ---
 ## 概要 {#overview}
 
-アプリケーションのランタイムが [Datadog SDK][1] でネイティブにサポートされていない場合は、OpenTelemetry SDK を使用して Datadog にテレメトリを送信できます。このアプローチでは、ネイティブランタイムのサポートを待たずにトレースとメトリクスを取得できます。
+アプリケーションのランタイムが [Datadog SDK][1] でネイティブにサポートされていない場合は、OpenTelemetry SDK を使用して Datadog にテレメトリーを送信できます。このアプローチにより、ネイティブランタイムのサポートを待たずに、トレースとメトリクスを取得できます。
 
-このガイドでは、例として [Bun][2] アプリケーションをインスツルメントする手順を説明します。Bun はほとんどの Node.js API と互換性があるため、[OpenTelemetry Node.js SDK][3] を使用して Bun アプリケーションをインスツルメントできます。OpenTelemetry SDK と互換性のある他のサポートされていないランタイムにも、同じパターンを適用できます。
+このガイドでは、例として[Bun][2]アプリケーションのインスツルメンテーションについて説明します。BunはほとんどのNode.js APIと互換性があるため、[OpenTelemetry Node.js SDK][3]を使用してBunアプリケーションをインスツルメントできます。OpenTelemetry SDKと互換性のある他のサポートされていないランタイムにも、同じパターンを適用できます。
 
 ## サポートレベル {#support-level}
 
 <div class="alert alert-info">
-このガイドは、<strong>Custom</strong> <a href="/opentelemetry/compatibility/#support-levels">サポートレベル</a>に該当します。Datadog はこのドキュメントを出発点として提供しますが、ランタイムの機能やその中での OpenTelemetry SDK の動作を直接サポートするものではありません。ランタイム固有の問題については、<a href="https://opentelemetry.io/community/">OpenTelemetry コミュニティ</a>またはランタイムのメンテナーにお問い合わせください。
+このガイドは <strong>カスタム</strong> <a href="/opentelemetry/compatibility/#support-levels">サポートレベル</a>に該当します。Datadog は、このドキュメントを出発点として提供していますが、ランタイムの機能や、そのランタイム内での OpenTelemetry SDK の動作を直接サポートするものではありません。ランタイム固有の問題については、<a href="https://opentelemetry.io/community/">OpenTelemetry コミュニティ</a>またはランタイムのメンテナーにお問い合わせください。
 </div>
 
 ## 前提条件 {#prerequisites}
 
-- Datadog にデータを送信するように構成された OpenTelemetry 互換バックエンド。DDOT Collector、OpenTelemetry Collector、または直接 OTLP インジェクトなどのセットアップオプションについては、[OpenTelemetry のデータを Datadog に送信する][4]を参照してください。
+- Datadog にデータを送信するように構成された、OpenTelemetry 互換のバックエンド。DDOT Collector、OpenTelemetry Collector、直接 OTLP で取り込む方法などのセットアップオプションについては、[OpenTelemetry データを Datadog に送信する][4]を参照してください。
 - [Bun][2] がインストールされていること (v1.0 以降)。
 - インスツルメントする Bun アプリケーション。
 
-## Bun アプリケーションのインスツルメント {#instrument-a-bun-application}
+## Bun アプリケーションをインスツルメントする {#instrument-a-bun-application}
 
-### OpenTelemetry パッケージのインストール {#install-opentelemetry-packages}
+### OpenTelemetry パッケージをインストールする {#install-opentelemetry-packages}
 
 プロジェクトのルートディレクトリから、必要な OpenTelemetry パッケージをインストールします。
 
@@ -46,11 +46,11 @@ bun add @opentelemetry/api \
   @opentelemetry/semantic-conventions
 ```
 
-### テレメトリ初期化モジュールの作成 {#create-a-telemetry-initialization-module}
+### テレメトリー初期化モジュールを作成する {#create-a-telemetry-initialization-module}
 
-Node.js では、OpenTelemetry は通常 `--require` フラグに基づいて読み込まれ、アプリケーションコードが実行される前にインスツルメンテーションをプリロードします。Bun のモジュール解決システムは動作が異なるため、代わりにプログラムで OpenTelemetry を初期化する必要があります。
+Node.js では、通常、OpenTelemetry は `--require` フラグによって読み込まれ、アプリケーションコードの実行前にインスツルメンテーションをプリロードします。Bun のモジュール解決システムは動作が異なるため、代わりに OpenTelemetry をプログラムで初期化する必要があります。
 
-OpenTelemetry Node.js SDK を構成する `tracing.ts` ファイルを作成します。
+OpenTelemetry Node.js SDK を設定する `tracing.ts` ファイルを作成します: 
 
 {{< code-block lang="typescript" filename="tracing.ts" >}}
 import { NodeSDK } from '@opentelemetry/sdk-node';
@@ -91,9 +91,9 @@ process.on('SIGTERM', () => {
 
 `<YOUR_SERVICE_NAME>` をアプリケーションのサービス名に置き換えます。
 
-### アプリケーションのエントリポイントでテレメトリを初期化する {#initialize-telemetry-at-your-application-entry-point}
+### アプリケーションのエントリポイントでテレメトリーを初期化する {#initialize-telemetry-at-your-application-entry-point}
 
-他のアプリケーションをインポートする**前**に、`tracing.ts` モジュールをインポートします。自動インスツルメンテーションのためにライブラリにパッチを適用するには、OpenTelemetry SDK を最初に初期化する必要があります。
+`tracing.ts` モジュールを、アプリケーション内の他のすべてのインポートよりも **前**にインポートします。自動インスツルメンテーションのためにライブラリにパッチを当てるには、OpenTelemetry SDK を最初に初期化する必要があります。
 
 {{< code-block lang="typescript" filename="index.ts" >}}
 import './tracing';
@@ -104,32 +104,32 @@ import { startApp } from './app';
 startApp();
 {{< /code-block >}}
 
-### 環境変数の構成 {#configure-environment-variables}
+### 環境変数を設定する {#configure-environment-variables}
 
-OTLP エクスポーターエンドポイントとサービス ID を構成するには、次の環境変数を設定します。
+OTLP エクスポーターのエンドポイントとサービスの識別情報を設定するために、以下の環境変数を設定します。
 
 ```shell
 export OTEL_EXPORTER_OTLP_ENDPOINT="http://localhost:4318"
 export OTEL_SERVICE_NAME="<YOUR_SERVICE_NAME>"
 ```
 
-`OTEL_EXPORTER_OTLP_ENDPOINT` の値は、セットアップによって異なります。
-- **ローカルコレクター** (DDOT または OpenTelemetry Collector): `http://localhost:4318` (デフォルトは HTTP) または `http://localhost:4317` (gRPC)
-- **リモートコレクター**: コレクターのアドレスとポートを使用します。
+`OTEL_EXPORTER_OTLP_ENDPOINT`の値は、お使いのセットアップによって異なります。
+- **ローカルコレクター** (DDOT または OpenTelemetry Collector): `http://localhost:4318` (デフォルトの HTTP) または `http://localhost:4317` (gRPC)
+- **リモートコレクター**: コレクターのアドレスとポートを使用します
 
-その他の構成オプションについては、[OpenTelemetry 環境変数の仕様][5] を参照してください。
+その他の設定オプションについては、[OpenTelemetry 環境変数仕様][5]を参照してください。
 
-### アプリケーションの実行 {#run-your-application}
+### アプリケーションを実行する {#run-your-application}
 
-Bun アプリケーションを開始します。
+Bun アプリケーションを起動します: 
 
 ```shell
 bun run index.ts
 ```
 
-### Bun ネイティブ API の手動インスツルメンテーションの追加 {#add-manual-instrumentation-for-bun-native-apis}
+### Bun ネイティブ API の手動インスツルメンテーションを追加する {#add-manual-instrumentation-for-bun-native-apis}
 
-`Bun.serve()`、`bun:sqlite`、およびネイティブファイル I/O API などの組み込み Bun API は、自動的にインスツルメントされません。これらの API からテレメトリをキャプチャするには、`@opentelemetry/api` パッケージを使用して手動でスパンを作成してください。
+`Bun.serve()`、`bun:sqlite`、ネイティブファイル I/O API などの組み込み Bun API は、自動的にインスツルメントされません。これらの API からテレメトリーを収集するには、`@opentelemetry/api` パッケージを使用して手動でスパンを作成します。
 
 次の例では、`Bun.serve()` ルートハンドラーをカスタムスパンでラップしています。
 
@@ -156,23 +156,23 @@ export function startServer() {
 }
 {{< /code-block >}}
 
-その他の手動インスツルメンテーションパターンについては、[OpenTelemetry JS インスツルメンテーションのドキュメント][7] を参照してください。
+その他の手動インスツルメンテーションのパターンについては、[OpenTelemetry JS インスツルメンテーションドキュメント][7]を参照してください。
 
-### Datadog でのトレースの確認 {#verify-traces-in-datadog}
+### Datadog でトレースを確認する {#verify-traces-in-datadog}
 
-アプリケーションでいくつかのリクエストが処理された後に、次のようにします。
+アプリケーションがいくつかのリクエストを処理した後: 
 
-1. Datadog の [[{{< ui >}}APM{{< /ui >}}] > [{{< ui >}}Traces{{< /ui >}}] (トレース)][6] に移動します。
+1. Datadog で [{{< ui >}}APM{{< /ui >}} > {{< ui >}}Traces{{< /ui >}}][6] に移動します。
 2. サービス名を検索します。
-3. 期待されるスパンとメタデータを含むトレースが表示されることを確認します。
+3. 期待されるスパンとメタデータを含むトレースが表示されていることを確認します。
 
 ## 制限事項 {#limitations}
 
-- **自動インスツルメンテーションの対応範囲**: OpenTelemetry Node.js 自動インスツルメンテーションライブラリは、Bun の Node.js 互換レイヤーに依存しています。一般的なライブラリ (HTTP クライアント、Express、データベースドライバーなど) は動作しますが、一部のインスツルメンテーションパッケージは期待どおりに機能しない場合があります。
-- **Bun ネイティブ API**: `Bun.serve()`、`bun:sqlite`、およびネイティブのファイル I/O API などの組み込み Bun API は、自動的にインスツルメントされません。例については、[Bun ネイティブ API の手動インスツルメンテーションの追加](#add-manual-instrumentation-for-bun-native-apis)を参照してください。
-- **ライブラリの互換性**: すべての Node.js インスツルメンテーションライブラリが Bun で動作することは保証されていません。特定の依存関係をテストし、エラーの原因となるインスツルメンテーションがある場合は、`getNodeAutoInstrumentations()` に構成オプションを渡してそのインスツルメンテーションを無効にしてください。`@opentelemetry/instrumentation-fs` パッケージは問題の原因となることが多く、上記の構成例では無効にされています。
+- **自動インスツルメンテーションの対象範囲**: OpenTelemetry Node.js の自動インスツルメンテーションライブラリは、Bun の Node.js 互換レイヤーに依存しています。一般的なライブラリ (HTTP クライアント、Express、データベースドライバー) の多くは動作しますが、一部のインスツルメンテーションパッケージは期待どおりに機能しない場合があります。
+- **Bun ネイティブ API**: `Bun.serve()`、`bun:sqlite`、ネイティブファイル I/O API などの組み込み Bun API は、自動的にインスツルメントされません。例については、[Bun ネイティブ API の手動インスツルメンテーションを追加する](#add-manual-instrumentation-for-bun-native-apis)を参照してください。
+- **ライブラリの互換性**: すべての Node.js インスツルメンテーションライブラリが Bun で動作するとは限りません。使用する依存関係をテストし、エラーの原因となるインスツルメンテーションは、`getNodeAutoInstrumentations()` に設定オプションを渡して無効にします。`@opentelemetry/instrumentation-fs` パッケージは問題の原因となることが多く、上記の設定例では無効になっています。
 
-## 参考資料 {#further-reading}
+## 関連資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

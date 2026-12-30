@@ -13,22 +13,22 @@ title: Actions Slack
 Les actions Slack sont disponibles dans tout espace de travail Slack où l'application Datadog est installée. Tapez `/dd` dans l'espace de travail pour ouvrir un tiroir d'actions répertoriant toutes les actions disponibles. Alternativement, tapez la commande complète directement.
 
 ## Incidents {#incidents}
-Utilisez les commandes suivantes pour la navigation dans les incidents. Toutes les commandes peuvent utiliser `/dd in` comme alias pour `/dd incident`. Pour plus de détails, consultez [Intégrez Slack à Datadog Incident Management][2].
+Vous pouvez déclarer un incident, déclarer un incident de test ou lister les incidents depuis n'importe quel canal. Pour gérer un incident spécifique, exécutez ses commandes dans le canal de l'incident. Utilisez `/dd inc` comme alias pour `/dd incident`. Pour en savoir plus sur les boutons du panneau d'actions et leur personnalisation, consultez [Intégrer Slack à Datadog Incident Management][2].
 
 | Commande | Description|
 | ------------------ | ---------- |
-| `/dd in` ou `/dd incident` | Déclarez un incident.|
-| `/dd in test` | Déclarez un incident de test.|
-| `/dd in update` ou `/dd in edit`| Mettez à jour le titre, l'état, la gravité et les attributs de l'incident.|
-| `/dd in responders`| Gérez l'équipe d'intervention de l'incident.|
-| `/dd in investigate` | Déclenchez Bits Investigation. |
-| `/dd in summary` | Générez le résumé de l'incident avec l'IA. Non disponible dans les régions Gov et Gov2.|
-| `/dd in notify` | Notifiez les @-handles concernant l'incident. |
-| `/dd in list` | Listez les incidents ouverts.|
-| `/dd in private`| Archivez le canal actuel, créez un canal privé et ajoutez tous les intervenants existants.|
-| `/dd in public` | Rendez l'incident et sa chronologie visibles par toute personne disposant des autorisations de lecture d'incident. |
+| `/dd inc` ou `/dd incident` | Déclarez un incident.|
+| `/dd inc test` | Déclarez un incident de test si les incidents de test sont activés pour le type d'incident. |
+| `/dd inc update` ou `/dd inc edit`| Mettez à jour le titre, l'état, la gravité et les attributs de l'incident.|
+| `/dd inc responders`| Ajoutez des intervenants et assignez des rôles d'intervention. |
+| `/dd inc investigate` | Déclenchez Bits Investigation. |
+| `/dd inc summary` | Générez un résumé de l'incident à l'aide de l'IA, que vous seul pouvez consulter. Cette commande n'est pas disponible sur US1-FED et US2-FED. |
+| `/dd inc notify` | Informez de l'incident les utilisateurs désignés par leur identifiant @. |
+| `/dd inc list` | Listez les incidents actifs et stables. |
+| `/dd inc private`| Archivez le canal actuel, créez un canal privé et ajoutez tous les intervenants existants. Les incidents privés doivent être activés. |
+| `/dd inc public` | Rendez l'incident et sa chronologie visibles pour toute personne disposant des autorisations de lecture des incidents. |
 | `/dd followup` | Créez un nouveau suivi.|
-| `/dd followup list`  | Listez les suivis d'incident.|
+| `/dd followup list`  | Affichez et gérez les suivis d'incident existants. |
 | `/dd task` | Créez une tâche d'incident.|
 | `/dd task list` | Listez les tâches d'incident.|
 | `/dd shortcuts` | Affichez les actions d'incident.|
@@ -90,7 +90,7 @@ Utilisez les commandes suivantes pour la [gestion de compte][7].
 
 
 [1]: /fr/integrations/slack/?tab=datadogforslack
-[2]: /fr/incident_response/incident_management/setup_and_configuration/integrations/slack/#slack-commands
+[2]: /fr/incident_response/incident_management/setup_and_configuration/integrations/slack/#action-tray-buttons
 [3]: /fr/incident_response/on-call/pages/#through-slack
 [4]: /fr/monitors/notify/#notification-recipients
 [5]: /fr/dashboards/

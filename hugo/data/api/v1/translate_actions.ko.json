@@ -4,49 +4,49 @@
     "summary": "IP 범위 나열하기"
   },
   "ListAPIKeys": {
-    "description": "계정에서 사용할 수 있는 API 키 전체 목록을 가져옵니다.\n\n**참고**: 이 엔드포인트는 정부 기관용 사이트(US1-FED 및 US2-FED)에서는 비활성화되어 있습니다. 대신 [V2 키 관리](https://docs.datadoghq.com/api/latest/key-management/) 엔드포인트를 사용하세요.",
+    "description": "이 엔드포인트는 지원이 중단되었습니다. 대신 [모든 API 키 가져오기](https://docs.datadoghq.com/api/latest/key-management/#get-all-api-keys) (`GET /api/v2/api_keys`)를 사용하세요.\n\n계정에서 사용할 수 있는 API 키 전체 목록을 가져옵니다.\n\n**참고**: 이 엔드포인트는 정부 기관용 사이트(US1-FED 및 US2-FED)에서는 비활성화되어 있습니다. 대신 [V2 키 관리](https://docs.datadoghq.com/api/latest/key-management/) 엔드포인트를 사용하세요.",
     "summary": "모든 API 키 가져오기"
   },
   "CreateAPIKey": {
-    "description": "지정된 이름으로 API 키를 생성합니다.\n\n**참고**: 이 엔드포인트는 정부 기관용 사이트(US1-FED 및 US2-FED)에서는 비활성화되어 있습니다. 대신 [V2 키 관리](https://docs.datadoghq.com/api/latest/key-management/) 엔드포인트를 사용하세요.",
+    "description": "이 엔드포인트는 지원이 중단되었습니다. 대신 [API 키 생성](https://docs.datadoghq.com/api/latest/key-management/#create-an-api-key) (`POST /api/v2/api_keys`)를 사용하세요.\n\n지정된 이름으로 API 키를 생성합니다.\n\n**참고**: 이 엔드포인트는 정부 기관용 사이트(US1-FED 및 US2-FED)에서는 비활성화되어 있습니다. 대신 [V2 키 관리](https://docs.datadoghq.com/api/latest/key-management/) 엔드포인트를 사용하세요.",
     "summary": "API 키 생성하기",
     "request_description": "",
     "request_schema_description": "Datadog API 키입니다."
   },
   "DeleteAPIKey": {
-    "description": "지정된 API 키를 삭제합니다.\n\n**참고**: 이 엔드포인트는 정부 기관용 사이트(US1-FED 및 US2-FED)에서는 비활성화되어 있습니다. 대신 [V2 키 관리](https://docs.datadoghq.com/api/latest/key-management/) 엔드포인트를 사용하세요.",
+    "description": "이 엔드포인트는 지원이 중단되었습니다. 대신 [API 키 삭제](https://docs.datadoghq.com/api/latest/key-management/#delete-an-api-key) (`DELETE /api/v2/api_keys/{api_key_id}`)를 사용하세요.\n\n지정된 API 키를 삭제합니다.\n\n**참고**: 이 엔드포인트는 정부 기관용 사이트(US1-FED 및 US2-FED)에서는 비활성화되어 있습니다. 대신 [V2 키 관리](https://docs.datadoghq.com/api/latest/key-management/) 엔드포인트를 사용하세요.",
     "summary": "API 키 삭제하기"
   },
   "GetAPIKey": {
-    "description": "지정된 API 키를 가져옵니다.\n\n**참고**: 이 엔드포인트는 정부 기관용 사이트(US1-FED 및 US2-FED)에서는 비활성화되어 있습니다. 대신 [V2 키 관리](https://docs.datadoghq.com/api/latest/key-management/) 엔드포인트를 사용하세요.",
+    "description": "이 엔드포인트는 지원이 중단되었습니다. 대신 [API 키 가져오기](https://docs.datadoghq.com/api/latest/key-management/#get-api-key) (`GET /api/v2/api_keys/{api_key_id}`)를 사용하세요.\n\n지정된 API 키를 가져옵니다.\n\n**참고**: 이 엔드포인트는 정부 기관용 사이트(US1-FED 및 US2-FED)에서는 비활성화되어 있습니다. 대신 [V2 키 관리](https://docs.datadoghq.com/api/latest/key-management/) 엔드포인트를 사용하세요.",
     "summary": "API 키 가져오기"
   },
   "UpdateAPIKey": {
-    "description": "API 키 이름을 편집합니다.\n\n**참고**: 이 엔드포인트는 정부 기관용 사이트(US1-FED 및 US2-FED)에서는 비활성화되어 있습니다. 대신 [V2 키 관리](https://docs.datadoghq.com/api/latest/key-management/) 엔드포인트를 사용하세요.",
+    "description": "이 엔드포인트는 지원이 중단되었습니다. 대신 [API 키 편집](https://docs.datadoghq.com/api/latest/key-management/#edit-an-api-key) (`PATCH /api/v2/api_keys/{api_key_id}`)를 사용하세요.\n\nAPI 키 이름을 편집합니다.\n\n**참고**: 이 엔드포인트는 정부 기관용 사이트(US1-FED 및 US2-FED)에서는 비활성화되어 있습니다. 대신 [V2 키 관리](https://docs.datadoghq.com/api/latest/key-management/) 엔드포인트를 사용하세요.",
     "summary": "API 키 편집하기",
     "request_description": "",
     "request_schema_description": "Datadog API 키입니다."
   },
   "ListApplicationKeys": {
-    "description": "Datadog 계정에서 사용할 수 있는 애플리케이션 키 전체 목록을 가져옵니다.\n이 엔드포인트는 [일회성 읽기 모드](https://docs.datadoghq.com/account_management/api-app-keys/#one-time-read-mode)가 적용된 조직에서는 비활성화됩니다.\n\n**참고**: 이 엔드포인트는 정부 기관용 사이트(US1-FED 및 US2-FED)에서는 비활성화되어 있습니다. 대신 [V2 키 관리](https://docs.datadoghq.com/api/latest/key-management/) 엔드포인트를 사용하세요.",
+    "description": "이 엔드포인트는 지원이 중단되었습니다. 본인의 애플리케이션 키를 나열하려면\n[현재 사용자가 소유한 모든 애플리케이션 키 가져오기](https://docs.datadoghq.com/api/latest/key-management/#get-all-application-keys-owned-by-current-user)\n(`GET /api/v2/current_user/application_keys`)를 사용해야 하며, `user_app_keys` 권한이 필요합니다.\n조직 전체의 애플리케이션 키를 나열하려면\n[모든 애플리케이션 키 가져오기](https://docs.datadoghq.com/api/latest/key-management/#get-all-application-keys)\n(`GET /api/v2/application_keys`)를 사용해야 하며, `org_app_keys_read` 권한이 필요합니다.\n\nDatadog 계정에서 사용할 수 있는 애플리케이션 키 전체 목록을 가져옵니다.\n이 엔드포인트는 [일회성 읽기 모드](https://docs.datadoghq.com/account_management/api-app-keys/#one-time-read-mode)가 적용된 조직에서는 비활성화됩니다.\n\n**참고**: 이 엔드포인트는 정부 기관용 사이트(US1-FED 및 US2-FED)에서는 비활성화되어 있습니다. 대신 [V2 키 관리](https://docs.datadoghq.com/api/latest/key-management/) 엔드포인트를 사용하세요.",
     "summary": "모든 애플리케이션 키 가져오기"
   },
   "CreateApplicationKey": {
-    "description": "지정된 이름으로 애플리케이션 키를 생성합니다.\n이 엔드포인트는 [일회성 읽기 모드](https://docs.datadoghq.com/account_management/api-app-keys/#one-time-read-mode)가 적용된 조직에서는 비활성화됩니다.\n\n**참고**: 이 엔드포인트는 정부 기관용 사이트(US1-FED 및 US2-FED)에서는 비활성화되어 있습니다. 대신 [V2 키 관리](https://docs.datadoghq.com/api/latest/key-management/) 엔드포인트를 사용하세요.",
+    "description": "이 엔드포인트는 지원이 중단되었습니다. 대신 [현재 사용자를 위한 애플리케이션 키 생성](https://docs.datadoghq.com/api/latest/key-management/#create-an-application-key-for-current-user) (`POST /api/v2/current_user/application_keys`)를 사용하세요.\n\n지정된 이름으로 애플리케이션 키를 생성합니다.\n이 엔드포인트는 [일회성 읽기 모드](https://docs.datadoghq.com/account_management/api-app-keys/#one-time-read-mode)가 적용된 조직에서는 비활성화됩니다.\n\n**참고**: 이 엔드포인트는 정부 기관용 사이트(US1-FED 및 US2-FED)에서는 비활성화되어 있습니다. 대신 [V2 키 관리](https://docs.datadoghq.com/api/latest/key-management/) 엔드포인트를 사용하세요.",
     "summary": "애플리케이션 키 생성하기",
     "request_description": "",
     "request_schema_description": "관련 메타데이터가 포함된 애플리케이션 키입니다."
   },
   "DeleteApplicationKey": {
-    "description": "지정된 애플리케이션 키를 삭제합니다.\n이 엔드포인트는 [일회성 읽기 모드](https://docs.datadoghq.com/account_management/api-app-keys/#one-time-read-mode)가 적용된 조직에서는 비활성화됩니다.\n\n**참고**: 이 엔드포인트는 정부 기관용 사이트(US1-FED 및 US2-FED)에서는 비활성화되어 있습니다. 대신 [V2 키 관리](https://docs.datadoghq.com/api/latest/key-management/) 엔드포인트를 사용하세요.",
+    "description": "이 엔드포인트는 지원이 중단되었습니다. 본인의 애플리케이션 키를 삭제하려면\n[현재 사용자가 소유한 애플리케이션 키 삭제](https://docs.datadoghq.com/api/latest/key-management/#delete-an-application-key-owned-by-current-user)\n(`DELETE /api/v2/current_user/application_keys/{app_key_id}`)를 사용해야 하며, `user_app_keys` 권한이 필요합니다.\n조직의 애플리케이션 키를 삭제하려면\n[애플리케이션 키 삭제](https://docs.datadoghq.com/api/latest/key-management/#delete-an-application-key)\n(`DELETE /api/v2/application_keys/{app_key_id}`)를 사용해야 하며, `org_app_keys_write` 권한이 필요합니다.\n\n지정된 애플리케이션 키를 삭제합니다.\n이 엔드포인트는 [일회성 읽기 모드](https://docs.datadoghq.com/account_management/api-app-keys/#one-time-read-mode)가 적용된 조직에서는 비활성화됩니다.\n\n**참고**: 이 엔드포인트는 정부 기관용 사이트(US1-FED 및 US2-FED)에서는 비활성화되어 있습니다. 대신 [V2 키 관리](https://docs.datadoghq.com/api/latest/key-management/) 엔드포인트를 사용하세요.",
     "summary": "애플리케이션 키 삭제하기"
   },
   "GetApplicationKey": {
-    "description": "지정된 애플리케이션 키를 가져옵니다.\n이 엔드포인트는 [일회성 읽기 모드](https://docs.datadoghq.com/account_management/api-app-keys/#one-time-read-mode)가 적용된 조직에서는 비활성화됩니다.\n\n**참고**: 이 엔드포인트는 정부 기관용 사이트(US1-FED 및 US2-FED)에서는 비활성화되어 있습니다. 대신 [V2 키 관리](https://docs.datadoghq.com/api/latest/key-management/) 엔드포인트를 사용하세요.",
+    "description": "이 엔드포인트는 지원이 중단되었습니다. 본인의 애플리케이션 키를 가져오려면\n[현재 사용자가 소유한 애플리케이션 키 하나 가져오기](https://docs.datadoghq.com/api/latest/key-management/#get-one-application-key-owned-by-current-user)\n(`GET /api/v2/current_user/application_keys/{app_key_id}`)를 사용해야 하며, `user_app_keys` 권한이 필요합니다.\n조직의 애플리케이션 키를 가져오려면\n[애플리케이션 키 가져오기](https://docs.datadoghq.com/api/latest/key-management/#get-an-application-key)\n(`GET /api/v2/application_keys/{app_key_id}`)를 사용해야 하며, `org_app_keys_read` 권한이 필요합니다.\n\n지정된 애플리케이션 키를 가져옵니다.\n이 엔드포인트는 [일회성 읽기 모드](https://docs.datadoghq.com/account_management/api-app-keys/#one-time-read-mode)가 적용된 조직에서는 비활성화됩니다.\n\n**참고**: 이 엔드포인트는 정부 기관용 사이트(US1-FED 및 US2-FED)에서는 비활성화되어 있습니다. 대신 [V2 키 관리](https://docs.datadoghq.com/api/latest/key-management/) 엔드포인트를 사용하세요.",
     "summary": "애플리케이션 키 가져오기"
   },
   "UpdateApplicationKey": {
-    "description": "애플리케이션 키 이름을 편집합니다.\n이 엔드포인트는 [일회성 읽기 모드](https://docs.datadoghq.com/account_management/api-app-keys/#one-time-read-mode)가 적용된 조직에서는 비활성화됩니다.\n\n**참고**: 이 엔드포인트는 정부 기관용 사이트(US1-FED 및 US2-FED)에서는 비활성화되어 있습니다. 대신 [V2 키 관리](https://docs.datadoghq.com/api/latest/key-management/) 엔드포인트를 사용하세요.",
+    "description": "이 엔드포인트는 지원이 중단되었습니다. 본인의 애플리케이션 키를 편집하려면\n[현재 사용자가 소유한 애플리케이션 키 편집](https://docs.datadoghq.com/api/latest/key-management/#edit-an-application-key-owned-by-current-user)\n(`PATCH /api/v2/current_user/application_keys/{app_key_id}`)를 사용해야 하며, `user_app_keys` 권한이 필요합니다.\n조직의 애플리케이션 키를 편집하려면\n[애플리케이션 키 편집](https://docs.datadoghq.com/api/latest/key-management/#edit-an-application-key)\n(`PATCH /api/v2/application_keys/{app_key_id}`)를 사용해야 하며, `org_app_keys_write` 권한이 필요합니다.\n\n애플리케이션 키 이름을 편집합니다.\n이 엔드포인트는 [일회성 읽기 모드](https://docs.datadoghq.com/account_management/api-app-keys/#one-time-read-mode)가 적용된 조직에서는 비활성화됩니다.\n\n**참고**: 이 엔드포인트는 정부 기관용 사이트(US1-FED 및 US2-FED)에서는 비활성화되어 있습니다. 대신 [V2 키 관리](https://docs.datadoghq.com/api/latest/key-management/) 엔드포인트를 사용하세요.",
     "summary": "애플리케이션 키 편집하기",
     "request_description": "",
     "request_schema_description": "관련 메타데이터가 포함된 애플리케이션 키입니다."
@@ -56,14 +56,6 @@
     "summary": "서비스 검사 제출하기",
     "request_description": "서비스 검사 요청 본문입니다.",
     "request_schema_description": "서비스 검사입니다."
-  },
-  "GetDailyCustomReports": {
-    "description": "일일 커스텀 보고서를 가져옵니다.\n**참고:** 이 엔드포인트는 2022년 12월 1일에 완전히 지원 중단됩니다.\n관련 마이그레이션 가이드는 [Usage Attribution API v1에서 v2로 마이그레이션](https://docs.datadoghq.com/account_management/guide/usage-attribution-migration/)을 참조하세요.",
-    "summary": "사용 가능한 일일 커스텀 보고서 목록 가져오기"
-  },
-  "GetSpecifiedDailyCustomReports": {
-    "description": "지정된 일일 커스텀 보고서를 가져옵니다.\n**참고:** 이 엔드포인트는 2022년 12월 1일에 완전히 지원 중단됩니다.\n관련 마이그레이션 가이드는 [Usage Attribution API v1에서 v2로 마이그레이션](https://docs.datadoghq.com/account_management/guide/usage-attribution-migration/)을 참조하세요.",
-    "summary": "지정된 일일 커스텀 보고서 가져오기"
   },
   "DeleteDashboards": {
     "description": "지정된 ID를 사용하여 대시보드를 삭제합니다. 실패가 발생하면 대시보드가 삭제되지 않습니다(부분 성공은 허용되지 않음).",
@@ -172,8 +164,8 @@
     "summary": "모든 가동 중지 가져오기"
   },
   "CreateDowntime": {
-    "description": "가동 중지를 예약하세요. **참고:** 이 엔드포인트는 지원이 중단되었습니다. v2 엔드포인트를 사용하세요.",
-    "summary": "가동 중지 예약하기",
+    "description": "가동 중지를 예약합니다. **참고:** 이 엔드포인트는 지원이 중단되었습니다. v2 엔드포인트를 사용하세요.",
+    "summary": "가동 중지 예약",
     "request_description": "가동 중지 예약 요청 본문입니다.",
     "request_schema_description": "가동 중지 예약을 사용하면 전역적으로 범위를 알림에서 제외하여\n모니터링 경보를 더 효과적으로 제어할 수 있습니다.\n시작 및 종료 시간을 예약할 수 있는 가동 중지 설정은\n지정된 Datadog 태그와 관련된 모든 경보를 차단합니다."
   },
@@ -185,7 +177,7 @@
   },
   "CancelDowntime": {
     "description": "가동 중지를 취소합니다. **참고:** 이 엔드포인트는 지원이 중단되었습니다. v2 엔드포인트를 사용하세요.",
-    "summary": "가동 중지 취소하기"
+    "summary": "가동 중지 취소"
   },
   "GetDowntime": {
     "description": "`downtime_id`로 가동 중지 세부 정보를 가져옵니다. **참고:** 이 엔드포인트는 지원이 중단되었습니다. v2 엔드포인트를 사용하세요.",
@@ -193,7 +185,7 @@
   },
   "UpdateDowntime": {
     "description": "`downtime_id`로 단일 가동 중지를 업데이트합니다. **참고:** 이 엔드포인트는 지원이 중단되었습니다. v2 엔드포인트를 사용하세요.",
-    "summary": "가동 중지 업데이트하기",
+    "summary": "가동 중지 업데이트",
     "request_description": "가동 중지 요청 본문을 업데이트합니다.",
     "request_schema_description": "가동 중지 예약을 사용하면 전역적으로 범위를 알림에서 제외하여\n모니터링 경보를 더 효과적으로 제어할 수 있습니다.\n시작 및 종료 시간을 예약할 수 있는 가동 중지 설정은\n지정된 Datadog 태그와 관련된 모든 경보를 차단합니다."
   },
@@ -202,8 +194,8 @@
     "summary": "이벤트 목록 확인"
   },
   "CreateEvent": {
-    "description": "이 엔드포인트를 사용하면 스트림에 이벤트를 게시할 수 있습니다.\n태그를 지정하고, 우선순위를 설정한 후 다른 이벤트와 함께 집계하세요.",
-    "summary": "이벤트 게시하기",
+    "description": "이 엔드포인트는 사용 중단되었으며 이전에 사용했던 조직에서만 사용할 수 있습니다. 대신 V2 엔드포인트를 사용하세요.\n\n이 엔드포인트를 사용하면 스트림에 이벤트를 게시할 수 있습니다.\n태그를 지정하고, 우선순위를 설정한 후 다른 이벤트와 함께 집계하세요.",
+    "summary": "이벤트 게시",
     "request_description": "이벤트 요청 객체",
     "request_schema_description": "이벤트를 나타내는 객체입니다."
   },
@@ -321,13 +313,13 @@
   },
   "DeleteAWSLambdaARN": {
     "description": "**이 엔드포인트는 지원이 중단되었습니다.** 특정 AWS 계정과 연결된 특정 Lambda ARN을 제거하여 Datadog-AWS 로그 구성을 삭제합니다.",
-    "summary": "AWS 로그 통합 삭제하기",
+    "summary": "AWS Logs 통합 삭제하기",
     "request_description": "AWS Lambda ARN 요청 본문을 삭제합니다.",
     "request_schema_description": "AWS 계정 ID 및 Lambda ARN입니다."
   },
   "ListAWSLogsIntegrations": {
-    "description": "Datadog 계정에 구성된 모든 Datadog-AWS 로그 통합을 나열합니다.",
-    "summary": "모든 AWS 로그 통합 나열하기"
+    "description": "Datadog 계정에 구성된 모든 Datadog-AWS Logs 통합을 나열합니다.",
+    "summary": "모든 AWS Logs 통합 나열하기"
   },
   "CreateAWSLambdaARN": {
     "description": "**이 엔드포인트는 지원이 중단되었습니다.** 로그 수집을 활성화하기 위해 Datadog-AWS 로그 수집을 위해 생성된 Lambda의 Lambda ARN을 AWS 계정 ID에 연결합니다.",
@@ -347,7 +339,7 @@
   },
   "EnableAWSLogServices": {
     "description": "서비스 목록에 대해 자동 로그 수집을 활성화합니다. 구성을 저장하려면 `CreateAWSLambdaARN`을 실행한 후 이 작업을 실행해야 합니다.",
-    "summary": "AWS 로그 통합 활성화하기",
+    "summary": "AWS Logs 통합 활성화하기",
     "request_description": "AWS Log Services 요청 본문을 활성화합니다.",
     "request_schema_description": "Datadog에서 자동 로그 수집을 제공하는 현재 AWS 서비스 목록입니다."
   },
@@ -442,7 +434,7 @@
     "request_schema_description": "새로운 Datadog-Slack 통합입니다."
   },
   "UpdateSlackIntegration": {
-    "description": "**지원 중단됨**: 이 엔드포인트는 지원이 중단되었습니다.\n\n이 메서드는 Datadog 조직에 전송된 새 구성으로 현재 구성을 **대체**하여\n통합 구성을 **완전히 재작성**합니다.\nSlack 웹훅 URL을 포함한 모든 필드가 유효한지 확인하세요.\n유효하지 않은 URL은 Slack 알림을 중단시킬 수 있기 때문입니다.",
+    "description": "**지원 중단됨**: 이 엔드포인트는 지원이 중단되었습니다.\n\n이 메서드는 Datadog 조직에 전송된 새 구성으로 현재 구성을 **대체**하여\n파이프라인 구성이 업데이트됩니다.\nSlack 웹훅 URL을 포함한 모든 필드가 유효한지 확인하세요.\n유효하지 않은 URL은 Slack 알림을 중단시킬 수 있기 때문입니다.",
     "summary": "Slack 통합에 채널 추가하기",
     "request_description": "기존 Datadog-Slack 통합 요청 본문을 업데이트합니다.",
     "request_schema_description": "Slack 채널의 구성입니다."
@@ -512,7 +504,7 @@
     "request_schema_description": "Webhooks 통합 객체의 업데이트 요청입니다.\n\n*모든 속성은 선택 사항입니다.*"
   },
   "ListLogs": {
-    "description": "목록 엔드포인트는 로그 검색 쿼리와 일치하는 로그를 반환합니다.\n[결과는 페이지별로 표시됩니다][1].\n\n**조직의 로그 보관을 고려 중이라면\n로그 목록 API 대신 Datadog 보관 기능을 사용해 보세요.\n[Datadog 로그 아카이브 설명서][2]를 참조하시기 바랍니다.**\n\n**참고**: 이 엔드포인트는 기본적으로 로그 고객을 대상으로 활성화되어 있습니다. 비활성화하려면 [Datadog 지원팀](https://docs.datadoghq.com/help/)에 문의하세요.\n\n[1]: /logs/guide/collect-multiple-logs-with-pagination\n[2]: https://docs.datadoghq.com/logs/archives",
+    "description": "목록 엔드포인트는 로그 검색 쿼리와 일치하는 로그를 반환합니다.\n[결과는 페이지별로 표시됩니다][1].\n\n**조직의 로그 보관을 고려 중이라면\n로그 목록 API 대신 Datadog 보관 기능을 사용해 보세요.\n[Datadog Logs 아카이브 설명서][2]를 참조하시기 바랍니다.**\n\n**참고**: 이 엔드포인트는 기본적으로 로그 고객을 대상으로 활성화되어 있습니다. 비활성화하려면 [Datadog 지원팀](https://docs.datadoghq.com/help/)에 문의하세요.\n\n[1]: /logs/guide/collect-multiple-logs-with-pagination\n[2]: https://docs.datadoghq.com/logs/archives",
     "summary": "로그 검색하기",
     "request_description": "로그 필터",
     "request_schema_description": "조직에서 로그 목록을 가져오기 위한 요청과 함께 전송할 객체입니다."
@@ -546,7 +538,7 @@
     "summary": "인덱스 가져오기"
   },
   "UpdateLogsIndex": {
-    "description": "이름으로 식별되는 인덱스를 업데이트합니다.\n요청이 성공하면 요청 본문에 전달된 인덱스 객체를 반환합니다.\n\n`PUT` 메서드를 사용하면 현재 구성을 Datadog 조직에 전송된 새 구성으로 **대체**하여\n인덱스의 구성을 업데이트합니다.",
+    "description": "이름으로 식별되는 인덱스를 업데이트합니다.\n요청이 성공하면 요청 본문에 전달된 인덱스 객체를 반환합니다.\n\n`PUT` 메서드를 사용하면 현재 구성을 Datadog 조직에 전송된 새 구성으로 **대체**하여\n파이프라인 구성이 업데이트됩니다.",
     "summary": "인덱스 업데이트하기",
     "request_description": "새로운 `LogsIndexUpdateRequest`를 포함한 객체입니다.",
     "request_schema_description": "Datadog 로그 인덱스를 업데이트하기 위한 객체입니다."
@@ -580,7 +572,7 @@
     "summary": "파이프라인 가져오기"
   },
   "UpdateLogsPipeline": {
-    "description": "지정된 파이프라인 구성을 업데이트하여 프로세서나 해당 순서를 변경합니다.\n\n**참고**: 이 메서드를 사용하면 현재 구성을 Datadog 조직에 전송된 새 구성으로 **대체**하여\n파이프라인 구성을 업데이트합니다.",
+    "description": "지정된 파이프라인 구성을 업데이트하여 프로세서나 해당 순서를 변경합니다.\n\n**참고**: 이 메서드를 사용하면 현재 구성을 Datadog 조직에 전송된 새 구성으로 **대체**하여\n파이프라인 구성이 업데이트됩니다.",
     "summary": "파이프라인 업데이트하기",
     "request_description": "파이프라인의 새로운 정의입니다.",
     "request_schema_description": "파이프라인과 프로세서는 수신 로그에서 작동하며,\n더 쉽게 쿼리할 수 있도록 로그를 구문 분석하고 구조화된 속성으로 변환합니다.\n\n**참고**: 이 엔드포인트는 관리자 사용자만 사용할 수 있습니다.\n관리자가 생성한 애플리케이션 키를 사용해야 합니다."
@@ -604,7 +596,7 @@
     "summary": "모든 모니터 가져오기"
   },
   "CreateMonitor": {
-    "description": "지정된 옵션을 사용하여 모니터를 생성합니다.\n\n#### 모니터 유형\n\n다음 중에서 선택한 모니터 유형입니다.\n\n- anomaly: `query alert`\n- APM: `query alert` 또는 `trace-analytics alert`\n- composite: `composite`\n- custom: `service check`\n- forecast: `query alert`\n- host: `service check`\n- integration: `query alert` 또는 `service check`\n- live process: `process alert`\n- logs: `log alert`\n- metric: `query alert`\n- network: `service check`\n- outlier: `query alert`\n- process: `service check`\n- rum: `rum alert`\n- SLO: `slo alert`\n- watchdog: `event-v2 alert`\n- event-v2: `event-v2 alert`\n- audit: `audit alert`\n- error-tracking: `error-tracking alert`\n- database-monitoring: `database-monitoring alert`\n- network-performance: `network-performance alert`\n- cloud cost: `cost alert`\n- network-path: `network-path alert`\n\n**참고**:\n- Synthetic 모니터는 Synthetics API를 통해 생성됩니다. 자세한 내용은 [Synthetics API](https://docs.datadoghq.com/api/latest/synthetics/) 설명서를 참조하세요.\n- 로그 모니터에는 범위가 지정되지 않은 App Key가 필요합니다.\n\n#### 쿼리 유형\n\n##### 메트릭 경보 쿼리\n\n예: `time_aggr(time_window):space_aggr:metric{tags} [by {key}] operator #`\n\n- `time_aggr`: avg, sum, max, min, change 또는 pct_change\n- `time_window`: `last_#m`(모니터 유형에 따라 `#`은 1에서 10080 사이), `last_#h`(모니터 유형에 따라 `#`은 1에서 168 사이), `last_1d` 또는 `last_1w`\n- `space_aggr`: avg, sum, min 또는 max\n- `tags`: 하나 이상의 태그(쉼표로 구분) 또는 *\n- `key`: key:value 태그 구문의 'key', 그룹 내 각 태그에 대해 별도의 경보를 정의함(다중 경보)\n- `operator`: <, <=, >, >=, == 또는 !=\n- `#`: 임계값을 설정하는 데 사용되는 정수 또는 십진수\n\n수식 쿼리가 있는 메트릭 모니터에서 동적 임계값을 사용하려면 `#`을 `threshold` 키워드\n(예: `... > threshold`)로 교체하고 `options.thresholds`의 `critical_query`를 통해 쿼리로 임계값을 제공하세요.\n이 기능은 미리 보기로 제공되고 있습니다.\n\n`_change_` 또는 `_pct_change_` 시간 애그리게이터를 사용하는 경우 대신 다음과 함께 `change_aggr(time_aggr(time_window),\ntimeshift):space_aggr:metric{tags} [by {key}] operator #`을 사용하세요.\n\n- `change_aggr` change, pct_change\n- `time_aggr` avg, sum, max, min [자세히 알아보기](https://docs.datadoghq.com/monitors/create/types/#define-the-conditions)\n- `time_window` last\\\\_#m(모니터 유형에 따라 1~2880), last\\\\_#h(모니터 유형에 따라 1~48) 또는 last_#d(1 또는 2)\n- `timeshift` #m_ago (5, 10, 15, 30), #h_ago (1, 2, 4), 또는 1d_ago\n\n이 항목을 사용하여 다음 쿼리로 이상치 모니터를 생성합니다.\n`avg(last_30m):outliers(avg:system.cpu.user{role:es-events-data} by {host}, 'dbscan', 7) > 0`\n\n##### 서비스 검사 쿼리\n\n예: `\"check\".over(tags).last(count).by(group).count_by_status()`\n\n- `check` 검사 이름(예: `datadog.agent.up`)\n- `tags` 하나 이상의 따옴표로 묶인 태그(쉼표로 구분), 또는 \"*\" (예: `.over(\"env:prod\", \"role:db\")`), `over`는 비워둘 수 없습니다.\n- `count`는 최대 임계값(`options`에 정의됨)보다 크거나 같아야 합니다. 이 값은 100으로 제한됩니다.\n예를 들어, 1개의 critical, 3개의 ok, 2개의 warn 상태를 지정한 경우 `count`는 최소 3이어야 합니다.\n- `group`은 검사 모니터에 대해 지정해야 합니다. 검사별 그룹화는 일부 서비스 검사에 대해 이미 명시적으로 알려져 있습니다.\n예를 들어, Postgres 통합 모니터는 `db`, `host`, `port`로 태그가 지정되고, 네트워크 모니터는 `host`, `instance`, `url`로 태그가 지정됩니다. 자세한 내용은 [서비스 검사](https://docs.datadoghq.com/api/latest/service-checks/) 설명서를 참조하세요.\n\n##### 이벤트 경보 쿼리\n\n**참고:** 이벤트 경보 쿼리는 이벤트 V2 경보 쿼리로 대체되었습니다. 자세한 내용은 [이벤트 마이그레이션 가이드](https://docs.datadoghq.com/service_management/events/guides/migrating_to_new_events_features/)를 참조하세요.\n\n##### 이벤트 V2 경보 쿼리\n\n예: `events(query).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` 검색 쿼리, [로그 검색 구문](https://docs.datadoghq.com/logs/search_syntax/)을 따릅니다.\n- `rollup_method` 통계 롤업 메서드, `count`, `avg` 및 `cardinality`를 지원합니다.\n- `measure` `avg` 및 카디널리티 `rollup_method` 대상, 사용할 측정값 또는 패싯 이름을 지정합니다.\n- `time_window` #m(1에서 2880 사이), #h(1에서 48 사이)입니다.\n- `operator` `<`, `<=`, `>`, `>=`, `==` 또는 `!=`입니다.\n- `#` 임계값을 설정하는 데 사용되는 정수 또는 십진수입니다.\n\n##### 프로세스 경보 쿼리\n\n예: `processes(search).over(tags).rollup('count').last(timeframe) operator #`\n\n- `search` 프로세스를 쿼리하기 위한 자유 텍스트 검색 문자열입니다.\n일치하는 프로세스는 [Live Processes](https://docs.datadoghq.com/infrastructure/process/?tab=linuxwindows) 페이지의 결과와 일치합니다.\n- `tags` 하나 이상의 태그(쉼표로 구분)\n- `timeframe` 개수를 롤업할 타임프레임 (예: 10m, 4h) 지원되는 타임프레임: s, m, h, d\n- `operator` <, <=, >, >=, == 또는 !=\n- `#` 임계값을 설정하는 데 사용되는 정수 또는 십진수\n\n##### 로그 경보 쿼리\n\n예: `logs(query).index(index_name).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` 검색 쿼리, [로그 검색 구문](https://docs.datadoghq.com/logs/search_syntax/)을 따릅니다.\n- `index_name` 다중 인덱스 조직의 경우, 요청이 수행되는 로그 인덱스입니다.\n- `rollup_method` 통계 롤업 메서드, `count`, `avg` 및 `cardinality`를 지원합니다.\n- `measure` `avg` 및 카디널리티 `rollup_method` 대상, 사용할 측정값 또는 패싯 이름을 지정합니다.\n- `time_window` #m(1에서 2880 사이), #h(1에서 48 사이)입니다.\n- `operator` `<`, `<=`, `>`, `>=`, `==` 또는 `!=`입니다.\n- `#` 임계값을 설정하는 데 사용되는 정수 또는 십진수입니다.\n\n##### 복합 조건 쿼리\n\n예: `12345 && 67890`(`12345`와 `67890`은 복합 조건이 아닌 모니터의 ID)\n\n* `name` [*필수*, *기본값* = **동적, 쿼리 기반**]: 경보의 이름입니다.\n* `message` [*필수*, *기본값* = **동적, 쿼리 기반**]: 이 모니터에 대한 알림에 포함할 메시지입니다.\n이메일 알림은 이벤트와 동일한 '@username' 표기법을 사용하여 특정 사용자에게 보낼 수 있습니다.\n* `tags` [*선택 사항*, *기본값* = **빈 목록**]: 모니터와 연결할 태그 목록입니다.\nAPI를 통해 모든 모니터 세부 정보를 가져올 때 `monitor_tags` 인수를 사용하여 이러한 태그별로 결과를 필터링하세요.\nAPI를 통해서만 사용할 수 있으며 Datadog UI에서는 표시하거나 편집할 수 없습니다.\n\n##### SLO 경보 쿼리\n\n예시: `error_budget(\"slo_id\").over(\"time_window\") operator #`\n\n- `slo_id`: 경보를 구성하려는 SLO의 영숫자 SLO ID입니다.\n- `time_window`: 경보를 보낼 SLO 대상의 시간 범위입니다. 유효한 옵션: `7d`, `30d`, `90d`.\n- `operator`: `>=` or `>`\n\n##### 감사 경보 쿼리\n\n예: `audits(query).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` 검색 쿼리, [로그 검색 구문](https://docs.datadoghq.com/logs/search_syntax/)을 따릅니다.\n- `rollup_method` 통계 롤업 메서드, `count`, `avg` 및 `cardinality`를 지원합니다.\n- `measure` `avg` 및 카디널리티 `rollup_method` 대상, 사용할 측정값 또는 패싯 이름을 지정합니다.\n- `time_window` #m(1에서 2880 사이), #h(1에서 48 사이)입니다.\n- `operator` `<`, `<=`, `>`, `>=`, `==` 또는 `!=`입니다.\n- `#` 임계값을 설정하는 데 사용되는 정수 또는 십진수입니다.\n\n##### CI Pipelines 경보 쿼리\n\n예: `ci-pipelines(query).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` 검색 쿼리, [로그 검색 구문](https://docs.datadoghq.com/logs/search_syntax/)을 따릅니다.\n- `rollup_method` 통계 롤업 메서드, `count`, `avg`, `cardinality`를 지원합니다.\n- `measure` `avg` 및 카디널리티 `rollup_method` 대상, 사용할 측정값 또는 패싯 이름을 지정합니다.\n- `time_window` #m(1에서 2880 사이), #h(1에서 48 사이)입니다.\n- `operator` `<`, `<=`, `>`, `>=`, `==` 또는 `!=`입니다.\n- `#` 임계값을 설정하는 데 사용되는 정수 또는 십진수입니다.\n\n##### CI Tests 경보 쿼리\n\n예: `ci-tests(query).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` 검색 쿼리, [로그 검색 구문](https://docs.datadoghq.com/logs/search_syntax/)을 따릅니다.\n- `rollup_method` 통계 롤업 메서드, `count`, `avg`, `cardinality`를 지원합니다.\n- `measure` `avg` 및 카디널리티 `rollup_method` 대상, 사용할 측정값 또는 패싯 이름을 지정합니다.\n- `time_window` #m(1에서 2880 사이), #h(1에서 48 사이)입니다.\n- `operator` `<`, `<=`, `>`, `>=`, `==` 또는 `!=`입니다.\n- `#` 임계값을 설정하는 데 사용되는 정수 또는 십진수입니다.\n\n##### Error Tracking 경보 쿼리\n\n\"새로운 이슈\" 예: `error-tracking(query).source(issue_source).new().rollup(rollup_method[, measure]).by(group_by).last(time_window) operator #`\n\"영향이 큰 이슈\" 예: `error-tracking(query).source(issue_source).impact().rollup(rollup_method[, measure]).by(group_by).last(time_window) operator #`\n\n- `query` 검색 쿼리, [로그 검색 구문](https://docs.datadoghq.com/logs/search_syntax/)을 따릅니다.\n- `issue_source` 이슈 소스, `all`, `browser`, `mobile`, `backend`를 지원하며 생략 시 기본값은 `all`입니다.\n- `rollup_method` 통계 롤업 메서드, `count`, `avg`, `cardinality`를 지원하며 생략 시 기본값은 `count`입니다.\n- `measure` `avg` 및 카디널리티 `rollup_method` 대상, 사용할 측정값 또는 패싯 이름을 지정합니다.\n- `group by` 그룹화할 속성의 쉼표로 구분된 목록, 최소한 `issue.id`를 포함해야 합니다.\n- `time_window` #m(1에서 2880 사이), #h(1에서 48 사이)입니다.\n- `operator` `<`, `<=`, `>`, `>=`, `==` 또는 `!=`입니다.\n- `#` 임계값을 설정하는 데 사용되는 정수 또는 십진수입니다.\n\n**Database Monitoring 경보 쿼리**\n\n예: `database-monitoring(query).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` 검색 쿼리, [로그 검색 구문](https://docs.datadoghq.com/logs/search_syntax/)을 따릅니다.\n- `rollup_method` 통계 롤업 메서드, `count`, `avg`, `cardinality`를 지원합니다.\n- `measure` `avg` 및 카디널리티 `rollup_method` 대상, 사용할 측정값 또는 패싯 이름을 지정합니다.\n- `time_window` #m(1에서 2880 사이), #h(1에서 48 사이)입니다.\n- `operator` `<`, `<=`, `>`, `>=`, `==` 또는 `!=`입니다.\n- `#` 임계값을 설정하는 데 사용되는 정수 또는 십진수입니다.\n\n**네트워크 성능 경보 쿼리**\n\n예: `network-performance(query).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` 검색 쿼리, [로그 검색 구문](https://docs.datadoghq.com/logs/search_syntax/)을 따릅니다.\n- `rollup_method` 통계 롤업 메서드, `count`, `avg`, `cardinality`를 지원합니다.\n- `measure` `avg` 및 카디널리티 `rollup_method` 대상, 사용할 측정값 또는 패싯 이름을 지정합니다.\n- `time_window` #m(1에서 2880 사이), #h(1에서 48 사이)입니다.\n- `operator` `<`, `<=`, `>`, `>=`, `==` 또는 `!=`입니다.\n- `#` 임계값을 설정하는 데 사용되는 정수 또는 십진수입니다.\n\n**비용 경보 쿼리**\n\n예: `formula(query).timeframe_type(time_window).function(parameter) operator #`\n\n- `query` 검색 쿼리, [로그 검색 구문](https://docs.datadoghq.com/logs/search_syntax/)을 따릅니다.\n- `timeframe_type` 비용을 평가할 타임프레임 유형\n        - `forecast`의 경우 `current`를 지원합니다.\n        - `change`, `anomaly`, `threshold`의 경우 `last`를 지원합니다.\n- `time_window` - 일일 롤업을 지원합니다(예: `7d`).\n- `function` - [선택 사항, 생략 시 기본값은 `threshold` 모니터] `change`, `anomaly`, `forecast`를 지원합니다.\n- `parameter` 해당 유형의 파라미터를 지정합니다.\n    - `change`의 경우\n        - `relative`, `absolute`를 지원합니다.\n        - [선택 사항] `#`을 지원하며, 여기서 `#`은 임계값을 설정하는 데 사용되는 정수 또는 십진수입니다.\n    - `anomaly`의 경우\n        - `direction=both`, `direction=above`, `direction=below`를 지원합니다.\n        - [선택 사항] `threshold=#`을 지원하며, 여기서 `#`은 임계값을 설정하는 데 사용되는 정수 또는 십진수입니다.\n- `operator`\n    - `threshold`의 경우 `<`, `<=`, `>`, `>=`, `==` 또는 `!=`를 지원합니다.\n    - `change`의 경우 `>`, `<`를 지원합니다.\n    - `anomaly`의 경우 `>=`를 지원합니다.\n    - `forecast`의 경우 `>`를 지원합니다.\n- `#` 임계값을 설정하는 데 사용되는 정수 또는 십진수입니다.\n\n**Network Path 경보 쿼리**\n\n예 `network-path(query).index(index_name).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` 검색 쿼리, [로그 검색 구문](https://docs.datadoghq.com/logs/search_syntax/)을 따릅니다.\n- `index_name` 모니터링할 데이터 유형으로, `netpath-path` 및 `netpath-hop`을 지원합니다.\n- `rollup_method` 통계 롤업 메서드, `count`, `avg`, `cardinality`를 지원합니다.\n- `measure` `avg` 및 카디널리티 `rollup_method` 대상, 사용할 측정값 또는 패싯 이름을 지정합니다.\n- `time_window` #m(1에서 2880 사이), #h(1에서 48 사이)입니다.\n- `operator` `<`, `<=`, `>`, `>=`, `==` 또는 `!=`입니다.\n- `#` 임계값을 설정하는 데 사용되는 정수 또는 십진수입니다.",
+    "description": "지정된 옵션을 사용하여 모니터를 생성합니다.\n\n#### 모니터 유형\n\n다음 중에서 선택한 모니터 유형입니다.\n\n- anomaly: `query alert`\n- APM: `query alert` 또는 `trace-analytics alert`\n- composite: `composite`\n- custom: `service check`\n- forecast: `query alert`\n- host: `service check`\n- integration: `query alert` 또는 `service check`\n- live process: `process alert`\n- logs: `log alert`\n- metric: `query alert`\n- network: `service check`\n- outlier: `query alert`\n- process: `service check`\n- rum: `rum alert`\n- SLO: `slo alert`\n- watchdog: `event-v2 alert`\n- event-v2: `event-v2 alert`\n- audit: `audit alert`\n- error-tracking: `error-tracking alert`\n- database-monitoring: `database-monitoring alert`\n- network-performance: `network-performance alert`\n- cloud cost: `cost alert`\n- network-path: `network-path alert`\n\n**참고**:\n- Synthetic 모니터는 Synthetics API를 통해 생성됩니다. 자세한 내용은 [Synthetics API](https://docs.datadoghq.com/api/latest/synthetics/) 설명서를 참조하세요.\n- 로그 모니터에는 범위가 지정되지 않은 App Key가 필요합니다.\n\n#### 쿼리 유형\n\n##### 메트릭 경보 쿼리\n\n예: `time_aggr(time_window):space_aggr:metric{tags} [by {key}] operator #`\n\n- `time_aggr`: avg, sum, max, min, change 또는 pct_change\n- `time_window`: `last_#m`(모니터 유형에 따라 `#`은 1에서 10080 사이), `last_#h`(모니터 유형에 따라 `#`은 1에서 168 사이), `last_1d` 또는 `last_1w`\n- `space_aggr`: avg, sum, min 또는 max\n- `tags`: 하나 이상의 태그(쉼표로 구분) 또는 *\n- `key`: key:value 태그 구문의 'key', 그룹 내 각 태그에 대해 별도의 경보를 정의함(다중 경보)\n- `operator`: <, <=, >, >=, == 또는 !=\n- `#`: 임계값을 설정하는 데 사용되는 정수 또는 십진수\n\n수식 쿼리가 있는 메트릭 모니터에서 동적 임계값을 사용하려면 `#`을 `threshold` 키워드\n(예: `... > threshold`)로 교체하고 `options.thresholds`의 `critical_query`를 통해 쿼리로 임계값을 제공하세요.\n\n`_change_` 또는 `_pct_change_` 시간 애그리게이터를 사용하는 경우 대신 다음과 함께 `change_aggr(time_aggr(time_window),\ntimeshift):space_aggr:metric{tags} [by {key}] operator #`을 사용하세요.\n\n- `change_aggr` change, pct_change\n- `time_aggr` avg, sum, max, min [자세히 알아보기](https://docs.datadoghq.com/monitors/create/types/#define-the-conditions)\n- `time_window` last\\\\_#m(모니터 유형에 따라 1~2880), last\\\\_#h(모니터 유형에 따라 1~48) 또는 last_#d(1 또는 2)\n- `timeshift` #m_ago (5, 10, 15, 30), #h_ago (1, 2, 4), 또는 1d_ago\n\n이 항목을 사용하여 다음 쿼리로 이상치 모니터를 생성합니다.\n`avg(last_30m):outliers(avg:system.cpu.user{role:es-events-data} by {host}, 'dbscan', 7) > 0`\n\n##### 서비스 검사 쿼리\n\n예: `\"check\".over(tags).last(count).by(group).count_by_status()`\n\n- `check` 검사 이름(예: `datadog.agent.up`)\n- `tags` 하나 이상의 따옴표로 묶인 태그(쉼표로 구분), 또는 \"*\" (예: `.over(\"env:prod\", \"role:db\")`), `over`는 비워둘 수 없습니다.\n- `count`는 최대 임계값(`options`에 정의됨)보다 크거나 같아야 합니다. 이 값은 100으로 제한됩니다.\n예를 들어, 1개의 critical, 3개의 ok, 2개의 warn 상태를 지정한 경우 `count`는 최소 3이어야 합니다.\n- `group`은 검사 모니터에 대해 지정해야 합니다. 검사별 그룹화는 일부 서비스 검사에 대해 이미 명시적으로 알려져 있습니다.\n예를 들어, Postgres 통합 모니터는 `db`, `host`, `port`로 태그가 지정되고, 네트워크 모니터는 `host`, `instance`, `url`로 태그가 지정됩니다. 자세한 내용은 [서비스 검사](https://docs.datadoghq.com/api/latest/service-checks/) 설명서를 참조하세요.\n\n##### 이벤트 경보 쿼리\n\n**참고:** 이벤트 경보 쿼리는 이벤트 V2 경보 쿼리로 대체되었습니다. 자세한 내용은 [이벤트 마이그레이션 가이드](https://docs.datadoghq.com/service_management/events/guides/migrating_to_new_events_features/)를 참조하세요.\n\n##### 이벤트 V2 경보 쿼리\n\n예: `events(query).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` 검색 쿼리, [로그 검색 구문](https://docs.datadoghq.com/logs/search_syntax/)을 따릅니다.\n- `rollup_method` 통계 롤업 메서드, `count`, `avg` 및 `cardinality`를 지원합니다.\n- `measure` `avg` 및 카디널리티 `rollup_method` 대상, 사용할 측정값 또는 패싯 이름을 지정합니다.\n- `time_window` #m(1에서 2880 사이), #h(1에서 48 사이)입니다.\n- `operator` `<`, `<=`, `>`, `>=`, `==` 또는 `!=`입니다.\n- `#` 임계값을 설정하는 데 사용되는 정수 또는 십진수입니다.\n\n##### 프로세스 경보 쿼리\n\n예: `processes(search).over(tags).rollup('count').last(timeframe) operator #`\n\n- `search` 프로세스를 쿼리하기 위한 자유 텍스트 검색 문자열입니다.\n일치하는 프로세스는 [Live Processes](https://docs.datadoghq.com/infrastructure/process/?tab=linuxwindows) 페이지의 결과와 일치합니다.\n- `tags` 하나 이상의 태그(쉼표로 구분)\n- `timeframe` 개수를 롤업할 타임프레임 (예: 10m, 4h) 지원되는 타임프레임: s, m, h, d\n- `operator` <, <=, >, >=, == 또는 !=\n- `#` 임계값을 설정하는 데 사용되는 정수 또는 십진수\n\n##### 로그 경보 쿼리\n\n예: `logs(query).index(index_name).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` 검색 쿼리, [로그 검색 구문](https://docs.datadoghq.com/logs/search_syntax/)을 따릅니다.\n- `index_name` 다중 인덱스 조직의 경우, 요청이 수행되는 로그 인덱스입니다.\n- `rollup_method` 통계 롤업 메서드, `count`, `avg` 및 `cardinality`를 지원합니다.\n- `measure` `avg` 및 카디널리티 `rollup_method` 대상, 사용할 측정값 또는 패싯 이름을 지정합니다.\n- `time_window` #m(1에서 2880 사이), #h(1에서 48 사이)입니다.\n- `operator` `<`, `<=`, `>`, `>=`, `==` 또는 `!=`입니다.\n- `#` 임계값을 설정하는 데 사용되는 정수 또는 십진수입니다.\n\n##### 복합 조건 쿼리\n\n예: `12345 && 67890`(`12345`와 `67890`은 복합 조건이 아닌 모니터의 ID)\n\n* `name` [*필수*, *기본값* = **동적, 쿼리 기반**]: 경보의 이름입니다.\n* `message` [*필수*, *기본값* = **동적, 쿼리 기반**]: 이 모니터에 대한 알림에 포함할 메시지입니다.\n이메일 알림은 이벤트와 동일한 '@username' 표기법을 사용하여 특정 사용자에게 보낼 수 있습니다.\n* `tags` [*선택 사항*, *기본값* = **빈 목록**]: 모니터와 연결할 태그 목록입니다.\nAPI를 통해 모든 모니터 세부 정보를 가져올 때 `monitor_tags` 인수를 사용하여 이러한 태그별로 결과를 필터링하세요.\nAPI를 통해서만 사용할 수 있으며 Datadog UI에서는 표시하거나 편집할 수 없습니다.\n\n##### SLO 경보 쿼리\n\n예시: `error_budget(\"slo_id\").over(\"time_window\") operator #`\n\n- `slo_id`: 경보를 구성하려는 SLO의 영숫자 SLO ID입니다.\n- `time_window`: 경보를 보낼 SLO 대상의 시간 범위입니다. 유효한 옵션: `7d`, `30d`, `90d`.\n- `operator`: `>=` or `>`\n\n##### 감사 경보 쿼리\n\n예: `audits(query).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` 검색 쿼리, [로그 검색 구문](https://docs.datadoghq.com/logs/search_syntax/)을 따릅니다.\n- `rollup_method` 통계 롤업 메서드, `count`, `avg` 및 `cardinality`를 지원합니다.\n- `measure` `avg` 및 카디널리티 `rollup_method` 대상, 사용할 측정값 또는 패싯 이름을 지정합니다.\n- `time_window` #m(1에서 2880 사이), #h(1에서 48 사이)입니다.\n- `operator` `<`, `<=`, `>`, `>=`, `==` 또는 `!=`입니다.\n- `#` 임계값을 설정하는 데 사용되는 정수 또는 십진수입니다.\n\n##### CI Pipelines 경보 쿼리\n\n예: `ci-pipelines(query).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` 검색 쿼리, [로그 검색 구문](https://docs.datadoghq.com/logs/search_syntax/)을 따릅니다.\n- `rollup_method` 통계 롤업 메서드, `count`, `avg`, `cardinality`를 지원합니다.\n- `measure` `avg` 및 카디널리티 `rollup_method` 대상, 사용할 측정값 또는 패싯 이름을 지정합니다.\n- `time_window` #m(1에서 2880 사이), #h(1에서 48 사이)입니다.\n- `operator` `<`, `<=`, `>`, `>=`, `==` 또는 `!=`입니다.\n- `#` 임계값을 설정하는 데 사용되는 정수 또는 십진수입니다.\n\n##### CI Tests 경보 쿼리\n\n예: `ci-tests(query).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` 검색 쿼리, [로그 검색 구문](https://docs.datadoghq.com/logs/search_syntax/)을 따릅니다.\n- `rollup_method` 통계 롤업 메서드, `count`, `avg`, `cardinality`를 지원합니다.\n- `measure` `avg` 및 카디널리티 `rollup_method` 대상, 사용할 측정값 또는 패싯 이름을 지정합니다.\n- `time_window` #m(1에서 2880 사이), #h(1에서 48 사이)입니다.\n- `operator` `<`, `<=`, `>`, `>=`, `==` 또는 `!=`입니다.\n- `#` 임계값을 설정하는 데 사용되는 정수 또는 십진수입니다.\n\n##### Error Tracking 경보 쿼리\n\n\"새로운 이슈\" 예: `error-tracking(query).source(issue_source).new().rollup(rollup_method[, measure]).by(group_by).last(time_window) operator #`\n\"영향이 큰 이슈\" 예: `error-tracking(query).source(issue_source).impact().rollup(rollup_method[, measure]).by(group_by).last(time_window) operator #`\n\n- `query` 검색 쿼리, [로그 검색 구문](https://docs.datadoghq.com/logs/search_syntax/)을 따릅니다.\n- `issue_source` 이슈 소스, `all`, `browser`, `mobile`, `backend`를 지원하며 생략 시 기본값은 `all`입니다.\n- `rollup_method` 통계 롤업 메서드, `count`, `avg`, `cardinality`를 지원하며 생략 시 기본값은 `count`입니다.\n- `measure` `avg` 및 카디널리티 `rollup_method` 대상, 사용할 측정값 또는 패싯 이름을 지정합니다.\n- `group by` 그룹화할 속성의 쉼표로 구분된 목록, 최소한 `issue.id`를 포함해야 합니다.\n- `time_window` #m(1에서 2880 사이), #h(1에서 48 사이)입니다.\n- `operator` `<`, `<=`, `>`, `>=`, `==` 또는 `!=`입니다.\n- `#` 임계값을 설정하는 데 사용되는 정수 또는 십진수입니다.\n\n**Database Monitoring 경보 쿼리**\n\n예: `database-monitoring(query).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` 검색 쿼리, [로그 검색 구문](https://docs.datadoghq.com/logs/search_syntax/)을 따릅니다.\n- `rollup_method` 통계 롤업 메서드, `count`, `avg`, `cardinality`를 지원합니다.\n- `measure` `avg` 및 카디널리티 `rollup_method` 대상, 사용할 측정값 또는 패싯 이름을 지정합니다.\n- `time_window` #m(1에서 2880 사이), #h(1에서 48 사이)입니다.\n- `operator` `<`, `<=`, `>`, `>=`, `==` 또는 `!=`입니다.\n- `#` 임계값을 설정하는 데 사용되는 정수 또는 십진수입니다.\n\n**네트워크 성능 경보 쿼리**\n\n예: `network-performance(query).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` 검색 쿼리, [로그 검색 구문](https://docs.datadoghq.com/logs/search_syntax/)을 따릅니다.\n- `rollup_method` 통계 롤업 메서드, `count`, `avg`, `cardinality`를 지원합니다.\n- `measure` `avg` 및 카디널리티 `rollup_method` 대상, 사용할 측정값 또는 패싯 이름을 지정합니다.\n- `time_window` #m(1에서 2880 사이), #h(1에서 48 사이)입니다.\n- `operator` `<`, `<=`, `>`, `>=`, `==` 또는 `!=`입니다.\n- `#` 임계값을 설정하는 데 사용되는 정수 또는 십진수입니다.\n\n**비용 경보 쿼리**\n\n예: `formula(query).timeframe_type(time_window).function(parameter) operator #`\n\n- `query` 검색 쿼리, [로그 검색 구문](https://docs.datadoghq.com/logs/search_syntax/)을 따릅니다.\n- `timeframe_type` 비용을 평가할 타임프레임 유형\n        - `forecast`의 경우 `current`를 지원합니다.\n        - `change`, `anomaly`, `threshold`의 경우 `last`를 지원합니다.\n- `time_window` - 일일 롤업을 지원합니다(예: `7d`).\n- `function` - [선택 사항, 생략 시 기본값은 `threshold` 모니터] `change`, `anomaly`, `forecast`를 지원합니다.\n- `parameter` 해당 유형의 파라미터를 지정합니다.\n    - `change`의 경우\n        - `relative`, `absolute`를 지원합니다.\n        - [선택 사항] `#`을 지원하며, 여기서 `#`은 임계값을 설정하는 데 사용되는 정수 또는 십진수입니다.\n    - `anomaly`의 경우\n        - `direction=both`, `direction=above`, `direction=below`를 지원합니다.\n        - [선택 사항] `threshold=#`을 지원하며, 여기서 `#`은 임계값을 설정하는 데 사용되는 정수 또는 십진수입니다.\n- `operator`\n    - `threshold`의 경우 `<`, `<=`, `>`, `>=`, `==` 또는 `!=`를 지원합니다.\n    - `change`의 경우 `>`, `<`를 지원합니다.\n    - `anomaly`의 경우 `>=`를 지원합니다.\n    - `forecast`의 경우 `>`를 지원합니다.\n- `#` 임계값을 설정하는 데 사용되는 정수 또는 십진수입니다.\n\n**Network Path 경보 쿼리**\n\n예 `network-path(query).index(index_name).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` 검색 쿼리, [로그 검색 구문](https://docs.datadoghq.com/logs/search_syntax/)을 따릅니다.\n- `index_name` 모니터링할 데이터 유형으로, `netpath-path` 및 `netpath-hop`을 지원합니다.\n- `rollup_method` 통계 롤업 메서드, `count`, `avg`, `cardinality`를 지원합니다.\n- `measure` `avg` 및 카디널리티 `rollup_method` 대상, 사용할 측정값 또는 패싯 이름을 지정합니다.\n- `time_window` #m(1에서 2880 사이), #h(1에서 48 사이)입니다.\n- `operator` `<`, `<=`, `>`, `>=`, `==` 또는 `!=`입니다.\n- `#` 임계값을 설정하는 데 사용되는 정수 또는 십진수입니다.\n\n**데이터 작업 경보 쿼리**\n\nJob status example: `formula(\"failed_runs(run_query)\").by(group_keys).last(time_window) > #`\n\n작업 지속 시간 예시: `formula(\"job_duration(run_query)\").detection(static).by(group_keys) > duration`\nand `formula(\"job_duration(run_query)\").detection(anomaly).by(group_keys) > 0`\n\n- `run_query`: `options.variables`에 있는 단일 쿼리 변수의 이름입니다. 작업 상태 모니터\n  데이터 작업 쿼리를 사용합니다. 작업 기간 모니터는 `duration` 측정값과 함께 데이터 품질 쿼리를 사용합니다.\n- `group_keys`: `entity_id,name,workspace_name`과 같이 그룹화할 태그입니다.\n- `time_window`: 분(#m), 시간(#h) 또는 일(#d) 단위의 시간(최대 `10d`).\n- `#`: 연속 실패 실행 횟수가 이 값을 초과하면 경고하는 기준값으로, 음수가 아닌 정수입니다.\n- `duration`: 작업 지속 시간이 이 값을 초과하면 경고하는 기준값으로, `2h`, `30m` 또는 초 단위 숫자로 지정합니다.\n- `options.thresholds.critical`: 작업 지속 시간의 경우 초 단위로 지정된 쿼리 임계값과 같아야 합니다.\n  이상 작업 지속 시간 모니터는 `options.thresholds`를 생략합니다.",
     "summary": "모니터 생성하기",
     "request_description": "모니터 요청 본문을 생성합니다.",
     "request_schema_description": "모니터를 설명하는 객체입니다."
@@ -632,7 +624,7 @@
     "summary": "모니터 삭제하기"
   },
   "GetMonitor": {
-    "description": "조직에서 지정된 모니터에 대한 세부 정보를 가져옵니다.",
+    "description": "모니터의 구성 및 현재 상태를 가져옵니다. 모니터가 경고하거나 복구되거나\n재알림을 기록한 시점을 확인하려면 Search events 엔드포인트를 사용하고 `@monitor.id`로 필터링합니다.",
     "summary": "모니터 세부 정보 가져오기"
   },
   "UpdateMonitor": {
@@ -658,14 +650,6 @@
     "summary": "기존 모니터 검증하기",
     "request_description": "모니터 요청 객체",
     "request_schema_description": "모니터를 설명하는 객체입니다."
-  },
-  "GetMonthlyCustomReports": {
-    "description": "월간 커스텀 보고서를 가져옵니다.\n**참고:** 이 엔드포인트는 2022년 12월 1일에 완전히 지원 중단됩니다.\n관련 마이그레이션 가이드는 [Usage Attribution API v1에서 v2로 마이그레이션](https://docs.datadoghq.com/account_management/guide/usage-attribution-migration/)을 참조하세요.",
-    "summary": "사용 가능한 월별 커스텀 보고서 목록 가져오기"
-  },
-  "GetSpecifiedMonthlyCustomReports": {
-    "description": "지정된 월별 커스텀 보고서를 가져옵니다.\n**참고:** 이 엔드포인트는 2022년 12월 1일에 완전히 지원 중단됩니다.\n관련 마이그레이션 가이드는 [Usage Attribution API v1에서 v2로 마이그레이션](https://docs.datadoghq.com/account_management/guide/usage-attribution-migration/)을 참조하세요.",
-    "summary": "지정된 월별 커스텀 보고서 가져오기"
   },
   "ListNotebooks": {
     "description": "모든 노트북을 가져옵니다. 이는 노트북\n`name` 또는 작성자 `handle`에서 특정 `query`를 검색하는 데에도 사용할 수 있습니다.",
@@ -722,11 +706,11 @@
     "request_schema_description": "IdP 구성을 설명하는 객체입니다."
   },
   "QueryMetrics": {
-    "description": "시계열 포인트를 쿼리합니다.",
+    "description": "시계열 포인트를 쿼리합니다. Datadog은\n이 엔드포인트 대신 v2 `/api/v2/query/timeseries` 엔드포인트를 사용해\n시계열 데이터를 쿼리할 것을 권장합니다.",
     "summary": "시계열 포인트 쿼리하기"
   },
   "ListMetrics": {
-    "description": "**참고**: 이 엔드포인트는 지원이 중단되었습니다. 대신 `/api/v2/metrics`를 사용하세요.\n\nDatadog에서 지난 24시간 동안의 메트릭을 검색합니다.",
+    "description": "**참고**: 이 엔드포인트는 지원이 중단되었습니다. 대신 `filter[metrics.id]`와 함께 `/api/v2/metrics`를 사용하세요.\n\nDatadog에서 지난 24시간 동안의 메트릭을 검색합니다.",
     "summary": "메트릭 검색하기"
   },
   "AddSecurityMonitoringSignalToIncident": {
@@ -832,7 +816,7 @@
     "summary": "SLO 기록 가져오기"
   },
   "GetSyntheticsCIBatch": {
-    "description": "배치의 업데이트된 세부 정보를 가져옵니다.",
+    "description": "CI 배치의 상태 및 개별 결과를 가져옵니다. `batch_id`를 사용합니다.\n이 값은 Trigger tests from CI/CD pipelines 엔드포인트에서 반환됩니다.\n\n`data.status`가 `in_progress`인 동안 폴링합니다. 배치가 완료된 시점은\n`data.status`가 `passed` 또는 `failed`일 때입니다. `data.results`에서 개별\n실행 상태를 확인합니다.",
     "summary": "배치 세부 정보 가져오기"
   },
   "ListLocations": {
@@ -864,7 +848,7 @@
     "summary": "기본 위치 가져오기"
   },
   "ListTests": {
-    "description": "모든 Synthetic 테스트의 목록을 가져옵니다.",
+    "description": "모든 Synthetic 테스트의 목록을 가져옵니다. 제한된 페이지를 요청하려면 `page_size`와 `page_number`를 설정합니다.\n테스트를 필터링하거나 모니터 상태를 조회하려면 Search Synthetic tests with filters 엔드포인트를 사용하세요.\n`total`은 페이지 매김 및 테스트별 액세스 필터링 이전의 일치 항목 수를 계산합니다. `tests`의 길이는\n요청된 페이지에서 반환된 항목 수입니다. 액세스 필터링으로 인해 페이지에 반환되는 항목이 적거나 아예 없을 수 있으며, 이는\n이후 페이지에 테스트가 포함된 경우에도 마찬가지입니다.",
     "summary": "모든 Synthetic 테스트의 목록 가져오기"
   },
   "CreateTest": {
@@ -874,23 +858,23 @@
     "request_schema_description": "Synthetic 테스트에 대한 세부 정보를 포함하는 객체입니다."
   },
   "CreateSyntheticsAPITest": {
-    "description": "Synthetic API 테스트를 생성합니다.",
+    "description": "Synthetic API 테스트를 생성합니다. `status`를 `paused`로 설정하여 테스트를 생성하되,\n예약된 실행은 활성화하지 않습니다. `status`를 생략하면 기본값은\n`live`. 일시 중지된 테스트를 확인하려면 Trigger Synthetic tests 엔드포인트를\n예약된 실행을 활성화하기 전에 사용합니다.",
     "summary": "API 테스트 생성하기",
     "request_description": "생성할 테스트의 세부 정보입니다.",
     "request_schema_description": "Synthetic API 테스트에 대한 세부 정보를 포함하는 객체입니다."
   },
   "GetAPITest": {
-    "description": "Synthetic API 테스트와 연결된 상세 구성을\n가져옵니다.",
+    "description": "단일 Synthetic API 테스트의 상세 구성을 가져옵니다.\n대량 구성 읽기에는 `include_full_config=true`를 사용한 페이지네이션 `SearchTests` 요청을 사용하세요.",
     "summary": "API 테스트 가져오기"
   },
   "UpdateAPITest": {
-    "description": "Synthetic API 테스트의 구성을 편집합니다.",
+    "description": "Synthetic API 테스트의 업데이트된 구성을 저장하고 반환합니다.\n변경되지 않았더라도 모든 필수 구성 필드를 포함합니다.\n특정 필드를 변경하려면 Patch a Synthetic test 엔드포인트를 사용합니다.\n\n여러 HTTP 상태 코드를 허용하려면 `statusCode` 어설션에\n`matches`와 문자열 패턴을 사용합니다.",
     "summary": "API 테스트 편집하기",
     "request_description": "저장할 새 테스트 세부 정보입니다.",
     "request_schema_description": "Synthetic API 테스트에 대한 세부 정보를 포함하는 객체입니다."
   },
   "CreateSyntheticsBrowserTest": {
-    "description": "Synthetic 브라우저 테스트를 생성합니다.",
+    "description": "Synthetic 브라우저 테스트를 생성하고 그 구성을 반환합니다. 각 단계의\n`type`은 `params`에서 허용되는 필드를 결정합니다.\n\n예약 실행을 활성화하지 않고 테스트를 생성하려면 `status`를 `paused`로 설정합니다.\n실행합니다. `status`를 생략하면 기본값은 `live`입니다. 일시 중지된 테스트를 확인하려면,\n테스트를 확인하려면 반환된 `public_id`를 Trigger Synthetic tests\n엔드포인트에 전달한 후 예약 실행을 활성화합니다.",
     "summary": "브라우저 테스트 생성하기",
     "request_description": "생성할 테스트의 세부 정보입니다.",
     "request_schema_description": "Synthetic 브라우저 테스트에 대한 세부 정보가 포함된 객체입니다."
@@ -900,13 +884,13 @@
     "summary": "브라우저 테스트 가져오기"
   },
   "UpdateBrowserTest": {
-    "description": "Synthetic 브라우저 테스트의 구성을 편집합니다.",
+    "description": "Synthetic 브라우저 테스트의 업데이트된 구성을 저장하고 반환합니다.\n변경되지 않았더라도 모든 필수 구성 필드를 포함합니다.\n특정 필드를 변경하려면 Patch a Synthetic test 엔드포인트를 사용합니다.\n\n현재 단계를 유지하려면 `steps`를 생략합니다. `steps`를 포함하는 경우,\n저장하려는 전체 단계 목록을 보냅니다. 모든 단계를 지우려면 `steps: []`를 보냅니다.\n단계입니다.",
     "summary": "브라우저 테스트 편집하기",
     "request_description": "저장할 새 테스트 세부 정보입니다.",
     "request_schema_description": "Synthetic 브라우저 테스트에 대한 세부 정보가 포함된 객체입니다."
   },
   "GetBrowserTestLatestResults": {
-    "description": "특정 Synthetic 브라우저 테스트에 대한 최근 150개의 테스트 결과 요약을 가져옵니다.",
+    "description": "특정 Synthetic 브라우저 테스트에 대한 최근 150개의 테스트 결과 요약을 가져옵니다.\n조직 전체의 테스트를 모니터 상태, 상태 또는 태그별로 필터링하려면\nSearch Synthetic tests with filters 엔드포인트를 사용합니다.",
     "summary": "브라우저 테스트 최신 결과 요약 가져오기"
   },
   "GetBrowserTestResult": {
@@ -936,23 +920,23 @@
     "request_schema_description": "Synthetic 모바일 테스트에 대한 세부 정보가 포함된 객체입니다."
   },
   "SearchTests": {
-    "description": "Synthetic 테스트를 검색합니다.",
-    "summary": "Synthetic 테스트 검색하기"
+    "description": "`text` 쿼리와 일치하는 Synthetic 테스트를 검색합니다. 응답에는 모니터 상태, 패싯 수,\n및 페이지 매김 메타데이터가 포함됩니다. `total`은 액세스 필터링 전에 계산되며 최대 10,000으로 제한됩니다.\n결과를 페이지별로 확인하려면 페이지가 비어 있더라도 각 요청에서 `start`를 `count`만큼 늘려\n`start`가 `total`에 도달할 때까지 반복합니다. `total`이 10,000인 경우, 보고된 `total`보다 더 많은 테스트가 일치할 수 있습니다. 결과는 요청 사이에\n변경될 수 있습니다.\nTypeScript에서는 응답 수준의 `total` 및 `facets`, 테스트 수준의 `monitor_status`\n(알려진 값: `OK`, `Alert`, `No Data`)를 `additionalProperties`를 통해 사용할 수 있습니다.",
+    "summary": "필터로 Synthetic 테스트 검색"
   },
   "TriggerTests": {
-    "description": "Synthetic 테스트 세트를 트리거합니다.",
+    "description": "공개 ID로 저장된 Synthetic 테스트를 하나 이상 온디맨드로 실행합니다.\n재정의가 없으면 각 테스트는 저장된 구성으로 실행됩니다.\nCI에서 실행을 트리거하려면 Trigger tests from CI/CD pipelines 엔드포인트를 사용합니다.\n\n응답은 `results[].result_id`에 실행 ID를 반환합니다. 테스트는\n둘 이상의 실행 ID를 반환할 수 있습니다. Poll for test results 엔드포인트를 사용해\n각 실행의 성공 또는 실패 여부를 확인합니다.",
     "summary": "Synthetic 테스트 트리거하기",
     "request_description": "트리거할 테스트의 식별자입니다.",
     "request_schema_description": "트리거할 Synthetic 테스트를 설명하는 객체입니다."
   },
   "TriggerCITests": {
-    "description": "지속적 통합을 위해 Synthetic 테스트 세트를 트리거합니다.",
+    "description": "CI/CD 파이프라인에서 Synthetic 테스트를 트리거합니다. CI/CD 외부의 온디맨드 실행에는\nTrigger Synthetic tests 엔드포인트를 사용합니다.\n\n`results[].result_id`의 실행 ID를 Poll for test results\n엔드포인트에 전달하여 각 실행의 성공 또는 실패 여부를 확인합니다.",
     "summary": "CI/CD 파이프라인에서 테스트 트리거하기",
     "request_description": "트리거할 테스트의 세부 정보입니다.",
     "request_schema_description": "트리거할 Synthetic 테스트를 설명하는 객체입니다."
   },
   "FetchUptimes": {
-    "description": "ID별로 여러 Synthetic 테스트의 가동 시간을 가져옵니다.",
+    "description": "하나 이상의 Synthetic 테스트 공개 ID에 대한 가동 시간을 반환합니다. 시작 시간은\n최근 460일 이내이며 종료 시간보다 앞서야 합니다. 종료 시간은\n미래의 UTC 날짜일 수 없습니다. 각 요청의 기간은 최대 365일일 수 있습니다.",
     "summary": "여러 테스트의 가동 시간 가져오기",
     "request_description": "Synthetic 테스트의 공개 ID 목록 및 타임프레임입니다.",
     "request_schema_description": "Synthetic 테스트의 ID와 타임프레임을 포함하는 객체입니다."
@@ -962,9 +946,9 @@
     "summary": "테스트 구성 가져오기"
   },
   "PatchTest": {
-    "description": "부분 데이터로 Synthetic 테스트의 구성을 패치합니다.",
+    "description": "JSON Patch를 사용하여 저장된 Synthetic 테스트를 업데이트하고 반환합니다.\n작업으로 구성된 `data` 배열을 보냅니다. 각 작업에는 `op`와\n`path`가 필요합니다. `add`, `remove`, `replace`, `test` 중 하나를 사용합니다.\n\n패치 경로에서는 API JSON에 표시된 필드 이름을 그대로 사용하며,\nSDK에서 다른 이름을 사용하더라도 마찬가지입니다. 예를 들어,\n실행 간격에는 `/options/tick_every`를 사용하며, SDK에서 이를\n`tickEvery`로 노출하더라도 마찬가지입니다. Synthetic API 테스트의\n변수에는 `/config/configVariables`를 사용합니다.\n\n다른 필드를 변경하지 않고 예약된 실행을 일시 중지하거나 다시 시작하려면\nPause or start a test 엔드포인트를 사용합니다. 실행 간격을 변경하고 예약된 실행을 다시 시작하려면\n한 번의 요청으로 예약 실행을 다시 시작하려면 `/options/tick_every`를 교체하고\n동일한 `data` 배열에서 `/status`를 `live`로 설정합니다.\n\n배열 인덱스로 어설션이나 단계를 편집하기 전에 현재\n테스트 구성을 가져와 변경할 항목을 확인합니다.",
     "summary": "Synthetic 테스트 패치하기",
-    "request_description": "[JSON Patch](https://jsonpatch.com/) 호환 작업 목록",
+    "request_description": "[JSON Patch](https://jsonpatch.com/) 작업의 `data` 배열을 포함하는 객체입니다.",
     "request_schema_description": "테스트에서 수행할 [JSON Patch](https://jsonpatch.com) 작업 배열의 래퍼"
   },
   "UpdateTest": {
@@ -974,7 +958,7 @@
     "request_schema_description": "Synthetic 테스트에 대한 세부 정보를 포함하는 객체입니다."
   },
   "GetAPITestLatestResults": {
-    "description": "지정된 Synthetic API 테스트에 대한 최근 150개의 테스트 결과 요약을 가져옵니다.",
+    "description": "지정된 Synthetic API 테스트에 대한 최근 150개의 테스트 결과 요약을 가져옵니다.\n조직 전체의 테스트를 모니터 상태, 상태 또는 태그별로 필터링하려면\nSearch Synthetic tests with filters 엔드포인트를 사용합니다.",
     "summary": "API 테스트의 최신 결과 요약 가져오기"
   },
   "GetAPITestResult": {
@@ -982,7 +966,7 @@
     "summary": "API 테스트 결과 가져오기"
   },
   "UpdateTestPauseStatus": {
-    "description": "상태를 변경하여 Synthetic 테스트를 일시 중지하거나 시작합니다.",
+    "description": "저장된 Synthetic 테스트의 예약 실행 여부를 변경합니다. `new_status`를\n예약 실행을 활성화하려면 `live`로, 중지하려면 `paused`로 설정합니다. 온디맨드 실행을 시작하려면\n일정을 변경하지 않고 온디맨드 실행을 시작하려면 Trigger Synthetic\ntests 엔드포인트를 사용합니다.",
     "summary": "테스트 시작 또는 일시 중지하기",
     "request_description": "지정된 Synthetic 테스트에 설정할 상태입니다.",
     "request_schema_description": "기존 Synthetic 테스트를 시작하거나 일시 중지하기 위한 객체입니다."
@@ -1035,133 +1019,25 @@
     "request_description": "호스트에 태그 추가하기",
     "request_schema_description": "호스트 이름 및 해당 태그 배열"
   },
-  "GetUsageAnalyzedLogs": {
-    "description": "분석된 로그(보안 모니터링)의 시간당 사용량을 가져옵니다.\n**참고:** 이 엔드포인트는 지원이 중단되었습니다. 모든 제품의 시간당 사용량 데이터는 이제 [제품군 API별 시간당 사용량 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)에서 확인할 수 있습니다. 관련 마이그레이션 가이드는 [V1 시간당 사용량 API에서 V2로 마이그레이션하기](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/)를 참조하세요.",
-    "summary": "분석된 로그의 시간당 사용량 가져오기"
-  },
-  "GetUsageAuditLogs": {
-    "description": "감사 로그의 시간당 사용량을 가져옵니다.\n**참고:** 이 엔드포인트는 지원이 중단되었습니다.",
-    "summary": "감사 로그의 시간당 사용량 가져오기"
-  },
-  "GetUsageLambda": {
-    "description": "Lambda의 시간당 사용량을 가져옵니다.\n**참고:** 이 엔드포인트는 지원이 중단되었습니다. 모든 제품의 시간당 사용량 데이터는 이제 [제품군 API별 시간당 사용량 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)에서 확인할 수 있습니다. 관련 마이그레이션 가이드는 [V1 시간당 사용량 API에서 V2로 마이그레이션하기](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/)를 참조하세요.",
-    "summary": "Lambda의 시간당 사용량 가져오기"
-  },
   "GetUsageBillableSummary": {
     "description": "계정 전체에 대한 청구 가능한 사용량을 가져옵니다.\n\n이 엔드포인트는 [상위 수준 조직](https://docs.datadoghq.com/account_management/multi_organization/)에서만 액세스할 수 있습니다.",
     "summary": "계정 전체에 대한 청구 가능한 사용량 가져오기"
   },
-  "GetUsageCIApp": {
-    "description": "CI Visibility(테스트, 파이프라인, 스팬)의 시간당 사용량을 가져옵니다.\n**참고:** 이 엔드포인트는 지원이 중단되었습니다. 모든 제품의 시간당 사용량 데이터는 이제 [제품군 API별 시간당 사용량 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)에서 확인할 수 있습니다. 관련 마이그레이션 가이드는 [V1 시간당 사용량 API에서 V2로 마이그레이션하기](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/)를 참조하세요.",
-    "summary": "CI Visibility의 시간당 사용량 가져오기"
-  },
-  "GetUsageCloudSecurityPostureManagement": {
-    "description": "CSM Pro의 시간당 사용량 가져오기\n**참고:** 이 엔드포인트는 지원이 중단되었습니다. 모든 제품의 시간당 사용량 데이터는 이제 [제품군 API별 시간당 사용량 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)에서 확인할 수 있습니다. 관련 마이그레이션 가이드는 [V1 시간당 사용량 API에서 V2로 마이그레이션하기](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/)를 참조하세요.",
-    "summary": "CSM Pro의 시간당 사용량 가져오기"
-  },
-  "GetUsageCWS": {
-    "description": "클라우드 워크로드 보안의 시간당 사용량을 가져옵니다.\n**참고:** 이 엔드포인트는 지원이 중단되었습니다. 모든 제품의 시간당 사용량 데이터는 이제 [제품군 API별 시간당 사용량 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)에서 확인할 수 있습니다. 관련 마이그레이션 가이드는 [V1 시간당 사용량 API에서 V2로 마이그레이션하기](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/)를 참조하세요.",
-    "summary": "클라우드 워크로드 보안의 시간당 사용량 가져오기"
-  },
-  "GetUsageDBM": {
-    "description": "데이터베이스 모니터링의 시간당 사용량 가져오기\n**참고:** 이 엔드포인트는 지원이 중단되었습니다. 모든 제품의 시간당 사용량 데이터는 이제 [제품군 API별 시간당 사용량 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)에서 확인할 수 있습니다. 관련 마이그레이션 가이드는 [V1 시간당 사용량 API에서 V2로 마이그레이션하기](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/)를 참조하세요.",
-    "summary": "데이터베이스 모니터링의 시간당 사용량 가져오기"
-  },
-  "GetUsageFargate": {
-    "description": "[Fargate](https://docs.datadoghq.com/integrations/ecs_fargate/)의 시간당 사용량을 가져옵니다.\n**참고:** 이 엔드포인트는 지원이 중단되었습니다. 모든 제품의 시간당 사용량 데이터는 이제 [제품군 API별 시간당 사용량 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)에서 확인할 수 있습니다. 관련 마이그레이션 가이드는 [V1 시간당 사용량 API에서 V2로 마이그레이션하기](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/)를 참조하세요.",
-    "summary": "Fargate의 시간당 사용량 가져오기"
-  },
-  "GetUsageHosts": {
-    "description": "호스트 및 컨테이너의 시간당 사용량을 가져옵니다.\n**참고:** 이 엔드포인트는 지원이 중단되었습니다. 모든 제품의 시간당 사용량 데이터는 이제 [제품군 API별 시간당 사용량 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)에서 확인할 수 있습니다. 관련 마이그레이션 가이드는 [V1 시간당 사용량 API에서 V2로 마이그레이션하기](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/)를 참조하세요.",
-    "summary": "호스트 및 컨테이너의 시간당 사용량 가져오기"
-  },
   "GetHourlyUsageAttribution": {
-    "description": "시간당 사용량 속성을 가져옵니다. 다중 리전 데이터는 2023년 3월 1일부터 사용할 수 있습니다.\n\n이 API 엔드포인트는 페이지 지정을 지원합니다. 모든 레코드를 수신하도록 `next_record_id` 값이\n응답에 설정되어 있는지 검사하세요. 해당 값이 설정되어 있다면 다른 요청을 수행하고 `next_record_id`를 파라미터로 전달하세요.\n의사 코드 예시:\n\n```\nresponse := GetHourlyUsageAttribution(start_month)\ncursor := response.metadata.pagination.next_record_id\nWHILE cursor != null BEGIN\n  sleep(5 seconds)  # 속도 제한에 걸리지 않도록 방지\n  response := GetHourlyUsageAttribution(start_month, next_record_id=cursor)\n  cursor := response.metadata.pagination.next_record_id\nEND\n```",
+    "description": "시간당 사용량 속성을 가져옵니다. 다중 리전 데이터는 2023년 3월 1일부터 사용할 수 있습니다.\n\n**참고**: 모든 `estimated_*` 사용 유형은 2027-02-01에 지원이 중단됩니다.\n\n이 API 엔드포인트는 페이지 지정을 지원합니다. 모든 레코드를 수신하도록 `next_record_id` 값이\n응답에 설정되어 있는지 검사하세요. 해당 값이 설정되어 있다면 다른 요청을 수행하고 `next_record_id`를 파라미터로 전달하세요.\n의사 코드 예시:\n\n```\nresponse := GetHourlyUsageAttribution(start_month)\ncursor := response.metadata.pagination.next_record_id\nWHILE cursor != null BEGIN\n  sleep(5 seconds)  # 속도 제한에 걸리지 않도록 방지\n  response := GetHourlyUsageAttribution(start_month, next_record_id=cursor)\n  cursor := response.metadata.pagination.next_record_id\nEND\n```",
     "summary": "시간당 사용량 속성 가져오기"
-  },
-  "GetIncidentManagement": {
-    "description": "인시던트 관리의 시간당 사용량을 가져옵니다.\n**참고:** 이 엔드포인트는 지원이 중단되었습니다. 모든 제품의 시간당 사용량 데이터는 이제 [제품군 API별 시간당 사용량 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)에서 확인할 수 있습니다. 관련 마이그레이션 가이드는 [V1 시간당 사용량 API에서 V2로 마이그레이션하기](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/)를 참조하세요.",
-    "summary": "인시던트 관리의 시간당 사용량 가져오기"
-  },
-  "GetUsageIndexedSpans": {
-    "description": "인덱싱된 스팬의 시간당 사용량을 가져옵니다.\n**참고:** 이 엔드포인트는 지원이 중단되었습니다. 모든 제품의 시간당 사용량 데이터는 이제 [제품군 API별 시간당 사용량 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)에서 확인할 수 있습니다. 관련 마이그레이션 가이드는 [V1 시간당 사용량 API에서 V2로 마이그레이션하기](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/)를 참조하세요.",
-    "summary": "인덱싱된 스팬의 시간당 사용량 가져오기"
-  },
-  "GetIngestedSpans": {
-    "description": "수집된 스팬의 시간당 사용량을 가져옵니다.\n**참고:** 이 엔드포인트는 지원이 중단되었습니다. 모든 제품의 시간당 사용량 데이터는 이제 [제품군 API별 시간당 사용량 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)에서 확인할 수 있습니다. 관련 마이그레이션 가이드는 [V1 시간당 사용량 API에서 V2로 마이그레이션하기](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/)를 참조하세요.",
-    "summary": "수집된 스팬 시간당 사용량 가져오기"
-  },
-  "GetUsageInternetOfThings": {
-    "description": "IoT의 시간당 사용량 API를 가져옵니다.\n**참고:** 이 엔드포인트는 지원이 중단되었습니다. 모든 제품의 시간당 사용량 데이터는 이제 [제품군 API별 시간당 사용량 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)에서 확인할 수 있습니다. 관련 마이그레이션 가이드는 [V1 시간당 사용량 API에서 V2로 마이그레이션하기](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/)를 참조하세요.",
-    "summary": "IoT의 시간당 사용량 가져오기"
-  },
-  "GetUsageLogs": {
-    "description": "로그의 시간당 사용량 API를 가져옵니다.\n**참고:** 이 엔드포인트는 지원이 중단되었습니다. 모든 제품의 시간당 사용량 데이터는 이제 [제품군 API별 시간당 사용량 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)에서 확인할 수 있습니다. 관련 마이그레이션 가이드는 [V1 시간당 사용량 API에서 V2로 마이그레이션하기](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/)를 참조하세요.",
-    "summary": "로그의 시간당 사용량 가져오기"
-  },
-  "GetUsageLogsByRetention": {
-    "description": "보존 기간별로 인덱싱된 로그의 시간당 사용량 API를 가져옵니다.\n**참고:** 이 엔드포인트는 지원이 중단되었습니다. 모든 제품의 시간당 사용량 데이터는 이제 [제품군 API별 시간당 사용량 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)에서 확인할 수 있습니다. 관련 마이그레이션 가이드는 [V1 시간당 사용량 API에서 V2로 마이그레이션하기](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/)를 참조하세요.",
-    "summary": "보존 기준 시간당 로그 사용량 가져오기"
   },
   "GetUsageLogsByIndex": {
     "description": "인덱스 기준 로그의 시간당 사용량 API를 가져옵니다.",
     "summary": "인덱스 기준 로그의 시간당 사용량 가져오기"
   },
   "GetMonthlyUsageAttribution": {
-    "description": "월별 사용량 속성을 가져옵니다. 다중 리전 데이터는 2023년 3월 1일부터 사용할 수 있습니다.\n\n이 API 엔드포인트는 페이지 지정을 지원합니다. 모든 레코드를 수신하도록 `next_record_id` 값이\n응답에 설정되어 있는지 검사하세요. 해당 값이 설정되어 있다면 다른 요청을 수행하고 `next_record_id`를 파라미터로 전달하세요.\n의사 코드 예시:\n\n```\nresponse := GetMonthlyUsageAttribution(start_month)\ncursor := response.metadata.pagination.next_record_id\nWHILE cursor != null BEGIN\n  sleep(5 seconds)  # 속도 제한에 걸리지 않도록 방지\n  response := GetMonthlyUsageAttribution(start_month, next_record_id=cursor)\n  cursor := response.metadata.pagination.next_record_id\nEND\n```",
+    "description": "월별 사용량 속성을 가져옵니다. 다중 리전 데이터는 2023년 3월 1일부터 사용할 수 있습니다.\n\n**참고**: 모든 `estimated_*` 사용 유형은 2027-02-01에 지원이 중단됩니다.\n\n각 요청은 `start_month`로 지정된 달의 사용량을 반환합니다. `end_month`가 생략되거나\n`start_month`와 다를 경우, `start_month`와 동일하게 처리됩니다.\n여러 달의 사용량을 가져오려면 각 달에 대해 별도로 요청합니다.\n\n이 API 엔드포인트는 페이지 지정을 지원합니다. 모든 레코드를 수신하도록 `next_record_id` 값이\n응답에 설정되어 있는지 검사하세요. 해당 값이 설정되어 있다면 다른 요청을 수행하고 `next_record_id`를 파라미터로 전달하세요.\n의사 코드 예시:\n\n```\nresponse := GetMonthlyUsageAttribution(start_month)\ncursor := response.metadata.pagination.next_record_id\nWHILE cursor != null BEGIN\n  sleep(5 seconds)  # 속도 제한에 걸리지 않도록 방지\n  response := GetMonthlyUsageAttribution(start_month, next_record_id=cursor)\n  cursor := response.metadata.pagination.next_record_id\nEND\n```",
     "summary": "월별 사용량 속성 가져오기"
   },
-  "GetUsageNetworkFlows": {
-    "description": "네트워크 플로우의 시간당 사용량 API를 가져옵니다.\n**참고:** 이 엔드포인트는 지원이 중단되었습니다. 모든 제품의 시간당 사용량 데이터는 이제 [제품군 API별 시간당 사용량 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)에서 확인할 수 있습니다. 관련 마이그레이션 가이드는 [V1 시간당 사용량 API에서 V2로 마이그레이션하기](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/)를 참조하세요.",
-    "summary": "네트워크 플로우의 시간당 사용량 가져오기"
-  },
-  "GetUsageNetworkHosts": {
-    "description": "네트워크 호스트의 시간당 사용량을 가져옵니다.\n**참고:** 이 엔드포인트는 지원이 중단되었습니다. 모든 제품의 시간당 사용량 데이터는 이제 [제품군 API별 시간당 사용량 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)에서 확인할 수 있습니다. 관련 마이그레이션 가이드는 [V1 시간당 사용량 API에서 V2로 마이그레이션하기](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/)를 참조하세요.",
-    "summary": "네트워크 호스트의 시간당 사용량 가져오기"
-  },
-  "GetUsageOnlineArchive": {
-    "description": "온라인 아카이브의 시간당 사용량을 가져옵니다.\n**참고:** 이 엔드포인트는 지원이 중단되었습니다. 모든 제품의 시간당 사용량 데이터는 이제 [제품군 API별 시간당 사용량 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)에서 확인할 수 있습니다. 관련 마이그레이션 가이드는 [V1 시간당 사용량 API에서 V2로 마이그레이션하기](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/)를 참조하세요.",
-    "summary": "온라인 아카이브의 시간당 사용량 가져오기"
-  },
-  "GetUsageProfiling": {
-    "description": "프로파일링된 호스트의 시간당 사용량을 가져옵니다.\n**참고:** 이 엔드포인트는 지원이 중단되었습니다. 모든 제품의 시간당 사용량 데이터는 이제 [제품군 API별 시간당 사용량 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)에서 확인할 수 있습니다. 관련 마이그레이션 가이드는 [V1 시간당 사용량 API에서 V2로 마이그레이션하기](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/)를 참조하세요.",
-    "summary": "프로파일링된 호스트의 시간당 사용량 가져오기"
-  },
-  "GetUsageRumUnits": {
-    "description": "[RUM](https://docs.datadoghq.com/real_user_monitoring/) 단위의 시간당 사용량을 가져옵니다.\n**참고:** 이 엔드포인트는 지원이 중단되었습니다. 모든 제품의 시간당 사용량 데이터는 이제 [제품군 API별 시간당 사용량 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)에서 확인할 수 있습니다. 관련 마이그레이션 가이드는 [V1 시간당 사용량 API에서 V2로 마이그레이션하기](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/)를 참조하세요.",
-    "summary": "RUM 단위의 시간당 사용량 가져오기"
-  },
-  "GetUsageRumSessions": {
-    "description": "[RUM](https://docs.datadoghq.com/real_user_monitoring/) 세션의 시간당 사용량을 가져옵니다.\n**참고:** 이 엔드포인트는 지원이 중단되었습니다. 모든 제품의 시간당 사용량 데이터는 이제 [제품군 API별 시간당 사용량 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)에서 확인할 수 있습니다. 관련 마이그레이션 가이드는 [V1 시간당 사용량 API에서 V2로 마이그레이션하기](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/)를 참조하세요.",
-    "summary": "RUM 세션의 시간당 사용량 가져오기"
-  },
-  "GetUsageSDS": {
-    "description": "민감한 데이터 스캐너의 시간당 사용량을 가져옵니다.\n**참고:** 이 엔드포인트는 지원이 중단되었습니다. 모든 제품의 시간당 사용량 데이터는 이제 [제품군 API별 시간당 사용량 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)에서 확인할 수 있습니다. 관련 마이그레이션 가이드는 [V1 시간당 사용량 API에서 V2로 마이그레이션하기](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/)를 참조하세요.",
-    "summary": "민감한 데이터 스캐너의 시간당 사용량 가져오기"
-  },
-  "GetUsageSNMP": {
-    "description": "SNMP 기기의 시간당 사용량을 가져옵니다.\n**참고:** 이 엔드포인트는 지원이 중단되었습니다. 모든 제품의 시간당 사용량 데이터는 이제 [제품군 API별 시간당 사용량 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)에서 확인할 수 있습니다. 관련 마이그레이션 가이드는 [V1 시간당 사용량 API에서 V2로 마이그레이션하기](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/)를 참조하세요.",
-    "summary": "SNMP 기기의 시간당 사용량 가져오기"
-  },
   "GetUsageSummary": {
-    "description": "계정 전체의 모든 사용량을 가져옵니다.\n\nSDK 사용자 전용: `UsageSummaryResponse`, `UsageSummaryDate` 및\n`UsageSummaryDateOrg`의 모든 필드는 각 객체의 `additionalProperties` 맵을 통해 액세스할 수 있습니다.\n기존의 유형 지정 필드 게터는 변경되지 않습니다. 새로운 청구 기준에는\n유형 지정 필드 게터가 없습니다. 각 응답 수준에서 이용 가능한 모든 키를 열거하려면\n[사용량 요약에 사용 가능한 필드 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/get-available-fields-for-usage-summary/)를\n사용하세요.\n\n이 엔드포인트는 [상위 수준 조직](https://docs.datadoghq.com/account_management/multi_organization/)에서만 액세스할 수 있습니다.",
+    "description": "계정 전체의 모든 사용량을 가져옵니다.\n\nSDK 사용자 전용: `UsageSummaryResponse`, `UsageSummaryDate` 및\n`UsageSummaryDateOrg`의 모든 필드는 각 객체의 `additionalProperties` 맵을 통해 액세스할 수 있습니다.\n기존의 유형 지정 필드 게터는 변경되지 않습니다. 새로운 청구 기준에는\n유형 지정 필드 게터가 없습니다. 각 응답 수준에서 이용 가능한 모든 키를 열거하려면\n[사용량 요약에 사용 가능한 필드 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/get-available-fields-for-usage-summary/)를\n사용하세요.\n\n`usage_read` 권한이 필요합니다. 호출하는 조직과 그\n하위 조직의 사용량을 반환하며, 호출하는 조직이 하위 조직인 경우도 포함됩니다.\n하위 조직에서 호출하더라도 상위 조직이나 형제 조직에 대한 액세스 권한은 부여되지 않습니다.",
     "summary": "계정 전체 사용량 가져오기"
-  },
-  "GetUsageSynthetics": {
-    "description": "[Synthetics 검사](https://docs.datadoghq.com/synthetics/)의 시간당 사용량을 가져옵니다.\n**참고:** 이 엔드포인트는 지원이 중단되었습니다. 모든 제품의 시간당 사용량 데이터는 이제 [제품군 API별 시간당 사용량 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)에서 확인할 수 있습니다. 관련 마이그레이션 가이드는 [V1 시간당 사용량 API에서 V2로 마이그레이션하기](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/)를 참조하세요.",
-    "summary": "Synthetic 검사의 시간당 사용량 가져오기"
-  },
-  "GetUsageSyntheticsAPI": {
-    "description": "[Synthetics API 검사](https://docs.datadoghq.com/synthetics/) 시간당 사용량을 가져옵니다.\n**참고:** 이 엔드포인트는 지원이 중단되었습니다. 모든 제품의 시간당 사용량 데이터는 이제 [제품군 API별 시간당 사용량 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)에서 확인할 수 있습니다. 관련 마이그레이션 가이드는 [V1 시간당 사용량 API에서 V2로 마이그레이션하기](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/)를 참조하세요.",
-    "summary": "Synthetic API 검사의 시간당 사용량 가져오기"
-  },
-  "GetUsageSyntheticsBrowser": {
-    "description": "Synthetic 브라우저 검사의 시간당 사용량을 가져옵니다.\n**참고:** 이 엔드포인트는 지원이 중단되었습니다. 모든 제품의 시간당 사용량 데이터는 이제 [제품군 API별 시간당 사용량 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)에서 확인할 수 있습니다. 관련 마이그레이션 가이드는 [V1 시간당 사용량 API에서 V2로 마이그레이션하기](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/)를 참조하세요.",
-    "summary": "Synthetic 브라우저 검사의 시간당 사용량 가져오기"
-  },
-  "GetUsageTimeseries": {
-    "description": "[사용자 지정 메트릭](https://docs.datadoghq.com/developers/metrics/custom_metrics/)의 시간당 사용량을 가져옵니다.\n**참고:** 이 엔드포인트는 지원이 중단되었습니다. 모든 제품의 시간당 사용량 데이터는 이제 [제품군 API별 시간당 사용량 가져오기](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)에서 확인할 수 있습니다. 관련 마이그레이션 가이드는 [V1 시간당 사용량 API에서 V2로 마이그레이션하기](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/)를 참조하세요.",
-    "summary": "사용자 지정 메트릭 시간당 사용량 가져오기"
   },
   "GetUsageTopAvgMetrics": {
     "description": "시간당 평균으로 모든 [사용자 지정 메트릭](https://docs.datadoghq.com/developers/metrics/custom_metrics/)을 가져옵니다. month 파라미터를 사용하여 월간 누계 데이터 분석 정보를 가져오거나 day 파라미터를 사용하여 일간 분석 정보를 가져옵니다. 둘 중 하나의 파라미터를 반드시 사용해야 하며, 둘 중 하나만 허용됩니다.",
@@ -1175,7 +1051,7 @@
     "description": "조직의 사용자를 생성합니다.\n\n**참고**: 사용자는 애플리케이션 키가 관리자에 속한 경우\n관리자 액세스 역할로만 생성할 수 있습니다.",
     "summary": "사용자 생성하기",
     "request_description": "생성해야 하는 사용자 객체입니다.",
-    "request_schema_description": "사용자를 생성하고 편집하고 비활성화합니다."
+    "request_schema_description": "사용자를 생성, 편집 및 비활성화합니다."
   },
   "DisableUser": {
     "description": "조직에서 사용자를 삭제합니다.\n\n**참고:** 이 엔드포인트는 관리자에 속한 애플리케이션 키로만\n사용할 수 있습니다.",
@@ -1189,14 +1065,14 @@
     "description": "사용자 정보를 업데이트합니다.\n\n**참고**: 관리자에게 속한 애플리케이션 키로만 사용할 수 있습니다.",
     "summary": "사용자 업데이트하기",
     "request_description": "업데이트 설명입니다.",
-    "request_schema_description": "사용자를 생성하고 편집하고 비활성화합니다."
+    "request_schema_description": "사용자를 생성, 편집 및 비활성화합니다."
   },
   "Validate": {
     "description": "API 키(APP 키 아님)가 유효한지 검사합니다. 유효하지 않은 경우 403이 반환됩니다.",
     "summary": "API 키 검증하기"
   },
   "SubmitLog": {
-    "description": "HTTP를 통해 Datadog 플랫폼으로 로그를 전송합니다. HTTP 요청당 제한은 다음과 같습니다.\n\n- 페이로드당 최대 콘텐츠 크기(압축되지 않음): 5MB\n- 단일 로그의 최대 크기: 1MB\n- 여러 로그를 배열로 전송할 경우의 최대 배열 크기: 1000개 항목\n\n1MB를 초과하는 모든 로그는 허용되며 Datadog가 로그를 자릅니다.\n- 단일 로그 요청의 경우, API는 1MB 크기부터 로그를 자르고 2xx를 반환합니다.\n- 다중 로그 요청의 경우, API는 모든 로그를 처리하고 1MB보다 큰 로그만 잘라낸 후 2xx를 반환합니다.\n\nDatadog은 로그를 압축하여 전송할 것을 권장합니다.\n압축된 로그를 전송할 경우 요청에 `Content-Encoding: gzip` 헤더를 추가하세요.\n\nHTTP API가 응답하는 상태 코드는 다음과 같습니다.\n- 200: 양호\n- 400: 잘못된 요청(페이로드 형식 문제일 가능성이 높음)\n- 403: 권한 문제(유효하지 않은 API 키를 사용 중일 가능성이 높음)\n- 413: 페이로드가 너무 큼(배치가 압축 해제 상태에서 5MB를 초과함)\n- 5xx: 내부 오류, 일정 시간 후 요청을 재시도해야 함",
+    "description": "HTTP를 통해 Datadog 플랫폼으로 로그를 전송합니다. HTTP 요청당 제한은 다음과 같습니다.\n\n- 페이로드당 최대 콘텐츠 크기(압축되지 않음): 5MB\n- 단일 로그의 최대 크기: 1MB\n- 여러 로그를 배열로 전송할 경우의 최대 배열 크기: 1000개 항목\n\nAPI는 1MB보다 큰 로그를 수락하고 2xx 상태 코드를 반환하지만, Datadog은 해당 로그를 자르거나 삭제할 수 있습니다:\n- Datadog은 로그를 1MB에서 자릅니다.\n- 처리 후에도 로그가 너무 크면 Datadog은 해당 로그를 삭제합니다. Datadog은 삭제된 로그의 어떤 부분도 보관하지 않습니다.\n\n2xx 응답은 Datadog이 처리를 위해 요청을 수락했음을 의미합니다. 이는 Datadog이 요청에 포함된 모든 로그를 저장했음을 의미하지는 않습니다.\n다중 로그 요청의 경우, Datadog은 각 로그를 개별적으로 처리하며 너무 큰 로그만 자르거나 삭제합니다.\n\n최적의 성능을 위해 개별 로그의 크기를 25KB 이하로 유지하세요.\n[사용자 지정 로그 전달](https://docs.datadoghq.com/logs/log_collection/?tab=http#custom-log-forwarding)을 참조하세요.\n\nDatadog은 로그를 압축하여 전송할 것을 권장합니다.\n압축된 로그를 전송할 경우 요청에 `Content-Encoding: gzip` 헤더를 추가하세요.\n\nHTTP API가 응답하는 상태 코드는 다음과 같습니다.\n- 200: 양호\n- 400: 잘못된 요청(페이로드 형식 문제일 가능성이 높음)\n- 403: 권한 문제(유효하지 않은 API 키를 사용 중일 가능성이 높음)\n- 413: 페이로드가 너무 큼(배치가 압축 해제 상태에서 5MB를 초과함)\n- 5xx: 내부 오류, 일정 시간 후 요청을 재시도해야 함",
     "summary": "로그 전송하기",
     "request_description": "전송할 로그(JSON 포맷)입니다.",
     "request_schema_description": "구조화된 로그 메시지입니다."

@@ -4,45 +4,44 @@ further_reading:
 - link: /integrations/oracle/
   tag: Documentation
   text: Intégration Oracle de base
-title: Configurer Database Monitoring pour Oracle Autonomous Database
+title: Configuration de Database Monitoring pour Oracle Autonomous Database
 ---
-
 {{% dbm-oracle-definition %}}
 
 L'Agent recueille les données de télémétrie directement depuis la base de données, en se connectant en tant qu'utilisateur en lecture seule.
 
-## Avant de commencer
+## Avant de commencer {#before-you-begin}
 
-{{% dbm-supported-oracle-versions %}}
+{{% dbm-supported-oracle-versions-adb %}}
 
 {{% dbm-supported-oracle-agent-version %}}
 
-Incidence sur les performances
-: La configuration par défaut de l'Agent pour Database Monitoring est relativement souple. Néanmoins, vous pouvez ajuster certains paramètres comme l'intervalle de collecte et le taux d'échantillonnage des requêtes pour mieux répondre à vos besoins. Pour la plupart des workloads, l'Agent monopolise moins d'un pour cent du temps d'exécution des requêtes sur la base de données, et moins d'un pour cent du CPU. <br/><br/>
-La solution Database Monitoring de Datadog fonctionne comme une intégration et vient compléter l'Agent de base ([voir les benchmarks][1]).
+Impact sur les performances
+: La configuration par défaut de l'Agent pour Database Monitoring est prudente, mais vous pouvez ajuster les paramètres tels que l'intervalle de collecte et le taux d'échantillonnage des requêtes pour mieux répondre à vos besoins. Pour la plupart des charges de travail, l'Agent représente moins d'un pour cent du temps d'exécution des requêtes sur la base de données et moins d'un pour cent du CPU. <br/><br/>
+Database Monitoring s'exécute en tant qu'intégration au-dessus de l'Agent de base ([voir les benchmarks][1]).
 
-Proxies, répartiteurs de charge et poolers de connexion
-: L'Agent doit se connecter directement au host surveillé. L'Agent ne doit pas se connecter à la base de données via un proxy, un répartiteur de charge ou un pooler de connexion. Chaque Agent doit connaître le nom d'hôte sous-jacent et doit rester associé à un seul host pendant toute sa durée de vie, même en cas de basculement. Si l'Agent Datadog se connecte à différents hosts pendant son exécution, les valeurs des métriques seront incorrectes.
+Proxys, équilibreurs de charge et répartiteurs de connexion
+: L'Agent doit se connecter directement au host surveillé. L'Agent ne doit pas se connecter à la base de données via un proxy, un équilibreur de charge ou un pooler de connexions. Chaque Agent doit connaître le nom de host sous-jacent et doit rester sur un seul host pendant toute sa durée de vie, même en cas de basculement. Si le Datadog Agent se connecte à différents hosts pendant son exécution, les valeurs des métriques seront incorrectes.
 
 Considérations relatives à la sécurité des données
-: Consultez la rubrique [Informations sensibles][2] pour découvrir les données recueillies par l'Agent à partir de vos bases de données et la méthode à suivre pour garantir leur sécurité.
+: Consultez [Informations sensibles][2] pour en savoir plus sur les données que l'Agent collecte à partir de vos bases de données et sur la manière de garantir leur sécurité.
 
-## Configuration
+## Configuration {#setup}
 
-Effectuez les opérations suivantes pour activer Database Monitoring avec votre base de données Oracle :
+Effectuez les opérations suivantes pour activer Database Monitoring avec votre base de données Oracle :
 
-1. [Créer l'utilisateur Datadog](#créer-lutilisateur-datadog)
-1. [Accorder à l'utilisateur l'accès à la base de données](#accorder-à-lutilisateur-laccès-à-la-base-de-données)
-1. [Installer l'Agent](#installer-l-agent)
-1. [Configurer l'Agent](#configurer-lagent)
-1. [Installer ou vérifier l'intégration Oracle](#installer-ou-vérifier-lintégration-oracle)
-1. [Valider la configuration](#valider-la-configuration)
+1. [Créer l'utilisateur Datadog](#create-the-datadog-user)
+1. [Accorder à l'utilisateur l'accès à la base de données](#grant-the-user-access-to-the-database)
+1. [Installez l'Agent](#install-the-agent)
+1. [Configurer l'Agent](#configure-the-agent)
+1. [Installer ou vérifier l'intégration Oracle](#install-or-verify-the-oracle-integration)
+1. [Valider la configuration](#validate-the-setup)
 
-### Créer l'utilisateur Datadog 
+### Créer l'utilisateur Datadog {#create-the-datadog-user}
 
 {{% dbm-create-oracle-user %}}
 
-### Accorder à l'utilisateur l'accès à la base de données
+### Accorder à l'utilisateur l'accès à la base de données {#grant-the-user-access-to-the-database}
 
 ```SQL
 grant create session to datadog ;
@@ -77,27 +76,29 @@ grant select on v$dataguard_config to datadog ;
 grant select on v$dataguard_stats to datadog ;
 grant select on v$transaction to datadog;
 grant select on v$locked_object to datadog;
+grant select on v$lock to datadog ;
+grant select on gv$lock to datadog ;
 grant select on dba_objects to datadog;
 grant select on cdb_data_files to datadog;
 grant select on dba_data_files to datadog;
 ```
 
-### Stocker votre mot de passe de manière sécurisée
+### Stockez votre mot de passe de manière sécurisée {#securely-store-your-password}
 {{% dbm-secret %}}
 
-### Installer l'Agent
+### Installer l'Agent {#install-the-agent}
 
-Consultez la documentation [Architecture de configuration DBM][12] pour déterminer où installer l'Agent. L'Agent ne nécessite aucun client Oracle externe.
+Consultez la documentation [DBM Setup Architecture][12] pour déterminer où installer l'Agent. L'Agent ne nécessite aucun client Oracle externe.
 
 Pour les étapes d'installation, consultez les [instructions d'installation de l'Agent][8].
 
-### Configurer l'Agent
+### Configurez l'Agent {#configure-the-agent}
 
-Téléchargez le fichier zip du wallet depuis Oracle Cloud et décompressez-le.
+Téléchargez le fichier zip du portefeuille depuis Oracle Cloud et décompressez-le.
 
-Créez le fichier de configuration Oracle de l'Agent `/etc/datadog-agent/conf.d/oracle.d/conf.yaml`. Consultez l'[exemple de fichier de configuration][11] pour toutes les options de configuration disponibles.
+Créez le fichier de configuration de l'Agent Oracle `/etc/datadog-agent/conf.d/oracle.d/conf.yaml`. Consultez l'[exemple de fichier de configuration][11] pour connaître toutes les options de configuration disponibles.
 
-**Remarque :** le sous-répertoire de configuration pour les versions de l'Agent comprises entre `7.50.1` et `7.53.0` est `oracle-dbm.d`. Consultez la section [Configurer l'intégration Oracle sur l'Agent 7.50.1+][13] pour en savoir plus.
+**Remarque :** Le sous-répertoire de configuration pour les versions de l'Agent comprises entre `7.50.1` et `7.53.0` est `oracle-dbm.d`. Consultez [Configuration de l'intégration Oracle sur l'Agent 7.50.1+][13] pour plus de détails.
 
 Définissez les paramètres de configuration `protocol` et `wallet`.
 
@@ -126,17 +127,17 @@ instances:
       - 'env:<CUSTOM_ENV>'
 ```
 
-Une fois toute la configuration de l'Agent terminée, [redémarrez l'Agent Datadog][4].
+Une fois la configuration de l'Agent terminée, [redémarrez le Datadog Agent][4].
 
-### Valider la configuration
+### Valider la configuration {#validate-the-setup}
 
 [Exécutez la sous-commande status de l'Agent][5] et recherchez `oracle` dans la section **Checks**. Accédez au dashboard [DBM Oracle Database Overview][7] et à la page [Databases][6] dans Datadog pour commencer.
 
-## Requêtes personnalisées
+## Requêtes personnalisées {#custom-queries}
 
-Database Monitoring prend en charge les requêtes custom pour les bases de données Oracle. Consultez le fichier [conf.yaml.example][12] pour en savoir plus sur les options de configuration disponibles.
+Database Monitoring prend en charge les requêtes personnalisées pour les bases de données Oracle. Consultez le [conf.yaml.example][12] pour en savoir plus sur les options de configuration disponibles.
 
-<div class="alert alert-danger">L'exécution de requêtes custom peut entraîner des coûts ou des frais supplémentaires facturés par Oracle.</div>
+<div class="alert alert-danger">L'exécution de requêtes personnalisées peut entraîner des coûts ou des frais supplémentaires facturés par Oracle.</div>
 
 [1]: /fr/database_monitoring/agent_integration_overhead/?tab=oracle
 [2]: /fr/database_monitoring/data_collected/#sensitive-information
@@ -151,6 +152,6 @@ Database Monitoring prend en charge les requêtes custom pour les bases de donn�
 [12]: /fr/database_monitoring/architecture/
 [13]: /fr/integrations/guide/oracle-check-upgrade-7.50.1/
 
-## Pour aller plus loin
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}

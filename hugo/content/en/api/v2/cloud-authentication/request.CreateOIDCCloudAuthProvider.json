@@ -3,8 +3,9 @@
     "type": "custom_oidc_provider_config",
     "attributes": {
       "provider_name": "oidc-de20b7e944abfac3",
-      "issuer_url": "https://oidc-de20b7e944abfac3.example.com",
-      "discovery_type": "oidc_discovery",
+      "issuer_url": "https://example.com/oidc-de20b7e944abfac3",
+      "discovery_type": "direct_jwks",
+      "jwks_url": "https://www.googleapis.com/oauth2/v3/certs",
       "audiences": [
         "sdk-test"
       ]

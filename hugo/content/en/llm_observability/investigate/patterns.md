@@ -37,6 +37,9 @@ Patterns automatically clusters your LLM application's production traffic into m
 
 You can create multiple named Patterns, each scoped to a different application, span type, or use case.
 
+{{< youtube id="vobv758dVyY" title="Find AI Agent Evaluation Gaps with Datadog Patterns" >}}
+<br/>
+
 ## How it works
 
 Patterns uses a mix of calls to your [connected LLM provider account][1] and text embeddings to give you an interpretable view of production behavior without manual tagging.

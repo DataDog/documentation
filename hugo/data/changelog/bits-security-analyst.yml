@@ -115,3 +115,20 @@ entries:
       - ListSecurityAgentInvestigations
     title: Promote Bits Security Analyst investigation endpoints to general 
       availability
+  - change_type: modified
+    date: '2026-12-21'
+    link: https://github.com/DataDog/documentation/pull/43258
+    operations:
+      - CreateSecurityAgentSituationalKnowledge
+      - CreateSecurityAgentSkill
+      - DeleteSecurityAgentSituationalKnowledge
+      - DeleteSecurityAgentSkill
+      - GetSecurityAgentGlobalKnowledge
+      - GetSecurityAgentSituationalKnowledge
+      - GetSecurityAgentSkill
+      - ListSecurityAgentSituationalKnowledge
+      - ListSecurityAgentSkills
+      - UpdateSecurityAgentGlobalKnowledge
+      - UpdateSecurityAgentSituationalKnowledge
+      - UpdateSecurityAgentSkill
+    title: Graduate Bits Security Analyst org context endpoints out of preview

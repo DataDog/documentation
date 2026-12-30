@@ -23,6 +23,9 @@ further_reading:
 
 Agent Observability Insights automatically analyzes the traces Agent Observability receives from your application to find recurring cost and reliability problems. Use Insights to prioritize what to fix without reviewing traces one at a time.
 
+{{< youtube id="XrgRDH0LOLc" title="Find and Fix AI Agent Quality Issues with Datadog Agent Observability Insights" >}}
+<br/>
+
 Each insight includes a root cause that describes the recurring behavior, and trace and span evidence that supports the finding. Depending on the insight type, an insight can also include:
 
 - An impact assessment, such as recoverable spend or the number of affected calls or sessions

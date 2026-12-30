@@ -77,7 +77,7 @@ Datadog은 OpenAI, Hugging Face, Gemini, Anthropic부터 OpenRouter에서 제공
 
 해당하는 세부 내역 태그에서 확인할 수 없는 세부 정보에는 `unknown`을 사용합니다. `unknown` 값은 사용량이 0임을 의미하지 않습니다. 예를 들어, 공급자가 캐시 사용량을 보고하지 않는 경우 입력 토큰에 `input_type:unknown`로 태그를 지정합니다. 캐시 또는 추론 사용량을 개별 모달리티에 할당할 수 없는 경우, 값은 알려진 범주를 유지하고 `token_modality:unknown`을 사용합니다.
 
-{{< img src="llm_observability/input_token_breakdown.png" alt="캐시되지 않은 토큰과 캐시 읽기 토큰으로 구분된 텍스트 및 오디오 사용량을 보여주는 입력 토큰 툴팁" caption="모달리티 및 캐시 범주별로 분류된 LLM 스팬의 입력 토큰" style="width:100%;" >}}
+{{< img src="llm_observability/input_token_breakdown.png" alt="텍스트 및 오디오 사용량을 캐시되지 않은 토큰과 캐시에서 읽은 토큰으로 나누어 표시하는 입력 토큰 툴팁" caption="모달리티 및 캐시 범주별로 분류된 LLM 스팬의 입력 토큰" style="width:100%;" >}}
 
 ### 총계 메트릭과 세부 내역 메트릭 중에서 선택 {#choose-between-total-and-breakdown-metrics}
 
@@ -105,7 +105,7 @@ sum:ml_obs.span.llm.cost{ml_app:my-app} by {io_type,token_modality}.as_count()
 sum:ml_obs.span.llm.tokens{ml_app:my-app,io_type:input} by {input_type,token_modality}.as_count()
 ```
 
-{{< img src="llm_observability/cost_by_token_modality.png" alt="오디오와 텍스트 비용을 센트 단위로 보여주는 토큰 모달리티별 예상 LLM 비용 꺾은선 차트" caption="센트 단위로 표시된 토큰 모달리티별 예상 LLM 비용" style="width:100%;" >}}
+{{< img src="llm_observability/cost_by_token_modality.png" alt="오디오 및 텍스트 비용을 센트 단위로 표시하는 토큰 모달리티별 예상 LLM 비용 선 차트" caption="센트 단위로 표시되는 토큰 모달리티별 예상 LLM 비용" style="width:100%;" >}}
 
 유효한 총 비용 또는 토큰 수가 있는 스팬의 경우, 해당 세부 내역 값의 합계는 총계와 같습니다. 비용이나 토큰에 대한 총계를 사용할 수 없는 경우, 세부 내역 메트릭은 사용 가능한 입력 또는 출력 값을 유지합니다. 해당 총계 분포에는 관측치가 기록되지 않습니다.
 
@@ -117,13 +117,13 @@ Datadog의 LLM 비용 및 토큰 메트릭은 `model_name`, `model_provider`, `m
 
 <div class="alert alert-info">사용자 지정 태그는 LLM <strong>비용</strong>(<code>ml_obs.span.* cost</code>) 및 <strong>토큰</strong>(<code>ml_obs.span.* tokens</code>) 메트릭에만 적용됩니다. 기타 스팬 메트릭(예: <code>ml_obs.span.duration</code>)은 영향을 받지 않습니다.</div>
 
-### 작동 방식 {#how-it-works}
+### How it works {#how-it-works}
 
 1. SDK의 `tags` 파라미터(또는 자동 계측)를 사용하여 비용을 분석하려는 속성으로 LLM 스팬에 태그를 지정합니다.
-2. 동일한 주석에서 해당 태그 키를 `cost_tags`(Python) 또는 `costTags`(Node.js) 파라미터에 전달하여 비용 메트릭으로 전파할 태그 키를 표시합니다. 전체 계측 구문 및 타이밍 규칙은 [SDK 참조][7]에서 확인하세요.
+2. 동일한 주석에서 해당 태그 키를 `cost_tags`(Python) 또는 `costTags`(Node.js) 파라미터에 전달하여 비용 메트릭으로 전파할 태그 키를 표시합니다. 전체 계측 구문 및 타이밍 규칙은 [SDK 참조][7]에서 확인하세요. OpenTelemetry 계측의 경우 `_dd.ml_obs.cost_tags` 스팬 속성을 설정하세요. [OpenTelemetry 비용 태그][12]를 참조하세요.
 3. 전파되면 해당 태그 키가 LLM 비용 및 토큰 메트릭에 태그로 표시됩니다. 대시보드, 모니터, 노트북, 트레이스 검색 등 Datadog 내에서 이러한 메트릭을 사용하는 모든 곳에서 사용할 수 있습니다.
 
-<div class="alert alert-warning">값이 제한된 태그만 구성하세요(예: <code>team</code>, <code>customer_tier</code>또는 <code>feature</code>). 값이 제한되지 않거나 카디널리티가 높은 태그(예: 사용자 ID 또는 요청 ID)는 완전히 지원되지 않으며 결과 메트릭에서 잘리거나 생략될 수 있습니다.</div>
+<div class="alert alert-warning">값이 제한된 태그만 구성하세요(예: <code>team</code>, <code>customer_tier</code>, or <code>feature</code>). 값이 제한되지 않거나 카디널리티가 높은 태그(예: 사용자 ID 또는 요청 ID)는 완전히 지원되지 않으며 결과 메트릭에서 잘리거나 생략될 수 있습니다.</div>
 
 ### 사용 사례: 애플리케이션 속성별로 비용 필터링 및 그룹화 {#use-case-filter-and-group-spend-by-an-application-attribute}
 

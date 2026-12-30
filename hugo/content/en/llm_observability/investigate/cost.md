@@ -10,6 +10,9 @@ Agent Observability automatically calculates an estimated cost for each LLM requ
 
 By aggregating this information across traces and applications, you can gain insights into the user patterns of your LLM models and their impact on overall spending.
 
+{{< youtube id="OyzVWaWYnDc" title="How to Optimize AI Agent Costs with Datadog Agent Observability" >}}
+<br/>
+
 Use cases:
 - See and understand where LLM spend is coming from, at the model, request, and application levels
 - Track changes in token usage and cost over time to proactively guard against higher bills in the future

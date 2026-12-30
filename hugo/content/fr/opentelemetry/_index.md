@@ -10,6 +10,10 @@ aliases:
 cascade:
   algolia:
     rank: 70
+description: Envoyez des traces, des métriques et des logs OpenTelemetry à Datadog.
+  Utilisez la configuration DDOT recommandée, la configuration OpenTelemetry en amont
+  si vous utilisez uniquement des composants du projet OpenTelemetry, ou une autre
+  méthode pour envoyer vos données.
 further_reading:
 - link: /opentelemetry/compatibility/
   tag: Documentation
@@ -27,17 +31,6 @@ further_reading:
   tag: Blog
   text: Surveiller les apps instrumentées avec OpenTelemetry grâce à la prise en charge
     du contexte des traces W3C
-- link: https://www.datadoghq.com/blog/ingest-opentelemetry-traces-metrics-with-datadog-exporter/
-  tag: Blog
-  text: Envoyer des métriques et des traces depuis le Collector OpenTelemetry vers
-    Datadog via l'exportateur Datadog
-- link: https://www.datadoghq.com/blog/opentelemetry-logs-datadog-exporter/
-  tag: Blog
-  text: Transmettre des logs depuis le Collector OpenTelemetry avec l'exportateur
-    Datadog
-- link: https://www.datadoghq.com/about/latest-news/press-releases/datadog-announces-opentelemetry-protocol-support/
-  tag: Blog
-  text: Ingestion OTLP dans l'Agent
 - link: https://www.datadoghq.com/blog/aws-opentelemetry-lambda-layer-datadog/
   tag: Blog
   text: En savoir plus sur la couche Lambda gérée AWS pour OpenTelemetry
@@ -62,6 +55,9 @@ further_reading:
   tag: Blog
   text: Contrôlez le volume de traces avec l'échantillonnage basé sur la fin (tail-based
     sampling) d'OpenTelemetry
+- link: https://www.datadoghq.com/blog/datadog-opentelemetry/
+  tag: Blog
+  text: Passez à OpenTelemetry à votre rythme avec Datadog OpenTelemetry (DDOT)
 title: OpenTelemetry dans Datadog
 ---
 {{< learning-center-callout hide_image="true" header="Essayez « Introduction à OTel avec Datadog » dans le Learning Center" btn_title="Inscrivez-vous maintenant" btn_url="https://learn.datadoghq.com/courses/otel-with-datadog">}}
@@ -70,86 +66,79 @@ title: OpenTelemetry dans Datadog
 
 ## Présentation {#overview}
 
-[OpenTelemetry][1] (OTel) fournit des protocoles standardisés pour la collecte et l'acheminement des données de télémétrie. Datadog prend en charge plusieurs méthodes pour collecter et analyser les données de télémétrie provenant d'applications instrumentées avec OpenTelemetry, que vous utilisiez une infrastructure Datadog existante ou que vous préfériez une configuration indépendante du fournisseur.
+Utilisez Datadog pour surveiller la santé de vos services et enquêter sur les problèmes à partir de vos données [OpenTelemetry][1] (OTel). Regroupez les traces, les métriques, les logs et les données d'infrastructure pour comprendre où un problème survient et ce qui pourrait en être la cause.
 
-### Pourquoi OpenTelemetry avec Datadog&nbsp;? {#why-opentelemetry-with-datadog}
+- **Surveillez vos services** : suivez les taux de requêtes, les erreurs et la latence, et créez des dashboards et des alertes à partir de vos données OpenTelemetry.
+- **Enquêtez sur tous les signaux** : suivez une requête lente à travers les services, examinez les logs associés et vérifiez l'utilisation des ressources sur les hosts et les conteneurs concernés.
+- **Conservez votre instrumentation OpenTelemetry** : adoptez les composants Datadog OpenTelemetry (DDOT) un par un, ou envoyez des données via le protocole OpenTelemetry (OTLP) à partir de SDK et de collecteurs OpenTelemetry en amont. Les composants DDOT fonctionnent à la place de leurs équivalents en amont, vous pouvez donc basculer de l'un à l'autre.
 
-Datadog fournit une observabilité avancée pour toute la télémétrie de vos applications, quelle que soit sa source. En prenant en charge OpenTelemetry, Datadog offre :
+Datadog mappe les attributs de ressource `service.name`, `deployment.environment.name` et `service.version` aux [tags de service unifiés][2], afin que vous puissiez filtrer la télémétrie par service, environnement et version. Pour les exigences de corrélation et la configuration, consultez [Corréler des données OpenTelemetry][3].
 
-- **Flexibilité et choix** : utilisez une instrumentation standardisée tout en conservant la liberté de vous adapter à l'évolution de vos besoins technologiques.
-- **Prise en charge complète des langages** : surveillez vos applications de manière cohérente sur l'ensemble de votre pile technologique.
-- **Instrumentation unifiée** : maintenez une approche unique de l'instrumentation sur l'ensemble de vos systèmes.
-- **Analyses puissantes** : combinez la standardisation d'OpenTelemetry avec les capacités robustes d'analyse, de visualisation et d'alerte de Datadog.
+## Choisir une configuration {#choose-a-setup}
 
-Que vous utilisiez déjà OpenTelemetry ou que vous envisagiez de l'adopter, Datadog propose des options flexibles pour répondre à vos besoins.
+Chaque configuration comporte deux parties : un SDK dans votre application et une route qui envoie vos données à Datadog. Datadog recommande la configuration DDOT. Si vous utilisez uniquement des composants du projet OpenTelemetry, utilisez la configuration OpenTelemetry en amont. Vous pouvez également combiner des composants des deux configurations : par exemple, un SDK DDOT peut envoyer des données vers un collecteur en amont. Consultez [Envoyer des données OpenTelemetry à Datadog][13]. Pour choisir votre SDK en premier, consultez [Instrumenter vos applications][15].
 
-### Décisions clés {#key-decisions}
+### DDOT (recommandé) {#ddot-recommended}
 
-Deux décisions principales sont à prendre lorsque vous utilisez OpenTelemetry avec Datadog :
+Datadog OpenTelemetry (DDOT) est un ensemble de composants OpenTelemetry que Datadog développe et prend en charge. Chacun remplace un composant en amont, vous pouvez donc les adopter un par un. Les composants DDOT envoient des données OTLP standard, vous pouvez donc également envoyer vos données vers d'autres backends compatibles OTLP.
 
-- [Comment instrumenter vos applications](#instrument-your-applications)
-- [Comment envoyer vos données à Datadog](#send-opentelemetry-data-to-datadog)
+{{< img src="/opentelemetry/setup/otel-path-ddot.png" alt="Le SDK DDOT envoie des données OTLP au collecteur DDOT, qui envoie la télémétrie à Datadog. Un Datadog Agent recommandé fournit Remote Configuration." style="width:100%;" >}}
 
-Les fonctionnalités à votre disposition dépendent de ces choix. Par exemple, l'utilisation de l'API OpenTelemetry avec le SDK Datadog donne accès à davantage de fonctionnalités Datadog que l'utilisation du SDK OpenTelemetry seul.
+| Composant | Ce qu’il fait |
+|---|---|
+| [SDK DDOT][4] (Preview) | Instrumentez votre application. Un SDK DDOT est la version Datadog du SDK OpenTelemetry pour votre langage, avec le support de Datadog et des fonctionnalités spécifiques à Datadog, telles que Live Debugger, Dynamic Instrumentation, Database Monitoring et Continuous Profiler. |
+| [Collecteur DDOT][5] (Preview) | Reçoit votre télémétrie, la traite et l'envoie à Datadog. Il s'agit d'un collecteur OpenTelemetry construit par Datadog. |
+| [Full-Host Profiler][6] (Limited Availability) | Établit le profil de chaque processus sur un host. |
 
-Pour en savoir plus, consultez la page relative à la [compatibilité des fonctionnalités][9].
+Déployez les composants DDOT avec des outils OpenTelemetry standard, tels que l'opérateur OpenTelemetry et les charts Helm. Datadog recommande [d'exécuter le Datadog Agent à leurs côtés][7] pour bénéficier des fonctionnalités DDOT spécifiques à Datadog, telles que Live Debugger, Dynamic Instrumentation et Continuous Profiler. Les traces, les métriques et les logs sont toujours envoyés via OTLP au collecteur. Consultez [Compatibilité des fonctionnalités][14].
 
-## Instrumentez vos applications {#instrument-your-applications}
-
-Il existe plusieurs façons d'instrumenter vos applications avec OpenTelemetry et Datadog. Chaque approche offre des fonctionnalités différentes et présente divers niveaux de neutralité vis-à-vis des fournisseurs.
-
-- **OpenTelemetry complet** : utilisez le SDK et l'API OpenTelemetry pour une configuration neutre vis-à-vis des fournisseurs.
-- **API OpenTelemetry** : utilisez l'API OpenTelemetry avec l'implémentation du SDK de Datadog.
-- **Bibliothèques d'instrumentation OpenTelemetry** : étendez l'observabilité de Datadog à d'autres frameworks et technologies.
-
-Pour en savoir plus, consultez la section [Instrumenter vos applications][8].
-
-## Envoyer des données OpenTelemetry à Datadog {#send-opentelemetry-data-to-datadog}
-
-Si vos applications et services sont instrumentés avec des bibliothèques OpenTelemetry, vous pouvez choisir comment envoyer les données de traces, de métriques et de logs à Datadog.
-
-<div class="alert alert-info"><strong>Vous ne savez pas quelle configuration vous convient ?</strong><br> Consultez le tableau <a href="/opentelemetry/compatibility/">Compatibilité des fonctionnalités</a> pour comprendre quelles fonctionnalités Datadog sont prises en charge.</div>
-
-### Option 1 : Utiliser le Datadog Agent avec le collecteur DDOT (recommandé) {#option-1-use-the-datadog-agent-with-ddot-collector-recommended}
-
-{{< img src="/opentelemetry/setup/ddot-collector-2.png" alt="Présentation de l'architecture du collecteur DDOT, qui est intégré au Datadog Agent." style="width:100%;" >}}
-
-**Idéal pour** : les utilisateurs cherchant à bénéficier à la fois de la neutralité vis-à-vis des fournisseurs OTel et des innovations de l'écosystème Datadog, telles que :
-
-- Fleet Automation
-- Container Monitoring en direct
-- Kubernetes Explorer
-- Live Processes
-- Cloud Network Monitoring
-- Universal Service Monitoring
-- {{< translate key="integration_count" >}}+ Intégrations Datadog
+**Idéal pour** : les Teams qui souhaitent que Datadog crée et prenne en charge leurs composants OpenTelemetry.
 
 {{< whatsnext desc=" " >}}
-    {{< nextlink href="/opentelemetry/setup/ddot_collector/" >}}En savoir plus sur l'utilisation du Datadog Agent avec le collecteur DDOT{{< /nextlink >}}
+    {{< nextlink href="/opentelemetry/getting_started/kubernetes/?tab=ddot" >}}Installer DDOT avec le guide de démarrage rapide Kubernetes{{< /nextlink >}}
+    {{< nextlink href="/opentelemetry/setup/ddot_collector/" >}}En savoir plus sur le collecteur DDOT{{< /nextlink >}}
 {{< /whatsnext >}}
 
-### Option 2 : Utiliser le collecteur OpenTelemetry {#option-2-use-the-opentelemetry-collector}
+### OpenTelemetry en amont {#upstream-opentelemetry}
 
-{{< img src="/opentelemetry/setup/otel-collector.png" alt="Diagramme : le SDK OpenTelemetry dans le code envoie des données via OTLP au host exécutant le collecteur OpenTelemetry avec l'exportateur Datadog, qui les transfère vers la plateforme d'observabilité de Datadog." style="width:100%;" >}}
+Utilisez le [SDK OpenTelemetry en amont][8] et le [collecteur OpenTelemetry en amont][9], et envoyez des données OTLP vers l'ingestion OTLP de Datadog. Chaque composant provient du projet OpenTelemetry.
 
-**Idéal pour** : les utilisateurs d'OTel, nouveaux ou existants, souhaitant une configuration totalement neutre vis-à-vis des fournisseurs.
+{{< img src="/opentelemetry/setup/otel-path-upstream.png" alt="Le SDK OpenTelemetry en amont envoie des données OTLP au collecteur OpenTelemetry en amont, qui les envoie via HTTP à Datadog." style="width:100%;" >}}
 
-- Neutralité totale vis-à-vis des fournisseurs pour l'envoi de données OpenTelemetry à Datadog
-- Options de configuration flexibles telles que l'échantillonnage basé sur la fin et les transformations de données
+**Idéal pour** : les Teams dont la politique autorise uniquement les composants OpenTelemetry amont, ou les applications dans des langages non pris en charge par les SDK DDOT.
 
 {{< whatsnext desc=" " >}}
-    {{< nextlink href="/opentelemetry/setup/collector_exporter/" >}}En savoir plus sur l'utilisation du collecteur OTel{{< /nextlink >}}
+    {{< nextlink href="/opentelemetry/getting_started/kubernetes/?tab=upstream" >}}Installer OpenTelemetry en amont avec le guide de démarrage rapide Kubernetes{{< /nextlink >}}
+    {{< nextlink href="/opentelemetry/setup/collector_exporter/" >}}Configurer le collecteur OpenTelemetry en amont{{< /nextlink >}}
 {{< /whatsnext >}}
 
-### Options de configuration supplémentaires {#additional-setup-options}
+## Autres configurations {#other-setups}
 
-Pour d'autres options de configuration, y compris l'ingestion OTLP directe, consultez [Envoyer des données à Datadog][7].
+| Si vous | Utilisez |
+|---|---|
+| Vous ne pouvez pas exécuter de Collector, par exemple sur des fonctions serverless ou des plateformes gérées | [Ingestion OTLP directe][10] : vos applications envoient des données via OTLP directement à Datadog. |
+| Vous exécutez déjà le Datadog Agent | [Le Datadog Agent][11] : le Datadog Agent reçoit les données OTLP sur son endpoint OTLP ou exécute le [Collector de l'Agent][16], un Collector OpenTelemetry qui s'exécute aux côtés du Datadog Agent. |
+| Exécutez un collecteur qui utilise Datadog Exporter | [Datadog Exporter][12] : conservez votre configuration existante. |
+
+Pour comparer chaque configuration, consultez [Envoyer des données OpenTelemetry à Datadog][13]. Pour vérifier quelles fonctionnalités Datadog chaque configuration prend en charge, consultez [Compatibilité des fonctionnalités][14].
 
 ## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://opentelemetry.io/
-[7]: /fr/opentelemetry/setup
-[8]: /fr/opentelemetry/instrument/
-[9]: /fr/opentelemetry/compatibility/
+[2]: /fr/getting_started/tagging/unified_service_tagging/
+[3]: /fr/opentelemetry/correlate/
+[4]: /fr/opentelemetry/instrument/ddot_sdks/
+[5]: /fr/opentelemetry/setup/ddot_collector/
+[6]: /fr/profiler/enabling/full_host/
+[7]: /fr/opentelemetry/setup/ddot_collector/kubernetes/#install-the-core-datadog-agent-alongside-ddot
+[8]: /fr/opentelemetry/instrument/upstream_otel_sdks/
+[9]: /fr/opentelemetry/setup/collector_exporter/
+[10]: /fr/opentelemetry/setup/otlp_ingest/
+[11]: /fr/opentelemetry/setup/agent/
+[12]: /fr/opentelemetry/setup/collector_exporter/datadog_exporter/
+[13]: /fr/opentelemetry/setup/
+[14]: /fr/opentelemetry/compatibility/
+[15]: /fr/opentelemetry/instrument/
+[16]: /fr/opentelemetry/setup/agent/#agents-collector

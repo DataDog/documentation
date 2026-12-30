@@ -31,25 +31,26 @@ El SDK envía el JWT junto con su token de cliente de Datadog existente. El toke
 
 - Acceso a la autorización de sujetos y proveedores OIDC personalizados en Workload Identity Federation (WIF).
 - El permiso **Workload Identity Federation Write** para registrar un proveedor OIDC personalizado en WIF, y el permiso **Feature Flag Environment Write** para configurar el entorno. Consulte [Permisos y Access Control][7].
-- Un backend que emite JWT firmados y publica sus claves de firma públicas en un punto de conexión JWKS.
+- Un backend que emite JWT firmados y publica sus claves públicas de firma en un punto de conexión JWKS.
 
 ### Clientes compatibles {#supported-clients}
 
 | SDK | Versión mínima |
 |-----|-----------------|
-| [Navegador][4] (`@datadog/openfeature-browser`) | `2.4.0` |
+| [Android][12] (`dd-sdk-android-flags`) | `3.17.0` |
+| [Browser][4] (`@datadog/openfeature-browser`) | `2.4.0` |
 | [iOS][11] (`DatadogFlags`) | `3.23.0` |
 
-Consulte los [SDK de cliente][1] para obtener instrucciones de instalación.
+Consulte [Client SDKs][1] para obtener instrucciones de instalación.
 
 ## Configure la autorización de sujetos {#set-up-subject-authorization}
 
 Configure la autorización de sujetos en este orden:
 
 1. [Prepare las claves de firma y publique un JWKS](#prepare-signing-keys-and-publish-a-jwks). Genere o seleccione claves de firma compatibles y publique las claves públicas en un punto de conexión HTTPS.
-2. [Registre un proveedor OIDC](#register-an-oidc-provider). Registre su emisor y la URL de JWKS en Datadog y espere a que las claves se propaguen.
-3. [Emita tokens de sujeto](#issue-subject-tokens). Actualice su backend para emitir JWT para los sujetos autenticados y el entorno previsto.
-4. [Configure el cliente](#configure-the-client). Actualice su aplicación para obtener un JWT y proporciónelo a través del contexto de evaluación del SDK.
+2. [Registre un proveedor OIDC](#register-an-oidc-provider). Registre su emisor y la URL de JWKS en Datadog y permita que pase el tiempo necesario para que las claves se propaguen.
+3. [Emita tokens de sujeto](#issue-subject-tokens). Actualice su backend para emitir JWT para sujetos autenticados y el entorno previsto.
+4. [Configure el cliente](#configure-the-client). Actualice su aplicación para obtener un JWT y suministrarlo a través del contexto de evaluación del SDK.
 5. [Habilite la autorización a través de la API](#enable-authorization-through-the-api). Asocie el proveedor con el entorno y habilite la autorización en la misma actualización.
 6. [Verifique la autorización](#verify-authorization). Confirme que las solicitudes válidas tengan éxito y que las solicitudes con tokens faltantes o no válidos sean rechazadas.
 
@@ -59,9 +60,9 @@ Genere un par de claves de firma o seleccione un par existente que cumpla con lo
 
 Publique sus claves de firma públicas en un punto de conexión de JSON Web Key Set (JWKS), con no más de tres claves de firma compatibles. Cada clave de firma debe usar RSA-2048 con exponente 65537 y un `kid` único de 1 a 128 bytes. Si está presente, `use` debe ser `sig`, y `key_ops` debe ser `["verify"]`.
 
-Establezca `alg` en `PS256` o `RS256` en cada clave de firma. Todas las claves de firma compatibles en el JWKS de un proveedor deben declarar el mismo algoritmo. Se rechaza un JWKS que contenga claves de firma `PS256` y `RS256`. No se utilizan las claves que no son RSA ni las claves a las que les falta `alg` o que tienen uno no compatible.
+Establezca `alg` en `PS256` o `RS256` en cada clave de firma. Todas las claves de firma compatibles en el JWKS de un proveedor deben declarar el mismo algoritmo. Se rechaza un JWKS que contenga claves de firma `PS256` y `RS256`. Las claves que no son RSA y las claves con un `alg` faltante o no admitido no se utilizan.
 
-La URL de JWKS debe usar un nombre de servidor DNS público y HTTPS en el puerto 443, sin credenciales de URL, cadenas de consulta ni fragmentos. El punto de conexión debe devolver las claves directamente, sin redirecciones.
+La URL de JWKS debe usar un nombre de servidor DNS público y HTTPS en el puerto 443, sin credenciales de URL, cadenas de consulta o fragmentos. El punto de conexión debe devolver las claves directamente, sin redirecciones.
 
 ### Registre un proveedor OIDC {#register-an-oidc-provider}
 
@@ -73,28 +74,28 @@ Para registrar el proveedor en la interfaz de usuario:
 2. Haga clic en {{< ui >}}Add Provider{{< /ui >}} e ingrese esta configuración:
 
    - **Name:** Un nombre descriptivo para el proveedor, como `Feature Flags Subject Authorization - Staging`.
-   - **Issuer URL:** El identificador de emisor exacto que su backend incluye en la reclamación `iss` del JWT, como `https://auth.example.com`.
+   - **Issuer URL:** El identificador exacto del emisor que su backend incluye en el claim `iss` del JWT, como `https://auth.example.com`.
    - **Key discovery:** Seleccione **Direct JWKS URL** (`direct_jwks`).
-   - **JWKS URL:** El punto de conexión HTTPS que proporciona sus claves de firma públicas, como `https://auth.example.com/.well-known/jwks.json`.
+   - **JWKS URL:** El punto de conexión HTTPS que proporciona sus claves públicas de firma, como `https://auth.example.com/.well-known/jwks.json`.
    - **Org routing:** Seleccione **Org UUID in the token audience**.
-   - **Audiences:** Un valor único, `datadog/<ORG_UUID>`. Encuentre el UUID de la organización en **Organization Settings > Workload Identity Federation**.
-   - **Identity claim:** Utilice la reclamación `sub` predeterminada. No se admiten las asignaciones de reclamaciones de identidad personalizadas.
-   - **Required claims:** Agregue exactamente un comparador de reclamaciones:
+   - **Audiences:** Un único valor, `datadog/<ORG_UUID>`. Encuentre el UUID de la organización en **Organization Settings > Workload Identity Federation**.
+   - **Identity claim:** Use el claim `sub` predeterminado. No se admiten asignaciones personalizadas de claims de identidad.
+   - **Required claims:** Agregue exactamente un comparador de claims:
      - **Claim name:** `feature_flags`
      - **Match:** **Exact**
      - **Value:** `true`
 
 3. Haga clic en {{< ui >}}Create Provider{{< /ui >}}.
 
-Para registrar el proveedor a través de la API, utilice la [API de creación de proveedor OIDC personalizado][9] con la misma configuración.
+Para registrar el proveedor a través de la API, use la [API de creación de proveedor OIDC personalizado][9] con la misma configuración.
 
-La URL del emisor debe utilizar un nombre de servidor DNS público y HTTPS en el puerto 443, sin credenciales de URL, cadenas de consulta ni fragmentos.
+La URL del emisor debe usar un nombre de servidor DNS público y HTTPS en el puerto 443, sin credenciales de URL, cadenas de consulta ni fragmentos.
 
-Utilice un emisor dedicado a su organización. No se admiten emisores compartidos que requieran reclamaciones adicionales para identificar a su organización.
+Use un emisor dedicado a su organización. No se admiten emisores compartidos que requieran claims adicionales para identificar a su organización.
 
 Después de crear el proveedor, recupere y guarde su UUID:
 
-- **Creado en la IU:** Utilice la [API de lista de proveedores][10], busque el proveedor que coincida con su URL de emisor y copie su `id`. Esta solicitud requiere el permiso **Workload Identity Federation Read**.
+- **Creado en la IU:** Use la [API de lista de proveedores][10], encuentre el proveedor que coincida con su URL de emisor y copie su `id`. Esta solicitud requiere el permiso **Workload Identity Federation Read**.
 - **Creado a través de la API:** Copie `data.id` de la [respuesta de creación del proveedor][9].
 
 Este flujo utiliza el registro del proveedor directamente; no requiere una asignación de identidad WIF, una asignación de entrada ni un intercambio de tokens.
@@ -105,13 +106,13 @@ La configuración del proveedor no se puede editar. Eliminar un proveedor utiliz
 
 1. Deshabilite la autorización en los entornos afectados.
 2. Elimine el proveedor.
-3. Registre el proveedor de reemplazo y espere al menos 15 minutos para la propagación de la clave.
+3. Registre el proveedor de reemplazo y espere al menos 15 minutos para que se propaguen las claves.
 4. Actualice la emisión de tokens de su backend y actualice los tokens de sujeto en las aplicaciones en ejecución.
 5. Habilite la autorización con el nuevo UUID del proveedor.
 
 ### Emita tokens de sujeto {#issue-subject-tokens}
 
-Recupere el UUID de su entorno de Feature Flags con la [API para listar entornos][3]. Use este UUID en la reclamación `environment_id` del token.
+Recupere el UUID de su entorno de Feature Flags con la [API de Listar entornos][3]. Use este UUID en el claim `environment_id` del token.
 
 Después de autenticar a un sujeto, emita un JWT desde su backend con una firma `PS256` o `RS256`. El encabezado JWT solo acepta estos campos:
 
@@ -121,7 +122,7 @@ Después de autenticar a un sujeto, emita un JWT desde su backend con una firma 
 
 Se rechazan los campos de encabezado adicionales.
 
-El token codificado completo debe ser de 8 192 bytes o menos.
+El token codificado completo debe tener 8.192 bytes o menos.
 
 Por ejemplo, la carga útil del JWT decodificado contiene:
 
@@ -142,15 +143,15 @@ Reemplace los valores de ejemplo de la siguiente manera:
 - `iss` debe coincidir exactamente con la URL del emisor registrada.
 - `aud` debe coincidir con la audiencia del proveedor.
 - `sub` debe coincidir exactamente con `targetingKey` del SDK y no debe estar vacío.
-- `environment_id` debe ser el UUID del entorno en minúsculas, con guiones, tal como lo devuelve la API para listar entornos, no su nombre ni la configuración de entorno del SDK.
+- `environment_id` debe ser el UUID del entorno en minúsculas, con guiones, tal como lo devuelve la API de Listar entornos, no su nombre ni la configuración de entorno del SDK.
 - `feature_flags` debe ser booleano `true`.
-- `iat` y `exp` son marcas de tiempo UNIX enteras requeridas en segundos. Establezca `iat` en la hora de emisión y `exp` en una hora de expiración posterior. Si está presente, `nbf` debe ser un número entero anterior a `exp`. Los tokens no deben estar expirados, y `iat` y `nbf` no deben estar en el futuro. Datadog permite una tolerancia de reloj de 30 segundos para estas comprobaciones.
+- `iat` y `exp` son marcas de tiempo UNIX obligatorias expresadas como números enteros en segundos. Establezca `iat` en la hora de emisión y `exp` en una hora de expiración posterior. Si está presente, `nbf` debe ser un número entero anterior a `exp`. Los tokens no deben estar expirados, y `iat` y `nbf` no deben estar en el futuro. Datadog permite una tolerancia de reloj de 30 segundos para estas verificaciones.
 
 Devuelva el token firmado a la aplicación autenticada a través de su sesión existente o flujo de arranque. Mantenga la clave privada de firma en su backend. Un JWT está firmado, no cifrado. Omita secretos y datos personales innecesarios.
 
 ### Configure el cliente {#configure-the-client}
 
-Actualice su aplicación para obtener un token de sujeto de su backend e inclúyalo en el atributo de contexto de evaluación reservado `dd_assignment_token`. Reemplácelo mediante una actualización completa del contexto antes de que expire. Para la configuración del SDK, la actualización de tokens y los cambios de sujeto, consulte las guías vinculadas en [Clientes compatibles](#supported-clients).
+Actualice su aplicación para obtener un token de sujeto de su backend e inclúyalo en el atributo de contexto de evaluación reservado `dd_assignment_token`. Reemplácelo mediante una actualización completa del contexto antes de que caduque. Para la configuración del SDK, la actualización de tokens y los cambios de sujeto, consulte las guías vinculadas en [Clientes compatibles](#supported-clients).
 
 ### Habilite la autorización a través de la API {#enable-authorization-through-the-api}
 
@@ -158,7 +159,7 @@ Implemente la aplicación que reconoce tokens antes de habilitar la autorizació
 
 Utilice la [API de actualización de entorno][5] para asociar un proveedor OIDC registrado con el entorno y habilitar la autorización de sujeto en la misma actualización. Establezca estos atributos:
 
-- `subject_authorization_state`: `enabled` o `disabled`. Los entornos tienen `disabled` de forma predeterminada.
+- `subject_authorization_state`: `enabled` o `disabled`. Los entornos tienen como valor predeterminado `disabled`.
 - `subject_authorization_oidc_provider_id`: El UUID de su proveedor OIDC personalizado registrado. Obténgalo de la [respuesta de creación del proveedor][9] o de la [API de lista de proveedores][10]. Requerido cuando la autorización está habilitada.
 
 1. Recupere la configuración actual del entorno con la [API de obtención de entorno][6], utilizando el UUID del entorno.
@@ -181,13 +182,13 @@ Utilice la [API de actualización de entorno][5] para asociar un proveedor OIDC 
    }
    ```
 
-   Las actualizaciones requieren `name` y `queries`. Incluya los valores actuales de `is_production` y `require_feature_flag_approval` para conservarlos; si omite cualquiera de ellos, su valor se restablece a `false`.
+   Las actualizaciones requieren `name` y `queries`. Incluya los valores actuales de `is_production` y `require_feature_flag_approval` para conservarlos; si omite cualquiera de ellos, ese valor se restablece a `false`.
 
-Configure la política del proveedor y del entorno por separado para cada sitio de Datadog. Utilice los UUID de organización y entorno de ese sitio en las declaraciones `aud` y `environment_id` del token.
+Configure la política del proveedor y del entorno por separado para cada sitio de Datadog. Utilice los UUID de organización y entorno de ese sitio en las notificaciones `aud` y `environment_id` del token.
 
 Para deshabilitar la autorización, repita el proceso de lectura y actualización con `subject_authorization_state` establecido en `disabled`. La deshabilitación conserva la asociación del proveedor. Para borrar también la asociación, establezca `subject_authorization_oidc_provider_id` en `null` en esa actualización.
 
-### Verifique la autorización {#verify-authorization}
+### Verificar autorización {#verify-authorization}
 
 Después de habilitar la autorización, envíe nuevas solicitudes de asignación con el SDK configurado y verifique las respuestas para cada caso:
 
@@ -197,41 +198,41 @@ Después de habilitar la autorización, envíe nuevas solicitudes de asignación
 | Sin token | `401 ASSIGNMENT_AUTHORIZATION_FAILED` |
 | Un token emitido para un sujeto diferente | `401 ASSIGNMENT_AUTHORIZATION_FAILED` |
 
-Las comprobaciones de rechazo confirman que la autorización se aplica. Inspeccione la respuesta de red de la solicitud de asignación en lugar de los valores de los indicadores evaluados, los cuales pueden provenir de asignaciones descargadas previamente. Guardar la política de entorno no verifica que las claves de firma se hayan propagado.
+Las comprobaciones de rechazo confirman que la autorización se aplica. Inspeccione la respuesta de red de la solicitud de asignación en lugar de los valores de indicador evaluados, los cuales pueden provenir de asignaciones descargadas previamente. Guardar la política de entorno no verifica que las claves de firma se hayan propagado.
 
-Si las solicitudes de asignación devuelven `503 ASSIGNMENT_AUTHORIZATION_UNAVAILABLE`, incluidas las solicitudes sin un token de sujeto, Datadog no puede acceder a claves de firma utilizables para el proveedor. Verifique la configuración del proveedor y el JWKS, y permita que pase tiempo para la propagación de las claves.
+Si las solicitudes de asignación devuelven `503 ASSIGNMENT_AUTHORIZATION_UNAVAILABLE`, incluidas las solicitudes sin un token de sujeto, Datadog no puede acceder a claves de firma utilizables para el proveedor. Verifique la configuración del proveedor y el JWKS, y permita tiempo para la propagación de las claves.
 
 Para errores de autorización, consulte [Solucionar problemas de descargas de asignaciones](#troubleshoot-assignment-downloads).
 
 ## Rotar claves de firma {#rotate-signing-keys}
 
-Su JWKS puede contener hasta tres claves de firma compatibles, como la clave de firma anterior, la actual y la siguiente. Datadog utiliza todas las claves publicadas para validar los tokens.
+Su JWKS puede contener hasta tres claves de firma compatibles, como las claves de firma anterior, actual y siguiente. Datadog utiliza todas las claves publicadas para validar los tokens.
 
-1. Agregue la nueva clave pública a su JWKS, conservando las claves existentes. Utilice una `kid` nueva y el mismo valor de `alg` que las claves existentes.
+1. Agregue la nueva clave pública a su JWKS, conservando las claves existentes. Utilice un `kid` nuevo y el mismo valor de `alg` que las claves existentes.
 2. Espere al menos 15 minutos para que los cambios de clave se propaguen.
 3. Verifique las descargas de asignaciones con un token firmado con la nueva clave, luego comience a emitir tokens de reemplazo con ella.
-4. Mantenga las claves públicas antiguas publicadas hasta que los tokens firmados con ellas caduquen. Elimine las claves después de que ya no sean necesarias.
+4. Mantenga las claves públicas antiguas publicadas hasta que expiren los tokens firmados con ellas. Elimine las claves después de que ya no sean necesarias.
 
-Durante la rotación, una actualización de JWKS no válida puede dejar en uso claves publicadas anteriormente. Los tokens firmados con una clave nueva no publicada devuelven `401 ASSIGNMENT_AUTHORIZATION_FAILED`. Corrija el JWKS, espere a que se propague y verifique las descargas de asignaciones con la nueva clave.
+Durante la rotación, una actualización de JWKS no válida puede dejar en uso claves publicadas anteriormente. Los tokens firmados con una clave nueva no publicada devuelven `401 ASSIGNMENT_AUTHORIZATION_FAILED`. Corrija el JWKS, espere el tiempo necesario para la propagación y verifique las descargas de asignaciones con la nueva clave.
 
-Eliminar una clave no invalida inmediatamente los tokens firmados con ella en todas partes. Si Datadog no puede actualizar el JWKS, las claves publicadas anteriormente pueden seguir siendo utilizables. Comuníquese con su representante de Datadog si necesita ayuda para revocar una clave comprometida.
+Eliminar una clave no invalida inmediatamente en todas partes los tokens firmados con ella. Si Datadog no puede actualizar el JWKS, las claves publicadas anteriormente pueden seguir siendo utilizables. Comuníquese con su representante de Datadog si necesita ayuda para revocar una clave comprometida.
 
 Cambiar los algoritmos de firma requiere reemplazar todas las claves de firma y puede interrumpir las descargas de asignaciones.
 
-## Solucionar problemas de descargas de asignaciones {#troubleshoot-assignment-downloads}
+## Solucionar problemas con las descargas de asignaciones {#troubleshoot-assignment-downloads}
 
 - **`401 ASSIGNMENT_AUTHORIZATION_FAILED`:** El token falta o no es válido. Verifique su firma, `alg`, `kid`, emisor, audiencia, sujeto, UUID de entorno, booleano `feature_flags` y marcas de tiempo. El `alg` del token debe coincidir con las claves de firma del proveedor.
-- **`503 ASSIGNMENT_AUTHORIZATION_UNAVAILABLE`:** La configuración de verificación no está disponible. Verifique el proveedor seleccionado y la configuración admitida. Cada clave de firma debe declarar `alg` como `PS256` o `RS256`, y todas las claves compatibles deben usar el mismo algoritmo. Espere a que las claves se propaguen y comuníquese con su representante de Datadog si las fallas persisten.
-- **Errores de la API de entorno:** La API de entorno verifica el registro del proveedor, no la compatibilidad con la autorización de sujeto. Los ID de proveedor desconocidos o con formato incorrecto devuelven `400`. Un registro de proveedor no disponible devuelve `503`. La configuración de proveedor no admitida puede hacer que las solicitudes de asignación devuelvan `503 ASSIGNMENT_AUTHORIZATION_UNAVAILABLE`. Para `409`, verifique los detalles de la respuesta. Si hay conflictos con la política de autorización, recargue y vuelva a intentar la operación; si hay nombres de entorno o consultas duplicados, resuélvalos.
+- **`503 ASSIGNMENT_AUTHORIZATION_UNAVAILABLE`:** La configuración de verificación no está disponible. Verifique el proveedor seleccionado y la configuración admitida. Cada clave de firma debe declarar `alg` como `PS256` o `RS256`, y todas las claves compatibles deben usar el mismo algoritmo. Espere a que las claves se propaguen y comuníquese con su representante de Datadog si los errores persisten.
+- **Errores de la API de entorno:** La API de entorno verifica que el proveedor esté registrado, no que sea compatible con la autorización del sujeto. Los ID de proveedor desconocidos o con formato incorrecto devuelven `400`. Si el registro de proveedores no está disponible, se devuelve `503`. La configuración de proveedor no admitida puede hacer que las solicitudes de asignación devuelvan `503 ASSIGNMENT_AUTHORIZATION_UNAVAILABLE`. Para `409`, verifique los detalles de la respuesta. Vuelva a cargar y reintente las solicitudes que presenten conflictos con la política de autorización, o resuelva los nombres o las consultas de entorno duplicados.
 
-### Fallos de autorización y recuperación {#authorization-failures-and-recovery}
+### Errores de autorización y recuperación {#authorization-failures-and-recovery}
 
-La autorización controla las nuevas descargas; la expiración del token por sí sola no borra las asignaciones descargadas previamente. Después de una respuesta `401 ASSIGNMENT_AUTHORIZATION_FAILED`, o cualquier otra descarga fallida de una solicitud que incluyó un token, los SDK compatibles manejan las asignaciones almacenadas en caché de la siguiente manera:
+La autorización controla las nuevas descargas; la expiración del token por sí sola no borra las asignaciones descargadas previamente. Después de una respuesta `401 ASSIGNMENT_AUTHORIZATION_FAILED`, o cualquier otra descarga fallida de una solicitud que incluyera un token, los SDK compatibles manejan las asignaciones almacenadas en caché de la siguiente manera:
 
 | Asignaciones disponibles | Comportamiento del SDK |
 |-----------------------|--------------|
 | Asignaciones almacenadas en caché elegibles para la misma clave de segmentación | Continúa entregando esas asignaciones y entra en un estado obsoleto. |
-| Asignaciones para una clave de segmentación diferente, o sin asignaciones almacenadas en caché elegibles | Devuelve los valores predeterminados proporcionados por la aplicación y entra en un estado de error. |
+| Asignaciones para una clave de segmentación diferente o ninguna asignación elegible almacenada en caché | Devuelve los valores predeterminados proporcionados por la aplicación y entra en un estado de error. |
 
 Para recuperarse, obtenga un token válido para el sujeto y el entorno solicitados y proporciónelo a través de una actualización completa del contexto de evaluación. Una descarga exitosa restaura la evaluación normal sin recrear el cliente o proveedor del SDK.
 
@@ -249,3 +250,4 @@ Para recuperarse, obtenga un token válido para el sujeto y el entorno solicitad
 [9]: /es/api/latest/cloud-authentication/create-a-custom-oidc-provider/
 [10]: /es/api/latest/cloud-authentication/list-all-custom-oidc-providers/
 [11]: /es/feature_flags/client/ios/#authorize-assignment-downloads
+[12]: /es/feature_flags/client/android/#authorize-assignment-downloads
