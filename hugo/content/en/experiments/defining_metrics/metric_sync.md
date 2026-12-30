@@ -465,7 +465,7 @@ Omitting `additional_timestamp_columns` or `winsorization_strategy` applies the 
 | `lastValue` | Last value of a numeric measure. | `measure_sync_id` for an `INTEGER` or `FLOAT` column | |
 | `threshold` | Whether the subject's count or sum crosses a breach value. | With `threshold_aggregation_type: sum`, `measure_sync_id` for an `INTEGER` or `FLOAT` column. With `count`, any selector. | {{< X >}} With `count` only |
 
-For operations without a check, `plan` does not verify the selector or column type. A plan can pass and `execute` can still fail, so confirm these selectors before you execute.
+`plan` does not check the selector or column type for `firstValue`, `lastValue`, or `threshold` with `sum`. Before you run `execute`, confirm that these metrics select a numeric column. Otherwise, `plan` can pass and `execute` can fail.
 
 <div class="alert alert-info"><code>uniqueSubjects</code> is deprecated. Metric Sync accepts it with a warning and stores the metric as <code>countDistinctValue</code>. For new definitions, use <code>countDistinctValue</code> with <code>subject_type_name</code>. For an example, see the <a href="#measure-references">Measure references</a> section.</div>
 
