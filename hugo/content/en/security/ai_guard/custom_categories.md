@@ -20,7 +20,7 @@ further_reading:
 <div class="alert alert-danger">AI Guard isn't available in the {{< region-param key="dd_site_name" >}} site.</div>
 {{< /site-region >}}
 
-{{< callout url="https://www.datadoghq.com/product-preview/ai-security/" header="false" >}}
+{{< callout url="https://www.datadoghq.com/product-preview/" header="false" >}}
 AI Guard custom categories are in Preview.
 {{< /callout >}}
 
