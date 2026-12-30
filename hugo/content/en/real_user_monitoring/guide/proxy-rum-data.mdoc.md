@@ -110,7 +110,7 @@ Configure the URL of the proxy in the `proxy` initialization parameter:
 <!-- NPM -->
 {% if equals($lib_src, "npm") %}
 ```javascript
-import { Datacenter, datadogRum } from '@datadog/browser-rum';
+import { datadogRum } from '@datadog/browser-rum';
 
 datadogRum.init({
     applicationId: '<DATADOG_APPLICATION_ID>',
@@ -171,7 +171,7 @@ This function receives an object with the following properties:
 <!-- NPM -->
 {% if equals($lib_src, "npm") %}
 ```javascript
-import { Datacenter, datadogRum } from '@datadog/browser-rum';
+import { datadogRum } from '@datadog/browser-rum';
 
 datadogRum.init({
     applicationId: '<DATADOG_APPLICATION_ID>',
@@ -215,7 +215,7 @@ window.DD_RUM &&
 - The `proxy` function is called for each request, so it should avoid any heavy computation.
 - **JSP web applications** need to use the `\` escape character to properly propagate these parameters to the browser. For example:
     ```javascript
-    proxy: (options) => 'http://proxyURL:proxyPort\${options.path}?\${options.parameters}',
+    proxy: (options) => `http://proxyURL:proxyPort\${options.path}?\${options.parameters}`,
     ```
 {% /if %}
 <!-- end SDK version >=5.4.0 -->
