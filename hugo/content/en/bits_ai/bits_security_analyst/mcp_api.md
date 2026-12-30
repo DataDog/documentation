@@ -1,6 +1,6 @@
 ---
 title: API, Terraform, and MCP
-description: Use the API or AI agents connected to the Datadog MCP Server to access Bits Security Analyst investigations and knowledge sources, and use Terraform to manage knowledge sources.
+description: Use and manage Bits Security Analyst through the API, Terraform, and AI agents connected to the Datadog MCP Server.
 further_reading:
 - link: "/api/latest/bits-security-analyst"
   tag: "API"
