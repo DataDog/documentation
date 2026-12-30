@@ -11366,6 +11366,54 @@ menu:
           - ListSecurityAgentInvestigations
         unstable: []
         order: 1
+    - name: Set an integration connection
+      url: /api/latest/bits-security-analyst/set-an-integration-connection/
+      identifier: bits-security-analyst-set-an-integration-connection
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityAgentIntegrationConnection
+        unstable: []
+        order: 24
+    - name: Get an integration connection
+      url: /api/latest/bits-security-analyst/get-an-integration-connection/
+      identifier: bits-security-analyst-get-an-integration-connection
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityAgentIntegrationConnection
+        unstable: []
+        order: 23
+    - name: Delete an integration connection
+      url: /api/latest/bits-security-analyst/delete-an-integration-connection/
+      identifier: bits-security-analyst-delete-an-integration-connection
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteSecurityAgentIntegrationConnection
+        unstable: []
+        order: 25
+    - name: List integration connections
+      url: /api/latest/bits-security-analyst/list-integration-connections/
+      identifier: bits-security-analyst-list-integration-connections
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityAgentIntegrationConnections
+        unstable: []
+        order: 22
     - name: Update the global knowledge
       url: /api/latest/bits-security-analyst/update-the-global-knowledge/
       identifier: bits-security-analyst-update-the-global-knowledge
