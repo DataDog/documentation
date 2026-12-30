@@ -29,6 +29,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/how-we-built-datadog-experiments/"
   tag: "Blog"
   text: "How we built Datadog Experiments"
+- link: https://learn.datadoghq.com/courses/getting-started-product-experiments
+  tag: Learning Center
+  text: Getting Started with Product Experiments
 ---
 
 ## Overview
