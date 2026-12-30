@@ -70,7 +70,7 @@ Follow these steps to set up your environment:
 
 #### Switch the API endpoint
  
-The Postman collection uses the `site` variable to build the API URL. Enter only the site domain, without `https://`, the `api.` prefix, or a trailing slash. For example, use `datadoghq.eu` for EU1.
+The Postman collection uses the `site` variable to build the API URL. By default, the collection uses the US1 site (`datadoghq.com`). If your organization is on a different Datadog site, select the `site` variable with your site's domain.
 
 Follow these steps to update the instance to your selected site ({{< region-param key="dd_site_name" >}}):
 

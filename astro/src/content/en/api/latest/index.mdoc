@@ -24,7 +24,7 @@ Authenticate to the API with an [API key][1] using the header `DD-API-KEY`. For 
 
 To try out the API [![Run in Postman][3]](https://god.gw.postman.com/run-collection/20651290-809b13c1-4ada-46c1-af65-ab276c434068?action=collection%2Ffork&source=rip_markdown&collection-url=entityId%3D20651290-809b13c1-4ada-46c1-af65-ab276c434068%26entityType%3Dcollection%26workspaceId%3Dbf049f54-c695-4e91-b879-0cad1854bafa)
 
-In Postman, set `api_key` and `application_key` in the Datadog API collection's **Variables** tab. To [switch the API endpoint][8], set the `site` collection variable to your Datadog site domain. For example, use `datadoghq.eu` for EU1. The `DATADOG_HOST` setting in client library examples does not configure Postman.
+In Postman, set `api_key` and `application_key` in the Datadog API collection's **Variables** tab. If your organization is not on the US1 site, [switch the API endpoint][8] by selecting the `site` variable for your Datadog site. For example, select `datadoghq.eu` for EU1. The `DD_SITE` environment variable in the code examples does not configure Postman.
 
 [Using the API][4] is a guide to the endpoints.
 
