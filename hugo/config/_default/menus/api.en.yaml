@@ -11253,6 +11253,30 @@ menu:
           - ListSecurityAgentSituationalKnowledge
         unstable: []
         order: 12
+    - name: Update the Bits Security Analyst settings
+      url: /api/latest/bits-security-analyst/update-the-bits-security-analyst-settings/
+      identifier: bits-security-analyst-update-the-bits-security-analyst-settings
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityAgentSettings
+        unstable: []
+        order: 23
+    - name: Get the Bits Security Analyst settings
+      url: /api/latest/bits-security-analyst/get-the-bits-security-analyst-settings/
+      identifier: bits-security-analyst-get-the-bits-security-analyst-settings
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityAgentSettings
+        unstable: []
+        order: 22
     - name: Update outreach policy rules
       url: /api/latest/bits-security-analyst/update-outreach-policy-rules/
       identifier: bits-security-analyst-update-outreach-policy-rules

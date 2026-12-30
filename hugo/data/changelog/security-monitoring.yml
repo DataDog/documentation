@@ -890,3 +890,23 @@ entries:
       - UpdateSignalGroupingStrategy
       - UpdateSignalGroupingStrategyConfiguration
     title: Add signal grouping strategy and configuration endpoints
+  - change_type: modified
+    date: '2026-12-30'
+    link: https://github.com/DataDog/documentation/pull/43481
+    operations:
+      - ConvertJobResultToSignal
+      - ConvertSecurityMonitoringRuleFromJSONToTerraform
+      - CreateSecurityMonitoringRule
+      - GetHistoricalJob
+      - GetRuleVersionHistory
+      - GetSecurityMonitoringRule
+      - GetSuppressionsAffectingFutureRule
+      - ListHistoricalJobs
+      - ListSecurityMonitoringRules
+      - RestoreSecurityMonitoringRule
+      - RunHistoricalJob
+      - TestExistingSecurityMonitoringRule
+      - TestSecurityMonitoringRule
+      - UpdateSecurityMonitoringRule
+      - ValidateSecurityMonitoringRule
+    title: Add the query filter to the Bits Security Analyst settings

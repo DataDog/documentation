@@ -8499,6 +8499,16 @@
     "request_description": "The rules to upsert.",
     "request_schema_description": "Request to upsert the outreach automation state of detection rules."
   },
+  "GetSecurityAgentSettings": {
+    "description": "Get the organization's Bits Security Analyst settings: the lowest signal severity that Bits Security Analyst\ninvestigates automatically, and the query that signals must match. The organization must have Cloud SIEM:\nother organizations get a `403`.",
+    "summary": "Get the Bits Security Analyst settings"
+  },
+  "UpdateSecurityAgentSettings": {
+    "description": "Update the organization's Bits Security Analyst settings. Only the settings in the request change. A change\ntakes effect within about one minute. Settings can be saved while Bits Security Analyst is turned off.\nThe organization must have Cloud SIEM: other organizations get a `403`.",
+    "summary": "Update the Bits Security Analyst settings",
+    "request_description": "The settings to change.",
+    "request_schema_description": "Request to change the Bits Security Analyst settings."
+  },
   "ListSecurityAgentSituationalKnowledge": {
     "description": "List the organization's situational knowledge (context entries, shown as Situational Context in Datadog):\nshort notes Bits Security Analyst reads when they apply to an investigation.",
     "summary": "List situational knowledge"
