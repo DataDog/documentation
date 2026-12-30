@@ -44,10 +44,7 @@ For Spark traces:
 - A private Amazon ECR repository in the same AWS Region as the application.
 - Docker with Buildx, and the AWS CLI.
 
-The Spark trace setup is tested with PySpark jobs on ARM64 applications that use these releases:
-
-- Amazon EMR 7.12.0 (Spark 3.5)
-- Amazon EMR Spark 8.2.0 (Spark 4.1)
+If you cannot run a Datadog Agent, see [Send traces without a Datadog Agent](#send-traces-without-a-datadog-agent).
 
 ## Required policies
 
@@ -59,7 +56,7 @@ Each policy in this setup belongs to a different principal:
 | Amazon ECR repository | Spark traces | [Image access for the EMR Serverless service](#allow-emr-serverless-to-pull-the-image) |
 | User or role that creates or updates the application | Spark traces | `ecr:BatchGetImage`, `ecr:DescribeImages`, and `ecr:GetDownloadUrlForLayer` on the repository |
 
-The job runtime role (execution role) does not need additional permissions for this setup.
+The job runtime role (execution role) does not need additional permissions, unless you [send traces without a Datadog Agent](#send-traces-without-a-datadog-agent).
 
 ## Collect job runs
 
@@ -157,7 +154,7 @@ The base image must match the release label of your application:
      --push .
    ```
 
-Do not add a Datadog API key to the image or to the job settings. The Datadog Agent holds the key and forwards the traces.
+Do not add a Datadog API key to the image. The Datadog Agent holds the key and forwards the traces.
 
 ### Allow EMR Serverless to pull the image
 
@@ -292,6 +289,23 @@ Set the service name for each job run in `sparkSubmitParameters`:
 
 To set an environment variable on the Spark driver, prefix its name with `spark.emr-serverless.driverEnv.`.
 
+### Send traces without a Datadog Agent
+
+<div class="alert alert-danger"><strong>TODO</strong>: This configuration is not tested on EMR Serverless yet. Test it, then update or remove this section before publishing.</div>
+
+Instead of sending traces to a Datadog Agent, the Java agent can export them in OpenTelemetry (OTLP) format directly to the [Datadog OTLP traces intake endpoint][8]. The custom image is the same, but the application needs outbound internet access to the endpoint instead of access to an Agent.
+
+In the Spark properties, remove `DD_TRACE_AGENT_URL` and set these environment variables on the driver:
+
+| Environment variable | Value |
+|----------------------|-------|
+| `OTEL_TRACES_EXPORTER` | `otlp` |
+| `OTEL_EXPORTER_OTLP_TRACES_PROTOCOL` | `http/protobuf` |
+| `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` | {{< region-param key="otlp_trace_endpoint" code="true" >}} |
+| `OTEL_EXPORTER_OTLP_TRACES_HEADERS` | `EMR.secret@<SECRET_NAME>` |
+
+The headers contain your Datadog API key. To keep the key out of the job settings, store the full header value, `dd-api-key=<DATADOG_API_KEY>,compute_stats=true`, as a plaintext secret in AWS Secrets Manager, and [reference the secret][9] by name. The job runtime role needs permission to read the secret.
+
 ## Validation
 
 1. Start a job run in your EMR Serverless application, and wait for it to finish.
@@ -334,3 +348,5 @@ If you set up both parts, the AWS job run and the Spark application are separate
 [5]: https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/vpc-access.html
 [6]: https://app.datadoghq.com/data-obs/settings/integrations
 [7]: https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/application-custom-image.html
+[8]: /opentelemetry/setup/otlp_ingest/traces/
+[9]: https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/secrets-manager.html
