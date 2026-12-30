@@ -376,7 +376,7 @@ OpenFeatureAPI.setProviderAndWait(
 
 Run `setProviderAndWait` from a coroutine. Configure the client at its original creation site; do not create another client with the same name to change these options.
 
-When enabled, flag evaluation opt-out suppresses new evaluation events, aggregated counts, and automatic RUM flag annotations. Use `Value.Boolean(true)`, not the string `"true"`. It does not change flag values or suppress experiment exposures, and it does not delete previously recorded telemetry.
+When enabled, flag evaluation opt-out suppresses new evaluation events and client-side aggregated evaluation-event counts. It does not suppress RUM Feature Flag Tracking, which does not include subject identifiers or evaluation-context data. Use `Value.Boolean(true)`, not the string `"true"`. The control does not change flag values, suppress experiment exposures, or delete previously recorded telemetry.
 
 ### Choose an experimentation policy
 
