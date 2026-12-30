@@ -2,15 +2,14 @@
 description: Fleet Automation을 사용하여 대규모 Datadog Agent 통합을 원격으로 구성할 수 있습니다.
 further_reading:
 - link: /agent/fleet_automation/
-  tag: 문서
+  tag: 설명서
   text: Fleet Automation
 - link: /agent/fleet_automation/configure_agents/
-  tag: 문서
+  tag: 설명서
   text: Agent 구성
 - link: /api/latest/fleet-automation/
-  tag: 문서
+  tag: 설명서
   text: Fleet Automation API
-site_support_id: fleet-automation-standard-features
 title: Agent Integrations 구성
 ---
 Fleet Automation은 Agent의 [통합][1] 구성 파일(`conf.d`)을 원격으로 배포, 업데이트 및 제거할 수 있습니다. 호스트 또는 태그별로 대상 Agent를 선택하고 통합을 선택하면 Fleet Automation이 플릿 전체에 구성 변경 사항을 푸시합니다.

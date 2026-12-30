@@ -10,7 +10,7 @@ further_reading:
   text: Datadog Sheets의 유연한 스프레드시트로 클라우드 비용을 분석해 보세요.
 - link: https://www.datadoghq.com/blog/datadog-forms-sheets-developer-feedback/
   tag: 블로그
-  text: Datadog Forms와 Sheets를 사용하여 개발자 피드백을 운영 인사이트로 전환하기
+  text: Datadog Forms 및 Sheets를 사용하여 개발자 피드백에서 운영 인사이트 도출하기
 - link: https://www.datadoghq.com/blog/advanced-analysis-tools/
   tag: 블로그
   text: Datadog에서 고급 분석을 위해 Sheets, DDSQL Editor 및 Notebooks를 사용하여 데이터를 탐색해 보세요.
@@ -24,7 +24,7 @@ Sheets를 사용하면 익숙한 스프레드시트 인터페이스에서 로그
 
 - [{{< ui >}}Table{{< /ui >}}](#table): Datadog 데이터 소스에서 실시간 데이터를 쿼리하고 계산 열, 룩업, 필터를 사용해 데이터를 보강할 수 있습니다.
 - [{{< ui >}}Pivot{{< /ui >}}](#pivot): 사용자 정의 차원과 계산을 통해 표의 데이터를 요약하고 집계할 수 있습니다.
-- [{{< ui >}}Sheet{{< /ui >}}](#sheet-preview) (미리 보기): 표의 데이터를 직접 참조하는 수식을 작성해 모델과 보고서를 만들고 운영 현황을 추적할 수 있는 유연한 자유 캔버스형 스프레드시트예요.
+- [{{< ui >}}Sheet{{< /ui >}}](#sheet): 표의 데이터를 직접 참조하는 수식을 작성해 모델과 보고서를 만들거나 운영 현황을 추적할 수 있는 유연한 빈 캔버스 형태의 스프레드시트입니다.
 
 ## 표 {#table}
 
@@ -43,7 +43,7 @@ Sheets에서 새 쿼리를 작성하거나 Logs, RUM, Metrics, Cloud Cost 같은
 
 ### 쿼리를 스프레드시트로 전송합니다.{#transfer-your-query-to-a-spreadsheet}
 
-다1. 지원되는 제품 페이지(예: [로그 탐색기][2])에서 분석하려는 데이터 쿼리를 작성합니다(예: Logs 조회를 `status:error`가 있는 항목으로 필터링).
+다1. 지원되는 제품 페이지(예: [Log Explorer][2])에서 분석하려는 데이터 쿼리를 작성합니다(예: Logs 조회를 `status:error`가 있는 항목으로 필터링).
 1.  {{< ui >}}Open in Sheets{{< /ui >}}를 클릭합니다. 표를 생성할 수 있는 제품 페이지 목록은 [지원되는 데이터 소스](#supported-data-sources) 섹션을 살펴보세요.
 1.  {{< ui >}}New Spreadsheet{{< /ui >}}를 생성하거나 이 데이터 표를 {{< ui >}}Existing Spreadsheet{{< /ui >}}에 추가할 수 있습니다.
 1.  {{< ui >}}Save and Open{{< /ui >}}를 클릭합니다.
@@ -77,11 +77,7 @@ Lookup은 기존 데이터를 보강하고 표에 더 많은 맥락을 추가해
 
 피벗 테이블이 생성되면 {{< ui >}}Show Graphs{{< /ui >}}을 클릭하여 최대 6개의 위젯을 추가해 데이터를 그래프로 나타냅니다. 지원되는 위젯 유형에는 {{< ui >}}Top List{{< /ui >}}, {{< ui >}}Treemap{{< /ui >}}, {{< ui >}}Pie Chart{{< /ui >}} 위젯이 포함됩니다. 위젯 제목 위로 마우스를 가져가면 위젯을 삭제, 복제, 확장, 내보내기, 재배치할 수 있습니다. 위젯을 편집하려면 연필 아이콘을 클릭하세요. 편집 옵션을 통해 위젯 유형을 선택하고, 피벗 계산 결과가 여러 개인 경우 그래프로 표시할 항목을 지정하며, 행과 열 및 행 또는 열당 그래프로 나타낼 그룹화 개수를 설정할 수 있습니다.
 
-## Sheet(미리 보기) {#sheet-preview}
-
-{{< callout url="https://www.datadoghq.com/product-preview/flexible-spreadsheets-in-datadog-sheets/">}}
-유연한 스프레드시트 생성: 처음부터 자유롭게 시작해 모델을 구축하고 운영 현황을 추적하는 등 다양한 작업을 수행할 수 있도록 설계되었습니다.
-{{< /callout >}}
+## 시트 {#sheet}
 
 시트는 전체 수식 엔진을 갖춘 유연한 빈 캔버스 스프레드시트예요. 재무 모델 구축, 운영 현황 추적기, 기획 템플릿 제작은 물론 쿼리 기반 워크플로에 맞지 않는 모든 자유 형식 계산 작업에 활용해 보세요.
 

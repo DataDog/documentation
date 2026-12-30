@@ -1,46 +1,42 @@
 ---
 disable_toc: false
-title: Agent 6 コンフィギュレーションファイル
+private: true
+title: Agent 6 構成ファイル
 ---
+## Agent のメイン構成ファイル {#agent-main-configuration-file}
 
-## Agent のメイン構成ファイル
+Agent チェックおよびインテグレーション用の構成ファイルは `conf.d` ディレクトリに格納されています。
 
-Agent チェックとインテグレーションのコンフィギュレーションファイルは `conf.d` ディレクトリに格納されています。
+Agent v6 構成ファイルでは、Checks でも YAML 構成ファイルを使用するため、複雑な構成をより適切にサポートし、一貫した構成体験を提供するために **YAML** を使用します。そのため、`datadog.conf`（v5）は廃止され、`datadog.yaml`（v6）が採用されています。
 
-Agent v6 の構成ファイルは、**YAML** を使用することで、複雑な構成に対するサポートを強化しています。また、チェックも YAML 構成ファイルを使用するため、一貫性のある構成エクスペリエンスが提供されます。このため、`datadog.conf` (v5) に代わって `datadog.yaml` (v6) が使用されます。
-
-`conf.d` ディレクトリの場所は OS によって異なります。
+`conf.d` ディレクトリの場所はオペレーティングシステムによって異なります。
 
 | プラットフォーム                             | コマンド                              |
 |:-------------------------------------|:-------------------------------------|
-| AIX                                  | `/etc/datadog-agent/datadog.yaml`    |
 | Linux                                | `/etc/datadog-agent/datadog.yaml`    |
 | macOS                                | `~/.datadog-agent/datadog.yaml`      |
 | Windows                              | `%ProgramData%\Datadog\datadog.yaml` |
 
-使用可能なすべての構成オプションの詳細については、[サンプル `config_template.yaml` ファイル][1]を参照してください。
+## Agent 構成ディレクトリ {#agent-configuration-directory}
 
-## Agent の構成ディレクトリ
-
-Datadog Agent の以前のリリースでは、コンフィギュレーションファイルは `/dd-agent/conf.d/` に保存されました。6.0 リリース以降は、コンフィギュレーションファイルは `conf.d` ディレクトリに保存されます。ディレクトリの場所は OS によって異なります。
+Datadog Agent の以前のリリースでは、構成ファイルは `/dd-agent/conf.d/` に保存されていました。6.0 リリース以降、構成ファイルは `conf.d` ディレクトリに保存されます。ディレクトリの場所はオペレーティングシステムによって異なります。
 
 | プラットフォーム                             | コマンド                        |
 |:-------------------------------------|:-------------------------------|
-| AIX                                  | `/etc/datadog-agent/conf.d/`   |
 | Linux                                | `/etc/datadog-agent/conf.d/`   |
 | CentOS                               | `/etc/datadog-agent/conf.d/`   |
 | Debian                               | `/etc/datadog-agent/conf.d/`   |
 | Fedora                               | `/etc/datadog-agent/conf.d/`   |
 | macOS                                | `~/.datadog-agent/conf.d/`     |
 | RedHat                               | `/etc/datadog-agent/conf.d/`   |
-| ソース                               | `/etc/datadog-agent/conf.d/`   |
+| Source                               | `/etc/datadog-agent/conf.d/`   |
 | Suse                                 | `/etc/datadog-agent/conf.d/`   |
 | Ubuntu                               | `/etc/datadog-agent/conf.d/`   |
 | Windows                              | `%ProgramData%\Datadog\conf.d` |
 
-### チェックのコンフィギュレーションファイル
+### チェック構成ファイル {#check-configuration-files}
 
-各 Agent チェックのコンフィギュレーションファイルの例は、対応する `<CHECK_NAME>.d/` フォルダーの `conf.yaml.example` ファイルにあります。関連するチェックを有効にするには、このファイル名を `conf.yaml` に変更します。**注**: Agent は、フォルダー `/etc/datadog-agent/conf.d/<CHECK_NAME>.d/` に含まれる有効な YAML ファイルを読み込むため、複雑なコンフィギュレーションは複数ファイルに分割することができます。たとえば、`http_check` のコンフィギュレーションは次のようになります。
+各 Agent チェック構成ファイルの例は、対応する `<CHECK_NAME>.d/` フォルダー内の `conf.yaml.example` ファイルにあります。このファイルの名前を `conf.yaml` に変更して、関連するチェックを有効にします。**注**: Agent は、`/etc/datadog-agent/conf.d/<CHECK_NAME>.d/` フォルダー内の有効な YAML ファイルを読み込みます。これにより、複雑な構成を複数のファイルに分割できます。たとえば、`http_check` の構成は次のようになります:
 
 ```text
 /etc/datadog-agent/conf.d/http_check.d/
@@ -48,9 +44,9 @@ Datadog Agent の以前のリリースでは、コンフィギュレーション
 └── frontend.yaml
 ```
 
-特別なケースは、YAML ファイルに `.default` のサフィックスがある場合です。このようなファイルは、デフォルトで Agent によりロードされ、常に有効であるチェックのコアセットの定義に役立ちます (CPU、メモリ、アップタイムなど)。チェックに他の構成が見つかった場合、それらは無視されるため、安心して無視できます。デフォルトのチェックを無効にするには、該当ファイルを削除します。これらのチェックを構成するには、ベースとして `conf.yaml.example` を使用します。
+特別なケースは、`.default` がサフィックスの YAML ファイルです。これらのファイルはデフォルトで Agent によって読み込まれ、常に有効化される基本的なチェック (CPU、メモリ、稼働時間など) を定義するために使用されます。そのチェックに対して別の構成が見つかった場合は無視されるため、そのまま無視して構いません。デフォルトのチェックの 1 つを無効にしたい場合は、そのファイルを削除してください。これらのチェックを構成するには、`conf.yaml.example` をベースとして使用する必要があります。
 
-オートディスカバリーテンプレートファイルは、`auto_conf.yaml` ファイルのある構成フォルダーに保存されています。たとえば Redis チェックの場合、`redisdb.d/` のコンフィギュレーションは次のとおりです。
+Autodiscovery テンプレートファイルは、`auto_conf.yaml` ファイルとして構成フォルダーに保存されます。たとえば、Redis チェックの場合、`redisdb.d/` 内の構成は次のようになります。
 
 ```text
 /etc/datadog-agent/conf.d/redisdb.d/
@@ -58,13 +54,12 @@ Datadog Agent の以前のリリースでは、コンフィギュレーション
 └── conf.yaml.example
 ```
 
-ログ収集の場合、Datadog に重複ログが送信されないよう Agent は同じログソースを送信先とする複数の YAML ファイルを許可しません。1 つ以上の YAML ファイルが同じログソースを送信先としている場合、Agent はファイルをアルファベット順に処理し、一番上のファイルを使用します。
+ログ収集の場合、Agent は同じログソースを指す複数の YAML ファイルを受け入れず、重複したログが Datadog に送信されるのを防ぎます。同じログソースを指す YAML ファイルが複数ある場合、Agent はアルファベット順にファイルを処理し、最初のファイルを使用します。
 
-下位互換性を維持するため、Agent では依然として `/etc/dd-agent/conf.d/<CHECK_NAME>.yaml` 形式の構成ファイルを処理しますが、新しいレイアウトへの移行を強くおすすめします。
+後方互換性を維持するため、Agent は引き続き `/etc/dd-agent/conf.d/<CHECK_NAME>.yaml` という形式の構成ファイルを読み込みますが、新しいレイアウトへの移行を強く推奨します。
 
-## JMX 構成ファイル
+## JMX 構成ファイル {#jmx-configuration-file}
 
-JMX Agent チェックには、独自の構成フォルダーに追加の `metrics.yaml` ファイルがあります。これは、Datadog Agent がデフォルトで収集するすべての Bean のリストです。これにより、[Docker ラベルまたは k8s アノテーション][2]によってチェックを構成する際に、すべての Bean を手動でリストする必要がなくなります。
+JMX Agent チェックには、構成フォルダーに追加の `metrics.yaml` ファイルがあります。これは、Datadog Agent がデフォルトで収集するすべての Bean のリストです。そのため、[Docker ラベルや k8s アノテーション][2] を通じてチェックを設定する際に、すべての Bean を手動でリストアップする必要がありません。
 
-[1]: https://github.com/DataDog/datadog-agent/blob/master/pkg/config/config_template.yaml
 [2]: /ja/agent/kubernetes/integrations/#configuration

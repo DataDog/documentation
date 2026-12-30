@@ -46,7 +46,7 @@ AWS のネットワーク到達可能性の詳細については、[AWS のド�
 
 ***または***
 
-* **ACL (アクセス制御リスト) によるパブリックアクセス** (以下の条件をすべて満たす場合):
+* **ACL (Access Control リスト) によるパブリックアクセス** (以下の条件をすべて満たす場合):
 
   | **条件** | **説明** |
   |--------------|-----------------|
@@ -285,7 +285,7 @@ Azure Storage アカウントで Blob パブリックアクセスを禁止する
 |ファイアウォールに、プロトコルが TCP またはすべてであり、その `source_ranges` に `0.0.0.0/0` または `::/0` が設定されているルールが 1 つ以上ある。| これらの CIDR プレフィックスはインターネットからのアクセスを許可し、パブリックアクセスを判断するために使用されるプロトコル値となります。|
 |ファイアウォールの方向が `ingress` である。| この場合、そのファイアウォールはインターネットからのインバウンドアクセスに使用されます。|
 
-コンピューティングファイアウォールの使用について詳しくは、「[Azure Storage アカウントでの Blob パブリックアクセスの許可または禁止を選択する][47]」を参照してください。
+Compute firewalls の使用について詳しくは、[VPC firewall rules][47] をご覧ください。
 
 ### Google Cloud コンピューティングインスタンス {#google-cloud-compute-instance}
 
@@ -414,7 +414,7 @@ Kubernetes Engine クラスター (`gcp_kubernetes_engine_cluster`) は、以下
 [42]: https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/associate-public-ip-address-vm?tabs=azure-portal
 [45]: https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-configure?tabs=portal
 [46]: https://azure.microsoft.com/en-us/updates/choose-to-allow-or-disallow-blob-public-access-on-azure-storage-accounts/
-[47]: https://azure.microsoft.com/en-us/updates/choose-to-allow-or-disallow-blob-public-access-on-azure-storage-accounts/
+[47]: https://cloud.google.com/firewall/docs/firewalls
 [48]: https://cloud.google.com/compute/docs/ip-addresses/reserve-static-external-ip-address
 [49]: https://cloud.google.com/firewall/docs/firewalls#firewall_rule_components
 [50]: https://cloud.google.com/compute/docs/instances

@@ -8,36 +8,36 @@ description: Exécutez un LLM-as-a-judge personnalisé sur une session utilisate
 further_reading:
 - link: /llm_observability/investigate/evaluations/llm_as_a_judge_evaluations
   tag: Documentation
-  text: Évaluations personnalisées LLM-as-a-judge
+  text: Évaluateurs LLM-as-a-Judge personnalisés
 - link: /llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/trace_level_evaluations
   tag: Documentation
-  text: Évaluations au niveau de la trace
+  text: Évaluateurs au niveau de la trace
 - link: /llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/prompt_templating
   tag: Documentation
   text: Templating de prompt
 - link: /llm_observability/instrument/sdk/#tracking-user-sessions
   tag: Documentation
   text: Suivi des sessions utilisateur
-title: Évaluations au niveau de la session
+title: Évaluateurs au niveau de la session
 ---
-Une évaluation au niveau de la session s'exécute une fois par [session utilisateur][9], avec chaque trace — et chaque span dans ces traces — disponible pour le juge LLM dans une seule invite. Les sessions regroupent les interactions associées sous un `session_id` partagé (par exemple, une conversation par chat) et peuvent inclure plusieurs traces sur une interaction étendue.
+Un évaluateur au niveau de la session s'exécute une fois par [session utilisateur][9] ; toutes les traces, ainsi que tous les spans qu'elles contiennent, sont accessibles au juge LLM dans une seule invite. Les sessions regroupent les interactions associées sous un `session_id` partagé (par exemple, une conversation par chat) et peuvent inclure plusieurs traces sur une interaction étendue.
 
 Le périmètre de session répond aux questions sur les performances de l'agent et le comportement de l'utilisateur sur une interaction entière — des questions auxquelles les juges au niveau de la trace et du span ne peuvent pas répondre à partir d'une seule requête ou d'un seul span.
 
-<div class="alert alert-info">Les évaluations au niveau de la session nécessitent que les spans soient marqués avec un <code>session_id</code>. Consultez <a href="/llm_observability/instrument/sdk/#tracking-user-sessions">Suivi des sessions utilisateur</a> pour instrumenter votre application.</div>
+<div class="alert alert-info">Les évaluateurs au niveau de la session exigent que les spans soient étiquetés avec un <code>session_id</code>. Consultez <a href="/llm_observability/instrument/sdk/#tracking-user-sessions">Suivi des sessions utilisateur</a> pour instrumenter votre application.</div>
 
-## Configurez une évaluation au niveau de la session {#configure-a-session-level-evaluation}
+## Configurez un évaluateur au niveau de la session {#configure-a-session-level-evaluator}
 
-La procédure pas à pas ci-dessous met en évidence les parties de la configuration qui sont spécifiques au périmètre de session. Le reste de la configuration (compte, modèle, type de sortie, critères d'évaluation) est identique à celui des évaluations à périmètre de span ou de trace.
+La procédure pas à pas ci-dessous met en évidence les parties de la configuration qui sont spécifiques au périmètre de session. Le reste de la configuration (compte, modèle, type de sortie, critères d'évaluation) est identique à celui des évaluateurs à périmètre de span ou de trace.
 
-1. Accédez à la page [Evaluations][1] d'Agent Observability et sélectionnez {{< ui >}}Create Evaluation{{< /ui >}}, puis dans le `Evaluate On` sélectionnez {{< ui >}}Session{{< /ui >}}. (Vous pouvez également commencer à partir d'une [évaluation modèle][2].)
-1. Remplissez le {{< ui >}}evaluation name{{< /ui >}}, le {{< ui >}}account{{< /ui >}} et le {{< ui >}}model{{< /ui >}} comme vous le feriez pour toute évaluation LLM-as-a-judge personnalisée.
+1. Accédez à la page [Evaluators][1] d'Agent Observability et sélectionnez {{< ui >}}Create Evaluator{{< /ui >}}, puis, dans le `Evaluate On`, sélectionnez {{< ui >}}Session{{< /ui >}}. (Vous pouvez également partir d'un [modèle d'évaluateur][2].)
+1. Remplissez le {{< ui >}}evaluator name{{< /ui >}}, le {{< ui >}}account{{< /ui >}} et le {{< ui >}}model{{< /ui >}} comme vous le feriez pour tout évaluateur LLM-as-a-judge personnalisé.
 
    {{< img src="llm_observability/evaluations/session_level_evaluation_scope.png" alt="Le sélecteur de périmètre Evaluate On avec Session sélectionné." style="width:100%;" >}}
 
    <div class="alert alert-info">Une session est considérée comme terminée après 30 minutes d'inactivité (aucun nouveau span pour cette session, mesuré à partir du span le plus récent), moment auquel l'évaluation s'exécute. Les spans qui arrivent plus de 30 minutes après le span précédent ne sont pas inclus dans l'évaluation.</div>
 
-1. Ajoutez un {{< ui >}}Query{{< /ui >}} et un {{< ui >}}Sampling Rate{{< /ui >}} pour contrôler quelles sessions sont évaluées.
+1. Ajoutez un {{< ui >}}Query{{< /ui >}} et un {{< ui >}}Sampling Rate{{< /ui >}} pour contrôler quelles sessions sont évaluées. La requête est comparée au span racine de la première trace de la session, c'est-à-dire au span racine dont l'heure de début est la plus ancienne.
 1. Dans le champ {{< ui >}}System Prompt{{< /ui >}}, saisissez les instructions statiques pour le juge LLM — par exemple, les critères que le juge doit utiliser et la sortie qu'il doit produire. Le System Prompt ne résout pas les espaces réservés `{{ ... }}`.
 1. Dans le message {{< ui >}}User{{< /ui >}}, rédigez l'invite qui injecte les données de session en utilisant `{{traces...}}` paths. The autocomplete dropdown adapts to session scope and lists fields available on the selected sample session. The `{{span_input}}` and `{{span_output}}` aliases are not available in session scope—reference span data through the `tableau traces` à la place. Modèles courants :
 
@@ -51,15 +51,15 @@ La procédure pas à pas ci-dessous met en évidence les parties de la configura
 
    See [Prompt Templating][3] for the full reference.
 
-   {{< img src="llm_observability/evaluations/session_level_prompt_editor.png" alt="L'éditeur d'invites utilisateur pour une évaluation au niveau de la session, avec la liste déroulante de saisie semi-automatique affichant les champs préfixés par traces après la saisie de deux accolades ouvrantes." style="width:100%;" >}}
+   {{< img src="llm_observability/evaluations/session_level_prompt_editor.png" alt="L'éditeur User prompt d'un évaluateur au niveau de la session, avec le menu déroulant de saisie semi-automatique affichant les champs préfixés par traces après la saisie de deux accolades ouvrantes." style="width:100%;" >}}
 
 1. Choisissez une session exemple dans le panneau de droite. Le volet liste les traces de cette session, avec les champs référencés par votre éditeur d'invite utilisateur mis en surbrillance.
 
    {{< img src="llm_observability/evaluations/session_level_sample_session_trace_view.png" alt="La page de configuration dans le périmètre de la session, avec le volet de session d'exemple sur la droite affichant les traces et les champs de span mis en surbrillance." style="width:100%;" >}}
 
 
-1. Cliquez sur {{< ui >}}Test Evaluation{{< /ui >}} pour exécuter l'invite sur la session sélectionnée et prévisualiser le résultat du juge LLM avant d'enregistrer.
-1. Poursuivez avec le reste de la [configuration de l'évaluation][5] (type de sortie, critères d'évaluation) et {{< ui >}}Save and Publish{{< /ui >}} pour commencer à exécuter l'évaluation sur de nouvelles sessions.
+1. Cliquez sur {{< ui >}}Test Evaluator{{< /ui >}} pour exécuter l'invite sur la session sélectionnée et prévisualiser le résultat du juge LLM avant d'enregistrer.
+1. Terminez la [configuration de l'évaluateur][5] (type de sortie, critères d'évaluation), puis cliquez sur {{< ui >}}Save and Publish{{< /ui >}} pour lancer l'évaluateur sur de nouvelles sessions.
 
 ## Achèvement de la session {#session-completion}
 
@@ -101,7 +101,7 @@ Session traces:
 {{traces}}
 ```
 
-Le modèle d'évaluation géré [Goal Completeness][11] implémente ce modèle.
+Le modèle d'évaluateur [Goal Completeness][11] met en œuvre ce schéma.
 
 ### Qualité de la conversation multi-tours {#multi-turn-conversation-quality}
 
@@ -190,13 +190,13 @@ Utilisez le périmètre {{< ui >}}Session{{< /ui >}} lorsque l'évaluation néce
 - Comportement de l'utilisateur au fil du temps — modèles tels que la frustration, la confusion, le changement de sujet ou l'abandon avant que l'agent n'ait fini d'aider.
 - Performance de l'Agent sur une session — cohérence, régression après des échecs d'outils, ou si l'agent s'est rétabli après des erreurs lors d'un tour ultérieur.
 
-Utilisez le périmètre {{< ui >}}Trace{{< /ui >}} lorsque la réponse dépend d'étapes au sein d'une seule requête — par exemple, l'ordre des appels d'outils, la fidélité RAG au sein d'une exécution de workflow, ou l'atteinte de l'objectif pour une invocation d'agent : Voir [Évaluations au niveau de la trace][10].
+Utilisez le périmètre {{< ui >}}Trace{{< /ui >}} lorsque la réponse dépend d'étapes au sein d'une seule requête — par exemple, l'ordre des appels d'outils, la fidélité RAG au sein d'une exécution de workflow, ou l'atteinte de l'objectif pour une invocation d'agent : Voir [Évaluateurs au niveau de la trace][10].
 
 Utilisez le périmètre {{< ui >}}Span{{< /ui >}} lorsque l'évaluation peut être effectuée à partir d'un span unique en isolation — par exemple, pour noter une seule réponse LLM, classifier l'intention sur un message, ou valider les arguments d'outil sur un seul appel.
 
 ## Autorisations {#permissions}
 
-La configuration des évaluations nécessite la `Agent Observability Write` [permission][4].
+La configuration des évaluateurs nécessite la `Agent Observability Write` [permission][4].
 
 ## Pour aller plus loin {#further-reading}
 

@@ -26,8 +26,8 @@ Change Tracking은 여러 Datadog 제품에서 변경 사항을 수집합니다.
 | --- | --- | --- |
 | Datadog Feature Flags | Datadog Feature Flags | 자동으로 추적됩니다. |
 | LaunchDarkly | LaunchDarkly 통합 | [LaunchDarkly 통합][3]을 설정합니다. |
-| 기타 모든 Feature Flag 공급자 | Events API | [Events API][4]를 사용하여 Feature Flag 변경 사항을 사용자 지정 이벤트로 전송합니다. |
-| 프런트엔드 Feature Flag 평가 | RUM | [RUM Feature Flag 추적][5]을 설정합니다. |
+| 기타 모든 기능 플래그 공급자 | Events API | [Events API][4]를 사용하여 기능 플래그 변경 사항을 사용자 지정 이벤트로 전송합니다. |
+| 프런트엔드 기능 플래그 평가 | RUM | [RUM 기능 플래그 추적][5]을 설정합니다. |
 
 설정 및 고급 옵션은 [Track Feature Flag Changes][6]를 참조하세요.
 
@@ -35,9 +35,39 @@ Change Tracking은 여러 Datadog 제품에서 변경 사항을 수집합니다.
 
 | 변경 유형 | 출처 | 활성화 방법 |
 | --- | --- | --- |
-| 클라우드 리소스 및 구성 변경 사항(AWS) {{< tooltip text="in Preview" tooltip="이 기능은 미리 보기로 제공되며 소수의 클라우드 리소스 변경 사항에만 적용됩니다. 액세스를 요청하려면 리소스 수집 문서를 참조하세요." >}} | Infrastructure Monitoring | [리소스 수집][12]을 활성화하고 필요시 클라우드 공급자 이벤트 전달도 활성화합니다. |
+| 클라우드 리소스 및 구성 변경 사항(AWS) {{< tooltip text="in Preview" tooltip="이 기능은 미리 보기로 제공되며 소수의 클라우드 리소스 변경 사항에만 적용됩니다." >}} | Infrastructure Monitoring | [리소스 수집][12]을 활성화하고 필요시 클라우드 공급자 이벤트 전달도 활성화합니다. |
 | Kubernetes 배포 규모 조정 이벤트 | Kubernetes 통합 | [Kubernetes 감사 로깅][13]을 활성화합니다. |
 | CrashLoopBackOff 포드 충돌 | Kubernetes 통합 | 가능한 경우 Kubernetes YAML에 `service` 레이블을 추가합니다. |
+
+Change Tracking은 Datadog이 수집하는 AWS 리소스의 하위 집합에 대한 변경 사항을 보여줍니다. Change Tracking이 리소스를 조사 중인 서비스, 호스트 또는 모니터와 연결할 수 있을 때 변경 사항이 나타납니다.
+
+{{% collapse-content title="지원되는 AWS 리소스 유형" level="h4" expanded=false id="supported-aws-resource-types" %}}
+
+Change Tracking은 이러한 리소스 유형을 서비스 또는 ARN과 연결합니다.
+
+- `aws_cloudfront_distribution`
+- `aws_dynamodb`
+- `aws_ecs_service`
+- `aws_ecs_task`
+- `aws_elb_load_balancer`
+- `aws_elbv2_load_balancer`
+- `aws_kinesis_stream`
+- `aws_lambda_function`
+- `aws_rds_instance`
+- `aws_route53_resource_record_set`
+- `aws_s3_bucket`
+- `aws_sqs_queue`
+
+이러한 리소스 유형은 호스트 또는 모니터 그룹과 같이 리소스별로 필터링할 때만 나타납니다.
+
+- `aws_autoscaling_group`
+- `aws_ec2_instance`
+- `aws_ecs_cluster`
+- `aws_elasticache`
+- `aws_rds_cluster`
+- `aws_sns_topic`
+
+{{% /collapse-content %}}
 
 ### 데이터베이스 변경 사항 {#database-changes}
 

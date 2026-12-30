@@ -267,6 +267,7 @@ Helm을 사용하지 않는 환경에서는 Agent 컨테이너 시작 시 다음
 | `container.pod.name`        | 컨테이너가 실행 중인 포드 이름.                              |
 | `container.pod.namespace`   | 포드의 Kubernetes 네임스페이스.                                    |
 | `container.pod.annotations` | 포드에 적용된 주석(키-값 맵).                     |
+| `container.pod.labels`      | 포드에 적용된 레이블(키-값 맵). **Agent v7.85+**가 필요합니다. |
 
 ### 구성 구조 {#configuration-structure}
 
@@ -428,6 +429,12 @@ Error: CEL compilation failed
 
 ```yaml
 container.pod.annotations["monitoring"] == "false"
+```
+
+특정 포드 레이블이 있는 컨테이너를 제외하는 방법:
+
+```yaml
+container.pod.labels["app"] == "redis"
 ```
 
 이름에 `-dev` 문자열이 포함되지 않은 네임스페이스의 컨테이너를 제외하려면:

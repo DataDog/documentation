@@ -8,7 +8,7 @@ further_reading:
   tag: 학습 센터
   text: Integrations 시작하기
 - link: /integrations/
-  tag: 설명서
+  tag: 문서
   text: Datadog 통합 목록 보기
 - link: https://www.datadoghq.com/blog/1k-integrations-milestone/
   tag: 블로그
@@ -132,7 +132,7 @@ check_tag_cardinality: low
 
 컨테이너화된 환경의 경우 [Kubernetes Autodiscovery 주석][47]을 통해서도 해당 파라미터를 설정할 수 있습니다.
 
-### 유효성 검사 {#validation}
+### 검증 {#validation}
 
 Agent 및 통합 설정을 검증하려면 [Agent의 `status` 하위 명령을 실행][28]하고, Checks 섹션에서 새로운 설정을 확인하세요.
 
@@ -221,7 +221,7 @@ Datadog의 [로그 관리][34], [APM][35], [Synthetic Monitoring][36] 솔루션�
 : 각 통합을 통해 수집된 메트릭을 목록으로 만들고 저장하는 파일입니다.
 
 메트릭
-: 각 통합을 통해 시스템에서 수집되는 항목의 목록입니다. 각 통합에 대한 메트릭은 해당 통합의 `metadata.csv` 파일과 통합 문서 페이지의 **수집된 데이터** 표에서 확인할 수 있습니다. 해당 표에서 *\<unit\>으로 표시*와 함께 나열된 메트릭은 이미 통합 메타데이터에 단위가 정의되어 있습니다. 이 표기법이 없는 메트릭은 기본적으로 설정된 단위가 없으므로 [메트릭 요약][48] 페이지에서 수동으로 구성해야 합니다. 메트릭에 대한 자세한 내용은 [메트릭][42] 개발자 페이지를 참조하세요. [사용자 지정 메트릭][43]을 설정할 수도 있으므로 통합에서 기본적으로 메트릭을 제공하지 않는 경우 일반적으로 추가할 수 있습니다.
+: 각 통합을 통해 시스템에서 수집되는 항목의 목록입니다. 각 통합에 대한 메트릭은 해당 통합의 `metadata.csv` 파일과 통합 문서 페이지의 **수집된 데이터** 표에서 확인할 수 있습니다. 해당 표에서 *Shown as \<unit\>*로 표시된 메트릭에는 통합 메타데이터에 단위가 이미 정의되어 있습니다. 이 표기가 없는 메트릭에는 기본 단위가 설정되어 있지 않으므로 [Metrics Catalog][48] 페이지에서 단위를 수동으로 설정해야 합니다. 메트릭에 대한 자세한 내용은 [메트릭][42] 개발자 페이지를 참조하세요. [사용자 지정 메트릭][43]을 설정할 수도 있으므로 통합에서 기본적으로 메트릭을 제공하지 않는 경우 일반적으로 추가할 수 있습니다.
 
 파라미터
 : `conf.yaml` 파일의 파라미터를 사용하여 통합 데이터 소스와 Agent 간의 액세스를 제어하세요. 개별 통합 `conf.yaml.example` 파일에는 필수 및 선택 파라미터가 모두 나열되어 있습니다.
@@ -282,4 +282,4 @@ Datadog의 [로그 관리][34], [APM][35], [Synthetic Monitoring][36] 솔루션�
 [45]: /ko/account_management/rbac/permissions/#integrations
 [46]: /ko/integrations/
 [47]: /ko/containers/kubernetes/integrations/#tag-cardinality
-[48]: https://app.datadoghq.com/metric/summary
+[48]: https://app.datadoghq.com/metric/catalog

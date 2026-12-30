@@ -19,6 +19,9 @@ further_reading:
 - link: observability_pipelines/destinations
   tag: Documentación
   text: Destinos
+- link: observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes
+  tag: Documentación
+  text: Configure buffers de disco duraderos en Kubernetes
 - link: https://www.datadoghq.com/architecture/observability-pipelines-a-guide-to-sizing-scaling-and-performance/
   tag: Centro de arquitectura
   text: 'Observability Pipelines: Una guía para el dimensionamiento, escalado y rendimiento'
@@ -46,7 +49,7 @@ Para cada una de esas configuraciones, elija la opción que mejor se alinee con 
 
 **Los búferes en memoria** priorizan el rendimiento sobre la durabilidad. Pueden manejar un ancho de banda significativo, pero los búferes de memoria no persisten entre reinicios del Worker.
 
-Utilice un búfer en memoria si desea evitar que la contrapresión se propague y es aceptable perder todos los registros en el búfer al reiniciar.
+Utilice un buffer en memoria si desea evitar que el backpressure se propague y puede aceptar la pérdida de registros almacenados en el buffer al reiniciar.
 
 **Los búferes en disco** priorizan la durabilidad sobre el rendimiento. Los búferes en disco escriben primero en la caché de página y luego vacían los datos al disco si el destino no los envía inmediatamente. Los búferes en disco esperan como máximo 500 ms antes de llamar a fsync y vaciar un archivo de datos al disco. Un búfer en disco se vacía con mayor frecuencia si un archivo de datos se llena hasta su tamaño máximo de 128 MB antes de que hayan transcurrido los 500 ms desde el último vaciado. Los búferes en disco están ordenados, lo que significa que los eventos se envían hacia abajo en el orden en que fueron escritos en el búfer (primero en entrar, primero en salir).
 
@@ -62,11 +65,31 @@ Esta tabla compara las diferencias entre el búfer de memoria y el de disco.
 
 | Propiedad                                                 | Búfer de memoria             | Búfer de disco                          |
 | -------------------------------------------------------- | ------------------------- | ------------------------------------ |
-| Tamaño predeterminado                                             | Configurable<br>Tamaño mínimo del búfer: 1 MB<br>Tamaño máximo del búfer: 128 GB | Configurable<br>Tamaño mínimo del búfer: 256 MB<br> Tamaño máximo del búfer: 5 TB<br>**Nota**: Para versiones de Worker anteriores a la 2.20.x, el tamaño máximo del búfer es de 500 GB.       |
+| Tamaño predeterminado                                             | Configurable<br>Tamaño mínimo del buffer: 1 MB<br>Tamaño máximo del buffer: 128 GB | Configurable<br>Tamaño mínimo del buffer: 256 MB<br> Tamaño máximo del buffer: 5 TB<br>**Nota**: Para las versiones 2.20.x y anteriores del Worker, el tamaño máximo del buffer es de 500 GB.       |
 | Rendimiento                                              | Más alto                    | Más bajo                                |
 | Durabilidad ante un reinicio o bloqueo inesperado del Worker | Ninguna                      | Eventos volcados a disco como máximo cada 500 ms        |
-| Pérdida de datos debido a un reinicio o bloqueo inesperado          | Se pierden todos los datos en búfer | Se conservan todos los datos en búfer        |
-| Pérdida de datos en un apagado ordenado | Se pierden todos los datos en búfer | Ninguna, todos los datos de la canalización se vuelcan a disco antes de salir |
+| Pérdida de datos debido a un reinicio o bloqueo inesperado          | Se pierden todos los datos almacenados en el buffer | Los datos almacenados en el buffer se conservan, excepto los eventos escritos en los últimos 500 ms que aún no se habían volcado al disco |
+| Pérdida de datos en un apagado ordenado                           | El Worker intenta vaciar los eventos almacenados en el buffer hacia el destino antes de salir. Los eventos que no se vacían antes de que expire el [límite de tiempo de apagado](#graceful-shutdown-and-draining) pueden perderse. | El Worker intenta vaciar los eventos almacenados en el buffer hacia el destino antes de salir. Los eventos que no se vacían permanecen en el disco y se envían después de que el Worker se reinicia. |
+
+**Nota**: En Kubernetes, los datos del buffer de disco persisten tras un reinicio o bloqueo del Worker solo si se conserva el volumen persistente. Consulte [Configure búferes de disco duraderos en Kubernetes][4] para obtener más información.
+
+### Apagado ordenado y vaciado {#graceful-shutdown-and-draining}
+
+Cuando el Worker recibe una `SIGTERM` señal, deja de aceptar nuevos eventos e intenta vaciar los eventos que ya están en la canalización antes de salir:
+
+1. El Worker informa que no está listo, por lo que deja de recibir tráfico nuevo.
+1. Las fuentes dejan de aceptar nuevas conexiones. Las solicitudes en curso se completan.
+1. Los procesadores terminan de procesar sus eventos.
+1. Los destinos vacían sus eventos almacenados en el buffer hacia los sistemas posteriores.
+1. El Worker se cierra.
+
+El Worker tiene un límite de tiempo interno para el apagado ordenado, el cual puede configurar con la variable de entorno `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS`. El valor predeterminado es 60 segundos. Los componentes que no hayan terminado de vaciarse antes de la fecha límite se detienen. Los eventos que queden en los buffers de memoria podrían perderse, y los eventos que queden en los buffers de disco permanecerán en el disco hasta que el Worker se reinicie.
+
+Si el Worker recibe una segunda `SIGTERM` señal durante el apagado ordenado, termina de inmediato sin continuar con el vaciado.
+
+**Notas**:
+- En Kubernetes, el ajuste `terminationGracePeriodSeconds` del pod debe dar tiempo suficiente para que el Worker vacíe sus buffers. Consulte [Establezca el límite de tiempo de apagado][5] para saber cómo dimensionarlo.
+- La variable de entorno `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` está disponible para las versiones 2.19.0 y posteriores del Worker.
 
 ### Uso de búferes con múltiples destinos {#using-buffers-with-multiple-destinations}
 
@@ -76,7 +99,9 @@ El comportamiento `drop_newest` on-full descarta los eventos entrantes cuando el
 
 ### Volúmenes persistentes de Kubernetes {#kubernetes-persistent-volumes}
 
-Si habilita el almacenamiento en búfer en disco para los destinos, debe habilitar los [volúmenes persistentes][1] de Kubernetes en el gráfico de Helm de Observability Pipelines. Con el almacenamiento en búfer en disco habilitado, los eventos se envían primero al búfer y se escriben en los volúmenes persistentes, y luego se envían a los destinos posteriores.
+El Worker se ejecuta como un [StatefulSet][2] de Kubernetes. Si habilita el almacenamiento en buffer en disco para los destinos, debe habilitar los [volúmenes persistentes][1] de Kubernetes en el [Helm chart][3] de Observability Pipelines configurando `persistence.enabled: true`. Con el almacenamiento en búfer en disco habilitado, los eventos se envían primero al búfer y se escriben en los volúmenes persistentes, y luego se envían a los destinos posteriores.
+
+Para obtener detalles sobre el dimensionamiento de los buffers de disco y los volúmenes persistentes, la configuración del apagado ordenado y el manejo de las reducciones de escala, consulte [Configure buffers de disco duraderos en Kubernetes][4].
 
 ## Métricas de búfer {#buffer-metrics}
 
@@ -109,3 +134,7 @@ Utilice estas métricas para analizar el rendimiento del búfer. Todas las métr
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://kubernetes.io/docs/concepts/storage/persistent-volumes/
+[2]: https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/
+[3]: https://github.com/DataDog/helm-charts/blob/main/charts/observability-pipelines-worker/values.yaml
+[4]: /es/observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes/
+[5]: /es/observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes/#set-the-shutdown-time-limit

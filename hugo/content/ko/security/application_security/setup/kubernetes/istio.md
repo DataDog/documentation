@@ -10,10 +10,10 @@ further_reading:
   tag: 소스 코드
   text: Envoy 통합 소스 코드
 - link: /security/default_rules/?category=cat-application-security
-  tag: 문서
+  tag: 설명서
   text: OOTB App and API Protection 규칙
 - link: /security/application_security/troubleshooting
-  tag: 문서
+  tag: 설명서
   text: App and API Protection 문제 해결하기
 title: Istio용 App and API Protection 활성화
 ---
@@ -29,7 +29,7 @@ Istio 서비스 메시 내에서 App and API Protection을 활성화하여 인�
   - Agent에서 [APM][4]을 활성화합니다. 이를 통해 보안 프로세서 서비스가 자체 트레이스를 Agent로 보낼 수 있습니다.
     - 필요시 [Cluster Agent Admission Controller][5]를 활성화하여 Datadog Agent 호스트 정보를 App and API Protection 보안 프로세서 서비스에 자동으로 주입합니다.
 
-## Kubernetes용 App and API Protection을 사용한 자동화된 구성 {#automated-configuration-with-app-and-api-protection-for-kubernetes}
+## Kubernetes용 App and API Protection을 사용한 자동 구성 {#automated-configuration-with-app-and-api-protection-for-kubernetes}
 
 <div class="alert alert-info">
   <p>자동화된 구성은 <strong>사이드카 모드</strong>를 사용합니다. 보안 프로세서가 Istio 게이트웨이 포드에 주입된 컨테이너로 실행됩니다. 별도의 프로세서 배포가 필요하지 않습니다.</p>
@@ -43,7 +43,7 @@ Helm 또는 Datadog Operator를 사용하여 자동 구성을 활성화합니다
 {{< tabs >}}
 {{% tab "Helm" %}}
 
-다음 내용을 `values.yaml`에 추가합니다.
+다음 내용을 `values.yaml`에 추가하십시오:
 
 ```yaml
 datadog:
@@ -62,15 +62,20 @@ helm upgrade -i datadog-agent datadog/datadog -f values.yaml
 {{% /tab %}}
 {{% tab "Datadog Operator" %}}
 
-`DatadogAgent` 리소스에 주석을 추가합니다. 사이드카 모드가 기본값이므로 주입기를 활성화하는 것만으로 충분합니다.
+이 옵션을 사용하려면 Datadog Operator 버전 1.31.0 이상이 필요합니다.
+
+`DatadogAgent` 리소스의 `spec.features.appsec.injector` 섹션에서 injector를 구성하십시오. 사이드카 모드가 기본값이므로 주입기를 활성화하는 것만으로 충분합니다.
 
 ```yaml
 apiVersion: datadoghq.com/v2alpha1
 kind: DatadogAgent
 metadata:
   name: datadog
-  annotations:
-    agent.datadoghq.com/appsec.injector.enabled: "true"
+spec:
+  features:
+    appsec:
+      injector:
+        enabled: true
 ```
 
 다음을 적용합니다.

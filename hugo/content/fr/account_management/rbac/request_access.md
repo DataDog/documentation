@@ -14,10 +14,6 @@ further_reading:
   text: Accès pour les entreprises
 title: Request Access
 ---
-{{< callout url="#" btn_hidden="true" header="faux" >}}
-Request Access est en préversion et est déployé progressivement. Il se peut que Request Access ne soit pas encore disponible dans votre organisation.
-{{< /callout >}}
-
 ## Présentation {#overview}
 
 Obtenir l'accès à une fonctionnalité dans Datadog peut signifier savoir à qui s'adresser, créer un ticket et attendre une réponse. Pour les organisations gérant de nombreux rôles et utilisateurs, cela ralentit les utilisateurs et crée un travail manuel pour les administrateurs.
@@ -28,9 +24,9 @@ Request Access permet à un utilisateur de demander l'autorisation dont il a bes
 
 **Remarque** : Vous devez disposer de l'autorisation `user_access_manage`.
 
-Pour activer les demandes d'approbation manuelle ou automatique pour votre organisation, accédez à [Organization Settings][1] et sélectionnez {{< ui >}}Access Controls{{< /ui >}}, puis créez la configuration correspondante. Consultez [Configuration des demandes d'accès en tant qu'administrateur](#configuring-access-requests-as-an-administrator) pour plus de détails sur la configuration.
+La fonctionnalité Request Access est activée par défaut. Chaque organisation dispose d'une configuration d'approbation manuelle, que vous pouvez modifier depuis [Organization Settings][1] sous {{< ui >}}Access Control{{< /ui >}}. Pour permettre aux utilisateurs d'obtenir des rôles spécifiques sans examen manuel, créez une configuration d'approbation automatique. Consultez [Configuration des demandes d'accès en tant qu'administrateur](#configuring-access-requests-as-an-administrator) pour plus de détails sur la configuration.
 
-Pour désactiver les demandes d'approbation manuelle ou automatique, supprimez toutes les configurations correspondantes. La désactivation est particulièrement pertinente si vous gérez les accès via un processus interne distinct d'élévation des accès.
+Pour désactiver Request Access, désactivez la configuration d'approbation manuelle et désactivez ou supprimez toute configuration d'approbation automatique. La configuration d'approbation manuelle ne peut pas être supprimée. La désactivation est particulièrement pertinente si vous gérez les accès via un processus interne distinct d'élévation des accès.
 
 ## Demander l'accès en tant qu'utilisateur final {#requesting-access-as-an-end-user}
 
@@ -63,28 +59,33 @@ Pour demander l'accès à une ressource individuelle, accédez à la ressource e
 
 ## Configurer les demandes d'accès en tant qu'administrateur {#configuring-access-requests-as-an-administrator}
 
-Accédez à [Organization Settings][1] et sélectionnez {{< ui >}}Access Controls{{< /ui >}} pour configurer et gérer tous les paramètres de demande d'accès. Vous avez besoin de l'autorisation `user_access_manage` pour accéder à cette page.
+Accédez à [Organization Settings][1] et sélectionnez {{< ui >}}Access Control{{< /ui >}} pour configurer et gérer tous les paramètres de Request Access. Vous avez besoin de l'autorisation `user_access_manage` pour accéder à cette page.
 
 ### Approbation manuelle {#manual-approval}
 
-L'approbation manuelle transmet une demande à une liste d'approbateurs, qui peuvent l'approuver ou la refuser. Votre organisation prend en charge une configuration d'approbation manuelle, et son activation active les demandes manuelles pour chaque rôle de l'organisation.
+L'approbation manuelle transmet une demande à une liste d'approbateurs, qui peuvent l'approuver ou la refuser. Votre organisation dispose d'une configuration d'approbation manuelle, que Datadog crée automatiquement. L'activation de cette configuration autorise les demandes manuelles pour chaque rôle de l'organisation. Vous pouvez activer ou désactiver la configuration, mais vous ne pouvez pas la supprimer.
 
-1. Accédez à [Organization Settings][1] et sélectionnez {{< ui >}}Access Controls{{< /ui >}}.
-2. Créez une configuration d'approbation manuelle.
-3. Sélectionnez les utilisateurs qui peuvent approuver les demandes. Seuls les utilisateurs disposant de l'autorisation `user_access_manage` sont éligibles.
+Pour modifier les approbateurs :
 
-Si vous ne désignez pas d'approbateurs, chaque utilisateur disposant de `user_access_manage` peut toujours approuver ou refuser les demandes, mais aucun d'entre eux ne reçoit de notifications par e-mail.
+1. Accédez à [Organization Settings][1] et sélectionnez {{< ui >}}Access Control{{< /ui >}}.
+1. Modifiez la configuration d'approbation manuelle.
+1. Sélectionnez les utilisateurs qui peuvent approuver les demandes. Seuls les utilisateurs disposant de l'autorisation `user_access_manage` sont éligibles.
+1. Cliquez sur {{< ui >}}Save{{< /ui >}}.
 
-Les approbateurs examinent les demandes en attente depuis l'onglet {{< ui >}}Pending Requests{{< /ui >}} sur la page Contrôles d'accès, où chaque demande affiche le demandeur, le rôle et la justification du demandeur. Datadog envoie un e-mail au demandeur après qu'un approbateur a effectué une action.
+Lorsque Datadog crée la configuration, il ajoute jusqu'à 15 approbateurs par défaut. Les approbateurs par défaut sont des utilisateurs actifs, à l'exclusion des comptes de service, qui détiennent les trois autorisations `user_access_manage`, `billing_edit` et `org_management`, en commençant par les comptes les plus anciens. La configuration nécessite au moins un approbateur et en prend en charge jusqu'à 100.
+
+Datadog envoie un e-mail à chaque approbateur lorsqu'un utilisateur soumet une demande. Les utilisateurs disposant de `user_access_manage` qui ne sont pas des approbateurs peuvent toujours approuver ou refuser des demandes, mais ils ne reçoivent pas de notifications par e-mail.
+
+Les approbateurs examinent les demandes en attente depuis l'onglet {{< ui >}}Pending Requests{{< /ui >}} sur la page Access Control, où chaque demande affiche le demandeur, le rôle et la justification du demandeur. Datadog envoie un e-mail au demandeur lorsqu'un approbateur approuve la demande.
 
 ### Approbation automatique pour les rôles et les autorisations {#auto-approval-for-roles-and-permissions}
 
 L'approbation automatique permet aux utilisateurs éligibles de se débloquer immédiatement, sans étape d'examen manuel.
 
-1. Accédez à [Organization Settings][1] et sélectionnez {{< ui >}}Access Controls{{< /ui >}}.
-2. Créez une configuration d'approbation automatique. Votre organisation prend en charge jusqu'à 10 configurations.
-3. Sélectionnez les rôles que cette configuration approuve automatiquement.
-4. Optionnellement, restreignez les utilisateurs, équipes ou rôles pouvant déclencher cette configuration. Si vous laissez ce champ vide, la configuration s'applique à tous les utilisateurs.
+1. Accédez à [Organization Settings][1] et sélectionnez {{< ui >}}Access Control{{< /ui >}}.
+1. Créez une configuration d'approbation automatique. Votre organisation prend en charge jusqu'à 10 configurations.
+1. Sélectionnez les rôles que cette configuration approuve automatiquement.
+1. Si vous le souhaitez, limitez les utilisateurs, équipes ou rôles pouvant déclencher cette configuration. Si vous laissez ce champ vide, la configuration s'applique à tous les utilisateurs.
 
 ### Accès temporaire (Aperçu) {#temporary-access-preview}
 
@@ -118,6 +119,7 @@ Lorsqu'un utilisateur demande un accès en raison d'une autorisation manquante, 
 ## Limitations {#limitations}
 
 - Votre organisation prend en charge une configuration d'approbation manuelle et jusqu'à 10 configurations d'approbation automatique.
+- Une configuration d'approbation manuelle nécessite au moins un approbateur et en prend en charge jusqu'à 100. Datadog ajoute automatiquement jusqu'à 15 approbateurs par défaut. Consultez la section [Approbation manuelle](#manual-approval).
 - Si aucun rôle dans votre organisation ne contient l'autorisation requise, l'utilisateur n'a aucune option pour en demander l'accès.
 - Les demandes accordent un rôle complet, et non une seule autorisation. Si vous avez besoin d'un contrôle plus précis, créez un rôle limité aux seules autorisations requises et définissez-le comme option d'approbation automatique ou manuelle.
 

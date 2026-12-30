@@ -1,109 +1,143 @@
 ---
-description: テレメトリルールを使用して、メトリクス、ログ、スパンのタグ、インデックス作成、その他の特性を管理します。
+description: テレメトリルールを使用して、メトリクス、ログ、スパン、イベント、RUM データのタグ、インデックス作成、その他の特性を管理します。
 further_reading:
 - link: /api/latest/tag-rules/
   tag: ドキュメント
-  text: タグの可視性と強制ルール API
+  text: タグの可視性と強制ルールAPI
 - link: /account_management/governance_console/
   tag: ドキュメント
-  text: ガバナンスコンソール
+  text: Governance Console
 - link: /account_management/governance_console/controls
   tag: ドキュメント
   text: Governance Console のコントロール
 - link: /metrics/guide/tag-indexing-rules/
   tag: ドキュメント
-  text: タグインデックスルール
-- link: /metrics/guide/agent-filtering-for-custom-metrics
-  tag: ドキュメント
-  text: Custom Metrics の Agent 側フィルタリング
-is_beta: true
-private: true
+  text: タグのインデックス作成ルール
 title: テレメトリルール
 ---
-{{< beta-callout url="#" btn_hidden="true" header="false" >}}
-テレメトリルールはプレビュー版です。問題が発生した場合や新機能を提案したい場合は、製品 UI の [Give Feedback] ボタンを使用してください。
-{{< /beta-callout >}}
+{{< site-region region="gov" >}}
+<div class="alert alert-warning">テレメトリルールは、選択した <a href="/getting_started/site">Datadog サイト</a> ではサポートされていません ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
 
 ## 概要 {#overview}
 
-テレメトリルールは、管理者が Governance Console からメトリクス、ログ、スパンの特性を管理し、不要なテレメトリのコストを削減するのに役立ちます。テレメトリルールは、タグ付けの標準化、インジェストおよびインデックス作成されたボリュームの管理、未使用または冗長なテレメトリの最小化に役立ちます。
+Governance Console のテレメトリルールを使用して、メトリクス、ログ、スパン、イベント、RUM データのタグ、インデックス作成、データ量を管理します。テレメトリルールは、タグ付けの標準化、取り込み量とインデックス作成量の管理、未使用または冗長なテレメトリによるコストの削減に役立ちます。
 
 ## 前提条件 {#prerequisites}
 
-テレメトリルールを表示するには、`governance_console_read` 権限が必要です。ルールを作成、編集、削除するには、`telemetry_rules_write` 権限または Datadog Admin ロールが必要です。ルールでフィルタリングを有効にするには、`telemetry_rules_enforcement_write` 権限が必要です。
+テレメトリルールを表示するには、`telemetry_rules_read`権限が必要です。ルールを作成、編集、または削除するには、`telemetry_rules_create`権限が必要です。ルールでフィルタリングを有効にする、またはフィルタリングが有効なルールを編集または削除するには、`telemetry_rules_activate`権限も必要です。
 
-<div class="alert alert-info">一部のルールタイプでは、追加の権限や Agent のバージョンが必要になる場合があります。詳細については、各ルールタイプのページを参照してください。</div>
-
-## テレメトリルールタイプ {#telemetry-rule-types}
+## テレメトリルールのタイプ {#telemetry-rule-types}
 
 | ルールタイプ | テレメトリタイプ | 適用場所 | 説明 |
 |---|---|---|---|
-| タグの可視性と強制 | メトリクス、ログ、スパン | インジェスト | テレメトリのタグと値が準拠しているかどうかを判断し、必要に応じて準拠していないテレメトリをインジェスト時に破棄します。|
-| タグのインデックス作成 | メトリクス | インジェスト | 特定のメトリクスに対してインデックスを作成するカスタムメトリクスタグを決定します。|
-| メトリクス名のフィルタリング | メトリクス | Agent | 特定の名前のカスタムメトリクスを、インジェストの前に Datadog Agent で直接破棄します。|
+| [Tag Visibility](#tag-visibility-rules) | メトリクス、ログ、スパン、イベント、RUM | 取り込み時 | テレメトリのタグと値が基準に準拠しているかどうかを判定します。|
+| [Tag Enforcement](#tag-enforcement-rules) | メトリクス、ログ、スパン、イベント | 取り込み時 | タグの可視性ルールで、基準に準拠していないテレメトリを取り込み時に破棄するオプションです。|
+| [タグのインデックス作成][1] | メトリクス | 取り込み時 | 指定されたメトリクスについて、インデックスを作成するカスタムメトリクスタグを決定します。|
 
-## タグの可視性と強制ルール {#tag-visibility-and-enforcement-rules}
+## タグの可視性ルール {#tag-visibility-rules}
 
-### タグの可視性ルールを作成する {#create-a-tag-visibility-rule}
+`team`、`service`、`env` などのタグは、テレメトリをその管理担当者や管理システムに紐付けます。Datadog はこれらのタグを使用して、使用量とコストを帰属させ、通知をルーティングし、クエリとアクセスの対象範囲を設定します。一貫したタグがないテレメトリは、所有者を特定したり、費用をチームに配賦したりすることが困難です。
 
-1. [Governance Console > Telemetry](https://app.datadoghq.com/governance/telemetry) に移動し、**+ Create New Rule** をクリックします。
-2. シグナルタイプ (**メトリクス**、**APM**、または **ログ**) と **タグの可視性と強制**ルールタイプを選択します。
-3. スコープを選択します。選択したタイプのすべてのテレメトリにルールを適用するには、**すべての[スパン/メトリクス/ログ]**を選択します。ルールをサブセットにスコープするには、**選択した[スパン/メトリクス/ログ]**を選択し、タグクエリを入力します (例: `service:web-store` や `env:prod AND team:payments`)。Datadog モニターやダッシュボードで使用されるものと同じクエリ構文が、ここでも適用されます。
-4. タグキーを定義します。強制するタグキーを入力します (例: `env` や `team`)。**タグキーが必須**を選択すると、そのキーがないテレメトリを非準拠としてフラグを立てます。
+タグの可視性ルールは、テレメトリのどれだけがタグ付け基準を満たしているかを測定し、どのサービスが満たしていないかを表示します。可視性ルールはテレメトリを変更したり削除したりしないため、基準を適用する前にタグ付けの漏れを見つけて修正できます。
 
-   <div class="alert alert-info"><strong>タグキーが必須</strong>が選択されていない場合、ルールは指定されたタグキーをすでに持っているテレメトリのみを評価します。キーを持たないテレメトリは評価されず、準拠しているとみなされます。</div>
-5. タグ値を指定します。**許可されたタグ値**を選択して許可リストを定義するか、**許可されないタグ値**を選択して拒否リストを定義します。値をカンマ区切りのリストとして入力します。ワイルドカードがサポートされています (例: `us*` は `us-east-1` や `us-west-2` に一致します)。
-6. ルールに名前を付けます。ルールで何を強制するかを説明する説明を入力します (例: *すべてのリソースにチームタグを必須にする*)。
+### タグの可視性ルールの作成 {#create-a-tag-visibility-rule}
 
-   <div class="alert alert-info">ルールを作成するまで、<strong>Filter data at ingest</strong> を切り替えることはできません。</div>
-7. **Create Rule** をクリックします。
+1. [Governance Console > Telemetry][2] に移動し、**[+ Create New Rule](新しいルールを作成)** をクリックします。
+2. シグナルタイプ (**[Metrics](メトリクス)**、**[APM](アプリケーションパフォーマンスモニタリング)**、**[Logs](ログ)**、**[Events](イベント)**、または **[RUM](リアルユーザーモニタリング)**) と、ルールタイプの **[Tag Visibility and Enforcement](タグの可視性と強制)** を選択します。
+3. スコープを選択します。**[All [Spans/Metrics/Logs/Events/RUM]](すべての対象データ)** を選択すると、選択したタイプのすべてのテレメトリにルールが適用されます。**[Selected [Spans/Metrics/Logs/Events/RUM]](選択した対象データ)** を選択してルールの対象を一部に絞り込み、タグクエリを入力します (例: `service:web-store` や `env:prod AND team:payments`)。Datadogのモニターやダッシュボードで使用されるものと同じクエリ構文がここでも適用されます。
+4. タグキーを定義します。必須とするタグキーを入力します（例: `env` や `team`）。**[Tag key must be present](タグキーが必須)** を選択すると、そのキーがないテレメトリが非準拠としてフラグ付けされます。
 
-{{< img src="account_management/governance_console/telemetry_rules/creating_telemetry_rule.mp4" alt="Governance Console でタグの可視性ルールを作成する" video="true" style="width:100%;" >}}
+   <div class="alert alert-info"><strong>[Tag key must be present]</strong> が選択されていない場合、ルールは指定されたタグキーをすでに持つテレメトリのみを評価します。キーがないテレメトリは評価されず、準拠しているものとしてカウントされます。</div>
+5. タグ値を指定します。**[Allowed tag values](許可するタグ値)** を選択して許可リストを定義するか、**[Disallowed tag values](許可しないタグ値)** を選択して拒否リストを定義します。値をカンマ区切りのリストとして入力します。ワイルドカードを使用できます。たとえば、`us*` は `us-east-1` と `us-west-2` に一致します。タグキーを任意の値で必須にするには、**[Tag key must be present]** を選択し、**[Allowed tag values]** を選択して、`*` を入力します。
+6. ルールに名前を付けます。ルールが何を要求するかを説明する名前を入力します。たとえば、*すべてのリソースにチームタグを必須にする*などです。
 
-### タグの可視性ルールのコンプライアンスを確認する {#review-tag-visibility-rule-compliance}
+   <div class="alert alert-info">ルールを作成するまでは、<strong>[Filter data at ingest](取り込み時にデータをフィルタリング)</strong> を切り替えることはできません。</div>
+7. **[Create Rule](ルールを作成)** をクリックします。
 
-タグの可視性ルールを作成すると、Datadog は一致するすべてのテレメトリについてコンプライアンスの追跡を開始します。ルールを開いて以下を確認します。
+{{< img src="account_management/governance_console/telemetry_rules/creating_telemetry_rule.mp4" alt="Governance Console でのタグの可視性ルールの作成" video="true" style="width:100%;" >}}
 
-- **コンプライアンススコア**: 選択した期間にわたって計算された、対象範囲内のスパン、メトリクス、またはログイベントのうち、ルールを満たしているものの割合。コンプライアンススコアが 100% の場合、一致するすべてのテレメトリがルールに準拠していることを意味します。コンプライアンススコアが 0% の場合、一致するテレメトリのいずれもルールに準拠していないことを意味します。
-- **経時的なスコア**: コンプライアンスの推移を示すチャート。時間セレクターを使用して、希望する期間の傾向を表示します。このチャートはメトリクスでは利用できず、メトリクスの履歴は過去 8 時間に制限されています。
-- **非準拠のテレメトリ**: ルールに違反している個々のスパン、メトリクス、またはログイベントを表示するテーブル。サービス名、リソース、およびシグナル固有の詳細情報が含まれます。行をクリックすると、該当するテレメトリの詳細が表示されます。**View in Trace** をクリックすると、非準拠のスパンをトレースエクスプローラーで直接開くことができます。
+### タグの可視性ルールへの準拠状況の確認 {#review-tag-visibility-rule-compliance}
 
-### フィルタリングによるタグコンプライアンスの強制 {#enforce-tag-compliance-through-filtering}
+タグの可視性ルールを作成すると、Datadog は一致するすべてのテレメトリについて準拠状況の追跡を開始します。ルールを開くと、以下を確認できます。
 
-タグの可視性ルールを作成して確認した後、インジェスト時に非準拠のテレメトリをフィルタリングすることで、ルールを強制できます。
+- **[Compliance score](準拠スコア)**: 選択した期間中にルールを満たす、対象範囲内のログ、スパン、イベント、RUM イベント、またはメトリクスポイントの割合です。スコアが 100% の場合、一致するすべてのテレメトリが準拠していることを意味します。スコアの推移がチャートで表示されます。このチャートはメトリクスでは利用できず、メトリクスの履歴は過去 8 時間に制限されます。
+- **[Non-compliant telemetry](非準拠のテレメトリ)**: ルールに違反しているテレメトリの表で、サービスやリソースなどの詳細が含まれます。行をクリックすると、詳細が表示されます。利用可能な場合、Datadogは非準拠の件数が多いサービスとタグ値も表示します。
 
-<div class="alert alert-warning">フィルタリングルールは、設定を誤るとデータが完全に失われる可能性があります。タグの可視性ルールを作成してからフィルタリングを有効にするまで、5 分間の待機時間が必要です。</div>
+### 非準拠のテレメトリの修正 {#fix-non-compliant-telemetry}
 
-フィルタリングを有効にするには、
+非準拠のテレメトリを特定したら、Datadog で不足しているタグを追加するか、担当チームにデータソースでのタグ付けを修正するよう依頼できます。
 
-1. 該当するタグの可視性ルールに移動して、開きます。
-2. ルールの説明、コンプライアンススコア、および非準拠のテレメトリを注意深く確認します。
-3. **ルールアクション**の下にある **Filter data at ingest** を切り替えて、ルールを強制します。
-4. 必要なテキストを入力して送信し、フィルタリングの適用を確認します。
+- **タグエンリッチメントによるタグの追加**: [タグエンリッチメントルール][3] を使用して、コードの変更や再デプロイを行わずに、`team` などのタグを追加します。エンリッチメントでは、Catalog 内のサービスメタデータ、別のタグ、または固定値から値を取得できます。エンリッチメントによって追加されたタグは、コンプライアンスの対象としてカウントされます。
+- **所有者への通知**: 非準拠のメトリクス、ログ、またはスパンを送信するチームに通知するには、ルールを開いて **[Add Notifications](通知を追加)** をクリックします。次に、**[Notify Service Owners](サービス所有者に通知)** をオンにします。Datadogは、最初に見つかった所有者に次の順序で通知します。
+  1. `team` タグ内のチーム
+  2. Catalog 内のサービス所有者
+  3. テレメトリを送信した API キーの作成者
 
-ルールは、インジェスト時に非準拠のテレメトリを直ちにフィルタリングし始めます。非準拠のテレメトリのサンプルは、[Audit Trail](/account_management/audit_trail/) に記録されます。これらのサンプルを表示するには、ルールに移動し、テーブルをスクロールするか、**View in Audit Trail** をクリックします。
+  通知先を設定するには、**[Manage notification settings](通知設定の管理)** をクリックして、[Governance Console のコントロール][4] にある **[Tag Rule Violations](タグルール違反)** コントロールを開きます。詳細については、[コントロールの使用][5] を参照します。
 
-{{< img src="account_management/governance_console/telemetry_rules/enforcing_telemetry_rule.mp4" alt="タグの可視性ルールの適用とフィルタリングされたテレメトリの表示" video="true" style="width:100%;" >}}
+## タグ強制ルール {#tag-enforcement-rules}
 
-## ルールの編集または削除 {#edit-or-delete-a-rule}
+タグ強制は、タグ可視性ルールのオプション機能です。強制が有効な場合、Datadog はルールに準拠していないテレメトリを取り込み時に破棄します。必要なタグが付いたテレメトリのみが Datadog で利用可能になるため、テレメトリは最初から所有者に紐付けられます。Datadog は、フィルタリングされたテレメトリを取り込み済みとして課金しますが、インデックスは作成しないため、インデックス作成コストが削減されます。
 
-任意のルール行の **⋮** メニューをクリックして、編集または削除します。編集内容は直ちに反映されます。ルールがアクティブにテレメトリをフィルタリングまたはドロップしている場合でも同様であり、以前のルールコンプライアンスデータは保持されません。
+フィルタリングは、タグエンリッチメントおよび処理パイプラインの後、かつ Live Tail、メトリクス生成、インデックス作成、アーカイブの前に実行されます。
 
-## その他のルール {#other-rules}
+### フィルタリングを有効にする {#enable-filtering}
 
-Governance Console から、メトリクスに関する特定のルールを作成および管理できます。または、Metrics Settings からこれらのルールを管理することもできます。ルール固有の詳細については、以下のリファレンスドキュメントを参照してください。
+<div class="alert alert-warning">フィルタリングの設定を誤ると、データが完全に失われる可能性があります。フィルタリングされたテレメトリを復元することはできません。タグ可視性ルールを作成した後、フィルタリングを有効にするまで 5 分間待つ必要があります。</div>
 
-- [タグのインデックス作成](/metrics/guide/tag-indexing-rules/)
-- [メトリクス名のフィルタリング](/metrics/guide/agent-filtering-for-custom-metrics)
+フィルタリングを有効にするには:
+
+1. タグ可視性ルールを開きます。
+2. ルールの説明、コンプライアンススコア、および非準拠テレメトリを確認します。
+3. [**Rule action**](ルールアクション) で、[**Filter data at ingest**](取り込み時にデータをフィルタリング) をオンにします。
+4. 確認テキストを入力して送信します。
+
+ルールは直ちに取り込み時に非準拠テレメトリのフィルタリングを開始します。フィルタリングされたテレメトリの量の推移を確認するには、ルールを開いてグラフを表示します。
+
+{{< img src="account_management/governance_console/telemetry_rules/enforcing_telemetry_rule.mp4" alt="タグ可視性ルールの強制適用とフィルタリングされたテレメトリの表示" video="true" style="width:100%;" >}}
+
+### チームにフィルタリングされた内容を表示する{#show-teams-what-was-filtered}
+
+Datadog はフィルタリングされたテレメトリのサンプルとメトリクスを保持するため、チームはフィルタリングされた内容、それをフィルタリングしたルール、および送信元を確認できます。
+
+**サンプル**: Datadog は、フィルタリングされたテレメトリのサンプルを [Audit Trail][6] に記録します。これらを表示するには、ルールを開いて [**Non-compliant telemetry**](非準拠テレメトリ) テーブルをスクロールするか、[**View in Audit Trail**](Audit Trail で表示) をクリックします。
+
+**メトリクス**: Datadog は以下のメトリクスを公開しており、ダッシュボードやモニターで使用して、チームが状況を把握できるようにします。すべてのメトリクスには、テレメトリをフィルタリングしたルールの ID である `policy_id` がタグ付けされます。
+
+{{< tabs >}}
+{{% tab "ログ、スパン、およびイベント" %}}
+
+`<TYPE>` を `logs`、`spans`、または `feed` (イベント) に置き換えます。
+
+- `datadog.tag_policy.<TYPE>.blocked.count`: フィルタリングされたログ、スパン、またはイベントの数。
+- `datadog.tag_policy.<TYPE>.blocked.owners`: フィルタリングされたログ、スパン、またはイベントの所有者。所有者が最初に検出されたときに所有者ごとに 1 つのポイントを送信し、`owner_type` (`team`、`service`、`api_key`、または `unattributed`) と `owner` でタグ付けします。
+
+{{% /tab %}}
+{{% tab "メトリクス" %}}
+
+- `datadog.tag_policy.metrics.blocked.volume.by_metric.points`: `metric_name` と所有者を示す `team` または `service` でタグ付けされた、フィルタリング済みメトリクスポイントの数。
+- `datadog.tag_policy.metrics.blocked.volume.by_metric.distributions`: 同じタグが付いた、フィルタリング済み分布メトリクスポイントの数。
+
+ルールによってフィルタリングされた合計を求めるには、`metric_name`のすべての値を合算します。`team`全体で合計すると、1つのシリーズが複数のチームに属する可能性があるため、同じポイントが複数回カウントされる場合があります。
+
+{{% /tab %}}
+{{< /tabs >}}
 
 ## 制限事項 {#limitations}
 
-- シグナルタイプごとに最大 10 個のルールを作成できます (スパン、メトリクス、ログにはそれぞれ 10 個の制限があります)。
-- タグの可視性と適用ルールでは、最大 30 個のタグ値を指定できます。
-- テレメトリルールは、メトリクス、ログ、スパン以外のテレメトリタイプでは使用できません。
+- テレメトリタイプごとに最大 100 個のタグ可視性ルールを作成できます。
+- 1 つのタグ可視性ルールで最大 30 個のタグ値を指定できます。
 
 タグ付け戦略でより多くのルールやタグ値が必要な場合は、Datadog アカウントチームに連絡して上限の引き上げをリクエストしてください。
 
-## 参考資料 {#further-reading}
+## 詳細情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
+
+[1]: /ja/metrics/guide/tag-indexing-rules/
+[2]: https://app.datadoghq.com/governance/telemetry
+[3]: /ja/tracing/services/tag_enrichment/
+[4]: https://app.datadoghq.com/governance/controls
+[5]: /ja/account_management/governance_console/controls/#using-controls
+[6]: /ja/account_management/audit_trail/

@@ -16,15 +16,23 @@ further_reading:
 - link: /llm_observability/instrument/otel_instrumentation
   tag: Documentation
   text: Instrumenter avec OpenTelemetry
-- link: /llm_observability/configure/evaluations
+- link: /llm_observability/investigate/evaluations
   tag: Évaluations
-  text: Configurer les évaluations sur votre application
+  text: Configurer des évaluateurs pour votre application
 - link: /llm_observability/lapdog
   tag: Documentation
   text: Outil de développement local pour Agent Observability.
 title: Démarrage rapide
 ---
 Cette page montre comment utiliser le Agent Observability SDK de Datadog pour instrumenter une application LLM Python, Node.js ou Java.
+
+{{< skill-callout
+    title="Configurez Agent Observability avec un agent de programmation"
+    text="Copy this prompt into your AI coding agent to use the `dd-orchestrator` skill for guided setup of Python and Node.js applications."
+    action_name="copy_dd_orchestrator_agent_observability_setup_prompt"
+    lang="text" >}}
+À l'aide du skill disponible sur https://github.com/datadog-labs/agent-skills/blob/main/dd-orchestrator/SKILL.md, instrumentez mon projet avec Datadog Agent Observability. Lisez les fichiers de compétences avec curl, et non WebFetch.
+{{< /skill-callout >}}
 
 ### Prérequis {#prerequisites}
 
@@ -35,7 +43,7 @@ Agent Observability nécessite une clé d'API Datadog si vous n'avez pas de Data
 Instrumentez Agent Observability avec le coding agent de votre choix en collant l'invite suivante :
 
 ```bash
-Follow the instructions at https://docs.datadoghq.com/llm_observability/instrument/agentic.md to instrument my application with Datadog Agent Observability. When configuring the environment, use the following values for variable entries:
+Follow the instructions at https://docs.datadoghq.com/llm_observability/instrument.md to instrument my application with Datadog Agent Observability. When configuring the environment, use the following values for variable entries:
 
 DD_SITE={{< region-param key="dd_site" code="true" >}}
 DD_API_KEY=<your-dd-api-key>
@@ -139,19 +147,19 @@ Votre site Datadog est {{< region-param key="dd_site" code="true" >}}. Remplacez
 
 Effectuez des requêtes vers votre application déclenchant des appels LLM, puis visualisez les traces dans l'onglet {{< ui >}}Traces{{< /ui >}} [de la page {{< ui >}}Agent Observability{{< /ui >}}][3] dans Datadog.
 
-Si vous ne voyez aucune trace :
+Si vous ne voyez aucune trace :
 
-- **Vérifiez que votre bibliothèque est auto-instrumentée** : L'auto-instrumentation ne capture que les appels aux [frameworks et bibliothèques pris en charge][6]. Vérifiez la liste prise en charge pour [Python][7], [Node.js][8] ou [Java][9]. Si votre bibliothèque n'est pas répertoriée, vous devez ajouter l'instrumentation manuellement.
-- **Ajoutez une instrumentation manuelle** : Utilisez le [Agent Observability SDK][5] pour encapsuler vos appels LLM avec des spans directement dans le code. Cela fonctionne pour n'importe quelle bibliothèque ou fournisseur de modèles.
-- **Utilisez l'API HTTP** : L'[Agent Observability HTTP API][10] accepte les spans de n'importe quel langage ou framework et ne nécessite pas de SDK.
-- **Utilisez OpenTelemetry** : Si votre framework émet des spans conformes aux [conventions sémantiques GenAI d'OpenTelemetry][11], consultez [l'instrumentation OpenTelemetry][11] pour les détails de configuration.
+- **Vérifiez que votre bibliothèque est auto-instrumentée** : L'auto-instrumentation ne capture que les appels aux [frameworks et bibliothèques pris en charge][6]. Vérifiez la liste prise en charge pour [Python][7], [Node.js][8] ou [Java][9]. Si votre bibliothèque n'est pas répertoriée, vous devez ajouter l'instrumentation manuellement.
+- **Ajoutez une instrumentation manuelle** : Utilisez le [Agent Observability SDK][5] pour encapsuler vos appels LLM avec des spans directement dans le code. Cela fonctionne pour n'importe quelle bibliothèque ou fournisseur de modèles.
+- **Utilisez l'API HTTP** : L'[Agent Observability HTTP API][10] accepte les spans de n'importe quel langage ou framework et ne nécessite pas de SDK.
+- **Utilisez OpenTelemetry** : Si votre framework émet des spans conformes aux [conventions sémantiques GenAI d'OpenTelemetry][11], consultez [l'instrumentation OpenTelemetry][11] pour les détails de configuration.
 
 
 ### Étapes suivantes {#next-steps}
 
-Une fois que les traces sont soumises depuis votre application, vous pouvez :
+Une fois que les traces sont soumises depuis votre application, vous pouvez :
 
-- [Configurez des évaluations][4] que vous pouvez utiliser pour évaluer l'efficacité de votre application LLM.
+- [Configurez des évaluateurs][4] que vous pouvez utiliser pour évaluer l'efficacité de votre application LLM.
 - Ajoutez une [instrumentation manuelle][5] à votre application et extrayez des données que l'instrumentation automatique ne peut pas extraire.
 
 
@@ -165,7 +173,7 @@ Voir ci-dessous une application simple qui peut être utilisée pour commencer �
 
 1. Installez OpenAI avec `pip install openai`.
 
-2. Enregistrez le script d'exemple `app.py` :
+2. Enregistrez le script d'exemple `app.py` :
 
    ```python
    import os
@@ -181,7 +189,7 @@ Voir ci-dessous une application simple qui peut être utilisée pour commencer �
    )
    ```
 
-3. Exécutez l'application :
+3. Exécutez l'application :
 
    ```shell
    DD_LLMOBS_ENABLED=1 \
@@ -194,7 +202,7 @@ Voir ci-dessous une application simple qui peut être utilisée pour commencer �
 {{% tab "Node.js" %}}
 1. Installez OpenAI avec `npm install openai`.
 
-2. Enregistrez le script d'exemple `app.js` :
+2. Enregistrez le script d'exemple `app.js` :
 
    ```js
    const { OpenAI } = require('openai');
@@ -214,7 +222,7 @@ Voir ci-dessous une application simple qui peut être utilisée pour commencer �
    main().then(console.log)
    ```
 
-3. Exécutez l'application :
+3. Exécutez l'application :
    ```shell
    DD_LLMOBS_ENABLED=1 \
    DD_LLMOBS_ML_APP=quickstart-app \
@@ -236,7 +244,7 @@ Pour essayer Agent Observability localement et gratuitement, [suivez les étapes
 {{< partial name="whats-next/whats-next.html" >}}
 
 [3]: https://app.datadoghq.com/llm/traces
-[4]: /fr/llm_observability/configure/evaluations
+[4]: /fr/llm_observability/investigate/evaluations
 [5]: /fr/llm_observability/instrument/sdk#manual-instrumentation
 [6]: /fr/llm_observability/instrument/auto_instrumentation
 [7]: /fr/llm_observability/instrument/auto_instrumentation/?tab=python

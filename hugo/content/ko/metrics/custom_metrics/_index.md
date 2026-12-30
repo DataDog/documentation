@@ -14,16 +14,16 @@ aliases:
 description: 사용자 지정 메트릭이 무엇인지, 이름과 태그로 어떻게 식별되는지, Datadog에서 어떻게 청구되는지 알아보세요.
 further_reading:
 - link: /extend/dogstatsd/
-  tag: 설명서
+  tag: 문서
   text: DogStatsD에 대해 자세히 알아보기
 - link: /extend/community/libraries/
-  tag: 설명서
+  tag: 문서
   text: 공식 및 커뮤니티에서 생성한 API 및 DogStatsD 클라이언트 라이브러리
 - link: /account_management/billing/custom_metrics/?tab=countrate
-  tag: 설명서
+  tag: 문서
   text: Custom Metrics 청구
 - link: /account_management/billing/metric_name_pricing/
-  tag: 설명서
+  tag: 문서
   text: Custom Metrics의 Metric Name 요금제
 - link: /metrics/guide/custom_metrics_governance/
   tag: 가이드
@@ -39,7 +39,7 @@ further_reading:
   text: Metrics Governance
 title: Custom Metrics
 ---
-{{< learning-center-callout header="활성화 웨비나 세션에 참여하기" hide_image="true" btn_title="가입" btn_url="https://www.datadoghq.com/technical-enablement/sessions/?tags.topics-0=Metrics">}}
+{{< learning-center-callout header="활성화 웨비나 세션 참가" hide_image="true" btn_title="등록" btn_url="https://www.datadoghq.com/technical-enablement/sessions/?tags.topics-0=Metrics">}}
   사용자 지정 메트릭을 위한 Foundation Enablement 세션을 살펴보고 가입하세요. 사용자 지정 메트릭을 활용하여 방문자 수, 평균 고객 장바구니 크기, 요청 지연 시간 또는 사용자 지정 알고리즘의 성능 분포와 같은 애플리케이션 KPI를 추적하는 방법을 알아보세요.
 {{< /learning-center-callout >}}
 
@@ -87,7 +87,7 @@ Datadog Custom Metrics는 아래와 같은 속성을 가집니다. Datadog에서
 
 ### 메트릭 단위 {#metric-units}
 
-메트릭 단위는 [Metrics Summary][12]에서 설정하거나 시각화의 그래프 편집기에서 [Unit override][13] 기능을 사용하여 사용자 지정 메트릭 단위를 설정할 수 있습니다. 자세한 내용은 [메트릭 단위][14] 설명서를 참조하세요.
+[Metrics Catalog][12]에서 메트릭 단위를 설정하거나 시각화의 그래프 편집기에서 [Unit override][13] 기능을 사용하여 사용자 지정 메트릭 단위를 설정하십시오. 자세한 내용은 [메트릭 단위][14] 설명서를 참조하세요.
 
 ## 사용자 지정 메트릭 제출 {#submitting-custom-metrics}
 

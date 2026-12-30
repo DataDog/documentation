@@ -62,15 +62,20 @@ helm upgrade -i datadog-agent datadog/datadog -f values.yaml
 {{% /tab %}}
 {{% tab "Datadog Operator" %}}
 
-`DatadogAgent` リソースにアノテーションを追加します。サイドカーモードがデフォルトであるため、インジェクターを有効にするだけで十分です。
+このオプションには、Datadog Operator バージョン 1.31.0 以降が必要です。
+
+`DatadogAgent` リソースの `spec.features.appsec.injector` セクションでインジェクターを構成します。サイドカーモードがデフォルトであるため、インジェクターを有効にするだけで十分です。
 
 ```yaml
 apiVersion: datadoghq.com/v2alpha1
 kind: DatadogAgent
 metadata:
   name: datadog
-  annotations:
-    agent.datadoghq.com/appsec.injector.enabled: "true"
+spec:
+  features:
+    appsec:
+      injector:
+        enabled: true
 ```
 
 以下を使って適用します。

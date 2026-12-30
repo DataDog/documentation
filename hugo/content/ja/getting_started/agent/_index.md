@@ -31,7 +31,7 @@ title: Agent の概要
 Datadog Agent はホスト上で動作するソフトウェアです。ホストからイベントとメトリクスを収集し、それらを Datadog に送信します。そこで、モニタリングとパフォーマンスデータを分析できます。
 
 Agent は以下の環境で実行できます:
-- ローカルホスト (Windows、Linux、macOS) 
+- ローカルホスト（Windows、Linux、macOS、AIX）
 - コンテナ化された環境 (Docker、Kubernetes)
 - オンプレミスのデータセンター 
 
@@ -45,7 +45,7 @@ Agent のメイン設定ファイルは `datadog.yaml` です。必要なパラ�
 - [Datadog API キー][16]。Agent のデータを組織と関連付けるために使用されます。
 - [Datadog サイト][41] ({{< region-param key="dd_site" code="true" >}})。
 
-利用可能なすべての設定オプションについては、お使いのオペレーティングシステムの [Agent 設定ファイルの例][23] を参照してください。Agent の設定ファイルを調整することで、他の Datadog 機能を活用できます。
+利用可能なすべての構成オプションについては、お使いのオペレーティングシステムの [Agent 構成ファイルの例][23] を参照してください。Agent の設定ファイルを調整することで、他の Datadog 機能を活用できます。
 
 ## インストール {#installation}
 
@@ -182,15 +182,15 @@ Agent は、以下のサービスチェックを行うように設定されて�
    sudo service datadog-agent restart
    ```
 
-5.  数分後、再度 [{{< ui >}}Metrics Summary{{< /ui >}} ページ][22] に移動し、メトリック `datadog.agent.started` をクリックします。デフォルトの`host`および`version`タグに加えて、`team`タグや追加した個人タグも表示されます。ページの上部にある{{< ui >}}Tag{{< /ui >}}フィールドでメトリクスをフィルタリングすることもできます。
+5. 数分後、再度 [{{< ui >}}Metrics Summary{{< /ui >}} ページ][22] に移動し、メトリック `datadog.agent.started` をクリックしてください。デフォルトの`host`および`version`タグに加えて、`team`タグや追加した個人タグも表示されます。ページの上部にある{{< ui >}}Tag{{< /ui >}}フィールドでメトリクスをフィルタリングすることもできます。
 
-6.  [{{< ui >}}Events Explorer{{< /ui >}} ページ][20] に移動し、最新の Agent イベントとともに表示されるカスタムタグを見つけます。
+6. [{{< ui >}}Events Explorer{{< /ui >}} ページ][20] に移動し、最新の Agent イベントとともに表示されるカスタムタグを見つけてください。
 
 {{% /collapse-content %}} 
 
 {{% collapse-content title="Datadog UI でメトリクスを見つける" level="h3" expanded=false id="finding-metrics-in-the-datadog-ui" %}}
 
-Datadog UI でデフォルトのメトリクスを確認することで、エージェントが正しく動作しているかを確認できます。[{{< ui >}}Metrics Summary{{< /ui >}} ページ][22] に移動し、メトリック `datadog.agent.started` またはメトリック `datadog.agent.running` を検索します。これらのメトリクスがすぐに表示されない場合、エージェントがデータを Datadog に送信するのに数分かかることがあります。
+Datadog UI でデフォルトのメトリクスを確認することで、エージェントが正しく動作しているかを確認できます。[{{< ui >}}Metrics Summary{{< /ui >}} ページ][22] に移動し、メトリック `datadog.agent.started` またはメトリック `datadog.agent.running` を検索してください。これらのメトリクスがすぐに表示されない場合、エージェントがデータを Datadog に送信するのに数分かかることがあります。
 
 いずれかのメトリクスをクリックすると、メトリクスパネルが開きます。このパネルには、これらのメトリクスが収集される場所に関する追加のメタデータや関連するタグが表示されます。ホストにタグが設定されていない場合、Datadog がメトリクスに割り当てるデフォルトのタグのみが表示されるはずです。これには`version`および`host`が含まれます。タグを追加する方法については、エージェントの設定ファイルを通じてタグを設定するセクションを参照してください。
 

@@ -12,12 +12,6 @@ further_reading:
   text: Créer des applications
 title: Requêtes
 ---
-{{< site-region region="gov" >}}
-<div class="alert alert-info">
-App Builder est en préversion sur le site Datadog Government US1-FED.
-</div>
-{{< /site-region >}}
-
 Les requêtes sont des actions qui remplissent votre application avec des données provenant des API Datadog ou des intégrations prises en charge. Elles prennent des entrées provenant d'autres requêtes ou de composants de l'interface utilisateur et renvoient des sorties destinées à être utilisées dans d'autres requêtes ou dans des composants de l'interface utilisateur.
 
 Le [Action Catalog][10] au sein de l'application Datadog fournit des actions qui peuvent être effectuées en tant que requêtes sur votre infrastructure et vos intégrations à l'aide d'App Builder. Vous pouvez orchestrer et automatiser vos processus de bout en bout en reliant des actions qui effectuent des tâches dans vos fournisseurs cloud, vos outils SaaS et vos comptes Datadog.
@@ -83,7 +77,7 @@ Pour demander une confirmation à l'utilisateur avant l'exécution de la requêt
 
 Pour exécuter une requête de manière répétée à un intervalle défini pendant que l'application est ouverte sur l'écran d'un utilisateur, saisissez l'intervalle en millisecondes (ms) comme {{< ui >}}Polling interval{{< /ui >}} dans la section {{< ui >}}Advanced{{< /ui >}} d'une requête.
 
-**Remarque** : La requête ne s'exécute pas en arrière-plan ; elle ne s'exécute que lorsque quelqu'un a l'application ouverte.
+**Remarque** : La requête ne s'exécute pas en arrière-plan ; elle ne s'exécute que lorsque quelqu'un a l'application ouverte.
 
 ## Sorties simulées {#mocked-outputs}
 
@@ -107,7 +101,7 @@ Pour fournir des sorties simulées manuellement, effectuez les étapes suivantes
 
 {{% collapse-content title="Utilisation de l'interface graphique" level="p" %}}
 1. Ajoutez une requête et remplissez le reste des paramètres de votre requête.
-1. Dans la section {{< ui >}}Mocked outputs{{< /ui >}} de la requête, cliquez sur l'onglet {{< ui >}}GUI{{< /ui >}}.
+1. Dans la {{< ui >}}Mocked outputs{{< /ui >}}section  de la requête, cliquez sur l'{{< ui >}}GUI{{< /ui >}}onglet .
 1. Remplissez tous les champs obligatoires, que la vue de l'interface graphique affiche automatiquement.
 1. Optionnellement, pour ajouter des champs supplémentaires, cliquez sur ({{< ui >}}\+{{< /ui >}}). Choisissez une clé dans la liste déroulante et remplissez une valeur. Si vous souhaitez saisir une valeur qui est un objet ou un tableau, cliquez sur {{< ui >}}{}{{< /ui >}} ou {{< ui >}}[]{{< /ui >}}, respectivement, après le champ {{< ui >}}Enter value{{< /ui >}}.
 {{% /collapse-content %}}
@@ -131,7 +125,7 @@ Lors de l'exécution d'une requête, App Builder effectue les étapes suivantes 
 4. Exécute la requête.
 5. Stocke la réponse brute de la requête dans `query.rawOutputs`.
 6. Exécute toute transformation post-requête et définit `query.outputs` comme étant égal au résultat. Ce processus prend un instantané des données de l'application et le transmet à la transformation post-requête.<br>
-   **Remarque** : Les transformations post-requête doivent être des fonctions pures sans effets secondaires. Par exemple, ne mettez pas à jour une variable d'état dans votre transformation post-requête.
+   **Remarque** : Les transformations post-requête doivent être des fonctions pures sans effets secondaires. Par exemple, ne mettez pas à jour une variable d'état dans votre transformation post-requête.
 7. Calcule toutes les expressions de l'application qui dépendent des données issues du résultat de la requête.
 8. Exécute toutes les {{< ui >}}Reactions{{< /ui >}} depuis le {{< ui >}}Events{{< /ui >}} de l'application, dans l'ordre dans lequel elles sont définies dans l'interface utilisateur. Cela implique de prendre un instantané de l'application qui est utilisé tout au long de l'exécution de la réaction. Un nouvel instantané est pris avant l'exécution de chaque réaction, et les modifications apportées par une réaction précédente sont visibles par une réaction ultérieure.
 9. Si un {{< ui >}}Polling interval{{< /ui >}} est défini, planifie la réexécution de la requête dans le nombre de millisecondes défini.
@@ -199,7 +193,7 @@ Pour connecter App Builder au workflow, effectuez les étapes suivantes :
     * {{< ui >}}Query{{< /ui >}} : `triggerWorkflow0`
 1. Enregistrez votre application.
 
-##### Application de test {#test-app}
+##### Testez l'application {#test-app}
 
 1. Dans votre application, cliquez sur {{< ui >}}Preview{{< /ui >}}.
 1. Cliquez sur le bouton {{< ui >}}Trigger Workflow{{< /ui >}}.

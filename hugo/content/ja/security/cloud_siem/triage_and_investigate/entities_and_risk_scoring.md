@@ -14,9 +14,12 @@ further_reading:
 - link: https://www.datadoghq.com/blog/cloud-siem-whats-new-rsa-2026
   tag: ブログ
   text: 'Cloud SIEM の新機能: AI を活用した調査、強化された脅威インテリジェンス、スケーラブルなセキュリティオペレーション'
+- link: https://www.datadoghq.com/blog/cloud-siem-investigate-user-entity-risks/
+  tag: ブログ
+  text: Datadog Cloud SIEMでリスクの背後にいる人物を調査する
 title: エンティティリスク
 ---
-## 概要{#overview}
+## 概要 {#overview}
 
 [Cloud SIEM のエンティティリスク][4]は、SIEM の脅威や Cloud Security のインサイトなど、複数のデータソースを統合し、IAM ユーザーなどの単一のセキュリティエンティティを表すプロファイルを作成します。
 
@@ -31,7 +34,7 @@ title: エンティティリスク
 - 関連する項目をまとめてトリアージします。
 - グローバル抑制の作成やエンティティのケースの作成などの緩和措置を講じます。
 
-## 前提条件{#prerequisites}
+## 前提条件 {#prerequisites}
 
 - エンティティリスクを使用するには、アクティブな OCSF (Open Cybersecurity Schema Framework) パイプラインを使用して、Cloud SIEM にログを送信するように以下のサポートされているログソースの少なくとも 1 つを構成します。
   - **アイデンティティおよびリソースエンティティを提供するソース** (ユーザー、サービスアイデンティティ、引き受けたロール、コンピューティングインスタンス、ストレージコンテナなど): AWS、Azure、GCP、GitHub、Microsoft 365、Okta。
@@ -134,7 +137,7 @@ title: エンティティリスク
 | `Critical`      | `100`            |
 | `High`          | `50`             |
 | `Medium`        | `5`              |
-| `Low` と `Info`| `0`              |
+| `Low`および`Info`| `0`              |
 
 ### エンティティの重大度しきい値 {#entity-severity-thresholds}
 
@@ -143,12 +146,12 @@ title: エンティティリスク
 | 重大度しきい値          | リスクスコア                                         |
 |-----------------------------|----------------------------------------------------|
 | `Critical`                  | `100` 以上。                   |
-| `High`                      | `50` 以上、`100` 未満。|
-| `Medium`                    | `25` 以上、`50` 未満。 |
+| `High`                      | `50`以上、`100`未満。|
+| `Medium`                    | `25`以上、`50`未満。 |
 | `Low`                       | `10` 以上、`25` 未満。 |
 | `Info`                      | `10` 未満。                                   |
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

@@ -2,109 +2,132 @@
 further_reading:
 - link: /security/cloud_security_management/triage_and_prioritize/severity_scoring/
   tag: ドキュメント
-  text: Cloud Security の重大度スコアリングを理解する
+  text: Cloud Securityの深刻度スコアリングを理解する
 - link: /security/cloud_security_management/vulnerabilities/
   tag: ドキュメント
-  text: Cloud Security による脆弱性の検出と修正
+  text: Cloud Securityで脆弱性を検出し、修復する
 - link: /security/security_inbox/
   tag: ドキュメント
-  text: セキュリティ受信トレイで優先順位付けされた所見をレビューする
+  text: Security Inboxで優先順位付けされた調査結果を確認する
 - link: https://www.datadoghq.com/blog/runtime-prioritization-engine/
   tag: ブログ
-  text: Datadog ランタイム優先順位付けエンジンを使用してセキュリティ所見に優先順位を付ける
+  text: Datadog Runtime Prioritization Engineでセキュリティ調査結果に優先順位を付ける
 - link: https://www.datadoghq.com/blog/datadog-security/
   tag: ブログ
-  text: 'AI 時代のセキュリティ確保: 統合されたセキュリティとオブザーバビリティで AI を活用した攻撃を凌駕する'
+  text: AI時代のセキュリティ確保：統合されたセキュリティとオブザーバビリティでAIを活用した攻撃に先手を打つ
 - link: https://www.datadoghq.com/blog/cisa-bod-26-04-vulnerability-prioritization/
   tag: ブログ
-  text: CISA の BOD 26-04 により脆弱性の優先順位付けはどう変わるか
-title: ランタイム優先順位付けエンジン
+  text: CISAのBOD 26-04は脆弱性の優先順位付けをどのように変えるか
+- link: https://www.datadoghq.com/blog/how-we-replaced-our-host-vulnerability-scanner-with-the-datadog-agent/
+  tag: ブログ
+  text: ホスト脆弱性スキャナーをDatadog Agentに置き換えた方法
+- link: https://www.datadoghq.com/blog/prioritize-security-findings-crown-jewels/
+  tag: ブログ
+  text: Datadog Crown Jewelsでセキュリティ調査結果に優先順位を付ける
+title: Runtime Prioritization Engine
 ---
-セキュリティスキャナーは、環境ごとに何千という所見を明らかにします。ほとんどのチームは CVSS 重大度によるランキングをデフォルトにしていますが、静的スコアでは、実際には悪用されることのない多くの所見がクリティカルとフラグされます。実際のリスクは、脆弱なコードは実行されているか、悪用可能か、影響を受けるリソースは機密データやビジネスクリティカルなワークフローに関わっているかなど、実稼働のコンテキストに依存します。
+セキュリティスキャナーは、環境ごとに数千もの調査結果を検出します。ほとんどのチームはCVSSの深刻度に基づいて優先順位を付けますが、静的なスコアでは、実際には悪用されない多くの調査結果まで「重大」と判定されてしまいます。実際のリスクは、その時点の状況によって決まります。脆弱なコードが実行されているか、悪用する手段が存在するか、影響を受けるリソースが機密データやビジネスに不可欠なワークフローに関わっているか、といった点です。
 
-Datadog のランタイム優先順位付けエンジンは、監視可能性およびセキュリティのデータからのランタイム動作、悪用可能性、露出、およびビジネスコンテキストを組み合わせて、実際に悪用可能なリスクをもたらす 5% の所見を特定し、重要なものにのみ集中できるようにします。
+Datadog Runtime Prioritization Engineは、オブザーバビリティとセキュリティのデータから得られるランタイムの動作、悪用可能性、外部への公開状況、ビジネス上のコンテキストを組み合わせ、実際に悪用されるリスクのある調査結果を全体の5%に絞り込みます。そのため、重要なものだけに集中できます。
 
-## 仕組み {#how-it-works}
+## 仕組み{#how-it-works}
 
-ランタイム優先順位付けエンジンは説明可能であるように設計されています。各所見について、Datadog は本番環境の状況を踏まえた 5 つのリスクディメンションを評価し、その所見の優先順位がなぜ高いのかを示します。
+Runtime Prioritization Engineは、判断の根拠を説明できるように設計されています。Datadogは各調査結果について、本番環境の状況を踏まえて5つのリスク要素を評価し、その調査結果を優先した理由を示します。
 
-| ディメンション| 回答する質問 | シグナルの例 |
+| 評価項目| 判断する内容| 判断材料の例|
 |---|---|---|
-| **到達可能性** | 脆弱なコンポーネントは実際に実行されていますか。| 影響を受けたイメージが本番ワークロードで実行されているのが観察されました。脆弱なパッケージがランタイムで実行されているのが観察されました。|
-| **露出** | 攻撃者はそれに到達できますか。| 静的ネットワーク分析からパブリックにアクセス可能なリソース。アクティブな攻撃への露出があったことのランタイムの証拠。|
-| **悪用可能性** | 攻撃者がそれを悪用する可能性はありますか。| 公開されている悪用コードが存在します。所見が実際に悪用されています ([CISA KEV][1] にリストされています)。悪用の可能性が高いです ([EPSS][2])。|
-| **ビジネスクリティカル性** | 侵害が発生した場合、影響は大きいですか。| リソースが重要なビジネス機能をサポートしています。([クラウンジュエル](#crown-jewels))昇格権限で実行され、機密データを処理します。|
-| **対処可能性** | 適切なチームが修正できますか。| サービスオーナーが特定されました。修正または緩和策が利用可能です。|
+| **到達可能性** | 脆弱なコンポーネントは実際に実行されていますか？| 本番環境のワークロードで実行されている影響を受けるイメージが観測されました。ランタイムに脆弱なパッケージが実行されていることが確認されました。|
+| **外部への公開状況** | 攻撃者は脆弱なコンポーネントにアクセスできますか？| 静的ネットワーク分析により、リソースが外部からアクセス可能であることが判明。実際に行われている攻撃にさらされていることを示すランタイムの証拠。|
+| **悪用可能性** | 攻撃者が悪用する可能性は高いですか？| 公開されているエクスプロイトコードが存在します。実環境で活発に悪用されている脆弱性の検出結果（[CISA KEV][1]に掲載）。高い悪用確率（[EPSS][2]）。|
+| **ビジネス上の重要度** | 侵害された場合、大きな影響がありますか？| リソースは重要なビジネス機能を支えています ([Crown Jewel](#crown-jewels))。高い権限で実行され、機密データを処理しています。|
+| **対応可能性** | 適切なチームが修正できますか？| サービス所有者が特定されました。修正または緩和策が利用可能です。|
 
-これらのシグナルがあなたの環境における実際の悪用可能なリスクを示すときに、ランタイム優先順位付けエンジンは所見に高い優先順位を与えます。優先順位基準を満たさない所見はそのまま表示されますが、アクティブなトリアージキューから除外されます。
+Runtime Prioritization Engineは、これらのシグナルが環境における実際の悪用可能なリスクを示している場合に、検出結果の優先順位を上げます。優先順位付けの基準を満たさない検出結果は表示されたままですが、アクティブなトリアージキューからは除外されます。
 
-## クラウンジュエル{#crown-jewels}
+## Crown Jewels {#crown-jewels}
 
-[クラウンジュエル][8] は、最も重要なビジネス機能 (サービス、ホスト、データベース、コンテナなど) をサポートするリソースです。Datadog は、APM トレースフロー、サービス依存関係 (ファンイン)、SLO、トラフィック、インシデントなどの監視可能性データからクラウンジュエルを自動的に推測します。
+[Crown Jewels][8] は、最も重要なビジネス機能 (サービス、ホスト、データベース、コンテナなど) を支えるリソースです。Datadogは、APMトレースフロー、サービス依存関係（ファンイン）、SLO、トラフィック、インシデントなどのオブザーバビリティデータから、それらを自動的に推論します。
 
-クラウンジュエルは、環境が変化するにつれて継続的に更新されます。Datadog Cloud Security でクラウンジュエルを手動で追加することもできます。
+Crown Jewels は、環境の変化に合わせて継続的に更新されます。Datadog Cloud Security で独自の Crown Jewels を手動で追加することもできます。
 
-## 所有権{#ownership}
+## 所有権 {#ownership}
 
-[所有権][7] は、セキュリティ所見を修正する責任があるチームまたはサービスオーナーを特定します。Datadog は、サービスタグ、チームタグ、デプロイメントメタデータ、オンコール設定、ソースコントロールリンク、サービスカタログエントリなどの監視可能性メタデータから所有権を推測します。
+[Ownership][7]は、セキュリティ上の検出結果の修正を担当するチームまたはサービス所有者を特定します。Datadogは、サービスタグ、チームタグ、デプロイメントメタデータ、オンコール設定、ソース管理リンク、サービスカタログエントリなどのオブザーバビリティメタデータから所有権を推測します。
 
-所有権が分かっている場合、エンジンは所見を適切なチームにルーティングでき、セキュリティチームが手動で修正担当者を追跡する必要がなくなります。
+所有権が判明している場合、エンジンはセキュリティチームが手動で修正担当者を追跡する代わりに、検出結果を適切なチームにルーティングできます。
 
-## ランタイムシグナルによる所見のフィルタリング{#filter-findings-by-runtime-signals}
+## ランタイムシグナルで検出結果をフィルタリング {#filter-findings-by-runtime-signals}
 
-Datadog は、観測したランタイムシグナルを脆弱性の所見に追加します。[脆弱性エクスプローラー][11] で、他の条件と組み合わせてこれらのシグナルを使用してください。
+Datadogは、観測したランタイムシグナルを脆弱性の検出結果に追加します。[Vulnerability Explorer][11]で、これらのシグナルを他の条件と組み合わせて使用します。
 
-### パッケージが実行中{#package-is-running}
+### パッケージが実行中 {#package-is-running}
 
-[ランタイムパッケージ優先順位付け][4] が有効な場合、Datadog は、オペレーティングシステムのパッケージマネージャーによってインストールされたパッケージについて、コンテナイメージの脆弱性所見にパッケージレベルのランタイムコンテキストを追加します (`apt`、`yum`、または`apk`)。これらのタグで検索、フィルタリング、グループ化を行います。
+[Runtime Package Prioritization][4]が有効な場合、Datadogは、オペレーティングシステムのパッケージマネージャーによってインストールされたパッケージ（`apt`、`yum`、または`apk`）のコンテナイメージの脆弱性検出結果に、パッケージレベルのランタイムコンテキストを追加します。これらのタグで検索、フィルタリング、グループ化を行います:
 
 | ランタイムコンテキスト | タグ |
 |---|---|
 | パッケージが実行中 | `@risk.is_package_running:true` |
-| ルートプロセスによってアクセスされる | `@package.is_running_as_root:true` |
+| ルートプロセスによるアクセスあり | `@package.is_running_as_root:true` |
 | SUID バイナリが存在 | `@package.has_suid:true` |
 
-Datadog は、ランタイムコンテキストを観測するとタグを追加します。タグがない場合は、Datadog がそのコンテキストを観測しなかったことを意味しますが、パッケージが使用されていないことを意味するわけではありません。タグを使用して、所見を除外するのではなく、まず修正すべき事項の優先順位を決定してください。
+Datadogは、ランタイムコンテキストを観測するとタグを追加します。タグが存在しない場合、Datadogはそのコンテキストを観測しなかったことを意味しますが、パッケージが使用されていないことを意味するわけではありません。タグを使用して、検出結果を除外するのではなく、何を最初に修正すべきかの優先順位を付けます。
 
-たとえば、以下のように、実行中で、修正が利用可能な「高」および「緊急」の脆弱性です。
+例えば、パッケージが実行中で、修正が利用可能な重大度「高」および「緊急」の脆弱性:
 
 ```
 @risk.is_package_running:true @severity:(high OR critical) @remediation.is_available:true
 ```
 
-ランタイムコンテキストは、イメージバージョンの存続期間中保持されます。パッケージが実行中であることが観測されると、そのイメージの所見にその状態が保持されます。コンテナイメージは不変であるため、そのイメージ内で実行された内容が反映されます。イメージがデプロイされなくなると、その所見は期限切れとなり、クローズされます。
+ランタイムコンテキストは、イメージバージョンの存続期間中保持されます。パッケージの実行が確認されると、そのイメージの検出結果にはランタイムコンテキストが保持されます。コンテナイメージは不変であるため、そのイメージ内で実行された内容が反映されます。イメージがデプロイされなくなると、その検出結果は期限切れとなりクローズされます。
 
-### イメージが実行中{#image-is-running}
+### イメージが実行中 {#image-is-running}
 
-Datadog は、追加の Agent 設定なしで、すべてのコンテナの脆弱性所見にコンテナイメージの実行コンテキストを追加します。このタグで検索、フィルタリング、グループ化を行います。
+Datadogは、追加のAgent設定なしで、すべてのコンテナイメージの脆弱性検出結果にコンテナイメージの実行コンテキストを追加します。このタグで検索、フィルタリング、グループ化を行います:
 
 | ランタイムコンテキスト | タグ |
 |---|---|
-| 過去 12 時間以内に実行が検出されたイメージ | `@risk.is_image_running:true` |
+| 過去12時間以内に実行が検出されたイメージ | `@risk.is_image_running:true` |
 
-このタグは、コンテナイメージの所見では常に `true` または `false` で、ホスト、ホストイメージ、サーバーレスの所見には存在しません。すべての資産タイプで実行中のイメージを優先するには、以下のように実行が検出されなかったコンテナイメージの所見を除外します。
+このタグは、コンテナイメージの検出結果では常に`true`または`false`であり、ホスト、ホストイメージ、サーバーレスの検出結果には存在しません。すべての資産タイプで実行中のイメージに優先順位を付けるには、実行が検出されなかったコンテナイメージの検出結果を除外します。
 
 ```
 -@risk.is_image_running:false
 ```
 
-12 時間以外の期間については、最後に検出された時刻である `@risk_details.is_image_running.evidence.detected_at` をクエリします。
+12 時間以外の期間については、最後に検出された時刻を示す `@risk_details.is_image_running.evidence.detected_at` をクエリします。
 
-#### 実行コンテキストの決定方法 {#how-the-running-context-is-determined}
+#### 実行コンテキストの決定方法{#how-the-running-context-is-determined}
 
-Datadog は、Datadog Agent または Agentless Scanning を使用して実行中のイメージを検出しますが、コンテキストの取得元と更新頻度が異なります。
+Datadog は、Datadog Agent または Agentless Scanning を使用して実行中のイメージを検出しますが、両者ではコンテキストの取得元と更新頻度が異なります。
 
 | | Agent | Agentless |
 |---|---|---|
-| **必須要件** | Agent で [Cloud Security の脆弱性スキャン][14] と [コンテナ監視][12] が有効になっていること。| クラウドアカウントでの [Agentless Scanning][13]。|
-| **コンテキストのソース** |  [コンテナ監視][12] のデータ: Agent で監視するホスト上で実行中であることを Datadog が観察するコンテナ。| Agentless Scanning。スキャン実行時にリソース上で実行されているイメージを記録します。|
-| **更新頻度** |  1 時間ごと (Datadog がイメージの所見を再評価するタイミング)。| リソースの Agentless スキャンごとに 1 回 (12 時間ごと)。|
-| **コンテナレベルの詳細** |  [脆弱性エクスプローラー][11] の所見のサイドパネルに、そのイメージを最近実行したコンテナが一覧表示されます。| 利用できません。|
+| **要件** | Agentで[Cloud Security vulnerability scanning][14]と[container monitoring][12]が有効になっていること。| クラウドアカウントでの[Agentless Scanning][13]。|
+| **コンテキストのソース** | [Container monitoring][12]データ：Agentが監視するホスト上で実行中であることをDatadogが確認したコンテナ。| Agentless Scanning。スキャン実行時にリソース上で実行されているイメージを記録します。|
+| **更新頻度** | 1時間ごと（Datadogがイメージの検出結果を再評価する際）。| リソースのエージェントレススキャンごとに 1 回(12 時間ごと)。|
+| **コンテナレベルの詳細** | [[Vulnerability Explorer][11]](脆弱性エクスプローラー) の検出結果のサイドパネルには、最近そのイメージを実行したコンテナが一覧表示されます。| 利用できません。|
 
-## 始める {#get-started}
+## CISA BOD 26-04 の修正期限 {#cisa-bod-26-04-remediation-timelines}
 
-1. Agent でランタイムパッケージの優先順位付けを有効にして、脆弱性所見において*パッケージが実行中*シグナルを表示します。[Kubernetes][4]、[Docker][9]、または [Linux][10] デプロイメントでこれを行うための手順を参照してください。[Cloud Security のセットアップ][3] をご覧ください。
-2. Datadog で [[{{< ui >}}Cloud Security Summary{{< /ui >}}][5]] (Cloud Security サマリー) を開きます。優先される所見は、各ファネルの上部および [[{{< ui >}}Security Inbox{{< /ui >}}][6]] (セキュリティ受信トレイ) に表示されます。
+Runtime Prioritization Engine は、[CISA Binding Operational Directive (BOD) 26-04][15] のリスクベースのアプローチに従った修正期限を算出します。到達可能性、露出、悪用可能性([CISA KEV][1] ステータスを含む)、ビジネス上の重要性、および対応可能性に関するシグナルを組み合わせます。
+
+Datadog は、この指令に従って各脆弱性の修正期限を算出し、以下のいずれかの値として検出結果に追加します。
+- `three_days_and_forensic_triage`
+- `three_days`
+- `fourteen_days`
+- `sixty_days`
+- `fix_on_system_upgrade`
+
+この修正期限に基づいて算出された期日は、脆弱性の検出結果に直接表示されます。また、Datadog は脆弱性の CVE が [CISA KEV catalog][1] に追加された日付を、検出結果に `@vulnerability.cisa.kev_added_at` タイムスタンプとして記録します。
+
+詳細については、[How CISA's BOD 26-04 changes vulnerability prioritization][16] を参照します。
+
+{{< img src="security/cloud_security_management/cisa_bod_26_04_remediation_timeline.png" alt="3 Days + Forensic Triage CISA BOD 26-04 remediation timeline ファセットでフィルタリングされ、remediation timeline 属性と kev_added_at 属性を組み合わせた検索バークエリが入力され、時間ヘルパーのドロップダウンが開いている Cloud Security Vulnerabilities Explorer です。" width="100%">}}
+
+## はじめに {#get-started}
+
+1. Agent で Runtime Package Prioritization を有効にすると、脆弱性の検出結果に [*Package is running*] シグナルが表示されます。[Kubernetes][4]、[Docker][9]、または [Linux][10] のデプロイで有効にする手順を参照します。[Setting Up Cloud Security][3] を参照します。
+2. Datadog で [{{< ui >}}Cloud Security Summary{{< /ui >}}][5] を開きます。優先順位付けされた検出結果は、各ファネルの上部および [{{< ui >}}Security Inbox{{< /ui >}}][6] に表示されます。
 
 ## 参考資料 {#further-reading}
 
@@ -124,3 +147,5 @@ Datadog は、Datadog Agent または Agentless Scanning を使用して実行�
 [12]: /ja/containers/
 [13]: /ja/security/cloud_security_management/setup/agentless_scanning/
 [14]: /ja/security/cloud_security_management/vulnerabilities/
+[15]: https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk
+[16]: https://www.datadoghq.com/blog/cisa-bod-26-04-vulnerability-prioritization/

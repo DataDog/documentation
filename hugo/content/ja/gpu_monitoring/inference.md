@@ -12,7 +12,7 @@ further_reading:
   text: GPU モニタリング機能の詳細
 title: GPU モニタリングによる推論ワークロードの監視
 ---
-{{< callout url="https://www.datadoghq.com/product-preview/gpu-tracing/" >}}
+{{< callout url="https://www.datadoghq.com/product-preview/gpu-inference/" >}}
 GPU モニタリングによる継続的なトレースを使用した推論ワークロードの最適化は、アーリーアクセスプレビュー版です。アクセスをリクエストするにはフォームに入力します。
 {{< /callout >}}
 
@@ -25,11 +25,15 @@ GPU モニタリングによる継続的なトレースを使用した推論ワ�
 - **モデルデプロイメント全体のレイテンシーとスループット**: モデルデプロイメント全体の Time-to-First-Token (TTFT)、Inter-Token Latency (ITL)、および 1 秒あたりの出力トークン数を比較し、環境、デプロイメント、または Kubernetes ネームスペースでフィルタリングします。
 - **デプロイメントの健全性を一目で把握**: 各モデルデプロイメントの平均同時リクエスト数、エラー率、健全性ステータス、モニター、および GPU キーバリュー (KV) キャッシュ使用量を確認し、注意が必要なデプロイメントを特定します。
 
-{{< img src="gpu_monitoring/inference-page2.png" alt="Time-to-First-Token や出力トークンなどの特定のモデルデプロイメントの主要メトリクスが表示されている GPU モニタリングの推論ページ。" style="width:100%;" >}}
+{{< img src="gpu_monitoring/inference-page3.png" alt="Time-to-First-Token や出力トークンなどの特定のモデルデプロイメントの主要メトリクスが表示されている GPU モニタリングの推論ページ。" style="width:100%;" >}}
 
 ## セットアップ {#setup}
 
-推論モニタリングは、次のデプロイメントで推論エンジンとして [vLLM][1] をサポートしています。スタンドアロン、推論ルーターとしての NVIDIA Dynamo、Ray。その他の推論エンジンおよびルーターはサポートされていません。サポートをリクエストするには、Datadog の担当者までお問い合わせください。
+推論モニタリングは、以下の推論エンジンおよびデプロイメントをサポートしています。
+- [vLLM][1]: スタンドアロン、NVIDIA Dynamo を推論ルーターとして使用、または Ray 上。
+- [SGLang][3]: スタンドアロン。
+
+その他の推論エンジンおよびルーターはサポートされていません。サポートをリクエストするには、Datadog の担当者までお問い合わせください。
 
 デプロイメントに対応するタブを選択します。
 
@@ -42,7 +46,7 @@ GPU モニタリングによる継続的なトレースを使用した推論ワ�
 
 推論ワークロードの監視を開始するには、以下の条件を満たしている必要があります。
 - [GPU モニタリングが有効][1]であること。
-- 推論 Agent イメージ (`7.85.0-rc.5`) を実行していること。
+- Datadog Agent バージョン 7.85.0 以降を実行していること。
 - 推論ワークロードを Kubernetes 上で実行していること。
 - vLLM を使用してモデルを提供していること。
 
@@ -50,11 +54,11 @@ GPU モニタリングによる継続的なトレースを使用した推論ワ�
 
 まだの場合は、GPU ホストで [GPU モニタリングをセットアップ][1]してください。以下のステップでは、GPU モニタリングが有効になっている必要があります。
 
-### 1. 推論 Agent イメージを使用する {#1-use-the-inference-agent-image}
+### 1. Datadog Agent の更新 {#1-update-the-datadog-agent}
 
-推論 Agent イメージには vLLM チェックが含まれているため、vLLM インテグレーションを別途インストールする必要はありません。
+Datadog Agent 7.85.0 以降には vLLM チェックが含まれているため、vLLM インテグレーションを別途インストールする必要はありません。
 
-以下の構成を既存の `DatadogAgent` リソースにマージします。既存の資格情報、サイト、およびその他の機能は変更しないでください。
+以前のバージョンを実行している場合は、以下の構成を既存の `DatadogAgent` リソースにマージしてください。既存の資格情報、サイト、およびその他の機能は変更しないでください。
 
 ```yaml
 spec:
@@ -64,10 +68,10 @@ spec:
   override:
     nodeAgent:
       image:
-        tag: 7.85.0-rc.5
+        tag: 7.85.0
 ```
 
-JMX 対応またはフル Agent イメージを使用するには、`tag` を `7.85.0-rc.5-jmx` または `7.85.0-rc.5-full` に設定します。
+JMX 対応またはフル Agent イメージを使用するには、`tag` を `7.85.0-jmx` または `7.85.0-full` に設定します。
 
 リソースを適用し、Agent DaemonSet のロールアウトを待ちます。
 
@@ -144,14 +148,12 @@ kubectl exec -n <DATADOG_NAMESPACE> <AGENT_POD> -c agent -- agent status
 
 | メトリクス |
 |--------|
-| `vllm.time_to_first_token.seconds` |
-| `vllm.time_per_output_token.seconds` |
 | `vllm.request.prompt_tokens` |
 | `vllm.request.generation_tokens` |
 
 ### 6. GPU トレーシングを有効にする (オプション) {#6-enable-gpu-tracing-optional}
 
-推論リクエストと GPU アクティビティを相関付けるには、[GPU モニタリングによる継続的なトレース][4]をセットアップし、vLLM ワークロードにラベルを付けます。継続的なトレースには、CUDA および CUDA Profiling Tools Interface (CUPTI) バージョン 13 以降が必要です。
+推論リクエストと GPU アクティビティを相関付けるには、[Continuous Tracing with GPU Monitoring][4]をセットアップしてください。
 
 [1]: /ja/gpu_monitoring/setup
 [2]: /ja/containers/kubernetes/integrations/?tab=annotations
@@ -167,7 +169,7 @@ kubectl exec -n <DATADOG_NAMESPACE> <AGENT_POD> -c agent -- agent status
 
 推論ワークロードの監視を開始するには、以下の条件を満たしている必要があります。
 - [GPU モニタリングが有効][1]であること。
-- 推論 Agent イメージ (`7.85.0-rc.5`) を実行していること。
+- Datadog Agent バージョン 7.85.0 以降を実行していること。
 - 推論ワークロードを Kubernetes 上で実行していること。
 - NVIDIA Dynamo デプロイメントで vLLM ワーカーを使用してモデルを提供していること。
 
@@ -175,11 +177,11 @@ kubectl exec -n <DATADOG_NAMESPACE> <AGENT_POD> -c agent -- agent status
 
 まだの場合は、GPU ホストで [GPU モニタリングをセットアップ][1]してください。以下のステップでは、GPU モニタリングが有効になっている必要があります。
 
-### 1. 推論 Agent イメージを使用する {#1-use-the-inference-agent-image-1}
+### 1. Datadog Agent の更新 {#1-update-the-datadog-agent-1}
 
-推論 Agent イメージには Dynamo および vLLM チェックの両方が含まれているため、各インテグレーションを別途インストールする必要はありません。
+Datadog Agent 7.85.0 以降には Dynamo および vLLM チェックの両方が含まれているため、各インテグレーションを別途インストールする必要はありません。
 
-以下の構成を既存の `DatadogAgent` リソースにマージします。既存の資格情報、サイト、およびその他の機能は変更しないでください。
+以前のバージョンを実行している場合は、以下の構成を既存の `DatadogAgent` リソースにマージしてください。既存の資格情報、サイト、およびその他の機能は変更しないでください。
 
 ```yaml
 spec:
@@ -189,10 +191,10 @@ spec:
   override:
     nodeAgent:
       image:
-        tag: 7.85.0-rc.5
+        tag: 7.85.0
 ```
 
-JMX 対応またはフル Agent イメージを使用するには、`tag` を `7.85.0-rc.5-jmx` または `7.85.0-rc.5-full` に設定します。
+JMX 対応またはフル Agent イメージを使用するには、`tag` を `7.85.0-jmx` または `7.85.0-full` に設定します。
 
 リソースを適用し、Agent DaemonSet のロールアウトを待ちます。
 
@@ -326,7 +328,7 @@ kubectl exec -n <DATADOG_NAMESPACE> <AGENT_POD> -c agent -- agent status
 
 ### 6. GPU トレーシングを有効にする (オプション) {#6-enable-gpu-tracing-optional-1}
 
-推論リクエストと GPU アクティビティを相関付けるには、[GPU モニタリングによる継続的なトレース][4]をセットアップし、vLLM ワーカーワークロードにラベルを付けます。継続的なトレースには、CUDA および CUDA Profiling Tools Interface (CUPTI) バージョン 13 以降が必要です。
+推論リクエストと GPU アクティビティを相関付けるには、[Continuous Tracing with GPU Monitoring][4]をセットアップしてください。
 
 [1]: /ja/gpu_monitoring/setup
 [2]: /ja/containers/kubernetes/integrations/?tab=annotations
@@ -341,15 +343,16 @@ kubectl exec -n <DATADOG_NAMESPACE> <AGENT_POD> -c agent -- agent status
 ### 前提条件 {#prerequisites-2}
 
 推論ワークロードの監視を開始するには、以下の条件を満たしている必要があります。
-- 推論 Agent イメージ (`7.85.0-rc.5`) で [GPU モニタリングが有効][1]になっていること。
+- [GPU モニタリングが有効][1]であること。
+- Datadog Agent バージョン 7.85.0 以降を実行していること。
 - 推論ワークロードは Kubernetes で実行され、Ray クラスターは KubeRay によって管理されていること。
 - Ray 内で vLLM を使用してモデルを提供していること (例: Ray Serve を使用)。
 
-### 1. 推論 Agent イメージを使用する {#1-use-the-inference-agent-image-2}
+### 1. Datadog Agent の更新 {#1-update-the-datadog-agent-2}
 
-推論 Agent イメージには Ray および vLLM チェックの両方が含まれているため、各インテグレーションを別途インストールする必要はありません。
+Datadog Agent 7.85.0 以降には Ray および vLLM チェックの両方が含まれているため、各インテグレーションを別途インストールする必要はありません。
 
-以下の構成を既存の `DatadogAgent` リソースにマージします。既存の資格情報、サイト、およびその他の機能は変更しないでください。
+以前のバージョンを実行している場合は、以下の構成を既存の `DatadogAgent` リソースにマージしてください。既存の資格情報、サイト、およびその他の機能は変更しないでください。
 
 ```yaml
 spec:
@@ -359,10 +362,10 @@ spec:
   override:
     nodeAgent:
       image:
-        tag: 7.85.0-rc.5
+        tag: 7.85.0
 ```
 
-JMX 対応またはフル Agent イメージを使用するには、`tag` を `7.85.0-rc.5-jmx` または `7.85.0-rc.5-full` に設定します。
+JMX 対応またはフル Agent イメージを使用するには、`tag` を `7.85.0-jmx` または `7.85.0-full` に設定します。
 
 リソースを適用し、Agent DaemonSet のロールアウトを待ちます。
 
@@ -470,13 +473,12 @@ kubectl exec -n <DATADOG_NAMESPACE> <AGENT_POD> -c agent -- agent status
 
 | メトリクス |
 |--------|
-| `vllm.time_to_first_token.seconds` |
 | `vllm.request.prompt_tokens` |
 | `vllm.request.generation_tokens` |
 
 ### 6. GPU トレーシングを有効にする (オプション) {#6-enable-gpu-tracing-optional-2}
 
-推論リクエストと GPU アクティビティを相関付けるには、[GPU モニタリングによる継続的なトレース][4]をセットアップし、Ray ワーカーワークロードにラベルを付けます。継続的なトレースには、CUDA および CUDA Profiling Tools Interface (CUPTI) バージョン 13 以降が必要です。
+推論リクエストと GPU アクティビティを相関付けるには、[Continuous Tracing with GPU Monitoring][4]をセットアップしてください。
 
 [1]: /ja/gpu_monitoring/setup
 [2]: /ja/containers/kubernetes/integrations/?tab=annotations
@@ -484,6 +486,143 @@ kubectl exec -n <DATADOG_NAMESPACE> <AGENT_POD> -c agent -- agent status
 [4]: /ja/gpu_monitoring/tracing
 [5]: /ja/integrations/ray/
 [6]: /ja/integrations/vllm/
+
+{{% /tab %}}
+{{% tab "SGLang" %}}
+
+セットアップでは、エンジンメトリクスを収集する [SGLang インテグレーション][5]を使用します。
+
+### 前提条件 {#prerequisites-3}
+
+推論ワークロードの監視を開始するには、以下の条件を満たしている必要があります。
+- [GPU モニタリングが有効][1]であること。
+- Datadog Agent バージョン 7.85.0 以降を実行していること。
+- 推論ワークロードを Kubernetes 上で実行していること。
+- スタンドアロンの SGLang でモデルをサービングしていること。
+
+### 0. GPU Monitoring を有効にする {#0-enable-gpu-monitoring-2}
+
+まだの場合は、GPU ホストで [GPU モニタリングをセットアップ][1]してください。SGLang チェックは、GPU Monitoring が有効になっている場合にのみ実行されます。
+
+### 1. Datadog Agent の更新 {#1-update-the-datadog-agent-3}
+
+Datadog Agent 7.85.0 以降には SGLang チェックが含まれているため、SGLang インテグレーションを別途インストールする必要はありません。
+
+以前のバージョンを実行している場合は、以下の構成を既存の `DatadogAgent` リソースにマージしてください。既存の資格情報、サイト、およびその他の機能は変更しないでください。
+
+```yaml
+spec:
+  features:
+    gpu:
+      enabled: true
+  override:
+    nodeAgent:
+      image:
+        tag: 7.85.0
+```
+
+JMX 対応またはフル Agent イメージを使用するには、`tag` を `7.85.0-jmx` または `7.85.0-full` に設定します。
+
+リソースを適用し、Agent DaemonSet のロールアウトを待ちます。
+
+```shell
+kubectl apply -f datadog-agent.yaml
+kubectl get pods -n <DATADOG_NAMESPACE> -w
+```
+
+### 2. SGLang メトリクスを有効にし、ポートを確認する {#2-enable-sglang-metrics-and-confirm-the-port}
+
+SGLang はデフォルトではメトリクスを公開しません。すべての SGLang Pod テンプレートの SGLang サーバーコマンドに `--enable-metrics` を追加します。
+
+```shell
+python3 -m sglang.launch_server --model-path <MODEL> --enable-metrics
+```
+
+SGLang インテグレーションは、以下のエンドポイントからメトリクスを収集します。
+
+| ターゲット | エンドポイント | インテグレーション | メトリクス |
+|--------|----------|-------------|---------|
+| SGLang サーバー | `:30000/metrics` | SGLang | `sglang.*` |
+
+SGLang は HTTP サーバーと同じポートでメトリクスを提供し、デフォルトでは `30000` を使用します。SGLang を別の `--port` で起動した場合は、ステップ 3 のアノテーションの値をその値に置き換えてください。
+
+ディスアグリゲーションされたプリフィルワーカーとデコードワーカーを実行する場合、各プリフィルワーカーとデコードワーカーは独自のメトリクスエンドポイントを提供します。すべてのワーカー Pod テンプレートでインテグレーションを構成します。インテグレーションは、KV 転送およびディスアグリゲーションキューのメトリクスを `sglang.disaggregation.*` として収集します。
+
+### 3. インテグレーションを構成する {#3-configure-the-integration-1}
+
+すべての SGLang Pod テンプレートに以下の [Autodiscovery アノテーション][2]を追加します。アノテーションキーで、`<SGLANG_CONTAINER_NAME>` をイメージ名ではなく `spec.template.spec.containers[]` 内のコンテナの `name` フィールドの値に置き換えます。
+
+```yaml
+metadata:
+  labels:
+    tags.datadoghq.com/service: "<SERVICE_NAME>"
+  annotations:
+    ad.datadoghq.com/<SGLANG_CONTAINER_NAME>.checks: |-
+      {
+        "sglang": {
+          "init_config": {},
+          "instances": [{
+            "openmetrics_endpoint": "http://%%host%%:30000/metrics"
+          }]
+        }
+      }
+```
+
+`<SERVICE_NAME>` をモデルデプロイメントの名前 (`inference-sglang-glm5.3`など) に置き換えます。推論ページでは、メトリクスが `service` ごとにグループ化されます。分離型デプロイメントの場合は、モデルデプロイメントのプリフィルワーカーとデコードワーカーで同じ `<SERVICE_NAME>` を使用します。
+
+SGLang インテグレーションはデフォルトでヒストグラムバケットを分布として送信するため、`histogram_buckets_as_distributions` や `collect_counters_with_distributions` を設定する必要はありません。
+
+更新されたワークロードリソースを適用し、Pod を再作成して、Autodiscovery が新しいアノテーションを検出できるようにします。
+
+### 4. セットアップを検証する {#4-verify-setup-3}
+
+2 つのターミナルを使用して、SGLang エンドポイントが応答すること、および Agent がチェックを実行することを確認します。ワークロードの Kubernetes ネームスペースでポートフォワードを実行するか、現在のネームスペースと異なる場合は `-n <WORKLOAD_NAMESPACE>` を追加します。
+
+**ターミナル 1**: SGLang メトリクスエンドポイントを転送し、実行したままにします。
+
+```shell
+kubectl port-forward pod/<SGLANG_POD> 18080:30000
+```
+
+**ターミナル 2**: エンドポイントと Agent チェックを検証します。
+
+```shell
+# Show SGLang metrics from the endpoint
+curl -fsS http://localhost:18080/metrics | grep '^sglang:'
+
+# Look for "sglang" under Checks
+kubectl exec -n <DATADOG_NAMESPACE> <AGENT_POD> -c agent -- agent status
+```
+
+終了したら、ターミナル 1 で **Ctrl+C** を押して転送を停止します。
+
+セットアップが完了すると、Datadog は SGLang Pod から `sglang.*` メトリクスを収集します。
+
+メトリクスが表示されない場合は、推論トラフィックをデプロイメントに送信します。SGLang は、最初のリクエストを処理した後にのみ一部のメトリクスを出力します。
+
+### 5. メトリクスのパーセンタイルを有効にする {#5-enable-percentiles-on-your-metrics-3}
+
+特定の SGLang メトリクスでパーセンタイルをグラフ化するには、以下の分布メトリクスに対して[高度なクエリ機能][3]を有効にする必要があります。
+
+| メトリクス |
+|--------|
+| `sglang.time_to_first_token.seconds` |
+| `sglang.inter_token_latency.seconds` |
+| `sglang.request.prompt_tokens` |
+| `sglang.request.generation_tokens` |
+| `sglang.e2e_request_latency.seconds` |
+| `sglang.request.stage_latency.seconds` |
+| `sglang.queue_time.seconds` |
+
+### 6. GPU トレーシングを有効にする (オプション) {#6-enable-gpu-tracing-optional-3}
+
+推論リクエストと GPU アクティビティを相関付けるには、[Continuous Tracing with GPU Monitoring][4]をセットアップしてください。
+
+[1]: /ja/gpu_monitoring/setup
+[2]: /ja/containers/kubernetes/integrations/?tab=annotations
+[3]: /ja/metrics/distributions/#enabling-advanced-query-functionality
+[4]: /ja/gpu_monitoring/tracing
+[5]: /ja/integrations/sglang/
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -531,3 +670,4 @@ kubectl exec -n <DATADOG_NAMESPACE> <AGENT_POD> -c agent -- agent status
 
 [1]: /ja/integrations/vllm/
 [2]: https://app.datadoghq.com/gpu-monitoring?mConfigure=false&mPage=inference-monitoring
+[3]: /ja/integrations/sglang/

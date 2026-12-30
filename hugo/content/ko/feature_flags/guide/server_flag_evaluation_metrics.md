@@ -3,16 +3,16 @@ description: 서버 측 Feature Flags에 대한 플래그 평가 메트릭을 �
   구성합니다.
 further_reading:
 - link: /feature_flags/server/
-  tag: 문서
+  tag: 설명서
   text: 서버 측 Feature Flags
 - link: /feature_flags/concepts/flag_graphs/
-  tag: 문서
+  tag: 설명서
   text: Feature Flag 그래프
 - link: /metrics/
-  tag: 문서
+  tag: 설명서
   text: Metrics
 - link: /dashboards/
-  tag: 문서
+  tag: 설명서
   text: Dashboards
 title: 서버 측 플래그 평가 메트릭 설정
 ---
@@ -49,7 +49,7 @@ Agentless 구성 전달과 이 메트릭은 독립적인 경로를 사용합니�
 
 ## 1단계: OTLP 수신기 구성 {#step-1-configure-an-otlp-receiver}
 
-플래그 평가 메트릭은 OpenTelemetry(OTLP)를 통해 내보내집니다. Agent 기반 배포의 경우, 기본적으로 꺼져 있는 Datadog Agent OTLP 수신기를 활성화해야 합니다. 설정 지침은 [Datadog Agent에 의한 OTLP 수집][2]을 참조하세요. Agent가 없는 서버리스 배포의 경우, Serverless Monitoring 설정에서 지원하는 OTLP 또는 사용자 지정 메트릭 경로를 사용하세요.
+플래그 평가 메트릭은 OpenTelemetry(OTLP)를 통해 내보내집니다. Agent 기반 배포의 경우, 기본적으로 꺼져 있는 Datadog Agent OTLP 수신기를 활성화해야 합니다. 설정 지침은 [Agent의 OTLP 엔드포인트 설정][2]을 참조하십시오. Agent가 없는 서버리스 배포의 경우, Serverless Monitoring 설정에서 지원하는 OTLP 또는 사용자 지정 메트릭 경로를 사용하세요.
 
 애플리케이션이 사용하는 프로토콜(포트 4317의 gRPC 또는 포트 4318의 HTTP)만 활성화하면 됩니다.
 

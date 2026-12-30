@@ -1,32 +1,26 @@
 ---
 aliases:
 - /ja/security/application_security/api-inventory/
-description: APIエンドポイントとサービスをカタログ化し、環境全体のAPIセキュリティリスクを評価します。
+description: API エンドポイントとサービスをカタログ化し、環境全体の API セキュリティリスクを評価します。
 further_reading:
 - link: https://www.datadoghq.com/blog/primary-risks-to-api-security/
   tag: ブログ
-  text: 主要なAPIセキュリティリスクを軽減してください。
+  text: API セキュリティの主なリスクの軽減
 - link: https://www.datadoghq.com/blog/improve-api-authentication-detection-with-datadog/
   tag: ブログ
-  text: DatadogによるAPI認証検出を改善してください。
-title: APIインベントリ
+  text: Datadog で API 認証の検出を改善する
+title: API インベントリ
 ---
-{{< site-region region="gov" >}}
-<div class="alert alert-info">
-App and API Protectionは、Datadog GovernmentサイトUS1-FEDでプレビュー版として提供されています。
-</div>
-{{< /site-region >}}
+[API Inventory][1] は、API Posture が環境全体で検出した API エンドポイントとサービスの継続的に更新されるカタログです。認証ステータス、パブリックへの公開状況、機密データのフロー、関連する検出結果など、各エンドポイントのセキュリティコンテキストが表示されます。
 
-[APIインベントリ][1]は、API Postureが環境全体で検出したAPIエンドポイントとサービスの継続的に更新されるカタログです。認証ステータス、公開状況、機密データのフロー、関連する検出結果など、各エンドポイントのセキュリティコンテキストを表示します。
+インベントリは、次の 2 つのエクスプローラーで構成されています。
 
-インベントリは2つのエクスプローラーで構成されています。
+- **[API Endpoints][2]**: [API Endpoints] エクスプローラーは、個々のエンドポイントをカタログ化し、シャドウ API (API 定義がなく、Amazon API Gateway からも検出されない文書化されていないエンドポイント) やオーファン API (トラフィックのない文書化されたエンドポイント) を可視化し、最もリスクの高いエンドポイントの優先順位付けを支援します。
+- **[Services][3]**: [Services] エクスプローラーは、検出結果、脆弱性、ランタイムシグナルをサービスごとに集約するため、各サービスのリスクとセキュリティカバレッジを評価できます。
 
-- **[APIエンドポイント][2]**: APIエンドポイントエクスプローラーは、個々のエンドポイントをカタログ化します。シャドーAPI（API定義がなく、Amazon API Gatewayからも検出されない未ドキュメント化エンドポイント）やオーファンAPI（トラフィックのないドキュメント化されたエンドポイント）を明らかにし、リスクの高いエンドポイントの優先順位付けを支援します。
-- **[サービス][3]**: サービスエクスプローラーは、検出結果、脆弱性、ランタイムシグナルをサービスごとに集約するため、各サービスのリスクとセキュリティカバレッジを評価できます。
+これらのエンドポイントの弱点、攻撃、または設定ミスを検出して対応するには、[API Findings][4] を使用します。[API Endpoints] エクスプローラーの各行には、[API Findings] で関連する検出結果を開くための検出結果チップが表示されます。
 
-これらのエンドポイントにおける脆弱性、攻撃、または設定ミスを検出し、対応するには、[API Findings][4]を使用してください。APIエンドポイントエクスプローラーでは、各行に検出結果チップが表示され、それをクリックすると関連する検出結果がAPI Findingsで開きます。
-
-## 詳細はこちら {#further-reading}
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

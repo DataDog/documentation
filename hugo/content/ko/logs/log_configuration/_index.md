@@ -37,6 +37,7 @@ Datadog MCP Server에 연결된 AI Agent를 통해서도 로그 파이프라인,
 - [로그 인덱스][7]를 활용하여 로그 관리 예산을 세심하게 관리하세요.
 - 수집한 로그를 자체 클라우드 호스팅 스토리지 버킷으로 전달하여 향후 문제 해결 또는 규정 준수 감사를 위한 [아카이브][8]로 보관합니다.
 - Archive Search를 사용하여 [아카이브를 검색][12]하고 스토리지에서 직접 실시간으로 로그를 쿼리합니다. 전체 플랫폼 기능에 액세스하거나 로그를 더 오래 보존해야 하는 경우 **Search & Rehydration** 모드를 사용하세요.
+- Federated Logs를 사용하여 데이터 플랫폼에 저장된 로그를 검색하려면 Databricks 테이블과 같은 [외부 소스][15]를 연결하십시오.
 - 제한 쿼리로 [로그 데이터 액세스][10]를 제한합니다.
 
 ## Log Explorer {#log-explorer}
@@ -63,3 +64,4 @@ Datadog MCP Server에 연결된 AI Agent를 통해서도 로그 파이프라인,
 [12]: /ko/logs/explorer/archive_search/
 [13]: /ko/mcp_server/setup/
 [14]: /ko/mcp_server/tools/#logs-configuration
+[15]: /ko/logs/log_configuration/external_sources/

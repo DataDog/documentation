@@ -7,13 +7,13 @@ aliases:
 - /ko/serverless/configuration
 further_reading:
 - link: /serverless/installation/
-  tag: 문서
+  tag: 설명서
   text: AWS Lambda용 Serverless Monitoring 설치
 - link: /serverless/troubleshooting/
-  tag: 문서
+  tag: 설명서
   text: AWS Lambda용 Serverless Monitoring 문제 해결
 - link: /integrations/github
-  tag: 문서
+  tag: 설명서
   text: Datadog GitHub 통합
 - link: https://learn.datadoghq.com/courses/visibility-aws-lambda
   tag: 학습 센터
@@ -515,9 +515,9 @@ Lambda 함수에서 환경 변수 `DD_TRACE_ENABLED`를 `false`로 설정합니�
 
 [Datadog 소스 코드 통합][26]을 사용하면 텔레메트리(예: 스택 트레이스)를 Git 리포지토리에 있는 Lambda 함수의 소스 코드에 연결할 수 있습니다.
 
-서버리스 애플리케이션에서 소스 코드 통합을 설정하는 방법에 대한 지침은 [빌드 아티팩트에 Git 정보 임베딩 섹션][101]을 참조하세요.
+소스 코드 통합을 설정하려면 [언어를 선택][101]하고 **Serverless** 지침을 따르십시오.
 
-[101]: /ko/integrations/guide/source-code-integration/?tab=go#serverless
+[101]: /ko/source_code/service-mapping/
 
 ## 자동 주입된 태그를 사용자 지정 메트릭에서 제외 {#exclude-auto-injected-tags-from-custom-metrics}
 

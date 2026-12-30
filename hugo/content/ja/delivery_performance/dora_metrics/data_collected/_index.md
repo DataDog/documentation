@@ -17,7 +17,7 @@ further_reading:
   text: タグの概要
 title: DORA Metrics のデータ収集
 ---
-## 概要{#overview}
+## 概要 {#overview}
 
 DORA Metrics は、関連付けられているフィールドとタグを含むイベントを生成します。
 
@@ -74,7 +74,7 @@ DORA Metrics でのカスタムタグの使用に関する詳細については�
 | フィールド  | 説明                |
 |------------|----------------------------|
 | `PR Cycle Time`       | 最初のコミットからマージまでの合計期間。|
-| `Time to PR Ready`       | 最初のコミットから PR がレビュー準備完了とマークされるまでの期間。|
+| `Time to PR Ready`       | 最初の commit または pull request の作成のうち、早い方から PR が Ready for review とマークされるまでの期間。|
 | `Review Time`       | PR がレビュー準備完了とマークされてから承認されるまでの期間。|
 | `Merge Time`       | PR が承認されてからマージされるまでの期間。|
 | `Time to Deploy`       | マージからデプロイメント開始までの期間。|

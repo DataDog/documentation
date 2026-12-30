@@ -100,37 +100,49 @@ Agregue un canal de notificación a su equipo para dirigir las alertas a canales
 
 ## Filtro de equipos {#team-filter}
 
-El filtro de equipos personaliza su experiencia en Datadog al mostrarle contenido asociado con sus equipos. La lista {{< ui >}}My Teams{{< /ui >}} incluye los equipos de los que usted es miembro y los equipos que seleccionó como favoritos.
+El filtro de equipo limita su vista a los equipos que seleccione. Aparece en las páginas de listas de Datadog y en los paneles y notebooks como una [variable de plantilla][40] en la clave de etiqueta `team`.
 
-{{< img src="/account_management/teams/team-filter.png" alt="Página de lista de monitores con un recuadro rojo alrededor del filtro de equipos. Dos de tres My Teams seleccionados.">}}
+El filtro agrupa los valores en tres secciones:
 
-Cuando habilita el filtro de equipos, solo ve los recursos asociados con sus equipos o con los servicios que pertenecen a sus equipos. El estado del filtro de equipos es global y persistente, por lo que Datadog aplica su contexto de equipo a medida que navega por diferentes productos.
+- **Your teams**: los Datadog Teams a los que pertenece, mostrados como una jerarquía en la parte superior del filtro.
+- **All Teams**: todos los Datadog Teams de su organización, incluidos aquellos a los que no pertenece.
+- **Team tags**: valores de etiqueta `team` en sus datos que no corresponden a ningún Datadog Team. Estos aparecen en su propia sección.
 
-El filtro de equipos funciona añadiendo términos de búsqueda basados en el equipo a la consulta de búsqueda. Cuando habilita el filtro de equipos, puede ver los términos de búsqueda basados en el equipo que éste añade en la barra de búsqueda.
+{{< img src="/account_management/teams/team-filter.png" alt="Filtro de equipo con un cuadro de búsqueda, un equipo principal expandido para mostrar dos subequipos seleccionados y una sección All Teams debajo." style="width:35%;" >}}
 
-### Equipos favoritos {#favorite-teams}
+El filtro de equipos funciona añadiendo términos de búsqueda basados en el equipo a la consulta de búsqueda. Después de realizar una selección, puede ver en la barra de búsqueda los términos de búsqueda basados en el equipo que se agregan. Para dejar de filtrar por equipo, borre su selección.
 
-Es posible que le interesen los recursos de un equipo en particular sin ser miembro de ese equipo. Añadir un equipo a sus Favoritos le permite obtener vistas filtradas de los recursos de ese equipo sin unirse al mismo.
+Cada sección del filtro enumera hasta 50 elementos, ordenados alfabéticamente. Para acceder a un valor más allá de ese límite, búsquelo.
 
-Sus equipos favoritos aparecen junto a los equipos a los que usted pertenece en la parte superior de la página de directorio de equipos y en el filtro de equipos.
+### Fije su selección {#pin-your-selection}
 
-#### Agregar o eliminar equipos favoritos {#add-or-remove-favorite-teams}
+Fije el filtro de equipo para trasladar su selección a las otras páginas que abra. El pin se encuentra en la parte superior del filtro de equipo y traslada la selección a otras páginas de la misma manera que lo hace el pin de intervalo de tiempo.
 
-Puede añadir o eliminar un equipo de sus Favoritos desde la [página de directorio de equipos] o desde el filtro de equipos.
+- Cambiar su selección mientras el filtro está fijado cambia lo que se traslada entre páginas.
+- Cuando el filtro no está fijado, cada página se abre sin ningún equipo seleccionado.
 
-Desde la [página de directorio de equipos][1]:
-1. Haga clic en el equipo que desea añadir como Favorito. Aparece la [página de detalles del equipo][3].
-1. Haga clic en {{< ui >}}Add Favorite{{< /ui >}} o {{< ui >}}Remove Favorite{{< /ui >}} en la parte superior derecha.
+Las selecciones fijadas se almacenan en su navegador, en el dispositivo donde las configuró. No se almacenan en su cuenta de Datadog, por lo que abrir Datadog en un navegador diferente o en una máquina diferente comienza sin ningún equipo seleccionado.
 
-Alternativamente, también desde la [página de directorio de equipos]:
-1. Pase el cursor sobre el equipo que desea añadir o eliminar. Aparecen iconos en línea a la derecha del nombre del equipo.
-1. Haga clic en el icono de estrella ({{< ui >}}Add to Favorites{{< /ui >}} o {{< ui >}}Remove from Favorites{{< /ui >}}).
+Abrir un enlace que contiene selecciones de equipo aplica esas selecciones a esa vista sin reemplazar su propia selección almacenada. Para devolver el filtro a su selección almacenada, haga clic en {{< ui >}}Reapply{{< /ui >}}.
 
-Desde el filtro de equipos:
-1. Si el filtro de equipos está contraído, haga clic en {{< ui >}}My Teams{{< /ui >}} para expandirlo.
-1. Haga clic en {{< ui >}}Add Favorites{{< /ui >}}. Aparecen un cuadro de búsqueda y una lista de equipos.
-1. Para reducir la lista de equipos, comience a escribir el nombre de un equipo en el cuadro de búsqueda.
-1. Haga clic en la estrella junto al equipo deseado para agregarlo o quitarlo de sus equipos favoritos.
+### Seleccione un equipo con o sin sus subequipos {#select-a-team-with-or-without-its-subteams}
+
+Hacer clic en un equipo selecciona ese equipo y todos los equipos debajo de él en la [jerarquía de equipos][39].
+
+Para seleccionar un equipo sin aplicar la selección a toda la rama, mantenga presionada la tecla Shift y haga clic en el equipo. Aparecen dos opciones adicionales:
+
+- **The team on its own**: selecciona el equipo y excluye sus subequipos. Utilice esto para ver los datos atribuidos a un nodo de equipo sin el agregado de todo lo que está debajo de él.
+- **The subteams without the team**: selecciona todo lo que está debajo del equipo y excluye al propio equipo. Los equipos agregados a esa rama posteriormente se incluyen automáticamente.
+
+Después de hacer Shift+click, el equipo aparece en su propia rama con una etiqueta {{< ui >}}(self){{< /ui >}}. Seleccione {{< ui >}}(self){{< /ui >}} para incluir al equipo mismo y desmárquelo para incluir solo los subequipos.
+
+{{< img src="account_management/teams/team-filter-subteam-selection.png" alt="Filtro de equipo con un equipo principal expandido después de hacer Shift+click, que muestra una fila del propio equipo sin seleccionar encima de dos subequipos seleccionados." style="width:35%;" >}}
+
+### Buscar un equipo {#search-for-a-team}
+
+La búsqueda encuentra su término como substring en cualquier parte del valor y no distingue entre mayúsculas y minúsculas. La búsqueda abarca tanto el handle del equipo como el display name, por lo que buscar `Payments` o `payments-platform` encuentra un equipo llamado `Payments` con el handle `payments-platform`.
+
+Para coincidir exactamente con un valor, encierre el término entre comillas dobles. Con los equipos `payments`, `payments-platform` y `payments-fraud`, buscar `payments` devuelve los tres y buscar `"payments"` devuelve solo `payments`.
 
 ### Productos compatibles {#supported-products}
 
@@ -217,3 +229,4 @@ Para personalizar su equipo, consulte [Administración de equipos][3].
 [37]: https://app.datadoghq.com/sheets
 [38]: https://app.datadoghq.com/workflow
 [39]: /es/account_management/teams/manage/#team-hierarchies
+[40]: /es/dashboards/template_variables/#team-filter

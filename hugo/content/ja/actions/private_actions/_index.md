@@ -2,61 +2,66 @@
 aliases:
 - /ja/service_management/workflows/private_actions/
 - /ja/service_management/app_builder/private_actions/
-description: オンプレミスアクションの実行および認証レイヤーとしてプライベートアクションランナーを使用し、Datadog 製品からプライベートネットワーク内のサービスに対してアクションを実行します。
+description: プライベートアクションランナーをオンプレミスアクションの実行および認可レイヤーとして使用し、Datadog 製品からプライベートネットワーク内のサービスに対してアクションを実行します。
 disable_toc: false
 further_reading:
-- link: actions/private_actions/set_up_agent_based
+- link: /actions/private_actions/getting_started
+  tag: ドキュメント
+  text: プライベートアクションの開始方法
+- link: /actions/private_actions/set_up_agent_based
   tag: ドキュメント
   text: プライベートアクションランナーのセットアップ
-- link: actions/private_actions/enroll_runner
+- link: /actions/private_actions/enroll_runner
   tag: ドキュメント
   text: 登録と所有権
+- link: /actions/connections
+  tag: ドキュメント
+  text: 接続
 - link: /actions/private_actions/authorize_private_actions/
   tag: ドキュメント
-  text: Private Actions の認証
-title: Private Actions
+  text: プライベートアクションの認可
+title: プライベートアクション
 ---
 ## 概要 {#overview}
 
-プライベートアクションを使用すると、Kubernetes クラスター、内部ホスト、データベース、内部 API などのプライベートネットワーク内のサービスに対して、それらのサービスをパブリックインターネットに公開することなくアクションを実行できます。これらは、Datadog Agent 内 (推奨) またはスタンドアロンランナーとして環境にデプロイするプライベートアクションランナーを通じて実行できます。プライベートアクションを使用する Datadog 製品には、Workflow Automation、App Builder、Datadog MCP、および Bits AI 調査が含まれます。
+プライベートアクションを使用すると、Kubernetes クラスター、内部ホスト、データベース、内部 API などのプライベートネットワーク内のサービスに対して、それらのサービスをパブリックインターネットに公開することなく、アクションを実行できます。これらは、Datadog Agent 内 (推奨) またはスタンドアロンランナーとして環境にデプロイするプライベートアクションランナーを通じて実行します。プライベートアクションを使用する Datadog 製品には、Workflow Automation、App Builder、Datadog MCP、Bits AI 調査などがあります。
 
-プライベートアクションは、次の 2 つのレイヤーに依存します。
+プライベートアクションは、次の 2 つのレイヤーに依存しています。
 
-- [**プライベートアクションランナー**](#private-action-runner)がアクションを実行します。ネットワーク内で実行され、Datadog からアクションタスクを受信し、ターゲットサービスに対して各タスクを実行し、結果を Datadog に返します。
-- [**認証レイヤー**](#authorization-models)は Datadog で管理されます。どのユーザーや製品がどのランナーでどのアクションを実行できるかを定義し、アクションがランナーに到達する前に各アクションの許可または拒否を行います。ランナーが実行を許可されるアクションは、Agent 構成 (`datadog.yaml`) のアクション許可リストによって Agent 側でも制限されます。
+- [**プライベートアクションランナー**](#private-action-runner)がアクションを実行します。これはお客様のネットワーク内で実行され、Datadog からアクションタスクを受信し、各タスクをターゲットサービスに対して実行し、その結果を Datadog に返します。
+- [**認可レイヤー**](#authorization-models)は Datadog で管理されます。これは、どのユーザーや製品がどのランナーでどのアクションを実行できるかを定義し、アクションがランナーに到達する前に各アクションを許可または拒否します。ランナーが実行を許可されるアクションは、Agent の構成 (`datadog.yaml`) 内のアクション許可リストによって、Agent 側でも制限されます。
+
+<div class="alert alert-danger">US1-FED および US2-FED サイトでは、<a href="/actions/private_actions/set_up_standalone">スタンドアロンランナー</a>がサポートされているプライベートアクションランナーであり、<a href="/actions/connections/">接続</a>がサポートされている認可モデルです。</div>
 
 ## プライベートアクションランナー {#private-action-runner}
 
-プライベートアクションランナーは、プライベートアクションを実行するために環境内にデプロイするコンポーネントです。Datadog へのアウトバウンドコネクションを開き、アクションタスクをポーリングし、ターゲットサービスに対して各タスクを実行し、結果を返します。
+プライベートアクションランナーは、プライベートアクションを実行するために環境内にデプロイするコンポーネントです。これは Datadog へのアウトバウンド接続を開き、アクションタスクをポーリングし、各タスクをターゲットサービスに対して実行し、結果を返します。
 
-プライベートアクションランナーには、自身でデプロイおよび管理するスタンドアロンランナーと、Datadog Agent に組み込まれたランナーの 2 つの形式があります。
+{{< img src="actions/private_actions/private_action_runner_-_diagram_workflow.png" alt="プライベートアクションの仕組みを示す概要図" style="width:90%;" >}}
 
-| | Datadog Agent 内のランナー| スタンドアロンランナー |
-|---|---|---|
-| **概要** | 単一の構成フラグで有効化される、Datadog Agent のコンポーネント。| Datadog Agent とは独立してインストールおよび管理できる専用コンテナ。|
-| **推奨されるケース** | すでに Datadog Agent を実行しており、Agent のライフサイクルを通じてランナーを管理したい場合。| Agent でまだ利用できないインテグレーションが必要です。|
-| **ステータス** | 新規デプロイメントに推奨。| サポート対象 (メンテナンスモード)。|
+プライベートアクションランナーは、以下の形式で利用可能です。
 
-<div class="alert alert-tip">Datadog では、プライベートアクションランナーを Datadog Agent で実行することを推奨しています</div>
+**Datadog Agent 内のランナー (推奨)**: 1 つの設定フラグで有効にする Datadog Agent のコンポーネントです。このオプションは、商用 Datadog サイトでの新規デプロイメント、特にすでに Agent を使用しており、Agent のライフサイクルを通じてランナーを管理したい場合に推奨されます。インストール手順については、[Datadog Agent でプライベートアクションランナーをセットアップする][1]を参照してください。
 
-インストール手順については、[Datadog Agent でのプライベートアクションランナーのセットアップ][1] または [スタンドアロンランナーのセットアップ][2] を参照してください。
+**スタンドアロンランナー**: Datadog Agent とは独立してインストールおよび管理する専用コンテナです。商用 Datadog サイトでは、Agent でまだ利用できないインテグレーションが必要な場合にこのオプションを使用します。スタンドアロンランナーは、メンテナンスモードでサポートされています。US1-FEDおよびUS2-FEDでは、これがプライベートアクションのサポートされているデプロイメントオプションです。インストール手順については、[スタンドアロンランナーをセットアップする][2]を参照してください。
 
-## 認証モデル {#authorization-models}
+## 認可モデル {#authorization-models}
 
-Datadog は 2 つの認証モデルを提供しています。ランナーが使用するモデルはランナーの登録時に設定され、ランナーの所有権に基づきます。詳細については、[登録と所有権][3] を参照してください。
+Datadog は 2 つの認可モデルを提供しています。ランナーが使用するモデルはランナーの登録時に設定され、ランナーの所有権に基づきます。詳細については、[登録と所有権][3]を参照してください。
 
-- **実行ポリシー**は、Datadog Agent のランナーに適用され、大規模なアクセス管理のために構築されています。各ランナーの各インテグレーションに対して個別のコネクションを作成する代わりに、Agent タグを使用して 1 つ以上のランナーセットをターゲットにします。実行ポリシーでは、きめ細かな制御も可能です。特定のアクションやアクションセットの許可または拒否、および Kubernetes アクションのターゲット Kubernetes ネームスペースなど、インテグレーション固有のスコープを適用できます。
-- **コネクション**は、Agent 内のランナーとスタンドアロンランナーの両方で利用できます。これらは最大で 1 つのランナーにのみアタッチできます。コネクションにはサービスの資格情報を保存できます。
+**実行ポリシー**は、Datadog Agent 内のランナーに適用され、大規模なアクセス管理のために構築されています。各ランナーの各インテグレーションに対して個別の接続を作成する代わりに、Agent タグを使用して 1 つまたは複数のランナーセットをターゲットにします。実行ポリシーでは、きめ細かな制御も可能です。特定のアクションやアクションセットの許可または拒否、および Kubernetes アクションに対するターゲット Kubernetes 名前空間などのインテグレーション固有のスコープの適用ができます。
 
-2 つのモデルを比較し、どちらがランナーに適用されるかを決定するには、[Private Actions の認証][4] を参照してください。
+**接続**はサービス認証情報を参照します。ランナーに紐付けられた接続は、そのランナーへのアクセスも許可し、Datadog Agent 内のランナーとスタンドアロンランナーの両方で利用できます。[認証情報のみの接続][9]にはランナーが紐付けられておらず、[実行ポリシー][5]によって許可されたアクションに認証情報を提供します。認証情報の設定については、[プライベートアクションの認証情報の取り扱い][8]を参照してください。
+
+2 つのモデルを比較し、どちらがご使用のランナーに適用されるかを判断するには、[プライベートアクションの認可][4]を参照してください。
 
 ## 次のステップ {#next-steps}
 
-- **プライベートアクションを初めて使用する場合**: [プライベートアクションの概要][7] に従ってランナーをデプロイし、最初のアクションを実行してください。
-- **Datadog Agent にランナーがあり、フリート全体でアクセス制御を行いたい場合**: [実行ポリシー][5] で認証してください。
-- **Agent 内のランナーまたはスタンドアロンランナーを持っていて、単一のランナーを認証したい場合**: [コネクション][6] で認証してください。
+- **プライベートアクションを初めて使用する場合**: [プライベートアクションの開始][7]に従ってランナーをデプロイし、最初のアクションを実行します。
+- **Datadog Agent にランナーがあり、フリート全体でアクセス制御を行いたい場合**: [実行ポリシー][5]を使用して認可します。
+- **Agent 内のランナーまたはスタンドアロンランナーがあり、単一のランナーを認可したい場合**: [接続][6]を使用して認可します。
 
-## 参考資料 {#further-reading}
+## 詳細資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -64,6 +69,8 @@ Datadog は 2 つの認証モデルを提供しています。ランナーが使
 [2]: /ja/actions/private_actions/set_up_standalone/
 [3]: /ja/actions/private_actions/enroll_runner/
 [4]: /ja/actions/private_actions/authorize_private_actions/
-[5]: /ja/actions/private_actions/execution_policies/
+[5]: /ja/actions/execution_policies/
 [6]: /ja/actions/connections/
 [7]: /ja/actions/private_actions/getting_started/
+[8]: /ja/actions/connections/private_action_credentials/
+[9]: /ja/actions/private_actions/authorize_private_actions/#connections

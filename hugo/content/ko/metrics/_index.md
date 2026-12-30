@@ -10,10 +10,11 @@ cascade:
     tags:
     - submit metrics
     - metrics submission
+description: Datadog에서 메트릭을 제출, 쿼리, 시각화 및 관리하십시오.
 title: Metrics
 ---
-{{< learning-center-callout header="활성화 웨비나 세션에 참가하기" hide_image="true" btn_title="등록" btn_url="https://www.datadoghq.com/technical-enablement/sessions/?tags.topics-0=Metrics">}}
-  사용자 지정 메트릭을 위한 Foundation Enablement 세션을 살펴보고 등록하세요. 사용자 지정 메트릭을 활용하여 방문자 수, 평균 고객 장바구니 크기, 요청 지연 시간 또는 사용자 지정 알고리즘의 성능 분포와 같은 애플리케이션 KPI를 추적하는 방법을 알아보세요.
+{{< learning-center-callout header="활성화 웨비나 세션 참가" hide_image="true" btn_title="등록" btn_url="https://www.datadoghq.com/technical-enablement/sessions/?tags.topics-0=Metrics">}}
+  사용자 지정 메트릭을 위한 Foundation Enablement 세션을 살펴보고 가입하세요. 사용자 지정 메트릭을 활용하여 방문자 수, 평균 고객 장바구니 크기, 요청 지연 시간 또는 사용자 지정 알고리즘의 성능 분포와 같은 애플리케이션 KPI를 추적하는 방법을 알아보세요.
 {{< /learning-center-callout >}}
 
 이는 Datadog의 Metrics와 그 유용성에 대한 소개입니다. 이 섹션에는 다음 주제가 포함됩니다. 
@@ -28,7 +29,7 @@ title: Metrics
 
 {{< whatsnext desc="메트릭 시각화 및 쿼리" >}}
     {{< nextlink href="/metrics/explorer" >}}<u>Metrics Explorer</u> - 모든 메트릭을 탐색하고 분석을 수행합니다.{{< /nextlink >}}
-    {{< nextlink href="/metrics/summary" >}}<u>Metrics Summary</u> - 현재 보고 중인 Datadog 메트릭을 이해합니다.{{< /nextlink >}}
+    {{< nextlink href="/metrics/summary" >}}<u>Metrics Catalog</u> - 현재 보고 중인 Datadog 메트릭을 이해하십시오.{{< /nextlink >}}
     {{< nextlink href="/metrics/advanced-filtering" >}}<u>고급 필터링</u> - 데이터를 필터링하여 반환되는 메트릭의 범위를 좁힙니다.{{< /nextlink >}}
     {{< nextlink href="/metrics/nested_queries" >}}<u>중첩된 쿼리</u> - 추가 집계 레이어를 적용하여 고급 쿼리 기능을 활용합니다.{{< /nextlink >}}
 {{< /whatsnext >}}
@@ -105,7 +106,7 @@ Datadog Agent는 전송되는 모든 데이터 포인트에 대해 Datadog 서�
 
 Datadog 전반, 예를 들면 [Metrics Explorer][3], [Dashboards][4] 또는 [Notebooks][5]에서 메트릭을 시각화하고 그래프를 생성할 수 있습니다.
 
-**팁**: Datadog의 전역 검색에서 Metrics Summary 페이지를 열려면 <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd>를 누른 다음 `metrics`를 검색하세요.
+**팁**: Datadog의 전역 검색에서 Metrics Catalog 페이지를 열려면 <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd>를 누른 다음 `metrics`를 검색하십시오.
 
 시계열 시각화 예시는 다음과 같습니다.
 
@@ -126,7 +127,7 @@ Datadog은 사용자가 메트릭을 쉽게 그래프로 표시하고 나타낼 
 
 또한 Datadog은 시각화를 위한 다양한 그래프와 위젯 유형을 제공합니다. 이에 대한 자세한 내용은 Datadog의 [메트릭 그래프 관련 블로그 시리즈][7]에서 확인할 수 있습니다.
 
-그래프 작성 경험은 대시보드, 노트북, 모니터 중 어느 것을 사용하더라도 동일합니다. 그래프는 그래프 편집기 UI를 사용하거나 원시 쿼리 문자열을 직접 수정하여 만들 수 있습니다. 쿼리 문자열을 편집하려면 맨 오른쪽의 `</>` 버튼을 사용하세요.
+그래프 작성 경험은 대시보드, 노트북, 모니터 중 어느 것을 사용하더라도 동일합니다. 그래프는 그래프 편집기 UI를 사용하거나 원시 쿼리 문자열을 직접 수정하여 만들 수 있습니다. 쿼리 문자열을 편집하려면 맨 오른쪽의 {{< ui >}}</>{{< /ui >}} 버튼을 사용하십시오.
 
 ### 메트릭 쿼리의 구조 {#anatomy-of-a-metric-query}
 
@@ -138,7 +139,7 @@ Datadog의 메트릭 쿼리는 다음과 같은 형태입니다.
 
 #### 메트릭 이름 {#metric-name}
 
-먼저 **Metric** 옆의 드롭다운에서 검색하거나 선택하여 그래프로 표시할 특정 메트릭을 선택합니다. 어떤 메트릭을 사용해야 할지 확실하지 않다면 Metrics Explorer 또는 노트북에서 시작해 보세요. Metrics Summary 페이지에서 현재 보고 중인 메트릭 목록도 확인할 수 있습니다..
+먼저 {{< ui >}}Metric{{< /ui >}} 옆의 드롭다운에서 검색하거나 선택하여 그래프로 표시할 특정 메트릭을 선택하십시오. 어떤 메트릭을 사용해야 할지 확실하지 않다면 Metrics Explorer 또는 노트북에서 시작해 보세요. Metrics Catalog 페이지에서 현재 보고 중인 메트릭 목록도 확인할 수 있습니다.
 
 #### 메트릭 필터링 {#filter-your-metric}
 
@@ -184,13 +185,13 @@ UI 또는 [API][27]를 통해 중첩된 쿼리를 사용하면 기존 쿼리 결
 
 ### 메트릭에 대한 실시간 정보 확인 {#view-real-time-information-about-metrics}
 
-[Metrics Summary 페이지][20]에는 지정된 기간(지난 1시간, 1일 또는 1주일) 동안 Datadog에 보고된 메트릭 목록이 표시됩니다. 메트릭은 메트릭 이름 또는 태그를 기준으로 필터링할 수 있습니다.
+[Metrics Catalog 페이지][20]에는 지정된 기간(지난 1시간, 1일 또는 1주일) 동안 Datadog에 보고된 메트릭 목록이 표시됩니다. 메트릭은 메트릭 이름 또는 태그를 기준으로 필터링할 수 있습니다.
 
 메트릭 이름을 클릭하면 보다 상세한 정보를 제공하는 세부 정보 사이드 패널이 표시됩니다. 세부 정보 사이드 패널에는 메타데이터(유형, 단위, 간격), 고유 메트릭 수, 보고 중인 호스트 수, 제출된 태그 수, 그리고 해당 메트릭에 대해 제출된 모든 태그가 포함된 표 등 해당 메트릭의 주요 정보가 표시됩니다. 메트릭에 대해 어떤 태그가 제출되고 있는지 확인하면 해당 메트릭에서 보고되는 고유 메트릭 수를 이해하는 데 도움이 됩니다. 이 수치는 태그 값 조합에 따라 달라지기 때문입니다.
 
-**참고:** Metrics Summary의 세부 정보 사이드 패널에 표시되는 고유 메트릭 수는 청구 금액을 결정하는 기준이 아닙니다. 지난 한 달간의 실제 사용량에 대한 정확한 정보는 [사용량 세부 정보][21]에서 확인하세요.
+**참고:** Metrics Catalog의 세부 정보 사이드 패널에 표시되는 고유 메트릭 수는 청구 금액을 결정하는 기준이 아닙니다. 지난 한 달간의 실제 사용량에 대한 정확한 정보는 [사용량 세부 정보][21]에서 확인하세요.
 
-자세한 정보는 [메트릭 요약 설명서][22]를 참조하세요.
+자세한 정보는 [Metrics Catalog 설명서][22]를 참조하십시오.
 
 ## 추가 자료 {#further-reading}
 
@@ -221,7 +222,7 @@ UI 또는 [API][27]를 통해 중첩된 쿼리를 사용하면 기존 쿼리 결
 [17]: /ko/getting_started/tagging/using_tags/
 [18]: /ko/dashboards/functions/
 [19]: /ko/metrics/distributions/
-[20]: https://app.datadoghq.com/metric/summary
+[20]: https://app.datadoghq.com/metric/catalog
 [21]: /ko/account_management/plan_and_usage/usage_details/
 [22]: /ko/metrics/summary/
 [23]: /ko/dashboards/functions/rollup/#rollup-with-calendar-aligned-queries

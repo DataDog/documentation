@@ -42,7 +42,7 @@ title: 조사하기
 
 {{< img src="llm_observability/index/llm_example_eval_light.png" alt="Agent Observability의 Evaluations 탭에 있는 스팬의 상세 보기. 'Confirmed Contradiction'이 표시된 평가, 플래그가 지정된 출력, 컨텍스트 인용문, 플래그가 지정된 이유에 대한 설명을 표시합니다." style="width:100%">}}
 
-온라인 평가를 통해 LLM Agent나 애플리케이션이 품질 표준을 충족하는지 확인하세요. Datadog 호스팅 및 관리형 평가, 사용자 지정 평가 수집, 안전 모니터링 기능에 대한 포괄적인 정보는 [평가 문서][5]를 참조하세요.
+온라인 평가를 통해 LLM agent나 애플리케이션이 품질 표준을 충족하도록 지원하십시오. Datadog에서 호스팅하고 관리하는 평가자, 사용자 지정 평가 수집, 안전 모니터링 기능에 대한 포괄적인 정보는 [평가 문서][5]를 참조하십시오.
 
 ### LLM 애플리케이션의 트레이스 및 스팬 쿼리 {#query-your-llm-applications-traces-and-spans}
 
@@ -92,4 +92,4 @@ Datadog의 [Agent Monitoring][4]을 사용하여 여러 도구나 추론 체인�
 [5]: /ko/llm_observability/investigate/evaluations/
 [6]: https://app.datadoghq.com/dash/integration/llm_operational_insights?fromUser=false&refresh_mode=sliding&from_ts=1758905575629&to_ts=1758909175629&live=true
 [7]: /ko/llm_observability/configure/prompt_management
-[8]: /ko/llm_observability/configure/prompt_experimentation
+[8]: /ko/llm_observability/improve/online_experiments/prompt_experimentation/

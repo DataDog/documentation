@@ -19,16 +19,18 @@ further_reading:
   text: 서버리스 애플리케이션에서 Custom Metrics 제출
 - link: https://www.datadoghq.com/blog/trace-aws-lambda-durable-functions/
   tag: 블로그
-  text: Datadog을 사용하여 AWS Lambda 내구성 함수를 추적합니다.
+  text: Datadog을 사용하여 AWS Lambda Durable Functions 추적하기
 title: Node.js 서버리스 애플리케이션 계측
 ---
 <div class="alert alert-info">Datadog Lambda Extension의 버전 67+는 콜드 스타트 시간을 크게 줄이도록 최적화되었습니다. <a href="/serverless/aws_lambda/configuration/?tab=datadogcli#using-datadog-lambda-extension-v67">자세히 읽기</a>.</div>
 
 ## 설정 {#setup}
 
+{{% svl-lambda-memory %}}
+
 {{< tabs >}}
 {{% tab "Datadog UI" %}}
-Node.js AWS Lambda 애플리케이션을 Datadog 내에서 직접 계측할 수 있습니다. [{{< ui >}}Serverless{{< /ui >}} > {{< ui >}}AWS Lambda{{< /ui >}}][2] 페이지로 이동하여 [{{< ui >}}Settings{{< /ui >}}][3]을(를) 선택합니다. {{< ui >}}Remote Instrumentation{{< /ui >}} 섹션에서 {{< ui >}}AWS Lambda{{< /ui >}} 탭을 선택합니다.
+Node.js AWS Lambda 애플리케이션을 Datadog 내에서 직접 계측할 수 있습니다. [{{< ui >}}Serverless{{< /ui >}} > {{< ui >}}AWS Lambda{{< /ui >}}][2] 페이지로 이동하여 [{{< ui >}}Settings{{< /ui >}}][3]를 선택합니다. {{< ui >}}Remote Instrumentation{{< /ui >}} 섹션에서 {{< ui >}}AWS Lambda{{< /ui >}} 탭을 선택합니다.
 
 자세한 내용은 [AWS Lambda에 대한 원격 계측][1]을 참조하세요.
 
@@ -46,7 +48,7 @@ Datadog CLI는 기존 Lambda 함수의 구성을 수정하여 새로운 배포 �
     npm install -g @datadog/datadog-ci @datadog/datadog-ci-plugin-lambda
     ```
 
-2. Datadog 서버리스 모니터링을 처음 사용하는 경우, Datadog CLI를 대화형 모드로 실행하여 첫 설치를 안내받으면 빨리 시작할 수 있고, 나머지 단계는 무시하면 됩니다. 생산 애플리케이션에 Datadog을 영구적으로 설치하려면 이 단계를 건너뛰고 나머지 단계를 따라 CI/CD 파이프라인에서 Datadog CLI 명령을 실행하세요 _배포 후_.
+2. Datadog Serverless Monitoring을 처음 사용하는 경우, Datadog CLI를 대화형 모드로 실행하여 첫 설치를 안내받으면 빨리 시작할 수 있고, 나머지 단계는 무시하면 됩니다. 프로덕션 애플리케이션에 Datadog을 영구적으로 설치하려면 이 단계를 건너뛰고 나머지 단계를 따라 일반 _배포 후_ CI/CD 파이프라인에서 Datadog CLI 명령을 실행합니다.
 
     ```sh
     datadog-ci lambda instrument -i
@@ -78,7 +80,7 @@ Datadog CLI는 기존 Lambda 함수의 구성을 수정하여 새로운 배포 �
     export DATADOG_API_KEY="<DATADOG_API_KEY>"
     ```
 
-6. Lambda 함수를 계측합니다.
+6. Lambda 함수 계측
 
     **참고**: 먼저 개발 또는 스테이징 환경에서 Lambda 함수를 계측하세요! 계측 결과가 만족스럽지 않으면, 동일한 인수로 `uninstrument`를 실행하여 변경 사항을 되돌리세요.
 
@@ -100,7 +102,7 @@ Datadog CLI는 기존 Lambda 함수의 구성을 수정하여 새로운 배포 �
 [1]: https://docs.aws.amazon.com/sdk-for-javascript/v2/developer-guide/setting-credentials-node.html
 [2]: https://docs.datadoghq.com/ko/serverless/serverless_integrations/cli
 {{% /tab %}}
-{{% tab "Serverless Framework" %}}
+{{% tab "Serverless 프레임워크" %}}
 
 <div class="alert alert-info">대신 JavaScript 파일에서 JSON 객체를 기본적으로 내보내기해 Serverless Framework 앱을 배포하는 경우 <a href="https://www.serverless.com/framework/docs/providers/aws/guide/intro"></a>(예: <code>serverless.ts</code> 파일 사용), <a href="./?tab=custom">사용자 정의 설치 지침</a>을 따르세요.</div>
 
@@ -114,7 +116,7 @@ Datadog Serverless Plugin을 설치하고 설정하려면 다음 절차를 따�
     serverless plugin install --name serverless-plugin-datadog
     ```
 
-2. 다음 `serverless.yml`를 업데이트하세요.
+2. `serverless.yml`을 업데이트합니다.
 
     ```yaml
     custom:
@@ -150,7 +152,7 @@ Datadog Serverless Plugin을 설치하고 설정하려면 다음 절차를 따�
 
     The macro is now deployed and ready to use.
 
-2. Lambda 함수를 계측합니다.
+2. Lambda 함수 계측
 
     SAM `template.yml`에서 `Transform` 섹션의 `AWS::Serverless` 변환 **뒤에** `DatadogServerless` 변환을 추가합니다.
 
@@ -183,7 +185,7 @@ Datadog Serverless Plugin을 설치하고 설정하려면 다음 절차를 따�
 {{< lambda-install-cdk language="node" layer="node" layerParamTypescript="nodeLayerVersion" layerParamPython="node_layer_version">}}
 {{% /tab %}}
 
-{{% tab "컨테이너 이미지" %}}
+{{% tab "Container Image" %}}
 
 1. Datadog Lambda 라이브러리를 설치합니다.
 
@@ -231,7 +233,7 @@ Datadog Serverless Plugin을 설치하고 설정하려면 다음 절차를 따�
 {{% /tab %}}
 {{% tab "Terraform" %}}
 
-[`lambda-datadog`][1] Terraform 모듈은 [`aws_lambda_function`][2] 리소스를 래핑하고 Datadog Serverless Monitoring을 위해 Lambda 함수를 자동으로 구성합니다.
+[`lambda-datadog`][1] Terraform 모듈은 [`aws_lambda_function`][2] 리소스를 래핑하고 다음과 같은 작업을 거쳐 Lambda 함수를 Datadog Serverless Monitoring에 대해 구성합니다.
 
 - Datadog Lambda 레이어 추가
 - Lambda 핸들러 리디렉션
@@ -240,7 +242,7 @@ Datadog Serverless Plugin을 설치하고 설정하려면 다음 절차를 따�
 ```tf
 module "lambda-datadog" {
   source  = "DataDog/lambda-datadog/aws"
-  version = "4.0.0"
+  version = "4.10.0"
 
   environment_variables = {
     "DD_API_KEY_SECRET_ARN" : "<DATADOG_API_KEY_SECRET_ARN>"
@@ -259,7 +261,7 @@ module "lambda-datadog" {
 
 1. `aws_lambda_function` 리소스를 `lambda-datadog` Terraform 모듈로 교체한 다음 모듈의 `source` 및 `version`를 지정합니다.
 
-2. `aws_lambda_function` 인수를 설정하세요.
+2. `aws_lambda_function` 인수를 설정합니다.
 
    `aws_lambda_function` 리소스에서 사용할 수 있는 모든 인수가 이 Terraform 모듈에서도 사용할 수 있습니다. `aws_lambda_function` 리소스에서 블록으로 정의된 인수는 중첩된 인수와 함께 변수로 재정의됩니다.
 
@@ -324,14 +326,14 @@ SST v3를 사용하여 Datadog을 구성하려면 다음 단계를 따르세요.
      - `<ENVIRONMENT>`를 Lambda 함수의 환경, 예를 들어 `prod` 또는 `staging`으로 교체합니다.
      - `<SERVICE_NAME>`을 Lambda 함수의 서비스 이름으로 교체합니다.
      - `<DATADOG_SITE>`로 교체하세요. {{< region-param key="dd_site" code="true" >}}. (이 페이지에서 올바른 [Datadog 사이트][1]가 선택되었는지 확인하세요)
-     - `<VERSION>`을 Lambda 함수의 버전 번호로 바꾸세요.
+     - `<VERSION>`을 Lambda 함수의 버전 번호로 교체합니다.
 
-  4. [함수 코드에 Datadog 래퍼를 적용하세요][2]
+  4. [함수 코드에 Datadog 래퍼를 적용합니다][2].
 
 [1]: /ko/getting_started/site/
 [2]: https://docs.datadoghq.com/ko/serverless/guide/handler_wrapper
 {{% /tab %}}
-{{% tab "Custom" %}}
+{{% tab "사용자 지정" %}}
 
 <div class="alert alert-info">서버리스 프레임워크 또는 AWS CDK와 같이 Datadog이 지원하는 서버리스 개발 도구를 사용하지 않는 경우, Datadog에서는 <a href="./?tab=datadogcli">Datadog CLI</a>를 사용하여 서버리스 애플리케이션을 계측할 것을 강력히 권장합니다.</div>
 
@@ -401,7 +403,7 @@ SST v3를 사용하여 Datadog을 구성하려면 다음 단계를 따르세요.
 
 {{% svl-tracing-env %}}
 
-<div class="alert alert-danger">Datadog Lambda 라이브러리를 <i> 레이어 및 </i> JavaScript 패키지로 설치하지 마세요. Datadog Lambda 라이브러리를 레이어로 설치한 경우, <code>datadog-lambda-js</code> 를 <code>package.json</code>에 포함하지 마세요. 또는 개발 종속성으로 설치하고 배포하기 전에 <code>npm install --production</code> 을 실행하세요.</div>
+<div class="alert alert-danger">Datadog Lambda 라이브러리를 <i> 레이어 및 </i> JavaScript 패키지로 설치하지 마세요. Datadog Lambda 라이브러리를 레이어로 설치한 경우, <code>datadog-lambda-js</code> 사용자의 <code>package.json</code>에 포함하지 마세요. 또는 개발 종속성으로 설치하고 배포하기 전에 <code>npm install --production</code> 을 실행하세요.</div>
 
 ## FIPS 규정 준수 {#fips-compliance}
 
@@ -411,20 +413,22 @@ SST v3를 사용하여 Datadog을 구성하려면 다음 단계를 따르세요.
 
 {{% svl-lambda-vpc %}}
 
-## 내구성 함수 {#durable-function}
+## Durable Function {#durable-function}
+
+{{< site-region region="gov,gov2" >}}<div class="alert alert-warning">이 기능은 다음에서는 사용할 수 없습니다 {{< region-param key="dd_site_name" >}}대신 사용합니다.</div>{{< /site-region >}}
 
 {{% svl-lambda-durable-function %}}
 
-## 다음 단계는 무엇입니까? {#whats-next}
+## 다음 단계 {#whats-next}
 
-- 환경 변수 `DD_TAGS`를 사용하여 텔레메트리에 사용자 정의 태그를 추가하세요.
+- 환경 변수 `DD_TAGS`를 사용하여 텔레메트리에 사용자 지정 태그를 추가하세요.
 - [페이로드 수집][12]을 구성하여 함수의 JSON 요청 및 응답 페이로드를 캡처하세요.
 - Datadog Lambda Extension을 사용하는 경우, Datadog Forwarder의 Lambda 로그를 해제하세요.
 - [AWS Lambda에 대한 Serverless Monitoring 구성][3]을 참조하여 추가 기능을 확인하세요.
 
-### 커스텀 비즈니스 로직을 모니터링하세요 {#monitor-custom-business-logic}
+### 사용자 지정 비즈니스 로직을 모니터링하세요 {#monitor-custom-business-logic}
 
-커스텀 비즈니스 로직을 모니터링하려면 아래 샘플 코드를 사용하여 사용자 정의 메트릭 또는 스팬을 제출하세요. 추가 옵션에 대해서는 [서버리스 애플리케이션을 위한 사용자 정의 메트릭 제출][4] 및 [사용자 정의 계측][5]에 대한 APM 가이드를 참조하세요.
+사용자 지정 비즈니스 로직을 모니터링하려면 아래 샘플 코드를 사용하여 사용자 지정 메트릭 또는 스팬을 제출하세요. 추가 옵션에 대해서는 [서버리스 애플리케이션을 위한 사용자 지정 메트릭 제출][4] 및 [사용자 지정 계측][5]에 대한 APM 가이드를 참조하세요.
 
 ```javascript
 const { sendDistributionMetric, sendDistributionMetricWithDate } = require('datadog-lambda-js');

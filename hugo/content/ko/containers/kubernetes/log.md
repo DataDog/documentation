@@ -3,9 +3,6 @@ aliases:
 - /ko/agent/kubernetes/log
 description: Datadog Agent를 사용하여 Kubernetes에서 실행되는 컨테이너화된 애플리케이션의 로그 수집 구성
 further_reading:
-- link: https://www.datadoghq.com/blog/eks-fargate-logs-datadog
-  tag: 블로그
-  text: Datadog을 사용하여 Fargate 기반 Amazon EKS의 로그 모니터링
 - link: /agent/kubernetes/apm/
   tag: 설명서
   text: 애플리케이션 트레이스 수집
@@ -16,7 +13,7 @@ further_reading:
   tag: 설명서
   text: 애플리케이션 메트릭 및 로그 자동 수집
 - link: /agent/guide/autodiscovery-management/
-  tag: 설명서
+  tag: 문서
   text: 데이터 수집을 컨테이너의 하위 집합으로만 제한
 - link: /agent/kubernetes/tag/
   tag: 설명서
@@ -24,6 +21,12 @@ further_reading:
 - link: /containers/troubleshooting/log-collection
   tag: 설명서
   text: 컨테이너 로그 수집 문제 해결
+- link: https://www.datadoghq.com/blog/eks-fargate-logs-datadog
+  tag: 블로그
+  text: Datadog을 사용하여 Fargate 기반 Amazon EKS의 로그 모니터링
+- link: https://www.datadoghq.com/blog/manage-kubernetes-observability-with-datadoginstrumentation/
+  tag: 블로그
+  text: DatadogInstrumentation으로 Kubernetes 관측 가능성을 관리하십시오
 - link: https://www.datadoghq.com/architecture/monitoring-container-apps-logs/
   tag: 아키텍처 센터
   text: 컨테이너 앱 모니터링 - 로그

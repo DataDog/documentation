@@ -48,7 +48,7 @@ Agentless 構成の配信とこのメトリクスは、独立したパスを使�
 
 ## ステップ 1: OTLP レシーバーを構成する {#step-1-configure-an-otlp-receiver}
 
-フラグ評価メトリクスは OpenTelemetry (OTLP) 経由で出力されます。Agent 対応のデプロイメントでは、デフォルトでオフになっている Datadog Agent OTLP レシーバーを有効にします。セットアップ手順については、[Datadog Agent による OTLP の取り込み][2]を参照してください。非 Agent サーバーレスデプロイメントの場合、Serverless Monitoring 設定でサポートされている OTLP またはカスタムメトリクスのパスを使用してください。
+フラグ評価メトリクスは OpenTelemetry (OTLP) 経由で出力されます。Agent 対応のデプロイメントでは、デフォルトでオフになっている Datadog Agent OTLP レシーバーを有効にします。セットアップ手順については、[Agent の OTLP エンドポイントの設定][2]を参照してください。非 Agent サーバーレスデプロイメントの場合、Serverless Monitoring 設定でサポートされている OTLP またはカスタムメトリクスのパスを使用してください。
 
 アプリケーションが使用するプロトコル (ポート 4317 での gRPC、またはポート 4318 での HTTP) のみを有効にする必要があります。
 

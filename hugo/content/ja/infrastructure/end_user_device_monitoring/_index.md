@@ -6,10 +6,6 @@ further_reading:
   text: Datadog を使用して、関連部署全体のエンドポイントの問題を検出し、解決します。
 title: End User Device Monitoring
 ---
-{{< callout url="https://www.datadoghq.com/product-preview/end-user-device-monitoring/" btn_hidden="false" >}}
-End User Device Monitoring はプレビュー版です。登録するには、<b>Request Access</b> (アクセスのリクエスト) をクリックしてください。
-{{< /callout >}}
-
 {{< img src="/infrastructure/end_user_device_monitoring/end_user_device_monitoring.png" alt="4 台の正常なデバイス、デバイスタイプとオペレーティングシステムのグラフ、およびシステムクラッシュのマークがある 1 台のノート PC を含むテーブルが表示されている [End User Devices] (エンドユーザーデバイス) ページ。" style="width:100%;" >}}
 
 End User Device Monitoring は、物理および仮想の従業員が使用するデスクトップやノート PC の健全性とパフォーマンスを IT チームが可視化できるようにします。これは、従業員に影響を与えるパフォーマンスや接続性の問題を特定するのに役立ち、従業員全体のデバイス、ネットワーク、アプリケーションの健全性を統合的に把握して、次のような質問に答えるのに役立ちます。
@@ -35,10 +31,13 @@ End User Device Monitoring は、Datadog Agent を使用して、従業員のデ
 | 機能                        | 説明                                                                                                                                                                                               |
 |-----------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **デバイスのパフォーマンス監視** | CPU、メモリ、ディスク、ネットワーク使用率などのシステム全体の健全性メトリクスを監視することで、パフォーマンスが低下しているデバイスを特定します。                                                                            |
+| **起動パフォーマンス** | デバイスが起動して使用可能になるまでの時間を測定し、起動が遅いデバイスを特定します。|
 | **バッテリーの健全性** | 最大容量、サイクル数、充電状態などのバッテリーメトリクスを使用して、ハードウェアのライフサイクルを計画します。                                                                             |
 | **プロセスの可視性**            | [Live Processes][1] を使用して、個々のプロセスによるリソース使用量を監視し、デバイスのパフォーマンスに影響を与えているアプリケーションを特定します。                                                                        |
 | **ログの収集**               | [ログ][7] を使用して、エンドユーザーのデバイスやアプリケーションからログを収集して調査し、クラッシュ、エラー、パフォーマンスの問題をトラブルシューティングします。                                                            |
+| **イベント** | アプリケーションのハングやクラッシュ、インストールの失敗、予期しない再起動など、デバイスから厳選されたイベントを確認し、発生した事象を再構成します。|
 | **Wi-Fi 監視**              | [WiFi/WLAN 統合][2] を使用して、信号品質、伝送速度、アクセスポイントの切り替えなどの Wi-Fi メトリクスを監視することで、接続の問題や過負荷のアクセスポイントを特定します。|
+| **アクセスポイントのネットワークコネクション** | デバイスと、そのデバイスが接続しているアクセスポイントとの間のネットワークコネクションを確認します。|
 | **Windows クラッシュ検出**       | [Windows クラッシュ検出統合][3] を使用して、Windows デバイス上の Blue Screen of Death (BSOD) イベントを検出します。この統合により、システムクラッシュが発生したタイミングを示す Datadog イベントが生成されます。                        |
 | **ネットワークトラフィック**         | 宛先ごとのトラフィック量と、レイテンシーおよびエラー率を確認します。                                                       |
 | **Network Pathのトレース**         | [Network Path][4] を使用して、エンドユーザーのデバイスから宛先までのネットワークトラフィックをトレースし、レイテンシーや接続の問題が発生している場所を特定します。                                                       |
@@ -46,6 +45,14 @@ End User Device Monitoring は、Datadog Agent を使用して、従業員のデ
 | **ID マッピング**         | デバイスをユーザーにマッピングして、パターン分析やコホート分析を行います。                                         | 
 
 ## 注目のワークフロー {#featured-workflows}
+
+### Command Center でデバイス群全体の問題を確認する {#review-fleet-issues-in-command-center}
+
+[Command Center][5] を開き、デバイス群全体で発生しているエンドポイントの問題を重大度順に確認します。各問題には、影響を受けるデバイス、[Bits Investigation][8] による根本原因の概要、推奨される次のステップが含まれています。各問題は [作業項目][9] でもあるため、担当者の割り当て、優先度の設定、解決までの追跡を行うことができます。このワークフローについては、「[Datadog を使用してデバイス群全体のエンドポイントの問題を検出・解決する][10]」を参照してください。
+
+### Network Device Monitoring でアクセスポイントを開く {#open-an-access-point-in-network-device-monitoring}
+
+デバイスから、接続先のアクセスポイントを [Network Device Monitoring][11] で開きます。そのデバイスのコネクションをアクセスポイントの健全性やアクセスポイント上のネットワークコネクションと比較し、接続の問題が特定のデバイスのみに影響しているのか、そのアクセスポイントに接続しているすべてのデバイスに影響しているのかを確認します。エンドユーザーデバイスは、[デバイスのトポロジ―マップ][12]上のネットワークデバイスの隣にも表示されます。
 
 ### ユーザーデバイスから SaaS アプリケーションへの Network Path のトレース{#trace-network-paths-from-user-devices-to-saas-applications}
 
@@ -66,10 +73,15 @@ Network Path のトレースを使用すると、次のことが可能になり�
 [5]: https://app.datadoghq.com/end-user-devices
 [6]: /ja/agent/fleet_automation/
 [7]: /ja/logs/
+[8]: /ja/bits_ai/bits_investigation/
+[9]: /ja/incident_response/work_management/view_and_manage/
+[10]: https://www.datadoghq.com/blog/auto-detected-endpoint-issues/
+[11]: /ja/network_monitoring/devices/
+[12]: /ja/network_monitoring/devices/topology/
 
 ## End User Device Monitoring を設定する {#set-up-end-user-device-monitoring}
 
-プレビュー版へのアクセスが承認されたら、対応プラットフォームとデバイス固有のインストール手順については、「[End User Device Monitoring を設定する](/infrastructure/end_user_device_monitoring/setup/)」を参照してください。
+対応プラットフォームおよびデバイス固有のインストール手順については、[End User Device Monitoring を設定する](/infrastructure/end_user_device_monitoring/setup/)の手順に従ってください。
 
 ## 参考資料 {#further-reading}
 

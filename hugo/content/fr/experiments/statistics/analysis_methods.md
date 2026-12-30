@@ -33,9 +33,10 @@ Datadog Experiments fournit plusieurs méthodes pour estimer le lift d'une expé
 | --- | --- | --- | --- |
 | [**Fréquentiste à échantillon fixe**](#fixed-sample-frequentist-analysis) | Choisissez une taille d'échantillon ou une durée avant de lancer l'expérience, attendez ce moment, puis prenez une décision. | Offre la plus grande puissance pour une taille d'échantillon fixe. | Nécessite un plan préalable et peut perdre ses garanties statistiques si vous arrêtez prématurément ou prolongez l'expérience en fonction des résultats observés. |
 | [**Fréquentiste séquentiel**](#sequential-frequentist-analysis) | Surveillez les résultats pendant l'exécution de l'expérience et prenez une décision lorsque vous êtes prêts. | Prend en charge une prise de décision flexible tout en contrôlant le taux de faux positifs. | A moins de puissance qu'une analyse à échantillon fixe, elle peut donc nécessiter plus d'échantillons pour détecter le même effet. |
+| [**Hybride séquentiel**](#sequential-hybrid-analysis) | Surveillez les résultats avec un test séquentiel pendant le déroulement de l'expérience, puis passez à un test à échantillon fixe lorsque l'expérience atteint sa durée cible. | Prend en charge l'arrêt anticipé pendant l'expérience et offre une puissance supérieure à l'analyse séquentielle à la fin. | Nécessite une durée cible avant le lancement et produit des intervalles plus larges que chaque méthode prise individuellement. |
 | [**Bayésien ;**](#bayesian-analysis) | Combinez les données d'expérience avec une croyance préalable sur les lifts plausibles, puis prenez des décisions à partir de la distribution a posteriori. | Prend en charge des décisions nuancées, en particulier lorsque les tailles d'échantillon sont petites. | Nécessite une confiance dans la croyance préalable et un alignement sur la manière d'interpréter les probabilités. |
 
-L'analyse fréquentiste séquentielle est la méthode par défaut car elle vous permet de surveiller les résultats et de prendre des décisions de déploiement ou d'annulation sans augmenter le taux de faux positifs. L'analyse à échantillon fixe peut être plus puissante lorsque tout se déroule comme prévu, mais elle nécessite un processus de décision plus strict. L'analyse bayésienne prend en charge des workflows décisionnels plus spécialisés.
+L'analyse fréquentiste séquentielle est la méthode par défaut car elle vous permet de surveiller les résultats et de prendre des décisions de déploiement ou d'annulation sans augmenter le taux de faux positifs. L'analyse à échantillon fixe peut être plus puissante lorsque tout se déroule comme prévu, mais elle nécessite un processus de décision plus strict. L'analyse hybride séquentielle combine l'analyse séquentielle et l'analyse à échantillon fixe, au prix d'une planification préalable de la durée de l'expérience. L'analyse bayésienne prend en charge des workflows décisionnels plus spécialisés.
 
 Configurez la méthode d'analyse dans le [plan d'analyse statistique][1] de l'expérience.
 
@@ -62,6 +63,27 @@ Utilisez l'analyse séquentielle lorsque la flexibilité compte plus que la maxi
 - Continuer à collecter des données sans invalider l'analyse.
 - Éviter de redémarrer l'expérience lorsque les hypothèses initiales sur la taille de l'échantillon étaient erronées.
 
+## Analyse hybride séquentielle {#sequential-hybrid-analysis}
+
+L'analyse hybride séquentielle combine l'analyse séquentielle et l'analyse à échantillon fixe. Pendant le déroulement de l'expérience, Datadog utilise un test séquentiel afin que vous puissiez surveiller les résultats en continu. Lorsque l'expérience atteint sa durée cible, Datadog passe à un test à échantillon fixe, qui fournit des intervalles plus serrés que le test séquentiel pour la décision finale. Avant de lancer l'expérience, définissez une durée cible dans le [plan d'analyse statistique][1] de l'expérience.
+
+Pour contrôler le taux de faux positifs, l'analyse hybride séquentielle divise le seuil de signification (α) équitablement entre les deux tests. Chaque test s'exécute à α/2, les intervalles sont donc environ 10 % à 15 % plus larges qu'avec une analyse séquentielle ou à échantillon fixe seule.
+
+Vous devez définir une durée cible avant de lancer l'expérience.
+
+Utilisez l'analyse hybride séquentielle lorsque vous souhaitez bénéficier de la flexibilité nécessaire pour réagir à des résultats probants pendant l'expérience et d'une puissance supérieure à celle de l'analyse séquentielle à la fin.
+
+### Arrêter de manière anticipée uniquement en cas de dégradation {#stop-early-for-degradations-only}
+
+Une façon d'utiliser l'analyse hybride séquentielle consiste à arrêter de manière anticipée uniquement lorsqu'une variante dégrade les métriques, et à attendre la durée cible pour déclarer une variante gagnante. Cette approche traite l'analyse comme deux tests unilatéraux, un pour chaque direction de changement (dégradation et amélioration) :
+
+- **Dégradations** : un test séquentiel s'exécute en continu sur le suivi des dégradations. Si une variante nuit considérablement aux métriques, vous pouvez revenir sur son déploiement sans attendre la fin de l'expérience. Les dégradations dues à de mauvaises expériences utilisateur ont souvent des tailles d'effet importantes, qui compensent la plus faible puissance du test séquentiel. Les estimations précises du gain ont également tendance à moins compter pour les variantes dont vous annulez le déploiement.
+- **Améliorations** : un test à échantillon fixe s'exécute sur le suivi des améliorations lorsque l'expérience atteint sa durée cible. La détection des améliorations bénéficie de la puissance supplémentaire et des estimations de gain plus fiables du test à échantillon fixe.
+
+Chaque test s'exécute à α/2, et chaque test répartit ce niveau uniformément entre les deux suivis, de sorte que chaque test unilatéral s'exécute à α/4. Par exemple, un niveau de confiance de 95 % (α = 0,05) donne à chaque test unilatéral un seuil de signification de 0,0125.
+
+<div class="alert alert-info">Si vous utilisez l'analyse hybride séquentielle comme deux tests unilatéraux, envisagez de régler le niveau de confiance à 90 % (α = 0,1). Ce paramètre donne à chaque suivi un seuil de signification de 0,025, ce qui correspond au seuil de signification par suivi d'un test bilatéral conventionnel à un niveau de confiance de 95 %.</div>
+
 ## Analyse bayésienne {#bayesian-analysis}
 
 L'analyse bayésienne utilise les données de l'expérience pour mettre à jour une croyance a priori sur les valeurs de lift plausibles. Le résultat est une distribution a posteriori qui décrit quelles valeurs de lift sont les plus compatibles avec l'a priori et les données observées.
@@ -75,6 +97,8 @@ Utilisez l'analyse bayésienne lorsque :
 - Les parties prenantes préfèrent penser en termes de probabilités de succès plutôt qu'en termes de valeurs p fréquentistes.
 
 L'a priori compte le plus lorsque les tailles d'échantillon sont petites. Avec suffisamment de données, la distribution a posteriori est principalement déterminée par le comportement observé de l'expérience, mais des a priori fondés empiriquement sont souvent assez forts pour affecter les résultats même avec de grandes tailles d'échantillon. Une loi a priori mal spécifiée peut influencer l'estimation du lift et l'intervalle suffisamment pour modifier la décision.
+
+Les résultats bayésiens incluent également le regret attendu minimum et la valeur attendue de l'information de l'échantillon (EVSI). Ces statistiques vous aident à décider s'il faut arrêter l'expérience ou collecter davantage de données. Pour plus d'informations, consultez [Regret attendu et EVSI][6].
 
 ### Choisir une loi a priori {#choosing-a-prior}
 
@@ -108,3 +132,4 @@ Niveau de confiance
 [3]: /fr/experiments/statistics/multiple_testing_correction
 [4]: /fr/experiments/statistics/cuped
 [5]: https://doi.org/10.1086/710607
+[6]: /fr/experiments/statistics/expected_regret_and_evsi

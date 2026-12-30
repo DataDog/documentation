@@ -154,7 +154,7 @@ API テストの最大実行時間 (ミリ秒単位)。デフォルトは 1 分 
 
 ### ネットワークセキュリティ構成 {#network-security-configuration}
 
-プライベートロケーションは、構成でエグレスが制限されていない限り、そのホストがリーチ可能なあらゆるネットワークアドレスにリーチできます。デフォルトでは、ワーカーは予約済みおよびプライベート IP アドレス範囲をブロックします (`enableDefaultBlockedIpRanges` は `true`)。このデフォルト設定はワーカーバージョン 1.77.0 以降に適用されます。それ以前のバージョンではデフォルトで `false` になります。以下のオプションでエグレスを制限します。
+プライベートロケーションは、構成でエグレスが制限されていない限り、そのホストがリーチ可能なあらゆるネットワークアドレスにリーチできます。デフォルトでは、ワーカーは予約済みおよびプライベート IP アドレス範囲をブロックします (`enableDefaultBlockedIpRanges` は `true`)。このデフォルト設定は worker バージョン 1.76.0 以降に適用され、それ以前のバージョンでは `false` がデフォルトです。以下のオプションでエグレスを制限します。
 
 `allowedIPRanges`、`blockedIPRanges`、`enableDefaultBlockedIpRanges`、`allowedDomainNames`、`blockedDomainNames`
 
@@ -280,7 +280,7 @@ API テストで発生したエラーを再試行する
 
 `--enableDefaultBlockedIpRanges`
 : **タイプ**: ブール値 <br>
-**デフォルト**: `true` (ワーカーバージョン 1.77.0 以降。それ以前のバージョンでは `false`)<br>
+**デフォルト**: `true`（worker バージョン 1.76.0 以降。それ以前のバージョンでは `false`）<br>
 `--allowedIPRanges` または `--allowedDomainNames` パラメーターで明示的に設定されたものを除き、予約済み IP 範囲 (IANA [IPv4][4] および [IPv6][5] Special-Purpose Address Registries) を使用するエンドポイントに対してユーザーが Synthetic テストを作成できないようにします。[プライベートロケーションネットワークのセキュリティ強化][6]を参照してください。
 
 `--allowedDomainNames`

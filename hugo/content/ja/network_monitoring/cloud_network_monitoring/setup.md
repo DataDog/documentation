@@ -11,7 +11,7 @@ further_reading:
   tag: ブログ
   text: コンテナとサービスメッシュネットワークを備えた Datadog CNM
 - link: /network_monitoring/devices
-  tag: よくあるご質問
+  tag: ドキュメント
   text: Network Device Monitoring
 - link: https://www.datadoghq.com/blog/monitor-consul-with-datadog-npm/
   tag: ブログ
@@ -47,7 +47,7 @@ Cloud Network Monitoring には、[Datadog Agent v6.14 以降][1] が必要で�
 - SUSE 15 以降
 - Amazon AMI 2016.03 以降
 - Amazon Linux 2
-- CentOS/RHEL 7.6 以降
+- CentOS/Red Hat Enterprise Linux (RHEL) 7.6+
 
 **注:** [CentOS/RHEL 7.6 以降][3] の要件は、カーネル 4.4.0 以降では適用外です。[DNS 解決][4] 機能は CentOS/RHEL 7.6 ではサポート対象外です。
 
@@ -151,7 +151,7 @@ Datadog Agent を使用して Cloud Network Monitoring を有効化するには�
 
 SELinux が有効化されたシステムでは、システムプローブのバイナリで eBPF 機能を使用するための特殊なアクセス許可が必要です。
 
-CentOS ベースのシステム向けの Datadog Agent RPM パッケージには、システムプローブバイナリに必要なアクセス許可を付与する [SELinux ポリシー][3] がバンドルされています。
+CentOS/RHEL 7 では、Datadog Agent RPM パッケージに [SELinux ポリシー][3] がバンドルされており、system-probe バイナリにこれらの権限を付与するために読み込まれます。RHEL 8 以降では、デフォルトの SELinux ポリシーによって Agent と system-probe が `unconfined_service_t` ドメインで実行されるため、バンドルされたポリシーは不要です。
 
 SELinux を有効にしたその他のシステムで Cloud Network Monitoring を使用する場合は、次の手順に従ってください。
 
@@ -183,6 +183,22 @@ SELinux を有効にしたその他のシステムで Cloud Network Monitoring �
 **注**: これらの手順を実行するには、システムにいくつかの SELinux ユーティリティがインストールされている必要があります (`checkmodule`、`semodule`、`semodule_package`、`semanage` および `restorecon`)。これらはほとんどの標準ディストリビューション (Ubuntu、Debian、RHEL、CentOS、SUSE) で利用可能です。詳細なインストール方法については、ディストリビューションを確認してください。
 
 お使いのディストリビューション内にこれらのユーティリティが存在しない場合は、現在のディストリビューションで利用可能なユーティリティを使って同じ手順を実行してください。
+
+#### RHEL 7 からのインプレースアップグレード後の SELinux クリーンアップ {#selinux-cleanup-after-in-place-upgrades-from-rhel-7}
+
+インプレースアップグレードとは、新規インストールを行わずにオペレーティングシステムを RHEL 7 から RHEL 8 以降に更新することです（例: Leapp を使用）。このアップグレード後、RHEL 7 の `system_probe_t` ファイルコンテキストが Agent バイナリに残る場合があります。これらのコンテキストにより、systemd が Agent と system-probe を `unconfined_service_t` ドメインで実行できなくなります。SELinux が強制モードの場合、Agent と system-probe に必要なアクションが拒否されます。
+
+拒否を修正するには、`system_probe_t` ファイルコンテキストとポリシーモジュールを削除し、デフォルトのラベルを復元してから、Agent を再起動します:
+
+```shell
+sudo semanage fcontext -d -t system_probe_t /opt/datadog-agent/embedded/bin/system-probe
+sudo semanage fcontext -d -t system_probe_t /opt/datadog-agent/bin/agent/agent
+sudo restorecon -v /opt/datadog-agent/embedded/bin/system-probe /opt/datadog-agent/bin/agent/agent
+sudo semodule -r system_probe_policy
+sudo systemctl restart datadog-agent
+```
+
+再起動後、systemd は Agent と system-probe を `unconfined_service_t` ドメインで実行します。
 
 
 [1]: /ja/infrastructure/process/?tab=linuxwindows#installation
@@ -257,7 +273,7 @@ Kubernetes で Helm を使用して Cloud Network Monitoring を有効にする�
 
 環境によって、以下の追加手順のいずれかが必要になる場合があります。
 
-{{< collapse-content title="Google GKE Autopilot" level="h4" >}}
+{{< collapse-content title="Google GKE Autopilot" level="h3" >}}
 
 クラスターで Google の GKE Autopilot が動作している場合は、values ファイルに以下を追加してください。
 
@@ -269,7 +285,7 @@ providers:
 
 {{< /collapse-content >}}
 
-{{< collapse-content title="Google Container-Optimized OS (COS)" level="h4" >}}
+{{< collapse-content title="Google Container-Optimized OS (COS)" level="h3" >}}
 
 クラスターで Google Container-Optimized OS (COS) が動作している場合は、values ファイルに以下を追加してください。
 
@@ -282,7 +298,7 @@ providers:
 
 {{< /collapse-content >}}
 
-{{< collapse-content title="Bottlerocket Linux" level="h4" >}}
+{{< collapse-content title="Bottlerocket Linux" level="h3" >}}
 
 クラスターがノードに Bottlerocket Linux ディストリビューションを使用している場合は、values ファイルに以下を追加してください。
 
@@ -517,7 +533,7 @@ docker run --cgroupns host \
 registry.datadoghq.com/agent:latest
 ```
 
-`<DATADOG_API_KEY>` をユーザーの [Datadog API キー][1] に置き換えます。
+`<DATADOG_API_KEY>` を [Datadog API キー][1]に置き換えます。
 
 `docker-compose` を使用している場合は、下記を Datadog Agent サービスに追加します。
 
@@ -603,7 +619,7 @@ ECS Fargate で Cloud Network Monitoring を有効化するには、次の手順
 {{% /tab %}}
 {{< /tabs >}}
 
-{{< site-region region="us,us3,us5,eu" >}}
+{{< site-region region="us,us3,us5,eu,uk1" >}}
 ### エンハンスドレゾリューション {#enhanced-resolution}
 
 オプションで、クラウドインテグレーションのリソース収集を有効にして、Cloud Network Monitoring でクラウド管理型エンティティを検出できるようにします。
@@ -620,7 +636,7 @@ ECS Fargate で Cloud Network Monitoring を有効化するには、次の手順
 
 ### Failed Connections {#failed-connections}
 
-Failed Connections を使用すると、[リセット、拒否、タイムアウト][14] を含む TCP 障害の収集と報告が可能になります。この機能は、Agent バージョン `7.59+` ではデフォルトで有効になっており、**カスタマイズ**メニューの [CNM Analytics][15] ページで**障害**のトグルをオンにするとアクセスできます。
+Failed Connections を使用すると、[リセット、拒否、タイムアウト][14] を含む TCP 障害の収集と報告が可能になります。この機能は、Agent バージョン `7.59+` ではデフォルトで有効になっており、{{< ui >}}Customize{{< /ui >}} メニューの [CNM Analytics][15] ページで {{< ui >}}Failures{{< /ui >}} のトグルをオンにするとアクセスできます。
 
 **注**: インフラストラクチャー内の一部の Agent が `7.59` 以前のバージョンを実行している場合、障害が少なく報告される可能性があります。CNM では、_すべて_のホストで同じ Agent バージョンを維持することを推奨します。
 

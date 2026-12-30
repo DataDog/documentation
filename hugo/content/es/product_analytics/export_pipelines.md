@@ -5,7 +5,7 @@ further_reading:
 - link: /product_analytics/
   tag: Documentación
   text: Obtenga más información sobre Product Analytics
-- link: /real_user_monitoring/rum_without_limits/
+- link: /real_user_monitoring/retain_and_recover_valuable_sessions/
   tag: Documentación
   text: Obtenga más información sobre RUM without Limits
 - link: /real_user_monitoring/
@@ -14,10 +14,6 @@ further_reading:
 private: true
 title: Export Pipelines
 ---
-{{< callout url="https://www.datadoghq.com/product-preview/export-pipelines/" btn_hidden="false" header="¡Únase a la vista previa!">}}
-Export Pipelines está en versión preliminar.
-{{< /callout >}}
-
 ## Descripción general {#overview}
 
 Export Pipelines transmite sus eventos ingeridos de Real User Monitoring (RUM) y Product Analytics a un bucket de almacenamiento en la nube de su propiedad (Amazon S3, Azure Blob Storage o Google Cloud Storage) en formato JSON o Parquet.
@@ -48,7 +44,10 @@ Cada canalización se exporta de forma continua e independiente de las demás.
 
 - Product Analytics está habilitado en la aplicación (o RUM, o ambos).
 - La integración de Datadog para su proveedor de nube está configurada: [Amazon Web Services][6], [Azure][7] o [Google Cloud][8].
-- Su usuario de Datadog tiene el permiso `rum_write_archives`. Consulte [Role Based Access Control][1].
+- Su usuario de Datadog tiene el permiso de lectura para la integración en la nube correspondiente a su destino. Consulte [Role Based Access Control][1]. Los permisos de lectura para cada integración son:
+    - Amazon S3: `aws_configuration_read`
+    - Azure Blob Storage: `azure_configuration_read`
+    - Google Cloud Storage: `gcp_configuration_read`
 
 ## Configure un Export Pipeline {#set-up-an-export-pipeline}
 

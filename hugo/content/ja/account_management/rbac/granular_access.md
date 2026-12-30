@@ -43,6 +43,7 @@ title: きめ細かなアクセス制御
 | [Security suppressions][7]                       | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Service Level Objectives][8]                    | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Sheets][21]                                     | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [Status Pages][28]                               | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Synthetic テスト][9]                             | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Workflows][17]                                  | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 
@@ -78,3 +79,4 @@ title: きめ細かなアクセス制御
 [25]: /ja/getting_started/feature_flags/
 [26]: /ja/security/cloud_siem/detect_and_monitor/dynamic_severity/#restrict-edit-permissions
 [27]: /ja/experiments/
+[28]: /ja/incident_response/status_pages/#granular-access-control

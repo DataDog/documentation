@@ -10,6 +10,9 @@ further_reading:
 - link: /security/detection_rules/
   tag: ドキュメント
   text: 検出ルール
+- link: https://www.datadoghq.com/blog/detect-when-your-ai-agent-copies-a-self-replicating-prompt-injection/
+  tag: ブログ
+  text: AI エージェントが自己複製型のプロンプトインジェクションをコピーしたときに検知する
 title: AI Guard シグナルのトリアージと調査
 ---
 {{< site-region region="gov,gov2" >}}<div class="alert alert-danger">AI Guard は {{< region-param key="dd_site_name" >}} サイトでは利用できません。</div>

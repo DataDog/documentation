@@ -6,16 +6,10 @@ description: UI 구성 요소와 백엔드 작업을 연결하는 쿼리를 사�
 disable_toc: false
 further_reading:
 - link: /actions/app_builder/build/
-  tag: 문서
+  tag: 설명서
   text: 앱 빌드하기
 title: 쿼리
 ---
-{{< site-region region="gov" >}}
-<div class="alert alert-info">
-App Builder는 정부 기관용 Datadog 사이트 US1-FED에서 미리 보기로 제공되고 있습니다.
-</div>
-{{< /site-region >}}
-
 쿼리는 Datadog API 또는 지원되는 통합의 데이터로 앱을 채우는 작업입니다. 쿼리는 다른 쿼리나 UI 구성 요소에서 입력을 받아 다른 쿼리 또는 UI 구성 요소에서 사용할 출력을 반환합니다.
 
 Datadog 앱 내의 [Action Catalog][10]는 App Builder를 사용하여 인프라 및 통합에 대해 쿼리로 수행할 수 있는 작업을 제공합니다. 클라우드 공급자, SaaS 도구 및 Datadog 계정에서 작업을 수행하는 액션을 연결하여 엔드투엔드 프로세스를 오케스트레이션하고 자동화할 수 있습니다.
@@ -185,7 +179,7 @@ App Builder를 워크플로에 연결하려면 다음 단계를 따르세요.
 1. 앱에서 Data({{< ui >}}{&nbsp;}{{< /ui >}}) 아이콘을 클릭하고 플러스({{< ui >}}\+{{< /ui >}})를 클릭한 다음 {{< ui >}}Query{{< /ui >}}를 선택합니다.
 1. 'Trigger Workflow'를 검색하고 {{< ui >}}Trigger Workflow{{< /ui >}} Datadog Workflow Automation 항목을 선택합니다.
 1. {{< ui >}}Run Settings{{< /ui >}}를 Manual로 설정하고 쿼리 이름을 `triggerWorkflow0`으로 지정합니다.
-1. {{< ui >}}Inputs{{< /ui >}} 아래의 {{< ui >}}App Workflow{{< /ui >}}에서 {{< ui >}}My AB Workflow{{< /ui >}}를 선택합니다.
+1. {{< ui >}}Inputs{{< /ui >}} 아래에서 {{< ui >}}App Workflow{{< /ui >}}에 대해 {{< ui >}}My AB Workflow{{< /ui >}}을 선택합니다.
 1. {{< ui >}}Run{{< /ui >}}을 클릭하여 워크플로를 실행한 다음 Slack 채널로 이동하여 설문 질문에 답합니다. 이렇게 하면 App Builder에 표시할 예시 데이터가 제공됩니다.
 1. 텍스트 구성 요소를 추가합니다. {{< ui >}}Content{{< /ui >}} 아래에 표현식 `${triggerWorkflow0?.outputs?.workflowOutputs?.output}`을 입력합니다.
 1. 버튼 구성 요소를 추가합니다. 다음 값을 사용하세요.

@@ -122,12 +122,15 @@ CCM は、調査アシスタントの [Watchdog Explains][2] を自動的に使�
 リアルタイム異常通知を設定するには、以下を実行します。
 
 1. [{{< ui >}}Anomalies{{< /ui >}} タブ][1]で、{{< ui >}}Configure{{< /ui >}} > {{< ui >}}Real-time notifications{{< /ui >}} をクリックします。
+
+   {{< img src="cloud_cost/anomalies/real-time-notifications-form.png" alt="AIプロバイダーが選択され、メール、Slack、またはMicrosoft Teamsで通知するオプションがあるリアルタイム通知フォームです。" style="width:80;" >}}
+
 1. {{< ui >}}AI providers{{< /ui >}} を選択して {{< ui >}}Alert on real-time AI cost anomalies{{< /ui >}} をオンにするか、{{< ui >}}Cloud/SaaS providers{{< /ui >}} を選択して {{< ui >}}Alert on real-time cloud cost anomalies{{< /ui >}} をオンにします。{{< ui >}}Cloud/SaaS providers{{< /ui >}} オプションは、AWS、Azure、および Google Cloud を対象としています。
 1. {{< ui >}}Specify cost scope & alert conditions{{< /ui >}} で、必要に応じてアラートを最大 2 つのタグでグループ化し、コストをフィルタリングします。
 1. 最小コスト影響を設定します。Datadog は、今後 24 時間の異常コストが次のうち高い方を超えると予測される場合にのみ通知を送信します。
    - 組織の通貨での金額: 0 より大きい整数 (デフォルト: 500)
    - ベースラインコストの割合: 0-100% (デフォルト: 5%)
-1. {{< ui >}}Choose who to notify{{< /ui >}} で、メールアドレスまたは Slack チャンネルを追加します。
+1. {{< ui >}}Choose who to notify{{< /ui >}}の下に、メールアドレス、Slackチャンネル、またはMicrosoft Teamsチャンネルを追加してください。
 1. {{< ui >}}Save configuration{{< /ui >}} をクリックします。変更は、保存後に検出される異常に適用されます。
 
 リアルタイム異常は、通知としてのみ送信されます。それらは {{< ui >}}Anomalies{{< /ui >}} タブには表示されず、確定した請求データから検出された異常には影響しません。
@@ -150,7 +153,7 @@ CCM は、調査アシスタントの [Watchdog Explains][2] を自動的に使�
 
 ご不明な点は、[Datadog サポート][4]までお問い合わせください。
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

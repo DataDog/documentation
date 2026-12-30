@@ -4,10 +4,10 @@ aliases:
 - /ko/incident_response/incident_management/integrations/servicenow/
 further_reading:
 - link: integrations/servicenow/
-  tag: 설명서
+  tag: 문서
   text: ServiceNow 통합 설치
 - link: /integrations/guide/servicenow-itom-itsm-setup
-  tag: 설명서
+  tag: 문서
   text: ServiceNow ITOM 및 ITSM 설정
 - link: https://app.datadoghq.com/integrations/servicenow
   tag: 앱
@@ -28,7 +28,7 @@ ServiceNow를 Datadog Incident Management와 통합하면 다음과 같은 이�
 ServiceNow와의 자동 인시던트 생성 및 양방향 동기화를 사용하려면 다음 단계를 따르세요.
 
 1. ServiceNow 통합 타일을 통해 [ServiceNow 통합][1]을 설치하고, Datadog에서 ServiceNow 인스턴스에 연결하도록 [ServiceNow 타일을 구성했는지][2] 확인합니다.
-2. ServiceNow 스토어에서 [Datadog용 ITOM/ITSM 통합][3]을 설치하거나(권장), 최신 업데이트 세트([Datadog-Snow_Update_Set_v2.8.0.xml][4])를 다운로드하여 ServiceNow 인스턴스에 수동으로 업로드합니다.
+2. ServiceNow 스토어에서 [ITOM/ITSM Integration for Datadog][3] (권장)을 설치하거나, 최신 Update Set ([Datadog-Snow_Update_Set_v2.9.3.xml][4])을 다운로드하여 ServiceNow 인스턴스에 수동으로 업로드하십시오.
 3. 안전한 인증을 위해 Datadog에서 [서비스 계정 애플리케이션 키][5]를 생성합니다. **참고**: Datadog은 개인 키 대신 서비스 계정 키를 생성할 것을 권장합니다. 개인 키를 사용하면 사용자 계정이 비활성화되거나 권한이 변경될 경우 ServiceNow 동기화가 중단될 위험이 있습니다.
 
 ## 설정 {#setup}
@@ -108,7 +108,7 @@ ServiceNow에서는 Incident Management와 상태, 영향도 및 긴급도를 �
 [1]: https://app.datadoghq.com/integrations/servicenow
 [2]: /ko/integrations/servicenow/#configure-the-servicenow-tile-in-datadog
 [3]: https://store.servicenow.com/store/app/e0e963a21b246a50a85b16db234bcb67
-[4]: /ko/resources/xml/Datadog-Snow_Update_Set_v2.8.0.xml
+[4]: /ko/resources/xml/Datadog-Snow_Update_Set_v2.9.3.xml
 [5]: /ko/account_management/org_settings/service_accounts/#create-or-revoke-application-keys
 [6]: https://app.datadoghq.com/incidents/settings#Integrations
 [7]: /ko/integrations/guide/servicenow-itom-itsm-setup/#tranform-maps

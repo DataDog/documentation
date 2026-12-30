@@ -2,17 +2,13 @@
 description: 코드 재배포 없이 Catalog 서비스 정의의 팀 및 시스템 태그로 텔레메트리를 자동으로 보강할 수 있습니다.
 further_reading:
 - link: /tracing/services/service_remapping_rules
-  tag: 문서
+  tag: 설명서
   text: 서비스 리매핑 규칙
 - link: /internal_developer_portal/catalog/
-  tag: 문서
+  tag: 설명서
   text: Catalog
 title: 태그 보강
 ---
-{{< callout url="https://www.datadoghq.com/product-preview/tag-enrichment/" >}}
-태그 보강은 미리 보기로 제공되고 있습니다. 액세스 권한을 요청하려면 이 양식을 작성하세요.
-{{< /callout >}}
-
 ## 개요 {#overview}
 
 태그 보강 규칙을 사용하여 코드 변경이나 재배포 없이 텔레메트리에 태그를 추가할 수 있습니다. Catalog에서 이미 정의한 서비스 메타데이터의 값, 다른 태그의 값 또는 고정 값을 사용할 수 있습니다.
