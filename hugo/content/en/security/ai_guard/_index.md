@@ -93,6 +93,7 @@ AI Guard supports the full life cycle of securing AI agents, from finding unprot
 1. Explore AI security to find additional unprotected agents and onboard them.
 1. [Manage AI Guard policies][4] as needed, optionally previewing evaluations before applying changes.
 1. [Moderate harmful content][20] in prompts and model responses.
+1. [Define custom categories][21] to detect and block content specific to your organization.
 1. [Redact sensitive data][6] that AI Guard detects in prompts and responses.
 1. [Control evaluations in code][16] with middleware, such as skipping trusted traffic or tagging evaluations with application context.
 1. [Triage signals][7] that detection rules create from AI Guard evaluation outcomes.
@@ -226,3 +227,4 @@ External model providers that AI Guard uses for evaluation operate under zero da
 [18]: /security/ai_guard/policies/#tools-policies
 [19]: /security/ai_guard/policies/#custom-rules
 [20]: /security/ai_guard/content_moderation/
+[21]: /security/ai_guard/custom_categories/

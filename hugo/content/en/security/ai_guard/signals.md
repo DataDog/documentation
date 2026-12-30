@@ -269,6 +269,16 @@ To create AI Guard detection rules:
          <td>Filter by content moderation categories that caused a block</td>
          <td><a href="/security/ai_guard/content_moderation/#content-moderation-categories">Content moderation category tags</a> configured to block in the policy</td>
        </tr>
+       <tr>
+         <td><code>@ai_guard.custom_content.categories</code></td>
+         <td>Filter by custom categories detected in the evaluated messages</td>
+         <td><a href="/security/ai_guard/custom_categories/">Custom category slugs</a> you defined, such as <code>gambling</code></td>
+       </tr>
+       <tr>
+         <td><code>@ai_guard.custom_content.blocked_categories</code></td>
+         <td>Filter by custom categories that caused a block</td>
+         <td>Custom category slugs set to block in the policy</td>
+       </tr>
      </tbody>
    </table>
 1. Under {{< ui >}}Define Rule Conditions{{< /ui >}}:
@@ -311,6 +321,7 @@ When you click on a span in the explorer, you can see:
 - Whether AI Guard blocked the request
 - If AI Guard assessed the call as unsafe, which attack categories it included
 - Whether the request triggered any [content moderation categories][23], and which categories caused a block
+- Whether the request triggered any [custom categories][24], and which categories caused a block
 - Whether the request included sensitive data, and if so, what type of sensitive data
 - Additional tags, which you can use to filter spans in the explorer
 
@@ -361,3 +372,4 @@ Follow the instructions to create a [metric monitor][12].
 [21]: /account_management/rbac/data_access/#unrestricted-user-groups
 [22]: /account_management/audit_trail/
 [23]: /security/ai_guard/content_moderation/#content-moderation-categories
+[24]: /security/ai_guard/custom_categories/
