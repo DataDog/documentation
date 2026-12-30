@@ -178,14 +178,14 @@ Lambda instrumentation needs no Secrets Manager, Systems Manager, or IAM write p
 
 #### Functions encrypted with a customer-managed key
 
-By default, Lambda encrypts environment variables with an AWS-managed key, and Datadog needs no extra permission. If you encrypt a function's environment variables with your own AWS KMS key, Datadog also needs `kms:Decrypt` on that key to read them before it updates the function. The CloudFormation stack doesn't grant this permission.
+By default, Lambda encrypts environment variables with an AWS-managed key, and Datadog needs no extra permission. If you encrypt a function's environment variables with your own AWS KMS key, Datadog also needs `kms:Decrypt` and `kms:Encrypt` on that key: it reads the variables before it updates the function, and Lambda encrypts them again when they change. The CloudFormation stack doesn't grant these permissions.
 
-Add a statement like the following to a policy attached to your AWS integration role. List only the keys that encrypt functions your rule covers. The `kms:ViaService` condition limits the permission to requests made through Lambda:
+Add a statement like the following to a policy attached to your AWS integration role. List only the keys that encrypt functions your rule covers. The `kms:ViaService` condition limits the permissions to requests made through Lambda:
 
 ```json
 {
   "Effect": "Allow",
-  "Action": "kms:Decrypt",
+  "Action": ["kms:Decrypt", "kms:Encrypt"],
   "Resource": "arn:aws:kms:<REGION>:<ACCOUNT_ID>:key/<KEY_ID>",
   "Condition": {
     "StringEquals": {
@@ -389,9 +389,9 @@ Java and .NET instrumentation sets `AWS_LAMBDA_EXEC_WRAPPER`. When a function al
 
 New Lambda rules exclude these functions by default, so they appear as excluded rather than ineligible. To cover them, clear **Exclude low-memory functions** on the rule. See [Functions with low memory](#functions-with-low-memory) before you do.
 
-### Some Lambda environment variables can't be decrypted
+### Some Lambda environment variables can't be decrypted or encrypted
 
-The function's environment variables are encrypted with your own AWS KMS key, and Datadog isn't allowed to use it. Grant `kms:Decrypt` on the key, as described in [Functions encrypted with a customer-managed key](#functions-encrypted-with-a-customer-managed-key), or switch the function to the AWS-managed key. Datadog retries automatically within 24 hours.
+The function's environment variables are encrypted with your own AWS KMS key, and Datadog isn't allowed to use it. Grant `kms:Decrypt` and `kms:Encrypt` on the key, as described in [Functions encrypted with a customer-managed key](#functions-encrypted-with-a-customer-managed-key), or switch the function to the AWS-managed key. Datadog retries automatically within 24 hours.
 
 ### A Lambda function appears as ineligible
 
