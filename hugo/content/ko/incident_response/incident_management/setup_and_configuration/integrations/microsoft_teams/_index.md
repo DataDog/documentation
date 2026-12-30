@@ -6,10 +6,10 @@ description: Microsoft Teams를 Datadog Incident Management와 통합하여 인�
   메시지를 동기화하며, Microsoft Teams 내에서 팀과 직접 협업하세요.
 further_reading:
 - link: /incident_response/incident_management/setup_and_configuration/integrations
-  tag: 문서
-  text: 인시던트 통합 설정하기
+  tag: 설명서
+  text: 인시던트 통합 설정
 - link: /integrations/microsoft-teams
-  tag: 문서
+  tag: 설명서
   text: Microsoft Teams 통합
 - link: https://www.datadoghq.com/blog/datadog-incident-response-ai-features/
   tag: 블로그
@@ -98,27 +98,35 @@ Incident Management에서 모든 인시던트 Microsoft Teams 회의 메시지�
 
 동기화된 메시지의 작성자는 메시지를 기록하는 데 Incident Management 또는 Incident Response 시트가 필요하지 않습니다. Incident Management에 사용량 기반 요금제가 적용되는 조직의 경우, 작성자는 월간 활성 사용자로 집계되지 않습니다.
 
-### 회의 요약 {#meeting-summaries}
+### 회의 요약 및 녹취록 {#meeting-summaries}
 
-AI 생성 회의 요약을 활성화하여 인시던트 Microsoft Teams 회의를 자동으로 요약합니다. 회의 중에 실시간 요약이 인시던트 타임라인과 인시던트 채팅 채널에 주기적으로 게시됩니다. 회의가 종료되면 최종 회의 후 요약이 게시됩니다.
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">선택한 Datadog 사이트에서는 회의 요약 및 실시간 회의 녹취록을 사용할 수 없습니다({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
 
-<div class="alert alert-info">회의 요약이 활성화되면 회의 오디오가 녹음되고 Datadog <a href="https://www.datadoghq.com/legal/subprocessors/">하위 프로세서</a>에 의해 전사됩니다. 7일의 보존 기간이 지나면 모든 데이터가 자동으로 삭제됩니다.</div>
+Incident AI는 인시던트 Microsoft Teams 회의의 요약을 생성하고 필요시 실시간 회의 녹취록을 Datadog 노트북에 저장할 수 있습니다.
 
-인시던트 Microsoft Teams 회의에 대해 회의 요약을 활성화하려면 다음 단계를 따르세요.
+<div class="alert alert-info">회의 요약이 활성화되면 Datadog <a href="https://www.datadoghq.com/legal/subprocessors/">하위 프로세서</a>가 회의 오디오를 녹음하고 전사합니다. 보존 세부 정보는 회의 요약 및 녹취록의 <a href="/incident_response/incident_management/investigate/meeting_summaries_and_transcripts/#retention-and-deletion">보존 및 삭제</a>를 참조하세요.</div>
+
+#### 회의 요약 및 녹취록을 위한 전제 조건 {#prerequisites-for-meeting-summaries-and-transcripts}
+
+- 조직에서 AI 기능을 활성화해야 합니다.
+- 인시던트 설정을 편집할 권한이 있는 계정을 사용해야 합니다.
+- **Generate meeting transcripts** 설정을 사용할 수 없는 경우 [Datadog 지원팀][7]에 문의하세요.
+
+#### 회의 요약 및 녹취록 활성화 {#enable-meeting-summaries-and-transcripts}
+
+인시던트 Microsoft Teams 회의에 대한 회의 요약 및 녹취록을 활성화하려면 다음 단계를 따르세요.
 
 1. [**Settings > Integrations**][2]로 이동하여 **Microsoft Teams**를 선택합니다.
 2. Microsoft Teams에서 연결된 Microsoft Teams 테넌트를 선택합니다.
 3. **Enable meeting creation**을 활성화합니다.
 4. **Generate AI meeting summaries**를 활성화합니다.
-5. (선택 사항) 특정 인시던트에 대한 요약을 방지하기 위한 조건을 추가합니다. 기본적으로 비공개 인시던트에 대한 회의는 요약되지 않습니다.
-6. 설정을 저장합니다.
+5. (선택 사항) 실시간 회의 녹취록을 저장하려면 **Generate meeting transcripts**를 켭니다. 이 설정은 **Generate AI meeting summaries** 아래에 표시됩니다.
+6. (선택 사항) 특정 인시던트에 대한 요약을 방지하기 위한 조건을 추가합니다.
+7. 설정을 저장합니다.
 
-인시던트에 첨부된 Microsoft Teams 회의에 대해 회의 요약이 생성됩니다. 회의가 시작되면 Datadog Transcriber가 Microsoft Teams 회의에 참여를 시도합니다. 이 작업은 10~30초 정도 걸릴 수 있습니다. 회의 참가자가 회의 대기실에서 Datadog Transcriber를 승인해야 전사가 시작될 수 있습니다. Datadog Transcriber가 승인된 후, 회의 중에 다음 위치에 실시간 요약이 주기적으로 게시됩니다.
-
-- **인시던트 타임라인**의 **회의 요약** 항목 아래에 게시됩니다.
-- **인시던트 채팅 채널**의 회의 카드 스레드 및 채널 메시지 모두에 게시됩니다.
-
-회의가 종료되면 최종 회의 후 요약이 동일한 위치에 게시됩니다.
+요약을 검토하고, 녹취록을 확인하고, 녹취록 노트북 액세스를 관리하고, 녹취 담당자를 다시 초대하려면 [회의 요약 및 녹취록][8]을 참조하세요.
 
 ## Microsoft Teams에서 Datadog 탭 사용{#using-the-datadog-tab-in-microsoft-teams}
 
@@ -153,3 +161,5 @@ AI 생성 회의 요약을 활성화하여 인시던트 Microsoft Teams 회의�
 [4]: /ko/incident_response/incident_management/setup_and_configuration/notification_rules
 [5]: /ko/integrations/microsoft-teams/#datadog-incident-management-in-microsoft-teams
 [6]: /ko/incident_response/incident_management/setup_and_configuration/variables/#variables-available-only-in-channel-name-templates
+[7]: /ko/help/
+[8]: /ko/incident_response/incident_management/investigate/meeting_summaries_and_transcripts

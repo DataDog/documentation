@@ -41,7 +41,7 @@ Esta definición de tarea de daemon de ECS inicia el contenedor del Datadog Agen
 
 1. Descargue [datadog-agent-ecs-managed-instances-daemon.json][7]. Este archivo proporciona una configuración mínima para el monitoreo de la infraestructura. Para obtener más archivos de ejemplo de definición de tareas de demonio con varias funciones habilitadas, consulte la sección [Configurar funciones adicionales del Agent][27] en esta página.
 2. Modifique el archivo de definición de la tarea de demonio:
-    - Establezca la variable de entorno `DD_API_KEY` reemplazando `<YOUR_DATADOG_API_KEY>` con la [clave de Datadog API][5] de su cuenta. Alternativamente, también puede [proporcionar el ARN de un secreto almacenado en AWS Secrets Manager][9].
+    - Establezca la variable de entorno `DD_API_KEY` reemplazando `<YOUR_DATADOG_API_KEY>` con la [clave de API de Datadog][5] de su cuenta. Alternativamente, también puede [proporcionar el ARN de un secreto almacenado en AWS Secrets Manager][9].
     - Establezca la variable de entorno `DD_SITE` en su [sitio de Datadog][10]. Su sitio es: {{< region-param key="dd_site" code="true" >}}
 3. (Opcional) Para agregar una verificación de estado del Agent, agregue lo siguiente a su definición de tarea de daemon de ECS:
     ```json
@@ -364,9 +364,85 @@ El Agent mantiene archivos de socket en `/var/run/datadog/apm.socket` y `/var/ru
 
 ### Recopilación de registros {#log-collection}
 
-La recopilación de registros de contenedores a través del Agent no es compatible en modo daemon en instancias administradas de ECS.
+<div class="alert alert-info">La recopilación de registros con el <code>json-file</code> controlador de registros requiere Datadog Agent 7.87.0+.</div>
 
-Para recopilar registros de contenedores, utilice una de las siguientes alternativas:
+El Agent que se ejecuta como daemon recopila registros de los contenedores que utilizan el controlador de registros `json-file`. ECS escribe los registros de cada uno de estos contenedores en un directorio de la instancia. Un volumen de controlador de registros otorga al contenedor del Agent acceso de lectura a estos directorios.
+
+Consulte el archivo de muestra [datadog-agent-ecs-managed-instances-daemon-logs.json][38] para obtener una definición completa de la tarea del daemon.
+
+**Actualice la definición de la tarea del daemon** para habilitar la recopilación de registros, agregar un volumen de controlador de registros y montarlo en el contenedor del Agent:
+
+```json
+{
+    "containerDefinitions": [
+        {
+            "name": "datadog-agent",
+            ...
+            "environment": [
+                ...
+                {
+                    "name": "DD_LOGS_ENABLED",
+                    "value": "true"
+                },
+                {
+                    "name": "DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL",
+                    "value": "true"
+                }
+            ],
+            "mountPoints": [
+                ...
+                {
+                    "containerPath": "/var/log/ecs/json-file",
+                    "sourceVolume": "json_file_logs",
+                    "readOnly": true
+                }
+            ]
+        }
+    ],
+    "volumes": [
+        ...
+        {
+            "name": "json_file_logs",
+            "logDriverVolumeConfiguration": {
+                "driver": "json-file"
+            }
+        }
+    ]
+}
+```
+
+El Agent lee los registros de `/var/log/ecs/json-file`, así que monte el volumen en esa ruta. Para registrar la definición de la tarea del daemon, utilice AWS CLI v2.39.4 o posterior, o una versión del AWS SDK que admita `logDriverVolumeConfiguration`.
+
+**Actualice las definiciones de tareas de la aplicación** para utilizar el controlador de registros `json-file`. Para cada contenedor cuyos registros desee recopilar, establezca `logConfiguration`:
+
+```json
+{
+    "containerDefinitions": [
+        {
+            "name": "<APP_CONTAINER_NAME>",
+            ...
+            "logConfiguration": {
+                "logDriver": "json-file"
+            }
+        }
+    ]
+}
+```
+
+Registre las definiciones de tareas actualizadas, luego actualice el daemon y sus servicios para utilizar las nuevas revisiones. Para obtener más información, consulte [Amazon ECS Managed Daemons][41].
+
+<div class="alert alert-warning">La actualización de un daemon inicia un despliegue gradual que drena y reemplaza las instancias de contenedor.</div>
+
+El Agent aplica las etiquetas de cada contenedor, como su tarea, servicio y clúster de ECS, a los registros de ese contenedor.
+
+#### Contenedores que utilizan otro controlador de registros {#containers-that-use-another-log-driver}
+
+El Agent recopila registros solo de los contenedores que utilizan el controlador de registros `json-file`. Cuando `DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL` es `true`, el Agent marca cada contenedor que utiliza otro controlador de registros, como `awslogs`. Para cada uno de estos contenedores, el Agent escribe una advertencia en su registro e informa un error en el estado del Agent. Para evitar estos mensajes, realice una de las siguientes acciones:
+
+- [Excluya esos contenedores de la recopilación de registros][39].
+- Deje `DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL` sin configurar y configure los registros para contenedores individuales con [etiquetas de Autodiscovery][40].
+
+Para recopilar registros de contenedores que utilizan otro controlador de registros, utilice una de las siguientes alternativas:
 
 - **AWS FireLens**: Configure un sidecar de Fluent Bit en las definiciones de tarea de su aplicación. Consulte la [documentación de recopilación de registros de ECS Fargate][14] para obtener instrucciones de configuración.
 - **`awslogs` controlador de registros**: Envíe los registros a Amazon CloudWatch Logs y reenvíelos a Datadog utilizando el [reenviador de Lambda de CloudWatch Logs][30] o un filtro de suscripción.
@@ -555,7 +631,7 @@ En el modelo de despliegue sidecar, el Datadog Agent se ejecuta como un contened
 
 1. Descargue [datadog-agent-ecs-managed-instances-sidecar.json][31]. Este archivo proporciona una configuración mínima para el monitoreo de la infraestructura.
 2. Modifique el archivo de definición de tarea:
-    - Establezca la variable de entorno `DD_API_KEY` reemplazando `<YOUR_API_KEY>` con la [clave de Datadog API][5] de su cuenta. Alternativamente, también puede [proporcionar el ARN de un secreto almacenado en AWS Secrets Manager][9].
+    - Establezca la variable de entorno `DD_API_KEY` reemplazando `<YOUR_API_KEY>` con la [clave de API de Datadog][5] de su cuenta. Alternativamente, también puede [proporcionar el ARN de un secreto almacenado en AWS Secrets Manager][9].
     - Establezca la variable de entorno `DD_SITE` en su [sitio de Datadog][10]. Su sitio es: {{< region-param key="dd_site" code="true" >}}
 
 ### Registre la definición de tarea {#register-the-task-definition}
@@ -715,3 +791,7 @@ Puede hacer un seguimiento de los procesos en instancias administradas de ECS en
 [35]: /es/resources/json/datadog-agent-ecs-managed-instances-daemon-sysprobe.json
 [36]: /es/network_monitoring/cloud_network_monitoring/
 [37]: /es/resources/json/datadog-agent-ecs-managed-instances-daemon-apm.json
+[38]: /es/resources/json/datadog-agent-ecs-managed-instances-daemon-logs.json
+[39]: /es/containers/guide/container-discovery-management/
+[40]: /es/containers/amazon_ecs/logs/#autodiscovery-labels
+[41]: https://docs.aws.amazon.com/AmazonECS/latest/developerguide/managed-daemons.html

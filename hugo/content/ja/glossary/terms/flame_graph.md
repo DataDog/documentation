@@ -1,10 +1,9 @@
 ---
-id: flame_graph
 core_product:
-- apm
 - continuous profiler
+id: flame_graph
 title: フレームグラフ
 ---
-フレームグラフはトレースを可視化したもので、バーがスパンを表し、スパンの実行時間に加えて、それを呼び出した側とスパンが呼び出した側を示します。
+フレームグラフは、Continuous Profiler の <a href="/profiler/profile_visualizations/#flame-graph">デフォルトの可視化</a> です。これは、メソッドごとのリソース消費量 (CPU (中央処理装置) 使用率など) と、各メソッドがどのように呼び出されたかを示します。フレームグラフはサンプルを集計するものであり、時間軸はありません。
 
-フレームグラフは Continuous Profiler の <a href="/profiler/profile_visualizations/#flame-graph">デフォルト表示</a> でもあり、メソッドごとのリソース消費量 (CPU 使用率など) と、それぞれのメソッドがどのように呼び出されたかを示します。
+APM (アプリケーションパフォーマンスモニタリング) では、トレースの可視化は <a href="/tracing/trace_explorer/trace_view/">フレームチャート</a> で、スパンを時間軸上にプロットします。

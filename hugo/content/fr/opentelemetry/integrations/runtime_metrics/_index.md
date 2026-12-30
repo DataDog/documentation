@@ -7,238 +7,292 @@ aliases:
 further_reading:
 - link: /tracing/metrics/runtime_metrics/
   tag: Documentation
-  text: Métriques runtime APM
+  text: Métriques d'exécution APM
 - link: /opentelemetry/mapping/metrics_mapping/
   tag: Documentation
   text: Mappage des métriques OpenTelemetry
 title: Métriques de runtime OpenTelemetry
 ---
+## Présentation {#overview}
 
-## Section Overview
+Les métriques d'exécution fournissent des informations sur les performances des applications, notamment l'utilisation de la mémoire, le ramasse-miettes et la parallélisation. Les SDK Datadog proposent une [collecte de métriques d'exécution][5] pour chaque langage pris en charge, et OpenTelemetry (OTel) collecte également des métriques d'exécution compatibles qui peuvent être envoyées à Datadog via les SDK OpenTelemetry.
 
-Les métriques runtime fournissent des informations sur les performances des applications, notamment l'utilisation de la mémoire, la collecte des déchets et la parallélisation. Les bibliothèques de traçage de Datadog proposent la [collecte de métriques runtime][5] pour chaque langage pris en charge, et OpenTelemetry (OTel) collecte également des métriques runtime compatibles pouvant être envoyées à Datadog via les SDK OpenTelemetry.
+## Compatibilité {#compatibility}
 
-## Compatibilité
-
-Datadog prend en charge les métriques runtime OpenTelemetry pour les langages suivants :
+Datadog prend en charge les métriques d'exécution OpenTelemetry pour les langages suivants :
 - Java
 - .NET
 - Go
+- Node.js
+- Python
 
-Pour en savoir plus sur le mappage des métriques de host et de conteneur, consultez la page [Mappage des métriques OpenTelemetry][1].
+Pour plus de détails sur le mappage des métriques de host et de conteneur, consultez le [Mappage des métriques OpenTelemetry][1].
 
-## Instructions de configuration
+## Instructions de configuration {#setup-instructions}
 
-### 1. Prérequis
+### 1. Prérequis {#1-prerequisites}
 
-- Vous avez correctement [configuré l'envoi des métriques OpenTelemetry vers Datadog][2].
-- Vous avez installé l'[intégration du langage correspondant dans Datadog][3].
+- Vous avez correctement [configuré les métriques OpenTelemetry pour les envoyer à Datadog][2].
+- Vous avez installé l'[intégration correspondant à votre langage dans Datadog][3].
 
-### 2. Configurer votre application
+### 2. Configurer votre application {#2-configure-your-application}
 
-Sélectionnez votre langage pour afficher les instructions de configuration du SDK OpenTelemetry afin d'envoyer des métriques runtime :
+Sélectionnez votre langage pour voir les instructions de configuration du SDK OpenTelemetry afin d'envoyer les métriques d'exécution :
+
+**Remarque** : les métriques d'exécution ne sont exportées que si un `MeterProvider` et un exportateur de métriques sont configurés. Définissez la variable d'environnement `OTEL_METRICS_EXPORTER` ou configurez par programmation un `metricReader` lors de l'initialisation de votre SDK. Pour Go, Node.js et Python, le MeterProvider doit être configuré manuellement ; Java et .NET le configurent automatiquement via leurs agents d'auto-instrumentation.
 
 {{< tabs >}}
 {{% tab "Java" %}}
 
-#### Instrumentation automatique
+#### Instrumentation automatique {#automatic-instrumentation}
 
-Si vous utilisez l'[instrumentation automatique OpenTelemetry][3] pour les applications Java, les métriques runtime sont activées par défaut.
+Si vous utilisez l'[instrumentation automatique OpenTelemetry][3] pour les applications Java, les métriques d'exécution sont activées par défaut.
 
-#### Instrumentation manuelle
+#### Instrumentation manuelle {#manual-instrumentation}
 
-Si vous utilisez l'[instrumentation manuelle OpenTelemetry][4], suivez les guides correspondant à votre version de Java :
+Si vous utilisez l'[instrumentation manuelle OpenTelemetry][4], suivez les guides correspondant à votre version de Java :
 - [Java 8][5]
 - [Java 17][6]
+
+#### Télémétrie expérimentale {#experimental-telemetry}
+
+L'activation de la télémétrie d'exécution OpenTelemetry expérimentale peut fournir des mappages de métriques supplémentaires entre Datadog et OpenTelemetry pour Java. Pour l'activer, définissez la variable d'environnement suivante :
+
+```
+OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_EMIT_EXPERIMENTAL_TELEMETRY=true
+```
+
+#### Métriques JMX supplémentaires {#additional-jmx-metrics}
+
+Pour collecter des métriques JVM supplémentaires au-delà de l'instrumentation d'exécution par défaut, installez l'[OpenTelemetry JMX Metric Scraper][9]. Le scraper récupère les MBeans via JMX et les émet sous forme de métriques OpenTelemetry, que Datadog associe ensuite aux métriques d'exécution (voir le [tableau JVM Contrib](#jvm-contrib) dans [Données collectées](#data-collected)).
+
+Configurez le scraper avec `otel.jmx.target.source=legacy` pour collecter ces métriques supplémentaires. La source `instrumentation` du scraper émet les mêmes métriques de convention sémantique déjà produites nativement par le SDK Java OpenTelemetry ; elle ne fournit donc pas de couverture supplémentaire.
+
+**Remarque** : la version minimale prise en charge de l'agent Java OpenTelemetry est [2.0.0](https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/tag/v2.0.0).
 
 [3]: https://opentelemetry.io/docs/instrumentation/java/automatic/
 [4]: https://opentelemetry.io/docs/instrumentation/java/manual/
 [5]: https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/runtime-telemetry/runtime-telemetry-java8/library
 [6]: https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/runtime-telemetry/runtime-telemetry-java17/library
+[8]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/deltatorateprocessor
+[9]: https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/jmx-scraper
 
 {{% /tab %}}
 
 {{% tab "Go" %}}
 
-Les applications OpenTelemetry Go sont [instrumentées manuellement][3]. Pour activer les métriques runtime, consultez la documentation du [package runtime][4].
+#### Instrumentation manuelle {#manual-instrumentation-1}
+
+Les applications OpenTelemetry Go sont [instrumentées manuellement][3]. Pour activer les métriques d'exécution, consultez la documentation du [package runtime][4].
+
+**Remarque** : la version minimale prise en charge de [`go.opentelemetry.io/contrib/instrumentation/runtime`][4] est v0.46.0, qui nécessite également Go 1.20+ et [OpenTelemetry Go SDK v1.21.0+](https://github.com/open-telemetry/opentelemetry-go/releases/tag/v1.21.0).
 
 [3]: https://opentelemetry.io/docs/instrumentation/go/manual/
 [4]: https://pkg.go.dev/go.opentelemetry.io/contrib/instrumentation/runtime
+[8]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/transformprocessor
+[9]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/cumulativetodeltaprocessor
 
 {{% /tab %}}
 
 {{% tab ".NET" %}}
 
-<div class="alert alert-danger">La version minimale prise en charge du SDK OpenTelemetry pour .NET est la <a href="https://github.com/open-telemetry/opentelemetry-dotnet/releases/tag/core-1.5.0">1.5.0</a></div>
+#### Instrumentation automatique {#automatic-instrumentation-1}
 
-#### Instrumentation automatique
+Si vous utilisez l'[instrumentation automatique OpenTelemetry][3] pour les applications .NET, les métriques d'exécution sont activées par défaut.
 
-Si vous utilisez l'[instrumentation automatique OpenTelemetry][3] pour les applications .NET, les métriques runtime sont activées par défaut.
+#### Instrumentation manuelle {#manual-instrumentation-2}
 
-#### Instrumentation manuelle
+Si vous utilisez l'[instrumentation manuelle OpenTelemetry][4], consultez la documentation de la bibliothèque [OpenTelemetry.Instrumentation.Runtime][5].
 
-Si vous utilisez l'[instrumentation manuelle OpenTelemetry][4], consultez la documentation de la [bibliothèque OpenTelemetry.Instrumentation.Runtime][5].
+#### Intervalle d'exportation des métriques {#metric-export-interval}
 
-#### Intervalle d'export des métriques
-
-L'intervalle d'export des métriques par défaut pour le SDK OTel .NET diffère de celui du SDK Datadog .NET. Datadog recommande de définir la variable d'environnement [OTEL_METRIC_EXPORT_INTERVAL][7] sur votre service .NET afin de l'aligner sur l'intervalle d'export des métriques par défaut de Datadog :
+L'intervalle d'exportation des métriques par défaut pour le SDK OTel .NET diffère de celui par défaut pour le SDK Datadog .NET. Datadog recommande de définir la variable d'environnement [OTEL_METRIC_EXPORT_INTERVAL][7] sur votre service .NET pour qu'elle corresponde à l'intervalle d'exportation des métriques Datadog par défaut :
 
 ```
 OTEL_METRIC_EXPORT_INTERVAL=10000
 ```
 
+**Remarque** : la version minimale prise en charge du SDK OpenTelemetry .NET est [1.5.0](https://github.com/open-telemetry/opentelemetry-dotnet/releases/tag/core-1.5.0).
+
 [3]: https://opentelemetry.io/docs/instrumentation/net/automatic/
 [4]: https://opentelemetry.io/docs/instrumentation/net/manual/
 [5]: https://github.com/open-telemetry/opentelemetry-dotnet-contrib/tree/main/src/OpenTelemetry.Instrumentation.Runtime
 [7]: https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/#periodic-exporting-metricreader
+[8]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/deltatorateprocessor
+
+{{% /tab %}}
+
+{{% tab "Node.js" %}}
+
+#### Instrumentation automatique {#automatic-instrumentation-2}
+
+Si vous utilisez l'[instrumentation automatique OpenTelemetry][3] pour les applications Node.js, les métriques d'exécution sont activées par défaut via le package [`@opentelemetry/instrumentation-runtime-node`][5].
+
+#### Instrumentation manuelle {#manual-instrumentation-3}
+
+Si vous utilisez l'[instrumentation manuelle OpenTelemetry][4], consultez la documentation de la bibliothèque [`@opentelemetry/instrumentation-runtime-node`][5].
+
+#### Métriques du host {#host-metrics}
+
+Les métriques au niveau du host, telles que l'utilisation du processeur système et de la mémoire, ne sont pas incluses dans l'instrumentation automatique OpenTelemetry. Pour collecter ces métriques :
+
+1. Installez et configurez le package [`@opentelemetry/host-metrics`][6] :
+   
+   ```shell
+   npm install @opentelemetry/host-metrics
+   ```
+
+2. Initialisez le package avec votre `MeterProvider` existant :
+
+   ```javascript
+   const { HostMetrics } = require('@opentelemetry/host-metrics');
+   const { metrics } = require('@opentelemetry/api');
+   const hostMetrics = new HostMetrics({
+     meterProvider: metrics.getMeterProvider(),
+   });
+   hostMetrics.start();
+   ```
+
+Pour obtenir la liste des métriques collectées par ce package, consultez le [tableau Node.js Contrib Host](#nodejs-contrib-host).
+
+**Remarque** : la version minimale prise en charge de [`@opentelemetry/instrumentation-runtime-node`][5] est [0.9.0](https://github.com/open-telemetry/opentelemetry-js-contrib/releases/tag/instrumentation-runtime-node-v0.9.0).
+
+[3]: https://opentelemetry.io/docs/zero-code/js/
+[4]: https://opentelemetry.io/docs/languages/js/instrumentation/
+[5]: https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-runtime-node
+[6]: https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/host-metrics
+
+{{% /tab %}}
+
+{{% tab "Python" %}}
+
+#### Installation {#installation}
+
+Les métriques d'exécution ne sont pas activées par défaut pour les applications Python. Installez le package [`opentelemetry-instrumentation-system-metrics`][5] :
+
+```shell
+pip install opentelemetry-instrumentation-system-metrics
+```
+
+#### Instrumentation automatique {#automatic-instrumentation-3}
+
+Si vous utilisez l'[instrumentation automatique OpenTelemetry][3] pour les applications Python, `opentelemetry-instrument` détecte et active le package après l'installation.
+
+#### Instrumentation manuelle {#manual-instrumentation-4}
+
+Si vous utilisez l'[instrumentation manuelle OpenTelemetry][4], activez le package dans votre application :
+
+```python
+from opentelemetry.instrumentation.system_metrics import SystemMetricsInstrumentor
+
+SystemMetricsInstrumentor().instrument()
+```
+
+[3]: https://opentelemetry.io/docs/zero-code/python/
+[4]: https://opentelemetry.io/docs/languages/python/instrumentation/
+[5]: https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-system-metrics
 
 {{% /tab %}}
 
 {{< /tabs >}}
 
-## Afficher les dashboards de métriques runtime
+## Afficher les dashboards des métriques d'exécution {#view-runtime-metric-dashboards}
 
-Une fois la configuration terminée, vous pouvez afficher les métriques runtime dans :
-- La page de détails du service (exemple avec Java ci-dessous)
-- L'onglet des métriques du flame graph
-- [Dashboards runtime][7] par défaut
+Une fois la configuration terminée, vous pouvez afficher les métriques d'exécution dans :
+- La page de détails du service (voir l'exemple Java ci-dessous)
+- L'onglet des métriques du graphique en flamme
+- Dashboards d'exécution par défaut ([Exemple Java][7])
 
-{{< img src="opentelemetry/otel_runtime_metrics_service_page.png" alt="Page des services affichant les métriques runtime OpenTelemetry dans l'onglet JVM Metrics" style="width:100%;" >}}
+{{< img src="opentelemetry/otel_runtime_metrics_service_page.png" alt="Page de service affichant les métriques d'exécution OpenTelemetry dans l'onglet JVM Metrics" style="width:100%;" >}}
 
-## Données collectées
+## Données collectées {#data-collected}
 
-Lorsque vous utilisez les métriques runtime OpenTelemetry avec Datadog, vous recevez à la fois :
-- Les métriques runtime OpenTelemetry d'origine
-- Les métriques runtime Datadog mappées pour les métriques équivalentes
+Les tableaux suivants répertorient les métriques d'exécution OpenTelemetry collectées pour les expériences intégrées prêtes à l'emploi de Datadog, accompagnées d'une description et de toute condition d'attribut (**Filter**) que Datadog utilise pour identifier le point de données correct.
 
-Les métriques runtime OpenTelemetry ont les préfixes suivants selon leur source :
-
-| Source | Préfixe |
-| --- | --- |
-| [Exportateur Datadog pour le Collector OTel][100] | `otel.process.runtime.*` |
-| [Ingestion OTLP par l'Agent Datadog][101] | `process.runtime.*` |
-
-Les tableaux suivants listent les métriques runtime Datadog prises en charge via le mapping OpenTelemetry. "N/A" signifie qu'il n'existe pas de métrique équivalente dans OpenTelemetry.
-
-<div class="alert alert-danger">Les métriques runtime OpenTelemetry sont mappées vers Datadog par nom de métrique. Ne renommez pas les métriques host pour les métriques runtime OpenTelemetry, car cela rompt le mapping.</div>
-
-[100]: /fr/opentelemetry/setup/collector_exporter/
-[101]: /fr/opentelemetry/setup/otlp_ingest_in_the_agent
+Pour la configuration du processeur du Collector requise pour rendre ces métriques compatibles avec Datadog, consultez les instructions de [configuration du Collector](#2-configure-your-application) ci-dessus.
 
 {{< tabs >}}
-{{% tab "Java" %}}
+{{< tab "Java" >}}
 
-| Métrique Datadog | Rôle |  Métrique OpenTelemetry |
-| --- | --- | --- |
-| `jvm.heap_memory` | La mémoire totale du tas Java utilisée. | `process.runtime.jvm.memory.usage` <br> `jvm.memory.used` |
-| `jvm.heap_memory_committed` | La mémoire totale du tas Java engagée pour être utilisée. | `process.runtime.jvm.memory.committed` <br> `jvm.memory.committed` |
-| `jvm.heap_memory_init` | La mémoire initiale du tas Java allouée. | `process.runtime.jvm.memory.init` <br> `jvm.memory.init` |
-| `jvm.heap_memory_max` | La mémoire maximale du tas Java disponible. | `process.runtime.jvm.memory.limit` <br> `jvm.memory.limit` |
-| `jvm.non_heap_memory` | La mémoire non-tas Java totale utilisée. La mémoire non-tas correspond à : `Metaspace + CompressedClassSpace + CodeCache`. | `process.runtime.jvm.memory.usage` <br> `jvm.memory.used` |
-| `jvm.non_heap_memory_committed` | La mémoire non-tas Java totale engagée pour être utilisée. | `process.runtime.jvm.memory.committed` <br> `jvm.memory.committed` |
-| `jvm.non_heap_memory_init` | La mémoire non-tas Java initiale allouée. | `process.runtime.jvm.memory.init` <br> `jvm.memory.init` |
-| `jvm.non_heap_memory_max` | La mémoire non-tas Java maximale disponible. | `process.runtime.jvm.memory.limit` <br> `jvm.memory.limit` |
-| `jvm.gc.old_gen_size` | L'utilisation actuelle de la mémoire du tas Java du pool Old Generation. | `process.runtime.jvm.memory.usage` <br> `jvm.memory.used` |
-| `jvm.gc.eden_size` | L'utilisation actuelle de la mémoire du tas Java du pool Eden. | `process.runtime.jvm.memory.usage` <br> `jvm.memory.used` |
-| `jvm.gc.survivor_size` | L'utilisation actuelle de la mémoire du tas Java du pool Survivor. | `process.runtime.jvm.memory.usage` <br> `jvm.memory.used` |
-| `jvm.gc.metaspace_size` | L'utilisation actuelle de la mémoire non-tas Java du pool Metaspace. | `process.runtime.jvm.memory.usage` <br> `jvm.memory.used` |
-| `jvm.thread_count` | Le nombre de threads actifs. | `process.runtime.jvm.threads.count` <br> `jvm.thread.count` |
-| `jvm.loaded_classes` | Nombre de classes actuellement chargées. | `process.runtime.jvm.classes.current_loaded` <br> `jvm.class.count` |
-| `jvm.cpu_load.system` | Utilisation récente du CPU pour l'ensemble du système. | `process.runtime.jvm.system.cpu.utilization` <br> `jvm.system.cpu.utilization` |
-| `jvm.cpu_load.process` | Utilisation récente du CPU pour le processus. | `process.runtime.jvm.cpu.utilization` <br> `jvm.cpu.recent_utilization` |
-| `jvm.buffer_pool.direct.used` | Mesure de la mémoire utilisée par les buffers directs. | `process.runtime.jvm.buffer.usage` <br> `jvm.buffer.memory.usage` |
-| `jvm.buffer_pool.direct.count` | Nombre de buffers directs dans le pool. | `process.runtime.jvm.buffer.count`<br> `jvm.buffer.count` |
-| `jvm.buffer_pool.direct.limit` | Mesure de la capacité mémoire totale des buffers directs. | `process.runtime.jvm.buffer.limit` <br> `jvm.buffer.memory.limit` |
-| `jvm.buffer_pool.mapped.used` | Mesure de la mémoire utilisée par les buffers mappés. | `process.runtime.jvm.buffer.usage`<br> `jvm.buffer.memory.usage` |
-| `jvm.buffer_pool.mapped.count` | Nombre de buffers mappés dans le pool. | `process.runtime.jvm.buffer.count`<br> `jvm.buffer.count` |
-| `jvm.buffer_pool.mapped.limit` | Mesure de la capacité mémoire totale des buffers mappés. | `process.runtime.jvm.buffer.limit` <br> `jvm.buffer.memory.limit` |
-| `jvm.gc.parnew.time` | Le temps approximatif cumulé écoulé pour la collecte des déchets. | S. O. |
-| `jvm.gc.cms.count` | Le nombre total de collectes des déchets effectuées. | S. O. |
-| `jvm.gc.major_collection_count` | Le taux de collectes majeures des déchets. Activez `new_gc_metrics: true` pour recevoir cette métrique. | S. O. |
-| `jvm.gc.minor_collection_count` | Le taux de collectes mineures des déchets. Activez `new_gc_metrics: true` pour recevoir cette métrique. | S. O. |
-| `jvm.gc.major_collection_time` | La fraction de temps passée en collecte majeure des déchets. Activez `new_gc_metrics: true` pour recevoir cette métrique. | S. O. |
-| `jvm.gc.minor_collection_time` | La fraction de temps passée en collecte mineure des déchets. Activez `new_gc_metrics: true` pour recevoir cette métrique. | S. O. |
-| `jvm.os.open_file_descriptors` | Le nombre de descripteurs de fichiers ouverts. | S. O. |
+<h3>Instrumentation de la JVM</h3>
+<p>Ces métriques sont collectées lors de l'utilisation de la dernière version du SDK Java OpenTelemetry.</p>
+{{< mapping-table resource="jvm-instrumentation.csv">}}
 
-{{% /tab %}}
+<h3>JVM Contrib</h3>
+<p>Ces métriques sont collectées lors de l'utilisation d'OpenTelemetry JMX Metric Scraper.</p>
+{{< mapping-table resource="jvm-contrib.csv">}}
 
-{{% tab "Go" %}}
+<h3>Métriques JVM obsolètes</h3>
+<p>Ces métriques sont collectées lors de l'utilisation des versions 1.32.0 et antérieures du SDK Java OpenTelemetry.</p>
+{{< mapping-table resource="jvm-deprecated.csv">}}
 
-| Métrique Datadog | Rôle |  Métrique OpenTelemetry |
-| --- | --- | --- |
-| `runtime.go.num_goroutine` | Nombre de goroutines créées. | `process.runtime.go.goroutines` |
-| `runtime.go.num_cgo_call` | Nombre d'appels CGO effectués. |`process.runtime.go.cgo.calls` |
-| `runtime.go.mem_stats.lookups` | Nombre de recherches de pointeurs effectuées par le runtime. | `process.runtime.go.mem.lookups` |
-| `runtime.go.mem_stats.heap_alloc` | Octets alloués pour les objets du tas. | `process.runtime.go.mem.heap_alloc` |
-| `runtime.go.mem_stats.heap_sys` | Octets de mémoire du tas obtenus auprès du système d'exploitation. | `process.runtime.go.mem.heap_sys` |
-| `runtime.go.mem_stats.heap_idle` | Octets dans les spans inactives (non utilisées). | `process.runtime.go.mem.heap_idle` |
-| `runtime.go.mem_stats.heap_inuse` | Octets dans les spans utilisées. | `process.runtime.go.mem.heap_inuse` |
-| `runtime.go.mem_stats.heap_released` | Octets de mémoire physique retournés au système d'exploitation. | `process.runtime.go.mem.heap_released` |
-| `runtime.go.mem_stats.heap_objects` | Nombre d'objets alloués dans le tas. | `process.runtime.go.mem.heap_objects` |
-| `runtime.go.mem_stats.pause_total_ns` | Nanosecondes cumulées en collecte des déchets (GC). | `process.runtime.go.gc.pause_total_ns` |
-| `runtime.go.mem_stats.num_gc` | Nombre de cycles de GC terminés. | `process.runtime.go.gc.count` |
-| `runtime.go.num_cpu` | Nombre de CPU détectés par le runtime. | S. O. |
-| `runtime.go.mem_stats.alloc` | Octets alloués pour les objets du tas. | S. O. |
-| `runtime.go.mem_stats.total_alloc` | Octets cumulés alloués pour les objets du tas. | S. O. |
-| `runtime.go.mem_stats.sys` | Total des octets de mémoire obtenus auprès du système d'exploitation. | S. O. |
-| `runtime.go.mem_stats.mallocs` | Nombre cumulé d'objets du tas alloués. | S. O. |
-| `runtime.go.mem_stats.frees` | Nombre cumulé d'objets du tas libérés. | S. O. |
-| `runtime.go.mem_stats.stack_inuse` | Octets dans les spans de pile. | S. O. |
-| `runtime.go.mem_stats.stack_sys` | Octets de mémoire de pile obtenus auprès du système d'exploitation. | S. O. |
-| `runtime.go.mem_stats.m_span_inuse` | Octets alloués pour les structures mspan. | S. O. |
-| `runtime.go.mem_stats.m_span_sys` | Octets de mémoire obtenus auprès du système d'exploitation pour les structures mspan. | S. O. |
-| `runtime.go.mem_stats.m_cache_inuse` | Octets alloués pour les structures mcache. | S. O. |
-| `runtime.go.mem_stats.m_cache_sys` | Octets de mémoire obtenus auprès du système d'exploitation pour les structures mcache. | S. O. |
-| `runtime.go.mem_stats.buck_hash_sys` | Octets de mémoire dans les tables de hachage des buckets de profilage. | S. O. |
-| `runtime.go.mem_stats.gc_sys` | Octets de mémoire dans les métadonnées de collecte des déchets. | S. O. |
-| `runtime.go.mem_stats.other_sys` | Octets de mémoire dans la mémoire hors tas diversifiée. | S. O. |
-| `runtime.go.mem_stats.next_gc` | Taille cible du tas pour le prochain cycle de GC. | S. O. |
-| `runtime.go.mem_stats.last_gc` | Dernière collecte des déchets terminée, en nanosecondes depuis l'époque UNIX. | S. O. |
-| `runtime.go.mem_stats.num_forced_gc` | Nombre de cycles de GC forcés par l'application appelant la fonction GC. | S. O. |
-| `runtime.go.mem_stats.gc_cpu_fraction` | Fraction du temps CPU disponible pour ce programme utilisée par la GC depuis le démarrage du programme. | S. O. |
-| `runtime.go.gc_stats.pause_quantiles.min` | Distribution des temps de pause GC : valeurs minimales. | S. O. |
-| `runtime.go.gc_stats.pause_quantiles.25p` | Distribution des temps de pause GC : 25e percentile. | S. O. |
-| `runtime.go.gc_stats.pause_quantiles.50p` | Distribution des temps de pause GC : 50e percentile. | S. O. |
-| `runtime.go.gc_stats.pause_quantiles.75p` | Distribution des temps de pause GC : 75e percentile. | S. O. |
-| `runtime.go.gc_stats.pause_quantiles.max` | Distribution des temps de pause GC : valeurs maximales. | S. O. |
+{{< /tab >}}
 
-{{% /tab %}}
+{{< tab "Go" >}}
 
-{{% tab ".NET" %}}
+<h3>Métriques d'exécution Go</h3>
+<p>Ces métriques sont collectées par le <a href="https://pkg.go.dev/go.opentelemetry.io/contrib/instrumentation/runtime">package d'instrumentation de l'environnement d'exécution</a> d'OpenTelemetry Go.</p>
+{{< mapping-table resource="go-contrib-runtime.csv">}}
 
-| Métrique Datadog | Rôle |  Métrique OpenTelemetry |
-| --- | --- | --- |
-| `runtime.dotnet.threads.contention_count` | Nombre de fois où un thread s'est arrêté pour attendre un verrou. | `process.runtime.dotnet.`<br>`monitor.lock_contention.count` |
-| `runtime.dotnet.exceptions.count` | Le nombre d'exceptions de premier niveau. | `process.runtime.dotnet.`<br>`exceptions.count` |
-| `runtime.dotnet.gc.size.gen0` | La taille du tas génération 0. | `process.runtime.dotnet.`<br>`gc.heap.size` |
-| `runtime.dotnet.gc.size.gen1` | La taille du tas génération 1. | `process.runtime.dotnet.`<br>`gc.heap.size` |
-| `runtime.dotnet.gc.size.gen2` | La taille du tas génération 2. | `process.runtime.dotnet.`<br>`gc.heap.size` |
-| `runtime.dotnet.gc.size.loh` | La taille du tas des gros objets. | `process.runtime.dotnet.`<br>`gc.heap.size` |
-| `runtime.dotnet.gc.count.gen0` | Le nombre de collectes des déchets génération 0. | `process.runtime.dotnet.`<br>`gc.collections.count` |
-| `runtime.dotnet.gc.count.gen1` | Le nombre de collectes des déchets génération 1. | `process.runtime.dotnet.`<br>`gc.collections.count` |
-| `runtime.dotnet.gc.count.gen2` | Le nombre de collectes des déchets génération 2. | `process.runtime.dotnet.`<br>`gc.collections.count` |
-| `runtime.dotnet.cpu.system` | Le nombre de millisecondes passées en exécution dans le noyau. | S. O. |
-| `runtime.dotnet.cpu.user` | Le nombre de millisecondes passées en exécution hors noyau. | S. O. |
-| `runtime.dotnet.cpu.percent` | Le pourcentage du CPU total utilisé par l'application. | S. O. |
-| `runtime.dotnet.mem.committed` | Utilisation de la mémoire. | S. O. |
-| `runtime.dotnet.threads.count` | Le nombre de threads. | S. O. |
-| `runtime.dotnet.threads.workers_count` | Le nombre de workers dans le threadpool (uniquement .NET Core). | S. O. |
-| `runtime.dotnet.threads.contention_time` | Le temps cumulé passé par les threads à attendre un verrou (uniquement .NET Core). | S. O. |
-| `runtime.dotnet.gc.memory_load` | Le pourcentage d'utilisation totale de la mémoire par le processus. Le processus de garbage collection (GC) modifie son comportement lorsque cette valeur est supérieure à 85. (.NET Core uniquement) | S. O. |
-| `runtime.dotnet.gc.pause_time` | La durée pendant laquelle la GC a suspendu les threads de l'application (uniquement .NET Core). | S. O. |
-| `runtime.dotnet.aspnetcore.`<br>`requests.total` | Le nombre total de requêtes HTTP reçues par le serveur (uniquement .NET Core). | S. O. |
-| `runtime.dotnet.aspnetcore.`<br>`requests.failed` | Le nombre de requêtes HTTP échouées reçues par le serveur (uniquement .NET Core). | S. O. |
-| `runtime.dotnet.aspnetcore.`<br>`requests.current` | Le nombre total de requêtes HTTP démarrées mais pas encore terminées (uniquement .NET Core). | S. O. |
-| `runtime.dotnet.aspnetcore.`<br>`requests.queue_length` | La longueur actuelle de la file d'attente des requêtes HTTP du serveur (uniquement .NET Core). | S. O. |
-| `runtime.dotnet.aspnetcore.`<br>`connections.total` | Le nombre total de connexions HTTP établies avec le serveur (uniquement .NET Core). | S. O. |
-| `runtime.dotnet.aspnetcore.`<br>`connections.current` | Le nombre actuel de connexions HTTP actives avec le serveur (uniquement .NET Core). | S. O. |
-| `runtime.dotnet.aspnetcore.`<br>`connections.queue_length` | La longueur actuelle de la file d'attente des connexions HTTP du serveur (uniquement .NET Core). | S. O. |
+{{< /tab >}}
+
+{{< tab ".NET" >}}
+
+<h3>.NET System.Runtime</h3>
+<p>Ces métriques sont émises par l'instrument de mesure intégré à l'environnement d'exécution .NET <code>System.Runtime</code> à partir de .NET 9.0. Le SDK OpenTelemetry les collecte et les exporte automatiquement.</p>
+{{< mapping-table resource="dotnet.csv">}}
+
+<h3>.NET Contrib Runtime</h3>
+<p>Ces métriques sont collectées par le package <a href="https://github.com/open-telemetry/opentelemetry-dotnet-contrib/tree/main/src/OpenTelemetry.Instrumentation.Runtime">OpenTelemetry.Instrumentation.Runtime</a>. À partir de .NET 9.0, ces métriques font doublon avec les métriques System.Runtime ci-dessus.</p>
+{{< mapping-table resource="dotnet-contrib-runtime.csv">}}
+
+<h3>.NET Contrib Process</h3>
+<p>Ces métriques sont collectées par le package <a href="https://github.com/open-telemetry/opentelemetry-dotnet-contrib/tree/main/src/OpenTelemetry.Instrumentation.Process">OpenTelemetry.Instrumentation.Process</a>.</p>
+{{< mapping-table resource="dotnet-contrib-process.csv">}}
+
+{{< /tab >}}
+
+{{< tab "Node.js" >}}
+
+<h3>Node.js Contrib Runtime</h3>
+<p>Ces métriques sont émises par l'instrumentation automatique avec la dernière version du SDK OpenTelemetry Node.js.</p>
+{{< mapping-table resource="node-contrib-runtime.csv">}}
+
+<h3>Node.js Contrib Host</h3>
+<p>Ces métriques sont collectées par le package <a href="https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/host-metrics">@opentelemetry/host-metrics</a>. Ce package n'est pas inclus dans l'instrumentation automatique OpenTelemetry et doit être installé et configuré manuellement.</p>
+{{< mapping-table resource="node-contrib-host.csv">}}
+
+{{< /tab >}}
+
+{{% tab "Python" %}}
+
+<h3>Métriques d'exécution Python</h3>
+<p>Ces métriques sont collectées par le <a href="https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-system-metrics"><code>opentelemetry-instrumentation-system-metrics</code></a> package. Le tableau suivant répertorie les équivalences conceptuelles entre les métriques d'exécution Python d'OpenTelemetry et de Datadog. Il n'existe pas de mappage direct des noms de métriques car les types de métriques diffèrent entre les deux systèmes.</p>
+
+| OTEL | Datadog | Description | Filtre |
+| --- | --- | --- | --- |
+| `process.cpu.time` | `runtime.python.cpu.time.sys` | Nombre de secondes d'exécution dans le noyau. | `type` : `system` |
+| `process.cpu.time` | `runtime.python.cpu.time.user` | Nombre de secondes d'exécution en dehors du noyau. | `type` : `user` |
+| `process.cpu.utilization` | `runtime.python.cpu.percent` | Pourcentage d'utilisation du CPU. OTel divise la valeur brute par le produit de 100 et du nombre de cœurs CPU. | |
+| `process.context_switches` | `runtime.python.cpu.ctx_switch.voluntary` | Nombre de changements de contexte volontaires. | `type` : `voluntary` |
+| `process.context_switches` | `runtime.python.cpu.ctx_switch.involuntary` | Nombre de changements de contexte involontaires. | `type` : `involuntary` |
+| `process.runtime.{python_implementation}.gc_count` | `runtime.python.gc.count.gen0` | Nombre d'objets de génération 0. | `count` : `0` |
+| `process.runtime.{python_implementation}.gc_count` | `runtime.python.gc.count.gen1` | Nombre d'objets de génération 1. | `count` : `1` |
+| `process.runtime.{python_implementation}.gc_count` | `runtime.python.gc.count.gen2` | Nombre d'objets de génération 2. | `count` : `2` |
+| `process.memory.usage` | `runtime.python.mem.rss` | Mémoire résidente. | |
+| `process.thread.count` | `runtime.python.thread_count` | Nombre de threads. | |
 
 {{% /tab %}}
 
 {{< /tabs >}}
 
-## Pour aller plus loin
+## Dépannage {#troubleshooting}
+
+### Mappage des noms de métriques {#metric-name-mapping}
+
+Les métriques d'exécution OpenTelemetry sont mappées à Datadog par nom de métrique. Ne renommez pas les métriques du host pour les métriques d'exécution OpenTelemetry, car cela rompt le mappage.
+
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

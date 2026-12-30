@@ -3566,7 +3566,7 @@
                 "aggregator": "avg",
                 "cross_org_uuids": [],
                 "data_source": "metrics",
-                "name": "string",
+                "name": "b",
                 "query": "avg:system.cpu.user{*} by {env}"
               }
             ],
@@ -3693,7 +3693,7 @@
               {
                 "cross_org_uuids": [],
                 "data_source": "metrics",
-                "name": "string",
+                "name": "b",
                 "query": "avg:system.cpu.user{*} by {env}"
               }
             ],

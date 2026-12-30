@@ -1,72 +1,72 @@
 ---
-description: Aprende a excluir recursos no deseados como las verificaciones de salud
-  de las trazas utilizando reglas de muestreo y filtrado para reducir el ruido y gestionar
-  costos.
-title: Ignorando Recursos No Deseados en APM
+description: Aprenda a excluir recursos no deseados, como las comprobaciones de estado,
+  de las trazas mediante reglas de muestreo y filtrado para reducir el ruido y gestionar
+  los costos.
+title: Ignorar recursos no deseados en APM
 ---
-Los servicios a menudo manejan puntos de conexión cuyo tráfico puede que no desees trazar (por ejemplo, las verificaciones de salud). Esta guía explica los siguientes enfoques para excluir ese tráfico:
+Los servicios a menudo manejan puntos de conexión cuyo tráfico es posible que no desee rastrear (por ejemplo, comprobaciones de estado). Esta guía explica los siguientes enfoques para excluir ese tráfico:
 
-- **Muestreo**: Utiliza cuando deseas que las solicitudes permanezcan visibles en las métricas de traza, pero reducir el volumen de ingesta de traza.
-- **Filtrado en el Agente de Datadog**: Utiliza para excluir solicitudes por completo (incluyendo de las métricas de traza) en todos los servicios que reportan al Agente.
-- **Configuración del rastreador**: Utiliza cuando la lógica de filtrado debe aplicarse por servicio o depende del contexto específico de la aplicación (por ejemplo, atributos de solicitud o estado de ejecución).
+- **Muestreo**: Úselo cuando desee que las solicitudes permanezcan visibles en las métricas de traza, pero reduzca el volumen de ingesta de trazas.
+- **Filtrado en el Datadog Agent**: Úselo para excluir solicitudes por completo (incluso de las métricas de traza) en todos los servicios que informan al Agent.
+- **Configuración del trazador**: Úselo cuando la lógica de filtrado deba aplicarse por servicio o dependa del contexto específico de la aplicación (por ejemplo, atributos de solicitud o estado de tiempo de ejecución).
 
-Si necesitas asistencia para decidir cuál opción es la más relevante para tu caso de uso, contacta a [soporte de Datadog][1]. 
+Si necesita ayuda para decidir qué opción es la más relevante para su caso de uso, comuníquese con [el soporte de Datadog][1]. 
 
 ## Muestreo {#sampling}
 
-Si deseas que el tramo esté incluido en las métricas de traza pero no quieres que sea ingerido, utiliza reglas de muestreo. Para más información sobre muestreo, consulta [Controles de Ingesta][4].
+Si desea que el tramo se incluya en las métricas de traza pero no desea que se ingeste, utilice reglas de muestreo. Para obtener más información sobre el muestreo, consulte [Controles de ingesta][4].
 
-### Usando reglas de muestreo {#using-sampling-rules}
+### Uso de reglas de muestreo {#using-sampling-rules}
 
-El enfoque recomendado es utilizar reglas de muestreo, que te permiten muestrear trazas basadas en nombres de recursos, nombres de servicios, etiquetas y nombres de operaciones:
+El enfoque recomendado es utilizar reglas de muestreo, que le permiten muestrear trazas según nombres de recursos, nombres de servicios, etiquetas y nombres de operaciones:
 
 ```shell
 DD_TRACE_SAMPLING_RULES='[{"resource": "GET healthcheck", "sample_rate": 0.0}]'
 ```
 
-O muestrear basado en etiquetas de URL HTTP:
+O para muestrear según etiquetas de URL HTTP:
 
 ```shell
 DD_TRACE_SAMPLING_RULES='[{"tags": {"http.url": "http://.*/healthcheck$"}, "sample_rate": 0.0}]'
 ```
 
-<div class="alert alert-info">Las decisiones de muestreo se determinan utilizando el primer tramo en una traza. Si el tramo que contiene la etiqueta que deseas filtrar no es un {{< tooltip glossary="trace_root_span" case="sentence" >}}, esta regla no se aplica.</div>
+<div class="alert alert-info">Las decisiones de muestreo se determinan utilizando el primer tramo de una traza. Si el tramo que contiene la etiqueta que desea filtrar no es un {{< tooltip glossary="trace_root_span" case="sentence" >}}, esta regla no se aplica.</div>
 
-## Filtrado en el Agente de Datadog {#filtering-in-the-datadog-agent}
+## Filtrado en el Datadog Agent {#filtering-in-the-datadog-agent}
 
-Si no deseas que el tramo se ingeste o se refleje en las métricas de traza, utiliza el filtrado en el Agente de Datadog.
+Si no desea que el tramo se ingeste ni se refleje en las métricas de traza, utilice el filtrado en el Datadog Agent.
 
-El componente Trace Agent dentro del Agente de Datadog tiene dos métodos para evitar que ciertas trazas sean enviadas: filtrado por etiquetas de tramo o filtrado por recursos. Si las trazas son descartadas debido a estas configuraciones, las métricas de traza excluyen estas solicitudes.
+El componente Trace Agent dentro del Datadog Agent tiene dos métodos para evitar que se envíen ciertas trazas: filtrado por etiquetas de tramo o filtrado por recursos. Si las trazas se descartan debido a esta configuración, las métricas de traza excluyen estas solicitudes.
 
-Configurar el Trace Agent para ignorar ciertas trazas o recursos se aplica a todos los servicios que envían trazas a este Agente de Datadog. Si tienes requisitos específicos de la aplicación, utiliza [la configuración del rastreador](#tracer-configuration) en su lugar.
+Configurar el Trace Agent para ignorar ciertas trazas o recursos se aplica a todos los servicios que envían trazas a este Datadog Agent. Si tiene requisitos específicos de la aplicación, utilice [Configuración del trazador](#tracer-configuration) en su lugar.
 
 <div class="alert alert-info">
-Si ninguna de las opciones en esta guía cumple con tus requisitos, considera agregar una <a href="/tracing/trace_collection/custom_instrumentation/otel_instrumentation/">etiqueta de tramo personalizada</a> en tu aplicación y usarla para descartar trazas en el Agente.
+Si ninguna de las opciones de esta guía cumple con sus requisitos, considere agregar una <a href="/tracing/trace_collection/custom_instrumentation/otel_instrumentation/">etiqueta de tramo personalizada</a> en su aplicación y usarla para descartar trazas en el Agent.
 </div>
 
-### Ignorando trazas basadas en etiquetas de tramo {#ignoring-traces-based-on-span-tags}
+### Ignorar trazas según las etiquetas de tramo {#ignoring-traces-based-on-span-tags}
 
-A partir de Datadog Agent 6.27.0/7.27.0, la opción **filter tags** descarta trazas con tramos raíz que coinciden con las etiquetas de tramo especificadas. Esta opción se aplica a todos los servicios que envían trazas a este Datadog Agent. Las trazas que son descartadas debido a las etiquetas de filtro no se incluyen en las métricas de traza.
+A partir de Datadog Agent 6.27.0/7.27.0, la opción **etiquetas de filtro** descarta las trazas con tramos raíz que coinciden con las etiquetas de tramo especificadas. Esta opción se aplica a todos los servicios que envían trazas a este Datadog Agent. Las trazas que se descartan debido a las etiquetas de filtro no se incluyen en las métricas de traza.
 
 <div class="alert alert-info">
-Los tramos individuales dentro de una traza no pueden ser descartados selectivamente; si el tramo raíz coincide con los criterios de filtro, la traza completa es descartada.
+Los tramos individuales dentro de una traza no pueden descartarse de forma selectiva; si el tramo raíz coincide con los criterios de filtro, se descarta la traza completa.
 </div>
 
 **Comportamiento de coincidencia:**
 
-La opción de filtrar etiquetas requiere una coincidencia exacta de cadena. Para filtrado basado en regex, consulte [Ignorando basado en recursos](#ignoring-traces-based-on-resources).
+La opción de etiquetas de filtro requiere una coincidencia de cadena exacta. Para el filtrado basado en expresiones regulares, consulte [Ignorar según los recursos](#ignoring-traces-based-on-resources).
 
-Cuando especificas múltiples etiquetas, el filtro utiliza **lógica OR**: las trazas son descartadas si el tramo raíz coincide con **cualquiera** de las etiquetas. Para coincidir múltiples condiciones simultáneamente, agrega una etiqueta personalizada que represente esos criterios combinados.
+Cuando especifica varias etiquetas, el filtro utiliza **lógica O**: las trazas se descartan si el tramo raíz coincide con **cualquiera** de las etiquetas. Para hacer coincidir varias condiciones simultáneamente, agregue una etiqueta personalizada que represente esos criterios combinados.
 
 **Configuración:**
 
-Puedes especificar etiquetas de tramo para requerir o rechazar utilizando una lista de claves y valores separados por espacios en las variables de entorno:
+Puede especificar etiquetas de tramo para requerir o rechazar mediante una lista de claves y valores separados por espacios en variables de entorno:
 
 `DD_APM_FILTER_TAGS_REQUIRE`
-: Recoge solo trazas que tienen tramos raíz con una coincidencia exacta para las etiquetas y valores de tramo especificados. Si no coincide con esta regla, la traza se descarta. Por ejemplo, `DD_APM_FILTER_TAGS_REQUIRE="key1:value1 key2:value2"`. En Datadog Agent 7.49+, se pueden proporcionar expresiones regulares con `DD_APM_FILTER_TAGS_REGEX_REQUIRE`.
+: Recopila solo las trazas que tienen tramos raíz con una coincidencia exacta para las etiquetas de tramo y valores especificados. Si no coincide con esta regla, la traza se descarta. Por ejemplo, `DD_APM_FILTER_TAGS_REQUIRE="key1:value1 key2:value2"`. En Datadog Agent 7.49+, se pueden proporcionar expresiones regulares con `DD_APM_FILTER_TAGS_REGEX_REQUIRE`.
 
 `DD_APM_FILTER_TAGS_REJECT`
-: Rechaza trazas que tienen tramos raíz con una coincidencia exacta para las etiquetas y valores de tramo especificados. Si coincide con esta regla, la traza se descarta. Por ejemplo, `DD_APM_FILTER_TAGS_REJECT="key1:value1 key2:value2"`. En Datadog Agent 7.49+, se pueden proporcionar expresiones regulares con `DD_APM_FILTER_TAGS_REGEX_REJECT`.
+: Rechaza las trazas que tienen tramos raíz con una coincidencia exacta para las etiquetas de tramo y valores especificados. Si coincide con esta regla, la traza se descarta. Por ejemplo, `DD_APM_FILTER_TAGS_REJECT="key1:value1 key2:value2"`. En Datadog Agent 7.49+, se pueden proporcionar expresiones regulares con `DD_APM_FILTER_TAGS_REGEX_REJECT`.
 
 {{< tabs >}}
 
@@ -111,7 +111,7 @@ agents:
 
 {{% tab "datadog.yaml" %}}
 
-También puedes establecer estos valores en el archivo de configuración del Agent utilizando una lista separada por comas:
+También puede establecer estos valores en el archivo de configuración del Agent usando una lista separada por comas:
 
 {{< code-block lang="yaml" filename="datadog.yaml" >}}
 apm_config:
@@ -120,7 +120,7 @@ apm_config:
     reject: ["outcome:success", "key2:value2"]
 {{< /code-block >}}
 
-Por ejemplo, para ignorar las verificaciones de salud donde la `http.url` coincide con este punto de conexión:
+Por ejemplo, para ignorar las comprobaciones de estado en las que `http.url` coincide con este punto de conexión:
 
 {{< code-block lang="yaml" filename="datadog.yaml" >}}
 apm_config:
@@ -135,28 +135,28 @@ apm_config:
 
 #### Etiquetas de tramo disponibles {#available-span-tags}
 
-En el backend, Datadog crea las siguientes etiquetas de tramo en los tramos después de la ingestión. 
+En el backend, Datadog crea las siguientes etiquetas de tramo en los tramos después de la ingesta. 
 
-**Nota**: Estas etiquetas no se pueden usar para descartar trazas a nivel del Datadog Agent. El agente solo filtra en función de las etiquetas disponibles antes de la ingestión.
+**Nota**: Estas etiquetas no se pueden usar para descartar trazas a nivel de Datadog Agent. El agente solo filtra basándose en las etiquetas disponibles antes de la ingesta.
 
 | Nombre                                    | Descripción                                      |
 |-----------------------------------------|--------------------------------------------------|
-| `http.path_group`                       | La ruta completa de URL desde la etiqueta `http.url`.        |
-| `http.url_details.host`                 | La porción del nombre del servidor de la etiqueta `http.url`      |
-| `http.url_details.path`                 | El objetivo completo de la solicitud tal como se pasa en una línea de solicitud HTTP o equivalente. |
-| `http.url_details.scheme`               | El esquema de la solicitud de la etiqueta `http.url`.       |
-| `http.url_details.queryString`          | La porción de la cadena de consulta de la etiqueta `http.url`. |
+| `http.path_group`                       | La ruta URL completa de la etiqueta `http.url`.        |
+| `http.url_details.host`                 | La parte del nombre del servidor de la etiqueta `http.url`.      |
+| `http.url_details.path`                 | El destino de la solicitud completo tal como se pasa en una línea de solicitud HTTP o equivalente. |
+| `http.url_details.scheme`               | El esquema de solicitud de la etiqueta `http.url`.       |
+| `http.url_details.queryString`          | La parte de la cadena de consulta de la etiqueta `http.url`. |
 | `http.url_details.port`                 | El puerto HTTP de la etiqueta `http.url`.            |
 | `http.useragent_details.os.family`      | La familia del sistema operativo reportada por el User-Agent.         |
 | `http.useragent_details.browser.family` | La familia del navegador reportada por el User-Agent.    |
 | `http.useragent_details.device.family`  | La familia del dispositivo reportada por el User-Agent.     |
 
-<div class="alert alert-danger">A partir del 1 de octubre de 2022, el backend de Datadog aplica un remapeo para aplicar <a href="/tracing/trace_collection/tracing_naming_convention">la semántica de las etiquetas de tramo
-</a> a través de los rastreadores en todos los tramos ingeridos. Si deseas descartar trazas basadas en etiquetas de tramo raíz a nivel del Agente de Datadog, utiliza etiquetas en la columna <strong>Remap from</strong>.</div>
+<div class="alert alert-danger">A partir del 1 de octubre de 2022, el backend de Datadog aplica una reasignación para aplicar <a href="/tracing/trace_collection/tracing_naming_convention">Span Tags Semantics
+</a> a los tramos ingeridos de todos los trazadores. Si desea descartar trazas en función de las etiquetas del tramo raíz a nivel de Datadog Agent, utilice las etiquetas de la columna {{< ui >}}Remap from{{< /ui >}}.</div>
 
 ##### Comunicaciones de red {#network-communications}
 
-| **Nombre**                   | **Remap from**                                      |
+| **Nombre**                   | **Reasignar desde**                                      |
 |----------------------------|-----------------------------------------------------|
 | `network.host.ip`          | `tcp.local.address` - Node.js                       |
 | `network.destination.ip`   | `out.host` - Todos los lenguajes  |
@@ -164,7 +164,7 @@ En el backend, Datadog crea las siguientes etiquetas de tramo en los tramos desp
 
 ##### Solicitudes HTTP {#http-requests}
 
-| **Nombre**                       | **Remap from**                                                                                        |
+| **Nombre**                       | **Reasignar desde**                                                                                        |
 |--------------------------------|-------------------------------------------------------------------------------------------------------|
 | `http.route`                   | `aspnet_core.route` - .NET<br>`aspnet.route` - .NET<br>`laravel.route` - PHP<br>`symfony.route` - PHP |
 | `http.useragent`               | `user_agent` - Java, C++                                                                                   |
@@ -172,11 +172,11 @@ En el backend, Datadog crea las siguientes etiquetas de tramo en los tramos desp
 
 ##### Base de datos {#database}
 
-| **Nombre**                         | **Remap from**                                                                                                                                                                                                                  |
+| **Nombre**                         | **Reasignar desde**                                                                                                                                                                                                                  |
 |----------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `db.system`                      | `db.type` - Java, Python, Node.js, Go<br>`active_record.db.vendor` - Ruby<br>`sequel.db.vendor` - Ruby                                                                                                                          |
 | `db.instance`                    | `mongodb.db` - Python<br> `sql.db` - Python<br> `db.name` - Todos los lenguajes                                           |
-| `db.statement`                   | `cassandra.query` - Go<br>`consul.command` - Python<br>`memcached.query` - Python<br>`mongodb.query` - Python, .NET, Go<br>`redis.command` - Python<br>`redis.raw_command` - Python<br>`sql.query` - Python, PHP, Node.js, Java |
+| `db.statement`                   | `cassandra.query` - Go<br>`consul.command` - Python<br>`memcached.query` - Python<br>`mongodb.query` - Python, .NET, Go<br>`redis.raw_command` - Python<br>`sql.query` - Python, PHP, Node.js, Java |
 | `db.row_count`                   | `cassandra.row_count` - Python<br>`db.rowcount` - Python, PHP<br>`mongodb.rows` - Python<br>`sql.rows` - Python                                                                                                                 |
 | `db.cassandra.cluster`           | `cassandra.cluster` - Python, Go                                                                                                                                                                                                |
 | `db.cassandra.consistency_level` | `cassandra.consistency_level` - Python, Go                                                                                                                                                                                      |
@@ -185,7 +185,7 @@ En el backend, Datadog crea las siguientes etiquetas de tramo en los tramos desp
 | `db.mongodb.collection`          | `mongodb.collection` - Python, .NET, Ruby, PHP                                                                                                                                                                                  |
 | `db.cosmosdb.container`          | `cosmosdb.container` - .NET                                                                                                                                                                                                     |
 
-##### Cola de Mensajes {#message-queue}
+##### Cola de mensajes {#message-queue}
 
 | **Nombre**                               | **Remapear desde**                                                                                             |
 |----------------------------------------|------------------------------------------------------------------------------------------------------------|
@@ -194,7 +194,7 @@ En el backend, Datadog crea las siguientes etiquetas de tramo en los tramos desp
 | `messaging.message_id`                 | `server_id` - Go                                                                                           |
 | `messaging.message_payload_size`       | `message.size` - .NET, Java                                                                                |
 | `messaging.operation`                  | `amqp.command` - .NET<br>`msmq.command` - .NET                                                             |
-| `messaging.rabbitmq.routing_key`       | `amqp.routing_key` - Java<br>`amqp.routingKey` - Node.js                                                  |
+| `messaging.rabbitmq.routing_key`       | `amqp.routing_key` - Java<br>`amqp.routingKey` - Nodes.js                                                  |
 | `messaging.rabbitmq.delivery_mode`     | `messaging.rabbitmq.exchange` - .NET                                                                       |
 | `messaging.msmq.message.transactional` | `msmq.message.transactional` - .NET                                                                        |
 | `messaging.msmq.queue.transactional`   | `msmq.queue.transactional` - .NET                                                                          |
@@ -224,11 +224,11 @@ En el backend, Datadog crea las siguientes etiquetas de tramo en los tramos desp
 |--------------------------------|---------------------------------------------------------------------------------------------------------|
 | `error.message`                  | `error.msg` - Todos los lenguajes                      |
 
-### Ignorando trazas basadas en recursos {#ignoring-traces-based-on-resources}
+### Ignorar trazas según los recursos {#ignoring-traces-based-on-resources}
 
-La opción **ignorar recursos** permite excluir recursos si el tramo raíz global de la traza coincide con ciertos criterios. Consulte [Excluir recursos de ser recolectados][5]. Esta opción se aplica a todos los servicios que envían trazas a este Agente de Datadog en particular. Las trazas que se descartan debido a recursos ignorados no se incluyen en las métricas de traza.
+La opción **ignorar recursos** permite excluir recursos si el tramo raíz global de la traza cumple ciertos criterios. Consulte [Excluir recursos de la recopilación][5]. Esta opción se aplica a todos los servicios que envían trazas a este Datadog Agent en particular. Las trazas que se descartan debido a los recursos ignorados no se incluyen en las métricas de traza.
 
-Puede especificar recursos a ignorar ya sea en el archivo de configuración del Agente, `datadog.yaml`, o con la variable de entorno `DD_APM_IGNORE_RESOURCES`. Consulte los ejemplos a continuación.
+Puede especificar los recursos que desea ignorar en el archivo de configuración del Agent, `datadog.yaml`, o mediante la variable de entorno `DD_APM_IGNORE_RESOURCES`. Vea los ejemplos a continuación.
 
 Usando `datadog.yaml`:
 
@@ -249,25 +249,25 @@ DD_APM_IGNORE_RESOURCES="(GET|POST) /healthcheck,API::NotesController#index"
 
 **Notas**:
 - Al usar el formato de variable de entorno (`DD_APM_IGNORE_RESOURCES`), los valores deben proporcionarse como una lista de cadenas separadas por comas.
-- La sintaxis regex que acepta el Agente de Trazas es evaluada por [regexp][6] de Go.
-- Dependiendo de su estrategia de implementación, es posible que deba ajustar la regex escapando caracteres especiales.
-- Si utiliza contenedores dedicados con Kubernetes, asegúrese de que la variable de entorno para la opción de recurso ignorado se esté aplicando al contenedor **trace-agent**.
+- La sintaxis de expresión regular que acepta el Trace Agent es evaluada por [regexp][6] de Go.
+- Dependiendo de su estrategia de implementación, es posible que deba ajustar la expresión regular escapando los caracteres especiales.
+- Si utiliza contenedores dedicados con Kubernetes, asegúrese de que la variable de entorno para la opción de ignorar recursos se esté aplicando al contenedor **trace-agent**.
 
 #### Ejemplo {#example}
 
-Considere una traza que contiene llamadas a `/api/healthcheck` de las que no desea trazas:
+Considere una traza que contiene llamadas a `/api/healthcheck` de las cuales no desea obtener trazas:
 
-{{< img src="tracing/guide/ignoring_apm_resources/ignoreresources.png" alt="Gráfico de llamas de un recurso que desea que el SDK ignore" style="width:90%;">}}
+{{< img src="tracing/guide/ignoring_apm_resources/ignoreresources.png" alt="Gráfico de llama de un recurso que desea que el SDK ignore" style="width:90%;">}}
 
-Tome nota del nombre del recurso del span raíz global.
+Tome nota del nombre del recurso del tramo raíz global.
 
 - Nombre de la operación: `rack.request`
 - Nombre del recurso: `Api::HealthchecksController#index`
 - Http.url: `/api/healthcheck`
 
-Para usar correctamente la opción de recurso ignorado, la regla regex escrita debe coincidir con el nombre del recurso, `Api::HealthchecksController#index`. Existen algunas opciones de regex, pero para filtrar rastros de este recurso tal como está, un regex potencial a utilizar es `Api::HealthchecksController#index$`.
+Para usar la opción de ignorar recursos correctamente, la regla de expresión regular escrita debe coincidir con el nombre del recurso, `Api::HealthchecksController#index`. Son posibles algunas opciones de expresiones regulares, pero para filtrar las trazas de este recurso exactamente como está, una posible expresión regular a usar es `Api::HealthchecksController#index$`.
 
-Dependiendo de cómo lo implementes, la sintaxis se ve un poco diferente:
+Según cómo realice la implementación, la sintaxis varía ligeramente:
 
 {{< tabs >}}
 {{% tab "datadog.yaml" %}}
@@ -285,9 +285,9 @@ apm_config:
 {{< /code-block >}}
 
 {{% /tab %}}
-{{% tab "Docker compose" %}}
+{{% tab "Docker Compose" %}}
 
-En la lista de variables de entorno del contenedor del Agente de Datadog, agrega `DD_APM_IGNORE_RESOURCES` con un patrón como el ejemplo a continuación. Docker Compose tiene su propia [sustitución de variables][1] a considerar cuando usas caracteres especiales como `$`.
+En la lista de variables de entorno del contenedor del Datadog Agent, agregue `DD_APM_IGNORE_RESOURCES` con un patrón como el ejemplo a continuación. Docker Compose tiene su propia [sustitución de variables][1] que debe considerar cuando utiliza caracteres especiales como `$`.
 
 {{< code-block lang="yaml" >}}
     environment:
@@ -307,7 +307,7 @@ Para múltiples valores:
 {{% /tab %}}
 {{% tab "Docker run" %}}
 
-En tu comando de docker run para iniciar el Agente de Datadog, agrega `DD_APM_IGNORE_RESOURCES`:
+En su comando docker run para iniciar el Datadog Agent, agregue `DD_APM_IGNORE_RESOURCES`:
 
 {{< code-block lang="shell" >}}
 docker run -d --name datadog-agent \
@@ -330,9 +330,9 @@ Para múltiples valores:
 {{< /code-block >}}
 
 {{% /tab %}}
-{{% tab "Kubernetes daemonset" %}}
+{{% tab "Kubernetes DaemonSet" %}}
 
-En el contenedor dedicado del trace-agent, agrega la variable de entorno `DD_APM_IGNORE_RESOURCES`:
+En el contenedor dedicado trace-agent, agregue la variable de entorno `DD_APM_IGNORE_RESOURCES`:
 
 {{< code-block lang="yaml" >}}
     - name: trace-agent
@@ -383,7 +383,7 @@ Para múltiples valores:
 {{% /tab %}}
 {{% tab "Kubernetes Helm" %}}
 
-En la sección `traceAgent` del archivo `values.yaml`, agrega `DD_APM_IGNORE_RESOURCES` en la sección `env`, luego [inicia helm como de costumbre][1].
+En la sección `traceAgent` del archivo `values.yaml`, agregue `DD_APM_IGNORE_RESOURCES` en la sección `env` y luego [inicie helm como de costumbre][1].
 
 {{< code-block lang="yaml" filename="values.yaml" >}}
     traceAgent:
@@ -401,7 +401,7 @@ Para múltiples valores:
           value: value1, Api::HealthchecksController#index$
 {{< /code-block >}}
 
-Alternativamente, puedes establecer `agents.containers.traceAgent.env` en el comando `helm install`:
+Alternativamente, puede establecer `agents.containers.traceAgent.env` en el comando `helm install`:
 
 {{< code-block lang="shell" >}}
 helm install dd-agent -f values.yaml \
@@ -413,9 +413,9 @@ helm install dd-agent -f values.yaml \
 
 [1]: /es/agent/kubernetes/?tab=helm#installation
 {{% /tab %}}
-{{% tab "Definición de Tarea de Amazon ECS" %}}
+{{% tab "Definición de tarea de Amazon ECS" %}}
 
-Si usas Amazon ECS (como en EC2), en la definición de tu contenedor del Agente de Datadog, agrega la variable de entorno `DD_APM_IGNORE_RESOURCES` con los valores de tal manera que el JSON evalúe a algo como esto:
+Si utiliza Amazon ECS (como en EC2), en la definición de su contenedor del Datadog Agent, agregue la variable de entorno `DD_APM_IGNORE_RESOURCES` con los valores de tal manera que el JSON se evalúe como algo parecido a esto:
 
 {{< code-block lang="json" >}}
     "environment": [
@@ -430,24 +430,42 @@ Si usas Amazon ECS (como en EC2), en la definición de tu contenedor del Agente 
 {{% /tab %}}
 {{< /tabs >}}
 
-<div class="alert alert-danger">Filtrar trazas de esta manera elimina estas solicitudes de <a href="/tracing/guide/metrics_namespace/">métricas de traza</a>. Para información sobre cómo reducir la ingestión sin afectar las métricas de traza, consulta <a href="/tracing/trace_ingestion/ingestion_controls">controles de ingestión</a>.</div>
+### Elección entre etiquetas de filtro y recursos ignorados {#choosing-between-filter-tags-and-ignore-resources}
 
-## Configuración del trazador {#tracer-configuration}
+Ambas opciones verifican solo el tramo raíz de una traza:
 
-Algunos trazadores para algunos lenguajes pueden descartar trazas antes de que sean enviadas al Agente de Datadog. Usa esta opción si tienes requisitos específicos de la aplicación.
+- **Las etiquetas de filtro** buscan coincidencias con una clave de etiqueta y un valor en el tramo raíz. El nombre de la operación y el nombre del recurso no son etiquetas, por lo que las etiquetas de filtro no pueden coincidir con ellos.
+- **Ignorar recursos** busca coincidencias entre el nombre del recurso del tramo raíz y una expresión regular.
+
+Por ejemplo, para descartar trazas cuyo tramo raíz sea un comando `SET` de Redis, primero busque el tramo raíz en el Trace Explorer y verifique su nombre de operación, nombre de recurso y etiquetas. En el SDK de Python:
+
+- El nombre de la operación es `redis.command`. Debido a que no es una etiqueta, `DD_APM_FILTER_TAGS_REJECT="redis.command:SET"` no descarta estas trazas.
+- De forma predeterminada, el nombre del recurso es el nombre del comando, `SET`. Busque coincidencias con la opción de ignorar recursos:
+
+  ```shell
+  DD_APM_IGNORE_RESOURCES="^SET$"
+  ```
+
+Si la llamada a Redis es un tramo secundario de una traza más grande, como una solicitud web, ninguna de las opciones la descarta.
+
+<div class="alert alert-danger">Filtrar trazas de esta manera elimina estas solicitudes de las <a href="/tracing/guide/metrics_namespace/">métricas de traza</a>. Para obtener información sobre cómo reducir la ingesta sin afectar las métricas de traza, consulte los <a href="/tracing/trace_ingestion/ingestion_controls">controles de ingesta</a>.</div>
+
+## Configuración del tracer {#tracer-configuration}
+
+Algunos tracers de lenguajes de programación pueden descartar trazas antes de enviarlas al Datadog Agent. Utilice esta opción si tiene requisitos específicos de la aplicación.
 
 <div class="alert alert-warning">
-1. Si la solicitud está asociada con una traza distribuida, la traza resultante puede tener imprecisión de muestreo si se eliminan partes de ella debido a estas reglas de filtrado.<br> 
-2. Filtrar las trazas de esta manera elimina estas solicitudes de <a href="/tracing/guide/metrics_namespace/">métricas de traza</a>. Para obtener información sobre cómo reducir la ingesta sin afectar las métricas de traza, consulte <a href="/tracing/trace_ingestion/ingestion_controls">controles de ingesta</a>.</div>
+1. Si la solicitud está asociada con una traza distribuida, la traza resultante puede presentar imprecisiones de muestreo si descarta partes de ella debido a estas reglas de filtrado.<br> 
+2. Filtrar trazas de esta manera elimina estas solicitudes de las <a href="/tracing/guide/metrics_namespace/">métricas de traza</a>. Para obtener información sobre cómo reducir la ingesta sin afectar las métricas de traza, consulte los <a href="/tracing/trace_ingestion/ingestion_controls">controles de ingesta</a>.</div>
 
 
 {{< programming-lang-wrapper langs="ruby,python,nodeJS,java" >}}
 
 {{< programming-lang lang="ruby" >}}
 
-El rastreador de Ruby tiene una canalización de post-procesamiento que elimina las trazas que cumplen con ciertos criterios. Más información y ejemplos se pueden encontrar en [Post-procesamiento de trazas][1].
+El rastreador de Ruby tiene una canalización de posprocesamiento que elimina las trazas que cumplen con ciertos criterios. Puede encontrar más información y ejemplos en [Posprocesamiento de trazas][1].
 
-Por ejemplo, si el nombre del recurso es `Api::HealthchecksController#index`, use la clase `Datadog::Tracing::Pipeline::SpanFilter` para eliminar las trazas que contienen el nombre del recurso. Este filtro también se puede usar para filtrar otros metadatos disponibles para el [objeto de tramo][2].
+Por ejemplo, si el nombre del recurso es `Api::HealthchecksController#index`, utilice la clase `Datadog::Tracing::Pipeline::SpanFilter` para eliminar las trazas que contienen el nombre del recurso. Este filtro también se puede utilizar para buscar coincidencias en otros metadatos disponibles para el [objeto de tramo][2].
 
 ```
 Datadog::Tracing.before_flush(
@@ -463,7 +481,7 @@ Datadog::Tracing.before_flush(
 
 El rastreador de Python proporciona una opción para filtrar trazas no deseadas:
 
-### Usando filtros personalizados {#using-custom-filters}
+### Uso de filtros personalizados {#using-custom-filters}
 
 Para casos de uso avanzados, puede crear filtros personalizados:
 
@@ -490,7 +508,7 @@ tracer.configure(trace_processors=[CustomFilter(r'http://.*/healthcheck$')])
 
 {{< programming-lang lang="nodeJS" >}}
 
-Configure una lista de bloqueo en el plugin [Http][1]. Tenga en cuenta en qué coincide la lista de bloqueo según la documentación de la API. Por ejemplo, las solicitudes Http entrantes coinciden con las rutas de URL, así que si la etiqueta de tramo de la traza es `http.url` y es `http://<domain>/healthcheck`, escriba una regla que coincida con la `healthcheck` URL:
+Configure una lista de bloqueo en el complemento [Http][1]. Consulte en la documentación de la API los criterios de coincidencia de la lista de bloqueo. Por ejemplo, las solicitudes Http entrantes coinciden con las rutas de URL, así que si la etiqueta de tramo `http.url` de la traza es `http://<domain>/healthcheck`, escriba una regla que coincida con la URL `healthcheck`:
 
 
 ```
@@ -509,16 +527,16 @@ tracer.use('http', {
 //import http
 
 ```
-<div class="alert alert-info">La configuración del SDK para la integración debe venir <em>antes</em> de que se importe ese módulo instrumentado.</div>
+<div class="alert alert-info">La configuración del SDK para la integración debe realizarse <em>antes</em> de que se importe ese módulo instrumentado.</div>
 
 [1]: https://datadoghq.dev/dd-trace-js/interfaces/export_.plugins.connect.html#blocklist
 {{< /programming-lang >}}
 
 {{< programming-lang lang="java" >}}
 
-El rastreador de Java tiene una opción para un `TraceInterceptor` personalizado para filtrar ciertos tramos. Consulte [Extensión de trazadores][1].
+El rastreador de Java tiene una opción para un `TraceInterceptor` personalizado para filtrar ciertos tramos. Consulte [Extender rastreadores][1].
 
-Por ejemplo, si su nombre de recurso es `GET /healthcheck`, escriba un interceptor de traza que elimine las trazas que contengan este nombre de recurso. Ajuste la lógica para satisfacer su caso de uso.
+Por ejemplo, si el nombre de su recurso es `GET /healthcheck`, escriba un interceptor de trazas que descarte las trazas que contengan ese nombre de recurso. Ajuste la lógica para satisfacer su caso de uso.
 
 ```
 public class GreetingController {

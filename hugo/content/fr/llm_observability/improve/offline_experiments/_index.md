@@ -53,6 +53,9 @@ Agent Observability [Offline Experiments][1] prend en charge l'intégralité du 
 - Exécuter et gérer des expériences hors ligne
 - Comparer les résultats pour évaluer l'impact
 
+{{< youtube id="8Ofb9215Xzw" title="Un LLM moins coûteux peut-il offrir la même qualité ? Tester avec Datadog Agent Observability" >}}
+<br/>
+
 ## Configurer des expériences hors ligne {#set-up-offline-experiments}
 
 Suivez le guide [Set Up and Use Agent Observability Offline Experiments][3] pour installer le SDK, configurer les identifiants, créer des jeux de données, définir des tâches et des évaluateurs, exécuter des expériences hors ligne et examiner les résultats.

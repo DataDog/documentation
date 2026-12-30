@@ -305,7 +305,7 @@ Attributes identifying the cloud resource affected by the finding.
     <tr>
       <td><code>configuration</code></td>
       <td>object</td>
-      <td><strong>Path:</strong> <code>@cloud_resource.configuration</code><br>Configuration of the cloud resource, as returned by the cloud provider.</td>
+      <td><strong>Path:</strong> <code>@cloud_resource.configuration</code><br>Configuration of the cloud resource, as returned by the cloud provider. Contains the provider's attributes for the resource type, so attributes differ between resource types. Queries may filter on any attribute, for example <code>@cloud_resource.configuration.architecture</code> for <code>aws_ec2_instance</code> resources.</td>
     </tr>
     <tr>
       <td><code>context</code></td>
@@ -568,6 +568,11 @@ Container image where the finding was detected, including registry, repository, 
       <td><code>built_at</code></td>
       <td>integer</td>
       <td><strong>Path:</strong> <code>@container_image.built_at</code><br>Timestamp in milliseconds (UTC) when the container image was built. Absent when the build time is unknown.</td>
+    </tr>
+    <tr>
+      <td><code>catalog_source</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@container_image.catalog_source</code><br>Indicates where the container image was identified. Valid values: <code>public_catalog</code>, <code>private_registry</code>. <code>public_catalog</code> when the image is identified from the Datadog catalog of public images. <code>private_registry</code> when the image is identified from the organization's private registries, including copies of public images stored there. Absent when the source cannot be determined.</td>
     </tr>
     <tr>
       <td><code>git_repository_url</code></td>
@@ -901,6 +906,16 @@ Attributes identifying the Infrastructure as Code (IaC) resource related to the 
   </thead>
   <tbody>
     <tr>
+      <td><code>change</code></td>
+      <td>object</td>
+      <td><strong>Path:</strong> <code>@iac_resource.change</code><br>Describes the change the Terraform plan makes to the affected resource. Not set when the plan action is unknown: a finding whose <code>detection_sources</code> include <code>plan</code> but that has no <code>change</code> is a plan finding with an unknown action. Findings detected only in HCL files have <code>detection_sources</code> set to <code>hcl</code> only and never have <code>change</code>. Not set when <code>platform</code> is not <code>terraform</code>.</td>
+    </tr>
+    <tr>
+      <td><code>detection_sources</code></td>
+      <td>array (string)</td>
+      <td><strong>Path:</strong> <code>@iac_resource.detection_sources</code><br>Terraform inputs the scanner detected the finding in, sorted and without duplicates. Valid values: <code>hcl</code> for HCL (HashiCorp Configuration Language) files, <code>plan</code> for a Terraform plan. Not set when <code>platform</code> is not <code>terraform</code>. May be absent for findings reported by earlier scanner versions.</td>
+    </tr>
+    <tr>
       <td><code>module</code></td>
       <td>object</td>
       <td><strong>Path:</strong> <code>@iac_resource.module</code><br>Describes the module that contains the affected resource and how the scanned repository reaches it.</td>
@@ -914,6 +929,32 @@ Attributes identifying the Infrastructure as Code (IaC) resource related to the 
       <td><code>provider</code></td>
       <td>string</td>
       <td><strong>Path:</strong> <code>@iac_resource.provider</code><br>IaC (Infrastructure as Code) provider where the resource is defined (for example, <code>aws</code>, <code>gcp</code>, <code>azure</code>).</td>
+    </tr>
+  </tbody>
+</table>
+
+### Change
+
+Describes the change the Terraform plan makes to the affected resource. Not set when the plan action is unknown: a finding whose `detection_sources` include `plan` but that has no `change` is a plan finding with an unknown action. Findings detected only in HCL files have `detection_sources` set to `hcl` only and never have `change`. Not set when `platform` is not `terraform`.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Attribute name</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>action</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@iac_resource.change.action</code><br>Indicates the change the Terraform plan makes to the affected resource. Valid values: <code>create</code>, <code>update</code>, <code>replace</code>, <code>delete</code>, <code>forget</code>, <code>read</code> (data source read), <code>no_op</code> (no change). <code>replace</code> creates a new object in place of the existing one, which is destroyed or forgotten. <code>forget</code> removes the object from the Terraform state but keeps the infrastructure, so it is not a deletion. A finding merged from several resource instances or plans holds their most significant action: <code>replace</code>, then <code>create</code>, <code>update</code>, an unknown action, <code>forget</code>, <code>delete</code>, <code>read</code>, and <code>no_op</code>. <code>change</code> is not set when the most significant action is unknown.</td>
+    </tr>
+    <tr>
+      <td><code>is_importing</code></td>
+      <td>boolean</td>
+      <td><strong>Path:</strong> <code>@iac_resource.change.is_importing</code><br><code>true</code> if the plan imports the affected resource into the Terraform state, whatever the action (an import can be <code>no_op</code>), <code>false</code> otherwise. Always set when <code>change</code> is set. A merged finding is <code>true</code> if any of its plan findings imports the resource, unless its most significant action is unknown: then <code>change</code> is not set.</td>
     </tr>
   </tbody>
 </table>
@@ -1730,7 +1771,7 @@ Version declared for the root parent.
 
 {{% collapse-content title="Remediation" level="h3" id="remediation" %}}
 
-Information about the finding's remediation.
+Information about the finding's remediation. For `workload_activity` findings, only workload hardening rules set it: other workload activity findings have no remediation.
 
 <table>
   <thead>
@@ -1741,6 +1782,11 @@ Information about the finding's remediation.
     </tr>
   </thead>
   <tbody>
+    <tr>
+      <td><code>applies_to_image</code></td>
+      <td>object</td>
+      <td><strong>Path:</strong> <code>@remediation.applies_to_image</code><br>Image that the recommended remediation applies to. For an image upgrade, this is the image to replace. For a package fix, this is the image whose package must be upgraded. Absent when no remediation is available or the image has no known digest.</td>
+    </tr>
     <tr>
       <td><code>base_image</code></td>
       <td>object</td>
@@ -1789,7 +1835,7 @@ Information about the finding's remediation.
     <tr>
       <td><code>recommended</code></td>
       <td>object</td>
-      <td><strong>Path:</strong> <code>@remediation.recommended</code><br>Recommended remediation details.</td>
+      <td><strong>Path:</strong> <code>@remediation.recommended</code><br>Recommended remediation details. Its shape depends on the finding type. For vulnerability findings, it holds the recommended package, typed by <code>recommended_type</code>. For <code>workload_activity</code> findings, it holds a configuration fragment: <code>format</code> (<code>yaml</code> or <code>json</code>), <code>fragment</code> (the content to apply) and an optional <code>target_path</code>. When present, <code>target_path</code> is the JSONPath of the insertion point in the workload manifest; it is absent for host workloads and JSON seccomp profiles.</td>
     </tr>
     <tr>
       <td><code>recommended_type</code></td>
@@ -1800,6 +1846,32 @@ Information about the finding's remediation.
       <td><code>root_package</code></td>
       <td>object</td>
       <td><strong>Path:</strong> <code>@remediation.root_package</code><br>Remediation root package information.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Applies To Image
+
+Image that the recommended remediation applies to. For an image upgrade, this is the image to replace. For a package fix, this is the image whose package must be upgraded. Absent when no remediation is available or the image has no known digest.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Attribute name</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>catalog_source</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.applies_to_image.catalog_source</code><br>Catalog the referenced image was identified from. Valid values: <code>public_catalog</code>, <code>private_registry</code>. The value equals the <code>catalog_source</code> of that image in the <code>container_image</code> chain. Absent when the source cannot be determined.</td>
+    </tr>
+    <tr>
+      <td><code>repo_digests</code></td>
+      <td>array (string)</td>
+      <td><strong>Path:</strong> <code>@remediation.applies_to_image.repo_digests</code><br>Repository digests (<code>sha256:...</code>) of the image. The list equals the <code>repo_digests</code> of the referenced image in the <code>container_image</code> chain.</td>
     </tr>
   </tbody>
 </table>
@@ -1908,7 +1980,7 @@ Code changes required to remediate the finding.
     <tr>
       <td><code>content</code></td>
       <td>string</td>
-      <td><strong>Path:</strong> <code>@remediation.code_update.edits.content</code><br>Contents of the code change.</td>
+      <td><strong>Path:</strong> <code>@remediation.code_update.edits.content</code><br>Contains the code inserted by the change. Required when <code>type</code> is <code>add</code>, <code>update</code>, or <code>unknown</code>. May be omitted when <code>type</code> is <code>remove</code>.</td>
     </tr>
     <tr>
       <td><code>line_end</code></td>
@@ -2127,6 +2199,11 @@ Remediation package information.
       <td><code>closest_no_vulnerabilities</code></td>
       <td>array (object)</td>
       <td><strong>Path:</strong> <code>@remediation.package.closest_no_vulnerabilities</code><br>Closest package version with no vulnerabilities.</td>
+    </tr>
+    <tr>
+      <td><code>latest_minimum_risk_only_no_fix_vulnerabilities</code></td>
+      <td>array (object)</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities</code><br>Latest package version that only contains vulnerabilities for which no fix is available, minimizing risk exposure.</td>
     </tr>
     <tr>
       <td><code>latest_no_critical</code></td>
@@ -2757,6 +2834,160 @@ Advisories that will remain unfixed if the remediation is applied.
   </tbody>
 </table>
 
+### Latest Minimum Risk Only No Fix Vulnerabilities
+
+Latest package version that only contains vulnerabilities for which no fix is available, minimizing risk exposure.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Attribute name</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>fixed_advisories</code></td>
+      <td>array (object)</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories</code><br>Advisories that the remediation will fix.</td>
+    </tr>
+    <tr>
+      <td><code>has_incomplete_data</code></td>
+      <td>boolean</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.has_incomplete_data</code><br>Flag to indicate whether the remediation may have incomplete dependency data and therefore may not be 100% accurate.</td>
+    </tr>
+    <tr>
+      <td><code>is_auto_solvable</code></td>
+      <td>boolean</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.is_auto_solvable</code><br>Flag to indicate whether the remediation is autosolvable (only recompiling is needed).</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.name</code><br>Recommended package name that fixes the finding.</td>
+    </tr>
+    <tr>
+      <td><code>new_advisories</code></td>
+      <td>array (object)</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories</code><br>Advisories that will appear if the remediation is applied.</td>
+    </tr>
+    <tr>
+      <td><code>original_name</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.original_name</code><br>Original name of the recommended package that fixes the finding.</td>
+    </tr>
+    <tr>
+      <td><code>published_at</code></td>
+      <td>integer</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.published_at</code><br>Timestamp in milliseconds (UTC) when the recommended package version was published.</td>
+    </tr>
+    <tr>
+      <td><code>remaining_advisories</code></td>
+      <td>array (object)</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories</code><br>Advisories that will remain unfixed if the remediation is applied.</td>
+    </tr>
+    <tr>
+      <td><code>version</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.version</code><br>Recommended package version that fixes the finding.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Fixed Advisories
+
+Advisories that the remediation will fix.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Attribute name</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>base_severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.base_severity</code><br>Base severity of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>id</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.id</code><br>Identifier of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.severity</code><br>Contains the adjusted severity of the advisory. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### New Advisories
+
+Advisories that will appear if the remediation is applied.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Attribute name</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>base_severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.base_severity</code><br>Base severity of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>id</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.id</code><br>Identifier of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.severity</code><br>Contains the adjusted severity of the advisory. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Remaining Advisories
+
+Advisories that will remain unfixed if the remediation is applied.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Attribute name</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>base_severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.base_severity</code><br>Base severity of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>id</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.id</code><br>Identifier of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.severity</code><br>Contains the adjusted severity of the advisory. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
 ### Latest No Critical
 
 The latest remediation package version with no critical vulnerabilities (based on base score).
@@ -3097,6 +3328,11 @@ Remediation root package information.
       <td><code>closest_no_vulnerabilities</code></td>
       <td>array (object)</td>
       <td><strong>Path:</strong> <code>@remediation.root_package.closest_no_vulnerabilities</code><br>Closest package version with no vulnerabilities.</td>
+    </tr>
+    <tr>
+      <td><code>latest_minimum_risk_only_no_fix_vulnerabilities</code></td>
+      <td>array (object)</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities</code><br>Latest package version that only contains vulnerabilities for which no fix is available, minimizing risk exposure.</td>
     </tr>
     <tr>
       <td><code>latest_no_critical</code></td>
@@ -3723,6 +3959,160 @@ Advisories that will remain unfixed if the remediation is applied.
       <td><code>severity</code></td>
       <td>string</td>
       <td><strong>Path:</strong> <code>@remediation.root_package.closest_no_vulnerabilities.remaining_advisories.severity</code><br>Contains the adjusted severity of the advisory. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Latest Minimum Risk Only No Fix Vulnerabilities
+
+Latest package version that only contains vulnerabilities for which no fix is available, minimizing risk exposure.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Attribute name</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>fixed_advisories</code></td>
+      <td>array (object)</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories</code><br>Advisories that the remediation will fix.</td>
+    </tr>
+    <tr>
+      <td><code>has_incomplete_data</code></td>
+      <td>boolean</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.has_incomplete_data</code><br>Flag to indicate whether the remediation may have incomplete dependency data and therefore may not be 100% accurate.</td>
+    </tr>
+    <tr>
+      <td><code>is_auto_solvable</code></td>
+      <td>boolean</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.is_auto_solvable</code><br>Flag to indicate whether the remediation is autosolvable (only recompiling is needed).</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.name</code><br>Recommended package name that fixes the finding.</td>
+    </tr>
+    <tr>
+      <td><code>new_advisories</code></td>
+      <td>array (object)</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories</code><br>Advisories that will appear if the remediation is applied.</td>
+    </tr>
+    <tr>
+      <td><code>original_name</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.original_name</code><br>Original name of the recommended package that fixes the finding.</td>
+    </tr>
+    <tr>
+      <td><code>published_at</code></td>
+      <td>integer</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.published_at</code><br>Timestamp in milliseconds (UTC) when the recommended package version was published.</td>
+    </tr>
+    <tr>
+      <td><code>remaining_advisories</code></td>
+      <td>array (object)</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories</code><br>Advisories that will remain unfixed if the remediation is applied.</td>
+    </tr>
+    <tr>
+      <td><code>version</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.version</code><br>Recommended package version that fixes the finding.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Fixed Advisories
+
+Advisories that the remediation will fix.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Attribute name</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>base_severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.base_severity</code><br>Base severity of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>id</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.id</code><br>Identifier of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.severity</code><br>Contains the adjusted severity of the advisory. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### New Advisories
+
+Advisories that will appear if the remediation is applied.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Attribute name</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>base_severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.base_severity</code><br>Base severity of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>id</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.id</code><br>Identifier of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.severity</code><br>Contains the adjusted severity of the advisory. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Remaining Advisories
+
+Advisories that will remain unfixed if the remediation is applied.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Attribute name</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>base_severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.base_severity</code><br>Base severity of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>id</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.id</code><br>Identifier of the advisory.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.severity</code><br>Contains the adjusted severity of the advisory. Valid values: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -4581,6 +4971,11 @@ Evidence and indicators about whether the vulnerability is classified as an emer
   </thead>
   <tbody>
     <tr>
+      <td><code>evidence</code></td>
+      <td>object</td>
+      <td><strong>Path:</strong> <code>@risk_details.is_emerging.evidence</code><br>Evidence for the classification of the vulnerability as emerging.</td>
+    </tr>
+    <tr>
       <td><code>impact_cvss</code></td>
       <td>string</td>
       <td><strong>Path:</strong> <code>@risk_details.is_emerging.impact_cvss</code><br>How emerging vulnerability status affects the CVSS scoring. Valid values: <code>riskier</code>, <code>neutral</code>, <code>safer</code>, <code>unknown</code>.</td>
@@ -4589,6 +4984,27 @@ Evidence and indicators about whether the vulnerability is classified as an emer
       <td><code>value</code></td>
       <td>boolean</td>
       <td><strong>Path:</strong> <code>@risk_details.is_emerging.value</code><br>Same as <code>risk.is_emerging</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Evidence
+
+Evidence for the classification of the vulnerability as emerging.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Attribute name</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>emerging_card_ids</code></td>
+      <td>array (string)</td>
+      <td><strong>Path:</strong> <code>@risk_details.is_emerging.evidence.emerging_card_ids</code><br>Contains the IDs of the security research cards that classify the vulnerability as emerging.</td>
     </tr>
   </tbody>
 </table>
@@ -5255,7 +5671,7 @@ Information specific to secret findings, such as the secret's validation status.
 
 {{% collapse-content title="Sensitive Data" level="h3" id="sensitive-data" %}}
 
-Attributes specific to Sensitive Data Scanner (SDS) findings.
+Attributes specific to Sensitive Data findings.
 
 <table>
   <thead>
@@ -5469,11 +5885,6 @@ Information specific to vulnerabilities.
       <td><strong>Path:</strong> <code>@vulnerability.cisa</code><br>Cybersecurity and Infrastructure Security Agency (CISA) metadata for the vulnerability.</td>
     </tr>
     <tr>
-      <td><code>cisa_bod2604_remediation_timeline</code></td>
-      <td>string</td>
-      <td><strong>Path:</strong> <code>@vulnerability.cisa_bod2604_remediation_timeline</code><br>(deprecated) Maximum time, in calendar days, to remediate the vulnerability under CISA Binding Operational Directive (BOD) 26-04. Valid values: <code>three_days_and_forensic_triage</code>, <code>three_days</code>, <code>fourteen_days</code>, <code>sixty_days</code>, <code>fix_on_system_upgrade</code>. Datadog recomputes this value when CISA or exposure inputs change. Use <code>@vulnerability.cisa.bod2604_remediation_timeline</code> instead.</td>
-    </tr>
-    <tr>
       <td><code>confidence</code></td>
       <td>string</td>
       <td><strong>Path:</strong> <code>@vulnerability.confidence</code><br>The assessed likelihood of the vulnerability being a true positive.</td>
@@ -5496,12 +5907,17 @@ Information specific to vulnerabilities.
     <tr>
       <td><code>hash</code></td>
       <td>string</td>
-      <td><strong>Path:</strong> <code>@vulnerability.hash</code><br>Vulnerability hash used to correlate the same vulnerability across SCA (Software Composition Analysis) runtime and static analysis.</td>
+      <td><strong>Path:</strong> <code>@vulnerability.hash</code><br>Vulnerability hash used to correlate the same vulnerability across SCA (Software Composition Analysis) runtime and static analysis. Identifies the same vulnerability across scans rather than a specific static-to-runtime finding match.</td>
     </tr>
     <tr>
       <td><code>introduced_at_commit</code></td>
       <td>object</td>
       <td><strong>Path:</strong> <code>@vulnerability.introduced_at_commit</code><br>Contains details of the Git commit that introduced the vulnerability.</td>
+    </tr>
+    <tr>
+      <td><code>introduced_in_images</code></td>
+      <td>array (object)</td>
+      <td><strong>Path:</strong> <code>@vulnerability.introduced_in_images</code><br>Images that introduce the vulnerable package. Attribution is limited to the images identified in the <code>container_image</code> chain. <code>is_inherited_from_base_image</code> indicates whether the package comes from a base image; this field identifies the images. Absent when any introducing image has no known digest.</td>
     </tr>
     <tr>
       <td><code>is_emerging</code></td>
@@ -5656,6 +6072,32 @@ Contains details about the person who applied the commit to the repository.
       <td><code>name</code></td>
       <td>string</td>
       <td><strong>Path:</strong> <code>@vulnerability.introduced_at_commit.committer.name</code><br>Name of the committer.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Introduced In Images
+
+Images that introduce the vulnerable package. Attribution is limited to the images identified in the `container_image` chain. `is_inherited_from_base_image` indicates whether the package comes from a base image; this field identifies the images. Absent when any introducing image has no known digest.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Attribute name</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>catalog_source</code></td>
+      <td>string</td>
+      <td><strong>Path:</strong> <code>@vulnerability.introduced_in_images.catalog_source</code><br>Catalog the referenced image was identified from. Valid values: <code>public_catalog</code>, <code>private_registry</code>. The value equals the <code>catalog_source</code> of that image in the <code>container_image</code> chain. Absent when the source cannot be determined.</td>
+    </tr>
+    <tr>
+      <td><code>repo_digests</code></td>
+      <td>array (string)</td>
+      <td><strong>Path:</strong> <code>@vulnerability.introduced_in_images.repo_digests</code><br>Repository digests (<code>sha256:...</code>) of the image. The list equals the <code>repo_digests</code> of the referenced image in the <code>container_image</code> chain.</td>
     </tr>
   </tbody>
 </table>

@@ -3,7 +3,8 @@ aliases:
 - /es/llm_observability/improve/experiments/
 - /es/llm_observability/experiments_preview
 - /es/llm_observability/experiments/
-description: Una descripción general de la función Agent Observability Offline Experiments.
+description: Una descripción general de la función de Offline Experiments de Agent
+  Observability.
 further_reading:
 - link: /llm_observability/guide/offline_experiments
   tag: Documentación
@@ -41,24 +42,27 @@ further_reading:
   text: Optimice los costos de IA con Agent Observability
 - link: https://www.datadoghq.com/blog/fine-tuning-patterns-baseten/
   tag: Blog
-  text: Cómo realizamos el ajuste fino de un modelo más rápido para Patterns en Baseten
+  text: Cómo ajustamos un modelo más rápido para Patterns en Baseten
 title: Offline Experiments
 ---
-{{< img src="llm_observability/experiments/Experiments_LLMO.png" alt="Agent Observability, vista de experimento. Encabezado: \"Comparación de 6 experimentos offline en 9 campos\". Visualización de un gráfico de líneas que muestra la precisión, la corrección, la duración, el costo estimado y otras métricas de varios experimentos offline." style="width:100%;" >}}
+{{< img src="llm_observability/experiments/Experiments_LLMO.png" alt="Agent Observability, vista de experimento. Encabezado: \"Comparación de 6 experimentos sin conexión en 9 campos\". Visualización de gráfico de líneas que muestra la precisión, exactitud, duración, costo estimado y otras métricas de varios experimentos sin conexión." style="width:100%;" >}}
 
 Agent Observability [Offline Experiments][1] admite todo el ciclo de vida de la creación de aplicaciones y agentes de LLM. Le ayuda a comprender cómo los cambios en los prompts, modelos, proveedores o la arquitectura del sistema afectan el rendimiento. Con esta función, puede:
 
-- Crear y versionar conjuntos de datos
-- Ejecutar y gestionar experimentos offline
+- Crear y versionar datasets
+- Ejecutar y gestionar experimentos sin conexión
 - Comparar resultados para evaluar el impacto
 
-## Configurar experimentos offline {#set-up-offline-experiments}
+{{< youtube id="8Ofb9215Xzw" title="¿Puede un LLM más económico ofrecer la misma calidad? Pruébelo con Datadog Agent Observability" >}}
+<br/>
 
-Siga la guía [Configuración y uso de Agent Observability Offline Experiments][3] para instalar el SDK, configurar las credenciales, crear conjuntos de datos, definir tareas y evaluadores, ejecutar experimentos offline y revisar los resultados.
+## Configurar experimentos sin conexión {#set-up-offline-experiments}
 
-## Guías prácticas {#cookbooks}
+Siga la guía [Configure y use Offline Experiments de Agent Observability][3] para instalar el SDK, configurar las credenciales, crear datasets, definir tareas y evaluadores, ejecutar experimentos sin conexión y revisar los resultados.
 
-Para obtener ejemplos detallados de lo que puede hacer con Offline Experiments, consulte los [notebooks de Jupyter][2] proporcionados por Datadog.
+## Cookbooks {#cookbooks}
+
+Para obtener ejemplos detallados de lo que puede hacer con Offline Experiments, consulte los [Jupyter notebooks][2] proporcionados por Datadog.
 
 ## Lecturas adicionales {#further-reading}
 

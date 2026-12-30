@@ -21,7 +21,7 @@ further_reading:
   text: AWS VPC ピアリングを使用して AWS PrivateLink 経由で Datadog に接続する
 - link: https://www.datadoghq.com/blog/datadog-aws-cross-region-privatelink/
   tag: ブログ
-  text: AWS PrivateLink を使用したクロスリージョンの Datadog 接続でコストを削減してセキュリティを強化します。
+  text: AWS PrivateLink を使用したクロスリージョンの Datadog 接続でコストを削減し、セキュリティを強化する
 title: AWS PrivateLink を介して Datadog に接続する
 ---
 {{% site-region region="us3,us5,eu,gov,gov2" %}}
@@ -32,19 +32,19 @@ title: AWS PrivateLink を介して Datadog に接続する
 
 ## 概要 {#overview}
 
-このガイドでは Datadog で使用するために [AWS PrivateLink][11] の構成方法についてご説明します。まずはローカルの Datadog Agent がデータを送信可能な VPC の内部エンドポイントを構成します。その後、VPC エンドポイントを Datadog の VPC 内にあるエンドポイントと紐付けます。
+このガイドでは、Datadog で使用するための [AWS PrivateLink][11] の構成方法について説明します。全体的なプロセスは、ローカルの Datadog Agent がデータを送信できる内部エンドポイントを VPC に構成する手順で構成されます。その後、VPC エンドポイントは Datadog の VPC 内にあるエンドポイントとピアリングされます。
 
 {{< img src="agent/guide/private_link/vpc_diagram_schema.png" alt="VPC ダイアグラムスキーマ" >}}
 
 Datadog は、**{{< region-param key="aws_region" >}}** で AWS PrivateLink のエンドポイントを公開します。
 - 同じリージョンで Datadog トラフィックをルーティングする必要がある場合は、[同じリージョンから接続する](#connect-from-the-same-region)の手順に従ってエンドポイントを設定します。
-- ほかのリージョンから {{< region-param key="aws_region" >}} にある Datadog の PrivateLink サービスにトラフィックをルーティングするには、Datadog は[クロスリージョン PrivateLink エンドポイント](?tab=crossregionprivatelinkendpoints#connect-from-other-regions)を推奨します。[クロスリージョン PrivateLink][11] は、異なる AWS リージョンにまたがる VPC 間の接続を確立することができます。これにより、異なるリージョンの VPC リソース同士がプライベート IP アドレスで通信できるようになります。または、[VPC ピアリング](?tab=vpcpeering#connect-from-other-regions)を使用します。
+- 他のリージョンから {{< region-param key="aws_region" >}} にある Datadog の PrivateLink サービスにトラフィックをルーティングするには、Datadog は[クロスリージョン PrivateLink エンドポイント](?tab=crossregionprivatelinkendpoints#connect-from-other-regions)を推奨します。[クロスリージョン PrivateLink][11] を使用すると、異なる AWS リージョンにまたがる VPC 間の接続を確立できます。これにより、異なるリージョンの VPC リソース同士がプライベート IP アドレスで通信できるようになります。または、[VPC ピアリング](?tab=vpcpeering#connect-from-other-regions)を使用します。
 
 ## 同じリージョンから接続する {#connect-from-the-same-region}
 
 1. AWS マネジメントコンソールを任意のリージョンに接続します。
 1. VPC ダッシュボードの {{< ui >}}PrivateLink and Lattice{{< /ui >}} で {{< ui >}}Endpoints{{< /ui >}} を選択します。
-1.  {{< ui >}}Create Endpoint{{< /ui >}} をクリックします。
+1. {{< ui >}}Create Endpoint{{< /ui >}} をクリックします。
    {{< img src="agent/guide/private-link-vpc.png" alt="VPC ダッシュボードのエンドポイントページ" style="width:90%;" >}}
 1. [{{< ui >}}Find service by name{{< /ui >}}] (名前でサービスを検索) を選択します。
 1. [_Service Name_] (サービス名) テキストボックスに、AWS PrivateLink を構築するサービスの名前を入力します。
@@ -66,7 +66,7 @@ UK1 の DNS レコードおよび VPC サービスエンドポイントをすべ
 {{% /site-region %}}
 
 4. [{{< ui >}}Verify{{< /ui >}}] (検証) をクリックします。_Service name found_ と表示されない場合は、[Datadog サポート][14]にお問い合わせください。
-5. Datadog の VPC サービスエンドポイントと紐付ける VPC およびサブネットを選択します。
+5. Datadog の VPC サービスエンドポイントとピアリングする VPC およびサブネットを選択します。
 6. [{{< ui >}}Enable DNS name{{< /ui >}}] (DNS 名を有効化) で、[_Enable for this endpoint_] (このエンドポイントに対して有効化する) がオンになっていることを確認します。
 
    {{< img src="agent/guide/private_link/enabled_dns_private.png" alt="DNS プライベートを有効にする" style="width:80%;" >}}
@@ -75,16 +75,16 @@ UK1 の DNS レコードおよび VPC サービスエンドポイントをすべ
 
     **注**: **セキュリティグループは、TCP ポート `443`** のインバウンドトラフィックを許可する必要があります。
 
-8. 画面下部の [{{< ui >}}Create endpoint{{< /ui >}}] (エンドポイントの作成) をクリックします。作成が完了すると以下が表示されます。
+8. 画面下部の [{{< ui >}}Create endpoint{{< /ui >}}] (エンドポイントの作成) をクリックします。作成が完了すると、以下が表示されます。
 
    {{< img src="agent/guide/private_link/vpc_endpoint_created.png" alt="VPC エンドポイントが作成されました" style="width:60%;" >}}
 
 9. VPC エンドポイントの ID をクリックして、ステータスを確認します。
-10. ステータスが [_Pending_] (保留中) から [_Available_] (使用可能) に変わるまで待ちます。これには、最大で 10 分かかることがあります。[_Available_] と表示されれば、AWS PrivateLink を利用することができます。
+10. ステータスが [_Pending_] (保留中) から [_Available_] (使用可能) に変わるまで待ちます。これには最大で 10 分かかることがあります。[_Available_] と表示されたら、AWS PrivateLink を利用できます。
 
     {{< img src="agent/guide/private_link/vpc_status.png" alt="VPC ステータス" style="width:60%;" >}}
 
-11. バージョン v6.19 または v7.19 以前の Datadog Agent を使用している場合、ログデータを収集するため、Agent が HTTPS 経由でログを送信するように構成されていることを確認してください。データがまだない場合は、[Agent `datadog.yaml` コンフィギュレーションファイル][15]に以下を追加します。
+11. バージョン v6.19 または v7.19 より古い Datadog Agent を実行している場合、ログデータを収集するには、Agent が HTTPS 経由でログを送信するように構成されていることを確認してください。データがまだない場合は、[Agent `datadog.yaml` コンフィギュレーションファイル][15]に以下を追加します。
 
     ```yaml
     logs_config:
@@ -103,13 +103,13 @@ UK1 の DNS レコードおよび VPC サービスエンドポイントをすべ
 
 13. [Agent を再起動][13]し、AWS PrivateLink 経由で Datadog にデータを送信します。
 
-## ほかのリージョンから接続する {#connect-from-other-regions}
+## 他のリージョンから接続する {#connect-from-other-regions}
 
 {{< tabs >}}
 {{% tab "クロスリージョン PrivateLink エンドポイント" %}}
 1. AWS マネジメントコンソールを任意のリージョンに接続します。
 1. VPC ダッシュボードの {{< ui >}}PrivateLink and Lattice{{< /ui >}} で {{< ui >}}Endpoints{{< /ui >}} を選択します。
-1.  {{< ui >}}Create Endpoint{{< /ui >}} をクリックします。
+1. {{< ui >}}Create Endpoint{{< /ui >}} をクリックします。
    {{< img src="agent/guide/private-link-vpc.png" alt="VPC ダッシュボードのエンドポイントページ" style="width:90%;" >}}
 1. VPC インターフェイスエンドポイントの設定を構成する
    1. オプションで、[{{< ui >}}Name tag{{< /ui >}}] (名前タグ) を入力します。
@@ -125,8 +125,8 @@ UK1 の DNS レコードおよび VPC サービスエンドポイントをすべ
 1. [{{< ui >}}Security Groups{{< /ui >}}] (セキュリティグループ) で、VPC エンドポイントにトラフィックを送信できるセキュリティグループを選択します。
 
    **注**: セキュリティグループは、TCP ポート 443 のインバウンドトラフィックを許可する必要があります。
-1. オプションで、[{{< ui >}}Name tag{{< /ui >}}] を提供し、[{{< ui >}}Create endpoint{{< /ui >}}] (エンドポイントを作成) をクリックします。
-1. エンドポイントステータスが [{{< ui >}}Pending{{< /ui >}}] から [{{< ui >}}Available{{< /ui >}}] に更新されるまで数分待ちます。これには、最大で 10 分かかることがあります。予想以上に時間がかかる場合は、[Datadog サポート][1]にお問い合わせください。
+1. オプションで、[{{< ui >}}Name tag{{< /ui >}}] を指定し、[{{< ui >}}Create endpoint{{< /ui >}}] (エンドポイントを作成) をクリックします。
+1. エンドポイントステータスが [{{< ui >}}Pending{{< /ui >}}] から [{{< ui >}}Available{{< /ui >}}] に更新されるまで数分待ちます。これには最大で 10 分かかることがあります。予想以上に時間がかかる場合は、[Datadog サポート][1]にお問い合わせください。
 
 エンドポイントステータスが [{{< ui >}}Available{{< /ui >}}] に更新された後、このエンドポイントを利用し、クロスリージョン AWS PrivateLink エンドポイントを使用して Datadog にテレメトリを送信できます。
 
@@ -158,7 +158,7 @@ UK1 の DNS レコードおよび VPC サービスエンドポイントをすべ
 {{< img src="agent/guide/private_link/create_vpc_endpoint.png" alt="VPC エンドポイントを作成する" style="width:80%;" >}}
 
 2. [{{< ui >}}Find service by name{{< /ui >}}] を選択します。
-3. [_Service Name_] テキストボックスに、AWS PrivateLink を構築したいサービスの名前を入力します。
+3. [_Service Name_] テキストボックスに、AWS PrivateLink を構築するサービスの名前を入力します。
 
 {{< img src="agent/guide/private_link/vpc_service_name.png" alt="VPC サービス名" style="width:90%;" >}}
 
@@ -178,18 +178,18 @@ UK1 の DNS レコードおよび VPC サービスエンドポイントをすべ
 
 4. [{{< ui >}}Verify{{< /ui >}}] (検証) をクリックします。_Service name found_ と表示されない場合は、[Datadog サポート][1]にお問い合わせください。
 
-5. 次に、Datadog の VPC サービスエンドポイントと紐付ける VPC およびサブネットを選択します。VPC ピアリングでは DNS を手動で構成する必要があるため、[{{< ui >}}Enable DNS name{{< /ui >}}] は選択しないでください。
+5. 次に、Datadog の VPC サービスエンドポイントとピアリングする VPC およびサブネットを選択します。VPC ピアリングでは DNS を手動で構成する必要があるため、[{{< ui >}}Enable DNS name{{< /ui >}}] は選択しないでください。
 
 6. 任意のセキュリティグループを選択し、この VPC エンドポイントにトラフィックを送信できる送信元の範囲を指定します。
 
     **注**: **セキュリティグループは、TCP ポート `443`** のインバウンドトラフィックを許可する必要があります。
 
-7. 画面下部の [{{< ui >}}Create endpoint{{< /ui >}}] をクリックします。作成が完了すると以下が表示されます。
+7. 画面下部の [{{< ui >}}Create endpoint{{< /ui >}}] をクリックします。作成が完了すると、以下が表示されます。
 
 {{< img src="agent/guide/private_link/vpc_endpoint_created.png" alt="VPC エンドポイントが作成されました" style="width:80%;" >}}
 
 8. VPC エンドポイントの ID をクリックして、ステータスを確認します。
-9. ステータスが [_Pending_] から [_Available_] に変わるまで待ちます。これには、最大で 10 分かかることがあります。
+9. ステータスが [_Pending_] から [_Available_] に変わるまで待ちます。これには最大で 10 分かかることがあります。
 10. エンドポイントが作成されたら、VPC ピアリングを使って、別のリージョンでも PrivateLink エンドポイントを利用して PrivateLink 経由で Datadog にテレメトリを送信できるようにします。詳しくは、AWS の [VPC ピアリング接続での作業][2]ページをご覧ください。
 
 {{< img src="agent/guide/private_link/vpc_status.png" alt="VPC ステータス" style="width:80%;" >}}
@@ -242,7 +242,7 @@ UK1 の DNS レコードおよび VPC サービスエンドポイントをすべ
 
 4. VPC が異なる AWS アカウントにある場合、続行する前に Datadog Agent を含む VPC が Route53 プライベートホストゾーンとの関連付けを許可されている必要があります。Datadog Agent が実行する VPC のリージョンと VPC ID を使用して、各 Route53 プライベートホストゾーンに対して [VPC 関連付け承認][5]を作成します。このオプションは、AWS Console では利用できません。AWS CLI、SDK、または API を使用して構成する必要があります。
 
-5. Route53 ホストゾーンを編集して、ほかのリージョンの VPC を追加します。
+5. Route53 ホストゾーンを編集して、他のリージョンの VPC を追加します。
 
 {{< img src="agent/guide/private_link/edit-route53-hosted-zone.png" alt="Route53 プライベートホストゾーンを編集する" style="width:80%;" >}}
 
@@ -256,9 +256,9 @@ DNS 名が、 {{< region-param key="aws_region" code="true" >}}の VPC の CIDR 
 
 {{< img src="agent/guide/private_link/successful-setup.png" alt="443 番ポートへの接続に成功" style="width:80%;" >}}
 
-DNS がパブリック IP アドレスに解決している場合、Route53 ゾーンが代替地域の VPC に関連付けされて**いない**か、A レコードが存在しないことが原因です。
+DNS がパブリック IP アドレスに解決している場合、Route53 ゾーンが代替地域の VPC に関連付けられて**いない**か、A レコードが存在しないことが原因です。
 
-DNS は正しく解決されているのに、`port 443` への接続に失敗する場合、VPC のピアリングまたはルーティングの構成が間違っているか、または  {{< region-param key="aws_region" code="true" >}}で、ポート 443 で VPC の CIDR ブロック宛ての送信が許可されていない可能性があります。
+DNS は正しく解決されているのに、`port 443` への接続に失敗する場合、VPC のピアリングまたはルーティングの構成が間違っているか、または {{< region-param key="aws_region" code="true" >}}で、ポート 443 で VPC の CIDR ブロック宛ての送信が許可されていない可能性があります。
 
 プライベートホストゾーン (PHZ) が接続されている VPC は、いくつかの設定をオンにする必要があります。具体的には、PHZ が関連付けられている VPC で、`enableDnsHostnames` と `enableDnsSupport` がオンになっている必要があります。「[Amazon VPC 設定][6]」を参照してください。
 
@@ -355,6 +355,7 @@ US1 では、PrivateLink に 2 階層の DNS アーキテクチャを採用し�
 | `iam-rum-intake.datadoghq.com` | `gray.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0a3b2d86676122d8d` |
 | `rum-http-intake.logs.datadoghq.com` | `gray.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0a3b2d86676122d8d` |
 | `rum.browser-intake-datadoghq.com` | `gray.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0a3b2d86676122d8d` |
+| `cireport-intake.datadoghq.com` | `khaki.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0e90293b1d7e07493` |
 | `data-obs-intake.datadoghq.com` | `lime.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0ee865cd1c0a7ba32` |
 | `trace.agent.datadoghq.com` | `lime.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0ee865cd1c0a7ba32` |
 | `orchestrator.datadoghq.com` | `linen.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0fdf3a096bf56cc3c` |
@@ -367,6 +368,11 @@ US1 では、PrivateLink に 2 階層の DNS アーキテクチャを採用し�
 | `quota.browser-intake-datadoghq.com` | `orchid.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-07895350fd0109264` |
 | `synthetics.datadoghq.com` | `orchid.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-07895350fd0109264` |
 | `sourcemap-intake.datadoghq.com` | `plum.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-064ac68ae9d8cd604` |
+| `runtime-security-http-intake.logs.datadoghq.com` | `red.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0578c90bbd36f1258` |
+| `cspm-intake.datadoghq.com` | `snow.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0846d60dc799572f5` |
+| `aws-kinesis-http-intake.logs.datadoghq.com` | `tan.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-03803a9b8cd428b32` |
+| `eventbridge-intake.logs.datadoghq.com` | `tan.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-03803a9b8cd428b32` |
+| `awsmetrics-intake.datadoghq.com` | `teal.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0dcc91a63c64b565e` |
 | `config.datadoghq.com` | `violet.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-07e4b660e69dd78e3` |
 | `dbm-metrics-intake.datadoghq.com` | `white.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0453781fcd06eb283` |
 | `dbquery-intake.datadoghq.com` | `white.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0453781fcd06eb283` |
@@ -445,7 +451,7 @@ AP2 では、PrivateLink に 2 階層の DNS アーキテクチャを採用し�
 {{% /site-region %}}
 
 {{% site-region region="ap1" %}}
-## VPC エンドポイントサービス ID{#vpc-endpoint-service-ids-2}
+## VPC エンドポイントサービス ID {#vpc-endpoint-service-ids-2}
 
 AP1 では、PrivateLink に 2 階層の DNS アーキテクチャを採用しています。顧客向けの各 DNS レコードは、専用の `color.intake.ap1.datadoghq.com` VPC エンドポイントアドレスにマッピングされます。特定のアンカーアドレスに対して VPC エンドポイントを設定すると、そのアドレスにマッピングされるすべての顧客向けレコードが対象となります。
 
@@ -612,7 +618,7 @@ l4-logs-http-s1-e721f9c2a0e65948.elb.us-east-1.amazonaws.com. 42 IN A 3.233.158.
 ```
 {{% /site-region %}}
 
-## 参考資料{#further-reading}
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

@@ -3547,6 +3547,110 @@ menu:
           - ListSecurityMonitoringSignals
         unstable: []
         order: 102
+    - name: Update a signal grouping strategy configuration
+      url: /api/latest/security-monitoring/update-a-signal-grouping-strategy-configuration/
+      identifier: security-monitoring-update-a-signal-grouping-strategy-configuration
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSignalGroupingStrategyConfiguration
+        unstable:
+          - v2
+        order: 211
+    - name: Get a signal grouping strategy configuration
+      url: /api/latest/security-monitoring/get-a-signal-grouping-strategy-configuration/
+      identifier: security-monitoring-get-a-signal-grouping-strategy-configuration
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSignalGroupingStrategyConfiguration
+        unstable:
+          - v2
+        order: 210
+    - name: Reset a signal grouping strategy configuration
+      url: /api/latest/security-monitoring/reset-a-signal-grouping-strategy-configuration/
+      identifier: security-monitoring-reset-a-signal-grouping-strategy-configuration
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteSignalGroupingStrategyConfiguration
+        unstable:
+          - v2
+        order: 212
+    - name: Update a user-defined signal grouping strategy
+      url: /api/latest/security-monitoring/update-a-user-defined-signal-grouping-strategy/
+      identifier: security-monitoring-update-a-user-defined-signal-grouping-strategy
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSignalGroupingStrategy
+        unstable:
+          - v2
+        order: 208
+    - name: Get a signal grouping strategy
+      url: /api/latest/security-monitoring/get-a-signal-grouping-strategy/
+      identifier: security-monitoring-get-a-signal-grouping-strategy
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSignalGroupingStrategy
+        unstable:
+          - v2
+        order: 207
+    - name: Delete a user-defined signal grouping strategy
+      url: /api/latest/security-monitoring/delete-a-user-defined-signal-grouping-strategy/
+      identifier: security-monitoring-delete-a-user-defined-signal-grouping-strategy
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteSignalGroupingStrategy
+        unstable:
+          - v2
+        order: 209
+    - name: Create a user-defined signal grouping strategy
+      url: /api/latest/security-monitoring/create-a-user-defined-signal-grouping-strategy/
+      identifier: security-monitoring-create-a-user-defined-signal-grouping-strategy
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateSignalGroupingStrategy
+        unstable:
+          - v2
+        order: 206
+    - name: List signal grouping strategies
+      url: /api/latest/security-monitoring/list-signal-grouping-strategies/
+      identifier: security-monitoring-list-signal-grouping-strategies
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSignalGroupingStrategies
+        unstable:
+          - v2
+        order: 205
     - name: Unsubscribe from sample log generation
       url: /api/latest/security-monitoring/unsubscribe-from-sample-log-generation/
       identifier: security-monitoring-unsubscribe-from-sample-log-generation
@@ -5115,8 +5219,7 @@ menu:
           - v2
         operationids:
           - UpdateSecurityFindingsAutomationTicketCreationRule
-        unstable:
-          - v2
+        unstable: []
         order: 150
     - name: Get a ticket creation rule
       url: /api/latest/security-monitoring/get-a-ticket-creation-rule/
@@ -5128,8 +5231,7 @@ menu:
           - v2
         operationids:
           - GetSecurityFindingsAutomationTicketCreationRule
-        unstable:
-          - v2
+        unstable: []
         order: 149
     - name: Delete a ticket creation rule
       url: /api/latest/security-monitoring/delete-a-ticket-creation-rule/
@@ -5141,8 +5243,7 @@ menu:
           - v2
         operationids:
           - DeleteSecurityFindingsAutomationTicketCreationRule
-        unstable:
-          - v2
+        unstable: []
         order: 151
     - name: Reorder ticket creation rules
       url: /api/latest/security-monitoring/reorder-ticket-creation-rules/
@@ -5154,8 +5255,7 @@ menu:
           - v2
         operationids:
           - ReorderSecurityFindingsAutomationTicketCreationRules
-        unstable:
-          - v2
+        unstable: []
         order: 148
     - name: Create a ticket creation rule
       url: /api/latest/security-monitoring/create-a-ticket-creation-rule/
@@ -5167,8 +5267,7 @@ menu:
           - v2
         operationids:
           - CreateSecurityFindingsAutomationTicketCreationRule
-        unstable:
-          - v2
+        unstable: []
         order: 147
     - name: Get all ticket creation rules
       url: /api/latest/security-monitoring/get-all-ticket-creation-rules/
@@ -5180,8 +5279,7 @@ menu:
           - v2
         operationids:
           - ListSecurityFindingsAutomationTicketCreationRules
-        unstable:
-          - v2
+        unstable: []
         order: 146
     - name: Update a severity modifier rule
       url: /api/latest/security-monitoring/update-a-severity-modifier-rule/
@@ -5193,8 +5291,7 @@ menu:
           - v2
         operationids:
           - UpdateSecurityFindingsAutomationSeverityModifierRule
-        unstable:
-          - v2
+        unstable: []
         order: 162
     - name: Get a severity modifier rule
       url: /api/latest/security-monitoring/get-a-severity-modifier-rule/
@@ -5206,8 +5303,7 @@ menu:
           - v2
         operationids:
           - GetSecurityFindingsAutomationSeverityModifierRule
-        unstable:
-          - v2
+        unstable: []
         order: 161
     - name: Delete a severity modifier rule
       url: /api/latest/security-monitoring/delete-a-severity-modifier-rule/
@@ -5219,8 +5315,7 @@ menu:
           - v2
         operationids:
           - DeleteSecurityFindingsAutomationSeverityModifierRule
-        unstable:
-          - v2
+        unstable: []
         order: 163
     - name: Reorder severity modifier rules
       url: /api/latest/security-monitoring/reorder-severity-modifier-rules/
@@ -5232,8 +5327,7 @@ menu:
           - v2
         operationids:
           - ReorderSecurityFindingsAutomationSeverityModifierRules
-        unstable:
-          - v2
+        unstable: []
         order: 160
     - name: Create a severity modifier rule
       url: /api/latest/security-monitoring/create-a-severity-modifier-rule/
@@ -5245,8 +5339,7 @@ menu:
           - v2
         operationids:
           - CreateSecurityFindingsAutomationSeverityModifierRule
-        unstable:
-          - v2
+        unstable: []
         order: 159
     - name: Get all severity modifier rules
       url: /api/latest/security-monitoring/get-all-severity-modifier-rules/
@@ -5258,8 +5351,7 @@ menu:
           - v2
         operationids:
           - ListSecurityFindingsAutomationSeverityModifierRules
-        unstable:
-          - v2
+        unstable: []
         order: 158
     - name: Update a mute rule
       url: /api/latest/security-monitoring/update-a-mute-rule/
@@ -5271,8 +5363,7 @@ menu:
           - v2
         operationids:
           - UpdateSecurityFindingsAutomationMuteRule
-        unstable:
-          - v2
+        unstable: []
         order: 138
     - name: Get a mute rule
       url: /api/latest/security-monitoring/get-a-mute-rule/
@@ -5284,8 +5375,7 @@ menu:
           - v2
         operationids:
           - GetSecurityFindingsAutomationMuteRule
-        unstable:
-          - v2
+        unstable: []
         order: 137
     - name: Delete a mute rule
       url: /api/latest/security-monitoring/delete-a-mute-rule/
@@ -5297,8 +5387,7 @@ menu:
           - v2
         operationids:
           - DeleteSecurityFindingsAutomationMuteRule
-        unstable:
-          - v2
+        unstable: []
         order: 139
     - name: Reorder mute rules
       url: /api/latest/security-monitoring/reorder-mute-rules/
@@ -5310,8 +5399,7 @@ menu:
           - v2
         operationids:
           - ReorderSecurityFindingsAutomationMuteRules
-        unstable:
-          - v2
+        unstable: []
         order: 136
     - name: Create a mute rule
       url: /api/latest/security-monitoring/create-a-mute-rule/
@@ -5323,8 +5411,7 @@ menu:
           - v2
         operationids:
           - CreateSecurityFindingsAutomationMuteRule
-        unstable:
-          - v2
+        unstable: []
         order: 135
     - name: Get all mute rules
       url: /api/latest/security-monitoring/get-all-mute-rules/
@@ -5336,8 +5423,7 @@ menu:
           - v2
         operationids:
           - ListSecurityFindingsAutomationMuteRules
-        unstable:
-          - v2
+        unstable: []
         order: 134
     - name: Update an inbox rule
       url: /api/latest/security-monitoring/update-an-inbox-rule/
@@ -5349,8 +5435,7 @@ menu:
           - v2
         operationids:
           - UpdateSecurityFindingsAutomationInboxRule
-        unstable:
-          - v2
+        unstable: []
         order: 168
     - name: Get an inbox rule
       url: /api/latest/security-monitoring/get-an-inbox-rule/
@@ -5362,8 +5447,7 @@ menu:
           - v2
         operationids:
           - GetSecurityFindingsAutomationInboxRule
-        unstable:
-          - v2
+        unstable: []
         order: 167
     - name: Delete an inbox rule
       url: /api/latest/security-monitoring/delete-an-inbox-rule/
@@ -5375,8 +5459,7 @@ menu:
           - v2
         operationids:
           - DeleteSecurityFindingsAutomationInboxRule
-        unstable:
-          - v2
+        unstable: []
         order: 169
     - name: Reorder inbox rules
       url: /api/latest/security-monitoring/reorder-inbox-rules/
@@ -5388,8 +5471,7 @@ menu:
           - v2
         operationids:
           - ReorderSecurityFindingsAutomationInboxRules
-        unstable:
-          - v2
+        unstable: []
         order: 166
     - name: Create an inbox rule
       url: /api/latest/security-monitoring/create-an-inbox-rule/
@@ -5401,8 +5483,7 @@ menu:
           - v2
         operationids:
           - CreateSecurityFindingsAutomationInboxRule
-        unstable:
-          - v2
+        unstable: []
         order: 165
     - name: Get all inbox rules
       url: /api/latest/security-monitoring/get-all-inbox-rules/
@@ -5414,8 +5495,7 @@ menu:
           - v2
         operationids:
           - ListSecurityFindingsAutomationInboxRules
-        unstable:
-          - v2
+        unstable: []
         order: 164
     - name: Update a due date rule
       url: /api/latest/security-monitoring/update-a-due-date-rule/
@@ -5427,8 +5507,7 @@ menu:
           - v2
         operationids:
           - UpdateSecurityFindingsAutomationDueDateRule
-        unstable:
-          - v2
+        unstable: []
         order: 144
     - name: Get a due date rule
       url: /api/latest/security-monitoring/get-a-due-date-rule/
@@ -5440,8 +5519,7 @@ menu:
           - v2
         operationids:
           - GetSecurityFindingsAutomationDueDateRule
-        unstable:
-          - v2
+        unstable: []
         order: 143
     - name: Delete a due date rule
       url: /api/latest/security-monitoring/delete-a-due-date-rule/
@@ -5453,8 +5531,7 @@ menu:
           - v2
         operationids:
           - DeleteSecurityFindingsAutomationDueDateRule
-        unstable:
-          - v2
+        unstable: []
         order: 145
     - name: Reorder due date rules
       url: /api/latest/security-monitoring/reorder-due-date-rules/
@@ -5466,8 +5543,7 @@ menu:
           - v2
         operationids:
           - ReorderSecurityFindingsAutomationDueDateRules
-        unstable:
-          - v2
+        unstable: []
         order: 142
     - name: Create a due date rule
       url: /api/latest/security-monitoring/create-a-due-date-rule/
@@ -5479,8 +5555,7 @@ menu:
           - v2
         operationids:
           - CreateSecurityFindingsAutomationDueDateRule
-        unstable:
-          - v2
+        unstable: []
         order: 141
     - name: Get all due date rules
       url: /api/latest/security-monitoring/get-all-due-date-rules/
@@ -5492,8 +5567,7 @@ menu:
           - v2
         operationids:
           - ListSecurityFindingsAutomationDueDateRules
-        unstable:
-          - v2
+        unstable: []
         order: 140
     - name: Enable a default inbox rule
       url: /api/latest/security-monitoring/enable-a-default-inbox-rule/
@@ -5505,8 +5579,7 @@ menu:
           - v2
         operationids:
           - EnableSecurityFindingsAutomationDefaultInboxRule
-        unstable:
-          - v2
+        unstable: []
         order: 172
     - name: Disable a default inbox rule
       url: /api/latest/security-monitoring/disable-a-default-inbox-rule/
@@ -5518,8 +5591,7 @@ menu:
           - v2
         operationids:
           - DisableSecurityFindingsAutomationDefaultInboxRule
-        unstable:
-          - v2
+        unstable: []
         order: 173
     - name: Get a default inbox rule
       url: /api/latest/security-monitoring/get-a-default-inbox-rule/
@@ -5531,8 +5603,7 @@ menu:
           - v2
         operationids:
           - GetSecurityFindingsAutomationDefaultInboxRule
-        unstable:
-          - v2
+        unstable: []
         order: 171
     - name: Get all default inbox rules
       url: /api/latest/security-monitoring/get-all-default-inbox-rules/
@@ -5544,8 +5615,7 @@ menu:
           - v2
         operationids:
           - ListSecurityFindingsAutomationDefaultInboxRules
-        unstable:
-          - v2
+        unstable: []
         order: 170
     - name: Assign or unassign security findings
       url: /api/latest/security-monitoring/assign-or-unassign-security-findings/
@@ -7800,6 +7870,32 @@ menu:
         unstable:
           - v2
         order: 28
+    - name: Preview deletion of an AI Gateway routing rule
+      url: /api/latest/ai-gateway/preview-deletion-of-an-ai-gateway-routing-rule/
+      identifier: ai-gateway-preview-deletion-of-an-ai-gateway-routing-rule
+      parent: ai-gateway
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - PreviewAIGatewayRoutingRuleDeletion
+        unstable:
+          - v2
+        order: 63
+    - name: Confirm deletion of an AI Gateway routing rule
+      url: /api/latest/ai-gateway/confirm-deletion-of-an-ai-gateway-routing-rule/
+      identifier: ai-gateway-confirm-deletion-of-an-ai-gateway-routing-rule
+      parent: ai-gateway
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ConfirmAIGatewayRoutingRuleDeletion
+        unstable:
+          - v2
+        order: 64
     - name: Update an AI Gateway routing rule
       url: /api/latest/ai-gateway/update-an-ai-gateway-routing-rule/
       identifier: ai-gateway-update-an-ai-gateway-routing-rule
@@ -8138,6 +8234,32 @@ menu:
         unstable:
           - v2
         order: 59
+    - name: Preview deletion of an AI Gateway provider
+      url: /api/latest/ai-gateway/preview-deletion-of-an-ai-gateway-provider/
+      identifier: ai-gateway-preview-deletion-of-an-ai-gateway-provider
+      parent: ai-gateway
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - PreviewAIGatewayProviderDeletion
+        unstable:
+          - v2
+        order: 61
+    - name: Confirm deletion of an AI Gateway provider
+      url: /api/latest/ai-gateway/confirm-deletion-of-an-ai-gateway-provider/
+      identifier: ai-gateway-confirm-deletion-of-an-ai-gateway-provider
+      parent: ai-gateway
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ConfirmAIGatewayProviderDeletion
+        unstable:
+          - v2
+        order: 62
     - name: Update an AI Gateway provider
       url: /api/latest/ai-gateway/update-an-ai-gateway-provider/
       identifier: ai-gateway-update-an-ai-gateway-provider
@@ -19937,6 +20059,110 @@ menu:
         unstable:
           - v2
         order: 20
+    - name: Update an incident transition form
+      url: /api/latest/incidents/update-an-incident-transition-form/
+      identifier: incidents-update-an-incident-transition-form
+      parent: incidents
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateIncidentTransitionForm
+        unstable:
+          - v2
+        order: 100
+    - name: Create an incident transition form
+      url: /api/latest/incidents/create-an-incident-transition-form/
+      identifier: incidents-create-an-incident-transition-form
+      parent: incidents
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateIncidentTransitionForm
+        unstable:
+          - v2
+        order: 99
+    - name: List incident transition forms
+      url: /api/latest/incidents/list-incident-transition-forms/
+      identifier: incidents-list-incident-transition-forms
+      parent: incidents
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListIncidentTransitionForms
+        unstable:
+          - v2
+        order: 98
+    - name: Update an incident status
+      url: /api/latest/incidents/update-an-incident-status/
+      identifier: incidents-update-an-incident-status
+      parent: incidents
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateIncidentStatus
+        unstable:
+          - v2
+        order: 96
+    - name: Get an incident status
+      url: /api/latest/incidents/get-an-incident-status/
+      identifier: incidents-get-an-incident-status
+      parent: incidents
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetIncidentStatus
+        unstable:
+          - v2
+        order: 95
+    - name: Delete an incident status
+      url: /api/latest/incidents/delete-an-incident-status/
+      identifier: incidents-delete-an-incident-status
+      parent: incidents
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteIncidentStatus
+        unstable:
+          - v2
+        order: 97
+    - name: Create an incident status
+      url: /api/latest/incidents/create-an-incident-status/
+      identifier: incidents-create-an-incident-status
+      parent: incidents
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateIncidentStatus
+        unstable:
+          - v2
+        order: 94
+    - name: List incident statuses
+      url: /api/latest/incidents/list-incident-statuses/
+      identifier: incidents-list-incident-statuses
+      parent: incidents
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListIncidentStatuses
+        unstable:
+          - v2
+        order: 93
     - name: Update an incident rule
       url: /api/latest/incidents/update-an-incident-rule/
       identifier: incidents-update-an-incident-rule
@@ -20984,6 +21210,205 @@ menu:
         unstable:
           - v2
         order: 1
+    - name: Metrics Filtering
+      url: /api/latest/metrics-filtering/
+      identifier: metrics-filtering
+      generated: true
+    - name: Replace a Server filtering rule
+      url: /api/latest/metrics-filtering/replace-a-server-filtering-rule/
+      identifier: metrics-filtering-replace-a-server-filtering-rule
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateServerFilteringRuleEntries
+        unstable:
+          - v2
+        order: 12
+    - name: Update a Server filtering rule
+      url: /api/latest/metrics-filtering/update-a-server-filtering-rule/
+      identifier: metrics-filtering-update-a-server-filtering-rule
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateServerFilteringRule
+        unstable:
+          - v2
+        order: 13
+    - name: Get a Server filtering rule
+      url: /api/latest/metrics-filtering/get-a-server-filtering-rule/
+      identifier: metrics-filtering-get-a-server-filtering-rule
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetServerFilteringRule
+        unstable:
+          - v2
+        order: 11
+    - name: Delete a Server filtering rule
+      url: /api/latest/metrics-filtering/delete-a-server-filtering-rule/
+      identifier: metrics-filtering-delete-a-server-filtering-rule
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteServerFilteringRule
+        unstable:
+          - v2
+        order: 14
+    - name: Create a Server filtering rule
+      url: /api/latest/metrics-filtering/create-a-server-filtering-rule/
+      identifier: metrics-filtering-create-a-server-filtering-rule
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateServerFilteringRule
+        unstable:
+          - v2
+        order: 10
+    - name: List Server filtering rules
+      url: /api/latest/metrics-filtering/list-server-filtering-rules/
+      identifier: metrics-filtering-list-server-filtering-rules
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListServerFilteringRules
+        unstable:
+          - v2
+        order: 9
+    - name: List Server filtering entries
+      url: /api/latest/metrics-filtering/list-server-filtering-entries/
+      identifier: metrics-filtering-list-server-filtering-entries
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListServerFilteringEntries
+        unstable:
+          - v2
+        order: 15
+    - name: List filtering rules
+      url: /api/latest/metrics-filtering/list-filtering-rules/
+      identifier: metrics-filtering-list-filtering-rules
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListFilteringRules
+        unstable:
+          - v2
+        order: 1
+    - name: Replace an Agent filtering rule
+      url: /api/latest/metrics-filtering/replace-an-agent-filtering-rule/
+      identifier: metrics-filtering-replace-an-agent-filtering-rule
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateAgentFilteringRuleEntries
+        unstable:
+          - v2
+        order: 5
+    - name: Update an Agent filtering rule
+      url: /api/latest/metrics-filtering/update-an-agent-filtering-rule/
+      identifier: metrics-filtering-update-an-agent-filtering-rule
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateAgentFilteringRule
+        unstable:
+          - v2
+        order: 6
+    - name: Get an Agent filtering rule
+      url: /api/latest/metrics-filtering/get-an-agent-filtering-rule/
+      identifier: metrics-filtering-get-an-agent-filtering-rule
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetAgentFilteringRule
+        unstable:
+          - v2
+        order: 4
+    - name: Delete an Agent filtering rule
+      url: /api/latest/metrics-filtering/delete-an-agent-filtering-rule/
+      identifier: metrics-filtering-delete-an-agent-filtering-rule
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteAgentFilteringRule
+        unstable:
+          - v2
+        order: 7
+    - name: Create an Agent filtering rule
+      url: /api/latest/metrics-filtering/create-an-agent-filtering-rule/
+      identifier: metrics-filtering-create-an-agent-filtering-rule
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateAgentFilteringRule
+        unstable:
+          - v2
+        order: 3
+    - name: List Agent filtering rules
+      url: /api/latest/metrics-filtering/list-agent-filtering-rules/
+      identifier: metrics-filtering-list-agent-filtering-rules
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListAgentFilteringRules
+        unstable:
+          - v2
+        order: 2
+    - name: List Agent filtering entries
+      url: /api/latest/metrics-filtering/list-agent-filtering-entries/
+      identifier: metrics-filtering-list-agent-filtering-entries
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListAgentFilteringEntries
+        unstable:
+          - v2
+        order: 8
     - name: Microsoft Teams Integration
       url: /api/latest/microsoft-teams-integration/
       identifier: microsoft-teams-integration
@@ -23602,8 +24027,7 @@ menu:
           - v2
         operationids:
           - QueryProductAnalyticsList
-        unstable:
-          - v2
+        unstable: []
         order: 4
     - name: Send server-side events
       url: /api/latest/product-analytics/send-server-side-events/

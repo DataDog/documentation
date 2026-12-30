@@ -14,17 +14,18 @@ further_reading:
 - link: /source_code/
   tag: Documentación
   text: Configure Source Code Integration
+- link: /account_management/billing/ai_credits/
+  tag: Documentación
+  text: AI Credits
 title: Investigue errores con Bits AI
 ---
-{{< callout url="#" btn_hidden="true" header="Preview" >}}
-Bits Investigation en Error Tracking está en versión preliminar.
-{{< /callout >}}
-
 ## Descripción general {#overview}
 
 [Bits Investigation][1] es un agente de IA autónomo que investiga problemas de producción. Cuando inicia una investigación desde un problema de Error Tracking, Bits analiza el error, incluida su traza de pila y la telemetría relacionada. Si configura [Source Code Integration][3], Bits también analiza su código fuente. Luego informa la causa raíz probable y el impacto del problema.
 
-Para listar todas las investigaciones iniciadas desde Error Tracking, abra [Investigations][9] y filtre por {{< ui >}}Source{{< /ui >}}: {{< ui >}}Error Tracking Issue{{< /ui >}}.
+Cada investigación utiliza [AI Credits][10]. Esto incluye las investigaciones que los monitores de Error Tracking inician automáticamente. Para controlar el uso, los administradores pueden establecer [límites de AI Credits][11]. Para detener las investigaciones, consulte [Desactivar Bits Investigation][12].
+
+Para listar todas las investigaciones iniciadas desde Error Tracking, abra [Bits AI Activity][9] y filtre por `source:error-tracking-issue`.
 
 ## Requisitos previos {#prerequisites}
 
@@ -39,7 +40,7 @@ Para investigar un problema de Error Tracking con Bits Investigation:
 1. En [Error Tracking Explorer][4], haga clic en un problema para abrir el panel del problema.
 1. En la pestaña {{< ui >}}Review{{< /ui >}}, haga clic en {{< ui >}}Investigate this issue{{< /ui >}} en el banner {{< ui >}}Bits Investigation{{< /ui >}}.
 
-   {{< img src="error_tracking/bits_investigation/start_investigation.png" alt="El banner de Bits Investigation en la pestaña Review de un problema de Error Tracking, con el botón Investigate this issue." style="width:100%;" >}}
+   {{< img src="error_tracking/bits_investigation/start_investigation.png" alt="El banner de Bits Investigation en la pestaña Review de un problema de Error Tracking, con la etiqueta Uses AI Credits y el botón Investigate this issue." style="width:100%;" >}}
 
    Mientras se ejecuta la investigación, el banner muestra su progreso y quién la inició. Una investigación suele tardar unos minutos.
 1. Cuando la investigación finalice, revise los hallazgos en el banner:
@@ -90,4 +91,7 @@ Bits Code nunca fusiona cambios automáticamente. Revise y pruebe el código gen
 [6]: /es/bits_ai/bits_investigation/chat_bits_investigation/
 [7]: /es/bits_ai/bits_code/
 [8]: /es/bits_ai/bits_code/setup/
-[9]: https://app.datadoghq.com/bits-ai/investigations
+[9]: https://app.datadoghq.com/bits/autonomous-ops/activity?query=source%3Aerror-tracking-issue
+[10]: /es/account_management/billing/ai_credits/
+[11]: /es/account_management/billing/ai_credit_limits/
+[12]: /es/bits_ai/bits_investigation/configure/#disable-bits-investigation

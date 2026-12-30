@@ -57,16 +57,18 @@ further_reading:
 - link: https://app.datadoghq.com/release-notes?category=Synthetic%20Monitoring
   tag: Notas de la versión
   text: ¡Eche un vistazo a las últimas versiones de Datadog Synthetic Monitoring!
-    (Se requiere inicio de sesión en la aplicación).
+    (Se requiere inicio de sesión en la aplicación)
 title: Synthetic Testing y Monitoring
 ---
 {{< learning-center-callout header="Únase a una sesión de seminario web de habilitación" hide_image="true" btn_title="Registrarse" btn_url="https://www.datadoghq.com/technical-enablement/session/synthetics/">}}
-  Explore y regístrese en las sesiones de Foundation Enablement. Aprenda cómo Datadog Synthetic Monitoring es una solución de monitoreo proactiva que le permite crear pruebas de API, navegador y móviles sin código para simular automáticamente flujos de usuario y solicitudes a sus aplicaciones, endpoints clave y capas de red.
+  Explore y regístrese en las sesiones de Foundation Enablement. Aprenda cómo Datadog Synthetic Monitoring es una solución de monitoreo proactiva que le permite crear pruebas de API, navegador y móviles sin código para simular automáticamente flujos de usuario y solicitudes a sus aplicaciones, puntos de conexión clave y capas de red.
 {{< /learning-center-callout >}}
+
+{{< partial name="synthetics/access-token-enforcement.html" >}}
 
 Las pruebas Synthetic le permiten observar cómo funcionan sus sistemas y aplicaciones mediante **solicitudes y acciones simuladas de todo el mundo**. Datadog rastrea el rendimiento de sus páginas web y API desde el backend hasta el frontend, y en varios niveles de red (`HTTP`, `SSL`, `DNS`, `WebSocket`, `TCP`, `UDP`, `ICMP` y `gRPC`) de una manera controlada y estable, alertándole sobre comportamientos defectuosos como regresiones, funciones rotas, tiempos de respuesta altos y códigos de estado inesperados. 
 
-**Calcular SLOs** en sus endpoints clave y recorridos de usuario facilita el cumplimiento de sus objetivos de rendimiento de aplicaciones y, en última instancia, brindar una experiencia al cliente consistente.
+**Calcular SLOs** en sus puntos de conexión clave y recorridos de usuario facilita el cumplimiento de sus objetivos de rendimiento de aplicaciones y, en última instancia, brindar una experiencia al cliente consistente.
 
 Puede crear pruebas Synthetic en la [aplicación de Datadog][1], con la [API][2] o con [Terraform][3].
 
@@ -90,7 +92,7 @@ Utilice [Synthetic mobile application tests][21] para monitorear cómo sus clien
 
 ## Crear pruebas de Network Path {#create-network-path-tests}
 
-Cree [Synthetic network path tests][25] desde ubicaciones administradas para realizar verificaciones TCP, UDP e ICMP y visualizar rutas de paquetes a través de endpoints globales.
+Cree [Synthetic network path tests][25] desde ubicaciones administradas para realizar verificaciones TCP, UDP e ICMP y visualizar rutas de paquetes a través de puntos de conexión globales.
 
 {{< img src="synthetics/network_tests/syn_network_path.png" alt="Ejemplos de Synthetic TCP network test" style="width:100%;">}}
 ## Conjuntos de pruebas {#test-suites}

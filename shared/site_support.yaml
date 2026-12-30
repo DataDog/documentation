@@ -101,6 +101,8 @@ site_support_ids:
   bits_ai:
     regions: [gov, gov2]
     url_paths:
+      - /api/latest/bits-ai/**
+      - /api/latest/bits-security-analyst/**
       - /bits_ai/**
       - /real_user_monitoring/bits_ai/**
   bits_ai_sre:
@@ -437,6 +439,10 @@ site_support_ids:
       - /integrations/oracle-fusion/**
   oracle_fusion_integration_setup:
     regions: [gov, gov2]
+  organization_groups:
+    regions: [gov, gov2]
+    url_paths:
+      - /account_management/organization_groups/**
   ovhcloud:
     regions: [gov, gov2]
     url_paths:
@@ -514,6 +520,11 @@ site_support_ids:
     regions: [gov, gov2]
     url_paths:
       - /integrations/scaleway/**
+  scorecards:
+    regions: [gov, gov2]
+    description: "api page"
+    url_paths:
+      - /api/latest/scorecards/**
   service_override_removal:
     regions: [gov, gov2]
   snmp_profile_manager:

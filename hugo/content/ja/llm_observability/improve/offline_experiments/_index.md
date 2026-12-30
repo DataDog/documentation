@@ -10,16 +10,16 @@ further_reading:
   text: Agent Observability Offline Experiments のセットアップと使用方法
 - link: https://www.datadoghq.com/blog/llm-experiments/
   tag: ブログ
-  text: Datadog で LLM(大規模言語モデル) の実験を作成して監視する
+  text: Datadog で LLM(大規模言語モデル) 実験を作成および監視する
 - link: https://www.datadoghq.com/blog/llm-otel-semantic-convention
   tag: ブログ
-  text: Datadog LLM Observability による OpenTelemetry GenAI Semantic Conventions のネイティブサポート
+  text: Datadog LLM Observability は、OpenTelemetry GenAI Semantic Conventions をネイティブでサポートしています
 - link: https://www.datadoghq.com/blog/manage-ai-cost-and-performance-with-datadog/
   tag: ブログ
-  text: 'AI(人工知能) の ROI(投資収益率) を向上: Datadog がコスト、パフォーマンス、インフラストラクチャを結び付け、責任ある規模拡大を可能にする方法'
+  text: 'AI(人工知能) の ROI(投資利益率) を高める: Datadog がコスト、パフォーマンス、インフラストラクチャを関連付け、責任ある規模拡大を可能にする方法'
 - link: https://www.datadoghq.com/blog/llm-observability-at-datadog-nlq
   tag: ブログ
-  text: LLM Observability を使用して NLQ(自然言語クエリ) エージェントのデバッグ時間を数時間から数分に短縮した方法
+  text: LLM Observability を使用して、NLQ(自然言語クエリ) エージェントのデバッグ時間を数時間から数分に短縮した方法
 - link: https://www.datadoghq.com/blog/offline-llm-evaluations/
   tag: ブログ
   text: 'AI エージェントのオフライン評価: ベストプラクティス'
@@ -28,7 +28,7 @@ further_reading:
   text: Datadog で Google Cloud AI スタックを評価、最適化、保護する
 - link: https://www.datadoghq.com/blog/llm-experimentation-autoresearch/
   tag: ブログ
-  text: autoresearch と Agent Observability を使用して SQL(構造化クエリ言語) クエリ最適化エージェントの精度を 59%
+  text: autoresearch と Agent Observability を使用して、SQL(構造化クエリ言語) クエリ最適化エージェントの精度を 59%
     向上させた方法
 - link: https://www.datadoghq.com/blog/from-traces-to-experiments-a-loop-for-improving-ai-agents/
   tag: ブログ
@@ -49,13 +49,16 @@ Agent Observability [Offline Experiments][1] は、LLM アプリケーション�
 - オフライン実験の実行と管理
 - 結果を比較して影響を評価
 
+{{< youtube id="8Ofb9215Xzw" title="より安価な LLM で同等の品質を実現できるかDatadog Agent Observability でテストする" >}}
+<br/>
+
 ## オフライン実験のセットアップ {#set-up-offline-experiments}
 
-[Agent Observability Offline Experiments のセットアップと使用方法][3] ガイドに従い、SDK(ソフトウェア開発キット) をインストールし、認証情報を構成し、データセットを作成し、タスクと評価器を定義し、オフライン実験を実行して、結果を確認します。
+[Agent Observability Offline Experiments のセットアップと使用方法][3] ガイドに従って、SDK(ソフトウェア開発キット) をインストールし、認証情報を設定し、データセットを作成し、タスクと評価器を定義し、オフライン実験を実行して、結果を確認します。
 
 ## クックブック {#cookbooks}
 
-Offline Experiments で実行できることの詳細な例については、Datadog が提供する [Jupyter ノートブック][2] を参照します。
+Offline Experiments でできることの詳細な例は、Datadog が提供する [Jupyter ノートブック][2] を参照します。
 
 ## 詳細情報 {#further-reading}
 

@@ -62,8 +62,8 @@ Los scripts de ejecución de código se ejecutan contra las API de Datadog utili
 - `execute_code` expone llamadas a la API de Datadog de solo lectura para investigaciones y análisis.
 - `execute_code_write` puede crear, actualizar o eliminar recursos compatibles, como monitores, SLO, configuraciones de registros, incidentes y casos. Utilice `search_datadog_sdk` con `target: "execute_code_write"` para confirmar qué operaciones están disponibles.
 - El acceso a Teams es de solo lectura. La creación o actualización de equipos, el cambio de membresía y otras operaciones de escritura de equipos no están disponibles a través de la ejecución de código.
-- La creación y actualización de paneles y notebooks no están disponibles a través de la ejecución de código. Use [`upsert_datadog_dashboard`][8] y las [herramientas de notebook][9] dedicadas para esas acciones. La ejecución de código permite leer y eliminar paneles y notebooks.
-- La gestión de credenciales, la gestión de usuarios y roles, y otras API administrativas confidenciales siguen sin estar disponibles, incluso si puede acceder a ellas en otras partes de Datadog.
+- La creación y actualización de paneles y notebooks no están disponibles a través de la ejecución de código. Use [`upsert_datadog_dashboard`][8] y las [herramientas de notebook][9] dedicadas para esas acciones. La ejecución de código permite consultar y eliminar paneles y notebooks.
+- La gestión de credenciales, la gestión de usuarios y roles y otras API administrativas confidenciales siguen sin estar disponibles, incluso si puede acceder a ellas en otras partes de Datadog.
 - El sandbox está aislado. Los scripts no pueden acceder a su máquina local, sistema de archivos, destinos de red arbitrarios ni credenciales de Datadog sin procesar.
 - Las respuestas de la API sin procesar permanecen dentro del sandbox mientras el script las procesa. Los únicos datos enviados de vuelta al agente son el valor que devuelve el código. Revise lo que devuelve un script si los datos subyacentes son confidenciales, como los datos de clientes almacenados en registros.
 
@@ -71,7 +71,7 @@ Los scripts de ejecución de código se ejecutan contra las API de Datadog utili
 
 El conjunto de herramientas `core` predeterminado incluye las tres herramientas de ejecución de código: `execute_code`, `execute_code_write` y `search_datadog_sdk`.
 
-Para habilitar solo las herramientas de ejecución de código, configure `toolsets=code-exec` al conectar su cliente de IA al Datadog MCP Server. Consulte [Configurar el Datadog MCP Server][5] para obtener instrucciones de conexión específicas del cliente. La selección del conjunto de herramientas no cambia los [permisos de rol][4] requeridos.
+Para habilitar solo las herramientas de ejecución de código, configure `toolsets=code-exec` al conectar su cliente de IA a Datadog MCP Server. Consulte [Configurar el Datadog MCP Server][5] para obtener instrucciones de conexión específicas del cliente. La selección del conjunto de herramientas no cambia los [permisos de rol][4] requeridos.
 
 {{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
 Según su [sitio de Datadog][6] seleccionado ({{< region-param key="dd_site_name" >}}), esta URL habilita solo las herramientas de ejecución de código:
@@ -89,15 +89,15 @@ La herramienta `execute_code_write` se incluye en los conjuntos de herramientas 
 
 Para usar operaciones de escritura:
 
-1. Pida a un administrador de la organización que habilite **MCP Write Access** en Organization Settings. Cuando está deshabilitado, el MCP Server oculta las herramientas de escritura a todos los usuarios. Consulte [Faltan herramientas de escritura](/mcp_server/setup/#write-tools-are-missing).
+1. Confirme que **MCP Write Access** esté habilitado en Organization Settings. Está habilitado de forma predeterminada. Si está deshabilitado, el MCP Server oculta las herramientas de escritura a todos los usuarios y un administrador de la organización debe habilitarlo. Consulte [Faltan herramientas de escritura](/mcp_server/setup/#write-tools-are-missing).
 1. Asigne a su rol el permiso `mcp_write` y los permisos necesarios para los recursos que se están modificando. Por ejemplo, crear un monitor requiere `Monitors Write` además de `mcp_write`.
-1. Si su cliente de IA se conectó antes de que su rol tuviera `mcp_write`, vuelva a autorizar la conexión MCP para dar su consentimiento a los alcances de escritura adicionales.
+1. Si su cliente de IA se conectó antes de que su rol tuviera `mcp_write`, vuelva a autorizar la conexión MCP para dar su consentimiento a los ámbitos de escritura adicionales.
 
 ## Revise y vuelva a intentar las operaciones de escritura de forma segura {#review-and-retry-write-operations-safely}
 
-<div class="alert alert-warning"><code>execute_code_write</code> puede sobrescribir o eliminar datos, y volver a ejecutar un script puede duplicar los cambios. Los scripts no son transacciones. Las escrituras completadas permanecen si una operación posterior falla o se agota el tiempo de espera, y una respuesta perdida puede dejar desconocido el resultado de una escritura.</div>
+<div class="alert alert-warning"><code>execute_code_write</code> puede sobrescribir o eliminar datos, y volver a ejecutar un script puede duplicar los cambios. Los scripts no son transacciones. Las escrituras completadas permanecen si una operación posterior falla o se agota el tiempo de espera, y si se pierde una respuesta, el resultado de una operación de escritura puede quedar sin conocerse.</div>
 
-Se aplica el comportamiento de aprobación normal del cliente de IA. El MCP Server no agrega un paso de confirmación independiente.
+Se aplica el comportamiento de aprobación normal del cliente de IA. El servidor MCP no añade un paso de confirmación independiente.
 
 Antes de volver a intentar un script:
 
@@ -105,15 +105,15 @@ Antes de volver a intentar un script:
 1. Inspeccione los recursos afectados para determinar qué operaciones se completaron.
 1. Vuelva a intentar solo las operaciones incompletas en lugar de volver a ejecutar todo el script.
 
-Para cambios delicados, pídale al agente que muestre su plan antes de escribir. Utilice prompts de alcance limitado y solicite un resultado compacto con los ID de los recursos afectados y las acciones completadas.
+Para cambios delicados, pídale al agente que muestre su plan antes de realizar operaciones de escritura. Utilice prompts de alcance limitado y solicite un resultado compacto con los ID de los recursos afectados y las acciones completadas.
 
 ## Ejemplos de prompts {#example-prompts}
 
 Los siguientes prompts utilizan `execute_code_write` para cambiar los recursos de Datadog:
 
 - Cree un monitor para `checkout-api` que alerte cuando su tasa de error supere el 5% durante 5 minutos. Devuelva el ID del monitor y verifique su consulta y mensaje de notificación.
-- Encuentre los monitores propiedad de `payments-team` que no han notificado en 90 días. Muestre los cambios propuestos y, luego, silencie solo los monitores aprobados.
-- Cree un caso para el incidente actual, asígnelo al equipo de guardia e incluya enlaces a las trazas y los registros relevantes.
+- Encuentre los monitores propiedad de `payments-team` que no han notificado en 90 días. Muestre los cambios propuestos y, a continuación, silencie solo los monitores aprobados.
+- Cree un caso para el incidente actual, asígnelo al equipo de guardia e incluya enlaces a las trazas y los registros pertinentes.
 
 ## Lecturas adicionales {#further-reading}
 

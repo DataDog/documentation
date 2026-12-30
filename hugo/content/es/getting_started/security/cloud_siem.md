@@ -14,14 +14,14 @@ description: Aprenda a configurar Datadog Cloud SIEM para la detección de amena
 further_reading:
 - link: https://learn.datadoghq.com/courses/intro-to-cloud-siem
   tag: Centro de aprendizaje
-  text: Curso de Introducción a Cloud SIEM
+  text: Curso de introducción a Cloud SIEM
 - link: https://www.datadoghq.com/blog/automate-security-tasks-with-workflows-and-cloud-siem/
   tag: Blog
   text: Automatice tareas de seguridad comunes y manténgase a la vanguardia de las
     amenazas con Datadog Workflows y Cloud SIEM
 - link: https://app.datadoghq.com/workflow/blueprints?selected_category=SECURITY
   tag: Aplicación
-  text: Automatice respuestas con las plantillas de seguridad de Workflows
+  text: Automatice las respuestas con las plantillas de seguridad de Workflows
 - link: /security/cloud_siem/guide/aws-config-guide-for-cloud-siem/
   tag: Documentación
   text: Guía de configuración de AWS para Cloud SIEM
@@ -49,15 +49,15 @@ title: Primeros pasos con Cloud SIEM
 ---
 ## Descripción general {#overview}
 
-[Datadog Cloud SIEM][1] detecta amenazas en tiempo real para su aplicación e infraestructura. Estas amenazas pueden incluir un ataque dirigido, una dirección IP incluida en una lista de inteligencia de amenazas que se comunica con sus sistemas o una configuración insegura. Una vez detectada una amenaza, se genera una señal y se puede enviar una notificación a su equipo.
+[Datadog Cloud SIEM][1] detecta amenazas contra su aplicación e infraestructura en tiempo real. Estas amenazas pueden incluir un ataque dirigido, una dirección IP incluida en una lista de inteligencia sobre amenazas que se comunica con sus sistemas o una configuración insegura. Una vez detectadas, se genera una señal y se puede enviar una notificación a su equipo.
 
 Esta guía lo orienta sobre las prácticas recomendadas para comenzar con Cloud SIEM.
 
-## Fase 1: Configuración {#phase-1-setup}
+## Fase 1: configuración {#phase-1-setup}
 
 1. Configure la [ingesta de registros][2] para recopilar registros de sus fuentes. Revise las [Prácticas recomendadas para Log Management][3].
 
-    Puede utilizar [Pipelines de integración preconfigurados][4] para recopilar registros de más de {{< translate key="integration_count" >}} integraciones, o [crear Pipelines de registros personalizados][5] para enviar:
+    Puede utilizar [canalizaciones de integración preconfiguradas][4] para recopilar registros de más de {{< translate key="integration_count" >}} integraciones, o [crear canalizaciones de registros personalizadas][5] para enviar:
 
     - [Cloud Audit logs][6]
     - [Identity Provider logs][7]
@@ -74,19 +74,19 @@ Esta guía lo orienta sobre las prácticas recomendadas para comenzar con Cloud 
 
 Datadog envía cada registro ingerido al primer índice que tenga un [filtro][27] coincidente. Si un índice por encima de `cloud-siem-xxxx` tiene un filtro que coincide con sus registros de seguridad, ese índice recibe esos registros en su lugar y Cloud SIEM no los analiza. En este escenario, los Content Packs permanecen en estado `Waiting for logs`. Esto puede suceder incluso cuando la página de configuración no muestra una advertencia sobre la posición del índice.
 
-Para asegurarse de que Cloud SIEM reciba sus registros de seguridad, mueva `cloud-siem-xxxx` a la primera posición o, al menos, por encima de cualquier índice cuyo filtro también abarque sus fuentes de registros de seguridad.
+Para asegurarse de que Cloud SIEM reciba sus registros de seguridad, mueva `cloud-siem-xxxx` a la primera posición, o al menos por encima de cualquier índice que tenga un filtro que se superponga con sus fuentes de registros de seguridad.
 
-<div class="alert alert-info">Si la página de configuración no muestra la advertencia, vaya a {{< ui >}}Logs{{< /ui >}} > {{< ui >}}Configuration{{< /ui >}} > <a href="https://app.datadoghq.com/logs/pipelines/indexes">{{< ui >}}Indexes{{< /ui >}}</a> y haga clic en el ícono {{< ui >}}Move to{{< /ui >}} del <code>cloud-siem-xxxx</code> índice y continúe con el paso 3.</div>
+<div class="alert alert-info">Si la página de configuración no muestra la advertencia, vaya a {{< ui >}}Logs{{< /ui >}} > {{< ui >}}Configuration{{< /ui >}} > <a href="https://app.datadoghq.com/logs/pipelines/indexes">{{< ui >}}Indexes{{< /ui >}}</a>, haga clic en el icono {{< ui >}}Move to{{< /ui >}} del <code>cloud-siem-xxxx</code> índice y continúe con el paso 3.</div>
 
 1. Haga clic en {{< ui >}}Reorder index in Logs Configuration{{< /ui >}}.
 
-{{< img src="getting_started/cloud_siem/cloud-siem-setup-warning.png" alt="Un cuadro de advertencia amarillo que indica que la configuración del índice requiere atención" style="width:80%;">}}
+{{< img src="getting_started/cloud_siem/cloud-siem-setup-warning.png" alt="Un cuadro de advertencia amarillo que indica que la configuración del índice necesita atención" style="width:80%;">}}
 
 2. Confirme que el título del modal diga "Move cloud-siem-xxxx to..." y que el texto `cloud-siem-xxxx` en la columna de índice sea de color morado claro.
 
-{{< img src="getting_started/cloud_siem/move-index-modal.png" alt="El modal Move cloud-siem-xxxx que muestra la lista de índices con el índice cloud-siem-xxxx en último lugar" style="width:60%;">}}
+{{< img src="getting_started/cloud_siem/move-index-modal.png" alt="El modal Move cloud-siem-xxxx que muestra la lista de índices con el índice cloud-siem-xxxx como el último índice" style="width:60%;">}}
 
-3. Para seleccionar la nueva ubicación de su índice, haga clic en la línea superior del índice donde desea que vaya `cloud-siem-xxxx`. Por ejemplo, si desea que el índice `cloud-siem-xxxx` sea el primero, haga clic en la línea *encima* del índice que ocupa actualmente el primer lugar. La nueva posición se resalta con una línea azul gruesa.
+3. Para seleccionar la nueva ubicación de su índice, haga clic en la línea superior del índice donde desea que vaya `cloud-siem-xxxx`. Por ejemplo, si desea convertir el índice `cloud-siem-xxxx` en el primer índice, haga clic en la línea *por encima* del índice que ocupa actualmente la primera posición. La nueva posición se resalta con una línea azul gruesa.
 
 {{< img src="getting_started/cloud_siem/move-index-highlight.png" alt="El modal Move cloud-siem-xxxx que muestra una línea azul en la parte superior del primer índice" style="width:65%;">}}
 
@@ -100,26 +100,26 @@ Para asegurarse de que Cloud SIEM reciba sus registros de seguridad, mueva `clou
 
 El índice de Cloud SIEM debería estar ahora en la primera posición. Si la página de configuración todavía muestra una advertencia sobre la posición del índice, espere unos minutos y actualice el navegador.
 
-Después de mover el índice a la primera posición, revise la configuración y los estados de los [Content Packs][11] y [otras fuentes de registros][11]. Para cada integración que muestre una advertencia o un error, haga clic en la integración y siga las instrucciones para corregirla.
+Después de mover el índice a la primera posición, revise la configuración y los estados de los [Content Packs][11] y [otras fuentes de registro][11]. Para cada integración que muestre una advertencia o un error, haga clic en la integración y siga las instrucciones para corregirla.
 
-## Fase 2: Exploración de señales {#phase-2-signal-exploration}
+## Fase 2: exploración de señales {#phase-2-signal-exploration}
 
 1. Revise las [reglas de detección preconfiguradas][12] que comienzan a detectar amenazas en su entorno de inmediato. Las reglas de detección se aplican a todos los registros procesados para maximizar la cobertura de detección. Consulte la documentación de las [reglas de detección][13] para obtener más información.
 
 2. Explore las [señales de seguridad][14]. Cuando se detecta una amenaza con una regla de detección, se genera una señal de seguridad. Consulte la documentación de las [señales de seguridad][15] para obtener más información.
 
-    - [Configure reglas de notificación][16] para alertar cuando se generen señales. Puede alertar mediante Slack, Jira, correo electrónico, webhooks y otras integraciones. Consulte la documentación de [reglas de notificación][17] para obtener más información.
-    - Suscríbase a los informes semanales de [resumen de amenazas][18] para comenzar la investigación y remediación de las amenazas de seguridad más importantes descubiertas en los últimos siete días.
+    - [Configure reglas de notificación][16] para alertar cuando se generen señales. Puede alertar mediante Slack, Jira, correo electrónico, webhooks y otras integraciones. Consulte la documentación de las [reglas de notificación][17] para obtener más información.
+    - [Programe informes][18] en los paneles de Cloud SIEM para recibir un resumen recurrente de sus amenazas de seguridad más importantes. Para reemplazar el Weekly Security Digest obsoleto, consulte [Migrar del Weekly Security Digest a informes programados][28].
 
-## Fase 3: Investigación {#phase-3-investigation}
+## Fase 3: investigación {#phase-3-investigation}
 
-1. Explore el [Investigator][19] para una remediación más rápida. Consulte la documentación de [Investigator][20] para obtener más información.
-2. Utilice [paneles preconfigurados][21] o [cree sus propios paneles][22] para realizar investigaciones, generar informes y monitorear.
+1. Explore el [Investigator][19] para una remediación más rápida. Consulte la documentación del [Investigator][20] para obtener más información.
+2. Utilice [paneles preconfigurados][21] o [cree sus propios paneles][22] para investigaciones, elaboración de informes y monitoreo.
 
-## Fase 4: Personalización {#phase-4-customization}
+## Fase 4: personalización {#phase-4-customization}
 
 1. Configure [reglas de supresión][23] para reducir el ruido.
-2. Cree [reglas de detección personalizadas][24]. Revise las [mejores prácticas para crear reglas de detección][25].
+2. Cree [reglas de detección personalizadas][24]. Revise las [prácticas recomendadas para crear reglas de detección][25].
 
 ## Deshabilitar Cloud SIEM {#disable-cloud-siem}
 
@@ -146,7 +146,7 @@ Comuníquese con [soporte][26] para deshabilitar Cloud SIEM.
 [15]: /es/security/cloud_siem/triage_and_investigate/investigate_security_signals
 [16]: https://app.datadoghq.com/security/configuration/notification-rules
 [17]: /es/security/notifications/rules/
-[18]: https://app.datadoghq.com/security/configuration/reports
+[18]: /es/dashboards/sharing/scheduled_reports/
 [19]: https://app.datadoghq.com/security/siem/investigator/
 [20]: /es/security/cloud_siem/triage_and_investigate/investigator
 [21]: https://app.datadoghq.com/dashboard/lists/preset/100
@@ -156,3 +156,4 @@ Comuníquese con [soporte][26] para deshabilitar Cloud SIEM.
 [25]: https://www.datadoghq.com/blog/writing-datadog-security-detection-rules/
 [26]: /es/help/
 [27]: /es/logs/log_configuration/indexes/#indexes-filters
+[28]: /es/security/guide/weekly_digest_to_scheduled_reports/

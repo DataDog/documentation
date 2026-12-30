@@ -3,7 +3,7 @@ title: Azure Service Bus용 Serverless Monitoring
 ---
 ## 개요 {#overview}
 
-Datadog APM은 **추론된 스팬**을 사용하여 Azure Service Bus에서 트레이스와 트레이스 메트릭을 수집합니다. 이 스팬은 플레임 그래프 및 워터폴 뷰에 바로 표시됩니다.
+Datadog APM은 **추론된 스팬**을 사용하여 Azure Service Bus에서 트레이스와 트레이스 메트릭을 수집합니다. 이 스팬은 플레임 차트 및 워터폴 뷰에 바로 표시됩니다.
 
 Python 및 Node.js의 경우, Datadog은 Service Bus 생산자와 Azure Functions 소비자를 트레이싱합니다. .NET은 전체 생산자 및 소비자 트레이싱을 지원합니다. Service Bus 분산 트레이싱은 APM 사용자를 위한 기존 계측 외에 추가 설정이 필요하지 않습니다.
 

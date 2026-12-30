@@ -53,6 +53,7 @@ The Datadog Forwarder Lambda function supports any AWS service that generates lo
 | [CloudFront][6]                    | `source:cloudfront`           | CloudWatch, S3 | Yes                  |
 | [CloudTrail][7]                    | `source:cloudtrail`           | CloudWatch, S3 | Yes                  |
 | [CodeBuild][8]                     | `source:codebuild`            | CloudWatch, S3 | Yes                  |
+| Connect                            | `source:connect`              | CloudWatch     | Yes                  |
 | [DMS][9]                           | `source:dms`                  | CloudWatch, S3 | Yes                  |
 | [DocumentDB][10]                   | `source:docdb`                | CloudWatch, S3 | Yes                  |
 | [ECS][11]                          | `source:ecs`                  | CloudWatch     | Yes                  |
@@ -65,6 +66,7 @@ The Datadog Forwarder Lambda function supports any AWS service that generates lo
 | [Lambda][18]                       | `source:lambda`               | CloudWatch     | Yes                  |
 | Lambda@Edge                        | `source:lambda`               | CloudWatch     | Yes                  |
 | Lambda MicroVMs                    | `source:lambda`               | CloudWatch     | Yes                  |
+| Lambda Web Functions               | `source:lambda`               | CloudWatch     | Yes                  |
 | [MWAA][19]                         | `source:mwaa`                 | CloudWatch     | Yes                  |
 | [Network Firewall][20]             | `source:network-firewall`     | CloudWatch, S3 | Yes                  |
 | [OpenSearch][21]                   | `source:opensearch`           | CloudWatch     | No                   |
@@ -79,7 +81,7 @@ The Datadog Forwarder Lambda function supports any AWS service that generates lo
 | [Transit Gateway][28]              | `source:transitgateway`       | CloudWatch, S3 | No                   |
 | [Verified Access][29]              | `source:verified-access`      | CloudWatch, S3 | Yes                  |
 | [VPC][30]                          | `source:vpc`                  | CloudWatch, S3 | Yes                  |
-| [VPN][31]                          | - <sup>2</sup>                | CloudWatch, S3 | Yes <sup>7</sup>     |
+| [VPN][31]                          | `source:vpn`                  | CloudWatch, S3 | Yes <sup>7</sup>     |
 | [Web Application Firewall][32]     | `source:waf`                  | S3             | Yes                  |
 
 <sup>1</sup> EKS control plane logs also use the `kubernetes.audit`, `kube-scheduler`, `kube-apiserver`, `kube-controller-manager`, and `aws-iam-authenticator` sources.<br>
@@ -129,6 +131,7 @@ To see which services support automatic collection, and the storage locations th
     "cloudtrail:ListTrails",
     "codebuild:BatchGetProjects",
     "codebuild:ListProjects",
+    "connect:ListInstances",
     "dms:DescribeReplicationInstances",
     "ec2:DescribeFlowLogs",
     "ec2:DescribeVerifiedAccessInstanceLoggingConfigurations",
@@ -147,6 +150,7 @@ To see which services support automatic collection, and the storage locations th
     "iot:GetV2LoggingOptions",
     "lambda:GetMicrovmImageVersion",
     "lambda:GetPolicy",
+    "lambda:GetWebFunctionRevision",
     "lambda:InvokeFunction",
     "lambda:List*",
     "logs:DeleteSubscriptionFilter",
@@ -189,6 +193,7 @@ To see which services support automatic collection, and the storage locations th
     | `cloudtrail:ListTrails`                                     | List all Cloudtrail trails.                                                  |
     | `codebuild:BatchGetProjects`                                | List all CodeBuild projects.                                                 |
     | `codebuild:ListProjects`                                    | Get information on CodeBuild projects.                                       |
+    | `connect:ListInstances`                                     | List all Amazon Connect instances.                                           |
     | `dms:DescribeReplicationInstances`                          | List all replication instances for DMS.                                      |
     | `ec2:DescribeFlowLogs`                                      | List all Flow log configurations.                                            |
     | `ec2:DescribeVerifiedAccessInstanceLoggingConfigurations`   | List all Verified Access instance logging configurations.                    |
@@ -209,6 +214,7 @@ To see which services support automatic collection, and the storage locations th
     | `lambda:List*`                                              | List all Lambda functions.                                                   |
     | `lambda:GetPolicy`                                          | Get the Lambda policy when triggers are to be removed.                       |
     | `lambda:GetMicrovmImageVersion`                             | Get information about a Lambda MicroVM image version.                        |
+    | `lambda:GetWebFunctionRevision`                             | Get the logging configuration of a Lambda Web Function revision.             |
     | `logs:PutSubscriptionFilter`                                | Add a Lambda trigger based on CloudWatch Log events.                         |
     | `logs:DeleteSubscriptionFilter`                             | Remove a Lambda trigger based on CloudWatch Log events.                      |
     | `logs:DescribeLogGroups`                                    | Describe CloudWatch log groups.                                              |

@@ -1,46 +1,49 @@
 ---
-description: RDS 上で管理される SQL Server 用のデータベースモニタリングをインストールし、構成します。
+description: RDS で管理される SQL Server 向けに Database Monitoring をインストールして構成します。
 further_reading:
 - link: /integrations/sqlserver/
   tag: ドキュメント
   text: 基本的な SQL Server インテグレーション
 - link: /database_monitoring/troubleshooting/?tab=sqlserver
   tag: ドキュメント
-  text: よくある問題のトラブルシューティング
+  text: 一般的な問題のトラブルシューティング
 - link: /database_monitoring/guide/sql_deadlock/
   tag: ドキュメント
-  text: デッドロックモニタリングの構成
+  text: デッドロックモニタリングの設定
 - link: /database_monitoring/guide/sql_extended_events/
   tag: ドキュメント
-  text: クエリ完了およびクエリエラー収集の構成
+  text: クエリ完了およびクエリエラー収集の設定
 - link: /database_monitoring/guide/parameterized_queries/
   tag: ドキュメント
   text: SQL クエリパラメーター値のキャプチャ
-title: Amazon RDS 上の SQL Server のデータベースモニタリングの設定
+- link: /database_monitoring/guide/sql_real_execution_plans/
+  tag: ドキュメント
+  text: 実際の実行プランの収集
+title: Amazon RDS 上の SQL Server 向けデータベースモニタリングの設定
 ---
-データベースモニタリングは、クエリメトリクス、クエリサンプル、実行計画、データベースの状態、フェイルオーバー、イベントを公開することで、Microsoft SQL Server データベースを詳細に可視化します。
+Database Monitoring は、クエリメトリクス、クエリサンプル、Explain プラン、データベースの状態、フェイルオーバー、イベントを可視化し、Microsoft SQL Server データベースの詳細な状況を把握できるようにします。
 
-データベースでデータベースモニタリングを有効にするには、以下の手順を実行します。
+データベースで Database Monitoring を有効にするには、次の手順を実行します。
 
-1. [AWS インテグレーションを構成する](#configure-the-aws-integration)
-1. [Agent にアクセスを付与する ](#grant-the-agent-access)
-1. [エージェントをインストールする](#install-the-agent)
-1. [RDS インテグレーションをインストールする](#install-the-rds-integration)
+1. [AWS インテグレーションの構成](#configure-the-aws-integration)
+1. [Agent へのアクセス権の付与](#grant-the-agent-access)
+1. [Agent のインストール](#install-the-agent)
+1. [RDS インテグレーションのインストール](#install-the-rds-integration)
 
-## はじめに {#before-you-begin}
+## 始める前に{#before-you-begin}
 
-サポートされている SQL Server バージョン
-: 2014、2016、2017、2019、2022
+サポートされている SQL Server のバージョン
+: 2014, 2016, 2017, 2019, 2022
 
 {{% dbm-sqlserver-before-you-begin %}}
 
-## AWS インテグレーションを構成する{#configure-the-aws-integration}
+## AWS インテグレーションの構成 {#configure-the-aws-integration}
 
 [Amazon Web Services インテグレーションタイル][2]の {{< ui >}}Resource Collection{{< /ui >}} セクションで {{< ui >}}Standard Collection{{< /ui >}} を有効にします。
 
-## Agent にアクセスを付与する {#grant-the-agent-access}
+## Agent へのアクセス権の付与 {#grant-the-agent-access}
 
-Datadog Agent が統計やクエリを収集するためには、データベースサーバーへの読み取り専用のアクセスが必要となります。
+Datadog Agent が統計とクエリを収集するには、データベースサーバーへの読み取り専用アクセス権が必要です。
 
 サーバーに接続するための読み取り専用ログインを作成し、必要な権限を付与します。
 
@@ -66,27 +69,27 @@ GRANT VIEW ANY DEFINITION to datadog;
 GO
 ```
 
-追加した各アプリケーションデータベースに `datadog` ユーザーを作成します。
+追加の各アプリケーションデータベースに `datadog` ユーザーを作成します。
 
 ```SQL
 USE [database_name];
 CREATE USER datadog FOR LOGIN datadog;
 ```
 
-これは RDS が `CONNECT ANY DATABASE` を付与することを許可しないために必要です。Datadog Agent は、データベース固有のファイル I/O 統計を収集するために各データベースに接続する必要があります。
+RDSでは`CONNECT ANY DATABASE`の付与が許可されていないため、これが必要です。Datadog Agent は、データベース固有のファイル I/O 統計を収集するために、各データベースに接続する必要があります。
 
-### パスワードを安全に保管する {#securely-store-your-password}
+### パスワードの安全な保存 {#securely-store-your-password}
 {{% dbm-secret %}}
 
-## Agent をインストールする {#install-the-agent}
+## Agent のインストール {#install-the-agent}
 
-AWS はホストへの直接アクセスを許可しないため、Datadog Agent は SQL Server ホストと通信可能な別のホストにインストールする必要があります。Agent のインストールと実行には、いくつかのオプションがあります。
+AWS はホストへの直接アクセスを許可しないため、Datadog Agent は SQL Server ホストと通信できる別のホストにインストールする必要があります。Agent のインストールと実行には、いくつかの方法があります。
 
 {{< tabs >}}
 {{% tab "Windows ホスト" %}}
 {{% dbm-alwayson-cloud-hosted %}}
 
-SQL Server テレメトリを収集するには、[Datadog Agent][1] をインストールし、次に `C:\ProgramData\Datadog\conf.d\sqlserver.d\conf.yaml` に SQL Server Agent の conf ファイルを作成します。使用可能なすべての構成オプションについては、[サンプル構成ファイル][2]を参照してください。
+SQL Server のテレメトリの収集を開始するには、[Datadog Agent をインストール][1]し、`C:\ProgramData\Datadog\conf.d\sqlserver.d\conf.yaml` に SQL Server Agent の構成ファイルを作成します。利用可能なすべての構成オプションについては、[サンプル構成ファイル][2]を参照してください。
 
 ```yaml
 init_config:
@@ -105,37 +108,37 @@ instances:
       instance_endpoint: '<INSTANCE_ENDPOINT>'
 ```
 
-[Windows 認証][4]を使用するには、`connection_string: "Trusted_Connection=yes"` を設定し、`username` および `password` フィールドを省略します。
+[Windows 認証][4]を使用するには、`connection_string: "Trusted_Connection=yes"` を設定し、`username` と `password` のフィールドを省略します。
 
-`service` および `env` タグを使用して、共通のタグ付けスキームを通じてデータベーステレメトリを他のテレメトリにリンクします。これらのタグが Datadog 全体でどのように使用されるかの詳細については、[統合サービスタグ付け][5]を参照してください。
+`service` タグと `env` タグを使用して、共通のタグ付け方式でデータベースのテレメトリを他のテレメトリに関連付けます。これらのタグが Datadog 全体でどのように使用されるかについては、[統合サービスタグ付け][5]を参照してください。
 
-### 対応ドライバー {#supported-drivers}
+### サポートされているドライバー {#supported-drivers}
 
 #### Microsoft ADO {#microsoft-ado}
 
-推奨される [ADO][6] プロバイダーは [Microsoft OLE DB ドライバー][7]です。ドライバーが、Agent が実行されているホストにインストールされていることを確認してください。
+推奨される [ADO][6](ActiveX Data Objects) プロバイダーは [Microsoft OLE DB Driver][7]です。Agentが実行されているホストにドライバーがインストールされていることを確認してください。
 
 ```yaml
 connector: adodbapi
 adoprovider: MSOLEDBSQL19  # Replace with MSOLEDBSQL for versions 18 and lower
 ```
 
-他の 2 つのプロバイダー、`SQLOLEDB` と `SQLNCLI` は、Microsoft によって非推奨と見なされており、使用しないことをお勧めします。
+他の 2 つのプロバイダーである `SQLOLEDB` と `SQLNCLI` は、Microsoft によって非推奨とされているため、使用しないでください。
 
 #### ODBC {#odbc}
 
-推奨される ODBC ドライバーは [Microsoft ODBC ドライバー][8]です。Agent 7.51 以降では、ODBC Driver 18 for SQL Server が Linux Agent にデフォルトで含まれています。Windows の場合、ドライバーが、Agent が実行されているホストにインストールされていることを確認してください。
+推奨される ODBC ドライバーは [Microsoft ODBC Driver][8]です。Agent 7.51 以降、Linux Agent には ODBC Driver 18 for SQL Server がデフォルトで含まれています。Windowsの場合は、Agentが実行されているホストにドライバーがインストールされていることを確認してください。
 
 ```yaml
 connector: odbc
 driver: 'ODBC Driver 18 for SQL Server'
 ```
 
-すべての Agent の構成が完了したら、[Datadog Agent を再起動][9]します。
+Agentの構成がすべて完了したら、[Datadog Agentを再起動][9]します。
 
 ### 検証 {#validate}
 
-[Agent のステータスサブコマンドを実行][10]し、**Checks** セクションに `sqlserver` があることを確認します。Datadog の [データベース][11]ページに移動して開始します。
+[Agent の status サブコマンドを実行][10]し、**Checks** セクション内の `sqlserver` を探します。Datadog の [Databases][11] ページに移動して利用を開始します。
 
 [1]: https://app.datadoghq.com/account/settings/agent/latest?platform=windows
 [2]: https://github.com/DataDog/integrations-core/blob/master/sqlserver/datadog_checks/sqlserver/data/conf.yaml.example
@@ -153,13 +156,13 @@ driver: 'ODBC Driver 18 for SQL Server'
 {{% tab "Linux ホスト" %}}
 {{% dbm-alwayson-cloud-hosted %}}
 
-SQL Server テレメトリーの収集を開始するには、まず [Datadog Agent をインストール][1]します。
+SQL Server のテレメトリの収集を開始するには、まず [Datadog Agent をインストール][1]します。
 
-Linux では、[Microsoft ODBC ドライバー][2]のような ODBC SQL Server ドライバーもインストールする必要があります。インストール後、`odbc.ini` および `odbcinst.ini` ファイルを `/opt/datadog-agent/embedded/etc` フォルダーにコピーします。
+Linux では、[Microsoft ODBC driver][2]などの ODBC SQL Server ドライバーもインストールする必要があります。インストール後、`odbc.ini` ファイルと `odbcinst.ini` ファイルを `/opt/datadog-agent/embedded/etc` フォルダーにコピーします。
 
-`odbc` コネクターを使用し、`odbcinst.ini` ファイルに示されているように、適切なドライバーを指定します。
+`odbc` コネクタを使用し、`odbcinst.ini` ファイルに示されている適切なドライバーを指定します。
 
-SQL Server Agent の conf ファイル `/etc/datadog-agent/conf.d/sqlserver.d/conf.yaml` を作成します。使用可能なすべての構成オプションについては、[サンプル構成ファイル][3]を参照してください。
+SQL Server Agent の構成ファイル `/etc/datadog-agent/conf.d/sqlserver.d/conf.yaml` を作成します。利用可能なすべての構成オプションについては、[サンプル構成ファイル][3]を参照してください。
 
 ```yaml
 init_config:
@@ -178,13 +181,13 @@ instances:
       instance_endpoint: '<INSTANCE_ENDPOINT>'
 ```
 
-`service` および `env` タグを使用して、共通のタグ付けスキームを通じてデータベーステレメトリを他のテレメトリにリンクします。これらのタグが Datadog 全体でどのように使用されるかの詳細については、[統合サービスタグ付け][5]を参照してください。
+`service` タグと `env` タグを使用して、共通のタグ付け方式でデータベースのテレメトリを他のテレメトリに関連付けます。これらのタグが Datadog 全体でどのように使用されるかについては、[統合サービスタグ付け][5]を参照してください。
 
-すべての Agent の構成が完了したら、[Datadog Agent を再起動][6]します。
+Agentの構成がすべて完了したら、[Datadog Agentを再起動][6]します。
 
-### 検証 {#validate-1}
+### 検証{#validate-1}
 
-[Agent のステータスサブコマンドを実行][7]し、**Checks** セクションに `sqlserver` があることを確認します。Datadog の[データベース][8]ページに移動して開始します。
+[Agent の status サブコマンドを実行][7]し、**Checks** セクション内の `sqlserver` を探します。Datadog の [Databases][8] ページに移動して利用を開始します。
 
 [1]: https://app.datadoghq.com/account/settings/agent/latest
 [2]: https://docs.microsoft.com/en-us/sql/connect/odbc/linux-mac/installing-the-microsoft-odbc-driver-for-sql-server
@@ -199,11 +202,11 @@ instances:
 {{% tab "Docker" %}}
 {{% dbm-alwayson-cloud-hosted %}}
 
-Docker コンテナで実行されている Database Monitoring Agent を設定するには、[Autodiscovery インテグレーションテンプレート][1]を Agent コンテナの Docker ラベルとして設定します。
+Docker コンテナで実行される Database Monitoring Agent を構成するには、[Autodiscovery Integration Templates][1]を Agent コンテナの Docker ラベルとして設定します。
 
-**注**: Autodiscovery によるラベルの検出を有効にするには、Agent が Docker ソケットの読み取り権限を持っている必要があります。
+**注**: ラベルの Autodiscovery を機能させるには、Agent に Docker ソケットの読み取り権限が必要です。
 
-お使いのアカウントや環境に合わせて値を変更してください。使用可能なすべての構成オプションについては、[サンプル構成ファイル][2]を参照してください。
+お使いのアカウントと環境に合わせて値を置き換えてください。利用可能なすべての構成オプションについては、[サンプル構成ファイル][2]を参照してください。
 
 ```bash
 export DD_API_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
@@ -231,11 +234,11 @@ docker run -e "DD_API_KEY=${DD_API_KEY}" \
   registry.datadoghq.com/agent:${DD_AGENT_VERSION}
 ```
 
-`service` および `env` タグを使用して、共通のタグ付けスキームを通じてデータベーステレメトリを他のテレメトリにリンクします。これらのタグが Datadog 全体でどのように使用されているかについては、[統合サービスタグ付け][4]を参照してください。
+`service` タグと `env` タグを使用して、共通のタグ付け方式でデータベースのテレメトリを他のテレメトリに関連付けます。これらのタグがDatadog全体でどのように使用されるかについては、[統合サービスタグ付け][4]を参照してください。
 
-### 検証 {#validate-2}
+### 検証{#validate-2}
 
-[Agent のステータスサブコマンドを実行][5]し、**Checks** セクションに `sqlserver` があることを確認します。または、Datadog の[データベース][6]ページに移動して開始します。
+[Agentのstatusサブコマンドを実行][5]し、**Checks**セクションの下にある`sqlserver`を探します。または、Datadog の [Databases][6] ページに移動して利用を開始します。
 
 [1]: /ja/agent/faq/template_variables/
 [2]: https://github.com/DataDog/integrations-core/blob/master/sqlserver/datadog_checks/sqlserver/data/conf.yaml.example
@@ -248,11 +251,11 @@ docker run -e "DD_API_KEY=${DD_API_KEY}" \
 {{% tab "Kubernetes" %}}
 {{% dbm-alwayson-cloud-hosted %}}
 
-Kubernetes クラスターを実行している場合は、[Datadog Cluster Agent][1] を使用して Database Monitoring を有効にしてください。クラスターチェックがまだ有効でない場合は、[手順に従って][2]、続行する前に有効化してください。
+Kubernetes クラスターを実行している場合は、[Datadog Cluster Agent][1]を使用して Database Monitoring を有効にします。クラスターチェックがまだ有効になっていない場合は、先に [こちらの手順][2]に従って有効にします。
 
 ### Operator {#operator}
 
-以下の手順に従って、[Kubernetes およびインテグレーションにおけるオペレーター手順][6]を参照しながら SQL Server インテグレーションを設定します。
+[Kubernetes とインテグレーションに関する Operator の手順][6]を参照し、次の手順で SQL Server インテグレーションを設定します。
 
 1. 次の構成で `datadog-agent.yaml` ファイルを作成または更新します。
 
@@ -302,7 +305,7 @@ Kubernetes クラスターを実行している場合は、[Datadog Cluster Agen
                     instance_endpoint: <INSTANCE_ENDPOINT>
     ```
 
-2. 次のコマンドを使用して Datadog Operator に変更を適用します。
+2. 次のコマンドを使用して、Datadog Operator に変更を適用します。
 
     ```shell
     kubectl apply -f datadog-agent.yaml
@@ -310,10 +313,10 @@ Kubernetes クラスターを実行している場合は、[Datadog Cluster Agen
 
 ### Helm {#helm}
 
-以下の手順を踏んで、Kubernetes クラスターに [Datadog Cluster Agent][1] をインストールします。お使いのアカウントや環境に合わせて値を変更してください。
+次の手順に従って、Kubernetes クラスターに [Datadog Cluster Agent][1]をインストールします。お使いのアカウントと環境に合わせて値を置き換えてください。
 
-1. Helm の [Datadog Agent インストール手順][3]を踏みます。
-2. YAML 構成ファイル (Cluster Agent インストール手順の `datadog-values.yaml`) を更新して、以下を含めます。
+1. Helm 用の [Datadog Agent のインストール手順][3]を完了します。
+2. YAML 構成ファイル(Cluster Agent のインストール手順にある `datadog-values.yaml`)を更新し、次の内容を追加します。
     ```yaml
     clusterAgent:
       confd:
@@ -339,18 +342,18 @@ Kubernetes クラスターを実行している場合は、[Datadog Cluster Agen
       enabled: true
     ```
 
-3. コマンドラインから上記の構成ファイルを使用して Agent をデプロイします。
+3. コマンドラインから上記の設定ファイルを使用してエージェントをデプロイします。
     ```shell
     helm install datadog-agent -f datadog-values.yaml datadog/datadog
     ```
 
 <div class="alert alert-info">
-Windows の場合、 <code>--set targetSystem=windows</code> を <code>helm install</code> コマンドに追記します。
+Windowsの場合は、 <code>--set targetSystem=windows</code> コマンドに <code>helm install</code> 追記します。
 </div>
 
-### マウントされたファイルで構成する {#configure-with-mounted-files}
+### マウントされたファイルで設定する {#configure-with-mounted-files}
 
-マウントされた構成ファイルを使用してクラスターチェックを構成するには、構成ファイルを Cluster Agent コンテナのパス `/conf.d/sqlserver.yaml` にマウントします。
+マウントした構成ファイルでクラスターチェックを設定するには、構成ファイルを Cluster Agent コンテナ内の次のパスにマウントします: `/conf.d/sqlserver.yaml`:
 
 ```yaml
 cluster_check: true  # Required for cluster checks
@@ -371,9 +374,9 @@ instances:
       instance_endpoint: <INSTANCE_ENDPOINT>
 ```
 
-### Kubernetes サービスアノテーションで構成する {#configure-with-kubernetes-service-annotations}
+### Kubernetesサービスアノテーションで設定する {#configure-with-kubernetes-service-annotations}
 
-ファイルをマウントする代わりに、インスタンス構成を Kubernetes サービスとして宣言できます。Kubernetes 上で実行されている Agent に対してこのチェックを構成するには、次の構文を使用してサービスを作成します。
+ファイルをマウントする代わりに、インスタンスの構成を Kubernetes Service として宣言できます。Kubernetes 上で実行されている Agent に対してこのチェックを設定するには、次の構文を使用してサービスを作成します: 
 
 ```yaml
 apiVersion: v1
@@ -406,11 +409,11 @@ spec:
     name: sqlserver
 ```
 
-`deployment_type` と `name` フィールドの設定に関する追加情報は、[SQL Server インテグレーション仕様][4]を参照してください。
+`deployment_type` フィールドと `name` フィールドの設定に関する詳細については、[SQL Server インテグレーション仕様][4]を参照します。
 
-Cluster Agent は自動的にこの構成を登録し、SQL Server チェックを開始します。
+Cluster Agent は、この設定を自動的に登録し、SQL Server チェックの実行を開始します。
 
-`datadog` ユーザーのパスワードがプレーンテキストで公開されることがないようにするために、Agent の[シークレット管理パッケージ][5]を使用し、`ENC[]` 構文でパスワードを宣言します。
+`datadog` ユーザーのパスワードがプレーンテキストで公開されるのを防ぐには、Agent の[シークレット管理パッケージ][5]を使用し、`ENC[]` 構文でパスワードを宣言します。
 
 
 [1]: /ja/agent/cluster_agent
@@ -424,14 +427,14 @@ Cluster Agent は自動的にこの構成を登録し、SQL Server チェック�
 
 {{< /tabs >}}
 
-## Agent の構成例 {#example-agent-configurations}
+## Agent 設定の例 {#example-agent-configurations}
 {{% dbm-sqlserver-agent-config-examples %}}
 
-## RDS インテグレーションをインストールする {#install-the-rds-integration}
+## RDS インテグレーションのインストール {#install-the-rds-integration}
 
 AWS からより包括的なデータベースメトリクスとログを収集するには、[RDS インテグレーション][1]をインストールします。
 
-## 参考資料 {#further-reading}
+## 関連情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

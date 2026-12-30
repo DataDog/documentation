@@ -2,71 +2,70 @@
 further_reading:
 - link: /tracing/trace_collection/library_config/java/
   tag: Documentación
-  text: Opciones adicionales de configuración de bibliotecas de rastreo
+  text: Opciones de configuración adicionales del SDK
 - link: /tracing/trace_collection/dd_libraries/java/
   tag: Documentación
-  text: Instrucciones detalladas de configuración de bibliotecas de rastreo
+  text: Instrucciones detalladas de configuración del SDK
 - link: /tracing/trace_collection/compatibility/java/
   tag: Documentación
-  text: Frameworks compatibles Java para la instrumentación automática
+  text: Frameworks de Java compatibles para la instrumentación automática
 - link: /tracing/trace_collection/custom_instrumentation/java/
   tag: Documentación
-  text: Configuración manual de trazas (traces) y tramos (spans)
+  text: Configuración manual de trazas y tramos
 - link: https://github.com/DataDog/dd-trace-java
   tag: Código fuente
-  text: Rastreo del repositorio de código fuente abierto de bibliotecas
-title: Tutorial - Habilitación del rastreo de una aplicación Java y el Datadog Agent
-  en contenedores
+  text: Repositorio de código abierto de la biblioteca de trazas
+title: 'Tutorial: Habilitación del rastreo para una aplicación Java y el Datadog Agent
+  en Containers'
 ---
+## Descripción general {#overview}
 
-## Información general
+Este tutorial le muestra los pasos para habilitar el rastreo en una aplicación Java de ejemplo instalada en un contenedor. En este escenario, el Datadog Agent también está instalado en un contenedor.
 
-Este tutorial te guiará a través de los pasos para habilitar el rastreo en una aplicación de ejemplo Java instalada en un contenedor. En este caso, también el Datadog Agent está instalado en un contenedor.
+Para otros escenarios, como la aplicación y el Agent en un servidor, la aplicación en un contenedor y el Agent en un servidor, la aplicación y el Agent en una infraestructura en la nube, o aplicaciones escritas en otros lenguajes, consulte los otros [tutoriales sobre cómo habilitar el rastreo][1].
 
-Para otros casos, incluyendo el de una aplicación y del Agent en un host, de una aplicación en un contenedor y el Agent en un host, de una aplicación y del Agent en una infraestructura en la nube y de aplicaciones escritas en otros lenguajes, consulta [Tutoriales: Habilitación del rastreo][1].
+Consulte [Rastreo de aplicaciones Java][2] para obtener documentación general y completa sobre la configuración del rastreo para Java.
 
-Para obtener documentación general sobre la configuración del rastreo en Java, consulta [Rastreo de aplicaciones Java][2].
-
-### Requisitos previos
+### Requisitos previos {#prerequisites}
 
 - Una cuenta de Datadog y una [clave de API de la organización][3]
 - Git
 - Docker
 - Curl
 
-## Instalación de la aplicación de ejemplo Java en Docker
+## Instale la aplicación Java de ejemplo en Docker {#install-the-sample-dockerized-java-application}
 
-El código de ejemplo para este tutorial está en GitHub, en [github.com/DataDog/apm-tutorial-java-host][9]. Para empezar, clona el repositorio:
+El código de ejemplo para este tutorial se encuentra en GitHub, en [github.com/DataDog/apm-tutorial-java-host][9]. Para comenzar, clone el repositorio:
 
 {{< code-block lang="sh" >}}
 git clone https://github.com/DataDog/apm-tutorial-java-host.git
 {{< /code-block >}}
 
-El repositorio contiene una aplicación Java de servicio múltiple preconfigurada para ejecutarse en contenedores Docker. La aplicación de ejemplo es una aplicación básica de notas con una API REST para añadir y modificar datos. Los archivos YAML `docker-compose` están en el directorio `docker`:
+El repositorio contiene una aplicación Java de múltiples servicios preconfigurada para ejecutarse dentro de contenedores Docker. La aplicación de ejemplo es una aplicación de notas básica con una API REST para agregar y cambiar datos. Los archivos `docker-compose` YAML se encuentran en el directorio `docker`.
 
-Este tutorial utiliza el archivo `all-docker-compose.yaml`, que crear contenedores tanto para la aplicación como para el Datadog Agent.
+Este tutorial utiliza el archivo `all-docker-compose.yaml`, el cual crea contenedores tanto para la aplicación como para el Datadog Agent.
 
-En cada uno de los directorios `notes` y `calendar`, hay dos conjuntos de archivos Docker para crear aplicaciones, ya sea con Maven o con Gradle. Este tutorial utiliza la creación con Maven, pero si Gradle te resulta más familiar, puedes utilizarlo en su lugar con los cambios correspondientes en los comandos de creación.
+En cada uno de los directorios `notes` y `calendar`, hay dos conjuntos de Dockerfiles para crear las aplicaciones, ya sea con Maven o con Gradle. Este tutorial utiliza la compilación de Maven, pero si está más familiarizado con Gradle, puede usarlo en su lugar con los cambios correspondientes en los comandos de compilación.
 
-### Para iniciar y ejercitar la aplicación de ejemplo
+### Inicio y prueba de la aplicación de ejemplo {#starting-and-exercising-the-sample-application}
 
-1. Crea el contenedor de la aplicación ejecutando lo siguiente desde dentro del directorio `/docker`:
+1. Cree el contenedor de la aplicación ejecutando lo siguiente desde el directorio `/docker`:
 
    {{< code-block lang="sh" >}}
 docker-compose -f all-docker-compose.yaml build notes
 {{< /code-block >}}
 
-   Si la compilación se bloquea, sal utilizando `Ctrl+C` y vuelve a ejecutar el comando.
+   Si la compilación se bloquea, salga con `Ctrl+C` y vuelva a ejecutar el comando.
 
-2. Inicia el contenedor:
+2. Inicie el contenedor:
 
    {{< code-block lang="sh" >}}
 docker-compose -f all-docker-compose.yaml up notes
 {{< /code-block >}}
 
-   Puedes verificar que se está ejecutando, observando los contenedores en ejecución con el comando `docker ps`.
+   Puede verificar que se está ejecutando viendo los contenedores en ejecución con el comando `docker ps`.
 
-3. Abre otro terminal y envía solicitudes API para ejercitar la aplicación. La aplicación de notas es una API REST que almacena datos en una base de datos H2 en memoria que se ejecuta en el mismo contenedor. Envíale algunos comandos:
+3. Abra otra terminal y envíe solicitudes de API para probar la aplicación. La aplicación de notas es una API REST que almacena datos en una base de datos H2 en memoria que se ejecuta en el mismo contenedor. Envíele algunos comandos:
 
 `curl localhost:8080/notes`
 : `[]`
@@ -80,41 +79,41 @@ docker-compose -f all-docker-compose.yaml up notes
 `curl localhost:8080/notes`
 : `[{"id":1,"description":"hello"}]`
 
-### Detener la aplicación
+### Detenga la aplicación {#stop-the-application}
 
-Una vez que hayas comprobado que la aplicación se ejecuta, detenla para poder habilitar el rastreo en ella:
+Después de ver la aplicación en ejecución, deténgala para que pueda habilitar el rastreo en ella.
 
-1. Detén los contenedores:
+1. Detenga los contenedores:
    {{< code-block lang="sh" >}}
 docker-compose -f all-docker-compose.yaml down
 {{< /code-block >}}
 
-2. Elimina los contenedores:
+2. Elimine los contenedores:
    {{< code-block lang="sh" >}}
 docker-compose -f all-docker-compose.yaml rm
 {{< /code-block >}}
 
-## Habilitación del rastreo
+## Habilite el rastreo {#enable-tracing}
 
-Ahora que ya tienes una aplicación Java en funcionamiento, configúrala para habilitar el rastreo.
+Ahora que tiene una aplicación Java funcional, configúrela para habilitar el rastreo.
 
-1. Añade el paquete de rastreo Java a tu proyecto. Como el Agent se ejecuta en un contenedor, asegúrate de que los archivos Docker están correctamente configurados y que no es necesario instalar nada. Abre el archivo `notes/dockerfile.notes.maven` y descomenta la línea que descarga `dd-java-agent`:
+1. Agregue el paquete de rastreo de Java a su proyecto. Como el Agent se ejecuta en un contenedor, asegúrese de que los Dockerfiles estén configurados correctamente; no es necesario instalar nada. Abra el archivo `notes/dockerfile.notes.maven` y quite el comentario de la línea que descarga `dd-java-agent`:
 
    ```
    RUN curl -Lo dd-java-agent.jar 'https://dtdg.co/latest-java-tracer'
    ```
 
-2. Dentro del mismo archivo `notes/dockerfile.notes.maven`, comenta la línea `ENTRYPOINT` para una ejecución sin rastreo. A continuación, descomenta la línea `ENTRYPOINT`, que ejecuta la aplicación con el rastreo habilitado:
+2. Dentro del mismo archivo `notes/dockerfile.notes.maven`, comente la línea `ENTRYPOINT` para ejecutar sin rastreo. Luego, quite el comentario de la línea `ENTRYPOINT`, la cual ejecuta la aplicación con el rastreo habilitado:
 
    ```
    ENTRYPOINT ["java" , "-javaagent:../dd-java-agent.jar", "-Ddd.trace.sample.rate=1", "-jar" , "target/notes-0.0.1-SNAPSHOT.jar"]
    ```
 
-   De este modo, la aplicación se instrumenta automáticamente con servicios Datadog.
+   Esto instrumenta automáticamente la aplicación con los servicios de Datadog.
 
-   <div class="alert alert-warning">Los indicadores de estos comandos de ejemplo, en particular la frecuencia de muestreo, no son necesariamente apropiados para entornos ajenos a este tutorial. Para obtener información sobre lo que debes utilizar en tu entorno real, lee <a href="#tracing-configuration">Configuración de rastreo</a>.</div>
+   <div class="alert alert-warning">Las banderas en estos comandos de ejemplo, particularmente la tasa de muestreo, no son necesariamente apropiadas para entornos fuera de este tutorial. Para obtener información sobre qué usar en su entorno real, lea <a href="#tracing-configuration">Configuración de rastreo</a>.</div>
 
-3. El [Etiquetado unificado de servicios][10] identifica servicios rastreados en diferentes versiones y entornos de despliegue, para que puedan correlacionarse en Datadog y puedas utilizarlos para buscar y filtrar. Las tres variables de entorno utilizadas para el etiquetado unificado de servicios son `DD_SERVICE`, `DD_ENV` y `DD_VERSION`. Para las aplicaciones desplegadas con Docker, estas variables de entorno pueden añadirse en el archivo Docker o en el archivo `docker-compose`.
+3. [Universal Service Tags][10] identifican los servicios rastreados a través de diferentes versiones y entornos de implementación para que puedan correlacionarse dentro de Datadog, y para que pueda usarlos para buscar y filtrar. Las tres variables de entorno utilizadas para Unified Service Tagging son `DD_SERVICE`, `DD_ENV` y `DD_VERSION`. Para aplicaciones implementadas con Docker, estas variables de entorno se pueden agregar dentro del Dockerfile o del archivo `docker-compose`.
    Para este tutorial, el archivo `all-docker-compose.yaml` ya tiene definidas estas variables de entorno:
 
    ```yaml
@@ -124,7 +123,7 @@ Ahora que ya tienes una aplicación Java en funcionamiento, configúrala para ha
        - DD_VERSION=0.0.1
    ```
 
-4. También puedes ver que se configuran las etiquetas (labels) Docker para los mismos valores de etiquetas (tags) unificadas de servicios `service` , `env` y `version`. Esto también te permite obtener métricas Docker una vez que tu aplicación se esté ejecutando.
+4. También puede ver que las etiquetas de Docker para los mismos valores de Universal Service Tags `service`, `env` y `version` están configuradas en el Dockerfile. Esto también le permite obtener métricas de Docker una vez que su aplicación esté en ejecución.
 
    ```yaml
      labels:
@@ -133,15 +132,15 @@ Ahora que ya tienes una aplicación Java en funcionamiento, configúrala para ha
        - com.datadoghq.tags.version="0.0.1"
    ```
 
-## Añadir el contenedor del Agent
+## Agregue el contenedor del Agent {#add-the-agent-container}
 
-Añade el Datadog Agent en la sección de servicios de su archivo `all-docker-compose.yaml` para añadir el Agent a tu compilación:
+Para incluir el Agent en la compilación, agregue el Datadog Agent a la sección de servicios del archivo `all-docker-compose.yaml`:
 
-1. Descomenta la configuración del Agent y especifica tu propia [clave de API Datadog][3] y tu [sitio][6]:
+1. Quite el comentario de la configuración del Agent y especifique su propia [clave de API de Datadog][3] y [sitio][6]:
    ```yaml
      datadog-agent:
        container_name: datadog-agent
-       image: "gcr.io/datadoghq/agent:latest"
+       image: "registry.datadoghq.com/agent:latest"
        pid: host
        environment:
          - DD_API_KEY=<DD_API_KEY_HERE>
@@ -154,9 +153,9 @@ Añade el Datadog Agent en la sección de servicios de su archivo `all-docker-co
          - /sys/fs/cgroup:/host/sys/fs/cgroup:ro
    ```
 
-3. Descomenta los campos `depends_on` para `datadog-agent` en el contenedor `notes`.
+3. Quite el comentario de los campos `depends_on` para `datadog-agent` en el contenedor `notes`.
 
-2. Fíjate que en la sección del servicio , la variable de entorno `DD_AGENT_HOST` se establece en el nombre de host del contenedor del Agent. Tu sección del contenedor`notes` tiene el siguiente aspecto:
+2. Observe que en la sección del servicio `notes`, la variable de entorno `DD_AGENT_HOST` está configurada con el nombre de servidor del contenedor del Agent. Su sección de contenedor `notes` se ve así:
    ```yaml
    notes:
      container_name: notes
@@ -180,23 +179,23 @@ Añade el Datadog Agent en la sección de servicios de su archivo `all-docker-co
      # - calendar
        - datadog-agent
    ```
-   Más adelante, configurarás las secciones y variables de `calendar` en este tutorial.
+   Configurará las secciones y variables `calendar` más adelante en este tutorial.
 
 
-## Inicio de los contenedores para observar el rastreo automático
+## Inicie los contenedores para ver el rastreo automático {#launch-the-containers-to-see-automatic-tracing}
 
-Ahora que la biblioteca de rastreo está instalada, reinicia tu aplicación para empezar a recibir trazas. Ejecuta los siguientes comandos:
+Ahora que el SDK está instalado, reinicie su aplicación y comience a recibir trazas. Ejecute los siguientes comandos:
 
 ```
 docker-compose -f all-docker-compose.yaml build notes
 docker-compose -f all-docker-compose.yaml up notes
 ```
 
-Para saber si el Agent está funcionando, observa los resultados continuos en el terminal, o abre el [Explorador de eventos][8] en Datadog y observa el evento de inicio del Agent:
+Puede saber que el Agent está funcionando observando la salida continua en la terminal, o abriendo el [Events Explorer][8] en Datadog y viendo el evento de inicio del Agent:
 
-{{< img src="tracing/guide/tutorials/tutorial-python-container-agent-start-event.png" alt="Evento de inicio mostrado en el Explorador de eventos" style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-python-container-agent-start-event.png" alt="Evento de inicio del Agent mostrado en el Events Explorer" style="width:100%;" >}}
 
-Con la aplicación en ejecución, envíale algunas solicitudes curl:
+Con la aplicación en ejecución, envíele algunas solicitudes curl:
 
 `curl localhost:8080/notes`
 : `[]`
@@ -210,45 +209,45 @@ Con la aplicación en ejecución, envíale algunas solicitudes curl:
 `curl localhost:8080/notes`
 : `[{"id":1,"description":"hello"}]`
 
-Espera unos instantes y ve a [**APM > Traces** (APM > Trazas)][11] en Datadog, donde podrás ver una lista de trazas correspondiente a tus llamadas de API:
+Espere unos momentos y vaya a [{{< ui >}}APM{{< /ui >}} > {{< ui >}}Traces{{< /ui >}}][11] en Datadog, donde podrá ver una lista de trazas correspondientes a sus llamadas a la API:
 
 {{< img src="tracing/guide/tutorials/tutorial-java-container-traces2.png" alt="Trazas de la aplicación de ejemplo en APM Trace Explorer" style="width:100%;" >}}
 
-La base de datos en memoria integrada para este tutorial es `h2` y la aplicación Spring Boot es `notes`. La lista de trazas muestra todos los tramos, cuándo se han iniciado, qué recurso se ha rastreado con el tramo y cuánto tiempo ha tardado.
+`h2` es la base de datos en memoria integrada para este tutorial, y `notes` es la aplicación de Spring Boot. La lista de trazas muestra todos los tramos, cuándo comenzaron, qué recurso se rastreó con cada tramo y cuánto tiempo tomó cada uno.
 
-Si no ves trazas después de varios minutos, borra cualquier filtro en el campo de búsqueda de trazas (a veces se filtra sobre una variable de entorno como `ENV` que no estás utilizando).
+Si no ve trazas después de varios minutos, borre cualquier filtro en el campo Traces Search (a veces filtra por una variable de entorno como `ENV` que no está utilizando).
 
-### Análisis de una traza
+### Examine una traza {#examine-a-trace}
 
-En la página de trazas, haz clic en una traza `POST /notes` para ver un gráfico de llamas que muestra cuánto tiempo ha tardado cada tramo y qué otros tramos han ocurrido antes de que se completara un tramo. La barra de la parte superior del gráfico es el tramo seleccionado en la pantalla anterior (en este caso, el punto de entrada inicial en la aplicación de notas).
+En la página Traces, haga clic en una traza `POST /notes` para ver un gráfico de llama que muestra cuánto tiempo tomó cada tramo y qué otros tramos ocurrieron antes de que se completara ese tramo. La barra en la parte superior del gráfico es el tramo que seleccionó en la pantalla anterior (en este caso, el punto de entrada inicial a la aplicación de notas).
 
-El ancho de una barra indica el tiempo que ha tardado en completarse. Una barra de menor profundidad representa un tramo que se completa durante el tiempo de vida de una barra a mayor profundidad.
+El ancho de una barra indica cuánto tiempo tomó completarse. Una barra a una profundidad menor representa un tramo que se completa durante el tiempo de vida de una barra a una profundidad mayor.
 
-El gráfico de llamas de una traza `POST` tiene este aspecto:
+El gráfico de llama para una traza `POST` se ve más o menos así:
 
-{{< img src="tracing/guide/tutorials/tutorial-java-container-post-flame.png" alt="Gráfico de llamas de una traza POST." style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-java-container-post-flame.png" alt="Un gráfico de llama para una traza POST." style="width:100%;" >}}
 
-Una traza `GET /notes` tiene este aspecto:
+Una traza `GET /notes` se ve más o menos así:
 
-{{< img src="tracing/guide/tutorials/tutorial-java-container-get-flame.png" alt="Gráfico de llamas de una traza GET." style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-java-container-get-flame.png" alt="Un gráfico de llama para una traza GET." style="width:100%;" >}}
 
-### Configuración del rastreo
+### Configuración de rastreo {#tracing-configuration}
 
-La biblioteca de rastreo Java utiliza el Agent incorporado y el soporte de monitorización Java. La marca `-javaagent:../dd-java-agent.jar` en el archivo Docker indica a la máquina virtual Java dónde encontrar la biblioteca de rastreo Java para que pueda ejecutarse como un Agent Java. Para obtener más información sobre Agents Java, consulta [https://www.baeldung.com/java-instrumentation][7].
+El SDK de Java utiliza el agente integrado y el soporte de monitoreo de Java. La bandera `-javaagent:../dd-java-agent.jar` en el Dockerfile le indica a la JVM dónde encontrar el SDK de Java para que pueda ejecutarse como un Agent de Java. Obtenga más información sobre los Agents de Java en [https://www.baeldung.com/java-instrumentation][7].
 
-La marca `dd.trace.sample.rate` configura la frecuencia de muestreo para esta aplicación. El comando ENTRYPOINT en el archivo Docker configura su valor en `1`, lo que significa que el 100% de todas las solicitudes al servicio `notes` se envían al backend Datadog para su análisis y visualización. Para una aplicación de prueba de bajo volumen, esto está bien. Pero no lo hagas en producción o en entornos de gran volumen, ya que esto generará un volumen muy elevado de datos. En su lugar, muestrea algunas de tus solicitudes. Elige un valor entre 0 y 1. Por ejemplo, `-Ddd.trace.sample.rate=0.1` envía trazas del 10% de tus solicitudes a Datadog. Consulta la documentación para obtener más información sobre [parámetros de configuración del rastreo][14] y [mecanismos de muestreo][15].
+La bandera `dd.trace.sample.rate` establece la tasa de muestreo para esta aplicación. El comando ENTRYPOINT en el Dockerfile establece su valor en `1`, lo que significa que el 100% de todas las solicitudes al servicio `notes` se envían al backend de Datadog para su análisis y visualización. Para una aplicación de prueba de bajo volumen, esto está bien. No haga esto en producción ni en ningún entorno de alto volumen, porque genera un volumen de datos muy grande. En su lugar, muestree algunas de sus solicitudes. Elija un valor entre 0 y 1. Por ejemplo, `-Ddd.trace.sample.rate=0.1` envía trazas del 10% de sus solicitudes a Datadog. Lea más sobre [ajustes de configuración del rastreo][14] y [mecanismos de muestreo][15].
 
-Fíjate que la marca de la frecuencia de muestreo en el comando aparece antes que la marca `-jar`. Esto se debe a que se trata de un parámetro para la máquina virtual Java y no para tu aplicación. Cuando añadas el Agent Java a tu aplicación, asegúrate de especificar la marca en la ubicación correcta.
+Observe que la bandera de tasa de muestreo en el comando aparece _antes_ de la bandera `-jar`. Eso es porque este es un parámetro para la máquina virtual de Java, no para su aplicación. Asegúrese de que, al agregar el Agent de Java a su aplicación, especifique la bandera en la ubicación correcta.
 
-## Añadir la instrumentación manual a la aplicación Java 
+## Agregue instrumentación manual a la aplicación Java {#add-manual-instrumentation-to-the-java-application}
 
-La instrumentación automática es práctica, pero a veces prefieres utilizar tramos más precisos. La API de rastreo DD Java Datadog te permite especificar tramos en tu código mediante anotaciones o código.
+La instrumentación automática es conveniente, pero a veces usted desea tramos más detallados. La API de Java DD Trace de Datadog le permite especificar tramos dentro de su código mediante anotaciones o código.
 
-Los siguientes pasos te guiarán a través de la adición de anotaciones al código para rastrear algunos métodos de ejemplo.
+Los siguientes pasos le muestran cómo agregar anotaciones al código para rastrear algunos métodos de muestra.
 
-1. Abre `/notes/src/main/java/com/datadog/example/notes/NotesHelper.java`. Este ejemplo ya contiene código comentado que muestra las diferentes formas de configurar el rastreo personalizado en el código.
+1. Abra `/notes/src/main/java/com/datadog/example/notes/NotesHelper.java`. Este ejemplo ya contiene código comentado que demuestra las diferentes formas de configurar el rastreo personalizado en el código.
 
-2. Descomenta las líneas que importan bibliotecas para permitir el rastreo manual:
+2. Quite los comentarios de las líneas que importan bibliotecas para admitir el rastreo manual:
 
    ```java
    import datadog.trace.api.Trace;
@@ -262,14 +261,14 @@ Los siguientes pasos te guiarán a través de la adición de anotaciones al cód
    import java.io.StringWriter
    ```
 
-3. Descomenta las líneas que rastrean manualmente los dos procesos públicos. Éstas muestran el uso de anotaciones `@Trace` para especificar aspectos como `operationName` y `resourceName` en una traza:
+3. Quite los comentarios de las líneas que rastrean manualmente los dos procesos públicos. Estas demuestran el uso de anotaciones `@Trace` para especificar aspectos como `operationName` y `resourceName` en un rastreo:
    ```java
    @Trace(operationName = "traceMethod1", resourceName = "NotesHelper.doLongRunningProcess")
    // ...
    @Trace(operationName = "traceMethod2", resourceName = "NotesHelper.anotherProcess")
    ```
 
-4. También puedes crear un tramo separado para un bloque de código específico en la aplicación. Dentro del tramo, añade etiquetas (tags) de servicio y de nombre de recurso y etiquetas de gestión de errores. Estas etiquetas dan como resultado un gráfico de llamas que muestra tramos y métricas en visualizaciones de Datadog. Descomenta las líneas que rastrean manualmente el método privado:
+4. También puede crear un tramo separado para un bloque de código específico en la aplicación. Dentro del tramo, agregue etiquetas de nombre de servicio y recurso y etiquetas de manejo de errores. Estas etiquetas generan un gráfico de llama que muestra el tramo y las métricas en las visualizaciones de Datadog. Quite los comentarios de las líneas que rastrean manualmente el método privado:
 
    ```java
            Tracer tracer = GlobalTracer.get();
@@ -284,7 +283,7 @@ Los siguientes pasos te guiarán a través de la adición de anotaciones al cód
                Thread.sleep(30);
                Log.info("Hello from the custom privateMethod1");
    ```
-   Y también las líneas que establecen etiquetas (tags) en los errores:
+   Y también las líneas que establecen etiquetas en los errores:
    ```java
         } catch (Exception e) {
             // Set error on span
@@ -301,47 +300,47 @@ Los siguientes pasos te guiarán a través de la adición de anotaciones al cód
         }
    ```
 
-5. Actualiza tu compilación Maven abriendo `notes/pom.xml` y descomentando las líneas que configuran dependencias para el rastreo manual. La biblioteca `dd-trace-api` se utiliza para las anotaciones `@Trace`, y `opentracing-util` y `opentracing-api` se utilizan para la creación manual de tramos.
+5. Actualice su compilación de Maven abriendo `notes/pom.xml` y quitando los comentarios de las líneas que configuran las dependencias para el rastreo manual. La biblioteca `dd-trace-api` se utiliza para las anotaciones `@Trace`, y `opentracing-util` y `opentracing-api` se utilizan para la creación manual de tramos.
 
-6. Reconstruye los contenedores:
+6. Vuelva a crear los contenedores:
 
    ```sh
    docker-compose -f all-docker-compose.yaml build notes
    docker-compose -f all-docker-compose.yaml up notes
    ```
 
-7. Reenvía algunas solicitudes HTTP, concretamente algunas solicitudes `GET`.
-8. En el Trace Explorer, haz clic en una de las nuevas solicitudes `GET` y verás un gráfico de llamas como éste:
+7. Vuelva a enviar algunas solicitudes HTTP, específicamente algunas solicitudes `GET`.
+8. En Trace Explorer, haga clic en una de las nuevas solicitudes `GET` y vea un gráfico de llama como este:
 
-   {{< img src="tracing/guide/tutorials/tutorial-java-container-custom-flame.png" alt="Gráfico de llamas de una traza GET con instrumentación privada." style="width:100%;" >}}
+   {{< img src="tracing/guide/tutorials/tutorial-java-container-custom-flame.png" alt="Un gráfico de llama para una traza GET con instrumentación personalizada." style="width:100%;" >}}
 
-   Observa el mayor nivel de detalle de la traza del stack tecnológico ahora que la función `getAll` cuenta con el rastreo personalizado.
+   Observe el mayor nivel de detalle en la traza de pila ahora que la función `getAll` tiene rastreo personalizado.
 
-   El `privateMethod` alrededor del cual has creado un tramo manual aparece ahora como un bloque separado de las otras llamadas y está resaltado con un color diferente. Los otros métodos en los que has utilizado la anotación `@Trace` se muestran bajo el mismo servicio y color que la solicitud `GET`, que es la aplicación `notes`. La instrumentación personalizada es valiosa cuando hay partes clave del código que necesitan ser resaltadas y monitorizadas.
+   El `privateMethod` alrededor del cual creó un tramo manual ahora aparece como un bloque separado de las otras llamadas y está resaltado con un color diferente. Los otros métodos donde utilizó la anotación `@Trace` se muestran bajo el mismo servicio y color que la solicitud `GET`, que es la aplicación `notes`. La instrumentación personalizada es valiosa cuando hay partes clave del código que se deben resaltar y monitorear.
 
-Para obtener más información, consulta la [instrumentación personalizada][12].
+Para obtener más información, lea [Instrumentación personalizada][12].
 
-## Añadir una segunda aplicación para ver trazas distribuidas
+## Agregue una segunda aplicación para ver trazas distribuidas {#add-a-second-application-to-see-distributed-traces}
 
-El rastreo de una única aplicación es un buen comienzo, pero el verdadero valor del rastreo consiste en ver cómo fluyen las solicitudes a través de tus servicios. Esto se llama rastreo distribuido.
+Rastrear una sola aplicación es un gran comienzo, pero el verdadero valor del rastreo está en ver el flujo de las solicitudes a través de sus servicios. Esto se llama _rastreo distribuido_.
 
-El proyecto de ejemplo incluye una segunda aplicación llamada `calendar` que devuelve una fecha aleatoria cada vez que se invoca. El endpoint `POST` de la aplicación de notas tiene un segundo parámetro de consulta llamado `add_date`. Cuando se configura en `y`, la aplicación de notas llama a la aplicación de calendario para obtener una fecha y añadirla a una nota.
+El proyecto de muestra incluye una segunda aplicación llamada `calendar` que devuelve una fecha aleatoria cada vez que se invoca. El punto de conexión `POST` en la aplicación Notes tiene un segundo parámetro de consulta llamado `add_date`. Cuando se establece en `y`, Notes llama a la aplicación de calendario para obtener una fecha que agregar a la nota.
 
-1. Configura la aplicación de calendario para el rastreo añadiendo `dd-java-agent` al comando de inicio en el archivo Docker, como hiciste anteriormente para la aplicación de notas. Abre `calendar/Dockerfile.calendar.maven` y comprueba que ya está descargando `dd-java-agent`:
+1. Configure la aplicación de calendario para el rastreo agregando `dd-java-agent` al comando de inicio en el Dockerfile, tal como lo hizo anteriormente para la aplicación de notas. Abra `calendar/Dockerfile.calendar.maven` y vea que ya está descargando `dd-java-agent`:
 
    ```
    RUN curl -Lo dd-java-agent.jar 'https://dtdg.co/latest-java-tracer'
    ```
 
-2. Dentro del mismo archivo `calendar/dockerfile.calendar.maven`, comenta la línea `ENTRYPOINT` para ejecutar sin rastreo. A continuación, descomenta la línea `ENTRYPOINT`, que ejecuta la aplicación con el rastreo habilitado:
+2. Dentro del mismo archivo `calendar/dockerfile.calendar.maven`, comente la línea `ENTRYPOINT` para ejecutar sin rastreo. Luego, quite el comentario de la línea `ENTRYPOINT`, la cual ejecuta la aplicación con el rastreo habilitado:
 
    ```
    ENTRYPOINT ["java" , "-javaagent:../dd-java-agent.jar", "-Ddd.trace.sample.rate=1", "-jar" , "target/calendar-0.0.1-SNAPSHOT.jar"]
    ```
 
-   <div class="alert alert-warning">Nuevamente, los indicadores, en particular la frecuencia de muestreo, no son necesariamente apropiados para entornos ajenos a este tutorial. Para obtener información sobre qué utilizar en tu entorno real, lee <a href="#tracing-configuration">Configuración de rastreo</a>.</div>
+   <div class="alert alert-warning">Nuevamente, las banderas, particularmente la tasa de muestreo, no son necesariamente apropiadas para entornos fuera de este tutorial. Para obtener información sobre qué usar en su entorno real, lea <a href="#tracing-configuration">Configuración de rastreo</a>.</div>
 
-3. Abre `docker/all-docker-compose.yaml` y descomenta las variables de entorno del servicio `calendar` para configurar el host del Agent y las etiquetas de servicio unificadas para la aplicación y para Docker:
+3. Abra `docker/all-docker-compose.yaml` y quite los comentarios de las variables de entorno para el servicio `calendar` a fin de configurar el servidor del Agent y Unified Service Tags para la aplicación y para Docker:
 
    ```yaml
      calendar:
@@ -365,7 +364,7 @@ El proyecto de ejemplo incluye una segunda aplicación llamada `calendar` que de
         - datadog-agent
    ```
 
-4. En la sección del servicio `notes`, descomenta la variable de entorno `CALENDAR_HOST` y la entrada `calendar` en `depends_on` para establecer las conexiones necesarias entre ambas aplicaciones:
+4. En la sección del servicio `notes`, quite los comentarios de la variable de entorno `CALENDAR_HOST` y la entrada `calendar` en `depends_on` para realizar las conexiones necesarias entre las dos aplicaciones:
 
    ```yaml
      notes:
@@ -381,33 +380,33 @@ El proyecto de ejemplo incluye una segunda aplicación llamada `calendar` que de
          - datadog-agent
    ```
 
-5. Crea la aplicación de servicio múltiple reiniciando los contenedores. En primer lugar, detén todos los contenedores en ejecución:
+5. Compile la aplicación de servicios múltiples reiniciando los contenedores. Primero, detenga todos los contenedores en ejecución:
    ```
    docker-compose -f all-docker-compose.yaml down
    ```
 
-   A continuación, ejecuta los siguientes comandos para iniciarlos:
+   Luego, ejecute los siguientes comandos para iniciarlos:
    ```
    docker-compose -f all-docker-compose.yaml build
    docker-compose -f all-docker-compose.yaml up
    ```
 
-6. Cuando todos los contenedores estén listos, envía una solicitud POST con el parámetro `add_date`:
+6. Después de que todos los contenedores estén activos, envíe una solicitud POST con el parámetro `add_date`:
 
 `curl -X POST 'localhost:8080/notes?desc=hello_again&add_date=y'`
 : `{"id":1,"description":"hello_again with date 2022-11-06"}`
 
 
-7. En el Trace Explorer, haz clic en esta última traza para ver un rastreo distribuido entre ambos servicios:
+7. En Trace Explorer, haga clic en esta traza más reciente para ver una traza distribuida entre los dos servicios:
 
-   {{< img src="tracing/guide/tutorials/tutorial-java-container-distributed.png" alt="Gráfico de llamas de una traza distribuida." style="width:100%;" >}}
+   {{< img src="tracing/guide/tutorials/tutorial-java-container-distributed.png" alt="Un gráfico de llama para una traza distribuida." style="width:100%;" >}}
 
-Observa que no has cambiado nada en la aplicación `notes`. Datadog instrumenta automáticamente tanto la biblioteca `okHttp` utilizada para realizar la llamada HTTP de `notes` a `calendar`, como la biblioteca Jetty utilizada para escuchar solicitudes HTTP en `notes` y `calendar`. Esto permite que la información de rastreo pase de una aplicación a la otra, registrando un rastreo distribuido.
+Tenga en cuenta que no cambió nada en la aplicación `notes`. Datadog instrumenta automáticamente tanto la biblioteca `okHttp` utilizada para realizar la llamada HTTP de `notes` a `calendar`, como la biblioteca Jetty utilizada para escuchar solicitudes HTTP en `notes` y `calendar`. Esto permite que la información de la traza se pase de una aplicación a la otra, capturando una traza distribuida.
 
-## Solucionar problemas
+## Solución de problemas {#troubleshooting}
 
-Si no recibes trazas como esperabas, configura el modo de depuración para el rastreador de Java. Para obtener más información, consulta [Habilitar el modo de depuración][13].
-## Leer más
+Si no está recibiendo trazas como se espera, configure el modo de depuración para el rastreador de Java. Lea [Habilitar modo de depuración][13] para obtener más información.
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

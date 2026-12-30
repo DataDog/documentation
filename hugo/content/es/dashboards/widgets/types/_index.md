@@ -27,6 +27,8 @@ title: Tipos de widgets
         img="dashboards/widgets/icons/heatmap_light_large.png">}} Mapa de calor{{< /nextlink >}}
     {{< nextlink href="/dashboards/widgets/heatgrid"
         img="dashboards/widgets/icons/heatgrid_light_large.svg">}} Cuadrícula de calor{{< /nextlink >}}
+    {{< nextlink href="/dashboards/widgets/image_map"
+        img="dashboards/widgets/icons/image_light_large.png">}} Mapa de imagen{{< /nextlink >}}
     {{< nextlink href="/dashboards/widgets/pie_chart"
         img="dashboards/widgets/icons/pie_light_large.png">}} Gráfico circular{{< /nextlink >}}
     {{< nextlink href="/dashboards/widgets/point_plot"

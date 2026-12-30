@@ -4,7 +4,7 @@ algolia:
   - trace view
 aliases:
 - /ko/tracing/visualization/trace/
-description: 플레임 그래프, 스팬 목록, 워터폴 및 상세 스팬 정보가 포함된 맵을 사용하여 개별 트레이스를 시각화하고 분석합니다.
+description: 스팬의 상세 정보가 포함된 플레임 차트, 스팬 목록, 워터폴, 맵을 사용하여 개별 트레이스를 시각화하고 분석합니다.
 further_reading:
 - link: https://www.datadoghq.com/blog/rum-product-analytics-bridging-teams
   tag: 블로그
@@ -14,7 +14,7 @@ further_reading:
   text: 애플리케이션에서 APM 트레이싱을 설정하는 방법 알아보기
 - link: /internal_developer_portal/catalog/
   tag: 설명서
-  text: Datadog에 보고하는 서비스를 검색 및 카탈로그화
+  text: Datadog에 보고하는 서비스 검색 및 카탈로그화
 - link: /tracing/services/service_page/
   tag: 설명서
   text: Datadog 서비스에 관해 자세히 알아보기
@@ -26,11 +26,11 @@ further_reading:
   text: Datadog 트레이스 읽는 법 이해
 title: 트레이스 보기
 ---
-{{< img src="tracing/trace_view/trace_view.png" alt="트레이스 보기" style="width:90%;">}}
+{{< img src="tracing/trace_view/trace-view-flame-chart.png" alt="트레이스 헤더, 범례가 포함된 플레임 차트 탭, 선택한 스팬의 세부 정보가 표시되는 트레이스 뷰 사이드 패널" style="width:90%;">}}
 
 ## 개요 {#overview}
 
-개별 [트레이스][1]를 조회하여 모든 [스팬][2] 및 관련 메타데이터를 확인합니다. 각 트레이스는 플레임 그래프, 스팬 목록, 워터폴 또는 맵으로 시각화될 수 있습니다.
+개별 [트레이스][1]를 조회하여 모든 [스팬][2] 및 관련 메타데이터를 확인합니다. 각 트레이스는 플레임 차트, 스팬 목록, 워터폴 또는 맵으로 시각화될 수 있습니다.
 
 트레이스 헤더에는 루트 스팬의 서비스 이름, 리소스 이름, 트레이스 ID, 엔드투엔드 트레이스 지속 시간 및 트레이스 시작 시간 등 중요한 트레이스 정보가 표시됩니다. 트레이스에 대한 퍼머링크를 얻으려면 {{< ui >}}Open Full Page{{< /ui >}}를 클릭하고 URL을 저장합니다.
 
@@ -40,15 +40,15 @@ title: 트레이스 보기
 ## 트레이스 시각화 {#trace-visualizations}
 
 {{< tabs >}}
-{{% tab "플레임 그래프" %}}
+{{% tab "플레임 차트" %}}
 
-{{< img src="tracing/trace_view/flamegraph.png" alt="플레임 그래프" style="width:90%;">}}
+{{< img src="tracing/trace_view/flame-chart.png" alt="타임라인의 색상별 스팬, 미니맵, 실행 시간 비율별 서비스 범례가 표시된 플레임 차트 탭" style="width:90%;">}}
 
-플레임 그래프는 트레이스의 모든 스팬을 색상별로 구분하여 타임라인에 표시하는 기본 시각화입니다. 이 그래프는 요청의 실행 경로와 트레이스 전체에서 시간이 소요된 위치를 파악하는 데 유용합니다.
+플레임 차트는 트레이스의 모든 스팬을 색상별로 구분하여 타임라인에 표시하는 기본 시각화입니다. 이 그래프는 요청의 실행 경로와 트레이스 전체에서 시간이 소요된 위치를 파악하는 데 유용합니다.
 
 플레임 그래프를 탐색하려면 스크롤하여 확대/축소하고, 클릭한 상태로 드래그하여 이동하고, 미니맵을 사용하여 선택한 스팬으로 확대하거나 전체 트레이스로 축소합니다.
 
-범례에서는 플레임 그래프의 색상 구분 방식을 설명합니다. {{< ui >}}Service{{< /ui >}}(기본값), {{< ui >}}[Base service][1]{{< /ui >}}(스팬이 발생한 서비스), {{< ui >}}Host{{< /ui >}} 또는 {{< ui >}}Container{{< /ui >}}별로 스팬을 그룹화합니다. 선택하면 그룹별로 트레이스 실행 시간 비율({{< ui >}}% Exec Time{{< /ui >}}) 또는 스팬 수({{< ui >}}Spans{{< /ui >}})가 표시됩니다. {{< ui >}}Filter Spans{{< /ui >}} 아래의 {{< ui >}}Errors{{< /ui >}} 확인란을 선택하면 트레이스의 스팬에 오류가 있는 경우 플레임 그래프에서 해당 스팬이 강조 표시됩니다.
+범례에서는 플레임 차트의 색상 구분 방식을 설명합니다. {{< ui >}}Color by{{< /ui >}} 드롭다운을 사용하여 스팬의 색상을 {{< ui >}}Service{{< /ui >}}(기본값), {{< ui >}}[Base Service][1]{{< /ui >}}(스팬이 생성된 서비스), {{< ui >}}Host{{< /ui >}}, {{< ui >}}Entity Type{{< /ui >}}, {{< ui >}}Service Override{{< /ui >}} 또는 {{< ui >}}Container{{< /ui >}}별로 지정합니다. 범례에서 그룹별 트레이스 실행 시간 비율({{< ui >}}% Exec Time{{< /ui >}}) 또는 스팬 수({{< ui >}}Spans{{< /ui >}}) 중 표시할 항목을 선택합니다. 트레이스의 스팬에 오류가 있는 경우, 스팬 필터 옆의 {{< ui >}}Errors{{< /ui >}} 확인란을 선택하여 플레임 차트에서 해당 스팬을 강조 표시합니다.
 
 {{< site-region region="ap1,ap2,us3,us5,eu,us,uk1" >}}
 [추론된 서비스][2]의 스팬은 윤곽선이 점선으로 표시됩니다.
@@ -56,7 +56,7 @@ title: 트레이스 보기
 [2]: /ko/tracing/services/inferred_services
 {{< /site-region >}}
 
-{{< img src="tracing/trace_view/flamegraph_legend.mp4" alt="플레임 그래프 범례" video="true" style="width:90%;">}}
+{{< img src="tracing/trace_view/flame-chart-legend.mp4" alt="Color by 옵션 변경 및 % Exec Time과 Spans 간 범례 전환" video="true" style="width:90%;">}}
 
 [1]: /ko/tracing/guide/service_overrides#base-service
 {{% /tab %}}
@@ -118,11 +118,11 @@ title: 트레이스 보기
 {{< /tabs >}}
 
 ### 스팬에 포커스 맞추기 {#focus-on-a-span}
-워터폴 및 플레임 그래프 시각화에서 스팬에 포커스를 맞춰 해당 스팬과 그 하위 항목으로 보기 범위를 좁힐 수 있습니다. 이는 대규모 트레이스에서 유용하며, 포커스를 맞추면 나머지 트레이스로 인한 노이즈 없이 특정 작업 그룹을 격리하여 조사할 수 있습니다.
+워터폴 및 플레임 차트 시각화에서 스팬에 포커스를 맞춰 해당 스팬과 그 하위 스팬으로 보기 범위를 좁힐 수 있습니다. 이는 대규모 트레이스에서 유용하며, 포커스를 맞추면 나머지 트레이스로 인한 노이즈 없이 특정 작업 그룹을 격리하여 조사할 수 있습니다.
 
-플레임 그래프에서 스팬을 선택한 다음 미니맵 옆의 포커스 아이콘을 클릭합니다. 워터폴에서 스팬 위로 마우스를 가져간 다음 오른쪽의 포커스 아이콘을 클릭합니다. 시각화는 선택한 스팬을 새로운 루트로 하여 크기가 조정되며, 그 하위 항목으로 타임라인이 채워집니다. 전체 트레이스로 돌아가려면 포커스를 재설정하세요.
+플레임 차트에서 스팬을 선택한 다음 미니맵 옆의 포커스 아이콘을 클릭합니다. 워터폴에서 스팬 위로 마우스를 가져간 다음 오른쪽의 포커스 아이콘을 클릭합니다. 시각화는 선택한 스팬을 새로운 루트로 하여 크기가 조정되며, 그 하위 항목으로 타임라인이 채워집니다. 전체 트레이스로 돌아가려면 포커스를 재설정하세요.
 
-{{< img src="/tracing/trace_view/flamegraph-focus-on-span.mp4" alt="스팬의 플레임 그래프 포커스" video="true" style="width:90%;">}}
+{{< img src="tracing/trace_view/flame-chart-focus-on-span.mp4" alt="플레임 차트에서 스팬 선택 및 포커스 아이콘 클릭을 통한 해당 스팬과 하위 스팬에 맞춘 보기 범위 재조정" video="true" style="width:90%;">}}
 {{< img src="tracing/trace_view/waterfall-focus-on-spans.mp4" alt="스팬의 워터폴 포커스" video="true" style="width:90%;">}}
 
 <div class="alert alert-info">포커스를 맞추면 표시되는 내용만 달라집니다. 포커스를 맞춰도 검색 결과에서 스팬이 필터링되어 제외되거나 원본 트레이스가 변경되지 않습니다.</div>
@@ -141,7 +141,7 @@ title: 트레이스 보기
 
 ## 스팬 검색 {#span-search}
 
-워터폴 및 플레임 그래프 시각화에서는 검색 옵션으로 특정 쿼리와 일치하는 스팬을 찾을 수 있습니다. 검색 쿼리와 일치하는 스팬은 트레이스 보기에서 강조 표시되며, 검색 창 옆의 화살표를 사용하여 이러한 일치 항목 간에 이동할 수 있습니다.
+워터폴 및 플레임 차트 시각화에서는 검색 옵션으로 특정 쿼리와 일치하는 스팬을 찾을 수 있습니다. 검색 쿼리와 일치하는 스팬은 트레이스 보기에서 강조 표시되며, 검색 창 옆의 화살표를 사용하여 이러한 일치 항목 간에 이동할 수 있습니다.
 
 <img src="https://github.com/user-attachments/assets/4c6fc35a-65b7-42ee-bc24-fcb9adb9d0b8" alt="Search bar" style="width:90%;">
 
@@ -212,7 +212,7 @@ key:value 표현식을 사용하여 특정 키-값 쌍이 있는 스팬을 필�
 
 [1]: /ko/tracing/glossary/#trace
 {{% /tab %}}
-{{% tab "인프라" %}}
+{{% tab "Infrastructure" %}}
 
 선택한 스팬에 대해 호스트 수준과 컨테이너 수준(사용 가능한 경우)의 인프라 정보 간에 전환할 수 있습니다.
 
@@ -221,9 +221,9 @@ key:value 표현식을 사용하여 특정 키-값 쌍이 있는 스팬을 필�
 {{< img src="tracing/trace_view/infrastructure_tab.png" alt="인프라 탭" style="width:90%;">}}
 
 {{% /tab %}}
-{{% tab "로그" %}}
+{{% tab "Logs" %}}
 
-트레이스 발생 시점의 서비스 관련 로그를 살펴볼 수 있습니다. 로그 위로 마우스를 가져가면 트레이스 플레임 그래프에 해당 로그의 타임스탬프를 나타내는 선이 표시됩니다. 로그를 클릭하면 [Log Explorer 검색][1]으로 이동합니다.
+트레이스 발생 시점의 서비스 관련 로그를 살펴볼 수 있습니다. 로그 위로 마우스를 가져가면 트레이스 플레임 차트에 해당 로그의 타임스탬프를 나타내는 선이 표시됩니다. 로그를 클릭하면 [Log Explorer 검색][1]으로 이동합니다.
 
 {{< img src="tracing/connect_logs_and_traces/logs-trace-correlation.png" alt="트레이스의 로그" style="width:100%;">}}
 
@@ -252,7 +252,7 @@ key:value 표현식을 사용하여 특정 키-값 쌍이 있는 스팬을 필�
 [2]: /ko/network_monitoring/performance/setup
 {{% /tab %}}
 
-{{% tab "보안" %}}
+{{% tab "Security" %}}
 
 분산 트레이스의 서비스를 대상으로 하는 공격 시도를 확인할 수 있습니다. 공격자가 사용한 패턴, 공격을 탐지한 규칙, 공격자가 서비스에서 취약성을 발견했는지 여부를 확인할 수 있습니다.
 
@@ -275,7 +275,7 @@ key:value 표현식을 사용하여 특정 키-값 쌍이 있는 스팬을 필�
 
 [스팬 링크][4]는 인과 관계가 있지만 일반적인 상위-하위 관계가 없는 하나 이상의 스팬을 상호 연관시킵니다.
 
-플레임 그래프에서 스팬을 클릭하여 스팬 링크와 연결된 스팬을 표시할 수 있습니다.
+플레임 차트에서 스팬을 클릭하면 스팬 링크로 연결된 스팬이 표시됩니다.
 
 {{< img src="tracing/span_links/span_links_tab_2.png" alt="스팬 링크 탭" style="width:90%;">}}
 

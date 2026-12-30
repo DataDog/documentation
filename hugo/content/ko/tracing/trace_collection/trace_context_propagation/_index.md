@@ -95,14 +95,16 @@ Datadog Java SDK는 지원 중단된 구성 값을 비롯해 다음 트레이스
 | 형식                 | 구성 값 |
 |------------------------|---------------------|
 | [Datadog][1]           | `datadog`           |
-| [W3C Trace Context][2] | `tracecontext`      |
+| [W3C 트레이스 컨텍스트][2] | `tracecontext`      |
 | [B3 Single][3]         | `b3 single header`  |
 |                        | `b3single`          |
 | [B3 Multi][4]          | `b3multi`           |
 |                        | `b3` (지원 중단됨)   |
 | [Baggage][7]          | `baggage`           |
-| [AWS X-Ray][5]         | `xray`              |
+| [AWS X-Ray][5]         | `xray`<sup>*</sup>  |
 | [None][6]              | `none`              |
+
+<sup>*</sup> **참고**: Java SDK는 SDK가 주입하는 형식을 사용하는 경우에만 `X-Amzn-Trace-Id` 헤더를 추출합니다. 해당 형식에서 `Root` 트레이스 ID는 타임스탬프 뒤에 8개의 0이 오고, 그 뒤에 Datadog 트레이스 ID가 옵니다(예: `Root=1-5759e988-00000000e1be46a994272793`). SDK는 Application Load Balancer가 요청에 추가하는 `Root` 값과 같이 AWS 서비스가 생성한 트레이스 ID를 무시합니다. AWS에서 생성한 헤더를 스팬 태그로 저장하려면 `X-Amzn-Trace-Id`을 [`DD_TRACE_HEADER_TAGS`][8]에 추가하세요. 이 태그는 AWS 트레이스를 Datadog 트레이스와 연결하지 않습니다.
 
 ### 추가 구성 {#additional-configuration}
 
@@ -119,6 +121,7 @@ Datadog Java SDK는 지원 중단된 구성 값을 비롯해 다음 트레이스
 [5]: https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html#xray-concepts-tracingheader
 [6]: #none-format
 [7]: https://www.w3.org/TR/baggage/
+[8]: /ko/tracing/configure_data_security/#collect-headers
 
 {{% /tab %}}
 
@@ -131,7 +134,7 @@ Datadog Python SDK는 지원 중단된 구성 값을 포함해 다음 트레이�
 | 형식                 | 구성 값             |
 |------------------------|---------------------------------|
 | [Datadog][1]           | `datadog`                       |
-| [W3C Trace Context][2] | `tracecontext`                  |
+| [W3C 트레이스 컨텍스트][2] | `tracecontext`                  |
 | [Baggage][6]           | `baggage`                       |
 | [B3 Single][3]         | `b3`                            |
 |                        | `b3 single header`(v3.0에서 제거됨) |
@@ -156,7 +159,7 @@ Datadog Ruby SDK는 지원 중단된 구성 값을 포함해 다음 트레이스
 | 형식                 | 구성 값 |
 |------------------------|---------------------|
 | [Datadog][1]           | `datadog`           |
-| [W3C Trace Context][2] | `tracecontext`      |
+| [W3C 트레이스 컨텍스트][2] | `tracecontext`      |
 | [Baggage][6]          | `baggage`           |
 | [B3 Single][3]         | `b3`                |
 | [B3 Multi][4]          | `b3multi`           |
@@ -194,7 +197,7 @@ Datadog Go SDK는 지원 중단된 구성 값을 포함해 다음 트레이스 �
 | 형식                 | 구성 값 |
 |------------------------|---------------------|
 | [Datadog][1]           | `datadog`           |
-| [W3C Trace Context][2] | `tracecontext`      |
+| [W3C 트레이스 컨텍스트][2] | `tracecontext`      |
 | [Baggage][6]          | `baggage`           |
 | [B3 Single][3]         | `B3 single header`  |
 | [B3 Multi][4]          | `b3multi`           |
@@ -219,7 +222,7 @@ Datadog Node.js SDK는 지원 중단된 구성 값을 포함해 다음 트레이
 | 형식                 | 구성 값 |
 |------------------------|---------------------|
 | [Datadog][1]           | `datadog`           |
-| [W3C Trace Context][2] | `tracecontext`      |
+| [W3C 트레이스 컨텍스트][2] | `tracecontext`      |
 | [Baggage][6]          | `baggage`           |
 | [B3 Single][3]         | `B3 single header`  |
 | [B3 Multi][4]          | `b3multi`           |
@@ -244,7 +247,7 @@ Datadog PHP SDK는 지원 중단된 구성 값을 포함해 다음 트레이스 
 | 형식                 | 구성 값 |
 |------------------------|---------------------|
 | [Datadog][1]           | `datadog`           |
-| [W3C Trace Context][2] | `tracecontext`      |
+| [W3C 트레이스 컨텍스트][2] | `tracecontext`      |
 | [Baggage][6]          | `baggage`           |
 | [B3 Single][3]         | `B3 single header`  |
 | [B3 Multi][4]          | `b3multi`           |
@@ -351,7 +354,7 @@ Datadog C++ SDK는 지원 중단된 구성 값을 포함해 다음 트레이스 
 | 형식                 | 구성 값 |
 |------------------------|---------------------|
 | [Datadog][1]           | `datadog`           |
-| [W3C Trace Context][2] | `tracecontext`      |
+| [W3C 트레이스 컨텍스트][2] | `tracecontext`      |
 | [Baggage][6]          | `baggage`           |
 | [B3 Multi][4]          | `b3`                |
 |                        | `b3multi`           |
@@ -501,7 +504,7 @@ Datadog .NET SDK는 지원 중단된 구성 값을 포함해 다음 트레이스
 | 형식                 | 구성 값           |
 |------------------------|-------------------------------|
 | [Datadog][1]           | `datadog`                     |
-| [W3C Trace Context][2] | `tracecontext`                |
+| [W3C 트레이스 컨텍스트][2] | `tracecontext`                |
 | [Baggage][9]          | `baggage`                     |
 |                        | `W3C` (지원 중단됨)            |
 | [B3 Single][3]         | `B3 single header`            |
