@@ -251,7 +251,7 @@ A plan that removes both the source and its metrics in one operation can pass bu
 
 ### Delete objects used by experiments
 
-If an active or in-flight experiment references a metric or source, the plan shows the deletion as blocked. To delete it anyway, set `options.force_delete: true`. Sources referenced by metrics outside this sync tag remain blocked, even with `force_delete`. Remove those references first.
+If an active or in-flight experiment references a metric or source, the plan shows the deletion as blocked. To delete it while the experiment still references it, set `options.force_delete: true`. Sources referenced by metrics outside this sync tag remain blocked, even with `force_delete`. Remove those references first.
 
 ## GitHub Actions example
 
