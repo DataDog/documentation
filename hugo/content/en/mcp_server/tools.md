@@ -2926,6 +2926,28 @@ Deletes a folder without deleting its notebooks or subfolders. Unlike the defaul
 
 <div class="alert alert-warning">A deleted folder cannot be restored. Confirm the folder name and ID before using this tool.</div>
 
+## Published Analysis
+
+Tools for searching and reading [published analyses][157]: analyses shared as datasets across your organization. These tools use the `published-analysis` toolset.
+
+Published analyses are readable across your organization. Results are computed with the caller's identity, so access controls on the underlying data still apply. Search returns metadata only and never the analysis definition.
+
+### `search_datadog_published_analyses`
+*Toolset: **published-analysis***\
+*Permissions Required: `Published Analysis Read`*\
+Searches the published analyses shared across your organization by name or description. Returns metadata for each result, including its name, notebook, link, and the `dataset_id` used to read its results. Omit the query to list recent published analyses.
+
+- Find published analyses about checkout conversion.
+- List the most recently published analyses in my organization.
+
+### `get_datadog_published_analysis_data`
+*Toolset: **published-analysis***\
+*Permissions Required: `Published Analysis Read` and `Timeseries`*\
+Returns the result rows of a published analysis by its `dataset_id`, for an optional time range (the last hour by default). Rows are computed with your permissions, so you see only data you can access.
+
+- Show me the rows of the weekly error budget published analysis for the last 7 days.
+- Get the results of published analysis `<dataset_id>` from yesterday.
+
 ## Observability Pipelines
 
 Tools for [Observability Pipelines][87], including inspecting existing pipelines and building, validating, and creating new pipelines. The toolset cannot update or delete existing pipelines. To update pipelines, use Bits in the pipeline builder. You can also update or delete pipelines with [Pup][104] or the [Observability Pipelines API][88], but these updates go live immediately on your Workers and can break running pipelines. See [Manage Pipelines with AI Agents][105].
@@ -4746,6 +4768,7 @@ Cancels a workflow run in progress. Invoke this tool only when the user intends 
 [154]: /change_tracking/
 [155]: /notebooks/#organizing-notebooks-with-folders
 [156]: /monitors/notify/
+[157]: /notebooks/advanced_analysis/
 
 ## Further reading
 

@@ -866,6 +866,7 @@ These toolsets are generally available. See [Datadog MCP Server Tools][49] for a
 - `processes`: Tools for searching recent [Live Processes][89] observations on your hosts.
 - `product-analytics`: Tools for interacting with [Product Analytics][41] queries.
 - `profiling`: Tools for discovering, exploring, and analyzing [Continuous Profiler][58] data.
+- `published-analysis`: Tools for searching [published analyses][106] and reading their results.
 - `reference-tables`: Tools for managing [Reference Tables][48], including listing tables, reading rows, appending rows, and creating tables from cloud storage.
 - `remote-actions`: Tools for on-host diagnostics and remediation through the Agent's Private Action Runner, including read-only and remediation shell commands; Agent status, configuration, diagnostics, and DogStatsD context dumps; and Kubernetes resource and event reads through the Cluster Agent. Some tools in this toolset are in Preview and are available only when you request `remote-actions` by name. See [Datadog MCP Server Tools][49] for details.
 - `rum`: Tools for [Real User Monitoring][57], including resolving applications, summarizing performance, surfacing aggregated insights, monitoring and managing operations, exploring metrics, managing retention filters, and managing custom RUM metrics.
@@ -1166,3 +1167,4 @@ After you change any of these settings, refresh the tool list in your AI client.
 [103]: /internal_developer_portal/
 [104]: /mcp_server/tools/#signals
 [105]: /bits_ai/bits_autonomous_operations/
+[106]: /notebooks/advanced_analysis/
