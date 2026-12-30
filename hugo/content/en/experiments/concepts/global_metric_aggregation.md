@@ -33,8 +33,8 @@ For the full statistical derivation and a worked example, see [Global Lift][2].
 
 **Jump to:**
 - [Supported data sources and metrics](#supported-data-sources-and-metrics) — Check whether your data source and metric type qualify for Global Lift.
-- [Daily schedule and refresh modes](#daily-schedule-and-refresh-modes) — Understand the 2-day incremental default and full refresh (`force_rebuild_always`).
-- [Manual and automatic backfills](#backfills) — Compare **Run update now** vs. **Run update**.
+- [Daily schedule and refresh modes](#daily-schedule-and-refresh-modes) — Compare the 2-day incremental lookback, 60-day GMA cap, and full refresh (`force_rebuild_always`).
+- [Backfills](#backfills) — Understand **Run update now** vs. **Run update**.
 - [Troubleshooting](#troubleshooting) — Resolve Coverage over 100%, missing Coverage, or drift on long-running experiments.
 
 ## Supported data sources and metrics
@@ -44,7 +44,7 @@ For the full statistical derivation and a worked example, see [Global Lift][2].
 | Category | Supported | Not supported |
 |---|---|---|
 | **Warehouse-native** | Snowflake, BigQuery, Redshift, Databricks | — |
-| **Datadog-native** | Datadog RUM, Datadog Product Analytics | Datadog Logs, Datadog LLM Observability |
+| **Datadog-native** | Datadog RUM, Datadog Product Analytics | Datadog Logs, Datadog APM, Datadog LLM Observability |
 
 For warehouse-native sources, GMA writes daily global totals to your configured Datadog output schema (using your existing Experiments warehouse connection), scoped by metric aggregation, [Subject Type][4], and calendar day.
 
@@ -56,8 +56,7 @@ GMA aggregates operations that sum cleanly across the entire population:
 |---|---|---|
 | **Simple metrics (`SUM`, `COUNT`)** | Yes | Aggregated directly per subject type and calendar day. |
 | **Ratio metrics** | Yes | Uses the **numerator** aggregation when the numerator is `SUM` or `COUNT`. |
-| **Winsorized metrics** (percentile or fixed value) | Yes | Datadog automatically aggregates the underlying uncapped metric total so Coverage and Global Lift remain available. |
-| **Closed-timeframe (attribution-window) metrics** | No | Metrics restricted to a time window relative to assignment are excluded from Global Lift. |
+| **Winsorized or closed-timeframe (`SUM`, `COUNT`) metrics** | Conditional | Direct GMA runs on open, uncapped `SUM`/`COUNT` aggregations. When an open, uncapped coverage counterpart is enabled for the metric, GMA aggregates that counterpart so Coverage and Global Lift remain available. |
 | **Percentile, distinct count, and other non-additive metrics** | No | Cannot be summed across the global population. |
 
 ## Daily schedule and refresh modes
@@ -72,24 +71,48 @@ GMA Backfill Scheduler ──▶ Daily GMA Scheduler    ──▶ Experiment Pip
 (drains queued gaps)       (updates daily totals)     (computes Coverage & Global Lift)
 ```
 
-Routine daily GMA runs are **demand-driven**: Datadog only computes global totals for metrics attached to running or scheduled experiments.
+Routine daily GMA runs are **demand-driven**: Datadog only computes global totals for metrics attached to active, scheduled experiments.
 
 ### Refresh modes: incremental vs. full refresh
 
-- **Incremental refresh (default, all sources)**: Each scheduled daily run deletes and recomputes a **2-day lookback window** (`end_date - 2 days` through `end_date`) to minimize warehouse compute costs. Rows older than 2 days are not re-read on routine runs.
+- **Incremental refresh (default)**: Each scheduled daily GMA run deletes and recomputes a **2-day lookback window** (`end_date - 2 days` through `end_date`) across all supported sources to minimize compute cost. Warehouse-native experiment results use the same 2-day incremental lookback on routine daily runs.
 - **Full refresh (`force_rebuild_always: true`, warehouse-native only)**: For warehouse sources whose historical rows update days or weeks after the original event date (for example, an orders table where `is_confirmed` changes days later), enable `force_rebuild_always: true` on the warehouse metric source:
   - **Experiment results** rebuild across the **entire experiment duration** on every daily run (no lookback cap).
-  - **GMA** rebuilds from the earliest start date needed by running experiments, **capped at 60 days** by default.
+  - **GMA** rebuilds from the earliest start date needed by active, scheduled experiments, **capped at 60 days** by default for already-computed metrics.
+
+```text
+Example: 75-day warehouse experiment (Day 1 = start, Day 75 = today)
+
+                      Day 1       Day 15                        Day 73 Day 75
+                      |===========|=============================|======|
+                      ◄────────────────── 75 days ────────────────────►
+                                  ◄──────── 60-day GMA cap ───────────►
+                                                                ◄2 days►
+
+Daily Incremental (default):
+  Experiment Results:                                           [======]
+  GMA Global Totals:                                            [======]
+
+Daily Full Refresh (force_rebuild_always: true):
+  Experiment Results: [================================================]
+  GMA Global Totals:              [====================================]
+                      ▲───────────▲
+                      Gap (>60 days): if rows here mutate, Coverage drifts
+
+Manual Backfill ("Run update") or 03:00 UTC Backfill Scheduler:
+  GMA Global Totals:  [================================================]
+```
 
 ### Experiment results vs. GMA refresh lookup
 
 | Trigger | Experiment Results | GMA Global Totals |
 |---|---|---|
-| **Daily run — Incremental** *(default, all sources)* | Last 2 days | Last 2 days |
+| **Daily run — Incremental** *(default, warehouse)* | Last 2 days | Last 2 days |
+| **Daily run — Incremental** *(default, Datadog-native)* | Standard experiment window | Last 2 days |
 | **Daily run — Full refresh** *(`force_rebuild_always: true`, warehouse)* | Full experiment duration | Up to 60 days back *(default cap)* |
-| **Run update now** *(warehouse-native)* | Full experiment duration *(immediate)* | Auto-queues backfill for 03:00 UTC |
-| **Run update now** *(Datadog-native)* | Full experiment duration *(immediate)* | Uses existing totals *(next daily run at 04:00 UTC)* |
-| **Run update** *(Coverage popover, all sources)* | Unchanged *(run **Run update now** after)* | Full experiment window *(immediate, no 60-day cap)* |
+| **Run update now** *(warehouse-native)* | Full experiment duration *(immediate)* | Auto-queues full-window backfill for 03:00 UTC |
+| **Run update now** *(Datadog-native)* | Full experiment duration *(immediate)* | Uses existing totals; auto-queues any missing date gaps for 03:00 UTC |
+| **Run update** *(Coverage popover, all sources)* | Unchanged *(click **Run update now** after)* | Full experiment window *(immediate, no 60-day cap)* |
 
 ### Configure `force_rebuild_always` (Metric Sync)
 
@@ -114,30 +137,30 @@ warehouse_metric_sources:
 
 The Experiment Results UI has two similarly named manual refresh buttons with different scopes:
 
-| UI Button | Where to find it | What it updates | Follow-up needed |
+| UI Button | Where to find it | What it updates | What happens next |
 |---|---|---|---|
-| **Run update now** | Experiment Results header | Recomputes **experiment results** immediately across the full experiment duration. | On warehouse sources, automatically queues a GMA backfill for **03:00 UTC**. Scorecard Coverage updates after the next 05:00 UTC run (or after a manual GMA backfill). |
-| **Run update** | Coverage / Global Lift cell popover *(shown only when Coverage is missing or > 100%)* | Recomputes **GMA global totals** immediately across the experiment's date range (`[experiment_start, min(experiment_end, today)]`). | Click **Run update now** after the backfill succeeds (or wait for the 05:00 UTC run) to refresh the scorecard. |
+| **Run update now** | Experiment Results header | Recomputes **experiment results** immediately across the full experiment duration. | Coverage recalculates immediately against existing GMA totals (which may temporarily exceed 100% until GMA catches up). On warehouse sources, a full-window GMA backfill is queued for **03:00 UTC**, and updated Coverage appears after the next **05:00 UTC** run—or sooner if you run **Run update** followed by **Run update now**. |
+| **Run update** | Coverage / Global Lift cell popover *(shown when Coverage is > 100% or missing due to incomplete GMA dates)* | Recomputes **GMA global totals** immediately from `assignments_start_date` through `min(events_end_date, today)`. | Click **Run update now** after the backfill succeeds (or wait for the **05:00 UTC** run) to refresh the scorecard. |
 
 ### Automatic backfills
 
 Datadog automatically queues GMA backfills for the **03:00 UTC** Backfill Scheduler in two cases:
 
 - **Missing GMA dates (all sources)**: Before computing Coverage, Datadog checks that every day in the experiment window is present in GMA, excluding a **2-day trailing lag** (today and yesterday) for running experiments. If earlier days are missing, Coverage is skipped to avoid silently understating values, and the exact missing date gaps are queued.
-- **Manual experiment refresh (warehouse-native)**: Clicking **Run update now** on a warehouse experiment automatically queues a GMA backfill over the experiment's date range.
+- **Manual experiment refresh (warehouse-native)**: Clicking **Run update now** on a warehouse experiment automatically queues a GMA backfill over the experiment's events window.
 
-At **03:00 UTC**, the Backfill Scheduler merges overlapping ranges per warehouse source or Datadog metric source, recomputes those exact dates (bypassing the 2-day lookback and 60-day cap), and marks them complete.
+At **03:00 UTC**, the Backfill Scheduler merges overlapping ranges per warehouse metric source or Datadog metric source, recomputes those exact dates (bypassing the 2-day lookback and 60-day cap), and marks them complete.
 
 ### Manual GMA backfill
 
 Requires **Experiment edit** permissions.
 
-1. In the **Experiment Results** table, hover over a **Coverage / Global Lift** cell displaying a warning icon (shown when Coverage is missing or over 100%).
+1. In the **Experiment Results** table, hover over a **Coverage / Global Lift** cell displaying a warning icon (shown when Coverage is over 100% or missing due to incomplete GMA dates).
 2. Click **Run update** in the popover to start an immediate GMA backfill.
-3. Monitor the backfill status in the popover until it succeeds (typically a few minutes, depending on warehouse query time).
-4. Click **Run update now** on the experiment (or wait for the 05:00 UTC scheduled run) so the scorecard recalculates Coverage and Global Lift.
+3. Monitor the backfill status in the popover until it succeeds (typically a few minutes, depending on warehouse query time). If another GMA run is already active for that source or your org is at its concurrency limit, wait for it to finish and retry.
+4. Click **Run update now** on the experiment (or wait for the **05:00 UTC** scheduled run) so the scorecard recalculates Coverage and Global Lift.
 
-**Scope:** Global totals are stored per metric source rather than per experiment. Triggering **Run update** refreshes daily global totals for that metric across **all experiments** using it once those experiments next compute results.
+**Scope:** Because GMA executes per warehouse metric source (or Datadog metric source) rather than per experiment, triggering **Run update** refreshes daily global totals for all eligible metrics on that source across **all experiments** using them once those experiments next compute results.
 
 ## Troubleshooting
 
@@ -146,17 +169,27 @@ Requires **Experiment edit** permissions.
 **Symptom:** Coverage displays a value above 100% with a warning icon.
 
 <div class="alert alert-warning">
-Coverage over 100% does <strong>not</strong> affect your local treatment vs. control experiment results. Datadog intentionally displays the uncapped value so timing discrepancies are visible instead of silently hidden.
+Coverage over 100% does <strong>not</strong> affect your local treatment vs. control experiment results. Datadog intentionally displays the uncapped value so timing discrepancies are visible rather than silently hidden.
 </div>
 
 **Cause:** The experiment's metric total is larger than the stored company-wide total, usually because:
-- Historical rows in an incremental warehouse source updated more than 2 days after their event date.
-- You clicked **Run update now** on an experiment before GMA refreshed the same historical window (for warehouse sources, the queued backfill runs at 03:00 UTC; for Datadog-native sources, the next daily run is at 04:00 UTC).
-- A warehouse Metric SQL Model uses experiment-specific [SQL template variables][5] without valid fallback values, causing GMA to undercount global totals.
+- **Late-arriving historical updates + experiment rebuild**: Rows in an incremental warehouse source updated more than 2 days after their event date, and experiment results re-read the full window (for example, via **Run update now** or a full experiment rebuild) while incremental GMA still held the earlier totals. For warehouse sources, **Run update now** queues a full-window GMA backfill for 03:00 UTC; for Datadog-native sources, 04:00 UTC only refreshes the last 2 days, so older discrepancies require a manual **Run update**.
+- **Experiment-key filters in Metric SQL Models**: Filtering a warehouse Metric SQL Model on `{{experiment_key}}`, `{{experiment_keys}}`, or `{{allocation_key}}` causes GMA to match empty strings (`''`) and undercount global totals.
+
+**Worked example:** Suppose an incremental warehouse `orders` table updates `is_confirmed` up to 5 days after the order date, and your experiment's eligible population accounts for **60%** of company-wide orders:
+
+| When | What happens | Eligible pop. total (Day 1) | Stored GMA total (Day 1) | Displayed Coverage |
+|---|---|---|---|---|
+| **Day 1** *(initial run)* | 100 orders confirmed company-wide (60 in eligible population). Both daily GMA and experiment runs read Day 1. | `60` | `100` | **60%** |
+| **Day 5** *(late updates arrive)* | 100 more Day 1 orders are confirmed (200 total, 120 eligible). Routine incremental GMA only scans Days 3–5, so Day 1 stays at `100`. | `60` | `100` | **60%** |
+| **Day 5** *(click **Run update now**)* | Experiment results rebuild Days 1–5 and see all `120` Day 1 orders. GMA still holds `100` until backfilled. | `120` | `100` | **120%** *(warning)* |
+| **Day 5** *(**Run update** → **Run update now**)* | Manual GMA backfill recomputes Day 1 to `200`; **Run update now** refreshes the scorecard. | `120` | `200` | **60%** *(resolved)* |
+
+Because both treatment and control read the updated Day 1 rows during **Run update now**, local lift stays accurate throughout—only the GMA denominator lags until backfilled.
 
 **Fix:**
 - **Self-serve in UI** *(requires Experiment edit permissions)*: Hover over the Coverage cell, click **Run update**, wait for it to succeed, then click **Run update now** on the experiment.
-- **Ask your data engineer**: For recurring late updates on a warehouse source, enable `force_rebuild_always: true` in Metric Sync. Also verify that experiment-specific SQL template variables have valid fallbacks.
+- **Ask your data engineer**: For recurring late updates on a warehouse source, enable `force_rebuild_always: true` in Metric Sync. Also verify that Metric SQL Models do not filter unconditionally on `{{experiment_key}}` or `{{allocation_key}}`.
 
 ### Missing Coverage or Global Lift
 
@@ -164,9 +197,9 @@ Coverage over 100% does <strong>not</strong> affect your local treatment vs. con
 
 | Cause | Owner & next step |
 |---|---|
-| **Unsupported metric or source** (percentile, closed-timeframe, non-`SUM`/`COUNT`, or Logs / LLM Observability) | **PM / Analyst**: Open the metric definition to confirm its aggregation type and source. Global Lift is not supported for these types; use local lift. |
-| **Incomplete GMA dates** (missing days prior to today and yesterday) | **PM / Analyst** *(Experiment edit permissions)*: Gaps are queued automatically for 03:00 UTC. For an immediate fix, hover over the cell, click **Run update**, wait for completion, then click **Run update now**. |
-| **Zero or non-positive global baseline** (global total is `0` or estimated control global total is `<= 0`) | **Data Engineer**: Confirm the underlying metric source returns positive values for the experiment date range and that experiment-specific [SQL template variables][5] have valid fallbacks. |
+| **Unsupported metric or source** (percentile, non-`SUM`/`COUNT`, closed-timeframe/winsorized without an open coverage counterpart, or Logs / APM / LLM Observability) | **PM / Analyst**: Open the metric definition to confirm its aggregation type and source. Global Lift is not supported for these types; use local lift. |
+| **Incomplete GMA dates** (any missing days in the experiment window, excluding today and yesterday for running experiments) | **PM / Analyst** *(Experiment edit permissions)*: Gaps are queued automatically for 03:00 UTC. For an immediate fix, hover over the cell, click **Run update**, wait for completion, then click **Run update now**. |
+| **Zero or non-positive global baseline** (global total is `0` or estimated control global total is `<= 0`) | **Data Engineer**: Confirm the underlying metric source returns positive values for the experiment date range and does not filter unconditionally on `{{experiment_key}}` or `{{allocation_key}}`. |
 | **Traffic allocation history unavailable** (the experiment's time-weighted average traffic allocation cannot be reconstructed) | **Data Engineer**: Review the experiment's exposure source and traffic allocation configuration. |
 | **No experiment outcomes yet** | **PM / Analyst**: Wait until variants record metric observations and the experiment pipeline completes a run. |
 
@@ -177,7 +210,7 @@ Coverage over 100% does <strong>not</strong> affect your local treatment vs. con
 **Cause:** Experiment results rebuild across the entire experiment duration, while routine daily GMA rebuilds stop at the **60-day** default cap. If rows older than 60 days continue to change, global totals can lag behind experiment totals.
 
 **Fix:**
-- **If Coverage is missing or > 100%**: Click **Run update** in the Coverage popover (not capped at 60 days), then click **Run update now** on the experiment.
+- **If Coverage is missing or > 100%**: Click **Run update** in the Coverage popover (not capped at 60 days), wait for completion, then click **Run update now** on the experiment.
 - **If Coverage is present and ≤ 100%**: Click **Run update now** on the experiment to queue a full-window warehouse GMA backfill for **03:00 UTC** (which bypasses the 60-day cap).
 - **Permanent fix**: Contact [Datadog Support][1] to increase your organization's maximum routine rebuild history.
 
@@ -191,7 +224,11 @@ Coverage over 100% does <strong>not</strong> affect your local treatment vs. con
 
 ### Warehouse SQL template variables
 
-Because GMA runs across all experiments rather than for a single experiment, `{{analysis_*}}` [SQL template variables][5] resolve to GMA's scan window, while experiment-specific template variables resolve to their configured fallback values. Ensure experiment-specific variables in Metric SQL Models have valid fallbacks so GMA queries return complete totals.
+Because GMA runs across all experiments rather than for a single experiment, [SQL template variables][5] in warehouse Metric SQL Models use built-in values during GMA runs:
+
+- `{{analysis_start_timestamp}}` and `{{analysis_end_timestamp}}` resolve to GMA's scan window.
+- `{{experiment_events_start_timestamp}}`, `{{assignments_start_timestamp}}`, and their `_end_` counterparts resolve to unbounded min/max timestamps (`1000-01-01` / `9999-12-31`).
+- `{{experiment_key}}`, `{{experiment_keys}}`, and `{{allocation_key}}` resolve to the empty string (`''`). Avoid filtering Metric SQL Models unconditionally on these key variables, or guard against `''` so GMA does not undercount global totals.
 
 ### Lookback windows, lag tolerance, and org limits
 
@@ -199,10 +236,10 @@ Warehouse GMA processes metrics in small batches ordered by start date so narrow
 
 | Limit / Window | Default | Data Source Scope | Scope & exceptions |
 |---|---|---|---|
-| **Incremental lookback window** | `2 days` | All sources | Applies to routine daily incremental GMA writes. Does not apply to `force_rebuild_always: true` rebuilds, first-time builds, or backfills. |
+| **Incremental lookback window** | `2 days` | All sources | Applies to routine daily incremental GMA writes. Does not apply to `force_rebuild_always: true` rebuilds, first-time builds, definition changes, or backfills. |
 | **Completeness lag tolerance** | `2 trailing days` *(today & yesterday)* | All sources | Applies to read-time completeness checks for **running** experiments only. Does not apply to finished experiments in the past. |
-| **Maximum routine rebuild history** | `60 days` *(adjustable `1–3650` via Support)* | Warehouse-native | Applies to routine daily GMA rebuilds of already-computed metrics. Does not apply to first-time builds of a newly tracked metric, 03:00 UTC backfills, manual GMA backfills, or experiment results. |
-| **Concurrent GMA jobs per org** | `10` *(adjustable `1–50` via Support)* | All sources | Total concurrent GMA workflows across Datadog and warehouse sources. Jobs exceeding the limit wait in queue rather than failing. |
+| **Maximum routine rebuild history** | `60 days` *(adjustable `1–3650` via Support)* | Warehouse-native | Applies to routine daily GMA rebuilds of already-computed metrics whose definition has not changed. Does not apply to first-time builds, metric/source definition changes, 03:00 UTC backfills, manual GMA backfills, or experiment results. |
+| **Concurrent GMA jobs** | `10` per org *(adjustable `1–50` via Support)*; `1` per source | All sources | Best-effort limits across Datadog and warehouse sources. Scheduled runs retry when limits are reached; manual **Run update** requests return a conflict so you can retry once the active run finishes. |
 
 Contact [Datadog Support][1] to adjust your organization's maximum routine rebuild history or concurrency limit.
 
