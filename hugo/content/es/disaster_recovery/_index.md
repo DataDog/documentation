@@ -16,7 +16,24 @@ Datadog Disaster Recovery (DDR) mantiene su observabilidad en funcionamiento cua
 
 DDR utiliza un modelo activo-pasivo: su sitio secundario permanece sincronizado pero pasivo hasta que usted decida realizar la conmutación por error hacia él. La conmutación por error nunca es automática; usted elige cuándo realizar el cambio.
 
-DDR también le permite realizar simulacros periódicos de recuperación ante desastres para probar su capacidad de recuperación ante interrupciones y cumplir con sus necesidades comerciales y de cumplimiento normativo.
+DDR también le permite realizar simulacros periódicos de recuperación ante desastres para probar su capacidad de recuperación ante interrupciones y ayudar a cumplir con sus necesidades comerciales y de cumplimiento normativo.
+
+## Cómo funciona DDR {#how-ddr-works}
+
+DDR tiene dos partes independientes. Ambas son necesarias para la conmutación por error:
+
+* **Sincronización de la organización**: Datadog replica periódicamente paneles, monitores, usuarios, notebooks y otros recursos desde su organización principal a una organización secundaria en otra región. Usted es responsable de la configuración inicial, lo que incluye crear la organización secundaria, configurar SSO y configurar las integraciones de nube.
+* **Conmutación por error de tráfico**: Cuando su región principal no está disponible, sus Agents y otras fuentes de telemetría deben enviar datos a la región secundaria. Datadog recomienda la conmutación por error de DNS iniciada por el cliente para redirigir este tráfico. Para otras opciones de conmutación por error, comuníquese con su equipo de cuenta de Datadog.
+
+## Lo que admite DDR {#what-ddr-supports}
+
+| Categoría | Admitido | No admitido |
+|----------|-----------|---------------|
+| Telemetría | Trazas de APM, registros, métricas, procesos, profiling y Synthetic Monitoring | Otros tipos de telemetría (como RUM) |
+| Activos y configuraciones | Usuarios, roles, paneles, monitores, configuraciones de registros y otros recursos [admitidos por Datadog Sync CLI][6] | Reglas de detección de Cloud SIEM y configuración de señales; configuraciones de Observability Pipelines (canalizaciones, procesadores, destinos) |
+| Integrations | Integraciones de Agent y de nube (AWS, Azure, Google Cloud) | Sincronización automática de configuraciones de integración y credenciales entre organizaciones. |
+
+**Configuración de integración**: Debe configurar manualmente las integraciones y las credenciales en su organización secundaria. Consulte [Configurar las integraciones en la nube](#set-up-cloud-integrations).
 
 ## Requisitos previos {#prerequisites}
 
@@ -28,41 +45,53 @@ La versión mínima del Datadog Agent que necesita depende de los productos que 
 |Métricas             |Infrastructure Monitoring   | v7.54+                |
 |Traces              |APM                         | v7.68+                |
 
-<div class="alert alert-info">
-Datadog evalúa continuamente las solicitudes de los clientes para admitir DDR en productos adicionales. Comuníquese con el <a href="mailto:disaster-recovery@datadoghq.com">equipo de Disaster Recovery</a> para obtener información sobre las próximas capacidades y sus necesidades específicas si no están cubiertas anteriormente.
-</div>
+Para cada fuente de telemetría sin Agent admitida que utilice, valide su comportamiento de almacenamiento en caché de DNS y reutilización de conexiones. Consulte [Recommended Settings for DNS Failover][14] para obtener orientación sobre la configuración.
+
+**Requisitos para la conmutación por error de DNS iniciada por el cliente**: La telemetría solo se admite si su tipo, fuente y ruta de ingesta aparecen como admitidos en esta documentación. La fuente debe enviar telemetría al dominio delegado de Datadog y volver a resolver el DNS para detectar cambios en el destino. No se admiten las fuentes que nunca vuelven a resolver el DNS o que almacenan el DNS en caché indefinidamente.
 
 ## Configuración {#setup}
 
-Siga estos pasos para habilitar Datadog Disaster Recovery. Si tiene preguntas sobre cualquiera de los pasos, comuníquese con su [Customer Success Manager][14] o con el [Datadog Support][15].
+Siga estos pasos para habilitar Datadog Disaster Recovery. Si tiene preguntas sobre cualquiera de los pasos, comuníquese con su [Customer Success Manager][8] o con el [Datadog Support][9].
 
-### 1. Cree una organización de DDR y vincúlela a su organización principal {#1-create-a-ddr-org-and-link-it-to-your-primary-org}
+### 1. Cree y vincule su organización secundaria {#1-create-and-link-your-secondary-organization}
 
-{{% collapse-content title="Cree y comparta su organización de DDR" level="h4" %}}
+{{% collapse-content title="1\. Cree su organización secundaria" level="h4" %}}
 
-<div class="alert alert-info">Si lo prefiere, Datadog puede configurar esto por usted.</div>
+[Regístrese][10] para crear una nueva organización de Datadog en un sitio de Datadog en una región y un centro de datos diferentes de los de su organización principal. Esto proporciona separación geográfica.
 
-#### Cree su organización de DDR {#create-your-ddr-org}
-
-1. Vaya a [Comience con Datadog][16]. Es posible que deba cerrar la sesión actual o usar el modo incógnito para acceder a esta página.
-2. Elija un sitio de Datadog diferente al principal (por ejemplo, si está en `US1`, elija `EU` o `US5`). Consulte la [lista de sitios de Datadog][17] para ver las opciones. Todos los sitios de Datadog están separados geográficamente.
-3. Siga las instrucciones para crear una cuenta.
-
-#### Comparta la información de la organización de DDR con Datadog {#share-the-ddr-org-information-with-datadog}
-
-Envíe por correo electrónico el nombre de su nueva organización a su [Customer Success Manager][14]. Luego, su Customer Success Manager configurará esta nueva organización como su organización de DDR.
+Esta organización debe ser independiente y no depender de ninguna otra organización. Consulte la [lista de sitios de Datadog][11] para ver los sitios disponibles. Trabaje con su equipo de cuenta de Datadog para determinar el sitio secundario adecuado para su organización.
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="Recupere los ID públicos y vincule su organización principal y la organización de DDR." level="h4" %}}
+{{% collapse-content title="2\. Cree una cuenta de servicio dedicada para la sincronización" level="h4" id="syncing-data" %}}
 
-<div class="alert alert-info">Por razones de seguridad, Datadog no puede vincular las organizaciones en su nombre.</div>
+Datadog administra la sincronización de recursos en su nombre utilizando la herramienta de código abierto [datadog-sync-cli][5]. Replica paneles, monitores, usuarios, notebooks y [otros tipos de recursos admitidos][6] desde su organización principal a su organización secundaria según un horario.
 
-Después de que Datadog designe su organización de DDR, vincule su organización de DDR a su organización principal:
+Cree una [cuenta de servicio][7] de Datadog en su organización secundaria para la sincronización administrada y comparta su UUID con su equipo de cuenta de Datadog.
 
-1. Utilice el punto de conexión [List your managed organizations][1] para recuperar los ID públicos de sus organizaciones principal y de DDR.
-1. Agregue el contexto `disaster_recovery_status_write` a su clave de aplicación en la organización principal.
-1. Ejecute los siguientes comandos, reemplazando los marcadores de posición con los valores correspondientes.
+Cuando es posible, los recursos sincronizados se aprovisionan bajo un usuario asociado a su propietario original. De lo contrario, se aprovisionan bajo la cuenta de servicio.
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="3\. Comparta los detalles de la organización con Datadog" level="h4" %}}
+
+Comparta el nombre y los detalles de su nueva organización con su equipo de cuenta de Datadog.
+
+Datadog configura su nueva organización como su organización secundaria de conmutación por error e inicia el proceso de sincronización. Espere la confirmación de que la sincronización ha comenzado.
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="4\. Recupere los ID de organización y vincule las organizaciones" level="h4" %}}
+
+<div class="alert alert-info">Por razones de seguridad, Datadog no puede vincular organizaciones en su nombre.</div>
+
+Después de que su equipo de cuenta de Datadog confirme que la sincronización ha comenzado:
+
+1. Agregue el [`disaster_recovery_status_write` contexto][12] a su [clave de aplicación][13] en la organización principal.
+
+1. Utilice el punto de conexión [List your managed organizations][1] para recuperar los ID públicos de sus organizaciones principal y secundaria.
+
+1. Ejecute los siguientes comandos, reemplazando los marcadores de posición con los valores correspondientes:
 
     ```shell
     export PRIMARY_DD_API_KEY=<PRIMARY_ORG_API_KEY>
@@ -79,227 +108,108 @@ Después de que Datadog designe su organización de DDR, vincule su organizació
     "dd-application-key:${PRIMARY_DD_APP_KEY}" --data "${CONNECTION}" --request POST ${PRIMARY_DD_API_URL}/api/v2/hamr
     ```
 
-Después de vincular sus organizaciones, la organización de conmutación por error muestra este banner:
-
-{{< img src="agent/guide/ddr/ddr-banner.png" alt="El banner de DDR en la organización de DDR" >}}
+Después de vincular sus organizaciones, solo su organización secundaria muestra el banner de DDR.
 
 {{% /collapse-content %}}
 
-### 2. Configure el acceso, las integraciones, la sincronización y los agentes {#2-set-up-access-integrations-syncing-and-agents}
+### 2. Configure el acceso, las integraciones y la sincronización {#2-configure-access-integrations-and-sync}
 
-{{% collapse-content title="Configure el inicio de sesión único para la organización de DDR" level="h4" %}}
+{{% collapse-content title="1\. Configure el inicio de sesión único (SSO) para su organización secundaria" level="h4" %}}
 
-**Datadog recomienda usar el inicio de sesión único (SSO)** para permitir que todos sus usuarios inicien sesión en su organización de DDR durante una interrupción.
+Datadog recomienda utilizar SSO para que todos sus usuarios puedan iniciar sesión en su organización secundaria durante una interrupción. Vaya a [Organization Settings][2] en su organización secundaria para configurar [SAML][3] o Google Login para sus usuarios.
 
-Vaya a [Organization Settings][2] en su organización de DDR para configurar [SAML][3] o {{< ui >}}Google Login{{< /ui >}} para sus usuarios.
-
-La sincronización administrada replica las cuentas de usuario desde su organización principal a su organización de DDR. Datadog recomienda configurar el [aprovisionamiento Just-in-Time con SAML][4] para que los usuarios puedan acceder a la organización de DDR durante una conmutación por error sin necesidad de restablecer su contraseña.
+La sincronización administrada replica las cuentas de usuario de su organización principal a su organización secundaria. Datadog recomienda configurar [Just-in-Time provisioning con SAML][4] para que los usuarios puedan acceder a su organización secundaria durante una conmutación por error sin necesidad de restablecer sus contraseñas.
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="Configure sus integraciones en la nube (AWS, Azure, Google Cloud)" level="h4" %}}
+{{% collapse-content title="2\. Configure las integraciones en la nube" level="h4" id="set-up-cloud-integrations" %}}
 
-Consulte las integraciones de [AWS][5], [Azure][6] y [Google Cloud][7] para conocer los pasos de configuración.
+Las integraciones en la nube, como AWS y Google Cloud, recopilan datos a través de las API de su proveedor de nube. Su conmutación por error es independiente de la conmutación por error de DNS.
 
-Sus integraciones en la nube deben configurarse tanto en la organización principal como en la de DDR, pero solo se ejecutan en una organización a la vez: de forma predeterminada en la organización principal y durante la conmutación por error en la organización de DDR.
+Configure cada integración admitida, incluidos sus ajustes y credenciales, tanto en su organización principal como en la secundaria antes de que ocurra un incidente. Durante el funcionamiento normal, Datadog recopila datos solo a través de las integraciones de la organización principal.
 
-Para obtener más información, consulte la sección [Conmutación por error de integraciones en la nube](#id-for-cloud).
-
-{{% /collapse-content %}}
-
-{{% collapse-content title="Configure las credenciales para la sincronización de recursos administrada" level="h4" id="syncing-data" %}}
-
-Datadog administra la sincronización de recursos en su nombre utilizando la herramienta de código abierto [datadog-sync-cli][8]. Usted no necesita ejecutar ni operar esta herramienta por su cuenta.
-
-La sincronización administrada replica los recursos de su organización principal a su organización de DDR según un horario regular. Los recursos replicados incluyen tableros, monitores, usuarios, cuadernos y [34+ otros tipos de recursos][9]. La replicación se ejecuta según este horario para que su organización de DDR se mantenga actualizada antes de una interrupción.
-
-**Los usuarios están limitados a cada sitio de Datadog.** La sincronización administrada replica las cuentas de usuario a su organización de DDR. Sin embargo, es posible que los usuarios deban restablecer su contraseña al iniciar sesión por primera vez en la organización de DDR. Datadog recomienda configurar el [aprovisionamiento Just-in-Time con SAML][4] para que los usuarios puedan acceder a la organización de DDR sin restablecimientos manuales de contraseña.
-
-**La sincronización administrada utiliza una [cuenta de servicio][10] de Datadog.** Durante la incorporación, cree una cuenta de servicio en su organización de DDR para leer y replicar recursos desde su organización principal. Los recursos sincronizados mediante la sincronización administrada son aprovisionados por un usuario asignado a su propietario original cuando es posible.
+<div class="alert alert-danger">La conmutación por error de las integraciones en la nube a su organización secundaria detiene toda la recopilación de datos de estas integraciones en su organización principal mientras se mantenga esa conmutación por error. Realice la conmutación por error de las integraciones en la nube solo como parte de una conmutación por error real.</div>
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="Habilitar Remote Configuration (RECOMMENDED)" level="h4" %}}
+{{% collapse-content title="3\. Verifique el acceso y los recursos sincronizados" level="h4" %}}
 
-[Remote Configuration (RC)][11] le permite configurar y cambiar de forma remota el comportamiento de los Datadog Agents implementados en su infraestructura.
+Una vez que la sincronización esté lista, confirme que:
 
-Remote Configuration está habilitado de forma predeterminada para las nuevas organizaciones, incluida su organización de DDR. Cualquier clave de API nueva que cree está habilitada para RC para su uso con su Datadog Agent. Para obtener más detalles, consulte la [documentación de Remote Configuration][11].
-
-Datadog recomienda encarecidamente usar Remote Configuration para un mejor control de la conmutación por error. Como alternativa a RC, puede configurar manualmente sus Datadog Agents o utilizar herramientas de gestión de configuración como Puppet, Ansible o Chef.
-
-{{% /collapse-content %}}
-
-{{% collapse-content title="Envío dual de telemetría a la organización de DDR durante la conmutación por error o los simulacros" level="h4" %}}
-
-Para habilitar el envío dual, Datadog recomienda usar [Fleet Automation][12] para la administración a escala. Alternativamente, puede configurarlo manualmente editando su archivo `datadog.yaml`.
-
-Comuníquese con su Customer Success Manager de Datadog para programar ventanas de tiempo dedicadas para las pruebas de conmutación por error a fin de medir el rendimiento y el Objetivo de Tiempo de Recuperación (RTO).
-
-{{< tabs >}}
-{{% tab "Uso de Fleet Automation (recomendado)" %}}
-
-Vaya a [Fleet Automation][100] > {{< ui >}}Configure Agents{{< /ui >}} en su organización de DDR para crear una política de conmutación por error o reutilizar una existente, y aplíquela a su flota de Agents. Poco después de habilitar la política, los Datadog Agents comienzan a realizar el envío dual de telemetría tanto al sitio de observabilidad principal como al de DDR (conmutación por error).
-
-Para crear una política de conmutación por error, haga clic en {{< ui >}}Create Failover Policy{{< /ui >}}.
-
-{{< img src="/agent/guide/ddr/ddr-fa-policy.png" alt="Administrar políticas de DDR" style="width:80%;" >}}
-
-Luego, siga las instrucciones para definir el contexto de los hosts y la telemetría (métricas, registros, trazas) que deben incluirse en la conmutación por error.
-
-{{< img src="/agent/guide/ddr/ddr-fa-policy-scope.png" alt="Definir el alcance de los hosts y la telemetría necesarios para la conmutación por error" style="width:80%;" >}}
-
-<div class="alert alert-danger">Las Cloud Integrations solo pueden ejecutarse en su sitio de Datadog principal o en el de DDR, pero no en ambos al mismo tiempo, por lo que realizar una conmutación por error de estas detiene los datos de Cloud Integration en su sitio principal. <strong>Durante una conmutación por error de integración, las integraciones se ejecutan solo en el centro de datos DDR.</strong> Cuando ya no esté en conmutación por error, deshabilite la política de conmutación por error para devolver la recopilación de datos de integración a la organización principal.</div>
-
-[100]: https://app.datadoghq.com/fleet
-
-{{% /tab %}}
-
-{{% tab "Manualmente" %}}
-
-Durante una conmutación por error o ejercicios de conmutación por error, actualice el archivo de configuración `datadog.yaml` de su Datadog Agent como se muestra en el siguiente ejemplo y reinicie el Agent.
-
-- `enabled: true` permite que el Datadog Agent envíe {{< tooltip text="metadata" tooltip="Datos sobre el Datadog Agent y el servidor de infraestructura. Por ejemplo, `host name`, `host tags`, `Agent version`." >}} al sitio de Datadog DDR para que pueda visualizar los Agents y sus servidores de infraestructura en la organización DDR. Esto le permite ver sus Agents y servidores de infraestructura en la organización de conmutación por error.
-
-- `failover_metrics`, `failover_logs` y `failover_apm` están `false` de forma predeterminada. Configurarlos en `true` hace que el Agent comience a enviar {{< tooltip text="telemetry" tooltip="Datos que se envían a la plataforma Datadog. Por ejemplo, `logs`, `metrics`, `traces`." >}} a la organización DDR.
-
-```shell
-multi_region_failover:
-  enabled: true
-  failover_metrics: false
-  failover_logs: false
-  failover_apm: false
-  site: <DDR_SITE>  # For example, "site: us5.datadoghq.com" for a US5 site
-  api_key: <DDR_SITE_API_KEY>
-```
-
-{{% /tab %}}
-{{< /tabs >}}
+- Puede acceder a su organización secundaria.
+- Sus usuarios, roles, paneles, monitores y configuraciones de registros se han copiado desde su organización principal.
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="Configurar la conmutación por error basada en DNS" level="h4" %}}
+### 3. Configure la conmutación por error basada en DNS {#3-set-up-dns-based-failover}
 
-La conmutación por error basada en DNS es un enfoque complementario a la conmutación por error basada en Agent. En lugar de configurar los Datadog Agents con un punto de conexión de sitio secundario, configure todas sus fuentes de datos para enviar telemetría a una única URL de ingesta personalizada proporcionada por Datadog. Durante un evento de conmutación por error, Datadog actualiza el registro DNS de esa URL para redirigir el tráfico de su sitio principal a su sitio de DDR.
+{{% collapse-content title="1\. Configure la conmutación por error de DNS iniciada por el cliente" level="h4" id="set-up-customer-initiated-dns-failover" %}}
 
-<div class="alert alert-info">La conmutación por error de DNS es todo o nada. Todas las fuentes de telemetría que utilizan su punto de conexión personalizado realizan la transición simultáneamente.</div>
+La conmutación por error de DNS iniciada por el cliente le brinda control directo sobre cuándo y dónde ocurre la conmutación por error, utilizando un registro DNS de su propiedad. Esta es la ruta recomendada para activar una conmutación por error de DDR, ya que no requiere coordinación con Datadog en el momento de la conmutación por error. Si la conmutación por error de DNS iniciada por el cliente no es adecuada para su organización, comuníquese con su equipo de cuenta de Datadog para conocer otras alternativas.
 
-#### Reciba su punto de conexión DNS personalizado {#receive-your-custom-dns-endpoint}
+La conmutación por error de DNS iniciada por el cliente funciona mediante una delegación de DNS de dos pasos:
 
-Si elige utilizar la conmutación por error basada en DNS, Datadog proporciona una URL de ingesta personalizada para su organización (por ejemplo, `<your-org>.intake.datadoghq.com`). Configure todas sus fuentes de datos (como Agent, remitentes de registros e instrumentación personalizada) para enviar telemetría a este punto de conexión en lugar de a la URL de ingesta predeterminada de Datadog. Este es un cambio de configuración único.
+- Delegación de Datadog a su dominio: `<CUSTOMER>.mrf.datadoghq.com` → `CNAME` → `datadog.<YOUR_DOMAIN>`
+- Registro de su dominio, que apunta al centro de datos activo: `datadog.<YOUR_DOMAIN>` → `CNAME` → `mrf.<DATA_CENTER>.datadoghq.com`
 
-#### Active una conmutación por error de DNS {#trigger-a-dns-failover}
+Para configurar la delegación de DNS de dos pasos:
 
-Comuníquese con su [Customer Success Manager][14] o [Datadog Support][15] para iniciar una conmutación por error de DNS. Datadog actualiza el registro DNS para redirigir el tráfico de su sitio principal a su sitio de DDR. El objetivo de tiempo de recuperación (RTO) previsto es de 2 horas desde el momento en que se inicia la conmutación por error.
-
-<div class="alert alert-info">Una forma controlada por el cliente para activar la conmutación por error de DNS directamente desde la organización de DDR se encuentra en vista previa. Comuníquese con su <a href="mailto:success@datadoghq.com">Gerente de éxito del cliente</a> para obtener más información.</div>
-
-{{% /collapse-content %}}
-
-### 3. Ejecute pruebas de conmutación por error en varios entornos {#3-run-failover-tests-in-various-environments}
-
-{{% collapse-content title="Active y pruebe la conmutación por error de DDR en entornos basados en Agent." level="h4" %}}
-
-Para activar una conmutación por error de sus Agents, haga clic en una de las políticas en [Fleet Automation][13] en su organización de DDR y, luego, haga clic en {{< ui >}}Enable{{< /ui >}}. El estado de cada servidor se actualiza a medida que ocurre la conmutación por error.
-
-{{< img src="/agent/guide/ddr/ddr-fa-policy-enable3.png" alt="Habilite la política de conmutación por error en la organización de DDR" style="width:80%;" >}}
-
-Utilice los pasos adecuados para su entorno para activar/probar la conmutación por error de DDR.
-
-{{< tabs >}}
-{{% tab "Agent en entornos sin contenedores." %}}
-
-Para implementaciones del Agent en entornos sin contenedores, utilice los siguientes comandos de la CLI del Agent:
-
-```shell
-agent config set multi_region_failover.failover_metrics true
-agent config set multi_region_failover.failover_logs true
-agent config set multi_region_failover.failover_apm true
-```
-
-{{% /tab %}}
-
-{{% tab "Agent en entornos sin contenedores" %}}
-
-Si está ejecutando el Agent en un entorno sin contenedores como Kubernetes, aún puede usar la herramienta de línea de comandos del Agent, pero debe invocarla en el contenedor que ejecuta el Agent. Puede realizar cambios utilizando una de las siguientes opciones, según sus necesidades:
-
-- [kubectl](#using-kubectl)
-- [Archivo de configuración del Agent (`datadog.yaml`)](#using-the-agent-configuration-file)
-- [Helm chart o Datadog Operator](#using-the-helm-chart-or-datadog-operator)
-
-##### Uso de kubectl {#using-kubectl}
-
-A continuación, se muestra un ejemplo del uso de `kubectl` para realizar la conmutación por error de métricas y registros para un pod de Datadog Agent implementado con el Helm chart oficial o Datadog Operator. El `<POD_NAME>` debe reemplazarse por el nombre del pod del Agent:
-
-```shell
-kubectl exec <POD_NAME> -c agent -- agent config set multi_region_failover.failover_metrics true
-kubectl exec <POD_NAME> -c agent -- agent config set multi_region_failover.failover_logs true
-kubectl exec <POD_NAME> -c agent -- agent config set multi_region_failover.failover_apm true
-```
-
-##### Uso del archivo de configuración del Agent {#using-the-agent-configuration-file}
-
-Alternativamente, puede especificar los siguientes ajustes en el archivo de configuración principal del Datadog Agent (`datadog.yaml`) y reiniciar el Datadog Agent para que se apliquen los cambios:
-
-```shell
-multi_region_failover:
-  enabled: true
-  failover_metrics: true
-  failover_logs: true
-  failover_apm: true
-  site: NEW_ORG_SITE
-  api_key: NEW_SITE_API_KEY
-```
-
-##### Uso de Helm chart o Datadog Operator {#using-the-helm-chart-or-datadog-operator}
-
-Puede realizar cambios similares con el Helm chart oficial o con Datadog Operator si necesita especificar una configuración personalizada. De lo contrario, puede pasar los ajustes como variables de entorno:
-
-```shell
-DD_MULTI_REGION_FAILOVER_ENABLED=true
-DD_MULTI_REGION_FAILOVER_FAILOVER_METRICS=true
-DD_MULTI_REGION_FAILOVER_FAILOVER_LOGS=true
-DD_MULTI_REGION_FAILOVER_FAILOVER_APM=true
-DD_MULTI_REGION_FAILOVER_SITE=ADD_NEW_ORG_SITE
-DD_MULTI_REGION_FAILOVER_API_KEY=ADD_NEW_SITE_API_KEY
-```
-
-{{% /tab %}}
-{{< /tabs >}}
+1. Cree un registro `CNAME` (por ejemplo, `datadog.<YOUR_DOMAIN>`) con su proveedor de DNS.
+1. Apunte este registro al punto de conexión del centro de datos principal de Datadog. El equipo de su cuenta de Datadog le proporciona la lista de puntos de conexión de centros de datos disponibles para su organización.
+1. Comparta el dominio elegido con el equipo de su cuenta de Datadog para que Datadog pueda configurar la delegación `CNAME` inicial por su parte.
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="Activar y probar la conmutación por error de DDR en integraciones en la nube" level="h4" id="id-for-cloud" %}}
+{{% collapse-content title="2\. Configure los Agents y otras fuentes de telemetría" level="h4" id="optimize-dns-configurations" %}}
 
-Puede probar la conmutación por error para sus integraciones en la nube desde la página de inicio de su organización DDR.
+La velocidad de conmutación por error depende del tiempo de vida (TTL) de su registro DNS y de la rapidez con la que los Agents y otras fuentes de telemetría detecten los cambios de DNS. Configure de forma conjunta el almacenamiento en caché de DNS y la reutilización de conexiones para ayudar a cumplir con su objetivo de tiempo de recuperación (RTO).
 
-{{< img src="/agent/guide/ddr/ddr-failover-main-page.png" alt="Habilite la política de conmutación por error en la organización de DDR" style="width:80%;" >}}
-
-En la página de inicio de conmutación por error, puede verificar el estado de su organización DDR o hacer clic en {{< ui >}}Fail over your integrations{{< /ui >}} para probar la conmutación por error de su integración en la nube.
-
-Cuando ya no esté en conmutación por error, **deshabilite la política de conmutación por error** en la organización DDR para devolver la recopilación de datos de integración a la organización principal.
-
-Durante las pruebas, la telemetría de integración se distribuye entre ambas organizaciones. Si cancela una prueba de conmutación por error, las integraciones volverán a ejecutarse en el centro de datos principal.
+1. Configure sus Agents y otras fuentes de telemetría para usar el dominio delegado por Datadog (`<CUSTOMER>.mrf.datadoghq.com`) como punto de conexión de entrada en lugar de una [URL del sitio][11] estándar de Datadog.
+1. Aplique la [Configuración recomendada para la conmutación por error de DNS][14] para configurar el almacenamiento en caché de DNS y la reutilización de conexiones.
+1. Valide la cadena DNS de extremo a extremo con su equipo de cuenta de Datadog antes de depender de ella durante una conmutación por error real.
 
 {{% /collapse-content %}}
+
+{{% collapse-content title="3\. Pruebe la conmutación por error de DNS" level="h4" %}}
+
+Datadog recomienda validar su configuración de conmutación por error de DNS con un simulacro programado antes de necesitarla durante un incidente real. No realice la conmutación por error de las integraciones en la nube durante este simulacro.
+
+1. Actualice su registro `CNAME` para que apunte al punto de conexión del centro de datos secundario de Datadog (por ejemplo, de `mrf.us5.datadoghq.com` a `mrf.us3.datadoghq.com`). No se requiere coordinación con Datadog para iniciar la conmutación por error de DNS.
+1. Confirme que la nueva telemetría aparezca en su organización secundaria.
+1. Restaure el valor original de su registro `CNAME` para revertir los cambios.
+1. Confirme que la nueva telemetría se reanude en su organización principal.
+
+Datadog recomienda realizar este simulacro al menos una vez al año y después de cualquier cambio importante en su proveedor de DNS o canalización de telemetría.
+
+{{% /collapse-content %}}
+
+## Realice la conmutación por error durante un incidente {#fail-over-during-an-incident}
+
+Después de completar y probar su configuración de conmutación por error de DNS, puede realizar la conmutación por error durante un incidente. Para realizar la conmutación por error:
+
+1. Actualice su registro `CNAME` para que apunte al punto de conexión del centro de datos secundario de Datadog (por ejemplo, de `mrf.us5.datadoghq.com` a `mrf.us3.datadoghq.com`). No se requiere coordinación con Datadog para iniciar la conmutación por error de DNS.
+1. Si utiliza integraciones en la nube compatibles, vaya a {{< ui >}}Disaster Recovery{{< /ui >}} en su organización secundaria y haga clic en {{< ui >}}Fail over your integrations{{< /ui >}}. Datadog deja de recopilar datos de integración en la organización principal y comienza a recopilarlos en la organización secundaria.
+1. Confirme que la nueva telemetría aparezca en su organización secundaria.
+
+Cuando la región principal esté disponible y esté listo para regresar, restaure el valor original de su registro `CNAME`. Confirme que la nueva telemetría se reanude en su organización principal.
+
+Si realizó la conmutación por error de las integraciones en la nube, regrese a {{< ui >}}Disaster Recovery{{< /ui >}} en su organización secundaria y utilice el mismo botón para cambiar la recopilación de datos de integración de vuelta a la organización principal. Datadog reanuda la recopilación en la organización principal y la detiene en la organización secundaria. Confirme que los nuevos datos de integración aparezcan en su organización principal.
 
 ## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /es/api/latest/organizations/#list-your-managed-organizations
+[1]: /es/api/latest/organizations/list-your-managed-organizations/
 [2]: https://app.datadoghq.com/organization-settings/users
 [3]: /es/account_management/saml/
 [4]: /es/account_management/saml/#just-in-time-jit-provisioning
-[5]: /es/integrations/amazon-web-services/
-[6]: /es/integrations/azure/
-[7]: /es/integrations/google-cloud-platform/?tab=organdfolderlevelprojectdiscovery#overview
-[8]: https://github.com/DataDog/datadog-sync-cli
-[9]: https://github.com/DataDog/datadog-sync-cli#supported-resources
-[10]: /es/account_management/org_settings/service_accounts/
-[11]: /es/agent/remote_config/?tab=configurationyamlfile
-[12]: /es/agent/fleet_automation/#overview
-[13]: https://app.datadoghq.com/fleet
-[14]: mailto:success@datadoghq.com
-[15]: https://www.datadoghq.com/support/
-[16]: https://app.datadoghq.com/signup
-[17]: /es/getting_started/site#access-the-datadog-site
+[5]: https://github.com/DataDog/datadog-sync-cli
+[6]: https://github.com/DataDog/datadog-sync-cli#supported-resources
+[7]: /es/account_management/org_settings/service_accounts/
+[8]: mailto:success@datadoghq.com
+[9]: https://www.datadoghq.com/support/
+[10]: https://app.datadoghq.com/signup
+[11]: /es/getting_started/site#access-the-datadog-site
+[12]: /es/account_management/guide/secure-configuration/#audit-and-compliance
+[13]: /es/account_management/api-app-keys#application-keys
+[14]: /es/disaster_recovery/recommended_settings

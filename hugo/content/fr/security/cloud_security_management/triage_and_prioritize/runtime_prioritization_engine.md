@@ -20,6 +20,13 @@ further_reading:
 - link: https://www.datadoghq.com/blog/cisa-bod-26-04-vulnerability-prioritization/
   tag: Blog
   text: Comment la directive BOD 26-04 de la CISA modifie la priorisation des vulnérabilités
+- link: https://www.datadoghq.com/blog/how-we-replaced-our-host-vulnerability-scanner-with-the-datadog-agent/
+  tag: Blog
+  text: Comment nous avons remplacé notre outil d'analyse des vulnérabilités des hosts
+    par le Datadog Agent
+- link: https://www.datadoghq.com/blog/prioritize-security-findings-crown-jewels/
+  tag: Blog
+  text: Prioriser les résultats de sécurité avec Datadog Crown Jewels
 title: Moteur de priorisation à l'exécution
 ---
 Les scanners de sécurité font apparaître des milliers de résultats par environnement. La plupart des équipes classent par défaut les résultats selon la gravité CVSS, mais les scores statiques signalent comme critiques de nombreux résultats qui ne sont jamais exploités en pratique. Le risque réel dépend du contexte en temps réel : le code vulnérable est-il en cours d'exécution, un exploit est-il disponible et la ressource affectée touche-t-elle des données sensibles ou un workflow critique pour l'entreprise ?
@@ -103,6 +110,23 @@ Datadog détecte les images en cours d'exécution avec le Datadog Agent ou l'Ana
 | **Fréquence de mise à jour** | Toutes les heures, lorsque Datadog réévalue les découvertes de l'image. | Une fois par analyse Agentless de la ressource, toutes les 12 heures. |
 | **Détail au niveau du conteneur** | Le panneau latéral d'une découverte dans le [Vulnerability Explorer][11] répertorie les conteneurs qui ont récemment exécuté l'image. | Non disponible. |
 
+## Délais de remédiation de la directive BOD 26-04 de la CISA {#cisa-bod-26-04-remediation-timelines}
+
+Le moteur de priorisation à l'exécution calcule des délais de remédiation qui suivent l'approche basée sur les risques de la [directive opérationnelle contraignante (BOD) 26-04 de la CISA][15]. Il combine des signaux relatifs à l'accessibilité, à l'exposition, à l'exploitabilité (y compris le statut [CISA KEV][1]), à la criticité métier et à la possibilité d'agir.
+
+Datadog calcule le délai de remédiation de chaque vulnérabilité conformément à la directive et l'ajoute au résultat sous la forme de l'une des valeurs suivantes : 
+- `three_days_and_forensic_triage`
+- `three_days`
+- `fourteen_days`
+- `sixty_days`
+- `fix_on_system_upgrade`
+
+La date d'échéance calculée à partir de ce délai apparaît directement sur le résultat de vulnérabilité. Datadog enregistre également la date à laquelle le CVE de la vulnérabilité a été ajouté au [catalogue CISA KEV][1] sous forme d'horodatage `@vulnerability.cisa.kev_added_at` sur le résultat.
+
+Pour plus d'informations, consultez [Comment la directive BOD 26-04 de la CISA modifie la priorisation des vulnérabilités][16].
+
+{{< img src="security/cloud_security_management/cisa_bod_26_04_remediation_timeline.png" alt="L'explorateur Cloud Security Vulnerabilities filtré sur la facette de délai de remédiation 3 Days + Forensic Triage de la directive BOD 26-04 de la CISA, avec une requête dans la barre de recherche combinant les attributs remediation timeline et kev_added_at, et le menu déroulant de l'assistant de sélection de la période ouvert." width="100%">}}
+
 ## Démarrez {#get-started}
 
 1. Activez la Priorisation des packages d'exécution sur l'Agent pour faire apparaître le signal *Le paquet est en cours d'exécution* sur les découvertes de vulnérabilité. Consultez les instructions pour ce faire pour les déploiements [Kubernetes][4], [Docker][9] ou [Linux][10]. Consultez [Configuration de Cloud Security][3].
@@ -126,3 +150,5 @@ Datadog détecte les images en cours d'exécution avec le Datadog Agent ou l'Ana
 [12]: /fr/containers/
 [13]: /fr/security/cloud_security_management/setup/agentless_scanning/
 [14]: /fr/security/cloud_security_management/vulnerabilities/
+[15]: https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk
+[16]: https://www.datadoghq.com/blog/cisa-bod-26-04-vulnerability-prioritization/

@@ -14,25 +14,29 @@ further_reading:
   tag: 블로그
   text: Datadog 자동화 규칙으로 데이터 변경 사항에 즉시 대응하기
 - link: /getting_started/workflow_automation/
-  tag: 문서
+  tag: 설명서
   text: Workflow Automation 시작하기
 - link: /actions/workflows/access_and_auth/#workflow-identity
-  tag: 문서
+  tag: 설명서
   text: 워크플로 실행에 사용되는 ID에 대해 자세히 알아보기
 - link: dashboards
-  tag: 문서
+  tag: 설명서
   text: 대시보드 설정에 대해 자세히 알아보기
 - link: /security
-  tag: 문서
+  tag: 설명서
   text: 보안 신호에 대해 자세히 알아보기
 - link: monitors
-  tag: 문서
+  tag: 설명서
   text: 모니터에 대해 자세히 알아보기
 - link: /security/cloud_security_management/workflows
-  tag: 문서
+  tag: 설명서
   text: Workflow Automation을 통한 보안 워크플로 자동화하기
 title: 워크플로 트리거
 ---
+{{< site-region region="gov2" >}}
+<div class="alert alert-info">Workflow Automation은 선택한 Datadog 사이트에서 Preview로 제공됩니다({{< region-param key=dd_site_name >}}).</div>
+{{< /site-region >}}
+
 워크플로는 수동 또는 자동으로 트리거할 수 있으며, 하나의 워크플로에 여러 트리거를 설정할 수 있습니다. 이를 통해 Datadog 모니터와 Datadog 대시보드 같은 다양한 소스에서 워크플로를 트리거할 수 있습니다.
 
 워크플로는 소유자, 실행을 트리거한 사용자 또는 연결된 서비스 계정의 ID로 실행됩니다. 일정 및 웹훅과 같이 사용자 없이 실행되는 트리거에는 소유자 또는 서비스 계정이 필요합니다. 자세한 내용은 [Workflow identity][1]를 참조하세요.
@@ -56,8 +60,8 @@ title: 워크플로 트리거
 1. 위젯의 제목을 입력하고 {{< ui >}}Save{{< /ui >}}를 클릭합니다.
 
 워크플로우를 실행하려면 다음에 따릅니다.
-1. 대시보드 위젯에서 {{< ui >}}Run Workflow{{< /ui >}}를 클릭합니다.
-1. {{< ui >}}Execution parameters{{< /ui >}} 아래에는 워크플로 입력에 매핑한 모든 템플릿 변수의 값이 자동으로 채워집니다. 매핑되지 않은 실행 파라미터의 값을 입력하거나 필요시 기존 값을 편집합니다.
+1. Dashboard 위젯에서 {{< ui >}}Run Workflow{{< /ui >}}를 클릭합니다.
+1. {{< ui >}}Run parameters{{< /ui >}} 아래에는 워크플로 입력에 매핑한 모든 템플릿 변수의 값이 자동으로 채워집니다. 매핑되지 않은 실행 파라미터의 값을 입력하거나 필요한 경우 기존 값을 편집하세요.
 1. {{< ui >}}Run{{< /ui >}}을 클릭하여 워크플로를 실행합니다.
 
 ## 모니터 트리거 {#monitor-triggers}
@@ -65,13 +69,13 @@ title: 워크플로 트리거
 ### 워크플로에 모니터 트리거 추가 {#add-a-monitor-trigger-to-your-workflow}
 
 1. 워크플로에 모니터 트리거를 추가하려면 다음 단계를 따르세요.
-   - 워크플로에 트리거가 없는 경우 {{< ui >}}Add Trigger{{< /ui >}} > {{< ui >}}Monitor{{< /ui >}}를 클릭합니다.
+   - 워크플로에 트리거가 없는 경우 {{< ui >}}Add Trigger{{< /ui >}} > {{< ui >}}Monitor{{< /ui >}}을 클릭합니다.
    - 워크플로에 이미 하나 이상의 트리거가 있고 모니터를 추가 트리거로 추가하는 경우 {{< ui >}}Add Trigger{{< /ui >}}(번개) 아이콘을 클릭하고 {{< ui >}}Monitor{{< /ui >}}를 선택합니다.
 1. 트리거가 워크플로의 단계에 연결되어 있는지 확인합니다. 트리거 아래의 더하기 아이콘({{< ui >}}\+{{< /ui >}})을 클릭하고 드래그하여 트리거를 단계에 연결할 수 있습니다.
 1. 트리거를 클릭하고 {{< ui >}}Mention handle{{< /ui >}}을 확인합니다.
 1. 모니터 트리거는 기본적으로 자동으로 트리거되도록 설정되어 있습니다. 워크플로가 자동으로 트리거되지 않게 하려면 {{< ui >}}Automatic triggering{{< /ui >}} 옵션을 끕니다.
 1. 워크플로를 저장합니다.
-1. 워크플로를 게시하려면 {{< ui >}}Publish{{< /ui >}}를 클릭합니다. 워크플로는 게시하기 전까지 자동으로 실행되지 않습니다. 게시된 워크플로는 워크플로 실행 횟수를 기준으로 비용이 발생합니다. 자세한 내용은 [Datadog 비용 페이지][11]를 참조하세요.
+1. {{< ui >}}Publish{{< /ui >}}를 클릭하여 워크플로를 게시합니다. 워크플로는 게시하기 전까지 자동으로 실행되지 않습니다. 게시된 워크플로는 워크플로 실행 횟수를 기준으로 비용이 발생합니다. 자세한 내용은 [Datadog 비용 페이지][11]를 참조하세요.
 
 ### 모니터에 워크플로 추가 {#add-the-workflow-to-your-monitor}
 
@@ -105,13 +109,29 @@ title: 워크플로 트리거
 1. 인시던트가 선언되거나 업데이트될 때 또는 반복 일정에 따라 워크플로를 트리거해야 하는 인시던트 이벤트 유형을 선택합니다.
    수동 트리거의 경우, Workflows는 모니터 또는 [인시던트 알림 규칙][16]에서 사용할 수 있는 핸들을 생성합니다.
 1. {{< ui >}}Create{{< /ui >}}를 클릭합니다.
-1. 워크플로를 게시하려면 {{< ui >}}Publish{{< /ui >}}를 클릭합니다. 워크플로는 게시하기 전까지 실행되지 않습니다. 게시된 워크플로는 워크플로 실행 횟수를 기준으로 비용이 발생합니다. 자세한 내용은 [Datadog 비용 페이지][11]를 참조하세요.
+1. {{< ui >}}Publish{{< /ui >}}를 클릭하여 워크플로를 게시합니다. 워크플로는 게시하기 전까지 실행되지 않습니다. 게시된 워크플로는 워크플로 실행 횟수를 기준으로 비용이 발생합니다. 자세한 내용은 [Datadog 비용 페이지][11]를 참조하세요.
+
+## Feature Flags 트리거 {#feature-flags-triggers}
+
+Datadog Feature Flags 트리거는 플래그 이벤트가 발생할 때 워크플로를 자동으로 시작합니다. 이벤트에는 플래그 생성, 구성 변경, 롤아웃 진행 상황, 승인 요청 또는 검토가 포함됩니다. 예를 들어 롤아웃이 일시 중지되거나 플래그가 비활성화될 때 Slack 채널에 알림을 보냅니다.
+
+Feature Flags 설정에서 설정하는 방법, 지원되는 이벤트, 조건 및 예제는 [Feature Flags 및 Workflow Automation][18]를 참조하세요.
+
+워크플로에 Feature Flags 트리거를 추가하려면 다음을 수행합니다.
+
+1. [워크플로 생성 페이지][6]에서 워크플로를 트리거할 Feature Flag 이벤트를 선택합니다. 예를 들어 {{< ui >}}Feature Flag Enabled{{< /ui >}} 또는 {{< ui >}}Feature Flag Rollout Paused{{< /ui >}}를 선택합니다.
+1. {{< ui >}}Create{{< /ui >}}를 클릭합니다.
+1. 트리거를 클릭하여 조건을 구성합니다. {{< ui >}}Feature flags{{< /ui >}}을 선택하고, 환경과 관련된 이벤트의 경우 일치시킬 {{< ui >}}Environments{{< /ui >}}을 선택합니다. 모든 값과 일치시키려면 필드를 비워 둡니다. {{< ui >}}Feature Flag Created{{< /ui >}} 트리거는 새로 생성된 모든 플래그에 적용되며 플래그 또는 환경 필터가 없습니다.
+1. 실행할 작업을 추가하고 트리거를 첫 번째 단계에 연결합니다.
+1. 워크플로를 저장하고 {{< ui >}}Publish{{< /ui >}}을 클릭합니다. 워크플로는 게시되기 전까지 자동으로 실행되지 않습니다. 게시된 워크플로는 워크플로 실행 횟수를 기준으로 비용이 발생합니다. 자세한 내용은 [Datadog 비용 페이지][11]를 참조하세요.
+
+기존 워크플로에 Feature Flags 트리거를 추가하려면 {{< ui >}}Add Trigger{{< /ui >}}를 클릭하고 이벤트 유형을 선택합니다.
 
 ## 보안 트리거 {#security-triggers}
 
-모든 보안 신호 또는 보안 발견 결과에 대해 워크플로를 자동으로 트리거할 수 있습니다. 또한 Cloud SIEM Security Signal 패널, Misconfiguration 패널 또는 Identity Risk 패널에서 워크플로를 수동으로 트리거할 수도 있습니다.
+모든 보안 신호 또는 보안 발견 결과에 대해 워크플로를 자동으로 트리거할 수 있습니다. 또한 Cloud SIEM Security Signal 패널, Misconfiguration 패널, Identity Risk 패널 또는 Entity Risks 패널에서 워크플로를 수동으로 트리거할 수도 있습니다.
 
-**참고**: 보안 신호 또는 발견 결과에 워크플로를 추가하기 전에 해당 워크플로에 보안 트리거가 있어야 합니다.
+**참고**: Security Signal, Security Finding 또는 Entity Risks에 워크플로를 추가하기 전에 해당 워크플로에 Security 트리거가 있어야 합니다.
 
 ### Security Notification Rule 트리거 {#security-notification-rule-triggers}
 
@@ -119,13 +139,13 @@ Security Notification Rule이 Security Signal 또는 Security Finding에 대한 
 
 알림 규칙에서 워크플로를 트리거하려면 먼저 워크플로에 보안 트리거를 추가해야 합니다.
 1. 워크플로에 보안 트리거를 추가하려면 다음 단계를 따르세요.
-   - 워크플로에 트리거가 없는 경우 {{< ui >}}Add Trigger{{< /ui >}} > {{< ui >}}Security{{< /ui >}}를 클릭합니다.
+   - 워크플로에 트리거가 없는 경우 {{< ui >}}Add Trigger{{< /ui >}} > {{< ui >}}Security{{< /ui >}}을 클릭합니다.
    - 워크플로에 이미 하나 이상의 트리거가 있고 보안 트리거를 추가 트리거로 추가하는 경우, {{< ui >}}Add Trigger{{< /ui >}}(번개) 아이콘을 클릭하고 {{< ui >}}Security{{< /ui >}}를 선택합니다.
 1. 트리거가 워크플로의 단계에 연결되어 있는지 확인합니다. 트리거 아래의 더하기 아이콘({{< ui >}}\+{{< /ui >}})을 클릭하고 드래그하여 트리거를 단계에 연결할 수 있습니다.
 1. 트리거를 클릭하고 {{< ui >}}Mention handle{{< /ui >}}을 확인합니다.
 1. 보안 트리거는 기본적으로 자동으로 트리거되도록 설정되어 있습니다. 워크플로가 자동으로 트리거되지 않게 하려면 {{< ui >}}Automatic triggering{{< /ui >}} 옵션을 끕니다.
 1. 워크플로를 저장합니다.
-1. 워크플로를 게시하려면 {{< ui >}}Publish{{< /ui >}}를 클릭합니다. 워크플로는 게시하기 전까지 자동으로 실행되지 않습니다. 게시된 워크플로는 워크플로 실행 횟수를 기준으로 비용이 발생합니다. 자세한 내용은 [Datadog 비용 페이지][11]를 참조하세요.
+1. {{< ui >}}Publish{{< /ui >}}를 클릭하여 워크플로를 게시합니다. 워크플로는 게시하기 전까지 자동으로 실행되지 않습니다. 게시된 워크플로는 워크플로 실행 횟수를 기준으로 비용이 발생합니다. 자세한 내용은 [Datadog 비용 페이지][11]를 참조하세요.
 
 알림 규칙에 워크플로를 추가하려면 다음 단계를 따르세요.
 1. [구성][3] 페이지에서 워크플로를 트리거하는 데 사용할 알림 규칙을 찾거나 새 규칙을 만듭니다.
@@ -144,9 +164,11 @@ Cloud SIEM의 Security Signal 패널, Misconfiguration 패널 또는 Identity Ri
 1. 사이드 패널 상단의 {{< ui >}}Next Steps{{< /ui >}} 상자에서 {{< ui >}}Run Workflow{{< /ui >}}를 클릭합니다.
 1. 검색 모달에서 실행하려는 워크플로의 이름을 입력하고 선택합니다. 보안 트리거가 있는 워크플로만 목록에 나타납니다.
 1. 워크플로에 입력 파라미터가 필요한 경우, 필요한 값을 입력합니다. 입력 파라미터 옆에 표시된 객체 JSON에서 값을 복사하여 파라미터 필드에 붙여넣을 수 있습니다.
-1. {{< ui >}}Run{{< /ui >}}을 클릭합니다.
+1. {{< ui >}}Run{{< /ui >}}를 클릭합니다.
 
 사이드 패널의 {{< ui >}}Workflows{{< /ui >}} 섹션에서 워크플로 실행 상태를 확인할 수 있습니다.
+
+Entity Risks 패널에서 엔티티에 대해 워크플로를 실행하려면 [엔티티에서 워크플로 실행][19]을 참조하세요.
 
 자동화할 수 있는 보안 워크플로의 추가 예시는 [Workflow Automation을 통한 보안 워크플로 자동화하기][4]를 참조하세요.
 
@@ -155,7 +177,7 @@ Cloud SIEM의 Security Signal 패널, Misconfiguration 패널 또는 Identity Ri
 소프트웨어 카탈로그 엔터티에서 워크플로를 실행하려면 먼저 워크플로에 소프트웨어 카탈로그 트리거를 추가해야 합니다.
 
 1. 워크플로에 소프트웨어 카탈로그 트리거를 추가하려면 다음 단계를 따르세요.
-   - 워크플로에 트리거가 없는 경우, {{< ui >}}Add Trigger{{< /ui >}} > {{< ui >}}Catalog{{< /ui >}}를 클릭합니다.
+   - 워크플로에 트리거가 없는 경우 {{< ui >}}Add Trigger{{< /ui >}} > {{< ui >}}Catalog{{< /ui >}}을 클릭합니다.
    - 워크플로에 이미 하나 이상의 트리거가 있고 소프트웨어 카탈로그 트리거를 추가하려는 경우, {{< ui >}}Add Trigger{{< /ui >}}(번개 모양) 아이콘을 클릭하고 {{< ui >}}Catalog{{< /ui >}}를 선택합니다.
 2. 트리거가 워크플로의 단계에 연결되어 있는지 확인합니다. 트리거 아래의 더하기 아이콘({{< ui >}}\+{{< /ui >}})을 클릭하고 드래그하여 트리거를 단계에 연결할 수 있습니다.
 3. 워크플로를 저장합니다.
@@ -176,7 +198,7 @@ Catalog 엔터티에서 워크플로를 실행하려면 다음 단계를 따르�
 다음 단계에 따라 GitHub에서 워크플로를 트리거할 수 있습니다.
 
 1. 워크플로에 GitHub 트리거를 추가하려면 다음 단계를 따르세요.
-   - 워크플로에 트리거가 없는 경우 {{< ui >}}Add Trigger{{< /ui >}} > {{< ui >}}GitHub{{< /ui >}}를 클릭합니다.
+   - 워크플로에 트리거가 없는 경우 {{< ui >}}Add Trigger{{< /ui >}} > {{< ui >}}GitHub{{< /ui >}}을 클릭합니다.
    - 워크플로에 이미 하나 이상의 트리거가 있고 GitHub를 추가 트리거로 추가하는 경우 {{< ui >}}Add Trigger{{< /ui >}}(번개) 아이콘을 클릭하고 {{< ui >}}GitHub{{< /ui >}}를 선택합니다.
 1. 워크플로를 트리거하는 데 사용할 GitHub 리포지토리로 이동합니다.
 1. GitHub에서 {{< ui >}}Settings{{< /ui >}}를 클릭하고 {{< ui >}}Webhooks{{< /ui >}}를 클릭한 다음 {{< ui >}}Add webhook{{< /ui >}}을 클릭합니다.
@@ -262,6 +284,8 @@ API 호출을 사용하여 워크플로를 트리거하려면 [API 키][8]와 `w
 
 워크플로 ID가 포함된 POST 요청을 엔드포인트 `https://api.datadoghq.com/api/v2/workflows/WORKFLOW-ID/instances`로 보내 워크플로를 트리거할 수 있습니다. 워크플로에 API 트리거를 추가하면 트리거 인터페이스에서 워크플로를 트리거하는 데 사용할 수 있는 cURL 요청 예시를 제공합니다.
 
+### 워크플로에 API 트리거 추가{#add-an-api-trigger-to-your-workflow}
+
 워크플로에 API 트리거를 추가하려면 다음 단계를 따르세요.
 1. {{< ui >}}Add Trigger{{< /ui >}} > {{< ui >}}API{{< /ui >}}를 클릭합니다.
 1. 워크플로 캔버스에서 {{< ui >}}API{{< /ui >}}를 클릭하고 워크플로를 트리거하는 데 필요한 헤더와 데이터가 포함된 예시 워크플로 cURL 요청을 확인합니다.
@@ -272,29 +296,36 @@ curl -X POST \
   -H "Content-Type: application/json" \
   -H "DD-API-KEY: ${DD_API_KEY}" \
   -H "DD-APPLICATION-KEY: ${DD_APP_KEY}" \
-  -d {} \
+  -d '{}' \
   https://api.datadoghq.com/api/v2/workflows/32866005-d275-4553-be86-9f1b13066d84/instances
 {{< /code-block >}}
 
-   워크플로에 입력 파라미터가 포함된 경우, 요청 페이로드에 해당 파라미터를 포함합니다. 다음 예시에서는 `example_input1`과 `example_input2`라는 두 개의 입력 파라미터를 사용합니다.
+1. {{< ui >}}Save{{< /ui >}}를 클릭합니다.
+1. {{< ui >}}Publish{{< /ui >}}를 클릭하여 워크플로를 게시합니다. POST 요청으로 워크플로를 트리거하려면 먼저 워크플로를 게시해야 합니다. 게시된 워크플로는 워크플로 실행 횟수를 기준으로 비용이 발생합니다. 자세한 내용은 [Datadog 비용 페이지][11]를 참조하세요.
 
-   {{< code-block lang="shell" >}}
+### API 요청 본문에 데이터 전달{#pass-data-in-the-api-request-body}
+
+요청 본문은 JSON 객체여야 합니다. 일반 텍스트, XML 또는 폼 인코딩 데이터와 같은 다른 요청 본문은 `400` 오류와 함께 거부되며 워크플로는 실행되지 않습니다.
+
+JSON 객체를 구성하는 방법은 워크플로에서 데이터를 사용하려는 방식에 따라 다릅니다.
+
+- **입력 매개변수 전달**: 워크플로에 [입력 매개변수][5]가 포함된 경우, 요청 본문의 `meta.payload` 객체에 해당 값을 전달합니다. Datadog은 `meta.payload`의 필드를 워크플로의 입력 매개변수에 매핑합니다. 다음 예시에서는 `example_input1`과 `example_input2`라는 두 개의 입력 파라미터를 사용합니다.
+
+  {{< code-block lang="shell" >}}
 curl -X POST \
   -H "Content-Type: application/json" \
   -H "DD-API-KEY: ${DD_API_KEY}" \
   -H "DD-APPLICATION-KEY: ${DD_APP_KEY}" \
-  -d { "meta": { "payload": { \
-    "example_input1": "...", \
-    "example_input2": "..." \
-  } } } \
+  -d '{ "meta": { "payload": {
+    "example_input1": "...",
+    "example_input2": "..."
+  } } }' \
   https://api.datadoghq.com/api/v2/workflows/32866005-d275-4553-be86-9f1b13066d84/instances
-   {{< /code-block >}}
-1. {{< ui >}}Save{{< /ui >}}를 클릭합니다.
-1. {{< ui >}}Publish{{< /ui >}}를 클릭하여 워크플로를 게시합니다. POST 요청으로 워크플로를 트리거하려면 먼저 워크플로를 게시해야 합니다. 게시된 워크플로는 워크플로 실행 횟수를 기준으로 비용이 발생합니다. 자세한 내용은 [Datadog 비용 페이지][11]를 참조하세요.
+  {{< /code-block >}}
 
-### API 요청 본문 액세스 {#access-the-api-request-body}
+- **다른 구조의 JSON 객체 전송**: 요청 본문에서 `meta.payload`을 사용하지 않는 경우(예: 다른 도구가 요청을 보낼 때), Datadog은 본문의 필드를 입력 매개변수에 매핑하지 않습니다. 대신 워크플로에서 본문을 구문 분석합니다.
 
-워크플로의 이후 단계에서 `Source.api.requestBody`를 사용하여 들어오는 API 요청의 페이로드를 참조합니다. 요청 본문이 JSON인 경우, 개별 필드에 액세스하기 전에 `JSON.parse()`로 구문 분석합니다. 예를 들어 `Source.api.requestBody.my_field` 대신 `${JSON.parse(Source.api.requestBody).my_field}`를 사용합니다.
+트리거 이후에 실행되는 모든 워크플로 단계에서 `Source.api.requestBody`를 사용해 수신 API 요청의 본문을 참조합니다. 요청에서 `meta.payload`을 사용하는 경우에도 `Source.api.requestBody`에는 원시 JSON 요청 본문이 문자열로 포함됩니다. 개별 필드에 액세스하기 전에 `JSON.parse()`를 사용해 구문 분석합니다. 예를 들어, `Source.api.requestBody.my_field` 대신 `${JSON.parse(Source.api.requestBody).my_field}`를 사용합니다.
 
 ## 예약된 트리거 {#scheduled-triggers}
 
@@ -347,3 +378,5 @@ curl -X POST \
 [15]: /ko/incident_response/incident_management/setup_and_configuration/automations
 [16]: /ko/incident_response/incident_management/setup_and_configuration/notification_rules/
 [17]: /ko/actions/workflows/access_and_auth/#run-as-a-service-account
+[18]: /ko/feature_flags/concepts/workflow_automation/
+[19]: /ko/security/cloud_siem/triage_and_investigate/entities_and_risk_scoring/#run-workflows-on-an-entity

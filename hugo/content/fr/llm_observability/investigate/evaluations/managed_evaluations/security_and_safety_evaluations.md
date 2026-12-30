@@ -4,7 +4,7 @@ aliases:
 - /fr/llm_observability/configure/evaluations/sensitive_data_scanner
 - /fr/llm_observability/evaluations/managed_evaluations/security_and_safety_evaluations/
 - /fr/llm_observability/configure/evaluations/managed_evaluations/security_and_safety_evaluations/
-description: Apprenez à configurer des évaluations gérées pour vos applications LLM.
+description: Apprenez à configurer des évaluateurs gérés pour vos applications LLM.
 further_reading:
 - link: /llm_observability/quickstart/terms/
   tag: Documentation

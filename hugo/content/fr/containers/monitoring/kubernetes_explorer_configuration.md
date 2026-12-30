@@ -17,9 +17,9 @@ Cette page répertorie les options de configuration de la page [Containers][1] d
 
 ### Matrice de compatibilité de collecte des ressources {#resource-collection-compatibility-matrix}
 
-Le tableau suivant présente la liste des ressources recueillies et les versions minimales de l'Agent, de l'Agent de cluster et du chart Helm requises pour la collecte.
+Le tableau suivant présente la liste des ressources recueillies et les versions minimales de l'Agent, du Cluster Agent et du chart Helm requises pour la collecte.
 
-| Ressource | Version minimale de l'agent | Version minimale du Cluster Agent* | Version minimale du Helm chart | Version minimale de Kubernetes |
+| Ressource | Version minimale de l'Agent | Version minimale du Cluster Agent* | Version minimale du Helm chart | Version minimale de Kubernetes |
 |---|---|---|---|---|
 | ClusterRoleBindings | 7.33.0 | 1.19.0 | 2.30.9 | 1.14.0 |
 | ClusterRoles | 7.33.0 | 1.19.0 | 2.30.9 | 1.14.0 |
@@ -46,7 +46,7 @@ Le tableau suivant présente la liste des ressources recueillies et les versions
 | StatefulSets | 7.33.0 | 1.15.0 | 2.20.1 | 1.16.0 |
 | VerticalPodAutoscalers | 7.33.0 | 7.46.0 | 3.6.8 | 1.16.0 |
 
-**Note** : À partir de la version 1.22, la numérotation de version du Cluster Agent suit celle de l'Agent, en commençant par la version 7.39.0.
+**Note** : À partir de la version 1.22, la numérotation de version du Cluster Agent suit celle de l'Agent, en commençant par la version 7.39.0.
 
 ### Ajoutez des tags personnalisés aux ressources {#add-custom-tags-to-resources}
 
@@ -54,7 +54,7 @@ Vous pouvez ajouter des tags personnalisés aux ressources Kubernetes afin de fa
 
 Des tags supplémentaires sont ajoutés via la variable d'environnement `DD_ORCHESTRATOR_EXPLORER_EXTRA_TAGS`.
 
-**Note** : Ces tags ne s'affichent que dans la vue des ressources Kubernetes.
+**Note** : Ces tags ne s'affichent que dans la vue des ressources Kubernetes.
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
@@ -120,7 +120,7 @@ Mettez ensuite à niveau votre chart Helm.
 {{% /tab %}}
 {{% tab "DaemonSet" %}}
 
-Définissez la variable d'environnement sur les conteneurs de l'Agent de processus et de l'Agent de cluster :
+Définissez la variable d'environnement sur les conteneurs de l'Agent de processus et du Cluster Agent :
 
 ```yaml
 - name: DD_ORCHESTRATOR_EXPLORER_EXTRA_TAGS
@@ -201,7 +201,7 @@ Pour les autres CRDs, suivez ces étapes pour collecter les ressources personnal
    Une fenêtre modale apparaît :
    {{< img src="infrastructure/containers_view/indexing_modal_1.png" alt="La fenêtre modale Collecting and Indexing. Contient deux sections : Set up Datadog Agent, avec des extraits copiables pour mettre à jour une configuration d'agent, et Select indexed fields for filtering/sorting, avec des cases à cocher pour les champs à indexer et un aperçu.">}}
 
-1. Suivez les instructions de la section **Set up Datadog Agent** de la fenêtre modale pour mettre à jour la configuration de l'agent pour les clusters qui ne collectent pas de ressources personnalisées. La fenêtre modale répertorie tous ces clusters, soit parce que l'Agent n'est pas configuré pour collecter des ressources personnalisées, soit parce qu'aucune n'est disponible dans ce cluster. Si l'Agent est configuré et qu'aucune ressource personnalisée n'existe, aucune action n'est requise.
+1. Suivez les instructions de la section **Set up Datadog Agent** de la fenêtre modale pour mettre à jour la configuration de l'Agent pour les clusters qui ne collectent pas de ressources personnalisées. La fenêtre modale répertorie tous ces clusters, soit parce que l'Agent n'est pas configuré pour collecter des ressources personnalisées, soit parce qu'aucune n'est disponible dans ce cluster. Si l'Agent est configuré et qu'aucune ressource personnalisée n'existe, aucune action n'est requise.
 
    {{< tabs >}}
    {{% tab "Helm Chart" %}}
@@ -253,9 +253,55 @@ Pour les autres CRDs, suivez ces étapes pour collecter les ressources personnal
       ```
 
    {{% /tab %}}
+   {{% tab "OpenTelemetry" %}}
+
+   Lorsque vous alimentez Kubernetes Explorer à l'aide du [OpenTelemetry Collector][1] ou de l'[OpenTelemetry Kube Stack][2], les ressources personnalisées ne sont pas collectées automatiquement. Listez chaque ressource personnalisée dans le récepteur `k8sobjects` et accordez au collecteur un accès en lecture à celle-ci. Le préréglage `kubernetesObjects` ajoute les objets que vous listez aux ressources principales qu'il collecte déjà.
+
+   La CRD doit être installée dans le cluster avant le déploiement du collecteur.
+
+   1. Accordez au collecteur un accès en lecture à chaque ressource personnalisée. Ajoutez une entrée `clusterRole.rules` de haut niveau qui accorde les verbes `get`, `list` et `watch` sur la ressource. L'exemple suivant accorde l'accès aux ressources personnalisées Argo Rollouts et Datadog :
+
+      ```yaml
+      clusterRole:
+        rules:
+          - apiGroups: ["argoproj.io"]
+            resources: ["rollouts"]
+            verbs: ["get", "list", "watch"]
+          - apiGroups: ["datadoghq.com"]
+            resources:
+              - datadoginstrumentations
+            verbs: ["get", "list", "watch"]
+      ```
+
+   1. Ajoutez chaque ressource personnalisée à la liste `objects` du récepteur. Pour chaque ressource, ajoutez deux entrées : une avec `mode: pull` pour des instantanés complets périodiques, et une avec `mode: watch` pour des mises à jour en temps réel. Définissez `name` sur le nom pluriel de la ressource et `group` sur son groupe d'API.
+
+      ```yaml
+      k8sobjects:
+        interval: 3m
+        objects:
+          - name: rollouts
+            group: argoproj.io
+            mode: watch
+          - name: rollouts
+            group: argoproj.io
+            mode: pull
+          - name: datadoginstrumentations
+            group: datadoghq.com
+            mode: watch
+          - name: datadoginstrumentations
+            group: datadoghq.com
+            mode: pull
+      ```
+
+   1. Mettez à niveau votre release Helm à l'aide du fichier de valeurs mis à jour.
+
+   [1]: /containers/monitoring/kubernetes_explorer/?tab=opentelemetrycollector#enable-kubernetes-explorer
+   [2]: /containers/monitoring/kubernetes_explorer/?tab=opentelemetrykubestack#enable-kubernetes-explorer
+
+   {{% /tab %}}
    {{< /tabs >}}
 
-   Chaque `<CUSTOM_RESOURCE_NAME>` doit utiliser le format `group/version/kind`.
+   Pour le Datadog Agent, chaque `<CUSTOM_RESOURCE_NAME>` doit utiliser le format `group/version/kind`.
 
 1. Dans la fenêtre modale, sous **Select indexed fields for filtering/sorting**, sélectionnez les champs que vous souhaitez indexer à partir de la ressource personnalisée pour le filtrage et le tri. Pour certains CRDs, Datadog fournit une configuration par défaut. Vous pouvez sélectionner des champs supplémentaires si nécessaire.
 

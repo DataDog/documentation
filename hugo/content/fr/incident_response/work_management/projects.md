@@ -7,9 +7,12 @@ further_reading:
 - link: incident_response/work_management/create_work_item
   tag: Documentation
   text: Créer un élément de travail
+- link: https://www.datadoghq.com/blog/forms-case-management-requests/
+  tag: Blog
+  text: Simplifiez les flux de demandes avec Datadog Forms et Case Management
 title: Projets
 ---
-## Vue d'ensemble {#overview}
+## Présentation {#overview}
 
 Un projet est un objet conteneur qui contient un ensemble d'éléments de travail. Organisez votre travail autour des groupes qui ont du sens pour votre organisation, qu'il s'agisse d'équipes, de services ou d'initiatives. Les éléments de travail de chaque projet sont isolés les uns des autres, ce qui vous aide à vous concentrer sur ce qui est pertinent.
 
@@ -30,6 +33,6 @@ La suppression d'un projet supprime également tous les éléments de travail qu
 
 La suppression d'un projet désactive automatiquement tous les modèles de corrélation d'événements liés au projet. D'autres automatisations, telles que la création d'éléments de travail via les Workflows Datadog ou les mentions de monitor `@case`, sont également interrompues lorsque vous supprimez le projet lié.
 
-## Lectures complémentaires {#further-reading}
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}

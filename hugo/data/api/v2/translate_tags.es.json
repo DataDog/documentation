@@ -1,4 +1,12 @@
 {
+  "ai-gateway": {
+    "name": "AI Gateway",
+    "description": "AI Gateway enruta las solicitudes de LLM de sus aplicaciones a los proveedores de modelos que usted conecta y\naplica las reglas de enrutamiento, acceso, gasto, límite de tasa y captura de datos de su organización.\n\nEstos puntos de conexión le permiten configurar:\n\n- Proveedores: los proveedores de modelos que su organización conecta y los modelos y precios que cada uno ofrece.\n- Reglas de enrutamiento: las rutas con nombre que llaman sus aplicaciones y los modelos que atienden cada una.\n- Acceso: políticas de enrutamiento entrante y grupos de modelos que deciden quién puede usar qué modelos.\n- Presupuestos y límites de frecuencia: topes de gasto y límites de solicitudes y su uso actual.\n- Captura de datos y gobernanza: qué datos de las solicitudes se registran y los controles para toda la organización."
+  },
+  "ai-guard": {
+    "name": "AI Guard",
+    "description": "Evalúe las interacciones de LLM en busca de amenazas de seguridad como inyección de prompts e intentos de jailbreak."
+  },
   "api-management": {
     "name": "Gestión de API",
     "description": "Configure sus puntos de conexión de API a través de la Datadog API."
@@ -25,11 +33,15 @@
   },
   "action-connection": {
     "name": "Conexión de acción",
-    "description": "Las conexiones de acción amplían sus integraciones instaladas y le permiten tomar medidas en sus sistemas de terceros\n(por ejemplo, AWS, GitLab y Statuspage) con los productos Workflow Automation y App Builder de Datadog.\n\nDatadog Integrations proporcionan autenticación automáticamente para Slack, Microsoft Teams, PagerDuty, Opsgenie,\nJIRA, GitHub y Statuspage. No necesita conexiones adicionales para acceder a estas herramientas dentro de\nWorkflow Automation y App Builder.\n\nOfrecemos control de acceso granular para editar y resolver conexiones."
+    "description": "Las conexiones de acción amplían sus integraciones instaladas y le permiten tomar medidas en sus sistemas de terceros\n(por ejemplo, AWS, GitLab y Statuspage) con los productos Workflow Automation y App Builder de Datadog.\n\nDatadog Integrations proporcionan autenticación automáticamente para Slack, Microsoft Teams, PagerDuty, Opsgenie,\nJIRA, GitHub y Statuspage. No necesita conexiones adicionales para acceder a estas herramientas dentro de\nWorkflow Automation y App Builder.\n\nPara autenticarse con su propia GitHub App o token de acceso personal, cree una conexión de GitHub.\n\nOfrecemos control de acceso granular para editar y resolver conexiones."
   },
   "actions-datastores": {
     "name": "Actions Datastores",
     "description": "Aproveche la API de Actions Datastore para crear, modificar y eliminar\nelementos en almacenes de datos propiedad de su organización."
+  },
+  "agent-health": {
+    "name": "Estado del Agent",
+    "description": "Enumere los problemas abiertos de Estado del Agent en toda su organización y obtenga un problema con la solución disponible. Los Agents de nodo, los Cluster Agents y los colectores de OpenTelemetry informan los problemas. El significado de `resource_id` depende de `resource_kind`: nombre de servidor para `host`, UID de DaemonSet para `deployment` (Agent de nodo), UUID de clúster para `cluster`, nombre de servidor del servidor que ejecuta el Cluster Agent para `cluster_agent`, o ID de colector de OpenTelemetry para `otel`."
   },
   "agent-observability": {
     "name": "Agent Observability",
@@ -43,6 +55,10 @@
     "name": "Anotaciones",
     "description": "Agregue anotaciones a los dashboards y notebooks para marcar eventos como implementaciones, incidentes u otros momentos importantes en el tiempo."
   },
+  "anthropic-usage-and-costs-integration": {
+    "name": "Integración de uso y costos de Anthropic",
+    "description": "Administre sus cuentas y recursos de cuenta de la integración de uso y costos de Anthropic de Datadog\ndirectamente a través de la Datadog API. Consulte la\n[Página de integración de uso y costos de Anthropic](https://docs.datadoghq.com/integrations/anthropic-usage-and-costs/) para\nmás información."
+  },
   "app-builder": {
     "name": "App Builder",
     "description": "Datadog App Builder proporciona una solución de código bajo para desarrollar e integrar rápidamente aplicaciones seguras y personalizadas en su stack de seguimiento, creadas para acelerar la remediación a escala. Estos puntos de conexión de API le permiten crear, leer, actualizar, eliminar y publicar aplicaciones."
@@ -53,19 +69,31 @@
   },
   "audit": {
     "name": "Auditoría",
-    "description": "Busque sus eventos de registros de auditoría a través de HTTP."
+    "description": "Busque sus eventos de Audit Logs a través de HTTP."
   },
   "authn-mappings": {
     "name": "Asignaciones de AuthN",
     "description": "[La API de asignaciones de AuthN](https://docs.datadoghq.com/account_management/authn_mapping/?tab=example)\nse utiliza para asignar automáticamente grupos de usuarios a roles en Datadog mediante atributos\nenviados desde proveedores de identidad. Utilice estos puntos de conexión para administrar sus AuthN Mappings."
   },
+  "azure-openai-integration": {
+    "name": "Integración de Azure OpenAI",
+    "description": "Administre sus cuentas y recursos de cuenta de la integración de Azure OpenAI de Datadog\ndirectamente a través de la Datadog API. Consulte la\n[Página de integración de Azure OpenAI](https://docs.datadoghq.com/integrations/azure-openai/) para\nmás información."
+  },
   "bits-ai": {
     "name": "Bits AI",
     "description": "Utilice los puntos de conexión de Bits AI para recuperar investigaciones impulsadas por IA."
   },
+  "bits-security-analyst": {
+    "name": "Bits Security Analyst",
+    "description": "Utilice los puntos de conexión de Bits Security Analyst para iniciar investigaciones de sus señales de Cloud SIEM, encontrar sus\ninvestigaciones, leer el veredicto y los hallazgos de una investigación, y contar investigaciones. Administre el\ncontexto de la organización que Bits Security Analyst lee en cada investigación."
+  },
   "ci-visibility-github-accounts": {
     "name": "Cuentas de GitHub de CI Visibility",
     "description": "Administre el estado de suscripción de CI Visibility para sus cuentas y repositorios de GitHub. Consulte la\n[página de configuración de GitHub Actions para CI Visibility](https://docs.datadoghq.com/continuous_integration/pipelines/github/)\npara obtener más información."
+  },
+  "ci-visibility-logs": {
+    "name": "Registros de CI Visibility",
+    "description": "Envíe registros de trabajos de CI a través de HTTP para CI Visibility."
   },
   "ci-visibility-pipelines": {
     "name": "Pipelines de CI Visibility",
@@ -93,31 +121,39 @@
   },
   "csm-threats": {
     "name": "CSM Threats",
-    "description": "Workload Protection monitorea la actividad de archivos, red y procesos en todo su entorno para detectar amenazas en tiempo real a su infraestructura. Consulte [Workload Protection](https://docs.datadoghq.com/security/workload_protection/) para obtener más información sobre cómo configurar Workload Protection.\n\n**Nota**: Estos puntos de conexión se dividen según si está utilizando el sitio US1-FED o no. Consulte el recurso específico para el sitio que está utilizando."
+    "description": "Workload Protection monitorea la actividad de archivos, red y procesos en todo su entorno para detectar amenazas en tiempo real a su infraestructura. Consulte [Workload Protection](https://docs.datadoghq.com/security/workload_protection/) para obtener más información sobre cómo configurar Workload Protection.\n\n**Nota**: Los puntos de conexión `/api/v2/security_monitoring/cloud_workload_security` están obsoletos. Utilice los puntos de conexión `/api/v2/remote_config/products/cws` en todos los sitios, incluido US1-FED."
   },
   "case-management": {
-    "name": "Case Management",
-    "description": "**Nota**: Work Management es el nombre en la interfaz de usuario para Case Management. Estos puntos de conexión de API y permisos utilizan la terminología `incidencia`.\n\nVisualice y gestione elementos de trabajo y proyectos dentro de Work Management. Para obtener más información, consulte [Work Management](https://docs.datadoghq.com/incident_response/work_management/)."
+    "name": "Work Management",
+    "description": "Visualice y gestione elementos de trabajo y proyectos dentro de Work Management. Las rutas de API, los tipos de recursos y los permisos conservan la terminología `case`. Para obtener más información, consulte [Work Management](https://docs.datadoghq.com/incident_response/work_management/)."
   },
   "case-management-attribute": {
-    "name": "Case Management Attribute",
-    "description": "Visualice y configure atributos personalizados dentro de Case Management. Consulte la [página de Case Management](https://docs.datadoghq.com/service_management/case_management/) para obtener más información."
+    "name": "Atributo de Work Management",
+    "description": "Visualice y configure atributos personalizados dentro de Work Management. Consulte la [página de Work Management](https://docs.datadoghq.com/incident_response/work_management/) para obtener más información."
   },
   "case-management-type": {
-    "name": "Case Management Type",
-    "description": "Visualice y configure los tipos de incidencia dentro de Case Management. Consulte la [página de Case Management](https://docs.datadoghq.com/service_management/case_management/) para obtener más información."
+    "name": "Work Management Type",
+    "description": "Visualice y configure tipos de elementos de trabajo dentro de Work Management. Consulte la [página de Work Management](https://docs.datadoghq.com/incident_response/work_management/) para obtener más información."
   },
-  "change-management": {
-    "name": "Change Management",
-    "description": "Visualice y gestione solicitudes de cambio dentro de Change Management. Consulte la [página de Case Management](https://docs.datadoghq.com/service_management/case_management/) para obtener más información."
+  "chatgpt-enterprise-integration": {
+    "name": "Integración de ChatGPT Enterprise",
+    "description": "Administre sus cuentas de integración de Datadog ChatGPT Enterprise y los recursos de la cuenta\ndirectamente a través de la Datadog API. Consulte la\n[Página de integración de ChatGPT Enterprise](https://docs.datadoghq.com/integrations/chatgpt-enterprise/) para\nmás información."
+  },
+  "claude-compliance-integration": {
+    "name": "Integración de Claude Compliance",
+    "description": "Administre sus cuentas de integración de Datadog Claude Compliance y los recursos de la cuenta\ndirectamente a través de la Datadog API. Consulte la\n[página de integración de Claude Compliance](https://docs.datadoghq.com/integrations/anthropic-compliance-logs/) para\nmás información."
   },
   "cloud-authentication": {
     "name": "Cloud Authentication",
-    "description": "Configure AWS cloud authentication mappings para la autenticación de persona y de intake a través de la Datadog API."
+    "description": "Configure la autenticación en la nube de AWS, GitHub, HCP Terraform y OIDC personalizado para la autenticación de persona e ingesta a través de la Datadog API."
   },
   "cloud-cost-management": {
     "name": "Cloud Cost Management",
     "description": "La API de Cloud Cost Management le permite configurar, editar y eliminar cuentas de Cloud Cost Management para AWS, Azure y Google Cloud. Puede consultar sus datos de costos utilizando el [punto de conexión de métricas](https://docs.datadoghq.com/api/latest/metrics/#query-timeseries-data-across-multiple-products) y la fuente de datos `cloud_cost`. Para obtener más información, consulte la [documentación de Cloud Cost Management](https://docs.datadoghq.com/cloud_cost_management/)."
+  },
+  "cloud-integrations": {
+    "name": "Integrations de nube",
+    "description": "Administre sus cuentas de integración de nube de Datadog y sus esquemas de configuración.\nLea sobre las integraciones de nube en\nhttps://docs.datadoghq.com/integrations/."
   },
   "cloud-network-monitoring": {
     "name": "Cloud Network Monitoring",
@@ -130,6 +166,10 @@
   "code-coverage": {
     "name": "Code Coverage",
     "description": "Recupere y analice datos de cobertura de código de Code Coverage. Consulte la [página de Code Coverage](https://docs.datadoghq.com/code_coverage/) para obtener más información."
+  },
+  "code-security": {
+    "name": "Code Security",
+    "description": "Administre la configuración de Code Security, como las reglas personalizadas de IaC (Infrastructure as Code) escritas en Rego.\nConsulte [Code Security](https://docs.datadoghq.com/security/code_security/) para obtener más información."
   },
   "compliance": {
     "name": "Compliance",
@@ -145,7 +185,11 @@
   },
   "containers": {
     "name": "Containers",
-    "description": "La API de Containers le permite consultar datos de contenedores para su organización. Consulte la [página de Container Monitoring](https://docs.datadoghq.com/containers/) para obtener más información."
+    "description": "La API de Containers le permite consultar datos de contenedores para su organización.\nConsulte la [página de Container Monitoring](https://docs.datadoghq.com/containers/) para obtener más información."
+  },
+  "coreweave-integration": {
+    "name": "Integración de CoreWeave",
+    "description": "Administre sus cuentas de integración de CoreWeave de Datadog y los recursos de la cuenta\ndirectamente a través de la Datadog API. Consulte la\n[página de integración de CoreWeave](https://docs.datadoghq.com/integrations/coreweave/) para\nmás información."
   },
   "customer-org": {
     "name": "Organización del cliente",
@@ -158,10 +202,6 @@
   "dem": {
     "name": "DEM",
     "description": "Administre los recorridos de Digital Experience Monitoring."
-  },
-  "dora-metrics": {
-    "name": "DORA Metrics",
-    "description": "Busque, envíe o elimine eventos para DORA Metrics a fin de medir y mejorar el rendimiento de su entrega de software. Consulte la [página de DORA Metrics](https://docs.datadoghq.com/dora_metrics/) para obtener más información.\n\n**Nota**: DORA Metrics no están disponibles en el sitio US1-FED."
   },
   "dashboard-lists": {
     "name": "Listas de dashboards",
@@ -187,9 +227,17 @@
     "name": "Data Observability",
     "description": "Administre y ejecute monitores de observabilidad de datos."
   },
+  "databricks-integration": {
+    "name": "Integración de Databricks",
+    "description": "Administre sus cuentas de integración de Databricks de Datadog y los recursos de la cuenta directamente\na través de la Datadog API. Consulte la\n[página de integración de Databricks](https://docs.datadoghq.com/integrations/databricks/) para\nmás información."
+  },
   "datasets": {
     "name": "Conjuntos de datos",
     "description": "Los controles de acceso a datos en Datadog son una función que permite a los administradores y gestores de acceso regular\nel acceso a datos confidenciales. Al definir conjuntos de datos restringidos, puede asegurarse de que solo equipos o roles específicos puedan\nvisualizar ciertos tipos de telemetría (por ejemplo, registros, trazas, métricas y datos de RUM)."
+  },
+  "delivery-performance": {
+    "name": "Rendimiento de entrega",
+    "description": "Busque, envíe o elimine eventos para Delivery Performance (anteriormente DORA Metrics) a fin de medir y mejorar el rendimiento de su entrega de software. Consulte la [página de Delivery Performance](https://docs.datadoghq.com/delivery_performance/) para obtener más información.\n\n**Nota**: Delivery Performance no está disponible en el sitio US1-FED."
   },
   "deployment-gates": {
     "name": "Puertas de despliegue",
@@ -201,11 +249,15 @@
   },
   "downtimes": {
     "name": "Tiempos de inactividad",
-    "description": "**Nota**: Downtime V2 se encuentra actualmente en versión beta privada. Para solicitar acceso, comuníquese con el [soporte de Datadog](https://docs.datadoghq.com/help/).\n\n[Downtiming](https://docs.datadoghq.com/monitors/notify/downtimes) le brinda\nun mayor control sobre las notificaciones de los monitores al permitirle excluir globalmente\ncontextos de las alertas. La configuración de tiempo de inactividad, que se puede programar con horas de inicio y\nfinalización, evita todas las alertas relacionadas con etiquetas de Datadog especificadas."
+    "description": "[Downtiming](https://docs.datadoghq.com/monitors/notify/downtimes) le brinda\nun mayor control sobre las notificaciones de los monitores al permitirle excluir globalmente\ncontextos de las alertas. La configuración de tiempo de inactividad, que se puede programar con horas de inicio y\nfinalización, evita todas las alertas relacionadas con etiquetas de Datadog especificadas."
   },
-  "elastic-cloud-integration-accounts": {
-    "name": "Cuentas de integración de Elastic Cloud",
-    "description": "Administre sus cuentas de integración de Datadog Elastic Cloud directamente a través de la Datadog API.\nCree, actualice y elimine cuentas, configure la autenticación y los ajustes, y\nhabilite o deshabilite flujos de datos como métricas de clúster, estadísticas de índice, estadísticas de fragmentos,\ntareas pendientes y estadísticas de gestión del ciclo de vida de instantáneas. Consulte la\n[Página de integración de Elastic Cloud](https://docs.datadoghq.com/integrations/elastic-cloud/) para\nmás información."
+  "elastic-cloud-integration": {
+    "name": "Integración de Elastic Cloud",
+    "description": "Administre sus cuentas de integración de Elastic Cloud de Datadog y los recursos de la cuenta\ndirectamente a través de la Datadog API. Consulte la\n[Página de integración de Elastic Cloud](https://docs.datadoghq.com/integrations/elastic-cloud/) para\nmás información."
+  },
+  "end-user-device-monitoring": {
+    "name": "End User Device Monitoring",
+    "description": "Inspeccione los dispositivos reportados por el Datadog Agent en laptops y computadoras de escritorio de usuarios finales,\ny dispositivos móviles, incluyendo sus atributos de salud, hardware y conectividad."
   },
   "entity-integration-configs": {
     "name": "Entity Integration Configs",
@@ -219,13 +271,21 @@
     "name": "Error Tracking",
     "description": "Visualice y administre problemas dentro de Error Tracking. Consulte la [página de Error Tracking](https://docs.datadoghq.com/error_tracking/) para obtener más información."
   },
+  "event-pipelines": {
+    "name": "Pipelines de eventos",
+    "description": "Las canalizaciones de eventos analizan, enriquecen y normalizan los eventos después de la ingesta y antes de que se almacenen.\nCada canalización aplica una lista ordenada de procesadores a los eventos que coinciden con su filtro, y\nlas canalizaciones se ejecutan en el orden de canalización de la organización.\n\nLos procesadores se administran en línea como parte de su canalización: créelos, actualícelos, elimínelos o reordénelos\nactualizando la canalización."
+  },
   "events": {
     "name": "Eventos",
     "description": "La Event Management API le permite publicar eventos mediante programación en el Events Explorer y obtener eventos del Events Explorer. Consulte la [página de Event Management](https://docs.datadoghq.com/service_management/events/) para obtener más información.\n\n**Actualización a `aggregation_key` de eventos de monitor de Datadog a partir del 1 de marzo de 2025:** La `aggregation_key` de eventos de monitor de Datadog es única para cada ID de monitor. A partir del 1 de marzo, esta clave también incluirá el grupo de monitor, lo que la hará única por *ID de monitor y grupo de monitor*. Si utiliza `aggregation_key` de eventos de monitor en consultas de dashboard o en la API de eventos, debe migrar para usar `@monitor.id`. Comuníquese con [soporte](https://www.datadoghq.com/support/) si tiene alguna pregunta."
   },
   "execution-policy": {
     "name": "Política de ejecución",
-    "description": "Las políticas de ejecución controlan qué acciones tiene permitido ejecutar Datadog Action Platform\ncontra su infraestructura, y dónde. Cada política empareja un efecto (permitir o denegar)\ncon un patrón de acciones, y puede delimitar esa decisión al contexto de Kubernetes\nespacios de nombres, scripts o rutas de shell remotas."
+    "description": "Las políticas de ejecución controlan qué acciones tiene permitido ejecutar Datadog Action Platform\ny dónde. Cada política empareja un efecto (permitir o denegar) con un patrón de acciones,\ny puede limitar esa decisión a recursos específicos."
+  },
+  "experiments": {
+    "name": "Experimentos",
+    "description": "Cree y administre experimentos, métricas, tipos de sujetos, modelos SQL y protocolos."
   },
   "fastly-integration": {
     "name": "Integración de Fastly",
@@ -233,11 +293,11 @@
   },
   "feature-flags": {
     "name": "Feature Flags",
-    "description": "Administre feature flags y entornos."
+    "description": "Administre marcadores, entornos y sugerencias de aprobación."
   },
   "fleet-automation": {
     "name": "Fleet Automation",
-    "description": "Administre implementaciones automatizadas en toda su flota de hosts.\n\nFleet Automation ofrece dos tipos de implementaciones:\n\nImplementaciones de configuración (`/configure`):\n- Aplicar cambios en archivos de configuración a los hosts de destino\n- Admitir operaciones de fusión de parches para actualizar campos de configuración específicos\n- Admitir operaciones de eliminación para eliminar archivos de configuración\n- Útil para actualizar la configuración del Datadog Agent, configuraciones de integración y más\n\nImplementaciones de actualización de paquetes (`/upgrade`):\n- Actualizar el Datadog Agent a versiones específicas"
+    "description": "Administre implementaciones automatizadas en toda su flota de servidores.\n\nFleet Automation ofrece dos tipos de implementaciones:\n\nImplementaciones de configuración (`/configure`):\n- Aplicar cambios en archivos de configuración a los servidores de destino\n- Admitir operaciones de fusión de parches para actualizar campos de configuración específicos\n- Admitir operaciones de eliminación para eliminar archivos de configuración\n- Útil para actualizar la configuración del Datadog Agent, configuraciones de integración y más\n\nImplementaciones de actualización de paquetes (`/upgrade`):\n- Actualizar el Datadog Agent a versiones específicas"
   },
   "forms": {
     "name": "Forms",
@@ -246,6 +306,14 @@
   "gcp-integration": {
     "name": "Integración con GCP",
     "description": "Configure su integración de Datadog-Google Cloud Platform (GCP) directamente\na través de la Datadog API. Lea más sobre la [integración de Datadog-Google Cloud Platform](https://docs.datadoghq.com/integrations/google_cloud_platform)."
+  },
+  "gpu-benchmarks": {
+    "name": "GPU Benchmarks",
+    "description": "GPU Benchmarks envía carga a un punto de conexión de inferencia compatible con OpenAI y mide qué tan rápido atiende a sus usuarios: tiempo hasta el primer token, tiempo por token de salida, rendimiento y errores, con la carga que usted establezca. Datadog compara cada ejecución con ejecuciones anteriores y, cuando GPU Monitoring las identifica, registra las GPU y el servidor de inferencia detrás del punto de conexión. Las pruebas de rendimiento también pueden ejecutarse en su propio clúster de Kubernetes a través del Private Action Runner de su Cluster Agent, y pueden reproducir conjuntos de datos de su propio tráfico."
+  },
+  "github-costs-integration": {
+    "name": "Integración de costos de GitHub",
+    "description": "Administre sus cuentas de integración de costos de GitHub de Datadog y los recursos de la cuenta\ndirectamente a través de la Datadog API. Consulte la\n[Página de integración de costos de GitHub](https://docs.datadoghq.com/integrations/github-costs/) para\nmás información."
   },
   "google-chat-integration": {
     "name": "Integración de Google Chat",
@@ -287,6 +355,10 @@
     "name": "Registros",
     "description": "Busque sus registros y envíelos a su plataforma Datadog a través de HTTP. Consulte la [Log Management page](https://docs.datadoghq.com/logs/) para obtener más información."
   },
+  "logs-archive-searches": {
+    "name": "Búsquedas de registros en Archive Search",
+    "description": "Archive Search consulta registros directamente en archivos de almacenamiento a largo plazo sin necesidad de una\nrehidratación previa y solo cobra por los datos escaneados.\n\nUna búsqueda se ejecuta en uno de dos modos. De forma predeterminada, escanea el archivo y conserva hasta\n100 000 registros coincidentes durante 24 horas en una página de resultados dedicada. Incluya un objeto `rehydration`\npara ejecutar en su lugar Search & Rehydration, que conserva las coincidencias durante un período de retención\npersonalizado más largo y las hace disponibles más allá de Log Explorer, como en Dashboards y Notebooks.\n\nUna búsqueda requiere el permiso `logs_write_historical_view` o `logs_write_archive_search`\npermiso. La rehidratación requiere `logs_write_historical_view`.\n\nLa API pública no proporciona una estimación del tamaño del escaneo antes de crear una Archive Search.\nUna vez completada la búsqueda, utilice [Obtener una Archive Search][1]\ncomo punto de conexión para recuperar los totales finales de `bytes_scanned` y `events_scanned`, que indican los datos realmente escaneados.\n\n[1]: https://docs.datadoghq.com/api/latest/logs-archive-searches/get-an-archive-search/"
+  },
   "logs-archives": {
     "name": "Archivos de registros",
     "description": "Los archivos reenvían todos los registros ingeridos a un sistema de almacenamiento en la nube.\n\nConsulte la [Archives Page](https://app.datadoghq.com/logs/pipelines/archives)\npara obtener una lista de los archivos configurados actualmente en Datadog."
@@ -307,6 +379,10 @@
     "name": "Métricas",
     "description": "El punto de conexión de métricas le permite:\n\n- Publicar datos de métricas para que puedan graficarse en los dashboards de Datadog\n- Consultar métricas de cualquier período de tiempo (series temporales y escalares)\n- Modificar configuraciones de etiquetas para métricas\n- Visualizar etiquetas y volúmenes para métricas\n\n**Nota**: Un gráfico solo puede contener un número determinado de puntos\ny a medida que aumenta el período de tiempo durante el cual se visualiza una métrica,\nla agregación entre puntos ocurre para mantenerse por debajo de ese número establecido.\n\nLos métodos de API Post, Patch y Delete `manage_tags` solo pueden ser ejecutados por\nun usuario que tenga el permiso `Manage Tags for Metrics`.\n\nConsulte la [Página de métricas](https://docs.datadoghq.com/metrics/) para obtener más información."
   },
+  "metrics-filtering": {
+    "name": "Filtrado de métricas",
+    "description": "Administre las reglas de filtrado de métricas del Agent y del servidor, las cuales descartan las métricas no deseadas en el Datadog Agent\no durante la ingesta del lado del servidor, e inspeccione sus entradas de métricas filtradas."
+  },
   "microsoft-teams-integration": {
     "name": "Integración con Microsoft Teams",
     "description": "Configure su [Datadog Microsoft Teams integration](https://docs.datadoghq.com/integrations/microsoft_teams/)\ndirectamente a través de la Datadog API. Nota: Estos puntos de conexión no admiten identificadores de conectores heredados."
@@ -319,13 +395,21 @@
     "name": "Monitores",
     "description": "[Monitores](https://docs.datadoghq.com/monitors) le permiten observar una métrica o verificación que le interese y\nnotifica a su equipo cuando se ha excedido un umbral definido.\n\nPara obtener más información, consulte [Creating Monitors](https://docs.datadoghq.com/monitors/create/types/) y\n[Políticas de etiquetas](https://docs.datadoghq.com/monitors/settings/)."
   },
+  "nebius-cloud-integration": {
+    "name": "Integración de Nebius Cloud",
+    "description": "Administre sus cuentas de integración de Datadog Nebius Cloud y los recursos de la cuenta\ndirectamente a través de la Datadog API. Consulte la\n[Página de integración de Nebius Cloud](https://docs.datadoghq.com/integrations/nebius_cloud/) para\nmás información."
+  },
   "network-device-monitoring": {
     "name": "Network Device Monitoring",
     "description": "La API de Network Device Monitoring le permite obtener dispositivos e interfaces y sus atributos. Consulte la [Network Device Monitoring page](https://docs.datadoghq.com/network_monitoring/) para obtener más información."
   },
-  "network-health-insights": {
-    "name": "Network Health Insights",
-    "description": "Analice el estado de la red mostrando información útil para los servicios que experimentan problemas de conectividad.\nLa información se deriva de los datos de fallas de DNS (tiempos de espera, NXDOMAIN, SERVFAIL, fallas generales),\nEstado del certificado TLS (caducado, por caducar) y denegaciones de grupos de seguridad."
+  "notebooks": {
+    "name": "Notebooks",
+    "description": "Cree, lea y edite notebooks de Datadog usando Notebooks Flavored Markdown, que se basa en GitHub\nFlavored Markdown con codificaciones para el contenido del notebook. El Markdown de documento completo incluye el título como\nun H1 al inicio; el atributo JSON attributes.title representa el mismo título almacenado.\n\nTrabaje con un notebook completo o con secciones, tareas y widgets individuales. Aplique operaciones de contenido\nde alcance específico y actualice el estado de las tareas y las definiciones de los widgets por ID.\nConsulte la [guía de la API de Notebooks](https://docs.datadoghq.com/notebooks/guide/notebooks_api/) y\nla [referencia de Markdown](https://docs.datadoghq.com/notebooks/notebooks_flavored_markdown/) para ver ejemplos."
+  },
+  "notebooks-folders": {
+    "name": "Carpetas de Notebooks",
+    "description": "Cree y administre carpetas de notebooks y organice notebooks y carpetas anidadas."
   },
   "oauth2-client-public": {
     "name": "Cliente público OAuth2",
@@ -349,11 +433,35 @@
   },
   "on-call-paging": {
     "name": "On-Call Paging",
-    "description": "Active y gestione [Datadog On-Call](https://docs.datadoghq.com/service_management/on-call/)\nenvía páginas directamente a través de la Datadog API."
+    "description": "Active y gestione [Datadog On-Call](https://docs.datadoghq.com/service_management/on-call/)\nenvía páginas directamente a través de la Datadog API.\n\n**Nota**: Los puntos de conexión de On-Call Paging usan un servidor de On-Call dedicado para cada sitio de Datadog, no el subdominio personalizado de su organización ni el dominio `api.` Envíe todas las solicitudes de On-Call Paging, incluidas las solicitudes para crear una página, al servidor de On-Call de su sitio, como `navy.oncall.datadoghq.com` para US1. Las URL de los puntos de conexión en esta página muestran el servidor para el sitio que seleccione.\n\nEl servidor solo determina qué sitio de Datadog recibe la solicitud. Su token de acceso determina a qué organización se aplica la solicitud."
+  },
+  "openai-audit-logs-integration": {
+    "name": "Integración de Audit Logs de OpenAI",
+    "description": "Administre sus cuentas y recursos de cuenta de la integración de Audit Logs de OpenAI con Datadog\ndirectamente a través de la Datadog API. Consulte la\n[Página de integración de Audit Logs de OpenAI](https://docs.datadoghq.com/integrations/openai-audit-logs/) para\nmás información."
+  },
+  "openai-codex-integration": {
+    "name": "Integración de OpenAI Codex",
+    "description": "Administre sus cuentas y recursos de cuenta de la integración de OpenAI Codex de Datadog\ndirectamente a través de la Datadog API. Consulte la\n[Página de integración de OpenAI Codex](https://docs.datadoghq.com/integrations/openai-codex/) para\nmás información."
+  },
+  "openai-compliance-integration": {
+    "name": "Integración de OpenAI Compliance",
+    "description": "Administre sus cuentas y recursos de cuenta de la integración de OpenAI Compliance de Datadog\ndirectamente a través de la Datadog API. Consulte la\n[Página de integración de OpenAI Compliance](https://docs.datadoghq.com/integrations/openai-compliance/) para\nmás información."
+  },
+  "openai-model-inference-integration": {
+    "name": "Integración de OpenAI Model Inference",
+    "description": "Administre sus cuentas y recursos de cuenta de la integración de OpenAI Model Inference de Datadog\ndirectamente a través de la Datadog API. Consulte la\n[Página de integración de OpenAI](https://docs.datadoghq.com/integrations/openai/) para\nmás información."
+  },
+  "openai-usage-and-costs-integration": {
+    "name": "Integración de OpenAI Usage And Costs",
+    "description": "Administre sus cuentas y recursos de cuenta de la integración de OpenAI Usage and Costs de Datadog\ndirectamente a través de la Datadog API. Consulte la\n[Página de integración de OpenAI](https://docs.datadoghq.com/integrations/openai/) para\nmás información."
   },
   "opsgenie-integration": {
     "name": "[Opsgenie Integration][42]",
     "description": "Configure su [integración de Datadog con Opsgenie](https://docs.datadoghq.com/integrations/opsgenie/)\ndirectamente a través de la Datadog API."
+  },
+  "orchestration": {
+    "name": "Orchestration",
+    "description": "Lea las recomendaciones periódicas de tipo de instancia para clústeres de Kubernetes."
   },
   "org-authorized-clients": {
     "name": "Clientes autorizados de la organización",
@@ -381,7 +489,7 @@
   },
   "product-analytics": {
     "name": "Product Analytics",
-    "description": "Envíe eventos del lado del servidor a Product Analytics. La ingesta de eventos del lado del servidor le permite recopilar eventos personalizados\ndesde cualquier fuente del lado del servidor, y conserva los eventos durante 15 meses. Los eventos del lado del servidor son útiles para comprender\nlas causas de una caída en el embudo que son externas al lado del cliente (por ejemplo, un error en el procesamiento de pagos).\n\n**Nota**: El envío de eventos del lado del servidor afecta la facturación. Revise la [página de precios](https://www.datadoghq.com/pricing/?product=product-analytics#products)\ny comuníquese con su Gerente de Éxito del Cliente para obtener más información."
+    "description": "Envíe eventos del lado del servidor a Product Analytics. La ingesta de eventos del lado del servidor le permite recopilar eventos personalizados\ndesde cualquier fuente del lado del servidor, y conserva los eventos durante 15 meses. Los eventos del lado del servidor son útiles para comprender\nlas causas de una caída en el embudo que son externas al lado del cliente (por ejemplo, un error en el procesamiento de pagos)."
   },
   "product-catalog": {
     "name": "Catálogo de productos",
@@ -389,7 +497,11 @@
   },
   "rum": {
     "name": "RUM",
-    "description": "Administre sus aplicaciones de Real User Monitoring (RUM) y busque o agregue sus eventos RUM a través de HTTP. Consulte la [página de RUM & Session Replay](https://docs.datadoghq.com/real_user_monitoring/) para obtener más información"
+    "description": "Administre sus aplicaciones de Real User Monitoring (RUM) y busque o agregue sus eventos RUM a través de HTTP. Consulte la [página de RUM & Session Replay](https://docs.datadoghq.com/real_user_monitoring/) para obtener más información."
+  },
+  "rum-audience-management": {
+    "name": "RUM Audience Management",
+    "description": "Etiqueta generada automáticamente de RUM Audience Management"
   },
   "rum-config": {
     "name": "Configuración de RUM",
@@ -397,19 +509,55 @@
   },
   "rum-insights": {
     "name": "Información de RUM",
-    "description": "Obtenga información sobre el rendimiento de sus aplicaciones de Real User Monitoring (RUM) a través de HTTP. Consulte la [página de RUM & Session Replay](https://docs.datadoghq.com/real_user_monitoring/) para obtener más información"
+    "description": "Obtenga información sobre el rendimiento de sus aplicaciones de Real User Monitoring (RUM) a través de HTTP. Consulte la [página de RUM &\nSession Replay](https://docs.datadoghq.com/real_user_monitoring/) para obtener más información."
+  },
+  "rum-managed-archives": {
+    "name": "RUM Managed Archives",
+    "description": "Configure Managed Archives para las aplicaciones de RUM. Su organización debe tener habilitado Managed Archives.\n\nRequiere `rum_rehydration_filter_read` para listar u obtener configuraciones, o `rum_rehydration_filter_write` para crearlas, actualizarlas o eliminarlas."
+  },
+  "rum-metrics": {
+    "name": "RUM Metrics",
+    "description": "Administre la configuración de [métricas basadas en RUM](https://app.datadoghq.com/rum/generate-metrics) para su organización."
   },
   "rum-operations": {
     "name": "Operaciones de RUM",
-    "description": "Administre las [Operaciones de RUM](https://docs.datadoghq.com/real_user_monitoring/), las transacciones comerciales\ndetectadas a partir de eventos RUM a través de un recorrido configurable y sus vínculos sólidos\na las características. Consulte la [página de RUM & Session Replay](https://docs.datadoghq.com/real_user_monitoring/)\npara obtener más información."
+    "description": "Administre las [RUM Operations](https://docs.datadoghq.com/real_user_monitoring/operations_monitoring/), las transacciones\ncomerciales detectadas a partir de eventos RUM a través de un recorrido configurable y sus vínculos\na los recorridos. Consulte la [página de RUM & Session Replay](https://docs.datadoghq.com/real_user_monitoring/)\npara obtener más información."
+  },
+  "rum-recovery": {
+    "name": "RUM Recovery",
+    "description": "Busque sesiones de RUM archivadas y recupere sesiones individuales o lotes basados en consultas. Su organización debe tener habilitado Managed Archives. La creación, el conteo, la enumeración y la cancelación de lotes también requieren la habilitación de la recuperación por lotes.\n\nRequiere `rum_rehydration_filter_read` para buscar y consultar los detalles de las solicitudes, o `rum_rehydration_index` para crear, estimar sesiones recuperables, enumerar lotes o cancelar solicitudes de recuperación."
   },
   "rum-remote-config": {
-    "name": "Configuración remota de RUM",
+    "name": "Remote Configuration de RUM",
     "description": "Administre [configuraciones del SDK de RUM](https://docs.datadoghq.com/real_user_monitoring/) enviadas a aplicaciones de RUM a través de Remote Configuration."
+  },
+  "rum-replay-heatmaps": {
+    "name": "RUM Replay Heatmaps",
+    "description": "Administre instantáneas de mapas de calor para sesiones de reproducción de RUM. Cree, actualice, elimine y recupere instantáneas para visualizar las interacciones de los usuarios en vistas específicas."
+  },
+  "rum-replay-playlists": {
+    "name": "RUM Replay Playlists",
+    "description": "Cree y administre listas de reproducción de sesiones de RUM Replay Organice, categorice y comparta colecciones de sesiones de RUM Replay para su análisis y colaboración"
+  },
+  "rum-replay-sessions": {
+    "name": "RUM Replay Sessions",
+    "description": "Recupere segmentos para sesiones de RUM Replay\nAcceda a los datos de reproducción de sesiones de RUM Replay almacenados en la plataforma de eventos o en el almacenamiento de blobs"
+  },
+  "rum-replay-viewership": {
+    "name": "RUM Replay Viewership",
+    "description": "Realice un seguimiento y administre la audiencia de las sesiones de RUM Replay Haga un seguimiento de quién ve las sesiones de RUM Replay y mantenga el historial de visualización para fines de auditoría y análisis"
+  },
+  "rum-retention-filters": {
+    "name": "RUM Retention Filters",
+    "description": "Administre los filtros de retención a través de [Administrar aplicaciones](https://app.datadoghq.com/rum/list) de RUM para su organización."
   },
   "rum-retention-quotas": {
     "name": "Cuotas de retención de RUM",
     "description": "Administre las configuraciones de cuotas de retención de RUM para las aplicaciones de RUM de su organización."
+  },
+  "rum-teams-ownership": {
+    "name": "RUM Teams Ownership",
+    "description": "Administre las asignaciones de propiedad de Teams entre las vistas de RUM y los Teams que son propietarios de ellas.\nConsulte <https://docs.datadoghq.com/real_user_monitoring/ownership_of_views/>."
   },
   "reference-tables": {
     "name": "Tablas de referencia",
@@ -431,45 +579,9 @@
     "name": "Roles",
     "description": "La API de roles se utiliza para crear y administrar roles de Datadog, qué\n[permisos globales](https://docs.datadoghq.com/account_management/rbac/)\notorgan y a qué usuarios pertenecen.\n\nLos permisos relacionados con activos específicos de la cuenta se pueden otorgar a roles\nen la aplicación de Datadog sin utilizar esta API. Por ejemplo, otorgar\nacceso de lectura en un índice de registros específico a un rol se puede hacer en Datadog desde la\n[página de Pipelines](https://app.datadoghq.com/logs/pipelines).\n\nLos roles también se pueden administrar de forma masiva a través de la interfaz de usuario de Datadog, la cual proporciona\nla capacidad de asignar un solo permiso a múltiples roles simultáneamente."
   },
-  "rum-audience-management": {
-    "name": "Administración de audiencia de RUM",
-    "description": "Etiqueta generada automáticamente de Administración de audiencia de RUM"
-  },
-  "rum-metrics": {
-    "name": "Métricas de RUM",
-    "description": "Administre la configuración de [métricas basadas en RUM](https://app.datadoghq.com/rum/generate-metrics) para su organización."
-  },
-  "rum-replay-heatmaps": {
-    "name": "Mapas de calor de reproducción de RUM",
-    "description": "Administre instantáneas de mapas de calor para sesiones de reproducción de RUM. Cree, actualice, elimine y recupere instantáneas para visualizar las interacciones de los usuarios en vistas específicas."
-  },
-  "rum-replay-playlists": {
-    "name": "Listas de reproducción de RUM Replay",
-    "description": "Cree y administre listas de reproducción de sesiones de RUM Replay Organice, categorice y comparta colecciones de sesiones de RUM Replay para su análisis y colaboración"
-  },
-  "rum-replay-sessions": {
-    "name": "Sesiones de RUM Replay",
-    "description": "Recupere segmentos para sesiones de RUM Replay Acceda a los datos de reproducción de sesiones de RUM Replay almacenados en la plataforma de eventos o en el almacenamiento de blobs"
-  },
-  "rum-replay-viewership": {
-    "name": "Audiencia de RUM Replay",
-    "description": "Realice un seguimiento y administre la audiencia de las sesiones de RUM Replay Haga un seguimiento de quién ve las sesiones de RUM Replay y mantenga el historial de visualización para fines de auditoría y análisis"
-  },
-  "rum-retention-filters": {
-    "name": "Filtros de retención de RUM",
-    "description": "Administre los filtros de retención a través de [Administrar aplicaciones](https://app.datadoghq.com/rum/list) de RUM para su organización."
-  },
-  "rum-teams-ownership": {
-    "name": "Propiedad de Teams de RUM",
-    "description": "Administre las asignaciones de propiedad de Teams entre las vistas de RUM y los Teams que son propietarios de ellas.\nConsulte <https://docs.datadoghq.com/real_user_monitoring/ownership_of_views/>."
-  },
   "scim": {
     "name": "SCIM",
     "description": "Aprovisione usuarios y Teams de Datadog mediante las API de SCIM.\n\nNota: El aprovisionamiento de SCIM para Teams de Datadog solo está disponible para organizaciones seleccionadas en este momento. Solicite acceso contactando al soporte de Datadog, o consulte la [página de SCIM](https://docs.datadoghq.com/account_management/scim/) para obtener más información."
-  },
-  "salesforce-integration": {
-    "name": "Integración con Salesforce",
-    "description": "Configure su [integración de Datadog con Salesforce](https://docs.datadoghq.com/integrations/salesforce/)\ndirectamente a través de la Datadog API."
   },
   "scorecards": {
     "name": "Scorecards",
@@ -507,13 +619,13 @@
     "name": "Integración de Slack",
     "description": "Configure su [integración de Datadog Slack](https://docs.datadoghq.com/integrations/slack/)\ndirectamente a través de la Datadog API."
   },
+  "snowflake-integration": {
+    "name": "Integración con Snowflake",
+    "description": "Administre sus cuentas de integración de Datadog con Snowflake\ndirectamente a través de la Datadog API. Consulte la\n[Página de integración de Snowflake](https://docs.datadoghq.com/integrations/snowflake_web/) para\nmás información."
+  },
   "software-catalog": {
     "name": "Software Catalog",
     "description": "API para crear, actualizar, recuperar y eliminar entidades del Software Catalog."
-  },
-  "spa": {
-    "name": "SPA",
-    "description": "API de SPA (Spark Pod Autosizing). Proporciona recomendaciones de recursos e información sobre costos para ayudar a optimizar las configuraciones de los trabajos de Spark."
   },
   "spans": {
     "name": "Tramos",
@@ -549,11 +661,15 @@
   },
   "tag-rules": {
     "name": "Reglas de etiqueta",
-    "description": "Las reglas de etiqueta definen las normas que rigen qué valores de etiqueta se aceptan para una clave de etiqueta determinada,\ncon alcance a una fuente de telemetría particular (como registros, tramos o métricas). Las reglas pueden ser\n`blocking` (los datos que no coinciden con la regla se rechazan) o `surfacing` (los datos que coinciden se\nresaltan pero no se bloquean). Cada regla informa una `puntuación` de cumplimiento derivada de cuánto\ntelemetría reciente se adhiere a la regla."
+    "description": "Las reglas de etiqueta definen las normas que rigen qué valores de etiqueta se aceptan para una clave de etiqueta determinada,\ncon alcance a una fuente de telemetría particular (como registros, tramos o métricas). Las reglas pueden ser\n`blocking` (los datos que no coinciden con la regla se rechazan) o `surfacing` (los datos que coinciden se\nresaltan pero no se bloquean). Cada regla informa una `puntuación` de cumplimiento derivada de cuánto\ntelemetría reciente se adhiere a la regla. RUM solo admite reglas de `surfacing`."
   },
   "teams": {
     "name": "Teams",
     "description": "Visualice y gestione Teams dentro de Datadog. Consulte la [página de Teams](https://docs.datadoghq.com/account_management/teams/) para más información."
+  },
+  "temporal-cloud-openmetrics-integration": {
+    "name": "Integración de Temporal Cloud OpenMetrics",
+    "description": "Administre sus cuentas y recursos de cuenta de la integración de Temporal Cloud OpenMetrics de Datadog\ndirectamente a través de la Datadog API. Consulte la\n[Página de integración de Temporal Cloud OpenMetrics](https://docs.datadoghq.com/integrations/temporal-cloud-openmetrics/) para\nmás información."
   },
   "test-optimization": {
     "name": "Test Optimization",
@@ -567,9 +683,9 @@
     "name": "Investigaciones de anomalías en series temporales",
     "description": "Investigue las anomalías en las métricas de series temporales y devuelva hallazgos deterministas."
   },
-  "twilio-integration-accounts": {
-    "name": "Cuentas de integración de Twilio",
-    "description": "Gestione sus cuentas de integración de Twilio en Datadog directamente a través de la Datadog API.\nCree, actualice y elimine cuentas, configure la autenticación y los ajustes, y\nHabilite o deshabilite flujos de datos, como registros de mensajes, registros de eventos, alertas y\nresúmenes de llamadas, y métricas de Cloud Cost Management. Consulte la\n[página de integración de Twilio](https://docs.datadoghq.com/integrations/twilio/) para\nmás información."
+  "twilio-integration": {
+    "name": "Integración con Twilio",
+    "description": "Administre sus cuentas de integración de Datadog con Twilio y los recursos de la cuenta directamente\na través de la Datadog API. Consulte la\n[página de integración de Twilio](https://docs.datadoghq.com/integrations/twilio/) para\nmás información."
   },
   "usage-metering": {
     "name": "Medición de uso",

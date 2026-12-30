@@ -262,7 +262,7 @@ Los análisis de SCA alojados en Datadog **no** admiten repositorios que:
 - Contengan rutas de archivo con recorrido de directorio principal (`..`)
 - Contengan nombres de archivo de más de 255 caracteres
 
-Si alguna de estas condiciones se aplica a su repositorio y no puede actualizarlo para tener en cuenta estas restricciones, [configure el análisis en una canalización de CI][19] para ejecutar SCA y cargar los resultados en Datadog.
+Si alguna de estas condiciones se aplica a su repositorio y no puede actualizarlo para tener en cuenta estas restricciones, [configure el análisis en una canalización de CI][32] para ejecutar SCA y cargar los resultados en Datadog.
 
 ### Bibliotecas faltantes {#missing-libraries}
 
@@ -282,7 +282,7 @@ Hay una serie de pasos que deben ejecutarse correctamente para que la informaci�
 
 Si ha habilitado el Software Composition Analysis (SCA) en tiempo de ejecución en sus servicios, puede usar la métrica `datadog.appsec.risk_management.sca.host_instance` para verificar si se está ejecutando.
 
-1. Vaya a {{< ui >}}Metrics{{< /ui >}} > {{< ui >}}Summary{{< /ui >}} en Datadog.
+1. Vaya a la página {{< ui >}}Metrics Catalog{{< /ui >}} en Datadog.
 2. Busque la métrica `datadog.appsec.risk_management.sca.host_instance`. Si la métrica no existe, entonces no hay servicios que ejecuten Runtime Software Composition Analysis (SCA). Si la métrica existe, los servicios se reportan con las etiquetas de métrica `host` y `service`.
 3. Seleccione la métrica y, en la sección {{< ui >}}Tags{{< /ui >}}, busque `service` para ver qué servicios están ejecutando AAP.
 
@@ -290,11 +290,11 @@ Si no ve `datadog.appsec.risk_management.sca.host_instance`, consulte las [instr
 
 Los datos de seguridad de aplicaciones en tiempo de ejecución se envían con trazas de APM. Consulte [solución de problemas de APM][22] para [confirmar la configuración de APM][23] y verificar si hay [errores de conexión][6].
 
-#### Confirmar que las versiones del trazador estén actualizadas {#confirm-tracer-versions-are-updated}
+#### Confirme que las versiones del trazador estén actualizadas {#confirm-tracer-versions-are-updated}
 
 Consulte la documentación de configuración del producto de Seguridad de Aplicaciones para validar que está utilizando la versión correcta del SDK. Estas versiones mínimas son necesarias para comenzar a enviar datos de telemetría que incluyan información de la biblioteca.
 
-#### Asegurar la comunicación de los datos de telemetría {#ensure-the-communication-of-telemetry-data}
+#### Asegure la comunicación de los datos de telemetría {#ensure-the-communication-of-telemetry-data}
 
 Asegúrese de que la variable de entorno `DD_INSTRUMENTATION_TELEMETRY_ENABLED` (`DD_TRACE_TELEMETRY_ENABLED` para Node.js) esté establecida en `true`, o que la propiedad del sistema correspondiente para su lenguaje esté habilitada. Por ejemplo, en Java: `-Ddd.instrumentation.telemetry.enabled=true`.
 
@@ -309,7 +309,7 @@ Asegúrese de que la variable de entorno `DD_IAST_ENABLED` esté establecida en 
 
 Si ha habilitado el Análisis de código en tiempo de ejecución (IAST) en sus servicios, puede usar la métrica `datadog.appsec.risk_management.iast.host_instance` para verificar si se está ejecutando.
 
-1. Vaya a {{< ui >}}Metrics{{< /ui >}} > {{< ui >}}Summary{{< /ui >}} en Datadog.
+1. Vaya a la página {{< ui >}}Metrics Catalog{{< /ui >}} en Datadog.
 2. Busque la métrica `datadog.appsec.risk_management.iast.host_instance`. Si la métrica no existe, entonces no hay servicios ejecutando el Análisis de código en tiempo de ejecución (IAST). Si la métrica existe, los servicios se reportan con las etiquetas de métrica `host` y `service`.
 3. Seleccione la métrica y, en la sección {{< ui >}}Tags{{< /ui >}}, busque `service` para ver qué servicios están ejecutando AAP.
 
@@ -329,16 +329,20 @@ Después del escaneo inicial del historial de Git, los escaneos analizan solo la
 ## Cómo se calculan los autores de confirmación para Code Security {#how-committers-are-calculated-for-code-security}
 Un **autor de confirmación** es un colaborador activo de Git identificado por el campo `author_email` en los metadatos de la confirmación de Git.
 
-Un autor de confirmación se cuenta para la facturación si realiza **al menos tres confirmaciones en un mes calendario** en repositorios donde Code Security está habilitado.
+Un autor de commits se cuenta para la facturación si realiza **al menos tres commits en un mes calendario** en todos los repositorios donde Code Security está habilitado. Por ejemplo, dos commits en un repositorio y un commit en otro repositorio cuentan como tres commits. Un commit cuenta para el mes en que se sube al repositorio remoto, no para el mes de su fecha de creación.
+
+Cada producto de Code Security (SAST, SCA, Secret Scanning, IaC Security) cuenta a los autores de commits por separado, utilizando solo los commits de los repositorios donde ese producto está habilitado. Por ejemplo, un desarrollador realiza dos commits en un repositorio con SAST y SCA habilitados y un commit en un repositorio con solo SAST habilitado. El desarrollador cuenta como autor de commits de SAST, pero no como autor de commits de SCA.
 
 Varias confirmaciones con el mismo `author_email` cuentan como un solo autor de confirmación. De forma predeterminada, las confirmaciones con diferentes direcciones de correo electrónico se cuentan por separado. Para los repositorios de GitHub que cumplen con los requisitos en [Deduplicación de autores de confirmaciones en diferentes direcciones de correo electrónico](#deduplicating-committers-across-email-addresses), varios correos electrónicos que pertenecen al mismo usuario de GitHub se cuentan como un solo autor de confirmación.
 
 ### Cómo se cuentan las direcciones de correo electrónico como autores de confirmaciones {#how-email-addresses-are-counted-as-committers}
 Los autores de confirmaciones se identifican según el valor normalizado de `author_email` en los metadatos de la confirmación de Git.
 
-Las confirmaciones finalizadas por cuentas de sistema conocidas de GitHub, como `noreply@github.com` y `actions@github.com`, no se cuentan.
+Los commits cuyo correo electrónico de autor termina en `@users.noreply.github.com` no se cuentan cuando son finalizados por las cuentas del sistema de GitHub `noreply@github.com` o `actions@github.com`. Por ejemplo, no se cuenta un commit realizado en la interfaz web de GitHub por un desarrollador que oculta su correo electrónico.
 
-Las confirmaciones que usan `@users.noreply.github.com` no se excluyen automáticamente. Estas direcciones son utilizadas comúnmente por desarrolladores que eligen ocultar su correo electrónico público en GitHub. Si la confirmación puede atribuirse a un desarrollador individual, se cuenta.
+Se cuentan otros commits que utilizan `@users.noreply.github.com`. Estas direcciones son utilizadas comúnmente por desarrolladores que eligen ocultar su correo electrónico público en GitHub.
+
+No se cuentan los commits cuyo correo electrónico del autor utiliza una dirección noreply de un proveedor de Git distinto de GitHub, como `@users.noreply.gitlab.com`.
 
 Para obtener una aclaración sobre cómo se cuentan los autores de confirmaciones en su entorno, [contacte al Soporte de Datadog][1].
 
@@ -350,6 +354,44 @@ Para los repositorios alojados en GitHub, Datadog puede asignar cada correo elec
 Esta asignación está disponible solo para repositorios de GitHub. Los repositorios alojados en GitLab, Azure DevOps o Bitbucket no se desduplican.
 
 Si su recuento de autores de confirmaciones parece más alto de lo esperado para los repositorios de GitHub, verifique que la aplicación de GitHub de Datadog esté instalada en esos repositorios con el permiso `Contents: Read`. Puede revisar su instalación desde el [mosaico de integración de GitHub][29].
+
+### Estimación de los autores de commits antes de habilitar Code Security {#estimating-committers-before-enabling-code-security}
+
+Estime el número de autores de commits antes de habilitar Code Security para planificar la facturación basada en los autores de commits. El comando de estimación cuenta los correos electrónicos de los autores de Git con al menos tres commits en los últimos 30 días, en todas las ramas y repositorios.
+
+El comando aplica las exclusiones de correo electrónico descritas en [Cómo se cuentan las direcciones de correo electrónico para determinar los autores de commits](#how-email-addresses-are-counted-as-committers). Algunas exclusiones se aplican solo a GitHub, como se indica en los comentarios del comando. Debido a que la estimación proviene de clones locales, el comando funciona con cualquier proveedor de Git, incluidos GitHub, GitLab, Azure DevOps y Bitbucket.
+
+El comando requiere un shell compatible con Bash, como el shell predeterminado en macOS o Linux. En Windows, utilice Windows Subsystem for Linux o Git Bash, que se incluye con Git for Windows. El comando no se ejecuta en PowerShell ni en Command Prompt.
+
+1. Clone cada repositorio que planee analizar en el mismo directorio principal. Para reducir el tiempo de clonación y el uso del disco, utilice `git clone --bare --filter=tree:0 <REPOSITORY_URL>`. Una clonación bare y filtrada descarga el historial de commits sin el contenido de los archivos.
+2. Si utiliza clones existentes, actualícelos para que el comando lea los commits recientes en todas las ramas:
+   - Para una clonación estándar, ejecute `git fetch --all`.
+   - Para una clonación bare, ejecute `git fetch origin '+refs/heads/*:refs/heads/*'`. Ejecutar `git fetch --all` no actualiza las ramas en una clonación bare.
+3. Desde el directorio principal, ejecute el siguiente comando:
+
+    ```bash
+    SINCE=$(( $(date +%s) - 30*86400 ))
+    for repo in */; do
+      git -C "$repo" log --all --format='%ct%x09%ae%x09%ce'
+    done | awk -F'\t' -v since="$SINCE" '
+      $1 < since { next }
+      { a = tolower($2); c = tolower($3) }
+      # GitHub only: skip web UI commits by developers who hide their email
+      a ~ /@users\.noreply\.github\.com$/ && (c == "noreply@github.com" || c == "actions@github.com") { next }
+      # Other Git providers: skip noreply addresses, such as @users.noreply.gitlab.com
+      a ~ /@users\.noreply\./ && a !~ /@users\.noreply\.github\.com$/ { next }
+      { print a }' | sort | uniq -c | awk '$1 >= 3' | wc -l
+    ```
+
+    The command prints the estimated number of committers.
+
+El resultado del comando es una estimación. Difiere de la facturación de las siguientes maneras:
+
+- El comando utiliza una ventana móvil de 30 días y las fechas de los commits. La facturación utiliza meses calendario y cuenta cada commit en el mes en que se sube al repositorio remoto.
+- El comando cuenta cada dirección de correo electrónico por separado. Para los repositorios de GitHub con Datadog GitHub App instalada, la facturación cuenta una sola vez las múltiples direcciones de correo electrónico que pertenecen al mismo desarrollador, por lo que el recuento facturado puede ser menor que la estimación.
+- El comando cuenta los commits en todos los repositorios del directorio. La facturación cuenta a los autores de commits por separado para cada producto de Code Security. Para estimar el número de autores de commits de un producto, ejecute el comando en un directorio que contenga solo los repositorios donde planea habilitar ese producto.
+
+Después de habilitar Code Security, puede realizar un seguimiento del recuento de autores de commits acumulado en el mes para cada producto con las [métricas de uso estimadas][33].
 
 ## Deshabilitar las capacidades de Code Security {#disabling-code-security-capabilities}
 ### Deshabilitar el escaneo estático de repositorios {#disabling-static-repository-scanning}
@@ -425,3 +467,5 @@ Para deshabilitar IAST, elimine la variable de entorno `DD_IAST_ENABLED=true` de
 [29]: https://app.datadoghq.com/integrations/github/
 [30]: /es/bits_ai/bits_code/setup/#configure-internet-access
 [31]: /es/security/code_security/secret_scanning/#mute-findings
+[32]: /es/security/code_security/software_composition_analysis/setup_static/?tab=github#scan-in-ci-pipelines
+[33]: /es/account_management/billing/usage_metrics/

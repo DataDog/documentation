@@ -4,7 +4,7 @@ aliases:
 - /ja/llm_observability/api
 - /ja/llm_observability/setup/api
 - /ja/llm_observability/instrumentation/api/
-description: あらゆる言語のアプリケーションから Datadog に LLM のトレースとスパンを送信するために使用される、Agent Observability
+description: あらゆる言語のアプリケーションから Datadog に LLM トレースおよびスパンを送信するために使用される、Agent Observability
   HTTP API のリファレンスドキュメントです。
 further_reading:
 - link: https://www.datadoghq.com/blog/llm-otel-semantic-convention
@@ -12,18 +12,18 @@ further_reading:
   text: Datadog LLM Observability は、OpenTelemetry GenAI セマンティック規約をネイティブにサポートしています。
 - link: https://www.datadoghq.com/blog/llm-prompt-tracking
   tag: ブログ
-  text: Datadog LLM Observability による、LLM プロンプトの追跡、比較、最適化
+  text: Datadog LLM Observability を使用して、LLM プロンプトを追跡、比較、最適化します。
 title: HTTP API リファレンス
 ---
 ## 概要 {#overview}
 
-Agent Observability HTTP API は、開発者が LLM 関連のトレースおよびスパンを Datadog に送信するためのインターフェースを提供します。Python、Node.js、または Java で記述されているアプリケーションでは、[Agent Observability SDK][1] を使用できます。
+Agent Observability HTTP API は、開発者が LLM 関連のトレースとスパンを Datadog に送信するためのインターフェースを提供します。アプリケーションが Python、Node.js、または Java で記述されている場合は、[Agent Observability SDK 群][1]を使用できます。
 
-この API は、過去 24 時間以内のタイムスタンプを持つスパンを受け入れるため、遅延データの限定的なバックフィルが可能です。
+この API は、24 時間以内のタイムスタンプを持つスパンを受け入れるため、遅延データの限定的なバックフィルが可能です。
 
-## Spans API {#spans-api}
+## スパン API {#spans-api}
 
-このエンドポイントを使用して、Datadog にスパンを送信します。利用可能なスパンの種類に関する詳細については、「[スパンの種類][2]」を参照してください。
+このエンドポイントを使用して、Datadog にスパンを送信します。利用可能なスパンの種類に関する詳細については、[スパンの種類][2]を参照してください。
 
 エンドポイント
 : `https://api.{{< region-param key="dd_site" code="true" >}}/api/intake/llm-obs/v1/trace/spans`
@@ -43,7 +43,7 @@ Agent Observability HTTP API は、開発者が LLM 関連のトレースおよ�
 {{% tab "モデル" %}}
 | フィールド | 型 | 説明                  |
 |-------|------------------------------|------|
-| data [*必須*]|  [SpansRequestData](#spansrequestdata) | リクエストボディへのエントリポイント。|
+| data [*必須*]|  [SpansRequestData](#spansrequestdata) | リクエストボディへのエントリポイントです。 |
 {{% /tab %}}
 
 {{% tab "例" %}}
@@ -136,123 +136,121 @@ Agent Observability HTTP API は、開発者が LLM 関連のトレースおよ�
 {{< /tabs >}}
 
 ### レスポンス {#response}
-リクエストが成功した場合、API は 202 ネットワークコードと空のボディを返します。
+リクエストが成功した場合、API はネットワークコード 202 と空のボディを返します。
 
 ### API 標準 {#api-standards}
 
 #### エラー {#error}
 | フィールド   | 型   | 説明        |
 |---------|--------|--------------------|
-| message | 文字列 | エラーメッセージ。|
-| stack   | 文字列 | スタックトレース。  |
-| type    | 文字列 | エラータイプ。   |
+| message | string | エラーメッセージです。|
+| stack   | string | スタックトレースです。  |
+| type    | string | エラーの種類です。   |
 
 #### IO {#io}
 | フィールド   | 型   | 説明  |
 |---------|--------|--------------|
-| value   | 文字列 | 入力値または出力値。設定されていない場合、この値は messages または documents から推論されます。|
-| messages| [[メッセージ](#message)] | メッセージのリスト。LLM スパンにのみ使用します。|
-| documents| [[ドキュメント](#document)] | ドキュメントのリスト。retrieval スパンの出力としてのみ使用します。|
-| prompt | [プロンプト](#prompt) | LLM 入力に使用されるテンプレートと変数を含む、構造化されたプロンプトメタデータ。これは、LLM スパンの入力 IO にのみ使用する必要があります。|
-| embedding | [浮動小数点] | 埋め込み値のリスト。|
-| parameters | Dict[キー (文字列), 値] | 入力または出力の追加パラメータ。|
+| value   | string | 入力または出力の値です。設定されていない場合、この値はメッセージまたはドキュメントから推論されます。|
+| messages| [[Message](#message)] | メッセージのリストです。LLM スパンにのみ使用してください。|
+| documents| [[Document](#document)] | ドキュメントのリストです。検索スパンの出力としてのみ使用してください。|
+| prompt | [Prompt](#prompt) | LLM 入力に使用されるテンプレートと変数を含む、構造化されたプロンプトメタデータです。これは LLM スパンの入力 IO にのみ使用してください。|
+| embedding | [float] | 埋め込み値のリスト。|
+| parameters | Dict[key (string), value] | 入力または出力の追加パラメータ。|
 
 
 **注**: LLM スパンに対して `input.messages` のみが設定されている場合、Datadog は `input.messages` から `input.value` を推論し、以下の推論ロジックを使用します。
 
 1. `role=user` を含むメッセージが存在する場合、最後のメッセージの内容が `input.value` として使用されます。
-1. `user` ロールのメッセージが存在しない場合、`input.value` はロールに関係なくすべてのメッセージの content フィールドを連結することによって推論されます。
+1. `user` ロールのメッセージが存在しない場合、`input.value` はロールに関係なく、すべてのメッセージのコンテンツフィールドを連結することによって推論されます。
 
 #### メッセージ {#message}
 
 | フィールド                | 型   | 説明              |
 |----------------------|--------|--------------------------|
-| content [*必須*] | 文字列 | メッセージのボディ。|
-| role                 | 文字列 | エンティティのロール。 |
+| content [*必須*] | string | メッセージの本文。|
+| role                 | string | エンティティのロール。 |
 | tool_calls | [[ToolCall](#toolcall)] | このメッセージで行われたツール呼び出しのリスト。|
 | tool_results | [[ToolResult](#toolresult)] | このメッセージにおけるツール実行結果のリスト。|
 | audio_parts | [[AudioPart](#audiopart)] | このメッセージに添付されたオーディオセグメントのリスト。マルチモーダル (音声) LLM スパンに使用します。|
-| image_parts | [[ImagePart](#imagepart)] | このメッセージに添付された画像セグメントのリスト。マルチモーダル (ビジョン) LLM スパンに使用します。|
+| image_parts | [[ImagePart](#imagepart)] | このメッセージに添付された画像セグメントのリスト。マルチモーダル (視覚) LLM スパンに使用します。|
 
 #### ドキュメント {#document}
 | フィールド                | 型   | 説明              |
 |----------------------|--------|--------------------------|
-| text | 文字列 | ドキュメントのテキスト。|
-| name    | 文字列 | ドキュメントの名前。 |
-| score | 浮動小数点 | このドキュメントに関連付けられているスコア。|
-| id    | 文字列 | このドキュメントの ID。 |
-| ranking | 整数 | このドキュメントのランキング。|
-| metadata | Dict[キー (文字列), 値] | このドキュメントの追加メタデータ。|
+| text | string | ドキュメントのテキスト。|
+| name    | string | ドキュメントの名前。 |
+| score | float | このドキュメントに関連付けられたスコア。|
+| id    | string | このドキュメントのIDです。 |
+| ranking | integer | このドキュメントの順位です。|
+| metadata | Dict[key (string), value] | このドキュメントの追加メタデータです。|
 
 #### ToolCall {#toolcall}
 
 | フィールド | 型 | 説明 |
 |-------|------|-------------|
-| name | 文字列 | 呼び出されるツールの名前。|
-| arguments | Dict[キー (文字列), 値] | ツールに渡される引数。|
+| name | string | 呼び出されているツールの名前です。|
+| arguments | Dict[key (string), value] | ツールに渡される引数です。|
 | tool_id | string | このツール呼び出しの一意の識別子です。|
-| type | 文字列 | ツール呼び出しのタイプ。|
+| type | string | ツール呼び出しの種類です。|
 
 #### ToolResult {#toolresult}
 
 | フィールド | 型 | 説明 |
 |-------|------|-------------|
-| name | 文字列 | 呼び出されたツールの名前。|
-| result | 文字列 | ツールによって返された結果。|
-| tool_id | 文字列 | 対応するツール呼び出しと一致する一意の識別子。|
-| type | 文字列 | ツール結果のタイプ。|
+| name | string | 呼び出されたツールの名前です。|
+| result | string | ツールによって返された結果です。|
+| tool_id | string | 対応するツール呼び出しと一致する一意の識別子です。|
+| type | string | ツール結果の種類です。|
 
 #### AudioPart {#audiopart}
 
-メッセージ上のオーディオセグメントです。`content` または `attachment_key` のいずれかを指定してください。
+メッセージ内のオーディオセグメントです。サポートされている形式とサイズ制限については、[マルチモーダルのサポート][6]を参照してください。
 
 | フィールド | 型 | 説明 |
 |-------|------|-------------|
-| mime_type [*必須*] | 文字列 | オーディオのメディアタイプ (`audio/wav` や `audio/pcm` など)。|
-| content | 文字列 | メッセージにインラインで含まれる、base64 エンコードのオーディオ。|
-| attachment_key | 文字列 | インラインの `content` ではなく、スパンペイロードの外部に保存されたオーディオへの参照。|
+| mime_type [*必須*] | string | オーディオのメディアタイプ (`audio/wav` や `audio/mpeg` など)。|
+| content [*必須*] | string | メッセージにインラインで含まれる、base64 エンコードされた音声。|
 
 #### ImagePart {#imagepart}
 
-メッセージ上の画像。`content` または `attachment_key` のいずれかを指定してください。
+メッセージ内の画像。サポートされている形式とサイズ制限については、[マルチモーダルのサポート][6]を参照してください。
 
 | フィールド | 型 | 説明 |
 |-------|------|-------------|
-| mime_type [*必須*] | 文字列 | 画像のメディアタイプ (`image/png` や `image/jpeg`など)。|
-| content | 文字列 | メッセージにインラインで含まれる、base64 エンコードの画像。|
-| attachment_key | 文字列 | インラインの `content` ではなく、スパンペイロードの外部に保存された画像への参照。|
+| mime_type [*必須*] | string | 画像のメディアタイプ (例: `image/png` または `image/jpeg`)。|
+| content [*必須*] | string | メッセージにインラインで含まれる、base64 エンコードされた画像。|
 
 #### ToolDefinition {#tooldefinition}
 
 | フィールド | 型 | 説明 |
 |-------|------|-------------|
-| name | 文字列 | ツールの名前。|
-| description | 文字列 | ツールの機能の説明。|
-| schema | Dict[キー (文字列), 値] | ツールのパラメータを定義するスキーマ。|
+| name | string | ツールの名前。|
+| description | string | ツールが何を行うかの説明。|
+| schema | Dict[key (string), value] | ツールのパラメータを定義するスキーマ。|
 
 #### SpanField {#spanfield}
 
 | フィールド | 型 | 説明 |
 |-------|------|-------------|
-| kind | 文字列 | スパンフィールドの種類。|
+| kind | string | スパンフィールドの種類。|
 
-#### プロンプト {#prompt}
+#### Prompt {#prompt}
 
-<div class="alert alert-info">Agent Observability は、 <code>template</code> または <code>chat_template</code> の値が更新されたときに、テンプレートの新しいバージョンを登録します。呼び出しごとに入力が変化することが予期される場合は、動的な部分を変数に抽出してください。</div>
+<div class="alert alert-info">Agent Observability は、 <code>template</code> または <code>chat_template</code> の値が更新されると、テンプレートの新しいバージョンを登録します。呼び出し間で入力が変わることが予想される場合は、動的な部分を変数に抽出します。</div>
 
 {{< tabs >}}
 {{% tab "モデル" %}}
 | フィールド                | 型   | 説明              |
 |----------------------|--------|--------------------------|
-| id    | 文字列 | このプロンプトテンプレートの論理識別子。`ml_app` ごとに一意である必要があります。 |
-| name | 文字列 | 人間が読解可能なプロンプトの名前。|
-| version | 文字列 | プロンプトのバージョンタグ (例:「1.0.0」)。指定されていない場合、Agent Observability はテンプレートコンテンツのハッシュを計算してバージョンを自動的に生成します。|
-| template | 文字列 | 単一文字列のテンプレート形式。プレースホルダー構文 (`{{variable_name}}`) to embed variables. This should not be set with `chat_template`. |
+| id    | string | このプロンプトテンプレートの論理識別子です。`ml_app`ごとに一意である必要があります。 |
+| name | string | 人が読んで理解できるプロンプト名です。|
+| version | string | プロンプトのバージョンタグです (例: "1.0.0")。指定されていない場合、Agent Observability はテンプレートの内容のハッシュを計算してバージョンを自動的に生成します。|
+| template | string | 単一の文字列によるテンプレート形式です。プレースホルダー構文を使用します (例: `{{variable_name}}`) to embed variables. This should not be set with `chat_template`. |
 | chat_template | [[Message]](#message) | Multi-message template form. Use placeholder syntax (like `{{variable_name}}`) to embed variables in message content. This should not be set with `template`.|
-| variables | Dict[キー (文字列), 文字列] | テンプレートのレンダリングに使用される変数。キーはテンプレートのプレースホルダー名に対応します。|
-| query_variable_keys | [文字列] | ユーザーのクエリを含む変数キー。ハルシネーションの検出に使用されます。|
-| context_variable_keys | [文字列] | グラウンドトゥルースまたはコンテキストコンテンツを含む変数キー。ハルシネーションの検出に使用されます。|
-| tags | Dict[キー (文字列), 文字列] | プロンプト実行に付与するタグ。|
+| variables | Dict[key (string), string] | テンプレートのレンダリングに使用される変数です。キーはテンプレート内のプレースホルダー名に対応します。|
+| query_variable_keys | [string] | ユーザーのクエリを含む変数キーです。ハルシネーション検出に使用されます。|
+| context_variable_keys | [string] | グラウンドトゥルースまたはコンテキストコンテンツを含む変数キーです。ハルシネーション検出に使用されます。|
+| tags | Dict[key (string), string] | プロンプト実行に付与するタグです。|
 
 {{% /tab %}}
 {{% tab "例" %}}
@@ -277,42 +275,42 @@ Agent Observability HTTP API は、開発者が LLM 関連のトレースおよ�
 {{% /tab %}}
 {{< /tabs >}}
 
-#### メタ{#meta}
+#### Meta {#meta}
 | フィールド       | 型              | 説明  |
 |-------------|-------------------|--------------|
-| kind [*必須*]    | 文字列 | [スパンの種類][2]: `"agent"`、`"workflow"`、`"llm"`、`"tool"`、`"task"`、`"embedding"`、または `"retrieval"`。     |
-| error       | [エラー](#error)             | スパンのエラー情報。             |
-| input       | [IO](#io)                | スパンの入力情報。              |
-| output      | [IO](#io)                | スパンの出力情報。             |
-| metadata                 | Dict[キー (文字列), 値] (値は float、bool、または string) | 入力や出力に関連しないスパンに関するデータ。たとえば、LLM スパンの `temperature` や `max_tokens` を渡すことができます。|
-| model_name | 文字列 | LLM スパンに使用されるモデルの名前。|
-| model_provider | 文字列 | LLM スパンに使用されるモデルのプロバイダー。|
-| model_version | 文字列 | LLM スパンに使用されるモデルのバージョン。|
-| embedding_for_prompt_idx | 整数 | 埋め込みが計算されたプロンプトのインデックス。|
-| span | [SpanField](#spanfield) | スパンフィールド情報。|
-| tool_definitions | [[ToolDefinition](#tooldefinition)] | 利用可能なツール定義のリスト。|
-| expected_output | [IO](#io) | 必要な出力情報。|
-| intent | 文字列 | スパンのインテント。|
+| kind [*必須*]    | string | [スパンの種類][2]: `"agent"`、`"workflow"`、`"llm"`、`"tool"`、`"task"`、`"embedding"`、または `"retrieval"`。     |
+| error       | [Error](#error)             | スパンに関するエラー情報です。             |
+| input       | [IO](#io)                | スパンの入力情報です。              |
+| output      | [IO](#io)                | スパンの出力情報です。             |
+| metadata                 | Dict[key (string), value] (値は float、bool、または string) | 入力や出力に関連しないスパンに関するデータです。例えば、LLM (大規模言語モデル) スパンに対して `temperature` と `max_tokens` を渡すことができます。|
+| model_name | string | LLM スパンに使用されるモデルの名前です。|
+| model_provider | string | LLM スパンに使用されるモデルのプロバイダーです。|
+| model_version | string | LLM スパンに使用されるモデルのバージョンです。|
+| embedding_for_prompt_idx | integer | 埋め込みが計算されたプロンプトのインデックスです。|
+| span | [SpanField](#spanfield) | スパンフィールド情報です。|
+| tool_definitions | [[ToolDefinition](#tooldefinition)] | 利用可能なツール定義のリストです。|
+| expected_output | [IO](#io) | 期待される出力情報です。|
+| intent | string | スパンのインテントです。|
 
 #### メトリクス {#metrics}
 
-スパンに対して収集するメトリクスの辞書です。キーはメトリクス名 (文字列) で、値はメトリクス値 (float64 ポインタ) です。一般的なメトリクスには以下のものがあります。
+スパンに対して収集するメトリクスの辞書です。キーはメトリクス名 (文字列)、値はメトリクス値 (float64 ポインター) です。一般的なメトリクスには以下が含まれます。
 - `input_tokens` - 入力トークン数 (LLM スパン)
 - `output_tokens` - 出力トークン数 (LLM スパン)
 - `total_tokens` - 合計トークン数 (LLM スパン)
 - `non_cached_input_tokens` - キャッシュされていない入力トークン数 (LLM スパン)
-- `cache_read_input_tokens` - キャッシュ読み取り入力トークン数 (LLM スパン)
-- `cache_write_input_tokens` - キャッシュ書き込み入力トークン数 (LLM スパン)
+- `cache_read_input_tokens` - キャッシュから読み取った入力トークン数 (LLM スパン)
+- `cache_write_input_tokens` - キャッシュに書き込んだ入力トークン数 (LLM スパン)
 - `reasoning_output_tokens` - 推論トークン数 (LLM スパン)
-- `time_to_first_token` - 最初の出力トークンまでの時間 (秒) (ストリーミング LLM、ルートスパン)
-- `time_per_output_token` - 出力トークンあたりの時間 (秒) (ストリーミング LLM、ルートスパン)
+- `time_to_first_token` - 最初の出力トークンまでの時間 (s) (ストリーミング LLM、ルートスパン)
+- `time_per_output_token` - 出力トークンあたりの時間 (s) (ストリーミング LLM、ルートスパン)
 - `input_cost` - 入力コスト (ドル) (LLM および埋め込みスパン)
 - `output_cost` - 出力コスト (ドル) (LLM スパン)
 - `total_cost` - 合計コスト (ドル) (LLM スパン)
-- `non_cached_input_cost` - キャッシュされていない入力コスト (ドル) (LLM スパン)
-- `cache_read_input_cost` - キャッシュ読み取り入力コスト (ドル) (LLM スパン)
-- `cache_write_input_cost` - キャッシュ書き込み入力コスト (ドル) (LLM スパン)
-- `reasoning_output_cost` - 推論出力コスト (ドル) (LLM スパン)
+- `non_cached_input_cost` - キャッシュされていない入力のコスト (ドル) (LLM スパン)
+- `cache_read_input_cost` - キャッシュから読み取った入力のコスト (ドル) (LLM スパン)
+- `cache_write_input_cost` - キャッシュに書き込んだ入力のコスト (ドル) (LLM スパン)
+- `reasoning_output_cost`- 推論出力のコスト (ドル) (LLM スパン)
 
 型: `Dict[key (string), float64]`
 
@@ -320,46 +318,46 @@ Agent Observability HTTP API は、開発者が LLM 関連のトレースおよ�
 
 | フィールド       | 型              | 説明         |
 |-------------|-------------------|---------------------|
-| name [*必須*]       | 文字列            | スパンの名前。         |
-| span_id [*必須*]     | 文字列            | スパンの一意の ID。      |
-| trace_id  [*必須*]   | 文字列            | 同じトレース内のすべてのスパンで共有される一意の ID。    |
-| parent_id  [*必須*]    | 文字列 | スパンの直接の親の ID。スパンがルートスパンの場合、`parent_id` は `undefined` である必要があります。|
-| start_ns [*必須*]     | uint64            | スパンの開始時間 (ナノ秒)。    |
-| duration  [*必須*]     | float64           | スパンの持続時間 (ナノ秒)。         |
-| meta [*必須*]         | [メタ](#meta)              | スパンに関連するコアコンテンツ。      |
-| status      | 文字列            | エラー状態 (`"ok"` または `"error"`)。デフォルトは `"ok"` です。     |
-| apm_trace_id | 文字列      | 関連付けられた APM トレースの ID。デフォルトで、`trace_id` フィールドと一致するように設定されます。  |
-| metrics     | Dict[キー (文字列), float64]           | 収集する Datadog メトリクス。一般的なメトリクス名については、「[メトリクス](#metrics)」を参照してください。        |
-| session_id  | 文字列     | スパンの `session_id`。最上位の `session_id` フィールドを上書きします。   |
-| feedback_join_key | 文字列 | フィードバックをこのスパンに関連付けるために使用される、顧客定義のキー。最上位の `feedback_join_key` フィールドを上書きします。詳細については、「[エンドユーザーのフィードバック][4]」を参照してください。|
-| tags        | [[タグ](#tag)] | この特定のスパンに適用するタグのリスト。      |
-| service | 文字列 | サービス名。|
-| ml_app | 文字列 | このスパンの LLM アプリケーション名。最上位の `ml_app` フィールドを上書きします。|
+| name [*必須*]       | string            | スパンの名前。         |
+| span_id [*必須*]     | string            | スパン固有の ID (識別子)。      |
+| trace_id  [*必須*]   | string            | 同じトレース内のすべてのスパンで共有される一意の ID。    |
+| parent_id  [*必須*]    | string | スパンの直接の親の ID。スパンがルートスパンである場合、`parent_id` は `undefined` である必要があります。|
+| start_ns [*必須*]     | uint64            | スパンの開始時刻 (ns)。    |
+| duration  [*必須*]     | float64           | スパンの継続時間 (ns)。         |
+| meta [*必須*]         | [Meta](#meta)              | スパンに関連する主要なコンテンツ。      |
+| status      | string            | エラーステータス (`"ok"` または `"error"`)。デフォルトは `"ok"` です。     |
+| apm_trace_id | string      | 関連付けられた APM トレースの ID。デフォルトでは `trace_id` フィールドと一致します。  |
+| metrics     | Dict[key (string), float64]           | 収集する Datadog メトリクス。一般的なメトリクス名については、[Metrics](#metrics) を参照します。        |
+| session_id  | string     | スパンの `session_id`。最上位の `session_id` フィールドを上書きします。   |
+| feedback_join_key | string | フィードバックをこのスパンに関連付けるために使用する顧客定義のキー。最上位の `feedback_join_key` フィールドを上書きします。詳細については、[End-User Feedback][4] を参照してください。|
+| tags        | [[Tag](#tag)] | この特定のスパンに適用するタグのリスト。      |
+| service | string | サービス名。|
+| ml_app | string | このスパンの LLM アプリケーション名。最上位の `ml_app` フィールドを上書きします。|
 
 #### SpansRequestData {#spansrequestdata}
 | フィールド      | 型                          | 説明                                |
 |------------|-------------------------------|--------------------------------------------|
-| type [*必須*]        | 文字列                        | リクエストの識別子。`span` に設定します。|
-| attributes [*必須*]  | [SpansPayload](#spanspayload) | リクエストのボディ。 |
+| type [*必須*]        | string                        | リクエストの識別子。`span` に設定します。|
+| attributes [*必須*]  | [SpansPayload](#spanspayload) | リクエストの本文。 |
 
 #### SpansPayload {#spanspayload}
 | フィールド    | 型                | 説明  |
 |----------|---------------------|--------------|
-| ml_app [*必須*] | 文字列              | LLM アプリケーションの名前。「[アプリケーションの命名ガイドライン](#application-naming-guidelines)」を参照してください。    |
-| spans [*必須*]  | [[スパン](#span)] | スパンのリスト。          |
-| tags                | [[タグ](#tag)]   | 各スパンに適用する最上位タグのリスト。       |
-| session_id          | 文字列              | スパンのリストが属するセッション。個別のスパンに対してオーバーライドまたは設定することもできます。|
-| feedback_join_key   | 文字列              | フィードバックをペイロード内のスパンに関連付けるために使用される、顧客定義のキー。個別のスパンに対してオーバーライドまたは設定することもできます。詳細については、「[エンドユーザーのフィードバック][4]」を参照してください。|
+| ml_app [*必須*] | string              | LLM アプリケーション名。[アプリケーションの命名ガイドライン](#application-naming-guidelines) を参照します。    |
+| spans [*必須*]  | [[Span](#span)] | スパンのリスト。          |
+| tags                | [[Tag](#tag)]   | 各スパンに適用する最上位のタグのリスト。       |
+| session_id          | string              | スパンのリストが属するセッション。個々のスパンで上書きまたは設定することも可能です。|
+| feedback_join_key   | string              | フィードバックをペイロード内のスパンに関連付けるために使用する顧客定義のキー。個々のスパンで上書きまたは設定することも可能です。詳細については、[End-User Feedback][4] を参照してください。|
 
-#### タグ {#tag}
+#### Tag {#tag}
 
-タグは文字列のリストの形式で指定する必要があります (例: `["user_handle:dog@gmail.com", "app_version:1.0.0"]`)。これらは、スパンに関するコンテキスト情報を保存することを目的としています。
+タグは文字列のリストとして指定する必要があります(例: `["user_handle:dog@gmail.com", "app_version:1.0.0"]`)。これらは、スパンを取り巻くコンテキスト情報を保存するためのものです。
 
-タグの詳細については、「[タグの使用を開始する][3]」を参照してください。
+タグの詳細については、[Getting Started with Tags][3] を参照します。
 
 #### アプリケーションの命名ガイドライン {#application-naming-guidelines}
 
-アプリケーション名 (`DD_LLMOBS_ML_APP` の値) は、小文字の Unicode 文字列である必要があります。以下に示す文字を含めることができます。
+アプリケーション名(`DD_LLMOBS_ML_APP` の値)は、小文字の Unicode 文字列である必要があります。以下の文字を含めることができます: 
 
 - 英数字
 - アンダースコア
@@ -368,11 +366,11 @@ Agent Observability HTTP API は、開発者が LLM 関連のトレースおよ�
 - ピリオド
 - スラッシュ
 
-名前は最大 193 文字で、アンダースコアを連続して使用、または末尾に使用することはできません。
+名前は最大 193 文字で、アンダースコアを連続させたり、末尾に付けたりすることはできません。
 
 ## Evaluations API {#evaluations-api}
 
-<div class="alert alert-info">カスタム評価器の構築に関する包括的な例とガイダンスについては、「<a href="/llm_observability/guide/evaluation_developer_guide/">評価の開発者ガイド</a>」を参照してください。</div>
+<div class="alert alert-info">カスタム評価器の構築に関する包括的な例とガイダンスについては、<a href="/llm_observability/investigate/evaluations/evaluation_developer_guide/">Evaluator Developer Guide</a> を参照します。</div>
 
 このエンドポイントを使用して、評価とエンドユーザーからのフィードバックを Datadog に送信します。評価は、スパン、トレース、またはセッションに関連付けることができます。エンドユーザーからのフィードバックは、スパン、トレース、セッション、または顧客定義のフィードバック結合キーに関連付けることができます。
 
@@ -382,33 +380,33 @@ Agent Observability HTTP API は、開発者が LLM 関連のトレースおよ�
 メソッド
 : `POST`
 
-`eval_scope` フィールドを使用して、評価の粒度を設定します。
+`eval_scope` フィールドを使用して、評価の粒度を設定します: 
 
-- **`span`** (デフォルト): 評価は特定のスパンに関連付けられます。`join_on` を使用して、タグキーと値のペア、またはスパン ID とトレース ID の組み合わせでターゲットスパンを指定します。
-- **`trace`**: 評価はトレース全体に関連付けられます。`join_on` を使用して、トレースのルートスパンを指定します。
+- **`span`** (デフォルト): 評価は特定のスパンに関連付けられます。`join_on` を使用して、タグのキーと値のペア、またはスパン ID とトレース ID の組み合わせで対象のスパンを特定します。
+- **`trace`**: 評価はトレース全体に関連付けられます。`join_on` を使用して、トレースのルートスパンを特定します。
 - **`session`**: 評価はセッションに関連付けられます。`join_on` の代わりに `session_id` を指定します。
 
-フィードバックを送信するには、`event_kind` を `feedback` に設定します。フィードバックイベントでは `submitter.id` を含め、`join_on` を省略し、`span_id`、`trace_id`、`session_id`、または `feedback_join_key` のうち、いずれか 1 つのターゲットフィールドのみを指定する必要があります。`eval_scope` が省略された場合、Datadog はターゲットフィールドからそれを推測します。
+フィードバックを送信するには、`event_kind` を `feedback` に設定します。フィードバックイベントには `submitter.id` を含め、`join_on` を省略し、対象フィールドとして `span_id`、`trace_id`、`session_id`、`feedback_join_key` のいずれか 1 つだけを指定する必要があります。`eval_scope` を省略した場合、Datadog は対象フィールドからその値を推測します。
 
-フィードバックが単一のスパン、トレース、またはセッションではなく、インシデント ID、レポート ID、タスク ID、リリースチェック ID などの外部エンティティに関するものである場合は、`feedback_join_key` を使用します。フィードバックを関連するテレメトリと共に表示するには、[Spans API](#spans-api) を使用して関連スパンを送信する際に、それらに同じ `feedback_join_key` を設定するか、または[拡充スパン][5]を使用して `feedback_join_key:incident-1234` タグを追加します。
+フィードバックが単一のスパン、トレース、セッションではなく、インシデント ID、レポート ID、タスク ID、リリースチェック ID などの外部エンティティに適用される場合は、`feedback_join_key` を使用します。フィードバックを関連するテレメトリとともに表示するには、[Spans API](#spans-api) で関連するスパンを送信する際、または [Enriching spans][5] を通じて `feedback_join_key:incident-1234` タグを追加する際に、同じ `feedback_join_key` を関連するスパンに設定します。
 
 フィードバックからダッシュボードウィジェットを作成するには、評価の場合と同様にウィジェットを作成し、フィルター `@event_kind:feedback` を追加します。
 
-<div class="alert alert-info">フィードバックによるスパン、トレース、またはセッションのフィルターはサポートされていません。たとえば、フィルターを使って、不満を示すフィードバックがあるトレースのみを表示することはまだできません。代わりに、範囲が <code>@event_kind:feedback</code> に設定されたダッシュボードを使用してください。</div>
+<div class="alert alert-info">フィードバックによるスパン、トレース、セッションのフィルタリングは、HTTP API では利用できません。低評価のフィードバックがあるトレースのみを検索する場合など、フィードバックでフィルタリングするには、<a href="/llm_observability/investigate/querying/#feedback-queries">Trace Explorer</a> を使用します。ダッシュボードでフィードバックを分析するには、ウィジェットのスコープを <code>@event_kind:feedback</code>.</div>
 
 ### リクエスト {#request-1}
 
-#### ヘッダー (必須) {#headers-required-1}
+#### ヘッダー（必須） {#headers-required-1}
 - `DD-API-KEY=<YOUR_DATADOG_API_KEY>`
 - `Content-Type="application/json"`
 
-#### ボディデータ (必須) {#body-data-required-1}
+#### 本文データ（必須） {#body-data-required-1}
 
 {{< tabs >}}
 {{% tab "モデル" %}}
-| フィールド | 型 | 説明                  |
+| フィールド | 型 | 説明 |
 |-------|------------------------------|------|
-| data [*必須*] | [EvalMetricsRequestData](#evalmetricsrequestdata) | リクエストボディへのエントリポイント。|
+| data [*必須*]  | [EvalMetricsRequestData](#evalmetricsrequestdata) | リクエスト本文へのエントリポイント。 |
 {{% /tab %}}
 
 {{% tab "例" %}}
@@ -508,8 +506,8 @@ Agent Observability HTTP API は、開発者が LLM 関連のトレースおよ�
 {{% tab "モデル" %}}
 | フィールド   | 型                        | 説明                              | 保証 |
 |---------|-----------------------------|------------------------------------------|------------|
-| ID | 文字列 | 送信時に生成されるレスポンス UUID。| あり        |
-| metrics | [[EvalMetric](#evalmetric)] | 評価またはフィードバックイベントのリスト。| あり        |
+| ID      | string                      | 送信時に生成されるレスポンス UUID。| はい        |
+| metrics | [[EvalMetric](#evalmetric)] | 評価またはフィードバックイベントのリスト。| はい        |
 {{% /tab %}}
 
 {{% tab "例" %}}
@@ -617,88 +615,89 @@ Agent Observability HTTP API は、開発者が LLM 関連のトレースおよ�
 | フィールド   | 型         | 説明                                         |
 |---------|--------------|-----------------------------------------------------|
 | metrics [*必須*] | [[EvalMetric](#evalmetric)] | 評価またはフィードバックイベントのリスト。|
-| tags | [[タグ](#tag)] | ペイロード内のすべての評価またはフィードバックイベントに適用されるタグのリスト。|
+| tags        | [[Tag](#tag)] | ペイロード内のすべての評価またはフィードバックイベントに適用するタグのリスト。|
 
 #### EvalMetric {#evalmetric}
 
 | フィールド                                                              | 型                | 説明                                                                                            |
 |--------------------------------------------------------------------|---------------------|--------------------------------------------------------------------------------------------------------|
-| ID                                                                 | 文字列              | 評価メトリクスの UUID (送信時に生成されます)。                                                   |
-| event_kind | 文字列 | イベントの種類。指定できる値は、`"evaluation"` と `"feedback"` です。省略された場合は、デフォルトで `"evaluation"` に設定されます。|
-| eval_scope                                  | 文字列              | イベントの粒度: `"span"` (評価のデフォルト)、`"trace"`、`"session"`、または `"external"` (`feedback_join_key` によってターゲットが指定されたフィードバックの場合)。フィードバックの場合、これは省略可能であり、ターゲットフィールドから推論されます。|
-| join_on [*スパンおよびトレーススコープの評価の場合は必須*]          | [[JoinOn](#joinon)] | 評価をスパンまたはトレースに結合する方法。`eval_scope` が `"span"` または `"trace"` である評価では必須です。フィードバックおよびセッション評価では空にする必要があります。|
-| span_id                                                            | 文字列              | フィードバックの場合は、フィードバックに関連付けられているスパンの ID。これをフィードバックのターゲットフィールドの 1 つとして使用します。|
-| trace_id | 文字列 | フィードバックの場合は、フィードバックに関連付けられているトレースの ID。これをフィードバックのターゲットフィールドの 1 つとして使用します。|
-| session_id [*セッションスコープの評価の場合は必須*]              | 文字列              | イベントが関連付けられているセッション ID。`eval_scope` が `"session"` である評価では必須です。フィードバックの場合は、これをフィードバックのターゲットフィールドの 1 つとして使用します。フィードバック以外の `eval_scope` が `"span"` または `"trace"` である場合は、空にする必要があります。|
-| feedback_join_key                                                  | 文字列              | フィードバックの場合は、単一のスパン、トレース、またはセッションではなく、外部エンティティに適用されるフィードバックに対して顧客が定義したキーです。評価の場合は空にする必要があります。|
-| submitter [*フィードバックの場合は必須 feedback*]                                | [送信者](#submitter) | フィードバックを送信したユーザー、エージェント、またはその他のエンティティ。|
-| timestamp_ms [*必須*]                                          | int64               | リクエストが送信された時間を表す、ミリ秒単位の UTC UNIX タイムスタンプ。                      |
-| ml_app [*必須*]                                                | 文字列              | LLM アプリケーションの名前。「[アプリケーションの命名ガイドライン](#application-naming-guidelines)」を参照してください。|
-| metric_type [*必須*]                                           | 文字列              | 値の型: `"categorical"`、`"score"`、`"boolean"`、`"json"`、または `"text"`。`"text"` 型はフィードバックイベントでのみサポートされています。|
-| label [*必須*]                                                 | 文字列              | 提供された評価またはフィードバックの一意の名前またはラベル。                                     |
-| categorical_value [*metric_type が「categorical」の場合は必須*] | 文字列              | カテゴリ値を表す文字列。`status` が `"WARN"` または `"ERROR"` の場合は不要です。|
-| score_value [*metric_type が「score」の場合は必須*]             | 数値              | スコア値。`status` が `"WARN"` または `"ERROR"` の場合は不要です。|
-| boolean_value [*metric_type が「boolean」の場合は必須*]         | ブール             | ブール値。`status` が `"WARN"` または `"ERROR"` の場合は不要です。|
-| json_value [*metric_type が「json」の場合は必須*]               | Dict[キー (文字列), 値] | JSON オブジェクト値。`status` が `"WARN"` または `"ERROR"` の場合は不要です。|
-| text_value [*metric_type が「text」の場合は必須*]               | 文字列              | テキスト値。これはフィードバックイベントでのみサポートされており、自由記述形式のフィードバックに役立ちます。         |
-| status                                                             | 文字列              | 評価器実行の結果。指定できる値は、`"OK"`、`"WARN"`、および `"ERROR"` です。`"WARN"` または `"ERROR"` の場合、評価器はスキップされたか失敗しており、型指定された値フィールド (`categorical_value`、`score_value` など) は不要です。|
-| エラー                                                              | [EvalMetricError](#evalmetricerror) | 構造化されたエラーの詳細。`status` が `"WARN"` または `"ERROR"` の場合は必須です。|
-| assessment                                                         | 文字列              | この評価の結果。指定できる値は、`pass` と `fail` です。                              |
-| reasoning                                                          | 文字列              | 評価結果の説明テキスト。                                                          |
-| tags                                                               | [[タグ](#tag)]       | この特定の評価メトリクスに適用されるタグのリスト。                                         |
+| ID                                                                 | string              | 評価メトリクスの UUID(汎用一意識別子)(送信時に生成されます)。                                                   |
+| event_kind                                                         | string              | イベントの種類。受け入れ可能な値は`"evaluation"`および`"feedback"`です。省略した場合は`"evaluation"`がデフォルトになります。|
+| eval_scope                                                         | string              | イベントの粒度: `"span"`(評価のデフォルト)、`"trace"`、`"session"`、または `feedback_join_key` をターゲットとするフィードバックの場合は `"external"`。フィードバックの場合、これは省略可能であり、ターゲットフィールドから推論されます。|
+| join_on [*スパンスコープおよびトレーススコープの評価に必須*]          | [[JoinOn](#joinon)] | 評価をスパンまたはトレースに結合する方法。`eval_scope`が`"span"`または`"trace"`である評価の場合に必須です。フィードバックとセッション評価では指定しません。|
+| span_id                                                            | string              | フィードバックの場合、そのフィードバックに関連付けられたスパンの ID。フィードバックのターゲットフィールドの 1 つとして使用します。|
+| trace_id                                                           | string              | フィードバックの場合、そのフィードバックに関連付けられたトレースの ID。フィードバックのターゲットフィールドの 1 つとして使用します。|
+| session_id [*セッションスコープの評価に必須*]              | string              | イベントに関連付けられたセッション ID。`eval_scope`が`"session"`である評価の場合に必須です。フィードバックの場合は、これをフィードバックのターゲットフィールドの 1 つとして使用します。フィードバック以外の `eval_scope` が `"span"` または `"trace"` の場合は指定しません。|
+| feedback_join_key                                                  | string              | フィードバックの場合、単一のスパン、トレース、またはセッションではなく、外部エンティティに適用されるフィードバックに対して顧客が定義したキー。評価の場合は指定しません。|
+| submitter [*フィードバックに必須*]                                | [Submitter](#submitter) | フィードバックを送信したユーザー、エージェント、またはその他のエンティティ。|
+| timestamp_ms [*必須*]                                          | int64               | リクエストの送信時刻を表す、ミリ秒単位の UTC(協定世界時) UNIX タイムスタンプ。                      |
+| ml_app [*必須*]                                                | string              | LLM(大規模言語モデル)アプリケーションの名前。[アプリケーションの命名ガイドライン](#application-naming-guidelines)を参照します。|
+| metric_type [*必須*]                                           | string              | 値の型: `"categorical"`、`"score"`、`"boolean"`、`"json"`、または `"text"`。`"text"`型はフィードバックイベントでのみサポートされています。|
+| label [*必須*]                                                 | string              | 提供された評価またはフィードバックの一意の名前またはラベル。                                     |
+| categorical_value [*metric_type が "categorical" の場合は必須*] | string              | カテゴリ値を表す文字列。`status`が`"WARN"`または`"ERROR"`の場合は不要です。|
+| score_value [*metric_type が "score" の場合は必須*]             | number              | スコア値。`status`が`"WARN"`または`"ERROR"`の場合は不要です。|
+| boolean_value [*metric_type が "boolean" の場合は必須*]         | boolean             | ブール値。`status`が`"WARN"`または`"ERROR"`の場合は不要です。|
+| json_value [*metric_type が "json" の場合は必須*]               | Dict[key (string), value] | JSON オブジェクトの値。`status`が`"WARN"`または`"ERROR"`の場合は不要です。|
+| text_value [*metric_type が "text" の場合は必須*]               | string              | テキスト値。これはフィードバックイベントでのみサポートされており、自由記述のフィードバックに役立ちます。         |
+| status                                                             | string              | 評価器の実行結果。受け入れ可能な値は`"OK"`、`"WARN"`、および`"ERROR"`です。`"WARN"` または `"ERROR"` の場合、評価器はスキップされたか実行に失敗しており、型付き値フィールド(`categorical_value`、`score_value` など)は不要です。|
+| error                                                              | [EvalMetricError](#evalmetricerror) | 構造化されたエラーの詳細。`status`が`"WARN"`または`"ERROR"`の場合は必須です。|
+| assessment                                                         | string              | この評価に対する判定。許容される値は`pass`および`fail`です。                              |
+| reasoning                                                          | string              | 評価結果のテキストによる説明。                                                          |
+| tags                                                               | [[Tag](#tag)]       | この評価メトリクスに適用するタグのリスト。                                         |
 
-フィードバックイベントの場合は、`span_id`、`trace_id`、`session_id`、または `feedback_join_key` のいずれか 1 つのみを指定してください。`eval_scope` を指定する場合、これはターゲットフィールドと一致する必要があります。`span_id` は `"span"` に、`trace_id` は `"trace"` に、`session_id` は `"session"` に、`feedback_join_key` は `"external"` にマップされます。
+フィードバックイベントでは、`span_id`、`trace_id`、`session_id`、または `feedback_join_key` のいずれか 1 つだけを指定します。`eval_scope` を指定する場合はターゲットフィールドと一致させる必要があり、`span_id` は `"span"` に、`trace_id` は `"trace"` に、`session_id` は `"session"` に、`feedback_join_key` は `"external"` に対応します。
 
-#### 送信者 {#submitter}
+#### Submitter {#submitter}
 
 | フィールド | 型 | 説明 |
 |-------|------|-------------|
-| id [*必須*] | 文字列 | フィードバックを送信したユーザー、エージェント、またはその他のエンティティの識別子。|
-| type | 文字列 | 送信者のカテゴリ。推奨値は `user` および `agent` です。|
+| id [*必須*] | string | フィードバックを送信したユーザー、エージェント、またはその他のエンティティの識別子。|
+| type | string | 送信者のカテゴリ。推奨される値は`user`および`agent`です。|
 
 #### JoinOn {#joinon}
 
 | フィールド      | 型            | 説明  |
 |------------|-----------------|--------------|
-| span | [[SpanContext](#spancontext)] | スパン ID とトレース ID を使用して、この評価に関連付けられたスパンを一意に識別します。|
+| span | [[SpanContext](#spancontext)] | スパン ID とトレース ID を使用して、この評価に関連付けられたスパンを一意に識別します。 |
 | tag | [[TagContext](#tagcontext)] | タグのキーと値のペアを使用して、この評価に関連付けられたスパンを一意に識別します。|
 
 #### SpanContext {#spancontext}
 
 | フィールド      | 型            | 説明  |
 |------------|-----------------|--------------|
-| span_id [*必須*] | 文字列 | この評価に関連付けられているスパンのスパン ID。10 進数の文字列である必要があります (例: `"20245611112024561111"`)。インスツルメンテーションによって 16 進数のスパン ID が生成される場合 (OpenTelemetry など) は、送信前に 10 進数に変換してください。|
-| trace_id [*必須*] | 文字列 | この評価に関連付けられているスパンのトレース ID。10 進数の文字列 (例: `"13932955089405749200"`)、または 128 ビットトレース ID の場合は 32 文字の小文字の 16 進数文字列である必要があります。|
+| span_id [*必須*] | string | この評価に関連付けられたスパンのスパン ID。10 進数の文字列である必要があります (例: `"20245611112024561111"`)。インストルメンテーション (OpenTelemetry など) で 16 進数のスパン ID が生成される場合は、送信前に 10 進数に変換します。|
+| trace_id [*必須*] | string | この評価に関連付けられているスパンのトレース ID です。10 進数の文字列 (例: `"13932955089405749200"`) または 128 ビットのトレース ID 用の 32 文字の小文字の 16 進数文字列である必要があります。|
 
 #### TagContext {#tagcontext}
 
 | フィールド      | 型            | 説明  |
 |------------|-----------------|--------------|
-| key [*必須*] | 文字列 | タグキー名。これは、スパンにタグ付けする際に使用したキーと同じである必要があります。 |
-| value [*必須*] | 文字列 | タグの値。この値は、指定されたタグキーと値のペアを持つスパン 1 つのみと一致する必要があります。|
+| key [*必須*] | string | タグのキー名です。これは、スパンにタグを設定する際に使用したキーと同じである必要があります。 |
+| value [*必須*] | string | タグの値です。指定されたタグのキーと値のペアに一致するスパンが、ちょうど1つでなければなりません。|
 
 
 #### EvalMetricsRequestData {#evalmetricsrequestdata}
 
 | フィールド      | 型            | 説明  |
 |------------|-----------------|--------------|
-| type [*必須*]      | 文字列 | リクエストの識別子。`evaluation_metric` に設定します。|
-| attributes [*必須*] | [[属性](#attributes)] | リクエストのボディ。|
+| type [*必須*]      | string | リクエストの識別子です。`evaluation_metric`に設定します。|
+| attributes [*必須*] | [[Attributes](#attributes)] | リクエストの本文です。|
 
 #### EvalMetricError {#evalmetricerror}
 
 | フィールド   | 型   | 説明                                                |
 |---------|--------|------------------------------------------------------------|
-| type    | 文字列 | エラーまたは例外のタイプ (例: `"ValueError"`)。|
-| message | 文字列 | 人間が判読可能なエラーの説明。                |
-| stack   | 文字列 | スタックトレース (利用可能な場合)。                            |
+| type    | string | エラーまたは例外の型 (例: `"ValueError"`)。|
+| message | string | 人が読めるエラーの説明です。                |
+| stack   | string | スタックトレース (利用可能な場合)。                            |
 
-## 参考資料 {#further-reading}
+## 関連資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /ja/llm_observability/setup/sdk/
 [2]: /ja/llm_observability/quickstart/terms/
 [3]: /ja/getting_started/tagging/
-[4]: /ja/llm_observability/configure/evaluations/end_user_feedback
+[4]: /ja/llm_observability/investigate/evaluations/end_user_feedback
 [5]: /ja/llm_observability/instrument/sdk/?tab=python#enriching-spans
+[6]: /ja/llm_observability/instrument/multimodal/

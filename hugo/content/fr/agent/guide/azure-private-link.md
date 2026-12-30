@@ -4,6 +4,8 @@ description: Configurez Azure Private Link pour envoyer des données de télém�
   des endpoints et du DNS.
 title: Connectez-vous à Datadog via Azure Private Link
 ---
+{{% site-region region="us3" %}}
+
 [Azure Private Link][1] vous permet d'envoyer des données de télémétrie à Datadog sans utiliser l'Internet public.
 
 Datadog expose certains de ses services d'ingestion en tant que [services Azure Private Link][2].
@@ -86,6 +88,8 @@ Créez une zone DNS privée pour `agent.`{{< region-param key="dd_site" code="tr
 | Traces | `trace-edge-pl-1.d668729c-d53a-419c-b208-9d09a21b0d54.westus2.azure.privatelinkservice` | `agent.us3.datadoghq.com` |
 | Remote Configuration | `fleet-pl-1.37765ebe-d056-432f-8d43-fa91393eaa07.westus2.azure.privatelinkservice` | `config.us3.datadoghq.com` |
 | Database Monitoring | `dbm-metrics-pl-1.e391d059-0e8f-4bd3-9f21-708e97a708a9.westus2.azure.privatelinkservice` | `dbm-metrics-intake.us3.datadoghq.com` |
+
+{{% /site-region %}}
 
 [1]: https://azure.microsoft.com/en-us/products/private-link
 [2]: https://learn.microsoft.com/en-us/azure/private-link/private-link-service-overview

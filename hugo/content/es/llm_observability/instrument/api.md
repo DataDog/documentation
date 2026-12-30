@@ -153,7 +153,7 @@ Si la solicitud es exitosa, la API responde con un código de red 202 y un cuerp
 #### IO {#io}
 | Campo   | Tipo   | Descripción  |
 |---------|--------|--------------|
-| valor   | cadena | Valor de entrada o salida. Si no se establece, este valor se infiere de los mensajes o documentos. |
+| value        | string                        | Valor de entrada o salida. Si no se establece, este valor se infiere de los mensajes o documentos. |
 | mensajes| [[Mensaje](#message)] | Lista de mensajes. Utilizar solo para tramos de LLM. |
 | documentos| [[Documento](#document)] | Lista de documentos. Úselo solo como salida para tramos de recuperación. |
 | prompt | [Prompt](#prompt) | Metadatos de prompt estructurados que incluyen la plantilla y las variables utilizadas para la entrada del LLM. Esto solo debe usarse para E/S de entrada en tramos de LLM. |
@@ -171,8 +171,8 @@ Si la solicitud es exitosa, la API responde con un código de red 202 y un cuerp
 | Campo                | Tipo   | Descripción              |
 |----------------------|--------|--------------------------|
 | contenido [*obligatorio*] | cadena | El cuerpo del mensaje. |
-| rol                 | cadena | El rol de la entidad.  |
-| llamadas_de_herramienta | [[LlamadaDeHerramienta](#toolcall)] | Lista de llamadas de herramienta realizadas en este mensaje. |
+| role        | string                        | El rol de la entidad.  |
+| tool_calls        | [[ToolCall](#toolcall)]                     | Lista de llamadas de herramienta realizadas en este mensaje. |
 | resultados_de_herramienta | [[ResultadoDeHerramienta](#toolresult)] | Lista de resultados de ejecución de herramientas en este mensaje. |
 | partes_de_audio | [[ParteDeAudio](#audiopart)] | Lista de segmentos de audio adjuntos a este mensaje. Úselo para tramos de LLM multimodales (voz). |
 | partes_de_imagen | [[ParteDeImagen](#imagepart)] | Lista de segmentos de imagen adjuntos a este mensaje. Úselo para tramos de LLM multimodales (visión). |
@@ -207,29 +207,27 @@ Si la solicitud es exitosa, la API responde con un código de red 202 y un cuerp
 
 #### AudioPart {#audiopart}
 
-Un segmento de audio en un mensaje. Proporcione `content` o `attachment_key`.
+Un segmento de audio en un mensaje. Para conocer los formatos admitidos y los límites de tamaño, consulte [Compatibilidad multimodal][6].
 
 | Campo | Tipo | Descripción |
 |-------|------|-------------|
-| mime_type [*obligatorio*] | string | El tipo de medio del audio, como `audio/wav` o `audio/pcm`. |
-| content | string | El audio codificado en base64, transportado en línea con el mensaje. |
-| attachment_key | string | Una referencia al audio almacenado fuera de la carga útil del tramo, en lugar de en línea `content`. |
+| mime_type [*obligatorio*] | string | El tipo de medio del audio, como `audio/wav` o `audio/mpeg`. |
+| content [*obligatorio*] | string | El audio codificado en base64, transportado en línea con el mensaje. |
 
 #### ImagePart {#imagepart}
 
-Una imagen en un mensaje. Proporcione `content` o `attachment_key`.
+Una imagen en un mensaje. Para conocer los formatos admitidos y los límites de tamaño, consulte [Compatibilidad multimodal][6].
 
 | Campo | Tipo | Descripción |
 |-------|------|-------------|
 | mime_type [*obligatorio*] | string | El tipo de medio de la imagen, como `image/png` o `image/jpeg`. |
-| content | string | La imagen codificada en base64, transportada en línea con el mensaje. |
-| attachment_key | string | Una referencia a una imagen almacenada fuera de la carga útil del tramo, en lugar de en línea `content`. |
+| content [*obligatorio*] | string | La imagen codificada en base64, transportada en línea con el mensaje. |
 
 #### ToolDefinition {#tooldefinition}
 
 | Campo | Tipo | Descripción |
 |-------|------|-------------|
-| name | string | The name of the tool. |
+| name        | string                        | El nombre de la herramienta. |
 | description | string | A description of what the tool does. |
 | schema | Dict[key (string), value] | El schema que define los parámetros de la herramienta. |
 
@@ -342,13 +340,13 @@ Tipo: `Dict[key (string), float64]`
 #### SpansRequestData {#spansrequestdata}
 | Campo      | Tipo                          | Descripción                                |
 |------------|-------------------------------|--------------------------------------------|
-| type [*obligatorio*]        | string                        | Identificador de la solicitud. Establecer en `span`. |
+| type [*obligatorio*]        | string                        | Identificador de la solicitud. Establezca en `span`. |
 | attributes [*obligatorio*]  | [SpansPayload](#spanspayload) | El cuerpo de la solicitud.  |
 
 #### SpansPayload {#spanspayload}
 | Campo    | Tipo                | Descripción  |
 |----------|---------------------|--------------|
-| ml_app [*obligatorio*] | cadena              | El nombre de su aplicación de LLM. Consulte [Pautas para nombrar aplicaciones](#application-naming-guidelines).     |
+| ml_app [*requerido*]                                                | string              | El nombre de su aplicación de LLM. Consulte [Pautas para nombrar aplicaciones](#application-naming-guidelines).     |
 | spans [*obligatorio*]  | [[Span](#span)] | Una lista de tramos.           |
 | tags                | [[Etiqueta](#tag)]   | Una lista de etiquetas de nivel superior para aplicar a cada tramo.        |
 | session_id          | cadena              | La sesión a la que pertenece la lista de tramos. También se puede anular o establecer en tramos individuales. |
@@ -375,7 +373,7 @@ El nombre puede tener hasta 193 caracteres de longitud y no puede contener guion
 
 ## API de evaluaciones {#evaluations-api}
 
-<div class="alert alert-info">Para obtener ejemplos completos y orientación sobre cómo crear evaluadores personalizados, consulte la <a href="/llm_observability/guide/evaluation_developer_guide/">Guía para desarrolladores de evaluación</a>.</div>
+<div class="alert alert-info">Para obtener ejemplos completos y orientación sobre cómo crear evaluadores personalizados, consulte la <a href="/llm_observability/investigate/evaluations/evaluation_developer_guide/">Evaluator Developer Guide</a>.</div>
 
 Utilice este punto de conexión para enviar evaluaciones y comentarios de los usuarios finales a Datadog. Las evaluaciones pueden asociarse con tramos, trazas o sesiones. Los comentarios de los usuarios finales pueden asociarse con tramos, trazas, sesiones o una clave de unión de comentarios definida por el cliente.
 
@@ -395,13 +393,13 @@ Para enviar comentarios, configure `event_kind` en `feedback`. Los eventos de re
 
 Use `feedback_join_key` cuando los comentarios se apliquen a una entidad externa, como un ID de incidente, ID de informe, ID de tarea o ID de verificación de lanzamiento, en lugar de a un solo tramo, traza o sesión. Para que los comentarios aparezcan con la telemetría relacionada, establezca el mismo `feedback_join_key` en los tramos relacionados cuando los envíe con la [API de tramos](#spans-api) o añadiendo una etiqueta `feedback_join_key:incident-1234` a través de [Enriquecer tramos][5].
 
-Para crear widgets de tablero a partir de la retroalimentación, cree el widget como lo haría para una evaluación y añada el filtro `@event_kind:feedback`.
+Para crear widgets de panel a partir de la retroalimentación, cree el widget como lo haría para una evaluación y añada el filtro `@event_kind:feedback`.
 
-<div class="alert alert-info">La compatibilidad para filtrar tramos, trazas o sesiones por comentarios no está disponible. Por ejemplo, todavía no puede filtrar trazas solo para aquellas con comentarios de pulgar hacia abajo. Utilice tableros con alcance a <code>@event_kind:feedback</code> en su lugar.</div>
+<div class="alert alert-info">El filtrado de spans, traces o sessions por feedback no está disponible a través de la API HTTP. Para filtrar por feedback, por ejemplo, para encontrar solo traces con feedback de pulgar hacia abajo, utilice <a href="/llm_observability/investigate/querying/#feedback-queries">Trace Explorer</a>. Para analizar el feedback en los paneles, establezca el contexto de los widgets en <code>@event_kind:feedback</code>.</div>
 
 ### Solicitud {#request-1}
 
-#### Encabezados (obligatorio) {#headers-required-1}
+#### Encabezados (obligatorios) {#headers-required-1}
 - `DD-API-KEY=<YOUR_DATADOG_API_KEY>`
 - `Content-Type="application/json"`
 
@@ -617,7 +615,7 @@ Para crear widgets de tablero a partir de la retroalimentación, cree el widget 
 
 #### Atributos {#attributes}
 
-| Campo | Tipo | Descripción |
+| Campo   | Tipo         | Descripción                                         |
 |---------|--------------|-----------------------------------------------------|
 | métricas [*obligatorio*] | [[EvalMetric](#evalmetric)] | Una lista de evaluaciones o eventos de retroalimentación. |
 | etiquetas        | [[Tag](#tag)] | Una lista de etiquetas para aplicar a todas las evaluaciones o eventos de retroalimentación en la carga útil. |
@@ -685,7 +683,7 @@ Para eventos de comentarios, proporcione exactamente uno de `span_id`, `trace_id
 
 | Campo      | Tipo            | Descripción  |
 |------------|-----------------|--------------|
-| tipo [*obligatorio*]      | string | Identificador para la solicitud. Establecer en `evaluation_metric`. |
+| type [*obligatorio*]        | string                        | Identificador de la solicitud. Establecer en `evaluation_metric`. |
 | atributos [*obligatorio*] | [[Atributos](#attributes)] | El cuerpo de la solicitud. |
 
 #### EvalMetricError {#evalmetricerror}
@@ -703,5 +701,6 @@ Para eventos de comentarios, proporcione exactamente uno de `span_id`, `trace_id
 [1]: /es/llm_observability/setup/sdk/
 [2]: /es/llm_observability/quickstart/terms/
 [3]: /es/getting_started/tagging/
-[4]: /es/llm_observability/configure/evaluations/end_user_feedback
+[4]: /es/llm_observability/investigate/evaluations/end_user_feedback
 [5]: /es/llm_observability/instrument/sdk/?tab=python#enriching-spans
+[6]: /es/llm_observability/instrument/multimodal/

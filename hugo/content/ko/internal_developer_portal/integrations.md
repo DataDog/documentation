@@ -4,17 +4,17 @@ aliases:
 - /ko/tracing/service_catalog/integrations
 - /ko/service_catalog/integrations
 - /ko/software_catalog/integrations
-description: Internal Developer Portal을 PagerDuty, Opsgenie, GitHub, Jira 및 CI/CD
-  플랫폼을 포함한 타사 도구와 연결하여 Catalog 메타데이터를 보강하고 액션을 자동화하세요.
+description: Internal Developer Portal을 PagerDuty, Opsgenie, GitHub, GitLab, Jira
+  및 CI/CD 플랫폼을 포함한 타사 도구와 연결하여 Catalog 메타데이터를 보강하고 액션을 자동화하세요.
 further_reading:
 - link: /internal_developer_portal/catalog/entity_model/
-  tag: 문서
+  tag: 설명서
   text: 서비스 정의 API에 대해 자세히 알아보기
 - link: /integrations/opsgenie/
-  tag: 문서
+  tag: 설명서
   text: Opsgenie 통합에 대해 자세히 알아보기
 - link: /integrations/pagerduty/
-  tag: 문서
+  tag: 설명서
   text: PagerDuty 통합에 대해 자세히 알아보기
 title: Integrations
 ---
@@ -43,7 +43,7 @@ Internal Developer Portal의 PagerDuty 및 Opsgenie 통합은 다음 {{< region-
 | [Microsoft Teams][7] | 인시던트 협업을 위해 Teams 채널로 메시지나 프롬프트를 보냅니다. | `Make a decision`, `Send a message` <br> [사용 가능한 모든 액션 보기.][37] |
 | [Jira][8] | Datadog에서 직접 이슈를 생성하고 업데이트합니다. | `Create issue`, `Add comment` <br> [사용 가능한 모든 액션 보기.][38] |
 | [Asana][9] | Asana 태스크를 생성 및 업데이트하고, 사용자를 할당하며, 태그를 적용합니다. | `Add tag to task`, `Update task completed status` <br> [사용 가능한 모든 액션 보기.][39] |
-| [LaunchDarkly][10] | Feature Flag 변경 사항을 추적하고, 개발자가 플랫폼을 벗어나지 않고 변경할 수 있도록 하며, 변경 사항을 기반으로 자동화를 수행합니다. | `Add expire user target date`, `Toggle feature flag` <br> [사용 가능한 모든 액션 보기.][40] |
+| [LaunchDarkly][10] | 기능 플래그 변경 사항을 추적하고, 개발자가 플랫폼을 벗어나지 않고 변경할 수 있도록 하며, 변경 사항을 기반으로 자동화를 수행합니다. | `Add expire user target date`, `Toggle feature flag` <br> [사용 가능한 모든 액션 보기.][40] |
 
 ### 설정 예시 {#setup-examples}
 
@@ -104,7 +104,7 @@ Internal Developer Portal의 PagerDuty 및 Opsgenie 통합은 다음 {{< region-
 | [GitLab][12] | 이슈, 병합 요청, 브랜치 및 커밋 관리. | `Approve merge request`, `Cherry pick commit` <br> [사용 가능한 모든 액션 보기.][42] |
 | 기타(Bitbucket, Azure Repos) | Datadog Catalog 또는 Action Catalog에서 기본적으로 지원되지 않는 플랫폼과 상호 작용합니다. | 해당 없음. HTTP 액션 및 요청을 사용하여 플랫폼 API 호출 |
 
-GitHub를 사용하여 엔터티 정의를 관리하고 GitHub 통합을 구성하여 정의를 Catalog로 자동으로 가져올 수도 있습니다. [엔터티 정의 생성 및 GitHub에서 가져오기][83]에 대해 자세히 알아보세요.
+GitHub 또는 GitLab을 사용하여 엔터티 정의를 관리하고 GitHub 통합 또는 GitLab 통합을 구성하여 정의를 Catalog로 자동으로 가져올 수도 있습니다. [엔터티 정의 생성 및 GitHub 또는 GitLab에서 가져오기][83]에 대해 자세히 알아보세요.
 
 ## CI/CD {#cicd}
 
@@ -175,6 +175,6 @@ Datadog의 인프라 통합 및 [Resource Catalog][54]는 AWS, Azure 및 GCP 전
 [62]: https://support.atlassian.com/opsgenie/docs/api-key-management/
 [63]: https://support.pagerduty.com/docs/service-directory
 [82]: /ko/internal_developer_portal/catalog/entity_model
-[83]: /ko/internal_developer_portal/catalog/set_up/create_entities#github-integration
+[83]: /ko/internal_developer_portal/catalog/set_up/create_entities#github-and-gitlab-integrations
 [84]: /ko/internal_developer_portal/catalog/set_up/import_entities#import-from-servicenow
 [85]: /ko/internal_developer_portal/catalog/set_up/import_entities#entities-from-backstage

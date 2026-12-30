@@ -11,22 +11,22 @@ further_reading:
 - link: https://www.datadoghq.com/blog/datadog-event-management/
   tag: 블로그
   text: AIOps 기반 Event Management를 통해 더 빠르게 알림을 집계하고 상호 연관성을 파악하여 조치를 취하세요.
-site_support_id: case_management
+site_support_id: correlation
 title: Event Management 분류 받은 편지함
 ---
 ## 개요 {#overview}
 
-Datadog Event Management [분류 받은 편지함][4]은 모든 소스의 관련 이벤트를 실행 가능한 작업 항목으로 통합하여 인시던트 대응을 간소화합니다. 이 중앙 집중식 보기는 노이즈를 줄이고 팀이 더 효과적으로 분류, 조사 및 협업하는 데 도움을 줍니다. 사용자 지정 저장된 뷰를 사용하면 우선순위가 높은 작업 항목에 집중하고 상관관계가 있는 경보, 관련 변경 사항 및 텔레메트리를 모두 한곳에서 검토할 수 있습니다.
+Datadog Event Management [Triage Inbox][4]는 모든 소스의 관련 이벤트를 실행 가능한 작업 항목으로 통합하여 인시던트 대응을 간소화합니다. 이 중앙 집중식 보기는 노이즈를 줄이고 팀이 더 효과적으로 분류, 조사 및 협업하는 데 도움을 줍니다. 사용자 지정 저장된 뷰를 사용하면 우선순위가 높은 작업 항목에 집중하고 상관관계가 있는 경보, 관련 변경 사항 및 텔레메트리를 모두 한곳에서 검토할 수 있습니다.
 
 ## 작업 항목 분류 및 조사 {#triaging-and-investigating-work-items}
 
-작업 항목 분류 및 조사는 수신되는 작업 항목을 정렬, 필터링 및 관리할 수 있는 분류 받은 편지함에서 시작됩니다. Datadog 내외에서 팀원들과 협업하여 대응을 조정하세요. 여기에서 필요에 따라 작업 항목의 우선순위를 지정하고, 할당하고, 조사하고, 에스컬레이션하여 더 빠른 해결을 도모할 수 있습니다.
+작업 항목 분류 및 조사는 수신되는 작업 항목을 정렬, 필터링 및 관리할 수 있는 Triage Inbox에서 시작됩니다. Datadog 내외에서 팀원들과 협업하여 대응을 조정하세요. 여기에서 필요에 따라 작업 항목의 우선순위를 지정하고, 할당하고, 조사하고, 에스컬레이션하여 더 빠른 해결을 도모할 수 있습니다.
 
 {{< img src="/events/triage_inbox/event_mgmt_inbox.mp4" alt="Event Management 받은 편지함, 우선순위별 정렬, 상태 변경 및 우선순위 기능 강조" video=true >}}
 
 ## 시작하기 {#getting-started}
 
-1. [{{< ui >}}Event Management{{< /ui >}} > {{< ui >}}Triage Inbox{{< /ui >}}][4]로 이동합니다.
+1. [{{< ui >}}Event Management{{< /ui >}} > {{< ui >}}Triage Inbox{{< /ui >}}][4]으로 이동합니다.
 2. 왼쪽 패널에서 프로젝트를 선택하여 {{< ui >}}Open{{< /ui >}}, {{< ui >}}In Progress{{< /ui >}}, {{< ui >}}Closed{{< /ui >}}, {{< ui >}}Archived{{< /ui >}}와 같은 기본 상태 보기를 표시합니다.
 3. 디스플레이 설정 아이콘을 사용하여 {{< ui >}}split view{{< /ui >}}(상세 작업 항목용) 또는 {{< ui >}}table view{{< /ui >}}(일괄 작업 항목 검토 및 열 구성용) 중에서 선택합니다. {{< ui >}}Sort By{{< /ui >}} 드롭다운 옵션을 사용하여 받은 편지함 순위를 사용자 지정합니다. 옵션에는 {{< ui >}}Priority{{< /ui >}}, {{< ui >}}Created at{{< /ui >}}, 또는 {{< ui >}}Last Updated{{< /ui >}}가 포함됩니다. 나중에 사용자 지정 받은 편지함을 다시 사용하려면 {{< ui >}}Save{{< /ui >}}를 클릭합니다.
 5. 분류 중에 작업 항목 카드에서 상태, 우선순위 및 할당을 직접 업데이트합니다.
