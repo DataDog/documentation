@@ -45,6 +45,7 @@ title: インテグレーションガイド
     {{< nextlink href="integrations/guide/aws-integration-troubleshooting" tag=" AWS" >}}AWS インテグレーションのトラブルシューティング{{< /nextlink >}}
     {{< nextlink href="integrations/guide/aws-metric-name-filters" tag=" AWS" >}}API を使用した AWS メトリクス名フィルターの構成{{< /nextlink >}}
     {{< nextlink href="integrations/guide/monitor-your-aws-billing-details" tag=" AWS" >}}AWS の請求の詳細を監視する{{< /nextlink >}}
+    {{< nextlink href="integrations/guide/aws-service-quotas" tag=" AWS" >}}AWSサービスクォータを監視する{{< /nextlink >}}
     {{< nextlink href="integrations/guide/error-datadog-not-authorized-sts-assume-role" tag=" AWS" >}}エラー: Datadog に sts:AssumeRole を実行する権限がない{{< /nextlink >}}
     {{< nextlink href="integrations/guide/aws-cloudwatch-metric-streams-with-kinesis-data-firehose" tag=" AWS" >}}Amazon Data Firehose を使用した AWS CloudWatch メトリクスストリーム{{< /nextlink >}}
     {{< nextlink href="integrations/guide/amazon_cloudformation" tag=" AWS" >}}Amazon CloudFormation の使用{{< /nextlink >}}

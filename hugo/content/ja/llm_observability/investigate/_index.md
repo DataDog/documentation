@@ -4,7 +4,7 @@ aliases:
 description: Agent Observability でアプリケーションをさらに詳しく確認する方法。
 further_reading:
 - link: https://learn.datadoghq.com/courses/llm-obs-investigations
-  tag: 学習センター
+  tag: ラーニングセンター
   text: Agent Observability で調査する
 title: 調査
 ---
@@ -42,7 +42,7 @@ title: 調査
 
 {{< img src="llm_observability/index/llm_example_eval_light.png" alt="Agent Observability の [Evaluations] タブにおけるスパンの詳細ビュー。[Confirmed Contradiction]、フラグが付けられた出力、コンテキスト引用、およびフラグが付けられた理由の説明を含む [Hallucination evaluation] を表示します。" style="width:100%">}}
 
-オンライン評価を使用して、LLM Agent またはアプリケーションが品質基準を満たしていることを確認します。Datadog でホストおよび管理される評価、カスタム評価の取り込み、および安全性モニタリング機能に関する包括的な情報については、[評価ドキュメント][5] を参照してください。
+オンライン評価を使用して、LLM agent やアプリケーションが品質基準を満たせるようにしてください。Datadog がホストおよび管理する evaluator、カスタム評価の取り込み、安全性の監視機能に関する詳しい情報は、[Evaluations ドキュメント][5]を参照してください。
 
 ### LLM アプリケーションのトレースとスパンをクエリする {#query-your-llm-applications-traces-and-spans}
 
@@ -92,4 +92,4 @@ Datadog APM でインスツルメンテーションされたアプリケーシ�
 [5]: /ja/llm_observability/investigate/evaluations/
 [6]: https://app.datadoghq.com/dash/integration/llm_operational_insights?fromUser=false&refresh_mode=sliding&from_ts=1758905575629&to_ts=1758909175629&live=true
 [7]: /ja/llm_observability/configure/prompt_management
-[8]: /ja/llm_observability/configure/prompt_experimentation
+[8]: /ja/llm_observability/improve/online_experiments/prompt_experimentation/

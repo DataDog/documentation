@@ -18,7 +18,7 @@ aliases:
 description: PR 게이트를 사용하여 팀에서 프로덕션에 배포되는 코드를 제어하도록 하는 방법을 알아보세요.
 further_reading:
 - link: /tests/guides/setup_new_flaky_pr_gate/
-  tag: 문서
+  tag: 설명서
   text: 신규 불안정한 테스트 PR 게이트 설정
 - link: https://www.datadoghq.com/blog/azure-devops-source-code-integration/
   tag: 블로그
@@ -152,7 +152,7 @@ PR 게이트 규칙을 생성하려면 [설정 문서][7]를 참조하세요.
 [9]: /ko/monitors/
 [10]: /ko/security/code_security/secret_scanning/
 [11]: /ko/tests/flaky_tests/
-[12]: /ko/source_code/features/#pr-comments
+[12]: /ko/source_code/pr-comments/
 [13]: /ko/integrations/gitlab-source-code/
 [14]: /ko/integrations/bitbucket-source-code/
 [15]: /ko/pr_gates/setup/

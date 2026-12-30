@@ -98,12 +98,6 @@ ID 공급자를 통해 외부에서 관리되는 팀은 헤더에 **Managed** �
 
 ## 팀 계층 구조 {#team-hierarchies}
 
-{{< site-region region="gov,gov2" >}}
-<div class="alert alert-warning">
-이 기능은 선택한 Datadog 사이트에서는 지원되지 않습니다({{< region-param key="dd_site_name" >}}).
-</div>
-{{< /site-region >}}
-
 Teams 맵을 구축하여 팀 계층 구조를 시각화하고, 팀을 서로 중첩(하위 팀)시켜 회사의 실제 구조를 반영할 수 있습니다. 그 결과 평면적이고 연결되지 않은 팀 목록보다 더 완전한 소유권 모델이 생성됩니다. 팀의 관련 팀, 상위 팀, 자매 팀 및 하위 팀은 해당 팀 페이지의 **Info** 탭에 있는 **Hierarchy** 섹션에 표시됩니다. 조직 내 모든 팀의 전체 맵을 탐색하려면 Datadog Internal Developer Portal의 [Teams 맵][7]을 참조하세요.
 
 {{< img src="/account_management/teams/github/manage/teams-map.png" alt="상위 팀과 하위 팀의 계층 구조를 보여주는 Teams 맵. 선택한 팀의 세부 정보 패널에는 해당 팀의 구성원과 하위 팀이 표시됩니다." style="width:100%;" >}}

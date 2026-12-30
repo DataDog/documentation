@@ -13,7 +13,7 @@ further_reading:
 title: Java 互換性要件
 type: multi-code-lang
 ---
-## 互換性{#compatibility}
+## 互換性 {#compatibility}
 
 Java Datadog Trace ライブラリはオープンソースです。詳細については、[GitHub リポジトリ][1]をご覧ください。
 
@@ -361,7 +361,7 @@ GraalVM Native Image は、Java アプリケーションをネイティブ実行
 GraalVM Native Image を使用して Datadog Java SDK をセットアップするには、次の手順に従ってください。
 
 1. [Java アプリケーションのトレース][6]に記載されている手順に従ってアプリケーションをインスツルメントします。
-2. `native-image` コマンドでネイティブ実行可能ファイルをビルドする際に `-J-javaagent:/path/to/dd-java-agent.jar` 引数を追加します。たとえば、次のようになります。
+2. `native-image` コマンドでネイティブ実行可能ファイルをビルドする際に `-J-javaagent:/path/to/dd-java-agent.jar` 引数を追加します。例:
    ```shell
    native-image -J-javaagent:/path/to/dd-java-agent.jar -jar App.jar
    ```
@@ -376,7 +376,7 @@ GraalVM Native Image を使用して Datadog Java SDK をセットアップす�
 Quarkus Native を使用して Datadog Java SDK をセットアップするには、次の手順に従ってください。
 
 1. [Java アプリケーションのトレース][6]に記載されている手順に従ってアプリケーションをインスツルメントします。
-2. ネイティブ実行可能ファイルをビルドする際に `quarkus.native.additional-build-args` プロパティを使用します。たとえば、次のようになります。
+2. ネイティブ実行可能ファイルをビルドする際に `quarkus.native.additional-build-args` プロパティを使用します。例:
    ```shell
    ./mvnw package -Dnative -Dquarkus.native.additional-build-args='-J-javaagent:/path/to/dd-java-agent.jar'
    ```
@@ -531,7 +531,7 @@ java.lang.NoClassDefFoundError: Could not initialize class jnr.unixsocket.UnixSo
 [5]: /ja/tracing/trace_collection/otel_instrumentation/java/
 [7]: https://www.graalvm.org/downloads/
 [9]: /ja/tracing/trace_explorer/
-[10]: /ja/opentelemetry/interoperability/instrumentation_libraries/?tab=java
+[10]: /ja/opentelemetry/instrument/ddot_sdks/instrumentation_libraries/?tab=java
 [11]: /ja/containers/cluster_agent/admission_controller/?tab=datadogoperator#configure-apm-and-dogstatsd-communication-mode
 [12]: /ja/tracing/trace_collection/library_config/#agent
 [13]: https://openjdk.org/jeps/472

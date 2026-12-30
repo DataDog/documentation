@@ -44,7 +44,7 @@ further_reading:
 is_beta: false
 title: PR ゲート
 ---
-## 概要{#overview}
+## 概要 {#overview}
 
 PR ゲートを使用すると、基準を満たさないコードを含むプルリクエストのマージをブロックするルールを構成することで、ソフトウェアのセキュリティと品質を管理できます。基準を満たさないコードを含むプルリクエストのマージを防止することで、最終的に本番環境にデプロイされるコードが組織の高い基準に適合していることを確認し、インシデントを削減し、望ましくない動作を最小限に抑えることができます。
 
@@ -73,7 +73,7 @@ PR ゲートでは、絵文字リアクション ([PR コメント][12]と同様
   PR ゲートは、ソースブランチとは異なるリポジトリの宛先ブランチをターゲットとするプルリクエスト (つまり、フォークしたリポジトリからメイン リポジトリへのマージ) ではサポートされません。PR ゲートは、マージキューを使用している GitHub リポジトリでは必須として設定できません。
 </div>
 
-## ルールタイプ {#rule-types}
+## ルールの種類 {#rule-types}
 
 PR ゲートは以下のルールタイプを提供します。
 
@@ -152,7 +152,7 @@ PR ゲートルールは、[[{{< ui >}}PR Gates Rules{{< /ui >}}][8]] ページ�
 [9]: /ja/monitors/
 [10]: /ja/security/code_security/secret_scanning/
 [11]: /ja/tests/flaky_tests/
-[12]: /ja/source_code/features/#pr-comments
+[12]: /ja/source_code/pr-comments/
 [13]: /ja/integrations/gitlab-source-code/
 [14]: /ja/integrations/bitbucket-source-code/
 [15]: /ja/pr_gates/setup/

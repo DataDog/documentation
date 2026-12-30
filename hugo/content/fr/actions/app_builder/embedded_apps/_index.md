@@ -11,26 +11,20 @@ further_reading:
   text: Action Catalog
 title: Intégrez des applications App Builder
 ---
-{{< site-region region="gov" >}}
-<div class="alert alert-info">
-App Builder est en préversion sur le site Datadog Government US1-FED.
-</div>
-{{< /site-region >}}
-
-
 Lorsque vous avez des applications Datadog App Builder intégrées dans vos dashboards, vous pouvez effectuer des actions directes sur vos ressources, et toutes les données et le contexte pertinents sont immédiatement disponibles. Liez votre application à la plage temporelle et aux variables de modèle du dashboard pour définir dynamiquement le périmètre des actions de l'application, ce qui vous permet d'effectuer des actions dans votre environnement dans tout périmètre nécessaire.
 
 <div class="alert alert-info">Cette page décrit l'intégration des applications App Builder, que vous créez dans Datadog avec un éditeur low-code par glisser-déposer. Pour intégrer une application créée avec <a href="/actions/datadog_apps/">Datadog Apps</a>, que vous écrivez localement sous forme de code en React et TypeScript, consultez <a href="/actions/datadog_apps/embed_apps/">Embed Apps</a>.</div>
 
 ## Ajoutez des applications à votre dashboard {#add-apps-to-your-dashboard}
 
-Ajoutez une application précédemment publiée à votre dashboard en faisant glisser le type de widget {{< ui >}}App{{< /ui >}} depuis la barre d'outils des widgets du dashboard :
+Pour ajouter une application précédemment publiée à votre dashboard :
 
-{{< img src="/actions/app_builder/embedded_apps/app-widget-select.png" alt="La barre d'outils des widgets du dashboard avec le type de widget App mis en surbrillance" style="width:30%;">}}
+1. Ouvrez le dashboard où vous souhaitez ajouter l'application.
+1. Cliquez sur {{< ui >}}Add Widgets{{< /ui >}} pour ouvrir le tiroir de widgets.
+1. Sélectionnez l'onglet {{< ui >}}Apps{{< /ui >}}, puis faites glisser le widget {{< ui >}}App{{< /ui >}} sur le dashboard.
+1. Dans la fenêtre modale App Editor, sélectionnez une application et donnez-lui un titre.
 
-La fenêtre modale App Editor s'affiche, vous permettant de sélectionner une application et de lui donner un titre :
-
-{{< img src="/actions/app_builder/embedded_apps/app-editor.png" alt="La fenêtre modale App Editor avec une application sélectionnée et un titre de widget" style="width:80%;">}}
+L'onglet {{< ui >}}Apps{{< /ui >}} comprend également une section **Created by Datadog** avec des applications prêtes à l'emploi pour des tâches courantes, telles que la gestion des ressources AWS ou Azure et des configurations PagerDuty ou LaunchDarkly. Faites glisser l'une de ces applications sur votre dashboard pour ajouter une application fonctionnelle sans avoir à en créer une vous-même.
 
 ## Synchronisez votre application avec les variables de modèle et de plage temporelle du dashboard {#sync-your-app-with-dashboard-template-and-time-frame-variables}
 
@@ -101,11 +95,11 @@ Pour ajouter un bouton qui définit la valeur d'un composant de sélection de pl
 1. Ajoutez un composant de sélection de plage de dates à votre application et nommez-le « dateRangePicker0 ».
 1. Ajoutez un bouton à votre application.
 1. Sous {{< ui >}}Events{{< /ui >}} : renseignez les valeurs suivantes :
-    - {{< ui >}}Event{{< /ui >}} : {{< ui >}}click{{< /ui >}}
-    - {{< ui >}}Reaction{{< /ui >}} : {{< ui >}}Set Component State{{< /ui >}}
-    - {{< ui >}}Component{{< /ui >}} : {{< ui >}}dateRangePicker0{{< /ui >}}
-    - {{< ui >}}State Function{{< /ui >}} : {{< ui >}}setValue{{< /ui >}}
-    - {{< ui >}}Value{{< /ui >}} : `${global?.dashboard?.timeframe}`
+    - {{< ui >}}Event{{< /ui >}}: {{< ui >}}click{{< /ui >}}
+    - {{< ui >}}Reaction{{< /ui >}}: {{< ui >}}Set Component State{{< /ui >}}
+    - {{< ui >}}Component{{< /ui >}}: {{< ui >}}dateRangePicker0{{< /ui >}}
+    - {{< ui >}}State Function{{< /ui >}}: {{< ui >}}setValue{{< /ui >}}
+    - {{< ui >}}Value{{< /ui >}}: `${global?.dashboard?.timeframe}`
 1. Enregistrez et publiez votre application.
 
 ## Ajoutez des applications au Catalog {#add-apps-to-catalog}

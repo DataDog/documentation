@@ -102,29 +102,19 @@ Windows ホスト全体で Java および .NET アプリケーションをイン
 
 ### 既存の Agent のインストール {#existing-agent-installation}
 
-Datadog Agent がすでにインストールされている場合は、Fleet Automation を使用して SSI を有効にします。
+Datadog Agentが既にインストールされている場合は、DatadogからリモートでSSIを有効にしてください。各ホストでコマンドを実行する必要はありません。
 
-1. Datadog で、[{{< ui >}}Fleet Automation{{< /ui >}} > {{< ui >}}Configuration{{< /ui >}}][6] に移動します。
-1. {{< ui >}}Configure Agents{{< /ui >}} をクリックします。
-1. フィルターを適用して、構成する Agent を選択し、**次へ**をクリックします。
-
-   {{< img src="tracing/trace_collection/filter-agents.png" alt="環境、オペレーティングシステム、ホスト名ごとにスコープを設定するオプションがある、Fleet Automation のエージェントフィルタリング画面" style="width:100%;" >}}
-
-1. {{< ui >}}Application Performance Monitoring (APM){{< /ui >}} タイルをクリックし、{{< ui >}}Next{{< /ui >}} をクリックします。
-
-   {{< img src="tracing/trace_collection/select-products-core-obs.png" alt="Application Performance Monitoring (APM) タイルが表示されている Fleet Automation での製品選択画面" style="width:80%;" >}}
-
-1. {{< ui >}}Configure SDKs Installation{{< /ui >}} 画面で {{< ui >}}Yes{{< /ui >}} をクリックして、SDK を自動的にインストールします。{{< ui >}}Use latest version{{< /ui >}} を選択するか、チェックを外して個別の SDK バージョンを指定します。
-
-   {{< img src="tracing/trace_collection/configure-sdks-installation.png" alt="SDK の自動インストールを有効にしてバージョンを選択するオプションがある、Fleet Automation の SDK インストール設定画面" style="width:60%;" >}}
-
-1. {{< ui >}}Next{{< /ui >}} をクリックします。
-1. 構成を確認し、{{< ui >}}Deploy Configuration{{< /ui >}} をクリックします。
+1. Datadogで、[**APM > Instrument a Service**][6]に移動します。
+1. {{< ui >}}How do you want to instrument these hosts?{{< /ui >}}で、{{< ui >}}Deploy on existing hosts{{< /ui >}}を選択し、Datadog Agentを通じてリモートでサービスをインスツルメントします。
+1. {{< ui >}}Which hosts should we instrument?{{< /ui >}}で、スコープフィルター（{{< ui >}}Environments{{< /ui >}}、{{< ui >}}Hostname{{< /ui >}}、{{< ui >}}APM enabled{{< /ui >}}）を使用してホストを絞り込みます。次に、{{< ui >}}Eligible for deployment{{< /ui >}}タブでインスツルメントするAgentを選択します。インスツルメントできないホストは{{< ui >}}Excluded from deployment{{< /ui >}}タブに表示されます。
+1. Datadog がトレーシング SDK を自動的にインストールするように、{{< ui >}}Configure SDKs installation{{< /ui >}}で{{< ui >}}Yes{{< /ui >}}をクリックしてください。最新バージョンではなく特定のSDKバージョンを固定するには、{{< ui >}}Customize library versions{{< /ui >}}を展開します。
+1. {{< ui >}}Configure rollout strategy{{< /ui >}}で、一度にデプロイ先とする Agent の割合を選択します。Datadog には、設定に応じたステージと推定所要時間が表示されます。3つのAgentで連続して失敗した場合、または失敗が全体の10%に達した場合、デプロイメントは自動的に一時停止します。デプロイメントは後で再実行できます。
+1. {{< ui >}}Review and apply APM instrumentation{{< /ui >}}で{{< ui >}}Configuration Summary{{< /ui >}}をチェックし（{{< ui >}}Summary{{< /ui >}}と{{< ui >}}YAML{{< /ui >}}を切り替えます）、{{< ui >}}Apply Instrumentation{{< /ui >}}をクリックします。
 1. インスツルメンテーションルールを構成します。
 
    ホスト全体の SSI は、ホスト上のすべての Java アプリケーションと、IIS で実行されているすべての .NET アプリケーションを自動的にインスツルメントします。IIS の外部で実行されている .NET アプリケーションをインスツルメントするには、それらを許可する[インスツルメンテーションルールを定義する](#define-instrumentation-rules)必要があります。インスツルメンテーションルールを使用して、ホスト上のどの Java アプリケーションまたは IIS 内のどの .NET アプリケーションをインスツルメントするかを詳細に制御することもできます。
 
-## インストールを検証する {#verify-the-installation}
+## インストールの検証 {#verify-the-installation}
 
 1. 管理者 PowerShell セッションから、Agent が正常であり、APM Agent が実行されていることを確認します。
 
@@ -153,7 +143,7 @@ SSI がアプリケーションに Datadog SDK をロードし、分散トレー
 ### インスツルメンテーションルールを定義する {#define-instrumentation-rules}
 
 {{< site-region region="gov" >}}
-<div class="alert alert-warning">インスツルメンテーションルールは、選択した <a href="/getting_started/site">Datadog サイト</a> ({{< region-param key="dd_site_name" >}}) ではサポートされていません。</div>
+<div class="alert alert-warning">インスツルメンテーションルールは、選択した <a href="/getting_started/site">Datadog サイト</a> ({{< region-param key="dd_site_name" >}})。</div>
 {{< /site-region >}}
 
 {{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
@@ -162,7 +152,7 @@ SSI がアプリケーションに Datadog SDK をロードし、分散トレー
 
 インスツルメンテーションルールを使用すると、Windows ホスト上で SSI によって自動的にインスツルメントされるプロセスを制御できます。IIS 外で実行されている .NET アプリケーションをインスツルメントするには、ルールが必要です。また、ホスト上のどの Java アプリケーションや IIS 内のどの .NET アプリケーションをインスツルメントするかを詳細に制御する上でも役立ちます。
 
-**注**：Bits AIを使用して、自然言語でインスツルメンテーションルールを作成できます。インスツルメンテーションするプロセスを記述すると、Bits AIが対応するルールを生成します。
+**注**：Bits AIを使用して、自然言語でインスツルメンテーションルールを作成できます。インスツルメントするプロセスを記述すると、Bits AIが対応するルールを生成します。
 
 インスツルメンテーションルールを構成するには、以下の手順を実行します。
 
@@ -232,7 +222,7 @@ Remote Configuration が有効な場合、ルールはすべてのホストに�
 &"C:\Program Files\Datadog\Datadog Agent\bin\datadog-installer.exe" remove datadog-apm-library-dotnet
 ```
 
-## トラブルシューティング {#troubleshooting}
+## トラブルシューティング{#troubleshooting}
 
 SSI で APM を有効にする際に問題が発生した場合は、[SSI トラブルシューティングガイド][4] を参照してください。
 
@@ -245,5 +235,5 @@ SSI で APM を有効にする際に問題が発生した場合は、[SSI トラ
 [3]: /ja/tracing/trace_collection/library_config/
 [4]: /ja/tracing/trace_collection/automatic_instrumentation/single-step-apm/troubleshooting
 [5]: https://app.datadoghq.com/apm/service-setup/workload-selection
-[6]: https://app.datadoghq.com/fleet/agent-management
+[6]: https://app.datadoghq.com/apm/instrumentation
 [7]: https://app.datadoghq.com/apm/services

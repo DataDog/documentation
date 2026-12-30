@@ -12,7 +12,7 @@ further_reading:
   text: API キーとアプリケーションキー
 title: YAML から実験メトリクスを同期する
 ---
-## 概要{#overview}
+## 概要 {#overview}
 
 実験メトリクスは、収益、コンバージョン率、ページビューなど、実験を評価するために使用する成果を定義します。これらのメトリクスを Datadog で手動で作成するか、YAML でウェアハウスメトリクスを定義してください。Datadog Experiments Metric Sync CLI を使用して、YAML 定義を Datadog に同期してください。
 
@@ -23,17 +23,27 @@ title: YAML から実験メトリクスを同期する
 - メトリクスの変更が承認された後、CI から適用する。
 - 同期されたメトリクスを、実験の意思決定のためにデフォルトで認定済みとしてマークする。
 
-Metric Sync は、プランと適用のワークフローをサポートしています。`plan` コマンドは、YAML を検証し、Datadog が行う変更をプレビューします。`execute` コマンドは、YAML を検証し、書き込み操作を送信して、完了を待機します。結果には、変更数、オブジェクト ID、フィールドの変更、ブロックされた理由、警告、および利用可能なエラー詳細が含まれます。プランには提案された変更が表示されます。操作が失敗した場合、それらの変更が適用されたかどうかは確認されません。
+Metric Sync は、プランと適用のワークフローをサポートしています。`plan` コマンドは、YAML を検証し、Datadog が行う変更をプレビューします。`execute` コマンドは、YAML を検証し、書き込み操作を送信して、完了を待機します。結果には、変更数、オブジェクト ID、フィールドの変更、ブロックされた理由、警告、および利用可能なエラー詳細が含まれます。
 
-## 前提条件{#prerequisites}
+## 前提条件 {#prerequisites}
 
 Metric Sync を使用する前に、以下が必要です。
 
 - Product Analytics と Experiments が有効になっている Datadog アカウント。
 - 接続されたデータウェアハウス。「[データウェアハウスを接続する][1]」を参照してください。
 - ソースクエリの列にマッピングする `User` などの既存のサブジェクトタイプ。
-- 実験メトリクスを作成および更新するために必要な Product Analytics 権限。同期されたメトリクスはデフォルトで認定されるため、カスタムロールには Product Analytics Certified Metrics Write 権限も必要です。「[Product Analytics の権限][2]」を参照してください。
+- [計画と実行の権限][7]で説明されているProduct Analyticsの書き込み権限。「[Product Analytics の権限][2]」を参照してください。
 - CI 認証用の Datadog API キーとアプリケーションキー。「[API キーとアプリケーションキー][3]」を参照してください。
+
+### 計画と実行の権限{#permissions-for-plans-and-execution}
+
+`plan`、`execute`、`status`、および`result`コマンドには、Product Analytics Warehouse Model Write（`product_analytics_warehouse_model_write`）とProduct Analytics Metrics Write（`product_analytics_metrics_write`）の両方の権限が必要です。サーバー側の計画は定義を変更しませんが、実行と同じ書き込み権限が必要です。計画専用のアプリケーションキースコープはありません。
+
+`plan`および`execute`の場合、`options.is_certified: true`にはProduct Analytics Certified Metrics Write（`product_analytics_certified_metrics_write`）も必要です。このオプションのデフォルトは`true`です。これを`false`に設定すると、この認定メトリクスの要件のみが削除されます。
+
+資格情報なしでYAMLを確認するには、`metric-sync validate ./metrics`を実行します。検証はローカルで実行され、サーバー側の`plan`に代わるものではありません。
+
+<div class="alert alert-warning">書き込み可能なアプリケーションキーは、実行するジョブを含め、信頼できるCIジョブにのみ付与してください <code>plan</code></div> では利用できません。
 
 ## CLI をインストールする{#install-the-cli}
 
@@ -175,7 +185,35 @@ metric-sync version
 - `result`: 最終プランまたは実行結果を取得します。
 - `version`: ビルドメタデータを表示します。
 
-デフォルトの 10 分のコマンドタイムアウトを変更するには、`--timeout 20m` を使用してください。送信後にコマンドがタイムアウトした場合は、再度送信する前に、`status` で表示される操作 ID をチェックしてください。待機せずに送信するには `--no-poll` を使用し、その後 `status` と `result` をチェックしてください。`--no-poll` コマンドが成功しても、送信が確認されるだけです。
+デフォルトの 10 分のコマンドタイムアウトを変更するには、`--timeout 20m` を使用してください。待機せずに送信するには `--no-poll` を使用し、その後 `status` と `result` をチェックしてください。`--no-poll` コマンドが成功しても、送信が確認されるだけです。
+
+### 中断および失敗した操作{#interrupted-and-failed-operations}
+
+実行操作は、そのソースとメトリクスのすべての変更をまとめて適用します。操作がどのステップで失敗しても、Datadogは変更を一切適用しません。
+
+Datadogが送信を受け入れた後、操作はCLIとは独立して実行されます。CLIの停止、CIジョブのキャンセル、またはコマンドのタイムアウトに達してもサーバー操作はキャンセルされず、ポーリングエラーが発生しても操作が失敗したとは限りません。操作ID（`metric_sync_id`）を`status`および`result`とともに使用して、結果を確認してください。操作IDは、YAML内の安定した`sync_id`値とは異なります。
+
+### 送信を再試行する{#retry-a-submission}
+
+結果を確認する前にコマンドが停止した場合は、再送信する前に以下の手順に従ってください。
+
+1. 表示された操作IDを使用して`metric-sync status <METRIC_SYNC_ID>`を実行してください。
+2. 操作がまだ実行中の場合は、終了するまで待機してください。
+3. 操作が成功した場合は、再試行する必要はありません。
+4. 操作が失敗した場合は、原因を修正し、新しい冪等性キーで送信してください。
+5. Datadogが送信を受信したことを確認できない場合は、同じ`--idempotency-key`を使用して同じ定義とオプションを再送信してください：
+
+   ```shell
+   metric-sync execute ./metrics --idempotency-key <EXECUTION_KEY>
+   ```
+
+送信前にキーを選択し、そのリクエストの再試行時にそのキーを再利用してください。キーとリクエストが一致する場合、Datadogは新しい操作を作成する代わりに既存の操作を返します。異なるリクエストでキーを再利用すると競合が返されるため、`plan`と`execute`には別々のキーを使用してください。
+
+`--idempotency-key`を省略すると、CLIがキーを生成します。CIジョブの再実行や新しいローカルコマンドによって異なるキーが生成される可能性があるため、Datadogはそれを新しい送信として扱います。同じ送信を再試行するには、キーを明示的に設定してください。
+
+同じファイルとオプションを送信するCIの再試行でも、生成されたキーを再利用して以前の結果を返すことができます。
+
+サーバー操作が失敗した場合、そのキーを再利用すると失敗した同じ操作が返されます。原因を修正し、次の試行には新しいキーを使用してください。
 
 ## GitHub Actions の例{#github-actions-example}
 
@@ -225,12 +263,14 @@ jobs:
         env:
           DD_API_KEY: ${{ secrets.DD_API_KEY }}
           DD_APP_KEY: ${{ secrets.DD_APP_KEY }}
-        run: metric-sync execute ./metrics
+        run: metric-sync execute ./metrics --idempotency-key "example-checkout-execute-${GITHUB_RUN_ID}"
 ```
 
 Datadog API キーとアプリケーションキーを GitHub Actions のシークレットとして保存してください。組織が `datadoghq.com` 以外の Datadog サイトを使用している場合は、ワークフロー環境に `DD_SITE` を追加してください。
 
 このワークフローによる実行の重複を防ぐため、同期タグごとに同時実行グループを使用してください。plan ジョブは、同じリポジトリからのプルリクエストに対してのみ実行されます。フォークされたプルリクエストにはこれらのシークレットは渡されません。そのようなコントリビューションの場合、認証情報なしで `validate` を実行し、その後、信頼できるワークフローで `plan` を実行してください。
+
+実行キーには、同期タグ、コマンド、GitHub run IDが含まれます。そのワークフロー実行でジョブを再実行しても、キーは同じままです。そのような再試行では、定義とオプションを変更しないでください。新しいワークフロー実行では、異なるキーが使用されます。以前の操作がまだ実行中の場合は、別の操作を開始する前にその結果を確認してください。
 
 ## 定義リファレンス {#yaml-reference}
 
@@ -257,6 +297,10 @@ YAML を使用して手動で作成した既存のソースまたはメトリク
 3. 送信するすべてのファイルに `options.upgrade_mode: by_id` を設定し、`plan` を実行して、`execute` の前に変更内容を確認します。
 
 取り込みを行うと、YAML 定義を適用され、既存オブジェクトに同期の所有権が割り当てられます。その後の同期では、同じ `sync_tag` および `sync_id` によって識別されます。保持したい設定とソースマッピングを含めてください。フィールドを省略すると、デフォルト値が使用される場合と、マッピングが削除される場合があります。
+
+採用では既存のソースとメトリクスのUUIDが保持されますが、メトリクス計算が変更されていない場合でも、`options.is_certified`（デフォルト`true`）を含むYAML内のすべての設定が適用されます。このオプションを明示的に設定してください。1つの値が送信されるすべてのソースとメトリクスに適用されるため、オブジェクトごとに異なる認定状態を設定することはできません。
+
+採用によって既存の実験結果が再計算されることはありません。実行中の実験で使用されているオブジェクトを採用する前に、すべての定義設定を確認してください。実行後、DatadogでオブジェクトID、設定、および認定を確認してください。採用後、`options.is_certified`のみを変更しても認定は更新されません。[CLIの制限事項][6]を参照してください。
 
 ### トップレベルのフィールド {#top-level-fields}
 
@@ -503,8 +547,8 @@ property_filters:
 
 - `count` には `kind: each_record` が必要です。
 - `sum`および `average` のは `measure_sync_id` が必要です。
-- `countDistinctValue` は`measure_sync_id` または `subject_type_name` を受け入れます。`each_record` は使用できません。
-- `uniqueSubjects` には`subject_type_name` が必要です。新しい定義には `countDistinctValue` を使用します。
+- `countDistinctValue``measure_sync_id` または `subject_type_name` を受け入れます。`each_record` は使用できません。
+- `uniqueSubjects``subject_type_name` が必要です。新しい定義には `countDistinctValue` を使用します。
 
 宣言されたメジャーを選択するには、その `sync_id` を使用します:
 
@@ -561,22 +605,25 @@ measure:
 
 ## CLI 制限事項{#cli-limitations}
 
+Metric Syncは、ウェアハウスのメトリクスソースとメトリクスを管理します。ウェアハウスの割り当て（エクスポージャー）ソースは管理しません。それらはDatadogで管理してください。
+
 `options.is_certified` のみを変更しても、それ以外に変更がない既存のソースやメトリクスの認定は更新されません。YAML で既存の定義を管理した後に、Datadog で認定をチェックしてください。同期が成功しただけでは、認定の変更は確認されません。
 
 CLI は、既存の定義のエクスポートや Eppo YAML の変換を自動的には行いません。YAML で既存のメトリクスを管理する前に、定義全体を作成して確認してください。
 
 取り込むには、`existing_id` と `options.upgrade_mode: by_id` を使用してください。`upgrade_mode: by_name` を設定するだけでは、名前が一致するオブジェクトは導入されません。
 
-## トラブルシューティング {#troubleshooting}
+## トラブルシューティング{#troubleshooting}
 
 | エラー | チェックする項目 |
 | ----- | ------------- |
-| API は `403` を返します。| API/アプリケーションキーに、メトリクスの書き込みに必要な Product Analytics 権限があることを確認してください。`is_certified` が有効な場合は、そのロールに「Product Analytics Certified Metrics Write」権限も付与されていることを確認してください。|
+| APIは、`plan`、`status`、または`result`の場合も`403`を返します。| [計画と実行の権限][7]を確認してください。これらのコマンドには書き込み権限が必要です。`plan`と、`is_certified: true`を使用する`execute`にも、Product Analytics Certified Metrics Write権限が必要です。|
+| ポーリングが失敗する、CLIがタイムアウトする、またはCIジョブがキャンセルされます。| サーバー側の操作は継続する場合があります。保存された操作IDを使用して`status`と`result`を確認してください。再試行するには、同じ`--idempotency-key`を使用して同じファイルとオプションを再送信してください。[送信を再試行する](#retry-a-submission)を参照してください。|
 | ウェアハウスコネクションが見つかりませんでした。| ターゲットの Datadog 組織にウェアハウスコネクションが構成されていることを確認してください。`warehouse_connection_id` を設定した場合は、それがターゲット組織に属していることを確認してください。|
 | サブジェクトタイプが見つかりませんでした。| `subject_types[].name` の値が既存の Datadog サブジェクトタイプと一致することを確認してください。|
 | 成功したのに、結果に変更が表示されません。| サービスは適用すべき変更を検出しませんでした。`options.is_certified` のみを変更した場合は、Datadog で認定をチェックしてください。同期が成功しても、この設定が変更されたとは限りません。操作が失敗しても、YAML が Datadog と一致しているとは限りません。|
 | 同期がブロックされています。| コンソール出力でオブジェクトの詳細とブロックされた理由を確認してください。API レスポンスを保存するには、`metric-sync result <METRIC_SYNC_ID> --log-file ./metric-sync.log` を実行します。考えられる原因には、実験への参照、同期タグ外にあるメトリクスからソースへの参照、取り込みの競合などがあります。ブロックされた結果は、ゼロ以外のステータスで終了します。|
-| 操作が失敗します。| `metric-sync result <METRIC_SYNC_ID> --log-file ./metric-sync-result.log` を実行して、利用可能なエラーを取得し、API レスポンスを調査します。失敗した操作で表示される変更は、適用されたかどうか確認できません。一部のサーバー障害ではエラーの詳細が返されないため、サポートを得るために操作 ID を保持してください。|
+| 操作が失敗します。| `metric-sync result <METRIC_SYNC_ID> --log-file ./metric-sync-result.log` を実行して、利用可能なエラーを取得し、API レスポンスを調査します。一部のサーバー障害ではエラーの詳細が返されないため、サポートを得るために操作 ID を保持してください。|
 | ローカル検証には合格しますが、`plan` が YAML を拒否します。| ローカルチェックではウェアハウスのクエリは検証されません。コンソール出力でエラーの詳細を確認してください。API レスポンスを保存するには、`metric-sync plan ./metrics --log-file ./metric-sync.log`を実行します。それらの詳細を使用して、定義を修正してください。|
 
 [1]: /ja/experiments/guide/connecting_a_data_warehouse/
@@ -584,3 +631,5 @@ CLI は、既存の定義のエクスポートや Eppo YAML の変換を自動�
 [3]: /ja/account_management/api-app-keys/
 [4]: #measure-references
 [5]: #filters
+[6]: #cli-limitations
+[7]: #permissions-for-plans-and-execution

@@ -1,17 +1,17 @@
 ---
 aliases:
 - /ja/llm_observability/playground/
-description: Agent Observability Playground を使用して、接続されている任意のモデルプロバイダーに対してプロンプトを対話的にテストし、ブラウザベースのインターフェイスから評価器を使用して実験を実行します。
+description: Agent Observability Playground を使用して、接続されている任意のモデルプロバイダーに対してプロンプトを対話的にテストし、ブラウザベースのインターフェイスから評価器を使用してオフライン実験を実行してください。
 further_reading:
-- link: /llm_observability/improve/experiments
+- link: /llm_observability/improve/offline_experiments
   tag: ドキュメント
-  text: Agent Observability 実験
+  text: Agent Observability オフライン実験
 - link: /llm_observability/improve/datasets
   tag: ドキュメント
   text: データセット
-- link: /llm_observability/improve/experiments/analyzing_results
+- link: /llm_observability/guide/analyzing_experiment_results
   tag: ドキュメント
-  text: 実験結果の分析
+  text: オフライン実験結果を分析する
 title: Playground
 ---
 [Playground][1] は、LLM プロンプトをテストおよび評価するためのブラウザベースのインターフェイスです。コードを記述することなく、任意の入力を使用して接続されているモデルプロバイダーに対してプロンプトをテストすることや、データセットの読み込み、評価器の追加、結果のプレビュー、再現可能な実験としての構成の保存を行うことができます。
@@ -55,7 +55,7 @@ Playground を使用する前に、[[{{< ui >}}AI Observability{{< /ui >}}] (監
 
 {{< img src="llm_observability/playground/playground-experiment-preview.png" alt="すべてのステップが完了し、[Save and Run as experiment] (保存して実験として実行) がアクティブになっている、実験モードの Agent Observability Playground。[Experiment Preview] (実験プレビュー) テーブルには、OUTPUT、EVAL_EXPECTED_OUTPUT、INPUT、EXPECTEDOUTPUT の各列と、各行に [PASS] (合格) および [FAIL] (不合格) バッジが表示されており、さらに [6 of 20 records passed.] (6/20 件のレコードが合格しました。) と書かれた概要バナーが表示されています。" style="width:100%;" >}}
 
-実験モードを使用して、データセット全体でプロンプトをテストし、評価器で結果をスコアリングし、構成を再現可能な実験として保存します。
+Offline Experiments モードを使用して、データセット全体でプロンプトをテストし、評価器で結果をスコアリングして、構成を再現可能な実験として保存してください。
 
 ### プロンプトを構成する {#configure-your-prompt}
 
@@ -132,9 +132,9 @@ Playground では、[{{< ui >}}String Check{{< /ui >}}] (文字列チェック) 
 1. [{{< ui >}}Project{{< /ui >}}] (プロジェクト) を選択します。
 1. [{{< ui >}}Save{{< /ui >}}] (保存) をクリックします。
 
-実験は、20 件のレコードのプレビューサンプルだけでなく、データセット内のすべてのレコードに対して実行されます。完了したら、[[{{< ui >}}AI Observability{{< /ui >}}] (AI の監視可能性) > [{{< ui >}}Experiments{{< /ui >}}] (実験)][2] で結果を確認します。
+実験は、20 件のレコードのプレビューサンプルだけでなく、データセット内のすべてのレコードに対して実行されます。完了したら、[{{< ui >}}AI Observability{{< /ui >}} > {{< ui >}}Offline Experiments{{< /ui >}}][2] で結果を確認してください。
 
-## 参考資料{#further-reading}
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

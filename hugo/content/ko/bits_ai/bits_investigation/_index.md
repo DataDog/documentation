@@ -6,7 +6,7 @@ cascade:
 description: Bits Investigation이 On-Call 운영을 개선하기 위해 경보를 어떻게 자율적으로 조사하는지 알아봅니다.
 further_reading:
 - link: /account_management/billing/ai_credits/
-  tag: 설명서
+  tag: 문서
   text: AI 크레딧
 - link: https://www.datadoghq.com/blog/bits-ai-sre/
   tag: 블로그
@@ -33,6 +33,7 @@ Bits Investigation은 프로덕션 이슈를 엔드투엔드로 조사하는 자
    {{< nextlink href="bits_ai/bits_investigation/knowledge_sources" >}}지식 소스{{< /nextlink >}}
    {{< nextlink href="bits_ai/bits_investigation/chat_bits_investigation" >}}Bits Investigation과 채팅{{< /nextlink >}}
    {{< nextlink href="bits_ai/bits_investigation/improve_accuracy" >}}Bits Investigation 정확도 개선{{< /nextlink >}}
+   {{< nextlink href="bits_ai/bits_investigation/mcp_api_cli" >}}MCP, API, CLI{{< /nextlink >}}
 {{< /whatsnext >}}
 
 ## 추가 자료 {#further-reading}

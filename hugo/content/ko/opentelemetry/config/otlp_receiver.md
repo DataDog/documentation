@@ -4,10 +4,10 @@ aliases:
 further_reading:
 - link: /opentelemetry/collector_exporter/
   tag: 설명서
-  text: OpenTelemetry Collector 설정하기
+  text: OpenTelemetry Collector 설정
 - link: /opentelemetry/otlp_ingest_in_the_agent/
   tag: 설명서
-  text: Datadog Agent에 의한 OTLP 수집
+  text: Agent의 OTLP 엔드포인트 설정
 - link: https://www.datadoghq.com/architecture/datadog-agent-otlp-receiver-in-kubernetes/
   tag: 아키텍처 센터
   text: Kubernetes의 Datadog Agent OTLP 수신기
@@ -35,7 +35,7 @@ receivers:
        endpoint: "0.0.0.0:4317"
 ```
 
-## 수집된 데이터 {#data-collected}
+## 수집되는 데이터 {#data-collected}
 
 트레이스, 메트릭, 로그입니다.
 

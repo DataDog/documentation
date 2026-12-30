@@ -9,7 +9,7 @@ further_reading:
   text: Bits Investigation の精度を向上させる
 title: ナレッジソース
 ---
-Bits Investigationは、以下の知識ソースを組み合わせることで時間とともに向上します。
+Bits Investigationは、以下の知識ソースを組み合わせることで時間の経過とともに改善されます。
 - [**Runbooks:**](#runbooks) ステップごとのトラブルシューティングガイダンス
 - [**bits.md:**](#bitsmd) 環境に関するコンテキスト
 - [**Feedback and memories:**](#feedback-and-memories) 過去の調査から得られた知見
@@ -29,6 +29,8 @@ Bits のオンボーディングは、新しいチームメイトを迎えるの
 
 このインテグレーション機能を最大限に活用するには、関連するサービス、依存関係、システムを詳細に文書化し、問題を解決するための明確なステップごとの手順を提供します。適切に構成された具体的な Runbook があれば、Bits はより正確かつ効果的な調査を行うことができます。
 
+Bits は、Notebooks や [Confluence ページ][3] など、アクセスできる monitor メッセージ内のリンクをたどります。
+
 {{< img src="bits_ai/optimization_example.png" alt="最適化ステップを適用したモニターの例" style="width:100%;" >}}
 
 ## Bits.md{#bitsmd}
@@ -36,6 +38,9 @@ Bits のオンボーディングは、新しいチームメイトを迎えるの
 [{{< ui >}}Bits Investigation{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Bits.md{{< /ui >}}][2] に `bits.md` ファイルを作成することで、Bits による環境の調査方法を能動的にガイドできます。
 
 `bits.md`は、環境に関する構造化されたコンテキストを Bits に提供する Markdown ファイルです。これは、調査の精度向上、クエリの構築、用語の統一を図るための簡易的なガイドとして機能します。タグ付けの規則、アーキテクチャパターン、用語集、調査のベストプラクティスなど、チーム固有の知識を追加してください。
+
+- **適用対象**: `bits.md`設定で、{{< ui >}}Investigations{{< /ui >}}および{{< ui >}}Chat{{< /ui >}}オプションを使用して、どのBits製品でそのファイルを使用するかを選択します。
+- **リンク**: Bitsは、アクセス可能な`bits.md`内のリンクをたどることができます。
 
 ### bits.md のサンプル{#sample-bitsmd}
 
@@ -125,3 +130,4 @@ Rule:
 
 [1]: https://app.datadoghq.com/bits-ai/monitors/supported
 [2]: https://app.datadoghq.com/bits-ai/settings/bits-md
+[3]: /ja/bits_ai/bits_investigation/configure/#confluence

@@ -6,8 +6,6 @@ Workload Protection에 문제가 발생하면 다음 문제 해결 지침을 따
 
 ## Security Agent 플레어 {#security-agent-flare}
 
-<div class="alert alert-warning">Agent <code>7.77</code>부터 Workload Protection용 <code>security-agent</code> 런타임 구성 요소는 더 이상 사용되지 않으며 더 이상 필요하지 않습니다. 독립형 <code>security-agent flare</code> 명령은 Security Agent 프로세스가 실행 중이지 않으면 작동하지 않습니다. 핵심 Agent <code>flare</code> 명령을 대신 사용하세요.</div>
-
 [Agent 플레어][3]와 유사하게 하나의 플레어 명령으로 Datadog 지원팀에 필요한 문제 해결 정보를 보낼 수 있습니다.
 
 플레어는 업로드하기 전에 확인을 요청하므로 Security Agent가 콘텐츠를 전송하기 전에 검토할 수 있습니다.

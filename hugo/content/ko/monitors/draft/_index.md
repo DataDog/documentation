@@ -10,7 +10,7 @@ further_reading:
 - link: monitors/manage/
   tag: 설명서
   text: 모니터링 관리
-title: Draft Monitors
+title: 초안 모니터
 ---
 ## 개요 {#overview}
 
@@ -34,7 +34,7 @@ Draft Monitors는 경보 워크플로를 관리하는 엔지니어와 SRE에게 
 
 모니터링이 준비되면 다음 단계를 따르세요.
 
-1. 초안 상태 패싯을 사용하거나 `status:draft`로 필터링하여 [{{< ui >}}Monitors List{{< /ui >}}][3]에서 초안 모니터를 엽니다.  
+1. 초안 상태 패싯을 사용하거나 `draft_status:draft`로 필터링하여 [{{< ui >}}Monitors List{{< /ui >}}][3]에서 초안을 엽니다.  
 2. 구성을 검토합니다.  
 3. {{< ui >}}Publish Monitor{{< /ui >}}를 클릭합니다.  
 4. 이렇게 하면 모니터링이 게시되고 조건에 따라 경보가 시작됩니다.

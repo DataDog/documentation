@@ -99,9 +99,9 @@ curl -X POST "https://api.datadoghq.com/api/v2/roles" \
 
 デフォルトでは、既存のユーザーは 3 つの管理対象ロールのいずれかに関連付けられています。
 
-- Datadog 管理者ロール
-- Datadog 標準ロール
-- Datadog 読み取り専用ロール
+- Datadog Admin Role
+- Datadog Standard Role
+- Datadog Read Only Role
 
 これらのロールのいずれかを付与されたすべてのユーザーは、[個別に読み取り制限された][1] リソースを除き、それ以外のデータを読み取ることができます。管理者と標準ユーザーには、アセットに対する書き込み権限が付与されています。管理者ユーザーは、ユーザー管理、組織管理、請求、および使用に関連する機密アセットに対しての追加の読み取りおよび書き込み権限が付与されています。
 
@@ -117,7 +117,7 @@ curl -X POST "https://api.datadoghq.com/api/v2/roles" \
 
 1. 組織設定ページに移動し、{{< ui >}}Roles{{< /ui >}} タブをクリックします。
 2. 更新するロールをクリックし、{{< ui >}}Edit Role{{< /ui >}} をクリックします。
-3. {{< ui >}}Automatically Receives Permissions{{< /ui >}} の下で、ドロップダウンからオプション (なし、Datadog 読み取り専用ロール、Datadog 標準ロール、または Datadog 管理者ロール) を選択します。
+3. {{< ui >}}Automatically Receives Permissions{{< /ui >}} の下で、ドロップダウンからオプション (None, Datadog Read Only Role, Datadog Standard Role、または Datadog Admin Role) を選択します。
 
 カスタムロールが自動更新を受け取るように構成されている場合、選択したロールテンプレートに対して新しい権限がリリースされるたびに、そのカスタムロールは新しい権限を受け取ります。すでにリリース済みの権限は追加されません。このロールから任意の権限を追加または削除したり、自動更新を受け取り続けたりすることができます。
 
@@ -130,6 +130,8 @@ curl -X POST "https://api.datadoghq.com/api/v2/roles" \
 Minimal Access Roles を使用すると、組織は Datadog でユーザーが実行できる操作をより詳細に制御できるようになります。
 
 デフォルトでは、すべてのロールに [制限付き権限](#restricted-permissions) の基本セットが含まれています。これらは Datadog 全体のコア機能をサポートしているため、削除することはできません。Minimal Access Roles を有効にすると、組織全体のカスタムロールからこれらの権限を削除できるようになります。Minimal Access Roles のみを持つユーザーは、特定の Datadog ページで機能が制限されたり、予期しないエラーが発生したりする可能性があります。
+
+<div class="alert alert-danger">使用する場合は <code>default_permissions_opt_out</code> <a href="https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/role">Terraform のロールリソース</a>または API ベースの自動化で、Minimal Access Roles を有効にする前に、必要な権限をロール構成に明示的に追加します。明示的に割り当てられていない制限付き権限は削除される可能性があり、意図しないアクセス喪失につながる恐れがあります。</div>
 
 有効にすると、以下の権限が削除可能になり、専門的なワークフローのために制限付きロールを作成できるようになります。
 
@@ -145,13 +147,11 @@ Minimal Access Roles を使用すると、組織は Datadog でユーザーが�
 | Static Analysis Settings Read | `static_analysis_settings_read` |
 | Application Security Management Vulnerability Management Library Read | `appsec_vm_library_read` |
 
-[Terraform ロールリソース][6]または直接の API 呼び出しで `default_permissions_opt_out` を使用している場合は、これらの追加権限を考慮するために自動化を更新してから、Minimal Access Roles を有効にしてください。
-
 ## 権限リスト {#permissions-list}
 
 以下の表は、Datadog で利用可能なすべての権限の名前、説明、およびデフォルトロールの一覧です。各アセットタイプには、対応する読み取り権限と書き込み権限があります。
 
-それぞれの管理対象のロールは、より権限の弱いロールの権限をすべて継承します。したがって、Datadog 標準ロールには、表の中で Datadog Read Only のところに記載されている権限すべてがデフォルトで付与されています。さらに、Datadog Admin Role には、Datadog 標準ロールと Datadog 読み取り専用ロールの両方の権限すべてが付与されています。
+それぞれの管理対象のロールは、より権限の弱いロールの権限をすべて継承します。したがって、Datadog Standard Role には、表の中で Datadog Read Only のところに記載されている権限すべてがデフォルトで付与されています。さらに、Datadog Admin Role には、Datadog Standard ロールと Datadog Read Only Role の両方の権限すべてが付与されています。
 
 {{% permissions %}}
 
@@ -167,4 +167,3 @@ Minimal Access Roles を使用すると、組織は Datadog でユーザーが�
 [3]: /ja/api/latest/roles/#list-permissions
 [4]: /ja/api/latest/roles/#create-role
 [5]: /ja/api/latest/roles/#update-a-role
-[6]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/role

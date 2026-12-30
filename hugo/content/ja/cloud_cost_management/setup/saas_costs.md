@@ -29,7 +29,7 @@ further_reading:
   text: Datadog Cloud Cost Management で Cursor コストを管理する
 title: SaaS および AI コスト
 ---
-## 概要{#overview}
+## 概要 {#overview}
 
 SaaS および AI コストでは、Datadog のクラウドコストデータに関連付けられているアカウントを構成することで、**プロバイダーから直接**コストデータを送信できます。
 
@@ -38,6 +38,7 @@ SaaS および AI コストでは、Datadog のクラウドコストデータに
   {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=databricks#configure-your-saas-accounts" src="integrations_logos/databricks_small.svg" alt="databricks" >}}
   {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=openai#configure-your-saas-accounts" src="integrations_logos/openai_small.svg" alt="openai" >}}
   {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=anthropic#configure-your-saas-accounts" src="integrations_logos/anthropic_small.svg" alt="anthropic" >}}
+  {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=chatgptenterprise#configure-your-saas-accounts" src="integrations_logos/chatgpt-enterprise-lockup.svg" alt="ChatGPT Enterprise" >}}
   {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=cursor#configure-your-saas-accounts" src="integrations_logos/cursor_small.svg" alt="cursor" >}}
   {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=temporalcloud#configure-your-saas-accounts" src="integrations_logos/temporal_small.svg" alt="temporal cloud" >}}
   {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=github#configure-your-saas-accounts" src="integrations_logos/github_small.svg" alt="github" >}}
@@ -50,7 +51,7 @@ SaaS および AI コストでは、Datadog のクラウドコストデータに
 
 ご使用のプロバイダーがサポートされていない場合は、[カスタムコスト][1]を使用して任意のコストデータソースを Datadog にアップロードし、サービスの総コストを把握します。現時点では、米ドル (USD) の SaaS コストのみがサポートされています。
 
-## セットアップ{#setup}
+## セットアップ {#setup}
 
 [**Cloud Cost**] (クラウドコスト) > [**Settings**] (設定) に移動して [[**Accounts**] (アカウント)][8] を選択し、コストデータを収集するプロバイダーの [{{< ui >}}Configure{{< /ui >}}] (構成) をクリックします。
 
@@ -68,7 +69,7 @@ SaaS および AI コストでは、Datadog のクラウドコストデータに
 5. [{{< ui >}}User Name{{< /ui >}}] (ユーザー名) フィールドに Snowflake のユーザー名を入力します。
 6. [Snowflake インテグレーション][103]ページのステップ 4 に従って、Snowflake を監視するための Datadog 専用のロールとユーザーを作成します。
 7. [Snowflake インテグレーション][103]ページのステップ 5 に従って、キー値ペア認証を構成します。
-8. [{{< ui >}}Save{{< /ui >}}] (保存) をクリックします。
+8. {{< ui >}}Save{{< /ui >}} をクリックします。
 
 過去 6 か月間の Snowflake コストデータは、24 時間以内に Cloud Cost Management で利用可能になります。各 SaaS コストインテグレーションによって収集された利用可能なデータにアクセスするには、[収集されたデータのセクション](#data-collected)を参照してください。
 
@@ -121,7 +122,7 @@ Cost Management 内でクエリタグを使用するには、以下を確認し�
 4. Databricks インスタンスのデータウェアハウスに対応する `System Tables SQL Warehouse ID` を入力して、システムテーブルの請求データをクエリします。
 5. [{{< ui >}}Save Databricks Workspace{{< /ui >}}] (Databricks ワークスペースを保存) をクリックします。
 
-サービスプリンシパルには、Unity Catalog 内の [システムテーブル](https://docs.databricks.com/aws/en/admin/system-tables/)への読み取りアクセス権が必要です。Databricks で {{< ui >}}SQL Editor{{< /ui >}} を開き、サービスプリンシパルのクライアント ID (表示名ではない) を使用して、次のコマンドを実行します。
+サービスプリンシパルには、Unity Catalog 内の [システムテーブル](https://docs.databricks.com/aws/en/admin/system-tables/)への読み取りアクセス権が必要です。Databricks で {{< ui >}}SQL Editor{{< /ui >}} を開き、サービスプリンシパルのクライアント ID (表示名ではありません) を使用して、次のコマンドを実行します。
 
 ```sql
 GRANT USE CATALOG ON CATALOG system TO `<CLIENT-ID>`;
@@ -183,6 +184,46 @@ GRANT SELECT ON CATALOG system TO `<CLIENT-ID>`;
 
 {{% /tab %}}
 
+{{% tab "ChatGPT Enterprise" %}}
+
+### 1. Costs 専用の管理者 API キーを作成する {#1-create-a-costs-only-admin-api-key}
+
+OpenAIのCosts APIにアクセスできるChatGPT Enterpriseワークスペースを使用します。ワークスペースの所有者または管理者がキーを作成する必要があります。
+
+1. ChatGPT Admin Consoleを開き、ChatGPT Enterpriseワークスペースを選択します。
+2. {{< ui >}}Credentials{{< /ui >}} > {{< ui >}}Admin keys{{< /ui >}} > {{< ui >}}Create new admin key{{< /ui >}} に移動します。
+3. ワークスペースの所有者の場合は、{{< ui >}}Custom permissions{{< /ui >}}を選択します。{{< ui >}}Costs{{< /ui >}}を{{< ui >}}Read{{< /ui >}}に設定し、他の権限カテゴリは{{< ui >}}None{{< /ui >}}のままにします。
+4. キーを作成し、そのシークレットを安全な場所にコピーします。
+
+このキーは、OpenAI API Platformの管理キーコンソールではなく、ChatGPT Admin Consoleで作成してください。詳細については、[ChatGPT Enterprise インテグレーションの設定][101]を参照してください。
+
+### 2. Datadog インテグレーションの構成 {#2-configure-the-datadog-integration-1}
+
+1. Datadogで、[ChatGPT Enterprise インテグレーションタイル][102]を開きます。
+2. {{< ui >}}Install{{< /ui >}}を選択し、{{< ui >}}Configure{{< /ui >}}を開いて、{{< ui >}}Add Account{{< /ui >}}を選択します。
+3. {{< ui >}}Account name{{< /ui >}}、{{< ui >}}ChatGPT Enterprise Admin API Key{{< /ui >}}、および{{< ui >}}OpenAI Organization ID{{< /ui >}}を入力します。
+4. アカウントのCloud Cost Managementデータ収集を有効にし、設定を保存します。
+
+組織IDは、ワークスペースのEnterprise利用状況に対してCosts APIで使用される`org-...` IDである必要があります。ChatGPTワークスペースのUUIDやDatadogの組織IDは入力しないでください。組織IDが不明な場合は、ワークスペースの所有者またはOpenAIサポートにお問い合わせください。
+
+Cloud Cost Managementを有効にすると、Datadogは最大30日分の利用可能な過去のコストを収集します。以降の収集は1時間ごとに実行されます。OpenAIのレポート遅延やDatadogの処理により、最近の利用状況の反映が遅れる場合があります。
+
+コストデータが収集されたら、[Cloud Cost Management Providers][103]を開いてアカウントを確認します。次に、[AI コストの概要ページ][104]で{{< ui >}}ChatGPT Enterprise{{< /ui >}}を選択します。OpenAI API Platformのコストには、個別のOpenAIインテグレーションを使用します。
+
+### コストレポート {#cost-reporting}
+
+ChatGPT Enterprise は、ChatGPT Chat、ChatGPT Work、および Codex 全体の使用量をレポートします。クレジット単位で価格が設定された利用については、Cloud Cost Management は消費されたクレジット数ではなく、OpenAI が推定した米ドル額をコスト合計に含めます。米ドルで直接請求される使用量については、報告された米ドル額が含まれます。これらの使用コストは、最終的な請求額と異なる場合があります。
+
+モデルおよびユーザーの内訳は、OpenAI が提供するフィールドに依存します。利用可能なディメンションについては、[収集されるデータ][105]を参照してください。
+
+[101]: /ja/integrations/chatgpt-enterprise/#setup
+[102]: https://app.datadoghq.com/integrations/chatgpt-enterprise
+[103]: https://app.datadoghq.com/cost/settings/providers
+[104]: /ja/cloud_cost_management/ai_costs/
+[105]: #data-collected
+
+{{% /tab %}}
+
 {{% tab "Cursor" %}}
 
 <div class="alert alert-warning">Cursor Admin API キーを生成するには、Enterprise プランとチーム管理者ロールが必要です。Standard チームプランアカウントでは、アクセス拒否エラーが返されます。</div>
@@ -194,7 +235,7 @@ GRANT SELECT ON CATALOG system TO `<CLIENT-ID>`;
 1. Cursor ダッシュボードで、**[Settings] > [Advanced] > [Admin API Keys]** に移動します。
 2. 新しい Admin API キーを作成し、安全な場所にコピーします。
 
-### 2. Datadog インテグレーションの構成 {#2-configure-the-datadog-integration-1}
+### 2. Datadog インテグレーションの構成 {#2-configure-the-datadog-integration-2}
 
 1. Datadog で、**[Integrations] (インテグレーション) > [Cursor]**[101] に移動します。
 2. [{{< ui >}}Configure{{< /ui >}}] (構成) タブの [{{< ui >}}Account details{{< /ui >}}] (アカウントの詳細) で、Cursor から取得した {{< ui >}}Admin API Key{{< /ui >}} を貼り付けます。
@@ -217,7 +258,7 @@ GRANT SELECT ON CATALOG system TO `<CLIENT-ID>`;
 2. サービスアカウントに **Finance Admin** または **Account Owner** ロールを割り当てます。
 3. サービスアカウントの API キーを生成し、安全な場所にコピーします。Temporal Cloud では、キーは一度しか表示されません。
 
-### 2. Datadog インテグレーションの構成 {#2-configure-the-datadog-integration-2}
+### 2. Datadog インテグレーションを設定する {#2-configure-the-datadog-integration-3}
 
 1. Datadog で、**[Integrations] (インテグレーション) > [Temporal Cloud Cost Management]**[110] に移動します。
 2. [{{< ui >}}Install Integration{{< /ui >}}] (インテグレーションをインストール) をクリックし、次に [{{< ui >}}Configure{{< /ui >}}] (構成) をクリックします。
@@ -500,11 +541,11 @@ Confluent Cloud のコストデータは、セットアップから 24 時間後
     </tr>
     <tr>
       <td><code>is_photon</code></td>
-      <td>Photon 処理が使用されたかどうかを示します (<code>true</code> または <code>false</code>)。</td>
+      <td>Photon 処理が使用されたかどうかを示します (<code>true</code> または <code>false</code>).</td>
     </tr>
     <tr>
       <td><code>is_serverless</code></td>
-      <td>使用量がサーバーレスコンピューティングリソースに関連しているかどうかを示します (<code>true</code> または <code>false</code>)。</td>
+      <td>使用量がサーバーレスコンピューティングリソースに関連しているかどうかを示します (<code>true</code> または <code>false</code>).</td>
     </tr>
     <tr>
       <td><code>job_id</code></td>
@@ -520,7 +561,7 @@ Confluent Cloud のコストデータは、セットアップから 24 時間後
     </tr>
     <tr>
       <td><code>jobs_tier</code></td>
-      <td>ジョブのティア (例: <code>CLASSIC</code> または <code>PREMIUM</code>。</td>
+      <td>ジョブのティア (例: <code>CLASSIC</code> または <code>PREMIUM</code>です。</td>
     </tr>
     <tr>
       <td><code>networking</code></td>
@@ -608,6 +649,20 @@ Confluent Cloud のコストデータは、セットアップから 24 時間後
 | `service_tier` | 使用量に関連付けられている Anthropic サービスプランまたはティア (例: `standard`、`pro`、`enterprise`)。|
 | `token_type` | 消費されたトークンのカテゴリー。|
 | `context_window` | トークンのコンテキストウィンドウサイズ (例: `tier_0-200k`)。|
+
+{{% /tab %}}
+
+{{% tab "ChatGPT Enterprise" %}}
+
+| タグ名 | タグの説明 |
+|---|---|
+| `model` | OpenAIによって報告されたモデル識別子です。|
+| `product` | ChatGPT Chat、ChatGPT Work、Codexなど、利用が発生した製品です。|
+| `user_email` | OpenAIから提供されている場合、利用したユーザーのメールアドレスです。|
+| `billing_mode` | 請求単位です。クレジット建ての利用の場合は `credits`、USD 建ての利用の場合は `usd` です。|
+| `service_tier` | 利用に対して報告されたサービス階層です。|
+
+利用可能なタグはソースレコードによって異なります。クレジット建ての利用は、Cloud Cost Managementのコスト合計にはクレジット数量ではなく、推定米ドルコストとして計上されます。
 
 {{% /tab %}}
 

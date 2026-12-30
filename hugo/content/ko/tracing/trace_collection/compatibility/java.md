@@ -8,7 +8,7 @@ code_lang_weight: 0
 description: Java Tracer의 호환성 요구 사항
 further_reading:
 - link: tracing/trace_collection/dd_libraries/java
-  tag: 문서
+  tag: 설명서
   text: 애플리케이션 계측
 title: Java 호환성 요구 사항
 type: multi-code-lang
@@ -145,7 +145,7 @@ Datadog은 얼리 액세스 버전 Java를 공식 지원하지 않습니다.
 
 `dd-java-agent`는 다음 네트워킹 프레임워크에 대한 자동 추적 기능을 지원합니다.
 
-**네트워킹 추적은 다음을 제공합니다.**
+**네트워킹 트레이싱은 다음을 제공합니다.**
 
 - 요청에서 응답까지의 시간 측정
 - 요청에 대한 태그(예: 응답 코드)
@@ -193,7 +193,7 @@ Datadog은 얼리 액세스 버전 Java를 공식 지원하지 않습니다.
 
 `dd-java-agent`에는 다음 데이터베이스 프레임워크/드라이버 자동 추적 지원이 포함됩니다.
 
-**Datastore 추적은 다음을 제공합니다.**
+**Datastore 트레이싱은 다음을 제공합니다.**
 
 - 요청에서 응답까지의 시간 측정
 - 쿼리 정보(예: 새니타이즈된 쿼리 문자열)
@@ -361,7 +361,7 @@ GraalVM Native Image는 Java 애플리케이션을 네이티브 실행 파일로
 GraalVM Native Image를 사용해 Datadog Java SDK를 설정하려면 다음 단계를 따르세요.
 
 1. 애플리케이션을 계측하려면 [Java 애플리케이션 추적][6]에 나와 있는 단계를 따르세요.
-2.  `native-image` 명령으로 네이티브 실행 파일을 빌드할 때 `-J-javaagent:/path/to/dd-java-agent.jar` 인수를 추가하세요. 예시는 다음과 같습니다.
+2.  `native-image` 명령으로 네이티브 실행 파일을 빌드할 때 `-J-javaagent:/path/to/dd-java-agent.jar` 인수를 추가하세요. 예를 들면 다음과 같습니다.
    ```shell
    native-image -J-javaagent:/path/to/dd-java-agent.jar -jar App.jar
    ```
@@ -376,7 +376,7 @@ GraalVM Native Image를 사용해 Datadog Java SDK를 설정하려면 다음 단
 Quarkus Native를 사용하여 Datadog Java SDK를 설정하려면 다음 단계를 따르세요.
 
 1. 애플리케이션을 계측하려면 [Java 애플리케이션 추적][6]에 나와 있는 단계를 따르세요.
-2. 네이티브 실행 파일을 빌드할 때 `quarkus.native.additional-build-args` 속성을 사용하세요. 예시는 다음과 같습니다.
+2. 네이티브 실행 파일을 빌드할 때 `quarkus.native.additional-build-args` 속성을 사용하세요. 예를 들면 다음과 같습니다.
    ```shell
    ./mvnw package -Dnative -Dquarkus.native.additional-build-args='-J-javaagent:/path/to/dd-java-agent.jar'
    ```
@@ -425,7 +425,7 @@ Spring Native를 사용하여 Datadog Java SDK를 설정하려면 다음 단계�
 
 <div class="alert alert-info">GraalVM 25에서는 <code>Use of Unsafe</code>관련 오류가 발생할 수 있습니다. 이 문제를 해결하려면 네이티브 실행 파일을 빌드할 때 <code>-Dnet.bytebuddy.safe=false</code> 를 추가하세요.</div>
 
-#### 사용 {#usage-1}
+#### 사용법 {#usage-1}
 
 설정이 완료되면 서비스는 Datadog에 트레이스를 전송해야 합니다.
 
@@ -531,7 +531,7 @@ java.lang.NoClassDefFoundError: Could not initialize class jnr.unixsocket.UnixSo
 [5]: /ko/tracing/trace_collection/otel_instrumentation/java/
 [7]: https://www.graalvm.org/downloads/
 [9]: /ko/tracing/trace_explorer/
-[10]: /ko/opentelemetry/interoperability/instrumentation_libraries/?tab=java
+[10]: /ko/opentelemetry/instrument/ddot_sdks/instrumentation_libraries/?tab=java
 [11]: /ko/containers/cluster_agent/admission_controller/?tab=datadogoperator#configure-apm-and-dogstatsd-communication-mode
 [12]: /ko/tracing/trace_collection/library_config/#agent
 [13]: https://openjdk.org/jeps/472

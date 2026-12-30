@@ -7,15 +7,18 @@ further_reading:
 - link: /monitors/
   tag: ドキュメント
   text: モニターの詳細
+- link: https://learn.datadoghq.com/courses/understanding-slos
+  tag: ラーニングセンター
+  text: Service Level Objectives (SLO) の理解
 - link: https://www.datadoghq.com/blog/define-and-manage-slos/#monitor-based-slo
   tag: ブログ
   text: Datadog で SLO を管理するためのベストプラクティス
 - link: https://www.datadoghq.com/blog/slo-synthetic-monitoring/
   tag: ブログ
   text: Datadog Synthetic Monitoring を使用して SLO の精度とパフォーマンスを向上させる
-- link: https://learn.datadoghq.com/courses/understanding-slos
-  tag: ラーニングセンター
-  text: Service Level Objectives (SLO) の理解
+- link: https://www.datadoghq.com/blog/rum-synthetic-slos-slis/
+  tag: ブログ
+  text: RUM と Synthetic SLI を活用して、より優れた SLO を構築
 title: SLO モニタリング
 ---
 ## 概要 {#overview}

@@ -20,7 +20,7 @@ US1-FED 및 US2-FED에서 원격 업그레이드를 수행하려면 Linux와 Win
 {{< /site-region >}}
 
 - 조직과 Agent가 사용하는 API 키에 대해 [Remote Configuration][7]이 활성화되어 있음. 둘 다 기본적으로 활성화되어 있습니다.
-- 각 대상 VM Agent에 대해 [Remote updates][8]가 활성화되어 있음(`remote_updates: true`).
+- 7.73보다 이전 버전인 각 대상 VM Agent에서 [원격 업데이트][8]가 활성화되어 있습니다(`remote_updates: true`). Agent 7.73 이상 버전에서는 원격 업데이트가 기본적으로 활성화되어 있습니다.
 - Windows의 경우 Agent 버전 7.71.1 이상, Linux의 경우 7.69.0 이상.
 - Linux VMs or Windows VMs.
 - 최초로 Agent를 설치하려면 최소 2GB의 디스크 공간이 필요하며 업그레이드하는 경우 2GB가 추가로 필요합니다. (업그레이드하려면 Linux의 경우 `/opt/datadog-packages`에 1.3GB, Windows의 경우 `C:\ProgramData\Datadog\Installer\packages`에 1.3GB가 필요합니다. 추가 공간은 롤백이 필요한 경우를 대비하여 업그레이드 중에 2개의 Agent 설치를 일시적으로 유지합니다.)

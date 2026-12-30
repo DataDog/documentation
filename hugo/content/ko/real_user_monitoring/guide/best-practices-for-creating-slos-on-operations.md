@@ -16,6 +16,9 @@ further_reading:
 - link: https://www.datadoghq.com/blog/rum-operations-monitoring/
   tag: 블로그
   text: RUM 작업을 사용한 사용자 여정의 중요한 단계에 대한 성능 모니터링
+- link: https://www.datadoghq.com/blog/rum-synthetic-slos-slis/
+  tag: 블로그
+  text: RUM 및 synthetic SLI로 더 나은 SLO 구축하기
 title: RUM 작업을 위한 SLO 생성 모범 사례
 ---
 ## 개요 {#overview}

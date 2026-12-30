@@ -10,6 +10,12 @@ further_reading:
 - link: https://www.datadoghq.com/architecture/observability-pipelines-kubernetes-deployment/
   tag: 아키텍처 센터
   text: Kubernetes 배포를 위한 Observability Pipelines
+- link: https://www.datadoghq.com/architecture/observability-pipelines-a-guide-to-sizing-scaling-and-performance/
+  tag: 아키텍처 센터
+  text: 'Observability Pipelines: 규모 산정, 확장 및 성능 가이드'
+- link: https://www.datadoghq.com/architecture/observability-pipelines-sensitive-data-scanner-optimization/
+  tag: 아키텍처 센터
+  text: Observability Pipelines Sensitive Data Scanner 최적화
 title: Observability Pipelines 확장을 위한 모범 사례
 ---
 <div class="alert alert-info">
@@ -185,7 +191,7 @@ Datadog은 클라이언트와 로드 밸런서를 구성할 때 다음과 같은
 
 - 간단한 라운드 로빈 로드 밸런싱 전략을 사용하세요.
 - 영역 간 트래픽 불균형이 심할 경우를 제외하고 영역 간 로드 밸런싱을 활성화하지 마세요.
-- 대상 상태를 확인하기 위해 Observability Pipelines Worker의 상태 API 엔드포인트를 사용하도록 로드 밸런서를 구성하세요.
+- 대상 상태를 확인하기 위해 Observability Pipelines Worker의 상태 API 엔드포인트를 사용하도록 로드 밸런서를 구성하세요. 자세한 내용은 [상태 확인 엔드포인트와 활성 및 준비 상태 프로브 활성화][11]를 참조하세요.
 - Observability Pipelines Worker 인스턴스가 확장 또는 축소될 때 자동으로 등록 또는 등록 해제되도록 하세요.
 - 클라이언트와 로드 밸런서 모두에 대해 유휴 시간 초과가 1분을 넘지 않도록 keep-alive를 활성화하세요.
 - 지원되는 경우 에이전트에서 연결 동시성 및 풀링을 활성화하세요. 지원되지 않는 경우 엣지에 Observability Pipelines Worker를 배포하는 통합 아키텍처를 고려하세요. 연결 풀링은 대량의 데이터를 여러 연결에 분산시켜 트래픽 균형을 맞추는 데 도움이 됩니다.
@@ -227,3 +233,4 @@ Observability Pipelines Worker의 동시성 모델은 모든 vCPU를 활용하�
 [8]: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-network-bandwidth.html
 [9]: https://www.datadoghq.com/architecture/op-vm-deployment/
 [10]: https://www.datadoghq.com/architecture/observability-pipelines-kubernetes-deployment/
+[11]: /ko/observability_pipelines/configuration/install_the_worker/advanced_worker_configurations/#enable-the-health-check-endpoint-and-the-liveness-and-readiness-probes

@@ -12,7 +12,7 @@ further_reading:
   tag: 설명서
   text: Notifications
 - link: /actions/workflows/
-  tag: 설명서
+  tag: 문서
   text: Workflow Automation
 title: Cost Optimization Automation
 ---
@@ -101,14 +101,14 @@ Cost Optimization Automations을 사용하면 수동 정리 없이 [Cloud Cost R
 
 ## 실행 기록 {#execution-history}
 
-자동화를 열고 {{< ui >}}Activity{{< /ui >}} 탭을 선택하여 과거 및 예정된 실행을 확인합니다. 각 실행 기록에는 다음이 포함됩니다.
+자동화를 열고 {{< ui >}}Activity{{< /ui >}} 탭을 선택하여 과거 및 예정된 실행을 확인하십시오. 각 실행 기록에는 다음이 포함됩니다:
 
 - 실행 시간 및 상태(성공, 실패 또는 승인 대기 중)
 - 작업이 실행된 리소스
 - 실행으로 실현된 예상 절감액
-- 기본 Workflow Automation 실행으로 이동하는 링크
+- 해당 Workflow Automation 실행으로 이동하는 링크
 
-상단의 {{< ui >}}Activity{{< /ui >}} 보기에서 상태, 권장 사항 유형 또는 날짜 범위 필터를 사용하여 실행을 찾을 수 있습니다.
+{{< ui >}}Activity{{< /ui >}} 보기 상단의 필터를 사용하여 상태, 권장 사항 유형 또는 날짜 범위별로 실행을 찾으십시오.
 
 ## 버전 기록 {#version-history}
 

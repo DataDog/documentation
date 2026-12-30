@@ -56,7 +56,7 @@ BYOC Logs インデックス名を確認するには、以下の手順を実行�
 
 1. [Datadog ログエクスプローラー][2]に移動します。
 2. 左側のファセットパネルで {{< ui >}}BYOC INDEXES{{< /ui >}} セクションを探します。
-3. BYOC Logs インデックスが `byoc--<cluster_name>--<index_name>` の形式でリストされています。
+3. BYOC Logs の index が、`byoc--<cluster_id>--<index_name>` 形式でそこに一覧表示されます。
 
 クラスターを選択し、{{< ui >}}View Indexes{{< /ui >}} をクリックすると、[BYOC Logs コンソール][3]でもインデックス名を見つけることができます。
 
@@ -111,12 +111,12 @@ BYOC Logs インデックス名を確認するには、以下の手順を実行�
 
 ## 重要な注意事項 {#important-notes}
 
-- `indexes` パラメーターには、有効な BYOC Logs インデックス名 (`byoc--<cluster_name>--<index_name>` 形式) を含める必要があります。
+- `indexes` パラメーターには、有効な BYOC Logs の index 名（`byoc--<cluster_id>--<index_name>` 形式）を含める必要があります。
 - 自然言語クエリを使用する際は、プロンプトに BYOC Logs インデックス名を明示的に記載してください。
 - BYOC Logs データは、インデックス化されるとすぐにリアルタイムでクエリできるようになります。
 - クエリ構文は標準の [Datadog ログ検索構文][4]に従います。
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

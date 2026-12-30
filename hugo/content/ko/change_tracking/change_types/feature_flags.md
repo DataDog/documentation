@@ -5,13 +5,13 @@ description: Datadog에서 Feature Flag 변경 사항을 추적하고 연관성�
   문제를 식별하고 해결하는 방법을 알아보세요.
 further_reading:
 - link: /change_tracking/
-  tag: 문서
+  tag: 설명서
   text: 변경 추적
 - link: /feature_flags/
-  tag: 문서
+  tag: 설명서
   text: Datadog Feature Flags
 - link: /integrations/launchdarkly/#feature-flag-tracking-integration/
-  tag: 문서
+  tag: 설명서
   text: LaunchDarkly
 title: Feature Flag 변경 추적
 ---
@@ -42,7 +42,7 @@ Datadog은 [Datadog Feature Flags][8] 자동 추적, LaunchDarkly 통합을 사�
 - 이전 값 및 새 값(타겟팅 규칙 및 변형을 포함)
 - Datadog에서 Feature Flag로 다시 돌아가는 링크
 
-Datadog Feature Flag 변경 사항을 서비스와 연결하려면 Datadog 추적 라이브러리를 사용하여 [플래그 평가 코드를 계측][4]하세요. Datadog은 결과 APM 트레이스를 사용하여 어떤 서비스가 플래그를 평가하는지 자동으로 탐지합니다. 자세한 내용은 [영향을 받는 서비스 자동 탐지](#automatically-detect-affected-services)를 참조하세요.
+Datadog Feature Flag 변경 사항을 서비스와 연결하려면 Datadog SDK를 사용하여 [플래그 평가 코드를 계측하십시오][4]. Datadog은 결과 APM 트레이스를 사용하여 어떤 서비스가 플래그를 평가하는지 자동으로 탐지합니다. 자세한 내용은 [영향을 받는 서비스 자동 탐지](#automatically-detect-affected-services)를 참조하세요.
 
 ### LaunchDarkly 플래그 {#launchdarkly-flags}
 
@@ -129,18 +129,19 @@ Datadog Feature Flag 변경 사항을 서비스와 연결하려면 Datadog 추�
 
 ## 영향을 받는 서비스 자동 탐지 {#automatically-detect-affected-services}
 
-LaunchDarkly 통합 또는 Events API를 통해 Feature Flag 구성 변경 사항을 추적하는 것 외에도, Datadog은 APM 트레이스 또는 메트릭을 사용하여 어떤 서비스가 플래그를 평가하는지 자동으로 탐지할 수 있습니다. 이는 특히 여러 서비스가 동일한 플래그를 평가할 때 시스템 전반의 플래그 사용을 실시간으로 파악하도록 해줍니다.
+Feature Flag 구성 변경 사항을 추적하는 것 외에도, Datadog은 APM 트레이스 또는 메트릭을 사용하여 어떤 서비스가 플래그를 평가하는지 자동으로 탐지할 수 있습니다. 이는 특히 여러 서비스가 동일한 플래그를 평가할 때 시스템 전반의 플래그 사용을 실시간으로 파악하도록 해줍니다.
 
 ### 트레이스 기반 보강 {#trace-based-enrichment}
-트레이스 기반 보강은 APM 트레이스를 사용하여 Feature Flag 변경 사항을 관련 Datadog 서비스와 자동으로 연결합니다. 다음 섹션에서는 코드베이스에서 이를 구현하는 방법을 자세히 설명합니다.
+
+트레이스 기반 보강은 APM 트레이스를 사용하여 Feature Flag 변경 사항을 관련 Datadog 서비스와 자동으로 연결합니다.
 
 #### 설정 {#setup}
 
-Feature Flag를 사용하는 서비스를 자동으로 탐지하려면 Datadog SDK를 사용하여 Feature Flag 평가 코드를 계측하세요. 이를 통해 Datadog은 원래 태그가 지정되지 않았더라도 특정 플래그를 평가하는 모든 서비스를 자동으로 탐지할 수 있습니다.
+Feature Flag를 사용하는 서비스를 자동으로 탐지하려면 Datadog SDK를 사용하여 Feature Flag 평가 코드를 계측하세요. 그러면 Datadog은 원래 태그가 지정되지 않았더라도 특정 플래그를 평가하는 모든 서비스를 탐지합니다.
 
 1. Datadog SDK를 사용하여 [Feature Flag 평가 코드를 계측][4]합니다.
 1. Feature Flag 평가를 추적하려면 작업 이름이 `experiments.IsEnabled`인 사용자 지정 스팬을 생성합니다.
-3. 스팬에 `experiment_id:<flag-id>` 태그를 지정합니다. 이때 `<flag-id>`는 Feature Flag ID와 일치해야 합니다.
+1. 스팬에 `experiment_id:<flag-id>` 태그를 지정하십시오. 이때 `<flag-id>`는 Feature Flag ID와 일치해야 합니다.
 
 예를 들면 다음과 같습니다.
 
@@ -155,7 +156,7 @@ with tracer.trace("experiments.IsEnabled") as span:
 
 ### 메트릭 기반 보강 {#metrics-based-enrichment}
 
-메트릭 기반 보강은 Datadog 메트릭을 사용하여 서비스 컨텍스트로 Feature Flag 변경 사항을 보강합니다. 다음 섹션에서는 코드베이스에서 이를 구현하는 방법을 설명합니다.
+메트릭 기반 보강은 Datadog 메트릭을 사용하여 서비스 컨텍스트로 Feature Flag 변경 사항을 보강합니다.
 
 #### 설정 {#setup-1}
 
@@ -180,6 +181,8 @@ statsd.gauge(
 ## Workflow Automation으로 Feature Flag 변경 문제 해결 {#remediate-feature-flag-changes-with-workflow-automation}
 
 Feature Flag 변경으로 인해 문제가 발생했음을 확인하면 Datadog을 벗어나지 않고 즉시 플래그 상태를 전환할 수 있습니다. 이 기능은 [Workflow Automation][2]을 사용하여 Change Tracking 타임라인에서 직접 LaunchDarkly 플래그를 전환합니다.
+
+Datadog Feature Flags의 경우, [킬 스위치][9]를 사용하여 재배포 없이 기능을 끄거나 [모니터가 경고할 때 플래그를 비활성화하는 워크플로를 생성][10]하십시오.
 
 <div class="alert alert-info">이 기능에는 Workflow Automation이 필요합니다. <a href="https://www.datadoghq.com/pricing/?product=workflow-automation#products">Workflow Automation 가격 책정</a>을 참조하세요.</div>
 
@@ -209,10 +212,11 @@ Datadog 내에서 Feature Flag를 켜거나 끄려면 다음 단계를 따르세
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /ko/integrations/launchdarkly/#setup
-[2]: https://app.datadoghq.com/actions/connections
+[2]: /ko/actions/workflows/
 [3]: /ko/api/latest/events/
 [4]: /ko/tracing/trace_collection/
-[5]: https://app.datadoghq.com/apm/settings
 [6]: https://app.datadoghq.com/actions/connections
 [7]: https://app.datadoghq.com/software
 [8]: /ko/feature_flags/
+[9]: /ko/feature_flags/use_cases/kill_switches/
+[10]: /ko/feature_flags/concepts/workflow_automation/#example-disable-a-flag-when-a-monitor-alerts

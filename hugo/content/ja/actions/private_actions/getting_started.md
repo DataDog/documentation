@@ -2,19 +2,21 @@
 description: Datadog Operator を使用して Datadog Agent 内にプライベートアクションランナーをデプロイし、Datadog
   のデフォルトの実行ポリシーを使用して最初のアクションを実行します。
 further_reading:
-- link: actions/private_actions
+- link: /actions/private_actions
   tag: ドキュメント
   text: Private Actions の概要
-- link: actions/private_actions/reference
+- link: /actions/private_actions/reference
   tag: ドキュメント
   text: Private Actions ランナーリファレンス
 title: Private Actions の使用を開始する
 ---
 ## 概要 {#overview}
 
-このガイドに従うと、Datadog Operator を使用して Datadog Agent 内にプライベートアクションランナーをデプロイし、Datadog が自動的に承認する読み取り専用アクションを実行できます。
+Datadog では、フリート全体でランナーを管理し、Execution Policies で承認できるように、Datadog Agent 内にプライベートアクションランナーをデプロイすることを推奨しています。
 
-これは、使用を開始するための推奨される方法です。次の構成を使用します。
+<div class="alert alert-danger">US1-FED および US2-FED サイトでは、<a href="/actions/private_actions/set_up_standalone">スタンドアロンランナー</a>がサポートされているプライベートアクションランナーであり、<a href="/actions/connections/">[Connections](接続)</a> がサポートされている承認モデルです。</div>
+
+US1-FED および US2-FED 以外の Datadog サイトでは、このガイドに従い、Datadog Operator を使用して Datadog Agent 内にプライベートアクションランナーをデプロイし、Datadog が自動的に承認する読み取り専用アクションを実行します:
 
 スタンドアロンのホストプロセスとしてではなく、- **Datadog Agent 内でランナーを実行**します。
 Kubernetes 上で - **Datadog Operator を使用してインストール**します。
@@ -28,7 +30,7 @@ Kubernetes 上で - **Datadog Operator を使用してインストール**しま
 - Datadog Agent 7.81.0 以降を実行している、[Datadog Operator][1] v1.28.0 以降で管理される Kubernetes クラスター。
 - [Remote Configuration][2] が組織で有効になっていること。
 - [組織設定][3]で API キーを作成する権限。
-- Datadog へのネットワークアクセス (`https://{{< region-param key=dd_site >}}`)。
+- Datadog へのネットワークアクセス (`https://{{< region-param key=dd_site >}}`.
 
 ## ステップ 1: プライベートアクションランナー機能を持つ API キーを作成する {#step-1-create-an-api-key-with-the-private-action-runner-capability}
 
@@ -120,7 +122,7 @@ Datadog は、組織内に**デフォルトの実行ポリシー**をプロビ�
 
 このガイドでは、読み取り専用アクションのみを許可する Datadog のデフォルトの実行ポリシーを使用しています。書き込み可能なアクションを実行する場合や、特定のチームや環境にアクセスを限定する場合は、独自の実行ポリシーを作成してください。[実行ポリシー][10]を参照してください。
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -130,9 +132,9 @@ Datadog は、組織内に**デフォルトの実行ポリシー**をプロビ�
 [4]: /ja/actions/private_actions/set_up_agent_based/
 [5]: /ja/actions/private_actions/enroll_runner/
 [6]: https://app.datadoghq.com/actions/private-action-runners
-[7]: /ja/actions/private_actions/execution_policies/#default-execution-policies
+[7]: /ja/actions/execution_policies/#default-execution-policies
 [8]: https://app.datadoghq.com/actions/action-catalog#com.datadoghq.kubernetes/com.datadoghq.kubernetes.core/com.datadoghq.kubernetes.core.listPod
-[9]: /ja/actions/private_actions/execution_policies/#use-an-execution-policy-in-a-workflow
-[10]: /ja/actions/private_actions/execution_policies/
+[9]: /ja/actions/execution_policies/#use-an-execution-policy-in-a-workflow
+[10]: /ja/actions/execution_policies/
 [11]: https://app.datadoghq.com/fleet?view_by=clusters
 [12]: /ja/actions/private_actions/set_up_agent_based/#debugging-with-logs

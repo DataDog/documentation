@@ -18,9 +18,9 @@ further_reading:
 - link: https://www.datadoghq.com/blog/datadog-container-image-view/
   tag: 블로그
   text: Datadog Container Monitoring의 Container Images로 문제 해결 워크플로 향상
-- link: /security/cloud_security_management/setup/ci_cd/#link-dockerfile-to-vulnerabilities
+- link: /security/cloud_security_management/setup/dockerfile_labels
   tag: 설명서
-  text: 프로덕션에서 감지된 취약점에 Dockerfile 연결
+  text: 컨테이너 이미지를 Dockerfile에 연결
 title: Cloud Security Vulnerabilities
 ---
 ## 개요 {#overview}
@@ -38,7 +38,7 @@ Cloud Security Vulnerabilities를 사용하면 한 곳에서 클라우드 보안
 ## 주요 기능 {#key-capabilities}
 
 {{< site-region region="gov,gov2" >}}
-<div class="alert alert-danger">선택한 사이트({{< region-param key="dd_site_name" >}}).</div>
+<div class="alert alert-danger">선택한 사이트에서는 Agentless Scanning을 사용할 수 없습니다({{< region-param key="dd_site_name" >}})에 대해 사용할 수 없습니다.</div>
 {{< /site-region >}}
 
 Agentless 또는 통합 Datadog Agent를 사용한 배포
@@ -112,9 +112,10 @@ Datadog Severity Score를 사용하여 먼저 악용 가능한 취약점에 집�
 
 운영 중인 컨테이너 이미지에서 Datadog가 CVE를 탐지하면 해당 CVE를 취약한 패키지를 도입한 Dockerfile과 커밋에 직접 연결할 수 있습니다. 이를 통해 운영 환경의 경보와 이를 유발한 코드 변경 간의 간극을 해소하여, 개발자가 여러 레지스트리에서 패키지 버전을 추적하는 대신 문제의 원인이 되는 소스에서 바로 취약점을 해결할 수 있도록 필요한 컨텍스트를 제공합니다.
 
-이러한 코드-클라우드 매핑을 활성화하려면 빌드 시 컨테이너 이미지에 OCI 이미지 주석을 추가합니다. Datadog은 이러한 주석을 사용하여 Container Image Vulnerabilities 패널에 Dockerfile 미리 보기를 표시하고, 취약점과 관련된 정확한 리포지토리, 커밋 및 파일 경로를 제공합니다.
+이 코드-클라우드 매핑을 활성화하려면 컨테이너 이미지에 이미지 소스 메타데이터를 추가하십시오. Datadog은 이 메타데이터를 사용하여 Container Image Vulnerabilities 패널에서 Dockerfile을 미리 봅니다. 또한 취약점에 대한 리포지토리, 커밋 및 파일 경로를 보여줍니다. 다음 두 가지 방법 중 하나로 메타데이터를 추가하십시오:
 
-소스 연결을 설정하는 방법은 CI/CD 컨테이너 이미지 스캔 가이드의 [Dockerfile을 취약점에 연결][22]을 참조하세요.
+- **이미지 소스 레이블**: Cloud Security Setup 페이지에서 Datadog이 여는 풀 요청을 병합하십시오. Dockerfile 또는 빌드 시점에 레이블을 설정할 수도 있습니다. [컨테이너 이미지를 Dockerfile에 연결][22]을 참조하십시오.
+- **OCI 이미지 주석**: 이미지를 빌드할 때 주석을 추가하고 Datadog Security CLI로 스캔하십시오. CI/CD 컨테이너 이미지 스캔 가이드의 [Dockerfile을 취약점에 연결][25]을 참조하십시오.
 
 ## 자동화 및 Jira 통합 {#automation-and-jira-integration}
 [{{< ui >}}security notification rules{{< /ui >}}][17]와 [자동화 파이프라인][20]을 설정하여 Cloud Security Vulnerabilities를 일상적인 워크플로의 일부로 만드십시오:
@@ -155,9 +156,10 @@ Datadog Severity Score를 사용하여 먼저 악용 가능한 취약점에 집�
 [19]: https://app.datadoghq.com/security/catalog/libraries
 [20]: /ko/security/automation_pipelines/
 [21]: /ko/security/cloud_security_management/setup/ci_cd
-[22]: /ko/security/cloud_security_management/setup/ci_cd/#link-dockerfile-to-vulnerabilities
+[22]: /ko/security/cloud_security_management/setup/dockerfile_labels/
 [23]: https://app.datadoghq.com/security/csm/vm?query=-%40risk.is_image_running%3Afalse%20%40status%3Aopen%20%40risk.has_exploit_available%3Atrue%20%40remediation.is_available%3Atrue%20%40severity%3A%28high%20OR%20critical%29%20%40vulnerability.is_inherited_from_base_image%3Atrue&group=none&order=desc&sort=score
 [24]: /ko/security/cloud_security_management/setup/agentless_scanning/compatibility/#container-image-registries
+[25]: /ko/security/cloud_security_management/setup/ci_cd/#link-dockerfile-to-vulnerabilities
 
 ## 추가 자료 {#further-reading}
 

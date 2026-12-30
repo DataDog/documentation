@@ -8,9 +8,9 @@ further_reading:
   tag: 설명서
   text: GitLab 소스 코드 통합에 대해 알아보기
 - link: /integrations/azure-devops-source-code/
-  tag: 설명서
+  tag: 문서
   text: Azure DevOps 소스 코드 통합에 대해 알아보기
-- link: /integrations/bitbucket/
+- link: /integrations/bitbucket-source-code/
   tag: 설명서
   text: Bitbucket 소스 코드 통합에 대해 알아보기
 title: 소스 코드 관리 공급자
@@ -22,7 +22,7 @@ title: 소스 코드 관리 공급자
 ## 소스 코드 관리 공급자 {#source-code-management-providers}
 
 {{< site-region region="gov,gov2" >}}
-<div class="alert alert-danger">선택한 사이트에서는 GitLab 소스 코드 통합이 지원되지 않습니다({{< region-param key="dd_site_name" >}}). GovCloud에서는 소스 코드 연결을 위해 <a href="/integrations/github/">GitHub 통합</a>을 사용하세요.</div>
+<div class="alert alert-danger">선택한 사이트에서는 GitLab 소스 코드 통합이 지원되지 않습니다({{< region-param key="dd_site_name" >}})에서 지원되지 않습니다. GovCloud에서는 소스 코드 연결을 위해 <a href="/integrations/github/">GitHub 통합</a>을 사용하세요.</div>
 {{< /site-region >}}
 
 Datadog은 아래 나열된 SCM 공급자에 대해 다음 기능을 지원합니다. 각 기능에 대한 자세한 사항은 [기능][1]을 참조하세요.
@@ -89,10 +89,13 @@ Azure DevOps 조직의 리포지토리는 Azure DevOps Services(SaaS)에서 지�
 Bitbucket 워크스페이스의 리포지토리는 Bitbucket Cloud(SaaS)에서 지원됩니다. Bitbucket Server 및 Bitbucket Data Center(온프레미스)는 <strong>지원되지 않습니다</strong>.
 </div>
 
+[Bitbucket integration][103]은 저장소 이벤트를 수집합니다.
+
 [통합 타일][101]을 사용하거나 다른 Datadog 제품을 온보딩하는 동안 Datadog의 [Bitbucket Cloud 소스 코드 통합][102]을 설치하여 Bitbucket Cloud 리포지토리에 연결하세요.
 
 [101]: https://app.datadoghq.com/integrations/bitbucket-source-code/
-[102]: /ko/integrations/bitbucket/
+[102]: /ko/integrations/bitbucket-source-code/
+[103]: /ko/integrations/bitbucket/
 
 {{% /tab %}}
 {{% tab "기타 SCM 공급자" %}}
@@ -107,7 +110,7 @@ Git 리포지토리 내에서 `datadog-ci git-metadata upload`를 실행하면 D
 
 Datadog와 동기화해야 하는 모든 커밋에 대해 이 명령을 실행합니다.
 
-### 유효성 검사 {#validation}
+### 검증 {#validation}
 
 데이터가 수집되고 있는지 확인하려면 CI 파이프라인에서 `datadog-ci git-metadata upload`를 실행하세요.
 

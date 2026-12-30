@@ -39,6 +39,8 @@ Historical Metrics Ingestion이 활성화된 상태에서 동일한 타임스탬
 
 ## 구성 {#configuration}
 
+대량 구성을 사용하는 경우를 포함해 Historical Metrics Ingestion을 활성화하거나 비활성화하려면 Historical Metrics Config Write ([`late_metrics_config_write`][6]) 권한이 필요합니다.
+
 특정 메트릭에 대해 과거 메트릭 수집을 활성화하려면 다음을 수행합니다.
 1. [Metrics Catalog 페이지][1]로 이동합니다.
 1. Historical Metrics Ingestion을 활성화할 메트릭 이름을 클릭하여 메트릭 세부 정보 사이드 패널을 엽니다.
@@ -488,3 +490,4 @@ Metric Name 요금제 모델에 대한 자세한 내용은 [사용자 지정 메
 [3]: /ko/account_management/billing/custom_metrics/
 [4]: https://app.datadoghq.com/billing/usage
 [5]: /ko/account_management/billing/metric_name_pricing/
+[6]: /ko/account_management/rbac/permissions/#metrics

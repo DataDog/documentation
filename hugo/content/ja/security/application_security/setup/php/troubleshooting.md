@@ -11,7 +11,7 @@ further_reading:
   text: App and API Protection のトラブルシューティング
 title: PHP App and API Protection のトラブルシューティング
 ---
-## 概要{#overview}
+## 概要 {#overview}
 
 本書では、Datadog App and API Protection に関する一般的な問題や予期しない動作についての診断情報を提供します。引き続き問題が解決しない場合は、[Datadog サポート][1]へお問い合わせください。
 
@@ -27,7 +27,7 @@ AAP トレースは、1 秒あたり 100 トレースにレート制限されま
 
 メトリクス `datadog.apm.appsec_host` を使用して、AAP が実行されているかどうかを確認できます。
 
-1. Datadog の **Metrics > Summary** に移動します。
+1. Datadog の **Metrics Catalog** に移動してください。
 2. メトリクス `datadog.apm.appsec_host` を検索します。メトリクスが存在しない場合は、AAP を実行しているサービスはありません。メトリクスが存在する場合、サービスはメトリクスタグ `host` および `service` とともに報告されます。
 3. メトリクスを選択し、**Tags** セクションで `service` を検索して、どのサービスが AAP を実行しているかを確認します。
 
