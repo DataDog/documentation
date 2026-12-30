@@ -25,9 +25,6 @@ further_reading:
   - link: "https://www.datadoghq.com/blog/how-to-monitor-databricks-with-datadog/"
     tag: "Blog"
     text: "Monitor Databricks with Datadog"
-  - link: "https://www.datadoghq.com/blog/openlineage-custom-jobs/"
-    tag: "Blog"
-    text: "Monitor custom and legacy data jobs with OpenLineage"
 ---
 
 {{< img src="data_jobs/overview_052026.png" alt="Datadog Data Observability: Jobs Monitoring overview page" style="width:100%;" >}}

@@ -17,9 +17,6 @@ further_reading:
 - link: "/gpu_monitoring/setup"
   tag: "Documentation"
   text: "Set up GPU Monitoring"
-- link: "https://www.datadoghq.com/blog/ai/building-high-interactivity-inference-stack-with-bitsevolve/"
-  tag: "Blog"
-  text: "Building the fastest, cheapest high-interactivity inference stack with BitsEvolve"
 ---
 
 {{< callout url="#" btn_hidden="true" >}}

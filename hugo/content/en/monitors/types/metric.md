@@ -18,9 +18,6 @@ further_reading:
 - link: "/monitors/types/change-alert"
   tag: "Documentation"
   text: "Troubleshoot change alert monitors"
-- link: "https://www.datadoghq.com/blog/datadog-byoc-for-apm/"
-  tag: "Blog"
-  text: "Process and store traces in your cloud account with Datadog BYOC for APM"
 ---
 
 ## Overview

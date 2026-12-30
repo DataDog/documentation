@@ -2,12 +2,6 @@
 title: Getting Started with Logs
 description: Collect logs from multiple sources, process and analyze them, and correlate these logs with traces and metrics.
 further_reading:
-    - link: '/logs/log_collection/'
-      tag: 'Documentation'
-      text: 'Log Collection & Integrations'
-    - link: /getting_started/tagging/unified_service_tagging
-      tag: 'Documentation'
-      text: 'Learn how to configure unified service tagging'
     - link: 'https://learn.datadoghq.com/courses/log-explorer'
       tag: 'Learning Center'
       text: 'Getting Started with Log Explorer'
@@ -17,12 +11,15 @@ further_reading:
     - link: 'https://learn.datadoghq.com/courses/log-indexes'
       tag: 'Learning Center'
       text: 'Manage and Monitor Indexed Log Volumes'
+    - link: '/logs/log_collection/'
+      tag: 'Documentation'
+      text: 'Log Collection & Integrations'
+    - link: /getting_started/tagging/unified_service_tagging
+      tag: 'Documentation'
+      text: 'Learn how to configure unified service tagging'
     - link: 'https://dtdg.co/fe'
       tag: 'Foundation Enablement'
       text: 'Join an interactive session to optimize your Log Management'
-    - link: "https://www.datadoghq.com/blog/serverless-single-step-instrumentation/"
-      tag: "Blog"
-      text: "Enable serverless tracing with Single Step Instrumentation"
 ---
 
 ## Overview

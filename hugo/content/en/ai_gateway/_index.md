@@ -22,9 +22,6 @@ further_reading:
   - link: "https://www.datadoghq.com/blog/ai-gateway-tool-policies/"
     tag: "Blog"
     text: "Govern AI agent tool calls with Datadog AI Gateway"
-  - link: "https://www.datadoghq.com/blog/ai/building-high-interactivity-inference-stack-with-bitsevolve/"
-    tag: "Blog"
-    text: "Building the fastest, cheapest high-interactivity inference stack with BitsEvolve"
 ---
 
 {{< callout url="#" btn_hidden="true" header="Preview" >}}

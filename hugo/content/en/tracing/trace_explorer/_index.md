@@ -15,9 +15,6 @@ further_reading:
 - link: "https://learn.datadoghq.com/courses/diagnosing-bugs-with-apm"
   tag: "Learning Center"
   text: "Diagnosing Application Bugs with Datadog APM"
-- link: "https://www.datadoghq.com/blog/serverless-single-step-instrumentation/"
-  tag: "Blog"
-  text: "Enable serverless tracing with Single Step Instrumentation"
 
 ---
 

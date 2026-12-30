@@ -44,9 +44,6 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/dbm-optimizing-costly-postgres-queries/"
   tag: "Blog"
   text: "Optimizing Postgres at Datadog: Rooting out costly queries with Database Monitoring"
-- link: "https://www.datadoghq.com/blog/dbm-recommendations-sql-server-cpu/"
-  tag: "Blog"
-  text: "How Datadog Database Monitoring helps fix SQL Server CPU bottlenecks"
 algolia:
   tags: ['database monitoring', 'dbm']
 cascade:
