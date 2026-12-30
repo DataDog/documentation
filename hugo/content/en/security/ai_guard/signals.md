@@ -40,18 +40,6 @@ To help you prioritize your remediation efforts, AI Guard automatically assigns 
 
 Datadog automatically investigates the signals created by out-of-the-box AI Guard detection rules, and writes a verdict, severity, and title onto each signal. See the [Dynamic signals](#dynamic-signals) section.
 
-## Behavior anomaly signals
-
-Besides threats, AI Guard also detects unusual behavior in your AI applications. When a request that AI Guard allowed differs from the usual behavior of your AI service, AI Guard creates a behavior anomaly signal.
-
-Behavior anomaly signals come from the out-of-the-box detection rule **Anomalous AI behavior detected**. The rule's severity is `LOW`, and signals are grouped by client IP and service.
-
-You can't clone the **Anomalous AI behavior detected** rule, and you can't create custom detection rules for behavior anomalies.
-
-AI Guard needs the client IP of the request to detect behavior anomalies. Requests without a client IP are not analyzed for anomalies. For how the Datadog SDK determines the client IP, including setting a custom header with the `DD_TRACE_CLIENT_IP_HEADER` environment variable, see [Configuring a client IP header][23].
-
-Behavior anomaly signals are investigated like the signals from other out-of-the-box rules. The investigation writes its verdict, title, and severity onto the signal. Signals with a `false_positive` verdict are hidden by default in the [AI Guard Signals explorer][4]. The investigations count toward the same hourly limit as the other out-of-the-box AI Guard rules. For a behavior anomaly, the investigation reviews the activity from the same client IP and service. See [Dynamic signals](#dynamic-signals).
-
 ## Dynamic signals {#dynamic-signals}
 
 With dynamic signals, an AI agent investigates each signal created by an out-of-the-box AI Guard detection rule. The agent reviews the full conversation behind the signal and decides whether it is a real attack. It then writes its verdict, severity, title, and evidence onto the signal. You can then triage, filter, and get notified based on the result of the investigation instead of the rule match alone.
@@ -217,6 +205,18 @@ Investigations run as the AI Guard user of your organization. Its permissions in
 - `security_monitoring_signals_read` and `security_monitoring_signals_write`, to read the signal and write the investigation result
 
 Actions taken by AI Guard appear in [Audit Trail][22].
+
+## Behavior anomaly signals
+
+Behavior anomaly signals are [dynamic signals](#dynamic-signals) created for unusual behavior rather than for a detected threat. When a request that AI Guard allowed differs from the usual behavior of your AI service, AI Guard creates a behavior anomaly signal.
+
+Behavior anomaly signals come from the out-of-the-box detection rule **Anomalous AI behavior detected**. The rule's severity is `LOW`, and signals are grouped by client IP and service.
+
+You can't clone the **Anomalous AI behavior detected** rule, and you can't create custom detection rules for behavior anomalies.
+
+AI Guard needs the client IP of the request to detect behavior anomalies. Requests without a client IP are not analyzed for anomalies. For how the Datadog SDK determines the client IP, including setting a custom header with the `DD_TRACE_CLIENT_IP_HEADER` environment variable, see [Configuring a client IP header][23].
+
+Behavior anomaly signals are investigated like the other dynamic signals. For a behavior anomaly, the investigation reviews the activity from the same client IP and service.
 
 ## Create detection rules
 
