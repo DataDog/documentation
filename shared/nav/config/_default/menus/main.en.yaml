@@ -9860,6 +9860,11 @@ menu:
       url: synthetics/browser_tests/app-that-requires-login
       parent: synthetics_browser_tests
       weight: 304
+    - name: Browser Testing Errors
+      identifier: synthetics_browser_tests_errors
+      url: synthetics/browser_tests/errors
+      parent: synthetics_browser_tests
+      weight: 305
     - name: Network Path Testing
       url: synthetics/network_path_tests/
       parent: synthetics

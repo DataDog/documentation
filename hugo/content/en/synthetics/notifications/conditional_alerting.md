@@ -58,7 +58,7 @@ print out failure code: The failure code is an INCORRECT ASSERTION
 {{/if}}
 ```
 
-  <div class="alert alert-info">For a complete list of API test error codes, see <a href="/synthetics/api_tests/errors/">API Testing Errors</a>.</div>
+  <div class="alert alert-info">For a complete list of failure codes, see <a href="/synthetics/api_tests/errors/">API Testing Errors</a> and <a href="/synthetics/browser_tests/errors/">Browser Testing Errors</a>.</div>
 
 ### Send alerts to a specific Slack channel based on failed step
 

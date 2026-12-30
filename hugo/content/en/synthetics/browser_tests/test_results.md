@@ -240,10 +240,12 @@ To help during the investigation, click {{< ui >}}Compare Screenshots{{< /ui >}}
 : The specified option is missing from the dropdown menu.
 
 `Forbidden URL`
-: The test likely encountered a protocol that is not supported. [Contact Support][10] for more details.
+: The test blocked a request because the URL targets critical infrastructure. On a private location, an administrator can allow these requests with the `allowCriticalInfraRequests` option.
 
 `General test failure`
 : A general error message. [Contact Support][10] for more details.
+
+For a complete list of browser test failure codes, see [Browser Testing Errors][29].
 
 ## Test events
 
@@ -281,3 +283,4 @@ Alerts from your Synthetic test monitors appear on the timeline in the [{{< ui >
 [26]: /synthetics/test_suites/
 [27]: /synthetics/platform/downtime/
 [28]: /synthetics/browser_tests/#advanced-options
+[29]: /synthetics/browser_tests/errors/
