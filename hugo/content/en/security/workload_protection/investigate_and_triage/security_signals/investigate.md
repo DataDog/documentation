@@ -4,9 +4,17 @@ description: Use the signal side panel to reconstruct the attack story, assess i
 disable_toc: false
 ---
 
-When you select a Workload Protection signal in the [Signals Explorer][1], the side panel provides investigation tools to reconstruct the attack story, understand impact, and access the raw signal data.
+When you select a Workload Protection signal in the [Signals Explorer][1], the side panel provides investigation tools to reconstruct the attack story, understand impact, and access the raw signal data. To use an autonomous AI agent that investigates Workload Protection signals, see [Bits Security Analyst][7].
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Bits Security Analyst on Workload Protection signals is not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
 
 ## What happened
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">AI signal summaries are not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
 
 The {{< ui >}}What Happened{{< /ui >}} section gives you a summary of the current signal:
 
@@ -14,14 +22,7 @@ The {{< ui >}}What Happened{{< /ui >}} section gives you a summary of the curren
 - {{< ui >}}Where{{< /ui >}}: The infrastructure context where the signal occurred, including cloud provider, account, region, host, Kubernetes cluster, namespace, pod, container, and image.
 - {{< ui >}}Detection rule{{< /ui >}}: The backend detection rule that generated the signal, including its name, severity, and rule expression.
 - {{< ui >}}Agent rule{{< /ui >}}: The Agent rule that matched the underlying runtime activity, including the rule name, event name, and deployment policies.
-
-### AI signal summary
-
-{{< site-region region="gov,gov2" >}}
-<div class="alert alert-danger">AI signal summary is not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
-{{< /site-region >}}
-
-When AI features are available for your organization, the {{< ui >}}What Happened{{< /ui >}} section can display an AI-generated summary of the signal.
+- {{< ui >}}AI summary{{< /ui >}}: An AI-generated summary of the signal. Available when AI features are enabled for your organization.
 
 ## Investigation graph
 
@@ -92,14 +93,6 @@ To check whether a signal's severity was adjusted, look for an arrow next to its
 
 To adjust signal severity based on the criticality of the affected asset, see [Dynamic Severity][6].
 
-## Bits Security Analyst
-
-{{< site-region region="gov,gov2" >}}
-<div class="alert alert-danger">Bits Security Analyst on Workload Protection signals is not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
-{{< /site-region >}}
-
-[Bits Security Analyst][7] autonomously investigates Workload Protection security signals, gathers context, and recommends next steps for triage and remediation. To enable Bits Security Analyst and configure which rules and severities it investigates, see [Set up Bits Security Analyst][8].
-
 [1]: https://app.datadoghq.com/security/workload-protection/signals
 [2]: /security/workload_protection/detect_and_monitor/agent_rules/variables_and_actions
 [3]: /dashboards/
@@ -107,4 +100,3 @@ To adjust signal severity based on the criticality of the affected asset, see [D
 [5]: /security/workload_protection/detect_and_monitor/threat_intelligence
 [6]: /security/cloud_siem/detect_and_monitor/dynamic_severity/
 [7]: /bits_ai/bits_security_analyst/
-[8]: /bits_ai/bits_security_analyst/configure/
