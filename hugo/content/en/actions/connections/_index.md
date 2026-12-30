@@ -46,7 +46,7 @@ Credentials and account authentication that you set up in the following Datadog 
 
 Configure the integration tiles by following instructions in [Datadog Integrations][6].
 
-For the GitHub integration, you can use credentials from the integration tile or authenticate with an installation of your own GitHub App. To use your own app, set up a [GitHub App connection][16].
+For the GitHub integration, you can use credentials from the integration tile or authenticate with an installation of your own GitHub App. To use your own app, set up a [GitHub App connection][16]. To create a connection that uses the GitHub App from the integration tile, see [GitHub Integration connection](#github-integration-connection).
 
 If the integration you need to set up is not listed above, set up connection credentials.
 
