@@ -11,6 +11,9 @@ further_reading:
 - link: "/feature_flags/guide/apm_trace_enrichment/"
   tag: "Guide"
   text: "Set Up APM Trace Enrichment for Feature Flags"
+- link: https://learn.datadoghq.com/courses/getting-started-product-experiments
+  tag: Learning Center
+  text: Getting Started with Product Experiments
 - link: "https://www.datadoghq.com/blog/product-signal-latency-gap/"
   tag: "Blog"
   text: "The product signal latency gap slowing your growth"
@@ -29,9 +32,6 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/how-we-built-datadog-experiments/"
   tag: "Blog"
   text: "How we built Datadog Experiments"
-- link: https://learn.datadoghq.com/courses/getting-started-product-experiments
-  tag: Learning Center
-  text: Getting Started with Product Experiments
 ---
 
 ## Overview

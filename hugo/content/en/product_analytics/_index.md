@@ -14,6 +14,9 @@ further_reading:
 - link: https://learn.datadoghq.com/courses/define-user-behavior-with-labeled-actions-in-product-analytics
   tag: Learning Center
   text: Define User Behavior with Labeled Actions in Product Analytics
+- link: https://learn.datadoghq.com/courses/getting-started-product-experiments
+  tag: Learning Center
+  text: Getting Started with Product Experiments
 - link: "https://www.datadoghq.com/blog/product-signal-latency-gap/"
   tag: "Blog"
   text: "The product signal latency gap slowing your growth"
@@ -35,9 +38,6 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/datadog-product-analytics/"
   tag: "Blog"
   text: "Make data-driven design decisions with Product Analytics"
-- link: https://learn.datadoghq.com/courses/getting-started-product-experiments
-  tag: Learning Center
-  text: Getting Started with Product Experiments
 ---
 
 {{< learning-center-callout header="Try Getting Started with Product Analytics in the Learning Center" btn_title="Enroll Now" btn_url="https://learn.datadoghq.com/courses/getting-started-product-analytics">}}
