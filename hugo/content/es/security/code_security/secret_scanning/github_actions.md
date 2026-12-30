@@ -6,6 +6,8 @@ title: Secret Scanning y GitHub Actions
 ---
 Ejecute un trabajo de [Datadog Secret Scanning][1] en sus flujos de trabajo de GitHub Actions. Esta acción envuelve el [Datadog Static Analyzer][8] (que escanea en busca de secretos), lo invoca contra su base de código y carga los resultados en Datadog.
 
+<div class="alert alert-info"><a href="/security/code_security/secret_scanning/#detect-secrets-in-git-history">El escaneo del historial de Git</a> solo está disponible con el escaneo alojado. Los escaneos basados en CI analizan el commit extraído.</div>
+
 ## Flujo de trabajo {#workflow}
 
 Cree un archivo en `.github/workflows` para ejecutar un trabajo de Datadog Secret Scanning.
@@ -13,18 +15,22 @@ Cree un archivo en `.github/workflows` para ejecutar un trabajo de Datadog Secre
 El siguiente es un archivo de flujo de trabajo de muestra.
 
 ```yaml
+name: Datadog Secret Scanning
 on: [push]
 
+permissions:
+  contents: read
+
 jobs:
-  check-quality:
+  secret-scanning:
     runs-on: ubuntu-latest
-    name: Datadog Static Analyzer
+    name: Datadog Secret Scanner
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
-      - name: Check code meets quality standards
-        id: datadog-static-analysis
-        uses: DataDog/datadog-static-analyzer-github-action@v3
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - name: Check code does not contain exposed secrets
+        id: datadog-secret-scanning
+        uses: DataDog/datadog-static-analyzer-github-action@8340f18875fcefca86844b5f947ce2431387e552 # v3.0.0
         with:
           dd_app_key: ${{ secrets.DD_APP_KEY }}
           dd_api_key: ${{ secrets.DD_API_KEY }}
@@ -45,9 +51,9 @@ Puede establecer los siguientes parámetros.
 
 | Nombre         | Descripción                                                                                                                                             | Requerido | Predeterminado         |
 |--------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|----------|-----------------|
-| `dd_api_key` | Su clave de Datadog API. Esta clave es creada por su [organización de Datadog][2] y debe almacenarse como un [secreto][2].                                      | Sí     |                 |
+| `dd_api_key` | Su clave de API de Datadog. Esta clave es creada por su [organización de Datadog][2] y debe almacenarse como un [secreto][2].                                      | Sí     |                 |
 | `dd_app_key` | Su clave de aplicación de Datadog. Esta clave es creada por su [organización de Datadog][2] y debe almacenarse como un [secreto][4].                              | Sí     |                 |
-| `dd_site`    | El [sitio de Datadog][3] al que se enviará la información.                                                                                                           | No      | `datadoghq.com` |
+| `dd_site`    | El [Datadog site][3] al que se enviará la información.                                                                                                           | No      | `datadoghq.com` |
 | `cpu_count`  | Establezca el número de CPU que utilizará el analizador.                                                                                                         | No      | `2`             |
 | `enable_performance_statistics` | Obtenga las estadísticas de tiempo de ejecución de los archivos analizados.                                                                                                   | No      | `false`         |
 | `debug`      | Permite que el analizador imprima registros adicionales útiles para la depuración. Para habilitarlo, establézcalo en `yes`.                                                                  | No      | `no`            |

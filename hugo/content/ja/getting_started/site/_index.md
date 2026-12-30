@@ -13,7 +13,7 @@ further_reading:
   text: デュアルシッピング
 title: Datadog サイトの概要
 ---
-## 概要 {#overview}
+## 概要{#overview}
 
 Datadog では、世界中でさまざまなサイトを提供しています。各サイトは完全に独立しており、サイト間でデータを共有することはできません。サイトごとに利点があり (政府のセキュリティに関する規制など)、世界中の特定の場所にデータを保存することができます。
 
@@ -41,12 +41,13 @@ Datadog の責任は以下の通りです。
 | US2-FED | `https://us2.ddog-gov.com`  | `us2.ddog-gov.com`  | US       |
 | AP1     | `https://ap1.datadoghq.com` | `ap1.datadoghq.com` | 日本 |
 | AP2     | `https://ap2.datadoghq.com` | `ap2.datadoghq.com` | オーストラリア |
+| UK1     | `https://uk1.datadoghq.com` | `uk1.datadoghq.com` | UK        |
 
-カスタムドメイン (`demo.datadoghq.com` など) を使用している場合は、[**My Preferences**] (自分の設定) ページの上部にご使用のサイトが示されています。
+カスタムドメイン (`demo.datadoghq.com` など) を使用している場合は、{{< ui >}}My Preferences{{< /ui >}} ページの上部にご使用のサイトが示されています。
 
 {{< img src="getting_started/site/site-in-preferences.png" alt="Datadog の [My Preferences] ページの上部。組織名とサイト URL が示されています。" style="width:80%" >}}
 
-[**My Preferences**] に移動するには、左下にある自分のプロファイルアバターをクリックし、メニューから [**My Preferences**] を選択します。
+{{< ui >}}My Preferences{{< /ui >}} に移動するには、左下隅にあるプロフィールアバターをクリックし、メニューから {{< ui >}}My Preferences{{< /ui >}} を選択してください。
 
 {{< img src="getting_started/site/my-preferences-menu.png" alt="左下のナビゲーションでプロファイルアバターをクリックしてアクセスする Datadog アカウントメニュー。[Personal Settings] (個人設定) の下に [My Preferences] オプションが示されています。" style="width:80%" >}}
 
@@ -62,23 +63,25 @@ Datadog サイトではそれぞれ、インスタンスのセキュリティ要
 
 {{< img src="getting_started/site/site-selector-gs-with-tags.png" alt="ドキュメントサイトの右側にあるサイトセレクタードロップダウンメニュー" style="width:100%" >}}
 
-たとえば、Datadog for Government サイトのドキュメントを見るには、[**US1-FED**] または [**US2-FED**] を選択します。
+たとえば、Datadog for Government サイトのドキュメントを見るには、{{< ui >}}US1-FED{{< /ui >}} または {{< ui >}}US2-FED{{< /ui >}} を選択してください。
 
 ## Datadog for Government サイトにアクセスする {#access-the-datadog-for-government-sites}
 
+Datadog for Government を開始するには、[fed-sales@datadoghq.com][4] までメールでお問い合わせください。セキュリティおよびコンプライアンスの管理策とフレームワークについては、[Security ページ][1]を参照してください。
+
 ### US1-FED {#us1-fed}
 
-Datadog for Government サイト (US1-FED) は、Datadog の FedRAMP Moderate 認可サイトです。US1-FED の目的は、米国政府機関およびパートナーがアプリケーションとインフラストラクチャーをモニターできるようにすることです。US1-FED のセキュリティとコンプライアンスコントロールおよびフレームワークの詳細、およびどのように FedRAMP に対応しているかの詳細は、[セキュリティページ][1] を参照してください。
+Datadog for Government サイト (US1-FED) は、Datadog の FedRAMP High 認定サイトです。US1-FED の目的は、米国政府機関およびパートナーがアプリケーションとインフラストラクチャーをモニターできるようにすることです。
 
 ### US2-FED {#us2-fed}
 
-Datadog for Government サイト (US2-FED) は、IL5 認可の手続き中です。US2-FED の目的は、米国政府機関およびパートナーがアプリケーションとインフラストラクチャーをモニターできるようにすることです。詳細については、[fedramp@datadoghq.com][4] までメールでお問い合わせください。
+Datadog for Government サイト (US2-FED) は、IL5 認可の手続き中です。US2-FED の目的は、米国政府機関およびパートナーがアプリケーションとインフラストラクチャーをモニターできるようにすることです。
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://www.datadoghq.com/security/
 [2]: /ja/agent/configuration/dual-shipping/
 [3]: /ja/real_user_monitoring/#supported-endpoints-for-sdk-domains
-[4]: mailto:fedramp@datadoghq.com
+[4]: mailto:fed-sales@datadoghq.com

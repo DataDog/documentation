@@ -3,10 +3,10 @@ description: Network Path のセットアップ
 further_reading:
 - link: https://www.datadoghq.com/blog/datadog-network-path-monitoring/
   tag: ブログ
-  text: Network Path と SD-WAN モニタリングを使用してエンドツーエンドでネットワークを可視化
+  text: Network Path と SD-WAN 監視でエンドツーエンドのネットワーク可視性を実現
 - link: /network_monitoring/cloud_network_monitoring/guide/detecting_application_availability/
   tag: ガイド
-  text: アプリケーションの可用性をネットワークインサイトで検知する
+  text: Network Insights を使用したアプリケーション可用性の検出
 - link: /network_monitoring/network_path/guide/traceroute_variants/
   tag: ガイド
   text: Network Path の traceroute のバリエーション
@@ -15,41 +15,171 @@ title: セットアップ
 ---
 ## 概要 {#overview}
 
-Network Path のセットアップには、サービスとエンドポイントの間のネットワークルートを監視およびトレースするための環境の構成が含まれます。これは、ネットワークインフラストラクチャーにおけるボトルネック、レイテンシーの問題、および潜在的な障害点を特定する上で役立ちます。Network Path では、ニーズに応じて、個々のネットワークパスを手動で構成するか、自動的に検出するか、両方の方法を同時に使用することができます。
+Network Path のセットアップでは、サービスとエンドポイント間のネットワークルートを監視および追跡するように環境を構成します。これにより、ネットワークインフラストラクチャ内のボトルネック、レイテンシーの問題、および潜在的な障害箇所を特定できます。Network Path では、ニーズに応じて、個々のネットワークパスを手動で構成したり、自動的に検出したり、両方の方法を同時に使用したりできます。
 
-**注**: ネットワーク構成でアウトバウンドトラフィックを制限している場合は、[Agent プロキシの構成][2] ドキュメントのセットアップ手順に従ってください。
+**注**: ネットワーク構成でアウトバウンドトラフィックが制限されている場合は、[Agent proxy configuration][2] のセットアップ手順に従います。
 
 ## セットアップ {#setup}
 
-<div class="alert alert-info">このページでは、Network Monitoring における Agent ベースの構成のための Network Path のセットアップについて説明します。Synthetic Monitoring で Network Path テストを作成するには、<a href="/synthetics/network_path_tests/">Synthetic Monitoring の Network Path テスト</a>を参照してください。</div>
+### テストタイプを選択 {#choose-a-test-type}
 
-Datadog には、Agent ベースの収集方法が 3 つあります。1 つの方法を単独で使用することも、複数の方法を組み合わせることもできます。
+| テストタイプ | 監視対象 | 用途 | UI での作成 (プレビュー) |
+|-----------|------------------|----------|----------------------------|
+| **[スケジュール&nbsp;テスト](#scheduled-tests)** | 定義した宛先 | 重要な API やパートナーサービスなど、既知のエンドポイントのセット | はい |
+| **[動的&nbsp;テスト](#dynamic-tests)** | [Cloud Network Monitoring][1] で観測されたトラフィックから検出された宛先 | すべての宛先を列挙せずに広範な可視性を確保 | フィルターのみ |
+| **[NetFlow&nbsp;向け&nbsp;動的&nbsp;テスト](#dynamic-tests-for-netflow-experimental)** (実験的) | [NetFlow Monitoring][6] で観測された宛先 IP | NetFlow トラフィックのホップごとのルート可視性 | いいえ |
 
-| 方法 | 用途 |
-|--------|-------------|
-| **[スケジュールテスト](#scheduled-tests)** | Agent 構成で定義した特定の送信元と宛先のペアを監視します。重要な API やパートナーサービスなど、既知のエンドポイントのセットを追跡する上で最適です。|
-| **[動的テスト](#dynamic-tests)** | [Cloud Network Monitoring][1] によって観測されたトラフィックに基づいて、パスを自動的に検出して監視します。それぞれの宛先を手動でリストせずに広範な可視性を得る上で最適です。|
-| **[NetFlow の動的テスト](#dynamic-tests-for-netflow-experimental)** | Agent ホストから [NetFlow Monitoring][6] で観測された宛先 IP への Network Path のテストを自動的に実行します。個々の宛先を手動で構成することなく、NetFlow トラフィックにホップバイホップのルート可視性を追加する上で最適です。|
+これらのテストタイプは Datadog Agent 上で実行され、すべてのタイプを Agent 設定ファイルで設定できます。
+
+### セットアップ方法を選択 {#choose-a-setup-method}
+
+| 方法 | テストの実行元 | テストの設定場所 |
+|--------|----------------|---------------------------|
+| **[UI](#create-tests-in-the-ui)** (プレビュー) | お使いの Datadog Agent | 対象とする各 Agent で初回設定を行った後、Network Path UI で設定 |
+| **[Agent 設定ファイル](#configure-tests-in-the-agent-configuration)** | お使いの Datadog Agent | 各ホストの設定ファイル内 |
+| **[Synthetic Monitoring][15]** | Datadog 管理ロケーション | Synthetic Monitoring で、Synthetic テストとして |
+
+UI と Agent 設定ファイルは、同じ Agent 上で併用できます。Synthetic Monitoring については、[Network Path Testing in Synthetic Monitoring][15] を参照します。
+
+### UI でのテスト作成 (プレビュー) {#create-tests-in-the-ui}
+
+[Network Path][4] UI からスケジュールテストを作成・管理し、動的テストが監視する接続を制御するフィルターを設定します。動的テスト自体は、以下のステップ 3 に示すように、Agent 設定で有効にします。Datadog は、[Remote Configuration][16] を通じてこれらの設定を対象の Agent に配信するため、後から UI で変更しても Agent を再起動する必要はありません。
+
+**Agent がテスト作成ワークフローで対象として表示されるのは、以下のすべての設定を完了した後のみです。**
+
+#### 前提条件 {#prerequisites}
+
+- Agent `v7.83.2+`がインストールされていること。
+- [Remote Configuration][17] が組織および Agent の API キーに対して有効になっていること。
+- Datadog ロールに **[Network Path Remote Configuration Write]** (`network_path_config_settings_write`) 権限があること。
+- 動的テストの場合: [Cloud Network Monitoring][1] が有効になっていること。
+
+#### Agent の設定 {#configure-the-agent}
+
+{{< tabs >}}
+{{% tab "Linux" %}}
+
+1. 以下を追加して、`/etc/datadog-agent/system-probe.yaml` で `system-probe` traceroute モジュールを有効にします。
+
+   ```yaml
+   traceroute:
+     enabled: true
+   ```
+
+   Agent `v7.84+` では、動的テストのみを作成する場合はこの手順をスキップします。Agent は、動的テスト用の traceroute モジュールを自動的に有効にします。
+
+2. `/etc/datadog-agent/datadog.yaml` で Network Path Remote Configuration を有効にします: 
+
+   ```yaml
+   network_path:
+     remote_config:
+       enabled: true
+   ```
+
+3. 動的テストの場合は、`/etc/datadog-agent/datadog.yaml` で接続監視も有効にします。完全な `network_path` セクションは次のようになります: 
+
+   ```yaml
+   network_path:
+     remote_config:
+       enabled: true
+     connections_monitoring:
+       enabled: true
+   ```
+
+4. Agent を再起動します。
+
+{{% /tab %}}
+{{% tab "macOS" %}}
+
+1. 以下を追加して、`/opt/datadog-agent/etc/system-probe.yaml` で `system-probe` traceroute モジュールを有効にします。
+
+   ```yaml
+   traceroute:
+     enabled: true
+   ```
+
+   Agent `v7.84+` では、動的テストのみを作成する場合はこの手順をスキップします。Agent は、動的テスト用の traceroute モジュールを自動的に有効にします。
+
+2. `/opt/datadog-agent/etc/datadog.yaml` で Network Path Remote Configuration を有効にします: 
+
+   ```yaml
+   network_path:
+     remote_config:
+       enabled: true
+   ```
+
+3. 動的テストの場合は、`/opt/datadog-agent/etc/datadog.yaml` で接続監視も有効にします。`network_path` セクション全体は次のようになります: 
+
+   ```yaml
+   network_path:
+     remote_config:
+       enabled: true
+     connections_monitoring:
+       enabled: true
+   ```
+
+4. Agent を再起動します。
+
+{{% /tab %}}
+{{% tab "Windows" %}}
+
+1. 以下を追加して、`%ProgramData%\Datadog\system-probe.yaml` で `system-probe` traceroute モジュールを有効にします: 
+
+   ```yaml
+   traceroute:
+     enabled: true
+   ```
+
+   Agent `v7.84+` では、動的テストのみを作成する場合はこの手順をスキップします。Agent は、動的テスト用の traceroute モジュールを自動的に有効にします。
+
+2. `%ProgramData%\Datadog\datadog.yaml` で Network Path Remote Configuration を有効にします: 
+
+   ```yaml
+   network_path:
+     remote_config:
+       enabled: true
+   ```
+
+3. 動的テストの場合は、`%ProgramData%\Datadog\datadog.yaml` で接続監視も有効にします。`network_path` セクション全体は次のようになります: 
+
+   ```yaml
+   network_path:
+     remote_config:
+       enabled: true
+     connections_monitoring:
+       enabled: true
+   ```
+
+4. Agent を再起動します。
+
+{{% /tab %}}
+{{< /tabs >}}
+
+Agent の再起動後、[Network Path][4] に移動してテストを作成します。Agent がテスト作成の対象として表示されます。表示されない場合は、Agent のバージョン、Agent の API キーに対して Remote Configuration が有効になっていること、および `network_path.remote_config.enabled` が `true` であることを確認します。
+
+### Agent 設定でのテストの構成 {#configure-tests-in-the-agent-configuration}
+
+代わりに Agent 設定ファイルでテストを設定するには、1 つ以上のテストタイプ ([スケジュールテスト](#scheduled-tests)、[動的テスト](#dynamic-tests)、または [Dynamic Tests for NetFlow](#dynamic-tests-for-netflow-experimental)) をセットアップします。1 つのタイプを単独で使用することも、それらを組み合わせることもできます。
 
 ### スケジュールテスト {#scheduled-tests}
 
-特定のネットワークパスを Agent 構成ファイルで定義することで監視できます。ファイルは `/etc/datadog-agent/conf.d/network_path.d/conf.yaml` にあります。
+`/etc/datadog-agent/conf.d/network_path.d/conf.yaml` にある Agent 設定ファイルで特定のネットワークパスを定義すると、そのパスを監視できます。
 
-開始するには、[構成例][5] をコピーして `.example` 拡張子を削除し、希望の設定で更新するか、下記の環境固有の構成のいずれかを使用します。大規模な環境でのパフォーマンス最適化については、[ワーカーの数を増やす](#increase-the-number-of-workers)を参照してください。
+開始するには、[設定例][5] をコピーし、`.example` 拡張子を削除して必要な設定に変更するか、以下の環境固有の設定のいずれかを使用します。大規模環境でのパフォーマンス最適化については、[ワーカー数を増やす](#increase-the-number-of-workers) を参照します。
 
 {{< tabs >}}
 {{% tab "Linux" %}}
 
 Agent `v7.59+` が必要です。
 
-1. `/etc/datadog-agent/system-probe.yaml` で次の内容を追加して `system-probe` traceroute モジュールを有効にします。
+1. 以下を追加して、`/etc/datadog-agent/system-probe.yaml` で `system-probe` traceroute モジュールを有効にします: 
 
    ```
    traceroute:
      enabled: true
    ```
 
-2. この Agent で新しい宛先を監視するために、`/etc/datadog-agent/conf.d/network_path.d/conf.yaml` ファイルを作成または編集して `network_path` を有効にします。
+2. `/etc/datadog-agent/conf.d/network_path.d/conf.yaml` ファイルを作成または編集して、この Agent から新しい宛先を監視するために `network_path` を有効にします: 
 
    ```yaml
    init_config:
@@ -65,12 +195,12 @@ Agent `v7.59+` が必要です。
          - "tag_key:tag_value"
          - "tag_key2:tag_value2"
        min_collection_interval: 120 # set min_collection_interval at the instance level
-     ## optional configs:
-     # max_ttl: 30 # max traceroute TTL, default is 30
-     # timeout: 1000 # timeout in milliseconds per hop, default is 1s
-     # tcp_method: syn # TCP probing method, default is syn, options: syn, sack, prefer_sack
-     # traceroute_queries: 3 # number of traceroutes to send per check run, default is 3
-     # e2e_queries: 50 # number of end-to-end probes to send per check run, default is 50
+       ## optional configs:
+       # max_ttl: 30 # max traceroute TTL, default is 30
+       # timeout: 1000 # timeout in milliseconds per hop, default is 1s
+       # tcp_method: syn # TCP probing method, default is syn, options: syn, sack, prefer_sack
+       # traceroute_queries: 3 # number of traceroutes to send per check run, default is 3
+       # e2e_queries: 50 # number of end-to-end probes to send per check run, default is 50
 
      # more endpoints
      - hostname: 1.1.1.1 # endpoint hostname or IP
@@ -81,21 +211,21 @@ Agent `v7.59+` が必要です。
 
     ```
 
-3. これらの構成を変更した後、Agent を再起動します。ネットワークパスが表示されるようになります。
+3. これらの設定を変更した後、Agent を再起動するとネットワークパスが表示されます。
 
 {{% /tab %}}
 {{% tab "macOS" %}}
 
 Agent `v7.75+` が必要です。
 
-1. `/opt/datadog-agent/etc/system-probe.yaml` で次の内容を追加して `system-probe` traceroute モジュールを有効にします。
+1. 以下を追加して、`/opt/datadog-agent/etc/system-probe.yaml` で `system-probe` traceroute モジュールを有効にします: 
 
    ```
    traceroute:
      enabled: true
    ```
 
-2. この Agent で新しい宛先を監視するために、`/opt/datadog-agent/etc/conf.d/network_path.d/conf.yaml` ファイルを作成または編集して `network_path` を有効にします。
+2. `/opt/datadog-agent/etc/conf.d/network_path.d/conf.yaml` ファイルを作成または編集して、この Agent から新しい宛先を監視するために `network_path` を有効にします: 
 
    ```yaml
    init_config:
@@ -111,12 +241,12 @@ Agent `v7.75+` が必要です。
          - "tag_key:tag_value"
          - "tag_key2:tag_value2"
        min_collection_interval: 120 # set min_collection_interval at the instance level
-     ## optional configs:
-     # max_ttl: 30 # max traceroute TTL, default is 30
-     # timeout: 1000 # timeout in milliseconds per hop, default is 1s
-     # tcp_method: syn # TCP probing method, default is syn, options: syn, sack, prefer_sack
-     # traceroute_queries: 3 # number of traceroutes to send per check run, default is 3
-     # e2e_queries: 50 # number of end-to-end probes to send per check run, default is 50
+       ## optional configs:
+       # max_ttl: 30 # max traceroute TTL, default is 30
+       # timeout: 1000 # timeout in milliseconds per hop, default is 1s
+       # tcp_method: syn # TCP probing method, default is syn, options: syn, sack, prefer_sack
+       # traceroute_queries: 3 # number of traceroutes to send per check run, default is 3
+       # e2e_queries: 50 # number of end-to-end probes to send per check run, default is 50
 
      # more endpoints
      - hostname: 1.1.1.1 # endpoint hostname or IP
@@ -127,21 +257,21 @@ Agent `v7.75+` が必要です。
 
     ```
 
-3. これらの構成を変更した後、Agent を再起動します。ネットワークパスが表示されるようになります。
+3. これらの設定を変更した後、Agent を再起動するとネットワークパスが表示されます。
 
 {{% /tab %}}
 {{% tab "Windows" %}}
 
 Agent `v7.72+` が必要です。
 
-1. `%ProgramData%\Datadog\system-probe.yaml` で次の内容を追加して `system-probe` traceroute モジュールを有効にします。
+1. 以下を追加して、`%ProgramData%\Datadog\system-probe.yaml` で `system-probe` traceroute モジュールを有効にします: 
 
    ```
    traceroute:
      enabled: true
    ```
 
-2. この Agent で新しい宛先を監視するために、`%ProgramData%\Datadog\conf.d\network_path.d\conf.yaml` ファイルを作成または編集して `network_path` を有効にします。
+2. `%ProgramData%\Datadog\conf.d\network_path.d\conf.yaml` ファイルを作成または編集して、この Agent からの新しい宛先を監視するために `network_path` を有効にします: 
 
    ```yaml
    init_config:
@@ -157,12 +287,12 @@ Agent `v7.72+` が必要です。
          - "tag_key:tag_value"
          - "tag_key2:tag_value2"
        min_collection_interval: 120 # set min_collection_interval at the instance level
-     ## optional configs:
-     # max_ttl: 30 # max traceroute TTL, default is 30
-     # timeout: 1000 # timeout in milliseconds per hop, default is 1s
-     # tcp_method: syn # TCP probing method, default is syn, options: syn, sack, prefer_sack, syn_socket (Windows only)
-     # traceroute_queries: 3 # number of traceroutes to send per check run, default is 3
-     # e2e_queries: 50 # number of end-to-end probes to send per check run, default is 50
+       ## optional configs:
+       # max_ttl: 30 # max traceroute TTL, default is 30
+       # timeout: 1000 # timeout in milliseconds per hop, default is 1s
+       # tcp_method: syn # TCP probing method, default is syn, options: syn, sack, prefer_sack, syn_socket (Windows only)
+       # traceroute_queries: 3 # number of traceroutes to send per check run, default is 3
+       # e2e_queries: 50 # number of end-to-end probes to send per check run, default is 50
 
      # more endpoints
      - hostname: 1.1.1.1 # endpoint hostname or IP
@@ -172,16 +302,16 @@ Agent `v7.72+` が必要です。
          - "tag_key2:tag_value2"
     ```
 
-3. これらの構成を変更した後、Agent を再起動します。ネットワークパスが表示されるようになります。
+3. これらの構成変更後、ネットワークパスを表示するために Agent を再起動します。
 
 {{% /tab %}}
 {{% tab "Helm" %}}
 
 Agent `v7.59+` が必要です。
 
-<div class="alert alert-info">Helm Chart v3.109.1 以降が必要です。詳細については、<a href="https://github.com/DataDog/helm-charts/blob/main/charts/datadog/README.md">Datadog Helm チャートのドキュメント</a>および <a href="https://docs.datadoghq.com/containers/kubernetes/integrations/?tab=helm#configuration">Kubernetes とインテグレーション</a>のドキュメントを参照してください。</div>
+<div class="alert alert-info">Helm チャート v3.109.1 以降が必要です。詳細については、<a href="https://github.com/DataDog/helm-charts/blob/main/charts/datadog/README.md">Datadog Helm Chart のドキュメント</a>と、<a href="https://docs.datadoghq.com/containers/kubernetes/integrations/?tab=helm#configuration">Kubernetes とインテグレーション</a>のドキュメントを参照します。</div>
 
-Kubernetes で Helm を使用して Network Path を有効にするには、`values.yaml` ファイルに次の内容を追加します。
+Helm を使用して Linux Kubernetes ノードで Network Path を有効にするには、`values.yaml` ファイルに以下を追加します。
 
   ```yaml
   datadog:
@@ -202,12 +332,12 @@ Kubernetes で Helm を使用して Network Path を有効にするには、`val
               - "tag_key:tag_value"
               - "tag_key2:tag_value2"
             min_collection_interval: 120 # set min_collection_interval at the instance level
-          ## optional configs:
-          # max_ttl: 30 # max traceroute TTL, default is 30
-          # timeout: 1000 # timeout in milliseconds per hop, default is 1s
-          # tcp_method: syn # TCP probing method, default is syn, options: syn, sack, prefer_sack
-          # traceroute_queries: 3 # number of traceroutes to send per check run, default is 3
-          # e2e_queries: 50 # number of end-to-end probes to send per check run, default is 50
+            ## optional configs:
+            # max_ttl: 30 # max traceroute TTL, default is 30
+            # timeout: 1000 # timeout in milliseconds per hop, default is 1s
+            # tcp_method: syn # TCP probing method, default is syn, options: syn, sack, prefer_sack
+            # traceroute_queries: 3 # number of traceroutes to send per check run, default is 3
+            # e2e_queries: 50 # number of end-to-end probes to send per check run, default is 50
 
           # more endpoints
           - hostname: 1.1.1.1 # endpoint hostname or IP
@@ -248,25 +378,25 @@ Datadog Autodiscovery allows you to enable Network Path on a per-service basis t
                "min_collection_interval": 300
              },
              "instances": [
-                   {
-                     "protocol": "TCP",
-                     "port": 443,
-                     "source_service": "<CONTAINER_NAME>",
-                     "tags": [
-                       "tag_key:tag_value",
-                       "tag_key2:tag_value2"
-                     ],
-                     "hostname": "api.datadoghq.eu"
-                   },
-                   {
-                     "protocol": "UDP",
-                     "source_service": "<CONTAINER_NAME>",
-                     "tags": [
-                       "tag_key:tag_value",
-                       "tag_key2:tag_value2"
-                     ],
-                     "hostname": "1.1.1.1"
-                   },
+               {
+                 "protocol": "TCP",
+                 "port": 443,
+                 "source_service": "<CONTAINER_NAME>",
+                 "tags": [
+                   "tag_key:tag_value",
+                   "tag_key2:tag_value2"
+                 ],
+                 "hostname": "api.datadoghq.eu"
+               },
+               {
+                 "protocol": "UDP",
+                 "source_service": "<CONTAINER_NAME>",
+                 "tags": [
+                   "tag_key:tag_value",
+                   "tag_key2:tag_value2"
+                 ],
+                 "hostname": "1.1.1.1"
+               }
              ]
            }
          }
@@ -313,14 +443,14 @@ Configure dynamic tests to allow the Agent to automatically discover and monitor
 
 Agent `v7.73+` が必要です。
 
-1. `/etc/datadog-agent/system-probe.yaml` で次の内容を追加して `system-probe` traceroute モジュールを有効にします。
+1. (Agent `v7.83` 以前) 以下を追加して、`/etc/datadog-agent/system-probe.yaml` で `system-probe` traceroute モジュールを有効にします: 
 
    ```yaml
    traceroute:
      enabled: true
    ```
 
-2. CNM の接続を監視するために、`/etc/datadog-agent/datadog.yaml` ファイルを作成または編集して `network_path` を有効にします。
+2. `/etc/datadog-agent/datadog.yaml` ファイルを作成または編集して、CNM 接続を監視するために `network_path` を有効にします: 
 
     ```yaml
     network_path:
@@ -330,31 +460,31 @@ Agent `v7.73+` が必要です。
         # workers: <NUMBER OF WORKERS> # default 4
     ```
 
-    For full configuration details, reference the [example config][3], or use the following:
+    For additional configuration options, see the [example config][3], or use the following:
 
     ```yaml
     network_path:
       connections_monitoring:
-        ## @param enabled - bool - required - default:false
-        ## Enable network path collection
+        ## @param enabled - boolean - optional - default: false
+        ## Enable network path collection for CNM connections. Required for dynamic tests.
         #
         enabled: true
       collector:
-        ## @param workers - int - optional - default:4
+        ## @param workers - integer - optional - default: 4
         ## Number of workers that can collect paths in parallel
-        ## Recommendation: leave at default
         #
         # workers: <NUMBER OF WORKERS> # default 4
 
-        #@env DD_NETWORK_PATH_COLLECTOR_PATHTEST_INTERVAL - integer - optional - default: 10m
+        # @param pathtest_interval - string - optional - default: "30m"
+        # @env DD_NETWORK_PATH_COLLECTOR_PATHTEST_INTERVAL - string - optional - default: "30m"
         # The `pathtest_interval` refers to the traceroute run interval for monitored connections.
-        # pathtest_interval: 10m
+        # pathtest_interval: "30m"
 
-        # @param pathtest_ttl - integer - optional - default: 35m
-        # @env DD_NETWORK_PATH_COLLECTOR_PATHTEST_TTL - integer - optional - default: 35m
+        # @param pathtest_ttl - string - optional - default: "70m"
+        # @env DD_NETWORK_PATH_COLLECTOR_PATHTEST_TTL - string - optional - default: "70m"
         # The `pathtest_ttl` refers to the duration (time-to-live) a connection will be monitored when it's not seen anymore.
         # The TTL is reset each time the connection is seen again.
-        # pathtest_ttl: 35m
+        # pathtest_ttl: "70m"
 
         ## @param filters - list - optional
         ## Include or exclude specific domains or IP ranges from dynamic monitoring.
@@ -371,59 +501,47 @@ Agent `v7.73+` が必要です。
 
     ```
 
-3. これらの構成を変更した後、Agent を再起動します。ネットワークパスが表示されるようになります。
+3. これらの構成変更後、ネットワークパスを表示するために Agent を再起動します。
 
 [3]: https://github.com/DataDog/datadog-agent/blob/main/pkg/config/example/datadog-agent_linux.yaml.example
 
 {{% /tab %}}
-{{% tab "Windows" %}}
+{{% tab "macOS" %}}
 
-Agent `v7.73+` が必要です。
+Agent `v7.79+` が必要です。
 
-1. `%ProgramData%\Datadog\system-probe.yaml` で次の内容を追加して `system-probe` traceroute モジュールを有効にします。
+1. (Agent `v7.83` 以前) 以下を追加して、`/opt/datadog-agent/etc/system-probe.yaml` で `system-probe` traceroute モジュールを有効にします: 
 
    ```yaml
    traceroute:
      enabled: true
    ```
 
-2. CNM の接続を監視するために、`%ProgramData%\Datadog\datadog.yaml` ファイルを作成または編集して `network_path` を有効にします。
+2. `/opt/datadog-agent/etc/datadog.yaml` ファイルに追加の構成情報を加えるか、[構成ファイルの例][3]を参照します: 
 
-   <div class="alert alert-info"><a href="/infrastructure/end_user_device_monitoring/">エンドユーザーデバイス</a>で Network Path を有効にする場合は、このステップをスキップしてください。</div>
-
-   ```yaml
-   network_path:
-     connections_monitoring:
-       enabled: true
-     # collector:
-       # workers: <NUMBER OF WORKERS> # default 4
-   ```
-
-   構成の詳細については、[構成例][3] を参照するか、以下を使用してください。
+   <div class="alert alert-info"><a href="/infrastructure/end_user_device_monitoring/setup/macos/#set-up-network-path">エンドユーザーデバイス</a>では、基本的な動的テストが既に有効になっています。基本的な動的テストを維持するには、この手順をスキップします。基本的な動的テストを置き換える完全な動的テストが必要な場合にのみ、この手順を実行します。</div> 注: 完全な動的テストには料金が発生する場合があります。
 
    ```yaml
    network_path:
      connections_monitoring:
-       ## @param enabled - bool - required - default:false
-       ## Enable network path collection
-       #
+       ## Enable network path collection for CNM connections. Required for dynamic tests.
        enabled: true
      collector:
-       ## @param workers - int - optional - default:4
+       ## @param workers - integer - optional - default: 4
        ## Number of workers that can collect paths in parallel
-       ## Recommendation: leave at default
        #
        # workers: <NUMBER OF WORKERS> # default 4
 
-       #@env DD_NETWORK_PATH_COLLECTOR_PATHTEST_INTERVAL - integer - optional - default: 10m
+       # @param pathtest_interval - string - optional - default: "30m"
+       # @env DD_NETWORK_PATH_COLLECTOR_PATHTEST_INTERVAL - string - optional - default: "30m"
        # The `pathtest_interval` refers to the traceroute run interval for monitored connections.
-       # pathtest_interval: 10m
+       # pathtest_interval: "30m"
 
-       # @param pathtest_ttl - integer - optional - default: 35m
-       # @env DD_NETWORK_PATH_COLLECTOR_PATHTEST_TTL - integer - optional - default: 35m
+       # @param pathtest_ttl - string - optional - default: "70m"
+       # @env DD_NETWORK_PATH_COLLECTOR_PATHTEST_TTL - string - optional - default: "70m"
        # The `pathtest_ttl` refers to the duration (time-to-live) a connection will be monitored when it's not seen anymore.
        # The TTL is reset each time the connection is seen again.
-       # pathtest_ttl: 35m
+       # pathtest_ttl: "70m"
 
        ## @param filters - list - optional
        ## Include or exclude specific domains or IP ranges from dynamic monitoring.
@@ -439,63 +557,143 @@ Agent `v7.73+` が必要です。
        #     type: include
    ```
 
-3. これらの構成を変更した後、Agent を再起動します。ネットワークパスが表示されるようになります。
+3. これらの構成変更後、ネットワークパスを表示するために Agent を再起動します。
+
+[3]: https://github.com/DataDog/datadog-agent/blob/main/pkg/config/example/datadog-agent_darwin.yaml.example
+
+{{% /tab %}}
+{{% tab "Windows" %}}
+
+Agent `v7.73+` が必要です。
+
+1. (Agent `v7.83` 以前) 以下を追加して、`%ProgramData%\Datadog\system-probe.yaml` で `system-probe` traceroute モジュールを有効にします: 
+
+   ```yaml
+   traceroute:
+     enabled: true
+   ```
+
+2. `%ProgramData%\Datadog\datadog.yaml` ファイルを作成または編集して、CNM 接続を監視するために `network_path` を有効にします: 
+
+   <div class="alert alert-info"><a href="/infrastructure/end_user_device_monitoring/setup/windows/#set-up-network-path">エンドユーザーデバイス</a>では、基本的な動的テストが既に有効になっています。基本的な動的テストを維持するには、この手順をスキップします。基本的な動的テストを置き換える完全な動的テストが必要な場合にのみ、この手順を実行します。</div>
+   
+    Note: Full dynamic tests may incur charges.
+
+   ```yaml
+   network_path:
+     connections_monitoring:
+       enabled: true
+     # collector:
+       # workers: <NUMBER OF WORKERS> # default 4
+   ```
+
+   その他の構成オプションについては、[構成例][3]を参照するか、以下を使用します: 
+
+   ```yaml
+   network_path:
+     connections_monitoring:
+       ## @param enabled - boolean - optional - default: false
+       ## Enable network path collection for CNM connections. Required for dynamic tests.
+       #
+       enabled: true
+     collector:
+       ## @param workers - integer - optional - default: 4
+       ## Number of workers that can collect paths in parallel
+       #
+       # workers: <NUMBER OF WORKERS> # default 4
+
+       # @param pathtest_interval - string - optional - default: "30m"
+       # @env DD_NETWORK_PATH_COLLECTOR_PATHTEST_INTERVAL - string - optional - default: "30m"
+       # The `pathtest_interval` refers to the traceroute run interval for monitored connections.
+       # pathtest_interval: "30m"
+
+       # @param pathtest_ttl - string - optional - default: "70m"
+       # @env DD_NETWORK_PATH_COLLECTOR_PATHTEST_TTL - string - optional - default: "70m"
+       # The `pathtest_ttl` refers to the duration (time-to-live) a connection will be monitored when it's not seen anymore.
+       # The TTL is reset each time the connection is seen again.
+       # pathtest_ttl: "70m"
+
+       ## @param filters - list - optional
+       ## Include or exclude specific domains or IP ranges from dynamic monitoring.
+       ## Filters are applied sequentially, with later filters taking precedence.
+       ## See the "Filter syntax" section for details and examples: https://docs.datadoghq.com/network_monitoring/network_path/setup/#filter-syntax
+       #
+       # filters:
+       #   - match_domain: '*.example.com'
+       #     type: exclude
+       #   - match_ip: 10.0.0.0/8
+       #     type: exclude
+       #   - match_domain: 'api.datadoghq.com'
+       #     type: include
+   ```
+
+3. これらの構成変更後、ネットワークパスを表示するために Agent を再起動します。
 
 [3]: https://github.com/DataDog/datadog-agent/blob/main/pkg/config/example/datadog-agent_windows.yaml.example
 
 {{% /tab %}}
 {{% tab "Helm" %}}
 
-Agent `v7.73+` が必要です。
+Agent `v7.73+` と Helm チャート `v3.124.0+` が必要です。フィルターの構成には、さらに Agent `v7.83.2+` と Helm チャート `v3.249.0+` が必要です。
 
-Kubernetes で Helm を使用して Network Path を有効にするには、`values.yaml` ファイルに次の内容を追加します。
-**注:** Helm Chart v3.124.0 以降が必要です。詳細については、[Datadog Helm チャートのドキュメント][1] および [Kubernetes とインテグレーション][2] のドキュメントを参照してください。
+Helm を使用して Linux Kubernetes ノードで Network Path を有効にするには、`values.yaml` ファイルに以下を追加します。
+詳細については、[Datadog Helm Chart のドキュメント][1]と、[Kubernetes とインテグレーション][2]のドキュメントを参照します。
 
 ```yaml
+# Network Path filters require Agent v7.83.2+.
+# agents:
+#   image:
+#     tag: "<AGENT_VERSION>"
+
 datadog:
-  networkPath:
-    connectionsMonitoring:
-      enabled: true
-  ## Set to true to enable the Traceroute Module of the System Probe
+  ## Required with Agent versions earlier than v7.84, which don't enable the traceroute module automatically,
+  ## and with Helm chart versions earlier than v3.263.0, which set this option to false by default.
   traceroute:
     enabled: true
 
-  ## @param collector - custom object - optional
-  ## Configuration related to Network Path Collector.
-  #
-  collector:
-    ## @param workers - integer - optional - default: 4
-    ## @env DD_WORKERS - integer - optional - default: 4
-    ## The `workers` refers to the number of concurrent workers available for network path execution.
-    #
-    # workers: 4
-    
-    ## @param pathtest_interval - integer - optional - default: 35m
-    ## @env DD_NETWORK_PATH_COLLECTOR_PATHTEST_INTERVAL - integer - optional - default: 30m
-    ## The `pathtest_interval` refers to the traceroute run interval for monitored connections.
-    #
-    # pathtest_interval: 30m
+  ## Enable Cloud Network Monitoring, which is required for dynamic tests.
+  networkMonitoring:
+    enabled: true
 
-    ## @param pathtest_ttl - integer - optional - default: 35m
-    ## @env DD_NETWORK_PATH_COLLECTOR_PATHTEST_TTL - integer - optional - default: 35m
-    ## The `pathtest_ttl` refers to the duration (time-to-live) a connection will be monitored when it's not seen anymore.
-    ## The TTL is reset each time the connection is seen again.
-    #
-    # pathtest_ttl: 35m
+  networkPath:
+    connectionsMonitoring:
+      enabled: true
 
-    ## @param filters - list - optional
-    ## Include or exclude specific domains or IP ranges from dynamic monitoring.
-    ## Filters are applied sequentially, with later filters taking precedence.
-    ## See the "Filter syntax" section for details and examples: https://docs.datadoghq.com/network_monitoring/network_path/setup/#filter-syntax
+    ## @param collector - custom object - optional
+    ## Configuration related to Network Path Collector.
     #
-    # filters:
-    #   - match_domain: '*.example.com'
-    #     type: exclude
-    #   - match_ip: 10.0.0.0/8
-    #     type: exclude
-    #   - match_domain: 'api.datadoghq.com'
-    #     type: include
+    # collector:
+      ## @param workers - integer - optional - default: 4
+      ## @env DD_NETWORK_PATH_COLLECTOR_WORKERS - integer - optional - default: 4
+      ## The `workers` refers to the number of concurrent workers available for network path execution.
+      #
+      # workers: 4
 
+      ## @param pathtestInterval - string - optional - default: 30m
+      ## @env DD_NETWORK_PATH_COLLECTOR_PATHTEST_INTERVAL - string - optional - default: 30m
+      ## The `pathtestInterval` refers to the traceroute run interval for monitored connections.
+      #
+      # pathtestInterval: 30m
+
+      ## @param pathtestTTL - string - optional - default: 70m
+      ## @env DD_NETWORK_PATH_COLLECTOR_PATHTEST_TTL - string - optional - default: 70m
+      ## The `pathtestTTL` refers to the duration (time-to-live) a connection will be monitored when it's not seen anymore.
+      ## The TTL is reset each time the connection is seen again.
+      #
+      # pathtestTTL: 70m
+
+      ## @param filters - list - optional
+      ## Include or exclude specific domains or IP ranges from dynamic monitoring.
+      ## Filters are applied sequentially, with later filters taking precedence.
+      ## See the "Filter syntax" section for details and examples: https://docs.datadoghq.com/network_monitoring/network_path/setup/#filter-syntax
+      #
+      # filters:
+      #   - match_domain: '*.example.com'
+      #     type: exclude
+      #   - match_ip: 10.0.0.0/8
+      #     type: exclude
+      #   - match_domain: 'api.datadoghq.com'
+      #     type: include
 ```
 [1]: https://github.com/DataDog/helm-charts/blob/main/charts/datadog/README.md
 [2]: https://docs.datadoghq.com/ja/containers/kubernetes/integrations/?tab=helm#configuration
@@ -504,15 +702,135 @@ datadog:
 {{% /tab %}}
 {{< /tabs >}}
 
-### Dynamic Tests for NetFlow (試験) {#dynamic-tests-for-netflow-experimental}
+#### 基本的な動的テスト {#basic-dynamic-tests}
 
-<div class="alert alert-info">Dynamic Tests for NetFlow は試験機能であり、Agent が必要です <code>v7.81+</code>。この機能を有効にするには、Datadog Support またはアカウントチームにお問い合わせください。</div>
+##### 前提条件 {#prerequisites-basic-dynamic-tests}
+ - [CNM][1] が有効になっています。
+ - Agent `v7.84+` がインストールされています。
 
-Dynamic Tests for NetFlow を構成して、Agent ホストから NetFlow レコードで観測された宛先 IP への Network Path のテストを実行します。Dynamic Tests for NetFlow には、[Cloud Network Monitoring][1] や `network_path.connections_monitoring.enabled` は必要ありません。
+基本的な動的テストでは、個別の宛先を設定することなく、トラフィック量が最も多い接続の[Network Path][7]をホップごとに確認できます。基本的な動的テストは、追加費用なしで CNM に含まれています。
 
-Dynamic Tests for NetFlow は、NetFlow トラフィックを収集する Datadog Agent から実行されます。これらは、NetFlow エクスポーター、ルーター、または元のフローソースからは実行されません。その Agent からの traceroute が調査対象のパスを表すように、観測されたフローソースに近い場所に Agent をデプロイしてください。
+Agent `v7.86`以降、CNM が有効になっているホストでは、基本的な動的テストがデフォルトで有効になっています。Agent `v7.84` と `v7.85`、または `v3.263.0` より前の Helm チャートバージョンでは、[セットアップ](#setup-basic-dynamic-tests)の説明に従って基本的な動的テストを有効にします。
 
-**前提条件**:
+1 時間ごとに、各 Agent はトラフィック量が最も多いパスを最大 5 つ選択し、それぞれで 1 つの Network Path テストを実行します。
+
+基本的な動的テストでは、トラフィック量が最も多いパスを代表的にカバーしますが、特定の接続がテストされる保証はありません。CNM が監視するパスをより広範囲にカバーするには、[動的テスト](#dynamic-tests)を使用します。
+
+##### Setup {#setup-basic-dynamic-tests}
+
+Agent `v7.86+` では、CNM が有効な場合、`v3.263.0` より前の Helm チャートバージョンを使用している場合を除き、基本的な動的テストがデフォルトで実行されます(**Helm** タブを参照)。Agent `v7.84` と `v7.85` では、次のように有効にします: 
+
+{{< tabs >}}
+{{% tab "Linux" %}}
+
+1. 以下を `/etc/datadog-agent/datadog.yaml` に追加します: 
+
+   ```yaml
+   network_path:
+     connections_monitoring:
+       basic_tests_enabled: true
+   ```
+
+1. Agent を再起動します。
+
+{{% /tab %}}
+{{% tab "macOS" %}}
+
+1. 以下を `/opt/datadog-agent/etc/datadog.yaml` に追加します: 
+
+   ```yaml
+   network_path:
+     connections_monitoring:
+       basic_tests_enabled: true
+   ```
+
+1. Agent を再起動します。
+
+{{% /tab %}}
+{{% tab "Windows" %}}
+
+1. 以下を `%ProgramData%\Datadog\datadog.yaml` に追加します: 
+
+   ```yaml
+   network_path:
+     connections_monitoring:
+       basic_tests_enabled: true
+   ```
+
+1. Agent を再起動します。
+
+{{% /tab %}}
+{{% tab "Helm" %}}
+
+Agent `v7.84+` と Helm チャート `v3.124.0+` が必要です。Agent `v7.86+` と Helm チャート `v3.263.0+` では、CNM を有効にするだけで済みます。
+
+以下を `values.yaml` ファイルに追加してから、Helm リリースをアップグレードします: 
+
+```yaml
+datadog:
+  ## Enable Cloud Network Monitoring, which is required for basic dynamic tests.
+  networkMonitoring:
+    enabled: true
+
+  ## Required with Helm chart versions earlier than v3.263.0, which set this option to false
+  ## by default and prevent the Agent from enabling the traceroute module automatically.
+  traceroute:
+    enabled: true
+
+  ## Required with Agent v7.84 and v7.85 only. Agent v7.86+ enables basic dynamic tests by default.
+  env:
+    - name: DD_NETWORK_PATH_CONNECTIONS_MONITORING_BASIC_TESTS_ENABLED
+      value: "true"
+```
+
+{{% /tab %}}
+{{< /tabs >}}
+
+##### 基本的な動的テストの無効化 {#disable-basic-dynamic-tests}
+
+`datadog.yaml` で `basic_tests_enabled` を `false` に設定してから、Agent を再起動します: 
+
+```yaml
+network_path:
+  connections_monitoring:
+    basic_tests_enabled: false
+```
+
+Helm またはその他のコンテナ化された Agent では、環境変数 `DD_NETWORK_PATH_CONNECTIONS_MONITORING_BASIC_TESTS_ENABLED` を `"false"` に設定します。例えば、Helm を使用する場合は、以下を `values.yaml` ファイルに追加してから、Helm リリースをアップグレードします: 
+
+```yaml
+datadog:
+  env:
+    - name: DD_NETWORK_PATH_CONNECTIONS_MONITORING_BASIC_TESTS_ENABLED
+      value: "false"
+```
+
+##### 結果の表示 {#view-results}
+
+Agent を再起動してから約 5 分後に、[Network Path][4]を開き、`test_run_type:dynamic` でフィルタリングします。このフィルターには、標準の動的テストや Dynamic Tests for NetFlow を含む、すべての動的テストのパスが表示されます。
+
+基本的な動的テストは、[フィルター][8]で許可されている宛先のみを選択します。
+
+##### Troubleshooting {#troubleshooting-basic-dynamic-tests}
+
+[Network Path][4]に`test_run_type:dynamic`を含むパスが表示されない場合は、以下を確認してください。
+
+ - [前提条件](#prerequisites-basic-dynamic-tests)が満たされ、Agent の再起動から少なくとも 5 分が経過していること。
+ - `basic_tests_enabled`が`true`に設定されていること。Agent `v7.86+` では、デフォルトで `true` に設定されています。Agent `v7.84` と `v7.85` では、明示的に設定します。
+ - CNM では、[CNM Analytics][9]ページにホストからの接続が表示されること。
+ - `traceroute.enabled`が`system-probe.yaml`で`false`に設定されていません。Agent `v7.86+` では、`traceroute.enabled` が `false` に設定されている場合、基本的な動的テストは実行されず、Agent は `Network Path basic dynamic tests are disabled because system-probe traceroute is explicitly disabled` をログに記録します。`v3.263.0` より前の Helm チャートバージョンでは、`datadog.traceroute.enabled` を `true` に設定します。
+ - ホストには、ドメイン名を持つ宛先への発信接続があります。デフォルトでは、動的テストはドメイン名のない宛先をスキップします。これらの宛先を含めるには、`network_path.collector.monitor_ip_without_domain`を`true`に設定します。
+ - [フィルター][8]で、表示したい宛先が除外されていないこと。
+
+### Dynamic Tests for NetFlow (実験的) {#dynamic-tests-for-netflow-experimental}
+
+<div class="alert alert-info">Dynamic Tests for NetFlow は実験的な機能であり、Agent が必要です <code>v7.81+</code>。この機能を有効にするには、Datadog Support またはアカウントチームにお問い合わせください。</div>
+
+Dynamic Tests for NetFlow を構成し、Agent ホストから NetFlow レコードで観測された宛先 IP への Network Path テストを実行します。Dynamic Tests for NetFlow には、[Cloud Network Monitoring][1] や `network_path.connections_monitoring.enabled` は必要ありません。
+
+Dynamic Tests for NetFlow は、NetFlow トラフィックを収集する Datadog Agent から実行されます。これらは、NetFlow エクスポーター、ルーター、または元のフローソースからは実行されません。その Agent からの traceroute が調査対象の経路を反映するように、観測されたフローの送信元に十分近い場所に Agent をデプロイします。
+
+**前提条件**
 
 - [NetFlow Monitoring][6] が構成され、フローを受信している必要があります。
 - Agent `v7.81+` が必要です。
@@ -520,14 +838,14 @@ Dynamic Tests for NetFlow は、NetFlow トラフィックを収集する Datado
 {{< tabs >}}
 {{% tab "Linux" %}}
 
-1. `system-probe` で次の内容を追加して `/etc/datadog-agent/system-probe.yaml` traceroute モジュールを有効にします。
+1. 以下を追加して、`/etc/datadog-agent/system-probe.yaml` で `system-probe` traceroute モジュールを有効にします: 
 
    ```yaml
    traceroute:
      enabled: true
    ```
 
-2. で Dynamic Tests for NetFlow を有効にする`/etc/datadog-agent/datadog.yaml`:
+2. `/etc/datadog-agent/datadog.yaml` で Dynamic Tests for NetFlow を有効にします: 
 
    ```yaml
    network_path:
@@ -537,21 +855,21 @@ Dynamic Tests for NetFlow は、NetFlow トラフィックを収集する Datado
        monitor_ip_without_domain: true
    ```
 
-   Dynamic Tests for NetFlow が観測された宛先 IP アドレスをターゲットとし、Network Path collector がデフォルトで IP のみのターゲットをスキップするため、`monitor_ip_without_domain: true` が必要です。
+   Dynamic Tests for NetFlow は観測された宛先 IP アドレスを対象とし、Network Path コレクターはデフォルトで IP のみのターゲットをスキップするため、`monitor_ip_without_domain: true` が必要です。
 
 3. これらの構成を変更した後、Agent を再起動します。
 
 {{% /tab %}}
 {{% tab "Windows" %}}
 
-1. `system-probe` で次の内容を追加して `%ProgramData%\Datadog\system-probe.yaml` traceroute モジュールを有効にします。
+1. 以下を追加して、`%ProgramData%\Datadog\system-probe.yaml` で `system-probe` traceroute モジュールを有効にします: 
 
    ```yaml
    traceroute:
      enabled: true
    ```
 
-2. で Dynamic Tests for NetFlow を有効にします`%ProgramData%\Datadog\datadog.yaml`。
+2. `%ProgramData%\Datadog\datadog.yaml` で Dynamic Tests for NetFlow を有効にします: 
 
    ```yaml
    network_path:
@@ -561,26 +879,28 @@ Dynamic Tests for NetFlow は、NetFlow トラフィックを収集する Datado
        monitor_ip_without_domain: true
    ```
 
-   Dynamic Tests for NetFlow が観測された宛先 IP アドレスをターゲットとし、Network Path collector がデフォルトで IP のみのターゲットをスキップするため、`monitor_ip_without_domain: true` が必要です。
+   Dynamic Tests for NetFlow は観測された宛先 IP アドレスを対象とし、Network Path コレクターはデフォルトで IP のみのターゲットをスキップするため、`monitor_ip_without_domain: true` が必要です。
 
 3. これらの構成を変更した後、Agent を再起動します。
 
 {{% /tab %}}
 {{< /tabs >}}
 
-Agent がパスを報告した後、[Network Path][4] UI を開き、`origin:netflow` でフィルタリングして、NetFlow トラフィックから生成されたパスを表示します。
+Agent がパスを報告したら、[Network Path][4] UI を開き、`origin:netflow` でフィルタリングして、NetFlow トラフィックから生成されたパスを表示します。
 
 ### フィルター構文 {#filter-syntax}
 
-ドメインや IP を含めたり除外したりするフィルターを構成します。次のことが可能になります。
+ドメインやIPを含めるか除外するようにフィルターを構成することで、次のことが可能になります。
 
 - 内部ネットワークの監視オーバーヘッドを削減する
 - 外部トラフィックパターンに焦点を当てる
-- 監視が不要な既知のインフラストラクチャー範囲を除外する
+- 監視が不要な既知のインフラストラクチャ範囲を除外する
 
-同じ `network_path.collector.filters` リストが動的テストおよび Dynamic Tests for NetFlow に適用されます。Dynamic Tests for NetFlow では、Dynamic Tests for NetFlow が観測された宛先 IP アドレスをターゲットとするため、`match_ip` フィルターを使用してください。
+同じ `network_path.collector.filters` リストが、動的テストと Dynamic Tests for NetFlow の両方に適用されます。Dynamic Tests for NetFlow は観測された宛先 IP アドレスを対象とするため、`match_ip` フィルターを使用します。
 
-動的テストから特定のドメインや IP 範囲を含めたり除外したりするには、`/etc/datadog-agent/datadog.yaml` ファイルに次の内容を追加します。
+Helm 構成の場合は、`values.yaml` 内の `datadog.networkPath.collector.filters` に同じフィルターリストを追加します。
+
+動的テストに特定のドメインや IP 範囲を含めるか、動的テストから除外するには、`/etc/datadog-agent/datadog.yaml` ファイルに以下を追加します: 
 
 ```yaml
 network_path:
@@ -591,7 +911,7 @@ network_path:
         type: exclude
 
       # exclude domain using `*` wildcard
-      - match_domain: '*.datadoghq.com'      # this translates to regex '.*\.datadoghq\.com
+      - match_domain: '*.datadoghq.com'
         type: exclude
       - match_domain: '*.zoom.us'
         match_domain_strategy: wildcard      # use simple wildcard matching (wildcard matching is the default)
@@ -613,10 +933,10 @@ network_path:
         type: include
 ```
 
-**注**:
-フィルターは順番に適用され、後のフィルターが前のフィルターより優先されます。
+**注**: 
+フィルターは順番に適用され、後のフィルターが前のフィルターよりも優先されます。
 
-たとえば、`*.datadoghq.com` に一致するドメインは `api.datadoghq.com` を除いてすべて無視されます。
+例えば、`*.datadoghq.com`に一致するすべてのドメインは無視されますが、`api.datadoghq.com`は例外です。
 
 ```yaml
 network_path:
@@ -628,74 +948,86 @@ network_path:
         type: include
 ```
 
-### 送信元パブリック IP の解決 {#source-public-ip-resolution}
+### 送信元のパブリックIPアドレスの解決 {#source-public-ip-resolution}
 
-<div class="alert alert-info">Agent v7.75 以降では、送信元パブリック IP の解決が可能です。</div>
+<div class="alert alert-info">送信元パブリック IP の解決は、Agent v7.75+ で利用できます。</div>
 
-Network Path は、送信元ホストのパブリック IP アドレスを解決し、インターネット向けトラフィックの正確なパスを可視化します。Agent は、送信元のパブリック IP を特定するために、HTTPS 経由で外部 IP チェックサービスに接続します。
+Network Path は送信元ホストのパブリック IP アドレスを解決し、インターネット向けトラフィックの経路を正確に可視化します。Agent は HTTPS 経由で外部の IP 確認サービスに接続し、ホストのパブリック IP を特定します。
 
-この機能は、Network Path が機能するために**必須ではありません**。これらのサービスにアクセスできない場合でも、Network Path は通常どおり動作しますが、送信元のパブリック IP は解決されず、パスの可視化で送信元 IP メタデータが表示されません。
+この機能は Network Path の動作に **必須ではありません**。これらのサービスに到達できない場合でも、Network Path は通常どおり動作しますが、送信元のパブリック IP は解決されず、パスの可視化に送信元 IP のメタデータは表示されません。
 
-ネットワークでアウトバウンドトラフィックが制限されている場合に送信元のパブリック IP の解決を行うには、次の URL をファイアウォールの許可リストに追加してください。
+ネットワークがアウトバウンドトラフィックを制限しており、送信元のパブリック IP を解決したい場合は、以下の URL をファイアウォールの許可リストに追加します (Agent `v7.86+`): 
 
 | URL | プロバイダー |
 |-----|----------|
-| `https://icanhazip.com` | Cloudflare |
-| `https://ipinfo.io/ip` | IPinfo |
 | `https://checkip.amazonaws.com` | Amazon |
-| `https://api.ipify.org` | ipify |
 | `https://whatismyip.akamai.com` | Akamai |
+| `https://icanhazip.com` | Cloudflare |
 
-Agent は、各サービスを順番に試し、最初に成功した応答を使用します。リクエストはすべて HTTPS (ポート 443) 経由で行われます。
+Agent は各サービスを順番に試行し、最初に成功した応答を使用します。すべてのリクエストは HTTPS (ポート 443) 経由で行われます。
 
-## トラブルシューティング {#troubleshooting}
+Agent バージョン `v7.75` から `v7.85` までは、異なるリストを以下の順序で使用します: `https://icanhazip.com`、`https://ipinfo.io/ip`、`https://checkip.amazonaws.com`、`https://api.ipify.org`、`https://whatismyip.akamai.com`。
 
-Network Path の問題のトラブルシューティングには、次のガイドラインを使用してください。さらにサポートが必要な場合は、[Datadog サポート][3] にお問い合わせください。
+Agent `v7.82+`では、送信元のパブリックIP解決をオフにすることができます。テストは引き続き実行され、パスも収集されますが、送信元のパブリックIP、および送信元の場所とネットワークプロバイダーの詳細は含まれません。
 
-### Network Path のデータが UI に表示されない {#no-network-path-data-in-the-ui}
+- [動的テスト](#dynamic-tests) (標準および基本) と [Dynamic Tests for NetFlow](#dynamic-tests-for-netflow-experimental) については、`datadog.yaml` に以下を設定するか、環境変数 `DD_NETWORK_PATH_COLLECTOR_DISABLE_SOURCE_PUBLIC_IP_COLLECTION` を `"true"` に設定します: 
 
-[Network Path][4] UI にデータが表示されない場合、機能が完全に有効になっていない可能性があります。Network Path には、次のものが必要です。
+  ```yaml
+  network_path:
+    collector:
+      disable_source_public_ip_collection: true
+  ```
 
-1. traceroute モジュールが `system-probe.yaml` ファイルで有効になっている必要があります。
+- [スケジュールテスト](#scheduled-tests)では、すべてのインスタンスに適用する場合は `conf.d/network_path.d/conf.yaml` の `init_config` セクションで `disable_source_public_ip_collection: true` を設定し、個別のインスタンスに適用する場合はそのインスタンスで設定します。
+
+## トラブルシューティング{#troubleshooting}
+
+Network Path に関する問題のトラブルシューティングには、以下のガイドラインを使用します。追加のサポートが必要な場合は、[Datadog Support][3] にお問い合わせください。
+
+### UI に Network Path のデータが表示されない{#no-network-path-data-in-the-ui}
+
+[Network Path][4] UI にデータが表示されない場合、機能が完全に有効になっていない可能性があります。Network Pathには以下が必要です。
+
+1. tracerouteモジュールが有効になっている必要があります。Agent `v7.84+` では、`traceroute.enabled` が `false` に設定されていない限り、Agent は動的テストと基本動的テストのために traceroute モジュールを自動的に有効にします。それ以外の場合は、`system-probe.yaml` ファイルに以下を追加します (Helm の場合は `datadog.traceroute.enabled: true` を設定します): 
 
    ```yaml
    traceroute:
      enabled: true
    ```
 
-2. Network Path の機能が少なくとも 1 つはアクティブになっている必要があります。次に例を示します。
+2. 次のような Network Path 機能が少なくとも 1 つ有効である必要があります: 
 
-   - [スケジュール済みテスト](#scheduled-tests)が `conf.d/network_path.d` ファイルで構成されている。
-   - [動的テスト](#dynamic-tests)が `network_path.connections_monitoring.enabled` と [Cloud Network Monitoring][1] の両方を有効にすることで構成されている。
-   - [Dynamic Tests for NetFlow](#dynamic-tests-for-netflow-experimental)が `network_path.netflow_monitoring.enabled` と [NetFlow Monitoring][6] を有効にすることで構成されている。
+   - [スケジュールテスト](#scheduled-tests)は、`conf.d/network_path.d`ファイルで構成します。
+   - [動的テスト](#dynamic-tests)は、`network_path.connections_monitoring.enabled` と [Cloud Network Monitoring][1] の両方を有効にすることで構成します。
+   - [Dynamic Tests for NetFlow](#dynamic-tests-for-netflow-experimental)は、`network_path.netflow_monitoring.enabled` と [NetFlow Monitoring][6] を有効にすることで構成します。
 
-### UI に Dynamic Tests for NetFlow のデータが表示されない {#no-dynamic-tests-for-netflow-data-in-the-ui}
+### UI に Dynamic Tests for NetFlow のデータが表示されない{#no-dynamic-tests-for-netflow-data-in-the-ui}
 
-`origin:netflow` を含むパスが [Network Path][4] UI に表示されない場合は、以下を確認してください。
+[Network Path][4] UI に `origin:netflow` を含むパスが表示されない場合は、以下を確認してください: 
 
 1. Agent のバージョンが `7.81+` であること。
-2. [NetFlow Monitoring][6] が有効になっており、フローを受信していること。
-3. traceroute モジュールが `system-probe.yaml` で有効になっていること。
+2. [NetFlow Monitoring][6] が有効で、フローを受信していること。
+3. `system-probe.yaml` で traceroute モジュールが有効になっていること。
 4. `network_path.netflow_monitoring.enabled`および `network_path.collector.monitor_ip_without_domain` が `datadog.yaml` で `true` に設定されていること。
-5. `network_path.collector.filters` 構成で監視対象とする宛先 IP アドレスが除外されていないこと。
+5. `network_path.collector.filters` の構成で、監視対象の宛先 IP が除外されていないこと。
 
-Dynamic Tests for NetFlow は、宛先フィルターが評価される前に、送信元 IP が Agent ホストに割り当てられている NetFlow レコードを自動的にスキップします。これは自己スケジューリングループを防ぐためのものであり、想定内の動作です。NAT やエイリアスの場合で、Agent を送信元とするトラフィックが別の送信元 IP から発生しているように見えるときは、`network_path.collector.source_excludes` を使用してそれらの送信元 IP を除外してください。
+Dynamic Tests for NetFlow は、宛先フィルターが評価される前に、送信元 IP が Agent ホストに割り当てられている NetFlow レコードを自動的にスキップします。これは自己スケジューリングループを防ぐためのものであり、想定どおりの動作です。NAT またはエイリアスにより、Agent からのトラフィックが別の送信元 IP から発生したように見える場合は、`network_path.collector.source_excludes` を使用してそれらの送信元 IP を除外します。
 
-その後、`origin:netflow` の [Network Path][4] UI をフィルタリングします。
+次に、Network Path UI で `origin:netflow` を条件に絞り込みます。
 
 ### エラー: ステータスコード: 404 {#error-status-code-404}
 
-次のようなエラーが発生した場合:
+次のようなエラーが発生した場合: 
 
    ```text
    Error: failed to trace path: traceroute request failed: Probe Path <path>, url: <url>, status code: 404
    ```
 
-   - これは、traceroute モジュールが有効になっていないことを示しています。traceroute モジュールが `system-probe.yaml` ファイルで有効になっていることを確認してください。
+   -  これは、traceroute モジュールが有効になっていないことを示しています。ご使用の `system-probe.yaml` ファイルで traceroute モジュールが有効になっていることを確認します。
 
 
 
-## 参考資料 {#further-reading}
+##  詳細情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -705,4 +1037,9 @@ Dynamic Tests for NetFlow は、宛先フィルターが評価される前に、
 [4]: https://app.datadoghq.com/network/path
 [5]: https://github.com/DataDog/datadog-agent/blob/main/cmd/agent/dist/conf.d/network_path.d/conf.yaml.example
 [6]: /ja/network_monitoring/netflow/
+[7]: /ja/network_monitoring/network_path/
+[8]: /ja/network_monitoring/network_path/setup/#filter-syntax
+[9]: https://app.datadoghq.com/network
 [15]: /ja/synthetics/network_path_tests/
+[16]: /ja/remote_configuration/
+[17]: /ja/remote_configuration/#enable-remote-configuration

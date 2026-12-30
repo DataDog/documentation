@@ -34,9 +34,39 @@ Change Tracking は、複数の Datadog 製品から変更を収集します。C
 
 | 変更の種類 | 変更元 | 有効にする方法 |
 | --- | --- | --- |
-| クラウドのリソースおよび構成の変更 (AWS) {{< tooltip text="in Preview" tooltip="この機能はプレビュー版です。利用できるのは、クラウドリソースの変更のうち、ごく一部に限られます。アクセスをリクエストするには、リソース収集のドキュメントを参照してください。" >}} | Infrastructure Monitoring | [リソース収集][12]を有効にし、必要に応じて、クラウドプロバイダーのイベント転送も有効にします。|
+| クラウドのリソースおよび構成の変更 (AWS) {{< tooltip text="in Preview" tooltip="この機能はプレビュー版です。利用できるのは、クラウドリソースの変更のうち、ごく一部に限られます。" >}} | Infrastructure Monitoring | [リソース収集][12]を有効にし、必要に応じて、クラウドプロバイダーのイベント転送も有効にします。|
 | Kubernetes デプロイのスケールイベント | Kubernetes インテグレーション | [Kubernetes 監査ログ][13]を有効にします。|
 | CrashLoopBackOff Pod のクラッシュ | Kubernetes インテグレーション | 可能な場合は、Kubernetes YAML に `service` ラベルを追加します。|
+
+Change Tracking は、Datadog が収集する AWS (Amazon Web Services) リソースの一部に対する変更を表示します。Change Tracking がリソースを調査中のサービス、ホスト、またはモニターに関連付けられる場合、変更が表示されます。
+
+{{% collapse-content title="サポートされている AWS リソースタイプ" level="h4" expanded=false id="supported-aws-resource-types" %}}
+
+Change Tracking は、これらのリソースタイプをサービスまたは ARN (Amazon Resource Name) に関連付けます:
+
+- `aws_cloudfront_distribution`
+- `aws_dynamodb`
+- `aws_ecs_service`
+- `aws_ecs_task`
+- `aws_elb_load_balancer`
+- `aws_elbv2_load_balancer`
+- `aws_kinesis_stream`
+- `aws_lambda_function`
+- `aws_rds_instance`
+- `aws_route53_resource_record_set`
+- `aws_s3_bucket`
+- `aws_sqs_queue`
+
+これらのリソースタイプは、ホストやモニターグループなど、リソースでフィルタリングした場合にのみ表示されます:
+
+- `aws_autoscaling_group`
+- `aws_ec2_instance`
+- `aws_ecs_cluster`
+- `aws_elasticache`
+- `aws_rds_cluster`
+- `aws_sns_topic`
+
+{{% /collapse-content %}}
 
 ### データベースの変更 {#database-changes}
 

@@ -2,10 +2,10 @@
 further_reading:
 - link: /security/default_rules/#cat-cloud-siem-log-detection
   tag: 설명서
-  text: Cloud SIEM 기본 탐지 규칙 살펴보기
+  text: Cloud SIEM 기본 탐지 규칙을 살펴보세요
 - link: /security/cloud_siem/triage_and_investigate/investigate_security_signals
   tag: 설명서
-  text: 보안 신호 탐색기 알아보기
+  text: Security Signals Explorer에 대해 알아보기
 - link: /security/cloud_siem/detect_and_monitor/custom_detection_rules/create_rule
   tag: 설명서
   text: 사용자 지정 탐지 규칙 생성
@@ -149,6 +149,8 @@ Dataflow 파이프라인 작업자의 기본 동작은 프로젝트의 [Compute 
       **Note**: Ensure that the Datadog site selector on the right of this documentation page is set to your Datadog site before copying the URL above.
    1. **Output deadletter Pub/Sub topic** 필드에서 Datadog API가 거부한 메시지를 수신하기 위해 앞서 생성한 [추가 토픽](#create-an-additional-topic-and-subscription-for-outputdeadlettertopic)을 선택합니다.
    1. **Temporary location** 필드에 스토리지 버킷의 임시 파일 경로를 지정합니다.
+1. {{< ui >}}Optional Parameters{{< /ui >}} 아래에서 {{< ui >}}Include full Pub/Sub message in the payload{{< /ui >}}을 확인하십시오.<br />
+   **참고**: Cloud SIEM 탐지 규칙과 Google Cloud Audit Logs 콘텐츠 팩은 감사 로그 필드가 `@data` 아래에 중첩되어 있어야 합니다. 이 옵션을 선택하지 않아도 로그는 Datadog에 계속 수집되지만, 탐지 규칙은 해당 로그에 매칭되지 않습니다.
 1. 이전에 Datadog API 키 값에 대한 [시크릿을 Secret Manager에서 생성한](#create-a-secret-in-secret-manager) 경우 다음 단계를 따르세요.
    1. 추가 필드를 확인하려면 {{< ui >}}Optional Parameters{{< /ui >}}를 클릭합니다.
    1. **Google Cloud Secret Manager ID** 필드에 시크릿의 리소스 이름을 입력합니다.<br />

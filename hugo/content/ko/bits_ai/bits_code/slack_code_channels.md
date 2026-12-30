@@ -3,13 +3,13 @@ description: Slack에서 임시 코드 채널을 만들고 작업하는 방법�
   확인하며, PR을 생성할 수 있습니다.
 further_reading:
 - link: /bits_ai/bits_code/
-  tag: 문서
+  tag: 설명서
   text: Bits Code
-- link: /bits_ai/bits_chat/#slack
-  tag: 문서
+- link: /bits_ai/bits_chat/usage/#slack
+  tag: 설명서
   text: Slack의 Bits Chat
 - link: /integrations/slack/
-  tag: 문서
+  tag: 설명서
   text: Slack 통합
 - link: https://slack.com/features/code-channels
   tag: Slack 문서
@@ -79,7 +79,7 @@ Bits Code가 코드 채널에서 에이전트 방식으로 코드를 푸시하�
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /ko/bits_ai/bits_chat/#slack
+[1]: /ko/bits_ai/bits_chat/usage/#slack
 [2]: /ko/bits_ai/bits_code/#sessions
 [3]: https://app.datadoghq.com/code
 [4]: /ko/bits_ai/bits_code/setup/

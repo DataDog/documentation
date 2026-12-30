@@ -6,6 +6,7 @@ algolia:
 aliases:
 - /fr/real_user_monitoring/installation
 - /fr/real_user_monitoring/faq/
+- /fr/real_user_monitoring/rum_without_limits/
 cascade:
   algolia:
     rank: 70
@@ -13,65 +14,46 @@ description: Visualisez, observez et analysez les performances de vos applicatio
   frontend, telles qu'elles sont perçues par vos utilisateurs.
 disable_sidebar: true
 further_reading:
-- link: /real_user_monitoring/application_monitoring/browser/data_collected/
+- link: /real_user_monitoring/setup/
   tag: Documentation
-  text: Données RUM Browser recueillies
+  text: Configurer RUM
+- link: /real_user_monitoring/rum_terms_and_concepts/
+  tag: Documentation
+  text: Termes et concepts RUM
+- link: /real_user_monitoring/setup/data_collected/
+  tag: Documentation
+  text: Données RUM recueillies
+- link: /real_user_monitoring/guide/retention_filter_best_practices/
+  tag: Guide
+  text: Bonnes pratiques pour les retention filter (filtre de rétention)
 - link: https://learn.datadoghq.com/courses/intro-to-rum
   tag: Centre d'apprentissage
   text: Introduction au Real User Monitoring (RUM)
+- link: https://learn.datadoghq.com/courses/rum-retention-filters
+  tag: Centre d'apprentissage
+  text: 'Laboratoire interactif : filtres de rétention RUM'
 - link: https://dtdg.co/fe
   tag: Validation des bases
   text: Participer à une session interactive pour obtenir des informations exploitables
     grâce à la solution Real User Monitoring
+- link: https://www.datadoghq.com/blog/rum-without-limits/
+  tag: Blog
+  text: 'Présentation de RUM without Limits™ : capturez tout, conservez ce qui compte'
 - link: https://www.datadoghq.com/blog/ai-summaries-and-smart-chapters/
   tag: Blog
   text: Comprenez plus rapidement les replays de session grâce aux résumés générés
     par IA et aux chapitres intelligents.
-- link: https://www.datadoghq.com/blog/real-user-monitoring-with-datadog/
-  tag: Blog
-  text: Présentation du service Datadog Real User Monitoring
-- link: https://www.datadoghq.com/blog/datadog-mobile-rum/
-  tag: Blog
-  text: Améliorer l'expérience utilisateur sur mobile avec Datadog Mobile Real User
-    Monitoring
 - link: https://www.datadoghq.com/blog/mobile-monitoring-best-practices/
   tag: Blog
   text: Recommandations pour la surveillance des performances des applications mobiles
-- link: https://www.datadoghq.com/blog/error-tracking/
-  tag: Blog
-  text: Analyser les problèmes affectant vos applications avec Datadog Error Tracking
-- link: https://www.datadoghq.com/blog/unify-apm-rum-datadog/
-  tag: Blog
-  text: Unifier les données RUM et APM pour optimiser votre visibilité sur l'ensemble
-    de votre stack
-- link: https://www.datadoghq.com/blog/datadog-geomaps/
-  tag: Blog
-  text: Utilisez des coordonnées Geomap pour visualiser les données de votre application
-    par localisation
-- link: https://www.datadoghq.com/blog/datadog-rum-react-components/#tune-up-your-react-data-collection
-  tag: Blog
-  text: Bénéficier de données RUM plus utiles grâce à nos composants React personnalisés
-- link: https://www.datadoghq.com/blog/hybrid-app-monitoring/
-  tag: Blog
-  text: Surveiller vos applications mobiles hybrides avec Datadog
-- link: https://www.datadoghq.com/blog/how-datadogs-tech-solutions-team-rum-session-replay/
-  tag: Blog
-  text: Comment l'équipe Technical Solutions de Datadog utilise les solutions RUM,
-    Session Replay et Error Tracking pour résoudre les problèmes rencontrés par les
-    clients
-- link: https://www.datadoghq.com/blog/static-web-application-monitoring-best-practices/
-  tag: Blog
-  text: Meilleures pratiques pour la surveillance des applications Web statiques
-- link: https://www.datadoghq.com/blog/progressive-web-application-monitoring/
-  tag: Blog
-  text: Meilleures pratiques pour la surveillance des applications web progressives
-- link: https://www.datadoghq.com/blog/datadog-executive-dashboards
-  tag: Blog
-  text: Concevez des dashboards exécutifs efficaces avec Datadog
 - link: https://www.datadoghq.com/blog/rum-product-analytics-bridging-teams
   tag: Blog
   text: 'De la performance à l''impact : rapprocher les équipes frontend grâce à un
     contexte partagé'
+- link: https://www.datadoghq.com/blog/rum-bits-ai/
+  tag: Blog
+  text: Résolvez les problèmes grâce aux investigations assistées par l'IA et à la
+    recherche dans Datadog RUM
 - link: https://app.datadoghq.com/release-notes?category=Real%20User%20Monitoring
   tag: Notes de version
   text: Découvrez les dernières versions de Datadog RUM ! (Connexion à l'application
@@ -90,136 +72,115 @@ Le *Real User Monitoring (RUM)* de Datadog vous offre une visibilité de bout en
 
 * **Performance** : Suivez les performances des pages web, des écrans d'applications mobiles, des actions utilisateur, des requêtes réseau et de votre code frontend.
 * **Gestion des erreurs** : Surveillez les bugs et les problèmes en cours et suivez-les au fil du temps et des versions.
-* **Analytique / Utilisation** : Comprenez qui utilise votre application (pays, appareil, OS), surveillez les parcours des utilisateurs individuels et analysez comment ces derniers interagissent avec votre application (page la plus visitée, clics, interactions et utilisation des fonctionnalités).
+* **Analytics / Usage** : Comprenez qui utilise votre application (pays, appareil, OS), suivez les utilisateurs individuels à travers les sessions et analysez comment ces derniers interagissent avec votre application (page la plus visitée, clics, interactions et utilisation des fonctionnalités).
 * **Support** : Récupérez toutes les informations relatives à une session utilisateur pour résoudre un problème (durée de la session, pages visitées, interactions, ressources chargées et erreurs).
 
-### Définition de session {#session-definition}
-
-Une session utilisateur est un parcours utilisateur sur votre application web ou mobile. Une session inclut tous les événements de navigation associés (vues RUM), les actions utilisateur (actions RUM), les requêtes réseau (ressources RUM), les plantages et erreurs (erreurs RUM), ainsi que d'autres événements et signaux qui produisent collectivement une représentation fidèle de l'expérience utilisateur.
-
-Une session RUM peut durer jusqu'à 4 heures et expire après 15 minutes d'inactivité. Si l'utilisateur interagit avec l'application après l'une ou l'autre de ces limites, une nouvelle session démarre automatiquement.
-
-### Limitations techniques {#technical-limitations}
-
-| Propriété                                   | Limitation               |
-| ------------------------------------------ | ------------------------ |
-| Durée maximale d'une session              | 4 heures                  |
-| Délai d'expiration d'une session                       | 15 minutes d'inactivité |
-| Nombre maximal d'événements par session       | 10 millions              |
-| Nombre maximal d'attributs par événement     | 1 000                    |
-| Profondeur maximale des attributs par événement          | 20                       |
-| Taille maximale d'un événement                         | 1 Mo                     |
-| Taille maximale de la charge utile d'ingestion                | 5 Mo                     |
-| Taille maximale des maps source et des fichiers de mappage | 500 Mo par fichier          |
-| Taille maximale des fichiers dSYM                    | 2 Go par fichier            |
-| Délai maximal lors de l'ingestion                 | 24 heures                 |
-
-Si un événement dépasse l'une des limitations techniques énumérées ci-dessus, il est rejeté par l'ingestion Datadog.
+Pour les définitions des sessions, vues, actions et autres concepts RUM, ainsi que pour les limites techniques qui s'appliquent aux données RUM, consultez [Termes et concepts RUM][17].
 
 ## Qu'est-ce que Session Replay ? {#what-is-session-replay}
 
-*Session Replay* de Datadog vous permet de capturer et de rejouer visuellement l'expérience de navigation web de vos utilisateurs.
+La fonctionnalité *Session Replay* de Datadog vous permet de capturer et de rejouer visuellement l'expérience utilisateur dans votre application Web ou mobile.
 
-Conjointement aux données de performance RUM, Session Replay facilite l'identification, la reproduction et la résolution des erreurs, et vous fournit des informations utiles sur les tendances d'utilisation et les défauts de conception de votre application Web.
+Conjointement aux données de performance RUM, Session Replay facilite l'identification, la reproduction et la résolution des erreurs, et vous fournit des informations utiles sur les tendances d'utilisation et les défauts de conception de votre application.
 
-## Démarrez {#get-started}
+## RUM without Limits {#rum-without-limits}
 
-Sélectionnez un type d'application pour commencer à recueillir des données RUM :
+{{< img src="real_user_monitoring/rum_without_limits/rum-without-limits-overview.png" alt="Panneau latéral des détails des métriques d'utilisation estimées" style="width:90%" >}}
 
-{{< card-grid card_width="210" >}}
-  {{< image-card href="/real_user_monitoring/application_monitoring/browser/" src="integrations_logos/javascript_large.svg" alt="browser" >}}
-  {{< image-card href="/real_user_monitoring/application_monitoring/android/setup" src="integrations_logos/android_large.svg" alt="android" >}}
-  {{< image-card href="/real_user_monitoring/application_monitoring/ios/setup" src="integrations_logos/ios_large.svg" alt="ios" >}}
-  {{< image-card href="/real_user_monitoring/application_monitoring/react_native/setup" src="integrations_logos/react-native_large.svg" alt="react native" >}}
-  {{< image-card href="/real_user_monitoring/application_monitoring/flutter/setup" src="integrations_logos/flutter_large.svg" alt="flutter" >}}
-  {{< image-card href="/real_user_monitoring/application_monitoring/android/setup" src="integrations_logos/android_tv_large.svg" alt="android tv" >}}
-  {{< image-card href="/real_user_monitoring/application_monitoring/ios/setup" src="integrations_logos/tv_os_large.svg" alt="tv OS" >}}
-  {{< image-card href="/real_user_monitoring/application_monitoring/roku/setup" src="integrations_logos/roku_large.svg" alt="Roku" >}}
-  {{< image-card href="/real_user_monitoring/application_monitoring/unity/setup" src="integrations_logos/rum-unity_large.svg" alt="rum-unity" >}}
-  {{< image-card href="/real_user_monitoring/application_monitoring/kotlin_multiplatform/setup" src="integrations_logos/kotlin-multiplatform_large.svg" alt="Kotlin Multiplatform" >}}
-{{< /card-grid >}}
+<div class="alert alert-info">RUM without Limits est automatiquement activé pour les clients disposant de plans RUM sans engagement. Si vous disposez d'un plan RUM avec engagement, contactez votre équipe de compte ou le <a href="/help/">support Datadog</a> pour activer cette fonctionnalité.</div>
 
-### Fonctionnalités et prise en charge des plateformes {#capabilities-and-platform-support}
+RUM without Limits vous offre une flexibilité sur vos volumes de sessions RUM en dissociant l'ingestion des données de session de leur rétention. Cela vous permet de :
 
-**Remarque** : Le SDK Flutter de Datadog n'est pas pris en charge pour MacOS, Windows ou Linux.
+- Définir dynamiquement des [filtres de rétention][18] depuis l'interface utilisateur Datadog sans décisions d'échantillonnage préalables ni modifications de code
+- Conserver les sessions comportant des erreurs ou des problèmes de performance et ignorer les moins significatives, telles que celles avec peu d'interactions utilisateur
 
-Le tableau suivant répertorie les fonctionnalités RUM qui sont prises en charge sur chaque plateforme :
+Même si vous ne conservez qu'une fraction de vos sessions, Datadog fournit des [métriques de performance][19] pour toutes les sessions ingérées. Cela vous donne une vue d'ensemble précise et à long terme de la santé et des performances de l'application.
 
-| Fonctionnalité                               | Navigateur | Android | iOS |   Flutter   | React Native | Roku | KMP | Unity |  Notes |
-| ------------------------------------- | --------|---------|---------|---------|--------------|------|-----|-------|--------|
-| Envoyer les logs à Datadog  | {{< X >}} | {{< X >}}  | {{< X >}}  | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |  |
-| Traçage distribué des requêtes réseau | {{< X >}} | {{< X >}}  | {{< X >}}  | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | - **Roku** est uniquement capable de suivre certains types de requêtes HTTP.<br> - **Unity** utilise un wrapper autour de `UnityWebRequest` pour effectuer le suivi des requêtes. |
-| Suivi des vues et des actions (RUM) | {{< X >}} | {{< X >}}  | {{< X >}}  | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | - Toutes les actions suivies dans **Flutter Web** sont enregistrées en tant que `custom`. <br> - **Roku** et **Unity** prennent uniquement en charge le suivi manuel des actions. |
-| Suivi des Feature Flags et suivi des versions | {{< X >}} | {{< X >}}  | {{< X >}}  | {{< X >}} | {{< X >}} |  | {{< X >}} | {{< X >}} |  |
-| Suivi des erreurs et mappage des sources | {{< X >}} | {{< X >}}  | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |  |
-| Suivi des plantages, symbolisation et désobfuscation | {{< X >}} | {{< X >}}  | {{< X >}}  | {{< X >}} | {{< X >}} | {{< X >}}  | {{< X >}} | {{< X >}} |  |
-| Arrêt des sessions (surveillance de kiosque) | {{< X >}} | {{< X >}}  | {{< X >}}  | {{< X >}} | {{< X >}} |  | {{< X >}} | {{< X >}}  |  |
-| Suivi des événements dans les WebViews |  | {{< X >}}  | {{< X >}}  | {{< X >}} | {{< X >}} |  | {{< X >}} |  |  |
-| Surveillance des indicateurs vitaux spécifiques à la plateforme | {{< X >}} | {{< X >}}  | {{< X >}}  | {{< X >}} | {{< X >}} |  | {{< X >}} |  |  |
-| Suivi du contexte/des attributs globaux dans les logs  | {{< X >}} | {{< X >}}  | {{< X >}} | {{< X >}} | {{< X >}} |  | {{< X >}} | {{< X >}} |  |
-| Suivi côté client |  | {{< X >}} |  {{< X >}}|  |  |  |  |  |  |  |
-| Session Replay | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |  | {{< X >}} |  | **Flutter** Session Replay est en préversion. |
-| Signaux de frustration | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |  | Uniquement partiellement pris en charge pour tous les appareils **mobile** et **Roku**. |
+**Remarque** : En mode RUM without Limits, vous ne pouvez utiliser que les filtres par défaut sur la [page Performance Monitoring Summary][1]. Cela vous permet de voir l'ensemble du jeu de données et évite de fausser les métriques de performance, car les données sont échantillonnées et il y a moins de tags disponibles que d'attributs d'événement.
 
-## Endpoints pris en charge pour les domaines SDK {#supported-endpoints-for-sdk-domains}
+Pour commencer à collecter des données RUM, suivez les [instructions de configuration][15].
 
-Tout le trafic des SDK Datadog est transmis via SSL (par défaut, sur le port 443) aux domaines suivants :
+### Configurer RUM without Limits pour les nouvelles applications {#set-up-rum-without-limits-for-new-applications}
 
-| Site | URL du site                                      |
-|------|-----------------------------------------------|
-| US1  | `https://browser-intake-datadoghq.com`        |
-| US3  | `https://browser-intake-us3-datadoghq.com`    |
-| US5  | `https://browser-intake-us5-datadoghq.com`    |
-| EU1  | `https://browser-intake-datadoghq.eu`         |
-| US1-FED  | `https://browser-intake-ddog-gov.com`     |
-| US2-FED  | `https://browser-intake-us2-ddog-gov.com` |
-| AP1  | `https://browser-intake-ap1-datadoghq.com`    |
-| AP2  | `https://browser-intake-ap2-datadoghq.com`    |
-| UK1  | `https://browser-intake-uk1-datadoghq.com`    |
+Lorsque vous [installez le SDK][20] :
 
-### Endpoints supplémentaires pour le profilage de navigateur {#additional-endpoints-for-browser-profiling}
+1. Définissez `sessionSampleRate` sur 100 %. Datadog recommande ce taux pour une visibilité et une précision des métriques optimales.
+2. Choisissez un `sessionReplaySampleRate` qui répond à vos besoins en matière d'observabilité.
+3. Pour les applications avec [intégration APM activée][5], configurez le pourcentage de sessions pour lesquelles les traces backend sont ingérées avec `traceSampleRate` (Browser), `traceSampler` (Android) ou `sampleRate` (iOS).
+4. Activez `traceContextInjection: sampled` pour permettre aux SDK backend de prendre leurs propres décisions d'échantillonnage pour les sessions où le SDK RUM décide de ne pas conserver la trace.
 
-Lorsque le [Browser Profiling][19] est activé, le SDK contacte également une API de quota pour déterminer si le profilage est autorisé pour la session en cours. Ceci utilise un `quota.` sous-domaine de l'origine d'ingestion standard :
+   <div class="alert alert-danger">Les étapes 1, 3 et 4 peuvent avoir un impact sur l'ingestion de vos traces APM. Pour maintenir des volumes de spans ingérés stables, définissez <code>traceSampleRate</code> sur la valeur précédemment configurée pour <code>sessionSampleRate</code>. Par exemple, si vous aviez <code>sessionSampleRate</code> défini sur 10 % et que vous l'augmentez à 100 % pour RUM without Limits, diminuez <code>traceSampleRate</code> de 100 % à 10 % pour ingérer la même quantité de traces.</div>
 
-| Site | Quota API URL |
-|------|-----------------------------------------------------------|
-| US1  | `https://quota.browser-intake-datadoghq.com`             |
-| US3  | `https://quota.browser-intake-us3-datadoghq.com`         |
-| US5  | `https://quota.browser-intake-us5-datadoghq.com`         |
-| EU1  | `https://quota.browser-intake-datadoghq.eu`              |
-| US1-FED  | `https://quota.browser-intake-ddog-gov.com`          |
-| US2-FED  | `https://quota.browser-intake-us2-ddog-gov.com`      |
-| AP1  | `https://quota.browser-intake-ap1-datadoghq.com`         |
-| AP2  | `https://quota.browser-intake-ap2-datadoghq.com`         |
-| UK1  | `https://quota.browser-intake-uk1-datadoghq.com`         |
+5. Déployez votre application pour appliquer la configuration.
 
-Si vous utilisez un [proxy][20] ou avez une [Content Security Policy (CSP)][21], assurez-vous que ces domaines `quota.` sont également autorisés. Consultez la page [Configuration du profilage de navigateur][19] pour plus de détails.
+### Configurer RUM without Limits pour les applications existantes {#set-up-rum-without-limits-for-existing-applications}
+
+Les utilisateurs actuels de RUM doivent redéployer leurs applications pour utiliser pleinement RUM without Limits. Définissez le taux d'échantillonnage de session sur 100 % pour toutes les applications.
+
+#### Étape 1 : Ajuster les taux d'échantillonnage {#step-1-adjust-sample-rates}
+
+Si vous collectez déjà des replays, l'augmentation du taux d'échantillonnage de session nécessite de réduire le taux d'échantillonnage des replays pour collecter le même nombre de replays. Le taux d'échantillonnage des replays s'applique aux sessions retenues par le taux d'échantillonnage de session.
+
+Avant :
+
+```javascript
+   sessionSampleRate: 20,
+   sessionReplaySampleRate: 10,
+```
+
+Après :
+
+```javascript
+   sessionSampleRate: 100,
+   sessionReplaySampleRate: 2,
+```
+
+1. Accédez à [{{< ui >}}Digital Experience{{< /ui >}} > {{< ui >}}Real User Monitoring{{< /ui >}} > {{< ui >}}Manage Applications{{< /ui >}}][21].
+1. Cliquez sur l'application que vous souhaitez migrer.
+1. Cliquez sur l'onglet {{< ui >}}SDK Configuration{{< /ui >}}.
+1. Définissez `sessionSampleRate` sur 100 %.
+1. Définissez `sessionReplaySampleRate` sur un taux qui permet d'obtenir le même nombre de replays qu'avant l'augmentation du taux d'échantillonnage de session.
+1. Utilisez l'extrait de code généré pour mettre à jour votre code source et redéployez vos applications pour appliquer la nouvelle configuration.
+
+#### Étape 2 : Ajuster le tracing {#step-2-adjust-tracing}
+
+L'augmentation de `sessionSampleRate` peut accroître le nombre de spans APM ingérés, car le SDK RUM peut remplacer les décisions d'échantillonnage des traces backend pour les corréler avec les sessions.
+
+Pour éviter cela, définissez `traceSampleRate` sur un pourcentage inférieur à 100 % (`sessionSampleRate` précédemment défini), et définissez `traceContextInjection: sampled` pour permettre aux SDK backend de prendre leurs propres décisions d'échantillonnage pour les sessions où le SDK RUM décide de ne pas conserver la trace.
+
+#### Étape 3 : Créer des filtres de rétention {#step-3-create-retention-filters}
+
+Sur les applications mobiles, de nombreuses versions peuvent être utilisées simultanément. Les anciennes versions n'envoient pas nécessairement 100 % des sessions ; la création de nouveaux filtres de rétention réduit donc les données disponibles dans Datadog pour ces versions.
+
+Datadog recommande de créer les mêmes filtres de rétention pour toutes les versions d'application, que leur taux d'échantillonnage SDK soit défini sur 100 % ou non. Toutes les sessions importantes sont conservées, même si certaines sessions provenant d'anciennes versions ne sont pas ingérées.
+
+Pour des suggestions de filtres de rétention et des cas d'utilisation, consultez [Bonnes pratiques relatives aux filtres de rétention][22].
 
 ## Explorer Datadog RUM {#explore-datadog-rum}
 
-Accédez à RUM en naviguant vers [{{< ui >}}Digital Experience{{< /ui >}} > {{< ui >}}Performance Summary{{< /ui >}}][1].
+Accédez à RUM en naviguant vers [{{< ui >}}Digital Experience{{< /ui >}} > {{< ui >}}Real User Monitoring{{< /ui >}} > {{< ui >}}Summary{{< /ui >}}][1].
 
-Sélectionnez une application dans la barre de navigation supérieure, ou suivez les instructions de configuration pour le [navigateur][15] ou le [mobile][16] afin d'ajouter votre première application.
+Sélectionnez une application dans la barre de navigation supérieure, ou suivez les [instructions de configuration][15] pour ajouter votre première application.
 
 {{< img src="real_user_monitoring/rum-performance-application-selector.png" alt="Sélectionnez une application RUM" >}}
 
 **Astuce** : Pour ouvrir RUM depuis la recherche globale de Datadog, appuyez sur <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd> et recherchez `real user monitoring`.
 
-## Résumé de la surveillance des performances {#performance-monitoring-summary}
+## Résumé RUM {#rum-summary}
 
-| Résumé des performances du navigateur | Résumé des performances mobiles |
+| Résumé navigateur | Résumé mobile |
 |---------|---------|
-| {{< img src="real_user_monitoring/performance-summary-browser.png" alt="Page de résumé de la surveillance des performances RUM pour une application de navigateur" >}} | {{< img src="real_user_monitoring/performance-summary-mobile-2.png" alt="Page de résumé de la surveillance des performances RUM pour une application mobile" >}} | 
+| {{< img src="real_user_monitoring/performance-summary-browser.png" alt="Page RUM Summary pour une application navigateur" >}} | {{< img src="real_user_monitoring/performance-summary-mobile-2.png" alt="Page RUM Summary pour une application mobile" >}} | 
 
-La page [Résumé de la surveillance des performances RUM][1] fournit des informations pertinentes et exploitables pour les applications web et mobiles. Vous disposez d'une expérience adaptée à chaque plateforme qui vous aide à :
+La page [RUM Summary][1] fournit des informations pertinentes et exploitables pour les applications web et mobiles. Vous disposez d'une expérience adaptée à chaque plateforme qui vous aide à :
 
 - **Concentrez-vous sur des points de données clés** par plateforme, tels que la latence de l'interface utilisateur pour le web ou les plantages mobiles.
 - **Surveillez la santé de l'application** via des indicateurs clés de performance (KPI) familiers, tels que les Core Web Vitals pour les applications web ou le taux de blocage pour iOS, afin d'évaluer la fiabilité de l'application
 - **Plongez directement dans les investigations** depuis des widgets interactifs sans quitter la page
 
-Pour les **applications web**, utilisez la barre de recherche pour filtrer les données, identifier les pages lentes et suivre l'interface utilisateur jusqu'à la page [RUM Optimization Inspect][17].
+Pour les **applications web**, utilisez la barre de recherche pour filtrer les données, identifier les pages lentes et suivre l'interface utilisateur jusqu'à la page [RUM Optimization][16] afin d'améliorer les Core Web Vitals.
 
-Pour les **applications mobiles**, examinez les plantages récents en bas de la page et utilisez le panneau latéral [Error Tracking][6] pour le dépannage.
+Pour les **applications mobiles**, examinez les plantages récents en bas de la page et utilisez le panneau latéral [Error Tracking][6] pour le dépannage. Utilisez la page [RUM Optimization][16] pour améliorer les indicateurs de lancement d'application, tels que le temps jusqu'à l'affichage initial (TTID) et le temps jusqu'à l'affichage complet (TTFD).
 
 ### Dashboards prêts à l'emploi {#out-of-the-box-dashboards}
 
@@ -266,51 +227,29 @@ Visionnez des [enregistrements du navigateur][12] d'utilisateurs réels qui inte
 Les [outils de développement Browser][14] vous permettent de consulter les logs et les erreurs générés, ainsi que des données de performance, pendant que vous résolvez les problèmes de vos applications.
 
 
-## Autorisations {#permissions}
-
-Par défaut, tous les utilisateurs peuvent modifier la configuration RUM d'une application.
-
-Utilisez des contrôles d'accès granulaires pour limiter les [rôles][18] autorisés à modifier la configuration RUM d'une application donnée :
-1. Tout en consultant la configuration RUM d'une application, cliquez sur le bouton {{< ui >}}Edit application{{< /ui >}} en haut de l'écran. Une liste déroulante apparaît.
-1. Sélectionnez {{< ui >}}Manage App Permissions{{< /ui >}}.
-1. Cliquez sur {{< ui >}}Restrict Access{{< /ui >}}.
-1. La boîte de dialogue se met à jour pour indiquer que les membres de votre organisation ont un accès {{< ui >}}Viewer{{< /ui >}} par défaut.
-1. Utilisez la liste déroulante pour sélectionner un ou plusieurs rôles, équipes ou utilisateurs pouvant modifier le notebook.
-1. Cliquez sur {{< ui >}}Add{{< /ui >}}.
-1. La boîte de dialogue se met à jour pour indiquer que le rôle que vous avez sélectionné dispose de l'autorisation {{< ui >}}Editor{{< /ui >}}.
-1. Cliquez sur {{< ui >}}Save{{< /ui >}}.
-
-**Remarque :** Pour conserver votre accès en modification à l'application, le système exige que vous incluiez au moins un rôle dont vous êtes membre avant d'enregistrer.
-
-Vous devez disposer d'un accès en modification pour rétablir l'accès général à une application restreinte. Effectuez les étapes suivantes :
-1. Tout en consultant la configuration RUM d'une application, cliquez sur le bouton {{< ui >}}Edit application{{< /ui >}} en haut de l'écran. Une liste déroulante apparaît.
-1. Sélectionnez {{< ui >}}Manage App Permissions{{< /ui >}}.
-1. Cliquez sur {{< ui >}}Restore Full Access{{< /ui >}}.
-1. Cliquez sur {{< ui >}}Save{{< /ui >}}.
-
-
 ## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://app.datadoghq.com/rum/performance-monitoring
-[2]: /fr/real_user_monitoring/platform/dashboards/
-[3]: /fr/real_user_monitoring/explorer/visualize/
+[2]: /fr/real_user_monitoring/administer_and_extend_rum/dashboards/
+[3]: /fr/real_user_monitoring/investigate_problems/explore_retained_data/visualize/
 [4]: /fr/monitors/types/real_user_monitoring/
-[5]: /fr/real_user_monitoring/correlate_with_other_telemetry/apm/
-[6]: /fr/real_user_monitoring/error_tracking/
-[7]: /fr/real_user_monitoring/application_monitoring/browser/monitoring_page_performance/#event-timings-and-core-web-vitals
-[8]: /fr/real_user_monitoring/application_monitoring/ios/mobile_vitals/
-[9]: /fr/real_user_monitoring/application_monitoring/android/mobile_vitals/
-[10]: /fr/real_user_monitoring/application_monitoring/ios/web_view_tracking/
-[11]: /fr/real_user_monitoring/application_monitoring/android/web_view_tracking/
-[12]: /fr/session_replay/browser/
+[5]: /fr/real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/
+[6]: /fr/real_user_monitoring/investigate_problems/triage_errors_and_crashes/
+[7]: /fr/real_user_monitoring/setup/enable_rum/track_ui_latency/?platform=browser#event-timings-and-core-web-vitals
+[8]: /fr/real_user_monitoring/setup/enable_rum/track_ui_latency/?platform=ios#mobile-vitals
+[9]: /fr/real_user_monitoring/setup/enable_rum/track_ui_latency/?platform=android#mobile-vitals
+[10]: /fr/real_user_monitoring/enrich_rum_data/track_navigation_across_web_views/?platform=ios
+[11]: /fr/real_user_monitoring/enrich_rum_data/track_navigation_across_web_views/?platform=android
+[12]: /fr/session_replay/
 [13]: /fr/session_replay/privacy_options?platform=browser
 [14]: /fr/session_replay/dev_tools
-[15]: /fr/real_user_monitoring/application_monitoring/browser/setup/
-[16]: /fr/real_user_monitoring/application_monitoring/
-[17]: https://app.datadoghq.com/rum/optimization/inspect
-[18]: /fr/account_management/rbac/
-[19]: /fr/real_user_monitoring/correlate_with_other_telemetry/profiling
-[20]: /fr/real_user_monitoring/guide/proxy-rum-data
-[21]: /fr/integrations/content_security_policy_logs
+[15]: /fr/real_user_monitoring/setup/
+[16]: https://app.datadoghq.com/rum/optimization/inspect
+[17]: /fr/real_user_monitoring/rum_terms_and_concepts/
+[18]: /fr/real_user_monitoring/retain_and_recover_valuable_sessions/configure_retention_filters/
+[19]: /fr/real_user_monitoring/measure_health_with_metrics/out_of_the_box_metrics/
+[20]: /fr/real_user_monitoring/setup/install/?platform=browser
+[21]: https://app.datadoghq.com/rum/list
+[22]: /fr/real_user_monitoring/guide/retention_filter_best_practices/

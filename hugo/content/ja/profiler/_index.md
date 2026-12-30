@@ -91,7 +91,7 @@ Continuous Profiler は、JDK Flight Recorder などの技術を活用し、す�
 
 ### ホスト全体にデプロイする {#deploy-to-the-entire-host}
 
-Full-Host Profiler は、言語やランタイムに関係なく、各アプリケーションをインストルメント化することなく Kubernetes ホスト上のすべてのプロセスから CPU プロファイルを収集します。Datadog SDK (ソフトウェア開発キット) を使用しないソフトウェア (オープンソースコンポーネントやサードパーティのバイナリなど) のプロファイリングに使用します。Full-Host Profiler は限定提供 (Limited Availability) です。
+Full-Host Profiler は、各アプリケーションに計測機能を組み込むことなく、言語やランタイムを問わず Kubernetes ホスト上のすべてのプロセスから CPU プロファイルを収集します。オープンソースコンポーネントやサードパーティ製バイナリなど、Datadog SDK(ソフトウェア開発キット) を使用しないソフトウェアのプロファイリングに使用します。Full-Host Profiler は現在、限定公開です。
 
 {{< card-grid image_width="400" >}}
   {{< image-card href="/profiler/enabling/full_host/" src="integrations_logos/otel.png" alt="Full-Host Profiler" >}}

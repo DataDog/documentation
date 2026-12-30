@@ -1,12 +1,12 @@
 ---
-description: セルフホストの ClickHouse の Database Monitoring をインストールして構成します。
+description: セルフホスト型 ClickHouse 向けに Database Monitoring をインストールして設定します。
 further_reading:
 - link: /database_monitoring/
   tag: ドキュメント
   text: Database Monitoring
 - link: /integrations/clickhouse/
   tag: ドキュメント
-  text: ClickHouse インテグレーション
+  text: ClickHouse Integration
 - link: /database_monitoring/troubleshooting/
   tag: ドキュメント
   text: Database Monitoring のトラブルシューティング
@@ -15,59 +15,59 @@ further_reading:
   text: データベース識別子の指定
 - link: /database_monitoring/guide/clickhouse_agent_upgrade
   tag: ドキュメント
-  text: Agent を 7.84 以降にアップグレードする
-title: セルフホストの ClickHouse の Database Monitoring の設定
+  text: Agent 7.84 より前のバージョンからの ClickHouse インテグレーションのアップグレード
+title: セルフホスト型 ClickHouse 向け Database Monitoring のセットアップ
 ---
 <div class="alert alert-info">
-この機能はプレビュー版で、Datadog Agent v7.78 以降が必要です。ClickHouse プレビュー版の Datadog Database Monitoring に参加しているお客様は、プレビュー版期間中に発生した使用量が<strong>請求されません</strong>。追加の有効化は不要です。以下の設定手順に従って開始してください。
+この機能はプレビュー版であり、Datadog Agent v7.84 以降が必要です。Agent 7.84 より前のバージョンで ClickHouse 向け Database Monitoring を設定した場合は、アップグレード前に <a href="/database_monitoring/guide/clickhouse_agent_upgrade/">ClickHouse インテグレーションのアップグレード</a>を参照して、追加の権限を付与します。Datadog Database Monitoring for ClickHouse のプレビューに参加しているお客様には、プレビュー期間中の利用分について<strong>料金は請求されません</strong>。追加の有効化は不要です。以下のセットアップ手順に従って開始します。
 </div>
 
-ClickHouse の Datadog Database Monitoring (DBM) は、クエリメトリクス、ライブクエリサンプル、完了したクエリレコードを収集することで ClickHouse クラスターの深い可視性を提供し、フリート全体のクエリパフォーマンスの問題解決や最適化を支援します。
+Datadog Database Monitoring (DBM) for ClickHouse は、クエリメトリクス、実行中のクエリのサンプル、完了したクエリの記録を収集して ClickHouse クラスターの詳細な可視性を提供し、運用環境全体での問題の解決とクエリパフォーマンスの最適化を支援します。
 
-## はじめに {#before-you-begin}
+## 始める前に{#before-you-begin}
 
 サポートされている ClickHouse のバージョン
-: 23.x 以降 (23.x、24.x、25.x)。推奨される最小バージョン: 23.8 LTS。
+: 23.x 以降 (23.x、24.x、25.x、26.3)。推奨最小バージョン: 23.8 LTS。
 
-サポートされている Agent バージョン
-: 7.78+
+サポートされている Agent のバージョン
+: 7.84+
 
-## 収集データ {#data-collected}
+## 収集されるデータ{#data-collected}
 
 Database Monitoring は、ClickHouse から以下のデータを収集します。
 
 **データベースインスタンス**
-: バージョン、ホスト名、構成を含むインスタンス情報の定期的な収集 (5 分ごと)。`tags` オプションで定義されたカスタムタグは、環境、リージョン、クラスター、またはその他のカスタムディメンションによるフィルタリングやグループ化のためにインスタンスに付与されます。
+: バージョン、ホスト名、構成を含むインスタンス情報の定期的な収集 (5 分ごと)。`tags`オプションで定義されたカスタムタグは、環境、リージョン、クラスター、またはその他のカスタムディメンションによるフィルタリングやグループ化のためにインスタンスに付与されます。
 
 **クエリメトリクス**
-: 実行されたクエリの集計パフォーマンスメトリクス。クエリの動作や傾向を長期的に分析できます。`system.query_log` から収集されます。
+: 実行されたクエリの集計パフォーマンスメトリクス。これにより、クエリの動作や経時的な傾向を分析できます。`system.query_log`から収集されます。
 
 **クエリサンプル**
-: 現在実行中のクエリのポイントインタイムスナップショットが `system.processes` から 1 秒間隔でキャプチャされます。ClickHouse のクエリは 1 秒未満で完了することが多いため、短期間のクエリがサンプルに常に表示されるとは限りません。
+: 現在実行中のクエリのある時点でのスナップショットが `system.processes` から 1 秒間隔で取得されます。ClickHouse のクエリは 1 秒未満で完了することが多いため、短時間で終了するクエリはサンプルに常に表示されるとは限りません。
 
-**クエリ完了**
-: 個別に完了したクエリ実行の記録。正常に実行されたすべてのクエリをキャプチャします。クエリ完了をクエリサンプルと併用することで、サンプリング中に観測されなかった短期間のクエリを含むすべてのクエリアクティビティを完全に可視化できます。
+**クエリの完了**
+: 正常に実行されたすべてのクエリを網羅する、完了した個々のクエリ実行の記録。クエリの完了をクエリサンプルと併用することで、サンプリング中に観測されなかった短時間で終了するクエリを含め、すべてのクエリアクティビティを漏れなく把握できます。
 
-**説明プラン**
-: クエリのパフォーマンス診断に役立てるため、クエリ完了で観測されたクエリが参照するテーブルに対して `EXPLAIN` を実行して収集されたクエリ実行プラン。`SELECT`ステートメント (`WITH` クエリを含む) のみが、説明プランの収集をサポートしています。収集されたすべてのデータ (説明プランを含む) は難読化されます。この収集には、[セットアップ](#setup)で説明されているシステムテーブルへのアクセス権に加え、監視対象のクエリが参照するテーブルに対する `SELECT` アクセス権が必要です。
+**実行計画**
+: クエリのパフォーマンス診断に役立てるため、クエリの完了で観測されたクエリが参照するテーブルに対して `EXPLAIN` を実行して収集されるクエリ実行計画。`SELECT` ステートメント (`WITH` クエリを含む) のみが、実行計画の収集をサポートしています。実行計画を含む収集されたすべてのデータは、難読化されます。この収集には、[セットアップ](#setup)で説明されているシステムテーブルへのアクセス権に加え、監視対象のクエリが参照するテーブルに対する `SELECT` アクセス権が必要です。
 
 **パーツとマージ**
-: アクティブなパーツ、デタッチされたパーツ、バックグラウンドマージ、保留中のミューテーション、レプリケーションキューの深さなど、`system.parts`、`system.detached_parts`、`system.merges`、`system.mutations`、`system.replication_queue`、および `system.merge_tree_settings` から収集されたストレージ健全性データ。これは、停滞したマージや増大するレプリケーションのバックログなど、ストレージとレプリケーションの問題を特定する上で役立ちます。
+: アクティブなパーツ、デタッチされたパーツ、バックグラウンドマージ、保留中のミューテーション、レプリケーションキューの深さなど、`system.parts`、`system.detached_parts`、`system.merges`、`system.mutations`、`system.replication_queue`、`system.merge_tree_settings` から収集されたストレージの健全性データ。これは、マージの停滞やレプリケーションのバックログの増大など、ストレージやレプリケーションの問題を特定するのに役立ちます。
 
 **非同期挿入**
-: 非同期挿入アクティビティ。Agent 7.83 以降で利用可能で、デフォルトでは無効になっています。`system.asynchronous_inserts` からの保留中のバッファスナップショットは、フラッシュ待ちのデータ量と、各バッファのフラッシュ予定時刻を示します。`system.asynchronous_insert_log` からのフラッシュレコードは、各フラッシュの成否、および書き込まれたバイト数と行数を示します。これは、失敗しているフラッシュや、フラッシュよりも速く増大しているバッファを特定する上で役立ちます。
+: 非同期挿入アクティビティ。Agent 7.83 以降で使用可能で、デフォルトでは無効になっています。`system.asynchronous_inserts`からの保留中のバッファスナップショットは、どれだけのデータがフラッシュ待ちの状態にあるか、また各バッファがいつフラッシュされる予定かを示します。`system.asynchronous_insert_log` のフラッシュレコードには、各フラッシュ、その成否、書き込まれたバイト数と行数が示されます。これは、フラッシュの失敗や、フラッシュによる排出よりも速くデータが蓄積しているバッファを特定するのに役立ちます。
 
-## セットアップ {#setup}
+## セットアップ{#setup}
 
-### ステップ 1: Datadog Agent にアクセス権を付与する {#step-1-grant-datadog-agent-access}
+### ステップ 1: Datadog Agent へのアクセス権の付与{#step-1-grant-datadog-agent-access}
 
-専用の `datadog` ユーザーを作成する:
+専用の `datadog` ユーザーを作成します: 
 
 ```sql
 CREATE USER datadog IDENTIFIED BY '<PASSWORD>';
 ```
 
-システムテーブルに必要なアクセス許可を付与する:
+システムテーブルに必要な権限を付与します。
 
 ```sql
 GRANT SELECT ON system.metrics TO datadog;
@@ -92,32 +92,32 @@ GRANT SELECT ON system.merge_tree_settings TO datadog;
 GRANT REMOTE ON *.* TO datadog;
 ```
 
-DBM クエリ収集には `system.processes` および `system.query_log` の権限が必要です。パーツおよびマージ (ストレージの健全性) 収集には、`system.parts`、`system.detached_parts`、`system.merges`、`system.mutations`、`system.replication_queue`、および `system.merge_tree_settings` の権限が必要です。各インスタンスのクラスター、ホスティングタイプ、およびノードを識別するには、`system.macros`、`system.clusters`、`system.settings`、`system.table_engines`、および `system.one` の権限が必要です。残りの権限により、コア ClickHouse インフラストラクチャーメトリクスの収集が可能になります。
+`system.processes` と `system.query_log` の権限は、DBM のクエリ収集に必要です。`system.parts`、`system.detached_parts`、`system.merges`、`system.mutations`、`system.replication_queue`、`system.merge_tree_settings` の権限は、パーツとマージ (ストレージの健全性) の収集に必要です。`system.macros`、`system.clusters`、`system.settings`、`system.table_engines`、`system.one` の権限は、各インスタンスのクラスター、ホスティングタイプ、ノードを特定するために必要です。残りの権限は、ClickHouse のコアインフラストラクチャメトリクスの収集を可能にします。
 
 <div class="alert alert-info">
-上記の権限は、クエリメトリクス、クエリサンプル、クエリ完了、およびパーツおよびマージの収集に十分です。これらの権限では、アプリケーションデータへのアクセス権は Agent に<strong>付与されません</strong>。
+上記の権限は、クエリメトリクス、クエリサンプル、クエリ完了、およびパーツとマージの収集には十分です。これらの権限は、Agent にアプリケーションデータへのアクセス権を<strong>付与しません</strong>。
 </div>
 
-#### オプション: 説明プラン収集のアクセス権を付与する {#optional-grant-access-for-explain-plan-collection}
+#### オプション: 実行計画の収集に必要なアクセス権{#optional-grant-access-for-explain-plan-collection}
 
-説明プランの収集には、上記のシステムテーブルだけでなく、監視対象のクエリが参照するテーブルに対する `SELECT` アクセス権が必要です。
+実行計画の収集には、上記のシステムテーブルだけでなく、監視対象のクエリが参照するテーブルに対する `SELECT` アクセス権が必要です: 
 
 ```sql
 GRANT SELECT ON <database>.* TO datadog;
 ```
 
-この権限が付与されていない場合、Agent はそれらのテーブルに対するクエリの `EXPLAIN` を実行できません。クエリメトリクス、サンプル、および完了は引き続き機能しますが、影響を受けるクエリの説明プランは収集されず、Datadog でそれらのクエリの収集エラーが表示されます。
+この権限が付与されていない場合、Agent はそれらのテーブルに対するクエリに対して `EXPLAIN` を実行できません。クエリメトリクス、クエリサンプル、クエリの完了は引き続き収集されますが、影響を受けるクエリの実行計画は収集されず、Datadog にはそれらのクエリに関する収集エラーが表示されます。
 
-#### オプション: 非同期挿入監視のアクセス権を付与する {#optional-grant-access-for-async-insert-monitoring}
+#### オプション: 非同期挿入の監視に必要なアクセス権{#optional-grant-access-for-async-insert-monitoring}
 
-非同期挿入監視を有効にする場合 (Agent 7.83 以降)、非同期挿入システムテーブルへのアクセス権を付与します。
+非同期挿入の監視 (Agent 7.83 以降) を有効にする場合は、非同期挿入のシステムテーブルへのアクセス権を付与します: 
 
 ```sql
 GRANT SELECT ON system.asynchronous_inserts TO datadog;
 GRANT SELECT ON system.asynchronous_insert_log TO datadog;
 ```
 
-`system.asynchronous_inserts` は、保留中のバッファスナップショット (`collect_pending_async_inserts`) に必要です。`system.asynchronous_insert_log` は、フラッシュレコード (`collect_async_inserts`) に必要です。両方を有効にするには、インスタンス構成に以下を追加します。
+`system.asynchronous_inserts` は、保留中のバッファスナップショット (`collect_pending_async_inserts`) に必要です。`system.asynchronous_insert_log` は、フラッシュレコード (`collect_async_inserts`) に必要です。両方を有効にするには、インスタンス設定に以下を追加します: 
 
 ```yaml
     collect_pending_async_inserts:
@@ -126,16 +126,16 @@ GRANT SELECT ON system.asynchronous_insert_log TO datadog;
       enabled: true
 ```
 
-### ステップ 2: Agent を構成する {#step-2-configure-the-agent}
+### ステップ 2: Agent の設定{#step-2-configure-the-agent}
 
-セルフホスト型デプロイメントの場合、Datadog Agent は各 ClickHouse ノードに個別に接続する必要があります。ノードごとに個別の `instances` エントリを追加します。1 つの Agent で同じ設定ファイル内に複数のインスタンスを定義することで、複数のノードを監視できます。
+セルフホスト型デプロイメントの場合、Datadog Agent は各 ClickHouse ノードに個別に接続する必要があります。ノードごとに個別の `instances` エントリを追加します。1 つの Agent で、同じ設定ファイルに複数のインスタンスを定義し、複数のノードを監視できます。
 
 <div class="alert alert-info">
-このインテグレーションは、ClickHouse <strong>HTTP インターフェース</strong> (ポート 8123/8443) を使用し、ネイティブ TCP プロトコル (ポート 9000/9440) ではありません。
+このインテグレーションは、ネイティブ TCP プロトコル (ポート 9000/9440) ではなく、ClickHouse の <strong>HTTP インターフェース</strong> (ポート 8123/8443) を使用します。
 </div>
 
 - **HTTP** (デフォルト): ポート `8123`
-- **HTTPS/TLS**: ポート `8443` (`tls_verify: true` を使用)
+- **HTTPS/TLS**: `tls_verify: true` を使用するポート `8443`
 
 ```yaml
 # /etc/datadog-agent/conf.d/clickhouse.d/conf.yaml
@@ -189,9 +189,9 @@ instances:
       collection_interval: 10
 ```
 
-## データベース識別子のカスタマイズ {#customizing-the-database-identifier}
+## データベース識別子のカスタマイズ{#customizing-the-database-identifier}
 
-`database_identifier` オプションは、DBM 内でデータベースインスタンスがどのように表示されるかを制御します。これは、デフォルトの `server:port` 形式ではなく、人間が判読可能な意味のある識別子を使用したい場合に便利です。
+`database_identifier` オプションは、DBM でデータベースインスタンスがどのように表示されるかを制御します。これは、デフォルトの `server:port` 形式ではなく、人間が判読可能な意味のある識別子を使用したい場合に便利です。
 
 ```yaml
 instances:
@@ -207,92 +207,92 @@ instances:
       - env:production
 ```
 
-`env:production`、`server: clickhouse-01`、`port: 8123` を使用すると、次のようになります。
+`env:production`、`server: clickhouse-01`、および `port: 8123` を使用すると、次のようになります。
 
 | テンプレート | 結果 |
 |----------|--------|
 | `$server:$port` (デフォルト) | `clickhouse-01:8123` |
 | `$env-$server:$port` | `production-clickhouse-01:8123` |
 
-## 構成リファレンス{#configuration-reference}
+## 設定リファレンス {#configuration-reference}
 
-### コネクション設定 {#connection-settings}
+### 接続設定 {#connection-settings}
 
-| フィールド | タイプ | 必須 | デフォルト | 説明 |
+| フィールド | 型 | 必須 | デフォルト | 説明 |
 |-------|------|----------|---------|-------------|
-| `server` | 文字列 | Yes | - | ClickHouse サーバーのホスト名または IP アドレス。|
-| `port` | 整数 | No | `8123` | HTTP ポート。HTTPS/TLS には `8443` を使用します。Agent はネイティブ TCP プロトコル (ポート 9000) ではなく、HTTP インターフェースを使用します。|
-| `username` | 文字列 | No | `default` | Agent が認証に使用する ClickHouse ユーザーアカウント。Datadog では、権限を制限した専用の `datadog` ユーザーを推奨しています。|
-| `password` | 文字列 | No | - | 指定したユーザーのパスワード。|
-| `db` | 文字列 | No | `default` | 接続先のデータベース。ほとんどのメトリクスはシステムテーブルから取得されるため、通常は `default` が適切です。|
+| `server` | 文字列 | はい | - | ClickHouse サーバーのホスト名または IP アドレス。|
+| `port` | 整数 | いいえ | `8123` | HTTP ポート。HTTPS/TLS の場合は `8443` を使用します。Agent はネイティブ TCP プロトコル (ポート 9000) ではなく、HTTP インターフェースを使用します。|
+| `username` | 文字列 | いいえ | `default` | Agent が認証に使用する ClickHouse ユーザーアカウント。Datadogでは、権限が制限された専用の `datadog` ユーザーを推奨しています。|
+| `password` | 文字列 | いいえ | - | 指定されたユーザーのパスワード。|
+| `db` | 文字列 | いいえ | `default` | 接続先のデータベース。ほとんどのメトリクスはシステムテーブルから取得されるため、通常は `default` が適切です。|
 
 ### TLS 設定 {#tls-settings}
 
-| フィールド | タイプ | デフォルト | 説明 |
+| フィールド | 型 | デフォルト | 説明 |
 |-------|------|---------|-------------|
-| `tls_verify` | ブール値 | `false` | TLS を有効にします。HTTPS (ポート 8443) を使用する場合は、`true` に設定します。|
-| `verify` | ブール値 | `true` | サーバーの SSL 証明書を検証します。本番環境で `false` を設定することはセキュリティリスクとなります。|
+| `tls_verify` | ブール値 | `false` | TLS を有効にします。HTTPS (ポート 8443) を使用する場合は `true` に設定します。|
+| `verify` | ブール値 | `true` | サーバーの SSL 証明書を検証します。本番環境で `false` に設定することはセキュリティリスクとなります。|
 | `tls_ca_cert` | 文字列 | - | カスタム CA 証明書ファイルへのパス。ClickHouse が内部証明書または自己署名証明書で構成されている場合に使用します。|
 
 ### DBM 設定 {#dbm-settings}
 
-| フィールド | タイプ | デフォルト | 説明 |
+| フィールド | 型 | デフォルト | 説明 |
 |-------|------|---------|-------------|
-| `dbm` | ブール値 | `false` | Database Monitoring を有効にします。クエリメトリクス、サンプル、および補完の収集に必須です。|
+| `dbm` | ブール値 | `false` | Database Monitoring を有効にします。クエリメトリクス、サンプル、クエリ完了データの収集に必要です。|
 
 ### データベース識別子 {#database-identifier}
 
-| フィールド | タイプ | デフォルト | 説明 |
+| フィールド | 型 | デフォルト | 説明 |
 |-------|------|---------|-------------|
-| `database_identifier.template` | 文字列 | `$server:$port` | 一意のデータベース識別子のテンプレート。サポートされている変数: `$server`、`$port`、および任意のカスタムタグキー (例: `$env`、`$region`)。環境間でインスタンスを区別するには、次のカスタムタグを使用します。`$env-$server:$port`。|
+| `database_identifier.template` | 文字列 | `$server:$port` | 一意のデータベース識別子のテンプレート。サポートされている変数: `$server`、`$port`、および任意のカスタムタグキー (例: `$env`、`$region`)。カスタムタグを使用して、環境間でインスタンスを区別します: `$env-$server:$port`。|
 
 ### クエリメトリクス {#query-metrics}
 
-`system.query_log` から集計されたクエリ統計を収集します。
+`system.query_log`から集計されたクエリ統計を収集します。
 
-| フィールド | タイプ | デフォルト | 説明 |
+| フィールド | 型 | デフォルト | 説明 |
 |-------|------|---------|-------------|
 | `query_metrics.enabled` | ブール値 | `true` | クエリメトリクスの収集を有効にします。`dbm: true` が必要です。|
 | `query_metrics.collection_interval` | 数値 | `10` | 収集間隔 (秒)。|
 
 ### クエリサンプル {#query-samples}
 
-`system.processes` から現在実行中のクエリを収集します。
+`system.processes`から現在実行中のクエリを収集します。
 
-| フィールド | タイプ | デフォルト | 説明 |
+| フィールド | 型 | デフォルト | 説明 |
 |-------|------|---------|-------------|
 | `query_samples.enabled` | ブール値 | `true` | クエリサンプルの収集を有効にします。`dbm: true` が必要です。|
 | `query_samples.collection_interval` | 数値 | `1` | 収集間隔 (秒)。|
-| `query_samples.payload_row_limit` | 整数 | `1000` | スナップショットごとのアクティブなクエリの最大数。|
+| `query_samples.payload_row_limit` | 整数 | `1000` | スナップショットあたりのアクティブなクエリの最大数。|
 
 ### クエリ完了 {#query-completions}
 
-`system.query_log` から個々の完了したクエリのレコードを収集します。
+`system.query_log`から個々の完了したクエリのレコードを収集します。
 
-| フィールド | タイプ | デフォルト | 説明 |
+| フィールド | 型 | デフォルト | 説明 |
 |-------|------|---------|-------------|
 | `query_completions.enabled` | ブール値 | `true` | クエリ完了の収集を有効にします。`dbm: true` が必要です。|
 | `query_completions.collection_interval` | 数値 | `10` | 収集間隔 (秒)。|
-| `query_completions.samples_per_hour_per_query` | 数値 | `15` | 一意のクエリシグニチャごとに 1 時間あたりに収集される最大サンプル数。|
+| `query_completions.samples_per_hour_per_query` | 数値 | `15` | 一意のクエリシグネチャごとに 1 時間あたり収集されるサンプルの最大数。|
 
 ### 保留中の非同期挿入 {#pending-async-inserts}
 
-`system.asynchronous_inserts` から保留中の非同期挿入バッファのスナップショットを収集します。Agent 7.83 以上が必要です。
+`system.asynchronous_inserts`から保留中の非同期挿入バッファのスナップショットを収集します。Agent 7.83 以降が必要です。
 
-| フィールド | タイプ | デフォルト | 説明 |
+| フィールド | 型 | デフォルト | 説明 |
 |-------|------|---------|-------------|
 | `collect_pending_async_inserts.enabled` | ブール値 | `false` | 保留中の非同期挿入バッファの収集を有効にします。`dbm: true` が必要です。|
 | `collect_pending_async_inserts.collection_interval` | 数値 | `10` | 収集間隔 (秒)。|
-| `collect_pending_async_inserts.max_samples_per_collection` | 整数 | `1000` | 1 回の実行で収集されるバッファの最大数。|
+| `collect_pending_async_inserts.max_samples_per_collection` | 整数 | `1000` | 実行ごとに収集されるバッファの最大数。|
 
 ### 非同期挿入フラッシュ {#async-insert-flushes}
 
-`system.asynchronous_insert_log` からの個別の非同期挿入フラッシュのレコードを収集します。Agent 7.83 以上が必要です。
+`system.asynchronous_insert_log`から個々の非同期挿入フラッシュのレコードを収集します。Agent 7.83 以降が必要です。
 
-| フィールド | タイプ | デフォルト | 説明 |
+| フィールド | 型 | デフォルト | 説明 |
 |-------|------|---------|-------------|
 | `collect_async_inserts.enabled` | ブール値 | `false` | 非同期挿入フラッシュの収集を有効にします。`dbm: true` が必要です。|
 | `collect_async_inserts.collection_interval` | 数値 | `60` | 収集間隔 (秒)。|
-| `collect_async_inserts.max_samples_per_collection` | 整数 | `1000` | 1 回の実行で収集されるフラッシュレコードの最大数。|
+| `collect_async_inserts.max_samples_per_collection` | 整数 | `1000` | 実行ごとに収集されるフラッシュレコードの最大数。 |
 
 {{< partial name="whats-next/whats-next.html" >}}

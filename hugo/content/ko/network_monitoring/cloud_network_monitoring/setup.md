@@ -11,7 +11,7 @@ further_reading:
   tag: 블로그
   text: 컨테이너 및 서비스 메시 네트워크가 포함된 Datadog CNM
 - link: /network_monitoring/devices
-  tag: 설명서
+  tag: 문서
   text: Network Device Monitoring
 - link: https://www.datadoghq.com/blog/monitor-consul-with-datadog-npm/
   tag: 블로그
@@ -48,7 +48,7 @@ Cloud Network Monitoring을 사용하려면 [Datadog Agent v6.14 이상][1]이 �
 - SUSE 15 이상
 - Amazon AMI 2016.03 이상
 - Amazon Linux 2
-- CentOS/RHEL 7.6 이상
+- CentOS/Red Hat Enterprise Linux (RHEL) 7.6+
 
 **참고:** [CentOS/RHEL 7.6 이상][3]에 대한 4.4.0+ 커널 요구 사항의 예외가 있습니다. [DNS Resolution][4] 기능은 CentOS/RHEL 7.6에서 지원되지 않습니다.
 
@@ -152,7 +152,7 @@ Datadog Agent에서 Cloud Network Monitoring을 활성화하려면 다음 구성
 
 SELinux가 활성화된 시스템에서 시스템 프로브 바이너리가 eBPF 기능을 사용하려면 특별 권한이 필요합니다.
 
-CentOS 기반 시스템용 Datadog Agent RPM 패키지는 시스템 프로브 바이너리에 해당 권한을 부여할 목적으로 [SELinux 정책][3]을 번들로 제공합니다.
+CentOS/RHEL 7에서 Datadog Agent RPM 패키지는 system-probe 바이너리에 해당 권한을 부여하기 위해 [SELinux 정책][3]을 번들로 제공하고 로드합니다. RHEL 8 이상에서는 기본 SELinux 정책이 Agent와 system-probe를 `unconfined_service_t` 도메인에서 실행하므로 번들 정책이 필요하지 않습니다.
 
 SELinux가 활성화된 다른 시스템에서 Cloud Network Monitoring을 사용해야 한다면 다음 작업을 수행합니다.
 
@@ -184,6 +184,22 @@ SELinux가 활성화된 다른 시스템에서 Cloud Network Monitoring을 사�
 **참고**: 이 지침을 따르려면 시스템에 SELinux 유틸리티(`checkmodule`, `semodule`, `semodule_package`, `semanage` 및 `restorecon`)가 설치되어 있어야 하며, 이는 대부분의 표준 배포판(Ubuntu, Debian, RHEL, CentOS, SUSE)에서 사용할 수 있습니다. 설치 방법에 대한 자세한 내용은 배포판을 확인하세요.
 
 배포판에 해당 유틸리티가 없는 경우, 동일한 절차를 따르되 배포판에서 제공하는 유틸리티를 대신 사용합니다.
+
+#### RHEL 7에서 in-place 업그레이드한 후 SELinux 정리 {#selinux-cleanup-after-in-place-upgrades-from-rhel-7}
+
+in-place 업그레이드는 새로 설치하지 않고 운영 체제를 RHEL 7에서 RHEL 8 이상으로 업데이트합니다(예: Leapp 사용). 이 업그레이드 후 RHEL 7의 `system_probe_t` 파일 컨텍스트가 Agent 바이너리에 남아 있을 수 있습니다. 이러한 컨텍스트로 인해 systemd가 Agent와 system-probe를 `unconfined_service_t` 도메인에서 실행하지 못합니다. SELinux가 enforcing 모드이면 SELinux는 Agent와 system-probe에 필요한 작업을 거부합니다.
+
+거부 문제를 해결하려면 `system_probe_t` 파일 컨텍스트와 정책 모듈을 제거하고, 기본 레이블을 복원한 다음 Agent를 다시 시작하십시오:
+
+```shell
+sudo semanage fcontext -d -t system_probe_t /opt/datadog-agent/embedded/bin/system-probe
+sudo semanage fcontext -d -t system_probe_t /opt/datadog-agent/bin/agent/agent
+sudo restorecon -v /opt/datadog-agent/embedded/bin/system-probe /opt/datadog-agent/bin/agent/agent
+sudo semodule -r system_probe_policy
+sudo systemctl restart datadog-agent
+```
+
+다시 시작한 후 systemd는 Agent와 system-probe를 `unconfined_service_t` 도메인에서 실행합니다.
 
 
 [1]: /ko/infrastructure/process/?tab=linuxwindows#installation
@@ -258,7 +274,7 @@ Helm을 사용하여 Kubernetes에서 Cloud Network Monitoring을 활성화하�
 
 환경에 따라 다음 추가 단계가 필요할 수 있습니다.
 
-{{< collapse-content title="Google GKE Autopilot" level="h4" >}}
+{{< collapse-content title="Google GKE Autopilot" level="h3" >}}
 
 클러스터가 Google의 GKE Autopilot을 실행 중인 경우, values 파일에 다음을 추가합니다.
 
@@ -270,7 +286,7 @@ providers:
 
 {{< /collapse-content >}}
 
-{{< collapse-content title="Google Container-Optimized OS(COS)" level="h4" >}}
+{{< collapse-content title="Google Container-Optimized OS(COS)" level="h3" >}}
 
 클러스터가 Google Container-Optimized OS(COS)를 실행 중인 경우, values 파일에 다음을 추가합니다.
 
@@ -283,7 +299,7 @@ providers:
 
 {{< /collapse-content >}}
 
-{{< collapse-content title="Bottlerocket Linux" level="h4" >}}
+{{< collapse-content title="Bottlerocket Linux" level="h3" >}}
 
 클러스터가 Bottlerocket Linux 배포판을 사용하는 경우, values 파일에 다음을 추가합니다.
 
@@ -604,7 +620,7 @@ ECS Fargate에서 Cloud Network Monitoring을 활성화하려면 다음 지침�
 {{% /tab %}}
 {{< /tabs >}}
 
-{{< site-region region="us,us3,us5,eu" >}}
+{{< site-region region="us,us3,us5,eu,uk1" >}}
 ### 향상된 해상도 {#enhanced-resolution}
 
 원할 경우, 클라우드 통합용 리소스 수집을 활성화하면 Cloud Network Monitoring에서 클라우드 관리형 엔터티를 검색할 수 있습니다.
@@ -621,7 +637,7 @@ ECS Fargate에서 Cloud Network Monitoring을 활성화하려면 다음 지침�
 
 ### 실패한 연결 {#failed-connections}
 
-Failed Connections는 [재설정, 거부 및 시간 초과][14]을 포함한 TCP 실패의 수집 및 보고를 허용합니다. 이 기능은 Agent 버전 `7.59+`부터 기본적으로 활성화되어 있으며, [CNM 분석][15] 페이지의 **Customize** 메뉴에서 **Failures** 토글을 켜서 사용할 수 있습니다.
+Failed Connections는 [재설정, 거부 및 시간 초과][14]을 포함한 TCP 실패의 수집 및 보고를 허용합니다. 이 기능은 Agent 버전 `7.59+`부터 기본적으로 활성화되어 있으며, {{< ui >}}Customize{{< /ui >}} 메뉴의 [CNM Analytics][15] 페이지에서 {{< ui >}}Failures{{< /ui >}} 토글을 켜면 사용할 수 있습니다.
 
 **참고**: 인프라의 일부 Agent가 `7.59`보다 이전 버전을 실행 중인 경우 실패 연결 수가 실제보다 적게 보고될 수 있습니다. CNM은 _모든_ 호스트에서 동일한 Agent 버전을 유지할 것을 권장합니다.
 

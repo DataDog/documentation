@@ -28,7 +28,7 @@ Datadog Secret Scanning はコードをスキャンして、露出している�
 Datadog Secret Scanning は [Sensitive Data Scanner (SDS)][3] を基盤としており、
 [SDS のシークレットおよび認証情報カテゴリ][4]に含まれるすべてのルールを備えています。一部の検出については、Secret Scanning が[サードパーティによるアクティブ検証][17]を使用して、検出されたキーが有効かどうかを自動的にチェックします。
 
-## 仕組み{#how-it-works}
+## 仕組み {#how-it-works}
 
 Secret Scanning はリポジトリと直接インテグレーションされ、コード内に漏洩したシークレットを継続的に検出します。Datadog の静的アナライザーに基づいて構築されており、構成された各リポジトリのすべてのブランチにわたって、すべてのコミットをスキャンします。検出結果はリポジトリ、ブランチ、ファイルパスのコンテキストとともに表示されるため、チームはソースレベルで露出したシークレットを特定、優先順位付け、修正できます。
 
@@ -85,6 +85,10 @@ Secret Scanning をセットアップすると、スキャン対象のリポジ�
 - リポジトリの可視性
 - {{< ui >}}Is Git History{{< /ui >}}
 
+### ランタイムコンテキストを使ってシークレットに優先順位を付ける {#prioritize-secrets-with-runtime-context}
+
+Secret Scanningの結果には、各検出結果がマッピングされるサービスと、それらのサービスが持つランタイムリスクが表示されます：{{< ui >}}Service in Production{{< /ui >}}、{{< ui >}}Privileged Access{{< /ui >}}、および{{< ui >}}Publicly Accessible{{< /ui >}}。{{< ui >}}Risks{{< /ui >}} ファセットを使用して、本番環境のサービスのシークレットに絞り込んでください。詳細については、[ランタイムコンテキストを使用した検出結果の優先順位付け][19]を参照してください。
+
 ### 検出結果から Jira チケットを作成する {#create-jira-tickets-from-findings}
 
 任意の発見から直接双方向の Jira チケットを作成し、既存のワークフローで問題を追跡および修正できます。チケットのステータスは、Datadog と Jira の間で同期されたままになります。詳細については、[Jira による双方向チケット同期][16]を参照してください。
@@ -98,10 +102,10 @@ Secret Scanning サイドパネルで {{< ui >}}Declare incident{{< /ui >}} を�
 
 ミュートされた検出結果を復元するには、詳細パネルの [{{< ui >}}Unmute{{< /ui >}}] をクリックします。[{{< ui >}}Code Security Vulnerabilities{{< /ui >}}][15] ページで {{< ui >}}Status{{< /ui >}} フィルターを使用して、ミュートされた検出結果を確認することもできます。
 
-## 次のステップ{#next-steps}
+## 次のステップ {#next-steps}
 
 1. 環境に [Secret Scanning をセットアップ][1]します。
-2. 初期トリアージを自動化するために [自動化パイプライン][10] をセットアップします。
+2. 初期トリアージを自動化するために [Automation Pipelines][10] をセットアップします。
 3. [{{< ui >}}Code Security Vulnerabilities{{< /ui >}}][15] ページで検出結果を確認します。
 
 ## 参考資料 {#further-reading}
@@ -127,3 +131,4 @@ Secret Scanning サイドパネルで {{< ui >}}Declare incident{{< /ui >}} を�
 [16]: /ja/security/ticketing_integrations#bidirectional-ticket-syncing-with-jira
 [17]: /ja/security/code_security/secret_scanning/secret_validation/
 [18]: /ja/security/code_security/static_analysis/setup/#diff-aware-scanning
+[19]: /ja/security/code_security/runtime_context/

@@ -149,6 +149,8 @@ Dataflow パイプラインワーカーのデフォルトの動作は、プロ�
       **Note**: Ensure that the Datadog site selector on the right of this documentation page is set to your Datadog site before copying the URL above.
    1. **Output deadletter Pub/Sub topic** フィールドで、Datadog API によって拒否されたメッセージを受信するために以前に作成した[追加トピック](#create-an-additional-topic-and-subscription-for-outputdeadlettertopic) を選択します。
    1. **Temporary location** フィールドで、ストレージバケット内の一時ファイルのパスを指定します。
+1. {{< ui >}}Optional Parameters{{< /ui >}}で、{{< ui >}}Include full Pub/Sub message in the payload{{< /ui >}}を確認してください。<br />
+   **注記**：Cloud SIEMの検出ルールとGoogle Cloud Audit Logsコンテンツパックは、監査ログのフィールドが`@data`の下にネストされていることを前提としています。このオプションを選択しなくても、ログはDatadogに届きますが、検出ルールでは照合できません。
 1. 先ほど Datadog API キー値用の[シークレットを Secret Manager で作成](#create-a-secret-in-secret-manager)した場合:
    1. {{< ui >}}Optional Parameters{{< /ui >}} をクリックして、追加のフィールドを表示します。
    1. **Google Cloud Secret Manager ID** フィールドにシークレットのリソース名を入力します。<br />

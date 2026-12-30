@@ -68,12 +68,12 @@ Al usar SAML y SCIM juntos, Datadog recomienda encarecidamente deshabilitar el a
 
 Para aprovisionar el rol de Datadog de un usuario (integrado o personalizado) a través de SCIM, agregue una asignación explícita para el atributo `roles`. Okta no asigna este atributo de forma predeterminada.
 
-El soporte de roles SCIM de Datadog sigue la convención de atributos de valores múltiples de SCIM definida en [RFC 7643][8], utilizando el UUID del rol como `value` y el nombre del rol como `display`:
+Datadog representa los roles como un atributo SCIM de valores múltiples, tal como se define en [RFC 7643][8]. Cada rol tiene un UUID (`value`) y un nombre (`display`). Cuando un usuario tiene exactamente un rol, Datadog devuelve `primary: true` para ese rol:
 
 ```json
 {
   "roles": [
-    { "value": "<DATADOG_ROLE_UUID>", "display": "<DATADOG_ROLE_NAME>" }
+    { "value": "<DATADOG_ROLE_UUID>", "display": "<DATADOG_ROLE_NAME>", "primary": true }
   ]
 }
 ```
@@ -88,7 +88,34 @@ El soporte de roles SCIM de Datadog sigue la convención de atributos de valores
 2. En la configuración de {{< ui >}}Provisioning{{< /ui >}} > {{< ui >}}To App{{< /ui >}} de su aplicación Datadog, asigne el atributo `roles` de Okta al atributo `roles` de Datadog.
 3. En la pestaña {{< ui >}}Assignments{{< /ui >}} de la aplicación, asigne a cada usuario el rol correspondiente desde el menú desplegable.
 
-Si una solicitud SCIM envía múltiples roles, Datadog aprovisiona solo los roles que coinciden con un rol en su organización. Si ninguno coincide, el usuario vuelve al rol predeterminado de la organización (Estándar), y los roles que no coinciden se registran en el Audit Trail. Para obtener más detalles, consulte [SCIM][1].
+Con esta asignación, cambiar el rol en Okta reemplaza el rol único de Datadog del usuario en el siguiente profile push. Por ejemplo, cambiar la asignación de Standard a Read Only elimina Standard y asigna Read Only.
+
+Si un usuario tiene varios roles de Datadog, Datadog no marca ninguno de ellos como principal. La asignación de rol único no elimina los roles acumulados automáticamente. Si el usuario debe tener solo un rol, confirme el rol deseado en Okta. Edite los roles del usuario en Datadog para que solo permanezca ese rol. Después de esta limpieza única, Okta puede reemplazar el rol en actualizaciones posteriores. Para los usuarios que necesitan varios roles, utilice [role slots](#assign-multiple-roles-to-a-user).
+
+Si una solicitud SCIM envía múltiples roles, Datadog aprovisiona solo los roles que coinciden con un rol en su organización. Los roles que no coinciden se registran en Audit Trail. A los usuarios sin coincidencias de rol se les asigna el rol establecido en {{< ui >}}Assign Role to auto-created users{{< /ui >}} en la página [SAML login methods][10]. Si esa configuración está vacía, el usuario no obtiene ningún rol. Para obtener más detalles, consulte [SCIM][1].
+
+#### Asignar múltiples roles a un usuario {#assign-multiple-roles-to-a-user}
+
+El filtro `roles.^[primary==true].value` envía un rol por actualización, por lo que no puede asignar varios roles a un usuario o grupo a la vez. Para otorgar a un usuario más de un rol, cree un atributo de role slot por cada rol que un usuario pueda tener al mismo tiempo. Cada role slot envía un rol y Datadog aprovisiona el rol de cada role slot. Esto funciona tanto con la asignación directa de usuarios como con la asignación de grupos.
+
+1. En {{< ui >}}Directory{{< /ui >}} > {{< ui >}}Profile Editor{{< /ui >}}, seleccione el perfil de usuario para la aplicación configurada para SCIM de Datadog, luego haga clic en {{< ui >}}Add Attribute{{< /ui >}}. Cree el primer role slot con la misma configuración que el atributo `roles` en la sección anterior, excepto por estos campos:
+    - {{< ui >}}Display name{{< /ui >}}: **Datadog Role 1**
+    - {{< ui >}}Variable name{{< /ui >}}: **datadogRole1**
+    - {{< ui >}}External name{{< /ui >}}: `roles.^[type=='slot1'].value`
+    - {{< ui >}}Attribute type{{< /ui >}}: **Group** si asigna la aplicación a través de grupos de Okta, o **Personal** si asigna usuarios directamente.
+2. Repita el paso anterior para cada role slot adicional y aumente el número cada vez. Por ejemplo, el segundo role slot utiliza **datadogRole2** y `roles.^[type=='slot2'].value`. Cada role slot necesita un valor `slot<N>` distinto en su nombre externo. Cree tantos role slots como el número máximo de roles que un solo usuario puede tener.
+3. Si creó el atributo `roles` único, déjelo vacío o elimínelo para evitar enviar un rol conflictivo.
+4. En la configuración de {{< ui >}}Provisioning{{< /ui >}} > {{< ui >}}To App{{< /ui >}} de la aplicación de Okta, verifique que cada atributo de role slot esté asignado a Datadog.
+5. En la pestaña {{< ui >}}Assignments{{< /ui >}} de la aplicación, asigne los roles:
+    - **Asignación de grupo**: Edite cada grupo de Okta y seleccione un rol en un role slot. Asigne a cada grupo que otorga roles su propio role slot. Por ejemplo, el grupo `dd-admins` establece el Datadog Admin Role en **Datadog Role 1**, y el grupo `dd-org-managers` establece un rol personalizado en **Datadog Role 2**. Un usuario en ambos grupos obtiene ambos roles.
+    - **Asignación directa**: Edite la asignación del usuario y seleccione un rol en cada role slot.
+6. En Datadog, vaya a [Organization Settings > Users][11] y confirme que el usuario tenga todos los roles esperados. Pruebe con un usuario antes de una implementación amplia.
+
+**Notas**:
+- Si dos grupos establecen el mismo role slot, solo un valor llega a Datadog.
+- Okta agrega cambios de atributo en lugar de reemplazarlos. Si cambia o borra un role slot, el rol anterior puede permanecer en el usuario. Después de mover usuarios entre grupos o darlos de baja, verifique sus roles en Datadog y elimine los roles adicionales.
+- Para agregar un nuevo rol de Datadog, agréguelo a la lista enum de cada role slot.
+- Mantenga cada role slot como un atributo **string**. Si establece el tipo de datos en string array, Datadog rechaza la solicitud con el error `'roles' should be object`.
 
 ## Configurar el aprovisionamiento automático de equipos {#configure-automatic-team-provisioning}
 
@@ -166,3 +193,5 @@ Este procedimiento le permite gestionar la membresía del equipo en Datadog en l
 [7]: https://app.datadoghq.com/teams
 [8]: https://www.rfc-editor.org/rfc/rfc7643.html#section-4.1.2
 [9]: https://app.datadoghq.com/organization-settings/roles
+[10]: https://app.datadoghq.com/organization-settings/login-methods/saml
+[11]: https://app.datadoghq.com/organization-settings/users

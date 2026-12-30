@@ -102,6 +102,7 @@ title: インシデント変数リファレンス
 | `{{dd}}` | The two-digit day of month the incident was created, in the timezone you configure for the channel name template. |
 | `{{severity}}` | The incident's severity. |
 | `{{severity_number}}` | The incident's severity, as a number (for example, `1` for `SEV-1`). |
+| `{{status}}` | The incident's status (for example, `active`, `stable`, or `resolved`). |
 | `{{random_adjective}}` | A random adjective. |
 | `{{random_noun}}` | A random noun. |
 | `{{slug}}` | A slug value. When the slug source is set to `servicenow` の場合は、ServiceNow レコード番号が表示されます。|
@@ -109,7 +110,7 @@ title: インシデント変数リファレンス
 **注**: Slack、Microsoft Teams、Google Chat にはそれぞれチャンネル名の制限があるため、Datadog は生成したチャンネル名を小文字に変換し、使用できない文字を置き換えます。
 
 ## AI 変数 {#ai-variables}
-{{< site-region region="gov,gov2" >}}<div class="alert alert-danger"> AI 変数は {{< region-param key="dd_site_name" >}}ではサポートされていません。</div>{{< /site-region >}}
+{{< site-region region="gov,gov2" >}}<div class="alert alert-danger"> AI 変数は {{< region-param key="dd_site_name" >}}は使用しません。</div>{{< /site-region >}}
 
 通知およびポストモーテムテンプレートで AI 変数を利用できます。組織で AI が有効になっている必要があります。
 

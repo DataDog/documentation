@@ -23,12 +23,12 @@ further_reading:
   tag: 설명서
   text: 평가 컨텍스트
 - link: /feature_flags/concepts/environments
-  tag: 설명서
+  tag: 문서
   text: 환경
 - link: /feature_flags/client/
   tag: 설명서
   text: 클라이언트 측 SDK
-title: 대상 지정 규칙 및 필터
+title: 타겟팅 규칙 및 필터
 ---
 ## 개요 {#overview}
 
@@ -67,7 +67,7 @@ Datadog은 롤아웃 전략에 따라 다양한 타겟팅 규칙 유형을 지�
 타겟팅 규칙을 구성한 후 **Save**를 클릭한 다음 SDK가 타겟팅 규칙을 평가할 수 있도록 해당 환경에서 플래그를 활성화합니다. 또한 [평가 테스터][2]를 사용하여 프로덕션 데이터에 영향을 주지 않고 주어진 타겟팅 키 및 속성에 대해 규칙이 어떻게 평가되는지 시뮬레이션할 수 있습니다.
 
 <div class="alert alert-info">
-플래그가 환경에서 <b>비활성화</b>되거나 <b>재정의</b>된 경우 SDK는 타겟팅 규칙을 평가하지 않습니다. 플래그가 고정된 변형으로 재정의된 경우 SDK는 대신 해당 변형을 반환합니다. 플래그가 비활성화된 경우 SDK는 코드에 지정된 기본 변형을 반환합니다.
+플래그가 환경에서 <b>비활성화</b>되거나 <b>재정의</b>된 경우 SDK는 타겟팅 규칙을 평가하지 않습니다. 플래그가 고정된 변형으로 재정의된 경우 SDK는 해당 변형을 반환합니다. 플래그가 비활성화된 경우 SDK는 애플리케이션에서 제공한 기본값을 반환합니다. 자세한 평가 동작은 <a href="/feature_flags/concepts/evaluation_results/">플래그 평가 결과</a>를 참조하세요.
 </div>
 
 ## 필터 및 평가 컨텍스트 {#filters-and-evaluation-context}

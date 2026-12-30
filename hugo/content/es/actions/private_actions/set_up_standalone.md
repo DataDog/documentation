@@ -3,20 +3,17 @@ description: Instale, conecte, administre y actualice un ejecutor de acciones pr
   independiente que usted despliega y administra por su cuenta con Docker o Helm.
 disable_toc: false
 further_reading:
-- link: actions/private_actions/
+- link: /actions/private_actions/
   tag: Documentación
   text: Descripción general de Private Actions
-- link: actions/private_actions/set_up_agent_based
-  tag: Documentación
-  text: Configure un ejecutor de acciones privado en el Datadog Agent
-- link: actions/connections
+- link: /actions/connections
   tag: Documentación
   text: Conexiones
 title: Configure un ejecutor de acciones privado independiente
 ---
 ## Descripción general {#overview}
 
-El ejecutor de acciones privado independiente es un contenedor dedicado que puede instalar y administrar independientemente del Datadog Agent con Docker o Helm. Es compatible y está en modo de mantenimiento: continúa recibiendo actualizaciones de seguridad y estabilidad, y no hay nuevas funciones planificadas. Para nuevos despliegues, y para usar Políticas de ejecución, ejecute el ejecutor en el Datadog Agent en su lugar. Consulte [Set up a private action runner in the Datadog Agent][1].
+El ejecutor de acciones privado independiente es un contenedor dedicado que puede instalar y administrar independientemente del Datadog Agent con Docker o Helm. Es compatible y está en modo de mantenimiento: continúa recibiendo actualizaciones de seguridad y estabilidad, y no hay nuevas funciones planificadas.
 
 La configuración del ejecutor requiere tres pasos:
 
@@ -75,6 +72,7 @@ Para configurar el ejecutor de acciones privado mediante programación:
 
 1. Proporcione sus claves de API y de aplicación de Datadog a través de las variables de entorno `DD_API_KEY` y `DD_APP_KEY`.
 1. Pase la bandera `--with-api-key` al contenedor del ejecutor de acciones privado.
+1. Reemplace `<DATADOG_SITE>` en los siguientes ejemplos con su sitio de Datadog: {{< region-param key=dd_site code="true" >}}.
 
 {{< tabs >}}
 {{% tab "Docker" %}}
@@ -84,7 +82,7 @@ export DD_API_KEY="<YOUR_API_KEY>"
 export DD_APP_KEY="<YOUR_APP_KEY>"
 
 docker run -d \
-  -e DD_BASE_URL=https://{{< region-param key=dd_site >}} \
+  -e DD_BASE_URL=https://<DATADOG_SITE> \
   -e DD_PRIVATE_RUNNER_CONFIG_DIR=/etc/dd-action-runner/config \
   -e DD_API_KEY="$DD_API_KEY" \
   -e DD_APP_KEY="$DD_APP_KEY" \
@@ -105,7 +103,7 @@ services:
     environment:
       DD_API_KEY: ${DD_API_KEY}
       DD_APP_KEY: ${DD_APP_KEY}
-      DD_BASE_URL: https://{{< region-param key=dd_site >}}
+      DD_BASE_URL: https://<DATADOG_SITE>
       DD_PRIVATE_RUNNER_CONFIG_DIR: /etc/dd-action-runner/config
       RUNNER_NAME: my-compose-runner
     volumes:
@@ -130,7 +128,7 @@ export DD_API_KEY="<YOUR_API_KEY>"
 export DD_APP_KEY="<YOUR_APP_KEY>"
 
 docker run \
-  -e DD_BASE_URL=https://{{< region-param key=dd_site >}} \
+  -e DD_BASE_URL=https://<DATADOG_SITE> \
   -e DD_PRIVATE_RUNNER_CONFIG_DIR=/etc/dd-action-runner/config \
   -e DD_API_KEY="$DD_API_KEY" \
   -e DD_APP_KEY="$DD_APP_KEY" \
@@ -153,7 +151,7 @@ Cuando el ejecutor muestre **Ready to use**, cree una conexión para él o visua
 
 ## Certificados de CA personalizados {#custom-ca-certificates}
 
-Si su organización utiliza una autoridad de certificación (CA) personalizada para emitir certificados para servicios internos, como puntos finales HTTP o Jenkins, puede configurar un ejecutor de acciones privado independiente para que confíe en esa CA.
+Si su organización utiliza una autoridad de certificación (CA) personalizada para emitir certificados para servicios internos, como puntos finales HTTP o Jenkins, puede configurar un ejecutor de acciones privado independiente para que confíe en esa CA. En los siguientes ejemplos, reemplace `<DATADOG_SITE>` con su sitio de Datadog: {{< region-param key=dd_site code="true" >}}.
 
 {{< tabs >}}
 {{% tab "Docker" %}}
@@ -162,7 +160,7 @@ Agregue la variable de entorno `SSL_CERT_DIR` y monte su certificado en el coman
 
 {{< highlight bash "hl_lines=7 9" >}}
 docker run -d \
-  -e DD_BASE_URL=https://{{< region-param key=dd_site >}} \
+  -e DD_BASE_URL=https://<DATADOG_SITE> \
   -e DD_PRIVATE_RUNNER_CONFIG_DIR=/etc/dd-action-runner/config \
   -e DD_API_KEY="$DD_API_KEY" \
   -e DD_APP_KEY="$DD_APP_KEY" \
@@ -216,7 +214,7 @@ services:
 
 ## Conecte el ejecutor {#connect-the-runner}
 
-Un ejecutor de acciones privado independiente siempre está asignado a un propietario y utiliza el modelo de autorización de Connections. Una conexión almacena las credenciales de un servicio y las vincula con el ejecutor de acciones privado. Para crear una conexión y vincularla con su ejecutor de acciones privado, consulte [Connections][2]. Para saber cómo funcionan los permisos en el propio ejecutor de acciones privado, consulte [Manage access to owned runners][4].
+Un ejecutor de acciones privado independiente siempre está asignado a un propietario y utiliza el modelo de autorización de Connections. Una conexión hace referencia a las credenciales de un servicio y las vincula con el runner. Para crear una conexión y vincularla con su ejecutor de acciones privado, consulte [Connections][2]. Para saber cómo funcionan los permisos en el propio ejecutor de acciones privado, consulte [Manage access to owned runners][4].
 
 ## Administrar el ejecutor de acciones privado{#manage-the-runner}
 
