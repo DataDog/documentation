@@ -450,6 +450,8 @@ For more information about processing job logs collected from the GitLab integra
 
 <div class="alert alert-info">Queued and waiting statuses for GitLab are in Preview. Contact your Datadog representative to sign up.</div>
 
+Queued and waiting statuses require both `Job events` and `Pipeline events` to be sent to Datadog. See the [Configure the Datadog integration](#configure-the-datadog-integration) section.
+
 Pipelines and jobs appear in Datadog before they start running. Datadog maps GitLab statuses as follows:
 
 | Datadog status | GitLab pipeline status | GitLab job status | Meaning |
@@ -459,11 +461,13 @@ Pipelines and jobs appear in Datadog before they start running. Datadog maps Git
 
 Jobs in `created`, `waiting_for_resource`, `preparing`, or `scheduled` states do not appear as queued or waiting until they enter `pending` or a blocking `manual` state. Optional manual jobs (`allow_failure: true`) do not appear as waiting.
 
-While a job is queued or waiting, its queue time (`@ci.queue_time`) or wait time (`@ci.wait_time`) increases until the job moves to the next phase.
+While a job is queued, its queue time (`@ci.queue_time`) increases until a runner picks up the job. On GitLab 19.0 and later, queue time starts when the job enters `pending` (for a manual job, when someone triggers it); on earlier GitLab versions, it starts when the job is created. While a job is waiting, its wait time (`@ci.wait_time`) increases until someone triggers the job.
 
-An in-progress pipeline displays the status of its most advanced active job: {{< ui >}}Running{{< /ui >}} if any job is running, otherwise {{< ui >}}Queued{{< /ui >}} if any job is queued, otherwise {{< ui >}}Waiting{{< /ui >}}.
+An in-progress pipeline shows the status of its most advanced active job:
 
-Queued and waiting statuses require both job events and pipeline events to be sent to Datadog.
+- {{< ui >}}Running{{< /ui >}}: At least one job is running.
+- {{< ui >}}Queued{{< /ui >}}: No job is running, and at least one job is queued.
+- {{< ui >}}Waiting{{< /ui >}}: No job is running or queued, and at least one job is waiting.
 
 ## View partial and downstream pipelines
 

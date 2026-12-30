@@ -138,9 +138,13 @@ Workflow runs and jobs appear in Datadog before they start running. Datadog maps
 | {{< ui >}}Queued{{< /ui >}} | `requested` action with any status other than `waiting` (such as `queued`, `requested`, or `pending`) | `queued` action | Ready to run, waiting for a runner. |
 | {{< ui >}}Waiting{{< /ui >}} | `requested` action with status `waiting` | `waiting` action | Waiting for a deployment protection rule, such as a required reviewer's approval or a wait timer. |
 
-While a job is queued or waiting, its queue time (`@ci.queue_time`) or wait time (`@ci.wait_time`) increases until the job moves to the next phase. A queued job's queue time starts when the job is created, or when it is approved if it waited for manual approval.
+While a job is queued, its queue time (`@ci.queue_time`) increases until a runner picks up the job. Queue time starts when the job is created. If the job first waited for an approval, queue time starts when the job is approved. While a job is waiting, its wait time (`@ci.wait_time`) increases until the job's deployment protection rules pass.
 
-An in-progress workflow run displays the status of its most advanced active job: {{< ui >}}Running{{< /ui >}} if any job is running, otherwise {{< ui >}}Queued{{< /ui >}} if any job is queued, otherwise {{< ui >}}Waiting{{< /ui >}}.
+An in-progress workflow run shows the status of its most advanced active job:
+
+- {{< ui >}}Running{{< /ui >}}: At least one job is running.
+- {{< ui >}}Queued{{< /ui >}}: No job is running, and at least one job is queued.
+- {{< ui >}}Waiting{{< /ui >}}: No job is running or queued, and at least one job is waiting.
 
 ## Visualize pipeline data in Datadog
 

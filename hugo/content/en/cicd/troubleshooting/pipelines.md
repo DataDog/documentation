@@ -52,7 +52,7 @@ A pipeline execution can maintain an in-progress status (`Running`, `Queued`, or
 
 ## Limitations on running jobs
 
-For CI providers that do not support [queued and waiting statuses][15], jobs that have not started executing yet do not appear in CI Visibility until a runner picks them up. For [GitHub Actions][18] and [GitLab][19] (in Preview), queued jobs and blocking approval-gated or manual jobs appear with `Queued` or `Waiting` status before execution starts. Optional GitLab manual jobs (`allow_failure: true`) and jobs waiting for a resource group or preparing an environment do not appear until they enter a tracked state.
+For CI providers that do not support [queued and waiting statuses][15], jobs that have not started executing yet do not appear in CI Visibility until a runner picks them up. For [GitHub Actions][18] and [GitLab][19] (in Preview), queued jobs and blocking approval-gated or manual jobs appear with `Queued` or `Waiting` status before execution starts. In GitLab, optional manual jobs (`allow_failure: true`) and jobs in the `created`, `waiting_for_resource`, `preparing`, or `scheduled` states do not appear until they enter a tracked state.
 
 ## Limitations on finished jobs from pipelines
 
