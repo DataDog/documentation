@@ -9896,6 +9896,71 @@ menu:
           - ListLLMObsCustomEvalConfigs
         unstable: []
         order: 72
+    - name: Update a custom pricing rule
+      url: /api/latest/agent-observability/update-a-custom-pricing-rule/
+      identifier: agent-observability-update-a-custom-pricing-rule
+      parent: agent-observability
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateLLMObsCustomPricingRule
+        unstable:
+          - v2
+        order: 77
+    - name: Delete a custom pricing rule
+      url: /api/latest/agent-observability/delete-a-custom-pricing-rule/
+      identifier: agent-observability-delete-a-custom-pricing-rule
+      parent: agent-observability
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteLLMObsCustomPricingRule
+        unstable:
+          - v2
+        order: 78
+    - name: Create a custom pricing rule
+      url: /api/latest/agent-observability/create-a-custom-pricing-rule/
+      identifier: agent-observability-create-a-custom-pricing-rule
+      parent: agent-observability
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateLLMObsCustomPricingRule
+        unstable:
+          - v2
+        order: 76
+    - name: List custom pricing rules
+      url: /api/latest/agent-observability/list-custom-pricing-rules/
+      identifier: agent-observability-list-custom-pricing-rules
+      parent: agent-observability
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListLLMObsCustomPricingRules
+        unstable:
+          - v2
+        order: 75
+    - name: Search the custom pricing catalog
+      url: /api/latest/agent-observability/search-the-custom-pricing-catalog/
+      identifier: agent-observability-search-the-custom-pricing-catalog
+      parent: agent-observability
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListLLMObsCustomPricingCatalog
+        unstable:
+          - v2
+        order: 79
     - name: Update annotation queue label schema
       url: /api/latest/agent-observability/update-annotation-queue-label-schema/
       identifier: agent-observability-update-annotation-queue-label-schema

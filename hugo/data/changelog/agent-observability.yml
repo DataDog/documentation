@@ -305,3 +305,13 @@ entries:
       - ListLLMObsSpans
       - SearchLLMObsSpans
     title: Add score direction to Agent Observability experiment metrics
+  - change_type: added
+    date: '2026-12-18'
+    link: https://github.com/DataDog/documentation/pull/43172
+    operations:
+      - CreateLLMObsCustomPricingRule
+      - DeleteLLMObsCustomPricingRule
+      - ListLLMObsCustomPricingCatalog
+      - ListLLMObsCustomPricingRules
+      - UpdateLLMObsCustomPricingRule
+    title: Add Agent Observability custom pricing rules API
