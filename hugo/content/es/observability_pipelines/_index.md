@@ -4,10 +4,10 @@ description: Descubra cómo Observability Pipelines le permite recopilar, proces
   como Datadog, Amazon S3, Splunk y Microsoft Sentinel.
 disable_toc: false
 further_reading:
-- link: /observability_pipelines/configuration/explore_templates/
+- link: /observability_pipelines/configuration/set_up_pipelines/
   tag: documentación
   text: Configure Pipelines
-- link: /observability_pipelines/configuration/set_up_pipelines/
+- link: /observability_pipelines/configuration/explore_templates/
   tag: documentación
   text: Explore casos de uso y plantillas
 - link: /observability_pipelines/configuration/install_the_worker/
@@ -63,32 +63,44 @@ further_reading:
   tag: blog
   text: Cómo optimizar datos de registro de alto volumen sin comprometer la visibilidad
 - link: https://www.datadoghq.com/blog/archive-search/
-  tag: blog
+  tag: Blog
   text: Busque en sus registros históricos de manera más eficiente con Datadog Archive
     Search
 - link: https://www.datadoghq.com/blog/introducing-datadog-cloudprem/
   tag: blog
   text: Almacene y busque registros a escala de petabytes en su propia infraestructura
-    con Datadog BYOC Logs
+    con Datadog BYOC for Logs
 - link: https://www.datadoghq.com/blog/manage-high-volume-logs-with-observability-pipeline-packs/
   tag: blog
   text: Controle los costos de registros en cualquier SIEM o lago de datos utilizando
     Packs con Observability Pipelines
 - link: https://www.datadoghq.com/blog/observability-pipelines-otel-cost-control/
-  tag: blog
+  tag: Blog
   text: Utilice OpenTelemetry con Observability Pipelines para la recopilación de
     registros y el control de costos neutrales respecto al proveedor
 - link: https://www.datadoghq.com/blog/observability-pipelines-mssp
-  tag: blog
+  tag: Blog
   text: Simplifique la recopilación y agregación de registros para MSSP con Datadog
     Observability Pipelines
 - link: https://www.datadoghq.com/blog/manage-metrics-cost-control-with-observability-pipelines
-  tag: blog
+  tag: Blog
   text: Administre el volumen de métricas y las etiquetas en su entorno con Observability
     Pipelines
+- link: https://www.datadoghq.com/blog/tines-observability-pipelines-security-automation/
+  tag: Blog
+  text: Responda a las amenazas de seguridad más rápido con Tines y Observability
+    Pipelines
+- link: https://www.datadoghq.com/blog/observability-pipelines-microsoft-sentinel-packs/
+  tag: Blog
+  text: Transforme y dirija los registros de seguridad a las tablas de Microsoft Sentinel
+    usando Observability Pipelines
 title: Observability Pipelines
 ---
 ## Descripción general {#overview}
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-warning">Observability Pipelines está disponible para el onboarding anticipado en el <a href="/getting_started/site">sitio de Datadog</a> que seleccionó ({{< region-param key="dd_site_name" >}}). El Observability Pipelines Worker aún no cumple con FIPS. Comuníquese con <a href="/help/">Datadog Support</a> o con el equipo encargado de su cuenta para solicitar el onboarding anticipado.</div>
+{{< /site-region >}}
 
 {{< img src="observability_pipelines/op_marketecture_06042025.png" alt="Un gráfico que muestra datos siendo agregados desde una variedad de fuentes, procesados y enriquecidos por el Observability Pipelines Worker en su propio entorno, y luego siendo dirigidos a los destinos de seguridad, análisis y almacenamiento de su elección" style="width:100%;" >}}
 
@@ -116,10 +128,10 @@ La interfaz de usuario de Observability Pipelines proporciona un plano de contro
 
 ## Comience {#get-started}
 
-1. Navegue a [Observability Pipelines][1].
+1. Vaya a [Observability Pipelines][1].
 1. Seleccione una [plantilla](#common-use-cases-and-templates) según su caso de uso.
 1. Configure su canalización:
-    1. Elija una [fuente][2] de registros.
+    1. Elija sus [fuentes][2] de registros.
     1. Configure [procesadores][3].
     1. Agregue uno o más [destinos][4].
 1. [Instale el Worker][5] en su entorno
@@ -144,7 +156,7 @@ Observability Pipelines incluye plantillas predefinidas para flujos de trabajo c
 | Envío dual de registros | Envíe el mismo flujo de registros a múltiples destinos (por ejemplo, Datadog y un SIEM). |
 | Generar métricas basadas en registros | Convierta registros de alto volumen en métricas de conteo o distribución para reducir las necesidades de almacenamiento. |
 | Enriquecimiento de registros | Agregue metadatos de tablas de referencia o asignaciones estáticas para realizar consultas más efectivas. |
-| Control de volumen de registros | Reduzca el volumen de log indexado filtrando los registros de bajo valor antes de que se almacenen. |
+| Control de volumen de registros | Reduzca el volumen de registro indexado filtrando los registros de bajo valor antes de que se almacenen. |
 | Redacción de datos confidenciales | Detecte y elimine información de identificación personal (PII) y secretos mediante reglas integradas o personalizadas. |
 | Dividir registros | Dirija los registros por tipo (por ejemplo, seguridad frente a aplicación) a diferentes herramientas. |
 

@@ -3,11 +3,14 @@ description: 중첩된 팀을 포함한 조직의 GitHub 팀 구조를 기반으
   GitHub를 Teams 데이터의 소스로 사용할 수 있도록 허용합니다.
 further_reading:
 - link: /integrations/github/
-  tag: 문서
+  tag: 설명서
   text: GitHub 통합
 - link: https://www.datadoghq.com/blog/datadog-teams-github-integration
   tag: 블로그
   text: Datadog Teams의 GitHub 통합으로 서비스 소유권을 최신 상태로 유지
+- link: /account_management/teams/servicenow/
+  tag: 설명서
+  text: ServiceNow를 통한 Datadog Teams 프로비저닝
 title: GitHub를 통한 Datadog Teams 프로비저닝
 ---
 ## 개요 {#overview}

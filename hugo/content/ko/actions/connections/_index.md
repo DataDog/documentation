@@ -4,12 +4,12 @@ aliases:
 - /ko/workflows/setup
 - /ko/service_management/workflows/connections
 - /ko/service_management/app_builder/connections
-description: 작업용 연결
+description: 작업을 위한 연결
 disable_toc: false
 further_reading:
 - link: /getting_started/workflow_automation/
   tag: 설명서
-  text: Workflow Automation 시작
+  text: Workflow Automation 시작하기
 - link: /actions/app_builder/
   tag: 설명서
   text: App Builder 문서
@@ -43,13 +43,21 @@ title: 연결
 - Slack
 - Statuspage
 
-[Datadog 통합][6] 지침에 따라 통합 타일을 설정합니다.
+[Datadog Integrations][6] 지침에 따라 통합 타일을 설정합니다.
+
+GitHub 통합의 경우 통합 타일의 자격 증명을 사용하거나 자체 GitHub App의 설치 인스턴스로 인증할 수 있습니다. 자체 앱을 사용하려면 [GitHub App 연결][16]을 설정하세요.
 
 설정해야 하는 통합 주소가 위에 명시되어 있지 않으면 연결 자격 증명을 설정하세요.
 
 ## 연결 자격 증명 {#connection-credentials}
 
-연결은 설치된 통합을 확장하여 워크플로 단계의 인증을 제어할 수 있도록 합니다. 연결 자격 증명을 사용하여 [일반 작업][8] 또는 통합 타일에서 인증을 제공하지 않는 모든 작업을 인증하세요. 통합 타일로 인증을 수행하는 통합 목록은 [통합 타일 자격 증명](#integration-tile-credentials) 섹션을 참조하세요. 연결 자격 증명은 Workflow Automation 및 App Builder 제품 내에서만 사용할 수 있습니다.
+연결은 설치된 통합을 확장하여 워크플로 단계의 인증을 제어할 수 있도록 합니다. 연결 자격 증명을 사용하여 인증합니다.
+
+- [일반 작업][8]
+- 자체 [GitHub App](#github-app-connection)으로 작업
+- 통합 타일에서 인증을 제공하지 않는 모든 작업
+
+통합 타일로 인증을 수행하는 통합 목록은 [통합 타일 자격 증명](#integration-tile-credentials) 섹션을 참조하세요. 연결 자격 증명은 Workflow Automation 및 App Builder 제품 내에서만 사용할 수 있습니다.
 
 연결은 다음 사용 예시를 지원합니다.
 - 필요한 통합은 기본 제공되는 연결로 사용할 수 없습니다.
@@ -80,7 +88,7 @@ title: 연결
 1. [Workflow Automation 페이지][2] 또는 [App Builder 페이지][14]에서 {{< ui >}}Connections{{< /ui >}} 탭을 클릭합니다. 연결 목록이 열립니다.
 1. 오른쪽 상단에 있는 {{< ui >}}New Connection{{< /ui >}} 버튼을 클릭합니다. {{< ui >}}New Connection{{< /ui >}} 대화 상자가 나타납니다.
 1. 아이콘을 클릭하여 통합 스키마를 선택합니다.
-1. 적절한 필드를 입력합니다. <div class="alert alert-info">나중에 연결 그룹에 연결을 추가하려면 하나 이상의 [식별자 태그](#connection-identifier-tags)를 추가합니다.</div>
+1. 적절한 필드를 입력합니다. <div class="alert alert-info">나중에 연결 그룹에 연결을 추가하려면 하나 이상의 <a href="#connection-identifier-tags">Identifier Tags</a>를 추가합니다.</div>
 1. {{< ui >}}Create{{< /ui >}}를 클릭합니다.
 
 또는 워크플로나 앱 페이지에서 다음과 같이 연결을 추가합니다.
@@ -128,7 +136,7 @@ title: 연결
 1. [연결 목록][3]으로 이동합니다.
 1. 삭제하려는 연결 위에 마우스를 올려놓습니다. 그러면 {{< ui >}}Edit{{< /ui >}}, {{< ui >}}Permissions{{< /ui >}}, {{< ui >}}Delete{{< /ui >}} 아이콘이 오른쪽에 나타납니다.
 1. 휴지통({{< ui >}}Delete{{< /ui >}}) 아이콘을 클릭합니다. 'Are you sure?'라는 텍스트가 표시됩니다.
-1. {{< ui >}}Delete{{< /ui >}}를 선택합니다.
+1. {{< ui >}}Delete{{< /ui >}}를 선택하세요.
 
 ### 연결 사용 제한 {#restrict-connection-use}
 
@@ -137,6 +145,10 @@ title: 연결
 ## HTTP 연결 {#http-connection}
 
 임의의 서비스에 연결하려면 HTTP 연결 유형을 사용하세요. 인증 옵션 및 설정 지침은 [HTTP 작업][10]을 참조하세요.
+
+## GitHub App 연결 {#github-app-connection}
+
+자체 GitHub App의 설치 인스턴스로 작업을 인증하려면 GitHub 연결에 GitHub App 자격 증명 유형을 사용하세요. 설정 지침은 [GitHub App][16]을 참조하세요.
 
 ## 연결 식별자 태그 {#connection-identifier-tags}
 
@@ -166,9 +178,8 @@ title: 연결
 
 연결 그룹을 생성하려면 다음 단계를 따르세요.
 
-1. [연결 목록][3]으로 이동합니다.
-1. 왼쪽에서 {{< ui >}}Groups{{< /ui >}}를 클릭합니다.
-1. {{< ui >}}+ New Group{{< /ui >}}을 클릭한 다음 통합을 선택합니다.
+1. [연결 그룹 목록][17]으로 이동합니다.
+1. {{< ui >}}\+ New Group{{< /ui >}}을 클릭한 다음 통합을 선택합니다.
 1. 그룹 이름을 입력한 다음 그룹에 포함하려는 연결이 모두 공통으로 가진 {{< ui >}}Identifier Tags{{< /ui >}}를 최대 3개 입력합니다.
 1. {{< ui >}}Confirm Group{{< /ui >}} 아래에서 확인란을 사용하여 그룹의 특정 구성원을 선택합니다.
 1. {{< ui >}}Next, Confirm Access{{< /ui >}}를 클릭한 다음 그룹에 대해 원하는 액세스 수준을 선택합니다.
@@ -198,6 +209,7 @@ title: 연결
 
 연결 그룹을 삭제하려면 다음 단계를 따르세요.
 
+1. [연결 그룹 목록][17]으로 이동합니다.
 1. 삭제하려는 그룹 위에 마우스를 올리고 {{< ui >}}delete (trash can){{< /ui >}} 아이콘을 클릭합니다.
 1. {{< ui >}}Delete{{< /ui >}}를 클릭합니다.
 
@@ -210,7 +222,7 @@ title: 연결
 <br>질문이나 피드백이 있으신가요? [Datadog 커뮤니티 Slack][11]의 **#workflows** 또는 **#app-builder** 채널에 참여하세요.
 
 [2]: https://app.datadoghq.com/workflow
-[3]: https://app.datadoghq.com/workflow/connections
+[3]: https://app.datadoghq.com/actions/connections
 [6]: /ko/integrations/
 [8]: /ko/actions/workflows/actions/
 [9]: https://app.datadoghq.com/workflow
@@ -220,3 +232,5 @@ title: 연결
 [13]: /ko/getting_started/tagging/
 [14]: https://app.datadoghq.com/app-builder/
 [15]: /ko/actions/app_builder/access_and_auth/#restrict-access-to-a-specific-connection
+[16]: /ko/actions/connections/github_app/
+[17]: https://app.datadoghq.com/actions/connections?sort=-updated_at&tab=groups

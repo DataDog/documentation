@@ -3,13 +3,13 @@ description: 개별 사용자 자격 증명에 의존하지 않고 서비스 계
   관리하세요.
 further_reading:
 - link: /account_management/org_settings/service_accounts/
-  tag: 설명서
+  tag: 문서
   text: 서비스 계정
 - link: /account_management/personal-access-tokens/
-  tag: 설명서
+  tag: 문서
   text: 개인 액세스 토큰
 - link: /account_management/workload_identity_federation/
-  tag: 설명서
+  tag: 문서
   text: 워크로드 ID 페더레이션
 - link: https://www.datadoghq.com/blog/datadog-api-authentication/
   tag: 블로그
@@ -50,12 +50,14 @@ SAT를 사용하면 다음과 같은 작업을 수행할 수 있습니다.
 ## 서비스 액세스 토큰 생성 {#create-a-service-access-token}
 
 1. [**Organization Settings** > **Service Accounts**][3]로 이동하고 서비스 계정을 클릭합니다.
-2. 세부 정보 패널의 **Access Tokens** 아래에서 {{< ui >}}+ New Token{{< /ui >}}을 클릭합니다.
+2. 세부 정보 패널의 **Access Tokens** 아래에서 {{< ui >}}\+ New Token{{< /ui >}}을 클릭하십시오.
 3. 토큰의 {{< ui >}}Name{{< /ui >}}을 입력합니다.
 4. {{< ui >}}Expiration Date{{< /ui >}}로 **1 day**, **1 month**, **1 year**, **Never**,
    **Custom** 중 하나를 선택합니다. 만료되지 않는 토큰의 경우 **Never**를 선택합니다.
 5. {{< ui >}}Select Scopes{{< /ui >}}를 클릭하여 토큰이 액세스할 수 있는 범위를 정의합니다. 워크플로에 필요한
    권한만 부여한 다음 {{< ui >}}Save{{< /ui >}}를 클릭합니다.
+
+**참고:** 각 서비스 계정은 최대 500개의 SAT를 가질 수 있습니다.
 
 <div class="alert alert-warning">Datadog은 토큰 생성 시 토큰 시크릿을 한 번만 표시합니다.
 복사하여 안전하게 보관하세요. 나중에 다시 검색할 수 없습니다.</div>
@@ -78,7 +80,7 @@ SAT는 두 가지 인증 방법을 지원합니다.
 않습니다.
 
 ```bash
-curl -X GET "https://api.datadoghq.com/api/v2/users" \
+curl -X GET "{{< region-param key="dd_api" >}}/api/v2/users" \
   -H "Authorization: Bearer <YOUR_SAT>"
 ```
 
@@ -87,7 +89,7 @@ curl -X GET "https://api.datadoghq.com/api/v2/users" \
 `dd-application-key` 헤더에 SAT를 전달합니다.
 
 ```bash
-curl -X GET "https://api.datadoghq.com/api/v2/users" \
+curl -X GET "{{< region-param key="dd_api" >}}/api/v2/users" \
   -H "dd-application-key: <YOUR_SAT>"
 ```
 

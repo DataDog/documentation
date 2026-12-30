@@ -8,36 +8,36 @@ description: Ejecute un LLM-as-a-judge personalizado en toda una sesión de usua
 further_reading:
 - link: /llm_observability/investigate/evaluations/llm_as_a_judge_evaluations
   tag: Documentación
-  text: Evaluaciones personalizadas de LLM-as-a-judge
+  text: Evaluadores personalizados de LLM-as-a-Judge
 - link: /llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/trace_level_evaluations
   tag: Documentación
-  text: Evaluaciones a nivel de traza
+  text: Evaluadores a nivel de traza
 - link: /llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/prompt_templating
   tag: Documentación
   text: Creación de plantillas de prompt
 - link: /llm_observability/instrument/sdk/#tracking-user-sessions
   tag: Documentación
   text: Seguimiento de sesiones de usuario
-title: Evaluaciones a nivel de sesión
+title: Evaluadores a nivel de sesión
 ---
-Una evaluación a nivel de sesión se ejecuta una vez por [sesión de usuario][9], con cada traza (y cada tramo en esas trazas) disponible para el juez LLM en un solo prompt. Las sesiones agrupan interacciones relacionadas bajo un `session_id` compartido (por ejemplo, una conversación de chat) y pueden incluir múltiples trazas durante una interacción extendida.
+Un evaluador a nivel de sesión se ejecuta una vez por [sesión de usuario][9], con cada traza —y cada tramo de esas trazas— disponible para el juez LLM en un solo prompt. Las sesiones agrupan interacciones relacionadas bajo un `session_id` compartido (por ejemplo, una conversación de chat) y pueden incluir múltiples trazas durante una interacción extendida.
 
 El contexto de sesión responde preguntas sobre el rendimiento del agente y el comportamiento del usuario a lo largo de toda una interacción; preguntas que los jueces a nivel de traza y a nivel de tramo no pueden responder a partir de una sola solicitud o tramo.
 
-<div class="alert alert-info">Las evaluaciones a nivel de sesión requieren que los tramos estén etiquetados con un <code>session_id</code>. Consulte <a href="/llm_observability/instrument/sdk/#tracking-user-sessions">Seguimiento de sesiones de usuario</a> para instrumentar su aplicación.</div>
+<div class="alert alert-info">Los evaluadores a nivel de sesión requieren que los tramos estén etiquetados con un <code>session_id</code>. Consulte <a href="/llm_observability/instrument/sdk/#tracking-user-sessions">Seguimiento de sesiones de usuario</a> para instrumentar su aplicación.</div>
 
-## Configure una evaluación a nivel de sesión {#configure-a-session-level-evaluation}
+## Configure un evaluador a nivel de sesión {#configure-a-session-level-evaluator}
 
-El siguiente tutorial destaca las partes de la configuración que son específicas para el contexto de sesión. El resto de la configuración (cuenta, modelo, tipo de salida, criterios de evaluación) es igual que para las evaluaciones con contexto de tramo o de traza.
+El siguiente tutorial destaca las partes de la configuración que son específicas para el contexto de sesión. El resto de la configuración (cuenta, modelo, tipo de salida, criterios de evaluación) es igual que para los evaluadores a nivel de tramo o de traza.
 
-1. Navegue a la página de [Evaluaciones][1] de Agent Observability y seleccione {{< ui >}}Create Evaluation{{< /ui >}}, luego en `Evaluate On` seleccione {{< ui >}}Session{{< /ui >}}. (También puede comenzar desde una [evaluación de plantilla][2].)
-1. Complete {{< ui >}}evaluation name{{< /ui >}}, {{< ui >}}account{{< /ui >}} y {{< ui >}}model{{< /ui >}} como lo haría para cualquier evaluación de LLM-as-a-judge personalizada.
+1. Navegue a la [página Evaluators][1] de Agent Observability y seleccione {{< ui >}}Create Evaluator{{< /ui >}}; luego, en `Evaluate On`, seleccione {{< ui >}}Session{{< /ui >}}. (También puede comenzar desde una [plantilla de evaluador][2].)
+1. Complete {{< ui >}}evaluator name{{< /ui >}}, {{< ui >}}account{{< /ui >}} y {{< ui >}}model{{< /ui >}} como lo haría para cualquier evaluador de LLM-as-a-judge personalizado.
 
    {{< img src="llm_observability/evaluations/session_level_evaluation_scope.png" alt="El selector de contexto Evaluate On con Session seleccionado." style="width:100%;" >}}
 
    <div class="alert alert-info">Una sesión se considera completa después de 30 minutos de inactividad (sin nuevos tramos para esa sesión, medidos desde el tramo más reciente), momento en el cual se ejecuta la evaluación. Los tramos que llegan más de 30 minutos después del tramo anterior no se incluyen en la evaluación.</div>
 
-1. Agregue {{< ui >}}Query{{< /ui >}} y {{< ui >}}Sampling Rate{{< /ui >}} para controlar qué sesiones se evalúan.
+1. Agregue {{< ui >}}Query{{< /ui >}} y {{< ui >}}Sampling Rate{{< /ui >}} para controlar qué sesiones se evalúan. La consulta se compara con el tramo raíz de la primera traza de la sesión, que es el tramo raíz con la hora de inicio más temprana.
 1. En el campo {{< ui >}}System Prompt{{< /ui >}}, ingrese las instrucciones estáticas para el juez LLM; por ejemplo, los criterios que el juez debe usar y la salida que debe producir. El System Prompt no resuelve los marcadores de posición `{{ ... }}`.
 1. En el mensaje {{< ui >}}User{{< /ui >}}, escriba el prompt que inyecta datos de sesión usando `{{traces...}}` paths. The autocomplete dropdown adapts to session scope and lists fields available on the selected sample session. The `{{tramo_input}}` and `{{span_output}}` aliases are not available in session scope—reference span data through the `trazas` en su lugar. Patrones comunes:
 
@@ -51,15 +51,15 @@ El siguiente tutorial destaca las partes de la configuración que son específic
 
    See [Prompt Templating][3] for the full reference.
 
-   {{< img src="llm_observability/evaluations/session_level_prompt_editor.png" alt="El editor de prompts de usuario para una evaluación a nivel de sesión, con el menú desplegable de autocompletado que enumera los campos con el prefijo traza después de escribir dos llaves de apertura." style="width:100%;" >}}
+   {{< img src="llm_observability/evaluations/session_level_prompt_editor.png" alt="El editor de User prompt para un evaluador a nivel de sesión, con el menú desplegable de autocompletado que enumera los campos con el prefijo traces después de escribir dos llaves de apertura." style="width:100%;" >}}
 
 1. Elija una sesión de muestra del panel a la derecha. El panel enumera las trazas en esa sesión, con los campos referenciados por su prompt resaltados.
 
    {{< img src="llm_observability/evaluations/session_level_sample_session_trace_view.png" alt="La página de configuración en el contexto de sesión, con el panel de sesión de muestra a la derecha que muestra las trazas y los campos de tramo resaltados." style="width:100%;" >}}
 
 
-1. Haga clic en {{< ui >}}Test Evaluation{{< /ui >}} para ejecutar el prompt contra la sesión seleccionada y obtener una vista previa de la salida del juez LLM antes de guardar.
-1. Continúe con el resto de la [configuración de evaluación][5] (tipo de salida, criterios de evaluación) y {{< ui >}}Save and Publish{{< /ui >}} para comenzar a ejecutar la evaluación contra nuevas sesiones.
+1. Haga clic en {{< ui >}}Test Evaluator{{< /ui >}} para ejecutar el prompt contra la sesión seleccionada y obtener una vista previa de la salida del juez LLM antes de guardar.
+1. Continúe con el resto de la [configuración del evaluador][5] (tipo de salida, criterios de evaluación) y {{< ui >}}Save and Publish{{< /ui >}} para comenzar a ejecutar el evaluador contra nuevas sesiones.
 
 ## Finalización de la sesión {#session-completion}
 
@@ -101,7 +101,7 @@ Session traces:
 {{traces}}
 ```
 
-La evaluación de plantilla administrada [Goal Completeness][11] implementa este patrón.
+La plantilla de evaluador [Goal Completeness][11] implementa este patrón.
 
 ### Calidad de la conversación de múltiples turnos {#multi-turn-conversation-quality}
 
@@ -190,13 +190,13 @@ Utilice el contexto {{< ui >}}Session{{< /ui >}} cuando la evaluación necesite 
 - Comportamiento del usuario a lo largo del tiempo: patrones como frustración, confusión, cambio de tema o abandono antes de que el agente terminara de ayudar.
 - Desempeño del agente a lo largo de una sesión: consistencia, regresión después de fallas en las herramientas o si el agente se recuperó de errores en un turno posterior.
 
-Utilice el contexto {{< ui >}}Trace{{< /ui >}} cuando la respuesta dependa de pasos dentro de una sola solicitud; por ejemplo, el orden de las llamadas a herramientas, la fidelidad de RAG dentro de una ejecución de flujo de trabajo o la finalización de objetivos para una invocación de agente. Consulte [Evaluaciones a nivel de traza][10].
+Utilice el contexto {{< ui >}}Trace{{< /ui >}} cuando la respuesta dependa de pasos dentro de una sola solicitud; por ejemplo, el orden de las llamadas a herramientas, la fidelidad de RAG dentro de una ejecución de flujo de trabajo o la finalización de objetivos para una invocación de agente. Consulte [Evaluadores a nivel de traza][10].
 
 Utilice el contexto {{< ui >}}Span{{< /ui >}} cuando la evaluación pueda responderse a partir de un solo tramo de forma aislada; por ejemplo, al calificar una única respuesta de LLM, clasificar la intención de un mensaje o validar los argumentos de una herramienta en una llamada.
 
 ## Permisos {#permissions}
 
-La configuración de las evaluaciones requiere el `Agent Observability Write` [permission][4].
+La configuración de evaluadores requiere el `Agent Observability Write` [permission][4].
 
 ## Lecturas adicionales {#further-reading}
 

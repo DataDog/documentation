@@ -12,10 +12,10 @@ further_reading:
   tag: Blog
   text: Agrégez, corrélez et agissez sur les alertes plus rapidement grâce à Event
     Management propulsée par AIOps.
-site_support_id: case_management
+site_support_id: correlation
 title: Event Management Triage Inbox
 ---
-## Vue d'ensemble {#overview}
+## Présentation {#overview}
 
 La Datadog Event Management [Triage Inbox][4] simplifie la réponse aux incidents en consolidant les événements associés provenant de n'importe quelle source en éléments de travail exploitables. Cette vue centralisée réduit le bruit et aide les équipes à trier, investiguer et collaborer plus efficacement. Grâce aux vues enregistrées personnalisables, vous pouvez rester concentré sur les éléments de travail hautement prioritaires et examiner les alertes corrélées, les changements associés et la télémétrie, le tout au même endroit.
 
@@ -58,7 +58,7 @@ Sur le panneau latéral droit en vue fractionnée, vous pouvez effectuer les op�
 
 **Remarque** : Lorsque toutes les alertes d'un élément de travail sont résolues, le système ferme automatiquement l'élément de travail. Vous pouvez également marquer manuellement un élément de travail comme résolu.
 
-## Lectures complémentaires {#further-reading}
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

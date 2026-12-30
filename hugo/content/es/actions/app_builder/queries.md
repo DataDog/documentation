@@ -12,12 +12,6 @@ further_reading:
   text: Crear aplicaciones
 title: Consultas
 ---
-{{< site-region region="gov" >}}
-<div class="alert alert-info">
-App Builder está en versión preliminar en el sitio de Datadog Government US1-FED.
-</div>
-{{< /site-region >}}
-
 Las consultas son acciones que pueblan su aplicación con datos de las API de Datadog o integraciones compatibles. Toman entradas de otras consultas o de componentes de la interfaz de usuario y devuelven salidas para su uso en otras consultas o en componentes de la interfaz de usuario.
 
 El [Action Catalog][10] dentro de la aplicación Datadog proporciona acciones que se pueden realizar como consultas contra su infraestructura e integraciones mediante App Builder. Puede organizar y automatizar sus procesos de extremo a extremo vinculando acciones que realizan tareas en sus proveedores de nube, herramientas SaaS y cuentas de Datadog.

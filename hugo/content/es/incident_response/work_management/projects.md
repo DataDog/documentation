@@ -7,6 +7,9 @@ further_reading:
 - link: incident_response/work_management/create_work_item
   tag: Documentación
   text: Crear un elemento de trabajo
+- link: https://www.datadoghq.com/blog/forms-case-management-requests/
+  tag: Blog
+  text: Simplifique los flujos de solicitudes con Datadog Forms y Case Management
 title: Proyectos
 ---
 ## Descripción general {#overview}

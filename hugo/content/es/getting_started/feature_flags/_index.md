@@ -28,12 +28,15 @@ further_reading:
 - link: https://www.datadoghq.com/blog/product-signal-latency-gap/
   tag: Blog
   text: La brecha de latencia de la señal del producto que ralentiza su crecimiento
+- link: https://www.datadoghq.com/blog/coordinate-product-launches-with-datadog/
+  tag: Blog
+  text: Coordine los lanzamientos de productos con Datadog
 site_support_id: getting_started_feature_flags
 title: Primeros pasos con Feature Flags
 ---
 ## Descripción general {#overview}
 
-Las Feature Flags de Datadog ofrecen una forma potente e integrada de gestionar la entrega de funciones, con observabilidad integrada e integración perfecta en toda la plataforma.
+Los marcadores de Datadog ofrecen una forma potente e integrada de gestionar la entrega de funciones, con observabilidad integrada e integración perfecta en toda la plataforma.
 
 - **Métricas en tiempo real:** Entienda quién recibe cada variante, así como el impacto de su flag en la salud y el rendimiento de su aplicación, todo en tiempo real.
 
@@ -41,13 +44,13 @@ Las Feature Flags de Datadog ofrecen una forma potente e integrada de gestionar 
 
 - **Diseñado para la experimentación:** Diríjase a audiencias específicas para pruebas A/B, despliegue funciones gradualmente con lanzamientos canary y realice reversiones automáticas cuando se detecten regresiones.
 
-- **Compatible con OpenFeature:** Construido sobre el estándar OpenFeature, lo que garantiza la compatibilidad con las implementaciones existentes de OpenFeature y proporciona un enfoque neutral respecto al proveedor para la gestión de Feature Flags.
+- **Compatible con OpenFeature:** Construido sobre el estándar OpenFeature, lo que garantiza la compatibilidad con las implementaciones existentes de OpenFeature y proporciona un enfoque neutral respecto al proveedor para la gestión de marcadores.
 
 ## SDKs de Feature Flags {#feature-flags-sdks}
 
-Esta guía utiliza el SDK de JavaScript para navegador como ejemplo. Puede integrar las Feature Flags de Datadog en cualquier aplicación utilizando uno de los siguientes SDKs:
+Esta guía utiliza el SDK de JavaScript para navegador como ejemplo. Puede integrar los Feature Flags de Datadog en cualquier aplicación utilizando uno de los siguientes SDKs:
 
-### SDKs del lado del cliente {#client-side-sdks}
+### SDK del lado del cliente {#client-side-sdks}
 
 {{< card-grid card_width="200px" >}}
   {{< image-card href="/feature_flags/client/android/" src="integrations_logos/android_large.svg" alt="Android" >}}
@@ -78,7 +81,7 @@ Esta guía utiliza el SDK de JavaScript para navegador como ejemplo. Puede integ
 
 Es probable que su organización ya tenga entornos preconfigurados para Desarrollo, Staging y Producción. Para obtener detalles sobre consultas de entornos, marcado de producción y gestión de entornos, consulte [Environments][4].
 
-## Cree su primer Feature Flag {#create-your-first-feature-flag}
+## Cree su primer marcador {#create-your-first-feature-flag}
 
 <div class="alert alert-info">
 Puede configurar Feature Flags automáticamente con el <a href="/feature_flags/feature_flag_mcp_server/">Feature Flags MCP Server</a>. Después de conectarse, indique a su agente de IA: "Ayúdeme a configurar los Feature Flags de Datadog en mi aplicación". El MCP Server revisa su base de código e instala el SDK y los fragmentos de código necesarios para su lenguaje y framework.
@@ -97,12 +100,14 @@ Instale `@datadog/openfeature-browser`, `@openfeature/web-sdk` y `@openfeature/c
 yarn add @datadog/openfeature-browser @openfeature/web-sdk @openfeature/core
 {{< /code-block >}}
 
-Luego, agregue lo siguiente a su proyecto para inicializar el SDK:
+Utilice `DatadogProvider` para la mayoría de las aplicaciones de navegador, como se muestra a continuación. Obtiene las asignaciones actualizadas cuando cambia el contexto de evaluación, lo que se suma a las [Monthly Flag Configuration Requests (MFCR)][2]. Para cambios de contexto repetidos durante una sesión, utilice `fetchRulesConfiguration()` con `DatadogCoreProvider` para [cargar las reglas una vez y evaluar en contextos cambiantes][1]. La obtención inicial de reglas y las actualizaciones posteriores cuentan para MFCR; los cambios de contexto locales no.
 
-{{< site-region region="gov,gov2" >}}<div class="alert alert-danger">Browser Feature Flags no son compatibles con el <a href="/getting_started/site">sitio de Datadog</a> seleccionado ({{< region-param key="dd_site_name" >}}).</div>{{< /site-region >}}
+Agregue lo siguiente a su proyecto para inicializar el SDK. Reemplace `<YOUR_DD_SITE>` con su sitio de Datadog: {{< region-param key="dd_site" code="true" >}}.
+
+{{< site-region region="gov,gov2" >}}<div class="alert alert-danger">Los Browser Feature Flags no son compatibles con el <a href="/getting_started/site">Datadog site</a> seleccionado ({{< region-param key="dd_site_name" >}}).</div>{{< /site-region >}}
 
 {{< code-block lang="javascript" >}}
-import { DatadogProvider } from '@datadog/openfeature-browser';
+import { DatadogProvider, withTimeout } from '@datadog/openfeature-browser';
 import { OpenFeature } from '@openfeature/web-sdk';
 
 // Initialize the provider
@@ -110,133 +115,141 @@ const provider = new DatadogProvider({
     // Required client-side Datadog credentials
     applicationId: '<APPLICATION_ID>',
     clientToken: '<CLIENT_TOKEN>',
-    site: '{{< region-param key="dd_site" code="true" >}}',
+    site: '<YOUR_DD_SITE>',
     env: '<YOUR_ENV>', // Same environment normally passed to the RUM SDK
     service: '<SERVICE_NAME>',
-    version: '1.0.0'
+    version: '1.0.0',
+    // The provider does not add a request timeout by default.
+    // Limit each configuration request to five seconds (requires version 1.4.0+).
+    // See /feature_flags/client/javascript/#set-a-timeout-and-retries-for-flag-configuration-requests.
+    flagConfigurationFetch: withTimeout(globalThis.fetch, 5_000)
 });
 
 // Set the provider
 await OpenFeature.setProviderAndWait(provider);
 {{< /code-block >}}
 
-<div class="alert alert-info">El SDK de navegador emite tres flujos de telemetría independientes, todos habilitados de forma predeterminada. <code>enableExposureLogging</code> envía eventos de exposición por evaluación a la ingesta de exposiciones. <code>enableFlagEvaluationTracking</code> envía telemetría de evaluación agregada a la ingesta de evaluación de flags. <code>enableRumFeatureFlagTracking</code> adjunta evaluaciones de flags a eventos de RUM y es la configuración que puede afectar el uso de RUM. Deshabilite solo la transmisión que no necesite.</div>
+<div class="alert alert-info">El SDK de navegador emite tres flujos de telemetría independientes, todos habilitados de forma predeterminada. <code>trackExposures</code> (<code>enableExposureLogging</code> antes de la versión 2.3.0) envía eventos de exposición por evaluación a la ingesta de exposiciones. <code>enableFlagEvaluationTracking</code> envía telemetría de evaluación agregada a la ingesta de evaluación de flags. <code>enableRumFeatureFlagTracking</code> adjunta evaluaciones de flags a eventos de RUM y es la configuración que puede afectar el uso de RUM. Deshabilite solo la transmisión que no necesite.</div>
+
+[1]: /es/feature_flags/implementation_patterns/browser_rules_based_evaluation/#getting-started
+[2]: /es/feature_flags/concepts/monthly_flag_configuration_requests/
 
 {{% /tab %}}
 {{% tab "Servidor Node.js" %}}
 
-Instale `dd-trace` y el SDK de servidor de OpenFeature:
+Utilice Node.js 22 o posterior. Instale `dd-trace` y el SDK de servidor de OpenFeature:
 
 {{< code-block lang="bash" >}}
-npm install dd-trace @openfeature/server-sdk
+npm install dd-trace@^6.24.0 @openfeature/server-sdk@~1.23.0
 {{< /code-block >}}
 
-Habilite el proveedor con variables de entorno:
+Configure su clave de API de Datadog y el entorno de flags con variables de entorno:
 
 {{< code-block lang="bash" >}}
-# Required: Enable the feature flags provider
-DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true
+export DD_API_KEY='<DATADOG_API_KEY>'
+export DD_ENV='<YOUR_ENVIRONMENT>'
 
 # Optional: Enable flag evaluation metrics
-DD_METRICS_OTEL_ENABLED=true
+export DD_METRICS_OTEL_ENABLED=true
 {{< /code-block >}}
 
-O habilite el proveedor en el código:
+Las métricas de evaluación de flags también requieren un receptor OTLP, como un Datadog Agent. Consulte [Configurar las métricas de evaluación de flags del lado del servidor][1].
+
+Inicialice el tracer y registre el proveedor:
 
 {{< code-block lang="javascript" >}}
 import { OpenFeature } from '@openfeature/server-sdk'
 import tracer from 'dd-trace';
 
-tracer.init({
-  experimental: {
-    flaggingProvider: {
-      enabled: true,
-    }
-  }
-});
+tracer.init();
 
 // Wait for the provider to initialize before evaluating flags.
 await OpenFeature.setProviderAndWait(tracer.openfeature);
+const client = OpenFeature.getClient();
 {{< /code-block >}}
+
+[1]: /es/feature_flags/guide/server_flag_evaluation_metrics/
 
 {{% /tab %}}
 {{% tab "Java" %}}
 
-Agregue las dependencias del SDK de OpenFeature y del Datadog OpenFeature provider:
+Agregue la dependencia del proveedor de OpenFeature de Datadog (Java 11 o posterior), que incluye el SDK de OpenFeature:
 
 {{< code-block lang="groovy" filename="build.gradle" >}}
 dependencies {
-    // OpenFeature SDK for flag evaluation
-    implementation 'dev.openfeature:sdk:1.20.1'
-
     // Datadog OpenFeature Provider
-    implementation 'com.datadoghq:dd-openfeature:1.63.0'
+    implementation 'com.datadoghq:dd-openfeature:1.69.0'
 }
 {{< /code-block >}}
 
-Habilite el proveedor e inicie su aplicación con el rastreador de Java:
+El proveedor de OpenFeature de Datadog no requiere `dd-java-agent` para recibir la configuración de flags. Mantenga `dd-java-agent` si la aplicación utiliza APM. Configure su clave de API de Datadog y el entorno de flags:
 
 {{< code-block lang="bash" >}}
-# Required: Enable the feature flagging provider
-# The EXPERIMENTAL_ prefix is historical; the provider is no longer experimental.
-export DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true
-
-java -javaagent:path/to/dd-java-agent.jar -jar your-application.jar
+export DD_API_KEY='<DATADOG_API_KEY>'
+export DD_ENV='<YOUR_ENVIRONMENT>'
 {{< /code-block >}}
 
-Para emitir métricas de evaluación de flags, agregue las dependencias del SDK de OpenTelemetry y configure el punto de conexión OTLP. Consulte [Configurar métricas de evaluación de flags del lado del servidor][9].
+Para emitir métricas de evaluación de flags, agregue las dependencias del SDK de OpenTelemetry y configure el punto de conexión OTLP. Consulte [Configurar las métricas de evaluación de flags del lado del servidor][1].
 
 Registre el Datadog OpenFeature provider:
 
 {{< code-block lang="java" >}}
 import dev.openfeature.sdk.OpenFeatureAPI;
 import dev.openfeature.sdk.Client;
-import datadog.trace.api.openfeature.Provider;
+import com.datadog.openfeature.Provider;
 
 OpenFeatureAPI api = OpenFeatureAPI.getInstance();
 api.setProviderAndWait(new Provider());
 Client client = api.getClient("my-app");
 {{< /code-block >}}
 
+[1]: /es/feature_flags/guide/server_flag_evaluation_metrics/
+
 {{% /tab %}}
 {{% tab "Python" %}}
 
-Habilite el proveedor con variables de entorno:
+Configure su clave de API de Datadog y el entorno de flags con variables de entorno:
 
 {{< code-block lang="bash" >}}
-# Required: Enable the feature flags provider
-export DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true
+export DD_API_KEY='<DATADOG_API_KEY>'
+export DD_ENV='<YOUR_ENVIRONMENT>'
 
 # Optional: Enable flag evaluation metrics
 export DD_METRICS_OTEL_ENABLED=true
 {{< /code-block >}}
 
+Las métricas de evaluación de flags también requieren un receptor OTLP, como un Datadog Agent. Consulte [Configurar las métricas de evaluación de flags del lado del servidor][1].
+
 Instale el SDK de Python de Datadog y el SDK de OpenFeature:
 
 {{< code-block lang="bash" >}}
-pip install ddtrace openfeature-sdk
+pip install 'ddtrace>=4.17.0' 'openfeature-sdk>=0.10.0'
 {{< /code-block >}}
 
 Registre el Datadog OpenFeature provider:
 
 {{< code-block lang="python" >}}
-from ddtrace import tracer
 from openfeature import api
 from ddtrace.openfeature import DataDogProvider
 
-# Initialize the tracer (required for Remote Configuration)
-tracer.configure()
-
 # Create and register the Datadog provider
 provider = DataDogProvider()
-api.set_provider(provider)
+api.set_provider_and_wait(provider)
 
 # Create an OpenFeature client
 client = api.get_client()
 {{< /code-block >}}
 
+[1]: /es/feature_flags/guide/server_flag_evaluation_metrics/
+
 {{% /tab %}}
 {{< /tabs >}}
+
+Si su organización utiliza un sitio distinto a `datadoghq.com`, configure `DD_SITE` para los SDK de servidor. Para el sitio seleccionado, utilice {{< region-param key="dd_site" code="true" >}}.
+
+`DD_ENV` debe coincidir con una consulta de entorno en [Entornos de Feature Flags][4]. Si no coincide, los flags devuelven sus valores predeterminados.
+
+Si configuró `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED` o la opción `experimental.flaggingProvider.enabled` de Node.js en una configuración anterior, el SDK puede seguir usando la entrega mediante el Agent después de agregar `DD_API_KEY`. Para cambiar a la entrega sin agente o mantener la entrega mediante el Agent, consulte [Migrar una configuración existente de Remote Configuration][12] en Fuentes de configuración del SDK de servidor.
 
 #### Credenciales de un vistazo {#credentials-at-a-glance}
 
@@ -244,13 +257,15 @@ client = api.get_client()
 | --- | --- | --- | --- |
 | Token de cliente | SDK de navegador, móvil y juegos | Configuración de la aplicación cliente | No — seguro para incluir en código de cliente público |
 | ID de aplicación | SDKs de cliente respaldados por navegador y RUM | Configuración de la aplicación cliente | No — identificador público |
-| Clave de API | Datadog Agent para Remote Configuration del lado del servidor | Solo configuración del agente | Sí — manténgalo solo en el lado del servidor |
+| Clave de API | SDK de servidor (entrega sin agente) o Datadog Agent (entrega mediante el Agent) | Entorno de aplicación (`DD_API_KEY`) o configuración del Agent | Sí: mantener solo en el lado del servidor |
 
 No coloque claves de API en aplicaciones de navegador, móviles o de juegos.
 
-Puede encontrar más información sobre las opciones de configuración del SDK de OpenFeature en su [documentación][1]. Para obtener más información sobre cómo crear tokens de cliente e IDs de aplicación, consulte [API and Application Keys][3].
+Puede encontrar más información sobre las opciones de configuración del SDK de OpenFeature en su [documentación][1]. Para obtener más información sobre cómo crear claves de API, tokens de cliente e IDs de aplicación, consulte [Claves de API y de aplicación][3].
 
-### Paso 2: Cree un Feature Flag {#step-2-create-a-feature-flag}
+### Paso 2: Cree un marcador {#step-2-create-a-feature-flag}
+
+Para reutilizar la configuración de un flag existente, [clone el flag][11].
 
 Vaya a [{{< ui >}}Create Feature Flag{{< /ui >}}][2] en Datadog y configure lo siguiente:
 
@@ -268,7 +283,7 @@ Vaya a [{{< ui >}}Create Feature Flag{{< /ui >}}][2] en Datadog y configure lo s
 
 En el código de su aplicación, utilice el SDK para evaluar el Feature Flag y restringir la nueva funcionalidad.
 
-<div class="alert alert-warning">Datadog Feature Flags requiere que los atributos de contexto de evaluación sean valores primitivos planos: cadenas, números y booleanos. No pase objetos o arreglos anidados; no son compatibles y pueden causar que los datos de exposición se pierdan.</div>
+<div class="alert alert-warning">Datadog Feature Flags requiere que los atributos del contexto de evaluación sean valores primitivos planos: cadenas, números y booleanos. No pase objetos o arreglos anidados; no son compatibles y pueden causar que los datos de exposición se descarten.</div>
 
 {{< tabs >}}
 {{% tab "Navegador JavaScript" %}}
@@ -366,7 +381,7 @@ else:
 
 Después de completar este paso, vuelva a implementar la aplicación para aplicar estos cambios. Puede encontrar ejemplos de uso adicionales en las páginas del SDK específicas de la plataforma vinculadas anteriormente.
 
-### Paso 4: Defina las reglas de segmentación y habilite el Feature Flag {#step-4-define-targeting-rules-and-enable-the-feature-flag}
+### Paso 4: Defina las reglas de segmentación y habilite el marcador {#step-4-define-targeting-rules-and-enable-the-feature-flag}
 
 Configure las [reglas de segmentación][7] para definir qué sujetos reciben cada variante. Después de guardar sus reglas, habilite el Feature Flag en el entorno elegido.
 
@@ -378,11 +393,11 @@ Para despliegues por porcentaje, consulte [División de tráfico y aleatorizaci�
 
 ### Paso 5: Haga un seguimiento de su despliegue {#step-5-monitor-your-rollout}
 
-Haga un seguimiento del despliegue de la funcionalidad desde la página de detalles del Feature Flag, la cual proporciona seguimiento de exposición en tiempo real y métricas como {{< ui >}}error rate{{< /ui >}} y {{< ui >}}page load time{{< /ui >}}. A medida que lanza la funcionalidad de forma incremental con el Feature Flag, vea el panel {{< ui >}}Real-time metric overview{{< /ui >}} en la interfaz de usuario de Datadog para ver cómo la funcionalidad afecta el rendimiento de la aplicación.
+Haga un seguimiento del despliegue de la funcionalidad desde la página de detalles del marcador, la cual proporciona seguimiento de exposición en tiempo real y métricas como {{< ui >}}error rate{{< /ui >}} y {{< ui >}}page load time{{< /ui >}}. A medida que lanza la funcionalidad de forma incremental con el Feature Flag, vea el panel {{< ui >}}Real-time metric overview{{< /ui >}} en la interfaz de usuario de Datadog para ver cómo la funcionalidad afecta el rendimiento de la aplicación.
 
 {{< img src="getting_started/feature_flags/real-time-flag-metrics-2.png" alt="Panel de métricas de Feature Flags en tiempo real" style="width:100%;" >}}
 
-Para aplicaciones del lado del servidor, también puede habilitar métricas de evaluación de Feature Flags para realizar un seguimiento de la frecuencia con la que se devuelve cada variante y graficar los datos en tableros. Consulte [Configurar métricas de evaluación de flags del lado del servidor][9]. Para adjuntar datos de Feature Flags a trazas de APM y filtrar trazas por variante del Feature Flag, consulte [Set Up APM Trace Enrichment for Feature Flags][10].
+Para aplicaciones del lado del servidor, también puede habilitar métricas de evaluación de Feature Flags para realizar un seguimiento de la frecuencia con la que se devuelve cada variante y graficar los datos en paneles. Consulte [Configurar métricas de evaluación de flags del lado del servidor][9]. Para adjuntar datos de Feature Flags a trazas de APM y filtrar trazas por variante del Feature Flag, consulte [Set Up APM Trace Enrichment for Feature Flags][10].
 
 ## Lecturas adicionales {#further-reading}
 
@@ -390,7 +405,7 @@ Para aplicaciones del lado del servidor, también puede habilitar métricas de e
 
 [1]: https://openfeature.dev/docs/reference/technologies/client/web/
 [2]: https://app.datadoghq.com/feature-flags/create
-[3]: https://docs.datadoghq.com/es/account_management/api-app-keys/#client-tokens
+[3]: https://docs.datadoghq.com/es/account_management/api-app-keys/
 [4]: /es/feature_flags/concepts/environments/
 [5]: /es/feature_flags/concepts/variants_and_flag_types/
 [6]: /es/feature_flags/concepts/distribution_channels/
@@ -398,3 +413,5 @@ Para aplicaciones del lado del servidor, también puede habilitar métricas de e
 [8]: /es/feature_flags/concepts/traffic_splitting/
 [9]: /es/feature_flags/guide/server_flag_evaluation_metrics/
 [10]: /es/feature_flags/guide/apm_trace_enrichment/
+[11]: /es/feature_flags/concepts/cloning/
+[12]: /es/feature_flags/concepts/configuration_sources/#migrate-an-existing-remote-configuration-setup

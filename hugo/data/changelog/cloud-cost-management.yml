@@ -363,3 +363,16 @@ entries:
       - SearchCostRecommendations
     title: Return resource display names from cost recommendations search and 
       derive the fix prompt resource from the recommender
+  - change_type: modified
+    date: '2026-12-29'
+    link: https://github.com/DataDog/documentation/pull/43434
+    operations:
+      - GetCommitmentsCommitmentList
+      - GetCommitmentsCoverageScalar
+      - GetCommitmentsCoverageTimeseries
+      - GetCommitmentsOnDemandHotspotsScalar
+      - GetCommitmentsSavingsScalar
+      - GetCommitmentsSavingsTimeseries
+      - GetCommitmentsUtilizationScalar
+      - GetCommitmentsUtilizationTimeseries
+    title: Fix Cloud Cost Management commitments schema drift

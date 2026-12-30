@@ -5,70 +5,55 @@ aliases:
 - /es/product_analytics/journeys/sankey
 - /es/product_analytics/journeys/pathways
 further_reading:
-- link: /product_analytics/journeys
-  tag: Documentación
-  text: Gráficos
 - link: /dashboards/widgets/sankey/
   tag: Documentación
   text: Cree widgets de Sankey en los paneles
 title: Pathways
 ---
-## Descripción general {#overview}
+Los gráficos de Pathways visualizan todos los recorridos de los usuarios a través de su aplicación para analizar la ruta crítica.
 
-Los diagramas de Pathways le permiten visualizar todos los recorridos de los usuarios a través de su aplicación para analizar la ruta crítica.
+{{< img src="/product_analytics/journeys/pathways/pathways_chart.png" alt="El diagrama de Pathways predeterminado para una aplicación." style="width:90%;" >}}
 
-{{< img src="/product_analytics/journeys/pathways/ga_pathway_diagrams_page.png" alt="El diagrama de Pathways predeterminado para una aplicación" style="width:90%;" >}}
+Cada nodo representa una vista que el usuario visitó o una acción que realizó. El grosor de cada nodo representa el recuento de sesiones de usuario que realizaron el evento. Por ejemplo, una página con menos visitantes tiene un nodo más delgado en el diagrama que una página con muchos visitantes.
 
-Cada nodo representa una visualizar que el usuario visitó. El grosor de cada nodo representa el recuento de sesiones de usuario en esa página. Una página con menos visitantes tiene un nodo más delgado en el diagrama.
+Si un usuario visita la misma página o realiza la misma acción varias veces durante su sesión, esa sesión solo se cuenta una vez.
 
-Si un usuario visita la misma página varias veces durante su sesión, esa página solo se cuenta una vez.
+Las vistas, las acciones y las acciones personalizadas se muestran con un color distinto en el diagrama, para que pueda identificar el tipo de evento en cada paso de una ruta. Utilice los controles Views y Actions para determinar qué tipos de eventos aparecen como nodos de ruta. 
 
-Los eventos de acción no son compatibles con el diagrama de Pathways.
 
-## Cree un diagrama de Pathways {#build-a-pathways-diagram}
+## Crear un gráfico de Pathways {#create-a-pathways-chart}
 
-### Visualice el diagrama predeterminado {#view-the-default-diagram}
+Cree un gráfico de Pathways en torno a cualquier vista o acción, luego elija si desea mostrar los pasos que siguen los usuarios antes o después de ella.
 
-1. Navegue a [{{< ui >}}Product Analytics{{< /ui >}} > {{< ui >}}Charts{{< /ui >}}][1].
-2. Haga clic en {{< ui >}}Pathways{{< /ui >}} si aún no está seleccionado. Esto muestra la visualización predeterminada que representa los recorridos de usuario más populares en su aplicación.
+1. En {{< ui >}}Product Analytics{{< /ui >}}, seleccione {{< ui >}}Create New{{< /ui >}} > {{< ui >}}Pathways{{< /ui >}}.
 
-### Inicie o finalice el diagrama en una visualizar determinada {#start-or-end-the-diagram-at-a-given-view}
+1. {{< ui >}}Select a step{{< /ui >}} en su recorrido de usuario para explorar, y utilice el menú desplegable adyacente para mostrar los pasos {{< ui >}}before{{< /ui >}} o {{< ui >}}after{{< /ui >}} de ese punto.
 
-Puede usar el menú de la izquierda para personalizar este diagrama y mostrar:
-- los pasos que siguieron los usuarios *después de* visitar una visualizar determinada
-- los pasos que siguieron los usuarios *antes de* visitar una visualizar determinada
+   <div class="alert alert-tip">Los gráficos de Pathways admiten <a href="/real_user_monitoring/investigate_problems/explore_retained_data/search_syntax/#wildcards">wildcards de Datadog</a>, por lo que puede hacer coincidir varias vistas o acciones con una sola entrada, como <code>/department/*</code>.</div>
 
-El ejemplo a continuación muestra los cuatro pasos que siguen los usuarios en los Estados Unidos después de visitar `/department/lighting`:
+1. (Opcional) Filtre los resultados del gráfico según propiedades como el país o el tipo de dispositivo utilizando criterios de {{< ui >}}Filter by{{< /ui >}}.
 
-{{< img src="/product_analytics/journeys/pathways/pana_pathway_page_img2.png" alt="Un diagrama de Pathways personalizado para una aplicación" style="width:90%;" >}}
+## Analizar un gráfico de Pathways {#analyze-a-pathways-chart}
 
-### Graficar todas las visualizar que contienen una frase determinada {#graph-all-views-containing-a-given-phrase}
+Después de crear un gráfico de Pathways, el diagrama muestra las rutas más comunes que siguieron los usuarios a través del número de pasos seleccionado.
 
-Los diagramas de Pathways admiten [comodines de Datadog][2], lo que le permite crear un diagrama de todas las visualizar que contienen una frase determinada.
+Cada nodo muestra el porcentaje y el número de sesiones que llegaron a esa vista o acción en relación con el paso anterior. Pase el cursor sobre un nodo para ver el recuento exacto. Dropoff representa las sesiones que se detuvieron antes de llegar a otro evento dentro del número de pasos seleccionado.
 
-Para hacer coincidir varias rutas, escriba un comodín en lugar de elegir un solo nombre de visualizar. El siguiente ejemplo muestra los cinco pasos que siguen los usuarios después de visitar cualquier visualizar que coincida con `/department/*`:
+{{< img src="/product_analytics/journeys/pathways/pathways_analysis.png" alt="Un gráfico de Pathways con indicadores numerados de las rutas principales y los controles de pasos, el selector de rango de tiempo, un nodo del diagrama, un menú de nodo abierto y el botón Build Funnel." style="width:90%;" >}}
 
-{{< img src="/product_analytics/journeys/pathways/pana_pathway_page_img3.png" alt="Un diagrama de Pathways que utiliza un comodín para hacer coincidir varias rutas" style="width:90%;" >}}
+Puede refinar un gráfico de Pathways de varias maneras para centrarse en las rutas que desea analizar.
 
-## Analizar un diagrama de Pathways {#analyze-a-pathways-diagram}
+1. Utilice los controles de vista para cambiar cuántas rutas se muestran y cuántos pasos incluye cada ruta.
 
-Puede pasar el cursor sobre un nodo del diagrama para ver la cantidad de sesiones que incluyeron visitas a esa visualizar.
+2. Utilice el selector de rango de tiempo para cambiar el período de datos que analiza el gráfico.
 
-Haga clic en un nodo para obtener una lista de opciones de análisis, como ver una muestra de [Session Replay][3] o crear un diagrama de Pathways que comience con esa visualizar.
+3. Un nodo representa una vista que un usuario visitó o una acción que realizó. El grosor de un nodo refleja la cantidad de sesiones que realizaron ese evento.
 
-{{< img src="/product_analytics/journeys/pathways/pana_pathway_page_img4.png" alt="El menú de acciones de un nodo de diagrama de Pathways" style="width:90%;" >}}
+4. Haga clic en un nodo para abrir un menú con opciones para iniciar un nuevo gráfico de Pathways desde ese evento (en cualquier dirección), ocultar un evento que genera ruido de las rutas mostradas, ver todas las apariciones del evento en Live Feed, ver un session replay de muestra o ver datos de heatmap (solo para eventos de View).
 
-### Convertir el diagrama en un embudo {#convert-the-diagram-to-a-funnel}
-
-1. Desde la página del diagrama de Pathways, haga clic en el botón {{< ui >}}Build Funnel{{< /ui >}}.
-2. En el diagrama de Pathways, haga clic en los nodos de las visualizar que desea incluir en el embudo.
-3. Haga clic en {{< ui >}}Create Funnel From Selection{{< /ui >}}.
-
-{{< img src="/product_analytics/journeys/pathways/pana_pathway_page_img5.png" alt="Una conversión de Pathways a embudo en proceso" style="width:90%;" >}}
+5. Haga clic en {{< ui >}}Build Funnel{{< /ui >}} y, a continuación, haga clic en los nodos que desea incluir. Haga clic en {{< ui >}}Create Funnel From Selection{{< /ui >}} para convertir su selección en un [funnel][1], un gráfico que muestra la conversión a lo largo de una secuencia fija y ordenada de pasos.
 
 ## Lecturas adicionales {#further-reading}
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: https://app.datadoghq.com/product-analytics/user-journey/pathways
-[2]: /es/real_user_monitoring/explorer/search_syntax/#wildcards
-[3]: /es/session_replay/
+[1]: /es/product_analytics/charts/funnel_analysis/

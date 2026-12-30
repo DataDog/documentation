@@ -3,16 +3,16 @@ description: Tablas de referencia para los ajustes de configuración del ejecuto
   Private Actions, las acciones e integraciones admitidas y los formatos de archivo
   de credenciales.
 further_reading:
-- link: actions/private_actions/
+- link: /actions/private_actions/
   tag: Documentación
   text: Descripción general de Private Actions
-- link: actions/private_actions/set_up_agent_based/
+- link: /actions/private_actions/set_up_agent_based/
   tag: Documentación
   text: Configurar un ejecutor de Private Actions
-- link: actions/private_actions/execution_policies/
+- link: /actions/execution_policies/
   tag: Documentación
   text: Políticas de ejecución
-- link: actions/connections/private_action_credentials/
+- link: /actions/connections/private_action_credentials/
   tag: Documentación
   text: Manejo de credenciales de Private Actions
 title: Referencia del ejecutor de Private Actions
@@ -46,10 +46,10 @@ Esta matriz muestra, para cada integración, su disponibilidad en cada tipo de e
 | Kubernetes | {{< X >}} | {{< X >}} | {{< X >}} |
 | Remote Action (por ejemplo, rshell) | {{< X >}} | {{< X >}} | {{< X >}} |
 | Script | {{< X >}} | {{< X >}} | {{< X >}} |
-| HTTP | {{< X >}} |  | {{< X >}} |
+| HTTP | {{< X >}} | {{< X >}} | {{< X >}} |
 | GitLab | {{< X >}} |  | {{< X >}} |
 | Jenkins | {{< X >}} |  | {{< X >}} |
-| MongoDB | {{< X >}} |  | {{< X >}} |
+| MongoDB | {{< X >}} | {{< X >}} | {{< X >}} |
 | PostgreSQL |  |  | {{< X >}} |
 | Temporal | {{< X >}} |  | {{< X >}} |
 
@@ -62,11 +62,11 @@ Las acciones - **Script** están limitadas a scripts *predefinidos* declarados e
 
 {{% /collapse-content %}}
 
-## Formatos de archivo de credenciales {#credential-file-formats}
+## Credenciales {#credentials}
 
-Algunas integraciones, como HTTP, Jenkins, PostgreSQL, MongoDB y Temporal, requieren credenciales para ejecutarse. Las credenciales se proporcionan al ejecutor como archivos JSON a los que usted hace referencia desde una [conexión][6]. Cada integración tiene su propia estructura de archivo de credenciales y métodos de autenticación admitidos.
+Las acciones que requieren autenticación utilizan una [conexión][6] para hacer referencia a las credenciales almacenadas localmente en el runner.
 
-Para ver el conjunto completo de formatos de archivo de credenciales y ejemplos, consulte [Manejo de credenciales de Private Actions][7].
+Para conocer las fuentes de credenciales, los pasos de configuración y los formatos de archivo compatibles, consulte [Manejo de credenciales de acciones privadas][7].
 
 ## Lecturas adicionales {#further-reading}
 
@@ -75,7 +75,7 @@ Para ver el conjunto completo de formatos de archivo de credenciales y ejemplos,
 [1]: /es/actions/private_actions/
 [2]: https://github.com/DataDog/datadog-agent/blob/main/pkg/config/schema/yaml/private_action_runner.yaml
 [3]: /es/actions/private_actions/enroll_runner/
-[4]: /es/actions/private_actions/execution_policies/
+[4]: /es/actions/execution_policies/
 [5]: /es/actions/private_actions/run_script/
 [6]: /es/actions/connections/
 [7]: /es/actions/connections/private_action_credentials/

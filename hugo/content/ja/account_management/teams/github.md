@@ -8,6 +8,9 @@ further_reading:
 - link: https://www.datadoghq.com/blog/datadog-teams-github-integration
   tag: ブログ
   text: Datadog Teams の GitHub インテグレーションを使用して、サービスの所有権を最新の状態に保ちます。
+- link: /account_management/teams/servicenow/
+  tag: ドキュメント
+  text: ServiceNow を使用した Datadog Teams のプロビジョニング
 title: GitHub を使用して Datadog Teams をプロビジョニングします。
 ---
 ## 概要{#overview}

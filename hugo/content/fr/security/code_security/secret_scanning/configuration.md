@@ -14,6 +14,10 @@ Les règles, les groupes d'analyse et les règles personnalisées décrits sur c
 ## Groupes d'analyse {#scanning-groups}
 Il existe deux groupes d'analyse qui configurent les règles de Secret Scanning.
 ### Groupe d'analyse géré {#managed-scanning-group}
+{{< callout url="https://www.datadoghq.com/product-preview/generic-secret-scanning-in-code/" header="Trouvez les Generic Secrets dans votre code" >}}
+Generic Secret Scanning est en préversion. Il recherche les jetons et mots de passe internes qui ne correspondent pas à un modèle de fournisseur.
+{{< /callout >}}
+
 Le groupe d'analyse géré est géré par l'équipe de sécurité de Datadog. Il reçoit automatiquement de nouvelles règles et des mises à jour de règles, et est activé par défaut pour toutes les organisations.
 
 {{< img src="/code_security/secret_scanning/managed_scanning_group_not_customized.png" alt="Groupe d'analyse géré" style="width:100%;">}}
@@ -55,20 +59,20 @@ Les règles sont configurées dans Datadog comme décrit dans la section [Config
 
 Pour plus d'informations sur les emplacements de configuration, la priorité et la fusion, consultez [Code Security Configuration Reference][4].
 
-La configuration doit commencer par `schema-version: v1.5`, suivie d'une clé `secrets` contenant un objet `global-config`. L'objet `global-config` contrôle les paramètres à l'échelle du dépôt:
+La configuration doit commencer par une clé `schema-version`, suivie d'une clé `secrets` contenant un objet `global-config`, qui contrôle les paramètres à l'échelle du dépôt. La clé `secrets` a été introduite dans `schema-version: v1.5`. Chaque champ a son propre `schema-version` minimum, utilisez donc la version la plus élevée requise par les champs que vous configurez :
 
-| **Propriété** | **Type** | **Description** | **Par défaut** |
-| --- | --- | --- | --- |
-| `only-paths` | Tableau | Chemins de fichiers ou modèles glob. Seuls les fichiers correspondants sont analysés. | Aucun |
-| `ignore-paths` | Tableau | Chemins de fichiers ou modèles glob à exclure. Les fichiers correspondants ne sont pas analysés. | Aucun |
-| `use-gitignore` | Booléen | Indique s'il faut inclure les entrées du fichier `.gitignore` dans `ignore-paths`. | `true` |
-| `ignore-generated-files` | Booléen | Indique s'il faut inclure les modèles de fichiers générés courants dans `ignore-paths`. | `true` |
-| `max-file-size-kb` | Nombre | Taille maximale de fichier (en ko) à analyser. Les fichiers plus volumineux sont ignorés. | `10240` |
+| **Propriété** | **Type** | **Description** | **Par défaut** | **Minimum `schema-version`** |
+| --- | --- | --- | --- | --- |
+| `only-paths` | Tableau | Chemins de fichiers ou modèles glob. Seuls les fichiers correspondants sont analysés. | Aucun | `v1.5` |
+| `ignore-paths` | Tableau | Chemins de fichiers ou modèles glob à exclure. Les fichiers correspondants ne sont pas analysés. | Aucun | `v1.5` |
+| `use-gitignore` | Booléen | Indique s'il faut inclure les entrées du fichier `.gitignore` dans `ignore-paths`. | `true` | `v1.5` |
+| `ignore-generated-files` | Booléen | Indique s'il faut inclure les modèles de fichiers générés courants dans `ignore-paths`. | `true` | `v1.5` |
+| `max-file-size-kb` | Nombre | Taille maximale de fichier (en ko) à analyser. Les fichiers plus volumineux sont ignorés. | `10240` | `v1.5` |
 
 ### Exemple de configuration {#example-configuration}
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.5
+schema-version: {{< version key="code_security_schema_version" >}}
 secrets:
   global-config:
     # Only analyze the following paths/files

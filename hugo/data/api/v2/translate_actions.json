@@ -1333,7 +1333,7 @@
     "summary": "List Cloud Cost Management cloud accounts"
   },
   "GetCommitmentsCommitmentList": {
-    "description": "Get a list of individual cloud commitments (Reserved Instances or Savings Plans) with their utilization details. The response schema varies based on the provider, product, and commitment type.",
+    "description": "Get a list of individual cloud commitments (Reserved Instances, Savings Plans, Azure pre-purchase plans, or GCP Flex committed use discounts) with their utilization details. The response schema varies based on the provider, product, and commitment type.",
     "summary": "Get commitments list"
   },
   "GetCommitmentsCoverageScalar": {

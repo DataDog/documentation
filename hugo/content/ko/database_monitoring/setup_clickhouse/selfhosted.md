@@ -9,30 +9,30 @@ further_reading:
   text: ClickHouse 통합
 - link: /database_monitoring/troubleshooting/
   tag: 설명서
-  text: Database Monitoring 문제 해결하기
+  text: Database Monitoring 문제 해결
 - link: /database_monitoring/guide/database_identifier/
   tag: 설명서
-  text: 데이터베이스 식별자 지정하기
+  text: 데이터베이스 식별자 지정
 - link: /database_monitoring/guide/clickhouse_agent_upgrade
   tag: 설명서
-  text: 에이전트를 7.84 이상으로 업그레이드하기
+  text: 7.84 이전 Agent 버전에서 ClickHouse 통합 업그레이드
 title: 자체 호스팅 ClickHouse용 Database Monitoring 설정하기
 ---
 <div class="alert alert-info">
-이 기능은 미리 보기로 제공되며 Datadog Agent v7.78 이상이 필요합니다. Datadog Database Monitoring for ClickHouse 미리 보기에 참여하는 고객은 미리 보기 기간 동안 발생한 사용량에 대해 <strong>요금이 청구되지 않습니다</strong>. 추가 활성화는 필요하지 않습니다. 시작하려면 아래 설정 지침을 따르세요.
+이 기능은 미리 보기로 제공되고 있으며, Datadog Agent v7.84 이상이 필요합니다. 7.84 이전 버전의 Agent로 ClickHouse용 Database Monitoring을 설정한 경우, Agent 업그레이드 전에 추가 권한을 부여하려면 <a href="/database_monitoring/guide/clickhouse_agent_upgrade/">ClickHouse 통합 업그레이드</a>를 참조하세요. Datadog Database Monitoring for ClickHouse 미리 보기에 참여하는 고객은 미리 보기 기간 동안 발생한 사용량에 대해 <strong>요금이 청구되지 않습니다</strong>. 추가 활성화는 필요하지 않습니다. 시작하려면 아래 설정 지침을 따르세요.
 </div>
 
 ClickHouse용 Datadog Database Monitoring(DBM)은 쿼리 메트릭, 실시간 쿼리 샘플 및 완료된 쿼리 레코드를 수집하여 전체 플릿에서 문제를 해결하고 쿼리 성능을 최적화할 수 있도록 ClickHouse 클러스터에 대한 심층적인 가시성을 제공합니다.
 
-## 시작 전 참고 사항{#before-you-begin}
+## 시작하기 전에 {#before-you-begin}
 
 지원되는 ClickHouse 버전
-: 23.x 이상(23.x, 24.x, 25.x) 권장 최소 버전: 23.8 LTS
+: 23.x 이상(23.x, 24.x, 25.x, 26.3). 권장 최소 버전: 23.8 LTS
 
 지원되는 Agent 버전
-: 7.78+
+: 7.84+
 
-## 수집된 데이터 {#data-collected}
+## 수집되는 데이터 {#data-collected}
 
 Database Monitoring은 ClickHouse에서 다음 데이터를 수집합니다.
 
@@ -49,7 +49,7 @@ Database Monitoring은 ClickHouse에서 다음 데이터를 수집합니다.
 : 성공적으로 실행된 모든 쿼리를 캡처하는 개별 완료 쿼리 실행 기록입니다. 샘플링 중 관찰되지 않은 실행 시간이 짧은 쿼리를 포함하여 모든 쿼리 활동을 빠짐없이 확인하려면 쿼리 완료를 쿼리 샘플과 함께 사용하세요.
 
 **실행 계획**
-: 쿼리 성능 진단을 위해 쿼리 완료에서 관찰된 쿼리가 참조하는 테이블에 대해 `EXPLAIN`을 실행하여 수집한 쿼리 실행 계획입니다. `SELECT` 문(`WITH` 쿼리 포함)만 실행 계획 수집을 지원합니다. 실행 계획을 포함하여 수집된 모든 데이터는 난독화됩니다. 이 수집에는 [Setup](#setup)에 설명된 시스템 테이블 액세스 외에도 모니터링되는 쿼리가 참조하는 테이블에 대한 `SELECT` 액세스 권한이 필요합니다.
+: 쿼리 성능 진단을 위해 쿼리 완료에서 관찰된 쿼리가 참조하는 테이블에 대해 `EXPLAIN`을 실행하여 수집한 쿼리 실행 계획입니다. `SELECT` 문(`WITH` 쿼리 포함)만 설명 계획 수집을 지원합니다. 설명 계획을 포함하여 수집된 모든 데이터는 난독화됩니다. 이 수집에는 [Setup](#setup)에 설명된 시스템 테이블 액세스 외에도 모니터링되는 쿼리가 참조하는 테이블에 대한 `SELECT` 액세스 권한이 필요합니다.
 
 **파트 및 병합**
 : 활성 파트, 분리된 파트, 백그라운드 병합, 보류 중인 뮤테이션, 복제 대기열 깊이를 포함한 스토리지 상태 데이터가 `system.parts`, `system.detached_parts`, `system.merges`, `system.mutations`, `system.replication_queue`, `system.merge_tree_settings`에서 수집됩니다. 이는 중단된 병합이나 증가하는 복제 백로그와 같은 스토리지 및 복제 문제를 식별하는 데 도움이 됩니다.
@@ -98,15 +98,15 @@ GRANT REMOTE ON *.* TO datadog;
 위 권한으로 쿼리 메트릭, 쿼리 샘플, 쿼리 완료, 파트 및 병합을 수집할 수 있습니다. 이 권한은 Agent에 애플리케이션 데이터에 대한 액세스 권한을 부여하지 <strong>않습니다</strong>.
 </div>
 
-#### 필요시: 실행 계획 수집을 위한 액세스 권한 부여 {#optional-grant-access-for-explain-plan-collection}
+#### 필요시: 설명 계획 수집을 위한 액세스 권한 부여 {#optional-grant-access-for-explain-plan-collection}
 
-실행 계획 수집에는 위의 시스템 테이블뿐만 아니라 모니터링되는 쿼리가 참조하는 테이블에 대한 `SELECT` 액세스 권한이 필요합니다.
+설명 계획 수집에는 위의 시스템 테이블뿐만 아니라 모니터링되는 쿼리가 참조하는 테이블에 대한 `SELECT` 액세스 권한도 필요합니다.
 
 ```sql
 GRANT SELECT ON <database>.* TO datadog;
 ```
 
-이 권한이 제공되지 않으면 Agent는 해당 테이블에 대한 쿼리에 `EXPLAIN`을 실행할 수 없습니다. 쿼리 메트릭, 샘플 및 완료는 계속 작동하지만 영향을 받는 쿼리의 실행 계획은 수집되지 않으며 Datadog은 해당 쿼리에 대한 수집 오류를 표시합니다.
+이 권한이 제공되지 않으면 Agent는 해당 테이블에 대한 쿼리에 `EXPLAIN`을 실행할 수 없습니다. 쿼리 메트릭, 샘플 및 완료는 계속 작동하지만 영향을 받는 쿼리의 설명 계획은 수집되지 않으며 Datadog은 해당 쿼리에 대한 수집 오류를 표시합니다.
 
 #### 필요시 : 비동기 삽입 모니터링을 위한 액세스 권한 부여 {#optional-grant-access-for-async-insert-monitoring}
 
@@ -207,7 +207,7 @@ instances:
       - env:production
 ```
 
-`env:production`, `server: clickhouse-01`, `port: 8123`을 사용하면 다음과 같은 결과가 생성됩니다.
+`env:production`, `server: clickhouse-01` 및 `port: 8123`을 사용하면 다음과 같은 결과가 생성됩니다.
 
 | 템플릿 | 결과 |
 |----------|--------|
@@ -222,7 +222,7 @@ instances:
 |-------|------|----------|---------|-------------|
 | `server` | 문자열 | 예 | - | ClickHouse 서버의 호스트 이름 또는 IP 주소입니다. |
 | `port` | 정수 | 아니요 | `8123` | HTTP 포트입니다. HTTPS/TLS의 경우 `8443`을 사용하세요. Agent는 네이티브 TCP 프로토콜(포트 9000)이 아닌 HTTP 인터페이스를 사용합니다. |
-| `username` | 문자열 | 아니요 | `default` | Agent가 인증에 사용하는 ClickHouse 사용자 계정입니다. Datadog은 권한이 제한된 전용 `datadog` 사용자 계정을 권장합니다. |
+| `username` | 문자열  | 아니요       | `default` | Agent가 인증할 때 사용하는 ClickHouse 사용자 계정입니다. Datadog은 권한이 제한된 전용 `datadog` 사용자 계정을 권장합니다. |
 | `password` | 문자열 | 아니요 | - | 지정된 사용자에 대한 비밀번호입니다. |
 | `db` | 문자열 | 아니요 | `default` | 연결할 데이터베이스입니다. 대부분의 메트릭은 시스템 테이블에서 가져오므로 `default`가 일반적으로 적합합니다. |
 

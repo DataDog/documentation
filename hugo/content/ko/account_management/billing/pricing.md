@@ -23,7 +23,7 @@ Datadog은 Infrastructure Monitoring, APM, Database Monitoring과 같은 호스�
 * **호스트**는 물리적 또는 가상 운영 체제 인스턴스입니다. Datadog은 매시간 인프라 서비스에서 모니터링 중인 고유 호스트 수를 기록합니다.
   * HWMP(최대치 기준 플랜)에서 청구 대상 호스트 수는 해당 월 말에 시간별 사용량 중 하위 99% 구간의 최대치(최고 사용량)를 사용하여 계산합니다. Datadog은 사용량 급증이 청구서에 미치는 영향을 줄이기 위해 상위 1%를 제외합니다.
   * MHP(하이브리드 월간/시간당 플랜)에서 Datadog은 최소 월별 약정 금액을 청구하고, 해당 약정을 초과하는 호스트 시간에 대해서는 시간당 요금을 청구합니다.
-* **컨테이너**는 애플리케이션 소프트웨어와 제한된 운영 체제 라이브러리 및 설정을 포함하는 독립형 운영 환경입니다. Datadog은 Datadog 인프라 서비스에서 모니터링 중인 고유한 컨테이너 수를 5분마다 기록합니다. Datadog은 모니터링되는 컨테이너의 일부 시간을 기준으로 매월 요금을 청구합니다.
+* **컨테이너**는 애플리케이션 소프트웨어와 제한된 운영 체제 라이브러리 및 설정을 포함하는 독립형 운영 환경입니다. Datadog은 Datadog 인프라 서비스에서 모니터링 중인 고유한 컨테이너 수를 5분마다 기록합니다. Datadog은 모니터링되는 컨테이너의 분수 시간 단위로 매월 요금을 청구합니다.
 * [**사용자 지정 메트릭**][2]은 메트릭 이름, 호스트 ID 및 모든 태그의 고유한 단일 조합입니다. 카디널리티 요금에 따라 Datadog은 Datadog 인프라 서비스에 시간당 제출된 고유한 사용자 지정 메트릭 수의 월평균을 기준으로 요금을 청구합니다. Datadog은 메트릭 이름과 데이터 포인트 볼륨에 따라 요금을 청구하는 [메트릭 이름 요금제][12]도 제공합니다.
 * **장치**는 하나 이상의 단일 보드 컴퓨터가 프레임에 장착된 물리적 센서입니다. Datadog은 Datadog 인프라 서비스에서 동시에 모니터링 중인 장치 및 호스트 수를 기록하고 요금을 청구합니다.
 * AWS **Fargate 작업**은 AWS의 ECS 컨테이너 오케스트레이션 플랫폼을 통해 설정된 컨테이너 모음입니다. Datadog은 Datadog 인프라(또는 APM) 서비스에서 모니터링 중인 작업 인스턴스의 수를 5분 간격으로 기록합니다. Datadog은 월말에 이러한 간격 기반 측정값을 집계한 후, 애플리케이션이 실행되고 모니터링된 총 시간에 따라 요금을 청구합니다.
@@ -52,7 +52,7 @@ Datadog은 Infrastructure Monitoring, APM, Database Monitoring과 같은 호스�
 
 ## Cloud SIEM {#cloud-siem}
 
-* **분석된 로그**는 잠재적인 보안 위협을 탐지하기 위해 분석된 운영 체제, 애플리케이션 또는 기타 소스에서 생성되는 텍스트 기반 활동 기록입니다. Datadog은 Datadog Cloud SIEM 서비스에서 분석한 월별 이벤트 100만 건당 분석된 로그 요금을 청구합니다.
+* **분석된 로그**는 운영 체제, 애플리케이션 또는 기타 소스에서 생성되어 잠재적인 보안 위협을 탐지하기 위해 분석되는 텍스트 기반 활동 기록입니다. Datadog은 Datadog Cloud SIEM 서비스에서 분석한 월별 이벤트 100만 건당 분석된 로그 요금을 청구합니다.
 
 ## Synthetic Monitoring {#synthetic-monitoring}
 
@@ -81,7 +81,7 @@ Datadog은 Infrastructure Monitoring, APM, Database Monitoring과 같은 호스�
   * 청구 대상 호스트 수는 해당 월 말에 시간별 사용량 중 하위 99% 구간의 최대치(최고 사용량)를 사용하여 계산합니다. Datadog은 사용량 급증이 청구서에 미치는 영향을 줄이기 위해 상위 1%를 제외합니다.
   * 각 호스트에는 최대 4개의 프로파일링된 컨테이너가 무료로 제공됩니다. 이를 초과하는 컨테이너에는 컨테이너당 $2의 요금이 부과됩니다.
     **참고**: 이 할당량은 모든 호스트에 걸쳐 집계되므로 모든 호스트에 평균적으로 4개의 컨테이너가 있는 경우 호스트별로 더 많은 컨테이너가 있는 것처럼 요금이 청구되지 않습니다.
-* Datadog은 프로파일링 중인 총 컨테이너 수를 측정합니다. 컨테이너는 애플리케이션 소프트웨어와 제한된 운영 체제 라이브러리 및 설정을 포함하는 독립형 운영 환경입니다. Datadog은 Datadog Continuous Profiler 서비스에서 모니터링 중인 고유한 컨테이너 수를 5분마다 기록합니다. Datadog은 모니터링되는 컨테이너의 일부 시간을 기준으로 매월 요금을 청구합니다. Continuous Profiler의 경우 Datadog은 Continuous Profiler 서비스를 실행 중인 컨테이너만 총 모니터링 컨테이너 수에 포함하여 계산합니다.
+* Datadog은 프로파일링 중인 총 컨테이너 수를 측정합니다. 컨테이너는 애플리케이션 소프트웨어와 제한된 운영 체제 라이브러리 및 설정을 포함하는 독립형 운영 환경입니다. Datadog은 Datadog Continuous Profiler 서비스에서 모니터링 중인 고유한 컨테이너 수를 5분마다 기록합니다. Datadog은 모니터링되는 컨테이너의 분수 시간 단위로 매월 요금을 청구합니다. Continuous Profiler의 경우 Datadog은 Continuous Profiler 서비스를 실행 중인 컨테이너만 총 모니터링 컨테이너 수에 포함하여 계산합니다.
 
 ## Incident Management {#incident-management}
 
@@ -116,7 +116,7 @@ Datadog은 Infrastructure Monitoring, APM, Database Monitoring과 같은 호스�
 
 ## 문제 해결 {#troubleshooting}
 
-기술적 지원이 필요한 경우에는 [Datadog 지원팀][7]에 문의하세요.
+기술 관련 문의는 [Datadog 지원팀][7]에 문의하세요.
 
 계정에 대한 시간당 요금이나 청구에 대한 문의는 [영업팀][8] 또는 [고객 성공][9] 관리자에게 문의하세요.
 
@@ -129,7 +129,7 @@ Datadog은 Infrastructure Monitoring, APM, Database Monitoring과 같은 호스�
 [7]: /ko/help/
 [8]: mailto:sales@datadoghq.com
 [9]: mailto:success@datadoghq.com
-[10]: /ko/real_user_monitoring/rum_without_limits/
+[10]: /ko/real_user_monitoring/retain_and_recover_valuable_sessions/
 [11]: https://www.datadoghq.com/pricing/?product=real-user-monitoring#products
 [12]: /ko/account_management/billing/metric_name_pricing/
 [13]: /ko/account_management/billing/ci_visibility/#counting-test-spans

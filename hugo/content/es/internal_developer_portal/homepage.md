@@ -8,14 +8,14 @@ description: La Internal Developer Portal Homepage le ofrece una vista centraliz
   Datadog en un solo lugar.
 further_reading:
 - link: https://www.datadoghq.com/blog/datadog-idp-homepage/
-  tag: blog
+  tag: Blog
   text: Comience su día con el IDP Homepage
 - link: /integrations/github/
   tag: Documentación
   text: Obtenga información sobre la integración con GitHub
 - link: /integrations/gitlab-source-code/
   tag: Documentación
-  text: Obtenga información sobre la integración de código fuente de GitLab
+  text: Obtenga información sobre la integración con GitLab
 - link: /integrations/jira/#configure-a-jira-webhook
   tag: Documentación
   text: Obtenga información sobre la integración con Jira
@@ -32,7 +32,7 @@ title: Página de inicio
 La [IDP Homepage][5] proporciona una vista centralizada de las entidades de su equipo y sus tareas diarias.  
 
 Con esta vista, usted puede:
-- Visualizar información clave sobre las entidades de su equipo, incluyendo tarjetas de puntuación, implementaciones recientes, seguimientos, problemas, incidentes, tableros y estado de guardia. 
+- Visualizar información clave sobre las entidades de su equipo, incluyendo tarjetas de puntuación, implementaciones recientes, seguimientos, problemas, incidentes, paneles y estado de guardia. 
 - Realizar un seguimiento de las tareas que se le han asignado en GitHub, GitLab, Jira y Linear.
 - Identificar seguimientos con alertas o implementaciones fallidas.
 
@@ -41,7 +41,7 @@ Con esta vista, usted puede:
 La página de inicio agrega datos de sus integraciones de Datadog. Configure lo siguiente antes de usar la página de inicio:
 
 - **GitHub**: Requerido para la pestaña **GitHub** en **Sus PR**. Un administrador configura la [integración con GitHub][1] y el webhook, y cada usuario inicia sesión con su cuenta de GitHub.
-- **Código fuente de GitLab**: Requerido para la pestaña **GitLab** en **Sus PR**. Un administrador configura la [integración de código fuente de GitLab][2] y el webhook, y cada usuario inicia sesión con su cuenta de GitLab.
+- **GitLab**: Requerido para la pestaña **GitLab** en **Your PRs**. Un administrador configura la [integración de GitLab][2] y el webhook, y cada usuario inicia sesión con su cuenta de GitLab.
 - **Jira**: Requerido para la pestaña **Jira** en **Sus tickets**. Un administrador [configura el webhook de Jira][3].
 - **Linear**: Requerido para la pestaña **Linear** en **Sus tickets**. Un administrador [configura el webhook de Linear][4].
 
@@ -91,7 +91,7 @@ Si hay varias organizaciones de GitHub conectadas en Datadog, necesita el permis
 
 La pestaña **GitLab** muestra las solicitudes de fusión que requieren su atención, agrupadas por estado de revisión. Para cada uno, muestra el estado de revisión y aprobación, el estado del pipeline y los bloqueadores de fusión, así como el recuento de discusiones resueltas y no resueltas. 
 
-Después de iniciar sesión con su cuenta de GitLab, la pestaña carga sus solicitudes de fusión, agrupadas por estado. Si su organización no ha configurado la integración de GitLab Source Code, esta pestaña muestra un estado vacío con un aviso para habilitarla desde el [mosaico de integración de GitLab Source Code][2].
+Después de iniciar sesión con su cuenta de GitLab, la pestaña carga sus solicitudes de fusión, agrupadas por estado. Si su organización no ha configurado la integración de GitLab, esta pestaña muestra un estado vacío con un aviso para habilitarla desde el [mosaico de integración de GitLab][2].
 
 Si tiene varias instancias de GitLab conectadas dentro de Datadog, utilice el selector **Instance** para elegir qué instancia visualizar. 
 
@@ -117,13 +117,13 @@ La pestaña **Work Items** enumera los elementos de trabajo de Datadog Work Mana
 
 {{< img src="tracing/software_catalog/services_entities_table_2.png" alt="La sección de Servicios y entidades que muestra los servicios del equipo con información de scorecard, seguimiento y estado de guardia." style="width:100%;" >}}
 
-La sección **Services & Entities** muestra los servicios y entidades clave de su equipo, agregados automáticamente desde productos e integraciones de Datadog vinculados. Cada entrada resume el contexto operativo de la entidad, como el estado del scorecard, implementaciones recientes, estado de seguimiento e incidente, tableros vinculados y actuales en guardia. Puede filtrar por entidades visualizadas recientemente, entidades propiedad de su equipo o entidades que haya marcado como favoritas. 
+La sección **Services & Entities** muestra los servicios y entidades clave de su equipo, agregados automáticamente desde productos e integraciones de Datadog vinculados. Cada entrada resume el contexto operativo de la entidad, como el estado del scorecard, implementaciones recientes, estado de seguimiento e incidente, paneles vinculados y actuales en guardia. Puede filtrar por entidades visualizadas recientemente, entidades propiedad de su equipo o entidades que haya marcado como favoritas. 
 
 ## Extienda la página de inicio con aplicaciones personalizadas {#extend-the-homepage-with-custom-apps}
 
 Además de las secciones integradas, la sección **Apps** le permite agregar aplicaciones personalizadas a la página de inicio, para que pueda reunir los datos y las acciones que le resulten más útiles, ya sea que provengan de Datadog, una herramienta interna o un servicio de terceros. Datadog ofrece dos formas de crear estas aplicaciones: 
 
-- **App Builder**: Un generador de bajo código, de arrastrar y soltar, para herramientas internas. Las aplicaciones combinan componentes de interfaz de usuario preconstruidos, fuentes de datos de Datadog (como métricas, logs y monitores) y acciones listas para usar para servicios como GitHub y AWS. Para obtener más información, consulte [App Builder][7].
+- **App Builder**: Un generador de bajo código, de arrastrar y soltar, para herramientas internas. Apps combinan componentes de interfaz de usuario preconstruidos, fuentes de datos de Datadog (como métricas, registros y monitores) y acciones listas para usar para servicios como GitHub, GitLab y AWS. Para obtener más información, consulte [App Builder][7].
 - **Datadog Apps**: Una ruta basada en código para las aplicaciones que usted construya localmente con React y TypeScript (o JavaScript), utilizando una CLI y su flujo de trabajo de desarrollo estándar. Elija Datadog Apps cuando necesite colaboración en equipo con control de versiones y CI/CD, desarrollo local asistido por IA, integración con servicios más allá del Action Catalog o control total sobre la interfaz y la lógica de la aplicación. Para obtener más información, consulte [Datadog Apps][8].
 
 Para que una aplicación personalizada esté disponible aquí, primero publíquela y defina sus permisos para que su equipo pueda visualizarla y usarla.

@@ -31,24 +31,36 @@ Pour configurer une règle de notification :
 
 1. Accédez à [{{< ui >}}Cloud Cost{{< /ui >}} > {{< ui >}}Optimize{{< /ui >}} > {{< ui >}}Automations{{< /ui >}}][4].
 1. Sélectionnez l'onglet {{< ui >}}Notification{{< /ui >}}.
+1. Cliquez sur {{< ui >}}Set New Notification{{< /ui >}}.
+1. Saisissez un nom pour la règle de notification.
 1. Dans la section {{< ui >}}Define scope{{< /ui >}}, utilisez les filtres {{< ui >}}Team{{< /ui >}}, {{< ui >}}Recommendation Type{{< /ui >}} et {{< ui >}}Env{{< /ui >}} pour restreindre la notification aux ressources correspondantes. Cliquez sur {{< ui >}}\+ Filter{{< /ui >}} pour ajouter d'autres filtres. Laissez les filtres vides pour inclure toutes les ressources.
+1. (Facultatif) Dans {{< ui >}}Monthly savings range{{< /ui >}}, définissez un minimum, un maximum ou les deux. Seules les recommandations dont les économies mensuelles estimées se situent dans cette plage sont incluses. Chaque notification liste les cinq recommandations présentant les économies les plus élevées dans le périmètre sélectionné.
 1. Dans la section {{< ui >}}Set schedule{{< /ui >}}, sélectionnez la fréquence de notification, le jour d'exécution, l'heure d'exécution et le fuseau horaire.
-1. Dans la section {{< ui >}}Destination{{< /ui >}}, sélectionnez {{< ui >}}Slack{{< /ui >}} ou {{< ui >}}Microsoft Teams{{< /ui >}}, puis sélectionnez un espace de travail et un canal (Slack) ou un tenant, une équipe et un canal (Microsoft Teams).
+1. Dans la section {{< ui >}}Set destination{{< /ui >}}, sélectionnez {{< ui >}}Slack{{< /ui >}} ou {{< ui >}}Microsoft Teams{{< /ui >}}, puis sélectionnez un espace de travail et un canal (Slack) ou un tenant, une équipe et un canal (Microsoft Teams). Pour Slack, vous pouvez éventuellement ajouter {{< ui >}}@-mention targets{{< /ui >}} pour mentionner des utilisateurs spécifiques dans le message de notification.
 1. (Facultatif) Dans la section {{< ui >}}Customize message{{< /ui >}}, choisissez les détails à inclure :
    - Détails de la notification : {{< ui >}}Notification name{{< /ui >}}, {{< ui >}}Total est. savings{{< /ui >}} et {{< ui >}}Custom text{{< /ui >}}. Le texte personnalisé prend en charge jusqu'à 500 caractères et les champs dynamiques `{{total_savings}}`, `{{rec_count}}`, and `{{digest_date}}`.
    - Détails de la recommandation : {{< ui >}}Why{{< /ui >}}, {{< ui >}}Risk{{< /ui >}} et {{< ui >}}Effort{{< /ui >}}. Le type de recommandation et les économies estimées sont toujours inclus.
    - Tags : Dans {{< ui >}}Include tags{{< /ui >}}, sélectionnez ou saisissez jusqu'à 10 clés de tag, telles que `env` ou `service`. Chaque recommandation affiche uniquement les tags avec des clés correspondantes. Laissez le champ vide pour inclure tous les tags.
-1. Saisissez un nom pour la règle de notification.
-1. (Facultatif) Mentionnez des utilisateurs Slack spécifiques dans le message de notification.
-1. (Facultatif) Désactivez le commutateur {{< ui >}}Notification enabled{{< /ui >}} pour créer la règle sans l'activer.
+1. (Facultatif) Examinez la notification dans le panneau {{< ui >}}Preview{{< /ui >}}. Consultez [Prévisualiser une notification](#preview-a-notification).
+1. (Facultatif) Cliquez sur {{< ui >}}Test Notification{{< /ui >}} pour envoyer un message ponctuel à la destination sélectionnée.
+1. (Facultatif) Désactivez le commutateur {{< ui >}}Enabled{{< /ui >}} pour créer la règle sans l'activer.
 1. Cliquez sur {{< ui >}}Save{{< /ui >}}.
+
+## Prévisualiser une notification {#preview-a-notification}
+
+Pendant que vous configurez une règle, le panneau {{< ui >}}Preview{{< /ui >}} se met à jour au fur et à mesure de vos modifications :
+
+- {{< ui >}}Recommendations{{< /ui >}} : les recommandations qui correspondent au périmètre et à la plage d'économies mensuelles de la règle.
+- {{< ui >}}Notification message{{< /ui >}} : le message Slack ou Microsoft Teams envoyé par la règle, y compris la personnalisation de votre message. La prévisualisation n'enregistre pas la règle et n'envoie pas de message.
+
+Pour voir le message dans votre canal avant d'enregistrer la règle, cliquez sur {{< ui >}}Test Notification{{< /ui >}}.
 
 ## Gérer les règles de notification {#manage-notification-rules}
 
 L'onglet {{< ui >}}Notification{{< /ui >}} répertorie toutes les règles de notification de votre organisation. Depuis cette page, vous pouvez :
 
 - Activer ou désactiver une règle sans la supprimer
-- Modifier le périmètre, le planning, la destination, le nom ou la personnalisation du message d'une règle
+- Modifier le nom, le périmètre, la plage d'économies, le planning, la destination ou la personnalisation du message d'une règle
 - Supprimer une règle
 
 ## Pour aller plus loin {#further-reading}

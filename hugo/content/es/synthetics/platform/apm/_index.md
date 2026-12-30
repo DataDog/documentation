@@ -1,49 +1,63 @@
 ---
 aliases:
 - /es/synthetics/apm
-description: APM y rastreo distribuido con la monitorización Synthetic
+description: APM y traza distribuida con Synthetic Monitoring
 further_reading:
 - link: https://www.datadoghq.com/blog/introducing-synthetic-monitoring/
   tag: Blog
-  text: Presentación de la monitorización Synthetic de Datadog
+  text: Introducción a Datadog Synthetic Monitoring
 - link: /tracing/
   tag: Documentación
-  text: APM y rastreo distribuido
+  text: APM y traza distribuida
 - link: /logs/guide/ease-troubleshooting-with-cross-product-correlation/
   tag: Guía
-  text: Facilita la solución de problemas gracias a la correlación entre productos.
-title: APM Synthetic
+  text: Facilite la resolución de problemas con la correlación entre productos.
+products:
+- icon: synthetics
+  name: Pruebas de API HTTP
+  url: /synthetics/api_tests/http_tests/
+- icon: synthetics
+  name: Pruebas de API de varios pasos
+  url: /synthetics/multistep/
+- icon: browser
+  name: Pruebas de navegador
+  url: /synthetics/browser_tests/
+title: APM sintético
 ---
+{{< product-availability >}}
 
-{{< img src="synthetics/apm/synthetics-apm.mp4" alt="APM and monitorización Synthetic" video="true" >}}
+{{< img src="synthetics/apm/synthetics_apm_new.mp4" alt="Una prueba de API fallida con el panel lateral abierto en la pestaña traza, que muestra la traza de APM generada por la ejecución de prueba con intervalos codificados por colores en todos los servicios" video="true" >}}
 
-## Información general
+## Descripción general {#overview}
 
-Gracias a la integración de APM con la monitorización Synthetic, puedes ir desde un test potencialmente fallido a la causa de la falla analizando la traza (trace) generada al ejecutar el test.
+La integración de APM con Synthetic Monitoring le permite pasar de una ejecución de prueba que potencialmente falló a la causa raíz del problema al observar la traza generada por esa ejecución de prueba.
 
-Contar con datos específicos de la red (gracias al test), además de información sobre backend, infraestructura y logs (gracias a la traza), cote permitirá conocer con mucho más detalle cómo se comportan tu aplicación, tal como lo experimentan tus usuarios.
+Tener detalles relacionados con la red (gracias a su prueba), así como información de backend, infraestructura y registro (gracias a su traza), le permite acceder a un nuevo nivel de detalles sobre la forma en que se comporta su aplicación, tal como la experimenta su usuario.
 
-## Uso
+## Uso {#usage}
 
-Las indicaciones de esta página se aplican a todos los [tests de API HTTP][1], [tests de API de varios pasos][2] y [tests de navegador][3] para APM.
+### Requisitos previos {#prerequisites}
 
-### Requisitos previos
+* Su servicio, y el punto de conexión en el que se ejecuta su prueba, es [rastreado en el lado de APM][4].
+* Su servicio utiliza un servidor HTTP.
+* Su servidor HTTP utiliza una biblioteca que admite traza distribuida.
 
-* Tu servicio y el endpoint en el que se ejecuta tu test, se [rastrean en APM][4].
-* Tu servicio utiliza un servidor HTTP.
-* Tu servidor HTTP utiliza una biblioteca compatible con el rastreo distribuido.
+Cree una prueba que acceda a su servidor HTTP rastreado, y Datadog vincula automáticamente la traza generada por su servidor al resultado de la prueba correspondiente.
 
-Crea un test que alcance a tu servidor HTTP rastreado y Datadog vinculará automáticamente la traza generada por tu servidor con el resultado de test correspondiente.
+Para vincular los resultados de las pruebas de navegador, permita las URL a las que desea que se agreguen los encabezados de integración de APM. Puede hacer esto en [{{< ui >}}Synthetic Settings{{< /ui >}}][5]. 
 
-Para vincular resultados de tests de navegador, permite las URL a las que quieres añadir las cabeceras de integración APM. Puedes hacerlo en los [Parámetros de Synthetic][5]. Utiliza `*` para los comodines:
+Use `*` para comodines. En el dominio, `*` coincide con una etiqueta de subdominio única y no coincide entre puntos. En la ruta de la URL, `*` coincide con cualquier carácter, incluido `/`.
 
-```text
-https://*.datadoghq.com/*
-```
+Por ejemplo, si usted agrega `https://*.datadoghq.com/*`:
+| URL | Permitido | Motivo |
+| --- | --- | --- |
+| `https://www.datadoghq.com/product` | Sí | `*` coincide con la etiqueta única `www` |
+| `https://www.datadoghq.com/product/synthetic-monitoring` | Sí | El comodín de la ruta URL coincide en `/` |
+| `https://www.docs.datadoghq.com/synthetics` | No | `*` no puede coincidir con `www.docs`, que contiene un punto |
 
-## Bibliotecas compatibles
+## Bibliotecas compatibles {#supported-libraries}
 
-Las siguientes bibliotecas de rastreo de Datadog son compatibles:
+Se admiten los siguientes SDK de Datadog:
 
 | Biblioteca                             | Versión mínima                                                                                                             |
 |----------------------------------------|-------------------------------------------------------------------------------------------------------------------------|
@@ -55,32 +69,32 @@ Las siguientes bibliotecas de rastreo de Datadog son compatibles:
 | [PHP][16]                  | [0.33.0][17]                |
 | [.NET][18]                  | [1.18.2][19]                |
 
-### ¿Cómo se vinculan las trazas con los tests?
+### ¿Cómo se vinculan las trazas a las pruebas? {#how-are-traces-linked-to-tests}
 
-Datadog utiliza el protocolo de rastreo distribuido y configura las siguientes cabeceras HTTP:
+Datadog utiliza el protocolo de traza distribuida y configura los siguientes encabezados HTTP:
 
 
 {{< tabs >}}
 {{% tab "Datadog" %}}
 `x-datadog-trace-id`
-: Generado a partir del backend de monitorización Synthetic. Permite a Datadog vincular la traza con el resultado del test.
+: Generado desde el backend de Synthetic Monitoring. Permite a Datadog vincular la traza con el resultado de la prueba.
 
 `x-datadog-parent-id: 0`
-: Para tener tests Synthetic como tramo (span) raíz de la traza generada.
+: Para que las pruebas Synthetic sean el tramo raíz de la traza generada.
 
 `x-datadog-origin: synthetics`
-: Para identificar las trazas generados a partir de tus tests de API. Los tramos de estas trazas están etiquetados (tag) con `ingestion_reason:synthetics`.
+: Para identificar las trazas generadas desde sus pruebas de API. Los tramos de estas trazas están etiquetados con `ingestion_reason:synthetics`.
 
 `x-datadog-origin: synthetics-browser`
-: Para identificar las trazas generadas a partir de tus tests de navegador. Estas trazas están etiquetadas con `ingestion_reason:synthetics-browser`.
+: Para identificar las trazas generadas desde sus pruebas de navegador. Estas trazas están etiquetadas con `ingestion_reason:synthetics-browser`.
 
 `x-datadog-sampling-priority: 1`
-: Para asegurarte de que el Agent conserva la traza.
+: Para asegurarse de que el Agent conserve la traza.
 {{% /tab %}}
-{{% tab "Contexto de rastreo W3C" %}}
-`traceparent: [version]-[trace id]-[parent id]-[trace flags]`
-: `version`: La especificación asume que la versión se configura en `00`.
-: `trace id`: ID de traza de 128 bits, hexadecimal en 32 caracteres. El ID de traza de origen es de 64 bits para conservar la compatibilidad con APM.
+{{% tab "W3C Trace Context" %}}
+`traceparent: [versión]-[ID de traza]-[id de padre]-[flags de traza]`
+: `version`: La especificación asume que la versión está establecida en `00`.
+: `trace id`: ID de traza de 128 bits, hexadecimal en 32 caracteres. El ID de traza de origen es de 64 bits para mantener la compatibilidad con APM.
 : `parent id`: ID de tramo de 64 bits, hexadecimal en 16 caracteres.
 : `trace flags`: Muestreado (`01`) o no muestreado (`00`)
 
@@ -89,19 +103,16 @@ Datadog utiliza el protocolo de rastreo distribuido y configura las siguientes c
 {{% /tab %}}
 {{< /tabs >}}
 
-### ¿Durante cuánto tiempo se conservan las trazas?
+### ¿Cuánto tiempo se conservan las trazas? {#how-long-are-traces-retained}
 
-Estas trazas se conservan durante 15 días con el filtro de conservación `Synthetics Default`, [igual que tus clásicas trazas APM][20].
+Estas trazas se conservan durante 15 días con el filtro de retención {{< ui >}}Synthetics Default{{< /ui >}}, [al igual que sus trazas de APM clásicas][20].
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 
 
-[1]: /es/synthetics/api_tests/http_tests/?tab=requestoptions
-[2]: /es/synthetics/multistep?tab=requestoptions
-[3]: /es/synthetics/browser_tests/
 [4]: /es/tracing/
 [5]: https://app.datadoghq.com/synthetics/settings/integrations
 [6]: /es/tracing/trace_collection/dd_libraries/python/

@@ -1,29 +1,35 @@
 ---
-description: Datadog と GitHub を使用して、CI パイプライン内のコードで公開されているシークレットを検出します。
+description: Datadog と GitHub を使用して、CI(継続的インテグレーション) パイプラインのコード内で公開されたシークレットを検出します。
 is_beta: true
 title: Secret Scanning と GitHub Actions
 ---
-GitHub Action ワークフローで [Datadog Secret Scanning][1] ジョブを実行します。このアクションは [Datadog Static Analyzer][8] (シークレットをスキャンします) をラップし、コードベースに対して実行して、その結果を Datadog にアップロードします。
+GitHub Actions のワークフローで [Datadog Secret Scanning][1] ジョブを実行します。このアクションは、シークレットをスキャンする [Datadog Static Analyzer][8] をラップし、コードベースに対して実行して、結果を Datadog にアップロードします。
+
+<div class="alert alert-info"><a href="/security/code_security/secret_scanning/#detect-secrets-in-git-history">Git の履歴スキャン</a>は、ホスト型スキャンでのみ利用できます。CI ベースのスキャンは、チェックアウトされたコミットを分析します。</div>
 
 ## ワークフロー {#workflow}
 
 `.github/workflows` にファイルを作成して、Datadog Secret Scanning ジョブを実行します。
 
-以下はワークフローファイルのサンプルです。
+以下はサンプルワークフローファイルです。
 
 ```yaml
+name: Datadog Secret Scanning
 on: [push]
 
+permissions:
+  contents: read
+
 jobs:
-  check-quality:
+  secret-scanning:
     runs-on: ubuntu-latest
-    name: Datadog Static Analyzer
+    name: Datadog Secret Scanner
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
-      - name: Check code meets quality standards
-        id: datadog-static-analysis
-        uses: DataDog/datadog-static-analyzer-github-action@v3
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - name: Check code does not contain exposed secrets
+        id: datadog-secret-scanning
+        uses: DataDog/datadog-static-analyzer-github-action@8340f18875fcefca86844b5f947ce2431387e552 # v3.0.0
         with:
           dd_app_key: ${{ secrets.DD_APP_KEY }}
           dd_api_key: ${{ secrets.DD_API_KEY }}
@@ -34,22 +40,22 @@ jobs:
           secrets_enabled: true
 ```
 
-Datadog API キーとアプリケーションキーを、組織レベルまたはリポジトリレベルのいずれかで [GitHub リポジトリのシークレット][4]として設定する**必要があります**。必ず、Datadog アプリケーションキーに `code_analysis_read` スコープを追加します。詳細については、「[API キーとアプリケーションキー][2]」を参照してください。
+Datadog の API(アプリケーションプログラミングインターフェイス) キーとアプリケーションキーを、組織レベルまたはリポジトリレベルで [GitHub リポジトリのシークレット][4] として **必ず**設定します。Datadog アプリケーションキーに `code_analysis_read` スコープを追加します。詳細については、[API キーとアプリケーションキー][2] を参照してください。
 
-`dd_site` は、必ずご使用の Datadog サイトに置き換えます。
+`dd_site` を、使用している Datadog サイトに置き換えます。
 
 ## 入力 {#inputs}
 
-以下のパラメーターを設定できます。
+以下のパラメータを設定できます。
 
 | 名前         | 説明                                                                                                                                             | 必須 | デフォルト         |
 |--------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|----------|-----------------|
-| `dd_api_key` | Datadog API キー。このキーは [Datadog 組織][2]によって作成され、[シークレット][2]として保存する必要があります。                                     | はい     |                 |
-| `dd_app_key` | Datadog アプリケーションキー。このキーは [Datadog 組織][2]によって作成され、[シークレット][4]として保存する必要があります。                             | はい     |                 |
-| `dd_site`    | 情報の送信先の [Datadog サイト][3]。                                                                                                          | いいえ      | `datadoghq.com` |
-| `cpu_count`  | アナライザーが使用する CPU の数を設定します。                                                                                                        | いいえ      | `2`             |
-| `enable_performance_statistics` | 分析されたファイルの実行時間統計を取得します。                                                                                                  | いいえ      | `false`         |
-| `debug`      | アナライザーにより、デバッグに役立つ追加ログを出力します。有効にするには、`yes` に設定します。                                                                 | いいえ      | `no`            |
+| `dd_api_key` | Datadog API キー。このキーは [Datadog 組織][2] によって作成され、[シークレット][2] として保存する必要があります。                                     | はい     |                 |
+| `dd_app_key` | Datadog アプリケーションキー。このキーは [Datadog 組織][2] によって作成され、[シークレット][4] として保存する必要があります。                             | はい     |                 |
+| `dd_site`    | 情報の送信先となる [Datadog サイト][3]。                                                                                                          | いいえ      | `datadoghq.com` |
+| `cpu_count`  | アナライザーが使用する CPU(中央処理装置) の数を設定します。                                                                                                        | いいえ      | `2`             |
+| `enable_performance_statistics` | 解析されたファイルの実行時間統計を取得します。                                                                                                  | いいえ      | `false`         |
+| `debug`      | デバッグに役立つ追加ログをアナライザーが出力できるようにします。有効にするには、`yes` に設定します。                                                                 | いいえ      | `no`            |
 
 
 

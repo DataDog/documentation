@@ -11,7 +11,7 @@ aliases:
 - /ko/workflows/logic_actions
 - /ko/service_management/workflows/actions_catalog/logic_actions/
 - /ko/service_management/workflows/actions/flow_control
-description: if 조건, switch 문, 루프, 대기 간격 및 분기 작업을 사용하여 워크플로에 제어 로직을 추가합니다.
+description: AI 결정, if 조건, switch 문, 루프, 대기 간격 및 분기 작업을 사용하여 워크플로에 제어 로직을 추가합니다.
 disable_toc: false
 further_reading:
 - link: /integrations/
@@ -21,7 +21,25 @@ is_beta: false
 title: 워크플로 로직
 type: workflows
 ---
-[Logic actions][1]을 사용하여 워크플로에 제어 로직을 추가합니다. 예를 들어, 조건에 따라 분기하거나, 작업을 반복 실행하거나, 대기 간격을 포함하는 등의 작업을 수행할 수 있습니다.
+{{< site-region region="gov2" >}}
+<div class="alert alert-info">Workflow Automation은 선택한 Datadog 사이트에서 Preview로 제공됩니다({{< region-param key=dd_site_name >}}).</div>
+{{< /site-region >}}
+
+[Logic actions][1]을 사용하여 워크플로에 제어 로직을 추가합니다. 예를 들어, AI 결정을 내리거나, 조건에 따라 분기하거나, 작업을 반복 실행하거나, 대기 간격을 포함하는 등의 작업을 수행할 수 있습니다.
+
+## Decision {#decision}
+
+{{< ui >}}Decision{{< /ui >}} 작업은 고정된 조건으로는 할 수 없는 판단을 내립니다. 예를 들어, 경보를 처리할 팀을 선택하거나 지원 사례의 심각도를 평가할 수 있습니다. {{< ui >}}State{{< /ui >}}에서 제공하는 컨텍스트를 기준으로 하나 이상의 질문을 평가하고 각 질문에 대한 답변을 반환합니다. Decision 작업은 60초 후 시간 초과되며 최대 1MiB의 요청을 허용합니다. 각 조직은 분당 최대 100,000개의 입력 토큰을 보낼 수 있습니다.
+
+| 질문 유형 | 용도 | 답변 |
+|---|---|---|
+| `noul` | 예 또는 아니요 질문에 답변합니다. | `noul`: 답변이 예일 확률(0에서 1 사이) |
+| `choice` | 여러 명명된 옵션 중 하나를 선택합니다. | `choice`: 선택된 옵션 및 각 옵션에 대한 `probabilities` |
+| `score` | 낮음에서 심각까지의 심각도와 같이 순서가 지정된 수준에 따라 평가합니다. | `score`: 숫자 점수 및 각 수준에 대한 `legend` 및 `probabilities` |
+
+답변을 [If 조건](#if-condition) 또는 [Switch 문](#switch-statement)의 입력으로 사용합니다. 각 답변은 `Steps.<step_name>.answers.<question_name>`에서 사용할 수 있습니다. 예를 들어, Switch 문은 `{{ Steps.Decision.answers.team.choice }}`.
+
+{{< img src="actions/workflows/actions/flow_control/decision.png" alt="Decision 작업이 선택되고 구성 탭이 열려 있는 워크플로 캔버스입니다. State 필드는 이전 단계의 컨텍스트를 보관하며, 선택 질문은 적용할 메모리 제한을 묻습니다." >}}
 
 ## If 조건 {#if-condition}
 

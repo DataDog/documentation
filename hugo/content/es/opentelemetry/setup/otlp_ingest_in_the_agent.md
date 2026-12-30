@@ -4,36 +4,37 @@ aliases:
 - /es/tracing/trace_collection/open_standards/otlp_ingest_in_the_agent/
 - /es/opentelemetry/otlp_ingest_in_the_agent/
 - /es/opentelemetry/interoperability/otlp_ingest_in_the_agent/
-description: Ingesta de datos de trazas OTLP a través del Datadog Agent
+description: Envíe datos de OTLP desde sus aplicaciones instrumentadas con OpenTelemetry
+  al punto de conexión de OTLP del Datadog Agent.
 further_reading:
-- link: https://www.datadoghq.com/about/latest-news/press-releases/datadog-announces-opentelemetry-protocol-support/
-  tag: Blog
-  text: Ingesta de OTLP en el Agent
 - link: /metrics/open_telemetry/otlp_metric_types
   tag: Documentación
-  text: Tipos de métricas OTLP
+  text: Metrics Types OTLP
 - link: /opentelemetry/runtime_metrics/
   tag: Documentación
   text: Métricas de tiempo de ejecución de OpenTelemetry
-title: Ingesta de OTLP por parte del Datadog Agent
+- link: https://www.datadoghq.com/architecture/datadog-agent-otlp-receiver-in-kubernetes/
+  tag: Centro de arquitectura
+  text: Receptor de OTLP del Datadog Agent en Kubernetes
+title: Configure el punto de conexión de OTLP del Datadog Agent
 ---
-La ingesta de OTLP en el Agent es una forma de enviar datos de telemetría directamente desde aplicaciones instrumentadas con [OpenTelemetry SDKs][1] al Datadog Agent. Desde las versiones 6.32.0 y 7.32.0, el Datadog Agent puede ingerir trazas OTLP y [métricas OTLP][2] a través de gRPC o HTTP. Desde las versiones 6.48.0 y 7.48.0, el Datadog Agent puede ingerir registros OTLP a través de gRPC o HTTP.
+El punto de conexión de OTLP del Datadog Agent es una forma de enviar datos de telemetría directamente desde aplicaciones instrumentadas con los [SDK de OpenTelemetry][1] al Datadog Agent. Es parte del Datadog Agent principal, por lo que no necesita ejecutar un Collector por separado. Desde las versiones 6.32.0 y 7.32.0, el Datadog Agent puede ingerir trazas OTLP y [métricas OTLP][2] a través de gRPC o HTTP. Desde las versiones 6.48.0 y 7.48.0, el Datadog Agent puede ingerir registros OTLP a través de gRPC o HTTP.
 
-La ingesta de OTLP en el Agent le permite utilizar funciones de observabilidad en el Datadog Agent. Los datos de aplicaciones instrumentadas con OpenTelemetry SDK no pueden utilizarse en algunos productos propietarios de Datadog, como App and API Protection, Continuous Profiler e Ingestion Rules. [Las métricas de tiempo de ejecución de OpenTelemetry son compatibles con algunos lenguajes][10].
+El punto de conexión de OTLP del Datadog Agent le permite utilizar funciones de observabilidad en el Datadog Agent. Algunos productos de Datadog, como App and API Protection, Continuous Profiler e Ingestion Rules, no admiten datos de aplicaciones instrumentadas con SDK upstream de OpenTelemetry. [Las métricas de tiempo de ejecución de OpenTelemetry son compatibles con algunos lenguajes][10].
 
-{{< img src="/opentelemetry/setup/dd-agent-otlp-ingest.png" alt="Diagrama: El SDK de OpenTelemetry envía datos a través del protocolo OTLP a un Collector con Datadog Exporter, el cual los reenvía a la plataforma de Datadog." style="width:100%;" >}}
-
-<div class="alert alert-info">Para ver qué funciones de Datadog son compatibles con esta configuración, consulte la <a href="/opentelemetry/compatibility/">tabla de compatibilidad de funciones</a> en <b>OTel to Datadog Agent (OTLP)</b>.</div>
+{{< img src="/opentelemetry/setup/otel-agents-otlp-endpoint.png" alt="Su aplicación, instrumentada con un SDK de OpenTelemetry, envía OTLP al punto de conexión de OTLP del Datadog Agent. El Datadog Agent lo envía a Datadog." style="width:100%;" >}}
 
 ## Configuración inicial {#initial-setup}
 
-Para comenzar, primero [instrumente su aplicación][3] con los SDK de OpenTelemetry. Luego, exporte los datos de telemetría en formato OTLP al Datadog Agent. La configuración de esto varía según el tipo de infraestructura en la que esté implementado su servicio, como se describe en la página a continuación. Aunque el objetivo es ser compatible con la versión más reciente de OTLP, la ingesta de OTLP en el Agent no es compatible con todas las versiones de OTLP. Las versiones de OTLP que son compatibles con el Datadog Agent son aquellas que también son compatibles con el receptor OTLP en el OpenTelemetry Collector. Para verificar las versiones exactas admitidas, verifique la versión `go.opentelemetry.io/collector` en el archivo `go.mod` del Agent.
+Para comenzar, primero [instrumente su aplicación][3] con los SDK de OpenTelemetry. Luego, exporte los datos de telemetría en formato OTLP al Datadog Agent. La configuración de esto varía según el tipo de infraestructura en la que esté implementado su servicio, como se describe en la página a continuación. Aunque el objetivo es ser compatible con la versión más reciente de OTLP, el punto de conexión de OTLP del Datadog Agent no es compatible con todas las versiones de OTLP. Las versiones de OTLP que son compatibles con el Datadog Agent son aquellas que también son compatibles con el receptor OTLP en el OpenTelemetry Collector. Para verificar las versiones exactas admitidas, verifique la versión `go.opentelemetry.io/collector` en el archivo `go.mod` del Datadog Agent.
 
-Lea la documentación de instrumentación de OpenTelemetry para comprender cómo apuntar su instrumentación al Agent. La sección `receiver` descrita a continuación sigue el [esquema de configuración del receptor OTLP de OpenTelemetry Collector][5].
+Lea la documentación de instrumentación de OpenTelemetry para comprender cómo apuntar su instrumentación al Datadog Agent. La sección `receiver` descrita a continuación sigue el [esquema de configuración del receptor OTLP de OpenTelemetry Collector][5].
 
-<div class="alert alert-warning">La configuración admitida es un Agent de ingesta implementado en cada servidor que genera datos de OpenTelemetry. No puede enviar telemetría de OpenTelemetry desde colectores o aplicaciones instrumentadas que se ejecutan en un servidor a un Agent en un servidor diferente. Pero, siempre que el Agent sea local para el colector o la aplicación instrumentada con SDK, puede configurar múltiples pipelines.</div>
+<div class="alert alert-warning">La configuración admitida es un Datadog Agent de ingesta implementado en cada servidor que genera datos de OpenTelemetry. No puede enviar telemetría de OpenTelemetry desde colectores o aplicaciones instrumentadas que se ejecutan en un servidor a un Datadog Agent en un servidor diferente. Pero, siempre que el Datadog Agent sea local para el colector o la aplicación instrumentada con SDK, puede configurar múltiples canalizaciones.</div>
 
-## Habilitación de la ingesta de OTLP en el Datadog Agent {#enabling-otlp-ingestion-on-the-datadog-agent}
+Para obtener recomendaciones sobre el nombre de servidor para la ingesta de OTLP por parte del Datadog Agent, consulte [Nombre de servidor y etiquetado][11].
+
+## Habilite el punto de conexión de OTLP del Datadog Agent {#enabling-otlp-ingestion-on-the-datadog-agent}
 
 {{< tabs >}}
 {{% tab "Servidor" %}}
@@ -70,7 +71,7 @@ Alternativamente, configure los puntos de conexión proporcionando el puerto a t
 - Para gRPC (`localhost:4317`): `DD_OTLP_CONFIG_RECEIVER_PROTOCOLS_GRPC_ENDPOINT`
 - Para HTTP (`localhost:4318`): `DD_OTLP_CONFIG_RECEIVER_PROTOCOLS_HTTP_ENDPOINT`
 
-Estos deben pasarse tanto al proceso del Agent principal como al proceso del Agent de trazas. Si se ejecuta en un entorno de contenedor, utilice `0.0.0.0` en lugar de `localhost` para asegurarse de que el servidor esté disponible en interfaces no locales.
+Estos deben pasarse a ambos procesos del Datadog Agent, el Agent principal y el Agent de trazas. Si se ejecuta en un entorno de contenedor, utilice `0.0.0.0` en lugar de `localhost` para asegurarse de que el servidor esté disponible en interfaces no locales.
 
 Configure gRPC o HTTP para esta función. Aquí tiene [una aplicación de ejemplo que muestra la configuración para ambos][1].
 
@@ -78,25 +79,25 @@ Configure gRPC o HTTP para esta función. Aquí tiene [una aplicación de ejempl
 {{% /tab %}}
 {{% tab "Docker" %}}
 
-1. Siga la [configuración del Agente de Datadog para Docker][1].
+1. Siga la [configuración del Datadog Docker Agent][1].
 
-2. Para el contenedor del Agente de Datadog, establezca las siguientes variables de entorno de punto de conexión y exponga el puerto correspondiente:
+2. Para el contenedor del Datadog Agent, establezca las siguientes variables de entorno de punto de conexión y exponga el puerto correspondiente:
    - Para gRPC: Establezca `DD_OTLP_CONFIG_RECEIVER_PROTOCOLS_GRPC_ENDPOINT` en `0.0.0.0:4317` y exponga el puerto `4317`.
    - Para HTTP: Establezca `DD_OTLP_CONFIG_RECEIVER_PROTOCOLS_HTTP_ENDPOINT` en `0.0.0.0:4318` y exponga el puerto `4318`.
 
 <div class="alert alert-danger">
-<strong>Problema conocido</strong>: A partir de la versión 7.61.0 del Agente, las pipelines de ingesta de OTLP pueden fallar al iniciarse en entornos Docker, mostrando el error: <code>Error running the OTLP ingest pipeline: failed to register process metrics: process does not exist</code>.<br><br>
+<strong>Problema conocido</strong>: A partir de la versión 7.61.0 del Datadog Agent, las canalizaciones de ingesta de OTLP pueden fallar al iniciarse en entornos Docker y mostrar el error: <code>Error running the OTLP ingest pipeline: failed to register process metrics: process does not exist</code>.<br><br>
 Si está utilizando una versión afectada, puede usar una de estas soluciones alternativas:<br><br>
-1. Establezca la variable de entorno <code>HOST_PROC</code> a <code>/proc</code> en su contenedor Docker del Agente.<br>
-2. Elimine <code>/proc/:/host/proc/:ro</code> de <code>volumes</code> en su contenedor Docker del Agente.<br>
-3. Establezca <code>pid</code> a <code>host</code> en su contenedor Docker del Agente.<br><br>
+1. Establezca la variable de entorno <code>HOST_PROC</code> a <code>/proc</code> en su contenedor Docker del Datadog Agent.<br>
+2. Elimine <code>/proc/:/host/proc/:ro</code> de <code>volumes</code> en su contenedor Docker del Datadog Agent.<br>
+3. Establezca <code>pid</code> a <code>host</code> en su contenedor Docker del Datadog Agent.<br><br>
 Estas configuraciones se pueden aplicar a través de <code>docker</code> comando o archivo Docker compose.</div>
 
 [1]: /es/agent/docker/
 {{% /tab %}}
 {{% tab "Datadog Operator" %}}
 
-1.  Siga la [configuración del Agente de Kubernetes][1] para la instalación base.
+1.  Siga las instrucciones de [configuración del Datadog Agent para Kubernetes][1] para la instalación básica.
 
 2.  Habilite el protocolo preferido gRPC o HTTP en el manifiesto `datadog-agent.yaml` de su Operator:
 
@@ -140,7 +141,7 @@ Esto habilita cada protocolo en el puerto predeterminado (`4317` para OTLP/gRPC 
 {{% /tab %}}
 {{% tab "Helm" %}}
 
-1.  Siga la [configuración del Agente de Kubernetes][1] para la instalación base.
+1.  Siga las instrucciones de [configuración del Datadog Agent para Kubernetes][1] para la instalación básica.
 
 2.  Habilite el protocolo preferido gRPC o HTTP en su archivo `datadog-values.yaml` de Helm:
 
@@ -233,7 +234,7 @@ La ingesta de registros de OTLP está deshabilitada de forma predeterminada para
 {{< tabs >}}
 {{% tab "Servidor" %}}
 
-1. Habilite la recopilación de logs siguiendo la [Host Agent Log collection setup][7]:
+1. Habilite la recopilación de registros siguiendo las instrucciones de [configuración de la recopilación de registros del Datadog Agent para servidores][7]:
 
    ```yaml
    logs_enabled: true
@@ -301,7 +302,7 @@ datadog:
 {{% /tab %}}
 {{% tab "Manual (Daemonset)" %}}
 
-Configure las siguientes variables de entorno en el contenedor del Agente principal:
+Configure las siguientes variables de entorno en el contenedor del Datadog Agent principal:
 
 ```yaml
 - name: DD_LOGS_ENABLED
@@ -316,11 +317,11 @@ Para obtener más información, consulte [recopilación de registros con su Daem
 {{% /tab %}}
 {{< /tabs >}}
 
-Existen muchas otras variables de entorno y configuraciones compatibles en el Agente de Datadog. Para obtener una descripción general, consulte [Agent configuration files][6].
+Existen muchas otras variables de entorno y configuraciones compatibles en el Datadog Agent. Para obtener una descripción general, consulte [los archivos de configuración del Datadog Agent][6].
 
 ## Envío de trazas, métricas y registros de OpenTelemetry al Datadog Agent {#sending-opentelemetry-traces-metrics-and-logs-to-datadog-agent}
 
-Después de habilitar la ingesta de OTLP en el Datadog Agent, configure su aplicación instrumentada con OpenTelemetry para exportar datos de telemetría al punto de conexión OTLP del Datadog Agent. Configure la variable de entorno `OTEL_EXPORTER_OTLP_ENDPOINT` en el entorno de su **aplicación** para dirigir los datos al Agent. Sin esta configuración, su aplicación no envía datos de telemetría al Agent, incluso si el receptor OTLP del Agent está habilitado.
+Después de habilitar la ingesta de OTLP en el Datadog Agent, configure su aplicación instrumentada con OpenTelemetry para exportar datos de telemetría al punto de conexión de OTLP del Datadog Agent. Configure la variable de entorno `OTEL_EXPORTER_OTLP_ENDPOINT` en el entorno de su **aplicación** para dirigir los datos al Datadog Agent. Sin esta configuración, su aplicación no envía datos de telemetría al Datadog Agent, incluso si el receptor de OTLP del Datadog Agent está habilitado.
 
 {{< tabs >}}
 {{% tab "Servidor" %}}
@@ -385,6 +386,34 @@ env:
 
 <div class="alert alert-info">Al configurar el punto de conexión para enviar trazas, asegúrese de utilizar la ruta correcta requerida por su biblioteca OTLP. Algunas bibliotecas esperan que las trazas se envíen a la <code>/v1/traces</code> ruta, mientras que otras utilizan la ruta raíz <code>/</code>.</div>
 
+## Reciba OTLP a través de un socket de dominio Unix {#receive-otlp-over-a-unix-domain-socket}
+
+El punto de conexión de OTLP del Datadog Agent puede escuchar en un socket de dominio Unix en lugar de un puerto TCP. Para cada protocolo, configure `transport` en `unix` y configure `endpoint` en la ruta del socket:
+
+```yaml
+otlp_config:
+  receiver:
+    protocols:
+      grpc:
+        transport: unix
+        endpoint: /var/run/datadog/otlp-grpc.sock
+      http:
+        transport: unix
+        endpoint: /var/run/datadog/otlp-http.sock
+```
+
+Para gRPC, también puede configurar las variables de entorno `DD_OTLP_CONFIG_RECEIVER_PROTOCOLS_GRPC_TRANSPORT` y `DD_OTLP_CONFIG_RECEIVER_PROTOCOLS_GRPC_ENDPOINT`.
+
+HTTP a través de un socket de dominio Unix requiere el Datadog Agent v7.76.0 o posterior. Las versiones anteriores rechazan la clave `transport` bajo `http`, y el punto de conexión de OTLP no se inicia para ningún protocolo.
+
+Si el Agent se detiene sin un apagado limpio, el archivo de socket puede permanecer y el punto de conexión de OTLP no logra iniciarse con `bind: address already in use`. Elimine el archivo de socket antes de reiniciar el Agent.
+
+Su aplicación debe poder acceder al archivo de socket. En contenedores, monte el directorio del socket tanto en el contenedor del Agent como en el contenedor de la aplicación.
+
+Conectarse al socket requiere permiso de escritura en el archivo de socket. El Agent crea el socket con los permisos de archivo predeterminados de su proceso, los cuales normalmente permiten que solo el usuario del Agent escriba en él. Ejecute la aplicación como el mismo usuario o cambie los permisos del socket.
+
+Configure el exportador OTLP de su SDK de OpenTelemetry para conectarse al socket. La compatibilidad con sockets de dominio Unix depende del SDK y del exportador, así que consulte la documentación del exportador de su SDK.
+
 ## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -396,3 +425,4 @@ env:
 [5]: https://github.com/open-telemetry/opentelemetry-collector/blob/main/receiver/otlpreceiver/config.md
 [6]: /es/agent/configuration/agent-configuration-files/
 [10]: /es/opentelemetry/runtime_metrics/
+[11]: /es/opentelemetry/config/hostname_tagging/#otlp-ingestion-by-the-datadog-agent

@@ -8,6 +8,9 @@ further_reading:
 - link: /data_jobs
   tag: Documentación
   text: 'Data Observability: Jobs Monitoring'
+- link: /monitors/types/data_observability/
+  tag: Documentación
+  text: Seguimiento de Data Observability
 - link: https://www.datadoghq.com/blog/databricks-serverless-jobs-datadog/
   tag: Blog
   text: Detecte problemas y optimice el gasto con Jobs Monitoring sin servidor de
@@ -57,6 +60,7 @@ Siga estos pasos para habilitar Data Observability: Jobs Monitoring para Databri
 
 1. Si creó un service principal **Databricks managed**, haga clic en su nombre. En la pestaña {{< ui >}}Secrets{{< /ui >}}, haga clic en {{< ui >}}Generate secret{{< /ui >}}.
    1. Establezca {{< ui >}}Lifetime (days){{< /ui >}} en el valor máximo permitido (730).
+   1. Establezca {{< ui >}}Scope{{< /ui >}} en `all-apis`.
 
    1. Haga clic en {{< ui >}}Generate{{< /ui >}}.
 
@@ -107,7 +111,7 @@ Siga estos pasos para habilitar Data Observability: Jobs Monitoring para Databri
 
 Si su espacio de trabajo de Databricks está implementado usando [Private Link Connectivity][25], Datadog no puede acceder a las API de Databricks directamente. Esto requiere el uso de un [Private Action Runner][26] implementado en su entorno.
 
-Consulte [Private Link Connectivity (Preview)][15] para obtener las instrucciones de configuración completas.
+Consulte [Private Link Connectivity][15] para obtener las instrucciones de configuración completas.
 
 [15]: /es/data_observability/jobs_monitoring/databricks/private_link
 [25]: https://docs.databricks.com/aws/en/security/network/front-end/front-end-private-connect
@@ -135,12 +139,12 @@ Consulte [Private Link Connectivity (Preview)][15] para obtener las instruccione
    1. En Databricks, vaya a {{< ui >}}SQL Warehouses{{< /ui >}} y seleccione el almacén que Datadog debe usar. Debe ser Pro o Serverless. Los almacenes Classic no son compatibles. Para reducir costos, utilice un almacén 2XS dedicado, con Auto Stop configurado de 5 a 10 minutos.
    1. Copie el ID de la página de descripción general del almacén (también es el último segmento de la URL del almacén) e ingréselo en el mosaico de integración.
    1. En la pestaña {{< ui >}}Permissions{{< /ui >}} del almacén (arriba a la derecha), otorgue al principal del token `CAN USE`.
-   1. Otorgue al principal del token acceso de lectura a las [tablas del sistema][20] de Unity Catalog. En {{< ui >}}SQL Editor{{< /ui >}}, ejecute los siguientes comandos utilizando el ID de cliente del principal (no su nombre para mostrar):
+   1. Otorgue al principal del token acceso de lectura a las [tablas del sistema][20] de Unity Catalog. Reemplace `<PRINCIPAL>` con el ID de aplicación (cliente) si el token pertenece a una entidad de servicio, o con el nombre principal de usuario (normalmente una dirección de correo electrónico) si el token pertenece a un usuario de Databricks. Luego, en {{< ui >}}SQL Editor{{< /ui >}}, ejecute los siguientes comandos:
 
       ```sql
-      GRANT USE CATALOG ON CATALOG system TO `<CLIENT-ID>`;
-      GRANT USE SCHEMA ON CATALOG system TO `<CLIENT-ID>`;
-      GRANT SELECT ON CATALOG system TO `<CLIENT-ID>`;
+      GRANT USE CATALOG ON CATALOG system TO `<PRINCIPAL>`;
+      GRANT USE SCHEMA ON CATALOG system TO `<PRINCIPAL>`;
+      GRANT SELECT ON CATALOG system TO `<PRINCIPAL>`;
       ```
 
       <div class="alert alert-info">El usuario que ejecuta estos comandos debe tener el <code>MANAGE</code> privilegio en <code>CATALOG system</code>.</div>
@@ -184,7 +188,7 @@ Datadog puede instalar y administrar un script de inicialización global en el e
 
 1. En la sección **Seleccionar productos para configurar la integración**, asegúrese de que el producto Data Observability: Jobs Monitoring esté **Habilitado**.
 1. En la sección {{< ui >}}Datadog Agent Setup{{< /ui >}}, seleccione el botón de alternancia {{< ui >}}Managed by Datadog{{< /ui >}}.
-1. Haga clic en {{< ui >}}Select API Key{{< /ui >}} para seleccionar una clave de Datadog API existente o crear una nueva clave de API de Datadog.
+1. Haga clic en {{< ui >}}Select API Key{{< /ui >}} para seleccionar una clave de API de Datadog existente o crear una nueva clave de API de Datadog.
 1. (Opcional) Deshabilite {{< ui >}}Enable Log Collection{{< /ui >}} si no desea recopilar registros de controladores y trabajadores para correlacionarlos con los trabajos.
 1. Haga clic en {{< ui >}}Save Databricks Workspace{{< /ui >}}.
    {{< img src="data_jobs/databricks/configure-data-jobs-monitoring-new-2.png" alt="En el mosaico de integración de Datadog-Databricks, Datadog Agent Setup al agregar un espacio de trabajo de Databricks. Datadog puede instalar y administrar un script de inicialización global." style="width:100%;" >}}
@@ -195,7 +199,7 @@ Datadog puede instalar y administrar un script de inicialización global en el e
 1. Haga clic en la pestaña {{< ui >}}Configured Products{{< /ui >}}
 1. Asegúrese de que el producto Data Observability: Jobs Monitoring esté **Habilitado**.
 1. En la sección {{< ui >}}Datadog Agent Setup{{< /ui >}}, seleccione el botón de alternancia {{< ui >}}Managed by Datadog{{< /ui >}}.
-1. Haga clic en {{< ui >}}Select API Key{{< /ui >}} para seleccionar una clave de Datadog API existente o crear una nueva clave de API de Datadog.
+1. Haga clic en {{< ui >}}Select API Key{{< /ui >}} para seleccionar una clave de API de Datadog existente o crear una nueva clave de API de Datadog.
 1. (Opcional) Deshabilite {{< ui >}}Enable Log Collection{{< /ui >}} si no desea recopilar registros de controladores y trabajadores para correlacionarlos con los trabajos.
 1. Haga clic en **Save Databricks Workspace** en la parte inferior de la ventana del navegador.
    {{< img src="data_jobs/databricks/configure-data-jobs-monitoring-existing.png" alt="En el mosaico de integración de Datadog-Databricks, Datadog Agent Setup para un espacio de trabajo de Databricks ya agregado a la integración. Datadog puede instalar y administrar un script de inicialización global." style="width:100%;" >}}
@@ -206,13 +210,12 @@ Opcionalmente, puede agregar etiquetas a su clúster de Databricks y a las métr
 |--------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | DD_TAGS                  | Agregue etiquetas al clúster de Databricks y a las métricas de rendimiento de Spark. Pares clave:valor separados por comas o espacios. Siga las [convenciones de etiqueta de Datadog][1]. Por ejemplo: `env:staging,team:data_engineering` |
 | DD_ENV                   | Anule la etiqueta `env` de entorno en las métricas, trazas y registros de este clúster. De forma predeterminada, se utiliza el nombre del espacio de trabajo de Databricks como env.|
-| DD_LOGS_CONFIG_PROCESSING_RULES | Filtre los registros recopilados con reglas de procesamiento. Consulte [Recopilación avanzada de registros][3] para obtener más detalles. |
+| DD_LOGS_CONFIG_PROCESSING_RULES | Filtre los registros recopilados con reglas de procesamiento. Consulte [Log Collection avanzada][3] para obtener más detalles. |
 
 
 [1]: /es/getting_started/tagging/
 [2]: https://docs.databricks.com/api/workspace/clusters/edit#spark_env_vars
 [3]: /es/agent/logs/advanced_log_collection/?tab=environmentvariable#global-processing-rules
-[4]: https://docs.databricks.com/aws/en/compute/serverless/
 
 {{% /tab %}}
 
@@ -248,13 +251,13 @@ Este enfoque se recomienda para clústeres en modo de acceso **Standard**.
 1. Para agregar el script de inicio a la política de clúster, en la sección {{< ui >}}Definition{{< /ui >}}, haga clic en {{< ui >}}Add Definition{{< /ui >}}. En el modal que se abre, complete los campos:
    1. En el menú desplegable {{< ui >}}Field{{< /ui >}}, seleccione {{< ui >}}init_scripts{{< /ui >}}.
    1. En el menú desplegable {{< ui >}}Source{{< /ui >}}, seleccione {{< ui >}}Volume{{< /ui >}}.
-   1. En {{< ui >}}Destination{{< /ui >}}, ingrese la ruta del volumen a su script de inicio.
+   1. En {{< ui >}}Destination{{< /ui >}}, ingrese la ruta del volumen a su script de inicialización.
    1. Haga clic en {{< ui >}}Add{{< /ui >}}.
 1. Configure las variables de entorno. Debe agregar cada una de las siguientes variables de entorno a la política de clúster que creó:
 
    | Clave                  | Descripción                  |
    |----------------------|------------------------------|
-   | DD_API_KEY           | Su [clave de Datadog API][1].   |
+   | DD_API_KEY           | Su [clave de API de Datadog][1].   |
    | DD_SITE              | Su [Datadog site][2].      |
    | DATABRICKS_WORKSPACE | Nombre de su Databricks Workspace. Debe coincidir con el nombre proporcionado en el [paso de integración de Datadog-Databricks](#configure-the-datadog-databricks-integration). |
 
@@ -272,7 +275,7 @@ Este enfoque se recomienda para clústeres en modo de acceso **Standard**.
       | WORKER_LOGS_ENABLED      | Recopile los registros de los trabajadores de Spark en Datadog.                                                                                                                            | false   |
       | DD_TAGS                  | Agregue etiquetas al clúster de Databricks y a las métricas de rendimiento de Spark. Pares clave:valor separados por comas o espacios. Siga las [convenciones de etiquetas de Datadog][4]. Por ejemplo: `env:staging,team:data_engineering` |         |
       | DD_ENV                   | Anule la etiqueta `env` de entorno en las métricas, trazas y registros de este clúster. De forma predeterminada, se utiliza el nombre del Databricks Workspace como env.                                                                                         |         |
-      | DD_LOGS_CONFIG_PROCESSING_RULES | Filtre los registros recopilados con reglas de procesamiento. Consulte [Recopilación avanzada de registros][5] para obtener más detalles. |         |
+      | DD_LOGS_CONFIG_PROCESSING_RULES | Filtre los registros recopilados con reglas de procesamiento. Consulte [Log Collection avanzada][5] para obtener más detalles. |         |
 
 1. Haga clic en {{< ui >}}Create{{< /ui >}} si está creando una nueva política o en {{< ui >}}Save{{< /ui >}} si está actualizando una política existente. Si actualiza una política existente, todos los clústeres que utilizan esa política aplican automáticamente los cambios en su siguiente reinicio. Si crea una nueva política, siga los pasos a continuación para aplicarla a sus clústeres.
 
@@ -336,14 +339,14 @@ Opcionalmente, también puede establecer otros parámetros del script de inicial
 
 | Variable                 | Descripción                                                                                                                                                      | Predeterminado |
 |--------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------|
-| DD_API_KEY               | Su [clave de Datadog API][1].                                                                                                                                        |         |
+| DD_API_KEY               | Su [clave de API de Datadog][1].                                                                                                                                        |         |
 | DD_SITE                  | Su [Datadog site][2].                                                                                                                                           |         |
 | DATABRICKS_WORKSPACE     | Nombre de su Databricks Workspace. Debe coincidir con el nombre proporcionado en el [paso de integración de Datadog-Databricks](#configure-the-datadog-databricks-integration). Encierre el nombre entre comillas dobles si contiene espacios en blanco. |         |
 | DRIVER_LOGS_ENABLED      | Recopile los registros del controlador de Spark en Datadog.                                                                                                                          | false   |
 | WORKER_LOGS_ENABLED      | Recopile los registros de los trabajadores de Spark en Datadog.                                                                                                                         | false   |
 | DD_TAGS                  | Agregue etiquetas al clúster de Databricks y a las métricas de rendimiento de Spark. Pares clave:valor separados por comas o espacios. Siga las [convenciones de etiquetas de Datadog][4]. Por ejemplo: `env:staging,team:data_engineering` |         |
 | DD_ENV                   | Anule la etiqueta `env` de entorno en las métricas, trazas y registros de este clúster. De forma predeterminada, se utiliza el nombre del Databricks Workspace como env.                                                                                         |         |
-| DD_LOGS_CONFIG_PROCESSING_RULES | Filtre los registros recopilados con reglas de procesamiento. Consulte [Recopilación avanzada de registros][5] para obtener más detalles. |         |
+| DD_LOGS_CONFIG_PROCESSING_RULES | Filtre los registros recopilados con reglas de procesamiento. Consulte [Log Collection avanzada][5] para obtener más detalles. |         |
 
 [1]: https://app.datadoghq.com/organization-settings/api-keys
 [2]: /es/getting_started/site/
@@ -402,14 +405,14 @@ Opcionalmente, también puede establecer otros parámetros del script de inicial
 
 | Variable                 | Descripción                                                                                                                                                      | Predeterminado |
 |--------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------|
-| DD_API_KEY               | Su [clave de Datadog API][1].                                                                                                                                        |         |
+| DD_API_KEY               | Su [clave de API de Datadog][1].                                                                                                                                        |         |
 | DD_SITE                  | Su [Datadog site][2].                                                                                                                                           |         |
 | DATABRICKS_WORKSPACE     | Nombre de su Databricks Workspace. Debe coincidir con el nombre proporcionado en el [paso de integración de Datadog-Databricks](#configure-the-datadog-databricks-integration). |         |
 | DRIVER_LOGS_ENABLED      | Recopile los registros del controlador de Spark en Datadog.                                                                                                                          | false   |
 | WORKER_LOGS_ENABLED      | Recopile los registros de los trabajadores de Spark en Datadog.                                                                                                                         | false   |
 | DD_TAGS                  | Agregue etiquetas al clúster de Databricks y a las métricas de rendimiento de Spark. Pares clave:valor separados por comas o espacios. Siga las [convenciones de etiquetas de Datadog][4]. Por ejemplo: `env:staging,team:data_engineering` |         |
 | DD_ENV                   | Anule la etiqueta `env` de entorno en las métricas, trazas y registros de este clúster. De forma predeterminada, se utiliza el nombre del Databricks Workspace como env.                                                                                          |         |
-| DD_LOGS_CONFIG_PROCESSING_RULES | Filtre los registros recopilados con reglas de procesamiento. Consulte [Recopilación avanzada de registros][5] para obtener más detalles. |         |
+| DD_LOGS_CONFIG_PROCESSING_RULES | Filtre los registros recopilados con reglas de procesamiento. Consulte [Log Collection avanzada][5] para obtener más detalles. |         |
 
 
 [1]: https://app.datadoghq.com/organization-settings/api-keys
@@ -440,6 +443,16 @@ En Datadog, vea la página [Data Observability: Jobs Monitoring][6] para ver una
 
 Si algunos trabajos no son visibles, navegue a la página [Configuration][9] para entender por qué. Esta página enumera todos sus trabajos de Databricks que aún no están configurados con el Agent en sus clústeres, junto con orientación para completar la configuración.
 
+## Trabajos anidados {#nested-jobs}
+
+Un trabajo de Databricks puede activar otro trabajo con una tarea Run Job. Jobs Monitoring muestra el trabajo principal y el trabajo secundario como trabajos separados, cada uno con sus propias ejecuciones. El tramo de la tarea Run Job del trabajo principal incluye un enlace de tramo a la ejecución del trabajo secundario que activó.
+
+La ejecución del trabajo principal también registra los clústeres en los que se ejecutan sus trabajos secundarios. Esto incluye los clústeres de los trabajos que esos trabajos secundarios activan a su vez. Los registros de la ejecución principal incluyen los registros de estos clústeres.
+
+Los clústeres en los que se ejecutan los trabajos secundarios también necesitan el Datadog Agent. El Agent en cada clúster envía las métricas de utilización y los registros de ese clúster. El [Datadog managed global init script][36] instala el Agent en cada clúster del área de trabajo al inicio, excepto en los clústeres en modo de acceso **Standard**. Si instala el Agent con una política de clúster o en clústeres específicos, aplique la misma configuración a los clústeres de los trabajos secundarios.
+
+El usuario o la entidad de servicio que conecta Datadog al área de trabajo necesita `CAN VIEW` en cada trabajo secundario. Sin él, Datadog excluye los clústeres de ese trabajo de la ejecución principal. El mosaico de integración de Databricks muestra entonces una advertencia que enumera los trabajos principales afectados. Para obtener más detalles, consulte la sección [Permisos del área de trabajo](#workspace-permissions).
+
 ## Solución de problemas {#troubleshooting}
 
 Si no ve ningún dato en Jobs Monitoring después de instalar el producto, siga estos pasos.
@@ -458,7 +471,7 @@ Si no ve ningún dato en Jobs Monitoring después de instalar el producto, siga 
 
 ### Los datos no aparecen después de una ejecución exitosa del script de inicio{#data-not-appearing-after-a-successful-init-script-run}
 
-1. **Validación de la clave de API:** Si el script de inicio se instaló manualmente, utilice el [punto de conexión de validación de clave de API][25] para asegurarse de que la clave de Datadog API especificada en el script sea válida.
+1. **Validación de la clave de API:** Si el script de inicio se instaló manualmente, utilice el [punto de conexión de validación de clave de API][25] para asegurarse de que la clave de API de Datadog especificada en el script sea válida.
 1. **Validación del Agent:** El script de inicio instala el Datadog Agent. Para asegurarse de que esté instalado correctamente, conéctese al clúster mediante SSH y ejecute el comando de estado del Agent:
   ```shell
   sudo datadog-agent status
@@ -475,7 +488,7 @@ Configure la siguiente variable de entorno en la sección {{< ui >}}Advanced Con
 DD_LOGS_CONFIG_PROCESSING_RULES=[{\"type\": \"exclude_at_match\",\"name\": \"drop_all_logs\",\"pattern\": \".*\"}]
 ```
 
-### Permisos{#permissions}
+### Permisos {#permissions}
 El usuario o la entidad de servicio que se conecta a su espacio de trabajo de Databricks debe tener habilitados los siguientes derechos de espacio de trabajo, además de los permisos descritos a continuación:
 
 - {{< ui >}}Workspace access{{< /ui >}}
@@ -496,17 +509,24 @@ Elija uno de los siguientes enfoques para el usuario o la entidad de servicio:
   | [Query][23]                            | CAN VIEW
   | [SQL warehouse][24]                    | CAN MONITOR
 
-#### Permisos de datos de costos {#cost-data-permissions}
+#### Permisos de las tablas del sistema {#system-table-permissions}
 
-Además, para que Datadog acceda a sus datos de costos de Databricks en Data Observability: Jobs Monitoring o [Cloud Cost Management][26], el usuario o la entidad de servicio utilizada para consultar las [tablas del sistema][27] debe tener los siguientes permisos:
-   - `CAN USE` permiso en el almacén SQL.
-   - Acceso de lectura a las [tablas del sistema][27] dentro de Unity Catalog. En Databricks, abra el {{< ui >}}SQL Editor{{< /ui >}} y ejecute los siguientes comandos, utilizando el ID de cliente de la entidad de servicio (no su nombre para mostrar):
-   ```sql
-   GRANT USE CATALOG ON CATALOG system TO `<CLIENT-ID>`;
-   GRANT USE SCHEMA ON CATALOG system TO `<CLIENT-ID>`;
-   GRANT SELECT ON CATALOG system TO `<CLIENT-ID>`;
-   ```
-   El usuario que los otorgue debe tener el privilegio `MANAGE` en `CATALOG system`.
+Las instrucciones de [Configuración](#setup) conceden `SELECT` en `CATALOG system`. Si no desea conceder `SELECT` a nivel de catálogo, utilice la siguiente alternativa granular, que otorga a la entidad de servicio acceso solo a los recursos que Datadog requiere:
+
+permiso - `CAN USE` en el SQL warehouse proporcionado durante la configuración.
+- `USE CATALOG` y permisos `USE SCHEMA`, así como acceso de lectura a las cinco tablas del sistema requeridas. Reemplace `<CLIENT-ID>` con el ID de aplicación (cliente) de la entidad de servicio, no su nombre para mostrar. Luego, en Databricks, abra {{< ui >}}SQL Editor{{< /ui >}} y ejecute los siguientes comandos:
+
+  ```sql
+  GRANT USE CATALOG ON CATALOG system TO `<CLIENT-ID>`;
+  GRANT USE SCHEMA ON CATALOG system TO `<CLIENT-ID>`;
+  GRANT SELECT ON TABLE system.access.column_lineage TO `<CLIENT-ID>`;
+  GRANT SELECT ON TABLE system.billing.usage TO `<CLIENT-ID>`;
+  GRANT SELECT ON TABLE system.access.workspaces_latest TO `<CLIENT-ID>`;
+  GRANT SELECT ON TABLE system.billing.list_prices TO `<CLIENT-ID>`;
+  GRANT SELECT ON TABLE system.billing.account_prices TO `<CLIENT-ID>`;
+  ```
+
+  El usuario que ejecuta estos comandos debe tener el privilegio `MANAGE` en `CATALOG system`.
 
 #### Acceso al texto de la consulta {#query-text-access}
 
@@ -524,7 +544,7 @@ Agregue la entidad de servicio a `databricks_pii_access` para usar las siguiente
 
 Los datos de costos de Databricks, Jobs Monitoring en clústeres all-purpose y job, y las métricas de [Quality Monitoring][35] a nivel de tabla no dependen del texto de la consulta y no se ven afectados.
 
-La membresía al grupo es necesaria además de las concesiones de [tabla del sistema](#cost-data-permissions). Una entidad que está en el grupo pero carece de `SELECT` en `CATALOG system` aún no puede leer el historial de consultas.
+La pertenencia a grupos controla si el texto de la consulta SQL se enmascara. No reemplaza los permisos de las tablas del sistema que requiere la integración. Utilice las concesiones a nivel de catálogo en la sección [Configuración](#setup) o las concesiones granulares en la sección [Permisos de las tablas del sistema](#system-table-permissions).
 
 Para crear el grupo y agregar la entidad de servicio:
 
@@ -587,7 +607,7 @@ Con [Databricks Networking Restrictions][12], es posible que Datadog no tenga ac
 
 Si controla el acceso a la API de Databricks con [listas de acceso IP][13], incluya en la lista de permitidos las direcciones específicas de Datadog {{< region-param key="ip_ranges_url_webhooks" link="true" text="webhook IP addresses" >}} permite que Datadog se conecte a las Databricks APIs en su área de trabajo. Consulte la documentación de Databricks para configurar listas de acceso IP para [áreas de trabajo individuales][16] a fin de otorgar acceso a la Datadog API.
 
-Para hacer un seguimiento de las áreas de trabajo que utilizan [Databricks Private Link][14], consulte [Conectividad de Private Link (versión preliminar)][15].
+Para hacer un seguimiento de las áreas de trabajo que utilizan la conectividad [Databricks Private Link][14], consulte [Private Link Connectivity][15].
 
 [15]: /es/data_observability/jobs_monitoring/databricks/private_link
 
@@ -596,7 +616,7 @@ Para hacer un seguimiento de las áreas de trabajo que utilizan [Databricks Priv
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://app.datadoghq.com/integrations/databricks?search=databricks
-[4]: https://docs.databricks.com/en/security/secrets/index.html
+[4]: https://docs.databricks.com/aws/en/compute/serverless/
 [6]: https://app.datadoghq.com/data-jobs/
 [7]: /es/data_jobs
 [8]: https://docs.databricks.com/api/workspace/jobs/submit
@@ -613,8 +633,6 @@ Para hacer un seguimiento de las áreas de trabajo que utilizan [Databricks Priv
 [23]: https://docs.databricks.com/aws/en/security/auth/access-control#query-acls
 [24]: https://docs.databricks.com/aws/en/security/auth/access-control#sql-warehouse-acls
 [25]: https://docs.datadoghq.com/es/api/latest/authentication/?code-lang=curl#validate-api-key
-[26]: https://docs.datadoghq.com/es/cloud_cost_management
-[27]: https://docs.databricks.com/aws/en/admin/system-tables/
 [28]: /es/getting_started/tagging/
 [29]: https://docs.databricks.com/aws/en/compute/configure#compute-log-delivery
 [30]: https://docs.databricks.com/aws/en/admin/system-tables/query-history
@@ -623,3 +641,4 @@ Para hacer un seguimiento de las áreas de trabajo que utilizan [Databricks Priv
 [33]: https://docs.databricks.com/aws/en/admin/users-groups/groups
 [34]: https://docs.databricks.com/aws/en/compute/serverless/
 [35]: /es/data_observability/quality_monitoring/data_warehouses/databricks/
+[36]: ?tab=datadogmanagedglobalinitscriptrecommended#install-the-datadog-agent

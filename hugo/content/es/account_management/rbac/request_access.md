@@ -14,10 +14,6 @@ further_reading:
   text: Acceso para empresas
 title: Solicitar acceso
 ---
-{{< callout url="#" btn_hidden="true" header="false" >}}
-Solicitar acceso está en versión preliminar y se está implementando gradualmente. Es posible que aún no esté disponible en su organización.
-{{< /callout >}}
-
 ## Descripción general {#overview}
 
 Obtener acceso a una función en Datadog podría significar saber a quién preguntar, enviar un ticket y esperar una respuesta. Para las organizaciones que gestionan muchos roles y usuarios, esto ralentiza a los usuarios y crea trabajo manual para los administradores.
@@ -28,9 +24,9 @@ Solicitar acceso permite que un usuario pida el permiso que necesita directament
 
 **Nota**: Debe tener el permiso `user_access_manage`.
 
-Para habilitar las solicitudes de aprobación manual o automática para su organización, navegue a [Organization Settings][1] y seleccione {{< ui >}}Access Controls{{< /ui >}}, luego cree la configuración correspondiente. Consulte [Configuración de solicitudes de acceso como administrador](#configuring-access-requests-as-an-administrator) para obtener detalles de configuración.
+Request Access está habilitado de forma predeterminada. Cada organización tiene una configuración de aprobación manual, la cual puede editar desde [Organization Settings][1] en {{< ui >}}Access Control{{< /ui >}}. Para permitir que los usuarios obtengan roles específicos sin revisión manual, cree una configuración de aprobación automática. Consulte [Configuración de solicitudes de acceso como administrador](#configuring-access-requests-as-an-administrator) para obtener detalles de configuración.
 
-Para deshabilitar las solicitudes de aprobación manual o automática, elimine todas las configuraciones correspondientes. La deshabilitación es especialmente relevante si usted gestiona el acceso a través de un proceso interno de elevación de acceso independiente.
+Para deshabilitar Request Access, deshabilite la configuración de aprobación manual y deshabilite o elimine cualquier configuración de aprobación automática. La configuración de aprobación manual no se puede eliminar. La deshabilitación es especialmente relevante si usted gestiona el acceso a través de un proceso interno de elevación de acceso independiente.
 
 ## Solicitar acceso como usuario final {#requesting-access-as-an-end-user}
 
@@ -63,28 +59,33 @@ Para solicitar acceso a un activo individual, vaya al activo y haga clic en {{< 
 
 ## Configuración de solicitudes de acceso como administrador {#configuring-access-requests-as-an-administrator}
 
-Navegue a [Organization Settings][1] y seleccione {{< ui >}}Access Controls{{< /ui >}} para configurar y administrar todas las configuraciones de solicitud de acceso. Necesita el permiso `user_access_manage` para acceder a esta página.
+Navegue a [Organization Settings][1] y seleccione {{< ui >}}Access Control{{< /ui >}} para configurar y administrar todas las configuraciones de solicitud de acceso. Necesita el permiso `user_access_manage` para acceder a esta página.
 
 ### Aprobación manual {#manual-approval}
 
-La aprobación manual escala una solicitud a una lista de aprobadores, quienes pueden aprobarla o denegarla. Su organización admite una configuración de aprobación manual, y habilitarla activa las solicitudes manuales para cada rol en la organización.
+La aprobación manual escala una solicitud a una lista de aprobadores, quienes pueden aprobarla o denegarla. Su organización tiene una configuración de aprobación manual, la cual Datadog crea automáticamente. Habilitarla activa las solicitudes manuales para cada rol en la organización. Puede habilitar o deshabilitar la configuración, pero no puede eliminarla.
 
-1. Navegue a [Organization Settings][1] y seleccione {{< ui >}}Access Controls{{< /ui >}}.
-2. Cree una configuración de aprobación manual.
-3. Seleccione los usuarios que pueden aprobar solicitudes. Solo los usuarios con el permiso `user_access_manage` son elegibles.
+Para cambiar los aprobadores:
 
-Si no designa aprobadores, cada usuario con `user_access_manage` aún puede aprobar o denegar solicitudes, pero ninguno de ellos recibe notificaciones por correo electrónico.
+1. Navegue a [Organization Settings][1] y seleccione {{< ui >}}Access Control{{< /ui >}}.
+1. Edite la configuración de aprobación manual.
+1. Seleccione los usuarios que pueden aprobar solicitudes. Solo los usuarios con el permiso `user_access_manage` son elegibles.
+1. Haga clic en {{< ui >}}Save{{< /ui >}}.
 
-Los aprobadores revisan las solicitudes pendientes desde la pestaña {{< ui >}}Pending Requests{{< /ui >}} en la página de Controles de acceso, donde cada solicitud muestra al solicitante, el rol y la justificación del solicitante. Datadog envía un correo electrónico al solicitante después de que un aprobador toma una medida.
+Cuando Datadog crea la configuración, agrega hasta 15 aprobadores predeterminados. Los aprobadores predeterminados son usuarios activos, excluyendo cuentas de servicio, que poseen los tres permisos `user_access_manage`, `billing_edit` y `org_management`, comenzando con las cuentas más antiguas. La configuración requiere al menos un aprobador y admite hasta 100.
+
+Datadog envía un correo electrónico a cada aprobador cuando un usuario envía una solicitud. Los usuarios con `user_access_manage` que no son aprobadores aún pueden aprobar o denegar solicitudes, pero no reciben notificaciones por correo electrónico.
+
+Los aprobadores revisan las solicitudes pendientes desde la pestaña {{< ui >}}Pending Requests{{< /ui >}} en la página Access Control, donde cada solicitud muestra al solicitante, el rol y la justificación del solicitante. Datadog envía un correo electrónico al solicitante cuando un aprobador aprueba la solicitud.
 
 ### Aprobación automática para roles y permisos {#auto-approval-for-roles-and-permissions}
 
 La aprobación automática permite que los usuarios elegibles se desbloqueen inmediatamente, sin un paso de revisión manual.
 
-1. Navegue a [Organization Settings][1] y seleccione {{< ui >}}Access Controls{{< /ui >}}.
-2. Cree una configuración de aprobación automática. Su organización admite hasta 10 configuraciones.
-3. Seleccione los roles que esta configuración aprueba automáticamente.
-4. Opcionalmente, restrinja qué usuarios, equipos o roles pueden activar esta configuración. Si deja este campo vacío, la configuración se aplica a todos los usuarios.
+1. Navegue a [Organization Settings][1] y seleccione {{< ui >}}Access Control{{< /ui >}}.
+1. Cree una configuración de aprobación automática. Su organización admite hasta 10 configuraciones.
+1. Seleccione los roles que esta configuración aprueba automáticamente.
+1. Opcionalmente, restrinja qué usuarios, equipos o roles pueden activar esta configuración. Si deja este campo vacío, la configuración se aplica a todos los usuarios.
 
 ### Acceso temporal (Vista previa) {#temporary-access-preview}
 
@@ -105,7 +106,7 @@ La aprobación automática de activos extiende el mismo modelo de autoservicio a
 - Variables globales Synthetic
 - Ubicaciones privadas Synthetic
 
-Habilitar un tipo de recurso aplica la configuración a cada recurso de ese tipo. Al igual que la aprobación automática de roles y permisos, las configuraciones de aprobación automática de activos pueden limitarse a usuarios, equipos o roles específicos. Configure el alcance del solicitante por separado para cada nivel de acceso. Por ejemplo, puede permitir que todos los usuarios soliciten acceso de visualización a tableros mientras limita las solicitudes de acceso de edición a un equipo específico.
+Habilitar un tipo de recurso aplica la configuración a cada recurso de ese tipo. Al igual que la aprobación automática de roles y permisos, las configuraciones de aprobación automática de activos pueden limitarse a usuarios, equipos o roles específicos. Configure el alcance del solicitante por separado para cada nivel de acceso. Por ejemplo, puede permitir que todos los usuarios soliciten acceso de visualización a paneles mientras limita las solicitudes de acceso de edición a un equipo específico.
 
 ## Audit Trail {#audit-trail}
 
@@ -118,6 +119,7 @@ Cuando un usuario solicita acceso debido a un permiso faltante, Datadog seleccio
 ## Limitaciones {#limitations}
 
 - Su organización admite una configuración de aprobación manual y hasta 10 configuraciones de aprobación automática.
+- Una configuración de aprobación manual requiere al menos un aprobador y admite hasta 100. Datadog agrega hasta 15 aprobadores predeterminados automáticamente. Consulte la sección [Aprobación manual](#manual-approval).
 - Si ningún rol en su organización contiene el permiso requerido, el usuario no tiene opción de solicitar acceso para él.
 - Las solicitudes otorgan un rol completo, no un solo permiso. Si necesita un control más preciso, cree un rol limitado solo a los permisos requeridos y establézcalo como la opción de aprobación automática o manual.
 

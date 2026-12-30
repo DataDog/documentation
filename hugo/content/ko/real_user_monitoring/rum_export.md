@@ -2,22 +2,21 @@
 description: RUM 및 Product Analytics 이벤트를 자체 클라우드 스토리지로 전달하여 데이터 웨어하우스에 적재하거나 장기간
   보존합니다.
 further_reading:
-- link: /real_user_monitoring/explorer/
+- link: /real_user_monitoring/investigate_problems/explore_retained_data/
   tag: 설명서
   text: RUM Explorer에 대해 자세히 알아보기
-- link: /real_user_monitoring/rum_without_limits/
+- link: /real_user_monitoring/retain_and_recover_valuable_sessions/
   tag: 설명서
   text: RUM without Limits에 대해 자세히 알아보기
 - link: /product_analytics/
   tag: 설명서
   text: Product Analytics에 대해 자세히 알아보기
+- link: https://www.datadoghq.com/blog/export-pipelines/
+  tag: 블로그
+  text: Export Pipelines을 사용하여 RUM 및 Product Analytics 데이터 내보내기
 private: true
-title: Pipelines 내보내기
+title: Export Pipelines
 ---
-{{< callout url="https://www.datadoghq.com/product-preview/export-pipelines/" btn_hidden="false" header="미리 보기에 참여하세요!">}}
-Export Pipelines는 미리 보기로 제공되고 있습니다.
-{{< /callout >}}
-
 ## 개요 {#overview}
 
 Export Pipelines는 수집된 Real User Monitoring(RUM)과 Product Analytics 이벤트를 사용자가 소유한 클라우드 스토리지 버킷(Amazon S3, Azure Blob Storage 또는 Google Cloud Storage)에 JSON 또는 Parquet 형식으로 스트리밍합니다.
@@ -48,7 +47,10 @@ Export Pipelines는 [Real User Monitoring][4]과 [Product Analytics][5]에서 �
 
 - 애플리케이션에서 RUM 또는 Product Analytics가 활성화되어 있거나 둘 다 활성화되어 있어야 합니다.
 - 클라우드 공급자([Amazon Web Services][6], [Azure][7] 또는 [Google Cloud][8])에 대한 Datadog 통합이 설정되어 있어야 합니다.
-- Datadog 사용자에게 `rum_write_archives` 권한이 있어야 합니다. [Role Based Access Control][1]을 참조하세요.
+- Datadog 사용자에게 대상에 해당하는 클라우드 통합에 대한 읽기 권한이 있습니다. [Role Based Access Control][1]을 참조하세요. 각 통합에 대한 읽기 권한은 다음과 같습니다:
+    - Amazon S3: `aws_configuration_read`
+    - Azure Blob Storage: `azure_configuration_read`
+    - Google Cloud Storage: `gcp_configuration_read`
 
 ## 내보내기 파이프라인 설정 {#set-up-an-export-pipeline}
 
@@ -147,7 +149,7 @@ Export Pipelines는 [Real User Monitoring][4]과 [Product Analytics][5]에서 �
 
    * `PutObject`는 내보내기 파일을 업로드하는 데 필요합니다.
    * `GetObject`는 **Test Configuration**을 실행하는 데 필요합니다. 이 작업은 테스트 파일을 작성한 후 다시 읽어 액세스 권한을 검증합니다.
-   * 리소스 값은 `/*`(으)로 끝나야 합니다. 이러한 권한은 버킷 내 객체에 적용됩니다.
+   * 리소스 값은 `/*`로 끝나야 합니다. 이러한 권한은 버킷 내 객체에 적용됩니다.
 
 2. 버킷 이름을 수정합니다.
 3. 필요시 정책의 적용 범위를 특정 경로로 제한합니다.
@@ -177,7 +179,7 @@ Export Pipelines는 [Real User Monitoring][4]과 [Product Analytics][5]에서 �
 {{% /tab %}}
 {{< /tabs >}}
 
-**참고:** 버킷이 IP 주소를 기준으로 네트워크 액세스를 제한하는 경우, 웹훅 IP 범위를 {{< region-param key="ip_ranges_url" link="true" text="IP ranges list">}} 허용 목록에 추가합니다.
+**참고:** 버킷이 IP 주소를 기준으로 네트워크 액세스를 제한하는 경우, 웹훅 IP 범위를 {{< region-param key="ip_ranges_url" link="true" text="IP ranges list">}} 의 웹훅 IP를 추가해야 합니다.
 
 ### 4. Datadog에서 파이프라인 구성 {#4-configure-the-pipeline-in-datadog}
 
@@ -212,7 +214,7 @@ Export Pipelines는 [Real User Monitoring][4]과 [Product Analytics][5]에서 �
 
 파이프라인을 생성하면 Export Pipelines 페이지에 다음 중 하나의 상태가 표시됩니다.
 
-| 상태| 의미|
+| 상태| 의미                                                                                                                        |
 |----------|--------------------------------------------------------------------------------------------------------------------------------|
 | Active | Datadog이 이벤트를 성공적으로 내보내고 있습니다.                                                                                      |
 | Pending| 파이프라인이 방금 생성되거나 업데이트되었습니다. 첫 업로드가 시작되기까지 몇 분 정도 기다립니다.                                         |
