@@ -38,13 +38,15 @@ Before using Metric Sync, you need:
 
 ### Permissions for plans and execution
 
-The `plan`, `execute`, `status`, and `result` commands require both Product Analytics Warehouse Model Write (`product_analytics_warehouse_model_write`) and Product Analytics Metrics Write (`product_analytics_metrics_write`). A server-side plan does not change definitions, but it requires the same write permissions as execution. There is no plan-only application key scope.
+| <span style="display:inline-block; min-width:380px">Permission</span> | Required for |
+| ---------- | ------------ |
+| Product Analytics Warehouse Model Write<br>(`product_analytics_warehouse_model_write`) | `plan`, `execute`, `status`, and `result` |
+| Product Analytics Metrics Write<br>(`product_analytics_metrics_write`) | `plan`, `execute`, `status`, and `result` |
+| Product Analytics Certified Metrics Write<br>(`product_analytics_certified_metrics_write`) | `plan` and `execute`, when `options.is_certified` is `true` (default) |
 
-For `plan` and `execute`, `options.is_certified: true` also requires Product Analytics Certified Metrics Write (`product_analytics_certified_metrics_write`). This option defaults to `true`. Setting it to `false` removes only this certified metrics requirement.
-
-To check YAML without credentials, run `metric-sync validate ./metrics`. Validation runs locally and does not replace a server-side `plan`.
-
-<div class="alert alert-warning">Give the write-capable application key only to trusted CI jobs, including jobs that run <code>plan</code>.</div>
+- **`plan` requires write permissions**: A server-side plan does not change definitions, but it requires the same permissions as `execute`. There is no plan-only application key scope, so give the application key only to trusted CI jobs, including jobs that run `plan`.
+- **Skip the certified metrics permission**: Set `options.is_certified: false` to sync metrics without certifying them.
+- **Check YAML without credentials**: Run `metric-sync validate ./metrics`. Validation runs locally and does not replace a server-side `plan`.
 
 ## Install the CLI
 
