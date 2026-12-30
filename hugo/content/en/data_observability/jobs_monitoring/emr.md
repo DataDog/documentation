@@ -16,7 +16,7 @@ further_reading:
 
 If you are using [EMR on EKS][13], follow these [instructions for setting up Jobs Monitoring on Kubernetes][14].
 
-If you are using Amazon EMR Serverless, see [Jobs Monitoring for Spark on Amazon EMR Serverless][17].
+If you are using Amazon EMR Serverless, see [Jobs Monitoring for Amazon EMR Serverless][17].
 
 ## Requirements
 

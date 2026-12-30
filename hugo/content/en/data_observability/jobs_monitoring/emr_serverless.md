@@ -1,5 +1,5 @@
 ---
-title: "Enable Data Observability: Jobs Monitoring for Spark on Amazon EMR Serverless"
+title: "Enable Data Observability: Jobs Monitoring for Amazon EMR Serverless"
 description: "Collect Amazon EMR Serverless job runs through the Datadog AWS integration, and send Spark traces with the Datadog Java agent in a custom image."
 further_reading:
     - link: '/data_observability/jobs_monitoring/'
@@ -116,20 +116,20 @@ The base image must match the release label of your application:
 | `emr-7.12.0` | `public.ecr.aws/emr-serverless/spark/emr-7.12.0:latest` |
 | `emr-spark-8.2.0` | `public.ecr.aws/emr-serverless/spark4/emr-spark-8.2.0:latest` |
 
-1. In an empty directory, download the Datadog Java agent. Version 1.71.0 or later is required to link Spark traces to AWS job runs:
+If your application already uses a custom image, only one extra step is required: add the `USER root`, `ARG`, `RUN`, and `USER hadoop:hadoop` lines from the following Dockerfile to the end of your own Dockerfile. Then rebuild and push your image, and [set the new image on your application](#set-the-image-on-your-application).
 
-   ```shell
-   curl -fLo dd-java-agent.jar https://github.com/DataDog/dd-trace-java/releases/download/v<VERSION>/dd-java-agent-<VERSION>.jar
-   ```
+To build a new image:
 
-1. In the same directory, create a file named `Dockerfile`:
+1. In an empty directory, create a file named `Dockerfile`. Replace `<VERSION>` with the version of the Datadog Java agent. Version 1.71.0 or later is required to link Spark traces to AWS job runs:
 
    ```dockerfile
    FROM public.ecr.aws/emr-serverless/spark/emr-7.12.0:latest
 
    USER root
-   COPY dd-java-agent.jar /opt/datadog/dd-java-agent.jar
-   RUN chmod 0644 /opt/datadog/dd-java-agent.jar
+   ARG DD_JAVA_AGENT_VERSION=<VERSION>
+   RUN mkdir -p /opt/datadog \
+     && curl -fL -o /opt/datadog/dd-java-agent.jar "https://github.com/DataDog/dd-trace-java/releases/download/v${DD_JAVA_AGENT_VERSION}/dd-java-agent-${DD_JAVA_AGENT_VERSION}.jar" \
+     && chmod 0644 /opt/datadog/dd-java-agent.jar
 
    # EMR Serverless runs the image as the hadoop user
    USER hadoop:hadoop
@@ -310,8 +310,7 @@ The headers contain your Datadog API key. To keep the key out of the job setting
 
 1. Start a job run in your EMR Serverless application, and wait for it to finish.
 1. In Datadog, open [Data Observability: Jobs Monitoring][1] and search for the job name.
-
-If you set up both parts, the AWS job run and the Spark application are separate traces, connected by a span link.
+1. Open the job run. If you set up both parts, the setup works if you see an `emr_serverless.job` span for the AWS job run, with the Spark spans below it. The Spark spans contain the details of the Spark application, jobs, and stages.
 
 ## Troubleshooting
 

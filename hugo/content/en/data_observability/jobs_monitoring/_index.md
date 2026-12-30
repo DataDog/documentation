@@ -59,7 +59,7 @@ Data Observability: Jobs Monitoring also supports Apache Spark jobs on the follo
   {{< image-card href="/data_observability/jobs_monitoring/dataproc/" src="integrations_logos/google_cloud_dataproc.png" alt="GCP Dataproc" >}}
 {{< /card-grid >}}
 
-For Spark on Amazon EMR Serverless (Preview), see [Jobs Monitoring for Spark on Amazon EMR Serverless][4].
+For Amazon EMR Serverless (Preview), see [Jobs Monitoring for Amazon EMR Serverless][4].
 
 ## Explore Data Observability: Jobs Monitoring
 
