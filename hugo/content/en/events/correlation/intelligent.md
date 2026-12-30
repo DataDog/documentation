@@ -12,6 +12,8 @@ further_reading:
 
 Intelligent Correlation automatically aggregates Monitor alerts into cases based on related infrastructure dependencies, underlying telemetry, and other heuristics. Intelligent Correlation relies on relationships identified within your infrastructure based on the underlying telemetry. It considers only alerts from monitors that notify a paging integration or are tagged high priority. If there isn't enough telemetry to establish these relationships, or if your monitors don't meet these criteria, you might not see any correlated cases.
 
+For new correlators, Datadog recommends using Topology Correlation instead of Intelligent Correlation to group alerts based on the dependencies between your services or network devices. For more information, see [Topology Correlation][4].
+
 ## Enable Intelligent Correlation
 
 Enabling the Intelligent Correlator applies to your entire Datadog organization. After it's enabled, it evaluates incoming monitor alerts, automatically grouping related ones into cases. You can return to the same page at any time to adjust the tag filters or disable the Correlator.
@@ -50,3 +52,4 @@ Intelligent Correlation generates cases automatically after it finds related ale
 [1]: https://app.datadoghq.com/event/settings/correlation
 [2]: https://app.datadoghq.com/event/correlation/rule/new?tab=intelligent
 [3]: https://app.datadoghq.com/event/correlation
+[4]: /events/correlation/topology/
