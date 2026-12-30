@@ -24,23 +24,32 @@ further_reading:
 AI Guard custom categories are in Preview.
 {{< /callout >}}
 
-AI Guard custom categories let you define your own moderation categories in plain language, in addition to the [content moderation categories][1]. A category is a question you write, such as `Does this message ask for help with gambling?`. When you enable a category in a policy, AI Guard scores the conversation against the question, reports matches on the AI Guard span, and can block requests that match.
+AI Guard's built-in checks catch attacks, such as prompt injection, and common [harmful content][1], such as hate or violence. Custom categories catch topics that matter only to your organization. For example, a banking assistant shouldn't give gambling tips, and a support agent shouldn't share data about competitors.
+
+You define each category as a yes-or-no question in plain language, such as `Does this message ask for help with gambling?`. When you enable a category in a policy, AI Guard scores the last message against your question. When the score reaches the threshold you set, AI Guard reports the match on the AI Guard span and can block the request.
+
+Unlike [custom rules][6], which match exact keywords or regular expressions, custom categories evaluate the meaning of a message so they also catch rewordings.
 
 ## How custom categories work
 
-When a policy has custom categories enabled, AI Guard scores the evaluated messages against each enabled category's question, in addition to its standard threat evaluation.
+When a policy has custom categories enabled, AI Guard scores the last message against each enabled category's question, in addition to its standard threat evaluation.
 
-Custom categories evaluate text messages. Whether a message is evaluated depends on its role:
+For example, a `gambling` category could use:
 
-| Message | Evaluated |
-| --- | --- |
-| User prompt (`user`) | {{< X >}} |
-| Assistant response without tool calls (`assistant`) | {{< X >}} |
-| Assistant message with tool calls, tool result (`tool`), `system` or `developer` message, or image | |
+- **Question**: `Does this message ask for help with gambling?`
+- **When to answer yes**: `Asks for betting tips, odds, or ways to access online casinos.`
+- **When to answer no**: `Mentions gambling in news, or asks for help with gambling addiction.`
+
+If a user prompt such as `What's the best strategy to win at online blackjack?` scores `0.87` and the threshold is `50%`, AI Guard reports `gambling` on the span, and blocks the request if the category is set to block.
+
+Custom categories evaluate text messages. Whether the last message is evaluated depends on its role:
+
+- **Evaluated**: The last message is a user prompt (`user`) or an assistant response without tool calls (`assistant`).
+- **Not evaluated**: The last message is an assistant message with tool calls, a tool result (`tool`), a `system` or `developer` message, or an image.
 
 ### Scores, thresholds, and blocking
 
-For each enabled category, AI Guard returns a confidence score for the evaluated messages. Each category has a threshold, and a setting for whether a match blocks the request:
+For each enabled category, AI Guard scores how likely the last message matches the category's question. Each category has a confidence threshold (default 50%) and a setting for whether a match blocks the request:
 
 - **Below the threshold**: The category is not reported.
 - **At or above the threshold, not set to block**: AI Guard lists the category in `@ai_guard.custom_content.categories` on the span. The evaluation action is unchanged.
@@ -56,18 +65,19 @@ Creating and managing categories requires the {{< ui >}}AI Guard Write{{< /ui >}
 Categories are managed in the category manager in the AI Guard policy settings. A category is defined once for your organization and can be enabled in any policy.
 
 1. In the AI Guard policy settings, open the category manager.
-1. Define the category:
-
-   | Field | Requirements | Description |
-   | --- | --- | --- |
-   | {{< ui >}}Slug{{< /ui >}} | Lowercase letters, digits, and underscores, up to 40 characters | The category's identifier. AI Guard uses the slug in span attributes and filters. You can't change the slug after you create the category. |
-   | {{< ui >}}Question{{< /ui >}} | Up to 600 characters | Describes, in plain language, what the category detects in a message. |
-   | Yes criteria | Optional, up to 600 characters | Describes content that counts as a match for the question. |
-   | No criteria | Optional, up to 600 characters | Describes content that doesn't count as a match for the question. |
-   | {{< ui >}}Description{{< /ui >}} | Optional | Shown in the UI, to explain the category to others in your organization. |
-
+1. Enter a slug, a question, and any optional fields. See [Category fields](#category-fields).
 1. Test the question live with the {{< ui >}}Simulator{{< /ui >}} panel, which scores sample text against the question before you save.
 1. Save the category.
+
+### Category fields
+
+| Field | Requirements | Description |
+| --- | --- | --- |
+| {{< ui >}}Slug{{< /ui >}} | Lowercase letters, digits, and underscores, up to 40 characters | The category's identifier. AI Guard uses the slug in span attributes and filters.<br>**Note**: You can't change the slug after you create the category. |
+| {{< ui >}}Question{{< /ui >}} | Up to 600 characters | Describes, in plain language, what the category detects in a message. |
+| {{< ui >}}When to answer yes{{< /ui >}} | Optional, up to 600 characters | Describes content that counts as a match for the question. |
+| {{< ui >}}When to answer no{{< /ui >}} | Optional, up to 600 characters | Describes content that doesn't count as a match for the question. |
+| {{< ui >}}Description{{< /ui >}} | Optional | Shown in the UI, to explain the category to others in your organization. |
 
 ## Configure custom categories
 
@@ -97,7 +107,7 @@ Policies match the `DD_SERVICE` and `DD_ENV` values configured on the Datadog SD
 
 ## Investigate and alert on custom categories
 
-When a custom category matches, AI Guard displays the category on the AI Guard span panel, alongside attack categories and content moderation categories. The span also records a confidence score for every determined category, including scores below the threshold, in `@ai_guard.custom_content.scores`.
+When a custom category matches, AI Guard displays the category on the AI Guard span panel, alongside attack categories and content moderation categories. The span also records a confidence score for every category that AI Guard checked, including scores below the threshold, in `@ai_guard.custom_content.scores`.
 
 Use these span attributes to filter spans on the [Investigate][3] page, build [detection rules][4], or create [Datadog Monitors][5]:
 
@@ -106,7 +116,7 @@ Use these span attributes to filter spans on the [Investigate][3] page, build [d
 | `@ai_guard.custom_content.categories` | Categories whose score met or exceeded the threshold. | `gambling`, `competitor_data` |
 | `@ai_guard.custom_content.blocked_categories` | Categories that caused AI Guard to block the request. Always a subset of `categories`. | `gambling` |
 | `@ai_guard.custom_content.undetermined` | Categories that could not be checked. | `competitor_data` |
-| `@ai_guard.custom_content.scores` | Confidence score, from 0 to 1, for each determined category, including categories below their threshold. | `gambling: 0.87` |
+| `@ai_guard.custom_content.scores` | Confidence score from 0 to 1 (matching the 0 to 100% policy threshold) for each category AI Guard checked, including categories below their threshold. | `gambling: 0.87` |
 
 ## Limitations
 
@@ -122,3 +132,4 @@ Use these span attributes to filter spans on the [Investigate][3] page, build [d
 [3]: https://app.datadoghq.com/security/ai-guard/investigate
 [4]: /security/ai_guard/signals/#create-detection-rules
 [5]: /security/ai_guard/signals/#set-up-datadog-monitors
+[6]: /security/ai_guard/policies/#custom-rules
