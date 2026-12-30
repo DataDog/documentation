@@ -1,6 +1,6 @@
 ---
-title: API and MCP
-description: Access Bits Security Analyst investigations and knowledge sources through the API, Terraform, and AI agents connected to the Datadog MCP Server.
+title: API, Terraform, and MCP
+description: Use the API or AI agents connected to the Datadog MCP Server to access Bits Security Analyst investigations and knowledge sources, and use Terraform to manage knowledge sources.
 further_reading:
 - link: "/api/latest/bits-security-analyst"
   tag: "API"
@@ -16,7 +16,7 @@ Use the [Bits Security Analyst API][1] to retrieve investigations and their resu
 
 ## Manage knowledge sources with the API or Terraform
 
-Each type of [knowledge source][4] has its own API endpoints and Terraform resource. The Terraform resources require Datadog provider v4.35.0 or later.
+Each type of [knowledge source][4] has its own [API endpoints][1] and Terraform resource. The Terraform resources require Datadog provider v4.35.0 or later. The following table maps each knowledge source name in the UI to its API name and Terraform resource:
 
 | Knowledge source | API name | Terraform resource |
 | ---------------- | -------- | ------------------ |
@@ -26,7 +26,7 @@ Each type of [knowledge source][4] has its own API endpoints and Terraform resou
 
 ## MCP
 
-AI agents connected to the [Datadog MCP Server][2] can use the Bits Security Analyst API through [code execution][3]. To change knowledge sources, the agent needs [write operations][8].
+AI agents connected to the [Datadog MCP Server][2] can use the Bits Security Analyst API through [code execution][3]. To let an agent change knowledge sources, [enable write operations][8].
 
 ## Further reading
 

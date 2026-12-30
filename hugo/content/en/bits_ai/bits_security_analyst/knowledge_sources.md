@@ -64,7 +64,7 @@ To turn a skill off without deleting it, use its toggle in the **Enabled** colum
 
 ## Manage knowledge sources programmatically
 
-You can also manage knowledge sources with the API, Terraform, or AI agents connected to the Datadog MCP Server. See [API and MCP][2].
+You can also manage knowledge sources with the API, Terraform, or AI agents connected to the Datadog MCP Server. See [API, Terraform, and MCP][2].
 
 ## View when Bits uses knowledge in an investigation
 
