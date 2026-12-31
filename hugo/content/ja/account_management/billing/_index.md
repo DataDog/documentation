@@ -93,7 +93,7 @@ IoT の課金に関する詳細については、[Datadog の料金ページ][7]
 | 送金                                                                                                                                                                                | remittances@datadoghq.com    |
 | 発注書のコピー                                                                                                                                                                             | purchaseorders@datadoghq.com |
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< whatsnext desc="請求に関する個々のトピック:">}}
     {{< nextlink href="account_management/billing/pricing/" >}}料金{{< /nextlink >}}
@@ -106,7 +106,7 @@ IoT の課金に関する詳細については、[Datadog の料金ページ][7]
     {{< nextlink href="account_management/billing/apm_tracing_profiler/" >}}APM (分散型トレーシングおよび継続的プロファイラー){{< /nextlink >}}
     {{< nextlink href="account_management/billing/serverless/" >}}Serverless{{< /nextlink >}}
     {{< nextlink href="account_management/billing/rum/" >}}Real User Monitoring{{< /nextlink >}}
-    {{< nextlink href="account_management/billing/ci_visibility/" >}}CI Visibility{{< /nextlink >}}
+    {{< nextlink href="account_management/billing/ci_visibility/" >}}CI/CD 最適化{{< /nextlink >}}
     {{< nextlink href="account_management/billing/aws/" >}}AWS インテグレーション{{< /nextlink >}}
     {{< nextlink href="account_management/billing/azure/" >}}Azure インテグレーション{{< /nextlink >}}
     {{< nextlink href="account_management/billing/alibaba/" >}}Alibaba インテグレーション{{< /nextlink >}}

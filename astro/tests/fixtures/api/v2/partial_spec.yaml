@@ -260,22 +260,6 @@ components:
       required: true
       schema:
         type: string
-    ChangeRequestDecisionIDPathParameter:
-      description: The identifier of the change request decision.
-      example: decision-id-0
-      in: path
-      name: decision_id
-      required: true
-      schema:
-        type: string
-    ChangeRequestIDPathParameter:
-      description: The identifier of the change request.
-      example: CHM-1234
-      in: path
-      name: change_request_id
-      required: true
-      schema:
-        type: string
     CloudAccountID:
       description: Cloud Account id.
       in: path
@@ -14319,6 +14303,26 @@ paths:
       summary: Get SLO report
       tags:
         - Rendering Shapes
+  /api/v2/slo/report/{report_id}/status:
+    get:
+      deprecated: true
+      description: Get the status of the SLO report job.
+      operationId: GetSLOReportJobStatus
+      parameters:
+        - description: The ID of the report job.
+          in: path
+          name: report_id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+      summary: Get SLO report status
+      tags:
+        - Rendering Shapes
+      x-unstable: '**Note**: This feature is in private beta and is no longer accepting
+        requests for access.'
   /api/v2/srcmap:
     post:
       description: |-

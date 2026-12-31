@@ -43,7 +43,7 @@ Ces paramètres vous permettent d'exclure des binaires des actions de réponse o
 
 ### Autorisations de réponse {#response-permissions}
 
-Les réponses automatisées et manuelles nécessitent des [autorisations RBAC][5] spécifiques :
+Les réponses automatisées et manuelles nécessitent des [autorisations RBAC][5] spécifiques :
 
 - L'autorisation `security_monitoring_cws_agent_rules_actions` permet aux utilisateurs de configurer la réponse automatisée et de répondre manuellement aux menaces.
   - Un utilisateur disposant du rôle Datadog Admin doit créer un rôle incluant cette autorisation, puis attribuer ce rôle uniquement aux utilisateurs qui gèrent la réponse automatisée ou qui doivent exécuter des actions de réponse manuelles.
@@ -62,12 +62,12 @@ Le résultat est une détection des menaces suivie d'une atténuation immédiate
 
 ### Disponibilité de la réponse automatisée {#automated-response-availability}
 
-Si la réponse automatisée est active pour une règle d'Agent, vous pouvez la vérifier dans la règle :
+Si la réponse automatisée est active pour une règle d'Agent, vous pouvez la vérifier dans la règle :
 
 1. Dans [Agent Configuration][2], ouvrez la règle.
 2. Confirmez que {{< ui >}}Automated response{{< /ui >}} apparaît dans la liste des actions actives.
 
-Pour vérifier si la réponse automatisée s'applique à une règle ayant généré un signal :
+Pour vérifier si la réponse automatisée s'applique à une règle ayant généré un signal :
 
 1. Dans [Signals][1], ouvrez le signal.
 2. Affichez {{< ui >}}Next Steps{{< /ui >}}. Si la réponse automatisée est disponible pour la règle correspondante, {{< ui >}}Proactively block threats{{< /ui >}} affiche {{< ui >}}Automated response enabled{{< /ui >}}.
@@ -78,7 +78,7 @@ Par défaut, toutes les règles de l'Agent prêtes à l'emploi (OOTB) sont activ
 
 #### États de protection {#protection-states}
 
-Une règle de l'Agent peut se trouver dans l'un des états suivants :
+Une règle de l'Agent peut se trouver dans l'un des états suivants :
 
 - **Inactif :** L'Agent ne surveille pas les événements de la règle et n'envoie pas de détections au backend Datadog.
 - **Actif :** Il s'agit du paramètre par défaut pour les règles activées. L'Agent surveille la règle activée et affiche les détections dans [Signals][1].
@@ -86,7 +86,7 @@ Une règle de l'Agent peut se trouver dans l'un des états suivants :
 
 <div class="alert alert-info">La réponse automatisée est appliquée à toutes les menaces détectées après l'activation de la réponse automatisée. La réponse automatisée n'est pas rétroactive.</div>
 
-Pour activer la réponse automatisée sur une règle d'Agent :
+Pour activer la réponse automatisée sur une règle d'Agent :
 
 1. Dans [Agent Configuration][2], ouvrez une règle. S'il n'y a pas d'action {{< ui >}}Automated response{{< /ui >}} dans la section {{< ui >}}Agent's actions{{< /ui >}}, alors la réponse automatisée n'est pas disponible pour cette règle.
 2. Cliquez sur {{< ui >}}Edit{{< /ui >}}.
@@ -112,7 +112,7 @@ La réponse manuelle vous permet de protéger votre infrastructure depuis le pan
 
 Confirmez que chaque environnement avec des hosts ou des conteneurs exécutant l'Agent avec Workload Protection activé répond à ces exigences :
 
-- Datadog **Agent 7.78** ou version ultérieure sur les hosts devant exécuter des actions de réponse.
+- Datadog **Agent 7.78.1** ou version ultérieure sur les hôtes devant exécuter des actions de réponse.
 - [**Remote Configuration**][3] est activé afin que les politiques de réponse puissent être transmises à l'Agent.
 - L'application est activée par défaut dans `system-probe` comme décrit dans [Configurer l'application de l'Agent](#configure-agent-enforcement).
 

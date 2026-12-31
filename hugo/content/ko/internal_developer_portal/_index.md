@@ -4,7 +4,7 @@ description: Datadog의 Internal Developer Portal은 실시간 텔레메트리, 
 disable_toc: false
 further_reading:
 - link: getting_started/internal_developer_portal/
-  tag: 문서
+  tag: 설명서
   text: Internal Developer Portal 시작하기
 - link: https://www.datadoghq.com/blog/platform-engineering-metrics/
   tag: 블로그
@@ -38,6 +38,10 @@ further_reading:
   text: Datadog에서 IDP 살펴보기
 title: Internal Developer Portal
 ---
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-warning">선택한 <a href="/getting_started/site">Datadog 사이트</a>에서는 Scorecards가 지원되지 않습니다 ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 {{< img src="tracing/internal_developer_portal/scrolling_the_catalog.mp4" alt="Internal Developer Portal Catalog 페이지를 스크롤하고, 서비스를 클릭하여 상위 및 하위 서비스가 표시된 종속성 그래프를 보여주는 영상입니다." video=true >}}
 
 ## 개요 {#overview}

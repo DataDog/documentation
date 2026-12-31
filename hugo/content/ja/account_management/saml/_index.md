@@ -23,7 +23,7 @@ Datadog アカウントに [SAML (Security Assertion Markup Language)][1] を構
 **注**:
 
 {{% site-region region="us,us3,us5,eu,ap1,ap2,uk1" %}}
-- Datadog アカウントで SAML が有効化されていない場合は、[サポートチーム][2] に有効化を依頼してください。
+- Datadog アカウントで SAML が有効化されていない場合は、[サポートチーム][10] に有効化を依頼してください。
 {{% /site-region %}}
 - このドキュメントは、SAML アイデンティティプロバイダー (IdP ) をすでに持っていることを前提としています。SAML IdP を持っていない場合は、[Active Directory][3]、[Auth0][4]、[Google][5]、[LastPass][6]、[Microsoft Entra ID][3]、[Okta][7]、[SafeNet][8] など、Datadog とインテグレーションしている IdP はいくつかあります。
 - SAML 構成には、[Datadog 管理者][9] アクセスが必要です。
@@ -104,7 +104,7 @@ AttributeStatement に **eduPersonPrincipalName** が存在する場合、この
 
 JIT プロビジョニングを使用すると、初めてログインしようとしたときに Datadog 内にユーザーアカウントが作成されます。したがって、管理者がユーザーアカウントを 1 つずつ手動で作成する必要がなくなります。この場合、招待メールは送信されません。
 
-組織によっては、すべてのユーザーを Datadog に招待したくない場合もあります。アカウントの SAML の動作を変更したい場合は、[Datadog サポート][2] にお問い合わせください。特定のユーザーを Datadog にアクセスさせたくない場合、IdP がアサーションを Datadog に送信しないように構成するかどうかは、組織次第です。
+組織によっては、すべてのユーザーを Datadog に招待したくない場合もあります。アカウントの SAML の動作を変更したい場合は、[Datadog サポート][10] にお問い合わせください。特定のユーザーを Datadog にアクセスさせたくない場合、IdP がアサーションを Datadog に送信しないように構成するかどうかは、組織次第です。
 
 管理者は、新しい JIT ユーザーにデフォルトのロールを設定できます。デフォルトのロールは {{< ui >}}Standard{{< /ui >}} ですが、新しい JIT ユーザーを {{< ui >}}Read-Only{{< /ui >}} や {{< ui >}}Administrators{{< /ui >}}、またはカスタムロールとして追加することもできます。
 
@@ -145,3 +145,4 @@ IdP 始動のログイン機能を有効にして構成を保存した後、ア�
 [7]: https://developer.okta.com/docs/concepts/saml/
 [8]: https://thalesdocs.com/sta/operator/applications/apps_saml/index.html
 [9]: /ja/account_management/users/default_roles/
+[10]: /ja/help/

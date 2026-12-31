@@ -8,6 +8,9 @@ further_reading:
 - link: /data_jobs
   tag: Documentation
   text: 'Data Observability : Jobs Monitoring'
+- link: /monitors/types/data_observability/
+  tag: Documentation
+  text: Monitor Data Observability
 - link: https://www.datadoghq.com/blog/databricks-serverless-jobs-datadog/
   tag: Blog
   text: Détectez les problèmes et optimisez les dépenses avec la surveillance des
@@ -36,10 +39,10 @@ Suivez ces étapes pour activer Data Observability : Jobs Monitoring pour Databr
 
 #### Créez et configurez le principal de service dans Databricks {#create-and-configure-the-service-principal-in-databricks}
 
-1. Si vous souhaitez utiliser un principal de service **géré par Microsoft Entra ID** au lieu d'un principal **géré par Databricks**, enregistrez d'abord une application dans Microsoft Entra ID ([documentation Microsoft Entra][22]) :
+1. Si vous souhaitez utiliser un principal de service **géré par Microsoft Entra ID** au lieu d'un principal **géré par Databricks**, enregistrez d'abord une application dans Microsoft Entra ID ([documentation Microsoft Entra][22]) :
    1. Connectez-vous au [centre d'administration Microsoft Entra][23] en tant qu'administrateur d'applications cloud au minimum. Si votre organisation possède plusieurs locataires, basculez vers le bon en utilisant **Répertoires + abonnements**.
    1. Accédez à **Entra ID > Inscriptions d'applications**, puis cliquez sur **Nouvelle inscription**.
-   1. Saisissez un nom, sélectionnez **Comptes dans cet annuaire organisationnel uniquement (locataire unique)**, puis cliquez sur **S'inscrire** :
+   1. Saisissez un nom, sélectionnez **Comptes dans cet annuaire organisationnel uniquement (locataire unique)**, puis cliquez sur **S'inscrire** :
    1. Sur la page **Vue d'ensemble** de l'application, notez l'**ID d'application (client)** et l'**ID de répertoire (locataire)**.
    1. Cliquez sur **Certificats et secrets > Secrets client > Nouveau secret client**. Saisissez une description, définissez l'expiration sur le maximum autorisé (730 jours) et cliquez sur **Ajouter**. Copiez la valeur du secret généré. Elle ne s'affiche qu'une seule fois.
 1. En tant qu'**administrateur de l'espace de travail Databricks**, accédez à {{< ui >}}Settings{{< /ui >}} en cliquant sur votre profil dans le coin supérieur droit de l'espace de travail.
@@ -57,6 +60,7 @@ Suivez ces étapes pour activer Data Observability : Jobs Monitoring pour Databr
 
 1. Si vous avez créé un principal de service **géré par Databricks**, cliquez sur son nom. Sous l'onglet {{< ui >}}Secrets{{< /ui >}}, cliquez sur {{< ui >}}Generate secret{{< /ui >}}.
    1. Définissez {{< ui >}}Lifetime (days){{< /ui >}} sur la valeur maximale autorisée (730).
+   1. Définissez {{< ui >}}Scope{{< /ui >}} sur `all-apis`.
 
    1. Cliquez sur {{< ui >}}Generate{{< /ui >}}.
 
@@ -66,7 +70,7 @@ Suivez ces étapes pour activer Data Observability : Jobs Monitoring pour Databr
 
    Si vous avez créé un principal de service **Microsoft Entra ID managed**, utilisez l'ID client et le secret que vous avez générés dans Microsoft Entra ID.
 
-1. Sur l'onglet {{< ui >}}Permissions{{< /ui >}}, cliquez sur {{< ui >}}Grant access{{< /ui >}}. Recherchez le nouveau principal de service, accordez-lui l'autorisation {{< ui >}}Manage{{< /ui >}}, et cliquez sur {{< ui >}}Save{{< /ui >}}.
+1. Sous l'onglet {{< ui >}}Permissions{{< /ui >}}, cliquez sur {{< ui >}}Grant access{{< /ui >}}. Recherchez le nouveau principal de service, accordez-lui l'autorisation {{< ui >}}Manage{{< /ui >}}, et cliquez sur {{< ui >}}Save{{< /ui >}}.
 
 #### Ajoutez l'espace de travail Databricks à Datadog {#add-the-databricks-workspace-to-datadog}
 
@@ -91,8 +95,8 @@ Suivez ces étapes pour activer Data Observability : Jobs Monitoring pour Databr
    1. Ajoutez le principal de service au groupe `databricks_pii_access` au niveau du compte. La surveillance des jobs Serverless ainsi que la surveillance des entrepôts SQL et des requêtes nécessitent cette appartenance, car Databricks masque le texte des requêtes SQL pour les principaux en dehors du groupe. Consultez [Accès au texte de la requête](#query-text-access) pour connaître toutes les exigences.
 1. Dans la section **Sélectionnez les produits pour configurer l'intégration**, assurez-vous que Data Observability: Jobs Monitoring est {{< ui >}}Enabled{{< /ui >}}.
 1. Dans la section {{< ui >}}Datadog Agent Setup{{< /ui >}}, choisissez soit
-    - [Géré par Datadog (recommandé)](?tab=datadogmanagedglobalinitscriptrecommended#install-the-datadog-agent) : Datadog installe et gère l'Agent avec un script d'initialisation global dans l'espace de travail.
-    - [Manuellement](?tab=manuallyinstallaglobalinitscript#install-the-datadog-agent) : Suivez les [instructions ci-dessous](?tab=manuallyinstallaglobalinitscript#install-the-datadog-agent) pour installer et gérer le script d'initialisation afin d'installer l'Agent globalement ou sur des clusters Databricks spécifiques.
+    - [Géré par Datadog (recommandé)](?tab=datadogmanagedglobalinitscriptrecommended#install-the-datadog-agent) : Datadog installe et gère l'Agent avec un script d'initialisation global dans l'espace de travail.
+    - [Manuellement](?tab=manuallyinstallaglobalinitscript#install-the-datadog-agent) : Suivez les [instructions ci-dessous](?tab=manuallyinstallaglobalinitscript#install-the-datadog-agent) pour installer et gérer le script d'initialisation afin d'installer l'Agent globalement ou sur des clusters Databricks spécifiques.
 
 [18]: https://docs.datadoghq.com/fr/cloud_cost_management/
 [19]: https://docs.databricks.com/aws/en/compute/sql-warehouse/
@@ -107,7 +111,7 @@ Suivez ces étapes pour activer Data Observability : Jobs Monitoring pour Databr
 
 Si votre espace de travail Databricks est déployé à l'aide de [Private Link Connectivity][25], Datadog ne peut pas accéder directement aux API Databricks. Cela nécessite l'utilisation d'un [Private Action Runner][26] déployé dans votre environnement.
 
-Consultez [Private Link Connectivity (Preview)][15] pour obtenir les instructions de configuration complètes.
+Consultez [Connectivité Private Link][15] pour obtenir les instructions de configuration complètes.
 
 [15]: /fr/data_observability/jobs_monitoring/databricks/private_link
 [25]: https://docs.databricks.com/aws/en/security/network/front-end/front-end-private-connect
@@ -135,20 +139,20 @@ Consultez [Private Link Connectivity (Preview)][15] pour obtenir les instruction
    1. Dans Databricks, accédez à {{< ui >}}SQL Warehouses{{< /ui >}} et sélectionnez l'entrepôt que Datadog doit utiliser. Il doit s'agir d'un entrepôt Pro ou Serverless. Les entrepôts classiques ne sont pas pris en charge. Pour réduire les coûts, utilisez un entrepôt 2XS dédié, avec l'arrêt automatique configuré sur 5 à 10 minutes.
    1. Copiez l'ID depuis la page de présentation de l'entrepôt (il s'agit également du dernier segment de l'URL de l'entrepôt) et saisissez-le dans la tuile d'intégration.
    1. Dans l'onglet {{< ui >}}Permissions{{< /ui >}} de l'entrepôt (en haut à droite), accordez `CAN USE` au principal du jeton.
-   1. Accordez au principal du jeton un accès en lecture aux [tables système][20] du catalogue Unity. Dans le {{< ui >}}SQL Editor{{< /ui >}}, exécutez les commandes suivantes en utilisant l'ID client du principal (et non son nom d'affichage) :
+   1. Accordez au principal du jeton un accès en lecture aux [tables système][20] du catalogue Unity. Remplacez `<PRINCIPAL>` par l'ID d'application (client) si le jeton appartient à un principal de service, ou par le nom principal d'utilisateur (généralement une adresse e-mail) si le jeton appartient à un utilisateur Databricks. Ensuite, dans {{< ui >}}SQL Editor{{< /ui >}}, exécutez les commandes suivantes :
 
       ```sql
-      GRANT USE CATALOG ON CATALOG system TO `<CLIENT-ID>`;
-      GRANT USE SCHEMA ON CATALOG system TO `<CLIENT-ID>`;
-      GRANT SELECT ON CATALOG system TO `<CLIENT-ID>`;
+      GRANT USE CATALOG ON CATALOG system TO `<PRINCIPAL>`;
+      GRANT USE SCHEMA ON CATALOG system TO `<PRINCIPAL>`;
+      GRANT SELECT ON CATALOG system TO `<PRINCIPAL>`;
       ```
 
       <div class="alert alert-info">L'utilisateur qui exécute ces commandes doit disposer du <code>MANAGE</code> privilège sur <code>CATALOG system</code>.</div>
    1. Ajoutez le principal du jeton au groupe `databricks_pii_access` au niveau du compte. La surveillance des jobs Serverless ainsi que la surveillance des entrepôts SQL et des requêtes nécessitent cette appartenance, car Databricks masque le texte des requêtes SQL pour les principaux en dehors du groupe. Consultez [Accès au texte de la requête](#query-text-access) pour connaître toutes les exigences.
 1. Dans la section **Select products to set up integration**, assurez-vous que le produit Data Observability: Jobs Monitoring est à l'état **Enabled**.
 1. Dans la section {{< ui >}}Datadog Agent Setup{{< /ui >}}, choisissez soit
-    - [Géré par Datadog (recommandé)](?tab=datadogmanagedglobalinitscriptrecommended#install-the-datadog-agent) : Datadog installe et gère l'Agent avec un script d'initialisation global dans l'espace de travail.
-    - [Manuellement](?tab=manuallyinstallaglobalinitscript#install-the-datadog-agent) : Suivez les [instructions ci-dessous](?tab=manuallyinstallaglobalinitscript#install-the-datadog-agent) pour installer et gérer le script d'initialisation afin d'installer l'Agent globalement ou sur des clusters Databricks spécifiques.
+    - [Géré par Datadog (recommandé)](?tab=datadogmanagedglobalinitscriptrecommended#install-the-datadog-agent) : Datadog installe et gère l'Agent avec un script d'initialisation global dans l'espace de travail.
+    - [Manuellement](?tab=manuallyinstallaglobalinitscript#install-the-datadog-agent) : Suivez les [instructions ci-dessous](?tab=manuallyinstallaglobalinitscript#install-the-datadog-agent) pour installer et gérer le script d'initialisation afin d'installer l'Agent globalement ou sur des clusters Databricks spécifiques.
 
 [9]: https://docs.databricks.com/en/security/auth-authz/access-control/index.html#job-acls
 [10]: https://docs.databricks.com/en/admin/users-groups/service-principals.html#manage-personal-access-tokens-for-a-service-principal
@@ -206,13 +210,12 @@ Vous pouvez éventuellement ajouter des tags à vos métriques de performance de
 |--------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | DD_TAGS                  | Ajoutez des tags aux métriques de performance de cluster Databricks et Spark. Paires clé:valeur séparées par des virgules ou des espaces : Suivez les [conventions de tags Datadog][1]. Par exemple : `env:staging,team:data_engineering` |
 | DD_ENV | Remplacez le tag d'environnement `env` sur les métriques, les traces et les logs de ce cluster. Par défaut, le nom de l'espace de travail Databricks est utilisé comme env.|
-| DD_LOGS_CONFIG_PROCESSING_RULES | Filtrez les logs collectés avec des règles de traitement. Consultez [Collecte avancée de logs][3] pour plus de détails. |
+| DD_LOGS_CONFIG_PROCESSING_RULES | Filtrez les logs collectés avec des règles de traitement. Consultez [Log Collection avancée][3] pour plus de détails. |
 
 
 [1]: /fr/getting_started/tagging/
 [2]: https://docs.databricks.com/api/workspace/clusters/edit#spark_env_vars
 [3]: /fr/agent/logs/advanced_log_collection/?tab=environmentvariable#global-processing-rules
-[4]: https://docs.databricks.com/aws/en/compute/serverless/
 
 {{% /tab %}}
 
@@ -240,17 +243,17 @@ Cette approche est recommandée pour les clusters en mode d'accès **Standard**.
 
    <div class="alert alert-info">Databricks évalue les autorisations de volume Unity Catalog par rapport au <strong>propriétaire du cluster</strong>, et non par rapport au principal exécutant le cluster.</div>
 
-1. **Ajoutez le script d'initialisation à la liste d'autorisation** : Pour les clusters en mode d'accès **Standard**, vous devez ajouter le chemin du script d'initialisation à la liste d'autorisation du Unity Catalog. Suivez les instructions de la [documentation Databricks][27] pour ajouter le chemin de votre script d'initialisation à la liste d'autorisation.
+1. **Ajoutez le script d'initialisation à la liste d'autorisation** : Pour les clusters en mode d'accès **Standard**, vous devez ajouter le chemin du script d'initialisation à la liste d'autorisation du Unity Catalog. Suivez les instructions de la [documentation Databricks][27] pour ajouter le chemin de votre script d'initialisation à la liste d'autorisation.
 
 **Configurez la politique de calcul**
 
 1. Dans {{< ui >}}Compute{{< /ui >}}, accédez à l'onglet {{< ui >}}Policies{{< /ui >}}. Si vous avez déjà une politique de cluster appliquée à vos clusters, accédez à cette politique existante pour la modifier. Il s'agit de l'approche la plus simple, car la politique s'applique automatiquement à tous les clusters qui l'utilisent. Sinon, cliquez sur {{< ui >}}Create Policy{{< /ui >}} pour créer une nouvelle politique.
-1. Pour ajouter le script d'initialisation à la politique de cluster, dans la section {{< ui >}}Definition{{< /ui >}}, cliquez sur {{< ui >}}Add Definition{{< /ui >}}. Dans la fenêtre modale qui s'ouvre, remplissez les champs :
+1. Pour ajouter le script d'initialisation à la politique de cluster, dans la section {{< ui >}}Definition{{< /ui >}}, cliquez sur {{< ui >}}Add Definition{{< /ui >}}. Dans la fenêtre modale qui s'ouvre, remplissez les champs :
    1. Dans la liste déroulante {{< ui >}}Field{{< /ui >}}, sélectionnez {{< ui >}}init_scripts{{< /ui >}}.
    1. Dans la liste déroulante {{< ui >}}Source{{< /ui >}}, sélectionnez {{< ui >}}Volume{{< /ui >}}.
    1. Sous {{< ui >}}Destination{{< /ui >}}, saisissez le chemin du volume vers votre script d'initialisation.
    1. Cliquez sur {{< ui >}}Add{{< /ui >}}.
-1. Configurez les variables d'environnement. Vous devez ajouter chacune des variables d'environnement suivantes à la politique de cluster que vous avez créée :
+1. Configurez les variables d'environnement. Vous devez ajouter chacune des variables d'environnement suivantes à la politique de cluster que vous avez créée :
 
    | Clé                  | Description                  |
    |----------------------|------------------------------|
@@ -258,21 +261,21 @@ Cette approche est recommandée pour les clusters en mode d'accès **Standard**.
    | DD_SITE              | Votre [site Datadog][2].      |
    | DATABRICKS_WORKSPACE | Nom de votre espace de travail Databricks. Il doit correspondre au nom fourni à l'étape [d'intégration Datadog-Databricks](#configure-the-datadog-databricks-integration). |
 
-   1. Pour chacune des variables ci-dessus, dans la section {{< ui >}}Definition{{< /ui >}}, cliquez sur {{< ui >}}Add Definition{{< /ui >}}. Dans la fenêtre modale qui s'ouvre, remplissez les champs :
+   1. Pour chacune des variables ci-dessus, dans la section {{< ui >}}Definition{{< /ui >}}, cliquez sur {{< ui >}}Add Definition{{< /ui >}}. Dans la fenêtre modale qui s'ouvre, remplissez les champs :
        1. Dans la liste déroulante {{< ui >}}Field{{< /ui >}}, sélectionnez {{< ui >}}spark_env_vars{{< /ui >}}.
        1. Dans le champ {{< ui >}}Key{{< /ui >}}, saisissez la clé de la variable d'environnement.
        1. Dans le champ {{< ui >}}Value{{< /ui >}}, saisissez la valeur de la variable d'environnement.
-       1. Sous la liste déroulante {{< ui >}}Type{{< /ui >}}, sélectionnez {{< ui >}}Fixed{{< /ui >}}.
+       1. Dans le menu déroulant {{< ui >}}Type{{< /ui >}}, sélectionnez {{< ui >}}Fixed{{< /ui >}}.
        1. Cochez la case {{< ui >}}Hidden{{< /ui >}} pour réduire l'exposition des valeurs sensibles.
-   1. Optionnellement, définissez d'autres paramètres de script d'initialisation et variables d'environnement Datadog, tels que `DD_ENV` et `DD_SERVICE`. Vous pouvez configurer le script en utilisant les paramètres suivants :
+   1. Optionnellement, définissez d'autres paramètres de script d'initialisation et variables d'environnement Datadog, tels que `DD_ENV` et `DD_SERVICE`. Vous pouvez configurer le script en utilisant les paramètres suivants :
 
-      | Variable |  Description |  Par défaut |
+      | Variable                  |  Description    |  Valeur par défaut     |
       |--------------------------| ------------------------------------------------------------------------------------------------------------------------------------------------------------------| ---------|
-      | DRIVER_LOGS_ENABLED | Collectez les logs du driver Spark dans Datadog.                                                                                                                          | false |
-      | WORKER_LOGS_ENABLED | Collectez les logs des workers Spark dans Datadog.                                                                                                                            | false |
-      | DD_TAGS                  | Ajoutez des tags aux métriques de performance de cluster Databricks et Spark. Paires clé:valeur séparées par des virgules ou des espaces : Suivez les [conventions de tags Datadog][4]. Par exemple : `env:staging,team:data_engineering` |         |
+      | DRIVER_LOGS_ENABLED | Collectez les logs du driver Spark dans Datadog.                                                                                                                          | false   |
+      | WORKER_LOGS_ENABLED | Collectez les logs des workers Spark dans Datadog.                                                                                                                            | false   |
+      | DD_TAGS                  | Ajoutez des tags aux métriques de performance de cluster Databricks et Spark. Paires clé:valeur séparées par des virgules ou des espaces : Suivez les [conventions de tags Datadog][4]. Par exemple : `env:staging,team:data_engineering` |         |
       | DD_ENV | Remplacez le tag d'environnement `env` sur les métriques, les traces et les logs de ce cluster. Par défaut, le nom de l'espace de travail Databricks est utilisé comme env.                                                                                         |         |
-      | DD_LOGS_CONFIG_PROCESSING_RULES | Filtrez les logs collectés avec des règles de traitement. Consultez [Collecte avancée de logs][5] pour plus de détails. |         |
+      | DD_LOGS_CONFIG_PROCESSING_RULES | Filtrez les logs collectés avec des règles de traitement. Consultez [Log Collection avancée][5] pour plus de détails. |         |
 
 1. Cliquez sur {{< ui >}}Create{{< /ui >}} si vous créez une nouvelle politique ou sur {{< ui >}}Save{{< /ui >}} si vous mettez à jour une politique existante. Si vous mettez à jour une politique existante, tous les clusters utilisant cette politique appliquent automatiquement les modifications lors de leur prochain redémarrage. Si vous créez une nouvelle politique, suivez les étapes ci-dessous pour l'appliquer à vos clusters.
 
@@ -316,13 +319,13 @@ Cette configuration ne fonctionne pas sur les clusters Databricks en mode d'acc�
    bash djm-install-script || true
    ```
 
-   Le script ci-dessus définit les paramètres requis, puis télécharge et exécute le dernier script d'initialisation pour Data Observability : Jobs Monitoring dans Databricks. Si vous souhaitez épingler votre script à une version spécifique, vous pouvez remplacer le nom de fichier dans l'URL par `install-databricks-0.14.0.sh` pour utiliser la version `0.14.0`, par exemple. Le code source utilisé pour générer ce script, ainsi que les modifications entre les versions du script, sont disponibles sur le [dépôt Datadog Agent][3].
+   Le script ci-dessus définit les paramètres requis, puis télécharge et exécute le dernier script d'initialisation pour Data Observability : Jobs Monitoring dans Databricks. Si vous souhaitez épingler votre script à une version spécifique, vous pouvez remplacer le nom de fichier dans l'URL par `install-databricks-0.14.0.sh` pour utiliser la version `0.14.0`, par exemple. Le code source utilisé pour générer ce script, ainsi que les modifications entre les versions du script, sont disponibles sur le [dépôt Datadog Agent][3].
 
 1. Pour activer le script pour tous les clusters nouveaux et redémarrés, activez {{< ui >}}Enabled{{< /ui >}}.
    {{< img src="data_jobs/databricks/toggle.png" alt="Interface utilisateur Databricks, paramètres d'administration, scripts d'initialisation globaux. Un script appelé 'install-datadog-agent' figure dans une liste avec un commutateur activé." style="width:100%;" >}}
 1. Cliquez sur {{< ui >}}Add{{< /ui >}}.
 
-#### Définissez les paramètres de script d'initialisation requis {#set-the-required-init-script-parameters}
+#### Définissez les paramètres requis du script d'initialisation {#set-the-required-init-script-parameters}
 
 Fournissez les valeurs des paramètres du script d'initialisation au début du script d'initialisation global.
 
@@ -334,16 +337,16 @@ export DATABRICKS_WORKSPACE="<YOUR WORKSPACE NAME>"
 
 En option, vous pouvez également définir d'autres paramètres de script d'initialisation et variables d'environnement Datadog ici, tels que `DD_ENV` et `DD_SERVICE`. Le script peut être configuré à l'aide des paramètres suivants :
 
-| Variable                 | Description                                                                                                                                                      | Par défaut |
+| Variable                  | Description    | Valeur par défaut     |
 |--------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------|
 | DD_API_KEY               | Votre [clé d'API Datadog][1].                                                                                                                                        |         |
 | DD_SITE                  | Votre [site Datadog][2].                                                                                                                                           |         |
 | DATABRICKS_WORKSPACE     | Nom de votre espace de travail Databricks. Il doit correspondre au nom fourni à l'étape [d'intégration Datadog-Databricks](#configure-the-datadog-databricks-integration). Mettez le nom entre guillemets s'il contient des espaces. |         |
 | DRIVER_LOGS_ENABLED | Collectez les logs du driver Spark dans Datadog.                                                                                                                          | false   |
 | WORKER_LOGS_ENABLED | Collectez les logs des workers Spark dans Datadog.                                                                                                                         | false   |
-| DD_TAGS                  | Ajoutez des tags aux métriques de performance de cluster Databricks et Spark. Paires clé:valeur séparées par des virgules ou des espaces : Suivez les [conventions de tags Datadog][4]. Par exemple : `env:staging,team:data_engineering` |         |
+| DD_TAGS                  | Ajoutez des tags aux métriques de performance de cluster Databricks et Spark. Paires clé:valeur séparées par des virgules ou des espaces : Suivez les [conventions de tags Datadog][4]. Par exemple : `env:staging,team:data_engineering` |         |
 | DD_ENV | Remplacez le tag d'environnement `env` sur les métriques, les traces et les logs de ce cluster. Par défaut, le nom de l'espace de travail Databricks est utilisé comme env.                                                                                         |         |
-| DD_LOGS_CONFIG_PROCESSING_RULES | Filtrez les logs collectés avec des règles de traitement. Consultez [Collecte avancée de logs][5] pour plus de détails. |         |
+| DD_LOGS_CONFIG_PROCESSING_RULES | Filtrez les logs collectés avec des règles de traitement. Consultez [Log Collection avancée][5] pour plus de détails. |         |
 
 [1]: https://app.datadoghq.com/organization-settings/api-keys
 [2]: /fr/getting_started/site/
@@ -373,12 +376,12 @@ En option, vous pouvez également définir d'autres paramètres de script d'init
 
    <div class="alert alert-info">Databricks évalue les autorisations de volume Unity Catalog par rapport au <strong>propriétaire du cluster</strong>, et non par rapport au principal exécutant le cluster.</div>
 
-1. **Ajoutez le script d'initialisation à la liste d'autorisation Unity Catalog** (requis pour les clusters en mode d'accès **Standard**) : Si votre cluster utilise le mode d'accès **Standard**, vous devez ajouter le chemin du script d'initialisation à la liste d'autorisation Unity Catalog. Suivez les instructions de la [documentation Databricks][27] pour ajouter le chemin de votre script d'initialisation à la liste d'autorisation.
+1. **Ajoutez le script d'initialisation à la liste d'autorisation Unity Catalog** (requis pour les clusters en mode d'accès **Standard**) : Si votre cluster utilise le mode d'accès **Standard**, vous devez ajouter le chemin du script d'initialisation à la liste d'autorisation Unity Catalog. Suivez les instructions de la [documentation Databricks][27] pour ajouter le chemin de votre script d'initialisation à la liste d'autorisation.
 
 1. Sur la page de configuration du cluster, cliquez sur le bouton {{< ui >}}Advanced options{{< /ui >}}.
 1. En bas de la page, accédez à l'onglet {{< ui >}}Init Scripts{{< /ui >}}.
 
-   {{< img src="data_jobs/databricks/init_scripts.png" alt="Interface utilisateur Databricks, options avancées de configuration du cluster, onglet Scripts d'initialisation. Un menu déroulant « Destination » et un sélecteur de fichier « Chemin du script d'initialisation »." style="width:80%;" >}}
+   {{< img src="data_jobs/databricks/init_scripts.png" alt="Interface utilisateur Databricks, options avancées de configuration du cluster, onglet Scripts d'initialisation. Un menu déroulant « Destination » et un sélecteur de fichier « Chemin du script d'initialisation »." style="width:80%;" >}}
 
    - Dans le menu déroulant {{< ui >}}Destination{{< /ui >}}, sélectionnez {{< ui >}}Volume{{< /ui >}}.
    - Sous {{< ui >}}Init script path{{< /ui >}}, saisissez le chemin du volume vers votre script d'initialisation.
@@ -400,16 +403,16 @@ En option, vous pouvez également définir d'autres paramètres de script d'init
 
    En option, vous pouvez également définir d'autres paramètres de script d'initialisation et variables d'environnement Datadog ici, tels que `DD_ENV` et `DD_SERVICE`. Le script peut être configuré à l'aide des paramètres suivants :
 
-| Variable                 | Description                                                                                                                                                      | Par défaut |
+| Variable                  | Description    | Valeur par défaut     |
 |--------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------|
 | DD_API_KEY               | Votre [clé d'API Datadog][1].                                                                                                                                        |         |
 | DD_SITE                  | Votre [site Datadog][2].                                                                                                                                           |         |
 | DATABRICKS_WORKSPACE     | Nom de votre espace de travail Databricks. Il doit correspondre au nom fourni à l'étape [d'intégration Datadog-Databricks](#configure-the-datadog-databricks-integration). |         |
 | DRIVER_LOGS_ENABLED | Collectez les logs du driver Spark dans Datadog.                                                                                                                          | false   |
 | WORKER_LOGS_ENABLED | Collectez les logs des workers Spark dans Datadog.                                                                                                                         | false   |
-| DD_TAGS                  | Ajoutez des tags aux métriques de performance de cluster Databricks et Spark. Paires clé:valeur séparées par des virgules ou des espaces : Suivez les [conventions de tags Datadog][4]. Par exemple : `env:staging,team:data_engineering` |         |
+| DD_TAGS                  | Ajoutez des tags aux métriques de performance de cluster Databricks et Spark. Paires clé:valeur séparées par des virgules ou des espaces : Suivez les [conventions de tags Datadog][4]. Par exemple : `env:staging,team:data_engineering` |         |
 | DD_ENV | Remplacez le tag d'environnement `env` sur les métriques, les traces et les logs de ce cluster. Par défaut, le nom de l'espace de travail Databricks est utilisé comme env.                                                                                          |         |
-| DD_LOGS_CONFIG_PROCESSING_RULES | Filtrez les logs collectés avec des règles de traitement. Consultez [Collecte avancée de logs][5] pour plus de détails. |         |
+| DD_LOGS_CONFIG_PROCESSING_RULES | Filtrez les logs collectés avec des règles de traitement. Consultez [Log Collection avancée][5] pour plus de détails. |         |
 
 
 [1]: https://app.datadoghq.com/organization-settings/api-keys
@@ -440,16 +443,26 @@ Dans Datadog, consultez la page [Data Observability: Jobs Monitoring][6] pour vo
 
 Si certains jobs ne sont pas visibles, accédez à la page [Configuration][9] pour en comprendre la raison. Cette page répertorie tous vos jobs Databricks qui ne sont pas encore configurés avec l'Agent sur leurs clusters, ainsi que des conseils pour terminer la configuration.
 
+## Jobs imbriqués {#nested-jobs}
+
+Un job Databricks peut déclencher un autre job avec une tâche Run Job. Jobs Monitoring affiche le job parent et le job enfant comme des jobs distincts, chacun avec ses propres exécutions. Le span de la tâche Run Job du job parent comprend un lien de span vers l'exécution du job enfant qu'elle a déclenché.
+
+L'exécution du job parent enregistre également les clusters sur lesquels ses jobs enfants s'exécutent. Cela inclut les clusters des jobs que ces jobs enfants déclenchent à leur tour. Les logs de l'exécution parente incluent les logs de ces clusters.
+
+Les clusters sur lesquels les jobs enfants s'exécutent ont également besoin du Datadog Agent. L'Agent sur chaque cluster envoie les métriques d'utilisation et les logs de ce cluster. Le [script d'initialisation global géré par Datadog][36] installe l'Agent sur chaque cluster de l'espace de travail au démarrage, à l'exception des clusters en mode d'accès **Standard**. Si vous installez l'Agent avec une stratégie de cluster ou sur des clusters spécifiques, appliquez la même configuration aux clusters des jobs enfants.
+
+L'utilisateur ou le principal de service qui connecte Datadog à l'espace de travail a besoin de `CAN VIEW` sur chaque job enfant. Sans cela, Datadog exclut les clusters de ce job de l'exécution parente. La tuile d'intégration Databricks affiche alors un avertissement qui liste les jobs parents concernés. Pour plus de détails, consultez la section [Autorisations de l'espace de travail](#workspace-permissions).
+
 ## Dépannage {#troubleshooting}
 
 Si vous ne voyez aucune donnée dans Jobs Monitoring après avoir installé le produit, suivez ces étapes.
 
 ### Le script d'initialisation ne s'exécute pas ou échoue {#init-script-not-running-or-failing}
 
-1. **Redémarrez le cluster** : Le script d'initialisation ne s'exécute qu'au démarrage du cluster. Assurez-vous que le cluster a été redémarré depuis l'ajout du script d'initialisation.
-1. **Confirmez l'exécution du script d'initialisation** : Dans Databricks, cliquez sur le cluster et accédez à l'onglet {{< ui >}}Event log{{< /ui >}}. Si `INIT_SCRIPTS_STARTED` n'est pas présent, le script d'initialisation n'a pas été pris en compte par ce cluster. Revenez aux [étapes d'installation](#install-the-datadog-agent) pour vous assurer que le script d'initialisation a bien été ajouté au cluster.
-1. **Confirmez la réussite du script d'initialisation** : Recherchez l'action `INIT_SCRIPTS_FINISHED` dans le log des événements et cliquez dessus pour inspecter le JSON, qui indique si le script d'initialisation s'est terminé par une erreur.
-1. **Recherchez les causes des échecs du script d'initialisation** : Si `INIT_SCRIPTS_FINISHED` indique un échec, activez la [diffusion des logs de cluster][29] pour envoyer les logs du script d'initialisation vers la destination de votre choix. L'envoi des logs vers un volume Unity Catalog est recommandé.
+1. **Redémarrez le cluster** : Le script d'initialisation ne s'exécute qu'au démarrage du cluster. Assurez-vous que le cluster a été redémarré depuis l'ajout du script d'initialisation.
+1. **Confirmez l'exécution du script d'initialisation** : Dans Databricks, cliquez sur le cluster et accédez à l'onglet {{< ui >}}Event log{{< /ui >}}. Si `INIT_SCRIPTS_STARTED` n'est pas présent, le script d'initialisation n'a pas été pris en compte par ce cluster. Revenez aux [étapes d'installation](#install-the-datadog-agent) pour vous assurer que le script d'initialisation a bien été ajouté au cluster.
+1. **Confirmez la réussite du script d'initialisation** : Recherchez l'action `INIT_SCRIPTS_FINISHED` dans le log des événements et cliquez dessus pour inspecter le JSON, qui indique si le script d'initialisation s'est terminé par une erreur.
+1. **Recherchez les causes des échecs du script d'initialisation** : Si `INIT_SCRIPTS_FINISHED` indique un échec, activez la [diffusion des logs de cluster][29] pour envoyer les logs du script d'initialisation vers la destination de votre choix. L'envoi des logs vers un volume Unity Catalog est recommandé.
    {{< img src="data_jobs/databricks/compute_logging_config.png" alt="La page de configuration du cluster Databricks affichant l'onglet Logging avec des options pour configurer une destination de livraison des logs." style="width:100%;" >}}
    Après avoir redémarré le cluster avec la livraison des logs activée, accédez à la destination des logs. Les logs stdout et stderr se trouvent sous le chemin suivant :
    ```
@@ -458,8 +471,8 @@ Si vous ne voyez aucune donnée dans Jobs Monitoring après avoir installé le p
 
 ### Données n'apparaissant pas après l'exécution réussie d'un script d'initialisation{#data-not-appearing-after-a-successful-init-script-run}
 
-1. **Validation de la clé d'API :** Si le script d'initialisation a été installé manuellement, utilisez l'[endpoint de validation de clé d'API][25] pour vous assurer que la clé d'API Datadog spécifiée dans le script est valide.
-1. **Validation de l'agent :** Le script d'initialisation installe le Datadog Agent. Pour vous assurer qu'il est correctement installé, connectez-vous au cluster via SSH et exécutez la commande d'état de l'Agent :
+1. **Validation de la clé d'API :** Si le script d'initialisation a été installé manuellement, utilisez l'[endpoint de validation de clé d'API][25] pour vous assurer que la clé d'API Datadog spécifiée dans le script est valide.
+1. **Validation de l'Agent :** Le script d'initialisation installe le Datadog Agent. Pour vous assurer qu'il est correctement installé, connectez-vous au cluster via SSH et exécutez la commande d'état de l'Agent :
   ```shell
   sudo datadog-agent status
   ```
@@ -475,7 +488,7 @@ Configurez la variable d'environnement suivante dans la section {{< ui >}}Advanc
 DD_LOGS_CONFIG_PROCESSING_RULES=[{\"type\": \"exclude_at_match\",\"name\": \"drop_all_logs\",\"pattern\": \".*\"}]
 ```
 
-### Autorisations{#permissions}
+### Autorisations {#permissions}
 L'utilisateur ou le principal de service qui se connecte à votre espace de travail Databricks doit disposer des droits d'accès à l'espace de travail suivants, en plus des autorisations décrites ci-dessous :
 
 - {{< ui >}}Workspace access{{< /ui >}}
@@ -496,17 +509,24 @@ Choisissez l'une des approches suivantes pour l'utilisateur ou le principal de s
   | [Query][23]                            | PEUT AFFICHER
   | [SQL warehouse][24]                    | PEUT SURVEILLER
 
-#### Autorisations des données de coût {#cost-data-permissions}
+#### Autorisations des tableaux système {#system-table-permissions}
 
-De plus, pour que Datadog puisse accéder à vos données de coût Databricks dans Data Observability : Jobs Monitoring ou [Cloud Cost Management][26], l'utilisateur ou le principal de service utilisé pour interroger les [tables système][27] doit disposer des autorisations suivantes :
-   - `CAN USE` autorisation sur le SQL Warehouse.
-   - Accès en lecture aux [tables système][27] au sein d'Unity Catalog. Dans Databricks, ouvrez le {{< ui >}}SQL Editor{{< /ui >}} et exécutez les commandes suivantes, en utilisant l'ID client du principal de service (et non son nom d'affichage) :
-   ```sql
-   GRANT USE CATALOG ON CATALOG system TO `<CLIENT-ID>`;
-   GRANT USE SCHEMA ON CATALOG system TO `<CLIENT-ID>`;
-   GRANT SELECT ON CATALOG system TO `<CLIENT-ID>`;
-   ```
-   L'utilisateur qui accorde ces droits doit disposer du privilège `MANAGE` sur `CATALOG system`.
+Les instructions de [Configuration](#setup) accordent `SELECT` sur `CATALOG system`. Si vous ne souhaitez pas accorder `SELECT` au niveau du catalogue, utilisez l'alternative granulaire suivante, qui accorde au principal de service un accès uniquement aux ressources requises par Datadog :
+
+Autorisation - `CAN USE` sur l'entrepôt SQL fourni lors de la configuration.
+- `USE CATALOG` et autorisations `USE SCHEMA`, ainsi qu'un accès en lecture aux cinq tableaux système requis. Remplacez `<CLIENT-ID>` par l'ID d'application (client) du principal de service, et non par son nom d'affichage. Ensuite, dans Databricks, ouvrez le {{< ui >}}SQL Editor{{< /ui >}} et exécutez les commandes suivantes :
+
+  ```sql
+  GRANT USE CATALOG ON CATALOG system TO `<CLIENT-ID>`;
+  GRANT USE SCHEMA ON CATALOG system TO `<CLIENT-ID>`;
+  GRANT SELECT ON TABLE system.access.column_lineage TO `<CLIENT-ID>`;
+  GRANT SELECT ON TABLE system.billing.usage TO `<CLIENT-ID>`;
+  GRANT SELECT ON TABLE system.access.workspaces_latest TO `<CLIENT-ID>`;
+  GRANT SELECT ON TABLE system.billing.list_prices TO `<CLIENT-ID>`;
+  GRANT SELECT ON TABLE system.billing.account_prices TO `<CLIENT-ID>`;
+  ```
+
+  L'utilisateur qui exécute ces commandes doit disposer du privilège `MANAGE` sur `CATALOG system`.
 
 #### Accès au texte de la requête {#query-text-access}
 
@@ -524,7 +544,7 @@ Ajoutez le principal de service à `databricks_pii_access` pour utiliser les fon
 
 Les données de coûts Databricks, la surveillance des jobs sur les clusters polyvalents et les clusters de jobs, ainsi que les métriques de [Quality Monitoring][35] au niveau de la table ne dépendent pas du texte de la requête et ne sont pas affectées.
 
-L'appartenance au groupe est requise en plus des [octrois de table système](#cost-data-permissions). Un principal qui fait partie du groupe mais qui ne dispose pas de `SELECT` sur `CATALOG system` ne peut toujours pas lire l'historique des requêtes.
+L'appartenance à un groupe détermine si le texte de la requête SQL est masqué. Cela ne remplace pas les autorisations des tableaux système requises par l'intégration. Utilisez soit les octrois au niveau du catalogue dans la section [Configuration](#setup), soit les octrois granulaires dans la section [Autorisations des tableaux système](#system-table-permissions).
 
 Pour créer le groupe et ajouter le principal de service :
 
@@ -587,7 +607,7 @@ Avec les [restrictions réseau Databricks][12], Datadog peut ne pas avoir accès
 
 Si vous contrôlez l'accès à l'API Databricks avec des [listes d'accès IP][13], autorisez les adresses spécifiques de Datadog {{< region-param key="ip_ranges_url_webhooks" link="true" text="webhook IP addresses" >}} permet à Datadog de se connecter aux API Databricks dans votre espace de travail. Consultez la documentation de Databricks pour configurer les listes d'accès IP pour les [espaces de travail individuels][16] afin de donner à Datadog l'accès à l'API.
 
-Pour surveiller les espaces de travail qui utilisent la connectivité [Databricks Private Link][14], consultez [Connectivité Private Link (aperçu)][15].
+Pour surveiller les espaces de travail qui utilisent la connectivité [Databricks Private Link][14], consultez [Connectivité Private Link][15].
 
 [15]: /fr/data_observability/jobs_monitoring/databricks/private_link
 
@@ -596,7 +616,7 @@ Pour surveiller les espaces de travail qui utilisent la connectivité [Databrick
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://app.datadoghq.com/integrations/databricks?search=databricks
-[4]: https://docs.databricks.com/en/security/secrets/index.html
+[4]: https://docs.databricks.com/aws/en/compute/serverless/
 [6]: https://app.datadoghq.com/data-jobs/
 [7]: /fr/data_jobs
 [8]: https://docs.databricks.com/api/workspace/jobs/submit
@@ -613,8 +633,6 @@ Pour surveiller les espaces de travail qui utilisent la connectivité [Databrick
 [23]: https://docs.databricks.com/aws/en/security/auth/access-control#query-acls
 [24]: https://docs.databricks.com/aws/en/security/auth/access-control#sql-warehouse-acls
 [25]: https://docs.datadoghq.com/fr/api/latest/authentication/?code-lang=curl#validate-api-key
-[26]: https://docs.datadoghq.com/fr/cloud_cost_management
-[27]: https://docs.databricks.com/aws/en/admin/system-tables/
 [28]: /fr/getting_started/tagging/
 [29]: https://docs.databricks.com/aws/en/compute/configure#compute-log-delivery
 [30]: https://docs.databricks.com/aws/en/admin/system-tables/query-history
@@ -623,3 +641,4 @@ Pour surveiller les espaces de travail qui utilisent la connectivité [Databrick
 [33]: https://docs.databricks.com/aws/en/admin/users-groups/groups
 [34]: https://docs.databricks.com/aws/en/compute/serverless/
 [35]: /fr/data_observability/quality_monitoring/data_warehouses/databricks/
+[36]: ?tab=datadogmanagedglobalinitscriptrecommended#install-the-datadog-agent

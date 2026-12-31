@@ -7,36 +7,36 @@ description: 전체 사용자 세션에 걸쳐 사용자 지정 LLM-as-a-judge�
 further_reading:
 - link: /llm_observability/investigate/evaluations/llm_as_a_judge_evaluations
   tag: 설명서
-  text: 사용자 지정 LLM-as-a-Judge 평가
+  text: 사용자 지정 LLM-as-a-Judge 평가자
 - link: /llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/trace_level_evaluations
   tag: 설명서
-  text: 트레이스 수준 평가
+  text: 트레이스 수준 평가자
 - link: /llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/prompt_templating
   tag: 설명서
   text: 프롬프트 템플릿화
 - link: /llm_observability/instrument/sdk/#tracking-user-sessions
   tag: 설명서
   text: 사용자 세션 추적하기
-title: 세션 수준 평가
+title: 세션 수준 평가자
 ---
-세션 수준 평가는 [사용자 세션][9]당 한 번 실행되며, 모든 트레이스와 해당 트레이스의 모든 스팬이 단일 프롬프트에서 LLM 평가자에게 제공됩니다. 세션은 관련 상호 작용을 공유된 `session_id` 아래로 그룹화하며(예: 채팅 대화), 확장된 상호 작용에 걸쳐 여러 트레이스를 포함할 수 있습니다.
+세션 수준 평가자는 [사용자 세션][9]당 한 번 실행되며, 모든 트레이스와 해당 트레이스의 모든 스팬이 단일 프롬프트에서 LLM 평가자에게 제공됩니다. 세션은 관련 상호 작용을 공유된 `session_id` 아래로 그룹화하며(예: 채팅 대화), 확장된 상호 작용에 걸쳐 여러 트레이스를 포함할 수 있습니다.
 
 세션 범위는 전체 상호 작용에 걸친 Agent 성능 및 사용자 행동에 대한 질문, 즉 트레이스 수준 및 스팬 수준 평가자가 단일 요청이나 스팬만으로는 답변할 수 없는 질문에 답변합니다.
 
-<div class="alert alert-info">세션 수준 평가를 수행하려면 스팬에 <code>session_id</code>태그가 지정되어 있어야 합니다. 애플리케이션을 계측하려면 <a href="/llm_observability/instrument/sdk/#tracking-user-sessions"> 사용자 세션 추적</a>을 참조하세요.</div>
+<div class="alert alert-info">세션 수준 평가자를 수행하려면 스팬에 <code>session_id</code>태그가 지정되어 있어야 합니다. 애플리케이션을 계측하려면 <a href="/llm_observability/instrument/sdk/#tracking-user-sessions"> 사용자 세션 추적</a>을 참조하세요.</div>
 
-##  세션 수준 평가 구성 {#configure-a-session-level-evaluation}
+## 세션 수준 평가자 구성 {#configure-a-session-level-evaluator}
 
-아래 안내에서는 세션 범위와 관련된 구성 부분을 강조하여 다룹니다. 나머지 구성(계정, 모델, 출력 유형, 평가 기준)은 스팬 또는 트레이스 범위 평가와 동일합니다.
+아래 안내에서는 세션 범위와 관련된 구성 부분을 강조하여 다룹니다. 나머지 구성(계정, 모델, 출력 유형, 평가 기준)은 스팬 또는 트레이스 범위 평가자와 동일합니다.
 
-1. Agent Observability [평가 페이지][1]로 이동하여 {{< ui >}}Create Evaluation{{< /ui >}}을 선택한 다음, `Evaluate On`에서 {{< ui >}}Session{{< /ui >}}을 선택합니다. ([템플릿 평가][2]에서 시작할 수도 있습니다.)
-1. 다른 사용자 지정 LLM-as-a-judge 평가와 마찬가지로 {{< ui >}}evaluation name{{< /ui >}}, {{< ui >}}account{{< /ui >}}, {{< ui >}}model{{< /ui >}}을 입력합니다.
+1. Agent Observability [Evaluators 페이지][1]로 이동하여 {{< ui >}}Create Evaluator{{< /ui >}}를 선택한 다음, `Evaluate On`에서 {{< ui >}}Session{{< /ui >}}을 선택합니다. ([평가자 템플릿][2]에서 시작할 수도 있습니다.)
+1. 다른 사용자 지정 LLM-as-a-judge 평가자와 동일하게 {{< ui >}}evaluator name{{< /ui >}}, {{< ui >}}account{{< /ui >}}, {{< ui >}}model{{< /ui >}}을 입력합니다.
 
    {{< img src="llm_observability/evaluations/session_level_evaluation_scope.png" alt="Session이 선택된 Evaluate On 범위 선택기입니다." style="width:100%;" >}}
 
    <div class="alert alert-info">세션은 30분 동안 활동이 없으면(가장 최근 스팬부터 측정했을 때, 해당 세션에 새로운 스팬이 없음) 완료된 것으로 간주되며, 이때 평가가 실행됩니다. 이전 스팬 이후 30분이 지나서 도착한 스팬은 평가에 포함되지 않습니다.</div>
 
-1. {{< ui >}}Query{{< /ui >}} 및 {{< ui >}}Sampling Rate{{< /ui >}}를 추가하여 평가할 세션을 제어합니다.
+1. {{< ui >}}Query{{< /ui >}} 및 {{< ui >}}Sampling Rate{{< /ui >}}를 추가하여 평가할 세션을 제어합니다. 쿼리는 세션의 첫 번째 트레이스의 루트 스팬(시작 시간이 가장 빠른 루트 스팬)과 일치합니다.
 1. {{< ui >}}System Prompt{{< /ui >}} 필드에 LLM 평가자에 대한 정적 지침(예: 평가자가 사용해야 할 기준 및 생성해야 할 출력)을 입력합니다. 시스템 프롬프트는 `{{ ... }}` 자리표시자를 해석하지 않습니다.
 1. {{< ui >}}User{{< /ui >}} 메시지에 `{{traces...}} ` 경로를 사용하여 세션 데이터를 주입하는 프롬프트를 작성하세요. 자동 완성 드롭다운이 세션 범위에 맞게 조절되며 선택한 샘플 세션에서 사용할 수 있는 필드 목록을 보여줍니다. `{{span_input}}` 및 `{{span_output}}` 별칭은 세션 범위에서 사용할 수 없으므로 대신에 ` 대신에 traces` 배열을 통해 스팬 데이터를 참조하세요. 일반적인 패턴:
 
@@ -50,15 +50,15 @@ title: 세션 수준 평가
 
    See [Prompt Templating][3] for the full reference.
 
-   {{< img src="llm_observability/evaluations/session_level_prompt_editor.png" alt="세션 수준 평가를 위한 사용자 프롬프트 편집기이며, 여는 중괄호 두 개를 입력하면 트레이스 접두사가 붙은 필드가 자동 완성 드롭다운에 나열됩니다." style="width:100%;" >}}
+   {{< img src="llm_observability/evaluations/session_level_prompt_editor.png" alt="세션 수준 평가자의 User prompt 편집기이며, 여는 중괄호 2개를 입력하면 traces 접두사가 붙은 필드가 자동 완성 드롭다운에 나열됩니다." style="width:100%;" >}}
 
 1. 오른쪽 패널에서 샘플 세션을 선택합니다. 이 창에는 해당 세션의 트레이스가 나열되며, 프롬프트에서 참조하는 필드가 강조 표시됩니다.
 
    {{< img src="llm_observability/evaluations/session_level_sample_session_trace_view.png" alt="세션 범위의 구성 페이지이며, 오른쪽의 샘플 세션 창에 트레이스와 강조 표시된 스팬 필드가 표시됩니다." style="width:100%;" >}}
 
 
-1. {{< ui >}}Test Evaluation{{< /ui >}}을 클릭하여 선택한 세션에 대해 프롬프트를 실행하고 저장하기 전에 LLM 평가자의 출력을 미리 봅니다.
-1. 나머지 [평가 구성][5](출력 유형, 평가 기준)을 계속 진행하고 {{< ui >}}Save and Publish{{< /ui >}}를 클릭하여 새 세션에 대한 평가 실행을 시작하세요.
+1. {{< ui >}}Test Evaluator{{< /ui >}}를 클릭하여 선택한 세션에 대해 프롬프트를 실행하고 저장하기 전에 LLM 평가자의 출력을 미리 봅니다.
+1. 나머지 [평가자 구성][5](출력 유형, 평가 기준)을 완료하고 {{< ui >}}Save and Publish{{< /ui >}}를 클릭하여 새 세션에 대한 평가자 실행을 시작합니다.
 
 ## 세션 완료 {#session-completion}
 
@@ -100,7 +100,7 @@ Session traces:
 {{traces}}
 ```
 
-관리형 [목표 완료도][11] 템플릿 평가는 이 패턴을 구현합니다.
+[Goal Completeness][11] 평가자 템플릿이 이 패턴을 구현합니다.
 
 ### 멀티턴 대화 품질 {#multi-turn-conversation-quality}
 
@@ -189,13 +189,13 @@ Session traces (chronological):
 - 시간에 따른 사용자 행동 — 불만, 혼란, 주제 전환 또는 Agent가 도움을 완료하기 전에 포기하는 등의 패턴
 - 세션 전반에 걸친 Agent 성능 — 일관성, 도구 실패 후의 회귀, 또는 Agent가 이후 턴에서 실수로부터 복구했는지 여부
 
-{{< ui >}}Trace{{< /ui >}} 범위는 답변이 단일 요청 내의 단계에 따라 달라질 때에 사용하세요(예: 도구 호출 순서, 하나의 워크플로 실행 내의 RAG 충실도, 또는 하나의 Agent 호출에 대한 목표 완료). [트레이스 수준 평가][10]를 참조하세요.
+{{< ui >}}Trace{{< /ui >}} 범위는 답변이 단일 요청 내의 단계에 따라 달라질 때에 사용하세요(예: 도구 호출 순서, 하나의 워크플로 실행 내의 RAG 충실도, 또는 하나의 Agent 호출에 대한 목표 완료). [트레이스 수준 평가자][10]를 참조하세요.
 
 평가가 하나의 스팬만으로 답변될 수 있을 때(예: 단일 LLM 응답 점수 매기기, 하나의 메시지에 대한 의도 분류, 또는 하나의 호출에 대한 도구 인수 유효성 검사) {{< ui >}}Span{{< /ui >}} 범위를 참조하세요.
 
 ## 권한 {#permissions}
 
-평가를 구성하려면 `Agent Observability Write` [권한][4]이 필요합니다.
+평가자를 구성하려면 `Agent Observability Write` [권한][4]이 필요합니다.
 
 ## 추가 자료 {#further-reading}
 

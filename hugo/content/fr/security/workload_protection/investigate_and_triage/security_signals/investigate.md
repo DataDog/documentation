@@ -15,7 +15,7 @@ La section {{< ui >}}What Happened{{< /ui >}} vous donne un résumé du signal a
 - {{< ui >}}Detection rule{{< /ui >}}A: La règle de détection backend qui a généré le signal, incluant son nom, sa gravité et l'expression de la règle.
 - {{< ui >}}Agent rule{{< /ui >}}A: La règle Agent qui a correspondu à l'activité d'exécution sous-jacente, incluant le nom de la règle, le nom de l'événement et les politiques de déploiement.
 
-## Graphique d'investigation {#investigation-graph}
+## Graphe d'investigation {#investigation-graph}
 
 L'onglet {{< ui >}}Investigation{{< /ui >}} affiche un graphique interactif qui cartographie les processus, les ressources et les événements d'exécution impliqués dans le signal. Le graphique d'investigation vous aide à visualiser le déroulement d'une attaque étape par étape.
 
@@ -58,7 +58,7 @@ L'onglet {{< ui >}}Context{{< /ui >}} résume les attributs clés du host où le
 
 L'onglet {{< ui >}}Signal JSON{{< /ui >}} affiche le contenu brut du signal. Le JSON du signal est la structure de données sous-jacente qui alimente le Signals Explorer, les dashboards et les requêtes programmatiques.
 
-Utilisez le JSON du signal lorsque vous devez :
+Utilisez le JSON du signal lorsque vous devez :
 
 - Rédigez des requêtes complexes pour regrouper, compter ou corréler des signaux dans le [Signals Explorer][1] ou les [dashboards][3].
 - Créez des automatisations ou des intégrations qui consomment des données de signal via la [Datadog API][4].
@@ -66,8 +66,23 @@ Utilisez le JSON du signal lorsque vous devez :
 
 <div class="alert alert-info">Le JSON du signal est surtout utile aux utilisateurs avancés qui souhaitent interroger les signaux par programmation. Pour la plupart des enquêtes, le graphique d'investigation, la chronologie et l'onglet Contexte fournissent les informations dont vous avez besoin.</div>
 
+## Escalade de la sévérité à partir de signaux corrélés {#severity-escalation-from-correlated-signals}
+
+Datadog corrèle automatiquement les signaux Workload Protection avec les signaux provenant d'autres produits Datadog Security, tels qu'App and API Protection et Cloud SIEM. Aucune configuration n'est requise. Ceci diffère des [événements corrélés](#correlated-events), qui regroupent des événements d'exécution issus de la même chaîne d'exécution au sein d'un seul signal. Les signaux peuvent être corrélés selon les critères suivants :
+
+- **Causalité** : L'activité dans un signal provoque directement une activité dans un autre. Par exemple, une requête HTTP détectée par App and API Protection génère un nouveau processus sur la charge de travail.
+- **Identité** : Les signaux impliquent la même identité. Par exemple, une charge de travail accède à une identité cloud qui est ensuite utilisée dans une activité détectée par Cloud SIEM.
+- **Contexte d'exécution partagé** : Les signaux proviennent du même [contexte d'exécution](#correlated-events), par exemple de la même `kubectl` session.
+
+Lorsqu'un signal corrélé constitue la preuve d'une même attaque, Datadog augmente la sévérité du signal Workload Protection. Les signaux corrélés qui ne constituent pas la preuve d'une même attaque restent visibles à des fins d'analyse, mais ne modifient pas la sévérité du signal Workload Protection.
+
+Pour vérifier si la sévérité d'un signal a été ajustée, recherchez une flèche à côté de sa sévérité dans [Signals Explorer][1]. Survolez la flèche pour voir la raison de l'ajustement, comme un signal corrélé ou une règle [Dynamic Severity][6]. Dans le panneau latéral du signal, l'escalade de la sévérité apparaît comme une entrée distincte dans la [chronologie des événements](#events-timeline).
+
+Pour ajuster la sévérité d'un signal en fonction de la criticité de l'actif concerné, consultez [Dynamic Severity][6].
+
 [1]: https://app.datadoghq.com/security/workload-protection/signals
 [2]: /fr/security/workload_protection/detect_and_monitor/agent_rules/variables_and_actions
 [3]: /fr/dashboards/
 [4]: /fr/api/latest/security-monitoring/
 [5]: /fr/security/workload_protection/detect_and_monitor/threat_intelligence
+[6]: /fr/security/cloud_siem/detect_and_monitor/dynamic_severity/

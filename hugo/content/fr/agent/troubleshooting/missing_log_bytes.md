@@ -8,7 +8,7 @@ further_reading:
   text: Transport de l'Agent pour les logs
 - link: /agent/logs/advanced_log_collection/
   tag: Documentation
-  text: Collecte de logs avancée
+  text: Log Collection avancée
 - link: /logs/guide/mechanisms-ensure-logs-not-lost/
   tag: Guide
   text: Mécanismes permettant d'éviter toute perte de log
@@ -21,7 +21,7 @@ title: Résolvez les octets de log manquants
 
 Le Datadog Agent collecte les logs d'application et les envoie à Datadog. Pour les applications qui écrivent des logs dans des fichiers, l'Agent lit ces fichiers au fur et à mesure que de nouvelles entrées sont ajoutées. Les applications effectuent souvent une rotation de leurs fichiers logs, remplaçant le fichier actif par un nouveau lorsqu'il atteint une limite de taille ou d'âge.
 
-Si l'Agent arrête de lire un fichier ayant subi une rotation avant d'atteindre la fin, les données restantes ne sont pas envoyées à Datadog. L'Agent signale cela comme **octets de log manquants**. Vous pouvez remarquer des lacunes dans le [Log Explorer][11] ou voir un avertissement dans [le fichier log de l'Agent][10] :
+Si l'Agent arrête de lire un fichier ayant subi une rotation avant d'atteindre la fin, les données restantes ne sont pas envoyées à Datadog. L'Agent signale cela comme **octets de log manquants**. Vous pouvez remarquer des lacunes dans le [Log Explorer][11] ou voir un avertissement dans [le fichier log de l'Agent][10] :
 
 ```text
 WARN | After rotation close timeout (60s), there were 148213 bytes remaining unread for file "/var/log/app/app.log". These unread logs are now lost. Consider increasing DD_LOGS_CONFIG_CLOSE_TIMEOUT
@@ -44,9 +44,11 @@ La contre-pression se produit lorsqu'une phase du pipeline de logs de l'Agent ne
 
 1. Recherchez l'avertissement de rotation dans le [fichier log de l'Agent][10]. Enregistrez les chemins d'accès aux fichiers concernés, les horodatages et le nombre d'octets non lus.
 2. Si vous utilisez l'Agent 7.82.0 ou une version ultérieure, exécutez la [commande status][1] et lisez la section [Interpret Logs Agent Backpressure](#interpret-logs-agent-backpressure). Comparez l'historique conservé avec les horodatages des avertissements.
-3. Si plusieurs lignes du tableau **Logs Agent Backpressure** sont saturées, examinez-les dans cet ordre : `destination_reliable_N`, `worker`, `strategy` et `processor`. Utilisez la section [Choose a tuning action](#choose-a-tuning-action) pour sélectionner l'étape suivante pour le premier composant saturé de cette liste.
+3. Si plusieurs lignes du tableau **Logs Agent Backpressure** sont saturées, examinez-les dans cet ordre : `destination_reliable_N`, `worker`, `strategy` et `processor`. Utilisez la section [Choose a tuning action](#choose-a-tuning-action) pour sélectionner l'étape suivante pour le premier composant saturé de cette liste.
 4. Appliquez un changement pertinent, puis suivez la section [Vérifiez le résultat](#verify-the-result) sous un volume de logs représentatif avant de traiter un autre composant.
 5. Si l'Agent reste incapable de traiter le volume requis, suivez la section [Reduce log volume](#reduce-log-volume).
+
+Pour détecter les octets de logs manquants sans effectuer de recherche dans le fichier de log de l'Agent, utilisez la métrique `datadog.agent.logs.bytes_missed`. Cette métrique compte les octets que l'Agent n'a pas lus dans les fichiers ayant subi une rotation avant de les fermer. Créez un [moniteur de métrique][13] sur cette métrique pour recevoir une alerte lorsque l'Agent perd des données de logs.
 
 ### Interpret Logs Agent Backpressure {#interpret-logs-agent-backpressure}
 
@@ -230,3 +232,4 @@ Si les étapes décrites sur cette page ne résolvent pas le problème, [contact
 [10]: /fr/agent/configuration/agent-log-files/
 [11]: /fr/logs/explorer/
 [12]: /fr/agent/logs/advanced_log_collection/#manually-aggregate-multi-line-logs
+[13]: /fr/monitors/types/metric/

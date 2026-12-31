@@ -9,31 +9,27 @@ further_reading:
   text: Tipos de métricas OTLP
 - link: /opentelemetry/guide/semantic_mapping
   tag: Documentación
-  text: Asignación de atributos de recursos de OpenTelemetry a Datadog
+  text: Mapeo de atributos de recursos de OpenTelemetry a Datadog
+- link: https://www.datadoghq.com/blog/opentelemetry-native-database-metrics/
+  tag: Blog
+  text: Monitoreo de bases de datos nativo de OpenTelemetry con Datadog
 title: Asignación de métricas de OpenTelemetry
 ---
+## Descripción general {#overview}
 
-## Información general
+Los productos y visualizaciones de Datadog se basan en métricas y etiquetas que siguen patrones de nomenclatura específicos. Datadog asigna automáticamente las métricas entrantes de OpenTelemetry al formato de métrica de Datadog adecuado. No necesita configurar estos mapeos usted mismo. Este proceso de mapeo puede crear métricas adicionales, pero estas no afectan la facturación de Datadog.
 
-Datadog se basa en métricas y etiquetas que siguen patrones de nomenclatura específicos. Por lo tanto, Datadog asigna las métricas entrantes de OpenTelemetry al formato de métrica apropiado de Datadog. Este proceso de asignación puede crear métricas adicionales, pero éstas no afectan a la facturación de Datadog.
+<div class="alert alert-info"><strong>¿Desea unificar las métricas de OpenTelemetry y Datadog en sus consultas?</strong> Aprenda a <a href="/metrics/open_telemetry/query_metrics">realizar consultas sobre métricas de Datadog y OpenTelemetry</a> desde Metrics Query Editor.</div>
 
-<div class="alert alert-info"><strong>¿Deseas unificar las métricas de OpenTelemetry y Datadog en tus consultas?</strong> Aprende a <a href="/metrics/open_telemetry/query_metrics">consultar las métricas de Datadog y OpenTelemetry</a> desde el editor de consultas de métricas.</div>
+## Mapeos de métricas {#metrics-mappings}
 
-## Cómo aparecen las métricas de OpenTelemetry en Datadog
+La siguiente tabla muestra los mapeos de métricas para varias integraciones. Utilice los controles de búsqueda y filtro para encontrar los mapeos de una integración específica.
 
-Para diferenciar las métricas del receptor de las [métricas de host][12] del OpenTelemetry Collector y el Datadog Agent, Datadog antepone `otel.` a cualquier métrica recibida que empiece por `system.` o `process.`. Datadog no recomienda supervisar la misma infraestructura tanto con el Datadog Agent como con el OpenTelemetry Collector.
-
-<div class="alert alert-info">Datadog está evaluando formas de mejorar la experiencia de métricas de OpenTelemetry Protocol, incluida la posible eliminación de este prefijo <code>otel</code>.</div>
-
-## Asignación de métricas
-
-La siguiente tabla muestra las asignaciones de métricas para varias integraciones. Utiliza los controles de búsqueda y filtrado para encontrar las correspondencias de una integración específica.
-
-Para más información, consulta [integraciones de OpenTelemetry][11].
+Para obtener más información, consulte [Integraciones de OpenTelemetry][11].
 
 {{< multifilter-search resource="_data/semantic-core/unified_semantic_core.json">}}
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -48,4 +44,3 @@ Para más información, consulta [integraciones de OpenTelemetry][11].
 [9]: /es/opentelemetry/otel_collector_datadog_exporter/?tab=onahost#containers-overview-dashboard
 [10]: /es/tracing/trace_explorer/trace_view/
 [11]: /es/opentelemetry/integrations/
-[12]: /es/opentelemetry/integrations/host_metrics/

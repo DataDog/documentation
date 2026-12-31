@@ -12,13 +12,13 @@ further_reading:
   text: NDM 트러블슈팅
 - link: https://www.datadoghq.com/blog/end-to-end-network-operations-with-bits/
   tag: 블로그
-  text: Datadog으로 L7에서 L1까지의 네트워크 문제 해결
+  text: Datadog으로 L7부터 L1까지 네트워크 문제 해결하기
 title: 장치 상태
 ---
 {{< callout url="https://www.datadoghq.com/product-preview/network-device-remediation-with-bits/" btn_hidden="false" header="장치 상태는 미리 보기로 제공되고 있습니다">}}
 {{< /callout >}}
 
-## 개요 {#overview}
+## Overview {#overview}
 
 [장치 상태][1]는 인프라 전반의 네트워크 장치 문제를 표면화하고 이러한 문제와 구성 변경 사항의 연관성을 파악할 수 있도록 지원합니다. 장치 상태를 사용하여 다음을 할 수 있습니다.
 
@@ -48,6 +48,8 @@ title: 장치 상태
 
 Bits Investigation을 시작하려면 {{< ui >}}Investigate further with Bits{{< /ui >}}를 클릭하세요. {{< ui >}}View full investigation{{< /ui >}}을 클릭하여 새 탭에서 전체 조사를 여세요. 자세한 내용은 [Bits Investigation][2]을 참조하세요.
 
+Claude Code나 Cursor와 같은 AI 에이전트에서 장치 상태를 조사하려면 Datadog MCP Server의 [`get_ndm_device`][4] 및 [`search_ndm_interfaces`][5] 도구를 사용하세요.
+
 ### 제안된 수정 사항 적용 {#apply-a-proposed-fix}
 
 제안된 수정 사항(예: 마지막으로 신뢰할 수 있는 버전으로 구성 롤백)을 적용하여 문제 패널에서 직접 조치를 취하세요. 적용할 정확한 구성 변경 사항의 diff를 확인하세요.
@@ -67,3 +69,5 @@ Bits Investigation을 시작하려면 {{< ui >}}Investigate further with Bits{{<
 [1]: https://app.datadoghq.com/devices/health
 [2]: /ko/bits_ai/bits_investigation/
 [3]: https://app.datadoghq.com/devices
+[4]: /ko/mcp_server/tools/#get_ndm_device
+[5]: /ko/mcp_server/tools/#search_ndm_interfaces

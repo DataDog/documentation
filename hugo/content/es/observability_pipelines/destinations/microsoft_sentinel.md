@@ -159,7 +159,7 @@ La siguiente tabla resume la información de Azure y Microsoft Sentinel que nece
 
 <div class="alert alert-danger">Para la gestión de secretos: solo ingrese los identificadores del secreto de cliente de Microsoft Sentinel y del punto de conexión de recopilación de datos. <b>No</b> ingrese los valores reales.</div>
 
-Configure el destino de Microsoft Sentinel cuando [configure una canalización][10]. Usted puede configurar una canalización en la [UI][1], usando la [API][11], o con [Terraform][12]. Los pasos en esta sección se configuran en la interfaz de usuario.
+Configure el destino de Microsoft Sentinel cuando [configure una canalización][10]. Usted puede configurar una canalización en la [UI][1], usando la [API][11], o con [Terraform][12]. Los pasos de esta sección se configuran en la interfaz de usuario.
 
 Después de seleccionar el destino de Microsoft Sentinel en la pipeline UI:
 
@@ -176,12 +176,12 @@ Después de seleccionar el destino de Microsoft Sentinel en la pipeline UI:
 
 {{% observability_pipelines/destination_buffer %}}
 
-## Valores predeterminados de secretos {#secret-defaults}
+## Valores predeterminados de Secret {#secret-defaults}
 
 {{% observability_pipelines/set_secrets_intro %}}
 
 {{< tabs >}}
-{{% tab "Administración de secretos" %}}
+{{% tab "Gestión de secretos" %}}
 
 - Identificador del secreto de cliente de Microsoft Sentinel:
     - Hace referencia a la URL del punto de conexión de DCE que se muestra como **Punto de conexión de ingesta de registros** o **Punto de conexión de recopilación de datos** en la página de información general de DCR. Un ejemplo de URL: `https://<DCE-ID>.ingest.monitor.azure.com`.
@@ -203,11 +203,11 @@ Después de seleccionar el destino de Microsoft Sentinel en la pipeline UI:
 
 ### Procesamiento por lotes de eventos {#event-batching}
 
-Un lote de eventos se vacía cuando se cumple uno de estos parámetros. Consulte [Destinations event batching][2] para obtener más información.
+Un lote de eventos se vacía cuando se cumple uno de estos parámetros. Consulte [Agrupamiento de eventos de destino][2] para obtener más información.
 
 | Máximo de eventos | Tamaño máximo (MB) | Tiempo de espera (segundos)   |
 |----------------|-------------------|---------------------|
-| Ninguno           | 10                | 1                   |
+| Ninguno           | 1                 | 1                   |
 
 [1]: https://app.datadoghq.com/observability-pipelines
 [2]: /es/observability_pipelines/destinations/#event-batching

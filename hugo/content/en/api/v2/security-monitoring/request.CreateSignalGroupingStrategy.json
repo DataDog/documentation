@@ -1,0 +1,28 @@
+{
+  "data": {
+    "attributes": {
+      "description": "Groups security signals about the same user.",
+      "name": "Example-Security-Monitoring",
+      "spec": {
+        "condition": "user",
+        "key_parts": [
+          {
+            "name": "user",
+            "source_attributes": [
+              "@usr.id"
+            ]
+          }
+        ],
+        "related": {
+          "lookback": 86400,
+          "query": "*"
+        },
+        "triggering": {
+          "query": "@workflow.rule.type:log_detection"
+        }
+      },
+      "strategy_type": "user_defined"
+    },
+    "type": "signal_grouping_strategies"
+  }
+}

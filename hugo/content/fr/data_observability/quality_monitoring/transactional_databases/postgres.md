@@ -16,10 +16,6 @@ further_reading:
   text: Remote Configuration
 title: PostgreSQL
 ---
-{{< callout url="#" btn_hidden="true" header="Preview" >}}
-Data Observability pour PostgreSQL est en version Preview. Contactez votre représentant Datadog pour l'activer dans votre organisation.
-{{< /callout >}}
-
 ## Présentation {#overview}
 
 L'intégration PostgreSQL pour Datadog Data Observability suit les métadonnées des tables, offrant une visibilité sur les schémas, les dimensions des tables et les volumes de lignes dans votre environnement.
@@ -33,7 +29,20 @@ Avant de commencer, assurez-vous de disposer des éléments suivants :
 - Datadog Agent `7.81.0` ou version ultérieure installé sur un host pouvant atteindre vos instances PostgreSQL. Consultez [l'installation de l'Agent][1] pour votre plateforme.
 - [Remote Configuration][8] activée pour votre organisation, sur la clé d'API utilisée par l'Agent et sur l'Agent lui-même. Les monitors de qualité des données sont transmis à l'Agent via Remote Configuration ; sans cela, vos tables sont synchronisées, mais vos monitors ne s'exécutent jamais. Consultez [Activer Remote Configuration](#enable-remote-configuration).
 - Accès superutilisateur à votre instance PostgreSQL, pour créer l'utilisateur Datadog et accorder les privilèges.
-- Accès à la version Preview activé pour votre organisation par un représentant Datadog.
+- [PostgreSQL activé dans les paramètres de Data Observability](#enable-postgresql-in-data-observability).
+
+## Activer PostgreSQL dans Data Observability {#enable-postgresql-in-data-observability}
+
+Les métadonnées PostgreSQL n'atteignent Data Observability qu'une fois que vous avez activé l'intégration pour votre organisation.
+
+1. Accédez à [{{< ui >}}Datadog Data Observability{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][15] et développez la ligne {{< ui >}}PostgreSQL{{< /ui >}}.
+2. Activez {{< ui >}}Sync PostgreSQL to Data Observability{{< /ui >}}.
+
+   {{< img src="data_observability/transactional_databases/postgres-settings-toggle.png" alt="Ligne PostgreSQL sur la page Integrations des paramètres de Data Observability avec le commutateur Sync PostgreSQL to Data Observability activé." style="width:100%;" >}}
+
+La désactivation du commutateur empêche les nouvelles métadonnées PostgreSQL d'atteindre Data Observability. Les données déjà collectées ne sont pas supprimées.
+
+La modification de ce paramètre nécessite l'autorisation [`manage_integrations`][11].
 
 ## Activer Remote Configuration {#enable-remote-configuration}
 
@@ -57,7 +66,7 @@ Remote Configuration est activée par défaut dans la plupart des environnements
 
    [Redémarrez l'Agent][5] après avoir modifié ce paramètre.
 
-Le statut Remote Configuration de chaque Agent est également répertorié sur la page des paramètres [Remote Configuration][9]. Pour les descriptions de statut et les exigences réseau, consultez [Statut Remote Configuration de l'Agent][14].
+Le statut Remote Configuration de chaque Agent est également répertorié sur la page des paramètres [Remote Configuration][9]. Pour les descriptions de statut et les exigences réseau, consultez [Statut Agent Remote Configuration][14].
 
 ## Vous utilisez déjà Database Monitoring ? {#already-using-database-monitoring}
 
@@ -176,7 +185,7 @@ instances:
 {{% /tab %}}
 {{< /tabs >}}
 
-**Remarque** : si votre mot de passe contient des caractères spéciaux, entourez-le de guillemets simples.
+**Remarque** : si votre mot de passe contient des caractères spéciaux, entourez-le d'apostrophes.
 
 La collecte de schémas (`collect_schemas`) est activée par défaut et c'est ce qui alimente vos tables dans Data Observability. `dbm: true` n'est **pas** requis pour Data Observability ; ne le définissez que si vous utilisez également [Database Monitoring][2].
 
@@ -234,13 +243,13 @@ Si vos tables n'apparaissent pas, vérifiez que :
    psql -U datadog -d <DATABASE_NAME> -c 'SELECT 1 FROM <YOUR_SCHEMA>.orders LIMIT 1'
    ```
 
-3. Un représentant Datadog a activé l'accès Preview pour votre organisation.
+3. Le commutateur {{< ui >}}Sync PostgreSQL to Data Observability{{< /ui >}} est activé dans les [paramètres de Data Observability][15].
 
 ## Créez des monitors de qualité des données {#create-data-quality-monitors}
 
 Une fois vos tables affichées dans le catalogue, vous pouvez créer des alertes sur leur état de santé.
 
-Accédez à une table dans le [catalogue Data Observability][3], sélectionnez l'onglet {{< ui >}}Monitors{{< /ui >}} et cliquez sur {{< ui >}}Add Monitor{{< /ui >}}. Dans Preview, vous pouvez créer les monitors suivants :
+Accédez à une table dans le [catalogue Data Observability][3], sélectionnez l'onglet {{< ui >}}Monitors{{< /ui >}} et cliquez sur {{< ui >}}Add Monitor{{< /ui >}}. Vous pouvez créer :
 
 - **Nombre de lignes** : créez des alertes sur les fluctuations de volume, telles que les baisses soudaines ou les tendances qui se stabilisent.
 - **Métriques au niveau des colonnes** : surveillez les caractéristiques des colonnes, telles que les taux de valeurs nulles, les cardinalités ou les changements de distribution.
@@ -275,3 +284,4 @@ Data Observability répertorie toutes les tables PostgreSQL des instances où `d
 [12]: /fr/account_management/rbac/permissions/#permissions-list
 [13]: /fr/agent/configuration/agent-configuration-files/#main-configuration-file
 [14]: /fr/agent/guide/setup_remote_config/#agent-remote-configuration-status
+[15]: https://app.datadoghq.com/data-obs/settings/integrations

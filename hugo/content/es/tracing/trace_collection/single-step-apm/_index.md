@@ -31,21 +31,21 @@ further_reading:
 - link: https://www.datadoghq.com/blog/single-step-instrumentation-rules/
   tag: Blog
   text: Administre el rastreo de servicios entre servidores con reglas de instrumentación
-    de un solo paso
+    de Single Step
 - link: https://www.datadoghq.com/blog/choosing-apm-instrumentation/
   tag: Blog
-  text: 'De cero a trazas: elegir el método de instrumentación de APM adecuado para
-    su stack'
+  text: 'De cero a las trazas: elegir el método de instrumentación de APM adecuado
+    para su pila tecnológica'
 title: Instrumentación de APM de un solo paso
 ---
 ## Descripción general {#overview}
 
-La instrumentación de un solo paso (SSI) instala automáticamente los SDK de Datadog sin necesidad de configuración adicional, lo que reduce el tiempo de incorporación de días a minutos.
+Single Step Instrumentation (SSI) instala automáticamente los SDK de Datadog sin necesidad de configuración adicional, lo que reduce el tiempo de incorporación de días a minutos.
 
-Para obtener más información sobre cómo funciona, consulte la [guía del inyector para la instrumentación de un solo paso][8].
+Para obtener más información sobre cómo funciona, consulte la [guía del inyector para Single Step Instrumentation][8].
 
 {{< skill-callout
-    title="Configurar APM con un Agent"
+    title="Configure APM con un Agent"
     text="Install the `dd-apm` skill in your AI coding agent for guided APM setup."
     action_name="copy_dd_apm_skill_install_cmd" >}}
 npx skills add https://github.com/datadog-labs/agent-skills --skill dd-apm --full-depth -y
@@ -53,24 +53,27 @@ npx skills add https://github.com/datadog-labs/agent-skills --skill dd-apm --ful
 
 ## Requisitos previos {#prerequisites}
 
-1. Elimine cualquier código de instrumentación personalizado de su aplicación y reiníciela. SSI se deshabilita automáticamente si se detecta instrumentación personalizada.
+1. Elimine cualquier código de instrumentación personalizado de su aplicación y reiníciela. SSI se deshabilita automáticamente si se detecta una instrumentación personalizada.
 1. Confirme la compatibilidad del entorno revisando la [guía de compatibilidad de SSI][18] para conocer los lenguajes, sistemas operativos y arquitecturas compatibles.
 
-## Instrumentar SDKs en aplicaciones {#instrument-sdks-across-applications}
+## Instrumente los SDK en todas las aplicaciones {#instrument-sdks-across-applications}
 
-Cuando [instala o actualiza el Datadog Agent][1] con {{< ui >}}APM Instrumentation{{< /ui >}} habilitado, el Agent instrumenta sus aplicaciones cargando el Datadog SDK en los procesos compatibles. Esto permite el rastreo distribuido al capturar y enviar datos de traza desde sus servicios sin requerir cambios en el código.
+Cuando [instala o actualiza el Datadog Agent][1] con {{< ui >}}APM Instrumentation{{< /ui >}} habilitado, el Agent instrumenta sus aplicaciones cargando el SDK de Datadog en los procesos compatibles. Esto permite el rastreo distribuido al capturar y enviar datos de rastreo desde sus servicios sin requerir cambios en el código.
 
-Después de la instrumentación, puede opcionalmente:
-- [configurar etiquetas de servicio unificado (UST, por sus siglas en inglés)][14]
-- habilite productos y funciones adicionales que dependen del SDK, como Continuous Profiler o Application Security Monitoring
+<div class="alert alert-info">En plataformas serverless compatibles, SSI utiliza la CLI de Datadog, Terraform o AWS CDK para agregar el sidecar del Datadog Agent y el SDK de Datadog a sus cargas de trabajo.</div>
+
+Después de la instrumentación, puede optar por:
+- [configurar Unified Service Tags (USTs)][14]
+- habilitar productos y funciones adicionales que dependen del SDK, como Continuous Profiler o Application Security Monitoring
 
 Haga clic en uno de los siguientes mosaicos para aprender cómo configurar SSI para su tipo de implementación:
 
 {{< card-grid card_width="170px" image_width="200" >}}
-  {{< image-card href="linux/" src="integrations_logos/linux.png" alt="Linux" >}}
-  {{< image-card href="docker/" src="integrations_logos/docker.png" alt="Docker" >}}
-  {{< image-card href="kubernetes/" src="integrations_logos/kubernetes.png" alt="Kubernetes" >}}
-  {{< image-card href="windows/" src="integrations_logos/windows.png" alt="Windows" >}}
+  {{< image-card href="linux/" src="integrations_logos/linux.png" alt="linux" >}}
+  {{< image-card href="docker/" src="integrations_logos/docker.png" alt="docker" >}}
+  {{< image-card href="kubernetes/" src="integrations_logos/kubernetes.png" alt="kubernetes" >}}
+  {{< image-card href="windows/" src="integrations_logos/windows.png" alt="windows" >}}
+  {{< image-card href="serverless/" src="svg-icons/serverless.svg" alt="Serverless" title="Serverless" image_width="64" >}}
 {{< /card-grid >}}
 
 ## Solución de problemas {#troubleshooting}

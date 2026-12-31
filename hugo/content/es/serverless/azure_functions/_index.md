@@ -43,7 +43,7 @@ Si aún no lo ha hecho, instale la [integración de Datadog-Azure][5] para recop
    Datadog recomienda fijar las versiones de los paquetes y actualizar regularmente a las versiones más recientes tanto de `@datadog/serverless-compat` como de `dd-trace` para asegurarse de tener acceso a mejoras y correcciones de errores.
 
 2. **Inicie la capa de compatibilidad Serverless de Datadog e inicialice el SDK de Node.js de Datadog**.
-   
+
    Utilice la opción `--require` para cargar e inicializar la capa de compatibilidad Serverless y el SDK de Node.js de Datadog en un solo paso. Las opciones de Node en Azure Functions se pueden configurar con la variable de entorno `languageWorkers__node__arguments`.
 
    ```
@@ -193,7 +193,7 @@ Si aún no lo ha hecho, instale la [integración de Datadog-Azure][5] para recop
 
    | Nombre | Valor |
    | ---- | ----- |
-   | `DD_API_KEY` | Su [clave de Datadog API][1]. |
+   | `DD_API_KEY` | Su [clave de API de Datadog][1]. |
    | `DD_SITE` | Su [sitio de Datadog][2]. Por ejemplo, {{< region-param key=dd_site code="true" >}}. |
    | `DD_AZURE_RESOURCE_GROUP` | Su grupo de recursos de Azure. Solo es necesario para Azure Functions en el [plan Flex Consumption][8]. |
 
@@ -207,6 +207,76 @@ Si aún no lo ha hecho, instale la [integración de Datadog-Azure][5] para recop
    | `DD_SERVICE` | Cómo desea etiquetar su servicio para [Unified Service Tagging][7].  |
    | `DD_VERSION` | Cómo desea etiquetar su versión para [Unified Service Tagging][7]. |
 
+## Durable functions {#durable-functions}
+
+Para habilitar la instrumentación de Durable Functions, agregue la siguiente configuración a su archivo `host.json`:
+
+<!-- vale off -->
+{{< programming-lang-wrapper langs="nodejs,python,java,dotnet" >}}
+{{< programming-lang lang="nodejs" >}}
+
+```json
+{
+  "extensions": {
+    "durableTask": {
+      "tracing": {
+        "distributedTracingEnabled": true,
+        "version": "V2"
+      }
+    }
+  }
+}
+```
+{{< /programming-lang >}}
+{{< programming-lang lang="python" >}}
+
+```json
+{
+  "extensions": {
+    "durableTask": {
+      "tracing": {
+        "distributedTracingEnabled": true,
+        "version": "V2"
+      }
+    }
+  }
+}
+```
+{{< /programming-lang >}}
+{{< programming-lang lang="java" >}}
+
+```json
+{
+  "telemetryMode": "OpenTelemetry",
+  "extensions": {
+    "durableTask": {
+      "tracing": {
+        "distributedTracingEnabled": true,
+        "version": "V2"
+      }
+    }
+  }
+}
+```
+{{< /programming-lang >}}
+{{< programming-lang lang="dotnet" >}}
+
+```json
+{
+  "extensions": {
+    "durableTask": {
+      "tracing": {
+        "distributedTracingEnabled": true,
+        "version": "V2"
+      }
+    }
+  }
+}
+```
+{{< /programming-lang >}}
+{{< /programming-lang-wrapper >}}
+<!-- vale on -->
+
 ## ¿Qué sigue? {#whats-next}
 
 - Puede ver sus trazas de Azure Functions en [{{< ui >}}Trace Explorer{{< /ui >}}][3]. Busque el nombre del servicio que estableció en la variable de entorno `DD_SERVICE` para ver sus trazas.
@@ -219,6 +289,22 @@ El Continuous Profiler de Datadog está disponible en versión preliminar para P
 </div>
 
 Para habilitar el [Continuous Profiler][10], establezca la variable de entorno `DD_PROFILING_ENABLED=true`.
+
+## Planes de aplicación compartidos en Windows {#shared-application-plans-on-windows}
+
+Los planes Elastic Premium y Dedicated (App Service) de Azure ejecutan aplicaciones de funciones de Windows en instancias compartidas. Esto puede causar conflictos por los puertos de comunicación de trazas y métricas. Datadog utiliza canalizaciones con nombre de Windows para solucionar este problema. Las canalizaciones con nombre requieren estas versiones o posteriores:
+
+- .NET: `Datadog.AzureFunctions` 3.44.0
+- Java: `dd-serverless-compat-java-agent` 0.26.0 y `dd-java-agent` 1.69.0, además de `java-dogstatsd-client` 4.4.6 para métricas personalizadas
+- Node.js: `@datadog/serverless-compat` 0.18.0
+
+Cada aplicación de funciones obtiene sus propios nombres de canalización generados de forma predeterminada. También puede establecer los nombres de las canalizaciones, sin el prefijo `\\.\pipe\`, con variables de entorno de Datadog. Windows limita el nombre completo de la canalización, incluido el prefijo, a 256 caracteres.
+
+`DD_APM_WINDOWS_PIPE_NAME`
+: Canalización con nombre para trazas. Para .NET, establezca `DD_TRACE_PIPE_NAME`, que configura tanto dd-trace-dotnet como Serverless Compatibility Layer.
+
+`DD_DOGSTATSD_WINDOWS_PIPE_NAME`
+: Canalización con nombre para métricas personalizadas de .NET y Java.
 
 ## Solución de problemas {#troubleshooting}
 

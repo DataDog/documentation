@@ -15,7 +15,7 @@ title: 실험 가이드
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Agent Observability 실험:" >}}
-    {{< nextlink href="experiments/guide/run_online_experiment_on_llm_application" >}}Agent Observability를 사용하여 LLM 애플리케이션에서 온라인 실험 실행하기
+    {{< nextlink href="llm_observability/improve/online_experiments" >}}Agent Observability를 사용하여 LLM 애플리케이션에서 온라인 실험 실행하기
 {{< /nextlink >}}
 
 {{< /whatsnext >}}

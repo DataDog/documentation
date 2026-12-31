@@ -20,7 +20,7 @@ type: multi-code-lang
 
 * 애플리케이션 내 작업을 위한 사용자 지정 [스팬][3]을 생성합니다.
 * 전송한 각 스팬에 `context` 및 추가 사용자 지정 속성을 추가합니다.
-* 자동 일괄 포스트를 사용해 네트워크 사용량을 최적화합니다.
+* 자동 일괄 포스트를 사용해 네트워크 사용량 최적화
 
 {{% android-trace-datadog-api-waning %}}
 {{% android-otel-note %}}
@@ -792,7 +792,7 @@ sqliteDatabase.transactionTraced("<SPAN_NAME>", isExclusive) { database ->
 ```
 `SQLiteDatabase.transaction`AndroidX 패키지에서 제공하는 메서드와 `core-ktx`유사하게 작동하며 스팬 작업 이름만 지정하면 됩니다.
 
-## 통합 {#integrations}
+## Integrations {#integrations}
 
 수동 추적 외에도 Datadog SDK는 다음 통합을 제공합니다.
 
@@ -800,7 +800,7 @@ sqliteDatabase.transactionTraced("<SPAN_NAME>", isExclusive) { database ->
 
 OkHttp 요청을 추적하려면 제공된 [Interceptor][6](`dd-sdk-android-okhttp` 라이브러리에서 찾을 수 있음)를 다음과 같이 추가할 수 있습니다.
 
-1.  모듈 수준 `build.gradle`파일의 `dd-sdk-android-okhttp` 라이브러리에 Gradle 종속성을 추가합니다.
+1. 모듈 수준 `build.gradle`파일의 `dd-sdk-android-okhttp` 라이브러리에 Gradle 종속성을 추가합니다.
    ```groovy
    dependencies {
      implementation "com.datadoghq:dd-sdk-android-okhttp:x.x.x"
@@ -1022,7 +1022,7 @@ CronetEngine cronetEngine = CronetIntegrationPluginKt
 {{% /tab %}}
 {{< /tabs >}}
 
-#### 샘플링 속도 {#sampling-rate}
+#### 샘플링 비율 {#sampling-rate}
 
 트레이스 샘플링 속도 구성:
 
@@ -1092,4 +1092,4 @@ SDK가 디스크 공간을 많이 차지하지 않도록 오래된 디스크 데
 [5]: /ko/account_management/api-app-keys/#api-keys
 [6]: https://square.github.io/okhttp/interceptors/
 
-[7]: /ko/real_user_monitoring/error_tracking/mobile/android/?tab=us#upload-your-mapping-file
+[7]: /ko/error_tracking/frontend/mobile/android/?tab=us#upload-your-mapping-file

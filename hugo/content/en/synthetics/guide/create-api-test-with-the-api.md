@@ -15,6 +15,8 @@ further_reading:
 
 ## Overview
 
+{{< partial name="synthetics/access-token-enforcement.html" >}}
+
 This guide contains examples of configuration files and links to [Terraform][2] resources you can use to create API tests, as well as associated synthetics resources such as global variables.
 
    - If you're using the API, see the [JSON configuration examples](#json-configuration) 
@@ -407,7 +409,8 @@ from pprint import pprint
 // See configuration.py for a list of all supported configuration parameters
 configuration = Configuration(
     host = "https://api.datadoghq.com",
-    api_key= {"apiKeyAuth": "<YOUR_API_KEY>","appKeyAuth": "<YOUR_APPLICATION_KEY>"}
+    # Pass a Service Access Token or Personal Access Token in place of the application key
+    api_key= {"appKeyAuth": "<YOUR_ACCESS_TOKEN>"}
 )
 
 // Enter a context with an instance of the API client where the ApiClient configuration is set as api_client:

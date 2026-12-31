@@ -5,25 +5,27 @@ further_reading:
   text: API Synthetics
 - link: /synthetics/
   tag: Documentation
-  text: Gérer vos checks
+  text: En savoir plus sur la Synthetic Monitoring
 - link: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/synthetics_test
-  tag: Terraform
+  tag: Site externe
   text: Créer et gérer des tests API Synthetic avec Terraform
-
 title: Créer un test API avec l'API
 ---
+## Présentation {#overview}
 
-## Présentation
+{{< partial name="synthetics/access-token-enforcement.html" >}}
 
-Ce guide contient des exemples de fichiers de configuration que vous pouvez utiliser pour créer des tests API.
+Ce guide contient des exemples de fichiers de configuration et des liens vers les ressources [Terraform][2] que vous pouvez utiliser pour créer des tests API, ainsi que des ressources Synthetic associées, telles que les variables globales.
 
-Pour créer des tests API avec l'API, consultez les [exemples de configuration JSON](#configuration-json). Pour créer un test HTTP avec le client Python, consultez l'[exemple de client Python](#client-python).
+   - Si vous utilisez l'API, consultez les [exemples de configuration JSON](#json-configuration) 
+   - Si vous utilisez le client Python, consultez l'[exemple de client Python](#python-client)
+   - Si vous utilisez Terraform, consultez l'[exemple Terraform](#terraform)
 
-Pour en savoir plus, consultez la rubrique [Créer un test API][1] de la documentation sur les API.
+Pour plus d'informations, consultez [Créer un test API][1] dans la documentation de l'API.
 
-## Configuration JSON
+## Configuration JSON {#json-configuration}
 
-### Test HTTP
+### Test HTTP {#http-test}
 
 {{< code-block lang="json" disable_copy="false" collapsible="true" >}}
 {
@@ -35,8 +37,8 @@ Pour en savoir plus, consultez la rubrique [Créer un test API][1] de la documen
         "azure:eastus",
         "aws:eu-west-3"
     ],
-    "message": "<MESSAGE DE NOTIFICATION>",
-    "name": "<NOM DU TEST>",
+    "message": "<NOTIFICATION MESSAGE>",
+    "name": "<TEST NAME>",
     "type": "api",
     "subtype": "http",
     "config": {
@@ -79,7 +81,7 @@ Pour en savoir plus, consultez la rubrique [Créer un test API][1] de la documen
 }
 {{< /code-block >}}
 
-### Test SSL
+### Test SSL {#ssl-test}
 
 {{< code-block lang="json" disable_copy="false" collapsible="true" >}}
 {
@@ -91,8 +93,8 @@ Pour en savoir plus, consultez la rubrique [Créer un test API][1] de la documen
         "azure:eastus",
         "aws:eu-west-3"
     ],
-    "message": "<MESSAGE DE NOTIFICATION>",
-    "name": "<NOM DU TEST>",
+    "message": "<NOTIFICATION MESSAGE>",
+    "name": "<TEST NAME>",
     "type": "api",
     "subtype": "ssl",
     "config": {
@@ -134,7 +136,7 @@ Pour en savoir plus, consultez la rubrique [Créer un test API][1] de la documen
 }
 {{< /code-block >}}
 
-### Test DNS
+### Test DNS {#dns-test}
 
 {{< code-block lang="json" disable_copy="false" collapsible="true" >}}
 {
@@ -146,8 +148,8 @@ Pour en savoir plus, consultez la rubrique [Créer un test API][1] de la documen
         "azure:eastus",
         "aws:eu-west-3"
     ],
-    "message": "<MESSAGE DE NOTIFICATION>",
-    "name": "<NOM DU TEST>",
+    "message": "<NOTIFICATION MESSAGE>",
+    "name": "<TEST NAME>",
     "type": "api",
     "subtype": "dns",
     "config": {
@@ -190,7 +192,7 @@ Pour en savoir plus, consultez la rubrique [Créer un test API][1] de la documen
 }
 {{< /code-block >}}
 
-### Test WebSocket
+### Test WebSocket {#websocket-test}
 
 {{< code-block lang="json" disable_copy="false" collapsible="true" >}}
 {
@@ -201,14 +203,14 @@ Pour en savoir plus, consultez la rubrique [Créer un test API][1] de la documen
     "locations": [
         "aws:eu-west-3"
     ],
-    "message": "<MESSAGE DE NOTIFICATION>",
-    "name": "<NOM DU TEST>",
+    "message": "<NOTIFICATION MESSAGE>",
+    "name": "<TEST NAME>",
     "type": "api",
     "subtype": "websocket",
     "config": {
         "request": {
             "url": "ws://example.com:8081",
-            "message": "message websocket"
+            "message": "websocket message"
         },
         "assertions": [
             {
@@ -239,7 +241,7 @@ Pour en savoir plus, consultez la rubrique [Créer un test API][1] de la documen
 }
 {{< /code-block >}}
 
-### Test TCP
+### Test TCP {#tcp-test}
 
 {{< code-block lang="json" disable_copy="false" collapsible="true" >}}
 {
@@ -251,8 +253,8 @@ Pour en savoir plus, consultez la rubrique [Créer un test API][1] de la documen
         "azure:eastus",
         "aws:eu-west-3"
     ],
-    "message": "<MESSAGE DE NOTIFICATION>",
-    "name": "<NOM DU TEST>",
+    "message": "<NOTIFICATION MESSAGE>",
+    "name": "<TEST NAME>",
     "type": "api",
     "subtype": "tcp",
     "config": {
@@ -284,7 +286,7 @@ Pour en savoir plus, consultez la rubrique [Créer un test API][1] de la documen
 }
 {{< /code-block >}}
 
-### Test UDP
+### Test UDP {#udp-test}
 
 {{< code-block lang="json" disable_copy="false" collapsible="true" >}}
 {
@@ -295,14 +297,14 @@ Pour en savoir plus, consultez la rubrique [Créer un test API][1] de la documen
     "locations": [
         "aws:eu-west-3"
     ],
-    "message": "<MESSAGE DE NOTIFICATION>",
-    "name": "<NOM DU TEST>",
+    "message": "<NOTIFICATION MESSAGE>",
+    "name": "<TEST NAME>",
     "type": "api",
     "subtype": "udp",
     "config": {
         "request": {
             "host": "example.com",
-            "message": "message UDP",
+            "message": "UDP message",
             "port": 31337
         },
         "assertions": [
@@ -334,7 +336,7 @@ Pour en savoir plus, consultez la rubrique [Créer un test API][1] de la documen
 }
 {{< /code-block >}}
 
-### Test ICMP
+### Test ICMP {#icmp-test}
 
 {{< code-block lang="json" disable_copy="false" collapsible="true" >}}
 {
@@ -346,8 +348,8 @@ Pour en savoir plus, consultez la rubrique [Créer un test API][1] de la documen
         "aws:us-west-2",
         "aws:eu-west-3"
     ],
-    "message": "<MESSAGE DE NOTIFICATION>",
-    "name": "<NOM DU TEST>",
+    "message": "<NOTIFICATION MESSAGE>",
+    "name": "<TEST NAME>",
     "type": "api",
     "subtype": "icmp",
     "config": {
@@ -390,9 +392,9 @@ Pour en savoir plus, consultez la rubrique [Créer un test API][1] de la documen
 }
 {{< /code-block >}}
 
-## Client Python
+## Client Python {#python-client}
 
-### Test HTTP
+### Test HTTP {#http-test-1}
 
 {{< code-block lang="python" disable_copy="false" collapsible="true" >}}
 import os
@@ -402,14 +404,15 @@ from datadog_api_client.v1.api import synthetics_api
 from datadog_api_client.v1.models import *
 from pprint import pprint
 
-// Voir configuration.py pour obtenir la liste de tous les paramètres de configuration pris en charge
+// See configuration.py for a list of all supported configuration parameters
 configuration = Configuration(
     host = "https://api.datadoghq.com",
-    api_key= {"apiKeyAuth": "<VOTRE_CLÉ_API>","appKeyAuth": "<VOTRE_CLÉ_APPLICATION>"}
+    # Pass a Service Access Token or Personal Access Token in place of the application key
+    api_key= {"appKeyAuth": "<YOUR_ACCESS_TOKEN>"}
 )
 
-// Saisir un contexte avec une instance du client API où la configuration ApiClient est définie en tant que api_client :
-    // Créer une instance de la classe API
+// Enter a context with an instance of the API client where the ApiClient configuration is set as api_client:
+    // Create an instance of the API class
     api_instance = synthetics_api.SyntheticsApi(api_client)
     body = SyntheticsAPITest(
         config=SyntheticsAPITestConfig(
@@ -453,19 +456,45 @@ configuration = Configuration(
             "python-client",
         ],
         type=SyntheticsAPITestType("api"),
-    )  # SyntheticsAPITest | Détails du test à créer.
+    )  # SyntheticsAPITest | Details of the test to create.
 
-    // exemple transmettant uniquement les valeurs requises pour lesquelles aucune valeur par défaut n'a été définie
+    // example passing only required values which don't have defaults set
     try:
-        // Créer un test API
+        // Create an API test
         api_response = api_instance.create_synthetics_api_test(body)
         pprint(api_response)
     except ApiException as e:
         print("Exception when calling SyntheticsApi->create_synthetics_api_test: %s\n" % e)
 {{< /code-block >}}
 
-## Pour aller plus loin
+## Terraform {#terraform}
+
+### Tests API {#api-tests}
+
+La [ressource de test Synthetic][7], avec `type` défini sur `api`, peut être utilisée pour créer et gérer vos tests API via Terraform. 
+
+### Emplacements privés {#private-locations}
+
+Si vous devez exécuter vos tests Synthetic depuis des emplacements personnalisés ou sécurisés, vous pouvez utiliser la [ressource d'emplacement privé][3] pour créer et gérer des emplacements privés à partir desquels exécuter vos tests. Pour en savoir plus, consultez la page [emplacements privés][4].
+
+### Variables globales et locales {#global-and-local-variables}
+
+Utilisez la [ressource de variable globale Synthetic][5] pour créer et gérer des variables globales Synthetic, qui peuvent être partagées en toute sécurité entre les tests. Vous pouvez également créer des [variables locales avec des fonctions intégrées][8] spécifiques aux tests en définissant le schéma imbriqué [config_variable][9] avec `type = "text"` dans vos ressources de test Synthetic.
+
+### Limite de simultanéité {#concurrency-cap}
+
+La [ressource de limite de simultanéité des tests Synthetic][6] vous permet de limiter le nombre de tests Synthetic exécutés en parallèle.
+
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /fr/api/latest/synthetics/#create-an-api-test
+[2]: https://www.terraform.io/
+[3]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/synthetics_private_location
+[4]: /fr/synthetics/private_locations
+[5]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/synthetics_global_variable
+[6]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/synthetics_concurrency_cap
+[7]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/synthetics_test
+[8]: https://docs.datadoghq.com/fr/synthetics/api_tests/http_tests/?tab=requestoptions#create-local-variables
+[9]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/synthetics_test#nested-schema-for-config_variable

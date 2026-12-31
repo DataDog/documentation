@@ -8,7 +8,7 @@ attributes:
   - icon-log
   - icon-apm
   type: string
-- description: 送信元デバイスのタイプ。
+- description: 送信元デバイスのタイプです。
   domain: Reserved
   name: device
   product_source:
@@ -18,23 +18,27 @@ attributes:
   - browser
   - roku
   type: string
-- description: これは、データの発生元技術である統合名に対応します。統合名と一致する場合、Datadog は対応するパーサーとファセットを自動的にインストールします。たとえば、`nginx`、`postgresql`
+- description: これは、データの発生元技術であるインテグレーション名に対応します。インテグレーション名と一致する場合、Datadog は対応するパーサーとファセットを自動的にインストールします。たとえば、`nginx`、`postgresql`
     などです。
   domain: Reserved
   name: source
   product_source:
   - icon-log
   type: string
-- description: これは、データのレベルまたは重大度に対応します。ログの場合、[ログパターン](/logs/explorer/patterns/)を定義するために使用され、Log
-    Management UI には専用のレイアウトがあります。
+- description: これは、データのレベルまたは重大度に対応します。ログの場合、[ログパターン](/logs/explorer/patterns/) を定義するために使用され、Log
+    Management UI には専用のレイアウトがあります。デフォルトでは、JSON ログの場合、Datadog は `status`、`severity`、`level`、または
+    `syslog.severity` 属性からステータスを読み取ります。Syslog の重大度整数 `0` ～ `7` や `error`、`warn` といった文字列など、各ステータスを設定する値については、[Log
+    Status Remapper](/logs/log_configuration/processors/log_status_remapper/) を参照してください。
   domain: Reserved
   name: status
   product_source:
   - icon-log
   - icon-apm
   type: string
-- description: データを生成しているアプリケーションまたはサービスのための[統一サービス名](/getting_started/tagging/unified_service_tagging/)で、ユーザーセッションを相関させるために使用されます。APM
-    から他の製品に切り替えるために使用されるため、両方の製品を使用する際には同じ値を定義してください。RUM Browser SDK では、サービスは特定の機能を提供するチームによって構築されたページ群を指します。[手動ビュー追跡](/real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#override-default-rum-view-names)を使用して、ウェブページをサービスに割り当てることができます。
+- description: データを生成しているアプリケーションまたはサービスのための [統一サービス名](/getting_started/tagging/unified_service_tagging/)
+    で、ユーザーセッションを相関させるために使用されます。APM から他の製品に切り替えるために使用されるため、両方の製品を使用する際には同じ値を定義してください。RUM
+    Browser SDK では、サービスは特定の機能を提供するチームによって構築されたページ群を指します。[手動ビュー追跡](/real_user_monitoring/setup/enable_rum/track_navigation/?platform=browser#manually-track-views)
+    を使用して、Web ページをサービスに割り当てることができます。
   domain: Reserved
   name: service
   product_source:
@@ -53,7 +57,7 @@ attributes:
   - icon-log
   - icon-apm
   type: number
-- description: Logs Live Tail でハイライトして表示されるログエントリの本文。全文検索のためにインデックス化されています。
+- description: Logs Live Tail でハイライトして表示されるログエントリの本文です。全文検索のためにインデックス化されています。
   domain: Reserved
   name: message
   product_source:
@@ -103,7 +107,7 @@ attributes:
   product_source:
   - icon-log
   type: string
-- description: 国の第1次行政区画レベルの [ISO コード](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes)
+- description: 国の第 1 次行政区画レベルの [ISO コード](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes)
     (たとえば、アメリカなら `CA`、フランスなら `SA` 部門)。
   domain: Geolocation
   name: network.client.geoip.subdivision.iso_code
@@ -220,7 +224,7 @@ attributes:
   - icon-log
   type: string
 - description: '指定されたデータベースタイプのデータベースステートメントです。たとえば、mySQL の場合: `''SELECT * FROM wuser_table'';`、Redis
-    の場合: `''SET mykey ''WuValue''''`。'
+    の場合: `''SET mykey ''WuValue''''` です。'
   domain: Database
   name: db.statement
   product_source:
@@ -234,7 +238,7 @@ attributes:
   - icon-apm
   - icon-log
   type: string
-- description: '**nanoseconds** 単位の任意の種類の時間。HTTP 応答時間、データベースクエリ時間、レイテンシーなどがあります。[リマップ](/logs/log_configuration/processors/remapper)
+- description: '**nanoseconds** 単位の任意の種類の時間。HTTP 応答時間、データベースクエリ時間、レイテンシーなどがあります。[リマップ](/logs/log_configuration/processors/remapper/)
     して、ログ内のすべての期間をこの属性に割り当ててください。Datadog はこれをトレース検索のデフォルトの測定値として表示および使用します。'
   domain: Performance
   name: duration
@@ -322,7 +326,7 @@ attributes:
   product_source:
   - icon-log
   type: string
-- description: DNS の質問で検索されるクラス (インターネットを使用する場合は IP など) 。
+- description: DNS の質問で検索されるクラス (インターネットを使用する場合は IP など)。
   domain: DNS
   name: dns.question.class
   product_source:
@@ -376,7 +380,7 @@ attributes:
   product_source:
   - icon-log
   type: string
-- description: Epoch からのイベント開始時間 (ミリ秒)
+- description: Epoch からのイベント開始時間 (ミリ秒)。
   domain: RUM core attributes
   name: date
   product_source:
@@ -450,6 +454,56 @@ attributes:
   - ios
   - roku
   type: string
+- description: デバイスの CPU アーキテクチャ。
+  domain: Device (Android, iOS, Roku)
+  name: device.architecture
+  product_source:
+  - icon-rum
+  - android
+  - ios
+  type: string
+- description: '言語と地域を組み合わせた言語タグとしてのユーザーのロケール (例: `en-US`)。'
+  domain: Device (Android, iOS, Roku)
+  name: device.locale
+  product_source:
+  - icon-rum
+  - ios
+  type: string
+- description: IETF 言語タグとしての、ユーザーが優先するシステム言語の順序付きリスト。
+  domain: Device (Android, iOS, Roku)
+  name: device.locales
+  product_source:
+  - icon-rum
+  - ios
+  type: array (string)
+- description: デバイスの現在のタイムゾーン識別子。
+  domain: Device (Android, iOS, Roku)
+  name: device.time_zone
+  product_source:
+  - icon-rum
+  - ios
+  type: string
+- description: デバイスの現在のバッテリーレベル (0.0 ～ 1.0)。macOS では収集されません。
+  domain: Device (Android, iOS, Roku)
+  name: device.battery_level
+  product_source:
+  - icon-rum
+  - ios
+  type: number
+- description: 現在の画面の明るさレベル (0.0 ～ 1.0)。macOS では収集されません。
+  domain: Device (Android, iOS, Roku)
+  name: device.brightness_level
+  product_source:
+  - icon-rum
+  - ios
+  type: number
+- description: デバイスが省電力モードかどうか。macOS では常に `false` です。
+  domain: Device (Android, iOS, Roku)
+  name: device.power_saving_mode
+  product_source:
+  - icon-rum
+  - ios
+  type: Boolean
 - description: デバイスのネットワーク到達可能性の状態 (`connected`、`not connected`、または `maybe`)。
   domain: Connectivity (Android, iOS)
   name: connectivity.status
@@ -458,7 +512,7 @@ attributes:
   - android
   - ios
   type: string
-- description: 利用可能なネットワークインターフェースのリスト (`bluetooth`、`cellular`、`ethernet`、または `wifi`
+- description: 利用可能なネットワークインターフェイスのリスト (`bluetooth`、`cellular`、`ethernet`、または `wifi`
     など)。
   domain: Connectivity (Android, iOS)
   name: connectivity.interfaces
@@ -475,7 +529,7 @@ attributes:
   - android
   - ios
   type: string
-- description: SIMを取り扱う事業者名。
+- description: SIM を取り扱う事業者名。
   domain: Connectivity (Android, iOS)
   name: connectivity.cellular.carrier_name
   product_source:
@@ -483,7 +537,7 @@ attributes:
   - android
   - ios
   type: string
-- description: デバイスにより報告された OS 名 (System User-Agent)。
+- description: デバイスにより報告された OS 名 (システムユーザーエージェント)。
   domain: Operating System (Android, iOS, Roku)
   name: os.name
   product_source:
@@ -492,7 +546,7 @@ attributes:
   - ios
   - roku
   type: string
-- description: デバイスにより報告される OS バージョン (System User-Agent)。
+- description: デバイスにより報告された OS バージョン (システムユーザーエージェント)。
   domain: Operating System (Android, iOS, Roku)
   name: os.version
   product_source:
@@ -501,7 +555,7 @@ attributes:
   - ios
   - roku
   type: string
-- description: デバイスにより報告される OS バージョンメジャー (System User-Agent)。
+- description: デバイスにより報告された OS バージョンメジャー (システムユーザーエージェント)。
   domain: Operating System (Android, iOS, Roku)
   name: os.version_major
   product_source:
@@ -509,6 +563,13 @@ attributes:
   - android
   - ios
   - roku
+  type: string
+- description: OS のビルド番号。
+  domain: Operating System (Android, iOS, Roku)
+  name: os.build
+  product_source:
+  - icon-rum
+  - ios
   type: string
 - description: 国名。
   domain: Geolocation
@@ -602,6 +663,26 @@ attributes:
   - browser
   - roku
   type: string
+- description: セッションに関連付けられた、組織、ワークスペース、テナントなどのアカウントの識別子。SDK (ソフトウェア開発キット) のアカウント
+    API で設定します。[ユーザーとアカウントの追跡](/real_user_monitoring/enrich_rum_data/track_user_ids/)
+    を参照してください。
+  domain: Account attributes (Android, iOS, Browser)
+  name: account.id
+  product_source:
+  - icon-rum
+  - android
+  - ios
+  - browser
+  type: string
+- description: RUM UI にデフォルトで表示されるユーザーフレンドリーなアカウント名。
+  domain: Account attributes (Android, iOS, Browser)
+  name: account.name
+  product_source:
+  - icon-rum
+  - android
+  - ios
+  - browser
+  type: string
 - description: セッションのユニーク ID。
   domain: Session (Android events, iOS events, Roku events)
   name: session.id
@@ -620,7 +701,8 @@ attributes:
   - ios
   - roku
   type: string
-- description: セッションが現在アクティブかどうかを示します。ユーザーがアプリケーションから移動したり、ブラウザウィンドウを閉じたりするとセッションは終了します。また、4時間の活動または15分の非活動時間が経過するとセッションは失効します。
+- description: セッションが現在アクティブかどうかを示します。ユーザーがアプリケーションから移動したり、ブラウザウィンドウを閉じたりするとセッションは終了します。また、4
+    時間の活動または 15 分の非活動時間が経過するとセッションは失効します。
   domain: Session (Android events, iOS events, Roku events)
   name: session.is_active
   product_source:
@@ -665,7 +747,8 @@ attributes:
   - ios
   - roku
   type: string
-- description: インテークの TCP 接続から抽出されたセッションの IP アドレス。この属性の収集を停止したい場合は、[アプリケーションの詳細](/data_security/real_user_monitoring/#ip-address)で設定を変更してください。
+- description: インテークの TCP 接続から抽出されたセッションの IP アドレス。この属性の収集を停止したい場合は、[アプリケーションの詳細](/data_security/real_user_monitoring/#ip-address)
+    で設定を変更してください。
   domain: Session (Android events, iOS events, Roku events)
   name: session.ip
   product_source:
@@ -692,7 +775,7 @@ attributes:
   - ios
   - roku
   type: string
-- description: イベントに対応するクラスの正規の名前。iOSの場合、イベントに対応する `UIViewController` クラスのURL。
+- description: イベントに対応するクラスの正規の名前。iOS の場合、イベントに対応する `UIViewController` クラスの URL。
   domain: View (Android events, iOS events, Roku events)
   name: view.url
   product_source:
@@ -728,7 +811,7 @@ attributes:
   - ios
   - roku
   type: string
-- description: HTTP メソッド (`POST`、`GET` `PATCH`、または `DELETE` など)。
+- description: HTTP メソッド (`POST`、`GET`、`PATCH`、または `DELETE` など)。
   domain: Resource (Android events, iOS events, Roku events)
   name: resource.method
   product_source:
@@ -737,7 +820,7 @@ attributes:
   - ios
   - roku
   type: string
-- description: 応答ステータスコード
+- description: 応答ステータスコード。
   domain: Resource (Android events, iOS events, Roku events)
   name: resource.status_code
   product_source:
@@ -836,7 +919,7 @@ attributes:
   - ios
   - roku
   type: string
-- description: 応答ステータスコード
+- description: 応答ステータスコード。
   domain: Network error (Android events, iOS events, Roku events)
   name: error.resource.status_code
   product_source:
@@ -900,8 +983,8 @@ attributes:
   - ios
   - roku
   type: string
-- description: ユーザーアクションのタイプ (`tap` または `application_start` など)。[カスタムブラウザユーザーアクション](/real_user_monitoring/application_monitoring/browser/tracking_user_actions/?tab=npm#custom-actions)の場合には、`custom`
-    に設定されます。
+- description: ユーザーアクションのタイプ (`tap` または `application_start` など)。[カスタムブラウザユーザーアクション](/real_user_monitoring/setup/enable_rum/track_user_interactions/?platform=browser#manually-track-actions-and-send-custom-events)
+    の場合、`custom` に設定されます。
   domain: Action (Browser events, Android events, iOS events, Roku events)
   name: action.type
   product_source:
@@ -928,7 +1011,8 @@ attributes:
   - icon-rum
   - browser
   type: string
-- description: 'ページ読み込みのタイプ: `initial_load` または `route_change`。詳細については、[シングルページアプリケーションサポートドキュメント](/real_user_monitoring/application_monitoring/browser/monitoring_page_performance/#monitoring-single-page-applications-spa)を参照してください。'
+- description: 'ページ読み込みのタイプ: `initial_load` または `route_change`。詳細については、[シングルページアプリケーションのサポートドキュメント](/real_user_monitoring/setup/enable_rum/track_ui_latency/?platform=browser#view-loading-time)
+    を参照してください。'
   domain: View (Browser)
   name: view.loading_type
   product_source:
@@ -970,8 +1054,8 @@ attributes:
   - icon-rum
   - browser
   type: string
-- description: 同様の URL に対して生成された自動 URL グループ。( `/dashboard/123` と `/dashboard/456`
-    に対する `/dashboard/?`　など)。
+- description: 同様の URL に対して生成された自動 URL グループ (`/dashboard/123` と `/dashboard/456` に対する
+    `/dashboard/?` など)。
   domain: View (Browser)
   name: view.url_path_group
   product_source:
@@ -1048,7 +1132,8 @@ attributes:
   - icon-rum
   - browser
   type: string
-- description: クライアントのIPアドレス。この属性の収集を停止したい場合は、[アプリケーションの詳細](/data_security/real_user_monitoring/#ip-address)で設定を変更してください。
+- description: クライアントの IP アドレス。この属性の収集を停止したい場合は、[アプリケーションの詳細](/data_security/real_user_monitoring/#ip-address)
+    で設定を変更してください。
   domain: Session (Browser events)
   name: session.ip
   product_source:
@@ -1098,8 +1183,8 @@ attributes:
   - icon-rum
   - browser
   type: string
-- description: 同様の URL に対して生成された自動 URL グループ。( `/dashboard/123` と `/dashboard/456`
-    に対する `/dashboard/?`　など)。
+- description: 同様の URL に対して生成された自動 URL グループ (`/dashboard/123` と `/dashboard/456` に対する
+    `/dashboard/?` など)。
   domain: Session (Browser events)
   name: session.initial_view.url_path_group
   product_source:
@@ -1141,8 +1226,8 @@ attributes:
   - icon-rum
   - browser
   type: string
-- description: 同様の URL に対して生成された自動 URL グループ。( `/dashboard/123` と `/dashboard/456`
-    に対する `/dashboard/?`　など)。
+- description: 同様の URL に対して生成された自動 URL グループ (`/dashboard/123` と `/dashboard/456` に対する
+    `/dashboard/?` など)。
   domain: Session (Browser events)
   name: session.last_view.url_path_group
   product_source:
@@ -1177,7 +1262,7 @@ attributes:
   - icon-rum
   - browser
   type: string
-- description: 応答ステータスコード
+- description: 応答ステータスコード。
   domain: Resource (Browser events)
   name: resource.status_code
   product_source:
@@ -1303,7 +1388,8 @@ attributes:
   - icon-apm
   type: string
 - description: スパンが処理する作業単位の種類を表す文字列。サーバー、クライアント、プロデューサー、コンシューマー、または内部のいずれかです。詳細については、[OpenTelemetry
-    SpanKind ドキュメント](https://opentelemetry.io/docs/specs/otel/trace/api/#spankind)を参照してください。
+    SpanKind ドキュメント](https://opentelemetry.io/docs/specs/otel/trace/api/#spankind)
+    を参照してください。
   domain: APM core
   name: span.kind
   product_source:
@@ -1380,7 +1466,8 @@ attributes:
   - icon-apm
   - icon-log
   type: string
-- description: HTTP リクエストの URL、難読化されたクエリ文字列を含む。難読化に関する詳細は、[データセキュリティの構成](https://docs.datadoghq.com/tracing/configure_data_security/)を参照してください。
+- description: 難読化されたクエリ文字列を含む HTTP リクエストの URL。難読化に関する詳細は、[データセキュリティの構成](https://docs.datadoghq.com/tracing/configure_data_security/)
+    を参照してください。
   domain: HTTP requests
   name: http.url
   product_source:
@@ -1407,7 +1494,7 @@ attributes:
   product_source:
   - icon-apm
   type: string
-- description: すべてのプロキシの背後にいる元のクライアントの IP アドレス、もし知られている場合。`X-Forwarded-For` などのヘッダーから発見されました。
+- description: 判明している場合、すべてのプロキシの背後にある元のクライアントの IP アドレス。`X-Forwarded-For` などのヘッダーから検出されます。
   domain: HTTP requests
   name: http.client_ip
   product_source:
@@ -1670,8 +1757,7 @@ attributes:
   product_source:
   - icon-apm
   type: string
-- description: リクエストで検出されたセキュリティ活動の種類を、`<category>.<type>`の形式で表記したもの (`attack_attempt.sql_injection`、`business_logic.users.login.failure`
-    など)。複数のルールが一致する場合、スパンには複数の値が可能です。
+- description: 'リクエストで検出されたセキュリティアクティビティの種類。`<category>.<type>` の形式で表します (例: `attack_attempt.sql_injection`、`business_logic.users.login.failure`)。複数のルールが一致する場合、スパンには複数の値を指定できます。'
   domain: Application & API Protection (AAP)
   name: appsec.security_activity
   product_source:
@@ -1690,7 +1776,7 @@ attributes:
   product_source:
   - icon-apm
   type: string
-- description: リクエストに一致した AAP ルールの識別子 (`crs-942-100` など)。複数のルールがトリガーされる場合、ルールには複数の値が可能です。
+- description: リクエストに一致した AAP ルールの識別子 (`crs-942-100` など)。複数のルールがトリガーされる場合、スパンには複数の値を指定できます。
   domain: Application & API Protection (AAP)
   name: appsec.rule_id
   product_source:
@@ -1702,9 +1788,9 @@ attributes:
   product_source:
   - icon-apm
   type: string
-content: 以下の表は、エージェントが Datadog に送信するデータに対して、データドメインに応じて自動適用される属性を、RUM、Logs、および APM
+content: 以下の表は、Agent が Datadog に送信するデータに対して、データドメインに応じて自動適用される属性を、RUM、Logs、および APM
   製品ごとに示したものです。オプション機能として、このリストは、製品でフィルタリングしたり、キーワードや説明文で検索して目的の属性を見つけたりすることができます。
-description: エージェントによってDatadogに送信されるデータに自動的に適用される属性のテーブルで、RUM、ログ、およびAPM製品ごとにデータドメインに応じて適用されます。
+description: Agent によって Datadog に送信されるデータに自動的に適用される属性のテーブルで、RUM、ログ、および APM 製品ごとにデータドメインに応じて適用されます。
 disable_sidebar: true
 filter_all: All
 further_reading:
@@ -1714,6 +1800,11 @@ further_reading:
 - link: /tracing/trace_collection/tracing_naming_convention/
   tag: ドキュメント
   text: スパンタグのセマンティクス
+- link: /real_user_monitoring/setup/data_collected/
+  tag: ドキュメント
+  text: RUM で収集されるデータ
+rum_content: イベント固有の属性を含む、各 RUM SDK によって収集される属性の完全なリストについては、<a href="/real_user_monitoring/setup/data_collected/">RUM
+  で収集されるデータ</a>を参照してください。
 title: デフォルトの標準属性
 ---
 ## 参考資料 {#further-reading}

@@ -123,14 +123,7 @@ secret_backend_config:
 
 The following `aws_session` fields configure how the Agent authenticates to AWS. All fields are optional—when none are set, the Agent uses the [default credential chain][1007] (instance profile, environment variables, shared config file, and so on).
 
-| Field | Description |
-|---|---|
-| `aws_region` | AWS region (for example, `us-east-1`). |
-| `aws_access_key_id` | Static AWS access key ID. Use with `aws_secret_access_key`. |
-| `aws_secret_access_key` | Static AWS secret access key. Use with `aws_access_key_id`. |
-| `aws_profile` | Named profile from the shared AWS Config file (`~/.aws/config`). |
-| `aws_role_arn` | IAM role ARN to assume with `sts:AssumeRole`. |
-| `aws_external_id` | External ID to pass when assuming a cross-account role. |
+{{% secrets-management/aws-session-options %}}
 
 ##### `force_string` option
 
@@ -143,6 +136,8 @@ secret_backend_config:
   aws_session:
     aws_region: us-east-1
 ```
+
+[1007]: https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html
 
 {{% /tab %}}
 
@@ -392,14 +387,9 @@ property2: "ENC[/DatadogAgent/Production/ParameterKey2]"
 
 The following `aws_session` fields configure how the Agent authenticates to AWS. All fields are optional—when none are set, the Agent uses the [default credential chain][1007] (instance profile, environment variables, shared config file, and so on).
 
-| Field | Description |
-|---|---|
-| `aws_region` | AWS region (for example, `us-east-1`). |
-| `aws_access_key_id` | Static AWS access key ID. Use with `aws_secret_access_key`. |
-| `aws_secret_access_key` | Static AWS secret access key. Use with `aws_access_key_id`. |
-| `aws_profile` | Named profile from the shared AWS Config file (`~/.aws/config`). |
-| `aws_role_arn` | IAM role ARN to assume with `sts:AssumeRole`. |
-| `aws_external_id` | External ID to pass when assuming a cross-account role. |
+{{% secrets-management/aws-session-options %}}
+
+[1007]: https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html
 
 {{% /tab %}}
 
@@ -653,20 +643,9 @@ api_key: "ENC[secretKeyNameInKeyVault]"
 
 The following `azure_session` fields control how the Agent authenticates to Azure. All fields are optional—the Agent falls back to [Default Azure Credential][2001] (environment variables, Workload Identity, system-assigned Managed Identity, Azure CLI, and so on) when none are set.
 
-| Field | Description |
-|---|---|
-| `azure_client_id` | Client ID of a user-assigned Managed Identity, or of a service principal. |
-| `azure_tenant_id` | Tenant ID for service principal authentication. Required together with `azure_client_id` and a client secret or certificate. |
-| `azure_client_secret` | Client secret for service principal authentication. |
-| `azure_client_certificate_path` | Path to a PEM or PKCS12 certificate file for service principal certificate authentication. |
-| `azure_client_certificate_password` | Password for the certificate file (if password-protected). |
-| `azure_client_send_certificate_chain` | Set to `true` to send the full certificate chain when using certificate authentication. |
+{{% secrets-management/azure-session-options %}}
 
-Authentication is selected based on which fields are provided:
-- **Service principal with secret**: `azure_tenant_id` + `azure_client_id` + `azure_client_secret`
-- **Service principal with certificate**: `azure_tenant_id` + `azure_client_id` + `azure_client_certificate_path`
-- **User-assigned Managed Identity**: `azure_client_id` only
-- **Default Azure Credential** (recommended): omit all `azure_session` fields
+[2001]: https://learn.microsoft.com/en-us/azure/developer/go/azure-sdk-authentication
 
 {{% /tab %}}
 
@@ -2710,11 +2689,9 @@ instances:
 [1000]: https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html
 [1001]: https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html
 [1006]: https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2_instance-profiles.html
-[1007]: https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html
 
 <!-- Azure KeyVault Links -->
 [2000]: https://docs.microsoft.com/en-us/Azure/key-vault/secrets/quick-create-portal
-[2001]: https://learn.microsoft.com/en-us/azure/developer/go/azure-sdk-authentication
 
 <!-- HashiCorp Vault Links -->
 [3000]: https://learn.hashicorp.com/tutorials/vault/static-secrets

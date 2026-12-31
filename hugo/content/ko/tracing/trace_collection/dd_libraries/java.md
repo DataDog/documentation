@@ -10,15 +10,18 @@ aliases:
 code_lang: java
 code_lang_weight: 0
 further_reading:
-- link: https://github.com/DataDog/dd-trace-java
-  tag: 소스 코드
-  text: Datadog Java APM 소스 코드
 - link: tracing/glossary/
   tag: 설명서
   text: 서비스, 리소스, 트레이스 둘러보기
-- link: https://learn.datadoghq.com/courses/apm-java-host
+- link: https://learn.datadoghq.com/courses/configure-manage-apm-sdk
   tag: 학습 센터
-  text: Java 애플리케이션용 APM 설정
+  text: 애플리케이션용 APM SDK 구성 및 관리하기
+- link: https://www.datadoghq.com/blog/boomi-observability-opentelemetry-datadog/
+  tag: 블로그
+  text: OpenTelemetry 및 Datadog으로 Boomi 통합 흐름을 계측하고 모니터링하기
+- link: https://github.com/DataDog/dd-trace-java
+  tag: 소스 코드
+  text: Datadog Java APM 소스 코드
 title: Java 애플리케이션 추적
 type: multi-code-lang
 ---
@@ -30,7 +33,9 @@ Datadog의 Java 버전과 프레임워크 지원(레거시 및 유지 보수 버
 
 ## 시작하기 {#getting-started}
 
-시작하기 전에 먼저 [Agent트를 설치하고 구성][18]했는지 확인하세요.
+<div class="alert alert-tip">Datadog은 애플리케이션 코드를 변경하지 않고 Java SDK를 설치하고 Datadog Agent 구성에서 버전을 관리하는 <a href="/tracing/trace_collection/single-step-apm/">단일 단계 계측</a> (SSI)을 권장합니다. <a href="/tracing/trace_collection/single-step-apm/compatibility/">SSI가 환경을 지원하지 않거나</a> 애플리케이션 코드에서 SDK를 관리해야 하는 경우 이 페이지의 수동 설정을 사용하세요.</div>
+
+시작하기 전에 먼저 [Agent를 설치하고 구성][18]했는지 확인하세요.
 
 ### 애플리케이션 계측 {#instrument-your-application}
 
@@ -63,7 +68,7 @@ Datadog Agent를 설치하고 구성했으면, 다음 단계로 애플리케이�
 
    **참고**: Release Candidate 버전은 GitHub [DataDog/dd-trace-java releases][21]에서 제공됩니다. 이러한 버전에는 "RC"가 포함되어 있으며, 프로덕션 환경 외부에서 테스트하는 용도로 권장합니다. 새 Release Candidate 버전을 테스트용으로 사용할 수 있게 될 때 알림을 받으려면 [GitHub 릴리스 알림을 구독][20]하세요. Release Candidate를 사용하다가 문제가 발생하는 경우, [Datadog 지원팀][22]에 문의하세요.
 
-2. Continuous Profiler, 배포 추적 및 로그 인젝션(로그를 Datadog로 보내는 경우)를 사용해 IDE, Maven 또는 Gradle 애플리케이션 스크립트나 `java -jar` 명령에서 앱을 실행하려면 `-javaagent` JVM 인수 및 다음과 같은 구성 옵션을 추가하세요(해당하는 경우).
+2. Continuous Profiler, 배포 추적 및 로그 인젝션(로그를 Datadog으로 보내는 경우)을 사용해 IDE, Maven 또는 Gradle 애플리케이션 스크립트나 `java -jar` 명령에서 앱을 실행하려면 `-javaagent` JVM 인수 및 다음과 같은 구성 옵션을 추가하세요(해당하는 경우).
 
     ```text
     java -javaagent:/path/to/dd-java-agent.jar -Ddd.profiling.enabled=true -Ddd.logs.injection=true -Ddd.service=my-app -Ddd.env=staging -Ddd.version=1.0 -jar path/to/your/app.jar
@@ -77,17 +82,17 @@ Datadog Agent를 설치하고 구성했으면, 다음 단계로 애플리케이�
 | 환경 변수      | 시스템 속성                     | 설명|
 | --------- | --------------------------------- | ------------ |
 | `DD_ENV`      | `dd.env`                  | 애플리케이션 환경(`production`, `staging` 등) |
-| `DD_LOGS_INJECTION`   | `dd.logs.injection`     | Datadog 트레이스 및 스팬 ID에 대해 자동 MDC 키 인젝션을 활성화합니다. 자세한 내용은 [고급 사용][6]을 참조하세요. <br><br>버전 1.18.3부터, 이 서비스가 실행되는 곳에서 [Agent Remote Configuration][16]이 활성화되어 있으면 [Software Catalog][17] UI에서 `DD_LOGS_INJECTION`를 설정할 수 있습니다. |
+| `DD_LOGS_INJECTION`   | `dd.logs.injection`     | Datadog 트레이스 및 스팬 ID에 대해 자동 MDC 키 인젝션을 활성화합니다. 자세한 내용은 [고급 사용][6]을 참조하세요. <br><br>버전 1.18.3부터 이 서비스가 실행되는 환경에서 [Agent Remote Configuration][16]이 활성화되어 있으면 [Catalog][17] UI에서 `DD_LOGS_INJECTION`를 설정할 수 있습니다. |
 | `DD_PROFILING_ENABLED`      | `dd.profiling.enabled`          | [Continuous Profiler][5] 활성화 |
 | `DD_SERVICE`   | `dd.service`     | 동일한 작업을 수행하는 프로세스 세트의 이름입니다. 애플리케이션 통계를 그룹화하는 데 사용됩니다. |
-| `DD_TRACE_SAMPLE_RATE` | `dd.trace.sample.rate` |   모든 서비스의 트레이스 루트에서 샘플링 속도를 설정합니다. <br><br> 버전 1.18.3부터, 이 서비스가 실행되는 곳에서 [Agent Remote Configuration][16]이 활성화되어 있으면 [Software Catalog][17] UI에서 `DD_TRACE_SAMPLE_RATE`를 설정할 수 있습니다.     |
+| `DD_TRACE_SAMPLE_RATE` | `dd.trace.sample.rate` |   모든 서비스의 트레이스 루트에서 샘플링 속도를 설정합니다. <br><br> 버전 1.18.3부터 이 서비스가 실행되는 환경에서 [Agent Remote Configuration][16]이 활성화되어 있으면 [Catalog][17] UI에서 `DD_TRACE_SAMPLE_RATE`를 설정할 수 있습니다.     |
 | `DD_TRACE_SAMPLING_RULES` | `dd.trace.sampling.rules` |   지정된 규칙과 일치하는 서비스의 트레이스의 루트에서 샘플링 속도를 설정합니다.    |
 | `DD_VERSION` | `dd.version` |   애플리케이션 버전(예: `2.5`, `202003181415` 또는 `1.3-alpha`)|
 
 추가 [구성 옵션](#configuration)은 아래에 설명되어 있습니다.
 
 
-### Java SDK를 JVM {#add-the-java-sdk-to-the-jvm}에 추가합니다.
+### JVM에 Java SDK 추가 {#add-the-java-sdk-to-the-jvm}
 
 `-javaagent` 및 기타 JVM 인수를 전달할 적절한 방법을 알아내려면 해당하는 애플리케이션 서버의 문서를 사용합니다. 다음은 일반적으로 사용되는 몇 가지 프레임워크에 대한 지침입니다.
 
@@ -112,7 +117,7 @@ JAVA_OPTS=-javaagent:/path/to/dd-java-agent.jar
 Linux에서 Tomcat을 실행할 때 추적을 활성화하는 방법:
 
 1. Tomcat 시작 스크립트 파일(예: `setenv.sh`)을 엽니다.
-2. 다음을 `setenv.sh`에 추가합니다.
+2. 다음 내용을 `setenv.sh`에 추가합니다.
    ```text
    CATALINA_OPTS="$CATALINA_OPTS -javaagent:/path/to/dd-java-agent.jar"
    ```
@@ -122,7 +127,7 @@ Linux에서 Tomcat을 실행할 때 추적을 활성화하는 방법:
 Tomcat을 Windows 서비스로 실행할 때 추적을 활성화하는 방법:
 
 1. Tomcat 프로젝트 폴더의 `./bin` 디렉터리에 있는 "tomcat@VERSION_MAJOR@w.exe" 유지 관리 유틸리티를 엽니다.
-2. **Java** 탭으로 이동해 `Java Options`에 다음 내용을 추가합니다.
+2. {{< ui >}}Java{{< /ui >}} 탭으로 이동하여 `Java Options`에 다음 내용을 추가하세요.
 
 ```text
 -javaagent:C:\path\to\dd-java-agent.jar
@@ -178,16 +183,16 @@ Jetty를 시작하는 데 `start.ini`를 사용하는 경우, 다음 라인을 �
 
 관리 콘솔에서:
 
-1.  **Servers**를 선택합니다. **Server Type** 아래에서 **WebSphere application servers**를 선택한 후, 해당 서버를 선택합니다.
-2. **Java and Process Management > Process Definition**을 선택합니다.
-3. **Additional Properties** 섹션에서 **Java Virtual Machine**을 클릭합니다.
-4. **Generic JVM arguments** 텍스트 필드에 다음을 입력합니다.
+1. {{< ui >}}Servers{{< /ui >}}를 선택하세요. {{< ui >}}Server Type{{< /ui >}} 아래에서 {{< ui >}}WebSphere application servers{{< /ui >}}를 선택하고 서버를 선택하세요.
+2. {{< ui >}}Java and Process Management{{< /ui >}} > {{< ui >}}Process Definition{{< /ui >}}을 선택하세요.
+3. {{< ui >}}Additional Properties{{< /ui >}} 섹션에서 {{< ui >}}Java Virtual Machine{{< /ui >}}를 클릭하세요.
+4. {{< ui >}}Generic JVM arguments{{< /ui >}} 텍스트 필드에 다음을 입력하세요.
 
 ```text
 -javaagent:/path/to/dd-java-agent.jar
 ```
 
-추가 정보와 옵션은 [WebSphere docs][1]를 참고하세요.
+추가 정보와 옵션은 [WebSphere 설명서][1]를 참고하세요.
 
 [1]: https://www.ibm.com/support/pages/setting-generic-jvm-arguments-websphere-application-server
 {{% /tab %}}

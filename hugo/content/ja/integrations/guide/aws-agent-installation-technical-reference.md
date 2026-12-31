@@ -76,7 +76,7 @@ Lambda のインスツルメンテーションは、完全に Datadog 側で実�
 
 1. Datadog は関数の現在の構成とタグを読み取り、[Lambda の前提条件][3]を満たしているかを確認します。
 2. Datadog は、関数がすでにインスツルメントされているかどうかを確認します。Datadog は、Datadog レイヤー、Datadog ハンドラー、または Datadog が適用していない Datadog 環境変数が含まれている関数をスキップします。Datadog は、[リモートインスツルメンテーション][4]によって管理されている関数もスキップし、2 つの理由のうちどちらが適用されるかを報告します。
-3. Datadog は、関数のランタイム、アーキテクチャ、リージョン、および AWS パーティションの Datadog レイヤーバージョンを解決します。Datadog は、その時点で最新のものを使用するのではなく、検証済みのレイヤーバージョンを適用するため、インストールを再現可能です。
+3.Datadogは、インスツルメンテーションルールで指定されたレイヤーバージョンを使用して、関数のランタイム、アーキテクチャ、リージョン、およびAWSパーティションに基づいて一致するレイヤーを特定します。
 4. Datadog は、完全に目的の構成を計算し、何かを変更する前に、何を変更しようとしているかを正確に記録します。
 5. Datadog は、関数の実行ロールが Datadog 組織にテレメトリを送信することを許可します。[Lambda テレメトリの認証方法](#how-lambda-telemetry-is-authenticated)のセクションを参照してください。
 6. Datadog は `lambda:UpdateFunctionConfiguration` を 1 回呼び出し、完全なレイヤーリストと環境マップを送信します。Datadog は、AWS が成功を報告した後にのみ、変更を適用済みとしてマークします。
@@ -90,8 +90,11 @@ Lambda の更新は置換形式の操作であり、送信されたレイヤー�
 | Datadog 拡張レイヤーを追加する (`Datadog-Extension` または `Datadog-Extension-ARM`) | サポート対象のランタイム |
 | 一致する Datadog トレーシングレイヤーを追加する | Node.js、Python、Ruby、Java、および .NET |
 | 次を設定する: `DD_SITE` および `DD_ORG_UUID` | サポート対象のすべてのランタイム|
+| インスツルメンテーションルールのAPMおよびLogsのトグルに合わせて`DD_TRACE_ENABLED`と`DD_SERVERLESS_LOGS_ENABLED`を`true`または`false`に設定し、既存の値を上書きします| サポートされているすべてのランタイム|
 | ハンドラーを Datadog ハンドラーにリダイレクトし、元のハンドラーを次に移動する: `DD_LAMBDA_HANDLER` |  Node.js および Python|
 |  `AWS_LAMBDA_EXEC_WRAPPER`を次に設定する: `/opt/datadog_wrapper` | Java および .NET|
+
+インスツルメンテーションルールは`DD_TRACE_ENABLED`と`DD_SERVERLESS_LOGS_ENABLED`に対して優先されます。対象の関数でいずれかが変更された場合、Datadogはルールに合わせて値を元に戻します。アンインストール時に、Datadogは各変数の元の値を復元します。インスツルメンテーション前にその関数で設定されていなかった場合は、変数を削除します。
 
 Datadog は、関数コード、メモリサイズ、タイムアウト、VPC 構成、同時実行数、またはその他の関数設定を変更しません。
 
@@ -159,11 +162,11 @@ Datadog は、対象リソースに対して定義された状態を継続的に
   - **EC2**: イベントは CloudFormation スタックの EventBridge ルールから送信されます。
   - **Lambda**: `datadog-agent-resource-update-rule-lambda` ルールは、関数の作成、構成の更新、タグ付け、およびタグの削除のイベントを転送します。
 - EC2 では、不要なアクティビティを避けるため、すでに Agent がインストールされているインスタンスの再検証頻度が低く設定されています。
-- Lambda では、Datadog は変更が必要な関数に対してのみアカウントで Lambda API を呼び出します。現在のレイヤーバージョンを使用しているフリートでは、関数ごとのアクティビティは発生しません。
+- Lambda では、Datadog は変更が必要な関数に対してのみアカウントで Lambda API を呼び出します。関数がすでにインスツルメンテーションルールのレイヤーバージョン、APM、およびLogs設定と一致しているフリートでは、関数ごとのアクティビティは発生しません。
 
 ### Lambda 関数が新しいレイヤーバージョンを取得する方法 {#how-lambda-functions-pick-up-new-layer-versions}
 
-Datadog は対象となる関数のレイヤーを、最初のインスツルメンテーション時に適用されたバージョンではなく Datadog がデプロイするバージョンと比較します。Datadog が新しいレイヤーバージョンをリリースすると、対象となる関数はそれらのバージョンに更新されます。したがって、何もしなくても関数は Datadog のレイヤーリリースに合わせて更新されます。
+Datadogは、対象関数のレイヤーとインスツルメンテーションルールに設定されたバージョンを比較します。対象関数のレイヤーが手動で変更された場合、Datadogはそれをルールのバージョンに戻します。Datadogは、ルール上のレイヤーバージョンを自動的にアップグレードすることはありません。対象の関数が新しいレイヤーバージョンを取得するのは、ルールを編集したときのみです。バージョンを設定する場所の詳細については、セットアップガイドの「[Datadogインスツルメンテーションをインストール][8]」を参照してください。
 
 進行中のLambda設定更新はそのままにされ、その後すぐに再試行されるため、Datadogが適用中の変更と競合することはありません。
 
@@ -203,7 +206,7 @@ Datadog は試行間の遅延を増やしながら自動的に再試行します
 インスツルメンテーションを削除するには、ルールからリソースを削除するか、ルールのクエリを編集するか、ルールを削除してください。
 
 - **EC2**: Datadog は、Datadog Agent、Linux 上の `/etc/datadog-agent` および `/opt/datadog-agent` ディレクトリ (または Windows での MSI アンインストール)、および各インスタンスに対して Datadog が作成した IAM ロールやインスタンスプロファイルを削除します。
-- **Lambda**: Datadog は追加したレイヤーを削除し、関数が以前保持していた環境変数とハンドラーを復元します。Datadog はまず、元の構成の記録と関数の現在の構成を比較するため、自身が追加していないレイヤーや変数を削除することはありません。実行ロールのテレメトリ認証は、他の関数と共有されている可能性があるため、そのまま残されます。
+- **Lambda**: Datadogは追加したレイヤーを削除し、関数が以前に持っていた環境変数とハンドラーを復元します。Datadog はまず、元の構成の記録と関数の現在の構成を比較するため、自身が追加していないレイヤーや変数を削除することはありません。実行ロールのテレメトリ認証は、他の関数と共有されている可能性があるため、そのまま残されます。
 
 ## 参考資料 {#further-reading}
 
@@ -216,3 +219,4 @@ Datadog は試行間の遅延を増やしながら自動的に再試行します
 [5]: https://docs.datadoghq.com/ja/account_management/workload_identity_federation/
 [6]: https://docs.datadoghq.com/ja/integrations/guide/aws-agent-installation/#choose-between-the-aws-integration-and-remote-instrumentation
 [7]: https://docs.datadoghq.com/ja/integrations/guide/aws-agent-installation/#choose-how-your-rule-matches-resources
+[8]: https://docs.datadoghq.com/ja/integrations/guide/aws-agent-installation/#install-datadog-instrumentation

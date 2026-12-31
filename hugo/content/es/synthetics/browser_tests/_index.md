@@ -8,6 +8,9 @@ further_reading:
 - link: /getting_started/synthetics/browser_test
   tag: Documentación
   text: Primeros pasos con pruebas de navegador
+- link: /real_user_monitoring/application_monitoring/browser/optimizing_performance/#lighthouse-audits
+  tag: Documentación
+  text: Ejecute auditorías de Lighthouse y envíe las puntuaciones a RUM
 - link: /synthetics/guide/synthetic-test-monitors
   tag: Documentación
   text: Obtenga información sobre los monitores de prueba Synthetic
@@ -27,6 +30,10 @@ further_reading:
 - link: https://www.datadoghq.com/blog/ambassador-browser-tests/
   tag: Blog
   text: Cómo ayudé a mi cliente a escalar sus pruebas de navegador con Datadog.
+- link: https://www.datadoghq.com/blog/lighthouse-audits-rum-synthetic-monitoring/
+  tag: Blog
+  text: Realice un seguimiento de las puntuaciones de Lighthouse junto con los datos
+    de usuarios reales en Datadog
 - link: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/synthetics_test
   tag: Sitio externo
   text: Cree y gestione pruebas de navegador Synthetic con Terraform
@@ -45,13 +52,13 @@ Puede crear una prueba utilizando una de las siguientes opciones:
 ### Crear una prueba a partir de una plantilla {#create-a-test-from-a-template}
 
   1. Pase el cursor sobre una de las plantillas precargadas y haga clic en {{< ui >}}View Template{{< /ui >}}. Esto abre un panel lateral que muestra información de configuración precargada, incluyendo: {{< ui >}}Test Details{{< /ui >}}, {{< ui >}}Alert Conditions{{< /ui >}}, {{< ui >}}Steps{{< /ui >}} y, opcionalmente, {{< ui >}}Variables{{< /ui >}}.
-  2. Haga clic en {{< ui >}}+Create Test{{< /ui >}} para abrir la página de configuración, donde puede revisar y editar las opciones de configuración prellenadas. Los campos presentados son idénticos a los disponibles al crear una prueba desde cero.
+  2. Haga clic en {{< ui >}}\+ Create Test{{< /ui >}} para abrir la página de configuración, donde puede revisar y editar las opciones de configuración prellenadas. Los campos presentados son idénticos a los disponibles al crear una prueba desde cero.
   3. Haga clic en {{< ui >}}Save & Quit{{< /ui >}} en la esquina superior derecha para enviar su prueba de navegador.<br /><br>
        {{< img src="/synthetics/browser_tests/synthetics_templates_browser.mp4" alt="Video de la página de inicio de la prueba de navegador de Synthetics con plantillas" video="true" >}}
 
 ### Cree una prueba desde cero {#build-a-test-from-scratch}
 
-  1. Haga clic en la plantilla {{< ui >}}+{{< /ui >}} para iniciar una nueva prueba de navegador desde cero.
+  1. Haga clic en la plantilla {{< ui >}}\+{{< /ui >}} para iniciar una nueva prueba de navegador desde cero.
   1. Ingrese una {{< ui >}}Starting URL{{< /ui >}}: La URL desde la cual su prueba de navegador inicia el escenario.
   1. Agregue un {{< ui >}}name{{< /ui >}}: El nombre de su prueba de navegador.
   1. Seleccione {{< ui >}}environment and additional tags{{< /ui >}}: Establezca la `env` y las etiquetas relacionadas adjuntas a su prueba de navegador. Utilice el formato `<KEY>:<VALUE>` para filtrar por una `<VALUE>` para una `<KEY>` determinada.
@@ -97,17 +104,25 @@ Al configurar una nueva prueba de navegador de Synthetic Monitoring, utilice fra
 
    * {{< ui >}}Disable CORS{{< /ui >}}: Seleccione para evitar que la política de intercambio de recursos de origen cruzado (CORS) bloquee su prueba.
    * {{< ui >}}Disable CSP{{< /ui >}}: Seleccione para evitar que la política de seguridad de contenido (CSP) bloquee su prueba.
-   * {{< ui >}}Capture HTTP payloads{{< /ui >}}: Seleccione para recopilar encabezados y cuerpos de solicitud y respuesta para recursos Fetch y XHR en cada paso de la prueba. Después de habilitar esta opción, haga clic en cualquier fila de recursos Fetch o XHR en la [{{< ui >}}Resources{{< /ui >}} pestaña][3] de los resultados de su prueba para ver los encabezados y el cuerpo de la solicitud y la respuesta.
-   * {{< ui >}}Request Headers{{< /ui >}}: Defina los encabezados en los campos {{< ui >}}Name{{< /ui >}} y {{< ui >}}Value{{< /ui >}} para agregar o anular los encabezados predeterminados del navegador. Por ejemplo, puede configurar el Agente de usuario en el encabezado para [identificar scripts de Datadog][1].
+   * {{< ui >}}Capture HTTP payloads{{< /ui >}}: Seleccione para recopilar encabezados y cuerpos de solicitud y respuesta para recursos Fetch y XHR en cada paso de la prueba. Para verlos, abra la [pestaña {{< ui >}}Resources{{< /ui >}}][3] de los resultados de su prueba y haga clic en cualquier fila de recursos Fetch o XHR. Las cargas útiles capturadas también se incluyen cuando exporta una ejecución de prueba con {{< ui >}}Actions{{< /ui >}} > {{< ui >}}Export as HAR{{< /ui >}}.
+
+     <div class="alert alert-warning">Al capturar cargas útiles HTTP, solo se ocultan las variables marcadas como secretas. Otros datos confidenciales, incluida la PII, pueden capturarse en texto sin formato y ser visibles para cualquier persona con acceso a la prueba o a los archivos HAR exportados.</div>
+
+     Captured HTTP payloads are retained for the same period as Synthetic Monitoring test results. For more information, see [Data Retention Periods][4].
+
+   * {{< ui >}}Request Headers{{< /ui >}}: Defina los encabezados en los campos {{< ui >}}Name{{< /ui >}} y {{< ui >}}Value{{< /ui >}} para agregar o anular los encabezados predeterminados del navegador. Por ejemplo, puede configurar el encabezado `user-agent` para [identificar scripts de Datadog][1].
+
+     **Nota**: El navegador controla algunos encabezados, como `Host` y `Referer`. Cuando se ejecuta la prueba, Synthetic Monitoring ignora los valores que usted establece para estos encabezados, y el resultado de la prueba muestra esta advertencia: `Headers with wrong format were ignored.`
    * {{< ui >}}Cookies{{< /ui >}}: Defina las cookies para agregar a las cookies predeterminadas del navegador. Ingrese una cookie por línea, utilizando la sintaxis de [`Set-Cookie`][2].
    * {{< ui >}}HTTP Authentication{{< /ui >}}: Autentíquese mediante HTTP Basic, Digest o NTLM con un nombre de usuario y una contraseña. Sus credenciales se utilizan en cada paso de su prueba de navegador. **Nota**: La autenticación mediante HTTP Basic se puede utilizar para sitios web que solicitan credenciales de usuario a través de un aviso del sistema del navegador.
 
    Las opciones de solicitud se establecen en cada ejecución de prueba y se aplican a cada paso de su prueba de navegador en el momento de la ejecución, no en el momento de la grabación. Si necesita que estas opciones permanezcan activas para grabar los siguientes pasos, aplique manualmente las opciones en la página desde la que está grabando y cree los pasos subsiguientes en su prueba.
 
 
-[1]: /es/synthetics/guide/identify_synthetics_bots/?tab=apitests
+[1]: /es/synthetics/guide/identify_synthetics_bots/?tab=browsertests#user-agent
 [2]: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie
 [3]: /es/synthetics/browser_tests/test_results#resources
+[4]: /es/data_security/data_retention_periods/
    {{% /tab %}}
 
    {{% tab "Certificado" %}}
@@ -262,6 +277,8 @@ You can switch tabs in a browser test recording to perform an action on your app
 
 1. Opcionalmente, seleccione {{< ui >}}Open in a pop-up{{< /ui >}} en la parte superior derecha de la página para abrir su grabación de prueba en una ventana emergente separada. Esto es útil si su aplicación no admite ser abierta en un iframe o si desea evitar problemas de tamaño al grabar. También puede abrir la ventana emergente en {{< ui >}}Incognito mode{{< /ui >}} para comenzar a grabar su prueba desde un navegador nuevo, libre de sesiones ya iniciadas, cookies de su navegador existente y más.
 2. Opcionalmente, habilite a Datadog para recopilar automáticamente datos de RUM al ejecutar grabaciones de pasos desde su prueba de navegador. Para obtener más información, consulte [Explorar RUM y Session Replay][13].
+
+   Con la recopilación de datos RUM habilitada, también puede activar {{< ui >}}Run Lighthouse audit{{< /ui >}} para recopilar puntuaciones de Lighthouse cada vez que se ejecute la prueba guardada. Para obtener más información, consulte [Auditorías de Lighthouse en RUM][20].
 3. Haga clic en {{< ui >}}Start Recording{{< /ui >}} para comenzar a grabar su prueba de navegador.
 4. A medida que hace clic en su aplicación recorriendo el viaje del usuario que desea hacer un seguimiento, sus acciones se graban automáticamente y se utilizan para crear [pasos][14] dentro de su escenario de prueba de navegador a la izquierda.
 5. Además de los pasos grabados automáticamente, también puede usar los [pasos][14] disponibles en la esquina superior izquierda para enriquecer su escenario:
@@ -390,3 +407,4 @@ Utilice el [control de acceso granular][17] para limitar quién tiene acceso a s
 [17]: /es/account_management/rbac/granular_access
 [18]: https://support.microsoft.com/en-us/edge/add-turn-off-or-remove-extensions-in-microsoft-edge
 [19]: /es/synthetics/guide/how-synthetics-monitors-trigger-alerts/
+[20]: /es/real_user_monitoring/application_monitoring/browser/optimizing_performance/#lighthouse-audits

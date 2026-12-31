@@ -24,6 +24,14 @@ datadog-code-security-mcp version --detailed
 
 [보안 바이너리 설치][1]의 지침에 따라 누락된 바이너리를 설치합니다. 에이전트 스킬을 설치한 후에는 `dd-codesec-setup-toolchain`을 사용하여 동일한 바이너리를 설치, 업데이트하고 문제를 진단할 수 있습니다. [에이전트 스킬 설치][4]를 참조하세요.
 
+## Scanner 업그레이드가 필요합니다 {#scanner-upgrade-required}
+
+임시 SAST 스캔 및 사용자 지정 SAST 규칙 저장을 위해서는 `datadog-static-analyzer` 버전 0.9.10 이상이 필요합니다. 이전 버전에서는 `Scanner Upgrade` 오류가 반환됩니다. 바이너리를 업그레이드하고 다시 시도하십시오:
+
+```shell
+brew upgrade datadog-static-analyzer
+```
+
 ## 인증 오류 {#authentication-errors}
 
 MCP 서버 구성에 설정된 키는 셸로 내보내지지 않습니다. `echo $DD_API_KEY`는 해당 셸로 내보낸 키만 표시하며, 직접 실행하는 CLI 명령에서도 이 키를 사용합니다.
@@ -32,6 +40,16 @@ MCP 서버 구성에 설정된 키는 셸로 내보내지지 않습니다. `echo
 - CLI 명령을 직접 실행하는 경우 동일한 셸에서 `DD_API_KEY` 및 `DD_APP_KEY`를 내보냅니다. 필요시 `DD_SITE`를 내보냅니다.
 
 값이 설정되어 있는데도 스캔이 계속 실패하면 키에 적절한 권한이 있는지 확인합니다. 자세한 내용은 [API 및 애플리케이션 키][2]를 참조하세요.
+
+## 사용자 지정 SAST 규칙이 저장되지 않음 {#custom-sast-rule-not-saved}
+
+임시 스캔은 Datadog 키 없이 작동하지만, 규칙을 저장하려면 `DD_API_KEY` 및 `DD_APP_KEY`가 필요합니다. [인증 오류](#authentication-errors) 섹션을 참조하십시오.
+
+규칙이 두 예제에서 예상한 수의 탐지 결과를 보고하지 않거나 두 예제에서 실패하면 아무것도 저장되지 않습니다. 오류 메시지에 예제가 스캔되지 않았다고 표시되면, 예제 파일의 확장자가 규칙의 언어와 일치하도록 파일 이름을 변경하십시오(예: `.ts`은 `TYPESCRIPT`에 해당). 그렇지 않으면 규칙을 수정하고 다시 시도하십시오.
+
+Datadog이 규칙을 생성했지만 내용을 거부하는 경우, 규칙이 빈 상태로 남았다는 오류가 보고됩니다. 오류 메시지에 보고된 원인을 해결한 다음, `overwrite: true` (CLI에서는 `--overwrite`)를 사용해 다시 시도하여 빈 규칙을 대체하십시오.
+
+동일한 이름의 규칙이 이미 존재하는 경우, 아무것도 저장되지 않습니다. 다른 규칙 이름을 선택하거나 `overwrite: true` (CLI에서는 `--overwrite`)를 사용해 다시 시도하여 기존 규칙을 대체하십시오.
 
 ## MCP 서버 응답 없음 {#mcp-server-not-responding}
 

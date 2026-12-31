@@ -55,7 +55,7 @@ Data Observability 設定で、dbt Cloud アカウントを展開し、Datadog �
 2. Datadog の Webhook URL をコピーします。
 3. dbt Cloud で、{{< ui >}}Account Settings{{< /ui >}} > {{< ui >}}Webhooks{{< /ui >}} > {{< ui >}}Create New Webhook{{< /ui >}} に移動します。
 4. Datadog の Webhook URL を Webhook URL フィールドに貼り付けます。
-5. {{< ui >}}Job Run Started{{< /ui >}} および {{< ui >}}Job Run Completed{{< /ui >}} イベントを有効にします。インジェストを特定のジョブに限定するには、dbt Cloud の Webhook 設定でそれらのジョブを選択します。
+5. {{< ui >}}Run started{{< /ui >}}、{{< ui >}}Run completed{{< /ui >}}、{{< ui >}}Run errored{{< /ui >}} のイベントを有効にしてください。インジェストを特定のジョブに限定するには、dbt Cloud の Webhook 設定でそれらのジョブを選択します。
 6. dbt Cloud で Webhook を保存します。
 7. dbt Cloud から HMAC シークレットをコピーし、Datadog の {{< ui >}}HMAC secret from dbt Cloud{{< /ui >}} フィールドに貼り付けて、{{< ui >}}Save{{< /ui >}} をクリックします。
 

@@ -1,6 +1,6 @@
 ---
-description: Explore sus Feature Flags y anúlelos localmente en su navegador con la
-  extensión para desarrolladores del SDK de navegador de Datadog.
+description: Explore sus marcadores y anúlelos localmente en su navegador con la extensión
+  para desarrolladores del SDK de navegador de Datadog.
 further_reading:
 - link: /feature_flags/client/javascript/
   tag: Documentación
@@ -15,7 +15,7 @@ title: Extensión para desarrolladores de navegador
 ---
 ## Descripción general {#overview}
 
-La [extensión para desarrolladores del SDK de navegador de Datadog][1] para Chrome incluye una pestaña de **Feature Flags**. La pestaña lista los Feature Flags de su organización y le permite anularlos localmente en su navegador. Úsela para ver cómo se comporta su aplicación con diferentes valores de Feature Flags, sin cambiar la configuración de los Feature Flags en Datadog.
+La [extensión para desarrolladores del SDK de navegador de Datadog][1] para Chrome incluye una pestaña de **Feature Flags**. La pestaña lista los marcadores de su organización y le permite anularlos localmente en su navegador. Úsela para ver cómo se comporta su aplicación con diferentes valores de Feature Flags, sin cambiar la configuración de los Feature Flags en Datadog.
 
 Las anulaciones se aplican solo a su navegador. Nunca se envían a Datadog y no afectan a otros usuarios.
 
@@ -28,7 +28,7 @@ La extensión incluye otras pestañas para inspeccionar el comportamiento del Da
 Antes de comenzar, necesita:
 
 - Google Chrome.
-- Acceso a Feature Flags en una organización de Datadog en un [sitio de Datadog][2] comercial: US1 (`datadoghq.com`), US3 (`us3.datadoghq.com`), US5 (`us5.datadoghq.com`), EU1 (`datadoghq.eu`), AP1 (`ap1.datadoghq.com`) o AP2 (`ap2.datadoghq.com`). Los sitios de Datadog para organizaciones gubernamentales no son compatibles.
+- Acceso a marcadores en una organización de Datadog en un [sitio de Datadog][2] comercial: US1 (`datadoghq.com`), US3 (`us3.datadoghq.com`), US5 (`us5.datadoghq.com`), EU1 (`datadoghq.eu`), AP1 (`ap1.datadoghq.com`) o AP2 (`ap2.datadoghq.com`). Los sitios de Datadog para organizaciones gubernamentales no son compatibles.
 - Una aplicación de navegador instrumentada con el [Datadog Feature Flags SDK para JavaScript][3].
 - El contenedor `DatadogDevtools` integrado en su pila de proveedores de OpenFeature. Consulte [Agregar el contenedor DatadogDevtools](#add-the-datadogdevtools-wrapper).
 
@@ -95,7 +95,7 @@ Para acotar la lista, utilice la fila de filtro:
 
 | Filtrar | Descripción |
 | --- | --- |
-| **Filtre sus Feature Flags** | Muestre coincidencias con un nombre, clave o etiqueta de marcador. |
+| **Filtre sus marcadores** | Muestre coincidencias con un nombre, clave o etiqueta de marcador. |
 | **Mis Feature Flags** | Muestre solo los marcadores que usted creó. |
 | **Mis Teams** | Muestre solo los marcadores con etiqueta para los Teams a los que pertenece. |
 | **Tipo** | Muestre solo los marcadores de tipo booleano, cadena, entero, número o JSON. |
@@ -144,6 +144,20 @@ Seleccionar un sitio diferente en el menú desplegable cambia qué anulaciones s
 | Sesión cerrada | Elimina las anulaciones de todos los sitios, ya que no hay ningún sitio conectado en cuyo contexto aplicar la acción. El mensaje de confirmación lo indica. |
 
 Después de borrar las anulaciones, la pestaña le solicita que vuelva a cargar. La página sigue aplicando las anulaciones borradas hasta que lo haga.
+
+## Solución de problemas {#troubleshooting}
+
+### Error de autenticación: Solo se permite un flujo de autenticación web a la vez {#authentication-error-only-one-web-auth-flow-is-allowed-at-a-time}
+
+El error "Solo se permite un flujo de autenticación web a la vez" puede aparecer cuando autentica la extensión. Probablemente significa que hay varias ventanas del navegador abiertas con un aviso de inicio de sesión de Datadog.
+
+{{< img src="feature_flags/devtools_extension/flags-tab-auth-error.png" alt="La pantalla de inicio de sesión de la extensión que muestra el error: Solo se permite un flujo de autenticación web a la vez." style="width:80%;" >}}
+
+Para resolver el error:
+
+1. Cierre las ventanas adicionales del navegador que muestran el aviso de inicio de sesión.
+2. Regrese a la pestaña **Feature Flags** en la extensión del navegador.
+3. Haga clic en **Sign in to Datadog** y complete la autenticación.
 
 ## Lecturas adicionales {#further-reading}
 

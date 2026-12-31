@@ -7,15 +7,18 @@ further_reading:
 - link: /monitors/
   tag: 설명서
   text: 모니터에 대해 더 알아보기
+- link: https://learn.datadoghq.com/courses/understanding-slos
+  tag: 학습 센터
+  text: Service Level Objectives(SLO) 이해하기
 - link: https://www.datadoghq.com/blog/define-and-manage-slos/#monitor-based-slo
   tag: 블로그
   text: Datadog으로 SLO를 관리한 모범 사례
 - link: https://www.datadoghq.com/blog/slo-synthetic-monitoring/
   tag: 블로그
   text: Datadog Synthetic Monitoring으로 SLO 정확도 및 성능 향상
-- link: https://learn.datadoghq.com/courses/understanding-slos
-  tag: 학습 센터
-  text: Service Level Objectives(SLO) 이해하기
+- link: https://www.datadoghq.com/blog/rum-synthetic-slos-slis/
+  tag: 블로그
+  text: RUM 및 synthetic SLI로 더 나은 SLO 구축
 title: 모니터 기반 SLO
 ---
 ## 개요 {#overview}

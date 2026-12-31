@@ -1,5 +1,5 @@
 ---
-description: PostgreSQL を Datadog Data Observability に接続して、スキーマ、テーブルのディメンション、行数を監視します。
+description: PostgreSQL を Datadog Data Observability に接続し、スキーマ、テーブルのディメンション、行数を監視します。
 further_reading:
 - link: /data_observability/
   tag: ドキュメント
@@ -9,60 +9,69 @@ further_reading:
   text: Data Observability モニター
 - link: /database_monitoring/setup_postgres/
   tag: ドキュメント
-  text: PostgreSQL の Database Monitoring
+  text: Database Monitoring for PostgreSQL
 - link: /remote_configuration/
   tag: ドキュメント
   text: Remote Configuration
 title: PostgreSQL
 ---
-{{< callout url="#" btn_hidden="true" header="プレビュー" >}}
-PostgreSQL の Data Observability はプレビュー版です。組織でこれを有効にするには、Datadog 担当者にお問い合わせください。
-{{< /callout >}}
-
 ## 概要 {#overview}
 
-Datadog Data Observability の PostgreSQL インテグレーションはテーブルメタデータを追跡し、環境全体のスキーマ、テーブルのディメンション、および行数を可視化します。
+Datadog Data Observability の PostgreSQL インテグレーションは、テーブルのメタデータを追跡し、環境全体のスキーマ、テーブルのディメンション、行数を可視化します。
 
-PostgreSQL は、[データウェアハウスインテグレーション][7]のような直接的なクラウドコネクションではなく、[Datadog Agent][1] を介して収集されます。このページでは、Data Observability に必要な構成のみを説明します。Database Monitoring の全機能をセットアップするには、[PostgreSQL の DBM セットアップガイド][2]を参照してください。
+PostgreSQL は、[データウェアハウスのインテグレーション][7]のような直接のクラウド接続ではなく、[Datadog Agent][1] を通じて収集されます。このページでは、Data Observability に必要な設定のみを説明します。Database Monitoring の全機能のセットアップについては、[PostgreSQL の DBM セットアップガイド][2]を参照してください。
 
 ## 前提条件 {#prerequisites}
 
-始める前に、以下があることを確認してください。
+開始する前に、以下が準備されていることを確認してください。
 
-- PostgreSQL インスタンスにリーチ可能なホスト上でインストールされた Datadog Agent `7.81.0` 以降。お使いのプラットフォームについての [Agent のインストール][1]を参照してください。
-- 組織、Agent が使用する API キー、および Agent 自体で [Remote Configuration][8] が有効になっていること。データ品質モニターは Remote Configuration を介して Agent に配信されるため、これが有効でない場合、テーブルは同期されますが、モニターは実行されません。[Remote Configuration を有効にする](#enable-remote-configuration)を参照してください。
-- Datadog ユーザーを作成して権限を付与するために、PostgreSQL インスタンスへのスーパーユーザーアクセスが必要です。
-- Datadog 担当者によって組織のプレビューアクセスが有効になっていること。
+- Datadog Agent `7.81.0` 以降が、PostgreSQL インスタンスにアクセス可能なホストにインストールされていること。お使いのプラットフォーム向けの [Agent のインストール手順][1]を参照します。
+- [Remote Configuration][8] が、組織、Agent が使用する API キー、および Agent 自体で有効になっていること。データ品質モニターは Remote Configuration 経由で Agent に配信されるため、これが有効でない場合、テーブルは同期されますが、モニターは実行されません。[Remote Configuration を有効にする](#enable-remote-configuration)を参照してください。
+- PostgreSQL インスタンスへのスーパーユーザーアクセス権(Datadog ユーザーを作成し、権限を付与するため)。
+- [Data Observability の設定で PostgreSQL が有効になっていること](#enable-postgresql-in-data-observability)。
 
-## Remote Configuration を有効にする {#enable-remote-configuration}
+## Data Observability で PostgreSQL を有効にする{#enable-postgresql-in-data-observability}
 
-Data Observability は [Remote Configuration][8] を使用して、モニタークエリを Agent に配信します。Datadog でデータ品質モニターを作成すると、そのクエリはインスタンスを所有する Agent にプッシュされ、Agent の Postgres チェックがモニターのスケジュール上でデータベースに対してクエリを実行します。
+PostgreSQL のメタデータは、組織でインテグレーションを有効にした後にのみ Data Observability に送られます。
 
-テーブルメタデータの収集は Remote Configuration に依存しません。Remote Configuration が利用できない場合、テーブルはカタログに表示されますが、Agent が実行するクエリを受信しないため、それらのテーブルに対して作成したモニターは空白のままになります。
+1. [{{< ui >}}Datadog Data Observability{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][15] に移動し、[{{< ui >}}PostgreSQL{{< /ui >}}] の行を展開します。
+2. [{{< ui >}}Sync PostgreSQL to Data Observability{{< /ui >}}] をオンにします。
 
-Remote Configuration はほとんどの環境においてデフォルトでオンになっていますが、以下の 3 か所すべてで有効にする必要があります。それぞれを確認してください。
+   {{< img src="data_observability/transactional_databases/postgres-settings-toggle.png" alt="[Sync PostgreSQL to Data Observability](PostgreSQL を Data Observability に同期) トグルがオンになっている、Data Observability の [Settings](設定) の [Integrations](インテグレーション) ページにある PostgreSQL の行" style="width:100%;" >}}
 
- - **組織。**[Remote Configuration][9] 設定ページで、Remote Configuration が有効になっていることを確認します。有効にするには、[`org_management`][11] 権限が必要です。
- - **Agent の API キー。**Agent が使用する API キーには、Remote Configuration 機能が必要です。[API キー][10]ページでチェックしてください。これには [`api_keys_write`][12] 権限が必要です。この機能がないキーを使用している Agent は、`UNAUTHORIZED` ステータスを報告します。
- - **Agent。**`remote_configuration.enabled` は Agent `7.47.0` 以降ではデフォルトで `true` に設定されているため、通常は変更する必要はありません。以下の 2 つのケースでは、[`datadog.yaml`][13] (または `DD_REMOTE_CONFIGURATION_ENABLED`) で明示的に設定してください。
+トグルをオフにすると、新しい PostgreSQL メタデータが Data Observability に送られなくなります。すでに収集されたデータは削除されません。
+
+設定を変更するには、[`manage_integrations`][11] 権限が必要です。
+
+## Remote Configuration を有効にする{#enable-remote-configuration}
+
+Data Observability は、[Remote Configuration][8] を使用してモニタークエリを Agent に配信します。Datadog でデータ品質モニターを作成すると、そのクエリがインスタンスを担当する Agent に送られ、Agent の Postgres チェックがモニターのスケジュールに従ってデータベースでクエリを実行します。
+
+テーブルメタデータの収集は、Remote Configuration に依存しません。Remote Configuration が利用できない場合、テーブルは引き続きカタログに表示されますが、Agent が実行するクエリを受信しないため、それらのテーブルに対して作成したモニターは空のままになります。
+
+Remote Configuration はほとんどの環境でデフォルトで有効ですが、以下の 3 か所すべてで有効にする必要があります。それぞれを確認します。
+
+ - **組織。**[Remote Configuration][9] の設定ページで、Remote Configuration が有効になっていることを確認します。有効にするには、[`org_management`][11] 権限が必要です。
+ - **Agent の API キー。**Agent が使用する API キーには、Remote Configuration 機能が必要です。[API Keys](API キー)[10] ページで確認します。これには [`api_keys_write`][12] 権限が必要です。この機能を持たないキーを使用している Agent は、[`UNAUTHORIZED`] ステータスを報告します。
+ - **Agent。**`remote_configuration.enabled` は Agent `7.47.0` 以降でデフォルトが `true` になっているため、通常は変更する必要はありません。次の 2 つのケースでは、[`datadog.yaml`][13](または `DD_REMOTE_CONFIGURATION_ENABLED` を通じて)明示的に設定します。
 
    - 以前に `false` に設定されていた場合。
-   - Agent が GovCloud (`ddog-gov.com`) に報告する場合、または FIPS モードで実行する場合。これらの環境では、Remote Configuration は **デフォルトで無効** になっており、設定しない限り有効にはなりません。
+   - Agent が GovCloud (`ddog-gov.com`) に報告するか、FIPS モードで実行されている場合。Remote Configuration は、これらの環境では**デフォルトで無効**になっており、明示的に設定しない限り有効になりません。
 
    ```yaml
    remote_configuration:
      enabled: true
    ```
 
-   この設定を変更した後は、[Agent を再起動][5]してください。
+   この設定を変更した後は、[Agent を再起動][5]します。
 
-各 Agent の Remote Configuration ステータスは、[Remote Configuration][9] 設定ページにも一覧表示されます。ステータスの説明とネットワーク要件については、[Agent Remote Configuration ステータス][14]を参照してください。
+各 Agent の Remote Configuration のステータスは、[Remote Configuration][9] の設定ページにも一覧表示されます。ステータスの説明とネットワーク要件については、[Agent の Remote Configuration のステータス][14]を参照してください。
 
-## すでに Database Monitoring を使用していますか。{#already-using-database-monitoring}
+## Database Monitoring を使用中の場合{#already-using-database-monitoring}
 
-このデータベースに対してすでに [Database Monitoring][2] が実行されている場合、セットアップのほとんどは完了しており、`datadog` ユーザーが存在して `pg_monitor` が付与されています。引き続き 3 つの作業が必要です。
+このデータベースで [Database Monitoring][2] をすでに実行している場合、セットアップの大部分は完了しており、`datadog` ユーザーは作成済みで `pg_monitor` が付与されています。まだ3つのことが必要です。
 
-1. **Agent のバージョンをチェックします。**`datadog-agent status` を実行し、ヘッダーとコレクターセクションの Postgres チェックの行からバージョンを確認します。
+1. **Agent のバージョンを確認します。**`datadog-agent status` を実行し、ヘッダーと Collector セクションの Postgres チェックの行でバージョンを確認します: 
 
    ```text
    Agent (v7.81.0)
@@ -70,26 +79,26 @@ Remote Configuration はほとんどの環境においてデフォルトでオ�
      postgres (23.9.1)
    ```
 
-   Agent が `7.81.0` より古い場合は、[Agent をアップグレード][6]します。`datadog-agent integration install` で Postgres チェックのみをアップグレードしても十分ではありません。モニタークエリを配信する Remote Configuration ハンドラーは、チェックではなく Agent 自体に同梱されているためです。
+   Agent が `7.81.0` より古い場合は、[Agent をアップグレード][6]します。`datadog-agent integration install` で Postgres チェックのみをアップグレードしても十分ではありません。モニタークエリを配信する Remote Configuration ハンドラーは、チェックではなく Agent 自体に含まれているためです。
 
-   Database Monitoring は Remote Configuration を必要としないため、正常に動作している Agent でも無効になっている可能性があります。続行する前に、それが有効になっていることを確認します。[Remote Configuration を有効にする](#enable-remote-configuration)を参照してください。
+   Database Monitoring には Remote Configuration が不要なため、Agent が正常に動作していても Remote Configuration が無効になっている場合があります。続行する前に、Remote Configuration が有効になっていることを確認します。[Remote Configuration を有効にする](#enable-remote-configuration)を参照してください。
 
-2. **データに対して `SELECT` を付与します。**Database Monitoring は `public` スキーマに対して `pg_monitor` および `USAGE` を付与しますが、テーブルに対して `SELECT` は付与しません。Data Observability は、行数、列レベルのメトリクス、カスタム SQL の結果を計算するためにこれを必要とします。[Datadog データベースユーザーのセットアップ](#set-up-the-datadog-database-user)にある権限付与を、追跡する各データベースの各スキーマに対して実行します。その際、`CREATE USER` のステップはスキップしてください。
+2. **データに対する `SELECT` を付与します。**Database Monitoring は `public` スキーマに対して `pg_monitor` と `USAGE` を付与しますが、テーブルに対する `SELECT` は付与しません。Data Observability には、行数、列レベルのメトリクス、カスタム SQL の結果を計算するために、この権限が必要です。追跡する各データベースの各スキーマについて、`CREATE USER` のステップをスキップし、[Datadog データベースユーザーを設定する](#set-up-the-datadog-database-user)に記載された権限付与を実行します。
 
-3. **Data Observability ジョブを有効にします。**`conf.d/postgres.d/conf.yaml` の既存の各インスタンスに以下を追加し、`dbm: true` はそのまま残します。
+3. **Data Observability ジョブを有効にします。**`conf.d/postgres.d/conf.yaml` の既存の各インスタンスに以下を追加し、`dbm: true` はそのまま維持します: 
 
    ```yaml
    data_observability:
      enabled: true
    ```
 
-   インスタンスですでに `database_autodiscovery` を使用している場合、Data Observability は検出されたすべてのデータベースを対象とするため、`SELECT` の権限付与がそれらすべてをカバーしていることを確認します。
+   インスタンスがすでに `database_autodiscovery` を使用している場合、Data Observability は検出されたすべてのデータベースを取得するため、`SELECT` の権限付与がそれらすべてを対象としていることを確認します。
 
 [Agent を再起動][5]して変更を適用し、[テーブルメタデータを探索する](#explore-your-table-metadata)に進みます。
 
-## Datadog データベースユーザーのセットアップ {#set-up-the-datadog-database-user}
+## Datadog データベースユーザーを設定する{#set-up-the-datadog-database-user}
 
-1. スーパーユーザーとしてデータベースに接続し、専用ユーザーを作成します。
+1. スーパーユーザーとしてデータベースに接続し、専用ユーザーを作成します: 
 
    ```sql
    CREATE USER datadog WITH PASSWORD '<SECURE_PASSWORD>';
@@ -97,7 +106,7 @@ Remote Configuration はほとんどの環境においてデフォルトでオ�
    GRANT SELECT ON pg_stat_database TO datadog;
    ```
 
-2. 監視する各データベースに接続し (`psql` の `\c my_database` を使用)、スキーマへの読み取りアクセス権を付与します。
+2. 監視する各データベースに接続し(`psql` の `\c my_database` を使用)、スキーマへの読み取りアクセス権を付与します: 
 
    ```sql
    GRANT USAGE ON SCHEMA "<YOUR_SCHEMA>" TO datadog;
@@ -108,17 +117,17 @@ Remote Configuration はほとんどの環境においてデフォルトでオ�
      GRANT SELECT ON TABLES TO datadog;
    ```
 
-   `ALTER DEFAULT PRIVILEGES` は、`FOR ROLE` で指定されたロールによって作成されたテーブルにのみ影響します。スキーマ内の**テーブルを作成する各ロール**に対して一度実行します。そうしないと、アプリケーションが新しいテーブルを作成するたびに Data Observability がそれらへのアクセス権を失うことになります。スキーマ内のテーブルを所有するロールを一覧表示するには、以下を実行します。
+   `ALTER DEFAULT PRIVILEGES` は、`FOR ROLE` で指定されたロールによって作成されたテーブルにのみ影響します。スキーマ内で**テーブルを作成する各ロール**に対して 1 回ずつ実行します。そうしないと、アプリケーションが新しいテーブルを作成したときに Data Observability はそのテーブルへのアクセス権を失います。スキーマ内のテーブルを所有するロールを一覧表示するには、
 
    ```sql
    SELECT DISTINCT tableowner FROM pg_tables WHERE schemaname = '<YOUR_SCHEMA>';
    ```
 
-   スキーマとテーブル権限はデータベース固有のものです。追跡する**すべてのデータベース**とすべてのスキーマに対してこれらのコマンドを再度実行します。
+   スキーマとテーブルの権限はデータベース固有のものです。追跡する**すべてのデータベース**とすべてのスキーマについて、これらのコマンドを再実行します。
 
-### 特定のテーブルに制限する (オプション) {#restrict-to-specific-tables-optional}
+### 特定のテーブルへの制限(オプション){#restrict-to-specific-tables-optional}
 
-収集をテーブルのサブセットに制限するには、`ALL TABLES IN SCHEMA` の代わりにターゲットを絞った権限付与を使用します。
+収集対象をテーブルの一部に制限するには、`ALL TABLES IN SCHEMA` の代わりに対象を絞って権限を付与します: 
 
 ```sql
 GRANT USAGE ON SCHEMA "<YOUR_SCHEMA>" TO datadog;
@@ -126,16 +135,16 @@ GRANT SELECT ON "<YOUR_SCHEMA>"."orders" TO datadog;
 GRANT SELECT ON "<YOUR_SCHEMA>"."users" TO datadog;
 ```
 
-Data Observability は、`datadog`ユーザーが明示的な `SELECT` 権限を持つテーブルのみを表示します。
+Data Observability は、`datadog` ユーザーが明示的な `SELECT` 権限を持つテーブルのみを表示します。
 
-## PostgreSQL インテグレーションを構成する {#configure-the-postgresql-integration}
+## PostgreSQL インテグレーションの設定 {#configure-the-postgresql-integration}
 
-Agent の `conf.d/postgres.d/conf.yaml` ファイルを編集し、監視する各 PostgreSQL ホストのインスタンスを追加します。すべての構成オプションの一覧は、[サンプル postgres.d/conf.yaml][4] を参照してください。
+Agent の `conf.d/postgres.d/conf.yaml` ファイルを編集し、監視する各 PostgreSQL ホストのインスタンスを追加します。設定オプションの完全なリストについては、[サンプル postgres.d/conf.yaml][4] を参照します。
 
 {{< tabs >}}
 {{% tab "ホスト上のすべてのデータベース" %}}
 
-ホスト上のすべてのユーザーデータベースからメタデータを収集するには、`database_autodiscovery` を有効にします。
+ホスト上のすべてのユーザーデータベースからメタデータを収集するには、`database_autodiscovery` を有効にします:
 
 ```yaml
 init_config:
@@ -156,7 +165,7 @@ instances:
 {{% /tab %}}
 {{% tab "単一のデータベース" %}}
 
-1 つのデータベースからのみメタデータを収集するには、`dbname` を設定します。
+1 つのデータベースからのみメタデータを収集するには、`dbname` を設定します:
 
 ```yaml
 init_config:
@@ -175,17 +184,17 @@ instances:
 {{% /tab %}}
 {{< /tabs >}}
 
-**注**: パスワードに特殊文字が含まれる場合は、単一引用符で囲んでください。
+**注**: パスワードに特殊文字が含まれている場合は、シングルクォートで囲んでください。
 
-スキーマ収集 (`collect_schemas`) はデフォルトで有効になっており、Data Observability にテーブルを取り込みます。`dbm: true` は Data Observability には**不要**です。[Database Monitoring][2] も使用する場合にのみ設定してください。
+スキーマ収集 (`collect_schemas`) はデフォルトで有効で、Data Observability にテーブルを表示するために使用されます。`dbm: true` は Data Observability には **不要**です。[Database Monitoring][2] も使用する場合にのみ設定します。
 
-変更を適用するには、[Agent を再起動][5]します。
+[Agent を再起動][5] して、変更を適用します:
 
 ```shell
 sudo systemctl restart datadog-agent
 ```
 
-### 構成の検証 {#validate-the-configuration}
+### 設定の検証 {#validate-the-configuration}
 
 チェックが実行されていることを確認します。
 
@@ -193,15 +202,15 @@ sudo systemctl restart datadog-agent
 sudo datadog-agent status | grep -A 20 'postgres'
 ```
 
-出力には、`Total Runs` カウントが 0 より大きく、最近の `Last Successful Execution` タイムスタンプによる `postgres` チェックが表示されるはずです。
+出力には、`postgres` チェックが表示され、`Total Runs` カウントが 0 より大きく、最近の `Last Successful Execution` タイムスタンプが含まれている必要があります。
 
-Agent が Remote Configuration を受信していることを確認します。Agent ステータスの `Remote Configuration` セクションでは、組織と API キーのチェックが直接報告されます。
+Agent が Remote Configuration を受信していることを確認します。Agent のステータスの `Remote Configuration` セクションには、組織と API キーに関するチェック結果が直接表示されます。
 
 ```shell
 sudo datadog-agent status | grep -A 10 'Remote Configuration'
 ```
 
-正常な Agent では、次のように報告されます。
+正常な Agent は次のように報告します:
 
 ```text
 ====================
@@ -212,49 +221,49 @@ Remote Configuration
   Last error: None
 ```
 
-それ以外はすべて、[Remote Configuration を有効にする](#enable-remote-configuration)の 3 つのチェックのいずれかに対応します。
+それ以外の結果はすべて、[Remote Configuration の有効化](#enable-remote-configuration)に記載された 3 つのチェックのいずれかに対応します:
 
 - `Organization enabled: False`: 組織の Remote Configuration を有効にします。
 - `API Key: Not authorized`: この Agent が使用する API キーに Remote Configuration 機能を追加します。
 - `Remote Configuration is disabled because ...`: Agent 自体でオフになっています。
 
-このセクションが正常になるまで、テーブルの同期は行われますが、モニターは実行できません。
+このセクションが正常になるまで、テーブルは同期されますが、モニターは実行できません。
 
-## テーブルメタデータを探索する {#explore-your-table-metadata}
+## テーブルのメタデータの探索 {#explore-your-table-metadata}
 
-最初のメタデータ収集が完了するまで約 1 時間かかります。その後、Data Observability カタログで [PostgreSQL テーブルを表示][3]できます。
+最初のメタデータ収集が完了するまで約 1 時間かかります。その後、Data Observability カタログで [PostgreSQL テーブルを表示][3] できます。
 
 テーブルが表示されない場合は、以下を確認してください。
 
-1. `sudo datadog-agent status` で `postgres` チェックが正常に報告されていること。
-2. `datadog` ユーザーがターゲットテーブルに対する `SELECT` 権限を持っていること。テスト方法:
+1. `sudo datadog-agent status` に `postgres` チェックが正常に報告されていること。
+2. `datadog` ユーザーが対象のテーブルに対する `SELECT` 権限を持っていること。以下でテストします:
 
    ```shell
    psql -U datadog -d <DATABASE_NAME> -c 'SELECT 1 FROM <YOUR_SCHEMA>.orders LIMIT 1'
    ```
 
-3. Datadog の担当者によって組織のプレビューアクセスが有効になっていること。
+3. {{< ui >}}Sync PostgreSQL to Data Observability{{< /ui >}} トグルが [Data Observability 設定][15] でオンになっていること。
 
-## データ品質モニターを作成する {#create-data-quality-monitors}
+## データ品質モニターの作成 {#create-data-quality-monitors}
 
-テーブルがカタログに表示されたら、その健全性についてのアラートを送信できます。
+テーブルがカタログに表示されたら、その健全性についてアラートを設定できます。
 
-[Data Observability カタログ][3]でテーブルに移動し、{{< ui >}}Monitors{{< /ui >}} タブを選択し、{{< ui >}}Add Monitor{{< /ui >}} をクリックします。プレビューでは、以下を作成できます。
+[Data Observability カタログ][3] のテーブルに移動し、{{< ui >}}Monitors{{< /ui >}} タブを選択して、{{< ui >}}Add Monitor{{< /ui >}} をクリックします。以下を作成できます:
 
-- **行数**: 急激な減少や横ばいの傾向など、ボリュームの変動についてのアラートを送信します。
-- **列レベルのメトリクス**: null 比率、カーディナリティ、分布シフトなどの列属性を監視します。
-- **カスタム SQL**: 任意の `SELECT` クエリについてのアラートを送信します。クエリは、`dd_value` というエイリアスが付けられた数値を正確に 1 つ返す必要があります。
+- **行数**: 急激な減少や横ばいの傾向など、行数の変動に対してアラートを設定します。
+- **列レベルのメトリクス**: NULL 値の割合、カーディナリティ、分布の変化などの列属性を監視します。
+- **カスタム SQL**: 任意の `SELECT` クエリに対してアラートを設定します。クエリは、`dd_value` というエイリアスが付けられた数値を 1 つだけ返す必要があります。
 
-モニターは収集スケジュールに従って実行されます。参照されるすべてのテーブルに対して `datadog` ユーザーの `SELECT` 権限を維持してください。アクセス権が取り消されるとモニターは失敗します。
+モニターは収集スケジュールに従って実行されます。参照されるすべてのテーブルに対して、`datadog` ユーザーの `SELECT` 権限を維持します。アクセス権が取り消されるとモニターは失敗します。
 
-モニターがデータを報告しない場合は、組織、Agent の API キー、および Agent 自体で [Remote Configuration](#enable-remote-configuration) が有効になっていることを確認します。有効になっていないと、Agent はモニタークエリを受信できません。
+モニターがデータを報告しない場合は、組織、Agent の API キー、および Agent 自体で [Remote Configuration](#enable-remote-configuration) が有効になっていることを確認します。Remote Configuration がないと、Agent はモニタークエリを受信できません。
 
-## 既知の制限 {#known-limitations}
+## 既知の制限事項 {#known-limitations}
 
-Data Observability は、`dbm` と `collect_schemas` が有効になっているインスタンスのすべての PostgreSQL テーブルを一覧表示します (`data_observability.enabled: true` がないインスタンスも含まれます)。それらのデータベースのいずれかに対してモニターをスケジュールしても、データのないモニターが生成されます。テーブルが一覧表示されていてもモニターが空白のままの場合:
+Data Observability は、`dbm` と `collect_schemas` が有効になっているインスタンスのすべての PostgreSQL テーブルをリストし、これには `data_observability.enabled: true` がないインスタンスも含まれます。それらのデータベースのいずれかを対象にモニターをスケジュールすると、そのモニターではデータを取得できません。テーブルはリストされているのにモニターが空のままの場合:
 
-- [すでに Database Monitoring を使用していますか](#already-using-database-monitoring)の手順に従って、ジョブを有効にし、必要な `SELECT` 権限を付与します。
-- [Remote Configuration](#enable-remote-configuration) が有効になっていることを確認します。テーブルの一覧表示はこれに依存しませんが、モニタークエリは依存します。
+- [すでに Database Monitoring を使用していますか？](#already-using-database-monitoring)を参照して、ジョブを有効にし、必要な `SELECT` 権限を付与します。
+- [Remote Configuration](#enable-remote-configuration) が有効になっていることを確認します。テーブルリストはこれに依存しませんが、モニタークエリは依存します。
 
 ## 参考資料 {#further-reading}
 
@@ -274,3 +283,4 @@ Data Observability は、`dbm` と `collect_schemas` が有効になっている
 [12]: /ja/account_management/rbac/permissions/#permissions-list
 [13]: /ja/agent/configuration/agent-configuration-files/#main-configuration-file
 [14]: /ja/agent/guide/setup_remote_config/#agent-remote-configuration-status
+[15]: https://app.datadoghq.com/data-obs/settings/integrations

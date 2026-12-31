@@ -105,7 +105,7 @@ After the index is moved to the first index position, review the settings and st
 2. Explore [security signals][14]. When a threat is detected with a detection rule, a security signal is generated. See the [security signals][15] documentation for more information.
 
     - [Set up notification rules][16] to alert when signals are generated. You can alert using Slack, Jira, email, webhooks, and other integrations. See the [notification rules][17] documentation for more information.
-    - Subscribe to the weekly [threat digest][18] reports to begin investigation and remediation of the most important security threats discovered in the last seven days.
+    - [Schedule reports][18] on the Cloud SIEM dashboards to receive a recurring summary of your most important security threats. To replace the deprecated Weekly Security Digest, see [Migrate from the Weekly Security Digest to Scheduled Reports][28].
 
 ## Phase 3: Investigation
 
@@ -142,7 +142,7 @@ Contact [support][26] to disable Cloud SIEM.
 [15]: /security/cloud_siem/triage_and_investigate/investigate_security_signals
 [16]: https://app.datadoghq.com/security/configuration/notification-rules
 [17]: /security/notifications/rules/
-[18]: https://app.datadoghq.com/security/configuration/reports
+[18]: /dashboards/sharing/scheduled_reports/
 [19]: https://app.datadoghq.com/security/siem/investigator/
 [20]: /security/cloud_siem/triage_and_investigate/investigator
 [21]: https://app.datadoghq.com/dashboard/lists/preset/100
@@ -152,3 +152,4 @@ Contact [support][26] to disable Cloud SIEM.
 [25]: https://www.datadoghq.com/blog/writing-datadog-security-detection-rules/
 [26]: /help/
 [27]: /logs/log_configuration/indexes/#indexes-filters
+[28]: /security/guide/weekly_digest_to_scheduled_reports/

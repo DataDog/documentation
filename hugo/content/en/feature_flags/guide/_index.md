@@ -12,6 +12,7 @@ cascade:
 
 {{< whatsnext desc="Feature Flags Guides:" >}}
     {{< nextlink href="/getting_started/feature_flags" >}}Getting started with Feature Flags{{< /nextlink >}}
+    {{< nextlink href="/feature_flags/guide/server_evaluation_events" >}}Server-Side Evaluation Events and Privacy{{< /nextlink >}}
     {{< nextlink href="/feature_flags/guide/server_flag_evaluation_metrics" >}}Set Up Server-Side Flag Evaluation Metrics{{< /nextlink >}}
     {{< nextlink href="/feature_flags/guide/apm_trace_enrichment" >}}Set Up APM Trace Enrichment for Feature Flags{{< /nextlink >}}
     {{< nextlink href="/feature_flags/guide/without_apm_or_infrastructure_monitoring" >}}Set Up Agent-Based Feature Flags Without APM or Infrastructure Monitoring{{< /nextlink >}}
@@ -23,4 +24,5 @@ cascade:
     {{< nextlink href="/feature_flags/guide/estimating_and_managing_costs" >}}Estimate and Manage Feature Flags Costs{{< /nextlink >}}
     {{< nextlink href="/feature_flags/guide/proxy_sdk_traffic" >}}Proxy Feature Flag SDK Traffic{{< /nextlink >}}
     {{< nextlink href="/feature_flags/guide/proxy_server_setup" >}}Set Up a Proxy Server for Feature Flag SDK Traffic{{< /nextlink >}}
+    {{< nextlink href="/feature_flags/guide/prevent_response_tampering" >}}Verify Flag Responses with Response Signing{{< /nextlink >}}
 {{< /whatsnext >}}

@@ -10,25 +10,25 @@ description: 대시보드, 감사 추적, 이벤트 관리 및 사용량 속성�
 disable_toc: false
 further_reading:
 - link: /actions/workflows/build
-  tag: 문서
+  tag: 설명서
   text: 워크플로 빌드
 - link: /account_management/audit_trail/
-  tag: 문서
+  tag: 설명서
   text: Datadog Audit Trail
 - link: /account_management/billing/usage_attribution/
-  tag: 문서
+  tag: 설명서
   text: 사용량 속성
 title: 워크플로 추적
 ---
 {{< site-region region="gov2" >}}
-<div class="alert alert-info">Workflow Automation은 선택한 Datadog 사이트({{< region-param key=dd_site_name >}})에서 미리보기로 제공됩니다.</div>
+<div class="alert alert-info">Workflow Automation은 선택한 Datadog 사이트({{< region-param key=dd_site_name >}}).</div>
 {{< /site-region >}}
 
 이 페이지에서는 다양한 종류의 워크플로 활동 및 워크플로 비용을 추적하는 방법을 설명합니다.
 
 ## 기본 제공 대시보드 {#out-of-the-box-dashboard}
 
-워크플로 개요 대시보드는 Datadog 워크플로 및 실행에 관해 상위 수준의 개요를 제시합니다. 대시보드를 찾으려면 [대시보드 목록][2]으로 이동하여 {{< ui >}}Workflows Overview{{< /ui >}}를 검색합니다.
+Workflows Overview 대시보드는 Datadog 워크플로와 실행에 대한 전반적인 개요를 제공합니다. 대시보드를 찾으려면 [대시보드 목록][2]으로 이동하여 {{< ui >}}Workflows Overview{{< /ui >}}를 검색합니다.
 
 {{< img src="actions/workflows/workflows-dashboard.png" alt="워크플로 개요 대시보드" style="width:80%;" >}}
 
@@ -63,7 +63,7 @@ Datadog 모니터링을 사용하여 다양한 워크플로 메트릭을 추적�
 | `datadog.workflows.steps.executions.started`   | 시작된 워크플로 인스턴스 단계 수   |
 | `datadog.workflows.steps.executions.completed` | 완료된 워크플로 인스턴스 단계 수 |
 
-일일 워크플로 실행이 특정 임계값을 초과하는지 추적하는 모니터링을 만들려면 다음 단계를 수행하세요.
+일일 워크플로 실행이 특정 임계값을 초과하는지 추적하는 모니터를 만들려면 다음 단계를 수행하십시오.
 
 1. [New Monitor][4]로 이동하여 {{< ui >}}Metric{{< /ui >}} 모니터링 유형을 선택합니다.
 1. {{< ui >}}Define the metric{{< /ui >}}에서 {{< ui >}}a{{< /ui >}}에 대해 `datadog.workflows.executions.started`를 입력합니다.
@@ -80,7 +80,7 @@ Datadog 모니터링을 사용하여 다양한 워크플로 메트릭을 추적�
 Workflow has executed {{warn_threshold}} times in the last day; manual action might be needed to avoid alerting.
 {{/is_warning}}
 {{#is_alert}}
-Workflow has executed {{threshold}} times in the last day, which is our budget threshold for workflows. We should unpublish the workflow to avoid any more automatic executions for the day.
+Workflow has executed {{threshold}} times in the last day, which is our budget threshold for workflows. We should unpublish the workflow to avoid any more automatic runs for the day.
 {{/is_alert}}
 {{< /code-block >}}
 1. {{< ui >}}Create{{< /ui >}}를 클릭합니다.
@@ -101,11 +101,11 @@ Workflow has executed {{threshold}} times in the last day, which is our budget t
 사용량 속성은 Enterprise 플랜에 포함된 고급 기능입니다. 다른 모든 플랜에 대해서는 계정 담당자에게 문의하거나 <a href="mailto:success@datadoghq.com">success@datadoghq.com</a>에 기능 사용을 요청해야 합니다.
 </div>
 
-워크플로 실행에 대한 청구를 추적하려면 다음 단계를 수행하세요.
+워크플로 실행에 대한 청구를 추적하려면 다음 단계를 수행하십시오.
 
 1. [Usage Attribution][6] 페이지로 이동합니다.
-1.  왼쪽의 {{< ui >}}Products{{< /ui >}} 아래에서 {{< ui >}}Workflow Executions{{< /ui >}}을 검색합니다.
-1. {{< ui >}}Workflow Executions{{< /ui >}} 위로 마우스를 가져간 다음 {{< ui >}}Only{{< /ui >}}를 클릭하면 워크플로에 대한 사용량 속성만 조회할 수 있습니다.
+1. 왼쪽의 {{< ui >}}Products{{< /ui >}} 아래에서 {{< ui >}}Workflow Runs{{< /ui >}}을(를) 검색하십시오.
+1. {{< ui >}}Workflow Runs{{< /ui >}} 위에 마우스를 올리고 {{< ui >}}Only{{< /ui >}}를 클릭하여 워크플로의 사용량 기여도만 확인하십시오.
 
 
 ## 추가 자료 {#further-reading}

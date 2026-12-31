@@ -52,7 +52,7 @@ You may create a test using one of the following options:
       1. Click {{< ui >}}Test Host{{< /ui >}} to try out the request configuration. A response preview is displayed on the right side of your screen.<br /><br>
 
         {{< img src="synthetics/api_tests/icmp_test_config_2.png" alt="Define ICMP request" style="width:90%;" >}}
-      8. Click {{< ui >}}Create Test{{< /ui >}} to submit your API test.
+      8. Click {{< ui >}}Save Test{{< /ui >}} to submit your API test.
 
 
       

@@ -1,83 +1,84 @@
 ---
-description: Bits Investigation を使用して Error Tracking の問題を調査し、エラーの根本原因と影響を特定します。
+description: Bits Investigation を使用して Error Tracking の課題を調査し、エラーの根本原因と影響を特定します。
 further_reading:
 - link: /bits_ai/bits_investigation/
   tag: ドキュメント
-  text: Bits Investigation について
+  text: Bits Investigationについて学ぶ
 - link: /bits_ai/bits_investigation/chat_bits_investigation/
   tag: ドキュメント
-  text: Bits Investigation とチャットする
+  text: Bits Investigationとチャットする
 - link: /bits_ai/bits_code/
   tag: ドキュメント
-  text: Bits Code でコードの修正を生成する
+  text: Bits Codeでコード修正を生成する
 - link: /source_code/
   tag: ドキュメント
-  text: ソースコードインテグレーションを設定する
+  text: Source Code Integration を設定する
+- link: /account_management/billing/ai_credits/
+  tag: ドキュメント
+  text: AIクレジット
 title: Bits AI でエラーを調査する
 ---
-{{< callout url="#" btn_hidden="true" header="プレビュー" >}}
-Error Tracking の Bits Investigation はプレビュー版です。
-{{< /callout >}}
+## 概要 {#overview}
 
-## 概要{#overview}
+[Bits Investigation][1] は、本番環境の問題を調査する自律型 AI エージェントです。Error Tracking の課題から調査を開始すると、Bits はエラーのスタックトレースや関連するテレメトリを含めて分析します。[Source Code Integration][3] を設定すると、Bits はソースコードも分析します。その後、問題の根本原因として考えられるものと、その影響を報告します。
 
-[Bits Investigation][1] は、本番環境で発生した問題を調査する自律型 AI エージェントです。Error Tracking の問題から調査を開始すると、Bits はスタックトレースや関連するテレメトリを含むエラーを分析します。[ソースコードインテグレーション][3]を設定すると、Bits はソースコードも分析します。その後、問題の可能性が高い根本原因と影響を報告します。
+各調査には [AI クレジット][10] が使用されます。これには、Error Tracking モニターが自動的に開始する調査も含まれます。使用量を管理するために、管理者は [AI クレジット制限][11] を設定できます。調査を停止するには、[Bits Investigation を無効にする][12] を参照します。
 
-Error Tracking からトリガーされたすべての調査を一覧表示するには、[Investigations][9] を開き、{{< ui >}}Source{{< /ui >}}: {{< ui >}}Error Tracking Issue{{< /ui >}} でフィルタリングします。
+Error Tracking から開始されたすべての調査を一覧表示するには、[Bits AI アクティビティ][9] を開き、`source:error-tracking-issue` でフィルタリングします。
 
 ## 前提条件 {#prerequisites}
 
-- 調査を表示するには、[{{< ui >}}Bits Investigations Read{{< /ui >}} 権限][2]が必要です。調査を開始するには、[{{< ui >}}Bits Investigations Write{{< /ui >}} 権限][2]が必要です。
-- エラー発生時に実行されていたコードを Bits が読み取れるようにするには、[ソースコードインテグレーション][3]を設定してください。Bits はソースコードへのアクセス権がなくても調査できますが、根本原因分析の精度は低下します。
-- コードの修正を生成するには、リポジトリへの書き込みアクセス権と [{{< ui >}}Bits Code Write{{< /ui >}} 権限][2]が必要な [Bits Code][8] を設定してください。
+- 調査を表示するには、[{{< ui >}}Bits Investigations Read{{< /ui >}} 権限][2] が必要です。調査を開始するには、[{{< ui >}}Bits Investigations Write{{< /ui >}} 権限][2] が必要です。
+- エラー発生時に実行されていたコードを Bits が読み取れるようにするには、[Source Code Integration][3] を設定します。Bits はソースコードにアクセスできなくても調査できますが、根本原因分析の精度は低下します。
+- コード修正を生成するには、リポジトリへの書き込みアクセス権と [{{< ui >}}Bits Code Write{{< /ui >}} 権限][2] が必要な [Bits Code][8] を設定します。
 
-## Error Tracking の問題を調査する {#investigate-an-error-tracking-issue}
+## Error Tracking の課題を調査する {#investigate-an-error-tracking-issue}
 
-Bits Investigation で Error Tracking の問題を調査するには、
+Bits Investigation を使用して Error Tracking の課題を調査するには、次の手順に従います。
 
-1. [Error Tracking エクスプローラー][4]で問題をクリックして、問題パネルを開きます。
-1. {{< ui >}}Review{{< /ui >}} タブで、{{< ui >}}Bits Investigation{{< /ui >}} バナー内の [{{< ui >}}Investigate this issue{{< /ui >}}] をクリックします。
+1. [Error Tracking Explorer][4] で課題をクリックして、課題パネルを開きます。
+1. {{< ui >}}Review{{< /ui >}} タブで、{{< ui >}}Bits Investigation{{< /ui >}} バナー内の {{< ui >}}Investigate this issue{{< /ui >}} をクリックします。
 
-   {{< img src="error_tracking/bits_investigation/start_investigation.png" alt="Error Tracking の問題の [Review] タブにある [Bits Investigation] バナーと、[Investigate this issue] ボタン。" style="width:100%;" >}}
+   {{< img src="error_tracking/bits_investigation/start_investigation.png" alt="Error Tracking の課題の [Review](レビュー) タブにある Bits Investigation バナー。[Uses AI Credits](AI クレジットを使用) ラベルと [Investigate this issue](この課題を調査) ボタンが表示されています。" style="width:100%;" >}}
 
-   調査の実行中、バナーにはその進捗状況と、誰が調査を開始したかが表示されます。調査には通常数分かかります。
-1. 調査が完了したら、バナーで調査結果を確認します。
+   調査の実行中、バナーには進捗状況とトリガーしたユーザーが表示されます。調査には通常数分かかります。
+1. 調査が完了したら、バナーで調査結果を確認します: 
 
-   - **根本原因**: Bits が収集した証拠に基づいた、エラーの最も可能性の高い原因。
-   - **影響**: エラーがユーザーとサービスに与える影響。
+   - **根本原因**: Bits が収集した証拠に基づく、エラーの最も可能性の高い原因を示します。
+   - **影響**: エラーがユーザーやサービスに与える影響を示します。
 
-   完了した調査の場合、バナーには根本原因と影響が並べて表示されます。
+   調査が完了すると、バナーに根本原因と影響が並べて表示されます: 
 
-   {{< img src="error_tracking/bits_investigation/investigation_summary.png" alt="Error Tracking の問題の [Review] タブ。Bits Investigation によって特定された根本原因と影響が表示されています。" style="width:100%;" >}}
+   {{< img src="error_tracking/bits_investigation/investigation_summary.png" alt="Error Tracking の課題の [Review] タブ。Bits Investigation によって特定された根本原因と影響が表示されています。" style="width:100%;" >}}
 
-   利用可能なデータが結論を裏付けるのに不十分な場合、Bits は調査を「結論が出ない」とマークします。
-1. (オプション) 調査の全容を確認するには、バナー内の [{{< ui >}}View Investigation{{< /ui >}}] をクリックします。
+   結論を裏付けるためのデータが不足している場合、Bits はその調査を「結論が出せない」とマークします。
+1. (任意) 調査の全容を確認するには、バナー内の {{< ui >}}View Investigation{{< /ui >}} をクリックします。
 
    調査ページには、結論、推奨される次のステップ、および証拠のタイムラインが表示されます。
 
-   {{< img src="error_tracking/bits_investigation/investigation_report.png" alt="Error Tracking の問題の Bits Investigation ページ。結論、根本原因、影響、推奨される次のステップ、およびタイムラインが表示されています。" style="width:100%;" >}}
+   {{< img src="error_tracking/bits_investigation/investigation_report.png" alt="Error Tracking の課題の Bits Investigation ページ。結論、根本原因、影響、推奨される次のステップ、およびタイムラインが表示されています。" style="width:100%;" >}}
 
-調査に関する追加の質問をするには、Bits Chat を使用してください。詳細については、[Bits Investigation とのチャット][6]を参照してください。
+調査について追加で質問するには、Bits Chat を使用します。詳細については、[Chat with Bits Investigation][6] を参照します。
 
-Bits がどのように結論に至るか、また調査のステップを確認する方法の詳細については、問題の調査に関する [Bits による調査方法][5]を参照してください。
+Bits がどのように結論に達するか、また調査手順を確認する方法について詳しくは、Investigate Issues の [How Bits investigates][5] を参照します。
 
-## コード内の問題を修正する {#fix-the-issue-in-code}
+## コード内の問題を修正{#fix-the-issue-in-code}
 
-根本原因がコードにある場合、Bits Investigation は [Bits Code][7] を使用して修正を生成します。修正は、調査ページの推奨される次のステップとして、変更の概要とその差分とともに表示されます。
+根本原因がコードにある場合、Bits Investigation は [Bits Code][7] を使用して修正を生成します。修正は、調査ページの次のステップの提案として表示され、変更の概要と差分が示されます。
 
-コード修正の次のステップには、プルリクエストを作成するか、修正作業を継続するためのアクションが含まれています。
+コード修正の次のステップには、プルリクエストを開く、または修正作業を続けるためのアクションが含まれています。
 
-{{< img src="error_tracking/bits_investigation/code_fix_next_step.png" alt="Bits Code によって生成されたコード修正を含む推奨される次のステップ。概要、差分、[Create PR] ボタン、および [View in Bits Code] ボタンが表示されています。" style="width:100%;" >}}
+{{< img src="error_tracking/bits_investigation/code_fix_next_step.png" alt="Bits Code によって生成されたコード修正を含む提案された次のステップ。概要、差分、[Create PR](PR を作成) ボタン、[View in Bits Code](Bits Code で表示) ボタンが表示されます。" style="width:100%;" >}}
 
-次のステップから、以下の操作を実行できます。
+次のステップから、以下の操作が可能です。
 
-- [{{< ui >}}Create PR{{< /ui >}}] をクリックして、修正を含むプルリクエストを作成します。
-- [{{< ui >}}View Full Diff{{< /ui >}}] をクリックして、変更されたすべてのファイルを確認します。
-- [{{< ui >}}View in Bits Code{{< /ui >}}] をクリックして、Bits Code セッションで修正を繰り返し改善します。
+- {{< ui >}}Create PR{{< /ui >}} をクリックして、修正を含むプルリクエストを開きます。
+- {{< ui >}}View Full Diff{{< /ui >}} をクリックして、変更されたすべてのファイルを確認します。
+- {{< ui >}}View in Bits Code{{< /ui >}} をクリックして、Bits Code セッションで修正内容をさらに改善します。
 
-Bits Code が変更を自動的にマージすることはありません。生成されたコードをマージする前に、レビューおよびテストを行ってください。
+Bits Code が変更を自動的にマージすることはありません。生成されたコードは、マージする前に確認およびテストしてください。
 
-## 参考資料 {#further-reading}
+## 関連情報{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -89,4 +90,7 @@ Bits Code が変更を自動的にマージすることはありません。生�
 [6]: /ja/bits_ai/bits_investigation/chat_bits_investigation/
 [7]: /ja/bits_ai/bits_code/
 [8]: /ja/bits_ai/bits_code/setup/
-[9]: https://app.datadoghq.com/bits-ai/investigations
+[9]: https://app.datadoghq.com/bits/autonomous-ops/activity?query=source%3Aerror-tracking-issue
+[10]: /ja/account_management/billing/ai_credits/
+[11]: /ja/account_management/billing/ai_credit_limits/
+[12]: /ja/bits_ai/bits_investigation/configure/#disable-bits-investigation

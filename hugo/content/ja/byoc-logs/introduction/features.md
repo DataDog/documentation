@@ -2,9 +2,13 @@
 aliases:
 - /ja/cloudprem/introduction/features/
 description: BYOC Logs でサポートされている Datadog Log Explorer の機能を確認する
+further_reading:
+- link: https://www.datadoghq.com/blog/byoc-cross-cluster-queries/
+  tag: ブログ
+  text: チームや AI エージェント向けのクラスター間クエリを使用して、Datadog BYOC 全体でデータを統合する
 title: サポートされる機能
 ---
-## 概要{#overview}
+## 概要 {#overview}
 
 Datadog BYOC (Bring Your Own Cloud) Logs は、Log Explorer の主要な機能をセルフホスト環境に提供します。このページでは、利用可能な機能の概要、SaaS プラットフォームとの違い、およびログワークフローの計画に役立つ情報について説明します。
 
@@ -51,6 +55,8 @@ Datadog BYOC (Bring Your Own Cloud) Logs は、Log Explorer の主要な機能�
 - Bits Investigation (プレビュー)
 - MCP Server (プレビュー)
 
+<div class="alert alert-info">Bits InvestigationおよびMCP Serverはプレビュー版です。これらの機能がBYOC Logsのデータに対して実行するクエリは、パフォーマンスが低下する可能性があります。</div>
+
 ## サポートされない機能 {#unsupported-features}
 
 BYOC Logs は、以下の機能をサポートしていません。
@@ -68,5 +74,9 @@ BYOC Logs は、以下の機能をサポートしていません。
 - 高度なクエリ機能:
   - 計算フィールド
   - Grok 抽出 (クエリ時のパース)
+
+## 参考資料
+
+{{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /ja/api/latest/logs-restriction-queries/

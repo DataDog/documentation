@@ -2,13 +2,13 @@
 description: Datadog의 여정 상태 결정 방식 알아보기
 further_reading:
 - link: /journey_monitoring/
-  tag: 문서
+  tag: 설명서
   text: Journey Monitoring에 대해 알아보기
 - link: /real_user_monitoring/operations_monitoring/
-  tag: 문서
-  text: RUM Operations Monitoring에 대해 알아보기
+  tag: 설명서
+  text: 중요 작업에 대해 알아보기
 - link: /journey_monitoring/details_report/#synthetic-monitoring--testing
-  tag: 문서
+  tag: 설명서
   text: Synthetic 테스트 적용 범위에 대해 알아보기
 title: 여정 상태
 ---
@@ -33,15 +33,15 @@ Datadog은 각 SLO 입력의 [소진율][3]을 평가합니다.
 
 여정 상태를 계산하는 데 두 가지 입력 유형이 모두 필요한 것은 아닙니다. 두 유형 중 어느 하나에서라도 소진율이 높은 SLO가 하나 있으면 여정이 **Degraded** 상태가 됩니다.
 
-### RUM 작업 SLO {#rum-operation-slos}
+### 중요 작업 SLO {#critical-operations-slos}
 
-<div class="alert alert-info">RUM 작업을 생성하려면 <a href="/real_user_monitoring/rum_without_limits/">RUM without Limits™</a>의 평가판을 사용 중이거나 유료 구독이 활성화되어 있어야 합니다. 작업을 여정에 연결하면 해당 SLO가 여정 상태에 반영될 수 있습니다.</div>
+<div class="alert alert-info">작업을 생성하려면 <a href="/real_user_monitoring/">RUM without Limits&trade;</a>의 활성 평가판 또는 유료 구독이 필요합니다. 작업을 여정에 연결하면 해당 SLO가 여정 상태에 반영될 수 있습니다.</div>
 
-연결된 작업에 설정된 SLO 중 하나 이상에서 소진율이 높으면 RUM 작업 입력의 소진율도 높게 평가됩니다. 하나 이상의 작업 SLO가 포함되어 있고 포함된 모든 SLO의 소진율이 낮거나 정상이라면 Healthy 상태입니다.
+연결된 작업의 SLO 중 하나 이상에서 소진율이 높으면 중요 작업 입력의 소진율도 높습니다. 하나 이상의 작업 SLO가 포함되어 있고 포함된 모든 SLO의 소진율이 낮거나 정상이라면 Healthy 상태입니다.
 
-연결된 RUM 작업은 여정의 중요 경로에 속하는 것으로 명시적으로 식별됩니다. 작업을 연결하면 사용자가 여정 중에 접하는 작업과 같은 시간에 실행되는 관련 없는 작업을 구분할 수 있습니다.
+연결된 작업은 여정의 중요 경로에 속하는 것으로 명시적으로 식별됩니다. 작업을 연결하면 사용자가 여정 중에 접하는 작업과 같은 시간에 실행되는 관련 없는 작업을 구분할 수 있습니다.
 
-Datadog은 연결되지 않은 작업과 SLO가 없는 연결된 작업을 상태 계산에서 제외합니다. SLO가 없는 작업을 연결하면 Datadog은 목표치가 99%인 가용성 SLO를 생성합니다. 필요에 따라 이 SLO를 사용자 지정하거나 가용성 및 지연 시간 SLO를 추가하세요. 자세한 지침은 [RUM 작업을 위한 SLO 생성 모범 사례][4]를 참조하세요.
+Datadog은 연결되지 않은 작업과 SLO가 없는 연결된 작업을 상태 계산에서 제외합니다. SLO가 없는 작업을 연결하면 Datadog은 목표치가 99%인 가용성 SLO를 생성합니다. 필요에 따라 이 SLO를 사용자 지정하거나 가용성 및 지연 시간 SLO를 추가하세요. 자세한 지침은 [중요 작업을 위한 SLO 생성 모범 사례][4]를 참조하세요.
 
 작업 세부 정보 보고서, 여정 [세부 정보 보고서][5] 또는 [RUM Operations API][7]에서 연결을 관리하세요.
 
@@ -55,13 +55,13 @@ Datadog은 연결되지 않은 작업과 SLO가 없는 연결된 작업을 상�
 
 ## 상태 계산 {#status-calculation}
 
-Datadog은 계산에 포함된 RUM 작업 입력과 테스트 모음 입력을 결합합니다.
+Datadog은 포함된 중요 작업 입력과 테스트 모음 입력을 결합합니다.
 
 - **Degraded**: 포함된 SLO 중 하나 이상이 높은 소진율을 보이는 상태
 - **Healthy**: 하나 이상의 SLO가 포함되고, 포함된 모든 SLO의 소진율이 낮거나 정상인 상태
 - **Missing coverage**: 계산에 포함된 SLO 입력이 남아 있지 않은 상태입니다. 이는 여정에 구성된 입력이 없거나 구성된 모든 입력이 **No Data**를 보고할 때 발생합니다.
 
-여정 입력을 변경하면 해당 여정의 상태에 자동으로 반영됩니다. 여기에는 RUM 작업 연결과 테스트 모음에서 테스트를 추가하거나 제거하는 작업이 포함됩니다.
+여정 입력을 변경하면 해당 여정의 상태에 자동으로 반영됩니다. 여기에는 작업 연결과 테스트 모음에서 테스트를 추가하거나 제거하는 작업이 포함됩니다.
 
 ## 여정 상태 조사 {#investigate-journey-status}
 
@@ -74,7 +74,7 @@ Datadog은 계산에 포함된 RUM 작업 입력과 테스트 모음 입력을 �
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /ko/real_user_monitoring/operations_monitoring/
+[1]: /ko/real_user_monitoring/track_critical_operations/
 [2]: /ko/journey_monitoring/details_report/#synthetic-monitoring--testing
 [3]: /ko/service_level_objectives/#slo-burn-rate-indicator
 [4]: /ko/real_user_monitoring/guide/best-practices-for-creating-slos-on-operations/

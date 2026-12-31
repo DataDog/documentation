@@ -150,7 +150,9 @@ AWS ホストに Agent をインストールする際、Agent の構成でホス
 IMDSv2 は、デフォルト構成では、IP ホップ数が 1 を超える接続、つまり IP ゲートウェイを通過した接続を拒否します。ランタイムがコンテナのトラフィックを仮想 IP ゲートウェイ経由で転送するため、Agent がホストのネットワークとは異なるネットワークを使用するコンテナ内で実行されている場合、この問題が発生する可能性があります。これは ECS デプロイメントでよく見られます。以下のオプションでこの問題を解決できる可能性があります。
 
  * [最大ホップ数を少なくとも `2` に増やす][8]。そうすることで、Agent 以外のコンテナもこのデータにアクセスできるようになるため、IMDS に保存されているデータのセキュリティに影響を与える可能性があります。
- * [`providers.eks.ec2.useHostnameFromFile` を true に設定][9]することで、cloud-init によって検出されたホスト名を使用します。
+ * cloud-init で検出されたホスト名を使用してください：
+     * Helm では、[`providers.eks.ec2.useHostnameFromFile` を `true`[9] に設定してください。
+     * Datadog Operatorバージョン1.29.0以降では、`DatadogAgent`または影響を受けるノードを対象とする[DatadogAgentProfile][31]で、`agent.datadoghq.com/cluster-provider`アノテーションを`eks-ec2-use-hostname-from-file`に設定します。[プロバイダーのドキュメント][32]を参照してください。
  * [`agents.useHostNetwork` を true に設定][10]することで、ホストの UTS 名前空間で Agent を実行します。
 
 ### IMDS を使用した EC2 ホスト名 {#ec2-hostname-with-imds}
@@ -221,3 +223,5 @@ AWS インテグレーションを削除しても、EC2 インスタンスで Da
 [28]: https://docs.aws.amazon.com/resourcegroupstagging/latest/APIReference/overview.html
 [29]: https://docs.aws.amazon.com/resourcegroupstagging/latest/APIReference/supported-services.html
 [30]: https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html
+[31]: /ja/containers/datadog_operator/datadog_agent_profiles
+[32]: /ja/containers/datadog_operator/providers

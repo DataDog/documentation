@@ -348,7 +348,7 @@ Log events are retrieved in ascending order based on their `timestamp` values as
 
 ### Limit the number of results retrieved
 
-With the following API call, limit the number of log events retrieved. The `limit` indicates the maximum number of log events returned in the response. The maximum limit is `1000`.
+With the following API call, limit the number of log events retrieved. The `limit` indicates the maximum number of log events returned in the response. The maximum limit is `5000`.
 
 ```bash
 
@@ -445,9 +445,9 @@ The `from` and `to` parameters can be:
 
 ### Pagination
 
-To retrieve a log list longer than the `1000` [logs limit](#limit-the-number-of-results-retrieved), use the pagination feature. 
+To retrieve a log list longer than the `5000` [logs limit](#limit-the-number-of-results-retrieved), use the pagination feature. 
 
-The `data` parameter is an array of Log objects and at maximum it contains as many logs as defined with the `limit` parameter in your query. This parameter is `50` by default, but can be set up to `1000`.
+The `data` parameter is an array of Log objects and at maximum it contains as many logs as defined with the `limit` parameter in your query. This parameter is `10` by default, but can be set up to `5000`.
 
 To see the next page of your logs, resend the query with the `cursor` parameter that takes the `after` value from the previous call.
 

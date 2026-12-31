@@ -6,8 +6,8 @@ algolia:
 aliases:
 - /fr/service_management/mobile/
 description: Surveillez votre infrastructure en déplacement avec l'application mobile
-  Datadog pour iOS et Android, qui propose des tableaux de bord, des alertes, des
-  incidents et la gestion des astreintes.
+  Datadog pour iOS et Android, qui propose des dashboards, des alertes, des incidents
+  et la gestion des astreintes.
 further_reading:
 - link: /mobile/shortcut_configurations/
   tag: Documentation
@@ -33,7 +33,7 @@ further_reading:
     d'astreinte
 title: Application mobile Datadog
 ---
-L'application mobile Datadog vous permet de consulter les alertes de Datadog sur votre appareil mobile. Lorsque vous recevez une alerte via On-Call, Slack ou par e-mail, vous pouvez examiner les problèmes en ouvrant les graphiques de monitor et les tableaux de bord sur votre appareil mobile.
+L'application mobile Datadog vous permet de consulter les alertes de Datadog sur votre appareil mobile. Lorsque vous recevez une alerte via On-Call, Slack ou par e-mail, vous pouvez examiner les problèmes en ouvrant les graphiques de monitor et les dashboards sur votre appareil mobile.
 
 ## Installation {#installing}
 
@@ -41,7 +41,12 @@ Téléchargez l'application depuis l'[App Store Apple][1] pour votre appareil iO
 
 ### Connexion {#logging-in}
 
-Vous pouvez vous connecter à l'aide de l'authentification standard, de l'authentification Google ou du protocole [SAML][3], que ce soit sur le site américain ou sur le site européen.
+Les méthodes de connexion disponibles dépendent de votre site Datadog :
+
+| Site Datadog | Méthodes de connexion | Options SAML supplémentaires |
+| --- | --- | --- |
+| Sites commerciaux | Authentification standard, authentification Google ou [SAML][3] | Code QR ou [saisie manuelle](#manual-entry) |
+| US1-FED et US2-FED | Authentification standard ou [SAML][3] | [Saisie manuelle](#manual-entry) |
 
 #### Activation de SAML {#enabling-saml}
 
@@ -54,14 +59,16 @@ La connexion SAML nécessite que vous configuriez et authentifiiez votre fournis
 5. Depuis votre appareil mobile, ouvrez l'e-mail et cliquez sur le lien indiqué via votre navigateur par défaut.
 6. Saisissez les identifiants SAML de votre organisation pour être redirigé vers une session authentifiée de l'application mobile Datadog.
 
-Si vous le souhaitez, vous pouvez également vous authentifier à l'aide d'un code QR ou d'une saisie manuelle, tel que décrit ci-dessous.
+<div class="d-none site-region-container" data-region="us,us3,us5,eu,ap1,ap2,uk1">
 
 ##### Code QR {#qr-code}
 
 1. Dans un navigateur, accédez à votre page [Datadog account Personal Settings Organizations][4] et cliquez sur {{< ui >}}Log in to Mobile App{{< /ui >}} pour l'organisation sur laquelle vous êtes actuellement connecté. Cela fait apparaître un code QR.
 2. Utilisez l'application appareil photo par défaut de votre téléphone pour scanner le code QR, puis appuyez sur le lien suggéré pour ouvrir l'application Datadog. Vous serez automatiquement connecté.
 
-**Remarque** : Si vous cliquez sur le bouton {{< ui >}}Log in to Mobile App{{< /ui >}} d'une organisation sur laquelle vous n'êtes pas actuellement connecté, l'UUID de l'organisation est automatiquement inséré dans l'écran de connexion. Vous devez toujours fournir une authentification en utilisant votre méthode standard.
+**Remarque** : Si vous cliquez sur le bouton {{< ui >}}Log in to Mobile App{{< /ui >}} d'une organisation sur laquelle vous n'êtes pas actuellement connecté, l'UUID de l'organisation est automatiquement inséré dans l'écran de connexion. Vous devez toujours fournir une authentification en utilisant votre méthode standard.
+
+</div>
 
 ##### Saisie manuelle {#manual-entry}
 
@@ -83,7 +90,7 @@ Si vous continuez à rencontrer des erreurs lors de votre connexion avec SAML, i
 
 Pour changer d'organisation, accédez à la page {{< ui >}}Settings{{< /ui >}} sur l'application mobile et cliquez sur {{< ui >}}Organization{{< /ui >}}.
 
-**Remarque** : Vous devrez peut-être vous réauthentifier lorsque vous changez d'organisation.
+**Remarque** : Vous devrez peut-être vous réauthentifier lorsque vous changez d'organisation.
 
 ### Se déconnecter {#log-out}
 Pour vous déconnecter, accédez à la page {{< ui >}}Settings{{< /ui >}} sur l'application mobile et cliquez sur {{< ui >}}Log Out{{< /ui >}}. Confirmez {{< ui >}}Yes{{< /ui >}} que vous êtes sûr.
@@ -104,7 +111,7 @@ Pour vous déconnecter, accédez à la page {{< ui >}}Settings{{< /ui >}} sur l'
 
 La page On-Call offre une vue complète des quarts de travail, des plannings, des pages et des politiques d'escalade. Vous pouvez filtrer les informations par utilisateur, équipe, urgence, statut ou date pour trouver rapidement les détails pertinents. Appuyez sur {{< ui >}}Escalate{{< /ui >}} pour confirmer l'escalade au niveau de la politique suivant. Appuyez sur {{< ui >}}Declare Incident{{< /ui >}} pour saisir un titre et fournir les attributs d'incident pertinents.
 
-Vous pouvez envoyer une page à une personne ou à une équipe, et également remplacer un quart de travail existant en appuyant sur celui que vous souhaitez annuler. Vous pouvez consulter les enquêtes du monitor Bits Investigation pour obtenir les premières constatations et conclusions. Pour plus d'informations, consultez [Datadog On-Call][20].
+Vous pouvez envoyer une page à une personne ou à une équipe, et également remplacer un quart de travail existant en appuyant sur celui que vous souhaitez annuler. Pour plus d'informations, consultez [Datadog On-Call][20].
 
 Pour configurer les notifications On-Call sur votre appareil mobile, consultez le guide [Configurer votre appareil mobile pour Datadog On-Call][21].
 
@@ -156,20 +163,20 @@ Le Centre de notifications répertorie toutes les notifications push reçues afi
 {{< tabs >}}
 {{% tab "iOS" %}}
 
-{{< img src="mobile/dashboard_may_2025_v2.png" style="width:100%; background:none; border:none; box-shadow:none;" alt="Page de tableau de bord iOS affichant la liste des tableaux de bord avec des options de recherche et de filtrage">}}
+{{< img src="mobile/dashboard_may_2025_v2.png" style="width:100%; background:none; border:none; box-shadow:none;" alt="Page de dashboard iOS affichant la liste des dashboards avec des options de recherche et de filtrage">}}
 
 {{% /tab %}}
 {{% tab "Android" %}}
 
-{{< img src="mobile/Android_Dashboards.png" style="width:100%; background:none; border:none; box-shadow:none;" alt="Page de tableau de bord Android affichant la liste des tableaux de bord avec des options de recherche et de filtrage">}}
+{{< img src="mobile/Android_Dashboards.png" style="width:100%; background:none; border:none; box-shadow:none;" alt="Page de dashboard Android affichant la liste des dashboards avec des options de recherche et de filtrage">}}
 
 {{% /tab %}}
 {{< /tabs >}}
 
-Sur la page des tableaux de bord, vous pouvez afficher et rechercher tous les tableaux de bord auxquels vous avez accès dans votre organisation Datadog, et les filtrer en utilisant les mêmes variables de modèle que celles configurées dans l'application Web Datadog. Filtrez rapidement vos tableaux de bord à l'aide des vues enregistrées des variables de modèle. Pour plus d'informations sur les vues enregistrées des variables de modèle, consultez [Saved Views du dashboard][9]. Cliquez sur un tableau de bord individuel pour l'afficher. Cliquez sur la période en bas à droite pour personnaliser la plage du tableau de bord.
+Sur la page des dashboards, vous pouvez afficher et rechercher tous les dashboards auxquels vous avez accès dans votre organisation Datadog, et les filtrer en utilisant les mêmes variables de modèle que celles configurées dans l'application Web Datadog. Filtrez rapidement vos dashboards à l'aide des vues enregistrées des variables de modèle. Pour plus d'informations sur les vues enregistrées des variables de modèle, consultez [Saved Views du dashboard][9]. Cliquez sur un dashboard individuel pour l'afficher. Cliquez sur la période en bas à droite pour personnaliser la plage du dashboard.
 
-**Note** :
-- Pour configurer ou modifier un tableau de bord, vous devez [vous connecter à l'application de navigateur Datadog][10]. Pour plus d'informations, consultez [tableaux de bord][11].
+**Note** :
+- Pour configurer ou modifier un dashboard, vous devez [vous connecter à l'application de navigateur Datadog][10]. Pour plus d'informations, consultez [tableaux de bord][11].
 - Les liens du dashboard configurés en UTC s'ouvrent en UTC sur l'application mobile. Pour plus d'informations, consultez [Configurations du dashbord][24].
 - Tous les types de widgets ne sont pas disponibles, ce qui signifie qu'ils n'affichent pas de données sur l'application mobile. Cela inclut la carte topologique, le widget Liste (toutes les sources de données), le widget Treemap hérité et le widget Résumé SLO.
 
@@ -192,7 +199,7 @@ Sur la page monitors, vous pouvez afficher et rechercher tous les monitors auxqu
 
 Par exemple, pour filtrer sur les monitors de métriques liés à l'équipe SRE qui est alertée, utilisez la requête `"status:Alert type:Metric team:sre"`. Cliquez sur des alertes individuelles pour en voir les détails, qui peuvent être filtrés par type et par heure d'alerte. Vous pouvez également mettre l'alerte en sourdine. Vos dix recherches les plus récentes sont enregistrées afin que vous ayez un accès plus rapide aux requêtes précédentes. De plus, vous pouvez filtrer votre liste de monitors à l'aide de vues enregistrées, qui apparaissent lorsque vous activez la barre de recherche. Vous pouvez également afficher et exécuter des tests Synthetic lorsque vous consultez vos monitors synthétiques.
 
-**Remarque** : Pour configurer ou modifier des monitors, des notifications ou des vues enregistrées, vous devez utiliser l'[application Web Datadog][7]. Tous les monitors configurés dans l'application Web sont visibles dans l'application mobile. Pour plus d'informations, consultez [Création de monitors][8].
+**Remarque** : Pour configurer ou modifier des monitors, des notifications ou des vues enregistrées, vous devez utiliser l'[application Web Datadog][7]. Tous les monitors configurés dans l'application Web sont visibles dans l'application mobile. Pour plus d'informations, consultez [Création de monitors][8].
 
 ## Notebooks {#notebooks}
 
@@ -211,7 +218,7 @@ Par exemple, pour filtrer sur les monitors de métriques liés à l'équipe SRE 
 
 Sur la page Notebooks, vous pouvez afficher et rechercher tous les notebooks auxquels vous avez accès dans votre organisation Datadog, et les filtrer par tags. Les tags de notebook vous permettent de filtrer par favoris, équipe et type. Consultez [notebook tags][19] pour plus d'informations.
 
-**Remarque** : Pour configurer ou modifier un notebook, vous devez [vous connecter à l'application de navigateur Datadog][10]. Pour plus d'informations, consultez [Notebooks][18].
+**Remarque** : Pour configurer ou modifier un notebook, vous devez [vous connecter à l'application de navigateur Datadog][10]. Pour plus d'informations, consultez [Notebooks][18].
 
 ## Traces {#traces}
 
@@ -232,7 +239,7 @@ Sur la page Traces, vous pouvez afficher et rechercher toutes les traces auxquel
 
 Par exemple, pour filtrer sur les traces avec le tag `#env:prod` ou le tag `#test`, utilisez la requête `"env:prod" OR test`. Cliquez sur des services individuels pour développer les spans associés, et sélectionnez des spans pour afficher les informations, les erreurs et les logs associés. Vous pouvez également ouvrir des traces à partir de services et de logs.
 
-**Uniquement disponible sur iOS** : Les Watchdog Insights indiquent les valeurs aberrantes de latence et les valeurs aberrantes d'erreur. Pour plus d'informations, consultez [Watchdog Insights][26].
+**Uniquement disponible sur iOS** : Les Watchdog Insights indiquent les valeurs aberrantes de latence et les valeurs aberrantes d'erreur. Pour plus d'informations, consultez [Watchdog Insights][26].
 
 
 ## Logs {#logs}
@@ -254,9 +261,9 @@ Sur la page Logs, vous pouvez afficher et rechercher tous les logs ou logs Flex 
 
 Vous pouvez également effectuer un regroupement par modèles de logs et sélectionner différents attributs de logs pour le clustering ou le regroupement des résultats. Pour plus d'informations sur les modèles de logs, consultez [Regrouper les logs en modèles][22].
 
-**Remarque** : Pour activer les logs Flex, accédez à la liste des logs et appuyez en haut à droite pour sélectionner enable flex logs.
+**Remarque** : Pour activer les logs Flex, accédez à la liste des logs et appuyez en haut à droite pour sélectionner enable flex logs.
 
-**Uniquement disponible sur iOS** : Watchdog Insights signale les anomalies et les valeurs aberrantes dans les logs. Pour plus d'informations, consultez [Watchdog Insights pour les logs][25].
+**Uniquement disponible sur iOS** : Watchdog Insights signale les anomalies et les valeurs aberrantes dans les logs. Pour plus d'informations, consultez [Watchdog Insights pour les logs][25].
 
 
 ## Services {#services}
@@ -278,6 +285,10 @@ Sur la page Services, vous pouvez afficher, rechercher et filtrer tous les servi
 
 ## Bits AI {#bits-ai}
 
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Bits AI n'est pas pris en charge pour le <a href="/getting_started/site">site Datadog</a> sélectionné ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 {{< tabs >}}
 {{% tab "iOS" %}}
 
@@ -294,6 +305,11 @@ Sur la page Services, vous pouvez afficher, rechercher et filtrer tous les servi
 Sur la page d'accueil de Bits AI, vous pouvez poser des questions sur votre système ou un incident actif par commande vocale ou par texte. Bits Chat dispose d'un contexte sur la documentation publique, la télémétrie et la propriété de Datadog. Pour plus d'informations, consultez [Bits Chat][27].
 
 ### Bits Investigation {#bits-investigation}
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Bits Investigation n'est pas pris en charge pour le <a href="/getting_started/site">site Datadog</a> sélectionné ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 {{< tabs >}}
 {{% tab "iOS" %}}
 
@@ -309,24 +325,36 @@ Sur la page d'accueil de Bits AI, vous pouvez poser des questions sur votre syst
 
 Lorsqu'elle est activée, Bits Investigation lance des investigations directement sur les pages On-Call. Ces enquêtes présentent des conclusions et des résultats initiaux pour aider les intervenants à identifier les causes profondes potentielles et les prochaines étapes. Pour plus d'informations, consultez [Bits Investigation][28].
 
+### Bits Code {#bits-code}
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Bits Code n'est pas pris en charge pour le <a href="/getting_started/site">site Datadog</a> sélectionné ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
+Démarrez et surveillez des sessions [Bits Code][30] depuis votre appareil mobile. Suivez la progression d'une session, voyez quand Bits Code a besoin de votre intervention et agissez sans avoir à retourner à votre ordinateur.
+
+<div class="alert alert-warning">Bits Code est disponible uniquement dans l'application iOS. Il n'est pas encore disponible sur Android.</div>
+
+{{< img src="mobile/ios_bits_code.png" style="width:100%; background:none; border:none; box-shadow:none;" alt="Une session Bits Code dans l'application mobile Datadog pour iOS, affichant un résumé du correctif et le diff du code côte à côte">}}
+
 ## Foire aux questions {#frequently-asked-question}
 ### Comment rester connecté à l'application mobile ? {#how-do-i-remain-logged-into-the-mobile-app}
 Une fois l'authentification à l'application mobile réussie, vous resterez connecté pendant 90 jours.
 
-**Remarque** : Si vous avez activé les notifications, des notifications proactives seront envoyées 10 jours avant l'expiration du jeton.
+**Remarque** : Si vous avez activé les notifications, des notifications proactives seront envoyées 10 jours avant l'expiration du jeton.
 
 ### Vais-je toujours recevoir des notifications si je suis automatiquement déconnecté ? {#will-i-still-receive-notifications-if-i-am-automatically-signed-out}
 Si vous êtes automatiquement déconnecté pendant la période de validité du jeton de 90 jours, vous pourrez toujours recevoir des notifications et serez invité à vous reconnecter.
 
-**Remarque** : Si vous vous déconnectez manuellement de l'application, vous cesserez de recevoir des notifications.
+**Remarque** : Si vous vous déconnectez manuellement de l'application, vous cesserez de recevoir des notifications.
 
-### Pourquoi ne reçois-je pas de notifications ? {#why-am-i-not-receiving-notifications}
+### Pourquoi ne reçois-je pas de notifications ? {#why-am-i-not-receiving-notifications}
 Vérifiez que vous avez activé les notifications pour l'application Datadog dans les paramètres de votre appareil. Si vous souhaitez vous assurer que les notifications contournent le mode Ne pas déranger, vérifiez que Critical Alerts est activé.
 
-### Vais-je recevoir des notifications pour toutes les organisations auxquelles je suis connecté ? {#will-i-receive-notifications-for-all-organizations-that-i-am-signed-into}
+### Vais-je recevoir des notifications pour toutes les organisations auxquelles je suis connecté ? {#will-i-receive-notifications-for-all-organizations-that-i-am-signed-into}
 Oui, quelle que soit l'organisation vers laquelle vous basculez, vous recevez des notifications pour toutes les organisations auxquelles vous êtes connecté. Cela inclut les notifications push critiques.
 
-### Que se passe-t-il si un utilisateur est désactivé ? {#what-happens-if-a-user-is-disabled}
+### Que se passe-t-il si un utilisateur est désactivé ? {#what-happens-if-a-user-is-disabled}
 Le jeton de l'application mobile sera invalide et forcera l'utilisateur à se déconnecter.
 
 ## Dépannage {#troubleshooting}
@@ -367,3 +395,4 @@ Pour obtenir de l'aide concernant le dépannage, [contactez le support Datadog][
 [27]: /fr/bits_ai/bits_chat/
 [28]: /fr/bits_ai/bits_investigation/
 [29]: /fr/account_management/multi_organization/#custom-sub-domains
+[30]: /fr/bits_ai/bits_code/

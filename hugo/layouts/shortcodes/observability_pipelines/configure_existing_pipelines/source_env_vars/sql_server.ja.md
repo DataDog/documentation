@@ -1,0 +1,9 @@
+- ADO.NET 接続文字列
+    - ホスト、ポート、データベース名、資格情報など、データベースへの接続に必要なパラメータを含む ADO.NET 接続文字列です。
+    - デフォルトの環境変数は `DD_OP_SOURCE_DATABASE_CONNECTION_STRING` です。
+- クライアント証明書認証方式の Azure クライアント証明書パスワード
+    - 証明書がパスワードで保護されている場合の PKCS12 証明書ファイルのパスワードです。
+    - デフォルトの環境変数は `DD_OP_SOURCE_DATABASE_CERTIFICATE_PASSWORD` です。
+- クライアントシークレット認証方式の Azure クライアントシークレット
+    - Microsoft Entra アプリケーションのクライアントシークレットです。
+    - デフォルトの環境変数は `DD_OP_SOURCE_DATABASE_CLIENT_SECRET` です。

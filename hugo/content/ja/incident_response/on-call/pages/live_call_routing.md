@@ -9,9 +9,15 @@ further_reading:
   text: Datadog On-Call
 title: ライブコールルーティング
 ---
+{{< site-region region="gov" >}}
+<div class="alert alert-danger">選択した <a href="/getting_started/site">Datadog サイト</a> では、Live call routing はサポートされていません ({{< region-param key="dd_site_name" >}}) では利用できません。</div>
+{{< /site-region >}}
+
+{{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
 <div class="alert alert-info">
 ライブコールルーティングは Datadog によってプロビジョニングされます。組織でこれを有効にするには、<a href="mailto:support@datadoghq.com">Datadog Support</a> までお問い合わせください。ユースケースと希望する国コードを含めてください (例:<code>+33</code> フランスの場合)。
 </div>
+{{< /site-region >}}
 
 ## 概要 {#overview}
 

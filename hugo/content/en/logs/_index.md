@@ -111,6 +111,10 @@ Start exploring your ingested logs in the [Log Explorer][1].
 - [Patterns][11]: Spot log patterns by clustering your indexed logs together.
 - [Saved Views][12]: Use saved views to automatically configure your Log Explorer.
 
+## Keep logs in your own cloud
+
+To run log ingestion, indexing, and search in your own cloud infrastructure, use [BYOC for Logs][13]. You search BYOC logs in the Log Explorer.
+
 
 {{< learning-center-callout header="Try Introduction to Log Management in the Learning Center" btn_title="Enroll Now" btn_url="https://learn.datadoghq.com/courses/intro-to-log-management">}}
   Learn without cost on real cloud compute capacity and a Datadog trial account. Enroll today to learn more about log collection, querying, analytics, metrics, monitoring, processing, storage, and access control.
@@ -133,3 +137,4 @@ Start exploring your ingested logs in the [Log Explorer][1].
 [10]: /logs/explorer/analytics/
 [11]: /logs/explorer/patterns/
 [12]: /logs/explorer/saved_views/
+[13]: /byoc-logs/

@@ -64,7 +64,7 @@ Sensitive data can also be unintentionally moved to cloud storage resources when
 
 ## Supported data sources
 
-Sensitive Data Scanner scans telemetry data (logs, APM spans, RUM events, and events), Agent Observability traces, cloud storage, and code repositories.
+Sensitive Data Scanner scans telemetry data (logs, APM spans, RUM events, and events), Agent Observability traces, [cloud storage](#cloud-storage), and code repositories.
 
 The action you can apply to matched sensitive data depends on the data source. The following table shows which obfuscation actions are supported for each telemetry source and for Agent Observability:
 
@@ -135,6 +135,10 @@ For each scanning rule, one of the following actions can be applied to matched s
 To configure scanning for Agent Observability data, navigate to the [Agent Observability Settings page][18] in Sensitive Data Scanner settings. For more information about Agent Observability, see the [Agent Observability documentation][20].
 
 ### Cloud storage
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Cloud Storage scanning is not available in the selected site ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
 
 {{< img src="sensitive_data_scanner/cloud_storage_issues.png" alt="The Findings page's datastore section with three Amazon S3 findings" style="width:100%;" >}}
 

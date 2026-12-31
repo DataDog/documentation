@@ -49,6 +49,8 @@ Sélectionnez un problème pour ouvrir le panneau des problèmes, qui affiche :
 
 Pour lancer Bits Investigation, cliquez sur {{< ui >}}Investigate further with Bits{{< /ui >}}. Cliquez sur {{< ui >}}View full investigation{{< /ui >}} pour ouvrir l'investigation complète dans un nouvel onglet. Pour plus d'informations, consultez [Bits Investigation][2].
 
+Pour examiner l'état de santé d'un appareil à partir d'un agent IA, tel que Claude Code ou Cursor, utilisez les outils [`get_ndm_device`][4] et [`search_ndm_interfaces`][5] du Datadog MCP Server.
+
 ### Appliquer un correctif proposé {#apply-a-proposed-fix}
 
 Agissez directement depuis le panneau des problèmes en appliquant le correctif proposé (comme le rétablissement de la configuration à la dernière version fiable). Consultez un diff de la modification de configuration exacte à appliquer.
@@ -68,3 +70,5 @@ Le panneau des problèmes affiche également d'autres périphériques et dépend
 [1]: https://app.datadoghq.com/devices/health
 [2]: /fr/bits_ai/bits_investigation/
 [3]: https://app.datadoghq.com/devices
+[4]: /fr/mcp_server/tools/#get_ndm_device
+[5]: /fr/mcp_server/tools/#search_ndm_interfaces

@@ -2,36 +2,36 @@
 further_reading:
 - link: /integrations/mongo/
   tag: ドキュメント
-  text: Basic MongoDB Integration
-title: セルフホストの MongoDB の Database Monitoring の設定
+  text: 基本的な MongoDB インテグレーション
+title: セルフホスト型 MongoDB の Database Monitoring の設定
 ---
-Database Monitoring は、重要なメトリクス、低速な操作、操作サンプル、実行計画、レプリケーション状態の変更へのアクセスを提供することで、MongoDB データベースに関する包括的なインサイトを提供します。MongoDB の Database Monitoring を活用するには、Datadog Agent がインストールされ、MongoDB インスタンスに接続するように構成されていることを確認してください。このガイドでは、セルフホストの MongoDB の Database Monitoring を設定するステップを説明します。
+Database Monitoring は、重要なメトリクス、低速な操作、操作サンプル、実行計画、レプリケーション状態の変化にアクセスできるようにすることで、MongoDB データベースに関する包括的な情報を提供します。MongoDB 向けの Database Monitoring を利用するには、Datadog Agent がインストールされ、MongoDB インスタンスに接続するよう設定されていることを確認してください。このガイドでは、セルフホスト型 MongoDB の Database Monitoring を設定する手順を説明します。
 
-## はじめに {#before-you-begin}
+## 始める前に {#before-you-begin}
 
 サポートされている MongoDB のメジャーバージョン
-: 4.4、5.0、6.0、7.0、8.0
+: 4.4、5.0、6.0、7.0、8.0、9.0
 
-サポートされている MongoDB のエディション
-: Community、Enterprise
+サポートされている MongoDB エディション
+: Community, Enterprise
 
 {{% dbm-mongodb-before-you-begin %}}
 
 ## セットアップ {#setup}
 
-データベースで Database Monitoring を有効にするには、以下を行います。
+データベースで Database Monitoring を有効にするには: 
 
-1. [Agent に MongoDB インスタンスへのアクセスを付与します](#grant-the-agent-access-to-your-mongodb-instances)
-2. [Agent をインストールし構成します](#install-and-configure-the-agent)
+1. [Agent に MongoDB インスタンスへのアクセス権を付与する](#grant-the-agent-access-to-your-mongodb-instances)
+2. [Agent をインストールして設定する](#install-and-configure-the-agent)
 
-### Agent に MongoDB インスタンスへのアクセスを付与 {#grant-the-agent-access-to-your-mongodb-instances}
+### Agent に MongoDB インスタンスへのアクセス権を付与する {#grant-the-agent-access-to-your-mongodb-instances}
 
-Datadog Agent が統計情報とクエリを収集するには、MongoDB インスタンスへの読み取り専用アクセスが必要です。
+Datadog Agent が統計情報とクエリを収集するには、MongoDB インスタンスへの読み取り専用アクセス権が必要です。
 
 {{< tabs >}}
 {{% tab "スタンドアロン" %}}
 
-Mongo シェルで MongoDB インスタンスに認証し、`admin` データベースに Datadog Agent 用の読み取り専用ユーザーを作成して、必要な権限を付与します。
+Mongo shell で MongoDB インスタンスに認証し、`admin` データベースに Datadog Agent 用の読み取り専用ユーザーを作成して、必要な権限を付与します: 
 
 {{< code-block lang="shell" >}}
 # Authenticate as the admin user.
@@ -50,7 +50,7 @@ db.createUser({
 })
 {{< /code-block >}}
 
-監視するデータベース内の `datadog` ユーザーに追加の権限を付与します。
+監視対象のデータベースで `datadog` ユーザーに追加の権限を付与します: 
 
 {{< code-block lang="shell" >}}
 db.grantRolesToUser("datadog", [
@@ -59,7 +59,7 @@ db.grantRolesToUser("datadog", [
 ])
 {{< /code-block >}}
 
-または、`admin` データベースの `datadog` ユーザーに `readAnyDatabase` ロールを付与して、すべてのデータベースを監視することもできます。
+または、すべてのデータベースを監視するために、`admin` データベースの `datadog` ユーザーに `readAnyDatabase` ロールを付与できます: 
 
 {{< code-block lang="shell" >}}
 db.grantRolesToUser("datadog", [
@@ -70,7 +70,7 @@ db.grantRolesToUser("datadog", [
 {{% /tab %}}
 {{% tab "レプリカセット" %}}
 
-Mongo シェルでレプリカセットのプライマリノードに認証し、`admin` データベースに Datadog Agent 用の読み取り専用ユーザーを作成して、必要な権限を付与します。
+Mongo shell でレプリカセットのプライマリノードに認証し、`admin` データベースに Datadog Agent 用の読み取り専用ユーザーを作成して、必要な権限を付与します: 
 
 {{< code-block lang="shell" >}}
 # Authenticate as the admin user.
@@ -89,7 +89,7 @@ db.createUser({
 })
 {{< /code-block >}}
 
-監視するデータベース内の `datadog` ユーザーに追加の権限を付与します。
+監視対象のデータベースで `datadog` ユーザーに追加の権限を付与します: 
 
 {{< code-block lang="shell" >}}
 db.grantRolesToUser("datadog", [
@@ -98,7 +98,7 @@ db.grantRolesToUser("datadog", [
 ])
 {{< /code-block >}}
 
-または、`admin` データベースの `datadog` ユーザーに `readAnyDatabase` ロールを付与して、すべてのデータベースを監視することもできます。
+または、すべてのデータベースを監視するために、`admin` データベースの `datadog` ユーザーに `readAnyDatabase` ロールを付与できます: 
 
 {{< code-block lang="shell" >}}
 db.grantRolesToUser("datadog", [
@@ -107,9 +107,9 @@ db.grantRolesToUser("datadog", [
 {{< /code-block >}}
 
 {{% /tab %}}
-{{% tab "シャーディングされたクラスター" %}}
+{{% tab "シャードクラスター" %}}
 
-1. クラスター内の各シャードについて、シャードのプライマリノードに接続し、`admin` データベースに Datadog Agent 用の読み取り専用ユーザーを作成して、必要な権限を付与します。
+1. クラスター内の各シャードについて、そのプライマリノードに接続し、`admin` データベースに Datadog Agent 用の読み取り専用ユーザーを作成して、必要な権限を付与します: 
 
 {{< code-block lang="shell" >}}
 # Authenticate as the admin user.
@@ -128,7 +128,7 @@ db.createUser({
 })
 {{< /code-block >}}
 
-監視するデータベース内の `datadog` ユーザーに追加の権限を付与します。
+監視対象のデータベースで `datadog` ユーザーに追加の権限を付与します: 
 
 {{< code-block lang="shell" >}}
 db.grantRolesToUser("datadog", [
@@ -137,7 +137,7 @@ db.grantRolesToUser("datadog", [
 ])
 {{< /code-block >}}
 
-または、`admin` データベースの `datadog` ユーザーに `readAnyDatabase` ロールを付与して、すべてのデータベースを監視することもできます。
+または、すべてのデータベースを監視するために、`admin` データベースの `datadog` ユーザーに `readAnyDatabase` ロールを付与できます: 
 
 {{< code-block lang="shell" >}}
 db.grantRolesToUser("datadog", [
@@ -145,19 +145,19 @@ db.grantRolesToUser("datadog", [
 ])
 {{< /code-block >}}
 
-2. 同じステップに従い、`mongos` プロキシから同じユーザーを作成します。このアクションにより、構成サーバーにローカルユーザーが作成され、直接接続が可能になります。
+2. 同じ手順に従い、`mongos` プロキシから同じユーザーを作成します。この操作により、構成サーバーにローカルユーザーが作成され、直接接続が可能になります。
 
 {{% /tab %}}
 {{< /tabs >}}
 
-### パスワードを安全に保管する {#securely-store-your-password}
+### パスワードの安全な保管 {#securely-store-your-password}
 {{% dbm-secret %}}
 
-### Agent をインストールして構成 {#install-and-configure-the-agent}
+### Agent のインストールと設定 {#install-and-configure-the-agent}
 
-Datadog では、Agent を MongoDB ホストに直接インストールすることをお勧めします。そうすることで、MongoDB 固有のテレメトリに加え、さまざまなシステムテレメトリ (CPU、メモリ、ディスク、ネットワーク) を収集することができるからです。
+Datadog では、Agent を MongoDB ホストに直接インストールすることを推奨しています。MongoDB 固有のテレメトリに加えて、CPU、メモリ、ディスク、ネットワークなどのシステムテレメトリも収集できるためです。
 
-#### 構成ファイルの作成 {#create-the-configuration-file}
+#### 設定ファイルの作成 {#create-the-configuration-file}
 
 {{< tabs >}}
 {{% tab "スタンドアロン" %}}
@@ -166,7 +166,7 @@ Datadog では、Agent を MongoDB ホストに直接インストールするこ
 {{% tab "レプリカセット" %}}
 {{% dbm-mongodb-agent-config-replica-set %}}
 {{% /tab %}}
-{{% tab "シャーディングされたクラスター" %}}
+{{% tab "シャードクラスター" %}}
 {{% dbm-mongodb-agent-config-sharded-cluster %}}
 {{% /tab %}}
 {{< /tabs >}}
@@ -187,73 +187,83 @@ Datadog では、Agent を MongoDB ホストに直接インストールするこ
 
 ## クエリメトリクス {#query-metrics}
 
-セルフホスト型の MongoDB のクエリメトリクスには MongoDB 8.0 以降が必要であり、`$queryStats` 集計パイプラインに依存しています。クエリ統計の収集は、MongoDB サーバー上でデフォルトで無効になっています。各 `mongod` または `mongos` プロセスで有効にします。必要なサーバーパラメーターは、MongoDB のバージョンによって異なります。
+セルフホスト型 MongoDB のクエリメトリクスには MongoDB 8.0 以降が必要で、`$queryStats` 集計パイプラインを使用します。読み取りクエリ統計の収集は、MongoDB サーバーではデフォルトで無効になっています。各 `mongod` または `mongos` プロセスで有効にします。必要なサーバーパラメーターは、MongoDB のバージョンによって異なります。
 
 ### MongoDB 8.0.20 以降 {#mongodb-8020-or-later}
 
-`internalQueryStatsSampleRate` を `1.0` に設定します (100% サンプリング)。
+`internalQueryStatsSampleRate` を `1.0` (100% サンプリング) に設定します。
 
-MongoDB 構成ファイルにパラメーターを追加します。
+MongoDB の構成ファイルにパラメーターを追加します: 
 
 {{< code-block lang="yaml" >}}
 setParameter:
   internalQueryStatsSampleRate: 1.0
 {{< /code-block >}}
 
-または、コマンドラインで渡します。
+または、コマンドラインで指定します: 
 
 {{< code-block lang="shell" >}}
 mongod --setParameter internalQueryStatsSampleRate=1.0
 {{< /code-block >}}
 
-次回の再起動まで実行時に有効にするには、以下を実行します。
+次回の再起動まで実行時に有効にするには、以下を実行します: 
 
 {{< code-block lang="javascript" >}}
 db.adminCommand({setParameter: 1, internalQueryStatsSampleRate: 1.0})
 {{< /code-block >}}
 
-### MongoDB 8.0.0 から 8.0.19 {#mongodb-800-through-8019}
+### MongoDB 8.0.0 から 8.0.19 まで {#mongodb-800-through-8019}
 
-`internalQueryStatsRateLimit` を `-1` に設定します (レート制限なし)。
+`internalQueryStatsRateLimit` を `-1` (レート制限なし) に設定します。
 
-MongoDB 構成ファイルにパラメーターを追加します。
+MongoDB の構成ファイルにパラメーターを追加します: 
 
 {{< code-block lang="yaml" >}}
 setParameter:
   internalQueryStatsRateLimit: -1
 {{< /code-block >}}
 
-または、コマンドラインで渡します。
+または、コマンドラインで指定します: 
 
 {{< code-block lang="shell" >}}
 mongod --setParameter internalQueryStatsRateLimit=-1
 {{< /code-block >}}
 
-次回の再起動まで実行時に有効にするには、以下を実行します。
+次回の再起動まで実行時に有効にするには、以下を実行します: 
 
 {{< code-block lang="javascript" >}}
 db.adminCommand({setParameter: 1, internalQueryStatsRateLimit: -1})
 {{< /code-block >}}
 
-クエリ統計収集を制御するサーバーパラメーターの詳細については、[MongoDB Query Stats ドキュメント][4]を参照してください。
+クエリ統計の収集を制御するサーバーパラメーターの詳細については、[MongoDB クエリ統計のドキュメント][4] を参照してください。
 
-## 収集されたデータ {#data-collected}
+### MongoDB 9.0 での書き込みクエリ統計 {#write-query-statistics-on-mongodb-90}
 
-### 標準的なメトリクス {#standard-metrics}
+MongoDB 9.0 では、デフォルトで書き込み操作の 1% がサンプリングされます。すべての書き込みコマンドの統計を収集するには、各 `mongod` または `mongos` プロセスで `internalQueryStatsWriteCmdSampleRate` を `1.0` に設定します。この設定は、読み取りクエリのサンプリング設定とは独立しています。
 
-MongoDB インテグレーションが収集するメトリクスの包括的なリストについては、[MongoDB インテグレーション ドキュメント][2]を参照してください。
+次回の再起動まで実行時に書き込みクエリ統計を有効にするには、以下を実行します: 
+
+{{< code-block lang="javascript" >}}
+db.adminCommand({setParameter: 1, internalQueryStatsWriteCmdSampleRate: 1.0})
+{{< /code-block >}}
+
+## 収集されるデータ {#data-collected}
+
+### 標準メトリクス {#standard-metrics}
+
+MongoDB インテグレーションで収集されるメトリクスの包括的なリストについては、[MongoDB インテグレーションのドキュメント][2] を参照してください。
 
 ### クエリメトリクス {#query-metrics-1}
 
 <div class="alert alert-info">
-  これには、Datadog Agent v7.78 以降またはセルフホストの場合は MongoDB 8.0 以降が必要です。
+  クエリメトリクスには Datadog Agent 7.78 以降と MongoDB 8.0 以降が必要です。MongoDB 9.0 には Agent 7.85.0 以降が必要です。
 </div>
 
-クエリメトリクスは、MongoDB 操作のパフォーマンスに関するインサイトを提供します。詳細については、[クエリメトリクス][3]を参照してください。
+クエリメトリクスは、MongoDB の操作のパフォーマンスに関する情報を提供します。詳細については、[クエリメトリクス][3] を参照してください。
 
-クエリメトリクスを収集するには、[[Grant the Agent access](#grant-the-agent-access-to-your-mongodb-instances)] セクションで説明されている必要な権限が付与されていることを確認してください。
+クエリメトリクスを収集するには、[Agent にアクセス権を付与する](#grant-the-agent-access-to-your-mongodb-instances)セクションの説明に従って、必要な権限が付与されていることを確認してください。
 
-`conf.d/mongo.d/conf.yaml` 設定ファイルでクエリメトリクスを有効にしてください。以下に例を示します。
+以下の例に従って、`conf.d/mongo.d/conf.yaml` 設定ファイルでクエリメトリクスを有効にします: 
 
 {{< highlight yaml "hl_lines=11-12" >}}
 init_config:
@@ -278,7 +288,7 @@ instances:
 
 {{% dbm-mongodb-agent-data-collected %}}
 
-## 参考資料 {#further-reading}
+## 詳細情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

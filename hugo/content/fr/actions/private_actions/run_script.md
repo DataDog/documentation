@@ -3,13 +3,13 @@ description: Utilisez l'exécuteur d'actions privé pour exécuter des scripts p
   dans votre réseau privé, y compris la configuration requise pour les exécuteurs
   sans propriétaire autorisés par une stratégie d'exécution.
 further_reading:
-- link: actions/private_actions/set_up_agent_based
+- link: /actions/private_actions/set_up_agent_based
   tag: Documentation
-  text: Mettez en place un exécuteur d'actions privé dans le Datadog Agent
-- link: actions/private_actions/execution_policies
+  text: Configurer un private action runner dans le Datadog Agent
+- link: /actions/execution_policies
   tag: Documentation
   text: Politiques d'exécution
-- link: actions/private_actions/reference
+- link: /actions/private_actions/reference
   tag: Documentation
   text: Références
 title: Exécuter un script avec l'exécuteur d'actions privé
@@ -33,7 +33,7 @@ L'exécuteur d'actions privé peut exécuter des **scripts prédéfinis**, qui s
 ## Prérequis {#prerequisites}
 
 **Pour les exécuteurs basés sur l'Agent :**
-- Datadog Agent 7.81.0 ou version ultérieure. Consultez [Configurer un exécuteur d'actions privé dans le Datadog Agent][1].
+- Datadog Agent 7.81.0 ou version ultérieure. Consultez [Configurer un private action runner dans le Datadog Agent][1].
 - Ajoutez `com.datadoghq.script.runPredefinedScript` (Linux) ou `com.datadoghq.script.runPredefinedPowershellScript` (Windows) à la liste d'autorisation des actions de l'exécuteur.
 
 **Pour les exécuteurs autonomes :**
@@ -351,6 +351,6 @@ Il existe deux niveaux de résolution de variable : un au niveau du workflow et 
 
 [1]: /fr/actions/private_actions/set_up_agent_based/
 [2]: /fr/actions/private_actions/set_up_standalone/
-[3]: /fr/actions/private_actions/execution_policies/
+[3]: /fr/actions/execution_policies/
 [4]: /fr/actions/connections/private_action_credentials/
 [5]: /fr/actions/connections/

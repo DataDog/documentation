@@ -20,7 +20,7 @@ L'emplacement du fichier de configuration de l'Agent dépend du système d'explo
 
 | Plateforme | Commande                               | Exemple de configuration                            |
 |:---------|:--------------------------------------|:------------------------------------------|
-| AIX      | `/etc/datadog-agent/datadog.yaml`     | [`datadog.yaml.example`][3]               |
+| AIX      | `/etc/datadog-agent/datadog.yaml`     | [`datadog-agent_aix.yaml.example`][3]     |
 | Linux    | `/etc/datadog-agent/datadog.yaml`     | [`datadog-agent_linux.yaml.example`][4]   |
 | macOS    | `/opt/datadog-agent/etc/datadog.yaml` | [`datadog-agent_darwin.yaml.example`][5]  |
 | Windows  | `%ProgramData%\Datadog\datadog.yaml`  | [`datadog-agent_windows.yaml.example`][6] |
@@ -72,7 +72,7 @@ Pour la collecte de logs, l'Agent n'accepte pas plusieurs fichiers YAML pointant
 Les checks de l'Agent JMX disposent d'un fichier `metrics.yaml` supplémentaire dans leur dossier de configuration. Il s'agit d'une liste de tous les beans que le Datadog Agent collecte par défaut. Ainsi, vous n'avez pas besoin de lister manuellement tous les beans lorsque vous configurez un check via [des étiquettes Docker ou des annotations k8s][2].
 
 [2]: /fr/agent/kubernetes/integrations/#configuration
-[3]: https://github.com/DataDog/datadog-unix-agent/blob/master/docs/datadog.yaml.example
+[3]: https://github.com/DataDog/datadog-agent/blob/main/pkg/config/example/datadog-agent_aix.yaml.example
 [4]: https://github.com/DataDog/datadog-agent/blob/main/pkg/config/example/datadog-agent_linux.yaml.example
 [5]: https://github.com/DataDog/datadog-agent/blob/main/pkg/config/example/datadog-agent_darwin.yaml.example
 [6]: https://github.com/DataDog/datadog-agent/blob/main/pkg/config/example/datadog-agent_windows.yaml.example

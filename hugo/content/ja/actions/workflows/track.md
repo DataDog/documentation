@@ -21,14 +21,14 @@ further_reading:
 title: ワークフローを追跡する
 ---
 {{< site-region region="gov2" >}}
-<div class="alert alert-info">選択した Datadog サイト ({{< region-param key=dd_site_name >}}) で、Workflow Automation はプレビュー版です。</div>
+<div class="alert alert-info">選択した Datadog サイト ({{< region-param key=dd_site_name >}}) では利用できません。</div>
 {{< /site-region >}}
 
 このページでは、さまざまな種類のワークフローアクティビティとワークフローコストを追跡する方法について説明します。
 
 ## すぐに使えるダッシュボード{#out-of-the-box-dashboard}
 
-Workflows Overview ダッシュボードにより、Datadog のワークフローと実行の概要を把握できます。ダッシュボードを見つけるには、[Dashboard list][2] に移動して [{{< ui >}}Workflows Overview{{< /ui >}}] を検索します。
+Workflows Overview ダッシュボードでは、Datadog のワークフローと実行の概要を把握できます。ダッシュボードを見つけるには、[Dashboard list][2] に移動して [{{< ui >}}Workflows Overview{{< /ui >}}] を検索します。
 
 {{< img src="actions/workflows/workflows-dashboard.png" alt="Workflows Overview ダッシュボード" style="width:80%;" >}}
 
@@ -63,7 +63,7 @@ Datadog モニターを使用して、さまざまなワークフローメトリ
 | `datadog.workflows.steps.executions.started`   | 開始されたワークフローインスタンスステップの数。  |
 | `datadog.workflows.steps.executions.completed` | 完了したワークフローインスタンスステップの数。|
 
-一日のワークフロー実行数が特定のしきい値を超えているかどうかを追跡するモニターを作成するには、次の手順を実行します。
+1 日あたりのワークフロー実行数が特定のしきい値を超えているかどうかを追跡するモニターを作成するには、次の手順を実行します。
 
 1. [[New Monitor][4]] に移動し、[{{< ui >}}Metric{{< /ui >}}] モニタータイプを選択します。
 1. [{{< ui >}}Define the metric{{< /ui >}}] の [{{< ui >}}a{{< /ui >}}] に、`datadog.workflows.executions.started` と入力します。
@@ -80,7 +80,7 @@ Datadog モニターを使用して、さまざまなワークフローメトリ
 Workflow has executed {{warn_threshold}} times in the last day; manual action might be needed to avoid alerting.
 {{/is_warning}}
 {{#is_alert}}
-Workflow has executed {{threshold}} times in the last day, which is our budget threshold for workflows. We should unpublish the workflow to avoid any more automatic executions for the day.
+Workflow has executed {{threshold}} times in the last day, which is our budget threshold for workflows. We should unpublish the workflow to avoid any more automatic runs for the day.
 {{/is_alert}}
 {{< /code-block >}}
 1. [{{< ui >}}Create{{< /ui >}}] をクリックします。
@@ -104,8 +104,8 @@ Workflow has executed {{threshold}} times in the last day, which is our budget t
 ワークフロー実行の課金状況を追跡するには、次の手順を実行します。
 
 1. [Usage Attribution][6] ページにアクセスします。
-1. 左側の [{{< ui >}}Products{{< /ui >}}] で {{< ui >}}Workflow Executions{{< /ui >}} を検索します。
-1. {{< ui >}}Workflow Executions{{< /ui >}} にカーソルを合わせ、[{{< ui >}}Only{{< /ui >}}] をクリックして、ワークフローのみの使用属性を表示します。
+1. 左側の {{< ui >}}Products{{< /ui >}} で {{< ui >}}Workflow Runs{{< /ui >}} を検索します。
+1. {{< ui >}}Workflow Runs{{< /ui >}} にカーソルを合わせ、{{< ui >}}Only{{< /ui >}} をクリックして、ワークフローのみを対象とした Usage Attribution を表示します。
 
 
 ## 参考資料{#further-reading}

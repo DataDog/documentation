@@ -7,12 +7,15 @@ further_reading:
 - link: /getting_started/synthetics/browser_test
   tag: 설명서
   text: 브라우저 테스트 시작하기
+- link: /real_user_monitoring/application_monitoring/browser/optimizing_performance/#lighthouse-audits
+  tag: 설명서
+  text: Lighthouse 감사 실행 및 RUM으로 점수 전송
 - link: /synthetics/guide/synthetic-test-monitors
   tag: 설명서
   text: Synthetic 테스트 모니터링에 대해 알아보기
 - link: /synthetics/guide/version_history/
   tag: 가이드
-  text: Synthetic Monitoring의 버전 기록
+  text: Synthetic Monitoring 버전 기록
 - link: https://learn.datadoghq.com/courses/getting-started-with-synthetic-browser-testing
   tag: 학습 센터
   text: 'Datadog 학습 센터: Synthetic 브라우저 테스트 시작하기'
@@ -21,10 +24,13 @@ further_reading:
   text: 엔드투엔드 테스트 생성 모범 사례
 - link: https://www.datadoghq.com/blog/simplifying-troubleshooting-with-synthetic-monitoring
   tag: 블로그
-  text: Datadog Synthetic Monitoring으로 사용자 여정 전반의 문제 해결 간소화
+  text: Datadog Synthetic Monitoring을 통한 사용자 여정 전반의 문제 해결 간소화하기
 - link: https://www.datadoghq.com/blog/ambassador-browser-tests/
   tag: 블로그
   text: Datadog을 통해 고객의 브라우저 테스트 확장을 지원한 사례
+- link: https://www.datadoghq.com/blog/lighthouse-audits-rum-synthetic-monitoring/
+  tag: 블로그
+  text: Datadog에서 실제 사용자 데이터와 함께 Lighthouse 점수 추적
 - link: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/synthetics_test
   tag: 외부 사이트
   text: Terraform을 사용하여 Synthetic 브라우저 테스트 생성 및 관리
@@ -38,21 +44,21 @@ title: 브라우저 테스트
 
 ## 테스트 구성 {#test-configuration}
 
-다음 옵션 중 하나를 사용하여 테스트를 생성할 수 있습니다.
+다음 옵션 중 하나를 사용하여 테스트를 생성할 수 있습니다
 
 ### 템플릿으로 테스트 생성 {#create-a-test-from-a-template}
 
-  1. 사전에 채워진 템플릿 중 하나에 마우스를 올리고 {{< ui >}}View Template{{< /ui >}}을 클릭합니다. 이렇게 하면 {{< ui >}}Test Details{{< /ui >}}, {{< ui >}}Alert Conditions{{< /ui >}}, {{< ui >}}Steps{{< /ui >}}, {{< ui >}}Variables{{< /ui >}}(옵션) 등 사전에 채워진 구성 정보가 표시되는 사이드 패널이 열립니다.
-  2. {{< ui >}}+Create Test{{< /ui >}}를 클릭하여 구성 페이지를 열면 사전에 채워진 구성 옵션을 검토하고 편집할 수 있습니다. 표시되는 필드는 테스트 처음 생성 시 제공되는 필드와 동일합니다.
+  1. 미리 입력된 템플릿 중 하나 위로 마우스를 가져가고 {{< ui >}}View Template{{< /ui >}}를 클릭합니다. 이렇게 하면 {{< ui >}}Test Details{{< /ui >}}, {{< ui >}}Alert Conditions{{< /ui >}}, {{< ui >}}Steps{{< /ui >}}, {{< ui >}}Variables{{< /ui >}}(옵션) 등 사전에 채워진 구성 정보가 표시되는 사이드 패널이 열립니다.
+  2. {{< ui >}}\+ Create Test{{< /ui >}}를 클릭하여 구성 페이지를 열면 사전에 채워진 구성 옵션을 검토하고 편집할 수 있습니다. 표시되는 필드는 테스트 처음 생성 시 제공되는 필드와 동일합니다.
   3. 오른쪽 상단의 {{< ui >}}Save & Quit{{< /ui >}}을 클릭하여 브라우저 테스트를 제출합니다.<br /><br>
        {{< img src="/synthetics/browser_tests/synthetics_templates_browser.mp4" alt="템플릿이 표시된 Synthetics 브라우저 테스트 랜딩 페이지의 동영상" video="true" >}}
 
-### 처음부터 테스트 빌드 {#build-a-test-from-scratch}
+### 처음부터 테스트 생성 {#build-a-test-from-scratch}
 
-  1. 새 브라우저 테스트를 처음부터 시작하려면 {{< ui >}}+{{< /ui >}} 템플릿을 클릭합니다.
+  1. 새 브라우저 테스트를 처음부터 시작하려면 {{< ui >}}\+{{< /ui >}} 템플릿을 클릭합니다.
   1. {{< ui >}}Starting URL{{< /ui >}} 입력: 브라우저 테스트가 시나리오를 시작하는 URL입니다.
   1. {{< ui >}}name{{< /ui >}} 추가: 브라우저 테스트의 이름입니다.
-  1. {{< ui >}}environment and additional tags{{< /ui >}} 선택: 브라우저 테스트에 연결된 `env` 및 관련 태그를 설정합니다. `<KEY>:<VALUE>` 형식을 사용해 지정된 `<KEY>`의 `<VALUE>`를 필터링합니다.
+  1. {{< ui >}}environment and additional tags{{< /ui >}} 선택: 브라우저 테스트에 연결된 `env` 및 관련 태그를 설정합니다. `<KEY>:<VALUE>` 형식을 사용하여 지정된 `<KEY>`의 `<VALUE>`를 필터링합니다.
 
   <div class="alert alert-info">자세한 옵션은 <a href=#advanced-options>고급 옵션</a>을 참조하세요.</div>
 
@@ -73,7 +79,7 @@ title: 브라우저 테스트
 
 {{% managed-locations %}}
 
-### 코드 조각 {#snippets}
+### 스니펫 {#snippets}
 
 Synthetic Monitoring 브라우저 테스트를 설정할 때 수동으로 옵션을 선택하지 말고 코드 조각을 사용해 장치와 리전 정보를 자동으로 입력하세요. 다음 코드 조각을 사용할 수 있습니다.
 
@@ -95,17 +101,25 @@ Synthetic Monitoring 브라우저 테스트를 설정할 때 수동으로 옵션
 
    * {{< ui >}}Disable CORS{{< /ui >}}: 교차 출처 리소스 공유(CORS) 정책이 테스트를 차단하지 않도록 하려면 선택합니다.
    * {{< ui >}}Disable CSP{{< /ui >}}: 콘텐츠 보안 정책(CSP)이 테스트를 차단하지 않도록 하려면 선택합니다.
-   * {{< ui >}}Capture HTTP payloads{{< /ui >}}: 각 테스트 단계에서 Fetch 및 XHR 리소스에 대한 요청 및 응답 헤더와 본문을 수집하려면 선택합니다. 이 옵션을 활성화한 후 테스트 결과의 [{{< ui >}}Resources{{< /ui >}} 탭][3]에서 Fetch 또는 XHR 리소스 행을 클릭하여 요청 및 응답 헤더와 본문을 조회합니다.
-   * {{< ui >}}Request Headers{{< /ui >}}: {{< ui >}}Name{{< /ui >}} 및 {{< ui >}}Value{{< /ui >}} 필드에 헤더를 정의하여 기본 브라우저 테스트 헤더에 추가하거나 기본값을 재정의합니다. 예를 들어, 헤더에서 User Agent를 [Datadog 스크립트 식별][1]로 설정할 수 있습니다.
+   * {{< ui >}}Capture HTTP payloads{{< /ui >}}: 각 테스트 단계에서 Fetch 및 XHR 리소스에 대한 요청 및 응답 헤더와 본문을 수집하려면 선택합니다. 이를 보려면 테스트 결과의 [{{< ui >}}Resources{{< /ui >}} 탭][3]을 열고 Fetch 또는 XHR 리소스 행을 클릭합니다. 캡처된 페이로드는 {{< ui >}}Actions{{< /ui >}} > {{< ui >}}Export as HAR{{< /ui >}}을 사용하여 테스트 실행을 내보낼 때도 포함됩니다.
+
+     <div class="alert alert-warning">HTTP 페이로드를 캡처할 때 시크릿으로 표시된 변수만 가려집니다. PII를 포함한 기타 민감한 데이터는 평문으로 캡처될 수 있으며 테스트 또는 내보낸 HAR 파일에 액세스할 수 있는 모든 사용자에게 표시될 수 있습니다.</div>
+
+     Captured HTTP payloads are retained for the same period as Synthetic Monitoring test results. For more information, see [Data Retention Periods][4].
+
+   * {{< ui >}}Request Headers{{< /ui >}}: {{< ui >}}Name{{< /ui >}} 및 {{< ui >}}Value{{< /ui >}} 필드에 헤더를 정의하여 기본 브라우저 테스트 헤더에 추가하거나 기본값을 재정의합니다. 예를 들어, [Datadog 스크립트를 식별][1]하도록 `user-agent` 헤더를 설정할 수 있습니다.
+
+     **참고**: 브라우저는 `Host` 및 `Referer`과 같은 일부 헤더를 제어합니다. 테스트가 실행될 때 Synthetic Monitoring은 사용자가 이러한 헤더에 대해 설정한 값을 무시하며 테스트 결과에 `Headers with wrong format were ignored.` 경고가 표시됩니다.
    * {{< ui >}}Cookies{{< /ui >}}: 기본 브라우저 쿠키에 추가할 쿠키를 정의합니다. [`Set-Cookie`][2] 구문을 사용하여 한 줄에 하나의 쿠키를 입력합니다.
    * {{< ui >}}HTTP Authentication{{< /ui >}}: 사용자 이름과 비밀번호로 HTTP Basic, Digest 또는 NTLM을 통해 인증합니다. 해당 자격 증명 정보는 브라우저 테스트의 모든 단계에서 사용됩니다. **참고**: 브라우저 시스템 프롬프트를 통해 사용자 자격 증명을 요청하는 웹사이트의 경우, HTTP Basic을 사용해 인증할 수 있습니다.
 
    요청 옵션은 테스트 실행마다 설정되며, 기록 시간이 아닌 실행 시간에 브라우저 테스트의 모든 단계에 적용됩니다. 다음 단계를 기록할 목적으로 이러한 옵션을 활성화 상태로 유지해야 하는 경우, 기록 중인 페이지에서 수동으로 옵션을 적용하고 테스트에서 다음 단계를 생성하세요.
 
 
-[1]: /ko/synthetics/guide/identify_synthetics_bots/?tab=apitests
+[1]: /ko/synthetics/guide/identify_synthetics_bots/?tab=browsertests#user-agent
 [2]: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie
 [3]: /ko/synthetics/browser_tests/test_results#resources
+[4]: /ko/data_security/data_retention_periods/
    {{% /tab %}}
 
    {{% tab "인증서" %}}
@@ -171,11 +185,11 @@ Synthetic Monitoring 브라우저 테스트를 설정할 때 수동으로 옵션
 
 사용 가능한 변수의 목록을 표시하는 방법은 다음과 같습니다.
 
-- 브라우저 테스트의 세부 정보에서 원하는 필드에 '{{'를 입력합니다.
+- 브라우저 테스트의 세부 정보에서 원하는 필드에 `{{`를 입력합니다.
 
   {{< img src="synthetics/browser_tests/use_global_variables_1.mp4" alt="전역 변수에서 로컬 변수 정의" video="true" width="90%" >}}
 
-- 브라우저 테스트의 레코더에서 테스트의 변수를 가져온 다음 원하는 필드에 '{{'를 입력하거나 애플리케이션에 변수를 주입하여 사용합니다.
+- 브라우저 테스트의 레코더에서 테스트의 변수를 가져온 다음 원하는 필드에 `{{`를 입력하거나 애플리케이션에 변수를 주입하여 사용합니다.
 
   {{< img src="synthetics/browser_tests/use_global_variables_2.mp4" alt="브라우저 기록 시 필드에 로컬 변수 주입" video="true" width="90%" >}}
 
@@ -212,20 +226,20 @@ Synthetic Monitoring 알림이 테스트 결과를 평가하고 경보를 트리
 
 ### 테스트 모니터링 구성 {#configure-the-test-monitor}
 
-경보 조건 세트에 따라 알림이 전송됩니다. 이 섹션을 사용하여 팀에 메시지를 전송하는 방법과 내용을 정의할 수 있습니다.
+설정된 경보 조건에 따라 알림이 전송됩니다. 이 섹션을 사용하여 팀에 메시지를 전송하는 방법과 내용을 정의하세요.
 
 1. 브라우저 테스트용 {{< ui >}}message{{< /ui >}}를 입력하거나 사전에 채워진 모니터링 메시지를 사용합니다. 이 필드는 표준 [마크다운 형식][7]을 허용하며 다음 [조건 변수][8]를 지원합니다.
 
     | 조건 변수       | 설명                                                         |
     |----------------------------|---------------------------------------------------------------------|
-    | `{{#is_alert}}`            | 모니터링을 통해 경보가 발생하면 표시됩니다.                                       |
-    | `{{^is_alert}}`            | 모니터링을 통해 경보가 발생하지 않으면 표시됩니다.                                     |
-    | `{{#is_recovery}}`         | 모니터링이 'alert'로부터 복구되면 표시됩니다.                          |
-    | `{{^is_recovery}}`         | 모니터링이 'alert'로부터 복구되지 않으면 표시됩니다.                        |
-    | `{{#is_renotify}}`         | 모니터링이 다시 알림을 전송하면 표시됩니다.                                   |
-    | `{{^is_renotify}}`         | 모니터링이 다시 알림을 전송하지 않으면 표시됩니다.                                 |
-    | `{{#is_priority}}`         | 모니터링이 우선순위(P1~P5)와 일치하면 표시됩니다.                  |
-    | `{{^is_priority}}`         | 모니터링이 우선순위(P1~P5)와 일치하지 않으면 표시됩니다.                |
+    | `{{#is_alert}}`            | Show when the monitor alerts.                                       |
+    | `{{^is_alert}}`            | Show unless the monitor alerts.                                     |
+    | `{{#is_recovery}}`         | Show when the monitor recovers from `alert`.                          |
+    | `{{^is_recovery}}`         | Show unless the monitor recovers from `alert`.                        |
+    | `{{#is_renotify}}`         | Show when the monitor renotifies.                                   |
+    | `{{^is_renotify}}`         | Show unless the monitor renotifies.                                 |
+    | `{{#is_priority}}`         | Show when the monitor matches priority (P1 to P5).                  |
+    | `{{^is_priority}}`         | 모니터링이 우선 순위(P1~P5)와 일치하지 않으면 표시됩니다.                |
 
     Notification messages include the {{< ui >}}message{{< /ui >}} defined in this section and information about the failing locations. Pre-filled monitor messages are included in the message body section:
 
@@ -234,7 +248,7 @@ Synthetic Monitoring 알림이 테스트 결과를 평가하고 경보를 트리
      For example, to create a monitor that iterates over steps extracting variables for browser tests, add the following to the monitor message:
 
    ```text
-   {{! List extracted variables across all successful steps }}
+   {{! 성공한 모든 단계에서 추출된 변수 나열 }}
    # Extracted variables
    {{#each synthetics.attributes.result.steps}}
    {{#if extractedValue}}
@@ -260,9 +274,11 @@ You can switch tabs in a browser test recording to perform an action on your app
 
 1. 필요시 페이지 오른쪽 상단의 {{< ui >}}Open in a pop-up{{< /ui >}}을 선택하여 테스트 기록을 별도의 팝업 창으로 열 수 있습니다. 이 옵션은 애플리케이션이 iframe에서 열리는 것을 지원하지 않거나 기록 중 크기 문제를 피하고 싶을 때 유용합니다. 테스트를 새 브라우저에서 시작하려면 {{< ui >}}Incognito mode{{< /ui >}}에서 팝업 창을 여세요. 이 모드는 이미 로그인된 세션, 기존 브라우저의 쿠키 등이 없는 상태입니다.
 2. 필요시 브라우저 테스트에서 단계 기록을 실행할 때 Datadog이 RUM 데이터를 자동으로 수집하도록 활성화합니다. 자세한 내용은 [RUM 및 Session Replay 탐색][13]을 참조하세요.
+
+   RUM 데이터 수집이 활성화된 경우 {{< ui >}}Run Lighthouse audit{{< /ui >}} 기능을 켜서 저장된 테스트가 실행될 때마다 Lighthouse 점수를 수집할 수도 있습니다. 자세한 내용은 [RUM의 Lighthouse 감사][20]를 참조하세요.
 3. {{< ui >}}Start Recording{{< /ui >}}을 클릭하여 브라우저 테스트 기록을 시작합니다.
 4. 모니터링하려는 사용자 여정을 실행하는 애플리케이션을 클릭하면 액션이 자동으로 기록되어 왼쪽의 브라우저 테스트 시나리오 내의 [단계][14]를 생성하는 데 활용됩니다.
-5. 자동으로 기록되는 테스트 단계 외에도 왼쪽 상단의 [단계][14]기능으로 더욱 다양한 시나리오를 생성할 수 있습니다.
+5. 자동으로 기록되는 테스트 단계 외에도 왼쪽 상단의 [단계][14] 기능으로 더욱 다양한 시나리오를 생성할 수 있습니다.
    {{< img src="synthetics/browser_tests/manual_steps.png" alt="브라우저 테스트 단계" style="width:80%;">}}
 
    Datadog은 브라우저 테스트에서 실행된 여정으로 인해 예상한 상태가 도출되었는지 확인하기 위해 브라우저 테스트를 [어설션][12]으로 종료할 것을 권장합니다.
@@ -270,7 +286,7 @@ You can switch tabs in a browser test recording to perform an action on your app
 
 ## 단계 리플레이 {#replay-your-steps}
 
-브라우저 테스트 중 1개 이상의 단계를 브라우저에서 바로 다시 실행하려면 [Datadog 기록 테스트 확장 프로그램][11]을 다운로드하세요.
+브라우저 테스트 중 1개 이상의 단계를 브라우저에서 바로 다시 실행하려면 [Datadog Record Test 확장 프로그램][11]을 다운로드하세요.
 
 단계 리플레이 기능은 개별 단계를 디버그하고, 브라우저 테스트를 편집할 때 올바른 애플리케이션 상태에 도달하며, 테스트를 저장하기 전에 전체 흐름을 확인하는 데 도움이 됩니다.
 
@@ -298,37 +314,37 @@ You can switch tabs in a browser test recording to perform an action on your app
 
 | 단계 유형                | 단계 리플레이 지원 여부 | 참고 사항 |
 |--------------------------|:------------------------:|-------|
-| 변수 추출         | {{< X >}}                       |       |
-| URL로 이동                | {{< X >}}                       |       |
-| 새로 고침                  | {{< X >}}                       |       |
-| 스크롤                   | {{< X >}}                       |       |
-| 옵션 선택            | {{< X >}}                       |       |
-| 대기                     | {{< X >}}                       |       |
-| API 테스트 실행             | {{< X >}}                       |       |
-| 확인란 상태 어설션    | {{< X >}}                       |       |
-| 현재 URL 어설션       | {{< X >}}                       |       |
-| 요소 특성 어설션 | {{< X >}}                       |       |
-| 요소 콘텐츠 어설션   | {{< X >}}                       |       |
-| 요소 존재 여부 어설션   | {{< X >}}                       |       |
-| 파일 다운로드 어설션     | {{< X >}}                       |       |
-| 페이지 포함 사항 어설션     | {{< X >}}                       |       |
-| 페이지 미포함 사항 어설션        | {{< X >}}                       |       |
-| JavaScript에서 어설션   | {{< X >}}                       |       |
-| JavaScript에서 추출 | {{< X >}}                       |       |
-| 키 입력                | {{< X >}}                       |       |
-| 텍스트 입력                | {{< X >}}                       |       |
-| 클릭                    | {{< X >}}*                      | *Click steps are supported, but may behave differently than in a full Synthetic Monitoring test run. |
-| 마우스 오버                    | {{< X >}}*                      | *Hover steps are supported, but may behave differently than in a full Synthetic Monitoring test run. |
+| Extract variable         | {{< X >}}                       |       |
+| Go to URL                | {{< X >}}                       |       |
+|| Refresh                  | {{< X >}}                       |       |
+| Scroll                   | {{< X >}}                       |       |
+| Select option            | {{< X >}}                       |       |
+| Wait                     | {{< X >}}                       |       |
+| Run API test             | {{< X >}}                       |       |
+| Assert checkbox state    | {{< X >}}                       |       |
+| Assert current URL       | {{< X >}}                       |       |
+| Assert element attribute | {{< X >}}                       |       |
+| Assert element content   | {{< X >}}                       |       |
+| Assert element present   | {{< X >}}                       |       |
+| Assert file download     | {{< X >}}                       |       |
+| Assert page contains     | {{< X >}}                       |       |
+| Assert page lacks        | {{< X >}}                       |       |
+| Assert from JavaScript   | {{< X >}}                       |       |
+| Extract from JavaScript  | {{< X >}}                       |       |
+| Press key                | {{< X >}}                       |       |
+| Type text                | {{< X >}}                       |       |
+| Click                    | {{< X >}}*                      | *Click steps are supported, but may behave differently than in a full Synthetic Monitoring test run. |
+| Hover                    | {{< X >}}*                      | *Hover steps are supported, but may behave differently than in a full Synthetic Monitoring test run. |
 
 ### 단계 리플레이에서 지원되지 않는 단계 유형 {#step-types-not-supported-by-step-replay}
 
 | 단계 유형                | 단계 리플레이 지원 여부 |
 |--------------------------|:------------------------:|
-| 이메일 어설션             | 아직 지원되지 않음        |
-| 요청 어설션          | 아직 지원되지 않음        |
-| 이메일 본문에서 추출  | 아직 지원되지 않음        |
-| 이메일 링크로 이동         | 아직 지원되지 않음        |
-| 파일 업로드             | 아직 지원되지 않음        |
+| Assert email             | 아직 지원되지 않음        |
+| Assert requests          | 아직 지원되지 않음        |
+| Extract from email body  | 아직 지원되지 않음        |
+| Go to email link         | 아직 지원되지 않음        |
+| Upload files             | 아직 지원되지 않음        |
 
 ### 디버거 권한 {#debugger-permission}
 
@@ -340,7 +356,7 @@ You can switch tabs in a browser test recording to perform an action on your app
 
 ## 권한 {#permissions}
 
-기본적으로, [Datadog Admin 및 Datadog Standard 역할][15]을 가진 사용자만 Synthetic 브라우저 테스트를 생성, 편집 및 삭제할 수 있습니다. Synthetic 브라우저 테스트에 대한 생성, 편집 및 삭제 권한을 얻으려면 사용자를 두 가지 [기본 역할][15] 중 하나로 업그레이드하세요.
+기본적으로, [Datadog Admin Role 및 Datadog Standard Role][15]을 가진 사용자만 Synthetic 브라우저 테스트를 생성, 편집 및 삭제할 수 있습니다. Synthetic 브라우저 테스트에 대한 생성, 편집 및 삭제 권한을 얻으려면 사용자를 두 가지 [기본 역할][15] 중 하나로 업그레이드하세요.
 
 [사용자 지정 역할 기능][15]을 사용하는 경우, `synthetics_read` 및 `synthetics_write` 권한이 포함된 사용자 지정 역할에 사용자를 추가하세요.
 
@@ -354,14 +370,14 @@ You can switch tabs in a browser test recording to perform an action on your app
 3. {{< ui >}}Restrict Access{{< /ui >}}를 클릭합니다.
 4. 팀, 역할 또는 사용자를 선택합니다.
 5. {{< ui >}}Add{{< /ui >}}를 클릭합니다.
-6. 각 역할에 연결하려는 액세스 수준을 선택합니다.
+6. 각 항목에 연결하려는 액세스 수준을 선택합니다.
 7. {{< ui >}}Done{{< /ui >}}을 클릭합니다.
 
 <div class="alert alert-info">Viewer 액세스 권한이 없어도 해당하는 프라이빗 위치의 결과를 조회할 수 있습니다.</div>
 
 | 액세스 수준 | 테스트 구성 조회 | 테스트 구성 편집 | 테스트 결과 조회 | 테스트 실행 | 기록 조회 | 기록 편집 |
 | ------------ | ----------------------- | ----------------------- | ------------------| --------- | -------------- | -------------- |
-| 액세스 권한 없음    |                         |                         |                   |           |                |                |
+| No access    |                         |                         |                   |           |                |                |
 | Viewer       | {{< X >}}               |                         | {{< X >}}         |           | {{< X >}}      |                |
 | Editor       | {{< X >}}               | {{< X >}}               | {{< X >}}         | {{< X >}} | {{< X >}}      | {{< X >}}      |
 
@@ -388,3 +404,4 @@ You can switch tabs in a browser test recording to perform an action on your app
 [17]: /ko/account_management/rbac/granular_access
 [18]: https://support.microsoft.com/en-us/edge/add-turn-off-or-remove-extensions-in-microsoft-edge
 [19]: /ko/synthetics/guide/how-synthetics-monitors-trigger-alerts/
+[20]: /ko/real_user_monitoring/application_monitoring/browser/optimizing_performance/#lighthouse-audits

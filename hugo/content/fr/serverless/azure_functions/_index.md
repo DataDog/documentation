@@ -19,9 +19,9 @@ title: Installez Serverless Monitoring pour Azure Functions
 Cette page explique comment collecter des traces, des métriques de trace, des métriques d'exécution, des métriques améliorées et des métriques personnalisées à partir d'Azure Functions. Les [métriques améliorées][11] se distinguent par l'espace de noms `azure.functions.enhanced.*`. Pour collecter des métriques supplémentaires, installez l'[intégration Datadog Azure][5].
 
 Voici la liste des runtimes, systèmes d'exploitation (OS) et plans d'hébergement pris en charge pour le monitoring d'Azure Functions :
-- **Runtimes** : .NET, Node.js, Python, Java
-- **Systèmes d'exploitation (OS)** : Windows, Linux
-- **Plans d'hébergement** : Dedicated (App Service) Plan, Premium Plan, Consumption Plan, Flex Consumption Plan
+- **Runtimes** : .NET, Node.js, Python, Java
+- **Systèmes d'exploitation (OS)** : Windows, Linux
+- **Plans d'hébergement** : Dedicated (App Service) Plan, Premium Plan, Consumption Plan, Flex Consumption Plan
 
 La méthode d'installation recommandée dépend de la configuration de votre fonction Azure :
 - Pour les fonctions Azure .NET sous Windows exécutées sur des plans dédiés/App Service ou Premium : utilisez l'[extension APM .NET Datadog][9].
@@ -33,7 +33,7 @@ Si ce n'est pas déjà fait, installez l'[intégration Datadog-Azure][5] pour co
 
 {{< programming-lang-wrapper langs="nodejs,python,java,dotnet" >}}
 {{< programming-lang lang="nodejs" >}}
-1. **Installez les dépendances**. Exécutez les commandes suivantes :
+1. **Installez les dépendances**. Exécutez les commandes suivantes :
    ```shell
    npm install @datadog/serverless-compat
    npm install dd-trace
@@ -56,7 +56,7 @@ Si ce n'est pas déjà fait, installez l'[intégration Datadog-Azure][5] pour co
 [1]:/fr/tracing/trace_collection/library_config/nodejs
 {{< /programming-lang >}}
 {{< programming-lang lang="python" >}}
-1. **Installez les dépendances**. Exécutez les commandes suivantes :
+1. **Installez les dépendances**. Exécutez les commandes suivantes :
    ```shell
    pip install datadog-serverless-compat
    pip install ddtrace
@@ -106,7 +106,7 @@ Si ce n'est pas déjà fait, installez l'[intégration Datadog-Azure][5] pour co
 [3]: /fr/tracing/trace_collection/library_config/java
 {{< /programming-lang >}}
 {{< programming-lang lang="dotnet" >}}
-1. **Installez les dépendances**. Exécutez les commandes suivantes :
+1. **Installez les dépendances**. Exécutez les commandes suivantes :
    ```shell
    dotnet package add Datadog.AzureFunctions
    ```
@@ -192,7 +192,7 @@ Si ce n'est pas déjà fait, installez l'[intégration Datadog-Azure][5] pour co
 
    | Nom | Valeur |
    | ---- | ----- |
-   | `DD_API_KEY` | Votre [clé Datadog API][1]. |
+   | `DD_API_KEY` | Votre [clé d'API Datadog][1]. |
    | `DD_SITE` | Votre [site Datadog][2]. Par exemple, {{< region-param key=dd_site code="true" >}}. |
    | `DD_AZURE_RESOURCE_GROUP` | Votre groupe de ressources Azure. Uniquement requis pour Azure Functions sur le [plan Flex Consumption][8]. |
 
@@ -206,9 +206,9 @@ Si ce n'est pas déjà fait, installez l'[intégration Datadog-Azure][5] pour co
    | `DD_SERVICE` | Comment vous souhaitez marquer votre service pour le [Unified Service Tagging][7].  |
    | `DD_VERSION` | Comment vous souhaitez marquer votre version pour le [Unified Service Tagging][7]. |
 
-## Durable Functions {#durable-functions}
+## Durable functions {#durable-functions}
 
-Pour activer l'instrumentation de Durable Functions, ajoutez les paramètres suivants à votre fichier `host.json` :
+Pour activer l'instrumentation des durable functions, ajoutez les paramètres suivants à votre fichier `host.json` :
 
 <!-- vale off -->
 {{< programming-lang-wrapper langs="nodejs,python,java,dotnet" >}}
@@ -289,23 +289,39 @@ Continuous Profiler de Datadog est disponible en préversion pour Python et Node
 
 Pour activer le [Continuous Profiler][10], définissez la variable d'environnement `DD_PROFILING_ENABLED=true`.
 
+## Plans d'application partagés sur Windows {#shared-application-plans-on-windows}
+
+Les plans Elastic Premium et Dedicated (App Service) d'Azure exécutent des applications de fonctions Windows sur des instances partagées. Cela peut entraîner une concurrence pour les ports de communication des traces et des métriques. Datadog utilise des canaux nommés Windows pour contourner ce problème. Les canaux nommés nécessitent ces versions ou une version ultérieure :
+
+- .NET: `Datadog.AzureFunctions` 3.44.0
+- Java: `dd-serverless-compat-java-agent` 0.26.0 et `dd-java-agent` 1.69.0, plus `java-dogstatsd-client` 4.4.6 pour les métriques personnalisées
+- Node.js: `@datadog/serverless-compat` 0.18.0
+
+Chaque application de fonction reçoit par défaut ses propres noms de canaux générés. Vous pouvez également définir les noms des canaux, sans le préfixe `\\.\pipe\`, à l'aide des variables d'environnement Datadog. Windows limite le nom complet du canal, préfixe compris, à 256 caractères.
+
+`DD_APM_WINDOWS_PIPE_NAME`
+: Canal nommé pour les traces. Pour .NET, définissez `DD_TRACE_PIPE_NAME`, qui configure à la fois dd-trace-dotnet et Serverless Compatibility Layer.
+
+`DD_DOGSTATSD_WINDOWS_PIPE_NAME`
+: Canal nommé pour les métriques personnalisées provenant de .NET et Java.
+
 ## Dépannage {#troubleshooting}
 
-### Activer les journaux de débogage {#enable-debug-logs}
+### Activer les logs de débogage {#enable-debug-logs}
 
-Vous pouvez collecter des [journaux de débogage][6] pour le dépannage. Pour configurer les journaux de débogage, utilisez les variables d'environnement suivantes :
+Vous pouvez collecter des [logs de débogage][6] pour le dépannage. Pour configurer les logs de débogage, utilisez les variables d'environnement suivantes :
 
 `DD_TRACE_DEBUG`
-: Active (`true`) ou désactive (`false`) la journalisation de débogage pour le SDK Datadog. Par défaut : `false`.
+: Active (`true`) ou désactive (`false`) la journalisation de débogage pour le SDK Datadog. La valeur par défaut est `false`.
 
-  **Valeurs**: `true`, `false`
+  **Valeurs** : `true`, `false`
 
 `DD_LOG_LEVEL`
 : Définit le niveau de journalisation pour la couche de compatibilité serverless de Datadog. La valeur par défaut est `info`.
 
-  **Valeurs** : `trace`, `debug`, `info`, `warn`, `error`, `critical`, `off`
+  **Valeurs** : `trace`, `debug`, `info`, `warn`, `error`, `critical`, `off`
 
-## Lectures complémentaires {#further-reading}
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

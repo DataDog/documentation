@@ -6,12 +6,6 @@ aliases:
 - /ja/security/application_security/threats/inapp_waf_rules
 title: アプリ内 WAF ルール
 ---
-{{< site-region region="gov" >}}
-<div class="alert alert-info">
-App and API Protection は、Datadog Government サイト US1-FED でプレビュー版として提供されています。
-</div>
-{{< /site-region >}}
-
 ## 概要 {#overview}
 
 App and API Protection (AAP) を有効にすると、Datadog SDK はすべての Web サービスおよび API リクエストを監視し、不審なセキュリティアクティビティを検出します。
@@ -76,8 +70,8 @@ Datadog の App and API Protection [推奨ルール][5]機能は、アプリケ�
 
 推奨ルールを使用するには、次のいずれかの操作を行います。
 - 推奨ルールからカスタムルールを作成する:
-  1. [[Suggested Rules] (推奨ルール)][5] で、1つ以上のルールを選択し、[{{< ui >}}Create Selected Suggested Rules{{< /ui >}}] (選択した推奨ルールを作成) をクリックします。
-  2. [{{< ui >}}Create suggested custom In-App WAF rules{{< /ui >}}] (推奨カスタムアプリ内 WAF ルールを作成) で、[{{< ui >}}Create rules{{< /ui >}}] (ルールを作成) をクリックします。これにより、選択したルールのセキュリティアクティビティを監視するカスタムアプリ内 WAF ルールが作成されます。
+  1. [[Suggested Rules] (推奨ルール)][5] で、1 つ以上のルールを選択し、[{{< ui >}}Create Selected Suggested Rules{{< /ui >}}] (選択した推奨ルールを作成) をクリックします。
+  2. {{< ui >}}Create suggested custom In-App WAF rules{{< /ui >}} で、{{< ui >}}Create rules{{< /ui >}} をクリックします。これにより、選択したルールのセキュリティアクティビティを監視するカスタムアプリ内 WAF ルールが作成されます。
 - 推奨ルールを変更してカスタムルールを作成する:
   1. [[Suggested Rules]][5] で、使用するルールを特定し、[{{< ui >}}View suggested rule{{< /ui >}}] (推奨ルールを表示) をクリックします。
   2. [{{< ui >}}Add a new Business Logic{{< /ui >}}] (新しいビジネスロジックを追加) で、必要に応じてルールを編集します。
@@ -101,7 +95,7 @@ Datadog の App and API Protection [推奨ルール][5]機能は、アプリケ�
 
    **注:** ポリシーは複数のサービスに適用できますが、1 つのサービスには 1 つの_ポリシー_しか含めることができません。
 
-3. 上記の仕様に従って、新しいルールの JSON 定義を含むようにファイルを更新します。たとえば、次のようになります。
+3. 上記の仕様に従って、新しいルールの JSON 定義を含むようにファイルを更新します。例:
 
    {{< code-block lang="json" collapsible="true" >}}
     {

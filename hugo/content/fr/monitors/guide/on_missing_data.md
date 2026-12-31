@@ -26,6 +26,8 @@ Si vous gérez vos monitors depuis l'interface utilisateur, la configuration se 
 
 Si vous gérez vos monitors avec l'API ou Terraform, remplacez `notify_no_data` et `no_data_timeframe` par `on_missing_data`. Le paramètre `no_data_timeframe` n'est pas requis car `on_missing_data` utilise la même période que la fenêtre temporelle.  
 
+**Remarque** : Pour les moniteurs de Service Check, la fenêtre de données manquantes est fixée à deux minutes et ne peut pas être personnalisée.
+
 ### Paramètres de l'API {#api-parameters}
 
 L'ancien paramètre « No Data », `notify_no_data`, reste disponible sur les monitors existants et n'est pas automatiquement mis à niveau vers les nouvelles fonctionnalités `on_missing_data`.

@@ -2,24 +2,23 @@
 description: Fleet Automation을 사용하면 대규모 사용자 지정 로그 수집을 원격으로 구성할 수 있습니다.
 further_reading:
 - link: /agent/fleet_automation/
-  tag: 문서
+  tag: 설명서
   text: Fleet Automation
 - link: /agent/fleet_automation/configure_integrations/
-  tag: 문서
+  tag: 설명서
   text: Agent Integrations 구성
 - link: /agent/fleet_automation/configure_agents/
-  tag: 문서
+  tag: 설명서
   text: Agent 구성
 - link: /api/latest/fleet-automation/
   tag: 문서
   text: Fleet Automation API
 - link: /agent/logs/
-  tag: 문서
+  tag: 설명서
   text: 호스트 Agent 로그 수집
 - link: /logs/guide/log-collection-troubleshooting-guide/
-  tag: 문서
+  tag: 설명서
   text: 로그 수집 문제 해결 가이드
-site_support_id: fleet-automation-standard-features
 title: 사용자 지정 로그 설정
 ---
 [Fleet Automation][2]을 사용하여 Agent의 [사용자 지정 로그 수집][4] 설정을 대규모로 원격 관리할 수 있습니다. `conf.d` 구성 파일을 호스트별로 편집하는 대신, 호스트 정보나 태그별로 변경 범위를 지정하고 일치하는 모든 Agent에 한 번에 배포할 수 있습니다. 배포하기 전에 범위 내 각 Agent의 구성 차이점을 검토하세요.

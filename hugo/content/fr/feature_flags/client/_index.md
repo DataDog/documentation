@@ -16,9 +16,9 @@ title: Feature Flags côté client
 ---
 ## Présentation {#overview}
 
-Configurez Datadog Feature Flags pour vos applications. Suivez les guides spécifiques à la plateforme ci-dessous pour intégrer Feature Flags à votre application et commencer à collecter des données Feature Flags :
+Configurez Datadog Feature Flags pour vos applications. Suivez les guides spécifiques à la plateforme ci-dessous pour intégrer Feature Flags à votre application et commencer à collecter des données Feature Flags :
 
-Datadog Feature Flags est basé sur le [standard OpenFeature](https://openfeature.dev/docs/reference/intro/), une spécification open-source et indépendante du fournisseur pour les API de feature flags. Si vous découvrez les concepts OpenFeature tels que les fournisseurs, le contexte d'évaluation et les hooks, consultez la [documentation sur les concepts OpenFeature](https://openfeature.dev/docs/category/concepts).
+Les Datadog Feature Flags sont basés sur le [standard OpenFeature](https://openfeature.dev/docs/reference/intro/), une spécification open source et indépendante du fournisseur pour les API des Feature Flags. Si vous découvrez les concepts OpenFeature tels que les fournisseurs, le contexte d'évaluation et les hooks, consultez la [documentation sur les concepts OpenFeature](https://openfeature.dev/docs/category/concepts).
 
 {{< card-grid card_width="200px">}}
   {{< image-card href="/feature_flags/client/android/" src="integrations_logos/android_large.svg" alt="Android" >}}
@@ -33,9 +33,15 @@ Datadog Feature Flags est basé sur le [standard OpenFeature](https://openfeatur
   {{< image-card href="/feature_flags/client/unity/" src="integrations_logos/rum-unity_large.svg" alt="Unity" >}}
 {{< /card-grid >}}
 
+Le SDK JavaScript, `@datadog/openfeature-browser`, prend en charge l'[obfuscation de clé de flag][2] pour les attributions précalculées dans la version `2.1.0` ou ultérieure. Aucune configuration de fournisseur supplémentaire n'est requise.
+
+## Exclure des utilisateurs ou des appareils individuels {#opt-out-individual-users-or-devices}
+
+L'exclusion de l'évaluation de flag et l'exclusion de l'Experimentation contrôlent des comportements différents pour un sujet, tel qu'un utilisateur ou un appareil. Consultez [Exclusion de l'évaluation de flag et de l'Experimentation][3] pour les concepts partagés et les considérations relatives à la prise en charge du SDK.
+
 ## Options de télémétrie par plateforme {#telemetry-options-by-platform}
 
-Les fournisseurs web, mobile et Unity exposent des contrôles de télémétrie similaires avec des noms d'options spécifiques à la plateforme. Chaque option exposée est définie par défaut sur `true`, les comportements listés sont donc activés par défaut ; définissez l'option sur `false` pour la désactiver.
+Les fournisseurs web, mobile et Unity exposent des contrôles de télémétrie similaires avec des noms d'options spécifiques à la plateforme. Les options booléennes suivantes sont définies par défaut sur `true` ; définissez une option sur `false` pour désactiver son comportement. L'association RUM de Flutter OpenFeature nécessite un hook explicite.
 
 Les options web ci-dessous s'appliquent à `DatadogProvider`, le fournisseur de navigateur recommandé. L'option avancée `DatadogCoreProvider` n'active pas la télémétrie automatiquement. Les applications qui l'utilisent enregistrent explicitement des hooks de suivi et gèrent leur cycle de vie. Consultez [Browser Rules-Based Evaluation][1].
 
@@ -45,31 +51,31 @@ Les options web ci-dessous s'appliquent à `DatadogProvider`, le fournisseur de 
 
 Par défaut : `true`. Définissez l'option sur `false` pour la désactiver.
 
-- **Web** (`@datadog/openfeature-browser`) : `enableExposureLogging`
-- **Android** (`dd-sdk-android-flags`) : `trackExposures`
-- **Dart et Flutter** (`datadog_flags`, `datadog_flags_flutter`) : `trackExposures`
-- **iOS** (`DatadogFlags`) : `trackExposures`
-- **React Native** : `trackExposures`
-- **Unity** : `trackExposures`
+- **Web** (`@datadog/openfeature-browser`) : `trackExposures` (version 2.3.0 et ultérieure). Les versions antérieures utilisent `enableExposureLogging`, qui est obsolète.
+- **Android** (`dd-sdk-android-flags`) : `trackExposures`
+- **Dart et Flutter** (`datadog_flags`, `datadog_flags_flutter`) : `trackExposures`
+- **iOS** (`DatadogFlags`) : `trackExposures`
+- **React Native** : `trackExposures`
+- **Unity** : `trackExposures`
 
-### Envoyer la télémétrie d'évaluation agrégée {#send-aggregated-evaluation-telemetry}
+### Envoyer la télémétrie d'évaluation de flag agrégée {#send-aggregated-flag-evaluation-telemetry}
 
 Par défaut : `true`. Définissez l'option sur `false` pour la désactiver.
 
-- **Web** (`@datadog/openfeature-browser`) : `enableFlagEvaluationTracking`
-- **Android** (`dd-sdk-android-flags`) : `trackEvaluations`
+- **Web** (`@datadog/openfeature-browser`) : `enableFlagEvaluationTracking`
+- **Android** (`dd-sdk-android-flags`) : `trackEvaluations`
 - **Dart et Flutter** (`datadog_flags`, `datadog_flags_flutter`) : `trackEvaluations`
-- **iOS** (`DatadogFlags`) : `trackEvaluations`
+- **iOS** (`DatadogFlags`) : `trackEvaluations`
 - **React Native** : Non exposé
 - **Unity** : `trackEvaluations`
 
 ### Associez les évaluations au RUM {#attach-evaluations-to-rum}
 
-Par défaut : `true`. Définissez l'option sur `false` pour la désactiver.
+Les options booléennes sont définies par défaut sur `true`. Définissez l'option sur `false` pour la désactiver. Pour Flutter OpenFeature, enregistrez explicitement le hook RUM.
 
 - **Web** (`@datadog/openfeature-browser`) : `enableRumFeatureFlagTracking`
 - **Android** (`dd-sdk-android-flags`) : `rumIntegrationEnabled`
-- **Flutter** (`datadog_flags_flutter`) : `rumIntegrationEnabled`
+- **Flutter** (`datadog_flags_flutter`) : Enregistrez `DatadogRumHook` auprès de l'API OpenFeature. Omettez le hook pour désactiver l'association RUM. Le plugin hérité utilise `rumIntegrationEnabled`. Consultez [Configuration Dart et Flutter][4].
 - **iOS** (`DatadogFlags`) : `rumIntegrationEnabled`
 - **React Native** : `rumIntegrationEnabled`
 - **Unity** : Non exposé
@@ -129,3 +135,6 @@ Pour les déploiements basés sur des pourcentages et le partitionnement déterm
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /fr/feature_flags/implementation_patterns/browser_rules_based_evaluation/
+[2]: /fr/feature_flags/concepts/flag_key_obfuscation/
+[3]: /fr/feature_flags/concepts/opt_out/
+[4]: /fr/feature_flags/client/flutter/#flutter-integrated-setup

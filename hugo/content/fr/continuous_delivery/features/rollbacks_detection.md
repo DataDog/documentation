@@ -10,8 +10,8 @@ further_reading:
   text: Découvrez comment interroger et visualiser les déploiements
 title: Détection de retour en arrière
 ---
-{{< callout url="https://docs.google.com/forms/d/e/1FAIpQLScNhFEUOndGHwBennvUp6-XoA9luTc27XBwtSgXhycBVFM9yA/viewform?usp=sf_link" btn_hidden="false" header="Rejoignez la Preview !" >}}
-CD Visibility est en préversion. Si cette fonctionnalité vous intéresse, remplissez le formulaire pour demander l'accès.
+{{< callout btn_hidden="true" header="faux" >}}
+CD Visibility est en préversion. L'accès est limité aux organisations déjà inscrites.
 {{< /callout >}}
 
 ## Présentation {#overview}
@@ -39,8 +39,8 @@ La détection des retours en arrière fonctionne pour les déploiements qui pré
 - Un environnement (`@deployment.env`)
 - Un identifiant de version (`@deployment.version`)
 
-### Version pour les fournisseurs basés sur le CI {#version-for-ci-based-providers}
-Pour les fournisseurs basés sur le CI, Datadog utilise le paramètre `--revision` que vous transmettez à la commande `datadog ci`. Ce paramètre doit contenir l'identifiant de version de votre déploiement (tel qu'un SHA de commit, un tag d'image ou un numéro de version).
+### Version pour les fournisseurs basés sur la CI {#version-for-ci-based-providers}
+Pour les fournisseurs basés sur la CI, Datadog utilise le paramètre `--revision` que vous transmettez à la commande `datadog ci`. Ce paramètre doit contenir l'identifiant de version de votre déploiement (tel qu'un SHA de commit, un tag d'image ou un numéro de version).
 
 ### Version pour Argo CD {#version-for-argo-cd}
 Pour les déploiements Argo CD, Datadog utilise la version des images corrélées pour détecter les retours en arrière. Datadog identifie l'image « principale » de votre déploiement et en extrait le tag de version.

@@ -12,22 +12,22 @@ title: Slack 작업
 Slack 작업은 Datadog 앱이 설치된 모든 Slack 워크스페이스에서 사용할 수 있습니다. 워크스페이스에서 `/dd`를 입력하여 사용 가능한 모든 작업이 나열된 작업 트레이를 엽니다. 또는 전체 명령을 직접 입력합니다.
 
 ## 인시던트 {#incidents}
-인시던트 탐색을 위해 다음 명령을 사용하세요. 모든 명령에서 `/dd in`를 `/dd incident`의 별칭으로 사용할 수 있습니다. 자세한 내용은 [Slack과 Datadog Incident Management 통합][2]을 참조하세요.
+모든 채널에서 인시던트를 선언하거나, 테스트 인시던트를 선언하거나, 인시던트 목록을 확인할 수 있습니다. 특정 인시던트를 관리하려면 인시던트 채널에서 해당 명령을 실행합니다. `/dd inc`을 `/dd incident`의 별칭으로 사용합니다. 작업 트레이 버튼 및 사용자 지정 방법에 대한 자세한 내용은 [Integrate Slack with Datadog Incident Management][2]를 참조하세요.
 
 | 명령 | 설명|
 | ------------------ | ---------- |
-| `/dd in` 또는 `/dd incident` | 인시던트를 선언합니다.|
-| `/dd in test` | 테스트 인시던트를 선언합니다.|
-| `/dd in update` 또는 `/dd in edit`| 인시던트의 제목, 상태, 심각도 및 속성을 업데이트합니다.|
-| `/dd in responders`| 인시던트 대응 팀을 관리합니다.|
-| `/dd in investigate` | Bits Investigation을 트리거합니다. |
-| `/dd in summary` | AI로 인시던트 요약을 생성합니다. Gov 및 Gov2 리전에서는 사용할 수 없습니다.|
-| `/dd in notify` | 인시던트에 대한 알림을 @-핸들로 전송합니다. |
-| `/dd in list` | 진행 중인 인시던트 목록을 표시합니다.|
-| `/dd in private`| 현재 채널을 보관하고, 비공개 채널을 생성하며, 기존의 모든 담당자를 추가합니다.|
-| `/dd in public` | 인시던트 읽기 권한이 있는 모든 사용자가 인시던트와 타임라인을 볼 수 있도록 설정합니다. |
+| `/dd inc` 또는 `/dd incident` | 인시던트를 선언합니다.|
+| `/dd inc test` | 인시던트 유형에 대해 테스트 인시던트가 활성화된 경우 테스트 인시던트를 선언합니다. |
+| `/dd inc update` 또는 `/dd inc edit`| 인시던트의 제목, 상태, 심각도 및 속성을 업데이트합니다.|
+| `/dd inc responders`| 담당자를 추가하고 대응 역할을 할당합니다. |
+| `/dd inc investigate` | Bits Investigation을 트리거합니다. |
+| `/dd inc summary` | 본인만 볼 수 있는 인시던트 AI 요약을 생성합니다. 이 명령은 US1-FED 및 US2-FED에서 사용할 수 없습니다. |
+| `/dd inc notify` | @-핸들에게 인시던트에 대해 알립니다. |
+| `/dd inc list` | 활성 및 안정 상태의 인시던트 목록을 표시합니다. |
+| `/dd inc private`| 현재 채널을 보관하고, 비공개 채널을 생성하며, 기존의 모든 담당자를 추가합니다. 비공개 인시던트가 활성화되어 있어야 합니다. |
+| `/dd inc public` | 인시던트 읽기 권한이 있는 모든 사용자가 인시던트와 타임라인을 볼 수 있도록 설정합니다. |
 | `/dd followup` | 새로운 후속 작업을 생성합니다.|
-| `/dd followup list`  | 인시던트 후속 작업 목록을 표시합니다.|
+| `/dd followup list`  | 기존 인시던트 후속 조치를 확인하고 관리합니다. |
 | `/dd task` | 인시던트 작업을 생성합니다.|
 | `/dd task list` | 인시던트 작업 목록을 표시합니다.|
 | `/dd shortcuts` | 인시던트 작업을 조회합니다.|
@@ -89,7 +89,7 @@ On-Call에 대해 다음 명령을 사용하세요. 자세한 내용은 [On-Call
 
 
 [1]: /ko/integrations/slack/?tab=datadogforslack
-[2]: /ko/incident_response/incident_management/setup_and_configuration/integrations/slack/#slack-commands
+[2]: /ko/incident_response/incident_management/setup_and_configuration/integrations/slack/#action-tray-buttons
 [3]: /ko/incident_response/on-call/pages/#through-slack
 [4]: /ko/monitors/notify/#notification-recipients
 [5]: /ko/dashboards/

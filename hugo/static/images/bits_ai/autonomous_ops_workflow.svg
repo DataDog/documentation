@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1660" height="800" viewBox="0 0 1660 800" role="img" aria-labelledby="title description">
+  <title id="title">Bits Autonomous Ops workflow</title>
+  <desc id="description">Bits triages production alerts into combine, dismiss, investigate, inconclusive, or watch outcomes. Watch returns to triage as signals change. Inconclusive outcomes go to human review for input. Investigations identify a likely cause and evidence, then recommend next steps for human review. If a supported action is approved, Bits runs the fix within configured guardrails. If deferred or declined, no action is executed.</desc>
+  <defs>
+    <linearGradient id="alert-fill" x2="1" y2="0"><stop stop-color="#f02df0"/><stop offset="1" stop-color="#ff9c98"/></linearGradient>
+    <linearGradient id="investigation-fill" x2="1" y2="0"><stop stop-color="#00b5e6"/><stop offset="1" stop-color="#00d7c0"/></linearGradient>
+  </defs>
+  <rect width="1660" height="800" fill="#fafafa"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#111111">
+
+<rect x="50" y="45" width="420" height="66" rx="4" fill="#fafafa" stroke="#e62df5" stroke-width="2"/>
+<text x="260" y="86" font-size="25" font-weight="700" text-anchor="middle" fill="#111111">TRIAGE</text>
+<rect x="620" y="45" width="420" height="66" rx="4" fill="#fafafa" stroke="#00aeef" stroke-width="2"/>
+<text x="830" y="86" font-size="25" font-weight="700" text-anchor="middle" fill="#111111">INVESTIGATE</text>
+<rect x="1190" y="45" width="420" height="66" rx="4" fill="#fafafa" stroke="#6855ff" stroke-width="2"/>
+<text x="1400" y="86" font-size="25" font-weight="700" text-anchor="middle" fill="#111111">REVIEW &amp; ACT</text>
+<path d="M470 78H620" fill="none" stroke="#e62df5" stroke-width="2.5" stroke-linejoin="round"/><path d="M620.0 78.0L610.0 73.0V83.0Z" fill="#e62df5"/>
+<path d="M1040 78H1190" fill="none" stroke="#00aeef" stroke-width="2.5" stroke-linejoin="round"/><path d="M1190.0 78.0L1180.0 73.0V83.0Z" fill="#00aeef"/>
+<rect x="35" y="426" width="180" height="94" rx="45" fill="url(#alert-fill)" stroke="#e62df5" stroke-width="2"/>
+<text x="125" y="465" font-size="25" font-weight="700" text-anchor="middle" fill="#111111">Production</text>
+<text x="125" y="496" font-size="25" font-weight="700" text-anchor="middle" fill="#111111">alerts</text>
+<rect x="260" y="426" width="165" height="94" rx="4" fill="#fafafa" stroke="#e62df5" stroke-width="2"/>
+<text x="342.5" y="480" font-size="25" font-weight="700" text-anchor="middle" fill="#111111">Bits triages</text>
+<path d="M215 473H260" fill="none" stroke="#e62df5" stroke-width="2.5" stroke-linejoin="round"/><path d="M260.0 473.0L250.0 468.0V478.0Z" fill="#e62df5"/>
+<path d="M425 473H458" fill="none" stroke="#e62df5" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M458 248V688" fill="none" stroke="#e62df5" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="495" y="207" width="300" height="82" rx="4" fill="#fafafa" stroke="#b8b8b8" stroke-width="2"/>
+<text x="513" y="240" font-size="25" font-weight="700" text-anchor="start" fill="#111111">Combine</text>
+<text x="513" y="269" font-size="20" font-weight="400" text-anchor="start" fill="#111111">Attach to an existing run</text>
+<path d="M458 248H495" fill="none" stroke="#e62df5" stroke-width="2.5" stroke-linejoin="round"/><path d="M495.0 248.0L485.0 243.0V253.0Z" fill="#e62df5"/>
+<rect x="495" y="317" width="300" height="82" rx="4" fill="#fafafa" stroke="#b8b8b8" stroke-width="2"/>
+<text x="513" y="350" font-size="25" font-weight="700" text-anchor="start" fill="#111111">Dismiss</text>
+<text x="513" y="379" font-size="20" font-weight="400" text-anchor="start" fill="#111111">No action needed</text>
+<path d="M458 358H495" fill="none" stroke="#e62df5" stroke-width="2.5" stroke-linejoin="round"/><path d="M495.0 358.0L485.0 353.0V363.0Z" fill="#e62df5"/>
+<rect x="495" y="427" width="300" height="82" rx="4" fill="url(#investigation-fill)" stroke="#00aeef" stroke-width="2"/>
+<text x="513" y="460" font-size="25" font-weight="700" text-anchor="start" fill="#111111">Investigate</text>
+<text x="513" y="489" font-size="20" font-weight="400" text-anchor="start" fill="#111111">Find likely cause and evidence</text>
+<path d="M458 468H495" fill="none" stroke="#e62df5" stroke-width="2.5" stroke-linejoin="round"/><path d="M495.0 468.0L485.0 463.0V473.0Z" fill="#e62df5"/>
+<rect x="495" y="537" width="300" height="82" rx="4" fill="#fafafa" stroke="#b8b8b8" stroke-width="2"/>
+<text x="513" y="570" font-size="25" font-weight="700" text-anchor="start" fill="#111111">Inconclusive</text>
+<text x="513" y="599" font-size="20" font-weight="400" text-anchor="start" fill="#111111">Request human input</text>
+<path d="M458 578H495" fill="none" stroke="#e62df5" stroke-width="2.5" stroke-linejoin="round"/><path d="M495.0 578.0L485.0 573.0V583.0Z" fill="#e62df5"/>
+<rect x="495" y="647" width="300" height="82" rx="4" fill="#fafafa" stroke="#b8b8b8" stroke-width="2"/>
+<text x="513" y="680" font-size="25" font-weight="700" text-anchor="start" fill="#111111">Watch</text>
+<text x="513" y="709" font-size="20" font-weight="400" text-anchor="start" fill="#111111">Reassess as signals change</text>
+<path d="M458 688H495" fill="none" stroke="#e62df5" stroke-width="2.5" stroke-linejoin="round"/><path d="M495.0 688.0L485.0 683.0V693.0Z" fill="#e62df5"/>
+<path d="M795 468H845" fill="none" stroke="#00aeef" stroke-width="2.5" stroke-linejoin="round"/><path d="M845.0 468.0L835.0 463.0V473.0Z" fill="#00aeef"/>
+<rect x="845" y="419" width="285" height="102" rx="4" fill="#fafafa" stroke="#00aeef" stroke-width="2"/>
+<text x="987.5" y="451" font-size="24" font-weight="700" text-anchor="middle" fill="#111111">Recommend next steps</text>
+<text x="987.5" y="480" font-size="22" font-weight="400" text-anchor="middle" fill="#111111">Human reviews findings</text>
+<text x="987.5" y="507" font-size="22" font-weight="400" text-anchor="middle" fill="#111111">and proposed fix</text>
+<rect x="895" y="371" width="185" height="29" rx="4" fill="#fafafa" stroke="#6855ff" stroke-width="2"/>
+<text x="987.5" y="392" font-size="17" font-weight="700" text-anchor="middle" fill="#111111">HUMAN REVIEW</text>
+<path d="M1130 470H1155V341H1310" fill="none" stroke="#6855ff" stroke-width="2.5" stroke-linejoin="round"/><path d="M1310 341L1300 336V346Z" fill="#6855ff"/>
+<path d="M1155 470V600H1310" fill="none" stroke="#6855ff" stroke-width="2.5" stroke-linejoin="round"/><path d="M1310 600L1300 595V605Z" fill="#6855ff"/>
+<text x="1232.5" y="306" font-size="18" font-weight="700" text-anchor="middle" fill="#111111">Approve a</text>
+<text x="1232.5" y="329" font-size="18" font-weight="700" text-anchor="middle" fill="#111111">supported action</text>
+<text x="1232.5" y="585" font-size="18" font-weight="700" text-anchor="middle" fill="#111111">Defer or decline</text>
+<rect x="1310" y="301" width="315" height="90" rx="4" fill="#fafafa" stroke="#6855ff" stroke-width="2"/>
+<text x="1330" y="336" font-size="22" font-weight="700" text-anchor="start" fill="#111111">Bits runs the approved fix</text>
+<text x="1330" y="366" font-size="20" font-weight="400" text-anchor="start" fill="#111111">Within configured guardrails</text>
+<rect x="1310" y="560" width="315" height="90" rx="4" fill="#fafafa" stroke="#6855ff" stroke-width="2"/>
+<text x="1330" y="595" font-size="22" font-weight="700" text-anchor="start" fill="#111111">No action executed</text>
+<text x="1330" y="625" font-size="20" font-weight="400" text-anchor="start" fill="#111111">Team decides next steps</text>
+<!-- Watch returns beneath the outcome branches to triage. -->
+<path d="M645 729V760H342.5V520" fill="none" stroke="#e62df5" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M342.5 520L337.5 530H347.5Z" fill="#e62df5"/>
+<!-- Inconclusive outcomes enter the human-review step directly. -->
+<path d="M795 578H987.5V521" fill="none" stroke="#6855ff" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M987.5 521L982.5 531H992.5Z" fill="#6855ff"/>
+</g>
+</svg>

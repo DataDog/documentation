@@ -11,37 +11,64 @@ further_reading:
   tag: Blog
   text: 'Conozca la nueva Bits Investigation: razonamiento más profundo, dos veces
     más rápido'
+- link: https://www.datadoghq.com/blog/rum-bits-ai/
+  tag: Blog
+  text: Solucione problemas con investigaciones y búsquedas impulsadas por IA en Datadog
+    RUM
 title: Investigue problemas
 ---
 ## Inicie una Bits Investigation {#start-a-bits-investigation}
 
-Puede iniciar una Bits investigation desde varios puntos de entrada:
+Puede configurar Bits para investigar problemas automáticamente creando un contexto de Autonomous Ops. Para obtener más detalles, consulte [Investigaciones automáticas](#enable-automatic-investigations).
 
-- Alertas de monitor, que puede activar de dos maneras:
-  - [**Manual**](#manual-monitor-alerts): Inicie desde una alerta individual de monitor
-  - [**Automático**](#enable-automatic-investigations): Configure los monitores para iniciar automáticamente una Bits investigation siempre que entren en un estado de alerta
-- [Página de detalles de prueba Synthetic](#from-the-synthetic-test-details-page)
+También puede iniciar una investigación manualmente desde los siguientes lugares:
+
+- [Alertas de monitor](#manual-monitor-alerts)
+- [Pruebas Synthetic](#synthetic-tests)
 - [Real User Monitoring](#real-user-monitoring)
-- [Prompt general](#general-prompt)
+- [Error Tracking](#error-tracking)
+- [Bits Chat](#general-prompt)
+
+Para iniciar investigaciones desde asistentes de IA, aplicaciones o la línea de comandos, consulte [MCP, API, CLI](/bits_ai/bits_investigation/mcp_api_cli/).
+
+### Investigaciones automáticas {#enable-automatic-investigations}
+
+Configure investigaciones automáticas con un contexto de [Autonomous Ops][25]. Un contexto define los recursos, las alertas de monitor o los canales de Slack que Bits supervisa, junto con la guía para clasificar e investigar problemas.
+
+1. Vaya a [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Autonomous Ops{{< /ui >}} > {{< ui >}}Scopes{{< /ui >}}][5] y haga clic en {{< ui >}}Create scope{{< /ui >}}.
+1. Elija el tipo de contexto y configure su cobertura. Para la cobertura basada en monitores, seleccione {{< ui >}}Watch monitor alerts{{< /ui >}} e ingrese una etiqueta o consulta para los monitores que Bits debe supervisar.
+1. Agregue orientación y configure las notificaciones de Slack, luego haga clic en {{< ui >}}Create Scope{{< /ui >}}.
+
+Para conocer todos los tipos de contexto y opciones de configuración, consulte [Crear un contexto][24]. Bits clasifica las alertas en el contexto e investiga los problemas que requieren atención. Revise los resultados en [{{< ui >}}Autonomous Ops{{< /ui >}} > {{< ui >}}Runs{{< /ui >}}][26].
+
+<div class="alert alert-info">Utilice <a href="https://app.datadoghq.com/bits/settings/legacy-monitor-investigations">Bits AI Settings &gt; Legacy Monitor Investigations</a> solo para administrar los monitores para los cuales habilitó previamente las investigaciones automáticas de forma individual. Utilice contextos para configurar nuevas investigaciones automáticas. Para obtener más detalles, consulte <a href="/bits_ai/bits_settings/#legacy-monitor-investigations">Investigaciones de monitores heredados</a>.</div>
 
 ### Alertas de monitor {#manual-monitor-alerts}
 
-Puede invocar Bits en una alerta individual de monitor o en un evento de advertencia desde varios puntos de entrada:
+Puede iniciar una investigación sobre una alerta de monitor individual o un evento de advertencia desde los siguientes lugares:
 
-#### Opción 1: Lista de monitores de Bits Investigation {#monitor-list}
-1. Vaya a [{{< ui >}}Bits Investigation{{< /ui >}} > {{< ui >}}Monitors{{< /ui >}} > {{< ui >}}Supported{{< /ui >}}][5].
-1. Haga clic en {{< ui >}}Investigate Recent Alerts{{< /ui >}} y seleccione una alerta.
+- **Página de estado del monitor**: En la página de estado de un [monitor admitido](#supported-monitors), haga clic en {{< ui >}}Investigate with Bits Investigation{{< /ui >}} en la esquina superior derecha.
+- **Panel lateral de eventos del monitor**: En el panel lateral de eventos de un monitor admitido, haga clic en {{< ui >}}Investigate with Bits Investigation{{< /ui >}}.
+- **Slack**: En Slack, responda a una notificación de monitor con `@Datadog Investigate this alert`. Esto requiere que [conecte su espacio de trabajo de Slack a Bits Investigation][8].
 
-#### Opción 2: Página de estado del monitor {#option-2-monitor-status-page}
-Navegue a la página de estado del monitor de un [monitor compatible con Bits Investigation](#supported-monitors) y haga clic en {{< ui >}}Investigate with Bits Investigation{{< /ui >}} en la esquina superior derecha.
+<div class="alert alert-info">Para recibir los hallazgos de la investigación en Microsoft Teams, <a href="/bits_ai/bits_investigation/configure/#microsoft-teams">envíe notificaciones de monitor a un canal de Microsoft Teams</a>.</div>
 
-#### Opción 3: Panel lateral de eventos del monitor {#option-3-monitor-event-side-panel}
-En el panel lateral de eventos del monitor de un [monitor compatible con Bits Investigation](#supported-monitors), haga clic en {{< ui >}}Investigate with Bits Investigation{{< /ui >}}.
+#### Monitores admitidos {#supported-monitors}
 
-#### Opción 4: Slack {#option-4-slack}
-Para usar la integración de Slack, [conecte su espacio de trabajo de Slack a Bits Investigation][8].
-
-En Slack, responda a una notificación de monitor con `@Datadog Investigate this alert`.
+Bits puede ejecutar investigaciones en los siguientes tipos de monitores:
+  - Métrica
+  - Anomalía
+  - Pronóstico
+  - Integración
+  - Valor anómalo
+  - Logs
+  - APM (solo tipo `APM Metrics`; `Trace Analytics` no es compatible)
+  - Composites. Para investigaciones automáticas:
+    - Al menos un monitor secundario debe ser de un tipo admitido.
+    - Los monitores secundarios de métricas y registros solo cuentan si el monitor secundario tiene una etiqueta `service`, o si su consulta filtra o agrupa por `service`.
+  - SLOs
+  - Pruebas de Synthetics API y Browser
+  - RUM
 
 ### Pruebas Synthetic {#synthetic-tests}
 
@@ -57,7 +84,7 @@ La investigación se abre en una página nueva, y también puede verla desde la 
 
 #### Desde un monitor sintético {#from-a-synthetic-monitor}
 
-Los monitores sintéticos admiten los mismos puntos de entrada basados en monitores que otros tipos de monitores compatibles. Consulte [Alerts de monitor](#manual-monitor-alerts) para ver las opciones disponibles, o active {{< ui >}}Auto-Investigate{{< /ui >}} en un monitor sintético para iniciar investigaciones automáticamente. Para obtener más detalles, consulte [Habilitar investigaciones automáticas](#enable-automatic-investigations).
+Los monitores sintéticos admiten los mismos puntos de entrada basados en monitores que otros tipos de monitores compatibles. Consulte [Alertas de monitor](#manual-monitor-alerts) para ver las opciones disponibles, o incluya monitores Synthetic en un contexto de Autonomous Ops para clasificar e investigar sus alertas automáticamente. Para obtener más detalles, consulte [Investigaciones automáticas](#enable-automatic-investigations).
 
 ### Real User Monitoring {#real-user-monitoring}
 
@@ -67,12 +94,16 @@ Puede iniciar una Bits Investigation desde varios lugares en Real User Monitorin
 - El botón **Anomalía · Investigar** en un gráfico vital de RUM. Para obtener detalles, consulte [Investigar regresiones y alertas con Bits AI][20].
 - Monitores RUM, que admiten los mismos puntos de entrada basados en monitores que otros tipos de monitores compatibles, incluyendo [investigaciones automáticas](#enable-automatic-investigations). Para obtener detalles, consulte [Investigar regresiones y alertas con Bits][20].
 
-### Prompt general {#general-prompt}
+### Error Tracking {#error-tracking}
 
-Haga clic en [New Investigation][16] y describa el problema que desea solucionar. Incluya tanto contexto relevante como sea posible:
+Puede iniciar una investigación de Bits desde un problema de Error Tracking. Para iniciar una investigación, haga clic en {{< ui >}}Investigate this issue{{< /ui >}} en la pestaña {{< ui >}}Review{{< /ui >}} del panel del problema. Bits analiza el error, su traza de pila y la telemetría relacionada. Si configura [Source Code Integration][17], Bits también analiza su código fuente. Luego resume la causa raíz y el impacto en el panel del problema. Para obtener detalles, consulte [Investigar errores con Bits AI][21].
+
+### Bits Chat {#general-prompt}
+
+En [Bits Chat][16], pídale a Bits que investigue el problema que desea solucionar. Incluya tanto contexto relevante como sea posible:
 - Síntomas observados (por ejemplo, errores, latencia), incluidos los enlaces a la telemetría de Datadog que indiquen esto
 - Etiquetas relevantes como servicio, aplicación o entorno que aíslen el problema
-- Un intervalo de tiempo (el predeterminado es las últimas 4 horas)
+- Una ventana de tiempo
 
 Cuanto más específico sea su prompt, más precisa y útil será la investigación.
 
@@ -85,43 +116,16 @@ Mal ejemplo:
 
 También puede iniciar una investigación desde Slack.  Mencione a Datadog en un mensaje: `@Datadog Investigate high CPU in ai-gateway in prod over the last 30 minutes`. Si se invoca dentro de un hilo de Slack, Bits Investigation utiliza automáticamente todo el hilo como contexto de investigación.
 
-
-### Habilitar investigaciones automáticas {#enable-automatic-investigations}
-
-Además de las investigaciones manuales, puede configurar Bits para que se ejecute automáticamente cuando un monitor pase al estado de alerta:
-
-#### Desde la lista de monitores de Bits Investigation {#from-the-bits-investigation-monitors-list}
-1. Vaya a [{{< ui >}}Bits Investigation{{< /ui >}} > {{< ui >}}Monitors{{< /ui >}} > {{< ui >}}Supported{{< /ui >}}][5].
-1. Active {{< ui >}}Auto-Investigate{{< /ui >}} para un solo monitor, o edite varios monitores de forma masiva seleccionándolos y haciendo clic en {{< ui >}}Auto-Investigate All{{< /ui >}}.
-
-#### Para un solo monitor {#for-a-single-monitor}
-1. Abra la página de estado del monitor y haga clic en {{< ui >}}Edit{{< /ui >}}.
-1. Desplácese hasta {{< ui >}}Configure notifications & automations{{< /ui >}} y active {{< ui >}}Investigate with Bits Investigation{{< /ui >}}.
-
-<div class="alert alert-info"><ul><li>No se admite la habilitación de investigaciones automáticas mediante la Datadog API o Terraform.</li><li>Una investigación se inicia cuando un monitor pasa al estado de alerta.</li><li>Las transiciones al estado de advertencia o sin datos, <a href="/monitors/notify/#renotify">las renotificaciones</a> y las notificaciones de prueba no activan investigaciones automáticas.
-</li></ul></div>
-
-### Monitores admitidos {#supported-monitors}
-
-Bits puede ejecutar investigaciones en los siguientes tipos de monitores:
-  - Métrica
-  - Anomalía
-  - Pronóstico
-  - Integración
-  - Valor anómalo
-  - Logs
-  - APM (solo tipo `APM Metrics`; `Trace Analytics` no es compatible)
-  - Compuestos
-  - SLOs
-  - Pruebas de Synthetics API y Browser
-  - RUM
-
 ## Cómo investiga Bits {#how-bits-investigates}
 Cuando Bits investiga un problema, opera en un ciclo continuo de observación, razonamiento y acción. Comienza formando hipótesis sobre la posible causa raíz, luego utiliza sus herramientas para consultar datos de telemetría para validar o invalidar esas hipótesis. Cada paso se basa en hallazgos anteriores. A medida que surge nueva evidencia, Bits actualiza su comprensión, refina su razonamiento y encadena pasos de investigación adicionales, adaptándose y corrigiendo el rumbo hasta converger en la causa raíz más probable.
+
+Bits utiliza Scout, el modelo de IA de Datadog especializado en la investigación de problemas de producción, junto con frontier models para recopilar evidencia, probar hipótesis e identificar causas raíz. Scout también ayuda a reducir el costo promedio de una investigación. Datadog gestiona la selección del modelo, por lo que no necesita completar ninguna configuración ni cambiar ninguna configuración para usar Scout. Para obtener más información, lea la [publicación del blog de Datadog que presenta Scout 1.0][27].
 
 Al final de una investigación, Bits presenta una conclusión clara respaldada por evidencia o marca la investigación como no concluyente cuando los datos disponibles son insuficientes para respaldar una conclusión defendible.
 
 {{< img src="bits_ai/bits_ai_sre_investigation_hypotheses.png" alt="Diagrama de flujo que muestra las hipótesis que Bits creó y probó" style="width:100%;" >}}
+
+Cuando Bits llega a una conclusión, sugiere los siguientes pasos, como una corrección de código, una acción de triage o una acción de infraestructura. Para obtener detalles, consulte [Bits Remediation][23].
 
 ### Fuentes de datos admitidas {#supported-data-sources}
 Bits utiliza las siguientes fuentes de datos durante las investigaciones:
@@ -136,6 +140,7 @@ Bits utiliza las siguientes fuentes de datos durante las investigaciones:
 - [Código fuente][17] (solo GitHub)
 - Watchdog
 - Real User Monitoring
+- Error Tracking
 - Network Path
 - Database Monitoring
 - Continuous Profiler
@@ -165,22 +170,27 @@ Una vez que la investigación se completa, puede cambiar al {{< ui >}}Hypothesis
 
 ## Informes {#reports}
 
-La pestaña {{< ui >}}Reports{{< /ui >}} le permite realizar un seguimiento del número de investigaciones ejecutadas a lo largo del tiempo por seguimiento, usuario, servicio y equipo. También puede realizar un seguimiento del tiempo medio hasta la conclusión para evaluar el impacto de Bits Investigation en su eficiencia de guardia.
+Los informes de investigación le permiten realizar un seguimiento del número de investigaciones realizadas a lo largo del tiempo por monitor, usuario, servicio y equipo. También puede realizar un seguimiento del tiempo medio hasta la conclusión para evaluar el impacto de Bits Investigation en su eficiencia de guardia.
 
-[3]: /es/bits_ai/bits_investigation/configure/#configure-knowledge-base-integrations
 [4]: /es/change_tracking
-[5]: https://app.datadoghq.com/bits-ai/monitors/supported
+[5]: https://app.datadoghq.com/bits/autonomous-ops/scopes
 [6]: https://app.datadoghq.com/monitors/manage
 [8]: /es/bits_ai/bits_investigation/configure#slack
 [9]: /es/bits_ai/bits_investigation/knowledge_sources/
 [10]: /es/incident_response/on-call/pages/#page-from-notifications
 [14]: /es/incident_response/work_management/notifications_integrations/#third-party-tickets
 [15]: /es/account_management/rbac/permissions/#bits-ai
-[16]: https://app.datadoghq.com/bits-ai/investigations/new
+[16]: /es/bits_ai/bits_chat/
 [17]: /es/source_code/#tag-your-apm-telemetry-with-git-information
 [18]: https://app.datadoghq.com/synthetics/tests
-[19]: /es/real_user_monitoring/bits_ai/optimize_performance/
-[20]: /es/real_user_monitoring/bits_ai/investigate_regressions/
+[19]: /es/real_user_monitoring/investigate_problems/troubleshoot_with_ai/optimize_performance/
+[20]: /es/real_user_monitoring/investigate_problems/troubleshoot_with_ai/investigate_regressions/
+[21]: /es/error_tracking/bits_investigation/
+[23]: /es/bits_ai/bits_remediation/
+[24]: /es/bits_ai/bits_autonomous_operations/#create-a-scope
+[25]: /es/bits_ai/bits_autonomous_operations/
+[26]: https://app.datadoghq.com/bits/autonomous-ops/activity
+[27]: https://www.datadoghq.com/blog/ai/introducing-scout-sre-specialized-model-bits-ai/
 
 ## Lecturas adicionales {#further-reading}
 

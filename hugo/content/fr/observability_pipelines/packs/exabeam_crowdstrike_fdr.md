@@ -1,5 +1,10 @@
 ---
 description: En savoir plus sur le pack Exabeam - CrowdStrike FDR.
+further_reading:
+- link: https://www.datadoghq.com/blog/observability-pipelines-exabeam-packs/
+  tag: Blog
+  text: Traitez et acheminez les logs de sécurité critiques vers Exabeam avec Observability
+    Pipelines
 title: Exabeam - CrowdStrike FDR
 ---
 ## Présentation {#overview}
@@ -10,6 +15,10 @@ Ce pack traite les événements CrowdStrike Falcon Data Replicator envoyés à E
 
 Ce que fait ce pack :
 
-- Élimine la télémétrie des capteurs
-- Élimine les processus bénins
+- Supprime la télémétrie des capteurs
+- Supprime les processus bénins
 - Conserve tous les champs de détection
+
+## Pour aller plus loin {#further-reading}
+
+{{< partial name="whats-next/whats-next.html" >}}

@@ -33,12 +33,12 @@ Vous pouvez configurer IaC Security en utilisant :
 
 Le format de configuration suivant s'applique à tous les emplacements de configuration : au niveau de l'organisation, au niveau du dépôt et au niveau du dépôt (fichier).
 
-Le fichier de configuration doit commencer par `schema-version: v1.4`, suivi d'une clé `iac` contenant la configuration de l'analyse.
+Le fichier de configuration doit commencer par une clé `schema-version`, suivie d'une clé `iac` contenant la configuration de l'analyse.
 
 La structure complète est la suivante :
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   # Do not run these rules.
   ignore-rules:
@@ -93,14 +93,14 @@ iac:
           - libbpf/ci/run-qemu
 {{< /code-block >}}
 
-La clé `iac` prend en charge les champs suivants :
+La clé `iac` a été introduite dans `schema-version: v1.2` et prend en charge les champs suivants. Chaque champ a son propre `schema-version` minimum, utilisez donc la version la plus élevée requise par les champs que vous configurez :
 
-| **Propriété** | **Type** | **Description** |
-| --- | --- | --- |
-| `ignore-rules` | Tableau | Une liste d'identifiants de règle à ignorer. |
-| `use-rules` | Tableau | Une liste d'identifiants de règle à exécuter. Si spécifié, _seules_ ces règles sont exécutées. `ignore-rules` a priorité sur `use-rules` : une règle présente dans les deux tableaux est ignorée. |
-| `global-config` | Objet | Paramètres globaux pour le scanner IaC. |
-| `rule-configs` | Objet | Configurations par règle. Les clés sont des identifiants de règle. |
+| **Propriété** | **Type** | **Description** | **Minimum `schema-version`** |
+| --- | --- | --- | --- |
+| `ignore-rules` | Tableau | Une liste d'identifiants de règle à ignorer. | `v1.2` |
+| `use-rules` | Tableau | Une liste d'identifiants de règle à exécuter. Si spécifié, _seules_ ces règles sont exécutées. `ignore-rules` a priorité sur `use-rules` : une règle présente dans les deux tableaux est ignorée. | `v1.2` |
+| `global-config` | Objet | Paramètres globaux pour le scanner IaC. | `v1.2` |
+| `rule-configs` | Objet | Configurations par règle. Les clés sont des identifiants de règle. | `v1.3` |
 
 ## Configuration de la règle {#rule-configuration}
 
@@ -110,7 +110,7 @@ Pour modifier les règles exécutées :
 - **Désactiver des règles spécifiques** : Listez-les sous `ignore-rules`
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   ignore-rules:
     - A
@@ -118,7 +118,7 @@ iac:
 {{< /code-block >}}
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   use-rules:
     - A
@@ -130,16 +130,16 @@ Remplacez les espaces réservés tels que `A` et `B` par des identifiants de rè
 
 L'objet `global-config` contrôle les paramètres à l'échelle du dépôt:
 
-| **Propriété** | **Type** | **Description** |
-| --- | --- | --- |
-| `only-paths` | Tableau | Chemins de fichiers ou modèles glob. Seuls les fichiers correspondants sont analysés. |
-| `ignore-paths` | Tableau | Chemins de fichiers ou modèles glob à exclure. Les fichiers correspondants ne sont pas analysés. |
-| `only-severities` | Tableau | Niveaux de gravité à signaler. Les résultats ayant d'autres niveaux de gravité ne sont pas signalés. |
-| `ignore-severities` | Tableau | Niveaux de gravité à ignorer. |
-| `only-categories` | Tableau | Types de règles à signaler. Les résultats ayant d'autres types de règles ne sont pas signalés. |
-| `ignore-categories` | Tableau | Types de règles à ignorer. |
-| `ignore-platforms` | Tableau | Plateformes à ignorer. Les règles issues de ces plateformes ne sont pas appliquées. |
-| `only-platforms` | Tableau | Plateformes à analyser. Les règles provenant d'autres plateformes ne sont pas appliquées. |
+| **Propriété** | **Type** | **Description** | **Minimum `schema-version`** |
+| --- | --- | --- | --- |
+| `only-paths` | Tableau | Chemins de fichiers ou modèles glob. Seuls les fichiers correspondants sont analysés. | `v1.2` |
+| `ignore-paths` | Tableau | Chemins de fichiers ou modèles glob à exclure. Les fichiers correspondants ne sont pas analysés. | `v1.2` |
+| `only-severities` | Tableau | Niveaux de gravité à signaler. Les résultats ayant d'autres niveaux de gravité ne sont pas signalés. | `v1.2` |
+| `ignore-severities` | Tableau | Niveaux de gravité à ignorer. | `v1.2` |
+| `only-categories` | Tableau | Types de règles à signaler. Les résultats ayant d'autres types de règles ne sont pas signalés. | `v1.2` |
+| `ignore-categories` | Tableau | Types de règles à ignorer. | `v1.2` |
+| `ignore-platforms` | Tableau | Plateformes à ignorer. Les règles issues de ces plateformes ne sont pas appliquées. | `v1.3` |
+| `only-platforms` | Tableau | Plateformes à analyser. Les règles provenant d'autres plateformes ne sont pas appliquées. | `v1.3` |
 
 ### Gravités {#severities}
 
@@ -154,7 +154,7 @@ Utilisez `ignore-severities` pour ignorer les résultats en fonction du niveau d
 - `info`
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   global-config:
     ignore-severities:
@@ -167,7 +167,7 @@ iac:
 Utilisez `ignore-paths` pour exclure des fichiers ou répertoires spécifiques de l'analyse. Utilisez `only-paths` pour analyser uniquement des fichiers ou répertoires spécifiques. Ces options prennent en charge les modèles glob.
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   global-config:
     ignore-paths:
@@ -199,7 +199,7 @@ Utilisez `ignore-categories` pour ignorer les résultats avec des types de règl
 - `Supply-Chain`
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   global-config:
     ignore-categories:
@@ -221,7 +221,7 @@ Utilisez `ignore-platforms` pour ignorer des plateformes spécifiques. Utilisez 
 - `Terraform`
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   global-config:
     only-platforms:
@@ -235,19 +235,19 @@ Utilisez `rule-configs` pour configurer des règles individuelles.
 
 Chaque clé sous `rule-configs` est un identifiant de règle. Les propriétés suivantes sont prises en charge par règle :
 
-| **Propriété** | **Type** | **Description** |
-| --- | --- | --- |
-| `only-paths` | Tableau | Chemins de fichiers ou modèles glob. La règle est appliquée uniquement aux fichiers correspondant à ces modèles. |
-| `ignore-paths` | Tableau | Chemins de fichiers ou modèles glob à exclure. La règle n'est pas appliquée aux fichiers correspondant à ces modèles. |
-| `arguments` | Objet | Paramètres spécifiques à la règle qui ajustent le comportement de la règle. Les noms d'arguments et les types de valeurs pris en charge dépendent de la règle. |
-| `severity` | Chaîne | Remplace la gravité des résultats générés par cette règle. Valeurs acceptées : `critical`, `high`, `medium`, `low`, `info`. |
+| **Propriété** | **Type** | **Description** | **Minimum `schema-version`** |
+| --- | --- | --- | --- |
+| `only-paths` | Tableau | Chemins de fichiers ou modèles glob. La règle est appliquée uniquement aux fichiers correspondant à ces modèles. | `v1.3` |
+| `ignore-paths` | Tableau | Chemins de fichiers ou modèles glob à exclure. La règle n'est pas appliquée aux fichiers correspondant à ces modèles. | `v1.3` |
+| `arguments` | Objet | Paramètres spécifiques à la règle qui ajustent le comportement de la règle. Les noms d'arguments et les types de valeurs pris en charge dépendent de la règle. | `v1.4` |
+| `severity` | Chaîne | Remplace la gravité des résultats générés par cette règle. Valeurs acceptées : `critical`, `high`, `medium`, `low`, `info`. | `v1.3` |
 
 ### Délimitation du chemin par règle {#per-rule-path-scoping}
 
 Excluez une règle de certains chemins, ou restreignez-la à des chemins spécifiques :
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   rule-configs:
     terraform-aws-s3-bucket-without-encryption:
@@ -268,7 +268,7 @@ Les modèles de chemin prennent en charge la syntaxe glob (`*`, `**`, `?`). Les 
 Modifiez la gravité des résultats générés par une règle spécifique :
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   rule-configs:
     terraform-aws-s3-bucket-without-encryption:
@@ -284,7 +284,7 @@ Utilisez `arguments` pour définir des paramètres pour une règle spécifique. 
 L'exemple suivant configure la règle `cicd-github-unpinned-actions-full-length-commit-sha` et autorise l'action `libbpf/ci/run-qemu` :
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   rule-configs:
     cicd-github-unpinned-actions-full-length-commit-sha:

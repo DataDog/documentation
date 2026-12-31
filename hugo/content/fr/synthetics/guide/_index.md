@@ -10,7 +10,7 @@ disable_toc: true
 private: true
 title: Guides d'utilisation de Synthetic Monitoring
 ---
-{{< whatsnext desc="Guides généraux :" >}}
+{{< whatsnext desc="Guides généraux :" >}}
     {{< nextlink href="synthetics/guide/identify_synthetics_bots/" >}}Identifier les bots Synthetic{{< /nextlink >}}
     {{< nextlink href="synthetics/guide/clone-test" >}}Cloner vos tests Synthetic{{< /nextlink >}}
     {{< nextlink href="synthetics/guide/otp-email-synthetics-test" >}}Extraire un mot de passe à usage unique du corps d'un e-mail à l'aide des tests de navigateur Synthetic{{< /nextlink >}}
@@ -30,6 +30,7 @@ title: Guides d'utilisation de Synthetic Monitoring
 {{< whatsnext desc="API :" >}}
     {{< nextlink href="synthetics/guide/create-api-test-with-the-api" >}}Créer vos tests d'API avec l'API{{< /nextlink >}}
     {{< nextlink href="synthetics/guide/manage-browser-tests-through-the-api/" >}}Gérer vos tests de navigateur par programmation{{< /nextlink >}}
+    {{< nextlink href="synthetics/guide/migrate-from-application-keys/" >}}Migrer des clés d'application vers des jetons d'accès{{< /nextlink >}}
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Bonnes pratiques :" >}}

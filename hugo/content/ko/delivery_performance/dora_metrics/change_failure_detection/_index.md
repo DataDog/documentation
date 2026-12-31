@@ -190,5 +190,5 @@ Datadog UI에서 배포 상태를 업데이트하려면 다음 단계를 따르�
 [1]: https://app.datadoghq.com/ci/settings/dora
 [2]: /ko/delivery_performance/dora_metrics/calculation/#change-failure-rate
 [3]: /ko/delivery_performance/dora_metrics/calculation/#failed-deployment-recovery-time
-[4]: /ko/api/latest/dora-metrics/#patch-a-deployment-event
+[4]: /ko/api/latest/delivery-performance/#mark-a-deployment-as-failed-by-id
 [5]: https://app.datadoghq.com/ci/dora?detail=deployments

@@ -6,12 +6,6 @@ aliases:
 - /fr/security/application_security/threats/inapp_waf_rules
 title: Règles WAF dans l'application
 ---
-{{< site-region region="gov" >}}
-<div class="alert alert-info">
-App and API Protection est en préversion sur le site Datadog Government US1-FED.
-</div>
-{{< /site-region >}}
-
 ## Présentation {#overview}
 
 Lorsque la protection des applications et des API (AAP) est activée, le SDK Datadog surveille activement tous les services web et les requêtes API à la recherche d'activités de sécurité suspectes.
@@ -101,7 +95,7 @@ Les services utilisant une politique sont visibles directement sur la page de ge
 
    **Remarque :** Une politique peut être appliquée à un ou plusieurs services, mais un service ne peut contenir qu'une seule _politique_.
 
-3. Mettez à jour le fichier pour inclure la définition JSON de votre nouvelle règle, en suivant la spécification ci-dessus. Exemple :
+3. Mettez à jour le fichier pour inclure la définition JSON de votre nouvelle règle, en suivant la spécification ci-dessus. Par exemple :
 
    {{< code-block lang="json" collapsible="true" >}}
     {

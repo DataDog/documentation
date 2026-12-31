@@ -15,8 +15,8 @@ further_reading:
     con Datadog Forms y Sheets
 - link: https://www.datadoghq.com/blog/advanced-analysis-tools/
   tag: Blog
-  text: Explore sus datos con Sheets, el editor DDSQL y Notebooks para un análisis
-    avanzado en Datadog
+  text: Explore sus datos con Sheets, el editor DDSQL y Notebooks para análisis avanzados
+    en Datadog
 title: Sheets
 ---
 ## Descripción general {#overview}
@@ -27,7 +27,7 @@ Sheets le permite manipular, transformar y analizar datos de Logs, monitoreo de 
 
 - [{{< ui >}}Table{{< /ui >}}](#table): Consulte datos en tiempo real desde una fuente de datos de Datadog y enriquécelos con columnas calculadas, búsquedas y filtros.
 - [{{< ui >}}Pivot{{< /ui >}}](#pivot): Resuma y agregue datos de una tabla con dimensiones y cálculos personalizados.
-- [{{< ui >}}Sheet{{< /ui >}}](#sheet-preview) (Vista previa): Una hoja de cálculos flexible de lienzo en blanco donde puede escribir fórmulas que hacen referencia a datos directamente desde una tabla para crear modelos, informes o realizar un seguimiento de las operaciones.
+- [{{< ui >}}Sheet{{< /ui >}}](#sheet): Una hoja de cálculo flexible, como un lienzo en blanco, donde puede escribir fórmulas que hacen referencia directamente a los datos de una tabla para crear modelos e informes o hacer un seguimiento de las operaciones.
 
 ## Tabla {#table}
 
@@ -80,11 +80,7 @@ Después de agregar una tabla de datos a una hoja de cálculo, analice y agregue
 
 Después de tener su tabla dinámica, puede hacer clic en {{< ui >}}Show Graphs{{< /ui >}} y agregar hasta seis widgets para graficar sus datos. Los tipos de widgets admitidos incluyen widgets de {{< ui >}}Top List{{< /ui >}}, {{< ui >}}Treemap{{< /ui >}} y {{< ui >}}Pie Chart{{< /ui >}}. Pase el cursor sobre el título del widget para eliminar, duplicar, expandir, exportar y reposicionar widgets. Para editar un widget, haga clic en el icono del lápiz. Las opciones de edición le permiten seleccionar el tipo de widget, elegir qué cálculo de tabla graficar (si hay más de uno) y especificar las filas, columnas y el número de agrupaciones graficadas por fila o columna.
 
-## Hoja (Vista previa) {#sheet-preview}
-
-{{< callout url="https://www.datadoghq.com/product-preview/flexible-spreadsheets-in-datadog-sheets/">}}
-Cree hojas de cálculo flexibles: diseñadas para permitirle empezar desde cero, crear modelos, realizar un seguimiento de operaciones y más.
-{{< /callout >}}
+## Sheet {#sheet}
 
 Una hoja es una hoja de cálculo flexible de lienzo en blanco con un motor de fórmulas completo. Úsela para crear modelos financieros, rastreadores operativos, plantillas de planificación o cualquier cálculo de forma libre que no se ajuste a un flujo de trabajo basado en consultas.
 
@@ -128,7 +124,7 @@ Las fórmulas de Sheets admiten todas las funciones enumeradas en la página [Fu
 
 #### Ejemplos {#examples}
 
-**Agregue una columna de tabla en Sheets**
+**Agregue una columna de tabla en una hoja**
 
 Sume todos los valores en la columna `duration_ms` de una tabla llamada "Error Logs":
 

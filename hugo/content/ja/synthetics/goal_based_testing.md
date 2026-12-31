@@ -1,5 +1,5 @@
 ---
-description: プロンプトベースの非決定的なエージェント型 Synthetic テストを使用して、ユーザーがアプリケーションで目標を達成できることを確認します。
+description: ユーザーが、プロンプトに基づいた非決定論的なエージェント型 Synthetic テストを使用して、アプリケーションで目標を達成できることを確認します。
 further_reading:
 - link: /synthetics/bits_testing/
   tag: ドキュメント
@@ -11,72 +11,78 @@ further_reading:
   tag: ドキュメント
   text: テストスイート
 - link: https://www.datadoghq.com/pricing/?product=synthetic-monitoring#products
-  tag: 料金体系
-  text: Synthetic Monitoring の料金体系
+  tag: 料金
+  text: Synthetic Monitoring の料金
 private: true
-title: Goal-Based Testing
+title: 目標ベースのテスト
 ---
-{{< beta-callout url="https://www.datadoghq.com/product-preview/bits-testing/" >}}
-Goal-Based Testing はプレビュー版です。待機リストへの参加をリクエストします。
-{{< /beta-callout >}}
+{{< callout url="https://www.datadoghq.com/product-preview/bits-testing/" >}}
+目標ベースのテストはプレビュー版です。アクセスをリクエストして、承認をお待ちください。
+{{< /callout >}}
 
 ## 概要 {#overview}
 
-Goal-Based Testing は、プロンプトベースの非決定的なエージェント型テストを使用して、ユーザーがアプリケーションで特定の目標を達成できるかを確認する Synthetic テストの一種です。AI 機能のテストや、継続的なテストメンテナンスを必要としない重要なユーザージャーニーの検証に適しています。
+目標ベースのテストは、プロンプトに基づいた非決定論的なエージェント型テストを使用して、ユーザーがアプリケーションで特定の目標を達成できることを確認する Synthetic テストの一種です。これは、AI 機能のテストや、継続的なテストのメンテナンスが不要であることが望ましい、重要なユーザージャーニーの検証に適しています。
 
-ブラウザテストとは異なり、ゴールベーステストは固定された記録済みのステップに従いません。その代わり、エージェントがアプリケーションを探索し、記述した目標に向かって複数の経路を試します。
+ブラウザテストとは異なり、目標ベースのテストは、記録された規定の手順に従うものではありません。代わりに、エージェントがアプリケーションを調べ、ユーザーが規定した目標を達成するために複数の方法を試します。
 
-## ゴールベーステストを作成 {#create-a-goal-based-test}
+## 目標ベースのテストを作成する {#create-a-goal-based-test}
 
-ゴールベーステストは、以下の 2 つの方法で作成できます。
+目標ベースのテストを作成するには、次の 2 つの方法があります。
 
-- [Bits Testing][1] で、ジャーニーのテストスイートの一部として自動生成します。
-- {{< ui >}}New Test{{< /ui >}}をクリックし、[Goal-Based test] を選択して手動で作成します。
+- ジャーニーのテストスイートの一部として、[Bits Testing][1] で自動的に生成します。
+- [{{< ui >}}New Test{{< /ui >}}] (新規テスト) をクリックし、[Goal-Based test] (目標ベースのテスト) を選択して手動で作成します。
 
-{{< img src="synthetics/goal_based_testing/goal_based_test_type_selection.png" alt="[New Synthetics Test] ダイアログで [Goal-Based Test] を選択した状態" style="width:50%;" >}}
+{{< img src="synthetics/goal_based_testing/goal_based_test.png" alt="[Goal-Based Test] が選択されている [New Synthetics Test] (新しい Synthetic テスト) ダイアログ" style="width:60%;" >}}
 
-ゴールベーステストを手動で作成する際は、以下を指定します。
+### 手動でのテスト作成 {#manual-test-creation}
 
-- テスト対象アプリケーションの **開始 URL**。
-- 平易な言葉でプロンプトとして記述する**ゴール** (例:「サポートチャットボットに製品の推奨を尋ねる」)。
-- テストを実行する**場所**。[サポートされている場所](#supported-locations)を参照してください。
-- オプションで、ログイン認証情報などの変数を再利用するための [Agent プロファイル][2]。
+目標ベースのテストを手動で作成するには、次のようにします。
 
-{{< img src="synthetics/goal_based_testing/goal_based_test_creation.png" alt="[New Goal-Based Test] パネルに開始 URL とゴールの入力フィールドを表示" style="width:60%;" >}}
+- テスト対象アプリケーションの **開始 URL** を入力します。
+- 明確な言葉でプロンプトとして**目標**を記述します (例: 「サポートチャットボットに製品を推奨するよう依頼する」)。
+- テストを実行する**場所**を選択します。「[サポートされている場所](#supported-locations)」を参照してください。
+- 必要に応じて、ログイン資格情報などの変数を再利用するために[プロファイル][2]を選択します。
+- [{{< ui >}}Run Now{{< /ui >}}] (今すぐ実行) をクリックします。
+
+{{< img src="synthetics/goal_based_testing/new_goal_based_test.png" alt="開始 URL および目標フィールドが示されている [New Goal-Based Test] (新しい目標ベースのテスト) パネル" style="width:80%;" >}}
 
 ### サポートされている場所 {#supported-locations}
 
-ゴールベーステストは、[Bits Testing の実行][4]に記載されている Datadog 管理下の場所からのみ実行されます。
+目標ベースのテストは、リモート実行を使用するプライベートロケーションを含め、Bits Testing と同じ場所から実行されます。「[Bits Testing ジョブのトリガー][4]」を参照してください。
 
-料金体系については、[Bits Testing の課金][3]を参照してください。
+## テスト実行の評価 {#evaluate-a-test-run}
 
-## Goal-Based Testing の実行評価方法 {#how-goal-based-testing-evaluates-a-run}
+目標ベースのテストを開始すると、エージェントは開始 URL から、ユーザーが目標を達成するために選択する可能性があるさまざまなパスに分岐しながら、アプリケーションを調べます。
 
-ゴールベーステストを開始すると、Agent は開始 URL からアプリケーションを探索し、ユーザーがゴールに向かって進む可能性のあるさまざまなパスに分岐します。
+実行が終了し、調査対象となった分岐のいずれかが目標を達成した場合は、テストで [**Pass**] (合格) の結果が報告されます。いずれの分岐も目標を達成しなかった場合、またはエージェントでエラーが発生した場合は、[**Fail**] (失敗) の結果が報告されます。目標ベースのテストでは、結果に加えて以下が表示されます。
 
-実行が終了すると、探索した分岐のいずれかがゴールに到達していれば、テストは **Pass** という結果を報告します。どの分岐もゴールに到達しなかった場合、または Agent がエラーに遭遇した場合は、**Fail** という結果を報告します。結果に加えて、Goal-Based Testing には以下が表示されます。
+- 合格または失敗の結果の根拠を説明する概要。
+- エージェントが実行したアクションの手順を一つずつ示し、具体的に何が行われたのかを確認できる手順の説明。
 
-- Pass または Fail の結果に至った根拠を説明する概要。
-- Agent が実行したアクションをステップごとにナビゲートでき、Agent が何を試みたかを正確に確認できます。
+{{< img src="synthetics/goal_based_testing/goal_based_test_run_result.png" alt="調査されたパス、失敗の理由、最終的なスクリーンショットが示されている、失敗した目標ベースのテスト実行" style="width:100%;" >}}
 
-{{< img src="synthetics/goal_based_testing/goal_based_test_run_result.png" alt="探索したパス、失敗の根拠、および最終スクリーンショットを示す、Fail となったゴールベーステストの実行結果" style="width:100%;" >}}
+## テストのスケジュールと編集 {#schedule-and-edit-a-test}
 
-## テストのスケジュール設定と編集 {#schedule-and-edit-a-test}
+最初の実行が完了したら、[{{< ui >}}Edit test{{< /ui >}}] (テストの編集) アイコンをクリックして次の操作を行います。
 
-最初の実行が完了したら、{{< ui >}}Edit test{{< /ui >}} アイコンをクリックして以下の操作を行います。
-
-- テストを定期的に実行するようスケジュールします。
+- テストを定期的に実行するようにスケジュールします。
 - テスト名を編集します。
 - タグを追加します。
-- 選択した Agent プロファイルを変更します。
+- 選択したプロファイルを変更します。
+- [{{< ui >}}Save Test{{< /ui >}}] (テストを保存) をクリックします。
 
-{{< img src="synthetics/goal_based_testing/goal_based_test_schedule.png" alt="ゴールベーステスト作成ウィザードのスケジュール設定ステップ (繰り返し間隔のオプション)" style="width:80%;" >}}
+{{< img src="synthetics/goal_based_testing/goal_based_test_schedule.png" alt="繰り返し間隔のオプションが表示された、目標ベースのテスト作成ウィザードのスケジュール設定ステップ" style="width:80%;" >}}
 
-## 参考資料 {#further-reading}
+## 請求 {#billing}
+
+料金については、「[Synthetic Monitoring の料金][3]」を参照してください。
+
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /ja/synthetics/bits_testing/
-[2]: /ja/synthetics/bits_testing/#agent-profiles
-[3]: /ja/synthetics/bits_testing/#billing
-[4]: /ja/synthetics/bits_testing/#run-bits-testing
+[2]: /ja/synthetics/bits_testing/#profiles
+[3]: https://www.datadoghq.com/pricing/?product=synthetic-monitoring#products
+[4]: /ja/synthetics/bits_testing/#trigger-a-bits-testing-job

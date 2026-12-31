@@ -2,8 +2,6 @@
 aliases:
 - /ja/observability_pipelines/destinations/datadog_apm/
 - /ja/observability_pipelines/destinations/opentelemetry/traces/
-- /ja/observability_pipelines/destinations/opentelemetry/metrics/
-- /ja/observability_pipelines/destinations/prometheus/
 description: Observability Pipelines Worker で利用可能な送信先について説明します。
 disable_toc: false
 further_reading:
@@ -12,7 +10,7 @@ further_reading:
   text: ログ処理パイプライン
 title: 送信先
 ---
-## 概要{#overview}
+## 概要 {#overview}
 
 Observability Pipelines Worker を使用すると、処理済みのログおよびメトリクスをさまざまな送信先に送信できます。ほとんどの Observability Pipelines の送信先は、イベントをバッチとして下流のインテグレーションに送信します。詳細については、[イベントのバッチ処理](#event-batching)を参照してください。一部の Observability Pipelines の送信先では、テンプレート構文をサポートするフィールドがあり、特定のフィールドの値に基づいてそれらを設定することができます。詳細については、[テンプレート構文](#template-syntax)を参照してください。
 
@@ -84,12 +82,16 @@ Observability Pipelines Worker を使用すると、処理済みのログおよ�
 - [Datadog Metrics][1]
 - [Elasticsearch][2]
 - [HTTP/S Client][3]
+- [OpenTelemetry][5]
+- [Prometheus][6]
 - [Splunk HEC][4]
 
 [1]: /ja/observability_pipelines/destinations/datadog_metrics/
 [2]: /ja/observability_pipelines/destinations/elasticsearch/
 [3]: /ja/observability_pipelines/destinations/http_client/
 [4]: /ja/observability_pipelines/destinations/splunk_hec/metrics
+[5]: /ja/observability_pipelines/destinations/opentelemetry/metrics
+[6]: /ja/observability_pipelines/destinations/prometheus/
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -114,7 +116,7 @@ Observability Pipelines Worker がテンプレート構文でフィールドを�
 | Prometheus*        | テナント ID                           | Worker はメトリクスを破棄します。 |
 | Splunk HEC        | インデックス<br>ソースタイプ                | Worker は Splunk で構成されたデフォルトのインデックスにログを送信します。<br>Worker のデフォルトは `httpevent` ソースタイプです。|
 
-*テンプレートには、たとえば `prefix-{{ tenant_id }}` or `prefix/{{ tenant_id }}`. Templates without a literal prefix, such as `などのリテラルプレフィックスが必要です。`{{ tenant_id }}` などのリテラルプレフィックスがないテンプレートは拒否されます。Worker はエラーをログに記録し、パイプラインは開始されません。
+*テンプレートには、たとえば `prefix-{{ tenant_id }} や prefix/{{ tenant_id }} のようなリテラルプレフィックスが必要です。などのリテラルプレフィックスが必要です。`{{ tenant_id }}` などのリテラルプレフィックスがないテンプレートは拒否されます。Worker はエラーをログに記録し、パイプラインは開始されません。
 
 #### 例 {#example}
 

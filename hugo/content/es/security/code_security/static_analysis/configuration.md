@@ -46,7 +46,7 @@ Los ID de reglas SAST nativas de IA utilizan el formato `datadog/<rule-name>` (p
 La configuración `use-default-rulesets` se aplica tanto a los conjuntos de reglas de SAST tradicional como a los de SAST nativo de IA. Si configura `use-default-rulesets: false`, incluya todos los conjuntos de reglas SAST tradicionales y nativos de IA que desee ejecutar. Por ejemplo, la siguiente configuración ejecuta los conjuntos de reglas de seguridad de Ruby y SAST nativo de IA:
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   use-default-rulesets: false
   use-rulesets:
@@ -57,7 +57,7 @@ sast:
 Para desactivar un conjunto de reglas SAST nativo de IA específico mientras conserva los otros conjuntos de reglas predeterminados, agréguelo a `ignore-rulesets`:
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   use-default-rulesets: true
   ignore-rulesets:
@@ -71,7 +71,7 @@ El siguiente formato de configuración se aplica a todas las ubicaciones de conf
 El archivo de configuración debe comenzar con una clave `schema-version`, seguida de una clave `sast` que contenga la configuración de análisis. La configuración está estructurada como se muestra a continuación:
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   use-default-rulesets: true
   use-rulesets:
@@ -142,7 +142,7 @@ Cada entrada en el mapa `ruleset-configs` configura un conjunto de reglas espec�
 
 | **Propiedad** | **Tipo** | **Descripción** | **Predeterminado** | **Mínimo `schema-version`** |
 | --- | --- | --- | --- | --- |
-| `only-paths` | Matriz | Rutas de archivo o patrones glob. Solo los archivos que coinciden con estos patrones se procesan para este conjunto de reglas. | Ninguno | `v1.0` |
+| `only-paths` | Array | Rutas de archivo o glob patterns. Solo los archivos que coinciden con estos patrones se procesan para este conjunto de reglas. | Ninguno | `v1.0` |
 | `ignore-paths` | Matriz | Rutas de archivo o patrones glob para excluir del análisis para este conjunto de reglas. | Ninguno | `v1.0` |
 | `rule-configs` | Objeto | Un mapa del nombre de la regla a su configuración. | Ninguno | `v1.0` |
 
@@ -152,8 +152,8 @@ Cada entrada en el mapa `rule-configs` de un ruleset configura una regla especí
 
 | **Propiedad** | **Tipo** | **Descripción** | **Predeterminado** | **Mínimo `schema-version`** |
 | --- | --- | --- | --- | --- |
-| `only-paths` | Matriz | Rutas de archivo o patrones glob. La regla se aplica solo a los archivos que coinciden con estos patrones. | Ninguno | `v1.0` |
-| `ignore-paths` | Matriz | Rutas de archivo o patrones glob para excluir. La regla no se aplica a los archivos que coinciden con estos patrones. | Ninguno | `v1.0` |
+| `only-paths` | Array | Rutas de archivo o glob patterns. La regla se aplica solo a los archivos que coinciden con estos patrones. | Ninguno | `v1.0` |
+| `ignore-paths` | Array | Rutas de archivo o glob patterns para excluir. La regla no se aplica a los archivos que coinciden con estos patrones. | Ninguno | `v1.0` |
 | `arguments` | Objeto | Parámetros y valores para la regla. Los valores pueden ser escalares o definirse por ruta. | Ninguno | `v1.0` |
 | `severity` | Cadena u objeto | La gravedad de la regla. Valores válidos: `ERROR`, `WARNING`, `NOTICE`, `NONE`. Puede ser un valor único o definirse por ruta. | Ninguno | `v1.0` |
 | `category` | Cadena | La categoría de la regla. Valores válidos: `BEST_PRACTICES`, `CODE_STYLE`, `ERROR_PRONE`, `PERFORMANCE`, `SECURITY`. | Ninguno | `v1.0` |
@@ -184,8 +184,8 @@ Los argumentos y la gravedad se pueden definir en uno de dos formatos:
 
    | **Clave** | **Tipo** | **Descripción** | **Predeterminado** |
    | --- | --- | --- | --- |
-   | `/` | Cualquiera | El valor predeterminado cuando no coincide ninguna ruta específica. | Ninguno |
-   | `specific path` | Cualquiera | El valor para archivos que coinciden con la ruta o el patrón glob especificado. | Ninguno |
+   | `/` | Cualquiera | El valor predeterminado cuando no coincide ninguna ruta específica. | None |
+   | `specific path` | Cualquiera | El valor para archivos que coinciden con la ruta o el patrón glob especificado. | None |
 
 El campo `category` acepta un único valor de cadena para todo el repositorio.
 
@@ -195,18 +195,18 @@ El objeto `global-config` controla la configuración de todo el repositorio:
 
 | **Propiedad** | **Tipo** | **Descripción** | **Predeterminado** | **Mínimo `schema-version`** |
 | --- | --- | --- | --- | --- |
-| `only-paths` | Matriz | Rutas de archivo o patrones glob. Solo se analizan los archivos que coinciden. | Ninguno | `v1.0` |
-| `ignore-paths` | Matriz | Rutas de archivo o patrones glob para excluir. Los archivos que coinciden no se analizan. | Ninguno | `v1.0` |
+| `only-paths` | Array | Rutas de archivo o glob patterns. Solo se analizan los archivos que coinciden. | Ninguno | `v1.0` |
+| `ignore-paths` | Array | Rutas de archivo o glob patterns para excluir. Los archivos que coinciden no se analizan. | Ninguno | `v1.0` |
 | `use-gitignore` | Booleano | Si se deben incluir entradas del archivo `.gitignore` en `ignore-paths`. | `true` | `v1.0` |
 | `ignore-generated-files` | Booleano | Si se deben incluir patrones de archivos generados comunes en `ignore-paths`. | `true` | `v1.0` |
-| `max-file-size-kb` | Número | Tamaño máximo de archivo (en kB) a analizar. Los archivos más grandes se ignoran. | `200` | `v1.0` |
+| `max-file-size-kb` | Number | Tamaño máximo de archivo (en kB) para analizar. Los archivos más grandes se ignoran. | `200` | `v1.0` |
 
 Ejemplo de configuración:
 
 Debido a que este ejemplo deshabilita los conjuntos de reglas predeterminados, el ejemplo incluye explícitamente `python-ai_sast` para conservar SAST nativo de IA para Python:
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   use-default-rulesets: false
   use-rulesets:
@@ -276,7 +276,7 @@ Si ambos archivos están presentes, `code-security.datadog.yaml` tiene prioridad
 Agregue una configuración de regla en su archivo `code-security.datadog.yaml`. El siguiente ejemplo ignora la regla `javascript-express/reduce-server-fingerprinting` para todos los directorios.
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.0
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   ruleset-configs:
     javascript-express:
@@ -291,7 +291,7 @@ sast:
 Agregue una configuración de regla en su archivo `code-security.datadog.yaml`. El siguiente ejemplo ignora la regla `javascript-express/reduce-server-fingerprinting` para un archivo específico. Para obtener más información sobre cómo ignorar por ruta, consulte [Personalice su configuración ](#customize-your-configuration).
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.0
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   ruleset-configs:
     javascript-express:

@@ -23,7 +23,7 @@ further_reading:
   text: Terraform による Synthetic プライベートロケーションの作成と管理
 title: Synthetic テストをプライベートロケーションから実行する
 ---
-## 概要{#overview}
+## 概要 {#overview}
 
 プライベートロケーションから、**内部用アプリケーションの監視や、パブリックインターネットから接続できないプライベートエンドポイントの監視**を行えます。これは以下にも使用できます。
 
@@ -935,7 +935,7 @@ docker run -d --restart unless-stopped -v $PWD/<MY_WORKER_CONFIG_FILE_NAME>.json
 
 ワーカーを特定の週次ビルドに固定するには、そのビルドとともに公開されている日付付きの不変タグ (`X.Y.Z-rc.N-browsers-YYYY-MM-DD` 形式) を使用してください。FIPS 準拠イメージは `datadog/synthetics-private-location-worker-fips:browsers-latest` として公開されています。
 
-**注**: `browsers-latest` ブラウザは Datadog が管理するロケーションでは検証されていないため、ブラウザテストが `latest` イメージの場合よりも不安定になる可能性があります。このチャネルは、安定性と引き換えに最新のブラウザバージョンを提供します。
+**注**：`browsers-latest` image は、安定性を犠牲にして最新バージョンのブラウザを提供します。これらのブラウザは Datadog が管理するロケーションでは検証されていないため、ブラウザテストは最新の image を使用するテストよりも不安定になる可能性があります。
 
 ### 内部エンドポイントをテストする {#test-your-internal-endpoint}
 

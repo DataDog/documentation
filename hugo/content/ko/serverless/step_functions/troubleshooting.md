@@ -4,7 +4,8 @@ title: AWS Step Functions용 Serverless Monitoring 문제 해결
 ## 트레이스가 보이지 않습니다{#i-cannot-see-any-traces}
 
 #### Step Function이 모든 로그를 보내도록 구성되었는지 확인 {#verify-that-your-step-function-is-configured-to-send-all-logs}
-- AWS 콘솔의 Step Function에서 `DD_TRACE_ENABLED` 태그가 `true`로 설정되어 있는지 확인하세요.
+- 추적 기능이 활성화되어 있는지 확인합니다. Datadog에서 [Generate APM Traces][9] 설정을 확인하거나, AWS 콘솔의 Step Function에서 `DD_TRACE_ENABLED` 태그가 `true`로 설정되어 있는지 확인합니다.
+- Step Function의 `DD_TRACE_ENABLED` 태그가 `false`으로 설정된 경우, 해당 태그가 Datadog의 구성보다 우선하며 Step Function은 추적되지 않습니다.
 - AWS 콘솔에서 Step Function의 로깅 탭을 엽니다. {{< ui >}}Log level{{< /ui >}}이 `ALL`로 설정되어 있고 {{< ui >}}Include execution data{{< /ui >}}가 선택되어 있는지 확인하세요.
 - CloudWatch 로그 그룹(로깅 탭에서도 확인 가능)에 동일한 리전의 Datadog Lambda Forwarder에 대한 구독 필터가 있는지 확인하세요.
 
@@ -12,10 +13,10 @@ title: AWS Step Functions용 Serverless Monitoring 문제 해결
 - Datadog Lambda Forwarder에서 오류 메시지를 확인하세요. API 키와 Datadog 사이트를 올바르게 설정했는지 확인하세요.
 - 환경 변수 `DEBUG`를 `DD_LOG_LEVEL`로 설정하여 Datadog Lambda Forwarder에서 `debug` 로그를 활성화하세요.
 
-#### Live Search에서 로그를 검색할 수 있고 DD_TRACE_ENABLED 태그가 있는지 확인 {#verify-that-logs-are-searchable-on-live-search-and-have-dd-trace-enabled-tag}
+#### Live Search에서 로그를 검색할 수 있는지 확인합니다. {#verify-that-logs-are-searchable-on-live-search}
 Datadog에서 [{{< ui >}}Logs{{< /ui >}} > {{< ui >}}Log Stream{{< /ui >}}][2]로 이동합니다. `source:stepfunction`을 검색합니다. 상태 머신을 몇 번 트리거해야 할 수도 있습니다. 이전 버전에서 Datadog Lambda Forwarder를 업그레이드해야 하는 경우, 업그레이드 후 Forwarder에 `DD_FETCH_STEP_FUNCTIONS_TAGS` 태그가 `true`로 설정되어 있는지 확인하세요. 업그레이드된 Forwarder에 `DD_FETCH_STEP_FUNCTIONS_TAGS` 태그가 없는 경우, Forwarder가 올바르게 업그레이드되지 않았을 수 있습니다.
 
-이전 단계에 따라 Forwarder 및 상태 머신 태그가 올바르게 설정되면 로그에 `DD_TRACE_ENABLED:true` 태그가 지정됩니다.
+태그를 사용하여 추적을 활성화하고 Forwarder 및 상태 머신 태그를 올바르게 설정하면 로그에 `DD_TRACE_ENABLED:true` 태그가 지정됩니다. Datadog의 [Generate APM Traces][9] 설정에서만 추적을 활성화하면 로그에 이 태그가 포함되지 않습니다. 이 경우 Datadog의 설정을 대신 확인합니다.
 
 #### Step Function이 최신 버전을 사용하고 있는지 확인 {#verify-that-your-step-function-is-using-the-latest-version}
 - AWS에서 Step Function API에 대한 업데이트를 릴리스하거나 더 최신 버전의 Step Function 정의를 도입할 수 있습니다. 이전 버전에서는 예상치 못한 로그 형식 지정이나 동작이 발생할 수 있습니다.
@@ -66,7 +67,7 @@ Datadog Lambda Forwarder를 배포하는 사용자 지정 방식을 사용하는
 - v3.121.0 이상을 사용하는 Forwarder에서 모든 Step Functions에 대한 트레이스를 활성화하려면 Forwarder 수준에서 `DD_STEP_FUNCTIONS_TRACE_ENABLED` 태그를 설정할 수도 있습니다.
 - Forwarder에 대한 IAM 역할에는 `tags:getResources` 권한이 있어야 합니다.
 - 상태 머신 CloudWatch 로그 그룹에서 Datadog Forwarder로의 구독 필터를 설정하세요.
-- 로그가 Datadog 백엔드에 도달하는지 확인하려면 {{< ui >}}Log Explorer{{< /ui >}} 페이지를 열고 {{< ui >}}Live{{< /ui >}} 검색 기간으로 `source:stepfunction`을 검색하세요(Datadog 로그 수집으로 들어오는 모든 로그가 표시됨). 로그가 보이지 않으면 잘못되었거나 유효하지 않은 API 키와 같은 Datadog Forwarder의 오류 로그가 있는지 확인하세요. 환경 변수 `DD_LOG_LEVEL`을 `DEBUG`로 추가하면 Forwarder 이슈를 디버깅하는 데 도움이 됩니다. Step Functions 로그가 보이면 해당 로그에 `dd_trace_enable:true` 태그가 있는지 확인하세요(모든 태그는 정규화됨). 몇 분 내에 해당 로그와 연결된 Step Function 트레이스를 확인할 수 있습니다.
+- 로그가 Datadog 백엔드에 도달하는지 확인하려면 {{< ui >}}Log Explorer{{< /ui >}} 페이지를 열고 {{< ui >}}Live{{< /ui >}} 검색 기간으로 `source:stepfunction`을 검색하세요(Datadog 로그 수집으로 들어오는 모든 로그가 표시됨). 로그가 보이지 않으면 잘못되었거나 유효하지 않은 API 키와 같은 Datadog Forwarder의 오류 로그가 있는지 확인하세요. 환경 변수 `DD_LOG_LEVEL`을 `DEBUG`로 추가하면 Forwarder 이슈를 디버깅하는 데 도움이 됩니다. Step Functions 로그가 표시되고 태그를 사용하여 추적을 활성화한 경우, 로그에 `dd_trace_enable:true` 태그가 있는지 확인합니다(모든 태그는 정규화됩니다). Datadog의 [Generate APM Traces][9] 설정에서만 추적을 활성화하면 로그에 이 태그가 포함되지 않습니다. 로그와 연결된 Step Function 추적은 몇 분 후에 나타납니다.
 
 
 [1]: /ko/logs
@@ -77,3 +78,4 @@ Datadog Lambda Forwarder를 배포하는 사용자 지정 방식을 사용하는
 [6]: /ko/serverless/step_functions/merge-step-functions-lambda/?tab=serverlessframework#merge-step-functions-traces-with-downstream-lambda-traces
 [7]: /ko/logs/log_configuration/indexes/#exclusion-filters
 [8]: /ko/serverless/step_functions/distributed-maps
+[9]: https://app.datadoghq.com/logs/apm-traces#step_functions

@@ -18,18 +18,22 @@ Create a file in `.github/workflows` to run a Datadog Static Code Analysis job.
 The following is a sample workflow file.
 
 ```yaml
+name: Datadog Static Code Analysis
 on: [push]
 
+permissions:
+  contents: read
+
 jobs:
-  check-quality:
+  static-analysis:
     runs-on: ubuntu-latest
     name: Datadog Static Analyzer
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
-      - name: Check code meets quality standards
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - name: Check code meets quality and security standards
         id: datadog-static-analysis
-        uses: DataDog/datadog-static-analyzer-github-action@v3
+        uses: DataDog/datadog-static-analyzer-github-action@8340f18875fcefca86844b5f947ce2431387e552 # v3.0.0
         with:
           dd_app_key: ${{ secrets.DD_APP_KEY }}
           dd_api_key: ${{ secrets.DD_API_KEY }}

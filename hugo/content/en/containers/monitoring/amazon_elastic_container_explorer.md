@@ -9,6 +9,9 @@ further_reading:
   - link: https://www.datadoghq.com/blog/ecs-managed-instances
     tag: Blog
     text: Monitor ECS Managed Instances with Datadog
+  - link: "https://www.datadoghq.com/blog/amazon-ecs-datadog-mcp-server/"
+    tag: "Blog"
+    text: "Troubleshoot Amazon ECS workloads from your AI agent with the Datadog MCP Server"
 ---
 
 {{< img src="infrastructure/livecontainers/orch_ecs_ex.png" alt="ECS Explorer displaying ECS tasks." style="width:80%;">}}

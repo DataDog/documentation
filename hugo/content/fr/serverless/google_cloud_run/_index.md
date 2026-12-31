@@ -30,12 +30,12 @@ Pour l'instrumentation, sélectionnez votre charge de travail ci-dessous pour ob
 
 {{< card-grid card_width="350px" >}}
   {{< image-card href="/serverless/google_cloud_run/containers" title="Containers" >}}
-  {{< image-card href="/serverless/google_cloud_run/jobs" title="Tâches" subtitle="(Aperçu)" >}}
+  {{< image-card href="/serverless/google_cloud_run/jobs" title="Tâches" >}}
   {{< image-card href="/serverless/google_cloud_run/functions" title="Fonctions" >}}
   {{< image-card href="/serverless/google_cloud_run/functions_1st_gen" title="Fonctions" subtitle="(1re génération)" >}}
 {{< /card-grid >}}
 
-## Lectures complémentaires {#further-reading}
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

@@ -1,21 +1,21 @@
 ---
+description: 複雑なアプリケーションアーキテクチャやマルチテナントシナリオ向けに、複数の名前付き RUM モバイル SDK インスタンスを設定および管理します。
 further_reading:
-- link: /real_user_monitoring/explorer
+- link: /real_user_monitoring/investigate_problems/explore_retained_data/
   tag: ドキュメント
-  text: RUM データを Explorer で確認
-title: Mobile SDK の複数インスタンスの使用
+  text: Explorer で RUM データを可視化する
+title: モバイル SDK の複数インスタンスを使用する
 ---
+## 概要 {#overview}
 
-## 概要
 
+<div class="alert alert-info">SDK の複数インスタンスを使用するには、バージョン <code>2.0.0</code> 以降を使用する必要があります。<a href="https://docs.datadoghq.com/real_user_monitoring/guide/mobile-sdk-upgrade">RUM モバイル SDK のアップグレード</a>ガイドを参照してください。</div>
 
-<div class="alert alert-info">複数の SDK インスタンスを使用するには、バージョン <code>2.0.0</code> 以降にアップグレードする必要があります。<a href="https://docs.datadoghq.com/real_user_monitoring/guide/mobile-sdk-upgrade">RUM Mobile SDK のアップグレード</a> ガイドを参照してください。</div>
+このガイドに従って、SDK の複数の名前付きインスタンスを使用します。SDK の多くのメソッドは、引数として SDK インスタンスを任意で受け取ります。指定されない場合、その呼び出しはデフォルト (名前なし) の SDK インスタンスに関連付けられます。
 
-このガイドに従って、複数の名前付き SDK インスタンスを使用してください。SDK の多くのメソッドは、オプションで SDK インスタンスを引数として受け取ります。指定しない場合、その呼び出しはデフォルト (名前なし) の SDK インスタンスに関連付けられます。
+**注**: SDK インスタンス名は、アプリケーションの実行間で一貫している必要があります。SDK イベントの保存パスは、SDK インスタンス名によって決まります。
 
-**注**: SDK インスタンス名は、アプリケーションの起動間で一貫している必要があります。SDK のイベントの保存パスはこれに依存します。
-
-**注**: Session Replay は同時に 1 つの Core でのみ実行できます。別の Core に切り替えるには、まず現在実行中の Core を停止してください。
+**注**: Session Replay は、一度に 1 つのコアでしか実行できません。別のコアに切り替えるには、まず Session Replay が現在実行されているコアを停止します。
 
 {{< tabs >}}
 {{% tab "Android" %}}
@@ -28,12 +28,17 @@ Datadog.setUserInfo(userInfo, sdkCore = namedSdkInstance)
 
 Logs.enable(logsConfig, namedSdkInstance)
 val logger = Logger.Builder(namedSdkInstance)
-    ...
+    // ...
     .build()
 
 Trace.enable(traceConfig, namedSdkInstance)
-val tracer = AndroidTracer.Builder(namedSdkInstance)
-    ...
+
+// OpenTelemetry (recommended)
+val tracer  = GlobalOpenTelemetry.get().getTracer("...")
+
+// Datadog API
+val tracer = DatadogTracing.newTracerBuilder(namedSdkInstance)
+    // ...
     .build()
 
 Rum.enable(rumConfig, namedSdkInstance)
@@ -47,13 +52,13 @@ SessionReplay.enable(sessionReplayConfig, namedSdkInstance)
 ```
 
 **注**:
-WebView コンポーネントでインスツルメンテーションを機能させるには、WebView で JavaScript を有効にすることが非常に重要です。有効にするには、以下のコードスニペットを使用します。
+WebView コンポーネントでインストルメンテーションを機能させるには、WebView で JavaScript が有効になっていることが非常に重要です。有効にするには、次のコードスニペットを使用できます。
 
 ```kotlin
-    webView.settings.javaScriptEnabled = true
+webView.settings.javaScriptEnabled = true
 ```
 
-名前付き SDK インスタンスは `Datadog.getInstance(<name>)` を呼び出して取得でき、特定の SDK インスタンスが初期化済みかどうかは `Datadog.isInitialized(<name>)` メソッドで確認できます。
+`Datadog.getInstance(<name>)` を呼び出して名前付き SDK インスタンスを取得し、`Datadog.isInitialized(<name>)` メソッドを使用してその SDK インスタンスが初期化されているかどうかを確認できます。
 
 {{% /tab %}}
 {{% tab "iOS" %}}
@@ -65,8 +70,8 @@ import DatadogLogs
 import DatadogTrace
 
 let core = Datadog.initialize(
-    with: configuration, 
-    trackingConsent: trackingConsent, 
+    with: configuration,
+    trackingConsent: trackingConsent,
     instanceName: "my-instance"
 )
 
@@ -82,7 +87,7 @@ Trace.enable(in: core)
 SessionReplay.enable(with: sessionReplayConfig, in: core)
 ```
 
-名前付き SDK インスタンスが初期化されたら、`Datadog.sdkInstance(named: "<name>")` を呼び出して取得し、以下のとおりに使用できます。
+名前付き SDK インスタンスが初期化されたら、`Datadog.sdkInstance(named: "<name>")` を呼び出して取得し、以下のように使用できます。
 
 ```swift
 import DatadogCore
@@ -90,32 +95,34 @@ import DatadogCore
 let core = Datadog.sdkInstance(named: "my-instance")
 ```
 
-### ログ
+### ログ {#logs}
+
 ```swift
 import DatadogLogs
 
 let logger = Logger.create(in: core)
 ```
 
-### Trace
+### トレース {#trace}
+
 ```swift
 import DatadogRUM
 
 let monitor = RUMMonitor.shared(in: core)
 ```
 
-### RUM
+### RUM {#rum}
+
 ```swift
 import DatadogRUM
 
 let monitor = RUMMonitor.shared(in: core)
 ```
-
 
 {{% /tab %}}
 {{< /tabs >}}
 
 
-## その他の参考資料
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}

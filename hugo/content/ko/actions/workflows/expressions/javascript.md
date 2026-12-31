@@ -6,7 +6,7 @@ title: JavaScript 표현식
 type: multi-code-lang
 ---
 {{< site-region region="gov2" >}}
-<div class="alert alert-info">Workflow Automation은 선택한 Datadog 사이트({{< region-param key=dd_site_name >}})에서 미리보기로 제공됩니다.</div>
+<div class="alert alert-info">Workflow Automation은 선택한 Datadog 사이트에서 Preview로 제공됩니다({{< region-param key=dd_site_name >}}).</div>
 {{< /site-region >}}
 
 JavaScript(JS)는 인라인 표현식을 사용하거나 전용 JS {{< ui >}}Function{{< /ui >}} 및 {{< ui >}}Expression{{< /ui >}} 작업을 통해 워크플로에서 사용할 수 있습니다.
@@ -67,8 +67,8 @@ _.includes($.Steps.Array_function.data, "Bits")
 함수 작업을 사용하면 여러 표현식이 필요한 변수 할당 및 복잡한 데이터 변환을 수행할 수 있습니다.
 
 함수 작업을 추가하려면 다음 단계를 수행하세요.
-- 새 워크플로에서 {{< ui >}}Add step{{< /ui >}}을 클릭하고 `function`을 검색합니다. {{< ui >}}Function{{< /ui >}} 작업을 선택하여 워크플로에 추가합니다.
-- 기존 워크플로에서 {{< ui >}}\+{{< /ui >}}를 클릭하고 `function`을 검색합니다. {{< ui >}}Function{{< /ui >}} 작업을 선택하여 워크플로에 추가합니다.
+- 새 워크플로에서 {{< ui >}}Add step{{< /ui >}}를 클릭하고 `function`를 검색합니다. {{< ui >}}Function{{< /ui >}} 작업을 선택하여 워크플로에 추가합니다.
+- 기존 워크플로에서 {{< ui >}}\+{{< /ui >}}을 클릭하고 `function`를 검색합니다. {{< ui >}}Function{{< /ui >}} 작업을 선택하여 워크플로에 추가합니다.
 
 #### AI를 사용하여 함수 단계 작성{#write-function-steps-with-ai}
 
@@ -82,7 +82,7 @@ Bits AI를 사용하면 {{< ui >}}Function{{< /ui >}} 단계에 맞춘 JavaScrip
 
 ### 표현식 단계 {#expression-step}
 
-대부분의 경우 전용 표현식 단계 대신 인라인 표현식을 사용합니다. 표현식 작업은 한 줄 코드를 허용합니다. 예: `[1, 2, 3].filter(x => x < 3)` 표현식에서는 변수 할당을 사용할 수 없습니다.
+대부분의 경우 전용 표현식 단계 대신 인라인 표현식을 사용합니다. 표현식 작업은 한 줄 코드를 허용합니다. 예를 들어, `[1, 2, 3].filter(x => x < 3)`입니다. 표현식에서는 변수 할당을 사용할 수 없습니다.
 
 표현식 작업을 추가하려면 다음 단계를 수행하세요.
 - 새 워크플로에서 {{< ui >}}Add step{{< /ui >}}을 클릭하고 `expression`을 검색합니다. {{< ui >}}Expression{{< /ui >}} 작업을 선택하여 워크플로에 추가합니다.
@@ -92,7 +92,25 @@ Bits AI를 사용하면 {{< ui >}}Function{{< /ui >}} 단계에 맞춘 JavaScrip
 
 ## 표현식 및 함수 테스트 {#test-expressions-and-functions}
 
-[워크플로 단계 테스트][3] 방법을 살펴보려면 테스트 및 디버그 페이지를 참조하세요.
+이전 단계를 실행하지 않고 [워크플로 단계를 테스트][3]하려면 테스트 대화 상자의 {{< ui >}}Resolve variables{{< /ui >}} 아래에 샘플 출력을 입력합니다. 표현식이나 함수에 있는 변수 참조를 변경하지 않습니다.
+
+예를 들어 다음 표현식을 테스트하는 경우:
+
+```js
+_.includes($.Steps.Array_function.data, "Bits")
+```
+
+{{< ui >}}Resolve variables{{< /ui >}} 아래에서 `$.Steps.Array_function`에 다음 샘플 출력을 입력합니다.
+
+```json
+{"data": ["Bits", "Logs"]}
+```
+
+{{< ui >}}Test{{< /ui >}}를 클릭합니다. 이 표현식은 `true` 값을 반환합니다. `false` 사례를 테스트하려면 샘플 출력을 다음과 같이 변경합니다.
+
+```json
+{"data": ["Logs"]}
+```
 
 [1]: https://lodash.com/
 [2]: /ko/actions/workflows/variables/

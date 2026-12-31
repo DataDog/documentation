@@ -1,6 +1,4 @@
 ---
-aliases:
-- /es/observability_pipelines/sources/prometheus
 description: Obtenga información sobre las fuentes disponibles para el Observability
   Pipelines Worker.
 disable_toc: false
@@ -20,7 +18,9 @@ title: Fuentes
 
 Utilice las fuentes de Observability Pipelines para recibir registros o métricas de diferentes fuentes de datos. Las fuentes tienen diferentes requisitos previos y configuraciones. Algunas fuentes también deben configurarse para enviar datos al Observability Pipelines Worker.
 
-Seleccione una fuente en el menú de navegación de la izquierda para ver más información sobre ella.
+**Notas**:
+- Puede agregar un total de 10 fuentes para una canalización.
+- Si agrega varias fuentes del mismo tipo a una canalización, debe usar [Secrets Management][4]. Por ejemplo, si agrega dos fuentes HTTP Client para dos HTTP clients diferentes, debe usar identificadores de secreto para la URL del punto de conexión del HTTP client. No puede usar el `SOURCE_HTTP_CLIENT_ENDPOINT_URL` predeterminado para almacenar dos URI de cliente HTTP diferentes.
 
 ## Fuentes {#sources}
 
@@ -34,6 +34,7 @@ Estas son las fuentes disponibles:
 - [Amazon S3][3]
 - [Azure Event Hubs][4]
 - [Cloudflare Logpush][5]
+- [CrowdStrike Falcon Data Replicator (FDR)][26]
 - [Datadog Agent][6]
 - [Filebeat][7]
 - [Fluentd and Fluent Bit][8]
@@ -50,6 +51,7 @@ Estas son las fuentes disponibles:
 - [Socket][19]
 - [Splunk HTTP Event Collector (HEC)][20]
 - [Splunk Heavy o Universal Forwarders (TCP)][21]
+- [SQL Server][27]
 - [Sumo Logic Hosted Collector][22]
 - [Syslog][23]
 - [WebSocket][24]
@@ -78,15 +80,19 @@ Estas son las fuentes disponibles:
 [22]: /es/observability_pipelines/sources/sumo_logic/
 [23]: /es/observability_pipelines/sources/syslog/
 [24]: /es/observability_pipelines/sources/websocket/
+[26]: /es/observability_pipelines/sources/crowdstrike_fdr/
+[27]: /es/observability_pipelines/sources/sql_server/
 
 {{% /tab %}}
 {{% tab "Métricas" %}}
 
 - [Datadog Agent][1]
 - [OpenTelemetry][2]
+- [Prometheus][25]
 
 [1]: /es/observability_pipelines/sources/datadog_agent/
 [2]: /es/observability_pipelines/sources/opentelemetry/
+[25]: /es/observability_pipelines/sources/prometheus/
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -169,3 +175,4 @@ Para que el servidor del Worker confíe en el certificado autofirmado:
 [1]: https://app.datadoghq.com/observability-pipelines
 [2]: /es/observability_pipelines/monitoring_and_troubleshooting/troubleshooting/#use-tap-to-see-your-data
 [3]: https://letsencrypt.org/
+[4]: /es/observability_pipelines/configuration/secrets_management/

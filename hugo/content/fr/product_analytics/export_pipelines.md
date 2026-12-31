@@ -6,7 +6,7 @@ further_reading:
 - link: /product_analytics/
   tag: Documentation
   text: En savoir plus sur Product Analytics
-- link: /real_user_monitoring/rum_without_limits/
+- link: /real_user_monitoring/retain_and_recover_valuable_sessions/
   tag: Documentation
   text: En savoir plus sur RUM without Limits
 - link: /real_user_monitoring/
@@ -15,10 +15,6 @@ further_reading:
 private: true
 title: Export Pipelines
 ---
-{{< callout url="https://www.datadoghq.com/product-preview/export-pipelines/" btn_hidden="false" header="Rejoignez la Preview !">}}
-Export Pipelines est en version préliminaire.
-{{< /callout >}}
-
 ## Présentation {#overview}
 
 Export Pipelines diffuse vos événements ingérés de Real User Monitoring (RUM) et de Product Analytics vers un bucket de stockage cloud que vous possédez — Amazon S3, Azure Blob Storage ou Google Cloud Storage — au format JSON ou Parquet.
@@ -49,7 +45,10 @@ Chaque pipeline effectue des exportations en continu et indépendamment des autr
 
 - Product Analytics est activé sur l'application (ou RUM, ou les deux).
 - L'intégration Datadog pour votre fournisseur cloud est configurée : [Amazon Web Services][6], [Azure][7] ou [Google Cloud][8].
-- Votre utilisateur Datadog dispose de l'autorisation `rum_write_archives`. Consultez [Contrôle d'accès basé sur les rôles][1].
+- Votre utilisateur Datadog dispose de l'autorisation de lecture pour l'intégration cloud correspondant à votre destination. Consultez [Contrôle d'accès basé sur les rôles][1]. Les autorisations de lecture pour chaque intégration sont :
+    - Amazon S3 : `aws_configuration_read`
+    - Azure Blob Storage : `azure_configuration_read`
+    - Google Cloud Storage : `gcp_configuration_read`
 
 ## Configurer un pipeline d'exportation {#set-up-an-export-pipeline}
 
@@ -213,7 +212,7 @@ Dans la [console Google Cloud][1], [créez un bucket GCS][2] pour vos exportatio
 
 Une fois créé, un pipeline affiche l'un de ces états sur la page Export Pipelines:
 
-| Statut| Signification|
+| Statut   | Signification                                                                                                                        |
 |----------|--------------------------------------------------------------------------------------------------------------------------------|
 | Active   | Datadog exporte les événements avec succès.                                                                                      |
 | Pending  | Le pipeline vient d'être créé ou mis à jour. Patientez quelques minutes avant le premier téléversement.                                         |

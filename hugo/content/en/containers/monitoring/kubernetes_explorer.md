@@ -350,7 +350,7 @@ Open the [Kubernetes Explorer][8] and filter by your cluster name. All core Kube
 
 ### Add custom tags to resources
 
-To ease filtering, you can add custom tags to your Kubernetes resources through the `DD_ORCHESTRATOR_EXPLORER_EXTRA_TAGS` environment variable. **These tags only appear in Kubernetes Explorer.**
+To ease filtering, you can add custom tags to your Kubernetes resources. With the Datadog Agent, use the `DD_ORCHESTRATOR_EXPLORER_EXTRA_TAGS` environment variable. With the OpenTelemetry Collector, use resource attributes. **These tags appear only in Kubernetes Explorer.**
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
@@ -426,6 +426,58 @@ Set the environment variable on both the Process Agent and Cluster Agent contain
 ```
 
 {{% /tab %}}
+{{% tab "OpenTelemetry" %}}
+
+{{< site-region region="gov,gov2" >}}<div class="alert alert-warning">This feature is not available for {{< region-param key="dd_site_name" >}}.</div>{{< /site-region >}}
+
+Add a [`resource`][1] processor to the logs pipeline that uses the `k8sobjects` receiver. Each attribute that you set becomes a tag on your Kubernetes resources. This works the same way for every OpenTelemetry installation method.
+
+For example, the following Collector configuration adds the `team:<TEAM_NAME>` tag:
+
+```yaml
+processors:
+  resource/custom-tags:
+    attributes:
+      - key: team
+        value: "<TEAM_NAME>"
+        action: upsert
+
+service:
+  pipelines:
+    logs:
+      receivers: [k8sobjects]
+      processors: [..., resource/custom-tags]
+```
+
+Keep the pipeline's existing receivers and exporters, and replace `...` with the processors that the pipeline already uses. Then, redeploy the Collector.
+
+You can set the [unified service tags][2] `env`, `service`, and `version` in any of these ways:
+
+- **For all resources**: In the same `resource` processor, set the `deployment.environment.name` (`env`), `service.name` (`service`), and `service.version` (`version`) attributes.
+- **For a single resource**: Add these annotations to the Kubernetes resource:
+
+  ```yaml
+  metadata:
+    annotations:
+      resource.opentelemetry.io/deployment.environment.name: "<ENV>"
+      resource.opentelemetry.io/service.name: "<SERVICE>"
+      resource.opentelemetry.io/service.version: "<VERSION>"
+  ```
+
+  You can also use the `tags.datadoghq.com/env`, `tags.datadoghq.com/service`, and `tags.datadoghq.com/version` labels.
+
+If you set the same tag in more than one way, Datadog uses the first value that it finds, in this order:
+
+1. The `tags.datadoghq.com/*` labels
+2. The `resource` processor attributes
+3. The `resource.opentelemetry.io/*` annotations
+
+Annotations do not override values that you set in the `resource` processor. To override those values for a single resource, use the `tags.datadoghq.com/*` labels.
+
+[1]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/resourceprocessor
+[2]: /getting_started/tagging/unified_service_tagging/
+
+{{% /tab %}}
 {{< /tabs >}}
 
 ## Usage
@@ -489,6 +541,8 @@ The other tabs show more information for troubleshooting the selected resource:
 For a detailed dashboard of this resource, click the View Dashboard in the top right corner of this panel.
 
 {{< img src="infrastructure/livecontainers/view-pod-dashboard.png" alt="A link to a pod dashboard from Live Containers overview" style="width:80%;">}}
+
+With [Kubernetes Actions][12], you can also run actions on a resource from its side panel, such as deleting a pod or rolling back a deployment.
 
 ### Resource utilization
 
@@ -722,3 +776,4 @@ Percents (`*_pct_*`) are stored as floats, where `0.0` is 0%, and `1.0` is 100%.
 [9]: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
 [10]: https://kubernetes.io/docs/concepts/overview/working-with-objects/field-selectors/
 [11]: https://github.com/DataDog/helm-charts/tree/master/charts/datadog
+[12]: /containers/monitoring/kubernetes_actions/

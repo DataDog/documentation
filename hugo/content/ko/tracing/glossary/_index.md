@@ -6,22 +6,22 @@ aliases:
 description: 서비스, 리소스, 트레이스, 스팬, 계측 및 분산 트레이싱을 위한 기타 주요 개념을 포함한 필수 APM 용어를 알아보세요.
 further_reading:
 - link: /tracing/trace_collection/
-  tag: 문서
+  tag: 설명서
   text: 애플리케이션에서 APM 트레이싱을 설정하는 방법 알아보기
 - link: /internal_developer_portal/catalog/
-  tag: 문서
+  tag: 설명서
   text: Datadog에 보고하는 서비스 검색 및 카탈로그화
 - link: /tracing/services/service_page/
-  tag: 문서
+  tag: 설명서
   text: Datadog 서비스에 관해 자세히 알아보기
 - link: /tracing/services/resource_page/
-  tag: 문서
+  tag: 설명서
   text: 리소스 성능 및 트레이스 자세히 살펴보기
 - link: /tracing/trace_explorer/trace_view/
-  tag: 문서
+  tag: 설명서
   text: Datadog에서 트레이스를 읽는 방법 알아보기
 - link: /monitors/types/apm/
-  tag: 문서
+  tag: 설명서
   text: APM 모니터링에 대해 알아보기
 title: APM 이용 약관
 ---
@@ -131,7 +131,7 @@ Baggage는 분산 시스템에서 서비스 경계를 넘어 키-값 쌍(즉, ba
 [13]: /ko/tracing/metrics/runtime_metrics/
 [14]: /ko/tracing/trace_pipeline/trace_retention/#trace-search-and-analytics-on-indexed-spans
 [15]: /ko/tracing/metrics/metrics_namespace/
-[16]: https://app.datadoghq.com/metric/summary
+[16]: https://app.datadoghq.com/metric/catalog
 [17]: https://app.datadoghq.com/monitors/create
 [18]: /ko/tracing/trace_explorer/query_syntax/#facets
 [19]: /ko/tracing/trace_pipeline/trace_retention/#retention-filters

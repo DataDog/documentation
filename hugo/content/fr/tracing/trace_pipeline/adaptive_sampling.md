@@ -1,8 +1,9 @@
 ---
 aliases:
 - /fr/tracing/guide/adaptive_sampling
-description: Ajustez automatiquement les taux d'échantillonnage pour respecter des
-  budgets spécifiques tout en conservant une visibilité sur les endpoints de service.
+description: Ajuster automatiquement les taux d'échantillonnage pour atteindre une
+  cible précise tout en conservant une visibilité sur les points de terminaison des
+  services.
 disable_toc: false
 further_reading:
 - link: /tracing/trace_pipeline/ingestion_mechanisms
@@ -20,12 +21,12 @@ title: Échantillonnage adaptatif
 ---
 ## Présentation {#overview}
 
-L'échantillonnage adaptatif **Datadog** vous aide à capturer des traces plus pertinentes tout en restant proche d'un budget spécifique (gigaoctets ingérés).
+L'**échantillonnage adaptatif** de Datadog vous aide à capturer des traces plus pertinentes tout en restant proche d'une cible spécifique (gigaoctets ingérés).
 
 Lorsque vous choisissez l'échantillonnage adaptatif comme stratégie d'échantillonnage, vous sélectionnez un volume mensuel cible pour l'ingestion de traces pour un ou plusieurs services. Cela garantit que la consommation de ces services correspond au volume cible à la fin du mois, tout en conservant une visibilité sur leurs endpoints.
 
 L'échantillonnage adaptatif utilise la [configuration à distance][3] ainsi que les mécanismes de [règles d'échantillonnage][7] existants pour ajuster dynamiquement les taux d'échantillonnage pour chaque combinaison d'environnement, de service et de ressource. Cela vous aide à :
-- Respectez votre budget mensuel spécifié.
+- Respectez votre cible mensuelle spécifiée.
 - Assurez la visibilité des services et endpoints à faible trafic en capturant au moins une trace pour chaque combinaison de service, ressource et environnement toutes les 5 minutes.
 
 Pour configurer les services afin d'utiliser l'échantillonnage adaptatif, suivez les instructions ci-dessous.
@@ -77,25 +78,25 @@ Des limites s'appliquent aux combinaisons de services et d'environnements en fon
 
 Pour commencer avec l'échantillonnage adaptatif, vous devez d'abord choisir un paramètre de stratégie cible :
 
-- {{< ui >}}Set Budget by Number of APM Hosts{{< /ui >}} : Configurez un budget proportionnel à votre allocation et au nombre de services intégrés (par exemple, en fonction du nombre de hosts APM)
-- {{< ui >}}Set Budget by Data Volume{{< /ui >}} : Configurez une cible fixe en gigaoctets par mois
+- {{< ui >}}Set Target by Number of APM Hosts{{< /ui >}} : Configurez une cible proportionnelle à votre allocation et au nombre de services intégrés (par exemple, en fonction du nombre d'APM hosts)
+- {{< ui >}}Set Target by Data Volume{{< /ui >}} : Configurez une cible fixe en gigaoctets par mois
 
 
-|          | Budget par nombre de hosts APM                                                                                                              | Budget par volume de données                                                                 |
+|          | Cible par nombre d'APM hosts                                                                                                              | Cible par volume de données                                                                 |
 |----------|--------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
-| **Avantages** | S'adapte au nombre de hosts APM et au nombre de services intégrés ; vous n'avez à le configurer qu'une seule fois | Garantit que vous ne dépasserez jamais votre budget |
-| **Inconvénients** | Ne convient pas si vous souhaitez rester en dessous d'un volume spécifique, car il peut varier en fonction du nombre de hosts envoyant des données APM à Datadog | Vous devez modifier le budget à chaque fois que vous intégrez un nouveau service à l'échantillonnage adaptatif |
+| **Avantages** | S'adapte au nombre d'APM hosts et au nombre de services intégrés ; vous n'avez à le configurer qu'une seule fois | Vous aide à rester dans les limites de votre cible |
+| **Inconvénients** | Ne convient pas si vous souhaitez rester en dessous d'un volume précis, car celui-ci peut varier selon le nombre d'hôtes envoyant des données APM à Datadog | Vous devez modifier la cible chaque fois que vous intégrez un nouveau service à l'échantillonnage adaptatif |
 
 Pour définir l'objectif mensuel d'échantillonnage adaptatif :
 1. Accédez à la page [Ingestion Control][18].
 2. Cliquez sur {{< ui >}}Manage Adaptive Sampling Target{{< /ui >}}.
   {{< img src="/tracing/guide/adaptive_sampling/adaptive_sampling_target_cta.png" alt="Appel à l'action pour définir l'objectif d'échantillonnage adaptatif" style="width:100%;">}}
 3. Choisissez une stratégie cible pour l'échantillonnage :
-   - [Définissez le budget par nombre de hosts APM](#set-budget-by-number-of-apm-hosts-recommended)
-   - [Définissez le budget par volume de données](#set-budget-by-data-volume)
+   - [Définir la cible par nombre d'APM hosts](#set-target-by-number-of-apm-hosts-recommended)
+   - [Définir la cible par volume de données](#set-target-by-data-volume)
 4. Cliquez sur {{< ui >}}Apply{{< /ui >}}.
 
-### Définissez le budget par nombre de hosts APM (Recommandé) {#set-budget-by-number-of-apm-hosts-recommended}
+### Définir la cible par nombre d'APM hosts (recommandé) {#set-target-by-number-of-apm-hosts-recommended}
 
 {{< img src="/tracing/guide/adaptive_sampling/percentage_based_target_setting.png" alt="Définition de l'objectif basée sur un pourcentage :" style="width:100%;">}}
 
@@ -109,12 +110,12 @@ Définissez votre objectif mensuel en pourcentage de votre allocation. En bas de
 
 Ce volume cible mensuel est recalculé toutes les 30 minutes.
 
-### Définissez le budget par volume de données{#set-budget-by-data-volume}
+### Définir la cible par volume de données {#set-target-by-data-volume}
 
 {{< img src="/tracing/guide/adaptive_sampling/volume_based_target_setting.png" alt="Définition de l'objectif basée sur le volume" style="width:100%;">}}
 
-Si vous configurez le premier service pour l'échantillonnage adaptatif, assurez-vous que l'objectif de volume d'ingestion est `>0`. Pour les services suivants, vous devez augmenter le budget alloué après l'intégration du nouveau service afin de prendre en compte le nouveau volume.  
-  <div class="alert alert-info">Le budget configuré est uniquement alloué aux services inscrits à l'échantillonnage adaptatif. Il n'inclut pas le volume ingéré provenant de services non inscrits à l'échantillonnage adaptatif, de règles d'échantillonnage locales ou d'autres <a href="/tracing/trace_pipeline/ingestion_mechanisms#in-the-agent">mécanismes d'échantillonnage</a> configurés localement dans l'Agent ou les SDK.</div>
+Si vous configurez le premier service pour l'échantillonnage adaptatif, définissez la cible de volume d'ingestion sur une valeur supérieure à `0`. Pour les services suivants, vous devez augmenter la cible allouée après l'intégration du nouveau service afin de prendre en compte le nouveau volume.  
+  <div class="alert alert-info">La cible configurée est uniquement allouée aux services intégrés à l'échantillonnage adaptatif. Il n'inclut pas le volume ingéré provenant de services non intégrés à l'échantillonnage adaptatif, de règles d'échantillonnage locales ou d'autres <a href="/tracing/trace_pipeline/ingestion_mechanisms#in-the-agent">mécanismes d'échantillonnage</a> configurés localement dans l'Agent ou les SDK.</div>
 
 ## Configurez l'échantillonnage adaptatif pour un service{#configure-adaptive-sampling-for-a-service}
 
@@ -152,7 +153,7 @@ Pour intégrer un service à l'échantillonnage adaptatif :
 5. (Facultatif) Configurez des [taux d'échantillonnage][15] explicites pour des ressources spécifiques, pour lesquelles vous souhaitez capturer plus (par exemple, 100 % des endpoints `GET /checkout`) ou moins (par exemple, 0,1 % des requêtes `/health`) de données.
 6. Cliquez sur {{< ui >}}Apply{{< /ui >}}.
 
-<div class="alert alert-info">Si l'application de cette configuration <strong>à distance</strong> est désactivée, assurez-vous que les <a href="#requirements">exigences de Remote Configuration</a> sont remplies.</div>
+<div class="alert alert-info">Si l'application de cette configuration <strong>Remote Configuration</strong> est désactivée, assurez-vous que les <a href="#requirements">exigences de Remote Configuration</a> sont remplies.</div>
 
 {{< img src="/tracing/guide/adaptive_sampling/adaptive_sampling_setting_modal.png" alt="Modale des paramètres d'échantillonnage adaptatif" style="width:70%;">}}
 

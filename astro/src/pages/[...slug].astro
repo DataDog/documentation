@@ -15,6 +15,7 @@ import BaseLayout from "@layouts/BaseLayout.astro";
 import SiteSupportBanner from "@components/SiteSupportBanner/SiteSupportBanner.astro";
 import CdocsFilterBar from "@components/CdocsFilterBar/CdocsFilterBar";
 import CopyPageButtonIsland from "@components/CopyPageButton/CopyPageButtonIsland.astro";
+import FurtherReading from "@components/WhatsNext/FurtherReading.astro";
 import { resolveCdocRender } from "@lib/cdocs/resolveCdocRender";
 import { COOKIE_NAME } from "@lib/cdocs/cookiePrefs";
 
@@ -96,6 +97,7 @@ const plaintextHref = `${Astro.url.pathname.replace(/\/$/, "")}.md${Astro.url.se
       {isFilterable && <CdocsFilterBar client:load filters={resolvedFilters} />}
       <div class="cdoc__content prose" transition:name="cdoc-content">
         <Content {...valsByTraitId} />
+        <FurtherReading items={entry.data.further_reading} />
       </div>
     </main>
     <nav class="cdoc-rightnav">

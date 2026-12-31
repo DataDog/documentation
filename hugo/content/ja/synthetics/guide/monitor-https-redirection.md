@@ -3,33 +3,32 @@ further_reading:
 - link: /synthetics/api_tests/http_tests
   tag: ドキュメント
   text: HTTP テストの作成
-title: HTTP リクエストが HTTPS にリダイレクトされているか監視する
+title: HTTP リクエストの HTTPS へのリダイレクトの監視
 ---
+## 概要 {#overview}
 
-## 概要
+HTTP トラフィックが HTTPS にリダイレクトされていることを監視することは、ユーザーと API エンドポイントやアプリケーションとの接続が暗号化されていることを確認するうえで不可欠です。
 
-HTTP トラフィックが HTTPS にリダイレクトされることを監視することは、ユーザーの API エンドポイントおよびアプリケーションとの接続が暗号化されていることを確認するために重要です。
+### HTTPS リダイレクトの監視 {#monitor-your-https-redirection}
 
-### HTTPS リダイレクトの監視
+設定に応じて、生成された {{< ui >}}Response Preview{{< /ui >}} タブの [Headers](ヘッダー) で `location` として、または {{< ui >}}Body{{< /ui >}} で `"https:"===window.location.protocol` として HTTPS へのリダイレクトを確認できます。
 
-設定によっては、生成された **Response Preview** タブの Headers に `location` として、または **Body** に `"https:"===window.location.protocol` として HTTPS へのリダイレクトを識別することが可能です。
-
-HTTP トラフィックが HTTPS にリダイレクトされることを監視するには
+HTTP トラフィックの HTTPS へのリダイレクトを監視するには、次の手順を実行します。
 
 1. HTTP テストを作成し、[リクエストを定義][1]します。
-2. **Test URL** をクリックします。レスポンスプレビューは、**Request Preview** と **Response Preview** を生成します。
+2. {{< ui >}}Test URL{{< /ui >}} をクリックします。レスポンスプレビューで {{< ui >}}Request Preview{{< /ui >}} と {{< ui >}}Response Preview{{< /ui >}} が生成されます。
 3. HTTPS へのリダイレクトに関するアサーションを追加します。
-    - レスポンスプレビューで `location` ヘッダーをクリックして、`location` ヘッダーにアサーションを定義します。例えば、**Headers** で、`http://datadoghq.com` の `location` ヘッダーは、`https://datadoghq.com` です。
-
+    - レスポンスプレビューで `location` ヘッダーをクリックし、`location` ヘッダーに関するアサーションを定義します。例えば、{{< ui >}}Headers{{< /ui >}} の下では、`http://datadoghq.com` の `location` ヘッダーは `https://datadoghq.com` となります。
+    
     {{< img src="synthetics/guide/monitor-https-redirections/location-header-https.png" alt="レスポンスプレビューの Location ヘッダー" style="width:100%;" >}}
-    - または、**+ New Assertion** をクリックして、レスポンス本文にアサーションを定義することもできます。`body` `contains` を選択し、テキストフィールドに `"https:"===window.location.protocol` を貼り付けます。
+    - Alternatively, define an assertion on the response body by clicking {{< ui >}}\+ New Assertion{{< /ui >}}. Select {{< ui >}}body{{< /ui >}} {{< ui >}}contains{{< /ui >}} and paste `"https:"===window.location.protocol` in the text field. 
     {{< img src="synthetics/guide/monitor-https-redirections/https-assertion.png" alt="アサーションの定義" style="width:100%;" >}}
 
-テスト作成ワークフローの残りの部分を完了し、HTTP テストを保存します。
+テスト作成ワークフローの残りの手順を完了し、HTTP テストを保存します。
 
-通知を定義すると、HTTP トラフィックが HTTPS に正しくリダイレクトされない場合に、Datadog が警告を出すことができます。
+通知を定義すると、HTTP トラフィックが HTTPS に正しくリダイレクトされない場合に Datadog からアラートを受け取ることができます。
 
-## その他の参考資料
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

@@ -4,7 +4,7 @@ further_reading:
 - link: /security/cloud_security_management/vulnerabilities
   tag: Documentación
   text: Cloud Security Vulnerabilities
-- link: /infrastructure/containers/container_images
+- link: /containers/monitoring/container_images
   tag: Documentación
   text: Visualización de Container Images
 - link: /security/cloud_security_management/setup/agent
@@ -35,7 +35,7 @@ Para cargar los resultados del escaneo a Datadog, configure las siguientes varia
 
 | Nombre         | Descripción                                                                                                                | Requerido | Predeterminado         |
 |--------------|----------------------------------------------------------------------------------------------------------------------------|----------|-----------------|
-| `DD_API_KEY` | Su clave de Datadog API. Esta clave es creada por su [organización de Datadog][4] y debe almacenarse como un secreto.            | Sí      |                 |
+| `DD_API_KEY` | Su clave de API de Datadog. Esta clave es creada por su [organización de Datadog][4] y debe almacenarse como un secreto.            | Sí      |                 |
 | `DD_APP_KEY` | Su clave de aplicación de Datadog. Esta clave, creada por su [organización de Datadog][5], debe incluir el contexto `appsec_vm_read` y almacenarse como un secreto.    | Sí      |                 |
 | `DD_SITE`    | El [sitio de Datadog][6] al que se enviará la información. Su sitio de Datadog es {{< region-param key="dd_site" code="true" >}}.       | No       | `datadoghq.com` |
 
@@ -185,10 +185,6 @@ datadog-security-cli image myapp:latest --output json
 
 ## Vincular Dockerfile a vulnerabilidades {#link-dockerfile-to-vulnerabilities}
 
-<div class="alert alert-info">
-Vincular un Dockerfile a vulnerabilidades solo es compatible cuando se escanea con la CLI de Datadog Security en CI/CD. Esta función no está disponible para imágenes escaneadas por el Datadog Agent o mediante escaneo sin agente.
-</div>
-
 Para permitir que Datadog vincule las vulnerabilidades detectadas con el código fuente (Dockerfile), debe incluir **anotaciones de imagen OCI** específicas al compilar su imagen de contenedor.
 
 Esto permite a Datadog:
@@ -274,16 +270,10 @@ Para obtener ayuda adicional, consulte la [guía de solución de problemas de Cl
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /es/security/cloud_security_management/vulnerabilities
-[2]: /es/security/code_security/software_composition_analysis/
 [3]: https://app.datadoghq.com/security/csm/vm
 [4]: /es/account_management/api-app-keys/#api-keys
 [5]: /es/account_management/api-app-keys/#application-keys
 [6]: /es/getting_started/site/
-[7]: /es/integrations/github/#link-a-repository-in-your-organization-or-personal-account
-[8]: /es/integrations/guide/source-code-integration
-[9]: /es/security/code_security/dev_tool_int/github_pull_requests
-[10]: /es/integrations/gitlab-source-code/#setup
-[11]: /es/integrations/azure-devops-source-code/#setup
 [12]: /es/security/cloud_security_management/troubleshooting/vulnerabilities/
 [13]: /es/help/
 [14]: https://specs.opencontainers.org/image-spec/annotations/

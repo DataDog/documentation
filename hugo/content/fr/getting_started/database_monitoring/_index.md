@@ -1,4 +1,7 @@
 ---
+description: Surveillez l'état et les performances de vos bases de données, résolvez
+  les problèmes liés aux requêtes lentes et créez des dashboards pour analyser et
+  optimiser les requêtes.
 further_reading:
 - link: /database_monitoring/
   tag: Documentation
@@ -11,130 +14,167 @@ further_reading:
   text: Surveillance des performances des bases de données avec Datadog
 - link: https://dtdg.co/fe
   tag: Validation des bases
-  text: Prenez part à une session interactive pour améliorer la surveillance de vos
-    bases de données avec Database Monitoring
-title: Prise en main de la solution Database Monitoring
+  text: Prenez part à une session interactive pour améliorer la solution Database
+    Monitoring
+- link: https://learn.datadoghq.com/courses/database-monitoring
+  tag: Centre d'apprentissage
+  text: Surveillance d'une base de données Postgres avec Datadog DBM
+title: Bien démarrer avec Database Monitoring
 ---
+## Présentation {#overview}
 
-## Section Overview
+Datadog Database Monitoring vous aide à mieux comprendre l'état et les performances de vos bases de données et à déterminer la cause première des problèmes.
 
-La solution Database Monitoring de Datadog vous aide à mieux comprendre la santé et les performances de vos bases de données et à déterminer la cause première de vos problèmes.
+En un seul endroit, vous pouvez visualiser :
 
-Vous pouvez visualiser depuis une interface unique :
-
-* Des métriques au niveau des hosts
+* Métriques au niveau du host
 * Plans d'exécution
-* Des métriques sur les performances des requêtes historiques
+* Métriques historiques de performance des requêtes
 
-Poursuivez votre lecture pour configurer la solution Database Monitoring Datadog à partir d'un exemple de base de données PostgreSQL. Vous pourrez ensuite identifier une requête coûteuse, diagnostiquer une requête lente et créer un dashboard pour visualiser l'évolution du volume de requêtes.
+Suivez ce guide pour configurer Datadog Database Monitoring sur une base de données PostgreSQL d'exemple. Ensuite, identifiez une requête coûteuse, résolvez les problèmes liés à une requête lente et créez un dashboard pour visualiser les variations du volume de requêtes.
 
-## Configuration
+## Configuration {#setup}
 
-### Prérequis
+### Prérequis {#prerequisites}
 
-Vous devez au préalable disposer d'un [compte Datadog][1].
+Avant de commencer, vous avez besoin d'un [compte Datadog][1].
 
-Pour exécuter l'exemple d'application, vous avez besoin d'une machine dotée de [GNU Make][2] et de [Docker][3]. Notez également votre [clé d'API][4] Datadog. 
+Pour exécuter l'exemple d'application, vous avez besoin d'une machine avec [GNU Make][2] et [Docker Desktop][3]. Ayez votre [clé d'API][4] Datadog à portée de main.
 
-### Installer l'exemple d'application
+### Installer l'application d'exemple {#install-the-example-application}
 
-L'exemple d'application lance l'Agent Datadog ainsi qu'une base de données PostgreSQL dans un conteneur Docker. Durant l'exécution de l'application, l'Agent envoie des métriques de base de données à Datadog. Vous pouvez visualiser les données transmises par l'application dans l'interface Database Monitoring Datadog.
+L'exemple d'application exécute trois conteneurs : une base de données PostgreSQL ou MySQL, le Datadog Agent et une application de commandes Go qui génère en continu un trafic de base de données réaliste. Pendant que l'application s'exécute, l'Agent envoie les signaux suivants à Datadog :
 
-Suivez les instructions ci-dessous pour installer l'exemple d'application sous macOS ou Linux.
+| Signal | Description |
+|---|---|
+| Métriques de requête | Latence par requête, nombre d'exécutions et lignes examinées. |
+| Plans d'exécution | Plans d'exécution échantillonnés au moment de l'exécution, mettant en évidence les opérations coûteuses. |
+| Analyse complète de table | La requête `SELECT * FROM orders WHERE status = ?` ne possède aucun index sur `status`, ce qui entraîne une analyse séquentielle.
+| Conflit de verrouillage | L'application utilise `SELECT ... FOR UPDATE` pour simuler des verrous de ligne simultanés. |
+| Corrélation APM ↔ DBM | Les traces du service de commandes sont liées à leurs requêtes de base de données, permettant une visibilité de bout en bout. |
 
-1. Dupliquez le [référentiel][5] contenant l'exemple d'application :
+Vous pouvez consulter ces données dans Datadog Database Monitoring.
+
+Suivez ces instructions pour installer l'application exemple sur macOS ou Linux.
+
+1. Clonez le [dépôt][5] contenant l'application exemple :
     ```
     git clone https://github.com/DataDog/dd-database-monitoring-example
     ```
 
-2. Accédez au référentiel `dd-database-monitoring-example` :
+2. Accédez au répertoire `dd-database-monitoring-example` :
     ```
     cd dd-database-monitoring-example
     ```
 
-3. Définissez la variable d'environnement `DD_API_KEY` sur votre clé d'API Datadog :
+3. Définissez la variable d'environnement `DD_API_KEY` sur votre clé d'API Datadog :
     ```
     export DD_API_KEY=<API_KEY>
     ```
 
-4. Lancez l'application :
-    ```
-    make postgres
-    ```
+4. Démarrez l'application. Choisissez la base de données que vous souhaitez surveiller :
+   - **PostgreSQL :**
+     ```
+     make postgres
+     ```
+   - **MySQL :**
+     ```
+     make mysql
+     ```
 
-La commande continue à s'exécuter jusqu'à ce que vous l'arrêtiez à l'aide du raccourci Ctrl + C.
+   Si votre compte Datadog n'est pas sur le site US1, exportez également `DD_SITE` avant d'exécuter `make` :
+   ```
+   export DD_SITE=datadoghq.eu   # example: EU site
+   ```
 
-## Identifier une requête coûteuse
+   La commande continue de s'exécuter jusqu'à ce que vous l'arrêtiez en appuyant sur Ctrl + C.
 
-Quelle est la requête qui utilise le plus longtemps la base de données ? Pour répondre à cette question, utilisez la vue Query Metrics.
+## Identifier une requête coûteuse {#identify-an-expensive-query}
 
-1. Sur la page [Database Monitoring][6], cliquez sur lʼonglet **Query metrics** dans l'interface utilisateur.
+Quelle requête mobilise le plus longtemps la base de données ? Pour le savoir, utilisez la vue Query Metrics.
 
-2. Triez le tableau Normalized Query par **Person time** pour afficher la requête dont l'exécution est la plus longue.
+1. Sur la page [Database Monitoring][6], cliquez sur l'onglet {{< ui >}}Query metrics{{< /ui >}} dans l'interface utilisateur.
 
-   La requête qui utilise le plus longtemps la base de données figure sur la première ligne :
+2. Triez le tableau Normalized Query par {{< ui >}}Percent time{{< /ui >}} pour voir la requête que la base de données met le plus de temps à exécuter.
 
-   {{< img src="database_monitoring/dbm_qm_sort_time.png" alt="Requêtes normalisées triées par pourcentage de temps" style="width:100%;">}}
+   La requête à laquelle la base de données consacre le plus de temps apparaît sur la première ligne. Recherchez la requête qui parcourt le tableau `orders` selon `status` — par exemple, `SELECT * FROM orders WHERE status = ?`. Cette requête est coûteuse, car il n'y a pas d'index sur la colonne `status` : la base de données effectue donc une analyse séquentielle complète du tableau à chaque exécution.
 
-## Diagnostiquer une requête lente
+   {{< img src="database_monitoring/dbm_qm_sort_time.png" alt="Requêtes normalisées triées par pourcentage du temps" style="width:100%;">}}
 
-La solution Database Monitoring Datadog vous permet non seulement d'identifier les requêtes lentes, mais également de les diagnostiquer. Le plan d'exécution d'une requête décrit les étapes réalisées par la base de données pour résoudre la requête. Pour afficher un plan d'exécution, il vous suffit de cliquer sur un échantillon dans la vue Query Samples.
+## Résoudre les problèmes liés à une requête lente {#troubleshoot-a-slow-query}
 
-1. Accédez à la vue Query Samples depuis [Database Monitoring][6] en sélectionnant l'onglet **Samples**.
+En plus d'identifier les requêtes lentes, Datadog Database Monitoring peut vous aider à les diagnostiquer. L'Explain Plan d'une requête décrit les étapes suivies par la base de données pour exécuter cette requête. Affichez un plan d'exécution en cliquant sur un échantillon dans la vue Query Samples.
 
-2. Dans le menu déroulant **In**, sélectionnez **Explain Plans**. 
+1. Accédez à la vue Query Samples dans [Database Monitoring][6] en sélectionnant l'onglet {{< ui >}}Samples{{< /ui >}}.
 
-3. Triez le tableau Normalized Query par **Duration**.
+2. Dans la liste déroulante {{< ui >}}In{{< /ui >}}, sélectionnez {{< ui >}}Explain Plans{{< /ui >}}. 
+
+3. Triez le tableau Normalized Query par {{< ui >}}Duration{{< /ui >}}.
 
    {{< img src="database_monitoring/dbm_qs_explain_plan_duration.png" alt="Échantillons de requêtes normalisées triés par durée">}}
 
-4. Recherchez une requête dans la colonne **Explain Plan** du tableau comportant des données et cliquez dessus pour ouvrir la page des détails de l'échantillon. 
+4. Recherchez dans le tableau une requête comportant des données dans la colonne {{< ui >}}Explain Plan{{< /ui >}}, puis cliquez dessus pour ouvrir la page Sample Details. 
 
-5. Dans la section **Explain Plan**, cliquez sur **List View**. Le plan d'explication qui se trouve en bas de la page dʼexemple explique que la requête nécessite un _scan dʼindex_.
+5. Sous {{< ui >}}Explain Plan{{< /ui >}}, cliquez sur {{< ui >}}List View{{< /ui >}}. La vue en liste détaille chaque étape effectuée par la base de données pour exécuter la requête (type d'opération, tableau concerné et estimations de coût), ce qui vous donne un point de départ pour comprendre pourquoi une requête est lente.
 
-   {{< img src="database_monitoring/dbm_qs_explain_plan_list_view.png" alt="Plan d'exécution d'une requête indiquant un scan d'index">}}
+   {{< img src="database_monitoring/dbm_qs_explain_plan_list_view.png" alt="Plan d'exécution de requête montrant un Seq Scan sur le tableau orders">}}
 
-## Visualiser la santé et les performances de bases de données
+## Corréler les traces et les requêtes de base de données {#correlate-traces-and-database-queries}
 
-Pour surveiller rapidement la santé et les performances de vos bases de données, ajoutez des métriques Database Monitoring Datadog à un dashboard.
+L'application orders émet des traces APM qui sont automatiquement liées aux requêtes de base de données qu'elles génèrent. Utilisez cette corrélation pour passer facilement d'une trace lente à la requête exacte responsable.
 
-### Afficher l'évolution du volume de requêtes
+1. Accédez à [APM > Traces][7] et recherchez une trace provenant du service orders.
 
-Pour visualiser, par exemple, la variation absolue du volume de requêtes au cours de la dernière heure, ajoutez un widget **Évolution** afin de surveiller une métrique représentant le nombre de requêtes.
+2. Sur le graphique en flamme de la trace, cliquez sur un span de base de données pour ouvrir son panneau de détails.
 
-1. Accédez à **Dashboards > New Dashboard** dans l'interface.
+3. Dans le panneau de détails, cliquez sur {{< ui >}}View in DBM{{< /ui >}} pour accéder directement à cette requête dans Database Monitoring.
 
-2. Attribuez un nom à votre dashboard. Cliquez sur le bouton **New Dashboard** pour accéder à votre nouveau dashboard.
+Inversement, dans un échantillon de requête dans Database Monitoring, cliquez sur {{< ui >}}View Trace{{< /ui >}} pour ouvrir la trace APM d'origine.
 
-2. Pour ajouter du contenu à votre dashboard, cliquez sur **Add Widgets**.
+{{< img src="database_monitoring/dbm_apm_correlation.png" alt="Trace APM liée à un échantillon de requête DBM" style="width:100%;">}}
 
-3. Dans le carrousel des widgets, sélectionnez le widget **Change**.
+## Visualiser l'état et les performances de la base de données {#visualize-database-health-and-performance}
 
-4. Sélectionnez `postgresql.queries.count` dans la liste déroulante **Metric**. Cette métrique compte le nombre de requêtes transmises à une base de données PostgreSQL.
+Pour comprendre l'état et les performances de vos bases de données en un coup d'œil, ajoutez les métriques Datadog Database Monitoring à un dashboard.
 
-5. Sélectionnez `host` dans la liste déroulante **Break it down by** pour agréger les requêtes par host.
+### Visualiser les variations du volume de requêtes {#view-changes-in-query-volume}
 
-   {{< img src="database_monitoring/dashboard_change_postgres.png" alt="Configurer un widget Évolution pour une métrique de requêtes postgres" style="width:100%;">}}
+Par exemple, vous pouvez voir le changement absolu du volume de requêtes au cours de la dernière heure en ajoutant un widget {{< ui >}}Change{{< /ui >}} pour suivre une métrique de nombre de requêtes.
 
-7. Cliquez sur le bouton **Save**. Le dashboard affiche alors votre nouveau widget.
+1. Sélectionnez {{< ui >}}Dashboards{{< /ui >}} > {{< ui >}}New Dashboard{{< /ui >}} dans l'interface utilisateur.
 
-   {{< img src="database_monitoring/dashboard_change_widget.png" alt="Widget Évolution affichant le nombre de requêtes" style="width:100%;">}}
+2. Saisissez un nom pour votre dashboard. Cliquez sur le bouton {{< ui >}}New Dashboard{{< /ui >}} pour accéder à votre nouveau dashboard.
 
-### Consulter des dashboards prêts à l'emploi
+2. Pour ajouter du contenu à votre dashboard, cliquez sur {{< ui >}}Add Widgets{{< /ui >}}.
 
-Observez les activités, l'utilisation des ressources et d'autres valeurs de la base de données active grâce aux dashboards prêts à l'emploi proposés par la solution Database Monitoring Datadog.
+3. Dans le carrousel de widgets, sélectionnez le widget {{< ui >}}Change{{< /ui >}}.
 
-Pour accéder aux dashboards, à partir de la page [Database Monitoring][6], sélectionnez lʼonglet **Dashboards** et choisissez le dashboard que vous souhaitez consulter.
+4. Sélectionnez `postgresql.queries.count` dans la liste déroulante {{< ui >}}Metric{{< /ui >}}. Cette métrique compte le nombre de requêtes envoyées à une base de données PostgreSQL. Si vous surveillez MySQL, utilisez `mysql.queries` à la place.
 
-Vous pouvez dupliquer et modifier des dashboards prêts à l'emploi pour les personnaliser en fonction de vos besoins.
+5. Sélectionnez `host` dans la liste déroulante {{< ui >}}Break it down by{{< /ui >}} afin que le widget agrège les requêtes par host.
 
-## Pour aller plus loin
+   {{< img src="database_monitoring/dashboard_change_postgres.png" alt="Configurer le widget de changement pour la métrique des requêtes postgres" style="width:100%;">}}
+
+7. Cliquez sur le bouton {{< ui >}}Save{{< /ui >}}. Le dashboard affiche votre nouveau widget.
+
+   {{< img src="database_monitoring/dashboard_change_widget.png" alt="Widget de variation affichant le nombre de requêtes" style="width:100%;">}}
+
+### Afficher les dashboards prêts à l'emploi {#view-out-of-the-box-dashboards}
+
+Observez l'activité actuelle de la base de données, l'utilisation des ressources et plus encore sur les dashboards prêts à l'emploi fournis par Datadog Database Monitoring.
+
+Pour accéder aux dashboards, depuis la page [Database Monitoring][6], sélectionnez l'onglet {{< ui >}}Dashboards{{< /ui >}} et choisissez le dashboard que vous souhaitez voir.
+
+Vous pouvez cloner et modifier les dashboards prêts à l'emploi pour les adapter à vos besoins.
+
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://www.datadoghq.com/free-datadog-trial/
 [2]: https://www.gnu.org/software/make/
-[3]: https://www.docker.com/
+[3]: https://www.docker.com/products/docker-desktop/
 [4]: https://app.datadoghq.com/organization-settings/api-keys
 [5]: https://github.com/DataDog/dd-database-monitoring-example
 [6]: https://app.datadoghq.com/databases
+[7]: https://app.datadoghq.com/apm/traces

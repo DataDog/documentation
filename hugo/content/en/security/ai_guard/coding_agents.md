@@ -85,7 +85,7 @@ AI Guard for coding agents doesn't use the Datadog Agent or the Datadog SDK. Tra
 1. Run the Trajectory installer in observe mode. This command sets the [privacy mode](#privacy-mode) to `unredacted`, which stores the full prompts and tool content in Datadog:
 
    ```bash
-   bash <(curl -fsSL https://raw.githubusercontent.com/datadog-labs/trajectory/main/install.sh) --security-mode observe --security-privacy unredacted
+   bash <(curl -fsSL https://raw.githubusercontent.com/datadog-labs/trajectory/main/install.sh) --security --security-mode observe --security-privacy unredacted
    ```
 
    When prompted, select your Datadog site. The installer stores both keys in the operating system keychain. Then it turns on AI Guard for each supported coding agent that it finds.
@@ -197,7 +197,7 @@ Trajectory handles blocked requests in each coding agent, so blocking doesn't re
 
 ## View results {#view-results}
 
-To view coding agent evaluations, filter on `@ai_guard.coding_agent:*` on the AI Guard {{< ui >}}Investigate{{< /ui >}} tab. To keep every evaluation, [create a retention filter for AI Guard spans][13]. To restrict who can view the evaluations, see [Limit access to AI Guard spans][14].
+To view coding agent evaluations, filter on `@ai_guard.coding_agent:*` on the AI Guard {{< ui >}}Investigate{{< /ui >}} tab. To restrict who can view the evaluations, see [Limit access to AI Guard spans][14].
 
 ## Disable AI Guard for coding agents {#disable}
 
@@ -222,5 +222,4 @@ trajectory plugins security disable --clients cc,codex,cursor --remove-hooks
 [10]: /security/ai_guard/policies/#policy-scope-and-inheritance
 [11]: /security/ai_guard/policies/#tools-policies
 [12]: /security/ai_guard/policies/#sensitive-data-scanning
-[13]: /security/ai_guard/setup/#retention-filter
 [14]: /security/ai_guard/setup/#limit-access

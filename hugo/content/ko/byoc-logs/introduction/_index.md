@@ -18,7 +18,7 @@ BYOC Logs의 작동 방식에 대한 개요는 다음과 같습니다.
 
 *   **수집**: 표준 프로토콜을 사용하여 Datadog Agent 및 기타 소스에서 로그를 수집합니다.
 *   **사용자 인프라**: BYOC Logs 플랫폼은 전적으로 사용자의 인프라 내부에서 실행됩니다. 사용자의 자체 객체 스토리지(Amazon S3, Google Cloud Storage 또는 Azure Blob Storage)에서 로그를 처리하고 저장합니다.
-*   **Datadog SaaS**: Datadog 플랫폼은 BYOC Logs의 Control Plane입니다. Datadog UI를 호스팅하며 보안 연결을 통해 BYOC Logs와 통신하여 로그 쿼리를 전송하고 결과를 수신합니다.
+*   **Datadog SaaS**: Datadog 플랫폼은 Datadog UI를 호스팅하며 보안 연결을 통해 BYOC Logs와 통신하여 로그 쿼리를 전송하고 결과를 수신합니다.
 
 {{< whatsnext desc="BYOC Logs의 아키텍처와 기능을 살펴보세요.">}}
   {{< nextlink href="/byoc-logs/introduction/architecture/" >}}아키텍처 - BYOC Logs 구성 요소가 어떻게 함께 작동하는지 알아보세요.{{< /nextlink >}}

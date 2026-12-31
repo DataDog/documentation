@@ -24,7 +24,7 @@ further_reading:
   text: サーバー SDK 構成ソース
 title: Node.js Feature Flags
 ---
-## 概要{#overview}
+## 概要 {#overview}
 
 このページでは、Datadog Feature Flags SDK を使用して Node.js アプリケーションをインスツルメントする方法について説明します。Node.js SDK は、機能フラグ管理のオープン標準である [OpenFeature][2] と統合されます。`dd-trace` 6.12.0 以降では、デフォルトで Datadog が管理する CDN から直接フラグ構成を読み込みます。
 
@@ -282,7 +282,7 @@ const config = await client.getObjectValue('ui-config', defaultConfig, evaluatio
 * `getNumberDetails() -> Promise<EvaluationDetails<number>>`
 * `getObjectDetails() -> Promise<EvaluationDetails<JsonValue>>`
 
-たとえば、以下のとおりです。
+例:
 
 ```javascript
 const details = await client.getStringDetails('paywall-layout', 'control', evaluationContext);
@@ -302,6 +302,7 @@ console.log(details.flagMetadata); // Additional information about the evaluatio
 - [Agentless 配信を構成する][9]: ポーリング、リクエストタイムアウト、エンドポイント設定を含む
 - [カスタム Agentless エンドポイントを使用する][7]: 高度なテスト、ローカル開発、またはオペレーター管理のプロキシの場合
 - [Agent Remote Configuration を使用する][10:]Agent 管理配信を維持する
+- Agent Remote Configuration を使用する際は、[アプリケーションより先に Agent を起動][12]してください。
 - [既存の Remote Configuration セットアップを移行する][8]: および非推奨の `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED` 設定を削除する
 
 Agentless モードでは、互換性のあるローカルテレメトリリレーが利用可能な場合には、Node.js はこのテレメトリリレーを使用します。互換性のあるリレーが利用できない場合は、実験エクスポージャーイベントを直接送信します。Agent なしのいサーバーレス環境では、ローカルテレメトリリレーとして [`serverless-init`][11] を使用できます。
@@ -383,3 +384,4 @@ test('non-beta company falls back to default', async () => {
 [9]: /ja/feature_flags/concepts/configuration_sources/#configure-agentless-delivery
 [10]: /ja/feature_flags/concepts/configuration_sources/#use-agent-remote-configuration
 [11]: /ja/feature_flags/implementation_patterns/serverless/#send-feature-flag-telemetry
+[12]: /ja/feature_flags/concepts/configuration_sources/#agent-availability

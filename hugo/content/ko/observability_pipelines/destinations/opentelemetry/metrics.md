@@ -1,19 +1,22 @@
 ---
-code_lang: metrics
 disable_toc: false
+products:
+- icon: metrics
+  name: 메트릭
+  url: /observability_pipelines/configuration/?tab=metrics#pipeline-types
 title: OpenTelemetry 메트릭 목적지
-type: multi-code-lang
-weight: 1
 ---
+{{< product-availability >}}
+
 ## 개요 {#overview}
 
-Observability Pipelines의 OpenTelemetry 대상을 사용하여 {{< tooltip text=" OpenTelemetry destination" tooltip="액세스 권한을 요청하려면 계정 관리자에게 문의하세요." >}} HTTP/S를 통해 OpenTelemetry(OTel) Collector 또는 다른 OpenTelemetry Protocol(OTLP) 호환 엔드포인트로 메트릭을 전송합니다.
+Observability Pipelines의 OpenTelemetry 대상을 사용하여 HTTP/S를 통해 OpenTelemetry (OTel) Collector 또는 다른 OpenTelemetry Protocol (OTLP) 호환 엔드포인트로 메트릭을 전송하십시오.
 
 ## 목적지 설정 {#set-up-destination}
 
-<div class="alert alert-danger">시크릿 관리: HTTP/S 클라이언트 URI에 대한 식별자와 해당하는 경우 TLS 키 암호만 입력하세요. 실제 값은 <b>입력하지 마세요</b>.</div>
+<div class="alert alert-danger">시크릿 관리: HTTP/S 클라이언트 URI에 대한 식별자와 해당하는 경우 TLS 키 암호만 입력하세요. 실제 값을 입력하지 <b>마세요</b>.</div>
 
-[파이프라인을 설정][3]할 때 OpenTelemetry 목적지를 구성하세요. 파이프라인은 [UI][1]에서 설정할 수 있으며, [API][4] 또는 [Terraform][5]을 사용하여 설정할 수 있습니다. 이 섹션에서는 UI를 기준으로 단계를 설명합니다.
+[파이프라인을 설정][3]할 때 OpenTelemetry 목적지를 구성하세요. 파이프라인은 [UI][1]에서 설정할 수 있으며, [API][4] 또는 [Terraform][5]을 사용하여 설정할 수 있습니다. 이 섹션에서 설명한 단계는 UI로 구성했습니다.
 
 파이프라인 UI에서 OpenTelemetry 목적지를 선택한 후 HTTP/S 클라이언트 URI에 대한 식별자를 입력하세요. 식별자가 참조하는 HTTP/S URI 엔드포인트의 예: `http://localhost:4319/v1/metrics`. 식별자 필드를 비워 두면 [기본값](#secret-defaults)이 사용됩니다.
 
@@ -72,17 +75,17 @@ Datadog에서는 순서가 맞지 않는 샘플이 삭제되는 것을 방지할
 {{% /tab %}}
 {{< /tabs >}}
 
-## 메트릭 {#metrics}
+## 상태 메트릭 {#health-metrics}
 
-모든 목적지에서 내보내는 [구성 요소 메트릭][6] 및 [목적지 버퍼 메트릭][7]에 대해서는 [Pipelines 사용량 메트릭][8] 문서를 참조하세요. OpenTelemetry 목적지 메트릭을 필터링하거나 그룹화하려면 태그 `component_type:opentelemetry`를 사용하세요.
+모든 대상에서 내보내는 메트릭에 대한 자세한 내용은 [구성 요소 메트릭][6] 및 [대상 버퍼 메트릭][7]을 참조하십시오. OpenTelemetry 목적지 메트릭을 필터링하거나 그룹화하려면 태그 `component_type:opentelemetry`를 사용하세요.
 
-## 목적지가 작동하는 방식 {#how-the-destination-works}
+## 목적지의 작동 방식 {#how-the-destination-works}
 
-### 이벤트 배치 {#event-batching}
+### 이벤트 배치 처리 {#event-batching}
 
 이벤트 배치는 다음 조건 중 하나가 발생하면 플러시됩니다. 자세한 내용은 [이벤트 배치][2]를 참조하세요.
 
-| 최대 이벤트 | 최대 크기(MB) | 타임아웃(초)   |
+| 최대 이벤트 | 최대 크기(MB) | 시간 초과(초)   |
 |----------------|-------------------|---------------------|
 | N/A            | 10                | 1                   |
 
@@ -92,6 +95,6 @@ Datadog에서는 순서가 맞지 않는 샘플이 삭제되는 것을 방지할
 [4]: /ko/api/latest/observability-pipelines/
 [5]: https://registry.terraform.io/providers/datadog/datadog/latest/docs/resources/observability_pipeline
 [6]: /ko/observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/#component-metrics
-[7]: /ko/observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/#destination-buffer-metrics
+[7]: /ko/observability_pipelines/scaling_and_performance/buffering_and_backpressure/?tab=destinations#buffer-metrics
 [8]: /ko/observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/
 [9]: /ko/observability_pipelines/processors/filter/

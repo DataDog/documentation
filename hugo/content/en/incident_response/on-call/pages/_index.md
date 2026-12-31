@@ -55,14 +55,29 @@ When a monitor is configured to [send renotifications][8] to an On-Call Team, th
 
 ### Trigger Pages through email
 
+{{< site-region region="gov" >}}
+<div class="alert alert-danger">Triggering Pages through email is not supported on {{< region-param key=dd_datacenter code="true" >}}.</div>
+{{< /site-region >}}
+
 Generate a unique email address to trigger a Page directly to a Team's on-call responders. Emails sent to this address follow the Team's configured routing and escalation policies.
 
-Some teams embed this address in a human-readable distribution list (for example, `page-network@company.com`) to make it more recognizable.
+Each Team can have up to five email addresses. Use separate addresses to route different kinds of alerts to the same Team. For example, use one address for high-urgency Pages and another for low-urgency Pages.
 
-To page a Team through email:
+You can also embed an address in a human-readable distribution list (for example, `page-network@company.com`) to make it more recognizable.
+
+To generate an email address for a Team:
 
 1. Go to the Team's page and scroll to **Custom Triggering Sources**.
-1. Under the email trigger section, click **Generate**.
+1. Under **Email Trigger**, click **Generate**.
+1. (Optional) Enter a **Description** for the email address.
+1. (Optional) Add **Tags** in `key:value` format. Every Page triggered through this email address includes these tags.
+1. In the dialog, click **Generate**.
+
+#### Add tags to a Page from the email body
+
+To add tags to an individual Page, include them in the email body using the `#key:value` syntax. The Page includes these tags and any tags you added when you generated the email address.
+
+For example, if you generated the email address with the tag `team:payments`, an email body that contains `#service:checkout #env:prod` triggers a Page with the tags `team:payments`, `service:checkout`, and `env:prod`.
 
 ### Trigger Pages through incidents
 

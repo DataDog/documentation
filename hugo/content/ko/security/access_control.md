@@ -2,7 +2,7 @@
 disable_toc: false
 further_reading:
 - link: logs/processing/pipelines
-  tag: 문서
+  tag: 설명서
   text: 로그 처리 파이프라인
 products:
 - icon: siem
@@ -12,8 +12,14 @@ products:
   name: Workload Protection
   url: /security/workload_protection/
 - icon: app-sec
-  name: App and API Protection
+  name: 앱 및 API 보호
   url: /security/application_security/
+- icon: cloud-security-management
+  name: Cloud Security
+  url: /security/cloud_security_management/
+- icon: security-code-security
+  name: Code Security
+  url: /security/code_security/
 title: Access Control
 ---
 {{< product-availability >}}
@@ -32,17 +38,25 @@ Security 제품의 [권한 목록][2]을 참조하세요.
 
 ## 탐지 규칙 액세스 제한{#restrict-access-to-detection-rules}
 
+{{< product-availability names="Cloud SIEM,Workload Protection,App and API Protection,Cloud Security" >}}
+
 {{% security-products/detection-rules-granular-access %}}
 
 ## 억제 규칙 액세스 제한{#restrict-access-to-suppression-rules}
+
+{{< product-availability names="Cloud SIEM,Workload Protection,App and API Protection" >}}
 
 {{% security-products/suppressions-granular-access %}}
 
 ## 동적 중증도 규칙 액세스 제한{#restrict-access-to-dynamic-severity-rules}
 
+{{< product-availability names="Cloud SIEM,Workload Protection,App and API Protection" >}}
+
 {{% security-products/dynamic-severity-granular-access %}}
 
 ## 보안 데이터 액세스 제한 {#restrict-access-to-security-data}
+
+{{< product-availability names="Cloud SIEM,Workload Protection,App and API Protection,Cloud Security,Code Security" >}}
 
 [Data Access Control][4]을 사용하여 데이터의 태그와 속성을 기반으로 사용자가 조회할 수 있는 보안 데이터를 제한합니다. 쿼리로 [Restricted Dataset][8]를 정의한 다음 특정 팀이나 역할에 액세스 권한을 부여합니다. Restricted Dataset를 생성할 때 다음 세 가지 보안 옵션을 사용할 수 있습니다.
 
@@ -53,6 +67,8 @@ Security 제품의 [권한 목록][2]을 참조하세요.
 어떤 Restricted Dataset에도 포함되지 않은 보안 데이터는 [Restricted][5]로 표시하지 않는 한 적절한 권한이 있는 모든 사용자에게 계속 표시됩니다.
 
 ### 팀 소유권을 기준으로 발견 결과에 대한 액세스 제한 {#restrict-findings-by-team-ownership}
+
+{{< product-availability names="Workload Protection,App and API Protection,Cloud Security,Code Security" >}}
 
 {{< callout btn_hidden="true" >}}
 소유권 기반 액세스 제어는 미리 보기로 제공되고 있으며, 요청 시 사용할 수 있습니다.

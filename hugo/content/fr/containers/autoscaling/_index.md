@@ -26,8 +26,15 @@ further_reading:
   tag: Blog
   text: Dimensionnez correctement vos charges de travail et réduisez vos coûts avec
     Datadog Kubernetes Autoscaling.
+- link: https://www.datadoghq.com/blog/deploy-kubernetes-autoscaling-at-scale/
+  tag: Blog
+  text: Déployer Datadog Kubernetes Autoscaling à grande échelle
+- link: https://www.datadoghq.com/blog/how-we-saved-with-kubernetes-autoscaling/
+  tag: Blog
+  text: Comment nous avons économisé plus de 3 millions de dollars sur les coûts liés
+    aux ressources de calcul inutilisées grâce à Datadog Kubernetes Autoscaling
 - link: https://www.datadoghq.com/architecture/kubernetes-workload-autoscaling-with-datadog/
-  tag: Centre d'architecture
+  tag: Architecture Center
   text: Mise à l'échelle automatique des charges de travail Kubernetes avec Datadog
 title: Kubernetes Autoscaling
 ---
@@ -40,13 +47,13 @@ Par défaut, Datadog Kubernetes Autoscaling utilise des valeurs de coût estimé
 
 La mise à l'échelle automatisée des charges de travail est alimentée par une `DatadogPodAutoscaler` ressource personnalisée qui définit le comportement de mise à l'échelle au niveau de chaque charge de travail. Datadog Cluster Agent agit en tant que contrôleur pour cette ressource personnalisée.
 
-**Remarque :** Chaque cluster peut avoir un maximum de 1000 charges de travail optimisées avec Datadog Kubernetes Autoscaling.
+**Remarque :** Chaque cluster peut avoir un maximum de 1000 charges de travail optimisées avec Datadog Kubernetes Autoscaling.
 
 ### Compatibilité {#compatibility}
 
-- **Distributions** : cette fonctionnalité est compatible avec l'ensemble des [distributions Kubernetes prises en charge][5] par Datadog.
-- **Mise à l'échelle automatique de la charge de travail** : cette fonctionnalité constitue une alternative à l'Horizontal Pod Autoscaler (HPA) et au Vertical Pod Autoscaler (VPA). Datadog recommande de supprimer tout HPA ou VPA d'une charge de travail lors de l'activation de Datadog Kubernetes Autoscaling afin de l'optimiser. Ces charges de travail sont identifiées dans l'application pour votre compte.
-**Remarque :** Vous pouvez tester Datadog Kubernetes Autoscaling tout en conservant votre HPA et/ou VPA en créant un `DatadogPodAutoscaler` avec `mode: Preview` dans la section `applyPolicy`.
+- **Distributions** : cette fonctionnalité est compatible avec l'ensemble des [distributions Kubernetes prises en charge][5] par Datadog.
+- **Mise à l'échelle automatique de la charge de travail** : cette fonctionnalité constitue une alternative à l'Horizontal Pod Autoscaler (HPA) et au Vertical Pod Autoscaler (VPA). Datadog recommande de supprimer tout HPA ou VPA d'une charge de travail lors de l'activation de Datadog Kubernetes Autoscaling afin de l'optimiser. Ces charges de travail sont identifiées dans l'application pour votre compte.
+**Remarque :** Vous pouvez tester Datadog Kubernetes Autoscaling tout en conservant votre HPA et/ou VPA en créant un `DatadogPodAutoscaler` avec `mode: Preview` dans la section `applyPolicy`.
 
 ### Prérequis {#requirements}
 
@@ -64,6 +71,7 @@ La mise à l'échelle automatisée des charges de travail est alimentée par une
    | Redimensionnement vertical de pod sur place (opt-in) | 7.78+ |
    | Activation du profil de cluster, étiquette de charge de travail | 7.78+ |
    | Activation du profil de cluster, étiquette de namespace | 7.79+ |
+   | Activation du profil de cluster, charges de travail Argo Rollout | 7.80+ |
 
 - Les autorisations utilisateur suivantes :
    - Gestion de l'organisation (requise pour Remote Configuration)
@@ -87,39 +95,31 @@ helm upgrade datadog-operator datadog/datadog-operator
 
 ```yaml
 spec:
+  global:
+    checksTagCardinality: orchestrator
+    #(...)
   features:
     autoscaling:
       workload:
         enabled: true
     eventCollection:
       unbundleEvents: true
-  override:
-    clusterAgent:
-      env:
-        - name: DD_AUTOSCALING_FAILOVER_ENABLED
-          value: "true"
-    nodeAgent:
-      env:
-        - name: DD_AUTOSCALING_FAILOVER_ENABLED
-          value: "true"
+    oomKill:
+      enabled: true
 ```
 
 3. [Admission Controller][1] est activé par défaut avec Datadog Operator. Si vous l'avez désactivé, réactivez-le en ajoutant les lignes surlignées suivantes à `datadog-agent.yaml` :
 
 {{< highlight yaml "hl_lines=4-5" >}}
-...
+#(...)
 spec:
   features:
     admissionController:
       enabled: true
-...
+#(...)
 {{< /highlight >}}
 
-4. Appliquez la configuration `datadog-agent.yaml` mise à jour :
-
-```shell
-kubectl apply -n $DD_NAMESPACE -f datadog-agent.yaml
-```
+4. {{% k8s-operator-redeploy %}}
 
 [1]: /fr/containers/cluster_agent/admission_controller/
 
@@ -130,20 +130,24 @@ kubectl apply -n $DD_NAMESPACE -f datadog-agent.yaml
 
 ```yaml
 datadog:
+  #(...)
   autoscaling:
     workload:
       enabled: true
   kubernetesEvents:
     unbundleEvents: true
+  tagCardinality: orchestrator
+  systemProbe:
+    enableOOMKill: true
 ```
 
 2. [Admission Controller][1] est activé par défaut dans le chart Helm Datadog. Si vous l'avez désactivé, réactivez-le en ajoutant les lignes surlignées suivantes à `datadog-values.yaml` :
-{{< highlight yaml "hl_lines=5-6" >}}
-...
+{{< highlight yaml "hl_lines=3-4" >}}
+#(...)
 clusterAgent:
   admissionController:
     enabled: true
-...
+#(...)
 {{< /highlight >}}
 
 3. Mettez à jour votre version de Helm :
@@ -152,16 +156,16 @@ clusterAgent:
 helm repo update
 ```
 
-4. Redéployez le Datadog Agent avec votre `datadog-values.yaml` mis à jour :
-
-```shell
-helm upgrade -f datadog-values.yaml <RELEASE_NAME> datadog/datadog
-```
+4. {{% k8s-helm-redeploy %}}
 
 [1]: /fr/containers/cluster_agent/admission_controller/
 
 {{% /tab %}}
 {{< /tabs >}}
+
+**Remarques** :
+- Les recommandations de mise à l'échelle verticale sont appliquées aux nouveaux pods via le webhook de mutation [Admission Controller][19]. L'Admission Controller est activé par défaut. Si vous le désactivez, la mise à l'échelle horizontale continue de fonctionner, mais la mise à l'échelle verticale n'a aucun effet.
+- Consultez la section [référence](#reference) pour plus de détails sur [OOM Kill et la cardinalité des checks](#oom-kill-handling) et la [gestion des événements Kubernetes non groupés](#unbundled-event-collection).
 
 ### Estimations des coûts et économies liés à l'inactivité {#idle-cost-and-savings-estimates}
 
@@ -182,21 +186,21 @@ Les données de Cloud Cost Management améliorent Kubernetes Autoscaling, mais e
 {{% tab "Par défaut" %}}
 Si Cloud Cost Management n'est **pas** activé, Datadog Kubernetes Autoscaling affiche les estimations des coûts inutilisés et des économies en utilisant les formules et les valeurs fixes suivantes :
 
-**Inactivité du cluster** :
+**Inactivité du cluster** :
 
 ```
   (cpu_capacity - max(cpu_usage, cpu_requests)) * core_rate_per_hour
 + (mem_capacity - max(mem_usage, mem_requests)) * memory_rate_per_hour
 ```
 
-**Inactivité de la charge de travail** :
+**Inactivité de la charge de travail** :
 
 ```
   (max(cpu_usage, cpu_requests) - cpu_usage) * core_rate_per_hour
 + (max(mem_usage, mem_requests) - mem_usage) * memory_rate_per_hour
 ```
 
-**Valeurs fixes** :
+**Valeurs fixes** :
 - taux_cœur_par_heure = 0,0295 $ par heure de cœur CPU
 - taux_mémoire_par_heure = 0,0053 $ par Go de mémoire par heure
 
@@ -204,6 +208,59 @@ Si Cloud Cost Management n'est **pas** activé, Datadog Kubernetes Autoscaling a
 _Les valeurs de coût fixes sont susceptibles d'être affinées au fil du temps._
 {{% /tab %}}
 {{< /tabs >}}
+
+### Mise à l'échelle verticale sur place {#in-place-vertical-scaling}
+
+Par défaut, l'application d'une recommandation verticale nécessite un déploiement complet des pods : le modèle de pod est mis à jour, Kubernetes recrée les pods et les nouvelles ressources prennent effet lors de l'admission de ces pods. Pour les services à démarrage lent ou sensibles à la latence, cela représente une perturbation importante.
+
+La mise à l'échelle verticale sur place met plutôt à jour les ressources des conteneurs sur les pods en cours d'exécution via la [sous-ressource de redimensionnement de pod][16] de Kubernetes, de sorte que la plupart des redimensionnements s'effectuent sans redémarrage. La mise à l'échelle verticale sur place est prise en charge sur Kubernetes 1.33+, où la fonctionnalité `InPlacePodVerticalScaling` est activée par défaut. Cela nécessite Datadog Cluster Agent 7.78+.
+
+Un redimensionnement prend effet sur le conteneur en cours d'exécution sans redémarrer le processus de l'application. Les applications qui ne lisent leurs requêtes et limites de CPU ou de mémoire qu'au démarrage ne voient pas les nouvelles valeurs avant leur redémarrage, et les variables d'environnement renseignées à partir des champs de ressources via l'[API descendante][17] ne sont pas actualisées lors d'un redimensionnement sur place. Gardez cela à l'esprit pour les charges de travail qui dimensionnent leurs composants internes (pools de threads, tas ou caches) à partir de leurs requêtes ou limites de ressources.
+
+Avec `applyPolicy.update.strategy: Auto` (la valeur par défaut), le contrôleur effectue le redimensionnement sur place lorsque le cluster le permet et recourt sinon à un déploiement. Pour forcer la mise à l'échelle verticale par déploiement pour une charge de travail, définissez `applyPolicy.update.strategy: TriggerRollout` sur son `DatadogPodAutoscaler`. Pour régler la durée pendant laquelle le contrôleur attend avant d'expulser un pod dont le redimensionnement est en attente ou de recourir à un déploiement, consultez la [référence du manifeste DatadogPodAutoscaler][15].
+
+#### Activer la mise à l'échelle verticale sur place {#enable-in-place-vertical-scaling}
+
+Activez la fonctionnalité sur le Cluster Agent. Cela accorde également au Cluster Agent les autorisations nécessaires pour redimensionner et, si nécessaire, expulser les pods.
+
+{{< tabs >}}
+{{% tab "Datadog Operator" %}}
+
+```yaml
+spec:
+  features:
+    autoscaling:
+      workload:
+        enabled: true
+        inPlaceVerticalScaling:
+          enabled: true
+```
+
+{{% /tab %}}
+{{% tab "Helm" %}}
+
+```yaml
+datadog:
+  autoscaling:
+    workload:
+      enabled: true
+      inPlaceVerticalScaling:
+        enabled: true
+```
+
+{{% /tab %}}
+{{< /tabs >}}
+
+#### Comportement et limitations {#behavior-and-limitations}
+
+- **`resizePolicy` reste sous votre contrôle.** Datadog ne définit ni ne remplace jamais le `resizePolicy` au niveau du conteneur ; il est immuable après la création du pod et relève d'une décision au niveau de l'application. Lorsqu'il n'est pas défini, Kubernetes utilise `NotRequired` par défaut pour le CPU et la mémoire, ce qui signifie un redimensionnement sans redémarrage. Définissez `RestartContainer` par ressource sur les conteneurs qui ne peuvent pas absorber un changement en direct.
+- **Les limitations de Kubernetes s'appliquent.** Consultez les [limitations en amont][18] :
+    - Seuls le CPU et la mémoire peuvent être redimensionnés.
+    - La classe QoS ne peut pas changer.
+    - Les requêtes et les limites peuvent être modifiées, mais pas entièrement supprimées.
+    - Les pods Windows et les pods soumis à des politiques de gestion statique du CPU ou de la mémoire sont exclus.
+- **Le mode Burstable nécessite toujours un déploiement.** Le mode Burstable supprime la limite de CPU, et le redimensionnement sur place peut modifier une limite mais pas en supprimer une. Consultez la [référence du manifeste DatadogPodAutoscaler][15].
+- Si un redimensionnement ne peut pas être terminé ou reste en attente, le pod est expulsé via l'API d'expulsion Kubernetes, qui respecte les PodDisruptionBudgets.
 
 ## Utilisation {#usage}
 
@@ -228,8 +285,8 @@ Il existe trois façons d'activer la mise à l'échelle automatique pour une cha
 | Chemin | Idéal pour | Par où commencer | Gestion continue |
 |------|----------|-----------------|--------------------|
 | **A. Datadog UI setup wizard** | Démarrez rapidement et itérez sur les paramètres avec un retour visuel immédiat, ou donnez à vos équipes d'application les moyens de prendre de meilleures décisions de configuration de mise à l'échelle | [Setup page][11] in the Datadog UI | Modifiez le `DatadogPodAutoscaler` de la charge de travail depuis l'interface utilisateur ou votre cluster |
-| **B. Author a `DatadogPodAutoscaler` manifest** | Existing workflows for shipping Kubernetes manifests (`kubectl`, Helm, ArgoCD, Terraform, or other GitOps tools) | Hand-written or templated YAML applied through your existing tooling | Edit the manifest and reapply through the same tooling |
-| **C. Apply a [cluster profile](#cluster-profiles) label** | Activating autoscaling across many workloads or namespaces with a single shared policy | Label the workload or namespace with `autoscaling.datadoghq.com/profile` | Edit the profile to update every workload it manages, or move workloads between profiles by changing the label |
+| **B. Créez un fichier manifest `DatadogPodAutoscaler`** | Les workflows existants permettant de livrer des fichiers manifest Kubernetes (`kubectl`, Helm, ArgoCD, Terraform ou d'autres outils GitOps) | YAML rédigé à la main ou via un modèle et appliqué via vos outils existants| Modifiez le fichier manifest et réappliquez-le via les mêmes outils|
+| **C. Appliquez un intitulé au [profil de cluster](#cluster-profiles)** | Activer la mise à l'échelle automatique entre plusieurs charges de travail ou espaces de nom avec une seule politique partagée | Intitulez la charge de travail ou l'espace de nom avec `autoscaling.datadoghq.com/profile` | Modifiez le profil pour mettre à jour chaque charge de travail qu'il gère ou déplacez des charges de travail entre les profils en modifiant l'intitulé |
 
 #### Chemin A : Datadog UI {#path-a-datadog-ui}
 
@@ -244,7 +301,7 @@ L'assistant de configuration est idéal pour essayer la mise à l'échelle autom
 
 #### Chemin B : GitOps {#path-b-gitops}
 
-Définissez une ressource personnalisée `DatadogPodAutoscaler` qui cible votre charge de travail et appliquez-la via les outils que vous utilisez déjà pour déployer des manifestes Kubernetes, qu'il s'agisse de `kubectl apply`, Helm, ArgoCD, Terraform ou d'un autre outil GitOps. La création du manifeste est la même quel que soit le mécanisme de livraison. Consultez les [exemples de configurations](#example-datadogpodautoscaler-configurations) ci-dessous pour obtenir des points de départ prêts à être modifiés, couvrant l'optimisation des coûts, la mise à l'échelle équilibrée, le redimensionnement vertical uniquement et la mise à l'échelle horizontale par requête personnalisée.
+Définissez une ressource personnalisée `DatadogPodAutoscaler` qui cible votre charge de travail et appliquez-la via les outils que vous utilisez déjà pour déployer des manifestes Kubernetes, qu'il s'agisse de `kubectl apply`, Helm, ArgoCD, Terraform ou d'un autre outil GitOps. La création du manifeste est la même quel que soit le mécanisme de livraison. Consultez les [exemples de configurations](#example-datadogpodautoscaler-configurations) ci-dessous pour obtenir des points de départ prêts à être modifiés, couvrant l'optimisation des coûts, la mise à l'échelle équilibrée, le redimensionnement vertical uniquement et la mise à l'échelle horizontale par requête personnalisée. Pour une référence complète des champs et options du manifeste, y compris les options que l'interface utilisateur n'expose pas, consultez la [référence du manifeste DatadogPodAutoscaler][15].
 
 Pour des guides spécifiques aux outils, consultez :
 
@@ -253,7 +310,7 @@ Pour des guides spécifiques aux outils, consultez :
 
 ### Exemples de configurations DatadogPodAutoscaler {#example-datadogpodautoscaler-configurations}
 
-Les exemples suivants présentent des configurations `DatadogPodAutoscaler` courantes pour différentes stratégies de mise à l'échelle. Utilisez-les comme points de départ et ajustez les valeurs pour répondre aux besoins de votre charge de travail. Si vous préférez choisir un modèle dans le Datadog UI, suivez le [Chemin A](#path-a-datadog-ui-setup-wizard) ci-dessus.
+Les exemples suivants présentent des configurations `DatadogPodAutoscaler` courantes pour différentes stratégies de mise à l'échelle. Utilisez-les comme points de départ et ajustez les valeurs pour répondre aux besoins de votre charge de travail. Si vous préférez choisir un modèle dans le Datadog UI, suivez le [Chemin A](#path-a-datadog-ui-setup-wizard) ci-dessus. Pour l'ensemble des champs et options du manifeste non présentés ici, consultez la [référence du manifeste DatadogPodAutoscaler][15].
 
 {{< tabs >}}
 {{% tab "Optimiser les coûts" %}}
@@ -356,15 +413,7 @@ spec:
 
 Choisissez ce modèle lorsqu'une charge de travail ne peut pas être mise à l'échelle horizontalement, ou lorsque vous souhaitez un dimensionnement optimal sans modifier le nombre de réplicas. Les cas courants sont les services singleton, les charges de travail avec état et les composants élus leaders. Le paramètre déterminant est `scaleDown.strategy: Disabled` et `scaleUp.strategy: Disabled`, ce qui ne laisse que `update.strategy: Auto` pour appliquer les recommandations de CPU et de mémoire.
 
-Par défaut, le contrôleur applique les recommandations verticales en déclenchant un déploiement (éviction et recréation des pods). L'Agent de cluster **7.78+** prend également en charge **le redimensionnement des pods sur place**, qui met à jour les demandes et les limites de CPU et de mémoire d'un pod sans le redémarrer. Le redimensionnement sur place est optionnel : définissez `autoscaling.workload.in_place_vertical_scaling.enabled: true` sur l'Agent de cluster (ou définissez la variable d'environnement `DD_AUTOSCALING_WORKLOAD_IN_PLACE_VERTICAL_SCALING_ENABLED=true`).
-
-Votre cluster doit également exposer la sous-ressource `pods/resize`. C'est la valeur par défaut dans Kubernetes 1.33+ où le feature gate `InPlacePodVerticalScaling` est en version bêta. Sur Kubernetes 1.27 à 1.32, le feature gate doit être activé sur `kube-apiserver` et chaque `kubelet`.
-
-Lorsque les deux prérequis sont remplis :
-
-- **Par défaut** : Les charges de travail avec `applyPolicy.update.strategy: Auto` (la valeur par défaut) sont redimensionnées sur place.
-- **Repli** : Si le kubelet signale un redimensionnement comme `Infeasible`, le contrôleur revient à un déploiement.
-- **Opt-out** : Pour forcer une charge de travail à toujours utiliser une mise à l'échelle verticale basée sur un déploiement, indépendamment du paramètre du cluster, définissez `applyPolicy.update.strategy: TriggerRollout` sur son `DatadogPodAutoscaler`.
+Par défaut, le contrôleur applique les recommandations verticales en déclenchant un déploiement (éviction et recréation des pods). Le Cluster Agent **7.78+** prend également en charge **le redimensionnement des pods sur place**, qui met à jour les demandes et les limites de CPU et de mémoire d'un pod sans le redémarrer. Avec `applyPolicy.update.strategy: Auto` (la valeur par défaut), le contrôleur procède à un redimensionnement sur place lorsque le cluster le permet et, dans le cas contraire, recourt à un déploiement. Pour forcer la mise à l'échelle verticale par déploiement, définissez `applyPolicy.update.strategy: TriggerRollout`. Pour l'activation, les exigences Kubernetes et le comportement, consultez [Mise à l'échelle verticale sur place](#in-place-vertical-scaling).
 
 ```yaml
 apiVersion: datadoghq.com/v1alpha2
@@ -422,7 +471,7 @@ spec:
                   type: Percent
                   value: 50
             stabilizationWindowSeconds: 130
-        # Vertical updates disabled — horizontal only
+        # Vertical updates disabled, horizontal only
         update:
             strategy: Disabled
     constraints:
@@ -464,11 +513,19 @@ spec:
 {{% /tab %}}
 {{< /tabs >}}
 
+Les exemples ci-dessus couvrent les stratégies les plus courantes. Le manifeste prend en charge des options supplémentaires que les modèles ne montrent pas, notamment :
+
+- **Dimensionnement adapté du CPU** parallèlement à la mémoire (`constraints.containers[].controlledResources`). Lorsqu'une charge de travail combine une mise à l'échelle horizontale et verticale, les recommandations verticales couvrent uniquement la mémoire par défaut.
+- **Mode Burstable** (`spec.options.burstable`) pour supprimer les limites de CPU sur les charges de travail irrégulières tout en ajustant les requêtes de CPU.
+- **Limites par conteneur** (`minAllowed` et `maxAllowed`), ajustement des requêtes uniquement (`controlledValues: RequestsOnly`) et ciblage par conteneur pour la mise à l'échelle horizontale (objectifs `ContainerResource`).
+
+Pour la référence complète des champs, consultez la [référence du manifeste DatadogPodAutoscaler][15].
+
 ### Profils de cluster {#cluster-profiles}
 
-Un `DatadogPodAutoscalerClusterProfile` est une ressource à portée de cluster qui contient un modèle de `DatadogPodAutoscaler`. Le Cluster Agent surveille les ressources `Deployment` et `StatefulSet` (et, sur 7.79+, les namespaces qui les contiennent) pour le label `autoscaling.datadoghq.com/profile`, et crée un `DatadogPodAutoscaler` géré pour chaque charge de travail correspondante. Un profil s'applique à de nombreuses charges de travail ; une charge de travail correspond toujours à un `DatadogPodAutoscaler`.
+Un `DatadogPodAutoscalerClusterProfile` est une ressource à portée de cluster qui contient un modèle de `DatadogPodAutoscaler`. Le Cluster Agent surveille les ressources `Deployment` et Argo `Rollout` (et les namespaces qui les contiennent) pour le label `autoscaling.datadoghq.com/profile`, et crée un `DatadogPodAutoscaler` géré pour chaque charge de travail correspondante. Un profil s'applique à de nombreuses charges de travail ; une charge de travail correspond toujours à un `DatadogPodAutoscaler`.
 
-Les profils de cluster et le label au niveau de la charge de travail nécessitent Datadog Cluster Agent 7.78.0+. L'activation au niveau du namespace (labelliser un namespace pour inclure chaque charge de travail prise en charge qu'il contient dans un profil) nécessite Datadog Cluster Agent 7.79.0+. Les Cluster Agents plus anciens ignorent le label de profil.
+Les profils de cluster et le label au niveau de la charge de travail nécessitent Datadog Cluster Agent 7.78.0+. L'activation au niveau du namespace (labelliser un namespace pour inclure chaque charge de travail prise en charge qu'il contient dans un profil) nécessite Datadog Cluster Agent 7.79.0+. L'activation d'Argo Rollout nécessite Datadog Cluster Agent 7.80.0+. Les Cluster Agents plus anciens ignorent le label de profil.
 
 #### Profils intégrés {#built-in-profiles}
 
@@ -492,6 +549,20 @@ metadata:
     autoscaling.datadoghq.com/profile: datadog-optimize-balance
 spec:
   # ...rest of the Deployment spec
+```
+
+Argo Rollouts utilisent le même label au niveau de la charge de travail. Apposez le label sur la ressource `Rollout` elle-même :
+
+```yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: web-app
+  namespace: production
+  labels:
+    autoscaling.datadoghq.com/profile: datadog-optimize-balance
+spec:
+  # ...rest of the Rollout spec
 ```
 
 Pour activer un profil sur chaque charge de travail prise en charge dans un namespace, labellisez plutôt le namespace (nécessite le Cluster Agent 7.79.0+) :
@@ -553,16 +624,16 @@ Le corps du modèle accepte les mêmes champs qu'une spécification `DatadogPodA
 
 #### Priorité d'activation {#activation-precedence}
 
-Le Cluster Agent 7.79.0+ ajoute l'activation au niveau du namespace, le `excluded` Opt-out, et la règle de priorité entre eux. Sur le Cluster Agent 7.78.0, seule l'étiquette au niveau de la charge de travail est lue — les règles ci-dessous qui impliquent des namespaces ou la valeur `excluded` ne s'appliquent pas.
+Le Cluster Agent 7.79.0+ ajoute l'activation au niveau du namespace, le `excluded` Opt-out, et la règle de priorité entre eux. Sur le Cluster Agent 7.78.0, seul le label au niveau de la charge de travail est lu. Les règles ci-dessous qui impliquent des namespaces ou la valeur `excluded` ne s'appliquent pas.
 
 - **Les étiquettes de charge de travail prévalent sur les étiquettes de namespace.** Si un namespace est étiqueté `autoscaling.datadoghq.com/profile=ns-profile` et qu'une charge de travail à l'intérieur est étiquetée `autoscaling.datadoghq.com/profile=workload-profile`, la charge de travail utilise `workload-profile`.
 - **Opt out with `excluded`.** Définissez `autoscaling.datadoghq.com/profile: excluded` sur une charge de travail pour l'exempter lorsque son namespace est étiqueté. Ceci est utile pour les charges de travail avec état ou critiques dans un espace de nom par ailleurs activé.
 
   ```yaml
   apiVersion: apps/v1
-  kind: StatefulSet
+  kind: Deployment
   metadata:
-    name: payments-ledger
+    name: payments-api
     namespace: production
     labels:
       autoscaling.datadoghq.com/profile: excluded
@@ -573,7 +644,9 @@ Le Cluster Agent 7.79.0+ ajoute l'activation au niveau du namespace, le `exclude
 
 #### Types de charges de travail pris en charge {#supported-workload-kinds}
 
-L'activation de profil prend en charge `Deployment` et `StatefulSet`. Pour d'autres types (par exemple, Argo `Rollout`), utilisez [Path B : GitOps](#path-b-gitops) pour créer un `DatadogPodAutoscaler` directement.
+L'activation de profil prend en charge `Deployment` et Argo `Rollout`.
+
+**Note** : Pour Argo Rollouts, installez le CRD Argo Rollouts avant de démarrer le Cluster Agent. La détection du CRD pour la prise en charge des profils se produit au démarrage du Cluster Agent ; redémarrez le Cluster Agent si vous installez le CRD après ce démarrage.
 
 ### Déployer les recommandations manuellement {#deploy-recommendations-manually}
 
@@ -583,10 +656,10 @@ Si vous souhaitez obtenir les recommandations de Datadog sans activer la mise à
 
 Une fois qu'une charge de travail est mise à l'échelle automatiquement, les opérations du deuxième jour sont gérées via une combinaison de la ressource `DatadogPodAutoscaler` et de l'interface utilisateur Datadog :
 
-- **Modifiez le modèle de mise à l'échelle.** Modifiez directement le spec `DatadogPodAutoscaler` de la charge de travail (CPU target, replica bounds, scale-up and scale-down rules), ou choisissez un modèle différent dans la [vue de liste Workload Scaling][8] : Les modifications prennent effet lors de la prochaine réconciliation.
+- **Modifiez le modèle de mise à l'échelle.** Modifiez directement le spec `DatadogPodAutoscaler` de la charge de travail (CPU target, replica bounds, scale-up and scale-down rules), ou choisissez un modèle différent dans la [vue de liste Workload Scaling][8] : Les modifications prennent effet lors de la prochaine réconciliation.
 - **Mettez en pause la mise à l'échelle automatique sans supprimer la ressource.** Définissez `applyPolicy.mode: Preview` pour garder les recommandations visibles dans `.status` tout en empêchant le contrôleur de les appliquer. Ceci est utile lors d'une exécution parallèlement à un HPA ou un VPA pendant l'évaluation.
 - **Surveillez le déploiement.** La [vue de liste Workload Scaling] affiche le statut en direct de la recommandation de chaque charge de travail, la dernière action appliquée et toute erreur de réconciliation.
-- **Supprimez la mise à l'échelle automatique proprement.** Supprimez `DatadogPodAutoscaler` la ressource pour arrêter la mise à l'échelle automatique. Les ressources de pod existantes restent à leurs dernières valeurs appliquées, et la charge de travail revient à ce que son contrôleur parent (Deployment, StatefulSet, etc.) spécifie lors du prochain déploiement.
+- **Supprimez la mise à l'échelle automatique proprement.** Supprimez `DatadogPodAutoscaler` la ressource pour arrêter la mise à l'échelle automatique. Les ressources de pod existantes restent à leurs dernières valeurs appliquées jusqu'au prochain déploiement, moment où la charge de travail revient aux valeurs spécifiées par son contrôleur parent.
 
 ## Référence {#reference}
 
@@ -607,7 +680,7 @@ Datadog calcule les recommandations de mise à l'échelle verticale pour le CPU 
 
 | | Comment c'est calculé |
 |---|---|
-| **Recommandation de requête et de limite** | Basée sur le **pic d'utilisation de mémoire maximal** observé au cours des 8 derniers jours. Une **marge de sécurité de 5 %** est ajoutée. Si un **OOMKill** est détecté, une **augmentation supplémentaire de 20 %** est appliquée pour aider à prévenir de futurs événements de manque de mémoire. |
+| **Recommandation de requête et de limite** | Basée sur le **pic d'utilisation de mémoire maximal** observé au cours des 8 derniers jours. Une **marge de sécurité de 5 %** est ajoutée. Si un **OOM Kill** est détecté, une **augmentation supplémentaire de 20 %** est appliquée pour aider à prévenir de futurs événements de manque de mémoire. |
 
 **Remarque :** Le suivi du pic de mémoire capture l'utilisation de mémoire la plus élevée jamais enregistrée par tout conteneur ayant existé au cours de la fenêtre de rétrospection de 8 jours. Cela signifie que même si un conteneur a démarré avant cette fenêtre, son utilisation maximale (par exemple, au démarrage) est toujours prise en compte dans la recommandation.
 
@@ -626,15 +699,30 @@ Datadog calcule les recommandations de mise à l'échelle verticale pour le CPU 
 |---|---|
 | **Recommandation de demande et de limite** | Basée sur le **p95** de l'utilisation CPU par rapport à la demande actuelle sur les 8 derniers jours. Une **marge de sécurité de 5 %** est ensuite ajoutée. |
 
-#### Principes de conception clés {#key-design-principles}
+#### Gestion des OOM Kill {#oom-kill-handling}
+Lorsqu'un arrêt pour manque de mémoire (OOM Kill) se produit pour un pod géré par la mise à l'échelle automatique verticale de Datadog, la limite de mémoire recommandée pour le conteneur correspondant est augmentée de 20 %. Cela met à jour vos pods au moyen d'un nouveau déploiement des pods ou d'une [mise à l'échelle verticale sur place](#in-place-vertical-scaling), selon vos paramètres. Ceci est réappliqué à chaque OOM Kill ultérieur (sur les pods mis à jour) jusqu'à ce que la charge de travail se stabilise, réduisant ainsi la probabilité de pannes de mémoire répétées. Modifiez le ratio avec `spec.options.outOfMemory.bumpUpRatio` ; consultez la [référence du manifeste DatadogPodAutoscaler][15].
+
+Datadog recommande d'activer la vérification [OOM Kill][20] en utilisant la configuration recommandée pour une détection optimale des OOM Kill. Lorsque cette vérification est activée, l'Agent peut capturer les événements OOM Kill signalés pour chaque pod.
+
+Sans cette vérification, la détection des OOM Kill dépend de la capacité de l'Agent à capturer *activement* le conteneur lorsqu'il est à l'état terminé. Selon la charge de travail et la fréquence des OOM Kill, le conteneur peut ne pas rester dans cet état assez longtemps avant que Kubernetes ne le redémarre, si bien que l'Agent risque de ne pas détecter cet état.
+
+Ce traitement des OOM Kill nécessite que la vérification transmette ses données avec la cardinalité des tags définie sur `orchestrator`. À partir de Datadog Agent `7.86.0`, la vérification OOM Kill s'exécute avec cette cardinalité par défaut. Dans les versions antérieures, cela peut être défini globalement dans votre configuration, comme indiqué dans la [configuration](#setup).
+
+### Collecte d'événements dissociée {#unbundled-event-collection}
+
+Datadog recommande d'activer la collecte d'événements Kubernetes dissociée. Cette collecte fournit les événements Kubernetes relatifs à vos pods et à Datadog Pod Autoscaling avec une granularité plus fine, au lieu de regrouper plusieurs événements similaires.
+
+Cette collecte est particulièrement utile pour les visualisations de la page Datadog Pod Autoscaling, qui relient l'utilisation de votre pod à ses événements de mise à l'échelle.
+
+### Principes de conception clés {#key-design-principles}
 
 - **Fenêtre de rétrospection de 8 jours** : Toutes les recommandations prennent en compte les données d'utilisation des 8 derniers jours, fournissant suffisamment d'historique pour capturer les modèles de trafic hebdomadaires tout en restant réactif aux changements.
 - **Pondérations décroissantes** : Pour les recommandations de demande de classe Burstable (CPU ou mémoire), les échantillons plus anciens sont moins fortement pondérés, de sorte que la recommandation s'adapte plus rapidement aux changements d'utilisation récents.
 - **Marges de sécurité** : Chaque recommandation inclut une marge au-dessus de l'utilisation observée (5 à 10 %) pour fournir une réserve contre les pics inattendus.
-- **OOMKill response** : Lorsque la mémoire est de type Guaranteed (la demande est égale à la limite) et qu'un OOMKill se produit, une augmentation de 20 % est appliquée pour réduire la probabilité de pannes de mémoire répétées.
+- **Réponse aux OOM Kill** : Lorsqu'un OOM Kill se produit, la limite de mémoire est augmentée (de 20 % par défaut). Cette augmentation est réappliquée à chaque OOM Kill suivant jusqu'à ce que la charge de travail se stabilise, ce qui réduit le risque de dépassements de mémoire répétés.
 - **Guaranteed-class preservation** : Lorsqu'une ressource a une demande égale à la limite, Datadog utilise le calcul le plus conservateur (au niveau de la limite) pour les deux, garantissant que les recommandations n'introduisent pas d'écart entre la demande et la limite.
 
-## Lectures complémentaires {#further-reading}
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -652,3 +740,9 @@ Datadog calcule les recommandations de mise à l'échelle verticale pour le CPU 
 [12]: /fr/containers/guide/manage-datadogpodautoscaler-with-argocd/
 [13]: /fr/containers/guide/manage-datdadogpodautoscaler-with-terraform/
 [14]: https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/
+[15]: /fr/containers/autoscaling/manifest/
+[16]: https://kubernetes.io/docs/tasks/configure-pod-container/resize-container-resources/
+[17]: https://kubernetes.io/docs/tasks/inject-data-application/environment-variable-expose-pod-information/
+[18]: https://kubernetes.io/docs/tasks/configure-pod-container/resize-container-resources/#limitations
+[19]: /fr/containers/cluster_agent/admission_controller/
+[20]: /fr/integrations/oom_kill

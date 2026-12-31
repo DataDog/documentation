@@ -5,10 +5,10 @@ further_reading:
 - link: /tracing/guide/configure_an_apdex_for_your_traces_with_datadog_apm
   tag: Documentación
   text: Configure la puntuación Apdex por servicio
-- link: /real_user_monitoring/explorer
+- link: /real_user_monitoring/investigate_problems/explore_retained_data/
   tag: Documentación
   text: Dashboards de RUM
-- link: /real_user_monitoring/application_monitoring/browser/data_collected
+- link: /real_user_monitoring/setup/data_collected/?platform=browser
   tag: Documentación
   text: Datos de navegador de RUM recopilados
 - link: /real_user_monitoring/android/data_collected
@@ -52,7 +52,7 @@ El siguiente ejemplo calcula una puntuación Apdex utilizando la métrica de ren
 #### Consulta A {#query-a}
 
 1. En {{< ui >}}Graph your data{{< /ui >}}, seleccione `RUM` como la fuente de datos para la consulta `a` e ingrese `@view.largest_contentful_paint:<2s`.
-2. Presione Intro o haga clic en **Update query** en el menú desplegable La consulta `Largest Contentful Paint:<2s` aparece junto a `RUM` para la consulta `a`.
+2. Presione Enter o haga clic en **Update query** en el menú desplegable. La consulta `Largest Contentful Paint:<2s` aparece junto a `RUM` para la consulta `a`.
 
 #### Consulta B {#query-b}
 
@@ -63,8 +63,8 @@ El siguiente ejemplo calcula una puntuación Apdex utilizando la métrica de ren
 #### Consulta C {#query-c}
 
 1. Para crear la consulta `c`, haga clic en {{< ui >}}\+ Add Query{{< /ui >}}.
-2. Seleccione `RUM` como la fuente de datos para la consulta `c` e ingrese `@Type:view`.
-3. Presione Intro o haga clic en **Update query** en el menú desplegable La consulta `Type:view` aparece junto a `RUM` para la consulta `c`.
+2. Seleccione `RUM` como la fuente de datos para la consulta `c` e ingrese `@type:view`.
+3. Presione Intro o haga clic en **Update query** en el menú desplegable La consulta `type:view` aparece junto a `RUM` para la consulta `c`.
 
 {{< img src="real_user_monitoring/guide/quick-graph.png" alt="Puntuación Apdex en un Quick Graph" style="width:100%;">}}
 
@@ -145,7 +145,7 @@ También puede calcular otras puntuaciones Apdex con los siguientes métodos:
 
 - Para ver la tendencia de la puntuación Apdex a lo largo del tiempo, seleccione {{< ui >}}Timeseries{{< /ui >}} en lugar de {{< ui >}}Query Value{{< /ui >}} en {{< ui >}}Select your visualization{{< /ui >}}.
 - Para calcular la puntuación Apdex de una aplicación específica, agregue una consulta `@application.name` adicional y actualice su fórmula.
-- Para calcular la puntuación Apdex con otra métrica de rendimiento de RUM, como First Contentful Paint, reemplace `@view.LargestContentfulPaint` con `@view.FirstContentfulPaint` en las consultas.
+- Para calcular la puntuación Apdex con otra métrica de rendimiento de RUM, como First Contentful Paint, reemplace `@view.largest_contentful_paint` con `@view.first_contentful_paint` en las consultas.
 
 Para calcular indicadores de rendimiento adicionales para sus aplicaciones, determine qué puntos de datos necesita y qué eventos de RUM son relevantes para usted antes de [crear un Quick Graph](#create-a-quick-graph)
 
@@ -156,5 +156,5 @@ Para calcular indicadores de rendimiento adicionales para sus aplicaciones, dete
 [1]: /es/dashboards/guide/quick-graphs/
 [2]: /es/tracing/guide/configure_an_apdex_for_your_traces_with_datadog_apm
 [3]: /es/real_user_monitoring/application_monitoring/browser/
-[4]: /es/real_user_monitoring/android/
-[5]: /es/real_user_monitoring/ios/
+[4]: /es/real_user_monitoring/setup/install/?platform=android
+[5]: /es/real_user_monitoring/setup/install/?platform=ios

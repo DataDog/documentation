@@ -30,7 +30,7 @@ further_reading:
   text: Remote Configuration で Datadog コンポーネントにリアルタイムの更新を適用
 title: Remote Configuration
 ---
-## 概要{#overview}
+## 概要 {#overview}
 
 Remote Configuration は Datadog の機能で、インフラストラクチャーにデプロイされた Datadog コンポーネント (Agent、SDK、Observability Pipelines Worker など) における一部の製品機能の動作をリモートで構成および変更することが可能です。Remote Configuration を使用すると、オンデマンドで環境内の Datadog コンポーネントに構成を適用し、管理コストを削減し、チーム間の摩擦を減らし、問題解決時間を短縮することができます。
 
@@ -150,6 +150,7 @@ Remote Configuration を有効にするには、次のようにします。
 | Workload Protection     | [Workload Protection][3]                                                                                       |
 | Observability Pipelines | Observability Pipelines に使用している API キーで [Remote Configuration が有効化][32]されていることを確認してください。|
 | Sensitive Data Scanner  | [クラウドストレージ](/security/sensitive_data_scanner/setup/cloud_storage/?tab=newawsaccount)                       |
+| Data Observability      | [PostgreSQL](/data_observability/quality_monitoring/transactional_databases/postgres/#enable-remote-configuration) |
 | Private Action Runner   | [Private Actions の概要](/actions/private_actions/)                                                          |
 | Feature Flags           | [サーバー側の Feature Flags](/feature_flags/server/)                                                            |
 

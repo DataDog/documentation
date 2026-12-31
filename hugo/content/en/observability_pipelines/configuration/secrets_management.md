@@ -3,10 +3,10 @@ title: Secrets Management
 description: Learn how to set up the Worker to retrieve secrets from your secrets manager.
 disable_toc: false
 further_reading:
-- link: /observability_pipelines/configuration/set_up_pipelines/"
+- link: /observability_pipelines/configuration/set_up_pipelines/
   tag: "Documentation"
   text: "Set up pipelines"
-- link: /observability_pipelines/configuration/install_the_worker"
+- link: /observability_pipelines/configuration/install_the_worker
   tag: "Documentation"
   text: "Install the Worker"
 ---
@@ -41,10 +41,11 @@ Datadog recommends using the [instance profile method][1] of retrieving secrets 
 After you [install the Worker][1], configure the Worker's [bootstrap file][2] to resolve secrets using AWS Secrets Manager:
 
 ```yaml
-backend_type: aws
-backend_config:
-  aws_session:
-    aws_region: <region_name>
+secret:
+  backend_type: aws
+  backend_config:
+    aws_session:
+      aws_region: <region_name>
 ```
 
 [1]: /observability_pipelines/configuration/install_the_worker/?interface=ui&platform=docker&secrets_source=secrets_management
@@ -70,20 +71,26 @@ bootstrap:
 {{% /tab %}}
 {{< /tabs >}}
 
-The following `aws_session` settings are available:
+#### All `aws_session` options
 
-| Setting | Description |
-| ----- | ----- |
-| aws_region | AWS Region |
-| aws_profile | AWS Session Profile |
-| aws_role_arn | AWS sts:AssumeRole ARN |
-| aws_external_id | AWS sts:AssumeRole ExternalId |
-| aws_access_key_id | AWS IAM User Access Key ID |
-| aws_secret_access_key | AWS IAM User Access Key Secret |
+The following `aws_session` fields configure how the Worker authenticates to AWS. All fields are optional. When none are set, the Worker uses the [default credential chain][7] (instance profile, environment variables, shared config file, and so on).
 
-In most cases, you need to specify `aws_region` to correspond to the region hosting the Secrets Manager secret.
+{{% secrets-management/aws-session-options %}}
 
-When handling single strings, the backend configuration setting `force_string: true` coerces the secret as a string value.
+In most cases, set `aws_region` to the region that hosts the secret.
+
+#### `force_string` option
+
+Set `force_string: true` at the top level of `backend_config` to return the raw secret string instead of parsing it as JSON. Use this option when a secret is stored as plain text rather than as a JSON object.
+
+```yaml
+secret:
+  backend_type: aws
+  backend_config:
+    force_string: true
+    aws_session:
+      aws_region: <region_name>
+```
 
 {{% /collapse-content %}}
 {{% collapse-content title="AWS Systems Manager" level="h3" expanded=false id="aws-systems-manager" %}}
@@ -129,6 +136,14 @@ bootstrap:
 {{% /tab %}}
 {{< /tabs >}}
 
+#### All `aws_session` options
+
+The following `aws_session` fields configure how the Worker authenticates to AWS. All fields are optional. When none are set, the Worker uses the [default credential chain][7] (instance profile, environment variables, shared config file, and so on).
+
+{{% secrets-management/aws-session-options %}}
+
+In most cases, set `aws_region` to the region that hosts the secret.
+
 {{% /collapse-content %}}
 {{% collapse-content title="Azure Key Vault" level="h3" expanded=false id="azure-key-vault" %}}
 
@@ -147,9 +162,12 @@ To access your Key Vault, create a Managed Identity and assign it to your VM. Th
 After you [install the Worker][1], configure the Worker's [bootstrap file][2] to resolve secrets using Azure Key Vault:
 
 ```yaml
-backend_type: azure
-backend_config:
-  keyvaulturl: <key_vault_url>
+secret:
+  backend_type: azure
+  backend_config:
+    keyvaulturl: <key_vault_url>
+    azure_session:
+      azure_client_id: <client_id>  # Client ID of a user-assigned Managed Identity. Omit for a system-assigned Managed Identity.
 ```
 
 [1]: /observability_pipelines/configuration/install_the_worker/?interface=ui&platform=docker&secrets_source=secrets_management
@@ -166,6 +184,8 @@ bootstrap:
       backend_type: azure
       backend_config:
         keyvaulturl: <key_vault_url>
+        azure_session:
+          azure_client_id: <client_id>  # Client ID of a user-assigned Managed Identity. Omit for a system-assigned Managed Identity.
 ```
 
 [1]: /observability_pipelines/configuration/install_the_worker/?interface=ui&platform=kubernetes&secrets_source=secrets_management
@@ -173,6 +193,12 @@ bootstrap:
 
 {{% /tab %}}
 {{< /tabs >}}
+
+#### All `azure_session` options
+
+The following `azure_session` fields control how the Worker authenticates to Azure. All fields are optional. When none are set, the Worker falls back to [Default Azure Credential][8] (environment variables, Workload Identity, system-assigned Managed Identity, Azure CLI, and so on).
+
+{{% secrets-management/azure-session-options product="worker" %}}
 
 {{% /collapse-content %}}
 {{% collapse-content title="HashiCorp Vault" level="h3" expanded=false id="hashicorp-vault" %}}
@@ -425,3 +451,5 @@ kubectl exec <pod_name> -- kill -HUP 1
 [4]: https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html
 [5]: https://developer.hashicorp.com/
 [6]: https://kubernetes.io/docs/tasks/inject-data-application/distribute-credentials-secure/#configure-all-key-value-pairs-in-a-secret-as-container-environment-variables
+[7]: https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html
+[8]: https://learn.microsoft.com/en-us/azure/developer/go/sdk/authentication/authentication-overview

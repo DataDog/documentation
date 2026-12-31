@@ -16,13 +16,13 @@ further_reading:
   tag: 블로그
   text: Datadog Synthetic Monitoring 소개
 - link: /getting_started/synthetics/api_test
-  tag: 문서
+  tag: 설명서
   text: API 테스트 시작하기
 - link: /synthetics/private_locations
-  tag: 문서
+  tag: 설명서
   text: 내부 호스트에서 TCP 테스트 실행
 - link: /synthetics/guide/synthetic-test-monitors
-  tag: 문서
+  tag: 설명서
   text: Synthetic 테스트 모니터링에 대해 알아보기
 title: TCP 테스트
 ---
@@ -34,12 +34,12 @@ TCP 테스트는 네트워크 외부 또는 내부에서 테스트를 실행하�
 
 ## 구성 {#configuration}
 
-다음 옵션 중 하나를 사용하여 테스트를 생성할 수 있습니다.
+다음 옵션 중 하나를 사용하여 테스트를 생성할 수 있습니다
 
 - **템플릿에서 테스트 생성하기**:
    
-     1. 사전에 채워진 템플릿 중 하나에 마우스를 올리고 {{< ui >}}View Template{{< /ui >}}을 클릭합니다. 이렇게 하면 {{< ui >}}Test Details{{< /ui >}}, {{< ui >}}Request Details{{< /ui >}}, {{< ui >}}Assertions{{< /ui >}}, {{< ui >}}Alert Conditions{{< /ui >}}, {{< ui >}}Monitor Settings{{< /ui >}} 등 사전에 채워진 구성 정보가 표시되는 사이드 패널이 열립니다.
-     2. {{< ui >}}\+ Create Test{{< /ui >}}를 클릭하여 {{< ui >}}Define Request{{< /ui >}}페이지를 열면 사전에 채워진 구성 옵션을 검토하고 편집할 수 있습니다. 표시되는 필드는 테스트 처음 생성 시 제공되는 필드와 동일합니다.
+     1. 미리 입력된 템플릿 중 하나 위로 마우스를 가져가고 {{< ui >}}View Template{{< /ui >}}를 클릭합니다. 이렇게 하면 {{< ui >}}Test Details{{< /ui >}}, {{< ui >}}Request Details{{< /ui >}}, {{< ui >}}Assertions{{< /ui >}}, {{< ui >}}Alert Conditions{{< /ui >}}, {{< ui >}}Monitor Settings{{< /ui >}} 등 사전에 채워진 구성 정보가 표시되는 사이드 패널이 열립니다.
+     2. {{< ui >}}\+ Create Test{{< /ui >}}를 클릭하여 {{< ui >}}Define Request{{< /ui >}} 페이지를 열면 사전에 채워진 구성 옵션을 검토하고 편집할 수 있습니다. 표시되는 필드는 테스트 처음 생성 시 제공되는 필드와 동일합니다.
      3. {{< ui >}}Save Details{{< /ui >}}를 클릭하여 API 테스트를 제출합니다.<br /><br>
         {{< img src="getting_started/synthetics/synthetics_templates_api_video.mp4" alt="템플릿이 표시된 Synthetics API 테스트 랜딩 페이지의 동영상" video="true" >}}
 
@@ -55,7 +55,7 @@ TCP 테스트는 네트워크 외부 또는 내부에서 테스트를 실행하�
 
        {{< img src="synthetics/api_tests/tcp_test_config_2.png" alt="TCP 연결 정의" style="width:90%;" >}}
 
-    8. Click {{< ui >}}Create Test{{< /ui >}} to submit your API test.
+    8. Click {{< ui >}}Save Test{{< /ui >}} to submit your API test.
 
 
 ### 스니펫 {#snippets}

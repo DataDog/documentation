@@ -43,6 +43,7 @@ Le tableau ci-dessous indique les autorisations requises pour chaque page CCM et
 | Page CCM Recommendations | Requise pour afficher les recommandations de coûts | N/A |
 | Page CCM Explorer | Requise pour interroger et afficher les données de coûts | N/A |
 | Page CCM Plan | Requise pour afficher les budgets | `ccm_budget_write`Requis pour créer, modifier ou supprimer des budgets |
+| Programmes d'engagement CCM - Alerts              | Requis pour afficher les paramètres d'alerte d'engagement       | `cloud_cost_management_write` et `monitors_write` requis pour créer, modifier, tester ou supprimer des alertes d'engagement |
 | Page CCM Settings - Custom Costs | Requise pour afficher les paramètres de coûts personnalisés | Requise pour téléverser des coûts personnalisés |
 | Page CCM Settings - Tag Pipelines | Requise pour afficher les Tag Pipelines | Requise pour créer des Tag Pipelines |
 | Page CCM Settings - SaaS Integrations | Requise pour afficher les paramètres d'intégration SaaS | Requise pour activer l'intégration pour CCM |

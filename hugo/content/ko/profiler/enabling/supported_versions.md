@@ -2,8 +2,11 @@
 disable_sidebar: true
 further_reading:
 - link: /profiler/enabling
-  tag: 문서
+  tag: 설명서
   text: Profiler 활성화하기
+- link: /real_user_monitoring/enrich_rum_data/collect_frontend_profiles/
+  tag: 설명서
+  text: 프론트엔드 프로필 수집
 title: Profiler 기능별 언어 및 라이브러리 버전
 ---
 다음 표는 각 언어 런타임에서 사용할 수 있는 기능을 요약한 것입니다.
@@ -22,7 +25,7 @@ Datadog Profiler를 사용하려면 다음 표에 요약된 최소 버전 이상
 | <strong>모든 기능을 지원하는 런타임 버전</strong>       | [JDK&nbsp;11+][17] | Python&nbsp;3.6+ | [최신 주요 Go 릴리스][21] | Ruby&nbsp;3.2+ | Node.js&nbsp;18+ |                              .NET&nbsp;7+                               | PHP&nbsp;8.0+ |                 |
 | <strong>모든 기능을 지원하는 SDK 버전</strong>        | [최신][9]  |   [최신][10]   | [최신][11]  |  [최신][12]  | [최신][13]  |                              [최신][14]                               | [최신][15]  |  [최신][16]   |
 
-## 프로필 유형 {#profile-types}
+## 프로파일 유형 {#profile-types}
 
 다음 표는 언어별 프로필 유형의 지원 여부를 보여줍니다. 최적의 성능과 모든 기능을 사용하려면 Datadog은 해당 언어의 최신 SDK 버전을 사용할 것을 권장합니다. 특정 런타임 버전이 표시되지 않은 경우 해당 프로필 유형은 [런타임 및 SDK 버전](#runtime-and-sdk-versions)에 나열된 최소 런타임 버전에서 사용할 수 있습니다.
 
@@ -47,6 +50,14 @@ Datadog Profiler를 사용하려면 다음 표에 요약된 최소 버전 이상
 | {{< ci-details title="엔드포인트 프로파일링" >}}병목 현상을 일으키거나 많은 리소스를 소비하는 엔드포인트를 식별합니다. <a href="/profiler/connect_traces_and_profiles/#endpoint-profiling">자세히 알아보기</a>{{< /ci-details >}}   | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | |
 | {{< ci-details title="타임라인 보기" >}}스팬 기간 동안의 시간 기반 패턴과 작업 분포를 보여줍니다. <a href="/profiler/connect_traces_and_profiles/#span-execution-timeline-view">자세히 알아보기</a>{{< /ci-details >}}   | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | |
 | {{< ci-details title="메모리 누수" >}}메모리 누수 조사를 지원하는 가이드 워크플로입니다. <a href="/profiler/guide/solve-memory-leaks/">자세히 알아보기</a>{{< /ci-details >}}   | {{< X >}} | | {{< X >}} | | {{< X >}} | {{< X >}} | | |
+
+## 프론트엔드 및 모바일(RUM) {#frontend-and-mobile-rum}
+
+프론트엔드 및 모바일 애플리케이션에서는 Real User Monitoring(RUM)을 통해 프로파일링을 지원합니다. 지원되는 런타임 및 SDK 버전, 설정 지침, 사용 가능한 기능은 [프론트엔드 프로필 수집][22]을 참조하세요.
+
+- [Chromium 기반 브라우저][23]
+- [iOS][24]
+- [Android][25]
 
 ## 추가 자료 {#further-reading}
 
@@ -73,3 +84,7 @@ Datadog Profiler를 사용하려면 다음 표에 요약된 최소 버전 이상
 [19]: /ko/profiler/connect_traces_and_profiles/#endpoint-profiling
 [20]: /ko/profiler/connect_traces_and_profiles/#span-execution-timeline-view
 [21]: https://go.dev/doc/devel/release
+[22]: /ko/real_user_monitoring/enrich_rum_data/collect_frontend_profiles/
+[23]: /ko/real_user_monitoring/enrich_rum_data/collect_frontend_profiles/?platform=browser
+[24]: /ko/real_user_monitoring/enrich_rum_data/collect_frontend_profiles/?platform=ios
+[25]: /ko/real_user_monitoring/enrich_rum_data/collect_frontend_profiles/?platform=android

@@ -415,11 +415,25 @@ The following constraints apply to Live Debugger usage and configuration:
 
 {% if equals($prog_lang, "node_js") %}
 
+- **Bundling**:
+   - Live Debugger doesn't work if `dd-trace` is bundled into your application (for example, with esbuild or Webpack). Live Debugger uses a worker thread that loads its code from the `dd-trace` files on disk.
+   - For more information, see [Bundling][40].
+
 - **TypeScript imports**:
    - When TypeScript compiles named or default imports to CommonJS, expressions using imported names can fail with `ReferenceError`, even with source maps. This affects logpoint messages, conditions, and variable capture expressions.
    - To reference the imported value without redeploying, inspect the JavaScript from the deployed build or captured variables to find the generated module name. For example, if `import { LIMIT } from './limits'` compiles to `const limits_1 = require('./limits')`, replace `count > LIMIT` with `count > limits_1.LIMIT`.
    - The generated name must be in scope at the logpoint and can change between builds.
    - This workaround does not apply to `instanceof`, which does not support qualified class names such as `foo_1.Foo`.
+
+- **Minified code**:
+   - Minifiers rename variables to short names (for example, `user` to `a`). Logpoint messages, conditions, and variable capture expressions that use the original names fail with `ReferenceError`, even with source maps. Captured variables show the minified names.
+   - Next.js production builds and webpack's `production` mode minify server code by default.
+   - To keep the original names, turn off minification for server code, or turn off only variable renaming:
+     - Next.js with webpack: `experimental.serverMinification: false`
+     - webpack: `optimization.minimize: false`
+     - esbuild: `minifyWhitespace` and `minifySyntax` instead of `minify`
+     - Terser: `mangle: false`
+   - The esbuild and Terser settings turn off only renaming, so the minifier can still inline or remove some variables. To keep those variables, turn off minification.
 
 {% /if %}
 
@@ -459,3 +473,4 @@ If expected logs or variable values are missing from a logpoint, check that:
 [37]: /agent/configuration/agent-configuration-files/?tab=agentv6v7#agent-main-configuration-file
 [38]: /dynamic_instrumentation/
 [39]: /mcp_server/
+[40]: /tracing/trace_collection/dd_libraries/nodejs/#bundling

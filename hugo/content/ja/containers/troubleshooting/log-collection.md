@@ -23,7 +23,7 @@ title: コンテナログ収集のトラブルシューティング
 
 コンテナ化環境において、Datadog Agent は主に**ファイルベース**の収集と、Docker API を通じた**ソケットベース**の収集という 2 つの方法でログを収集します。
 
-Docker および Kubernetes のドキュメントは、パフォーマンスと信頼性が向上するため、デフォルトでファイルベースの収集が行われます。ソケットベースの収集は、フォールバックオプションとして Docker 環境で使用できます。Kubernetes クラスターでは、ソケットベースの収集に Docker ランタイムが必要ですが、これはほとんどの Kubernetes ディストリビューションで推奨されていません。
+Docker および Kubernetes のドキュメントでは、パフォーマンスと信頼性に優れているため、ファイルベースの収集をデフォルトとしています。ソケットベースの収集は、フォールバックオプションとして Docker 環境で使用できます。Kubernetes cluster では、socket ベースの収集に Docker runtime が必要ですが、Docker runtime はほとんどの Kubernetes ディストリビューションで非推奨となっています。
 
 コンテナ化環境において、Datadog はアプリケーションコンテナ内に隔離されたログファイルに書き込むのではなく `stdout`/`stderr` ストリームにログを記録することを推奨します。これらのストリームは、自動化を促進し、信頼性の高い収集を可能にします。
 
@@ -164,7 +164,7 @@ Docker ラベルは、Docker 実行コマンド、Docker Compose ファイル、
 
 ログ構成の設定方法の詳細な例については、[高度なログ収集構成][9]を参照してください。
 
-### タグ付け{#tagging}
+### タグ付け {#tagging}
 
 Agent は、各環境の[タグカーディナリティ][10]の「高」レベルでログにタグを自動的に割り当てます。すぐに使える [Docker タグはこちら][11]および [Kubernetes タグはこちら][12]を表示できます。これには、[Unified Service Tagging][13] によって収集されたタグや、コンテナメタデータからの異なるタグ抽出ルールによって収集されたタグも含まれます。
 
@@ -660,7 +660,7 @@ Docker のデフォルトは [json-file ロギングドライバー][23]であ�
 3. journald ロギングドライバーからログを収集するには、[Datadog-Journald のドキュメントに従って][24] journald インテグレーションを設定してください。
 4. [Docker Agent のドキュメント][25]の説明に従って、YAML ファイルをコンテナにマウントする必要があります。Docker コンテナへのログドライバーの設定について詳しくは、[こちらのドキュメント][26]を参照してください。
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -681,7 +681,7 @@ Docker のデフォルトは [json-file ロギングドライバー][23]であ�
 [15]: /ja/agent/configuration/agent-commands/
 [16]: /ja/logs/log_configuration/pipelines/?tab=host#preprocessing
 [17]: https://app.datadoghq.com/logs/pipelines
-[18]: /ja/agent/logs/advanced_log_collection/?tab=kubernetes#scrub-sensitive-data-from-your-logs
+[18]: /ja/agent/logs/advanced_log_collection/?tab=annotations#scrub-sensitive-data-from-your-logs
 [19]: /ja/agent/logs/advanced_log_collection/?tab=environmentvariable#global-processing-rules
 [20]: /ja/getting_started/tagging/assigning_tags/?tab=noncontainerizedenvironments#integration-inheritance
 [21]: https://kubernetes.io/docs/concepts/workloads/controllers/ttlafterfinished/#cleanup-for-finished-jobs

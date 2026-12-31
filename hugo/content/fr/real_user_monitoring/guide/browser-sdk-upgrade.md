@@ -3,13 +3,13 @@ description: Guide de mise à niveau pour la migration entre les versions majeur
   du RUM Browser SDK, comportant des ruptures, de nouvelles fonctionnalités et des
   mises à jour de compatibilité.
 further_reading:
-- link: /real_user_monitoring/explorer
+- link: /real_user_monitoring/investigate_problems/explore_retained_data/
   tag: Documentation
   text: Visualiser vos données RUM dans l'Explorer
 - link: https://www.datadoghq.com/blog/session-replay-datadog/
   tag: Blog
-  text: Utiliser Datadog Session Replay pour visualiser en temps réel les parcours
-    utilisateur
+  text: Utilisez Datadog Session Replay pour visualiser les sessions utilisateur en
+    temps réel
 title: Mettre à jour le SDK RUM Browser
 ---
 ## Présentation {#overview}
@@ -72,7 +72,7 @@ Pour continuer à prendre en charge les navigateurs plus anciens, continuez à u
 
 #### Options supprimées {#removed-options}
 
-| Option obsolète (v6 ou antérieure) | Remplacement (v7) |
+| Option obsolète (v6 ou antérieure) | Remplacement (v7)                                       |
 | --------------------------------- | ------------------------------------------------------ |
 | `betaEncodeCookieOptions`         | L'encodage des cookies est toujours activé.                     |
 | `allowFallbackToLocalStorage`     | Utilisez `sessionPersistence: ['cookie', 'local-storage']`. |
@@ -253,7 +253,7 @@ Comme la compression est effectuée dans un thread Worker, la configuration de C
 
 ## De la v4 à la v5 {#from-v4-to-v5}
 
-La version 5 introduit les changements suivants et bien d'autres encore :
+La version 5 introduit les changements suivants et bien d'autres encore :
 
 - Nouvelles configurations et paramètres de confidentialité par défaut pour Session Replay
 - Collecte automatique des signaux de frustration
@@ -299,7 +299,7 @@ Prenez connaissance des ruptures ci-dessous lors de la mise à niveau de votre S
 #### Domaines d'ingestion {#intake-domains}
 La version 5 envoie des données à des domaines d'admission différents de ceux des versions précédentes.
 
-**Action à entreprendre** : Mettez à jour toute entrée [Content Security Policy (CSP)][18] `connect-src` pour utiliser le nouveau domaine.
+**Action à entreprendre** : Mettez à jour toute entrée [Content Security Policy (CSP)][18] `connect-src` pour utiliser le nouveau domaine.
 
 | Site Datadog | Domaine |
 |--------------|--------|
@@ -315,7 +315,7 @@ La version 5 envoie des données à des domaines d'admission différents de ceux
 #### Événements approuvés {#trusted-events}
 Pour éviter de collecter des données incorrectes ou illégitimes, v5 écoute uniquement les événements générés par les actions de l'utilisateur, en ignorant les événements créés par des scripts. Voir [événements approuvés][19] pour plus de détails.
 
-**Action à entreprendre** : Si vous vous appuyez sur des événements programmatiques et souhaitez qu'ils soient pris en compte par le SDK, ajoutez-leur l'attribut `__ddIsTrusted`, comme ci-dessous :
+**Action à entreprendre** : Si vous vous appuyez sur des événements programmatiques et souhaitez qu'ils soient pris en compte par le SDK, ajoutez-leur l'attribut `__ddIsTrusted`, comme ci-dessous :
 
 ```javascript
 const click = new Event('click')
@@ -323,10 +323,10 @@ click.__ddIsTrusted = true
 document.dispatchEvent(click)
 ```
 
-**Action à entreprendre** : Si vous vous appuyez fortement sur des événements programmatiques, par exemple dans un environnement de test d'interface utilisateur automatisé, vous pouvez autoriser tous les événements non approuvés en définissant `allowUntrustedEvents: true`.
+**Action à entreprendre** : Si vous vous appuyez fortement sur des événements programmatiques, par exemple dans un environnement de test d'interface utilisateur automatisé, vous pouvez autoriser tous les événements non approuvés en définissant `allowUntrustedEvents: true`.
 
 #### `beforeSend` type de retour {#beforesend-return-type}
-`beforeSend` les fonctions de rappel doivent renvoyer une valeur booléenne :
+`beforeSend` les fonctions de rappel doivent renvoyer une valeur booléenne :
 
 ```javascript
 beforeSend(event: any, context?: any) => boolean
@@ -334,7 +334,7 @@ beforeSend(event: any, context?: any) => boolean
 
 L'implémentation n'a pas changé. Si aucune valeur n'est renvoyée, l'événement n'est pas ignoré.
 
-**Action à entreprendre** : Assurez-vous que `beforeSend` renvoie `true` pour conserver l'événement et `false` pour l'ignorer. Ceci résout les erreurs de compilation TypeScript associées.
+**Action à entreprendre** : Assurez-vous que `beforeSend` renvoie `true` pour conserver l'événement et `false` pour l'ignorer. Ceci résout les erreurs de compilation TypeScript associées.
 
 ### Session Replay {#session-replay-1}
 
@@ -342,22 +342,22 @@ L'implémentation n'a pas changé. Si aucune valeur n'est renvoyée, l'événeme
 
 Le paramètre de masquage par défaut de Session Replay `defaultPrivacyLevel` a été modifié de `mask-user-input` à `mask`. Ceci masque par défaut toutes les données dans les enregistrements Session Replay, rendant les enregistrements moins sensibles à la consultation. Pour plus d'informations, consultez [Options de confidentialité du navigateur Session Replay][20].
 
-**Action à entreprendre** : Si vous souhaitez voir plus de données non masquées dans Session Replay, comme du contenu HTML non sensible ou du texte saisi par l'utilisateur, réglez `defaultPrivacyLevel` sur `mask-user-input` ou `allow`.
+**Action à entreprendre** : Si vous souhaitez voir plus de données non masquées dans Session Replay, comme du contenu HTML non sensible ou du texte saisi par l'utilisateur, réglez `defaultPrivacyLevel` sur `mask-user-input` ou `allow`.
 
 #### Enregistrement automatique des sessions échantillonnées pour Session Replay {#automatic-recording-of-sessions-sampled-for-session-replay}
 Les sessions échantillonnées pour Session Replay à l'aide de [`sessionReplaySampleRate`][21] sont automatiquement enregistrées au début de la session. Cela signifie que vous n'avez pas à appeler la méthode [`startSessionReplayRecording()`][22] pour capturer un enregistrement. En d'autres termes, vous ne manquerez accidentellement aucun enregistrement.
 
-**Action à entreprendre** : Si vous souhaitez continuer à utiliser l'ancien comportement d'enregistrement et personnaliser le moment où votre enregistrement démarre, réglez `startSessionReplayRecordingManually` sur `true`.
+**Action à entreprendre** : Si vous souhaitez continuer à utiliser l'ancien comportement d'enregistrement et personnaliser le moment où votre enregistrement démarre, réglez `startSessionReplayRecordingManually` sur `true`.
 
 #### Ne payez pour Session Replay que lorsque la session capture un enregistrement {#only-pay-for-session-replay-when-the-session-captures-a-recording}
 Dans les versions précédentes du SDK, les sessions sont déterminées comme étant des sessions Session Replay via le mécanisme d'échantillonnage. Dans la v5, les sessions ne sont comptabilisées comme sessions Session Replay que si un enregistrement est capturé pendant la session. Cela facilite le suivi de votre utilisation de Session Replay.
 
-**Aucune action requise** : Ce comportement prend automatiquement effet dans la v5.
+**Aucune action requise** : Ce comportement prend automatiquement effet dans la v5.
 
 #### Taux d'échantillonnage par défaut de Session Replay {#default-session-replay-sampling-rate}
 Dans la v5, la valeur par défaut de `sessionReplaySampleRate` est 0 au lieu de 100. Si vous n'incluez pas de taux d'échantillonnage, aucun replay n'est enregistré.
 
-**Action à entreprendre** : Pour utiliser Session Replay, définissez explicitement un taux d'échantillonnage avec `sessionReplaySampleRate: 100` (ou un autre taux d'échantillonnage).
+**Action à entreprendre** : Pour utiliser Session Replay, définissez explicitement un taux d'échantillonnage avec `sessionReplaySampleRate: 100` (ou un autre taux d'échantillonnage).
 
 ### RUM {#rum-1}
 
@@ -365,42 +365,42 @@ Dans la v5, la valeur par défaut de `sessionReplaySampleRate` est 0 au lieu de 
 
 Afin de promouvoir le support et l'utilisation d'OpenTelemetry, les types de propagateurs par défaut ont été modifiés pour inclure `tracecontext` en plus de `datadog`.
 
-**Action à entreprendre** : Si vous ne spécifiez pas déjà le propagateur souhaité sur le paramètre d'initialisation `allowedTracingUrls`, configurez votre en-tête Access-Control-Allow-Headers du serveur pour accepter également l'en-tête `traceparent`. Pour plus d'informations, consultez [Associer votre RUM à vos traces][25].
+**Action à entreprendre** : Si vous ne spécifiez pas déjà le propagateur souhaité sur le paramètre d'initialisation `allowedTracingUrls`, configurez votre en-tête Access-Control-Allow-Headers du serveur pour accepter également l'en-tête `traceparent`. Pour plus d'informations, consultez [Associer votre RUM à vos traces][25].
 
 ### Champ de plan de session {#session-plan-field}
 
 En ce qui concerne les modifications de Session Replay, le champ `session.plan` n'est disponible que pour les événements de session.
 
-**Action à entreprendre** : Mettez à jour toutes les requêtes de monitor ou de dashboard que vous avez enregistrées pour exclure le champ `session.plan` pour les événements non liés à une session.
+**Action à entreprendre** : Mettez à jour toutes les requêtes de monitor ou de dashboard que vous avez enregistrées pour exclure le champ `session.plan` pour les événements non liés à une session.
 
 #### Les signaux de frustration sont collectés automatiquement {#frustration-signals-are-collected-automatically}
 Il vous suffit de définir `trackUserInteractions: true` pour collecter toutes les interactions des utilisateurs, y compris les signaux de frustration. Vous n'avez plus besoin de définir le paramètre `trackFrustrations` séparément.
 
-**Action à entreprendre** : Pour suivre les signaux de frustration, définissez `trackUserInteractions: true`. Le paramètre `trackFrustrations` peut être supprimé.
+**Action à entreprendre** : Pour suivre les signaux de frustration, définissez `trackUserInteractions: true`. Le paramètre `trackFrustrations` peut être supprimé.
 
 #### Les durées des ressources sont omises pour les pages figées {#resource-durations-are-omitted-for-frozen-pages}
 La collecte des ressources omet les durées des ressources qui ont été prolongées en raison du passage de la page en arrière-plan, par exemple lorsque l'utilisateur clique sur un onglet distinct pendant le chargement de la page.
 
-**Aucune action requise** : Ce comportement prend automatiquement effet dans la v5.
+**Aucune action requise** : Ce comportement prend automatiquement effet dans la v5.
 
 #### Suivi des ressources et des tâches longues {#resources-and-long-task-tracking}
 Lorsque vous utilisez `sessionReplaySampleRate` au lieu de `replaySampleRate` ou `premiumSampleRate` (tous deux obsolètes), vous devez configurer explicitement les ressources et les tâches longues.
 
-**Action à entreprendre** : Pour collecter ces événements, assurez-vous que `trackResources` et `trackLongTasks` sont définis sur `true`.
+**Action à entreprendre** : Pour collecter ces événements, assurez-vous que `trackResources` et `trackLongTasks` sont définis sur `true`.
 
 #### Les noms des méthodes de ressources sont en majuscules {#resource-method-names-are-in-uppercase}
 Afin d'éviter d'avoir des valeurs différentes pour le même nom de méthode en fonction de la casse (POST/post), les noms des méthodes sont désormais systématiquement envoyés en majuscules.
 
-**Action à entreprendre** : Mettez à jour les requêtes de monitor ou de dashboard pour utiliser le champ `resource.method` avec des valeurs en majuscules.
+**Action à entreprendre** : Mettez à jour les requêtes de monitor ou de dashboard pour utiliser le champ `resource.method` avec des valeurs en majuscules.
 
 #### `beforeSend` événement d'action {#beforesend-action-event}
 L'API `beforeSend` permet d'accéder aux informations contextuelles des événements collectés (voir [Enrichir et contrôler les données RUM][23]).
 
-Avec l'introduction des signaux de frustration, un événement dʼaction peut être associé à plusieurs événements DOM.
+Avec l'introduction des signaux de frustration, un événement d'action peut être associé à plusieurs événements DOM.
 
 Parallèlement à cette mise à jour, l'attribut `context.event` a été supprimé au profit de l'attribut `context.events`.
 
-**Action à entreprendre** : Mettez à jour le code `beforeSend` pour utiliser `context.events` au lieu de `context.event`.
+**Action à entreprendre** : Mettez à jour le code `beforeSend` pour utiliser `context.events` au lieu de `context.event`.
 
 ```javascript
 beforeSend: (event, context) => {
@@ -445,7 +445,7 @@ Lorsque le SDK collecte des erreurs d'exécution ou des logs réseau, de rapport
 
 ## De la v3 à la v4 {#from-v3-to-v4}
 
-La version 4 des SDK RUM et Logs Browser inclut plusieurs changements majeurs.
+La version 4 des SDK RUM et Logs Browser SDK inclut plusieurs changements majeurs.
 
 ### Modifications {#changes}
 
@@ -455,7 +455,7 @@ Les URLs vers lesquelles les données du SDK RUM Browser sont envoyées ont chan
 
 #### Version minimale de Typescript prise en charge {#minimal-typescript-version-support}
 
-La version 4 du SDK RUM Browser ne prend pas en charge les versions de TypeScript antérieures à la v3.8.2. Si vous utilisez TypeScript, veillez donc à utiliser au minimum la version 3.8.2.
+La version 4 du SDK RUM Browser ne prend pas en charge les versions de TypeScript antérieures à la v3.8.2. Si vous utilisez TypeScript, veillez donc à utiliser au minimum la version 3.8.2.
 
 #### Syntaxe des tags {#tags-syntax}
 
@@ -473,7 +473,7 @@ Lorsque plusieurs options de confidentialité sont spécifiées sur le même él
 
 Lors du calcul des noms d'action, le SDK RUM Browser supprime le texte des éléments enfants dotés de l'attribut `data-dd-action-name` du texte interne.
 
-Par exemple, pour l'élément `container` suivant, alors qu'auparavant le nom d'action calculé aurait été `Container sensitive data`, dans la v4, le nom d'action calculé est `Container` :
+Par exemple, pour l'élément `container` suivant, alors qu'auparavant le nom d'action calculé aurait été `Container sensitive data`, dans la v4, le nom d'action calculé est `Container` :
 
 ```html
 <div id="container">
@@ -496,14 +496,14 @@ Le paramètre d'initialisation `proxyHost` a été supprimé. Utilisez plutôt l
 
 Les options de confidentialité `input-ignored` et `input-masked` ne sont plus valides. Utilisez plutôt l'option de confidentialité `mask-user-input`.
 
-Vous devez donc remplacer :
+Vous devez donc remplacer :
 
 * `dd-privacy-input-ignored` et `dd-privacy-input-masked` noms de classe avec `dd-privacy-mask-user-input`
 * `dd-privacy="input-masked"` et `dd-privacy="input-ignored"` valeurs d'attribut avec `dd-privacy="mask-user-input"`
 
 ## De la v2 à la v3 {#from-v2-to-v3}
 
-Le SDK Navigateur v3 introduit [Session Replay][2]. Avec cette mise à jour majeure, plusieurs modifications incompatibles ont été apportées aux SDK Navigateur RUM et Logs.
+Le SDK Navigateur v3 introduit [Session Replay][2]. Avec cette mise à jour majeure, plusieurs modifications incompatibles ont été apportées aux SDK RUM et Logs Browser SDK.
 
 ### Modifications {#changes-1}
 #### Erreurs RUM {#rum-errors}
@@ -553,15 +553,15 @@ Le SDK RUM Browser ne vous permet plus de spécifier la source d'une erreur coll
 
 [1]: /fr/real_user_monitoring/faq/content_security_policy
 [2]: /fr/session_replay/
-[3]: /fr/real_user_monitoring/application_monitoring/browser/collecting_browser_errors/
-[4]: /fr/real_user_monitoring/application_monitoring/browser/monitoring_resource_performance/
-[5]: /fr/real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#enrich-and-control-rum-data
-[6]: /fr/real_user_monitoring/application_monitoring/browser/collecting_browser_errors/?tab=npm#collect-errors-manually
-[7]: /fr/real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#clear-user-session-property
-[8]: /fr/real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#add-global-context-property
-[9]: /fr/real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#remove-global-context-property
-[10]: /fr/real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#read-global-context
-[11]: /fr/real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#replace-global-context
+[3]: /fr/real_user_monitoring/setup/enable_rum/track_errors/?platform=browser
+[4]: /fr/real_user_monitoring/setup/enable_rum/track_network_requests/?platform=browser
+[5]: /fr/real_user_monitoring/enrich_rum_data/modify_or_drop_rum_events/?platform=browser#modify-rum-events
+[6]: /fr/real_user_monitoring/setup/enable_rum/track_errors/?platform=browser#manual-error-reporting
+[7]: /fr/real_user_monitoring/enrich_rum_data/track_user_ids/?platform=browser#clear-user-information
+[8]: /fr/real_user_monitoring/enrich_rum_data/add_custom_context/?platform=browser#add-global-attributes
+[9]: /fr/real_user_monitoring/enrich_rum_data/add_custom_context/?platform=browser#add-global-attributes
+[10]: /fr/real_user_monitoring/enrich_rum_data/add_custom_context/?platform=browser#add-global-attributes
+[11]: /fr/real_user_monitoring/enrich_rum_data/add_custom_context/?platform=browser#add-global-attributes
 [12]: /fr/api/latest/rum/
 [13]: /fr/api/latest/rum/
 [14]: /fr/api/latest/rum/
@@ -573,13 +573,13 @@ Le SDK RUM Browser ne vous permet plus de spécifier la source d'une erreur coll
 [20]: /fr/session_replay/privacy_options?platform=browser#configuration
 [21]: /fr/real_user_monitoring/guide/sampling-browser-plans/#setup
 [22]: /fr/session_replay/
-[23]: /fr/real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#enrich-and-control-rum-data
+[23]: /fr/real_user_monitoring/enrich_rum_data/modify_or_drop_rum_events/?platform=browser#modify-rum-events
 [24]: /fr/help/
 [26]: /fr/real_user_monitoring/application_monitoring/browser/
-[25]: /fr/real_user_monitoring/correlate_with_other_telemetry/apm#opentelemetry-support
+[25]: /fr/real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/?platform=browser#opentelemetry-support
 [27]: /fr/real_user_monitoring/guide/proxy-rum-data
 [28]: https://datadoghq.dev/browser-sdk/interfaces/_datadog_browser-rum.RumInitConfiguration.html
-[29]: /fr/real_user_monitoring/correlate_with_other_telemetry/apm?tab=browserrum#:~:text=configure%20the%20traceContextInjection
+[29]: /fr/real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/?platform=browser#:~:text=configure%20the%20traceContextInjection
 [30]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/import
 [31]: https://webpack.js.org/guides/code-splitting/#dynamic-imports
 [32]: https://esbuild.github.io/api/#splitting

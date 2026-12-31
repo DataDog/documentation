@@ -2,22 +2,21 @@
 description: Reenvíe sus eventos de RUM y Product Analytics a su propio almacenamiento
   en la nube para cargarlos en un almacén de datos o para su retención a largo plazo.
 further_reading:
-- link: /real_user_monitoring/explorer/
+- link: /real_user_monitoring/investigate_problems/explore_retained_data/
   tag: Documentación
   text: Obtenga información sobre el Explorador de RUM
-- link: /real_user_monitoring/rum_without_limits/
+- link: /real_user_monitoring/retain_and_recover_valuable_sessions/
   tag: Documentación
   text: Obtenga más información sobre RUM without Limits
 - link: /product_analytics/
   tag: Documentación
   text: Obtenga más información sobre Product Analytics
+- link: https://www.datadoghq.com/blog/export-pipelines/
+  tag: Blog
+  text: Exporte datos de RUM y Product Analytics con Export Pipelines
 private: true
 title: Export Pipelines
 ---
-{{< callout url="https://www.datadoghq.com/product-preview/export-pipelines/" btn_hidden="false" header="¡Únase a la vista previa!">}}
-Export Pipelines está en versión preliminar.
-{{< /callout >}}
-
 ## Descripción general {#overview}
 
 Export Pipelines transmite sus eventos ingeridos de Real User Monitoring (RUM) y Product Analytics a un bucket de almacenamiento en la nube de su propiedad (Amazon S3, Azure Blob Storage o Google Cloud Storage) en formato JSON o Parquet.
@@ -25,39 +24,42 @@ Export Pipelines transmite sus eventos ingeridos de Real User Monitoring (RUM) y
 {{< img src="real_user_monitoring/rum_export/rum-export-overview.png" alt="Lista de Export Pipelines en la página de configuración de la aplicación RUM" style="width:100%;">}}
 
 Utilice Export Pipelines para:
-- Cargar sus datos de eventos en su propio almacén de datos (como Snowflake, BigQuery o Databricks) para análisis e informes personalizados.
+- Cargue sus datos de eventos en su propio almacén de datos (como Snowflake, BigQuery o Databricks) para análisis e informes personalizados.
 - Cumpla con los requisitos de cumplimiento o conserve eventos sin procesar para archivado a largo plazo e investigaciones ad-hoc.
 
 Datadog solo gestiona la exportación desde su cuenta de Datadog a su sistema de almacenamiento en la nube.
 
 ## Cómo funciona {#how-it-works}
 
-Export Pipelines es una función compartida entre [Real User Monitoring][4] y [Product Analytics][5]. Los Pipelines se configuran en dos niveles diferentes:
+Export Pipelines es una función compartida entre [Real User Monitoring][4] y [Product Analytics][5]. Las pipelines se configuran en dos niveles diferentes:
 
-| Contexto | Fuente | Max Pipelines | Preajustes disponibles |
+| Contexto | Fuente | Máximo de canalizaciones | Preajustes disponibles |
 |---|---|---|---|
 | Por aplicación | RUM | 1 | *Todos los tipos de eventos de RUM*, o *Solo sesiones, vistas y acciones* |
 | Por aplicación | Product Analytics | 1 | *Todos los eventos de Product Analytics* (sesiones, vistas, acciones y eventos del lado del servidor) |
 | Por organización | Product Analytics | 1 | *Perfiles de usuario y cuenta* |
 
-El preajuste *Perfiles de usuario y cuenta* está limitado a una Pipeline por organización. Debido a que los datos de usuario y de perfil se comparten en todas sus aplicaciones, crear una Pipeline por aplicación resultaría en registros duplicados en su almacenamiento.
+El preajuste *Perfiles de usuario y cuenta* está limitado a una canalización por organización. Debido a que los datos de usuario y de perfil se comparten entre todas sus aplicaciones, crear una canalización por aplicación resultaría en registros duplicados en su almacenamiento.
 
-Cada Pipeline exporta de forma continua e independiente de los demás.
+Cada canalización se exporta de forma continua e independiente de las demás.
 
 ## Requisitos previos {#prerequisites}
 
 - RUM está habilitado en la aplicación (o Product Analytics, o ambos).
 - La integración de Datadog para su proveedor de nube está configurada: [Amazon Web Services][6], [Azure][7] o [Google Cloud][8].
-- Su usuario de Datadog tiene el permiso `rum_write_archives`. Consulte [Role Based Access Control][1].
+- Su usuario de Datadog tiene el permiso de lectura para la integración en la nube correspondiente a su destino. Consulte [Role Based Access Control][1]. Los permisos de lectura para cada integración son:
+    - Amazon S3: `aws_configuration_read`
+    - Azure Blob Storage: `azure_configuration_read`
+    - Google Cloud Storage: `gcp_configuration_read`
 
-## Configure un Pipeline de exportación {#set-up-an-export-pipeline}
+## Configure un Export Pipeline {#set-up-an-export-pipeline}
 
 ### 1. Configure su integración en la nube {#1-set-up-your-cloud-integration}
 
 {{< tabs >}}
 {{% tab "AWS S3" %}}
 
-Si aún no está configurada, configure la [integración de AWS][1] para la cuenta que contiene su bucket de S3. Export Pipelines solo admite integraciones de AWS basadas en roles (STS) y no admite integraciones con claves de acceso.
+Si aún no está configurado, configure la [integración de AWS][1] para la cuenta que contiene su bucket de S3. Export Pipelines solo admite integraciones de AWS basadas en roles (STS) y no admite integraciones con claves de acceso.
 
 [1]: /es/integrations/amazon_web_services/?tab=automaticcloudformation#setup
 {{% /tab %}}
@@ -65,7 +67,7 @@ Si aún no está configurada, configure la [integración de AWS][1] para la cuen
 
 Configure la [integración de Azure][1] en la suscripción que contiene su cuenta de almacenamiento, si aún no lo ha hecho. Esto implica [crear un registro de aplicación que Datadog pueda usar][2].
 
-**Nota:** No se admite la exportación a Azure ChinaCloud ni a Azure GermanyCloud. La exportación a Azure GovCloud se admite en versión preliminar; comuníquese con el soporte de Datadog para solicitar acceso.
+**Nota:** No se admite la exportación a Azure ChinaCloud ni a Azure GermanyCloud. La exportación a Azure GovCloud es compatible en versión preliminar; comuníquese con el soporte de Datadog para solicitar acceso.
 
 [1]: https://app.datadoghq.com/account/settings#integrations/azure
 [2]: /es/integrations/azure/?tab=azurecliv20#integrating-through-the-azure-portal
@@ -99,8 +101,8 @@ En la [consola de AWS][1], [cree un bucket de S3][2] para sus exportaciones.
 
 {{% tab "Almacenamiento de Azure" %}}
 
-- En el [Azure Portal][1], [crear una cuenta de almacenamiento][2]. Elija el rendimiento **Standard** o **Block blobs premium**, y seleccione el nivel de acceso **hot** o **cool**.
-- Cree un **contenedor** dentro de esa cuenta de almacenamiento. Tome nota del nombre del contenedor; lo usará como referencia al configurar el Pipeline.
+- En el [Portal de Azure][1], [cree una cuenta de almacenamiento][2]. Elija el rendimiento **Estándar** o **Block blobs premium**, y seleccione el nivel de acceso **hot** o **cool**.
+- Cree un **contenedor** dentro de esa cuenta de almacenamiento. Tome nota del nombre del contenedor; lo usará como referencia al configurar el pipeline.
 
 **Nota:** No establezca [políticas de inmutabilidad][3]. Algunos eventos necesitan ser reescritos ocasionalmente (normalmente al reintentar después de un tiempo de espera).
 
@@ -111,7 +113,7 @@ En la [consola de AWS][1], [cree un bucket de S3][2] para sus exportaciones.
 
 {{% tab "Almacenamiento de Google Cloud" %}}
 
-En la [consola de Google Cloud][1], [cree un bucket de GCS][2] para sus exportaciones. En **Choose how to control access to objects** (Elija cómo controlar el acceso a los objetos), seleccione **Set object-level and bucket-level permissions.** (Establecer permisos a nivel de objeto y de bucket).
+En la [consola de Google Cloud][1], [cree un bucket de GCS][2] para sus exportaciones. En **Choose how to control access to objects**, seleccione **Set object-level and bucket-level permissions.**
 
 **Nota:** No agregue una [política de retención][3]. Algunos eventos necesitan ser reescritos ocasionalmente (normalmente al reintentar después de un tiempo de espera).
 
@@ -147,7 +149,7 @@ En la [consola de Google Cloud][1], [cree un bucket de GCS][2] para sus exportac
 
    * `PutObject` es necesario para cargar archivos de exportación.
    * `GetObject` es necesario para ejecutar **Test Configuration**, que escribe un archivo de prueba y lo vuelve a leer para verificar el acceso.
-   * El valor del recurso debe terminar con `/*` — estos permisos se aplican a los objetos dentro de los buckets.
+   * El valor del recurso debe terminar con `/*`: estos permisos se aplican a los objetos dentro de los buckets.
 
 2. Edite los nombres de los buckets.
 3. Opcionalmente, restrinja la política a rutas específicas.
@@ -161,16 +163,16 @@ En la [consola de Google Cloud][1], [cree un bucket de GCS][2] para sus exportac
 {{% /tab %}}
 {{% tab "Almacenamiento de Azure" %}}
 
-1. Otorgue a la aplicación de Datadog permiso para escribir en su cuenta de almacenamiento.
-2. En la [Storage accounts page][1], seleccione su cuenta de almacenamiento, abra **Access Control (IAM)** y elija **Add → Add Role Assignment**.
-3. Asigne el rol **Storage Blob Data Contributor** a la aplicación de Datadog que creó al integrarse con Azure, luego guarde.
+1. Otorgue permiso a la aplicación de Datadog para escribir en su cuenta de almacenamiento.
+2. En la [página de cuentas de almacenamiento][1], seleccione su cuenta de almacenamiento, abra **Control de acceso (IAM)** y elija **Agregar → Agregar asignación de roles**.
+3. Asigne el rol **Colaborador de datos de Storage Blob** a la aplicación de Datadog que creó al integrarse con Azure, luego guarde.
 
 [1]: https://portal.azure.com/#blade/HubsExtension/BrowseResource/resourceType/Microsoft.Storage%2FStorageAccounts
 {{% /tab %}}
 {{% tab "Almacenamiento de Google Cloud" %}}
 
 1. Otorgue a su cuenta de servicio de Google Cloud de Datadog permiso para escribir en su bucket.
-2. En la [página de administración de IAM de Google Cloud][1], seleccione su cuenta de servicio de Datadog y haga clic en **Editar principal**.
+2. En la [página de administración de IAM de Google Cloud][1], seleccione su Datadog service account principal y haga clic en **Editar principal**.
 3. Haga clic en **ADD ANOTHER ROLE**, seleccione **Storage Object Admin** y guarde.
 
 [1]: https://console.cloud.google.com/iam-admin/iam
@@ -181,23 +183,23 @@ En la [consola de Google Cloud][1], [cree un bucket de GCS][2] para sus exportac
 
 ### 4. Configure el Pipeline en Datadog {#4-configure-the-pipeline-in-datadog}
 
-1. En Datadog, navegue a **Experiencia digital > Real User Monitoring > Administrar aplicaciones**.
-2. Seleccione su aplicación, luego vaya a **Enrutamiento > Export Pipelines**.
+1. En Datadog, navegue a **Digital Experience > Real User Monitoring > Manage Applications**.
+2. Seleccione su aplicación, luego vaya a **Routing > Export Pipelines**.
 3. Haga clic en **New Export Pipeline**.
 4. Complete cada sección del panel lateral:
 
-   **Definir datos para exportar**
+   **Defina los datos para exportar**
 
-   Elija los datos que desea exportar. Las opciones de fuente y preestablecidas están claramente etiquetadas en la interfaz de usuario.
+   Elija los datos que desea exportar. Las opciones de Fuente y de preajustes están claramente etiquetadas en la interfaz de usuario.
 
    **Formato de archivo**
 
-   {{< img src="real_user_monitoring/rum_export/rum-export-data-format.png" alt="Opciones de selección de datos y formato de archivo en el panel de configuración de Export Pipeline" style="width:85%;">}}
+   {{< img src="real_user_monitoring/rum_export/rum-export-data-format.png" alt="Opciones de selección de datos y formato de archivo en el panel de configuración del Export Pipeline" style="width:85%;">}}
 
    - **Parquet**: ideal para cargar directamente en un almacén de datos como BigQuery, Snowflake o Databricks.
-   - **JSON**: ideal cuando desea procesar los datos con su propio pipeline.
+   - **JSON**: ideal cuando desea procesar los datos con su propio Pipeline.
 
-   **Seleccione tipo de almacenamiento y configure bucket**
+   **Seleccionar tipo de almacenamiento y configurar bucket**
 
    | Proveedor | Campos |
    |---|---|
@@ -206,17 +208,17 @@ En la [consola de Google Cloud][1], [cree un bucket de GCS][2] para sus exportac
    | **Google Cloud Storage** | Cuenta de servicio de GCP (de su integración de Google Cloud); **Bucket** (obligatorio); **Ruta** (prefijo opcional) |
 
 5. Opcionalmente, haga clic en **Probar configuración**. Datadog escribe un pequeño archivo de prueba en su bucket y lo vuelve a leer para verificar el acceso. Corrija cualquier problema de permisos o nombres reportado antes de guardar.
-6. Haga clic en **Add Export Pipeline** para iniciar el Pipeline.
+6. Haga clic en **Agregar Export Pipeline** para iniciar el Pipeline.
 
 ## Estados del Pipeline {#pipeline-statuses}
 
-Una vez creada, un Pipeline muestra uno de estos estados en la página de Export Pipelines:
+Una vez creado, un Pipeline muestra uno de estos estados en la página de Export Pipelines:
 
 | Estado   | Significado                                                                                                                        |
 |----------|--------------------------------------------------------------------------------------------------------------------------------|
 | Activo   | Datadog está exportando eventos correctamente.                                                                                      |
-| Pendiente  | El Pipeline se acaba de crear o actualizar. Espere unos minutos antes de la primera carga.                                         |
-| Error    | Datadog no pudo escribir en el bucket; generalmente es un problema de permisos o de nombres. Abra el Pipeline y ejecute **Probar configuración** para ver los detalles. |
+| Pendiente  | El Pipeline acaba de ser creado o actualizado. Espere unos minutos antes de la primera carga.                                         |
+| Error    | Datadog no pudo escribir en el bucket — generalmente es un problema de permisos o de denominación. Abra el Pipeline y ejecute **Probar configuración** para ver los detalles. |
 | Pausado   | El Pipeline está deshabilitado. No se exportan eventos.                                                                              |
 
 Si un Pipeline permanece en **Pendiente** durante más de 15 minutos, ejecute **Probar configuración** para detectar el problema subyacente.
@@ -232,7 +234,7 @@ Los archivos están organizados en una estructura de directorios que facilita la
 | Formato  | Extensión     | Notas                                                          |
 |---------|---------------|----------------------------------------------------------------|
 | JSON    | `.json.gz`    | JSON delimitado por nuevas líneas comprimido con Gzip.                        |
-| Parquet | `.parquet`    | Codificación Parquet nativa (sin contenedor gzip). Una fila por evento con columnas tipadas. Se pueden cargar directamente en Snowflake, BigQuery y Databricks sin preprocesamiento. |
+| Parquet | `.parquet`    | Codificación Parquet nativa (sin envoltura gzip). Una fila por evento con columnas tipadas. Se pueden cargar directamente en Snowflake, BigQuery y Databricks sin preprocesamiento. |
 
 ## Lecturas adicionales {#further-reading}
 

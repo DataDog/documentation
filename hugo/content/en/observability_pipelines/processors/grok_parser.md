@@ -38,7 +38,7 @@ The Grok Parser processor does the following:
 
 1. Uses the processor-level filter query to determine which logs are sent to the parser.
 1. Identifies the specified field to parse on the log.
-1. (Preview) Uses the rule-level filter query to apply the first parsing rule that matches the log.
+1. Uses the rule-level filter query to apply the first parsing rule that matches the log.
 1. Overwrites the specified log field with the rule's output, and then sends the log to the next step in the pipeline.
 
 {{< img src="observability_pipelines/processors/grok_parser_setup.png" alt="The Grok Parser processor panel showing the filter query and field-to-parse settings." style="width:50%;" >}}
@@ -58,7 +58,7 @@ To set up the Grok Parser processor:
 To set up an AI-assisted or custom parsing rule, click {{< ui >}}Create Parsing Rules{{< /ui >}} on the Grok Parser processor:
 
 1. Enter a name for the parsing rule.
-1. (Preview) Enter a filter query to define which logs this rule applies to. The Grok Parser runs a rule only if a log matches the per-rule filter query, which lets you apply different parsing rules on different log formats. See [Logs Search Syntax][3] for information on creating queries.
+1. Enter a filter query to define which logs this rule applies to. The Grok Parser runs a rule only if a log matches the per-rule filter query, which lets you apply different parsing rules on different log formats. See [Logs Search Syntax][3] for information on creating queries.
 1. Enter a log sample you want to parse. Samples can be copied from Live Capture or pasted in from another source.
 1. (Preview) Click {{< ui >}}Generate New Rule{{< /ui >}} to have AI generate a new parsing rule based on the sample log. Otherwise, see [Manually write rules](#manually-write-rules) to write your own rules.
     1. Review the parsed log in the {{< ui >}}Preview Changes{{< /ui >}} panel.

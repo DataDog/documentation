@@ -7,10 +7,6 @@ further_reading:
   text: "Service remapping rules"
 ---
 
-{{< callout url="https://www.datadoghq.com/product-preview/env-remapping/" header="Join the Preview!" >}}
-Env remapping is in Preview. To request access, fill out this form.
-{{< /callout >}}
-
 ## Overview
 
 Env remapping rules let you rename, merge, or split environments from Datadog. The rules update the `env` values of APM data, metrics, and logs without changing tracer configuration or redeploying code.

@@ -46,6 +46,8 @@ gates:
 comments:
   enabled: true
   file_breakdown: true
+annotations:
+  enabled: true
 ```
 
 ## Configuration des services{#services-configuration}
@@ -333,9 +335,33 @@ comments:
 
 La répartition n'a aucun effet lorsque `comments.enabled` est `false`.
 
-## Carryforward {#carryforward}
+## Annotations en ligne {#inline-annotations}
 
-{{< callout url="#" btn_hidden="true" header="Rejoignez la Preview !">}}Le carryforward est en préversion et est susceptible d'être modifié.{{< /callout >}}
+Définissez `annotations.enabled` sur `true` pour que Datadog commente les lignes ajoutées dans la pull request qui ne sont pas couvertes par des tests :
+
+{{< code-block lang="yaml" filename="code-coverage.datadog.yml" >}}
+schema-version: v1
+annotations:
+  enabled: true
+{{< /code-block >}}
+
+Le bloc `annotations` accepte les champs suivants :
+
+| Champ | Type | Par défaut | Description |
+|---|---|---|---|
+| `enabled` | Booléen | `false` | Indique si Datadog annote les lignes non couvertes sur le diff de la pull request. |
+
+Lorsque les annotations sont activées, Datadog :
+
+- Annote uniquement les lignes exécutables ajoutées par la pull request et compte les lignes [partiellement couvertes][5] comme non couvertes.
+- Regroupe les lignes non couvertes consécutives en une seule annotation, de sorte que chaque plage non couverte reçoive un commentaire.
+- Publie jusqu'à 30 annotations par pull request. S'il y a plus de plages non couvertes, le commentaire récapitulatif indique le total et renvoie vers le rapport complet dans Datadog.
+- Résout une annotation une fois que ses lignes sont couvertes.
+- Publie les annotations indépendamment du commentaire récapitulatif. Définir `comments.enabled` sur `false` ne désactive pas les annotations. Si les commentaires sont désactivés et que la limite de 30 annotations est dépassée, Datadog publie tout de même un commentaire récapitulatif qui indique uniquement le nombre total de plages non couvertes.
+
+**Remarque** : les annotations en ligne ne sont pas prises en charge sur Bitbucket.
+
+## Carryforward {#carryforward}
 
 Vous pouvez activer [carryforward][4] dans le fichier de configuration pour réutiliser les données de couverture des commits ancêtres lorsque tous les jobs CI ne s'exécutent pas pour un commit. Le carryforward fonctionne sur les [flag][3], donc chaque rapport impliqué doit être marqué avec `--flags`.
 
@@ -414,3 +440,4 @@ Les préfixes de chemin simples sans caractères spéciaux sont traités comme d
 [2]: https://app.datadoghq.com/ci/pr-gates/rule/create?dataSource=code_coverage
 [3]: /fr/code_coverage/flags
 [4]: /fr/code_coverage/carryforward
+[5]: /fr/code_coverage/coverage_calculation#partial-coverage

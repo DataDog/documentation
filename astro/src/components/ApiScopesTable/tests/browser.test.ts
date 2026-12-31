@@ -50,6 +50,46 @@ test.describe("ApiScopesTable anchors", () => {
   }
 });
 
+test.describe("ApiScopesTable heading links", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto(SCOPES_PATH, { waitUntil: "domcontentloaded" });
+  });
+
+  test("a heading links to its group's first anchor", async ({ page }) => {
+    const group = page
+      .locator(".api-scopes-table__group:has(#dashboards)")
+      .first();
+    const firstAnchor = await group
+      .locator(".api-scopes-table__anchor")
+      .first()
+      .getAttribute("id");
+
+    await group.locator(".api-scopes-table__heading .heading__link").click();
+
+    await expect(page).toHaveURL(new RegExp(`#${firstAnchor}$`));
+  });
+
+  test("every heading is a link", async ({ page }) => {
+    const headings = page.locator(".api-scopes-table__heading");
+    const links = page.locator(".api-scopes-table__heading .heading__link");
+
+    await expect(links).toHaveCount(await headings.count());
+  });
+
+  // Only the table's ids: the site chrome's inline SVGs repeat their own.
+  test("no table id appears twice on the page", async ({ page }) => {
+    const repeated = await page
+      .locator(".api-scopes-table [id]")
+      .evaluateAll((elements) =>
+        elements
+          .map((element) => element.id)
+          .filter((id) => document.querySelectorAll(`[id="${id}"]`).length > 1),
+      );
+
+    expect(repeated).toEqual([]);
+  });
+});
+
 test.describe("Endpoint scope link", () => {
   test("lands on the endpoint's section of the scopes page", async ({
     page,

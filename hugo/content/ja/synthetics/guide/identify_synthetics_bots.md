@@ -5,44 +5,43 @@ description: Synthetic 受信リクエストの特定
 further_reading:
 - link: https://www.datadoghq.com/blog/introducing-synthetic-monitoring/
   tag: ブログ
-  text: Datadog Synthetic モニタリングの紹介
+  text: Datadog Synthetic Monitoring の紹介
 - link: /synthetics/
-  tag: Documentation
-  text: Synthetic モニタリングについて
+  tag: ドキュメント
+  text: Synthetic Monitoring について
 - link: /synthetics/browser_tests/
-  tag: Documentation
-  text: ブラウザテストの設定
+  tag: ドキュメント
+  text: ブラウザテストを設定する
 - link: /synthetics/api_tests/
-  tag: Documentation
-  text: APIテストの設定
+  tag: ドキュメント
+  text: API テストを設定する
 title: Synthetic ボットの特定
 ---
+## 概要 {#overview}
 
-## 概要
-
-システムの一部には、適切な識別情報を持たないロボットが利用できないものがあります。また、Datadog のロボットから分析を収集することを避けたい場合もあります。
+適切な識別情報がないと、システムの特定の部分がロボットから利用できない場合があります。Datadog ロボットからの分析データの収集を回避したい場合もあるでしょう。
 
 Datadog の Synthetic Monitoring ロボットを検出するには、以下の方法を組み合わせてみてください。
 
-## IP アドレス
+## IP アドレス {#ip-addresses}
 
-Datadog で管理されている各場所に対応する **Synthetic モニタリング IP 範囲**を使用します。
+Datadog で管理されている各場所に対応する **Synthetic Monitoring の IP 範囲**を使用してください:
 
 ```
 https://ip-ranges.{{< region-param key="dd_site" >}}/synthetics.json
 ```
 
-リストされた IP は、CIDR (Classless Inter-Domain Routing) 表記を使用しており、使用前に IPv4 アドレス範囲に変換する必要がある場合があります。新しい管理ロケーションの IP を除いて、リストされた IP が変更されることはほとんどありません。
+リストされている IP はクラスレスドメイン間ルーティング (CIDR) 表記を使用しており、使用前に IPv4 アドレス範囲への変換が必要になる場合があります。新しい管理場所の IP の場合を除き、リストされている IP が変更されることはほとんどありません。
 
-リストされた IP が変更されたときに警告を受けたい場合は、上記のエンドポイントに `$.synthetics['prefixes_ipv4_by_location']['aws:ap-northeast-1'].length` などの JSONPath アサーションを指定して API テストを作成します。
+リストされている IP が変更されたときにアラートを受け取りたい場合は、上記のエンドポイントで `$.synthetics['prefixes_ipv4_by_location']['aws:ap-northeast-1'].length` などの JSONPath アサーションを使用して API テストを作成してください。
 
-## デフォルトのヘッダー
+## デフォルトのヘッダー {#default-headers}
 
-Synthetic テストで生成されたリクエストにアタッチされている**デフォルトのヘッダー**を使用して、Datadog ロボットを特定します。
+Synthetic テストで生成されたリクエストにアタッチされている **デフォルトのヘッダー**を使用して、Datadog ロボットを特定します。
 
-### `user-agent`
+### `user-agent`{#user-agent}
 
-デフォルトでは`user-agent` ヘッダーが Synthetic テストによって実行されるすべてのリクエストに追加されます。テストで追加されたカスタムの `user-agent` は、デフォルトのものを上書きします。
+デフォルトでは、Synthetic テストによって実行されるすべてのリクエストに `user-agent` ヘッダーが追加されます。テストに追加されたカスタムの `user-agent` は、デフォルトのものを上書きします。
 
 {{< tabs >}}
 {{% tab "シングルおよびマルチステップ API テスト" %}}
@@ -50,45 +49,24 @@ Synthetic テストで生成されたリクエストにアタッチされてい�
 シングルおよびマルチステップ API テストの場合、デフォルトの `user-agent` ヘッダーは `Datadog/Synthetics` です。
 
 {{% /tab %}}
-{{% tab "Browser tests" %}}
+{{% tab "ブラウザテスト" %}}
 
-ブラウザテストの場合、デフォルトの `user-agent` ヘッダーの値は、テストを実行するブラウザとデバイスによって異なります。Synthetic テストを識別できるように、デフォルトの `user-agent` 値は常に `DatadogSynthetics` で終わります。
-
-{{% /tab %}}
-{{< /tabs >}}
-
-### `sec-datadog`
-
-Synthetic テストによって実行されるすべてのリクエストに `sec-datadog` ヘッダーが追加されます。この値には、リクエストの発信元であるテストの ID が含まれます。
-
-{{< tabs >}}
-{{% tab "シングルおよびマルチステップ API テスト" %}}
-
-```
-sec-datadog: Request sent by a Datadog Synthetics API Test (https://docs.datadoghq.com/synthetics/) - test_id: <SYNTHETIC_TEST_PUBLIC_ID>
-```
-
-{{% /tab %}}
-{{% tab "Browser tests" %}}
-
-```
-sec-datadog: Request sent by a Datadog Synthetics Browser Test (https://docs.datadoghq.com/synthetics/) - test_id: <SYNTHETIC_TEST_PUBLIC_ID>
-```
+ブラウザテストの場合、デフォルトの `user-agent` ヘッダーの値は、テストを実行するブラウザやデバイスによって異なります。デフォルトの `user-agent` の値は常に `DatadogSynthetics` で終わるため、Synthetic テストを識別できます。
 
 {{% /tab %}}
 {{< /tabs >}}
 
-### APM ヘッダー
+### APM ヘッダー {#apm-headers}
 
-`x-datadog-origin: synthetics` など、[**その他の APM に特有のヘッダー**][1]も、Synthetic API およびブラウザにより生成されたリクエストに付加されます。
+`x-datadog-origin: synthetics` など、[**その他の APM に特有のヘッダー**][1]も、Synthetic API テストおよびブラウザテストによって生成されたリクエストに追加されます。
 
-## リクエストのカスタマイズ
+## リクエストのカスタマイズ {#customize-requests}
 
-**custom headers**、**cookies**、**request bodies** などの**高度なオプション**で API およびブラウザテストのコンフィギュレーションを利用して、特定の識別子をテストリクエストに追加することが可能です。
+{{< ui >}}Advanced options{{< /ui >}} で API およびブラウザテストの設定を利用し、**カスタムヘッダー**、**Cookie**、**リクエストボディ**などの識別子をテストのリクエストに追加できます。
 
-## ブラウザ変数
+## ブラウザ変数 {#browser-variables}
 
-Datadog ロボットがアプリケーションのレンダリングを行う際、`window._DATADOG_SYNTHETICS_BROWSER` 変数が `true` に設定されます。分析データからロボットのアクションを削除する場合は、以下のテストで分析ツールのコードをラップしてください。
+Datadog ロボットがアプリケーションをレンダリングする際、`window._DATADOG_SYNTHETICS_BROWSER` 変数は `true` に設定されます。分析データからロボットの動作を除外するには、分析ツールのコードを次のテスト条件で囲んでください。
 
 ```javascript
 if (window._DATADOG_SYNTHETICS_BROWSER === undefined) {
@@ -98,13 +76,13 @@ if (window._DATADOG_SYNTHETICS_BROWSER === undefined) {
 
 Firefox で Synthetic ボットを特定するためにブラウザ変数を使用する場合、Datadog はコードの実行前にブラウザ変数が設定されていることを保証することができません。
 
-## Cookie
+## Cookie {#cookies}
 
-ブラウザで適用されるクッキーには、`datadog-synthetics-public-id` と `datadog-synthetics-result-id` があります。
+ブラウザに適用される Cookie には、`datadog-synthetics-public-id` および `datadog-synthetics-result-id` が含まれます。
 
-これらのクッキーは、Firefox のすべてのステップで利用可能です。Microsoft Edge と Google Chrome の場合、これらのクッキーは開始 URL に対してのみ設定されます。
+これらの Cookie は、Firefox のすべてのステップで使用できます。Microsoft Edge および Google Chrome の場合、これらの Cookie は開始 URL に対してのみ設定されます。
 
-## その他の参考資料
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

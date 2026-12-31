@@ -49,9 +49,12 @@ further_reading:
   tag: Blog
   text: Surveillez et optimisez les performances des requêtes Supabase avec Datadog
     Database Monitoring
+- link: /byoc-apm/
+  tag: Documentation
+  text: BYOC for APM (Preview)
 - link: https://app.datadoghq.com/release-notes?category=APM
   tag: Notes de version
-  text: Découvrez les dernières versions de Datadog APM ! (Connexion à l'application
+  text: Découvrez les dernières versions de Datadog APM ! (Connexion à l'application
     requise)
 title: APM
 ---
@@ -66,7 +69,7 @@ title: APM
 
 ## Présentation {#overview}
 
-Datadog Application Performance Monitoring (APM) vous permet d'analyser vos applications en détail, et ainsi d'identifier les goulets d'étranglement, de résoudre les problèmes et d'optimiser vos services. Grâce au traçage distribué, aux tableaux de bord prêts à l'emploi et à la corrélation transparente avec d'autres données de télémétrie, Datadog APM contribue à garantir les meilleures performances et la meilleure expérience utilisateur possibles pour vos applications.
+Datadog Application Performance Monitoring (APM) vous permet d'analyser vos applications en détail, et ainsi d'identifier les goulets d'étranglement, de résoudre les problèmes et d'optimiser vos services. Grâce au traçage distribué, aux dashboards prêts à l'emploi et à la corrélation transparente avec d'autres données de télémétrie, Datadog APM contribue à garantir les meilleures performances et la meilleure expérience utilisateur possibles pour vos applications.
 
 Pour découvrir la terminologie en lien avec la solution Datadog APM, consultez la section [Termes et concepts d'APM][1].
 
@@ -80,7 +83,7 @@ Pour les configurations nécessitant plus de personnalisation, Datadog prend en 
 
 ## Cas d'utilisation {#use-cases}
 
-Découvrez comment la solution Datadog APM peut vous permettre de répondre à vos cas d'utilisation :
+Découvrez comment la solution Datadog APM peut vous permettre de répondre à vos cas d'utilisation :
 
 | Vous souhaitez...| Comment Datadog APM peut vous aider |
 | ----------- | ----------- |
@@ -88,6 +91,7 @@ Découvrez comment la solution Datadog APM peut vous permettre de répondre à v
 | Surveillez l'état de santé et les performances des services individuels. | Utilisez les [pages de service][26] et les [pages de ressources][28] pour évaluer l'état de santé des services en analysant les métriques de performance, en suivant les déploiements et en identifiant les ressources problématiques. |
 | Corrélez les traces avec DBM, RUM, les logs, les tests Synthetic et les profils. | [Corrélez les données APM avec d'autres données de télémétrie][20] pour donner du contexte à vos données et obtenir une analyse plus complète. |
 | Contrôlez la manière dont les données circulent dans Datadog. | Utilisez les [contrôles d'ingestion][6] pour ajuster la configuration de l'ingestion et les taux d'échantillonnage par service et par ressource. Utilisez les [filtres de rétention][7] pour choisir les spans à conserver pendant 15 jours. |
+| Conservez les données de trace dans votre propre compte cloud. | Utilisez [BYOC for APM][31] (Preview) pour exécuter l'ingestion, le traitement et le stockage des spans dans votre propre compte cloud. Vous examinez les spans dans l'interface utilisateur Datadog APM. |
 
 ### Trace Explorer{#trace-explorer}
 
@@ -103,7 +107,7 @@ La [page des services][26] vous aide à surveiller les performances de vos servi
 
 ### Corrélation des traces avec d'autres données de télémétrie {#correlating-traces-with-other-telemetry}
 
-La solution Datadog APM s'intègre parfaitement aux logs, à la surveillance des utilisateurs réels (RUM), au Synthetic Monitoring, entre autres :
+La solution Datadog APM s'intègre parfaitement aux logs, à la surveillance des utilisateurs réels (RUM), au Synthetic Monitoring, entre autres :
 
 - [Affichez vos logs d'application côte à côte avec les traces][9] pour trouver les logs correspondant à des requêtes, services ou versions spécifiques.
 - [Associez les sessions RUM aux traces backend][10] pour comprendre comment les performances backend affectent l'expérience utilisateur.
@@ -136,7 +140,7 @@ En cas de problème, vous pouvez consulter le guide [Dépannage d'APM][29].
 [7]: /fr/tracing/trace_pipeline/trace_retention/#retention-filters
 [8]: /fr/tracing/trace_pipeline/generate_metrics/
 [9]: /fr/tracing/other_telemetry/connect_logs_and_traces/
-[10]: /fr/real_user_monitoring/correlate_with_other_telemetry/apm
+[10]: /fr/real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/
 [11]: /fr/synthetics/apm/
 [12]: /fr/tracing/trace_explorer/#live-search-for-15-minutes
 [13]: /fr/tracing/services/services_map/
@@ -157,3 +161,4 @@ En cas de problème, vous pouvez consulter le guide [Dépannage d'APM][29].
 [28]: /fr/tracing/services/resource_page/
 [29]: /fr/tracing/troubleshooting/
 [30]: /fr/tracing/dynamic_instrumentation/
+[31]: /fr/byoc-apm/

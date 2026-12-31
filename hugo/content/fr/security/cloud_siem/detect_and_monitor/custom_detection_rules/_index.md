@@ -47,35 +47,13 @@ type: documentation
 ---
 ## Présentation {#overview}
 
-Les règles de détection prêtes à l'emploi vous aident à couvrir la majorité des scénarios de menace, mais vous pouvez également créer des règles de détection personnalisées pour vos cas d'utilisation spécifiques. Consultez [Créer une règle][1] pour obtenir des instructions sur la façon de créer une règle personnalisée.
-
-{{< img src="security/security_monitoring/detection_rules/custom_detection_rules_ui.png" alt="La page de création de règle affichant les types et méthodes de détection que vous pouvez créer" style="width:100%;" >}}
-
-## Types de règles {#rule-types}
-
-Vous pouvez créer les types suivants de règles de détection personnalisées :
-
-- Règle en temps réel : Surveille et analyse en continu les logs entrants.
-- Règle planifiée : S'exécute à des intervalles prédéfinis pour analyser les logs.
-- Job historique : Effectuez des tests rétrospectifs des détections en exécutant des détections sur des logs historiques.
-
-## Méthodes de détection {#detection-methods}
-
-Les méthodes de détection suivantes sont disponibles lorsque vous créez une règle de détection personnalisée ou un job historique :
-
-- Seuil : Détecte lorsque le nombre de requêtes répond à une condition spécifiée, que ce soit en cas de dépassement (`a > N`) ou de non-atteinte du seuil (`a < N` ou `a <= 0`).
-- Nouvelle valeur : Détecte quand un attribut passe à une toute nouvelle valeur.
-- Anomalie : Détecte quand un comportement s'écarte de sa ligne de base historique.
-- [Anomalie de contenu][6] : Détecte quand le contenu d'un événement est une anomalie par rapport à la ligne de base historique
-- [Déplacement impossible][7] : Détecte si une vitesse impossible est détectée dans les logs d'activité des utilisateurs.
-- Tiers : Associe les logs de sécurité tiers aux signaux, en définissant la gravité en fonction des attributs du log.
-- Corrélation de signaux : Combine plusieurs signaux ensemble pour générer un nouveau signal afin que vous puissiez alerter sur des cas d'utilisation plus complexes et réduire la fatigue liée aux alertes.
+Les règles de détection prêtes à l'emploi vous aident à couvrir la majorité des scénarios de menace, mais vous pouvez également créer des règles de détection personnalisées pour vos cas d'utilisation spécifiques. Pour plus d'informations sur les types de règles que vous pouvez créer et sur la façon de procéder, consultez [Créer une règle personnalisée][1].
 
 ## Filtrer les logs en fonction des Reference Tables {#filter-logs-based-on-reference-tables}
 
 <div class="alert alert-warning">Les Reference Tables contenant plus de 1 000 000 de lignes ne peuvent pas être utilisées pour filtrer les événements. Consultez <a href="https://docs.datadoghq.com/integrations/guide/reference-tables/">Ajouter des métadonnées personnalisées avec des Reference Tables</a> pour plus d'informations sur la création et la gestion des Reference Tables. </div>
 
-Les Reference Tables vous permettent de combiner des métadonnées avec des logs, fournissant ainsi plus d'informations pour résoudre les problèmes d'application. Lorsque vous définissez une requête pour une règle, vous pouvez ajouter un filtre de requête basé sur une Reference Table pour effectuer des requêtes de recherche. Pour plus d'informations sur la création et la gestion de cette fonctionnalité, consultez le guide [Reference Tables][10].
+Les Reference Tables vous permettent de combiner des métadonnées avec des logs, fournissant ainsi plus d'informations pour résoudre les problèmes d'application. Lorsque vous définissez une requête pour une règle, vous pouvez ajouter un filtre de requête basé sur une Reference Table pour effectuer des requêtes de recherche. Pour plus d'informations sur la création et la gestion de cette fonctionnalité, consultez le guide [Tables de référence][2].
 
 Dans l'exemple suivant, une Reference Table contenant des informations sur les produits est utilisée pour filtrer et enrichir les logs :
 
@@ -90,11 +68,4 @@ Utilisez les tests unitaires pour tester vos règles à l'aide de logs d'exemple
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /fr/security/cloud_siem/detect_and_monitor/custom_detection_rules/create_rule/
-[2]: https://app.datadoghq.com/security/siem/rules
-[3]: /fr/security/cloud_siem/detect_and_monitor/custom_detection_rules/threshold/
-[4]: /fr/security/cloud_siem/detect_and_monitor/custom_detection_rules/new_value/
-[5]: /fr/security/cloud_siem/detect_and_monitor/custom_detection_rules/anomaly/
-[6]: /fr/security/cloud_siem/detect_and_monitor/custom_detection_rules/content_anomaly/
-[7]: /fr/security/cloud_siem/detect_and_monitor/custom_detection_rules/impossible_travel/
-[8]: /fr/security/cloud_siem/detect_and_monitor/custom_detection_rules/third_party/
-[10]: /fr/integrations/guide/reference-tables/
+[2]: /fr/integrations/guide/reference-tables/

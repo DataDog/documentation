@@ -52,7 +52,7 @@ Datadog は、ロールアウト戦略に応じて異なるターゲティング
 2. ルールを変更する環境を選択します。
 3. **Add Targeting Rule** をクリックします (または、変更するターゲティングルールをクリックします)。
 
-{{< img src="feature_flags/concepts/ff-targeting-rules-and-rollouts-2.png" alt="Feature Flags の [Targeting Rules and Rollouts] セクション。" style="width:100%;" >}}
+{{< img src="feature_flags/concepts/ff-targeting-rules-and-rollouts-2.png" alt="機能フラグの [Targeting Rules and Rollouts] セクション。" style="width:100%;" >}}
 
 各ターゲティングルールについて、以下を設定します。
 
@@ -67,7 +67,7 @@ Datadog は、ロールアウト戦略に応じて異なるターゲティング
 ターゲティングルールを設定した後、**Save** をクリックし、環境でフラグを有効にすると、SDK がターゲティングルールを評価できるようになります。[評価テスター][2] を使用して、本番データに影響を与えることなく、特定のターゲティングキーと属性に対してルールがどのように評価されるかをシミュレートすることもできます。
 
 <div class="alert alert-info">
-環境でフラグが <b>disabled</b> になっているか、<b>overridden</b> されている場合、SDK はターゲティングルールを評価しません。フラグが固定バリアントで上書きされている場合、SDK はそのバリアントを返します。フラグが無効になっている場合、SDK はコード化されたデフォルトのバリアントを返します。
+環境でフラグが <b>disabled</b> になっているか、<b>overridden</b> されている場合、SDK はターゲティングルールを評価しません。フラグが固定バリアントで上書きされている場合、SDK はそのバリアントを返します。フラグが無効になっている場合、SDK はアプリケーションから提供されたデフォルト値を返します。詳細な評価動作については、<a href="/feature_flags/concepts/evaluation_results/">フラグ評価結果</a>を参照してください。
 </div>
 
 ## フィルターと評価コンテキスト{#filters-and-evaluation-context}

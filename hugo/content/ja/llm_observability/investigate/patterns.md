@@ -17,16 +17,19 @@ further_reading:
   text: データセットについて
 - link: https://learn.datadoghq.com/courses/llm-obs-investigations
   tag: ラーニングセンター
-  text: LLM Observability で調査します。
+  text: LLM Observability を使った調査
 - link: https://learn.datadoghq.com/courses/llm-obs-tracing-llm-applications
   tag: ラーニングセンター
   text: LLM アプリケーションのトレース
 - link: https://www.datadoghq.com/blog/patterns-agent-observability/
   tag: ブログ
   text: Agent Observability の Patterns を使用して、本番環境の LLM の動作を把握
+- link: https://www.datadoghq.com/blog/fine-tuning-patterns-baseten/
+  tag: ブログ
+  text: Baseten で Patterns 向けのより高速なモデルを fine-tune した方法
 title: Patterns
 ---
-## 概要{#overview}
+## 概要 {#overview}
 
 Patterns は、LLM アプリケーションの本番環境トラフィックを意味のあるトピックに自動的にクラスタリングし、ユーザーが何を求めているかの理解、カバレッジギャップの特定、障害モードの診断を支援します。
 
@@ -162,7 +165,7 @@ Pattern のフィルターを、品質スコアが低いスパンまたは評価
 
 Pattern を定期的に再実行し、{{< ui >}}Compare to{{< /ui >}} ドロップダウンを使用して実行ごとのトピック分布を比較します。{{< ui >}}NEW{{< /ui >}} とマークされたトピックが上位に表示される場合は、ユーザーが新しいユースケースや新しい障害モードを発見したことを示しています。
 
-## 参考資料{#further-reading}
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

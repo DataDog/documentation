@@ -5,13 +5,13 @@ further_reading:
 - link: /opentelemetry/
   tag: 설명서
   text: Datadog의 OpenTelemetry 지원
-title: OpenTelemetry 시맨틱 규칙을 호스트 이름에 매핑하기
+title: 호스트 이름에 OpenTelemetry 시맨틱 규칙 매핑
 ---
 ## 개요 {#overview}
 
 OpenTelemetry는 호스트 이름과 관련된 리소스 속성에 대한 특정 시맨틱 규칙을 정의합니다. 모든 신호 유형의 OpenTelemetry Protocol(OTLP) 페이로드에 알려진 호스트 이름 리소스 속성이 있는 경우 Datadog은 이러한 규칙을 준수하고 해당 값을 호스트 이름으로 사용하려고 합니다. 기본 호스트 이름 확인 알고리즘은 다른 Datadog 제품과의 호환성을 고려하여 설계되었지만 필요하면 재정의할 수 있습니다.
 
-이 알고리즘은 Datadog OTLP Intake, [Datadog Exporter][3], [Datadog Agent의 OTLP 수집 파이프라인][2] 및 [DDOT Collector][5]에서 사용됩니다. Collector를 실행하면 [리소스 탐지 프로세서][1]가 알고리즘에 필요한 리소스 속성을 추가합니다. 경로별 지침은 [호스트 이름 및 태깅][4]을 참조하세요.
+이 알고리즘은 Datadog OTLP 수집, [Datadog Exporter][3], [Datadog Agent의 OTLP 수집 파이프라인][2] 및 [Agent's Collector][5]에서 사용됩니다. Collector를 실행하면 [리소스 탐지 프로세서][1]가 알고리즘에 필요한 리소스 속성을 추가합니다. 경로별 지침은 [호스트 이름 및 태깅][4]을 참조하세요.
 
 ## 호스트 이름 결정에 사용되는 규칙 {#conventions-used-to-determine-the-hostname}
 
@@ -52,14 +52,14 @@ transform:
 
 #### Amazon Web Services {#amazon-web-services}
 
-`cloud.provider`의 값이 `aws`인 경우 다음 규칙을 확인합니다.
+`cloud.provider`의 값이 `aws`인 경우 다음 규칙을 확인하세요.
 
 1. 페이로드가 ECS Fargate 작업에서 전송된 것인지 확인하려면 `aws.ecs.launchtype`을 확인합니다. 그렇다면 `task_arn` 태그 이름과 함께 `aws.ecs.task.arn`을 식별자로 사용합니다.
 1. 그렇지 않으면 `host.id`를 호스트 이름으로 사용하세요. 이는 EC2 인스턴스 ID와 일치합니다.
 
 #### Google Cloud {#google-cloud}
 
-`cloud.provider`의 값이 `gcp`인 경우 다음 규칙을 확인하세요.
+`cloud.provider`의 값이 `gcp`인 경우 다음 규칙을 확인합니다.
 
 1. `host.name`과 `cloud.account.id`를 모두 사용할 수 있고 예상되는 형식인지 확인한 다음 `host.name`에서 접두사를 제거하고 두 값을 병합하여 호스트 이름을 만듭니다.
 
@@ -98,7 +98,7 @@ processors:
    allow_hostname_override: true
 ```
 
-**참고**: 이 설정은 DDOT Collector에서만 사용할 수 있습니다. 
+**참고**: 이 설정은 Agent의 Collector에서만 사용할 수 있습니다. 
 
 ## 폴백 호스트 이름 로직 {#fallback-hostname-logic}
 

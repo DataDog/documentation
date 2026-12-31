@@ -18,19 +18,21 @@ further_reading:
 - link: "/monitors/"
   tag: "Documentation"
   text: "Monitors"
+- link: "https://www.datadoghq.com/blog/agentic-reporting-product-analytics/"
+  tag: "Blog"
+  text: "Let your product dashboards report to you with the Dashboard Reporter Agent"
 algolia:
   tags: ['dashboard reporter', 'agentic reporting', 'scheduled report', 'product analytics agent']
 ---
-
-{{< callout url="https://www.datadoghq.com/product-preview/product-analytics-dashboard-reporter-agent/" btn_hidden="false" header="Join the Preview!">}}
-Dashboard Reporter Agent is in Preview. Complete the form to request access.
-{{< /callout >}}
 
 ## Overview
 
 The Dashboard Reporter Agent monitors the Product Analytics dashboards you choose and sends your team a scheduled report in Slack, Microsoft Teams, or email. Each report summarizes what changed, what needs attention, and what to do next, so you don't have to open each dashboard to check. As you ship more features, one agent can monitor many dashboards, including dashboards for past launches that no longer get regular attention.
 
 Dashboard Reporter agents are built on [Bits Agent Builder][1].
+
+{{< youtube id="5KQwd0VnM4E" title="Automate Product Analytics Reporting with Datadog's Dashboard Reporter Agent" >}}
+<br/>
 
 <div class="alert alert-info">Dashboard Reporter agents consume <a href="/account_management/billing/ai_credits/">AI Credits</a>.</div>
 

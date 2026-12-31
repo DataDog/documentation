@@ -36,6 +36,9 @@ further_reading:
   - link: "https://www.datadoghq.com/blog/cost-agent-observability/"
     tag: "Blog"
     text: "Optimize AI costs with Agent Observability"
+  - link: "https://www.datadoghq.com/blog/fine-tuning-patterns-baseten/"
+    tag: "Blog"
+    text: "How we fine-tuned a faster model for Patterns on Baseten"
 ---
 
 {{< img src="llm_observability/experiments/Experiments_LLMO.png" alt="Agent Observability, Experiment view. Heading: 'Comparing 6 offline experiments across 9 fields'. Line graph visualization charting the accuracy, correctness, duration, estimated cost, and other metrics of various offline experiments." style="width:100%;" >}}
@@ -45,6 +48,9 @@ Agent Observability [Offline Experiments][1] supports the entire lifecycle of bu
 - Create and version datasets
 - Run and manage offline experiments
 - Compare results to evaluate impact
+
+{{< youtube id="8Ofb9215Xzw" title="Can a Cheaper LLM Deliver the Same Quality? Test with Datadog Agent Observability" >}}
+<br/>
 
 ## Set up offline experiments
 

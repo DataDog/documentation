@@ -1,39 +1,45 @@
 ---
 aliases:
 - /es/integrations/faq/i-can-t-filter-out-my-elb-instances-will-i-be-charged-for-them/
-title: Facturación de la integración de AWS
+title: Facturación de la integración con AWS
 ---
+## Descripción general {#overview}
 
-## Información general
+Datadog factura por los servidores de AWS que ejecutan el Datadog Agent y por todas las instancias EC2 detectadas por la integración de Datadog-AWS. **No se le factura dos veces** si está ejecutando el Agent en una instancia EC2 detectada por la integración de AWS.
 
-Datadog factura los hosts de AWS que ejecutan el Datadog Agent y todas las instancias de EC2 seleccionadas por la integración de AWS de Datadog. **No se te factura dos veces** si ejecutas el Agent en una instancia de EC2 seleccionada por la integración de AWS.
+**IMPORTANTE**: Datadog utiliza los metadatos de la instancia EC2 para evitar facturarle dos veces por los servidores que ejecutan el Agent y que también son rastreados por la integración de AWS. Si sus instancias EC2 requieren [Instance Metadata Service Version 2 (IMDSv2)][1] en lugar de IMDSv1, realice una de las siguientes acciones para evitar la doble facturación:
+- Utilice la versión `7.64.0` del Agent o superior
+- Establezca el parámetro `ec2_prefer_imdsv2` en `true` en su [configuración del Agent][2]
 
-**IMPORTANTE**: Datadog utiliza metadatos de instancia de EC2 para garantizar que no se te facture dos veces por los hosts que ejecutan el agente y que son rastreados por la integración de AWS. Si tus instancias de EC2 están configuradas para requerir el uso de [Instance Metadata Service versión 2 (IMDSv2)][1], entonces debes establecer el parámetro `ec2_prefer_imdsv2` en `true` en tu [configuración del Agent][2] para evitar la facturación doble.
+Cuando configura los mosaicos de integración de Fargate y Lambda, y cualquier métrica personalizada, esto afecta su factura de Datadog.
 
-Cuando configuras los cuadros de integración de Fargate y Lambda, y cualquier métrica personalizada, esto repercute en tu factura de Datadog.
+Otros recursos de AWS como ELB, RDS y DynamoDB no forman parte de la facturación mensual de infraestructura, y las exclusiones de configuración no se aplican.
 
-Otros recursos de AWS, como ELB, RDS y DynamoDB, no forman parte de la facturación mensual de infraestructura y no se aplican exclusiones de configuración.
+## Exclusión de recursos de AWS {#aws-resource-exclusion}
 
-## Exclusión de recursos de AWS
+Puede limitar las métricas de AWS recopiladas para algunos servicios a recursos específicos. En la [página de integración de Datadog-AWS][3], seleccione la cuenta de AWS y haga clic en la pestaña {{< ui >}}Metric Collection{{< /ui >}}. En {{< ui >}}Limit Metric Collection to Specific Resources{{< /ui >}}, seleccione un servicio de AWS y un tipo de recurso. Luego, ingrese una expresión de filtro basada en las etiquetas personalizadas establecidas en esos recursos. Seleccione `* (all resource types)` para aplicar un filtro a cada tipo de recurso de ese servicio. Los recursos que no coinciden con un filtro para su servicio no envían métricas.
 
-Puedes limitar las métricas de AWS recopiladas para algunos servicios a recursos específicos. En la [página de integración de AWS de Datadog][3], selecciona la cuenta de AWS y haz clic en la pestaña **Metric Collection** (Recopilación de métricas). En **Limit Metric Collection to Specific Resources** (Limitar la recopilación de métricas para recursos específicos), puedes limitar las métricas para una o más de las métricas personalizadas de EC2, Lambda, ELB, Application ELB, Network ELB, RDS, SQS, Step Functions y CloudWatch.
-Asegúrate de que las etiquetas agregadas a esta sección estén asignadas a los recursos correspondientes en AWS.
+En una expresión de filtro, una las etiquetas con `AND` o `OR`, excluya con `!`, agrupe con paréntesis y use `*` o `?` como comodines. Por ejemplo: `env:prod AND team:web`.
 
-**Nota**: si utilizas la notación de exclusión (`!`), asegúrate de que el recurso carezca de la etiqueta especificada.
+**Nota**: Si utiliza notación de exclusión (`!`), verifique que el recurso no tenga la etiqueta especificada.
 
-{{< img src="account_management/billing/aws-resource-exclusion.png" alt="La pestaña de recopilación de métricas de una cuenta de AWS dentro de la página de integración de AWS de Datadog que muestra la opción de limitar la recopilación de métricas a recursos específicos con un menú desplegable para seleccionar el servicio de AWS y un campo para añadir etiquetas en formato clave:valor" >}}
+{{< img src="account_management/billing/aws-resource-exclusion.png" alt="La pestaña Metric Collection de una cuenta de AWS en la página de integración de Datadog-AWS, que muestra la opción de limitar la recopilación de métricas a recursos específicos seleccionando un servicio de AWS, un tipo de recurso y una expresión de filtro." >}}
 
-También puedes limitar las métricas de AWS utilizando la [API][4].
+También puede limitar las métricas de AWS con la [API de integración de AWS v2][4] usando el campo `resource_type_tag_filters`. Para obtener detalles sobre cómo el filtrado por tipo de recurso reemplaza al filtrado basado en espacios de nombres, consulte [Cambios en el filtrado de etiquetas de métricas de AWS][10].
 
-**Nota**: Datadog solo puede facturar EC2 (hosts), Lambda (funciones activas), CloudWatch Custom Metrics (métricas personalizadas) y [contenedores][9]. Las métricas integradas para los demás servicios que puedes filtrar no generan cargos en Datadog.
+**Nota**: Solo EC2 (servidores), Lambda (funciones activas), CloudWatch Custom Metrics (métricas personalizadas) y [contenedores][9] son facturables por Datadog. Las métricas integradas para los otros servicios que puede filtrar no generan cargos de Datadog.
 
-### EC2
+### EC2 {#ec2}
 
-Los parámetros de exclusión de recursos de métricas EC2 se aplican tanto a las instancias de EC2 como a cualquier volumen EBS adjunto. Al añadir límites a cuentas de AWS existentes en la página de integración, las instancias previamente descubiertas podrían permanecer en la [lista de infraestructuras][5] durante un máximo de dos horas. Durante el periodo de transición, las instancias de EC2 muestran un estado `???`. Esto no cuenta para tu facturación.
+Para filtrar métricas de EC2, seleccione `ec2` como el servicio de AWS y `instance` o `* (all resource types)` como el tipo de recurso, luego ingrese su expresión de filtro. Para EC2, ambas opciones se aplican a los mismos recursos: instancias de EC2 y los volúmenes de EBS adjuntos a ellas. Los volúmenes de EBS no se pueden seleccionar como un tipo de recurso separado.
 
-Los hosts con un Agent en ejecución aún se muestran y se incluyen en la facturación. Usa la opción de límite para restringir la recopilación de métricas `aws.ec2.*` de AWS y restringir los hosts de instancias de EC2 de los recursos de AWS.
+{{< img src="account_management/billing/aws-resource-exclusion-ec2.png" alt="Un filtro de recursos de AWS con ec2 seleccionado como el servicio de AWS, instance como el tipo de recurso y la expresión de filtro env:prod AND team:web." >}}
 
-#### Ejemplos
+Cuando agrega límites a una cuenta de AWS existente, las instancias descubiertas previamente pueden permanecer en la [Infrastructure List][5] hasta por dos horas. Durante el período de transición, las instancias de EC2 muestran un estado de `???`. Las instancias con el estado `???` no cuentan para su facturación.
+
+Los servidores con un Agent en ejecución aún se muestran y se incluyen en la facturación. Use un filtro de EC2 para restringir la recopilación de métricas de `aws.ec2.*` desde AWS y para limitar qué instancias de EC2 reporta la integración de AWS como servidores.
+
+#### Ejemplos {#examples}
 
 El siguiente filtro excluye todas las instancias de EC2 que contienen la etiqueta `datadog:no`:
 
@@ -41,45 +47,53 @@ El siguiente filtro excluye todas las instancias de EC2 que contienen la etiquet
 !datadog:no
 ```
 
-El siguiente filtro _solo_ recopila métricas de instancias de EC2 que contienen las etiquetas `datadog:monitored`, `env:production` **o** `instance-type`, con un valor de `c1.*`, **pero no** una etiqueta `region:us-east-1`:
+El siguiente filtro solo recopila métricas de instancias de EC2 que contienen tanto la etiqueta `env:prod` como la `team:web`:
 
 ```
-datadog:monitored,env:production,instance-type:c1.*,!region:us-east-1
+env:prod AND team:web
 ```
-**Nota**: En Datadog, las mayúsculas se cambian por minúsculas y los espacios se sustituyen por guiones bajos. Por ejemplo, para recopilar métricas de instancias de EC2 con la etiqueta `Team:Frontend App` en Datadog, la etiqueta aplicada debe ser `team:frontend_app`.
 
-### CloudWatch Metric Streams con Amazon Data Firehose
+El siguiente filtro _solo_ recopila métricas de instancias de EC2 etiquetadas como `datadog:monitored`, `env:production`, **o** `instance-type:c1.*`, **y no** `region:us-east-1`:
 
-Opcionalmente, puedes [enviar métricas de CloudWatch a Datadog utilizando CloudWatch Metric Streams y Amazon Data Firehose][8], en lugar de utilizar el método de sondeo de API predeterminado. Si tu organización utiliza el método CloudWatch Metric Streams con Kinesis, no se aplican las reglas de exclusión de recursos de AWS definidas en la página de integración de AWS de Datadog. Debes gestionar todas las reglas para incluir y excluir espacios de nombres de métricas o nombres específicos de métricas en la configuración de CloudWatch Metric Streams para cada una de tus cuentas de AWS en la consola de AWS.
+```
+(datadog:monitored OR env:production OR instance-type:c1.*) AND !region:us-east-1
+```
 
-## Comprobar si un host es monitorizado por el Agent o por AWS
+**Nota**: En Datadog, las letras mayúsculas se cambian a minúsculas y los espacios se reemplazan con guiones bajos. Por ejemplo, para recopilar métricas de instancias de EC2 con la etiqueta `Team:Frontend App`, en Datadog, la etiqueta aplicada debe ser `team:frontend_app`.
+ 
+### CloudWatch Metric Streams con Amazon Data Firehose {#cloudwatch-metric-streams-with-amazon-data-firehose}
 
-En la lista de hosts de infraestructura:
+Opcionalmente, puede [enviar métricas de CloudWatch a Datadog mediante CloudWatch Metric Streams y Amazon Data Firehose][8] en lugar de utilizar el método de sondeo de API predeterminado. El filtrado de etiquetas configurado en el mosaico de integración de AWS **también se aplica** a CloudWatch Metric Streams.
 
-- **Monitorizado por la integración AWS**
+## Compruebe si un servidor está supervisado por el Agent o por AWS {#check-if-a-host-is-monitored-by-the-agent-or-aws}
 
-  Si un host solo muestra el logotipo de AWS o si tus métricas se limitan al espacio de nombres `aws.*`, esto indica que el host está siendo monitorizado exclusivamente por la integración AWS.
+En la Host List de Infrastructure:
 
-  {{< img src="account_management/billing/infra-aws.png" alt="Lista de hosts de infraestructura que muestra varios hosts solo con el logotipo de AWS, lo que indica una monitorización realizada por la integración AWS." >}}
+- **Supervisado por la integración de AWS**
 
-- **Monitorizado por el Datadog Agent**
+  Si un servidor muestra solo el logotipo de AWS, o si sus métricas se limitan al espacio de nombres `aws.*`, indica que el servidor se supervisa exclusivamente a través de la integración de AWS.
 
-  Si un host muestra el logotipo del Datadog Agent pero no el logotipo de AWS, o si sus métricas se recopilan del Datadog Agent (como `datadog.*`, `system.*`, etc.), esto indica que el host está siendo monitorizado por el Datadog Agent.
+  {{< img src="account_management/billing/infra-aws.png" alt="Host List de Infrastructure que muestra varios servidores solo con el logotipo de AWS, lo que indica que la supervisión se realiza a través de la integración de AWS." >}}
 
-  {{< img src="account_management/billing/infra-agent.png" alt="Lista de hosts de infraestructura que muestra un host con el logotipo del Datadog Agent, pero no con el logotipo de AWS, lo que indica una monitorización realizada por el Datadog Agent." >}}
+- **Supervisado por el Datadog Agent**
 
-## Solucionar problemas
+  Si un servidor muestra el logotipo del Datadog Agent pero no el logotipo de AWS, o si sus métricas se recopilan del Datadog Agent (como `datadog.*`, `system.*`, etc.), indica que el servidor se supervisa mediante el Datadog Agent.
 
-Si tienes preguntas técnicas, contacta con el [soporte de Datadog][6].
+  {{< img src="account_management/billing/infra-agent.png" alt="Host List de Infrastructure que muestra un servidor con el logotipo del Datadog Agent pero sin el logotipo de AWS, lo que indica que la supervisión se realiza a través del Datadog Agent." >}}
 
-Si tienes preguntas sobre la facturación, ponte en contacto con tu [asesor de clientes][7].
+## Solución de problemas {#troubleshooting}
+
+Para preguntas técnicas, comuníquese con el [soporte de Datadog][6].
+
+Para preguntas sobre facturación, comuníquese con su gerente de [Customer Success][7].
 
 [1]: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html
-[2]: https://github.com/DataDog/datadog-agent/blob/main/pkg/config/config_template.yaml
+[2]: /es/agent/configuration/agent-configuration-files/
 [3]: https://app.datadoghq.com/integrations/amazon-web-services
-[4]: /es/api/latest/aws-integration/#set-an-aws-tag-filter
+[4]: /es/api/latest/aws-integration/
 [5]: /es/infrastructure/
 [6]: /es/help/
 [7]: mailto:success@datadoghq.com
 [8]: /es/integrations/guide/aws-cloudwatch-metric-streams-with-kinesis-data-firehose/?tab=cloudformation#streaming-vs-polling
 [9]: /es/account_management/billing/containers/
+[10]: /es/integrations/guide/aws-tag-filtering-by-resource-type/

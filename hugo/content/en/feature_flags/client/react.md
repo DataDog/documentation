@@ -70,7 +70,7 @@ Define who or what the flag evaluation applies to using an evaluation context. T
 
 <div class="alert alert-warning">Datadog Feature Flags requires evaluation context attributes to be flat primitive values: strings, numbers, and Booleans. Do not pass nested objects or arrays; they are not supported and can cause exposure data to be dropped.</div>
 
-Set the provider along with the evaluation context:
+Include all targeting attributes available at startup in the evaluation context you pass when you register the provider. The provider uses this context for its first flag configuration request. Use `OpenFeature.setContext()` to [update the evaluation context](#update-the-evaluation-context) when it changes after initialization.
 
 {{< code-block lang="javascript" >}}
 import { OpenFeature } from '@openfeature/react-sdk';
@@ -308,6 +308,8 @@ The React provider uses the Datadog browser provider, which also supports these 
 | --- | --- | --- |
 | `trackExposures` | `true` | Send exposure events to the exposures intake. Available in version 2.3.0 and later. Replaces the deprecated `enableExposureLogging` option. To record exposures in your own data store, see [Record Feature Flag Exposures in Your Own Data Store][5]. |
 | `enableFlagEvaluationTracking` | `true` | Send aggregated evaluation telemetry. |
+| `recordExposures` | `true` | Record evaluations through this provider as exposures. Set to `false` to evaluate without recording an exposure. See [Record the exposure at a later evaluation][6]. |
+| `trackEvaluations` | `true` | Send flag evaluation events and RUM feature flag evaluations for this provider. Set to `false` to turn off both for this provider. See [Record the exposure at a later evaluation][6]. |
 | `enableRumFeatureFlagTracking` | `true` | Add flag evaluations to RUM events when Browser RUM is available. Enabling this option can increase RUM-billed event counts. |
 | `flagEvaluationTrackingInterval` | `10000` ms | Flush interval for evaluation telemetry. |
 | `initialFlagsConfiguration` | unset | Supply context-matching precomputed data as a fallback if fetching fails. See [Initial precomputed fallback data][3]. |
@@ -345,3 +347,4 @@ The Web SDK flag shape requires `variants`, `defaultVariant`, and `disabled`. Us
 [3]: /feature_flags/client/javascript/#supply-initial-precomputed-fallback-data
 [4]: /feature_flags/implementation_patterns/browser_rules_based_evaluation/
 [5]: /feature_flags/guide/record_exposures_in_your_own_data_store/
+[6]: /feature_flags/client/javascript/#record-the-exposure-at-a-later-evaluation

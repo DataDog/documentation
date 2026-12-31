@@ -80,7 +80,7 @@ Ingestion Control 페이지를 사용하면 스팬 볼륨을 완전히 파악하
 
 Agent 수준에서 수집 볼륨을 줄이려면 `DD_APM_TARGET_TPS`(기본값 `10`)를 구성하여 헤드 기반 샘플링 볼륨의 비중을 줄이세요. [기본 샘플링 메커니즘][7]에 대해 자세히 알아보세요.
 
-**참고**: 이 구성 옵션은 **Datadog SDK**를 사용할 때만 적용됩니다. Agent의 OTLP Ingest가 OpenTelemetry로 계측된 애플리케이션에서 데이터를 수집하는 경우 `DD_APM_TARGET_TPS`를 수정해도 SDK에 적용되는 샘플링 비율은 변경되지 않습니다.
+**참고**: 이 구성 옵션은 **Datadog SDK**를 사용할 때만 적용됩니다. Agent의 OTLP 엔드포인트가 OpenTelemetry로 계측된 애플리케이션에서 데이터를 수신하는 경우 `DD_APM_TARGET_TPS`를 수정해도 SDK에 적용되는 샘플링 비율은 변경되지 않습니다.
 
 또한 [오류][9] 및 [희귀][10] 트레이스의 볼륨을 줄이려면 다음 단계를 따르세요.
 - 오류 샘플링 비중을 줄이려면 `DD_APM_ERROR_TPS`를 구성하세요.

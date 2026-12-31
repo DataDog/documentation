@@ -1,628 +1,620 @@
 {
   "GetIPRanges": {
-    "description": "Récupérez des informations sur les plages d'IP Datadog.",
-    "summary": "Énumérer les plages d'IP"
+    "description": "Obtenez des informations sur les plages IP Datadog.",
+    "summary": "Lister les plages IP"
   },
   "ListAPIKeys": {
-    "description": "Récupérez toutes les clés d'API disponibles pour votre compte.",
-    "summary": "Récupérer toutes les clés d'API"
+    "description": "Cet endpoint est obsolète. Utilisez plutôt [Obtenir toutes les clés d'API](https://docs.datadoghq.com/api/latest/key-management/#get-all-api-keys) (`GET /api/v2/api_keys`).\n\nObtenez toutes les clés d'API disponibles pour votre compte.\n\n**Remarque** : Cet endpoint est désactivé pour les sites gouvernementaux (US1-FED et US2-FED). Utilisez plutôt les endpoints de [Gestion des clés V2](https://docs.datadoghq.com/api/latest/key-management/).",
+    "summary": "Obtenir toutes les clés d'API"
   },
   "CreateAPIKey": {
-    "description": "Créez une clé d'API avec un nom donné.",
+    "description": "Cet endpoint est obsolète. Utilisez plutôt [Créer une clé d'API](https://docs.datadoghq.com/api/latest/key-management/#create-an-api-key) (`POST /api/v2/api_keys`).\n\nCrée une clé d'API avec un nom donné.\n\n**Remarque** : Cet endpoint est désactivé pour les sites gouvernementaux (US1-FED et US2-FED). Utilisez plutôt les endpoints de [Gestion des clés V2](https://docs.datadoghq.com/api/latest/key-management/).",
     "summary": "Créer une clé d'API",
     "request_description": "",
     "request_schema_description": "Clé d'API Datadog."
   },
   "DeleteAPIKey": {
-    "description": "Supprimez une clé d'API donnée.",
+    "description": "Cet endpoint est obsolète. Utilisez plutôt [Supprimer une clé d'API](https://docs.datadoghq.com/api/latest/key-management/#delete-an-api-key) (`DELETE /api/v2/api_keys/{api_key_id}`).\n\nSupprimez une clé d'API donnée.\n\n**Remarque** : Cet endpoint est désactivé pour les sites gouvernementaux (US1-FED et US2-FED). Utilisez plutôt les endpoints de [Gestion des clés V2](https://docs.datadoghq.com/api/latest/key-management/).",
     "summary": "Supprimer une clé d'API"
   },
   "GetAPIKey": {
-    "description": "Récupérez une clé d'API spécifique.",
-    "summary": "Récupérer une clé d'API"
+    "description": "Cet endpoint est obsolète. Utilisez plutôt [Obtenir une clé d'API](https://docs.datadoghq.com/api/latest/key-management/#get-api-key) (`GET /api/v2/api_keys/{api_key_id}`).\n\nObtenez une clé d'API donnée.\n\n**Remarque** : Cet endpoint est désactivé pour les sites gouvernementaux (US1-FED et US2-FED). Utilisez plutôt les endpoints de [Gestion des clés V2](https://docs.datadoghq.com/api/latest/key-management/).",
+    "summary": "Obtenir une clé d'API"
   },
   "UpdateAPIKey": {
-    "description": "Modifiez le nom d'une clé d'API.",
+    "description": "Cet endpoint est obsolète. Utilisez plutôt [Modifier une clé d'API](https://docs.datadoghq.com/api/latest/key-management/#edit-an-api-key) (`PATCH /api/v2/api_keys/{api_key_id}`).\n\nModifiez le nom d'une clé d'API.\n\n**Remarque** : Cet endpoint est désactivé pour les sites gouvernementaux (US1-FED et US2-FED). Utilisez plutôt les endpoints de [Gestion des clés V2](https://docs.datadoghq.com/api/latest/key-management/).",
     "summary": "Modifier une clé d'API",
     "request_description": "",
     "request_schema_description": "Clé d'API Datadog."
   },
   "ListApplicationKeys": {
-    "description": "Récupérez toutes les clés d'application disponibles pour votre compte Datadog.\nCet endpoint est désactivé pour les organisations utilisant le [mode Lecture unique](https://docs.datadoghq.com/account_management/api-app-keys/#mode-lecture-unique).",
-    "summary": "Récupérer toutes les clés d'application"
+    "description": "Cet endpoint est obsolète. Pour lister vos propres clés d'application, utilisez\n[Obtenir toutes les clés d'application appartenant à l'utilisateur actuel](https://docs.datadoghq.com/api/latest/key-management/#get-all-application-keys-owned-by-current-user)\n(`GET /api/v2/current_user/application_keys`), qui nécessite l'autorisation `user_app_keys`.\nPour lister les clés d'application de votre organisation, utilisez\n[Obtenir toutes les clés d'application](https://docs.datadoghq.com/api/latest/key-management/#get-all-application-keys)\n(`GET /api/v2/application_keys`), qui nécessite l'autorisation `org_app_keys_read`.\n\nObtenez toutes les clés d'application disponibles pour votre compte Datadog.\nCet endpoint est désactivé pour les organisations en [mode de lecture unique](https://docs.datadoghq.com/account_management/api-app-keys/#one-time-read-mode).\n\n**Remarque** : Cet endpoint est désactivé pour les sites gouvernementaux (US1-FED et US2-FED). Utilisez plutôt les endpoints de [Gestion des clés V2](https://docs.datadoghq.com/api/latest/key-management/).",
+    "summary": "Obtenir toutes les clés d'application"
   },
   "CreateApplicationKey": {
-    "description": "Créez une clé d'application avec un nom donné.\nCet endpoint est désactivé pour les organisations utilisant le [mode Lecture unique](https://docs.datadoghq.com/account_management/api-app-keys/#mode-lecture-unique).",
+    "description": "Cet endpoint est obsolète. Utilisez plutôt [Créer une clé d'application pour l'utilisateur actuel](https://docs.datadoghq.com/api/latest/key-management/#create-an-application-key-for-current-user) (`POST /api/v2/current_user/application_keys`).\n\nCréez une clé d'application avec un nom donné.\nCet endpoint est désactivé pour les organisations en [mode de lecture unique](https://docs.datadoghq.com/account_management/api-app-keys/#one-time-read-mode).\n\n**Remarque** : Cet endpoint est désactivé pour les sites gouvernementaux (US1-FED et US2-FED). Utilisez plutôt les endpoints de [Gestion des clés V2](https://docs.datadoghq.com/api/latest/key-management/).",
     "summary": "Créer une clé d'application",
     "request_description": "",
     "request_schema_description": "Une clé d'application avec ses métadonnées associées."
   },
   "DeleteApplicationKey": {
-    "description": "Supprimez une clé d'application donnée.\nCet endpoint est désactivé pour les organisations utilisant le [mode Lecture unique](https://docs.datadoghq.com/account_management/api-app-keys/#mode-lecture-unique).",
+    "description": "Cet endpoint est obsolète. Pour supprimer votre propre clé d'application, utilisez\n[Supprimer une clé d'application appartenant à l'utilisateur actuel](https://docs.datadoghq.com/api/latest/key-management/#delete-an-application-key-owned-by-current-user)\n(`DELETE /api/v2/current_user/application_keys/{app_key_id}`), qui nécessite l'autorisation `user_app_keys`.\nPour supprimer une clé d'application pour votre organisation, utilisez\n[Supprimer une clé d'application](https://docs.datadoghq.com/api/latest/key-management/#delete-an-application-key)\n(`DELETE /api/v2/application_keys/{app_key_id}`), qui nécessite l'autorisation `org_app_keys_write`.\n\nSupprimez une clé d'application donnée.\nCet endpoint est désactivé pour les organisations en [mode de lecture unique](https://docs.datadoghq.com/account_management/api-app-keys/#one-time-read-mode).\n\n**Remarque** : Cet endpoint est désactivé pour les sites gouvernementaux (US1-FED et US2-FED). Utilisez plutôt les endpoints de [Gestion des clés V2](https://docs.datadoghq.com/api/latest/key-management/).",
     "summary": "Supprimer une clé d'application"
   },
   "GetApplicationKey": {
-    "description": "Récupérez une clé d'application donnée.\nCet endpoint est désactivé pour les organisations utilisant le [mode Lecture unique](https://docs.datadoghq.com/account_management/api-app-keys/#mode-lecture-unique).",
-    "summary": "Récupérer une clé d'application"
+    "description": "Cet endpoint est obsolète. Pour obtenir votre propre clé d'application, utilisez\n[Obtenir une clé d'application appartenant à l'utilisateur actuel](https://docs.datadoghq.com/api/latest/key-management/#get-one-application-key-owned-by-current-user)\n(`GET /api/v2/current_user/application_keys/{app_key_id}`), qui nécessite l'autorisation `user_app_keys`.\nPour obtenir une clé d'application pour votre organisation, utilisez\n[Obtenir une clé d'application](https://docs.datadoghq.com/api/latest/key-management/#get-an-application-key)\n(`GET /api/v2/application_keys/{app_key_id}`), qui nécessite l'autorisation `org_app_keys_read`.\n\nObtenez une clé d'application donnée.\nCet endpoint est désactivé pour les organisations en [mode de lecture unique](https://docs.datadoghq.com/account_management/api-app-keys/#one-time-read-mode).\n\n**Remarque** : Cet endpoint est désactivé pour les sites gouvernementaux (US1-FED et US2-FED). Utilisez plutôt les endpoints de [Gestion des clés V2](https://docs.datadoghq.com/api/latest/key-management/).",
+    "summary": "Obtenir une clé d'application"
   },
   "UpdateApplicationKey": {
-    "description": "Modifiez le nom d'une clé d'application.\nCet endpoint est désactivé pour les organisations utilisant le [mode Lecture unique](https://docs.datadoghq.com/account_management/api-app-keys/#mode-lecture-unique).",
+    "description": "Cet endpoint est obsolète. Pour modifier votre propre clé d'application, utilisez\n[Modifier une clé d'application appartenant à l'utilisateur actuel](https://docs.datadoghq.com/api/latest/key-management/#edit-an-application-key-owned-by-current-user)\n(`PATCH /api/v2/current_user/application_keys/{app_key_id}`), qui nécessite l'autorisation `user_app_keys`.\nPour modifier une clé d'application pour votre organisation, utilisez\n[Modifier une clé d'application](https://docs.datadoghq.com/api/latest/key-management/#edit-an-application-key)\n(`PATCH /api/v2/application_keys/{app_key_id}`), qui nécessite l'autorisation `org_app_keys_write`.\n\nModifiez le nom d'une clé d'application.\nCet endpoint est désactivé pour les organisations en [mode de lecture unique](https://docs.datadoghq.com/account_management/api-app-keys/#one-time-read-mode).\n\n**Remarque** : Cet endpoint est désactivé pour les sites gouvernementaux (US1-FED et US2-FED). Utilisez plutôt les endpoints de [Gestion des clés V2](https://docs.datadoghq.com/api/latest/key-management/).",
     "summary": "Modifier une clé d'application",
     "request_description": "",
     "request_schema_description": "Une clé d'application avec ses métadonnées associées."
   },
   "SubmitServiceCheck": {
-    "description": "Envoie une liste de checks de service.\n\n**Remarques** :\n- une clé d'API valide est requise.\n- Les checks de service peuvent être envoyés jusqu'à 10 minutes après le check.",
-    "summary": "Envoyer un check de service",
-    "request_description": "Corps de requête pour l'envoi de check de service.",
+    "description": "Soumettez une liste de checks de service.\n\n**Remarques** :\n- Une clé d'API valide est requise.\n- Les checks de service peuvent être soumis jusqu'à 10 minutes dans le passé.",
+    "summary": "Soumettre un check de service",
+    "request_description": "Corps de la requête de check de service.",
     "request_schema_description": "Les checks de service."
   },
-  "GetDailyCustomReports": {
-    "description": "Récupérez des rapports quotidiens personnalisés.\n**Remarque :** cet endpoint a été entièrement abandonné le 1er décembre 2022.\nConsultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'attribution de l'utilisation] (https://docs.datadoghq.com/account_management/guide/usage-attribution-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer la liste des rapports personnalisés journaliers disponibles"
-  },
-  "GetSpecifiedDailyCustomReports": {
-    "description": "Récupérez les rapports quotidiens personnalisés spécifiés.\n**Remarque :** cet endpoint a été entièrement abandonné le 1er décembre 2022.\nConsultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'attribution de l'utilisation] (https://docs.datadoghq.com/account_management/guide/usage-attribution-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer les rapports personnalisés journaliers spécifiés"
-  },
   "DeleteDashboards": {
-    "description": "Supprimez les dashboards correspondant aux ID spécifiés. En cas d'échec, aucun dashboard n'est supprimé (aucune erreur n'est tolérée).",
-    "summary": "Delete dashboards",
-    "request_description": "Corps de requête pour la suppression de dashboards.",
-    "request_schema_description": "Corps de requête pour la suppression groupée de dashboards."
+    "description": "Supprimer les dashboards en utilisant les ID spécifiés. En cas d'échec, aucun dashboard ne sera supprimé (le succès partiel n'est pas autorisé).",
+    "summary": "Supprimer les dashboards",
+    "request_description": "Corps de la requête de suppression de dashboards.",
+    "request_schema_description": "Corps de la requête de suppression en masse de dashboards."
   },
   "ListDashboards": {
-    "description": "Récupérez tous les dashboards.\n\n**Remarque** : cette requête ne renvoie pas les dashboards prédéfinis, mais uniquement les dashboards personnalisés créés ou clonés.",
+    "description": "Récupérer tous les dashboards.\n\n**Remarque** : Cette requête ne renverra que les dashboards personnalisés créés ou clonés.\nCette requête ne renverra pas les dashboards prédéfinis.",
     "summary": "Récupérer tous les dashboards"
   },
   "RestoreDashboards": {
-    "description": "Restaurez les dashboards correspondant aux ID spécifiés. En cas d'échec, aucun dashboard n'est restauré (aucune erreur n'est tolérée).",
-    "summary": "Restore deleted dashboards",
-    "request_description": "Corps de requête pour la restauration des dashboards.",
-    "request_schema_description": "Corps de requête pour la restauration des dashboards."
+    "description": "Restaurer les dashboards en utilisant les ID spécifiés. En cas d'échec, aucun dashboard ne sera restauré (le succès partiel n'est pas autorisé).",
+    "summary": "Restaurer les dashboards supprimés",
+    "request_description": "Corps de la requête de restauration de dashboards.",
+    "request_schema_description": "Corps de la requête de restauration de dashboard."
   },
   "CreateDashboard": {
-    "description": "Créez un dashboard avec les options spécifiées. Lorsque vous définissez des requêtes dans vos widgets, repérez les requêtes pour lesquelles il faut ajouter les modificateurs `as_count()` ou `as_rate()`.\nConsultez la [documentation relative aux modificateurs intégrés à l'application] (https://docs.datadoghq.com/developers/metrics/type_modifiers/?tab=count#modificateurs-integres-a-l-application) pour en savoir plus.",
-    "summary": "Créer un dashboard",
-    "request_description": "Corps de requête pour la création d'un dashboard.",
-    "request_schema_description": "Un dashboard est un outil vous permettant de surveiller visuellement, d'analyser et d'afficher des métriques de performance clés dans Datadog. Ces dernières facilitent la surveillance de l'état de votre infrastructure."
+    "description": "Créer un dashboard en utilisant les options spécifiées. Lorsque vous définissez des requêtes dans vos widgets, notez quelles requêtes doivent avoir les modificateurs `as_count()` ou `as_rate()` ajoutés.\nReportez-vous à la [documentation](https://docs.datadoghq.com/developers/metrics/type_modifiers/?tab=count#in-application-modifiers) suivante pour plus d'informations sur ces modificateurs.",
+    "summary": "Créer un nouveau dashboard",
+    "request_description": "Corps de la requête de création d'un dashboard.",
+    "request_schema_description": "Un dashboard est l'outil de Datadog pour suivre, analyser et afficher visuellement\nles métriques de performance clés, qui vous permettent de surveiller la santé de votre infrastructure."
   },
   "ListDashboardLists": {
-    "description": "Récupérez toutes les définitions d'une liste de dashboards existants.",
+    "description": "Récupérer toutes les définitions de vos listes de dashboards existantes.",
     "summary": "Récupérer toutes les listes de dashboards"
   },
   "CreateDashboardList": {
-    "description": "Créez une liste de dashboards vide.",
+    "description": "Créer une liste de dashboards vide.",
     "summary": "Créer une liste de dashboards",
-    "request_description": "Corps de requête pour la création d'une liste de dashboards.",
-    "request_schema_description": "Vos dashboards Datadog."
+    "request_description": "Corps de la requête de création d'une liste de dashboards.",
+    "request_schema_description": "Vos Dashboards Datadog."
   },
   "DeleteDashboardList": {
     "description": "Supprimez une liste de dashboards.",
     "summary": "Supprimer une liste de dashboards"
   },
   "GetDashboardList": {
-    "description": "Récupérez la définition d'une liste de dashboards existants.",
+    "description": "Récupérez la définition d'une liste de dashboards existante.",
     "summary": "Récupérer une liste de dashboards"
   },
   "UpdateDashboardList": {
     "description": "Mettez à jour le nom d'une liste de dashboards.",
     "summary": "Mettre à jour une liste de dashboards",
-    "request_description": "Corps de requête pour la mise à jour d'une liste de dashboards.",
-    "request_schema_description": "Vos dashboards Datadog."
+    "request_description": "Corps de la requête de mise à jour d'une liste de dashboards.",
+    "request_schema_description": "Vos Dashboards Datadog."
   },
   "CreatePublicDashboard": {
-    "description": "Partagez un dashboard privé spécifique. Les utilisateurs qui disposent de l'URL générée peuvent accéder au dashboard.",
+    "description": "Partagez un dashboard privé donné en générant une URL permettant de le consulter publiquement.",
     "summary": "Créer un dashboard partagé",
-    "request_description": "Corps de requête pour la création d'un dashboard partagé.",
-    "request_schema_description": "L'objet de métadonnées associé au type de partage du dashboard."
+    "request_description": "Corps de la requête de création d'un dashboard partagé.",
+    "request_schema_description": "L'objet de métadonnées associé à la manière dont un dashboard a été ou sera partagé."
   },
   "DeletePublicDashboard": {
-    "description": "Révoquez l'URL publique pour le dashboard associé à un token spécifique. Ce dashboard devient alors privé.",
-    "summary": "Révoquer une URL de dashboard partagé"
+    "description": "Révoquer l'URL publique d'un dashboard associé au jeton spécifié (ce qui le rend privé).",
+    "summary": "Révoquer l'URL d'un dashboard partagé"
   },
   "GetPublicDashboard": {
-    "description": "Récupérez les métadonnées de partage d'un dashboard partagé existant associées au token spécifié.",
-    "summary": "Récupérer un dashboard partagé"
+    "description": "Récupérer les métadonnées de partage d'un dashboard partagé existant associées au jeton spécifié.",
+    "summary": "Obtenir un dashboard partagé"
   },
   "UpdatePublicDashboard": {
-    "description": "Mettez à jour un dashboard partagé associé au token spécifié.",
+    "description": "Mettre à jour un dashboard partagé associé au jeton spécifié.",
     "summary": "Mettre à jour un dashboard partagé",
-    "request_description": "Corps de requête pour la mise à jour d'un dashboard.",
-    "request_schema_description": "Mettez à jour les paramètres d'un dashboard partagé."
+    "request_description": "Corps de la requête de mise à jour du dashboard.",
+    "request_schema_description": "Mettre à jour les paramètres d'un dashboard partagé."
   },
   "DeletePublicDashboardInvitation": {
-    "description": "Révoquez, pour des adresses e-mail précises, les e-mails d'invitation envoyés précédemment et les sessions actives utilisées afin d'accéder à un dashboard partagé donné.",
-    "summary": "Révoquer des invitations de dashboard partagé",
-    "request_description": "Corps de requête pour la suppression d'une invitation à consulter un dashboard partagé.",
-    "request_schema_description": "Les données et métadonnées des invitations qui existent pour un dashboard partagé et qui sont renvoyées par l'API."
+    "description": "Révoquer les e-mails d'invitation précédemment envoyés et les sessions actives utilisées pour accéder à un dashboard partagé donné pour des adresses e-mail spécifiques.",
+    "summary": "Révoquer les invitations à un dashboard partagé",
+    "request_description": "Corps de la requête de suppression d'invitations à un dashboard partagé.",
+    "request_schema_description": "Données et métadonnées des invitations existantes pour un dashboard partagé, renvoyées par l'API."
   },
   "GetPublicDashboardInvitations": {
-    "description": "Décrivez les invitations qui existent pour un dashboard partagé donné (avec pagination).",
-    "summary": "Récupérer toutes les invitations pour un dashboard partagé"
+    "description": "Décrire les invitations existantes pour le dashboard partagé donné (avec pagination).",
+    "summary": "Obtenir toutes les invitations pour un dashboard partagé"
   },
   "SendPublicDashboardInvitation": {
-    "description": "Envoyez à des adresses spécifiques des e-mails contenant des liens d'accès à un dashboard partagé authentifié spécifique. Les adresses e-mail doivent déjà appartenir à la liste de partage du dashboard partagé authentifié.",
-    "summary": "Envoyer un e-mail d'invitation pour un dashboard partagé",
-    "request_description": "Corps de requête pour l'invitation à consulter un dashboard partagé.",
-    "request_schema_description": "Les données et métadonnées des invitations qui existent pour un dashboard partagé et qui sont renvoyées par l'API."
+    "description": "Envoyer aux adresses e-mail spécifiées des e-mails contenant des liens permettant d'accéder à un dashboard partagé donné nécessitant une authentification. Les adresses e-mail doivent déjà figurer dans la share_list du dashboard partagé nécessitant une authentification.",
+    "summary": "Envoyer un e-mail d'invitation à un dashboard partagé",
+    "request_description": "Corps de la requête d'invitation à un dashboard partagé.",
+    "request_schema_description": "Données et métadonnées des invitations existantes pour un dashboard partagé, renvoyées par l'API."
   },
   "DeleteDashboard": {
-    "description": "Supprimez un dashboard à l'aide de l'ID spécifié.",
+    "description": "Supprimer un dashboard en utilisant l'ID spécifié.",
     "summary": "Supprimer un dashboard"
   },
   "GetDashboard": {
-    "description": "Récupérez un dashboard à l'aide de l'ID spécifié.",
+    "description": "Récupérer un dashboard en utilisant l'ID spécifié.",
     "summary": "Récupérer un dashboard"
   },
   "UpdateDashboard": {
-    "description": "Mettez à jour un dashboard à l'aide de l'ID spécifié.",
+    "description": "Mettre à jour un dashboard en utilisant l'ID spécifié.",
     "summary": "Mettre à jour un dashboard",
-    "request_description": "Corps de requête pour la mise à jour d'un dashboard.",
-    "request_schema_description": "Un dashboard est un outil vous permettant de surveiller visuellement, d'analyser et d'afficher des métriques de performance clés dans Datadog. Ces dernières facilitent la surveillance de l'état de votre infrastructure."
+    "request_description": "Corps de la requête de mise à jour du dashboard.",
+    "request_schema_description": "Un dashboard est l'outil de Datadog pour suivre, analyser et afficher visuellement\nles métriques de performance clés, qui vous permettent de surveiller l'état de votre infrastructure."
   },
   "SubmitDistributionPoints": {
-    "description": "L'endpoint des points de distribution vous permet d'envoyer des données de distribution afin de les représenter au sein de graphiques dans des dashboards Datadog.",
-    "summary": "Envoyer des points de distribution",
+    "description": "L'endpoint des points de distribution vous permet de publier des données de distribution qui peuvent être représentées graphiquement sur les dashboards de Datadog.",
+    "summary": "Soumettre des points de distribution",
     "request_description": "",
     "request_schema_description": "La charge utile des points de distribution."
   },
   "ListDowntimes": {
-    "description": "Récupérez tous les downtimes planifiés.",
+    "description": "Récupérer tous les downtimes planifiés. **Remarque :** Cet endpoint a été déprécié. Veuillez utiliser les endpoints v2.",
     "summary": "Récupérer tous les downtimes"
   },
   "CreateDowntime": {
-    "description": "Planifiez un downtime.",
+    "description": "Planifier un downtime. **Remarque :** Cet endpoint a été déprécié. Veuillez utiliser les endpoints v2.",
     "summary": "Planifier un downtime",
-    "request_description": "Corps de requête pour la planification d'un downtime.",
-    "request_schema_description": "Les downtimes vous permettent de mieux contrôler les notifications d'un monitor en empêchant certains contextes de déclencher des alertes. Les paramètres de downtime, qui peuvent être planifiés avec une heure de début et de fin, désactivent toutes les alertes liées à des tags Datadog spécifiques."
+    "request_description": "Corps de la requête de planification d'un downtime.",
+    "request_schema_description": "La mise en downtime vous donne un meilleur contrôle sur les notifications de monitor en\nvous permettant d'exclure globalement des périmètres des alertes.\nLes paramètres de downtime, qui peuvent être planifiés avec des heures de début et de fin,\nempêchent toute alerte liée aux tags Datadog spécifiés."
   },
   "CancelDowntimesByScope": {
-    "description": "Supprimez tous les downtimes correspondant au contexte `X`.",
-    "summary": "Annuler les downtimes selon le contexte",
-    "request_description": "Contexte pour l'annulation des downtimes.",
-    "request_schema_description": "Annulez les downtimes selon le contexte."
+    "description": "Supprimer tous les downtimes qui correspondent au périmètre de `X`. **Remarque :** Ceci n'interagit qu'avec les downtimes créés à l'aide des endpoints v1. Cet endpoint a été déprécié et ne sera pas remplacé. Veuillez utiliser les endpoints v2 pour trouver et annuler des downtimes.",
+    "summary": "Annuler des downtimes par périmètre",
+    "request_description": "Périmètre pour lequel annuler les downtimes.",
+    "request_schema_description": "Annuler des downtimes selon le périmètre."
   },
   "CancelDowntime": {
-    "description": "Annulez un downtime.",
+    "description": "Annuler un downtime. **Remarque :** Cet endpoint a été déprécié. Veuillez utiliser les endpoints v2.",
     "summary": "Annuler un downtime"
   },
   "GetDowntime": {
-    "description": "Récupérez les détails d'un downtime par `downtime_id`.",
-    "summary": "Récupérer un downtime"
+    "description": "Obtenir les détails d'un downtime par `downtime_id`. **Remarque :** Cet endpoint a été déprécié. Veuillez utiliser les endpoints v2.",
+    "summary": "Obtenir un downtime"
   },
   "UpdateDowntime": {
-    "description": "Mettez à jour un downtime unique par `downtime_id`.",
+    "description": "Mettre à jour un seul downtime par `downtime_id`. **Remarque :** Cet endpoint a été déprécié. Veuillez utiliser les endpoints v2.",
     "summary": "Mettre à jour un downtime",
-    "request_description": "Corps de requête pour la mise à jour d'un downtime.",
-    "request_schema_description": "Les downtimes vous permettent de mieux contrôler les notifications d'un monitor en empêchant certains contextes de déclencher des alertes. Les paramètres de downtime, qui peuvent être planifiés avec une heure de début et de fin, désactivent toutes les alertes liées à des tags Datadog spécifiques."
+    "request_description": "Corps de la requête de mise à jour d'un downtime.",
+    "request_schema_description": "La mise en downtime vous donne un meilleur contrôle sur les notifications de monitor en\nvous permettant d'exclure globalement des périmètres des alertes.\nLes paramètres de downtime, qui peuvent être planifiés avec des heures de début et de fin,\nempêchent toute alerte liée aux tags Datadog spécifiés."
   },
   "ListEvents": {
-    "description": "Le flux d'événements peut être interrogé et filtré par période, priorité, source et tag.\n\n**Remarques** :\n- Si l'événement que vous interrogez comprend de la mise en forme Markdown, les caractères `%`,`\\`,`n` peuvent s'afficher dans votre sortie.\n\n- Cet endpoint renvoie jusqu'à `1000` résultats parmi les plus récents. Pour renvoyer davantage de résultats, identifiez le dernier timestamp du dernier résultat et définissez-le en tant que `end` de l'intervalle de requête pour paginer les résultats. Vous pouvez également utiliser le paramètre de page pour spécifier l'ensemble de `1000` résultats à renvoyer.",
-    "summary": "Récupérer la liste des événements"
+    "description": "Le flux d'événements peut être interrogé et filtré par heure, priorité, sources et tags.\n\n**Remarques** :\n- Si l'événement que vous interrogez contient un formatage markdown de quelque nature que ce soit,\nvous pourriez voir des caractères tels que `%`,`\\`,`n` dans votre résultat.\n\n- Cet endpoint renvoie au maximum les `1000` résultats les plus récents. Pour renvoyer des résultats supplémentaires,\nrepérez l'horodatage du dernier résultat et définissez-le comme heure de fin `end` de la requête pour\npaginer les résultats. Vous pouvez également utiliser le paramètre page pour spécifier quel ensemble de `1000` résultats renvoyer.",
+    "summary": "Obtenir une liste d'événements"
   },
   "CreateEvent": {
-    "description": "Cet endpoint vous permet d'envoyer des événements dans le flux. Taguez-les, définissez leur priorité et regroupez-les avec d'autres événements.",
-    "summary": "Envoyer un événement",
+    "description": "Cet endpoint est obsolète et n'est disponible que pour les organisations qui l'ont déjà utilisé. Utilisez plutôt l'endpoint V2.\n\nCet endpoint vous permet de publier des événements dans le flux.\nTaguez-les, définissez leur priorité et agrégez-les avec d'autres événements.",
+    "summary": "Publier un événement",
     "request_description": "Objet de requête d'événement",
     "request_schema_description": "Objet représentant un événement."
   },
   "GetEvent": {
-    "description": "Cet endpoint vous permet d'interroger un événement pour obtenir des informations à son sujet.\n\n**Remarque** : si l'événement que vous interrogez comprend de la mise en forme Markdown, les caractères « % », « \\ » ou encore « n » peuvent s'afficher dans votre sortie.",
-    "summary": "Récupérer un événement"
+    "description": "Cet endpoint vous permet d'interroger les détails d'un événement.\n\n**Remarque** : si l'événement que vous interrogez contient un formatage markdown de quelque nature que ce soit,\nvous pourriez voir des caractères tels que `%`, `\\`, `n` dans votre résultat.",
+    "summary": "Obtenir un événement"
   },
   "ListEmbeddableGraphs": {
-    "description": "Récupère la liste des graphiques intégrables précédemment créés.",
-    "summary": "Récupérer tous les embeds"
+    "description": "Obtient une liste de graphiques intégrables précédemment créés.",
+    "summary": "Obtenir tous les éléments intégrés"
   },
   "CreateEmbeddableGraph": {
-    "description": "Créez un nouveau graphique intégrable.\n\nRemarque : si un embed existe déjà pour la même requête dans une organisation donnée, au lieu de créer un nouvel embed, l'embed existant est renvoyé. Si vous souhaitez utiliser des template variables, consultez la section [Graphiques intégrables avec des template variables] (https://docs.datadoghq.com/dashboards/faq/embeddable-graphs-with-template-variables).",
-    "summary": "Créer un embed",
-    "request_description": "Corps de graphique intégrable",
+    "description": "Crée un nouveau graphique intégrable.\n\nRemarque : si un élément intégrable existe déjà pour exactement la même requête dans une organisation donnée,\nl'ancien élément intégré est renvoyé au lieu d'en créer un nouveau.\n\nSi vous souhaitez utiliser des variables de modèle, consultez\n[Graphiques intégrables avec variables de modèle](https://docs.datadoghq.com/dashboards/faq/embeddable-graphs-with-template-variables).",
+    "summary": "Créer un élément intégrable",
+    "request_description": "Corps du graphique intégrable",
     "request_schema_description": "Charge utile pour créer un nouveau graphique intégrable."
   },
   "GetEmbeddableGraph": {
-    "description": "Récupérez le fragment HTML d'un embed généré précédemment avec `embed_id`.",
-    "summary": "Récupérer un embed spécifique"
+    "description": "Obtenir le fragment HTML d'un élément intégrable précédemment généré avec `embed_id`.",
+    "summary": "Obtenir un élément intégrable spécifique"
   },
   "EnableEmbeddableGraph": {
-    "description": "Active un embed spécifié.",
-    "summary": "Activer un embed"
+    "description": "Activer un élément intégrable spécifié.",
+    "summary": "Activer un élément intégrable"
   },
   "RevokeEmbeddableGraph": {
-    "description": "Révoque un embed spécifié.",
-    "summary": "Révoquer un embed"
+    "description": "Révoquer un élément intégrable spécifié.",
+    "summary": "Révoquer un élément intégrable"
   },
   "GetGraphSnapshot": {
-    "description": "Prenez des snapshots de graphiques. Les snapshots correspondent à des images PNG générées en affichant un widget spécifique sur une page web et en capturant le rendu une fois les données disponibles. L'image est ensuite téléchargée vers le stockage cloud.\n\n**Remarque** : lorsqu'un snapshot est créé, il n'est pas disponible de suite.",
-    "summary": "Prendre des snapshots de graphiques"
+    "description": "Prendre des instantanés de graphiques. Les instantanés sont des images PNG générées en affichant un widget spécifié sur une page web et en capturant son rendu une fois les données disponibles. L'image est ensuite envoyée vers un stockage cloud.\n\n**Remarque** : lorsqu'un instantané est créé, il y a un certain délai avant qu'il ne soit disponible.",
+    "summary": "Prendre des instantanés de graphiques"
   },
   "MuteHost": {
-    "description": "Désactivez un host.",
-    "summary": "Désactiver un host",
-    "request_description": "Corps de requête pour la désactivation d'un host.",
-    "request_schema_description": "Combinaison de paramètres pour désactiver un host."
+    "description": "Désactiver les notifications d'un host. **Remarque :** cela crée un [Downtime V2](https://docs.datadoghq.com/api/latest/downtimes/#schedule-a-downtime) pour le host.",
+    "summary": "Désactiver les notifications d'un host",
+    "request_description": "Corps de la requête pour désactiver les notifications d'un host.",
+    "request_schema_description": "Combinaison de paramètres pour désactiver les notifications d'un host."
   },
   "UnmuteHost": {
-    "description": "Réactive un host. Cet endpoint ne prend aucun argument JSON.",
-    "summary": "Réactiver un host"
+    "description": "Réactiver les notifications d'un host. Cet endpoint ne prend aucun argument JSON.",
+    "summary": "Réactiver les notifications d'un host"
   },
   "ListHosts": {
-    "description": "Cet endpoint permet de rechercher des hosts par nom, alias ou tag.\nPar défaut, les hosts actifs au cours des trois dernières heures sont inclus.\nLa durée de conservation est de sept jours.\nLes résultats sont paginés avec un maximum de 1 000 résultats à la fois.\n**Remarque :** si un host correspond à une instance Amazon EC2, le paramètre `id` est remplacé par `aws_id` dans la réponse.\n**Remarque** : pour enrichir les données renvoyées par cet endpoint en y intégrant des analyses de sécurité, référez-vous au nouvel endpoint [api/v2/security/scanned-assets-metadata](https://docs.datadoghq.com/api/latest/security-monitoring/#enumerer-les-metadonnees-des-ressources-analysees).",
-    "summary": "Récupérer tous les hosts de votre organisation"
+    "description": "Cet endpoint permet de rechercher des hosts par nom, alias ou tag.\nLes hosts actifs au cours des 3 dernières heures sont inclus par défaut.\nLa rétention est de 7 jours.\nLes résultats sont paginés avec un maximum de 1 000 résultats à la fois.\n**Remarque :** Si le host est une instance Amazon EC2, `id` est remplacé par `aws_id` dans la réponse.\n**Remarque** : Pour enrichir les données renvoyées par cet endpoint avec des analyses de sécurité, consultez le nouvel endpoint [api/v2/security/scanned-assets-metadata](https://docs.datadoghq.com/api/latest/security-monitoring/#list-scanned-assets-metadata).",
+    "summary": "Obtenir tous les hosts de votre organisation"
   },
   "GetHostTotals": {
-    "description": "Cet endpoint renvoie le nombre total de hosts actifs et disponibles dans votre compte Datadog. Un host est considéré comme actif lorsqu'il a transmis des données au cours de la dernière heure et disponible lorsque sa dernière transmission de données a été effectuée au cours des deux dernières heures.",
-    "summary": "Récupérer le nombre total de hosts actifs"
+    "description": "Cet endpoint renvoie le nombre total de hosts actifs et opérationnels dans votre compte Datadog.\nActif signifie que le host a envoyé des rapports au cours de la dernière heure, et opérationnel signifie qu'il a envoyé des rapports au cours des deux dernières heures.",
+    "summary": "Obtenir le nombre total de hosts actifs"
   },
   "DeleteAWSAccount": {
-    "description": "**Cet endpoint est obsolète ; utilisez plutôt les endpoints v2.** Supprimez une intégration Datadog/AWS correspondant aux paramètres `account_id` et `role_name` spécifiés.",
+    "description": "**Cet endpoint est obsolète : utilisez plutôt les endpoints V2.** Supprimez une intégration Datadog-AWS correspondant aux paramètres `account_id` et `role_name parameters` spécifiés.",
     "summary": "Supprimer une intégration AWS",
     "request_description": "Objet de requête AWS",
-    "request_schema_description": "La liste des comptes AWS à supprimer."
+    "request_schema_description": "Liste des comptes AWS à supprimer."
   },
   "ListAWSAccounts": {
-    "description": "**Cet endpoint est obsolète ; utilisez plutôt les endpoints v2.** Énumérez toutes les intégration Datadog/AWS disponibles au sein de votre organisation Datadog.",
-    "summary": "Énumérer toutes les intégrations AWS"
+    "description": "**Cet endpoint est obsolète : utilisez plutôt les endpoints V2.** Listez toutes les intégrations Datadog-AWS disponibles dans votre organisation Datadog.",
+    "summary": "Lister toutes les intégrations AWS"
   },
   "CreateAWSAccount": {
-    "description": "**Cet endpoint est obsolète ; utilisez plutôt les endpoints v2.** Créez une intégration Datadog/Amazon Web Services.\nLa méthode `POST` permet de mettre à jour la configuration de votre intégration en ajoutant votre nouvelle configuration à celle de votre organisation Datadog.\nUn identifiant de compte AWS unique pour l'authentification basée sur les rôles.",
+    "description": "**Cet endpoint est obsolète : utilisez plutôt les endpoints V2.** Créez une intégration Datadog-Amazon Web Services.\nL'utilisation de la méthode `POST` met à jour votre configuration d'intégration\nen ajoutant votre nouvelle configuration à celle existante dans votre organisation Datadog.\nUn identifiant de compte AWS unique pour l'authentification basée sur les rôles.",
     "summary": "Créer une intégration AWS",
     "request_description": "Objet de requête AWS",
     "request_schema_description": "Renvoie le compte AWS associé à cette intégration."
   },
   "UpdateAWSAccount": {
-    "description": "**Cet endpoint est obsolète ; utilisez plutôt les endpoints v2.** Mettez à jour une intégration Datadog/Amazon Web Services.",
+    "description": "**Cet endpoint est obsolète : utilisez plutôt les endpoints V2.** Mettez à jour une intégration Datadog-Amazon Web Services.",
     "summary": "Mettre à jour une intégration AWS",
     "request_description": "Objet de requête AWS",
     "request_schema_description": "Renvoie le compte AWS associé à cette intégration."
   },
   "ListAvailableAWSNamespaces": {
-    "description": "**Cet endpoint est obsolète ; utilisez plutôt les endpoints v2.** Énumérez toutes les règles d'espace de nommage pour une intégration Datadog/AWS donnée. Cet endpoint ne prend aucun argument.",
-    "summary": "Énumérer les règles d'espace de nommage"
+    "description": "**Cet endpoint est obsolète : utilisez plutôt les endpoints V2.** Listez toutes les règles d'espace de noms pour une intégration Datadog-AWS donnée. Cet endpoint ne prend aucun argument.",
+    "summary": "Lister les règles d'espace de noms"
   },
   "DeleteAWSEventBridgeSource": {
-    "description": "**Cet endpoint est obsolète ; utilisez plutôt les endpoints v2.** Supprimez une source Amazon EventBridge.",
+    "description": "**Cet endpoint est obsolète : utilisez plutôt les endpoints V2.** Supprimez une source Amazon EventBridge.",
     "summary": "Supprimer une source Amazon EventBridge",
-    "request_description": "Supprimez la source Amazon EventBridge correspondant au nom et à la région donnés ainsi qu'au compte AWS associé.",
+    "request_description": "Supprimez la source Amazon EventBridge portant le nom et la région indiqués et associée au compte AWS indiqué.",
     "request_schema_description": "Un objet utilisé pour supprimer une source EventBridge."
   },
   "ListAWSEventBridgeSources": {
-    "description": "**Cet endpoint est obsolète ; utilisez plutôt les endpoints v2.** Récupérez toutes les sources Amazon EventBridge.",
-    "summary": "Récupérer toutes les sources Amazon EventBridge"
+    "description": "**Cet endpoint est obsolète : utilisez plutôt les endpoints V2.** Obtenez toutes les sources Amazon EventBridge.",
+    "summary": "Obtenir toutes les sources Amazon EventBridge"
   },
   "CreateAWSEventBridgeSource": {
-    "description": "**Cet endpoint est obsolète ; utilisez plutôt les endpoints v2.** Créez une source Amazon EventBridge.",
-    "summary": "Créer une source Amazon EventBridge",
-    "request_description": "Créez une source Amazon EventBridge pour un compte AWS avec un nom et une région donnés.",
+    "description": "**Cet endpoint est obsolète : utilisez plutôt les endpoints V2.** Créez une source Amazon EventBridge.",
+    "summary": "Créer une source Amazon EventBridge",
+    "request_description": "Créez une source Amazon EventBridge pour un compte AWS avec le nom et la région indiqués.",
     "request_schema_description": "Un objet utilisé pour créer une source EventBridge."
   },
   "DeleteAWSTagFilter": {
-    "description": "Supprimez une entrée de filtrage de tags.",
-    "summary": "Supprimer une entrée de filtrage de tags",
-    "request_description": "Supprimez une entrée de filtrage de tags pour un compte AWS et un espace de nommage `dd-aws` donnés.",
-    "request_schema_description": "Les objets utilisés pour supprimer une entrée de filtrage de tags AWS."
+    "description": "Supprimez une entrée de filtrage de tag.",
+    "summary": "Supprimer une entrée de filtrage de tag",
+    "request_description": "Supprimez une entrée de filtrage de tag pour un compte AWS et un namespace `dd-aws` donnés.",
+    "request_schema_description": "Les objets utilisés pour supprimer une entrée de filtre de tag AWS."
   },
   "ListAWSTagFilters": {
-    "description": "Récupérez tous les filtres de tags AWS.",
-    "summary": "Récupérer tous les filtres de tags AWS"
+    "description": "Obtenez tous les filtres de tag AWS.",
+    "summary": "Obtenir tous les filtres de tag AWS"
   },
   "CreateAWSTagFilter": {
-    "description": "Définissez un filtre de tags AWS.",
-    "summary": "Définir un filtre de tags AWS",
-    "request_description": "Définissez un filtre de tags AWS à l'aide d'un `aws_account_identifier`, d'un `namespace` et d'une chaîne de filtrage.\nLes options d'espace de nommage sont `application_elb`, `elb`, `lambda`, `network_elb`, `rds`, `sqs`, et `custom`.",
-    "request_schema_description": "Les objets utilisés pour définir un filtre de tags AWS."
+    "description": "Définissez un filtre de tag AWS.",
+    "summary": "Définir un filtre de tag AWS",
+    "request_description": "Définissez un filtre de tag AWS à l'aide d'un `aws_account_identifier`, d'un `namespace` et d'une chaîne de filtrage.\nLes options de namespace sont `application_elb`, `elb`, `lambda`, `network_elb`, `rds`, `sqs` et `custom`.",
+    "request_schema_description": "Les objets utilisés pour définir un filtre de tag AWS."
   },
   "CreateNewAWSExternalID": {
-    "description": "**Cet endpoint est obsolète ; utilisez plutôt les endpoints v2.** Générez un nouvel ID externe AWS pour une paire ID de compte AWS/nom de rôle donnée.",
+    "description": "**Cet endpoint est obsolète : utilisez plutôt les endpoints V2.** Générez un nouvel ID externe AWS pour une paire donnée d'ID de compte AWS et de nom de rôle.",
     "summary": "Générer un nouvel ID externe",
-    "request_description": "Le nom de votre délégation de rôles Datadog. Consultez les [informations sur la configuration de l'intégration Datadog/AWS](https://docs.datadoghq.com/integrations/amazon_web_services/#configuration) pour en savoir plus sur le nom de rôle de votre compte AWS.",
+    "request_description": "Votre nom de délégation de rôle Datadog.\nPour plus d'informations sur le nom de rôle de votre compte AWS,\nconsultez les [informations de configuration de l'intégration AWS de Datadog](https://docs.datadoghq.com/integrations/amazon_web_services/#setup).",
     "request_schema_description": "Renvoie le compte AWS associé à cette intégration."
   },
   "DeleteAWSLambdaARN": {
-    "description": "Supprimez une configuration de logs Datadog/AWS en supprimant l'ARN de Lambda spécifique associé à un compte AWS donné.",
-    "summary": "Supprimer une intégration de logs AWS",
-    "request_description": "Corps de requête pour la suppression d'un ARN AWS Lambda.",
-    "request_schema_description": "ID de compte AWS et ARN de Lambda."
+    "description": "**Cet endpoint est obsolète.** Supprimez une configuration de logs Datadog-AWS en supprimant l'ARN Lambda spécifique associé à un compte AWS donné.",
+    "summary": "Supprimer une intégration AWS Logs",
+    "request_description": "Corps de la requête de suppression d'ARN AWS Lambda.",
+    "request_schema_description": "ID de compte AWS et ARN Lambda."
   },
   "ListAWSLogsIntegrations": {
-    "description": "Énumérez toutes les intégrations de logs Datadog/AWS configurées sur votre compte Datadog.",
-    "summary": "Énumérer toutes les intégrations de logs AWS"
+    "description": "Répertoriez toutes les intégrations Datadog-AWS Logs configurées dans votre compte Datadog.",
+    "summary": "Répertorier toutes les intégrations AWS Logs"
   },
   "CreateAWSLambdaARN": {
-    "description": "Associez l'ARN de Lambda créé pour la collecte de logs Datadog/AWS à votre ID de compte AWS pour activer la collecte de logs.",
-    "summary": "Ajouter l'ARN de Lambda pour les logs AWS",
-    "request_description": "Corps de requête pour l'ajout asynchrone d'ARN de Lambda pour les logs AWS.",
-    "request_schema_description": "ID de compte AWS et ARN de Lambda."
+    "description": "**Cet endpoint est obsolète.** Associez l'ARN Lambda de la fonction Lambda créée pour la collecte de logs Datadog-AWS à votre ID de compte AWS pour activer la collecte de logs.",
+    "summary": "Ajouter l'ARN Lambda de logs AWS",
+    "request_description": "Corps de la requête asynchrone de la fonction Lambda de logs AWS.",
+    "request_schema_description": "ID de compte AWS et ARN Lambda."
   },
   "CheckAWSLogsLambdaAsync": {
-    "description": "Vérifiez si les autorisations nécessaires à l'ajout d'un déclencheur de transmission de logs pour les services et le compte AWS donnés sont définies. L'entrée est la même que pour l'endpoint Activer la collecte de logs d'un service AWS. Les requêtes ultérieures répéteront toujours ce qui précède, les appels de cet endpoint peuvent donc être effectués par intermittence au lieu d'être bloquants.\n\n- Renvoie un statut `created` lors de la vérification de la présence de la fonction Lambda dans le compte.\n- Renvoie un statut `waiting` lors de la vérification.\n- Renvoie un statut ` checked and ok` si la fonction Lambda existe.\n- Renvoie un statut `error` si la fonction Lambda n'existe pas.",
-    "summary": "Vérifier qu'une fonction AWS Lambda existe",
-    "request_description": "Corps de requête asynchrone pour la vérification de l'existence d'une fonction Lambda.",
-    "request_schema_description": "ID de compte AWS et ARN de Lambda."
+    "description": "**Cet endpoint est obsolète.** Vérifiez si les autorisations sont présentes pour ajouter des déclencheurs de transfert de logs pour les services et le compte AWS donnés. L'entrée\nest la même que pour Enable an AWS service log collection. Les requêtes ultérieures répéteront toujours ce qui précède, donc ce\nendpoint peut être interrogé par intermittence au lieu de bloquer l'exécution.\n\n- Renvoie un statut created lorsqu'il vérifie si la fonction Lambda existe dans le compte.\n- Renvoie un statut waiting pendant la vérification.\n- Renvoie un statut checked and ok si la fonction Lambda existe.\n- Renvoie un statut error si la fonction Lambda n'existe pas.",
+    "summary": "Vérifier qu'une fonction AWS Lambda existe",
+    "request_description": "Corps de la requête asynchrone de vérification de la fonction Lambda de logs AWS.",
+    "request_schema_description": "ID de compte AWS et ARN Lambda."
   },
   "ListAWSLogsServices": {
-    "description": "**Cet endpoint est obsolète ; utilisez plutôt les endpoints v2.** Récupérez la liste des services AWS actuels pour lesquels Datadog propose la collecte automatique des logs. Utilisez les ID de service renvoyés avec le paramètre de services pour l'endpoint d'API Activer la collecte de logs d'un service AWS.",
-    "summary": "Récupérer la liste des services AWS compatibles avec la collecte de logs"
+    "description": "**Cet endpoint est obsolète : utilisez plutôt l'endpoint V2.** Obtenez la liste des services AWS actuels pour lesquels Datadog propose une collecte automatique des logs. Utilisez les ID de service renvoyés avec le paramètre services pour l'endpoint API Enable an AWS service log collection.",
+    "summary": "Obtenir la liste des services AWS prenant en charge la collecte de logs"
   },
   "EnableAWSLogServices": {
-    "description": "Activez la collecte automatique de logs pour une liste de services. Doit être exécuté après `CreateAWSLambdaARN` pour enregistrer la configuration.",
-    "summary": "Activer une intégration de logs AWS",
-    "request_description": "Corps de requête pour l'activation de la collecte de logs de services AWS.",
-    "request_schema_description": "La liste des services AWS actuels pour lesquels Datadog propose la collecte automatique des logs."
+    "description": "Activez la collecte automatique des logs pour une liste de services. Exécutez cette opération après `CreateAWSLambdaARN` pour enregistrer la configuration.",
+    "summary": "Activer une intégration AWS Logs",
+    "request_description": "Corps de la requête d'activation des services de logs AWS.",
+    "request_schema_description": "Une liste des services AWS actuels pour lesquels Datadog propose une collecte automatique des logs."
   },
   "CheckAWSLogsServicesAsync": {
-    "description": "Vérifiez si les autorisations nécessaires à l'ajout d'un déclencheur de transmission de logs pour les services et le compte AWS donnés sont définies. L'entrée est la même que pour `EnableAWSLogServices`. Les appels sont effectués de manière asynchrone, l'endpoint peut donc être interrogé à plusieurs reprises de façon non bloquante jusqu'à ce que la requête asynchrone se termine.\n\n- Renvoie un statut `created` lors de la vérification de la présence des autorisations dans le compte AWS.\n- Renvoie un statut `waiting` lors de la vérification.\n- Renvoie un statut ` checked and ok` si la fonction Lambda existe.\n- Renvoie un statut `error` si la fonction Lambda n'existe pas.",
-    "summary": "Vérifier les autorisations pour les services qui génèrent des logs",
-    "request_description": "Corps de requête pour la vérification asynchrone des services qui génèrent des logs.",
-    "request_schema_description": "La liste des services AWS actuels pour lesquels Datadog propose la collecte automatique des logs."
+    "description": "**Cet endpoint est obsolète.** Vérifiez si les autorisations sont présentes pour ajouter des déclencheurs de transfert de logs pour les\nservices et le compte AWS indiqués. L'entrée est la même que pour `EnableAWSLogServices`.\nL'opération est effectuée de manière asynchrone : il est donc possible d'en vérifier régulièrement l'état sans bloquer l'exécution jusqu'à ce que\nla requête asynchrone est terminée.\n\n- Renvoie un statut `created` lorsqu'il vérifie si les autorisations existent\n  dans le compte AWS.\n- Renvoie un statut `waiting` pendant la vérification.\n- Renvoie un statut `checked and ok` si la fonction Lambda existe.\n- Renvoie un statut `error` si la fonction Lambda n'existe pas.",
+    "summary": "Vérifier les autorisations pour les services de logs",
+    "request_description": "Corps de la requête de vérification asynchrone des services AWS Logs.",
+    "request_schema_description": "Une liste des services AWS actuels pour lesquels Datadog propose une collecte automatique des logs."
   },
   "DeleteAzureIntegration": {
-    "description": "Supprimez une intégration Datadog/Azure donnée de votre compte Datadog.",
+    "description": "Supprimez une intégration Datadog-Azure donnée de votre compte Datadog.",
     "summary": "Supprimer une intégration Azure",
-    "request_description": "Corps de requête pour la suppression d'une intégration Datadog/Azure donnée.",
-    "request_schema_description": "Intégrations Datadog/Azure configurées pour votre organisation."
+    "request_description": "Corps de la requête de suppression d'une intégration Datadog-Azure donnée.",
+    "request_schema_description": "Intégrations Datadog-Azure configurées pour votre organisation."
   },
   "ListAzureIntegration": {
-    "description": "Énumérez toutes les intégrations Datadog/Azure configurées sur votre compte Datadog.",
-    "summary": "Énumérer toutes les intégrations Azure"
+    "description": "Lister toutes les intégrations Datadog-Azure configurées dans votre compte Datadog.",
+    "summary": "Lister toutes les intégrations Azure"
   },
   "CreateAzureIntegration": {
-    "description": "Créez une intégration Datadog/Azure. La méthode `POST` permet de mettre à jour la configuration de votre intégration en ajoutant votre nouvelle configuration à celle de votre organisation Datadog. La méthode `PUT` permet de mettre à jour la configuration de votre intégration en remplaçant votre configuration actuelle par la nouvelle, envoyée à votre organisation Datadog.",
+    "description": "Créer une intégration Datadog-Azure.\n\nL'utilisation de la méthode `POST` met à jour votre configuration d'intégration en ajoutant votre nouvelle\nconfiguration à celle existante dans votre organisation Datadog.\n\nL'utilisation de la méthode `PUT` met à jour votre configuration d'intégration en remplaçant votre\nconfiguration actuelle par la nouvelle envoyée à votre organisation Datadog.",
     "summary": "Créer une intégration Azure",
-    "request_description": "Corps de requête pour la création d'une intégration Datadog/Azure pour votre compte Datadog.",
-    "request_schema_description": "Intégrations Datadog/Azure configurées pour votre organisation."
+    "request_description": "Corps de la requête de création d'une intégration Datadog-Azure pour votre compte Datadog.",
+    "request_schema_description": "Intégrations Datadog-Azure configurées pour votre organisation."
   },
   "UpdateAzureIntegration": {
-    "description": "Mettez à jour une intégration Datadog/Azure. Les valeurs `tenant_name` et `client_id` doivent exister. Tous les autres champs fournis écraseront les valeurs existantes. Pour écraser `tenant_name` ou `client_id`, utilisez `new_tenant_name` et `new_client_id`. Pour laisser un champ inchangé, ne spécifiez pas ce champ dans la charge utile.",
+    "description": "Mettre à jour une intégration Datadog-Azure. Nécessite un `tenant_name` et un `client_id` existants.\nTout autre champ fourni écrasera les valeurs existantes. Pour écraser `tenant_name` ou `client_id`,\nutilisez `new_tenant_name` et `new_client_id`. Pour laisser un champ inchangé, ne fournissez pas ce champ dans la charge utile.",
     "summary": "Mettre à jour une intégration Azure",
-    "request_description": "Corps de requête pour la mise à jour d'une intégration Datadog/Azure.",
-    "request_schema_description": "Intégrations Datadog/Azure configurées pour votre organisation."
+    "request_description": "Corps de la requête de mise à jour d'une intégration Datadog-Azure.",
+    "request_schema_description": "Intégrations Datadog-Azure configurées pour votre organisation."
   },
   "UpdateAzureHostFilters": {
-    "description": "Mettez à jour la liste définie des filtres de host pour une intégration Datadog/Azure donnée.",
-    "summary": "Mettre à jour les filtres de host d'une intégration Azure",
-    "request_description": "Corps de requête pour la mise à jour des filtres de host d'une intégration Datadog/Azure.",
-    "request_schema_description": "Intégrations Datadog/Azure configurées pour votre organisation."
+    "description": "Mettre à jour la liste définie des filtres de hosts pour une intégration Datadog-Azure donnée.",
+    "summary": "Mettre à jour les filtres de hosts d'une intégration Azure",
+    "request_description": "Corps de la requête de mise à jour des filtres de hosts d'une intégration Datadog-Azure.",
+    "request_schema_description": "Intégrations Datadog-Azure configurées pour votre organisation."
   },
   "DeleteGCPIntegration": {
-    "description": "Cet endpoint est obsolète ; utilisez plutôt les endpoints v2. Supprimez une intégration Datadog/GCP donnée.",
+    "description": "Cet endpoint est obsolète – utilisez plutôt les endpoints V2. Supprimer une intégration Datadog-GCP donnée.",
     "summary": "Supprimer une intégration GCP",
-    "request_description": "Supprimez une intégration Datadog/GCP donnée.",
+    "request_description": "Supprimer une intégration Datadog-GCP donnée.",
     "request_schema_description": "Votre compte Google Cloud Platform."
   },
   "ListGCPIntegration": {
-    "description": "Cet endpoint est obsolète ; utilisez plutôt les endpoints v2. Énumérez toutes les intégrations Datadog/GCP configurées au sein de votre compte Datadog.",
-    "summary": "Énumérer toutes les intégrations GCP"
+    "description": "Cet endpoint est obsolète – utilisez plutôt les endpoints V2. Lister toutes les intégrations Datadog-GCP configurées dans votre compte Datadog.",
+    "summary": "Lister toutes les intégrations GCP"
   },
   "CreateGCPIntegration": {
-    "description": "Cet endpoint est obsolète ; utilisez plutôt les endpoints v2. Créez une intégration Datadog/GCP.",
+    "description": "Cet endpoint est obsolète – utilisez plutôt les endpoints V2. Créer une intégration Datadog-GCP.",
     "summary": "Créer une intégration GCP",
-    "request_description": "Créez une intégration Datadog/GCP.",
+    "request_description": "Créer une intégration Datadog-GCP.",
     "request_schema_description": "Votre compte Google Cloud Platform."
   },
   "UpdateGCPIntegration": {
-    "description": "Cet endpoint est obsolète ; utilisez plutôt les endpoints v2. Mettez à jour les filtres de host et/ou la désactivation automatique pour des intégrations Datadog/GCP. Les champs `project_id` et `client_email` sont requis, mais ils ne peuvent pas être mis à jour. Si vous devez mettre à jour ces champs, supprimez-les et utilisez l'endpoint de création (`POST`). Les champs non spécifiés conserveront leurs valeurs originales.",
+    "description": "Cet endpoint est obsolète – utilisez plutôt les endpoints V2. Mettre à jour les host_filters et/ou l'auto-mute d'une intégration Datadog-GCP.\nNécessite un `project_id` et un `client_email`, cependant ces champs ne peuvent pas être mis à jour.\nSi vous devez mettre à jour ces champs, supprimez l'intégration et utilisez l'endpoint de création (`POST`).\nLes champs non spécifiés conserveront leurs valeurs d'origine.",
     "summary": "Mettre à jour une intégration GCP",
-    "request_description": "Mettez à jour une intégration Datadog/GCP.",
+    "request_description": "Mettre à jour une intégration Datadog-GCP.",
     "request_schema_description": "Votre compte Google Cloud Platform."
   },
   "CreatePagerDutyIntegrationService": {
-    "description": "Créez un objet de service dans l'intégration PagerDuty.",
-    "summary": "Créer un objet de service",
-    "request_description": "Corps de requête pour la création d'un objet de service.",
-    "request_schema_description": "Le service PagerDuty qui peut être intégré avec Datadog."
+    "description": "Créer un nouvel objet de service dans l'intégration PagerDuty.",
+    "summary": "Créer un nouvel objet de service",
+    "request_description": "Corps de la requête de création d'un nouvel objet de service.",
+    "request_schema_description": "Le service PagerDuty disponible pour l'intégration avec Datadog."
   },
   "DeletePagerDutyIntegrationService": {
-    "description": "Supprimez un objet de service unique dans l'intégration Datadog/PagerDuty.",
+    "description": "Supprimer un objet de service unique dans l'intégration Datadog-PagerDuty.",
     "summary": "Supprimer un objet de service unique"
   },
   "GetPagerDutyIntegrationService": {
-    "description": "Récupérez un nom de service dans l'intégration Datadog/PagerDuty.",
-    "summary": "Récupérer un objet de service unique"
+    "description": "Obtenir le nom du service dans l'intégration Datadog-PagerDuty.",
+    "summary": "Obtenir un objet de service unique"
   },
   "UpdatePagerDutyIntegrationService": {
-    "description": "Mettez à jour un objet de service unique dans l'intégration Datadog/PagerDuty.",
+    "description": "Mettre à jour un objet de service unique dans l'intégration Datadog-PagerDuty.",
     "summary": "Mettre à jour un objet de service unique",
-    "request_description": "Corps de requête pour la mise à jour d'un objet de service existant.",
-    "request_schema_description": "Clé d'objet de service PagerDuty."
+    "request_description": "Corps de la requête de mise à jour d'un objet de service existant.",
+    "request_schema_description": "Clé de l'objet de service PagerDuty."
   },
   "DeleteSlackIntegration": {
-    "description": "Supprimez une intégration Datadog/Slack.",
+    "description": "Supprimer une intégration Datadog-Slack.",
     "summary": "Supprimer une intégration Slack"
   },
   "GetSlackIntegration": {
-    "description": "Récupérez toutes les informations sur votre intégration Datadog/Slack.",
-    "summary": "Récupérer les informations sur une intégration Slack"
+    "description": "Obtenir toutes les informations sur votre intégration Datadog-Slack.",
+    "summary": "Obtenir des informations sur une intégration Slack"
   },
   "CreateSlackIntegration": {
-    "description": "Créez une intégration Datadog/Slack. Une fois créée, ajoutez-y un canal avec l'[endpoint Ajouter des canaux à l'intégration Slack](https://docs.datadoghq.com/api/?lang=bash#ajouter-des-canaux-a-l-integration-slack). Cette méthode permet de mettre à jour la configuration de votre intégration en **ajoutant** votre nouvelle configuration à celle déjà existante dans votre organisation Datadog.",
+    "description": "Créer une intégration Datadog-Slack. Une fois créée, ajoutez-y un canal avec le\n[Endpoint d'ajout de canaux à l'intégration Slack](https://docs.datadoghq.com/api/?lang=bash#add-channels-to-slack-integration).\n\nCette méthode met à jour votre configuration d'intégration en **ajoutant**\nvotre nouvelle configuration à celle existante dans votre organisation Datadog.",
     "summary": "Créer une intégration Slack",
-    "request_description": "Corps de requête pour la création d'une intégration Datadog/Slack.",
-    "request_schema_description": "Une nouvelle intégration Datadog/Slack."
+    "request_description": "Corps de la requête de création d'une intégration Datadog-Slack.",
+    "request_schema_description": "Une nouvelle intégration Datadog-Slack."
   },
   "UpdateSlackIntegration": {
-    "description": "Ajoutez des canaux à votre intégration Datadog/Slack existante. Cette méthode permet de mettre à jour la configuration de votre intégration en **remplaçant** votre configuration actuelle par la nouvelle, envoyée à votre organisation Datadog.",
+    "description": "**Obsolète** : cet endpoint est obsolète.\n\nCette méthode **réécrit complètement** votre configuration d'intégration en **remplaçant**\nvotre configuration actuelle par la nouvelle envoyée à votre organisation Datadog.\nVeuillez vous assurer que tous les champs — y compris l'URL du webhook Slack — sont valides\ncar une URL invalide interrompra vos notifications Slack.",
     "summary": "Ajouter des canaux à l'intégration Slack",
-    "request_description": "Corps de requête pour la mise à jour d'une intégration Datadog/Slack existante.",
+    "request_description": "Corps de la requête de mise à jour d'une intégration Datadog-Slack existante.",
     "request_schema_description": "Configuration de vos canaux Slack."
   },
   "GetSlackIntegrationChannels": {
-    "description": "Récupérez la liste de tous les canaux configurés pour votre intégration Datadog/Slack.",
-    "summary": "Récupérer tous les canaux dans une intégration Slack"
+    "description": "Obtenir la liste de tous les canaux configurés pour votre intégration Datadog-Slack.",
+    "summary": "Obtenir tous les canaux d'une intégration Slack"
   },
   "CreateSlackIntegrationChannel": {
-    "description": "Ajoutez un canal à votre intégration Datadog/Slack.",
-    "summary": "Créer un canal dans une intégration Slack",
+    "description": "Ajouter un canal à votre intégration Datadog-Slack.",
+    "summary": "Créer un canal d'intégration Slack",
     "request_description": "Charge utile décrivant le canal Slack à créer",
     "request_schema_description": "La configuration du canal Slack."
   },
   "RemoveSlackIntegrationChannel": {
-    "description": "Supprimez un canal de votre intégration Datadog/Slack.",
-    "summary": "Supprimer un canal dans une intégration Slack"
+    "description": "Supprimer un canal de votre intégration Datadog-Slack.",
+    "summary": "Supprimer un canal d'intégration Slack"
   },
   "GetSlackIntegrationChannel": {
-    "description": "Récupérez un canal configuré pour votre intégration Datadog/Slack.",
-    "summary": "Récupérer un canal dans une intégration Slack"
+    "description": "Obtenir un canal configuré pour votre intégration Datadog-Slack.",
+    "summary": "Obtenir un canal d'intégration Slack"
   },
   "UpdateSlackIntegrationChannel": {
-    "description": "Mettez à jour un canal utilisé dans votre intégration Datadog/Slack.",
-    "summary": "Mettre à jour un canal dans une intégration Slack",
-    "request_description": "Charge utile décrivant les champs et valeurs à mettre à jour.",
+    "description": "Mettre à jour un canal utilisé dans votre intégration Datadog-Slack.",
+    "summary": "Mettre à jour un canal d'intégration Slack",
+    "request_description": "Charge utile décrivant les champs et les valeurs à mettre à jour.",
     "request_schema_description": "La configuration du canal Slack."
   },
   "CreateWebhooksIntegrationCustomVariable": {
-    "description": "Crée un endpoint avec le nom `<NOM_VARIABLE_PERSONNALISÉE>`.",
+    "description": "Crée un endpoint nommé `<CUSTOM_VARIABLE_NAME>`.",
     "summary": "Créer une variable personnalisée",
-    "request_description": "Corps de requête pour la définition d'une variable personnalisée.",
-    "request_schema_description": "Variable personnalisée pour l'intégration Webhooks."
+    "request_description": "Corps de la requête de définition d'une variable personnalisée.",
+    "request_schema_description": "Variable personnalisée pour l'intégration webhook."
   },
   "DeleteWebhooksIntegrationCustomVariable": {
-    "description": "Supprime l'endpoint `<NOM_VARIABLE_PERSONNALISÉE>`.",
+    "description": "Supprime l'endpoint nommé `<CUSTOM_VARIABLE_NAME>`.",
     "summary": "Supprimer une variable personnalisée"
   },
   "GetWebhooksIntegrationCustomVariable": {
-    "description": "Affiche le contenu de la variable personnalisée `<NOM_VARIABLE_PERSONNALISÉE>`.\n\nSi la variable personnalisée est secrète, la valeur n'est pas renvoyée dans la charge utile de la réponse.",
-    "summary": "Récupérer une variable personnalisée"
+    "description": "Affiche le contenu de la variable personnalisée nommée `<CUSTOM_VARIABLE_NAME>`.\n\nSi la variable personnalisée est secrète, la valeur n'est pas renvoyée dans la\ncharge utile de la réponse.",
+    "summary": "Obtenir une variable personnalisée"
   },
   "UpdateWebhooksIntegrationCustomVariable": {
-    "description": "Met à jour l'endpoint `<CUSTOM_VARIABLE_NAME>`.",
+    "description": "Met à jour l'endpoint nommé `<CUSTOM_VARIABLE_NAME>`.",
     "summary": "Mettre à jour une variable personnalisée",
-    "request_description": "Corps de requête pour la mise à jour d'une variable personnalisée existante.",
-    "request_schema_description": "Requête de mise à jour d'un objet de variable personnalisée. *Toutes les propriétés sont facultatives.*"
+    "request_description": "Corps de la requête de mise à jour d'une variable personnalisée existante.",
+    "request_schema_description": "Requête de mise à jour d'un objet variable personnalisée.\n\n*Toutes les propriétés sont facultatives.*"
   },
   "CreateWebhooksIntegration": {
-    "description": "Crée un endpoint `<NOM_WEBHOOK>`.",
+    "description": "Crée un endpoint nommé `<WEBHOOK_NAME>`.",
     "summary": "Créer une intégration Webhooks",
-    "request_description": "Corps de requête pour la création d'une intégration Webhooks.",
-    "request_schema_description": "Intégration Datadog/Webhooks."
+    "request_description": "Corps de la requête de création d'une intégration Webhooks.",
+    "request_schema_description": "Intégration Datadog-Webhooks."
   },
   "DeleteWebhooksIntegration": {
-    "description": "Supprime l'endpoint `<NOM_WEBHOOK>`.",
+    "description": "Supprime l'endpoint nommé `<WEBHOOK NAME>`. Cette action ne peut pas être annulée.",
     "summary": "Supprimer un webhook"
   },
   "GetWebhooksIntegration": {
-    "description": "Récupère le contenu du Webhook `<NOM_WEBHOOK>`.",
-    "summary": "Récupérer une intégration Webhook"
+    "description": "Obtient le contenu du webhook nommé `<WEBHOOK_NAME>`.",
+    "summary": "Obtenir une intégration de webhook"
   },
   "UpdateWebhooksIntegration": {
-    "description": "Met à jour l'endpoint `<NOM_WEBHOOK>`.",
+    "description": "Met à jour l'endpoint nommé `<WEBHOOK_NAME>`.",
     "summary": "Mettre à jour un webhook",
-    "request_description": "Mettez à jour une intégration Datadog/Webhooks existante.",
-    "request_schema_description": "Requête de mise à jour d'un objet d'intégration Webhooks. *Toutes les propriétés sont facultatives.*"
+    "request_description": "Mettre à jour une intégration Datadog-Webhooks existante.",
+    "request_schema_description": "Requête de mise à jour d'un objet d'intégration Webhooks.\n\n*Toutes les propriétés sont facultatives.*"
   },
   "ListLogs": {
-    "description": "L'endpoint de liste renvoie les logs qui correspondent à une requête de recherche de logs. [Les résultats sont paginés][1].\n\n**Si vous songez à archiver les logs de votre organisation, nous vous conseillons d'utiliser les fonctionnalités d'archivage de Datadog plutôt que l'API Log List. Consultez la [documentation sur l'archivage de logs Datadog][2].**\n\n[1]: /logs/guide/collect-multiple-logs-with-pagination\n[2]: https://docs.datadoghq.com/logs/archives",
+    "description": "L'endpoint de liste renvoie les logs qui correspondent à une requête de recherche de logs.\n[Les résultats sont paginés][1].\n\n**Si vous envisagez d'archiver des logs pour votre organisation,\npensez à utiliser les fonctionnalités d'archivage de Datadog au lieu de l'API de liste de logs.\nConsultez la [documentation sur l'archivage de Datadog Logs][2].**\n\n**Remarque** : cet endpoint est activé par défaut pour les clients utilisant les logs. Pour le désactiver, contactez le [support Datadog](https://docs.datadoghq.com/help/).\n\n[1]: /logs/guide/collect-multiple-logs-with-pagination\n[2]: https://docs.datadoghq.com/logs/archives",
     "summary": "Rechercher des logs",
     "request_description": "Filtre de logs",
     "request_schema_description": "Objet à envoyer avec la requête pour récupérer une liste de logs de votre organisation."
   },
   "GetLogsIndexOrder": {
-    "description": "Récupérez la séquence actuelle de vos index de logs. Cet endpoint ne prend aucun argument JSON.",
-    "summary": "Récupérer la séquence des index"
+    "description": "Obtenir l'ordre actuel de vos index de logs. Cet endpoint ne prend aucun argument JSON.",
+    "summary": "Obtenir l'ordre des index"
   },
   "UpdateLogsIndexOrder": {
-    "description": "Cet endpoint met à jour la séquence des index de votre organisation. Il renvoie l'objet de séquence des index passé dans le corps de la requête lorsque celle-ci est réussie.",
-    "summary": "Mettre à jour la séquence des index",
-    "request_description": "Objet contenant la nouvelle liste triée des noms d'index",
-    "request_schema_description": "Objet contenant la liste triée des noms d'index de log."
+    "description": "Cet endpoint met à jour l'ordre des index de votre organisation.\nSi la requête aboutit, il renvoie l'objet définissant l'ordre des index transmis dans son corps.",
+    "summary": "Mettre à jour l'ordre des index",
+    "request_description": "Objet contenant la nouvelle liste ordonnée des noms d'index",
+    "request_schema_description": "Objet contenant la liste ordonnée des noms d'index de logs."
   },
   "ListLogIndexes": {
-    "description": "L'objet Index décrit la configuration d'un index de log. Cet endpoint renvoie un tableau des objets `LogIndex` de votre organisation.",
+    "description": "L'objet Index décrit la configuration d'un index de logs.\nCet endpoint renvoie un tableau des objets `LogIndex` de votre organisation.",
     "summary": "Récupérer tous les index"
   },
   "CreateLogsIndex": {
-    "description": "Créez un nouvel index. En cas de requête réussie, cet endpoint renvoie l'objet d'index transmis dans le corps de la requête.",
+    "description": "Crée un nouvel index. Renvoie l'objet Index transmis dans le corps de la requête lorsque la requête aboutit.",
     "summary": "Créer un index",
     "request_description": "Objet contenant le nouvel index.",
     "request_schema_description": "Objet décrivant un index de log Datadog."
   },
   "DeleteLogsIndex": {
-    "description": "Supprimez un index existant de votre organisation. Les suppressions d'index sont permanentes et ne peuvent être annulées. Vous ne pouvez pas recréer un index avec le même nom qu'un index supprimé.",
+    "description": "Supprimer un index existant de votre organisation. Les suppressions d'index sont permanentes et ne peuvent pas être annulées.\nVous ne pouvez pas recréer un index portant le même nom que ceux qui ont été supprimés.",
     "summary": "Supprimer un index"
   },
   "GetLogsIndex": {
-    "description": "Récupérez un index de log de votre organisation. Cet endpoint ne prend aucun argument JSON.",
+    "description": "Récupérer un index de log de votre organisation. Cet endpoint ne prend aucun argument JSON.",
     "summary": "Récupérer un index"
   },
   "UpdateLogsIndex": {
-    "description": "Mettez à jour un index identifié par son nom. Renvoie l'objet Index passé dans le corps de la requête lorsque celle-ci est réussie. La méthode `PUT` permet de mettre à jour la configuration de votre index en **remplaçant** votre configuration actuelle par la nouvelle, envoyée à votre organisation Datadog.",
+    "description": "Mettre à jour un index identifié par son nom.\nRenvoie l'objet Index transmis dans le corps de la requête lorsque la requête aboutit.\n\nL'utilisation de la méthode `PUT` met à jour la configuration de votre index en **remplaçant**\nvotre configuration actuelle par la nouvelle envoyée à votre organisation Datadog.",
     "summary": "Mettre à jour un index",
     "request_description": "Objet contenant le nouveau `LogsIndexUpdateRequest`.",
-    "request_schema_description": "Objet permettant de mettre à jour un index de log Datadog."
+    "request_schema_description": "Objet pour la mise à jour d'un index de log Datadog."
   },
   "GetLogsPipelineOrder": {
-    "description": "Récupérez la séquence actuelle de vos pipelines. Cet endpoint ne prend aucun argument JSON.",
-    "summary": "Récupérer la séquence des pipelines"
+    "description": "Récupérer l'ordre actuel de vos pipelines.\nCet endpoint ne prend aucun argument JSON.",
+    "summary": "Obtenir l'ordre des pipelines"
   },
   "UpdateLogsPipelineOrder": {
-    "description": "Mettez à jour la séquence de vos pipelines. Les logs étant traités de manière séquentielle, la réorganisation d'un pipeline peut changer la structure et le contenu des données traitées par les autres pipelines et leurs processeurs.\n\n**Remarque** : la méthode `PUT` permet de mettre à jour la séquence des pipelines en remplaçant votre séquence actuelle par la nouvelle, envoyée à votre organisation Datadog.",
-    "summary": "Mettre à jour la séquence des pipelines",
-    "request_description": "Objet contenant la nouvelle liste triée des ID de pipeline.",
-    "request_schema_description": "Objet contenant la liste triée des ID de pipeline."
+    "description": "Mettre à jour l'ordre de vos pipelines. Comme les logs sont traités séquentiellement, la réorganisation d'un pipeline peut modifier\nla structure et le contenu des données traitées par d'autres pipelines et leurs processeurs.\n\n**Remarque** : L'utilisation de la méthode `PUT` met à jour l'ordre de vos pipelines en remplaçant votre ordre actuel\npar le nouveau envoyé à votre organisation Datadog.",
+    "summary": "Mettre à jour l'ordre des pipelines",
+    "request_description": "Objet contenant la nouvelle liste ordonnée des ID de pipeline.",
+    "request_schema_description": "Objet contenant la liste ordonnée des ID de pipeline."
   },
   "ListLogsPipelines": {
-    "description": "Récupérez tous les pipelines de votre organisation. Cet endpoint ne prend aucun argument JSON.",
-    "summary": "Récupérer tous les pipelines"
+    "description": "Obtenir tous les pipelines de votre organisation.\nCet endpoint ne prend aucun argument JSON.",
+    "summary": "Obtenir tous les pipelines"
   },
   "CreateLogsPipeline": {
-    "description": "Créez un pipeline dans votre organisation.",
+    "description": "Créer un pipeline dans votre organisation.",
     "summary": "Créer un pipeline",
     "request_description": "Définition du nouveau pipeline.",
-    "request_schema_description": "Les pipelines et les processeurs fonctionnent sur les logs entrants : ils effectuent le parsing de ces logs et les transforment en attributs structurés pour faciliter les requêtes.\n\n**Remarque** : ces endpoints sont uniquement disponibles pour les utilisateurs admin.\nVeillez à utiliser une clé d'application créée par un admin."
+    "request_schema_description": "Les pipelines et les processeurs traitent les logs entrants,\nen effectuant leur parsing et en les transformant en attributs structurés pour faciliter les requêtes.\n\n**Remarque** : Ces endpoints sont uniquement disponibles pour les utilisateurs administrateurs.\nAssurez-vous d'utiliser une clé d'application créée par un administrateur."
   },
   "DeleteLogsPipeline": {
-    "description": "Supprimez un pipeline donné de votre organisation. Cet endpoint ne prend aucun argument JSON.",
+    "description": "Supprimer un pipeline donné de votre organisation.\nCet endpoint ne prend aucun argument JSON.",
     "summary": "Supprimer un pipeline"
   },
   "GetLogsPipeline": {
-    "description": "Récupérez un pipeline spécifique de votre organisation. Cet endpoint ne prend aucun argument JSON.",
-    "summary": "Récupérer un pipeline"
+    "description": "Obtenir un pipeline spécifique de votre organisation.\nCet endpoint ne prend aucun argument JSON.",
+    "summary": "Obtenir un pipeline"
   },
   "UpdateLogsPipeline": {
-    "description": "Mettez à jour une configuration de pipeline donnée pour modifier ses processeurs ou sa séquence.\n\n**Remarque** : cette méthode permet de mettre à jour la configuration de votre pipeline en **remplaçant** votre configuration actuelle par la nouvelle, envoyée à votre organisation Datadog.",
+    "description": "Mettre à jour la configuration d'un pipeline donné pour modifier ses processeurs ou leur ordre.\n\n**Remarque** : L'utilisation de cette méthode met à jour votre configuration de pipeline en **remplaçant**\nvotre configuration actuelle par la nouvelle envoyée à votre organisation Datadog.",
     "summary": "Mettre à jour un pipeline",
     "request_description": "Nouvelle définition du pipeline.",
-    "request_schema_description": "Les pipelines et les processeurs fonctionnent sur les logs entrants : ils effectuent le parsing de ces logs et les transforment en attributs structurés pour faciliter les requêtes.\n\n**Remarque** : ces endpoints sont uniquement disponibles pour les utilisateurs admin.\nVeillez à utiliser une clé d'application créée par un admin."
+    "request_schema_description": "Les pipelines et les processeurs traitent les logs entrants,\nen effectuant leur parsing et en les transformant en attributs structurés pour faciliter les requêtes.\n\n**Remarque** : Ces endpoints sont uniquement disponibles pour les utilisateurs administrateurs.\nAssurez-vous d'utiliser une clé d'application créée par un administrateur."
   },
   "ListActiveMetrics": {
-    "description": "Récupérez la liste des métriques transmises entre une date précise et maintenant.",
-    "summary": "Récupérer la liste des métriques actives"
+    "description": "Récupérer la liste des métriques qui transmettent activement des données depuis un moment donné jusqu'à maintenant.",
+    "summary": "Obtenir la liste des métriques actives"
   },
   "GetMetricMetadata": {
-    "description": "Récupérez les métadonnées d'une métrique spécifique.",
-    "summary": "Récupérer les métadonnées d'une métrique"
+    "description": "Récupérer les métadonnées d'une métrique spécifique.",
+    "summary": "Obtenir les métadonnées d'une métrique"
   },
   "UpdateMetricMetadata": {
-    "description": "Modifiez les métadonnées d'une métrique spécifique. En savoir plus sur les [différents types pris en charge](https://docs.datadoghq.com/developers/metrics).",
+    "description": "Modifier les métadonnées d'une métrique spécifique. En savoir plus sur les [types pris en charge](https://docs.datadoghq.com/developers/metrics).",
     "summary": "Modifier les métadonnées d'une métrique",
     "request_description": "Nouvelles métadonnées.",
-    "request_schema_description": "Objet avec toutes les métadonnées associées à la métrique."
+    "request_schema_description": "Objet contenant toutes les métadonnées relatives à la métrique."
   },
   "ListMonitors": {
-    "description": "Récupérez tous les monitors de votre organisation.",
-    "summary": "Récupérer tous les moniteurs"
+    "description": "Récupérer tous les monitors de votre organisation.",
+    "summary": "Obtenir tous les monitors"
   },
   "CreateMonitor": {
-    "description": "Créez un monitor à l'aide des options suivantes.\n\n#### Types de monitors\n\nVoici les types de monitors qui peuvent être sélectionnés :\n\n- Monitor d'anomalies : `query alert`\n- Monitor APM : `query alert` ou `trace-analytics alert`\n- Monitor composite : `composite`\n- Monitor personnalisé : `service check`\n- Monitor de prévisions : `query alert`\n- Monitor de host : `service check`\n- Monitor d'intégration : `query alert` ou `service check`\n- Monitor de live process : `process alert`\n- Monitor de log : `log alert`\n- Monitor de métrique : `query alert`\n- Monitor réseau : `service check`\n- Monitor outlier : `query alert`\n- Monitor de processus : `service check`\n- Monitor RUM : `rum alert`\n- Monitor de SLO : `slo alert`\n- Monitor Watchdog : `event-v2 alert`\n- Monitor d'événement v2 : `event-v2 alert`\n- Monitor d'audit : `audit alert`\n- Monitor Error Tracking : `error-tracking alert`\n- Monitor Database Monitoring : `database-monitoring alert`\n- Monitor de performance réseau : `network-performance alert`\n- Monitor Cloud Cost : `cost alert`\n- Monitor Network Path : `network-path alert`\n\n**Remarques** :\n- Les monitors Synthetic sont créés par l'intermédiaire de l'API Synthetics. Consultez la [documentation dédiée à cette API](https://docs.datadoghq.com/api/latest/synthetics/) pour en savoir plus.\n- Les monitors de log nécessitent une clé d'application sans restriction.\n\n#### Types de requêtes\n\n##### Requête d'alerte de métrique\n\nExemple : `time_aggr(time_window):space_aggr:metric{tags} [by {key}] operator #`\n\n- `time_aggr` : avg, sum, max, min, change ou pct_change.\n- `time_window` : `last_#m` (`#` doit être compris entre 1 et 10080 selon le type de monitor), `last_#h`(`#` doit être compris entre 1 et 168 selon le type de monitor), `last_1d` ou `last_1w`.\n- `space_aggr` : avg, sum, min ou max.\n- `tags` : un ou plusieurs tags (séparés par des virgules), ou *\n- `key` : la « key » de la syntaxe de tag key:value. Définit une alerte distincte pour chaque tag du groupe (alertes multiples).\n- `operator` : <, <=, >, >=, == ou !=.\n- `#` : un nombre entier ou décimal utilisé pour définir le seuil.\n\nSi vous utilisez l'agrégateur temporel `_change_` ou `_pct_change_`, utilisez plutôt `change_aggr(time_aggr(time_window),\ntimeshift):space_aggr:metric{tags} [by {key}] operator #` avec :\n\n- `change_aggr` change ou pct_change.\n- `time_aggr` avg, sum, max ou min [en savoir plus](https://docs.datadoghq.com/monitors/create/types/#definir-les-conditions).\n- `time_window` last\\_#m (entre 1 et 2880 selon le type de monitor), last\\_#h (entre 1 et 48 selon le type de monitor) ou last_#d (1 ou 2).\n- `timeshift` #m_ago (5, 10, 15 ou 30), #h_ago (1, 2 ou 4) ou 1d_ago.\n\nPour créer un monitor outlier, utilisez la requête suivante :\n`avg(last_30m):outliers(avg:system.cpu.user{role:es-events-data} by {host}, 'dbscan', 7) > 0`\n\n##### Requête de check de service\n\nExemple : `\"check\".over(tags).last(count).by(group).count_by_status()`\n\n- `check` : le nom du check, par exemple `datadog.agent.up`.\n- `tags` : un ou plusieurs tags entre guillemets (séparés par des virgules) ou \"*\". Exemple : `.over(\"env:prod\", \"role:db\")` ; `over` ne peut pas être vide.\n- `count` : doit être supérieur ou égal à votre seuil maximum (défini dans `options`). Valeur maximale : 100.\nPar exemple, si vous souhaitez recevoir une notification à partir d'un statut critical, de trois statuts ok, et de deux statuts warn, `count` doit être supérieur ou égal à 3.\n- `group` : doit être défini pour les monitors de check. Le regroupement par check est déjà explicitement connu pour certains checks de service.\nPar exemple, les monitors de l'intégration Postgres possèdent les tags `db`, `host` et `port`, tandis que les monitors réseau possèdent les tags `host`, `instance` et `url`. Consultez la section [Checks de service](https://docs.datadoghq.com/api/latest/service-checks/) pour en savoir plus.\n\n##### Requête d'alerte d'événement\n\n**Remarque :** la requête d'alerte d'événement a été remplacée par la requête d'alerte d'événement v2. Pour en savoir plus, consultez le [guide de migration des événements](https://docs.datadoghq.com/service_management/events/guides/migrating_to_new_events_features/).\n\n##### Requête d'alerte d'événement v2\n\nExemple : `events(query).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` : la requête de recherche respectant la [syntaxe de recherche de logs](https://docs.datadoghq.com/logs/search_syntax/).\n- `rollup_method` : la méthode de cumul des statistiques ; les méthodes `count`, `avg` et `cardinality` sont prises en charge.\n- `measure` - pour les `rollup_method` `avg` et `cardinality` : indiquez le nom de la mesure ou de la facette à utiliser.\n- `time_window` : #m (entre 1 et 2880) ou #h (entre 1 et 48).\n- `operator` : `<`, `<=`, `>`, `>=`, `==` ou `!=`.\n- `#` : un nombre entier ou décimal utilisé pour définir le seuil.\n\n##### Requête d'alerte de processus\n\nExemple : `processes(search).over(tags).rollup('count').last(timeframe) operator #`\n\n- `search` : chaîne de recherche en texte libre pour interroger les processus.\nLes processus renvoyés correspondent aux résultats de la page [Live Processes](https://docs.datadoghq.com/infrastructure/process/?tab=linuxwindows).\n- `tags` : un ou plusieurs tags (séparés par des virgules).\n- `timeframe` : l'intervalle sur lequel les totaux doivent être cumulés. Exemples : 10m ou 4h. Intervalles pris en charge : s, m, h et d\n- `operator` : <, <=, >, >=, == ou !=\n- `#` : un nombre entier ou décimal utilisé pour définir le seuil.\n\n##### Requête d'alerte de log\n\nExemple : `logs(query).index(index_name).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` : la requête de recherche respectant la [syntaxe de recherche de logs](https://docs.datadoghq.com/logs/search_syntax/).\n- `index_name` : pour les organisations avec plusieurs index, l'index de log sur lequel la requête porte.\n- `rollup_method` : la méthode de cumul des statistiques ; les méthodes `count`, `avg` et `cardinality` sont prises en charge.\n- `measure` - pour les `rollup_method` `avg` et `cardinality` : indiquez le nom de la mesure ou de la facette à utiliser.\n- `time_window` : #m (entre 1 et 2880) ou #h (entre 1 et 48).\n- `operator` : `<`, `<=`, `>`, `>=`, `==` ou `!=`.\n- `#` : un nombre entier ou décimal utilisé pour définir le seuil.\n\n##### Requête de monitor composite\n\nExemple : `12345 && 67890`, où `12345` et `67890` sont les identifiants de monitors non composites.\n\n* `name` [*requis*, *valeur par défaut* = **dynamique, en fonction de la requête**] : le nom de l'alerte.\n* `message` [*requis*, *valeur par défaut* = **dynamique, en fonction de la requête**] : un message à inclure avec les notifications pour ce monitor.\nDes notifications par e-mail peuvent être envoyées à des utilisateurs spécifiques, en utilisant la même notation « @nomutilisateur » que pour les événements.\n* `tags` [*facultatif*, *valeur par défaut* = **liste vide**] : la liste des tags à associer à votre monitor.\nLorsque vous récupérez tous les détails des monitors via l'API, utilisez l'argument `monitor_tags` pour filtrer les résultats en fonction de ces tags.\nCes valeurs ne peuvent être obtenues qu'avec l'API et ne sont ni visibles ni modifiables dans l'interface Datadog.\n\n##### Requête d'alerte SLO\n\nExemple : `error_budget(\"slo_id\").over(\"time_window\") operator #`\n\n- `slo_id` : l'ID alphanumérique du SLO pour lequel vous configurez l'alerte.\n- `time_window` : l'intervalle du SLO cible pour lequel vous souhaitez envoyer une alerte. Valeurs autorisées : `7d`, `30d` ou `90d`.\n- `operator` : `>=` ou `>`\n\n##### Requête d'alerte d'audit\n\nExemple : `audits(query).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` : la requête de recherche respectant la [syntaxe de recherche de logs](https://docs.datadoghq.com/logs/search_syntax/).\n- `rollup_method` : la méthode de cumul des statistiques ; les méthodes `count`, `avg` et `cardinality` sont prises en charge.\n- `measure` - pour les `rollup_method` `avg` et `cardinality` : indiquez le nom de la mesure ou de la facette à utiliser.\n- `time_window` : #m (entre 1 et 2880) ou #h (entre 1 et 48).\n- `operator` : `<`, `<=`, `>`, `>=`, `==` ou `!=`.\n- `#` : un nombre entier ou décimal utilisé pour définir le seuil.\n\n##### Requêtes d'alerte de pipelines CI\n\nExemple : `ci-pipelines(query).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` : la requête de recherche respectant la [syntaxe de recherche de logs](https://docs.datadoghq.com/logs/search_syntax/).\n- `rollup_method` : la méthode de cumul des statistiques ; les méthodes `count`, `avg` et `cardinality` sont prises en charge.\n- `measure` - pour les `rollup_method` `avg` et `cardinality` : indiquez le nom de la mesure ou de la facette à utiliser.\n- `time_window` : #m (entre 1 et 2880) ou #h (entre 1 et 48).\n- `operator` : `<`, `<=`, `>`, `>=`, `==` ou `!=`.\n- `#` :  un nombre entier ou décimal utilisé pour définir le seuil.\n\n##### Requête d'alerte de tests CI\n\nExemple : `ci-tests(query).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` : la requête de recherche respectant la [syntaxe de recherche de logs](https://docs.datadoghq.com/logs/search_syntax/).\n- `rollup_method` : la méthode de cumul des statistiques ; les méthodes `count`, `avg` et `cardinality` sont prises en charge.\n- `measure` - pour les `rollup_method` `avg` et `cardinality` : indiquez le nom de la mesure ou de la facette à utiliser.\n- `time_window` : #m (entre 1 et 2880) ou #h (entre 1 et 48).\n- `operator` : `<`, `<=`, `>`, `>=`, `==` ou `!=`.\n- `#` : un nombre entier ou décimal utilisé pour définir le seuil.\n\n##### Requête d'alerte Error Tracking\n\nExemple de nouveau problème : `error-tracking(query).source(issue_source).new().rollup(rollup_method[, measure]).by(group_by).last(time_window) operator #`\nExemple de problème à fort impact : `error-tracking(query).source(issue_source).impact().rollup(rollup_method[, measure]).by(group_by).last(time_window) operator #`\n\n- `query` : la requête de recherche respectant la [syntaxe de recherche de logs](https://docs.datadoghq.com/logs/search_syntax/).\n- `issue_source` : la source du problème ; les sources `all`, `browser`, `mobile` et `backend` sont prises en charge. Si aucune source n'est spécifiée, la valeur `all` est appliquée par défaut.\n- `rollup_method` : la méthode de cumul des statistiques ; les méthodes `count`, `avg` et `cardinality` sont prises en charge. Si aucune méthode n'est spécifiée, la valeur `count` est définie par défaut.\n- `measure` - pour les `rollup_method` `avg` et `cardinality` : indiquez le nom de la mesure ou de la facette à utiliser.\n- `group by` : la liste d'attributs séparés par des virgules à partir de laquelle effectuer le regroupement. Elle doit contenir au moins `issue.id`.\n- `time_window` : #m (entre 1 et 2880) ou #h (entre 1 et 48).\n- `operator` : `<`, `<=`, `>`, `>=`, `==` ou `!=`.\n- `#` : un nombre entier ou décimal utilisé pour définir le seuil.\n\n**Requête d'alerte Database Monitoring**\n\nExemple : `database-monitoring(query).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` : la requête de recherche respectant la [syntaxe de recherche de logs](https://docs.datadoghq.com/logs/search_syntax/).\n- `rollup_method` : la méthode de cumul des statistiques ; les méthodes `count`, `avg` et `cardinality` sont prises en charge.\n- `measure` - pour les `rollup_method` `avg` et `cardinality` : indiquez le nom de la mesure ou de la facette à utiliser.\n- `time_window` : #m (entre 1 et 2880) ou #h (entre 1 et 48).\n- `operator` : `<`, `<=`, `>`, `>=`, `==` ou `!=`.\n- `#` : un nombre entier ou décimal utilisé pour définir le seuil.\n\n**Requête d'alerte de performance réseau**\n\nExemple : `network-performance(query).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` : la requête de recherche respectant la [syntaxe de recherche de logs](https://docs.datadoghq.com/logs/search_syntax/).\n- `rollup_method` : la méthode de cumul des statistiques ; les méthodes `count`, `avg` et `cardinality` sont prises en charge.\n- `measure` - pour les `rollup_method` `avg` et `cardinality` : indiquez le nom de la mesure ou de la facette à utiliser.\n- `time_window` : #m (entre 1 et 2880) ou #h (entre 1 et 48).\n- `operator` : `<`, `<=`, `>`, `>=`, `==` ou `!=`.\n- `#` : un nombre entier ou décimal utilisé pour définir le seuil.\n\n**Requête d'alerte sur les coûts**\n\nExemple : `formula(query).timeframe_type(time_window).function(parameter) operator #`\n\n- `query` : la requête de recherche respectant la [syntaxe de recherche de logs](https://docs.datadoghq.com/logs/search_syntax/).\n- `timeframe_type` : le type d'intervalle à appliquer pour évaluer le coût.\n        - Les monitors `forecast` prennent en charge l'intervalle `current`.\n        - Les monitors `change`, `anomaly` et `threshold` prennent en charge l'intervalle `last`.\n- `time_window` : prend en charge le cumul quotidien, par exemple `7d`.\n- `function` [facultatif, défini par défaut sur le monitor `threshold` si aucune valeur n'est spécifiée] : prend en charge les monitors `change`, `anomaly` et `forecast`.\n- `parameter` :  spécifiez le paramètre du type.\n    - Pour les monitors `change` :\n        - Prise en charge de `relative` ou `absolute`.\n        - [facultatif] Prise en charge de `#`, où `#` correspond à un nombre entier ou décimal utilisé pour définir le seuil.\n    - Pour les monitors `anomaly` :\n        - Prise en charge de `direction=both`, `direction=above` ou `direction=below`.\n        - [facultatif] Prise en charge de `threshold=#`, où `#` correspond à un nombre entier ou décimal utilisé pour définir le seuil.\n- `operator`\n    - Pour les monitors `threshold` : prend en charge `<`, `<=`, `>`, `>=`, `==` ou `!=`.\n    - Pour les monitors `change` : prend en charge `>` ou `<`.\n    - Pour les monitors `anomaly` : prend en charge `>=`.\n    - Pour les monitors `forecast` : prend en charge `>`.\n- `#` : un nombre entier ou décimal utilisé pour définir le seuil.\n\n**Requête d'alerte Network Path**\n\nExemple : `network-path(query).index(index_name).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` : la requête de recherche respectant la [syntaxe de recherche de logs](https://docs.datadoghq.com/logs/search_syntax/).\n- `index_name` : le type de données à surveiller ; les types `netpath-path` et `netpath-hop` sont pris en charge.\n- `rollup_method` : la méthode de cumul des statistiques ; les méthodes `count`, `avg` et `cardinality` sont prises en charge.\n- `measure` - pour les `rollup_method` `avg` et `cardinality` : indiquez le nom de la mesure ou de la facette à utiliser.\n- `time_window` : #m (entre 1 et 2880) ou #h (entre 1 et 48).\n- `operator` : `<`, `<=`, `>`, `>=`, `==` ou `!=`.\n- `#` : un nombre entier ou décimal utilisé pour définir le seuil.",
+    "description": "Créer un monitor à l'aide des options spécifiées.\n\n#### Types de monitors\n\nLe type de monitor choisi parmi :\n\n- anomalie : `query alert`\n- APM : `query alert` ou `trace-analytics alert`\n- composite : `composite`\n- personnalisé : `service check`\n- prévision : `query alert`\n- host : `service check`\n- intégration : `query alert` ou `service check`\n- processus en direct : `process alert`\n- logs : `log alert`\n- métrique : `query alert`\n- réseau : `service check`\n- singularité : `query alert`\n- processus : `service check`\n- rum : `rum alert`\n- SLO : `slo alert`\n- watchdog : `event-v2 alert`\n- event-v2 : `event-v2 alert`\n- audit : `audit alert`\n- error-tracking : `error-tracking alert`\n- database-monitoring : `database-monitoring alert`\n- network-performance : `network-performance alert`\n- cloud cost : `cost alert`\n- network-path : `network-path alert`\n\n**Remarques** :\n- Les monitors synthétiques sont créés via l'API Synthetics. Consultez la documentation de l'[API Synthetics](https://docs.datadoghq.com/api/latest/synthetics/) pour plus d'informations.\n- Les monitors de logs nécessitent une App Key sans restriction de portée.\n\n#### Types de requêtes\n\n##### Requête d'alerte de métrique\n\nExemple : `time_aggr(time_window):space_aggr:metric{tags} [by {key}] operator #`\n\n- `time_aggr` : avg, sum, max, min, change ou pct_change\n- `time_window` : `last_#m` (avec `#` compris entre 1 et 10080 selon le type de monitor) ou `last_#h` (avec `#` compris entre 1 et 168 selon le type de monitor) ou `last_1d` ou `last_1w`\n- `space_aggr` : avg, sum, min ou max\n- `tags` : un ou plusieurs tags (séparés par des virgules), ou *\n- `key` : une « key » dans la syntaxe de tag key:value ; définit une alerte distincte pour chaque tag du groupe (alerte multiple)\n- `operator` : <, <=, >, >=, == ou !=\n- `#` : un nombre entier ou décimal utilisé pour définir le seuil\n\nPour utiliser un seuil dynamique sur un monitor de métrique avec une requête de formule, remplacez `#` par le mot-clé `threshold`\n(par exemple, `... > threshold`) et fournissez le seuil en tant que requête via `critical_query` dans `options.thresholds`.\n\nSi vous utilisez l'agrégateur temporel `_change_` ou `_pct_change_`, utilisez plutôt `change_aggr(time_aggr(time_window),\ntimeshift):space_aggr:metric{tags} [by {key}] operator #` avec :\n\n- `change_aggr` change, pct_change\n- `time_aggr` avg, sum, max, min [En savoir plus](https://docs.datadoghq.com/monitors/create/types/#define-the-conditions)\n- `time_window` last\\_#m (entre 1 et 2880 selon le type de monitor), last\\_#h (entre 1 et 48 selon le type de monitor), ou last_#d (1 ou 2)\n- `timeshift` #m_ago (5, 10, 15 ou 30), #h_ago (1, 2 ou 4), ou 1d_ago\n\nUtilisez ceci pour créer un monitor de singularités à l'aide de la requête suivante :\n`avg(last_30m):outliers(avg:system.cpu.user{role:es-events-data} by {host}, 'dbscan', 7) > 0`\n\n##### Requête de vérification de service\n\nExemple : `\"check\".over(tags).last(count).by(group).count_by_status()`\n\n- `check` nom de la vérification, par exemple `datadog.agent.up`\n- `tags` une ou plusieurs chaînes de tags entre guillemets (séparées par des virgules), ou \"*\". par exemple : `.over(\"env:prod\", \"role:db\")` ; `over` ne peut pas être vide.\n- `count` doit être supérieur ou égal à votre seuil maximal (défini dans les `options`). Il est limité à 100.\nPar exemple, si vous avez demandé à recevoir une notification pour 1 statut critical, 3 statuts ok et 2 statuts warn, `count` doit être d'au moins 3.\n- `group` doit être spécifié pour les monitors de vérification. Le regroupement par vérification est déjà explicitement connu pour certaines vérifications de service.\nPar exemple, les monitors d'intégration Postgres sont tagués par `db`, `host` et `port`, et les monitors réseau par `host`, `instance` et `url`. Consultez la documentation [Service Checks](https://docs.datadoghq.com/api/latest/service-checks/) pour plus d'informations.\n\n##### Requête d'alerte d'événement\n\n**Remarque :** La requête d'alerte d'événement a été remplacée par la requête d'alerte d'événement V2. Pour plus d'informations, consultez le [guide de migration des événements](https://docs.datadoghq.com/service_management/events/guides/migrating_to_new_events_features/).\n\n##### Requête d'alerte d'événement V2\n\nExemple : `events(query).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` La requête de recherche, qui suit la [syntaxe de recherche de logs](https://docs.datadoghq.com/logs/search_syntax/).\n- `rollup_method` La méthode d'agrégation statistique, qui prend en charge `count`, `avg` et `cardinality`.\n- `measure` Pour les valeurs `avg` et `cardinality` de `rollup_method`, spécifiez la mesure ou le nom de la facette à utiliser.\n- `time_window` #m (entre 1 et 2 880), #h (entre 1 et 48).\n- `operator` `<`, `<=`, `>`, `>=`, `==` ou `!=`.\n- `#` un nombre entier ou décimal utilisé pour définir le seuil.\n\n##### Requête d'alerte de processus\n\nExemple : `processes(search).over(tags).rollup('count').last(timeframe) operator #`\n\n- `search` chaîne de recherche en texte libre pour interroger les processus.\nLes processus correspondants sont ceux qui figurent dans les résultats de la page [Live Processes](https://docs.datadoghq.com/infrastructure/process/?tab=linuxwindows).\n- `tags` un ou plusieurs tags (séparés par des virgules)\n- `timeframe` la période sur laquelle agréger les décomptes. Exemples : 10m, 4h. Périodes prises en charge : s, m, h et d\n- `operator` <, <=, >, >=, == ou !=\n- `#` un nombre entier ou décimal utilisé pour définir le seuil\n\n##### Requête d'alerte de logs\n\nExemple : `logs(query).index(index_name).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` La requête de recherche, qui suit la [syntaxe de recherche de logs](https://docs.datadoghq.com/logs/search_syntax/).\n- `index_name` Pour les organisations multi-index, l'index de logs dans lequel la requête est effectuée.\n- `rollup_method` La méthode d'agrégation statistique, qui prend en charge `count`, `avg` et `cardinality`.\n- `measure` Pour les valeurs `avg` et `cardinality` de `rollup_method`, spécifiez la mesure ou le nom de la facette à utiliser.\n- `time_window` #m (entre 1 et 2 880), #h (entre 1 et 48).\n- `operator` `<`, `<=`, `>`, `>=`, `==` ou `!=`.\n- `#` un nombre entier ou décimal utilisé pour définir le seuil.\n\n##### Requête composite\n\nExemple : `12345 && 67890`, où `12345` et `67890` sont les ID de moniteurs non composites\n\n* `name` [*requis*, *par défaut* = **dynamique, basé sur la requête**] : le nom de l'alerte.\n* `message` [*requis*, *par défaut* = **dynamique, basé sur la requête**] : un message à inclure dans les notifications pour ce moniteur.\nLes notifications par e-mail peuvent être envoyées à des utilisateurs spécifiques en utilisant la même notation '@username' que pour les événements.\n* `tags` [*facultatif*, *par défaut* = **liste vide**] : une liste de tags à associer à votre moniteur.\nPour obtenir les détails de tous les moniteurs via l'API, utilisez l'argument `monitor_tags` pour filtrer les résultats selon ces tags.\nCette option n'est disponible que via l'API et n'est ni visible ni modifiable dans l'interface utilisateur de Datadog.\n\n##### Requête d'alerte SLO\n\nExemple : `error_budget(\"slo_id\").over(\"time_window\") operator #`\n\n- `slo_id` : l'ID alphanumérique du SLO pour lequel vous configurez l'alerte.\n- `time_window` : la fenêtre temporelle de l'objectif SLO sur laquelle vous souhaitez être alerté. Options valides : `7d`, `30d`, `90d`.\n- `operator` : `>=` ou `>`\n\n##### Requête d'alerte d'audit\n\nExemple : `audits(query).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` La requête de recherche, qui suit la [syntaxe de recherche de logs](https://docs.datadoghq.com/logs/search_syntax/).\n- `rollup_method` La méthode d'agrégation statistique, qui prend en charge `count`, `avg` et `cardinality`.\n- `measure` Pour les méthodes `rollup_method` `avg` et `cardinality`, spécifiez la mesure ou le nom de la facette que vous souhaitez utiliser.\n- `time_window` #m (entre 1 et 2 880), #h (entre 1 et 48).\n- `operator` `<`, `<=`, `>`, `>=`, `==` ou `!=`.\n- `#` un nombre entier ou décimal utilisé pour définir le seuil.\n\n##### Requête d'alerte sur les Pipelines CI\n\nExemple : `ci-pipelines(query).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` La requête de recherche, qui suit la [syntaxe de recherche de logs](https://docs.datadoghq.com/logs/search_syntax/).\n- `rollup_method` La méthode d'agrégation statistique, qui prend en charge `count`, `avg` et `cardinality`.\n- `measure` Pour les méthodes `rollup_method` `avg` et `cardinality`, spécifiez la mesure ou le nom de la facette que vous souhaitez utiliser.\n- `time_window` #m (entre 1 et 2 880), #h (entre 1 et 48).\n- `operator` `<`, `<=`, `>`, `>=`, `==` ou `!=`.\n- `#` un nombre entier ou décimal utilisé pour définir le seuil.\n\n##### Requête d'alerte sur les tests CI\n\nExemple : `ci-tests(query).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` La requête de recherche, qui suit la [syntaxe de recherche de logs](https://docs.datadoghq.com/logs/search_syntax/).\n- `rollup_method` La méthode d'agrégation statistique, qui prend en charge `count`, `avg` et `cardinality`.\n- `measure` Pour les valeurs `avg` et `cardinality` de `rollup_method`, spécifiez la mesure ou le nom de la facette à utiliser.\n- `time_window` #m (entre 1 et 2 880), #h (entre 1 et 48).\n- `operator` `<`, `<=`, `>`, `>=`, `==` ou `!=`.\n- `#` un nombre entier ou décimal utilisé pour définir le seuil.\n\n##### Requête d'alerte Error Tracking\n\nExemple pour New issue : `error-tracking(query).source(issue_source).new().rollup(rollup_method[, measure]).by(group_by).last(time_window) operator #`\nExemple pour High impact issue : `error-tracking(query).source(issue_source).impact().rollup(rollup_method[, measure]).by(group_by).last(time_window) operator #`\n\n- `query` La requête de recherche, qui suit la [syntaxe de recherche de logs](https://docs.datadoghq.com/logs/search_syntax/).\n- `issue_source` La source de l'incident - prend en charge `all`, `browser`, `mobile` et `backend` et utilise `all` par défaut si elle est omise.\n- `rollup_method` La méthode d'agrégation statistique, qui prend en charge `count`, `avg` et `cardinality` et utilise `count` par défaut si elle est omise.\n- `measure` Pour les valeurs `avg` et `cardinality` de `rollup_method`, spécifiez la mesure ou le nom de la facette à utiliser.\n- `group by` Liste d'attributs séparés par des virgules pour le regroupement - doit contenir au moins `issue.id`.\n- `time_window` #m (entre 1 et 2880), #h (entre 1 et 48).\n- `operator` `<`, `<=`, `>`, `>=`, `==` ou `!=`.\n- `#` un nombre entier ou décimal utilisé pour définir le seuil.\n\n**Requête d'alerte Database Monitoring**\n\nExemple : `database-monitoring(query).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` La requête de recherche, conformément à la [syntaxe de recherche de logs](https://docs.datadoghq.com/logs/search_syntax/).\n- `rollup_method` La méthode d'agrégation des statistiques, qui prend en charge `count`, `avg` et `cardinality`.\n- `measure` Pour les méthodes `avg` et `cardinality` de `rollup_method`, spécifiez la mesure ou le nom de la facette à utiliser.\n- `time_window` #m (entre 1 et 2880), #h (entre 1 et 48).\n- `operator` `<`, `<=`, `>`, `>=`, `==` ou `!=`.\n- `#` un nombre entier ou décimal utilisé pour définir le seuil.\n\n**Requête d'alerte sur les performances réseau**\n\nExemple : `network-performance(query).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` La requête de recherche, conformément à la [syntaxe de recherche de logs](https://docs.datadoghq.com/logs/search_syntax/).\n- `rollup_method` La méthode d'agrégation des statistiques, qui prend en charge `count`, `avg` et `cardinality`.\n- `measure` Pour les méthodes `avg` et `cardinality` de `rollup_method`, spécifiez la mesure ou le nom de la facette à utiliser.\n- `time_window` #m (entre 1 et 2880), #h (entre 1 et 48).\n- `operator` `<`, `<=`, `>`, `>=`, `==` ou `!=`.\n- `#` un nombre entier ou décimal utilisé pour définir le seuil.\n\n**Requête d'alerte sur les coûts**\n\nExemple : `formula(query).timeframe_type(time_window).function(parameter) operator #`\n\n- `query` La requête de recherche, conformément à la [syntaxe de recherche de logs](https://docs.datadoghq.com/logs/search_syntax/).\n- `timeframe_type` Le type de période pour évaluer le coût\n        - pour `forecast`, `current` est pris en charge\n        - pour `change`, `anomaly` et `threshold`, `last` est pris en charge\n- `time_window` - prend en charge l'agrégation quotidienne, par ex. `7d`\n- `function` - [facultatif ; si omis, le type de monitor par défaut est `threshold`] prend en charge `change`, `anomaly`, `forecast`\n- `parameter` Spécifiez le paramètre du type\n    - pour `change` :\n        - prend en charge `relative`, `absolute`\n        - [facultatif] prend en charge `#`, où `#` est un nombre entier ou décimal utilisé pour définir le seuil\n    - pour `anomaly` :\n        - prend en charge `direction=both`, `direction=above`, `direction=below`\n        - [facultatif] prend en charge `threshold=#`, où `#` est un nombre entier ou décimal utilisé pour définir le seuil\n- `operator`\n    - pour `threshold`, prend en charge `<`, `<=`, `>`, `>=`, `==` ou `!=`\n    - pour `change`, prend en charge `>`, `<`\n    - pour `anomaly`, prend en charge `>=`\n    - pour `forecast`, prend en charge `>`\n- `#` un nombre entier ou décimal utilisé pour définir le seuil.\n\n**Requête d'alerte Network Path**\n\nExemple : `network-path(query).index(index_name).rollup(rollup_method[, measure]).last(time_window) operator #`\n\n- `query` La requête de recherche, conforme à la [syntaxe de recherche de logs](https://docs.datadoghq.com/logs/search_syntax/).\n- `index_name` Le type de données à surveiller - prend en charge `netpath-path` et `netpath-hop`.\n- `rollup_method` La méthode d'agrégation des statistiques, qui prend en charge `count`, `avg` et `cardinality`.\n- `measure` Pour les méthodes `avg` et `cardinality` de `rollup_method`, spécifiez la mesure ou le nom de la facette à utiliser.\n- `time_window` #m (entre 1 et 2880), #h (entre 1 et 48).\n- `operator` `<`, `<=`, `>`, `>=`, `==` ou `!=`.\n- `#` un nombre entier ou décimal utilisé pour définir le seuil.\n\n**Requête d'alerte de jobs de données**\n\nExemple de statut de job : `formula(\"failed_runs(run_query)\").by(group_keys).last(time_window) > #`\n\nExemples de durée de job : `formula(\"job_duration(run_query)\").detection(static).by(group_keys) > duration`\net `formula(\"job_duration(run_query)\").detection(anomaly).by(group_keys) > 0`\n\n- `run_query` : Le nom de la variable de requête unique dans `options.variables`. Les monitors de statut de job\n  utilisent une requête de jobs de données ; les monitors de durée de job utilisent une requête de qualité des données avec la mesure `duration`.\n- `group_keys` : Les tags par lesquels effectuer le regroupement, tels que `entity_id,name,workspace_name`.\n- `time_window` : Nombre de minutes (#m), d'heures (#h) ou de jours (#d), jusqu'à `10d`.\n- `#` : Le nombre d'exécutions consécutives les plus récentes ayant échoué au-delà duquel alerter, sous forme d'entier non négatif.\n- `duration` : La durée au-delà de laquelle alerter, telle que `2h`, `30m` ou un nombre de secondes.\n- `options.thresholds.critical` : doit être égal au seuil de la requête, en secondes pour la durée du job.\n  Les monitors de durée de job fondés sur une anomalie omettent `options.thresholds`.",
     "summary": "Créer un monitor",
-    "request_description": "Corps de requête pour la création d'un monitor.",
+    "request_description": "Corps de la requête de création d'un monitor.",
     "request_schema_description": "Objet décrivant un monitor."
   },
   "CheckCanDeleteMonitor": {
-    "description": "Vérifiez si un monitor donné peut être supprimé.",
+    "description": "Vérifier si les monitors indiqués peuvent être supprimés.",
     "summary": "Vérifier si un monitor peut être supprimé"
   },
   "SearchMonitorGroups": {
-    "description": "Recherchez et filtrez vos groupes de monitors.",
-    "summary": "Rechercher des groupes de monitors"
+    "description": "Recherchez et filtrez les détails de vos groupes de monitors.",
+    "summary": "Recherche de groupes de monitors"
   },
   "SearchMonitors": {
-    "description": "Recherchez et filtrez vos monitors.",
-    "summary": "Rechercher des monitors"
+    "description": "Recherchez et filtrez les détails de vos monitors.",
+    "summary": "Recherche de monitors"
   },
   "ValidateMonitor": {
-    "description": "Validez le monitor spécifié dans la requête.",
+    "description": "Valider le monitor fourni dans la requête.\n\n**Remarque** : les monitors de logs nécessitent une App Key sans restriction de portée et l'autorisation `logs_read_data`.",
     "summary": "Valider un monitor",
     "request_description": "Objet de requête de monitor",
     "request_schema_description": "Objet décrivant un monitor."
@@ -632,216 +624,208 @@
     "summary": "Supprimer un monitor"
   },
   "GetMonitor": {
-    "description": "Récupérez les détails du monitor de votre organisation spécifié.",
-    "summary": "Récupérer les détails d'un monitor"
+    "description": "Obtenir la configuration et le statut actuel d'un monitor. Pour savoir quand il a alerté, est revenu à la normale ou enregistré une\nnouvelle notification, utilisez l'endpoint Search events et filtrez par `@monitor.id`.",
+    "summary": "Obtenir les détails d'un monitor"
   },
   "UpdateMonitor": {
-    "description": "Modifiez le monitor spécifié.",
+    "description": "Modifier le monitor spécifié.",
     "summary": "Modifier un monitor",
-    "request_description": "Corps de requête pour la modification d'un monitor.",
+    "request_description": "Corps de la requête de modification d'un monitor.",
     "request_schema_description": "Objet décrivant une requête de mise à jour de monitor."
   },
   "ListMonitorDowntimes": {
-    "description": "Récupérez tous les downtimes actifs du monitor spécifié.",
-    "summary": "Récupérer les downtimes actifs d'un monitor"
+    "description": "Obtenir tous les downtimes v1 actifs pour le monitor spécifié. **Remarque :** Cet endpoint est obsolète. Veuillez utiliser les endpoints v2.",
+    "summary": "Obtenir les downtimes actifs pour un monitor"
   },
   "MuteMonitor": {
-    "description": "Désactivez le monitor spécifié.",
-    "summary": "Désactiver un monitor"
+    "description": "Mettre le monitor spécifié en sourdine.",
+    "summary": "Mettre un monitor en sourdine"
   },
   "UnmuteMonitor": {
-    "description": "Réactivez le monitor spécifié",
+    "description": "Réactiver le monitor spécifié.",
     "summary": "Réactiver un monitor"
   },
   "ValidateExistingMonitor": {
-    "description": "Validez le monitor spécifié dans la requête.",
+    "description": "Valider le monitor fourni dans la requête.\n\n**Remarque** : les monitors de logs nécessitent une App Key sans restriction de portée et l'autorisation `logs_read_data`.",
     "summary": "Valider un monitor existant",
     "request_description": "Objet de requête de monitor",
     "request_schema_description": "Objet décrivant un monitor."
   },
-  "GetMonthlyCustomReports": {
-    "description": "Récupérez des rapports mensuels personnalisés.\n**Remarque :** cet endpoint a été entièrement abandonné le 1er décembre 2022.\nConsultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'attribution de l'utilisation] (https://docs.datadoghq.com/account_management/guide/usage-attribution-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer la liste des rapports personnalisés mensuels disponibles"
-  },
-  "GetSpecifiedMonthlyCustomReports": {
-    "description": "Récupérez les rapports mensuels personnalisés spécifiés.\n**Remarque :** cet endpoint a été entièrement abandonné le 1er décembre 2022.\nConsultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'attribution de l'utilisation] (https://docs.datadoghq.com/account_management/guide/usage-attribution-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer les rapports personnalisés mensuels spécifiés"
-  },
   "ListNotebooks": {
-    "description": "Récupérez tous les notebooks. Cette action permet également de rechercher les notebooks dont le nom ou le `handle` de l'auteur contient une `query` précise.",
-    "summary": "Récupérer tous les notebooks"
+    "description": "Obtenir tous les notebooks. Ceci peut également être utilisé pour rechercher des notebooks avec une `query` particulière dans le notebook\n`name` ou `handle` de l'auteur.",
+    "summary": "Obtenir tous les notebooks"
   },
   "CreateNotebook": {
-    "description": "Créez un notebook à l'aide des options spécifiées.",
+    "description": "Créer un notebook en utilisant les options spécifiées.",
     "summary": "Créer un notebook",
-    "request_description": "La description au format JSON du notebook que vous souhaitez créer.",
-    "request_schema_description": "La description de la requête de création de notebook."
+    "request_description": "La description JSON du notebook que vous souhaitez créer.",
+    "request_schema_description": "La description d'une requête de création de notebook."
   },
   "DeleteNotebook": {
-    "description": "Supprimez un notebook à l'aide de l'ID spécifié.",
+    "description": "Supprimer un notebook en utilisant l'ID spécifié.",
     "summary": "Supprimer un notebook"
   },
   "GetNotebook": {
-    "description": "Récupérez un notebook à l'aide de l'ID spécifié.",
-    "summary": "Récupérer un notebook"
+    "description": "Obtenir un notebook en utilisant l'ID de notebook spécifié.",
+    "summary": "Obtenir un notebook"
   },
   "UpdateNotebook": {
-    "description": "Mettez à jour un notebook à l'aide de l'ID spécifié.",
+    "description": "Mettre à jour un notebook en utilisant l'ID spécifié.",
     "summary": "Mettre à jour un notebook",
-    "request_description": "Mettez à jour le corps de la requête d'un notebook.",
-    "request_schema_description": "La description de la requête de mise à jour d'un notebook."
+    "request_description": "Corps de la requête de mise à jour de notebook.",
+    "request_schema_description": "La description d'une requête de mise à jour de notebook."
   },
   "ListOrgs": {
-    "description": "Cet endpoint renvoie des données sur votre organisation de premier niveau.",
-    "summary": "Énumérer les organisations que vous gérez"
+    "description": "Cet endpoint renvoie des données sur votre organisation de haut niveau.",
+    "summary": "Lister vos organisations gérées"
   },
   "CreateChildOrg": {
-    "description": "Créez une organisation enfant.\n\nCet endpoint requiert la fonctionnalité [Compte multi-org] (https://docs.datadoghq.com/account_management/multi_organization/) et doit être activé en [contactant l'assistance](https://docs.datadoghq.com/help/).\n\nUne fois votre organisation enfant créée, vous pouvez interagir avec celle-ci en utilisant les valeurs `org.public_id`, `api_key.key`, et `application_key.hash` fournies dans la réponse.",
+    "description": "Créer une organisation enfant.\n\nCet endpoint nécessite la fonctionnalité de\n[compte multi-organisations](https://docs.datadoghq.com/account_management/multi_organization/)\net doit être activé en\n[contactant le support](https://docs.datadoghq.com/help/).\n\nUne fois qu'une nouvelle organisation enfant est créée, vous pouvez interagir avec elle\nen utilisant les `org.public_id`, `api_key.key` et\n`application_key.hash` fournis dans la réponse.",
     "summary": "Créer une organisation enfant",
-    "request_description": "Objet de l'organisation qui doit être créé",
+    "request_description": "Objet d'organisation à créer",
     "request_schema_description": "Objet décrivant une organisation à créer."
   },
   "GetOrg": {
-    "description": "Récupérez les informations sur une organisation.",
-    "summary": "Récupérer les informations sur une organisation"
+    "description": "Obtenez les informations sur l'organisation.",
+    "summary": "Obtenir les informations sur l'organisation"
   },
   "UpdateOrg": {
     "description": "Mettez à jour votre organisation.",
     "summary": "Mettre à jour votre organisation",
     "request_description": "",
-    "request_schema_description": "Créez, modifiez et gérez vos organisations."
+    "request_schema_description": "Créez, modifiez et gérez des organisations."
   },
   "DowngradeOrg": {
-    "description": "Uniquement disponible pour les clients MSP. Supprime une organisation enfant de la hiérarchie de l'organisation principale et offre à l'organisation enfant une période d'essai de 30 jours.",
-    "summary": "Essaimer une organisation enfant"
+    "description": "Disponible uniquement pour les clients MSP. Supprime une organisation enfant de la hiérarchie de l'organisation principale et lui accorde une période d'essai de 30 jours.",
+    "summary": "Détachement d'une organisation enfant"
   },
   "UploadIdPForOrg": {
-    "description": "Il existe plusieurs façons de mettre à jour les métadonnées de fournisseur d'identité (IdP) à partir de votre IdP SAML.\n\n**Multipart Form-Data** : envoyer le fichier de métadonnées IdP via un form post.\n\n**XML Body :** envoyer le fichier de métadonnées IdP en tant que corps de la requête.",
-    "summary": "Importer les métadonnées IdP",
+    "description": "Il existe deux façons de mettre à jour les\nmétadonnées de votre IdP SAML.\n\n* **Multipart Form-Data** : envoyez le fichier de métadonnées de l'IdP via un formulaire POST.\n\n* **Corps XML :** envoyez le fichier de métadonnées de l'IdP dans le corps de la requête.",
+    "summary": "Importer les métadonnées de l'IdP",
     "request_description": "",
-    "request_schema_description": "Objet décrivant la configuration IdP."
+    "request_schema_description": "Objet décrivant la configuration de l'IdP."
   },
   "QueryMetrics": {
-    "description": "Interrogez les points de séries temporelles.",
-    "summary": "Interroger les points de séries temporelles"
+    "description": "Interroger des points de séries temporelles. Datadog recommande d'utiliser l'endpoint v2\n`/api/v2/query/timeseries` plutôt que cet endpoint pour\ninterroger des données de séries temporelles.",
+    "summary": "Interroger des points de séries temporelles"
   },
   "ListMetrics": {
-    "description": "**Remarque** : cet endpoint est obsolète. Utilisez plutôt `/api/v2/metrics`.\n\nRecherchez des métriques parmi celles recueillies au cours des dernières 24 heures dans Datadog.",
+    "description": "**Remarque** : cet endpoint est obsolète. Utilisez plutôt `/api/v2/metrics` avec `filter[metrics.id]`.\n\nRechercher des métriques des dernières 24 heures dans Datadog.",
     "summary": "Rechercher des métriques"
   },
   "AddSecurityMonitoringSignalToIncident": {
-    "description": "Ajoutez un signal de sécurité à un incident. Cela permet de rechercher des signaux par incident dans le Signal Explorer et de visualiser les signaux dans la chronologie de l'incident.",
+    "description": "Ajouter un signal de sécurité à un incident. Cela permet de rechercher des signaux par incident dans l'explorateur de signaux et d'afficher les signaux sur la chronologie de l'incident.",
     "summary": "Ajouter un signal de sécurité à un incident",
     "request_description": "Attributs décrivant la mise à jour du signal.",
     "request_schema_description": "Attributs décrivant l'incident auquel ajouter le signal."
   },
   "EditSecurityMonitoringSignalAssignee": {
-    "description": "Cet endpoint est obsolète. Modifiez la personne affectée au triage d'un signal de sécurité.",
-    "summary": "Modifier la personne affectée au triage d'un signal de sécurité",
+    "description": "Cet endpoint est obsolète : modifier le responsable du triage d'un signal de sécurité.",
+    "summary": "Modifier le responsable du triage d'un signal de sécurité",
     "request_description": "Attributs décrivant la mise à jour du signal.",
-    "request_schema_description": "Attributs décrivant une opération de mise à jour d'une personne affectée à un signal de sécurité."
+    "request_schema_description": "Attributs décrivant une opération de mise à jour du responsable d'un signal de sécurité."
   },
   "EditSecurityMonitoringSignalState": {
-    "description": "Cet endpoint est obsolète. Modifiez l'état de triage d'un signal de sécurité.",
+    "description": "Cet endpoint est obsolète : modifier l'état de triage d'un signal de sécurité.",
     "summary": "Modifier l'état de triage d'un signal de sécurité",
     "request_description": "Attributs décrivant la mise à jour du signal.",
     "request_schema_description": "Attributs décrivant le changement d'état pour un état donné."
   },
   "SubmitMetrics": {
-    "description": "L'endpoint de métriques vous permet d'envoyer des données de série temporelle afin de les représenter graphiquement dans les dashboards de Datadog.\nLa limite de taille des charges utiles compressées est de 3,2 Mo (3 200 000 octets), tandis que celle des charges utiles non compressées est de 62 Mo (62 914 560 octets).\n\nSi vous envoyez directement des métriques à l'API Datadog sans passer par DogStatsD, vous pouvez compter :\n\n- 64 bits pour le timestamp\n- 64 bits pour la valeur\n- 40 octets pour les noms de métriques\n- 50 octets pour la série temporelle\n- La charge utile totale fait environ 100 octets. Cependant, avec l'API DogStatsD, cette charge est compressée afin de réduire son poids.",
-    "summary": "Envoyer des métriques",
+    "description": "L'endpoint des métriques vous permet de publier des données de séries temporelles pouvant être représentées graphiquement sur les dashboards de Datadog.\nLa taille maximale de la charge utile est de 3,2 mégaoctets (3 200 000 octets). Les charges utiles compressées doivent avoir une taille décompressée inférieure à 62 mégaoctets (62 914 560 octets).\n\nSi vous soumettez des métriques directement via la Datadog API sans utiliser DogStatsD, attendez-vous à :\n\n- 64 bits pour l'horodatage\n- 64 bits pour la valeur\n- 40 octets pour les noms de métriques\n- 50 octets pour la série temporelle\n- La charge utile complète est d'environ 100 octets. Cependant, avec l'API DogStatsD,\nune compression est appliquée, ce qui réduit la taille de la charge utile.",
+    "summary": "Soumettre des métriques",
     "request_description": "",
     "request_schema_description": "La charge utile des métriques."
   },
   "ListServiceDependencies": {
-    "description": " Récupérez la liste des services APM et de leurs dépendances. Les services renvoyés sont filtrés en fonction de leur environnement et d'un tag primaire, si un tel tag est défini.",
-    "summary": "Récupérer toutes les dépendances de services APM"
+    "description": "Obtenir une liste des services APM et leurs dépendances. Les services récupérés sont filtrés par environnement et un\ntag principal, s'il est défini.",
+    "summary": "Obtenir toutes les dépendances des services APM"
   },
   "ListSingleServiceDependencies": {
-    "description": " Récupérez les services situés directement en amont et en aval d'un service spécifique. Les services récupérés sont filtrés en fonction de leur environnement et d'un tag primaire, si un tel tag est défini.",
-    "summary": "Récupérer les dépendances d'un service APM"
+    "description": "Obtenir les services amont et aval immédiats d'un service spécifique.\nLes services récupérés sont filtrés par environnement et par tag principal, si un tel tag est défini.",
+    "summary": "Obtenir les dépendances d'un service APM"
   },
   "ListSLOs": {
-    "description": "Récupérez la liste des objets de SLO pour votre organisation.",
-    "summary": "Get all SLOs"
+    "description": "Obtenir une liste d'objets d'objectif de niveau de service pour votre organisation.",
+    "summary": "Obtenir tous les SLO"
   },
   "CreateSLO": {
-    "description": "Créez un objet de service level objective.",
+    "description": "Créer un objet d'objectif de niveau de service.",
     "summary": "Créer un objet SLO",
-    "request_description": "Objet de requête de service level objective.",
-    "request_schema_description": "Un objet de service level objective comprend un Service Level Indicator, des seuils pour un ou plusieurs intervalles et des métadonnées (`name`, `description`, `tags`, etc.)."
+    "request_description": "Objet de requête d'objectif de niveau de service.",
+    "request_schema_description": "Un objet d'objectif de niveau de service inclut un indicateur de niveau de service, des seuils\npour une ou plusieurs périodes, et des métadonnées (`name`, `description`, `tags`, etc.)."
   },
   "DeleteSLOTimeframeInBulk": {
-    "description": "Supprimez (totalement ou partiellement) plusieurs objets de service level objective. Cet endpoint facilite la suppression d'un ou plusieurs seuils pour un ou plusieurs objets de service level objective. Si tous les seuils sont supprimés, l'objet de service level objective est également supprimé.",
-    "summary": "Supprimer plusieurs intervalles de SLO",
-    "request_description": "Corps de requête pour la suppression de plusieurs objets de service level objective.",
-    "request_schema_description": "Une carte des mappages entre les ID d'objet de service level objective et les intervalles de temps sous forme de tableau, qui indiquent les seuils à supprimer pour chaque ID."
+    "description": "Supprimer (ou supprimer partiellement) plusieurs objets d'objectif de niveau de service.\n\nCet endpoint facilite la suppression d'un ou plusieurs seuils pour un ou plusieurs\nobjets d'objectif de niveau de service. Si tous les seuils sont supprimés, l'objet d'objectif de niveau de service\nest également supprimé.",
+    "summary": "Suppression en masse de périodes de SLO",
+    "request_description": "Corps de la requête de suppression de plusieurs objets d'objectif de niveau de service.",
+    "request_schema_description": "Une carte des ID d'objets d'objectif de niveau de service vers des tableaux de périodes,\nqui indiquent les seuils à supprimer pour chaque ID."
   },
   "CheckCanDeleteSLO": {
-    "description": "Vérifiez si un SLO peut être supprimé, sans perturber le fonctionnement d'un dashboard, par exemple.",
-    "summary": "Vérifier si des SLO peuvent être supprimés"
+    "description": "Vérifier si un SLO peut être supprimé en toute sécurité. Par exemple,\nS'assurer qu'un SLO peut être supprimé sans perturber un dashboard.",
+    "summary": "Vérifier si des SLO peuvent être supprimés en toute sécurité"
   },
   "ListSLOCorrection": {
-    "description": "Récupérez toutes les corrections de SLO.",
-    "summary": "Récupérer toutes les corrections de SLO"
+    "description": "Obtenir toutes les corrections d'objectif de niveau de service.",
+    "summary": "Obtenir toutes les corrections de SLO"
   },
   "CreateSLOCorrection": {
-    "description": "Créez une correction de SLO.",
+    "description": "Créer une correction de SLO. Utilisez `slo_id` pour appliquer la correction à un seul SLO, ou `slo_query` pour appliquer la\ncorrection aux SLO qui correspondent à une requête. Exactement un des paramètres `slo_id` ou `slo_query` est requis.",
     "summary": "Créer une correction de SLO",
-    "request_description": "Créez une correction de SLO.",
-    "request_schema_description": "Un objet qui définit une correction à appliquer à un SLO."
+    "request_description": "Créer une correction de SLO",
+    "request_schema_description": "Un objet qui définit une correction à appliquer à un ou plusieurs SLO."
   },
   "DeleteSLOCorrection": {
-    "description": "Supprimez définitivement l'objet de correction de SLO spécifié.",
+    "description": "Supprimer définitivement l'objet de correction de SLO spécifié.",
     "summary": "Supprimer une correction de SLO"
   },
   "GetSLOCorrection": {
-    "description": "Récupérez une correction de SLO.",
-    "summary": "Récupérer une correction de SLO pour un SLO"
+    "description": "Obtenir une correction de SLO.",
+    "summary": "Obtenir une correction de SLO pour un SLO"
   },
   "UpdateSLOCorrection": {
-    "description": "Mettez à jour l'objet de correction de SLO spécifié.",
+    "description": "Mettre à jour l'objet de correction de SLO spécifié.",
     "summary": "Mettre à jour une correction de SLO",
     "request_description": "L'objet de correction de SLO modifié.",
     "request_schema_description": "Un objet qui définit une correction à appliquer à un SLO."
   },
   "SearchSLO": {
-    "description": "Récupérez la liste des objets de SLO pour votre organisation.",
+    "description": "Obtenir une liste d'objets d'objectif de niveau de service pour votre organisation.",
     "summary": "Rechercher des SLO"
   },
   "DeleteSLO": {
-    "description": "Supprimez définitivement l'objet de service level objective spécifié.\n\nSi un SLO est utilisé dans un dashboard, l'endpoint `DELETE /v1/slo/` renvoie une erreur 409 conflict parce que le SLO est intégré à un dashboard.",
+    "description": "Supprimer définitivement l'objet d'objectif de niveau de service spécifié.\n\nSi un SLO est utilisé dans un dashboard, l'endpoint `DELETE /v1/slo/` renvoie\nune erreur de conflit 409 car le SLO est référencé dans un dashboard.",
     "summary": "Supprimer un SLO"
   },
   "GetSLO": {
-    "description": "Récupérez un objet de service level objective.",
-    "summary": "Récupérer les détails d'un SLO"
+    "description": "Obtenir un objet d'objectif de niveau de service.",
+    "summary": "Obtenir les détails d'un SLO"
   },
   "UpdateSLO": {
-    "description": "Mettez à jour l'objet de service level objective spécifié.",
+    "description": "Mettre à jour l'objet d'objectif de niveau de service spécifié.",
     "summary": "Mettre à jour un SLO",
-    "request_description": "L'objet de requête de service level objective modifié.",
-    "request_schema_description": "Un objet de service level objective comprend un Service Level Indicator, des seuils pour un ou plusieurs intervalles et des métadonnées (`name`, `description`, `tags`, etc.)."
+    "request_description": "L'objet de requête de l'objectif de niveau de service modifié.",
+    "request_schema_description": "Un objet d'objectif de niveau de service inclut un indicateur de niveau de service, des seuils\npour une ou plusieurs périodes, et des métadonnées (`name`, `description`, `tags`, etc.)."
   },
   "GetSLOCorrections": {
-    "description": "Récupérer des corrections appliquées à un SLO",
-    "summary": "Récupérer des corrections pour un SLO"
+    "description": "Obtenir les corrections appliquées à un SLO",
+    "summary": "Obtenir les corrections pour un SLO"
   },
   "GetSLOHistory": {
-    "description": "Récupérez l'historique d'un SLO spécifique, quel que soit son type.\n\nLes données détaillées de l'historique sont structurées en fonction du type de données sources. Par exemple, les données de métrique sont incluses pour les SLO basés sur des événements qui utilisent les métriques comme source, tandis que l'historique de transition des monitors est inclus pour les SLO basés sur des monitors.\n\n**Remarque :** le format de la réponse est différend en fonction du type de SLO (basé sur des événements ou basé sur le temps). Des exemples pour chaque type sont présentés.",
-    "summary": "Récupérer l'historique d'un SLO"
+    "description": "Obtenir l'historique d'un SLO spécifique, quel que soit son type de SLO.\n\nLes données d'historique détaillées sont structurées en fonction du type de données source.\nPar exemple, les données de métrique sont incluses pour les SLO d'événement qui utilisent\nla source de métrique, et les types de SLO de moniteur incluent l'historique de transition du moniteur.\n\n**Remarque :** Il existe différents formats de réponse pour les SLO basés sur les événements et basés sur le temps.\nDes exemples des deux sont présentés.",
+    "summary": "Obtenir l'historique d'un SLO"
   },
   "GetSyntheticsCIBatch": {
-    "description": "Récupérez les détails mis à jour d'un lot.",
-    "summary": "Récupérer les détails d'un lot"
+    "description": "Obtenez le statut et les résultats individuels d'un lot CI. Utilisez le `batch_id`\nrenvoyé par l'endpoint Trigger tests from CI/CD pipelines.\n\nInterrogez tant que `data.status` est `in_progress`. Le lot est terminé lorsque\n`data.status` est `passed` ou `failed`. Lisez `data.results` pour les statuts\nd'exécution individuels.",
+    "summary": "Obtenir les détails du lot"
   },
   "ListLocations": {
-    "description": "Récupérez la liste des emplacements publics et privés disponibles pour les tests Synthetic. Aucun argument n'est nécessaire.",
-    "summary": "Récupérer tous les emplacements (publics et privés)"
+    "description": "Obtenez la liste des emplacements publics et privés disponibles pour les\ntests Synthetic. Aucun argument requis.",
+    "summary": "Obtenir tous les emplacements (publics et privés)"
   },
   "CreatePrivateLocation": {
     "description": "Créez un nouvel emplacement privé Synthetic.",
-    "summary": "Créer un emplacement privé",
+    "summary": "Créez un emplacement privé",
     "request_description": "Détails de l'emplacement privé à créer.",
     "request_schema_description": "Objet contenant des informations sur l'emplacement privé à créer."
   },
@@ -850,146 +834,146 @@
     "summary": "Supprimer un emplacement privé"
   },
   "GetPrivateLocation": {
-    "description": "Récupérez un emplacement privé Synthetic.",
-    "summary": "Récupérer un emplacement privé"
+    "description": "Obtenez un emplacement privé Synthetic.",
+    "summary": "Obtenir un emplacement privé"
   },
   "UpdatePrivateLocation": {
     "description": "Modifiez un emplacement privé Synthetic.",
     "summary": "Modifier un emplacement privé",
-    "request_description": "Détails de l'emplacement privé à modifier.",
-    "request_schema_description": "Objet contenant des informations concernant l'emplacement privé à créer."
+    "request_description": "Détails de l'emplacement privé à mettre à jour.",
+    "request_schema_description": "Objet contenant des informations sur l'emplacement privé à créer."
   },
   "GetSyntheticsDefaultLocations": {
-    "description": "Récupérez les réglages des emplacements par défaut.",
-    "summary": "Obtenir les emplacements par défaut"
+    "description": "Récupérer les paramètres des emplacements par défaut.",
+    "summary": "Récupérer les emplacements par défaut"
   },
   "ListTests": {
-    "description": "Récupérez la liste de tous les tests Synthetic.",
+    "description": "Récupérer la liste de tous les tests Synthetic. Définissez `page_size` et `page_number` pour demander une page limitée.\nPour filtrer les tests ou récupérer le statut des moniteurs, utilisez l'endpoint Search Synthetic tests with filters.\n`total` compte les correspondances avant la pagination et le filtrage d'accès par test. La longueur de `tests` correspond au\nnombre d'entrées renvoyées sur la page demandée. Le filtrage d'accès peut rendre une page incomplète ou vide même\nlorsque les pages suivantes contiennent des tests.",
     "summary": "Récupérer la liste de tous les tests Synthetic"
   },
   "CreateTest": {
-    "description": "Cet endpoint est obsolète. Pour créer un test, utilisez l'endpoint [Créer un test API](https://docs.datadoghq.com/api/latest/synthetics/#creer-un-test-api) ou [Créer un test Browser](https://docs.datadoghq.com/api/latest/synthetics/#creer-un-test-browser).",
+    "description": "Cet endpoint est déprécié. Pour créer un test, utilisez [Créer un test API](https://docs.datadoghq.com/api/latest/synthetics/#create-an-api-test) ou [Créer un test de navigateur](https://docs.datadoghq.com/api/latest/synthetics/#create-a-browser-test).",
     "summary": "Créer un test",
     "request_description": "Détails du test à créer.",
     "request_schema_description": "Objet contenant les détails de votre test Synthetic."
   },
   "CreateSyntheticsAPITest": {
-    "description": "Créez un test API Synthetic.",
+    "description": "Créer un test API Synthetic. Définissez `status` sur `paused` pour créer le test\nsans activer les exécutions planifiées. Si vous omettez `status`, il est défini par défaut sur\n`live`. Pour vérifier un test en pause, utilisez l'endpoint Trigger Synthetic tests\navant d'activer les exécutions planifiées.",
     "summary": "Créer un test API",
     "request_description": "Détails du test à créer.",
-    "request_schema_description": "Objet contenant les détails de votre test API Synthetic."
+    "request_schema_description": "Objet contenant les détails d'un test API Synthetic."
   },
   "GetAPITest": {
-    "description": "Récupérez la configuration détaillée associée à un test API Synthetic.",
-    "summary": "Récupérer un test API"
+    "description": "Obtenez la configuration détaillée d'un test Synthetic d'API.\nPour les lectures de configuration en masse, préférez les requêtes paginées `SearchTests` avec `include_full_config=true`.",
+    "summary": "Obtenez un test d'API"
   },
   "UpdateAPITest": {
-    "description": "Modifiez la configuration d'un test API Synthetic.",
-    "summary": "Modifier un test API",
+    "description": "Enregistrez et renvoyez la configuration mise à jour d'un test Synthetic d'API.\nIncluez tous les champs de configuration requis, même s'ils sont inchangés.\nPour modifier des champs spécifiques, utilisez l'endpoint Patch a Synthetic test.\n\nPour accepter plusieurs codes d'état HTTP, utilisez une assertion `statusCode` avec\n`matches` et un modèle de chaîne.",
+    "summary": "Modifiez un test d'API",
     "request_description": "Nouveaux détails du test à enregistrer.",
-    "request_schema_description": "Objet contenant les détails de votre test API Synthetic."
+    "request_schema_description": "Objet contenant les détails d'un test d'API synthétique."
   },
   "CreateSyntheticsBrowserTest": {
-    "description": "Créez un test Browser Synthetic.",
-    "summary": "Créer un test Browser",
+    "description": "Créez un test de navigateur Synthetic et renvoyez sa configuration. Chaque étape possède un\n`type` qui détermine les champs qu'elle accepte dans `params`.\n\nDéfinissez `status` sur `paused` pour créer le test sans activer les exécutions\nplanifiées. Si vous omettez `status`, la valeur par défaut est `live`. Pour vérifier un\ntest en pause, transmettez le `public_id` renvoyé à l'endpoint Trigger Synthetic tests\navant d'activer les exécutions planifiées.",
+    "summary": "Créez un test de navigateur",
     "request_description": "Détails du test à créer.",
-    "request_schema_description": "Objet contenant les détails de votre test Browser Synthetic."
+    "request_schema_description": "Objet contenant des détails sur un test de navigateur Synthetic."
   },
   "GetBrowserTest": {
-    "description": "Récupérez la configuration détaillée (y compris les étapes) associée à un test Browser Synthetic.",
-    "summary": "Récupérer un test Browser"
+    "description": "Obtenez la configuration détaillée (y compris les étapes) associée à\nun test de navigateur Synthetic.",
+    "summary": "Obtenez un test de navigateur"
   },
   "UpdateBrowserTest": {
-    "description": "Modifiez la configuration d'un test Browser Synthetic.",
-    "summary": "Modifier un test Browser",
+    "description": "Enregistrez et renvoyez la configuration mise à jour d'un test de navigateur Synthetic.\nIncluez tous les champs de configuration requis, même s'ils sont inchangés.\nPour modifier des champs spécifiques, utilisez l'endpoint Patch a Synthetic test.\n\nOmettez `steps` pour conserver les étapes actuelles. Si vous incluez `steps`, envoyez\nla liste complète des étapes que vous souhaitez enregistrer. Envoyez `steps: []` pour effacer toutes les\nétapes.",
+    "summary": "Modifiez un test de navigateur",
     "request_description": "Nouveaux détails du test à enregistrer.",
-    "request_schema_description": "Objet contenant les détails de votre test Browser Synthetic."
+    "request_schema_description": "Objet contenant des détails sur un test de navigateur Synthetic."
   },
   "GetBrowserTestLatestResults": {
-    "description": "Récupérez les résumés des 150 derniers résultats d'un test Browser Synthetic donné.",
-    "summary": "Récupérer les résumés des derniers résultats d'un test Browser"
+    "description": "Obtenez les résumés des 150 derniers résultats d'un test de navigateur Synthetic donné.\nPour filtrer les tests dans votre organisation par statut de moniteur, état ou balises, utilisez\nl'endpoint Search Synthetic tests with filters.",
+    "summary": "Obtenez les derniers résumés de résultats d'un test de navigateur"
   },
   "GetBrowserTestResult": {
-    "description": "Récupérez le résultat complet spécifique d'un test Browser Synthetic donné.",
-    "summary": "Récupérer le résultat d'un test Browser"
+    "description": "Obtenez un résultat complet précis d'un test de navigateur Synthetic donné.",
+    "summary": "Obtenez un résultat de test de navigateur"
   },
   "DeleteTests": {
-    "description": "Supprimez plusieurs tests Synthetic à l'aide de leurs ID.",
+    "description": "Supprimez plusieurs tests Synthetic par ID.",
     "summary": "Supprimer des tests",
     "request_description": "Liste des ID publics des tests Synthetic à supprimer.",
-    "request_schema_description": "Liste JSON des ID des tests Synthetic que vous souhaitez supprimer."
+    "request_schema_description": "Une liste JSON de l'ID ou des ID des tests Synthetic que vous souhaitez\nsupprimer."
   },
   "CreateSyntheticsMobileTest": {
-    "description": "Créez un test mobile Synthetic.",
+    "description": "Créez un test Synthetic mobile.",
     "summary": "Créer un test mobile",
     "request_description": "Détails du test à créer.",
-    "request_schema_description": "Objet contenant les détails de votre test mobile Synthetic."
+    "request_schema_description": "Objet contenant les détails d'un test Synthetic mobile."
   },
   "GetMobileTest": {
-    "description": "Récupérez la configuration détaillée associée à un test mobile Synthetic.",
-    "summary": "Récupérer un mobile test"
+    "description": "Obtenez la configuration détaillée associée à\nun test Synthetic mobile.",
+    "summary": "Obtenir un test mobile"
   },
   "UpdateMobileTest": {
-    "description": "Modifiez la configuration d'un test mobile Synthetic.",
+    "description": "Modifiez la configuration d'un test Synthetic mobile.",
     "summary": "Modifier un test mobile",
     "request_description": "Nouveaux détails du test à enregistrer.",
-    "request_schema_description": "Objet contenant les détails de votre test mobile Synthetic."
+    "request_schema_description": "Objet contenant les détails d'un test Synthetic mobile."
   },
   "SearchTests": {
-    "description": "Recherchez des tests Synthetic.",
-    "summary": "Rechercher des tests Synthetic"
+    "description": "Recherchez des tests Synthetic correspondant à la requête `text`. La réponse inclut l'état de santé du moniteur, les décomptes de facettes,\net les métadonnées de pagination. `total` est calculé avant le filtrage d'accès et est plafonné à 10 000.\nPour parcourir les résultats, augmentez `start` de `count` pour chaque requête, même lorsqu'une page est vide, jusqu'à ce que\n`start` atteigne `total`. Lorsque `total` est de 10 000, il est possible que davantage de tests correspondent que ce que `total` indique. Les résultats peuvent\nchanger entre les requêtes.\nEn TypeScript, les champs `total` et `facets` au niveau de la réponse, et `monitor_status` au niveau du test\n(valeurs connues : `OK`, `Alert`, `No Data`), sont disponibles via `additionalProperties`.",
+    "summary": "Rechercher des tests Synthetic avec des filtres"
   },
   "TriggerTests": {
-    "description": "Déclenchez un ensemble de tests Synthetic.",
+    "description": "Déclenchez des exécutions à la demande pour un ou plusieurs tests Synthetic enregistrés par ID public.\nSans paramètres de remplacement, chaque test s'exécute avec sa configuration enregistrée.\nPour déclencher des exécutions depuis la CI, utilisez l'endpoint Trigger tests from CI/CD pipelines.\n\nLa réponse renvoie les ID d'exécution dans `results[].result_id`. Un test peut renvoyer\nplus d'un ID d'exécution. Utilisez l'endpoint Poll for test results pour vérifier\nsi chaque exécution a réussi ou échoué.",
     "summary": "Déclencher des tests Synthetic",
     "request_description": "Les identifiants des tests à déclencher.",
     "request_schema_description": "Objet décrivant les tests Synthetic à déclencher."
   },
   "TriggerCITests": {
-    "description": "Déclenchez une série de tests Synthetic pour une intégration continue.",
-    "summary": "Déclencher des tests à partir de pipelines de CI/CD",
+    "description": "Déclenchez des tests Synthetic depuis un pipeline CI/CD. Pour les exécutions à la demande en dehors de\nla CI/CD, utilisez l'endpoint Trigger Synthetic tests.\n\nTransmettez les ID d'exécution dans `results[].result_id` à l'endpoint Poll for test results\npour vérifier si chaque exécution a réussi ou échoué.",
+    "summary": "Déclencher des tests depuis des pipelines CI/CD",
     "request_description": "Détails du test à déclencher.",
     "request_schema_description": "Objet décrivant les tests Synthetic à déclencher."
   },
   "FetchUptimes": {
-    "description": "Récupérez la durée de fonctionnement de plusieurs tests Synthetic par ID.",
-    "summary": "Récupérer la durée de fonctionnement de plusieurs tests",
-    "request_description": "Liste des ID publics des tests Synthetic et leur intervalle.",
-    "request_schema_description": "Objet contenant les ID de tests Synthetic et un intervalle."
+    "description": "Renvoyez le temps de disponibilité pour un ou plusieurs ID publics de tests Synthetic. Le début doit\nêtre compris dans les 460 derniers jours et être antérieur à la fin. La fin ne peut pas\ntomber sur une date UTC future. Chaque requête peut couvrir jusqu'à 365 jours.",
+    "summary": "Récupérer le temps de disponibilité pour plusieurs tests",
+    "request_description": "Liste des ID publics des tests Synthetic et période.",
+    "request_schema_description": "Objet contenant les ID des tests Synthetic et une période."
   },
   "GetTest": {
-    "description": "Récupérez la configuration détaillée associée à un test Synthetic.",
-    "summary": "Récupérer une configuration de test"
+    "description": "Obtenez la configuration détaillée associée à un test Synthetic.",
+    "summary": "Obtenir une configuration de test"
   },
   "PatchTest": {
-    "description": "Patchez la configuration d'un test Synthetic avec des données partielles.",
-    "summary": "Patcher un test Synthetic",
-    "request_description": "Liste des opérations conformes à [JSON Patch](https://jsonpatch.com/)",
-    "request_schema_description": "Wrapper autour d'un tableau d'opérations [JSON Patch](https://jsonpatch.com) à effectuer sur le test"
+    "description": "Mettez à jour et renvoyez un test Synthetic enregistré à l'aide de JSON Patch.\nEnvoyez un tableau `data` d'opérations. Chaque opération nécessite `op` et\n`path`. Utilisez `add`, `remove`, `replace` ou `test`.\n\nDans les chemins de patch, utilisez les noms de champ exactement tels qu'ils apparaissent dans le JSON de l'API,\nmême lorsque le SDK utilise un nom différent. Par exemple, utilisez\n`/options/tick_every` pour l'intervalle d'exécution, même si le SDK l'expose\nsous la forme `tickEvery`. Utilisez `/config/configVariables` pour les\nvariables d'un test Synthetic d'API.\n\nPour suspendre ou reprendre les exécutions planifiées sans modifier d'autres champs, utilisez l'endpoint\nPause or start a test. Pour modifier l'intervalle d'exécution et reprendre les\nexécutions planifiées en une seule requête, remplacez `/options/tick_every` et réglez\n`/status` sur `live` dans le même tableau `data`.\n\nAvant de modifier une assertion ou une étape par index de tableau, récupérez la configuration actuelle\ndu test pour identifier l'entrée que vous souhaitez modifier.",
+    "summary": "Appliquer un patch à un test Synthetic",
+    "request_description": "Un objet contenant un tableau `data` d'opérations [JSON Patch](https://jsonpatch.com/).",
+    "request_schema_description": "Structure contenant un tableau d'opérations [JSON Patch](https://jsonpatch.com) à effectuer sur le test"
   },
   "UpdateTest": {
-    "description": "Cet endpoint est obsolète. Pour créer un test, utilisez l'endpoint [Modifier un test API](https://docs.datadoghq.com/api/latest/synthetics/#modifier-un-test-api) ou [Modifier un test Browser](https://docs.datadoghq.com/api/latest/synthetics/#modifier-un-test-browser).",
+    "description": "Cet endpoint est obsolète. Pour modifier un test, utilisez [Modifier un test API](https://docs.datadoghq.com/api/latest/synthetics/#edit-an-api-test) ou [Modifier un test de navigateur](https://docs.datadoghq.com/api/latest/synthetics/#edit-a-browser-test).",
     "summary": "Modifier un test",
     "request_description": "Nouveaux détails du test à enregistrer.",
-    "request_schema_description": "Objet contenant les détails de votre test Synthetic."
+    "request_schema_description": "Objet contenant des détails sur votre test Synthetic."
   },
   "GetAPITestLatestResults": {
-    "description": "Récupérez les résumés des 150 derniers résultats d'un test API Synthetic donné.",
-    "summary": "Récupérer les résumés des derniers résultats d'un test API"
+    "description": "Obtenez les résumés des 150 derniers résultats d'un test Synthetic d'API donné.\nPour filtrer les tests dans votre organisation par statut de moniteur, état ou balises, utilisez\nl'endpoint Search Synthetic tests with filters.",
+    "summary": "Obtenir les résumés des derniers résultats d'un test d'API"
   },
   "GetAPITestResult": {
-    "description": "Récupérez le résultat complet spécifique d'un test API Synthetic donné.",
-    "summary": "Récupérer un résultat de test API"
+    "description": "Obtenez un résultat complet précis d'un test Synthetic d'API donné.",
+    "summary": "Obtenir un résultat de test d'API"
   },
   "UpdateTestPauseStatus": {
-    "description": "Interrompez ou démarrez un test Synthetic en modifiant son statut.",
-    "summary": "Interrompre ou démarrer un test",
-    "request_description": "Statut sur lequel le test Synthetic donné doit être défini.",
-    "request_schema_description": "Objet pour démarrer ou interrompre un test Synthetic existant."
+    "description": "Définissez si un test Synthetic enregistré doit s'exécuter selon un planning. Définissez `new_status`\nsur `live` pour activer les exécutions planifiées ou sur `paused` pour les arrêter. Pour démarrer une\nexécution à la demande sans modifier le planning, utilisez l'endpoint Trigger Synthetic\ntests.",
+    "summary": "Suspendre ou démarrer un test",
+    "request_description": "Statut à attribuer au test Synthetic donné.",
+    "request_schema_description": "Objet pour démarrer ou suspendre un test Synthetic existant."
   },
   "ListGlobalVariables": {
-    "description": "Récupérez la liste de toutes les variables globales Synthetic.",
-    "summary": "Récupérer toutes les variables globales"
+    "description": "Obtenez la liste de toutes les variables globales Synthetic.",
+    "summary": "Obtenir toutes les variables globales"
   },
   "CreateGlobalVariable": {
     "description": "Créez une variable globale Synthetic.",
@@ -1002,8 +986,8 @@
     "summary": "Supprimer une variable globale"
   },
   "GetGlobalVariable": {
-    "description": "Récupérez la configuration détaillée d'une variable globale.",
-    "summary": "Récupérer une variable globale"
+    "description": "Obtenez la configuration détaillée d'une variable globale.",
+    "summary": "Obtenir une variable globale"
   },
   "EditGlobalVariable": {
     "description": "Modifiez une variable globale Synthetic.",
@@ -1012,201 +996,93 @@
     "request_schema_description": "Détails de la variable globale à créer."
   },
   "ListHostTags": {
-    "description": "Renvoie un mappage entre des tags et des hosts. Pour chaque tag, la réponse inclut la liste des hostnames qui contiennent ce tag. Pour chaque organisation, le nombre de hostnames pouvant être appliqués à des tags et renvoyés est limité à 10 000.",
-    "summary": "Récupérer tous les tags de host"
+    "description": "Renvoie une correspondance entre les tags et les hôtes. Pour chaque tag, la réponse renvoie une liste de noms de hosts qui contiennent ce tag. Le nombre total de noms de hosts de l'organisation pouvant être associés à des tags et renvoyés est limité à 10 000.",
+    "summary": "Obtenir tous les tags de host"
   },
   "DeleteHostTags": {
-    "description": "Cet endpoint vous permet de supprimer tous les tags d'un seul host. Si aucune source n'est spécifiée, les tags sont uniquement supprimés de la source User.",
-    "summary": "Supprimer les tags d'un host"
+    "description": "Cet endpoint vous permet de supprimer tous les tags\npour un seul host. Si aucune source n'est spécifiée, supprime uniquement de la source « User ».",
+    "summary": "Supprimer les tags de host"
   },
   "GetHostTags": {
-    "description": "Renvoie la liste des tags qui s'appliquent à un host donné.",
-    "summary": "Récupérer des tags de host"
+    "description": "Renvoyer la liste des tags qui s'appliquent à un host donné.",
+    "summary": "Obtenir les tags de host"
   },
   "CreateHostTags": {
-    "description": "Cet endpoint vous permet d'ajouter de nouveaux tags à un host, et de spécifier, si vous le souhaitez, la source à l'origine de ces tags. Si les tags existent déjà, cela ajoute les nouveaux tags à la liste. Si aucune source n'est spécifiée, la source User est utilisée par défaut.",
+    "description": "Cet endpoint vous permet d'ajouter de nouveaux tags à un host,\nen spécifiant éventuellement la source de ces tags. Si les tags existent déjà, ajoute les nouveaux tags à la liste de tags. Si aucune source n'est spécifiée, la valeur par défaut est « user ».",
     "summary": "Ajouter des tags à un host",
-    "request_description": "Corps de requête pour la mise à jour des tags de host.",
-    "request_schema_description": "Hostname et tableau comportant ses tags"
+    "request_description": "Corps de la requête de mise à jour des tags de host.",
+    "request_schema_description": "Nom du host et tableau de ses tags"
   },
   "UpdateHostTags": {
-    "description": "Cet endpoint vous permet de mettre à jour/remplacer tous les tags d'une source d'intégration par les tags spécifiés dans la requête.",
-    "summary": "Mettre à jour les tags d'un host",
-    "request_description": "Ajouter des tags à un host",
-    "request_schema_description": "Hostname et tableau comportant ses tags"
-  },
-  "GetUsageAnalyzedLogs": {
-    "description": "Récupérez l'utilisation horaire des logs analysés (Security Monitoring).\n**Remarque :** cet endpoint est obsolète. Les données d'utilisation horaire pour tous les produits sont désormais disponibles avec l'API [Récupérer l'utilisation horaire par famille de produits] (https://docs.datadoghq.com/api/latest/usage-metering/#recuperer-l-utilisation-horaire-par-famille-de-produits). Consultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'utilisation horaire](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer l'utilisation horaire pour les logs analysés"
-  },
-  "GetUsageAuditLogs": {
-    "description": "Récupérez l'utilisation horaire pour les logs d'audit.\n**Remarque :** cet endpoint est obsolète.",
-    "summary": "Récupérer l'utilisation horaire pour les logs d'audit"
-  },
-  "GetUsageLambda": {
-    "description": "Récupérez l'utilisation horaire de Lambda.\n**Remarque :** cet endpoint est obsolète. Les données d'utilisation horaire pour tous les produits sont désormais disponibles avec l'API [Récupérer l'utilisation horaire par famille de produits] (https://docs.datadoghq.com/api/latest/usage-metering/#recuperer-l-utilisation-horaire-par-famille-de-produits). Consultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'utilisation horaire](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer l'utilisation horaire pour Lambda"
+    "description": "Cet endpoint vous permet de mettre à jour ou de remplacer tous les tags dans\nune source d'intégration par celles fournies dans la requête.",
+    "summary": "Mettre à jour les tags de host",
+    "request_description": "Ajouter des tags au host",
+    "request_schema_description": "Nom du host et tableau de ses tags"
   },
   "GetUsageBillableSummary": {
-    "description": "Récupérez l'utilisation facturable pour l'ensemble de votre compte.\n\nCet endpoint est uniquement disponible pour les [organisations parent] (https://docs.datadoghq.com/account_management/multi_organization/).",
-    "summary": "Récupérer les données d'utilisation facturable de votre compte"
-  },
-  "GetUsageCIApp": {
-    "description": "Récupérez l'utilisation horaire de CI Vislbility (tests, pipelines et spans).\n**Remarque :** cet endpoint est obsolète. Les données d'utilisation horaire pour tous les produits sont désormais disponibles avec l'API [Récupérer l'utilisation horaire par famille de produits] (https://docs.datadoghq.com/api/latest/usage-metering/#recuperer-l-utilisation-horaire-par-famille-de-produits). Consultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'utilisation horaire](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer l'utilisation horaire pour CI Visibility"
-  },
-  "GetUsageCloudSecurityPostureManagement": {
-    "description": "Récupérez l'utilisation horaire de CSM (Cloud Security Management) Pro.\n**Remarque :** cet endpoint est obsolète. Les données d'utilisation horaire pour tous les produits sont désormais disponibles avec l'API [Récupérer l'utilisation horaire par famille de produits] (https://docs.datadoghq.com/api/latest/usage-metering/#recuperer-l-utilisation-horaire-par-famille-de-produits). Consultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'utilisation horaire](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer l'utilisation horaire pour CSM Pro"
-  },
-  "GetUsageCWS": {
-    "description": "Récupérez l'utilisation horaire de Cloud Workload Security.\n**Remarque :** cet endpoint est obsolète. Les données d'utilisation horaire pour tous les produits sont désormais disponibles avec l'API [Récupérer l'utilisation horaire par famille de produits] (https://docs.datadoghq.com/api/latest/usage-metering/#recuperer-l-utilisation-horaire-par-famille-de-produits). Consultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'utilisation horaire](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer l'utilisation horaire pour Cloud Workload Security"
-  },
-  "GetUsageDBM": {
-    "description": "Récupérez l'utilisation horaire de Database Monitoring.\n**Remarque :** cet endpoint est obsolète. Les données d'utilisation horaire pour tous les produits sont désormais disponibles avec l'API [Récupérer l'utilisation horaire par famille de produits] (https://docs.datadoghq.com/api/latest/usage-metering/#recuperer-l-utilisation-horaire-par-famille-de-produits). Consultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'utilisation horaire](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer l'utilisation horaire pour la solution Database Monitoring"
-  },
-  "GetUsageFargate": {
-    "description": "Récupérez l'utilisation horaire de [Fargate](https://docs.datadoghq.com/integrations/ecs_fargate/).\n**Remarque :** cet endpoint est obsolète. Les données d'utilisation horaire pour tous les produits sont désormais disponibles avec l'API [Récupérer l'utilisation horaire par famille de produits] (https://docs.datadoghq.com/api/latest/usage-metering/#recuperer-l-utilisation-horaire-par-famille-de-produits). Consultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'utilisation horaire](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer l'utilisation horaire pour Fargate"
-  },
-  "GetUsageHosts": {
-    "description": "Récupérez l'utilisation horaire des hosts et conteneurs.\n**Remarque :** cet endpoint est obsolète. Les données d'utilisation horaire pour tous les produits sont désormais disponibles avec l'API [Récupérer l'utilisation horaire par famille de produits] (https://docs.datadoghq.com/api/latest/usage-metering/#recuperer-l-utilisation-horaire-par-famille-de-produits). Consultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'utilisation horaire](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer l'utilisation horaire pour les hosts et conteneurs"
+    "description": "Obtenir l'utilisation facturable sur votre compte.\n\nCet endpoint n'est accessible que pour les [organisations de niveau parent](https://docs.datadoghq.com/account_management/multi_organization/).",
+    "summary": "Obtenir l'utilisation facturable sur votre compte"
   },
   "GetHourlyUsageAttribution": {
-    "description": "Récupérez l'attribution de l'utilisation horaire. Les données sur plusieurs régions sont disponibles depuis le 1er mars 2023.\n\nCet endpoint d'API est paginé. Pour vérifier que vous recevez bien toutes les entrées, assurez-vous que la valeur de `next_record_id` est définie dans la réponse. Si c'est le cas, envoyez une autre requête et passez `next_record_id` en tant que paramètre.\nExemple de pseudo-code :```\nresponse := GetHourlyUsageAttribution(start_month)\ncursor := response.metadata.pagination.next_record_id\nWHILE cursor != null BEGIN\n sleep(5 seconds) # Éviter de dépasser la limite de taux\n response := GetHourlyUsageAttribution(start_month, next_record_id=cursor)\n cursor := response.metadata.pagination.next_record_id\nEND\n```\nThe following values have been **deprecated**:\n `estimated_indexed_spans_usage`, `estimated_indexed_spans_percentage`, `estimated_ingested_spans_usage`, `estimated_ingested_spans_percentage`, `llm_observability_usage`, `llm_observability_percentage`.",
-    "summary": "Récupérer l'attribution de l'utilisation horaire"
-  },
-  "GetIncidentManagement": {
-    "description": "Récupérez l'utilisation horaire d'Incident Management.\n**Remarque :** cet endpoint est obsolète. Les données d'utilisation horaire pour tous les produits sont désormais disponibles avec l'API [Récupérer l'utilisation horaire par famille de produits] (https://docs.datadoghq.com/api/latest/usage-metering/#recuperer-l-utilisation-horaire-par-famille-de-produits). Consultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'utilisation horaire](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer l'utilisation horaire pour Incident Management"
-  },
-  "GetUsageIndexedSpans": {
-    "description": "Récupérez l'utilisation horaire des spans indexées.\n**Remarque :** cet endpoint est obsolète. Les données d'utilisation horaire pour tous les produits sont désormais disponibles avec l'API [Récupérer l'utilisation horaire par famille de produits] (https://docs.datadoghq.com/api/latest/usage-metering/#recuperer-l-utilisation-horaire-par-famille-de-produits). Consultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'utilisation horaire](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer l'utilisation horaire pour les spans indexées"
-  },
-  "GetIngestedSpans": {
-    "description": "Récupérez l'utilisation horaire des spans ingérées.\n**Remarque :** cet endpoint est obsolète. Les données d'utilisation horaire pour tous les produits sont désormais disponibles avec l'API [Récupérer l'utilisation horaire par famille de produits] (https://docs.datadoghq.com/api/latest/usage-metering/#recuperer-l-utilisation-horaire-par-famille-de-produits). Consultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'utilisation horaire](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer l'utilisation horaire pour les spans ingérées"
-  },
-  "GetUsageInternetOfThings": {
-    "description": "Récupérez l'utilisation horaire de l'IoT.\n**Remarque :** cet endpoint est obsolète. Les données d'utilisation horaire pour tous les produits sont désormais disponibles avec l'API [Récupérer l'utilisation horaire par famille de produits] (https://docs.datadoghq.com/api/latest/usage-metering/#recuperer-l-utilisation-horaire-par-famille-de-produits). Consultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'utilisation horaire](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer l'utilisation horaire pour l'IoT"
-  },
-  "GetUsageLogs": {
-    "description": "Récupérez l'utilisation horaire des logs.\n**Remarque :** cet endpoint est obsolète. Les données d'utilisation horaire pour tous les produits sont désormais disponibles avec l'API [Récupérer l'utilisation horaire par famille de produits] (https://docs.datadoghq.com/api/latest/usage-metering/#recuperer-l-utilisation-horaire-par-famille-de-produits). Consultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'utilisation horaire](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Obtenir l'utilisation horaire pour des logs"
-  },
-  "GetUsageLogsByRetention": {
-    "description": "Récupérez l'utilisation horaire des logs indexés selon la période de rétention.\n**Remarque :** cet endpoint est obsolète. Les données d'utilisation horaire pour tous les produits sont désormais disponibles avec l'API [Récupérer l'utilisation horaire par famille de produits] (https://docs.datadoghq.com/api/latest/usage-metering/#recuperer-l-utilisation-horaire-par-famille-de-produits). Consultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'utilisation horaire](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer l'utilisation horaire des logs selon la rétention"
+    "description": "Obtenir l'attribution de l'utilisation horaire. Les données multi-régions sont disponibles à partir du 1er mars 2023.\n\n**Remarque** : tous les types d'utilisation `estimated_*` seront dépréciés le 1er février 2027.\n\nCet endpoint d'API est paginé. Pour vous assurer de recevoir tous les enregistrements, vérifiez si la valeur de `next_record_id` est\ndéfinie dans la réponse. Si c'est le cas, effectuez une autre requête et transmettez `next_record_id` en tant que paramètre.\nExemple de pseudo-code :\n\n```\nresponse := GetHourlyUsageAttribution(start_month)\ncursor := response.metadata.pagination.next_record_id\nWHILE cursor != null BEGIN\n  sleep(5 seconds)  # Avoid running into rate limit\n  response := GetHourlyUsageAttribution(start_month, next_record_id=cursor)\n  cursor := response.metadata.pagination.next_record_id\nEND\n```",
+    "summary": "Obtenir l'attribution de l'utilisation horaire"
   },
   "GetUsageLogsByIndex": {
-    "description": "Récupérez l'utilisation horaire pour les logs par index.",
-    "summary": "Récupérer l'utilisation horaire pour des logs par index"
+    "description": "Obtenir l'utilisation horaire des logs par index.",
+    "summary": "Obtenir l'utilisation horaire des logs par index"
   },
   "GetMonthlyUsageAttribution": {
-    "description": "Récupérez l'attribution de l'utilisation mensuelle. Les données sur plusieurs régions sont disponibles depuis le 1er mars 2023\n\nCet endpoint d'API est paginé. Pour vérifier que vous recevez bien toutes les entrées, assurez-vous que la valeur de `next_record_id` est définie dans la réponse. Si c'est le cas, envoyez une autre requête et passez `next_record_id` en tant que paramètre.\nExemple de pseudo-code :\n\n```\nresponse := GetMonthlyUsageAttribution(start_month)\ncursor := response.metadata.pagination.next_record_id\nWHILE cursor != null BEGIN\n sleep(5 seconds) # Avoid running into rate limit\n response := GetMonthlyUsageAttribution(start_month, next_record_id=cursor)\n cursor := response.metadata.pagination.next_record_id\nEND\n```response.metadata.pagination.next_record_id\nEND\n```",
-    "summary": "Récupérer l'attribution de l'utilisation mensuelle"
-  },
-  "GetUsageNetworkFlows": {
-    "description": "Récupérez l'utilisation horaire des flux réseau.\n**Remarque :** cet endpoint est obsolète. Les données d'utilisation horaire pour tous les produits sont désormais disponibles avec l'API [Récupérer l'utilisation horaire par famille de produits] (https://docs.datadoghq.com/api/latest/usage-metering/#recuperer-l-utilisation-horaire-par-famille-de-produits). Consultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'utilisation horaire](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer l'utilisation horaire pour les flux réseau"
-  },
-  "GetUsageNetworkHosts": {
-    "description": "Récupérez l'utilisation horaire des hosts réseau.\n**Remarque :** cet endpoint est obsolète. Les données d'utilisation horaire pour tous les produits sont désormais disponibles avec l'API [Récupérer l'utilisation horaire par famille de produits] (https://docs.datadoghq.com/api/latest/usage-metering/#recuperer-l-utilisation-horaire-par-famille-de-produits). Consultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'utilisation horaire](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer l'utilisation horaire pour les hosts réseau"
-  },
-  "GetUsageOnlineArchive": {
-    "description": "Récupérez l'utilisation horaire de l'archive en ligne.\n**Remarque :** cet endpoint est obsolète. Les données d'utilisation horaire pour tous les produits sont désormais disponibles avec l'API [Récupérer l'utilisation horaire par famille de produits] (https://docs.datadoghq.com/api/latest/usage-metering/#recuperer-l-utilisation-horaire-par-famille-de-produits). Consultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'utilisation horaire](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer l'utilisation horaire pour l'archive en ligne"
-  },
-  "GetUsageProfiling": {
-    "description": "Récupérez l'utilisation horaire des hosts profilés.\n**Remarque :** cet endpoint est obsolète. Les données d'utilisation horaire pour tous les produits sont désormais disponibles avec l'API [Récupérer l'utilisation horaire par famille de produits] (https://docs.datadoghq.com/api/latest/usage-metering/#recuperer-l-utilisation-horaire-par-famille-de-produits). Consultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'utilisation horaire](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer l'utilisation horaire pour les hosts profilés"
-  },
-  "GetUsageRumUnits": {
-    "description": "Récupérez l'utilisation horaire des unités [RUM](https://docs.datadoghq.com/real_user_monitoring/).\n**Remarque :** cet endpoint est obsolète. Les données d'utilisation horaire pour tous les produits sont désormais disponibles avec l'API [Récupérer l'utilisation horaire par famille de produits] (https://docs.datadoghq.com/api/latest/usage-metering/#recuperer-l-utilisation-horaire-par-famille-de-produits). Consultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'utilisation horaire](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer l'utilisation horaire pour les unités RUM"
-  },
-  "GetUsageRumSessions": {
-    "description": "Récupérez l'utilisation horaire des sessions [RUM](https://docs.datadoghq.com/real_user_monitoring/).\n**Remarque :** cet endpoint est obsolète. Les données d'utilisation horaire pour tous les produits sont désormais disponibles avec l'API [Récupérer l'utilisation horaire par famille de produits] (https://docs.datadoghq.com/api/latest/usage-metering/#recuperer-l-utilisation-horaire-par-famille-de-produits). Consultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'utilisation horaire](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer l'utilisation horaire pour les sessions RUM"
-  },
-  "GetUsageSDS": {
-    "description": "Récupérez l'utilisation horaire du scanner de données sensibles.\n**Remarque :** cet endpoint est obsolète. Les données d'utilisation horaire pour tous les produits sont désormais disponibles avec l'API [Récupérer l'utilisation horaire par famille de produits] (https://docs.datadoghq.com/api/latest/usage-metering/#recuperer-l-utilisation-horaire-par-famille-de-produits). Consultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'utilisation horaire](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer l'utilisation horaire pour le scanner de données sensibles"
-  },
-  "GetUsageSNMP": {
-    "description": "Récupérez l'utilisation horaire des périphériques SNMP.\n**Remarque :** cet endpoint est obsolète. Les données d'utilisation horaire pour tous les produits sont désormais disponibles avec l'API [Récupérer l'utilisation horaire par famille de produits] (https://docs.datadoghq.com/api/latest/usage-metering/#recuperer-l-utilisation-horaire-par-famille-de-produits). Consultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'utilisation horaire](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer l'utilisation horaire pour les périphériques SNMP"
+    "description": "Obtenir l'attribution de l'utilisation mensuelle. Les données multi-régions sont disponibles à partir du 1er mars 2023.\n\n**Remarque** : tous les types d'utilisation `estimated_*` seront dépréciés le 1er février 2027.\n\nChaque requête renvoie l'utilisation pour le mois spécifié par `start_month`. Si `end_month` est omis\nou diffère de `start_month`, il est traité comme étant égal à `start_month`.\nPour récupérer plusieurs mois, effectuez une requête distincte pour chaque mois.\n\nCet endpoint d'API est paginé. Pour vous assurer de recevoir tous les enregistrements, vérifiez si la valeur de `next_record_id` est\ndéfinie dans la réponse. Si c'est le cas, effectuez une autre requête et transmettez `next_record_id` en tant que paramètre.\nExemple de pseudo-code :\n\n```\nresponse := GetMonthlyUsageAttribution(start_month)\ncursor := response.metadata.pagination.next_record_id\nWHILE cursor != null BEGIN\n  sleep(5 seconds)  # Avoid running into rate limit\n  response := GetMonthlyUsageAttribution(start_month, next_record_id=cursor)\n  cursor := response.metadata.pagination.next_record_id\nEND\n```",
+    "summary": "Obtenir l'attribution de l'utilisation mensuelle"
   },
   "GetUsageSummary": {
-    "description": "Récupérez l'utilisation facturable globale pour l'ensemble de votre compte.\n\nCet endpoint est uniquement disponible pour les [organisations parent] (https://docs.datadoghq.com/account_management/multi_organization/).",
+    "description": "Obtenir toutes les données d'utilisation de votre compte.\n\nPour les utilisateurs du SDK uniquement : tous les champs de `UsageSummaryResponse`, `UsageSummaryDate` et\n`UsageSummaryDateOrg` sont accessibles via la carte `additionalProperties` de chaque objet.\nLes accesseurs de champs typés existants restent inchangés. Les nouvelles dimensions de facturation n'auront pas de\naccesseurs de champs typés. Utilisation\n[Obtenir les champs disponibles pour le résumé de l'utilisation](https://docs.datadoghq.com/api/latest/usage-metering/get-available-fields-for-usage-summary/)\npour énumérer chaque clé disponible à chaque niveau de réponse.\n\nNécessite l'autorisation `usage_read`. Renvoie l'utilisation pour l'organisation appelante et ses\ndescendants, y compris lorsque l'organisation appelante est une organisation enfant.\nL'appel depuis une organisation enfant ne donne pas accès à son organisation parente ni à ses organisations sœurs.",
     "summary": "Obtenir l'utilisation de votre compte"
   },
-  "GetUsageSynthetics": {
-    "description": "Récupérez l'utilisation horaire des [checks Synthetic](https://docs.datadoghq.com/synthetics/).\n**Remarque :** cet endpoint est obsolète. Les données d'utilisation horaire pour tous les produits sont désormais disponibles avec l'API [Récupérer l'utilisation horaire par famille de produits] (https://docs.datadoghq.com/api/latest/usage-metering/#recuperer-l-utilisation-horaire-par-famille-de-produits). Consultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'utilisation horaire](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer l'utilisation horaire pour les checks Synthetics"
-  },
-  "GetUsageSyntheticsAPI": {
-    "description": "Récupérez l'utilisation horaire des [checks API Synthetic](https://docs.datadoghq.com/synthetics/).\n**Remarque :** cet endpoint est obsolète. Les données d'utilisation horaire pour tous les produits sont désormais disponibles avec l'API [Récupérer l'utilisation horaire par famille de produits] (https://docs.datadoghq.com/api/latest/usage-metering/#recuperer-l-utilisation-horaire-par-famille-de-produits). Consultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'utilisation horaire](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer l'utilisation horaire pour les API checks Synthetics"
-  },
-  "GetUsageSyntheticsBrowser": {
-    "description": "Récupérez l'utilisation horaire des checks Browser Synthetic.\n**Remarque :** cet endpoint est obsolète. Les données d'utilisation horaire pour tous les produits sont désormais disponibles avec l'API [Récupérer l'utilisation horaire par famille de produits] (https://docs.datadoghq.com/api/latest/usage-metering/#recuperer-l-utilisation-horaire-par-famille-de-produits). Consultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'utilisation horaire](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer l'utilisation horaire pour les checks Browser Synthetic"
-  },
-  "GetUsageTimeseries": {
-    "description": "Récupérez l'utilisation horaire des [métriques custom](https://docs.datadoghq.com/developers/metrics/custom_metrics/).\n**Remarque :** cet endpoint est obsolète. Les données d'utilisation horaire pour tous les produits sont désormais disponibles avec l'API [Récupérer l'utilisation horaire par famille de produits] (https://docs.datadoghq.com/api/latest/usage-metering/#recuperer-l-utilisation-horaire-par-famille-de-produits). Consultez la documentation relative à la [migration depuis la v1 vers la v2 de l'API d'utilisation horaire](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) pour découvrir le guide de migration pertinent.",
-    "summary": "Récupérer l'utilisation horaire pour les métriques custom"
-  },
   "GetUsageTopAvgMetrics": {
-    "description": "Récupérez toutes les [métriques custom](https://docs.datadoghq.com/developers/metrics/custom_metrics/) selon la moyenne horaire. Le paramètre « month » vous permet d'obtenir une résolution des données du mois actuel, tandis que le paramètre « day » vous permet d'obtenir une résolution quotidienne. Vous devez impérativement définir l'un de ces deux paramètres (mais pas les deux).",
-    "summary": "Récupérer toutes les métriques custom selon la moyenne horaire"
+    "description": "Obtenir toutes les [métriques personnalisées](https://docs.datadoghq.com/developers/metrics/custom_metrics/) par moyenne horaire. Utilisez le paramètre month pour obtenir une résolution des données depuis le début du mois ou utilisez le paramètre day pour obtenir une résolution quotidienne. L'un des deux est requis, et un seul des deux est autorisé.",
+    "summary": "Obtenir toutes les métriques personnalisées par moyenne horaire"
   },
   "ListUsers": {
-    "description": "Énumérez tous les utilisateurs de votre organisation.",
-    "summary": "Énumérer tous les utilisateurs"
+    "description": "Répertorie tous les utilisateurs de votre organisation.",
+    "summary": "Répertorier tous les utilisateurs"
   },
   "CreateUser": {
-    "description": "Créez un utilisateur pour votre organisation.\n\n**Remarque** : une clé d'application appartenant à un administrateur est nécessaire pour créer un utilisateur avec le rôle admin.",
+    "description": "Créer un utilisateur pour votre organisation.\n\n**Remarque** : les utilisateurs ne peuvent être créés qu'avec le rôle d'accès administrateur\nsi les clés d'application appartiennent à des administrateurs.",
     "summary": "Créer un utilisateur",
-    "request_description": "Objet de l'utilisateur qui doit être créé.",
+    "request_description": "Objet utilisateur à créer.",
     "request_schema_description": "Créez, modifiez et désactivez des utilisateurs."
   },
   "DisableUser": {
-    "description": "Supprimez un utilisateur d'une organisation.\n\n**Remarque** : une clé d'application appartenant à un administrateur est nécessaire pour utiliser cet endpoint.",
+    "description": "Supprimer un utilisateur d'une organisation.\n\n**Remarque** : cet endpoint ne peut être utilisé qu'avec des clés d'application appartenant à des\nadministrateurs.",
     "summary": "Désactiver un utilisateur"
   },
   "GetUser": {
-    "description": "Récupérez les détails d'un utilisateur.",
-    "summary": "Récupérer les détails d'un utilisateur"
+    "description": "Obtenir les détails d'un utilisateur.",
+    "summary": "Obtenir les détails de l'utilisateur"
   },
   "UpdateUser": {
-    "description": "Mettez à jour les informations d'un utilisateur.\n\n**Remarque** : une clé d'application appartenant à un administrateur est nécessaire pour utiliser cet endpoint.",
+    "description": "Mettre à jour les informations d'un utilisateur.\n\n**Remarque** : cette opération ne peut être effectuée qu'avec des clés d'application appartenant à des administrateurs.",
     "summary": "Mettre à jour un utilisateur",
     "request_description": "Description de la mise à jour.",
     "request_schema_description": "Créez, modifiez et désactivez des utilisateurs."
   },
   "Validate": {
-    "description": "Vérifiez si la clé d'API (et non la clé d'application) est valide. Si elle n'est pas valide, un message d’erreur 403 est renvoyé.",
+    "description": "Vérifier si la clé d'API (et non la clé APP) est valide. Si elle est invalide, un code 403 est renvoyé.",
     "summary": "Valider la clé d'API"
   },
   "SubmitLog": {
-    "description": "Envoyez vos logs à votre plate-forme Datadog via HTTP. Les limites par requête HTTP sont les suivantes :\n\n- Taille maximale du contenu par charge utile (sans compression) : 5 Mo\n- Taille maximale d'un log : 1 Mo\n- Taille maximale d'un tableau en cas d'envoi de plusieurs logs dans un tableau : 1 000 entrées\n\nTous les logs dépassant 1 Mo sont acceptés et tronqués par Datadog :\n- Pour une requête avec un seul log, l'API réduit le log de façon à ce qu'il fasse 1 Mo et renvoie un code 2xx.\n- Pour une requête avec plusieurs logs, l'API traite tous les logs, réduit uniquement les logs dépassant 1 Mo et renvoie un code 2xx.\n\nNous vous conseillons de compresser vos logs avant de les envoyer.\nAjoutez l'en-tête `Content-Encoding: gzip` à la requête pour envoyer vos logs compressés.\n\nVoici les différents codes de statut renvoyés par l'API HTTP :\n- 200: OK\n- 400: Bad request (probablement une erreur dans la mise en forme de la charge utile)\n- 403: Permission issue (probablement une clé d'API non valide)\n- 413: Payload too large (taille du lot supérieure à 5 Mo une fois décompressé)\n- 5xx: Internal error (la requête sera renvoyée ultérieurement)",
+    "description": "Envoyez vos logs vers votre plateforme Datadog via HTTP. Les limites par requête HTTP sont :\n\n- Taille maximale du contenu par charge utile (non compressée) : 5 MB\n- Taille maximale pour un seul log : 1 MB\n- Taille maximale du tableau en cas d'envoi de plusieurs logs dans un tableau : 1 000 entrées\n\nL'API accepte un log supérieur à 1 MB et renvoie un code de statut 2xx, mais Datadog peut tronquer ou supprimer le log :\n- Datadog tronque le log à 1 MB.\n- Si le log est toujours trop volumineux après traitement, Datadog le supprime. Datadog ne conserve aucune partie d'un log supprimé.\n\nUne réponse 2xx signifie que Datadog a accepté la requête pour traitement. Cela ne signifie pas que Datadog a stocké tous les logs de la requête.\nPour une requête multi-logs, Datadog traite chaque log séparément et tronque ou supprime uniquement les logs trop volumineux.\n\nPour des performances optimales, Datadog recommande qu'un log individuel ne dépasse pas 25 KB.\nVoir [Transfert de logs personnalisé](https://docs.datadoghq.com/logs/log_collection/?tab=http#custom-log-forwarding).\n\nDatadog recommande d'envoyer vos logs compressés.\nAjoutez l'en-tête `Content-Encoding: gzip` à la requête lors de l'envoi de logs compressés.\n\nLes codes de statut renvoyés par l'API HTTP sont :\n- 200 : OK\n- 400 : Mauvaise requête (probablement un problème de formatage de la charge utile)\n- 403 : Problème de permission (probablement l'utilisation d'une clé d'API invalide)\n- 413 : Charge utile trop volumineuse (le lot non compressé dépasse 5 MB)\n- 5xx : Erreur interne, la requête doit être réessayée après un certain temps",
     "summary": "Envoyer des logs",
     "request_description": "Log à envoyer (format JSON).",
     "request_schema_description": "Message de log structuré."
   },
   "MuteAllMonitors": {
-    "description": "Si vous désactivez tous les monitors, ceux-ci n'enverront plus de notifications par e-mail et n'enverront plus d'événements dans le [flux d'événements](https://docs.datadoghq.com/events). Vous devrez consulter la page d'alertes pour vérifier les changements de statut.",
-    "summary": "Désactiver tous les monitors"
+    "description": "La mise en sourdine empêche tous les moniteurs d'envoyer des notifications par e-mail et de publier dans le\n[flux d'événements](https://docs.datadoghq.com/events).\nLes changements d'état ne sont visibles qu'en consultant la page d'alerte.",
+    "summary": "Mettre tous les moniteurs en sourdine"
   },
   "UnmuteAllMonitors": {
-    "description": "Annule la désactivation de tous les monitors. Renvoie une erreur si la fonction de désactivation de tous les monitors n'a pas été utilisée auparavant.",
-    "summary": "Réactiver tous les monitors"
+    "description": "Désactive la mise en sourdine de tous les moniteurs. Renvoie une erreur si la mise en sourdine de tous les moniteurs\nn'était pas activée auparavant.",
+    "summary": "Rétablir les notifications de tous les moniteurs"
   }
 }

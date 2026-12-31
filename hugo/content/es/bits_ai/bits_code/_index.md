@@ -2,20 +2,29 @@
 aliases:
 - /es/bits_ai/bits_ai_dev_agent/
 further_reading:
+- link: /account_management/billing/ai_credits/
+  tag: Documentación
+  text: AI Credits
+- link: https://learn.datadoghq.com/courses/apm-error-tracking-bits-code
+  tag: Centro de aprendizaje
+  text: Error Tracking de APM con Bits Code
 - link: https://www.datadoghq.com/blog/bits-ai-dev-agent/
   tag: Blog
   text: Identifique problemas automáticamente y genere correcciones con Bits Code
 - link: https://www.datadoghq.com/blog/bitsai-dev-agent-code-security
   tag: Blog
   text: Presentamos Bits Code para Code Security
-- link: /account_management/billing/ai_credits/
-  tag: Documentación
-  text: AI Credits
+- link: https://www.datadoghq.com/blog/agentic-tracking-plans-product-analytics/
+  tag: Blog
+  text: Entregue funciones más rápido con telemetría completa del producto mediante
+    Agentic Tracking Plans
 title: Bits Code
 ---
 ## Descripción general {#overview}
 
-Bits Code es un asistente de codificación de IA generativa que utiliza datos de observabilidad de Datadog para diagnosticar y corregir automáticamente problemas en su código. Se integra con [proveedores de código fuente](#supported-source-code-providers) para crear solicitudes de extracción o fusión listas para producción, luego itera sobre los cambios utilizando registros de CI y comentarios de los desarrolladores.
+Bits Code es un asistente de codificación de IA generativa que utiliza datos de observabilidad de Datadog para diagnosticar y corregir automáticamente problemas en su código. Se integra con [proveedores de código fuente](#supported-source-code-providers) para crear solicitudes de extracción o fusión listas para producción, luego itera sobre los cambios utilizando registros de CI y comentarios de los desarrolladores. 
+
+Puede trabajar con Bits Code en Datadog (incluso en la [aplicación móvil de Datadog][45]) o en un [canal de código de Slack][40].
 
 {{< img src="bits_ai/dev_agent/sessions_overview.png" alt="Una pestaña titulada 'Sesiones' muestra un campo de texto con sugerencias debajo" style="width:100%;" >}}
 
@@ -35,6 +44,8 @@ Después de [completar la configuración][6], haga una de las siguientes accione
 - Ingrese un mensaje de formato libre en [{{< ui >}}Sessions{{< /ui >}}][7]: ingrese un mensaje personalizado o genere uno haciendo clic en una tarjeta de mensaje sugerida
 - Invoque Bits Code en un [producto de Datadog compatible](#supported-datadog-products)
 - Configure una [automatización][28] de Bits Code
+- Invoque la acción {{< ui >}}Create code session{{< /ui >}} desde el [Action Catalog][42], por ejemplo, en un flujo de trabajo en [Workflow Automation][43] o una aplicación en [App Builder][44]
+- En Slack, pídale a [Bits Chat][16] (con `@Datadog`) que realice un cambio de código, lo cual transfiere la tarea a Bits Code y crea un [canal de código][40]
 
 También se puede crear una sesión cuando otro agente de Bits AI (como [Bits Chat][16] o [Bits Investigation][17]) transfiere una tarea de codificación a Bits Code.
 
@@ -49,15 +60,21 @@ Haga clic en una sesión para visualizar sus detalles y continuar trabajando con
 - <i class="icon-eye-slashed-wui"></i> ({{< ui >}}Unwatch session{{< /ui >}}): elimina la sesión solo de su propia lista de {{< ui >}}My Sessions{{< /ui >}}. Los demás usuarios no se verán afectados.
 - <i class="icon-archive-wui"></i> ({{< ui >}}Archive for everyone{{< /ui >}}): archiva la sesión para todos los usuarios de su organización.
 
+### Comente los cambios de código {#comment-on-code-changes}
+Para dar su opinión a Bits Code sobre código específico, seleccione una línea o un rango de líneas en el code diff de una sesión y luego haga clic en ({{< ui >}}Add comment{{< /ui >}}). Ingrese su comentario en el campo {{< ui >}}Request a change{{< /ui >}}.
+
+Al agregar un comentario, se añaden la ruta del archivo, la línea o el rango de líneas, el code snippet y su comentario al borrador en la entrada de chat de la sesión, junto con cualquier texto que ya haya escrito. Revise el borrador y luego envíelo a Bits Code como un mensaje normal. Puede agregar comentarios mientras Bits Code aún se está ejecutando, lo que le permite preparar comentarios sin esperar a que finalice la ejecución. Los comentarios no están disponibles en las vistas de solo lectura de una sesión.
+
 ## Proveedores de código de fuente compatible {#supported-source-code-providers}
 Bits Code es compatible con los siguientes proveedores de código fuente:
 - **GitHub**: GitHub.com, [GitHub Enterprise Cloud][30], [GitHub Enterprise Cloud with data residency][31] y [GitHub Enterprise Server][38].
 - **GitLab**: [GitLab.com y GitLab Self-Managed][20].
 - **Azure DevOps Cloud**: [dev.azure.com y *.visualstudio.com][39].
+- **Bitbucket**: Bitbucket.org con un [plan Premium][41].
 
 Los siguientes planes no son compatibles:
 - **Azure DevOps Server**: Las instancias locales no son compatibles con Bits Code ni con Datadog [Source Code Integration][37].
-- **Bitbucket**: Ni Bitbucket.org, ni Bitbucket Data Center, ni Bitbucket Data Server (On-Prem) son compatibles con Bits Code. Datadog [Source Code Integration][37] no es compatible con implementaciones On-Prem de Bitbucket.
+- **Bitbucket**: Las implementaciones locales de Data Center y Server no son compatibles con Bits Code ni con [Source Code Integration][37] de Datadog.
 
 ## Productos Datadog compatibles{#supported-datadog-products}
 
@@ -105,12 +122,22 @@ Bits Code invoca automáticamente las habilidades apropiadas según sus valores 
 
 Bits Code también [incorpora instrucciones personalizadas][33] definidas en su repositorio y en la configuración de Bits Code.
 
+### Canales de código en Slack {#code-channels-in-slack}
+
+Cuando le pide a [Bits Chat][16] en Slack que realice un cambio de código, Bits Code crea un [canal de código][40] dedicado para esa tarea. En el canal de código, usted y su equipo pueden dirigir al agente, ver un diff de los cambios propuestos y abrir un pull request o un merge request.
+
+### Bits Code en dispositivos móviles {#bits-code-on-mobile}
+
+Inicie y supervise sesiones de Bits Code desde la [aplicación móvil de Datadog][45]. Realice un seguimiento del progreso de una sesión, vea cuándo Bits Code necesita su intervención y tome medidas sin volver a su computadora.
+
 ### Colaboración en solicitudes de extracción o fusión{#pull-or-merge-request-collaboration}
 
 Bits Code se integra con [proveedores de código fuente](#supported-source-code-providers) para:
 - Cree solicitudes de extracción o de fusión, generando títulos y descripciones basados en la plantilla de solicitudes de extracción o de fusión de su repositorio
-- Itere en las solicitudes de extracción en respuesta a comentarios (solo GitHub); mencione a `@Datadog` en un comentario para solicitar actualizaciones a Bits
+- Itere en pull requests o merge requests en respuesta a comentarios en GitHub, GitLab y Azure DevOps: mencione `@Datadog` en un comentario para solicitar actualizaciones a Bits Code
 - Haga un seguimiento de los registros de CI y del estado de las solicitudes de extracción o de fusión para corregir fallas y bloqueos de fusión
+
+Mientras Bits Code trabaja en su solicitud, mantiene actualizado un único comentario de estado en el pull request o merge request. El comentario muestra el estado de la ejecución y las acciones y enlaces disponibles para usted, incluido un enlace a la sesión de Datadog cuando hay una sesión que respalda la solicitud. Cuando CI Auto-fix está disponible, el comentario también muestra su estado y los controles para corregir las comprobaciones de CI fallidas.
 
 Bits Code nunca fusiona automáticamente PRs o MRs. Vea todas las PRs o MRs en las que Bits Code está trabajando en {{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Bits Code{{< /ui >}} > [{{< ui >}}Sessions{{< /ui >}}][7].
 
@@ -118,7 +145,6 @@ Bits Code nunca fusiona automáticamente PRs o MRs. Vea todas las PRs o MRs en l
 
 - Bits Code es un producto de IA, lo que significa que puede cometer errores. Utilice las mejores prácticas al revisar y probar el código generado por el agente.  
 - Bits Code no admite investigaciones en múltiples repositorios.
-- Al usar GitLab, no se admite mencionar a `@Datadog` en un comentario para solicitar actualizaciones a Bits.
 
 ## Lecturas adicionales {#further-reading}
 
@@ -158,3 +184,9 @@ Bits Code nunca fusiona automáticamente PRs o MRs. Vea todas las PRs o MRs en l
 [37]: /es/source_code/source-code-management#source-code-management-providers
 [38]: https://docs.github.com/en/enterprise-server@3.17/admin/overview/about-github-enterprise-server
 [39]: https://learn.microsoft.com/en-us/azure/devops/?view=azure-devops
+[40]: /es/bits_ai/bits_code/slack_code_channels/
+[41]: https://bitbucket.org/product/premium
+[42]: /es/actions/actions_catalog/
+[43]: /es/actions/workflows/
+[44]: /es/actions/app_builder/
+[45]: /es/mobile/#bits-code

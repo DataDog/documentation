@@ -176,7 +176,7 @@ title: Google Cloud の始め方
 
 ### 手順 {#instructions}
 
-1. [Google Cloud インテグレーションページ][200] で、{{< ui >}}+ Add GCP Account{{< /ui >}} を選択します。
+1. [Google Cloud インテグレーションページ][200] で、{{< ui >}}\+ Add GCP Account{{< /ui >}} を選択します。
 2. {{< ui >}}Quick Start{{< /ui >}} をクリックします。
 3. セットアップスクリプトセクションの {{< ui >}}Copy{{< /ui >}} をクリックします。<br>
    **注**: Datadog では、より高速に実行できる可能性があるため、[gcloud CLI][201] を使用してこのスクリプトをローカルで実行することを推奨しています。Google Cloud 認証情報をローカルで利用でき、マシンに gcloud CLI がインストールされている必要があります。
@@ -216,7 +216,7 @@ title: Google Cloud の始め方
 
 ### 手順 {#instructions-1}
 
-1. [Google Cloud インテグレーションページ][500] で、{{< ui >}}+ Add GCP Account{{< /ui >}} を選択します。
+1. [Google Cloud インテグレーションページ][500] で、{{< ui >}}\+ Add GCP Account{{< /ui >}} を選択します。
 2. {{< ui >}}Terraform{{< /ui >}} を選択します。
 3. {{< ui >}}Provide GCP Resources{{< /ui >}} で、監視対象のプロジェクト ID とフォルダ ID を追加します。
 4. 監視対象のフォルダとプロジェクトを選択します。
@@ -248,7 +248,7 @@ title: Google Cloud の始め方
 
 ### 手順 {#instructions-2}
 
-1. [Google Cloud インテグレーションページ][600] で、{{< ui >}}+ Add GCP Account{{< /ui >}} を選択します。
+1. [Google Cloud インテグレーションページ][600] で、{{< ui >}}\+ Add GCP Account{{< /ui >}} を選択します。
 2. {{< ui >}}Manual{{< /ui >}} をクリックします。
 3. {{< ui >}}Datadog Principal{{< /ui >}} の値をコピーし、{{< ui >}}Open the Google Console{{< /ui >}} をクリックします。
 4. サービスアカウントを作成します。
@@ -276,9 +276,9 @@ title: Google Cloud の始め方
 
 #### 検証 {#validation}
 
-メトリクスを確認するには、左側のメニューから {{< ui >}}Metrics{{< /ui >}} > {{< ui >}}Summary{{< /ui >}} に移動し、`gcp` で検索します。
+メトリクスを表示するには、{{< ui >}}Metrics Catalog{{< /ui >}} ページに移動し、`gcp` を検索します:
 
-{{< img src="integrations/google_cloud_platform/gcp_metric_summary.png" alt="GCP で始まるメトリクスでフィルタリングされた Datadog のメトリクスサマリーページ" style="width:100%;" >}}
+{{< img src="integrations/google_cloud_platform/gcp_metric_summary.png" alt="GCP で始まるメトリクスでフィルタリングされた Datadog の Metrics Catalog ページ" style="width:100%;" >}}
 
 ### Google Cloud インテグレーション {#google-cloud-integrations}
 

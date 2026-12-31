@@ -1,6 +1,6 @@
 ---
-description: Parcourez vos feature flags et surchargez-les localement dans votre navigateur
-  avec l'extension développeur du Datadog Browser SDK.
+description: Parcourez vos indicateurs de fonctionnalité et surchargez-les localement
+  dans votre navigateur avec l'extension développeur du Datadog Browser SDK.
 further_reading:
 - link: /feature_flags/client/javascript/
   tag: Documentation
@@ -15,7 +15,7 @@ title: Extension de développement pour navigateur
 ---
 ## Présentation {#overview}
 
-L'[extension développeur du SDK Browser Datadog][1] pour Chrome inclut un onglet **Feature Flags**. L'onglet répertorie les feature flags de votre organisation et vous permet de les surcharger localement dans votre navigateur. Utilisez-le pour voir comment votre application se comporte avec différentes valeurs de feature flag, sans modifier la configuration des feature flags dans Datadog.
+L'[extension développeur du SDK Browser Datadog][1] pour Chrome inclut un onglet **Feature Flags**. L'onglet répertorie les indicateurs de fonctionnalité de votre organisation et vous permet de les surcharger localement dans votre navigateur. Utilisez-le pour voir comment votre application se comporte avec différentes valeurs de feature flag, sans modifier la configuration des feature flags dans Datadog.
 
 Les surcharges s'appliquent uniquement à votre navigateur. Ils ne sont jamais envoyés à Datadog et n'affectent pas les autres utilisateurs.
 
@@ -28,11 +28,11 @@ L'extension inclut d'autres onglets pour inspecter le comportement du SDK Browse
 Avant de commencer, vous avez besoin de :
 
 - Google Chrome.
-- Accès aux feature flags dans une organisation Datadog sur un [site Datadog][2] commercial : US1 (`datadoghq.com`), US3 (`us3.datadoghq.com`), US5 (`us5.datadoghq.com`), EU1 (`datadoghq.eu`), AP1 (`ap1.datadoghq.com`) ou AP2 (`ap2.datadoghq.com`). Les sites Datadog for Government ne sont pas pris en charge.
+- Accès aux indicateurs de fonctionnalité dans une organisation Datadog sur un [site Datadog][2] commercial : US1 (`datadoghq.com`), US3 (`us3.datadoghq.com`), US5 (`us5.datadoghq.com`), EU1 (`datadoghq.eu`), AP1 (`ap1.datadoghq.com`) ou AP2 (`ap2.datadoghq.com`). Les sites Datadog for Government ne sont pas pris en charge.
 - Une application web instrumentée avec le [SDK Datadog Feature Flags pour JavaScript][3].
 - Le wrapper `DatadogDevtools` intégré à votre pile de fournisseurs OpenFeature. Consultez [Ajouter le wrapper DatadogDevtools](#add-the-datadogdevtools-wrapper).
 
-## Installer l'extension {#install-the-extension}
+## Installez l'extension {#install-the-extension}
 
 Installez l'[extension développeur du SDK Browser Datadog][1] depuis le Chrome Web Store.
 
@@ -132,7 +132,7 @@ Annulez des surcharges individuelles ou cliquez sur **Effacer tout** lorsque vou
 
 Les surcharges sont stockées séparément pour chaque site Datadog. Une surcharge que vous définissez alors que vous êtes connecté à un site ne s'applique pas lorsque vous êtes connecté à un autre.
 
-La sélection d’un site différent dans le menu déroulant modifie les overrides qui s’appliquent. L'onglet affiche une bannière **Recharger pour appliquer `<SITE>`les overrides de** : la page continue d'utiliser les overrides avec lesquels elle a été chargée jusqu'à ce que vous la rechargiez. La sélection du site d'origine restaure les overrides de ce site. Le changement de site ne supprime aucun override.
+La sélection d'un site différent dans le menu déroulant modifie les overrides qui s'appliquent. L'onglet affiche une bannière **Recharger pour appliquer `<SITE>`les overrides de** : la page continue d'utiliser les overrides avec lesquels elle a été chargée jusqu'à ce que vous la rechargiez. La sélection du site d'origine restaure les overrides de ce site. Le changement de site ne supprime aucun override.
 
 ### Effacer tous les overrides {#clear-all-overrides}
 
@@ -144,6 +144,20 @@ La sélection d’un site différent dans le menu déroulant modifie les overrid
 | Déconnecté | Supprime les overrides de chaque site, car aucun site connecté ne permet de limiter l'action. Le message de confirmation l'indique. |
 
 Une fois les overrides effacés, l'onglet vous invite à recharger. La page continue d'appliquer les overrides effacés tant que vous ne le faites pas.
+
+## Dépannage {#troubleshooting}
+
+### Erreur d'authentification : Only one web auth flow is allowed at a time {#authentication-error-only-one-web-auth-flow-is-allowed-at-a-time}
+
+L'erreur « Only one web auth flow is allowed at a time » peut apparaître lorsque vous authentifiez l'extension. Cela signifie probablement que plusieurs fenêtres de navigateur sont ouvertes avec une invite de connexion Datadog.
+
+{{< img src="feature_flags/devtools_extension/flags-tab-auth-error.png" alt="L'écran de connexion de l'extension affichant l'erreur : Only one web auth flow is allowed at a time." style="width:80%;" >}}
+
+Pour résoudre l'erreur :
+
+1. Fermez les fenêtres de navigateur supplémentaires affichant l'invite de connexion.
+2. Retournez à l'onglet **Feature Flags** dans l'extension de navigateur.
+3. Cliquez sur **Sign in to Datadog** et terminez l'authentification.
 
 ## Pour aller plus loin {#further-reading}
 

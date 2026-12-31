@@ -1,7 +1,7 @@
 site_name: "Datadog 인프라 및 애플리케이션 모니터링"
 meta_title: Datadog 시작하기
 meta_description: "Datadog, 클라우드 규모 모니터링 서비스 선도 기업."
-disclaimer: "이 페이지는 아직 영어로 제공되지 않습니다. 현재 번역 작업을 진행 중입니다. <br> 현재 번역 프로젝트에 대해 궁금한 점이나 의견이 있으시면 <a href=\"https://docs.datadoghq.com/help/\">언제든지 문의하세요!</a>"
+disclaimer: "이 페이지는 아직 한국어로 제공되지 않습니다. 현재 번역 작업을 진행 중입니다. <br> 현재 번역 프로젝트에 대해 궁금한 점이나 의견이 있으시면 <a href=\"https://docs.datadoghq.com/help/\">언제든지 문의하세요!</a>"
 # announcement_banner:
 #   desktop_message: "<span>Join Datadog at DASH in NYC, June 9-10. | The future of AI + Observability starts here.</span>"
 #   mobile_message: "<span>DASH NYC, June 9-10 | AI + Observability</span>"

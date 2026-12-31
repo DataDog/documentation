@@ -1,14 +1,16 @@
 ---
 aliases:
 - /es/observability_pipelines/environment_variables/
+description: Encuentre las variables de entorno disponibles para los orígenes, procesadores
+  y destinos de Observability Pipelines.
 disable_toc: false
-title: Variables de Entorno
+title: Variables de entorno
 ---
 ## Descripción general {#overview}
 
-Algunos componentes de Observability Pipelines requieren la configuración de variables de entorno. Este documento enumera las variables de entorno para las diferentes fuentes, procesadores y destinos.
+Algunos componentes de Observability Pipelines requieren configurar variables de entorno. Este documento lista las variables de entorno para las diferentes fuentes, procesadores y destinos.
 
-**Nota**: Cuando configura un pipeline e instala el Worker, si ingresa identificadores secretos y luego elige usar variables de entorno, la variable de entorno es el identificador ingresado precedido por `DD_OP`. Por ejemplo, si ingresa `PASSWORD_1` para un identificador de contraseña, la variable de entorno para esa contraseña es `DD_OP_PASSWORD_1`.
+**Nota**: Cuando configura una canalización e instala el Worker, si ingresa identificadores secretos y luego elige usar variables de entorno, la variable de entorno es el identificador ingresado y al que se le antepone `DD_OP`. Por ejemplo, si ingresó `PASSWORD_1` para un identificador de contraseña, la variable de entorno para esa contraseña es `DD_OP_PASSWORD_1`.
 
 ## Variables de entorno del componente {#component-environment-variables}
 
@@ -42,6 +44,9 @@ Algunos componentes de Observability Pipelines requieren la configuración de va
 ### Logstash {#logstash}
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/logstash %}}
 
+### MySQL {#mysql}
+{{% observability_pipelines/configure_existing_pipelines/source_env_vars/mysql %}}
+
 ### OpenTelemetry {#opentelemetry}
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/opentelemetry %}}
 
@@ -65,10 +70,10 @@ Algunos componentes de Observability Pipelines requieren la configuración de va
 
 {{% tab "Procesadores" %}}
 
-### Agregar variables de entorno {#add-environment-variables}
+### Agregue variables de entorno {#add-environment-variables}
 
-- Lista permitida
-  - La lista permitida es una lista separada por comas de las variables de entorno de las que desea extraer valores y usar con este procesador.
+- Lista de permitidos
+  - La lista de permitidos es una lista separada por comas de las variables de entorno de las cuales desea extraer valores y utilizar con este procesador.
   - Almacenado en la variable de entorno `DD_OP_PROCESSOR_ADD_ENV_VARS_ALLOWLIST`.
 
 {{% /tab %}}
@@ -85,6 +90,9 @@ Algunos componentes de Observability Pipelines requieren la configuración de va
 
 ### Databricks (Zerobus) {#databricks-zerobus}
 {{% observability_pipelines/configure_existing_pipelines/destination_env_vars/databricks_zerobus %}}
+
+### Datadog APM {#datadog-apm}
+{{% observability_pipelines/configure_existing_pipelines/destination_env_vars/datadog %}}
 
 ### Datadog Logs {#datadog-logs}
 {{% observability_pipelines/configure_existing_pipelines/destination_env_vars/datadog %}}
@@ -106,7 +114,7 @@ Algunos componentes de Observability Pipelines requieren la configuración de va
 ### Google SecOps {#google-secops}
 {{% observability_pipelines/configure_existing_pipelines/destination_env_vars/chronicle %}}
 
-### Cliente HTTP {#http-client-1}
+### Cliente HTTP {#http-client-1}
 {{% observability_pipelines/configure_existing_pipelines/destination_env_vars/http_client %}}
 
 ### Kafka {#kafka-1}

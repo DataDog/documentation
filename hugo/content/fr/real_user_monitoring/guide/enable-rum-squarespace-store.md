@@ -20,23 +20,23 @@ Ce guide explique comment vous pouvez mettre en place le Real User Monitoring (l
 
 1. Connectez-vous à votre panneau d'administration Squarespace et cliquez sur {{< ui >}}Settings{{< /ui >}}.
 
-   {{< img src="real_user_monitoring/guide/enable-rum-squarespace-store/enable-rum-squarespace-1.png" alt="Activez le RUM sur votre boutique Squarespace" style="width:30%;">}}
+   {{< img src="real_user_monitoring/guide/enable-rum-squarespace-store/enable-rum-squarespace-1.png" alt="Activez RUM sur votre boutique Squarespace" style="width:30%;">}}
 
 2. Sous {{< ui >}}Settings{{< /ui >}}, cliquez sur {{< ui >}}Advanced{{< /ui >}}.
 
-   {{< img src="real_user_monitoring/guide/enable-rum-squarespace-store/enable-rum-squarespace-2.png" alt="Activez le RUM sur votre boutique Squarespace" style="width:30%;">}}
+   {{< img src="real_user_monitoring/guide/enable-rum-squarespace-store/enable-rum-squarespace-2.png" alt="Activez RUM sur votre boutique Squarespace" style="width:30%;">}}
 
 3. Dans le menu ouvert, cliquez sur {{< ui >}}Code Injection{{< /ui >}}.
 
-   {{< img src="real_user_monitoring/guide/enable-rum-squarespace-store/enable-rum-squarespace-3.png" alt="Activez le RUM sur votre boutique Squarespace" style="width:30%;">}}
+   {{< img src="real_user_monitoring/guide/enable-rum-squarespace-store/enable-rum-squarespace-3.png" alt="Activez RUM sur votre boutique Squarespace" style="width:30%;">}}
 
 4. Initialisez le SDK RUM pour navigateur en ajoutant l'extrait de code du SDK dans la section {{< ui >}}Header{{< /ui >}}. Consultez plus d'informations sur la méthode d'installation à choisir dans la [documentation RUM Browser Monitoring][1].
 
-   {{< img src="real_user_monitoring/guide/enable-rum-squarespace-store/enable-rum-squarespace-4.png" alt="Activez le RUM sur votre boutique Squarespace" >}}
+   {{< img src="real_user_monitoring/guide/enable-rum-squarespace-store/enable-rum-squarespace-4.png" alt="Activez RUM sur votre boutique Squarespace" >}}
 
 5. Cliquez sur le bouton {{< ui >}}Save{{< /ui >}} pour enregistrer vos modifications.
 
-   {{< img src="real_user_monitoring/guide/enable-rum-squarespace-store/enable-rum-squarespace-5.png" alt="Activez le RUM sur votre boutique Squarespace" style="width:50%;">}}
+   {{< img src="real_user_monitoring/guide/enable-rum-squarespace-store/enable-rum-squarespace-5.png" alt="Activez RUM sur votre boutique Squarespace" style="width:50%;">}}
 
 Pour obtenir plus d'informations sur l'injection de code, consultez la [documentation de Squarespace][2].
 
@@ -44,7 +44,7 @@ Pour obtenir plus d'informations sur l'injection de code, consultez la [document
 
 Une fois que vous avez initialisé le SDK RUM Browser, vous pouvez commencer à utiliser le Real User Monitoring avec votre boutique Squarespace.
 
-Vous pouvez par exemple :
+Vous pouvez par exemple :
 
 - Obtenez des informations précieuses sur le comportement de vos clients en
 prenant des décisions fondées sur des données pour améliorer votre magasin
@@ -56,8 +56,8 @@ prenant des décisions fondées sur des données pour améliorer votre magasin
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /fr/real_user_monitoring/application_monitoring/browser/setup/#choose-the-right-installation-method/
+[1]: /fr/real_user_monitoring/setup/install/?platform=browser
 [2]: https://support.squarespace.com/hc/en-us/articles/205815908-Using-code-injection
 [3]: /fr/session_replay/
 [4]: /fr/product_analytics/journeys/funnel_analysis/
-[5]: /fr/real_user_monitoring/generate_metrics/
+[5]: /fr/real_user_monitoring/measure_health_with_metrics/create_custom_metrics/

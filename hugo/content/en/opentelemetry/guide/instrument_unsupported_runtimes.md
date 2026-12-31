@@ -4,9 +4,9 @@ further_reading:
 - link: /opentelemetry/compatibility/
   tag: "Documentation"
   text: "Datadog and OpenTelemetry Compatibility"
-- link: /opentelemetry/setup/ddot_collector/custom_components
+- link: /opentelemetry/setup/agent/custom_components
   tag: "Documentation"
-  text: "Use Custom OpenTelemetry Components"
+  text: "Add Components to the Agent's Collector"
 - link: /opentelemetry/instrument/
   tag: "Documentation"
   text: "Instrument Your Application with OpenTelemetry"
@@ -16,12 +16,14 @@ further_reading:
 
 If your application's runtime isn't natively supported by a [Datadog SDK][1], you can use the OpenTelemetry SDK to send telemetry to Datadog. This approach gives you traces and metrics without waiting for native runtime support.
 
-This guide walks through instrumenting a [Bun][2] application as an example. Bun is compatible with most Node.js APIs, so you can use the [OpenTelemetry Node.js SDK][3] to instrument Bun applications. You can apply the same pattern to other unsupported runtimes with OpenTelemetry SDK compatibility.
+This guide uses the [OpenTelemetry Node.js SDK][3] to instrument a [Bun][2] application. You can apply the same pattern to other runtimes compatible with the OpenTelemetry SDK.
+
+On Bun 1.5.0 or later, you can use the Datadog SDK instead to trace supported dependencies. See [Bun tracing][8] in the Node.js tracing setup guide.
 
 ## Support level
 
 <div class="alert alert-info">
-This guide falls under the <strong>Custom Components</strong> <a href="/opentelemetry/compatibility/#support-levels">support level</a>. Datadog provides this documentation as a starting point, but does not directly support the runtime's functionality or the OpenTelemetry SDK's behavior within it. For runtime-specific issues, engage with the <a href="https://opentelemetry.io/community/">OpenTelemetry community</a> or the runtime maintainers.
+This guide falls under the <strong>Custom</strong> <a href="/opentelemetry/compatibility/#support-levels">support level</a>. Datadog provides this documentation as a starting point, but does not directly support the runtime's functionality or the OpenTelemetry SDK's behavior within it. For runtime-specific issues, engage with the <a href="https://opentelemetry.io/community/">OpenTelemetry community</a> or the runtime maintainers.
 </div>
 
 ## Prerequisites
@@ -184,3 +186,4 @@ After your application handles a few requests:
 [5]: https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/
 [6]: https://app.datadoghq.com/apm/traces
 [7]: https://opentelemetry.io/docs/languages/js/instrumentation/
+[8]: /tracing/trace_collection/dd_libraries/nodejs/#bun-tracing

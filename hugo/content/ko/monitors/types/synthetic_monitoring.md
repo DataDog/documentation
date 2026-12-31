@@ -4,14 +4,14 @@ aliases:
 description: Synthetic 테스트 모니터를 생성하고 관리하면 웹 및 API 테스트가 실패하거나 성능이 저하될 때 알림을 받을 수 있습니다.
 further_reading:
 - link: /monitors/manage/
-  tag: 설명서
+  tag: Documentation
   text: 모니터 관리 방법 알아보기
 - link: /synthetics/notifications/
-  tag: 설명서
+  tag: Documentation
   text: Synthetic Monitoring 알림에 대해 자세히 알아보기
 title: Synthetic 모니터
 ---
-## 개요 {#overview}
+## Overview {#overview}
 
 Synthetic 테스트를 생성하면 Datadog이 자동으로 관련 모니터를 생성합니다. Synthetic 테스트 모니터에서 경보가 발생할 때 알림을 받도록 설정할 수 있습니다.
 
@@ -85,7 +85,7 @@ Synthetic 모니터를 사용하고 확장하여 Synthetic Monitoring 테스트�
 
 ## Bits Investigation 시작하기 {#launch-a-bits-investigation}
 
-Synthetic 브라우저 또는 API 테스트 모니터가 경고 상태가 되면 [Bits Investigation][8]을 실행하여 근본 원인을 파악할 수 있습니다. Bits Investigation은 테스트 결과, 트레이스, 로그, 메트릭을 분석하여 근본 원인을 파악하고, 실패 유형(회귀 또는 구성 오류)을 표시합니다. 또한 Synthetic 모니터에서 {{< ui >}}Auto-Investigate{{< /ui >}}을 토글하여 경보 발생 시 자동으로 조사를 시작할 수도 있습니다.
+Synthetic 브라우저 또는 API 테스트 모니터가 경고 상태가 되면 [Bits Investigation][8]을 실행하여 근본 원인을 파악할 수 있습니다. Bits Investigation은 테스트 결과, 트레이스, 로그, 메트릭을 분석하여 근본 원인을 파악하고, 실패 유형(회귀 또는 구성 오류)을 표시합니다. Synthetic monitor 알림을 자동으로 분류하고 조사하려면, 해당 모니터를 감시하는 [Autonomous Ops 범위를 생성하세요](/bits_ai/bits_autonomous_operations/#create-a-scope).
 
 ## 모범 사례 {#best-practices}
 
@@ -93,7 +93,7 @@ Synthetic 브라우저 또는 API 테스트 모니터가 경고 상태가 되면
 - 복구 시 일관된 전달 경로가 필요한 PagerDuty와 같은 페이징 도구에는 복잡한 로직을 사용하지 마세요.
 - 조건부 로직을 사용하여 경보 텍스트를 재정의하거나, 우선순위를 변경하거나, 팀별로 알림을 분할하세요.
 
-## 추가 자료 {#further-reading}
+## Further Reading {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

@@ -24,30 +24,46 @@ title: Elección de un método de instrumentación para Containers
 ---
 ## Incorporación mediante agentes {#set-up-with-agentic-onboarding}
 
+Utilice la incorporación mediante agentes para configurar el monitoreo de sus contenedores de Cloud Run con asistencia de IA. La incorporación mediante agentes detecta los marcos de trabajo de su proyecto, aplica la configuración necesaria en el lugar y verifica que los datos fluyan. Tres rutas complementarias utilizan la misma cuenta de Datadog:
+
+- **Pup CLI**: Ejecute `pup setup` desde su terminal. No necesita su propio asistente de codificación o modelo de IA, por lo que la configuración no utiliza los tokens de su modelo.
+- **Agent skill**: Proporcione a su asistente de codificación, como Claude Code, Cursor o Codex, un prompt que lo dirija a una skill de Datadog. No necesita el servidor MCP.
+- **MCP Server**: Configúrelo desde su IDE a través de un asistente de codificación como Claude Code o Cursor.
+
+{{< tabs >}}
+{{% tab "CLI de Pup" %}}
+
 {{< site-region region="gov,gov2" >}}
 <div class="alert alert-danger">Esta función no es compatible con el <a href="/getting_started/site">sitio de Datadog</a> seleccionado ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
-Utilice la incorporación mediante agentes para configurar el monitoreo de sus contenedores de Cloud Run con asistencia de IA. La incorporación mediante agentes detecta los marcos de trabajo de su proyecto, aplica la configuración necesaria en el lugar y verifica que los datos fluyan. Dos rutas complementarias utilizan la misma cuenta de Datadog:
-
-- **CLI de configuración de IA**: Una herramienta de terminal independiente. Úsela cuando no desee instalar MCP Server.
-- **MCP Server**: Configúrelo desde su IDE a través de un asistente de codificación como Claude Code o Cursor.
-
-{{< tabs >}}
-{{% tab "CLI de configuración de IA" %}}
-
-Ejecute la CLI en el directorio de su proyecto (requiere Node.js 22+). Vincula su cuenta de Datadog y luego instrumenta su servicio de Cloud Run:
+Ejecute `pup setup` en el directorio de su proyecto (requiere Node.js 22+). Vincula su cuenta de Datadog y luego instrumenta su servicio de Cloud Run:
 
 ```shell
-npx @datadog/ai-setup-cli --product serverless --serverless-compute-type=gcp-cloud-run
+npx @datadog/pup setup --product serverless --serverless-compute-type=gcp-cloud-run
 ```
 
 Omita `--product` para ejecutar de forma interactiva, o agregue `--site` para dirigirse a su sitio de Datadog.
 
 {{% /tab %}}
+{{% tab "Agent skill" %}}
+
+Pegue este prompt en su asistente de codificación, como Claude Code, Cursor o Codex, desde el directorio de su proyecto:
+
+{{< code-block lang="text" >}}
+Using the skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-cloud-run/SKILL.md, set up Datadog Serverless Monitoring for my Cloud Run services.
+{{< /code-block >}}
+
+La skill detecta cómo se despliegan sus servicios (Terraform, YAML de servicio o despliegues con gcloud y desde el código fuente) y aplica la configuración de Datadog correspondiente: el módulo de Terraform, el sidecar YAML, Datadog CLI o In-Container. Edita su código y configuración, pero no despliega los cambios, y solicita confirmación antes de que Datadog CLI realice cambios en los recursos activos.
+
+{{% /tab %}}
 {{% tab "MCP Server" %}}
 
-Utilice la herramienta [`serverless_onboarding`](https://docs.datadoghq.com/es/agentic_onboarding/setup/?tab=serverlessmonitoring#mcp-server) del servidor de Datadog MCP para configurar el monitoreo para sus contenedores de Cloud Run con asistencia de IA. Después de conectarse, pruebe con un mensaje como:
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Esta función no es compatible con el <a href="/getting_started/site">sitio de Datadog</a> seleccionado ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
+Utilice la herramienta [`serverless_onboarding`](https://docs.datadoghq.com/es/agentic_onboarding/?tab=serverlessmonitoring#mcp-server) del servidor Datadog MCP para configurar el monitoreo de sus contenedores de Cloud Run con asistencia de IA. Después de conectarse, pruebe con un mensaje como:
 
 ```
 Help me monitor my GCP Cloud Run services with Datadog using Terraform.
@@ -80,4 +96,4 @@ Para instrumentar sus contenedores de Google Cloud Run con Datadog, elija una de
 
 [1]: /es/serverless/google_cloud_run/containers/in_container
 [2]: /es/serverless/google_cloud_run/containers/sidecar
-[3]: /es/agentic_onboarding/setup
+[3]: /es/agentic_onboarding/

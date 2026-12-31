@@ -5,6 +5,9 @@ further_reading:
 - link: "/monitors/types/metric/"
   tag: "Documentation"
   text: "Metric monitor"
+- link: "/monitors/types/log/"
+  tag: "Documentation"
+  text: "Log monitor"
 aliases:
 - /monitors/faq/what-are-recovery-thresholds
 ---
@@ -12,6 +15,8 @@ aliases:
 ## Definition
 
 Recovery thresholds are optional thresholds added to a monitor to indicate an additional condition to a monitor's recovery from alert or warning states.
+
+Recovery thresholds are available for threshold-based metric monitors and for monitors built on the Datadog event platform, such as [Log][2], [APM Trace Analytics][3], [Audit Trail][4], [CI][5], [Error Tracking][6], [Event][7], and [RUM][8] monitors.
 
 ## Behavior
 
@@ -54,3 +59,10 @@ When you [create/edit a monitor via the API][1], use the attributes `critical_re
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /api/v1/monitors/
+[2]: /monitors/types/log/
+[3]: /monitors/types/apm/?tab=traceanalytics
+[4]: /monitors/types/audit_trail/
+[5]: /monitors/types/ci/
+[6]: /monitors/types/error_tracking/
+[7]: /monitors/types/event/
+[8]: /monitors/types/real_user_monitoring/

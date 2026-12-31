@@ -6,6 +6,9 @@ further_reading:
 - link: /incident_response/work_management
   tag: Documentación
   text: Obtenga más información sobre la Gestión de trabajo
+- link: https://www.datadoghq.com/blog/work-management/
+  tag: Blog
+  text: Centralice el trabajo humano y de agentes con Datadog Work Management
 title: Reglas de automatización de elementos de trabajo
 ---
 ## Descripción general {#overview}
@@ -25,8 +28,8 @@ Estas capacidades ofrecen tiempos de respuesta más rápidos mientras reducen el
 Para configurar reglas de automatización:
 1. Navegue a **[Work Management > Settings][1]**.
 1. Seleccione el proyecto para el cual desea crear reglas de automatización.
-1. Seleccione **Automation**.
-1. Haga clic en **New Rule**.
+1. Seleccione **Automation Rules**.
+1. Haga clic en **Create rule**.
 
 Agregue lo siguiente a su configuración:
 
@@ -35,10 +38,13 @@ Agregue lo siguiente a su configuración:
     1. Cuando cambia el estado de un elemento de trabajo
     1. Cuando se agrega o elimina un atributo de elemento de trabajo
     1. Cuando un elemento de trabajo recibe una aprobación o un rechazo
-1. **Seleccione un flujo de trabajo** - Use [Workflow Automation][2] para automatizar acciones como:
-    1. Asignar el elemento de trabajo a un miembro de Teams
-    1. Agregar comentarios
-    1. Cerrar un elemento de trabajo resuelto
+1. **Choose an action** - Seleccione lo que hace la regla cuando se ejecuta:
+    - **Trigger workflow** - Use [Workflow Automation][2] para automatizar acciones como:
+        - Asignar el elemento de trabajo a un miembro del equipo
+        - Agregar comentarios
+        - Cerrar un elemento de trabajo resuelto
+    - **Assign agent** - Asigne el elemento de trabajo a un agente, como un [agente personalizado][3] o [Bits Code][4].
+    - **Route to Jira**, **Route to ServiceNow** o **Route to Linear** - Cree un ticket de terceros a partir de una plantilla de integración. Para obtener más detalles, consulte la sección [Third party tickets][5] de la página Notifications and Integrations.
 1. **Habilite y nombre su regla** - Establezca un nombre descriptivo para la regla y elija habilitarla o deshabilitarla.
 
 
@@ -48,3 +54,6 @@ Agregue lo siguiente a su configuración:
 
 [1]: https://app.datadoghq.com/work/settings
 [2]: /es/actions/workflows/
+[3]: /es/incident_response/work_management/ai/custom_agents/
+[4]: /es/bits_ai/bits_code/
+[5]: /es/incident_response/work_management/notifications_integrations/#third-party-tickets

@@ -13,7 +13,7 @@ title: Squarespace 스토어에서 RUM 활성화
 
 고객이 웹 페이지와 상호 작용하는 방식을 이해하는 것은 온라인 스토어의 성공에 매우 중요합니다.
 
-이 가이드는 Squarespace 기반 스토어에서 실제 사용자 모니터링(RUM)을 설정하는 방법을 안내합니다.
+이 가이드는 Squarespace 기반 스토어에서 Real User Monitoring(RUM)을 설정하는 방법을 안내합니다.
 
 ## 설정 {#setup}
 
@@ -21,7 +21,7 @@ title: Squarespace 스토어에서 RUM 활성화
 
    {{< img src="real_user_monitoring/guide/enable-rum-squarespace-store/enable-rum-squarespace-1.png" alt="Squarespace 스토어에서 RUM 활성화" style="width:30%;">}}
 
-2. 아래에서 {{< ui >}}Settings{{< /ui >}}를 클릭합니다. {{< ui >}}Advanced{{< /ui >}}
+2. {{< ui >}}Settings{{< /ui >}}에서 {{< ui >}}Advanced{{< /ui >}}를 클릭합니다.
 
    {{< img src="real_user_monitoring/guide/enable-rum-squarespace-store/enable-rum-squarespace-2.png" alt="Squarespace 스토어에서 RUM 활성화" style="width:30%;">}}
 
@@ -41,7 +41,7 @@ title: Squarespace 스토어에서 RUM 활성화
 
 ## 탐색 시작 {#start-exploring}
 
-RUM Browser SDK를 초기화한 후 Squarespace 스토어에서 실제 사용자 모니터링(RUM)을 사용할 수 있습니다.
+RUM Browser SDK를 초기화한 후 Squarespace 스토어에서 Real User Monitoring(RUM)을 사용할 수 있습니다.
 
 예를 들어 다음을 수행할 수 있습니다.
 
@@ -55,8 +55,8 @@ RUM Browser SDK를 초기화한 후 Squarespace 스토어에서 실제 사용자
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /ko/real_user_monitoring/application_monitoring/browser/setup/#choose-the-right-installation-method/
+[1]: /ko/real_user_monitoring/setup/install/?platform=browser
 [2]: https://support.squarespace.com/hc/en-us/articles/205815908-Using-code-injection
 [3]: /ko/session_replay/
 [4]: /ko/product_analytics/journeys/funnel_analysis/
-[5]: /ko/real_user_monitoring/generate_metrics/
+[5]: /ko/real_user_monitoring/measure_health_with_metrics/create_custom_metrics/

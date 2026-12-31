@@ -8,9 +8,6 @@ aliases:
 description: Datadog Agent と Autodiscovery を使用することにより、Kubernetes ワークロードから Prometheus
   と OpenMetrics を収集します。
 further_reading:
-- link: https://www.datadoghq.com/blog/kubernetes-operator-performance
-  tag: ブログ
-  text: Kubernetes オペレーターを監視して、アプリケーションがスムーズに動作するようにします。
 - link: /agent/kubernetes/log/
   tag: ドキュメント
   text: アプリケーションログの収集
@@ -25,19 +22,25 @@ further_reading:
   text: データ収集をコンテナのサブセットのみに制限
 - link: /agent/kubernetes/tag/
   tag: ドキュメント
-  text: コンテナから送信された全データにタグを割り当て
+  text: コンテナから送信された全データにタグを割り当てる
 - link: /integrations/guide/prometheus-metrics/
   tag: ドキュメント
   text: Datadog メトリクスにおける Prometheus メトリクスのマッピング
+- link: https://www.datadoghq.com/blog/migrate-to-gateway-api/
+  tag: ブログ
+  text: Ingress NGINX は EOL です：Kubernetes Gateway API に移行するための実践ガイド
+- link: https://www.datadoghq.com/blog/kubernetes-operator-performance
+  tag: ブログ
+  text: Kubernetes オペレーターをモニターしてアプリケーションがスムーズに動作するようにする
 title: Kubernetes Prometheus および OpenMetrics メトリクスの収集
 ---
 ## 概要 {#overview}
 
 Datadog Agent と [OpenMetrics][1] または [Prometheus][2] のインテグレーションを併用して、Kubernetes 内で実行されているアプリケーションから、公開されている Prometheus および OpenMetrics メトリクスを収集します。デフォルトでは、Prometheus の汎用チェックで取得されたすべてのメトリクスは、カスタムメトリクスとみなされます。
 
-バージョン 6.5.0 以降、Agent には、Prometheus エンドポイントをスクレイピングできる [OpenMetrics][3] と [Prometheus][4] チェックが含まれています。カスタムチェックの記述を含む `OpenMetricsCheck` インターフェイスの高度な使用方法については、[開発ツール][5]のセクションを参照してください。
+バージョン 6.5.0 以降、Agent には、Prometheus エンドポイントをスクレイピングできる [OpenMetrics][3] と [Prometheus][4] チェックが含まれています。カスタムチェックの記述を含む `OpenMetricsCheck` インターフェースの高度な使用方法については、[開発ツール][5] のセクションを参照してください。
 
-このページでは、このチェックの基本的な使用方法について説明します。これにより、カスタムメトリクスを Prometheus エンドポイントからスクレイピングできるようになります。Datadog メトリクスにおける Prometheus および OpenMetrics メトリクスのマッピング方法に関する詳細は、[Datadog メトリクスにおける Prometheus メトリクスのマッピング][6]ガイドを参照してください。
+このページでは、このチェックの基本的な使用方法について説明します。これにより、カスタムメトリクスを Prometheus エンドポイントからスクレイピングできるようになります。Datadog メトリクスにおける Prometheus および OpenMetrics メトリクスのマッピング方法に関する詳細は、[Datadog メトリクスにおける Prometheus メトリクスのマッピング][6] ガイドを参照してください。
 
 **注**: Datadog では、OpenMetrics チェックを使用することを推奨しています。それは、より効率的であり、Prometheus テキスト形式をフルにサポートしているためです。Prometheus チェックを使用するのは、メトリクスエンドポイントでテキスト形式がサポートされていない場合だけにしてください。
 
@@ -49,10 +52,10 @@ Datadog Agent と [OpenMetrics][1] または [Prometheus][2] のインテグレ�
 
 ### 構成 {#configuration}
 
-OpenMetrics/Prometheus のメトリクスを公開する **pod** に以下の `annotations` を適用し、Autodiscovery を使用して OpenMetrics または Prometheus のチェックを構成します。
+Autodiscovery を使用して OpenMetrics または Prometheus チェックを構成します。Pod アノテーションまたは `DatadogInstrumentation` カスタムリソースを使用します。
 
 {{< tabs >}}
-{{% tab "Kubernetes (AD v2)" %}}
+{{% tab "アノテーション（AD v2）" %}}
 
 **注:** AD Annotations v2 は、インテグレーション構成を簡素化するために、Datadog Agent バージョン 7.36 で導入されました。Datadog Agent の以前のバージョンでは、AD Annotations v1 を使用してください。
 
@@ -81,7 +84,7 @@ spec:
 ```
 
 {{% /tab %}}
-{{% tab "Kubernetes (AD v1)" %}}
+{{% tab "アノテーション（AD v1）" %}}
 
 ```yaml
 # (...)
@@ -106,20 +109,51 @@ spec:
 ```
 
 {{% /tab %}}
+{{% tab "DatadogInstrumentation CRD" %}}
+
+Pod アノテーションを追加せずに OpenMetrics チェックを構成するには、`DatadogInstrumentation` カスタムリソースを使用します。詳細については、[DatadogInstrumentation CRD を使用した Autodiscovery の構成][17]を参照してください。
+
+```yaml
+apiVersion: datadoghq.com/v1alpha1
+kind: DatadogInstrumentation
+metadata:
+  name: example-cr
+  namespace: <WORKLOAD_NAMESPACE>
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: <WORKLOAD_NAME>
+  config:
+    checks:
+      - integration: openmetrics
+        containerName: <CONTAINER_NAME>
+        instances:
+          - openmetrics_endpoint: "http://%%host%%:%%port%%/<PROMETHEUS_ENDPOINT>"
+            namespace: "<METRICS_NAMESPACE_PREFIX_FOR_DATADOG>"
+            metrics:
+              - "<METRIC_TO_FETCH>": "<NEW_METRIC_NAME>"
+```
+
+[17]: /ja/containers/guide/configure-autodiscovery-with-the-datadoginstrumentation-crd/
+
+{{% /tab %}}
 {{< /tabs >}}
 
 次の構成プレースホルダー値を使用します。
 
 | プレースホルダー                              | 説明                                                                                        |
 |------------------------------------------|----------------------------------------------------------------------------------------------------|
-| `<CONTAINER_NAME>`                 | メトリクスを公開するコンテナの名前と一致します。|
+| `<WORKLOAD_NAMESPACE>`                   | ターゲットワークロードと `DatadogInstrumentation` リソースを含む namespace。            |
+| `<WORKLOAD_NAME>`                        | `DatadogInstrumentation` リソースが対象とするワークロードの名前。                           |
+| `<CONTAINER_NAME>`                       | メトリクスを公開するコンテナの名前と一致します。                                       |
 | `<PROMETHEUS_ENDPOINT>`                  | コンテナによって処理されたメトリクスの URL パス (Prometheus 形式)。                           |
 | `<METRICS_NAMESPACE_PREFIX_FOR_DATADOG>` | Datadog で表示する際に、すべてのメトリクスの前にネームスペースを付加します。                              |
 | `<METRIC_TO_FETCH>`                      | Prometheus エンドポイントから取得される Prometheus メトリクスキー。                                |
 | `<NEW_METRIC_NAME>`                      | Datadog で `<METRIC_TO_FETCH>` メトリクスキーを `<NEW_METRIC_NAME>` に変換します。                  |
 
 
-`metrics` 構成は、カスタムメトリクスとして取得するメトリクスのリストです。取得する各メトリクスと、Datadog での希望するメトリクス名を、キーと値のペアとして含めてください(例: `{"<METRIC_TO_FETCH>":"<NEW_METRIC_NAME>"}` など)。カスタムメトリクスの料金が高くなりすぎるのを防ぐため、Datadog では、必要なメトリクスのみを含めるようにスコープを制限することを推奨しています。その代わりに、希望するメトリクスを現在の名前で取得するため、正規表現として解釈されるメトリクス名の文字列リストを提供することもできます。**すべて**のメトリクスが必要な場合は、`"*"` の代わりに `".*"` を使用してください。
+`metrics` 構成は、カスタムメトリクスとして取得するメトリクスのリストです。取得する各メトリクスと、Datadog での希望するメトリクス名を、キーと値のペアとして含めてください (例: `{"<METRIC_TO_FETCH>":"<NEW_METRIC_NAME>"}` など)。カスタムメトリクスの料金が高くなりすぎるのを防ぐため、Datadog では、必要なメトリクスのみを含めるようにスコープを制限することを推奨しています。その代わりに、希望するメトリクスを現在の名前で取得するため、正規表現として解釈されるメトリクス名の文字列リストを提供することもできます。**すべて**のメトリクスが必要な場合は、`"*"` の代わりに `".*"` を使用してください。
 
 **注:** 正規表現を使うと、大量のカスタムメトリクスが送信される可能性があります。
 
@@ -127,7 +161,7 @@ spec:
 
 **注**: チェックは、デフォルトで 2000 メトリクスに制限されています。この制限を変更するには、オプションとして `max_returned_metrics` パラメーターを指定してください。
 
-## はじめに {#getting-started}
+## はじめに{#getting-started}
 
 ### シンプルなメトリクスの収集 (OpenMetrics チェック){#simple-metric-collection-openmetrics-check}
 
@@ -198,6 +232,43 @@ spec:
    ```
 
    {{% /tab %}}
+   {{% tab "DatadogInstrumentation CRD" %}}
+
+   <div class="alert alert-info">
+
+   この構成には、Datadog Agent および Cluster Agent v7.82 以降が必要です。Datadog Operator v1.29 以降、または Datadog Helm チャート v3.236.0 以降でコントローラーを有効にします。セットアップ手順については、[DatadogInstrumentation CRD を使用した Autodiscovery の構成][17]を参照してください。
+
+   </div>
+
+  この例の `prometheus.yaml` ファイルは、Pod アノテーションと同じチェックを定義しています。アノテーションは `DatadogInstrumentation` リソースよりも優先されるため、そのアノテーションを削除してください。次のリソースを `prometheus-instrumentation.yaml` として保存します：
+
+   ```yaml
+   apiVersion: datadoghq.com/v1alpha1
+   kind: DatadogInstrumentation
+   metadata:
+     name: prometheus-example
+     namespace: <WORKLOAD_NAMESPACE>
+   spec:
+     targetRef:
+       apiVersion: apps/v1
+       kind: Deployment
+       name: prometheus-example
+     config:
+       checks:
+         - integration: openmetrics
+           containerName: prometheus-example
+           instances:
+             - openmetrics_endpoint: "http://%%host%%:%%port%%/metrics"
+               namespace: "documentation_example_kubernetes"
+               metrics:
+                 - promhttp_metric_handler_requests: "handler.requests"
+                 - promhttp_metric_handler_requests_in_flight: "handler.requests.in_flight"
+                 - "go_memory.*"
+   ```
+
+   [17]: /containers/guide/configure-autodiscovery-with-the-datadoginstrumentation-crd/
+
+   {{% /tab %}}
    {{< /tabs >}}
 
      Command to create the Prometheus Deployment:
@@ -206,9 +277,17 @@ spec:
     kubectl create -f prometheus.yaml
     ```
 
+   `DatadogInstrumentation` リソースを使用する場合は、Deployment を作成した後に適用してください：
+
+    
+
+```shell
+    kubectl apply -f prometheus-instrumentation.yaml
+    ```
+
 3. [Fleet Automation][16] ページに移動し、`openmetrics` 統合をフィルタリングして、チェックのステータスに関する詳細情報を表示します。
 
-4. [メトリクス概要][12] ページに移動して、この例の Pod から収集されたメトリクスを確認します。この構成では、メトリクス `promhttp_metric_handler_requests` および `promhttp_metric_handler_requests_in_flight` に加えて、`go_memory` で始まるすべての公開メトリクスを収集します。
+4. [Metrics Catalog][12] ページに移動し、この例の Pod から収集されたメトリクスを確認してください。この構成では、メトリクス `promhttp_metric_handler_requests` および `promhttp_metric_handler_requests_in_flight` に加えて、`go_memory` で始まるすべての公開メトリクスを収集します。
 
     {{< img src="integrations/guide/prometheus_kubernetes/openmetrics_v2_collected_metric_kubernetes.png" alt="Kubernetes における Prometheus メトリクスの収集">}}
 
@@ -307,9 +386,9 @@ Cluster Agent が有効な場合、そのマニフェスト `cluster-agent-deplo
 
 - `prometheus.io/scrape=true`: 必須。
 - `prometheus.io/path`: オプション、デフォルトは `/metrics`。
-- `prometheus.io/port`: オプション。デフォルトは `%%port%%` であり、コンテナ/サービスのポートにより置換される[テンプレート変数][13]です。
+- `prometheus.io/port`: オプション。デフォルトは `%%port%%` であり、コンテナ/サービスのポートにより置換される [テンプレート変数][13] です。
 
-このコンフィギュレーションでは、[OpenMetrics インテグレーション][1]のデフォルトコンフィギュレーションを使用して、公開されたすべてのメトリクスを収集するチェックを生成します。
+このコンフィギュレーションでは、[OpenMetrics インテグレーション][1] のデフォルトコンフィギュレーションを使用して、公開されたすべてのメトリクスを収集するチェックを生成します。
 
 #### 高度な構成 {#advanced-configuration}
 
@@ -317,7 +396,7 @@ Cluster Agent が有効な場合、そのマニフェスト `cluster-agent-deplo
 
 ##### 追加の OpenMetrics チェック構成 {#additional-openmetrics-check-configurations}
 
-追加の OpenMetrics チェック構成を定義するには、`additionalConfigs.configurations` を使用します。`additionalConfigs`に渡すことができるパラメーターについては、[サポートされている OpenMetrics パラメーターのリスト][15]を参照してください。
+追加の OpenMetrics チェック構成を定義するには、`additionalConfigs.configurations` を使用します。`additionalConfigs`に渡すことができるパラメーターについては、[サポートされている OpenMetrics パラメーターのリスト][15] を参照してください。
 
 ##### カスタム Autodiscovery ルール {#custom-autodiscovery-rules}
 
@@ -417,9 +496,9 @@ DaemonSet の場合、高度な構成は、`additionalConfigs` フィールド�
 
 ## カスタムインテグレーションを公式インテグレーションに{#from-custom-to-official-integration}
 
-デフォルトでは、Prometheus の汎用チェックで取得されたすべてのメトリクスは、カスタムメトリクスとみなされます。市販のソフトウェアを監視していて、公式の統合に値すると考える場合は、遠慮なく[投稿でお知らせ][5]ください！
+デフォルトでは、Prometheus の汎用チェックで取得されたすべてのメトリクスは、カスタムメトリクスとみなされます。市販のソフトウェアを監視していて、公式の統合に値すると考える場合は、遠慮なく [投稿でお知らせ][5] ください！
 
-公式の統合には、それぞれ専用のディレクトリがあります。汎用チェックには、デフォルト構成およびメトリクスメタデータをハードコーディングするためのデフォルトインスタンスメカニズムがあります。たとえば、[kube-proxy][14]の統合を参照してください。
+公式の統合には、それぞれ専用のディレクトリがあります。汎用チェックには、デフォルト構成およびメトリクスメタデータをハードコーディングするためのデフォルトインスタンスメカニズムがあります。たとえば、[kube-proxy][14] の統合を参照してください。
 
 ## 参考資料 {#further-reading}
 
@@ -436,7 +515,7 @@ DaemonSet の場合、高度な構成は、`additionalConfigs` フィールド�
 [9]: https://github.com/DataDog/integrations-core/blob/master/openmetrics/datadog_checks/openmetrics/data/conf.yaml.example
 [10]: https://app.datadoghq.com/account/settings/agent/latest?platform=kubernetes
 [11]: /ja/resources/yaml/prometheus.yaml
-[12]: https://app.datadoghq.com/metric/summary
+[12]: https://app.datadoghq.com/metric/catalog
 [13]: /ja/agent/faq/template_variables/
 [14]: https://github.com/DataDog/integrations-core/tree/master/kube_proxy
 [15]: https://github.com/DataDog/datadog-agent/blob/main/comp/core/autodiscovery/common/types/prometheus.go#L57-L123

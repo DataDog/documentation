@@ -1,6 +1,6 @@
 ---
-description: Apprenez à collecter les journaux envoyés vers un collecteur hébergé
-  Sumo Logic à l'aide de l'Observability Pipelines Worker.
+description: Apprenez à collecter les logs envoyés vers un collecteur hébergé Sumo
+  Logic à l'aide de l'Observability Pipelines Worker.
 disable_toc: false
 products:
 - icon: logs
@@ -12,7 +12,7 @@ title: Collecteur hébergé Sumo Logic
 
 ## Présentation {#overview}
 
-Utilisez la source de collecteur hébergé Sumo Logic d'Observability Pipelines pour recevoir les journaux envoyés vers votre collecteur hébergé Sumo Logic.
+Utilisez la source de collecteur hébergé Sumo Logic d'Observability Pipelines pour recevoir les logs envoyés vers votre collecteur hébergé Sumo Logic.
 
 ## Prérequis {#prerequisites}
 
@@ -20,7 +20,7 @@ Utilisez la source de collecteur hébergé Sumo Logic d'Observability Pipelines 
 
 ## Configuration {#setup}
 
-<div class="alert alert-danger">Pour la gestion des secrets : saisissez uniquement l'identifiant de l'adresse Sumo Logic. Ne <b>saisissez pas</b> la valeur réelle.</div>
+<div class="alert alert-danger">Pour la gestion des secrets : saisissez uniquement l'identifiant de l'adresse Sumo Logic. Ne <b>saisissez pas</b> la valeur réelle.</div>
 
 Configurez cette source lorsque vous [configurez un pipeline][1]. Vous pouvez configurer un pipeline dans l'[UI][2], en utilisant l'[API][3], ou avec [Terraform][4]. Les instructions de cette section concernent la configuration de la source dans l'UI.
 
@@ -28,11 +28,19 @@ Après avoir sélectionné la source Sumo Logic dans l'interface utilisateur du 
 
 {{% observability_pipelines/secrets_env_var_note %}}
 
-### Paramètres optionnels {#optional-settings}
+### Décodage {#decoding}
 
-Dans le menu déroulant {{< ui >}}Decoding{{< /ui >}}, sélectionnez si votre format d'entrée est brut {{< ui >}}Bytes{{< /ui >}}, {{< ui >}}JSON{{< /ui >}}, Graylog Extended Log Format ({{< ui >}}Gelf{{< /ui >}}), ou {{< ui >}}Syslog{{< /ui >}}. Si aucun décodage n'est sélectionné, le décodage par défaut est JSON.
+Vous n'avez pas besoin de configurer un format de décodage pour cette source. Le Worker décode chaque requête en fonction de son en-tête `Content-Type` et traite chaque ligne du corps de la requête comme un événement de log distinct.
 
-## Valeurs par défaut du secret {#secret-defaults}
+| `Content-Type` en-tête | Décodé comme |
+|---|---|
+| `text/plain` | Octets bruts |
+| `application/json`, `application/ld+json` ou `application/x-www-form-urlencoded` | JSON |
+| Non défini | JSON |
+
+Le Worker rejette toute requête dont la valeur `Content-Type` est différente et renvoie une réponse `400 Bad Request`. Pour envoyer des logs en texte brut, définissez l'en-tête `Content-Type: text/plain` dans vos requêtes.
+
+## Valeurs par défaut des secrets {#secret-defaults}
 
 {{% observability_pipelines/set_secrets_intro %}}
 
@@ -40,7 +48,7 @@ Dans le menu déroulant {{< ui >}}Decoding{{< /ui >}}, sélectionnez si votre fo
 {{% tab "Gestion des secrets" %}}
 
 - Identifiant de l'adresse Sumo Logic :
-	- Fait référence à l'adresse de liaison, telle que `0.0.0.0:80.`, sur laquelle votre Observability Pipelines Worker écoute pour recevoir les journaux initialement destinés à la source HTTP Sumo Logic.
+	- Fait référence à l'adresse de liaison, telle que `0.0.0.0:80.`, sur laquelle votre Observability Pipelines Worker écoute pour recevoir les logs initialement destinés à la source HTTP Sumo Logic.
 	- L'identifiant par défaut est `SOURCE_SUMO_LOGIC_ADDRESS`.
 
 {{% /tab %}}

@@ -11,6 +11,9 @@ further_reading:
 - link: "/feature_flags/concepts/targeting_rules"
   tag: "Documentation"
   text: "Targeting Rules and Filters"
+- link: "/feature_flags/concepts/permissions/#environment-permissions"
+  tag: "Documentation"
+  text: "Environment Permissions"
 ---
 
 ## Overview
@@ -39,6 +42,16 @@ Manage environments from **Feature Flags > Settings > Environments**:
 
 1. Navigate to [**Feature Flags > Settings > Environments**][1].
 2. Hover over the environment you want to delete, then click the trash icon.
+
+Deleting an environment also deletes its [environment permissions][2].
+
+## Environment permissions
+
+Use [environment permissions][2] to control who can change flags in an environment, and who can edit or delete the environment itself. If an environment has environment permissions, editing or deleting it requires Editor access to the environment.
+
+## Require subject authorization
+
+Use [Subject Authorization][3] to require a backend-issued credential before Datadog returns assignments for a subject in an environment. Configure this setting using the [Subject Authorization API setup instructions][4]. The provider registration and authorization policy are local to each Datadog site.
 
 ## Default environments
 
@@ -90,14 +103,18 @@ Set `DD_ENV` in your deployment environment (shell, container, or orchestrator),
 
 {{< code-block lang="bash" >}}
 export DD_ENV=staging-us  # Must match an environment query in Feature Flags
-export DD_SERVICE=<YOUR_SERVICE_NAME>
-export DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true
+export DD_API_KEY='<DATADOG_API_KEY>'
+# Required only for PHP
+# export DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless
 {{< /code-block >}}
 
-This applies to Python, Go, Java, Node.js, Ruby, and .NET server SDKs. See [Server-Side Feature Flags](/feature_flags/server/) for language-specific setup.
+These settings apply to all server SDKs. PHP also requires explicit source selection. If your organization uses a site other than `datadoghq.com`, set `DD_SITE`. See [Server-Side Feature Flags](/feature_flags/server/) for language-specific setup.
 
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://app.datadoghq.com/feature-flags/settings/environments
+[2]: /feature_flags/concepts/permissions/#environment-permissions
+[3]: /feature_flags/concepts/subject_authorization/
+[4]: /feature_flags/concepts/subject_authorization/#enable-authorization-through-the-api

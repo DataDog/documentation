@@ -50,9 +50,13 @@ Cuando un seguimiento está configurado para [enviar renotificaciones][8] a un O
 
 - **La Page está resuelta**: El seguimiento vuelve a notificar y crea una nueva Page, la cual se enruta a través de la política de escalamiento del Team.
 - **La Page está reconocida**: El seguimiento vuelve a notificar y la Page se vuelve a activar, reanudando la política de escalamiento en el paso que estaba en curso cuando se reconoció la Page. 
-- **Page is triggered**: Si todos los pasos de la política de escalamiento ya se han ejecutado pero nadie ha reconocido la Page, el seguimiento vuelve a notificar y la Page se vuelve a activar, reiniciando la política de escalamiento desde el principio.
+- **Se activa Page**: si ya se ejecutaron todos los pasos de la política de escalamiento, una renotification del monitor vuelve a activar Page y reinicia el último paso de la política de escalamiento. Si la política de escalamiento aún no ha ejecutado todos los pasos, la renotification no tiene efecto.
 
 ### Trigger Pages through email {#trigger-pages-through-email}
+
+{{< site-region region="gov" >}}
+<div class="alert alert-danger">No se admite activar Pages por correo electrónico en {{< region-param key=dd_datacenter code="true" >}}.</div>
+{{< /site-region >}}
 
 Genere una dirección de correo electrónico única para trigger un Page directamente a los responsables On-Call de un Team. Los correos electrónicos enviados a esta dirección siguen las políticas de enrutamiento y escalamiento configuradas del Team.
 
@@ -93,6 +97,14 @@ Las Pages enviadas manualmente a través de Datadog son siempre de urgencia `hig
 Las Pages enviadas desde Slack son siempre de urgencia `high`.
 
 Para recibir notificaciones de Page en Slack, consulte [Routing Rules][4].
+
+#### A través de Microsoft Teams {#through-microsoft-teams}
+
+1. Instale la [aplicación de Datadog para Microsoft Teams][9].
+1. En cualquier canal o chat, ingrese `@Datadog page`.
+1. Seleccione un Team al cual enviar una Page.
+
+Las Pages enviadas desde Microsoft Teams siempre son de urgencia `high`.
 
 ## Responder a una Page {#respond-to-a-page}
 
@@ -201,3 +213,4 @@ Para agregar un comentario, abra la página e ingrese su texto en la sección **
 [6]: /es/incident_response/incident_management/
 [7]: https://app.datadoghq.com/on-call/pages
 [8]: /es/monitors/notify/#renotify
+[9]: /es/integrations/microsoft-teams/

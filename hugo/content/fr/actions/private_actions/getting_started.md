@@ -1,24 +1,26 @@
 ---
-description: Déployez un exécuteur d'actions privé dans l'Agent Datadog avec l'Opérateur
-  Datadog, puis exécutez votre première action en utilisant les politiques d'exécution
+description: Déployez un exécuteur d'actions privé dans le Datadog Agent avec le Datadog
+  Operator, puis exécutez votre première action en utilisant les politiques d'exécution
   par défaut de Datadog.
 further_reading:
-- link: actions/private_actions
+- link: /actions/private_actions
   tag: Documentation
   text: Présentation des Private Actions
-- link: actions/private_actions/reference
+- link: /actions/private_actions/reference
   tag: Documentation
   text: Référence de l'exécuteur d'actions privées
 title: Débuter avec Private Actions
 ---
 ## Présentation {#overview}
 
-Suivez ce guide pour déployer un exécuteur d'actions privé dans l'Agent Datadog avec l'Opérateur Datadog, puis exécutez une action en lecture seule que Datadog autorise automatiquement pour vous.
+Datadog recommande de déployer l'exécuteur d'actions privé dans le Datadog Agent afin que vous puissiez gérer les exécuteurs sur l'ensemble d'un parc et les autoriser à l'aide d'Execution Policies.
 
-C'est le chemin recommandé pour commencer. Il utilise la configuration suivante :
+<div class="alert alert-danger">Sur les sites US1-FED et US2-FED, l'<a href="/actions/private_actions/set_up_standalone">exécuteur autonome</a> est l'exécuteur d'actions privé pris en charge, et les <a href="/actions/connections/">Connections</a> constituent le modèle d'autorisation pris en charge.</div>
 
-- **Exécutez l'exécuteur dans l'Agent Datadog**, plutôt qu'en tant que processus host autonome.
-- **Installez avec l'Opérateur Datadog** sur Kubernetes.
+Pour les sites Datadog autres que les sites US1-FED et US2-FED, suivez ce guide pour déployer un exécuteur d'actions privé dans le Datadog Agent avec le Datadog Operator, puis exécutez une action en lecture seule que Datadog autorise automatiquement pour vous :
+
+- **Exécutez l'exécuteur dans le Datadog Agent**, plutôt qu'en tant que processus host autonome.
+- **Installez avec le Datadog Operator** sur Kubernetes.
 - **Inscrivez-vous avec une clé d'API**, afin que l'exécuteur soit autorisé avec des politiques d'exécution.
 - **Appuyez-vous sur les politiques d'exécution par défaut de Datadog**, que Datadog provisionne pour vous, afin d'autoriser des actions Kubernetes en lecture seule ainsi que des Remote Action en lecture seule sur vos exécuteurs sans aucune configuration.
 
@@ -26,7 +28,7 @@ C'est le chemin recommandé pour commencer. Il utilise la configuration suivante
 
 ## Prérequis {#prerequisites}
 
-- Un cluster Kubernetes géré par le [Datadog Operator][1] v1.28.0 ou version ultérieure, exécutant l'Agent Datadog 7.81.0 ou version ultérieure.
+- Un cluster Kubernetes géré par le [Datadog Operator][1] v1.28.0 ou version ultérieure, exécutant le Datadog Agent 7.81.0 ou version ultérieure.
 - [Remote Configuration][2] activée pour votre organisation.
 - Autorisation de créer des clés d'API dans les [Paramètres de l'organisation][3].
 - Accès réseau à Datadog sur `https://{{< region-param key=dd_site >}}`.
@@ -44,7 +46,7 @@ Un exécuteur sans propriétaire s'inscrit avec une clé d'API dotée de la fonc
      --from-literal api-key=<DD_API_KEY>
    ```
 
-## Étape 2 : Déployer l'exécuteur avec l'Opérateur Datadog {#step-2-deploy-the-runner-with-the-datadog-operator}
+## Étape 2 : Déployer l'exécuteur avec le Datadog Operator {#step-2-deploy-the-runner-with-the-datadog-operator}
 
 Activez l'exécuteur sur votre ressource `DatadogAgent` via les annotations de l'Opérateur. L'exemple suivant active l'exécuteur à la fois dans le node Agent et le Cluster Agent, l'inscrit comme sans propriétaire avec votre clé d'API et autorise un petit ensemble d'actions en lecture seule.
 
@@ -106,7 +108,7 @@ Datadog provisionne des **politiques d'exécution par défaut** dans votre organ
 
 ## Étape 4 : Exécutez votre première action {#step-4-run-your-first-action}
 
-Exécutez une action Kubernetes en lecture seule sur votre nouvel exécuteur depuis l'Action Catalog. L'Action Catalog exécute une action de la même manière qu'une étape de workflow ; vous choisissez un Agent cible, fournissez des entrées et exécutez l'action.
+Exécutez une action Kubernetes en lecture seule sur votre nouvel exécuteur depuis l'Action Catalog. L'Action Catalog exécute une action de la même manière qu'une étape de workflow ; vous choisissez un Agent cible, fournissez des entrées et exécutez l'action.
 
 1. Dans le Datadog Action Catalog, ouvrez [List Pods][8] (`com.datadoghq.kubernetes.core.listPod`).
 1. Sous **Configurer la connexion**, sélectionnez l'onglet **Cible** (au lieu de **Connexion**).
@@ -131,9 +133,9 @@ Ce guide utilise les politiques d'exécution par défaut de Datadog, qui autoris
 [4]: /fr/actions/private_actions/set_up_agent_based/
 [5]: /fr/actions/private_actions/enroll_runner/
 [6]: https://app.datadoghq.com/actions/private-action-runners
-[7]: /fr/actions/private_actions/execution_policies/#default-execution-policies
+[7]: /fr/actions/execution_policies/#default-execution-policies
 [8]: https://app.datadoghq.com/actions/action-catalog#com.datadoghq.kubernetes/com.datadoghq.kubernetes.core/com.datadoghq.kubernetes.core.listPod
-[9]: /fr/actions/private_actions/execution_policies/#use-an-execution-policy-in-a-workflow
-[10]: /fr/actions/private_actions/execution_policies/
+[9]: /fr/actions/execution_policies/#use-an-execution-policy-in-a-workflow
+[10]: /fr/actions/execution_policies/
 [11]: https://app.datadoghq.com/fleet?view_by=clusters
 [12]: /fr/actions/private_actions/set_up_agent_based/#debugging-with-logs

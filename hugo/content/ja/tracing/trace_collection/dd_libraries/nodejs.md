@@ -12,26 +12,29 @@ aliases:
 code_lang: nodejs
 code_lang_weight: 30
 further_reading:
+- link: https://datadog.github.io/dd-trace-js
+  tag: ドキュメント
+  text: API ドキュメント
+- link: tracing/glossary/
+  tag: ドキュメント
+  text: サービス、リソース、トレースを調査する
+- link: tracing/
+  tag: ドキュメント
+  text: 高度な使用方法
+- link: https://learn.datadoghq.com/courses/configure-manage-apm-sdk
+  tag: ラーニングセンター
+  text: アプリケーションの APM SDK を構成および管理する
 - link: https://github.com/DataDog/dd-trace-js
   tag: ソースコード
   text: ソースコード
-- link: https://datadog.github.io/dd-trace-js
-  tag: よくあるご質問
-  text: API ドキュメント
-- link: tracing/glossary/
-  tag: よくあるご質問
-  text: サービス、リソース、トレースを調査する
-- link: tracing/
-  tag: よくあるご質問
-  text: 高度な使用方法
 title: Node.js アプリケーションのトレース
 type: multi-code-lang
 ---
-## 互換性要件{#compatibility-requirements}
+## 互換性要件 {#compatibility-requirements}
 
 最新の Node.js トレーサーは、Node.js バージョン `>=18` をサポートしています。Datadog の Node.js バージョンとフレームワークのサポート一覧 (レガシーバージョンとメンテナンスバージョンを含む) については、[互換性要件][1] ページをご覧ください。
 
-## はじめに{#getting-started}
+## はじめに {#getting-started}
 
 作業を始める前に、[Agent のインストールと構成][13] が済んでいることを確認してください。確認したら、以下の手順を実行して、Datadog SDK を Node.js アプリケーションに追加し、そのアプリケーションをインスツルメントします。
 
@@ -155,7 +158,7 @@ Datadog では、カスタムビルドのバンドラープラグインを使用
 
 #### esbuild でのバンドル {#bundling-with-esbuild}
 
-このライブラリは esbuild プラグインの形で実験的な esbuild サポートを提供し、少なくとも Node.js v16.17 または v18.7 が必要です。プラグインを使用するには、`dd-trace@3+` がインストールされていることを確認し、バンドルをビルドするときに `dd-trace/esbuild` モジュールを要求します。
+このライブラリは esbuild プラグインの形で esbuild サポートを提供し、少なくとも Node.js v16.17 または v18.7 が必要です。プラグインを使用するには、`dd-trace@3+` がインストールされていることを確認し、バンドルのビルド時に `dd-trace/esbuild` モジュールを読み込んでください。
 
 以下は esbuild で `dd-trace` を使用する例です。
 
@@ -180,7 +183,7 @@ esbuild.build({
     // required if you use Datadog security features
     '@datadog/native-appsec',
     '@datadog/native-iast-taint-tracking',
-    '@datadog/native-iast-rewriter',
+    '@datadog/wasm-js-rewriter',
   ]
 }).catch((err) => {
   console.error(err)
@@ -188,10 +191,58 @@ esbuild.build({
 })
 ```
 
+#### Webpack でのバンドル {#bundling-with-webpack}
+
+このライブラリは、Webpack プラグインの形で実験的な Webpack サポートを提供します。プラグインを使用するには、`dd-trace@5.94.0+` がインストールされていることを確認し、バンドルのビルド時に `dd-trace/webpack` モジュールを読み込んでください。
+
+次の例は、Webpack で `dd-trace` を使用する方法を示しています。
+
+```javascript
+const path = require('path')
+const webpack = require('webpack')
+const DatadogWebpackPlugin = require('dd-trace/webpack')
+
+const compiler = webpack({
+  entry: 'main.js',
+  target: 'node',
+  externalsType: 'commonjs',
+  output: {
+    filename: 'out.js',
+    path: __dirname,
+    hashFunction: 'sha256',
+  },
+  externals: [
+    // Node.js built-in not in Webpack's default list for target: 'node'
+    'diagnostics_channel',
+
+    // dead code paths introduced by knex
+    'pg',
+    'mysql2',
+    'better-sqlite3',
+    'sqlite3',
+    'mysql',
+    'oracledb',
+    'pg-query-stream',
+    'tedious',
+    '@yaacovcr/transform',
+
+    // optional native dd-trace modules
+    '@datadog/native-appsec',
+    '@datadog/native-iast-taint-tracking',
+    '@datadog/native-metrics',
+    '@datadog/pprof',
+    '@datadog/libdatadog',
+  ],
+  plugins: [
+    new DatadogWebpackPlugin(),
+  ],
+})
+```
+
 #### Next.js でのバンドル {#bundling-with-nextjs}
 
-Next.js、またはアプリケーションのバンドルに Webpack を利用する別のフレームワークを使用している場合は、
-ご使用の `next.config.js` 構成ファイル内の Webpack に、次のような宣言を追加します。
+Next.js を使用してアプリケーションをバンドルする場合は、宣言を
+Webpack 用の宣言と同様に、`next.config.js` 設定ファイル内に追加してください。
 
 ```javascript
 /** @type {import('next').NextConfig} */
@@ -213,7 +264,7 @@ const nextConfig = {
       // required if you use Datadog security features
       '@datadog/native-appsec',
       '@datadog/native-iast-taint-tracking',
-      '@datadog/native-iast-rewriter',
+      '@datadog/wasm-js-rewriter',
     ];
     config.externals.push(...externals);
     return config;
@@ -233,7 +284,7 @@ export default nextConfig;
 
 **注**: SDK 内のネイティブモジュール (コンパイル済みの C++ コード (通常は末尾に `.node` ファイル拡張子が付きます)) の使用により、`external` リストにエントリを追加する必要があります。現在、Node.js トレーサーで使用されるネイティブモジュールは、`@datadog` というプレフィックスが付いたパッケージ内に存在します。そのため、バンドルされたアプリケーションと共に `node_modules/` ディレクトリも出荷する必要があります。`node_modules/` ディレクトリには、バンドルに含まれているはずの余分なパッケージが多数含まれているため、このディレクトリ全体を出荷する必要はありません。
 
-必要なネイティブモジュール (とその依存関係) だけを含む、より小さな `node_modules/` ディレクトリを生成するには、まず必要なパッケージのバージョンを決定し、それらをインストールするための一時ディレクトリを作成し、そこから結果の `node_modules/` ディレクトリをコピーします。たとえば、次のようになります。
+必要なネイティブモジュール (とその依存関係) だけを含む、より小さな `node_modules/` ディレクトリを生成するには、まず必要なパッケージのバージョンを決定し、それらをインストールするための一時ディレクトリを作成し、そこから結果の `node_modules/` ディレクトリをコピーします。たとえば、次のようにします。
 
 ```sh
 cd path/to/project
@@ -255,7 +306,7 @@ cp -R ./node_modules path/to/bundle
 
 ## 構成 {#configuration}
 
-必要に応じて、unified service tagging の設定など、アプリケーションパフォーマンスのテレメトリデータを送信するための SDK を構成します。詳細については、[ライブラリの構成][4] を参照してください。
+必要に応じて、Unified Service Tagging の設定など、アプリケーションパフォーマンスのテレメトリデータを送信するための SDK を構成します。詳細については、[ライブラリの構成][4] を参照してください。
 
 初期化のオプションについては、[トレーサー設定][3] をお読みください。
 

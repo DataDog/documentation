@@ -2,103 +2,112 @@
 aliases:
 - /ja/actions/connections/aws_integration/
 - /ja/actions/connections/integration_connections/
-description: 既存の Datadog インテグレーションの資格情報を使用して、ワークフローやアプリでのアクションを認証します。
+description: 既存の Datadog インテグレーションの認証情報を使用して、ワークフローやアプリでのアクションを認証します。
 disable_toc: false
 further_reading:
 - link: /actions/connections/
   tag: ドキュメント
-  text: 接続の資格情報の詳細はこちら
-title: インテグレーションコネクション
+  text: 接続の認証情報の詳細
+- link: /actions/execution_policies/
+  tag: ドキュメント
+  text: Execution Policies によるアクションへのアクセス制御
+title: インテグレーション接続
 ---
 ## 概要 {#overview}
 
-インテグレーションコネクションを使用すると、Datadog インテグレーションにすでに構成されている資格情報を Datadog Workflows および Actions で使用できます。これにより、アクションごとに個別のコネクションを構成する必要がなくなり、外部サービスへのアクセスが簡素化されます。
+インテグレーション接続を使用すると、Datadog Workflow Automation、Actions、[Bits Guardrails][11] (サポートされている修復アクションの場合) は、別の接続を作成せずに、Datadog インテグレーションで既に構成されている認証情報を使用できます。インテグレーションに応じて、Datadog は、[Execution Policies][1] (AWS と Azure の場合) またはインテグレーションインスタンスの {{< ui >}}Executor{{< /ui >}} 権限 (ServiceNow の場合) によってアクション実行権限を制御します。
 
 ## サポートされているユースケース {#supported-use-cases}
 
-インテグレーションコネクションは以下でサポートされています。
+インテグレーション接続は以下でサポートされています。
 
-- **ServiceNow**: 既存の ServiceNow インテグレーションインスタンスの資格情報を使用して、ServiceNow アクションを実行します。
-- **AWS**: 既存の AWS インテグレーションアカウントの資格情報を使用して、サポートされている読み取り専用の AWS アクションを実行します。サポートされている AWS アクションと権限の詳細については、[AWS インテグレーションコネクション](#aws-integration-connections)を参照してください。
+- **ServiceNow**: 既存の ServiceNow インテグレーションインスタンスの認証情報を使用して、ServiceNow アクションを実行します。権限は、インテグレーションインスタンスの {{< ui >}}Executor{{< /ui >}} 権限によって制御されます。[構成](#configuration) セクションを参照します。
+- **AWS**: 既存の AWS インテグレーションアカウントの認証情報を使用して、[Execution Policies][1] によって承認された AWS アクション (読み取りと書き込み) を実行します。[AWS と Azure のインテグレーション接続](#aws-and-azure-integration-connections) セクションを参照します。
+- **Azure**: 既存の Azure インテグレーションの App Registration の認証情報を使用して、[Execution Policies][1] によって承認された Azure アクション (読み取りと書き込み) を実行します。[AWS と Azure のインテグレーション接続](#aws-and-azure-integration-connections) セクションを参照します。
 
-その他のインテグレーションや操作については、[コネクションを作成][2] してください。
+その他のインテグレーションや操作については、[接続を作成][2] します。
 
 ## 構成 {#configuration}
 
-開始する前に、インテグレーションがアクティブであること、および使用するインテグレーションアカウントまたはインスタンスの編集権限があることを確認してください。
+セットアップ方法は、インテグレーションによるアクションの承認方法によって異なります。
 
-次の例では、ServiceNow インテグレーションコネクションを構成します。サポートされている AWS アクションについても、[AWS の追加要件](#aws-integration-connections)に従い、同様の一般的なプロセスを実行できます。
+- **ServiceNow**: 以下の説明に従って、インテグレーションインスタンスに {{< ui >}}Executor{{< /ui >}} 権限を付与します。
+- **AWS** と **Azure**: 対象の AWS アカウントまたは Azure App Registration 用に {{< ui >}}Allow{{< /ui >}} [Execution Policy][1] を作成します。[AWS と Azure のインテグレーション接続](#aws-and-azure-integration-connections) セクションを参照します。
 
-### 1. インテグレーション権限を構成する {#1-configure-integration-permissions}
+開始する前に、インテグレーションが有効であり、そのアクセス権を管理する権限があることを確認します。
 
-ServiceNow インテグレーションインスタンスの {{< ui >}}Executor{{< /ui >}} 権限を構成するには、以下の手順を実行します。
+### 1. ServiceNow インテグレーションの権限設定 {#1-configure-servicenow-integration-permissions}
 
-1. Datadog で、[**Integrations**][4] に移動します。
+ServiceNow インテグレーションインスタンスの {{< ui >}}Executor{{< /ui >}} 権限を設定するには:
+
+1. Datadog で、[[**Integrations**]][3] に移動します。
 1. {{< ui >}}ServiceNow{{< /ui >}} インテグレーションをクリックします。
 1. アクションの実行に使用する ServiceNow インスタンスを選択します。
-1. {{< ui >}}Set Permissions{{< /ui >}} をクリックします。
-    - {{< ui >}}Set Permissions{{< /ui >}} ボタンではなく {{< ui >}}Request Edit Access{{< /ui >}} ボタンが表示されている場合は、Datadog 組織の管理者に連絡し、インスタンスのエディターとして追加してもらいます。
-1. ユーザー、チーム、または組織を選択し、{{< ui >}}Add{{< /ui >}} をクリックします。
-1. {{< ui >}}People with access{{< /ui >}} で、{{< ui >}}Executor{{< /ui >}} 権限を選択します。
-1. {{< ui >}}Save{{< /ui >}} をクリックします。
+1. [{{< ui >}}Set Permissions{{< /ui >}}] をクリックします。
+    - [{{< ui >}}Set Permissions{{< /ui >}}] ボタンの代わりに [{{< ui >}}Request Edit Access{{< /ui >}}] ボタンが表示される場合は、Datadog 組織の管理者に、インスタンスの Editor として追加するよう依頼してください。
+1. ユーザー、チーム、または組織を選択し、[{{< ui >}}Add{{< /ui >}}] をクリックします。
+1. [{{< ui >}}People with access{{< /ui >}}] で [{{< ui >}}Executor{{< /ui >}}] 権限を選択します。
+1. [{{< ui >}}Save{{< /ui >}}] をクリックします。
 
-### 2. アクションにインテグレーションを追加する {#2-add-the-integration-to-an-action}
+### 2. ServiceNow インテグレーションのアクションへの追加 {#2-add-the-servicenow-integration-to-an-action}
 
-1. [Workflow Automation][5] で、編集するワークフローをクリックします。
+1. [Workflow Automation][4] で、編集するワークフローをクリックします。
 1. ServiceNow アクションを追加します。
-1. 構成ペインで {{< ui >}}Connection{{< /ui >}} ドロップダウンをクリックし、{{< ui >}}Existing ServiceNow Integrations{{< /ui >}} までスクロールします。
-1. 前のステップで構成した ServiceNow インスタンスを選択します。
-1. {{< ui >}}Save{{< /ui >}} をクリックします。
+1. 設定ペインで [{{< ui >}}Connection{{< /ui >}}] ドロップダウンをクリックし、[{{< ui >}}Existing ServiceNow Integrations{{< /ui >}}] までスクロールします。
+1. 前のステップで設定した ServiceNow インスタンスを選択します。
+1. [{{< ui >}}Save{{< /ui >}}] をクリックします。
 
-## AWS インテグレーションコネクション {#aws-integration-connections}
+<a id="aws-integration-connections"></a>
+<a id="azure-integration-connections"></a>
 
-Datadog Workflows and Actions は、既存の Datadog AWS インテグレーション資格情報を使用して、AWS 環境で読み取り専用の操作を実行できます。Datadog は、Amazon EC2、RDS、S3 モニタリングなどのインテグレーションと同じ AWS 認証情報を使用して、サポートされている読み取り専用アクションを安全に実行します。
+## AWS と Azure のインテグレーション接続 {#aws-and-azure-integration-connections}
 
-環境内で AWS アクションを実行するには、次の 2 つの方法があります。
+AWS と Azure のインテグレーション接続では、既存の Datadog AWS または Azure インテグレーションの認証情報を使用して、ワークフローと Action Catalog で読み取りおよび書き込みアクションを実行します:
 
-- [`ViewOnlyAccess` 権限][1] ポリシーで許可されている読み取り専用アクションを実行するには、Datadog AWS インテグレーションを使用します。
-- [`ViewOnlyAccess` 権限][1] に含まれていない操作については、特定の権限を持つ専用の AWS IAM ロールにリンクされたカスタム AWS コネクションを使用します。
+- **AWS**: Datadog AWS インテグレーションのデフォルト IAM ロールを引き受けます。
+- **Azure**: Datadog Azure インテグレーションで構成された App Registration を使用して認証します。
 
-### サポートされている AWS アクション {#supported-aws-actions}
+Datadog は、インテグレーションレベルの権限ではなく、[Execution Policies][1] を通じて AWS と Azure のインテグレーション接続のアクションを承認します。インテグレーションレベルの表示・編集権限 (AWS アカウントや Azure の構成に対する {{< ui >}}Viewer{{< /ui >}} および {{< ui >}}Editor{{< /ui >}} アクセス、AWS と Azure の構成に関する RBAC 権限など) は、アクションを実行できるユーザーではなく、インテグレーションの設定を表示・変更できるユーザーのみを制御します。
 
-例:
+<a id="aws-requirements"></a>
 
-- AWS リソース (`ListECSClusters`、`DescribeInstances`、`GetBucketPolicy` など) の一覧表示または記述
-- AWS サービス (`GetFunctionConfiguration` や `ListSecrets` など) からの構成またはメタデータの読み取り
-- リソースタグ、メトリクス、またはログの検査
+### 要件 {#requirements}
 
-その他の AWS アクションについては、代わりに [専用コネクション][2] を使用してください。
+AWS または Azure のインテグレーション接続でアクションを実行するには、Datadog とクラウドプロバイダーの両方がその操作を承認する必要があります。Execution Policies は不足しているクラウド権限を付与せず、クラウド権限によって Datadog の承認が回避されることもありません。Execution Policy の要件と、クラウドプロバイダーの認証および権限の要件を満たします:
 
-### AWS 要件 {#aws-requirements}
+- **Execution Policy による承認**: {{< ui >}}Allow{{< /ui >}} [Execution Policy][1] は、実行するユーザーまたはワークフローの ID ({{< ui >}}Resolver{{< /ui >}} または {{< ui >}}Editor{{< /ui >}} アクセス) に、対象の AWS アカウントとリージョン、または Azure App Registration とサブスクリプションに対してアクションを実行する権限を付与します。ただし、一致する {{< ui >}}Deny{{< /ui >}} ポリシーがない場合に限ります。
+- **AWS の認証と権限**:
+    - 対象の AWS アカウントで Datadog AWS インテグレーションが有効で、[Role Delegation][5] を使用して構成されています。IAM アクセスキーで構成された AWS インテグレーションはサポートされていません。AWS インテグレーションをまだ設定していない場合は、[AWS インテグレーションのドキュメント][6] を参照します。
+    - AWS インテグレーションのデフォルト IAM ロールには、アクションに必要な AWS IAM 権限 (たとえば `ecs:ListClusters` や `ec2:RebootInstances`) があります。アクションの実行時、AWS はそれらの IAM 権限を個別に適用します。
+- **Azure の認証と権限**:
+    - Datadog Azure インテグレーションが **Public Azure** の App Registration で有効になっています。Azure Government とその他のソブリン Azure クラウドはサポートされていません。Azure インテグレーションをまだ設定していない場合は、[Azure インテグレーションのドキュメント][9] を参照します。
+    - App Registration に、アクションに必要な Azure RBAC ロールと Microsoft Entra ID 権限が付与されています。アクションの実行時、Azure はそれらのロールと権限を個別に適用します。
 
-AWS インテグレーションコネクションでアクションを正常に実行するには、以下の手順に従います。
+### ワークフローでの AWS または Azure のインテグレーション接続の使用 {#use-an-aws-or-azure-integration-connection-in-a-workflow}
 
-- ロールの委任用に構成された AWS インテグレーション IAM ロールには、`ecs:ListClusters` など、目的の操作に必要な権限が必要です。
-- 選択されるアクションは読み取り専用でなければなりません。`Put*`、`Delete*`、`Update*` などの書き込みまたは変更アクションはサポートされておらず、実行時に失敗します。
-- アクションを実行するユーザー、チーム、または組織は、Datadog の AWS インテグレーションアカウントに対する明示的な {{< ui >}}Executor{{< /ui >}} 権限を持っている必要があります。
+ワークフローに AWS または Azure のインテグレーション接続を追加する前に、[**Actions > Execution Policies** for AWS][7] または [**Actions > Execution Policies** for Azure][10] から {{< ui >}}Allow{{< /ui >}} Execution Policy を作成します。[[**Integrations**]][3] を開き、[{{< ui >}}Amazon Web Services{{< /ui >}}] または [{{< ui >}}Azure{{< /ui >}}] を選択して、AWS アカウントまたは Azure App Registration を選択し、[{{< ui >}}Execution Policies{{< /ui >}}] をクリックすることもできます。Execution Policies ページの [Create an Execution Policy][8] セクションを参照します。
 
-<div class="alert alert-info">
-Datadog AWS インテグレーションを使用したアクションの実行は、<a href="/integrations/guide/aws-manual-setup/?tab=roledelegation" target="_blank">ロールの委任</a>を通じて Datadog AWS インテグレーションをセットアップしたユーザーのみが利用できます。さらに、<a href="https://docs.aws.amazon.com/aws-managed-policy/latest/reference/ViewOnlyAccess.html" target="_blank">ViewOnlyAccess 権限</a>に基づく操作は許可されていますが、Datadog AWS インテグレーションに関連付けられた IAM ロールに必要な権限がない場合があります。問題が発生した場合は、ロールに正しい権限があることを確認してください。
-</div>
+ワークフローの所有者のみが、そのワークフローの Execution Policies を有効にできます。
 
-AWS インテグレーションコネクションを構成する前に、以下を確認してください。
+1. [Workflow Automation][4] で、編集するワークフローをクリックします。
+1. ワークフローで Execution Policies が無効になっている場合は、歯車 ({{< ui >}}Settings{{< /ui >}}) アイコンをクリックし、[{{< ui >}}Edit permissions{{< /ui >}}] をクリックして [{{< ui >}}Enable actions to run using Execution Policies{{< /ui >}}] をオンにし、[{{< ui >}}Save{{< /ui >}}] をクリックします。
+1. AWS または Azure のアクション (例: {{< ui >}}List ECS Clusters{{< /ui >}} または {{< ui >}}List VMs for subscription{{< /ui >}}) を追加します。
+1. 構成ペインで、[{{< ui >}}Connection{{< /ui >}}] ドロップダウンをクリックし、[{{< ui >}}Existing AWS Integrations{{< /ui >}}] または [{{< ui >}}Existing Azure Integrations{{< /ui >}}] までスクロールします。
+1. 対象とする AWS アカウントまたは Azure アプリ登録を選択します。
+1. [{{< ui >}}Save{{< /ui >}}] をクリックします。
 
-- AWS インテグレーションがターゲット AWS アカウントに対して有効であり、Datadog が AWS インテグレーションの問題を検出していないこと。AWS インテグレーションをまだ設定していない場合は、[AWS インテグレーションの設定ガイド][6] に従ってください。
-- インテグレーションに関連付けられた IAM ロールに、`ecs:ListClusters` などの必要な操作に対する権限があること。
-- 使用する AWS アカウントの権限を編集するアクセス権があること。
+## 参考資料 {#further-reading}
 
-AWS インテグレーションアカウントの {{< ui >}}Executor{{< /ui >}} 権限を構成するには、[構成手順](#1-configure-integration-permissions)に従い、ServiceNow ではなく {{< ui >}}Amazon Web Services{{< /ui >}} インテグレーションと関連する AWS アカウントを選択します。
+{{< partial name="whats-next/whats-next.html" >}}
 
-アクションに AWS インテグレーションを追加するには、以下の手順を実行します。
-
-1. [Workflow Automation][5] で、編集するワークフローをクリックします。
-1. {{< ui >}}List ECS Clusters{{< /ui >}} などの AWS アクションを追加します。
-1. 構成ペインで {{< ui >}}Connection{{< /ui >}} ドロップダウンをクリックし、{{< ui >}}Existing AWS Integrations{{< /ui >}} までスクロールします。
-1. 構成した AWS アカウントを選択します。
-1. {{< ui >}}Save{{< /ui >}} をクリックします。
-
-[1]: https://docs.aws.amazon.com/aws-managed-policy/latest/reference/ViewOnlyAccess.html
+[1]: /ja/actions/execution_policies/
 [2]: /ja/actions/connections/#create-a-connection
-[4]: https://app.datadoghq.com/integrations
-[5]: https://app.datadoghq.com/workflow
-[6]: /ja/integrations/amazon-web-services/#setup
+[3]: https://app.datadoghq.com/integrations
+[4]: https://app.datadoghq.com/workflow
+[5]: /ja/integrations/guide/aws-manual-setup/?tab=roledelegation
+[6]: /ja/integrations/amazon_web_services/
+[7]: https://app.datadoghq.com/actions/execution-policies?integration=aws
+[8]: /ja/actions/execution_policies/#create-an-execution-policy
+[9]: /ja/integrations/azure/
+[10]: https://app.datadoghq.com/actions/execution-policies?integration=azure
+[11]: /ja/bits_ai/bits_remediation/guardrails/

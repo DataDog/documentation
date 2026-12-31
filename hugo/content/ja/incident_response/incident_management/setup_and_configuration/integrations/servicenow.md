@@ -14,7 +14,7 @@ further_reading:
   text: アプリ内の ServiceNow インテグレーションタイル
 title: ServiceNow と Datadog Incident Management のインテグレーション
 ---
-## 概要{#overview}
+## 概要 {#overview}
 
 ServiceNow は、デジタルワークフロー、IT オペレーション、ビジネスプロセスを管理するためのソリューションを提供する IT サービス管理プラットフォームです。Datadog ServiceNow インテグレーションを使用すると、Datadog のインシデントから ServiceNow でインシデントを作成し、2 つのプラットフォーム間でデータを双方向に同期できます。
 
@@ -28,7 +28,7 @@ Datadog Incident Management との ServiceNow インテグレーションには�
 ServiceNow で自動インシデント作成と双方向同期を使用するには、
 
 1. ServiceNow インテグレーションタイルから [ServiceNow インテグレーション][1]をインストールし、Datadog で [ServiceNow タイルが構成][2]され、ServiceNow インスタンスが構成されていることを確認します。
-2. ServiceNow ストアから [ITOM/ITSM Integration for Datadog][3] をインストールする (推奨) か、最新の Update Set ([Datadog-Snow_Update_Set_v2.8.0.xml][4]) をダウンロードして ServiceNow インスタンスに手動でアップロードします。
+2. ServiceNow ストアから [ITOM/ITSM Integration for Datadog][3] (推奨) をインストールするか、最新の Update Set ([Datadog-Snow_Update_Set_v2.9.3.xml][4]) をダウンロードして ServiceNow インスタンスに手動でアップロードしてください。
 3. 安全な認証のために、Datadog で[サービスアカウントアプリケーションキー][5]を作成します。**注**: Datadog では、個人のキーを使用するのではなく、サービスアカウントキーを作成することを推奨しています。個人のキーを使用すると、ユーザーのアカウントが無効化されたり権限が変更されたりした場合に ServiceNow の同期が機能しなくなるリスクがあります。
 
 ## セットアップ {#setup}
@@ -108,7 +108,7 @@ Datadog Incident Management と ServiceNow 間で同期されるフィールド�
 [1]: https://app.datadoghq.com/integrations/servicenow
 [2]: /ja/integrations/servicenow/#configure-the-servicenow-tile-in-datadog
 [3]: https://store.servicenow.com/store/app/e0e963a21b246a50a85b16db234bcb67
-[4]: /ja/resources/xml/Datadog-Snow_Update_Set_v2.8.0.xml
+[4]: /ja/resources/xml/Datadog-Snow_Update_Set_v2.9.3.xml
 [5]: /ja/account_management/org_settings/service_accounts/#create-or-revoke-application-keys
 [6]: https://app.datadoghq.com/incidents/settings#Integrations
 [7]: /ja/integrations/guide/servicenow-itom-itsm-setup/#tranform-maps

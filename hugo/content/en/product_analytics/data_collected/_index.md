@@ -2,13 +2,13 @@
 title: Product Analytics Data Collected
 description: Learn about the event types, measurements, and attributes that Product Analytics collects, including sessions, views, and actions.
 further_reading:
-- link: "/real_user_monitoring/application_monitoring/browser/data_collected/"
+- link: "/real_user_monitoring/setup/data_collected/?platform=browser"
   tag: "Documentation"
   text: "RUM Browser Data Collected"
-- link: "/real_user_monitoring/application_monitoring/ios/data_collected/"
+- link: "/real_user_monitoring/setup/data_collected/?platform=ios"
   tag: "Documentation"
   text: "RUM iOS Data Collected"
-- link: "/real_user_monitoring/application_monitoring/android/data_collected/"
+- link: "/real_user_monitoring/setup/data_collected/?platform=android"
   tag: "Documentation"
   text: "RUM Android Data Collected"
 - link: "/product_analytics/data_collected/server_side_events/"
@@ -33,7 +33,7 @@ Every event includes the [default attributes](#default-attributes). Each event t
 
 To identify individual users across sessions, Product Analytics relies on the `usr.id` and `usr.email` attributes. For unauthenticated users or visitors who never log in, the RUM SDK automatically assigns a `usr.anonymous_id` to track activity. See [Track unauthenticated users][4] for details.
 
-<div class="alert alert-info">Product Analytics uses the same SDKs and configuration as Real User Monitoring (RUM) to collect data. Unlike RUM, Product Analytics does not collect Errors, Resources, Long Tasks, or Vitals events. For the full list of RUM event types and attributes, see the data collected pages for <a href="/real_user_monitoring/application_monitoring/browser/data_collected/">browser</a>, <a href="/real_user_monitoring/application_monitoring/ios/data_collected/">iOS</a>, and <a href="/real_user_monitoring/application_monitoring/android/data_collected/">Android</a>.</div>
+<div class="alert alert-info">Product Analytics uses the same SDKs and configuration as Real User Monitoring (RUM) to collect data. Unlike RUM, Product Analytics does not collect Errors, Resources, Long Tasks, or Vitals events. For the full list of RUM event types and attributes, see the data collected pages for <a href="/real_user_monitoring/setup/data_collected/?platform=browser">browser</a>, <a href="/real_user_monitoring/setup/data_collected/?platform=ios">iOS</a>, and <a href="/real_user_monitoring/setup/data_collected/?platform=android">Android</a>.</div>
 
 | Event Type | Retention | Description |
 |------------|-----------|-------------|
@@ -48,17 +48,17 @@ The following attributes are attached to all events by default.
 
 ### General
 
-| Attribute | Type | Description |
+| <span style="display:inline-block; min-width:310px">Attribute</span> | Type | Description |
 |-----------|------|-------------|
 | `date` | number | Timestamp of the event. |
 | `type` | string | The type of the event (for example, `view` or `action`). |
 | `service` | string | The unified service name for this application used to correlate user sessions. |
-| `application.id` | string | The Datadog application ID. |
-| `application.name` | string | The Datadog application name. |
+| `application.id` | string | The RUM application ID. |
+| `application.name` | string | The RUM application name. |
 
 ### Device
 
-| Attribute | Type | Description |
+| <span style="display:inline-block; min-width:310px">Attribute</span> | Type | Description |
 |-----------|------|-------------|
 | `device.brand` | string | The device brand as reported by the device. |
 | `device.model` | string | The device model as reported by the device. |
@@ -67,7 +67,7 @@ The following attributes are attached to all events by default.
 
 ### Operating system
 
-| Attribute | Type | Description |
+| <span style="display:inline-block; min-width:310px">Attribute</span> | Type | Description |
 |-----------|------|-------------|
 | `os.name` | string | The OS name as reported by the device. |
 | `os.version` | string | The OS version as reported by the device. |
@@ -79,7 +79,7 @@ The following attributes are derived from the IP address of the session.
 
 **Note:** To stop collecting geolocation attributes, change the setting in [Application Management][2].
 
-| Attribute | Type | Description |
+| <span style="display:inline-block; min-width:310px">Attribute</span> | Type | Description |
 |-----------|------|-------------|
 | `geo.country` | string | Name of the country. |
 | `geo.country_iso_code` | string | ISO code of the country (for example, `US` or `FR`). |
@@ -92,7 +92,7 @@ The following attributes are derived from the IP address of the session.
 
 You can enable [tracking user info][3] globally to collect and apply user attributes to all events.
 
-| Attribute | Type | Description |
+| <span style="display:inline-block; min-width:310px">Attribute</span> | Type | Description |
 |-----------|------|-------------|
 | `usr.id` | string | Identifier of the user. |
 | `usr.name` | string | Name of the user. |
@@ -105,11 +105,11 @@ The following attributes are specific to each event type.
 
 ### Session attributes
 
-| Attribute | Type | Description |
+| <span style="display:inline-block; min-width:310px">Attribute</span> | Type | Description |
 |-----------|------|-------------|
 | `session.id` | string | Unique ID of the session. |
 | `session.type` | string | Type of the session. The value is `user` for Product Analytics. |
-| `session.is_active` | Boolean | Indicates whether the session is active. The session ends after 4 hours of activity or 15 minutes of inactivity. |
+| `session.is_active` | Boolean | Indicates whether the session is active. The session ends after 15 minutes of inactivity or after a maximum of 4 hours. |
 | `session.time_spent` | number (nanoseconds) | Time spent on the session. |
 | `session.view.count` | number | Count of all views collected for this session. |
 | `session.action.count` | number | Count of all actions collected for this session. |
@@ -120,10 +120,32 @@ The following attributes are specific to each event type.
 | `session.ip` | string | IP address of the session. To stop collecting this attribute, change the setting in [Application Management][2]. |
 | `session.useragent` | string | Browser or device identifier used to determine device type and version. |
 | `session.has_replay` | Boolean | Indicates whether the session has a Session Replay recording attached. |
+| `session.referrer` | string | URL of the previous web page from which the user followed a link to start the session. Only available for browser applications. |
+
+#### Initial and last view attributes
+
+**Note:** The `url_*` attributes are only available for browser applications.
+
+| <span style="display:inline-block; min-width:310px">Attribute</span> | Type | Description |
+|-----------|------|-------------|
+| `session.initial_view.id` | string | ID of the initial view of the session. |
+| `session.initial_view.url_host` | string | Host part of the initial view URL. |
+| `session.initial_view.url_path` | string | Path part of the initial view URL. |
+| `session.initial_view.url_query` | object | Query string parts of the initial view URL, decomposed as key-value attributes (for example, `session.initial_view.url_query.utm_term`). |
+| `session.initial_view.url_hash` | string | Hash (fragment) part of the initial view URL. |
+| `session.initial_view.url_port` | string | Port part of the initial view URL. |
+| `session.initial_view.url_scheme` | string | Scheme part of the initial view URL. |
+| `session.last_view.id` | string | ID of the last view of the session. |
+| `session.last_view.url_host` | string | Host part of the last view URL. |
+| `session.last_view.url_path` | string | Path part of the last view URL. |
+| `session.last_view.url_query` | object | Query string parts of the last view URL, decomposed as key-value attributes. |
+| `session.last_view.url_hash` | string | Hash (fragment) part of the last view URL. |
+| `session.last_view.url_port` | string | Port part of the last view URL. |
+| `session.last_view.url_scheme` | string | Scheme part of the last view URL. |
 
 ### View attributes
 
-| Attribute | Type | Description |
+| <span style="display:inline-block; min-width:310px">Attribute</span> | Type | Description |
 |-----------|------|-------------|
 | `view.id` | string | Unique ID of the view. |
 | `view.url` | string | URL of the page or canonical name of the screen corresponding to the event. |
@@ -133,12 +155,13 @@ The following attributes are specific to each event type.
 | `view.action.count` | number | Count of all actions collected for this view. |
 | `view.loading_time` | number (nanoseconds) | Time until the view is ready and no network request or DOM mutation is occurring. |
 | `view.interaction_to_next_view_time` | number (nanoseconds) | Time between the last user interaction in the previous view and the start of this view. |
+| `view.network_settled_time` | number (nanoseconds) | Time it took for the view to fully load, including all relevant network calls initiated at the start of the view. Only available for iOS and Android applications. |
 
 #### UTM attributes
 
 **Note:** UTM attributes are only available for browser applications.
 
-| Attribute | Type | Description |
+| <span style="display:inline-block; min-width:310px">Attribute</span> | Type | Description |
 |-----------|------|-------------|
 | `view.url_query.utm_source` | string | The parameter in the URL tracking the source of traffic. |
 | `view.url_query.utm_medium` | string | The parameter in the URL tracking the channel where the traffic is coming from. |
@@ -148,13 +171,18 @@ The following attributes are specific to each event type.
 
 ### Action attributes
 
-| Attribute | Type | Description |
+| <span style="display:inline-block; min-width:310px">Attribute</span> | Type | Description |
 |-----------|------|-------------|
 | `action.id` | string | Unique ID of the user action. |
 | `action.type` | string | Type of the user action (for example, `click`, `tap`, or `application_start`). |
 | `action.name` | string | Name of the user action (for example, `Click on #checkout`). |
 | `action.target.name` | string | Element that the user interacted with. Only available for automatically collected actions. |
 | `action.loading_time` | number (nanoseconds) | The loading time of the action. |
+| `action.error.count` | number | Count of all errors that occurred during this action. |
+| `action.resource.count` | number | Count of all resources loaded during this action. |
+| `action.long_task.count` | number | Count of all long tasks that occurred during this action. |
+
+**Note:** Product Analytics does not keep error, resource, or long task events, but the SDK still counts them on each action.
 
 ### Frustration signals
 
@@ -162,14 +190,14 @@ The following attributes are specific to each event type.
 
 #### Measurements
 
-| Attribute | Type | Description |
+| <span style="display:inline-block; min-width:310px">Attribute</span> | Type | Description |
 |-----------|------|-------------|
 | `session.frustration.count` | number | Count of all frustration signals associated with one session. |
 | `view.frustration.count` | number | Count of all frustration signals associated with one view. |
 
 #### Attributes
 
-| Attribute | Type | Description |
+| <span style="display:inline-block; min-width:310px">Attribute</span> | Type | Description |
 |-----------|------|-------------|
 | `action.frustration.type:dead_click` | string | Dead clicks detected by the RUM Browser SDK. |
 | `action.frustration.type:rage_click` | string | Rage clicks detected by the RUM Browser SDK. |
@@ -181,5 +209,5 @@ The following attributes are specific to each event type.
 
 [1]: /product_analytics/guide/action_management/
 [2]: https://app.datadoghq.com/rum/list
-[3]: /real_user_monitoring/application_monitoring/browser/advanced_configuration/#user-session
-[4]: /real_user_monitoring/application_monitoring/browser/advanced_configuration/#track-unauthenticated-users
+[3]: /real_user_monitoring/enrich_rum_data/track_user_ids/?platform=browser#set-user-information
+[4]: /real_user_monitoring/enrich_rum_data/track_user_ids/?platform=browser#track-unauthenticated-users

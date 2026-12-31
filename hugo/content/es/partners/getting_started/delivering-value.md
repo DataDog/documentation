@@ -1,147 +1,145 @@
 ---
 aliases:
 - /es/partners/delivering-value/
-description: Pasos recomendados después de que los datos fluyan hacia Datadog.
-title: Aportar valor
+description: Pasos recomendados una vez que los datos estén llegando a Datadog.
+title: Generación de valor
 ---
+Después de configurar la ingesta de datos, puede seguir varios pasos adicionales para maximizar el valor para sus clientes. Aquí hay algunas áreas clave en las que enfocarse.
 
-Una vez configurada la ingesta de datos, puedes tomar varias medidas adicionales para maximizar el valor para tus clientes. He aquí algunas áreas clave en las que centrarse.
+## Configuración de monitores y tiempos de inactividad {#setting-up-monitors-and-downtimes}
 
-## Configuración de monitores y caída del sistema
+Los monitores y las alertas dirigen la atención de las personas a los sistemas y servicios que requieren inspección e intervención. Para generar alertas, Datadog ofrece:
+- Monitores: las definiciones para las condiciones de alerta
+- Tiempos de inactividad: períodos de tiempo en los que las alertas deben activarse o suprimirse
 
-Los monitores y las alertas llaman la atención de las personas sobre determinados sistemas y servicios que requieren inspección e intervención. Para generar alertas, Datadog ofrece:
-- Monitores: definiciones de las condiciones de alerta
-- Caída del sistema - periodos de tiempo en los que deben activarse o suprimirse las alertas
+Para familiarizarse con el concepto de monitores en general, consulte los siguientes recursos:
+- [Alerting][1]
+- [Monitoreo 101: Alerting sobre lo que importa][2] (blog).
+- [Introducción al monitoreo][3] (capacitación).
 
-Para familiarizarte con el concepto de monitores en general, consulta los siguientes recursos:
-- [Alertar][1]
-- [Monitorización 101 - Alertar sobre qué asuntos][2] (blog).
-- [Introducción a la Monitorización][3] (Entrenamiento).
+### Migraciones de monitores {#monitor-migrations}
 
-### Migraciones de monitores
+Los proveedores de servicios a menudo necesitan migrar a un cliente de otra plataforma de monitoreo u observabilidad a Datadog. En tales casos, podría parecer lógico replicar cualquier monitor de la solución anterior en Datadog. Con este enfoque, muchas de las funciones más útiles de Datadog suelen quedar sin usar. En particular, no querrá perderse funciones que mejoren los tiempos de detección y resolución de problemas o reduzcan la fatiga por alertas.
 
-A menudo, los proveedores de servicios necesitan migrar un cliente desde una plataforma de monitorización o de observabilidad diferente a Datadog. En tales casos, podría parecer lógico replicar cualquier monitor de la solución anterior en Datadog. Este enfoque a menudo hace que muchas de las características más útiles de Datadog queden sin utilizar. En particular, no querrás perderte funciones que mejoran los tiempos de detección y de resolución de problemas o reducen la fatiga por alertas.
+Antes de comenzar un proyecto de migración, revise las definiciones de alertas y umbrales existentes para responder a las siguientes preguntas:
+- ¿La métrica tiene una variación basada en el tiempo? Un [monitor de anomalías][4] podría ser un mejor enfoque.
+- ¿La métrica tiene una variación basada en la carga? Un [monitor aritmético][5] podría ser el mejor enfoque al combinar una métrica con una métrica que indique la carga. Por ejemplo, la carga de los sistemas podría ser mayor si más usuarios usan un servicio.
+- ¿El valor absoluto de la métrica es menos importante que la tasa de cambio? Un [monitor de cambios][6] o un [monitor de pronóstico][7] podría ser el mejor enfoque.
+- ¿El valor de la métrica en sí es menos importante que si es diferente del valor para otros hosts o entidades? Por ejemplo, ¿un nodo en un clúster experimenta una latencia alta mientras que otros nodos no? El [monitor de valores anómalos][8] es el mejor enfoque en este escenario.
+- ¿Solo una combinación de varias métricas presenta una situación accionable? Los [monitores composite][9] ofrecen una solución que no requiere scripting.
 
-Antes de iniciar un proyecto de migración, revisa las definiciones de alerta y umbral existentes para responder a las siguientes preguntas:
-- ¿Tiene la métrica una variación basada en el tiempo? Un [monitor de anomalías][4] podría ser un mejor enfoque.
-- ¿Tiene la métrica una variación basada en la carga? Un [monitor aritmético][5] podría ser el mejor enfoque mediante la combinación de una métrica con una métrica que indique la carga. Por ejemplo, la carga de los sistemas podría ser mayor si hay más usuarios utilizando un servicio.
-- ¿Es el valor absoluto de la métrica menos importante que la tasa de cambio? Un [cambio de monitor][6] o un [monitor de predicción][7] podría ser el mejor enfoque.
-- ¿Es el valor de la propia métrica menos importante que si es diferente del valor para otros hosts o entidades? Por ejemplo, ¿experimenta un nodo de clúster una latencia alta mientras que otros nodos no? El [monitor outlier][8] es el mejor enfoque en este escenario.
-- ¿Sólo una combinación de varias métricas presenta una situación procesable? Los [monitores compuestos][9] ofrecen una solución que no requiere la provisión de scripts.
+### Gestión programática de monitores {#programmatic-monitor-management}
 
-### Gestión de monitores mediante programación
-
-Como proveedor de servicios, la gestión de monitores para ti y tus clientes se realiza mejor mediante programación a través de una de las siguientes vías:
-- [API de monitores Datadog][10]
+Como proveedor de servicios, la gestión de monitores para usted y sus clientes se logra mejor de forma programática a través de una de las siguientes maneras:
+- [Datadog Monitors API][10]
 - Terraform
-  - [Cómo gestionar los recursos de Datadog con Terraform][11] (vídeo)
-  - [Automatizar la monitorización con el proveedor Terraform Datadog][12] (Tutorial de HashiCorp)
+  - [Cómo gestionar recursos de Datadog usando Terraform][11] (video)
+  - [Automatice el monitoreo con el proveedor de Datadog para Terraform][12] (tutorial de HashiCorp)
 
-Asegúrate de [etiquetar monitores][13] para facilitar la gestión de un gran número de monitores.
+Asegúrese de [etiquetar los monitores][13] para facilitar la gestión de un gran número de monitores.
 
-### Monitores recomendados
+### Plantillas de monitores {#monitor-templates}
 
-Es posible que tus clientes utilicen tecnologías con las que tú no tengas mucha experiencia. Datadog ofrece [Monitores recomendados][14] que te ayudarán a incorporar nuevas tecnologías con rapidez y confianza.
+Es posible que se encuentre con tecnologías que sus clientes operan y con las que usted no tiene mucha experiencia. [Datadog Monitor Templates][14] le ayuda a incorporar nuevas tecnologías de forma rápida y con confianza.
 
-Para saber más sobre monitores, consulta:
-- [Gestionar monitores][15]
+Para obtener más información sobre los monitores, consulte:
+- [Administre monitores][15]
 - [Monitores][16]
-- [Crear alertas dinámicas mediante valores de etiquetas (tags)][17] (vídeo)
-- [Los cambios de configuración de monitores no surten efecto][18]
+- [Creación de alertas dinámicas mediante valores de etiqueta][17] (video)
+- [Los cambios en la configuración de los monitores no surten efecto][18]
 
-### Caída del sistema
+### Tiempos de inactividad {#downtimes}
 
-Un problema habitual de los monitores y las alertas es la fatiga por alertas, en la que una sobreabundancia de alarmas o notificaciones provoca la insensibilización a las alarmas. Una forma de combatir la fatiga por alertas es limitar el número de alarmas falsas positivas. Esto es especialmente pertinente en situaciones controladas como paradas planificadas del sistema, mantenimiento o ventanas de actualización.
+Un problema común con los monitores y las alertas es la fatiga por alertas, en la que un exceso de alarmas o notificaciones provoca que las personas se insensibilicen a las alarmas. Una forma de combatir la fatiga por alertas es limitar la cantidad de alarmas que son falsos positivos. Esto es especialmente pertinente en situaciones controladas, como cierres de sistemas planificados, mantenimiento o ventanas de actualización.
 
-Las caídas del sistema de Datadog te ofrecen a ti y a tus clientes una forma de silenciar monitores durante los periodos de mantenimiento planificado (o ad hoc).
+Los tiempos de inactividad de Datadog le ofrecen a usted y a sus clientes una forma de silenciar los monitores durante periodos de mantenimiento planificado (o ad hoc).
 
-Para saber más sobre la gestión de las caídas del sistema, especialmente mediante programación, consulta:
-- [Caída del sistema][19]
-- [Silenciar alertas de Datadog para caídas del sistema programadas][20] (Blog)
-- [Gestión de Datadog con Terraform][21] (Blog)
-- [API de caída del sistema][22]
-- [Evitar alertas de monitores que estaban en caída del sistema][23]
+Para obtener más información sobre cómo administrar los tiempos de inactividad, especialmente mediante programación, consulte:
+- [Tiempo de inactividad][19]
+- [Silenciar Datadog Alerts durante los tiempos de inactividad planificados][20] (blog)
+- [Administrar Datadog con Terraform][21] (blog)
+- [API de tiempo de inactividad][22]
+- [Evitar alertas de monitores que estaban en tiempo de inactividad][23]
 
-### Notificaciones
+### Notifications {#notifications}
 
-Algunas directrices generales para notificaciones:
-- Alertar liberalmente; avisar juiciosamente
-- Página sobre los síntomas, más que sobre las causas
+Algunas pautas generales para las notificaciones:
+- Alerte sin restricciones; avise al personal de guardia con criterio
+- Avise al personal de guardia por los síntomas, no por las causas
 
-Datadog ofrece varios canales a través de los cuales tú o tus clientes pueden notificar a los usuarios alertas importantes:
+Datadog ofrece varios canales a través de los cuales usted o sus clientes pueden notificar a los usuarios sobre alertas importantes:
 
 - Notificaciones por correo electrónico
-- integraciones, como:
+- Integrations, tales como:
   - [Slack][24]
   - [PagerDuty][25]
-  - [Flowdock][26]
   - [ServiceNow][27]
   - [Google Chat][28]
   - [Microsoft Teams][29]
   - Y [muchas más][19]
 
-También puedes invocar cualquier API REST con la [integración de Webhooks][30] genérica. Puedes utilizar una integración de Webhooks no sólo para notificar a los usuarios, sino también para activar flujos de trabajo de corrección automáticos.
+También puede invocar cualquier API REST utilizando la [integración de Webhooks][30] genérica. Utilice una integración de Webhooks no solo para notificar a los usuarios, sino también para activar flujos de trabajo de remediación automática.
 
-Para saber más sobre notificaciones, consulta:
-- [Notificaciones][31]
-- [Enviar alertas por SMS con Webhooks y Twilio][32] (Blog)
+Para obtener más información sobre las notificaciones, consulte:
+- [Notifications][31]
+- [Enviar Alerts por SMS con Webhooks y Twilio][32] (blog)
 
-## Configuración de visualizaciones con dashboards
+## Configuración de visualizaciones con paneles {#setting-up-visualizations-with-dashboards}
 
-Las visualizaciones son una excelente manera de ofrecer a tus clientes una imagen clara de los complejos stacks tecnológicos y de la abundancia de métricas y eventos que se están recopilando. Los dashboards son un punto de partida natural para investigar un posible problema que te hayan notificado a ti o a tu cliente a través de un monitor.
+Las visualizaciones son una excelente manera de ofrecer a sus clientes una imagen clara de pilas tecnológicas complejas y de la abundancia de métricas y eventos que se recopilan. Los Dashboards son un punto de partida natural para investigar un posible problema del que un monitor le haya notificado a usted o a su cliente.
 
-### Dashboards predefinidos
+### Tableros preconfigurados {#out-of-the-box-dashboards}
 
-En el momento en que se configura una integración del Agent o Cloud, Datadog activa automáticamente dashboards listos para usar para la nueva tecnología o servicio integrado, lo que proporciona información inmediata. También puedes clonar un dashboard listo para usar, lo que te proporciona un excelente punto de partida para un dashboard personalizado.
+En el momento en que se configura un Agent o una Cloud Integration, Datadog habilita automáticamente paneles listos para usar para el servicio o la tecnología recién integrados, lo que proporciona información inmediata. También puede clonar un panel listo para usar, lo que le brinda un excelente punto de partida para un panel personalizado.
 
-### Crear dashboards personalizados
+### Creación de paneles personalizados {#building-custom-dashboards}
 
-Puedes aportar un valor añadido y distinguirte de tus competidores ofreciendo una perspectiva centrada en la empresa, adaptada a diferentes personas.
+Puede proporcionar valor adicional y distinguirse de sus competidores al ofrecer una perspectiva centrada en el negocio, adaptada a diferentes perfiles.
 
-Estas son algunas de las mejores prácticas de dashboards que debes tener en cuenta a la hora de crear tus dashboards:
-- Céntrate en las métricas del trabajo y no en demasiadas métricas de recursos. Para entender la diferencia, consulta [Monitorización 101: Recopilar los datos adecuados][33] (blog).
-- Aprovecha [superposiciones de eventos][34] para correlacionar métricas y eventos.
-- Anota los dashboards con [información de texto libre][35] sobre qué datos se muestran y qué hacer en caso de que el dashboard indique un problema.
+Aquí tiene algunas prácticas recomendadas para tener en cuenta al crear sus paneles:
+- Concéntrese en las métricas de trabajo en lugar de demasiadas métricas de recursos. Para comprender la diferencia, consulte [Monitoreo 101: recopilación de los datos adecuados][33] (blog).
+- Haga uso de [superposiciones de eventos][34] para correlacionar métricas y eventos.
+- Anote los paneles con [información de texto libre][35] sobre qué datos se muestran y qué hacer en caso de que el panel indique un problema.
 
-Para saber más sobre dashboards, consulta:
-- [Crear mejores dashboards][36] (Entrenamiento)
-- Utiliza la función [Datadog Notebooks ][37] para recopilar datos de forma exploratoria y redactar dashboards.
-- [Centros de datos y redes de monitores con Datadog][38] (Blog)
-- [Utilizar variables de plantillas asociadas][39] (Blog)
-- [La API Datadog Dashboard ][40]
-- [Configurar Observability como un código con Terraform y Datadog][41] (webinar de HashiCorp)
+Para obtener más información sobre Dashboards, consulte:
+- [Creación de mejores Dashboards][36] (capacitación)
+- Utilice la función [Datadog Notebooks][37] para recopilar datos de forma exploratoria y crear borradores de paneles
+- [Haga un seguimiento de los centros de datos y las redes con Datadog][38] (blog)
+- [Use variables de plantilla asociadas][39] (blog)
+- [The Datadog Dashboard API][40]
+- [Configure la observabilidad como código con Terraform y Datadog][41] (seminario web de HashiCorp)
 
-### Visualizaciones para usuarios sin acceso a Datadog 
+### Visualizaciones para usuarios sin acceso a Datadog {#visualizations-for-users-without-datadog-access}
 
-En función de tu modelo de negocio, es posible que tus clientes no necesiten acceder a Datadog. Sin embargo, podrías desear proporcionar visualizaciones de Datadog a tus clientes. Dispones de las siguientes opciones para proporcionar visualizaciones de Datadog:
-- [Compartir dashboards][42]: Proporciona una página de estado a tus clientes compartiendo una URL pública a un dashboard de sólo lectura o comparte el dashboard de forma privada utilizando una dirección de correo electrónico individual.
-  - Como proveedor de servicios, tu empresa necesita poder escalar. [Gestionar los dashboards compartidos con las API de Datadog][40] es el enfoque más eficiente.
-- Gráficos insertables: Si tienes un portal de clientes en el que deseas presentar información de Datadog, los gráficos insertables son la solución. Mediante parámetros, puedes filtrar los datos según tus necesidades. Para obtener más información, consulta:
-  - [API de gráficos insertables][43]
-  - [Gráficos insertables con variables de plantillas][44]
+Dependiendo de su modelo de negocio, es posible que sus clientes no necesiten acceso a Datadog por sí mismos. Sin embargo, es posible que aún desee proporcionar visualizaciones de Datadog a sus clientes. Tiene las siguientes opciones para proporcionar visualizaciones de Datadog:
+- [Uso compartido de paneles][42]: Proporcione una página de estado a sus clientes compartiendo una URL pública de un panel de solo lectura, o comparta el panel de forma privada utilizando una dirección de correo electrónico individual.
+  - Como proveedor de servicios, su negocio necesita poder escalar. [Administración de paneles compartidos mediante las API de Datadog][40] es el enfoque más eficiente.
+- Gráficos integrables: Si tiene un portal de cliente en el que desea presentar información de Datadog, los gráficos integrables son la mejor opción. Mediante el uso de parámetros, puede filtrar los datos según sus necesidades. Para obtener más información, consulte:
+  - [API de gráficos integrables][43]
+  - [Gráficos integrables con variables de plantilla][44]
 
-### Configurar objetivos de nivel de servicio
+### Configuración de objetivos de nivel de servicio {#setting-up-service-level-objectives}
 
-Es una buena idea presentar continuamente la calidad y el nivel de tus servicios a tus clientes de forma transparente. Los objetivos de nivel de servicio (SLOs) son una excelente manera de monitorizar y visualizar la calidad de los servicios en nombre de tus clientes y también contribuyen a que tus clientes implementen informes basados en el nivel de los servicios de manera interna.
+Es una buena idea presentar continuamente la calidad y el nivel de sus servicios a sus clientes de manera transparente. Los objetivos de nivel de servicio (SLO) son una excelente manera de monitorear y visualizar la calidad del servicio en nombre de sus clientes, y también ayudan a sus clientes a implementar informes basados en el nivel de servicio internamente.
 
-El siguiente material puede serte útil a la hora de configurar y gestionar los SLOs:
-- Para empezar, consulta [Objetivos de nivel de servicio (SLOs) 101: Establecer SLOs eficaces][45] (Blog).
-- [Lista de verificación de SLOs][46]
-- [Mejores prácticas para gestionar tus SLOs con Datadog][47] (Blog)
-- [Rastrea el estado de todos tus SLOs en Datadog][48] (Blog)
-- [La API de SLOs de Datadog][49]
+El siguiente material podría serle útil al configurar y administrar SLO:
+- Para comenzar, consulte [Service Level Objectives 101: cómo establecer SLO eficaces][45] (Blog).
+- [Lista de verificación de SLO][46]
+- [Mejores prácticas para administrar sus SLO con Datadog][47] (Blog)
+- [Realice un seguimiento del estado de todos sus SLO en Datadog][48] (Blog)
+- [La API de SLO de Datadog][49]
 
-## Utilizar Watchdog
+## Uso de Watchdog {#using-watchdog}
 
-Watchdog es una función algorítmica que detecta automáticamente posibles problemas de la aplicación y la infraestructura.
+Watchdog es una función algorítmica que detecta automáticamente posibles problemas de aplicaciones e infraestructura.
 
-Configura un monitor de Watchdog para tu propio personal o tu cliente con una notificación cada vez que Watchdog haya detectado una nueva irregularidad.
+Configure un monitor de Watchdog para su propio personal o para su cliente con una notificación cada vez que Watchdog haya detectado una nueva irregularidad.
 
-Para obtener más información, consulta [Watchdog][50].
+Para obtener más información, consulte [Watchdog][50].
 
-## ¿Qué toca hacer ahora?
+## ¿Qué sigue? {#whats-next}
 
-Descubre cómo monitorizar el uso de clientes individuales y agregado de la plataforma Datadog en configuraciones de cuentas de varias organizaciones con [Informe de facturación y uso][51].
+Descubra cómo monitorear el uso individual de cada cliente y el uso agregado de la plataforma Datadog en configuraciones de cuentas con varias organizaciones mediante [Facturación e informes de uso][51].
 
 [1]: /es/monitors
 [2]: https://www.datadoghq.com/blog/monitoring-101-alerting/
@@ -156,7 +154,7 @@ Descubre cómo monitorizar el uso de clientes individuales y agregado de la plat
 [11]: https://www.youtube.com/watch?v=Ell_kU4gEGI
 [12]: https://learn.hashicorp.com/tutorials/terraform/datadog-provider
 [13]: https://www.datadoghq.com/blog/tagging-best-practices-monitors/
-[14]: https://www.datadoghq.com/blog/datadog-recommended-monitors/
+[14]: /es/monitors/templates/
 [15]: /es/monitors/manage/
 [16]: /es/monitors/
 [17]: https://www.youtube.com/watch?v=Ma5pr-u9bjk
@@ -168,7 +166,6 @@ Descubre cómo monitorizar el uso de clientes individuales y agregado de la plat
 [23]: /es/monitors/guide/prevent-alerts-from-monitors-that-were-in-downtime/
 [24]: /es/integrations/slack/?tab=slackapplication
 [25]: /es/integrations/pagerduty/
-[26]: /es/integrations/flowdock/
 [27]: /es/integrations/servicenow/
 [28]: /es/integrations/google_hangouts_chat/
 [29]: /es/integrations/microsoft_teams/
@@ -188,7 +185,7 @@ Descubre cómo monitorizar el uso de clientes individuales y agregado de la plat
 [43]: /es/api/latest/embeddable-graphs/
 [44]: /es/dashboards/guide/embeddable-graphs-with-template-variables/
 [45]: https://www.datadoghq.com/blog/establishing-service-level-objectives/
-[46]: /es/service_management/service_level_objectives/guide/slo-checklist
+[46]: /es/service_level_objectives/guide/slo-checklist
 [47]: https://www.datadoghq.com/blog/define-and-manage-slos/
 [48]: https://www.datadoghq.com/blog/slo-monitoring-tracking/
 [49]: /es/api/latest/service-level-objectives/

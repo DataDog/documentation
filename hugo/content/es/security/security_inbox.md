@@ -164,20 +164,25 @@ Para actuar sobre varios hallazgos a la vez, selecciónelos y utilice:
 
 La selección masiva está disponible en tablas no agrupadas y dentro de grupos expandidos. Haga clic en cualquier hallazgo para abrir su panel lateral, que muestra el detalle completo de la detección y la guía de remediación para ese tipo de hallazgo.
 
+## Agrupar hallazgos por corrección {#group-findings-by-fix}
+
+La pestaña **Remediations** agrupa los hallazgos por la corrección que los resuelve, como una actualización de paquete en un repositorio o una actualización de imagen de contenedor. Para obtener más información, consulte [Remediation Inbox][26].
+
 ## Informe sobre su bandeja de entrada {#report-on-your-inbox}
 
-La pestaña **Reporting** muestra un panel de tendencias de Security Inbox a lo largo del tiempo, para que pueda realizar un seguimiento de si la remediación mantiene el ritmo de la detección.
+La pestaña **Dashboard** muestra tendencias de Security Inbox a lo largo del tiempo, para que pueda realizar un seguimiento de si la remediación mantiene el ritmo de la detección.
 
-## Utilice el mapa de contexto de seguridad para identificar y mitigar vulnerabilidades {#use-the-security-context-map-to-identify-and-mitigate-vulnerabilities}
+## Investigar rutas de ataque con Context Graph {#investigate-attack-paths-with-context-graph}
 
-El mapa de contexto de seguridad para [Attack Paths](#supported-finding-types) proporciona una visualización integral para ayudar a identificar y abordar posibles puntos de vulneración. Mapea configuraciones incorrectas interconectadas, brechas de permisos y vulnerabilidades que los atacantes podrían explotar.
+Para los hallazgos de rutas de ataque de Cloud Security compatibles, el **Context Graph** en el panel lateral del hallazgo muestra los recursos y las relaciones involucrados en el riesgo detectado.
 
-Las características clave incluyen:
+1. En la lista **Finding Type**, junto a **attack_path**, haga clic en **Only** para filtrar los hallazgos de Security Inbox.
+1. Haga clic en un hallazgo para verlo en un panel lateral. Si Security Inbox tiene una agrupación aplicada, abra un grupo y, a continuación, haga clic en un hallazgo del grupo para verlo.
+1. Desplácese hasta **Context Graph** para inspeccionar los recursos y las relaciones asociados con el hallazgo.
 
-- **Risk assessment**: El mapa permite a los equipos de seguridad evaluar el impacto más amplio de las vulnerabilidades y configuraciones incorrectas. Esto incluye evaluar si las políticas de seguridad (como las rutas de acceso y los permisos) necesitan actualizarse, y comprender las implicaciones de cumplimiento de la exposición, particularmente cuando hay datos confidenciales en riesgo dentro del radio de impacto.
-- **Actionable context for immediate response**: El mapa incluye información sobre la propiedad del servicio y otro contexto relevante, lo que permite a los equipos tomar decisiones informadas en tiempo real. Los equipos pueden tomar medidas directamente desde el mapa ejecutando flujos de trabajo integrados, compartiendo enlaces de problemas de seguridad y accediendo a la vista de la consola de AWS de los recursos para una remediación eficiente, todo sin cambiar de herramienta.
+{{< img src="security/csm/security_graph.png" alt="Gráfico que muestra las relaciones entre instancias de AWS EC2, roles de IAM y buckets de S3" width="100%">}}
 
-{{< img src="security/security_context_map.png" alt="El mapa de contexto de seguridad que muestra una instancia de AWS EC2 accesible públicamente con una configuración incorrecta crítica" width="100%">}}
+Utilice el gráfico, junto con la descripción del hallazgo y la guía de remediación, para comprender el riesgo y planificar la remediación. Para obtener más información, consulte [Investigar rutas de ataque con Security Graph][25].
 
 ## Personalizar Security Inbox {#customize-security-inbox}
 
@@ -218,3 +223,5 @@ Para obtener más información, consulte [Agregar a reglas de bandeja de entrada
 [22]: /es/ddsql_editor/
 [23]: /es/security/assignee_management/
 [24]: https://app.datadoghq.com/security/configuration/findings-automation?opened-sections=add_to_inbox
+[25]: /es/security/cloud_security_management/security_graph/
+[26]: /es/security/remediation_inbox/

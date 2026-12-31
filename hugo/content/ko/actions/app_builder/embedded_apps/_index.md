@@ -9,26 +9,20 @@ further_reading:
   text: Action Catalog
 title: App Builder 앱 임베드
 ---
-{{< site-region region="gov" >}}
-<div class="alert alert-info">
-App Builder는 정부 기관용 Datadog 사이트 US1-FED에서 미리 보기로 제공되고 있습니다.
-</div>
-{{< /site-region >}}
-
-
 Datadog App Builder 앱을 대시보드에 임베드하면 리소스에 대해 직접 조치를 취할 수 있으며, 모든 관련 데이터와 컨텍스트를 즉시 확인할 수 있습니다. 앱을 대시보드의 시간 프레임 및 템플릿 변수와 연결하여 앱의 액션 범위를 동적으로 설정하면 환경 내에서 필요한 범위에 맞춰 액션을 실행할 수 있습니다.
 
 <div class="alert alert-info">이 페이지에서는 Datadog에서 로우코드 드래그 앤 드롭 편집기를 사용해 빌드한 App Builder 앱을 임베드하는 방법을 설명합니다. React 및 TypeScript로 로컬에서 코드를 작성해 빌드한 <a href="/actions/datadog_apps/">Datadog Apps</a> 앱을 임베드하려면 <a href="/actions/datadog_apps/embed_apps/">앱 임베드</a>를 참조하세요.</div>
 
 ## 대시보드에 앱 추가 {#add-apps-to-your-dashboard}
 
-대시보드의 위젯 트레이에서 {{< ui >}}App{{< /ui >}} 위젯 유형을 끌어다 놓아 기존에 게시한 앱을 대시보드에 추가합니다.
+이전에 게시된 앱을 대시보드에 추가하는 방법:
 
-{{< img src="/actions/app_builder/embedded_apps/app-widget-select.png" alt="앱 위젯 유형이 강조 표시된 대시보드 위젯 트레이" style="width:30%;">}}
+1. 앱을 추가하려는 대시보드를 엽니다.
+1. {{< ui >}}Add Widgets{{< /ui >}}를 클릭하여 위젯 트레이를 엽니다.
+1. {{< ui >}}Apps{{< /ui >}} 탭을 선택한 다음 {{< ui >}}App{{< /ui >}} 위젯을 대시보드로 드래그합니다.
+1. App Editor 모달에서 앱을 선택하고 제목을 입력합니다.
 
-앱 편집기 모달이 표시되면 앱을 선택하고 제목을 입력할 수 있습니다.
-
-{{< img src="/actions/app_builder/embedded_apps/app-editor.png" alt="앱이 선택되고 위젯 제목이 표시된 앱 편집기 모달" style="width:80%;">}}
+{{< ui >}}Apps{{< /ui >}} 탭에는 AWS 또는 Azure 리소스 관리, PagerDuty 또는 LaunchDarkly 구성과 같은 일반적인 작업을 위한 기성 앱이 포함된 **Created by Datadog** 섹션도 있습니다. 이 앱 중 하나를 대시보드로 드래그하여 직접 만들지 않고도 작동하는 앱을 추가합니다.
 
 ## 대시보드 템플릿 변수 및 시간 프레임 변수와 앱 동기화 {#sync-your-app-with-dashboard-template-and-time-frame-variables}
 

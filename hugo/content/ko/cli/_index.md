@@ -12,7 +12,7 @@ further_reading:
   text: 명령 참조
 - link: mcp_server/
   tag: 설명서
-  text: Datadog MCP 서버
+  text: Datadog MCP Server
 title: Pup CLI
 ---
 ## 개요 {#overview}
@@ -36,6 +36,14 @@ title: Pup CLI
 brew tap datadog-labs/pack
 brew install datadog-labs/pack/pup
 {{< /code-block >}}
+
+### npm {#npm}
+
+{{< code-block lang="bash" >}}
+npm install -g @datadog/pup
+{{< /code-block >}}
+
+Pup을 설치하지 않고 실행하려면 `npx @datadog/pup <COMMAND>`을 사용하십시오.
 
 ### 소스로 빌드 {#build-from-source}
 
@@ -98,6 +106,7 @@ Pup은 AI 에이전트 워크플로에서 사용할 수 있는 추가 기능을 
 
 - [**Runbooks**][5]: `pup runbooks`는 YAML로 정의된 운영 절차를 위한 로컬 실행 엔진으로, `pup`, 셸, HTTP 및 Datadog Workflow 단계들을 사용하여 여러 단계의 작업을 인코딩합니다.
 - [**Agent 스킬**][6]: Pup에는 스킬과 도메인 에이전트가 이진 파일에 내장되어 있으며, `pup skills install`을 사용해 모든 AI 코딩 어시스턴트에 설치할 수 있습니다.
+- [**Agentic onboarding**][11]: `pup setup` 애플리케이션에 Datadog 계측을 적용하고 Datadog 계정을 생성할 수 있습니다. Node.js 22 이상이 필요합니다.
 - [**ACP 서버**][7]: `pup acp serve`는 ACP 및 OpenAI 호환 프로토콜을 통해 코딩 도구를 Datadog Bits AI에 연결하는 로컬 AI 에이전트 서버를 실행합니다.
 
 ## 인증 {#authentication}
@@ -141,3 +150,4 @@ Pup는 OAuth2 및 API 키 인증 방법을 지원합니다. OAuth2가 권장되�
 [8]: https://github.com/DataDog/pup/blob/main/README.md#authentication
 [9]: /ko/api/latest/
 [10]: https://github.com/DataDog/pup#bearer-token-authentication-wasm--headless
+[11]: /ko/agentic_onboarding/setup/#pup-cli

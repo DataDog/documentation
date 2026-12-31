@@ -523,7 +523,7 @@ Kubernetes 環境でのインジェクションのトラブルシューティン
   ```
 - アプリケーション Pod によるインジェクターのデバッグログ (Cluster Agent からのログではない)。手順については、[インジェクターデバッグログ](#injector-debug-logs)を参照してください。
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -540,4 +540,4 @@ Kubernetes 環境でのインジェクションのトラブルシューティン
 [11]: /ja/tracing/guide/injectors/
 [12]: /ja/tracing/trace_collection/automatic_instrumentation/single-step-apm/#instrument-sdks-across-applications
 [13]: /ja/tracing/troubleshooting/tracer_debug_logs/
-[14]: /ja/tracing/trace_collection/single-step-apm/kubernetes/?tab=datadoginstrumentationcrdrecommended#enable-apm-with-datadoginstrumentation
+[14]: /ja/tracing/trace_collection/single-step-apm/kubernetes/?tab=datadoginstrumentationcrdv785#enable-apm-with-datadoginstrumentation

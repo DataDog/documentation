@@ -12,7 +12,7 @@ further_reading:
 - link: /actions/private_actions/set_up_agent_based/
   tag: Documentation
   text: Configurez un exécuteur d'actions privé
-- link: /actions/private_actions/execution_policies/
+- link: /actions/execution_policies/
   tag: Documentation
   text: Politiques d'exécution
 - link: /actions/connections/
@@ -28,45 +28,47 @@ Cette page explique comment cette décision d'autorisation est prise. Elle couvr
 
 ## Trouvez votre modèle d'autorisation {#find-your-authorization-model}
 
-Un runner est autorisé à utiliser l'un des modèles suivants, selon votre site Datadog : [**Execution Policies**](#execution-policies) ou [**Connections**](#connections).
+Un runner est autorisé à l'aide de l'un des modèles suivants, selon votre site Datadog : [**Execution Policies**](#execution-policies) ou [**Connections**](#connections).
 
-<div class="alert alert-danger">Sur US1-FED et US2-FED, <a href="/actions/connections/">Connections</a> est le modèle d'autorisation pris en charge.</div>
+<div class="alert alert-danger">Sur US1-FED et US2-FED, le modèle d'autorisation pris en charge est <a href="/actions/connections/">Connections</a>.</div>
 
 Le modèle est déterminé par la propriété du runner, définie une fois lors de l'inscription du runner. Un runner donné utilise exactement l'un de ces modèles pendant toute sa durée de vie ; vous ne pouvez pas combiner les deux sur le même runner. Comme la propriété est définie pour chaque runner, un seul parc basé sur l'Agent peut inclure à la fois des runners sans propriétaire et des runners avec propriétaire, chacun étant autorisé selon son propre modèle.
 
-- **Le runner dans le Datadog Agent** dépend de la manière dont il a été inscrit. Un runner d'Agent sans propriétaire utilise des [politiques d'exécution](#execution-policies) ; un runner d'Agent avec propriétaire utilise des [connexions](#connections).
-- **Le runner autonome** est toujours avec propriétaire, il utilise donc toujours [Connections](#connections).
+- **Le runner dans le Datadog Agent** dépend de la manière dont il a été inscrit. Un runner d'Agent sans propriétaire utilise le modèle [Execution Policies](#execution-policies) ; un runner d'Agent avec propriétaire utilise le modèle [Connections](#connections).
+- **Le runner autonome** a toujours un propriétaire, il utilise donc toujours le modèle [Connections](#connections).
 
 Pour savoir comment l'inscription définit la propriété d'un runner, consultez [Inscription et propriété][1].
 
 ## Comparez les deux modèles {#compare-the-two-models}
 
-|   | Politiques d'exécution | Connexions |
+|   | Execution Policies | Connections |
 |---|---|---|
-| **Fonctionne avec** | Runners dans le Datadog Agent uniquement | Runners autonomes et runners dans le Datadog Agent |
-| **Comment l'accès est accordé** | Les tags de l'Agent ciblent un ou plusieurs ensembles de runners, de sorte qu'une politique gère l'accès à l'ensemble d'un parc au lieu d'une connexion distincte par intégration et par runner | Une connexion stocke des identifiants et les associe à un seul runner |
-| **Credentials** | Les politiques d'exécution ne stockent aucun identifiant ; l'accès est accordé par les tags de l'Agent. Les actions nécessitant des identifiants (par exemple HTTP, GitLab et MongoDB) ne sont pas prises en charge. | La connexion contient les identifiants utilisés pour exécuter l'action |
-| **Control** | Granulaire : autorisez ou refusez des actions spécifiques ou des ensembles d'actions, de même que des périmètres spécifiques à l'intégration, tels que les espaces de noms Kubernetes cibles pour une action Kubernetes | Par runner : une connexion cible un runner spécifique |
+| **Fonctionne avec** | Runners dans le Datadog Agent uniquement | À la fois les runners autonomes et les runners dans le Datadog Agent |
+| **Comment l'accès est accordé** | Les tags d'Agent ciblent un ou plusieurs ensembles de runners. Une politique gère l'accès à travers un parc | Une connexion attachée à un runner associe des identifiants à ce runner |
+| **Identifiants** | Le modèle Execution Policies ne stocke aucun identifiant. Les actions peuvent utiliser une [connexion avec identifiants uniquement](#connections) pour les identifiants de service. | La connexion référence les identifiants utilisés pour exécuter l'action |
+| **Contrôle** | Granulaire : autorisez ou refusez des actions spécifiques ou des ensembles d'actions, ainsi que des portées spécifiques à l'intégration | Par runner : une connexion attachée à un runner ne cible que ce runner. Elle ne restreint pas la liste des actions ou des portées. |
 
-## Politiques d'exécution {#execution-policies}
+## Execution Policies {#execution-policies}
 
-{{< site-region region="gov,gov2" >}}<div class="alert alert-danger">Execution Policies n'est pas prise en charge pour votre <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< site-region region="gov,gov2" >}}<div class="alert alert-danger">Le modèle Execution Policies n'est pas pris en charge pour votre <a href="/getting_started/site">site Datadog</a> ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
-Les **politiques d'exécution** sont un modèle d'autorisation pour les runners dans le Datadog Agent. Chaque politique gère l'accès à un ou plusieurs ensembles de runners à la fois. Au lieu d'une connexion distincte par intégration et par runner, vous utilisez des **tags de l'Agent** pour définir les Agents cibles. Vous leur associez ensuite une règle d'autorisation ou de refus.
+**Execution Policies** est un modèle d'autorisation pour les runners dans le Datadog Agent. Chaque politique gère l'accès à un ou plusieurs ensembles de runners à la fois. Au lieu d'une connexion séparée par intégration et par runner, vous utilisez des **tags d'Agent** pour définir les Agents cibles. Vous leur associez ensuite une règle d'autorisation ou de refus.
 
-Les politiques d'exécution offrent également un contrôle granulaire. Une politique peut autoriser ou refuser des actions spécifiques ou des ensembles d'actions. Elle peut également appliquer des périmètres spécifiques à l'intégration, tels que les espaces de noms Kubernetes cibles pour une action Kubernetes. L'accès est accordé via des tags de l'Agent plutôt que par des identifiants stockés ; ainsi, les politiques d'exécution ne stockent aucun identifiant et sont utilisées par des runners sans propriétaire dans l'Agent.
+Les politiques d'exécution offrent également un contrôle granulaire. Une politique peut autoriser ou refuser des actions spécifiques ou des ensembles d'actions. Elle peut également appliquer des périmètres spécifiques à l'intégration, tels que les espaces de noms Kubernetes cibles pour une action Kubernetes. Le modèle Execution Policies autorise l'accès via des tags d'Agent et est utilisé par les runners sans propriétaire dans l'Agent.
+
+Les actions qui nécessitent une authentification peuvent utiliser une [connexion avec identifiants uniquement](#connections) pour référencer des identifiants sur l'Agent cible. Pour les instructions de configuration, consultez [Gestion des identifiants des actions privées][4].
 
 Pour en savoir plus sur les politiques d'exécution et leur configuration (cibles, règles, contrôle d'accès et utilisation de politiques d'exécution dans les workflows), consultez [Politiques d'exécution][2].
 
-## Connexions {#connections}
+## Connections {#connections}
 
-Les connexions fonctionnent à la fois pour les runners autonomes et les runners dans le Datadog Agent, et constituent le modèle utilisé par les runners avec propriétaire.
+Une connexion référence les identifiants nécessaires pour exécuter une action sur votre service. Les identifiants sont stockés localement avec le runner, et la connexion pointe vers eux. Vous pouvez utiliser une connexion de deux manières :
 
-Une connexion remplit deux fonctions :
+- **Attachée à un runner** : La connexion autorise également l'accès. Elle cible un seul runner, de sorte que les identifiants ne sont utilisés que par le runner souhaité. Les runners avec propriétaire utilisent ce modèle, aussi bien parmi les runners autonomes que parmi ceux du Datadog Agent.
+- **Connexion avec identifiants uniquement** : La connexion n'a aucun runner attaché et fournit uniquement des identifiants. Une [Execution Policy](#execution-policies) autorise l'action, et la connexion fonctionne sur tout Agent cible qui définit les identifiants référencés. Les connexions avec identifiants uniquement prennent en charge les actions HTTP et MongoDB sur les runners du Datadog Agent 7.86 ou version ultérieure.
 
-- **Elle fait référence aux identifiants** nécessaires pour exécuter une action sur votre service. Les identifiants eux-mêmes (par exemple un API token, ou un nom d'utilisateur et un mot de passe) sont stockés localement avec le runner, dans un fichier d'identifiants sur son host ou conteneur ; la connexion y fait référence.
-- **Elle associe ces identifiants à un seul runner.** Une connexion cible un seul runner, de sorte que les identifiants ne sont utilisés que par le runner que vous avez prévu.
+Sur les runners du Datadog Agent 7.86 ou version ultérieure, l'un ou l'autre type de connexion peut utiliser les [identifiants de runner][5] définis dans la configuration de l'Agent. Les runners autonomes utilisent des fichiers d'identifiants.
 
 Pour utiliser une connexion dans un workflow ou une application, vous devez disposer de l'autorisation appropriée pour cette connexion. L'accès à une connexion peut être restreint afin que seules les personnes qui en ont besoin puissent l'utiliser dans leurs workflows et leurs applications.
 
@@ -77,5 +79,7 @@ Pour obtenir les instructions de configuration complètes (création, modificati
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /fr/actions/private_actions/enroll_runner/
-[2]: /fr/actions/private_actions/execution_policies/
+[2]: /fr/actions/execution_policies/
 [3]: /fr/actions/connections/
+[4]: /fr/actions/connections/private_action_credentials/
+[5]: /fr/actions/connections/private_action_credentials/#runner-credentials-in-the-datadog-agent

@@ -3,7 +3,7 @@ description: Datadog 정적 코드 분석(SAST) 구성에 대한 참조 문서�
   다룹니다.
 title: 정적 코드 분석(SAST) 구성
 ---
-기본적으로 Datadog Static Code Analysis(SAST)는 각 프로그래밍 언어에 대하여 [Datadog의 기본 규칙 세트][6]를 사용해 리포지토리를 스캔합니다. 심각도, 경로 및 기타 파라미터와 함께 실행할 규칙 세트와 규칙을 사용자 지정할 수 있습니다. 이러한 설정은 Datadog 또는 `code-security.datadog.yaml` 파일의 Code Security 구성에서 `sast` 키 아래에 구성하세요.
+기본적으로 Datadog Static Code Analysis(SAST)는 각 프로그래밍 언어에 대하여 [Datadog의 기본 규칙 세트][6]를 사용해 리포지토리를 스캔합니다. 심각도, 경로 및 기타 파라미터와 함께 실행할 규칙 세트와 규칙을 사용자 지정할 수 있습니다. 이러한 설정은 Datadog 또는 `code-security.datadog.yaml` 파일의 Code Security 구성에 있는 `sast` 키 아래에서 구성하세요.
 
 구성 위치, 우선순위 및 병합에 대한 자세한 내용은 [Code Security 구성 참조][26]를 참조하세요.
 
@@ -45,7 +45,7 @@ AI 네이티브 SAST 규칙 ID는 `datadog/<rule-name>` 형식(예: `datadog/typ
 `use-default-rulesets` 설정은 기존 SAST 및 AI 네이티브 SAST 규칙 세트 모두에 적용됩니다. `use-default-rulesets: false`를 설정하는 경우, 실행하려는 모든 기존 및 AI 네이티브 SAST 규칙 세트를 포함하세요. 예를 들어, 다음 구성은 Ruby Security 및 AI 네이티브 SAST 규칙 세트를 실행합니다.
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   use-default-rulesets: false
   use-rulesets:
@@ -56,7 +56,7 @@ sast:
 다른 기본 규칙 세트는 유지하면서 특정 AI 네이티브 SAST 규칙 세트를 비활성화하려면 `ignore-rulesets`에 추가하세요.
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   use-default-rulesets: true
   ignore-rulesets:
@@ -70,7 +70,7 @@ sast:
 구성 파일은 `schema-version` 키로 시작해야 하며, 그 뒤에 분석 구성이 포함된 `sast` 키가 와야 합니다. 구성의 구조는 아래와 같습니다.
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   use-default-rulesets: true
   use-rulesets:
@@ -141,7 +141,7 @@ sast:
 
 | **속성** | **유형** | **설명** | **기본값** | **최소 `schema-version`** |
 | --- | --- | --- | --- | --- |
-| `only-paths` | 배열 | 파일 경로 또는 glob 패턴입니다. 이 패턴과 일치하는 파일만 이 규칙 세트에서 처리됩니다. | 없음 | `v1.0` |
+| `only-paths` | 배열 | 파일 경로 또는 glob 패턴 이 패턴과 일치하는 파일만 이 규칙 세트에서 처리됩니다. | 없음 | `v1.0` |
 | `ignore-paths` | 배열 | 이 규칙 세트의 분석에서 제외할 파일 경로 또는 glob 패턴입니다. | 없음 | `v1.0` |
 | `rule-configs` | 객체 | 규칙 이름에서 해당 구성으로의 맵입니다. | 없음 | `v1.0` |
 
@@ -151,8 +151,8 @@ sast:
 
 | **속성** | **유형** | **설명** | **기본값** | **최소 `schema-version`** |
 | --- | --- | --- | --- | --- |
-| `only-paths` | 배열 | 파일 경로 또는 glob 패턴입니다. 이 규칙은 이러한 패턴과 일치하는 파일에만 적용됩니다. | 없음 | `v1.0` |
-| `ignore-paths` | 배열 | 제외할 파일 경로 또는 glob 패턴입니다. 이 규칙은 이러한 패턴과 일치하는 파일에는 적용되지 않습니다. | 없음 | `v1.0` |
+| `only-paths` | 배열 | 파일 경로 또는 glob 패턴 이 규칙은 이러한 패턴과 일치하는 파일에만 적용됩니다. | 없음 | `v1.0` |
+| `ignore-paths` | 배열 | 제외할 파일 경로 또는 glob 패턴. 이 규칙은 이러한 패턴과 일치하는 파일에는 적용되지 않습니다. | 없음 | `v1.0` |
 | `arguments` | 객체 | 규칙에 대한 파라미터 및 값입니다. 값은 스칼라일 수도 있고 경로별로 정의할 수도 있습니다. | 없음 | `v1.0` |
 | `severity` | 문자열 또는 객체 | 규칙 심각도입니다. 유효한 값은 `ERROR`, `WARNING`, `NOTICE`, `NONE`입니다. 단일 값일 수도 있고 경로별로 정의할 수도 있습니다. | 없음 | `v1.0` |
 | `category` | 문자열 | 규칙 카테고리입니다. 유효한 값은 `BEST_PRACTICES`, `CODE_STYLE`, `ERROR_PRONE`, `PERFORMANCE`, `SECURITY`입니다. | 없음 | `v1.0` |
@@ -183,29 +183,29 @@ sast:
 
    | **키** | **유형** | **설명** | **기본값** |
    | --- | --- | --- | --- |
-   | `/` | 임의 | 특정 경로가 일치하지 않을 때의 기본값입니다. | 없음 |
-   | `specific path` | 임의 | 지정된 경로 또는 glob 패턴과 일치하는 파일에 대한 값입니다. | 없음 |
+   | `/` | 임의 | 특정 경로가 일치하지 않을 때의 기본값입니다. | None |
+   | `specific path` | 임의 | 지정된 경로 또는 glob 패턴과 일치하는 파일에 대한 값입니다. | None |
 
 `category` 필드는 전체 리포지토리에 대해 하나의 문자열 값을 취합니다.
 
 ## 전역 구성 {#global-configuration}
 
-`global-config` 객체는 리포지토리 전체의 설정을 제어합니다.
+The `global-config` object controls repository-wide settings:
 
 | **속성** | **유형** | **설명** | **기본값** | **최소 `schema-version`** |
 | --- | --- | --- | --- | --- |
-| `only-paths` | 배열 | 파일 경로 또는 glob 패턴입니다. 일치하는 파일만 분석됩니다. | 없음 | `v1.0` |
-| `ignore-paths` | 배열 | 제외할 파일 경로 또는 glob 패턴입니다. 일치하는 파일은 분석되지 않습니다. | 없음 | `v1.0` |
+| `only-paths` | Array | File paths or glob patterns. Only matching files are analyzed. | 없음 | `v1.0` |
+| `ignore-paths` | Array | File paths or glob patterns to exclude. Matching files are not analyzed. | 없음 | `v1.0` |
 | `use-gitignore` | 불리언 | `ignore-paths`에 `.gitignore` 파일의 항목을 포함할지 여부입니다. | `true` | `v1.0` |
 | `ignore-generated-files` | 불리언 | `ignore-paths`에 일반적인 생성 파일 패턴을 포함할지 여부입니다. | `true` | `v1.0` |
-| `max-file-size-kb` | 숫자 | 분석할 최대 파일 크기(kB)입니다. 이보다 더 큰 파일은 무시됩니다. | `200` | `v1.0` |
+| `max-file-size-kb` | Number | Maximum file size (in kB) to analyze. 이보다 더 큰 파일은 무시됩니다. | `200` | `v1.0` |
 
 구성 예시:
 
 이 예시는 기본 규칙 세트를 비활성화하므로, Python용 AI 네이티브 SAST를 유지하기 위해 `python-ai_sast`를 명시적으로 포함합니다.
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   use-default-rulesets: false
   use-rulesets:
@@ -264,7 +264,7 @@ sast:
 
 ## 레거시 구성 {#legacy-configuration}
 
-Datadog 정적 코드 분석(SAST)은 이전에 다른 구성 파일(`static-analysis.datadog.yml`) 및 스키마를 사용했습니다. 이 스키마는 더 이상 사용되지 않으며 새로 업데이트되지 않지만, `datadog-static-analyzer` 리포지토리에 [문서화][25]되어 있습니다.
+Datadog Static Code Analysis (SAST)는 이전에 다른 구성 파일(`static-analysis.datadog.yml`) 및 스키마를 사용했습니다. 이 스키마는 더 이상 사용되지 않으며 새로 업데이트되지 않지만, `datadog-static-analyzer` 리포지토리에 [문서화][25]되어 있습니다.
 
 두 파일이 모두 존재하는 경우 `code-security.datadog.yaml`이 `static-analysis.datadog.yml`보다 우선합니다.
 
@@ -275,7 +275,7 @@ Datadog 정적 코드 분석(SAST)은 이전에 다른 구성 파일(`static-ana
 `code-security.datadog.yaml` 파일에 규칙 구성을 추가하세요. 다음 예시는 모든 디렉터리에 대해 규칙 `javascript-express/reduce-server-fingerprinting`을 무시합니다.
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.0
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   ruleset-configs:
     javascript-express:
@@ -290,7 +290,7 @@ sast:
 `code-security.datadog.yaml` 파일에 규칙 구성을 추가하세요. 다음 예시는 특정 파일에 대해 규칙 `javascript-express/reduce-server-fingerprinting`을 무시합니다. 경로별로 무시하는 방법에 대한 자세한 내용은 [구성 사용자 지정](#customize-your-configuration)을 참조하세요.
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.0
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   ruleset-configs:
     javascript-express:

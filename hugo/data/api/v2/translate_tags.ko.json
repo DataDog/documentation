@@ -1,4 +1,12 @@
 {
+  "ai-gateway": {
+    "name": "AI Gateway",
+    "description": "AI Gateway는 애플리케이션의 LLM 요청을 연결된 모델 제공업체로 라우팅하며,\n조직의 라우팅, 액세스, 지출, 속도 제한 및 데이터 캡처 규칙을 적용합니다.\n\n이러한 엔드포인트를 사용하면 다음 작업을 구성할 수 있습니다.\n\n- 제공업체: 조직이 연결하는 모델 제공업체와 각 제공업체가 제공하는 모델 및 가격 책정.\n- 라우팅 규칙: 애플리케이션이 호출하는 명명된 경로와 각 경로를 제공하는 모델.\n- 액세스: 누가 어떤 모델을 사용할 수 있는지 결정하는 인바운드 라우팅 정책 및 모델 그룹.\n- 예산 및 속도 제한: 지출 한도 및 요청 제한, 그리고 현재 사용량.\n- 데이터 캡처 및 거버넌스: 기록되는 요청 데이터 및 조직 전체 제어."
+  },
+  "ai-guard": {
+    "name": "AI Guard",
+    "description": "프롬프트 인젝션 및 탈옥 시도와 같은 보안 위협에 대해 LLM 상호 작용을 평가합니다."
+  },
   "api-management": {
     "name": "API 관리",
     "description": "Datadog API를 통해 API 엔드포인트를 구성하세요."
@@ -25,11 +33,15 @@
   },
   "action-connection": {
     "name": "Action Connection",
-    "description": "Action connection은 설치된 통합을 확장하며 Datadog의 Workflow Automation 및 App Builder 제품을 사용하여 서드파티 시스템\n(예: AWS, GitLab 및 Statuspage)에서 작업을 수행할 수 있게 해줍니다.\n\nDatadog의 통합은 Slack, Microsoft Teams, PagerDuty, Opsgenie,\nJIRA, GitHub 및 Statuspage에 대한 인증을 자동으로 제공합니다. Workflow Automation 및 App Builder에서 이러한 도구에 액세스하기 위해\n추가 연결을 설정할 필요가 없습니다.\n\nDatadog은 연결 편집 및 결정에 대해 세분화된 액세스 제어를 제공합니다."
+    "description": "Action connection은 설치된 통합을 확장하며 Datadog의 Workflow Automation 및 App Builder 제품을 사용하여 서드파티 시스템\n(예: AWS, GitLab 및 Statuspage)에서 작업을 수행할 수 있게 해줍니다.\n\nDatadog의 통합은 Slack, Microsoft Teams, PagerDuty, Opsgenie,\nJIRA, GitHub 및 Statuspage에 대한 인증을 자동으로 제공합니다. Workflow Automation 및 App Builder에서 이러한 도구에 액세스하기 위해\n추가 연결을 설정할 필요가 없습니다.\n\n자체 GitHub 앱 또는 개인 액세스 토큰으로 인증하려면 GitHub 연결을 생성합니다.\n\nDatadog은 연결 편집 및 결정에 대해 세분화된 액세스 제어를 제공합니다."
   },
   "actions-datastores": {
     "name": "Actions Datastores",
     "description": "Actions Datastore API를 활용하여 조직에서 소유한 데이터 저장소의\n항목을 생성, 수정 및 삭제합니다."
+  },
+  "agent-health": {
+    "name": "Agent Health",
+    "description": "조직 전체의 미해결 Agent Health 문제를 나열하고, 사용 가능한 해결 조치와 함께 문제를 조회합니다. 문제는 노드 Agent, Cluster Agent 및 OpenTelemetry 수집기에 의해 보고됩니다. `resource_id`의 의미는 `resource_kind`에 따라 다르며, `host`는 호스트 이름, `deployment`(노드 Agent)는 DaemonSet UID, `cluster`는 클러스터 UUID, `cluster_agent`는 Cluster Agent를 실행하는 호스트의 호스트 이름, `otel`은 OpenTelemetry 수집기 ID를 나타냅니다."
   },
   "agent-observability": {
     "name": "Agent Observability",
@@ -40,8 +52,12 @@
     "description": "Datadog Agentless Scanning은 호스트, 실행 중인 컨테이너 및\n서버리스 함수의 위험과 취약성에 대한 가시성을 제공합니다. 이 모든 것이\n모든 호스트에, 또는 에이전트를 설치할 수 없는 곳에 에이전트를 설치하지 않아도 제공됩니다.\nAgentless는 스토리지를 대상으로 Sensitive Data Scanning 기능도 제공합니다.\n자세한 정보는 https://www.datadoghq.com/blog/agentless-scanning/을 참조하세요."
   },
   "annotations": {
-    "name": "Annotations",
+    "name": "주석",
     "description": "대시보드와 노트북에 주석을 추가하여 배포, 인시던트 또는 기타 중요한 시점의 이벤트를 표시합니다."
+  },
+  "anthropic-usage-and-costs-integration": {
+    "name": "Anthropic Usage and Costs 통합",
+    "description": "Datadog Anthropic Usage and Costs 통합 계정 및 계정 리소스를 관리합니다.\n구성합니다. 자세한 정보는\n[Anthropic Usage and Costs 통합 페이지](https://docs.datadoghq.com/integrations/anthropic-usage-and-costs/)에서\n참조하세요."
   },
   "app-builder": {
     "name": "App Builder",
@@ -59,13 +75,25 @@
     "name": "AuthN Mappings",
     "description": "[AuthN Mappings API](https://docs.datadoghq.com/account_management/authn_mapping/?tab=example)는\nIdentity Provider에서 전송된 속성을 사용하여 사용자 그룹을 Datadog의 역할에\n자동으로 매핑하는 데 사용됩니다. 이러한 엔드포인트를 사용해 AuthN Mappings를 관리하세요."
   },
+  "azure-openai-integration": {
+    "name": "Azure OpenAI 통합",
+    "description": "Datadog Azure OpenAI 통합 계정 및 계정 리소스를 관리합니다.\n구성합니다. 자세한 정보는\n[Azure OpenAI 통합 페이지](https://docs.datadoghq.com/integrations/azure-openai/)에서\n참조하세요."
+  },
   "bits-ai": {
     "name": "Bits AI",
     "description": "Bits AI 엔드포인트를 사용하여 AI 기반 조사를 검색하세요."
   },
+  "bits-security-analyst": {
+    "name": "Bits Security Analyst",
+    "description": "Bits Security Analyst 엔드포인트를 사용하여 Cloud SIEM 신호에 대한 조사를 시작하고, 해당 신호에 대한\n조사를 찾고, 조사의 판정과 조사 결과를 확인하고, 조사 건수를 집계합니다. 관리 대상:\nBits Security Analyst가 모든 조사에서 참조하는 조직 컨텍스트"
+  },
   "ci-visibility-github-accounts": {
     "name": "CI Visibility GitHub Accounts",
     "description": "GitHub 계정 및 리포지토리의 CI Visibility 옵트인 상태를 관리하세요. 자세한 정보는\n[CI Visibility GitHub Actions 설정 페이지](https://docs.datadoghq.com/continuous_integration/pipelines/github/)를\n참조하세요."
+  },
+  "ci-visibility-logs": {
+    "name": "CI Visibility 로그",
+    "description": "CI Visibility를 위해 HTTP를 통해 CI 작업 로그를 전송합니다."
   },
   "ci-visibility-pipelines": {
     "name": "CI Visibility Pipelines",
@@ -93,31 +121,39 @@
   },
   "csm-threats": {
     "name": "CSM Threats",
-    "description": "Workload Protection은 환경 전체에서 파일, 네트워크, 프로세스 활동을 모니터링하여 인프라를 노리는 실시간 위협을 탐지합니다. Workload Protection 설정에 대한 자세한 정보는 [Workload Protection](https://docs.datadoghq.com/security/workload_protection/)을 참조하세요.\n\n**참고**: 이러한 엔드포인트는 US1-FED 사이트 사용 여부에 따라 구분됩니다. 사용 중인 사이트의 리소스를 참조하세요."
+    "description": "Workload Protection은 환경 전체에서 파일, 네트워크, 프로세스 활동을 모니터링하여 인프라를 노리는 실시간 위협을 탐지합니다. Workload Protection 설정에 대한 자세한 정보는 [Workload Protection](https://docs.datadoghq.com/security/workload_protection/)을 참조하세요.\n\n**참고**: `/api/v2/security_monitoring/cloud_workload_security` 엔드포인트는 더 이상 사용되지 않습니다. US1-FED를 포함한 모든 사이트에서 `/api/v2/remote_config/products/cws` 엔드포인트를 사용하세요."
   },
   "case-management": {
-    "name": "Case Management",
-    "description": "**참고**: Work Management는 Case Management의 UI 이름입니다. 이러한 API 엔드포인트 및 권한에서는 `case` 용어를 사용합니다.\n\nWork Management에서 작업 항목 및 프로젝트를 확인하고 관리합니다. 자세한 정보는 [Work Management](https://docs.datadoghq.com/incident_response/work_management/)를 참조하세요."
+    "name": "Work Management",
+    "description": "Work Management에서 작업 항목 및 프로젝트를 확인하고 관리합니다. API 경로, 리소스 유형 및 권한은 `case` 용어를 유지합니다. 자세한 정보는 [Work Management](https://docs.datadoghq.com/incident_response/work_management/)를 참조하세요."
   },
   "case-management-attribute": {
-    "name": "Case Management Attribute",
-    "description": "Case Management 내에서 사용자 지정 속성을 조회하고 구성합니다. 자세한 정보는 [Case Management 페이지](https://docs.datadoghq.com/service_management/case_management/)를 참조하세요."
+    "name": "Work Management 속성",
+    "description": "Work Management 내에서 사용자 지정 속성을 조회하고 구성합니다. 자세한 정보는 [Work Management 페이지](https://docs.datadoghq.com/incident_response/work_management/)를 참조하세요."
   },
   "case-management-type": {
-    "name": "Case Management Type",
-    "description": "Case Management 내에서 사례 유형을 조회하고 구성합니다. 자세한 정보는 [Case Management 페이지](https://docs.datadoghq.com/service_management/case_management/)를 참조하세요."
+    "name": "Work Management Type",
+    "description": "Work Management 내에서 작업 항목 유형을 조회하고 구성합니다. 자세한 정보는 [Work Management 페이지](https://docs.datadoghq.com/incident_response/work_management/)를 참조하세요."
   },
-  "change-management": {
-    "name": "Change Management",
-    "description": "Change Management에서 변경 요청을 확인하고 관리합니다. 자세한 정보는 [Case Management 페이지](https://docs.datadoghq.com/service_management/case_management/)를 참조하세요."
+  "chatgpt-enterprise-integration": {
+    "name": "ChatGPT Enterprise 통합",
+    "description": "Datadog ChatGPT Enterprise 통합 계정 및 계정 리소스를 관리합니다.\n구성합니다. 자세한 정보는\n[ChatGPT Enterprise 통합 페이지](https://docs.datadoghq.com/integrations/chatgpt-enterprise/)를\n참조하세요."
+  },
+  "claude-compliance-integration": {
+    "name": "Claude Compliance 통합",
+    "description": "Datadog Claude Compliance 통합 계정 및 계정 리소스를 관리합니다.\n구성합니다. 자세한 정보는\n[Claude Compliance 통합 페이지](https://docs.datadoghq.com/integrations/anthropic-compliance-logs/)를\n참조하세요."
   },
   "cloud-authentication": {
     "name": "Cloud Authentication",
-    "description": "Datadog API를 통해 페르소나 및 수집 인증을 위한 AWS 클라우드 인증 매핑을 구성합니다."
+    "description": "Datadog API를 통한 페르소나 및 인테이크 인증을 위해 AWS, GitHub, HCP Terraform 및 사용자 지정 OIDC 클라우드 인증을 구성합니다."
   },
   "cloud-cost-management": {
     "name": "Cloud Cost Management",
     "description": "Cloud Cost Management API를 사용하면 AWS, Azure, Google Cloud의 Cloud Cost Management 계정을 설정, 편집, 삭제할 수 있습니다. [메트릭 엔드포인트](https://docs.datadoghq.com/api/latest/metrics/#query-timeseries-data-across-multiple-products)와 `cloud_cost` 데이터 소스를 사용하면 비용 데이터를 쿼리할 수 있습니다. 자세한 정보는 [Cloud Cost Management 설명서](https://docs.datadoghq.com/cloud_cost_management/)를 참조하세요."
+  },
+  "cloud-integrations": {
+    "name": "클라우드 Integrations",
+    "description": "Datadog 클라우드 통합 계정 및 해당 구성 스키마를 관리합니다.\n클라우드 통합에 대해 읽어보려면\nhttps://docs.datadoghq.com/integrations/."
   },
   "cloud-network-monitoring": {
     "name": "Cloud Network Monitoring",
@@ -131,9 +167,13 @@
     "name": "Code Coverage",
     "description": "Code Coverage에서 코드 커버리지 데이터를 가져오고 분석합니다. 자세한 정보는 [Code Coverage 페이지](https://docs.datadoghq.com/code_coverage/)를 참조하세요."
   },
+  "code-security": {
+    "name": "Code Security",
+    "description": "Rego로 작성된 사용자 지정 IaC(Infrastructure as Code) 규칙과 같은 Code Security 구성을 관리합니다.\n자세한 내용은 [Code Security](https://docs.datadoghq.com/security/code_security/)를 참조하세요."
+  },
   "compliance": {
     "name": "Compliance",
-    "description": "Datadog Cloud Security Misconfigurations는 클라우드 리소스 전반의 규정 준수\n규칙 및 발견 사항을 통합된 보기로 제공하여 HIPAA, SOC 2, ISO 27001과 같은\n업계 프레임워크 및 사용자 지정 프레임워크를 기준으로 보안 태세를 평가할 수 있도록\n지원합니다. 자세한 정보는 https://docs.datadoghq.com/security/cloud_security_management/misconfigurations/#maintain-compliance-with-industry-frameworks-and-benchmarks를 참조하세요."
+    "description": "Datadog Cloud Security Misconfigurations는 클라우드 리소스 전반의 규정 준수\n규칙 및 발견 사항을 통합된 보기로 제공하여 HIPAA, SOC 2, ISO 27001과 같은\n산업 프레임워크(예: HIPAA, SOC 2, ISO 27001) 및 사용자 지정에 대한 보안 태세\n지원합니다. 자세한 정보는 https://docs.datadoghq.com/security/cloud_security_management/misconfigurations/#maintain-compliance-with-industry-frameworks-and-benchmarks를 참조하세요."
   },
   "confluent-cloud": {
     "name": "Confluent Cloud",
@@ -145,7 +185,11 @@
   },
   "containers": {
     "name": "Containers",
-    "description": "Containers API를 사용하면 조직의 컨테이너 데이터를 쿼리할 수 있습니다. 자세한 정보는 [Container Monitoring 페이지](https://docs.datadoghq.com/containers/)를 참조하세요."
+    "description": "Containers API를 사용하면 조직의 컨테이너 데이터를 쿼리할 수 있습니다.\n자세한 정보는 [Container Monitoring 페이지](https://docs.datadoghq.com/containers/)를 참조하세요."
+  },
+  "coreweave-integration": {
+    "name": "CoreWeave 통합",
+    "description": "Datadog CoreWeave 통합 계정 및 계정 리소스를 관리합니다.\n구성합니다. 자세한 정보는\n[CoreWeave 통합 페이지](https://docs.datadoghq.com/integrations/coreweave/)를\n참조하세요."
   },
   "customer-org": {
     "name": "Customer Org",
@@ -158,10 +202,6 @@
   "dem": {
     "name": "DEM",
     "description": "Digital Experience Monitoring 여정을 관리하세요."
-  },
-  "dora-metrics": {
-    "name": "DORA Metrics",
-    "description": "DORA Metrics 이벤트를 검색, 전송 또는 삭제하여 소프트웨어 제공 성능을 측정하고 개선합니다. 자세한 정보는 [DORA Metrics 페이지](https://docs.datadoghq.com/dora_metrics/)를 참조하세요.\n\n**참고**: DORA Metrics는 US1-FED 사이트에서 사용할 수 없습니다."
   },
   "dashboard-lists": {
     "name": "Dashboard Lists",
@@ -177,7 +217,7 @@
   },
   "dashboards": {
     "name": "Dashboards",
-    "description": "조회 수, 마지막 편집 시간, 위젯 수 및 품질 점수를 비롯한\n조직의 대시보드 사용 통계를 확인합니다. 자세한 정보는\n[Dashboards 설명서](https://docs.datadoghq.com/dashboards/)를\n참조하세요."
+    "description": "조회 수, 마지막 편집 시간, 위젯 수 및 품질 점수를 비롯한\n조직의 대시보드 사용 통계를 확인합니다. 자세한 정보는\n[대시보드 설명서](https://docs.datadoghq.com/dashboards/)를\n참조하세요."
   },
   "data-deletion": {
     "name": "Data Deletion",
@@ -187,25 +227,37 @@
     "name": "Data Observability",
     "description": "데이터 관측 가능성 모니터를 관리하고 실행합니다."
   },
+  "databricks-integration": {
+    "name": "Databricks 통합",
+    "description": "Datadog Databricks 통합 계정 및 계정 리소스를 직접 관리합니다.\n통합을 구성합니다. 자세한 정보는\n[Databricks 통합 페이지](https://docs.datadoghq.com/integrations/databricks/)를\n참조하세요."
+  },
   "datasets": {
     "name": "데이터셋",
     "description": "Datadog의 데이터 액세스 제어는 시스템 관리자와 액세스 관리자가 민감한 데이터에 대한 액세스 권한을\n규제하게 해주는 기능입니다. Restricted Datasets를 정의하면 특정 팀 또는 역할만 특정 유형의 텔레메트리\n(예: 로그, 트레이스, 메트릭, RUM 데이터)를 확인할 수 있습니다."
   },
+  "delivery-performance": {
+    "name": "배포 성능",
+    "description": "Delivery Performance(이전 명칭: DORA Metrics) 이벤트를 검색, 전송 또는 삭제하여 소프트웨어 제공 성능을 측정하고 개선합니다. 자세한 내용은 [Delivery Performance 페이지](https://docs.datadoghq.com/delivery_performance/)를 참조하세요.\n\n**참고**: Delivery Performance는 US1-FED 사이트에서 사용할 수 없습니다."
+  },
   "deployment-gates": {
     "name": "Deployment Gates",
-    "description": "이 API를 사용해 배포 게이트를 관리하면 배포로 인한 인시던트 발생 확률 및 그로 인한 영향을 줄일 수 있습니다. 자세한 정보는 [Deployment Gates 설명서](https://docs.datadoghq.com/deployment_gates/)를 참조하세요."
+    "description": "이 API를 사용해 Deployment Gates를 관리하면 배포로 인한 인시던트 발생 확률 및 그로 인한 영향을 줄일 수 있습니다. 자세한 정보는 [Deployment Gates 설명서](https://docs.datadoghq.com/deployment_gates/)를 참조하세요."
   },
   "domain-allowlist": {
     "name": "Domain Allowlist",
     "description": "Datadog API를 통해 직접 Datadog 이메일 도메인 허용 목록을 구성합니다.\n이메일 도메인 허용 목록은 특정 Datadog 이메일을 보낼 수 있는 도메인을 제어합니다.\n자세한 정보는 [도메인 허용 목록 문서 페이지](https://docs.datadoghq.com/account_management/org_settings/domain_allowlist)를 참조하세요."
   },
   "downtimes": {
-    "name": "다운타임",
-    "description": "**참고**: Downtime V2는 현재 비공개 베타 상태입니다. 액세스 권한을 요청하려면 [Datadog 지원팀](https://docs.datadoghq.com/help/)에 문의하세요.\n\n[가동 중지 예약](https://docs.datadoghq.com/monitors/notify/downtimes)을 사용하면\n특정 범위를 알림에서 전역적으로 제외할 수 있으므로 모니터 알림을 더욱 세밀하게\n제어할 수 있습니다 시작 및 종료 시간을 예약할 수 있는 가동 중지 설정을 사용하면\n지정된 Datadog 태그와 관련된 모든 경보가 발생하지 않습니다."
+    "name": "가동 중지",
+    "description": "[가동 중지 예약](https://docs.datadoghq.com/monitors/notify/downtimes)을 사용하면\n특정 범위를 알림에서 전역적으로 제외할 수 있으므로 모니터 알림을 더욱 세밀하게\n제어할 수 있습니다 시작 및 종료 시간을 예약할 수 있는 가동 중지 설정을 사용하면\n지정된 Datadog 태그와 관련된 모든 경보가 발생하지 않습니다."
   },
-  "elastic-cloud-integration-accounts": {
-    "name": "Elastic Cloud Integration Accounts",
-    "description": "Datadog API를 통해 직접 Datadog Elastic Cloud 통합 계정을 관리합니다.\n계정을 생성, 업데이트 및 삭제하고, 인증 및 설정을 구성하며, 클러스터 메트릭,\n인덱스 통계, 샤드 통계, 보류 중인 작업 및 스냅샷 수명 주기 관리 통계와 같은\n데이터 흐름을 활성화하거나 비활성화할 수 있습니다. 자세한 정보는\n[Elastic Cloud 통합 페이지](https://docs.datadoghq.com/integrations/elastic-cloud/)를\n참조하세요."
+  "elastic-cloud-integration": {
+    "name": "Elastic Cloud 통합",
+    "description": "Datadog Elastic Cloud 통합 계정 및 계정 리소스를 관리합니다.\n구성합니다. 자세한 정보는\n[Elastic Cloud 통합 페이지](https://docs.datadoghq.com/integrations/elastic-cloud/)를\n참조하세요."
+  },
+  "end-user-device-monitoring": {
+    "name": "End User Device Monitoring",
+    "description": "최종 사용자 노트북, 데스크톱에서 Datadog Agent가 보고한 장치를 검사하고,\n모바일 장치에서 보고된 장치도 상태, 하드웨어 및 연결 속성과 함께 검사합니다."
   },
   "entity-integration-configs": {
     "name": "Entity Integration Configs",
@@ -219,13 +271,21 @@
     "name": "Error Tracking",
     "description": "Error Tracking 내부의 문제를 조회하고 관리합니다. 자세한 정보는 [Error Tracking 페이지](https://docs.datadoghq.com/error_tracking/)를 참조하세요."
   },
+  "event-pipelines": {
+    "name": "이벤트 Pipelines",
+    "description": "이벤트 파이프라인은 이벤트가 수집된 후 저장되기 전에 이벤트를 파싱, 보강 및 정규화합니다.\n각 파이프라인은 필터와 일치하는 이벤트에 순서가 지정된 프로세서 목록을 적용하며,\n파이프라인은 조직에서 지정한 파이프라인 순서대로 실행됩니다.\n\n프로세서는 파이프라인의 일부로 인라인에서 관리하며, 생성, 업데이트, 제거 또는 순서 변경은\n파이프라인을 업데이트하여 수행합니다."
+  },
   "events": {
-    "name": "Events",
+    "name": "이벤트",
     "description": "Event Management API를 사용하면 이벤트를 프로그램 방식으로 Events Explorer에 게시하고, Events Explorer에서 이벤트를 가져올 수 있습니다. 자세한 정보는 [Event Management 페이지](https://docs.datadoghq.com/service_management/events/)를 참조하세요.\n\n**2025년 3월 1일부터 Datadog 모니터 이벤트 `aggregation_key` 업데이트:** Datadog 모니터 이벤트의 `aggregation_key`는 각 Monitor ID에 대해 고유합니다. 3월 1일부터 이 키에는 Monitor Group도 포함되므로 *Monitor ID 및 Monitor Group*별로 고유하게 됩니다. 대시보드 쿼리 또는 Event API에서 모니터링 이벤트 `aggregation_key`를 사용하는 경우, `@monitor.id`를 사용하는 방식으로 마이그레이션해야 합니다. 궁금한 점이 있으시면 [지원팀](https://www.datadoghq.com/support/)에 문의하세요."
   },
   "execution-policy": {
     "name": "Execution Policy",
-    "description": "Execution Policy는 Datadog Action Platform에서 인프라를 대상으로 실행할 수 있는 작업과\n실행 위치를 제어합니다. 각 정책은 효과(허용 또는 거부)를\n작업 패턴과 페어링하며, 해당 결정의 범위를 특정 Kubernetes\n네임스페이스, 스크립트 또는 원격 셸 경로로 지정할 수 있습니다."
+    "description": "Execution Policy는 Datadog Action Platform에서 인프라를 대상으로 실행할 수 있는 작업과\n및 위치. 각 정책은 효과(허용 또는 거부)를 작업 패턴과 쌍으로 연결하며,\n해당 결정을 특정 리소스로 제한할 수 있습니다."
+  },
+  "experiments": {
+    "name": "실험",
+    "description": "실험, 메트릭, 주제 유형, SQL 모델 및 프로토콜을 생성하고 관리합니다."
   },
   "fastly-integration": {
     "name": "Fastly Integration",
@@ -233,7 +293,7 @@
   },
   "feature-flags": {
     "name": "Feature Flags",
-    "description": "기능 플래그와 환경을 관리합니다."
+    "description": "기능 플래그, 환경 및 승인 제안을 관리합니다."
   },
   "fleet-automation": {
     "name": "Fleet Automation",
@@ -246,6 +306,14 @@
   "gcp-integration": {
     "name": "GCP Integration",
     "description": "Datadog API를 통해 직접 Datadog-Google Cloud Platform(GCP)\n통합을 구성합니다. [Datadog-Google Cloud Platform 통합](https://docs.datadoghq.com/integrations/google_cloud_platform)에 대해 자세히 알아보세요."
+  },
+  "gpu-benchmarks": {
+    "name": "GPU 벤치마크",
+    "description": "GPU 벤치마크는 OpenAI 호환 추론 엔드포인트에 부하를 보내고, 설정한 부하에서 첫 토큰 생성 시간, 출력 토큰당 시간, 처리량, 오류를 측정하여 사용자 요청 처리 속도를 확인합니다. Datadog은 각 실행을 이전 실행과 비교하며, GPU Monitoring이 식별한 경우 엔드포인트 뒤에 있는 GPU와 추론 서버를 기록합니다. 벤치마크는 Kubernetes 클러스터의 Cluster Agent에 있는 Private Action Runner를 통해 실행할 수도 있으며, 자체 트래픽 데이터 세트를 재생할 수도 있습니다."
+  },
+  "github-costs-integration": {
+    "name": "GitHub Costs 통합",
+    "description": "Datadog GitHub Costs 통합 계정 및 계정 리소스를 관리합니다.\n구성합니다. 자세한 정보는\n[GitHub Costs 통합 페이지](https://docs.datadoghq.com/integrations/github-costs/)에서\n참조하세요."
   },
   "google-chat-integration": {
     "name": "Google Chat Integration",
@@ -260,7 +328,7 @@
     "description": "Datadog 조직 간 HAMR(High Availability Multi-Region) 연결을 구성합니다.\nHAMR은 다양한 데이터 센터의 기본 조직 및 보조 조직 사이에서 데이터를 동기화된 상태로 유지해\n장애 복구 기능을 제공합니다."
   },
   "ip-allowlist": {
-    "name": "IP Allowlist",
+    "name": "IP 허용 목록",
     "description": "IP Allowlist API는 Datadog API 및 웹 UI에 액세스할 수 있는\nIP 주소를 관리하는 데 사용됩니다. 이 기능은 Intake API 또는\n공개 대시보드에 대한 액세스 권한을 차단하지는 않습니다.\n\n이것은 엔터프라이즈 전용 기능입니다. 액세스 권한을 요청하려면\nDatadog 지원팀에 문의하고, 자세한 정보는 [IP Allowlist 페이지](https://docs.datadoghq.com/account_management/org_settings/ip_allowlist/)를 참조하세요."
   },
   "identity-providers": {
@@ -287,6 +355,10 @@
     "name": "Logs",
     "description": "HTTP를 통해 로그를 검색하고 Datadog 플랫폼으로 보냅니다. 자세한 정보는 [Log Management 페이지](https://docs.datadoghq.com/logs/)를 참조하세요."
   },
+  "logs-archive-searches": {
+    "name": "로그 Archive Search",
+    "description": "Archive Search는 장기 스토리지 아카이브에서 로그를 직접 조회하며, 사전\n재수화 없이 실행되고 스캔된 데이터에 대해서만 요금이 청구됩니다.\n\n검색은 두 가지 모드 중 하나로 실행됩니다. 기본적으로 아카이브를 스캔하고 최대\n일치하는 로그 최대 100,000개를 전용 결과 페이지에 24시간 동안 보관합니다. `rehydration`\n객체를 포함하면 대신 Search & Rehydration이 실행되며, 일치하는 항목을 더 긴\n사용자 지정 보존 기간 동안 보관하고 Log Explorer뿐 아니라 Dashboards와 Notebooks에서도 사용할 수 있습니다.\n\n검색에는 `logs_write_historical_view` 또는 `logs_write_archive_search`가 필요합니다.\n권한이 있어야 합니다. Rehydration에는 `logs_write_historical_view`가 필요합니다.\n\n공용 API는 Archive Search를 생성하기 전에 스캔 크기 추정치를 제공하지 않습니다.\n검색이 완료된 후 [Get an Archive Search][1]\n엔드포인트를 사용하여 실제 스캔된 데이터를 보고하는 최종 `bytes_scanned` 및 `events_scanned` 합계를 검색합니다.\n\n[1]: https://docs.datadoghq.com/api/latest/logs-archive-searches/get-an-archive-search/"
+  },
   "logs-archives": {
     "name": "Logs Archives",
     "description": "아카이브는 수집된 모든 로그를 클라우드 스토리지 시스템으로 전달합니다.\n\n현재 Datadog에 구성된 아카이브 목록은 [Archives 페이지](https://app.datadoghq.com/logs/pipelines/archives)를\n참조하세요."
@@ -304,11 +376,15 @@
     "description": "**참고: 이 엔드포인트는 공개 베타 상태입니다. 피드백이 있으면 [Datadog 지원팀](https://docs.datadoghq.com/help/)에 문의하세요.**\n\n제한 쿼리는 `logs_read_data` 권한으로 읽기 액세스가 허용되는 로그를 제한하는 로그 쿼리입니다.\n제한 쿼리가 있는 역할을 맡은 사용자의 경우, 어떤 로그 쿼리를 실행하든 본인의 Restriction Queries 중 하나와도 일치하는\n로그 이벤트만 반환합니다. 이것은 사용자가 각종 로그 관련 기능(예: 로그 탐색기, Live Tail, 리하이드레이션 등) 또는\n대시보드 위젯의 로그 이벤트를 쿼리해도 마찬가지입니다.\n\n제한 쿼리는 현재 로그 이벤트 중 다음 구성 요소만 사용하도록 지원하고 있습니다.\n\n- 예약된 속성\n- 로그 메시지\n- 태그\n\n로그 데이터에 대한 읽기 액세스를 제한하려면, 로그 이벤트에 팀 태그를 추가해 어느 팀이 해당 이벤트를 소유하는지 표시하고, 제한 쿼리의 범위를 팀 태그의 관련 값으로 지정합니다. 태그를 로그 이벤트에 적용하는 방법은 여러 가지이고, 로그 이벤트 하나에 키는 동일하고(예: team) 값은 다른 태그 여러 개가 포함될 수 있습니다. 다시 말해, 제한 쿼리가 서로 다른 팀 값으로 범위가 지정된 역할에 같은 로그 이벤트가 표시될 수 있다는 뜻입니다.\n\n제한 쿼리를 추가하는 방법에 관한 자세한 정보는 [로그에 RBAC 설정하는 방법](https://docs.datadoghq.com/logs/guide/logs-rbac/?tab=api#restrict-access-to-logs)을 참조하세요."
   },
   "metrics": {
-    "name": "메트릭",
+    "name": "Metrics",
     "description": "메트릭 엔드포인트를 통해 다음을 수행할 수 있습니다.\n\n- 메트릭 데이터를 게시해 Datadog의 대시보드에 그래프로 표시할 수 있게 함\n- 특정 기간의 메트릭 쿼리(시계열 및 스칼라)\n- 태그 구성을 메트릭에 맞춰 수정\n- 메트릭의 태그 및 볼륨 조회\n\n**참고**: 그래프에는 정해진 개수의 포인트만 포함할 수 있고,\n메트릭을 조회하는 시간 프레임이 길어지면\n여러 포인트의 집계를 수행해 정해진 개수 미만으로 유지됩니다.\n\nPost, Patch, Delete `manage_tags` API 메서드는\n`Manage Tags for Metrics` 권한이 있는 사용자만 수행할 수 있습니다.\n\n자세한 정보는 [메트릭 페이지](https://docs.datadoghq.com/metrics/)를 참조하세요."
   },
+  "metrics-filtering": {
+    "name": "메트릭 필터링",
+    "description": "Datadog Agent에서 원치 않는 메트릭을 삭제하거나\n서버 측 수집 중에 삭제하는 Agent 및 서버 메트릭 필터링 규칙을 관리하고, 필터링된 메트릭 항목을 검사합니다."
+  },
   "microsoft-teams-integration": {
-    "name": "Microsoft Teams Integration",
+    "name": "Microsoft Teams 통합",
     "description": "Datadog API를 통해 직접 [Datadog Microsoft Teams 통합](https://docs.datadoghq.com/integrations/microsoft_teams/)을\n구성합니다. 참고: 이러한 엔드포인트는 레거시 커넥터 핸들을 지원하지 않습니다."
   },
   "model-lab-api": {
@@ -319,13 +395,21 @@
     "name": "Monitors",
     "description": "[Monitors](https://docs.datadoghq.com/monitors)를 사용하면 관심 있는 메트릭 또는 검사를 모니터링하고\n정의된 임계값이 초과되면 팀원들에게 알림을 보낼 수 있습니다.\n\n자세한 정보는 [모니터 생성](https://docs.datadoghq.com/monitors/create/types/) 및\n[태그 정책](https://docs.datadoghq.com/monitors/settings/)을 참조하세요."
   },
+  "nebius-cloud-integration": {
+    "name": "Nebius Cloud 통합",
+    "description": "Datadog Nebius Cloud 통합 계정 및 계정 리소스를 관리합니다.\n구성합니다. 자세한 정보는\n[Nebius Cloud 통합 페이지](https://docs.datadoghq.com/integrations/nebius_cloud/)를\n참조하세요."
+  },
   "network-device-monitoring": {
     "name": "Network Device Monitoring",
     "description": "Network Device Monitoring API를 사용하면 장치와 인터페이스 및 그 속성을 가져올 수 있습니다. 자세한 정보는 [Network Device Monitoring 페이지](https://docs.datadoghq.com/network_monitoring/)를 참조하세요."
   },
-  "network-health-insights": {
-    "name": "Network Health Insights",
-    "description": "연결 문제가 발생하는 서비스에 대해 실행 가능한 인사이트를 제공하여 네트워크 상태를 분석합니다.\n인사이트는 DNS 장애 데이터(시간 초과, NXDOMAIN, SERVFAIL, 일반적인 장애),\nTLS 인증서 상태(만료됨, 곧 만료됨) 및 보안 그룹 거부 데이터를 기반으로 도출됩니다."
+  "notebooks": {
+    "name": "Notebooks",
+    "description": "Datadog 노트북을 생성, 읽기, 편집하는 데 사용되는 Notebooks Flavored Markdown은 GitHub\nFlavored Markdown을 기반으로 하며 노트북 콘텐츠용 인코딩을 제공합니다. 전체 문서 Markdown에는 제목이 맨 앞의\nH1으로 포함되며, JSON의 attributes.title은 저장된 동일한 제목을 나타냅니다.\n\n전체 노트북이나 개별 섹션, 작업, 위젯으로 작업합니다. 범위가 지정된 콘텐츠\n작업을 수행하고 ID로 작업 상태와 위젯 정의를 업데이트합니다.\n[Notebooks API 가이드](https://docs.datadoghq.com/notebooks/guide/notebooks_api/) 및\n[Markdown 참조](https://docs.datadoghq.com/notebooks/notebooks_flavored_markdown/)에서 예제를 확인하세요."
+  },
+  "notebooks-folders": {
+    "name": "Notebooks 폴더",
+    "description": "노트북 폴더를 생성하고 관리하며 노트북과 중첩된 폴더를 구성합니다."
   },
   "oauth2-client-public": {
     "name": "OAuth2 Client Public",
@@ -349,11 +433,35 @@
   },
   "on-call-paging": {
     "name": "On-Call Paging",
-    "description": "Datadog API를 통해 직접 [Datadog On-Call](https://docs.datadoghq.com/service_management/on-call/)\n페이지를 트리거하고 관리합니다."
+    "description": "Datadog API를 통해 직접 [Datadog On-Call](https://docs.datadoghq.com/service_management/on-call/)\n페이지를 트리거하고 관리합니다.\n\n**참고**: On-Call Paging 엔드포인트는 조직의 사용자 지정 하위 도메인이나 `api.` 도메인이 아닌 각 Datadog 사이트 전용 On-Call 호스트를 사용합니다. 페이지 생성 요청을 포함한 모든 On-Call Paging 요청을 US1의 `navy.oncall.datadoghq.com`과 같이 해당 Datadog 사이트의 On-Call 호스트로 보냅니다. 이 페이지의 엔드포인트 URL은 선택한 Datadog 사이트의 호스트를 보여줍니다.\n\n호스트는 요청을 수신할 Datadog 사이트만 결정합니다. 액세스 토큰은 요청이 적용될 조직을 결정합니다."
+  },
+  "openai-audit-logs-integration": {
+    "name": "OpenAI Audit Logs 통합",
+    "description": "Datadog OpenAI Audit Logs 통합 계정 및 계정 리소스 관리\n구성합니다. 자세한 정보는\n[OpenAI Audit Logs 통합 페이지](https://docs.datadoghq.com/integrations/openai-audit-logs/)에서 확인하세요.\n참조하세요."
+  },
+  "openai-codex-integration": {
+    "name": "OpenAI Codex 통합",
+    "description": "Datadog OpenAI Codex 통합 계정 및 계정 리소스 관리\n구성합니다. 자세한 정보는\n[OpenAI Codex 통합 페이지](https://docs.datadoghq.com/integrations/openai-codex/)에서 확인하세요.\n참조하세요."
+  },
+  "openai-compliance-integration": {
+    "name": "OpenAI Compliance 통합",
+    "description": "Datadog OpenAI Compliance 통합 계정 및 계정 리소스 관리\n구성합니다. 자세한 정보는\n[OpenAI Compliance 통합 페이지](https://docs.datadoghq.com/integrations/openai-compliance/)를\n참조하세요."
+  },
+  "openai-model-inference-integration": {
+    "name": "OpenAI Model Inference 통합",
+    "description": "Datadog OpenAI Model Inference 통합 계정 및 계정 리소스를 관리합니다.\n구성합니다. 자세한 정보는\n[OpenAI 통합 페이지](https://docs.datadoghq.com/integrations/openai/)를\n참조하세요."
+  },
+  "openai-usage-and-costs-integration": {
+    "name": "OpenAI Usage And Costs 통합",
+    "description": "Datadog OpenAI Usage and Costs 통합 계정 및 계정 리소스를 관리합니다.\n구성합니다. 자세한 정보는\n[OpenAI 통합 페이지](https://docs.datadoghq.com/integrations/openai/)를\n참조하세요."
   },
   "opsgenie-integration": {
     "name": "Opsgenie Integration",
     "description": "Datadog API를 통해 직접 [Datadog Opsgenie 통합](https://docs.datadoghq.com/integrations/opsgenie/)을\n구성합니다."
+  },
+  "orchestration": {
+    "name": "오케스트레이션",
+    "description": "Kubernetes 클러스터에 대한 주기적인 인스턴스 유형 권장 사항을 읽습니다."
   },
   "org-authorized-clients": {
     "name": "Org Authorized Clients",
@@ -381,7 +489,7 @@
   },
   "product-analytics": {
     "name": "Product Analytics",
-    "description": "서버 측 이벤트를 Product Analytics로 보냅니다. 서버 측 이벤트 수집을 사용하면 모든 서버 측 소스에서 커스텀 이벤트를 수집하고\n15개월 동안 이벤트를 보존할 수 있습니다. 서버 측 이벤트는 클라이언트 측 외부에서 발생하는\n퍼널 이탈의 원인(예: 결제 처리 오류)을 파악하는 데 유용합니다.\n\n**참고**: 서버 측 이벤트를 전송하면 청구액에 영향을 미칩니다. [가격 페이지](https://www.datadoghq.com/pricing/?product=product-analytics#products)를 확인하고\n자세한 정보는 고객 성공 관리자에게 문의하세요."
+    "description": "서버 측 이벤트를 Product Analytics로 보냅니다. 서버 측 이벤트 수집을 사용하면 모든 서버 측 소스에서 커스텀 이벤트를 수집하고\n15개월 동안 이벤트를 보존할 수 있습니다. 서버 측 이벤트는 클라이언트 측 외부에서 발생하는\n퍼널 이탈의 원인(예: 결제 처리 오류)을 파악하는 데 유용합니다."
   },
   "product-catalog": {
     "name": "Product Catalog",
@@ -391,25 +499,65 @@
     "name": "RUM",
     "description": "Real User Monitoring(RUM) 애플리케이션을 관리하고, HTTP로 RUM 이벤트를 검색하거나 집계합니다. 자세한 정보는 [RUM & Session Replay 페이지](https://docs.datadoghq.com/real_user_monitoring/)를 참조하세요."
   },
+  "rum-audience-management": {
+    "name": "RUM Audience Management",
+    "description": "자동 생성된 태그 RUM Audience Management"
+  },
   "rum-config": {
     "name": "RUM Config",
     "description": "조직의 [Real User Monitoring(RUM)](https://docs.datadoghq.com/real_user_monitoring/)\n구성을 관리합니다."
   },
   "rum-insights": {
     "name": "RUM Insights",
-    "description": "HTTP를 통한 Real User Monitoring(RUM) 애플리케이션의 성능에 대한 인사이트를 확인합니다. 자세한 정보는 [RUM & Session Replay 페이지](https://docs.datadoghq.com/real_user_monitoring/)를 참조하세요."
+    "description": "HTTP를 통한 Real User Monitoring(RUM) 애플리케이션의 성능에 대한 인사이트를 확인합니다. [RUM &\nSession Replay 페이지](https://docs.datadoghq.com/real_user_monitoring/)에서 자세한 정보를 확인하세요."
+  },
+  "rum-managed-archives": {
+    "name": "RUM 관리형 아카이브",
+    "description": "RUM 애플리케이션을 위한 관리형 아카이브를 구성합니다. 조직에서 관리형 아카이브를 활성화해야 합니다.\n\n구성을 나열하거나 가져오려면 `rum_rehydration_filter_read`가 필요하며, 생성, 업데이트 또는 삭제하려면 `rum_rehydration_filter_write`가 필요합니다."
+  },
+  "rum-metrics": {
+    "name": "RUM 메트릭",
+    "description": "조직의 [RUM 기반 메트릭](https://app.datadoghq.com/rum/generate-metrics) 구성을 관리합니다."
   },
   "rum-operations": {
     "name": "RUM Operations",
-    "description": "[RUM Operations](https://docs.datadoghq.com/real_user_monitoring/), 즉 구성 가능한\n사용자 여정을 통해 RUM 이벤트에서 감지된 비즈니스 트랜잭션 및 해당 트랜잭션과 기능 간의\n긴밀한 연결을 관리합니다. 자세한 정보는 [RUM & Session Replay 페이지](https://docs.datadoghq.com/real_user_monitoring/)를\n참조하세요."
+    "description": "[RUM Operations](https://docs.datadoghq.com/real_user_monitoring/operations_monitoring/), 즉 비즈니스\n트랜잭션(구성 가능한 여정을 통해 RUM 이벤트에서 감지됨)과 해당 트랜잭션의\n여정과의 연결을 관리합니다. 자세한 정보는 [RUM & Session Replay 페이지](https://docs.datadoghq.com/real_user_monitoring/)를\n참조하세요."
+  },
+  "rum-recovery": {
+    "name": "RUM 복구",
+    "description": "보관된 RUM 세션을 검색하고 개별 세션 또는 쿼리 기반 배치를 복구합니다. 조직에서 관리형 아카이브를 활성화해야 합니다. 배치 생성, 계산, 목록 표시 및 취소 시에도 배치 복구 활성화가 필요합니다.\n\n검색 및 요청 세부 정보 확인에는 `rum_rehydration_filter_read`가 필요하며, 생성, 복구 가능한 세션 추정, 배치 목록 표시 또는 복구 요청 취소에는 `rum_rehydration_index`가 필요합니다."
   },
   "rum-remote-config": {
     "name": "RUM Remote Config",
     "description": "Remote Configuration을 통해 RUM 애플리케이션에 제공되는 [RUM SDK 구성](https://docs.datadoghq.com/real_user_monitoring/)을 관리합니다."
   },
+  "rum-replay-heatmaps": {
+    "name": "RUM Replay Heatmaps",
+    "description": "RUM 리플레이 세션의 히트맵 스냅샷을 관리합니다. 특정 보기에서 사용자 상호 작용을 시각화하기 위한 스냅샷을 생성, 업데이트, 삭제하고 가져옵니다."
+  },
+  "rum-replay-playlists": {
+    "name": "RUM Replay Playlists",
+    "description": "RUM 리플레이 세션의 플레이리스트를 생성하고 관리합니다. 분석 및 협업을 위해 리플레이 세션 컬렉션을 구성, 분류하고 공유합니다."
+  },
+  "rum-replay-sessions": {
+    "name": "RUM Replay Sessions",
+    "description": "RUM 리플레이 세션의 세그먼트를 가져옵니다.\n이벤트 플랫폼 또는 블롭(blob) 스토리지에 저장된 Session Replay 데이터에 액세스합니다."
+  },
+  "rum-replay-viewership": {
+    "name": "RUM Replay Viewership",
+    "description": "RUM 리플레이 세션의 시청 기록을 추적하고 관리합니다. 누가 리플레이 세션을 시청하는지 모니터링하고, 감사 및 분석 용도로 시청 기록을 유지 관리합니다."
+  },
+  "rum-retention-filters": {
+    "name": "RUM 보존 필터",
+    "description": "조직 RUM의 [애플리케이션 관리](https://app.datadoghq.com/rum/list)를 통해 보존 필터를 관리합니다."
+  },
   "rum-retention-quotas": {
     "name": "RUM Retention Quotas",
     "description": "조직의 RUM 애플리케이션에 대한 RUM 보존 할당량 구성을 관리합니다."
+  },
+  "rum-teams-ownership": {
+    "name": "RUM Teams Ownership",
+    "description": "RUM 보기와 해당 보기를 소유한 팀 간의 팀 소유권 매핑을 관리합니다.\n<https://docs.datadoghq.com/real_user_monitoring/ownership_of_views/>를 참조하세요."
   },
   "reference-tables": {
     "name": "Reference Tables",
@@ -431,45 +579,9 @@
     "name": "Roles",
     "description": "Roles API는 Datadog 역할, 해당 역할이 부여하는\n[전역 권한](https://docs.datadoghq.com/account_management/rbac/) 및 해당 역할에 속한\n사용자를 생성하고 관리하는 데 사용됩니다.\n\n특정 계정 자산과 관련된 권한은 이 API를 사용하지 않고\nDatadog 애플리케이션에서 역할에 부여할 수 있습니다. 예를 들어, 특정 로그 인덱스에 대한\n읽기 액세스 권한을 역할에 부여하는 작업은 Datadog의\n[Pipelines 페이지](https://app.datadoghq.com/logs/pipelines)에서 수행할 수 있습니다.\n\nDatadog UI를 통해 역할을 일괄적으로 관리할 수도 있으며, 이를 통해\n여러 역할에 하나의 권한을 동시에 할당할 수 있습니다."
   },
-  "rum-audience-management": {
-    "name": "Rum Audience Management",
-    "description": "자동 생성된 태그 Rum Audience Management"
-  },
-  "rum-metrics": {
-    "name": "Rum Metrics",
-    "description": "조직의 [RUM 기반 메트릭](https://app.datadoghq.com/rum/generate-metrics) 구성을 관리합니다."
-  },
-  "rum-replay-heatmaps": {
-    "name": "Rum Replay Heatmaps",
-    "description": "RUM 리플레이 세션의 히트맵 스냅샷을 관리합니다. 특정 보기에서 사용자 상호 작용을 시각화하기 위한 스냅샷을 생성, 업데이트, 삭제하고 가져옵니다."
-  },
-  "rum-replay-playlists": {
-    "name": "RUM Replay Playlists",
-    "description": "RUM 리플레이 세션의 플레이리스트를 생성하고 관리합니다. 분석 및 협업을 위해 리플레이 세션 컬렉션을 구성, 분류하고 공유합니다."
-  },
-  "rum-replay-sessions": {
-    "name": "RUM Replay Sessions",
-    "description": "RUM 리플레이 세션의 세그먼트를 가져옵니다. 이벤트 플랫폼 또는 블롭(blob) 스토리지에 저장된 Session Replay 데이터에 액세스합니다."
-  },
-  "rum-replay-viewership": {
-    "name": "RUM Replay Viewership",
-    "description": "RUM 리플레이 세션의 시청 기록을 추적하고 관리합니다. 누가 리플레이 세션을 시청하는지 모니터링하고, 감사 및 분석 용도로 시청 기록을 유지 관리합니다."
-  },
-  "rum-retention-filters": {
-    "name": "Rum Retention Filters",
-    "description": "조직 RUM의 [애플리케이션 관리](https://app.datadoghq.com/rum/list)를 통해 보존 필터를 관리합니다."
-  },
-  "rum-teams-ownership": {
-    "name": "RUM Teams Ownership",
-    "description": "RUM 보기와 해당 보기를 소유한 팀 간의 팀 소유권 매핑을 관리합니다.\n<https://docs.datadoghq.com/real_user_monitoring/ownership_of_views/>를 참조하세요."
-  },
   "scim": {
     "name": "SCIM",
     "description": "SCIM API를 사용해 Datadog 사용자와 팀을 프로비저닝합니다.\n\n참고: 현재 Datadog 팀에 대한 SCIM 프로비저닝은 일부 조직에서만 사용할 수 있습니다. Datadog 지원팀에 문의하여 액세스를 요청하거나 [SCIM 페이지](https://docs.datadoghq.com/account_management/scim/)에서 자세한 정보를 참조하세요."
-  },
-  "salesforce-integration": {
-    "name": "Salesforce Integration",
-    "description": "Datadog API를 통해 직접 [Datadog Salesforce 통합](https://docs.datadoghq.com/integrations/salesforce/)을\n구성합니다."
   },
   "scorecards": {
     "name": "Scorecards",
@@ -507,13 +619,13 @@
     "name": "Slack Integration",
     "description": "Datadog API를 통해 직접 [Datadog Slack 통합](https://docs.datadoghq.com/integrations/slack/)을\n구성합니다."
   },
+  "snowflake-integration": {
+    "name": "Snowflake 통합",
+    "description": "Datadog Snowflake 통합 계정을 관리합니다.\n구성합니다. 자세한 정보는\n[Snowflake 통합 페이지](https://docs.datadoghq.com/integrations/snowflake_web/) 관련\n참조하세요."
+  },
   "software-catalog": {
     "name": "Software Catalog",
     "description": "Software Catalog 엔터티를 생성, 업데이트, 검색 및 삭제하는 API입니다."
-  },
-  "spa": {
-    "name": "Spa",
-    "description": "SPA(Spark Pod Autosizing) API입니다. Spark 작업 구성을 최적화하는 데 도움이 되는 리소스 권장 사항 및 비용 인사이트를 제공합니다."
   },
   "spans": {
     "name": "Spans",
@@ -529,7 +641,7 @@
   },
   "status-pages": {
     "name": "Status Pages",
-    "description": "상태 페이지를 관리하고 Datadog의 API를 통해 서비스 중단을 이해관계자에게 전달합니다. 자세한 정보는 [상태 페이지 설명서](https://docs.datadoghq.com/incident_response/status_pages/)를 참조하세요."
+    "description": "상태 페이지를 관리하고 Datadog의 API를 통해 서비스 중단을 이해관계자에게 전달합니다. 자세한 정보는 [Status Pages 설명서](https://docs.datadoghq.com/incident_response/status_pages/)를 참조하세요."
   },
   "statuspage-integration": {
     "name": "Statuspage Integration",
@@ -549,11 +661,15 @@
   },
   "tag-rules": {
     "name": "Tag Rules",
-    "description": "태그 규칙은 특정 텔레메트리 소스를 대상으로\n특정 태그 키에 허용되는 태그 값을 결정하는 규칙을 정의합니다(예: 로그, 스팬 또는 메트릭). 규칙은\n`blocking`(규칙과 일치하지 않는 데이터가 거부됨) 또는 `surfacing`(일치하는 데이터가\n강조 표시되지만 차단되지는 않음)으로 설정할 수 있습니다. 각 규칙은 최근 텔레메트리가 해당 규칙을 얼마나 준수하는지를 기반으로\n산출된 규정 준수 `score`를 보고합니다."
+    "description": "태그 규칙은 특정 텔레메트리 소스를 대상으로\n특정 태그 키에 허용되는 태그 값을 결정하는 규칙을 정의합니다(예: 로그, 스팬 또는 메트릭). 규칙은\n`blocking`(규칙과 일치하지 않는 데이터가 거부됨) 또는 `surfacing`(일치하는 데이터가\n강조 표시되지만 차단되지는 않음)으로 설정할 수 있습니다. 각 규칙은 최근 텔레메트리가 해당 규칙을 얼마나 준수하는지를 기반으로\n산출된 규정 준수 `score`를 보고합니다. RUM은 `surfacing` 규칙만 지원합니다."
   },
   "teams": {
     "name": "Teams",
     "description": "Datadog 내에서 팀을 조회하고 관리합니다. 자세한 정보는 [Teams 페이지](https://docs.datadoghq.com/account_management/teams/)를 참조하세요."
+  },
+  "temporal-cloud-openmetrics-integration": {
+    "name": "Temporal Cloud OpenMetrics 통합",
+    "description": "Datadog Temporal Cloud OpenMetrics 통합 계정 및 계정 리소스를 관리합니다.\n구성합니다. 자세한 정보는\n[Temporal Cloud OpenMetrics 통합 페이지](https://docs.datadoghq.com/integrations/temporal-cloud-openmetrics/) 관련\n참조하세요."
   },
   "test-optimization": {
     "name": "Test Optimization",
@@ -567,9 +683,9 @@
     "name": "시계열 이상 조사",
     "description": "메트릭 시계열 이상을 조사하시고 결정론적 결과를 반환합니다."
   },
-  "twilio-integration-accounts": {
-    "name": "Twilio Integration Accounts",
-    "description": "Datadog API를 통해 직접 Datadog Twilio 통합 계정을 관리합니다.\n계정을 생성, 업데이트 및 삭제하고, 인증 및 설정을 구성하며, 클러스터 메트릭,\n메시지 로그, 이벤트 로그, 경보, 통화 요약 및 Cloud Cost Management 메트릭과 같은\n데이터 흐름을 활성화하거나 비활성화합니다. 자세한 정보는\n[Twilio 통합 페이지](https://docs.datadoghq.com/integrations/twilio/)를\n참조하세요."
+  "twilio-integration": {
+    "name": "Twilio 통합",
+    "description": "Datadog Twilio 통합 계정 및 계정 리소스를 직접 관리합니다.\n통합을 구성합니다. 자세한 정보는\n[Twilio 통합 페이지](https://docs.datadoghq.com/integrations/twilio/)를\n참조하세요."
   },
   "usage-metering": {
     "name": "Usage Metering",
@@ -580,7 +696,7 @@
     "description": "사용자 수준에서 OAuth2 클라이언트 인증을 관리합니다."
   },
   "users": {
-    "name": "Users",
+    "name": "사용자",
     "description": "사용자를 생성, 편집 및 비활성화합니다."
   },
   "webhooks-integration": {

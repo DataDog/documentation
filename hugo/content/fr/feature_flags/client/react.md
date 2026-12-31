@@ -16,7 +16,7 @@ title: React Feature Flags
 
 Cette page décrit comment instrumenter votre application React avec le Datadog Feature Flags SDK. Datadog Feature Flags offre un moyen unifié de contrôler à distance la disponibilité des fonctionnalités dans votre application, d'expérimenter en toute sécurité et de proposer de nouvelles expériences en toute confiance.
 
-Le Datadog Feature Flags SDK pour React est basé sur [OpenFeature][1], un standard ouvert pour la gestion des feature flags. Ce guide explique comment installer le SDK, configurer le fournisseur Datadog et évaluer les feature flags dans vos composants React.
+Le Datadog Feature Flags SDK pour React est basé sur [OpenFeature][1], un standard ouvert pour la gestion des indicateurs de fonctionnalité. Ce guide explique comment installer le SDK, configurer le fournisseur Datadog et évaluer les feature flags dans vos composants React.
 
 ## Installation {#installation}
 
@@ -69,7 +69,7 @@ Définissez à qui ou à quoi l'évaluation de l'indicateur s'applique en utilis
 
 <div class="alert alert-warning">Datadog Feature Flags nécessite que les attributs du contexte d'évaluation soient des valeurs primitives plates : chaînes de caractères, nombres et booléens. Ne transmettez pas d'objets ou de tableaux imbriqués ; ils ne sont pas pris en charge et peuvent entraîner la perte des données d'exposition.</div>
 
-Définissez le fournisseur avec le contexte d'évaluation :
+Incluez tous les attributs de ciblage disponibles au démarrage dans le contexte d'évaluation que vous transmettez lors de l'enregistrement du fournisseur. Le fournisseur utilise ce contexte pour sa première requête de configuration d'indicateur de fonctionnalité. Utilisez `OpenFeature.setContext()` pour [mettre à jour le contexte d'évaluation](#update-the-evaluation-context) lorsqu'il change après l'initialisation.
 
 {{< code-block lang="javascript" >}}
 import { OpenFeature } from '@openfeature/react-sdk';
@@ -88,7 +88,7 @@ OpenFeature.setProvider(provider, evaluationContext);
 
 ## Enveloppez votre application {#wrap-your-application}
 
-Enveloppez votre application avec le composant `OpenFeatureProvider`. Cela rend les Feature Flags disponibles pour tous les composants enfants via le contexte React.
+Enveloppez votre application avec le composant `OpenFeatureProvider`. Cela rend les indicateurs de fonctionnalité disponibles pour tous les composants enfants via le contexte React.
 
 {{< code-block lang="jsx" >}}
 import { OpenFeatureProvider } from '@openfeature/react-sdk';
@@ -179,7 +179,7 @@ function Banner() {
 
 La prise en charge intégrée de [suspense](https://react.dev/reference/react/Suspense) vous permet d'éviter d'afficher les composants avec des indicateurs de fonctionnalité jusqu'à ce que l'initialisation du fournisseur soit terminée, ou lorsque le contexte change. Passez `{ suspend: true }` dans les options du hook pour utiliser cette fonctionnalité.
 
-Par exemple :
+Par exemple :
 
 {{< code-block lang="jsx" >}}
 import { useBooleanFlagValue } from '@openfeature/react-sdk';
@@ -218,7 +218,7 @@ Lorsque vous avez besoin de plus que la simple valeur du Feature Flag, utilisez 
 * `useNumberFlagDetails(key, defaultValue)`
 * `useObjectFlagDetails(key, defaultValue)`
 
-Par exemple :
+Par exemple :
 
 {{< code-block lang="jsx" >}}
 import { useStringFlagDetails } from '@openfeature/react-sdk';
@@ -305,8 +305,10 @@ Le fournisseur React utilise le fournisseur de navigateur Datadog, qui prend ég
 
 | Option | Par défaut | Utilisation |
 | --- | --- | --- |
-| `trackExposures` | `true` | Envoyez les événements d'exposition au point de collecte des expositions. Disponible à partir de la version 2.3.0. Remplace `enableExposureLogging`l'option obsolète. Pour enregistrer les expositions dans votre propre magasin de données, consultez [Enregistrer les expositions aux Feature Flags dans votre propre magasin de données][5]. |
+| `trackExposures` | `true` | Envoyer les événements d'exposition au point de collecte des expositions. Disponible à partir de la version 2.3.0. Remplace l'option obsolète `enableExposureLogging`. Pour enregistrer les expositions aux indicateurs de fonctionnalité dans votre propre magasin de données, consultez [Enregistrer les expositions aux indicateurs de fonctionnalité dans votre propre magasin de données][5]. |
 | `enableFlagEvaluationTracking` | `true` | Envoyer la télémétrie d'évaluation agrégée. |
+| `recordExposures` | `true` | Enregistrer les évaluations via ce fournisseur en tant qu'expositions. Définir sur `false` pour évaluer sans enregistrer d'exposition. Consultez [Enregistrer l'exposition lors d'une évaluation ultérieure][6]. |
+| `trackEvaluations` | `true` | Envoyer les événements d'évaluation d'indicateurs de fonctionnalité et les évaluations d'indicateurs de fonctionnalité RUM pour ce fournisseur. Définir sur `false` pour désactiver les deux pour ce fournisseur. Consultez [Enregistrer l'exposition lors d'une évaluation ultérieure][6]. |
 | `enableRumFeatureFlagTracking` | `true` | Ajouter les évaluations d'indicateurs aux événements RUM lorsque le RUM Browser est disponible. L'activation de cette option peut augmenter le nombre d'événements facturés par RUM. |
 | `flagEvaluationTrackingInterval` | `10000` ms | Intervalle de vidage pour la télémétrie d'évaluation. |
 | `initialFlagsConfiguration` | non défini | Fournissez des données précalculées correspondant au contexte comme solution de secours en cas d'échec de récupération. Consultez [Données de secours précalculées initiales][3]. |
@@ -318,7 +320,7 @@ Le fournisseur React utilise le fournisseur de navigateur Datadog, qui prend ég
 
 ## Tests {#testing}
 
-Vous pouvez effectuer des tests sur un environnement de test Datadog dédié avec le `DatadogProvider` réel, ou le remplacer par le `TypedInMemoryProvider` d'OpenFeature pour contrôler directement les valeurs des feature flags dans le code de test. Cette section présente l'approche en mémoire, qui permet de garder les tests hermétiques et hors ligne. `TypedInMemoryProvider` est exporté depuis `@openfeature/web-sdk` ; installez-le en tant que dépendance de développement et enregistrez-le avant de rendre les composants à tester :
+Vous pouvez effectuer des tests sur un environnement de test Datadog dédié avec le `DatadogProvider` réel, ou le remplacer par le `TypedInMemoryProvider` d'OpenFeature pour contrôler directement les valeurs des indicateurs dans le code de test. Cette section présente l'approche en mémoire, qui permet de garder les tests hermétiques et hors ligne. `TypedInMemoryProvider` est exporté depuis `@openfeature/web-sdk` ; installez-le en tant que dépendance de développement et enregistrez-le avant de rendre les composants à tester :
 
 {{< code-block lang="javascript" >}}
 import { OpenFeature } from '@openfeature/react-sdk';
@@ -344,3 +346,4 @@ La structure des indicateurs du SDK Web nécessite `variants`, `defaultVariant` 
 [3]: /fr/feature_flags/client/javascript/#supply-initial-precomputed-fallback-data
 [4]: /fr/feature_flags/implementation_patterns/browser_rules_based_evaluation/
 [5]: /fr/feature_flags/guide/record_exposures_in_your_own_data_store/
+[6]: /fr/feature_flags/client/javascript/#record-the-exposure-at-a-later-evaluation

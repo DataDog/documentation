@@ -285,6 +285,22 @@ Datadog's Continuous Profiler is available in preview for Python and Node.js on 
 
 To enable the [Continuous Profiler][10], set the environment variable `DD_PROFILING_ENABLED=true`.
 
+## Shared application plans on Windows
+
+Azure's Elastic Premium and Dedicated (App Service) plans run Windows function apps on shared instances. This can cause competition for trace and metric communication ports. Datadog uses Windows named pipes to work around this issue. Named pipes require these versions or later:
+
+- .NET: `Datadog.AzureFunctions` 3.44.0
+- Java: `dd-serverless-compat-java-agent` 0.26.0 and `dd-java-agent` 1.69.0, plus `java-dogstatsd-client` 4.4.6 for custom metrics
+- Node.js: `@datadog/serverless-compat` 0.18.0
+
+Each function app gets its own generated pipe names by default. You can also set the pipe names, without the `\\.\pipe\` prefix, with Datadog environment variables. Windows limits the full pipe name, including the prefix, to 256 characters.
+
+`DD_APM_WINDOWS_PIPE_NAME`
+: Named pipe for traces. For .NET, set `DD_TRACE_PIPE_NAME`, which configures both dd-trace-dotnet and the Serverless Compatibility Layer.
+
+`DD_DOGSTATSD_WINDOWS_PIPE_NAME`
+: Named pipe for custom metrics from .NET and Java.
+
 ## Troubleshooting
 
 ### Enable debug logs

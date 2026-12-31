@@ -35,7 +35,7 @@ These are the available destinations:
 - [CrowdStrike Next-Gen SIEM][6]
 - [Databricks (Zerobus)][23]
 - [Datadog Archives][2]
-- [Datadog BYOC Logs][5]
+- [Datadog BYOC for Logs][5]
 - [Datadog Logs][7]
 - [Elasticsearch][8]
 - [Google Cloud Storage][10]

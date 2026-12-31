@@ -15,12 +15,6 @@ further_reading:
   text: Crear aplicaciones
 title: Tablas
 ---
-{{< site-region region="gov" >}}
-<div class="alert alert-info">
-App Builder está en versión preliminar en el sitio de Datadog Government US1-FED.
-</div>
-{{< /site-region >}}
-
 Esta página describe las funciones avanzadas que puede usar para manipular componentes de tabla en sus aplicaciones de App Builder.
 
 ## Filtrado del lado del cliente{#client-side-filtering}
@@ -43,7 +37,7 @@ Para agregar una barra de búsqueda a su tabla, en {{< ui >}}Appearance{{< /ui >
 
 Un caso de uso común es filtrar un componente de tabla usando el valor en un componente de entrada de texto.
 
-Por ejemplo, si desea listar sus tableros en una tabla que pueda filtrar usando un componente de entrada de texto, podría hacer lo siguiente:
+Por ejemplo, si desea listar sus paneles en una tabla que pueda filtrar usando un componente de entrada de texto, podría hacer lo siguiente:
 
 1. Agregue una nueva consulta usando el botón {{< ui >}}\+{{< /ui >}}.
 1. Busque "listar dashboards" y haga clic en la acción {{< ui >}}List Dashboards{{< /ui >}}. Nombre su consulta `listDashboards0`.
@@ -61,7 +55,7 @@ Puede escribir texto en el componente de entrada de texto y las filas de la tabl
 
 Otro caso de uso común es filtrar una tabla mediante un componente de selección.
 
-Por ejemplo, si desea listar sus tableros en una tabla que pueda filtrar mediante un componente de selección, podría hacer lo siguiente:
+Por ejemplo, si desea listar sus paneles en una tabla que pueda filtrar mediante un componente de selección, podría hacer lo siguiente:
 
 1. Agregue una nueva consulta usando el botón {{< ui >}}\+{{< /ui >}}.
 1. Busque "listar dashboards" y haga clic en la acción {{< ui >}}List Dashboards{{< /ui >}}. Nombre su consulta `listDashboards0`.

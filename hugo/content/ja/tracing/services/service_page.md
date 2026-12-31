@@ -34,7 +34,7 @@ title: サービス詳細画面
 ---
 {{< img src="tracing/visualization/service/overview_service_page_1.png" alt="サービス詳細ページ" style="width:100%;">}}
 
-## 概要{#overview}
+## 概要 {#overview}
 
 カタログでサービスを選択すると、サービス詳細ページに移動します。サービスとは、ウェブフレームワークやデータベースなど、同じジョブを実行する一連のプロセスです (サービスの定義方法については、[APM を開始する][1]を参照してください)。
 
@@ -278,14 +278,6 @@ Costs タブで、サービスのインフラストラクチャーに関連付�
 {{< img src="tracing/visualization/service/costs_tab_1.png" alt="コスト" style="width:90%;">}}
 
 ### フロントエンドアクティビティ {#frontend-activity}
-
-{{< callout url="https://www.datadoghq.com/product-preview/journey-monitoring/" btn_hidden="false" header="プレビューに参加しましょう。">}}
-Journey Monitoring プレビューに参加して、フロントエンドアクティビティセクションの使用を開始します。
-{{< /callout >}}
-
-{{< callout url="https://www.datadoghq.com/product-preview/operations-monitoring/" btn_hidden="false" header="プレビューに参加しましょう。">}}
-Operations Monitoring プレビューに参加して、フロントエンドアクティビティセクションの使用を開始します。
-{{< /callout >}}
 
 Frontend Activity タブは、バックエンドサービスを、それに依存する [Real User Monitoring (RUM)][24] のジャーニー、オペレーション、ビューに接続します。これを使用して、サービスのパフォーマンスがエンドユーザーエクスペリエンスやビジネス成果にどのように影響するか (サービスが低下したときにどのユーザーのジャーニーが遅延したり、コンバージョンに失敗したりするかなど) を把握します。
 

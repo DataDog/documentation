@@ -16,7 +16,7 @@ further_reading:
   text: Datadog 비용
 - link: account_management/plan_and_usage/bill_overview/partner_purchased_cost_visibility/
   tag: 설명서
-  text: 파트너를 통해 구매하는 고객을 위한 비용의 가시성
+  text: 파트너를 통해 구매하는 고객을 위한 비용 가시성
 title: 청구 개요
 ---
 Datadog 비용, 사용량 추세 및 월말 예상 비용을 일별 분석, 제품 수준 세부 정보 및 다중 조직 필터링과 함께 단일 페이지에서 조회하세요.
@@ -28,7 +28,7 @@ Datadog 비용, 사용량 추세 및 월말 예상 비용을 일별 분석, 제�
 다음 필터가 {{< ui >}}Bill Overview{{< /ui >}} 페이지에 적용됩니다:
 
 - {{< ui >}}Product Category{{< /ui >}}: 인프라, APM, Logs, Security 또는 AI/ML과 같은 더 넓은 제품군별로 모든 보기를 필터링합니다.
-- {{< ui >}}Billing Dimension{{< /ui >}}: 특정 청구 또는 계량 디멘션(예: 인프라 호스트, 인덱싱된 로그 또는 합성 브라우저 테스트)으로 필터링합니다.
+- {{< ui >}}Billing Dimension{{< /ui >}}: 특정 청구 또는 계량 디멘션(예: Infra Hosts, 인덱싱된 로그 또는 합성 브라우저 테스트)으로 필터링합니다.
 - {{< ui >}}Sub-Org{{< /ui >}}: 특정 하위 조직으로 필터링합니다.
 - {{< ui >}}Group by Sub-Org{{< /ui >}}: 토글하여 하위 조직별로 비용을 그룹화합니다.
 - {{< ui >}}Time range{{< /ui >}}: 청구 기간을 선택합니다. 뒤로 및 앞으로 화살표를 사용하여 월별로 이동합니다.
@@ -75,7 +75,7 @@ Datadog 비용, 사용량 추세 및 월말 예상 비용을 일별 분석, 제�
 
 #### 표 열 {#table-columns}
 
-| 열 | 설명 |
+| Column | Description |
 |---|---|
 | 청구 디멘션 | 제품 또는 청구 디멘션의 이름 |
 | 비용 — 총계 | 해당 기간 동안 청구된 총 비용 |
@@ -92,7 +92,7 @@ Datadog 비용, 사용량 추세 및 월말 예상 비용을 일별 분석, 제�
 
 트렌드 카드에서 {{< ui >}}View Details{{< /ui >}}를 클릭하거나 {{< ui >}}Product List{{< /ui >}} 표의 행을 클릭하여 단일 청구 디멘션에 대한 제품 세부 정보 페이지를 엽니다.
 
-{{< img src="account_management/plan_and_usage/bill-overview-detail-light-2.png" alt="청구 가능한 호스트를 CSV로 다운로드 버튼을 포함하여 비용 개요 및 사용량 개요 섹션을 보여주는 제품 세부 정보 페이지" >}}
+{{< img src="account_management/plan_and_usage/bill-overview-detail-light-3.png" alt="호스트 유형별 내역과 Usage Types 누적 막대 차트가 있는 Usage Overview 섹션 및 그 아래의 Resource Drilldown 표와 Download Billable Resources as CSV 버튼을 보여 주는 Infra Hosts 제품 세부 정보 페이지" >}}
 
 ### 비용 개요 {#cost-overview}
 
@@ -110,42 +110,41 @@ Datadog 비용, 사용량 추세 및 월말 예상 비용을 일별 분석, 제�
 - {{< ui >}}Usage Types{{< /ui >}} 막대 차트: 하위 디멘션별로 누적된 일별 사용량입니다.
 - {{< ui >}}Allotment Usage{{< /ui >}}: 소비된 할당량 대비 계약된 할당량을 보여주는 진행률 표시줄입니다. 사용량이 할당량을 초과하면 ">100%"가 표시됩니다.
 - {{< ui >}}Drilldown in Usage Attribution{{< /ui >}}: 클릭하면 선택한 청구 디멘션으로 미리 필터링된 {{< ui >}}Usage Attribution{{< /ui >}}이 열립니다.
-- {{< ui >}}Download Billable Hosts as CSV{{< /ui >}}: 인프라 호스트의 경우, 청구 가능한 총계를 구성하는 개별 호스트를 CSV로 다운로드합니다.
 
-### 청구 가능한 호스트를 CSV로 다운로드 {#download-billable-hosts-as-csv}
+### Resource Drilldown {#resource-drilldown}
+
+Infra 및 APM 호스트의 경우, {{< ui >}}Resource Drilldown{{< /ui >}}은 선택한 달의 청구 대상 총량을 구성하는 개별 호스트를 나열합니다.
+
+표 위의 필드를 사용하여 이름, 유형 또는 조직별로 검색합니다. 표는 페이지로 나뉘어 있으며 기본적으로 페이지당 10개의 행이 표시됩니다. 전체 목록을 내보내려면 {{< ui >}}Download Billable Resources as CSV{{< /ui >}}를 클릭합니다.
+
+### Download billable resources as CSV {#download-billable-resources-as-csv}
 
 {{< site-region region="gov,gov2" >}}
-<div class="alert alert-warning">선택한 <a href="/getting_started/site">Datadog 사이트</a>({{< region-param key="dd_site_name" >}})에서는 청구 가능한 호스트를 CSV로 다운로드할 수 없습니다.</div>
+<div class="alert alert-warning">선택한 <a href="/getting_started/site">Datadog 사이트</a>에서는 청구 가능한 리소스를 CSV로 다운로드할 수 없습니다({{< region-param key="dd_site_name" >}})에서는 청구 가능한 호스트를 CSV로 다운로드할 수 없습니다.</div>
 {{< /site-region >}}
 
-특정 월에 대해 청구 가능한 인프라 호스트 총계를 구성하는 개별 호스트의 CSV를 다운로드합니다. 이 기능을 사용하여 청구 개요 페이지에 표시된 총계를 조정하고, 청구 수량의 가장 큰 비중을 차지하는 호스트를 찾고, 태그별로 팀에 사용량을 할당하거나, 월별로 비교하여 예상치 못한 변경 사항을 파악할 수 있습니다.
+특정 월의 청구 가능한 리소스를 CSV로 다운로드합니다. 이 기능을 사용하여 Bill Overview 페이지에 표시된 총계와 대조하고, 사용량의 가장 큰 비중을 차지하는 리소스를 찾고, 태그를 기준으로 사용량을 팀에 귀속하거나, 월별로 비교하여 예상치 못한 변경 사항을 파악할 수 있습니다.
 
 목록을 내보내려면 다음 단계를 따르세요.
 
 1. 측면 패널에서 오른쪽 상단의 월 선택기를 사용하여 월을 선택합니다. 완료된 달력 월에 대한 데이터만 내보낼 수 있습니다.
-2.  아래의 {{< ui >}}Usage Overview{{< /ui >}}에서 {{< ui >}}Download Billable Hosts as CSV{{< /ui >}}를 클릭하세요.
+2.  아래에서{{< ui >}}Resource Drilldown{{< /ui >}} {{< ui >}}Download Billable Resources as CSV{{< /ui >}}를 클릭합니다.
 
 .CSV에는 호스트당 한 행씩 다음 열이 포함됩니다:
 
-| 열 | 설명 |
+| Column | Description |
 |---|---|
 | `Org Name` | 조직 이름입니다. |
 | `Public ID` | 조직의 공개 식별자입니다. |
 | `Timestamp` | 99번째 백분위수로 청구되는 조직의 경우, 사용량이 99번째 백분위수로 측정된 해당 월의 시간입니다. 합계 기준으로 청구되는 조직의 경우, 해당 월의 첫째 날입니다. |
 | `Resource Type` | 리소스 유형(예: `agent`, `aws` 또는 `vsphere`)입니다. |
-| `Resource Name` | 호스트 이름 또는 식별자(예: 호스트 이름 또는 인스턴스 ID). |
+| `Resource Name` | 리소스 이름 또는 식별자(예: 호스트 이름 또는 인스턴스 ID). |
 | `Usage Value` | 99번째 백분위수로 청구되는 조직의 경우, 호스트당 `1`입니다. 합계 기준으로 청구되는 조직의 경우, 해당 월 동안의 호스트 시간입니다(예: 30일 전체 동안 존재하는 호스트의 경우 `720`). |
 | `Tags` | 호스트의 키-값 태그로 구성된 JSON 객체입니다. 호스트에 태그가 없는 경우 비어 있음(`{}`)으로 표시됩니다. |
 
-모든 행에 걸친 `Usage Value`의 합계는 빌링 내역 페이지에 표시된 인프라 호스트 총계와 일치합니다. 이는 99번째 백분위수로 청구되는 조직의 경우 호스트 수이며, 합계 기준으로 청구되는 조직의 경우 호스트 시간입니다.
+모든 행의 `Usage Value` 합계는 Bill Overview 페이지에 표시된 Infra Hosts 또는 APM Hosts 총계와 일치하며, 이는 99번째 백분위수 기준으로 청구되는 조직의 호스트 수 또는 합계 기준으로 청구되는 조직의 호스트 시간입니다.
 
-## 이전 레이아웃으로 되돌리기 {#revert-to-the-previous-layout}
-
-조직이 새로운 {{< ui >}}Bill Overview{{< /ui >}}를 사용 중이고 이전 레이아웃을 선호하는 경우, 페이지 헤더에서 {{< ui >}}Disable Preview{{< /ui >}}를 클릭하세요. 이 토글은 모든 조직에서 사용할 수 있으며 세션 동안 유지됩니다.
-
-{{< img src="account_management/plan_and_usage/toggle-back-header.png" alt="Disable Preview 버튼이 표시된 빌링 내역 페이지 헤더" >}}
-
-{{< ui >}}Bill Overview{{< /ui >}}로 돌아가려면 헤더에서 {{< ui >}}Enable Preview{{< /ui >}}를 클릭하세요.
+**참고**: UI의 Resource Drilldown 표에는 `Resource Name`, `Resource Type`, `Usage Value`, `Organization` (CSV의 `Org Name`와 동일)의 4개 열만 표시됩니다.
 
 ## 권한 {#permissions}
 
@@ -155,10 +154,16 @@ Datadog 비용, 사용량 추세 및 월말 예상 비용을 일별 분석, 제�
 |---|---|
 | 빌링 내역(비용 데이터) | `BILLING_READ` |
 | 사용량 탭 | `USAGE_READ` |
-| 플랜 세부 정보 | `BILLING_READ` |
-| 빌링 내역 | `BILLING_READ` |
+| Plan Details | `BILLING_READ` + `CONTRACT_READ` |
+| Billing History | `BILLING_READ` + `CONTRACT_READ` |
 | 사용량 어트리뷰션 | `USAGE_READ` + Enterprise 또는 Pro 플랜 |
 | 하위 조직 비용 추세 | 상위 조직에서 `suborg_cost_trends`|를 활성화해야 합니다.
+
+### Contract information {#contract-information}
+
+`CONTRACT_READ`는 2026년 10월에 도입되었으며 당시 `BILLING_READ`을 보유한 모든 역할에 자동으로 부여되었습니다. Datadog Admin 역할이 있는 사용자는 기본적으로 `CONTRACT_READ`를 가집니다. 계약 정보에는 Plan 및 Billing History 페이지의 모든 정보와 Bill Overview 페이지의 인출 총액이 포함됩니다.
+
+계약 정보를 볼 수 있는 사용자를 제한하려면 해당 권한이 없어야 하는 역할에서 `CONTRACT_READ`를 제거하고 `BILLING_READ`은 그대로 둡니다. 해당 사용자들은 비용 및 사용량 데이터에 대한 액세스 권한은 유지하지만 {{< ui >}}Plan Details{{< /ui >}} 및 {{< ui >}}Billing History{{< /ui >}}에 대한 액세스 권한은 상실합니다.
 
 권한 관리에 대한 자세한 내용은 [역할 기반 Access Control][3]을 참조하세요.
 

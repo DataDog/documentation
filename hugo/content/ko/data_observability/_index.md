@@ -2,15 +2,18 @@
 description: Data Observability를 통해 데이터 품질, 성능 및 비용을 모니터링하여 이상 징후를 탐지하고, 데이터 계보를 분석하며,
   다운스트림 시스템에 영향을 미치는 문제를 예방하세요.
 further_reading:
+- link: /monitors/types/data_observability/
+  tag: 설명서
+  text: Data Observability 모니터
 - link: https://www.datadoghq.com/about/latest-news/press-releases/datadog-metaplane-aquistion/
   tag: 블로그
   text: Datadog, Metaplane 인수를 통해 데이터 팀에 Data Observability 제공
 - link: https://www.datadoghq.com/blog/datadog-google-cloud-ai-stack/
   tag: 블로그
-  text: Datadog으로 Google Cloud AI 스택 평가, 최적화 및 보안 강화
+  text: Datadog을 통한 Google Cloud AI 스택 평가, 최적화 및 보안 강화하기
 - link: https://www.datadoghq.com/blog/data-pipeline-monitoring/
   tag: 블로그
-  text: '데이터 파이프라인 모니터링 101: 데이터 스택 전반에서 상태 및 성능 추적하기'
+  text: '데이터 파이프라인 모니터링 기초: 데이터 스택 전반의 상태 및 성능 추적하기'
 - link: https://www.datadoghq.com/blog/monitor-warehouse-data-quality-beyond-pipeline-health/
   tag: 블로그
   text: 파이프라인 상태를 넘어 웨어하우스 데이터 품질 모니터링하기

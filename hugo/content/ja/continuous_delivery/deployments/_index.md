@@ -3,52 +3,50 @@ cascade:
   algolia:
     rank: 70
     tags:
-    - CD パイプライン
-    - CD パイプライン
+    - cd pipeline
+    - cd pipelines
 further_reading:
-- link: /continuous_delivery/search
-  tag: ドキュメント
-  text: デプロイメント結果を検索・管理する方法
 - link: /continuous_delivery/explorer
   tag: ドキュメント
-  text: CD Visibility Explorer について
+  text: デプロイメントのクエリと可視化の方法を学ぶ
+- link: /continuous_delivery/features
+  tag: ドキュメント
+  text: CD Visibility の機能について学ぶ
 title: Datadog における CD Visibility
 ---
-
-{{< callout url="https://docs.google.com/forms/d/e/1FAIpQLScNhFEUOndGHwBennvUp6-XoA9luTc27XBwtSgXhycBVFM9yA/viewform?usp=sf_link" btn_hidden="false" header="プレビューに参加しませんか？" >}}
-CD Visibility は現在プレビュー版です。この機能にご興味がある場合は、フォームにご記入いただき、アクセスをリクエストしてください。
+{{< callout btn_hidden="true" header="false" >}}
+CD Visibility はプレビュー版です。アクセスは、すでに登録されている組織に限定されています。
 {{< /callout >}}
 
-## 概要
+## 概要 {#overview}
 
-[Deployment Visibility][1] はデプロイメントを優先した視点から、デプロイメントの重要なメトリクスと結果を表示することにより、CD の健全性を把握するためのビューを提供します。
+CD Visibility は、デプロイメントの重要なメトリクスと結果を表示することで、デプロイメントを中心に CD の健全性を把握できるビューを提供します。
 
-## セットアップ
+## セットアップ {#setup}
 
-{{< whatsnext desc="デプロイメントプロバイダーを選択して、Datadog で CD Visibility をセットアップします。" >}}
+{{< whatsnext desc="Datadog で CD Visibility をセットアップするには、デプロイメントプロバイダーを選択してください。" >}}
     {{< nextlink href="continuous_delivery/deployments/argocd" >}}Argo CD{{< /nextlink >}}
     {{< nextlink href="continuous_delivery/deployments/ciproviders" >}}CI プロバイダー (GitLab、Jenkins、CircleCI など){{< /nextlink >}}
 {{< /whatsnext >}}
 
-<div class="alert alert-danger">サポートされていないプロバイダーをご利用の場合は、<a href="https://docs.google.com/forms/d/e/1FAIpQLSeHpvshBu20v6qqMrAjMpUJrwYpRlaGai1mkAPsPU78hWZOKA/viewform?usp=sf_link">このフォームに記入してサポートをリクエストしてください</a>。</div>
+<div class="alert alert-info">サポートされていないプロバイダーを使用している場合は、<a href="https://docs.google.com/forms/d/e/1FAIpQLSeHpvshBu20v6qqMrAjMpUJrwYpRlaGai1mkAPsPU78hWZOKA/viewform?usp=sf_link">こちらのフォームに記入してサポートをリクエストしてください</a>。</div>
 
-## デプロイメントデータの使用
+## デプロイメントデータの使用 {#use-deployment-data}
 
-[ダッシュボード][2]や[ノートブック][3]を作成するとき、検索クエリにデプロイメントデータを使用することで、ビジュアライゼーションウィジェットのオプションが更新されます。詳細については、[ダッシュボード][4]および[ノートブックのドキュメント][5]を参照してください。
+[ダッシュボード][1]または[ノートブック][2]を作成する際、検索クエリでデプロイメントデータを使用すると、可視化ウィジェットのオプションが更新されます。詳細については、[Dashboards][3]および[Notebooks のドキュメント][4]を参照してください。
 
-## デプロイメントデータの共有
+## デプロイメントデータの共有 {#share-deployment-data}
 
-**Export** ボタンをクリックすることで、[保存ビュー][6]へ検索クエリをエクスポートできます。
+{{< ui >}}Export{{< /ui >}} ボタンをクリックすることで、検索クエリを[保存ビュー][5]へエクスポートできます。
 
-{{< img src="continuous_delivery/explorer/deployment_executions_export.png" alt="CD Visibility Explorer に表示されるデプロイメント実行結果" width="100%" >}}
+{{< img src="continuous_delivery/explorer/deployment_executions_export.png" alt="CD Visibility エクスプローラーに表示されるデプロイメント実行結果" width="100%" >}}
 
-## 参考資料
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: https://app.datadoghq.com/ci/deployments
-[2]: https://app.datadoghq.com/dashboard/lists
-[3]: https://app.datadoghq.com/notebook/list
-[4]: /ja/dashboards
-[5]: /ja/notebooks
-[6]: /ja/continuous_delivery/explorer/saved_views
+[1]: https://app.datadoghq.com/dashboard/lists
+[2]: https://app.datadoghq.com/notebook/list
+[3]: /ja/dashboards
+[4]: /ja/notebooks
+[5]: /ja/continuous_delivery/explorer/saved_views

@@ -15,7 +15,7 @@ further_reading:
   text: 'CI/CD Security: GitHub 생태계를 보호하는 방법'
 - link: https://www.datadoghq.com/blog/bitsai-dev-agent-code-security
   tag: 블로그
-  text: Code Security용 Bits Code 소개
+  text: Code Security용 Bits Code 소개하기
 - link: https://www.datadoghq.com/blog/code-security-secret-scanning
   tag: 블로그
   text: Datadog Secret Scanning을 사용하여 노출된 자격 증명 탐지 및 차단
@@ -27,7 +27,7 @@ title: 정적 코드 분석(SAST)
 ---
 {{% site-region region="gov,gov2" %}}
 <div class="alert alert-warning">
-    Code Security는 {{< region-param key="dd_site_name" >}} 사이트에서 사용할 수 없습니다.
+    Code Security는 {{< region-param key="dd_site_name" >}} 사이트에서 지원되지 않습니다.
 </div>
 {{% /site-region %}}
 
@@ -86,7 +86,7 @@ CI/CD 파이프라인을 통해 스캔을 실행하거나, 호스팅된 스캔�
 * {{< ui >}}Code Vulnerabilities{{< /ui >}} 탭에는 [보안 카테고리][2]에서 Datadog의 규칙에 의해 발견된 위반 사항이 포함되어 있습니다.
 * {{< ui >}}Code Quality{{< /ui >}} 탭에는 [모범 사례, 코드 스타일, 오류 가능성, 성능 카테고리][3]에서 Datadog의 규칙에 의해 발견된 위반 사항이 포함되어 있습니다.
 
-결과를 필터링하려면 목록 또는 검색 왼쪽의 패싯을 사용하세요. 결과는 [서비스 또는 팀 패싯별로 필터링][13]할 수 있습니다.
+결과를 필터링하려면 목록 왼쪽의 패싯을 사용하거나 검색하세요. 결과는 [서비스 또는 팀 패싯별로 필터링][13]할 수 있습니다.
 
 각 행은 위반 사항을 나타냅니다. 각 위반 사항은 페이지 상단의 필터에서 선택한 특정 커밋 및 브랜치와 연결됩니다(기본적으로 현재 보고 있는 리포지토리 기본 브랜치의 최신 커밋에 대한 결과가 표시됨).
 
@@ -108,11 +108,15 @@ SAST 취약점 일부에 대해, Bits AI는 컨텍스트를 검토하고 오탐�
 ## 구성 사용자 지정 {#customize-your-configuration}
 리포지토리 내 또는 조직 전체에서 구성할 정적 코드 분석 규칙을 사용자 지정하려면 [설정 설명서][8]를 참조하세요.
 
+## 런타임 컨텍스트로 결과의 우선순위 지정 {#prioritize-findings-with-runtime-context}
+
+Static Code Analysis 결과는 각 결과에 매핑된 서비스와 해당 서비스의 런타임 위험(예: {{< ui >}}Service in Production{{< /ui >}} 및 {{< ui >}}Service Exposed to Attacks{{< /ui >}})을 보여줍니다. {{< ui >}}Risks{{< /ui >}} 패싯을 사용하여 실행 중이며 노출된 서비스의 결과에 집중하세요. 자세한 내용은 [런타임 컨텍스트로 결과의 우선순위 지정][18]을 참조하세요.
+
 ## 발견 사항을 Datadog 서비스 및 팀에 연결 {#link-findings-to-datadog-services-and-teams}
 발견 사항을 Datadog 서비스 및 팀에 연결하려면 [설정 설명서][13]를 참조하세요.
 
 ## 제안된 수정 사항 적용 {#apply-suggested-fixes}
-<!-- {{< img src="code_security/static_analysis/static-analysis-fixes.png" alt="정적 분석 규정 위반의 수정 사항 탭" style="width:80%;">}} -->
+<!-- {{< img src="code_security/static_analysis/static-analysis-fixes.png" alt="정적 분석 규정 위반의 Fixes 탭" style="width:80%;">}} -->
 
 Datadog 정적 코드 분석은 다음과 같은 두 가지 유형의 수정 방안을 제안합니다.
 
@@ -135,9 +139,9 @@ GitHub 앱의 {{< ui >}}Pull Requests{{< /ui >}} 권한이 {{< ui >}}Read & Writ
 다음 단계에 따라 취약점을 수정하고 풀 리퀘스트를 엽니다.
 1. Code Security에서 특정 SAST 결과를 조회합니다.
 2. 결과의 측면 패널에서 {{< ui >}}Fix Violation{{< /ui >}}을 클릭합니다.
-3. {{< ui >}}Open a Pull Request{{< /ui >}}를 선택합니다.
+3. {{< ui >}}Open a Pull Request{{< /ui >}}를 선택하세요.
 4. 풀 리퀘스트 타이틀과 커밋 메시지를 입력합니다.
-5. {{< ui >}}Create PR{{< /ui >}}을 클릭합니다.
+5. {{< ui >}}Create PR{{< /ui >}}를 클릭하세요.
 
 #### 현재 브랜치에 직접 커밋 {#commit-directly-to-the-current-branch}
 또한 결과가 발견된 브랜치에 직접 커밋하여 취약점을 수정할 수 있습니다.
@@ -146,21 +150,21 @@ GitHub 앱의 {{< ui >}}Pull Requests{{< /ui >}} 권한이 {{< ui >}}Read & Writ
 
 1. Code Security에서 특정 SAST 결과를 조회합니다.
 2. 결과의 측면 패널에서 {{< ui >}}Fix Violation{{< /ui >}}을 클릭합니다.
-3. {{< ui >}}Commit to current branch{{< /ui >}}를 클릭합니다.
+3. {{< ui >}}Commit to current branch{{< /ui >}}를 클릭하세요.
 
 ### Cursor로 수정 {#fix-with-cursor}
 SAST 발견 사항에 대한 문제 해결을 Cursor와 같은 AI 코딩 에이전트에 넘길 수 있습니다.
 
 1. Code Security에서 특정 SAST 결과를 조회합니다.
 2. 측면 패널의 {{< ui >}}Next Steps{{< /ui >}} > {{< ui >}}Remediation{{< /ui >}} 섹션에서 {{< ui >}}Remediate with AI{{< /ui >}}를 클릭합니다.
-3. {{< ui >}}Coding agent{{< /ui >}} 탭을 선택합니다.
-4. {{< ui >}}Generate your fix directly from Claude Code, Codex, or Cursor{{< /ui >}}에서 {{< ui >}}Fix with Cursor{{< /ui >}} 옆의 {{< ui >}}Open{{< /ui >}}을 클릭합니다. Datadog이 Cursor를 열고, 해당 발견 사항에 대한 맞춤형 해결 프롬프트를 함께 표시합니다. 변경 사항을 커밋하기 전에 제안된 변경 사항을 검토합니다.
+3. {{< ui >}}Coding agent{{< /ui >}} 탭을 선택하세요.
+4. {{< ui >}}Generate your fix directly from Claude Code, Codex, or Cursor{{< /ui >}} 아래에서 {{< ui >}}Fix with Cursor{{< /ui >}} 옆의 {{< ui >}}Open{{< /ui >}}을 클릭합니다. Datadog이 Cursor를 열고, 해당 발견 사항에 대한 맞춤형 해결 프롬프트를 함께 표시합니다. 변경 사항을 커밋하기 전에 제안된 변경 사항을 검토합니다.
 
-다른 AI 코딩 에이전트를 사용하려면 {{< ui >}}Copy{{< /ui >}} 옆의 {{< ui >}}Copy fix prompt{{< /ui >}}를 클릭하고 프롬프트를 선택한 에이전트에 붙여넣습니다.
+다른 AI 코딩 에이전트를 사용하려면 {{< ui >}}Copy fix prompt{{< /ui >}} 옆의 {{< ui >}}Copy{{< /ui >}}를 클릭하고 프롬프트를 선택한 에이전트에 붙여넣습니다.
 
-Cursor 딥 링크를 처리하려면 [Datadog extension for VS Code and Cursor](/ide_plugins/vscode/?tab=cursor)를 설치합니다.
+Cursor 딥 링크를 처리하려면 [VS Code 및 Cursor용 Datadog 확장 프로그램](/ide_plugins/vscode/?tab=cursor)을 설치하세요.
 
-{{< img src="code_security/static_analysis/fix-with-cursor.png" alt="Remediate with AI 대화 상자, Coding 에이전트 탭이 선택되어 있고 Fix with Cursor와 Copy fix prompt 옵션이 표시됨" style="width:100%;" >}}
+{{< img src="code_security/static_analysis/fix-with-cursor.png" alt="Remediate with AI 대화 상자, Coding agent 탭이 선택되어 있고 Fix with Cursor와 Copy fix prompt 옵션이 표시됨" style="width:100%;" >}}
 
 ## 오탐 보고 {#report-false-positives}
 특정 위반 사항이 오탐이라고 판단되면, 사유와 함께 오탐으로 표시할 수 있으며, 해당 보고서는 Datadog으로 직접 전송됩니다. 제출된 보고서는 규칙 세트의 품질 개선을 위해 정기적으로 검토됩니다.
@@ -188,3 +192,4 @@ Cursor 딥 링크를 처리하려면 [Datadog extension for VS Code and Cursor](
 [15]: /ko/integrations/github/#connect-github-teams-to-datadog-teams
 [16]: /ko/integrations/azure-devops-source-code/
 [17]: /ko/security/code_security/static_analysis/ai_enhanced_sast/
+[18]: /ko/security/code_security/runtime_context/

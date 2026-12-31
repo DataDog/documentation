@@ -67,7 +67,7 @@ You may create a test using one of the following options:
 
       {{< img src="synthetics/api_tests/synthetics_ssl_test_cert.png" alt="Define SSL request" style="width:90%;" >}}
 
-   1. Click {{< ui >}}Create Test{{< /ui >}} to submit your API test.
+   1. Click {{< ui >}}Save Test{{< /ui >}} to submit your API test.
 
    
 
@@ -86,6 +86,8 @@ Assertions define what an expected test result is. After you click {{< ui >}}Tes
 | response time         | `is less than`                                                                         | _Integer (ms)_             |
 | maximum TLS version   | `is less than`, `is less than or equal`, `is`, `is more than`, `is more than or equal` | _Decimal_                  |
 | minimum TLS version   | `is more than`, `is more than or equal`                                                | _Decimal_                  |
+
+SSL tests connect with TLS 1.2 or TLS 1.3, so the server must support at least one of these versions. The `minimum TLS version` assertion checks the lowest of these two versions that the server accepts. SSL tests don't test TLS 1.0 or TLS 1.1.
 
 You can create up to 20 assertions per API test by clicking {{< ui >}}New Assertion{{< /ui >}} or by clicking directly on the response preview:
 

@@ -5,10 +5,10 @@ aliases:
 further_reading:
 - link: /opentelemetry/guide/metrics_mapping
   tag: ドキュメント
-  text: OpenTelemetry から Datadog へのメトリクスのマッピング
+  text: OpenTelemetry から Datadog へのメトリクスマッピング
 - link: /metrics/open_telemetry/otlp_metric_types
   tag: ドキュメント
-  text: OpenTelemetry メトリクスの種類
+  text: OpenTelemetry メトリクスタイプ
 - link: https://github.com/DataDog/opentelemetry-mapping-go/blob/main/pkg/otlp/attributes/attributes.go
   tag: ソースコード
   text: これらのマッピングの実装コード
@@ -148,44 +148,46 @@ multifiltersearch:
     type: HTTP
   headers:
   - id: opentelemetry_convention
-    name: OpenTelemetry 規則
+    name: OpenTelemetry 規約
   - id: datadog_convention
-    name: Datadog 規則
+    name: Datadog 規約
   - id: type
     name: タイプ
-title: OpenTelemetry のセマンティック規則と Datadog の規則
+title: OpenTelemetry セマンティック規約と Datadog 規約
 ---
-OpenTelemetry は、さまざまな種類のデータの名前を指定するための [セマンティック規約][1]を使用します。このページでは、OpenTelemetry のセマンティック規約から Datadog のセマンティック規約へのマッピングを一覧表示しています。
+OpenTelemetry は、さまざまな種類のデータの名前を指定する [セマンティック規約][1] を使用しています。このページでは、OpenTelemetry のセマンティック規約から Datadog のセマンティック規約へのマッピングを一覧表示しています。
 
 {{< multifilter-search >}}
 
-<sup>*</sup>非推奨の `deployment.environment` 規約を置き換えます。Datadog Agent 7.58.0 以降、Datadog Exporter v0.110.0 以降、または Datadog OTLP intake が必要です。
+<sup>*</sup>非推奨となった `deployment.environment` 規約を置き換えます。Datadog Agent 7.58.0 以降、Datadog Exporter v0.110.0 以降、または Datadog OTLP インテークが必要です。
 
 ## スパンタイプのマッピング {#span-type-mapping}
 
 Datadog には、`span.type` 属性で表される「スパンタイプ」というベンダー固有の規約があります。
 
-スパンに含まれる属性に基づいて、Datadog Agent および Datadog OpenTelemetry コンポーネントは、他の Datadog サービスとの互換性を高めるために、適切なスパンタイプを推測しようとします。[attributes][5] プロセッサーや [transform][6] プロセッサーを使用したり、OpenTelemetry SDK で適切な設定値を指定したりすることで、任意のスパンに `span.type` 属性を明示的に設定し、このロジックを上書きすることもできます。
+スパンに含まれる属性に基づいて、Datadog Agent と Datadog OpenTelemetry コンポーネントは、他の Datadog サービスとの互換性を高めるため、適切なスパンタイプの推測を試みます。また、[attributes][5] プロセッサや [transform][6] プロセッサを使用するか、OpenTelemetry SDK で適切な設定値を指定して、任意のスパンに `span.type` 属性を明示的に設定し、このロジックを上書きすることもできます。
 
-### OpenTelemetry スパン属性を Datadog スパンタイプにマッピングする {#map-opentelemetry-span-attribute-to-datadog-span-type}
+### OpenTelemetry スパン属性から Datadog スパンタイプへのマッピング {#map-opentelemetry-span-attribute-to-datadog-span-type}
 
-次の表は、スパンタイプのマッピングロジックを示しています。この表は、優先順位に従ってマッピングを一覧表示しています。 
+次の表は、スパンタイプのマッピングロジックを示しています。この表には、優先順位に従ってマッピングが記載されています。 
 | # | スパン属性 | Datadog span.type |
 |---|----------------|-------------------|
-| 1 | `span.type` | `span.type`属性値 |
-| 2 | [スパンの種類 server][7] | `web` |
-| 3 | [スパンの種類 client][8] | 3a/b を参照 |
-| 3a | [スパンの種類 client]、`db.system`属性が見つかりません | `http` |
-| 3b | [スパンの種類 client]、`db.system`属性が見つかりました | [OpenTelemetry データベースシステムタイプから Datadog スパンタイプへのマッピング][10]の表を参照してください |  
-| 4 | 上記の条件がいずれも満たされませんでした | `custom` |
+| 1 | `span.type` | `span.type` 属性値 |
+| 2 | [サーバーのスパン種別][7] | `web` |
+| 3 | [クライアントのスパン種別][8] | 3a/b を参照 |
+| 3a | クライアントのスパン種別、`db.system` 属性なし | `http` |
+| 3b | クライアントのスパン種別、`db.system` 属性あり | 以下の表 [OpenTelemetry データベースシステムタイプから Datadog スパンタイプへのマッピング][10] を参照 |  
+| 4 | 上記の条件のいずれも満たされない場合 | `custom` |
 
 ### OpenTelemetry データベースシステムタイプから Datadog スパンタイプへのマッピング {#mapping-opentelemetry-database-system-type-to-datadog-span-type}
 
-上記のテーブルにおいて、スパンが[スパンの種類 client]であり、[`db.system` 属性][9]を含む場合、Datadog のスパンタイプには以下のマッピングが適用されます。スパンに `span.type` 属性を設定すると、このロジックが上書きされます。
+上の表で、スパンの種類が「client」であり、[`db.system` 属性][9]を含む場合、Datadog のスパンタイプには次のマッピングが適用されます。スパンに `span.type` 属性を設定すると、このロジックが上書きされます。
+
+現在の OpenTelemetry セマンティック規約では、`db.system` は `db.system.name` に名称変更されています。Datadog OTLP インテークにトレースを送信する場合、操作名とリソース名の命名では、`db.system.name` は `db.system` と同様に扱われます。スパンに両方の属性がある場合、`db.system.name` が優先されます。
 
 | `db.system`                            | Datadog span.type |
 | -------------------------------------- | ----------------- |
-| SQL タイプ DBMS (以下に記載)           | `sql`             |
+| SQL 系 DBMS (以下に記載)           | `sql`             |
 | `adabas`                               | `sql`             |
 | `cache`                                | `sql`             |
 | `clickhouse`                           | `sql`             |
@@ -221,7 +223,7 @@ Datadog には、`span.type` 属性で表される「スパンタイプ」とい
 | `sybase`                               | `sql`             |
 | `teradata`                             | `sql`             |
 | `vertica`                              | `sql`             |
-| その他の DB タイプ                         | 以下を参照         |
+| その他のデータベースタイプ                         | 以下を参照         |
 | `cassandra`                            | `cassandra`       |
 | `couchbase`                            | `db`              |
 | `couchdb`                              | `db`              |
@@ -236,17 +238,17 @@ Datadog には、`span.type` 属性で表される「スパンタイプ」とい
 | `redis`                                | `redis`           |
 | 上記に記載されていない `db.system` 値 | `db`              |
 
-## メトリクス属性マッピング {#metrics-attribute-mapping}
+## メトリクス属性のマッピング {#metrics-attribute-mapping}
 
-デフォルトでは、Datadog は上記のセマンティック規約テーブルに記載されている OpenTelemetry リソース属性のみを Datadog メトリクスタグにマッピングします。
+デフォルトでは、Datadog は上記のセマンティック規約の表に記載された OpenTelemetry リソース属性のみを Datadog メトリクスタグにマッピングします。
 
-OTLP メトリックペイロードのすべてのリソース属性をタグとして付与するには、`metrics::resource_attributes_as_tags` 設定を有効にします。
-この設定を有効にすると、上記のテーブルに示されているマッピングされたセマンティック規約タグに加えて、すべてのリソース属性 `key:value` ペアが Datadog タグとして追加されます。
+OTLP メトリクスペイロード内のすべてのリソース属性をタグとして付与するには、`metrics::resource_attributes_as_tags` 設定を有効にします: 
+この設定を有効にすると、上の表に示すマッピング済みのセマンティック規約タグに加えて、すべてのリソース属性の `key:value` ペアが Datadog タグとして追加されます。
 
-**注**: このオプションを有効にすると、タグのカーディナリティが大幅に増加する可能性があります。追加されているタグを確認するには、[Metrics Explorer][12] でメトリクスを調査してください。
+**注**: このオプションを有効にすると、タグのカーディナリティが大幅に増加する可能性があります。追加されているタグを確認するには、[Metrics Explorer][12] でメトリクスを調べます。
 
 {{< tabs >}}
-{{% tab "Datadog Exporter" %}}
+{{% tab "Datadogエクスポーター" %}}
 
 ```yaml
 exporters:

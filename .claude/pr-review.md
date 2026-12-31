@@ -45,7 +45,7 @@ AI tools and search often show readers one section without the rest of the page.
 - Are `further_reading` links relevant and non-duplicative?
 - Are reference links free of duplicates or unused entries?
 - Does the title match how it's linked from other pages?
-- If the file is new and public (no `private: true`), has the page been added to the menu file (`hugo/config/_default/menus/main.en.yaml`) so it shows up in the side-nav? The entry needs the correct `parent`, a `weight` that fits its siblings, and a unique `identifier`. Pages in a `guide` folder don't need an entry. If the menu file isn't in the diff, flag it as an **Issue**.
+- If the file is new and public (no `private: true`), has the page been added to the menu file (`shared/nav/config/_default/menus/main.en.yaml`) so it shows up in the side-nav? The entry needs the correct `parent`, a `weight` that fits its siblings, and a unique `identifier`. Pages in a `guide` folder don't need an entry. If the menu file isn't in the diff, flag it as an **Issue**.
 - Does the `title` use title case? H2 and lower headings use sentence case.
 
 ### 6. Hugo checks
@@ -57,6 +57,7 @@ These break the rendered page without failing the build:
 ### 7. Links, images, and accessibility
 - Link text describes the destination. Flag "here," "this link," "click here," and bare URLs as link text.
 - A link to a section on the same page says so: "the [Modes](#modes) section," not a bare "[Modes](#modes)."
+- A link to a section on another page names that page: "the [Advanced configuration][20] section of the private locations page," not "the [Advanced configuration][20] section." Without the page name, readers expect a section on the page they're reading. Flag this as a **Style** comment, even where older pages leave out the page name.
 - Every image has alt text that describes what the image shows in a complete sentence ending with a period. Don't start alt text with "Image of" or "Screenshot of."
 - Use inclusive terms: allowlist and denylist, primary and secondary or leader and follower.
 

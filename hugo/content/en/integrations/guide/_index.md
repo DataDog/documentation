@@ -36,10 +36,13 @@ cascade:
     {{< nextlink href="integrations/guide/microsoft_teams_troubleshooting" tag=" Microsoft Teams" >}}Troubleshooting Microsoft Teams{{< /nextlink >}}
     {{< nextlink href="integrations/guide/microsoft_teams_migrate_legacy_connectors" tag=" Microsoft Teams" >}}Migrate from Office 365 Connectors in Microsoft Teams{{< /nextlink >}}
     {{< nextlink href="integrations/guide/slack-actions" tag=" Slack" >}}Slack Actions for Incidents, On-Call, Monitors, Dashboards, Workflows, and Accounts{{< /nextlink >}}
+    {{< nextlink href="integrations/guide/slack-message-storage" tag=" Slack" >}}Slack Message Storage{{< /nextlink >}}
 {{< /header-list >}}
 
 {{< header-list header="AWS guides" >}}
     {{< nextlink href="getting_started/integrations/aws/" tag=" AWS" >}}AWS integration automatic setup with CloudFormation{{< /nextlink >}}
+    {{< nextlink href="integrations/guide/aws-agent-installation" tag=" AWS" >}}Install Datadog instrumentation through the AWS integration{{< /nextlink >}}
+    {{< nextlink href="integrations/guide/aws-agent-installation-technical-reference" tag=" AWS" >}}AWS integration instrumentation technical reference{{< /nextlink >}}
     {{< nextlink href="integrations/guide/aws-terraform-setup" tag=" AWS" >}}AWS integration automatic setup with Terraform{{< /nextlink >}}
     {{< nextlink href="integrations/guide/aws-organizations-setup" tag=" AWS" >}}AWS integration multi-account setup for Organizations{{< /nextlink >}}
     {{< nextlink href="integrations/guide/aws-manual-setup" tag=" AWS" >}}AWS integration manual setup{{< /nextlink >}}

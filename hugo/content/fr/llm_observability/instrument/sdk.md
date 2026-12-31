@@ -94,7 +94,7 @@ DD_LLMOBS_ML_APP=<YOUR_ML_APP_NAME> ddtrace-run <YOUR_APP_STARTUP_COMMAND>
 
 `DD_LLMOBS_ML_APP`
 :  optionnel - _chaîne_
-<br />Le nom de votre application, service ou projet LLM, sous lequel toutes les traces et tous les spans sont regroupés. Cela permet de distinguer les différentes applications ou expériences. Consultez [les directives de nommage des applications](#application-naming-guidelines) pour connaître les caractères autorisés et les autres contraintes. Pour remplacer cette valeur pour un span racine donné, consultez [Tracer plusieurs applications](#tracing-multiple-applications). Si elle n'est pas fournie, cette valeur prend par défaut celle de [`DD_SERVICE`][1], ou la valeur d'un `DD_LLMOBS_ML_APP` propagé depuis un service en amont.
+<br />Le nom de votre application, service ou projet LLM, sous lequel toutes les traces et tous les spans sont regroupés. Cela permet de distinguer les différentes applications ou expériences hors ligne. Consultez [les directives de nommage des applications](#application-naming-guidelines) pour connaître les caractères autorisés et les autres contraintes. Pour remplacer cette valeur pour un span racine donné, consultez [Tracer plusieurs applications](#tracing-multiple-applications). Si elle n'est pas fournie, cette valeur prend par défaut celle de [`DD_SERVICE`][1], ou la valeur d'un `DD_LLMOBS_ML_APP` propagé depuis un service en amont.
 <br />**Remarque**: Avant la version `ddtrace==3.14.0`, il s'agit d'un **champ obligatoire**.
 
 `DD_LLMOBS_AGENTLESS_ENABLED`
@@ -102,18 +102,27 @@ DD_LLMOBS_ML_APP=<YOUR_ML_APP_NAME> ddtrace-run <YOUR_APP_STARTUP_COMMAND>
 <br />Requis uniquement si vous n'utilisez pas le Datadog Agent, auquel cas cela doit être défini sur `1` ou `true`.
 
 `DD_LLMOBS_SAMPLE_RATE`
-: facultatif - _nombre à virgule flottante_ - **par défaut** : `1.0`
+: facultatif - _nombre à virgule flottante_ - **par défaut**: `1.0`
 <br />La fraction de traces conservée par Agent Observability. Voir [Échantillonnage de traces](#trace-sampling).
+
+`DD_LLMOBS_SAMPLING_RULES`
+: facultatif - _tableau JSON_
+<br />Nécessite `ddtrace` 4.16.0 ou une version ultérieure. Une liste de règles qui définissent le taux d'échantillonnage pour les traces correspondant à un ensemble de tags. Une règle de correspondance est prioritaire sur `DD_LLMOBS_SAMPLE_RATE`. Voir [Règles d'échantillonnage basées sur les tags](#tag-based-sampling-rules).
 
 `DD_API_KEY`
 : optionnel - _ chaîne_
 <br />Votre clé d'API Datadog. Requis uniquement si vous n'utilisez pas le Datadog Agent.
 
+`DD_MCP_ENRICHMENT_ENABLED`
+: facultatif - _chaîne_ - **par défaut** : `true`
+<br />Nécessite `ddtrace` 4.18.0 ou une version ultérieure. Enregistre l'intention de l'agent appelant et un ID de session sur les spans d'outils du serveur MCP. Définissez la valeur sur `false` pour désactiver cette fonction. Voir [Observabilité du serveur MCP][2].
+
 `DD_MCP_CAPTURE_INTENT`
-: facultatif - _entier ou chaîne_ - **par défaut** : `false`
-<br />Lorsqu'il est défini sur `1` ou `true`, ajoute un argument à chaque outil de serveur MCP demandant au modèle appelant de décrire pourquoi il a choisi d'appeler l'outil. L'intention est enregistrée sur le span de l'outil.
+: facultatif - _chaîne_ - **par défaut** : `true`
+<br />Définissez la valeur sur `false` pour désactiver la capture d'intention sur les spans d'outils du serveur MCP tout en conservant les sessions. Dans les versions de `ddtrace` antérieures à 4.18.0, la valeur par défaut est `false`, et `true` active la capture d'intention. Voir [Observabilité du serveur MCP][2].
 
 [1]: /fr/getting_started/tagging/unified_service_tagging?tab=kubernetes#non-containerized-environment
+[2]: /fr/llm_observability/mcp_server_observability
 {{% /tab %}}
 
 
@@ -139,7 +148,7 @@ DD_LLMOBS_ML_APP=<YOUR_ML_APP_NAME> NODE_OPTIONS="--import dd-trace/initialize.m
 
 `DD_LLMOBS_ML_APP`
 :  optionnel - _chaîne_
-<br />Le nom de votre application, service ou projet LLM, sous lequel toutes les traces et tous les spans sont regroupés. Cela permet de distinguer les différentes applications ou expériences. Consultez [les directives de nommage des applications](#application-naming-guidelines) pour connaître les caractères autorisés et les autres contraintes. Pour remplacer cette valeur pour un span racine donné, consultez [Tracer plusieurs applications](#tracing-multiple-applications). Si elle n'est pas fournie, cette valeur prend par défaut celle de [`DD_SERVICE`][1], ou la valeur d'un `DD_LLMOBS_ML_APP` propagé depuis un service en amont.
+<br />Le nom de votre application, service ou projet LLM, sous lequel toutes les traces et tous les spans sont regroupés. Cela permet de distinguer les différentes applications ou expériences hors ligne. Consultez [les directives de nommage des applications](#application-naming-guidelines) pour connaître les caractères autorisés et les autres contraintes. Pour remplacer cette valeur pour un span racine donné, consultez [Tracer plusieurs applications](#tracing-multiple-applications). Si elle n'est pas fournie, cette valeur prend par défaut celle de [`DD_SERVICE`][1], ou la valeur d'un `DD_LLMOBS_ML_APP` propagé depuis un service en amont.
 <br />**Remarque**: Avant la version `dd-trace@5.66.0`, il s'agit d'un **champ obligatoire**.
 
 `DD_LLMOBS_AGENTLESS_ENABLED`
@@ -180,7 +189,7 @@ Vous pouvez fournir les paramètres suivants sous forme de variables d'environne
 
 `DD_LLMOBS_ML_APP` ou `dd.llmobs.ml.app`
 :  optionnel - _chaîne_
-<br />Le nom de votre application, service ou projet LLM, sous lequel toutes les traces et tous les spans sont regroupés. Cela permet de distinguer les différentes applications ou expériences. Consultez [les directives de nommage des applications](#application-naming-guidelines) pour connaître les caractères autorisés et les autres contraintes. Pour remplacer cette valeur pour un span racine donné, consultez [Tracer plusieurs applications](#tracing-multiple-applications). Si elle n'est pas fournie, cette valeur prend par défaut celle de [`DD_SERVICE`][1], ou la valeur d'un `DD_LLMOBS_ML_APP` propagé depuis un service en amont.
+<br />Le nom de votre application, service ou projet LLM, sous lequel toutes les traces et tous les spans sont regroupés. Cela permet de distinguer les différentes applications ou expériences hors ligne. Consultez [les directives de nommage des applications](#application-naming-guidelines) pour connaître les caractères autorisés et les autres contraintes. Pour remplacer cette valeur pour un span racine donné, consultez [Tracer plusieurs applications](#tracing-multiple-applications). Si elle n'est pas fournie, cette valeur prend par défaut celle de [`DD_SERVICE`][1], ou la valeur d'un `DD_LLMOBS_ML_APP` propagé depuis un service en amont.
 <br />**Remarque**: Avant la version 1.54.0 de `dd-trace-java`, il s'agit d'un **champ obligatoire**.
 
 `DD_LLMOBS_AGENTLESS_ENABLED` ou `dd.llmobs.agentless.enabled`
@@ -217,7 +226,7 @@ DD_LLMOBS_ML_APP=<YOUR_ML_APP_NAME> <YOUR_APP_STARTUP_COMMAND>
 
 `DD_LLMOBS_ML_APP`
 :  optionnel - _chaîne_
-<br />Le nom de votre application, service ou projet LLM, sous lequel toutes les traces et tous les spans sont regroupés. Cela permet de distinguer les différentes applications ou expériences. Consultez [les directives de nommage des applications](#application-naming-guidelines) pour connaître les caractères autorisés et les autres contraintes. Pour remplacer cette valeur pour un span racine donné, consultez [Tracer plusieurs applications](#tracing-multiple-applications). S'il n'est pas fourni, la valeur par défaut est celle de [`DD_SERVICE`][1]. Équivalent à `tracer.WithLLMObsMLApp()`.
+<br />Le nom de votre application, service ou projet LLM, sous lequel toutes les traces et tous les spans sont regroupés. Cela permet de distinguer les différentes applications ou expériences hors ligne. Consultez [les directives de nommage des applications](#application-naming-guidelines) pour connaître les caractères autorisés et les autres contraintes. Pour remplacer cette valeur pour un span racine donné, consultez [Tracer plusieurs applications](#tracing-multiple-applications). S'il n'est pas fourni, la valeur par défaut est celle de [`DD_SERVICE`][1]. Équivalent à `tracer.WithLLMObsMLApp()`.
 
 `DD_LLMOBS_AGENTLESS_ENABLED`
 : facultatif - _entier ou chaîne_ - **par défaut**: `false`
@@ -225,7 +234,7 @@ DD_LLMOBS_ML_APP=<YOUR_ML_APP_NAME> <YOUR_APP_STARTUP_COMMAND>
 
 `DD_LLMOBS_PROJECT_NAME`
 :  optionnel - _chaîne_
-<br />Le nom du projet sous lequel [les jeux de données et les expériences](/llm_observability/improve/experiments/) sont regroupés. Équivalent à `tracer.WithLLMObsProjectName()`.
+<br />Le nom du projet sous lequel [les jeux de données et les expériences hors ligne](/llm_observability/improve/offline_experiments/) sont regroupés. Équivalent à `tracer.WithLLMObsProjectName()`.
 
 `DD_API_KEY`
 : optionnel - _ chaîne_
@@ -266,7 +275,7 @@ LLMObs.enable(
 
 `ml_app`
 :  optionnel - _chaîne_
-<br />Le nom de votre application, service ou projet LLM, sous lequel toutes les traces et tous les spans sont regroupés. Cela permet de distinguer les différentes applications ou expériences. Consultez [les directives de nommage des applications](#application-naming-guidelines) pour connaître les caractères autorisés et les autres contraintes. Pour remplacer cette valeur pour une trace donnée, consultez [le traçage de plusieurs applications](#tracing-multiple-applications). S'il n'est pas fourni, la valeur par défaut est `DD_LLMOBS_ML_APP`.
+<br />Le nom de votre application, service ou projet LLM, sous lequel toutes les traces et tous les spans sont regroupés. Cela permet de distinguer les différentes applications ou expériences hors ligne. Consultez [les directives de nommage des applications](#application-naming-guidelines) pour connaître les caractères autorisés et les autres contraintes. Pour remplacer cette valeur pour une trace donnée, consultez [le traçage de plusieurs applications](#tracing-multiple-applications). S'il n'est pas fourni, la valeur par défaut est celle de `DD_LLMOBS_ML_APP`.
 
 `integrations_enabled` - **par défaut**: `true`
 : optionnel - _booléen_
@@ -274,7 +283,7 @@ LLMObs.enable(
 
 `agentless_enabled`
 : optionnel - _booléen_ - **par défaut** : `false`
-<br />Requis uniquement si vous n'utilisez pas le Datadog Agent, auquel cas cela doit être défini sur `True`. Ceci configure la bibliothèque `ddtrace` pour ne pas envoyer de données nécessitant le Datadog Agent. S'il n'est pas fourni, la valeur par défaut est `DD_LLMOBS_AGENTLESS_ENABLED`.
+<br />Uniquement requis si vous n'utilisez pas le Datadog Agent, auquel cas il doit être défini sur `True`. Ceci configure la bibliothèque `ddtrace` pour ne pas envoyer de données nécessitant le Datadog Agent. S'il n'est pas fourni, la valeur par défaut est celle de `DD_LLMOBS_AGENTLESS_ENABLED`.
 
 `site`
 : optionnel - _ chaîne_
@@ -293,12 +302,8 @@ LLMObs.enable(
 <br />Le nom du service utilisé pour votre application. S'il n'est pas fourni, la valeur par défaut est celle de `DD_SERVICE`.
 
 `sample_rate`
-: optionnel - _nombre à virgule flottante_
+: facultatif - _nombre à virgule flottante_
 <br />La fraction de traces conservée par Agent Observability. Nécessite `ddtrace` 4.12.0 ou une version ultérieure. Lorsqu'il est défini, ceci prévaut sur `DD_LLMOBS_SAMPLE_RATE`. Voir [Échantillonnage de traces](#trace-sampling).
-
-`capture_intent`
-: optionnel - _booléen_ - **par défaut** : `false`
-<br />Lorsqu'il est défini sur `True`, ajoute un argument à chaque outil de serveur MCP demandant au modèle appelant de décrire pourquoi il a choisi d'appeler l'outil. L'intention est enregistrée sur le span de l'outil. S'il n'est pas fourni, la valeur par défaut est celle de `DD_MCP_CAPTURE_INTENT`.
 
 [1]: /fr/llm_observability/instrument/auto_instrumentation/
 {{% /tab %}}
@@ -328,11 +333,11 @@ const llmobs = tracer.llmobs;
 
 `mlApp`
 :  optionnel - _chaîne_
-<br />Le nom de votre application, service ou projet LLM, sous lequel toutes les traces et tous les spans sont regroupés. Cela permet de distinguer les différentes applications ou expériences. Consultez [les directives de nommage des applications](#application-naming-guidelines) pour connaître les caractères autorisés et les autres contraintes. Pour remplacer cette valeur pour une trace donnée, consultez [le traçage de plusieurs applications](#tracing-multiple-applications). S'il n'est pas fourni, la valeur par défaut est `DD_LLMOBS_ML_APP`.
+<br />Le nom de votre application, service ou projet LLM, sous lequel toutes les traces et tous les spans sont regroupés. Cela permet de distinguer les différentes applications ou expériences hors ligne. Consultez [les directives de nommage des applications](#application-naming-guidelines) pour connaître les caractères autorisés et les autres contraintes. Pour remplacer cette valeur pour une trace donnée, consultez [le traçage de plusieurs applications](#tracing-multiple-applications). S'il n'est pas fourni, la valeur par défaut est celle de `DD_LLMOBS_ML_APP`.
 
 `agentlessEnabled`
 : optionnel - _booléen_ - **par défaut**: `false`
-<br />Uniquement requis si vous n'utilisez pas le Datadog Agent, auquel cas il doit être défini sur `true`. Ceci configure la bibliothèque `dd-trace` pour ne pas envoyer de données nécessitant le Datadog Agent. S'il n'est pas fourni, la valeur par défaut est `DD_LLMOBS_AGENTLESS_ENABLED`.
+<br />Uniquement requis si vous n'utilisez pas le Datadog Agent, auquel cas il doit être défini sur `true`. Ceci configure la bibliothèque `dd-trace` pour ne pas envoyer de données nécessitant le Datadog Agent. S'il n'est pas fourni, la valeur par défaut est celle de `DD_LLMOBS_AGENTLESS_ENABLED`.
 
 `sampleRate`
 : optionnel - _nombre_
@@ -391,23 +396,23 @@ func main() {
 
 `tracer.WithLLMObsEnabled`
 : facultatif - _bool_
-<br />Basculez pour activer la soumission de données à Agent Observability. Si aucune valeur n'est fournie, la valeur par défaut est celle de `DD_LLMOBS_ENABLED`.
+<br />Basculez pour activer la soumission de données à Agent Observability. S'il n'est pas fourni, la valeur par défaut est celle de `DD_LLMOBS_ENABLED`.
 
 `tracer.WithLLMObsMLApp`
 :  optionnel - _chaîne_
-<br />Le nom de votre application, service ou projet LLM, sous lequel toutes les traces et tous les spans sont regroupés. Cela permet de distinguer les différentes applications ou expériences. Consultez [les directives de nommage des applications](#application-naming-guidelines) pour connaître les caractères autorisés et les autres contraintes. Pour remplacer cette valeur pour une trace donnée, consultez [le traçage de plusieurs applications](#tracing-multiple-applications). S'il n'est pas fourni, la valeur par défaut est `DD_LLMOBS_ML_APP`.
+<br />Le nom de votre application, service ou projet LLM, sous lequel toutes les traces et tous les spans sont regroupés. Cela permet de distinguer les différentes applications ou expériences hors ligne. Consultez [les directives de nommage des applications](#application-naming-guidelines) pour connaître les caractères autorisés et les autres contraintes. Pour remplacer cette valeur pour une trace donnée, consultez [le traçage de plusieurs applications](#tracing-multiple-applications). S'il n'est pas fourni, la valeur par défaut est celle de `DD_LLMOBS_ML_APP`.
 
 `tracer.WithLLMObsAgentlessEnabled`
 : facultatif - _bool_ - **par défaut**: `false`
-<br />Uniquement requis si vous n'utilisez pas le Datadog Agent, auquel cas il doit être défini sur `true`. S'il n'est pas fourni, la valeur par défaut est `DD_LLMOBS_AGENTLESS_ENABLED`.
+<br />Uniquement requis si vous n'utilisez pas le Datadog Agent, auquel cas il doit être défini sur `true`. S'il n'est pas fourni, la valeur par défaut est celle de `DD_LLMOBS_AGENTLESS_ENABLED`.
 
 `tracer.WithLLMObsProjectName`
 : optionnel - _ chaîne_
-<br />Le nom du projet sous lequel [les jeux de données et les expériences](/llm_observability/improve/experiments/) sont regroupés. S'il n'est pas fourni, la valeur par défaut est celle de `DD_LLMOBS_PROJECT_NAME`.
+<br />Le nom du projet sous lequel [les jeux de données et les expériences hors ligne](/llm_observability/improve/offline_experiments/) sont regroupés. S'il n'est pas fourni, la valeur par défaut est celle de `DD_LLMOBS_PROJECT_NAME`.
 
 Définissez `DD_SITE`, `DD_API_KEY`, `DD_ENV` et `DD_SERVICE` comme variables d'environnement. `DD_API_KEY` n'est requis que si vous n'utilisez pas le Datadog Agent.
 
-**Remarque** : Le mode Agent nécessite Datadog Agent v7.72.0 ou une version ultérieure lors de l'utilisation de [jeux de données et expériences](/llm_observability/improve/experiments/). Les versions antérieures de l'Agent ne transmettent pas correctement les endpoints des jeux de données et des expériences.
+**Remarque** : le mode Agent nécessite Datadog Agent v7.72.0 ou une version ultérieure lors de l'utilisation de [jeux de données et expériences hors ligne](/llm_observability/improve/offline_experiments/). Les versions antérieures de l'Agent ne transmettent pas correctement les endpoints des jeux de données et des expériences hors ligne.
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -451,6 +456,8 @@ LLMObs.enable(
   sample_rate=0.5,
 )
 {{< /code-block >}}
+
+Pour faire varier le taux d'échantillonnage par tag au lieu d'appliquer un seul taux à chaque trace, consultez [les règles d'échantillonnage basées sur les tags](#tag-based-sampling-rules).
 {{% /tab %}}
 
 {{% tab "Node.js" %}}
@@ -484,7 +491,7 @@ java -javaagent:path/to/your/dd-trace-java-jar/dd-java-agent-SNAPSHOT.jar \
 -jar path/to/your/app.jar
 {{< /code-block >}}
 
-Ou définissez la propriété système équivalente `dd.llmobs.sample.rate` :
+Ou définissez la propriété système équivalente `dd.llmobs.sample.rate` :
 
 {{< code-block lang="shell" >}}
 java -javaagent:path/to/your/dd-trace-java-jar/dd-java-agent-SNAPSHOT.jar \
@@ -493,6 +500,41 @@ java -javaagent:path/to/your/dd-trace-java-jar/dd-java-agent-SNAPSHOT.jar \
 {{< /code-block >}}
 {{% /tab %}}
 {{< /tabs >}}
+
+### Règles d'échantillonnage basées sur les tags {#tag-based-sampling-rules}
+
+<div class="alert alert-info">Les règles d'échantillonnage basées sur les tags sont disponibles dans le SDK Python (<code>ddtrace</code> 4.16.0 ou version ultérieure).</div>
+
+`DD_LLMOBS_SAMPLE_RATE` applique le même taux d'échantillonnage à toutes les traces. Pour utiliser différents taux d'échantillonnage pour différentes parties de votre application, définissez `DD_LLMOBS_SAMPLING_RULES` sur un tableau JSON de règles qui correspondent aux traces par tag. Par exemple, pour conserver 50 % des traces de production et 10 % des traces de staging :
+
+{{< code-block lang="shell" >}}
+DD_LLMOBS_SAMPLING_RULES='[{"tags": {"env": "prod"}, "sample_rate": 0.5}, {"tags": {"env": "staging"}, "sample_rate": 0.1}]' \
+ddtrace-run <YOUR_APP_STARTUP_COMMAND>
+{{< /code-block >}}
+
+Chaque règle est un objet JSON avec les champs suivants :
+
+`sample_rate`
+: obligatoire - _nombre à virgule flottante_
+<br />La fraction de traces correspondantes à conserver, comprise entre `0.0` et `1.0`.
+
+`tags`
+: optionnel - _objet_
+<br />Un mappage associant les noms de tags aux modèles auxquels leurs valeurs sont comparées. Une règle sans `tags` correspond à toutes les traces, ce qui la rend utile comme règle fourre-tout finale.
+
+Les règles se comportent comme suit :
+
+- Les règles sont évaluées dans l'ordre dans lequel vous les déclarez. Le `sample_rate` de la première règle correspondante remplace `DD_LLMOBS_SAMPLE_RATE` pour cette trace. Si aucune règle ne correspond, `DD_LLMOBS_SAMPLE_RATE` s'applique.
+- Tous les tags spécifiés dans une règle doivent correspondre pour que la règle s'applique.
+- Les modèles de valeur de tag sont insensibles à la casse et prennent en charge la correspondance par motif glob : `*` correspond à zéro ou plusieurs caractères, et `?` correspond exactement à un caractère. Par exemple, `{"tags": {"ml_app": "chat-*"}}` correspond à `chat-prod` et `chat-staging`.
+- Les règles peuvent s'appliquer aux tags que Datadog définit sur le span racine, notamment `ml_app`, `env`, `service`, `version` et `session_id`, ainsi qu'aux tags personnalisés que vous définissez avec [`LLMObs.annotate()`](#adding-tags) ou `DD_TAGS`.
+- Comme pour `DD_LLMOBS_SAMPLE_RATE`, la décision d'échantillonnage est prise une fois par trace sur le span racine et s'applique à tous les spans enfants, y compris ceux des services en aval.
+
+Les règles d'échantillonnage ne peuvent être configurées que via la variable d'environnement ; `LLMObs.enable()` n'a aucun paramètre équivalent.
+
+<div class="alert alert-info">
+Les règles vérifient les tags du span racine au moment de la décision d'échantillonnage. La décision est définitive et est prise lorsque le span racine se termine, ou plus tôt si la trace effectue une requête sortante, transfère le travail à un autre thread ou à une tâche asyncio, ou fait l'objet d'un envoi partiel (voir <code>DD_TRACE_PARTIAL_FLUSH_MIN_SPANS</code>). Pour garantir qu'un tag affecte l'échantillonnage, ajoutez-le au span racine avant que l'un de ces événements ne se produise.
+</div>
 
 ## Instrumentation manuelle {#manual-instrumentation}
 
@@ -607,7 +649,7 @@ Il existe plusieurs méthodes pour démarrer un span, selon le type de span que 
 
 Tous les spans sont démarrés en tant qu'instance d'objet de `LLMObsSpan`. Chaque span possède des méthodes que vous pouvez utiliser pour interagir avec le span et enregistrer des données.
 
-### Terminer un span {#finishing-a-span}
+### Fin d'un span {#finishing-a-span}
 
 Les spans doivent être terminés pour que la trace soit soumise et visible dans l'application Datadog.
 
@@ -744,11 +786,11 @@ Pour tracer un appel LLM, utilisez le décorateur de fonction `ddtrace.llmobs.de
 
 `session_id`
 : optionnel - _ chaîne_
-<br/>L'identifiant de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
+<br/>L'ID de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
 
 `ml_app`
 : optionnel - _ chaîne_
-<br/>Le nom de l'application ML à laquelle appartient l'opération. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
+<br/>Le nom de l'application ML à laquelle l'opération appartient. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
 
 {{% /collapse-content %}}
 
@@ -790,11 +832,11 @@ Pour tracer un appel LLM, spécifiez le type de span comme `llm`, et spécifiez 
 
 `sessionId`
 : optionnel - _ chaîne_
-<br/>L'identifiant de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
+<br/>L'ID de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
 
 `mlApp`
 : optionnel - _ chaîne_
-<br/>Le nom de l'application ML à laquelle appartient l'opération. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
+<br/>Le nom de l'application ML à laquelle l'opération appartient. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
 
 {{% /collapse-content %}}
 
@@ -839,11 +881,11 @@ LLMObs.startLLMSpan(spanName, modelName, modelProvider, mlApp, sessionID);
 
 `mlApp`
 : optionnel - _chaîne_
-<br/>Le nom de l'application ML à laquelle appartient l'opération. La fourniture d'une valeur non nulle remplace le nom de l'application ML fourni au démarrage de l'application. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
+<br/>Le nom de l'application ML à laquelle l'opération appartient. La fourniture d'une valeur non nulle remplace le nom de l'application ML fourni au démarrage de l'application. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
 
 `sessionId`
 : optionnel - _chaîne_
-<br/>L'identifiant de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
+<br/>L'ID de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
 
 {{% /collapse-content %}}
 
@@ -942,11 +984,11 @@ Pour tracer un span de workflow, utilisez le décorateur de fonction `ddtrace.ll
 
 `session_id`
 :  optionnel - _chaîne_
-<br/>L'identifiant de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
+<br/>L'ID de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
 
 `ml_app`
 :  optionnel - _chaîne_
-<br/>Le nom de l'application ML à laquelle appartient l'opération. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
+<br/>Le nom de l'application ML à laquelle l'opération appartient. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
 
 {{% /collapse-content %}}
 
@@ -975,11 +1017,11 @@ Pour tracer un span de workflow, spécifiez le type de span comme `workflow` et 
 
 `sessionId`
 :  optionnel - _chaîne_
-<br/>L'identifiant de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
+<br/>L'ID de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
 
 `mlApp`
 :  optionnel - _chaîne_
-<br/>Le nom de l'application ML à laquelle appartient l'opération. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
+<br/>Le nom de l'application ML à laquelle l'opération appartient. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
 
 {{% /collapse-content %}}
 
@@ -1010,11 +1052,11 @@ LLMObs.startWorkflowSpan(spanName, mlApp, sessionID);
 
 `mlApp`
 : optionnel - _chaîne_
-<br/>Le nom de l'application ML à laquelle appartient l'opération. La fourniture d'une valeur non nulle remplace le nom de l'application ML fourni au démarrage de l'application. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
+<br/>Le nom de l'application ML à laquelle l'opération appartient. La fourniture d'une valeur non nulle remplace le nom de l'application ML fourni au démarrage de l'application. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
 
 `sessionId`
 : optionnel - _chaîne_
-<br/>L'identifiant de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
+<br/>L'ID de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
 
 {{% /collapse-content %}}
 
@@ -1075,11 +1117,11 @@ Pour tracer l'exécution d'un agent, utilisez le décorateur de fonction `ddtrac
 
 `session_id`
 :  optionnel - _chaîne_
-<br/>L'identifiant de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
+<br/>L'ID de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
 
 `ml_app`
 :  optionnel - _chaîne_
-<br/>Le nom de l'application ML à laquelle appartient l'opération. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
+<br/>Le nom de l'application ML à laquelle l'opération appartient. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
 {{% /collapse-content %}}
 
 #### Exemple {#example-8}
@@ -1106,11 +1148,11 @@ Pour tracer l'exécution d'un agent, spécifiez le type de span comme `agent` et
 
 `sessionId`
 :  optionnel - _chaîne_
-<br/>L'identifiant de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
+<br/>L'ID de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
 
 `mlApp`
 :  optionnel - _chaîne_
-<br/>Le nom de l'application ML à laquelle appartient l'opération. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
+<br/>Le nom de l'application ML à laquelle l'opération appartient. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
 
 {{% /collapse-content %}}
 
@@ -1141,11 +1183,11 @@ LLMObs.startAgentSpan(spanName, mlApp, sessionID);
 
 `mlApp`
 : optionnel - _chaîne_
-<br/>Le nom de l'application ML à laquelle appartient l'opération. La fourniture d'une valeur non nulle remplace le nom de l'application ML fourni au démarrage de l'application. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
+<br/>Le nom de l'application ML à laquelle l'opération appartient. La fourniture d'une valeur non nulle remplace le nom de l'application ML fourni au démarrage de l'application. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
 
 `sessionId`
 : optionnel - _chaîne_
-<br/>L'identifiant de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
+<br/>L'ID de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
 
 {{% /collapse-content %}}
 
@@ -1189,11 +1231,11 @@ Pour tracer un appel d'outil, utilisez le décorateur de fonction `ddtrace.llmob
 
 `session_id`
 :  optionnel - _chaîne_
-<br/>L'identifiant de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
+<br/>L'ID de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
 
 `ml_app`
 :  optionnel - _chaîne_
-<br/>Le nom de l'application ML à laquelle appartient l'opération. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
+<br/>Le nom de l'application ML à laquelle l'opération appartient. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
 
 {{% /collapse-content %}}
 
@@ -1221,11 +1263,11 @@ Pour tracer un appel d'outil, spécifiez le type de span comme `tool` et, évent
 
 `sessionId`
 :  optionnel - _chaîne_
-<br/>L'identifiant de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
+<br/>L'ID de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
 
 `mlApp`
 :  optionnel - _chaîne_
-<br/>Le nom de l'application ML à laquelle appartient l'opération. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
+<br/>Le nom de l'application ML à laquelle l'opération appartient. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
 
 {{% /collapse-content %}}
 
@@ -1256,11 +1298,11 @@ LLMObs.startToolSpan(spanName, mlApp, sessionID);
 
 `mlApp`
 : optionnel - _chaîne_
-<br/>Le nom de l'application ML à laquelle appartient l'opération. La fourniture d'une valeur non nulle remplace le nom de l'application ML fourni au démarrage de l'application. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
+<br/>Le nom de l'application ML à laquelle l'opération appartient. La fourniture d'une valeur non nulle remplace le nom de l'application ML fourni au démarrage de l'application. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
 
 `sessionId`
 : optionnel - _chaîne_
-<br/>L'identifiant de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
+<br/>L'ID de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
 
 {{% /collapse-content %}}
 
@@ -1304,11 +1346,11 @@ Pour tracer un span de tâche, utilisez le décorateur de fonction `LLMObs.task(
 
 `session_id`
 :  optionnel - _chaîne_
-<br/>L'identifiant de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
+<br/>L'ID de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
 
 `ml_app`
 :  optionnel - _chaîne_
-<br/>Le nom de l'application ML à laquelle appartient l'opération. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
+<br/>Le nom de l'application ML à laquelle l'opération appartient. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
 
 {{% /collapse-content %}}
 
@@ -1336,11 +1378,11 @@ Pour tracer un span de tâche, spécifiez le type de span comme `task` et, éven
 
 `sessionId`
 :  optionnel - _chaîne_
-<br/>L'identifiant de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
+<br/>L'ID de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
 
 `mlApp`
 :  optionnel - _chaîne_
-<br/>Le nom de l'application ML à laquelle appartient l'opération. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
+<br/>Le nom de l'application ML à laquelle l'opération appartient. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
 
 {{% /collapse-content %}}
 
@@ -1371,11 +1413,11 @@ LLMObs.startTaskSpan(spanName, mlApp, sessionID);
 
 `mlApp`
 : optionnel - _chaîne_
-<br/>Le nom de l'application ML à laquelle appartient l'opération. La fourniture d'une valeur non nulle remplace le nom de l'application ML fourni au démarrage de l'application. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
+<br/>Le nom de l'application ML à laquelle l'opération appartient. La fourniture d'une valeur non nulle remplace le nom de l'application ML fourni au démarrage de l'application. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
 
 `sessionId`
 : optionnel - _chaîne_
-<br/>L'identifiant de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
+<br/>L'ID de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
 
 
 {{% /collapse-content %}}
@@ -1429,11 +1471,11 @@ Pour tracer une opération d'embedding, utilisez le décorateur de fonction `LLM
 
 `session_id`
 :  optionnel - _chaîne_
-<br/>L'identifiant de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
+<br/>L'ID de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
 
 `ml_app`
 : optionnel - _ chaîne_
-<br/>Le nom de l'application ML à laquelle appartient l'opération. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
+<br/>Le nom de l'application ML à laquelle l'opération appartient. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
 
 {{% /collapse-content %}}
 
@@ -1471,11 +1513,11 @@ Pour tracer une opération d'embedding, spécifiez le type de span comme `embedd
 
 `sessionId`
 : optionnel - _ chaîne_
-<br/>L'identifiant de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
+<br/>L'ID de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
 
 `mlApp`
 : optionnel - _ chaîne_
-<br/>Le nom de l'application ML à laquelle appartient l'opération. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
+<br/>Le nom de l'application ML à laquelle l'opération appartient. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
 
 {{% /collapse-content %}}
 
@@ -1523,7 +1565,7 @@ func embedQuery(ctx context.Context, query string) []float64 {
 }
 {{< /code-block >}}
 
-`llmobs.EmbeddedDocument` possède les champs suivants :
+`llmobs.EmbeddedDocument` possède les champs suivants :
 
 `Text`
 :  requis - _chaîne_
@@ -1559,11 +1601,11 @@ Pour tracer un span de récupération, utilisez le décorateur de fonction `ddtr
 
 `session_id`
 :  optionnel - _chaîne_
-<br/>L'identifiant de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
+<br/>L'ID de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
 
 `ml_app`
 :  optionnel - _chaîne_
-<br/>Le nom de l'application ML à laquelle appartient l'opération. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
+<br/>Le nom de l'application ML à laquelle l'opération appartient. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
 
 {{% /collapse-content %}}
 
@@ -1600,11 +1642,11 @@ Pour tracer un span de récupération, spécifiez le type de span comme `retriev
 
 `sessionId`
 :  optionnel - _chaîne_
-<br/>L'identifiant de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
+<br/>L'ID de la session utilisateur sous-jacente. Consultez [Suivi des sessions utilisateur](#tracking-user-sessions) pour plus d'informations.
 
 `mlApp`
 :  optionnel - _chaîne_
-<br/>Le nom de l'application ML à laquelle appartient l'opération. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
+<br/>Le nom de l'application ML à laquelle l'opération appartient. Consultez [Traçage de plusieurs applications](#tracing-multiple-applications) pour plus d'informations.
 
 {{% /collapse-content %}}
 
@@ -1658,7 +1700,7 @@ func searchDocs(ctx context.Context, query string) []Doc {
 }
 {{< /code-block >}}
 
-`llmobs.RetrievedDocument` possède les champs suivants :
+`llmobs.RetrievedDocument` possède les champs suivants :
 
 `Text`
 :  requis - _chaîne_
@@ -2118,7 +2160,7 @@ public class MyJavaClass {
 }
 ```
 
-### Attacher des métriques {#adding-metrics}
+### Ajout de métriques {#adding-metrics}
 
 #### Attacher plusieurs métriques en masse {#bulk-add-metrics}
 
@@ -2166,7 +2208,7 @@ public class MyJavaClass {
 }
 ```
 
-### Attacher des tags {#adding-tags}
+### Ajout de tags {#adding-tags}
 
 Pour plus d'informations sur les tags, consultez [Débuter avec les tags][1].
 
@@ -2268,7 +2310,7 @@ public class MyJavaClass {
 }
 ```
 
-### Annotation des métadonnées {#annotating-metadata}
+### Annotation de métadonnées {#annotating-metadata}
 
 La méthode membre `setMetadata()` de l'interface `LLMObsSpan` accepte les arguments suivants :
 
@@ -2306,9 +2348,9 @@ Chaque type de span expose une méthode typée pour annoter ses entrées et sort
 
 Utilisez la méthode d'annotation correspondant au type de span :
 
-- `AnnotateLLMIO(input, output []llmobs.LLMMessage, opts ...)` sur les spans `llm`
+- `AnnotateLLMIO(input, output []llmobs.LLMMessage, opts ...)` sur `llm` les spans
 - `AnnotateEmbeddingIO(input []llmobs.EmbeddedDocument, output string, opts ...)` sur les spans `embedding`
-- `AnnotateRetrievalIO(input string, output []llmobs.RetrievedDocument, opts ...)` sur les spans `retrieval`
+- `AnnotateRetrievalIO(input string, output []llmobs.RetrievedDocument, opts ...)` sur `retrieval` les spans
 - `AnnotateTextIO(input, output string, opts ...)` sur les spans `workflow`, `agent`, `tool` et `task`
 
 `llmobs.LLMMessage` possède les champs suivants :
@@ -2465,7 +2507,7 @@ La méthode `LLMObs.annotation_context()` accepte les arguments suivants :
 
 `cost_tags`
 a: facultatif - _liste de chaînes_
-<br />Une liste de clés de tag à propager en tant que tags personnalisés sur les métriques de coût et de jetons LLM générées. Chaque entrée doit faire référence à une clé présente dans `tags` au début du span (fournie au même contexte ou à un contexte parent); les clés de tag ajoutées ultérieurement avec `LLMObs.annotate()` ne sont pas conservées. Voir [Suivi des coûts](#cost-monitoring) pour plus de détails.
+<br />Une liste de clés de tag à propager en tant que tags personnalisés sur les métriques de coût et de jetons LLM générées. Chaque entrée doit faire référence à une clé présente dans `tags` au début du span (fournie au même contexte ou à un contexte parent) ; les clés de tag ajoutées ultérieurement avec `LLMObs.annotate()` ne sont pas conservées. Voir [Suivi des coûts](#cost-monitoring) pour plus de détails.
 
 {{% /collapse-content %}}
 
@@ -2575,8 +2617,8 @@ Clés prises en charge :
 - `template` (str) : Chaîne de modèle avec des espaces réservés (par exemple, `"Translate {{text}} to {{lang}}"`).
 - `chat_template` (List[Message]) : Forme de modèle multi-message. Fournissez une liste d'objets `{ "role": "<role>", "content": "<template string with placeholders>" }`.
 - `tags` (Dict[str, str]) : Tags à attacher à l'exécution du prompt.
-- `rag_context_variables` (List[str]) : Clés de variables contenant le contenu de référence/contexte. Utilisé pour la [détection d'hallucinations](/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/template_evaluations#hallucination).
-- `rag_query_variables` (List[str]) : Clés de variable contenant la requête de l'utilisateur. Utilisé pour la [détection d'hallucinations](/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/template_evaluations#hallucination).
+- `rag_context_variables` (List[str]) : Clés de variables contenant le contenu de référence/contexte. Utilisé pour la [détection d'hallucinations](/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/template_evaluations#hallucination).
+- `rag_query_variables` (List[str]) : Clés de variable contenant la requête de l'utilisateur. Utilisé pour la [détection d'hallucinations](/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/template_evaluations#hallucination).
 
 {{% /collapse-content %}}
 
@@ -2634,11 +2676,11 @@ Propriétés prises en charge :
 
 - `id` (chaîne) : Identifiant logique pour cette invite. Doit être unique par `ml_app`. Par défaut à `{ml_app}-unnamed_prompt`
 - `version` (chaîne) : Tag de version pour l'invite (par exemple, « 1.0.0 »). Voir [Suivi de version](#version-tracking) pour plus de détails.
-- `variables` (Record<string, string>) : Variables utilisées pour remplir les espaces réservés du modèle.
-- `template` (chaîne | List[Message]) : Chaîne de modèle avec des espaces réservés (par exemple, `"Translate` {{text}} to {{lang}}"`). Alternatively, a list of `{ "role": "<role>", "content": "<template string with placeholders>" }` objets.
-- `tags` (Record<string, string>) : Tags à joindre à l'exécution de l'invite.
-- `contextVariables` (string[]) : Clés de variable contenant le contenu de référence/contexte. Utilisé pour la [détection d'hallucinations](/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/template_evaluations#hallucination).
-- `queryVariables` (string[]) : Clés de variable contenant la requête de l'utilisateur. Utilisé pour la [détection d'hallucinations](/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/template_evaluations#hallucination).
+- `variables` (Record<string, string>) : Variables utilisées pour remplir les espaces réservés du modèle.
+- `template` (chaîne | List[Message]) : Chaîne de modèle avec des espaces réservés (par exemple, `"Translate` {{text}} to {{lang}}"`). Alternatively, a list of `{ "role": "<role>", "content": "<template string with placeholders>" }` objets.
+- `tags` (Record<string, string>) : Tags à joindre à l'exécution de l'invite.
+- `contextVariables` (string[]) : Clés de variable contenant le contenu de référence/contexte. Utilisé pour la [détection d'hallucinations](/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/template_evaluations#hallucination).
+- `queryVariables` (string[]) : Clés de variable contenant la requête de l'utilisateur. Utilisé pour la [détection d'hallucinations](/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/template_evaluations#hallucination).
 
 {{% /collapse-content %}}
 
@@ -2674,21 +2716,21 @@ Utilisez `llmobs.WithAnnotatedPrompt` pour joindre des métadonnées d'invite à
 
 {{% collapse-content title="Structure du prompt" level="h5" expanded=false id="go-prompt-structure" %}}
 
-`llmobs.Prompt` possède les champs suivants :
+`llmobs.Prompt` possède les champs suivants :
 
-- `ID` (_string_) : Identifiant logique pour cette invite. Doit être unique par application ML.
-- `Version` (_string_) : Tag de version pour l'invite, par exemple `"1.0.0"`. Voir [suivi de version](#version-tracking).
-- `Label` (_string_) : Étiquette de déploiement pour l'invite, par exemple `"production"` ou `"staging"`.
-- `Template` (_string_) : Chaîne de modèle avec des espaces réservés, par exemple « Traduire {{text}} to {{lang}}« `. Mutually exclusive with `ChatTemplate`; if both are set, `Template » est abandonné.
-- `ChatTemplate` (_[]llmobs.LLMMessage_) : Formulaire de modèle multi-messages. Mutuellement exclusif avec `Template`.
-- `Variables` (_map[string]string_) : Variables utilisées pour remplir les espaces réservés du modèle.
+- `ID` (_string_) : Identifiant logique pour cette invite. Doit être unique par application ML.
+- `Version` (_string_) : Tag de version pour l'invite, par exemple `"1.0.0"`. Voir [suivi de version](#version-tracking).
+- `Label` (_string_) : Étiquette de déploiement pour l'invite, par exemple `"production"` ou `"staging"`.
+- `Template` (_string_) : Chaîne de modèle avec des espaces réservés, par exemple « Traduire {{text}} to {{lang}}« `. Mutually exclusive with `ChatTemplate`; if both are set, `Template » est abandonné.
+- `ChatTemplate` (_[]llmobs.LLMMessage_) : Formulaire de modèle multi-messages. Mutuellement exclusif avec `Template`.
+- `Variables` (_map[string]string_) : Variables utilisées pour remplir les espaces réservés du modèle.
 - `Tags` (_map[string]string_): Tags à joindre à l'exécution de l'invite.
-- `RAGContextVariables` (_[]string_) : Clés de variable qui contiennent le contenu de vérité terrain ou de contexte. Utilisé pour la [détection d'hallucinations](/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/template_evaluations#hallucination).
-- `RAGQueryVariables` (_[]string_) : Clés de variable qui contiennent la requête de l'utilisateur. Utilisé pour la [détection d'hallucinations](/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/template_evaluations#hallucination).
+- `RAGContextVariables` (_[]string_) : Clés de variable qui contiennent le contenu de vérité terrain ou de contexte. Utilisé pour la [détection d'hallucinations](/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/template_evaluations#hallucination).
+- `RAGQueryVariables` (_[]string_) : Clés de variable qui contiennent la requête de l'utilisateur. Utilisé pour la [détection d'hallucinations](/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/template_evaluations#hallucination).
 
 {{% /collapse-content %}}
 
-#### Exemple : invite chat-template {#example-chat-template-prompt}
+#### Exemple : invite chat-template {#example-chat-template-prompt}
 
 {{< code-block lang="go" >}}
 package main
@@ -2747,30 +2789,7 @@ Cela vous donne la flexibilité de vous appuyer sur une gestion automatique des 
 
 ## Capture d'intention MCP {#mcp-intent-capture}
 
-Pour comprendre pourquoi vos outils MCP ont été appelés, activez la capture d'intention sur votre serveur MCP. Une fois activé, le SDK ajoute un argument à chaque outil de serveur MCP demandant au modèle appelant de décrire pourquoi il a choisi d'appeler l'outil. L'intention est enregistrée sur le span de l'outil, ce qui vous aide à améliorer vos définitions et descriptions d'outils.
-
-{{< tabs >}}
-{{% tab "Python" %}}
-
-Activez la capture d'intention MCP avec la variable d'environnement `DD_MCP_CAPTURE_INTENT` :
-
-{{< code-block lang="shell" >}}
-DD_MCP_CAPTURE_INTENT=1 DD_SITE=<YOUR_DATADOG_SITE> DD_API_KEY=<YOUR_API_KEY> DD_LLMOBS_ENABLED=1 \
-DD_LLMOBS_ML_APP=<YOUR_ML_APP_NAME> ddtrace-run <YOUR_APP_STARTUP_COMMAND>
-{{< /code-block >}}
-
-Ou activez-la par programmation avec le paramètre `capture_intent` sur `LLMObs.enable()` :
-
-{{< code-block lang="python" >}}
-from ddtrace.llmobs import LLMObs
-LLMObs.enable(
-  ml_app="<YOUR_ML_APP_NAME>",
-  capture_intent=True,
-)
-{{< /code-block >}}
-
-{{% /tab %}}
-{{< /tabs >}}
+Pour enregistrer la raison pour laquelle les agents appellent vos outils de serveur MCP et pour regrouper les appels d'outils en sessions, consultez [MCP Server Observability][18]. Les deux sont activés par défaut dans `ddtrace` 4.18.0 ou une version ultérieure.
 
 ## Surveillance des coûts {#cost-monitoring}
 Attachez des métriques de jetons (pour le suivi automatique des coûts) ou des métriques de coûts (pour le suivi manuel des coûts) à vos spans LLM/d'embedding. Les métriques de jetons permettent à Datadog de calculer les coûts en utilisant la tarification du fournisseur, tandis que les métriques de coûts vous permettent de fournir votre propre tarification lors de l'utilisation de modèles personnalisés ou non pris en charge. Pour plus de détails, consultez [Coûts][14].
@@ -2886,7 +2905,7 @@ func llmCall(ctx context.Context, prompt string) string {
 }
 {{< /code-block >}}
 
-**Remarque** : `dd-trace-go` ne dispose d'aucune intégration de fournisseur LLM, les nombres de jetons ne sont donc jamais capturés automatiquement. Enregistrez-les sur chaque span `llm` et `embedding` ; sinon, Datadog ne peut pas estimer le coût.
+**Remarque** : `dd-trace-go` ne dispose d'aucune intégration de fournisseur LLM, les nombres de jetons ne sont donc jamais capturés automatiquement. Enregistrez-les sur chaque span `llm` et `embedding` ; sinon, Datadog ne peut pas estimer le coût.
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -3107,9 +3126,9 @@ llmobs.annotationContext({
 
 Le Agent Observability SDK fournit des méthodes pour exporter et soumettre vos évaluations à Datadog.
 
-<div class="alert alert-info">Pour créer des évaluateurs réutilisables basés sur des classes (<code>BaseEvaluator</code>, <code>BaseSummaryEvaluator</code>) avec des métadonnées de résultat enrichies, consultez le <a href="/llm_observability/investigate/evaluations/evaluation_developer_guide/">Evaluation Developer Guide</a>.</div>
+<div class="alert alert-info">Pour créer des évaluateurs réutilisables basés sur des classes (<code>BaseEvaluator</code>, <code>BaseSummaryEvaluator</code>) avec des métadonnées de résultat enrichies, consultez le <a href="/llm_observability/investigate/evaluations/evaluation_developer_guide/">Evaluator Developer Guide</a>.</div>
 
-Les évaluations doivent être jointes à un seul span. Vous pouvez identifier le span cible en utilisant l'une de ces deux méthodes :
+Les évaluations doivent être jointes à un seul span. Vous pouvez identifier le span cible en utilisant l'une de ces deux méthodes :
 - _Jointure basée sur des tags_ - Joignez une évaluation en utilisant une paire clé-valeur de tag unique définie sur un seul span. L'évaluation ne pourra pas être jointe si la paire clé-valeur de tag correspond à plusieurs spans ou à aucun span.
 - _Référence directe au span_ - Joignez une évaluation en utilisant la combinaison de l'ID de trace et de l'ID de span uniques du span.
 
@@ -3175,7 +3194,7 @@ llmCall = llmobs.wrap({ kind: 'llm', name: 'invokeLLM', modelName: 'claude', mod
 
 <div class="alert alert-info"><code>LLMObs.submit_evaluation_for</code> est obsolète et sera supprimé dans la prochaine version majeure de ddtrace (4.0). Pour migrer, renommez votre <code>LLMObs.submit_evaluation_for</code> appels avec <code>LLMObs.submit_evaluation</code>.</div>
 
-**Remarque** : Les évaluations personnalisées sont des évaluateurs que vous implémentez et hébergez vous-même. Celles-ci diffèrent des évaluations prêtes à l'emploi, qui sont automatiquement calculées par Datadog à l'aide d'évaluateurs intégrés. Pour configurer les évaluations prêtes à l'emploi pour votre application, utilisez la page [**Agent Observability** > **Settings** > **Evaluations**][1] dans Datadog.
+**Remarque** : Les évaluations personnalisées sont produites par des évaluateurs que vous implémentez et hébergez vous-même. Celles-ci diffèrent des évaluations prêtes à l'emploi, qui sont automatiquement calculées par Datadog à l'aide d'évaluateurs intégrés. Pour configurer les évaluateurs prêts à l'emploi pour votre application, utilisez la page [**Agent Observability** > **Evaluators**][1] dans Datadog.
 
 La méthode `LLMObs.submit_evaluation()` accepte les arguments suivants :
 
@@ -3475,7 +3494,7 @@ Le feedback de l'utilisateur final recueille les retours des utilisateurs de vot
 
 {{< tabs >}}
 {{% tab "Python" %}}
-Utilisez `LLMObs.submit_feedback()` pour soumettre un feedback de l'utilisateur final associé à un span, une trace, une session ou une entité définie par le client.
+Utilisez `LLMObs.submit_feedback()` pour soumettre un retour d'information d'un utilisateur final associé à un span, une trace, une session ou une entité définie par le client.
 
 La méthode `LLMObs.submit_feedback()` accepte les arguments suivants :
 
@@ -3516,7 +3535,7 @@ La méthode `LLMObs.submit_feedback()` accepte les arguments suivants :
 :  optionnel - _chaîne_
 <br />Une clé définie par le client associée à ce feedback, telle qu'un incident ID ou un ticket ID. Pour connecter le feedback à vos spans, annotez-les d'abord avec un tag `feedback_join_key` contenant la même valeur. Voir [Enriching spans](#enriching-spans).
 
-   **Remarque**: Exactement l'un des éléments `span`, `span_id`, `trace_id`, `session_id` ou `feedback_join_key` est requis. En fournir plus d'un, ou aucun, déclenche une `ValueError`.
+   **Remarque**: Exactement un des éléments `span`, `span_id`, `trace_id`, `session_id` ou `feedback_join_key` est requis. En fournir plus d'un, ou aucun, déclenche une `ValueError`.
 
 `ml_app`
 :  optionnel - _chaîne_
@@ -3577,7 +3596,7 @@ def llm_call():
 {{% /tab %}}
 
 {{% tab "Node.js" %}}
-Utilisez `llmobs.submitFeedback()` pour soumettre un feedback de l'utilisateur final associé à un span, une trace, une session ou une entité définie par le client.
+Utilisez `llmobs.submitFeedback()` pour soumettre un retour d'information d'un utilisateur final associé à un span, une trace, une session ou une entité définie par le client.
 
 La méthode `llmobs.submitFeedback()` accepte un objet d'options avec les propriétés suivantes :
 
@@ -3600,7 +3619,7 @@ La méthode `llmobs.submitFeedback()` accepte un objet d'options avec les propri
 
 `span`
 : optionnel - _objet_
-<br />Le contexte de span du span auquel associer le feedback. Ceci doit être la sortie de [`llmobs.exportSpan()`](#exporting-a-span).
+<br />Le contexte de span du span auquel associer le feedback. Il doit s'agir de la sortie de [`llmobs.exportSpan()`](#exporting-a-span).
 
 `spanId`
 :  optionnel - _chaîne_
@@ -3934,6 +3953,65 @@ function internalWorkflow() {
 {{< /code-block >}}
 
 {{% /tab %}}
+
+{{% tab "Java" %}}
+
+Les processeurs de span nécessitent `dd-trace-java` 1.66.0 ou une version ultérieure. Implémentez `LLMObsSpanProcessor` et enregistrez-le avec `LLMObs.registerProcessor()`. Vous ne pouvez enregistrer qu'un seul processeur à la fois. L'enregistrement d'un second processeur génère une `IllegalStateException`. Pour remplacer un processeur, appelez d'abord `LLMObs.deregisterProcessor()`.
+
+### Exemple {#example-34}
+
+{{< code-block lang="java" >}}
+import datadog.trace.api.llmobs.LLMObs;
+import datadog.trace.api.llmobs.LLMObsSpan;
+import datadog.trace.api.llmobs.LLMObsSpanProcessor;
+import java.util.List;
+import java.util.stream.Collectors;
+
+LLMObsSpanProcessor redactProcessor = span -> {
+  if ("true".equals(span.getTag("no_output"))) {
+    List<LLMObs.LLMMessage> redacted = span.getOutput().stream()
+        .map(message -> LLMObs.LLMMessage.from(message.getRole(), ""))
+        .collect(Collectors.toList());
+    span.setOutput(redacted);
+  }
+  return span;
+};
+
+LLMObs.registerProcessor(redactProcessor);
+
+LLMObsSpan llmSpan = LLMObs.startLLMSpan("invoke_llm_with_no_output", "my-llm-model", "my-company", null, null);
+llmSpan.setTag("no_output", "true");
+// ... LLM call
+llmSpan.finish();
+{{< /code-block >}}
+
+### Exemple : empêcher l'émission de spans {#example-preventing-spans-from-being-emitted-2}
+
+{{< code-block lang="java" >}}
+import datadog.trace.api.llmobs.LLMObs;
+import datadog.trace.api.llmobs.LLMObsSpan;
+import datadog.trace.api.llmobs.LLMObsSpanProcessor;
+
+LLMObsSpanProcessor filterProcessor = span -> {
+  // Skip spans that are marked as internal or contain sensitive data
+  if ("true".equals(span.getTag("internal")) || "true".equals(span.getTag("sensitive"))) {
+    return null; // This span is not emitted
+  }
+
+  // Process and return the span normally
+  return span;
+};
+
+LLMObs.registerProcessor(filterProcessor);
+
+// This span is filtered out and not sent to Datadog
+LLMObsSpan workflowSpan = LLMObs.startWorkflowSpan("internal_workflow", null, null);
+workflowSpan.setTag("internal", "true");
+// ... workflow logic
+workflowSpan.finish();
+{{< /code-block >}}
+
+{{% /tab %}}
 {{< /tabs >}}
 
 
@@ -3957,7 +4035,7 @@ def process_user_message():
     return
 {{< /code-block >}}
 
-### Tags de suivi des sessions {#session-tracking-tags}
+### Tags de suivi de session {#session-tracking-tags}
 
 | Tag | Description |
 |---|---|
@@ -4079,7 +4157,7 @@ Cette méthode accepte l'argument suivant :
 <br />Les en-têtes HTTP à partir desquels extraire les attributs de contexte de traçage.
 
 
-### Exemple {#example-34}
+### Exemple {#example-35}
 
 {{< code-block lang="python" filename="client.py" >}}
 from ddtrace.llmobs import LLMObs
@@ -4120,7 +4198,7 @@ tracer.use('http', false) // disable the http integration
 {{% tab "Go (expérimental)" %}}
 Le contexte de span d'Agent Observability circule sur les en-têtes de traçage distribué APM standard, il n'y a donc pas d'API d'injection ou d'extraction distincte. Propagez le contexte APM avec `tracer.Inject` et `tracer.Extract`, ou utilisez une [intégration HTTP][1] instrumentée. Les spans d'Agent Observability dans le service en aval se rattachent alors automatiquement au span parent en amont.
 
-### Exemple {#example-35}
+### Exemple {#example-36}
 
 {{< code-block lang="go" filename="client.go" >}}
 package main
@@ -4186,7 +4264,7 @@ func serverHandler(w http.ResponseWriter, r *http.Request) {
 
 Pour chaque type de span, la classe `ddtrace.llmobs.LLMObs` fournit une méthode en ligne correspondante pour tracer automatiquement l'opération qu'implique un bloc de code donné. Ces méthodes ont la même signature d'argument que leurs homologues décorateurs de fonction, avec l'ajout que `name` prend par défaut le type de span (`llm`, `workflow`, etc.) s'il n'est pas fourni. Ces méthodes peuvent être utilisées comme gestionnaires de contexte pour terminer automatiquement le span une fois le bloc de code inclus terminé.
 
-#### Exemple {#example-36}
+#### Exemple {#example-37}
 
 {{< code-block lang="python" >}}
 from ddtrace.llmobs import LLMObs
@@ -4205,7 +4283,7 @@ Pour démarrer et arrêter manuellement un span entre différents contextes ou p
 2. Passez l'objet span en tant qu'argument à d'autres fonctions.
 3. Arrêtez le span manuellement avec la méthode `span.finish()`. **Remarque** : le span doit être terminé manuellement, sinon il n'est pas soumis.
 
-#### Exemple {#example-37}
+#### Exemple {#example-38}
 
 {{< code-block lang="python" >}}
 from ddtrace.llmobs import LLMObs
@@ -4296,7 +4374,7 @@ function processMessage () {
 
 Le SDK Agent Observability Node.js propose une fonction `llmobs.decorate` qui sert de décorateur de fonction pour les applications TypeScript. Le comportement de traçage de cette fonction est identique à `llmobs.wrap`.
 
-#### Exemple {#example-38}
+#### Exemple {#example-39}
 
 {{< code-block lang="javascript" >}}
 // index.ts
@@ -4321,7 +4399,7 @@ class MyAgent {
 
 ### Forcer le vidage dans les environnements sans serveur {#force-flushing-in-serverless-environments-1}
 
-`llmobs.flush()` est une fonction bloquante qui soumet toutes les données d'Agent Observability mises en mémoire tampon au backend Datadog. Cela peut être utile dans les environnements sans serveur pour empêcher une application de quitter avant que toutes les traces Agent Observability ne soient soumises.
+`llmobs.flush()` soumet toutes les données d'Agent Observability mises en mémoire tampon au backend Datadog. Elle retourne avant que les requêtes vers Datadog ne soient terminées, donc maintenez le processus en cours d'exécution jusqu'à ce qu'elles soient finies. Par exemple, n'appelez pas `process.exit()` juste après `flush()`.
 
 ### Traçage de plusieurs applications {#tracing-multiple-applications-1}
 
@@ -4410,3 +4488,4 @@ Le nom de votre application (la valeur de `DD_LLMOBS_ML_APP`) doit respecter ces
 [15]: /fr/llm_observability/investigate/cost/#custom-tags-on-cost-and-tokens-metrics
 [16]: /fr/llm_observability/investigate/cost/#how-token-counts-are-calculated
 [17]: /fr/llm_observability/guide/trace-an-llm-application-in-aws-lambda
+[18]: /fr/llm_observability/mcp_server_observability

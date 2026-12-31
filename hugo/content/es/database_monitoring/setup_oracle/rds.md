@@ -1,48 +1,47 @@
 ---
-description: Instala y configura la Monitorización de base de datos para RDS Oracle
+description: Instale y configure Database Monitoring para RDS Oracle
 further_reading:
 - link: /integrations/oracle/
   tag: Documentación
   text: Integración básica de Oracle
-title: Configuración de la Monitorización de base de datos para RDS Oracle
+title: Configuración de Database Monitoring para RDS Oracle
 ---
-
 {{% dbm-oracle-definition %}}
 
-El Agent recopila telemetría directamente de la base de datos iniciando sesión como usuario de solo lectura.
+El Agent recopila telemetría directamente de la base de datos iniciando sesión como un usuario de solo lectura.
 
-## Antes de empezar
+## Antes de comenzar {#before-you-begin}
 
-{{% dbm-supported-oracle-versions %}}
+{{% dbm-supported-oracle-versions-rds %}}
 
 {{% dbm-supported-oracle-agent-version %}}
 
-Impacto del rendimiento
-: el valor predeterminado de configuración del Agent para la Monitorización de base de datos es conservador, pero puedes ajustar parámetros como el intervalo de recopilación y la frecuencia de muestreo de consultas para que se adapten mejor a tus necesidades. Para la mayoría de las cargas de trabajo, el Agent representa menos del uno por ciento del tiempo de ejecución de consultas en la base de datos y menos del uno por ciento de la CPU. <br/><br/>
-La Monitorización de base de datos se ejecuta como integración sobre el Agent base ([ver valores de referencia][1]).
+Impacto en el rendimiento
+: La configuración predeterminada del Agent para Database Monitoring es conservadora, pero puede ajustar configuraciones como el intervalo de recopilación y la tasa de muestreo de consultas para que se adapten mejor a sus necesidades. Para la mayoría de las cargas de trabajo, el Agent representa menos del uno por ciento del tiempo de ejecución de consultas en la base de datos y menos del uno por ciento de la CPU. <br/><br/>
+Database Monitoring se ejecuta como una integración sobre el Agent base ([consulte los puntos de referencia][1]).
 
-Proxies, equilibradores de carga y agrupadores de conexiones
-: El Agent debe conectarse directamente al host que está siendo monitorizado. El Agent no debe conectarse a la base de datos a través de un proxy, equilibrador de carga o agrupador de conexiones. Cada Agent debe tener conocimiento del nombre de host subyacente y debe ceñirse a un único host durante toda su vida, incluso en casos de conmutación por error. Si el Datadog Agent se conecta a diferentes hosts mientras se está ejecutando, los valores de las métricas serán incorrectos.
+Proxies, balanceadores de carga y agrupadores de conexiones
+: El Agent debe conectarse directamente al servidor que se está monitoreando. El Agent no debe conectarse a la base de datos a través de un proxy, balanceador de carga o agrupador de conexiones. Cada Agent debe conocer el nombre de servidor subyacente y debe permanecer en un único servidor durante toda su vida útil, incluso en casos de conmutación por error. Si el Datadog Agent se conecta a diferentes servidores mientras se está ejecutando, los valores de las métricas serán incorrectos.
 
-Consideraciones sobre la seguridad de los datos
-: para saber qué datos recopila el Agent de tus bases de datos y cómo garantizar su seguridad, consulta [Información confidencial][6].
+Consideraciones de seguridad de los datos
+: Consulte [Información confidencial][6] para obtener información sobre qué datos recopila el Agent de sus bases de datos y cómo garantizar que estén seguros.
 
-## Configuración
+## Configuración {#setup}
 
-Sigue los siguientes pasos para habilitar la Monitorización de base de datos con tu base de datos Oracle:
+Complete los siguientes pasos para habilitar Database Monitoring con su base de datos Oracle:
 
-1. [Crea el usuario Datadog](#create-the-datadog-user).
-1. [Concede al usuario acceso a la base de datos](#grant-the-user-access-to-the-database)
-1. [Instala el Agent](#install-the-agent).
-1. [Configura el Agent](#configure-the-agent).
-1. [Instala o verifica la integración de Oracle](#install-or-verify-the-oracle-integration).
-1. [Confirma la configuración](#validate-the-setup).
+1. [Cree el usuario de Datadog](#create-the-datadog-user)
+1. [Otorgue al usuario acceso a la base de datos](#grant-the-user-access-to-the-database)
+1. [Instale el Agent](#install-the-agent)
+1. [Configure el Agent](#configure-the-agent)
+1. [Instale o verifique la integración de Oracle](#install-or-verify-the-oracle-integration)
+1. [Valide la configuración](#validate-the-setup)
 
-### Crear el usuario de Datadog
+### Cree el usuario de Datadog {#create-the-datadog-user}
 
 {{% dbm-create-oracle-user %}}
 
-### Conceder al usuario acceso a la base de datos
+### Otorgue al usuario acceso a la base de datos {#grant-the-user-access-to-the-database}
 
 ```SQL
 grant create session to datadog ;
@@ -74,24 +73,26 @@ exec rdsadmin.rdsadmin_util.grant_sys_object('V_$DATAGUARD_CONFIG','DATADOG','SE
 exec rdsadmin.rdsadmin_util.grant_sys_object('V_$DATAGUARD_STATS','DATADOG','SELECT',p_grant_option => false);
 exec rdsadmin.rdsadmin_util.grant_sys_object('V_$TRANSACTION','DATADOG','SELECT',p_grant_option => false);
 exec rdsadmin.rdsadmin_util.grant_sys_object('V_$LOCKED_OBJECT','DATADOG','SELECT',p_grant_option => false);
+exec rdsadmin.rdsadmin_util.grant_sys_object('V_$LOCK','DATADOG','SELECT',p_grant_option => false);
+exec rdsadmin.rdsadmin_util.grant_sys_object('GV_$LOCK','DATADOG','SELECT',p_grant_option => false);
 exec rdsadmin.rdsadmin_util.grant_sys_object('DBA_OBJECTS','DATADOG','SELECT',p_grant_option => false);
 exec rdsadmin.rdsadmin_util.grant_sys_object('CDB_DATA_FILES','DATADOG','SELECT',p_grant_option => false);
 exec rdsadmin.rdsadmin_util.grant_sys_object('DBA_DATA_FILES','DATADOG','SELECT',p_grant_option => false);
 ```
-### Guardar tu contraseña de forma segura
+### Almacene su contraseña de forma segura {#securely-store-your-password}
 {{% dbm-secret %}}
 
-### Instalación del Agent
+### Instale el Agent {#install-the-agent}
 
-Para determinar dónde instalar el Agent, consulta la documentación [Arquitecturas de configuración de DBM][10]. El Agent no requiere ningún cliente de Oracle externo.
+Consulte la documentación de [Arquitectura de configuración de DBM][10] para determinar dónde instalar el Agent. El Agent no requiere ningún cliente de Oracle externo.
 
-Para conocer los pasos de instalación, consulta las [instrucciones de instalación del Agent][8].
+Para conocer los pasos de instalación, consulte las [instrucciones de instalación del Agent][8].
 
-### Configurar el Agent
+### Configure el Agent {#configure-the-agent}
 
-Crea el archivo de configuración de Oracle Agent `/etc/datadog-agent/conf.d/oracle.d/conf.yaml`. Para ver todas las opciones de configuración disponibles, consulta el [archivo de configuración de ejemplo][9].
+Cree el archivo de configuración del Agent de Oracle `/etc/datadog-agent/conf.d/oracle.d/conf.yaml`. Consulte el [archivo de configuración de ejemplo][9] para ver todas las opciones de configuración disponibles.
 
-**Nota:** El subdirectorio de configuración para las versiones del Agent entre `7.50.1` y `7.53.0` es `oracle-dbm.d`. Para ver más detalles, consulta [Configuración de la integración de Oracle en el Agent v7.50.1 o posterior][11].
+**Nota:** El subdirectorio de configuración para las versiones del Agent entre `7.50.1` y `7.53.0` es `oracle-dbm.d`. Consulte [Configuración de la integración de Oracle en Agent 7.50.1+][11] para obtener más detalles.
 
 ```yaml
 init_config:
@@ -114,17 +115,17 @@ instances:
       - 'env:<CUSTOM_ENV>'
 ```
 
-Una vez terminada la configuración del Agent, [reinicia el Datadog Agent][2].
+Una vez completada toda la configuración del Agent, [reinicie el Datadog Agent][2].
 
-### Validar la configuración
+### Valide la configuración {#validate-the-setup}
 
-[Ejecuta el subcomando de estado del Agent][3] y busca `oracle` en la sección **Checks**. Visita la página [Dashboard][5] y [Bases de datos][4] de Datadog para empezar.
+[Ejecute el subcomando de estado del Agent][3] y busque `oracle` en la sección **Checks**. Vaya a las páginas [Dashboard][5] y [Databases][4] en Datadog para comenzar.
 
-## Consultas personalizadas
+## Consultas personalizadas {#custom-queries}
 
-La Monitorización de base de datos admite consultas personalizadas para bases de datos Oracle. Para obtener más información sobre las opciones de configuración disponibles, consulta [conf.yaml.example][9].
+Database Monitoring admite consultas personalizadas para bases de datos Oracle. Consulte el [conf.yaml.example][9] para obtener más información sobre las opciones de configuración disponibles.
 
-<div class="alert alert-danger">La ejecución de consultas personalizadas puede dar lugar a costes o cargos adicionales evaluados por Oracle.</div>
+<div class="alert alert-danger">La ejecución de consultas personalizadas puede generar costos o cargos adicionales que Oracle podría cobrar.</div>
 
 [1]: /es/database_monitoring/agent_integration_overhead/?tab=oracle
 [2]: /es/agent/configuration/agent-commands/#start-stop-and-restart-the-agent
@@ -138,6 +139,6 @@ La Monitorización de base de datos admite consultas personalizadas para bases d
 [10]: /es/database_monitoring/architecture/
 [11]: /es/integrations/guide/oracle-check-upgrade-7.50.1/
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}

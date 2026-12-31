@@ -82,7 +82,7 @@ La columna {{< ui >}}Configuration{{< /ui >}} le indica si sus servicios están 
 
 Para reducir el volumen de ingesta a nivel del Agent, configure `DD_APM_TARGET_TPS` (establecido en `10` de forma predeterminada) para reducir la proporción del volumen de muestreo basado en el inicio. Lea más sobre el [mecanismo de muestreo predeterminado][7].
 
-**Nota**: Esta opción de configuración solo entra en vigor cuando se utilizan **Datadog SDKs**. Si la ingesta de OTLP en el Agent recopila datos de aplicaciones instrumentadas con OpenTelemetry, modificar `DD_APM_TARGET_TPS` no cambia las tasas de muestreo que se aplican en los SDKs.
+**Nota**: Esta opción de configuración solo entra en vigor cuando se utilizan **Datadog SDKs**. Si el punto de conexión OTLP del Agent recibe datos de aplicaciones instrumentadas con OpenTelemetry, modificar `DD_APM_TARGET_TPS` no cambia las tasas de muestreo que se aplican en los SDK.
 
 Además, para reducir el volumen de trazas de [error][9] y [poco frecuentes][10]:
 - Configure `DD_APM_ERROR_TPS` para reducir la proporción de muestreo de errores.

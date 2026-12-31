@@ -16,16 +16,16 @@ code_lang: dotnet-core
 code_lang_weight: 60
 further_reading:
 - link: /tracing/other_telemetry/connect_logs_and_traces/dotnet/
-  tag: よくあるご質問
+  tag: ドキュメント
   text: .NET アプリケーションログとトレースの接続
 - link: /tracing/metrics/runtime_metrics/dotnet/
-  tag: よくあるご質問
+  tag: ドキュメント
   text: ランタイムメトリクス
 - link: /serverless/azure_app_services/
-  tag: よくあるご質問
+  tag: ドキュメント
   text: Microsoft Azure App Service 拡張機能
 - link: /tracing/glossary/
-  tag: よくあるご質問
+  tag: ドキュメント
   text: サービス、リソース、トレースの調査
 - link: https://www.datadoghq.com/blog/net-monitoring-apm/
   tag: ブログ
@@ -45,10 +45,13 @@ further_reading:
 - link: https://github.com/DataDog/dd-trace-dotnet
   tag: ソースコード
   text: ソースコード
+- link: https://learn.datadoghq.com/courses/configure-manage-apm-sdk
+  tag: ラーニングセンター
+  text: アプリケーションの APM SDK を構成および管理する
 title: .NET コアアプリケーションのトレース
 type: multi-code-lang
 ---
-## 互換性要件{#compatibility-requirements}
+## 互換性要件 {#compatibility-requirements}
 
 ### サポートされている .NET Core のランタイム{#supported-net-core-runtimes}
 
@@ -56,7 +59,9 @@ type: multi-code-lang
 
 Datadog の .NET Core ライブラリとプロセッサータアーキテクチャのサポート一覧 (レガシーバージョンとメンテナンスバージョンを含む) については、[互換性要件][1] を参照してください。
 
-## インストールと利用開始{#installation-and-getting-started}
+## インストールと利用開始 {#installation-and-getting-started}
+
+<div class="alert alert-tip">Datadog は、アプリケーションコードを変更することなく、.NET SDK をインストールし、Datadog Agent 構成からそのバージョンを管理できる <a href="/tracing/trace_collection/single-step-apm/">Single Step Instrumentation</a> (SSI) を推奨しています。<a href="/tracing/trace_collection/single-step-apm/compatibility/">SSI が環境をサポートしていない場合</a>や、アプリケーションコード内で SDK を管理する必要がある場合は、このページの手動セットアップ手順を使用してください。</div>
 
 <div class="alert alert-info">
     AWS Lambda または Azure Functions などの Serverless 環境で Datadog APM を設定するには、<a href="/serverless">Serverless</a> を参照してください。
@@ -178,7 +183,7 @@ COPY --chown=$APP_UID --from=<OTHER_STAGE> /empty/ /var/log/datadog/dotnet/
    ```
 
    <div class="alert alert-danger">
-     <strong>注:</strong> SDK を有効にするために、必ず上記のコマンドを使用して IIS を完全に停止してから再起動してください。IIS Manager GUI アプリケーションまたは <code>iisreset.exe</code>の使用は避けてください。
+     <strong>注:</strong> SDK を有効にするために、必ず上記のコマンドを使用して IIS を完全に停止してから再起動してください。IIS Manager GUI アプリケーションまたは <code>iisreset.exe</code>を設定する必要があります。
    </div>
 
 
@@ -219,7 +224,7 @@ Docker のサンプルも [リポジトリ][2] で公開されています。
 
 {{< /tabs >}}
 
-### ライブデータの表示{#view-your-live-data}
+### ライブデータを表示 {#view-your-live-data}
 
 サービスの .NET Tracer を有効にした後:
 
@@ -227,7 +232,7 @@ Docker のサンプルも [リポジトリ][2] で公開されています。
 
 2. アプリケーションロードを作成します。
 
-3. Datadog で [**APM** > **APM トレース**][3] の順に移動します。
+3. Datadog で [{{< ui >}}APM{{< /ui >}} > {{< ui >}}APM Traces{{< /ui >}}][3] の順に移動してください。
 
 ## 構成 {#configuration}
 
@@ -248,7 +253,7 @@ Docker のサンプルも [リポジトリ][2] で公開されています。
 .NET アプリケーションでカスタムインスツルメンテーションを使用するには
 
 1. 自動インスツルメンテーションを使用してアプリケーションをインスツルメントします。
-2. `Datadog.Trace` [NuGet パッケージ][1] をアプリケーションに追加します。
+2. `Datadog.Trace` [NuGet パッケージ][1] をアプリケーションに追加してください。
 3. アプリケーションコードで、`Datadog.Trace.Tracer.Instance` プロパティを介してグローバルトレーサーにアクセスし、新しいスパンを作成します。
 
 [1]: https://www.nuget.org/packages/Datadog.Trace
@@ -262,7 +267,7 @@ Docker のサンプルも [リポジトリ][2] で公開されています。
 
 .NET アプリケーションでカスタムインスツルメンテーションを使用するには
 1. 自動インスツルメンテーションを使用してアプリケーションをインスツルメントします。
-2. `Datadog.Trace` [NuGet パッケージ][1] をアプリケーションに追加します。
+2. `Datadog.Trace` [NuGet パッケージ][1] をアプリケーションに追加してください。
 3. アプリケーションコードで、`Datadog.Trace.Tracer.Instance` プロパティを介してグローバルトレーサーにアクセスし、新しいスパンを作成します。
 
 [1]: https://www.nuget.org/packages/Datadog.Trace
@@ -370,7 +375,7 @@ export DD_RUNTIME_METRICS_ENABLED=true
 dotnet example.dll
 ```
 
-<div class="alert alert-info"> Alpine Linux を使用している場合は、 <code>CORECLR_PROFILER_PATH</code> 環境変数を musl ベースのディストリビューションのパスに設定します。<code>linux-musl-x64/</code>.</div>
+<div class="alert alert-info"> Alpine Linux を使用している場合は、 <code>CORECLR_PROFILER_PATH</code> 環境変数を musl ベースのディストリビューションのパスに設定します。<code>linux-musl-x64/</code>は使用しません。</div>
 
 #### Linux Docker コンテナ {#linux-docker-container}
 
@@ -442,7 +447,7 @@ Linux Docker コンテナに必要な環境変数を設定するには
 
 3. .NET サービスを再起動して、環境変数を有効にします。
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

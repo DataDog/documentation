@@ -35,16 +35,16 @@ Workload Protection は、プロセスやコンテナの終了、またはネッ
 
 ### Agent の強制適用を構成する {#configure-agent-enforcement}
 
-応答アクションは、`runtime_security_config.enforcement` の設定を `/etc/datadog-agent/system-probe.yaml` 内で使用します。強制適用はデフォルトで有効になっており、ほとんどの構成ではデフォルト設定で十分です。パラメーターの完全なリファレンスについては、[Workload Protection Agent の構成][4] を参照してください。
+応答アクションは、`runtime_security_config.enforcement` の設定を `/etc/datadog-agent/system-probe.yaml` 内で使用します。強制適用はデフォルトで有効になっており、ほとんどの構成ではデフォルト設定で十分です。パラメーターの完全なリファレンスについては、[Workload Protection Agent の構成][4]を参照してください。
 
 これらの設定により、応答アクションからバイナリを除外したり、どのルールソースがそれらをトリガーできるかを制御したりできます。デフォルトでは、どのバイナリも除外されず、`file` および `remote-config` のルールソースが許可されています。
 
 ### 応答権限 {#response-permissions}
 
-自動応答と手動応答の両方に、特定の [RBAC 権限][5] が必要です。
+自動応答と手動応答の両方に、特定の [RBAC 権限][5]が必要です。
 
 - `security_monitoring_cws_agent_rules_actions` 権限により、ユーザーは自動応答を構成し、脅威に対して手動で応答できるようになります。
-  - Datadog Admin ロールを持つユーザーがこの権限を含むロールを作成し、自動応答を管理するユーザー、または手動応答アクションを実行する必要があるユーザーにのみ、そのロールを割り当てる必要があります。
+  - Datadog Admin ロールを持つユーザーがこの権限を含むロールを作成し、自動応答を管理するユーザーまたは手動応答アクションを実行する必要があるユーザーにのみそのロールを割り当てる必要があります。
 - **Datadog Standard** ロールでは、変更がルール上の**保護**設定を変更しない限り、ユーザーはデフォルトでカスタムルールを作成および更新できます。Standard ロールを持つユーザーは、自動応答アクションを含む無効なルールを有効にすることはできず、手動応答アクションを使用することもできません。
 
 ## 自動応答 {#automated-response}
@@ -62,15 +62,15 @@ Workload Protection は、プロセスやコンテナの終了、またはネッ
 
 Agent ルールで自動応答がアクティブな場合、ルール内で確認できます。
 
-1. [Agent 構成][2] で、ルールを開きます。
+1. [Agent 構成][2]で、ルールを開きます。
 2. {{< ui >}}Automated response{{< /ui >}} がアクティブなアクションのリストに表示されていることを確認します。
 
 自動応答がシグナルを生成したルールに適用されるかどうかをチェックするには、以下の手順を実行してください。
 
-1. [シグナル][1] で、対象のシグナルを開いてください。
-2. [{{< ui >}}Next Steps{{< /ui >}}] を表示します。一致するルールで自動応答が利用可能な場合、{{< ui >}}Proactively block threats{{< /ui >}} に {{< ui >}}Automated response enabled{{< /ui >}} が表示されます。
+1. [シグナル][1]で、対象のシグナルを開きます。
+2. {{< ui >}}Next Steps{{< /ui >}} を表示します。一致するルールで自動応答が利用可能な場合、{{< ui >}}Proactively block threats{{< /ui >}} に {{< ui >}}Automated response enabled{{< /ui >}} が表示されます。
 
-### Agent ルールでの自動応答の構成 {#configure-automated-response-on-agent-rules}
+### Agent ルールで自動応答を構成する {#configure-automated-response-on-agent-rules}
 
 デフォルトでは、すべての標準 (OOTB) Agent ルールは自動応答なしでアクティブになります。プロセスを強制終了または隔離するには、自動応答アクションを手動で構成する必要があります。
 
@@ -79,38 +79,38 @@ Agent ルールで自動応答がアクティブな場合、ルール内で確�
 Agent ルールは、次のいずれかの状態になります。
 
 - **非アクティブ:** Agent はルールイベントを監視せず、検出結果を Datadog バックエンドに送信しません。
-- **アクティブ:** これは、有効化されたルールのデフォルト設定です。Agent は有効化されたルールを監視し、[シグナル][1] に検出を表示します。
-- **自動応答が有効:** Agent は有効化されたルールを監視し、一致するプロセスを終了するか、ネットワークから隔離し、[シグナル][1] に検出結果を表示します。
+- **アクティブ:** これは、有効化されたルールのデフォルト設定です。Agent は有効化されたルールを監視し、[シグナル][1]に検出を表示します。
+- **自動応答が有効:** Agent は有効化されたルールを監視し、一致するプロセスを終了するか、ネットワークから隔離し、[シグナル][1]に検出結果を表示します。
 
 <div class="alert alert-info">自動応答は、自動応答が有効になった後に検出されたすべての脅威に適用されます。自動応答は遡及的ではありません。</div>
 
-Agent ルールで自動応答を有効にするには:
+Agent ルールで自動応答を有効にするには、以下の手順を実行します。
 
-1. [Agent 構成][2] で、ルールを開きます。{{< ui >}}Automated response{{< /ui >}} アクションが [{{< ui >}}Agent's actions{{< /ui >}}] セクション内に存在しない場合、そのルールでは自動応答を使用できません。
-2. [{{< ui >}}Edit{{< /ui >}}] をクリックします。
-3. [{{< ui >}}Add actions for the agent to follow{{< /ui >}}] の下で、{{< ui >}}Automated response{{< /ui >}} のうち 1 つを選択してください。
+1. [Agent 構成][2]で、ルールを開きます。{{< ui >}}Automated response{{< /ui >}} アクションが {{< ui >}}Agent's actions{{< /ui >}} セクション内に存在しない場合、そのルールでは自動応答を使用できません。
+2. {{< ui >}}Edit{{< /ui >}} をクリックします。
+3. {{< ui >}}Add actions for the agent to follow{{< /ui >}} の下で、{{< ui >}}Automated response{{< /ui >}} のうち 1 つを選択します。
 
-   {{< img src="security/workload_protection/respond_and_report/automated_response_activation.png" alt="自動応答アクションが表示されている Agent ルールの [Protection] セクション" style="width:100%;" >}}
-4.  [{{< ui >}}Link the rule to policies{{< /ui >}}] の下で、そのルールが少なくとも 1 つのポリシーにおいて {{< ui >}}Active{{< /ui >}} であることを確認してください。
-5. [{{< ui >}}Update Agent Rule{{< /ui >}}] をクリックします。
+   {{< img src="security/workload_protection/respond_and_report/automated_response_activation.png" alt="自動応答アクションが表示されている Agent ルールの Protection セクション" style="width:100%;" >}}
+4. {{< ui >}}Link the rule to policies{{< /ui >}} の下で、そのルールが少なくとも 1 つのポリシーにおいて {{< ui >}}Active{{< /ui >}} であることを確認します。
+5. {{< ui >}}Update Agent Rule{{< /ui >}} をクリックします。
 
 ### ブロックされた攻撃の試行を確認する {#review-blocked-attack-attempts}
 
-Agent ルールに対して自動応答が有効になると、ブロックされた脅威が [Signals][1] に表示されます。
+Agent ルールに対して自動応答が有効になると、ブロックされた脅威が[シグナル][1]に表示されます。
 
-自動応答は、手動で送信された応答とともに、[Response] テーブルに一覧表示されます。
+自動応答は、手動で送信された応答とともに、[応答]テーブルに一覧表示されます。
 
 ## 手動応答 {#response}
 
-手動応答を使用すると、Workload Protection が [シグナル][6] を生成した後に、シグナルサイドパネルからインフラストラクチャーを保護できます。Agent ルールでプロセスを自動的に終了させたくない場合は、手動応答を使用してください。
+手動応答を使用すると、Workload Protection が[シグナル][6]を生成した後に、シグナルサイドパネルからインフラストラクチャーを保護できます。Agent ルールでプロセスを自動的に終了させたくない場合は、手動応答を使用してください。
 
-{{< img src="security/workload_protection/respond_and_report/response_actions.png" alt="隔離コンテナおよび強制終了コンテナのアクションと、[ISOLATED] および [KILLED] のステータスが表示されている [Response] セクション" style="width:100%;" >}}
+{{< img src="security/workload_protection/respond_and_report/response_actions.png" alt="隔離コンテナおよび強制終了コンテナのアクションと、ISOLATED および KILLED のステータスが表示されている Response セクション" style="width:100%;" >}}
 
 ### 手動応答の追加要件 {#additional-requirements-for-manual-response}
 
-Workload Protection に対応する Agent を実行しているホストまたはコンテナがある各環境が、以下の要件を満たしていることを確認してください。
+Workload Protection に対応する Agent を実行しているホストまたはコンテナがある各環境が以下の要件を満たしていることを確認してください。
 
-- Datadog **Agent 7.78** 以降が、応答アクションを実行するホストにインストールされていること。
+- Datadog **Agent 7.78.1** 以降が、応答アクションを実行するホストにインストールされていること。
 - [**Remote Configuration**][3] が有効になっており、応答ポリシーを Agent に配信できること。
 - [Agent 強制適用の構成](#configure-agent-enforcement)に記載されているとおりに、`system-probe` 内で強制適用がデフォルトで有効になっていること。
 
@@ -130,7 +130,7 @@ eBPF ベースのフィルターを使用してネットワークトラフィッ
 
 ### アクションステータス {#action-statuses}
 
-応答アクションが実行されると、Agent はそれを自動応答とともに Response テーブルに記録します。各アクションにはステータスがあります。以下の表は、各アクションタイプの主な結果をまとめたものです。
+応答アクションが実行されると、Agent はそれを自動応答とともに応答テーブルに記録します。各アクションにはステータスがあります。以下の表は、各アクションタイプの主な結果をまとめたものです。
 
 | ステータス | 説明 | 強制終了 | ネットワーク隔離 |
 | --- | --- | --- | --- |

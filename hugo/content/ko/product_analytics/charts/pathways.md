@@ -5,70 +5,55 @@ aliases:
 - /ko/product_analytics/journeys/sankey
 - /ko/product_analytics/journeys/pathways
 further_reading:
-- link: /product_analytics/journeys
-  tag: 설명서
-  text: 차트
 - link: /dashboards/widgets/sankey/
   tag: 설명서
   text: Dashboards에서 Sankey 위젯 빌드
 title: 경로
 ---
-## 개요 {#overview}
+Pathways 차트는 애플리케이션 전반의 모든 사용자 여정을 시각화하여 중요 경로를 분석합니다.
 
-경로 다이어그램을 사용하면 애플리케이션 전반의 모든 사용자 여정을 시각화하여 중요 경로를 분석할 수 있습니다.
+{{< img src="/product_analytics/journeys/pathways/pathways_chart.png" alt="앱의 기본 Pathways 다이어그램입니다." style="width:90%;" >}}
 
-{{< img src="/product_analytics/journeys/pathways/ga_pathway_diagrams_page.png" alt="앱의 기본 경로 다이어그램" style="width:90%;" >}}
+각 노드는 사용자가 방문한 뷰 또는 수행한 액션을 나타냅니다. 각 노드의 두께는 해당 이벤트를 수행한 사용자 세션 수를 나타냅니다. 예를 들어, 방문자가 적은 페이지는 방문자가 많은 페이지보다 다이어그램에서 더 얇은 노드로 표시됩니다.
 
-각 노드는 사용자가 방문한 조회를 나타냅니다. 각 노드의 두께는 해당 페이지의 사용자 세션 수를 나타냅니다. 방문자 수가 적은 페이지는 다이어그램에서 더 얇은 노드로 표시됩니다.
+사용자가 세션 중에 동일한 페이지를 방문하거나 동일한 액션을 여러 번 수행하는 경우, 해당 세션은 한 번만 계산됩니다.
 
-사용자가 세션 중에 동일한 페이지를 여러 번 방문하더라도 해당 페이지는 한 번만 집계됩니다.
+뷰, 액션, 사용자 지정 액션은 다이어그램에서 각각 고유한 색상으로 표시되므로 경로의 각 단계에서 이벤트 유형을 식별할 수 있습니다. Views와 Actions 토글을 사용하여 경로 노드로 표시할 이벤트 유형을 제어합니다. 
 
-액션 이벤트는 경로 다이어그램에서 지원되지 않습니다.
 
-## 경로 다이어그램 빌드 {#build-a-pathways-diagram}
+## Pathways 차트 만들기 {#create-a-pathways-chart}
 
-### 기본 다이어그램 조회 {#view-the-default-diagram}
+원하는 뷰나 액션을 중심으로 Pathways 차트를 만든 다음, 사용자가 그 전후에 수행한 단계를 표시할지 선택합니다.
 
-1. [{{< ui >}}Product Analytics{{< /ui >}} > {{< ui >}}Charts{{< /ui >}}][1]로 이동합니다.
-2. 아직 선택되지 않은 경우 {{< ui >}}Pathways{{< /ui >}}를 클릭합니다. 애플리케이션에서 가장 인기 있는 사용자 여정을 나타내는 기본 시각화가 표시됩니다.
+1. {{< ui >}}Product Analytics{{< /ui >}}에서 {{< ui >}}Create New{{< /ui >}} > {{< ui >}}Pathways{{< /ui >}}을 선택합니다.
 
-### 특정 조회에서 다이어그램 시작 또는 종료 {#start-or-end-the-diagram-at-a-given-view}
+1. {{< ui >}}Select a step{{< /ui >}} 사용자 여정에서 탐색할 항목을 선택하고, 인접한 드롭다운을 사용하여 해당 항목의 {{< ui >}}before{{< /ui >}} 또는 {{< ui >}}after{{< /ui >}} 단계를 표시합니다.
 
-왼쪽 메뉴를 사용하여 이 다이어그램을 사용자 지정하고 다음을 표시할 수 있습니다.
-- 사용자가 특정 조회를 방문한 *후* 수행한 단계
-- 사용자가 특정 조회를 방문하기 *전* 수행한 단계
+   <div class="alert alert-tip">Pathways 차트는 <a href="/real_user_monitoring/investigate_problems/explore_retained_data/search_syntax/#wildcards">Datadog 와일드카드</a>를 지원하므로, 다음과 같은 단일 항목으로 여러 뷰나 액션을 일치시킬 수 있습니다. <code>/department/*</code>를 검색하세요.</div>
 
-아래 예시는 미국 사용자가 `/department/lighting`을 방문한 후 수행한 4단계를 보여줍니다.
+1. (선택 사항) {{< ui >}}Filter by{{< /ui >}} 기준을 사용하여 국가 또는 장치 유형과 같은 속성을 기반으로 차트 결과를 필터링합니다.
 
-{{< img src="/product_analytics/journeys/pathways/pana_pathway_page_img2.png" alt="앱을 위한 사용자 지정 경로 다이어그램" style="width:90%;" >}}
+## Pathways 차트 분석 {#analyze-a-pathways-chart}
 
-### 지정된 구문이 포함된 모든 조회 그래프 표시 {#graph-all-views-containing-a-given-phrase}
+Pathways 차트를 만들면 다이어그램에 선택한 단계 수에 걸쳐 사용자가 거친 가장 일반적인 경로가 표시됩니다.
 
-경로 다이어그램은 [Datadog Wildcard][2]를 지원하므로 지정된 구문이 포함된 모든 조회의 다이어그램을 작성할 수 있습니다.
+각 노드는 이전 단계와 비교하여 해당 뷰나 액션에 도달한 세션의 비율과 수를 보여줍니다. 노드 위로 마우스를 가져가면 정확한 수를 확인할 수 있습니다. 이탈은 선택한 단계 수 내에서 다른 이벤트에 도달하기 전에 중단된 세션을 나타냅니다.
 
-여러 경로를 일치시키려면 단일 조회 이름을 선택하는 대신 와일드카드를 입력하세요. 아래 예시는 `/department/*`와 일치하는 조회를 방문한 후 사용자가 수행하는 5단계를 보여줍니다.
+{{< img src="/product_analytics/journeys/pathways/pathways_analysis.png" alt="상위 경로 및 단계 컨트롤, 시간 범위 선택기, 다이어그램 노드, 열린 노드 메뉴, Build Funnel 버튼에 대한 번호가 매겨진 콜아웃이 있는 Pathways 차트입니다." style="width:90%;" >}}
 
-{{< img src="/product_analytics/journeys/pathways/pana_pathway_page_img3.png" alt="와일드카드를 사용하여 여러 경로를 일치시키는 경로 다이어그램" style="width:90%;" >}}
+분석하려는 경로에 집중할 수 있도록 다양한 방법으로 Pathways 차트를 구체화할 수 있습니다.
 
-## 경로 다이어그램 분석 {#analyze-a-pathways-diagram}
+1. 보기 컨트롤을 사용하여 표시할 경로 수와 각 경로에 포함할 단계 수를 변경합니다.
 
-다이어그램 노드 위로 마우스를 가져가면 해당 조회를 방문한 세션 수를 확인할 수 있습니다.
+2. 시간 범위 선택기를 사용하여 차트에서 분석할 데이터의 기간을 변경합니다.
 
-노드를 클릭하면 샘플 [Session Replay][3] 조회 또는 해당 조회로 시작하는 경로 다이어그램 작성과 같은 분석 옵션 목록이 표시됩니다.
+3. 노드는 사용자가 방문한 뷰 또는 수행한 액션을 나타냅니다. 노드의 두께는 해당 이벤트를 수행한 세션 수를 반영합니다.
 
-{{< img src="/product_analytics/journeys/pathways/pana_pathway_page_img4.png" alt="경로 다이어그램 노드의 작업 메뉴" style="width:90%;" >}}
+4. 노드를 클릭하여 해당 이벤트에서 어느 방향으로든 새 Pathways 차트를 시작하거나, 표시된 경로에서 노이즈가 많은 이벤트를 숨기거나, Live Feed에서 해당 이벤트의 모든 발생을 보거나, 샘플 세션 재생을 보거나, 히트맵 데이터(View 이벤트만 해당)를 볼 수 있는 옵션 메뉴를 엽니다.
 
-### 다이어그램을 퍼널로 변환 {#convert-the-diagram-to-a-funnel}
-
-1. 경로 다이어그램 페이지에서 {{< ui >}}Build Funnel{{< /ui >}} 버튼을 클릭합니다.
-2. 경로 다이어그램에서 퍼널에 포함하려는 조회의 노드를 클릭합니다.
-3.  {{< ui >}}Create Funnel From Selection{{< /ui >}}을 클릭합니다.
-
-{{< img src="/product_analytics/journeys/pathways/pana_pathway_page_img5.png" alt="경로에서 퍼널로의 변환 진행 중" style="width:90%;" >}}
+5. {{< ui >}}Build Funnel{{< /ui >}}을 클릭한 다음 포함하려는 노드를 클릭합니다. {{< ui >}}Create Funnel From Selection{{< /ui >}}을 클릭하여 선택 항목을 고정된 순서의 단계를 통한 전환을 추적하는 차트인 [퍼널][1]로 변환합니다.
 
 ## 추가 자료 {#further-reading}
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: https://app.datadoghq.com/product-analytics/user-journey/pathways
-[2]: /ko/real_user_monitoring/explorer/search_syntax/#wildcards
-[3]: /ko/session_replay/
+[1]: /ko/product_analytics/charts/funnel_analysis/

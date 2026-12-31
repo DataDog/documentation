@@ -16,7 +16,13 @@ description: Cost Recommendations를 사용하여 조직의 클라우드 리소�
 further_reading:
 - link: /cloud_cost_management/
   tag: 설명서
-  text: Cloud Cost Management에 대해 알아보기
+  text: Learn about Cloud Cost Management
+- link: /cloud_cost_management/cloud_cost_skill/#savings-analysis
+  tag: 설명서
+  text: Bits Chat의 Cloud Cost 스킬을 통한 비용 절감 기회 탐색
+- link: /incident_response/work_management/
+  tag: 설명서
+  text: Work Management에 대해 알아보기
 - link: /integrations/guide/aws-integration-and-cloudwatch-faq/
   tag: 설명서
   text: AWS 통합 및 CloudWatch FAQ
@@ -278,7 +284,7 @@ multifiltersearch:
     resource_type: MQ Broker
   - category: Terminate
     cloud_provider: AWS
-    recommendation_description: 데이터베이스 연결 수와 복제 지연이 모두 0인 RDS 인스턴스.
+    recommendation_description: 클라이언트 연결이 없고 복제본 지연이 없는 RDS 인스턴스입니다.
     recommendation_prerequisites: ''
     recommendation_type: Delete Unused RDS Instance
     resource_type: RDS Instance
@@ -319,15 +325,14 @@ multifiltersearch:
     cloud_provider: AWS
     recommendation_description: 버전 관리가 활성화되어 있으며 오래된 객체 버전으로 인해 상당한 스토리지 비용이 발생하는
       버킷.
-    recommendation_prerequisites: '[Storage Management](https://www.datadoghq.com/product/storage-management)'
+    recommendation_prerequisites: ''
     recommendation_type: Clean up old versions to reduce storage costs
     resource_type: S3 Bucket
   - category: Terminate
     cloud_provider: AWS
     recommendation_description: 스토리지 비용이 최소이고 의미 있는 객체 API 사용(Get, Put, Copy, Head
       또는 멀티파트 업로드 활동)이 없는 S3 버킷.
-    recommendation_prerequisites: '[Cloud Cost Management](https://www.datadoghq.com/product/cloud-cost-management)
-      or [Storage Management](https://www.datadoghq.com/product/storage-management)'
+    recommendation_prerequisites: ''
     recommendation_type: Delete S3 Bucket
     resource_type: S3 Bucket
   - category: Terminate
@@ -367,14 +372,14 @@ multifiltersearch:
     cloud_provider: AWS
     recommendation_description: 비용 대부분이 GB당 표준 스토리지 비용이지만 GET 요청 수가 적어 해당 접두사 내 객체
       접근이 거의 없는 버킷 접두사.
-    recommendation_prerequisites: '[Storage Management](https://www.datadoghq.com/product/storage-management)'
+    recommendation_prerequisites: ''
     recommendation_type: Transition S3 objects to Infrequent Access by Prefix
     resource_type: S3 Bucket
   - category: Migrate
     cloud_provider: AWS
     recommendation_description: 더 저렴한 스토리지로 이동하기 위한 수명 주기 전환 규칙이 없는 오래된 표준 클래스 데이터가
       있는 버킷 접두사.
-    recommendation_prerequisites: '[Storage Management](https://www.datadoghq.com/product/storage-management)'
+    recommendation_prerequisites: ''
     recommendation_type: Transition old Standard-class data
     resource_type: S3 Bucket
   - category: Terminate
@@ -423,11 +428,46 @@ multifiltersearch:
     recommendation_prerequisites: ''
     recommendation_type: Delete AKS Cluster
     resource_type: AKS Cluster
+  - category: Downsize
+    cloud_provider: Azure
+    recommendation_description: 가장 바쁜 날에도 포드가 GPU 용량의 일부만 요청한 GPU 탑재 AKS 노드 풀을 식별하고,
+      노드 수를 줄여 실행할 것을 권장합니다.
+    recommendation_prerequisites: '[Datadog Agent](/agent/)'
+    recommendation_type: Downsize AKS Node Pool
+    resource_type: AKS Cluster
+  - category: Terminate
+    cloud_provider: Azure
+    recommendation_description: 최소 2주 동안 앱을 호스팅하지 않은 전용 Azure App Service 플랜을 식별하고
+      삭제를 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete Empty Azure App Service Plan
+    resource_type: App Service Plan
+  - category: Terminate
+    cloud_provider: Azure
+    recommendation_description: 함수 실행이나 HTTP 요청이 없는 Azure Functions Premium 플랜을 식별하고,
+      해당 플랜과 함수 앱을 삭제할 것을 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete Idle Azure Functions Premium Plan
+    resource_type: App Service Plan
   - category: Terminate
     cloud_provider: Azure
     recommendation_description: Azure Advisor가 삭제를 권장하는 배포된 앱이 없는 앱 서비스 플랜입니다.
     recommendation_prerequisites: ''
     recommendation_type: Delete Unused App Service Plan
+    resource_type: App Service Plan
+  - category: Downsize
+    cloud_provider: Azure
+    recommendation_description: 피크 CPU 및 메모리 사용률이 다음으로 작은 크기에서도 낮게 유지될 App Service
+      플랜을 식별하고, 온디맨드 플랜 요금을 절감하기 위해 해당 크기로 변경할 것을 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Downsize App Service Plan
+    resource_type: App Service Plan
+  - category: Migrate
+    cloud_provider: Azure
+    recommendation_description: 동일하거나 더 많은 vCPU와 메모리를 제공하는 Premium v3 크기의 비용이 더 저렴한
+      Standard 또는 Premium v2 크기의 App Service 플랜을 식별하고, 업그레이드할 것을 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Upgrade Azure App Service Plan
     resource_type: App Service Plan
   - category: Migrate
     cloud_provider: Azure
@@ -454,6 +494,20 @@ multifiltersearch:
     recommendation_prerequisites: ''
     recommendation_type: Delete Container Registry
     resource_type: Container Registry
+  - category: Downsize
+    cloud_provider: Azure
+    recommendation_description: 컨테이너의 피크 요청 단위 소비량을 현재보다 낮게 프로비저닝된 처리량으로도 감당할 수 있는
+      Cosmos DB 계정을 식별하고, 온디맨드 요금을 절감하기 위해 수동 처리량을 낮출 것을 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Downsize Cosmos DB Throughput
+    resource_type: Cosmos DB Account
+  - category: Configure
+    cloud_provider: Azure
+    recommendation_description: 청구된 컴퓨팅 리소스가 대부분 사용되지 않는 활성 Microsoft Fabric 용량을 식별하고,
+      워크로드가 필요하지 않을 때 일시 중지할 것을 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Pause Idle Microsoft Fabric Capacity
+    resource_type: Microsoft Fabric Capacity
   - category: Configure
     cloud_provider: Azure
     recommendation_description: 프롬프트 캐싱을 사용 중이지만 목표 적중률에 미치지 못하는 Azure Foundry 계정을
@@ -474,6 +528,27 @@ multifiltersearch:
     recommendation_prerequisites: ''
     recommendation_type: Delete Load Balancer
     resource_type: Load Balancer
+  - category: Terminate
+    cloud_provider: Azure
+    recommendation_description: 청구되는 데이터 볼륨, 수집된 데이터 또는 사용자 쿼리가 없는데도 보존 비용이 발생하는 Log
+      Analytics 작업 영역을 식별하고 삭제를 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete Idle Log Analytics Workspace
+    resource_type: Log Analytics Workspace
+  - category: Migrate
+    cloud_provider: Azure
+    recommendation_description: 모든 로그를 Analytics 플랜으로 수집하는 Log Analytics 작업 영역을 식별하고,
+      거의 쿼리하지 않는 표를 더 저렴한 Basic 플랜으로 이동할 것을 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Move Log Analytics Tables to the Basic Plan
+    resource_type: Log Analytics Workspace
+  - category: Terminate
+    cloud_provider: Azure
+    recommendation_description: 할당 해제 상태로 유지되어 스토리지 비용이 계속 청구되는 VM의 관리 디스크를 식별하고,
+      VM과 해당 디스크 또는 데이터 디스크를 삭제할 것을 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete Managed Disk of Deallocated VM
+    resource_type: Managed Disk
   - category: Terminate
     cloud_provider: Azure
     recommendation_description: 연결되지 않아 삭제 가능한 관리형 디스크.
@@ -498,17 +573,66 @@ multifiltersearch:
     recommendation_prerequisites: ''
     recommendation_type: Downsize Managed Disk Throughput
     resource_type: Managed Disk
+  - category: Migrate
+    cloud_provider: Azure
+    recommendation_description: 측정된 최대 IOPS 및 처리량에 대해 Premium SSD v2로 프로비저닝하는 것이 더
+      저렴한 연결된 Premium SSD 데이터 디스크를 식별하고, 변환할 것을 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Migrate Managed Disk from Premium SSD to Premium SSD v2
+    resource_type: Managed Disk
+  - category: Migrate
+    cloud_provider: Azure
+    recommendation_description: 측정된 최대 IOPS 및 처리량이 Standard SSD 제한 내에 있는 연결된 Premium
+      SSD 디스크를 식별하고, Standard SSD로 마이그레이션할 것을 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Migrate Managed Disk from Premium SSD to Standard SSD
+    resource_type: Managed Disk
   - category: Terminate
     cloud_provider: Azure
     recommendation_description: 연결이 없어 종료 가능한 데이터베이스 서버.
     recommendation_prerequisites: ''
     recommendation_type: Delete Database for MySQL
     resource_type: MySQL Database
+  - category: Downsize
+    cloud_provider: Azure
+    recommendation_description: 최대 CPU, 메모리, 연결 및 IOPS가 더 적은 vCore에서도 낮게 유지될 Azure
+      Database for MySQL 유연한 서버를 식별하고, 컴퓨팅 규모를 축소할 것을 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Downsize Database for MySQL Compute
+    resource_type: MySQL Database
+  - category: Terminate
+    cloud_provider: Azure
+    recommendation_description: 조회 기간 동안 요청을 처리하지 않은 Azure Application Gateway를 식별하고
+      삭제를 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete Idle Azure Application Gateway
+    resource_type: Azure Application Gateway
+  - category: Terminate
+    cloud_provider: Azure
+    recommendation_description: 조회 기간 동안 데이터를 처리하지 않았고 허용된 네트워크 또는 애플리케이션 규칙 적중이 없는
+      Azure Firewall을 식별하고 삭제를 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete Idle Azure Firewall
+    resource_type: Azure Firewall
+  - category: Terminate
+    cloud_provider: Azure
+    recommendation_description: 조회 기간 동안 데이터를 처리하지 않은 Azure NAT Gateway를 식별하고 삭제를
+      권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete NAT Gateway
+    resource_type: Azure NAT Gateway
   - category: Terminate
     cloud_provider: Azure
     recommendation_description: 연결이 없어 종료 가능한 PostgreSQL용 Azure Database 서버.
     recommendation_prerequisites: ''
     recommendation_type: Delete Database for PostgreSQL
+    resource_type: Database for PostgreSQL
+  - category: Downsize
+    cloud_provider: Azure
+    recommendation_description: 최대 CPU, 메모리, 연결 및 IOPS가 더 적은 vCore에서도 낮게 유지될 Azure
+      Database for PostgreSQL 유연한 서버를 식별하고, 컴퓨팅 규모를 축소할 것을 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Downsize Database for PostgreSQL Compute
     resource_type: Database for PostgreSQL
   - category: Terminate
     cloud_provider: Azure
@@ -534,12 +658,82 @@ multifiltersearch:
     recommendation_prerequisites: ''
     recommendation_type: Downsize SQL Server Database Storage
     resource_type: SQL Server Database
+  - category: Downsize
+    cloud_provider: Azure
+    recommendation_description: 최대 CPU, 작업자, 로그 쓰기 및 데이터 IO가 더 적은 vCore에서도 낮게 유지될
+      프로비저닝된 vCore SQL Server 데이터베이스를 식별하고, 온디맨드 컴퓨팅 및 SQL 라이선스 비용을 절감하기 위해 규모를 축소할
+      것을 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Downsize SQL Server Database vCores
+    resource_type: SQL Server Database
+  - category: Configure
+    cloud_provider: Azure
+    recommendation_description: 자동 일시 중지가 비활성화되어 있고 오랫동안 유휴 상태였던 서버리스 SQL Server 데이터베이스를
+      식별하고, 유휴 상태일 때 컴퓨팅 비용 청구를 중단하도록 자동 일시 중지 활성화를 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Enable Auto-Pause on Serverless SQL Server Database
+    resource_type: SQL Server Database
+  - category: Terminate
+    cloud_provider: Azure
+    recommendation_description: 최소 2주 동안 데이터베이스가 없는 Azure SQL 탄력적 풀을 식별하고 삭제할 것을 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete Empty Azure SQL Elastic Pool
+    resource_type: SQL Elastic Pool
+  - category: Downsize
+    cloud_provider: Azure
+    recommendation_description: 더 작은 크기에서도 최대 사용량이 낮게 유지될 Azure SQL 탄력적 풀을 식별하고, 온디맨드
+      eDTU 또는 vCore 요금을 절감하기 위해 한 번에 최대 두 단계까지 크기를 축소할 것을 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Downsize Azure SQL Elastic Pool
+    resource_type: SQL Elastic Pool
+  - category: Terminate
+    cloud_provider: Azure
+    recommendation_description: 조회 기간 동안 CPU 사용량이 거의 0에 가깝고 I/O가 낮은 실행 중인 SQL Managed
+      Instance를 식별하고 삭제할 것을 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete Idle SQL Managed Instance
+    resource_type: SQL Managed Instance
+  - category: Downsize
+    cloud_provider: Azure
+    recommendation_description: 더 작은 vCore 크기에서도 최대 CPU 사용량이 낮게 유지될 SQL Managed Instance를
+      식별하고, 온디맨드 컴퓨팅 및 SQL 라이선스 요금을 절감하기 위해 한 번에 최대 두 단계까지 크기를 축소할 것을 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Downsize SQL Managed Instance
+    resource_type: SQL Managed Instance
+  - category: Terminate
+    cloud_provider: Azure
+    recommendation_description: 이전 Blob 버전이 스토리지의 큰 비중을 차지하는 스토리지 계정을 식별하고, 해당 이전
+      버전을 삭제할 것을 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete Previous Blob Versions
+    resource_type: Storage Account
   - category: Terminate
     cloud_provider: Azure
     recommendation_description: 지난 14일 동안 트랜잭션이 없고 사용 용량이 미미한 스토리지 계정.
     recommendation_prerequisites: ''
     recommendation_type: Delete Storage Account
     resource_type: Storage Account
+  - category: Migrate
+    cloud_provider: Azure
+    recommendation_description: 최소 90일 동안 수정되지 않은 핫 티어 블록 Blob 데이터가 있는 스토리지 계정 접두사를
+      식별하고, 해당 데이터를 쿨 티어로 이동할 것을 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Transition old Hot-tier data to Cool
+    resource_type: Storage Account
+  - category: Terminate
+    cloud_provider: Azure
+    recommendation_description: 로그인이 없고 DWU 사용량이 낮은 온라인 Synapse 전용 SQL 풀을 식별하고 삭제할
+      것을 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete Idle Synapse Dedicated SQL Pool
+    resource_type: Synapse Dedicated SQL Pool
+  - category: Configure
+    cloud_provider: Azure
+    recommendation_description: 온라인 상태인 시간의 대부분 동안 유휴 상태인 온라인 Synapse 전용 SQL 풀을 식별하고,
+      일정에 따라 일시 중지할 것을 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Pause Idle Synapse Dedicated SQL Pool
+    resource_type: Synapse Dedicated SQL Pool
   - category: Terminate
     cloud_provider: Azure
     recommendation_description: 사용자 CPU 사용률이 5% 미만이고 사용 가능한 메모리가 90%를 초과하는 VM 인스턴스.
@@ -547,9 +741,17 @@ multifiltersearch:
     recommendation_prerequisites: '[Datadog Agent](/agent/)'
     recommendation_type: Delete Azure VM Instance
     resource_type: VM Instance
+  - category: Terminate
+    cloud_provider: Azure
+    recommendation_description: 할당 해제되지 않은 상태로 중지되어 Azure에서 여전히 컴퓨팅 비용을 청구하는 Azure
+      VM을 식별하고, 삭제하거나 할당 해제할 것을 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete Stopped (Allocated) Azure VM Instance
+    resource_type: VM Instance
   - category: Downsize
     cloud_provider: Azure
-    recommendation_description: 더 작은 인스턴스 유형으로 축소 가능한 VM 인스턴스.
+    recommendation_description: 더 작은 인스턴스 유형으로 축소 가능한 VM 인스턴스. Datadog Agent가 없는 경우
+      이 권장 사항은 Azure Monitor의 CPU 메트릭과, 사용 가능한 경우 메모리 메트릭을 사용하여 생성됩니다.
     recommendation_prerequisites: '[Datadog Agent](/agent/)'
     recommendation_type: Downsize Azure VM Instance
     resource_type: VM Instance
@@ -578,12 +780,12 @@ multifiltersearch:
     recommendation_type: Shutdown Azure VM Scale Set
     resource_type: VM Scale Set
   - category: Configure
-    cloud_provider: Cursor
-    recommendation_description: 비자동 모델 사용량이 많은 Cursor 좌석을 식별하고 모델 선택으로 자동 모드(Auto
-      Mode) 사용을 권장합니다.
+    cloud_provider: Grok Build
+    recommendation_description: 비자동 모델에 대한 지출액이 많은 Grok Build 좌석을 식별하고, 모델로 Auto Mode를
+      선택할 것을 권장합니다.
     recommendation_prerequisites: ''
-    recommendation_type: Enable Cursor Auto Mode
-    resource_type: Cursor Seat
+    recommendation_type: Enable Grok Build Auto Mode
+    resource_type: Grok Build Seat
   - category: Downsize
     cloud_provider: AWS
     recommendation_description: 과도하게 프로비저닝된 범용 Databricks 클러스터를 식별하고 비용 절감을 위해 더 작은
@@ -626,6 +828,20 @@ multifiltersearch:
     recommendation_prerequisites: ''
     recommendation_type: Downsize Databricks Job
     resource_type: Databricks Cluster
+  - category: Terminate
+    cloud_provider: GCP
+    recommendation_description: 장기 스토리지 비용만 청구되는 BigQuery 데이터 세트(즉, 지난 90일 동안 수정된
+      테이블이 없음)를 식별하고, 해당 데이터 세트를 여전히 읽는 작업이 없는지 확인한 후 삭제할 것을 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete Idle BigQuery Dataset
+    resource_type: BigQuery Dataset
+  - category: Migrate
+    cloud_provider: GCP
+    recommendation_description: 온디맨드 BigQuery 쿼리가 사용하는 슬롯 시간에 비해 많은 바이트를 스캔하는 Google
+      Cloud 프로젝트를 식별하고, 자동 확장 기능이 있고 약정이 없는 Enterprise 에디션 용량에서 실행할 것을 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Migrate BigQuery Project to Capacity Pricing
+    resource_type: BigQuery Project
   - category: Terminate
     cloud_provider: GCP
     recommendation_description: 사용되지 않는 Compute IP 주소는 삭제할 수 있습니다.
@@ -664,6 +880,13 @@ multifiltersearch:
     recommendation_prerequisites: '[Datadog Agent](/agent/)'
     recommendation_type: Downsize Compute Instance
     resource_type: Compute Instance
+  - category: Migrate
+    cloud_provider: GCP
+    recommendation_description: 독립형 N1 Compute Engine 인스턴스를 식별하고 더 저렴한 E2 또는 N2D 머신
+      유형으로 마이그레이션할 것을 권장합니다.
+    recommendation_prerequisites: '[Datadog Agent](/agent/)'
+    recommendation_type: Migrate Old-Generation Compute Instance
+    resource_type: Compute Instance
   - category: Downsize
     cloud_provider: GCP
     recommendation_description: CPU 및 메모리 사용량이 낮아 확장 전략을 조정하여 축소할 수 있는 컨테이너화되지 않은
@@ -677,6 +900,20 @@ multifiltersearch:
     recommendation_prerequisites: ''
     recommendation_type: Reduce Minimum Capacity
     resource_type: Compute Instance Group
+  - category: Terminate
+    cloud_provider: GCP
+    recommendation_description: 조회 기간 동안 중지되었거나 작업 또는 YARN 활동이 없는 Compute Engine Dataproc
+      클러스터를 식별하고 삭제할 것을 권장합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete Idle Dataproc Cluster
+    resource_type: Dataproc Cluster
+  - category: Downsize
+    cloud_provider: GCP
+    recommendation_description: 가장 바쁜 날에도 포드가 GPU 용량의 일부만 요청한 GPU가 있는 GKE 노드 풀을 식별하고,
+      더 적은 수의 노드를 실행할 것을 권장합니다.
+    recommendation_prerequisites: '[Datadog Agent](/agent/)'
+    recommendation_type: Downsize GKE Node Pool
+    resource_type: GKE Node Pool
   - category: Terminate
     cloud_provider: GCP
     recommendation_description: 사용량이 매우 적어 삭제할 수 있는 CloudSQL 인스턴스입니다.
@@ -702,6 +939,13 @@ multifiltersearch:
     recommendation_prerequisites: ''
     recommendation_type: Transition Cloud Storage Bucket to Autoclass
     resource_type: Storage Bucket
+  - category: Configure
+    cloud_provider: GCP
+    recommendation_description: 이미 Vertex AI 프롬프트 캐싱을 사용 중이지만 목표 적중률 미만인 Google Cloud
+      프로젝트를 식별하고, 목표 달성 시 예상되는 입력 비용 절감액을 추정합니다.
+    recommendation_prerequisites: ''
+    recommendation_type: Optimize Prompt Caching
+    resource_type: Vertex AI Project
   - category: Downsize
     cloud_provider: AWS
     recommendation_description: CPU 또는 메모리 유휴 상태가 높은 Kubernetes 클러스터입니다.
@@ -738,6 +982,27 @@ multifiltersearch:
     recommendation_prerequisites: '[Datadog Agent](/agent/)'
     recommendation_type: Downsize Deployment
     resource_type: Kubernetes Deployment
+  - category: Terminate
+    cloud_provider: AWS
+    recommendation_description: 노드에서 Pending, 비정상 또는 Terminating 상태로 멈춰 있고 여전히 유료
+      노드 용량을 예약하고 있는 Kubernetes 포드입니다.
+    recommendation_prerequisites: '[Datadog Agent](/agent/)'
+    recommendation_type: Fix Stuck Kubernetes Pod
+    resource_type: Kubernetes Pod
+  - category: Terminate
+    cloud_provider: Azure
+    recommendation_description: 노드에서 Pending, 비정상 또는 Terminating 상태로 멈춰 있고 여전히 유료
+      노드 용량을 예약하고 있는 Kubernetes 포드입니다.
+    recommendation_prerequisites: '[Datadog Agent](/agent/)'
+    recommendation_type: Fix Stuck Kubernetes Pod
+    resource_type: Kubernetes Pod
+  - category: Terminate
+    cloud_provider: GCP
+    recommendation_description: 노드에서 Pending, 비정상 또는 Terminating 상태로 멈춰 있고 여전히 유료
+      노드 용량을 예약하고 있는 Kubernetes 포드입니다.
+    recommendation_prerequisites: '[Datadog Agent](/agent/)'
+    recommendation_type: Fix Stuck Kubernetes Pod
+    resource_type: Kubernetes Pod
   - category: Configure
     cloud_provider: OpenAI
     recommendation_description: 목표 적중률 미만으로 프롬프트 캐싱을 사용 중인 OpenAI API 키를 식별하고, 입력
@@ -779,13 +1044,15 @@ title: Cloud Cost Recommendations
 - **모든 리소스**에 대해 해당 리소스의 [클라우드 비용 메트릭][6]도 함께 수집됩니다.
 - Kubernetes 및 EC2를 제외한 모든 **AWS 리소스**에 대해 [AWS CloudWatch][7]의 AWS 메트릭도 함께 수집됩니다.
 
-{{< img src="cloud_cost/recommendations/cost_recommendations_1.png" alt="Cloud Cost Recommendations 페이지의 잠재 월간 절감액, 잠재 연간 절감액 및 총 미해결 케이스 수를 보여주는 개요 탭" style="width:100%;" >}}
+{{< img src="cloud_cost/recommendations/cost_recommendations_1.png" alt="잠재적인 월간 및 연간 절감액을 보여주는 Cloud Cost Recommendations 페이지의 Overview 탭입니다." style="width:100%;" >}}
 
 이 페이지에 표시되는 관측 가능성 메트릭 또는 비용 데이터와 함께 각 권장 사항 유형의 상세 로직을 확인할 수 있습니다.
 
-권장 사항은 [태그 Pipelines][11]를 지원하므로 조직의 표준화된 태그를 사용하여 권장 사항을 필터링, 그룹화 및 분석할 수 있습니다. 태그 Pipelines에 구성된 모든 태그 규칙은 권장 사항에 자동 적용되며 [정규화됩니다][12].
+권장 사항은 [Tag Pipelines][11]를 지원하므로 조직의 표준화된 태그를 사용하여 권장 사항을 필터링, 그룹화 및 분석할 수 있습니다. Tag Pipelines에 구성된 모든 태그 규칙은 권장 사항에 자동 적용되며 [정규화됩니다][12].
 
 Datadog MCP Server의 [`cost_recommendations`][17] 도구를 사용하여 AI 에이전트에서 권장 사항을 쿼리할 수도 있습니다.
+
+이러한 규칙 기반 권장 사항 외에 추가적인 절감 기회를 찾으려면 Bits Chat에서 [절감 분석][20]을 실행하세요. 필터 바에서 {{< ui >}}Optimize{{< /ui >}}를 클릭하여 필터에 지정된 범위를 분석합니다. Bits Chat은 해당 범위의 비용 및 사용량 데이터를 조사합니다. 그런 다음 각각 담당자, 예상 절감 범위 및 근거 자료가 포함된 절감 기회를 작성합니다. {{< ui >}}Ask Bits for new savings opportunities{{< /ui >}} 배너에서 절감 분석을 시작할 수도 있습니다.
 
 ## 권장 사항 범주 {#recommendation-categories}
 
@@ -848,6 +1115,8 @@ Cloud Cost 권장 사항을 받기 위해 필요한 요구 사항은 다음과 �
 
 각 권장 사항에 상태를 할당하여 팀 전반의 비용 최적화 진행 상황을 추적할 수 있습니다. 권장 사항이 매일 다시 생성되더라도 상태는 유지됩니다. 동일한 권장 사항을 다시 분류할 필요가 없습니다.
 
+Datadog Work Management에서 권장 사항을 추적하면 해당 상태가 작업 항목의 상태와 일치하며 타사 티켓팅 도구와 양방향으로 동기화될 수 있습니다. [권장 사항을 작업 항목으로 추적](#track-recommendations-as-work-items) 섹션을 참조하세요.
+
 | 상태 | 설명 |
 |--------|-------------|
 | {{< ui >}}Open{{< /ui >}} | (기본값) 권장 사항이 아직 분류되지 않았습니다. |
@@ -877,21 +1146,56 @@ Cloud Cost 권장 사항을 받기 위해 필요한 요구 사항은 다음과 �
 - **사이드 패널에서 변경**: 권장 사항을 클릭하여 사이드 패널을 연 후 상태 드롭다운을 사용하여 새 상태를 선택합니다.
 
 ## 권장 사항 액션 수행 {#recommendation-action-taking}
-비용을 절감하고 최적화하기 위해 권장 사항에 대해 조치를 수행할 수 있습니다. Cloud Cost Recommendations는 Jira, 원클릭 Workflow Automation 및 Datadog Work Management를 지원합니다. 미사용 EBS 및 GP2 EBS 볼륨 권장 사항은 원클릭 Workflow Automation도 지원합니다. 각 액션 수행 옵션에 대한 자세한 내용은 다음과 같습니다.
 
-- **Jira**: 권장 사항 사이드 패널에서 직접 Jira 이슈를 생성하거나 {{< ui >}}Active Recommendations{{< /ui >}} 목록에서 여러 권장 사항을 선택한 후 {{< ui >}}Create Jira issue{{< /ui >}}을 클릭하여 Jira 이슈를 생성할 수 있습니다. 생성된 이슈에는 태그가 지정되며 Datadog의 권장 사항으로 다시 연결됩니다.
+다음 옵션을 사용하여 권장 사항에 대한 조치를 취하고 비용을 절감하며 최적화합니다.
 
-  Jira 상태별로 권장 사항을 필터링하려면 다음 쿼리 옵션을 사용합니다.
-  - `@jira_issues.issue_key:*` - Jira 이슈가 있는 권장 사항만 표시
-  - `-@jira_issues.issue_key:*` - Jira 이슈가 없는 권장 사항만 표시
-  - `jira_issues.issue_key:ABC*` - 특정 Jira 프로젝트 접두사로 필터링
-
+- **Work Management**: 작업 항목 및 타사 티켓으로 권장 사항을 추적합니다. [권장 사항을 작업 항목으로 추적](#track-recommendations-as-work-items) 섹션을 참조하세요.
 - **[Bits Code][14] 코드 수정**: 해당하는 S3 및 DynamoDB 권장 사항과 Kubernetes Deployment 축소 권장 사항에 대해 코드 수정 기능을 사용할 수 있습니다. 이 경우 Bits Code는 Terraform 또는 Helm 차트에서 클라우드 리소스 변경 및 비용 최적화를 구현하기 위한 프로덕션 준비 완료 Pull Request를 생성합니다. 이 기능을 사용하려면 [Bits Code를 설정][13]합니다.
+- **Copy Fix Prompt**: 수정 프롬프트가 제공되는 권장 사항의 경우, 권장 사항 측면 패널에서 {{< ui >}}Copy Fix Prompt{{< /ui >}}를 클릭합니다. 그러면 권장 사항, 영향을 받는 리소스 및 제안된 변경 사항을 설명하는 즉시 사용 가능한 프롬프트가 클립보드에 복사됩니다. Grok Build, GitHub Copilot 또는 Claude Code와 같이 이미 사용 중인 AI 코딩 에이전트에 프롬프트를 붙여넣습니다. 그러면 에이전트가 리포지토리에서 변경 사항을 구현할 수 있습니다. 이는 더 제한된 권장 사항 유형에 대해 자동으로 풀 요청을 여는 [Bits Code][14]와는 다릅니다. 추가 설정이 필요하지 않습니다.
+- **[Bits Chat의 절감 분석][20]**: 필터 바에서 {{< ui >}}Optimize{{< /ui >}}을 클릭하면 Bits Chat이 필터링된 범위에서 비용 절감 기회를 찾습니다. Bits Chat은 각 담당 팀이 조치를 취할 수 있도록 Work Management 작업 항목이나 Notebooks를 생성할 수 있습니다.
 - **원클릭 Workflow Automation 액션**: 제한된 권장 사항 집합에 대해 액션을 사용할 수 있으며, 사용자는 {{< ui >}}Delete EBS Volume{{< /ui >}}를 클릭하는 것과 같은 권장 액션을 Cloud Cost Management 내에서 직접 실행할 수 있습니다.
 - **[비용 최적화 자동화][15]**: 반복 일정에 따라 권장 사항에 지속적으로 조치를 수행하는 자동화를 설정합니다. 자동화는 특정 계정, 리전 및 태그 범위에 적용되며, 사전 액션 스냅샷과 Slack 또는 Microsoft Teams를 통한 선택적 인적 승인 등의 안전 장치를 포함합니다.
-- **[Notifications][16]**: 조치를 취하지 않고 일치하는 권장 사항에 대한 반복적인 Slack 요약을 보내는 Notifications 규칙을 설정합니다.
-- **Datadog Case Management**: 사용자는 권장 사항 사이드 패널로 이동하여 {{< ui >}}Create Case{{< /ui >}}를 클릭함으로써 권장 사항을 관리하고 액션을 수행하기 위한 케이스를 생성할 수 있습니다.
+- **[Notifications][16]**: 조치를 취하지 않고 일치하는 권장 사항에 대한 반복적인 Slack 또는 Microsoft Teams 요약을 보내는 알림 규칙을 설정합니다.
 - **해제**: 권장 사항 사이드 패널에서 {{< ui >}}Dismiss{{< /ui >}}를 사용하여 선택한 기간 동안 권장 사항을 숨기고 사유를 제공할 수 있습니다. 해제된 권장 사항은 {{< ui >}}Dismissed{{< /ui >}} 탭으로 이동합니다.
+
+## 권장 사항을 작업 항목으로 추적 {#track-recommendations-as-work-items}
+
+[Datadog Work Management][21]에서 권장 사항을 추적하여 수정 작업을 할당하고 완료될 때까지 진행 상황을 확인하세요. 각 추적된 권장 사항에는 고유한 작업 항목이 있으며, 완료된 항목은 {{< ui >}}Completed{{< /ui >}} 탭 아래에 실현된 절감액으로 표시됩니다. Jira, Linear 또는 ServiceNow 티켓과 같은 타사 티켓을 작업 항목에 추가할 수도 있습니다. 팀은 이미 사용 중인 도구에서 작업할 수 있습니다. 지원되는 도구와 설정은 Work Management Notifications and Integrations 페이지의 [타사 티켓][24] 섹션을 참조하세요.
+
+권장 사항의 상태는 항상 작업 항목의 상태와 일치합니다. 권장 사항의 상태를 변경하거나 권장 사항을 무시하면 Datadog이 작업 항목을 업데이트하며, 그 반대의 경우도 마찬가지입니다.
+
+작업 항목의 타사 티켓이 상태에 대해 [양방향 동기화][24]가 활성화된 통합 템플릿을 사용하는 경우, 해당 도구의 변경 사항도 권장 사항의 작업 항목 및 상태를 업데이트합니다.
+
+### 단일 권장 사항 추적 {#track-a-single-recommendation}
+
+1. 권장 사항을 클릭하여 측면 패널을 엽니다.
+1. 권장 사항에 티켓이 없는 경우 {{< ui >}}Add Jira Issue{{< /ui >}} (Jira 통합이 설정된 경우 사용 가능) 또는 {{< ui >}}Create Work Item{{< /ui >}}을 {{< ui >}}Next Steps{{< /ui >}} 섹션에서 클릭합니다. 다른 티켓팅 도구의 경우, 해당 버튼 옆의 화살표를 클릭하고 {{< ui >}}Add Linear Issue{{< /ui >}}와 같은 옵션을 선택합니다.
+1. 양식에서 {{< ui >}}Create New{{< /ui >}} 탭을 사용하여 작업 항목 또는 티켓을 생성합니다. 타사 티켓의 경우, 대신 {{< ui >}}Add to Existing{{< /ui >}} 탭에서 기존 티켓을 연결할 수 있습니다.
+
+권장 사항에 티켓이 있으면 {{< ui >}}Next Steps{{< /ui >}} 섹션의 버튼에 `Work Item: <KEY>` 또는 Jira 이슈 키와 같이 해당 티켓이 표시됩니다. 버튼을 클릭하여 티켓을 엽니다. 권장 사항의 모든 티켓을 보려면 버튼 옆의 화살표를 클릭합니다. 메뉴에는 권장 사항의 티켓이 나열되며, 그 뒤에 아직 티켓이 없는 각 도구에 티켓을 추가하는 옵션이 표시됩니다.
+
+이 메뉴에서 Jira 또는 Linear 이슈의 연결을 해제할 수 있습니다. ServiceNow의 경우:
+
+- ServiceNow 티켓은 연결을 해제할 수 없습니다.
+- 기존 Incidents만 연결할 수 있습니다.
+- 새 ServiceNow 티켓은 Incidents이며, Work Management 프로젝트가 작업 항목을 Security Incident Response로 보내는 경우에는 Security Incidents입니다.
+
+### 권장 사항을 대량으로 추적 {#track-recommendations-in-bulk}
+
+1. 표에서 추적할 권장 사항을 선택합니다.
+1. 표 위의 툴바에서 {{< ui >}}Create Work Item{{< /ui >}} 또는 {{< ui >}}Add Jira Issue{{< /ui >}}과 같은 티켓팅 도구 옵션을 클릭합니다.
+1. 양식에서 작업 항목에 대한 Work Management {{< ui >}}Project{{< /ui >}}를 선택합니다. 타사 티켓의 경우 {{< ui >}}Create New{{< /ui >}} 탭에서 티켓을 생성하거나 {{< ui >}}Add to Existing{{< /ui >}} 탭에서 기존 티켓을 연결합니다.
+
+Datadog은 선택한 권장 사항을 그룹화하는 상위 작업 항목을 생성하며, 각 권장 사항마다 하나의 하위 작업 항목이 생성됩니다. Datadog은 타사 티켓을 상위 작업 항목에만 첨부합니다. 권장 사항에 이미 작업 항목이 있는 경우, Datadog은 해당 작업 항목을 새 상위 항목 아래로 이동하고 선택한 프로젝트로 옮깁니다.
+
+**참고**: 상위 작업 항목을 완료해도 하위 작업 항목이 자동으로 완료되지는 않습니다.
+
+### 연결된 티켓 보기 {#view-linked-tickets}
+
+- **{{< ui >}}Link{{< /ui >}} 열**: 표의 {{< ui >}}Link{{< /ui >}} 열에는 각 권장 사항 및 해당 상위 작업 항목에 연결된 타사 티켓이 표시됩니다. 각 도구는 Jira 로고와 같이 해당 로고로 표시됩니다. 권장 사항에 동일한 도구의 티켓이 여러 개 있는 경우 해당 도구의 로고를 클릭하여 목록을 확인합니다.
+- **측면 패널**: {{< ui >}}Next Steps{{< /ui >}} 섹션의 버튼 옆에 있는 메뉴에는 권장 사항 자체의 티켓이 나열되며, 그 다음에는 `Parent: <KEY>`로 레이블이 지정된 상위 항목의 티켓이 나열됩니다.
+
+연결된 티켓별로 권장 사항을 필터링하려면 {{< ui >}}+ Filter{{< /ui >}}을 클릭하고 `work item`, `jira`, `linear` 또는 `servicenow`를 검색하여 사용 가능한 필터를 확인합니다.
 
 ## 권장 사항 및 리소스 설명 {#recommendation-and-resource-descriptions}
 
@@ -920,3 +1224,6 @@ Cloud Cost 권장 사항을 받기 위해 필요한 요구 사항은 다음과 �
 [17]: /ko/mcp_server/tools/#cost_recommendations
 [18]: /ko/cloud_cost_management/setup/saas_costs/?tab=openai#configure-your-saas-accounts
 [19]: /ko/cloud_cost_management/setup/saas_costs/?tab=anthropic#configure-your-saas-accounts
+[20]: /ko/cloud_cost_management/cloud_cost_skill/#savings-analysis
+[21]: /ko/incident_response/work_management/
+[24]: /ko/incident_response/work_management/notifications_integrations/#third-party-tickets

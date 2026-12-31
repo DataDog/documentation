@@ -2,13 +2,13 @@
 description: 브라우저 애플리케이션에서 수집된 WASM 스택 트레이스를 읽을 수 있도록 WebAssembly 디버그 심볼을 업로드하세요.
 further_reading:
 - link: /error_tracking/frontend/browser
-  tag: 문서
+  tag: 설명서
   text: 브라우저 Error Tracking 설정
 - link: /real_user_monitoring/guide/upload-javascript-source-maps
-  tag: 문서
+  tag: 설명서
   text: JavaScript 소스 맵 업로드
 - link: /real_user_monitoring/guide/debug-symbols
-  tag: 문서
+  tag: 설명서
   text: RUM 디버그 심볼로 난독화된 스택 트레이스 조사
 - link: https://github.com/DataDog/datadog-ci/tree/master/packages/base/src/commands/wasm-symbols
   tag: 소스 코드
@@ -92,6 +92,6 @@ Datadog은 모듈 URL 메타데이터를 사용하여 각 WASM 스택 프레임�
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /ko/real_user_monitoring/guide/upload-javascript-source-maps/
-[2]: /ko/real_user_monitoring/application_monitoring/browser/collecting_browser_errors/#configure-webassembly-error-tracking
+[2]: /ko/real_user_monitoring/setup/enable_rum/track_errors/?platform=browser#configure-webassembly-error-tracking
 [3]: /ko/logs/log_collection/javascript/#webassembly-errors
 [4]: https://app.datadoghq.com/source-code/setup/rum

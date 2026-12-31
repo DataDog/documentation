@@ -4,33 +4,33 @@ aliases:
 further_reading:
 - link: /opentelemetry/
   tag: ドキュメント
-  text: Datadog の OpenTelemetry サポート
-title: OpenTelemetry セマンティック規約をホスト名にマッピングする
+  text: Datadog における OpenTelemetry のサポート
+title: OpenTelemetry のセマンティック規則からホスト名へのマッピング
 ---
 ## 概要 {#overview}
 
-OpenTelemetry は、ホスト名に関連するリソース属性について特定のセマンティック規約を定義しています。任意のシグナルタイプの OpenTelemetry Protocol (OTLP) ペイロードに既知のホスト名リソース属性が含まれている場合、Datadog はこれらの規則に従い、その値をホスト名として使用しようとします。デフォルトのホスト名解決アルゴリズムは、他の Datadog 製品との互換性を考慮して構築されていますが、必要に応じてオーバーライドできます。
+OpenTelemetry は、ホスト名に関連するリソース属性について、特定のセマンティック規則を定義しています。任意のシグナルタイプの OpenTelemetry Protocol (OTLP) ペイロードに既知のホスト名リソース属性が含まれている場合、Datadog はこれらの規則に従い、その値をホスト名として使用しようとします。デフォルトのホスト名解決アルゴリズムは、他の Datadog 製品との互換性を考慮して構築されていますが、必要に応じてオーバーライドできます。
 
-このアルゴリズムは、Datadog OTLP インテーク、[Datadog Exporter][3]、[Datadog Agent の OTLP インジェストパイプライン][2]、および [DDOT Collector][5] で使用されます。Collector を実行すると、[リソース検出プロセッサー][1]がアルゴリズムに必要なリソース属性を追加します。パスごとのガイダンスについては、[ホスト名とタグ付け][4]を参照してください。
+このアルゴリズムは、Datadog OTLP インテーク、[Datadog Exporter][3]、[Datadog Agent の OTLP インジェストパイプライン][2]、および [Agent の Collector][5] で使用されます。Collector を実行すると、[リソース検出プロセッサ][1] がアルゴリズムに必要なリソース属性を追加します。パスごとのガイダンスについては、[Hostname and Tagging][4] を参照します。
 
-## ホスト名を決定するために使用される規約 {#conventions-used-to-determine-the-hostname}
+## ホスト名を決定するために使用される規則 {#conventions-used-to-determine-the-hostname}
 
-規約はリソース属性内で以下の順序でチェックされ、最初の有効なホスト名が使用されます。有効な規約が存在しない場合は、フォールバックホスト名ロジックが使用されます。このフォールバックロジックは製品によって異なります。
+規則はリソース属性内で以下の順序でチェックされ、最初に有効なホスト名が使用されます。有効な規則が存在しない場合は、フォールバックホスト名ロジックが使用されます。このフォールバックロジックは製品によって異なります。
 
-1. Datadog 固有の規約をチェックします。`host` および `datadog.host.name`。
-1. AWS、Azure、GCP のクラウドプロバイダー固有の規約をチェックします。
-1. Kubernetes 固有の規約をチェックします。
-1. 特定の規約が見つからない場合は、`host.id` および `host.name` にフォールバックします。
+1. Datadog 固有の規則を確認します: `host` および `datadog.host.name`。
+1. AWS、Azure、GCP のクラウドプロバイダー固有の規則を確認します。
+1. Kubernetes 固有の規則を確認します。
+1. 特定の規則が見つからない場合は、`host.id` および `host.name` にフォールバックします。
 
-以下のセクションでは、各規約セットについて詳しく説明します。
+以下のセクションでは、各規則セットについて詳しく説明します。
 
-### 一般的なホスト名のセマンティック規約 {#general-hostname-semantic-conventions}
+### 一般的なホスト名のセマンティック規則 {#general-hostname-semantic-conventions}
 
-`host` および `datadog.host.name` の規約は、Datadog 固有の規約です。これらは最初に考慮され、通常の OpenTelemetry セマンティック規約を使用して検出されたホスト名を上書きするために使用できます。`host` を最初にチェックした後、`host` が設定されていない場合は `datadog.host.name` がチェックされます。
+`host` および `datadog.host.name` の規則は、Datadog 固有の規則です。これらは最初に考慮され、通常の OpenTelemetry セマンティック規則を使用して検出されたホスト名を上書きするために使用できます。まず `host` を確認し、`host` が設定されていない場合は `datadog.host.name` を確認します。
 
-ネームスペースが指定されており、他のベンダー固有の動作と競合する可能性が低いため、`datadog.host.name` 規約を使用することをお勧めします。
+`datadog.host.name` 規則は名前空間が指定されており、他のベンダー固有の動作と競合しにくいため、優先して使用します。
 
-OpenTelemetry Collector を使用する場合、`transform` プロセッサーを使用してパイプラインで `datadog.host.name` 規約を設定できます。たとえば、特定のパイプライン上のすべてのメトリクス、トレース、ログでホスト名を `my-custom-hostname` として設定するには、次の構成を使用します。
+OpenTelemetry Collector を使用する場合、`transform` プロセッサを使用して、パイプラインに `datadog.host.name` 規則を設定できます。例えば、特定のパイプライン上のすべてのメトリクス、トレース、ログでホスト名を `my-custom-hostname` に設定するには、以下の設定を使用します: 
 
 ```yaml
 transform:
@@ -42,55 +42,55 @@ transform:
   log_statements:   *statements # Use the same statements as in metrics
 ```
 
-パイプラインに `transform` プロセッサーを追加することを忘れないでください。
+パイプラインに `transform` プロセッサも追加します。
 
-バックエンドプロセスがホスト名を重複排除する方法により、ホストのエイリアスが時折表示されることがあります。これが問題を引き起こす場合は、サポートにお問い合わせください。
+バックエンドでのホスト名の重複排除処理により、ホストのエイリアスが時折表示されることがあります。これが問題を引き起こす場合は、サポートにお問い合わせください。
 
-### クラウドプロバイダー固有の規約 {#cloud-provider-specific-conventions}
+### クラウドプロバイダー固有の規則{#cloud-provider-specific-conventions}
 
-`cloud.provider` リソース属性は、クラウドプロバイダーを特定するために使用されます。その他のリソース属性は、各プラットフォームのホスト名を特定するために使用されます。`cloud.provider` または想定されるリソース属性のいずれかが欠落している場合は、次の規約セットがチェックされます。
+`cloud.provider`リソース属性は、クラウドプロバイダーを特定するために使用されます。各プラットフォームのホスト名を特定するために、追加のリソース属性が使用されます。`cloud.provider` または必要なリソース属性のいずれかが欠けている場合は、次の規則セットが確認されます。
 
-#### Amazon Web Services {#amazon-web-services}
+#### Amazon Web Services{#amazon-web-services}
 
-`cloud.provider` の値が `aws` である場合、次の規約がチェックされます。
+`cloud.provider` の値が `aws` である場合、以下の規則が確認されます: 
 
-1. ペイロードが ECS Fargate タスクによるものかどうかを判断するために `aws.ecs.launchtype` をチェックします。そうである場合は、`aws.ecs.task.arn` をタグ名 `task_arn` の識別子として使用します。
-1. そうでない場合は、`host.id` をホスト名として使用します。これは EC2 インスタンス ID と一致します。
+1. `aws.ecs.launchtype` を確認し、ペイロードが ECS Fargate タスクからのものかどうかを判断します。その場合、`task_arn` をタグ名、`aws.ecs.task.arn` を識別子として使用します。
+1. それ以外の場合は、`host.id` をホスト名として使用します。これは EC2 インスタンス ID と一致します。
 
 #### Google Cloud {#google-cloud}
 
-`cloud.provider` の値が `gcp` である場合、次の規約がチェックされます。
+`cloud.provider` の値が `gcp` である場合、以下の規則が確認されます: 
 
-1. `host.name` と `cloud.account.id` の両方が利用可能で想定されている形式であることをチェックし、`host.name` からプレフィックスを削除し、両方をホスト名にマージします。
+1. `host.name` と `cloud.account.id` の両方が利用可能で、想定される形式であることを確認し、`host.name` からプレフィックスを削除して、両方を組み合わせてホスト名にします。
 
 #### Azure {#azure}
 
-`cloud.provider` の値が `azure` である場合、次の規約がチェックされます。
+`cloud.provider` の値が `azure` である場合、以下の規則が確認されます: 
 
-1. `host.id` が利用可能で想定されている形式である場合は、ホスト名として使用します。
-1. そうでない場合は、`host.name` にフォールバックします。
+1. `host.id` が利用可能で、想定される形式である場合は、それをホスト名として使用します。
+1. それ以外の場合は、`host.name` にフォールバックします。
 
-### Kubernetes 固有の規約 {#kubernetes-specific-conventions}
+### Kubernetes 固有の規則{#kubernetes-specific-conventions}
 
 `k8s.node.name` とクラスター名が利用可能な場合、ホスト名は `<node name>-<cluster name>` に設定されます。`k8s.node.name` のみが利用可能な場合、ホスト名はノード名に設定されます。
 
-クラスター名を取得するため、次の規約がチェックされます。
+クラスター名を取得するために、以下の規則が確認されます。
 
-1. `k8s.cluster.name` をチェックし、存在する場合はそれを使用します。
+1. `k8s.cluster.name` を確認し、存在する場合はそれを使用します。
 2. `cloud.provider` が `azure` に設定されている場合、`azure.resourcegroup.name` からクラスター名を抽出します。
 3. `cloud.provider` が `aws` に設定されている場合、`ec2.tag.kubernetes.io/cluster/` で始まる最初のリソース属性からクラスター名を抽出します。
 
 ### `host.id`および `host.name` {#hostid-and-hostname}
 
-上記の規約がいずれも存在しない場合は、`host.id` および `host.name` リソース属性がそのまま使用されてホスト名が決定されます。`host.id` を最初にチェックした後、`host.id` が設定されていない場合は `host.name` がチェックされます。
+上記の規則がいずれも存在しない場合、`host.id` および `host.name` リソース属性がそのまま使用され、ホスト名が決定されます。まず `host.id` が確認され、`host.id` が設定されていない場合は `host.name` が確認されます。
 
-**注:** OpenTelemetry 仕様では、`host.id` および `host.name` に、特定の環境で他の Datadog 製品が使用するものと一致しない可能性のある値を設定できます。複数の Datadog 製品を使用して同じホストを監視している場合は、一貫性を確保するために `datadog.host.name` を使用してホスト名をオーバーライドする必要がある場合があります。
+**注:**OpenTelemetry 仕様では、`host.id` および `host.name` に、特定の環境で他の Datadog 製品が使用するものと一致しない値が含まれる可能性があります。複数の Datadog 製品を使用して同じホストを監視する場合、整合性を確保するために `datadog.host.name` を使用してホスト名を上書きする必要がある場合があります。
 
-## インフラ属性プロセッサー {#infra-attributes-processor}
+## インフラストラクチャ属性プロセッサ{#infra-attributes-processor}
 
-[インフラ属性プロセッサー][6]は、ラベルやアノテーションに基づいて Kubernetes タグの抽出を自動化し、これらのタグをトレース、メトリクス、ログのリソース属性として割り当てます。インフラ属性プロセッサーが正しい属性とホスト名を抽出するには、以下の[属性][7] (`container.id` など) が設定されている必要があります。
+[インフラストラクチャ属性プロセッサ][6] は、ラベルやアノテーションに基づいて Kubernetes タグの抽出を自動化し、これらのタグをトレース、メトリクス、ログのリソース属性として割り当てます。インフラストラクチャ属性プロセッサでは、正しい属性とホスト名を抽出するために、以下の [属性][7] (`container.id` など) を設定する必要があります。
 
-インフラ属性プロセッサーは、属性から抽出されたホスト名を Agent ホスト名でオーバーライドするように構成することもできます。
+インフラストラクチャ属性プロセッサは、属性から抽出されたホスト名を Agent のホスト名で上書きするように構成することもできます。
 
 ```
 processors:
@@ -98,37 +98,37 @@ processors:
    allow_hostname_override: true
 ```
 
-**注**: この設定は DDOT Collector でのみ利用可能です。
+**注**: この設定は、Agent の Collector でのみ利用可能です。
 
-## フォールバックホスト名のロジック {#fallback-hostname-logic}
+## フォールバックホスト名のロジック{#fallback-hostname-logic}
 
-リソース属性に有効なホスト名が見つからない場合、動作は取り込みパスによって異なります。
+リソース属性に有効なホスト名が見つからない場合、動作はインジェストパスによって異なります。
 
 {{< tabs >}}
 {{% tab "Datadog Exporter" %}}
 
-フォールバックホスト名のロジックが使用されます。このロジックは、以下のソースをチェックすることで、 
-Datadog Exporter が実行されているマシンのホスト名を生成します。これは、Datadog の他の製品と互換性があります。
+フォールバックホスト名のロジックが使用されます。このロジックは、Datadog Exporter が実行されているマシンについて、 
+以下のソースを確認することで、他の Datadog 製品と互換性のあるホスト名を生成します。
 
-1. Datadog Exporter の構成にある `hostname` フィールド。
-1. クラウドプロバイダー API。
+1. Datadog Exporter 設定の `hostname` フィールド。
+1. クラウドプロバイダーの API。
 1. Kubernetes のホスト名。
 1. 完全修飾ドメイン名。
 1. オペレーティングシステムのホスト名。
 
-これは、[ゲートウェイデプロイメント][1]において不正確なホスト名につながる可能性があります。これを回避するには、パイプラインで `resource detection` プロセッサーを使用して、正確なホスト名解決を確実に行ってください。
+これにより、[ゲートウェイデプロイ環境][1]で不正確なホスト名が生成される可能性があります。これを回避するには、パイプラインで `resource detection` プロセッサを使用し、ホスト名を正確に解決します。
 
 [1]: https://opentelemetry.io/docs/collector/deployment/gateway/
 {{% /tab %}}
 {{% tab "Datadog Agent の OTLP インジェストパイプライン" %}}
 
-Datadog Agent のホスト名が使用されます。詳細については、[Datadog が Agent ホスト名を決定する方法][1]を参照してください。
+Datadog Agent のホスト名が使用されます。詳細については、[Datadog はどのように Agent のホスト名を決定しますか?][1] を参照します。
 
 [1]: /ja/agent/faq/how-datadog-agent-determines-the-hostname/
 {{% /tab %}}
 {{< /tabs >}}
 
-## 無効なホスト名 {#invalid-hostnames}
+## 無効なホスト名{#invalid-hostnames}
 
 以下のホスト名は無効とみなされ、破棄されます。
 - `0.0.0.0`
@@ -138,7 +138,7 @@ Datadog Agent のホスト名が使用されます。詳細については、[Da
 - `localhost6.localdomain6`
 - `ip6-localhost`
 
-## 参考資料 {#further-reading}
+## 関連資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

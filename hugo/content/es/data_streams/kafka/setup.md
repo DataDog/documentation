@@ -1,15 +1,22 @@
 ---
-description: Configure la consola de Kafka, incluidos los requisitos previos, la configuración
-  del Agent y los pasos adicionales necesarios para inspeccionar los mensajes de Kafka.
-title: Configuración de la consola de Kafka
+aliases:
+- /es/data_streams/kafka/data_collection
+description: Configure Kafka Console, incluyendo los requisitos previos, la configuración
+  del Agent y los pasos adicionales necesarios para leer mensajes, crear temas y eliminar
+  temas.
+further_reading:
+- link: https://www.datadoghq.com/blog/kafka-console/
+  tag: Blog
+  text: Solucione problemas de Kafka en cada capa de su stack con la Consola de Kafka.
+title: Configuración de Kafka Console
 ---
-Esta página cubre los requisitos previos y los pasos de configuración para la consola de Kafka.
+Esta página cubre los requisitos previos y los pasos de configuración para Kafka Console.
 
 ## Requisitos previos {#prerequisites}
 
-### Versión del Datadog Agent {#datadog-agent-version}
+### Datadog Agent versión {#datadog-agent-version}
 
-Se requiere la versión 7.78 o posterior del Datadog Agent.
+Se requiere Datadog Agent versión 7.78 o superior.
 
 ### Permisos de ACL {#acl-permissions}
 
@@ -25,58 +32,72 @@ Si su clúster de Kafka utiliza ACL, el usuario del Datadog Agent requiere los s
 
 ## Configuración {#setup}
 
-Vaya a la [página de configuración de la consola de Kafka][1] y haga clic en {{< ui >}}Get Started{{< / ui >}}. Luego elija su entorno y siga las instrucciones. Para solicitar asistencia, elija {{< ui >}}Request a pairing session{{< /ui >}}.
+Habilite Kafka Console configurando `enable_cluster_monitoring: true` en la integración [Kafka Consumer][12].
 
-{{< img src="data_streams/kafka_setup-2.png" alt="El cuadro de diálogo de configuración de la consola de Kafka que muestra la selección del entorno, el protocolo de seguridad, las opciones del registro de esquemas y las instrucciones de configuración de Kubernetes" >}}
+Para obtener orientación adicional específica del entorno sobre la configuración de la integración, vaya a la [página de configuración de Kafka Console][1] y haga clic en {{< ui >}}Get Started{{< / ui >}}. Luego elija su entorno y siga las instrucciones.
 
-La página de configuración proporciona instrucciones de configuración específicas para el entorno. Puede copiar las instrucciones directamente a un agente de IA con {{< ui >}}Copy for AI{{< /ui >}}.
+{{< img src="data_streams/kafka_setup-2.png" alt="El cuadro de diálogo de configuración de Kafka Console que muestra la selección del entorno, el protocolo de seguridad, las opciones de registro de esquemas y las instrucciones de configuración de Kubernetes" >}}
 
-## Habilitar inspección de mensajes {#enable-message-inspection}
+Puede copiar las instrucciones de configuración directamente a un agente de IA con {{< ui >}}Copy for AI{{< /ui >}}.
 
-Esta sección se aplica solo si desea visualizar las cargas útiles de los mensajes de Kafka en la sección {{< ui >}}Messages{{< /ui >}}. Omítela si no planea utilizar la inspección de mensajes.
+## Habilitar acciones de Kafka {#enable-kafka-actions}
 
-### Permiso de ACL adicional {#additional-acl-permission}
+Las acciones de Kafka le permiten leer mensajes, crear temas y eliminar temas desde Kafka Console. Esta sección se aplica solo si desea utilizar estas acciones. Omítala si solo necesita monitoreo.
 
-Además de los permisos de ACL enumerados en [Requisitos previos](#acl-permissions), el usuario del Datadog Agent requiere el permiso `READ` para los temas:
+### Configuración remota {#remote-configuration}
 
-| Nombre del recurso | Tipo de recurso | Operación |
-|---------------|---------------|-----------|
-| `*`           | `TOPIC`       | `Read`    |
+[La configuración remota][3] debe estar habilitada en tres niveles:
 
-El nombre de recurso `*` otorga acceso `Read` a todos los temas. Para restringir el Agent a temas específicos, reemplace `*` por esos nombres de tema.
+1. A nivel de [organización][5].
+2. A nivel de [Agent][10].
+3. A nivel de [clave de API][11].
 
-### Remote Configuration {#remote-configuration}
+### Permisos de ACL adicionales {#additional-acl-permissions}
 
-[Remote configuration][3] debe estar habilitada en tres niveles:
+El Datadog Agent ejecuta cada acción en su clúster de Kafka. Además de los permisos de ACL enumerados en [Requisitos previos](#acl-permissions), otorgue al usuario del Agent las ACL para cada acción que planee utilizar:
 
-1. En el [nivel de organización][5].
-2. En el [nivel de Agent][10].
-3. En el [nivel de clave de API][11].
+| Acción         | Nombre del recurso | Tipo de recurso | Operación |
+|----------------|---------------|---------------|-----------|
+| Leer mensajes  | `*`           | `TOPIC`       | `Read`    |
+| Crear un tema | `*`           | `TOPIC`       | `Create`  |
+| Eliminar un tema | `*`           | `TOPIC`       | `Delete`  |
 
-### Permiso de usuario {#user-permission}
+El nombre del recurso `*` aplica la operación a todos los temas. Para restringir una acción a temas específicos, reemplace `*` por los nombres de esos temas.
 
-Para visualizar mensajes de Kafka, un usuario debe tener el permiso `Data Streams Monitoring Capture Messages`.
+### Permisos de usuario {#user-permissions}
 
-Puede verificar sus permisos actuales en su [{{< ui >}}Profile{{< /ui >}} página][7]. Para habilitar permisos, edite un rol existente o cree un rol en la [{{< ui >}}Roles{{< /ui >}} página][8]. Si no tiene permiso para modificar roles, comuníquese con el administrador de su organización.
+Cada acción requiere un permiso de usuario:
 
-{{% collapse-content title="Cree un rol y asígnelo a los usuarios." level="h4" expanded=false %}}
+| Acción         | Permiso                                   |
+|----------------|----------------------------------------------|
+| Leer mensajes  | `Data Streams Monitoring Capture Messages`   |
+| Crear un tema | `Data Streams Monitoring Kafka Create Topic` |
+| Eliminar un tema | `Data Streams Monitoring Kafka Delete Topic` |
+
+Datadog registra cada acción de Kafka en [Audit Trail][13], en la categoría Data Streams Monitoring. Cada entrada incluye el usuario, el tema y el clúster.
+
+<div class="alert alert-warning">Al eliminar un tema, se eliminan de forma permanente el tema y todos sus mensajes. Otorgue el <code>Data Streams Monitoring Kafka Delete Topic</code> permiso solo a los usuarios que administran sus temas de Kafka.</div>
+
+Puede verificar sus permisos actuales en su [página {{< ui >}}Profile{{< /ui >}}][7]. Para habilitar permisos, edite un rol existente o cree uno en la [página {{< ui >}}Roles{{< /ui >}}][8]. Si no tiene permiso para modificar roles, comuníquese con el administrador de su organización.
+
+{{% collapse-content title="Cree un rol y asígnelo a los usuarios" level="h4" expanded=false %}}
 
 #### 1. Cree un rol {#1-create-a-role}
 
-1. Vaya a la [{{< ui >}}Roles{{< /ui >}} página][8] en Datadog.
-2. Haga clic en {{< ui >}}+ New Role{{< /ui >}} en la esquina superior derecha.
+1. Vaya a la [página {{< ui >}}Roles{{< /ui >}}][8] en Datadog.
+2. Haga clic en {{< ui >}}\+ New Role{{< /ui >}} en la esquina superior derecha.
    <div class="alert alert-info">
    Si ve "Read Only" en lugar del botón "+ New Role", no tiene permiso para crear roles. Comuníquese con su administrador de Datadog para obtener ayuda.
    </div>
-3. Ingrese un nombre descriptivo para su rol (por ejemplo, "Data Streams Messages Access").
-4. En el campo {{< ui >}}Search Permissions{{< /ui >}}, escriba `Data Streams Monitoring Capture Messages`.
-5. Seleccione el permiso de los resultados de búsqueda para habilitarlo para este rol.
+3. Ingrese un nombre descriptivo para su rol (por ejemplo, "Kafka Actions Access").
+4. En el campo {{< ui >}}Search Permissions{{< /ui >}}, ingrese el nombre de un permiso de la tabla [Permisos de usuario](#user-permissions) (por ejemplo, `Data Streams Monitoring Capture Messages`).
+5. Seleccione el permiso de los resultados de búsqueda para habilitarlo para este rol. Repita el proceso para cada permiso que desee otorgar al rol.
 6. Haga clic en {{< ui >}}Save{{< /ui >}}.
-7. Confirme que su rol se creó correctamente buscándolo en la lista.
+7. Confirme que su rol se creó correctamente buscándolo en la lista de roles.
 
 #### 2. Asigne el rol a los usuarios {#2-assign-the-role-to-users}
 
-1. Vaya a la [{{< ui >}}Users{{< /ui >}} página][9] en Datadog.
+1. Vaya a la [página {{< ui >}}Users{{< /ui >}}][9] en Datadog.
 2. Busque y haga clic en el usuario al que desea asignar el rol.
 3. En el panel de detalles del usuario, haga clic en {{< ui >}}Edit{{< /ui >}} junto a su nombre.
    <div class="alert alert-info">
@@ -89,6 +110,10 @@ Puede verificar sus permisos actuales en su [{{< ui >}}Profile{{< /ui >}} págin
 
 {{% /collapse-content %}}
 
+## Lecturas adicionales {#further-reading}
+
+{{< partial name="whats-next/whats-next.html" >}}
+
 [1]: https://app.datadoghq.com/data-streams/kafka/setup
 [3]: /es/remote_configuration/
 [5]: https://app.datadoghq.com/organization-settings/remote-config
@@ -97,3 +122,5 @@ Puede verificar sus permisos actuales en su [{{< ui >}}Profile{{< /ui >}} págin
 [9]: https://app.datadoghq.com/organization-settings/users
 [10]: /es/remote_configuration/#enable-remote-configuration
 [11]: /es/account_management/api-app-keys/
+[12]: /es/integrations/kafka-consumer/?tab=containerized
+[13]: /es/account_management/audit_trail/

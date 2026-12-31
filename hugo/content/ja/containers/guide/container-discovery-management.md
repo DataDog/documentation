@@ -267,6 +267,7 @@ Helm を使用していない環境では、起動時に以下の環境変数を
 | `container.pod.name`        | コンテナを実行している Pod の名前。                             |
 | `container.pod.namespace`   | Pod の Kubernetes ネームスペース。                                   |
 | `container.pod.annotations` | Pod に適用されるアノテーション (キーバリューマップ)。                    |
+| `container.pod.labels`      | Pod に適用されるラベル (キーと値のマップ)。**Agent v7.85+** が必要です。|
 
 ### コンフィギュレーション構造 {#configuration-structure}
 
@@ -278,7 +279,7 @@ Helm を使用していない環境では、起動時に以下の環境変数を
 コンフィギュレーションに構造的エラーや CEL 構文の問題が含まれている場合、Agent はエラーで終了し、請求に影響を与える可能性のある意図しないテレメトリの収集を防ぎます。
 </div>
 
-以下の例では、名前に `nginx` を含み、`staging` ネームスペースで実行されているコンテナのメトリクスとログは除外されます。さらに、`redis` イメージを実行しているコンテナ、またはアノテーション `low_priority: "true"` を持つ Pod 内のコンテナのログは除外されます。[エージェントのコンフィギュレーションファイル][4]は、この例のように直接更新できます。
+以下の例では、名前に `nginx` を含み、`staging` ネームスペースで実行されているコンテナのメトリクスとログは除外されます。さらに、`redis` イメージを実行しているコンテナ、またはアノテーション `low_priority: "true"` を持つ Pod 内のコンテナのログは除外されます。[Agent のコンフィギュレーションファイル][4]は、この例のように直接更新できます。
 
 ```yaml
 # datadog.yaml
@@ -430,6 +431,12 @@ Error: CEL compilation failed
 container.pod.annotations["monitoring"] == "false"
 ```
 
+特定の Pod ラベルを持つコンテナを除外するには:
+
+```yaml
+container.pod.labels["app"] == "redis"
+```
+
 部分文字列 `-dev` を持たないネームスペース内のコンテナを除外するには
 
 ```yaml
@@ -565,7 +572,7 @@ sbom:
 [1]: /ja/security/cloud_security_management/vulnerabilities
 {{% /tab %}}
 {{% tab "コンテナ化された Agent" %}}
-Helm や設定ファイルを使用していない環境では、起動時に以下の環境変数を設定するか、Agent コンテナに渡すことができます。
+Helm や構成ファイルを使用していない環境では、起動時に以下の環境変数を構成するか、Agent コンテナに渡すことができます。
 
 | 機能                               | コンテナを含める                              | コンテナを除外する                              |
 |---------------------------------------|------------------------------------------------|------------------------------------------------|
@@ -579,7 +586,7 @@ Helm や設定ファイルを使用していない環境では、起動時に以
 {{% /tab %}}
 {{< /tabs >}}
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

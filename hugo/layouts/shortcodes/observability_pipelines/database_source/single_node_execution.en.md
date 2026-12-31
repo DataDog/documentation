@@ -1,0 +1,2 @@
+- Observability Pipelines Workers are deployed in a share-nothing architecture.
+- Datadog recommends deploying pipelines using the {{ .Get "source" }} source on one Worker node only. Otherwise, you run the risk of pulling duplicate data across multiple Workers.

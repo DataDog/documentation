@@ -43,7 +43,7 @@ The Operator also offers capabilities the Helm chart does not. For example, [Dat
 
 In Datadog Operator v1.29.0 and later, the Operator reaches feature parity with the Helm chart on the major cloud providers, so you do not lose functionality by choosing it. It can also be installed and upgraded through native platform catalogs that the Helm chart is not published in: Red Hat OperatorHub, the [Amazon EKS add-on][12], and [Google Cloud Marketplace][13].
 
-Use the `datadog` Helm chart when the Operator does not fit your environment: on platforms the Operator does not support yet (such as Talos or Flatcar), on GKE on Google Distributed Cloud (GDC), or when you need a Helm feature the Operator does not expose. For the platforms and providers the Operator supports, see the [providers documentation][11].
+Use the `datadog` Helm chart when the Operator does not fit your environment: on platforms the Operator does not support yet (such as Flatcar), on GKE on Google Distributed Cloud (GDC), or when you need a Helm feature the Operator does not expose. For the platforms and providers the Operator supports, see the [providers documentation][11].
 
 Datadog fully supports using a DaemonSet to deploy the Agent, but manual DaemonSet configuration leaves significant room for error and is not recommended.
 
@@ -52,6 +52,34 @@ Datadog fully supports using a DaemonSet to deploy the Agent, but manual DaemonS
 See the [Getting Started with the Datadog Operator][6] guide to learn how to use the Operator to deploy the Datadog Agent.
 
 For all installation and configuration options, see the detailed [installation][7] and [configuration][8] pages in the [`datadog-operator`][1] repo.
+
+## Resource requirements
+
+The Datadog Operator runs as a single-replica controller. Its resource usage does not grow with the number of nodes in your cluster.
+
+The Operator does not enforce a minimum resource requirement. The [`datadog-operator` Helm chart][14] leaves `resources` unset by default so that the Operator can run in environments with limited resources, such as Minikube.
+
+For production clusters, start with the following values in your `datadog-operator` Helm chart `values.yaml` file:
+
+```yaml
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 100m
+    memory: 128Mi
+```
+
+After you deploy the Operator, check its actual usage:
+
+```shell
+kubectl top pod -n <NAMESPACE> -l app.kubernetes.io/name=datadog-operator
+```
+
+Adjust the requests and limits based on observed consumption.
+
+Resource usage can increase when you enable more Operator controllers, such as `datadogMonitor`, `datadogSLO`, `datadogDashboard`, and `datadogGenericResource`, and with the number of custom resources each controller manages.
 
 ## Further Reading
 
@@ -70,3 +98,4 @@ For all installation and configuration options, see the detailed [installation][
 [11]: /containers/datadog_operator/providers
 [12]: https://aws.amazon.com/marketplace/pp/prodview-wedp6r37fkufe
 [13]: https://console.cloud.google.com/marketplace/product/datadog-saas/datadog
+[14]: https://github.com/DataDog/helm-charts/blob/main/charts/datadog-operator/values.yaml

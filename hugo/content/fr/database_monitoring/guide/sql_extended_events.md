@@ -73,8 +73,8 @@ ADD EVENT sqlserver.rpc_completed ( -- capture remote procedure call completions
         sqlserver.request_id
     )
     WHERE (
-        sql_text <> '' AND
-        duration > 1000000 -- in microseconds, limit to queries with duration greater than 1 second
+        duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
+        sql_text <> ''
     )
 ),
 ADD EVENT sqlserver.sql_batch_completed( -- capture batch completions
@@ -88,8 +88,8 @@ ADD EVENT sqlserver.sql_batch_completed( -- capture batch completions
         sqlserver.request_id
     )
     WHERE (
-        sql_text <> '' AND
-        duration > 1000000 -- in microseconds, limit to queries with duration greater than 1 second
+        duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
+        sql_text <> ''
     )
 ),
 ADD EVENT sqlserver.module_end( -- capture stored procedure completions
@@ -104,8 +104,8 @@ ADD EVENT sqlserver.module_end( -- capture stored procedure completions
         sqlserver.request_id
     )
     WHERE (
-        sql_text <> '' AND
-        duration > 1000000 -- in microseconds, limit to queries with duration greater than 1 second
+        duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
+        sql_text <> ''
     )
 )
 ADD TARGET package0.ring_buffer -- do not change, datadog is only configured to read from ring buffer at this time
@@ -226,8 +226,8 @@ ADD EVENT sqlserver.rpc_completed ( -- capture remote procedure call completions
         sqlserver.request_id
     )
     WHERE (
-        sql_text <> '' AND
-        duration > 1000000 -- in microseconds, limit to queries with duration greater than 1 second
+        duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
+        sql_text <> ''
     )
 ),
 ADD EVENT sqlserver.sql_batch_completed( -- capture batch completions
@@ -241,8 +241,8 @@ ADD EVENT sqlserver.sql_batch_completed( -- capture batch completions
         sqlserver.request_id
     )
     WHERE (
-        sql_text <> '' AND
-        duration > 1000000 -- in microseconds, limit to queries with duration greater than 1 second
+        duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
+        sql_text <> ''
     )
 ),
 ADD EVENT sqlserver.module_end( -- capture stored procedure completions
@@ -257,8 +257,8 @@ ADD EVENT sqlserver.module_end( -- capture stored procedure completions
         sqlserver.request_id
     )
     WHERE (
-        sql_text <> '' AND
-        duration > 1000000 -- in microseconds, limit to queries with duration greater than 1 second
+        duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
+        sql_text <> ''
     )
 )
 ADD TARGET package0.ring_buffer -- do not change, datadog is only configured to read from ring buffer at this time
@@ -373,12 +373,12 @@ Le seuil de durée de requête par défaut est de `duration > 1000000` (1 second
 
 ### Filtrage d'événements {#event-filtering}
 
-Pour réduire le volume d'événements, vous pouvez ajouter des filtres à la clause `WHERE`. Exemple :
+Pour réduire le volume d'événements, vous pouvez ajouter des filtres à la clause `WHERE`. Par exemple :
 
   ```sql
   WHERE (
-      sql_text <> '' AND
       duration > 1000000 AND
+      sql_text <> '' AND
       -- Add custom filters here
       database_name = 'YourImportantDB' AND -- Only track specific databases
       username <> 'datadog' -- Exclude Datadog Agent queries or specific users

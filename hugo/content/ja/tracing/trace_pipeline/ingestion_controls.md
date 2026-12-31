@@ -117,6 +117,7 @@ Traffic Breakdown 列は、サービスから開始されるすべてのトレ�
 {{< img src="/tracing/trace_indexing_and_ingestion/resource_sampling_rates.png" alt="リソース別のサンプリングレートテーブル" style="width:100%;">}}
 
 - `Ingested bytes` 列は、サービスとリソースのスパンから取り込まれたバイト数を示し、`Downstream bytes` 列は、そのサービスとリソースから開始されるサンプリングの決定が行われたスパンから取り込まれたバイト数を示し、コールチェーン内の下流サービスからのバイトも含まれます。
+- `Ingested traces` 列は、service と resource を起点とする trace の数をカウントします。内部メソッドなど、子 span にのみ現れる resource では、取り込まれた trace の数が `0` と表示されます。それらの span のバイト数は、引き続き `Ingested bytes` 列に表示されます。
 - `Configuration` 列は、リソースのサンプリングレートがどこから適用されているかを示します。
   - `Automatic` [デフォルトのヘッドベースサンプリングメカニズム][4]が Agent から適用される場合。
   - `Local Configured` SDK 内で[サンプリングルール][8]がローカルに設定されている場合。

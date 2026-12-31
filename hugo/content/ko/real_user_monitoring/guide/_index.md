@@ -25,8 +25,8 @@ title: Real User Monitoring 및 Session Replay 가이드
 {{< /whatsnext >}}
 
 {{< whatsnext desc="운영 모니터링:" >}}
-    {{< nextlink href="real_user_monitoring/guide/best-practices-for-operations-setup" >}}RUM 작업 설정 모범 사례{{< /nextlink >}}
-    {{< nextlink href="real_user_monitoring/guide/best-practices-for-creating-slos-on-operations" >}}RUM 운영을 위한 SLO 생성 모범 사례{{< /nextlink >}}
+    {{< nextlink href="real_user_monitoring/guide/best-practices-for-operations-setup" >}}Critical Operations 설정 모범 사례{{< /nextlink >}}
+    {{< nextlink href="real_user_monitoring/guide/best-practices-for-creating-slos-on-operations" >}}Critical Operations를 위한 SLO 생성 모범 사례{{< /nextlink >}}
 {{< /whatsnext >}}
 
 {{< whatsnext desc="브라우저 RUM:" >}}
@@ -58,7 +58,7 @@ title: Real User Monitoring 및 Session Replay 가이드
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Session Replay:" >}}
-    {{< nextlink href="/real_user_monitoring/guide/session-replay-service-worker" >}}Session Replay에 대해 타사 서비스 워커 허용{{< /nextlink >}}
+    {{< nextlink href="/real_user_monitoring/guide/session-replay-service-worker" >}}Session Replay에 대해 타사 서비스 Worker 허용{{< /nextlink >}}
     {{< nextlink href="/real_user_monitoring/guide/session-replay-for-solutions" >}}지원 워크플로에서 Session Replay 사용{{< /nextlink >}}
     {{< nextlink href="/real_user_monitoring/guide/shadow-dom" >}}Shadow DOM 구성 요소로 Session Replay 보강{{< /nextlink >}}
     {{< nextlink href="/real_user_monitoring/guide/connect-session-replay-to-your-third-party-tools" >}}Session Replay를 타사 도구에 연결{{< /nextlink >}}

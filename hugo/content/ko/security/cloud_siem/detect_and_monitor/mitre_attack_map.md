@@ -5,7 +5,7 @@ aliases:
 disable_toc: false
 further_reading:
 - link: /security/cloud_siem/detect_and_monitor/custom_detection_rules/
-  tag: 문서
+  tag: 설명서
   text: 사용자 지정 탐지 규칙 생성
 - link: https://www.datadoghq.com/blog/cloud-siem-mitre-attack-map/
   tag: 블로그
@@ -38,7 +38,7 @@ MITRE ATT&CK 프레임워크를 기준으로 탐지 규칙을 조회하려면 �
 기법과 해당 기법을 모니터링하는 규칙에 대한 자세한 정보를 조회하려면 다음 단계를 따르세요.
 
 1. [MITRE ATT&CK 맵][3] 페이지에서 기법 타일을 클릭합니다.
-1. 이 기법에 대한 사용자 지정 규칙을 만들려면 {{< ui >}}Create Custom Rule{{< /ui >}}을 클릭합니다. 사용자 지정 규칙 생성에 대한 자세한 내용은 [탐지 규칙][4]을 참조하세요. **참고**: 사용자 지정 규칙을 활성 소스 내에 표시하려면 탐지 규칙에 적절한 소스 태그가 정의되어 있어야 합니다.
+1. 이 기법에 대한 사용자 지정 규칙을 만들려면 {{< ui >}}Create Custom Rule{{< /ui >}}을 클릭합니다. 사용자 지정 규칙 생성에 대한 자세한 내용은 [사용자 지정 규칙 만들기][4]를 참조하십시오. **참고**: 사용자 지정 규칙을 활성 소스 내에 표시하려면 탐지 규칙에 적절한 소스 태그가 정의되어 있어야 합니다.
 1. {{< ui >}}Rules monitoring this Technique{{< /ui >}} 섹션에서 다음 작업을 수행할 수 있습니다.
 	1. 검색 쿼리를 입력하여 특정 규칙으로 필터링합니다.
   1. 생성 날짜, 규칙 유형, 규칙 이름, 소스 또는 가장 높은 심각도별로 정렬합니다.
@@ -71,5 +71,5 @@ MITRE ATT&CK 프레임워크를 기준으로 탐지 규칙을 조회하려면 �
 [1]: https://app.datadoghq.com/security/siem/rules
 [2]: /ko/security/cloud_siem/guide/customize-which-logs-cloud-siem-analyzes/
 [3]: https://app.datadoghq.com/security/siem/rules?query=product=siem&sort=date&viz=attck-map
-[4]: /ko/security/cloud_siem/detect_and_monitor/custom_detection_rules/?tab=threshold
+[4]: /ko/security/cloud_siem/detect_and_monitor/custom_detection_rules/create_rule
 [5]: /ko/security/cloud_siem/guide/determine-cloud-siem-product/

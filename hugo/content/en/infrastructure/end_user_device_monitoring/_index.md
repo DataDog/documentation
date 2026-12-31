@@ -49,7 +49,7 @@ Use [Fleet Automation][6] to manage the Agents installed on those devices, inclu
 
 ### Review fleet issues in Command Center
 
-Open [Command Center][5] to see active endpoint issues across the fleet, ranked by severity. Each issue includes the affected devices, a root cause summary from [Bits Investigation][8], and a recommended next step. Each issue is also a [work item][9], so you can assign an owner, set a priority, and track the issue through resolution. Read [Detect and resolve endpoint issues across your fleet with Datadog][10] for this workflow.
+Open [Command Center][5] to see active endpoint issues across the fleet, ranked by severity. Each issue includes the affected devices, a root cause summary from [Bits Investigation][8], and a recommended next step. Each issue is also a [work item][9], so you can assign an owner, set a priority, and track the issue through resolution. For setup and usage details, see [Command Center][13]. Read [Detect and resolve endpoint issues across your fleet with Datadog][10] for this workflow.
 
 ### Open an access point in Network Device Monitoring
 
@@ -79,6 +79,7 @@ With network path tracing, you can:
 [10]: https://www.datadoghq.com/blog/auto-detected-endpoint-issues/
 [11]: /network_monitoring/devices/
 [12]: /network_monitoring/devices/topology/
+[13]: /infrastructure/end_user_device_monitoring/command_center/
 
 ## Set up End User Device Monitoring
 

@@ -26,13 +26,13 @@ Datadog Agent を起動するためのコマンドを以下に示します。
 
 | プラットフォーム   | コマンド                                                            |
 |------------|--------------------------------------------------------------------|
-| AIX        | `startsrc -s datadog-agent`                                        |
-| Linux           | ご使用の OS に対応する [Agent documentation][1] を参照してください。                     |
-| Docker     | [installation command][2] を使用します。                                |
+| AIX        | `startsrc -g datadog-agent`                                        |
+| Linux           | ご使用の OS に対応する [Agent ドキュメント][1] を参照してください。                     |
+| Docker     | [インストールコマンド][2] を使用します。                                |
 | Kubernetes | `kubectl create -f datadog-agent.yaml`                             |
-| macOS      | `launchctl start com.datadoghq.agent` * または * システムトレイアプリを通じた |
+| macOS      | [macOS Agentのドキュメント][9]を参照してください。                           |
 | ソース     | `sudo service datadog-agent start`                                 |
-| Windows    | [Windows Agent documentation][3] を参照してください。                         |
+| Windows    | [Windows Agent ドキュメント][3] を参照してください。                         |
 
 ### Agent を停止します {#stop-the-agent}
 
@@ -40,13 +40,13 @@ Datadog Agent を停止するためのコマンドを以下に示します。
 
 | プラットフォーム   | コマンド                                                                          |
 |------------|----------------------------------------------------------------------------------|
-| AIX        | `stopsrc -s datadog-agent`                                                       |
-| Linux           | ご使用の OS に対応する [Agent documentation][1] を参照してください。                                   |
+| AIX        | `stopsrc -g datadog-agent`                                                       |
+| Linux           | ご使用の OS に対応する [Agent ドキュメント][1] を参照してください。                                   |
 | Docker     | `docker exec -it <CONTAINER_NAME> agent stop`                                    |
 | Kubernetes | `kubectl delete pod <AGENT POD NAME>`注意: Pod は自動的に再スケジュールされます |
-| macOS      | `launchctl stop com.datadoghq.agent` * またはシステムトレイアプリを通じた*                |
+| macOS      | [macOS Agentのドキュメント][9]を参照してください。                                         |
 | ソース     | `sudo service datadog-agent stop`                                                |
-| Windows    | [Windows Agent documentation][3] を参照してください。                                       |
+| Windows    | [Windows Agent ドキュメント][3] を参照してください。                                       |
 
 ### Agent を再起動します {#restart-the-agent}
 
@@ -54,12 +54,13 @@ Datadog Agent を再起動するためのコマンドを以下に示します。
 
 | プラットフォーム   | コマンド                                                                          |
 |------------|----------------------------------------------------------------------------------|
-| Linux           | ご使用の OS に対応する [Agent documentation][1] を参照してください。                                   |
-| Docker     | [installation command][2] を使用します。                                              |
+| AIX        | `stopsrc -g datadog-agent`、次に `startsrc -g datadog-agent`                     |
+| Linux           | ご使用の OS に対応する [Agent ドキュメント][1] を参照してください。                                   |
+| Docker     | [インストールコマンド][2] を使用します。                                              |
 | Kubernetes | `kubectl delete pod <AGENT POD NAME>`注意: Pod は自動的に再スケジュールされます |
-| macOS      | Agent を停止してから、次のコマンドで起動:<br>`launchctl stop com.datadoghq.agent`<br>`launchctl start com.datadoghq.agent`<br>または、システムトレイアプリを使用 |
+| macOS      | [macOS Agentのドキュメント][9]を参照してください。                                         |
 | ソース     | *サポートされないプラットフォーム*                                                           |
-| Windows    | [Windows Agent documentation][3] を参照してください。                                       |
+| Windows    | [Windows Agent ドキュメント][3] を参照してください。                                       |
 
 
 ## Agent のステータスと情報 {#agent-status-and-information}
@@ -70,13 +71,13 @@ Datadog Agent のステータスを表示するためのコマンドを以下に
 
 | プラットフォーム        | コマンド                                                                       |
 |-----------------|-------------------------------------------------------------------------------|
-| AIX             | `lssrc -s datadog-agent`                                                      |
-| Linux           | ご使用の OS に対応する [Agent documentation][1] を参照してください。                                |
+| AIX             | `lssrc -g datadog-agent`                                                      |
+| Linux           | ご使用の OS に対応する [Agent ドキュメント][1] を参照してください。                                |
 | Docker (Debian) | `sudo docker exec -it <CONTAINER_NAME> s6-svstat /var/run/s6/services/agent/` |
 | Kubernetes      | `kubectl exec -it <POD_NAME> -- s6-svstat /var/run/s6/services/agent/`        |
-| macOS      | `launchctl list com.datadoghq.agent` システムアプリを通じた * または *                |
+| macOS           | [macOS Agentのドキュメント][9]を参照してください。                                      |
 | ソース     | `sudo service datadog-agent status`                                           |
-| Windows    | [Windows Agent documentation][4] を参照してください。                                    |
+| Windows    | [Windows Agent ドキュメント][4] を参照してください。                                    |
 | [Cluster Agent (Kubernetes)][5] | `datadog-cluster-agent status`                                     |
 
 ### Agent の情報 {#agent-information}
@@ -89,9 +90,9 @@ Datadog Agent と有効なインテグレーションのステータスを表示
 | Linux      | `sudo datadog-agent status`                          |
 | Docker     | `sudo docker exec -it <CONTAINER_NAME> agent status` |
 | Kubernetes | `kubectl exec -it <POD_NAME> -- agent status`        |
-| macOS      | `datadog-agent status` または [web GUI][6] を通じて |
+| macOS      | [macOS Agentのドキュメント][9]を参照してください。             |
 | ソース     | `sudo datadog-agent status`                          |
-| Windows    | [Windows Agent documentation][4] を参照してください。           |
+| Windows    | [Windows Agent ドキュメント][4] を参照してください。           |
 | [Cluster Agent (Kubernetes)][5] | `datadog-cluster-agent status`       |
 
 以下に示すように、適切に構成されたインテグレーションは、**Running Checks** の下に警告やエラーなしで表示されます。
@@ -159,3 +160,4 @@ Agent のコマンドラインインターフェースはサブコマンドベ�
 [6]: /ja/agent/basic_agent_usage/#gui
 [7]: /ja/agent/troubleshooting/config/
 [8]: /ja/agent/troubleshooting/send_a_flare/
+[9]: /ja/agent/supported_platforms/osx/

@@ -23,7 +23,7 @@ Datadog collects the applied quota limits for the account, reads the matching AW
 
 1. In Datadog, go to the [AWS integration page][2], click the {{< ui >}}General{{< /ui >}} tab, and select an AWS account.
 1. Verify that resource collection is enabled for the account. The {{< ui >}}Enable service quota tracking{{< /ui >}} toggle is only available if resource collection is enabled.
-1. Turn on {{< ui >}}Enable service quota tracking{{< /ui >}}.
+1. Turn on {{< ui >}}Enable service quota tracking{{< /ui >}}. Data can take up to 24 hours to appear.
 
 <div class="alert alert-info">
 Service quota monitoring calls the CloudWatch <code>GetMetricData</code> API every 30 minutes in each enabled region. AWS bills these calls to your account.

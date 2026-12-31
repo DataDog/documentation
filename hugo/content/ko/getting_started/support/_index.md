@@ -57,7 +57,7 @@ Datadog는 지원이 필요한 고객에게 2가지 주요 채널을 제공합�
 
 {{< img src="getting_started/support/support_chat_nav.png" alt="앱의 왼쪽 탐색 메뉴 하단에 있는 Support 버튼" style="width:40%" >}}
 
-AI 어시스턴트가 화면에 나타납니다. AI 어시스턴트에게 질문하거나 {{< ui >}}Live Chat With Support{{< /ui >}}를 선택할 수 있습니다.
+AI 어시스턴트가 화면에 나타납니다. AI assistant에게 질문하거나 {{< ui >}}Live Chat with Human{{< /ui >}}를 선택할 수 있습니다.
 
 새 채팅이 열리면 **기술** 관련 질문인지 **영업** 관련 질문인지 묻는 메시지가 표시됩니다.
    - 기술 관련 질문의 경우, 가장 먼저 연결 가능한 기술 지원 엔지니어에게 연결됩니다. Datadog 사용 또는 구성과 관련된 질문에 적합합니다.

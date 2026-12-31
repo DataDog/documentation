@@ -105,7 +105,7 @@ further_reading:
   text: 'CI/CD セキュリティ: MITRE スタイルの脅威マトリックスを使用した脅威モデリング'
 - link: https://www.datadoghq.com/blog/secure-your-github-ecosystem/
   tag: ブログ
-  text: 'CI/CD Security: GitHub エコシステムを保護する方法'
+  text: 'CI/CD セキュリティ: GitHub エコシステムを保護する方法'
 - link: https://app.datadoghq.com/release-notes?category=Security%20%26%20Compliance
   tag: リリースノート
   text: Datadog Security の最新リリースをご覧ください。(アプリログインが必要です)。
@@ -113,7 +113,7 @@ title: Datadog Security
 ---
 ## 概要 {#overview}
 
-本番環境のセキュリティ運用にスピードとスケールをもたらします。Datadog Security は、アプリケーション、ホスト、コンテナ、クラウドインフラストラクチャー全体にわたるリアルタイムの脅威検出と継続的な構成監査を提供します。Datadog Security は、より広範な Datadog 可観測性プラットフォームと組み合わせることで、組織の共通目標に沿ったセキュリティと運用の間の前例のない統合を実現します。
+本番環境のセキュリティ運用にスピードとスケールをもたらします。Datadog Security は、アプリケーション、ホスト、コンテナ、クラウドインフラストラクチャー全体にわたるリアルタイムの脅威検出と継続的な構成監査を提供します。Datadog Security は、より広範な Datadog 可観測性プラットフォームと組み合わせることで、組織の共通目標に沿ったセキュリティと運用の間の前例のないインテグレーションを実現します。
 
 Datadog Security には以下が含まれます:
 - [Cloud SIEM](#cloud-siem)
@@ -141,10 +141,10 @@ Datadog Security には以下が含まれます:
 - [Runtime Code Analysis (IAST)][29]: サービス内のファーストパーティコードに存在する脆弱性を特定します。
 - [Secret Scanning][30]: 漏洩したシークレットを特定して検証します (プレビュー版)
 
-IDE との統合、プルリクエストのコメント、CI/CD ゲートを活用して、Code Security は組織全体で DevSecOps を実装できるようチームを支援します。
-- **Developers:** 開発者にとっては、早期の脆弱性検出、コード品質の向上、デバッグやパッチ適用に費やす時間の短縮による、開発の迅速化を実現します。
-- **Security Administrators:** セキュリティ管理者にとっては、セキュリティ体制の強化、早期の脆弱性アラートに対応したパッチ管理の改善、コンプライアンスの監視を実現します。
-- **Site Reliability Engineers (SREs):** CI/CD ワークフロー全体における自動セキュリティチェック、セキュリティコンプライアンス、システムのレジリエンスを実現します。SAST は SRE の手作業による負担を軽減し、各リリースについて脆弱性の有無を徹底的にテストすることを保証します。 
+IDE とのインテグレーション、プルリクエストのコメント、CI/CD ゲートを活用して、Code Security は組織全体で DevSecOps を実装できるようチームを支援します。
+- **開発者:** 開発者にとっては、早期の脆弱性検出、コード品質の向上、デバッグやパッチ適用に費やす時間の短縮による、開発の迅速化を実現します。
+- **セキュリティ管理者:** セキュリティ管理者にとっては、セキュリティ体制の強化、早期の脆弱性アラートに対応したパッチ管理の改善、コンプライアンスの監視を実現します。
+- **サイト信頼性エンジニア (SRE):** CI/CD ワークフロー全体における自動セキュリティチェック、セキュリティコンプライアンス、システムのレジリエンスを実現します。SAST は SRE の手作業による負担を軽減し、各リリースについて脆弱性の有無を徹底的にテストすることを保証します。 
 
 {{< img src="code_security/gitlab_integration_light.png" alt="GitLab リポジトリ内の SAST の検出結果" width="100%">}}
 
@@ -158,11 +158,11 @@ Cloud Security には、[Workload Protection][12]、[Misconfigurations][11]、[I
 
 Datadog Security を使い始めるには、Datadog の [{{< ui >}}Security{{< /ui >}} > {{< ui >}}Setup{{< /ui >}}][9] ページに移動してください。このページには、単一構成または複数構成に関する詳細情報があります。または、以下のスタートガイドの各セクションを参照して、プラットフォームの各領域について詳しく学ぶことができます。
 
-##  App and API Protection {#app-and-api-protection}
+##  App and API Protection{#app-and-api-protection}
 
-Datadog [App and API Protection (AAP)][1] は、Server-Side-Request-Forgery (SSRF)、SQL インジェクション、Log4Shell、Reflected Cross-Site-Scripting (XSS) など、コードレベルの脆弱性を悪用しようとするアプリケーションレベルの攻撃に対する可観測性を提供します。AAP は、[Datadog APM][2]、[Datadog Agent][3]、およびアプリ内の検出ルールを活用して、アプリケーション環境の脅威を検出します。製品の[ガイドツアー](https://www.datadoghq.com/guided-tour/security/application-security-management/)をご覧ください。
+Datadog [App and API Protection (AAP)][1] は、サーバーサイドリクエストフォージェリー (SSRF)、SQL インジェクション、Log4Shell、反射型クロスサイトスクリプティング (XSS) など、コードレベルの脆弱性を悪用しようとするアプリケーションレベルの攻撃に対する可観測性を提供します。AAP は、[Datadog APM][2]、[Datadog Agent][3]、およびアプリ内の検出ルールを活用して、アプリケーション環境の脅威を検出します。製品の[ガイドツアー](https://www.datadoghq.com/guided-tour/security/application-security-management/)をご覧ください。
 
-{{< img src="/security/application_security/app-sec-landing-page.png" alt="攻撃フローおよびフレームグラフが表示される Datadog のセキュリティシグナルパネル" width="75%">}}
+{{< img src="/security/application_security/app-sec-landing-page.png" alt="攻撃フローおよびフレームチャートが表示される Datadog のセキュリティシグナルパネル" width="75%">}}
 
 ## AI Guard {#ai-guard}
 
@@ -187,7 +187,7 @@ Datadog [App and API Protection (AAP)][1] は、Server-Side-Request-Forgery (SSR
 
 {{< img src="sensitive_data_scanner/sds_summary_20250203.png" alt="優先度別に分類された機密データの検出結果の概要を示すサマリーページ" style="width:100%;" >}}
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

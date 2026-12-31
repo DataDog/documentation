@@ -27,6 +27,8 @@ title: Types de widgets
         img="dashboards/widgets/icons/heatmap_light_large.png">}} Carte thermique{{< /nextlink >}}
     {{< nextlink href="/dashboards/widgets/heatgrid"
         img="dashboards/widgets/icons/heatgrid_light_large.svg">}} Heatgrid{{< /nextlink >}}
+    {{< nextlink href="/dashboards/widgets/image_map"
+        img="dashboards/widgets/icons/image_light_large.png">}} Carte cliquable{{< /nextlink >}}
     {{< nextlink href="/dashboards/widgets/pie_chart"
         img="dashboards/widgets/icons/pie_light_large.png">}} Graphique en secteurs{{< /nextlink >}}
     {{< nextlink href="/dashboards/widgets/point_plot"
@@ -36,7 +38,7 @@ title: Types de widgets
     {{< nextlink href="/dashboards/widgets/scatter_plot"
         img="dashboards/widgets/icons/scatter-plot_light_large.png">}} Nuage de points{{< /nextlink >}}
     {{< nextlink href="/dashboards/widgets/table"
-        img="dashboards/widgets/icons/table_light_large.png">}} Table (Tableau){{< /nextlink >}}
+        img="dashboards/widgets/icons/table_light_large.png">}} Tableau{{< /nextlink >}}
     {{< nextlink href="/dashboards/widgets/treemap"
         img="dashboards/widgets/icons/treemap_light_large.png">}} Treemap{{< /nextlink >}}
     {{< nextlink href="/dashboards/widgets/timeseries"

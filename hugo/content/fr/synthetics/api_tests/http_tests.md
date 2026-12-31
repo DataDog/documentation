@@ -47,14 +47,14 @@ Vous pouvez créer un test en utilisant l'une des options suivantes :
    - **Créer un test à partir d'un modèle** :
    
      1. Survolez l'un des modèles pré-remplis et cliquez sur {{< ui >}}View Template{{< /ui >}}. Cela ouvre un panneau latéral affichant des informations de configuration pré-remplies, notamment : {{< ui >}}Test Details{{< /ui >}}, {{< ui >}}Request Details{{< /ui >}}, {{< ui >}}Assertions{{< /ui >}}, {{< ui >}}Alert Conditions{{< /ui >}} et {{< ui >}}Monitor Settings{{< /ui >}}. 
-     2. Cliquez sur {{< ui >}}+Create Test{{< /ui >}} pour ouvrir la page {{< ui >}}Define Request{{< /ui >}}, où vous pouvez examiner et modifier les options de configuration pré-remplies. Les champs présentés sont identiques à ceux disponibles lors de la création d'un test à partir de zéro.
+     2. Cliquez sur {{< ui >}}\+ Create Test{{< /ui >}} pour ouvrir la page {{< ui >}}Define Request{{< /ui >}}, où vous pouvez examiner et modifier les options de configuration pré-remplies. Les champs présentés sont identiques à ceux disponibles lors de la création d'un test à partir de zéro.
      3. Cliquez sur {{< ui >}}Save Details{{< /ui >}} pour soumettre votre test d'API. <br /><br>
 
         {{< img src="getting_started/synthetics/synthetics_templates_api_video.mp4" alt="Vidéo de la page d'accueil des tests d'API Synthetics avec des modèles" video="true" >}}
 
   - **Créer un test à partir de zéro** :
     
-     1. Pour créer un test à partir de zéro, cliquez sur le modèle {{< ui >}}+ Start from scratch{{< /ui >}}, puis sélectionnez le type de requête `HTTP` et spécifiez l'{{< ui >}}URL{{< /ui >}} à interroger. 
+     1. Pour créer un test à partir de zéro, cliquez sur le modèle {{< ui >}}\+ Start from scratch{{< /ui >}}, puis sélectionnez le type de requête `HTTP` et spécifiez l'{{< ui >}}URL{{< /ui >}} à interroger. 
         Les méthodes disponibles sont : `GET`, `POST`, `PATCH`, `PUT`, `HEAD`, `DELETE` et `OPTIONS`. Les URL `http` et `https` sont toutes deux prises en charge.
 
         <div class="alert alert-info">Consultez <a href=#advanced-options>Options avancées</a> pour plus d'options.</div>
@@ -67,7 +67,7 @@ Vous pouvez créer un test en utilisant l'une des options suivantes :
 
        {{< img src="getting_started/synthetics/api-test-config-4.png" alt="Définir la requête HTTP" style="width:90%;" >}}
 
-     5. Click {{< ui >}}Create Test{{< /ui >}} to submit your API test.
+     5. Click {{< ui >}}Save Test{{< /ui >}} to submit your API test.
 
 ### Extraits {#snippets}
 
@@ -88,7 +88,7 @@ Vous pouvez créer un test en utilisant l'une des options suivantes :
    * {{< ui >}}Ignore server certificate error{{< /ui >}} : Sélectionnez cette option pour que votre test HTTP poursuive la connexion même en cas d'erreurs lors de la validation du certificat SSL.
    * {{< ui >}}Timeout{{< /ui >}} : Spécifiez la durée en secondes avant l'expiration du test.
    * {{< ui >}}Request headers{{< /ui >}} : Définissez les en-têtes à ajouter à votre requête HTTP. Vous pouvez également remplacer les en-têtes par défaut (par exemple, l'en-tête `user-agent`).
-   * {{< ui >}}Cookies{{< /ui >}} : Définissez les cookies à ajouter à votre requête HTTP. Définissez plusieurs cookies en utilisant le format `<COOKIE_NAME1>=<COOKIE_VALUE1>; <COOKIE_NAME2>=<COOKIE_VALUE2>`.
+   * {{< ui >}}Cookies{{< /ui >}} : Définissez les cookies à ajouter à votre requête HTTP. Définissez plusieurs cookies en utilisant le format `<COOKIE_NAME1>=<COOKIE_VALUE1>; <COOKIE_NAME2>=<COOKIE_VALUE2>`.
 
 [1]: /fr/synthetics/api_tests/errors/#http-errors
 
@@ -96,48 +96,50 @@ Vous pouvez créer un test en utilisant l'une des options suivantes :
 
    {{% tab "Authentification" %}}
 
-   * {{< ui >}}Client Certificate{{< /ui >}} : Authentifiez-vous via mTLS en téléchargeant votre certificat client (`.crt`) et la clé privée associée (`.key`) au format `PEM`. Vous pouvez utiliser la bibliothèque `openssl` pour convertir vos certificats. Par exemple, convertissez un certificat `PKCS12` en clés privées et certificats au format `PEM`.
+   * {{< ui >}}Client Certificate{{< /ui >}} : Authentifiez-vous via mTLS en téléchargeant votre certificat client (`.crt`) et la clé privée associée (`.key`) au format `PEM`. Vous pouvez utiliser la bibliothèque `openssl` pour convertir vos certificats. Par exemple, convertissez un certificat `PKCS12` en clés privées et certificats au format `PEM`.
 
       ```
       openssl pkcs12 -in <CERT>.p12 -out <CERT_KEY>.key -nodes -nocerts
       openssl pkcs12 -in <CERT>.p12 -out <CERT>.cert -nokeys
       ```
 
-   * {{< ui >}}HTTP Basic Auth{{< /ui >}} : Ajoutez des identifiants d'authentification HTTP de base.
-   * {{< ui >}}Digest Auth{{< /ui >}} : Ajoutez des identifiants d'authentification Digest.
-   * {{< ui >}}NTLM{{< /ui >}} : Ajoutez des identifiants d'authentification NTLM. Prend en charge NTLMv2 et NTLMv1.
-   * {{< ui >}}AWS Signature v4{{< /ui >}} : Saisissez votre ID de clé d'accès et votre clé d'accès secrète. Datadog génère la signature pour votre requête. Cette option utilise l'implémentation de base de SigV4. Les signatures spécifiques telles qu'Amazon S3 ne sont pas prises en charge nativement.
+   * {{< ui >}}HTTP Basic Auth{{< /ui >}} : Ajoutez des identifiants d'authentification HTTP de base.
+   * {{< ui >}}Digest Auth{{< /ui >}} : Ajoutez des identifiants d'authentification Digest.
+   * {{< ui >}}NTLM{{< /ui >}} : Ajoutez des identifiants d'authentification NTLM. Prend en charge NTLMv2 et NTLMv1.
+   * {{< ui >}}AWS Signature v4{{< /ui >}} : Saisissez votre ID de clé d'accès et votre clé d'accès secrète. Datadog génère la signature pour votre requête. Cette option utilise l'implémentation de base de SigV4. Les signatures spécifiques telles qu'Amazon S3 ne sont pas prises en charge nativement.
      Pour les requêtes de transfert « Single Chunk » vers des buckets Amazon S3, ajoutez `x-amz-content-sha256` contenant le corps de la requête encodé en sha256 en tant qu'en-tête (pour un corps vide : `x-amz-content-sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`).
-   * {{< ui >}}OAuth 2.0{{< /ui >}} : Choisissez entre l'octroi d'identifiants client ou d'un mot de passe de propriétaire de ressource et saisissez une URL de jeton d'accès. Selon votre sélection, saisissez un identifiant client et un secret, ou un nom d'utilisateur et un mot de passe. Dans le menu déroulant, sélectionnez une option pour envoyer le jeton API en tant qu'en-tête d'authentification de base, ou pour envoyer les identifiants client dans le corps. En option, vous pouvez fournir des informations supplémentaires telles que l'audience, la ressource et le périmètre (ainsi que l'identifiant client et le secret, si vous avez sélectionné {{< ui >}}Resource Owner Password{{< /ui >}}).
-   * {{< ui >}}JWT{{< /ui >}} : Générez un jeton JWT Bearer signé pour l'authentification. Sélectionnez un algorithme de signature (`HS256`, `RS256` ou `ES256`) et fournissez une clé de signature : saisissez un secret textuel pour `HS256`, ou téléchargez une clé privée au format PEM pour `RS256` et `ES256`. Tous deux acceptent `{{ GLOBAL_VARIABLE }}` references. Enter payload claims as a JSON object; claims can be strings, numbers, Booleans, arrays, or nested objects. The `iat` (issued at) and `exp` (expiration) claims are auto-added by default. If you include `iat` or `exp` in the payload JSON, those values take precedence over the auto-generated ones. Optionally, set the expiration window in seconds (default: `3600`), add custom JWT header fields such as `kid` or `x5t`, and customize the token prefix in the `Authorization` header (default: `Bearer`).
+   * {{< ui >}}OAuth 2.0{{< /ui >}} : Choisissez entre l'octroi d'identifiants client ou d'un mot de passe de propriétaire de ressource et saisissez une URL de jeton d'accès. Selon votre sélection, saisissez un identifiant client et un secret, ou un nom d'utilisateur et un mot de passe. Dans le menu déroulant, sélectionnez une option pour envoyer le jeton API en tant qu'en-tête d'authentification de base, ou pour envoyer les identifiants client dans le corps. En option, vous pouvez fournir des informations supplémentaires telles que l'audience, la ressource et le périmètre (ainsi que l'identifiant client et le secret, si vous avez sélectionné {{< ui >}}Resource Owner Password{{< /ui >}}).
+   * {{< ui >}}JWT{{< /ui >}} : Générez un jeton JWT Bearer signé pour l'authentification. Sélectionnez un algorithme de signature (`HS256`, `RS256` ou `ES256`) et fournissez une clé de signature : saisissez un secret textuel pour `HS256`, ou téléchargez une clé privée au format PEM pour `RS256` et `ES256`. Tous deux acceptent `{{ GLOBAL_VARIABLE }}` references. Enter payload claims as a JSON object; claims can be strings, numbers, Booleans, arrays, or nested objects. The `iat` (issued at) and `exp` (expiration) claims are auto-added by default. If you include `iat` or `exp` in the payload JSON, those values take precedence over the auto-generated ones. Optionally, set the expiration window in seconds (default: `3600`), add custom JWT header fields such as `kid` or `x5t`, and customize the token prefix in the `Authorization` header (default: `Bearer`).
 
    {{% /tab %}}
 
    {{% tab "Paramètres de requête" %}}
 
-   * {{< ui >}}Encode parameters{{< /ui >}} : Ajoutez le nom et la valeur des paramètres de requête qui nécessitent un encodage.
+   * {{< ui >}}Encode parameters{{< /ui >}} : Ajoutez le nom et la valeur des paramètres de requête qui nécessitent un encodage.
 
    {{% /tab %}}
 
    {{% tab "Corps de la requête" %}}
 
-   * {{< ui >}}Body type{{< /ui >}} : Sélectionnez le type de corps de requête (`application/json`, `application/octet-stream`, `application/x-www-form-urlencoded`, `multipart/form-data`, `text/html`, `text/plain`, `text/xml`, `GraphQL` ou `None`) que vous souhaitez ajouter à votre requête HTTP.
-   * {{< ui >}}Request body{{< /ui >}} : Ajoutez le contenu du corps de votre requête HTTP.
+   * {{< ui >}}Body type{{< /ui >}} : Sélectionnez le type de corps de requête (`application/json`, `application/octet-stream`, `application/x-www-form-urlencoded`, `multipart/form-data`, `text/html`, `text/plain`, `text/xml`, `GraphQL` ou `None`) que vous souhaitez ajouter à votre requête HTTP.
+   * {{< ui >}}Request body{{< /ui >}} : Ajoutez le contenu du corps de votre requête HTTP.
        * Le corps de la requête est limité à une taille maximale de 50 kilo-octets pour `application/json`, `application/x-www-form-urlencoded`, `text/html`, `text/plain`, `text/xml`, `GraphQL`.
        * Le corps de la requête est limité à un fichier de 3 méga-octets pour `application/octet-stream`.
        * Le corps de la requête est limité à trois fichiers de 3 méga-octets chacun pour `multipart/form-data`.
+       Les requêtes * `GET` et `DELETE` peuvent inclure un corps uniquement lorsque {{< ui >}}HTTP version{{< /ui >}} est défini sur `HTTP/1.1 only`. Avec toute autre version HTTP, le test échoue avec une erreur `INVALID_REQUEST`.
+       Les requêtes * `HEAD` ne peuvent pas inclure de corps. Une requête `HEAD` avec un corps échoue avec une erreur `INVALID_REQUEST`.
    {{% /tab %}}
 
    {{% tab "Proxy" %}}
 
-   * {{< ui >}}Proxy URL{{< /ui >}} : Spécifiez l'URL du proxy par lequel la requête HTTP doit passer (`http://<YOUR_USER>:<YOUR_PWD>@<YOUR_IP>:<YOUR_PORT>`).
-   * {{< ui >}}Proxy header{{< /ui >}} : Ajoutez des en-têtes à inclure dans la requête HTTP vers le proxy.
+   * {{< ui >}}Proxy URL{{< /ui >}} : Spécifiez l'URL du proxy par lequel la requête HTTP doit passer (`http://<YOUR_USER>:<YOUR_PWD>@<YOUR_IP>:<YOUR_PORT>`).
+   * {{< ui >}}Proxy header{{< /ui >}} : Ajoutez des en-têtes à inclure dans la requête HTTP vers le proxy.
 
    {{% /tab %}}
 
    {{% tab "Confidentialité" %}}
 
-   * {{< ui >}}Do not save response body{{< /ui >}} : Sélectionnez cette option pour empêcher l'enregistrement du corps de la réponse lors de l'exécution et pour tronquer le message d'erreur des assertions JavaScript ayant échoué. Cela permet de garantir qu'aucune donnée sensible n'est affichée dans vos résultats de test, mais cela peut rendre le dépannage des échecs plus difficile. Pour obtenir des recommandations de sécurité complètes, consultez [Synthetic Monitoring Data Security][1].
+   * {{< ui >}}Do not save response body{{< /ui >}} : Sélectionnez cette option pour empêcher l'enregistrement du corps de la réponse lors de l'exécution et pour tronquer le message d'erreur des assertions JavaScript ayant échoué. Cela permet de garantir qu'aucune donnée sensible n'est affichée dans vos résultats de test, mais cela peut rendre le dépannage des échecs plus difficile. Pour obtenir des recommandations de sécurité complètes, consultez [Synthetic Monitoring Data Security][1].
 
 
 [1]: /fr/data_security/synthetics
@@ -145,11 +147,11 @@ Vous pouvez créer un test en utilisant l'une des options suivantes :
 
    {{% tab "Javascript" %}}
 
-Définissez des variables pour vos tests d'API HTTP avec JavaScript :
+Définissez des variables pour vos tests d'API HTTP avec JavaScript :
 
 {{< img src="synthetics/api_tests/http_javascript.png" alt="Définir un test d'API HTTP avec JavaScript" style="width:90%;" >}}
 
-<div class="alert alert-info">Les fonctionnalités JavaScript ne sont pas prises en charge pour les tests d'API dans les emplacements privés Windows.</div>
+Ce script s'exécute avant que Datadog n'envoie la requête HTTP. Pour lire le corps de la réponse ou y effectuer des assertions, utilisez plutôt [Define assertions > JavaScript](#define-assertions).
 
    {{% /tab %}}
 
@@ -157,7 +159,7 @@ Définissez des variables pour vos tests d'API HTTP avec JavaScript :
 
 ### Définissez des assertions {#define-assertions}
 
-Les assertions définissent ce qu'est un résultat de test attendu. Après avoir cliqué sur {{< ui >}}Test URL{{< /ui >}}, des assertions de base sur `response time`, `status code` et `header` `content-type` sont ajoutées en fonction de la réponse obtenue. Vous devez définir au moins une assertion pour que votre test puisse effectuer une surveillance.
+Les assertions définissent ce qu'est un résultat de test attendu. Après avoir cliqué sur {{< ui >}}Send{{< /ui >}}, des assertions de base sur `response time`, `status code` et `header` `content-type` sont ajoutées en fonction de la réponse obtenue. Vous devez définir au moins une assertion pour que votre test puisse effectuer une surveillance.
 
 <div class="alert alert-info">Les sections en-tête, corps et JavaScript des assertions servent uniquement à définir des assertions. Elles ne peuvent pas être utilisées pour effectuer des requêtes HTTP supplémentaires.</div>
 
@@ -182,9 +184,9 @@ Pour effectuer une logique `OR` dans une assertion, utilisez le comparateur `mat
 
 Si un test ne contient pas d'assertion sur le corps de la réponse, la charge utile du corps est abandonnée et le temps de réponse associé à la requête est renvoyé, dans la limite du délai d'expiration défini par le Synthetics Worker.
 
-Le corps de la réponse n'est renvoyé que si vous avez ajouté des assertions sur son contenu et que ces assertions ont échoué. Si un test contient une assertion sur le corps de la réponse et réussit, la charge utile du corps est supprimée et seul un extrait des 50 premiers caractères du corps de la réponse est affiché.
-
 Si un test contient une assertion sur le corps de la réponse et que la limite de délai d'attente est atteinte, une erreur `Assertions on the body/response cannot be run beyond this limit` apparaît.
+
+Si un test contient une assertion sur le corps de la réponse et que la réponse est supérieure à 150 KB (compressée), l'aperçu affiche uniquement les 150 premiers KB du corps, et les assertions sur le corps sont marquées comme **not evaluated**. Cela n'affecte pas les exécutions planifiées.
 
 [4]: https://restfulapi.net/json-jsonpath/
 [5]: https://www.w3schools.com/xml/xpath_syntax.asp
@@ -198,11 +200,12 @@ Utilisez les assertions JavaScript lorsque les assertions de réponse standard n
 
 Lorsque vous travaillez avec des réponses JSON, utilisez `JSON.parse(dd.response.body)` pour analyser le corps de la réponse avant d'accéder à ses propriétés. Ceci est requis pour toutes les méthodes d'assertion (`dd.assert()`, `dd.expect()` et `dd.should`) lors de la validation de données JSON.
 
+Les assertions JavaScript s'exécutent après que Datadog a reçu la réponse HTTP. Pour définir des variables avant l'envoi de la requête, comme des en-têtes ou des signatures, utilisez {{< ui >}}Variable From Script{{< /ui >}} sous [Advanced Options > Javascript](#advanced-options).
+
 {{< img src="synthetics/api_tests/JS_assertion.png" alt="Assertion JavaScript pour test d'API HTTP" style="width:90%;" >}}
 
 <div class="alert alert-info">
   <ul>
-    <li>Les fonctionnalités JavaScript ne sont pas prises en charge pour les tests d'API dans les emplacements privés Windows.</li>
     <li>Si le message d'erreur d'une assertion JavaScript échouée peut contenir des données sensibles, sous {{< ui >}}Advanced Options{{< /ui >}} > {{< ui >}}Privacy{{< /ui >}}, activez {{< ui >}}Do not save response body{{< /ui >}}. Ceci tronque le message d'erreur de l'assertion.</li>
   </ul>
 </div>
@@ -219,7 +222,7 @@ const response = JSON.parse(dd.response.body);
 dd.assert.include([200, 210, 320, 330], response.status.code);
 {{< /code-block >}}
 
-Exemple de réponse :
+Exemple de réponse :
 
 ```json
 {
@@ -253,7 +256,7 @@ dd.expect(response)
   .that.matches(regex);
 {{< /code-block >}}
 
-Exemple de réponse :
+Exemple de réponse :
 
 ```json
 {
@@ -286,7 +289,7 @@ const indicator = response.status.indicator;
 indicator.should.equal('none');
 {{< /code-block >}}
 
-Exemple de réponse :
+Exemple de réponse :
 
 ```json
 {
@@ -322,7 +325,7 @@ Sélectionnez le {{< ui >}}Locations{{< /ui >}} à partir duquel exécuter votre
 
 ### Spécifiez la fréquence du test {#specify-test-frequency}
 
-Les tests HTTP peuvent être exécutés :
+Les tests HTTP peuvent être exécutés :
 
 * **Selon un planning** pour garantir que vos endpoints les plus importants sont toujours accessibles à vos utilisateurs. Sélectionnez la fréquence à laquelle vous souhaitez que Datadog exécute votre test HTTP.
 * [**Au sein de vos pipelines CI/CD**][2] pour commencer à livrer sans craindre qu'un code défectueux n'impacte l'expérience de vos clients.
@@ -343,7 +346,7 @@ Commencez à saisir dans le champ {{< ui >}}URL{{< /ui >}} de test d'API pour ob
 
 Ensuite, sélectionnez une suggestion pour préremplir votre configuration de test (options de requête et en-têtes, authentification et variables) :
 
-   {{< img src="synthetics/api_tests/api-test-monitor-search.png" alt="Sélectionner" style="width:90%;" >}}
+   {{< img src="synthetics/api_tests/api-test-monitor-search.png" alt="Sélection" style="width:90%;" >}}
 
 {{% synthetics-variables %}}
 
@@ -373,7 +376,7 @@ Le panneau {{< ui >}}Summary{{< /ui >}} identifie les problèmes uniques provoqu
 
 Pour obtenir une liste complète des codes d'erreur HTTP et SSL, consultez [API Testing Errors][12].
 
-## Lancer Bits Investigation {#launch-a-bits-investigation}
+## Lancer une Bits Investigation {#launch-a-bits-investigation}
 
 Pour identifier la cause première d'un test HTTP Synthetic en échec, lancez [Bits Investigation][18]. Bits Investigation analyse les résultats de test, les traces, les logs et les métriques pour faire ressortir une cause première et signaler si l'échec est dû à une régression ou à une mauvaise configuration.
 

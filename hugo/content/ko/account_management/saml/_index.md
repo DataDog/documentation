@@ -8,7 +8,7 @@ description: Active Directory, Auth0, Google, Okta, Microsoft Entra ID 등의 ID
   사용하여 Datadog용 SAML 인증을 구성하고 안전한 싱글 사인온을 구현합니다.
 further_reading:
 - link: /account_management/multi_organization/
-  tag: 문서
+  tag: 설명서
   text: 여러 계정으로 팀 및 조직 구성
 title: SAML을 사용한 싱글 사인온
 ---
@@ -23,7 +23,7 @@ Datadog 계정에서 [SAML(Security Assertion Markup Language)][1]을 구성하�
 **참고**: 
 
 {{% site-region region="us,us3,us5,eu,ap1,ap2,uk1" %}}
-- Datadog 계정에서 SAML을 활성화하고 싶은 경우 [지원팀][2]에 문의해 활성화할 수 있습니다.
+- Datadog 계정에서 SAML이 활성화되어 있지 않은 경우 [지원팀][10]에 문의하여 활성화하십시오.
 {{% /site-region %}}
 - 이 설명서에서는 사용자에게 이미 SAML ID 공급자(IdP)가 있다고 가정합니다. SAML IdP가 없는 경우 [Active Directory][3], [Auth0][4], [Google][5], [LastPass][6], [Microsoft Entra ID][3], [Okta][7], [SafeNet][8]과 같은 여러 IdP가 Datadog과 통합되어 있으니 참고하세요.
 - SAML 구성에는 [Datadog 관리자][9] 액세스가 필요합니다.
@@ -104,7 +104,7 @@ ID 공급자 응답의 속성을 Datadog 역할과 팀에 매핑하려면 [SAML 
 
 JIT 프로비저닝을 사용하면 첫 로그인 시에 Datadog 사용자가 생성됩니다. 이에 따라 관리자가 수동으로 사용자 계정을 반복해서 생성해야 할 수고를 덜 수 있습니다. 이 경우 초대 이메일이 전송되지 않습니다.
 
-일부 조직은 모든 사용자를 Datadog에 초대하고 싶지 않을 수 있습니다. 계정의 SAML 동작 방식을 변경하려면 [Datadog 지원팀][2]에 문의하세요. 특정 사용자가 Datadog에 액세스하지 못하도록 하려면 Datadog으로 어설션을 보내지 않도록 IdP를 구성하는 것은 조직의 책임입니다.
+일부 조직은 모든 사용자를 Datadog에 초대하고 싶지 않을 수 있습니다. 계정의 SAML 동작 방식을 변경하려면 [Datadog 지원팀][10]에 문의하십시오. 특정 사용자가 Datadog에 액세스하지 못하도록 하려면 Datadog으로 어설션을 보내지 않도록 IdP를 구성하는 것은 조직의 책임입니다.
 
 관리자는 새 JIT 사용자의 기본 역할을 설정할 수 있습니다. 기본 역할은 {{< ui >}}Standard{{< /ui >}}이지만, 새 JIT 사용자를 {{< ui >}}Read-Only{{< /ui >}}, {{< ui >}}Administrators{{< /ui >}} 또는 사용자 지정 역할로 추가하도록 선택할 수 있습니다.
 
@@ -145,3 +145,4 @@ IdP 시작 로그인 기능을 활성화하고 구성을 저장한 후에는 ID 
 [7]: https://developer.okta.com/docs/concepts/saml/
 [8]: https://thalesdocs.com/sta/operator/applications/apps_saml/index.html
 [9]: /ko/account_management/users/default_roles/
+[10]: /ko/help/

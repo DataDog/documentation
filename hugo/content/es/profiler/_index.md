@@ -89,9 +89,17 @@ Perfilado de su servicio para visualizar todas sus trazas de pila en un solo lug
   {{< image-card href="/profiler/enabling/?prog_lang=python" src="integrations_logos/python.png" alt="Python" >}}
   {{< image-card href="/profiler/enabling/?prog_lang=ruby" src="integrations_logos/ruby.png" alt="Ruby" >}}
   {{< image-card href="/profiler/enabling/?prog_lang=dot_net" src="integrations_logos/dotnet_text.png" alt=".NET" >}}
-  {{< image-card href="/profiler/enabling/?prog_lang=rust" src="integrations_logos/rust.png" alt="Rust" >}}
-  {{< image-card href="/profiler/enabling/?prog_lang=c" src="integrations_logos/c.png" alt="C" >}}
-  {{< image-card href="/profiler/enabling/?prog_lang=cpp" src="integrations_logos/cpp.png" alt="C++" >}}
+  {{< image-card href="/profiler/enabling/full_host/" src="integrations_logos/rust.png" alt="Rust" >}}
+  {{< image-card href="/profiler/enabling/full_host/" src="integrations_logos/c.png" alt="C" >}}
+  {{< image-card href="/profiler/enabling/full_host/" src="integrations_logos/cpp.png" alt="C++" >}}
+{{< /card-grid >}}
+
+### Implementar en todo el servidor {#deploy-to-the-entire-host}
+
+El Full-Host Profiler recopila perfiles de CPU de cada proceso en un servidor de Kubernetes, independientemente del lenguaje o el entorno de ejecución, sin instrumentar cada aplicación. Úselo para generar perfiles de software que no utilice SDK de Datadog, como componentes de código abierto y binarios de terceros. El Full-Host Profiler se encuentra en disponibilidad limitada.
+
+{{< card-grid image_width="400" >}}
+  {{< image-card href="/profiler/enabling/full_host/" src="integrations_logos/otel.png" alt="Full-Host Profiler" >}}
 {{< /card-grid >}}
 
 ## Guía para usar Continuous Profiler {#guide-to-using-the-profiler}
@@ -122,9 +130,9 @@ Consulte [Tipos de perfiles][6] para obtener descripciones de los tipos de datos
 
 ### Realice un seguimiento del rendimiento de las funciones a lo largo de las implementaciones {#track-function-performance-over-deployments}
 
-Obtenga métricas clave de servicios, como el uso máximo de CPU por método, las principales asignaciones de memoria por hilo y el uso de CPU por versión para visualizar en sus tableros.
+Obtenga métricas clave de servicios, como el uso máximo de CPU por método, las principales asignaciones de memoria por hilo y el uso de CPU por versión para visualizar en sus paneles.
 
-{{< img src="profiler/profiling-metric-dashboard.mp4" alt="Agregue las métricas de perfil a sus tableros." video=true >}}
+{{< img src="profiler/profiling-metric-dashboard.mp4" alt="Agregue las métricas de perfil a sus paneles." video=true >}}
 
 ### Conecte trazas con datos de perfilado {#connect-traces-to-profiling-data}
 

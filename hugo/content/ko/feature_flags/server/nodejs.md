@@ -2,13 +2,13 @@
 description: Node.js 애플리케이션용 Datadog Feature Flags를 설정하세요.
 further_reading:
 - link: /feature_flags/server/
-  tag: 문서
+  tag: 설명서
   text: 서버 측 Feature Flags
 - link: /tracing/trace_collection/dd_libraries/nodejs/
-  tag: 문서
+  tag: 설명서
   text: Node.js 트레이싱
 - link: /tracing/
-  tag: 문서
+  tag: 설명서
   text: Application Performance Monitoring(APM)이란?
 - link: /feature_flags/guide/server_flag_evaluation_metrics/
   tag: 가이드
@@ -282,7 +282,7 @@ const config = await client.getObjectValue('ui-config', defaultConfig, evaluatio
 * `getNumberDetails() -> Promise<EvaluationDetails<number>>`
 * `getObjectDetails() -> Promise<EvaluationDetails<JsonValue>>`
 
-예시:
+예를 들면 다음과 같습니다.
 
 ```javascript
 const details = await client.getStringDetails('paywall-layout', 'control', evaluationContext);
@@ -302,6 +302,7 @@ console.log(details.flagMetadata); // Additional information about the evaluatio
 - 폴링, 요청 시간 초과 및 엔드포인트 설정을 포함하여 [Agentless 전송을 구성][9]
 - 고급 테스트, 로컬 개발 또는 운영자가 관리하는 프록시에 대해 [사용자 지정 Agentless 엔드포인트를 사용][7]
 - Agent가 관리하는 전달을 유지하기 위해 [Agent Remote Configuration을 사용][10]
+- Agent Remote Configuration을 사용할 때 [애플리케이션보다 먼저 Agent를 시작하십시오][12]
 - [기존 Remote Configuration 설정을 마이그레이션][8]하고 더 이상 사용되지 않는 `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED` 설정을 제거
 
 Agentless 모드에서 Node.js는 사용 가능한 경우 호환되는 로컬 텔레메트리 릴레이를 사용합니다. 호환되는 릴레이를 사용할 수 없는 경우 실험 노출 이벤트를 직접 보냅니다. Agent가 없는 Serverless 환경의 경우 [`serverless-init`][11]를 로컬 텔레메트리 릴레이로 사용할 수 있습니다.
@@ -383,3 +384,4 @@ test('non-beta company falls back to default', async () => {
 [9]: /ko/feature_flags/concepts/configuration_sources/#configure-agentless-delivery
 [10]: /ko/feature_flags/concepts/configuration_sources/#use-agent-remote-configuration
 [11]: /ko/feature_flags/implementation_patterns/serverless/#send-feature-flag-telemetry
+[12]: /ko/feature_flags/concepts/configuration_sources/#agent-availability

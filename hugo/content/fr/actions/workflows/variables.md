@@ -17,6 +17,10 @@ further_reading:
   text: Utilisez une boucle for pour effectuer une action de manière itérative
 title: 'Variables et paramètres :'
 ---
+{{< site-region region="gov2" >}}
+<div class="alert alert-info">Workflow Automation est en préversion sur votre site Datadog sélectionné ({{< region-param key=dd_site_name >}}).</div>
+{{< /site-region >}}
+
 Les variables et paramètres suivants sont disponibles dans les workflows :
 - [Variables de contexte](#context-variables) : Les variables de contexte sont une vaste catégorie de variables immuables qui stockent des informations contextuelles sur un workflow, ou contiennent des données transmises au workflow par un événement déclencheur ou par une étape du workflow.
 - [Paramètres d'entrée](#input-parameters) : Les paramètres d'entrée sont des paires clé-valeur immuables que vous pouvez utiliser pour transmettre des données à un workflow lors de l'exécution.
@@ -30,7 +34,7 @@ La création de workflows utiles nécessite parfois de transmettre des données 
 - **Les variables de workflow** vous donnent des informations sur le workflow actuel :
     - `WorkflowName` : Le nom du workflow.
     - `WorkflowId` : L'ID du workflow.
-    - `InstanceId` : L'ID de l'instance d'exécution du workflow.
+    - `InstanceId` : L'ID de l'exécution du workflow.
 - Certaines étapes sont dotées de **variables de sortie d'étape** intégrées qui vous permettent de transmettre des données de cette étape à une étape ultérieure de votre workflow.
 - **Les variables de déclenchement** sont transmises au workflow par l'événement déclencheur.
 - **Les variables d'objet source** sont transmises au workflow par l'événement déclencheur.
@@ -67,7 +71,7 @@ Les paramètres d'entrée sont des paires clé-valeur immuables que vous pouvez 
 - sont déclenchés manuellement, par exemple depuis un Dashboard.
 - utilisent des déclencheurs de mention, tels que les monitors et les règles de notification de signal de sécurité.
 
-Pour ajouter un paramètre d'entrée :
+Pour ajouter un paramètre d'entrée :
 1. Cliquez sur le canevas du workflow.
 1. Cliquez sur l'icône {{< ui >}}\+{{< /ui >}} à côté de {{< ui >}}Input Parameters{{< /ui >}}.
 1. Ajoutez un nom de paramètre, un type de données et une description pour le paramètre. Le nom d'affichage est généré automatiquement à partir du nom du paramètre. Cochez la case {{< ui >}}Use custom display name{{< /ui >}} pour le personnaliser. Le nom d'affichage est un nom lisible par l'humain pour le paramètre, tandis que le nom du paramètre est utilisé pour référencer le paramètre dans vos étapes de workflow.
@@ -101,7 +105,7 @@ Pour un exemple d'utilisation des paramètres de sortie pour transférer des inf
 
 ## Variables personnalisées {#custom-variables}
 
-Pour définir une variable de workflow mutable, utilisez l'action [Définir une variable][1]. Vous pouvez utiliser cette action pour déclarer, mettre à jour et accéder à des variables personnalisées tout au long de votre workflow, ce qui vous permet d'effectuer des opérations de workflow plus complexes. Exemple :
+Pour définir une variable de workflow mutable, utilisez l'action [Définir une variable][1]. Vous pouvez utiliser cette action pour déclarer, mettre à jour et accéder à des variables personnalisées tout au long de votre workflow, ce qui vous permet d'effectuer des opérations de workflow plus complexes. Par exemple :
 - _Gestion de la pagination d'API_ : les requêtes API nécessitent parfois que vous gardiez une trace d'un jeton de page ou d'un décalage.
 - _Gestion des listes_ : vous pouvez utiliser une variable pour initialiser un tableau et effectuer des actions telles que map et reduce.
 - _Itération_ : Les variables vous permettent de manipuler et de stocker des données à l'intérieur d'une [boucle for][2]. Vous pouvez ensuite utiliser ces données dans le reste du workflow.

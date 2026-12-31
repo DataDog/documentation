@@ -41,7 +41,7 @@ Les règles de détection définissent la logique conditionnelle appliquée à t
 
 Datadog fournit des [règles de détection prêtes à l'emploi][2] pour signaler les techniques d'attaquants et les erreurs de configuration potentielles. Lorsque de nouvelles règles de détection sont publiées, elles sont automatiquement importées dans votre compte, votre bibliothèque de protection des applications et des API, et l'Agent, selon votre configuration.
 
-Les règles de détection prêtes à l'emploi sont disponibles pour les solutions de sécurité suivantes :
+Les règles de détection prêtes à l'emploi sont disponibles pour les solutions de sécurité suivantes :
 
 - [Cloud SIEM][3] utilise la détection de logs pour analyser les logs ingérés en temps réel.
 - Cloud Security :
@@ -74,7 +74,7 @@ La carte MITRE ATT&CK est disponible dans SIEM ou Workload Protection, mais vous
 
 ## Règles de détection bêta {#beta-detection-rules}
 
-L'équipe de recherche en sécurité de Datadog ajoute continuellement de nouvelles règles de détection de sécurité prêtes à l'emploi. Bien que l'objectif soit de fournir des détections de haute qualité avec la publication d'intégrations ou d'autres nouvelles fonctionnalités, les performances de la détection à grande échelle doivent souvent être observées avant de rendre la règle généralement disponible. Cela donne à l'équipe de recherche en sécurité de Datadog le temps d'affiner ou de supprimer les opportunités de détection qui ne répondent pas à nos normes.
+Datadog Security Research ajoute continuellement de nouvelles règles de détection de sécurité prêtes à l'emploi. Bien que l'objectif soit de fournir des détections de haute qualité avec la publication d'intégrations ou d'autres nouvelles fonctionnalités, les performances de la détection à grande échelle doivent souvent être observées avant de rendre la règle généralement disponible. Cela donne à Datadog Security Research le temps d'affiner ou de supprimer les opportunités de détection qui ne répondent pas à nos normes.
 
 ## Règles de détection personnalisées {#custom-detection-rules}
 
@@ -94,7 +94,7 @@ Pour rechercher et filtrer les règles, utilisez la zone de recherche et les fac
 
 Pour créer une règle de détection personnalisée, cliquez sur le bouton {{< ui >}}New Rule{{< /ui >}} dans le coin supérieur droit de la page Règles de détection. Vous pouvez également [cloner une règle par défaut ou personnalisée existante](#clone-a-rule) et l'utiliser comme modèle.
 
-Pour obtenir des instructions détaillées, consultez la documentation relative aux solutions suivantes :
+Pour obtenir des instructions détaillées, consultez la documentation relative aux solutions suivantes :
 
 - [Cloud SIEM][11]
 - [AAP][12]
@@ -109,7 +109,7 @@ Vous pouvez gérer les règles de détection depuis les pages [SIEM][16] ou [Wor
 
 Pour activer ou désactiver une règle, cliquez sur le bouton en regard du nom de la règle.
 
-Vous pouvez également activer ou désactiver plusieurs règles à la fois :
+Vous pouvez également activer ou désactiver plusieurs règles à la fois :
 
 1. Cliquez sur {{< ui >}}Select Rules{{< /ui >}}.
 1. Sélectionnez les règles que vous souhaitez activer ou désactiver.
@@ -179,13 +179,13 @@ Vous pouvez également exporter des règles en masse :
 1. Cliquez sur le menu déroulant {{< ui >}}Bulk Actions{{< /ui >}}.
 1. Sélectionnez {{< ui >}}Export to JSON{{< /ui >}} ou {{< ui >}}Export to Terraform{{< /ui >}}.
 
-## Obsolescence de la règle {#rule-deprecation}
+## Dépréciation de la règle {#rule-deprecation}
 
 Des audits réguliers de toutes les règles de détection sont effectués afin de maintenir une qualité de signal élevée. Les règles obsolètes sont remplacées par une règle améliorée.
 
-Le processus d'obsolescence des règles suit différentes étapes :
+Le processus d'obsolescence des règles suit différentes étapes :
 
-- Un avertissement indiquant la date d'obsolescence figure sur la règle. Dans l'interface utilisateur, l'avertissement s'affiche dans :
+- Un avertissement indiquant la date de dépréciation figure sur la règle. Dans l'interface utilisateur, l'avertissement s'affiche dans :
     - Panneau latéral des signaux, section {{< ui >}}Rule Details{{< /ui >}} > {{< ui >}}Playbook{{< /ui >}}
     - Panneau latéral des erreurs de configuration (Cloud Security Misconfigurations uniquement)
     - [Éditeur de règles][10] pour cette règle spécifique
@@ -206,7 +206,7 @@ Le processus d'obsolescence des règles suit différentes étapes :
 [8]: /fr/tracing/
 [9]: /fr/agent/
 [10]: https://app.datadoghq.com/security/configuration/
-[11]: /fr/security/cloud_siem/detect_and_monitor/custom_detection_rules/
+[11]: /fr/security/cloud_siem/detect_and_monitor/custom_detection_rules/create_rule
 [12]: /fr/security/application_security/policies/custom_rules/
 [13]: /fr/security/cloud_security_management/misconfigurations/custom_rules
 [14]: /fr/security/workload_protection/detect_and_monitor/detection_and_finding_rules/detection_rules/#create-a-custom-detection-rule

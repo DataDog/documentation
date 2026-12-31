@@ -15,11 +15,12 @@ further_reading:
   text: Especificación de un identificador de base de datos
 - link: /database_monitoring/guide/clickhouse_agent_upgrade
   tag: Documentación
-  text: Actualización de su Agent a 7.84+
+  text: Actualización de la integración de ClickHouse desde versiones de Agent anteriores
+    a la 7.84.
 title: Configuración de Database Monitoring para ClickHouse autohospedado
 ---
 <div class="alert alert-info">
-Esta función está en versión preliminar y requiere Datadog Agent v7.78 o posterior. Los clientes que participen en la versión preliminar del Datadog Database Monitoring para ClickHouse <strong>no recibirán cargos</strong> por el uso incurrido durante el período de versión preliminar. No se requiere habilitación adicional; siga las instrucciones de configuración a continuación para comenzar.
+Esta función está en versión preliminar y requiere Datadog Agent v7.84 o posterior. Si configura Database Monitoring para ClickHouse con una versión de Agent anterior a la 7.84, consulte <a href="/database_monitoring/guide/clickhouse_agent_upgrade/">Actualización de la integración de ClickHouse</a> para otorgar los permisos adicionales antes de actualizar. Los clientes que participen en la versión preliminar de Datadog Database Monitoring para ClickHouse <strong>no recibirán cargos</strong> por el uso incurrido durante el período de versión preliminar. No se requiere habilitación adicional; siga las instrucciones de configuración a continuación para comenzar.
 </div>
 
 El Datadog Database Monitoring (DBM) para ClickHouse proporciona una visibilidad profunda de sus clústeres de ClickHouse mediante la recopilación de métricas de consultas, muestras de consultas en vivo y registros de consultas completadas para ayudarle a resolver problemas y optimizar el rendimiento de las consultas en toda su flota.
@@ -27,17 +28,17 @@ El Datadog Database Monitoring (DBM) para ClickHouse proporciona una visibilidad
 ## Antes de comenzar {#before-you-begin}
 
 Versiones de ClickHouse compatibles
-: 23.x y versiones posteriores (23.x, 24.x, 25.x). Mínimo recomendado: 23.8 LTS.
+: 23.x y versiones posteriores (23.x, 24.x, 25.x, 26.3). Mínimo recomendado: 23.8 LTS.
 
 Versiones de Agent compatibles
-: 7.78+
+: 7.84+
 
 ## Datos recopilados {#data-collected}
 
 El Database Monitoring recopila los siguientes datos de ClickHouse:
 
 **Instancia de base de datos**
-: Recopilación periódica (cada 5 minutos) de información de la instancia, incluyendo la versión, el nombre de host y la configuración. Las etiquetas personalizadas definidas en la opción `tags` se adjuntan a la instancia para filtrar y agrupar por entorno, región, clúster o cualquier otra dimensión personalizada.
+: Recopilación periódica (cada 5 minutos) de información de la instancia, incluyendo la versión, el nombre de servidor y la configuración. Las etiquetas personalizadas definidas en la opción `tags` se adjuntan a la instancia para filtrar y agrupar por entorno, región, clúster o cualquier otra dimensión personalizada.
 
 **Métricas de consultas**
 : Métricas de rendimiento agregadas para las consultas ejecutadas, lo que permite el análisis del comportamiento y las tendencias de las consultas a lo largo del tiempo. Recopilado de `system.query_log`.
@@ -110,7 +111,7 @@ Si no se proporciona este permiso, el Agent no puede ejecutar `EXPLAIN` para las
 
 #### Opcional: Otorgue acceso para hacer un seguimiento de las inserciones asíncronas {#optional-grant-access-for-async-insert-monitoring}
 
-Si habilita el monitoreo de inserciones asíncronas (Datadog Agent 7.83 o posterior), otorgue acceso a las tablas del sistema de inserciones asíncronas:
+Si habilita el monitoreo de inserciones asíncronas (Agent 7.83 o posterior), otorgue acceso a las tablas del sistema de inserciones asíncronas:
 
 ```sql
 GRANT SELECT ON system.asynchronous_inserts TO datadog;
@@ -126,7 +127,7 @@ GRANT SELECT ON system.asynchronous_insert_log TO datadog;
       enabled: true
 ```
 
-### Paso 2: Configure el Datadog Agent {#step-2-configure-the-agent}
+### Paso 2: Configure el Agent {#step-2-configure-the-agent}
 
 Para implementaciones autohospedadas, el Datadog Agent debe conectarse a cada nodo de ClickHouse individualmente. Agregue una entrada `instances` separada por nodo. Un solo Datadog Agent puede hacer un seguimiento de múltiples nodos definiendo múltiples instancias en el mismo archivo de configuración.
 
@@ -222,7 +223,7 @@ Con `env:production`, `server: clickhouse-01` y `port: 8123`, esto produce:
 |-------|------|----------|---------|-------------|
 | `server` | cadena | Sí | - | Nombre de host o dirección IP del servidor ClickHouse. |
 | `port` | entero | No | `8123` | Puerto HTTP. Use `8443` para HTTPS/TLS. El Datadog Agent utiliza la interfaz HTTP, no el protocolo TCP nativo (puerto 9000). |
-| `username` | cadena | No | `default` | Cuenta de usuario de ClickHouse con la que se autentica el Datadog Agent. Datadog recomienda un usuario `datadog` dedicado con permisos limitados. |
+| `username` | cadena  | No       | `default` | Cuenta de usuario de ClickHouse con la que se autentica el Agent. Datadog recomienda un usuario `datadog` dedicado con permisos limitados. |
 | `password` | cadena | No | - | Contraseña para el usuario especificado. |
 | `db` | cadena | No | `default` | Base de datos a la que conectarse. La mayoría de las métricas provienen de tablas del sistema, por lo que `default` suele ser apropiado. |
 
@@ -230,15 +231,15 @@ Con `env:production`, `server: clickhouse-01` y `port: 8123`, esto produce:
 
 | Campo | Tipo | Predeterminado | Descripción |
 |-------|------|---------|-------------|
-| `tls_verify` | Booleano | `false` | Habilitar TLS. Establezca en `true` cuando utilice HTTPS (puerto 8443). |
-| `verify` | Booleano | `true` | Validar el certificado SSL del servidor. Configurar `false` en producción es un riesgo de seguridad. |
+| `tls_verify` | Boolean | `false` | Habilitar TLS. Establezca en `true` cuando utilice HTTPS (puerto 8443). |
+| `verify` | Boolean | `true` | Validar el certificado SSL del servidor. Configurar `false` en producción es un riesgo de seguridad. |
 | `tls_ca_cert` | cadena | - | Ruta a un archivo de certificado de CA personalizado. Úselo cuando ClickHouse esté configurado con un certificado interno o autofirmado. |
 
 ### Configuración de DBM {#dbm-settings}
 
 | Campo | Tipo | Predeterminado | Descripción |
 |-------|------|---------|-------------|
-| `dbm` | Booleano | `false` | Habilitar Database Monitoring. Requerido para la recopilación de métricas de consultas, muestras y finalizaciones. |
+| `dbm` | Boolean | `false` | Habilitar Database Monitoring. Requerido para la recopilación de métricas de consultas, muestras y finalizaciones. |
 
 ### Identificador de base de datos {#database-identifier}
 
@@ -252,8 +253,8 @@ Recopila estadísticas de consulta agregadas desde `system.query_log`.
 
 | Campo | Tipo | Predeterminado | Descripción |
 |-------|------|---------|-------------|
-| `query_metrics.enabled` | Booleano | `true` | Habilitar la recopilación de métricas de consulta. Requiere `dbm: true`. |
-| `query_metrics.collection_interval` | número | `10` | Intervalo de recopilación en segundos. |
+| `query_metrics.enabled` | Boolean | `true` | Habilitar la recopilación de métricas de consulta. Requiere `dbm: true`. |
+| `query_metrics.collection_interval` | number | `10` | Intervalo de recopilación en segundos. |
 
 ### Muestras de consultas {#query-samples}
 
@@ -261,9 +262,9 @@ Recopila las consultas que se están ejecutando actualmente desde `system.proces
 
 | Campo | Tipo | Predeterminado | Descripción |
 |-------|------|---------|-------------|
-| `query_samples.enabled` | Booleano | `true` | Habilitar la recopilación de muestras de consultas. Requiere `dbm: true`. |
-| `query_samples.collection_interval` | número | `1` | Intervalo de recopilación en segundos. |
-| `query_samples.payload_row_limit` | entero | `1000` | Número máximo de consultas activas por instantánea. |
+| `query_samples.enabled` | Boolean | `true` | Habilitar la recopilación de muestras de consultas. Requiere `dbm: true`. |
+| `query_samples.collection_interval` | number | `1` | Intervalo de recopilación en segundos. |
+| `query_samples.payload_row_limit` | integer | `1000` | Número máximo de consultas activas por snapshot. |
 
 ### Finalizaciones de consultas {#query-completions}
 
@@ -272,7 +273,7 @@ Recopila registros de consultas individuales completadas desde `system.query_log
 | Campo | Tipo | Predeterminado | Descripción |
 |-------|------|---------|-------------|
 | `query_completions.enabled` | Booleano | `true` | Habilitar la recopilación de finalizaciones de consultas. Requiere `dbm: true`. |
-| `query_completions.collection_interval` | número | `10` | Intervalo de recopilación en segundos. |
+| `query_completions.collection_interval` | number | `10` | Intervalo de recopilación en segundos. |
 | `query_completions.samples_per_hour_per_query` | número | `15` | Máximo de muestras recopiladas por hora por firma de consulta única. |
 
 ### Inserciones asíncronas pendientes {#pending-async-inserts}
@@ -282,7 +283,7 @@ Recopila instantáneas de búferes de inserción asíncrona pendientes de `syste
 | Campo | Tipo | Predeterminado | Descripción |
 |-------|------|---------|-------------|
 | `collect_pending_async_inserts.enabled` | Booleano | `false` | Habilitar la recopilación de búfer de inserción asíncrona pendiente. Requiere `dbm: true`. |
-| `collect_pending_async_inserts.collection_interval` | número | `10` | Intervalo de recopilación en segundos. |
+| `collect_pending_async_inserts.collection_interval` | number | `10` | Intervalo de recopilación en segundos. |
 | `collect_pending_async_inserts.max_samples_per_collection` | entero | `1000` | Número máximo de búferes recopilados por ejecución. |
 
 ### Vaciados de inserción asíncrona {#async-insert-flushes}

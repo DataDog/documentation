@@ -1,48 +1,47 @@
 ---
-description: RDS Oracle のデータベースモニタリングをインストールして構成する
+description: RDS Oracle 向け Database Monitoring のインストールと構成
 further_reading:
 - link: /integrations/oracle/
-  tag: Documentation
-  text: Basic Oracle インテグレーション
-title: RDS Oracle のデータベースモニタリングの設定
+  tag: ドキュメント
+  text: 基本的な Oracle インテグレーション
+title: RDS Oracle 向け Database Monitoring のセットアップ
 ---
-
 {{% dbm-oracle-definition %}}
 
-読み取り専用ユーザーとしてログインし、Agent でデータベースから直接テレメトリーを収集します。
+Agent は、読み取り専用ユーザーとしてログインし、データベースから直接テレメトリを収集します。
 
-## はじめに
+## 始める前に {#before-you-begin}
 
-{{% dbm-supported-oracle-versions %}}
+{{% dbm-supported-oracle-versions-rds %}}
 
 {{% dbm-supported-oracle-agent-version %}}
 
 パフォーマンスへの影響
-: データベースモニタリングのデフォルトの Agent コンフィギュレーションは保守的ですが、収集間隔やクエリのサンプリングレートなどの設定を調整することで、よりニーズに合ったものにすることができます。ワークロードの大半において、Agent はデータベース上のクエリ実行時間の 1 % 未満、および CPU の 1 % 未満を占めています。<br/><br/>
-データベースモニタリングは、ベースとなる Agent 上のインテグレーションとして動作します ([ベンチマークを参照][1]してください)。
+: Database Monitoring のデフォルトの Agent 設定は保守的ですが、収集間隔やクエリのサンプリングレートなどの設定をニーズに合わせて調整できます。ほとんどのワークロードでは、Agent がデータベースのクエリ実行時間に占める割合は 1% 未満で、CPU 使用率に占める割合も 1% 未満です。<br/><br/>
+Database Monitoring は、ベースとなる Agent 上でインテグレーションとして動作します ([ベンチマークを参照][1])。
 
-プロキシ、ロードバランサー、コネクションプーラー
-: Agent は、監視対象のホストに直接接続する必要があります。Agent をプロキシ、ロードバランサー、コネクションプーラーを経由してデータベースに接続しないようご注意ください。また、各 Agent は基礎となるホスト名を把握し、フェイルオーバーの場合でも常に 1 つのホストのみを使用する必要があります。Datadog Agent が実行中に異なるホストに接続すると、メトリクス値の正確性が失われます。
+プロキシ、ロードバランサー、および接続プーラー
+: Agent は、監視対象のホストに直接接続する必要があります。Agent は、プロキシ、ロードバランサー、または接続プーラーを介してデータベースに接続しないでください。各 Agent は基盤となるホスト名を把握し、フェイルオーバーが発生した場合でも、稼働期間を通じて単一のホストに接続し続ける必要があります。Datadog Agent が実行中に異なるホストに接続すると、メトリクスの値が不正確になります。
 
-データセキュリティへの配慮
-: Agent がお客様のデータベースからどのようなデータを収集するか、またそのデータの安全性をどのように確保しているかについては、[機密情報][6]を参照してください。
+データセキュリティに関する考慮事項
+: Agent がデータベースから収集するデータと、その安全性を確保する方法については、[機密情報][6]を参照します。
 
-## セットアップ
+## セットアップ {#setup}
 
-Oracle データベースで Database Monitoring を有効にするには、次の手順を完了してください。
+Oracle データベースで Database Monitoring を有効にするには、次の手順を完了します。
 
 1. [Datadog ユーザーの作成](#create-the-datadog-user)
-1. [ユーザーにデータベースへのアクセス権を付与する](#grant-the-user-access-to-the-database)
-1. [Agent をインストールする](#install-the-agent)
+1. [ユーザーへのデータベースアクセス権の付与](#grant-the-user-access-to-the-database)
+1. [Agent のインストール](#install-the-agent)
 1. [Agent の構成](#configure-the-agent)
-1. [Oracle インテグレーションをインストールまたは検証する](#install-or-verify-the-oracle-integration)
+1. [Oracle インテグレーションのインストールまたは確認](#install-or-verify-the-oracle-integration)
 1. [セットアップの検証](#validate-the-setup)
 
-### Datadog ユーザーの作成
+### Datadog ユーザーの作成 {#create-the-datadog-user}
 
 {{% dbm-create-oracle-user %}}
 
-### ユーザーにデータベースへのアクセス権を付与する
+### ユーザーへのデータベースアクセス権の付与 {#grant-the-user-access-to-the-database}
 
 ```SQL
 grant create session to datadog ;
@@ -74,67 +73,59 @@ exec rdsadmin.rdsadmin_util.grant_sys_object('V_$DATAGUARD_CONFIG','DATADOG','SE
 exec rdsadmin.rdsadmin_util.grant_sys_object('V_$DATAGUARD_STATS','DATADOG','SELECT',p_grant_option => false);
 exec rdsadmin.rdsadmin_util.grant_sys_object('V_$TRANSACTION','DATADOG','SELECT',p_grant_option => false);
 exec rdsadmin.rdsadmin_util.grant_sys_object('V_$LOCKED_OBJECT','DATADOG','SELECT',p_grant_option => false);
+exec rdsadmin.rdsadmin_util.grant_sys_object('V_$LOCK','DATADOG','SELECT',p_grant_option => false);
+exec rdsadmin.rdsadmin_util.grant_sys_object('GV_$LOCK','DATADOG','SELECT',p_grant_option => false);
 exec rdsadmin.rdsadmin_util.grant_sys_object('DBA_OBJECTS','DATADOG','SELECT',p_grant_option => false);
 exec rdsadmin.rdsadmin_util.grant_sys_object('CDB_DATA_FILES','DATADOG','SELECT',p_grant_option => false);
 exec rdsadmin.rdsadmin_util.grant_sys_object('DBA_DATA_FILES','DATADOG','SELECT',p_grant_option => false);
 ```
-### パスワードを安全に保管
+### パスワードの安全な保管 {#securely-store-your-password}
 {{% dbm-secret %}}
 
-### Agent のインストール
+### Agent のインストール {#install-the-agent}
 
-Agent をどこにインストールするかについては、[DBM セットアップアーキテクチャ][10]のドキュメントを参照してください。Agent は外部の Oracle クライアントを必要としません。
+Agent のインストール先を決めるには、[DBM セットアップアーキテクチャ][10]のドキュメントを参照します。Agentは、外部のOracleクライアントを必要としません。
 
-インストール手順については、[Agent インストール手順][8]を参照してください。
+インストール手順については、[Agent インストール手順][8]を参照します。
 
-### Agent の構成
+### Agent の構成 {#configure-the-agent}
 
-Oracle Agent のコンフィギュレーションファイル `/etc/datadog-agent/conf.d/oracle.d/conf.yaml` を作成します。使用可能なすべての構成オプションは、[サンプルコンフィギュレーションファイル][9]を参照してください。
+Oracle Agent の conf ファイル `/etc/datadog-agent/conf.d/oracle.d/conf.yaml` を作成します。利用可能なすべての構成オプションについては、[サンプル conf ファイル][9]を参照します。
 
-**注:** `7.53.0` 未満の Agent リリースの構成サブディレクトリは `oracle-dbm.d` です。
+**注:**  `7.50.1` から `7.53.0` までの Agent リリースの構成サブディレクトリは `oracle-dbm.d` です。詳細については、[Agent 7.50.1 以降での Oracle インテグレーションの構成][11]を参照します。
 
 ```yaml
 init_config:
 instances:
   - server: '<RDS_INSTANCE_ENDPOINT_1>:<PORT>'
-    service_name: "<SERVICE_NAME>" # Oracle CDB サービス名
+    service_name: "<SERVICE_NAME>" # The Oracle CDB service name
     username: 'datadog'
     password: 'ENC[datadog_user_database_password]'
     dbm: true
-    tags:  # オプション
+    tags:  # Optional
       - 'service:<CUSTOM_SERVICE>'
       - 'env:<CUSTOM_ENV>'
   - server: '<RDS_INSTANCE_ENDPOINT_2>:<PORT>'
-    service_name: "<SERVICE_NAME>" # Oracle CDB サービス名
+    service_name: "<SERVICE_NAME>" # The Oracle CDB service name
     username: 'datadog'
     password: 'ENC[datadog_user_database_password]'
     dbm: true
-    tags:  # オプション
+    tags:  # Optional
       - 'service:<CUSTOM_SERVICE>'
       - 'env:<CUSTOM_ENV>'
 ```
 
-すべての Agent の構成が完了したら、[Datadog Agent を再起動][2]します。
+Agent の構成がすべて完了したら、[Datadog Agent を再起動][2]します。
 
-### Oracle インテグレーションをインストールまたは検証する
+### セットアップの検証 {#validate-the-setup}
 
-#### 初めてインストールする場合
+[Agent の status サブコマンドを実行][3]し、`oracle` が [**Checks**] セクションに表示されることを確認します。Datadog の [Dashboard][5](ダッシュボード) と [Databases][4](データベース) のページに移動して開始します。
 
-Datadog の Integrations ページで、組織用の [Oracle インテグレーション][7]をインストールしてください。これにより、Oracle データベースのパフォーマンスをモニタリングするために使用できる [Oracle ダッシュボード][5]がアカウントにインストールされます。
+## カスタムクエリ{#custom-queries}
 
-#### すでにインストール済みの場合
+Database Monitoringは、Oracleデータベースのカスタムクエリをサポートしています。利用可能な設定オプションの詳細については、[conf.yaml.example][9]を参照してください。
 
-{{% dbm-existing-oracle-integration-setup %}}
-
-### セットアップの検証
-
-[Agent の status サブコマンドを実行][3]し、**Checks** セクションで `oracle` を探します。Datadog の[ダッシュボード][5]と[データベース][4]のページに移動して開始します。
-
-## カスタムクエリ
-
-Database Monitoring は、Oracle データベースのカスタムクエリをサポートしています。使用可能な構成オプションの詳細については、[conf.yaml.example][9] を参照してください。
-
-<div class="alert alert-danger">カスタムクエリを実行すると、Oracle によって追加コストまたは手数料が課される場合があります。</div>
+<div class="alert alert-danger">カスタムクエリを実行すると、Oracleによって追加のコストや料金が請求される場合があります。</div>
 
 [1]: /ja/database_monitoring/agent_integration_overhead/?tab=oracle
 [2]: /ja/agent/configuration/agent-commands/#start-stop-and-restart-the-agent
@@ -146,7 +137,8 @@ Database Monitoring は、Oracle データベースのカスタムクエリを�
 [8]: https://app.datadoghq.com/account/settings/agent/latest
 [9]: https://github.com/DataDog/datadog-agent/blob/main/cmd/agent/dist/conf.d/oracle.d/conf.yaml.example
 [10]: /ja/database_monitoring/architecture/
+[11]: /ja/integrations/guide/oracle-check-upgrade-7.50.1/
 
-## 参考資料
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}

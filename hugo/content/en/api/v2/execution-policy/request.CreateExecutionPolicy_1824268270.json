@@ -1,0 +1,34 @@
+{
+  "data": {
+    "type": "execution_policy",
+    "attributes": {
+      "name": "Cassette AWS Execution Policy exampleexecutionpolicy",
+      "effect": "deny",
+      "action_pattern": {
+        "integration": "INTEGRATION_AWS",
+        "action_fqns": [
+          "com.datadoghq.aws.s3.listS3Buckets"
+        ]
+      },
+      "scope": {
+        "aws": {
+          "rules": [
+            {
+              "target_regions": [
+                "us-east-1"
+              ]
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "name": "Test AWS account",
+          "agent_tags": [
+            "aws_integration_id:34d69378-e778-4bfc-a513-4c8b49ca2676"
+          ]
+        }
+      ]
+    }
+  }
+}

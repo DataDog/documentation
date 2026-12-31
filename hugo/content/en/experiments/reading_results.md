@@ -22,29 +22,39 @@ After you [launch an experiment][1], the experiment results page is the central 
 - **Measure metrics**: Review scorecards that compare control and treatment performance on your decision metrics.
 - **Analyze results further**: Break metric lift down by user segments or plot lift over time to understand how your change performed across cohorts.
 - **Inspect session replays**: Open individual user session replays to see how specific users experienced each variant.
-- **Document learnings**: Record conclusions and takeaways for your team.
+- **Document learnings**: Record a hypothesis and a summary of conclusions for your team.
 
-The following sections explain the metric scorecard and how to explore results.
+## Results summary
 
-## Experiment diagnostics
+The top of the experiment results page summarizes the experiment's status and includes:
+
+- {{< ui >}}Diagnostics{{< /ui >}}: The result of the experiment diagnostics checks.
+- {{< ui >}}Duration{{< /ui >}}: How much of the planned duration has passed.
+- {{< ui >}}Primary metric{{< /ui >}}: How the primary metric changed.
+- {{< ui >}}Exposures{{< /ui >}}: The number of exposures over time.
+
+{{< img src="/product_analytics/experiment/exp_reading_scorecard_v2.png" alt="The experiment results page with a Ready for Decision summary and a Decision Metrics table of control and treatment values, relative lift, and confidence intervals." style="width:90%;" >}}
+
+### Experiment diagnostics
 
 Datadog runs [experiment diagnostics][9] with experiment analysis to check exposure data, metric data, randomization, and analysis health. Review diagnostic warnings before interpreting results, especially when a metric is missing, unexpectedly zero, or marked with a warning.
 
 ## Metric scorecard
 
-The experiment results page shows a scorecard for each decision metric. Each row summarizes how one metric compared between the treatment and control variants.
-
-{{< img src="/product_analytics/experiment/exp_reading_exps_scorecard.png" alt="The experiment results overview showing a decision metrics table with control and treatment values, relative lift, and confidence interval bars for three metrics." style="width:90%;" >}}
-
-### What the scorecard shows
-
-For each metric, the scorecard displays:
+The {{< ui >}}Decision Metrics{{< /ui >}} table shows a scorecard for each decision metric. Each row compares one metric between the treatment and control variants and includes:
 
 - **Control and treatment values**: The average per-subject metric value in each variant.
 - **Relative lift**: The percent change in that average between treatment and control.
 - **Confidence interval**: A range of lift values consistent with the observed data, shown as a bar centered on the relative lift estimate.
 
 The width and interpretation of the confidence interval depend on the experiment's configured [analysis method][2].
+
+Use the lift dropdown above the scorecard to switch views:
+
+- {{< ui >}}Relative lift{{< /ui >}} (default): The lift as a percentage of the control value.
+- {{< ui >}}Absolute lift{{< /ui >}}: The lift in the metric's own units (Treatment − Control).
+- {{< ui >}}Global lift{{< /ui >}}: The estimated effect of rolling out the treatment to all eligible users. See the [Global lift](#global-lift) section.
+- {{< ui >}}Statistical details{{< /ui >}}: Additional statistics for the experiment's analysis method. See the [Statistical details](#statistical-details) section.
 
 {{% collapse-content title="How metrics are calculated" level="h4" expanded=false id="how-metrics-are-calculated" %}}
 
@@ -74,19 +84,34 @@ If [multiple testing correction][8] is enabled, confidence intervals are wider b
 
 ### Global lift
 
-Experiments typically enroll only a subset of eligible users. Switch to the {{< ui >}}Global lift{{< /ui >}} tab on the metric scorecard to estimate how rolling out the treatment to all eligible users would affect your overall metric totals. See [Global Lift][7] for the full methodology.
+Experiments typically enroll only a subset of eligible users. The {{< ui >}}Global lift{{< /ui >}} view estimates how rolling out the treatment to all eligible users would affect your overall metric totals. See [Global Lift][7] for the full methodology.
 
-{{< img src="/product_analytics/experiment/exp_reading_global_lift.png" alt="The Global lift tab of the experiment scorecard showing control and treatment average metric values, coverage, and global lift for each decision metric." style="width:90%;" >}}
+{{< img src="/product_analytics/experiment/exp_reading_global_lift_v2.png" alt="The Decision Metrics table with Global lift selected in the lift dropdown, which is highlighted. For each metric, the table shows control and treatment values, relative lift, coverage, and global lift." style="width:90%;" >}}
 
-For each metric, the {{< ui >}}Global lift{{< /ui >}} tab displays:
+For each metric, the {{< ui >}}Global lift{{< /ui >}} view displays:
 
-- **Control and treatment values**: The average per-subject metric value in each variant—the same values shown on the main scorecard tab.
+- **Control and treatment values**: The average per-subject metric value in each variant—the same values shown in the {{< ui >}}Relative lift{{< /ui >}} view.
+- **Relative lift**: The experiment's local lift, also shown in the {{< ui >}}Relative lift{{< /ui >}} view.
 - **Coverage**: The estimated proportion of your global metric total associated with the experiment's eligible population (excluding the effect of the experiment).
 - **Global lift**: The estimated change to your overall metric totals if the treatment were released to all eligible users. Datadog calculates global lift as the product of coverage and the experiment's local (relative) lift.
 
-## Holdout results
+### Statistical details
 
-For a [holdout][10], the scorecard compares the shipped-changes group with the control group. Preliminary results give an early read while changes roll out. The primary analysis measures the combined effect during the analysis phase. See [Interpret results][11].
+The {{< ui >}}Statistical details{{< /ui >}} view shows additional statistics for the experiment's [analysis method][2], beyond the group means and lift estimates. When [CUPED][15] is on, the statistics use the CUPED-adjusted results. See [Lift and Interval Calculations][12] and [Expected Regret and EVSI][13] for the full methodology.
+
+For fixed-sample, sequential, and sequential hybrid analysis, the view includes:
+
+- **Standard Error**: The standard error of the relative lift estimate, in percentage points. A smaller value means a more precise estimate.
+- **p-value**: Smaller values mean stronger evidence of a real effect. For the technical interpretation for each analysis method, see [Lift and Interval Calculations][14].
+- **z-score**: The number of standard errors between the lift estimate and zero. The sign shows the direction of the change, not whether it is desirable.
+
+For Bayesian analysis, the view includes:
+
+- **Prob. Beats Control**: The posterior probability that the treatment moves the metric in the desired direction.
+- **Min. Expected Regret**: The lift you lose if the better-looking variant turns out to be the wrong choice, averaged over the chance that it is. Datadog shows it as a percentage of the control value.
+- **EVSI**: The expected value of sample information, as a percentage of the control value. EVSI quantifies how much the minimum expected regret would decrease if the experiment kept running at its recent traffic. If EVSI is small compared with the minimum expected regret, collecting more data is expected to add little value. The column heading's tooltip shows the period and traffic that Datadog assumes.
+
+A dash (—) means that a statistic isn't available. For EVSI, hover over the dash to see why.
 
 ## Exploring results
 
@@ -96,14 +121,15 @@ From the metric scorecard, hover over a metric name to view exploration options.
 
 Click {{< ui >}}Chart{{< /ui >}} on any metric to open an interactive visualization of how a metric performed during the experiment. Within the chart, you can:
 
-- **Split by segmentation properties**: Compare lift across cohorts such as device type or user tier. Properties reflect subject attributes at the initial time of exposure.
-- **Plot lift over time**: See how lift trends across the experiment, plotted by calendar date or by days since each subject's first experiment exposure.
-- **Add filters**: Narrow the chart to a specific subset of subjects.
-- **Switch lift types**: Toggle between relative lift and absolute lift (Treatment − Control).
+- **Split by segmentation properties**: Use the {{< ui >}}Split by{{< /ui >}} dropdown to compare lift across cohorts such as device type or user tier. Properties reflect subject attributes at the initial time of exposure.
+- **Plot lift over time**: Set {{< ui >}}Visualization{{< /ui >}} to {{< ui >}}Time series{{< /ui >}}, then use the {{< ui >}}X-axis{{< /ui >}} dropdown to plot lift by {{< ui >}}Experiment dates{{< /ui >}} or by {{< ui >}}Time since assignment{{< /ui >}}.
+- **Add filters**: Click {{< ui >}}Add Filter{{< /ui >}} to narrow the chart to a specific subset of subjects.
+- **Switch lift types**: Use the {{< ui >}}Lift calculation{{< /ui >}} dropdown to switch between relative lift and absolute lift.
+- **Turn CUPED on or off**: Use the {{< ui >}}CUPED{{< /ui >}} dropdown to compare [CUPED][15]-adjusted results with unadjusted results.
 
-The example below shows a segment-level breakout by country. Use this view to understand when certain cohorts reacted differently to the new experience.
+Splitting by a property such as country shows whether the treatment affected some cohorts differently than others.
 
-{{< img src="/product_analytics/experiment/exp_segment_view.png" alt="Segment-level view of a metric split by Country ISO Code, showing a bar chart of relative lift and a data table with control and treatment values per country." style="width:90%;" >}}
+{{< img src="/product_analytics/experiment/exp_segment_view_v2.png" alt="The Chart view for a Revenue metric split by Country, showing a column chart of relative lift with confidence intervals and a table of CUPED-adjusted lift per country." style="width:90%;" >}}
 
 ### Copy SQL
 
@@ -114,6 +140,15 @@ For [warehouse-native metrics][3], click {{< ui >}}Copy SQL{{< /ui >}} to copy a
 ### Replays
 
 For metrics built on [RUM][4] or [Product Analytics][5] data, click {{< ui >}}Replays{{< /ui >}} to watch [session replays][6] for users enrolled in the experiment. Review how subjects in each variant experienced the product.
+
+## Holdout results
+
+For a [holdout][10], the scorecard compares users who receive the shipped changes from the included experiments against a control group that keeps the original experiences. Holdout results come in two stages:
+
+- **Preliminary results**: An early, directional read while changes are still rolling out. These results do not reflect the full combined effect.
+- **Primary analysis**: The combined effect of all shipped changes, measured during the holdout's analysis phase.
+
+For more information, see [Interpret results][11].
 
 ## Further reading
 {{< partial name="whats-next/whats-next.html" >}}
@@ -129,3 +164,7 @@ For metrics built on [RUM][4] or [Product Analytics][5] data, click {{< ui >}}Re
 [9]: /experiments/diagnostics/
 [10]: /experiments/holdouts/
 [11]: /experiments/holdouts/#interpret-results
+[12]: /experiments/statistics/lift_and_interval_calculations/
+[13]: /experiments/statistics/expected_regret_and_evsi/
+[14]: /experiments/statistics/lift_and_interval_calculations/#calculate-the-interval
+[15]: /experiments/statistics/cuped/

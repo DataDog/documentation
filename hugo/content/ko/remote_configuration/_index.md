@@ -11,13 +11,13 @@ description: 인프라에 배포된 Agent, SDK, Observability Pipelines Worker�
   원격으로 구성하고 동작을 변경하세요.
 further_reading:
 - link: /security/application_security/how-appsec-works/#built-in-protection
-  tag: 설명서
+  tag: 문서
   text: 애플리케이션 보안 모니터링의 작동 방식
 - link: /dynamic_instrumentation/
-  tag: 설명서
+  tag: 문서
   text: Dynamic Instrumentation
 - link: /security/workload_protection/
-  tag: 설명서
+  tag: 문서
   text: Workload Protection 설정
 - link: https://www.datadoghq.com/blog/single-step-instrumentation-rules/
   tag: 블로그
@@ -150,6 +150,7 @@ Remote Configuration을 활성화하려면 다음 단계를 따르세요.
 | Workload Protection | [Workload Protection][3] |
 | Observability Pipelines | Observability Pipelines에 사용하는 [API 키에서 Remote Configuration이 활성화되어][32] 있는지 확인하세요. |
 | Sensitive Data Scanner  | [클라우드 스토리지](/security/sensitive_data_scanner/setup/cloud_storage/?tab=newawsaccount)                       |
+| Data Observability      | [PostgreSQL](/data_observability/quality_monitoring/transactional_databases/postgres/#enable-remote-configuration) |
 | 프라이빗 액션 러너   | [프라이빗 액션 개요](/actions/private_actions/)                                                          |
 | Feature Flags | [Server-Side Feature Flags](/feature_flags/server/)                                                            |
 

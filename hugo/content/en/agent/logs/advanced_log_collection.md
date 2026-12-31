@@ -24,7 +24,7 @@ further_reading:
   tag: Glossary
   text: 'Glossary entry for "tail"'
 algolia:
-  tags: ['advanced log filter']
+  tags: ['advanced log filter', 'log rotation', 'file fingerprinting', 'duplicate logs', 'unreliable mount', 'azure files']
 ---
 
 After you set up [log collection][1], you can customize your collection configuration:
@@ -39,6 +39,8 @@ After you set up [log collection][1], you can customize your collection configur
 - [Tail directories using wildcards](#tail-directories-using-wildcards)
   - [Prioritize tailed files by modification time](#prioritize-tailed-files-by-modification-time)
 - [Log file encodings](#log-file-encodings)
+- [Detect log rotation with file fingerprinting](#detect-log-rotation-with-file-fingerprinting)
+  - [Collect logs from SMB/CIFS and Azure Files mounts](#collect-logs-from-smbcifs-and-azure-files-mounts)
 - [Global processing rules](#global-processing-rules)
 - [Further Reading](#further-reading)
 
@@ -766,7 +768,7 @@ This feature requires Agent version 7.40.0 or above.
 
 The Agent limits how many files it can tail simultaneously with the `logs_config.open_files_limit` parameter. If the number of files matching your configured log sources (such as wildcards) is within the limit, the Agent tails all of them. If more files match than the limit allows, the Agent prioritizes by sorting filenames in reverse lexicographic order, so files with newer timestamps or higher numbers are tailed first.
 
-If filenames don’t follow sequential or timestamped patterns, the default ordering may not be ideal. To prioritize by modification time instead, set `logs_config.file_wildcard_selection_mode` to `by_modification_time`. With this setting, the Agent tails the most recently modified files first.
+If filenames don't follow sequential or timestamped patterns, the default ordering may not be ideal. To prioritize by modification time instead, set `logs_config.file_wildcard_selection_mode` to `by_modification_time`. With this setting, the Agent tails the most recently modified files first.
 
 **Example**:
 - `open_files_limit` = 500
@@ -815,6 +817,281 @@ logs:
 ```
 
 **Note**: The `encoding` parameter is only applicable when the `type` parameter is set to `file`.
+
+## Detect log rotation with file fingerprinting
+
+File fingerprinting requires Agent v7.72.0 or later.
+
+By default, the Agent uses file metadata to detect that a log file was rotated or truncated: the file's inode (Linux and macOS) and its size. On Windows and on network file systems such as NFS, SMB/CIFS, and Azure Files, this metadata can be delayed, stale, or reused. As a result, the Agent can miss a rotation, detect a rotation that did not happen, or read the same logs more than once, which causes duplicate or missing logs.
+
+With file fingerprinting, the Agent identifies a file by its content instead. On each file scan, the Agent calculates a checksum from the first lines or bytes of the file. If the checksum changes, the Agent treats the file as rotated: it finishes reading the previous file and reads the new file from the beginning.
+
+File fingerprinting is disabled by default. Enable it if you see duplicate or missing logs when your log files rotate, especially on Windows or on network file systems.
+
+| Parameter              | Description                                                        |
+|------------------------|--------------------------------------------------------------------|
+| `fingerprint_strategy` | The fingerprint strategy: `line_checksum`, `byte_checksum`, or `disabled`. Defaults to `disabled`. Datadog recommends `line_checksum` for line-delimited text logs. Use `byte_checksum` if line boundaries are unreliable or the first lines can be large. |
+| `count`                | The number of lines (`line_checksum`) or bytes (`byte_checksum`) used to calculate the fingerprint. Must be greater than `0`. In the global configuration, defaults to `1` line or `1024` bytes. |
+| `count_to_skip`        | The number of lines or bytes to skip before calculating the fingerprint. Defaults to `0`. |
+| `max_bytes`            | The maximum number of bytes read to calculate a `line_checksum` fingerprint. Defaults to `100000`. Not used by `byte_checksum`. |
+
+### Enable file fingerprinting for all file sources
+
+You can enable file fingerprinting globally in the Agent's [main configuration file][5] or through an environment variable.
+
+{{< tabs >}}
+{{% tab "Configuration files" %}}
+
+In the `datadog.yaml` file:
+
+```yaml
+logs_config:
+  fingerprint_config:
+    fingerprint_strategy: line_checksum
+    count: 1
+```
+
+{{% /tab %}}
+{{% tab "Environment Variable" %}}
+
+Use the environment variables `DD_LOGS_CONFIG_FINGERPRINT_CONFIG_FINGERPRINT_STRATEGY` and `DD_LOGS_CONFIG_FINGERPRINT_CONFIG_COUNT` to configure file fingerprinting, for example:
+
+```shell
+DD_LOGS_CONFIG_FINGERPRINT_CONFIG_FINGERPRINT_STRATEGY=line_checksum
+DD_LOGS_CONFIG_FINGERPRINT_CONFIG_COUNT=1
+```
+
+{{% /tab %}}
+{{% tab "Datadog Operator" %}}
+
+Use the `spec.override.[key].env` parameter in your Datadog Operator manifest to set the `DD_LOGS_CONFIG_FINGERPRINT_CONFIG_FINGERPRINT_STRATEGY` and `DD_LOGS_CONFIG_FINGERPRINT_CONFIG_COUNT` environment variables, where `[key]` is `nodeAgent`. For example:
+
+```yaml
+apiVersion: datadoghq.com/v2alpha1
+kind: DatadogAgent
+metadata:
+  name: datadog
+spec:
+  override:
+    nodeAgent:
+      env:
+        - name: DD_LOGS_CONFIG_FINGERPRINT_CONFIG_FINGERPRINT_STRATEGY
+          value: "line_checksum"
+        - name: DD_LOGS_CONFIG_FINGERPRINT_CONFIG_COUNT
+          value: "1"
+```
+
+{{% /tab %}}
+{{% tab "Helm" %}}
+
+Use the `datadog.env` parameter in the Helm chart to set the `DD_LOGS_CONFIG_FINGERPRINT_CONFIG_FINGERPRINT_STRATEGY` and `DD_LOGS_CONFIG_FINGERPRINT_CONFIG_COUNT` environment variables. For example:
+
+```yaml
+datadog:
+  env:
+    - name: DD_LOGS_CONFIG_FINGERPRINT_CONFIG_FINGERPRINT_STRATEGY
+      value: "line_checksum"
+    - name: DD_LOGS_CONFIG_FINGERPRINT_CONFIG_COUNT
+      value: "1"
+```
+
+{{% /tab %}}
+{{< /tabs >}}
+
+[Restart the Agent][9] to apply the configuration.
+
+### Enable file fingerprinting for a single source
+
+A `fingerprint_config` set on a log source replaces the global configuration for that source. For example, to enable file fingerprinting for one source:
+
+{{< tabs >}}
+{{% tab "Configuration file" %}}
+
+```yaml
+logs:
+  - type: file
+    path: /var/log/myapp/*.log
+    service: myapp
+    source: myapp
+    fingerprint_config:
+      fingerprint_strategy: line_checksum
+      count: 1
+      max_bytes: 100000
+```
+
+{{% /tab %}}
+{{% tab "Docker" %}}
+
+In a Docker environment, use the label `com.datadoghq.ad.logs` on the container that is sending the logs, to specify the `fingerprint_config`. For example:
+
+```yaml
+ labels:
+    com.datadoghq.ad.logs: >-
+      [{
+        "source": "myapp",
+        "service": "myapp",
+        "fingerprint_config": {
+          "fingerprint_strategy": "line_checksum",
+          "count": 1,
+          "max_bytes": 100000
+        }
+      }]
+```
+
+**Note**: The label value must follow JSON syntax, which means you should not include any trailing commas or comments.
+
+{{% /tab %}}
+{{% tab "Kubernetes" %}}
+
+In a Kubernetes environment, use the pod annotation `ad.datadoghq.com` on your pod to specify the `fingerprint_config`. For example:
+
+```yaml
+apiVersion: apps/v1
+metadata:
+  name: myapp
+spec:
+  selector:
+    matchLabels:
+      app: myapp
+  template:
+    metadata:
+      annotations:
+        ad.datadoghq.com/<CONTAINER_NAME>.logs: >-
+          [{
+            "source": "myapp",
+            "service": "myapp",
+            "fingerprint_config": {
+              "fingerprint_strategy": "line_checksum",
+              "count": 1,
+              "max_bytes": 100000
+            }
+          }]
+      labels:
+        app: myapp
+      name: myapp
+    spec:
+      containers:
+        - name: '<CONTAINER_NAME>'
+          image: myapp:latest
+```
+
+**Note**: The annotation value must follow JSON syntax, which means you should not include any trailing commas or comments.
+
+{{% /tab %}}
+{{< /tabs >}}
+
+**Notes**:
+- A source's `fingerprint_config` does not inherit values from the global configuration. Set `count` and, for `line_checksum`, `max_bytes`. If a required value is missing, the Agent does not collect logs from the source and reports `Invalid logs configuration` in the Agent log.
+- To disable file fingerprinting for one source when it is enabled globally, set `fingerprint_strategy: disabled` for that source.
+
+### Choose the fingerprinted content
+
+The fingerprint must stay the same while the Agent tails a file, and must differ between consecutive files. If each file starts with the same header, such as a CSV header or a banner, use `count_to_skip` to skip it. Otherwise, the new file has the same fingerprint as the previous file and the Agent does not detect the rotation.
+
+For example, to skip a two-line header and fingerprint the next line:
+
+```yaml
+fingerprint_config:
+  fingerprint_strategy: line_checksum
+  count: 1
+  count_to_skip: 2
+  max_bytes: 100000
+```
+
+<div class="alert alert-warning">The Agent does not tail a file until it contains at least <code>count_to_skip</code> + <code>count</code> lines or bytes. Empty files and files smaller than this threshold are not collected until they grow. Keep <code>count</code> and <code>count_to_skip</code> small, or disable file fingerprinting for sources whose files are often smaller than the threshold.</div>
+
+### Verify file fingerprinting
+
+Fingerprint details appear in the Agent status output in Agent v7.74.0 or later.
+
+Run the Agent's [status subcommand][6]. In the `Logs Agent` section, each tailed file shows a `Fingerprint Config` entry with the active `Strategy`, `Count`, `CountToSkip`, and, for `line_checksum`, `MaxBytes`. `Source: per-source` indicates that the source's own `fingerprint_config` is used.
+
+Starting with Agent v7.84.0, the Agent status reports files that match a log source but aren't tailed because of their fingerprint. One of the following messages appears under that source:
+
+- `Not tailing <PATH>: too short to fingerprint (needs <N> lines)`: The file is smaller than the fingerprint threshold. The Agent collects it from the beginning after it grows. If this persists, lower `count` or `count_to_skip`.
+- `Not tailing <PATH>: its fingerprint could not be computed (<ERROR>)`: The Agent cannot read the beginning of the file, for example because of a permission or file system error.
+
+### Collect logs from SMB/CIFS and Azure Files mounts
+
+The `unreliable_mount` profile requires Agent v7.84.4 or later and is intended for Linux, where it reads fingerprints directly from the file share. On other platforms it still changes the fingerprint defaults and the rotation handoff, but doesn't bypass the cache. To detect rotation by content on Windows or macOS, use `fingerprint_config` instead.
+
+On Linux, the SMB/CIFS client can return cached content for a file after the file was rotated on the file share. On these mounts, file fingerprinting alone can read the previous file's content, miss the rotation, and send the same logs again. For log files on SMB/CIFS mounts, including Azure Files, enable the `unreliable_mount` profile.
+
+| Parameter                | Description                                                        |
+|--------------------------|--------------------------------------------------------------------|
+| `enabled`                | When `true`, applies the profile to all file log sources on the Agent. Defaults to `false`. |
+| `rotation_drain_timeout` | The maximum number of seconds the Agent keeps reading a rotated file before it closes it. Used in place of `logs_config.close_timeout`. Defaults to `60`. |
+
+{{< tabs >}}
+{{% tab "Configuration files" %}}
+
+In the `datadog.yaml` file:
+
+```yaml
+logs_config:
+  unreliable_mount:
+    enabled: true
+```
+
+{{% /tab %}}
+{{% tab "Environment Variable" %}}
+
+Use the environment variable `DD_LOGS_CONFIG_UNRELIABLE_MOUNT_ENABLED` to enable the profile, for example:
+
+```shell
+DD_LOGS_CONFIG_UNRELIABLE_MOUNT_ENABLED=true
+```
+
+{{% /tab %}}
+{{% tab "Datadog Operator" %}}
+
+Use the `spec.override.[key].env` parameter in your Datadog Operator manifest to set the `DD_LOGS_CONFIG_UNRELIABLE_MOUNT_ENABLED` environment variable, where `[key]` is `nodeAgent`. For example:
+
+```yaml
+apiVersion: datadoghq.com/v2alpha1
+kind: DatadogAgent
+metadata:
+  name: datadog
+spec:
+  override:
+    nodeAgent:
+      env:
+        - name: DD_LOGS_CONFIG_UNRELIABLE_MOUNT_ENABLED
+          value: "true"
+```
+
+{{% /tab %}}
+{{% tab "Helm" %}}
+
+Use the `datadog.env` parameter in the Helm chart to set the `DD_LOGS_CONFIG_UNRELIABLE_MOUNT_ENABLED` environment variable. For example:
+
+```yaml
+datadog:
+  env:
+    - name: DD_LOGS_CONFIG_UNRELIABLE_MOUNT_ENABLED
+      value: "true"
+```
+
+{{% /tab %}}
+{{< /tabs >}}
+
+[Restart the Agent][9] to apply the configuration.
+
+When the profile is enabled:
+- On Linux, the Agent reads fingerprints directly from the file share, bypassing the cache. Log collection still uses cached reads. On other platforms, fingerprint reads are unchanged.
+- If `logs_config.fingerprint_config.fingerprint_strategy` is not set, the Agent uses `line_checksum` with a `count` of `1` and a `max_bytes` of `4096`. If you set `fingerprint_strategy` explicitly, including to `disabled`, the Agent keeps your setting.
+- After a rotation, the Agent finishes reading the rotated file before it opens the new file at the same path. The rotated file is closed after 30 seconds without new data, or after `rotation_drain_timeout`, whichever comes first. The new file is then read from the beginning.
+
+For best results on SMB/CIFS mounts:
+- Use a wildcard in `path`, even for a single file. For example, use `/mnt/share/logs/*.log`, or `/mnt/share/logs/[a]pp.log` to match only `app.log`. Avoid patterns such as `app.log*` that also match rotated files.
+- If your workload allows it, mount the file share with the `cache=none` option. Mount options apply to new mounts only. On Kubernetes, add the option to the `mountOptions` of the StorageClass or PersistentVolume, then recreate the pods that use the volume.
+- Make sure the Agent user can read the log files directly.
+
+**Notes**:
+- Each rotation pauses collection of the new file for at least 30 seconds. If the new file is rotated away before the Agent finishes reading the previous file, the Agent never reads the new file.
+- Fingerprint reads fetch up to `max_bytes` from the file share on every file scan. To reduce I/O, increase `logs_config.file_scan_period` (default `1` second).
+- If a fingerprint read fails, the Agent does not retry it through the cache. A new file is not tailed until a read succeeds, and the Agent status shows `its fingerprint could not be computed`. A file that is already tailed continues to be collected.
+- If logs are lost after a rotation, the Agent log contains `bytes remaining unread for file`. If the message mentions the rotation close timeout, increase `logs_config.unreliable_mount.rotation_drain_timeout`. For more information, see [Troubleshoot missing log bytes][10].
 
 ## Global processing rules
 
@@ -912,3 +1189,5 @@ Integration-specific rules completely override global rules for the particular i
 [6]: /agent/configuration/agent-commands/#agent-information
 [7]: /agent/logs/auto_multiline_detection
 [8]: /agent/logs/auto_multiline_detection_legacy
+[9]: /agent/configuration/agent-commands/#start-stop-and-restart-the-agent
+[10]: /agent/troubleshooting/missing_log_bytes/

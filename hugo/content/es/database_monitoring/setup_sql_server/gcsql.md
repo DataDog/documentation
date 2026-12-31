@@ -1,42 +1,47 @@
 ---
-description: Instala y configura Database Monitoring para SQL Server gestionado por
-  Google Cloud SQL.
+description: Instale y configure Database Monitoring para SQL Server administrado
+  en Google Cloud SQL
 further_reading:
 - link: /integrations/sqlserver/
   tag: Documentación
-  text: Integración SQL Server básica
+  text: Integración de SQL Server
 - link: /database_monitoring/guide/sql_deadlock/
   tag: Documentación
-  text: Configurar la monitorización de interbloqueos
+  text: Configure Deadlock Monitoring
 - link: /database_monitoring/guide/sql_extended_events/
   tag: Documentación
-  text: Configurar la finalización de consultas y la recopilación de errores de consulta
-title: Configuración de Database Monitoring para SQL Server gestionado por Google
+  text: Configure la recopilación de consultas completadas y errores de consultas
+- link: /database_monitoring/guide/parameterized_queries/
+  tag: Documentación
+  text: Captura de valores de parámetros de consultas SQL
+- link: /database_monitoring/guide/sql_real_execution_plans/
+  tag: Documentación
+  text: Recopilación de planes de ejecución reales
+title: Configuración de Database Monitoring para SQL Server administrado en Google
   Cloud SQL
 ---
+Database Monitoring proporciona una visibilidad profunda de sus bases de datos Microsoft SQL Server al exponer métricas de consultas, muestras de consultas, planes de ejecución, estados de bases de datos, conmutaciones por error y eventos.
 
-Database Monitoring te proporciona una amplia visibilidad de tus bases de datos Microsoft SQL Server mediante la exposición de métricas de consultas, muestras de consultas, explain-plans, estados de bases de datos, conmutaciones por error y eventos.
+Complete los siguientes pasos para habilitar Database Monitoring con su base de datos:
 
-Sigue los siguientes pasos para habilitar Database Monitoring con tu base de datos:
+1. [Otorgue al Agent acceso a la base de datos](#grant-the-agent-access)
+2. [Instale y configure el Agent](#install-and-configure-the-agent)
+3. [Instale la integración de Cloud SQL](#install-the-cloud-sql-integration)
 
-1. [Concede al Agent acceso a la base de datos](#grant-the-agent-access).
-2. [Instala y configura el Agent](#install-and-configure-the-agent).
-3. [Instala la integración Cloud SQL](#install-the-cloud-sql-integration).
-
-## Antes de empezar
+## Antes de comenzar {#before-you-begin}
 
 Versiones de SQL Server compatibles
-: 2014, 2016, 2017, 2019, 2022
+: 2014, 2016, 2017, 2019, 2022, 2025 (requiere Agent 7.79+)
 
 {{% dbm-sqlserver-before-you-begin %}}
 
-## Conceder acceso al Agent
+## Otorgue al Agent acceso {#grant-the-agent-access}
 
-El Datadog Agent requiere acceso de sólo lectura al servidor de la base de datos para recopilar estadísticas y consultas.
+El Datadog Agent requiere acceso de solo lectura al servidor de base de datos para recopilar estadísticas y consultas.
 
-Crea un usuario `datadog` [en la instancia de Cloud SQL][1].
+Cree un usuario `datadog` [en la instancia de Cloud SQL][1].
 
-Para mantener un acceso de sólo lectura para el Agent, elimina el usuario `datadog` del `CustomerDbRootRole` predeterminado. En su lugar, concede únicamente los permisos explícitos requeridos por el Agent.
+Para mantener el acceso de solo lectura para el Agent, elimine el usuario `datadog` del `CustomerDbRootRole` predeterminado. En su lugar, otorgue solo los permisos explícitos requeridos por el Agent.
 
 ```SQL
 GRANT VIEW SERVER STATE to datadog as CustomerDbRootRole;
@@ -44,23 +49,24 @@ GRANT VIEW ANY DEFINITION to datadog as CustomerDbRootRole;
 ALTER SERVER ROLE CustomerDbRootRole DROP member datadog;
 ```
 
-Crea el usuario `datadog` en cada base de datos de aplicaciones adicional:
+Cree el usuario `datadog` en cada base de datos de aplicación adicional:
+
 ```SQL
 USE [database_name];
 CREATE USER datadog FOR LOGIN datadog;
 ```
 
-Esto es necesario porque Google Cloud SQL no permite conceder el permiso `CONNECT ANY DATABASE`. El Datadog Agent necesita conectarse a cada base de datos para recopilar estadísticas de E/S de archivos específicas de la base de datos.
+Esto es necesario porque Google Cloud SQL no permite otorgar `CONNECT ANY DATABASE`. El Datadog Agent necesita conectarse a cada base de datos para recopilar estadísticas de E/S de archivos específicas de la base de datos.
 
-## Instala y configura el Agent
+## Instale y configure el Agent {#install-and-configure-the-agent}
 
-Dado que Google Cloud no permite el acceso directo al host, el Datadog Agent debe instalarse en un host distinto donde pueda comunicarse con el host de SQL Server. Existen varias opciones para instalar y ejecutar el Agent.
+Google Cloud no otorga acceso directo al servidor, por lo que el Datadog Agent debe instalarse en un servidor independiente desde el que pueda comunicarse con el servidor de SQL Server. Existen varias opciones para instalar y ejecutar el Agent.
 
 {{< tabs >}}
-{{% tab "Host Windows" %}}
-Para empezar a recopilar telemetría de SQL Server, primero [instala el Datadog Agent][1].
+{{% tab "Servidor de Windows" %}}
+Para comenzar a recopilar telemetría de SQL Server, primero [instale el Datadog Agent][1].
 
-Crea el archivo de configuración de SQL Server Agent `C:\ProgramData\Datadog\conf.d\sqlserver.d\conf.yaml`. Para ver todas las opciones de configuración disponibles, consulta el [archivo de configuración de ejemplo][2].
+Cree el archivo de configuración del Agent para SQL Server `C:\ProgramData\Datadog\conf.d\sqlserver.d\conf.yaml`. Consulte el [archivo de configuración de ejemplo][2] para ver todas las opciones de configuración disponibles.
 
 ```yaml
 init_config:
@@ -80,41 +86,42 @@ instances:
       instance_id: '<INSTANCE_ID>'
 ```
 
-Para obtener información adicional sobre la configuración de los campos `project_id` y `instance_id`, consulta las [especificaciones para la integración SQL Server][3].
+Consulte la [especificación de la integración de SQL Server][3] para obtener información adicional sobre cómo configurar los campos `project_id` y `instance_id`.
 
-Para utilizar la [autenticación de Windows][4], configura `connection_string: "Trusted_Connection=yes"` y omite los campos `username` y `password`.
+Para utilizar [Windows Authentication][4], configure `connection_string: "Trusted_Connection=yes"` y omita los campos `username` y `password`.
 
-Utiliza las etiquetas (tags) `service` y `env` para vincular la telemetría de tu base de datos a otras telemetrías mediante un esquema común de etiquetado. Consulta [Etiquetado de servicio unificado][5] sobre cómo se utilizan estas etiquetas (tags) a lo largo de Datadog.
+Utilice las etiquetas `service` y `env` para vincular su telemetría de base de datos con otra telemetría a través de un esquema de etiquetado común. Consulte [Unified Service Tagging][5] sobre cómo se usan estas etiquetas en Datadog.
 
-### Guarda tu contraseña de forma segura
+### Almacene su contraseña de forma segura {#securely-store-your-password}
 {{% dbm-secret %}}
 
-### Controladores compatibles
+### Controladores compatibles {#supported-drivers}
 
-#### Microsoft ADO
+#### Microsoft ADO {#microsoft-ado}
 
-El proveedor [ADO][6] recomendado es el [controlador de Microsoft OLE DB][7]. Asegúrate de que el controlador está instalado en el host donde se ejecuta el Agent.
+El proveedor [ADO][6] recomendado es [Microsoft OLE DB Driver][7]. Asegúrese de que el controlador esté instalado en el servidor donde se ejecuta el Agent.
+
 ```yaml
 connector: adodbapi
 adoprovider: MSOLEDBSQL19  # Replace with MSOLEDBSQL for versions 18 and lower
 ```
 
-Los otros dos proveedores, `SQLOLEDB` y `SQLNCLI`, están considerados obsoletos por Microsoft y ya no deben utilizarse.
+Los otros dos proveedores, `SQLOLEDB` y `SQLNCLI`, se consideran obsoletos según Microsoft y ya no deben utilizarse.
 
-#### ODBC
+#### ODBC {#odbc}
 
-El controlador ODBC recomendado es [Microsoft ODBC][8]. A partir del Agent v7.51, el controlador ODBC 18 para SQL Server se incluye en el Agent para Linux. Para Windows, asegúrate de que el controlador está instalado en el host donde se ejecuta el Agent.
+El controlador ODBC recomendado es [Microsoft ODBC Driver][8]. A partir del Agent 7.51, ODBC Driver 18 for SQL Server se incluye en el Agent para Linux. Para Windows, asegúrese de que el controlador esté instalado en el servidor donde se ejecuta el Agent.
 
 ```yaml
 connector: odbc
 driver: 'ODBC Driver 18 for SQL Server'
 ```
 
-Una vez terminada la configuración del Agent, [reinicia el Datadog Agent][9].
+Una vez completada toda la configuración del Agent, [reinicie el Datadog Agent][9].
 
-### Validación
+### Validar {#validate}
 
-[Ejecuta el subcomando de estado del Agent][10] y busca `sqlserver` en la sección **Checks** o visita la página [Bases de datos][11] de Datadog para empezar.
+[Ejecute el subcomando status del Agent][10] y busque `sqlserver` en la sección **Checks**. Navegue a la página [Databases][11] en Datadog para comenzar.
 
 
 [1]: https://app.datadoghq.com/account/settings/agent/latest?platform=windows
@@ -129,14 +136,14 @@ Una vez terminada la configuración del Agent, [reinicia el Datadog Agent][9].
 [10]: /es/agent/configuration/agent-commands/#agent-status-and-information
 [11]: https://app.datadoghq.com/databases
 {{% /tab %}}
-{{% tab "Host Linux" %}}
-Para empezar a recopilar telemetría de SQL Server, primero [instala el Datadog Agent][1].
+{{% tab "Servidor Linux" %}}
+Para comenzar a recopilar telemetría de SQL Server, primero [instale el Datadog Agent][1].
 
-En Linux, el Datadog Agent requiere además la instalación de un controlador ODBC SQL Server, por ejemplo, el [controlador ODBC de Microsoft][2]. Una vez instalado el controlador ODBC SQL Server, copia los archivos `odbc.ini` y `odbcinst.ini` en la carpeta `/opt/datadog-agent/embedded/etc`.
+En Linux, el Datadog Agent requiere además la instalación de un controlador ODBC SQL Server; por ejemplo, el [Microsoft ODBC driver][2]. Una vez instalado un controlador ODBC para SQL Server, copie los archivos `odbc.ini` y `odbcinst.ini` en la carpeta `/opt/datadog-agent/embedded/etc`.
 
-Utiliza el conector `odbc` y especifica el controlador adecuado, como se indica en el archivo `odbcinst.ini`.
+Utilice el conector `odbc` y especifique el controlador adecuado como se indica en el archivo `odbcinst.ini`.
 
-Crea el archivo de configuración de SQL Server Agent `/etc/datadog-agent/conf.d/sqlserver.d/conf.yaml`. Para ver todas las opciones de configuración disponibles, consulta el [archivo de configuración de ejemplo][3].
+Cree el archivo de configuración del Agent para SQL Server `/etc/datadog-agent/conf.d/sqlserver.d/conf.yaml`. Consulte el [archivo de configuración de ejemplo][3] para ver todas las opciones de configuración disponibles.
 
 ```yaml
 init_config:
@@ -156,15 +163,15 @@ instances:
       instance_id: '<INSTANCE_ID>'
 ```
 
-Para obtener información adicional sobre la configuración de los campos `project_id` y `instance_id`, consulta las [especificaciones para la integración SQL Server][4].
+Consulte la [especificación de la integración de SQL Server][4] para obtener información adicional sobre cómo configurar los campos `project_id` y `instance_id`.
 
-Utiliza las etiquetas (tags) `service` y `env` para vincular la telemetría de tu base de datos a otras telemetrías mediante un esquema común de etiquetado. Consulta [Etiquetado de servicio unificado][5] sobre cómo se utilizan estas etiquetas (tags) a lo largo de Datadog.
+Utilice las etiquetas `service` y `env` para vincular la telemetría de su base de datos con otra telemetría a través de un esquema de etiquetado común. Consulte [Unified Service Tagging][5] sobre cómo se usan estas etiquetas en Datadog.
 
-Una vez completada la configuración del Agent, [reinicia el Datadog Agent][6].
+Una vez completada toda la configuración del Agent, [reinicie el Datadog Agent][6].
 
-### Validación
+### Validar {#validate-1}
 
-[Ejecuta el subcomando de estado del Agent][7] y busca `sqlserver` en la sección **Checks**. Ve a la página [Bases de datos][8] en Datadog para empezar.
+[Ejecute el subcomando status del Agent][7] y busque `sqlserver` en la sección **Checks**. Navegue a la página [Databases][8] en Datadog para comenzar.
 
 
 [1]: https://app.datadoghq.com/account/settings/agent/latest
@@ -177,11 +184,11 @@ Una vez completada la configuración del Agent, [reinicia el Datadog Agent][6].
 [8]: https://app.datadoghq.com/databases
 {{% /tab %}}
 {{% tab "Docker" %}}
-Para configurar el Database Monitoring Agent que se ejecuta en un contenedor Docker, configura las [plantillas de integración Autodiscovery][1] como etiquetas (labels) de Docker en el contenedor de tu Agent.
+Para configurar el Database Monitoring Agent que se ejecuta en un container Docker, establezca las [Autodiscovery Integration Templates][1] como etiquetas de Docker en su contenedor del Agent.
 
-**Nota**: El Agent debe tener permiso de lectura en el socket Docker para que las etiquetas (labels) de Autodiscovery funcionen.
+**Nota**: El Agent debe tener permiso de lectura en el socket de Docker para que funcione Autodiscovery de etiquetas.
 
-Sustituye los valores para que coincidan con tu cuenta y tu entorno. Para ver todas las opciones de configuración disponibles, consulta el [archivo de configuración de ejemplo][2].
+Reemplace los valores para que coincidan con su cuenta y entorno. Consulte el [archivo de configuración de ejemplo][2] para ver todas las opciones de configuración disponibles.
 
 ```bash
 export DD_API_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
@@ -208,16 +215,16 @@ docker run -e "DD_API_KEY=${DD_API_KEY}" \
       "instance_id": "<INSTANCE_ID>"
     }
   }]' \
-  gcr.io/datadoghq/agent:${DD_AGENT_VERSION}
+  registry.datadoghq.com/agent:${DD_AGENT_VERSION}
 ```
 
-Para obtener información adicional sobre la configuración de los campos `project_id` y `instance_id`, consulta las [especificaciones para la integración SQL Server][3].
+Consulte la [especificación de la integración de SQL Server][3] para obtener información adicional sobre cómo configurar los campos `project_id` y `instance_id`.
 
-Utiliza las etiquetas (tags) `service` y `env` para vincular la telemetría de tu base de datos a otras telemetrías mediante un esquema de etiquetado común. Para saber cómo se utilizan estas etiquetas en Datadog, consulta [Etiquetado unificado de servicios][4].
+Utilice las etiquetas `service` y `env` para vincular la telemetría de su base de datos con otra telemetría a través de un esquema de etiquetado común. Consulte [Unified Service Tagging][4] para saber cómo se usan estas etiquetas en Datadog.
 
-### Validación
+### Validar {#validate-2}
 
-[Ejecuta el subcomando de estado del Agent][5] y busca `sqlserver` en la sección **Checks** o visita la página [Bases de datos][6] de Datadog para empezar.
+[Ejecute el subcomando status del Agent][5] y busque `sqlserver` en la sección **Checks**. Como alternativa, vaya a la página [Databases][6] en Datadog para comenzar.
 
 [1]: /es/agent/faq/template_variables/
 [2]: https://github.com/DataDog/integrations-core/blob/master/sqlserver/datadog_checks/sqlserver/data/conf.yaml.example
@@ -227,13 +234,13 @@ Utiliza las etiquetas (tags) `service` y `env` para vincular la telemetría de t
 [6]: https://app.datadoghq.com/databases
 {{% /tab %}}
 {{% tab "Kubernetes" %}}
-Si estás utilizando un clúster de Kubernetes, utiliza el [Datadog Cluster Agent ][1] para Database Monitoring. Si los checks del clúster aún no están habilitadas, [sigue estas instrucciones][2] para habilitarlos antes de continuar..
+Si está utilizando un clúster de Kubernetes, utilice el [Datadog Cluster Agent][1] para Database Monitoring. Si las verificaciones de clúster aún no están habilitadas, [siga estas instrucciones][2] para habilitarlas antes de continuar.
 
-### Operador
+### Operador {#operator}
 
-Sigue los pasos que se indican a continuación para configurar la integración SQL Server, utilizando como referencia las [instrucciones del Operator en Kubernetes e integraciones][6].
+Siga los pasos a continuación para configurar la integración de SQL Server, utilizando las [instrucciones del Operador en Kubernetes e Integrations][6] como referencia.
 
-1. Crea o actualiza el archivo `Datadog-Agent.yaml` con la siguiente configuración:
+1. Cree o actualice el archivo `datadog-agent.yaml` con la siguiente configuración:
 
     ```yaml
     apiVersion: datadoghq.com/v2alpha1
@@ -282,18 +289,18 @@ Sigue los pasos que se indican a continuación para configurar la integración S
                     instance_id: '<INSTANCE_ID>'
     ```
 
-2. Aplica los cambios al Datadog Operator con el siguiente comando:
+2. Aplique los cambios al Datadog Operator utilizando el siguiente comando:
 
     ```shell
     kubectl apply -f datadog-agent.yaml
     ```
 
-### Helm
+### Helm {#helm}
 
-Realiza los siguientes pasos para instalar el [Datadog Cluster Agent][1] en tu clúster Kubernetes. Sustituye los valores para que coincidan con tu cuenta y tu entorno.
+Complete los siguientes pasos para instalar el [Datadog Cluster Agent][1] en su clúster de Kubernetes. Reemplace los valores para que coincidan con su cuenta y entorno.
 
-1. Sigue las [instrucciones de instalación del Datadog Agent][3] para Helm.
-2. Actualiza tu archivo de configuración YAML (`datadog-values.yaml` en las instrucciones de instalación del Cluster Agent) para incluir lo siguiente:
+1. Complete las [instrucciones de instalación del Datadog Agent][3] para Helm.
+2. Actualice su archivo de configuración YAML (`datadog-values.yaml` en las instrucciones de instalación del Cluster Agent) para incluir lo siguiente:
     ```yaml
     clusterAgent:
       confd:
@@ -320,18 +327,18 @@ Realiza los siguientes pasos para instalar el [Datadog Cluster Agent][1] en tu c
       enabled: true
     ```
 
-3. Despliega el Agent con el archivo de configuración anterior desde la línea de comandos:
+3. Implemente el Agent con el archivo de configuración anterior desde la línea de comandos:
     ```shell
     helm install datadog-agent -f datadog-values.yaml datadog/datadog
     ```
 
 <div class="alert alert-info">
-Para Windows, adjunta <code>--set targetSystem=windows</code> al comando de <code>instalación de Helm</code>.
+Para Windows, añada <code>--set targetSystem=windows</code> al <code>helm install</code> comando.
 </div>
 
-### Configuración con archivos integrados
+### Configure con archivos montados {#configure-with-mounted-files}
 
-Para configurar un check de clúster con un archivo de configuración montado, monta el archivo de configuración del contenedor del Cluster Agent en la ruta: `/conf.d/sqlserver.yaml`:
+Para configurar una comprobación de clúster con un archivo de configuración montado, monte el archivo de configuración en el container del Cluster Agent en la ruta: `/conf.d/sqlserver.yaml`:
 
 ```yaml
 cluster_check: true  # Make sure to include this flag
@@ -353,9 +360,9 @@ instances:
       instance_id: '<INSTANCE_ID>'
 ```
 
-### Configuración con anotaciones de servicios de Kubernetes
+### Configure con anotaciones de servicio de Kubernetes {#configure-with-kubernetes-service-annotations}
 
-En lugar de montar un archivo, puedes declarar la configuración de la instancia como servicio Kubernetes. Para configurar este check para un Agent que se ejecuta en Kubernetes, crea un servicio con la siguiente sintaxis:
+En lugar de montar un archivo, puede declarar la configuración de la instancia como un servicio de Kubernetes. Para configurar esta verificación para un Agent que se ejecuta en Kubernetes, cree un servicio utilizando la siguiente sintaxis:
 
 
 ```yaml
@@ -390,11 +397,11 @@ spec:
     name: sqlserver
 ```
 
-Para obtener información adicional sobre la configuración de los campos `project_id` y `instance_id`, consulta las [especificaciones para la integración SQL Server][4].
+Consulte la [especificación de la integración de SQL Server][4] para obtener información adicional sobre cómo configurar los campos `project_id` y `instance_id`.
 
-El Cluster Agent registra automáticamente esta configuración y comienza a ejecutar el check de SQL Server.
+El Cluster Agent registra automáticamente esta configuración y comienza a ejecutar la verificación de SQL Server.
 
-Para evitar exponer la contraseña del usuario `datadog` en texto simple, utiliza el [paquete de gestión de secretos][5] del Agent y declara la contraseña utilizando la sintaxis `ENC[]`.
+Para evitar exponer la contraseña del usuario `datadog` en texto plano, utilice el [paquete de gestión de secretos][5] del Agent y declare la contraseña utilizando la sintaxis `ENC[]`.
 
 [1]: /es/agent/cluster_agent
 [2]: /es/agent/cluster_agent/clusterchecks/
@@ -405,14 +412,14 @@ Para evitar exponer la contraseña del usuario `datadog` en texto simple, utiliz
 {{% /tab %}}
 {{< /tabs >}}
 
-## Configuraciones del Agent de ejemplo
+## Ejemplos de configuraciones de Agent {#example-agent-configurations}
 {{% dbm-sqlserver-agent-config-examples %}}
 
-## Instalar la integración Google Cloud SQL
+## Instale la integración de Google Cloud SQL {#install-the-google-cloud-sql-integration}
 
-Para recopilar métricas de base de datos más completas de Google Cloud SQL, instala la [integración Google Cloud SQL][2].
+Para recopilar métricas de base de datos más completas de Google Cloud SQL, instale la [integración de Google Cloud SQL][2].
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
