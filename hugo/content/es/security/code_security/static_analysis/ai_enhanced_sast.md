@@ -28,8 +28,8 @@ El análisis de código estático (SAST) utiliza IA para automatizar la detecci�
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------ |
 | Detección       | [Protección contra PR maliciosas](#malicious-pr-protection) detecta cambios potencialmente maliciosos o diferencias sospechosas.                                        | En el momento de la PR                                | Marca las PR que introducen código nuevo y arriesgado.                                       |
 | Detección               | [SAST nativo de IA](#ai-native-sast) utiliza análisis de contaminación basado en LLM para detectar vulnerabilidades de seguridad con mayor precisión.                          | En el momento del escaneo (solo escaneos alojados en Datadog)  | Identifica vulnerabilidades contextualmente complejas que el análisis basado en reglas pasa por alto. |
-| Validación     | [Filtrado de falsos positivos](#false-positive-filtering) desprioriza los hallazgos de baja probabilidad.                                                            | Después del escaneo                                | Reduce el ruido, permite centrarse en el problema real.                                   |
-| Validación | [Filtrado de falsos positivos agentico](#agentic-false-positive-filtering) desprioriza los hallazgos de baja probabilidad para un subconjunto de reglas relacionadas con la inyección utilizando contexto entre archivos. | Después del escaneo                        | Reduce los falsos positivos que dependen del comportamiento entre archivos, para las categorías de reglas soportadas. |
+| Validación     | [Filtrado de falsos positivos](#false-positive-filtering) desprioriza los hallazgos de baja probabilidad.                                                            | Después del scan (solo scans alojados en Datadog) | Reduce el ruido y permite centrarse en el problema real.                                   |
+| Validación | [Filtrado de falsos positivos agentico](#agentic-false-positive-filtering) desprioriza los hallazgos de baja probabilidad para un subconjunto de reglas relacionadas con la inyección utilizando contexto entre archivos. | Después del scan (solo scans alojados en Datadog) | Reduce los false positives que dependen del cross-file behavior en las categorías de reglas compatibles. |
 | Remediación                  | [Remediación](#remediation) utiliza Bits Code para generar correcciones sugeridas de forma manual o automática.        | Después del escaneo                                | Reduce el esfuerzo del desarrollador, acelera el ciclo de corrección.                              |
 
 ## Detección {#detection}
@@ -100,6 +100,7 @@ SAST nativo de IA detecta estos tipos de vulnerabilidades:
 - [CWE-73: Zip Slip](https://cwe.mitre.org/data/definitions/73.html)
 - [CWE-74: Manejo inadecuado de la salida](https://cwe.mitre.org/data/definitions/74.html)
 - [CWE-502: Deserialización insegura](https://cwe.mitre.org/data/definitions/502.html)
+- [CWE-326: Inadequate Encryption Strength](https://cwe.mitre.org/data/definitions/326.html)
 - [CWE-327: Criptografía rota](https://cwe.mitre.org/data/definitions/327.html)
 - [CWE-328: Hashing débil](https://cwe.mitre.org/data/definitions/328.html)
 - [CWE-330: Aleatoriedad débil](https://cwe.mitre.org/data/definitions/330.html)
@@ -128,7 +129,9 @@ SAST nativo de IA utiliza conjuntos de reglas específicos del lenguaje (por eje
 
 ## Validación {#validation}
 
-El filtrado de falsos positivos ocurre después de que se completa un escaneo. Hay dos capas de filtrado disponibles: filtrado de falsos positivos de referencia y filtrado de falsos positivos agéntico que recopila contexto entre archivos para un subconjunto de reglas.
+El false positive filtering se aplica a las reglas de SAST en la categoría de seguridad de los rulesets predeterminados de Datadog y solo a los scans alojados en Datadog. No evalúa los findings de CI uploads ni los de reglas personalizadas.
+
+Después de que finaliza un scan alojado en Datadog, se ejecutan dos capas de filtering. El baseline false positive filtering evalúa todos los findings elegibles. El agentic filtering recopila cross-file context para un subconjunto de reglas.
 
 ### Filtrado de falsos positivos {#false-positive-filtering}
 

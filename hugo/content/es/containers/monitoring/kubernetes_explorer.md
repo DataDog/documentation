@@ -17,7 +17,7 @@ title: Kubernetes Explorer
 
 El [Kubernetes Explorer][1] de Datadog le permite hacer un seguimiento del estado de los pods, despliegues y otros recursos de Kubernetes. También puede visualizar las especificaciones de recursos para pods con errores dentro de un despliegue, correlacionar la actividad de los nodos con los registros relacionados, hacer un seguimiento de la utilización de recursos, escalar cargas de trabajo automáticamente y solucionar errores.
 
-<div class="alert alert-info">Al usar el Datadog Agent, Kubernetes Explorer requiere el Agent 7.27.0+ y el Clúster Agent 1.11.0+. Si está utilizando Kubernetes 1.25+, entonces se requiere el Clúster Agent 7.40.0+.</div>
+<div class="alert alert-info">Al usar el Datadog Agent, Kubernetes Explorer requiere el Agent 7.27.0+ y el Cluster Agent 1.11.0+. Si está utilizando Kubernetes 1.25+, entonces se requiere el Cluster Agent 7.40.0+.</div>
 
 
 ## Configuración {#configuration}
@@ -89,11 +89,15 @@ Los siguientes pasos habilitan las vistas de recursos del Explorador sin recopil
 
 - OpenTelemetry Collector Contrib [v0.159.0][3] o posterior.
 - OpenTelemetry Collector [Helm chart][4] v0.156.2 o posterior.
-- Una [clave de Datadog API][15] y su [sitio de Datadog][7].
+- Una [clave de API de Datadog][15] y su [sitio de Datadog][7].
 
 #### Limitaciones {#limitations}
 
-El receptor de fuente abierta `k8sobjects` puede generar una carga significativa en el servidor de API de Kubernetes de un clúster. Una [migración basada en informers upstream][16] rastrea las mejoras en su escalabilidad.
+El receptor de fuente abierta `k8sobjects` puede generar una carga significativa en el servidor de API de Kubernetes de un clúster.
+
+**Nota**: OpenTelemetry Collector Contrib v0.164.0 agregó el feature gate [`receiver.k8sobjects.useInformerObserver`][16], que mitiga este problema. El feature gate está en fase alpha y deshabilitado de forma predeterminada.
+
+Antes de habilitar el feature gate, actualice la imagen del Collector a la versión v0.164.0 o posterior. Habilitar el feature gate aumenta el uso de memoria del Collector; si sus límites de memoria actuales no son suficientes, auméntelos según el tamaño de su cluster.
 
 Recomendaciones:
 
@@ -102,7 +106,7 @@ Recomendaciones:
 
 #### 1. Cree un secreto de Datadog {#1-create-a-datadog-secret}
 
-Establezca su clave de Datadog API y su sitio, luego cree un secreto de Kubernetes. Estos pasos utilizan el espacio de nombres `default` tanto para el secreto como para el Collector:
+Establezca su clave de API de Datadog y su sitio, luego cree un secreto de Kubernetes. Estos pasos utilizan el espacio de nombres `default` tanto para el secreto como para el Collector:
 
 ```sh
 export DD_API_KEY="<YOUR_DATADOG_API_KEY>"
@@ -278,7 +282,7 @@ Para ver un ejemplo completo de un Collector de telemetría de aplicaciones, con
 [13]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/resourcedetectionprocessor#azure-aks
 [14]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/resourcedetectionprocessor#gcp-metadata
 [15]: /es/account_management/api-app-keys/#api-keys
-[16]: https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/50392
+[16]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.164.0/receiver/k8sobjectsreceiver/documentation.md#feature-gates
 [17]: /es/containers/monitoring/kubernetes_explorer_configuration/#manual-configuration
 
 {{% /tab %}}
@@ -303,6 +307,10 @@ El [`opentelemetry-kube-stack`][1] Helm chart instala el Operador de OpenTelemet
 
 El receptor de fuente abierta `k8sobjects` puede generar una carga significativa en el servidor de API de Kubernetes de un clúster.
 
+**Nota**: OpenTelemetry Collector Contrib v0.164.0 agregó el feature gate [`receiver.k8sobjects.useInformerObserver`][11], que mitiga este problema. El feature gate está en fase alpha y deshabilitado de forma predeterminada.
+
+Antes de habilitar el feature gate, actualice la imagen del Collector a la versión v0.164.0 o posterior. Habilitar el feature gate aumenta el uso de memoria del `cluster` collector; si sus límites de memoria actuales no son suficientes, auméntelos según el tamaño de su cluster.
+
 Recomendaciones:
 
 - Utilice Kubernetes 1.33 o posterior, que incluye [mejoras de lista][5] que reducen el impacto en el servidor de API.
@@ -316,7 +324,7 @@ El repositorio [`opentelemetry-examples`][6] incluye un instalador interactivo q
 ./install
 ```
 
-El instalador solicita su clave de Datadog API, [sitio de Datadog][7], plataforma de Kubernetes y entorno de implementación. Para EKS, GKE y AKS, habilita el ajuste preestablecido de detección de recursos correspondiente. Para otras plataformas, solicita el nombre del clúster. Luego crea el espacio de nombres `opentelemetry-operator-system` y `datadog-secret`, instala cert-manager si es necesario, e instala o actualiza el chart.
+El instalador solicita su clave de API de Datadog, [sitio de Datadog][7], plataforma de Kubernetes y entorno de implementación. Para EKS, GKE y AKS, habilita el ajuste preestablecido de detección de recursos correspondiente. Para otras plataformas, solicita el nombre del clúster. Luego crea el espacio de nombres `opentelemetry-operator-system` y `datadog-secret`, instala cert-manager si es necesario, e instala o actualiza el chart.
 
 #### Instalar con archivos de valores {#install-with-values-files}
 
@@ -336,13 +344,14 @@ Abra el [Explorador de Kubernetes][8] y filtre por el nombre de su clúster. Tod
 [8]: https://app.datadoghq.com/orchestration/overview
 [9]: /es/containers/monitoring/kubernetes_explorer_configuration/#manual-configuration
 [10]: https://github.com/DataDog/opentelemetry-examples/tree/main/guides/kubernetes/configuration/opentelemetry-kube-stack#install-with-values-files
+[11]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.164.0/receiver/k8sobjectsreceiver/documentation.md#feature-gates
 
 {{% /tab %}}
 {{< /tabs >}}
 
 ### Agregue etiquetas personalizadas a los recursos {#add-custom-tags-to-resources}
 
-Para facilitar el filtrado, puede agregar etiquetas personalizadas a sus recursos de Kubernetes a través de la variable de entorno `DD_ORCHESTRATOR_EXPLORER_EXTRA_TAGS`. **Estas etiquetas solo aparecen en el Explorador de Kubernetes.**
+Para facilitar el filtrado, puede agregar etiquetas personalizadas a sus recursos de Kubernetes. Con el Datadog Agent, utilice la variable de entorno `DD_ORCHESTRATOR_EXPLORER_EXTRA_TAGS`. Con el OpenTelemetry Collector, utilice atributos de recurso. **Estas etiquetas solo aparecen en Kubernetes Explorer.**
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
@@ -418,6 +427,58 @@ Establezca la variable de entorno tanto en los contenedores del Process Agent co
 ```
 
 {{% /tab %}}
+{{% tab "OpenTelemetry" %}}
+
+{{< site-region region="gov,gov2" >}}<div class="alert alert-warning">Esta función no está disponible para {{< region-param key="dd_site_name" >}}.</div>{{< /site-region >}}
+
+Agregue un processor [`resource`][1] a la canalización de registros que utilice el receiver `k8sobjects`. Cada atributo que configure se convierte en una etiqueta en sus recursos de Kubernetes. Esto funciona de la misma manera para cada método de instalación de OpenTelemetry.
+
+Por ejemplo, la siguiente configuración del Collector agrega la etiqueta `team:<TEAM_NAME>`:
+
+```yaml
+processors:
+  resource/custom-tags:
+    attributes:
+      - key: team
+        value: "<TEAM_NAME>"
+        action: upsert
+
+service:
+  pipelines:
+    logs:
+      receivers: [k8sobjects]
+      processors: [..., resource/custom-tags]
+```
+
+Mantenga los receivers y exporters existentes de la canalización y reemplace `...` con los processors que la canalización ya utiliza. Luego, vuelva a implementar el Collector.
+
+Puede establecer las [etiquetas de servicio unificadas][2] `env`, `service` y `version` de cualquiera de estas maneras:
+
+- **Para todos los recursos**: En el mismo processor `resource`, establezca los atributos `deployment.environment.name` (`env`), `service.name` (`service`) y `service.version` (`version`).
+- **Para un solo recurso**: Agregue estas annotations al recurso de Kubernetes:
+
+  ```yaml
+  metadata:
+    annotations:
+      resource.opentelemetry.io/deployment.environment.name: "<ENV>"
+      resource.opentelemetry.io/service.name: "<SERVICE>"
+      resource.opentelemetry.io/service.version: "<VERSION>"
+  ```
+
+  También puede utilizar los labels `tags.datadoghq.com/env`, `tags.datadoghq.com/service` y `tags.datadoghq.com/version`.
+
+Si establece la misma etiqueta de más de una manera, Datadog utiliza el primer valor que encuentra, en este orden:
+
+1. Los labels `tags.datadoghq.com/*`
+2. Los atributos del processor `resource`
+3. Las annotations `resource.opentelemetry.io/*`
+
+Las annotations no sobrescriben los valores que usted establece en el processor `resource`. Para sobrescribir esos valores para un solo recurso, utilice los labels `tags.datadoghq.com/*`.
+
+[1]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/resourceprocessor
+[2]: /es/getting_started/tagging/unified_service_tagging/
+
+{{% /tab %}}
 {{< /tabs >}}
 
 ## Uso {#usage}
@@ -470,7 +531,7 @@ Para evitar mostrar una gran cantidad de cambios irrelevantes, se ignoran las ac
 
 Las otras pestañas muestran más información para la solución de problemas del recurso seleccionado:
 
-* [**Registros**][2]: Visualice los registros de su contenedor o recurso. Haga clic en cualquier registro para visualizar registros relacionados en el Explorador de registros.
+* [**Registros**][2]: Visualice los registros de su contenedor o recurso. Haga clic en cualquier registro para visualizar registros relacionados en el Log Explorer.
 * [**APM**][3]: Visualice las trazas de su contenedor o recurso, incluyendo la fecha, el servicio, la duración, el método y el código de estado de una traza.
 * [**Métricas**][4]: Visualice métricas en tiempo real para su contenedor o recurso. Puede ver cualquier gráfico en pantalla completa, compartir una instantánea del mismo o exportarlo desde esta pestaña.
 * {{< ui >}}Processes{{< /ui >}}: Visualice todos los procesos que se ejecutan en el contenedor de este recurso.
@@ -481,6 +542,8 @@ Las otras pestañas muestran más información para la solución de problemas de
 Para obtener un Dashboard detallado de este recurso, haga clic en Visualizar Dashboard en la esquina superior derecha de este panel.
 
 {{< img src="infrastructure/livecontainers/view-pod-dashboard.png" alt="Un enlace a un pod Dashboard desde la visualización general de Containers en vivo." style="width:80%;">}}
+
+Con [Kubernetes Actions][12], también puede ejecutar acciones en un recurso desde su panel lateral, como eliminar un pod o revertir un deployment.
 
 ### Utilización de recursos {#resource-utilization}
 
@@ -575,7 +638,7 @@ Puede usar `*` comodines como parte de un término para filtrar por coincidencia
 
 ### Etiquetas extraídas {#extracted-tags}
 
-Además de las etiquetas que ha [configurado][7] en su agente de Datadog, Datadog inyecta etiquetas generadas basadas en atributos de recursos que pueden ayudarle con sus necesidades de búsqueda y agrupación. Estas etiquetas se añaden a los recursos de forma condicional, cuando son relevantes.
+Además de las etiquetas que ha [configurado][7] en su Datadog Agent, Datadog inyecta etiquetas generadas basadas en atributos de recursos que pueden ayudarle con sus necesidades de búsqueda y agrupación. Estas etiquetas se añaden a los recursos de forma condicional, cuando son relevantes.
 
 #### Todos los recursos {#all-resources}
 
@@ -714,3 +777,4 @@ Los porcentajes (`*_pct_*`) se almacenan como números de punto flotante, donde 
 [9]: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
 [10]: https://kubernetes.io/docs/concepts/overview/working-with-objects/field-selectors/
 [11]: https://github.com/DataDog/helm-charts/tree/master/charts/datadog
+[12]: /es/containers/monitoring/kubernetes_actions/

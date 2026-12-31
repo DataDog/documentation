@@ -20,78 +20,54 @@ title: .NET Feature Flags
 ---
 ## Présentation {#overview}
 
-Cette page décrit comment instrumenter votre application .NET avec le Datadog Feature Flags SDK. Le SDK .NET s'intègre à [OpenFeature][1], une norme ouverte pour la gestion des feature flags, et utilise le Datadog .NET tracer (`dd-trace-dotnet`) pour recevoir les mises à jour des feature flags depuis le CDN géré ou Agent Remote Configuration.
+Par défaut, le SDK .NET Datadog reçoit la configuration des indicateurs directement de Datadog et évalue les indicateurs localement. Aucun Datadog Agent n'est requis. Le fournisseur implémente [OpenFeature][1].
 
-À partir de la version 3.54.0 du traceur, les nouvelles configurations chargent par défaut la configuration des feature flags depuis le CDN géré par Datadog. Ce guide explique comment installer le SDK, créer un client OpenFeature et évaluer les feature flags dans votre application.
+## Mise en route {#getting-started}
 
-<div class="alert alert-warning">Dans la version 3.54.0, le mode sans agent modifie uniquement la configuration des feature flags. Les événements d'exposition des expérimentations nécessitent toujours un Agent local compatible ou un relais de télémétrie ; le recours direct au proxy de la plateforme d'événements (EVP) n'est pas pris en charge. Les métriques d'évaluation nécessitent un chemin d'exportation OpenTelemetry configuré séparément. Sans chemin de télémétrie, seuls la distribution de la configuration et l'évaluation locale des feature flags fonctionnent.</div>
+Installez le traceur .NET Datadog 3.57.0 ou version ultérieure avec [l'instrumentation automatique][8]. Maintenez le profileur natif activé même si le traçage APM est désactivé. L'installation du package du fournisseur OpenFeature seul ne charge pas le traceur.
 
-## Prérequis {#prerequisites}
+Créez un indicateur booléen nommé `my-flag`. Activez son canal de distribution **Server** et activez-le dans l'environnement cible.
 
-Pour une distribution de configuration sans agent, installez le traceur .NET Datadog version **3.54.0 ou ultérieure** et `Datadog.FeatureFlags.OpenFeature` version **2.3.1 ou ultérieure**. Le traceur doit être chargé avec l'[instrumentation automatique][8] ; l'installation du fournisseur OpenFeature seul ne suffit pas. Un Datadog Agent distinct n'est pas requis pour récupérer la configuration des feature flags.
+Installez le fournisseur, qui inclut la dépendance du SDK OpenFeature :
 
-Définissez ces variables d'environnement dans le processus de l'application avant le démarrage :
+```bash
+dotnet add package Datadog.FeatureFlags.OpenFeature --version 2.3.2
+```
 
-{{< code-block lang="bash" >}}
-DD_API_KEY=<YOUR_API_KEY>
-DD_SITE={{< region-param key="dd_site" code="true" >}}
-DD_SERVICE=<YOUR_SERVICE_NAME>
-DD_ENV=<YOUR_ENVIRONMENT>
-{{< /code-block >}}
+Définissez la clé d'API de l'application et l'environnement des indicateurs avant le démarrage :
 
-Utilisez une [clé d'API][5] Datadog et le site qui héberge votre organisation, tel que `datadoghq.com`. Aucune activation des Feature Flags ni aucun paramètre de source n'est requis pour une nouvelle configuration. Initialisez le fournisseur OpenFeature Datadog dans votre application pour commencer l'interrogation ; l'installation ou l'initialisation du traceur seul ne lance pas l'interrogation du CDN. Les évaluations utilisent une configuration mise en cache localement et n'effectuent pas de requêtes réseau.
+```bash
+export DD_API_KEY='<DATADOG_API_KEY>'
+export DD_ENV='<YOUR_ENVIRONMENT>'
+```
 
-Les métriques d'évaluation des feature flags utilisent un pipeline OpenTelemetry configuré séparément ; l'activation de la distribution par CDN ne configure pas l'exportation des métriques. Consultez [Configurer les métriques d'évaluation des Feature Flags côté serveur][6] et [Graphiques des Feature Flags][7].
+Si votre organisation utilise un site autre que `datadoghq.com`, définissez `DD_SITE`. Pour le site sélectionné, utilisez {{< region-param key="dd_site" code="true" >}}.
 
-### Utilisez Agent Remote Configuration {#use-agent-remote-configuration}
+Enregistrez le fournisseur et évaluez l'indicateur :
 
-Pour une distribution basée sur l'Agent, utilisez Datadog Agent 7.55 ou une version ultérieure avec [Remote Configuration][2] activé et une clé d'API configurée sur l'Agent. Les versions minimales du traceur sont 3.36.0 pour .NET 6+ et 3.38.0 pour .NET Framework 4.6.2+.
+```csharp
+using Datadog.FeatureFlags.OpenFeature;
+using OpenFeature;
 
-Avec le traceur 3.54.0 ou une version ultérieure, sélectionnez explicitement la source :
+await Api.Instance.SetProviderAsync(new DatadogProvider());
+var client = Api.Instance.GetClient();
+bool enabled = await client.GetBooleanValueAsync("my-flag", false);
+Console.WriteLine(enabled);
+```
 
-{{< code-block lang="bash" >}}
-DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config
-DD_SERVICE=<YOUR_SERVICE_NAME>
-DD_ENV=<YOUR_ENVIRONMENT>
-{{< /code-block >}}
+Aucune activation des Feature Flags ni aucun paramètre de source n'est requis pour une nouvelle configuration. L'initialisation du fournisseur démarre l'interrogation de la configuration et attend pendant 30 secondes au maximum la première configuration. Si le délai d'attente expire, l'interrogation se poursuit et les évaluations renvoient des valeurs par défaut jusqu'à ce que la configuration arrive. Pour une configuration d'Agent existante, suivez [Migrer une configuration Remote Configuration existante][11].
 
-Les versions antérieures du traceur utilisent `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true`. Dans la version 3.54.0, ce paramètre obsolète préserve Remote Configuration lorsque ni le nouveau paramètre d'activation ni une source explicite ne sont fournis. Pour migrer, supprimez le paramètre hérité, configurez les informations d'identification de l'application ci-dessus et définissez `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless` si vous sélectionnez déjà une source explicitement. `DD_FEATURE_FLAGS_ENABLED=false` désactive les Feature Flags, quelle que soit la source sélectionnée.
+Avec la distribution Agentless, le SDK envoie les expositions d'expérimentation via un relais local compatible lorsqu'il est disponible. Sinon, il utilise l'ingestion HTTPS directe avec la clé d'API de l'application. La métrique OTLP `feature_flag.evaluations` nécessite une [configuration des métriques][6] distincte. Les versions du fournisseur jusqu'à 2.3.2 n'émettent pas d'événements agrégés d'évaluation d'indicateurs.
 
-Consultez [Configuration Sources][9] pour les paramètres d'interrogation, de délai d'attente de requête, d'endpoint personnalisé et de migration. L'intervalle d'interrogation sans agent par défaut est de 30 secondes, le délai d'attente de la requête est de 5 secondes et l'initialisation du fournisseur attend jusqu'à 30 secondes pour la première configuration.
+## Utiliser la distribution par Agent {#use-agent-delivery}
 
-## Installation {#installation}
+Pour conserver la distribution par Agent, configurez un Datadog Agent avec [Remote Configuration][2] et une clé d'API. Définissez cette variable d'application avant le démarrage :
 
-Installez le Datadog .NET SDK [3] et l'OpenFeature SDK [4] à l'aide de NuGet :
+```bash
+export DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config
+```
 
-{{< code-block lang="bash" >}}
-dotnet add package Datadog.FeatureFlags.OpenFeature
-dotnet add package OpenFeature
-{{< /code-block >}}
-
-Ou ajoutez-les à votre fichier `.csproj` :
-
-{{< code-block lang="xml" filename="MyProject.csproj" >}}
-<ItemGroup>
-  <PackageReference Include="Datadog.FeatureFlags.OpenFeature" />
-  <PackageReference Include="OpenFeature" />
-</ItemGroup>
-{{< /code-block >}}
-
-Si vous activez les métriques d'évaluation des Feature Flags, vous devez également installer le SDK OpenTelemetry et l'exportateur OTLP :
-
-{{< code-block lang="bash" >}}
-dotnet add package OpenTelemetry
-dotnet add package OpenTelemetry.Exporter.OpenTelemetryProtocol
-{{< /code-block >}}
-
-Ou ajoutez-les à votre fichier `.csproj` :
-
-{{< code-block lang="xml" filename="MyProject.csproj" >}}
-<ItemGroup>
-  <PackageReference Include="OpenTelemetry" />
-  <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
-</ItemGroup>
-{{< /code-block >}}
+Maintenez l'instrumentation automatique chargée et enregistrez le fournisseur comme indiqué ci-dessus. Consultez [Sources de configuration du SDK serveur][9] pour connaître les exigences de l'Agent et les instructions de migration.
 
 ## Initialiser le SDK {#initialize-the-sdk}
 
@@ -99,7 +75,7 @@ Enregistrez le provider Datadog OpenFeature auprès de l'API OpenFeature. Le fou
 
 ### Initialisation bloquante {#blocking-initialization}
 
-Utilisez `SetProviderAsync` avec `await` pour bloquer l'évaluation jusqu'à ce que la configuration initiale du flag soit reçue. Cela garantit que les flags sont prêts avant que votre application ne commence à traiter les requêtes.
+Utilisez `SetProviderAsync` avec `await` pour attendre la configuration initiale de l'indicateur ou le délai d'expiration de l'initialisation. Le délai d'expiration par défaut est de 30 secondes. Si le délai d'attente expire, l'interrogation se poursuit et les évaluations renvoient des valeurs par défaut jusqu'à ce que la configuration arrive. Vérifiez les détails d'évaluation d'un indicateur connu avant de vous fier à sa valeur configurée.
 
 {{< code-block lang="csharp" >}}
 using OpenFeature;
@@ -117,7 +93,7 @@ var client = Api.Instance.GetClient("my-service");
 
 ### Initialisation non bloquante {#non-blocking-initialization}
 
-Utilisez `SetProvider` pour enregistrer le fournisseur sans attendre. Les évaluations de flags renvoient des valeurs par défaut jusqu'à ce que la configuration soit reçue.
+Lancez `SetProviderAsync` sans attendre sa fin pour enregistrer le fournisseur en arrière-plan. Les évaluations de flags renvoient des valeurs par défaut jusqu'à ce que la configuration soit reçue.
 
 {{< code-block lang="csharp" >}}
 using OpenFeature;
@@ -125,7 +101,7 @@ using Datadog.FeatureFlags.OpenFeature;
 
 // Create and register the Datadog provider
 var provider = new DatadogProvider();
-Api.Instance.SetProvider(provider);
+_ = Api.Instance.SetProviderAsync(provider);
 
 // Create an OpenFeature client
 var client = Api.Instance.GetClient("my-service");
@@ -173,7 +149,7 @@ Chaque Feature Flag est identifié par une clé (une chaîne unique) et peut êt
 
 ### Feature Flags booléens {#boolean-flags}
 
-Utilisez `GetBooleanValueAsync` pour les flags qui représentent des conditions activé/désactivé ou vrai/faux :
+Utilisez `GetBooleanValueAsync` pour les Feature Flags qui représentent des conditions activées/désactivées ou vrai/faux :
 
 {{< code-block lang="csharp" >}}
 var enabled = await client.GetBooleanValueAsync("new-checkout-flow", false, evalCtx);
@@ -190,7 +166,7 @@ else
 
 ### Feature Flags de chaîne {#string-flags}
 
-Utilisez `GetStringValueAsync` pour les flags qui permettent de choisir entre plusieurs variantes ou chaînes de configuration :
+Utilisez `GetStringValueAsync` pour les Feature Flags qui permettent de choisir entre plusieurs variantes ou chaînes de configuration :
 
 {{< code-block lang="csharp" >}}
 var theme = await client.GetStringValueAsync("ui-theme", "light", evalCtx);
@@ -211,7 +187,7 @@ switch (theme)
 
 ### Feature Flags numériques {#numeric-flags}
 
-Pour les flags numériques, utilisez `GetIntegerValueAsync` ou `GetDoubleValueAsync`. Ils sont appropriés lorsqu'une fonctionnalité dépend d'un paramètre numérique tel qu'une limite, un pourcentage ou un multiplicateur :
+Pour les Feature Flags numériques, utilisez `GetIntegerValueAsync` ou `GetDoubleValueAsync` : Ils sont appropriés lorsqu'une fonctionnalité dépend d'un paramètre numérique tel qu'une limite, un pourcentage ou un multiplicateur :
 
 {{< code-block lang="csharp" >}}
 var maxItems = await client.GetIntegerValueAsync("cart-max-items", 20, evalCtx);
@@ -241,7 +217,7 @@ var timeout = config.AsStructure?["timeout"].AsInteger ?? 30;
 
 ### Détails de l'évaluation des Feature Flags {#flag-evaluation-details}
 
-Lorsque vous avez besoin de plus que la simple valeur du flag, utilisez les méthodes `*DetailsAsync`. Celles-ci renvoient à la fois la valeur évaluée et les métadonnées expliquant l'évaluation :
+Lorsque vous avez besoin de plus que la simple valeur du feature flag, utilisez les méthodes `*DetailsAsync`. Celles-ci renvoient à la fois la valeur évaluée et les métadonnées expliquant l'évaluation :
 
 {{< code-block lang="csharp" >}}
 var details = await client.GetBooleanDetailsAsync("new-feature", false, evalCtx);
@@ -255,12 +231,17 @@ Console.WriteLine($"Error Message: {details.ErrorMessage}");
 
 Les détails des indicateurs vous aident à déboguer le comportement d'évaluation et à comprendre pourquoi un utilisateur a reçu une valeur donnée.
 
-## En attente de l'initialisation du fournisseur {#waiting-for-provider-initialization}
+## Enregistrez les expositions dans votre propre magasin de données {#record-exposures-in-your-own-data-store}
 
-Par défaut, le fournisseur s'initialise de manière asynchrone et les évaluations des feature flags renvoient des valeurs par défaut jusqu'à ce que la première configuration de feature flags soit reçue. Si votre application nécessite que les flags soient prêts avant de traiter les requêtes, vous pouvez attendre que le fournisseur s'initialise en utilisant des gestionnaires d'événements :
+Utilisez `ExposureHook` depuis `Datadog.FeatureFlags.OpenFeature` pour enregistrer les expositions dans vos propres logs, votre entrepôt de données ou votre pipeline d'analyse. Il appelle votre code après chaque évaluation d'indicateur avec la même décision d'exposition que celle utilisée par le fournisseur pour Datadog. Pour arrêter d'envoyer des expositions à Datadog, définissez `DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false`. Consultez [Enregistrer les expositions aux Feature Flags dans votre propre magasin de données][13] pour connaître les exigences minimales du SDK et obtenir d'autres détails.
+
+## Attendre l'initialisation du fournisseur {#waiting-for-provider-initialization}
+
+Avec l'enregistrement non bloquant, les évaluations renvoient des valeurs par défaut jusqu'à ce que la première configuration d'indicateur soit reçue. Les gestionnaires d'événements peuvent signaler les changements de cycle de vie du fournisseur :
 
 {{< code-block lang="csharp" >}}
 using OpenFeature;
+using Datadog.FeatureFlags.OpenFeature;
 using OpenFeature.Constant;
 
 var taskCompletionSource = new TaskCompletionSource<bool>();
@@ -280,7 +261,7 @@ Api.Instance.AddHandler(ProviderEventTypes.ProviderError, (eventDetails) =>
 
 // Set provider
 var provider = new DatadogProvider();
-Api.Instance.SetProvider(provider);
+_ = Api.Instance.SetProviderAsync(provider);
 
 // Wait for provider to be ready (with timeout)
 var timeout = Task.Delay(TimeSpan.FromSeconds(30));
@@ -295,6 +276,8 @@ if (completedTask == timeout)
 var client = Api.Instance.GetClient();
 {{< /code-block >}}
 
+L'initialisation peut se terminer après son délai d'expiration pendant que l'interrogation de la configuration se poursuit. Un événement indiquant que le fournisseur est prêt ne prouve pas à lui seul que la configuration est arrivée. Vérifiez les détails d'évaluation d'un indicateur connu et assurez-vous qu'il se résout sans `ProviderNotReady`.
+
 ## Nettoyage {#cleanup}
 
 Lorsque votre application se ferme, arrêtez l'API OpenFeature pour libérer les ressources :
@@ -302,6 +285,12 @@ Lorsque votre application se ferme, arrêtez l'API OpenFeature pour libérer les
 {{< code-block lang="csharp" >}}
 await Api.Instance.ShutdownAsync();
 {{< /code-block >}}
+
+## Événements d'évaluation et confidentialité {#evaluation-events-and-privacy}
+
+Avec le traceur 3.56.0 ou une version ultérieure et la source `agentless`, les expositions aux expériences privilégient un relais EVP local compatible. Si aucune route compatible n'est disponible, le traceur peut envoyer les expositions directement en utilisant les `DD_API_KEY` et `DD_SITE` de l'application. Remote Configuration conserve la distribution via l'Agent.
+
+Les versions du fournisseur jusqu'à `Datadog.FeatureFlags.OpenFeature` 2.3.2 n'émettent pas d'événements agrégés d'évaluation d'indicateurs EVP. Les expositions aux expériences et la métrique OTLP `feature_flag.evaluations` sont des signaux distincts. Consultez [Événements d'évaluation côté serveur et confidentialité][12] pour la prise en charge des événements d'évaluation dans d'autres SDK serveur.
 
 ## Tests {#testing}
 
@@ -363,9 +352,9 @@ Pour éviter de coupler les tests aux composants internes du SDK, préférez rem
 
 ## Dépannage {#troubleshooting}
 
-### La configuration Agentless ne fonctionne pas {#agentless-configuration-not-working}
+### La distribution Agentless ne fonctionne pas {#agentless-delivery-not-working}
 
-- Vérifiez que le traceur 3.54.0 ou une version ultérieure est chargé et que le fournisseur OpenFeature est initialisé.
+- Vérifiez que le traceur 3.57.0 ou une version ultérieure est chargé et que le fournisseur OpenFeature est initialisé.
 - Vérifiez `DD_API_KEY`, `DD_SITE` et `DD_ENV` dans le processus de l'application.
 - Confirmez que `DD_FEATURE_FLAGS_ENABLED` n'est pas `false`. Laissez `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE` non défini pour une nouvelle configuration, ou définissez-le explicitement sur `agentless`. Supprimez le paramètre hérité `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED` lors de la migration.
 - Autorisez le trafic HTTPS sortant vers `ufc-server.ff-cdn.<DD_SITE>`.
@@ -376,10 +365,11 @@ Avant la première configuration valide, les évaluations renvoient les valeurs 
 ### Remote Configuration ne fonctionne pas {#remote-configuration-not-working}
 
 Vérifiez les points suivants pour vous assurer que Remote Configuration fonctionne :
-- Le Datadog Agent est à la [version requise](#prerequisites)
+- Datadog Agent est en version 7.55 ou ultérieure. Consultez [Sources de configuration du SDK serveur][9].
 - Remote Configuration est activé sur l'Agent
 - `DD_SERVICE` et `DD_ENV` variables d'environnement sont définies
 - Le SDK peut communiquer avec l'Agent
+- L'Agent était disponible au démarrage de l'application. Si les problèmes persistent après que l'Agent est devenu disponible, redémarrez l'application. Consultez [Disponibilité de l'Agent][10].
 
 ### Erreurs d'évaluation asynchrone {#async-evaluation-errors}
 
@@ -402,7 +392,12 @@ var enabled = client.GetBooleanValueAsync("flag-key", false, context);
 [7]: /fr/feature_flags/concepts/flag_graphs/
 [8]: /fr/tracing/trace_collection/automatic_instrumentation/dd_libraries/dotnet-core/
 [9]: /fr/feature_flags/concepts/configuration_sources/
+[10]: /fr/feature_flags/concepts/configuration_sources/#agent-availability
 
 ## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
+
+[11]: /fr/feature_flags/concepts/configuration_sources/#migrate-an-existing-remote-configuration-setup
+[12]: /fr/feature_flags/guide/server_evaluation_events/
+[13]: /fr/feature_flags/guide/record_exposures_in_your_own_data_store/

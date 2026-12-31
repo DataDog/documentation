@@ -23,7 +23,7 @@ Planifiez et lancez des [experiments][8] pour mesurer l'impact des nouvelles fon
 
 Avant de commencer, assurez-vous de disposer des éléments suivants :
 
-- Un [feature flag][4] pour déployer et gérer les variantes d'expérience que vous souhaitez tester.
+- Un [indicateur de fonctionnalité][4] pour déployer et gérer les variantes d'expérience que vous souhaitez tester.
 - Au moins une [métrique d'expérience][2] pour mesurer le résultat de votre expérience.
 - Un [type de sujet][6] pour définir le niveau auquel Datadog randomise votre expérience.
 
@@ -41,20 +41,20 @@ Pour créer une ébauche d'expérience :
 
 {{< img src="/product_analytics/experiment/exp_plan_launch_create_experiment.png" alt="La boîte de dialogue Créer une nouvelle ébauche d'expérience avec un nom d'expérience « New Product Photos Experiment », une hypothèse selon laquelle des photos de produits en plus haute résolution augmentent les conversions d'ajout au panier, et un bouton Créer une ébauche d'expérience mis en surbrillance." style="width:80%;" >}}
 
-Vous pouvez également créer une expérience directement depuis la page de détails d'un feature flag :
+Vous pouvez également créer une expérience directement depuis la page de détails d'un indicateur de fonctionnalité :
 
 1. Accédez à la page [{{< ui >}}Feature Flags{{< /ui >}}][7] et sélectionnez l'onglet {{< ui >}}Overview{{< /ui >}}.
 1. Sélectionnez l'indicateur de fonctionnalité que vous souhaitez utiliser pour votre expérience afin d'ouvrir sa page de détails.
 1. Dans la section {{< ui >}}Targeting rules & rollouts{{< /ui >}}, cliquez sur {{< ui >}}Create New Experiment{{< /ui >}} pour ouvrir la boîte de dialogue.
 1. Dans la boîte de dialogue, cliquez sur {{< ui >}}Create Experiment{{< /ui >}} pour ouvrir la page de configuration de l'expérience.
-1. Sur la page de configuration de l'expérience, Datadog préremplit le {{< ui >}}Experiment name{{< /ui >}} avec le nom du feature flag. Modifiez-le si nécessaire.
+1. Sur la page de configuration de l'expérience, Datadog préremplit le {{< ui >}}Experiment name{{< /ui >}} avec le nom de l'indicateur de fonctionnalité. Modifiez-le si nécessaire.
 1. Saisissez votre {{< ui >}}Hypothesis{{< /ui >}} et continuez vers [Configurer votre expérience](#set-up-your-experiment).
 
-{{< img src="/product_analytics/experiment/exp_plan_launch_ff_new_experiment.png" alt="La page de détails du feature flag pour un flag appelé new_product_photos, montrant les règles de ciblage et les déploiements avec une répartition 50/50 entre les variantes de contrôle et de traitement, et un bouton Créer une nouvelle expérience mis en évidence en bas." style="width:80%;" >}}
+{{< img src="/product_analytics/experiment/exp_plan_launch_ff_new_experiment.png" alt="La page de détails de l'indicateur de fonctionnalité pour un flag appelé new_product_photos, montrant les règles de ciblage et les déploiements avec une répartition 50/50 entre les variantes de contrôle et de traitement, et un bouton Créer une nouvelle expérience mis en évidence en bas." style="width:80%;" >}}
 
 ### Configurer votre expérience {#set-up-your-experiment}
 
-Après avoir créé votre expérience, définissez les métriques, le drapeau de fonctionnalité et les paramètres de randomisation.
+Après avoir créé votre expérience, définissez les métriques, l'indicateur de fonctionnalité et les paramètres de randomisation.
 
 #### Définir les métriques de décision {#set-decision-metrics}
 
@@ -67,7 +67,7 @@ Pour définir les métriques qui mesurent le résultat de votre expérience :
    1. (Facultatif) Cliquez sur l'onglet {{< ui >}}Certified{{< /ui >}} ou {{< ui >}}Non-certified{{< /ui >}} pour filtrer la liste.
    1. (Facultatif) Cliquez sur {{< ui >}}Create Metric{{< /ui >}} pour définir une nouvelle métrique. Pour obtenir des instructions de configuration, consultez [Créer des métriques d'expérience][2].
 1. (Facultatif) Cliquez sur le bouton {{< ui >}}Secondary metrics{{< /ui >}} pour ajouter des métriques de garde-fou, qui surveillent les effets involontaires de l'expérience sur d'autres domaines tels que les performances, l'engagement ou les revenus.
-1. Passez à [Exécuter un calcul de taille d'échantillon (facultatif)](#run-a-sample-size-calculation-optional) ou passez directement à [Ajouter un drapeau de fonctionnalité](#add-a-feature-flag).
+1. Passez à [Exécuter un calcul de taille d'échantillon (facultatif)](#run-a-sample-size-calculation-optional) ou passez directement à [Ajouter un indicateur de fonctionnalité](#add-a-feature-flag).
 
 {{< img src="/product_analytics/experiment/exp_plan_launch_decision_metric.png" alt="La page de configuration de l'expérience affichant la section Métriques de décision avec un menu déroulant Calculer les métriques par défini sur Utilisateur (@usr.id), une métrique principale définie sur Conversion Ajout au panier, et une section Métriques secondaires." style="width:80%;" >}}
 
@@ -101,7 +101,7 @@ Pour ajouter un indicateur de fonctionnalité afin de contrôler la manière don
    - Si vous n'avez pas créé d'indicateur de fonctionnalité, cliquez sur {{< ui >}}Create New Feature Flag{{< /ui >}}. Pour obtenir des instructions de configuration, consultez [Créer votre premier indicateur de fonctionnalité][9].
 1. Continuez vers [Configurer la randomisation](#configure-randomization).
 
-{{< img src="/product_analytics/experiment/exp_plan_launch_add_ff.png" alt="Le sélecteur de feature flag affichant une liste de feature flags disponibles triés par date de création, avec new_product_photos sélectionné et ses détails affichés, y compris la clé du feature flag new-product-photos, le type Boolean, et un lien Create New Feature Flag en bas." style="width:80%;" >}}
+{{< img src="/product_analytics/experiment/exp_plan_launch_add_ff.png" alt="Le sélecteur d'indicateur de fonctionnalité affichant une liste d'indicateurs de fonctionnalité disponibles triés par date de création, avec new_product_photos sélectionné et ses détails affichés, y compris la clé de l'indicateur de fonctionnalité new-product-photos, le type Boolean, et un lien Create New Feature Flag en bas." style="width:80%;" >}}
 
 #### Configurer la randomisation {#configure-randomization}
 
@@ -180,6 +180,10 @@ Pour configurer les dimensions de segmentation :
 
 ## Lancez votre expérience {#launch-your-experiment}
 
+Vérifiez si l'expérience appartient à un [holdout][15] avant de la démarrer. Les holdouts globaux ajoutent automatiquement les expériences éligibles. Ajoutez l'expérience à un holdout sélectif pendant qu'elle est à l'état de brouillon. Les deux groupes de holdout reçoivent l'expérience témoin jusqu'à la fin du déploiement de la variante gagnante.
+
+Si l'indicateur ou l'environnement nécessite une approbation, suivez les instructions de [Approbations des expériences][14] pour soumettre la configuration pour examen. Soumettre une demande ou l'approuver sans l'appliquer ne démarre pas l'expérience. Un utilisateur autorisé doit l'appliquer. Les étapes suivantes s'appliquent aux expériences qui ne nécessitent pas d'approbation.
+
 Pour lancer votre expérience :
 
 1. Cliquez sur {{< ui >}}Start Experiment{{< /ui >}} pour ouvrir la boîte de dialogue {{< ui >}}Confirm starting the experiment{{< /ui >}}.
@@ -210,3 +214,5 @@ Consultez [Reading Experiment Results][5] pour examiner vos données.
 [11]: /fr/experiments/statistics/analysis_methods
 [12]: /fr/experiments/statistics/cuped
 [13]: /fr/experiments/statistics/multiple_testing_correction
+[14]: /fr/experiments/approvals/
+[15]: /fr/experiments/holdouts/

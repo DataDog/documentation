@@ -23,7 +23,7 @@ Planifique y lance [experimentos][8] para medir cómo las nuevas funcionalidades
 
 Antes de comenzar, asegúrese de tener:
 
-- Un [Feature Flag][4] para implementar y gestionar las variantes de experimento que desea probar.
+- Un [marcador][4] para implementar y gestionar las variantes de experimento que desea probar.
 - Al menos una [métrica de experimento][2] para medir el resultado de su experimento.
 - Un [tipo de sujeto][6] para establecer el nivel en el que Datadog aleatoriza su experimento.
 
@@ -41,20 +41,20 @@ Para crear un borrador de experimento:
 
 {{< img src="/product_analytics/experiment/exp_plan_launch_create_experiment.png" alt="El cuadro de diálogo Crear nuevo borrador de experimento con un nombre de experimento de Nuevo experimento de fotos de productos, una hipótesis sobre que las fotos de productos de mayor resolución aumentan las conversiones de agregar al carrito, y un botón Crear borrador de experimento resaltado." style="width:80%;" >}}
 
-También puede crear un experimento directamente desde la página de detalles de un Feature Flag:
+También puede crear un experimento directamente desde la página de detalles de un marcador:
 
 1. Navegue a la página [{{< ui >}}Feature Flags{{< /ui >}}][7] y seleccione la pestaña {{< ui >}}Overview{{< /ui >}}.
-1. Seleccione el Feature Flag que desea utilizar para su experimento para abrir su página de detalles.
+1. Seleccione el marcador que desea utilizar para su experimento para abrir su página de detalles.
 1. En la sección {{< ui >}}Targeting rules & rollouts{{< /ui >}}, haga clic en {{< ui >}}Create New Experiment{{< /ui >}} para abrir el cuadro de diálogo.
 1. En el cuadro de diálogo, haga clic en {{< ui >}}Create Experiment{{< /ui >}} para abrir la página de configuración del experimento.
-1. En la página de configuración del experimento, Datadog completa previamente el {{< ui >}}Experiment name{{< /ui >}} con el nombre del Feature Flag. Edítela según sea necesario.
+1. En la página de configuración del experimento, Datadog completa previamente el {{< ui >}}Experiment name{{< /ui >}} con el nombre del marcador. Edítela según sea necesario.
 1. Ingrese su {{< ui >}}Hypothesis{{< /ui >}} y continúe a [Configurar su experimento](#set-up-your-experiment).
 
-{{< img src="/product_analytics/experiment/exp_plan_launch_ff_new_experiment.png" alt="La página de detalles del Feature Flag para un Feature Flag llamado new_product_photos, que muestra las reglas de segmentación y los despliegues con una división 50/50 entre las variantes de control y tratamiento, y un botón Crear nuevo experimento resaltado en la parte inferior." style="width:80%;" >}}
+{{< img src="/product_analytics/experiment/exp_plan_launch_ff_new_experiment.png" alt="La página de detalles del marcador para un marcador llamado new_product_photos, que muestra las reglas de segmentación y los despliegues con una división 50/50 entre las variantes de control y tratamiento, y un botón Crear nuevo experimento resaltado en la parte inferior." style="width:80%;" >}}
 
 ### Configurar su experimento {#set-up-your-experiment}
 
-Después de crear su experimento, defina las métricas, el Feature Flag y la configuración de aleatorización.
+Después de crear su experimento, defina las métricas, el marcador y la configuración de aleatorización.
 
 #### Establecer métricas de decisión {#set-decision-metrics}
 
@@ -67,7 +67,7 @@ Para definir las métricas que miden el resultado de su experimento:
    1. (Opcional) Haga clic en la pestaña {{< ui >}}Certified{{< /ui >}} o {{< ui >}}Non-certified{{< /ui >}} para filtrar la lista.
    1. (Opcional) Haga clic en {{< ui >}}Create Metric{{< /ui >}} para definir una nueva métrica. Para obtener instrucciones de configuración, consulte [Create Experiment Metrics][2].
 1. (Opcional) Haga clic en el botón {{< ui >}}Secondary metrics{{< /ui >}} para agregar métricas de protección, las cuales hacen un seguimiento de los efectos no deseados del experimento en otras áreas como el rendimiento, la participación o los ingresos.
-1. Proceda a [Ejecutar un cálculo del tamaño de la muestra (opcional)](#run-a-sample-size-calculation-optional) o salte a [Agregar un Feature Flag](#add-a-feature-flag).
+1. Proceda a [Ejecutar un cálculo del tamaño de la muestra (opcional)](#run-a-sample-size-calculation-optional) o salte a [Agregar un marcador](#add-a-feature-flag).
 
 {{< img src="/product_analytics/experiment/exp_plan_launch_decision_metric.png" alt="La página de configuración del experimento que muestra la sección de métricas de decisión con un menú desplegable Calcular métricas por configurado en Usuario (@usr.id), una métrica principal configurada en Conversión de agregar al carrito y una sección de métricas secundarias." style="width:80%;" >}}
 
@@ -88,17 +88,17 @@ Para ejecutar el cálculo:
 1. Expanda {{< ui >}}Additional inputs{{< /ui >}}, luego elija la {{< ui >}}Power{{< /ui >}} estadística e ingrese una {{< ui >}}Target experiment duration{{< /ui >}} en semanas.
    - El valor {{< ui >}}Target experiment duration{{< /ui >}} debe ser 1 o un número par, ya que la calculadora estima los valores de MDE y el recuento esperado de usuarios en intervalos de 1, 2, 4, 6 y 8 semanas.
 1. Haga clic en {{< ui >}}Run Calculation{{< /ui >}} para ver una estimación del **[Efecto mínimo detectable (MDE)][3] a lo largo del tiempo** para sus métricas.
-1. Cierre el panel lateral y continúe con [Agregar un Feature Flag](#add-a-feature-flag).
+1. Cierre el panel lateral y continúe con [Agregar un marcador](#add-a-feature-flag).
 
 {{< img src="/product_analytics/experiment/exp_plan_launch_sample_size.png" alt="El panel lateral de la Calculadora de tamaño de muestra que muestra los detalles del cálculo con la Conversión de agregar al carrito como métrica principal y el Número de vistas del carrito como métrica secundaria (de protección), un punto de entrada configurado para hacer clic en AGREGAR AL CARRITO, dos variantes con un 100% de exposición al tráfico y entradas adicionales para la potencia y la duración objetivo del experimento." style="width:80%;" >}}
 
-#### Agregue un Feature Flag {#add-a-feature-flag}
+#### Agregue un marcador {#add-a-feature-flag}
 
-Para agregar un Feature Flag para controlar cómo Datadog divide el tráfico entre las variantes del experimento:
+Para agregar un marcador para controlar cómo Datadog divide el tráfico entre las variantes del experimento:
 
 1. En la sección {{< ui >}}Feature flag{{< /ui >}}, haga clic en el botón {{< ui >}}Add a feature flag{{< /ui >}} para abrir el selector.
-1. Seleccione el Feature Flag para su experimento.
-   - Si no ha creado un Feature Flag, haga clic en {{< ui >}}Create New Feature Flag{{< /ui >}}. Para obtener instrucciones de configuración, consulte [Cree su primer Feature Flag][9].
+1. Seleccione el marcador para su experimento.
+   - Si no ha creado un marcador, haga clic en {{< ui >}}Create New Feature Flag{{< /ui >}}. Para obtener instrucciones de configuración, consulte [Cree su primer marcador][9].
 1. Continúe con [Configurar la aleatorización](#configure-randomization).
 
 {{< img src="/product_analytics/experiment/exp_plan_launch_add_ff.png" alt="El selector de Feature Flags que muestra una lista de Feature Flags disponibles ordenados por fecha de creación, con new_product_photos seleccionado y sus detalles mostrados, incluida la clave de Feature Flag new-product-photos, tipo booleano y un enlace Crear nuevo Feature Flag en la parte inferior." style="width:80%;" >}}
@@ -107,9 +107,9 @@ Para agregar un Feature Flag para controlar cómo Datadog divide el tráfico ent
 
 Aleatorice a sus usuarios y divida el tráfico entre las variantes de su experimento.
 
-Después de seleccionar un Feature Flag, Datadog completa previamente la configuración de aleatorización según la configuración del Feature Flag.
+Después de seleccionar un marcador, Datadog completa previamente la configuración de aleatorización según la configuración del marcador.
 
-<div class="alert alert-info">La configuración de aleatorización que configure aquí tiene el siguiente efecto después de iniciar su experimento:<br><br><ul><li>Datadog agrega una regla de segmentación al Feature Flag seleccionado.</li><li>Si varios experimentos comparten el mismo Feature Flag, Datadog evalúa el tráfico según el orden de las reglas de segmentación del Feature Flag. Puede reordenar las reglas de segmentación en el cuadro de diálogo de confirmación antes de iniciar su experimento.</li></ul></div>
+<div class="alert alert-info">La configuración de aleatorización que configure aquí tiene el siguiente efecto después de iniciar su experimento:<br><br><ul><li>Datadog agrega una regla de segmentación al marcador seleccionado.</li><li>Si varios experimentos comparten el mismo marcador, Datadog evalúa el tráfico según el orden de las reglas de segmentación del marcador. Puede reordenar las reglas de segmentación en el cuadro de diálogo de confirmación antes de iniciar su experimento.</li></ul></div>
 
 Para configurar la aleatorización:
 
@@ -180,10 +180,14 @@ Para configurar las dimensiones de división por:
 
 ## Lanzar su experimento {#launch-your-experiment}
 
+Verifique si el experimento pertenece a un [holdout][15] antes de iniciarlo. Los holdouts globales agregan experimentos elegibles automáticamente. Agregue el experimento a un holdout selectivo mientras sea un borrador. Ambos grupos de holdout reciben la experiencia de control hasta que se complete el rollout del ganador.
+
+Si la flag o el entorno requieren aprobación, siga [Aprobaciones de experimentos][14] para enviar la configuración a revisión. Enviar una solicitud o aprobarla sin aplicarla no inicia el experimento. Un usuario autorizado debe aplicarla. Los siguientes pasos se aplican a experimentos que no requieren aprobación.
+
 Para lanzar su experimento:
 
 1. Haga clic en {{< ui >}}Start Experiment{{< /ui >}} para abrir el cuadro de diálogo {{< ui >}}Confirm starting the experiment{{< /ui >}}.
-1. En el cuadro de diálogo, revise el entorno, el indicador de funciones y las reglas de segmentación del indicador para verificar su exactitud.
+1. En el cuadro de diálogo, revise el entorno, el marcador y las reglas de segmentación del indicador para verificar su exactitud.
    - Si varios experimentos comparten el mismo indicador, use las flechas hacia arriba y hacia abajo en cada regla de segmentación para reordenarlos.
 1. Haga clic en {{< ui >}}Start Experiment & Enable Flag{{< /ui >}} para iniciar el experimento.
 
@@ -210,3 +214,5 @@ Consulte [Reading Experiment Results][5] para revisar sus datos.
 [11]: /es/experiments/statistics/analysis_methods
 [12]: /es/experiments/statistics/cuped
 [13]: /es/experiments/statistics/multiple_testing_correction
+[14]: /es/experiments/approvals/
+[15]: /es/experiments/holdouts/

@@ -2,7 +2,7 @@
 further_reading:
 - link: /security/automation_pipelines
   tag: Documentation
-  text: Pipelines d'automatisation
+  text: Automation Pipelines
 - link: /security/ticketing_integrations
   tag: Documentation
   text: Intégrations de gestion des tickets
@@ -29,10 +29,14 @@ title: Règles de création de tickets
 
 {{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
 Configurez des règles de création de tickets pour créer automatiquement des tickets dans Jira, Linear ou Work Management lorsque de nouvelles découvertes sont détectées. Cette approche permet de suivre les problèmes de sécurité dans vos workflows d'ingénierie existants sans triage manuel, aidant ainsi les équipes à réagir rapidement aux nouvelles menaces à grande échelle. Pour plus d'informations sur les intégrations de tickets avec les résultats de sécurité, consultez [Ticketing Integrations][3].
+
+[3]: /fr/security/ticketing_integrations/
 {{< /site-region >}}
 
 {{< site-region region="gov,gov2" >}}
 Configurez des règles de création de tickets pour créer automatiquement des tickets dans Jira ou Work Management lorsque de nouvelles découvertes sont détectées. Cette approche permet de suivre les problèmes de sécurité dans vos workflows d'ingénierie existants sans triage manuel, aidant ainsi les équipes à réagir rapidement aux nouvelles menaces à grande échelle. Pour plus d'informations sur les intégrations de tickets avec les résultats de sécurité, consultez [Ticketing Integrations][3].
+
+[3]: /fr/security/ticketing_integrations/
 {{< /site-region >}}
 
 ## Créer une règle de création de ticket {#create-a-ticket-creation-rule}
@@ -69,7 +73,7 @@ Configurez des règles de création de tickets pour créer automatiquement des t
   [5]: /integrations/jira/#configure-a-jira-webhook
   {{% /tab %}}
   {{% tab "Linear" %}}
-  - **Compte Linear** : Sélectionnez le compte Linear à utiliser. Vérifiez que ce compte dispose du [Linear Webhook][6] configuré.
+  - **Compte Linear** : Sélectionnez le compte Linear à utiliser. Vérifiez que ce compte dispose du [Linear Webhook][6] configuré.
   - **Équipe** : Sélectionnez l'équipe Linear dans laquelle vous souhaitez créer des issues.
   - **Projet** (facultatif) : Sélectionnez le projet Linear à associer aux issues créées automatiquement.
   - **Labels** (facultatif) : Sélectionnez les étiquettes à appliquer aux issues créées automatiquement.
@@ -79,7 +83,7 @@ Configurez des règles de création de tickets pour créer automatiquement des t
   [6]: /integrations/linear/#configure-a-linear-webhook
   {{% /tab %}}
   {{% tab "Work Management" %}}
-  - **Projet Work Management** : Sélectionnez un projet Work Management existant ou créez-en un.
+  - **Projet Work Management** : Sélectionnez un projet Work Management existant ou créez-en un.
   - **Assignee** (facultatif) : Spécifiez un utilisateur auquel attribuer les cas créés automatiquement.
   {{% /tab %}}
   {{< /tabs >}}
@@ -97,14 +101,14 @@ Configurez des règles de création de tickets pour créer automatiquement des t
   [5]: /integrations/jira/#configure-a-jira-webhook
   {{% /tab %}}
   {{% tab "Work Management" %}}
-  - **Projet Work Management** : Sélectionnez un projet Work Management existant ou créez-en un.
+  - **Projet Work Management** : Sélectionnez un projet Work Management existant ou créez-en un.
   - **Assignee** (facultatif) : Spécifiez un utilisateur auquel attribuer les cas créés automatiquement.
   {{% /tab %}}
   {{< /tabs >}}
   {{< /site-region >}}
 1. Sous **Rate limit**, saisissez le [nombre maximal de tickets](#daily-ticket-limit) que cette règle peut créer par jour UTC.
 1. Pour tester la règle avant de l'enregistrer, cliquez sur **Test Rule**, sélectionnez un résultat correspondant, puis cliquez sur **Run Test**. Une fois le test terminé, vous pouvez afficher le ticket créé ou détacher le ticket de test du résultat.
-1. Cliquez sur **Enregistrer**. La règle s'applique uniquement aux nouveaux résultats. Il peut s'écouler jusqu'à quelques minutes après la détection d'un résultat pour créer le ticket correspondant.
+1. Cliquez sur **Save**. La règle s'applique uniquement aux nouveaux résultats. Il peut s'écouler jusqu'à quelques minutes après la détection d'un résultat pour créer le ticket correspondant.
 
 **Note** : Les règles de création de tickets ne créent des tickets que pour les nouveaux résultats. Datadog ne crée pas de tickets rétroactifs pour les résultats existants lorsque vous créez une règle.
 
@@ -141,6 +145,5 @@ Lorsque vous désactivez ou supprimez une règle de création de ticket, les tic
 {{< partial name="whats-next/whats-next.html" >}}
 
 [2]: https://app.datadoghq.com/security/configuration/findings-automation?opened-sections=create_ticket
-[3]: /fr/security/ticketing_integrations/
 [7]: /fr/api/latest/security-monitoring/create-a-ticket-creation-rule/
 [8]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/security_findings_ticket_creation_rule

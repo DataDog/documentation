@@ -5,69 +5,78 @@ disable_toc: false
 further_reading:
 - link: security/cloud_siem/detection_rules
   tag: ドキュメント
-  text: カスタム検出ルールを作成する
+  text: カスタム検出ルールの作成
 - link: /security/cloud_siem/triage_and_investigate/ioc_explorer/
   tag: ドキュメント
-  text: IOC エクスプローラー
-- link: /security/cloud_siem/guide/ingest-stix-threat-intelligence/
+  text: IOC Explorer
+- link: /security/cloud_siem/ingest_and_enrich/stix_threat_intelligence/
   tag: ドキュメント
-  text: STIX 脅威インテリジェンスを取り込む
+  text: STIX 脅威インテリジェンスの取り込み
+- link: /security/cloud_siem/ingest_and_enrich/taxii_threat_intelligence/
+  tag: ドキュメント
+  text: TAXII 脅威インテリジェンスの取り込み
 - link: https://www.datadoghq.com/blog/recorded-future-content-pack/
   tag: ブログ
-  text: Recorded Future の脅威インテリジェンスを Datadog Cloud SIEM と統合する
+  text: Recorded Future の脅威インテリジェンスを Datadog Cloud SIEM と統合
+- link: /security/cloud_siem/ingest_and_enrich/muted_indicators/
+  tag: ドキュメント
+  text: Cloud SIEM での良性インジケーターのミュート
 site_support_id: byoti
-title: 独自の脅威インテリジェンスの持ち込み
+title: 独自の脅威インテリジェンスの取り込み
 ---
-## 概要{#overview}
+## 概要 {#overview}
 
-Datadog は、Cloud SIEM ログ用の組み込みの[脅威インテリジェンス][1]を提供しています。この記事では、独自のカスタム脅威インテリジェンスフィードでログを機能強化することにより、その機能を拡張する方法を説明します。
+Datadog は、Cloud SIEM のログ向けに組み込みの [脅威インテリジェンス][1] を提供しています。この記事では、独自のカスタム脅威インテリジェンスフィードでログをエンリッチすることにより、その機能を拡張する方法を説明します。
 
-Cloud SIEM は、Datadog のテーブルに保存された脅威インテリジェンスの侵害インジケーター (IOC) を使用して、ログの機能強化や検索を行う機能をサポートしています。[リファレンステーブル][7]を使用すると、メタデータを Datadog 内の既存情報と組み合わせることができます。
+Cloud SIEM は、Datadog の参照テーブルに保存された脅威インテリジェンスの侵害指標 (IOC) を使用したログのエンリッチメントと検索をサポートしています。[参照テーブル][7] を使用すると、メタデータと Datadog 内の既存情報を組み合わせることができます。
 
-<div class="alert alert-info">CSV をアップロードする代わりに、プログラムでインジケーターを STIX 2.1 バンドルとしてプッシュすることもできます。<a href="/security/cloud_siem/guide/ingest-stix-threat-intelligence/">STIX 脅威インテリジェンスを取り込む</a>を参照してください。</div>
+<div class="alert alert-info">CSV をアップロードする代わりに、STIX 2.1 バンドルとしてプログラムから指標を送信することもできます。<a href="/security/cloud_siem/ingest_and_enrich/stix_threat_intelligence/">STIX 脅威インテリジェンスの取り込み</a>を参照します。代わりに Datadog に TAXII 2.1 サーバーをポーリングさせるには、<a href="/security/cloud_siem/ingest_and_enrich/taxii_threat_intelligence/">TAXII 脅威インテリジェンスの取り込み</a>を参照します。</div>
 
-### 独自の脅威インテリジェンスの持ち込みの仕組み{#how-bring-your-own-threat-intelligence-works}
+### 独自の脅威インテリジェンスの仕組み {#how-bring-your-own-threat-intelligence-works}
 
-Cloud SIEM がログを処理する際、そのログの IP、ドメイン、ハッシュ、AWS アカウント ID、コンテナ、SSH、およびユーザーエージェントの属性が、Cloud SIEM 用に有効化したリファレンステーブルに対して照合されます。プロセスは以下のとおりです。
+Cloud SIEM がログを処理する際、そのログの IP、ドメイン、ハッシュ、AWS アカウント ID、コンテナ、SSH、ユーザーエージェントの属性が、Cloud SIEM に対して有効にした参照テーブルと照合されます。プロセスは以下のとおりです: 
 
-1. 各ログについて、Datadog は関連する属性を抽出します。
-    - **IP アドレス**: ログ内のどこかに見つかった IPv4 および IPv6 アドレス。
-    - **ドメインおよびホスト名**: 以下の属性の値 (存在する場合):
-      - `DNS_QUESTION_NAME`
-      - `DNS_ANSWER_NAME`
-      - `HTTP_URL`
-      - `HTTP_URL_DETAILS_DOMAIN`
-      - `HOSTNAME`
-    - **ファイルハッシュ**: ファイルおよびプロセス関連のログ属性に見つかった SHA1、SHA256、および ssdeep ハッシュ。
+1. 各ログについて、Datadog は関連する属性を抽出します: 
+    - **IP アドレス**: ログ内の任意の場所に含まれる IPv4 および IPv6 アドレス。
+    - **ドメインおよびホスト名**: 以下の属性の値 (存在する場合): 
+      - `dns.question.name`
+      - `dns.answer.name`
+      - `http.url`
+      - `http.url_details.domain`
+      - `http.url_details.host`
+      - `hostname`
+    - **ファイルハッシュ**: ファイルおよびプロセス関連のログ属性に含まれる SHA1、SHA256、および ssdeep のハッシュ。
     - **AWS アカウント ID**: AWS 関連のログ属性の値 (例: `userIdentity.accountId`)。
     - **コンテナイメージ名**: コンテナランタイムログの値。
     - **コンテナレジストリアカウント名**: コンテナレジストリログの値。
     - **SSH 公開鍵**: SSH 認証ログの値。
     - **ユーザーエージェント**: HTTP リクエストヘッダー属性の値。
-2. 抽出された値をリファレンステーブルと照合して評価します。
-    - 抽出された値は、対応するリファレンステーブルの主キーと比較されます。各インジケータータイプには、特定の主キーを持つ独自のリファレンステーブルがあります (例: IP の場合は `ip_address`、SHA256 ハッシュの場合は `sha256`)。
-3. 一致時に機能強化します。
-    - 一致が見つかった場合、Datadog はテーブルの脅威インテリジェンスメタデータ (例: `category`、`source`、`first_seen`、`last_seen`、`confidence`) を使用してログを機能強化します。機能強化されたフィールドは、検索、分析、および検出ルールで使用できるようになります。
+2. 抽出された値を参照テーブルと照合します。
+    - 抽出された値を、対応する参照テーブルの主キーと比較します。各インジケータータイプには、特定の主キーを持つ専用の参照テーブルがあります (例: IP の場合は `ip_address`、SHA256 ハッシュの場合は `sha256`)。
+3. 一致したものをエンリッチします。
+    - 一致が見つかった場合、Datadog はテーブルの脅威インテリジェンスメタデータを使用してログをエンリッチします (例: `category`、`source`、`first_seen`、`last_seen`、`confidence`)。エンリッチされたフィールドは、検索、分析、および検出ルールで使用できるようになります。
 
-**注**:
-- Cloud SIEM はログをリアルタイムで評価し、[Datadog がキュレーションした脅威インテリジェンス][10]とユーザー自身のリファレンステーブルの両方を使用します。
-- リファレンステーブルは、カスタム IoC を格納し、ログや検出結果と結合するためのメカニズムです。
+**注**: 
+- Cloud SIEM はログをリアルタイムで評価し、[Datadog がキュレーションした脅威インテリジェンス][10] とユーザー独自の参照テーブルの両方を使用します。
+- 参照テーブルは、カスタム IOC を保存し、ログや検出結果と結合するための仕組みです。
 
-### 侵害インジケーターをリファレンステーブルに格納する{#store-indicators-of-compromise-in-reference-tables}
+Cloud SIEM でインジケーターをミュートしても、独自の脅威インテリジェンスによる評価は変わりません。Datadog の組み込みフィードのインジケーターを組織にとって無害なものとしてマークするには、[Muted Indicators][12] を参照します。
 
-脅威インテリジェンスは CSV 形式でサポートされています。インジケータータイプ (例: IP アドレス、ドメイン、SHA256 ハッシュ、AWS アカウント ID、コンテナイメージ名) ごとのテーブルが必要であり、さらに以下の列が必要です。
+### 侵害指標を参照テーブルに保存 {#store-indicators-of-compromise-in-reference-tables}
 
-#### IP アドレスの CSV 構造{#csv-structure-for-ip-addresses}
+脅威インテリジェンスは CSV 形式でサポートされています。これには、インジケータータイプ (IP アドレス、ドメイン、SHA256 ハッシュ、AWS アカウント ID、コンテナイメージ名など) ごとにテーブルが必要であり、以下の列も必要です: 
+
+#### IP アドレスの CSV 構造 {#csv-structure-for-ip-addresses}
 
 | フィールド           | データ | 説明                                                                              | 必須 | 例                                                                   |
 |-----------------|------|------------------------------------------------------------------------------------------|----------|---------------------------------------------------------------------------|
-| ip_address| テキスト| IPv4 ドット表記形式のリファレンステーブルの主キー。                | true| 192.0.2.1|
-| additional_data| json| ログを機能強化するための追加データ。                                                     | false| `{"ref":"hxxp://example.org"}`                                            |
-| category| テキスト| 脅威インテリジェンスの[カテゴリー][8]。これは、一部の標準検出ルールで使用されます。    | true| Malware|
-| intention| テキスト| 脅威インテリジェンスの[意図][9]。これは、一部の標準検出ルールで使用されます。      | true     | malicious                                                                 |
-| source          | text | ソースの名前とそのサイトへのリンク (例: あなたのチームとチームの Wiki)。| true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
+| ip_address      | text | IPv4 ドット表記形式の参照テーブルの主キー。                | true     | 192.0.2.1                                                                 |
+| additional_data | json | ログをエンリッチするための追加データ。                                                     | false    | `{"ref":"hxxp://example.org"}`                                            |
+| category        | text | 脅威インテリジェンスの [カテゴリ][8]。これは、一部の標準検出ルールで使用されます。    | true     | Malware                                                                   |
+| intention       | text | 脅威インテリジェンスの [意図][9]。これは、一部の標準検出ルールで使用されます。      | true     | malicious                                                                 |
+| source          | text | ソース名とそのサイトへのリンク (例: チーム名とチームの Wiki へのリンク)。| true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
 
-<div class="alert alert-info">CSV 内の JSON は二重引用符で囲む必要があります。以下は、CSV の例です。
+<div class="alert alert-info">CSV 内の JSON は二重引用符で囲む必要があります。以下は CSV の例です: 
 
 ```
 ip_address,additional_data,category,intention,source
@@ -81,25 +90,25 @@ ip_address,additional_data,category,intention,source
 
 | フィールド           | データ | 説明                                                                              | 必須 | 例                                                                   |
 |-----------------|------|------------------------------------------------------------------------------------------|----------|---------------------------------------------------------------------------|
-| domain          | テキスト| リファレンステーブルの主キー。                                                | true     | mal-domain.com                                                            |
-| additional_data| json| ログを機能強化するための追加データ。                                                     | false| `{"ref":"hxxp://example.org"}`                                            |
-| category| テキスト| 脅威インテリジェンスの[カテゴリー][8]。これは、一部の標準検出ルールで使用されます。    | true     | Phishing                                                                  |
-| intention| テキスト| 脅威インテリジェンスの[意図][9]。これは、一部の標準検出ルールで使用されます。      | true     | malicious                                                                 |
-| source          | text | ソースの名前とそのサイトへのリンク (例: あなたのチームとチームの Wiki)。| true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
+| domain          | text | 参照テーブルの主キー。                                                | true     | mal-domain.com                                                            |
+| additional_data | json | ログをエンリッチするための追加データ。                                                     | false    | `{"ref":"hxxp://example.org"}`                                            |
+| category        | text | 脅威インテリジェンスの[カテゴリ][8]。これは、一部の標準検出ルールで使用されます。    | true     | Phishing                                                                  |
+| intention       | text | 脅威インテリジェンスの[意図][9]。これは、一部の標準検出ルールで使用されます。      | true     | malicious                                                                 |
+| source          | text | ソース名とそのサイトへのリンク (例: チーム名とチームの Wiki へのリンク)。| true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
 
 #### ファイルハッシュの CSV 構造 {#csv-structure-for-file-hashes}
 
-ファイルハッシュのインジケーターには、ハッシュタイプ (SHA1、SHA256、または ssdeep) ごとに個別のリファレンステーブルが必要です。主キーの列名は、ハッシュタイプによって異なります。
+ファイルハッシュのインジケーターには、SHA1、SHA256、ssdeep の各ハッシュタイプごとに個別の参照テーブルが必要です。主キーの列名は、ハッシュタイプによって異なります。
 
 | フィールド                    | データ | 説明                                                                              | 必須 | 例                                                                   |
 |--------------------------|------|------------------------------------------------------------------------------------------|----------|---------------------------------------------------------------------------|
-| `sha1`/`sha256`/`ssdeep` | テキスト | テーブルの主キー。                                                | true     | `5f7afeeee13aaee6874a59a510b75767156f75d14db0cd4e1725ee619730ccc8`        |
-| `additional_data`        | json | ログを機能強化するための追加データ。                                                     | false| `{"ref":"hxxp://example.org"}`                                            |
-| `category`               | テキスト | 脅威インテリジェンスの[カテゴリー][8]。これは、一部の標準検出ルールで使用されます。    | true     | `malware`                                                                 |
-| `intention`              | テキスト | 脅威インテリジェンスの[意図][9]。これは、一部の標準検出ルールで使用されます。      | true     | `malicious`                                                               |
-| `source`                 | json | ソースの名前とそのサイトへのリンク (例: あなたのチームとチームの Wiki)。| true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
+| `sha1`/`sha256`/`ssdeep` | text | 参照テーブルの主キー。                                                | true     | `5f7afeeee13aaee6874a59a510b75767156f75d14db0cd4e1725ee619730ccc8`        |
+| `additional_data`        | json | ログをエンリッチするための追加データ。                                                     | false    | `{"ref":"hxxp://example.org"}`                                            |
+| `category`               | text | 脅威インテリジェンスの [カテゴリ][8]。これは、一部の標準検出ルールで使用されます。    | true     | `malware`                                                                 |
+| `intention`              | text | 脅威インテリジェンスの [意図][9]。これは、一部の標準検出ルールで使用されます。      | true     | `malicious`                                                               |
+| `source`                 | json | チームやそのチームのウィキなど、ソースの名前とそのサイトへのリンクです。| true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
 
-<div class="alert alert-info">CSV 内の JSON は二重引用符で囲む必要があります。以下は、各ハッシュタイプの CSV の例です。
+<div class="alert alert-info">CSV内のJSONには二重引用符が必要です。以下は、各ハッシュタイプのCSV例です。
 {{< tabs >}}
 {{% tab "SHA256" %}}
 
@@ -130,19 +139,19 @@ ssdeep,additional_data,category,intention,source
 {{< /tabs >}}
 </div>
 
-#### AWS アカウント ID の CSV 構造 {#csv-structure-for-aws-account-ids}
+#### AWSアカウントIDのCSV構造 {#csv-structure-for-aws-account-ids}
 
-AWS アカウント ID フィードは、侵害された、または疑わしい AWS アカウントを追跡するのに役立ちます。
+AWSアカウントIDフィードは、侵害されたAWSアカウントや疑わしいAWSアカウントを追跡するのに役立ちます。
 
 | フィールド             | データ | 説明                                                                              | 必須 | 例                                                                   |
 |-------------------|------|------------------------------------------------------------------------------------------|----------|---------------------------------------------------------------------------|
-| `aws_account_id`  | テキスト | AWS アカウント ID 形式 (12 桁の数字) のリファレンステーブルの主キー。     | true     | `123456789012`                                                            |
-| `additional_data` | json | ログを機能強化するための追加データ。                                                     | false| `{"ref":"hxxp://example.org"}`                                            |
-| `category`        | テキスト | 脅威インテリジェンスの[カテゴリー][8]。これは、一部の標準検出ルールで使用されます。    | true     | `scanner`                                                                 |
-| `intention`       | テキスト | 脅威インテリジェンスの[意図][9]。これは、一部の標準検出ルールで使用されます。      | true     | `suspicious`                                                              |
-| `source`          | json | ソースの名前とそのサイトへのリンク (例: あなたのチームとチームの Wiki)。| true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
+| `aws_account_id`  | テキスト | AWSアカウントID形式（12桁の数字）の参照テーブルの主キーです。     | true     | `123456789012`                                                            |
+| `additional_data` | json | ログを充実させるための追加データです。                                                     | false    | `{"ref":"hxxp://example.org"}`                                            |
+| `category`        | テキスト | 脅威インテリジェンスの[カテゴリ][8]です。これは、一部の標準検出ルールで使用されます。    | true     | `scanner`                                                                 |
+| `intention`       | テキスト | 脅威インテリジェンスの[意図][9]です。これは、一部の標準検出ルールで使用されます。      | true     | `suspicious`                                                              |
+| `source`          | json | チームやそのチームのウィキなど、ソースの名前とそのサイトへのリンクです。| true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
 
-<div class="alert alert-info">CSV 内の JSON は二重引用符で囲む必要があります。以下は、CSV の例です。
+<div class="alert alert-info">CSV内のJSONには二重引用符が必要です。以下はCSVの例です。
 
 ```
 aws_account_id,additional_data,category,intention,source
@@ -152,19 +161,19 @@ aws_account_id,additional_data,category,intention,source
 ```
 </div>
 
-#### コンテナイメージ名の CSV 構造 {#csv-structure-for-container-image-names}
+#### コンテナイメージ名のCSV構造 {#csv-structure-for-container-image-names}
 
 コンテナイメージのフィードは、既知の悪意のあるコンテナイメージを追跡するのに役立ちます。
 
 | フィールド                  | データ | 説明                                                                              | 必須 | 例                                                                   |
 |------------------------|------|------------------------------------------------------------------------------------------|----------|---------------------------------------------------------------------------|
-| `container_image_name` | テキスト | リファレンステーブルの主キー。レジストリ、リポジトリ、タグを含めることができます。     | true     | `malicious-registry.com/suspicious/image:latest`                          |
-| `additional_data`      | json | ログを機能強化するための追加データ。                                                     | false| `{"ref":"hxxp://example.org"}`                                            |
-| `category`             | テキスト | 脅威インテリジェンスの[カテゴリー][8]。これは、一部の標準検出ルールで使用されます。    | true     | `malware`                                                                 |
+| `container_image_name` | テキスト | 参照テーブルの主キー。レジストリ、リポジトリ、タグを含めることができます。     | true     | `malicious-registry.com/suspicious/image:latest`                          |
+| `additional_data`      | json | ログを充実させるための追加データ。                                                     | false    | `{"ref":"hxxp://example.org"}`                                            |
+| `category`             | テキスト | 脅威インテリジェンスの[カテゴリ][8]。これは、一部の標準検出ルールで使用されます。    | true     | `malware`                                                                 |
 | `intention`            | テキスト | 脅威インテリジェンスの[意図][9]。これは、一部の標準検出ルールで使用されます。      | true     | `malicious`                                                               |
-| `source`               | json | ソースの名前とそのサイトへのリンク (例: あなたのチームとチームの Wiki)。| true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
+| `source`               | json | チームやそのチームのウィキなど、ソースの名前とそのサイトへのリンクです。| true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
 
-<div class="alert alert-info">CSV 内の JSON は二重引用符で囲む必要があります。以下は、CSV の例です。
+<div class="alert alert-info">CSV内のJSONには二重引用符が必要です。以下はCSVの例です。
 
 ```
 container_image_name,additional_data,category,intention,source
@@ -174,19 +183,19 @@ suspicious-hub.com/backdoor/payload:1.0,"{""ref"":""hxxp://example.org""}",malwa
 ```
 </div>
 
-#### コンテナレジストリアカウント名の CSV 構造 {#csv-structure-for-container-registry-account-names}
+#### コンテナレジストリアカウント名のCSV構造 {#csv-structure-for-container-registry-account-names}
 
 コンテナレジストリアカウント名のフィードは、侵害された、または悪意のあるコンテナレジストリアカウントを特定するのに役立ちます。
 
 | フィールド                             | データ | 説明                                                                                        | 必須 | 例                                                                   |
 |-----------------------------------|------|----------------------------------------------------------------------------------------------------|----------|---------------------------------------------------------------------------|
-| `container_registry_account_name` | テキスト | リファレンステーブルの主キー。コンテナレジストリ内のアカウント名または組織名。| true     | `suspicious-publisher`                                                    |
-| `additional_data`                 | json | ログを機能強化するための追加データ。                                                               | false| `{"ref":"hxxp://example.org"}`                                            |
-| `category`                        | テキスト | 脅威インテリジェンスの[カテゴリー][8]。これは、一部の標準検出ルールで使用されます。              | true     | `malware`                                                                 |
+| `container_registry_account_name` | テキスト | 参照テーブルの主キー。コンテナレジストリ内のアカウント名または組織名。| true     | `suspicious-publisher`                                                    |
+| `additional_data`                 | json | ログを充実させるための追加データ。                                                               | false    | `{"ref":"hxxp://example.org"}`                                            |
+| `category`                        | テキスト | 脅威インテリジェンスの[カテゴリ][8]。これは、一部の標準検出ルールで使用されます。              | true     | `malware`                                                                 |
 | `intention`                       | テキスト | 脅威インテリジェンスの[意図][9]。これは、一部の標準検出ルールで使用されます。                | true     | `malicious`                                                               |
-| `source`                          | json | ソースの名前とそのサイトへのリンク (例: あなたのチームとチームの Wiki)。          | true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
+| `source`                          | json | チームやそのチームのウィキなど、ソースの名前とそのサイトへのリンクです。          | true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
 
-<div class="alert alert-info">CSV 内の JSON は二重引用符で囲む必要があります。以下は、CSV の例です。
+<div class="alert alert-info">CSV内のJSONには二重引用符が必要です。以下はCSVの例です。
 
 ```
 container_registry_account_name,additional_data,category,intention,source
@@ -196,19 +205,19 @@ malicious-vendor,"{""ref"":""hxxp://example.org""}",malware,malicious,"{""name""
 ```
 </div>
 
-#### SSH 公開鍵の CSV 構造 {#csv-structure-for-ssh-public-keys}
+#### SSH公開鍵のCSV構造 {#csv-structure-for-ssh-public-keys}
 
-SSH 公開鍵のフィードは、不正な、または侵害された SSH 鍵を追跡するのに役立ちます。
+SSH公開鍵のフィードは、不正または侵害されたSSH鍵を追跡するのに役立ちます。
 
 | フィールド             | データ | 説明                                                                                                        | 必須 | 例                                                                   |
 |-------------------|------|--------------------------------------------------------------------------------------------------------------------|----------|---------------------------------------------------------------------------|
-| `ssh_public_key`  | テキスト | リファレンステーブルの主キー。標準形式の SSH 公開鍵 (通常は ssh-rsa、ssh-ed25519 など)。| true     | `ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC...`                              |
-| `additional_data` | json | ログを機能強化するための追加データ。                                                                               | false| `{"ref":"hxxp://example.org"}`                                            |
-| `category`        | テキスト | 脅威インテリジェンスの[カテゴリー][8]。これは、一部の標準検出ルールで使用されます。                              | true     | `scanner`                                                                 |
+| `ssh_public_key`  | テキスト | 参照テーブルの主キー。標準形式(通常は ssh-rsa、ssh-ed25519 など)の SSH 公開鍵。| true     | `ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC...`                              |
+| `additional_data` | json | ログを充実させるための追加データ。                                                                               | false    | `{"ref":"hxxp://example.org"}`                                            |
+| `category`        | テキスト | 脅威インテリジェンスの[カテゴリ][8]。これは、一部の標準検出ルールで使用されます。                              | true     | `scanner`                                                                 |
 | `intention`       | テキスト | 脅威インテリジェンスの[意図][9]。これは、一部の標準検出ルールで使用されます。                                | true     | `suspicious`                                                              |
-| `source`          | json | ソースの名前とそのサイトへのリンク (例: あなたのチームとチームの Wiki)。                          | true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
+| `source`          | json | チームやそのチームのウィキなど、ソースの名前とそのサイトへのリンクです。                          | true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
 
-<div class="alert alert-info">CSV 内の JSON は二重引用符で囲む必要があります。CSV に追加する前に、複数行の鍵から改行を削除してください。以下は、CSV の例です。
+<div class="alert alert-info">CSV内のJSONには二重引用符が必要です。複数行の鍵は、CSV に追加する前に改行を削除します。以下はCSVの例です。
 
 ```
 ssh_public_key,additional_data,category,intention,source
@@ -218,19 +227,19 @@ ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDGZfNyAXqPdvZ0qqIWFVxH5z2k,"{""ref"":""hxx
 ```
 </div>
 
-#### ユーザーエージェントの CSV 構造 {#csv-structure-for-user-agents}
+#### ユーザーエージェントのCSV構造 {#csv-structure-for-user-agents}
 
-ユーザーエージェントフィードは、悪意のあるボットやスキャナーを特定するのに役立ちます。
+ユーザーエージェントのフィードは、悪意のあるボットやスキャナーを特定するのに役立ちます。
 
 | フィールド             | データ | 説明                                                                              | 必須 | 例                                                                   |
 |-------------------|------|------------------------------------------------------------------------------------------|----------|---------------------------------------------------------------------------|
-| `user_agent`      | テキスト | リファレンステーブルの主キー。HTTP User-Agent 文字列。                        | true     | `Mozilla/5.0 (compatible; MaliciousBot/1.0)`                              |
-| `additional_data` | json | ログを機能強化するための追加データ。                                                     | false| `{"ref":"hxxp://example.org"}`                                            |
-| `category`        | テキスト | 脅威インテリジェンスの[カテゴリー][8]。これは、一部の標準検出ルールで使用されます。    | true     | `scanner`                                                                 |
+| `user_agent`      | テキスト | 参照テーブルの主キー。HTTP User-Agent文字列。                        | true     | `Mozilla/5.0 (compatible; MaliciousBot/1.0)`                              |
+| `additional_data` | json | ログを充実させるための追加データ。                                                     | false    | `{"ref":"hxxp://example.org"}`                                            |
+| `category`        | テキスト | 脅威インテリジェンスの[カテゴリ][8]。これは、一部の標準検出ルールで使用されます。    | true     | `scanner`                                                                 |
 | `intention`       | テキスト | 脅威インテリジェンスの[意図][9]。これは、一部の標準検出ルールで使用されます。      | true     | `suspicious`                                                              |
-| `source`          | json | ソースの名前とそのサイトへのリンク (例: あなたのチームとチームの Wiki)。| true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
+| `source`          | json | チームやそのチームのウィキなど、ソースの名前とそのサイトへのリンクです。| true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
 
-<div class="alert alert-info">CSV 内の JSON は二重引用符で囲む必要があります。以下は、CSV の例です。
+<div class="alert alert-info">CSV内のJSONには二重引用符が必要です。以下はCSVの例です。
 
 ```
 user_agent,additional_data,category,intention,source
@@ -240,27 +249,27 @@ SuspiciousScanner/3.5,"{""ref"":""hxxp://example.org""}",scanner,suspicious,"{""
 ```
 </div>
 
-### 独自の脅威インテリジェンスをアップロードして有効にする{#upload-and-enable-your-own-threat-intelligence}
+### 独自の脅威インテリジェンスのアップロードと有効化 {#upload-and-enable-your-own-threat-intelligence}
 
-Datadog では、手動でアップロードするか、Amazon S3、Azure Storage、Google Cloud Storage から定期的にデータを取得することでリファレンステーブルを作成できます。
+Datadogでは、手動アップロード、またはAmazon S3、Azureストレージ、Google Cloudストレージからの定期的なデータ取得によって、参照テーブルを作成できます。
 
-**注**:
-- テーブルを作成してからログの機能強化が開始されるまでには、10～30 分ほどかかる場合があります。
-- 主キーが重複している場合、該当する行はスキップされ、そのキーに関するエラーメッセージが表示されます。
+**注記**: 
+- テーブル作成後、Logs のエンリッチメントが開始されるまで 10〜30 分かかる場合があります。
+- プライマリキーが重複している場合はスキップされ、そのキーに関するエラーメッセージが表示されます。
 
-新しい[リファレンステーブル][2]ページで、
+新しい[参照テーブル][2]ページでは、
 
-1. テーブルに名前を付けます。テーブル名は、脅威インテリジェンス設定で参照されます。
-1. ローカルの CSV をアップロードするか、クラウドストレージバケットから CSV をインポートします。ファイルは正規化および検証されます。
-1. テーブルスキーマをプレビューし、適切な IOC 列を主キーとして選択します (例: IP インジケーターには `ip_address`、SHA256 ハッシュインジケーターには `sha256`)。
+1. テーブルに名前を付けます。テーブル名は、[Threat Intelligence](脅威インテリジェンス) 設定で参照されます。
+1. ローカルのCSVをアップロードするか、クラウドストレージバケットからCSVをインポートします。ファイルは正規化および検証されます。
+1. テーブルスキーマをプレビューし、適切な IOC 列を [Primary Key](プライマリキー) として選択します(例: IP インジケーターには `ip_address`、SHA256 ハッシュインジケーターには `sha256`)。
 1. テーブルを保存します。
-1. [脅威インテリジェンス][3]で新しいテーブルを見つけ、トグルをオンにして有効にします。
+1. [Threat Intel][3] で新しいテーブルを見つけ、トグルをオンにして有効にします。
 
-#### クラウドストレージを使用する場合 {#using-cloud-storage}
+#### クラウドストレージの使用 {#using-cloud-storage}
 
-クラウドストレージからリファレンステーブルを作成すると、定期的に更新されます。テーブル全体が置き換えられます。データはマージされません。
+クラウドストレージから参照テーブルが作成されると、定期的に更新されます。テーブル全体が置き換えられます。データはマージされません。
 
-関連するリファレンステーブルのドキュメントを参照してください。
+次の項目については、関連する参照テーブルのドキュメントを参照してください。
 
 - [Amazon S3][4]
 - [Azure storage][5]
@@ -268,28 +277,28 @@ Datadog では、手動でアップロードするか、Amazon S3、Azure Storag
 
 #### クラウドインポートのトラブルシューティング {#troubleshooting-cloud-imports}
 
-リファレンステーブルが更新されない場合、リファレンステーブルの設定メニューを開き、[{{< ui >}}View Change Events{{< /ui >}}] を選択します。
+参照テーブルが更新されない場合は、参照テーブルの設定メニューを開き、{{< ui >}}View Change Events{{< /ui >}} を選択します。
 
-[{{< ui >}}View Change Events{{< /ui >}}]が [{{< ui >}}Event Management{{< /ui >}}] でページを開き、取り込みの潜在的なエラーイベントを表示します。[{{< ui >}}Event Management{{< /ui >}}] でリファレンステーブル名を使ってフィルタリングすることもできます。
+{{< ui >}}View Change Events{{< /ui >}}{{< ui >}}Event Management{{< /ui >}} でインジェストの潜在的なエラーイベントを表示するページを開きます。{{< ui >}}Event Management{{< /ui >}} では、参照テーブル名を使用してフィルタリングすることもできます。
 
-Datadog Event Management では、クラウドからデータがフェッチされたように見える場合がありますが、それらの変更が脅威インテリジェンスに反映されるまで数分かかることがあります。その他、クラウドインポートに関して覚えておくと有用なポイント:
+Datadog Event Management では、クラウドからデータが取得されたように見える場合がありますが、その変更が Threat Intelligence に反映されるまで、さらに数分かかることがあります。その他の覚えておくと役立つクラウドインポートの詳細
 
-- ソースがアップロードまたは更新された後、更新された機能強化が利用可能になるまでの予想されるレイテンシーは 10～30 分です。
-- 更新が適用されたことを確認する方法: 変更はリファレンステーブルまたはログで確認できます。リファレンステーブル詳細ページの設定から [{{< ui >}}View Change Events{{< /ui >}}] リンクを選択すると、関連するイベントを確認できます。
-- 更新によりテーブル全体が新しいデータで置き換えられます。
-重複する主キーがある場合、その重複キーの行は書き込まれず、リファレンステーブル詳細ページにエラーが表示されます。
+- ソースがアップロードまたは更新された際、更新されたエンリッチメントが利用可能になるまでに予想される遅延は 10〜30 分です。
+- 更新が適用されたことを確認する方法: 変更は参照テーブルまたはログで確認できます。参照テーブル詳細ページの設定から {{< ui >}}View Change Events{{< /ui >}} リンクを選択して、関連イベントを表示します。
+- 更新により、テーブル全体が新しいデータに置き換わります。
+プライマリキーが重複している場合、重複するキーを持つ行は書き込まれず、参照テーブル詳細ページにエラーが表示されます。
 
 ## Datadog で脅威インテリジェンスデータを表示する {#view-threat-intelligence-data-in-datadog}
 
-リファレンステーブルで Cloud SIEM 脅威インテリジェンスデータを有効にするには:
+参照テーブルで Cloud SIEM の脅威インテリジェンスデータを有効にするには: 
 1. [Threat Intelligence][3] に移動します。
-1. Cloud SIEM 脅威インテリジェンスデータを表示するテーブルについて、[{{< ui >}}Enabled{{< /ui >}}] 列のドロップダウンメニューをクリックし、[{{< ui >}}Cloud SIEM{{< /ui >}}] を選択します。
+1. Cloud SIEM の脅威インテリジェンスデータを表示するテーブルについて、{{< ui >}}Enabled{{< /ui >}} 列のドロップダウンメニューをクリックし、{{< ui >}}Cloud SIEM{{< /ui >}} を選択します。
 
-リファレンステーブルを Cloud SIEM に適用すると、すべての受信ログが、IP アドレスやドメインなどの特定の侵害インジケーター (IoC) キーを使用してテーブルと照合され、評価されます。一致が見つかった場合、ログはテーブルからの関連する脅威インテリジェンス (TI) 属性で強化され、検出・調査・対応が向上します。脅威インテリジェンスリファレンステーブルは、複数のセキュリティ製品間で共有できます。
+参照テーブルを Cloud SIEM に適用すると、すべての受信ログが、IP (インターネットプロトコル) アドレスやドメインなどの特定の侵害指標 (IoC) キーを使用してテーブルと照合されます。一致が見つかった場合、ログはテーブルの関連する脅威インテリジェンス (TI) 属性でエンリッチされ、検出、調査、対応が強化されます。脅威インテリジェンス参照テーブルは、複数のセキュリティ製品間で共有できます。
 
-[IOC エクスプローラー][11]で脅威インテリジェンスデータを表示できます。
+[IOC Explorer][11] で脅威インテリジェンスデータを表示できます。
 
-## 参考資料{#further-reading}
+## 関連情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -304,3 +313,4 @@ Datadog Event Management では、クラウドからデータがフェッチさ�
 [9]: /ja/security/threat_intelligence/#threat-intelligence-intents
 [10]: /ja/security/threat_intelligence#threat-intelligence-sources
 [11]: /ja/security/cloud_siem/triage_and_investigate/ioc_explorer/
+[12]: /ja/security/cloud_siem/ingest_and_enrich/muted_indicators/

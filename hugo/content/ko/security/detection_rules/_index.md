@@ -36,7 +36,7 @@ title: 탐지 규칙
 
 탐지 규칙은 모든 수집된 로그와 클라우드 구성에 적용되는 조건부 논리를 정의합니다. 규칙에 정의된 케이스 중 하나 이상이 지정된 기간 동안 일치하면 보안 신호가 생성됩니다. [Signals Explorer][1]에서 이러한 신호를 확인할 수 있습니다.
 
-## 기본 탐지 규칙 {#out-of-the-box-detection-rules}
+## 기본 제공 탐지 규칙 {#out-of-the-box-detection-rules}
 
 Datadog은 공격자 기법과 잠재적인 구성 오류를 표시하는 [기본 탐지 규칙][2]을 제공합니다. 새로운 탐지 규칙이 릴리스되면, 구성에 따라 계정, App and API Protection 라이브러리, 그리고 Agent로 자동으로 가져옵니다.
 
@@ -159,7 +159,7 @@ Datadog의 [SIEM][16] 또는 [Workload Protection][17] 페이지에서 탐지 �
      - 빨간색으로 강조 표시된 데이터는 수정되거나 제거된 데이터를 나타냅니다.
      - 녹색으로 강조 표시된 데이터는 추가된 데이터를 나타냅니다.
 
-### 편집 권한 제한하기 {#restrict-edit-permissions}
+### 편집 권한 제한 {#restrict-edit-permissions}
 
 {{% security-products/detection-rules-granular-access %}}
 
@@ -178,13 +178,13 @@ Datadog의 [SIEM][16] 또는 [Workload Protection][17] 페이지에서 탐지 �
 1. {{< ui >}}Bulk Actions{{< /ui >}} 드롭다운 메뉴를 클릭합니다.
 1. {{< ui >}}Export to JSON{{< /ui >}} 또는 {{< ui >}}Export to Terraform{{< /ui >}}을 선택합니다.
 
-## 규칙 사용 중단 {#rule-deprecation}
+## 규칙 지원 중단 {#rule-deprecation}
 
-높은 충실도의 신호 품질을 유지하기 위해 모든 탐지 규칙에 대해 정기적인 감사가 수행됩니다. 사용 중단된 규칙은 개선된 규칙으로 대체됩니다.
+높은 충실도의 신호 품질을 유지하기 위해 모든 탐지 규칙에 대해 정기적인 감사가 수행됩니다. 지원이 중단된 규칙은 개선된 규칙으로 대체됩니다.
 
-규칙 사용 중단 프로세스는 다음과 같습니다.
+규칙 지원 중단 프로세스는 다음과 같습니다.
 
-- 규칙에 사용 중단 날짜가 포함된 경고가 표시됩니다. UI에서 경고는 다음 위치에 표시됩니다.
+- 규칙에 지원 중단 날짜가 포함된 경고가 표시됩니다. UI에서 경고는 다음 위치에 표시됩니다.
     - 신호 사이드 패널의 {{< ui >}}Rule Details{{< /ui >}} > {{< ui >}}Playbook{{< /ui >}} 섹션
     - Misconfigurations 사이드 패널(Cloud Security Misconfigurations만 해당)
     - 해당 특정 규칙에 대한 [규칙 편집기][10]
@@ -205,7 +205,7 @@ Datadog의 [SIEM][16] 또는 [Workload Protection][17] 페이지에서 탐지 �
 [8]: /ko/tracing/
 [9]: /ko/agent/
 [10]: https://app.datadoghq.com/security/configuration/
-[11]: /ko/security/cloud_siem/detect_and_monitor/custom_detection_rules/
+[11]: /ko/security/cloud_siem/detect_and_monitor/custom_detection_rules/create_rule
 [12]: /ko/security/application_security/policies/custom_rules/
 [13]: /ko/security/cloud_security_management/misconfigurations/custom_rules
 [14]: /ko/security/workload_protection/detect_and_monitor/detection_and_finding_rules/detection_rules/#create-a-custom-detection-rule

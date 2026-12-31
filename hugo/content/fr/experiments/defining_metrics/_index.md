@@ -51,14 +51,14 @@ Pour créer une métrique pour votre expérimentation :
    1. Ajustez [{{< ui >}}Experiment settings{{< /ui >}}](#advanced-options) et {{< ui >}}Units{{< /ui >}} selon vos besoins. Les valeurs par défaut conviennent à la plupart des cas d'utilisation.
 1. Cliquez sur {{< ui >}}Save{{< /ui >}}.
 
-{{< img src="/product_analytics/experiment/exp_create_new_metric.png" alt="La page Create Metric avec le nom de métrique défini sur « Example metric », l'événement « click on ADD TO CART » sélectionné, la méthode d'agrégation définie sur Count of events, la section Additional settings, un aperçu du graphique à barres sur la droite et le bouton Save mis en surbrillance." style="width:90%;" >}}
+{{< img src="/product_analytics/experiment/exp_create_new_metric.png" alt="La page Create Metric avec le nom de métrique défini sur « Example metric », l'événement « click on ADD TO CART » sélectionné, la méthode d'agrégation définie sur Count of events, la section Additional settings, un aperçu du graphique à barres sur la droite et le bouton Save mis en surbrillance." style="width:90%;" >}}
 
 [1]: https://app.datadoghq.com/product-analytics/experimentation-metrics
-[3]: /fr/real_user_monitoring/#get-started
-[4]: /fr/real_user_monitoring/application_monitoring/android/setup/?tab=kotlin
-[5]: /fr/real_user_monitoring/application_monitoring/ios/setup/?tab=swift-package-manager--spm
-[6]: /fr/real_user_monitoring/application_monitoring/browser/setup/client/?tab=npm
-[7]: /fr/real_user_monitoring/application_monitoring/react_native/setup/?platform=react_native
+[3]: /fr/real_user_monitoring/setup/#install-the-sdk-for-your-platform
+[4]: /fr/real_user_monitoring/setup/install/?platform=android
+[5]: /fr/real_user_monitoring/setup/install/?platform=ios
+[6]: /fr/real_user_monitoring/setup/install/?platform=browser
+[7]: /fr/real_user_monitoring/setup/install/?platform=react_native
 
 ### Ajouter des filtres {#add-filters}
 
@@ -71,7 +71,7 @@ Si vous ne voyez pas la propriété dont vous avez besoin, saisissez le nom de l
 {{% /tab %}}
 {{% tab "Agent Observability" %}}
 
-<div class="alert alert-info"><strong>Remarque</strong> : Les expériences en ligne pour Agent Observability sont en préversion. Contactez votre représentant Datadog pour demander l'accès.</div>
+<div class="alert alert-info"><strong>Remarque</strong> : Les expériences en ligne pour Agent Observability sont en préversion. Contactez votre représentant Datadog pour demander l'accès.</div>
 
 ### Prérequis {#prerequisites-1}
 
@@ -79,14 +79,14 @@ Avant de créer une métrique d'expérience à partir des données d'Agent Obser
 
 - [Instrumentez votre application LLM avec Agent Observability][14] et envoyez les traces à Datadog.
 - Pour utiliser les données de coût ou de jeton, assurez-vous que vos traces incluent l'utilisation des jetons. Datadog utilise les informations sur l'utilisation des jetons, le modèle et le fournisseur pour calculer les [coûts estimés][15].
-- Pour utiliser une évaluation, soumettez ou configurez une [évaluation Agent Observability][16] personnalisée avec une valeur `score` numérique.
-- Ajoutez un tag `subject_identifier` à chaque trace ou évaluation. La valeur doit correspondre au `targetingKey` que vous utilisez pour évaluer le feature flag de l'expérience. Pour obtenir des instructions de configuration, consultez [Run an Online Experiment on an LLM Application][17].
+- Pour utiliser une évaluation, soumettez ou configurez une [évaluation Agent Observability][16] personnalisée avec une valeur `score` numérique ou une évaluation `pass` ou `fail`.
+- Ajoutez un tag `subject_identifier` à chaque trace ou évaluation. La valeur doit correspondre au `targetingKey` que vous utilisez pour évaluer l'indicateur de fonctionnalité de l'expérience. Pour obtenir des instructions de configuration, consultez [Online Experiments][17].
 
-<div class="alert alert-warning"><strong>Type d'évaluation pris en charge</strong> : Les métriques d'expérience ne prennent en charge que les évaluations Agent Observability avec un <code>score</code> type de métrique. Les types d'évaluation booléens, catégoriels et autres ne sont pas disponibles dans le sélecteur de métriques.</div>
+<div class="alert alert-info"><strong>Types d'évaluation pris en charge</strong> : les métriques d'expérience peuvent utiliser la moyenne d'une <code>score</code> évaluation, ou le <strong>taux de réussite</strong> de toute évaluation qui renvoie un verdict de réussite ou d'échec. Le taux de réussite compte <code>pass</code> comme 1 et <code>fail</code> comme 0, et exclut les évaluations sans verdict. Les valeurs booléennes et catégorielles brutes ne peuvent pas être utilisées directement comme métriques d'expérience.</div>
 
 ### Créer une métrique à partir des données d'Agent Observability {#create-a-metric-from-agent-observability-data}
 
-Pour créer la métrique :
+Pour créer la métrique :
 
 1. Accédez à la [page Métriques][1] dans Datadog Product Analytics.
 1. Sélectionnez l'onglet {{< ui >}}Metrics{{< /ui >}} et cliquez sur {{< ui >}}Create Metric{{< /ui >}}.
@@ -96,10 +96,10 @@ Pour créer la métrique :
 
 #### Agent Spans {#agent-spans}
 
-Sélectionnez l'onglet {{< ui >}}Agent Spans{{< /ui >}}, puis sélectionnez l'une des options suivantes :
+Sélectionnez l'onglet {{< ui >}}Agent Spans{{< /ui >}}, puis sélectionnez l'une des options suivantes :
 
-- {{< ui >}}Total estimated cost{{< /ui >}} : Coût estimé moyen sur l'ensemble des traces Agent Observability terminées.
-- {{< ui >}}Total tokens{{< /ui >}} : Utilisation totale moyenne de jetons sur l'ensemble des traces Agent Observability terminées.
+- {{< ui >}}Total estimated cost{{< /ui >}} : Coût estimé moyen sur l'ensemble des traces Agent Observability terminées.
+- {{< ui >}}Total tokens{{< /ui >}} : Utilisation totale moyenne de jetons sur l'ensemble des traces Agent Observability terminées.
 
 Les modèles de coût et de jetons utilisent par défaut {{< ui >}}Average of{{< /ui >}} leur propriété de trace correspondante. Vous pouvez modifier l'agrégation, sélectionner une autre propriété ou un chemin de propriété personnalisé, ajouter des filtres ou créer un ratio.
 
@@ -111,11 +111,15 @@ Les modèles de coût et de jetons utilisent par défaut {{< ui >}}Average of{{<
 
 Sélectionnez l'onglet {{< ui >}}Evaluations{{< /ui >}}, puis :
 
-1. Recherchez et sélectionnez l'évaluation de score personnalisée que vous souhaitez mesurer.
+1. Recherchez et sélectionnez l'évaluation que vous souhaitez mesurer.
 1. Examinez les détails de l'évaluation, tels que son application ML, son périmètre, son prompt et son modèle.
-1. Configurez l'agrégation et les éventuels filtres. Les métriques d'évaluation utilisent le score moyen par défaut.
+1. Configurez l'agrégation et les éventuels filtres. Les métriques d'évaluation utilisent par défaut {{< ui >}}Average of Assessment score{{< /ui >}}, qui mesure le taux de réussite.
 
-Avant de créer la métrique d'expérience, exécutez l'évaluation sur au moins un span. Une évaluation n'apparaît dans le sélecteur qu'après son exécution.
+Le sélecteur répertorie les évaluations de tous types reçues par Agent Observability au cours de la période sélectionnée, y compris celles sans verdict. Le taux de réussite mesure le verdict, quel que soit le type de résultat de l'évaluation. Datadog dérive `assessment_score` du verdict, où `pass` est `1` et `fail` est `0`. Le taux de réussite est la moyenne de ces valeurs, il varie donc de 0 à 1. Les évaluations sans verdict sont exclues à la fois du numérateur et du dénominateur.
+
+Avant de créer la métrique d'expérience, exécutez l'évaluation sur au moins un span. Une évaluation n'apparaît dans le sélecteur qu'après son exécution. Si l'aperçu du taux de réussite est vide, soumettez des évaluations avec des verdicts de réussite ou d'échec pendant la période sélectionnée. Les évaluations historiques ne sont pas enrichies rétroactivement avec `assessment_score`.
+
+Pour les évaluations par score, sélectionnez {{< ui >}}Score value{{< /ui >}} pour mesurer le score brut à la place. Les métriques existantes qui utilisent des valeurs de score conservent leur configuration.
 
 {{< img src="/product_analytics/experiment/exp_create_metric_agent_observability_evaluations.png" alt="Le sélecteur d'événement Créer une métrique avec Évaluations sélectionné, affichant les évaluations faithfulness, user_score et verbosity score, avec faithfulness sélectionné." style="width:90%;" >}}
 
@@ -130,7 +134,7 @@ Après avoir configuré l'une ou l'autre source :
 [14]: /fr/llm_observability/instrument/
 [15]: /fr/llm_observability/investigate/cost/
 [16]: /fr/llm_observability/investigate/evaluations/
-[17]: /fr/experiments/guide/run_online_experiment_on_llm_application/
+[17]: /fr/llm_observability/improve/online_experiments/
 
 {{% /tab %}}
 {{% tab "Entrepôt" %}}
@@ -160,11 +164,11 @@ Pour les grands tableaux, utilisez des [variables de modèle SQL][13] pour appli
 
 #### Mappez vos données d'entrepôt à Datadog {#map-your-warehouse-data-to-datadog}
 
-Après avoir prévisualisé vos données, mappez-les à Datadog. Dans la section {{< ui >}}Structure your model{{< /ui >}} :
+Après avoir prévisualisé vos données, mappez-les à Datadog. Dans la section {{< ui >}}Structure your model{{< /ui >}} :
 
 1. Ajoutez un {{< ui >}}Metric SQL Model Name{{< /ui >}} (par exemple, **Revenue Orders**).
 1. (Facultatif) Activez {{< ui >}}Mark as certified{{< /ui >}} pour indiquer que ce modèle SQL est approuvé pour une prise de décision importante. Cela nécessite l'autorisation Product Analytics Certified Metrics Write.
-1. Mappez les colonnes de votre tableau d'entrepôt vers les éléments suivants :
+1. Mappez les colonnes de votre tableau d'entrepôt vers les éléments suivants :
    - {{< ui >}}Timestamp column{{< /ui >}}
      - La colonne qui répertorie l'horodatage associé à l'événement de métrique.
      - L'analyse inclut uniquement les lignes créées après l'inscription du sujet à l'expérimentation.
@@ -176,7 +180,7 @@ Après avoir prévisualisé vos données, mappez-les à Datadog. Dans la section
      - Chaque modèle SQL inclut automatiquement une mesure {{< ui >}}each record{{< /ui >}}. Utilisez cette mesure pour compter le nombre de lignes pertinentes dans le tableau pour un sujet d'expérimentation spécifique.
 1. Cliquez sur {{< ui >}}Create Metric SQL Model{{< /ui >}} pour enregistrer votre modèle SQL.
 
-{{< img src="/product_analytics/experiment/exp_create_metrics_sql_model_structure4.png" alt="Le panneau Structurez votre modèle avec le champ Nom du modèle SQL de métrique défini sur « Revenue Orders » et mis en surbrillance, un bouton bascule Marquer comme certifié, la colonne Horodatage définie sur REVENUE_TIMESTAMP, le Type de sujet défini sur Utilisateur (@usr.id) avec USER_ID sélectionné dans le sélecteur de colonne, un menu déroulant Mesures affichant « Revenue Orders (chaque enregistrement) » et le bouton Créer un modèle SQL de métrique mis en surbrillance." style="width:80%;" >}}
+{{< img src="/product_analytics/experiment/exp_create_metrics_sql_model_structure4.png" alt="Le panneau Structurez votre modèle avec le champ Nom du Metric SQL Model défini sur « Revenue Orders » et mis en surbrillance, un bouton bascule Marquer comme certifié, la colonne Horodatage définie sur REVENUE_TIMESTAMP, le Type de sujet défini sur Utilisateur (@usr.id) avec USER_ID sélectionné dans le sélecteur de colonne, un menu déroulant Mesures affichant « Revenue Orders (chaque enregistrement) » et le bouton Créer un Metric SQL Model mis en surbrillance." style="width:80%;" >}}
 
 ### Créez une métrique à l'aide de votre modèle SQL {#create-a-metric-using-your-sql-model}
 
@@ -193,7 +197,7 @@ Une fois votre modèle SQL créé, utilisez-le pour créer une métrique :
    1. Ajustez [{{< ui >}}Experiment settings{{< /ui >}}](#advanced-options) et {{< ui >}}Units{{< /ui >}} selon vos besoins. Les valeurs par défaut conviennent à la plupart des cas d'utilisation.
 1. Cliquez sur {{< ui >}}Save{{< /ui >}}.
 
-{{< img src="/product_analytics/experiment/exp_create_metric_from_sqlmodel_2.png" alt="Le sélecteur d'événements Créer une métrique affichant Tous les événements sélectionnés, avec des types d'événements incluant Snowflake, Actions, Vues, Sessions, Erreurs et Tâches longues sur la gauche, et le modèle SQL Revenue Orders mis en surbrillance sous Snowflake sur la droite, affichant Mesures : montant et Dimensions filtrables : N/A." style="width:80%;" >}}
+{{< img src="/product_analytics/experiment/exp_create_metric_from_sqlmodel_2.png" alt="Le sélecteur d'événements Créer une métrique affichant Tous les événements sélectionnés, avec des types d'événements incluant Snowflake, Actions, Vues, Sessions, Erreurs et Tâches longues sur la gauche, et le modèle SQL Revenue Orders mis en surbrillance sous Snowflake sur la droite, affichant Mesures : montant et Dimensions filtrables : N/A." style="width:80%;" >}}
 
 [1]: https://app.datadoghq.com/product-analytics/experimentation-metrics
 [8]: /fr/experiments/guide/connecting_a_data_warehouse/
@@ -207,7 +211,7 @@ Une fois votre modèle SQL créé, utilisez-le pour créer une métrique :
 
 Les méthodes d'agrégation déterminent la manière dont Datadog résume les données pour chaque sujet d'expérience. Un sujet d'expérience est l'unité que Datadog randomise pour l'expérience. Il s'agit généralement d'un utilisateur, mais cela peut aussi être une organisation, un cookie ou un appareil, selon la façon dont vous configurez votre expérience.
 
-Datadog Experiments prend en charge les méthodes d'agrégation suivantes :
+Datadog Experiments prend en charge les méthodes d'agrégation suivantes :
 
 - {{< ui >}}Count of events{{< /ui >}} (par défaut)
 - {{< ui >}}Count of unique users{{< /ui >}} (utile pour les métriques de conversion)
@@ -216,7 +220,7 @@ Datadog Experiments prend en charge les méthodes d'agrégation suivantes :
 - {{< ui >}}Percentile{{< /ui >}} d'une propriété d'événement (utile pour les métriques de latence)
 - {{< ui >}}Average of{{< /ui >}} une propriété d'événement (utile pour les métriques de satisfaction)
 
-{{< img src="/product_analytics/experiment/exp_default_metric_agg_1.png" alt="La liste déroulante des méthodes d'agrégation affiche « Count of unique users » (sélectionné) et « Count of events » en haut, suivie d'une section « SELECT A MEASURE » proposant les options « Sum of », « Distinct values of », « Percentile » et « Average of », avec une description indiquant « The number of users who performed the event » sur la droite." style="width:90%;" >}}
+{{< img src="/product_analytics/experiment/exp_default_metric_agg_1.png" alt="La liste déroulante des méthodes d'agrégation affiche « Count of unique users » (sélectionné) et « Count of events » en haut, suivie d'une section « SELECT A MEASURE » proposant les options « Sum of », « Distinct values of », « Percentile » et « Average of », avec une description indiquant « The number of users who performed the event » sur la droite." style="width:90%;" >}}
 
 Datadog calcule des métriques pour chaque sujet d'expérience. Par exemple, une métrique {{< ui >}}Count of events{{< /ui >}} sur une expérience randomisée par utilisateur calcule le nombre total d'événements pour tous les utilisateurs de la variante (groupe d'expérience) divisé par le nombre d'utilisateurs dans cette variante.
 
@@ -233,7 +237,7 @@ Datadog prend en compte les corrélations entre le numérateur et le dénominate
 Datadog Experiments prend en charge les options avancées suivantes. Celles-ci peuvent être modifiées sous {{< ui >}}Additional settings{{< /ui >}} > {{< ui >}}Experiment settings{{< /ui >}} lors de la création d'une métrique.
 
 Filtres de période
-: Par défaut, Datadog inclut tous les événements entre la première exposition d'un utilisateur et la fin de l'expérience. Utilisez ce paramètre pour mesurer une valeur limitée dans le temps, telle que « sessions within 7 days ». Si vous ajoutez un filtre de période, la métrique inclut uniquement les événements de la fenêtre temporelle spécifiée, à partir du moment où l'utilisateur est inscrit pour la première fois à l'expérience.
+: Par défaut, Datadog inclut tous les événements entre la première exposition d'un utilisateur et la fin de l'expérience. Utilisez ce paramètre pour mesurer une valeur limitée dans le temps, telle que « sessions within 7 days ». Si vous ajoutez un filtre de période, la métrique inclut uniquement les événements de la fenêtre temporelle spécifiée, à partir du moment où l'utilisateur est inscrit pour la première fois à l'expérience.
 
 Direction souhaitée de la métrique
 : Datadog met en évidence les résultats statistiquement significatifs. Utilisez ce paramètre pour spécifier si vous souhaitez que cette métrique augmente ou diminue.

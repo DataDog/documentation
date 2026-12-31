@@ -1,9 +1,11 @@
 ---
+aliases:
+- /fr/database_monitoring/setup_postgres/rds/quick_install
 description: Installez et configurez la Database Monitoring pour Postgres sur Amazon RDS.
 further_reading:
 - link: /integrations/postgres/
   tag: Documentation
-  text: Intégation Postgres basique
+  text: Intégration Postgres basique
 - link: /database_monitoring/guide/rds_autodiscovery
   tag: Documentation
   text: Autodiscovery pour RDS
@@ -17,19 +19,49 @@ title: Configuration de Database Monitoring avec Postgres sur Amazon RDS
 ---
 La solution Database Monitoring vous permet de bénéficier d'une visibilité complète sur vos bases de données Postgres, en exposant des métriques de requête, des échantillons de requête, des plans d'exécution, des états, des failovers et des événements de base de données.
 
-L'Agent recueille les données de télémétrie directement depuis la base de données, en se connectant en tant qu'utilisateur en lecture seule. Effectuez la configuration suivante pour activer Database Monitoring avec votre base de données Postgres :
-
-1. [Configurez l'intégration AWS](#configure-the-aws-integration)
-1. [Configurez les paramètres de la base de données](#configure-postgres-settings)
-1. [Accordez à l'Agent l'accès à la base de données](#grant-the-agent-access)
-1. [Installez et configurez l'Agent](#install-and-configure-the-agent)
-1. [Installez l'intégration RDS](#install-the-rds-integration)
-
 <div class="alert alert-info">
-<a href="/database_monitoring/setup_postgres/rds/quick_install">L'installation rapide RDS</a> est notre méthode d'installation recommandée pour les environnements plus petits (par exemple 20 hôtes de base de données) ou pour ceux qui découvrent DBM et souhaitent l'essayer rapidement. Pour ceux qui gèrent de grands parcs de bases de données où le déploiement de l'agent via l'interface utilisateur ne s'avère pas suffisamment évolutif, nous recommandons l'installation standard afin de gérer manuellement l'agent ou de l'intégrer à vos pratiques d'automatisation.
+
+Si vous configurez Database Monitoring pour une instance RDS légère ou si vous découvrez le produit, commencez par Quick Install. Cela fonctionne mieux lorsque :
+
+- Vous surveillez un petit nombre d'instances RDS pour PostgreSQL (par exemple, une vingtaine au maximum)
+- Vous souhaitez que Datadog déploie et maintienne l'Agent pour vous
+- Vous souhaitez une surveillance prête à l'emploi, sans paramètres personnalisés
+
+Sinon, passez à l'[Installation standard](#standard-installation).
+
 </div>
 
-## Avant de commencer {#before-you-begin}
+## Quick Install {#quick-install}
+
+Avec Quick Install, vous spécifiez quelques options et Datadog génère un modèle CloudFormation. Le modèle configure votre instance pour la surveillance et utilise Amazon ECS pour déployer l'Agent avec la configuration Database Monitoring recommandée.
+
+### Prérequis {#prerequisites}
+
+- Un groupe de sécurité doit être configuré sur l'instance pour autoriser les connexions entrantes depuis le VPC de l'instance et les connexions sortantes vers Internet.
+- Le nom d'utilisateur et le mot de passe d'accès administrateur de l'instance RDS doivent être stockés dans un secret AWS au sein d'AWS Secrets Manager. Notez l'Amazon Resource Name (ARN) de ce secret. Datadog l'utilise pour accéder aux identifiants lors de la configuration et du fonctionnement.
+
+<div class="alert alert-info">Datadog ne stocke pas les identifiants administrateur. Ils sont uniquement utilisés temporairement pour connecter l'Agent, et aucune donnée n'est conservée une fois le processus terminé.</div>
+
+### Installer l'Agent {#install-the-agent}
+
+1. Accédez à la page [Database Monitoring Setup][19].
+1. Sous l'onglet {{< ui >}}Unmonitored Hosts{{< /ui >}}, cliquez sur {{< ui >}}Add Agent{{< /ui >}} pour l'instance RDS sur laquelle vous souhaitez installer l'Agent.
+1. Si vous n'avez pas de cluster ECS installé pour votre compte et votre région, cliquez sur {{< ui >}}Create Cluster{{< /ui >}}.
+1. Sélectionnez un groupe de sécurité dans la liste déroulante {{< ui >}}Security Group{{< /ui >}}.
+1. Cliquez sur {{< ui >}}Select API Key{{< /ui >}}, sélectionnez une clé d'API dans la liste, puis cliquez sur {{< ui >}}Use API Key{{< /ui >}}.
+1. Cliquez sur {{< ui >}}Launch CloudFormation Stack in AWS Console{{< /ui >}}. Une nouvelle page s'ouvre, affichant l'écran AWS CloudFormation. Utilisez le modèle CloudFormation fourni pour créer une pile. Le modèle inclut la configuration requise pour déployer l'Agent afin de surveiller votre instance RDS.
+
+## Installation standard {#standard-installation}
+
+Pour installer et gérer l'Agent vous-même, effectuez les étapes suivantes. L'Agent recueille les données de télémétrie directement depuis la base de données, en se connectant en tant qu'utilisateur en lecture seule.
+
+1. [Configurez l'intégration AWS](#configure-the-aws-integration)
+1. [Configurer les paramètres de base de données](#configure-postgres-settings)
+1. [Accordez à l'Agent l'accès à la base de données](#grant-the-agent-access)
+1. [Installer et configurer l'Agent](#install-and-configure-the-agent)
+1. [Installez l'intégration RDS](#install-the-rds-integration)
+
+### Avant de commencer {#before-you-begin}
 
 Versions de PostgreSQL prises en charge
 : 9.6, 10, 11, 12, 13, 14, 15, 16, 17, 18
@@ -42,16 +74,16 @@ Impact sur les performances
 Database Monitoring s'exécute en tant qu'intégration au-dessus de l'Agent de base ([voir les benchmarks][1]).
 
 Proxys, équilibreurs de charge et répartiteurs de connexion
-: Datadog Agent doit se connecter directement à l'hôte surveillé. Pour les bases de données auto-hébergées, utilisez `127.0.0.1` ou le socket. L'Agent ne doit pas se connecter à la base de données via un proxy, un équilibreur de charge ou un pooler de connexions tel que `pgbouncer`. Si l'Agent se connecte à différents hôtes pendant son exécution (comme dans le cas d'un basculement, d'un équilibrage de charge, etc.), l'Agent calcule la différence de statistiques entre deux hôtes, ce qui produit des métriques inexactes.
+: Datadog Agent doit se connecter directement au host surveillé. Pour les bases de données auto-hébergées, utilisez `127.0.0.1` ou le socket. L'Agent ne doit pas se connecter à la base de données via un proxy, un équilibreur de charge ou un pooler de connexions tel que `pgbouncer`. Si l'Agent se connecte à différents hosts pendant son exécution (comme dans le cas d'un basculement, d'un équilibrage de charge, etc.), l'Agent calcule la différence de statistiques entre deux hosts, ce qui produit des métriques inexactes.
 
 Considérations relatives à la sécurité des données
 : Consultez [Informations sensibles][2] pour en savoir plus sur les données que l'Agent collecte à partir de vos bases de données et sur la manière de garantir leur sécurité.
 
-## Configurez l'intégration AWS {#configure-the-aws-integration}
+### Configurez l'intégration AWS{#configure-the-aws-integration}
 
 Activez {{< ui >}}Resource Collection{{< /ui >}} dans la section {{< ui >}}Resource Collection{{< /ui >}} de votre [Amazon Web Services integration tile][3].
 
-## Configurez les paramètres Postgres {#configure-postgres-settings}
+### Configurer les paramètres Postgres {#configure-postgres-settings}
 
 Configurez les [paramètres][4] suivants dans le [groupe de paramètres de base de données][5], puis **redémarrez le serveur** pour que les paramètres prennent effet. Pour plus d'informations sur ces paramètres, consultez la [documentation Postgres][6].
 
@@ -71,7 +103,7 @@ Configurez les [paramètres][4] suivants dans le [groupe de paramètres de base 
 | `pg_stat_statements.track_utility` | `off` | Désactive les commandes utilitaires comme PREPARE et EXPLAIN. Définir cette valeur sur `off` signifie que seules les requêtes comme SELECT, UPDATE et DELETE sont suivies. |
 | `track_io_timing` | `on` | Active la collecte des temps de lecture et d'écriture de blocs pour les requêtes. |
 
-### Activez `auto_explain` (facultatif) {#enable-auto-explain-optional}
+#### Activer `auto_explain` (facultatif) {#enable-auto-explain-optional}
 
 Par défaut, l'agent ne collecte que les plans [`EXPLAIN`][15] pour un échantillon de requêtes en cours. Ces plans sont d'une nature plus générale, surtout lorsque le code de l'application utilise des instructions préparées.
 
@@ -98,10 +130,10 @@ Pour collecter des plans `EXPLAIN ANALYZE` complets extraits de toutes les requ�
 
 2. Modifiez le `log_line_prefix` pour activer une corrélation d'événements plus riche. Pour plus d'informations, consultez la documentation sur les [groupes de paramètres de base de données RDS][17]. `auto_explain` l'ingestion nécessite que ceci soit défini sur `%m:%r:%u@%d:[%p]:%l:%e:%s:%v:%x:%c:%q%a`.
 
-3. Pour vous assurer que vos instances RDS transfèrent les logs vers CloudWatch et Datadog, suivez les instructions pour la [collecte de logs Amazon RDS][18].
+3. Pour vous assurer que vos instances RDS transfèrent les logs vers CloudWatch et Datadog, suivez les instructions pour la [Log Collection Amazon RDS][18].
 
 
-## Accorder l'accès à l'Agent {#grant-the-agent-access}
+### Accorder l'accès à l'Agent {#grant-the-agent-access}
 
 Le Datadog Agent requiert un accès en lecture seule pour le serveur de la base de données, afin de pouvoir recueillir les statistiques et requêtes.
 
@@ -154,7 +186,7 @@ CREATE EXTENSION IF NOT EXISTS pg_stat_statements schema public;
 ```
 
 {{% /tab %}}
-{{% tab "Postgres 9.6" %}}
+{{% tab "Postgres 9.6" %}}
 
 Créez le schéma suivant **dans chaque base de données** :
 
@@ -182,9 +214,9 @@ SECURITY DEFINER;
 {{% /tab %}}
 {{< /tabs >}}
 
-<div class="alert alert-info">Pour la collecte de données ou les métriques personnalisées qui nécessitent d'interroger des tables supplémentaires, vous devrez peut-être accorder la <code>SELECT</code> autorisation sur ces tables à l' <code>datadog</code> utilisateur. Exemple : <code>grant SELECT on &lt;TABLE_NAME&gt; to datadog;</code>. Consultez <a href="https://docs.datadoghq.com/integrations/faq/postgres-custom-metric-collection-explained/">la collecte de métriques personnalisées PostgreSQL</a> pour plus d'informations. </div>
+<div class="alert alert-info">Pour la collecte de données ou les métriques personnalisées qui nécessitent d'interroger des tables supplémentaires, vous devrez peut-être accorder la <code>SELECT</code> autorisation sur ces tables à l' <code>datadog</code> utilisateur. Exemple : <code>grant SELECT on &lt;TABLE_NAME&gt; to datadog;</code>. Consultez <a href="https://docs.datadoghq.com/integrations/faq/postgres-custom-metric-collection-explained/">la collecte de métriques personnalisées PostgreSQL</a> pour plus d'informations. </div>
 
-### Créez la fonction de plan d'exécution {#create-the-explain-plan-function}
+#### Créer la fonction de plan d'exécution {#create-the-explain-plan-function}
 
 Créez la fonction suivante **dans chaque base de données** pour permettre à l'Agent de collecter les plans d'exécution :
 
@@ -213,7 +245,7 @@ RETURNS NULL ON NULL INPUT
 SECURITY DEFINER;
 ```
 
-### Créez la fonction de statistiques de colonne {#create-the-column-statistics-function}
+#### Créer la fonction de statistiques de colonne {#create-the-column-statistics-function}
 
 Créez la fonction suivante **dans chaque base de données** pour permettre à l'Agent de collecter les statistiques de tableau au niveau des colonnes depuis `pg_stats` :
 
@@ -245,10 +277,10 @@ instances:
 
 Pour les options de réglage, consultez [Configuration avancée][15].
 
-### Stockez votre mot de passe de manière sécurisée {#securely-store-your-password}
+#### Stocker votre mot de passe de manière sécurisée {#securely-store-your-password}
 {{% dbm-secret %}}
 
-### Vérifiez les autorisations de la base de données {#verify-database-permissions}
+#### Vérifier les autorisations de la base de données {#verify-database-permissions}
 
 Pour vérifier que les permissions sont correctes, exécutez les commandes suivantes pour confirmer que l'utilisateur Agent est capable de se connecter à la base de données et lire les tables principales :
 {{< tabs >}}
@@ -269,7 +301,7 @@ psql -h localhost -U datadog postgres -A \
   || echo -e "\e[0;31mCannot read from pg_stat_statements\e[0m"
 ```
 {{% /tab %}}
-{{% tab "Postgres 9.6" %}}
+{{% tab "Postgres 9.6" %}}
 
 ```shell
 psql -h localhost -U datadog postgres -A \
@@ -291,13 +323,13 @@ psql -h localhost -U datadog postgres -A \
 
 Lorsqu'un mot de passe vous est demandé, utilisez celui que vous avez saisi lors de la création de `datadog`l'utilisateur.
 
-## Installez et configurez l'Agent {#install-and-configure-the-agent}
+### Installez et configurez l'Agent {#install-and-configure-the-agent}
 
-Pour surveiller les hôtes RDS, installez Datadog Agent dans votre infrastructure et configurez-le pour qu'il se connecte à distance à l'endpoint de chaque instance. L'Agent n'a pas besoin de s'exécuter sur la base de données, il doit seulement s'y connecter. Pour d'autres méthodes d'installation de l'Agent non mentionnées ici, consultez les [instructions d'installation de l'Agent][10].
+Pour surveiller les hosts RDS, installez le Datadog Agent dans votre infrastructure et configurez-le pour qu'il se connecte à distance à l'endpoint de chaque instance. L'Agent n'a pas besoin de s'exécuter sur la base de données, il doit seulement s'y connecter. Pour d'autres méthodes d'installation de l'Agent non mentionnées ici, consultez les [instructions d'installation de l'Agent][10].
 
 {{< tabs >}}
 {{% tab "Host" %}}
-Pour configurer la collecte de métriques de Database Monitoring pour un Agent s'exécutant sur un host, par exemple si vous provisionnez une petite instance EC2 pour l'Agent afin de recueillir des données depuis une base de données RDS, procédez comme suit :
+Pour configurer la collecte de métriques de Database Monitoring pour un Agent s'exécutant sur un host, par exemple si vous provisionnez une petite instance EC2 pour l'Agent afin de recueillir des données depuis une base de données RDS, procédez comme suit :
 
 1. Modifiez le fichier `postgres.d/conf.yaml` pour pointer vers votre `host` / `port` et définissez les maîtres à surveiller. Consultez le [exemple postgres.d/conf.yaml][1] pour connaître toutes les options de configuration disponibles.
 
@@ -370,9 +402,9 @@ Pour configurer une intégration pour un Agent s'exécutant dans un conteneur Do
 
 Les exemples ci-dessous montrent comment utiliser les [étiquettes Docker][2] et les [modèles Autodiscovery][3] pour configurer l'intégration Postgres.
 
-**Remarque** : L'Agent doit disposer d'une autorisation de lecture sur le socket Docker pour que l'autodécouverte des étiquettes fonctionne.
+**Remarque** : L'Agent doit disposer d'une autorisation de lecture sur le socket Docker pour que l'Autodiscovery des étiquettes fonctionne.
 
-### Ligne de commande{#command-line}
+#### Ligne de commande {#command-line}
 
 Exécutez la commande suivante depuis votre [ligne de commande][4] pour démarrer l'Agent. Remplacez les valeurs de substitution par celles correspondant à votre compte et à votre environnement.
 
@@ -400,16 +432,16 @@ docker run -e "DD_API_KEY=${DD_API_KEY}" \
   registry.datadoghq.com/agent:${DD_AGENT_VERSION}
 ```
 
-Pour Postgres 9.6, ajoutez les paramètres suivants à la configuration d'instance où l'hôte et le port sont spécifiés :
+Pour Postgres 9.6, ajoutez les paramètres suivants à la configuration d'instance où le host et le port sont spécifiés :
 
 ```yaml
 "pg_stat_statements_view": "datadog.pg_stat_statements()",
 "pg_stat_activity_view": "datadog.pg_stat_activity()"
 ```
 
-### Dockerfile {#dockerfile}
+#### Dockerfile {#dockerfile}
 
-Vous pouvez également spécifier des étiquettes dans un `Dockerfile`, ce qui vous permet de créer et de déployer un Agent personnalisé sans modifier la configuration de votre infrastructure :
+Vous pouvez également spécifier des étiquettes dans un `Dockerfile`, ce qui vous permet de créer et de déployer un Agent personnalisé sans modifier la configuration de votre infrastructure :
 
 ```Dockerfile
 FROM registry.datadoghq.com/agent:<AGENT_VERSION>
@@ -419,7 +451,7 @@ LABEL "com.datadoghq.ad.init_configs"='[{}]'
 LABEL "com.datadoghq.ad.instances"='[{"dbm": true, "host": "<AWS_INSTANCE_ENDPOINT>", "port": 5432,"username": "datadog","password": "ENC[datadog_user_database_password]","aws": {"instance_endpoint": "<AWS_INSTANCE_ENDPOINT>", "region": "<REGION>"}, "tags": ["dbinstanceidentifier:<DB_INSTANCE_NAME>"]}]'
 ```
 
-Pour Postgres 9.6, ajoutez les paramètres suivants à la configuration d'instance où l'hôte et le port sont spécifiés :
+Pour Postgres 9.6, ajoutez les paramètres suivants à la configuration d'instance où le host et le port sont spécifiés :
 
 ```yaml
 "pg_stat_statements_view": "datadog.pg_stat_statements()",
@@ -439,15 +471,15 @@ Pour éviter d'exposer le mot de passe de `datadog`l'utilisateur en texte clair,
 {{% tab "Kubernetes" %}}
 Si vous exécutez un cluster Kubernetes, utilisez le [Datadog Cluster Agent][1] pour activer la Database Monitoring.
 
-**Remarque** : Assurez-vous que les [vérifications de cluster][2] sont activées pour votre Datadog Cluster Agent avant de continuer.
+**Remarque** : Assurez-vous que les [checks de cluster][2] sont activés pour votre Datadog Cluster Agent avant de continuer.
 
 Vous trouverez ci-dessous des instructions étape par étape pour configurer l'intégration Postgres en utilisant différentes méthodes de déploiement du Datadog Cluster Agent.
 
-### Opérateur{#operator}
+#### Operator {#operator}
 
-En utilisant les [instructions de l'Opérateur dans Kubernetes et les intégrations][3] comme référence, suivez les étapes ci-dessous pour configurer l'intégration Postgres :
+En utilisant les [instructions de l'Opérateur dans Kubernetes et les intégrations][3] comme référence, suivez les étapes ci-dessous pour configurer l'intégration Postgres :
 
-1. Créez ou mettez à jour le fichier `datadog-agent.yaml` avec la configuration suivante :
+1. Créez ou mettez à jour le fichier `datadog-agent.yaml` avec la configuration suivante :
 
     ```yaml
     apiVersion: datadoghq.com/v2alpha1
@@ -506,11 +538,11 @@ En utilisant les [instructions de l'Opérateur dans Kubernetes et les intégrati
     kubectl apply -f datadog-agent.yaml
     ```
 
-### Helm {#helm}
+#### Helm {#helm}
 
-En utilisant les [instructions Helm dans Kubernetes et les intégrations][4] comme référence, suivez les étapes ci-dessous pour configurer l'intégration Postgres :
+En utilisant les [instructions Helm dans Kubernetes et les intégrations][4] comme référence, suivez les étapes ci-dessous pour configurer l'intégration Postgres :
 
-1. Mettez à jour votre fichier `datadog-values.yaml` (utilisé dans les instructions d'installation du Cluster Agent) avec la configuration suivante :
+1. Mettez à jour votre fichier `datadog-values.yaml` (utilisé dans les instructions d'installation du Cluster Agent) avec la configuration suivante :
 
     ```yaml
     datadog:
@@ -547,19 +579,19 @@ En utilisant les [instructions Helm dans Kubernetes et les intégrations][4] com
     pg_stat_activity_view: datadog.pg_stat_activity()
     ```
 
-2. Déployez l'Agent avec le fichier de configuration ci-dessus en utilisant la commande suivante :
+2. Déployez l'Agent avec le fichier de configuration ci-dessus en utilisant la commande suivante :
 
     ```shell
     helm install datadog-agent -f datadog-values.yaml datadog/datadog
     ```
 
 <div class="alert alert-info">
-Pour Windows, ajoutez <code>--set targetSystem=windows</code> au <code>helm install</code> .
+Pour Windows, ajoutez <code>--set targetSystem=windows</code> à la commande <code>helm install</code> .
 </div>
 
-### Configuration avec des fichiers montés {#configure-with-mounted-files}
+#### Configurer avec des fichiers montés {#configure-with-mounted-files}
 
-Pour configurer une vérification de cluster avec un fichier de configuration monté, montez le fichier de configuration dans le conteneur du Cluster Agent au chemin : `/conf.d/postgres.yaml` :
+Pour configurer un check de cluster avec un fichier de configuration monté, montez le fichier de configuration dans le conteneur du Cluster Agent au chemin : `/conf.d/postgres.yaml` :
 
 ```yaml
 cluster_check: true  # Make sure to include this flag
@@ -581,11 +613,11 @@ instances:
     # pg_stat_activity_view: datadog.pg_stat_activity()
 ```
 
-### Configuration avec des annotations de service Kubernetes {#configure-with-kubernetes-service-annotations}
+#### Configurer avec des annotations de service Kubernetes {#configure-with-kubernetes-service-annotations}
 
-Au lieu de monter un fichier, vous pouvez déclarer la configuration de l'instance en tant que service Kubernetes. Pour configurer cette vérification pour un Agent s'exécutant sur Kubernetes, créez un service en utilisant la syntaxe suivante :
+Au lieu de monter un fichier, vous pouvez déclarer la configuration de l'instance en tant que service Kubernetes. Pour configurer ce check pour un Agent s'exécutant sur Kubernetes, créez un service en utilisant la syntaxe suivante :
 
-#### Annotations Autodiscovery v2 {#autodiscovery-annotations-v2}
+##### Annotations Autodiscovery v2 {#autodiscovery-annotations-v2}
 
 ```yaml
 apiVersion: v1
@@ -635,7 +667,7 @@ Si vous utilisez Postgres 9.6, ajoutez ce qui suit à la configuration de l'inst
 "pg_stat_activity_view": "datadog.pg_stat_activity()"
 ```
 
-L'Agent de cluster enregistre automatiquement cette configuration et commence à exécuter le check Postgres.
+Le Cluster Agent enregistre automatiquement cette configuration et commence à exécuter le check Postgres.
 
 Pour éviter d'exposer le mot de passe de `datadog`l'utilisateur en texte clair, utilisez le [package de gestion des secrets][6] de l'Agent et déclarez le mot de passe en utilisant la syntaxe `ENC[]`.
 
@@ -648,11 +680,11 @@ Pour éviter d'exposer le mot de passe de `datadog`l'utilisateur en texte clair,
 {{% /tab %}}
 {{< /tabs >}}
 
-### Vérifiez la configuration de l'Agent {#verify-agent-setup}
+#### Vérifier la configuration de l'Agent {#verify-agent-setup}
 
-[Exécutez la sous-commande de statut de l'agent][11] et recherchez `postgres` dans la section Vérifications. Ou visitez la page [Databases][12] pour commencer !
+[Exécutez la sous-commande de statut de l'Agent][11] et recherchez `postgres` dans la section Vérifications. Ou visitez la page [Databases][12] pour commencer !
 
-## Exemples de configurations d'agent {#example-agent-configurations}
+## Exemples de configurations d'Agent {#example-agent-configurations}
 {{% dbm-postgres-agent-config-examples %}}
 
 ## Installez l'intégration RDS {#install-the-rds-integration}
@@ -687,3 +719,4 @@ Si vous avez installé et configuré les intégrations et l'Agent comme décrit 
 [16]: https://www.postgresql.org/docs/current/auto-explain.html
 [17]: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_LogAccess.Concepts.PostgreSQL.overview.parameter-groups.html
 [18]: /fr/integrations/amazon-rds/?tab=standard#log-collection
+[19]: https://app.datadoghq.com/databases/setup

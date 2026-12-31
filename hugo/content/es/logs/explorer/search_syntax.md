@@ -35,16 +35,17 @@ Existen dos tipos de términos:
 
 * Un **término único** es una sola palabra como `test` o `hello`.
 
-* Una **secuencia** es un grupo de palabras entre comillas dobles, como `"hello dolly"`.
+* Una **secuencia** es un grupo de palabras entre comillas dobles, como `"hello world"`.
 
-Para combinar varios términos en una consulta compleja, puede usar cualquiera de los siguientes operadores booleanos que distinguen entre mayúsculas y minúsculas:
+**Nota**: Use comillas dobles rectas (`"`) para las secuencias. La búsqueda ignora las comillas curvas (`“ ”`), que algunos editores de texto y aplicaciones de chat insertan automáticamente. Por ejemplo, `“hello world”` coincide con registros que contienen `hello` y `world` en cualquier orden.
 
-|              |                                                                                                        |                              |
-|--------------|--------------------------------------------------------------------------------------------------------|------------------------------|
-| **Operador** | **Descripción**                                                                                        | **Ejemplo**                  |
-| `AND`        | **Intersección**: ambos términos están en los eventos seleccionados (si no se agrega nada, se toma AND de forma predeterminada) | authentication AND failure   |
-| `OR`         | **Unión**: cualquiera de los términos está contenido en los eventos seleccionados                                             | authentication OR password   |
-| `-`          | **Exclusión**: el siguiente término NO está en el evento (se aplica a cada búsqueda de texto sin formato individual)                                                  | authentication AND -password |
+Para combinar varios términos en una consulta compleja, use cualquiera de los siguientes operadores booleanos que distinguen entre mayúsculas y minúsculas:
+
+| Operador | Descripción                                                                                                  | Ejemplo                        |
+|----------|--------------------------------------------------------------------------------------------------------------|--------------------------------|
+| `AND`    | **Intersección**: Ambos términos están en los eventos seleccionados. Si no se especifica ningún operador, `AND` es el predeterminado.  | `authentication AND failure`   |
+| `OR`     | **Unión**: Cualquiera de los términos está en los eventos seleccionados.                                                            | `authentication OR password`   |
+| `-`      | **Exclusión**: El siguiente término no está en el evento. Se aplica a cada búsqueda de texto sin formato individual.            | `authentication AND -password` |
 
 ## Búsqueda de texto completo {#full-text-search}
 
@@ -79,9 +80,7 @@ Los siguientes caracteres se consideran especiales y requieren escape con el car
 - `/` no se considera un carácter especial y no necesita ser escapado.
 - `@` no se puede usar en consultas de búsqueda dentro de Log Explorer porque está reservado para [Attribute Search](#attributes-search).
 
-No puede buscar caracteres especiales en un mensaje de registro. Puede buscar caracteres especiales cuando están dentro de un atributo.
-
-Para buscar caracteres especiales, analícelos en un atributo con el [Grok Parser][1] y busque registros que contengan ese atributo.
+Los caracteres especiales en un mensaje de registro no se pueden buscar. Para buscarlos, analícelos en un atributo con el [Grok Parser][1] y, a continuación, busque en ese atributo.
 
 ## Búsqueda de atributos {#attributes-search}
 
@@ -93,7 +92,7 @@ Por ejemplo, si el nombre de su atributo es **url** y desea filtrar por el valor
 @url:www.datadoghq.com
 ```
 
-### Reserved attributes {#reserved-attributes}
+### Atributos reservados {#reserved-attributes}
 
 Los [Reserved attributes][8] como `host`, `source`, `status`, `service`, `trace_id` y `message` no requieren el prefijo `@`. Puede buscar estos atributos directamente:
 
@@ -137,44 +136,68 @@ La función `CIDR()` admite notaciones CIDR tanto de IPv4 como de IPv6 y funcion
 
 ## Comodines {#wildcards}
 
-Puede usar Wildcards con la búsqueda de texto libre. Sin embargo, solo busca términos en el mensaje de registro, el texto en la columna `content` en Log Explorer. Consulte [Búsqueda de texto completo](#full-text-search) si desea buscar un valor en un atributo de registro.
+Los Wildcards funcionan en la búsqueda de texto libre, la cual busca en el mensaje de registro (la columna `content` en Log Explorer). Para buscar atributos de registro con Wildcards, utilice la búsqueda de texto completo como se describe en la sección [Búsqueda de texto completo](#full-text-search).
 
 ### Multi-character Wildcard {#multi-character-wildcard}
 
-Para realizar una búsqueda con Multi-character Wildcard en el mensaje de registro (la columna `content` en Log Explorer), utilice el símbolo `*` de la siguiente manera:
+Utilice el símbolo `*` para coincidir con cualquier número de caracteres, incluidos cero caracteres. En el mensaje de registro, `*` coincide con caracteres dentro de una sola palabra. Por ejemplo:
 
-* `service:web*` coincide con cada mensaje de registro que tiene un servicio que comienza con `web`.
-* `web*` coincide con todos los mensajes de registro que comienzan con `web`.
-* `*web` coincide con todos los mensajes de registro que terminan con `web`.
+* `web*` coincide con mensajes de registro que contienen una palabra que comienza con `web`, como `web` o `webserver`.
+* `*web` coincide con mensajes de registro que contienen una palabra que termina con `web`, como `myweb`.
+* `*web*` coincide con mensajes de registro que contienen una palabra con `web` en cualquier parte, como `mywebserver`.
 
-**Nota**: Wildcards solo funcionan como Wildcards fuera de las comillas dobles. Por ejemplo, `"*test*"` coincide con un registro que tiene la cadena `*test*` en su mensaje. `*test*` coincide con un registro que tiene la cadena test en cualquier parte de su mensaje.
+Para saber cómo la búsqueda define una palabra, consulte la sección [Cómo divide las palabras la búsqueda de texto libre](#how-free-text-search-splits-words).
 
-Las búsquedas con Wildcard funcionan dentro de tags y atributos (con faceta o sin ella) con esta sintaxis. Esta consulta devuelve todos los servicios que terminan con la cadena `mongo`:
-<p> </p>
-<p></p>
+Un `*` único no coincide entre palabras. Por ejemplo, `waiting*time` no coincide con el mensaje de registro `waiting until next renew time`. Para encontrar coincidencias que abarquen varias palabras, utilice una de las siguientes opciones:
+
+* **Wildcard doble (`**`)**: Coincide con cualquier carácter, incluidos espacios y signos de puntuación entre palabras. Por ejemplo, `waiting**time` coincide con `waiting until next renew time`.
+* **Espacio escapado (`\ `)**: Coincide con palabras consecutivas, y cada palabra puede contener Wildcards. Por ejemplo, `waiting\ un*` coincide con `waiting until next renew time`.
+
+Los Wildcards solo surten efecto fuera de las comillas dobles. Dentro de las comillas dobles, `*` se trata como cualquier otra puntuación y se ignora, por lo que `"*test*"` busca la palabra `test`.
+
+**Consejo**: Las búsquedas de una sola palabra sin Wildcards ni comillas dobles son las más rápidas. Las búsquedas con Wildcards y entre comillas tardan más, especialmente en un gran volumen de registros. Para acelerar estas búsquedas, combínelas con filtros selectivos como `service` o `host`.
+
+Las búsquedas con Wildcard funcionan dentro de tags y atributos (con faceta o sin ella) con esta sintaxis. Por ejemplo, esta consulta devuelve todos los servicios que terminan con la cadena `mongo`:
 
 ```
 service:*mongo
 ```
 
-Las búsquedas con Wildcard también se pueden usar para buscar en el texto sin formato de un registro que no sea parte de un atributo de registro. Por ejemplo, esta consulta devuelve todos los registros con contenido (mensaje) que contengan la cadena `NETWORK`:
-
-```
-*NETWORK*
-```
-
-Sin embargo, este término de búsqueda no devuelve registros que contengan la cadena `NETWORK` si se encuentra en un atributo de registro y no forma parte del mensaje de registro.
+Sin un prefijo de atributo, una búsqueda con Wildcard como `*NETWORK*` solo busca en el mensaje de registro, no en los atributos de registro.
 
 ### Wildcard de búsqueda {#search-wildcard}
 
 Al buscar un valor de atributo o etiqueta que contenga caracteres especiales o que requiera secuencias de escape o comillas dobles, utilice el Wildcard `?` para coincidir con un solo carácter especial o espacio. Por ejemplo, para buscar un atributo `my_attribute` con el valor `hello world`: `@my_attribute:hello?world`.
-<p> </p>
+
+## Cómo divide las palabras la búsqueda de texto libre {#how-free-text-search-splits-words}
+
+La búsqueda de texto libre coincide con palabras completas. Datadog divide tanto el mensaje de registro como su consulta en palabras de acuerdo con las [reglas de límites de palabras de Unicode][9]. Los espacios y la mayoría de los signos de puntuación separan las palabras, y los separadores en sí no se pueden buscar. Por ejemplo, `hello` coincide con `Hello, world!`, y `"hello world"` coincide con `hello-world`. Las mismas reglas se aplican a las búsquedas de texto completo que utilizan `*:`.
+
+Algunos signos de puntuación separan palabras solo en ciertos contextos. La siguiente tabla muestra cómo los puntos, los dos puntos, las comas, los apóstrofos, los guiones bajos y los guiones separan el texto:
+
+| Patrón                    | Ejemplo       | Palabras resultantes        |
+|----------------------------|---------------|------------------------|
+| Letra, punto, letra     | `my.friend`   | `my.friend`            |
+| Punto, espacio              | `my. friend`  | `my`, `friend`         |
+| Letra, punto, número     | `version.2`   | `version`, `2`         |
+| Número, punto, letra     | `5.star`      | `5`, `star`            |
+| Número, punto, número     | `192.168.1.1` | `192.168.1.1`          |
+| Número, coma, número      | `3,456`       | `3,456`                |
+| Letra, dos puntos, letra      | `metric:cpu`  | `metric:cpu`           |
+| Letra, dos puntos, número      | `RequestId:5` | `RequestId`, `5`       |
+| Letra, apóstrofo, letra | `don't`       | `don't`                |
+| Letra, guion bajo, letra | `hello_world` | `hello_world`          |
+| Letra, guion, letra     | `hello-world` | `hello`, `world`       |
+
+Debido a que Datadog trata `my.friend` como una sola palabra, la consulta `friend` no coincide con ella. Para coincidir con parte de una palabra, utilice un Wildcard como se describe en la sección [Wildcard de varios caracteres](#multi-character-wildcard). Por ejemplo, `*friend` coincide con `my.friend`.
+
+Los apóstrofos rectos (`'`) y curvos (`‘` o `’`) son caracteres diferentes, por lo que `don't` no coincide con `don’t`. Para hacer coincidir ambos, utilice un Wildcard como `don*`.
 
 ## Valores numéricos {#numerical-values}
 
 Para buscar en un atributo numérico, primero [agréguelo como faceta][2]. Luego puede usar operadores numéricos (`<`, `>`, `<=` o `>=`) para realizar una búsqueda en facetas numéricas.
-Por ejemplo, recupere todos los registros que tengan un tiempo de respuesta superior a 100ms con:
-<p> </p>
+
+Por ejemplo, recupere todos los registros que tengan un tiempo de respuesta superior a 100 ms con:
 
 ```
 @http.response_time:>100
@@ -198,7 +221,7 @@ Si sus etiquetas no siguen las [mejores prácticas de etiquetas][5] y no utiliza
 
 * `tags:<MY_TAG>`
 
-## Matrices {#arrays}
+## Arrays {#arrays}
 
 En el siguiente ejemplo, al hacer clic en el valor `Peter` en la faceta se devuelven todos los registros que contienen un atributo `users.names`, cuyo valor es `Peter` o una matriz que contiene `Peter`:
 
@@ -248,3 +271,4 @@ Los [Saved Views][6] contienen su consulta de búsqueda, columnas, horizonte tem
 [6]: /es/logs/explorer/saved_views/
 [7]: /es/logs/explorer/facets/#facet-panel
 [8]: /es/logs/log_configuration/attributes_naming_convention/#reserved-attributes
+[9]: https://www.unicode.org/reports/tr29/#Word_Boundaries

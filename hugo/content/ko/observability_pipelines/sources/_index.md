@@ -1,6 +1,4 @@
 ---
-aliases:
-- /ko/observability_pipelines/sources/prometheus
 description: Observability Pipelines Worker에서 사용할 수 있는 소스에 대해 알아봅니다.
 disable_toc: false
 further_reading:
@@ -13,13 +11,15 @@ further_reading:
 - link: /observability_pipelines/destinations/
   tag: 설명서
   text: Observability Pipelines 대상
-title: 소스
+title: Sources
 ---
 ## 개요 {#overview}
 
 Observability Pipelines의 소스를 사용하여 다양한 데이터 소스에서 로그 또는 메트릭을 수신하세요. 소스마다 필요한 전제 조건과 설정이 다릅니다. 일부 소스는 Observability Pipelines Worker로 데이터를 보내도록 구성해야 하기도 합니다.
 
-왼쪽 탐색 메뉴에서 소스를 선택하면 해당 소스에 대한 자세한 정보를 확인할 수 있습니다.
+**참고**:
+- 파이프라인에 총 10개의 소스를 추가할 수 있습니다.
+- 파이프라인에 동일한 유형의 소스를 여러 개 추가하는 경우 [Secrets Management][4]를 사용해야 합니다. 예를 들어, 서로 다른 두 HTTP 클라이언트에 대해 HTTP Client 소스 두 개를 추가하는 경우 HTTP 클라이언트 엔드포인트 URL에 시크릿 식별자를 사용해야 합니다. 각각 다른 두 개의 HTTP 클라이언트 URI를 저장할 때는 기본 `SOURCE_HTTP_CLIENT_ENDPOINT_URL`를 사용할 수 없습니다.
 
 ## 소스 {#sources}
 
@@ -33,6 +33,7 @@ Observability Pipelines의 소스를 사용하여 다양한 데이터 소스에�
 - [Amazon S3][3]
 - [Azure Event Hubs][4]
 - [Cloudflare Logpush][5]
+- [CrowdStrike Falcon Data Replicator (FDR)][26]
 - [Datadog Agent][6]
 - [Filebeat][7]
 - [Fluentd 및 Fluent Bit][8]
@@ -49,6 +50,7 @@ Observability Pipelines의 소스를 사용하여 다양한 데이터 소스에�
 - [Socket][19]
 - [Splunk HTTP Event Collector(HEC)][20]
 - [Splunk Heavy 또는 Universal Forwarders(TCP)][21]
+- [SQL Server][27]
 - [Sumo Logic Hosted Collector][22]
 - [Syslog][23]
 - [WebSocket][24]
@@ -77,15 +79,19 @@ Observability Pipelines의 소스를 사용하여 다양한 데이터 소스에�
 [22]: /ko/observability_pipelines/sources/sumo_logic/
 [23]: /ko/observability_pipelines/sources/syslog/
 [24]: /ko/observability_pipelines/sources/websocket/
+[26]: /ko/observability_pipelines/sources/crowdstrike_fdr/
+[27]: /ko/observability_pipelines/sources/sql_server/
 
 {{% /tab %}}
-{{% tab "메트릭" %}}
+{{% tab "Metrics" %}}
 
 - [Datadog Agent][1]
 - [OpenTelemetry][2]
+- [Prometheus][25]
 
 [1]: /ko/observability_pipelines/sources/datadog_agent/
 [2]: /ko/observability_pipelines/sources/opentelemetry/
+[25]: /ko/observability_pipelines/sources/prometheus/
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -168,3 +174,4 @@ Worker 호스트가 자체 서명된 인증서를 신뢰하도록 설정하는 �
 [1]: https://app.datadoghq.com/observability-pipelines
 [2]: /ko/observability_pipelines/monitoring_and_troubleshooting/troubleshooting/#use-tap-to-see-your-data
 [3]: https://letsencrypt.org/
+[4]: /ko/observability_pipelines/configuration/secrets_management/

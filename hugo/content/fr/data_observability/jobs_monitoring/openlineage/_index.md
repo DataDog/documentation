@@ -8,10 +8,11 @@ further_reading:
 - link: /data_observability/jobs_monitoring/openlineage/datadog_agent_for_openlineage/
   tag: Documentation
   text: Configurez le Datadog Agent pour le proxy OpenLineage
+- link: /monitors/types/data_observability/
+  tag: Documentation
+  text: Monitor Data Observability
 title: Jobs personnalisés utilisant OpenLineage
 ---
-<div class="alert alert-info"> Les jobs personnalisés utilisant OpenLineage sont en version préliminaire.</div>
-
 ## Présentation {#overview}
 
 Les jobs personnalisés utilisent la norme [OpenLineage][1] pour envoyer des événements de job et de traçabilité à Datadog. Avec les jobs personnalisés, vous pouvez :
@@ -202,104 +203,11 @@ client = OpenLineageClient.from_environment()
 {{% /tab %}}
 {{< /tabs >}}
 
-## Étape 2 : Envoyer un événement `RUNNING` (facultatif) {#step-2-send-a-running-event-optional}
+Datadog indique que l'exécution est en cours à partir de son événement `START` jusqu'à ce qu'il reçoive un événement `COMPLETE` ou `FAIL` avec le même `runId`.
 
-**Remarque** : Cette étape est facultative. `RUNNING`Les événements vous permettent de voir le statut d'un job avant qu'il ne se termine. Si vous avez seulement besoin de capturer le statut d'achèvement du job, passez à l'[Étape 3](#step-3-send-a-complete-or-fail-event).
+**Remarque** : les événements `RUNNING` sont facultatifs. Ils ne marquent pas une exécution comme étant en cours et ne modifient ni son statut ni sa durée. Datadog fusionne toujours les `inputs` et `outputs`, ainsi que les facettes telles que `parent` ou `tags` provenant d'un événement `RUNNING`, avec l'exécution et sa lignée.
 
-Pendant que le job est en cours, envoyez un événement `RUNNING` pour le suivre dans le Jobs Monitoring de Datadog. Utilisez le même `runId` que celui de l'événement `START`.
-
-{{< tabs >}}
-{{% tab "HTTP direct avec curl" %}}
-
-```shell
-curl -X POST "https://data-obs-intake.datadoghq.com/api/v1/lineage" \
-  -H "Authorization: Bearer <DD_API_KEY>" \
-  -H "Content-Type: application/json" \
-  -d '{
-        "eventTime": "2024-01-01T10:02:00Z",
-        "eventType": "RUNNING",
-        "run": { "runId": "<RUN_UUID>" },
-        "job": {
-          "namespace": "<YOUR_NAMESPACE>",
-          "name": "<YOUR_JOB_NAME>",
-          "facets": {
-            "jobType": {
-              "_producer": "<YOUR_PRODUCER_ID>",
-              "_schemaURL": "https://openlineage.io/spec/facets/2-0-3/JobTypeJobFacet.json",
-              "processingType": "BATCH",
-              "integration": "custom",
-              "jobType": "JOB"
-            }
-          }
-        },
-        "producer": "<YOUR_PRODUCER_ID>"
-      }'
-```
-
-{{% /tab %}}
-
-{{% tab "Client Python OpenLineage (transport HTTP)" %}}
-
-```python
-from datetime import datetime
-from openlineage.client.event_v2 import RunEvent, RunState, Job, Run
-from openlineage.client.facet_v2 import job_type_job
-
-running_event = RunEvent(
-    eventType=RunState.RUNNING,
-    eventTime=datetime.utcnow().isoformat(),
-    run=Run(runId="<RUN_UUID>"),  # same runId as START
-    job=Job(
-        namespace="<YOUR_NAMESPACE>",
-        name="<YOUR_JOB_NAME>",
-        facets={
-            "jobType": job_type_job.JobTypeJobFacet(
-                processingType="BATCH",
-                integration="custom",
-                jobType="JOB"
-            )
-        }
-    ),
-    producer="<YOUR_PRODUCER_ID>"
-)
-
-client.emit(running_event)
-```
-
-{{% /tab %}}
-
-{{% tab "Client Python OpenLineage (transport Datadog)" %}}
-
-```python
-from datetime import datetime
-from openlineage.client.event_v2 import RunEvent, RunState, Job, Run
-from openlineage.client.facet_v2 import job_type_job
-
-running_event = RunEvent(
-    eventType=RunState.RUNNING,
-    eventTime=datetime.utcnow().isoformat(),
-    run=Run(runId="<RUN_UUID>"),  # same runId as START
-    job=Job(
-        namespace="<YOUR_NAMESPACE>",
-        name="<YOUR_JOB_NAME>",
-        facets={
-            "jobType": job_type_job.JobTypeJobFacet(
-                processingType="BATCH",
-                integration="custom",
-                jobType="JOB"
-            )
-        }
-    ),
-    producer="<YOUR_PRODUCER_ID>"
-)
-
-client.emit(running_event)
-```
-
-{{% /tab %}}
-{{< /tabs >}}
-
-## Étape 3 : Envoyer un événement `COMPLETE` ou `FAIL` {#step-3-send-a-complete-or-fail-event}
+## Étape 2 : Envoyer un événement `COMPLETE` ou `FAIL` {#step-2-send-a-complete-or-fail-event}
 
 Lorsque le job se termine, envoyez un événement `COMPLETE` ou `FAIL` en utilisant le même `runId` que celui de l'événement `START`.
 
@@ -511,7 +419,7 @@ client.emit(fail_event)
 {{% /tab %}}
 {{< /tabs >}}
 
-## Étape 4 : Vérifiez dans Datadog {#step-4-verify-in-datadog}
+## Étape 3 : Vérifier dans Datadog {#step-3-verify-in-datadog}
 
 Après avoir envoyé vos événements, utilisez les pages suivantes pour vérifier que Datadog les a bien reçus et traités :
 
@@ -523,7 +431,7 @@ Après avoir envoyé vos événements, utilisez les pages suivantes pour vérifi
 
 Pour corréler vos logs d'application avec une exécution de job dans Datadog, émettez vos logs avec l'ID d'exécution OpenLineage dans l'attribut `@openlineage.run_id`. Définissez sa valeur sur le même `runId` que celui que vous envoyez dans vos événements d'exécution OpenLineage. Datadog utilise cet attribut pour associer les logs à l'exécution de job correspondante.
 
-La manière dont vous joignez l'ID d'exécution dépend de votre configuration de logs. Pour plus de détails sur l'envoi de logs avec des attributs personnalisés à Datadog, consultez [Collecte de logs et intégrations][10].
+La manière dont vous joignez l'ID d'exécution dépend de votre configuration de logs. Pour plus de détails sur l'envoi de logs avec des attributs personnalisés à Datadog, consultez [Log Collection et intégrations][10].
 
 ## Conventions de nommage des jeux de données {#dataset-naming-conventions}
 
@@ -561,7 +469,7 @@ L'exemple suivant montre un job lisant depuis une table PostgreSQL et écrivant 
 ]
 ```
 
-**Remarque** : Si un espace de noms de jeux de données n'est pas reconnu, Datadog crée tout de même un nœud de traçabilité pour celui-ci, mais ne l'affiche pas dans le produit Data Observability. Utilisez un format d'espace de noms reconnu pour que les jeux de données apparaissent dans le catalogue et le graphe de traçabilité.
+**Remarque** : Si un espace de noms de jeux de données n'est pas reconnu, Datadog crée tout de même un nœud de traçabilité pour celui-ci, mais ne l'affiche pas dans le produit Data Observability. Utilisez un format d'espace de noms reconnu pour que les jeux de données apparaissent dans le catalogue et le graphe de traçabilité.
 
 ## Facettes prises en charge {#supported-facets}
 

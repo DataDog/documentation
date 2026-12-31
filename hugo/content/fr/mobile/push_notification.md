@@ -14,7 +14,7 @@ further_reading:
   text: Documentation sur Workflow Automation
 title: Configurer les notifications push sur l'application mobile
 ---
-{{< site-region region="gov,gov2" >}}
+{{< site-region region="gov2" >}}
 <div class="alert alert-danger">Seules les notifications push Incident Management sont prises en charge pour votre <a href="/getting_started/site">site Datadog</a> sélectionné ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 Recevez des notifications push mobiles pour les [alertes On-Call](#circumvent-mute-and-Do-Not-Disturb-mode-for-On-Call), les [incidents](#incident-notifications) et les [mises à jour d'automatisation des workflows](#workflow-automation-notifications), afin de rester informé en temps réel depuis l'application mobile Datadog.
@@ -71,7 +71,7 @@ Pour personnaliser les sons de notification :
 4. Sélectionnez la catégorie de notification que vous souhaitez personnaliser.
 5. Sélectionnez un son parmi les options disponibles.
 
-**Remarque** : Le volume des notifications push est déterminé par les paramètres de volume du système de votre appareil.
+**Remarque** : Le volume des notifications push est déterminé par les paramètres de volume du système de votre appareil.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -82,7 +82,7 @@ Vous pouvez remplacer le volume système et le mode Ne pas déranger de votre ap
 Pour plus d'informations, consultez le [guide sur la configuration de votre appareil mobile pour On-Call][4].
 
 ### Notifications push critiques {#critical-push-notifications}
-{{< site-region region="gov,gov2" >}}
+{{< site-region region="gov2" >}}
 <div class="alert alert-danger">On-Call n'est pas pris en charge pour le <a href="/getting_started/site">site Datadog</a> sélectionné ("{{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 <div class="alert alert-info">
@@ -149,7 +149,7 @@ Pour les notifications de haute urgence, Datadog recommande vivement de personna
 Recevez des mises à jour sur le statut de vos incidents actifs en configurant des [Règles de notification pour les incidents sur le Web][2]. 
 
 1. Dans Incidents, accédez à {{< ui >}}Settings{{< /ui >}} > [{{< ui >}}Notification Rules{{< /ui >}}][1].
-2. Cliquez sur le bouton {{< ui >}}+ New Rule{{< /ui >}} en haut à droite.
+2. Cliquez sur le bouton {{< ui >}}\+ New Rule{{< /ui >}} en haut à droite.
 3. Saisissez les champs de condition souhaités pour {{< ui >}}When an incident is...{{< /ui >}} et {{< ui >}}And meets the following conditions...{{< /ui >}}. Par défaut, ces filtres sont vides et une règle de notification se déclenche pour tout incident.
 4. Sous {{< ui >}}Notify...{{< /ui >}} sélectionnez votre destinataire de notification. Si vous souhaitez notifier l'appareil mobile d'un destinataire, sélectionnez l'option correspondant à son nom qui inclut {{< ui >}}(Mobile Push Notification){{< /ui >}}. Le destinataire doit avoir activé les notifications dans l'application mobile Datadog pour que cette option apparaisse.
 5. {{< ui >}}With Template:{{< /ui >}} Sélectionnez le modèle de message que la règle de notification doit utiliser.
@@ -159,7 +159,7 @@ Recevez des mises à jour sur le statut de vos incidents actifs en configurant d
 Par défaut, si vous avez activé les notifications push et que vous êtes désigné comme commandant pour un incident, vous recevez automatiquement une notification push pour cet incident.
 
 ## Notifications d'automatisation de workflows {#workflow-automation-notifications}
-{{< site-region region="gov,gov2" >}}
+{{< site-region region="gov2" >}}
 <div class="alert alert-danger">L'automatisation des workflows n'est pas prise en charge pour votre <a href="/getting_started/site">site Datadog</a> sélectionné ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 

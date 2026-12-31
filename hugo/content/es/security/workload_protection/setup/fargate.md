@@ -1,6 +1,7 @@
 ---
 aliases:
 - /es/security/workload_protection/guide/ebpf-free-agent
+- /es/security/cloud_security_management/guide/ebpf-free-agent
 description: Habilite Workload Protection en cargas de trabajo de AWS Fargate ECS
   y EKS.
 disable_toc: false
@@ -183,13 +184,13 @@ aws ecs register-task-definition --cli-input-json file://<PATH_TO_FILE>/datadog-
 ### Habilitar Vulnerability Management {#enable-vulnerability-management}
 
 1. En Datadog, navegue a [Cloud Security > Setup > Cloud Integrations > AWS][9].
-2. Habilite Vulnerability Management implementando el [Datadog Agentless scanner][10] en sus cuentas de AWS que alojan su Amazon ECR.
+2. Habilite Vulnerability Management activando [Agentless Scanning][10] en las cuentas de AWS que alojan sus repositorios de Amazon ECR.
 
 [6]: /es/integrations/eks_fargate/?tab=manual#amazon-eks-fargate-rbac
 [7]: /es/resources/json/datadog-agent-cws-ecs-fargate.json
 [8]: /es/integrations/faq/integration-setup-ecs-fargate/?tab=rediswebui
 [9]: https://app.datadoghq.com/security/configuration/csm/setup?active_steps=cloud-accounts&active_sub_step=aws&vuln_container_enabled=true&vuln_host_enabled=true&vuln_lambda_enabled=true
-[10]: /es/security/cloud_security_management/setup/agentless_scanning/enable/?tab=existingawsaccount#set-up-aws-cloudformation
+[10]: /es/security/cloud_security_management/setup/agentless_scanning/enable/
 [11]: https://aws.amazon.com/console
 [12]: https://github.com/DataDog/datadog-agent-ecs-task-patcher
 
@@ -198,7 +199,7 @@ aws ecs register-task-definition --cli-input-json file://<PATH_TO_FILE>/datadog-
 
 {{% tab "Amazon EKS" %}}
 
-Para recopilar datos de sus pods de AWS Fargate, debe ejecutar el Datadog Agent como un sidecar de su pod de aplicación y configurar reglas de control de acceso basado en roles (RBAC).
+Para recopilar datos de sus pods de AWS Fargate, debe ejecutar el Datadog Agent como un sidecar de su pod de aplicación y configurar reglas de Role-Based Access Control (RBAC).
 
 <div class="alert alert-info">Si el Datadog Agent se ejecuta como sidecar, solo puede comunicarse con los contenedores en el mismo pod. Ejecute un Datadog Agent para cada pod que desee hacer un seguimiento.</div>
 
@@ -274,6 +275,28 @@ spec:
        - name: cws-instrumentation-volume
      serviceAccountName: datadog-agent
      shareProcessNamespace: true
+```
+
+Reemplace los siguientes marcadores de posición en el manifiesto con sus propios valores:
+
+- `<APPLICATION_NAME>`
+- `<POD_NAME>`
+- `<YOUR_APP_NAME>`
+- `<YOUR_APP_IMAGE>`
+- `<ENTRYPOINT>`
+- `<DD_API_KEY>`
+- `<CLUSTER_NAME>`
+
+Para encontrar el punto de entrada de su carga de trabajo, ejecute el siguiente comando:
+
+```shell
+docker inspect <YOUR_APP_IMAGE> -f '{{json .Config.Entrypoint}}'
+```
+
+Para encontrar el comando predeterminado de su carga de trabajo, ejecute el siguiente comando:
+
+```shell
+docker inspect <YOUR_APP_IMAGE> -f '{{json .Config.Cmd}}'
 ```
 
 [6]: /es/integrations/eks_fargate/?tab=manual#amazon-eks-fargate-rbac

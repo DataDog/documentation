@@ -9,13 +9,19 @@ further_reading:
 - link: /security/cloud_siem/triage_and_investigate/ioc_explorer/
   tag: Documentation
   text: IOC Explorer
-- link: /security/cloud_siem/guide/ingest-stix-threat-intelligence/
+- link: /security/cloud_siem/ingest_and_enrich/stix_threat_intelligence/
   tag: Documentation
   text: Ingérez des renseignements sur les menaces STIX
+- link: /security/cloud_siem/ingest_and_enrich/taxii_threat_intelligence/
+  tag: Documentation
+  text: Ingérer la Threat Intelligence TAXII
 - link: https://www.datadoghq.com/blog/recorded-future-content-pack/
   tag: Blog
   text: Intégrer les renseignements sur les menaces Recorded Future avec Datadog Cloud
     SIEM
+- link: /security/cloud_siem/ingest_and_enrich/muted_indicators/
+  tag: Documentation
+  text: Mettez en sourdine les indicateurs bénins dans Cloud SIEM
 site_support_id: byoti
 title: Apportez votre propre renseignement sur les menaces
 ---
@@ -25,7 +31,7 @@ Datadog fournit des [renseignements sur les menaces][1] intégrés pour les logs
 
 Cloud SIEM prend en charge l'enrichissement et la recherche de logs à l'aide d'indicateurs de compromission (IOC) de renseignements sur les menaces stockés dans les tableaux de référence Datadog. Les [tableaux de référence][7] vous permettent de combiner des métadonnées avec des informations déjà présentes dans Datadog.
 
-<div class="alert alert-info">Vous pouvez également envoyer des indicateurs par programmation sous forme de bundles STIX 2.1 au lieu de télécharger des fichiers CSV. Voir <a href="/security/cloud_siem/guide/ingest-stix-threat-intelligence/">Ingestion de renseignements sur les menaces STIX</a>.</div>
+<div class="alert alert-info">Vous pouvez également envoyer des indicateurs par programmation sous forme de bundles STIX 2.1 au lieu de télécharger des fichiers CSV. Voir <a href="/security/cloud_siem/ingest_and_enrich/stix_threat_intelligence/">Ingérer la Threat Intelligence STIX</a>. Pour que Datadog interroge plutôt un serveur TAXII 2.1 pour vous, consultez <a href="/security/cloud_siem/ingest_and_enrich/taxii_threat_intelligence/">Ingérer la Threat Intelligence TAXII</a>.</div>
 
 ### Comment fonctionne l'intégration de vos propres renseignements sur les menaces {#how-bring-your-own-threat-intelligence-works}
 
@@ -34,16 +40,17 @@ Lorsqu'un log est traité par Cloud SIEM, les attributs IP, domaine, hash, ID de
 1. Pour chaque log, Datadog extrait les attributs pertinents :
     - **IPs** : adresses IPv4 et IPv6 trouvées n'importe où dans le log.
     - **Domaines et noms d'hôtes** : les valeurs dans les attributs suivants (lorsqu'ils sont présents) :
-      - `DNS_QUESTION_NAME`
-      - `DNS_ANSWER_NAME`
-      - `HTTP_URL`
-      - `HTTP_URL_DETAILS_DOMAIN`
-      - `HOSTNAME`
+      - `dns.question.name`
+      - `dns.answer.name`
+      - `http.url`
+      - `http.url_details.domain`
+      - `http.url_details.host`
+      - `hostname`
     - **Hachages de fichier** : hachages SHA1, SHA256 et ssdeep trouvés dans les attributs de log liés aux fichiers et aux processus.
     - **ID de compte AWS** : valeurs provenant des attributs de log liés à AWS (par exemple, `userIdentity.accountId`).
-    - **Noms d'image de conteneur** : valeurs provenant des journaux d'exécution de conteneur.
-    - **Noms de compte de registre de conteneur** : valeurs provenant des journaux de registre de conteneur.
-    - **Clés publiques SSH** : valeurs provenant des journaux d'authentification SSH.
+    - **Noms d'image de conteneur** : valeurs provenant des logs d'exécution de conteneur.
+    - **Noms de compte de registre de conteneur** : valeurs provenant des logs de registre de conteneur.
+    - **Clés publiques SSH** : valeurs provenant des logs d'authentification SSH.
     - **Agents utilisateur** : valeurs provenant des attributs d'en-tête de requête HTTP.
 2. Évaluer les valeurs extraites par rapport aux tableaux de référence.
     - Les valeurs extraites sont comparées à la clé primaire dans les tableaux de référence correspondants. Chaque type d'indicateur possède son propre tableau de référence avec une clé primaire spécifique (par exemple, `ip_address` pour les IPs, `sha256` pour les hachages SHA256).
@@ -51,8 +58,10 @@ Lorsqu'un log est traité par Cloud SIEM, les attributs IP, domaine, hash, ID de
     - Si une correspondance est trouvée, Datadog enrichit le log avec les métadonnées de renseignement sur les menaces provenant du tableau (par exemple, `category`, `source`, `first_seen`, `last_seen`, `confidence`). Les champs enrichis sont ensuite disponibles pour la recherche, l'analyse et les règles de détection.
 
 **Remarques** :
-- Cloud SIEM évalue les journaux en temps réel et utilise à la fois les [renseignements sur les menaces sélectionnés par Datadog][10] et vos propres tableaux de référence.
-- Les tableaux de référence sont le mécanisme permettant de stocker et de joindre vos IoC personnalisés avec les journaux et les détections.
+- Cloud SIEM évalue les logs en temps réel et utilise à la fois les [renseignements sur les menaces sélectionnés par Datadog][10] et vos propres tableaux de référence.
+- Les tableaux de référence sont le mécanisme permettant de stocker et de joindre vos IoC personnalisés avec les logs et les détections.
+
+La mise en sourdine d'un indicateur dans Cloud SIEM ne modifie pas les évaluations issues de vos propres données de Threat Intelligence. Pour marquer les indicateurs provenant des flux intégrés de Datadog comme étant bénins pour votre organisation, consultez [Indicateurs ignorés][12].
 
 ### Stocker les indicateurs de compromission dans des tableaux de référence {#store-indicators-of-compromise-in-reference-tables}
 
@@ -63,7 +72,7 @@ Le renseignement sur les menaces est pris en charge au format CSV. Il nécessite
 | Champ           | Données | Description                                                                              | Requis | Exemple                                                                   |
 |-----------------|------|------------------------------------------------------------------------------------------|----------|---------------------------------------------------------------------------|
 | ip_address      | text | Clé primaire du tableau de référence au format notation décimale pointée IPv4.                 | true     | 192.0.2.1                                                                 |
-| additional_data | json | Données supplémentaires pour enrichir les journaux.                                                      | false    | `{"ref":"hxxp://example.org"}`                                            |
+| additional_data | json | Données supplémentaires pour enrichir les logs.                                                      | false    | `{"ref":"hxxp://example.org"}`                                            |
 | category        | text | [Catégorie][8] de renseignement sur les menaces. Ceci est utilisé par certaines règles de détection prêtes à l'emploi.     | true     | Malware                                                                   |
 | intention       | text | [Intent][9] de renseignement sur les menaces. Ceci est utilisé par certaines règles de détection prêtes à l'emploi.       | true     | malicious                                                                 |
 | source          | text | Nom de la source et le lien vers son site, comme votre équipe et le wiki de votre équipe. | true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
@@ -83,7 +92,7 @@ ip_address,additional_data,category,intention,source
 | Champ           | Données | Description                                                                              | Requis | Exemple                                                                   |
 |-----------------|------|------------------------------------------------------------------------------------------|----------|---------------------------------------------------------------------------|
 | domain          | text | Clé primaire du tableau de référence.                                                 | true     | mal-domain.com                                                            |
-| additional_data | json | Données supplémentaires pour enrichir les journaux.                                                      | false    | `{"ref":"hxxp://example.org"}`                                            |
+| additional_data | json | Données supplémentaires pour enrichir les logs.                                                      | false    | `{"ref":"hxxp://example.org"}`                                            |
 | category        | text | [Catégorie][8] de renseignement sur les menaces. Ceci est utilisé par certaines règles de détection prêtes à l'emploi.     | true     | Hameçonnage                                                                  |
 | intention       | text | [Intent][9] de renseignement sur les menaces. Ceci est utilisé par certaines règles de détection prêtes à l'emploi.       | true     | malicious                                                                 |
 | source          | text | Nom de la source et le lien vers son site, comme votre équipe et le wiki de votre équipe. | true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
@@ -95,9 +104,9 @@ Les indicateurs de hachage de fichier nécessitent un tableau de référence dis
 | Champ                    | Données | Description                                                                              | Requis | Exemple                                                                   |
 |--------------------------|------|------------------------------------------------------------------------------------------|----------|---------------------------------------------------------------------------|
 | `sha1`/`sha256`/`ssdeep` | text | Clé primaire du tableau de référence.                                                 | true     | `5f7afeeee13aaee6874a59a510b75767156f75d14db0cd4e1725ee619730ccc8`        |
-| `additional_data`        | json | Données supplémentaires pour enrichir les journaux.                                                      | false    | `{"ref":"hxxp://example.org"}`                                            |
-| `category`               | text | [Catégorie][8] de renseignement sur les menaces. Ceci est utilisé par certaines règles de détection prêtes à l'emploi.     | true     | `malware`                                                                 |
-| `intention`              | text | [Intent][9] de renseignement sur les menaces. Ceci est utilisé par certaines règles de détection prêtes à l'emploi.       | true     | `malicious`                                                               |
+| `additional_data`        | json | Données supplémentaires pour enrichir les logs.                                                      | false    | `{"ref":"hxxp://example.org"}`                                            |
+| `category`               | texte | [Catégorie][8] de renseignement sur les menaces. Ceci est utilisé par certaines règles de détection prêtes à l'emploi.     | true     | `malware`                                                                 |
+| `intention`              | texte | [Intent][9] de renseignement sur les menaces. Ceci est utilisé par certaines règles de détection prêtes à l'emploi.       | true     | `malicious`                                                               |
 | `source`                 | json | Nom de la source et le lien vers son site, comme votre équipe et le wiki de votre équipe. | true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
 
 <div class="alert alert-info">Le JSON dans un CSV nécessite des guillemets doubles. Voici des exemples de fichiers CSV pour chaque type de hash :
@@ -138,10 +147,10 @@ Les flux d'identifiants de compte AWS sont utiles pour suivre les comptes AWS co
 | Champ             | Données | Description                                                                              | Requis | Exemple                                                                   |
 |-------------------|------|------------------------------------------------------------------------------------------|----------|---------------------------------------------------------------------------|
 | `aws_account_id`  | texte | Clé primaire du tableau de référence au format identifiant de compte AWS (nombre à 12 chiffres).      | true     | `123456789012`                                                            |
-| `additional_data` | json | Données supplémentaires pour enrichir les journaux.                                                      | false    | `{"ref":"hxxp://example.org"}`                                            |
-| `category`        | texte | [Catégorie][8] de renseignement sur les menaces. Ceci est utilisé par certaines règles de détection prêtes à l'emploi.     | true     | `scanner`                                                                 |
+| `additional_data` | json | Données supplémentaires pour enrichir les logs.                                                      | false    | `{"ref":"hxxp://example.org"}`                                            |
+| `category`        | text | La [catégorie][8] du renseignement sur les menaces. Ceci est utilisé par certaines règles de détection prêtes à l'emploi.     | true     | `scanner`                                                                 |
 | `intention`       | texte | [Intent][9] de renseignement sur les menaces. Ceci est utilisé par certaines règles de détection prêtes à l'emploi.       | true     | `suspicious`                                                              |
-| `source`          | json | Nom de la source et le lien vers son site, comme votre équipe et le wiki de votre équipe. | true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
+| `source`          | json | Le nom de la source et le lien vers son site, par exemple le nom de votre équipe et le lien vers le wiki de votre équipe. | true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
 
 <div class="alert alert-info">Le JSON dans un CSV nécessite des guillemets doubles. Voici un exemple de CSV :
 
@@ -159,11 +168,11 @@ Les flux d'images de conteneur sont utiles pour suivre les images de conteneur m
 
 | Champ                  | Données | Description                                                                              | Requis | Exemple                                                                   |
 |------------------------|------|------------------------------------------------------------------------------------------|----------|---------------------------------------------------------------------------|
-| `container_image_name` | texte | Clé primaire du tableau de référence. Peut inclure le registre, le dépôt et le tag.      | true     | `malicious-registry.com/suspicious/image:latest`                          |
-| `additional_data`      | json | Données supplémentaires pour enrichir les journaux.                                                      | false    | `{"ref":"hxxp://example.org"}`                                            |
+| `container_image_name` | text | Clé primaire du tableau de référence. Peut inclure le registre, le dépôt et le tag.      | true     | `malicious-registry.com/suspicious/image:latest`                          |
+| `additional_data`      | json | Données supplémentaires pour enrichir les logs.                                                      | false    | `{"ref":"hxxp://example.org"}`                                            |
 | `category`             | texte | [Catégorie][8] de renseignement sur les menaces. Ceci est utilisé par certaines règles de détection prêtes à l'emploi.     | true     | `malware`                                                                 |
-| `intention`            | texte | [Intent][9] de renseignement sur les menaces. Ceci est utilisé par certaines règles de détection prêtes à l'emploi.       | true     | `malicious`                                                               |
-| `source`               | json | Nom de la source et le lien vers son site, comme votre équipe et le wiki de votre équipe. | true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
+| `intention`            | text | L'[intention][9] du renseignement sur les menaces. Ceci est utilisé par certaines règles de détection prêtes à l'emploi.       | true     | `malicious`                                                               |
+| `source`               | json | Le nom de la source et le lien vers son site, par exemple le nom de votre équipe et le lien vers le wiki de votre équipe. | true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
 
 <div class="alert alert-info">Le JSON dans un CSV nécessite des guillemets doubles. Voici un exemple de CSV :
 
@@ -181,11 +190,11 @@ Les flux de noms de compte de registre de conteneurs sont utiles pour identifier
 
 | Champ                             | Données | Description                                                                                        | Requis | Exemple                                                                   |
 |-----------------------------------|------|----------------------------------------------------------------------------------------------------|----------|---------------------------------------------------------------------------|
-| `container_registry_account_name` | texte | Clé primaire du tableau de référence. Le nom du compte ou de l'organisation dans un registre de conteneurs. | true     | `suspicious-publisher`                                                    |
-| `additional_data`                 | json | Données supplémentaires pour enrichir les journaux.                                                                | false    | `{"ref":"hxxp://example.org"}`                                            |
-| `category`                        | texte | [Catégorie][8] de renseignement sur les menaces. Ceci est utilisé par certaines règles de détection prêtes à l'emploi.               | true     | `malware`                                                                 |
-| `intention`                       | texte | [Intent][9] de renseignement sur les menaces. Ceci est utilisé par certaines règles de détection prêtes à l'emploi.                 | true     | `malicious`                                                               |
-| `source`                          | json | Nom de la source et le lien vers son site, comme votre équipe et le wiki de votre équipe.           | true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
+| `container_registry_account_name` | text | Clé primaire du tableau de référence. Le nom du compte ou de l'organisation dans un registre de conteneurs. | true     | `suspicious-publisher`                                                    |
+| `additional_data`                 | json | Données supplémentaires pour enrichir les logs.                                                                | false    | `{"ref":"hxxp://example.org"}`                                            |
+| `category`                        | text | La [catégorie][8] du renseignement sur les menaces. Ceci est utilisé par certaines règles de détection prêtes à l'emploi.               | true     | `malware`                                                                 |
+| `intention`                       | text | L'[intention][9] du renseignement sur les menaces. Ceci est utilisé par certaines règles de détection prêtes à l'emploi.                 | true     | `malicious`                                                               |
+| `source`                          | json | Le nom de la source et le lien vers son site, par exemple le nom de votre équipe et le lien vers le wiki de votre équipe.           | true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
 
 <div class="alert alert-info">Le JSON dans un CSV nécessite des guillemets doubles. Voici un exemple de CSV :
 
@@ -203,11 +212,11 @@ Les flux de clés publiques SSH sont utiles pour suivre les clés SSH non autori
 
 | Champ             | Données | Description                                                                                                        | Requis | Exemple                                                                   |
 |-------------------|------|--------------------------------------------------------------------------------------------------------------------|----------|---------------------------------------------------------------------------|
-| `ssh_public_key`  | texte | Clé primaire du tableau de référence. Clé publique SSH au format standard (généralement ssh-rsa, ssh-ed25519, etc.). | true     | `ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC...`                              |
-| `additional_data` | json | Données supplémentaires pour enrichir les journaux.                                                                                | false    | `{"ref":"hxxp://example.org"}`                                            |
-| `category`        | texte | [Catégorie][8] de renseignement sur les menaces. Ceci est utilisé par certaines règles de détection prêtes à l'emploi.                               | true     | `scanner`                                                                 |
+| `ssh_public_key`  | text | Clé primaire du tableau de référence. Clé publique SSH au format standard (généralement ssh-rsa, ssh-ed25519, etc.). | true     | `ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC...`                              |
+| `additional_data` | json | Données supplémentaires pour enrichir les logs.                                                                                | false    | `{"ref":"hxxp://example.org"}`                                            |
+| `category`        | text | La [catégorie][8] du renseignement sur les menaces. Ceci est utilisé par certaines règles de détection prêtes à l'emploi.                               | true     | `scanner`                                                                 |
 | `intention`       | texte | [Intent][9] de renseignement sur les menaces. Ceci est utilisé par certaines règles de détection prêtes à l'emploi.                                 | true     | `suspicious`                                                              |
-| `source`          | json | Nom de la source et le lien vers son site, comme votre équipe et le wiki de votre équipe.                           | true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
+| `source`          | json | Le nom de la source et le lien vers son site, par exemple le nom de votre équipe et le lien vers le wiki de votre équipe.                           | true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
 
 <div class="alert alert-info">Le JSON dans un CSV nécessite des guillemets doubles. Supprimez les sauts de ligne des clés multilignes avant de les ajouter au CSV. Voici un exemple de CSV :
 
@@ -226,10 +235,10 @@ Les flux d'agents utilisateurs sont utiles pour identifier les bots et les scann
 | Champ             | Données | Description                                                                              | Requis | Exemple                                                                   |
 |-------------------|------|------------------------------------------------------------------------------------------|----------|---------------------------------------------------------------------------|
 | `user_agent`      | texte | Clé primaire du tableau de référence. Chaîne HTTP User-Agent.                         | true     | `Mozilla/5.0 (compatible; MaliciousBot/1.0)`                              |
-| `additional_data` | json | Données supplémentaires pour enrichir les journaux.                                                      | false    | `{"ref":"hxxp://example.org"}`                                            |
-| `category`        | texte | [Catégorie][8] de renseignement sur les menaces. Ceci est utilisé par certaines règles de détection prêtes à l'emploi.     | true     | `scanner`                                                                 |
+| `additional_data` | json | Données supplémentaires pour enrichir les logs.                                                      | false    | `{"ref":"hxxp://example.org"}`                                            |
+| `category`        | text | La [catégorie][8] du renseignement sur les menaces. Ceci est utilisé par certaines règles de détection prêtes à l'emploi.     | true     | `scanner`                                                                 |
 | `intention`       | texte | [Intent][9] de renseignement sur les menaces. Ceci est utilisé par certaines règles de détection prêtes à l'emploi.       | true     | `suspicious`                                                              |
-| `source`          | json | Nom de la source et le lien vers son site, comme votre équipe et le wiki de votre équipe. | true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
+| `source`          | json | Le nom de la source et le lien vers son site, par exemple le nom de votre équipe et le lien vers le wiki de votre équipe. | true     | `{"name":"internal_security_team", "url":"https://teamwiki.example.org"}` |
 
 <div class="alert alert-info">Le JSON dans un CSV nécessite des guillemets doubles. Voici un exemple de CSV :
 
@@ -246,7 +255,7 @@ SuspiciousScanner/3.5,"{""ref"":""hxxp://example.org""}",scanner,suspicious,"{""
 Datadog prend en charge la création de tableaux de référence soit par un téléchargement manuel, soit en récupérant périodiquement les données depuis Amazon S3, le stockage Azure ou le stockage Google Cloud.
 
 **Remarques** :
-- Il peut s'écouler de 10 à 30 minutes avant que l'enrichissement des journaux ne commence après la création d'un tableau.
+- Il peut s'écouler de 10 à 30 minutes avant que l'enrichissement des logs ne commence après la création d'un tableau.
 - Si une clé primaire est dupliquée, elle est ignorée et un message d'erreur concernant la clé est affiché.
 
 Sur une nouvelle page [reference table][2] :
@@ -276,7 +285,7 @@ Si un tableau de référence ne s'actualise pas, ouvrez le menu des paramètres 
 Dans Datadog Event Management, il peut sembler que les données ont été récupérées depuis le cloud, mais quelques minutes supplémentaires peuvent être nécessaires pour que ces changements se propagent aux renseignements sur les menaces. Autres détails utiles sur l'importation cloud à retenir :
 
 - La latence prévue avant que les enrichissements mis à jour ne soient disponibles lorsqu'une source est téléchargée ou mise à jour est de 10 à 30 minutes.
-- Comment savoir quand les mises à jour sont appliquées : les modifications sont visibles dans le tableau de référence ou dans les journaux. Sélectionnez le lien {{< ui >}}View Change Events{{< /ui >}} dans les paramètres sur la page de détails du tableau de référence pour voir les événements associés.
+- Comment savoir quand les mises à jour sont appliquées : les modifications sont visibles dans le tableau de référence ou dans les logs. Sélectionnez le lien {{< ui >}}View Change Events{{< /ui >}} dans les paramètres sur la page de détails du tableau de référence pour voir les événements associés.
 - La mise à jour remplace le tableau entier par les nouvelles données.
 En cas de clé primaire dupliquée, les lignes avec la clé dupliquée ne sont pas écrites et une erreur est affichée sur la page de détails du tableau de référence.
 
@@ -286,7 +295,7 @@ Pour activer les données de renseignements sur les menaces de Cloud SIEM pour l
 1. Accédez à [Threat Intelligence][3].
 1. Pour le tableau pour laquelle vous souhaitez voir les données de renseignements sur les menaces de Cloud SIEM, cliquez sur le menu déroulant dans la colonne {{< ui >}}Enabled{{< /ui >}} et sélectionnez {{< ui >}}Cloud SIEM{{< /ui >}}.
 
-Après l'application d'un tableau de référence à Cloud SIEM, tous les journaux entrants sont évalués par rapport au tableau à l'aide d'une clé d'indicateur de compromission (IoC) spécifique, telle qu'une adresse IP ou un domaine. Si une correspondance est trouvée, le log est enrichi avec les attributs de renseignements sur les menaces pertinents provenant du tableau, ce qui améliore la détection, l'investigation et la réponse. Un tableau de référence de renseignements sur les menaces peut être partagée entre plusieurs produits de sécurité.
+Après l'application d'un tableau de référence à Cloud SIEM, tous les logs entrants sont évalués par rapport au tableau à l'aide d'une clé d'indicateur de compromission (IoC) spécifique, telle qu'une adresse IP ou un domaine. Si une correspondance est trouvée, le log est enrichi avec les attributs de renseignements sur les menaces pertinents provenant du tableau, ce qui améliore la détection, l'investigation et la réponse. Un tableau de référence de renseignements sur les menaces peut être partagée entre plusieurs produits de sécurité.
 
 Vous pouvez consulter vos données de renseignements sur les menaces dans l'[IOC Explorer][11].
 
@@ -305,3 +314,4 @@ Vous pouvez consulter vos données de renseignements sur les menaces dans l'[IOC
 [9]: /fr/security/threat_intelligence/#threat-intelligence-intents
 [10]: /fr/security/threat_intelligence#threat-intelligence-sources
 [11]: /fr/security/cloud_siem/triage_and_investigate/ioc_explorer/
+[12]: /fr/security/cloud_siem/ingest_and_enrich/muted_indicators/

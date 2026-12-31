@@ -5,10 +5,10 @@ aliases:
 description: 그래프와 위젯에서 값이 적절한 자릿수로 표시되도록 메트릭 단위를 설정하세요.
 further_reading:
 - link: /dashboards/
-  tag: 문서
+  tag: 설명서
   text: 데이터를 시각화하여 인사이트 확보
 - link: /dashboards/guide/unit-override/
-  tag: 문서
+  tag: 설명서
   text: 단위 재정의로 시각화 맞춤 설정
 title: 메트릭 단위
 ---
@@ -35,11 +35,11 @@ title: 메트릭 단위
 
 {{< img src="metrics/units/metrics_units.png" alt="전체 화면 모드의 메트릭 그래프 단위" style="width:100%;">}}
 
-메트릭 그래프에서 컨텍스트 메뉴(세로 점 3개)를 클릭하여 {{< ui >}}Metrics Info{{< /ui >}} 옵션을 찾습니다. 그러면 메트릭에 대한 설명이 포함된 패널이 열립니다. 이 패널에서 메트릭 이름을 클릭하면 메트릭 요약 페이지가 열리며, 여기서 메트릭을 추가로 분석하거나 편집할 수 있습니다.
+메트릭 그래프에서 컨텍스트 메뉴(세로 점 3개)를 클릭하여 {{< ui >}}Metrics Info{{< /ui >}} 옵션을 찾습니다. 그러면 메트릭에 대한 설명이 포함된 패널이 열립니다. 이 패널에서 메트릭 이름을 클릭하면 추가 분석이나 편집을 위해 Metrics Catalog 페이지에서 해당 메트릭이 열립니다.
 
 {{< img src="metrics/units/metrics_info.png" alt="확장된 컨텍스트 메뉴(세로 점 3개)의 Metrics Info 옵션" style="width:100%;">}}
 
-메트릭 단위를 변경하려면 [메트릭 요약][1] 페이지로 이동하여 메트릭을 선택합니다. {{< ui >}}Edit{{< /ui >}} 아래의 {{< ui >}}Metadata{{< /ui >}}를 클릭하고 드롭다운 메뉴에서 `bit` 또는 `byte`와 같은 단위를 선택합니다.
+메트릭 단위를 변경하려면 [Metrics Catalog][1] 페이지로 이동하여 메트릭을 선택합니다. {{< ui >}}Edit{{< /ui >}} 아래의 {{< ui >}}Metadata{{< /ui >}}를 클릭하고 드롭다운 메뉴에서 `bit` 또는 `byte`와 같은 단위를 선택합니다.
 
 ## 단위 목록 {#unit-list}
 
@@ -131,6 +131,6 @@ title: 메트릭 단위
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: https://app.datadoghq.com/metric/summary
+[1]: https://app.datadoghq.com/metric/catalog
 [2]: https://en.wikipedia.org/wiki/Metric_prefix#List_of_SI_prefixes
 [3]: /ko/dashboards/guide/unit-override/

@@ -93,9 +93,13 @@ Les étapes suivantes activent les vues de ressources de Kubernetes Explorer san
 
 #### Limitations {#limitations}
 
-Le récepteur open source `k8sobjects` peut imposer une charge importante sur le serveur API Kubernetes d'un cluster. Une [migration basée sur un informer en amont][16] suit les améliorations de sa scalabilité.
+Le récepteur open source `k8sobjects` peut imposer une charge importante sur le serveur API Kubernetes d'un cluster.
 
-Recommandations :
+**Remarque** : OpenTelemetry Collector Contrib v0.164.0 a ajouté la porte d'activation de fonctionnalité [`receiver.k8sobjects.useInformerObserver`][16], qui atténue ce problème. Cette porte d'activation est en version alpha et désactivée par défaut.
+
+Avant de l'activer, mettez à niveau l'image du Collector vers la version v0.164.0 ou ultérieure. L'activation de cette porte augmente l'utilisation de la mémoire du Collector ; si vos limites de mémoire actuelles ne sont pas suffisantes, augmentez-les en fonction de la taille de votre cluster.
+
+Recommandations :
 
 - Utilisez Kubernetes 1.33 ou version ultérieure, qui inclut des [améliorations de liste en continu][5] réduisant l'impact sur le serveur API.
 - Commencez avec des clusters plus petits. Limitez le nombre d'objets par type de ressource à moins de 5 000 comme point de départ, et augmentez progressivement tout en surveillant la santé du cluster.
@@ -278,7 +282,7 @@ Pour un exemple complet de collecteur de télémétrie d'application, consultez 
 [13]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/resourcedetectionprocessor#azure-aks
 [14]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/resourcedetectionprocessor#gcp-metadata
 [15]: /fr/account_management/api-app-keys/#api-keys
-[16]: https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/50392
+[16]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.164.0/receiver/k8sobjectsreceiver/documentation.md#feature-gates
 [17]: /fr/containers/monitoring/kubernetes_explorer_configuration/#manual-configuration
 
 {{% /tab %}}
@@ -286,7 +290,7 @@ Pour un exemple complet de collecteur de télémétrie d'application, consultez 
 
 Vous pouvez remplir Kubernetes Explorer en utilisant le chart Helm `opentelemetry-kube-stack` au lieu du Datadog Agent.
 
-Le chart Helm [`opentelemetry-kube-stack`][1] installe l'opérateur OpenTelemetry et gère les collecteurs en tant que `OpenTelemetryCollector`Custom Resources (CR). Datadog maintient une référence [`values-otlp-http.yaml`][2] qui configure deux collecteurs :
+Le chart Helm [`opentelemetry-kube-stack`][1] installe l'opérateur OpenTelemetry et gère les collecteurs en tant que `OpenTelemetryCollector`Custom Resources (CR). Datadog maintient une référence [`values-otlp-http.yaml`][2] qui configure deux collecteurs :
 
 - **`cluster`** (Déploiement) : Extrait kube-state-metrics et utilise le récepteur `k8s_objects` pour surveiller les objets Kubernetes, qu'il envoie à Datadog via OTLP HTTP pour peupler le Kubernetes Explorer.
 - **`daemon`** (DaemonSet) : collecte les métriques du host et du kubelet, et expose un endpoint OTLP pour les données de télémétrie des applications.
@@ -303,7 +307,11 @@ Le chart Helm [`opentelemetry-kube-stack`][1] installe l'opérateur OpenTelemetr
 
 Le récepteur open source `k8sobjects` peut imposer une charge importante sur le serveur API Kubernetes d'un cluster.
 
-Recommandations :
+**Remarque** : OpenTelemetry Collector Contrib v0.164.0 a ajouté la porte d'activation de fonctionnalité [`receiver.k8sobjects.useInformerObserver`][11], qui atténue ce problème. Cette porte d'activation est en version alpha et désactivée par défaut.
+
+Avant de l'activer, mettez à niveau l'image du Collector vers la version v0.164.0 ou ultérieure. L'activation de cette porte augmente l'utilisation de la mémoire du collecteur `cluster` ; si vos limites de mémoire actuelles ne sont pas suffisantes, augmentez-les en fonction de la taille de votre cluster.
+
+Recommandations :
 
 - Utilisez Kubernetes 1.33 ou version ultérieure, qui inclut des [améliorations de liste en continu][5] réduisant l'impact sur le serveur API.
 - Commencez avec des clusters plus petits. Limitez le nombre d'objets par type de ressource à moins de 5 000 comme point de départ, et augmentez progressivement tout en surveillant la santé du cluster.
@@ -336,13 +344,14 @@ Ouvrez le [Kubernetes Explorer][8] et filtrez par le nom de votre cluster. Toute
 [8]: https://app.datadoghq.com/orchestration/overview
 [9]: /fr/containers/monitoring/kubernetes_explorer_configuration/#manual-configuration
 [10]: https://github.com/DataDog/opentelemetry-examples/tree/main/guides/kubernetes/configuration/opentelemetry-kube-stack#install-with-values-files
+[11]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.164.0/receiver/k8sobjectsreceiver/documentation.md#feature-gates
 
 {{% /tab %}}
 {{< /tabs >}}
 
 ### Ajoutez des tags personnalisés aux ressources {#add-custom-tags-to-resources}
 
-Pour faciliter le filtrage, vous pouvez ajouter des tags personnalisés à vos ressources Kubernetes via la variable d'environnement `DD_ORCHESTRATOR_EXPLORER_EXTRA_TAGS`. **Ces tags n'apparaissent que dans [Kubernetes Explorer].**
+Pour faciliter le filtrage, vous pouvez ajouter des tags personnalisés à vos ressources Kubernetes. Avec le Datadog Agent, utilisez la variable d'environnement `DD_ORCHESTRATOR_EXPLORER_EXTRA_TAGS`. Avec l'OpenTelemetry Collector, utilisez des attributs de ressource. **Ces tags n'apparaissent que dans Kubernetes Explorer.**
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
@@ -410,12 +419,64 @@ Mettez ensuite à niveau votre chart Helm.
 {{% /tab %}}
 {{% tab "DaemonSet" %}}
 
-Définissez la variable d'environnement sur les conteneurs de l'Agent de processus et de l'Agent de cluster :
+Définissez la variable d'environnement sur les conteneurs du Process Agent et du Cluster Agent :
 
 ```yaml
 - name: DD_ORCHESTRATOR_EXPLORER_EXTRA_TAGS
   value: "tag1:value1 tag2:value2"
 ```
+
+{{% /tab %}}
+{{% tab "OpenTelemetry" %}}
+
+{{< site-region region="gov,gov2" >}}<div class="alert alert-warning">Cette fonctionnalité n'est pas disponible pour {{< region-param key="dd_site_name" >}}.</div>{{< /site-region >}}
+
+Ajoutez un processeur [`resource`][1] au pipeline de logs qui utilise le récepteur `k8sobjects`. Chaque attribut que vous définissez devient un tag sur vos ressources Kubernetes. Cela fonctionne de la même manière pour chaque méthode d'installation d'OpenTelemetry.
+
+Par exemple, la configuration suivante du Collector ajoute le tag `team:<TEAM_NAME>` :
+
+```yaml
+processors:
+  resource/custom-tags:
+    attributes:
+      - key: team
+        value: "<TEAM_NAME>"
+        action: upsert
+
+service:
+  pipelines:
+    logs:
+      receivers: [k8sobjects]
+      processors: [..., resource/custom-tags]
+```
+
+Conservez les récepteurs et exportateurs existants du pipeline, et remplacez `...` par les processeurs que le pipeline utilise déjà. Ensuite, redéployez le Collector.
+
+Vous pouvez définir les [tags de service unifiés][2] `env`, `service` et `version` de l'une des manières suivantes :
+
+- **Pour toutes les ressources** : dans le même processeur `resource`, définissez les attributs `deployment.environment.name` (`env`), `service.name` (`service`) et `service.version` (`version`).
+- **Pour une ressource unique** : ajoutez ces annotations à la ressource Kubernetes :
+
+  ```yaml
+  metadata:
+    annotations:
+      resource.opentelemetry.io/deployment.environment.name: "<ENV>"
+      resource.opentelemetry.io/service.name: "<SERVICE>"
+      resource.opentelemetry.io/service.version: "<VERSION>"
+  ```
+
+  Vous pouvez également utiliser les étiquettes `tags.datadoghq.com/env`, `tags.datadoghq.com/service` et `tags.datadoghq.com/version`.
+
+Si vous définissez le même tag de plusieurs manières, Datadog utilise la première valeur qu'il trouve, dans cet ordre :
+
+1. Les étiquettes `tags.datadoghq.com/*`
+2. Les attributs du processeur `resource`
+3. Les annotations `resource.opentelemetry.io/*`
+
+Les annotations ne remplacent pas les valeurs que vous définissez dans le processeur `resource`. Pour remplacer ces valeurs pour une ressource unique, utilisez les étiquettes `tags.datadoghq.com/*`.
+
+[1]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/resourceprocessor
+[2]: /fr/getting_started/tagging/unified_service_tagging/
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -458,7 +519,7 @@ Cliquez sur une ligne du tableau ou d'un objet dans une Cluster Map pour affiche
 
 L'onglet {{< ui >}}YAML{{< /ui >}} du panneau latéral affiche la définition complète de la ressource. À partir de la **version 7.44.0 de l'Agent**, il inclut également sept jours d'historique des définitions. Vous pouvez comparer ce qui a changé au fil du temps et entre différentes versions. L'heure indiquée correspond approximativement au moment où les modifications ont été appliquées à la ressource.
 
-Pour éviter de multiplier les changements inutiles, les modifications concernant uniquement les champs suivants sont ignorées :
+Pour éviter de multiplier les changements inutiles, les modifications concernant uniquement les champs suivants sont ignorées :
 
 * metadata.resourceVersion
 * metadata.managedFields
@@ -468,19 +529,21 @@ Pour éviter de multiplier les changements inutiles, les modifications concernan
 
 {{< img src="infrastructure/livecontainers/orch_ex_manifest_history.png" alt="Une vue des ressources dans le panneau latéral, montrant la fonctionnalité d'historique yaml" style="width:80%;">}}
 
-Les autres onglets comportent des informations supplémentaires permettant de résoudre les éventuels problèmes concernant la ressource sélectionnée :
+Les autres onglets comportent des informations supplémentaires permettant de résoudre les éventuels problèmes concernant la ressource sélectionnée :
 
-* [**Logs**][2] : Affichez les logs de votre conteneur ou ressource. Cliquez sur n'importe quel log pour afficher les logs associés dans le Log Explorer.
-* [**APM**][3] : Affichez les traces de votre conteneur ou ressource, y compris la date, le service, la durée, la méthode et le code d'état d'une trace.
-* [**Metrics**][4] : Affichez les métriques en direct pour votre conteneur ou ressource. Vous pouvez afficher n'importe quel graphique en plein écran, en partager un instantané ou l'exporter depuis cet onglet.
-* {{< ui >}}Processes{{< /ui >}} : Affichez tous les processus en cours d'exécution dans le conteneur de cette ressource.
-* {{< ui >}}Network{{< /ui >}} : Affichez les performances réseau d'un conteneur ou d'une ressource, y compris les champs source, destination, volume envoyé et reçu, et débit. Utilisez le champ {{< ui >}}Destination{{< /ui >}} pour effectuer une recherche par tags comme `DNS` ou `ip_type`, ou utilisez le filtre {{< ui >}}Group by{{< /ui >}} dans cette vue pour regrouper les données réseau par tags, comme `pod_name` ou `service`.
-* [**Événements**][5] : Affichez tous les événements Kubernetes pour votre ressource.
-* {{< ui >}}Monitors{{< /ui >}} : Affichez les monitors tagués, délimités ou regroupés pour cette ressource.
+* [**Logs**][2] : Affichez les logs de votre conteneur ou ressource. Cliquez sur n'importe quel log pour afficher les logs associés dans le Log Explorer.
+* [**APM**][3] : Affichez les traces de votre conteneur ou ressource, y compris la date, le service, la durée, la méthode et le code d'état d'une trace.
+* [**Metrics**][4] : Affichez les métriques en direct pour votre conteneur ou ressource. Vous pouvez afficher n'importe quel graphique en plein écran, en partager un instantané ou l'exporter depuis cet onglet.
+* {{< ui >}}Processes{{< /ui >}} : Affichez tous les processus en cours d'exécution dans le conteneur de cette ressource.
+* {{< ui >}}Network{{< /ui >}} : Affichez les performances réseau d'un conteneur ou d'une ressource, y compris les champs source, destination, volume envoyé et reçu, et débit. Utilisez le champ {{< ui >}}Destination{{< /ui >}} pour effectuer une recherche par tags comme `DNS` ou `ip_type`, ou utilisez le filtre {{< ui >}}Group by{{< /ui >}} dans cette vue pour regrouper les données réseau par tags, comme `pod_name` ou `service`.
+* [**Événements**][5] : Affichez tous les événements Kubernetes pour votre ressource.
+* {{< ui >}}Monitors{{< /ui >}} : Affichez les monitors tagués, délimités ou regroupés pour cette ressource.
 
 Pour obtenir un dashboard détaillé de cette ressource, cliquez sur l'option View Dashboard en haut à droite de ce volet.
 
 {{< img src="infrastructure/livecontainers/view-pod-dashboard.png" alt="Un lien vers un dashboard pod depuis la vue d'ensemble de Live Containers." style="width:80%;">}}
+
+Avec [Kubernetes Actions][12], vous pouvez également exécuter des actions sur une ressource depuis son panneau latéral, comme supprimer un pod ou revenir à une version précédente d'un déploiement.
 
 ### Utilisation des ressources {#resource-utilization}
 
@@ -500,13 +563,13 @@ Vous pouvez filtrer les ressources affichées en fournissant une requête dans l
 
 ### Syntax {#syntax}
 
-Une requête de filtre est composée de termes et d'opérateurs. Exemple :
+Une requête de filtre est composée de termes et d'opérateurs. Exemple :
 
 {{< img src="infrastructure/livecontainers/orch_syntax.png" alt="Syntaxe du filtre de requête d'Orchestrator Explorer." style="width:80%;">}}
 
 #### Terms {#terms}
 
-Vous pouvez utiliser plusieurs types de termes :
+Vous pouvez utiliser plusieurs types de termes :
 
 | Type | Examples |
 |---|---|
@@ -514,7 +577,7 @@ Vous pouvez utiliser plusieurs types de termes :
 | **Étiquettes** : Extraites des [métadonnées d'une ressource][8]. Elles sont généralement utilisées pour organiser votre cluster et cibler des ressources spécifiques avec des sélecteurs. | `label#chart_version:2.1.0` |
 | **Annotations** : Extraites des [métadonnées d'une ressource][9]. Elles sont généralement utilisées pour prendre en charge des outils qui aident à la gestion du cluster. | `annotation#checksum/configmap:a1bc23d4` |
 | **Métriques** : Ajoutées aux ressources de charge de travail (pods, déploiements, etc.). Vous pouvez trouver des ressources en fonction de leur utilisation. Pour voir quelles métriques sont prises en charge, consultez [Resource Utilization Filters](#resource-utilization-filters). | `metric#cpu_usage_pct_limits_avg15:>80%` |
-| **Correspondance de chaîne** : Prise en charge par certains d'attributs de ressource spécifiques (voir ci-dessous).<br>_Remarque : cette fonctionnalité ne repose pas sur un format clé-valeur, et vous ne pouvez pas spécifier l'attribut de votre choix._ | `"10.132.6.23"` (IP),<br>`"9cb4b43f-8dc1-4a0e"` (UID),<br>`web-api-3` (Nom) |
+| **Correspondance de chaîne** : Prise en charge par certains d'attributs de ressource spécifiques (voir ci-dessous).<br>_Remarque : cette fonctionnalité ne repose pas sur un format clé-valeur, et vous ne pouvez pas spécifier l'attribut de votre choix._ | `"10.132.6.23"` (IP),<br>`"9cb4b43f-8dc1-4a0e"` (UID),<br>`web-api-3` (Nom) |
 | **Champs** : Extraits des [métadonnées d'une ressource][10] ou des champs indexés des ressources personnalisées. | `field#metadata.creationTimestamp:>=4wk`, `field#metadata.deletionTimestamp:<=1hr`, `field#status.currentReplicas:3`, `field#status.conditions.Active.status:True` |
 
 >  ***Remarque** : Vous pourriez trouver les mêmes paires clé-valeur à la fois comme tag et comme étiquette (ou annotation)a; cela dépend de la configuration de votre cluster.*
@@ -531,7 +594,7 @@ Vous n'avez pas besoin de spécifier une clé pour rechercher une ressource par 
 
 #### Comparateurs {#comparators}
 
-Tous les termes prennent en charge l'opérateur d'égalité `:`. Les termes de [valeur métrique](#resource-utilization-filters) prennent également en charge les comparaisons numériques :
+Tous les termes prennent en charge l'opérateur d'égalité `:`. Les termes de [valeur métrique](#resource-utilization-filters) prennent également en charge les comparaisons numériques :
 
 - `:>` Supérieur à (par exemple, `metric#cpu_usage_avg15:>0.9`)
 - `:>=` Supérieur ou égal à
@@ -540,7 +603,7 @@ Tous les termes prennent en charge l'opérateur d'égalité `:`. Les termes de [
 
 #### Opérateurs {#operators}
 
-Pour combiner plusieurs termes dans une requête complexe, vous pouvez utiliser l'un des opérateurs booléens suivants (sensibles à la casse) :
+Pour combiner plusieurs termes dans une requête complexe, vous pouvez utiliser l'un des opérateurs booléens suivants (sensibles à la casse) :
 
 | Opérateur | Description | Exemple |
 |---|---|---|
@@ -557,7 +620,7 @@ Plusieurs termes partageant la même clé peuvent être combinés en un seul ter
 app_name:web-server OR app_name:database OR app_name:event-consumer
 ```
 
-Il est possible d'indiquer uniquement ce qui suit :
+Il est possible d'indiquer uniquement ce qui suit :
 
 ```
 app_name:(web-server OR database OR event-consumer)
@@ -590,7 +653,7 @@ De plus, les ressources contiennent un tag `kube_<api_kind>:<metadata.name>`. Pa
 > - *HPA : `horizontalpodautoscaler`*.
 > - *Persistent Volume Claims : `persistentvolumeclaim`*.
 
-Selon les étiquettes appliquées à la ressource, les tags suivants sont également extraits :
+Selon les étiquettes appliquées à la ressource, les tags suivants sont également extraits :
 
 | Tag | Label source |
 |---|---|
@@ -617,7 +680,7 @@ Les ressources générées à partir de ressources « parent » auront les tags 
 
 #### Pods {#pods}
 
-Les pods possèdent les tags suivants :
+Les pods possèdent les tags suivants :
 
 - `pod_name`
 - `pod_phase` (extrait du manifeste)
@@ -625,7 +688,7 @@ Les pods possèdent les tags suivants :
 
 #### Workloads {#workloads}
 
-Les ressources de charge de travail (pods, déploiements, StatefulSets, etc.) possèdent les tags suivants, qui indiquent leur statut de prise en charge par la page Resources Utilization :
+Les ressources de charge de travail (pods, déploiements, StatefulSets, etc.) possèdent les tags suivants, qui indiquent leur statut de prise en charge par la page Resources Utilization :
 
 - `resource_utilization` (`supported` ou `unsupported`)
 - `missing_cpu_requests`
@@ -656,7 +719,7 @@ Certaines ressources possèdent des tags spécifiques qui sont extraits en fonct
 
 ### Filtres d'utilisation des ressources {#resource-utilization-filters}
 
-Des métriques d'utilisation de ressources sont appliquées aux ressources de charge de travail suivantes :
+Des métriques d'utilisation de ressources sont appliquées aux ressources de charge de travail suivantes :
 
 - Clusters
 - Nœuds
@@ -679,7 +742,7 @@ Pour les Pods, les noms de métriques suivants sont disponibles :
 | `cpu_usage_pct_requests_avg15` | `mem_usage_pct_requests_avg15` |
 | `cpu_waste_avg15` | `mem_waste_avg15` |
 
-De plus, les métriques suivantes sont disponibles pour les clusters et nœuds :
+De plus, les métriques suivantes sont disponibles pour les clusters et nœuds :
 
 - `cpu_usage_pct_alloc_avg15`
 - `cpu_requests_pct_alloc_avg15`
@@ -714,3 +777,4 @@ Les pourcentages (`*_pct_*`) sont stockés sous forme de nombres à virgule flot
 [9]: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
 [10]: https://kubernetes.io/docs/concepts/overview/working-with-objects/field-selectors/
 [11]: https://github.com/DataDog/helm-charts/tree/master/charts/datadog
+[12]: /fr/containers/monitoring/kubernetes_actions/

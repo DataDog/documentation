@@ -14,6 +14,7 @@ Para usar la integración, siga las instrucciones para instalarla y, luego, conf
    1. [Configure las notificaciones de seguimiento con plantilla de Datadog](#monitor-notifications)
    1. [Configure la Gestión de trabajo de Datadog](#case-management)
    1. [Configure la Datadog Incident Management](#incident-management)
+   1. [Configure Datadog On-Call](#on-call)
 1. [Personalice los datos con mapas de transformación](#transform-maps)
 
 ## Configure el mosaico de ServiceNow {#tile}
@@ -24,7 +25,9 @@ Antes de instalar la integración, asegúrese de tener el [mosaico de ServiceNow
 
 Hay dos formas de instalar la integración:
 - Datadog recomienda instalar la versión más reciente de la integración [ITOM/ITSM Integration for Datadog][1] desde la tienda de ServiceNow.
-- Alternativamente, puede descargar el conjunto de actualizaciones más reciente ([Datadog-Snow_Update_Set_v2.8.0.xml][2]) y cargarlo manualmente en su instancia de ServiceNow.
+- Como alternativa, puede descargar el Update Set más reciente ([Datadog-Snow_Update_Set_v2.9.3.xml][2]) y cargarlo manualmente en su instancia de ServiceNow.
+
+    **Nota**: Al previsualizar el Update Set antes de confirmarlo, ServiceNow puede informar errores como `Could not find a table field (x_datad_datadog_...)`. Estos errores son esperados porque el Update Set crea esas tablas cuando se confirma. Seleccione todos los errores en la tabla, luego use el menú desplegable {{< ui >}}Actions on selected rows{{< /ui >}} para elegir {{< ui >}}Accept remote update{{< /ui >}}. Luego haga clic en {{< ui >}}Commit Update Set{{< /ui >}}.
 
 ## Configure la integración {#configure-the-integration}
 
@@ -80,7 +83,7 @@ La acción que se está realizando en el monitor: `create`, `update`, `acknowled
 
 `additional_information`
 : **Tipo**: Cadena<br>
-**Transformación de ITOM**: `additional_info`<br>
+**ITOM Transform**: `additional_info`<br>
 Cadena con formato que contiene todos los detalles del evento
 
 `aggreg_key`
@@ -129,7 +132,7 @@ sys_id de ServiceNow para el grupo de asignación del identificador con plantill
 
 `business_service_sys_id`
 : **Tipo**: Referencia<br>
-**Transformación ITSM**: `business_service`<br>
+**ITSM Transform**: `business_service`<br>
 **Reference Table**: Servicio<br>
 sys_id de ServiceNow para el servicio empresarial del templated handle
 
@@ -143,13 +146,13 @@ Etiquetas de Datadog del seguimiento que genera la alerta
 
 `description`
 : **Tipo**: Cadena<br>
-**Transformación ITSM**: `description`<br>
-**Transformación ITOM**: `description`<br>
+**ITSM Transform**: `description`<br>
+**ITOM Transform**: `description`<br>
 Descripción resumida de la alerta del seguimiento
 
 `event_details`
 : **Tipo**: Cadena<br>
-**Transformación ITSM**: `work_notes`<br>
+**Transformación de ITSM**: `work_notes`<br>
 Detalles del evento con enlaces formateados y en los que se puede hacer clic hacia Datadog
 
 `event_id`
@@ -166,23 +169,23 @@ Mensaje del evento
 
 `event_title`
 : **Tipo**: Cadena<br>
-**Transformación ITSM**: `short_description`<br>
+**ITSM Transform**: `short_description`<br>
 Título del evento
 
 `event_type`
 : **Tipo**: Cadena<br>
-**Transformación ITOM**: `type`<br>
+**ITOM Transform**: `type`<br>
 Tipo de evento
 
 `hostname`
 : **Tipo**: Cadena<br>
-**Transformación ITSM**: `cmdb_ci`<br>
-**Transformación ITOM**: `node`<br>
+**ITSM Transform**: `cmdb_ci`<br>
+**Transformación de ITOM**: `node`<br>
 Servidor del seguimiento afectado
 
 `impact`
 : **Tipo**: Entero<br>
-**Transformación ITSM**: `impact`<br>
+**ITSM Transform**: `impact`<br>
 Valor de impacto basado en el mapeo definido por el usuario de la prioridad del seguimiento
 
 `logs_sample`
@@ -191,7 +194,7 @@ Muestra de registros relevantes
 
 `monitor_priority`
 : **Tipo**: Entero<br>
-**Transformación ITOM**: `severity`<br>
+**ITOM Transform**: `severity`<br>
 Prioridad del seguimiento que genera la alerta como un entero
 
 `org_name`
@@ -200,7 +203,7 @@ Nombre de la organización del seguimiento que genera la alerta
 
 `sys_created_by`
 : **Tipo**: Cadena<br>
-**Transformación de ITSM**: `caller_id`<br>
+**ITSM Transform**: `caller_id`<br>
 Creador del registro (generalmente la cuenta de servicio de ServiceNow API configurada)
 
 `ticket_state`
@@ -211,13 +214,13 @@ Estado del registro de ServiceNow: `new` o `resolved`
 
 `u_correlation_id`
 : **Tipo**: Cadena<br>
-**Transformación de ITSM**: `correlation_id`<br>
+**ITSM Transform**: `correlation_id`<br>
 **Transformación de ITOM**: `message_key`<br>
 Combinación de alert_cycle_key y aggreg_key utilizada para fusionar registros en el mismo incidente de destino
 
 `urgency`
 : **Tipo**: Entero<br>
-**Transformación de ITSM**: `urgency`<br>
+**ITSM Transform**: `urgency`<br>
 Urgencia establecida a partir del mapeo definido por el usuario en el mosaico de integración según la prioridad definida por el seguimiento
 
 `user_sys_id`
@@ -244,7 +247,9 @@ Envíe elementos de trabajo desde Datadog a la tabla Datadog Cases ITSM en Servi
 1. Vaya a la pestaña **Configurar**, luego a la pestaña **ITOM/ITSM** y después a la pestaña **Gestión de trabajo**.
 1. En **Sincronizar ServiceNow con Gestión de trabajo**, abra la configuración de su instancia de ServiceNow.
 1. Junto a **Tabla de casos**, elija enviar elementos de trabajo a **Datadog Cases ITSM**. **Nota**: ITOM no es compatible con la Gestión de trabajo.
-1. Navegue a la página [**Gestión de trabajo > Configuración**][5] y expanda su proyecto. Luego, [configure la integración de ServiceNow][6] para ese proyecto.
+1. Vaya a la página [**Work Management > Settings**][5] y expanda su proyecto. Luego, configure la integración de ServiceNow para ese proyecto.
+
+Para obtener instrucciones de configuración paso a paso, consulte [Notificaciones e integraciones de Work Management][6].
 
 ### Configurar Datadog Incident Management {#incident-management}
 
@@ -252,9 +257,22 @@ La integración de Datadog con ServiceNow le permite crear incidentes en Service
 
 Después de instalar la integración, en Datadog, vaya a la página de [Configuración de integración][9]. Haga clic en el mosaico **ServiceNow** para configurar la creación de incidentes en ServiceNow.
 
-Para obtener instrucciones paso a paso sobre cómo configurar esta integración para Incident Management, consulte [Integrar ServiceNow con Datadog Incident Management][12].
+Para obtener instrucciones de configuración paso a paso, consulte [Integrar ServiceNow con Datadog Incident Management][12].
 
-## Sincronice datos de forma bidireccional entre ServiceNow y Work/Incident Management {#sync-bidirectionally}
+### Configure Datadog On-Call {#on-call}
+
+Utilice esta integración para crear un incidente de ServiceNow cuando se active una Datadog On-Call Page y para crear una Datadog On-Call Page a partir de un registro de ServiceNow.
+
+<div class="alert alert-info">La integración con Datadog On-Call requiere la versión 2.9.3 o posterior de la integración de ITOM/ITSM.</div>
+
+1. En Datadog, vaya a **Incident Response** > **On-Call** > **Settings** y seleccione **Integrations**.
+1. Haga clic en **ServiceNow**, luego en **Add Connection** y configure la conexión a su instancia de ServiceNow.
+1. Abra las [reglas de enrutamiento][13] de un equipo y agregue una regla que cree un incidente de ServiceNow cuando se active una On-Call Page.
+1. (Opcional) Para crear una Datadog On-Call Page desde ServiceNow, consulte [Crear una Datadog On-Call Page desde ServiceNow](#create-on-call-page).
+
+Para obtener instrucciones de configuración paso a paso, consulte [Integrar ServiceNow con Datadog On-Call][14].
+
+## Sincronizar datos bidireccionalmente entre ServiceNow y Datadog {#sync-bidirectionally}
 
 En ServiceNow, puede sincronizar el estado, el impacto y la urgencia de forma bidireccional tanto con Work Management como con Incident Management.
 
@@ -266,23 +284,17 @@ En ServiceNow, puede sincronizar el estado, el impacto y la urgencia de forma bi
 1. Escriba **ITOM/ITSM Integration for Datadog** en el filtro.
 1. Haga clic en el enlace **Configuration** de los resultados filtrados y luego ingrese la configuración requerida:
    1. Seleccione su **Datadog Data Center**.
-   1. Pegue su **clave de Datadog API**.
+   1. Pegue su **clave de API de Datadog**.
    1. Pegue la **clave de aplicación de cuenta de servicio** que creó.
    1. Marque la casilla **Enabled**.
 1. Haga clic en **Guardar**.
 1. (Opcional) Si tiene la versión 2.7.0 o más reciente de la integración ITOM/ITSM, puede usar información de alertas correlacionadas para rellenar valores en ServiceNow.<br /> Las instrucciones sobre cómo hacerlo se pueden encontrar a continuación en **Transformar datos de alertas correlacionadas**.
-
-
 
 ## Personalice los datos con mapas de transformación {#transform-maps}
 
 La integración de ServiceNow escribe desde Datadog en tablas provisionales, las cuales se transforman en registros en ServiceNow. Para cualquier personalización (por ejemplo, [asignaciones de campos personalizados](#custom-field-mappings)), puede ampliar los mapas de transformación para especificar qué campos desea asignar desde Datadog a ServiceNow.
 
 ## Opciones de configuración adicionales {#additional-configuration-options}
-
-{{% collapse-content title="Regla de vaciado automático de servidor de importación de Datadog" level="h3" expanded=false id="import-host-auto-flush" %}}
-Para evitar que la tabla de conjunto de importación `x_datad_datadog_import_host` acumule demasiadas filas, se ha agregado una regla de vaciado automático a la herramienta Limpiador de tablas para conservar solo las últimas 24 horas de datos. Esta configuración se puede cambiar según sea necesario navegando a `sys_auto_flush_list.do` en el navegador de filtros y entrando en la regla para la tabla `x_datad_datadog_import_host`. El campo `Age in seconds` se puede actualizar en consecuencia.
-{{% /collapse-content %}}
 
 {{% collapse-content title="Crear asignaciones de campos personalizados en ServiceNow" level="h3" expanded=false id="custom-field-mappings" %}}
 Para crear una asignación de campo personalizada en ServiceNow:
@@ -366,6 +378,34 @@ Para completar datos en el incidente de ServiceNow, debe modificar su script par
 
 {{% /collapse-content %}}
 
+{{% collapse-content title="Crear una Datadog On-Call Page desde ServiceNow" level="h3" expanded=false id="create-on-call-page" %}}
+Para crear una Datadog On-Call Page desde un registro de ServiceNow, agregue una business rule en ServiceNow que llame al script include `PublishOnCallPage`.
+
+Antes de comenzar, complete [Sincronizar datos bidireccionalmente](#sync-bidirectionally). El script include utiliza las credenciales del registro **Configuration** que crea en esa sección.
+
+**Nota**: Si la clave de aplicación de Datadog en ese registro **Configuration** es una clave de aplicación scoped, debe incluir los ámbitos de autorización `on_call_page` y `built_in_features`.
+
+`PublishOnCallPage` toma tres argumentos, en orden:
+
+| Argumento | Requerido | Descripción |
+| -------- | -------- | ----------- |
+| Tipo de destino | Sí | El tipo de destino al que enviar la alerta: `team_handle`, `team_id` o `user_id`. |
+| Identificador de destino | Sí | El identificador del destino, según el tipo de destino: el handle del equipo, el ID del equipo o el ID del usuario. |
+| Urgencia | No | La urgencia de la alerta: `high` o `low`. El valor predeterminado es `high`. |
+
+En el siguiente ejemplo, la regla de negocio envía una alerta de urgencia alta al usuario de Datadog con el ID `<USER_ID>`:
+
+```javascript
+(function executeRule(current, previous /* null when async */) {
+    new PublishOnCallPage(
+        "user_id",
+        "<USER_ID>",
+        "high"
+    ).execute(current);
+})(current, previous);
+```
+{{% /collapse-content %}}
+
 ## Solución de problemas {#troubleshooting}
 
 {{% collapse-content title="Mensaje de error en su integración de Datadog" level="h3" expanded=false id="troubleshooting-error-messages" %}}
@@ -398,7 +438,7 @@ Si un monitor vuelve a abrir el mismo incidente en lugar de crear uno nuevo para
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://store.servicenow.com/store/app/e0e963a21b246a50a85b16db234bcb67
-[2]: /es/resources/xml/Datadog-Snow_Update_Set_v2.8.0.xml
+[2]: /es/resources/xml/Datadog-Snow_Update_Set_v2.9.3.xml
 [3]: /es/integrations/servicenow/#configure-the-servicenow-tile-in-datadog
 [4]: https://app.datadoghq.com/integrations?integrationId=servicenow
 [5]: https://app.datadoghq.com/work/settings
@@ -409,3 +449,5 @@ Si un monitor vuelve a abrir el mismo incidente en lugar de crear uno nuevo para
 [10]: /es/help/
 [11]: /es/monitors/configuration/?tab=thresholdalert#multi-alert
 [12]: /es/incident_response/incident_management/integrations/servicenow
+[13]: /es/incident_response/on-call/routing_rules/
+[14]: /es/incident_response/on-call/integrations/servicenow/

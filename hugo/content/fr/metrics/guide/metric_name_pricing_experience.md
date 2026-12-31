@@ -6,28 +6,28 @@ algolia:
   - estimated usage metrics
 description: Découvrez comment l'expérience des métriques personnalisées dans Datadog
   a été mise à jour pour refléter Metric Name Pricing, y compris les changements apportés
-  à la fenêtre modale Manage Tags, au panneau latéral Metric, à la page Volume Management,
-  à la page Plan & Usage, et aux métriques d'utilisation estimée.
+  à la fenêtre modale Manage Tags, au panneau latéral Metric, aux graphiques d'utilisation
+  Metrics Catalog, à la page Plan & Usage et aux métriques d'utilisation estimée.
 further_reading:
 - link: /account_management/billing/metric_name_pricing/
   tag: Documentation
-  text: Tarification par nom de métrique pour les Custom Metrics
+  text: Metric Name Pricing pour les Custom Metrics
 - link: /metrics/metrics-without-limits/
   tag: Documentation
   text: Metrics without Limits™
 - link: /account_management/billing/usage_metrics/
   tag: Documentation
   text: Métriques d'utilisation estimée
-- link: /metrics/volume/
+- link: /metrics/catalog/
   tag: Documentation
-  text: Gestion du volume de métriques
+  text: Metrics Catalog
 title: Modifications de l'expérience des métriques pour Metric Name Pricing
 ---
 ## Présentation {#overview}
 
 Avec le [modèle de facturation Metric Name Pricing][1] pour les métriques personnalisées, Datadog a mis à jour l'expérience des métriques pour refléter la manière dont l'utilisation est mesurée. Ce guide décrit ce qui a changé dans l'interface utilisateur et les API de Datadog pour les organisations sur Metric Name Pricing.
 
-**Remarque** : Cette page s'applique uniquement si votre organisation est sur [Metric Name Pricing][1]. Si votre contrat utilise la tarification par série temporelle (cardinalité), votre expérience des métriques reste inchangée.
+**Remarque** : Cette page s'applique uniquement si votre organisation est sur [Metric Name Pricing][1]. Si votre contrat utilise la tarification par série temporelle (cardinalité), votre expérience des métriques reste inchangée.
 
 ## Résumé des changements {#summary-of-changes}
 
@@ -35,7 +35,7 @@ Avec le [modèle de facturation Metric Name Pricing][1] pour les métriques pers
 |---------|-------------|
 | [Fenêtre modale Manage Tags](#manage-tags-modal) | Estime l'impact des changements de tags sur le volume de points au lieu du volume de cardinalité. |
 | [Panneau latéral Metric](#metric-side-panel) | Affiche le volume de points ingérés et indexés au lieu du volume de séries temporelles. |
-| [Page Volume Management](#volume-management-page) | Les graphiques de vue d'ensemble du volume affichent les nouvelles dimensions de facturation pour Metric Name Pricing. |
+| [Graphiques d'utilisation Metrics Catalog](#metrics-catalog-usage-graphs) | Les graphiques d'utilisation affichent les nouvelles dimensions de facturation pour Metric Name Pricing. |
 | [Page Plan & Usage](#plan--usage-page) | Reflète la répartition de la facturation de Metric Name Pricing. |
 | [Métriques d'utilisation estimée](#estimated-usage-metrics) | De nouvelles métriques de volume de points remplacent les métriques d'utilisation estimée basées sur la cardinalité. |
 
@@ -51,19 +51,19 @@ Pour plus d'informations sur la configuration des tags, consultez [Metrics witho
 
 Le panneau latéral des détails de la métrique affiche le **volume de points ingérés et indexés** au lieu du volume de séries temporelles.
 
-Pour ouvrir le panneau latéral Metric, cliquez sur n'importe quel nom de métrique sur la [page Metrics Summary][3].
+Pour ouvrir le panneau latéral de la métrique, cliquez sur n'importe quel nom de métrique sur la [page Metrics Catalog][3].
 
 {{< img src="metrics/guide/metric_name_pricing_experience/metric-side-panel.png" alt="Panneau latéral des détails de la métrique affichant INGESTED POINTS et INDEXED POINTS en haut, ainsi que Hosts et Tag Values." style="width:100%;" >}}
 
-## Page Volume Management {#volume-management-page}
+## Graphiques d'utilisation Metrics Catalog {#metrics-catalog-usage-graphs}
 
-Les graphiques Volume Overview sur la [page Metrics Volume Management][4] affichent les dimensions de facturation suivantes pour Metric Name Pricing :
+Les graphiques d'utilisation sur la [page Metrics Catalog][3] affichent les dimensions de facturation Metric Name Pricing suivantes :
 
 - Estimated unique metric names
 - Billable indexed point volume
 - Ingested-to-indexed points ratio
 
-{{< img src="metrics/guide/metric_name_pricing_experience/volume-overview-graphs.png" alt="Trois graphiques Volume Overview pour Metric Name Pricing : 'Estimated Unique Metric Names' (nombre de métriques avec plus de 100 points indexés depuis le début du mois), 'Estimated Total Points' (nombre total de points indexés dépassant l'allocation de 10M par métrique depuis le début du mois) et 'Estimated Ingested to Indexed Points Ratio'." style="width:100%;" >}}
+{{< img src="metrics/guide/metric_name_pricing_experience/volume-overview-graphs-2026-11-12.png" alt="Trois graphiques d'utilisation Metric Name Pricing : Estimated Unique Metric Names (nombre de métriques avec plus de 100 points indexés depuis le début du mois), Estimated Total Points (nombre total de points indexés dépassant le quota de 10M par métrique depuis le début du mois) et Estimated Ingested to Indexed Points Ratio." style="width:100%;" >}}
 
 ## Page Plan & Usage {#plan-usage-page}
 
@@ -75,7 +75,7 @@ La [page Plan & Usage][5] reflète la répartition de la facturation de Metric N
 
 Datadog fournit des métriques d'utilisation estimée afin que vous puissiez surveiller votre utilisation de Metric Name Pricing en temps réel. Utilisez ces métriques pour configurer des monitors et des dashboards pour la visibilité des coûts.
 
-<div class="alert alert-warning">Métriques d'utilisation estimée basées sur la cardinalité (<code>datadog.estimated_usage.metrics.custom</code> et les métriques associées) ne sont plus disponibles pour les organisations utilisant la tarification basée sur le nom des métriques. Tous les monitors, dashboards ou autres ressources qui utilisent les métriques basées sur la cardinalité ont cessé de recevoir des données. Utilisez plutôt les métriques de volume de points listées ci-dessous.</div>
+<div class="alert alert-warning">Métriques d'utilisation estimée basées sur la cardinalité (<code>datadog.estimated_usage.metrics.custom</code> et les métriques associées) ne sont plus disponibles pour les organisations utilisant la Metric Name Pricing. Tous les monitors, dashboards ou autres ressources qui utilisent les métriques basées sur la cardinalité ont cessé de recevoir des données. Utilisez plutôt les métriques de volume de points listées ci-dessous.</div>
 
 ### Métriques d'utilisation facturable {#billable-usage-metrics}
 
@@ -91,7 +91,7 @@ Utilisez ces métriques pour estimer votre utilisation facturable depuis le déb
 #### `datadog.estimated_usage.billable.points` {#datadogestimated-usagebillablepoints}
 
 * **Ce qu'elle représente :** Somme des points indexés au-delà des 10 millions inclus par nom de métrique, depuis le début du mois.
-* **Réponses aux questions de facturation :**
+* **Réponses aux questions de facturation :**
   * Quel est mon volume total de points indexés facturables jusqu'à présent ce mois-ci ?
   * Quels noms de métriques contribuent à mon volume de points indexés facturables et en quelles quantités ?
 
@@ -122,7 +122,7 @@ Pour plus d'informations, consultez [Métriques d'utilisation estimée][6].
 
 ## Gérer votre utilisation des métriques {#managing-your-metric-usage}
 
-Pour optimiser votre utilisation avec la tarification par nom de métrique, utilisez les outils suivants :
+Pour optimiser votre utilisation avec la Metric Name Pricing, utilisez les outils suivants :
 
 - **Noms de métriques** : Utilisez le [ filtrage côté Agent][9] pour empêcher l'envoi de métriques personnalisées inutilisées ou indésirables à Datadog, réduisant ainsi le nombre de noms de métriques facturables.
 - **Points indexés et ingérés** : Utilisez [Metrics without Limits™][2] pour configurer des listes d'autorisation ou de blocage de tags par métrique, ou [Tag Indexing Rules][10] pour appliquer des configurations de tags à l'échelle de l'organisation sur des groupes de métriques, réduisant ainsi le volume de points indexés et votre surplus par métrique.
@@ -139,11 +139,10 @@ Pour toute question relative à la facturation, contactez votre responsable [Cus
 
 [1]: /fr/account_management/billing/metric_name_pricing/
 [2]: /fr/metrics/metrics-without-limits/
-[3]: https://app.datadoghq.com/metric/summary
-[4]: https://app.datadoghq.com/metric/volume
+[3]: https://app.datadoghq.com/metric/catalog
 [5]: https://app.datadoghq.com/billing/usage
 [6]: /fr/account_management/billing/usage_metrics/
 [7]: /fr/help/
 [8]: mailto:success@datadoghq.com
-[9]: /fr/metrics/guide/agent-filtering-for-custom-metrics/
+[9]: /fr/metrics/guide/filtering-for-custom-metrics/
 [10]: /fr/metrics/guide/tag-indexing-rules/

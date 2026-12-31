@@ -1,9 +1,10 @@
 ---
-description: Datadog MCP Server を使用して、AI エージェントを CI Visibility、Test Optimization、およびデプロイメントゲートデータに接続します。
+description: Datadog MCP Server を使用して、AI エージェントを CI Visibility、Test Optimization、および
+  Deployment Gates のデータに接続します。
 further_reading:
 - link: mcp_server/setup
   tag: ドキュメント
-  text: Datadog MCP Server の設定
+  text: Datadog MCP Server のセットアップ
 - link: continuous_integration/
   tag: ドキュメント
   text: CI Visibility
@@ -12,135 +13,132 @@ further_reading:
   text: Test Optimization
 - link: deployment_gates/
   tag: ドキュメント
-  text: デプロイメントゲート
+  text: Deployment Gates
 - link: https://www.datadoghq.com/blog/datadog-remote-mcp-server/
   tag: ブログ
-  text: Datadog MCP Server を使用して、AI エージェントを Datadog ツールとコンテキストに接続する
-title: Software Delivery MCP ツールの概要
+  text: Datadog MCP Server を使用して、AI エージェントを Datadog のツールとコンテキストに接続します
+- link: https://www.datadoghq.com/blog/engineering/measuring-agent-experience/
+  tag: ブログ
+  text: CI/CD ツールが AI エージェントに対応できる状態かどうかを評価した方法
+title: Software Delivery MCP ツールを使い始める
 ---
 ## 概要 {#overview}
 
-[Datadog MCP Server][1] は、AI エージェントが [MCP (Model Context Protocol)][2] を介して Software Delivery データにアクセスできるようにします。`software-delivery` ツールセットは、[CI Visibility][3]、[Test Optimization][4]、[Code Coverage][8]、[DORA metrics][9]、および [Deployment Gates][10] と連携するためのツールを提供します。Cursor、Claude Code、OpenAI Codex などの AI 搭載クライアントから直接ツールを使用してください。
+[Datadog MCP Server][1] を使用すると、AI エージェントは [Model Context Protocol (MCP)][2] を通じてソフトウェアデリバリーデータにアクセスできるようになります。`software-delivery` ツールセットは、Cursor、Claude Code、OpenAI Codex などの AI 搭載クライアントから直接、[CI Visibility][3]、[Test Optimization][4]、[Code Coverage][8]、[DORA metrics][9]、および [Deployment Gates][10] とやり取りするためのツールを提供します。
 
 ## ユースケース {#use-cases}
 
 Software Delivery MCP ツールは、以下の AI 支援ワークフローを実現します。
 
-- **パイプラインエラーのデバッグ**: AI エージェントに最近のパイプラインのエラーを検出し、エラーログを分析して、修正案を提示するよう指示します。
-- **不安定なテストの特定**: リポジトリ内の不安定なテストをクエリし、優先的に修正すべきテストに関する推奨事項を取得します。
-- **CI パフォーマンスの分析**: パイプラインの期間、失敗率、および経時的な傾向に関する集計統計を取得します。
-- **CI/CD の最適化**: リポジトリの検査と CI およびテストデータを組み合わせて、改善の優先順位付け、変更の検証、およびその影響の測定を行います。
-- **テスト失敗のトリアージ**: 失敗しているテストとその所有者、および履歴パターンを把握します。
-- **コードカバレッジのレビュー**: ブランチやコミットのカバレッジ概要を取得します (パッチカバレッジや、サービスまたはコード所有者ごとの内訳を含みます)。
-- **DORA メトリクスの測定**: サービスまたはチームごとに、デプロイ頻度、変更のリードタイム、変更失敗率、および復旧時間をクエリします。
-- **Test Optimization 設定の確認**: Test Impact Analysis、不安定さの早期検出、テストの自動再試行など、サービスに対して有効な Test Optimization 機能を確認します。
+- **パイプライン障害のデバッグ**: AI エージェントに最近のパイプライン障害を検索させ、エラーログを分析し、修正案を提示させます。
+- **不安定なテストの特定**: リポジトリ内の不安定なテストを検索し、優先的に修正すべきテストについての提案を取得します。
+- **CI パフォーマンスの分析**: パイプラインの実行時間、失敗率、および経時的な傾向に関する集計統計を取得します。
+- **テスト失敗のトリアージ**: どのテストが失敗しているか、その担当者、および過去の傾向を把握します。
+- **コードカバレッジのレビュー**: パッチカバレッジやサービスまたはコード所有者ごとの内訳を含む、ブランチまたはコミットのカバレッジサマリーを取得します。
+- **DORA メトリクスの測定**: サービスまたはチームごとに、デプロイ頻度、変更のリードタイム、変更失敗率、および復旧時間を照会します。
+- **Test Optimization の設定の確認**: Test Impact Analysis、Early Flake Detection、Auto Test Retries など、サービスで有効になっている Test Optimization の機能を確認します。
 - **失敗した CI ジョブの再試行**: エージェントセッションを離れることなく、失敗した GitHub Actions または GitLab ジョブの再試行をキューに入れます。
-- **PR の健全性の確認**: プルリクエストの CI の失敗、コードカバレッジ、品質またはセキュリティ違反をまとめて確認します。
-- **デプロイメントゲートの失敗の調査**: ゲートの失敗の原因となったルールと、失敗によってデプロイメントがブロックされたかどうかを確認します。
-- **デプロイメントゲート設定のレビュー**: サービスと環境に適用されているゲートとルールを表示します。
+- **PR の健全性の確認**: プルリクエストの CI 失敗、コードカバレッジ、品質またはセキュリティ違反の統合ビューを取得します。
+- **Deployment Gates の失敗の調査**: どのルールがゲートの失敗を引き起こしたか、またその失敗がデプロイをブロックしたかどうかを確認します。
+- **Deployment Gates の構成の確認**: サービスと環境に適用されるゲートとルールを確認します。
 
 ## 利用可能なツール{#available-tools}
 
-`software-delivery` ツールセットには、以下のツールが含まれています。
+`software-delivery`ツールセットには、以下のツールが含まれています。
 
 `search_datadog_ci_pipeline_events`
-: フィルターを使用して CI パイプラインイベントを検索し、失敗、期間、ステータスに関する詳細を取得します。
+: フィルタを使用して CI パイプラインイベントを検索し、失敗、所要時間、ステータスに関する詳細を取得します。
 
 `aggregate_datadog_ci_pipeline_events`
-: 平均期間、失敗数、パーセンタイル分析などの統計を求めるために CI パイプラインイベントを集計します。
+: CI パイプラインイベントを集計し、平均所要時間、失敗回数、パーセンタイル分析などの統計情報を取得します。
 
 `get_datadog_flaky_tests`
-: 失敗率、カテゴリー、所有者、CI の影響などのトリアージ詳細を含め、不安定なテストを検出します。
+: 失敗率、カテゴリ、担当者、CI への影響などのトリアージ情報を確認し、不安定なテストを特定します。
 
 `update_datadog_flaky_test_states`
-: 1 つ以上の不安定なテストの状態を `quarantined` (失敗を抑制)、`disabled` (テストをスキップ)、`fixed` (解決済みとしてマーク)、または `active` (復元) に設定します。これは `TestOptimizationWrite` 権限と明示的なユーザーの承認を必要とする書き込み操作です。すべての状態変更は元に戻すことができます。
+: 1 つ以上の不安定なテストの状態を `quarantined` (失敗を抑制)、`disabled` (テストをスキップ)、`fixed` (解決済みとしてマーク)、または `active` (復元) に設定します。これは `TestOptimizationWrite` 権限と明示的なユーザー承認を必要とする書き込み操作です。すべての状態変更は元に戻すことができます。
 
 `aggregate_datadog_test_events`
 : テストイベントを集計して、信頼性とパフォーマンスの傾向を分析します。
 
 `search_datadog_test_events`
-: フィルターを使用してテストイベントを検索し、その詳細を取得します。
+: フィルタを使用してテストイベントを検索し、その詳細を取得します。
 
 `get_datadog_code_coverage_branch_summary`
-: リポジトリブランチについて集約したコードカバレッジ要約メトリクスを取得します。それには、総カバレッジ、パッチカバレッジ、サービス/コード所有者の内訳が含まれます。
+: リポジトリブランチの集計されたコードカバレッジサマリーメトリクス（合計カバレッジ、パッチカバレッジ、サービス／コードオーナー別の内訳を含む）を取得します。
 
 `get_datadog_code_coverage_commit_summary`
-: リポジトリコミットについて集約したコードカバレッジ要約メトリクスを取得します。それには、総カバレッジ、パッチカバレッジ、サービス/コード所有者の内訳が含まれます。
+: リポジトリのコミットに対するコードカバレッジの集計サマリーメトリクス（合計カバレッジ、パッチカバレッジ、サービス／コードオーナー別の内訳を含む）を取得します。
 
 `get_datadog_test_optimization_settings`
-: サービスに対してどの Test Optimization 機能が有効になっているかを取得します。機能には、Test Impact Analysis (ITR)、Early Flake Detection (EFD)、Auto Test Retries (ATR)、Failed Test Replay、Code Coverage 収集、および PR コメントが含まれます。
-
-`update_datadog_test_optimization_settings`
-: 既存のリポジトリ、サービス、および環境の Test Optimization 設定を更新します。Test Impact Analysis、Early Flake Detection、Auto Test Retries、Failed Test Replay、および Code Coverage の設定を有効化、無効化、または継承された設定に復元します。この書き込み操作には、`TestOptimizationRead` と `TestOptimizationSettingsWrite` の両方の権限と、明示的なユーザー承認が必要です。更新する前に現在の設定を読み取ってください。Test Impact Analysis または Early Flake Detection を有効にすると、両方の機能に対してリポジトリ全体のデフォルトブランチ除外設定が初期化される場合があります。
+: Test Impact Analysis (ITR)、Early Flake Detection (EFD)、Auto Test Retries (ATR)、Failed Test Replay、Code Coverage collection、PR Comments など、サービスで有効になっている Test Optimization の機能を確認します。
 
 `get_datadog_flaky_tests_management_policies`
-: リポジトリに設定された不安定なテストの管理ポリシーを取得します。これには、自動隔離ウィンドウ、ブランチルール、失敗率のしきい値、無効化ポリシー、および再試行設定が含まれます。
+: 自動隔離期間、ブランチルール、失敗率のしきい値、無効化ポリシー、再試行設定など、リポジトリに構成されている Flaky Tests Management のポリシーを取得します。
 
 `search_dora_deployments`
-: フィルターを使用して DORA デプロイイベントを検索するか、ID を指定して単一のデプロイの詳細を取得します。集約された傾向 (デプロイ頻度、変更リードタイム、失敗率) を取得するには、代わりに `aggregate_dora_deployments` を使用してください。
+: フィルターを使用して DORA デプロイイベントを検索するか、ID を指定して単一のデプロイの詳細を取得します。集計された傾向 (デプロイ頻度、変更のリードタイム、失敗率) については、代わりに `aggregate_dora_deployments` を使用します。
 
 `aggregate_dora_deployments`
-: DORA メトリクス (デプロイ頻度、変更リードタイム、変更失敗率、修復時間) をスカラー値または時系列として集計します。DORA の完全なサマリーを取得するには、このツールをメトリクスごとに 1 回ずつ、合計 4 回同時に呼び出してください。
+: デプロイ頻度、変更のリードタイム、変更失敗率、復旧時間の DORA メトリクスを、スカラー値または時系列として集計します。DORA の完全なサマリーを取得するには、このツールをメトリクスごとに 1 回ずつ、合計 4 回並列で呼び出します。
 
 `retry_datadog_ci_job`
-: GitHub Actions または GitLab 上の失敗した CI ジョブの再試行をキューに入れます。CI の状態を変更する書き込み操作であり、`CiVisibilityWrite` 権限が必要です。サーバー側の制限により、再試行はジョブあたり 7 日間で 2 回までに制限されています。他の CI プロバイダーの場合は、プロバイダーの UI を使用して再実行してください。
+: GitHub Actions または GitLab で失敗した CI ジョブの再試行をキューに入れます。CI の状態を変更する書き込み操作であり、`CiVisibilityWrite` 権限が必要です。サーバー側の制限により、再試行は 7 日間でジョブごとに 2 回までとなっています。他の CI プロバイダーの場合は、プロバイダーの UI を使用して再実行します。
 
 `search_datadog_deployment_gates`
-: 設定されているデプロイメントゲートをサービスまたは環境別に検索します。評価結果ではなく、ゲート構成を返します。
+: サービスまたは環境別に構成済みの Deployment Gates を検索します。評価結果ではなく、ゲート構成を返します。
 
 `get_datadog_deployment_gate`
-: ゲート ID を指定して、1 つの構成済みのデプロイメントゲートを取得します (ルールや設定を含む)。
+: ゲート ID を指定して、ルールや設定を含む構成済みの Deployment Gates を 1 つ取得します。
 
 `search_datadog_deployment_gate_evaluations`
-: サービス、環境、またはステータス (`in_progress`、`pass`、または `fail`) 別にデプロイメントゲートの評価を検索します。デフォルトでは過去 24 時間を検索し、最大 30 日前まで検索可能です。
+: サービス、環境、またはステータス (`in_progress`、`pass`、または `fail`) で Deployment Gates の評価を検索します。デフォルトでは過去 24 時間を検索し、最大 30 日まで指定可能です。
 
 `get_datadog_deployment_gate_evaluation`
-: 各ルールの結果を含む、デプロイメントゲート評価を取得します。これは、ゲートが失敗した理由を説明するために使用します。
+: 各ルールの結果を含む Deployment Gates の評価を取得します。ゲートが失敗した理由を説明するためにこれを使用します。
 
 `search_datadog_deployment_gate_rule_evaluations`
-: デプロイメントゲート評価全体で個々のルール結果を検索します。結果には、モニターのトリガーや Watchdog のインサイトなど、失敗の証拠が含まれます。サービスで最も頻繁に失敗するルールを見つけるためにこれを使用します。
+: Deployment Gates の評価全体で個々のルールの結果を検索します。結果には、トリガーされたモニターや Watchdog のインサイトなどの失敗の根拠が含まれます。サービスで最も頻繁に失敗するルールを見つけるためにこれを使用します。
 
-デプロイメントゲートツールは読み取り専用であり、`DeploymentGatesRead` 権限が必要です。ドライランでのゲートとルールは評価されますが、デプロイをブロックしないため、`fail` ステータスに `dry_run: true` が付加されている場合、デプロイが続行されたことを意味します。
+Deployment Gates のツールは読み取り専用であり、`DeploymentGatesRead` 権限が必要です。ドライラン中のゲートとルールは評価されますが、デプロイはブロックしません。そのため、`fail` ステータスでも `dry_run: true` であれば、デプロイは続行されたことを意味します。
 
-## プロンプト例{#example-prompts}
+## プロンプトの例 {#example-prompts}
 
-接続したら、次のようなプロンプトを試してみてください。
+接続が完了したら、次のようなプロンプトを試してみてください。
 
-- コミット `58b1488` のすべての pipeline を表示してください。
-- このブランチで `integration-test` ジョブが失敗している原因は何ですか？
-- チェックアウトサービスでアクティブな不安定なテストを検出して、失敗率で並べ替えてください。
-- 過去 2 週間で失敗したパイプラインは何件ありましたか。
-- pipeline 名でグループ化した pipeline の実行時間の 95 パーセンタイルを表示してください。
-- ブランチ `main` の `github.com/my-org/my-repo` におけるコードカバレッジはどのくらいですか？
+- 私のコミット `58b1488` のすべてのパイプラインを表示してください。
+- 私のブランチで `integration-test` ジョブが失敗している原因は何ですか。
+- チェックアウトサービスのアクティブな不安定なテストを、失敗率順に検索してください。
+- 過去 2 週間で失敗したパイプラインはいくつありますか。
+- パイプライン名でグループ化したパイプライン実行時間の 95 パーセンタイルを表示してください。
+- `main` ブランチの `github.com/my-org/my-repo` におけるコードカバレッジはどのくらいですか。
 - コミット `abc123abc123abc123abc123abc123abc123abcd` のカバレッジメトリクスを表示してください。
-- 過去 30 日間における `checkout` サービスのデプロイ頻度と変更失敗率を教えてください。
-- `auth-service` に対して有効になっている Test Optimization 機能を教えてください。
-- このリポジトリの CI/CD を評価し、Datadog のデータを使用して改善を推奨してください。
-- `checkout` サービスに対して Auto Test Retries を有効にするための提案された設定変更を表示してください。
-- リポジトリ `checkout-service` のすべてのアクティブな不安定テストを隔離してください。
-- 前回のデプロイメントで、`prod` で `checkout` のデプロイメントゲートが失敗した理由を教えてください。
-- `prod` の `checkout` サービスのデプロイメントゲートルールのうち、ドライランで使用されたものはどれですか？
-- 過去 7 日間に `payments` サービスでの失敗頻度が最も高かったデプロイメントゲートルールはどれですか？
+- 過去 30 日間の `checkout` サービスのデプロイ頻度と変更失敗率はどのくらいですか。
+- `auth-service` で有効になっている Test Optimization の機能はどれですか。
+- `checkout-service` リポジトリ内のアクティブな不安定なテストをすべて隔離します。
+- 前回のデプロイで、`prod` の `checkout` の Deployment Gate が失敗したのはなぜですか？
+- `prod` の `checkout` サービスに適用される Deployment Gate ルールのうち、ドライラン中のものはどれですか？
+- 過去 7 日間で、`payments` サービスの Deployment Gate ルールのうち、最も頻繁に失敗したものはどれですか？
 
 ## セットアップ {#setup}
 
-Software Delivery ツールを使用するには、`software-delivery` ツールセットを有効にして Datadog MCP Server に接続します。[Datadog サイト][5]のエンドポイント URL に `toolsets` クエリパラメーターを追加します。
+Software Delivery ツールを使用するには、`software-delivery` ツールセットを有効にして Datadog MCP Server に接続します。[Datadog サイト][5]のエンドポイント URL に `toolsets` クエリパラメータを追加します:
 
 ```text
 https://mcp.{{< region-param key="dd_site" >}}/v1/mcp?toolsets=core,software-delivery
 ```
 
-Cursor、Claude Code、VS Code、その他の AI クライアントのクライアント構成を含む完全なセットアップ手順については、「[Datadog MCP Server を設定する][1]」を参照してください。
+Cursor、Claude Code、VS Code、その他の AI クライアントの設定を含む詳しいセットアップ手順については、[Datadog MCP Server のセットアップ][1]を参照してください。
 
-## Agent skills {#agent-skills}
+## エージェントスキル {#agent-skills}
 
-Agent skills は、リアルタイムの CI および Test Optimization データを使用して一般的な Software Delivery ワークフローをガイドする、AI コーディング agent 向けの事前構築済みの指示セットです。これらは、CI/CD の評価、不安定なテストの調査、失敗している PR pipeline のブロック解除に役立ちます。
+エージェントスキルは、一般的なSoftware Deliveryワークフローを自動化するAIコーディングエージェント向けの事前構築済み命令セットです。`dd-software-delivery`スキルセットは、[Datadog agent-skills][6]リポジトリで利用可能です。これは、ライブの CI および Test Optimization データを使用して、不安定なテストのトリアージと失敗した PR パイプラインのブロック解除を行うための 2 つのスキルを提供します。
 
-`software-delivery` MCPツールセットを接続すると、入力したプロンプトとスキルの目的が一致した場合に、AI アシスタントが自動的にそのスキルを読み込みます。たとえば、「TestCheckoutServiceIntegration が CI で失敗し続けているので、調査してください」と入力すると、ローカルへのインストールなしで flaky-test triage スキルが読み込まれます。
+`software-delivery`MCPツールセットを接続すると、プロンプトがスキルの目的に合致したときに、AIアシスタントが自動的にスキルを読み込みます。例えば、「TestCheckoutServiceIntegration keeps failing in CI — investigate it」と入力すると、インストール不要で `/triage-flaky-test` が読み込まれます。
 
-`/triage-flaky-test` および `/unblock-pr` をスラッシュコマンドで明示的に呼び出すには、[agent-skills リポジトリ][6] から `dd-software-delivery` スキルセットをインストールしてください。
+スラッシュコマンドでスキルを明示的に呼び出すには、スキルをローカルにインストールします:
 
-### インストール{#install}
+###  インストール {#install}
 
 ```shell
 npx skills add datadog-labs/agent-skills \
@@ -149,53 +147,40 @@ npx skills add datadog-labs/agent-skills \
   --full-depth -y
 ```
 
-インストール後、スラッシュコマンドが表示されるように Claude Code を再起動します。
+スラッシュコマンドを表示するには、インストール後に Claude Code を再起動します。
 
-これらのローカルにインストールされたスキルは、接続されている場合は Datadog MCP サーバーを使用し、そうでない場合は [pup][7] CLI にフォールバックします。CLI フォールバックを使用するには、次のように pup をインストールして認証してください。
+各スキルは、接続されている場合は自動的に Datadog MCP Server を使用し、そうでない場合は [pup][7] CLI に切り替えます。pup をフォールバックとして使用するには、pup をインストールして認証します:
 
 ```shell
 brew install datadog-labs/pack/pup
 pup auth login
 ```
 
-### 利用可能なスキル{#available-skills}
+###  利用可能なスキル {#available-skills}
 
-| スキル | 最初の入力例 | 機能 |
+|  スキル |  呼び出しコマンド |  機能 |
 |-------|-------------|-------------|
-| CI/CD の最適化 | 「このリポジトリの CI/CD を評価する」 | リポジトリの検査と CI およびテストデータを組み合わせて、変更の優先順位付け、検証、および影響の測定を行います |
-| 不安定なテストのトリアージ | `/triage-flaky-test` | 特定の不安定なテストの履歴、失敗パターン、AI カテゴリーを取得し、修正、隔離、またはエスカレーションを提案します。|
-| PR のブロック解除 | `/unblock-pr` | PR での CI の失敗をそれぞれ flaky (不安定)、infra (インフラ)、または regression (リグレッション) として分類し、コードカバレッジおよび品質やセキュリティの違反を明らかにし、具体的なアクションを提案します。|
+|  不安定なテストのトリアージ | `/triage-flaky-test` |  特定の不安定なテストの履歴、失敗パターン、AIによる分類を取得し、修正、隔離、またはエスカレーションを推奨します |
+| PR のブロック解除 | `/unblock-pr` | PR の各 CI の失敗を不安定なテスト、インフラ、または回帰不具合に分類し、コードカバレッジと品質またはセキュリティに関する違反を示して、対象を絞った対応を提案します |
 
-### CI/CD の最適化 {#optimize-cicd}
+###  不安定なテストのトリアージ {#triage-flaky-test}
 
-`optimize-cicd` スキルは、`software-delivery` MCP ツールセットを通じて利用可能です。これは、リポジトリの検査と Datadog データを組み合わせて CI/CD を評価し、改善の優先順位を付け、選択された変更の検証と測定をガイドします。設定が不完全なリポジトリを含め、すでに Software Delivery を使用しているリポジトリに対して使用してください。
+`/triage-flaky-test` 特定の不安定なテストを調査します。過去30日間の失敗履歴を取得し、主なエラーメッセージとスタックトレースを抽出し、そのテストが影響を与えたパイプラインの数をチェックします。不安定なテストの分類とスタックトレースに基づいて具体的な修正案を提示するか、根本原因が不明な場合は隔離を推奨します。修正、隔離、または担当チームへのエスカレーションの推奨事項を含む、構造化されたトリアージ概要を作成します。
 
-このスキルは変更案と検証ステップを提案し、ユーザーが承認した変更を適用します。また、統合の確認や既存の変更の測定など、1つのステージを処理することも可能です。
-
-```text
-Assess this repository's CI/CD and prioritize improvements using Datadog data.
-Check whether Test Impact Analysis is configured and working for this repository.
-Compare CI duration and reliability before and after the changes on this branch.
-```
-
-### 不安定なテストのトリアージ {#triage-flaky-test}
-
-`/triage-flaky-test` は、特定の不安定なテストを調査します。過去 30 日間の失敗履歴を取得し、主要なエラーメッセージとスタックトレースを抽出して、そのテストが影響を与えたパイプラインの数を確認します。不安定カテゴリーとスタックトレースに基づいて具体的な修正を提案するか、根本原因が不明な場合は隔離を推奨します。修正、隔離、または所有チームへのエスカレーションの推奨を含む、体系的なトリアージ概要を作成します。
-
-スキルが隔離を推奨する場合は、アクションを提案し、作成前にユーザーに明示的な承認を求めます。すべての状態変更は元に戻すことができます。
+スキルが隔離を推奨する場合、提案されたアクションを提示し、書き込みを行う前にユーザーの明示的な承認を求めます。すべての状態変更は元に戻すことができます。
 
 ```
 /triage-flaky-test TestCheckoutServiceIntegration
 /triage-flaky-test TestCheckoutServiceIntegration github.com/my-org/my-service
 ```
 
-### プルリクエストのブロックを解除する {#unblock-pr}
+###  PRのブロック解除 {#unblock-pr}
 
-`/unblock-pr` は、失敗した PR CI パイプラインを調査します。失敗した各ジョブについて、その失敗がデフォルトブランチや他のブランチですでに発生していたかどうかを確認します。スキルは、失敗を **flaky**、**infra**、または **regression** に分類します。並行して、PR インサイトから、ブランチのコードカバレッジとコード品質やセキュリティに関する違反を取得します。ジョブごとの分類、証拠、推奨されるアクション、およびカバレッジと違反の要約を示す [PR Health] (PR の健全性) セクションを含む、トリアージの概要を作成します。
+`/unblock-pr` は、失敗したPR CIパイプラインを調査します。失敗したジョブごとに、その失敗がデフォルトブランチや他のブランチですでに発生していたかどうかを確認します。このスキルは、失敗を**flaky**（不安定）、**infra**（インフラ）、または**regression**（回帰）に分類します。並行して、PRインサイトからブランチのコードカバレッジと、コード品質またはセキュリティに関する違反を取得します。ジョブごとの分類、根拠、推奨される対応、およびカバレッジと違反をまとめた [PR Health](PR ヘルス) セクションを含むトリアージ概要を作成します。
 
-不安定な失敗の場合は、スキルはより詳細な調査のために `triage-flaky-test` を組み込みます。GitHub Actions または GitLab での一時的なインフラストラクチャー障害に対しては、MCP 経由で `retry_datadog_ci_job` を使用して失敗したジョブを再試行します。pup フォールバックは、GitHub Actions に対して `gh run rerun` を使用します。その他の CI プロバイダーについては、このスキルはプロバイダーの UI へのリンクを提供します。リグレッションの場合は、ユーザーにコードの変更を調査するよう求めるメッセージを表示します。
+不安定なテストによる失敗については、このスキルは詳細な調査のために `triage-flaky-test` を使用します。GitHub Actions または GitLab での一時的なインフラ障害については、`retry_datadog_ci_job` (MCP) または `gh run rerun` (pup フォールバック、GitHub Actions のみ) を使用して失敗したジョブを再試行し、その他の CI プロバイダーについては、そのプロバイダーの UI へのリンクを提供します。回帰不具合については、コードの変更を調査するように促します。
 
-**注**: [PR Health] セクションのコード品質およびセキュリティの違反データには MCP ツールセットが必要であり、pup モードでは使用できません。
+**注**: [PR Health] セクションのコード品質およびセキュリティに関する違反データには MCP ツールセットが必要であり、pup モードでは利用できません。
 
 ```
 /unblock-pr

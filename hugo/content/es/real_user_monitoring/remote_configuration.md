@@ -15,11 +15,15 @@ further_reading:
 - link: /real_user_monitoring/
   tag: Documentación
   text: Real User Monitoring
+- link: https://www.datadoghq.com/blog/rum-remote-configuration/
+  tag: Blog
+  text: Configure los SDK de RUM de forma remota desde Datadog
+site_support_id: rum_remote_configuration
 title: Remote Configuration de RUM
 ---
 ## Descripción general {#overview}
 
-A medida que su aplicación evoluciona, es posible que necesite ajustar los datos que recopila el SDK de RUM y su frecuencia de recopilación. La configuración remota de RUM le permite actualizar los ajustes compatibles del SDK para navegador, iOS y Android desde Datadog sin necesidad de implementar una nueva versión de su aplicación.
+A medida que su aplicación evoluciona, es posible que necesite ajustar los datos que recopila el SDK de RUM y su frecuencia de recopilación. La Remote Configuration de RUM le permite actualizar los ajustes compatibles del SDK para navegador, iOS y Android desde Datadog sin necesidad de implementar una nueva versión de su aplicación.
 
 {{< img src="/real_user_monitoring/remote_configuration/rum_remote_configuration_menu.png" alt="La página de configuración del SDK que enumera los ajustes de RUM para navegador disponibles para Remote Configuration." >}}
 
@@ -31,7 +35,7 @@ A medida que su aplicación evoluciona, es posible que necesite ajustar los dato
 - Versión 3.17.0+ del SDK para iOS
 - Versión 3.14.1+ del SDK para Android
 
-<div class="alert alert-danger">Si su red o proxy utiliza una lista de permitidos, añada <code>*.browser-intake-&lt;DC_REGION&gt;-datadoghq.com</code> para su aplicación. Esta entrada cubre tanto la ingesta de datos de RUM como las solicitudes de Remote Configuration del SDK, que utilizan el <code>sdk-configuration.</code> subdominio. Para aplicaciones de navegador, añada también este dominio a su Política de Seguridad de Contenido.
+<div class="alert alert-danger">Si su red o proxy usa una allowlist, añada el <code>sdk-configuration.</code> servidor de su sitio de Datadog, indicado en <a href="/real_user_monitoring/setup/#additional-endpoints-for-remote-configuration">Endpoints adicionales para Remote Configuration</a>, además del servidor de intake de RUM. Para las aplicaciones de Browser, añada también este servidor a su Content Security Policy. El parámetro de inicialización `proxy` del Browser SDK no se aplica a las solicitudes de Remote Configuration, mientras que la configuración de proxy de iOS y Android sí lo hace.
 <br><br> Si este dominio está bloqueado, el SDK no puede recuperar los ajustes remotos y, en su lugar, continúa utilizando su configuración local, sin ningún error visible.</div>
 
 ## Cómo funciona {#how-it-works}
@@ -48,7 +52,7 @@ Una Remote Configuration se aplica a todos los usuarios y sesiones inicializados
 
 ## Permisos {#permissions}
 
-La configuración remota utiliza los mismos permisos que las aplicaciones de RUM. Para habilitar, editar o publicar una configuración, necesita el permiso `RUM Apps Write`. Para obtener más información, consulte [Real User Monitoring permissions][1].
+La Remote Configuration utiliza los mismos permisos que las aplicaciones de RUM. Para habilitar, editar o publicar una configuración, necesita el permiso `RUM Apps Write`. Para obtener más información, consulte [Real User Monitoring permissions][1]. Si el acceso a una aplicación está restringido, solo los usuarios con acceso de edición a esa aplicación pueden habilitar, editar o publicar su Remote Configuration. Consulte [Configurar permisos][4].
 
 ## Configuración {#setup}
 
@@ -56,7 +60,7 @@ Para configurar los ajustes remotos de una aplicación:
 
 1. Instale un SDK de RUM compatible en una aplicación nueva o actualice el SDK en una aplicación existente.
 2. Vaya a {{< ui >}}RUM{{< /ui >}} > {{< ui >}}Manage Applications{{< /ui >}}, seleccione una aplicación y haga clic en {{< ui >}}SDK Configuration{{< /ui >}}.
-3. Habilite la configuración remota para generar un ID de configuración remota.
+3. Habilite la Remote Configuration para generar un ID de Remote Configuration.
    **Nota**: Datadog guarda la configuración como borrador, por lo que sus valores no anulan los ajustes existentes del SDK antes de que usted la publique.
 4. Agregue el ID de Remote Configuration a la inicialización de su SDK.
 
@@ -120,8 +124,8 @@ Los cambios en las configuraciones remotas de RUM aparecen en [Datadog Audit Tra
 | Etiqueta de la interfaz de usuario | Nombre del parámetro |
 |----------|----------------|
 | Tasa de muestreo de Session Replay | `rum.sessionReplaySampleRate` |
-| Tasa de muestreo de traza | `rum.traceSampleRate` |
-| Tasa de muestreo de generación de perfiles | `profiling.sampleRate` |
+| Frecuencia de muestreo de trazas | `rum.traceSampleRate` |
+| Tasa de muestreo de perfilado | `profiling.sampleRate` |
 
 **Privacidad**
 
@@ -247,3 +251,4 @@ Los cambios en las configuraciones remotas de RUM aparecen en [Datadog Audit Tra
 [1]: /es/account_management/rbac/permissions/#real-user-monitoring
 [2]: /es/remote_configuration/
 [3]: /es/account_management/audit_trail/
+[4]: /es/real_user_monitoring/administer_and_extend_rum/configure_permissions/

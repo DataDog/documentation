@@ -1,6 +1,4 @@
 ---
-aliases:
-- /fr/observability_pipelines/sources/prometheus
 description: Découvrez les sources disponibles pour l'Observability Pipelines Worker.
 disable_toc: false
 further_reading:
@@ -17,9 +15,11 @@ title: Sources
 ---
 ## Présentation {#overview}
 
-Utilisez les sources d'Observability Pipelines pour recevoir des journaux ou des métriques provenant de différentes sources de données. Les sources ont des prérequis et des paramètres différents. Certaines sources doivent également être configurées pour envoyer des données à l'Observability Pipelines Worker.
+Utilisez les sources d'Observability Pipelines pour recevoir des logs ou des métriques provenant de différentes sources de données. Les sources ont des prérequis et des paramètres différents. Certaines sources doivent également être configurées pour envoyer des données à l'Observability Pipelines Worker.
 
-Sélectionnez une source dans le menu de navigation de gauche pour en savoir plus.
+**Remarques** :
+- Vous pouvez ajouter jusqu'à 10 sources à un pipeline.
+- Si vous ajoutez plusieurs sources du même type à un pipeline, vous devez utiliser [Secrets Management][4]. Par exemple, si vous ajoutez deux sources HTTP Client pour deux clients HTTP différents, vous devez utiliser des identifiants de secret pour l'URL de l'endpoint du client HTTP. Vous ne pouvez pas utiliser la `SOURCE_HTTP_CLIENT_ENDPOINT_URL` par défaut pour stocker deux URI de clients HTTP différents.
 
 ## Sources {#sources}
 
@@ -33,6 +33,7 @@ Voici les sources disponibles :
 - [Amazon S3][3]
 - [Azure Event Hubs][4]
 - [Cloudflare Logpush][5]
+- [CrowdStrike Falcon Data Replicator (FDR)][26]
 - [Datadog Agent][6]
 - [Filebeat][7]
 - [Fluentd and Fluent Bit][8]
@@ -49,6 +50,7 @@ Voici les sources disponibles :
 - [Socket][19]
 - [Splunk HTTP Event Collector (HEC)][20]
 - [Splunk Heavy or Universal Forwarders (TCP)][21]
+- [SQL Server][27]
 - [Sumo Logic Hosted Collector][22]
 - [Syslog][23]
 - [WebSocket][24]
@@ -77,15 +79,19 @@ Voici les sources disponibles :
 [22]: /fr/observability_pipelines/sources/sumo_logic/
 [23]: /fr/observability_pipelines/sources/syslog/
 [24]: /fr/observability_pipelines/sources/websocket/
+[26]: /fr/observability_pipelines/sources/crowdstrike_fdr/
+[27]: /fr/observability_pipelines/sources/sql_server/
 
 {{% /tab %}}
 {{% tab "Métriques" %}}
 
 - [Datadog Agent][1]
 - [OpenTelemetry][2]
+- [Prometheus][25]
 
 [1]: /fr/observability_pipelines/sources/datadog_agent/
 [2]: /fr/observability_pipelines/sources/opentelemetry/
+[25]: /fr/observability_pipelines/sources/prometheus/
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -150,13 +156,13 @@ Au lieu d'utiliser un certificat auto-signé, Datadog recommande ce qui suit :
 1. Utilisez un certificat signé par une autorité de certification (CA).
 2. Si vous ne pouvez pas utiliser un certificat signé par une CA, utilisez un certificat de [Let's Encrypt][3].
 
-Si vous devez utiliser un certificat auto-signé parce que les approches ci-dessus ne sont pas possibles, vous pouvez configurer votre environnement pour faire confiance au certificat auto-signé sur l'hôte Observability Pipelines Worker.
+Si vous devez utiliser un certificat auto-signé parce que les approches ci-dessus ne sont pas possibles, vous pouvez configurer votre environnement pour faire confiance au certificat auto-signé sur le host Observability Pipelines Worker.
 
 <div class="alert alert-warning">Datadog ne recommande pas les certificats auto-signés. Ils sont moins sécurisés et ne conviennent pas à une utilisation en production ni à une exposition sur Internet. Si vous devez utiliser des certificats auto-signés, limitez leur utilisation aux tests internes uniquement.</a></div>
 
 Pour que le host Worker fasse confiance au certificat auto-signé :
 
-- Sur les hôtes Linux, installez le certificat dans le magasin de certificats de confiance du système d'exploitation.
+- Sur les hosts Linux, installez le certificat dans le magasin de certificats de confiance du système d'exploitation.
 - Dans Kubernetes, vous pouvez soit :
     - Créer une image de conteneur personnalisée qui inclut le certificat.
     - Monter le certificat et mettre à jour manuellement le magasin de certificats de confiance du conteneur.
@@ -168,3 +174,4 @@ Pour que le host Worker fasse confiance au certificat auto-signé :
 [1]: https://app.datadoghq.com/observability-pipelines
 [2]: /fr/observability_pipelines/monitoring_and_troubleshooting/troubleshooting/#use-tap-to-see-your-data
 [3]: https://letsencrypt.org/
+[4]: /fr/observability_pipelines/configuration/secrets_management/

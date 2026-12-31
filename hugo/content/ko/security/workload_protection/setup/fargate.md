@@ -1,6 +1,7 @@
 ---
 aliases:
 - /ko/security/workload_protection/guide/ebpf-free-agent
+- /ko/security/cloud_security_management/guide/ebpf-free-agent
 description: AWS Fargate ECS 및 EKS 워크로드에서 Workload Protection을 활성하세요.
 disable_toc: false
 title: AWS Fargate에서 Workload Protection 설정하기
@@ -182,13 +183,13 @@ aws ecs register-task-definition --cli-input-json file://<PATH_TO_FILE>/datadog-
 ### Vulnerability Management 활성화 {#enable-vulnerability-management}
 
 1. Datadog에서 [Cloud Security > Setup > Cloud Integrations > AWS][9]로 이동합니다.
-2. Amazon ECR을 호스트하는 AWS 계정에 [Datadog Agentless scanner][10]를 배포하여 Vulnerability Management를 활성화합니다.
+2. Amazon ECR 리포지토리를 호스팅하는 AWS 계정에서 [Agentless Scanning][10]을 활성화하여 Vulnerability Management를 사용하도록 설정합니다.
 
 [6]: /ko/integrations/eks_fargate/?tab=manual#amazon-eks-fargate-rbac
 [7]: /ko/resources/json/datadog-agent-cws-ecs-fargate.json
 [8]: /ko/integrations/faq/integration-setup-ecs-fargate/?tab=rediswebui
 [9]: https://app.datadoghq.com/security/configuration/csm/setup?active_steps=cloud-accounts&active_sub_step=aws&vuln_container_enabled=true&vuln_host_enabled=true&vuln_lambda_enabled=true
-[10]: /ko/security/cloud_security_management/setup/agentless_scanning/enable/?tab=existingawsaccount#set-up-aws-cloudformation
+[10]: /ko/security/cloud_security_management/setup/agentless_scanning/enable/
 [11]: https://aws.amazon.com/console
 [12]: https://github.com/DataDog/datadog-agent-ecs-task-patcher
 
@@ -197,7 +198,7 @@ aws ecs register-task-definition --cli-input-json file://<PATH_TO_FILE>/datadog-
 
 {{% tab "Amazon EKS" %}}
 
-AWS Fargate 포드에서 데이터를 수집하려면 Agent를 애플리케이션 포드의 사이드카로 실행하고 역할 기반 액세스 제어(RBAC) 규칙을 설정해야 합니다.
+AWS Fargate 포드에서 데이터를 수집하려면 Agent를 애플리케이션 포드의 사이드카로 실행하고 Role-Based Access Control(RBAC) 규칙을 설정해야 합니다.
 
 <div class="alert alert-info">Agent가 사이드카로 실행 중인 경우, 동일한 포드에 있는 컨테이너와만 통신할 수 있습니다. 모니터링하려는 모든 포드에서 Agent를 실행하세요.</div>
 
@@ -273,6 +274,28 @@ spec:
        - name: cws-instrumentation-volume
      serviceAccountName: datadog-agent
      shareProcessNamespace: true
+```
+
+매니페스트의 다음 플레이스홀더를 자신의 값으로 바꿉니다.
+
+- `<APPLICATION_NAME>`
+- `<POD_NAME>`
+- `<YOUR_APP_NAME>`
+- `<YOUR_APP_IMAGE>`
+- `<ENTRYPOINT>`
+- `<DD_API_KEY>`
+- `<CLUSTER_NAME>`
+
+워크로드의 진입점을 확인하려면 다음 명령을 실행합니다.
+
+```shell
+docker inspect <YOUR_APP_IMAGE> -f '{{json .Config.Entrypoint}}'
+```
+
+워크로드의 기본 명령을 확인하려면 다음 명령을 실행합니다.
+
+```shell
+docker inspect <YOUR_APP_IMAGE> -f '{{json .Config.Cmd}}'
 ```
 
 [6]: /ko/integrations/eks_fargate/?tab=manual#amazon-eks-fargate-rbac
