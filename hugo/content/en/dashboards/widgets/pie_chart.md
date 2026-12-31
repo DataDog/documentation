@@ -26,7 +26,7 @@ The pie chart widget can display a single dataset with corresponding proportions
 
 1. Select from the available data sources.
 2. Configure the query, see the following resources for more information:
-    * Metrics: See the [querying ][1] documentation to configure a metric query.
+    * Metrics: See the [querying ][1] documentation to configure a metric query. {{% metric-empty-intervals-note %}}
     * Events: See the [log search][2] documentation to configure a log event query.
 3. (Optional) Modify query with a [formula][3].
 4. Customize your graph.

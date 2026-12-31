@@ -26,7 +26,7 @@ The widget can display the latest value reported, or an aggregate computed from 
     * Metric: See the [Querying documentation][1] to configure a metric query.
     * Indexed Spans: See the [Trace search documentation][2] to configure an Indexed Span query.
     * Log Events: See the [Log search documentation][3] to configure a log event query.
-2. Reduce the query values to a single value, calculated as the `avg`, `min`, `sum`, `max`, or `last` value of all data points in the specified timeframe. Percentile values like `p75` or `p90` can also be used where supported.<br>**Note**: For metric queries, this calculation uses only intervals that contain data. As a result, the `avg` of a sparse metric can be higher than expected. See [Empty intervals in scalar widgets][8].
+2. Reduce the query values to a single value, calculated as the `avg`, `min`, `sum`, `max`, or `last` value of all data points in the specified timeframe. Percentile values like `p75` or `p90` can also be used where supported. {{% metric-empty-intervals-note %}}
 3. Choose the units and the formatting. Autoformat scales the dashboard for you based on the units.
 4. Optionally, configure a conditional format depending on the value displayed. See [Visual Formatting Rules](#visual-formatting-rules) for more examples.
 5. Optionally, overlay a timeseries background:
@@ -84,4 +84,3 @@ This widget can be used with the **[Dashboards API][5]**. See the following tabl
 [5]: /api/latest/dashboards/
 [6]: /dashboards/graphing_json/widget_json/
 [7]: https://en.wikipedia.org/wiki/Law_of_large_numbers
-[8]: /dashboards/functions/interpolation/#empty-intervals-in-scalar-widgets
