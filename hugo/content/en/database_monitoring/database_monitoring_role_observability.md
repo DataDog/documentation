@@ -146,6 +146,7 @@ The application key must belong to a user or service account with the [**Databas
 | `GET /objects/access` | Who has permissions on this object? | `filter[database]`, `filter[schema]`, `filter[object]`, `filter[object_type]` |
 | `GET /roles/{role_oid}/access` | Which permissions does this role have? | `filter[database]` |
 | `GET /access/explain` | Why does this role have a permission on this object? | Same as `/objects/access`, plus `filter[role_oid]` |
+| `GET /access/explain/proof-graph` | What is the full graph of grants and memberships behind this access? | Same as `/access/explain` |
 | `GET /default-privileges` | What grants do newly created objects receive? | `filter[database]` |
 
 #### Find an instance
@@ -209,13 +210,15 @@ Add `filter[database]` to `GET /roles` to request counts for that database:
 - `access_object_count`: distinct objects with at least one supported usable permission.
 - `owned_object_count`: distinct objects owned by the role.
 
+If privileges for that database are not collected yet, the whole request fails with a `404` or `409` error. To list the roles without counts, remove the database filter.
+
 These counts are omitted without a database filter; they are not totals across all databases. Unknown counts are omitted rather than reported as zero. Ownership and usable permissions are separate: a role can own an object without a usable permission in the collected data.
 
 `GET /roles/{role_oid}/access` supports schema, object type, `filter[object_search]`, and `filter[privilege]` filters. Add `filter[owner_oid]` to filter the role's permission results by object owner. This is not a complete inventory of owned objects: objects without collected permission facts for that role do not appear.
 
 #### Pagination and access results
 
-List and permission endpoints use `page[size]` and the opaque `page[cursor]`. Pass `meta.next_cursor` as `page[cursor]` on the next request, keeping the same filters, until no cursor remains. One request returns a page, not a complete inventory. Table-signature summaries are unpaginated.
+List and permission endpoints use `page[size]` and the opaque `page[cursor]`. Pass `meta.next_cursor` as `page[cursor]` on the next request, keeping the same filters, until no cursor remains. One request returns a page, not a complete inventory. If the role snapshot changes while you page through `GET /roles`, the API returns a `409` with `stale_cursor`. Restart from the first page. Table-signature summaries are unpaginated.
 
 Object access, role access, and explanation results report access in two modes:
 
@@ -231,7 +234,7 @@ Each mode is one of:
 
 Results include representative paths, rather than every possible path. Do not infer that a role depends only on PUBLIC from one representative path. Use the PUBLIC summary or exclusion filter for that classification. `GET /access/explain` accepts `filter[privilege]` and, for table-like objects, `filter[column]`. `GET /default-privileges` also accepts `filter[privilege]`.
 
-For permission and explanation endpoints, `meta.resolution_status: partial` and `meta.warnings` identify incomplete results. Object summaries report `resolution_status` per item instead. Incomplete collection, unresolved authorization references, or computation and scan limits can produce partial results. An empty partial result does not prove that nobody has access. A `404` with `role_data_not_collected` means no data has been collected yet, so check `/access/status`. A `404` with `database_instance_not_found` means no instance has that exact name; search `GET /access/instances` by part of the instance name or by the full database name to find it.
+For permission and explanation endpoints, `meta.resolution_status: partial` and `meta.warnings` identify incomplete results. Object summaries report `resolution_status` per item instead. Incomplete collection, unresolved authorization references, or computation and scan limits can produce partial results. An empty partial result does not prove that nobody has access. A `404` with `role_data_not_collected` means that no role data has been collected for the instance, and `role_privilege_data_not_collected` means that no privileges have been collected for the database. A `409` with `role_snapshot_incomplete` or `role_privilege_snapshot_incomplete` means that the first collection is still in progress. In each case, check `/access/status`. A `404` with `database_instance_not_found` means no instance has that exact name; search `GET /access/instances` by part of the instance name or by the full database name to find it.
 
 ## Limitations
 
