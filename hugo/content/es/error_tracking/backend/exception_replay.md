@@ -2,6 +2,7 @@
 aliases:
 - /es/tracing/error_tracking/executional_context
 - /es/tracing/error_tracking/execution_replay/
+- /es/ide_plugins/vscode/exception_replay/
 description: Obtenga información sobre Exception Replay en Error Tracking.
 further_reading:
 - link: https://www.datadoghq.com/blog/exception-replay-datadog/
@@ -54,8 +55,12 @@ a continuación para obtener más detalles.
 |---|---|---|---|
 | **Cómo habilitar** | Habilitado de forma predeterminada | Página de configuración | Variables de entorno |
 | **Versión del Agent** | v7.49.0+ | v7.49.0+ | v7.49.0+ |
-| **Versiones mínimas del rastreador** | [Python][8] ≥ 3.15.0<br>[Java][9] ≥ 1.54.0<br>[.NET][10] ≥ 3.29.0<br>[PHP][11] ≥ 1.19.0 | [Python][8] ≥ 3.10.0<br>[Java][9] ≥ 1.48.0<br>[.NET][10] ≥ 3.29.0<br>[PHP][11] ≥ 1.14.0 | [Python][8] ≥ 1.16.0<br>[Java][9] ≥ 1.47.0<br>[.NET][10] ≥ 2.53.0<br>[PHP][11] ≥ 1.12.1 |
+| **Versiones mínimas de Tracer** | [Python][8] ≥ 3.15.0<br>[Java][9] ≥ 1.54.0<br>[.NET][10] ≥ 3.57.0<br>[PHP][11] ≥ 1.19.0 | [Python][8] ≥ 3.10.0<br>[Java][9] ≥ 1.48.0<br>[.NET][10] ≥ 3.29.0<br>[PHP][11] ≥ 1.14.0 | [Python][8] ≥ 1.16.0<br>[Java][9] ≥ 1.47.0<br>[.NET][10] ≥ 2.53.0<br>[PHP][11] ≥ 1.12.1 |
 | **¿Se requiere Remote Configuration?** | Sí | Sí | No |
+
+**Nota**: Para .NET, la habilitación predeterminada de Exception Replay depende de la versión de su SDK:
+- **3.57.0 y versiones posteriores**: Exception Replay está habilitado de forma predeterminada, incluso para servicios que tienen aplicadas otras configuraciones de Remote Configuration, como la configuración del SDK de Fleet Automation o la habilitación de Live Debugger. También puede habilitar o deshabilitar Exception Replay por entorno.
+- **3.43.0** a **3.56.x**: Exception Replay está habilitado de forma predeterminada solo para servicios que no tienen aplicadas otras configuraciones de Remote Configuration.
 
 Para habilitar Exception Replay en la aplicación, navegue a la página de Exception Replay {{< ui >}}Settings{{< /ui >}} en Error Tracking, seleccione el
 entorno o servicio deseado y actívelo en {{< ui >}}Enabled{{< /ui >}}.
@@ -84,7 +89,7 @@ Las instantáneas de Exception Replay se emiten como registros enriquecidos con 
 
 ### Vincule su código fuente{#link-your-source-code}
 
-Si habilita la integración de código fuente de Datadog, puede ver vistas previas del código directamente dentro de su pila de Error Tracking
+Si habilita la Source Code Integration de Datadog, puede ver vistas previas del código directamente dentro de su pila de Error Tracking
 trazas. Cuando se capturan las instantáneas de Exception Replay, puede pasar el cursor sobre los nombres de las variables en la vista previa del código para visualizar
 sus valores capturados.
 
@@ -99,7 +104,7 @@ instantáneas estén disponibles.
 
 Exception Replay tiene dos modos de redacción:
 
-- {{< ui >}}Strict Mode{{< /ui >}}: Redacta todos los valores excepto números y booleanos.
+- {{< ui >}}Strict Mode{{< /ui >}}: Oculta todos los valores excepto los números y los Booleans.
 - {{< ui >}}Targeted Mode{{< /ui >}}: Redacta patrones confidenciales conocidos como números de tarjetas de crédito, claves de API, direcciones IP y otra información de identificación personal (PII). También ejecuta un escáner de secretos de alta entropía que redacta automáticamente los secretos probables, los cuales aparecen como `[REDACTED:HIGH_ENTROPY]` en las instantáneas.
 
 Estos modos de redacción no se pueden desactivar, solo cambiar, y Targeted Mode se aplica automáticamente en casos comunes.
@@ -140,7 +145,7 @@ entornos de ejecución, una instantánea solo se captura después de la **segund
 - Exclusiones de paquetes de terceros (use `DD_THIRD_PARTY_DETECTION_EXCLUDES` para incluirlos)
 - Registros con `source:dd_debugger` faltantes debido a la configuración de retención de [Log Index][6] o a los [Filtros de exclusión][7] en los índices anteriores
 - La reproducción de excepciones no está disponible en la región FedRAMP
-- Java: En JDK 18 y versiones anteriores, es posible que no se admitan las clases compiladas con el marcador `-parameters`. Spring 6+, Spring Boot 3+ y Scala usan este marcador de forma predeterminada.
+- Java: En JDK 18 y versiones anteriores, es posible que no se admitan las clases compiladas con el marcador `-parameters`. Spring 6+, Spring Boot 3+ y Scala usan esta opción de forma predeterminada.
 - .NET: En hosts con FIPS habilitados, las versiones del tracer anteriores a la 3.55.0 no admiten Exception Replay. En Linux, la aplicación puede bloquearse. Actualice a la versión 3.55.0 del tracer o posterior para usar Exception Replay. En versiones anteriores, configure `DD_EXCEPTION_REPLAY_ENABLED=false` para evitar que se bloquee.
 
 Utilice la consulta `@error.debug_info_captured:true` en Error Tracking Explorer para encontrar errores con Exception Replay

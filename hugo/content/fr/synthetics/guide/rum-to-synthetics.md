@@ -1,39 +1,33 @@
 ---
 further_reading:
-- link: https://www.datadoghq.com/blog/create-browser-tests-from-datadog-rum-session-replay/
-  tag: Blog
-  text: Créez des tests de navigateur directement à partir d'une Session Replay Datadog
-    RUM
+- link: synthetics/bits_testing
+  tag: Documentation
+  text: Bits Testing
 - link: synthetics/browser_tests
   tag: Documentation
   text: Configurer un test de navigateur
 - link: real_user_monitoring/application_monitoring/browser
   tag: Documentation
   text: Surveillance Browser avec RUM
-title: Générez des tests de navigateur Synthetic à partir d'une Session Replay RUM
-  de Datadog
+title: Générez des tests Synthetic à partir de Session Replay
 ---
 ## Présentation {#overview}
 
 [Real User Monitoring (RUM)][1] vous offre une visibilité de bout en bout sur l'activité et l'expérience en temps réel des utilisateurs individuels. Les [tests de navigateur Synthetic][2] vous permettent d'observer les performances de vos systèmes et applications à l'aide de requêtes et d'actions simulées provenant du monde entier.
 
-{{< img src="synthetics/guide/rum_to_synthetics/generate_test_modal.png" alt="Générez un test de navigateur avec votre modal Session Replay" style="width:70%" >}}
+{{< img src="synthetics/guide/rum_to_synthetics/bits_testing_from_replay.png" alt="Le bouton Generate a Test With Bits Testing dans le panneau de détails d'une relecture de session." style="width:70%" >}}
 
-Vous pouvez créer des tests de navigateur Synthetic à partir de vos Session Replays dans RUM pour suivre les performances en fonction du comportement réel des utilisateurs.
+Vous pouvez déclencher un job [Bits Testing][7] pour générer des tests à partir du résumé d'une relecture de session.
 
 ## Générez un test à partir d'une Session Replay {#generate-a-test-from-a-session-replay}
 
-Accédez à l'[Explorer RUM][3] et sélectionnez une session avec une [Session Replay][4] disponible à partir de laquelle vous souhaitez créer un test de navigateur. Cliquez sur {{< ui >}}Generate Synthetic Browser Test{{< /ui >}} au-dessus de la chronologie des événements. 
+Dans [RUM Explorer][3], filtrez les sessions pour lesquelles [Session Replay][4] est disponible, puis ouvrez-en une dont le panneau de détails contient un Session Summary. Cliquez sur {{< ui >}}Generate a Test With Bits Testing{{< /ui >}}.
 
-{{< img src="synthetics/guide/rum_to_synthetics/test_recording.png" alt="Une session utilisateur dans l'Explorer RUM" style="width:100%" >}}
+Bits Testing préremplit l'URL de départ et l'objectif du job à partir de la session.
 
-Cela clone automatiquement les événements capturés lors d'une Session Replay, tels que les clics utilisateur et les chargements de page, en étapes individuelles pour un nouveau test de navigateur. 
+{{< img src="synthetics/guide/rum_to_synthetics/bits_testing_start_discovery.png" alt="La carte Bits Testing Start Discovery, préremplie avec un objectif et une URL de départ générés à partir du résumé d'une relecture de session." style="width:100%" >}}
 
-Par exemple, dans la capture d'écran suivante, le test de navigateur généré a cloné la session d'un utilisateur sur la page d'achat, y compris sa navigation vers celle-ci et son clic sur le bouton {{< ui >}}Add to cart{{< /ui >}}. 
-
-{{< img src="synthetics/guide/rum_to_synthetics/example_test.png" alt="Enregistreur de test de navigateur rempli automatiquement avec les données RUM" style="width:100%" >}}
-
-Personnalisez davantage vos tests et vos étapes de test pour répondre à vos besoins, tout comme vous le feriez pour [n'importe quel autre test de navigateur][6]. Par exemple, vous pouvez ajouter des [étapes de test][5] supplémentaires (telles que des assertions), ajuster la fréquence d'exécution de votre test et personnaliser sa notification.
+Examinez le job prérempli, ajustez son [emplacement, profil et mode de révision][8], puis cliquez sur {{< ui >}}Start Discovery{{< /ui >}}.
 
 ## Pour aller plus loin {#further-reading}
 
@@ -43,5 +37,5 @@ Personnalisez davantage vos tests et vos étapes de test pour répondre à vos b
 [2]: /fr/synthetics/browser_tests
 [3]: https://app.datadoghq.com/rum/sessions
 [4]: /fr/session_replay/
-[5]: /fr/synthetics/browser_tests/test_steps
-[6]: /fr/synthetics/browser_tests/?tab=requestoptions#test-configuration
+[7]: /fr/synthetics/bits_testing/
+[8]: /fr/synthetics/bits_testing/#trigger-a-bits-testing-job

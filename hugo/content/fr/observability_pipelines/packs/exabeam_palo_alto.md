@@ -1,15 +1,24 @@
 ---
 description: En savoir plus sur le pack Exabeam - Palo Alto.
+further_reading:
+- link: https://www.datadoghq.com/blog/observability-pipelines-exabeam-packs/
+  tag: Blog
+  text: Traitez et acheminez les logs de sécurité critiques vers Exabeam avec Observability
+    Pipelines
 title: Exabeam - Palo Alto
 ---
-## Aperçu {#overview}
+## Présentation {#overview}
 
 {{< img src="observability_pipelines/packs/exabeam_palo_alto.png" alt="Le pack Exabeam - Palo Alto" style="width:25%;" >}}
 
-Ce pack traite les messages syslog PAN-OS envoyés à Exabeam et filtre les journaux de trafic vides ainsi que ceux présentant des doublons en début, tout en laissant intacts les fichiers CSV bruts.
+Ce pack traite les logs syslog PAN-OS envoyés à Exabeam et filtre les logs de trafic vides et les doublons de début, laissant le CSV brut intact.
 
-Ce que fait ce pack :
+Ce que fait ce pack :
 
-- Balises de la source PAN-OS
-- Supprime les journaux de trafic vides
-- Laisse les fichiers CSV bruts intacts
+- Étiquette la source PAN-OS
+- Supprime les logs de trafic vides
+- Laisse le CSV brut intact
+
+## Pour aller plus loin {#further-reading}
+
+{{< partial name="whats-next/whats-next.html" >}}

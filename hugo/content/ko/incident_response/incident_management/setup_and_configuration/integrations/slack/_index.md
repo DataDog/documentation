@@ -5,7 +5,7 @@ aliases:
 description: Slack에서 바로 Datadog 인시던트를 관리하세요.
 further_reading:
 - link: integrations/slack/
-  tag: 문서
+  tag: 설명서
   text: Slack 통합 설치하기
 - link: https://www.datadoghq.com/blog/slack-incident-management/
   tag: 블로그
@@ -69,14 +69,42 @@ Slack 메시지에서 인시던트를 선언하려면 메시지 위에 마우스
 
 ### 메시지 동기화(Slack 미러링) {#message-syncing-slack-mirroring}
 
-자동 채널 생성을 활성화한 후 인시던트 Slack 채널과 Datadog의 인시던트 타임라인 간에 메시지를 동기화하도록 Incident Management를 구성할 수 있습니다.
+자동 채널 생성을 활성화하면 인시던트 Slack 채널에 게시된 모든 메시지를 인시던트 타임라인에 동기화할 수 있습니다.
 
-동기화를 활성화하려면 Incident Management 설정에서 **Push Slack channel messages to the incident timeline**을 활성화하고 다음 옵션 중 하나를 선택하세요.
+동기화를 활성화하려면 Incident Management 설정에서 **Mirror all Slack channel messages to the incident timeline**을 활성화합니다. Datadog이 메시지를 동기화하기 위해 메시지 작성자가 Datadog 조직에 연결되어 있을 필요가 없습니다.
 
-* **Mirror all messages in real-time**: Slack 사용자가 인시던트 채널에 게시한 모든 메시지를 Datadog이 동기화합니다.
-* **Push message when 📌 is added as a reaction**: Slack 사용자가 푸시핀(📌)으로 반응할 때만 Datadog이 메시지를 동기화합니다.
+대신 선택한 메시지만 동기화하려면 [**Pin To Timeline** 이모지 작업](#emoji-quick-actions)을 사용합니다. 미러링이 켜져 있으면 모든 메시지가 이미 타임라인에 있으므로 Pin To Timeline을 사용할 수 없습니다.
 
-두 옵션 모두 Datadog이 메시지를 동기화하기 위해 메시지 작성자가 Datadog 조직에 연결되어 있을 필요가 없습니다. 메시지 고정의 경우, 메시지를 고정하는 사람이 Datadog 조직에 **연결되어 있어야** 고정된 메시지가 동기화됩니다.
+<!-- vale Datadog.words_case_insensitive = NO -->
+### 이모지 빠른 작업 {#emoji-quick-actions}
+<!-- vale Datadog.words_case_insensitive = YES -->
+
+인시던트 Slack 채널의 메시지에 이모지로 반응하여 Slack을 떠나지 않고도 작업을 수행할 수 있습니다. Datadog은 작업 중일 때는 👀로, 작업이 완료되면 ✅로 반응합니다.
+
+| 기본 이모지 | 작업               | 설명                                                     |
+|---------------|----------------------|-----------------------------------------------------------------|
+| 🆘            | **Page**             | 메시지에 대해 온콜 담당자에게 호출을 보낼 수 있는 양식을 엽니다.    |
+| 🔔            | **Notify**           | 메시지에 대해 이해관계자에게 알림을 보낼 수 있는 양식을 엽니다.          |
+| 🔜            | **Follow-up**        | 메시지에서 후속 조치 내용을 초안으로 작성하여 수락하거나 편집할 수 있게 합니다.  |
+| ‼️            | **Mark Important**   | 메시지를 중요 메시지로 표시합니다.                                 |
+| 📌            | **Pin To Timeline**  | 메시지를 인시던트 타임라인에 추가합니다.                      |
+
+<!-- vale Datadog.words_case_insensitive = NO -->
+각 인시던트 유형에 대한 이모지 작업을 구성하려면 **Incidents** > **Settings** > [**Integrations**][3] > **Slack Settings**로 이동하여 **Emoji quick actions**을 엽니다. 다음을 수행할 수 있습니다.
+<!-- vale Datadog.words_case_insensitive = YES -->
+
+* 각 작업을 활성화하거나 비활성화합니다. **Pin To Timeline**을 제외한 모든 작업은 기본적으로 활성화되어 있습니다.
+* 작업의 기본 이모지를 표준 이모지나 Slack 워크스페이스의 사용자 지정 이모지로 바꿉니다. 각 이모지는 하나의 작업만 트리거할 수 있으며, 👀와 ✅는 예약되어 있습니다.
+
+#### 사용자 지정 워크스페이스 이모지 사용 {#use-custom-workspace-emoji}
+
+Slack 워크스페이스에서 사용자 지정 이모지를 선택하려면 Datadog Slack 앱에 워크스페이스의 이모지를 읽을 수 있는 권한이 필요합니다. 아직 권한이 없는 경우 설정 페이지에는 기본 제공 이모지와 **Reinstall the Slack app** 링크만 표시됩니다. 앱을 재설치하여 권한을 부여한 다음 선택기에서 원하는 사용자 지정 이모지를 선택합니다.
+
+작업에서 사용하는 사용자 지정 이모지가 워크스페이스에서 제거되면 설정 페이지에 해당 이모지가 문제 항목으로 표시됩니다. 저장하기 전에 다른 이모지를 선택합니다.
+
+작업이 비활성화된 상태에서 작업의 이모지로 반응하면 Datadog은 본인만 볼 수 있는 메시지로 회신합니다. 해당 메시지에는 작업을 활성화하는 방법이 설명되어 있습니다.
+
+작업이 실행되려면 반응을 남기는 사용자가 **반드시** Datadog 조직에 연결되어 있어야 합니다. 메시지 작성자는 연결되어 있지 않아도 됩니다.
 
 사용량 기반 Incident Management 청구를 사용하는 조직에서는 다음이 적용됩니다.
 
@@ -86,7 +114,7 @@ Slack 메시지에서 인시던트를 선언하려면 메시지 위에 마우스
 좌석 기반 Incident Management 청구를 사용하는 조직에서는 다음이 적용됩니다.
 
 * Datadog이 사용자의 메시지를 Incident Management에 동기화하는 데에는 좌석이 필요하지 **않습니다**.
-* 메시지를 고정할 때는 사용자에게 좌석이 **있어야** 사용자가 고정한 메시지를 Datadog이 동기화할 수 있습니다.
+* 메시지 고정을 포함한 이모지 작업을 트리거하려면 **반드시** 시트가 있어야 합니다. 시트가 없는 경우 Datadog에서 시트를 할당받으라는 메시지가 표시됩니다.
 
 ### 인시던트 채널의 Slack 명령{#slack-commands-in-the-incident-channel}
 
@@ -96,13 +124,7 @@ Slack 명령의 전체 목록은 [Slack 명령](#slack-commands)을 참조하세
 
 ### 회의 기록자 재초대 {#re-inviting-a-meeting-transcriber}
 
-Datadog Transcriber가 연결된 Zoom, Google Meet 또는 Microsoft Teams 회의에서 나가면 회의 카드 스레드에 재초대 메시지가 표시될 수 있습니다. 이는 대기실 시간이 초과된 경우, 아무도 참여하지 않은 경우, 모두가 회의에서 나간 경우 또는 누군가 기록자를 제거한 경우 발생할 수 있습니다.
-
-**Yes**를 선택하여 기록자를 다시 초대하거나 **No**를 선택하여 메시지를 닫으세요. 필요한 경우 회의 로비나 대기실에서 기록자의 입장을 허용하세요.
-
-이 작업을 수행하려면 연결된 Datadog 계정과 인시던트를 편집할 수 있는 권한이 필요합니다. 좌석 기반 요금제를 사용하는 조직의 경우 [Incident Management 또는 Incident Response 좌석][8]도 필요합니다. 회의 요약 설정 및 제외 조건은 그대로 적용됩니다.
-
-Datadog의 인시던트 헤더에서도 기록자를 다시 초대할 수 있습니다. 자세한 내용은 [Zoom][9], [Google Meet][10] 또는 [Microsoft Teams][11] 회의 요약 문서를 참조하세요.
+Datadog Transcriber가 연결된 회의에서 나가면 회의 카드 스레드에 다시 초대하라는 메시지가 나타날 수 있습니다. **Yes**를 선택하여 기록자를 다시 초대하거나 **No**를 선택하여 메시지를 닫으세요. 요구 사항과 Datadog Transcriber를 다시 초대하는 다른 방법은 [Datadog Transcriber 다시 초대][8]를 참조하세요.
 
 ### 기타 인시던트 채널 구성 옵션{#other-incident-channel-configuration-options}
 
@@ -133,49 +155,7 @@ Datadog은 새로 선언된 인시던트와 인시던트 상태, 심각도, 인�
 
 ## Slack 명령 {#slack-commands}
 
-사용 가능한 전체 Slack 명령 목록을 언제든지 조회할 수 있습니다. Slack에서 `/datadog` 또는 `/dd`를 입력하여 명령 모달을 열고 Datadog 액션을 탐색 및 실행하거나 `/dd help`를 입력하여 해당 옵션을 대신 목록으로 조회하세요. 일반적인 인시던트 관리 액션을 위한 액션 트레이를 열려면 `/dd shortcuts`를 입력하세요.
-
-다음 명령어에서는 `inc`를 `incident`의 축약형으로 사용할 수 있습니다.
-
-### 전역 명령(어디서나 실행 가능) {#global-commands-run-anywhere}
-
-| 명령 | 설명 |
-| ------- | ----------- |
-| `/datadog incident` | 새 인시던트를 선언합니다. |
-| `/datadog incident test` | 새 테스트 인시던트를 선언합니다(인시던트 유형에 대해 테스트 인시던트가 활성화된 경우). |
-| `/datadog incident list` | 모든 미해결(활성화 및 안정된) 인시던트를 나열합니다. |
-
-### 인시던트 채널 명령 {#incident-channel-commands}
-
-{{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
-| 명령 | 설명 |
-| ------- | ----------- |
-| `/datadog` | 사용 가능한 모든 Datadog 액션을 조회할 수 있도록 명령 모달을 엽니다. |
-| `/datadog shortcuts` | 일반적인 액션을 수행할 수 있도록 인시던트 액션 트레이를 엽니다. |
-| `/datadog help` | 사용 가능한 모든 Slack 명령을 나열하는 임시 메시지를 표시합니다. |
-| `/datadog incident update` | 상태나 심각도와 같은 인시던트 속성을 업데이트합니다. |
-| `/datadog incident notify` | 인시던트에 대한 알림을 `@` 핸들로 전송합니다. |
-| `/datadog incident private` | 인시던트를 프라이빗으로 설정합니다(프라이빗 인시던트가 활성화된 경우). |
-| `/datadog incident public` | 인시던트를 퍼블릭으로 설정합니다. |
-| `/datadog incident responders` | 인시던트 대응 팀을 관리합니다(대응자 추가 및 대응 역할 할당). |
-| `/datadog followup` | 인시던트에 대한 후속 조치를 생성합니다. |
-| `/datadog followup list` | 인시던트에 대한 기존 후속 조치를 조회하고 관리합니다. |
-| `/datadog incident summary` | 본인에게만 보이는 AI 생성 인시던트 요약을 가져옵니다. |
-{{< /site-region >}}
-{{< site-region region="gov,gov2" >}}
-| 명령 | 설명 |
-| ------- | ----------- |
-| `/datadog` | 사용 가능한 모든 Datadog 액션을 조회할 수 있도록 명령 모달을 엽니다. |
-| `/datadog shortcuts` | 일반적인 액션을 수행할 수 있도록 인시던트 액션 트레이를 엽니다. |
-| `/datadog help` | 사용 가능한 모든 Slack 명령을 나열하는 임시 메시지를 표시합니다. |
-| `/datadog incident update` | 상태나 심각도와 같은 인시던트 속성을 업데이트합니다. |
-| `/datadog incident notify` | 인시던트에 대한 알림을 `@` 핸들로 전송합니다. |
-| `/datadog incident private` | 인시던트를 프라이빗으로 설정합니다(프라이빗 인시던트가 활성화된 경우). |
-| `/datadog incident public` | 인시던트를 퍼블릭으로 설정합니다. |
-| `/datadog incident responders` | 인시던트 대응 팀을 관리합니다(대응자 추가 및 대응 역할 할당). |
-| `/datadog followup` | 인시던트에 대한 후속 조치를 생성합니다. |
-| `/datadog followup list` | 인시던트에 대한 기존 후속 조치를 조회하고 관리합니다. |
-{{< /site-region >}}
+Slack에서 `/dd` (또는 `/datadog`)을 입력하여 명령 모달을 열거나, `/dd help`을 입력하여 사용 가능한 명령 목록을 확인합니다. 인시던트 명령은 [Slack 작업][9]을 참조하세요.
 
 ### 액션 트레이 버튼 {#action-tray-buttons}
 
@@ -212,7 +192,4 @@ Datadog은 상태가 변경될 때 인시던트 Slack 채널에 액션 트레이
 [5]: /ko/incident_response/incident_management/setup_and_configuration/notification_rules/
 [6]: /ko/integrations/slack/?tab=datadogforslack#permissions
 [7]: /ko/incident_response/incident_management/setup_and_configuration/variables/#variables-available-only-in-channel-name-templates
-[8]: /ko/account_management/billing/incident_response/#allocate-seats
-[9]: /ko/integrations/zoom-incident-management/#meeting-summaries
-[10]: /ko/integrations/google-meet-incident-management/#meeting-summaries
-[11]: /ko/incident_response/incident_management/setup_and_configuration/integrations/microsoft_teams/#meeting-summaries
+[8]: /ko/incident_response/incident_management/investigate/meeting_summaries_and_transcripts/#re-invite-the-datadog-transcriber

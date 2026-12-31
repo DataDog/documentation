@@ -18,11 +18,12 @@ Datadog 클라우드 통합(AWS, Azure, Google Cloud 등)을 사용하면 크롤
 
 | 제공업체   | 기본 크롤러  |
 |------------|------------------|
-| Alibaba    | 10분마다 |
+| Alibaba    | 2분마다  |
 | AWS        | 10분마다(3분마다 수집되는 [RDS 메트릭][3]은 제외) |
 | Azure      | 2분마다  |
 | Cloudflare | 5분마다 |
 | GCP        | 5분마다  |
+| OCI        | 해당 없음 (메트릭은 [Service Connector Hubs][6]를 통해 전달됨) |
 
 ## 클라우드 제공업체 {#cloud-providers}
 
@@ -30,7 +31,7 @@ Datadog 클라우드 통합(AWS, Azure, Google Cloud 등)을 사용하면 크롤
 
 ### Alibaba {#alibaba}
 
-Alibaba는 1분 단위의 세분성으로 메트릭을 전송합니다. 따라서 메트릭 수집이 약 7~8분 지연될 수 있습니다.
+Alibaba는 1분 단위의 세분성으로 메트릭을 전송합니다. 따라서 메트릭이 최대 ~10분 지연될 수 있음을 염두에 두세요.
 
 ### AWS {#aws}
 
@@ -49,7 +50,11 @@ Azure는 1분 단위의 세분성으로 메트릭을 제공합니다. 따라서 
 
 GCP는 1분 단위의 세분성으로 메트릭을 제공합니다. 따라서 메트릭 수집이 약 7~8분 지연될 수 있습니다.
 
-## 모니터링 {#monitors}
+### OCI {#oci}
+
+OCI 메트릭은 크롤러 대신 [Service Connector Hubs][6]를 통해 Datadog으로 전달됩니다. 메트릭이 최대 ~10분 지연될 수 있음을 염두에 두세요.
+
+## Monitors {#monitors}
 
 Datadog에서 모니터링을 생성할 때 지연된 메트릭을 선택하면 경고 메시지가 표시됩니다. Datadog은 이러한 메트릭에 대해 시간 범위를 확장하고 모니터링 평가를 지연할 것을 권장합니다.
 
@@ -59,7 +64,7 @@ Datadog에서 모니터링을 생성할 때 지연된 메트릭을 선택하면 
 
 가능하다면 클라우드 호스트에 Datadog Agent를 설치하여 시스템 수준 메트릭을 거의 지연 없이 수집하세요. 클라클라우드 인스턴스에 Datadog Agent를 설치할 때 얻을 수 있는 이점의 전체 목록은 [클라우드 인스턴스에 Datadog Agent를 설치해야 하는 이유][1] 문서를 참조하세요.
 
-AWS, Azure 및 GCP 통합의 경우, Datadog 에서 모든 메트릭을 수집하는 기본 메트릭 크롤러의 속도를 높일 수 있습니다. 또한 AWS의 경우, Datadog은 네임스페이스별 크롤러를 보유하고 있습니다. 자세한 내용은 [Datadog 지원팀][2]에 문의하세요.
+AWS, Azure 및 GCP 통합의 경우, Datadog에서 모든 메트릭을 수집하는 기본 메트릭 크롤러의 속도를 높일 수 있습니다. 또한 AWS의 경우, Datadog은 네임스페이스별 크롤러를 보유하고 있습니다. 자세한 내용은 [Datadog 지원팀][2]에 문의하세요.
 
 ## 추가 자료 {#further-reading}
 
@@ -70,3 +75,4 @@ AWS, Azure 및 GCP 통합의 경우, Datadog 에서 모든 메트릭을 수집�
 [3]: /ko/integrations/amazon-rds/#metrics
 [4]: /ko/getting_started/site/
 [5]: /ko/integrations/guide/aws-cloudwatch-metric-streams-with-kinesis-data-firehose/
+[6]: /ko/integrations/oracle-cloud-infrastructure/

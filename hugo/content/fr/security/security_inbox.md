@@ -58,7 +58,7 @@ La boîte de réception Security répond à trois questions :
 
 ## Ce qui apparaît dans la boîte de réception Security {#what-appears-in-security-inbox}
 
-Les règles de la boîte de réception contrôlent quelles découvertes atteignent la boîte de réception Security. Datadog fournit un ensemble de règles de boîte de réception par défaut, compilées par l'équipe de recherche en sécurité de Datadog, qui font ressortir les résultats les plus susceptibles de représenter un risque réel. Vous pouvez examiner ces règles, désactiver des règles individuelles et ajouter vos propres règles.
+Les règles de la boîte de réception contrôlent quelles découvertes atteignent la boîte de réception Security. Datadog fournit un ensemble de règles de boîte de réception par défaut, compilées par Datadog Security Research, qui font ressortir les résultats les plus susceptibles de représenter un risque réel. Vous pouvez examiner ces règles, désactiver des règles individuelles et ajouter vos propres règles.
 
 Les règles sont évaluées dans l'ordre. Pour chaque découverte, Datadog vérifie vos règles depuis le haut jusqu'à ce que l'une d'elles corresponde, puis s'arrête. Si aucune règle ne correspond, la découverte n'entre pas dans la boîte de réception.
 
@@ -99,15 +99,15 @@ Security Inbox prend en compte les risques détectés suivants lors de l'évalua
 
 Security Inbox classe les découvertes en tenant compte d'abord de leur gravité, puis du nombre de risques corrélés, et enfin du nombre de ressources et de services impactés.
 
-- **Gravité (Critique, Élevée, Moyenne et Faible)** : La gravité est déterminée par le [Datadog Security Scoring Framework][10] pour les erreurs de configuration cloud et les risques liés à l'identité, et par le score CVSS 3.1 pour les vulnérabilités.
-- **Nombre de risques détectés** : Lorsque deux découvertes ont la même gravité, celle qui présente le plus grand nombre de risques détectés est priorisée.
-- **Nombre de ressources et de services impactés** : Si deux découvertes partagent à la fois la même gravité et le même nombre de risques détectés, celle qui impacte un plus grand nombre de ressources et de services est priorisée.
+- **Gravité (Critique, Élevée, Moyenne et Faible)** : La gravité est déterminée par le [Datadog Security Scoring Framework][10] pour les erreurs de configuration cloud et les risques liés à l'identité, et par le score CVSS 3.1 pour les vulnérabilités.
+- **Nombre de risques détectés** : Lorsque deux découvertes ont la même gravité, celle qui présente le plus grand nombre de risques détectés est priorisée.
+- **Nombre de ressources et de services impactés** : Si deux découvertes partagent à la fois la même gravité et le même nombre de risques détectés, celle qui impacte un plus grand nombre de ressources et de services est priorisée.
 
-**Remarque** : Le type de découverte, le risque détecté ou la ressource impactée n'influencent pas la priorisation.
+**Remarque** : Le type de découverte, le risque détecté ou la ressource impactée n'influencent pas la priorisation.
 
 ## Suivre la remédiation par rapport aux dates d'échéance {#track-remediation-against-due-dates}
 
-[Règles de date d'échéance][12] attribuent une date limite de remédiation à un résultat en fonction de sa gravité et de son type. Lorsque les dates d'échéance sont configurées, la carte **Remediation SLA** en haut de la boîte de réception Security rapporte la progression par rapport à celles-ci :
+[Règles de date d'échéance][12] attribuent une date limite de remédiation à un résultat en fonction de sa gravité et de son type. Lorsque les dates d'échéance sont configurées, la carte **Remediation SLA** en haut de la boîte de réception Security rapporte la progression par rapport à celles-ci :
 
 | Statut | Signification |
 |---|---|
@@ -117,12 +117,12 @@ Security Inbox classe les découvertes en tenant compte d'abord de leur gravité
 
 Cliquez sur un statut pour filtrer la liste sur ces découvertes. Vous pouvez également filtrer sur le **Statut En retard** depuis la barre de filtre.
 
-Deux autres cartes résument le même ensemble de découvertes :
+Deux autres cartes résument le même ensemble de découvertes :
 
-- **Gravité** : Le nombre de découvertes Critiques et Élevées.
-- **Statut** :
-  - **En attente de triage** : Le nombre de découvertes sans ticket ni responsable.
-  - **En cours** : Le nombre de découvertes qui en ont au moins une.
+- **Gravité** : Le nombre de découvertes Critiques et Élevées.
+- **Statut** :
+  - **En attente de triage** : Le nombre de découvertes sans ticket ni responsable.
+  - **En cours** : Le nombre de découvertes qui en ont au moins une.
 
 ## Examiner les résultats {#investigate-findings}
 
@@ -164,20 +164,25 @@ Pour agir sur plusieurs résultats à la fois, sélectionnez-les et utilisez :
 
 La sélection en masse est disponible sur les tableaux non regroupés et à l'intérieur des groupes développés. Cliquez sur n'importe quel résultat pour ouvrir son panneau latéral, qui affiche les détails complets de la détection et les conseils de remédiation pour ce type de résultat.
 
+## Regrouper les anomalies par correctif {#group-findings-by-fix}
+
+L'onglet **Remediations** regroupe les anomalies par le correctif qui les résout, comme la mise à niveau d'un paquet dans un dépôt ou la mise à jour d'une image de conteneur. Pour plus d'informations, consultez [Remediation Inbox][26].
+
 ## Rapport sur votre boîte de réception {#report-on-your-inbox}
 
-L'onglet **Reporting** affiche un dashboard des tendances de Security Inbox au fil du temps, afin que vous puissiez suivre si la remédiation suit le rythme de la détection.
+L'onglet **Dashboard** affiche les tendances de Security Inbox au fil du temps, afin que vous puissiez vérifier si la remédiation suit le rythme de la détection.
 
-## Utilisez la carte de contexte de sécurité pour identifier et atténuer les vulnérabilités {#use-the-security-context-map-to-identify-and-mitigate-vulnerabilities}
+## Étudier les chemins d'attaque avec Context Graph {#investigate-attack-paths-with-context-graph}
 
-La carte de contexte de sécurité pour [Chemins d'attaque](#supported-finding-types) fournit une vue complète pour aider à identifier et à traiter les points de rupture potentiels. Il cartographie les erreurs de configuration, les lacunes en matière d'autorisations et les vulnérabilités interconnectées que les attaquants pourraient exploiter.
+Pour les anomalies liées aux chemins d'attaque de Cloud Security prises en charge, le **Context Graph** dans le panneau latéral de l'anomalie affiche les ressources et les relations impliquées dans le risque détecté.
 
-Les fonctionnalités clés incluent :
+1. Dans la liste **Finding Type**, à côté de **attack_path**, cliquez sur **Only** pour filtrer les anomalies de Security Inbox.
+1. Cliquez sur une anomalie pour l'afficher dans un panneau latéral. Si un regroupement est appliqué dans Security Inbox, ouvrez un groupe, puis cliquez sur une anomalie dans ce groupe pour l'afficher.
+1. Faites défiler jusqu'au **Context Graph** pour inspecter les ressources et les relations associées à l'anomalie.
 
-- **Évaluation des risques** : La carte permet aux équipes de sécurité d'évaluer l'impact plus large des vulnérabilités et des erreurs de configuration. Cela inclut l'évaluation de la nécessité de mettre à jour les politiques de sécurité---telles que les chemins d'accès et les autorisations---et la compréhension des implications de l'exposition en matière de conformité, en particulier lorsque des données sensibles sont menacées dans le rayon d'impact.
-- **Contexte exploitable pour une réponse immédiate** : La carte inclut des informations sur la propriété des services et d'autres contextes pertinents, permettant aux équipes de prendre des décisions éclairées en temps réel. Les équipes peuvent agir directement depuis la carte en exécutant des workflows intégrés, en partageant des liens vers des problèmes de sécurité et en accédant à la vue de la console AWS des ressources pour une remédiation efficace, le tout sans changer d'outil.
+{{< img src="security/csm/security_graph.png" alt="Graphique montrant les relations entre les instances AWS EC2, les rôles IAM et les compartiments S3" width="100%">}}
 
-{{< img src="security/security_context_map.png" alt="La carte de contexte de sécurité montrant une instance AWS EC2 accessible publiquement avec une erreur de configuration critique" width="100%">}}
+Utilisez le graphique, ainsi que la description de l'anomalie et les recommandations de remédiation associées, pour comprendre le risque et planifier la remédiation. Pour plus d'informations, consultez [Étudier les chemins d'attaque avec Security Graph][25].
 
 ## Customize Security Inbox {#customize-security-inbox}
 
@@ -218,3 +223,5 @@ Pour plus d'informations, consultez [Add to Security Inbox Rules][11] et [Set Du
 [22]: /fr/ddsql_editor/
 [23]: /fr/security/assignee_management/
 [24]: https://app.datadoghq.com/security/configuration/findings-automation?opened-sections=add_to_inbox
+[25]: /fr/security/cloud_security_management/security_graph/
+[26]: /fr/security/remediation_inbox/

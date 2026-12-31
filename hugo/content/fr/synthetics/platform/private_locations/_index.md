@@ -43,12 +43,14 @@ Votre agent d'emplacement privé récupère vos configurations de test depuis le
 
 ## Prérequis {#prerequisites}
 
-Pour utiliser les emplacements privés pour des [tests Continuous Testing][23], vous devez utiliser la version 1.27.0 ou une version ultérieure.
+Pour utiliser les emplacements privés pour des [tests Continuous Testing][23], vous devez utiliser la version 1.27.0 ou une version ultérieure.
 
 {{< tabs >}}
 {{% tab "Docker" %}}
 
-Les emplacements privés sont des conteneurs Docker que vous pouvez installer n'importe où au sein de votre réseau privé. Vous pouvez accéder à l'[image de l'agent d'emplacement privé][101] sur Docker Hub. Il peut s'exécuter sur un système d'exploitation Linux ou Windows si le [moteur Docker][102] est disponible sur votre hôte et peut fonctionner en mode conteneurs Linux.*****
+Les emplacements privés sont des conteneurs Docker que vous pouvez installer n'importe où au sein de votre réseau privé. Vous pouvez accéder à l'[image de l'agent d'emplacement privé][101] sur Docker Hub. Il peut s'exécuter sur un système d'exploitation Linux ou Windows si le [moteur Docker][102] est disponible sur votre host et peut fonctionner en mode conteneurs Linux.*****
+
+Vous pouvez également exécuter le worker d'emplacement privé avec Podman. Consultez l'onglet **Podman** dans [Installer votre emplacement privé](#install-your-private-location).
 
 {{< site-region region="gov,gov2" >}}
 
@@ -65,7 +67,7 @@ Si vous avez besoin de la prise en charge FIPS, utilisez l'[image conforme FIPS]
 [103]: https://www.datadoghq.com/legal/eula/
 
 {{% /tab %}}
-{{% tab "Helm" %}}
+{{% tab "Chart Helm" %}}
 
 Les emplacements privés sont des déploiements Kubernetes que vous pouvez installer sur votre cluster Kubernetes avec Helm. Le [chart Helm][101] peut s'exécuter sur Kubernetes basé sur Linux.
 
@@ -93,12 +95,12 @@ Les exigences de cette machine sont listées dans le tableau ci-dessous. Les scr
 - Windows Private Location 1.71.0 et versions ultérieures : Chrome et Firefox sont inclus. Installez Edge séparément.
 - Windows Private Location 1.70.0 et versions antérieures : Installez Chrome, Edge et Firefox.
 
-Vous devez installer la version 4.7.2 ou ultérieure de .NET sur votre ordinateur avant de pouvoir utiliser le programme dʼinstallation de MSI.
+Vous devez installer la version 4.7.2 ou ultérieure de .NET sur votre ordinateur avant de pouvoir utiliser le programme d'installation de MSI.
 
 **Activer le mode cryptographique FIPS 140-2** : </br>
-Activez les modules cryptographiques conformes aux normes FIPS pour les communications sécurisées. L'hôte Windows doit fonctionner en mode FIPS Windows pour utiliser cette option. Disponible dans l'emplacement privé `v1.63.0` et versions ultérieures.
+Activez les modules cryptographiques conformes aux normes FIPS pour les communications sécurisées. Le host Windows doit fonctionner en mode FIPS Windows pour utiliser cette option. Disponible dans l'emplacement privé `v1.63.0` et versions ultérieures.
 
-{{< img src="synthetics/private_locations/synthetics_pl_windows_fips.png" alt="Assistant Synthetics Private Location Worker, programme d'installation MSI. Le paramètre du mode cryptographique FIPS 140-2 est affiché." style="width:80%;" >}}
+{{< img src="synthetics/private_locations/synthetics_pl_windows_fips_2.png" alt="Assistant Synthetics Private Location Worker, programme d'installation MSI. Le paramètre du mode cryptographique FIPS 140-2 est affiché." style="width:80%;" >}}
 
 [101]: https://ddsynthetics-windows.s3.amazonaws.com/datadog-synthetics-worker-{{< synthetics-worker-version "synthetics-windows-pl" >}}.amd64.msi
 [102]: https://www.datadoghq.com/legal/eula/
@@ -118,7 +120,7 @@ Pour extraire les configurations de test et renvoyer les résultats de test, le 
 
 {{< site-region region="eu" >}}
 
-**Remarque** : Ces domaines pointent vers un ensemble d'adresses IP statiques. Ces adresses sont disponibles sur https://ip-ranges.datadoghq.eu.
+**Remarque** : Ces domaines pointent vers un ensemble d'adresses IP statiques. Ces adresses sont disponibles sur https://ip-ranges.datadoghq.eu.
 
 {{< /site-region >}}
 
@@ -132,7 +134,7 @@ Accédez à [{{< ui >}}Synthetic Monitoring{{< /ui >}} > {{< ui >}}Settings{{< /
 
 {{< img src="synthetics/private_locations/synthetics_pl_add_1.png" alt="Créez un emplacement privé" style="width:90%;">}}
 
-Remplissez les détails de votre emplacement privé :
+Remplissez les détails de votre emplacement privé :
 
 1. Spécifiez le {{< ui >}}Name{{< /ui >}} et le {{< ui >}}Description{{< /ui >}} de votre emplacement privé.
 2. Ajoutez les {{< ui >}}Tags{{< /ui >}} que vous souhaitez associer à votre emplacement privé.
@@ -155,9 +157,15 @@ Si le trafic entre votre emplacement privé et Datadog doit passer par un proxy,
 
 #### Blocage des IP réservées {#blocking-reserved-ips}
 
-Par défaut, les utilisateurs Synthetic peuvent créer des tests Synthetic sur des endpoints en utilisant n'importe quelle IP. Si vous souhaitez empêcher les utilisateurs de créer des tests sur des IP internes sensibles de votre réseau, activez le bouton {{< ui >}}Block reserved IPs{{< /ui >}} pour bloquer un ensemble par défaut de plages d'IP réservées ([registre d'adresses IPv4][6] et [registre d'adresses IPv6][7]) et définissez le paramètre `enableDefaultBlockedIpRanges` associé sur `true` dans votre fichier de configuration généré.
+Les nouveaux emplacements privés bloquent par défaut les plages d'adresses IP réservées ([registre d'adresses IPv4][6] et [registre d'adresses IPv6][7]). Les tests ne peuvent pas atteindre les points de terminaison dans ces plages, sauf si vous les autorisez.
 
-Si certains des endpoints que vous souhaitez tester sont situés dans une ou plusieurs des plages d'IP réservées bloquées, vous pouvez ajouter leurs IP et/ou CIDR aux listes autorisées pour ajouter les paramètres `allowedIPRanges` associés à votre fichier de configuration généré.
+<div class="alert alert-info">Dans la version 1.76.0 du worker et les versions ultérieures, le worker bloque par défaut les plages d'adresses IP réservées pour tous les emplacements privés, et pas seulement pour les nouveaux. Ce paramètre par défaut s'applique si aucun fichier de configuration, aucune variable d'environnement ou aucune option de ligne de commande ne définit <code>enableDefaultBlockedIpRanges</code>.</div>
+
+Certains des points de terminaison que vous souhaitez tester peuvent se trouver dans les plages d'adresses IP réservées bloquées. Pour autoriser l'accès à ceux-ci, ajoutez leurs adresses IP, CIDR ou noms de domaine. Cela ajoute les paramètres `allowedIPRanges` associés à votre fichier de configuration généré. Vous pouvez également saisir des noms de domaine dans le champ {{< ui >}}Allowed domain names{{< /ui >}} pour ajouter le paramètre `allowedDomainNames` associé. Les noms de domaine correspondent au nom de host complet et prennent en charge le caractère générique `*` (par exemple, `*.example.com`). Les requêtes vers un nom de domaine autorisé contournent le blocage des adresses IP réservées.
+
+Pour désactiver complètement le blocage, désactivez {{< ui >}}Block reserved IPs{{< /ui >}} ou réglez `enableDefaultBlockedIpRanges` sur `false` dans votre fichier de configuration. Datadog ne recommande pas cela, car les tests peuvent alors atteindre toutes les plages d'adresses IP réservées. Autorisez plutôt uniquement les adresses dont vos tests ont besoin.
+
+Pour les paramètres de sortie recommandés et des exemples, consultez [Private Location Network Security Hardening][35].
 
 {{< img src="synthetics/private_locations/pl_reserved_ips_1.png" alt="Configurer les IP réservées" style="width:90%;">}}
 
@@ -169,24 +177,26 @@ Après avoir ajouté les options appropriées à votre fichier de configuration 
 
 Datadog ne stocke pas vos secrets ; vous devez donc les stocker localement avant de cliquer sur {{< ui >}}View Installation Instructions{{< /ui >}}.
 
-**Remarque :** Vous devez être en mesure de référencer à nouveau ces secrets si vous décidez d'ajouter d'autres workers ou d'en installer sur un autre hôte.
+**Remarque :** Vous devez être en mesure de référencer à nouveau ces secrets si vous décidez d'ajouter d'autres workers ou d'en installer sur un autre host.
+
+Pour installer le worker, consultez [Installer votre emplacement privé](#install-your-private-location). La section contient des étapes pour Docker, Podman, Kubernetes, Amazon ECS, AWS Fargate, Amazon EKS et Windows.
 
 ### Installer votre emplacement privé {#install-your-private-location}
 
 Vous pouvez utiliser les variables d'environnement `DATADOG_API_KEY`, `DATADOG_ACCESS_KEY`, `DATADOG_SECRET_ACCESS_KEY`, `DATADOG_PUBLIC_KEY_PEM` et `DATADOG_PRIVATE_KEY` dans votre définition de tâche.
 
-Lancez votre emplacement privé sur :
+Lancez votre emplacement privé sur :
 
 {{< tabs >}}
 {{% tab "Docker" %}}
 
-Exécutez cette commande pour démarrer votre worker d'emplacement privé en montant votre fichier de configuration dans le conteneur. Le `$PWD` dans la commande ci-dessous fait référence au répertoire depuis lequel vous exécutez la commande ; remplacez-le donc par le chemin d'accès à l'emplacement où votre fichier `<MY_WORKER_CONFIG_FILE_NAME>.json` est stocké. Le chemin avant les deux-points (l'emplacement sur votre machine hôte) peut être n'importe quel répertoire ; seul le chemin après les deux-points (`/etc/datadog/synthetics-check-runner.json`) doit correspondre exactement, car c'est là que le worker s'attend à trouver sa configuration à l'intérieur du conteneur :
+Exécutez cette commande pour démarrer votre worker d'emplacement privé en montant votre fichier de configuration dans le conteneur. Le `$PWD` dans la commande ci-dessous fait référence au répertoire depuis lequel vous exécutez la commande ; remplacez-le donc par le chemin d'accès à l'emplacement où votre fichier `<MY_WORKER_CONFIG_FILE_NAME>.json` est stocké. Le chemin avant les deux-points (l'emplacement sur votre machine host) peut être n'importe quel répertoire ; seul le chemin après les deux-points (`/etc/datadog/synthetics-check-runner.json`) doit correspondre exactement, car c'est là que le worker s'attend à trouver sa configuration à l'intérieur du conteneur :
 
 ```shell
 docker run -d --restart unless-stopped -v $PWD/<MY_WORKER_CONFIG_FILE_NAME>.json:/etc/datadog/synthetics-check-runner.json datadog/synthetics-private-location-worker:latest
 ```
 
-**Remarque :** Si vous avez bloqué des IP réservées, ajoutez les `NET_ADMIN` [capacités Linux][26] à votre conteneur d'emplacement privé.
+**Remarque** : les fichiers de configuration générés pour les nouveaux emplacements privés bloquent les adresses IP réservées par défaut. Lorsque le blocage des adresses IP réservées est activé, ajoutez la [capacité Linux][26] NET_ADMIN à votre conteneur d'emplacement privé.
 
 Cette commande démarre un conteneur Docker et prépare votre emplacement privé à exécuter des tests. **Datadog recommande d'exécuter le conteneur en mode détaché avec une politique de redémarrage appropriée.**
 
@@ -206,7 +216,7 @@ Cette commande démarre un conteneur Docker et prépare votre emplacement privé
             volumes:
                 - PATH_TO_PRIVATE_LOCATION_CONFIG_FILE:/etc/datadog/synthetics-check-runner.json
     ```
-    **Note:** If you have blocked reserved IPs, add the `NET_ADMIN` [Linux capabilities][26] to your private location container.
+    **Note**: Configuration files generated for new private locations block reserved IPs by default. When reserved IP blocking is enabled, add the NET_ADMIN [Linux capabilities][26] to your private location container.
 
 2. Démarrez votre conteneur avec :
 
@@ -218,18 +228,46 @@ Cette commande démarre un conteneur Docker et prépare votre emplacement privé
 {{< /tab >}}
 
 {{% tab "Podman" %}}
-La configuration de Podman est très similaire à celle de Docker, cependant, vous devez définir `NET_RAW` comme capacité supplémentaire pour prendre en charge les tests ICMP.
 
-1. Exécutez `sysctl -w "net.ipv4.ping_group_range = 0 2147483647"` depuis l'hôte où le conteneur s'exécute.
-2. Exécutez cette commande pour démarrer votre worker d'emplacement privé en montant votre fichier de configuration sur le conteneur. Assurez-vous que votre fichier `<MY_WORKER_CONFIG_FILE_NAME>.json` est accessible pour être monté sur le conteneur :
+La configuration de Podman est similaire à celle de Docker, avec ces différences :
+
+- Pour exécuter des tests ICMP, autorisez le ping non privilégié sur le host et ajoutez la capacité `NET_RAW`.
+- Podman n'a pas de démon. Une politique de redémarrage redémarre le worker s'il s'arrête, mais pas après le redémarrage du host. Pour démarrer le worker au démarrage, consultez l'étape 3.
+
+Ces étapes exécutent le worker en tant que conteneur rootless, ce qui est la valeur par défaut lorsque vous exécutez `podman` sans `sudo`.
+
+1. Autorisez le ping non privilégié sur le host. Les conteneurs rootless envoient le trafic ICMP via les sockets ping du host. Sans ce paramètre, les tests ICMP signalent une perte de paquets de 100 % :
 
    ```shell
-   podman run --cap-add=NET_RAW --rm -it -v $PWD/<MY_WORKER_CONFIG_FILE_NAME>.json:/etc/datadog/synthetics-check-runner.json gcr.io/datadoghq/synthetics-private-location-worker:latest
+   sudo sysctl -w "net.ipv4.ping_group_range=0 2147483647"
    ```
 
-   Si vous avez configuré des adresses IP réservées bloquées, ajoutez les capacités Linux `NET_ADMIN` à votre conteneur d'emplacement privé.
+   Ce paramètre est réinitialisé lorsque le host redémarre. Pour le conserver, ajoutez-le à un fichier dans `/etc/sysctl.d/` :
 
-Cette commande démarre un conteneur Podman et rend votre emplacement privé prêt à exécuter des tests. Datadog recommande d'exécuter le conteneur en mode détaché avec une politique de redémarrage appropriée.
+   ```shell
+   echo "net.ipv4.ping_group_range=0 2147483647" | sudo tee /etc/sysctl.d/99-synthetics-ping.conf
+   ```
+
+2. Exécutez cette commande pour démarrer votre worker d'emplacement privé en mode détaché, avec votre fichier de configuration monté sur le conteneur. Remplacez `$PWD` par le répertoire qui contient votre fichier `<MY_WORKER_CONFIG_FILE_NAME>.json`. Conservez le chemin après le deux-points, `/etc/datadog/synthetics-check-runner.json`, comme indiqué :
+
+   ```shell
+   podman run -d --restart always --cap-add=NET_RAW -v $PWD/<MY_WORKER_CONFIG_FILE_NAME>.json:/etc/datadog/synthetics-check-runner.json gcr.io/datadoghq/synthetics-private-location-worker:latest
+   ```
+
+   - Si vous bloquez des adresses IP réservées, ajoutez également `--cap-add=NET_ADMIN`.
+   - Sur les hosts avec SELinux en mode enforcing, tels que Fedora ou RHEL, ajoutez `:Z` à la fin du montage de volume. Cela permet au conteneur de lire le fichier de configuration.
+
+3. Pour démarrer le worker au redémarrage du host, activez le service `podman-restart` au niveau utilisateur. Ce service démarre les conteneurs qui utilisent la politique de redémarrage `always`. Activez également le lingering, afin que les services de votre utilisateur démarrent au démarrage sans session de connexion :
+
+   ```shell
+   systemctl --user enable podman-restart.service
+   sudo loginctl enable-linger $USER
+   ```
+
+   Sur Podman 4.4 et versions ultérieures, vous pouvez utiliser un fichier Quadlet à la place pour exécuter le worker en tant que service systemd. Pour plus d'informations, consultez la [documentation Podman Quadlet][101].
+
+[101]: https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html
+
 {{< /tab >}}
 
 {{% tab "Déploiement Kubernetes" %}}
@@ -273,7 +311,7 @@ Pour déployer le worker d'emplacements privés de manière sécurisée, configu
               secretName: private-location-worker-config
     ```
 
-    **Note:** If you have blocked reserved IPs, add the `NET_ADMIN` [Linux capabilities][26] to your private location container.
+    **Note**: Configuration files generated for new private locations block reserved IPs by default. When reserved IP blocking is enabled, add the NET_ADMIN [Linux capabilities][26] to your private location container.
 
 3. Appliquez la configuration :
 
@@ -287,11 +325,18 @@ Pour OpenShift, exécutez l'emplacement privé avec le SCC `anyuid`. Ceci est re
 
 {{< /tab >}}
 
-{{% tab "Helm Chart" %}}
+{{% tab "Chart Helm" %}}
+
+Le [chart Helm Datadog Synthetic Monitoring Private Location][2] prend en charge deux modes de déploiement :
+
+- **Standard (conteneur unique)** : exécute tous les processus worker dans un seul conteneur et utilise `iptables` (`NET_ADMIN`) pour le blocage des adresses IP réservées.
+- **Non-root (multi-conteneur)** : exécute des conteneurs non-root distincts dans un seul pod sans `sudo`, `NET_ADMIN` ou `allowPrivilegeEscalation`. Les règles de pare-feu sont appliquées avec une NetworkPolicy Kubernetes.
+
+#### Standard (conteneur unique) {#standard-single-container}
 
 Vous pouvez définir des variables d'environnement dans vos paramètres de configuration qui pointent vers des secrets que vous avez déjà configurés. Pour créer des variables d'environnement avec des secrets, consultez la [documentation Kubernetes][3].
 
-Méthode alternative :
+Méthode alternative :
 
 1. Ajoutez le [Datadog Synthetics Private Location][2] à vos dépôts Helm :
 
@@ -306,11 +351,28 @@ Méthode alternative :
     helm install <RELEASE_NAME> datadog/synthetics-private-location --set-file configFile=<MY_WORKER_CONFIG_FILE_NAME>.json
     ```
 
-**Remarque :** Si vous avez bloqué des IP réservées, ajoutez les `NET_ADMIN` [capacités Linux][26] à votre conteneur d'emplacement privé.
+**Remarque** : les fichiers de configuration générés pour les nouveaux emplacements privés bloquent les adresses IP réservées par défaut. En mode conteneur unique, ajoutez la [capacité Linux][26] `NET_ADMIN` à votre conteneur d'emplacement privé lorsque le blocage des adresses IP réservées est activé.
+
+#### Non-root (multi-conteneur) {#non-root-multi-container}
+
+Configurez `multiContainer.enabled=true` pour exécuter `worker`, `deno-executor`, `browser-pool` et `traceroute-server` en tant que conteneurs distincts dans un seul pod. Aucun de ces conteneurs n'utilise `sudo`, `NET_ADMIN` ou `allowPrivilegeEscalation`. Ce mode fonctionne sur les clusters qui appliquent `allowPrivilegeEscalation: false` et `readOnlyRootFilesystem: true`.
+
+Ce mode nécessite la version 1.75.0 ou ultérieure de l'image du worker d'emplacement privé et la version 1.1.0 ou ultérieure du chart Helm.
+
+Pour obtenir les instructions d'installation et les détails de configuration, consultez le fichier README du chart Helm :
+
+- [Déploiement multi-conteneur][36] : étapes d'installation, configuration du Secret browser-pool et configuration de la norme `restricted` Pod Security Standard.
+- [Modifications du pare-feu][37] : comportement de Kubernetes NetworkPolicy et exemples YAML.
+- [OpenShift][38] : SecurityContextConstraints (SCC), UID non-root fixes et configuration du port DNS OpenShift `5353`.
+- [Valeurs du chart][39] : référence complète des valeurs du chart Helm.
 
 [2]: https://github.com/DataDog/helm-charts/tree/main/charts/synthetics-private-location
 [3]: https://kubernetes.io/docs/tasks/inject-data-application/distribute-credentials-secure/#define-container-environment-variables-using-secret-data
 [26]: https://docs.docker.com/engine/containers/run/#runtime-privilege-and-linux-capabilities
+[36]: https://github.com/DataDog/helm-charts/tree/main/charts/synthetics-private-location#multi-container-deployment
+[37]: https://github.com/DataDog/helm-charts/tree/main/charts/synthetics-private-location#firewall-changes
+[38]: https://github.com/DataDog/helm-charts/tree/main/charts/synthetics-private-location#openshift
+[39]: https://github.com/DataDog/helm-charts/tree/main/charts/synthetics-private-location#values
 
 {{< /tab >}}
 
@@ -347,7 +409,7 @@ Créez une nouvelle définition de tâche EC2 qui correspond à ce qui suit. Rem
 ```
 **Remarques :**
 
-- Si vous avez bloqué des adresses IP réservées, configurez un [linuxParameters][31] pour accorder des capacités `NET_ADMIN` à vos conteneurs d'emplacement privé.
+- Les fichiers de configuration générés pour les nouveaux emplacements privés bloquent les adresses IP réservées par défaut. Lorsque le blocage des adresses IP réservées est activé, ajoutez la [capacité Linux][31] NET_ADMIN à votre conteneur d'emplacement privé.
 - Si vous utilisez les variables d'environnement `DATADOG_API_KEY`, `DATADOG_ACCESS_KEY`, `DATADOG_SECRET_ACCESS_KEY`, `DATADOG_PUBLIC_KEY_PEM` et `DATADOG_PRIVATE_KEY`, vous n'avez pas besoin de les inclure dans la section `"command": [ ]`.
 
 [31]: https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_LinuxParameters.html
@@ -387,13 +449,13 @@ Créez une nouvelle définition de tâche Fargate qui correspond à ce qui suit.
 }
 ```
 
-**Remarque :** Étant donné que l'option de pare-feu d'emplacement privé n'est pas prise en charge sur AWS Fargate, le paramètre `enableDefaultBlockedIpRanges` ne peut pas être défini sur `true`.
+**Remarque** : AWS Fargate ne prend pas en charge la capacité `NET_ADMIN`. Le worker ne peut donc pas utiliser les règles `iptables` pour bloquer les [adresses IP réservées](#blocking-reserved-ips). Le worker bloque toujours les adresses IP réservées pour les tests d'API. Dans la version 1.76.0 du worker et les versions ultérieures, il les bloque également pour les tests de navigateur Chrome et Edge. Utilisez la version 1.77.0 ou ultérieure, qui bloque également les adresses de bouclage pour les tests de navigateur utilisant un proxy. Sans `iptables`, le worker applique lui-même ces blocages, sans la protection supplémentaire des règles au niveau du noyau.
 
 {{< /tab >}}
 
 {{% tab "Fargate avec AWS Secrets Manager" %}}
 
-Créez un secret dans AWS Secrets Manager pour stocker tout ou partie de la configuration d'emplacement privé générée précédemment. Gardez à l'esprit que le `publicKey` ne peut pas être conservé tel quel dans le fichier de configuration. Par exemple :
+Créez un secret dans AWS Secrets Manager pour stocker tout ou partie de la configuration d'emplacement privé générée précédemment. Gardez à l'esprit que le `publicKey` ne peut pas être conservé tel quel dans le fichier de configuration. Par exemple :
 
 ```json
 {
@@ -474,7 +536,7 @@ Si vous n'avez pas enregistré toute la configuration dans Secrets Manager, vous
 }
 ```
 
-**Remarque :** Étant donné que l'option de pare-feu d'emplacement privé n'est pas prise en charge sur AWS Fargate, le paramètre `enableDefaultBlockedIpRanges` ne peut pas être défini sur `true`.
+**Remarque** : AWS Fargate ne prend pas en charge la capacité `NET_ADMIN`. Le worker ne peut donc pas utiliser les règles `iptables` pour bloquer les [adresses IP réservées](#blocking-reserved-ips). Le worker bloque toujours les adresses IP réservées pour les tests d'API. Dans la version 1.76.0 du worker et les versions ultérieures, il les bloque également pour les tests de navigateur Chrome et Edge. Utilisez la version 1.77.0 ou ultérieure, qui bloque également les adresses de bouclage pour les tests de navigateur utilisant un proxy. Sans `iptables`, le worker applique lui-même ces blocages, sans la protection supplémentaire des règles au niveau du noyau.
 
 [25]: https://docs.aws.amazon.com/AmazonECS/latest/developerguide/specifying-sensitive-data-tutorial.html
 
@@ -521,7 +583,7 @@ Si vous n'avez pas enregistré toute la configuration dans Secrets Manager, vous
               name: private-location-worker-config
     ```
 
-    **Note:** If you have blocked reserved IPs, configure a security context to grant `NET_ADMIN` [Linux capabilities][26] to your private location containers.
+    **Note**: Configuration files generated for new private locations block reserved IPs by default. When reserved IP blocking is enabled, add the NET_ADMIN [Linux capabilities][26] to your private location container.
 
 3. Appliquez la configuration :
 
@@ -547,25 +609,21 @@ Si vous n'avez pas enregistré toute la configuration dans Secrets Manager, vous
 
 1. Vous pouvez appliquer les options de configuration suivantes :
 
-   {{< img src="synthetics/private_locations/synthetics_pl_windows_fips.png" alt="Assistant Synthetics Private Location Worker, programme d'installation MSI. Le paramètre du mode cryptographique FIPS 140-2 est affiché." style="width:80%;" >}}
-
-   Appliquer les règles du pare-feu nécessitées par ce programme au pare-feu Windows
-   : Autorisez le programme dʼinstallation à appliquer les règles du pare-feu lors de lʼinstallation et à les supprimer lors de la désinstallation.
-
-   Appliquer des règles pour bloquer les IP réservées dans le pare-feu Windows
-   : Configurez des règles pour bloquer Chrome, Firefox et Edge (si installés) et ajoutez des règles pour bloquer des plages dʼadresses IP réservées sortantes dans le pare-feu Windows.
+   {{< img src="synthetics/private_locations/synthetics_pl_windows_fips_2.png" alt="Assistant Synthetics Private Location Worker, programme d'installation MSI. Le paramètre du mode cryptographique FIPS 140-2 est affiché." style="width:80%;" >}}
 
    Activer la journalisation de fichier
-   : Autorisez le worker dʼemplacement privé Synthetics à logguer des fichiers dans le répertoire dʼinstallation.
+   : Autorisez le worker d'emplacement privé Synthetics à logguer des fichiers dans le répertoire d'installation.
 
    Jours de rotation des logs
    : indique le nombre de jours pendant lesquels les logs sont conservés avant leur suppression du système local.
 
    Verbosité des logs
-   : indique la verbosité de la console et du logging de fichiers pour le worker de lʼemplacement privé Synthetics.
+   : indique la verbosité de la console et du logging de fichiers pour le worker de l'emplacement privé Synthetics.
 
    Activer le mode cryptographique FIPS 140-2
-   : Activer les modules cryptographiques conformes à la norme FIPS pour des communications sécurisées. L'hôte Windows doit fonctionner en mode FIPS Windows pour utiliser cette option. Disponible dans Private Location v1.63.0 et versions ultérieures.
+   : Activer les modules cryptographiques conformes à la norme FIPS pour des communications sécurisées. Le host Windows doit fonctionner en mode FIPS Windows pour utiliser cette option. Disponible dans Private Location v1.63.0 et versions ultérieures.
+
+   <div class="alert alert-info">Le pare-feu Windows ne peut pas bloquer les adresses de bouclage. L'emplacement privé bloque toujours d'autres plages d'adresses IP réservées et privées pour les tests de navigateur Chrome, Edge et Firefox.</div>
 
 1. Cliquez sur {{< ui >}}Next{{< /ui >}} et {{< ui >}}Install{{< /ui >}} pour démarrer le processus d'installation.
 
@@ -595,24 +653,17 @@ Une fois le processus terminé, cliquez sur {{< ui >}}Finish{{< /ui >}} sur la p
      msiexec /i datadog-synthetics-worker-{{< synthetics-worker-version "synthetics-windows-pl" >}}.amd64.msi /quiet /qn CONFIG_FILEPATH=<path_to_your_worker_config_file>
      ```
 
-Dʼautres paramètres peuvent être ajoutés :
+D'autres paramètres peuvent être ajoutés :
 
 | Paramètre optionnel | Définition | Valeur | Valeur par défaut | Type |
 |---|---|---|---|---|
-| APPLYDEFAULTFIREWALLRULES | Applique les règles de pare-feu nécessaires au programme. | 1 | N/A | 0: Désactivé<br>1: Activé |
-| APPLYFIREWALLDEFAULTBLOCKRULES | Bloque les adresses IP réservées pour chaque navigateur installé (Chrome, Edge et Firefox). Le blocage des connexions de bouclage n'est pas possible dans le Pare-feu Windows. | 0 | N/A | 0: Désactivé<br>1: Activé |
 | LOGGING_ENABLED | Lorsqu'il est activé, cela configure la journalisation des fichiers. Ces logs sont stockés dans le répertoire d'installation sous le dossier logs. | 0 | `--enableFileLogging` | 0: Désactivé<br>1: Activé |
 | LOGGING_VERBOSITY | Configure la verbosité de la journalisation pour le programme. Ceci impacte les logs de console et de fichiers. | Cela affecte les logs de la console et des fichiers. | `-vvv` | `-v`: Erreur<br>`-vv`: Avertissement<br>`-vvv`: Info<br>`vvvv`: Débogage |
 | LOGGING_MAXDAYS | Nombre de jours pour conserver les logs de fichiers sur le système avant de les supprimer. Peut être n'importe quel nombre lors de l'exécution d'une installation sans assistance. | 7 | `--logFileMaxDays` | Entier |
 | CONFIG_FILEPATH | Ceci doit être remplacé par le chemin d'accès à votre fichier de configuration JSON pour Synthetics Private Location Worker. Entourez ce chemin de guillemets si votre chemin contient des espaces. | <None> | `--config` | Chaîne |
+| ENABLE_FIPS | Active le mode cryptographique FIPS 140-2. Le host Windows doit fonctionner en mode FIPS Windows pour utiliser cette option. Disponible pour les emplacements privés à partir de la version 1.63.0. | 0 | N/A | 0: Désactivé<br>1: Activé |
 
-Pour activer le mode cryptographique FIPS 140-2, définissez la variable d'environnement `ENABLE_FIPS=1` avant d'exécuter l'exécutable du worker. L'hôte Windows doit fonctionner en mode FIPS Windows pour utiliser cette option. Disponible dans Private Location v1.63.0 et versions ultérieures.
-
-Exemple :
-
-```cmd
-set ENABLE_FIPS=1 && .\synthetics-pl-worker.exe --config "<PathToYourConfiguration>"
-```
+**Remarque** : le pare-feu Windows ne peut pas bloquer les adresses de bouclage. L'emplacement privé bloque toujours d'autres plages d'adresses IP réservées et privées pour les tests de navigateur Chrome, Edge et Firefox.
 
 [101]: https://ddsynthetics-windows.s3.amazonaws.com/datadog-synthetics-worker-{{< synthetics-worker-version "synthetics-windows-pl" >}}.amd64.msi
 
@@ -655,25 +706,21 @@ par défaut : <code>C:\Program Files\Datadog-Synthetics\Synthetics</code>.</div>
 
 {{% tab "Windows autonome" %}}
 
-Pour installer des certificats racine pour des emplacements privés sur un processus Windows autonome avec `synthetics-private-location.exe`, suivez les étapes suivantes :
+Pour installer des certificats racine pour des emplacements privés sur un processus Windows autonome avec `synthetics-pl-worker.exe`, suivez les étapes suivantes :
 
 1. Ouvrez votre invite de commande Windows ou PowerShell.
 
 2. Définissez la variable d'environnement et appelez l'exécutable.
 
-Exemple :
+Exemple :
 
 ```text
-set NODE_EXTRA_CA_CERTS=C:\Program Files\Datadog-Synthetics\Synthetics\CACert.pem && .\synthetics-private-location.exe --config "C:\ProgramData\Datadog-Synthetics\Synthetics\worker-config.json"
+set NODE_EXTRA_CA_CERTS=C:\Program Files\Datadog-Synthetics\Synthetics\CACert.pem && .\synthetics-pl-worker.exe --config "C:\ProgramData\Datadog-Synthetics\worker-config.json"
 ```
 
-Pour activer le mode cryptographique FIPS 140-2, incluez `ENABLE_FIPS=1` :
+Le mode cryptographique FIPS 140-2 n'est pas disponible pour le worker Windows autonome. Il s'applique uniquement au service Windows. Activez le mode FIPS lors de l'installation avec l'option **Enable FIPS 140-2 cryptographic mode** ou le paramètre MSI `ENABLE_FIPS=1`. Pour les paramètres de l'installateur, consultez la section [Installer votre emplacement privé][101].
 
-```text
-set ENABLE_FIPS=1 && set NODE_EXTRA_CA_CERTS=C:\Program Files\Datadog-Synthetics\Synthetics\CACert.pem && .\synthetics-private-location.exe --config "C:\ProgramData\Datadog-Synthetics\Synthetics\worker-config.json"
-```
-
-L'hôte Windows doit fonctionner en mode FIPS Windows pour utiliser cette option. Disponible dans Private Location v1.63.0 et versions ultérieures.
+[101]: /fr/synthetics/platform/private_locations/?tab=windowsviacli#install-your-private-location
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -722,7 +769,7 @@ readinessProbe:
 
 {{% /tab %}}
 
-{{% tab "Helm Chart" %}}
+{{% tab "Chart Helm" %}}
 
 ```yaml
 livenessProbe:
@@ -749,7 +796,7 @@ readinessProbe:
 "healthCheck": {
   "retries": 3,
   "command": [
-    "CMD-SHELL", "/usr/bin/wget", "-O", "/dev/null", "-q", "http://localhost:8080/liveness"
+    "CMD-SHELL", "wget -O /dev/null -q http://localhost:8080/liveness || exit 1"
   ],
   "timeout": 2,
   "interval": 10,
@@ -799,11 +846,11 @@ readinessProbe:
 
 #### Configurations supplémentaires de vérification de l'état de santé {#additional-health-check-configurations}
 
-<div class="alert alert-warning">Cette méthode d'ajout de vérifications de l'état de santé des emplacements privés n'est plus prise en charge. Datadog recommande d'utiliser des sondes de vivacité et de préparation.</div>
+<div class="alert alert-warning">Cette méthode d'ajout de checks de l'état de santé des emplacements privés n'est plus prise en charge. Datadog recommande d'utiliser des sondes de vivacité et de préparation.</div>
 
 Le fichier `/tmp/liveness.date` des conteneurs d'emplacement privé est mis à jour après chaque interrogation réussie de Datadog (2s par défaut). Le conteneur est considéré comme non sain si aucune interrogation n'a été effectuée depuis un certain temps, par exemple : aucune récupération au cours de la dernière minute.
 
-Utilisez la configuration ci-dessous pour configurer les vérifications de l'état de santé sur vos conteneurs avec `livenessProbe` :
+Utilisez la configuration ci-dessous pour configurer les checks de l'état de santé sur vos conteneurs avec `livenessProbe` :
 
 {{< tabs >}}
 
@@ -839,7 +886,7 @@ livenessProbe:
 
 {{% /tab %}}
 
-{{% tab "Helm Chart" %}}
+{{% tab "Chart Helm" %}}
 
 ```yaml
 livenessProbe:
@@ -928,7 +975,7 @@ Ensuite, exécutez la [commande de configuration en fonction de votre environnem
 
 Les versions de Chrome, Edge et Firefox dans l'image `latest` sont mises à jour à chaque version d'emplacement privé après avoir été testées. Par conséquent, elles peuvent être plus anciennes que les versions les plus récentes publiées par les fournisseurs de navigateurs. Utilisez l'image `browsers-latest` pour exécuter les navigateurs les plus récents et leurs correctifs de sécurité plus rapidement, ce qui réduit les vulnérabilités de navigateur (CVE) signalées pour votre emplacement privé.
 
-L'image `browsers-latest` est reconstruite chaque semaine. Pour l'utiliser, récupérez le tag `browsers-latest` au lieu de `latest` :
+L'image `browsers-latest` est reconstruite chaque semaine. Pour l'utiliser, récupérez le tag `browsers-latest` au lieu de `latest` :
 
 ```shell
 docker run -d --restart unless-stopped -v $PWD/<MY_WORKER_CONFIG_FILE_NAME>.json:/etc/datadog/synthetics-check-runner.json datadog/synthetics-private-location-worker:browsers-latest
@@ -936,11 +983,11 @@ docker run -d --restart unless-stopped -v $PWD/<MY_WORKER_CONFIG_FILE_NAME>.json
 
 Pour épingler un agent à une version hebdomadaire spécifique, utilisez le tag daté et immuable publié avec celui-ci, sous la forme `X.Y.Z-rc.N-browsers-YYYY-MM-DD`. Une image conforme à la norme FIPS est publiée sous la forme `datadog/synthetics-private-location-worker-fips:browsers-latest`.
 
-**Remarque** : L'image `browsers-latest` sacrifie la stabilité au profit des versions de navigateur les plus récentes. Ces navigateurs ne sont pas validés sur les emplacements gérés par Datadog ; les tests de navigateur peuvent donc être moins stables que ceux utilisant la dernière image.
+**Remarque** : l'image `browsers-latest` privilégie les versions de navigateur les plus récentes au détriment de la stabilité. Ces navigateurs ne sont pas validés sur les emplacements gérés par Datadog, de sorte que les tests de navigateur peuvent être moins stables que ceux utilisant la dernière image.
 
 ### Testez votre endpoint interne {#test-your-internal-endpoint}
 
-Lorsqu'au moins un worker d'emplacement privé a commencé à envoyer des données à Datadog, le statut de l'emplacement privé devient vert :
+Lorsqu'au moins un worker d'emplacement privé a commencé à envoyer des données à Datadog, le statut de l'emplacement privé devient vert :
 
 {{< img src="synthetics/private_locations/pl_reporting.png" alt="Rapports d'emplacement privé" style="width:90%;">}}
 
@@ -948,11 +995,11 @@ Vous pouvez voir un état de santé `REPORTING` et un état de monitor associé 
 
 {{< img src="synthetics/private_locations/pl_monitoring_table_reporting_1.png" alt="État de santé et état du monitor de l'emplacement privé" style="width:100%;">}}
 
-Commencez à tester votre premier endpoint interne en lançant un test rapide dessus. Vérifiez que vous obtenez la réponse attendue :
+Commencez à tester votre premier endpoint interne en lançant un test rapide dessus. Vérifiez que vous obtenez la réponse attendue :
 
 {{< img src="synthetics/private_locations/pl_fast_test.mp4" alt="Test rapide sur emplacement privé" video="true" width="90%">}}
 
-**Remarque :** Datadog envoie uniquement le trafic sortant depuis votre emplacement privé, aucun trafic entrant n'est transmis.
+**Remarque :** Datadog envoie uniquement le trafic sortant depuis votre emplacement privé, aucun trafic entrant n'est transmis.
 
 ## Lancez des tests Synthetic depuis votre emplacement privé {#launch-synthetic-tests-from-your-private-location}
 
@@ -982,7 +1029,7 @@ Pour en savoir plus, consultez la section [Surveillance des emplacements privés
 
 Par défaut, seuls les utilisateurs disposant du rôle Datadog Admin peuvent créer des emplacements, les supprimer et consulter les directives d'installation connexes.
 
-Les utilisateurs disposant des [rôles Datadog Admin et Datadog Standard][20] peuvent afficher les emplacements privés, rechercher des emplacements privés et attribuer des tests Synthetic aux emplacements privés. Accordez l'accès à la [page **Emplacements privés**][22] en mettant à niveau votre utilisateur vers l'un de ces deux [rôles par défaut][19].
+Les utilisateurs disposant des [rôles Datadog Admin et Datadog Standard][40] peuvent afficher les emplacements privés, rechercher des emplacements privés et attribuer des tests Synthetic aux emplacements privés. Accordez l'accès à la [page **Private Locations**][22] en attribuant à votre compte utilisateur l'un de ces deux [rôles par défaut][40].
 
 Si vous utilisez la [fonctionnalité de rôle personnalisé][21], ajoutez votre utilisateur à un rôle personnalisé qui inclut les autorisations `synthetics_private_location_read` et `synthetics_private_location_write`.
 
@@ -1028,7 +1075,6 @@ Restreindre un emplacement privé peut empêcher d'autres utilisateurs de l'ajou
 [17]: /fr/synthetics/metrics/
 [18]: /fr/synthetics/private_locations/dimensioning
 [19]: /fr/synthetics/private_locations/monitoring
-[20]: /fr/account_management/rbac/permissions
 [21]: /fr/account_management/rbac#custom-roles
 [22]: https://app.datadoghq.com/synthetics/settings/private-locations
 [23]: /fr/continuous_testing/cicd_integrations/configuration
@@ -1043,3 +1089,6 @@ Restreindre un emplacement privé peut empêcher d'autres utilisateurs de l'ajou
 [32]: /fr/synthetics/platform/private_locations/configuration
 [33]: /fr/synthetics/guide/kerberos-authentication/
 [34]: https://ddsynthetics-windows.s3.amazonaws.com/datadog-synthetics-worker-{{< synthetics-worker-version "synthetics-windows-pl" >}}.amd64.msi
+
+[35]: /fr/synthetics/platform/private_locations/network_security/
+[40]: /fr/account_management/rbac/#datadog-default-roles

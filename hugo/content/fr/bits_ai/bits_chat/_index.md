@@ -39,7 +39,7 @@ title: Bits Chat
 
 Bits Chat vous aide à rechercher et à agir dans Datadog en utilisant le langage naturel. Demandez-lui d'enquêter sur un incident, d'explorer votre télémétrie, de créer un dashboard ou d'interroger vos données avec DDSQL, et il vous répond via un chat conversationnel, au lieu de vous inviter à construire la requête vous-même.
 
-Bits Chat est disponible dans l'application web Datadog, l'application mobile et Slack. Consultez [Utiliser Bits Chat][1] pour l'ouvrir depuis chaque interface.
+Bits Chat est disponible dans l'application web Datadog, l'application mobile, Slack et Microsoft Teams. Consultez [Utiliser Bits Chat][1] pour l'ouvrir depuis chaque interface. Pour utiliser Bits Chat dans votre terminal, essayez [Bits CLI][5].
 
 {{< img src="bits_ai/getting_started/bits_assistant_full_page.png" alt="Interface Bits Chat pleine page avec des tâches suggérées" style="width:100%;">}}
 
@@ -76,13 +76,19 @@ Les discussions sont privées par défaut. Pour en partager une, cliquez sur {{<
 
 Les liens partagés expirent automatiquement (consultez la date d'expiration dans la boîte de dialogue {{< ui >}}Share Chat{{< /ui >}}). Pour arrêter le partage, ouvrez {{< ui >}}Share Chat{{< /ui >}} et sélectionnez {{< ui >}}Private Chat{{< /ui >}}.
 
+## Mode Turbo {#turbo-mode}
+
+Dans l'application web Datadog, Bits Chat propose deux modes : {{< ui >}}Standard{{< /ui >}} et {{< ui >}}Turbo{{< /ui >}}. Le mode Turbo fournit des réponses plus rapides de la même qualité. Une réponse Turbo peut consommer jusqu'à deux fois plus de [crédits IA][6] qu'une réponse Standard. Pour changer de mode, sélectionnez {{< ui >}}Standard{{< /ui >}} ou {{< ui >}}Turbo{{< /ui >}} dans le champ de saisie du chat.
+
+L'utilisation du mode Turbo compte comme une utilisation de Bits Chat, au titre des mêmes [limites de crédits IA][7] que l'utilisation Standard. La métrique `datadog.estimated_usage.bits_chat.ai_credits` ne dispose d'aucun tag permettant de distinguer l'utilisation Turbo de l'utilisation Standard.
+
 ## Rapports {#reports}
 
 La page Reports de Bits Chat offre une visibilité sur la manière dont votre organisation utilise Bits Chat. Accédez à [**Bits AI** > **Chat** > **Rapports**][4] pour afficher :
 
-- **Utilisateurs principaux** : Voir quels membres de l'équipe utilisent le plus Bits Chat, classés par nombre de conversations.
+- **Utilisateurs principaux** : Voir quels membres de l'équipe utilisent le plus Bits Chat, classés par nombre de conversations.
 - **Usage trends** : Suivez le volume de conversations au fil du temps pour comprendre l'adoption et identifier les modèles d'utilisation.
-- **Répartition des intentions des conversations** : Voyez comment les conversations se répartissent par catégorie d'intention, telles que l'investigation de problèmes, l'exploration de la télémétrie, l'apprentissage des concepts Datadog et la configuration de l'observabilité.
+- **Répartition des intentions des conversations** : Voyez comment les conversations se répartissent par catégorie d'intention, telles que l'investigation de problèmes, l'exploration de la télémétrie, l'apprentissage des concepts Datadog et la configuration de l'observabilité.
 
 Utilisez ces informations pour comprendre les modèles d'adoption, identifier les utilisateurs les plus actifs pour le partage des meilleures pratiques et évaluer quels cas d'utilisation apportent le plus de valeur à votre organisation.
 
@@ -93,3 +99,6 @@ Utilisez ces informations pour comprendre les modèles d'adoption, identifier le
 [2]: /fr/account_management/rbac/?tab=datadogapplication#update-a-role
 [3]: https://app.datadoghq.com/ask
 [4]: https://app.datadoghq.com/ask/usage
+[5]: /fr/bits_ai/bits_chat/bits_cli/
+[6]: /fr/account_management/billing/ai_credits/
+[7]: /fr/account_management/billing/ai_credit_limits/

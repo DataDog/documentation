@@ -6,17 +6,22 @@ title: Contrôle d'accès granulaire
 ---
 ## Gérez l'accès aux ressources individuelles {#manage-access-to-individual-resources}
 
-Certaines ressources vous permettent de restreindre l'accès aux ressources individuelles par rôles, [équipes][1] ou utilisateurs.
+Certaines ressources vous permettent de restreindre l'accès à des ressources individuelles en fonction des rôles, des [Teams][1], des utilisateurs ou des agents.
 
 Utilisez les différentes entités principales pour contrôler les schémas d'accès dans votre organisation et favoriser le partage des connaissances et la collaboration :
 - Utilisez les équipes pour associer l'accès aux groupes fonctionnels de vos organisations. Par exemple, restreignez la modification d'un dashboard à l'équipe d'application qui le possède.
 - Utilisez les rôles pour associer l'accès aux personas. Par exemple, restreignez la modification des méthodes de paiement aux administrateurs de facturation.
 - Attribuez l'accès à des utilisateurs individuels uniquement lorsque cela est nécessaire.
+- Accordez l'accès à un agent lorsqu'il doit lire ou modifier une ressource restreinte. Par exemple, donnez à un agent IA Bits AI un accès en modification à un moniteur restreint.
 
 
 | Ressources prises en charge avec contrôle d'accès granulaire | Accès basé sur les équipes | Accès basé sur les rôles | Accès basé sur les utilisateurs / comptes de service |
 |--------------------------------------------------|-------------------|-------------------|-------------------------------------|
-| [Applications][13]                                       | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [Politiques d'accès d'AI Gateway][33]                 | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [Dérogations à la capture des données d'AI Gateway][33]          | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [Fournisseurs d'AI Gateway][33]                       | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [Règles de routage d'AI Gateway][33]                   | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [Apps][13]                                       | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Comptes AWS][11]                               | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Enregistrements d'applications Azure][11]                    | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Projets de gestion du travail][10]                   | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
@@ -28,13 +33,16 @@ Utilisez les différentes entités principales pour contrôler les schémas d'ac
 | [Gravité dynamique][26]                           | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Experiments][27]                                | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Feature Flags][25]                              | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [Environnements de Feature Flags][31]                  | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [Fleet Automation][30]                           | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Comptes de service Google][11]                    | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Comptes d'intégration][11]                       | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Services d'intégration][11]                       | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Webhooks d'intégration][11]                       | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
-| [Pipelines de logs][24]                             | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [Logs Pipelines][24]                             | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Monitors][3]                                    | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Notebooks][4]                                   | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [Configurations d'intégration OCI][29]             | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Observability Pipelines][23]                    | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [On-Call][22]                                    | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Private Action Runner][18]                      | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
@@ -46,9 +54,12 @@ Utilisez les différentes entités principales pour contrôler les schémas d'ac
 | [Service Level Objectives][8]                    | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Sheets][21]                                     | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Status Pages][28]                               | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [Indisponibilités synthétiques][32]                        | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Tests Synthetic][9]                             | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Workflows][17]                                  | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 
+
+**Remarque :** Les agents IA Bits AI pris en charge peuvent se voir accorder l'accès à ces ressources de la même manière que les utilisateurs et les comptes de service. Dans la fenêtre modale d'accès, les agents sont répertoriés sous {{< ui >}}Agents and Automated Processes{{< /ui >}}.
 
 ### Élevez l'accès aux ressources individuelles {#elevate-access-to-individual-resources}
 
@@ -82,3 +93,8 @@ Un utilisateur disposant de l'autorisation `user_access_manage` peut élever son
 [26]: /fr/security/cloud_siem/detect_and_monitor/dynamic_severity/#restrict-edit-permissions
 [27]: /fr/experiments/
 [28]: /fr/incident_response/status_pages/#granular-access-control
+[29]: /fr/integrations/oracle_cloud_infrastructure/#limit-edit-access
+[30]: /fr/agent/fleet_automation/access_control/#scoped-permissions-for-fleet-automation
+[31]: /fr/feature_flags/concepts/permissions/#environment-permissions
+[32]: /fr/synthetics/platform/downtime/#restrict-access
+[33]: /fr/ai_gateway/access_control/#restrict-who-can-view-and-edit-gateway-resources

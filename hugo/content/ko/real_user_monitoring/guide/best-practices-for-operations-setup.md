@@ -1,16 +1,23 @@
 ---
-description: 여정에 대한 신뢰할 수 있는 가용성 및 지연 시간 메트릭을 생성하도록 RUM 작업을 정의하는 방법을 알아봅니다.
+description: 여정에 대한 신뢰할 수 있는 가용성 및 지연 시간 메트릭을 생성하도록 Critical Operations를 설정하는 방법을
+  알아봅니다.
 further_reading:
 - link: /real_user_monitoring/guide/best-practices-for-creating-slos-on-operations/
   tag: 가이드
   text: RUM 운영을 위한 SLO 생성 모범 사례
-- link: /real_user_monitoring/operations_monitoring/?tab=browser
+- link: /real_user_monitoring/track_critical_operations/?tab=browser
   tag: 설명서
   text: Operations Monitoring에 대해 알아보기
 - link: /journey_monitoring/
   tag: 설명서
   text: Journey Monitoring에 대해 알아보기
-title: RUM 작업 설정을 위한 모범 사례
+- link: /real_user_monitoring/guide/best-practices-for-creating-slos-on-operations/
+  tag: 가이드
+  text: Critical Operations용 SLO 생성 모범 사례
+- link: https://www.datadoghq.com/blog/rum-operations-monitoring/
+  tag: 블로그
+  text: RUM 작업을 사용한 사용자 여정의 중요한 단계에 대한 성능 모니터링
+title: Critical Operations 설정 모범 사례
 ---
 ## 개요 {#overview}
 
@@ -59,11 +66,11 @@ RUM SDK API를 사용하면 작업을 더 세밀하게 제어할 수 있습니�
 
 ### 여정을 위한 SLO 생성 {#create-slos-for-your-journey}
 
-자세한 내용은 [RUM 작업을 위한 SLO 생성 모범 사례][7]를 참조하세요.
+자세한 내용은 [Critical Operations용 SLO 생성 모범 사례][7]를 참조하세요.
 
 ### 여정의 마지막 작업에 우선순위 부여 {#prioritize-the-final-operation-in-a-journey}
 
-여정의 마지막 단계에 해당하는 작업에 우선순위를 부여합니다. 이 작업의 결과에 따라 사용자의 여정 완료 여부가 결정되는 경우가 많기 때문입니다. 해당 마지막 단계를 기준으로 작업의 시작 시점과 성공 조건을 정의합니다. 예시는 다음과 같습니다.
+여정의 마지막 단계에 해당하는 작업에 우선순위를 부여합니다. 이 작업의 결과에 따라 사용자의 여정 완료 여부가 결정되는 경우가 많기 때문입니다. 해당 마지막 단계를 기준으로 작업의 시작 시점과 성공 조건을 정의합니다. 예를 들면 다음과 같습니다.
 
 - **결제 여정**: 사용자가 **Pay now**를 클릭하면 마지막 작업을 시작하고, 결제가 완료되면 성공으로 표시합니다.
 - **로그인 여정**: 사용자가 유효한 자격 증명으로 **Sign in**을 클릭하면 마지막 작업을 시작하고, 애플리케이션이 사용자를 인증하면 성공으로 표시합니다.
@@ -81,10 +88,10 @@ RUM SDK API를 사용하면 작업을 더 세밀하게 제어할 수 있습니�
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /ko/real_user_monitoring/operations_monitoring/?tab=browser
-[2]: /ko/real_user_monitoring/operations_monitoring/?tab=browser#monitor-your-availability-on-datadog
-[3]: /ko/real_user_monitoring/operations_monitoring/?tab=browser#start-an-operation
-[4]: /ko/real_user_monitoring/operations_monitoring/?tab=browser#parallelization
-[5]: /ko/real_user_monitoring/bits_ai/optimize_performance/#operations-monitoring
-[6]: /ko/real_user_monitoring/explorer/
+[1]: /ko/real_user_monitoring/track_critical_operations/?tab=browser
+[2]: /ko/real_user_monitoring/track_critical_operations/?tab=browser#monitor-your-availability-on-datadog
+[3]: /ko/real_user_monitoring/track_critical_operations/?tab=browser#start-an-operation
+[4]: /ko/real_user_monitoring/track_critical_operations/?tab=browser#parallelization
+[5]: /ko/real_user_monitoring/investigate_problems/troubleshoot_with_ai/optimize_performance/#operations-monitoring
+[6]: /ko/real_user_monitoring/investigate_problems/explore_retained_data/
 [7]: /ko/real_user_monitoring/guide/best-practices-for-creating-slos-on-operations/

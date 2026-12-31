@@ -15,6 +15,10 @@ further_reading:
   text: 청구 개요
 title: 고객 요금 책정
 ---
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Customer Pricing은 선택한 <a href="/getting_started/site">Datadog 사이트</a>에서 사용할 수 없습니다 ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 [고객 요금][2] 페이지에서 파트너는 리셀러 고객의 비용 가시성을 활성화하는 고객별 요금을 설정할 수 있습니다. 요금 설정은 고객당 1회만 설정하면 되며 요금은 언제든지 업데이트할 수 있습니다. 고객 경험에 대해 알아보거나 고객과 공유할 리소스를 찾으려면 [파트너를 통해 구매하는 고객을 위한 비용 가시성][1]을 참조하세요.
 
 ## 전제 조건 {#prerequisites}
@@ -27,16 +31,16 @@ title: 고객 요금 책정
 ## 고객 요금 설정 {#set-up-customer-pricing}
 
 1. Datadog Admin 조직에 로그인합니다.
-1. [{{< ui >}}Plan & Usage{{< /ui >}} > {{< ui >}}Customer Pricing{{< /ui >}}][2]으로 이동합니다.
+1. [{{< ui >}}Plan & Usage{{< /ui >}} > {{< ui >}}Customer Pricing{{< /ui >}}][2]로 이동합니다.
    {{< img src="account_management/plan_and_usage/customer-pricing-nav.png" alt="Plan & Usage 섹션의 Customer Pricing 탭." >}}
 1. 드롭다운에서 고객을 선택합니다. 적격한 리셀 계약이 있는 고객만 나열됩니다.
    {{< img src="account_management/plan_and_usage/customer-pricing-select-customer.png" alt="리셀러 고객 목록을 나열하는 고객 선택 드롭다운." >}}
-1. 표에서 고객의 계약 제품 및 해당 판매 가격을 검토합니다.
+1. 표에서 고객의 계약 제품 및 해당 파트너 가격을 검토합니다.
 1. {{< ui >}}Edit{{< /ui >}}을 클릭하고 각 계약 제품에 대한 고객 가격을 입력합니다. 가격을 일괄적으로, 개별적으로 또는 둘 다 조합하여 편집할 수 있습니다.
    {{< img src="account_management/plan_and_usage/customer-pricing-edit-bulk.png" alt="고객의 계약 제품에 대한 일괄 가격 편집 제어." >}}
    {{< img src="account_management/plan_and_usage/customer-pricing-edit-individual.png" alt="각 계약 제품에 대한 개별 초안 가격 필드." >}}
 1. 고객 계약에 포함되지 않은 제품에 대한 기본 요금 책정 규칙을 설정합니다. 
-    - 기본적으로 비계약 제품에 대한 온디맨드 가격은 Datadog 정가로 설정됩니다. 대신 판매 가격에 백분율 인상률을 적용하고 선택적으로 인상된 가격에 Datadog 정가를 상한선으로 설정할 수 있습니다.
+    - 기본적으로 비계약 제품에 대한 온디맨드 가격은 Datadog 정가로 설정됩니다. 대신 파트너 가격에 백분율 인상률을 적용하고 선택적으로 인상된 가격에 Datadog 정가를 상한선으로 설정할 수 있습니다.
    {{< img src="account_management/plan_and_usage/customer-pricing-default-rule.png" alt="비계약 제품에 대한 기본 요금 책정 규칙 구성." >}}
 1. {{< ui >}}Save{{< /ui >}}를 클릭하여 초안을 저장합니다. 초안은 Datadog Admin 조직 내에서만 볼 수 있습니다. 
 1. 입력 내용을 검토한 다음 {{< ui >}}Publish{{< /ui >}}를 클릭합니다.
@@ -49,12 +53,11 @@ title: 고객 요금 책정
 
 ## 제한 사항 {#limitations}
 
-고객 드롭다운에 표시되려면 고객이 적격한 리셀 계약을 보유하고 있어야 합니다. 고객 요금 책정은 다음 계약 유형 및 조직은 지원하지 않습니다.
+고객 드롭다운에 표시되려면 고객이 적격한 리셀 계약을 보유하고 있어야 합니다. Customer Pricing은 다음 계약 유형을 지원하지 않습니다.
 
 - **레거시 MSP(관리형 서비스 공급자) 계약**. 여러 고객이 단일 계약으로 보장됩니다.
 - **인출 계약이 없는 Cloud Marketplace 계약**. AWS, Google Cloud 또는 Azure Marketplace를 통해 구매하는 고객에게 해당됩니다.
 - **고객이 두 채널 파트너를 통해 동시에 조달하는 계약.** 예: Datadog에서 파트너 1, 파트너 2를 거쳐 고객에게 전달되는 경우입니다.
-- **GovCloud 조직.**
 
 기능 가용성 및 비용 정확성 주의 사항을 포함한 전체 제한 사항 목록은 [파트너를 통해 구매하는 고객을 위한 비용 가시성][1]을 참조하세요.
 

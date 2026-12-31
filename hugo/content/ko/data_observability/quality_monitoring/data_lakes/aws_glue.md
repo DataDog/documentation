@@ -11,15 +11,20 @@ further_reading:
 - link: /monitors/types/data_observability/
   tag: 설명서
   text: Data Observability 모니터
-title: Iceberg 표(AWS Glue)
+- link: https://www.datadoghq.com/blog/aws-glue-data-observability/
+  tag: 블로그
+  text: 비즈니스에 영향을 미치기 전 오래된 AWS Glue 데이터 감지
+title: AWS Glue
 ---
 ## 개요 {#overview}
 
 [AWS Glue에서 Iceberg 프레임워크를 사용하는][5] 경우, [AWS Glue 통합][6]을 통해 Datadog에서 Iceberg 테이블의 메타데이터를 확인할 수 있습니다. 이 데이터를 사용하여 테이블 스키마, 데이터 최신 상태, 행 수 및 테이블 크기를 모니터링합니다.
 
+<div class="alert alert-info">어떤 Glue 작업이 Iceberg 표를 읽고 쓰는지 확인하려면 <a href="/data_observability/jobs_monitoring/glue/#optional-enable-dataset-lineage">Jobs Monitoring for AWS Glue에 대한 데이터 세트 계보를 활성화</a>합니다.</div>
+
 ## 전제 조건 {#prerequisites}
 
-시작하기 전에 다음 항목이 있는지 확인하세요.
+시작하기 전에 다음 사항을 확인하세요.
 
 - 모니터링하려는 Glue Iceberg 테이블이 있는 AWS 계정
 - [Datadog에 연결된 AWS 계정][1]
@@ -34,7 +39,7 @@ title: Iceberg 표(AWS Glue)
 
    {{< img src="data_observability/aws_glue/settings-configure-button.png" alt="Data Observability 설정 페이지의 AWS Glue 구성 옵션" style="width:100%;" >}}
 
-3. 이미 Datadog에 연결된 기존 AWS 계정을 선택하거나 새 계정을 추가합니다. 새 계정 추가에 대한 도움이 필요하면 [AWS 통합 문서][1]를 참조하세요.
+3. 이미 Datadog에 연결된 기존 AWS 계정을 선택하거나 새 계정을 추가합니다. 새 계정 추가에 대한 도움이 필요하면 [AWS 통합 문서][1]를 참조하세요. 그런 다음 {{< ui >}}Next{{< /ui >}}를 클릭합니다.
 
    {{< img src="data_observability/aws_glue/account-selection.png" alt="구성 흐름의 AWS 계정 선택 드롭다운" style="width:100%;" >}}
 
@@ -188,7 +193,7 @@ aws lakeformation grant-permissions \
 3. {{< ui >}}Principals{{< /ui >}} 아래에서 {{< ui >}}IAM users and roles{{< /ui >}}를 선택하고 Datadog 역할을 선택합니다.
 4. {{< ui >}}LF-Tags or catalog resources{{< /ui >}} 아래에서 모니터링할 데이터베이스와 테이블을 선택합니다.
 5. {{< ui >}}Permissions{{< /ui >}} 아래에서 {{< ui >}}DESCRIBE{{< /ui >}} 및 {{< ui >}}SELECT{{< /ui >}}를 선택합니다.
-6. {{< ui >}}Grant{{< /ui >}}를 클릭합니다.
+6.  {{< ui >}}Grant{{< /ui >}}를 클릭합니다.
 
 {{< img src="data_observability/aws_glue/lakeformation-permissions.png" alt="AWS 콘솔의 Lake Formation 권한 부여 대화 상자" style="width:90%;" >}}
 
@@ -198,13 +203,84 @@ aws lakeformation grant-permissions \
 ## 크롤러 구성 {#configure-the-crawler}
 
 1. Glue Iceberg 테이블이 위치한 AWS 리전을 선택합니다.
-2. {{< ui >}}Quality Monitoring for Apache Iceberg{{< /ui >}} 토글을 활성화합니다.
+2. {{< ui >}}Quality Monitoring{{< /ui >}} 토글을 활성화합니다.
 3. (선택 사항) Glue 작업의 상태와 성능도 모니터링하려면 {{< ui >}}Job Monitoring{{< /ui >}} 토글을 활성화합니다.
-4. 동기화 빈도를 선택합니다.
+4. (선택 사항) {{< ui >}}Excluded namespaces{{< /ui >}}에 Datadog이 크롤링하지 않아야 할 Glue 데이터베이스를 입력합니다.
+5. {{< ui >}}Sync frequency{{< /ui >}}를 선택합니다.
 
    {{< img src="data_observability/aws_glue/crawler-configuration.png" alt="리전 선택 및 동기화 빈도 옵션이 표시된 크롤러 구성 화면" style="width:100%;" >}}
 
-5. {{< ui >}}Save{{< /ui >}}를 클릭합니다.
+6. (선택 사항) 표 데이터를 쿼리해야 하는 메트릭을 계산하려면 [Athena 쿼리를 활성화](#enable-athena-queries)합니다.
+7. {{< ui >}}Add Account{{< /ui >}}를 클릭합니다.
+
+## Amazon Athena로 표 쿼리 {#query-tables-with-amazon-athena}
+
+{{< callout url="#" btn_hidden="true" header="미리 보기" >}}
+Amazon Athena를 사용한 AWS Glue 표 쿼리는 현재 Preview 상태입니다. 조직에서 이 기능을 활성화하려면 Datadog 담당자에게 문의하세요.
+{{< /callout >}}
+
+기본적으로 Datadog은 표 데이터를 읽지 않고 Iceberg 메타데이터 파일에서 신선도 및 행 수와 같은 Iceberg 표 메트릭을 계산합니다. 메타데이터로 확인할 수 없는 메트릭을 모니터링하려면 AWS 계정의 [Amazon Athena 워크그룹][8]을 통해 쿼리를 실행하도록 Datadog을 구성하세요.
+
+Athena 쿼리를 활성화하면 다음을 수행할 수 있습니다.
+
+- 하나 이상의 열별로 메트릭을 그룹화합니다.
+- 메트릭에 사용자 지정 필터를 적용합니다.
+- Iceberg 표 형식을 사용하지 않는 Glue 표를 모니터링합니다.
+
+각 모니터에 대해 Datadog은 메타데이터에서 요청된 전체 메트릭을 계산할 수 있을 때는 Iceberg 메타데이터를 사용하고, 나머지 작업에 대해서만 Athena를 사용합니다. Athena 쿼리가 구성되지 않은 경우 Datadog은 쿼리가 필요한 모니터를 건너뛰고 메타데이터 기반 메트릭을 계속 계산합니다.
+
+**참고**: Datadog은 AWS 계정에서 Athena 쿼리를 실행합니다. Athena는 워크그룹의 요금 모델에 따라 AWS 계정에 이러한 쿼리 비용을 청구합니다.
+
+### Athena IAM 권한 추가 {#add-athena-iam-permissions}
+
+Athena는 Iceberg 메타데이터뿐만 아니라 표 데이터 파일도 읽습니다. [필수 IAM 권한](#add-required-iam-permissions)과 함께 다음 문을 Datadog IAM 역할에 추가합니다.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AthenaQueryExecution",
+      "Effect": "Allow",
+      "Action": [
+        "athena:GetQueryExecution",
+        "athena:GetQueryResults",
+        "athena:GetWorkGroup",
+        "athena:StartQueryExecution",
+        "athena:StopQueryExecution",
+        "glue:GetPartition",
+        "glue:GetPartitions"
+      ],
+      "Resource": ["*"]
+    },
+    {
+      "Sid": "AthenaTableDataAndResults",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetBucketLocation",
+        "s3:GetObject",
+        "s3:ListBucket",
+        "s3:PutObject",
+        "kms:GenerateDataKey"
+      ],
+      "Resource": ["*"]
+    }
+  ]
+}
+```
+
+액세스를 제한하려면 Athena 작업의 범위를 워크그룹 ARN(`arn:aws:athena:<REGION>:<ACCOUNT_ID>:workgroup/<WORKGROUP_NAME>`)으로, `s3:GetObject`의 범위를 표 데이터를 저장하는 버킷으로, `s3:PutObject`의 범위를 Athena 쿼리 결과 위치로 지정합니다.
+
+Lake Formation을 사용하는 경우 Athena가 표 데이터를 읽으려면 [Lake Formation 액세스 구성](#optional-configure-lake-formation-access)에 설명된 `SELECT` 권한이 필요합니다.
+
+### Athena 쿼리 활성화 {#enable-athena-queries}
+
+1. AWS Glue 구성의 {{< ui >}}Quality Monitoring{{< /ui >}} 아래에서 {{< ui >}}Enable Athena queries{{< /ui >}} 토글을 활성화합니다.
+2. Datadog이 쿼리를 실행하는 데 사용하는 {{< ui >}}Athena workgroup{{< /ui >}}을 입력합니다.
+3. (선택 사항) `s3://example-bucket/athena-results/` 등의 {{< ui >}}Athena result location{{< /ui >}}을 입력합니다. 워크그룹이 쿼리 결과를 관리하지 않는 경우 S3 경로를 사용합니다.
+4. {{< ui >}}Add Account{{< /ui >}}을 클릭하거나, 이미 구성된 계정을 편집하는 경우 {{< ui >}}Save{{< /ui >}}를 클릭합니다.
+
+이 설정은 Datadog이 메트릭을 계산하기 위해 실행하는 쿼리만 제어합니다. 사용자 및 파이프라인이 Athena에서 실행하는 쿼리를 모니터링하려면 [Amazon Athena Query History][9]를 참조하세요.
 
 ## 다음 단계 {#next-steps}
 
@@ -223,3 +299,5 @@ aws lakeformation grant-permissions \
 [5]: https://docs.aws.amazon.com/glue/latest/dg/aws-glue-programming-etl-format-iceberg.html
 [6]: /ko/integrations/amazon-glue/
 [7]: /ko/monitors/types/data_observability/
+[8]: https://docs.aws.amazon.com/athena/latest/ug/workgroups-manage-queries-control-costs.html
+[9]: /ko/data_observability/quality_monitoring/data_lakes/amazon_athena/

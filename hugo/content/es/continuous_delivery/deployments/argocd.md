@@ -11,8 +11,8 @@ further_reading:
 is_beta: true
 title: Hacer un seguimiento de las implementaciones de Argo CD
 ---
-{{< callout url="https://docs.google.com/forms/d/e/1FAIpQLScNhFEUOndGHwBennvUp6-XoA9luTc27XBwtSgXhycBVFM9yA/viewform?usp=sf_link" btn_hidden="false" header="¡Únase a la vista previa!" >}}
-CD Visibility para Argo CD está en versión preliminar. Si le interesa esta función, complete el formulario para solicitar acceso.
+{{< callout btn_hidden="true" header="false" >}}
+CD Visibility está en visión preliminar. El acceso está limitado a las organizaciones ya inscritas.
 {{< /callout >}}
 
 ## Descripción general {#overview}
@@ -27,7 +27,7 @@ Datadog CD Visibility se integra con Argo CD mediante el uso de [Argo CD Notific
 
 La configuración a continuación utiliza el [servicio de webhook de notificaciones][5] de Argo CD para enviar notificaciones a Datadog.
 
-Primero, agregue su [Clave de Datadog API][11] en el secreto `argocd-notifications-secret` con la clave `dd-api-key`. Consulte [la guía de Argo CD][2] para obtener información sobre cómo modificar el `argocd-notifications-secret`.
+Primero, agregue su [Clave de API de Datadog][11] en el secreto `argocd-notifications-secret` con la clave `dd-api-key`. Consulte [la guía de Argo CD][2] para obtener información sobre cómo modificar el `argocd-notifications-secret`.
 
 Elija uno de los siguientes métodos de configuración según cómo haya instalado Argo CD:
 
@@ -195,7 +195,7 @@ El siguiente diagrama representa un ejemplo de este tipo de configuración:
 
 El [`datadog-ci deployment correlate-image` comando][14] se puede utilizar para correlacionar una imagen con una confirmación del repositorio de la aplicación. Cuando ocurre una implementación de Argo CD, la información de confirmación de configuración en el evento de implementación se reemplaza con la confirmación del repositorio de la aplicación relacionada obtenida al observar las imágenes implementadas, si las hay.
 
-Para habilitar esta correlación, también debe agregar la anotación `dd_k8s_cluster` a su aplicación de Argo CD, especificando el nombre del clúster de Kubernetes en el que se implementa la aplicación. El nombre debe coincidir con el nombre informado en el [producto de Kubernetes de Datadog][16]. El nombre de la imagen también debe contener el nombre del servicio con el que se relaciona. Esto nos ayuda a descartar imágenes irrelevantes en una implementación.
+Para habilitar esta correlación, agregue la anotación `dd_k8s_cluster` a su aplicación de Argo CD y asígnele el nombre del cluster de Kubernetes en el que se implementa la aplicación. Este nombre debe coincidir con el nombre del cluster reportado en el [Kubernetes Explorer][16].
 
 Aquí hay un ejemplo de cómo puede ejecutar el comando al generar la imagen que luego será implementada por Argo CD:
 
@@ -210,7 +210,7 @@ Aquí hay un ejemplo de cómo puede ejecutar el comando al generar la imagen que
 ```
 
 
-Este comando correlaciona imágenes de recursos de implementación. Cuando Datadog recibe una implementación, si hay varias imágenes presentes y más de una de las imágenes está correlacionada, Datadog toma la imagen que contiene el nombre del servicio. La correlación solo funciona para recursos de implementación.
+Este comando correlaciona imágenes solo de recursos de Deployment de Kubernetes. Si el Deployment de un servicio contiene varias imágenes correlacionadas, utiliza la imagen cuyo nombre contiene el nombre del servicio.
 
 
 

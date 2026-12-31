@@ -36,11 +36,11 @@ Haga clic en el botón de pantalla completa en la esquina superior derecha del g
 
 {{< img src="metrics/units/metrics_units.png" alt="Las unidades de un gráfico de métricas en modo de pantalla completa" style="width:100%;">}}
 
-En un gráfico de métricas, haga clic en el menú contextual (tres puntos verticales) para encontrar la opción {{< ui >}}Metrics Info{{< /ui >}}. Esto abre un panel con una descripción de la métrica. Hacer clic en el nombre de la métrica en este panel abre la métrica en la página de resumen de métricas para un análisis o edición posterior.
+En un gráfico de métricas, haga clic en el menú contextual (tres puntos verticales) para encontrar la opción {{< ui >}}Metrics Info{{< /ui >}}. Esto abre un panel con una descripción de la métrica. Hacer clic en el nombre de la métrica en este panel abre la métrica en la página Metrics Catalog para analizarla o editarla.
 
 {{< img src="metrics/units/metrics_info.png" alt="La opción Metrics Info del menú contextual expandido (tres puntos verticales)" style="width:100%;">}}
 
-Para cambiar una unidad de métrica, navegue a la página [metric summary][1] y seleccione una métrica. Haga clic en {{< ui >}}Edit{{< /ui >}} debajo de {{< ui >}}Metadata{{< /ui >}} y seleccione una unidad, como `bit` o `byte` del menú desplegable.
+Para cambiar la unidad de una métrica, navegue a la página [Metrics Catalog][1] y seleccione una métrica. Haga clic en {{< ui >}}Edit{{< /ui >}} debajo de {{< ui >}}Metadata{{< /ui >}} y seleccione una unidad, como `bit` o `byte` del menú desplegable.
 
 ## Unit list {#unit-list}
 
@@ -132,6 +132,6 @@ Las unidades de tiempo entre un minuto y un año se dividen en varias unidades p
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: https://app.datadoghq.com/metric/summary
+[1]: https://app.datadoghq.com/metric/catalog
 [2]: https://en.wikipedia.org/wiki/Metric_prefix#List_of_SI_prefixes
 [3]: /es/dashboards/guide/unit-override/

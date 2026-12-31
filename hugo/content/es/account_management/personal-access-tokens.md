@@ -7,7 +7,8 @@ description: Cree y administre tokens de acceso personal de corta duración y co
 further_reading:
 - link: https://www.datadoghq.com/blog/datadog-api-authentication/
   tag: Blog
-  text: Modernice la autenticación de Datadog API con credenciales con contexto definido.
+  text: Modernice la autenticación de la Datadog API con credenciales con contexto
+    definido
 title: Tokens de acceso personal
 ---
 ## Descripción general {#overview}
@@ -18,14 +19,14 @@ Con los tokens de acceso personal (PATs), usted puede:
 - Autenticar llamadas a la API con una sola credencial.
 - Hacer cumplir el principio de menor privilegio seleccionando solo los contextos que su flujo de trabajo necesita.
 - Limite el radio de impacto de las credenciales filtradas mediante valores de tiempo de vida (TTL) obligatorios. Los tokens caducados se revocan automáticamente, por lo que las credenciales inactivas no persisten indefinidamente.
-- Separe las funciones reservando las claves de API para el envío de telemetría (Agent, logs, métricas) y utilice PATs para todas las demás llamadas a la API web.
+- Separe las funciones reservando las claves de API para el envío de telemetría (Agent, registros, métricas) y utilice PATs para todas las demás llamadas a la API web.
 
 ### Comparación de los tokens de acceso personal (PATs) con otros tipos de credenciales {#pats-compared-to-other-credential-types}
 
 | | Personal Access Tokens | Service Access Tokens | claves de aplicación |
 |---|---|---|---|
-| Autenticación independiente | Sí; no se requiere vinculación con clave de API | Sí; no se requiere vinculación con clave de API | No; requiere una clave de API |
-| Contexto definido por defecto | Sí; los contextos son obligatorios | Sí; los contextos son obligatorios | Opcional; sin contexto por defecto |
+| Autenticación independiente | Sí; no se necesita emparejamiento de clave de API | Sí; no se necesita emparejamiento de clave de API | No; requiere una clave de API |
+| Con contexto de forma predeterminada | Sí; los contextos son obligatorios | Sí; los contextos son obligatorios | Opcional; sin contexto de forma predeterminada |
 | Tiempo de vida (TTL) | Obligatorio (de 24 horas a un año) | Opcional; pueden ser de larga duración | Sin caducidad |
 | Prefijo identificable | `ddpat_` | `ddsat_` | `ddapp_` (nuevo) |
 | Vinculado a | Usuario individual | Cuenta de servicio | Usuario individual o cuenta de servicio |
@@ -40,10 +41,12 @@ Para los tokens de acceso de servicio, consulte [Service Access Tokens][7].
 ## Crear un token de acceso personal {#create-a-personal-access-token}
 
 1. Vaya a [**Configuración personal** > **Tokens de acceso**][1].
-2. Haga clic en {{< ui >}}+ New Access Token{{< /ui >}}.
+2. Haga clic en {{< ui >}}\+ New Access Token{{< /ui >}}.
 3. Ingrese un {{< ui >}}Name{{< /ui >}} para el token.
 4. Seleccione un {{< ui >}}Expiration Date{{< /ui >}} . La expiración mínima es de 24 horas y la máxima es de un año a partir de la creación.
 5. Haga clic en {{< ui >}}Select Scopes{{< /ui >}} para elegir los contextos que definen a qué puede acceder este token. Se requiere al menos un contexto. Otorgue solo los permisos que requiera su flujo de trabajo y, luego, haga clic en {{< ui >}}Save{{< /ui >}}.
+
+**Nota:** Cada usuario puede tener hasta 500 PATs.
 
 <div class="alert alert-warning">Datadog muestra el secreto del token solo una vez al momento de la creación. Cópielo y guárdelo de forma segura. No podrá recuperarlo más tarde.</div>
 
@@ -56,7 +59,7 @@ Los PATs admiten dos métodos de autenticación.
 Pase el PAT como un token Bearer en el encabezado `Authorization`. Este método no requiere una clave de API:
 
 ```bash
-curl -X GET "https://api.datadoghq.com/api/v2/users" \
+curl -X GET "{{< region-param key="dd_api" >}}/api/v2/users" \
   -H "Authorization: Bearer <YOUR_PAT>"
 ```
 
@@ -65,7 +68,7 @@ curl -X GET "https://api.datadoghq.com/api/v2/users" \
 Pase el PAT en el encabezado `dd-application-key`. Esto es útil para migrar integraciones existentes que ya utilizan el formato de encabezado de clave de aplicación:
 
 ```bash
-curl -X GET "https://api.datadoghq.com/api/v2/users" \
+curl -X GET "{{< region-param key="dd_api" >}}/api/v2/users" \
   -H "dd-application-key: <YOUR_PAT>"
 ```
 
@@ -75,11 +78,11 @@ curl -X GET "https://api.datadoghq.com/api/v2/users" \
 
 Para evitar la escalada de privilegios, Datadog restringe lo que puede hacer una llamada a la API autenticada con un PAT. Estas restricciones se aplican independientemente del cliente de API que realice la llamada:
 
-- **Claves de aplicación**: Un PAT no puede crear ni actualizar claves de aplicación. Se permite revocar claves de aplicación.
+- **Claves de aplicación**: Un PAT no puede crear ni actualizar claves de aplicación. Revocar claves de aplicación está permitido.
 - **Contextos en tokens nuevos**: Un PAT puede crear o actualizar un PAT o un SAT solo si los contextos del nuevo token son un subconjunto de sus propios contextos.
 - **Tiempo de vida (TTL) en tokens nuevos**: Un PAT no puede crear un PAT o un SAT con un TTL que se extienda más allá de su propia expiración.
 
-Una llamada que infrinja una de estas restricciones devuelve una respuesta `403 Forbidden`.
+Una llamada que viola una de estas restricciones devuelve una respuesta `403 Forbidden`.
 
 ## Administrar tokens de acceso personal {#manage-personal-access-tokens}
 
@@ -93,7 +96,7 @@ Después de crear un token, un panel de detalles muestra el secreto del token, n
 
 ### Administrar tokens como administrador {#manage-tokens-as-an-administrator}
 
-Los administradores de la organización con los permisos `org_app_keys_read` y `org_app_keys_write` pueden ver y administrar los PAT de todos los usuarios en la organización desde [**Configuración de la organización** > **Tokens de acceso**][2].
+Los administradores de la organización con los permisos `org_app_keys_read` y `org_app_keys_write` pueden ver y administrar PATs para todos los usuarios de la organización desde [**Organization Settings** > **Access Tokens**][2].
 
 {{< img src="account_management/personal-access-tokens/pat-admin.png" alt="Los administradores de la organización pueden ver y gestionar todos los PAT desde la Configuración de la organización" style="width:80%;" >}}
 
@@ -134,9 +137,9 @@ Los PATs utilizan los mismos permisos que las claves de aplicación:
 |------------|-------------|
 | `user_app_keys` | Crear y administrar sus propios PATs |
 | `org_app_keys_read` | Ver los PATs de todos los usuarios de la organización |
-| `org_app_keys_write` | Crear, editar y revocar PATs para cualquier usuario de la organización |
+| `org_app_keys_write` | Editar y revocar PATs para cualquier usuario de la organización |
 
-Para obtener más información sobre los permisos, consulte [Control de acceso basado en roles][3].
+Para obtener más información sobre los permisos, consulte [Role Based Access Control][3].
 
 ## Audit Trail {#audit-trail}
 
@@ -148,7 +151,7 @@ Para revisar la actividad de los PAT, navegue a [**Seguridad** > **Cumplimiento*
 
 Administre los PAT mediante programación a través de Datadog API:
 
-| Operación | punto de conexión |
+| Operación | Punto de conexión |
 |-----------|----------|
 | Listar PATs y SATs | `GET /api/v2/personal_access_tokens` |
 | Crear un PAT | `POST /api/v2/personal_access_tokens` |

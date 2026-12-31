@@ -1,56 +1,67 @@
 ---
-description: dashboards、monitors、Notebooks などの個々の Datadog リソースへのアクセスを、チーム、ロール、またはユーザー単位で制御し、きめ細かな権限管理を実現します。
+description: ダッシュボード、モニター、ノートブックなどの個々の Datadog リソースへのアクセスを、チーム、ロール、またはユーザー単位で制御し、きめ細かな権限管理を実現します。
 title: きめ細かなアクセス制御
 ---
 ## 個々のリソースへのアクセスを管理する {#manage-access-to-individual-resources}
 
-一部のリソースでは、ロール、[Teams][1]、またはユーザー単位で個々のリソースへのアクセスを制限できます。
+一部のリソースでは、ロール、[Teams][1]、ユーザー、またはエージェントごとに個々のリソースへのアクセスを制限できます。
 
-組織内のさまざまなプリンシパルを使用してアクセスパターンを制御し、知識の共有とコラボレーションを促進します。
-- Teams を使用して、組織内の機能グループへのアクセスをマッピングします。たとえば、dashboard の編集を、それを所有する application team のみに制限します。
-- ロールを使用して、ペルソナへのアクセスをマッピングします。たとえば、支払い方法の編集を、請求管理者のみに制限します。
+さまざまなプリンシパルを使用して組織内のアクセスパターンを制御し、知識の共有とコラボレーションを促進します: 
+- Teams を使用して、組織内の職能別グループにアクセス権を対応付けます。例えば、ダッシュボードの編集を、そのダッシュボードを所有するアプリケーションチームのみに制限します。
+- ロールを使用して、ペルソナにアクセス権を対応付けます。例えば、支払い方法の編集を、請求管理者のみに制限します。
 - 個々のユーザーへのアクセス権の割り当ては、必要な場合にのみ行います。
+- 制限されたリソースの読み取りや編集が必要な場合に、エージェントにアクセス権を付与します。例えば、Bits AI エージェントに、制限されたモニターへの編集アクセス権を付与します。
 
 
-| きめ細かなアクセス制御がサポートされているリソース | チームベースのアクセス | ロールベースのアクセス | ユーザー / サービスアカウントベースのアクセス |
+| きめ細かなアクセス制御がサポートされているリソース | チームベースのアクセス | ロールベースのアクセス | ユーザー／サービスアカウントベースのアクセス |
 |--------------------------------------------------|-------------------|-------------------|-------------------------------------|
+| [AI Gateway アクセスポリシー][33]                 | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [AI Gateway データキャプチャのオーバーライド][33]          | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [AI Gateway プロバイダー][33]                       | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [AI Gateway ルーティングルール][33]                   | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Apps][13]                                       | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [AWS Accounts][11]                               | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Azure App Registrations][11]                    | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
-| [Work Management projects][10]                   | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [Work Management プロジェクト][10]                   | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Connections][14]                                | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Connection Groups][15]                          | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
-| [Cross Org Connections][20]                      | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [組織間接続][20]                      | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Dashboards][2]                                  | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Datastores][16]                                 | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Dynamic Severity][26]                           | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
-| [Experiments][27]                                | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
-| [Feature Flags][25]                              | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [実験][27]                                | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [フィーチャーフラグ][25]                              | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [フィーチャーフラグ環境][31]                  | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [Fleet Automation][30]                           | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Google Service Accounts][11]                    | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
-| [Integration Accounts][11]                       | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
-| [Integration Services][11]                       | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
-| [Integration Webhooks][11]                       | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
-| [Logs Pipelines][24]                             | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [インテグレーションアカウント][11]                       | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [インテグレーションサービス][11]                       | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [インテグレーションWebhook][11]                       | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [ログパイプライン][24]                             | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Monitors][3]                                    | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Notebooks][4]                                   | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [OCIインテグレーション設定][29]             | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Observability Pipelines][23]                    | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [On-Call][22]                                    | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Private Action Runner][18]                      | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Powerpacks][5]                                  | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
-| [Reference tables][12]                           | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [参照テーブル][12]                           | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [RUM apps][19]                                   | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Security rules][6]                              | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Security suppressions][7]                       | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Service Level Objectives][8]                    | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Sheets][21]                                     | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Status Pages][28]                               | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
-| [Synthetic テスト][9]                             | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [シンセティックのダウンタイム][32]                        | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [シンセティックテスト][9]                             | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Workflows][17]                                  | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 
 
-### 個々のリソースへのアクセスを昇格させる {#elevate-access-to-individual-resources}
+**注:**  サポートされている Bits AI エージェントには、ユーザーやサービスアカウントと同様に、これらのリソースへのアクセス権を付与できます。アクセスモーダルでは、エージェントは {{< ui >}}Agents and Automated Processes{{< /ui >}} の下に一覧表示されます。
 
-`user_access_manage`権限を持つユーザーは、チーム、ロール、ユーザー、またはサービスアカウントに基づく制限をサポートする個々のリソースに対して、自身のアクセス権を昇格させることができます。ロールベースのアクセス制限のみを持つリソースはサポートされていません。アクセス権を取得するには、きめ細かなアクセス制御モーダルで {{< ui >}}Elevate Access{{< /ui >}} ボタンをクリックします。
+### 個別のリソースへのアクセス権を引き上げる {#elevate-access-to-individual-resources}
+
+`user_access_manage`権限を持つユーザーは、チーム、ロール、ユーザー、またはサービスアカウントに基づく制限をサポートする個別のリソースに対して、自身のアクセス権を引き上げることができます。ロールベースのアクセス制限のみを持つリソースはサポートされていません。アクセス権を取得するには、きめ細かなアクセス制御モーダルで {{< ui >}}Elevate Access{{< /ui >}} ボタンをクリックします。
 
 [1]: /ja/account_management/teams/
 [2]: /ja/dashboards/configure/#permissions
@@ -80,3 +91,8 @@ title: きめ細かなアクセス制御
 [26]: /ja/security/cloud_siem/detect_and_monitor/dynamic_severity/#restrict-edit-permissions
 [27]: /ja/experiments/
 [28]: /ja/incident_response/status_pages/#granular-access-control
+[29]: /ja/integrations/oracle_cloud_infrastructure/#limit-edit-access
+[30]: /ja/agent/fleet_automation/access_control/#scoped-permissions-for-fleet-automation
+[31]: /ja/feature_flags/concepts/permissions/#environment-permissions
+[32]: /ja/synthetics/platform/downtime/#restrict-access
+[33]: /ja/ai_gateway/access_control/#restrict-who-can-view-and-edit-gateway-resources

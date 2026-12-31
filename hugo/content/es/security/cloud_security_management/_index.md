@@ -66,13 +66,17 @@ further_reading:
 - link: https://www.datadoghq.com/blog/cloud-security-oci
   tag: Blog
   text: Proteja sus recursos de OCI con Datadog Cloud Security
+- link: https://www.datadoghq.com/blog/how-we-replaced-our-host-vulnerability-scanner-with-the-datadog-agent/
+  tag: Blog
+  text: Cómo reemplazamos nuestro escáner de vulnerabilidades de servidores con el
+    Datadog Agent
 title: Cloud Security
 ---
 {{< learning-center-callout header="Únase a una sesión de seminario web de habilitación" hide_image="true" btn_title="Registrarse" btn_url="https://www.datadoghq.com/technical-enablement/sessions/?tags.topics-0=Security">}}
   Aprenda cómo Datadog Cloud SIEM y Cloud Security mejoran la detección e investigación de amenazas de su organización para entornos dinámicos a escala de nube. 
 {{< /learning-center-callout >}}
 
-Datadog Cloud Security ofrece visibilidad profunda, auditorías de configuración continuas, evaluaciones de riesgo de identidad, detección de vulnerabilidades y detección de amenazas en tiempo real en toda su infraestructura en la nube, todo en una plataforma unificada para una colaboración fluida y una remediación más rápida.
+Datadog Cloud Security le ayuda a evaluar la configuración de la nube, el riesgo de identidad y las vulnerabilidades en toda su infraestructura en la nube.
 
 Los equipos de Security y DevOps pueden actuar sobre el contexto compartido de los datos de observabilidad y seguridad para priorizar y remediar problemas rápidamente.
 
@@ -80,11 +84,23 @@ Los equipos de Security y DevOps pueden actuar sobre el contexto compartido de l
 <div class="alert alert-danger">El escaneo Agentless no está disponible en el sitio seleccionado ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
-Cloud Security aprovecha tanto el Datadog Agent como Agentless. Incluye una variedad de funciones que puede habilitar para administrar diferentes facetas de la seguridad de su organización:
+Cloud Security incluye las siguientes capacidades:
 
 - [{{< ui >}}Misconfigurations{{< /ui >}}][2]: Realiza un seguimiento de la higiene de seguridad y la postura de cumplimiento de su entorno de producción, automatiza la recopilación de evidencia de auditoría y le permite remediar configuraciones incorrectas que dejan a su organización vulnerable a ataques.
 - [{{< ui >}}Identity Risks{{< /ui >}}][8]: Proporciona visibilidad detallada de los riesgos de AWS IAM, Azure y GCP de su organización, y le permite detectar y resolver riesgos de identidad de forma continua.
 - [{{< ui >}}Vulnerabilities{{< /ui >}}][9]: Detecte, priorice y remedie de forma continua las vulnerabilidades explotables en sus imágenes de contenedor, imágenes de servidor y servidores que se ejecutan en su infraestructura.
+
+Para la detección de amenazas en tiempo real en workloads en ejecución, utilice [Workload Protection][1].
+
+## Cómo recopila Datadog los datos de Cloud Security {#how-datadog-collects-cloud-security-data}
+
+Datadog utiliza tres métodos para recopilar datos de Cloud Security. Puede combinarlos para cubrir diferentes activos y resultados de seguridad:
+
+- **[Unified Datadog Agent][24]**: las implementaciones de Host Agent, Cluster Agent y serverless Agent recopilan contexto del servidor y de runtime.
+- **Agentless**: las [integraciones en la nube][25] evalúan la configuración y las identidades de la nube. [Agentless Scanning][26] encuentra vulnerabilidades en recursos compatibles de AWS, Azure y GCP sin necesidad de un Agent en cada recurso.
+- **Integraciones de registry, repository y CI/CD**: escanee imágenes de contenedor en [registries compatibles][30] o [canalizaciones de CI/CD][27], y utilice [integraciones de código fuente][28] para conectar los hallazgos con el código fuente.
+
+Consulte [Cobertura de Cloud Security y métodos de recopilación de datos][29] para comparar la cobertura por capacidad y método de recopilación de datos.
 
 Cloud Security también incluye acceso a las funciones de Datadog Security, que incluyen:
 - [Detection Rules][18]
@@ -128,18 +144,18 @@ Para obtener más detalles, utilice [Findings][7] para revisar y remediar los ha
 
 ## Investigue recursos {#investigate-resources}
 
-- Utilice el [Security Graph][17] para modelar su entorno de nube como un gráfico de relaciones, de modo que pueda visualizar y consultar las conexiones entre sus recursos en la nube. Puede escribir consultas para buscar relaciones específicas entre recursos, como instancias de EC2 accesibles públicamente que pueden acceder a buckets de S3 que contienen datos confidenciales, para que pueda mitigar de forma proactiva esos riesgos de infraestructura.
+- Utilice el [Security Graph][17] para investigar los hallazgos de rutas de ataque compatibles. Abra el **Context Graph** de un hallazgo para visualizar los recursos y las relaciones involucradas en el riesgo detectado.
   {{< img src="security/csm/security_graph.png" alt="Security Graph que muestra un ejemplo de instancia de EC2" width="100%">}}
-- Utilice el [Resource Catalog][12] para visualizar las configuraciones incorrectas y amenazas específicas que se han reportado en los hosts y recursos de sus entornos. Para obtener más información, consulte la documentación del [Resource Catalog][13].
+- Utilice el [Resource Catalog][12] para visualizar las configuraciones incorrectas y amenazas específicas que se han reportado en los servidores y recursos de sus entornos. Para obtener más información, consulte la documentación del [Resource Catalog][13].
   {{< site-region region="gov,gov2" >}}
   <div class="alert alert-danger">Resource Catalog no es compatible con el <a href="/getting_started/site">sitio de Datadog</a> seleccionado ({{< region-param key="dd_site_name" >}}).</div>
   {{< /site-region >}}
   {{< img src="infrastructure/resource_catalog/resource_catalog_infra_3.png" alt="Vista de mapa de Resource Catalog que muestra los servidores y recursos en la nube agrupados por categoría y configuraciones incorrectas." style="width:100%;" >}}
 - Utilice el [Cloudcraft Security Map][21] para visualizar sus recursos y cualquier configuraciones incorrectas, vulnerabilidades, riesgos de identidad o dato confidencial asociado a ellos. Para obtener más información sobre estas capas de superposición, consulte la documentación de la [Cloudcraft overlay][22].
 
-## Suscríbase a los informes de resumen semanal {#subscribe-to-weekly-digest-reports}
+## Programar informes de seguridad {#schedule-security-reports}
 
-Reciba un resumen semanal de la actividad de Cloud Security de la última semana, incluidos los nuevos problemas de seguridad importantes descubiertos en los últimos siete días. Las suscripciones al informe de resumen semanal se gestionan por usuario. Para [suscribirse al informe de resumen semanal][11], debe tener el permiso `security_monitoring_signals_read`.
+Para recibir un resumen recurrente de la actividad de Cloud Security, [programe un informe][11] en un panel de Cloud Security. Usted elige el contenido, la frecuencia y los destinatarios de cada informe. Para reemplazar el Weekly Security Digest, que está en desuso, consulte [Migrar del Weekly Security Digest a Scheduled Reports][31].
 
 ## Conozca las amenazas y vulnerabilidades emergentes {#learn-about-emerging-threats-and-vulnerabilities}
 
@@ -163,7 +179,7 @@ Para comenzar con Cloud Security, navegue a la página [{{< ui >}}Cloud Security
 [8]: /es/security/cloud_security_management/identity_risks/
 [9]: /es/security/cloud_security_management/vulnerabilities/
 [10]: /es/security/cloud_security_management/setup/
-[11]: https://app.datadoghq.com/security/configuration/reports
+[11]: /es/dashboards/sharing/scheduled_reports/
 [12]: https://app.datadoghq.com/infrastructure/catalog
 [13]: /es/infrastructure/resource_catalog
 [14]: /es/security/security_inbox
@@ -176,3 +192,11 @@ Para comenzar con Cloud Security, navegue a la página [{{< ui >}}Cloud Security
 [21]: https://app.datadoghq.com/security/map
 [22]: /es/datadog_cloudcraft/overlays/#security
 [23]: /es/dashboards/
+[24]: /es/security/cloud_security_management/setup/agent/
+[25]: /es/security/cloud_security_management/setup/cloud_integrations/
+[26]: /es/security/cloud_security_management/setup/agentless_scanning/
+[27]: /es/security/cloud_security_management/setup/ci_cd/
+[28]: /es/security/cloud_security_management/code_locations/
+[29]: /es/security/cloud_security_management/setup/coverage_data_collection_methods/
+[30]: /es/security/cloud_security_management/setup/agentless_scanning/compatibility/#container-image-registries
+[31]: /es/security/guide/weekly_digest_to_scheduled_reports/

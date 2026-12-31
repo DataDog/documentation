@@ -12,7 +12,9 @@ further_reading:
 title: Paramètres d'organisation
 ---
 ## Présentation {#overview}
-La section Paramètres de l'organisation est accessible aux [Administrators][1] en cliquant sur {{< ui >}}Organization Settings{{< /ui >}} dans le menu du compte en bas de la navigation latérale gauche ou en sélectionnant {{< ui >}}Organization Settings{{< /ui >}} dans le menu déroulant de l'en-tête en haut de la page Paramètres personnels.
+Pour accéder à Organization Settings, survolez votre nom d'utilisateur dans le coin supérieur droit de Datadog, puis cliquez sur {{< ui >}}Organization Settings{{< /ui >}}.
+
+Ce que vous pouvez voir et modifier dans Organization Settings dépend des autorisations de votre rôle. Les utilisateurs disposant du [rôle Datadog Admin][1] peuvent gérer tous les paramètres. Chaque rôle peut afficher l'onglet {{< ui >}}Roles{{< /ui >}}, mais seuls les utilisateurs disposant de l'autorisation User Access Manage peuvent créer ou modifier des rôles.
 
 {{< img src="account_management/org_settings/nav.png" alt="Accédez à vos Paramètres de l'organisation dans Datadog" style="width:80%;" >}}
 
@@ -53,13 +55,17 @@ Lorsqu'elle est activée, les utilisateurs se connectant avec SAML à votre comp
 Les utilisateurs qui se connectent avec SAML et n'ont pas de valeurs correspondant à un rôle Datadog sont définitivement privés de tous leurs rôles. Cet utilisateur ne peut plus se connecter.
 Pour savoir comment créer et définir des mappages, lisez la [documentation sur le mappage d'attributs SAML][7].
 
+### Accès mobile et tiers {#mobile-and-third-party-access}
+
+La page [**Mobile and Third-Party Access**][15] vous permet d'afficher et de gérer les applications mobiles et tierces dans votre organisation.
+
 ## Accès {#access}
 
 ### Clés d'API {#api-keys}
 
 Cette section vous permet d'afficher, de copier et de révoquer toute clé d'API dans la liste. Vos clés d'API sont uniques à votre organisation. Une clé d'API est requise par le Datadog Agent pour soumettre des métriques et des événements à Datadog. Lisez la [documentation sur les clés d'API][8] pour plus d'informations sur la création, la modification et la révocation des clés.
 
-### Clés d'application {#application-keys}
+### Application Keys {#application-keys}
 
 Vous pouvez filtrer les clés d'application par nom, ID ou propriétaire, ou cliquer sur le bouton {{< ui >}}Only My Keys{{< /ui >}} pour afficher uniquement les clés d'application que vous possédez. Lisez la [Application keys documentation][8] pour plus d'informations sur l'ajout et la suppression de clés.
 
@@ -102,11 +108,7 @@ L'onglet {{< ui >}}Public Sharing{{< /ui >}} inclut des paramètres à l'échell
 
 Pour appliquer les paramètres de partage à toutes vos organisations, contactez le [Datadog Support][16].
 
-**Remarque** : L'autorisation OrgAdmin est requise pour afficher et gérer les paramètres et les ressources de partage.
-
-### Accès mobile et tiers {#mobile-and-third-party-access}
-
-La page [**Mobile and Third-Party Access**][15] vous permet d'afficher et de gérer les applications mobiles et tierces dans votre organisation.
+**Remarque** : L'autorisation OrgAdmin est requise pour afficher et gérer les paramètres et les ressources de partage.
 
 ## Conformité {#compliance}
 
@@ -130,7 +132,7 @@ La page [**SMTP Configuration**][17] vous permet de connecter votre propre serve
 
 Pour renommer votre organisation, cliquez sur le bouton {{< ui >}}Edit{{< /ui >}} dans l'onglet {{< ui >}}Preferences{{< /ui >}} de {{< ui >}}Organization Settings{{< /ui >}}, saisissez le nouveau nom, puis cliquez sur le bouton {{< ui >}}Save{{< /ui >}}.
 
-**Remarque** : Le nom de votre organisation ne doit pas dépasser 32 caractères.
+**Remarque** : Le nom de votre organisation ne doit pas dépasser 32 caractères.
 
 #### Page d'accueil Datadog {#datadog-homepage}
 
@@ -144,15 +146,15 @@ Les utilisateurs disposant de l'autorisation `Org Management` peuvent activer la
 
 Une fois activée, les utilisateurs disposant de l'autorisation `Modify Index` peuvent choisir l'une des périodes de rétention de 3, 7, 15, 30, 45 et 60 jours, même si elle ne figure pas dans le contrat. Cela peut s'avérer utile lors du dépannage d'un problème potentiel de longue date ou pour répondre aux exigences de conformité pour lesquelles les clients ont besoin d'une période de rétention plus longue qui ne fait pas partie du contrat actuel.
 
-**Remarque** : L'utilisation de périodes de rétention hors contrat entraîne des frais à la demande. Si une période de rétention hors contrat est souvent utilisée, Datadog recommande aux clients de contacter leur responsable de compte pour l'ajouter à leur contrat.
+**Remarque** : L'utilisation de périodes de rétention hors contrat entraîne des frais à la demande. Si une période de rétention hors contrat est souvent utilisée, Datadog recommande aux clients de contacter leur responsable de compte pour l'ajouter à leur contrat.
 
 #### Configuration de la durée maximale de session {#max-session-duration-configuration}
 
 Les utilisateurs disposant de l'autorisation `Org Management` peuvent définir une durée maximale de session pour leur organisation. La durée s'applique à toutes les nouvelles sessions web créées après votre modification, pour tous les utilisateurs, quel que soit leur rôle dans l'organisation. Elle ne s'applique pas aux sessions de l'application mobile Datadog.
 
 La durée de session peut être configurée dans les limites suivantes :
-- **Durée minimale :** 1 heure
-- **Durée maximale :** {{< region-param key=org_management_max_session_duration >}}
+- **Durée minimale :** 1 heure
+- **Durée maximale :** {{< region-param key=org_management_max_session_duration >}}
 
 {{< img src="account_management/org_settings/max_session_duration.png" alt="Paramètre de durée maximale de session" style="width:70%;" >}}
 
