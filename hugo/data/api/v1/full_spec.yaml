@@ -44749,9 +44749,12 @@ tags:
       Requests that write data require reporting access and require an `API key`.
       Requests that read data require full access and also require an `application key`.
 
-      **Note:** All Datadog API clients are configured by default to consume Datadog US site APIs.
-      If you are on the Datadog EU site, set the environment variable `DATADOG_HOST` to
-      `https://api.datadoghq.eu` or override this value directly when creating your client.
+      **Note:** By default, Datadog API clients send requests to the US1 site (`datadoghq.com`).
+      If your organization is on a different [Datadog site](https://docs.datadoghq.com/getting_started/site/),
+      set the `DD_SITE` environment variable to your site parameter (for example, `datadoghq.eu`),
+      or set the site directly in your client configuration.
+      If you use the legacy Python (`datadog`) or Ruby (`dogapi`) library, set `DATADOG_HOST`
+      to the API URL for your site instead (for example, `https://api.datadoghq.eu`).
 
       [Manage your account’s API and application keys](https://app.datadoghq.com/organization-settings/) in Datadog, and see the [API and Application Keys page](https://docs.datadoghq.com/account_management/api-app-keys/) in the documentation.
     name: Authentication
