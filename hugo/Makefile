@@ -157,12 +157,29 @@ websites_sources_data: hugpython
 		python3 ./local/bin/py/build/get_websites_sources_data.py
 
 integrations_data/extracted/vector:
-	$(call source_repo,vector,https://github.com/vectordotdev/vector.git,master,true,website/)
+	$(call source_repo,vector,https://github.com/vectordotdev/vector.git,master,true,docs/generated)
 
-# builds cue.json for vector
-vector_data: integrations_data/extracted/vector
-	@cue export $(shell find integrations_data/extracted/vector -type f -name "*.cue") > integrations_data/extracted/vector/cue.json; \
-	node ./assets/scripts/reference-process.js
+integrations_data/extracted/vrl:
+	$(call source_repo,vrl,https://github.com/vectordotdev/vrl.git,main,true,docs/generated)
+
+# Rebuilds data/reference/functions.json, the VRL/DPL function reference.
+#
+# vectordotdev/vrl and vectordotdev/vector generate their VRL function reference from the Rust
+# function definitions and commit the result to docs/generated, so this target reads that JSON
+# directly. It used to export the hand-maintained CUE sources, which upstream removed in
+# vectordotdev/vector#24719.
+#
+# Run manually to refresh the committed data; nothing in the build depends on it.
+vector_data: integrations_data/extracted/vector integrations_data/extracted/vrl
+	@set -e; \
+	for repo in "vector master" "vrl main"; do \
+		set -- $$repo; \
+		dir="./integrations_data/extracted/$$1"; \
+		git -C "$$dir" sparse-checkout set docs/generated; \
+		git -C "$$dir" fetch --depth 1 origin "$$2"; \
+		git -C "$$dir" reset --hard FETCH_HEAD; \
+	done; \
+	node ./assets/scripts/build-vrl-functions.js
 
 # only build placeholders in ci
 placeholders: hugpython
