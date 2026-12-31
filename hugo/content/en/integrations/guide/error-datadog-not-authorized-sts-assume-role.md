@@ -106,7 +106,7 @@ If the IAM role name, trust policy, and AWS External ID are all correct, an [AWS
 If your AWS account is an AWS project (managed in AWS Settings at `settings.aws.com`), AWS applies an RCP named [`ManagedAccountResourceControlPolicy`][8] to it. This policy denies `sts:*` actions to principals outside your organization.
 
 - **If your organization created the RCP**: Add an exception for the Datadog AWS account ID used in your trust policy.
-- **If the RCP is `ManagedAccountResourceControlPolicy`**: AWS manages this policy until you [activate advanced features][10]. Review what changes when you activate them. After activation, edit the policy to add an exception for the Datadog AWS account ID. For steps, see [Remove organization policies][9].
+- **If the RCP is `ManagedAccountResourceControlPolicy`**: AWS manages this policy until you [activate advanced features][10]. After you activate them, edit the policy to add an exception for the Datadog AWS account ID. For steps, see [Remove organization policies][9].
 
 Still need help? Contact [Datadog support][6].
 
