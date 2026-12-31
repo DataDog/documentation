@@ -160,7 +160,9 @@ Each managed role inherits all of the permissions from the less powerful roles. 
 
 Some permissions have been renamed. The former identifier keeps working everywhere the new one does, including the API and application key, personal access token and OAuth scopes. Existing roles and keys don't need changes.
 
-If you manage application key or personal access token scopes with Terraform, replace the former identifier with the current one in your configuration. Datadog returns the current identifier, so the former one causes a persistent plan diff.
+When you read a key or token, Datadog returns the current identifier, even if you set its scopes with the former one.
+
+If you manage application key or access token scopes with Terraform (`datadog_application_key`, `datadog_service_account_application_key` or `datadog_service_access_token`), upgrade the Datadog provider to version 4.X.0 or later. <!-- TODO: set the provider release that includes DataDog/terraform-provider-datadog#4962 --> It keeps the identifier your configuration uses, so you don't need to change your configuration. The provider needs the `user_access_read` permission to match the two identifiers. With an earlier provider version, or without that permission, `terraform plan` shows a change to `scopes` on every run. To remove it, replace the former identifier with the current one in your configuration. The key's access stays the same.
 
 | Current identifier | Former identifier |
 |---|---|
