@@ -25,7 +25,7 @@ further_reading:
 {{< site-region region="gov,gov2" >}}<div class="alert alert-danger">AI Guard isn't available in the {{< region-param key="dd_site_name" >}} site.</div>
 {{< /site-region >}}
 
-AI Guard security signals provide visibility into threats and attacks AI Guard detects in your applications. These signals are built on top of [AAP (Application and API Protection) security signals][1] and integrate with Datadog's security monitoring workflows. AI Guard also creates signals for behavior anomalies: requests that AI Guard allowed, but that differ from the usual behavior of your AI service. See the [Behavior anomaly signals](#behavior-anomaly-signals) section.
+AI Guard security signals provide visibility into threats, attacks, and [anomalies](#behavior-anomaly-signals) AI Guard detects in your applications. These signals are built on top of [AAP (Application and API Protection) security signals][1] and integrate with Datadog's security monitoring workflows.
 
 ## Understand AI Guard signals
 
@@ -171,7 +171,7 @@ When an investigation fails, the investigation section of the signal side panel 
 | No spans for this signal are visible to the investigation. They may be restricted by data access controls. | The spans of the AI application are in a Restricted Dataset that AI Guard can't access. | Grant AI Guard access to the spans. See the [Spans restricted by Data Access Control](#spans-restricted-by-data-access-control) section. |
 | The signal could not be found. | The signal was not available when the investigation ran. | No action is needed. If the issue persists, contact [Datadog support][13]. |
 | Not all of the signal's evidence could be retrieved. | The spans of the conversation could not be fully processed. | If the issue persists, contact [Datadog support][13]. |
-| The conversation stored for this signal was redacted by the calling service. | The service that called AI Guard redacted the conversation before AI Guard stored it, so the investigation has no content to review. | No action is possible for this signal. |
+| The calling service redacted this conversation before AI Guard stored it, so it cannot be investigated. | The service that called AI Guard redacted the conversation before AI Guard stored it, so the investigation has no content to review. | No action is possible for this signal. |
 | Too many investigations were requested for this organization in the last hour. | The organization reached the limit of 50 investigations per clock hour. | The limit resets at the start of each hour. To increase the limit, contact [Datadog support][13]. |
 | The investigation timed out. | The investigation did not complete in time. | If the issue persists, contact [Datadog support][13]. |
 | An internal error has occurred. | An unexpected error occurred. | If the issue persists, contact [Datadog support][13]. |
@@ -212,11 +212,11 @@ Behavior anomaly signals are [dynamic signals](#dynamic-signals) created for unu
 
 Behavior anomaly signals come from the out-of-the-box detection rule **Anomalous AI behavior detected**. The rule's severity is `LOW`, and signals are grouped by client IP and service.
 
-You can't clone the **Anomalous AI behavior detected** rule, and you can't create custom detection rules for behavior anomalies.
-
 AI Guard needs the client IP of the request to detect behavior anomalies. Requests without a client IP, such as those from batch jobs, are not analyzed for anomalies. The Datadog SDK reads the client IP from the headers of the incoming HTTP request, such as `X-Forwarded-For`. If your application receives the client IP in a different header, set the `DD_TRACE_CLIENT_IP_HEADER` environment variable to the name of that header. For Java, this requires `dd-trace-java` 1.63.0 or later.
 
 Behavior anomaly signals are investigated like the other dynamic signals. For a behavior anomaly, the investigation reviews the activity from the same client IP and service.
+
+You can't clone the **Anomalous AI behavior detected** rule, and you can't create custom detection rules for behavior anomalies.
 
 ## Create detection rules
 
