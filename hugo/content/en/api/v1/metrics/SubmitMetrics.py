@@ -3,7 +3,7 @@ import time
 
 options = {
     'api_key': '<DATADOG_API_KEY>'
-    ## EU costumers need to define 'api_host' as below
+    ## EU customers need to define 'api_host' as below
     #'api_host': 'https://api.datadoghq.eu/'
 }
 
