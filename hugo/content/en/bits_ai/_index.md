@@ -39,16 +39,16 @@ further_reading:
 
 ## Overview
 
-Bits AI is your agentic teammate in Datadog. Bits assists you with operational workflows across development, security, and DevOps, and can operate autonomously as your first on-call responder. You can chat and collaborate with Bits in real time, or delegate tasks such as alert investigations, code fixes, or security triage.
+Bits AI is your agentic teammate in Datadog. Bits assists you with operational workflows across development, security, and DevOps, and can operate autonomously as your first on-call responder. You can chat and collaborate with Bits in real time, or delegate tasks such as alert investigations, code fixes, or security triage. For information about Bits AI pricing, see [AI Credits][1].
 
 In Datadog, Bits AI is the central place to work with Bits. From Bits AI, you can:
 
 - Chat with Bits to search and act across Datadog in natural language
-- Assign Bits to work autonomously across your environment
+- Assign Bits to work autonomously across your environment with Autonomous Ops
 - Build custom automations that run agents on a schedule or in response to a trigger
 - Manage Bits AI settings and usage for your organization
 
-Learn about Bits AI pricing in [AI Credits][1].
+{{< img src="bits_ai/bits_ai_home_chat.png" alt="The Bits AI home page, with a chat box and suggested prompts for investigating incidents, searching logs, surfacing degraded services, and building dashboards. The sidebar links to New Chat, Autonomous Ops, Custom Automations, and Settings." style="width:100%;" >}}
 
 ## Bits Chat
 
