@@ -35,6 +35,9 @@ We run the test at the more conservative α = 0.001 level because this test is n
 
 Treat SRM as a blocker for interpreting results. It indicates that the experiment's effective randomization, exposure logging, or analysis population is biased. Until you find and fix the root cause, lift, confidence intervals, and global lift cannot support valid causal inference.
 
+{{< youtube id="5NYIojS0msM" title="Debug Sample Ratio Mismatches in Datadog Experiments with Bits AI" >}}
+<br/>
+
 ### Common causes
 
 For experiments backed by Datadog Feature Flags, common causes include:

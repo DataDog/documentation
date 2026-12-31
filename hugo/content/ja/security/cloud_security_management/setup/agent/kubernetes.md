@@ -206,6 +206,7 @@ type: multi-code-lang
 **要件**:
 - Datadog Agent **7.79.0 以降**。Kubernetes では、最も完全なシグナルカバレッジを得るために **7.81.0 以降**を使用してください。
 - Linux のみ (eBPF 依存関係)。サポートされているディストリビューションおよびカーネルバージョンについては、[Workload Protection のセットアップ][11] を参照してください。
+- Bottlerocketノードでは、`spc_t`のSELinuxタイプは`system-probe`です。BottlerocketのSELinuxポリシーは、非特権コンテナがアクセスできるファイルを、そのコンテナが属するPodのファイルに制限します。このタイプがない場合、Agent自身のイメージのみがランタイムシグナルを受信します。以下のタブで、その設定方法を示します。
 
 ランタイムシグナルは、コンテナイメージの脆弱性検出結果で、オペレーティングシステムのパッケージマネージャー (`apt`、`yum`、または `apk`) によってインストールされたパッケージに適用されます。
 
@@ -228,6 +229,21 @@ spec:
           enabled: true
 ```
 
+ノードでBottlerocketを実行している場合は、ノードAgentのPodのSELinuxタイプも設定してください。このオーバーライドはPodのセキュリティコンテキストを置き換えるため、`runAsUser: 0`を維持してください：
+
+```yaml
+spec:
+  override:
+    nodeAgent:
+      securityContext:
+        runAsUser: 0
+        seLinuxOptions:
+          user: system_u
+          role: system_r
+          type: spc_t
+          level: s0
+```
+
 変更を適用し、Agent を再起動します。
 
 {{% /tab %}}
@@ -245,6 +261,20 @@ datadog:
     enrichment:
       usage:
         enabled: true
+```
+
+ノードでBottlerocketを実行している場合は、以下の内容を`datadog-values.yaml`ファイルにも追加してください：
+
+```yaml
+agents:
+  containers:
+    systemProbe:
+      securityContext:
+        seLinuxOptions:
+          user: system_u
+          role: system_r
+          type: spc_t
+          level: s0
 ```
 
 Agent を再起動します。
@@ -266,6 +296,18 @@ hostPID: true
   value: "true"
 - name: DD_SBOM_ENRICHMENT_USAGE_ENABLED
   value: "true"
+```
+
+ノードでBottlerocketを実行している場合は、`system-probe`コンテナのセキュリティコンテキストに`seLinuxOptions`も追加してください：
+
+```yaml
+# system-probe container
+securityContext:
+  seLinuxOptions:
+    user: system_u
+    role: system_r
+    type: spc_t
+    level: s0
 ```
 
 Agent を再起動します。

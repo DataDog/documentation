@@ -31,6 +31,9 @@ The Dashboard Reporter Agent monitors the Product Analytics dashboards you choos
 
 Dashboard Reporter agents are built on [Bits Agent Builder][1].
 
+{{< youtube id="5KQwd0VnM4E" title="Automate Product Analytics Reporting with Datadog's Dashboard Reporter Agent" >}}
+<br/>
+
 <div class="alert alert-info">Dashboard Reporter agents consume <a href="/account_management/billing/ai_credits/">AI Credits</a>.</div>
 
 Reports are text summaries delivered on a schedule. To get notified when a metric crosses a threshold, use a [monitor][2].

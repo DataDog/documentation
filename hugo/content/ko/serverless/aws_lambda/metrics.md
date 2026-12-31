@@ -4,6 +4,10 @@ aliases:
 - /ko/serverless/enhanced_lambda_metrics
 - /ko/serverless/real-time-enhanced-metrics
 - /ko/serverless/real_time_enhanced_metrics
+further_reading:
+- link: https://learn.datadoghq.com/courses/visibility-aws-lambda
+  tag: 학습 센터
+  text: Datadog으로 Serverless Monitoring용 AWS Lambda 구성
 title: AWS Lambda 메트릭
 ---
 본 페이지에서는 AWS Lambda의 서버리스 애플리케이션 모니터링용 메트릭에 대해 알아봅니다. AWS Lambda에서 메트릭을 얻는 3가지 방법이 있습니다.
@@ -473,11 +477,17 @@ Datadog이 동일한 타임스탬프와 태그 세트를 공유하는 여러 개
 
 트래픽이 증가할 때 Lambda 함수는 많은 동시 실행 환경을 시작할 수 있습니다. 함수는 서로 덮어쓰는 카운트 또는 게이지 메트릭 포인트를 제출할 수 있으며, 이로 인해 과소 집계된 결과가 발생할 수 있습니다. 이 문제를 피하기 위해, Lambda 함수에 의해 생성된 커스텀 메트릭은 [분포][11]로 제출됩니다. 분포 메트릭 포인트는 Datadog 백엔드에서 집계되며, 모든 메트릭 포인트가 반영됩니다.
 
-분포는 기본적으로 `avg`, `sum`, `max`, `min`, `count` 집계를 제공합니다. 메트릭 요약 페이지에서 백분위수 집계(p50, p75, p90, p95, p99)를 활성화하고 [태그 관리][12]도 할 수 있습니다. 게이지 메트릭 유형의 분포를 모니터링하려면, [시간 및 공간 집계][13] 모두에 대해 `avg`를 사용하세요. 카운트 메트릭 유형의 분포를 모니터링하려면, [시간 및 공간 집계][13] 모두에 대해 `sum`을 사용하세요. 시간 및 공간 집계가 어떻게 작동하는지에 대해서는 [Query to the Graph][14] 가이드를 참조하세요.
+분포는 기본적으로 `avg`, `sum`, `max`, `min`, `count` 집계를 제공합니다. {{< ui >}}Metrics Catalog{{< /ui >}} 페이지에서 백분위수 집계(p50, p75, p90, p95, p99)를 활성화하고 [태그 관리][12]도 할 수 있습니다. 게이지 메트릭 유형의 분포를 모니터링하려면, [시간 및 공간 집계][13] 모두에 대해 `avg`를 사용하세요. 카운트 메트릭 유형의 분포를 모니터링하려면, [시간 및 공간 집계][13] 모두에 대해 `sum`을 사용하세요. 시간 및 공간 집계가 어떻게 작동하는지에 대해서는 [Query to the Graph][14] 가이드를 참조하세요.
 
 ### Datadog에서 메트릭 사용량, 볼륨 및 가격을 이해합니다.{#understanding-your-metrics-usage-volume-and-pricing-in-datadog}
 
-Datadog은 사용 중인 사용자 정의 메트릭에 대한 세부 정보, 태그 기수 및 Datadog 앱의 [Metrics Summary 페이지][15] 내에서 사용자 정의 메트릭을 관리하는 도구를 제공합니다. 모든 Serverless 사용자 정의 메트릭은 Distribution Metric Origin [패싯 패널][16]의 'Serverless' 태그 아래에서 확인할 수 있습니다. [Metrics without Limits™][17]을 통해 사용자 정의 메트릭의 볼륨과 비용을 제어할 수도 있습니다.
+Datadog은 수집 중인 Custom Metrics와 태그 카디널리티에 대한 세부 정보, Datadog 앱의 [{{< ui >}}Metrics Catalog{{< /ui >}} 페이지][15]에서 Custom Metrics를 관리할 수 있는 도구를 제공합니다. {{< ui >}}Distribution Metric Origin{{< /ui >}} [{{< ui >}}facet panel{{< /ui >}}][16]의 {{< ui >}}Serverless{{< /ui >}} 태그 아래에서 모든 서버리스 Custom Metrics를 볼 수 있습니다. [Metrics without Limits™][17]을 통해 사용자 정의 메트릭의 볼륨과 비용을 제어할 수도 있습니다.
+
+또한 Custom Metrics에서 자동으로 삽입된 특정 태그(예: `function_arn`)를 제외할 수 있습니다. [Custom Metrics에서 자동으로 삽입된 태그 제외][19]를 참조하십시오.
+
+## 추가 자료 {#further-reading}
+
+{{< partial name="whats-next/whats-next.html" >}}
 
 [9]: /ko/logs/logs_to_metrics/
 [10]: /ko/tracing/trace_pipeline/generate_metrics/
@@ -485,6 +495,7 @@ Datadog은 사용 중인 사용자 정의 메트릭에 대한 세부 정보, 태
 [12]: /ko/metrics/distributions/#customize-tagging
 [13]: /ko/metrics/#time-and-space-aggregation
 [14]: /ko/dashboards/guide/query-to-the-graph/
-[15]: https://app.datadoghq.com/metric/summary
+[15]: https://app.datadoghq.com/metric/catalog
 [16]: /ko/metrics/summary/#facet-panel
 [17]: /ko/metrics/summary/#metrics-without-limits
+[19]: /ko/serverless/aws_lambda/configuration/#exclude-auto-injected-tags-from-custom-metrics

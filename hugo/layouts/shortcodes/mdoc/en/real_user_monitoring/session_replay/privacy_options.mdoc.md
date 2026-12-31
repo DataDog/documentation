@@ -35,7 +35,7 @@ By enabling Mobile Session Replay, you can automatically mask sensitive elements
 
 To enable your privacy settings, set `defaultPrivacyLevel` to `mask`, `mask-user-input`, or `allow` in your JavaScript configuration.
 
-**Note**: If the privacy setting is not specified when enabling Session Replay, `mask` is enabled by default.
+**Note**: If the privacy setting is not specified when enabling Session Replay, `mask-user-input` is enabled by default.
 
 ```javascript
 import { datadogRum } from '@datadog/browser-rum';
@@ -155,7 +155,7 @@ await init({
 });
 ```
 
-The SDK applies the `defaultPrivacyLevel` from the main process to the recorder in each renderer, so masking is enforced end to end. A `defaultPrivacyLevel` set in the renderer `datadogRum.init` call is ignored.
+The SDK applies the `defaultPrivacyLevel` from the main process to the recorder in each renderer. A `defaultPrivacyLevel` set in the renderer `datadogRum.init` call takes precedence over the main process value.
 
 Renderers are recorded by the Browser SDK. For what each privacy level masks, HTML element overrides, and the elements that are always masked, see the [Browser privacy options][1].
 {% /if %}

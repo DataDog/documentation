@@ -340,7 +340,7 @@ After your application is sending traces, you can navigate between them in Datad
 
 1. Navigate to [{{< ui >}}APM{{< /ui >}} > {{< ui >}}Traces{{< /ui >}}][3].
 2. Find and click on a trace from your instrumented service.
-3. Select any span in the flame graph to view its details.
+3. Select any span in the flame chart to view its details.
 4. Click the {{< ui >}}Logs{{< /ui >}} tab.
 
 Here, you can see all the logs generated during the execution of that specific span.
@@ -351,7 +351,7 @@ Here, you can see all the logs generated during the execution of that specific s
 2. Find and click a log entry from your instrumented service.
 3. Click the {{< ui >}}Trace{{< /ui >}} tab.
 
-Here, you can see a flame graph of the associated trace, with the span that generated the log. 
+Here, you can see a flame chart of the associated trace, with the span that generated the log. 
 
 Click {{< ui >}}View Trace in APM{{< /ui >}} to pivot directly to the full APM trace associated with that log event, allowing you to see the context of the entire request.
 

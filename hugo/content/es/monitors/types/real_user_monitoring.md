@@ -21,27 +21,27 @@ title: Monitor de Real User Monitoring
 ---
 ## Descripción general {#overview}
 
-[Real User Monitoring (RUM)][1] de Datadog proporciona visibilidad en tiempo real de la actividad individual de los usuarios para aplicaciones web y móviles. Aborda casos de uso de seguimiento de rendimiento, gestión de errores, análisis y soporte. Con [RUM without Limits™][8], puede utilizar monitores basados en métricas para recibir alertas sobre todo su tráfico sin muestreo, con 15 meses de datos para potenciar condiciones de alerta avanzadas, como la detección de anomalías.
+[Real User Monitoring (RUM)][1] de Datadog proporciona visibilidad en tiempo real de la actividad individual de los usuarios en aplicaciones web y móviles. Aborda casos de uso de seguimiento de rendimiento, gestión de errores, análisis y soporte. Con [RUM without Limits™][8], puede utilizar monitores basados en métricas para recibir alertas sobre todo su tráfico sin muestreo, con 15 meses de datos para potenciar condiciones de alerta avanzadas, como la detección de anomalías.
 
-Después de habilitar RUM para su organización, puede crear un monitor de RUM para recibir una alerta cuando un tipo específico de evento de RUM supere un umbral predefinido durante un período determinado.
+Después de habilitar RUM para su organización, puede crear un monitor de RUM para que le alerte cuando un tipo específico de evento de RUM supere un umbral predefinido durante un período de tiempo determinado.
 
 ## Crear un monitor de RUM {#create-a-rum-monitor}
 
-Para crear un monitor de RUM en Datadog, primero navegue a {{< ui >}}Monitors{{< /ui >}} > {{< ui >}}New Monitor{{< /ui >}} > [{{< ui >}}Real User Monitoring{{< /ui >}}][2].
+Para crear un monitor de RUM en Datadog, primero vaya a {{< ui >}}Monitors{{< /ui >}} > {{< ui >}}New Monitor{{< /ui >}} > [{{< ui >}}Real User Monitoring{{< /ui >}}][2].
 
-<div class="alert alert-info">Existe un límite predeterminado de 1000 monitores de RUM por cuenta. Si alcanza este límite, considere usar <a href="/monitors/configuration/?tab=thresholdalert#alert-grouping">alertas múltiples</a> o <a href="/help/">Contact Support</a>.</div>
+<div class="alert alert-info">Existe un límite predeterminado de 1000 monitores de RUM por cuenta. Si alcanza este límite, considere usar <a href="/monitors/configuration/?tab=thresholdalert#alert-grouping">multi alerts</a> o <a href="/help/">Contact Support</a>.</div>
 
 A continuación, elija uno de los siguientes métodos para crear su monitor:
 
-- {{< ui >}}Start with a template{{< /ui >}}: Datadog proporciona varias plantillas preconfiguradas para escenarios comunes de monitoreo de RUM, como tasas de error, indicadores vitales de rendimiento o comprobaciones de disponibilidad. Explore la [galería completa de plantillas][9] para comenzar.
-- {{< ui >}}Build a custom monitor{{< /ui >}}: Elija entre métricas listas para usar o métricas personalizadas; luego, delimite el contexto a su aplicación, páginas específicas o vistas.
+- {{< ui >}}Start with a template{{< /ui >}}: Datadog proporciona varias plantillas preconfiguradas para escenarios comunes de monitoreo de RUM, como tasas de error, métricas vitales de rendimiento o comprobaciones de disponibilidad. Explore la [galería completa de plantillas][9] para comenzar.
+- {{< ui >}}Build a custom monitor{{< /ui >}}: Elija entre métricas listas para usar o métricas personalizadas y, luego, defina el contexto para su aplicación, páginas específicas o vistas.
 
 ### Defina la consulta de búsqueda {#define-the-search-query}
 
 A medida que expande sus filtros de búsqueda, el gráfico sobre la barra de búsqueda se actualiza.
 
 1. Construya una consulta de búsqueda utilizando la misma lógica que una [búsqueda en el RUM Explorer][3].
-2. Elija monitorear sobre [métricas de tráfico completo o eventos retenidos][10].
+2. Elija monitorear [métricas de todo el tráfico o eventos conservados][10].
 3. Elija monitorear un recuento de eventos de RUM, una [faceta][4] o una [medida][5].
     * {{< ui >}}Monitor over a RUM event count{{< /ui >}}: Utilice la barra de búsqueda (opcional) y **no** seleccione una faceta ni una medida. Datadog evalúa la cantidad de eventos de RUM durante un período de tiempo seleccionado y luego la compara con las condiciones de umbral.
     * {{< ui >}}Monitor over a facet{{< /ui >}}: Si selecciona una [faceta][4], el monitor alerta sobre el {{< ui >}}Unique value count{{< /ui >}} de la faceta.
@@ -53,10 +53,10 @@ A medida que expande sus filtros de búsqueda, el gráfico sobre la barra de bú
    * **3 facetas**: 10 valores principales por faceta (como máximo 1000 grupos)
    * **4 facetas**: 5 valores principales por faceta (como máximo 625 grupos)
 
-6. Agregue múltiples consultas y aplique fórmulas y funciones (opcional):
+5. Agregue múltiples consultas y aplique fórmulas y funciones (opcional):
 
-    * **Múltiples consultas**: Haga clic en {{< ui >}}Add Query{{< /ui >}} para analizar múltiples conjuntos diferentes de datos de RUM en relación entre sí.
-    * **Fórmulas y funciones**: Después de agregar las consultas deseadas, haga clic en el icono {{< ui >}}Add Function{{< /ui >}} para añadir un cálculo matemático. El ejemplo a continuación calcula la tasa de error en una página de carrito usando la fórmula `(a/b)*100`.
+    * **Múltiples consultas**: haga clic en {{< ui >}}Add Query{{< /ui >}} para analizar múltiples conjuntos diferentes de datos de RUM en relación entre sí.
+    * **Fórmulas y funciones**: después de agregar las consultas deseadas, haga clic en el icono {{< ui >}}Add Function{{< /ui >}} para añadir un cálculo matemático. El siguiente ejemplo calcula la tasa de error en una página de carrito usando la fórmula `(a/b)*100`.
 
    {{< img src="monitors/monitor_types/rum/rum_multiple_queries_3.png" alt="Un monitor configurado para alertar sobre la tasa de error de una página de carrito. Este monitor tiene dos consultas (a y b) y contiene una fórmula: (a/b)*100." style="width:80%;" >}}
 
@@ -81,11 +81,11 @@ Al dividir el monitor por cualquier dimensión (etiqueta o faceta) y usar una co
 
 Por ejemplo, este monitor se activa si y solo si no hay eventos RUM para todas las aplicaciones:
 
-  {{< img src="monitors/monitor_types/rum/rum_monitoring_by_application_id-1.png" alt="La página de configuración del monitor muestra la consulta de búsqueda en blanco, el recuento de todos los eventos RUM y la agrupación por @application.id durante los últimos 5 minutos. La sección Set alert conditions está configurada para activar una alerta cuando el valor es inferior al umbral de 1 y para evaluarlo como cero si faltan datos durante más de 5 minutos" style="width:70%;" >}}
+  {{< img src="monitors/monitor_types/rum/rum_monitoring_by_application_id-1.png" alt="La página de configuración del monitor muestra la consulta de búsqueda en blanco, el recuento de todos los eventos RUM y la agrupación por @application.id durante los últimos 5 minutos. La sección Set alert conditions está configurada para activarse cuando el valor está por debajo del umbral de 1, y si faltan datos durante más de 5 minutos, está configurada para evaluarse como cero" style="width:70%;" >}}
 
-Este monitor se activa si no hay registros para la aplicación `Shop.ist`:
+Este monitor se activa si no hay eventos RUM para la aplicación `Shop.ist`:
 
-  {{< img src="monitors/monitor_types/rum/rum_monitoring_by_shopist-1.png" alt="La página de configuración del monitor muestra Application Id:Shopist en la consulta de búsqueda y el recuento de todos los eventos RUM que coinciden con esa aplicación durante los últimos 5 minutos. La sección Set alert conditions está configurada para activar una alerta cuando el valor es inferior al umbral de 1 y para evaluarlo como cero si faltan datos durante más de 5 minutos" style="width:70%;" >}}
+  {{< img src="monitors/monitor_types/rum/rum_monitoring_by_shopist-1.png" alt="La página de configuración del monitor muestra Application Id:Shopist en la consulta de búsqueda y el recuento de todos los eventos RUM que coinciden con esa aplicación durante los últimos 5 minutos. La sección Set alert conditions está configurada para activarse cuando el valor está por debajo del umbral de 1, y si faltan datos durante más de 5 minutos, está configurada para evaluarse como cero" style="width:70%;" >}}
 
 #### Condiciones de alerta avanzadas {#advanced-alert-conditions}
 
@@ -97,7 +97,7 @@ Para obtener más información sobre la sección {{< ui >}}Configure notificatio
 
 ### Permisos y notificaciones de auditoría {#permissions-and-audit-notifications}
 
-Para obtener más información sobre la sección {{< ui >}}Define permissions and audit notifications{{< /ui >}}, consulte [Permisos][11].
+Para obtener más información sobre la sección {{< ui >}}Define permissions and audit notifications{{< /ui >}}, consulte [Permissions][11].
 
 ## Lecturas adicionales {#further-reading}
 

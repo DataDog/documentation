@@ -173,18 +173,20 @@ await DdFlags.enable({
 
 {{% tab "ブラウザ" %}}
 
-コンフィギュレーションオプションを `DatadogBrowserFlagging.init()` に渡します。
+`@datadog/openfeature-browser`からこれらのオプションを`DatadogProvider`に渡します。
 
 ### フラグ構成プロキシ {#flag-configuration-proxy-3}
 
 フラグ構成のダウンロードをプロキシ経由でルーティングするには、プロキシエンドポイントの URL に `flaggingProxy` を設定してください。SDK は、評価コンテキストをボディに含めた POST リクエストをこの URL に直接送信し、デフォルトの Datadog CDN エンドポイントを置き換えます。
 
 {{< code-block lang="javascript" filename="index.js" >}}
-import { DatadogBrowserFlagging } from '@datadog/browser-flagging';
+import { DatadogProvider } from '@datadog/openfeature-browser';
 
-DatadogBrowserFlagging.init({
+const provider = new DatadogProvider({
+    applicationId: '<APPLICATION_ID>',
     clientToken: '<CLIENT_TOKEN>',
     site: 'datadoghq.com',
+    env: '<ENV_NAME>',
     flaggingProxy: 'https://proxy.example.com/precompute-assignments',
 });
 {{< /code-block >}}
@@ -194,22 +196,28 @@ DatadogBrowserFlagging.init({
 フラグ構成リクエストにカスタムヘッダーを追加するには (プロキシでの認証用など)、`customHeaders` を使用してください。
 
 {{< code-block lang="javascript" filename="index.js" >}}
-DatadogBrowserFlagging.init({
+const provider = new DatadogProvider({
+    applicationId: '<APPLICATION_ID>',
     clientToken: '<CLIENT_TOKEN>',
     site: 'datadoghq.com',
+    env: '<ENV_NAME>',
     flaggingProxy: 'https://proxy.example.com/precompute-assignments',
     customHeaders: { 'X-Proxy-Token': '<YOUR_PROXY_TOKEN>' },
 });
 {{< /code-block >}}
+
+[`flagSelection`][3]を使用してフラグのサブセットを読み込む場合、proxyは`DD-Flag-Selection-Ignored`レスポンスヘッダーを変更せずにブラウザに返す必要があります。Datadogは、選択を無視して完全なフラグ構成を返す際に、このヘッダーを設定します。proxyがアプリケーションと異なるオリジンにある場合は、そのヘッダーを`Access-Control-Expose-Headers`レスポンスヘッダーにも記載してください。ブラウザがヘッダーを読み取れない場合でも完全な構成は読み込まれますが、SDKは選択が無視されたことを報告できません。
 
 ### イベントアップロードプロキシ {#event-upload-proxy-3}
 
 ブラウザのフラグイベントデータ (エクスポージャーおよび評価) は、標準の Browser SDK インテークパイプラインを通じて送信されます。このトラフィックをプロキシ経由でルーティングするには、`proxy` オプションをドメイン上の URL に設定してください。
 
 {{< code-block lang="javascript" filename="index.js" >}}
-DatadogBrowserFlagging.init({
+const provider = new DatadogProvider({
+    applicationId: '<APPLICATION_ID>',
     clientToken: '<CLIENT_TOKEN>',
     site: 'datadoghq.com',
+    env: '<ENV_NAME>',
     flaggingProxy: 'https://proxy.example.com/precompute-assignments',
     proxy: 'https://proxy.example.com/intake',
 });
@@ -233,11 +241,12 @@ https://browser-intake-datadoghq.com/api/v2/exposures?ddsource=browser...
 
 [1]: /ja/getting_started/site/
 [2]: /ja/real_user_monitoring/guide/proxy-rum-data/
+[3]: /ja/feature_flags/client/javascript/#load-a-subset-of-flags
 
 {{% /tab %}}
 
 {{< /tabs >}}
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}

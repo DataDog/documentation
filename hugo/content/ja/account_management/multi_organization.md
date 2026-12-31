@@ -23,11 +23,13 @@ further_reading:
   text: Cross-Organization Visibility
 title: 複数組織アカウントの管理
 ---
-## 概要{#overview}
+## 概要 {#overview}
 
 1 つの親組織アカウントから複数の子組織を管理することが可能です。これは通常、互いのデータへのアクセス権を持つべきではない顧客を抱えるマネージドサービスプロバイダーによって使用されます。
 
 複数組織アカウント機能は、デフォルトでは有効になっていません。有効にするには、[Datadog サポート][1]にお問い合わせください。
+
+1つの組織を使用するか、複数を使用するかを決定するには、[組織のトポロジ―][15]を参照してください。
 
 ## 機能 {#capabilities}
 
@@ -49,10 +51,13 @@ title: 複数組織アカウントの管理
     - 1 つ以上のメールアドレスを入力します。
     - 招待されたユーザーには [Datadog 管理者ロール][5]が割り当てられます。組織の作成後に組織の設定で
 ユーザーを追加招待できます。
+    - ユーザーは一度に1つの組織に追加されます。ユーザーに複数の子組織へのアクセス権を付与するには、各子組織に個別に招待してください。
     - ユーザーがパスワードを持っていない場合、Datadog は、パスワードを設定し、新しい子組織に参加するためのリンクを持つ招待メールを送信します。
 4. {{< ui >}}Create{{< /ui >}} をクリックします。
 
 新しい子組織は親組織のプランを継承し、親組織の請求アカウントに追加されます。子組織の請求情報を更新する場合は、[営業担当者にお問い合わせ][6]ください。
+
+子組織は、親組織と同じ[Datadog site][16]に作成されます。他の Datadog site にある組織を同じ請求アカウントにまとめるには、[営業担当者にお問い合わせください][6]。
 
 ### コンテンツ {#content}
 
@@ -171,3 +176,5 @@ Month-to-Date Total Usage セクションと Overall Usage セクションはど
 [12]: /ja/account_management/plan_and_usage/usage_details/
 [13]: /ja/account_management/billing/usage_attribution/
 [14]: https://app.datadoghq.com/billing/usage-attribution
+[15]: /ja/account_management/organization_topology/
+[16]: /ja/getting_started/site/

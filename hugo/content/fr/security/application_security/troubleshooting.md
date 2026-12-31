@@ -26,7 +26,7 @@ Il existe une série d'étapes qui doivent s'exécuter avec succès pour que les
 
 Vous pouvez utiliser la métrique `datadog.apm.appsec_host` pour vérifier si AAP est en cours d'exécution.
 
-1. Allez dans **Metrics > Summary** dans Datadog.
+1. Accédez à **Metrics Catalog** dans Datadog.
 2. Recherchez la métrique `datadog.apm.appsec_host`. Si la métrique n'existe pas, alors aucun service n'exécute AAP. Si la métrique existe, les services sont signalés avec les tags de métrique `host` et `service`.
 3. Sélectionnez la métrique, et dans la section **Tags**, recherchez `service` pour voir quels services exécutent AAP.
 
@@ -244,7 +244,7 @@ framework que vous utilisez, comme l'intégration Django ou Flask.
 
 ### Vérifiez la configuration du Datadog Agent {#check-datadog-agent-configuration}
 
- Pour examiner la configuration du Datadog Agent, procédez comme suit :
+ Pour examiner la configuration du Datadog Agent, procédez comme suit :
 
 - Vérifiez les détails de l'Agent en cours d'exécution à cette adresse `http://<agent-machine-name>:<agent-port>/info`, généralement `http://localhost:8126/info`.
 - Assurez-vous qu'il n'y a pas d'erreurs de transmission de l'Agent liées aux spans dans vos [logs du traceur][10].
@@ -258,7 +258,7 @@ Les données AAP sont envoyées via des [spans][9]. Pour confirmer que les spans
 2021-11-29 21:19:58 CET | TRACE | INFO | (pkg/trace/info/stats.go:111 in LogStats) | [lang:.NET lang_version:5.0.10 interpreter:.NET tracer_version:1.30.1.0 endpoint_version:v0.4] -> traces received: 2, traces filtered: 0, traces amount: 1230 bytes, events extracted: 0, events sampled: 0
 ```
 
-Si aucun span n'est transmis, les logs du traceur contiennent des entrées similaires à ce qui suit :
+Si aucun span n'est transmis, les logs du traceur contiennent des entrées similaires à ce qui suit :
 
 ```
 2021-11-29 21:18:48 CET | TRACE | INFO | (pkg/trace/info/stats.go:104 in LogStats) | No data received
@@ -285,7 +285,7 @@ Une fois le service démarré, le SDK enregistre les logs dans le fichier spéci
 
 La bibliothèque .NET enregistre les logs dans un fichier et ne peut pas les enregistrer dans `stdout`/`stderr`. Le niveau de log par défaut est `INFO`. Pour activer les logs `DEBUG`, définissez `DD_TRACE_DEBUG=true`.
 
-Les fichiers de log se trouvent dans les répertoires suivants :
+Les fichiers de log se trouvent dans les répertoires suivants :
 
 | Plateforme 	 | Répertoire de logs 	|
 |------------|----------------|
@@ -326,7 +326,7 @@ Si l'extension AAP ne parvient pas à communiquer avec le processus assistant, l
 PHP Warning:  Unknown: [ddappsec] Connection to helper failed and we are not going to attempt to launch it: dd_error
 ```
 
-Cet avertissement peut être suivi de l'un des messages d'erreur suivants :
+Cet avertissement peut être suivi de l'un des messages d'erreur suivants :
 
 ```
 PHP Warning:  Unknown: [ddappsec] Could not open lock file /tmp/ddappsec.lock: Permission denied in Unknown on line 0
@@ -428,7 +428,7 @@ Si vous ne voyez pas les informations de menace AAP dans le [[Trace and Signals 
 {{< /programming-lang >}}
 {{< programming-lang lang="ruby" >}}
 
-Pour Ruby, si vous ne voyez pas d'informations sur les menaces AAP dans le [[Trace and Signals Explorer][1] après quelques minutes, activez les diagnostics du traceur pour les [logs de débogage][2]. Exemple :
+Pour Ruby, si vous ne voyez pas d'informations sur les menaces AAP dans le [[Trace and Signals Explorer][1] après quelques minutes, activez les diagnostics du traceur pour les [logs de débogage][2]. Par exemple :
 
 ```ruby
 Datadog.configure do |c|
@@ -448,7 +448,7 @@ D, [2021-12-14T11:03:32.167125 #73127] DEBUG -- ddtrace: [ddtrace] (libddwaf/lib
 D, [2021-12-14T11:03:32.200491 #73127] DEBUG -- ddtrace: [ddtrace] (libddwaf/lib/datadog/appsec/waf.rb:296:in `block in logger=') {:level=>:ddwaf_log_debug, :func= >"parse", :file=>"parser_v2.cpp", :message=>"Loaded 124 rules out of 124 available in the ruleset"}
 ```
 
-Si ce n'est pas le cas, procédez aux vérifications suivantes :
+Si ce n'est pas le cas, procédez aux checks suivants :
 
 - Si les variables d'environnement AAP correctes sont définies pour votre processus d'application.
 - La dernière version de la gem est installée.
@@ -471,7 +471,7 @@ Si vous ne voyez pas ces logs, essayez ce qui suit :
 - Envoyez une autre [attaque de test](#send-a-test-attack-to-your-application) en utilisant une autre valeur d'agent utilisateur dans la commande curl pour voir si les informations sur la menace sont envoyées avec succès.
 - Consultez les logs de l'application pour la requête exacte que vous avez exécutée afin de confirmer que la requête a atteint l'application et n'a pas reçu de réponse d'un autre système en amont.
 
-Si l'intégration Rack a été configurée manuellement, un problème connu empêche parfois AAP de fonctionner. Exemple :
+Si l'intégration Rack a été configurée manuellement, un problème connu empêche parfois AAP de fonctionner. Par exemple :
 
 ```ruby
 Datadog.configure do |c|

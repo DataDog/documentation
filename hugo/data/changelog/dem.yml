@@ -80,3 +80,15 @@ entries:
       - UpdateJourney
       - UpdateJourneyVariant
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-18'
+    link: https://github.com/DataDog/documentation/pull/43163
+    operations:
+      - BatchGetJourneysByTestSuiteIDs
+      - CreateJourney
+      - GetJourney
+      - GetJourneyRecommendedTests
+      - SearchInferredJourneys
+      - SearchJourneys
+      - UpdateJourney
+    title: Align Journey response contracts

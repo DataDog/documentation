@@ -20,7 +20,7 @@ US1-FED および US2-FED では、リモートアップグレードには Linux
 {{< /site-region >}}
 
 - 組織、および Agent が使用する API キーで、[Remote Configuration][7] が有効になっていること。デフォルトでは、両方とも有効になっています。
-- 各ターゲット VM Agent で [リモート更新][8] が有効になっていること (`remote_updates: true`)。
+- 7.73 より古い各ターゲット VM Agent で [リモート更新][8] が有効になっていること (`remote_updates: true`)。Agent 7.73 以降では、リモート更新がデフォルトで有効になっています。
 - Windows の場合は Agent バージョン 7.71.1 以降、Linux の場合は 7.69.0 以降。
 - Linux VM または Windows VM。
 - 初期 Agent インストールに少なくとも 2 GB のディスク容量、さらにアップグレード用に追加で 2 GB の容量が必要。(アップグレードには、Linux では `/opt/datadog-packages` に、Windows では `C:\ProgramData\Datadog\Installer\packages` に 1.3 GB の空き容量が必要。ロールバックが必要になった場合に備えて、アップグレード中に 2 つの Agent インストールを一時的に維持するための追加領域が必要。)

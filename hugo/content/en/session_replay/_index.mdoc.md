@@ -68,7 +68,7 @@ The RUM Browser SDK is [open source][3] and uses the open source [rrweb][4] proj
 
 <!-- Browser or Electron > Electron -->
 {% if equals($platform, "electron") %}
-In Electron applications, the RUM Browser SDK in each renderer process records in Session Replay. Session Replay sampling and privacy options are set in the main process `init` call, and values set in the renderer are ignored. For details, see [Electron initialization parameters][17].
+In Electron applications, the RUM Browser SDK in each renderer process records in Session Replay. Session Replay sampling and privacy options are set in the main process `init` call. A `sessionReplaySampleRate` set in the renderer is ignored, but a `defaultPrivacyLevel` set in the renderer takes precedence over the main process value. For details, see [Electron initialization parameters][17].
 {% /if %}
 <!-- end Browser or Electron > Electron -->
 
@@ -247,6 +247,10 @@ Heatmaps overlay click, top elements, and scroll data on top of your Session Rep
 {% /if %}
 <!-- end Browser -->
 
+## Usability issue detection
+
+Usability Issue Detection (in Preview) reviews the session replays you choose and lists where users ran into friction, such as broken actions, missing feedback, or slow responses. Each issue includes the replays that show it. Learn more about [Usability Issue Detection][18].
+
 ## Dev Tools
 
 Dev Tools is a built-in debugging panel in Session Replay that exposes key information during playback. Use it to identify issues, trace requests, and understand performance bottlenecks, all without reproducing the issue yourself. Dev Tools are available for [RUM][1] sessions.
@@ -270,3 +274,4 @@ Learn more about [Dev Tools][11].
 [15]: /session_replay/setup_and_configuration/
 [16]: /session_replay/privacy_options/
 [17]: /real_user_monitoring/setup/enable_rum/advanced_configuration/?platform=electron#initialization-parameters
+[18]: /session_replay/usability/

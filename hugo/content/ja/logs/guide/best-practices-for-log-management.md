@@ -35,7 +35,7 @@ further_reading:
   text: ログパイプラインのデバッグ
 title: ログ管理のベストプラクティス
 ---
-## 概要{#overview}
+## 概要 {#overview}
 
 Datadog Log Management は、ログを収集、処理、アーカイブ、探索、監視します。これにより、システムの問題を可視化できます。ただしログから適切なレベルの可視性を得ることは難しく、ログのスループットは大きく変動するため、予期しないリソース使用量が発生する可能性があります。
 
@@ -120,9 +120,9 @@ Standard Indexing と同等のクエリ速度を維持し、かつログを長�
 
 使用量メトリクスを使った異常検出モニターの作成手順については、[異常検出モニター][11]を参照してください。
 
-**注**: Datadog では、[メトリクスサマリーページ][12]で `datadog.estimated_usage.logs.ingested_bytes` の単位を `byte` に設定することを推奨しています。
+**注**: Datadog は、単位を `byte` に設定することを、`datadog.estimated_usage.logs.ingested_bytes` について [Metrics Catalog ページ][12]で推奨しています:
 
-{{< img src="logs/guide/logs_estimated_bytes_unit.png" alt="datadog.estimated_usage.logs.ingested_bytes のサイドパネルで単位がバイトに設定されているメトリクスサマリページ" style="width:70%;">}}
+{{< img src="logs/guide/logs_estimated_bytes_unit.png" alt="単位が byte に設定された datadog.estimated_usage.logs.ingested_bytes のサイドパネルを表示する Metrics Catalog ページ" style="width:70%;">}}
 
 #### 異常検出モニター{#anomaly-detection-monitors}
 
@@ -245,7 +245,7 @@ Standard Indexing と同等のクエリ速度を維持し、かつログを長�
 [9]: /ja/logs/guide/logs-rbac/
 [10]: /ja/logs/logs_to_metrics/#logs-usage-metrics
 [11]: /ja/monitors/types/anomaly/
-[12]: https://app.datadoghq.com/metric/summary?filter=datadog.estimated_usage.logs.ingested_bytes&metric=datadog.estimated_usage.logs.ingested_bytes
+[12]: https://app.datadoghq.com/metric/catalog?filter=datadog.estimated_usage.logs.ingested_bytes&metric=datadog.estimated_usage.logs.ingested_bytes
 [13]: https://app.datadoghq.com/monitors/create
 [14]: https://app.datadoghq.com/logs
 [15]: /ja/logs/explorer/search/

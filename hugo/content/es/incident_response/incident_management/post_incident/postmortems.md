@@ -24,7 +24,7 @@ Un postmortem es un documento estructurado que captura lo que sucedió durante u
 - Fomente la responsabilidad en el trabajo de remediación
 - Desarrolle conocimiento organizacional para reducir la frecuencia y gravedad de futuros incidentes
 
-Datadog completa automáticamente los postmortems con datos de incidentes utilizando las plantillas que usted defina. Puede generar postmortems en [Datadog Notebooks][1], [Confluence][2] o [Google Drive][3]. Los postmortems generados como Datadog Notebooks se integran directamente en la pestaña Post-Incident, donde puede visualizar, editar y realizar un seguimiento de su estado y propiedad sin salir del incidente.
+Datadog completa automáticamente los postmortems con datos de incidentes utilizando las plantillas que usted defina. Puede generar postmortems en [Datadog Notebooks][1], [Notion][8], [Confluence][2] o [Google Drive][3]. Los postmortems generados como Datadog Notebooks se integran directamente en la pestaña Post-Incident, donde puede visualizar, editar y realizar un seguimiento de su estado y propiedad sin salir del incidente.
 
 ## Permisos {#permissions}
 
@@ -58,8 +58,32 @@ Para obtener la lista completa de variables disponibles para las plantillas de p
 Visualice y edite su postmortem según su destino:
 
 - **Datadog Notebooks**: Integrado en la pestaña **Post-Incident**. Lea y edite sin salir de Datadog. Varios usuarios pueden editar simultáneamente con marcadores de cursor. Agregue comentarios en línea. Los cambios se reflejan en el notebook subyacente.
+- **Notion**: Edite en Notion (haga clic en el enlace en la pestaña **Post-Incident** para abrir su espacio de trabajo de Notion).
 - **Confluence**: Editar en Confluence (haga clic en el enlace de la pestaña **Post-Incident** para abrir su espacio de trabajo de Confluence).
 - **Google Drive**: Editar en Google Docs (haga clic en el enlace de la pestaña **Post-Incident** para abrir Google Docs).
+
+{{< youtube id="AKbC6Uy1EzU" title="Genere postmortems de incidentes con IA en Notion con Datadog" >}}
+<br/>
+
+## Convertir marcas de tiempo a chips de fecha {#convert-timestamps-to-date-chips}
+
+Los postmortems a menudo registran las horas como texto sin formato, como `Jul 23, 4:30 pm UTC`. Puede convertir este texto en [chips de fecha][7], que muestran la hora en la zona horaria de cada lector.
+
+Las horas en un postmortem suelen ser registradas en diferentes zonas horarias por distintas personas que responden al incidente. La conversión las hace uniformes. Siempre que cada hora indique su zona horaria, no necesita estandarizar las horas manualmente mientras redacta.
+
+Esta opción está disponible en notebooks con el tipo de notebook **Postmortem**.
+
+Para convertir marcas de tiempo en un postmortem:
+
+1. Abra el notebook de postmortem.
+1. Haga clic en el menú kebab en la parte superior derecha y seleccione **Convert timestamps**.
+1. Revise las marcas de tiempo detectadas. Cada entrada muestra el texto original y la hora interpretada. Si una marca de tiempo no tiene un desfase explícito, Datadog la interpreta en la zona horaria de la persona que realiza la conversión. Si no tiene año, Datadog infiere uno.
+1. Desmarque la casilla de verificación de cualquier marca de tiempo que desee dejar como texto sin formato.
+1. Haga clic en **Convert**.
+
+{{< img src="/incident_response/incident_management/post_incident/postmortems/convert_timestamps.png" alt="El cuadro de diálogo Convert timestamps enumera las marcas de tiempo detectadas con casillas de verificación y muestra la hora interpretada para cada una." style="width:80%;" >}}
+
+**Nota**: Datadog no convierte el texto de fecha y hora que forma parte de un enlace, como un enlace a un evento en la línea de tiempo del incidente. Un chip de fecha no puede ser también un enlace.
 
 ## Estado y propietario del postmortem {#postmortem-status-and-owner}
 
@@ -104,3 +128,5 @@ Para eliminar un postmortem de un incidente, abra la pestaña **Post-Incident**,
 [4]: /es/incident_response/incident_management/setup_and_configuration/templates
 [5]: /es/actions/workflows/
 [6]: /es/incident_response/incident_management/setup_and_configuration/variables/#incident-variables
+[7]: /es/notebooks/#smart-chips
+[8]: /es/integrations/notion/

@@ -11,11 +11,11 @@ title: MySQL Source
 
 ## 概要 {#overview}
 
-{{< callout url="#" btn_hidden="true" header="Preview への参加" >}}
-MySQL ソースは Preview です。アクセスをリクエストするには、アカウントマネージャーにお問い合わせください。
+{{< callout url="#" btn_hidden="true" header="プレビューへの参加" >}}
+MySQL ソースはプレビュー版です。アクセスをリクエストするには、アカウントマネージャーにお問い合わせください。
 {{< /callout >}}
 
-<div class="alert alert-danger">Datadog では、MySQL ソースに Worker バージョン 2.27.0 以降の使用を推奨しています。複数のクエリとチェックポイントストレージには、バージョン 2.27.0 以降が必要です。</div>
+<div class="alert alert-danger">Datadog は、MySQL ソースに Worker バージョン 2.27.0 以降を推奨しています。複数のクエリとチェックポイントストレージには、バージョン 2.27.0 以降が必要です。</div>
 
 {{% observability_pipelines/database_source/overview source="MySQL" %}}
 
@@ -23,162 +23,163 @@ MySQL ソースは Preview です。アクセスをリクエストするには�
 
 {{% observability_pipelines/database_source/when_to_use source="MySQL" %}}
 
-## Worker がクエリを実行する方法 {#how-the-worker-runs-queries}
+## Worker によるクエリの実行方法 {#how-the-worker-runs-queries}
 
 {{% observability_pipelines/database_source/query_types %}}
 
 ### インクリメンタルクエリ {#incremental-queries}
 
-インクリメンタルクエリの場合、結果の一貫性を保つために SQL クエリは以下を満たす必要があります。
+インクリメンタルクエリの場合、結果の一貫性を保つために、SQLクエリに以下を含める必要があります。
 
-- MySQL ソースが各スケジュール実行時に `placeholder` を [チェックポイント値](#checkpoint-values) に置き換え、最新の結果を取得できるようにするための `WHERE <incremental_column> <operation> <placeholder>` 句。
+- MySQL ソースがスケジュールされた各実行時に `placeholder` を [チェックポイント値](#checkpoint-values)に置き換え、最新の結果を取得できるようにするための `WHERE <incremental_column> <operation> <placeholder>` 句。
   - `incremental_column`: インクリメンタル値を持つカラム。この値は、MySQL ソースの設定で指定したカラムの値と同じである必要があります。
   - `operation`: ユースケースに基づいて、`>`、`<`、`>=`、または `<=` を入力します。
   - `placeholder`: `?` を入力します。
-- MySQL ソースが最新の値を取得できるよう、データベースから行を期待される順序で返すための `ORDER BY <incremental_column>` 句。
+- MySQL ソースが最新の値を取得できるよう、データベースが想定どおりの順序で行を返すための `ORDER BY <incremental_column>` 句。
 
-これは、すべてのオプションを使用した例です。`SELECT * FROM orders WHERE order_id > ? ORDER BY order_id LIMIT 500;`最後のチェックポイント値が `7` の場合、このクエリは `order_id` カラムの値が `7` より大きいすべての行を取得します。
+例えば、次のクエリはすべてのオプションを使用しています。
+
+```sql
+SELECT * FROM orders WHERE order_id > ? ORDER BY order_id LIMIT 500;
+```
+
+最後のチェックポイント値が `7` の場合、このクエリは `order_id` カラムの値が `7` より大きいすべての行を取得します。
 
 #### インクリメンタルカラム {#incremental-columns}
 
-インクリメンタルカラムは、各新規クエリの進捗状況を追跡するために使用されます。インクリメンタルクエリでは、以下のカラムタイプがサポートされています。
+Worker はインクリメンタルカラムを使用して、各クエリの進行状況を追跡します。インクリメンタルクエリでは、以下のカラムタイプがサポートされています。
 
 - `Varchar`
 - `Int`, `float`, `real`, `bigint`, `number`
 - `Timestamp`
 - `Datetime`
 
-Datadog では、インクリメンタルカラムに一意のインクリメンタル識別子を使用することを推奨しています。一意ではない識別子 (`timestamp` など) を使用すると、次のような問題が発生する可能性があります。
+Datadogでは、インクリメンタルカラムに一意のインクリメンタル識別子を使用することを推奨しています。`timestamp` のように一意ではない識別子を使用すると、次のような問題が発生する可能性があります。
 
 - クエリで `>` や `<` などの厳密な演算子を使用した場合のデータ損失。
-- `>=` などの包含演算子を使用した場合のデータ重複。
+- `>=` などの等号を含む演算子を使用した場合のデータ重複。
 
 #### チェックポイント値 {#checkpoint-values}
 
-各インクリメンタルクエリには独自のチェックポイントがあり、Worker が送信した最後のインクリメンタルカラムの値が記録されます。クエリの実行中、Worker は最大 1,000 行のセットを送信するたびにチェックポイントを更新します。実行が途中で失敗またはタイムアウトした場合、次の実行は Worker が送信した最後の行の続きから再開されます。
+各インクリメンタルクエリには独自のチェックポイントがあり、Worker が送信した最後のインクリメンタルカラムの値が記録されます。クエリの実行中、Worker は最大 1,000 行のセットを送信するたびにチェックポイントを更新します。実行が途中で失敗またはタイムアウトした場合、次の実行は Worker が最後に送信した行の続きから再開されます。
 
-Worker バージョン 2.27 以降では、Worker は 5 秒ごと、および停止時にデータディレクトリにチェックポイント値を保存します。データディレクトリは `DD_OP_DATA_DIR` によって設定され、デフォルトは `/var/lib/observability-pipelines-worker` です。Worker の再起動後またはパイプラインの更新後、各クエリは開始時のチェックポイント値ではなく、保存されたチェックポイント値から再開されます。予期しないシャットダウンやクラッシュの後、Worker は保存されたチェックポイントから再開されます。
+Worker バージョン 2.27 以降では、Worker は 5 秒ごと、および停止時にデータディレクトリにチェックポイント値を保存します。データディレクトリは `DD_OP_DATA_DIR` によって設定され、デフォルトは `/var/lib/observability-pipelines-worker` です。Worker の再起動後またはパイプラインの更新後、各クエリは開始時のチェックポイント値ではなく、保存されたチェックポイント値から再開されます。予期しないシャットダウンやクラッシュの後、Worker は保存されたチェックポイントから再開します。
 
-**注**: 
+**注記**: 
 
 - Worker バージョン 2.26.x 以前では、チェックポイント値はメモリ内にのみ保存されます。Worker の再起動後またはパイプラインの更新後、各クエリは開始時のチェックポイント値から再開されます。
-- クエリの名前、インクリメンタルカラム、または開始時のチェックポイント値を変更すると、クエリは開始時のチェックポイント値から再開されます。クエリを削除すると、保存されていたチェックポイント値も削除されます。
+- クエリの名前を変更したり、インクリメンタルカラムや開始時のチェックポイント値を変更したりすると、クエリはその開始時のチェックポイント値から再開されます。クエリを削除すると、保存されていたチェックポイント値は削除されます。
 - Worker がデータディレクトリに書き込めない場合、チェックポイント値はメモリ内にのみ保持され、次の警告がログに記録されます: `Cannot store checkpoints in the data directory, keeping them in memory.`
-- Kubernetes では、データディレクトリが永続ボリューム上にある場合にのみ、ポッドの再スケジュール後もチェックポイント値が保持されます。永続ボリュームを有効にするには、Observability Pipelines Helm チャートで `persistence.enabled: true` を設定します。詳細については、Install the Worker ページの [永続性とポッドのスケジューリング][8] セクションを参照してください。
+- Kubernetes では、データディレクトリが永続ボリューム上にある場合にのみ、ポッドが再スケジュールされた後もチェックポイント値が保持されます。永続ボリュームを有効にするには、Observability Pipelines Helm チャートで `persistence.enabled: true` を設定します。詳細については、Worker のインストールページの [永続性とポッドのスケジューリング][8] セクションを参照してください。
 
 ### 複数のクエリ {#multiple-queries}
 
-<div class="alert alert-danger">複数のクエリの実行は、Worker バージョン 2.27 以降で利用可能です。以前のバージョンでは、パイプラインごとに 1 つのクエリのみが実行されます。</div>
+<div class="alert alert-danger">複数のクエリの実行は、Worker バージョン 2.27 以降で利用可能です。それより前のバージョンでは、パイプラインごとに 1 つのクエリのみが実行されます。</div>
 
-MySQL ソースのクエリは、それぞれ独自のスケジュールで並列に実行され、1 つのデータベース接続プールを共有します: 
-
-- デフォルトでは、プールにはクエリごとに 1 つの接続があり、最大 50 接続まで可能です。
-- データベースへの負荷を制限するには、{{< ui >}}Max connections{{< /ui >}} フィールドに 1 から 50 の値を設定します。詳細については、[セットアップ](#setup) セクションを参照してください。
-- 同時に実行されるクエリの数が接続数を超える場合、クエリは 5 分間のクエリタイムアウトに達するまで空き接続を待機します。
-- MySQL ソースは最大 1,000 個のクエリを実行できます。
+{{% observability_pipelines/database_source/multiple_queries source="MySQL" %}}
 
 ## 前提条件 {#prerequisites}
 
-MySQL ソースを設定する前に、Observability Pipelines が資格情報、接続性、クエリを使用前に検証できるよう、以下の前提条件を満たします。これらの手順を完了するには、MySQL Workbench やサードパーティ製ツールなど、Observability Pipelines の外部にある [ツール](#external-tools-for-validating-queries) を使用します。
+MySQL ソースを設定する前に、Observability Pipelines が資格情報、接続性、クエリを使用前に検証できるよう、以下の前提条件を満たします。これらの手順を完了するには、MySQL Workbench やサードパーティ製ツールなど、Observability Pipelines 以外のツールを使用します。推奨ツールについては、[クエリ検証用の外部ツール](#external-tools-for-validating-queries) セクションを参照してください。
 
-1. [データベースロールを作成する](#1-create-a-database-role)。
-1. [接続文字列を検証する](#2-validate-the-connection-string)。
-1. [SQLクエリを作成、検証、テストする](#3-write-validate-and-test-sql-queries)。
-1. [SQLクエリをローカルファイルに保存する](#4-store-the-sql-queries-in-local-files)。
+1. [データベースロールを作成する](#create-a-database-role)
+1. [接続文字列を検証する](#validate-the-connection-string)
+1. [SQL クエリを作成、検証、テストする](#write-validate-and-test-sql-queries)
+1. [SQL クエリをローカルファイルに保存する](#store-the-sql-queries-in-local-files)
 
-### 1. データベースロールの作成 {#1-create-a-database-role}
+### データベースロールの作成 {#create-a-database-role}
 
-ログ収集用のデータベース [ロール][4] がまだない場合は、作成します。ロールは以下の要件を満たす必要があります。
-- データの変更や書き込み権限を持たない、読み取り専用アクセス権があること。
-- ログ収集に使用するターゲットクエリを実行する権限があること。
+ログ収集用のデータベース [ロール][4] がまだない場合は、作成します。ロールは次の条件を満たす必要があります。
+- 読み取り専用アクセス権を持ち、データの変更や書き込みの権限がないこと。
+- ログ収集に使用されるターゲットクエリを実行する権限があること。
 - ログ収集に必要なデータベース、スキーマ、テーブルのみにスコープが限定されていること。
 
-### 2. 接続文字列の検証 {#2-validate-the-connection-string}
+### 接続文字列の検証 {#validate-the-connection-string}
 
-接続文字列は以下の要件を満たす必要があります。
+接続文字列は次の条件を満たす必要があります。
 
-- 前のステップで作成したロールを使用して認証できること。
+- 前のステップのロールを使用して認証できること。
 - Observability Pipelines Worker が実行される環境からデータベースに正常に接続できること。
-- 形式は `mysql://<username>:<password>@<host>:<port>/<database>` であること (例: `mysql://myUsername:myPassword@db.example.com:3306/mydatabase`)。
+- 形式が `mysql://<username>:<password>@<host>:<port>/<database>` であること(例: `mysql://myUsername:myPassword@db.example.com:3306/mydatabase`)。
 - 正しいホスト、ポート、データベース名、および認証メカニズムを使用すること。
 - 実行時のエラーを回避するため、Observability Pipelines で設定する前にテストすること。
 
-### 3. SQL クエリの作成、検証、テスト {#3-write-validate-and-test-sql-queries}
+### SQL クエリの作成、検証、テスト {#write-validate-and-test-sql-queries}
 
-SQL クエリを作成してテストします。すべての SQL クエリを、Observability Pipelines で設定する前に、Observability Pipelines の外部にある [ツール](#external-tools-for-validating-queries) を使用して検証します。[Worker が実行できるように、SQL クエリをローカルファイルに保存します](#4-store-the-sql-queries-in-local-files)。
+SQL クエリを作成してテストします。Observability Pipelines でクエリを設定する前に、[外部ツール](#external-tools-for-validating-queries)を使用して検証します。[SQL クエリをローカルファイルに保存し](#4-store-the-sql-queries-in-local-files)、Worker が実行できるようにします。
 
-**注**: 
+**注記**: 
 
-- 読み取り専用クエリのみが実行されます。これは、`SELECT` および `SELECT DISTINCT` ステートメントのみがサポートされていることを意味します。データを変更するクエリ (`INSERT`、`UPDATE`、`DELETE`、`DDL`) はすべて拒否されます。
-- パラメータ化されたクエリは増分実行に対応しています。詳細については、[増分クエリ](#incremental-queries)を参照します。
-- 各クエリが読み取り専用ロールで正常に実行され、期待されるスキーマを返すことを確認します。
+- Worker が実行するのは、`SELECT` と `SELECT DISTINCT` のステートメントによる読み取り専用クエリだけです。`INSERT`、`UPDATE`、`DELETE`、DDL ステートメントなど、データを変更するクエリは拒否されます。
+- インクリメンタル実行では、パラメータ化されたクエリがサポートされています。詳細については、[インクリメンタルクエリ](#incremental-queries)を参照してください。
+- 読み取り専用ロールを使用して各クエリが正常に実行され、想定されるスキーマが返されることを確認します。
 
 #### クエリを検証するための外部ツール {#external-tools-for-validating-queries}
 
 Datadogでは、クエリの検証およびテストに以下のツールを推奨しています。
 
-- サードパーティ製ツール:
+- サードパーティツール: 
   - DBeaver
   - DataGrip
   - TablePlus
   - DbVisualizer
-- ネイティブ MySQL ツール: MySQL Workbench
+- MySQL ネイティブツール: MySQL Workbench
 
-### 4. SQL クエリをローカルファイルに保存する {#4-store-the-sql-queries-in-local-files}
+### SQL クエリをローカルファイルに保存 {#store-the-sql-queries-in-local-files}
 
-Worker が実行する各 SQL クエリを、それぞれ別のローカルファイルに保存します。
+Worker が実行する各 SQL クエリを、それぞれ個別のローカルファイルに保存します。
 
 **注**: 
 
 - 各 SQL クエリファイルには、クエリを 1 つだけ含める必要があります。
-- ファイルは `observability-pipelines-worker` グループと `observability-pipelines-worker` ユーザーが所有するか、少なくともそのグループまたはユーザーが読み取れる必要があります。
-- ファイルは構成データディレクトリ内に配置する必要があります。デフォルトのディレクトリは `/var/lib/observability-pipelines-worker/config/` です。詳細については、[Advanced Worker Configurations][2] を参照します。
+- ファイルは `observability-pipelines-worker` グループおよび `observability-pipelines-worker` ユーザーが所有しているか、少なくともグループまたはユーザーが読み取り可能である必要があります。
+- ファイルは、デフォルトで `/var/lib/observability-pipelines-worker/config/` に設定されている構成データディレクトリ内に配置する必要があります。詳細については、[Advanced Worker Configurations][2]を参照してください。
 
 ## セットアップ {#setup}
 
-<div class="alert alert-danger">シークレット管理の場合: MySQL URI 接続文字列の識別子のみを入力します。実際の値は入力し <b>ない</b>でください。</div>
+<div class="alert alert-danger">シークレット管理の場合: MySQL URI 接続文字列の識別子のみを入力します。実際の値は入力し<b>ない</b>ようにします。</div>
 
-最初に [前提条件の手順](#prerequisites)を完了します。次に、[パイプラインをセットアップ][1]する際に、MySQL ソースとその環境変数を設定します。以下の情報はパイプライン UI で設定します。
+最初に[前提条件の手順](#prerequisites)を完了します。次に、[パイプラインをセットアップ][1]する際に、MySQL ソースとその環境変数を設定します。以下の情報は、パイプラインUIで構成されます。
 
 パイプライン UI で MySQL ソースを選択した後: 
 
-1. URI 接続文字列の識別子を入力します。空白のままにすると、[デフォルト](#secret-defaults)が使用されます。
-    - パイプライン内に複数のデータベースソースがある場合、各ソースは一意の識別子を使用する必要があります。詳細については、[パイプラインで複数のデータベースソースを使用する](#using-multiple-database-sources-in-a-pipeline)を参照してください。
+1. URI 接続文字列の識別子を入力します。フィールドを空白のままにすると、[デフォルト](#secret-defaults)が使用されます。
+    - パイプライン内に複数のデータベースソースがある場合、各ソースは一意の識別子を使用する必要があります。詳細については、[パイプラインでの複数のデータベースソースの使用](#using-multiple-database-sources-in-a-pipeline)を参照してください。
 1. 各 SQL クエリのパラメータを設定します。
-    1. クエリの名前を入力します。クエリ名は、各 MySQL ソース内で一意である必要があります。最大 64 文字までで、英数字、アンダースコア (`_`)、ハイフン (`-`) のみを使用できます。
+    1. クエリの名前を入力します。クエリ名は、各 MySQL ソース内で一意である必要があります。最大 64 文字で、英字、数字、アンダースコア (`_`)、ハイフン (`-`) のみを使用できます。
     1. 検証済みの SQL クエリを含むローカルファイルへのパスを入力します。
-        - **注**: すべてのファイルパスは構成データディレクトリからの相対パスとして扱われます。例えば、SQL ファイルのパスが `/var/lib/observability-pipelines-worker/config/config/db_queries/query.sql` の場合、パス `/db_queries/query.sql` を入力します。
-    1. クエリタイプ ({{< ui >}}Batch{{< /ui >}} または {{< ui >}}Incremental{{< /ui >}}) を選択します。詳細については、[Worker がクエリを実行する方法](#how-the-worker-runs-queries)を参照します。
+        - **注**: ファイルパスは、構成データディレクトリからの相対パスです。例えば、SQL ファイルのパスが `/var/lib/observability-pipelines-worker/config/db_queries/query.sql` の場合、パス `db_queries/query.sql` を入力します。
+    1. クエリタイプ ({{< ui >}}Batch{{< /ui >}} または {{< ui >}}Incremental{{< /ui >}}) を選択します。詳細については、[Worker によるクエリの実行方法](#how-the-worker-runs-queries)を参照してください。
         - {{< ui >}}Incremental{{< /ui >}} の場合: 
-          1. [増分列](#incremental-columns)を定義します。
+          1. [増分カラム](#incremental-columns)を定義します。
           1. 開始時の[チェックポイント値](#checkpoint-values)を設定します。
-    1. cron 構文を使用してクエリのスケジュールを定義します。以下は、さまざまなクエリスケジュールの cron 構文の例です。
+    1. cron 構文を使用してクエリのスケジュールを定義します。以下は、さまざまなクエリスケジュールに対する cron 構文の例です。
       | クエリスケジュール             | cron 式 |
       |----------------------------|-----------------|
-      | 毎時 17 分 | `17 */1 * * *`  |
-      | 毎時 45 分 | `45 * * * *`    |
-      | 1 分ごと                | `*/1 * * * *`   |
-      | 毎日午前 8 時に 1 回         | `0 8 * * *`     |
-    1. [{{< ui >}}Add query{{< /ui >}}] をクリックして別のクエリを追加します。詳細については、[複数のクエリ](#multiple-queries)セクションを参照します。
-1. (オプション) {{< ui >}}Max connections{{< /ui >}} フィールドに、Worker がデータベースに対して開ける同時接続の最大数を入力します。空白のままにすると、Worker はクエリごとに 1 つ、最大 50 の接続を使用します。詳細については、[複数のクエリ](#multiple-queries)セクションを参照します。
+      | 毎時 17 分に | `17 */1 * * *`  |
+      | 毎時 45 分に | `45 * * * *`    |
+      | 毎分 | `*/1 * * * *`   |
+      | 毎日 08:00 に | `0 8 * * *`     |
+    1. {{< ui >}}Add query{{< /ui >}} をクリックして、別のクエリを追加します。詳細については、[複数のクエリ](#multiple-queries)セクションを参照してください。
+1. (任意) {{< ui >}}Max connections{{< /ui >}} フィールドに、Worker がデータベースに対して開くことができる同時接続の最大数を入力します。フィールドを空白のままにすると、Worker はクエリごとに 1 つの接続を使用し、最大で 50 接続まで使用します。詳細については、[複数のクエリ](#multiple-queries)セクションを参照してください。
 
 {{% observability_pipelines/secrets_env_var_note %}}
 
-## パイプラインで複数のデータベースソースを使用する{#using-multiple-database-sources-in-a-pipeline}
+## パイプラインでの複数のデータベースソースの使用 {#using-multiple-database-sources-in-a-pipeline}
 
-パイプラインには複数の MySQL ソースやその他のデータベースソースを追加できます。各データベースソースは、URI 接続文字列に一意の識別子を使用する必要があります。2 つのデータベースソースが同じ識別子を使用する場合、または両方がデフォルトの `SOURCE_DATABASE_CONNECTION_STRING` 識別子を使用する場合、同じ接続文字列が使用されます。
+パイプラインには、複数の MySQL ソースやその他のデータベースソースを追加できます。各データベースソースは、URI 接続文字列に対して一意の識別子を使用する必要があります。2 つのデータベースソースが同じ識別子を使用している場合、または両方がデフォルトの `SOURCE_DATABASE_CONNECTION_STRING` 識別子を使用している場合、それらは同じ接続文字列を使用します。
 
-各データベースソースの URI 接続文字列フィールドに、それぞれ異なる識別子を入力します。次に、各接続文字列を独自の識別子で保存します。
+各データベースソースについて、URI 接続文字列フィールドに異なる識別子を入力します。次に、各接続文字列をそれぞれの識別子で保存します: 
 
-- **シークレット管理**: 各接続文字列を、入力した識別子 (`MYSQL_ORDERS_CONNECTION_STRING` や `MYSQL_BILLING_CONNECTION_STRING` など) でシークレットマネージャーに保存します。
-- **環境変数**: 各接続文字列に対して環境変数を設定します。環境変数名は、入力した識別子の先頭に `DD_OP_` を付けたものです。例えば、識別子として `MYSQL_ORDERS_CONNECTION_STRING` と `MYSQL_BILLING_CONNECTION_STRING` を入力した場合、次の環境変数を設定します。
+- **シークレット管理**: `MYSQL_ORDERS_CONNECTION_STRING` や `MYSQL_BILLING_CONNECTION_STRING` など、入力した識別子を使用して、各接続文字列をシークレットマネージャーに保存します。
+- **環境変数**: 各接続文字列の環境変数を設定します。環境変数は、入力した識別子の先頭に `DD_OP_` を付加したものです。例えば、識別子として `MYSQL_ORDERS_CONNECTION_STRING` および `MYSQL_BILLING_CONNECTION_STRING` を入力した場合は、以下の環境変数を設定します: 
 
   ```
   DD_OP_MYSQL_ORDERS_CONNECTION_STRING=mysql://myUsername:myPassword@orders-db.example.com:3306/orders
   DD_OP_MYSQL_BILLING_CONNECTION_STRING=mysql://myUsername:myPassword@billing-db.example.com:3306/billing
   ```
 
-## シークレットのデフォルト{#secret-defaults}
+## シークレットのデフォルト {#secret-defaults}
 
 {{% observability_pipelines/set_secrets_intro %}}
 
@@ -186,8 +187,8 @@ Worker が実行する各 SQL クエリを、それぞれ別のローカルフ�
 {{% tab "シークレット管理" %}}
 
 - MySQL URI 接続文字列の識別子: 
-	- データベースへの接続に必要なパラメータ (データベースエンジン、ホスト、ポート、認証情報など) を含む URI を参照します。
-	- デフォルトの識別子は `SOURCE_DATABASE_CONNECTION_STRING` です。
+	- データベースへの接続に必要なパラメータ(データベースエンジン、ホスト、ポート、認証情報など)を含む URI を参照します。
+	- デフォルトの識別子は`SOURCE_DATABASE_CONNECTION_STRING`です。
 
 {{% /tab %}}
 
@@ -198,44 +199,33 @@ Worker が実行する各 SQL クエリを、それぞれ別のローカルフ�
 {{% /tab %}}
 {{< /tabs >}}
 
-## 制限と要件{#limits-and-requirements}
+## 制限事項と要件{#limits-and-requirements}
 
-### Worker とパイプライン{#worker-and-pipelines}
+### ワーカーとパイプライン{#worker-and-pipelines}
 
 #### シングルノード実行の要件{#single-node-execution-requirements}
 
-- Observability Pipelines Workers は、シェアードナッシングアーキテクチャでデプロイされます。
-- Datadog では、MySQL ソースを使用するパイプラインを 1 つの Worker ノードだけにデプロイすることを推奨しています。そうしないと、複数の Worker が同じデータを重複して取得するおそれがあります。
+{{% observability_pipelines/database_source/single_node_execution source="MySQL" %}}
 
-### 認証情報と IAM の外部管理{#manage-credentials-and-iam-externally}
+### 認証情報と IAM の外部管理 {#manage-credentials-and-iam-externally}
 
-データベースのユーザー、ロール、権限は、Datadog の外部で作成および管理する必要があります。
+{{% observability_pipelines/database_source/manage_credentials_externally %}}
 
-## ヘルスメトリクス{#health-metrics}
+## ヘルス指標{#health-metrics}
 
-すべてのソースから出力される[コンポーネントメトリクス][5]と[ソースバッファメトリクス][6]については、[Pipelines 使用状況メトリクス][7]のドキュメントを参照します。データベースソースのメトリクスをフィルタリングまたはグループ化するには、タグ `component_type:database` を使用します。
+すべてのソースから出力される[コンポーネントメトリクス][5]および[ソースバッファメトリクス][6]については、[パイプライン使用状況メトリクス][7]のドキュメントを参照してください。データベースソースメトリクスでフィルタリングまたはグループ化するには、タグ`component_type:database`を使用します。
 
 ### チェックポイントメトリクス{#checkpoint-metrics}
 
-MySQL ソースも、各増分クエリに対してこれらのメトリクスを出力し、`query_name` でタグ付けします。
+MySQLソースは、各増分クエリに対してこれらのメトリクスも出力し、`query_name`でタグ付けします。
 
-**注**: : チェックポイントメトリクスは、Worker バージョン 2.27 以降で利用できます。Worker バージョン 2.26.x 以前では、最新のチェックポイント値について `Checkpoint updated` ログメッセージを参照します。
+**注**: チェックポイントメトリクスは、Worker バージョン 2.27 以降で利用可能です。Worker バージョン 2.26.x 以前では、最新のチェックポイント値については `Checkpoint updated` ログメッセージを参照してください。
 
-`pipelines.database_checkpoint_value`
-: 最新のチェックポイント値。Workerは、増分列に数値またはタイムスタンプが含まれている場合にのみ、このメトリクスを出力します。タイムスタンプは Unix 秒単位で報告されます。
+{{% observability_pipelines/database_source/checkpoint_metrics %}}
 
-`pipelines.database_checkpoint_last_updated_timestamp_seconds`
-: チェックポイント値が最後に更新された時刻 (Unix 秒単位)。
+#### チェックポイントの進行状況の監視 {#monitor-checkpoint-progress}
 
-#### チェックポイントの進行状況を監視する{#monitor-checkpoint-progress}
-
-増分クエリが新しいデータを取得しなくなったときにアラートを受け取るには、`pipelines.database_checkpoint_value` を対象に `query_name` でグループ化し、アラートタイプを [**Change**](変更) に設定した[メトリクスモニター][9]を作成します。評価ウィンドウ内の変化が `0` 以下になったときにアラートを出すようにモニターを設定します。
-
-クエリの実行間隔と、テーブルに新しい行が追加される通常の間隔の両方より長い評価ウィンドウを選択します。データの受信頻度が低いテーブルや実行間隔が長いクエリの場合は、誤ったアラートを避けるために、より長いウィンドウを使用します。
-
-チェックポイント値が減少したときにアラートを出すこともできます。値の減少は、クエリが開始時のチェックポイント値から再開されたことを意味し、データの重複につながる可能性があります。これが発生する場合については、[チェックポイント値](#checkpoint-values)を参照します。
-
-**注**: `pipelines.database_checkpoint_value`は、数値型またはタイムスタンプ型の増分列に対してのみ出力されます。その他の列タイプについては、代わりに`pipelines.database_checkpoint_last_updated_timestamp_seconds`を監視します。
+{{% observability_pipelines/database_source/monitor_checkpoint_progress %}}
 
 [1]: https://app.datadoghq.com/observability-pipelines
 [2]: /ja/observability_pipelines/configuration/install_the_worker/advanced_worker_configurations/
@@ -244,4 +234,3 @@ MySQL ソースも、各増分クエリに対してこれらのメトリクス�
 [6]: /ja/observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/#source-buffer-metrics
 [7]: /ja/observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/
 [8]: /ja/observability_pipelines/configuration/install_the_worker/?platform=kubernetes#persistence-and-pod-scheduling
-[9]: /ja/monitors/types/metric/?tab=change

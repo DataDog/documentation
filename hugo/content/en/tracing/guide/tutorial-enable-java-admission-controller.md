@@ -242,7 +242,7 @@ curl localhost:8080/upstream{{< /code-block >}}
    {{< img src="tracing/guide/tutorials/tutorial-admission-controller-software-catalog.png" alt="Springback and springfront services in the Catalog." style="width:100%;" >}}
 
 3. Explore Traces and see the associated Service Map:
-    {{< img src="tracing/guide/tutorials/tutorial-admission-controller-traces.png" alt="The flame graph that represents the service." style="width:100%;" >}}
+    {{< img src="tracing/guide/tutorials/tutorial-admission-controller-traces.png" alt="The flame chart that represents the service." style="width:100%;" >}}
     {{< img src="tracing/guide/tutorials/tutorial-admission-controller-service-map.png" alt="The service map that represents the service." style="width:100%;" >}}
 
 ## Clean up the environment

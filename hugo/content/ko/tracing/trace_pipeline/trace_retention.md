@@ -5,13 +5,13 @@ aliases:
 description: 보존 필터를 사용하여 트레이스 보존을 제어하는 방법을 알아보세요.
 further_reading:
 - link: /tracing/trace_pipeline/ingestion_mechanisms
-  tag: 설명서
+  tag: 문서
   text: 수집 메커니즘
 - link: /tracing/trace_pipeline/ingestion_controls/
-  tag: 설명서
-  text: 수집 관리
+  tag: 문서
+  text: Ingestion Controls
 - link: /tracing/trace_pipeline/metrics/
-  tag: 설명서
+  tag: 문서
   text: 사용량 메트릭
 - link: https://learn.datadoghq.com/courses/apm-rate-limit-retention
   tag: 학습 센터
@@ -21,7 +21,7 @@ further_reading:
   text: 보존 필터로 프론트엔드 및 백엔드 데이터 통합 및 상호 연결
 - link: https://www.datadoghq.com/blog/trace-aws-lambda-durable-functions/
   tag: 블로그
-  text: Datadog으로 AWS Lambda 내구성 함수를 추적하십시오
+  text: Datadog을 사용하여 AWS Lambda Durable Functions 추적하기
 - link: https://www.datadoghq.com/architecture/mastering-distributed-tracing-data-volume-challenges-and-datadogs-approach-to-efficient-sampling/
   tag: 아키텍처 센터
   text: '분산 트레이스 마스터하기: 데이터 볼륨 문제와 효율적인 샘플링을 위한 Datadog의 접근 방식'
@@ -118,7 +118,7 @@ Datadog 지능형 보존 필터는 서비스에 대해 항상 활성화되어 �
 
 #### 1% 플랫 샘플링 {#one-percent-flat-sampling}
 
-1% 플랫 샘플링은 다음을 캡처합니다.
+일률적인 1% 샘플링은 데이터를 30일 동안 보관하며 다음을 캡처합니다:
 1. 트레이스 데이터가 수집된 RUM 세션의 1%와 관련된 모든 **트레이스**를 캡처하여, 인덱싱된 일부 세션에 항상 관련 트레이스 데이터가 포함되도록 보장합니다. 이는 [APM과 RUM 간의 상관관계][20]를 개선하여 프런트엔드 세션과 백엔드 트레이스를 함께 확인하면서 사용자 문제를 디버깅할 수 있게 합니다. 샘플은 `session_id`를 기준으로 적용되므로, 동일한 RUM 세션에 연결된 모든 트레이스는 일관된 인덱싱 결정을 공유합니다.
 2. [수집된 스팬][12]의 **균등 1% 샘플**이며, `trace_id`를 기준으로 적용되어 동일한 트레이스 내의 모든 스팬이 동일한 샘플링 결정을 공유합니다. 이 샘플을 일반적인 시스템 상태 모니터링 및 추세 분석에 사용하세요.
 

@@ -2,19 +2,21 @@
 description: Datadog Operator를 사용하여 Datadog Agent에 Private Action Runner를 배포한 다음,
   Datadog의 기본 Execution Policies를 사용하여 첫 번째 액션을 실행하세요.
 further_reading:
-- link: actions/private_actions
+- link: /actions/private_actions
   tag: 설명서
   text: Private Actions 개요
-- link: actions/private_actions/reference
+- link: /actions/private_actions/reference
   tag: 설명서
   text: Private Action Runner 참조
 title: Private Actions로 시작하기
 ---
 ## 개요 {#overview}
 
-이 가이드에 따라 Datadog Operator를 사용하여 Datadog Agent 내부에 Private Action Runner를 배포한 다음, Datadog이 자동으로 승인하는 읽기 전용 액션을 실행하세요.
+Datadog은 플릿 전체에서 러너를 관리하고 Execution Policies로 러너를 승인할 수 있도록 Datadog Agent에 Private Action Runner를 배포할 것을 권장합니다.
 
-이 방법은 시작하기 위한 권장 경로입니다. 다음 구성을 사용합니다:
+<div class="alert alert-danger">US1-FED 및 US2-FED 사이트에서는 <a href="/actions/private_actions/set_up_standalone">독립형 러너</a>가 지원되는 Private Action Runner이며, <a href="/actions/connections/">Connections</a>가 지원되는 승인 모델입니다.</div>
+
+US1-FED 및 US2-FED 이외의 Datadog 사이트의 경우, 이 가이드에 따라 Datadog Operator를 사용하여 Datadog Agent 내부에 Private Action Runner를 배포한 다음, Datadog이 사용자를 위해 자동으로 승인하는 읽기 전용 액션을 실행하세요.
 
 - **독립형 호스트 프로세스가 아닌 Datadog Agent에서 러너를 실행하세요**.
 - **Kubernetes에서 Datadog Operator로 설치하세요**.
@@ -28,7 +30,7 @@ title: Private Actions로 시작하기
 - Datadog Agent 7.81.0 이상을 실행 중인 [Datadog Operator][1] v1.28.0 이상에서 관리되는 Kubernetes 클러스터.
 - 조직에 [Remote Configuration][2]이 활성화됨.
 - [Organization Settings][3]에서 API 키를 생성할 수 있는 권한.
-- `https://`에서 Datadog에 대한 네트워크 액세스.{{< region-param key=dd_site >}}`.
+- Datadog에 대한 네트워크 액세스(`https://{{< region-param key=dd_site >}}`.
 
 ## 1단계: Private Action Runner 기능이 있는 API 키 생성 {#step-1-create-an-api-key-with-the-private-action-runner-capability}
 
@@ -45,7 +47,7 @@ title: Private Actions로 시작하기
 
 ## 2단계: Datadog Operator를 사용하여 러너 배포{#step-2-deploy-the-runner-with-the-datadog-operator}
 
-Operator 주석을 통해 `DatadogAgent` 리소스에서 러너를 활성화하세요. 다음 예제는 노드 Agent와 클러스터 Agent 모두에서 러너를 활성화하고, API 키로 소유자 없이 등록하며, 소규모 읽기 전용 작업 세트를 허용합니다.
+Operator 주석을 통해 `DatadogAgent` 리소스에서 러너를 활성화하세요. 다음 예제는 노드 Agent와 Cluster Agent 모두에서 러너를 활성화하고, API 키로 소유자 없이 등록하며, 소규모 읽기 전용 작업 세트를 허용합니다.
 
 ```yaml
 apiVersion: datadoghq.com/v2alpha1
@@ -79,7 +81,7 @@ spec:
         keyName: api-key
 ```
 
-매니페스트를 적용하세요:
+매니페스트를 적용합니다.
 
 ```bash
 kubectl apply -f datadog-agent.yaml
@@ -87,13 +89,13 @@ kubectl apply -f datadog-agent.yaml
 
 `api_key_only_enrollment`가 설정되어 있고 API 키만 제공하면 각 러너는 시작 시 **소유자 없이** 자동으로 등록되며, 이는 실행 정책으로 승인됨을 의미합니다. 이 매니페스트는 이 가이드를 위한 최소한의 Operator 설정입니다. 전체 러너 구성, 기타 설치 방법(호스트, Windows, Helm) 및 전체 필드 참조는 [Datadog Agent에서 프라이빗 액션 러너 설정하기][4]를 참조하세요. 등록에 대해 자세히 알아보려면 [등록 및 소유권][5]을 참조하세요.
 
-예제의 `actions_allowlist` 항목은 이 가이드에서 사용하는 작업을 허용하기 위해 번들 와일드카드를 사용합니다. 러너의 내장 읽기 전용 작업을 대신 사용하려면 `actions_allowlist`를 비워 두세요. 그러면 러너가 기본 작업 세트를 활성화하며, 여기에는 읽기 전용 원격 작업 네트워크 및 셸 작업과 클러스터 Agent의 읽기 전용 Kubernetes 작업 세트가 포함됩니다.
+예제의 `actions_allowlist` 항목은 이 가이드에서 사용하는 작업을 허용하기 위해 번들 와일드카드를 사용합니다. 러너의 내장 읽기 전용 작업을 대신 사용하려면 `actions_allowlist`를 비워 두세요. 그러면 러너가 기본 작업 세트를 활성화하며, 여기에는 읽기 전용 원격 작업 네트워크 및 셸 작업과 Cluster Agent의 읽기 전용 Kubernetes 작업 세트가 포함됩니다.
 
 ## 3단계: 러너가 등록되었는지 확인하세요{#step-3-confirm-the-runner-is-enrolled}
 
 Datadog에서 [Private Action 러너][6]로 이동하세요. 새 러너가 목록에 나타나는지 확인하세요.
 
-클러스터 Agent 로그를 확인하여 러너가 시작되었는지 검사할 수도 있습니다.
+Cluster Agent 로그를 확인하여 러너가 시작되었는지 검사할 수도 있습니다.
 
 ```bash
 kubectl logs -l app.kubernetes.io/component=cluster-agent --tail=1000 | grep private
@@ -130,9 +132,9 @@ Action Catalog에서 새 러너에 대해 읽기 전용 Kubernetes 작업을 실
 [4]: /ko/actions/private_actions/set_up_agent_based/
 [5]: /ko/actions/private_actions/enroll_runner/
 [6]: https://app.datadoghq.com/actions/private-action-runners
-[7]: /ko/actions/private_actions/execution_policies/#default-execution-policies
+[7]: /ko/actions/execution_policies/#default-execution-policies
 [8]: https://app.datadoghq.com/actions/action-catalog#com.datadoghq.kubernetes/com.datadoghq.kubernetes.core/com.datadoghq.kubernetes.core.listPod
-[9]: /ko/actions/private_actions/execution_policies/#use-an-execution-policy-in-a-workflow
-[10]: /ko/actions/private_actions/execution_policies/
+[9]: /ko/actions/execution_policies/#use-an-execution-policy-in-a-workflow
+[10]: /ko/actions/execution_policies/
 [11]: https://app.datadoghq.com/fleet?view_by=clusters
 [12]: /ko/actions/private_actions/set_up_agent_based/#debugging-with-logs

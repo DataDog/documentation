@@ -28,7 +28,7 @@ Pour configurer Cloud Cost Management dans Datadog, vous avez besoin de :
 
 Vous pouvez effectuer la configuration en utilisant l'[API][21], [Terraform][22], le flux guidé **Configurer avec l'agent IA**, ou directement dans Datadog en suivant les instructions ci-dessous.
 
-### Configurer l'intégration AWS {#configure-the-aws-integration}
+### Configurez l'intégration AWS{#configure-the-aws-integration}
 
 Accédez à [Configuration et installation][7], ajoutez un compte AWS et suivez les étapes pour configurer l'intégration AWS.
 
@@ -45,9 +45,9 @@ Ces paramètres garantissent une précision totale des coûts en permettant des 
 
 {{% tab "CloudFormation" %}}
 
-{{< img src="cloud_cost/setup/aws_cloudformation_setup.png" alt="Formulaire de configuration de Cloud Cost Management en mode CloudFormation" style="width:100%" >}}
+{{< img src="cloud_cost/setup/aws_cloudformation_setup_2.png" alt="Formulaire de configuration de Cloud Cost Management en mode CloudFormation" style="width:100%" >}}
 
-### Sélectionnez les ressources à créer {#select-the-resources-to-create}
+### Sélectionner les ressources à créer {#select-the-resources-to-create}
 
 La pile CloudFormation peut être configurée de trois manières en fonction de vos ressources AWS existantes :
 
@@ -55,22 +55,24 @@ La pile CloudFormation peut être configurée de trois manières en fonction de 
 * **Bucket existant** : sélectionnez {{< ui >}}Create Cost and Usage Report{{< /ui >}} et désélectionnez {{< ui >}}Create S3 Bucket{{< /ui >}} pour utiliser un bucket S3 existant
 * **Rapport existant** : désélectionnez {{< ui >}}Create Cost and Usage Report{{< /ui >}} pour importer un rapport de coûts et d'utilisation existant
 
-### Configurez les paramètres du rapport de coûts et d'utilisation {#configure-the-cost-and-usage-report-settings}
+### Configurer les paramètres du Cost and Usage Report {#configure-the-cost-and-usage-report-settings}
 
 Si vous utilisez un rapport de coûts et d'utilisation 2.0 et un bucket existants, sélectionnez votre rapport dans le champ {{< ui >}}Data Export{{< /ui >}} et passez à l'étape suivante.
 
 {{< img src="cloud_cost/setup/aws_data_export_selector.png" alt="Page de configuration CCM avec « Créer un rapport de coûts et d'utilisation » et « Créer un bucket S3 » non sélectionnés, montrant le sélecteur d'exportation de données utilisé pour sélectionner une exportation existante" style="width:100%" >}}
 
-Sinon, saisissez les détails suivants pour votre rapport de coûts et d'utilisation :
+Sinon, saisissez les détails suivants pour votre rapport de coûts et d'utilisation :
 
-* {{< ui >}}Report Content{{< /ui >}} : La version de votre rapport de coûts et d'utilisation (CUR hérité ou CUR 2.0).
+* {{< ui >}}Report Content{{< /ui >}} : La version de votre rapport de coûts et d'utilisation (CUR hérité ou CUR 2.0). Incluez éventuellement des colonnes supplémentaires :
+  * {{< ui >}}Capacity reservation data{{< /ui >}} : Obtenez une visibilité sur les instances réservées et les Savings Plans.
+  * {{< ui >}}IAM principal data{{< /ui >}} : Attribuez les coûts par utilisateur et par rôle pour Amazon Bedrock.
 * {{< ui >}}Bucket Name{{< /ui >}} : Le nom du bucket S3 où les fichiers de rapport sont stockés.
 * {{< ui >}}Bucket Region{{< /ui >}} : Le [code de région][100] AWS de la région contenant votre bucket S3. Par exemple, `us-east-1`.
 * {{< ui >}}Export Path Prefix{{< /ui >}} : Le préfixe de chemin S3 où les fichiers de rapport sont stockés.
   * **Remarque :** Les formats de préfixe suivants ne sont pas pris en charge : vide, commençant par `/` (tel que `/` ou `/cost`), ou se terminant par `/` (tel que `cost/`). Les préfixes contenant `/` au milieu sont pris en charge (tel que `cost/hourly`).
 * {{< ui >}}Export Name{{< /ui >}} : Le nom de votre rapport de coûts et d'utilisation.
 
-**Note** :
+**Note** :
 - Ces valeurs permettent soit de localiser votre rapport de coûts et d'utilisation existant, soit de définir les paramètres des ressources nouvellement créées.
 - Il peut s'écouler entre 48 et 72 heures pour que toutes les données disponibles soient renseignées dans votre organisation Datadog après la génération d'un rapport de coûts et d'utilisation complet. Si 72 heures se sont écoulées et que les données ne sont toujours pas renseignées, contactez le [support Datadog][101].
 
@@ -81,7 +83,7 @@ Sinon, saisissez les détails suivants pour votre rapport de coûts et d'utilisa
 
 {{% tab "Terraform" %}}
 
-{{< img src="cloud_cost/setup/aws_terraform_setup.png" alt="Page de configuration CCM avec l'option Terraform sélectionnée, montrant l'étape 1 développée pour configurer les paramètres du rapport de coûts et d'utilisation, y compris le nom du bucket, la région et les détails de l'exportation" style="width:100%" >}}
+{{< img src="cloud_cost/setup/aws_terraform_setup_2.png" alt="Page de configuration CCM avec l'option Terraform sélectionnée, montrant l'étape 1 développée pour configurer les paramètres du rapport de coûts et d'utilisation, y compris le nom du bucket, la région et les détails de l'exportation" style="width:100%" >}}
 
 ### Sélectionnez les ressources à créer {#select-the-resources-to-create-1}
 
@@ -99,16 +101,18 @@ Si vous utilisez un rapport de coûts et d'utilisation 2.0 et un bucket existant
 
 {{< img src="cloud_cost/setup/aws_data_export_selector.png" alt="Page de configuration CCM avec « Créer un rapport de coûts et d'utilisation » et « Créer un bucket S3 » non sélectionnés, montrant le sélecteur d'exportation de données utilisé pour sélectionner une exportation existante" style="width:100%" >}}
 
-Sinon, saisissez les détails suivants pour votre rapport de coûts et d'utilisation :
+Sinon, saisissez les détails suivants pour votre rapport de coûts et d'utilisation :
 
-* {{< ui >}}Report Content{{< /ui >}} : La version de votre rapport de coûts et d'utilisation (CUR hérité ou CUR 2.0).
+* {{< ui >}}Report Content{{< /ui >}} : La version de votre rapport de coûts et d'utilisation (CUR hérité ou CUR 2.0). Incluez éventuellement des colonnes supplémentaires :
+  * {{< ui >}}Capacity reservation data{{< /ui >}} : Obtenez une visibilité sur les instances réservées et les Savings Plans.
+  * {{< ui >}}IAM principal data{{< /ui >}} : Attribuez les coûts par utilisateur et par rôle pour Amazon Bedrock.
 * {{< ui >}}Bucket Name{{< /ui >}} : Le nom du bucket S3 où les fichiers de rapport sont stockés.
 * {{< ui >}}Bucket Region{{< /ui >}} : Le [code de région][100] AWS de la région contenant votre bucket S3. Par exemple, `us-east-1`.
 * {{< ui >}}Export Path Prefix{{< /ui >}} : Le préfixe de chemin S3 où les fichiers de rapport sont stockés.
   * **Remarque :** Les formats de préfixe suivants ne sont pas pris en charge : vide, commençant par `/` (tel que `/` ou `/cost`), ou se terminant par `/` (tel que `cost/`). Les préfixes contenant `/` au milieu sont pris en charge (tel que `cost/hourly`).
 * {{< ui >}}Export Name{{< /ui >}} : Le nom de votre rapport de coûts et d'utilisation.
 
-**Note** :
+**Note** :
 - Ces valeurs permettent soit de localiser votre rapport de coûts et d'utilisation existant, soit de définir les paramètres des ressources nouvellement créées.
 - Il peut s'écouler entre 48 et 72 heures pour que toutes les données disponibles soient renseignées dans votre organisation Datadog après la génération d'un rapport de coûts et d'utilisation complet. Si 72 heures se sont écoulées et que les données ne sont toujours pas renseignées, contactez le [support Datadog][101].
 
@@ -129,7 +133,7 @@ Dans l'interface de configuration CCM Terraform, suivez les instructions de l'é
 
 Créez soit un [Cost and Usage Report 2.0][202], soit un [Legacy Cost and Usage Report][201] dans AWS sous la section {{< ui >}}Data Exports{{< /ui >}}.
 
-Sélectionnez les options suivantes dans la section Content :
+Sélectionnez les options suivantes dans la section Content :
 
 * Type d'exportation : {{< ui >}}CUR 2.0 export{{< /ui >}} ou {{< ui >}}Legacy CUR export{{< /ui >}}
 * {{< ui >}}Include resource IDs{{< /ui >}}
@@ -149,7 +153,7 @@ Sélectionnez les options de livraison suivantes :
 
 Si vous avez quitté le rapport que vous avez créé dans la section des prérequis, suivez la documentation AWS pour [afficher vos exportations de données][204]. Sélectionnez l'exportation CUR que vous avez créée, puis sélectionnez {{< ui >}}Edit{{< /ui >}} pour voir les détails de l'exportation.
 
-Pour permettre à Datadog d'accéder au rapport de coûts et d'utilisation, remplissez les champs avec les informations pertinentes :
+Pour permettre à Datadog d'accéder au rapport de coûts et d'utilisation, remplissez les champs avec les informations pertinentes :
 
 * {{< ui >}}Bucket Name{{< /ui >}} : Il s'agit du nom du bucket S3 dans la section des paramètres de stockage de l'exportation de données.
 * {{< ui >}}Bucket Region{{< /ui >}} : Il s'agit de la région où se trouve votre bucket. Par exemple, `us-east-1`.
@@ -198,7 +202,9 @@ Pour permettre à Datadog d'accéder au rapport de coûts et d'utilisation, remp
       {
           "Sid": "DDCloudCostListCURs",
           "Action": [
-              "cur:DescribeReportDefinitions"
+              "cur:DescribeReportDefinitions",
+              "bcm-data-exports:GetExport",
+              "bcm-data-exports:ListExports"
           ],
           "Effect": "Allow",
           "Resource": "*"
@@ -216,7 +222,7 @@ Pour permettre à Datadog d'accéder au rapport de coûts et d'utilisation, remp
 }
 {{< /code-block >}}
 
-**Remarque** : Notez le nom que vous avez créé pour cette politique pour les étapes suivantes.
+**Remarque** : Notez le nom que vous avez créé pour cette politique pour les étapes suivantes.
 
 ### Attachez la politique au rôle d'intégration Datadog {#attach-the-policy-to-the-datadog-integration-role}
 
@@ -228,7 +234,7 @@ Associez la nouvelle stratégie S3 au rôle de l'intégration Datadog.
 4. Saisissez le nom de la politique de bucket S3 créée ci-dessus.
 5. Cliquez sur {{< ui >}}Attach policy{{< /ui >}}.
 
-**Remarque** : Il peut s'écouler entre 48 et 72 heures pour que toutes les données disponibles soient renseignées dans votre organisation Datadog après la génération complète d'un rapport de coût et d'utilisation (Cost and Usage Report). Si 72 heures se sont écoulées et que les données ne sont toujours pas renseignées, contactez [Datadog Support][18].
+**Remarque** : Il peut s'écouler entre 48 et 72 heures pour que toutes les données disponibles soient renseignées dans votre organisation Datadog après la génération complète d'un rapport de coût et d'utilisation (Cost and Usage Report). Si 72 heures se sont écoulées et que les données ne sont toujours pas renseignées, contactez [Datadog Support][18].
 
 [201]: https://docs.aws.amazon.com/cur/latest/userguide/dataexports-create-legacy.html
 [202]: https://docs.aws.amazon.com/cur/latest/userguide/dataexports-create-standard.html
@@ -252,17 +258,17 @@ Le flux **Set up with AI Agent** crée ou importe un rapport de coût et d'utili
 
 1. Accédez à [Setup & Configuration][300], recherchez {{< ui >}}Amazon Web Services{{< /ui >}} et cliquez sur {{< ui >}}Add Account{{< /ui >}}.
 2. Sélectionnez {{< ui >}}Set up with AI agent{{< /ui >}}. Datadog génère une clé d'API gérée et une clé d'application pour la session.
-3. Démarrez votre agent :
-    - **Claude Code** : Copiez la commande générée et exécutez-la dans votre terminal.
-    - **Cursor** : Cliquez sur {{< ui >}}Open in Cursor{{< /ui >}} pour télécharger vos identifiants et ouvrir Cursor avec l'invite préremplie.
+3. Démarrez votre agent :
+    - **Claude Code** : Copiez la commande générée et exécutez-la dans votre terminal.
+    - **Cursor** : Cliquez sur {{< ui >}}Open in Cursor{{< /ui >}} pour télécharger vos identifiants et ouvrir Cursor avec l'invite préremplie.
 4. Laissez la page de configuration Datadog ouverte pendant que l'agent travaille. Une fois que Datadog détecte votre nouvelle configuration, le bouton {{< ui >}}Waiting for agent{{< /ui >}} devient {{< ui >}}Setup complete{{< /ui >}}. Cliquez dessus pour terminer.
 
 ### Terminez la configuration avec l'agent {#complete-the-setup-with-the-agent}
 
-1. Choisissez un format de rapport de coûts et d'utilisation :
-    - **CUR 2.0** : Recommandé et sélectionné par défaut pour les nouveaux rapports.
-    - **CUR hérité** : Disponible pour un rapport hérité existant ou en tant que solution de secours.
-2. Sélectionnez les ressources à créer. Le flux vérifie l'existence d'un rapport de coûts et d'utilisation avant d'en créer un nouveau. Vous pouvez effectuer les opérations suivantes :
+1. Choisissez un format de rapport de coûts et d'utilisation :
+    - **CUR 2.0** : Recommandé et sélectionné par défaut pour les nouveaux rapports.
+    - **CUR hérité** : Disponible pour un rapport hérité existant ou en tant que solution de secours.
+2. Sélectionnez les ressources à créer. Le flux vérifie l'existence d'un rapport de coûts et d'utilisation avant d'en créer un nouveau. Vous pouvez effectuer les opérations suivantes :
     - Créez un rapport de coûts et d'utilisation et son bucket S3
     - Utilisez un rapport et un bucket S3 existants
 3. Examinez la configuration Terraform générée, puis appliquez-la pour terminer la configuration du compte.
@@ -275,7 +281,7 @@ Le flux **Set up with AI Agent** crée ou importe un rapport de coût et d'utili
 
 #### Autorisations pour les recommandations du Hub d'optimisation des coûts AWS {#permissions-for-aws-cost-optimization-hub-recommendations}
 
-Cloud Cost Management génère certaines [recommandations][30] à partir de données provenant du [Hub d'optimisation des coûts AWS][31]. Pour que Datadog reçoive ces recommandations, le rôle IAM de l'intégration AWS de Datadog doit inclure les autorisations suivantes :
+Cloud Cost Management génère certaines [recommandations][30] à partir de données provenant du [Hub d'optimisation des coûts AWS][31]. Pour que Datadog reçoive ces recommandations, le rôle IAM de l'intégration AWS de Datadog doit inclure les autorisations suivantes :
 
 - `cost-optimization-hub:GetRecommendation`
 - `cost-optimization-hub:ListRecommendations`
@@ -290,7 +296,7 @@ Utilisez le filtrage de compte pour contrôler les comptes membres AWS à intég
 
 L'utilisation du filtrage de compte nécessite un compte de gestion AWS. Vous pouvez configurer des filtres de compte une fois qu'un compte a été configuré dans Cloud Cost Management.
 
-**Remarque :** Les filtres de compte ne sont pas pris en charge pour la recherche par tag.
+**Remarque :** Les filtres de compte ne sont pas pris en charge pour la recherche par tag.
 
 #### Configurer des filtres de compte pour un compte existant {#configure-account-filters-for-an-existing-account}
 
@@ -301,6 +307,101 @@ Accédez à [**Cloud Cost** > **Paramètres**, sélectionnez **Comptes**][17], p
 Cliquez sur {{< ui >}}Billing dataset{{< /ui >}} pour accéder à l'interface utilisateur de filtrage de compte.
 
 {{< img src="cloud_cost/account_filtering/account_filtering.png" alt="Interface de filtrage des comptes pour filtrer les comptes membres AWS" style="width:100%;" >}}
+
+### Migrer vers CUR 2.0 {#migrate-to-cur-20}
+
+Pour migrer un compte CUR hérité vers CUR 2.0, accédez à [**Cloud Cost** > **Settings**, sélectionnez **Accounts**][17], cliquez sur {{< ui >}}Migrate to CUR 2.0{{< /ui >}} sur le compte CUR hérité et suivez la configuration de CUR 2.0. Vos données de coût ne présentent aucune lacune ni aucun coût en double pendant la migration. Cloud Cost Management continue d'afficher les données CUR héritées jusqu'à ce que les données CUR 2.0 soient disponibles, puis les remplace progressivement par les données CUR 2.0.
+
+**Remarque** : Le bouton {{< ui >}}Migrate to CUR 2.0{{< /ui >}} n'apparaît que si le compte CUR hérité est actif et qu'aucun compte CUR 2.0 n'existe pour le même compte AWS.
+
+{{< img src="cloud_cost/setup/aws_migrate_to_cur2.png" alt="Bouton Migrate to CUR 2.0 sur une carte de compte CUR hérité" style="width:100%;" >}}
+
+#### Migrer avec Terraform {#migrate-with-terraform}
+
+La migration avec Terraform nécessite la version 4.34.0 ou ultérieure du fournisseur Datadog, Terraform 1.7 ou ultérieur, et une exportation CUR 2.0 que le rôle d'intégration Datadog peut lire.
+
+1. Trouvez l'ID du compte CUR hérité : exécutez `terraform state show datadog_aws_cur_config.<RESOURCE_NAME>` et copiez la valeur `id` dans la sortie.
+2. Remplacez la ressource `datadog_aws_cur_config` par un bloc `removed` afin que Terraform cesse de gérer le compte CUR hérité sans le supprimer.
+3. Ajoutez une ressource [`datadog_integration_aws_account_ccm_config`][34] pour l'exportation CUR 2.0 et définissez `migrate_from_cloud_account_id` sur l'ID du compte CUR hérité de l'étape 1.
+4. Exécutez `terraform apply` pour démarrer la migration.
+
+L'exemple suivant montre la configuration après ces étapes :
+
+```hcl
+removed {
+  from = datadog_aws_cur_config.legacy
+  lifecycle {
+    destroy = false
+  }
+}
+
+data "datadog_integration_aws_account" "main" {
+  aws_account_id = "<AWS_ACCOUNT_ID>"
+}
+
+resource "datadog_integration_aws_account_ccm_config" "cur2" {
+  aws_account_config_id         = data.datadog_integration_aws_account.main.id
+  migrate_from_cloud_account_id = <LEGACY_CUR_ACCOUNT_ID>
+
+  ccm_config {
+    data_export_configs {
+      report_name   = "<CUR_2.0_EXPORT_NAME>"
+      report_prefix = "<EXPORT_PATH_PREFIX>"
+      report_type   = "CUR2.0"
+      bucket_name   = "<BUCKET_NAME>"
+      bucket_region = "<BUCKET_REGION>"
+    }
+  }
+}
+```
+
+#### Mettre à jour Terraform après la migration dans Datadog {#update-terraform-after-migrating-in-datadog}
+
+Si votre configuration contient toujours la ressource `datadog_aws_cur_config` après avoir migré le compte dans Datadog, `terraform apply` échoue avec une erreur telle que la suivante :
+
+```text
+AWS account <AWS_ACCOUNT_ID> was migrated to CUR 2.0, so its legacy CUR config can't be created again.
+```
+
+La mise à jour de votre configuration nécessite la version 4.20.0 ou ultérieure du fournisseur Datadog et Terraform 1.7 ou ultérieur.
+
+1. Remplacez la ressource `datadog_aws_cur_config` par un bloc `removed`.
+2. Ajoutez une ressource `datadog_integration_aws_account_ccm_config` avec les paramètres d'exportation CUR 2.0 du compte, ainsi qu'un bloc `import` pour celle-ci.
+3. Exécutez `terraform plan` et confirmez qu'il importe uniquement la configuration CUR 2.0 et supprime la ressource CUR héritée de l'état. Exécutez ensuite `terraform apply`.
+
+L'exemple suivant montre la configuration après ces étapes :
+
+```hcl
+removed {
+  from = datadog_aws_cur_config.legacy
+  lifecycle {
+    destroy = false
+  }
+}
+
+data "datadog_integration_aws_account" "main" {
+  aws_account_id = "<AWS_ACCOUNT_ID>"
+}
+
+import {
+  to = datadog_integration_aws_account_ccm_config.cur2
+  id = data.datadog_integration_aws_account.main.id
+}
+
+resource "datadog_integration_aws_account_ccm_config" "cur2" {
+  aws_account_config_id = data.datadog_integration_aws_account.main.id
+
+  ccm_config {
+    data_export_configs {
+      report_name   = "<CUR_2.0_EXPORT_NAME>"
+      report_prefix = "<EXPORT_PATH_PREFIX>"
+      report_type   = "CUR2.0"
+      bucket_name   = "<BUCKET_NAME>"
+      bucket_region = "<BUCKET_REGION>"
+    }
+  }
+}
+```
 
 ### Obtention des données historiques {#getting-historical-data}
 
@@ -350,7 +451,7 @@ Le scénario suivant démontre comment les différents types de coûts se compor
 - Un programme de remise qui fait que ce type d'instance ne vous coûte que 2 $ par heure de calcul.
 - Une remise EDP négociée de 10 % en plus de toutes les autres remises.
 
-Voici comment le coût de l'instance, l'engagement horaire du programme de remise et les réductions sont représentés pour chaque type de coût :
+Voici comment le coût de l'instance, l'engagement horaire du programme de remise et les réductions sont représentés pour chaque type de coût :
 
 |Type de coût |Utilisation |Savings Plan |Remise | Explication |
 |:---------|-|-|-|:------------------------------------------------|
@@ -363,7 +464,7 @@ Voici comment le coût de l'instance, l'engagement horaire du programme de remis
 
 ### Résumé des métriques de coût {#cost-metrics-summary}
 
-En règle générale :
+En règle générale :
 - `aws.cost.net.amortized.shared.resources.allocated` fournit l'allocation de coûts la plus complète pour des charges de travail et des équipes spécifiques.
 - Si vous ne disposez pas de l'allocation des coûts des conteneurs, utilisez `aws.cost.net.amortized`.
 - Si vous n'avez pas de coûts nets amortis, utilisez `aws.cost.amortized.shared.resources.allocated` ou `aws.cost.amortized`.
@@ -414,21 +515,21 @@ Les [tags de ressource AWS][12] sont des tags définis par l'utilisateur qui app
 
 Lorsque vous activez l'intégration AWS de Datadog, Datadog collecte automatiquement les tags de ressource pour la plupart des ressources AWS. Ces tags sont appliqués à tous les coûts trouvés dans le CUR pour une ressource donnée. Les tags de ressource sont récupérés régulièrement et sont appliqués aux données de coût à partir du jour où ils sont créés ou modifiés. Les valeurs de tag historiques ne sont pas écrasées lorsque les tags changent.
 
-Si l'intégration AWS n'est pas activée, vous pouvez activer l'enrichissement par tag de ressource en activant les [tags d'allocation des coûts][13] dans la facturation AWS. Cela vous permet de sélectionner un sous-ensemble de clés de tags de ressource à inclure en tant que colonnes dans l'AWS CUR. Datadog inclut automatiquement ces colonnes en tant que balises lors du traitement du CUR.
+Si l'intégration AWS n'est pas activée, vous pouvez activer l'enrichissement par tag de ressource en activant les [tags d'allocation des coûts][13] dans la facturation AWS. Cela vous permet de sélectionner un sous-ensemble de clés de tags de ressource à inclure en tant que colonnes dans l'AWS CUR. Datadog inclut automatiquement ces colonnes en tant que tags lors du traitement du CUR.
 
 ### Tags d'organisation et de compte AWS {#aws-organization-and-account-tags}
-AWS Organizations prend en charge les [balises définies par l'utilisateur][14] sur les unités organisationnelles et les comptes. Datadog récupère et applique automatiquement ces balises aux données de coûts. Les balises de compte sont appliquées à toute utilisation associée à ces comptes. Les balises d'organisation sont appliquées à toutes les données de facturation pour le compte payeur correspondant.
+AWS Organizations prend en charge les [balises définies par l'utilisateur][14] sur les unités organisationnelles et les comptes. Datadog récupère et applique automatiquement ces tags aux données de coûts. Les tags de compte sont appliqués à toute utilisation associée à ces comptes. Les tags d'organisation sont appliqués à toutes les données de facturation pour le compte payeur correspondant.
 
 _Nécessite l'intégration AWS Datadog sur le compte de l'organisation._
 
 ### Balises d'intégration AWS {#aws-integration-tags}
 
-Les balises d'intégration AWS sont des balises définies sur la tuile d'intégration AWS dans la page des intégrations Datadog. Elles sont appliquées à tous les coûts trouvés dans le CUR pour le compte AWS associé.
+Les tags d'intégration AWS sont des tags définis sur la tuile d'intégration AWS dans la page des intégrations Datadog. Elles sont appliquées à tous les coûts trouvés dans le CUR pour le compte AWS associé.
 
 ### Tags prêts à l'emploi {#out-of-the-box-tags}
-Datadog ajoute des balises prêtes à l'emploi aux données de coûts ingérées pour vous aider à ventiler et à allouer davantage vos coûts. Ces balises sont dérivées de votre [Cost and Usage Report (CUR)][6] et facilitent la découverte et la compréhension des données de coûts.
+Datadog ajoute des tags prêts à l'emploi aux données de coûts ingérées pour vous aider à ventiler et à allouer davantage vos coûts. Ces tags sont dérivés de votre [Cost and Usage Report (CUR)][6] et facilitent la découverte et la compréhension des données de coûts.
 
-Les tags par défaut suivants peuvent être utilisés pour filtrer et regrouper vos données :
+Les tags par défaut suivants peuvent être utilisés pour filtrer et regrouper vos données :
 
 | Tag                          | Description       |
 | ---------------------------- | ----------------- |
@@ -457,13 +558,13 @@ Les tags par défaut suivants peuvent être utilisés pour filtrer et regrouper 
 | `is_aws_ec2_capacity_reservation`| Si l'utilisation est associée à une réservation de capacité.|
 | `is_aws_ec2_spot_instance`   | Si l'utilisation est associée à une instance Spot.|
 | `is_aws_ec2_savings_plan`    | Si l'utilisation est associée à un Savings Plan.|
-| `aws_bill_entity` | Le vendeur AWS auprès duquel votre compte est enregistré. Les transactions peuvent être un achat AWS Marketplace (`AWS Marketplace`) ou un achat d'autres services AWS (`AWS`). |
-| `aws_bill_type` | Le type de facture couvert par ce rapport : (tel que `Purchase`). |
+| `aws_bill_entity` | Le vendeur AWS avec lequel votre compte est associé. Les transactions peuvent être un achat AWS Marketplace (`AWS Marketplace`) ou un achat d'autres services AWS (`AWS`). |
+| `aws_bill_type` | Le type de facture couvert par ce rapport (tel que `Purchase`). |
 | `aws_cost_type` | Le type de frais couvrant le poste : (tel que `SavingsPlanCoveredUsage`). |
 | `aws_discount_lease_term` | La durée pendant laquelle une instance réservée est réservée. |
 | `aws_discount_purchase_option` | La façon dont vous avez choisi de payer une réservation : (telle que `All Upfront`). |
 | `aws_ec2_compute_product_family` | Le type d'utilisation pour un poste EC2 Compute : (tel que `BoxUsage` ou `SpotUsage`). |
-| `aws_pricing_usage_unit` | L'unité de tarification qu'AWS a utilisée pour calculer le coût d'utilisation : (telle que `Hours`). |
+| `aws_pricing_usage_unit` | L'unité de tarification qu'AWS a utilisée pour calculer le coût d'utilisation (telle que `Hours`). |
 | `aws_reservation_modification_status` | Indique si le bail d'instance réservée a été modifié ou est resté inchangé : (tel que `Manual`). |
 | `bill/billing_entity` | Le vendeur AWS avec lequel votre compte est associé. Les transactions peuvent être un achat AWS Marketplace (`AWS Marketplace`) ou un achat d'autres services AWS (`AWS`). |
 | `bill/bill_type` | Le type de facture couvert par ce rapport (tel que `Purchase`). |
@@ -494,13 +595,13 @@ Les tags par défaut suivants peuvent être utilisés pour filtrer et regrouper 
 | `savings_plan/region` | La région AWS qui héberge les services AWS (telle que `US East (N. Virginia)`). |
 | `savings_plan/savings_plan_arn` | L'identifiant unique du Savings Plan. |
 
-#### Corrélation entre coûts et observabilité : {#cost-and-observability-correlation}
+#### Corrélation entre coûts et observabilité : {#cost-and-observability-correlation}
 
 Visualiser les coûts dans le contexte des données d'observabilité est important pour comprendre comment les changements d'infrastructure impactent les coûts, identifier pourquoi les coûts changent et optimiser l'infrastructure à la fois pour les coûts et les performances. Datadog met à jour les tags d'identification des ressources sur les données de coût pour les principaux produits AWS afin de simplifier la corrélation entre l'observabilité et les métriques de coût.
 
 Par exemple, pour afficher le coût et l'utilisation de chaque base de données RDS, vous pouvez créer un tableau avec `aws.cost.amortized`, `aws.rds.cpuutilization` et `aws.rds.freeable_memory` (ou toute autre métrique RDS) et effectuer un regroupement par `dbinstanceidentifier`. Pour visualiser l'utilisation et les coûts de Lambda côte à côte, vous pouvez représenter graphiquement `aws.lambda.concurrent_executions` et `aws.cost.amortized` regroupés par `functionname`.
 
-Les balises prêtes à l'emploi suivantes sont disponibles :
+Les tags prêts à l'emploi suivants sont disponibles :
 
 | Produit AWS                  | Tag       |
 | ---------------------------- | ----------------- |
@@ -571,3 +672,4 @@ Une fois le CUR Billing Conductor créé, suivez les instructions de Cloud Cost 
 [31]: https://docs.aws.amazon.com/cost-management/latest/userguide/cost-optimization-hub.html
 [32]: /fr/integrations/amazon_web_services/
 [33]: https://docs.aws.amazon.com/cur/latest/userguide/table-dictionary-cur2.html
+[34]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/integration_aws_account_ccm_config

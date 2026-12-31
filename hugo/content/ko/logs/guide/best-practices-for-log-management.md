@@ -120,9 +120,9 @@ Datadog Log Management는 로그를 수집, 처리, 보관, 탐색 및 모니터
 
 사용량 메트릭으로 이상 징후 모니터를 생성하는 단계는 [이상 징후 탐지 모니터][11]를 참조하세요.
 
-**참고**: Datadog은 [메트릭 요약 페이지][12]에서 `datadog.estimated_usage.logs.ingested_bytes`의 단위를 `byte`로 설정할 것을 권장합니다.
+**참고**: Datadog은 [Metrics Catalog page][12]에서 `datadog.estimated_usage.logs.ingested_bytes`의 단위를 `byte`로 설정할 것을 권장합니다:
 
-{{< img src="logs/guide/logs_estimated_bytes_unit.png" alt="단위가 byte로 설정된 datadog.estimated_usage.logs.ingested_bytes 사이드 패널을 보여주는 메트릭 요약 페이지" style="width:70%;">}}
+{{< img src="logs/guide/logs_estimated_bytes_unit.png" alt="단위가 byte로 설정된 datadog.estimated_usage.logs.ingested_bytes의 side panel을 보여주는 Metrics Catalog page" style="width:70%;">}}
 
 #### 이상 징후 탐지 모니터 {#anomaly-detection-monitors}
 
@@ -245,7 +245,7 @@ Datadog Log Management는 로그를 수집, 처리, 보관, 탐색 및 모니터
 [9]: /ko/logs/guide/logs-rbac/
 [10]: /ko/logs/logs_to_metrics/#logs-usage-metrics
 [11]: /ko/monitors/types/anomaly/
-[12]: https://app.datadoghq.com/metric/summary?filter=datadog.estimated_usage.logs.ingested_bytes&metric=datadog.estimated_usage.logs.ingested_bytes
+[12]: https://app.datadoghq.com/metric/catalog?filter=datadog.estimated_usage.logs.ingested_bytes&metric=datadog.estimated_usage.logs.ingested_bytes
 [13]: https://app.datadoghq.com/monitors/create
 [14]: https://app.datadoghq.com/logs
 [15]: /ko/logs/explorer/search/

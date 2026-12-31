@@ -8,31 +8,31 @@ further_reading:
   text: Datadog と OpenTelemetry の規約のマッピング
 title: 新しい操作名のマッピングへの移行
 ---
-## 概要{#overview}
+## 概要 {#overview}
 
-DatadogでアップストリームのOpenTelemetry SDKを使用する場合、トレース内の操作名が不明瞭または長くなることがあり、一部のトレースがサービスページに表示されないことがあります。これは、OpenTelemetry SDK の情報と Datadog APM の操作名とのマッピングが欠けているためで、操作名は[サービスへのエントリポイント][1]を分類するスパン属性です。
+Datadog でアップストリームの OpenTelemetry SDK を使用する場合、トレース内の操作名が不明瞭または長くなることがあり、一部のトレースがサービスページに表示されないことがあります。これは、OpenTelemetry SDK の情報と、[サービスへのエントリポイント][1]を分類するスパン属性である Datadog APM の操作名との間のマッピングが欠落しているために発生します。
 
-Datadogは、`enable_operation_and_resource_name_logic_v2`機能フラグによって制御される、OpenTelemetryトレースの操作名を生成するための新しいロジックを導入しました。この新しいロジックにより、APMサービスページでのトレースの可視性が向上し、以下に概説するルールに従って操作の命名が標準化されます。
+Datadog は、`enable_operation_and_resource_name_logic_v2` 機能フラグによって制御される、OpenTelemetry トレースの操作名を生成するための新しいロジックを導入しました。この新しいロジックにより、APM サービスページでのトレースの可視性が向上し、以下に示すルールに従って操作名が標準化されます。
 
 <div class="alert alert-warning">
-<strong>破壊的変更:</strong> この新しいロジックが有効になると(オプトインした場合、または今後デフォルトで有効になった場合)、従来の規約に基づく操作名を参照するモニターやダッシュボードに影響する破壊的変更となります。<a href="#new-mapping-logic">新しいマッピングロジック</a>で説明されている新しい命名規則を使用するように、モニターとダッシュボードを更新する必要があります。まだ更新できない場合は、<a href="#disabling-the-new-logic-opt-out">オプトアウト</a>できます。
+<strong>破壊的変更:</strong>   この新しいロジックが有効な場合(オプトインまたは将来のデフォルト設定による)、古い規約に基づく操作名を参照するモニターやダッシュボードにとって破壊的変更となります。<a href="#new-mapping-logic">新しいマッピングロジック</a> で説明されている新しい命名規則を使用するように、モニターとダッシュボードを更新する必要があります。まだ更新できない場合は、<a href="#disabling-the-new-logic-opt-out">オプトアウト</a> できます。
 </div>
 
-## デフォルトのロールアウトスケジュール{#default-rollout-schedule}
+## デフォルトのロールアウトスケジュール {#default-rollout-schedule}
 
-`enable_operation_and_resource_name_logic_v2`機能フラグがこの新しいロジックを制御します。以下のバージョンからデフォルトで有効になります。
+`enable_operation_and_resource_name_logic_v2` 機能フラグがこの新しいロジックを制御します。以下のバージョンからデフォルトで有効になります。
 
-- **Agent's Collector**: Datadog Agent v7.65+
+- **Agent's Collector**: Datadog Agent v7.65 以降
 - **Upstream OpenTelemetry Collector**: v0.126.0+
-- **Datadog Agent の OTLP エンドポイント**: Datadog Agent v7.66+
+- **Datadog Agent's OTLP endpoint**: Datadog Agent v7.66 以降
 
-以前のバージョンを使用していて、アップグレードせずに新しいロジックを使用したい場合は、[新しいロジックを明示的に有効にする](#enabling-the-new-logic-opt-in)ことができます。
+以前のバージョンを使用していて、アップグレードせずに新しいロジックを使用したい場合は、[新しいロジックを明示的に有効にする](#enabling-the-new-logic-opt-in) ことができます。
 
-## 新しいマッピングロジック{#new-mapping-logic}
+## 新しいマッピングロジック {#new-mapping-logic}
 
-`enable_operation_and_resource_name_logic_v2`フラグがアクティブな場合、次の表はスパン属性と種類に基づいて操作名がどのように決定されるかを示しています。システムは条件を上から順に処理し、最初に一致したルールを使用します。
+`enable_operation_and_resource_name_logic_v2` フラグが有効な場合、次の表に、スパン属性と種類に基づいて操作名がどのように決定されるかを示します。システムは条件を上から順に処理し、最初に一致したルールを使用します。
 
-例えば、新しいロジックが有効な場合、以前は`go.opentelemetry.io_contrib_instrumentation_net_http_otelhttp.server`という名前だったスパンは、現在`http.server.request`という名前になります。
+例えば、新しいロジックが有効な場合、以前は `go.opentelemetry.io_contrib_instrumentation_net_http_otelhttp.server` という名前だったスパンには、`http.server.request` という名前が付けられます。
 
 | スパン属性の条件                         | スパンの種類                       | 結果の操作名      |
 |-------------------------------------------------------|---------------------------------|-------------------------------|
@@ -55,18 +55,18 @@ Datadogは、`enable_operation_and_resource_name_logic_v2`機能フラグによ�
 | 一致する属性なし                                | 指定なし以外の任意の種類        | `<spanKind>.String()`         |
 | 一致する属性なし                                | 未指定                     | `internal`                    |
 
-**注**: `<attribute>``<db.system>`などのプレースホルダーは、対応するスパン属性の値を表します。
+**注**: `<attribute>` プレースホルダー(例: `<db.system>`)は、対応するスパン属性の値を表します。
 
-**注**: 現在の OpenTelemetry セマンティック規約では、`db.system`は `db.system.name`に名称変更されています。Datadog OTLPインテークにトレースを送信する場合、操作名とリソース名の命名において`db.system.name`は`db.system`と同じように扱われます。スパンに両方の属性がある場合、`db.system.name`が優先されます。
+**注**: 現在の OpenTelemetry セマンティック規約では、`db.system` は `db.system.name` に名称変更されています。Datadog OTLP インテークにトレースを送信する場合、操作名とリソース名の命名において `db.system.name` は `db.system` と同じように扱われます。スパンに両方の属性がある場合、`db.system.name` が優先されます。
 
 ## 前提条件 {#prerequisites}
 
-新しいロジックを有効にする前に(オプトインする場合、またはデフォルトで有効になるバージョンにアップグレードする場合)、競合する可能性がある既存のレガシースパン名設定をすべて削除します:
+新しいロジックを(オプトインするか、デフォルトで有効になるバージョンにアップグレードして)有効にする前に、競合する可能性のある既存のレガシースパン名の設定をすべて削除します: 
 
 {{< tabs >}}
-{{% tab "アップストリームのOpenTelemetry Collector" %}}
+{{% tab "アップストリームの OpenTelemetry Collector" %}}
 
-Datadog エクスポーターとコネクターの設定から `span_name_as_resource_name`と `span_name_remappings`を削除します:
+Datadog エクスポーターおよびコネクターの設定から `span_name_as_resource_name` と `span_name_remappings` を削除します: 
 
 {{< highlight py "hl_lines=4-7 11-12" >}}
 # Remove the highlighted lines if they exist in your configuration
@@ -86,7 +86,7 @@ connectors:
 {{% /tab %}}
 {{% tab "Datadog Agent" %}}
 
-1. Datadog Agent の OTLP 取り込み設定(`datadog.yaml` 内の `otlp_config`)から `span_name_as_resource_name`と `span_name_remappings`を削除します:
+1. Datadog Agent の OTLP インジェスト設定(`datadog.yaml` 内の `otlp_config`)から `span_name_as_resource_name` と `span_name_remappings` を削除します: 
 {{< highlight py "hl_lines=4-6" >}}
 # Remove the highlighted lines if they exist in your configuration
 otlp_config:
@@ -96,21 +96,21 @@ otlp_config:
       "old_name1": "new_name"
 {{< /highlight >}}
 
-2. 以前に Datadog Agent に設定している場合は、これらの環境変数を削除します:
+2. 以前に Datadog Agent に対して設定していた場合は、これらの環境変数を削除します: 
    - `DD_OTLP_CONFIG_TRACES_SPAN_NAME_AS_RESOURCE_NAME`
    - `DD_OTLP_CONFIG_TRACES_SPAN_NAME_REMAPPINGS`
 
 {{% /tab %}}
 {{< /tabs >}}
 
-## 新しいロジックの有効化（オプトイン） {#enabling-the-new-logic-opt-in}
+## 新しいロジックの有効化(オプトイン) {#enabling-the-new-logic-opt-in}
 
-[ロールアウトスケジュール](#default-rollout-schedule)に記載されているバージョンより前のDatadog AgentまたはアップストリームのOpenTelemetry Collectorを使用している場合は、以下の方法で新しいロジックを有効にできます。Datadogでは、このロジックを有効にし、モニターとダッシュボードをそれに合わせて調整することを強く推奨します。
+[ロールアウトスケジュール](#default-rollout-schedule) に記載されているバージョンより前の Datadog Agent またはアップストリームの OpenTelemetry Collector を使用している場合は、以下の方法で新しいロジックを有効にできます。Datadog では、このロジックを有効にし、モニターとダッシュボードを調整することを強く推奨します。
 
 {{< tabs >}}
-{{% tab "アップストリームのOpenTelemetry Collector" %}}
+{{% tab "アップストリームの OpenTelemetry Collector" %}}
 
-機能ゲートを使用してアップストリームの OpenTelemetry Collector を起動します(Collector v0.98.0+ が必要です):
+機能ゲートを使用してアップストリームの OpenTelemetry Collector を起動します(Collector v0.98.0 以降が必要です): 
 
 ```shell
 otelcol --config=config.yaml --feature-gates=datadog.EnableOperationAndResourceNameV2
@@ -119,33 +119,33 @@ otelcol --config=config.yaml --feature-gates=datadog.EnableOperationAndResourceN
 {{% /tab %}}
 {{% tab "Datadog Agent" %}}
 
-次のいずれかの方法で、OTLP 取り込みの機能を有効にします:
+以下のいずれかの方法を使用して、OTLP インジェストの機能を有効にします: 
 
-- Datadog Agent の設定(`datadog.yaml`)に機能フラグを追加します:
+- Datadog Agent の設定(`datadog.yaml`)に機能フラグを追加します: 
 
    ```yaml
    # datadog.yaml
    apm_config:
      features: ["enable_operation_and_resource_name_logic_v2"]
    ```
-- Datadog Agent プロセスに環境変数を設定します:
+- Datadog Agent プロセスに環境変数を設定します: 
 
    ```shell
    export DD_APM_FEATURES="enable_operation_and_resource_name_logic_v2"
    ```
-   **注**: 既存の機能に追加する場合は、次のようにカンマ区切りのリストを使用します: `export DD_APM_FEATURES="existing_feature:true,enable_operation_and_resource_name_logic_v2"`
+   **注:**   既存の機能に追加する場合は、カンマ区切りのリストを使用します。例: `export DD_APM_FEATURES="existing_feature:true,enable_operation_and_resource_name_logic_v2"`
 
 {{% /tab %}}
 {{< /tabs >}}
 
-## 新しいロジックの無効化（オプトアウト）{#disabling-the-new-logic-opt-out}
+## 新しいロジックの無効化(オプトアウト) {#disabling-the-new-logic-opt-out}
 
-このロジックがデフォルトで有効になっているバージョンを使用している場合（[ロールアウトスケジュール](#default-rollout-schedule)を参照）、または手動でオプトインした場合は、以下の方法を使用して無効にし、以前の操作名の動作を維持することができます。
+このロジックがデフォルトで有効になっているバージョンを使用している場合([ロールアウトスケジュール](#default-rollout-schedule) を参照)、または手動でオプトインした場合は、以下の方法で無効にし、以前の操作名の動作を維持できます: 
 
 {{< tabs >}}
-{{% tab "アップストリームのOpenTelemetry Collector" %}}
+{{% tab "アップストリームの OpenTelemetry Collector" %}}
 
-マイナス記号(`-`)で機能ゲートを明示的に無効にして、アップストリームの OpenTelemetry Collector を起動します:
+マイナス記号(`-`)を使用して機能ゲートを明示的に無効にし、アップストリームの OpenTelemetry Collector を起動します: 
 
 ```shell
 otelcol --config=config.yaml --feature-gates=-datadog.EnableOperationAndResourceNameV2
@@ -154,9 +154,9 @@ otelcol --config=config.yaml --feature-gates=-datadog.EnableOperationAndResource
 {{% /tab %}}
 {{% tab "Datadog Agent" %}}
 
-次のいずれかの方法で、OTLP 取り込みの機能を無効にします:
+以下のいずれかの方法を使用して、OTLP インジェストの機能を無効にします: 
 
-- Datadog Agent の設定(`datadog.yaml`)に無効化フラグを追加します:
+- Datadog Agent の設定(`datadog.yaml`)に無効化フラグを追加します: 
 
    ```yaml
    # datadog.yaml
@@ -164,26 +164,26 @@ otelcol --config=config.yaml --feature-gates=-datadog.EnableOperationAndResource
      features: ["disable_operation_and_resource_name_logic_v2"]
    ```
 
-- Datadog Agent プロセスに環境変数を設定します:
+- Datadog Agent プロセスに環境変数を設定します: 
 
    ```shell
    export DD_APM_FEATURES="disable_operation_and_resource_name_logic_v2"
    ```
 
-   **注**: この変数ですでに機能を設定している場合は、正しいフラグを無効にするよう確認し、カンマ区切りのリストを使用します:
+   **注**: この変数ですでに機能を設定している場合は、カンマ区切りのリストを使用し、正しいフラグが無効になっていることを確認します: 
 
    ```shell
    export DD_APM_FEATURES="existing_feature:true,disable_operation_and_resource_name_logic_v2"
    ```
 
 {{% /tab %}}
-{{% tab "AgentのCollector" %}}
+{{% tab "Agent の Collector" %}}
 
-AgentのCollectorではこのロジックがデフォルトで有効になっているため、無効にする必要がある場合があります。
+Agent の Collector ではこのロジックがデフォルトで有効になっているため、無効にする必要がある場合があります: 
 
-### Helm{#helm}
+### Helm {#helm}
 
-Helm の values を使用して、機能ゲートフラグを Agent's Collector に渡します:
+Helm の値を使用して、機能ゲートフラグを Agent の Collector に渡します: 
 
 ```shell
 helm upgrade -i <RELEASE_NAME> datadog/datadog \
@@ -191,9 +191,9 @@ helm upgrade -i <RELEASE_NAME> datadog/datadog \
   --set datadog.otelCollector.featureGates="-datadog.EnableOperationAndResourceNameV2"
 ```
 
-### Datadog Operator{#datadog-operator}
+### Datadog Operator {#datadog-operator}
 
-Datadog Operator を使用している場合は、`datadog-agent.yaml`で `DD_APM_FEATURES`環境変数をオーバーライドします:
+Datadog Operator を使用している場合は、`datadog-agent.yaml` で `DD_APM_FEATURES` 環境変数のオーバーライドを使用します: 
 
 ```yaml
 # datadog-agent.yaml
@@ -212,16 +212,16 @@ spec:
 {{% /tab %}}
 {{< /tabs >}}
 
-## モニター、ダッシュボード、カスタム設定の調整{#adapting-monitors-dashboards-and-custom-configuration}
+## モニター、ダッシュボード、カスタム設定の調整 {#adapting-monitors-dashboards-and-custom-configuration}
 
 新しい命名ロジックが有効になったら、次の手順を実行します。
 
-1.  **(必須) モニターとダッシュボードの更新**
+1.  **(必須) モニターとダッシュボードの更新:**
     - 操作名がどのように変わるかを予測するために、[新しいマッピングロジック](#new-mapping-logic)の表を確認します。
-    - `operation_name`を使ってクエリ、フィルタリング、グループ化を行うモニターやダッシュボードを、新しい想定される名前を使うように更新します。
-    - 新しい操作名によって変わる可能性がある、トレースから派生したメトリクスを監視するメトリクスモニターやダッシュボードを更新します(例: 操作名でタグ付けされた、`trace.*`で始まるメトリクス)。
-2.  **(任意) 以前のカスタマイズの再現**
-    [前提条件](#prerequisites)で削除した`span_name_as_resource_name`または`span_name_remappings`を使用していた場合は、次のように置き換えます。
+    - `operation_name`を使ってクエリ、フィルタリング、グループ化を行うモニターやダッシュボードを、新しく想定される名前を使用するよう更新します。
+    - 新しい操作名によって変わる可能性がある、トレースから派生したメトリクスを監視するメトリクスモニターやダッシュボードを更新します(例: 操作名でタグ付けされた `trace.*` で始まるメトリクス)。
+2.  **(任意) 以前のカスタマイズの再現:**
+    [前提条件](#prerequisites)で削除した `span_name_as_resource_name` または `span_name_remappings` を使用していた場合は、次のように置き換えます。
 
 {{< tabs >}}
 {{% tab "アップストリームの OpenTelemetry Collector" %}}
@@ -237,7 +237,7 @@ Collector パイプラインで `transform` プロセッサを使用します。
             statements:
             - set(attributes["operation.name"], name)
     ```
-- **`span_name_remappings`** を再現するには、一致するスパンにのみ `operation.name` を設定します。新しい命名ロジックは、他のすべてのスパンに引き続き適用されます。
+- **`span_name_remappings`** を再現するには、条件に一致するスパンに対してのみ `operation.name` を設定します。新しい命名ロジックは、他のすべてのスパンに引き続き適用されます。
     ```yaml
     processors:
       transform:
@@ -252,12 +252,12 @@ Collector パイプラインで `transform` プロセッサを使用します。
 {{% /tab %}}
 {{% tab "Datadog Agent" %}}
 
-この方法は、アプリケーションが Collector を使用せずに Datadog Agent の OTLP エンドポイントに OTLP データを送信する場合にのみ使用します。Collector パイプラインがない場合、`transform` プロセッサやその他の OpenTelemetry Transformation Language (OTTL) の機能は使用できません。Agent の Collector を使用している場合は、[**Agent's Collector**](Agent の Collector) タブを参照します。
+この方法は、アプリケーションが Collector を使用せずに Datadog Agent の OTLP エンドポイントに OTLP データを送信する場合にのみ使用します。Collector パイプラインがない場合、`transform` プロセッサやその他の OpenTelemetry Transformation Language (OTTL) の機能は使用できません。Agent の Collector を使用している場合は、**[Agent's Collector](Agent の Collector)** タブを参照します。
 
 `span_name_as_resource_name` または `span_name_remappings` を再現するには、SDK がスパンをエクスポートする前に、アプリケーションコードで `operation.name` スパン属性を設定します。スパン属性の設定方法については、使用する言語の OpenTelemetry SDK ドキュメントを参照します。
 
 {{% /tab %}}
-{{% tab "[Agent's Collector]" %}}
+{{% tab "Agent の Collector" %}}
 
 Agent の Collector には `transform` プロセッサが含まれています。アップストリームの OpenTelemetry Collector と同じ方法で使用します。
 
@@ -270,7 +270,7 @@ Agent の Collector には `transform` プロセッサが含まれています�
             statements:
             - set(attributes["operation.name"], name)
     ```
-- **`span_name_remappings`** を再現するには、一致するスパンにのみ `operation.name` を設定します。新しい命名ロジックは、他のすべてのスパンに引き続き適用されます。
+- **`span_name_remappings`** を再現するには、条件に一致するスパンに対してのみ `operation.name` を設定します。新しい命名ロジックは、他のすべてのスパンに引き続き適用されます。
     ```yaml
     processors:
       transform:
@@ -282,7 +282,7 @@ Agent の Collector には `transform` プロセッサが含まれています�
             # Add more specific renaming rules as needed
     ```
 
-次に、`traces` パイプラインの `processors` リストに `transform` を追加します。たとえば、デフォルト設定の場合は次のとおりです。
+次に、`traces` パイプラインの `processors` リストに `transform` を追加します。例として、デフォルト設定の場合は次のとおりです。
 
 ```yaml
 service:
@@ -293,14 +293,14 @@ service:
       exporters: [datadog, datadog/connector]
 ```
 
-Helm または Datadog Operator を使用してカスタム Collector 設定を指定する方法については、[Configure the OpenTelemetry Collector][2] を参照します。
+Helm または Datadog Operator を使用してカスタム Collector 設定を提供する方法については、[OpenTelemetry Collector の設定][2]を参照します。
 
-[2]: /ja/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/#configure-the-opentelemetry-collector
+[2]: /ja/opentelemetry/setup/agent/collector/kubernetes_daemonset/#configure-the-opentelemetry-collector
 
 {{% /tab %}}
 {{< /tabs >}}
 
-## 詳細はこちら{#further-reading}
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

@@ -23,10 +23,10 @@ Pour créer un type d'incident :
 
 ## Paramètres globaux {#global-settings}
 
-| Paramètre     | Description    |
+| Setting | Description |
 | ---  | ----------- |
 | Dashboard Analytics | Personnalisez le dashboard pour le bouton [Analytics] sur la page d'accueil des incidents. Par défaut, cela renvoie au dashboard modèle Incident Management Overview pour [Analytics][1]. |
-| Monitor Automations| Créez des mentions « @ » d'incident pouvant être utilisées dans un [message de notification du monitor][2] pour créer automatiquement des incidents lorsque le monitor se déclenche. |
+| Monitor Automations| Créez des mentions « @ » d'incident pouvant être utilisées dans un [message de notification du monitor][2] pour créer automatiquement des incidents lorsque le monitor se déclenche. |
 
 ## Personnaliser la réponse aux incidents {#customize-incident-response}
 
@@ -37,7 +37,7 @@ Pour créer un type d'incident :
     {{< nextlink href="/incident_response/incident_management/setup_and_configuration/notification_rules" >}}Règles de notification{{< /nextlink >}}
     {{< nextlink href="/incident_response/incident_management/setup_and_configuration/property_fields" >}}Champs de propriété{{< /nextlink >}}
     {{< nextlink href="/incident_response/incident_management/setup_and_configuration/transition_forms" >}}Formulaires de transition{{< /nextlink >}}
-    {{< nextlink href="/incident_response/incident_management/setup_and_configuration/responder_types" >}}Responder Types{{< /nextlink >}}
+    {{< nextlink href="/incident_response/incident_management/setup_and_configuration/responder_roles" >}}Rôles de répondant{{< /nextlink >}}
     {{< nextlink href="/incident_response/incident_management/setup_and_configuration/templates" >}}Templates{{< /nextlink >}}
     {{< nextlink href="/incident_response/incident_management/setup_and_configuration/automations" >}}Automations{{< /nextlink >}}
 {{< /whatsnext >}}

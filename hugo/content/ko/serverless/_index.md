@@ -39,7 +39,7 @@ Serverless Monitoring을 통해 팀이 민첩성을 유지하고 운영 오버�
 
 [Datadog Serverless Monitoring][1]은 Serverless 컴퓨팅의 실시간 메트릭, 로그, 트레이스는 물론 완전 관리형 API, 대기열, 스트림, 데이터 저장소를 통합하여 서버리스 애플리케이션을 구동하는 모든 관리형 서비스에 대한 완벽한 가시성을 제공합니다.
 
-Datadog은 [AWS Lambda](#aws-lambda), [Azure App Service](#azure-app-service), [Azure Container Apps](#azure-container-apps), [Google Cloud Run](#google-cloud-run) 및 [Vercel](#vercel)을 모니터링하기 위한 솔루션을 제공합니다.
+Datadog은 [AWS Lambda](#aws-lambda), [Azure App Service](#azure-app-service), [Azure Container Apps](#azure-container-apps), [Azure Functions](#azure-functions), [Google Cloud Run](#google-cloud-run) 및 [Vercel](#vercel)을 모니터링하기 위한 솔루션을 제공합니다.
 
 ### AWS Lambda {#aws-lambda}
 
@@ -85,6 +85,12 @@ Azure Container Apps는 컨테이너 기반 애플리케이션을 배포하고 �
 
 또한 Datadog은 Serverless Agent를 사용하여 [컨테이너 앱을 계측][10]하고 트레이싱, 사용자 지정 메트릭, 직접 로그 수집을 가능하게 하는 솔루션을 제공합니다.
 
+### Azure Functions {#azure-functions}
+
+Azure Functions는 HTTP 요청, 큐 메시지, 타이머와 같은 트리거에 응답하여 코드를 실행하는 이벤트 기반 서버리스 컴퓨팅 서비스입니다. Datadog은 [Azure 통합][20]을 통해 Azure Functions 메트릭을 수집합니다.
+
+또한 Datadog은 추적, 향상된 메트릭 및 사용자 지정 메트릭을 활성화하기 위해 [Azure Functions를 계측하는][21] 솔루션을 제공합니다. 계측은 Windows 및 Linux의 .NET, Node.js, Python 및 Java 함수를 지원하며, Dedicated, Premium, Consumption 및 Flex Consumption 호스팅 플랜 전반에서 사용할 수 있습니다.
+
 ### Google Cloud Run {#google-cloud-run}
 
 Google Cloud Run은 소규모의 단일 기능 함수를 생성할 수 있는 이벤트 기반 비동기식 경량 컴퓨팅 솔루션입니다. Google Cloud에서 실행되는 서버리스 함수를 모니터링하려면 [Google Cloud 통합][11]을 활성화하세요.
@@ -122,3 +128,5 @@ Vercel Functions 로그의 오류는 [Error Tracking][16]의 이슈로 그룹화
 [17]: /ko/integrations/vercel/#error-tracking
 [18]: https://vercel.com/marketplace/datadog
 [19]: /ko/integrations/vercel/#setup
+[20]: /ko/integrations/azure_functions/
+[21]: /ko/serverless/azure_functions/

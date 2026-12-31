@@ -186,6 +186,8 @@ A 14-day grace period applies to every flaky test with a successful fix after us
 - If the test was {{< ui >}}Active{{< /ui >}} or {{< ui >}}Quarantined{{< /ui >}}, Datadog treats the test as {{< ui >}}Quarantined{{< /ui >}}.
 - If the test was {{< ui >}}Disabled{{< /ui >}}, Datadog treats the test as {{< ui >}}Disabled{{< /ui >}}.
 
+During the grace period, Datadog checks whether the commit being tested already includes the fix. If it does, the test runs normally. If it doesn't, for example on a branch created before the fix was merged, Datadog applies the status described above. Datadog considers the fix included when the commit that fixed the test is in the history of the tested commit. Squash and rebase merges rewrite that commit, so if the pull request with the fix was merged that way, Datadog checks the pull request's merge commit instead. If Datadog can't determine whether the fix is included, for example because the tested commit isn't available yet, Datadog applies the same status as when the fix isn't included.
+
 This method avoids unnecessary CI failures and saves developer time.
 
 ## Bits AI-powered flaky test fixes

@@ -49,7 +49,7 @@ Ces attributs sont présents sur toutes les constatations de sécurité et décr
     <tr>
       <td><code>finding_type</code></td>
       <td>chaîne</td>
-      <td><strong>Chemin :</strong> <code>@finding_type</code><br>Catégorie de la constatation. Valeurs valides : <code>api_security</code>, <code>attack_path</code>, <code>runtime_code_vulnerability</code>, <code>static_code_vulnerability</code>, <code>host_and_container_vulnerability</code>, <code>iac_misconfiguration</code>, <code>identity_risk</code>, <code>library_vulnerability</code>, <code>misconfiguration</code>, <code>secret</code>, <code>workload_activity</code>, <code>sensitive_data</code>, <code>code_quality</code>.</td>
+      <td><strong>Chemin :</strong> <code>@finding_type</code><br>Catégorie de la constatation. Valeurs valides : <code>api_security</code>, <code>attack_path</code>, <code>runtime_code_vulnerability</code>, <code>static_code_vulnerability</code>, <code>host_and_container_vulnerability</code>, <code>iac_misconfiguration</code>, <code>identity_risk</code>, <code>library_vulnerability</code>, <code>misconfiguration</code>, <code>secret</code>, <code>workload_activity</code>, <code>sensitive_data</code>, <code>code_quality</code>, <code>security_testing</code>.</td>
     </tr>
     <tr>
       <td><code>first_seen_at</code></td>
@@ -79,7 +79,7 @@ Ces attributs sont présents sur toutes les constatations de sécurité et décr
     <tr>
       <td><code>related_services</code></td>
       <td>tableau (chaîne)</td>
-      <td><strong>Chemin :</strong> <code>@related_services</code><br>Services déduits de l'intégration du code source (par exemple, pour les constatations SAST).</td>
+      <td><strong>Chemin :</strong> <code>@related_services</code><br>Services déduits de la Source Code Integration (par exemple, pour les constatations SAST).</td>
     </tr>
     <tr>
       <td><code>resource_id</code></td>
@@ -304,7 +304,7 @@ Attributs identifiant la ressource cloud affectée par la découverte.
     <tr>
       <td><code>configuration</code></td>
       <td>objet</td>
-      <td><strong>Chemin :</strong> <code>@cloud_resource.configuration</code><br>Configuration de la ressource cloud, telle que renvoyée par le fournisseur cloud.</td>
+      <td><strong>Chemin :</strong> <code>@cloud_resource.configuration</code><br>Configuration de la ressource cloud, telle que renvoyée par le fournisseur cloud. Contient les attributs du fournisseur pour le type de ressource ; les attributs diffèrent donc selon le type de ressource. Les requêtes peuvent filtrer sur n'importe quel attribut, par exemple <code>@cloud_resource.configuration.architecture</code> pour <code>aws_ec2_instance</code> ressources.</td>
     </tr>
     <tr>
       <td><code>context</code></td>
@@ -564,9 +564,19 @@ Image de conteneur où le résultat a été détecté, incluant les informations
       <td><strong>Chemin :</strong> <code>@container_image.base_image</code><br>Image de base sur laquelle cette image de conteneur est construite. Une image de base est elle-même une image de conteneur et peut avoir son propre <code>base_image</code>. Absent lorsqu'aucune image de base n'est identifiée.</td>
     </tr>
     <tr>
+      <td><code>built_at</code></td>
+      <td>entier</td>
+      <td><strong>Chemin :</strong> <code>@container_image.built_at</code><br>Horodatage en millisecondes (UTC) de la création de l'image de conteneur. Absent lorsque la date de création est inconnue.</td>
+    </tr>
+    <tr>
+      <td><code>catalog_source</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@container_image.catalog_source</code><br>Indique où l'image de conteneur a été identifiée. Valeurs valides : <code>public_catalog</code>, <code>private_registry</code>. <code>public_catalog</code> lorsque l'image est identifiée à partir du catalogue d'images publiques de Datadog. <code>private_registry</code> lorsque l'image est identifiée à partir des registres privés de l'organisation, y compris les copies d'images publiques qui y sont stockées. Absent lorsque la source ne peut pas être déterminée.</td>
+    </tr>
+    <tr>
       <td><code>git_repository_url</code></td>
       <td>chaîne</td>
-      <td><strong>Chemin :</strong> <code>@container_image.git_repository_url</code><br>URL du référentiel Git pour le code utilisé pour construire l'image de conteneur. Disponible uniquement lorsque l'intégration du code source est configurée.</td>
+      <td><strong>Chemin :</strong> <code>@container_image.git_repository_url</code><br>URL du référentiel Git pour le code utilisé pour construire l'image de conteneur. Disponible uniquement lorsque la Source Code Integration est configurée.</td>
     </tr>
     <tr>
       <td><code>image_layer_diff_ids</code></td>
@@ -774,7 +784,7 @@ Contient des détails sur l'auteur original du commit, notamment le nom, l'adres
   </tbody>
 </table>
 
-### Committer {#committer}
+### Validateur {#committer}
 
 Contient des détails sur la personne qui a appliqué le commit au dépôt en dernier, notamment son nom, son adresse e-mail et l'horodatage du commit. Peut différer de l'auteur lorsque le commit est rebasé, modifié ou appliqué avec `git am`.
 
@@ -895,9 +905,19 @@ Attributs identifiant la ressource Infrastructure as Code (IaC) liée à la déc
   </thead>
   <tbody>
     <tr>
+      <td><code>change</code></td>
+      <td>objet</td>
+      <td><strong>Chemin :</strong> <code>@iac_resource.change</code><br>Décrit la modification que le plan Terraform apporte à la ressource affectée. Non défini lorsque l'action du plan est inconnue : une anomalie dont <code>detection_sources</code> incluent <code>plan</code> mais qui n'a aucun <code>change</code> est une anomalie de plan avec une action inconnue. Les anomalies détectées uniquement dans les fichiers HCL ont <code>detection_sources</code> défini sur <code>hcl</code> uniquement et n'ont jamais <code>change</code>. Non défini lorsque <code>platform</code> n'est pas égal à <code>terraform</code>.</td>
+    </tr>
+    <tr>
+      <td><code>detection_sources</code></td>
+      <td>tableau (chaîne)</td>
+      <td><strong>Chemin :</strong> <code>@iac_resource.detection_sources</code><br>Entrées Terraform dans lesquelles le scanner a détecté l'anomalie, triées et sans doublons. Valeurs valides : <code>hcl</code> pour les fichiers HCL (HashiCorp Configuration Language), <code>plan</code> pour un plan Terraform. Non défini lorsque <code>platform</code> n'est pas égal à <code>terraform</code>. Peut être absent pour les anomalies signalées par des versions antérieures du scanner.</td>
+    </tr>
+    <tr>
       <td><code>module</code></td>
       <td>objet</td>
-      <td><strong>Chemin :</strong> <code>@iac_resource.module</code><br>Module Terraform qui déclare la ressource affectée.</td>
+      <td><strong>Chemin :</strong> <code>@iac_resource.module</code><br>Décrit le module qui contient la ressource affectée et la manière dont le dépôt analysé y accède.</td>
     </tr>
     <tr>
       <td><code>platform</code></td>
@@ -912,9 +932,35 @@ Attributs identifiant la ressource Infrastructure as Code (IaC) liée à la déc
   </tbody>
 </table>
 
+### Modification {#change}
+
+Décrit la modification que le plan Terraform apporte à la ressource affectée. Non défini lorsque l'action du plan est inconnue : une anomalie dont les `detection_sources` incluent `plan` mais qui n'a pas de `change` est une anomalie de plan avec une action inconnue. Les anomalies détectées uniquement dans les fichiers HCL ont `detection_sources` défini sur `hcl` uniquement et n'ont jamais `change`. Non défini lorsque `platform` n'est pas égal à `terraform`.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Nom de l'attribut</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>action</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@iac_resource.change.action</code><br>Indique la modification que le plan Terraform apporte à la ressource affectée. Valeurs valides : <code>create</code>, <code>update</code>, <code>replace</code>, <code>delete</code>, <code>forget</code>, <code>read</code> (lecture de source de données), <code>no_op</code> (aucun changement). <code>replace</code> crée un nouvel objet à la place de l'existant, qui est détruit ou oublié. <code>forget</code> supprime l'objet de l'état Terraform mais conserve l'infrastructure, il ne s'agit donc pas d'une suppression. Une anomalie fusionnée à partir de plusieurs instances de ressource ou plans contient leur action la plus significative : <code>replace</code>, puis <code>create</code>, <code>update</code>, une action inconnue, <code>forget</code>, <code>delete</code>, <code>read</code>, et <code>no_op</code>. <code>change</code> n'est pas défini lorsque l'action la plus significative est inconnue.</td>
+    </tr>
+    <tr>
+      <td><code>is_importing</code></td>
+      <td>booléen</td>
+      <td><strong>Chemin :</strong> <code>@iac_resource.change.is_importing</code><br><code>true</code> si le plan importe la ressource affectée dans l'état Terraform, quelle que soit l'action (une importation peut être <code>no_op</code>), <code>false</code> sinon. Toujours défini lorsque <code>change</code> est défini. Une anomalie fusionnée est <code>true</code> si l'une de ses anomalies de plan importe la ressource, sauf si son action la plus significative est inconnue : alors <code>change</code> n'est pas défini.</td>
+    </tr>
+  </tbody>
+</table>
+
 ### Module {#module}
 
-Module Terraform qui déclare la ressource affectée.
+Décrit le module qui contient la ressource affectée et comment le dépôt analysé y accède.
 
 <table>
   <thead>
@@ -928,44 +974,44 @@ Module Terraform qui déclare la ressource affectée.
     <tr>
       <td><code>code_location</code></td>
       <td>objet</td>
-      <td><strong>Chemin :</strong> <code>@iac_resource.module.code_location</code><br>Emplacement de la ressource affectée par rapport à la racine du module feuille.</td>
+      <td><strong>Chemin :</strong> <code>@iac_resource.module.code_location</code><br>Emplacement de la ressource affectée par rapport à la racine de <code>source</code>, ou au dépôt analysé lorsque <code>source_type</code> est <code>local</code>.</td>
     </tr>
     <tr>
       <td><code>dependency_type</code></td>
       <td>chaîne</td>
-      <td><strong>Chemin :</strong> <code>@iac_resource.module.dependency_type</code><br>Indique comment le module racine atteint le module feuille. Valeurs valides : <code>direct</code>, <code>transitive</code>.</td>
+      <td><strong>Chemin :</strong> <code>@iac_resource.module.dependency_type</code><br>Indique comment le dépôt accède au module contenant la ressource affectée. Valeurs valides : <code>direct</code> pour un appel de module, <code>transitive</code> pour deux appels de module ou plus.</td>
     </tr>
     <tr>
       <td><code>module_path</code></td>
       <td>tableau (objet)</td>
-      <td><strong>Chemin :</strong> <code>@iac_resource.module.module_path</code><br>Chaîne d'appel de module ordonnée depuis la déclaration dans votre dépôt jusqu'au module feuille. Omis pour les modules appelés directement.</td>
+      <td><strong>Chemin :</strong> <code>@iac_resource.module.module_path</code><br>Appels de module ordonnés depuis la déclaration du dépôt jusqu'au module contenant la ressource affectée. Contient une entrée pour <code>direct</code> et deux entrées ou plus pour <code>transitive</code>. Peut être absent pour <code>direct</code> les anomalies signalées par des versions antérieures du scanner.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td>chaîne</td>
-      <td><strong>Chemin :</strong> <code>@iac_resource.module.name</code><br>Étiquette Terraform du module feuille.</td>
+      <td><strong>Chemin :</strong> <code>@iac_resource.module.name</code><br>(obsolète) Étiquette Terraform du module contenant la ressource affectée. Utilisation <code>@iac_resource.module.module_path.name</code> à la place.</td>
     </tr>
     <tr>
       <td><code>source</code></td>
       <td>chaîne</td>
-      <td><strong>Chemin :</strong> <code>@iac_resource.module.source</code><br>Adresse source normalisée du module feuille, avec les identifiants supprimés.</td>
+      <td><strong>Chemin :</strong> <code>@iac_resource.module.source</code><br>Source normalisée et sans identifiants du dépôt ou du paquet contenant <code>code_location</code>, sans son sous-répertoire. Non défini lorsque <code>source_type</code> est <code>local</code>.</td>
     </tr>
     <tr>
       <td><code>source_type</code></td>
       <td>chaîne</td>
-      <td><strong>Chemin :</strong> <code>@iac_resource.module.source_type</code><br>Type de source utilisé par le module feuille. Valeurs valides : <code>registry</code>, <code>git</code>, <code>local</code>.</td>
+      <td><strong>Chemin :</strong> <code>@iac_resource.module.source_type</code><br>Type de source contenant <code>code_location</code>. Valeurs valides : <code>registry</code>, <code>git</code>, <code>local</code>.</td>
     </tr>
     <tr>
       <td><code>version</code></td>
       <td>chaîne</td>
-      <td><strong>Chemin :</strong> <code>@iac_resource.module.version</code><br>Version de registre résolue ou référence Git du module feuille.</td>
+      <td><strong>Chemin :</strong> <code>@iac_resource.module.version</code><br>Version de registre résolue ou référence Git de <code>source</code>. Non défini lorsque <code>source_type</code> est <code>local</code>.</td>
     </tr>
   </tbody>
 </table>
 
 ### Emplacement du code {#code-location}
 
-Emplacement de la ressource affectée par rapport à la racine du module feuille.
+Emplacement de la ressource affectée par rapport à la racine de `source`, ou au dépôt analysé lorsque `source_type` est `local`.
 
 <table>
   <thead>
@@ -1021,7 +1067,7 @@ Emplacement de la ressource affectée par rapport à la racine du module feuille
 
 ### Chemin du module {#module-path}
 
-Chaîne d'appel de module ordonnée depuis la déclaration dans votre dépôt jusqu'au module terminal. Omis pour les modules appelés directement.
+Appels de module ordonnés depuis la déclaration du dépôt jusqu'au module contenant la ressource affectée. Contient une entrée pour `direct` et au moins deux pour `transitive`. Peut être absent pour les résultats `direct` signalés par des versions antérieures du scanner.
 
 <table>
   <thead>
@@ -1035,7 +1081,7 @@ Chaîne d'appel de module ordonnée depuis la déclaration dans votre dépôt ju
     <tr>
       <td><code>code_location</code></td>
       <td>objet</td>
-      <td><strong>Chemin :</strong> <code>@iac_resource.module.module_path.code_location</code><br>Emplacement de la déclaration du module par rapport à son appelant.</td>
+      <td><strong>Chemin :</strong> <code>@iac_resource.module.module_path.code_location</code><br>Emplacement de l'appel de module, par rapport à la racine du dépôt ou du paquet qui le déclare.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
@@ -1062,7 +1108,7 @@ Chaîne d'appel de module ordonnée depuis la déclaration dans votre dépôt ju
 
 ### Emplacement du code {#code-location-1}
 
-Emplacement de la déclaration du module par rapport à son appelant.
+Emplacement de l'appel de module, par rapport à la racine du dépôt ou du paquet qui le déclare.
 
 <table>
   <thead>
@@ -1466,7 +1512,7 @@ Version déclarée pour le parent racine.
 
 ### Emplacements sur le disque {#disk-locations}
 
-Contient les emplacements sur le disque où ce paquet a été trouvé.
+Emplacements sur le disque où le paquet a été trouvé.
 
 <table>
   <thead>
@@ -1724,7 +1770,7 @@ Version déclarée pour le parent racine.
 
 {{% collapse-content title="Étapes à suivre" level="h3" id="remediation" %}}
 
-Informations sur la remédiation de la découverte.
+Informations sur la remédiation de la découverte. Pour les résultats `workload_activity`, seules les règles de durcissement des charges de travail définissent ce champ : les autres résultats liés à l'activité des charges de travail ne comportent pas de mesures correctives.
 
 <table>
   <thead>
@@ -1735,6 +1781,11 @@ Informations sur la remédiation de la découverte.
     </tr>
   </thead>
   <tbody>
+    <tr>
+      <td><code>applies_to_image</code></td>
+      <td>objet</td>
+      <td><strong>Chemin :</strong> <code>@remediation.applies_to_image</code><br>Image à laquelle s'appliquent les mesures correctives recommandées. Dans le cas d'une mise à niveau de l'image, il s'agit de l'image à remplacer. Dans le cas d'une correction de paquet, il s'agit de l'image dont le paquet doit être mis à niveau. Absent lorsqu'aucune mesure corrective n'est disponible ou que l'image n'a pas de condensat connu.</td>
+    </tr>
     <tr>
       <td><code>base_image</code></td>
       <td>objet</td>
@@ -1783,7 +1834,7 @@ Informations sur la remédiation de la découverte.
     <tr>
       <td><code>recommended</code></td>
       <td>objet</td>
-      <td><strong>Chemin :</strong> <code>@remediation.recommended</code><br>Détails de la remédiation recommandée.</td>
+      <td><strong>Chemin :</strong> <code>@remediation.recommended</code><br>Détails des mesures correctives recommandées. Leur structure dépend du type de résultat. Pour les résultats de vulnérabilité, il contient le paquet recommandé, dont le type est défini par <code>recommended_type</code>. Pour <code>workload_activity</code> résultats, ils contiennent un fragment de configuration : <code>format</code> (<code>yaml</code> ou <code>json</code>), <code>fragment</code> (le contenu à appliquer) et, éventuellement, un <code>target_path</code>. Lorsqu'il est présent, <code>target_path</code> est le JSONPath du point d'insertion dans le manifeste de la charge de travail ; il est absent pour les charges de travail du host et les profils seccomp JSON.</td>
     </tr>
     <tr>
       <td><code>recommended_type</code></td>
@@ -1794,6 +1845,32 @@ Informations sur la remédiation de la découverte.
       <td><code>root_package</code></td>
       <td>objet</td>
       <td><strong>Chemin :</strong> <code>@remediation.root_package</code><br>Informations sur le paquet racine de remédiation.</td>
+    </tr>
+  </tbody>
+</table>
+
+### S'applique à l'image {#applies-to-image}
+
+Image à laquelle s'appliquent les mesures correctives recommandées. Pour une mise à niveau d'image, il s'agit de l'image à remplacer. Pour une correction de paquet, il s'agit de l'image dont le paquet doit être mis à niveau. Absent lorsqu'aucune mesure corrective n'est disponible ou que l'image n'a pas de condensat connu.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Nom de l'attribut</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>catalog_source</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.applies_to_image.catalog_source</code><br>Catalogue à partir duquel l'image référencée a été identifiée. Valeurs valides : <code>public_catalog</code>, <code>private_registry</code>. La valeur est égale au <code>catalog_source</code> de cette image dans la <code>container_image</code> chaîne. Absent lorsque la source ne peut pas être déterminée.</td>
+    </tr>
+    <tr>
+      <td><code>repo_digests</code></td>
+      <td>tableau (chaîne)</td>
+      <td><strong>Chemin :</strong> <code>@remediation.applies_to_image.repo_digests</code><br>Condensats du dépôt (<code>sha256:...</code>) de l'image. La liste est égale au <code>repo_digests</code> de l'image référencée dans la <code>container_image</code> chaîne.</td>
     </tr>
   </tbody>
 </table>
@@ -1902,7 +1979,7 @@ Modifications de code requises pour remédier à la découverte.
     <tr>
       <td><code>content</code></td>
       <td>chaîne</td>
-      <td><strong>Chemin :</strong> <code>@remediation.code_update.edits.content</code><br>Contenu de la modification de code.</td>
+      <td><strong>Chemin :</strong> <code>@remediation.code_update.edits.content</code><br>Contient le code inséré par la modification. Requis lorsque <code>type</code> est <code>add</code>, <code>update</code>, ou <code>unknown</code>. Peut être omis lorsque <code>type</code> est <code>remove</code>.</td>
     </tr>
     <tr>
       <td><code>line_end</code></td>
@@ -2123,6 +2200,11 @@ Informations sur le paquet de remédiation.
       <td><strong>Chemin :</strong> <code>@remediation.package.closest_no_vulnerabilities</code><br>Version de paquet la plus proche sans vulnérabilités.</td>
     </tr>
     <tr>
+      <td><code>latest_minimum_risk_only_no_fix_vulnerabilities</code></td>
+      <td>tableau (objet)</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities</code><br>Version la plus récente du paquet qui ne contient que des vulnérabilités pour lesquelles aucun correctif n'est disponible, ce qui réduit au minimum l'exposition aux risques.</td>
+    </tr>
+    <tr>
       <td><code>latest_no_critical</code></td>
       <td>tableau (objet)</td>
       <td><strong>Chemin :</strong> <code>@remediation.package.latest_no_critical</code><br>La version du package de remédiation la plus récente sans vulnérabilités critiques (basée sur le score de base).</td>
@@ -2179,6 +2261,11 @@ Version actuelle du package sur laquelle la découverte a été détectée, avan
       <td><strong>Chemin :</strong> <code>@remediation.package.base.original_name</code><br>Nom original du paquet recommandé qui corrige la découverte.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>entier</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.base.published_at</code><br>Horodatage en millisecondes (UTC) de la publication de la version recommandée du paquet.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>tableau (objet)</td>
       <td><strong>Chemin :</strong> <code>@remediation.package.base.remaining_advisories</code><br>Avis qui resteront non corrigés si la remédiation est appliquée.</td>
@@ -2214,6 +2301,11 @@ Avis que la remédiation corrigera.
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.package.base.fixed_advisories.id</code><br>Identifiant de l'avis.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.base.fixed_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -2239,6 +2331,11 @@ Avis qui apparaîtront si la remédiation est appliquée.
       <td><code>id</code></td>
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.package.base.new_advisories.id</code><br>Identifiant de l'avis.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.base.new_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -2266,10 +2363,15 @@ Avis qui resteront non corrigés si la remédiation est appliquée.
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.package.base.remaining_advisories.id</code><br>Identifiant de l'avis.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.base.remaining_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Vulnérabilités sans correctif – Risque minimal le plus proche uniquement {#closest-minimum-risk-only-no-fix-vulnerabilities}
+### Vulnérabilités sans correctif de la version la plus proche présentant uniquement un risque minimal {#closest-minimum-risk-only-no-fix-vulnerabilities}
 
 Version de paquet la plus proche ne contenant que des vulnérabilités pour lesquelles aucun correctif n'est disponible, minimisant ainsi l'exposition au risque.
 
@@ -2313,6 +2415,11 @@ Version de paquet la plus proche ne contenant que des vulnérabilités pour lesq
       <td><strong>Chemin :</strong> <code>@remediation.package.closest_minimum_risk_only_no_fix_vulnerabilities.original_name</code><br>Nom original du paquet recommandé qui corrige la découverte.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>entier</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.closest_minimum_risk_only_no_fix_vulnerabilities.published_at</code><br>Horodatage en millisecondes (UTC) de la publication de la version recommandée du paquet.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>tableau (objet)</td>
       <td><strong>Chemin :</strong> <code>@remediation.package.closest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories</code><br>Avis qui resteront non corrigés si la remédiation est appliquée.</td>
@@ -2348,6 +2455,11 @@ Avis que la remédiation corrigera.
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.package.closest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.id</code><br>Identifiant de l'avis.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.closest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -2373,6 +2485,11 @@ Avis qui apparaîtront si la remédiation est appliquée.
       <td><code>id</code></td>
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.package.closest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.id</code><br>Identifiant de l'avis.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.closest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -2400,10 +2517,15 @@ Avis qui resteront non corrigés si la remédiation est appliquée.
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.package.closest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.id</code><br>Identifiant de l'avis.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.closest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Le plus proche sans vulnérabilité critique {#closest-no-critical}
+### Version la plus proche sans vulnérabilités critiques {#closest-no-critical}
 
 Version de paquet la plus proche sans vulnérabilités critiques (basée sur le score de base).
 
@@ -2447,6 +2569,11 @@ Version de paquet la plus proche sans vulnérabilités critiques (basée sur le 
       <td><strong>Chemin :</strong> <code>@remediation.package.closest_no_critical.original_name</code><br>Nom original du paquet recommandé qui corrige la découverte.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>entier</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.closest_no_critical.published_at</code><br>Horodatage en millisecondes (UTC) de la publication de la version recommandée du paquet.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>tableau (objet)</td>
       <td><strong>Chemin :</strong> <code>@remediation.package.closest_no_critical.remaining_advisories</code><br>Avis qui resteront non corrigés si la remédiation est appliquée.</td>
@@ -2482,6 +2609,11 @@ Avis que la remédiation corrigera.
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.package.closest_no_critical.fixed_advisories.id</code><br>Identifiant de l'avis.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.closest_no_critical.fixed_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -2508,6 +2640,11 @@ Avis qui apparaîtront si la remédiation est appliquée.
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.package.closest_no_critical.new_advisories.id</code><br>Identifiant de l'avis.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.closest_no_critical.new_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -2533,6 +2670,11 @@ Avis qui resteront non corrigés si la remédiation est appliquée.
       <td><code>id</code></td>
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.package.closest_no_critical.remaining_advisories.id</code><br>Identifiant de l'avis.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.closest_no_critical.remaining_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -2581,6 +2723,11 @@ Version du paquet la plus proche sans vulnérabilités.
       <td><strong>Chemin :</strong> <code>@remediation.package.closest_no_vulnerabilities.original_name</code><br>Nom original du paquet recommandé qui corrige la découverte.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>entier</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.closest_no_vulnerabilities.published_at</code><br>Horodatage en millisecondes (UTC) de la publication de la version de paquet recommandée.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>tableau (objet)</td>
       <td><strong>Chemin :</strong> <code>@remediation.package.closest_no_vulnerabilities.remaining_advisories</code><br>Avis qui resteront non corrigés si la remédiation est appliquée.</td>
@@ -2593,7 +2740,7 @@ Version du paquet la plus proche sans vulnérabilités.
   </tbody>
 </table>
 
-### Avis corrigés {#fixed-advisories-3}
+### Avis relatifs aux vulnérabilités corrigées {#fixed-advisories-3}
 
 Avis que la remédiation corrigera.
 
@@ -2615,6 +2762,11 @@ Avis que la remédiation corrigera.
       <td><code>id</code></td>
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.package.closest_no_vulnerabilities.fixed_advisories.id</code><br>Identifiant de l'avis.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.closest_no_vulnerabilities.fixed_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -2642,6 +2794,11 @@ Avis qui apparaîtront si la remédiation est appliquée.
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.package.closest_no_vulnerabilities.new_advisories.id</code><br>Identifiant de l'avis.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.closest_no_vulnerabilities.new_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -2667,6 +2824,165 @@ Avis qui resteront non corrigés si la remédiation est appliquée.
       <td><code>id</code></td>
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.package.closest_no_vulnerabilities.remaining_advisories.id</code><br>Identifiant de l'avis.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.closest_no_vulnerabilities.remaining_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Dernière version présentant un risque minimal et uniquement des vulnérabilités sans correctif {#latest-minimum-risk-only-no-fix-vulnerabilities}
+
+Dernière version du paquet ne contenant que des vulnérabilités pour lesquelles aucun correctif n'est disponible, ce qui réduit au minimum l'exposition aux risques.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Nom de l'attribut</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>fixed_advisories</code></td>
+      <td>tableau (objet)</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories</code><br>Avis que la remédiation corrigera.</td>
+    </tr>
+    <tr>
+      <td><code>has_incomplete_data</code></td>
+      <td>booléen</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.has_incomplete_data</code><br>Indicateur permettant de savoir si la remédiation peut avoir des données de dépendance incomplètes et peut donc ne pas être précise à 100 %.</td>
+    </tr>
+    <tr>
+      <td><code>is_auto_solvable</code></td>
+      <td>booléen</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.is_auto_solvable</code><br>Indicateur permettant de savoir si la remédiation est auto-résolvable (seule une recompilation est nécessaire).</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.name</code><br>Nom du paquet recommandé qui corrige la découverte.</td>
+    </tr>
+    <tr>
+      <td><code>new_advisories</code></td>
+      <td>tableau (objet)</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories</code><br>Avis qui apparaîtront si la remédiation est appliquée.</td>
+    </tr>
+    <tr>
+      <td><code>original_name</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.original_name</code><br>Nom original du paquet recommandé qui corrige la découverte.</td>
+    </tr>
+    <tr>
+      <td><code>published_at</code></td>
+      <td>entier</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.published_at</code><br>Horodatage en millisecondes (UTC) de la publication de la version de paquet recommandée.</td>
+    </tr>
+    <tr>
+      <td><code>remaining_advisories</code></td>
+      <td>tableau (objet)</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories</code><br>Avis qui resteront non corrigés si la remédiation est appliquée.</td>
+    </tr>
+    <tr>
+      <td><code>version</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.version</code><br>Version du paquet recommandée qui corrige la découverte.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Avis relatifs aux vulnérabilités corrigées {#fixed-advisories-4}
+
+Avis que la remédiation corrigera.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Nom de l'attribut</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>base_severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.base_severity</code><br>Gravité de base de l'avis.</td>
+    </tr>
+    <tr>
+      <td><code>id</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.id</code><br>Identifiant de l'avis.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Nouveaux avis {#new-advisories-4}
+
+Avis qui apparaîtront si la remédiation est appliquée.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Nom de l'attribut</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>base_severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.base_severity</code><br>Gravité de base de l'avis.</td>
+    </tr>
+    <tr>
+      <td><code>id</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.id</code><br>Identifiant de l'avis.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Avis restants {#remaining-advisories-4}
+
+Avis qui resteront non corrigés si la remédiation est appliquée.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Nom de l'attribut</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>base_severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.base_severity</code><br>Gravité de base de l'avis.</td>
+    </tr>
+    <tr>
+      <td><code>id</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.id</code><br>Identifiant de l'avis.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -2715,6 +3031,11 @@ La dernière version du paquet de remédiation sans vulnérabilités critiques (
       <td><strong>Chemin :</strong> <code>@remediation.package.latest_no_critical.original_name</code><br>Nom original du paquet recommandé qui corrige la découverte.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>entier</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.latest_no_critical.published_at</code><br>Horodatage en millisecondes (UTC) de la publication de la version de paquet recommandée.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>tableau (objet)</td>
       <td><strong>Chemin :</strong> <code>@remediation.package.latest_no_critical.remaining_advisories</code><br>Avis qui resteront non corrigés si la remédiation est appliquée.</td>
@@ -2727,7 +3048,7 @@ La dernière version du paquet de remédiation sans vulnérabilités critiques (
   </tbody>
 </table>
 
-### Avis corrigés {#fixed-advisories-4}
+### Avis relatifs aux vulnérabilités corrigées {#fixed-advisories-5}
 
 Avis que la remédiation corrigera.
 
@@ -2750,10 +3071,15 @@ Avis que la remédiation corrigera.
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.package.latest_no_critical.fixed_advisories.id</code><br>Identifiant de l'avis.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.latest_no_critical.fixed_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Nouveaux avis {#new-advisories-4}
+### Nouveaux avis {#new-advisories-5}
 
 Avis qui apparaîtront si la remédiation est appliquée.
 
@@ -2776,10 +3102,15 @@ Avis qui apparaîtront si la remédiation est appliquée.
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.package.latest_no_critical.new_advisories.id</code><br>Identifiant de l'avis.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.latest_no_critical.new_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Avis restants {#remaining-advisories-4}
+### Avis restants {#remaining-advisories-5}
 
 Avis qui resteront non corrigés si la remédiation est appliquée.
 
@@ -2801,6 +3132,11 @@ Avis qui resteront non corrigés si la remédiation est appliquée.
       <td><code>id</code></td>
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.package.latest_no_critical.remaining_advisories.id</code><br>Identifiant de l'avis.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.latest_no_critical.remaining_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -2849,6 +3185,11 @@ Dernière version du paquet sans vulnérabilités.
       <td><strong>Chemin :</strong> <code>@remediation.package.latest_no_vulnerabilities.original_name</code><br>Nom original du paquet recommandé qui corrige la découverte.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>entier</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.latest_no_vulnerabilities.published_at</code><br>Horodatage en millisecondes (UTC) auquel la version recommandée du paquet a été publiée.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>tableau (objet)</td>
       <td><strong>Chemin :</strong> <code>@remediation.package.latest_no_vulnerabilities.remaining_advisories</code><br>Avis qui resteront non corrigés si la remédiation est appliquée.</td>
@@ -2861,7 +3202,7 @@ Dernière version du paquet sans vulnérabilités.
   </tbody>
 </table>
 
-### Avis corrigés {#fixed-advisories-5}
+### Avis corrigés {#fixed-advisories-6}
 
 Avis que la remédiation corrigera.
 
@@ -2884,10 +3225,15 @@ Avis que la remédiation corrigera.
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.package.latest_no_vulnerabilities.fixed_advisories.id</code><br>Identifiant de l'avis.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.latest_no_vulnerabilities.fixed_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Nouveaux avis {#new-advisories-5}
+### Nouveaux avis {#new-advisories-6}
 
 Avis qui apparaîtront si la remédiation est appliquée.
 
@@ -2910,10 +3256,15 @@ Avis qui apparaîtront si la remédiation est appliquée.
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.package.latest_no_vulnerabilities.new_advisories.id</code><br>Identifiant de l'avis.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.latest_no_vulnerabilities.new_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Avis restants {#remaining-advisories-5}
+### Avis restants {#remaining-advisories-6}
 
 Avis qui resteront non corrigés si la remédiation est appliquée.
 
@@ -2935,6 +3286,11 @@ Avis qui resteront non corrigés si la remédiation est appliquée.
       <td><code>id</code></td>
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.package.latest_no_vulnerabilities.remaining_advisories.id</code><br>Identifiant de l'avis.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.package.latest_no_vulnerabilities.remaining_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -2971,6 +3327,11 @@ Informations sur le paquet racine de remédiation.
       <td><code>closest_no_vulnerabilities</code></td>
       <td>tableau (objet)</td>
       <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_no_vulnerabilities</code><br>Version de paquet la plus proche sans vulnérabilités.</td>
+    </tr>
+    <tr>
+      <td><code>latest_minimum_risk_only_no_fix_vulnerabilities</code></td>
+      <td>tableau (objet)</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities</code><br>Dernière version du paquet ne contenant que des vulnérabilités pour lesquelles aucun correctif n'est disponible, ce qui réduit au minimum l'exposition aux risques.</td>
     </tr>
     <tr>
       <td><code>latest_no_critical</code></td>
@@ -3029,6 +3390,11 @@ Version actuelle du package sur laquelle la découverte a été détectée, avan
       <td><strong>Chemin :</strong> <code>@remediation.root_package.base.original_name</code><br>Nom original du paquet recommandé qui corrige la découverte.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>entier</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.base.published_at</code><br>Horodatage en millisecondes (UTC) auquel la version recommandée du paquet a été publiée.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>tableau (objet)</td>
       <td><strong>Chemin :</strong> <code>@remediation.root_package.base.remaining_advisories</code><br>Avis qui resteront non corrigés si la remédiation est appliquée.</td>
@@ -3041,7 +3407,7 @@ Version actuelle du package sur laquelle la découverte a été détectée, avan
   </tbody>
 </table>
 
-### Avis corrigés {#fixed-advisories-6}
+### Avis corrigés {#fixed-advisories-7}
 
 Avis que la remédiation corrigera.
 
@@ -3064,10 +3430,15 @@ Avis que la remédiation corrigera.
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.root_package.base.fixed_advisories.id</code><br>Identifiant de l'avis.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.base.fixed_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Nouveaux avis {#new-advisories-6}
+### Nouveaux avis {#new-advisories-7}
 
 Avis qui apparaîtront si la remédiation est appliquée.
 
@@ -3090,10 +3461,15 @@ Avis qui apparaîtront si la remédiation est appliquée.
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.root_package.base.new_advisories.id</code><br>Identifiant de l'avis.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.base.new_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Avis restants {#remaining-advisories-6}
+### Avis de sécurité restants {#remaining-advisories-7}
 
 Avis qui resteront non corrigés si la remédiation est appliquée.
 
@@ -3115,6 +3491,11 @@ Avis qui resteront non corrigés si la remédiation est appliquée.
       <td><code>id</code></td>
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.root_package.base.remaining_advisories.id</code><br>Identifiant de l'avis.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.base.remaining_advisories.severity</code><br>Contient la gravité ajustée de l'avis de sécurité. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -3163,6 +3544,11 @@ Version de paquet la plus proche ne contenant que des vulnérabilités pour lesq
       <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_minimum_risk_only_no_fix_vulnerabilities.original_name</code><br>Nom original du paquet recommandé qui corrige la découverte.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>entier</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_minimum_risk_only_no_fix_vulnerabilities.published_at</code><br>Horodatage en millisecondes (UTC) de la publication de la version recommandée du paquet.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>tableau (objet)</td>
       <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories</code><br>Avis qui resteront non corrigés si la remédiation est appliquée.</td>
@@ -3175,7 +3561,7 @@ Version de paquet la plus proche ne contenant que des vulnérabilités pour lesq
   </tbody>
 </table>
 
-### Avis corrigés {#fixed-advisories-7}
+### Avis de sécurité corrigés {#fixed-advisories-8}
 
 Avis que la remédiation corrigera.
 
@@ -3198,10 +3584,15 @@ Avis que la remédiation corrigera.
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.id</code><br>Identifiant de l'avis.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.severity</code><br>Contient la gravité ajustée de l'avis de sécurité. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Nouveaux avis {#new-advisories-7}
+### Nouveaux avis de sécurité {#new-advisories-8}
 
 Avis qui apparaîtront si la remédiation est appliquée.
 
@@ -3224,10 +3615,15 @@ Avis qui apparaîtront si la remédiation est appliquée.
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.id</code><br>Identifiant de l'avis.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.severity</code><br>Contient la gravité ajustée de l'avis de sécurité. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Avis restants {#remaining-advisories-7}
+### Avis de sécurité restants {#remaining-advisories-8}
 
 Avis qui resteront non corrigés si la remédiation est appliquée.
 
@@ -3249,6 +3645,11 @@ Avis qui resteront non corrigés si la remédiation est appliquée.
       <td><code>id</code></td>
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.id</code><br>Identifiant de l'avis.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.severity</code><br>Contient la gravité ajustée de l'avis de sécurité. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -3297,6 +3698,11 @@ Version de paquet la plus proche sans vulnérabilités critiques (basée sur le 
       <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_no_critical.original_name</code><br>Nom original du paquet recommandé qui corrige la découverte.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>entier</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_no_critical.published_at</code><br>Horodatage en millisecondes (UTC) de la publication de la version recommandée du paquet.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>tableau (objet)</td>
       <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_no_critical.remaining_advisories</code><br>Avis qui resteront non corrigés si la remédiation est appliquée.</td>
@@ -3309,7 +3715,7 @@ Version de paquet la plus proche sans vulnérabilités critiques (basée sur le 
   </tbody>
 </table>
 
-### Avis corrigés {#fixed-advisories-8}
+### Avis de sécurité corrigés {#fixed-advisories-9}
 
 Avis que la remédiation corrigera.
 
@@ -3332,10 +3738,15 @@ Avis que la remédiation corrigera.
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_no_critical.fixed_advisories.id</code><br>Identifiant de l'avis.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_no_critical.fixed_advisories.severity</code><br>Contient la gravité ajustée de l'avis de sécurité. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Nouveaux avis {#new-advisories-8}
+### Nouveaux avis de sécurité {#new-advisories-9}
 
 Avis qui apparaîtront si la remédiation est appliquée.
 
@@ -3358,10 +3769,15 @@ Avis qui apparaîtront si la remédiation est appliquée.
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_no_critical.new_advisories.id</code><br>Identifiant de l'avis.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_no_critical.new_advisories.severity</code><br>Contient la gravité ajustée de l'avis de sécurité. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Avis restants {#remaining-advisories-8}
+### Avis de sécurité restants {#remaining-advisories-9}
 
 Avis qui resteront non corrigés si la remédiation est appliquée.
 
@@ -3383,6 +3799,11 @@ Avis qui resteront non corrigés si la remédiation est appliquée.
       <td><code>id</code></td>
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_no_critical.remaining_advisories.id</code><br>Identifiant de l'avis.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_no_critical.remaining_advisories.severity</code><br>Contient la gravité ajustée de l'avis de sécurité. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -3431,6 +3852,11 @@ Version du paquet la plus proche sans vulnérabilités.
       <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_no_vulnerabilities.original_name</code><br>Nom original du paquet recommandé qui corrige la découverte.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>entier</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_no_vulnerabilities.published_at</code><br>Horodatage en millisecondes (UTC) de la publication de la version recommandée du paquet.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>tableau (objet)</td>
       <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_no_vulnerabilities.remaining_advisories</code><br>Avis qui resteront non corrigés si la remédiation est appliquée.</td>
@@ -3443,7 +3869,7 @@ Version du paquet la plus proche sans vulnérabilités.
   </tbody>
 </table>
 
-### Avis corrigés {#fixed-advisories-9}
+### Avis corrigés {#fixed-advisories-10}
 
 Avis que la remédiation corrigera.
 
@@ -3466,10 +3892,15 @@ Avis que la remédiation corrigera.
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_no_vulnerabilities.fixed_advisories.id</code><br>Identifiant de l'avis.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_no_vulnerabilities.fixed_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Nouveaux avis {#new-advisories-9}
+### Nouveaux avis {#new-advisories-10}
 
 Avis qui apparaîtront si la remédiation est appliquée.
 
@@ -3492,10 +3923,15 @@ Avis qui apparaîtront si la remédiation est appliquée.
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_no_vulnerabilities.new_advisories.id</code><br>Identifiant de l'avis.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_no_vulnerabilities.new_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Avis restants {#remaining-advisories-9}
+### Avis restants {#remaining-advisories-10}
 
 Avis qui resteront non corrigés si la remédiation est appliquée.
 
@@ -3517,6 +3953,165 @@ Avis qui resteront non corrigés si la remédiation est appliquée.
       <td><code>id</code></td>
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_no_vulnerabilities.remaining_advisories.id</code><br>Identifiant de l'avis.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.closest_no_vulnerabilities.remaining_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Dernière version à risque minimal ne présentant que des vulnérabilités sans correctif {#latest-minimum-risk-only-no-fix-vulnerabilities-1}
+
+Version de paquet la plus récente ne contenant que des vulnérabilités pour lesquelles aucun correctif n'est disponible, ce qui réduit au minimum l'exposition aux risques.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Nom de l'attribut</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>fixed_advisories</code></td>
+      <td>tableau (objet)</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories</code><br>Avis que la remédiation corrigera.</td>
+    </tr>
+    <tr>
+      <td><code>has_incomplete_data</code></td>
+      <td>booléen</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.has_incomplete_data</code><br>Indicateur permettant de savoir si la remédiation peut avoir des données de dépendance incomplètes et peut donc ne pas être précise à 100 %.</td>
+    </tr>
+    <tr>
+      <td><code>is_auto_solvable</code></td>
+      <td>booléen</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.is_auto_solvable</code><br>Indicateur permettant de savoir si la remédiation est auto-résolvable (seule une recompilation est nécessaire).</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.name</code><br>Nom du paquet recommandé qui corrige la découverte.</td>
+    </tr>
+    <tr>
+      <td><code>new_advisories</code></td>
+      <td>tableau (objet)</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories</code><br>Avis qui apparaîtront si la remédiation est appliquée.</td>
+    </tr>
+    <tr>
+      <td><code>original_name</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.original_name</code><br>Nom original du paquet recommandé qui corrige la découverte.</td>
+    </tr>
+    <tr>
+      <td><code>published_at</code></td>
+      <td>entier</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.published_at</code><br>Horodatage en millisecondes (UTC) de la publication de la version recommandée du paquet.</td>
+    </tr>
+    <tr>
+      <td><code>remaining_advisories</code></td>
+      <td>tableau (objet)</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories</code><br>Avis qui resteront non corrigés si la remédiation est appliquée.</td>
+    </tr>
+    <tr>
+      <td><code>version</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.version</code><br>Version du paquet recommandée qui corrige la découverte.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Avis corrigés {#fixed-advisories-11}
+
+Avis que la remédiation corrigera.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Nom de l'attribut</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>base_severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.base_severity</code><br>Gravité de base de l'avis.</td>
+    </tr>
+    <tr>
+      <td><code>id</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.id</code><br>Identifiant de l'avis.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.fixed_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Nouveaux avis {#new-advisories-11}
+
+Avis qui apparaîtront si la remédiation est appliquée.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Nom de l'attribut</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>base_severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.base_severity</code><br>Gravité de base de l'avis.</td>
+    </tr>
+    <tr>
+      <td><code>id</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.id</code><br>Identifiant de l'avis.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.new_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Avis restants {#remaining-advisories-11}
+
+Avis qui resteront non corrigés si la remédiation est appliquée.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Nom de l'attribut</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>base_severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.base_severity</code><br>Gravité de base de l'avis.</td>
+    </tr>
+    <tr>
+      <td><code>id</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.id</code><br>Identifiant de l'avis.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_minimum_risk_only_no_fix_vulnerabilities.remaining_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -3565,6 +4160,11 @@ La dernière version du paquet de remédiation sans vulnérabilités critiques (
       <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_no_critical.original_name</code><br>Nom original du paquet recommandé qui corrige la découverte.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>entier</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_no_critical.published_at</code><br>Horodatage en millisecondes (UTC) de la publication de la version recommandée du paquet.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>tableau (objet)</td>
       <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_no_critical.remaining_advisories</code><br>Avis qui resteront non corrigés si la remédiation est appliquée.</td>
@@ -3577,7 +4177,7 @@ La dernière version du paquet de remédiation sans vulnérabilités critiques (
   </tbody>
 </table>
 
-### Avis corrigés {#fixed-advisories-10}
+### Avis corrigés {#fixed-advisories-12}
 
 Avis que la remédiation corrigera.
 
@@ -3600,10 +4200,15 @@ Avis que la remédiation corrigera.
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_no_critical.fixed_advisories.id</code><br>Identifiant de l'avis.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_no_critical.fixed_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Nouveaux avis {#new-advisories-10}
+### Nouveaux avis {#new-advisories-12}
 
 Avis qui apparaîtront si la remédiation est appliquée.
 
@@ -3626,10 +4231,15 @@ Avis qui apparaîtront si la remédiation est appliquée.
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_no_critical.new_advisories.id</code><br>Identifiant de l'avis.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_no_critical.new_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Avis restants {#remaining-advisories-10}
+### Avis restants {#remaining-advisories-12}
 
 Avis qui resteront non corrigés si la remédiation est appliquée.
 
@@ -3651,6 +4261,11 @@ Avis qui resteront non corrigés si la remédiation est appliquée.
       <td><code>id</code></td>
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_no_critical.remaining_advisories.id</code><br>Identifiant de l'avis.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_no_critical.remaining_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -3699,6 +4314,11 @@ Dernière version du paquet sans vulnérabilités.
       <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_no_vulnerabilities.original_name</code><br>Nom original du paquet recommandé qui corrige la découverte.</td>
     </tr>
     <tr>
+      <td><code>published_at</code></td>
+      <td>entier</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_no_vulnerabilities.published_at</code><br>Horodatage en millisecondes (UTC) de la publication de la version recommandée du paquet.</td>
+    </tr>
+    <tr>
       <td><code>remaining_advisories</code></td>
       <td>tableau (objet)</td>
       <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_no_vulnerabilities.remaining_advisories</code><br>Avis qui resteront non corrigés si la remédiation est appliquée.</td>
@@ -3711,7 +4331,7 @@ Dernière version du paquet sans vulnérabilités.
   </tbody>
 </table>
 
-### Avis corrigés {#fixed-advisories-11}
+### Avis corrigés {#fixed-advisories-13}
 
 Avis que la remédiation corrigera.
 
@@ -3734,10 +4354,15 @@ Avis que la remédiation corrigera.
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_no_vulnerabilities.fixed_advisories.id</code><br>Identifiant de l'avis.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_no_vulnerabilities.fixed_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Nouveaux avis {#new-advisories-11}
+### Nouveaux avis {#new-advisories-13}
 
 Avis qui apparaîtront si la remédiation est appliquée.
 
@@ -3760,10 +4385,15 @@ Avis qui apparaîtront si la remédiation est appliquée.
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_no_vulnerabilities.new_advisories.id</code><br>Identifiant de l'avis.</td>
     </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_no_vulnerabilities.new_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
+    </tr>
   </tbody>
 </table>
 
-### Avis restants {#remaining-advisories-11}
+### Avis restants {#remaining-advisories-13}
 
 Avis qui resteront non corrigés si la remédiation est appliquée.
 
@@ -3785,6 +4415,11 @@ Avis qui resteront non corrigés si la remédiation est appliquée.
       <td><code>id</code></td>
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_no_vulnerabilities.remaining_advisories.id</code><br>Identifiant de l'avis.</td>
+    </tr>
+    <tr>
+      <td><code>severity</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@remediation.root_package.latest_no_vulnerabilities.remaining_advisories.severity</code><br>Contient la gravité ajustée de l'avis. Valeurs valides : <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>, <code>none</code>, <code>unknown</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -4335,6 +4970,11 @@ Preuves et indicateurs permettant de déterminer si la vulnérabilité est class
   </thead>
   <tbody>
     <tr>
+      <td><code>evidence</code></td>
+      <td>objet</td>
+      <td><strong>Chemin :</strong> <code>@risk_details.is_emerging.evidence</code><br>Éléments justifiant le classement de la vulnérabilité comme émergente.</td>
+    </tr>
+    <tr>
       <td><code>impact_cvss</code></td>
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@risk_details.is_emerging.impact_cvss</code><br>Comment le statut de vulnérabilité émergente affecte le score CVSS. Valeurs valides : <code>riskier</code>, <code>neutral</code>, <code>safer</code>, <code>unknown</code>.</td>
@@ -4343,6 +4983,27 @@ Preuves et indicateurs permettant de déterminer si la vulnérabilité est class
       <td><code>value</code></td>
       <td>booléen</td>
       <td><strong>Chemin :</strong> <code>@risk_details.is_emerging.value</code><br>Identique à <code>risk.is_emerging</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Éléments de preuve {#evidence-5}
+
+Éléments de preuve étayant la classification de la vulnérabilité comme émergente.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Nom de l'attribut</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>emerging_card_ids</code></td>
+      <td>tableau (chaîne)</td>
+      <td><strong>Chemin :</strong> <code>@risk_details.is_emerging.evidence.emerging_card_ids</code><br>Contient les identifiants des fiches de recherche en sécurité qui classent la vulnérabilité comme émergente.</td>
     </tr>
   </tbody>
 </table>
@@ -4378,7 +5039,7 @@ Preuves et indicateurs permettant de déterminer si le service sur lequel la dé
   </tbody>
 </table>
 
-### Preuve {#evidence-5}
+### Éléments de preuve {#evidence-6}
 
 Preuve de la présence d'attaques.
 
@@ -4440,7 +5101,7 @@ Preuve de la présence d'attaques.
   </tbody>
 </table>
 
-### Preuve {#evidence-6}
+### Éléments de preuve {#evidence-7}
 
 Preuves utilisées pour déterminer si la fonction est accessible.
 
@@ -4543,7 +5204,7 @@ Preuves et indicateurs concernant le fait que l'image affectée possède des con
   </tbody>
 </table>
 
-### Preuve {#evidence-7}
+### Éléments de preuve {#evidence-8}
 
 Preuve démontrant l'exécution de conteneurs ou de hosts.
 
@@ -4590,7 +5251,7 @@ Preuves et indicateurs permettant de savoir si la vulnérabilité affecte le noy
   </tbody>
 </table>
 
-### Preuve {#evidence-8}
+### Preuve {#evidence-9}
 
 Preuve démontrant que la vulnérabilité affecte le noyau en cours d'exécution.
 
@@ -4699,7 +5360,7 @@ Informations sur le fait que la ressource affectée est accessible depuis l'inte
   </tbody>
 </table>
 
-### Preuve {#evidence-9}
+### Éléments de preuve {#evidence-10}
 
 Preuve démontrant l'accès depuis l'internet.
 
@@ -4826,7 +5487,7 @@ Informations sur l'utilisation de SHA1 dans un hachage faible.
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="Règle :" level="h3" id="rule" %}}
+{{% collapse-content title="Règle :" level="h3" id="rule" %}}
 
 Comment découvrir une vulnérabilité. Les résultats de vulnérabilité avec des règles indiquent que la vulnérabilité a été détectée dans le code source ou le code en cours d'exécution. Les règles sont également utilisées pour les résultats non liés aux vulnérabilités, tels que les erreurs de configuration ou la sécurité des API.
 
@@ -4886,6 +5547,11 @@ Regroupe les attributs liés au contexte d'exécution.
       <td><code>database_monitoring</code></td>
       <td>objet</td>
       <td><strong>Chemin :</strong> <code>@runtime_context.database_monitoring</code><br>Contient le contexte de surveillance de la base de données associé à la découverte.</td>
+    </tr>
+    <tr>
+      <td><code>is_available</code></td>
+      <td>booléen</td>
+      <td><strong>Chemin :</strong> <code>@runtime_context.is_available</code><br><code>true</code> si le contexte d'exécution est disponible pour le constat : le constat a été détecté sur un service en cours d'exécution, ou le constat statique est associé à des services. <code>false</code> sinon.</td>
     </tr>
     <tr>
       <td><code>span_id</code></td>
@@ -5004,7 +5670,7 @@ Informations spécifiques aux découvertes de secrets, telles que le statut de v
 
 {{% collapse-content title="Données sensibles" level="h3" id="sensitive-data" %}}
 
-Attributs spécifiques aux découvertes du Sensitive Data Scanner (SDS).
+Attributs propres aux constats relatifs aux données sensibles.
 
 <table>
   <thead>
@@ -5019,6 +5685,11 @@ Attributs spécifiques aux découvertes du Sensitive Data Scanner (SDS).
       <td><code>match_action_type</code></td>
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@sensitive_data.match_action_type</code><br>Indique l'action de correspondance configurée sur la règle du Sensitive Data Scanner, telle que <code>redact</code> ou <code>hash</code>.</td>
+    </tr>
+    <tr>
+      <td><code>unstable</code></td>
+      <td>objet</td>
+      <td><strong>Chemin :</strong> <code>@sensitive_data.unstable</code><br>Contient des attributs en préversion pour les constats relatifs aux données sensibles. Ces attributs peuvent être modifiés sans préavis.</td>
     </tr>
   </tbody>
 </table>
@@ -5041,12 +5712,12 @@ Informations sur le service où la découverte a été détectée, y compris son
     <tr>
       <td><code>git_commit_sha</code></td>
       <td>chaîne</td>
-      <td><strong>Chemin :</strong> <code>@service.git_commit_sha</code><br>SHA du commit Git du dernier commit où la découverte a été détectée pour le service. Disponible uniquement lorsque l'intégration du code source est configurée.</td>
+      <td><strong>Chemin :</strong> <code>@service.git_commit_sha</code><br>SHA du commit Git du dernier commit où la découverte a été détectée pour le service. Disponible uniquement lorsque la Source Code Integration est configurée.</td>
     </tr>
     <tr>
       <td><code>git_repository_url</code></td>
       <td>chaîne</td>
-      <td><strong>Chemin :</strong> <code>@service.git_repository_url</code><br>URL du dépôt Git du service associé à la découverte. Disponible uniquement lorsque l'intégration du code source est configurée.</td>
+      <td><strong>Chemin :</strong> <code>@service.git_repository_url</code><br>URL du dépôt Git du service associé à la découverte. Disponible uniquement lorsque la Source Code Integration est configurée.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
@@ -5213,11 +5884,6 @@ Informations spécifiques aux vulnérabilités.
       <td><strong>Chemin :</strong> <code>@vulnerability.cisa</code><br>Métadonnées de la Cybersecurity and Infrastructure Security Agency (CISA) pour la vulnérabilité.</td>
     </tr>
     <tr>
-      <td><code>cisa_bod2604_remediation_timeline</code></td>
-      <td>chaîne</td>
-      <td><strong>Chemin :</strong> <code>@vulnerability.cisa_bod2604_remediation_timeline</code><br>(obsolète) Délai maximal, en jours calendaires, pour remédier à la vulnérabilité conformément à la directive opérationnelle contraignante (BOD) 26-04 de la CISA. Valeurs valides : <code>three_days_and_forensic_triage</code>, <code>three_days</code>, <code>fourteen_days</code>, <code>sixty_days</code>, <code>fix_on_system_upgrade</code>. Datadog recalcule cette valeur lorsque les entrées de la CISA ou d'exposition changent. Utilisation <code>@vulnerability.cisa.bod2604_remediation_timeline</code> à la place.</td>
-    </tr>
-    <tr>
       <td><code>confidence</code></td>
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@vulnerability.confidence</code><br>La probabilité évaluée que la vulnérabilité soit un vrai positif.</td>
@@ -5240,12 +5906,17 @@ Informations spécifiques aux vulnérabilités.
     <tr>
       <td><code>hash</code></td>
       <td>chaîne</td>
-      <td><strong>Chemin :</strong> <code>@vulnerability.hash</code><br>Hachage de vulnérabilité utilisé pour corréler la même vulnérabilité entre l'analyse d'exécution SCA (Software Composition Analysis) et l'analyse statique.</td>
+      <td><strong>Chemin :</strong> <code>@vulnerability.hash</code><br>Hachage de vulnérabilité utilisé pour corréler la même vulnérabilité entre l'analyse SCA (Software Composition Analysis) à l'exécution et l'analyse statique. Identifie la même vulnérabilité à travers les analyses plutôt qu'une correspondance spécifique entre les résultats statiques et d'exécution.</td>
     </tr>
     <tr>
       <td><code>introduced_at_commit</code></td>
       <td>objet</td>
       <td><strong>Chemin :</strong> <code>@vulnerability.introduced_at_commit</code><br>Contient les détails du commit Git qui a introduit la vulnérabilité.</td>
+    </tr>
+    <tr>
+      <td><code>introduced_in_images</code></td>
+      <td>tableau (objet)</td>
+      <td><strong>Chemin :</strong> <code>@vulnerability.introduced_in_images</code><br>Images qui introduisent le paquet vulnérable. L'attribution est limitée aux images identifiées dans la <code>container_image</code> chaîne. <code>is_inherited_from_base_image</code> indique si le paquet provient d'une image de base ; ce champ identifie les images. Absent lorsqu'une des images qui introduisent le paquet n'a pas de condensé connu.</td>
     </tr>
     <tr>
       <td><code>is_emerging</code></td>
@@ -5280,9 +5951,9 @@ Informations spécifiques aux vulnérabilités.
   </tbody>
 </table>
 
-### CISA {#cisa}
+### Cisa {#cisa}
 
-Métadonnées de la Cybersecurity and Infrastructure Security Agency (CISA) relatives à cette vulnérabilité.
+Métadonnées de la Cybersecurity and Infrastructure Security Agency (CISA) pour la vulnérabilité.
 
 <table>
   <thead>
@@ -5373,7 +6044,7 @@ Contient des détails sur l'auteur original du commit.
   </tbody>
 </table>
 
-### Committer {#committer-1}
+### Committeur {#committer-1}
 
 Contient des détails sur la personne qui a appliqué le commit au dépôt.
 
@@ -5400,6 +6071,32 @@ Contient des détails sur la personne qui a appliqué le commit au dépôt.
       <td><code>name</code></td>
       <td>chaîne</td>
       <td><strong>Chemin :</strong> <code>@vulnerability.introduced_at_commit.committer.name</code><br>Nom du contributeur.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Images ayant introduit {#introduced-in-images}
+
+Images ayant introduit le paquet vulnérable. L'attribution est limitée aux images identifiées dans la chaîne `container_image`. `is_inherited_from_base_image` indique si le paquet provient d'une image de base ; ce champ identifie les images. Absent lorsqu'une image ayant introduit le paquet n'a aucune empreinte connue.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Nom de l'attribut</th>
+      <th style="width: 15%;">Type</th>
+      <th style="width: 60%;">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>catalog_source</code></td>
+      <td>chaîne</td>
+      <td><strong>Chemin :</strong> <code>@vulnerability.introduced_in_images.catalog_source</code><br>Catalogue à partir duquel l'image référencée a été identifiée. Valeurs valides : <code>public_catalog</code>, <code>private_registry</code>. La valeur est égale au <code>catalog_source</code> de cette image dans la <code>container_image</code> chaîne. Absent lorsque la source ne peut pas être déterminée.</td>
+    </tr>
+    <tr>
+      <td><code>repo_digests</code></td>
+      <td>tableau (chaîne)</td>
+      <td><strong>Chemin :</strong> <code>@vulnerability.introduced_in_images.repo_digests</code><br>Empreintes de référentiel (<code>sha256:...</code>) de l'image. La liste est égale au <code>repo_digests</code> de l'image référencée dans la <code>container_image</code> chaîne.</td>
     </tr>
   </tbody>
 </table>
@@ -5745,7 +6442,7 @@ Tableau des cas associés au constat.
   </tbody>
 </table>
 
-### Assigné {#assignee}
+### Assignee {#assignee}
 
 Utilisateur assigné au cas.
 
@@ -5895,7 +6592,7 @@ Ticket ServiceNow associé au cas.
   </tbody>
 </table>
 
-### Mis à jour par {#updated-by}
+### Updated By {#updated-by}
 
 Utilisateur ayant mis à jour le cas en dernier.
 
@@ -6049,7 +6746,7 @@ Métadonnées concernant les modifications de gravité définies par l'utilisate
   </tbody>
 </table>
 
-### Mis à jour par {#updated-by-1}
+### Updated By {#updated-by-1}
 
 Utilisateur ayant appliqué la modification manuelle de la gravité.
 

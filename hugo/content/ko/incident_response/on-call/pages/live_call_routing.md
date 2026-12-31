@@ -6,13 +6,19 @@ description: 구성 가능한 키패드 메뉴와 에스컬레이션 처리 기�
   팀에 연결합니다.
 further_reading:
 - link: /incident_response/on-call/
-  tag: 문서
+  tag: 설명서
   text: Datadog On-Call
 title: 실시간 통화 라우팅
 ---
+{{< site-region region="gov" >}}
+<div class="alert alert-danger">선택한 <a href="/getting_started/site">Datadog 사이트</a>에서는 실시간 통화 라우팅이 지원되지 않습니다 ({{< region-param key="dd_site_name" >}})에 대해 사용할 수 없습니다.</div>
+{{< /site-region >}}
+
+{{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
 <div class="alert alert-info">
 실시간 통화 라우팅은 Datadog에서 프로비저닝합니다. 조직에서 이를 활성화하려면 <a href="mailto:support@datadoghq.com">Datadog 지원팀</a>에 문의하세요. 사용 사례와 원하는 국가 코드를 포함하세요(예: <code>+33</code> 프랑스의 경우).
 </div>
+{{< /site-region >}}
 
 ## 개요 {#overview}
 

@@ -1,19 +1,19 @@
 ---
 description: 프라이빗 작업 러너의 구성 설정, 지원되는 작업 및 통합, 자격 증명 파일 형식에 대한 참조 표.
 further_reading:
-- link: actions/private_actions/
+- link: /actions/private_actions/
   tag: 설명서
   text: Private Actions 개요
-- link: actions/private_actions/set_up_agent_based/
+- link: /actions/private_actions/set_up_agent_based/
   tag: 설명서
-  text: 프라이빗 액션 러너 설정하기
-- link: actions/private_actions/execution_policies/
+  text: 프라이빗 액션 러너 설정
+- link: /actions/execution_policies/
   tag: 설명서
-  text: Execution Policies
-- link: actions/connections/private_action_credentials/
+  text: 실행 정책
+- link: /actions/connections/private_action_credentials/
   tag: 설명서
   text: 프라이빗 작업 자격 증명 처리
-title: 프라이빗 작업 러너 참조
+title: Private Action Runner 참조
 ---
 ## 개요 {#overview}
 
@@ -44,10 +44,10 @@ title: 프라이빗 작업 러너 참조
 | Kubernetes | {{< X >}} | {{< X >}} | {{< X >}} |
 | 원격 작업(예: rshell) | {{< X >}} | {{< X >}} | {{< X >}} |
 | 스크립트 | {{< X >}} | {{< X >}} | {{< X >}} |
-| HTTP | {{< X >}} |  | {{< X >}} |
+| HTTP | {{< X >}} | {{< X >}} | {{< X >}} |
 | GitLab | {{< X >}} |  | {{< X >}} |
 | Jenkins | {{< X >}} |  | {{< X >}} |
-| MongoDB | {{< X >}} |  | {{< X >}} |
+| MongoDB | {{< X >}} | {{< X >}} | {{< X >}} |
 | PostgreSQL |  |  | {{< X >}} |
 | Temporal | {{< X >}} |  | {{< X >}} |
 
@@ -60,11 +60,11 @@ title: 프라이빗 작업 러너 참조
 
 {{% /collapse-content %}}
 
-## 자격 증명 파일 형식 {#credential-file-formats}
+## 자격 증명 {#credentials}
 
-HTTP, Jenkins, PostgreSQL, MongoDB, Temporal과 같은 일부 통합은 실행을 위해 자격 증명이 필요합니다. 자격 증명은 [연결][6]에서 참조하는 JSON 파일로 러너에 제공됩니다. 각 통합에는 고유한 자격 증명 파일 구조와 지원되는 인증 방법이 있습니다.
+인증이 필요한 작업은 [연결][6]을 사용하여 러너에 로컬로 저장된 자격 증명을 참조합니다.
 
-전체 자격 증명 파일 형식 및 예제는 [프라이빗 작업 자격 증명 처리][7]를 참조하세요.
+지원되는 자격 증명 소스, 구성 단계 및 파일 형식은 [비공개 작업 자격 증명 처리][7]를 참조하세요.
 
 ## 추가 자료 {#further-reading}
 
@@ -73,7 +73,7 @@ HTTP, Jenkins, PostgreSQL, MongoDB, Temporal과 같은 일부 통합은 실행�
 [1]: /ko/actions/private_actions/
 [2]: https://github.com/DataDog/datadog-agent/blob/main/pkg/config/schema/yaml/private_action_runner.yaml
 [3]: /ko/actions/private_actions/enroll_runner/
-[4]: /ko/actions/private_actions/execution_policies/
+[4]: /ko/actions/execution_policies/
 [5]: /ko/actions/private_actions/run_script/
 [6]: /ko/actions/connections/
 [7]: /ko/actions/connections/private_action_credentials/

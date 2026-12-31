@@ -2,44 +2,42 @@
 further_reading:
 - link: /logs/explorer/
   tag: ドキュメント
-  text: ログエクスプローラーの詳細
+  text: Log Explorer の詳細はこちら
 - link: /logs/explorer/
   tag: ドキュメント
-  text: 検索構文の詳細
+  text: 検索構文の詳細はこちら
 - link: /logs/search_syntax/
   tag: ドキュメント
-  text: ログ検索 API 向け構文の詳細
-title: ログ検索 API を使用してログデータにプログラマティックにアクセスする
+  text: Logs Search API の構文の詳細はこちら
+title: Logs Search API を使用したプログラムによるログデータへのアクセス
 ---
+## 概要 {#overview}
 
+[Logs Search API][1] を使用して、プログラムでログデータにアクセスし、クエリを実行します。
 
-## 概要
-
-[ログ検索 API][1] を使用してログデータにプログラマティックにアクセスし、クエリを実行します。
-
-このガイドでは、以下の例についてご説明します、
+このガイドでは、以下の例について説明します。
 
 * [基本検索](#basic-search)
-* [ファセットまたはタイムスタンプでの並べ替え](#sort-by-facet-or-timestamp)
-* [取得した結果数の制限](#limit-the-number-of-results-retrieved)
+* [ファセットまたはタイムスタンプによる並べ替え](#sort-by-facet-or-timestamp)
+* [取得する結果数の制限](#limit-the-number-of-results-retrieved)
 * [時間設定](#time-settings)
-* [ページ区切り](#pagination)
+* [ページネーション](#pagination)
 
-## 前提条件
+## 前提条件 {#prerequisites}
 
-- ログ検索 API の使用には、[API キー][2]と[アプリケーションキー][3]が必要です。アプリケーションキーを作成したユーザーは、データにアクセスするための適切な権限を所有する必要があります。以下の例を使用する場合は、`<DATADOG_API_KEY>` および `<DATADOG_APP_KEY>` を、それぞれご使用中の Datadog API キーおよび Datadog アプリケーションキーに置き換えます。
+- Logs Search API を使用するには、[API キー][2] と [アプリケーションキー][3] が必要です。アプリケーションキーを作成したユーザーは、データにアクセスするための適切な権限を持っている必要があります。以下の例を使用するには、`<DATADOG_API_KEY>` と `<DATADOG_APP_KEY>` をそれぞれ Datadog API キーと Datadog アプリケーションキーに置き換えます。
 
-- このガイドでは `curl` の例を解説しています。[curl][4] をまだインストールしていない場合はインストールするか、[ログ API][1]でこの API エンドポイントについての他言語の例を参照してください。
+- このガイドでは`curl`つの例を紹介します。[curl][4] がインストールされていない場合はインストールするか、[Logs API][1] でこの API エンドポイントのその他の言語の例を参照します。
 
-## 例
+## 例 {#examples}
 
-### 基本検索
+### 基本検索 {#basic-search}
 
-特定の期間内のすべてのログイベントを取得するには、以下の[検索構文][5]を使用して API コールを完了します。
+特定の期間内のすべてのログイベントを取得するには、以下の [検索構文][5] を使用して API 呼び出しを完了します。
 
-`from` はログデータの `start time` を、`to` は `end time` を表します。`query` は実行すべき検索クエリを示します。
+`from`ログデータの`start time`を示し、`to`は`end time`を示します。`query`は、実行する必要がある検索クエリを示します。
 
-**API call:**
+**API 呼び出し:**
 
 ```bash
 
@@ -53,9 +51,9 @@ curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/
 
 ```
 
-**Response:**
+**レスポンス:**
 
-結果のデータセットは、以下の応答サンプルに示されるように `data` オブジェクトで構成されます。
+結果のデータセットは、以下のレスポンス例に示すように`data`オブジェクトで構成されています。
 
 ```json
 
@@ -137,13 +135,13 @@ curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/
 
 ```
 
-### ファセットまたはタイムスタンプでの並べ替え
+### ファセットまたはタイムスタンプで並べ替え {#sort-by-facet-or-timestamp}
 
-#### ファセット
+#### ファセット {#facet}
 
-以下の API コールで、取得したログイベントを `pageViews`  などのファセットで昇順に並べ替えます。ファセットには `@` を含めるようにしてください。降順に並べ替える場合はファセット名の前にハイフン `-` を追加し、`-@pageViews` のような形で使用します。デフォルトの並び順はタイムスタンプの降順となります。
+以下の API 呼び出しを使用して、取得したログイベントを `pageViews` などのファセットで昇順に並べ替えます。ファセットには`@`を含めます。降順で並べ替えるには、`-@pageViews`のようにファセット名の前に`-`ハイフンを使用します。デフォルトの並べ替え順序は、タイムスタンプによる降順です。
 
-**API call:**
+**API 呼び出し:**
 
 ```bash
 
@@ -158,9 +156,9 @@ curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/
 
 ```
 
-**Response:**
+**レスポンス:**
 
-ログイベントは以下の応答にある通り、 `pageViews` ファセット値の昇順で取得されます。ユーザーごとのページビューはそれぞれ、`chris` が 450、`bob` が 500、`steve` が 700 です。
+以下のレスポンスに示すように、ログイベントは`pageViews`ファセット値の昇順で取得されます。ユーザー `chris` のページビュー数は 450、`bob` は 500、`steve` は 700 です。
 
 ```json
 
@@ -242,11 +240,11 @@ curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/
 
 ```
 
-#### タイムスタンプ
+#### タイムスタンプ {#timestamp}
 
-以下の API コールで、取得したログイベントを `timestamp` で昇順に並べ替えます。デフォルト表示は降順です。
+以下のAPI呼び出しにより、取得したログイベントは`timestamp`の昇順で並べ替えられます。デフォルトは降順です。
 
-**API call:**
+**API 呼び出し:**
 
 ```bash
 
@@ -261,9 +259,9 @@ curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/
 
 ```
 
-**Response:**
+**レスポンス:**
 
-ログイベントは以下の応答にある通り、`timestamp` の値に基づいて昇順で取得されます。
+ログイベントは、次のレスポンスに示すように、その`timestamp`値に基づいて昇順で取得されます。
 
 ```json
 
@@ -345,9 +343,9 @@ curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/
 
 ```
 
-### 取得した結果数の制限
+### 取得する結果数の制限 {#limit-the-number-of-results-retrieved}
 
-以下の API コールで、取得したログイベントの数を制限します。`limit` は該当する応答で返されたログイベントの最大数を表します。制限の最大値は `1000` です。
+次の API 呼び出しを使用して、取得するログイベントの数を制限します。`limit`は、レスポンスで返されるログイベントの最大数を示します。最大制限は`5000`です。
 
 ```bash
 
@@ -365,7 +363,7 @@ curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/
 
 ```
 
-**Response:**
+**レスポンス:**
 
 ```json
 
@@ -426,12 +424,12 @@ curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/
 
 ```
 
-### 時間設定
+### 時間設定{#time-settings}
 
-`from` および `to` パラメーターの定義は以下の通りです。
-- ISO-8601 文字列
-- Unix タイムスタンプ (Epoch 以降の経過ミリ秒を表す数)
-- 1 時間を加算する `+1h`、2 日を差し引く `-2d` など、日付の計算文字列。秒を表す `s`、 分を表す `m`、時間を表す `h`、日を表す `d` などが含まれます。オプションとして現在時刻を示す `now` も使用可能です。
+`from`および`to`パラメータには、次のいずれかを指定できます。
+- an ISO-8601 string
+- Unix タイムスタンプ (エポックからの経過ミリ秒数を表す数値)
+- 1 時間を加える `+1h` や、2 日を引く `-2d` などの日付計算文字列。使用できる単位には、秒を表す `s`、分を表す `m`、時間を表す `h`、日を表す `d` があります。オプションで、`now`を使用して現在時刻を指定できます。
 
 ```javascript
 {
@@ -442,15 +440,15 @@ curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/
 }
 ```
 
-### ページ区切り
+### ページネーション{#pagination}
 
-`1000` の[ログ制限](#取得した結果数の制限)よりも長いログリストを取得するには、ページ区切り機能を使用します。
+`5000`[ログ制限](#limit-the-number-of-results-retrieved)を超えるログリストを取得するには、ページネーション機能を使用します。
 
-`data` パラメーターは Log オブジェクトの配列であり、最大でクエリの `limit` パラメーターで定義された数のログが含まれます。このパラメーターはデフォルトで `50` ですが、最大 `1000` に設定できます。
+`data`パラメータはログオブジェクトの配列であり、クエリ内の`limit`パラメータで定義された数までのログが含まれます。このパラメータはデフォルトで`10`ですが、最大`5000`まで設定できます。
 
-ログの次のページを閲覧するには、前の呼び出しから `after` を取得する `cursor` パラメーターでクエリを再送信します。
+ログの次のページを表示するには、前回の呼び出しで返された`after`の値を`cursor`パラメータに指定して、クエリを再送信します。
 
-上記の JSON 例から、`after` の値 `eyJhZnRlciI6IkFRQUFBWFVBWFZOU3Z1TXZXd0FBQUFCQldGVkJXRlpPVTJJMlpXY3hYM2MyTFZWQlFRIiwidmFsdWVzIjpbIjUwMCJdfQ` を使用して次の 2 つの結果を取得します。
+上記の JSON 例から、`after` 値 `eyJhZnRlciI6IkFRQUFBWFVBWFZOU3Z1TXZXd0FBQUFCQldGVkJXRlpPVTJJMlpXY3hYM2MyTFZWQlFRIiwidmFsdWVzIjpbIjUwMCJdfQ` を使用して次の 2 つの結果を取得します。
 
 ```bash
 
@@ -468,9 +466,9 @@ curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/
 }'
 
 ```
-**Response:**
+**レスポンス:**
 
-この応答では、次の 2 つの結果として 500 `pageviews` を持つ `joe` と、450 `pageviews` を持つ `chris` が取得されます。`data` が `null` を返したら、クエリに関連付けられたログのすべてのページが返ったことになります。
+レスポンスでは、次の 2 つの結果、500 `pageviews` の `joe` と 450 `pageviews` の `chris` が取得されます。`data` が `null` を返したら、クエリに関連するすべてのログページを取得したことになります。
 
 ```json
 {
@@ -530,9 +528,9 @@ curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/
 
 ```
 
-**注:** ページ区切りを使用する際は、相対的なタイムレンジを使用しないでください。検索結果が失われる可能性があります。
+**注:** ページネーションを使用する際は、検索結果が欠落する可能性があるため、相対的な時間範囲の使用は避けてください。
 
-### 参考資料
+### 関連資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

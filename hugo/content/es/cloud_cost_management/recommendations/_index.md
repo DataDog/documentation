@@ -18,6 +18,12 @@ further_reading:
 - link: /cloud_cost_management/
   tag: Documentación
   text: Obtenga información sobre Cloud Cost Management
+- link: /cloud_cost_management/cloud_cost_skill/#savings-analysis
+  tag: Documentación
+  text: Encuentre oportunidades de ahorro con la skill Cloud Cost en Bits Chat
+- link: /incident_response/work_management/
+  tag: Documentación
+  text: Obtenga información sobre Work Management.
 - link: /integrations/guide/aws-integration-and-cloudwatch-faq/
   tag: Documentación
   text: Preguntas frecuentes sobre la integración de AWS y CloudWatch
@@ -313,8 +319,8 @@ multifiltersearch:
     resource_type: MQ Broker
   - category: Terminate
     cloud_provider: AWS
-    recommendation_description: Instancia de RDS con 0 conexiones a la base de datos
-      y 0 retraso de réplica.
+    recommendation_description: Instancia de RDS sin conexiones de cliente y sin retraso
+      de réplica.
     recommendation_prerequisites: ''
     recommendation_type: Delete Unused RDS Instance
     resource_type: RDS Instance
@@ -358,7 +364,7 @@ multifiltersearch:
     cloud_provider: AWS
     recommendation_description: Un bucket con el versionado habilitado tiene costos
       de almacenamiento significativos debido a versiones de objetos antiguas.
-    recommendation_prerequisites: '[Storage Management](https://www.datadoghq.com/product/storage-management)'
+    recommendation_prerequisites: ''
     recommendation_type: Clean up old versions to reduce storage costs
     resource_type: S3 Bucket
   - category: Terminate
@@ -366,8 +372,7 @@ multifiltersearch:
     recommendation_description: Un bucket de S3 con costos de almacenamiento mínimos
       y sin uso significativo de la API de objetos (actividad de Get, Put, Copy, Head
       o carga multipartes).
-    recommendation_prerequisites: '[Cloud Cost Management](https://www.datadoghq.com/product/cloud-cost-management)
-      or [Storage Management](https://www.datadoghq.com/product/storage-management)'
+    recommendation_prerequisites: ''
     recommendation_type: Delete S3 Bucket
     resource_type: S3 Bucket
   - category: Terminate
@@ -412,7 +417,7 @@ multifiltersearch:
     recommendation_description: Los costos del prefijo de un bucket se deben casi
       en su totalidad al almacenamiento estándar por GB, pero las solicitudes GET
       indican que se accede a pocos objetos en el prefijo.
-    recommendation_prerequisites: '[Storage Management](https://www.datadoghq.com/product/storage-management)'
+    recommendation_prerequisites: ''
     recommendation_type: Transition S3 objects to Infrequent Access by Prefix
     resource_type: S3 Bucket
   - category: Migrate
@@ -420,7 +425,7 @@ multifiltersearch:
     recommendation_description: Un prefijo de bucket tiene datos antiguos de clase
       Standard sin una regla de transición de ciclo de vida para moverlos a un almacenamiento
       más económico.
-    recommendation_prerequisites: '[Storage Management](https://www.datadoghq.com/product/storage-management)'
+    recommendation_prerequisites: ''
     recommendation_type: Transition old Standard-class data
     resource_type: S3 Bucket
   - category: Terminate
@@ -433,8 +438,8 @@ multifiltersearch:
     cloud_provider: AWS
     recommendation_description: Endpoints de inferencia en tiempo real de SageMaker
       con una utilización de CPU y memoria que se ajusta a los recursos de la siguiente
-      instancia más pequeña de la familia. Se excluyen los endpoints que utilizan
-      instancias de GPU o acelerador, o escalado administrado.
+      instancia más pequeña de la familia. Se excluyen los puntos de conexión que
+      utilizan instancias de GPU o acelerador, o escalado administrado.
     recommendation_prerequisites: ''
     recommendation_type: Downsize SageMaker Endpoint
     resource_type: SageMaker Endpoint
@@ -475,12 +480,51 @@ multifiltersearch:
     recommendation_prerequisites: ''
     recommendation_type: Delete AKS Cluster
     resource_type: AKS Cluster
+  - category: Downsize
+    cloud_provider: Azure
+    recommendation_description: Identifica grupos de nodos de AKS con GPU donde los
+      pods solicitaron solo una parte de la capacidad de la GPU, incluso en su día
+      de mayor actividad, y recomienda ejecutar menos nodos.
+    recommendation_prerequisites: '[Datadog Agent](/agent/)'
+    recommendation_type: Downsize AKS Node Pool
+    resource_type: AKS Cluster
+  - category: Terminate
+    cloud_provider: Azure
+    recommendation_description: Identifica planes de Azure App Service dedicados que
+      no han alojado aplicaciones durante al menos dos semanas y recomienda eliminarlos.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete Empty Azure App Service Plan
+    resource_type: App Service Plan
+  - category: Terminate
+    cloud_provider: Azure
+    recommendation_description: Identifica planes Premium de Azure Functions sin ejecuciones
+      de funciones ni solicitudes HTTP y recomienda eliminar el plan y sus aplicaciones
+      de funciones.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete Idle Azure Functions Premium Plan
+    resource_type: App Service Plan
   - category: Terminate
     cloud_provider: Azure
     recommendation_description: Planes de App Service sin aplicaciones implementadas
       que Azure Advisor recomienda eliminar.
     recommendation_prerequisites: ''
     recommendation_type: Delete Unused App Service Plan
+    resource_type: App Service Plan
+  - category: Downsize
+    cloud_provider: Azure
+    recommendation_description: Identifica planes de App Service cuya CPU y memoria
+      pico se mantendrían bajas en el siguiente tamaño más pequeño y recomienda moverlos
+      a él para reducir los cargos de planes bajo demanda.
+    recommendation_prerequisites: ''
+    recommendation_type: Downsize App Service Plan
+    resource_type: App Service Plan
+  - category: Migrate
+    cloud_provider: Azure
+    recommendation_description: Identifica planes de App Service en tamaños Standard
+      o Premium v2 donde un tamaño Premium v3 con al menos la misma vCPU y memoria
+      cuesta menos y recomienda actualizarlos.
+    recommendation_prerequisites: ''
+    recommendation_type: Upgrade Azure App Service Plan
     resource_type: App Service Plan
   - category: Migrate
     cloud_provider: Azure
@@ -511,6 +555,23 @@ multifiltersearch:
     recommendation_prerequisites: ''
     recommendation_type: Delete Container Registry
     resource_type: Container Registry
+  - category: Downsize
+    cloud_provider: Azure
+    recommendation_description: Identifica cuentas de Cosmos DB con contenedores cuyo
+      consumo pico de unidades de solicitud se ajusta a un rendimiento aprovisionado
+      menor y recomienda reducir su rendimiento manual para reducir los cargos bajo
+      demanda.
+    recommendation_prerequisites: ''
+    recommendation_type: Downsize Cosmos DB Throughput
+    resource_type: Cosmos DB Account
+  - category: Configure
+    cloud_provider: Azure
+    recommendation_description: Identifica capacidades activas de Microsoft Fabric
+      cuyo cómputo facturado permanece mayormente sin uso y recomienda pausarlas cuando
+      ninguna carga de trabajo las necesite.
+    recommendation_prerequisites: ''
+    recommendation_type: Pause Idle Microsoft Fabric Capacity
+    resource_type: Microsoft Fabric Capacity
   - category: Configure
     cloud_provider: Azure
     recommendation_description: Identifica cuentas de Azure Foundry que ya utilizan
@@ -533,6 +594,30 @@ multifiltersearch:
     recommendation_prerequisites: ''
     recommendation_type: Delete Load Balancer
     resource_type: Load Balancer
+  - category: Terminate
+    cloud_provider: Azure
+    recommendation_description: Identifica áreas de trabajo de Log Analytics sin volumen
+      de datos facturados, datos ingeridos ni consultas de usuario que aún incurren
+      en cargos de retención y recomienda eliminarlas.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete Idle Log Analytics Workspace
+    resource_type: Log Analytics Workspace
+  - category: Migrate
+    cloud_provider: Azure
+    recommendation_description: Identifica áreas de trabajo de Log Analytics que ingieren
+      todos sus registros en el plan Analytics y recomienda mover las tablas que rara
+      vez se consultan al plan Basic de menor costo.
+    recommendation_prerequisites: ''
+    recommendation_type: Move Log Analytics Tables to the Basic Plan
+    resource_type: Log Analytics Workspace
+  - category: Terminate
+    cloud_provider: Azure
+    recommendation_description: Identifica discos administrados de VM que permanecieron
+      desasignadas y por los que aún se cobra almacenamiento, y recomienda eliminar
+      la VM con sus discos o el disco de datos.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete Managed Disk of Deallocated VM
+    resource_type: Managed Disk
   - category: Terminate
     cloud_provider: Azure
     recommendation_description: El disco administrado no está conectado y se puede
@@ -561,6 +646,22 @@ multifiltersearch:
     recommendation_prerequisites: ''
     recommendation_type: Downsize Managed Disk Throughput
     resource_type: Managed Disk
+  - category: Migrate
+    cloud_provider: Azure
+    recommendation_description: Identifica discos de datos Premium SSD adjuntos que
+      costarían menos como Premium SSD v2 aprovisionados para sus IOPS y rendimiento
+      pico medidos y recomienda convertirlos.
+    recommendation_prerequisites: ''
+    recommendation_type: Migrate Managed Disk from Premium SSD to Premium SSD v2
+    resource_type: Managed Disk
+  - category: Migrate
+    cloud_provider: Azure
+    recommendation_description: Identifica discos Premium SSD adjuntos cuyas IOPS
+      y rendimiento pico medidos se ajustan a los límites de Standard SSD y recomienda
+      migrarlos a Standard SSD.
+    recommendation_prerequisites: ''
+    recommendation_type: Migrate Managed Disk from Premium SSD to Standard SSD
+    resource_type: Managed Disk
   - category: Terminate
     cloud_provider: Azure
     recommendation_description: Servidor de base de datos sin conexiones, el cual
@@ -568,12 +669,50 @@ multifiltersearch:
     recommendation_prerequisites: ''
     recommendation_type: Delete Database for MySQL
     resource_type: MySQL Database
+  - category: Downsize
+    cloud_provider: Azure
+    recommendation_description: Identifica servidores flexibles de Azure Database
+      for MySQL cuya CPU, memoria, conexiones e IOPS pico se mantendrían bajos con
+      menos vCores y recomienda reducir la escala de cómputo.
+    recommendation_prerequisites: ''
+    recommendation_type: Downsize Database for MySQL Compute
+    resource_type: MySQL Database
+  - category: Terminate
+    cloud_provider: Azure
+    recommendation_description: Identifica Azure Application Gateways que no atendieron
+      solicitudes durante el período de revisión y recomienda eliminarlos.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete Idle Azure Application Gateway
+    resource_type: Azure Application Gateway
+  - category: Terminate
+    cloud_provider: Azure
+    recommendation_description: Identifica Azure Firewalls que no procesaron datos
+      y no tuvieron coincidencias de reglas de red o aplicación permitidas durante
+      el período de revisión y recomienda eliminarlos.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete Idle Azure Firewall
+    resource_type: Azure Firewall
+  - category: Terminate
+    cloud_provider: Azure
+    recommendation_description: Identifica Azure NAT Gateways que no procesaron datos
+      durante el período de revisión y recomienda eliminarlos.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete NAT Gateway
+    resource_type: Azure NAT Gateway
   - category: Terminate
     cloud_provider: Azure
     recommendation_description: Servidor de Azure Database for PostgreSQL sin conexiones,
       el cual puede terminarse.
     recommendation_prerequisites: ''
     recommendation_type: Delete Database for PostgreSQL
+    resource_type: Database for PostgreSQL
+  - category: Downsize
+    cloud_provider: Azure
+    recommendation_description: Identifica servidores flexibles de Azure Database
+      for PostgreSQL cuya CPU, memoria, conexiones e IOPS pico se mantendrían bajos
+      con menos vCores y recomienda reducir la escala de cómputo.
+    recommendation_prerequisites: ''
+    recommendation_type: Downsize Database for PostgreSQL Compute
     resource_type: Database for PostgreSQL
   - category: Terminate
     cloud_provider: Azure
@@ -603,6 +742,65 @@ multifiltersearch:
     recommendation_prerequisites: ''
     recommendation_type: Downsize SQL Server Database Storage
     resource_type: SQL Server Database
+  - category: Downsize
+    cloud_provider: Azure
+    recommendation_description: Identifica bases de datos de SQL Server con vCores
+      aprovisionados cuyos valores máximos de uso de CPU, procesos de trabajo, escritura
+      de registros y E/S de datos se mantendrían bajos con menos vCores, y recomienda
+      reducir su tamaño para disminuir los cargos de cómputo bajo demanda y de licencias
+      de SQL.
+    recommendation_prerequisites: ''
+    recommendation_type: Downsize SQL Server Database vCores
+    resource_type: SQL Server Database
+  - category: Configure
+    cloud_provider: Azure
+    recommendation_description: Identifica bases de datos SQL Server sin servidor
+      con la pausa automática deshabilitada que permanecieron inactivas durante largos
+      periodos, y recomienda habilitar la pausa automática para que el cómputo deje
+      de facturarse mientras están inactivas.
+    recommendation_prerequisites: ''
+    recommendation_type: Enable Auto-Pause on Serverless SQL Server Database
+    resource_type: SQL Server Database
+  - category: Terminate
+    cloud_provider: Azure
+    recommendation_description: Identifica grupos elásticos de Azure SQL que no han
+      tenido bases de datos durante al menos dos semanas, y recomienda eliminarlos.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete Empty Azure SQL Elastic Pool
+    resource_type: SQL Elastic Pool
+  - category: Downsize
+    cloud_provider: Azure
+    recommendation_description: Identifica grupos elásticos de Azure SQL cuya utilización
+      máxima se mantendría baja en un tamaño menor, y recomienda reducirlos, como
+      máximo dos tamaños a la vez, para reducir los cargos de eDTU o vCore bajo demanda.
+    recommendation_prerequisites: ''
+    recommendation_type: Downsize Azure SQL Elastic Pool
+    resource_type: SQL Elastic Pool
+  - category: Terminate
+    cloud_provider: Azure
+    recommendation_description: Identifica instancias administradas de SQL en ejecución
+      con CPU cercana a cero y baja E/S durante el periodo de análisis, y recomienda
+      eliminarlas.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete Idle SQL Managed Instance
+    resource_type: SQL Managed Instance
+  - category: Downsize
+    cloud_provider: Azure
+    recommendation_description: Identifica instancias administradas de SQL cuya CPU
+      máxima se mantendría baja en un tamaño de vCore menor, y recomienda reducirlas,
+      como máximo dos tamaños a la vez, para reducir los cargos de cómputo y licencia
+      de SQL bajo demanda.
+    recommendation_prerequisites: ''
+    recommendation_type: Downsize SQL Managed Instance
+    resource_type: SQL Managed Instance
+  - category: Terminate
+    cloud_provider: Azure
+    recommendation_description: Identifica cuentas de almacenamiento cuyas versiones
+      anteriores de blobs ocupan una gran parte de su espacio de almacenamiento, y
+      recomienda eliminar esas versiones.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete Previous Blob Versions
+    resource_type: Storage Account
   - category: Terminate
     cloud_provider: Azure
     recommendation_description: Cuenta de almacenamiento sin transacciones y con capacidad
@@ -610,6 +808,29 @@ multifiltersearch:
     recommendation_prerequisites: ''
     recommendation_type: Delete Storage Account
     resource_type: Storage Account
+  - category: Migrate
+    cloud_provider: Azure
+    recommendation_description: Identifica prefijos de cuentas de almacenamiento con
+      datos de block blobs en el nivel Hot que no se han modificado en al menos 90
+      días y recomienda mover esos datos al nivel Cool.
+    recommendation_prerequisites: ''
+    recommendation_type: Transition old Hot-tier data to Cool
+    resource_type: Storage Account
+  - category: Terminate
+    cloud_provider: Azure
+    recommendation_description: Identifica grupos de SQL dedicados de Synapse en línea
+      sin inicios de sesión y con bajo uso de DWU, y recomienda eliminarlos.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete Idle Synapse Dedicated SQL Pool
+    resource_type: Synapse Dedicated SQL Pool
+  - category: Configure
+    cloud_provider: Azure
+    recommendation_description: Identifica grupos de SQL dedicados de Synapse en línea
+      que permanecen inactivos durante la mayor parte de las horas que están en línea,
+      y recomienda pausarlos según un horario.
+    recommendation_prerequisites: ''
+    recommendation_type: Pause Idle Synapse Dedicated SQL Pool
+    resource_type: Synapse Dedicated SQL Pool
   - category: Terminate
     cloud_provider: Azure
     recommendation_description: Instancia de VM con menos del 5% de CPU de usuario
@@ -618,10 +839,18 @@ multifiltersearch:
     recommendation_prerequisites: '[Datadog Agent](/agent/)'
     recommendation_type: Delete Azure VM Instance
     resource_type: VM Instance
+  - category: Terminate
+    cloud_provider: Azure
+    recommendation_description: Identifica VM de Azure detenidas sin desasignar, por
+      las que Azure sigue cobrando el cómputo, y recomienda eliminarlas o desasignarlas.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete Stopped (Allocated) Azure VM Instance
+    resource_type: VM Instance
   - category: Downsize
     cloud_provider: Azure
     recommendation_description: Instancia de VM que puede reducirse a un tipo de instancia
-      más pequeño.
+      más pequeño. Sin el Datadog Agent, esta recomendación se genera utilizando métricas
+      de CPU y, cuando están disponibles, de memoria de Azure Monitor.
     recommendation_prerequisites: '[Datadog Agent](/agent/)'
     recommendation_type: Downsize Azure VM Instance
     resource_type: VM Instance
@@ -652,13 +881,12 @@ multifiltersearch:
     recommendation_type: Shutdown Azure VM Scale Set
     resource_type: VM Scale Set
   - category: Configure
-    cloud_provider: Cursor
-    recommendation_description: Identifica asientos de Cursor con un gasto significativo
-      en modelos que no son automáticos y recomienda usar el modo automático como
-      elección de modelo.
+    cloud_provider: Grok Build
+    recommendation_description: Identifica licencias de Grok Build con un gasto significativo
+      en modelos distintos de Auto Mode y recomienda elegir Auto Mode como modelo.
     recommendation_prerequisites: ''
-    recommendation_type: Enable Cursor Auto Mode
-    resource_type: Cursor Seat
+    recommendation_type: Enable Grok Build Auto Mode
+    resource_type: Grok Build Seat
   - category: Downsize
     cloud_provider: AWS
     recommendation_description: Identifica clústeres de Databricks de propósito general
@@ -704,6 +932,24 @@ multifiltersearch:
     recommendation_prerequisites: ''
     recommendation_type: Downsize Databricks Job
     resource_type: Databricks Cluster
+  - category: Terminate
+    cloud_provider: GCP
+    recommendation_description: Identifica conjuntos de datos de BigQuery facturados
+      solo por almacenamiento a largo plazo, lo que significa que ninguna tabla fue
+      modificada en los últimos 90 días, y recomienda eliminarlos después de confirmar
+      que nada los sigue leyendo.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete Idle BigQuery Dataset
+    resource_type: BigQuery Dataset
+  - category: Migrate
+    cloud_provider: GCP
+    recommendation_description: Identifica proyectos de Google Cloud cuyas consultas
+      de BigQuery bajo demanda escanean muchos bytes para el tiempo de ranura que
+      utilizan y recomienda ejecutarlas en capacidad de edición Enterprise con escalado
+      automático y sin compromiso.
+    recommendation_prerequisites: ''
+    recommendation_type: Migrate BigQuery Project to Capacity Pricing
+    resource_type: BigQuery Project
   - category: Terminate
     cloud_provider: GCP
     recommendation_description: Las direcciones IP de cómputo no utilizadas se pueden
@@ -745,6 +991,13 @@ multifiltersearch:
     recommendation_prerequisites: '[Datadog Agent](/agent/)'
     recommendation_type: Downsize Compute Instance
     resource_type: Compute Instance
+  - category: Migrate
+    cloud_provider: GCP
+    recommendation_description: Identifica instancias independientes de N1 Compute
+      Engine y recomienda migrarlas a un tipo de máquina E2 o N2D más económico.
+    recommendation_prerequisites: '[Datadog Agent](/agent/)'
+    recommendation_type: Migrate Old-Generation Compute Instance
+    resource_type: Compute Instance
   - category: Downsize
     cloud_provider: GCP
     recommendation_description: Grupos de instancias de cómputo con cargas de trabajo
@@ -760,6 +1013,22 @@ multifiltersearch:
     recommendation_prerequisites: ''
     recommendation_type: Reduce Minimum Capacity
     resource_type: Compute Instance Group
+  - category: Terminate
+    cloud_provider: GCP
+    recommendation_description: Identifica clústeres de Dataproc de Compute Engine
+      que han estado detenidos o no han tenido actividad de trabajo o YARN durante
+      el periodo de análisis y recomienda eliminarlos.
+    recommendation_prerequisites: ''
+    recommendation_type: Delete Idle Dataproc Cluster
+    resource_type: Dataproc Cluster
+  - category: Downsize
+    cloud_provider: GCP
+    recommendation_description: Identifica grupos de nodos de GKE con GPU donde los
+      pods solicitaron solo una parte de la capacidad de la GPU, incluso en su día
+      de mayor actividad, y recomienda ejecutar menos nodos.
+    recommendation_prerequisites: '[Datadog Agent](/agent/)'
+    recommendation_type: Downsize GKE Node Pool
+    resource_type: GKE Node Pool
   - category: Terminate
     cloud_provider: GCP
     recommendation_description: Instancias de CloudSQL con uso mínimo que se pueden
@@ -788,6 +1057,15 @@ multifiltersearch:
     recommendation_prerequisites: ''
     recommendation_type: Transition Cloud Storage Bucket to Autoclass
     resource_type: Storage Bucket
+  - category: Configure
+    cloud_provider: GCP
+    recommendation_description: Identifica proyectos de Google Cloud que ya utilizan
+      el almacenamiento en caché de prompts de Vertex AI, pero cuya tasa de aciertos
+      está por debajo del objetivo, y estima el ahorro en costos de entrada que se
+      obtendría al alcanzarlo.
+    recommendation_prerequisites: ''
+    recommendation_type: Optimize Prompt Caching
+    resource_type: Vertex AI Project
   - category: Downsize
     cloud_provider: AWS
     recommendation_description: Clústeres de Kubernetes con una elevada inactividad
@@ -830,6 +1108,27 @@ multifiltersearch:
     recommendation_prerequisites: '[Datadog Agent](/agent/)'
     recommendation_type: Downsize Deployment
     resource_type: Kubernetes Deployment
+  - category: Terminate
+    cloud_provider: AWS
+    recommendation_description: Pods de Kubernetes que permanecen bloqueados en Pending,
+      unhealthy o Terminating en un nodo y siguen reservando capacidad de nodo pagada.
+    recommendation_prerequisites: '[Datadog Agent](/agent/)'
+    recommendation_type: Fix Stuck Kubernetes Pod
+    resource_type: Kubernetes Pod
+  - category: Terminate
+    cloud_provider: Azure
+    recommendation_description: Pods de Kubernetes que permanecen bloqueados en Pending,
+      unhealthy o Terminating en un nodo y siguen reservando capacidad de nodo pagada.
+    recommendation_prerequisites: '[Datadog Agent](/agent/)'
+    recommendation_type: Fix Stuck Kubernetes Pod
+    resource_type: Kubernetes Pod
+  - category: Terminate
+    cloud_provider: GCP
+    recommendation_description: Pods de Kubernetes que permanecen bloqueados en Pending,
+      unhealthy o Terminating en un nodo y siguen reservando capacidad de nodo pagada.
+    recommendation_prerequisites: '[Datadog Agent](/agent/)'
+    recommendation_type: Fix Stuck Kubernetes Pod
+    resource_type: Kubernetes Pod
   - category: Configure
     cloud_provider: OpenAI
     recommendation_description: Identifica las claves de API de OpenAI que ya utilizan
@@ -874,13 +1173,15 @@ Las recomendaciones se ejecutan diariamente y se actualizan automáticamente en 
 - Para **todos los recursos**, también se obtienen [Cloud Cost métricas][6] para ese recurso
 - Para todos los **recursos de AWS** además de Kubernetes y EC2, las métricas de AWS también se obtienen de [AWS CloudWatch][7]
 
-{{< img src="cloud_cost/recommendations/cost_recommendations_1.png" alt="Pestaña de resumen con posibles ahorros mensuales, posibles ahorros anuales y número total de incidencias abiertas en la página de Cloud Cost Recommendations" style="width:100%;" >}}
+{{< img src="cloud_cost/recommendations/cost_recommendations_1.png" alt="Pestaña Overview de la página Cloud Cost Recommendations, que muestra los posibles ahorros mensuales y anuales." style="width:100%;" >}}
 
 Puede ver la lógica detallada para cada tipo de recomendación, junto con las métricas de observabilidad o los datos de costos que se muestran en esta página.
 
 Las recomendaciones admiten [Tag Pipelines][11], lo que le permite filtrar, agrupar y analizar recomendaciones utilizando las etiquetas estandarizadas de su organización. Cualquier regla de etiquetas configurada en Tag Pipelines se aplica automáticamente a las recomendaciones y [se normaliza][12].
 
 También puede consultar sus recomendaciones desde un agente de IA con la herramienta [`cost_recommendations`][17] en el Datadog MCP Server.
+
+Para encontrar ahorros más allá de estas recomendaciones basadas en reglas, ejecute un [análisis de ahorros][20] en Bits Chat. Haga clic en {{< ui >}}Optimize{{< /ui >}} en la barra de filtros para analizar el contexto definido por sus filtros. Bits Chat investiga los datos de costo y uso del contexto. Luego, redacta oportunidades de ahorro, cada una con un propietario, un rango de ahorro estimado y evidencia de respaldo. También puede iniciar un análisis de ahorros desde el banner {{< ui >}}Ask Bits for new savings opportunities{{< /ui >}}.
 
 ## Categorías de recomendaciones {#recommendation-categories}
 
@@ -943,6 +1244,8 @@ Utilice las columnas {{< ui >}}Risk{{< /ui >}} y {{< ui >}}Effort{{< /ui >}} par
 
 Asigne un estado a cada recomendación para realizar un seguimiento del progreso de la optimización de costos en sus equipos. Los estados persisten cuando las recomendaciones se regeneran diariamente. No necesita volver a clasificar las mismas recomendaciones.
 
+Cuando realiza el seguimiento de una recomendación en Datadog Work Management, su estado coincide con el estado del elemento de trabajo y puede sincronizarse en ambas direcciones con herramientas de emisión de tickets de terceros. Consulte la sección [Realizar el seguimiento de recomendaciones como elementos de trabajo](#track-recommendations-as-work-items).
+
 | Estado | Descripción |
 |--------|-------------|
 | {{< ui >}}Open{{< /ui >}} | (Predeterminado) La recomendación no ha sido clasificada. |
@@ -972,21 +1275,56 @@ Puede cambiar el estado de una recomendación de tres maneras:
 - **Desde el panel lateral**: Haga clic en una recomendación para abrir el panel lateral, luego utilice el menú desplegable de estado para seleccionar un nuevo estado.
 
 ## Ejecución de acciones de recomendación {#recommendation-action-taking}
-Puede actuar sobre las recomendaciones para ahorrar dinero y optimizar los costos. Las recomendaciones de Cloud Cost admiten Jira, 1-click Workflow Automation y Datadog Work Management. Las recomendaciones de volúmenes EBS y GP2 EBS no utilizados también admiten 1-click Workflow Automation. Consulte los siguientes detalles para cada opción de acción:
 
-- **Jira**: Cree incidencias de Jira directamente desde el panel lateral de recomendaciones o seleccionando varias recomendaciones en la lista {{< ui >}}Active Recommendations{{< /ui >}} y haciendo clic en {{< ui >}}Create Jira issue{{< /ui >}}. Las incidencias creadas se etiquetan y vinculan de vuelta a la recomendación en Datadog.
+Puede actuar sobre las recomendaciones para ahorrar dinero y optimizar los costos con las siguientes opciones:
 
-  Para filtrar las recomendaciones por estado de Jira, utilice las siguientes opciones de consulta:
-  - `@jira_issues.issue_key:*` - Mostrar solo las recomendaciones con una incidencia de Jira
-  - `-@jira_issues.issue_key:*` - Mostrar solo las recomendaciones sin una incidencia de Jira
-  - `jira_issues.issue_key:ABC*` - Filtrar por prefijo de proyecto de Jira específico
-
+- **Work Management**: Realice el seguimiento de las recomendaciones con elementos de trabajo y tickets de terceros. Consulte la sección [Seguimiento de recomendaciones como elementos de trabajo](#track-recommendations-as-work-items).
 - **[Bits Code][14] correcciones de código**: Las correcciones de código están disponibles para las recomendaciones de S3 y DynamoDB aplicables, así como para la recomendación de reducir el tamaño de la implementación de Kubernetes. En estas situaciones, Bits Code crea pull requests listos para producción para implementar cambios en los recursos de la nube y optimizaciones de costos en Terraform o Helm charts, respectivamente. [Configure Bits Code][13] para usar esta función.
+- **Copy Fix Prompt**: Para las recomendaciones que cuentan con un prompt de corrección, haga clic en {{< ui >}}Copy Fix Prompt{{< /ui >}} en el panel lateral de la recomendación. Esto copia un prompt listo para usar en su portapapeles, el cual describe la recomendación, el recurso afectado y el cambio sugerido. Pegue el prompt en el agente de codificación de IA que ya utiliza, como Grok Build, GitHub Copilot o Claude Code. El agente puede entonces implementar el cambio en su repositorio. Esto difiere de [Bits Code][14], que abre automáticamente una solicitud de extracción para un conjunto más limitado de tipos de recomendación. No se requiere configuración adicional.
+- **[Análisis de ahorros en Bits Chat][20]**: Haga clic en {{< ui >}}Optimize{{< /ui >}} en la barra de filtros para que Bits Chat encuentre oportunidades de ahorro en el contexto filtrado. Bits Chat puede crear elementos de trabajo de Work Management o Notebooks para que cada equipo propietario pueda actuar sobre ellos.
 - **1-click Workflow Automation actions**: Las acciones están disponibles para un conjunto limitado de recomendaciones, lo que permite a los usuarios ejecutar las acciones sugeridas, como hacer clic en {{< ui >}}Delete EBS Volume{{< /ui >}}, directamente dentro de Cloud Cost Management.
 - **[Automatizaciones de optimización de costos][15]**: Configure automatizaciones que actúen sobre las recomendaciones de forma continua en un horario recurrente. Las automatizaciones tienen un alcance limitado a cuentas, regiones y etiquetas específicas, e incluyen medidas de seguridad como instantáneas previas a la acción y aprobación humana opcional a través de Slack o Microsoft Teams.
-- **[Notifications][16]**: Configure reglas de notificación que envíen un resumen recurrente por Slack de las recomendaciones coincidentes, sin realizar ninguna acción.
-- **Datadog Case Management**: Los usuarios pueden ir al panel lateral de recomendaciones y hacer clic en {{< ui >}}Create Case{{< /ui >}} para generar una incidencia para gestionar y tomar medidas sobre las recomendaciones.
+- **[Notifications][16]**: Configure reglas de notificación que envíen un resumen recurrente por Slack o Microsoft Teams de las recomendaciones coincidentes, sin realizar ninguna acción.
 - **Descartar**: Utilice {{< ui >}}Dismiss{{< /ui >}} en el panel lateral de recomendaciones para ocultar una recomendación durante un período de tiempo elegido y proporcionar un motivo. Las recomendaciones descartadas se mueven a la pestaña {{< ui >}}Dismissed{{< /ui >}}.
+
+## Seguimiento de recomendaciones como elementos de trabajo {#track-recommendations-as-work-items}
+
+Realice el seguimiento de las recomendaciones en [Datadog Work Management][21] para asignar el trabajo de remediación y seguirlo hasta su finalización. Cada recomendación con seguimiento tiene su propio elemento de trabajo, y los elementos completados aparecen como ahorros realizados en la pestaña {{< ui >}}Completed{{< /ui >}}. También puede agregar un ticket de terceros, como un ticket de Jira, Linear o ServiceNow, al elemento de trabajo. Los equipos pueden trabajar entonces en la herramienta que ya utilizan. Para conocer las herramientas compatibles y la configuración, consulte la sección [Third-party tickets][24] de la página Notifications and Integrations de Work Management.
+
+El estado de una recomendación siempre coincide con el estado de su elemento de trabajo. Cuando cambia el estado de una recomendación o la descarta, Datadog actualiza el elemento de trabajo, y viceversa.
+
+Si el ticket de terceros del elemento de trabajo utiliza una plantilla de integración con [two-way sync][24] habilitada para el estado, los cambios en esa herramienta también actualizan el elemento de trabajo y el estado de la recomendación.
+
+### Seguimiento de una sola recomendación {#track-a-single-recommendation}
+
+1. Haga clic en una recomendación para abrir su panel lateral.
+1. Si la recomendación no tiene ticket, haga clic en {{< ui >}}Add Jira Issue{{< /ui >}} (disponible cuando la integración de Jira está configurada) o en {{< ui >}}Create Work Item{{< /ui >}} en la sección {{< ui >}}Next Steps{{< /ui >}}. Para otras herramientas de tickets, haga clic en la flecha junto a ese botón y seleccione una opción, como {{< ui >}}Add Linear Issue{{< /ui >}}.
+1. En el formulario, cree un elemento de trabajo o ticket desde la pestaña {{< ui >}}Create New{{< /ui >}}. Para un ticket de terceros, puede vincular uno existente desde la pestaña {{< ui >}}Add to Existing{{< /ui >}}.
+
+Una vez que una recomendación tiene un ticket, el botón en la sección {{< ui >}}Next Steps{{< /ui >}} lo muestra, como `Work Item: <KEY>` o una clave de incidencia de Jira. Haga clic en el botón para abrir el ticket. Para ver todos los tickets de una recomendación, haga clic en la flecha junto al botón. El menú enumera los tickets de la recomendación, seguidos de opciones para agregar un ticket en cada herramienta que aún no tenga uno.
+
+Puede desvincular una incidencia de Jira o Linear desde este menú. Para ServiceNow:
+
+- No puede desvincular tickets de ServiceNow.
+- Solo puede vincular incidentes existentes.
+- Los nuevos tickets de ServiceNow son Incidents, o Security Incidents cuando el proyecto de Work Management envía elementos de trabajo a Security Incident Response.
+
+### Seguimiento masivo de recomendaciones {#track-recommendations-in-bulk}
+
+1. En la tabla, seleccione las recomendaciones a las que desea hacer seguimiento.
+1. En la barra de herramientas sobre la tabla, haga clic en {{< ui >}}Create Work Item{{< /ui >}} o en una opción para una herramienta de tickets, como {{< ui >}}Add Jira Issue{{< /ui >}}.
+1. En el formulario, seleccione en Work Management el {{< ui >}}Project{{< /ui >}} para los elementos de trabajo. Para un ticket de terceros, cree un ticket desde la pestaña {{< ui >}}Create New{{< /ui >}} o vincule uno existente desde la pestaña {{< ui >}}Add to Existing{{< /ui >}}.
+
+Datadog crea un elemento de trabajo principal que agrupa las recomendaciones seleccionadas, con un elemento de trabajo secundario para cada recomendación. Datadog adjunta el ticket de terceros únicamente al elemento de trabajo principal. Si una recomendación ya tiene un elemento de trabajo, Datadog mueve ese elemento de trabajo bajo el nuevo elemento principal y dentro del proyecto seleccionado.
+
+**Nota**: Completar un elemento de trabajo principal no completa automáticamente sus elementos de trabajo secundarios.
+
+### Ver tickets vinculados {#view-linked-tickets}
+
+- **{{< ui >}}Link{{< /ui >}} columna**: En la tabla, la columna {{< ui >}}Link{{< /ui >}} muestra los tickets de terceros vinculados a cada recomendación y a su elemento de trabajo principal. Cada herramienta se muestra con su logotipo, como el logotipo de Jira. Cuando una recomendación tiene varios tickets en la misma herramienta, haga clic en el logotipo de esa herramienta para verlos en una lista.
+- **Panel lateral**: El menú junto al botón en la sección {{< ui >}}Next Steps{{< /ui >}} enumera los tickets propios de la recomendación y, a continuación, los tickets de su elemento principal, etiquetados como `Parent: <KEY>`.
+
+Para filtrar las recomendaciones por ticket vinculado, haga clic en {{< ui >}}+ Filter{{< /ui >}} y busque `work item`, `jira`, `linear` o `servicenow` para ver los filtros disponibles.
 
 ## Descripciones de recomendaciones y recursos {#recommendation-and-resource-descriptions}
 
@@ -1015,3 +1353,6 @@ Puede actuar sobre las recomendaciones para ahorrar dinero y optimizar los costo
 [17]: /es/mcp_server/tools/#cost_recommendations
 [18]: /es/cloud_cost_management/setup/saas_costs/?tab=openai#configure-your-saas-accounts
 [19]: /es/cloud_cost_management/setup/saas_costs/?tab=anthropic#configure-your-saas-accounts
+[20]: /es/cloud_cost_management/cloud_cost_skill/#savings-analysis
+[21]: /es/incident_response/work_management/
+[24]: /es/incident_response/work_management/notifications_integrations/#third-party-tickets

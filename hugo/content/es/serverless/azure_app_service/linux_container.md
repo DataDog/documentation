@@ -9,15 +9,15 @@ further_reading:
 - link: /integrations/azure_app_service_environment/
   tag: Documentación
   text: Azure App Service Environment
-title: Instrumentar Azure App Service - Linux Containers
+title: Instrumentar Azure App Service - Containers de Linux
 ---
 ## Descripción general {#overview}
 
-Esta página describe cómo instrumentar su aplicación de Azure App Service para Linux en contenedor con el Datadog Agent.
+Esta página describe cómo instrumentar su aplicación de Azure App Service para Linux en contenedores con el Datadog Agent.
 
 Este documento asume que su aplicación está configurada para sidecars de acuerdo con el tutorial de Azure [Configurar un contenedor sidecar para un contenedor personalizado en Azure App Service][1].
 
-Si prefiere no utilizar el enfoque de sidecar (No recomendado), puede seguir las instrucciones para [Instrumentar Azure App Service - Contenedor de Linux con `serverless-init`][2].
+Si prefiere no utilizar el enfoque de sidecar (no recomendado), puede seguir las instrucciones para [Instrumentar Azure App Service - Contenedor de Linux con `serverless-init`][2].
 
 ## Configuración {#setup}
 
@@ -29,18 +29,18 @@ Si aún no lo ha hecho, instale la [integración de Datadog-Azure][3] para recop
 
 {{< tabs >}}
 {{% tab "Node.js" %}}
-#### Traza {#tracing}
-Instrumente su aplicación principal con la biblioteca `dd-trace-js`. Consulte [Traza de aplicaciones Node.js][101] para obtener instrucciones.
+#### Rastreo {#tracing}
+Instrumente su aplicación principal con la biblioteca `dd-trace-js`. Consulte [Rastreo de aplicaciones Node.js][101] para obtener instrucciones.
 
 #### Métricas {#metrics}
 Las métricas personalizadas también se recopilan a través del SDK. Consulte los [ejemplos de código][102].
 
 #### Registros {#logs}
-El sidecar de Datadog utiliza el seguimiento de las últimas líneas para recopilar registros. Datadog recomienda escribir los registros de la aplicación en `/home/LogFiles/` porque este directorio persiste tras los reinicios.
+El sidecar de Datadog utiliza el seguimiento de las últimas líneas de los archivos para recopilar registros. Datadog recomienda escribir los registros de la aplicación en `/home/LogFiles/` porque este directorio persiste tras los reinicios.
 
-También puede crear un subdirectorio, como `/home/LogFiles/myapp`, si desea tener más control sobre lo que se envía a Datadog. Sin embargo, si no realiza el seguimiento de todos los archivos de registro en `/home/LogFiles`, los registros de la aplicación de Azure App Service relacionados con inicios y errores no se recopilarán.
+También puede crear un subdirectorio, como `/home/LogFiles/myapp`, si desea tener más control sobre lo que se envía a Datadog. Sin embargo, si no realiza el seguimiento de las últimas líneas de todos los archivos de registro en `/home/LogFiles`, no se recopilarán los registros de la aplicación de Azure App Service relacionados con el inicio y los errores.
 
-Para configurar el registro en su aplicación, consulte [Recopilación de registros de Node.js][103]. Para configurar la correlación de registros y trazas, consulte [Correlación de registros y trazas de Node.js][104].
+Para configurar el registro en su aplicación, consulte [Log Collection de Node.js][103]. Para configurar la correlación entre trazas y registros, consulte [Correlación de registros y trazas de Node.js][104].
 
 [101]: /es/tracing/trace_collection/automatic_instrumentation/dd_libraries/nodejs/#getting-started
 [102]: /es/metrics/custom_metrics/dogstatsd_metrics_submission/?code-lang=nodejs#code-examples
@@ -48,18 +48,18 @@ Para configurar el registro en su aplicación, consulte [Recopilación de regist
 [104]: /es/tracing/other_telemetry/connect_logs_and_traces/nodejs
 {{% /tab %}}
 {{% tab "Python" %}}
-#### Traza {#tracing-1}
-Instrumente su aplicación principal con la biblioteca `dd-trace-py`. Consulte [Traza de aplicaciones Python][201] para obtener instrucciones.
+#### Rastreo {#tracing-1}
+Instrumente su aplicación principal con la biblioteca `dd-trace-py`. Consulte [Rastreo de aplicaciones Python][201] para obtener instrucciones.
 
 #### Métricas {#metrics-1}
 Las métricas personalizadas también se recopilan a través del SDK. Consulte los [ejemplos de código][202].
 
 #### Registros {#logs-1}
-El sidecar de Datadog utiliza el seguimiento de las últimas líneas para recopilar registros. Datadog recomienda escribir los registros de la aplicación en `/home/LogFiles/` porque este directorio persiste tras los reinicios.
+El sidecar de Datadog utiliza el seguimiento de las últimas líneas de los archivos para recopilar registros. Datadog recomienda escribir los registros de la aplicación en `/home/LogFiles/` porque este directorio persiste tras los reinicios.
 
-También puede crear un subdirectorio, como `/home/LogFiles/myapp`, si desea tener más control sobre lo que se envía a Datadog. Sin embargo, si no realiza el seguimiento de todos los archivos de registro en `/home/LogFiles`, los registros de la aplicación de Azure App Service relacionados con inicios y errores no se recopilarán.
+También puede crear un subdirectorio, como `/home/LogFiles/myapp`, si desea tener más control sobre lo que se envía a Datadog. Sin embargo, si no realiza el seguimiento de las últimas líneas de todos los archivos de registro en `/home/LogFiles`, no se recopilan los registros de la aplicación de Azure App Service relacionados con los inicios y los errores.
 
-Para configurar el registro en su aplicación, consulte [Recopilación de registros de Node.js][203]. Para configurar la correlación de registros y trazas, consulte [Correlación de registros y trazas de Node.js][204].
+Para configurar el registro en su aplicación, consulte [Log Collection de Python][203]. Para configurar la correlación de trazas y registros, consulte [Correlación de registros y trazas de Python][204].
 
 [201]: /es/tracing/trace_collection/automatic_instrumentation/dd_libraries/python
 [202]: /es/metrics/custom_metrics/dogstatsd_metrics_submission/?code-lang=python#code-examples
@@ -67,26 +67,26 @@ Para configurar el registro en su aplicación, consulte [Recopilación de regist
 [204]: /es/tracing/other_telemetry/connect_logs_and_traces/python
 {{% /tab %}}
 {{% tab "Java" %}}
-#### Traza {#tracing-2}
-Instrumente su aplicación principal con la biblioteca `dd-trace-java`. Consulte [Traza de aplicaciones Java][301] para obtener instrucciones.
+#### Rastreo {#tracing-2}
+Instrumente su aplicación principal con la biblioteca `dd-trace-java`. Consulte [Rastreo de aplicaciones Java][301] para obtener instrucciones.
 
 #### Métricas {#metrics-2}
 Las métricas personalizadas también se recopilan a través del SDK. Consulte los [ejemplos de código][302].
 
 #### Registros {#logs-2}
-El sidecar de Datadog utiliza el seguimiento de las últimas líneas para recopilar registros. Datadog recomienda escribir los registros de la aplicación en `/home/LogFiles/` porque este directorio persiste tras los reinicios.
+El sidecar de Datadog utiliza el seguimiento de las últimas líneas de los archivos para recopilar registros. Datadog recomienda escribir los registros de la aplicación en `/home/LogFiles/` porque este directorio persiste tras los reinicios.
 
-También puede crear un subdirectorio, como `/home/LogFiles/myapp`, si desea tener más control sobre lo que se envía a Datadog. Sin embargo, si no realiza el seguimiento de todos los archivos de registro en `/home/LogFiles`, los registros de la aplicación de Azure App Service relacionados con inicios y errores no se recopilarán.
+También puede crear un subdirectorio, como `/home/LogFiles/myapp`, si desea tener más control sobre lo que se envía a Datadog. Sin embargo, si no realiza el seguimiento de las últimas líneas de todos los archivos de registro en `/home/LogFiles`, no se recopilan los registros de la aplicación de Azure App Service relacionados con los inicios y los errores.
 
-Para configurar el registro en su aplicación, consulte [Recopilación de registros de Node.js][303]. Para configurar la correlación de registros y trazas, consulte [Correlación de registros y trazas de Node.js][304].
+Para configurar el registro en su aplicación, consulte [Log Collection de Java][303]. Para configurar la correlación de trazas y registros, consulte [Correlación de registros y trazas de Java][304].
 
 [301]: /es/tracing/trace_collection/automatic_instrumentation/dd_libraries/java/#getting-started
 [302]: /es/metrics/custom_metrics/dogstatsd_metrics_submission/?code-lang=java#code-examples
-[303]: /es/logs/log_collection/java/?tab=winston30
+[303]: /es/logs/log_collection/java/
 [304]: /es/tracing/other_telemetry/connect_logs_and_traces/java
 {{% /tab %}}
 {{% tab ".NET" %}}
-#### Traza {#tracing-3}
+#### Rastreo {#tracing-3}
 Instrumente su aplicación principal con la biblioteca `dd-trace-dotnet`.
 
 1. Agregue las siguientes líneas al Dockerfile de su aplicación principal. Esto instala y configura el SDK de Datadog dentro del contenedor de su aplicación.
@@ -135,17 +135,17 @@ RUN cd /datadog/tracer && tar -zxf datadog-dotnet-apm-3.30.0.tar.gz
 ENTRYPOINT ["dotnet", "<your dotnet app>.dll"]
 {{< /highlight >}}
 
-Para obtener más información, consulte [Traza de aplicaciones .NET][401].
+Para obtener más información, consulte [Rastreo de aplicaciones .NET][401].
 
 #### Métricas {#metrics-3}
 Las métricas personalizadas también se recopilan a través del SDK. Consulte los [ejemplos de código][402].
 
 #### Registros {#logs-3}
-El sidecar de Datadog utiliza el seguimiento de las últimas líneas para recopilar registros. Datadog recomienda escribir los registros de la aplicación en `/home/LogFiles/` porque este directorio persiste tras los reinicios.
+El sidecar de Datadog utiliza el seguimiento de las últimas líneas de los archivos para recopilar registros. Datadog recomienda escribir los registros de la aplicación en `/home/LogFiles/` porque este directorio persiste tras los reinicios.
 
-También puede crear un subdirectorio, como `/home/LogFiles/myapp`, si desea tener más control sobre lo que se envía a Datadog. Sin embargo, si no realiza el seguimiento de todos los archivos de registro en `/home/LogFiles`, los registros de la aplicación de Azure App Service relacionados con inicios y errores no se recopilarán.
+También puede crear un subdirectorio, como `/home/LogFiles/myapp`, si desea tener más control sobre lo que se envía a Datadog. Sin embargo, si no realiza el seguimiento de las últimas líneas de todos los archivos de registro en `/home/LogFiles`, no se recopilarán los registros de la aplicación de Azure App Service relacionados con los inicios y los errores.
 
-Para configurar el registro en su aplicación, consulte [Recopilación de registros de C#][403]. Para configurar la correlación de registros y trazas, consulte [Correlación de registros y trazas de .NET][404].
+Para configurar el registro en su aplicación, consulte [Log Collection de C#][403]. Para configurar la correlación entre trazas y registros, consulte [Correlación de registros y trazas de .NET][404].
 
 [401]: /es/tracing/trace_collection/automatic_instrumentation/dd_libraries/dotnet-core
 [402]: /es/metrics/custom_metrics/dogstatsd_metrics_submission/?code-lang=dotnet#code-examples
@@ -154,18 +154,18 @@ Para configurar el registro en su aplicación, consulte [Recopilación de regist
 
 {{% /tab %}}
 {{% tab "Go" %}}
-#### Traza {#tracing-4}
-Instrumente su aplicación principal con la biblioteca `dd-trace-go`. Consulte [Traza de aplicaciones Go][501] para obtener instrucciones.
+#### Rastreo {#tracing-4}
+Instrumente su aplicación principal con la biblioteca `dd-trace-go`. Consulte [Rastreo de aplicaciones Go][501] para obtener instrucciones.
 
 #### Métricas {#metrics-4}
 Las métricas personalizadas también se recopilan a través del SDK. Consulte los [ejemplos de código][502].
 
 #### Registros {#logs-4}
-El sidecar de Datadog utiliza el seguimiento de las últimas líneas para recopilar registros. Datadog recomienda escribir los registros de la aplicación en `/home/LogFiles/` porque este directorio persiste tras los reinicios.
+El sidecar de Datadog utiliza el seguimiento de las últimas líneas de los archivos para recopilar registros. Datadog recomienda escribir los registros de la aplicación en `/home/LogFiles/` porque este directorio persiste tras los reinicios.
 
-También puede crear un subdirectorio, como `/home/LogFiles/myapp`, si desea tener más control sobre lo que se envía a Datadog. Sin embargo, si no realiza el seguimiento de todos los archivos de registro en `/home/LogFiles`, los registros de la aplicación de Azure App Service relacionados con inicios y errores no se recopilarán.
+También puede crear un subdirectorio, como `/home/LogFiles/myapp`, si desea tener más control sobre lo que se envía a Datadog. Sin embargo, si no realiza el seguimiento de las últimas líneas de todos los archivos de registro en `/home/LogFiles`, no se recopilarán los registros de la aplicación de Azure App Service relacionados con los inicios y los errores.
 
-Para configurar el registro en su aplicación, consulte [Recopilación de registros de Node.js][503]. Para configurar la correlación de registros y trazas, consulte [Correlación de registros y trazas de Node.js][504].
+Para configurar el registro en su aplicación, consulte [Log Collection de Go][503]. Para configurar la correlación entre trazas y registros, consulte [Correlación de registros y trazas de Go][504].
 
 [501]: /es/tracing/trace_collection/automatic_instrumentation/dd_libraries/go
 [502]: /es/metrics/custom_metrics/dogstatsd_metrics_submission/?code-lang=go#code-examples
@@ -173,18 +173,18 @@ Para configurar el registro en su aplicación, consulte [Recopilación de regist
 [504]: /es/tracing/other_telemetry/connect_logs_and_traces/go
 {{% /tab %}}
 {{% tab "PHP" %}}
-#### Traza {#tracing-5}
-Instrumente su aplicación principal con la biblioteca `dd-trace-php`. Consulte [Traza de aplicaciones PHP][601] para obtener instrucciones.
+#### Rastreo {#tracing-5}
+Instrumente su aplicación principal con la biblioteca `dd-trace-php`. Consulte [Rastreo de aplicaciones PHP][601] para obtener instrucciones.
 
 #### Métricas {#metrics-5}
 Las métricas personalizadas también se recopilan a través del SDK. Consulte los [ejemplos de código][602].
 
 #### Registros {#logs-5}
-El sidecar de Datadog utiliza el seguimiento de las últimas líneas para recopilar registros. Datadog recomienda escribir los registros de la aplicación en `/home/LogFiles/` porque este directorio persiste tras los reinicios.
+El sidecar de Datadog utiliza el seguimiento de las últimas líneas de los archivos para recopilar registros. Datadog recomienda escribir los registros de la aplicación en `/home/LogFiles/` porque este directorio persiste tras los reinicios.
 
-También puede crear un subdirectorio, como `/home/LogFiles/myapp`, si desea tener más control sobre lo que se envía a Datadog. Sin embargo, si no realiza el seguimiento de todos los archivos de registro en `/home/LogFiles`, los registros de la aplicación de Azure App Service relacionados con inicios y errores no se recopilarán.
+También puede crear un subdirectorio, como `/home/LogFiles/myapp`, si desea tener más control sobre lo que se envía a Datadog. Sin embargo, si no realiza el seguimiento de las últimas líneas de todos los archivos de registro en `/home/LogFiles`, no se recopilan los registros de la aplicación de Azure App Service relacionados con el inicio y los errores.
 
-Para configurar el registro en su aplicación, consulte [Recopilación de registros de Node.js][603]. Para configurar la correlación de registros y trazas, consulte [Correlación de registros y trazas de Node.js][604].
+Para configurar el registro en su aplicación, consulte [Log Collection de PHP][603]. Para configurar la correlación de registros y trazas, consulte [Correlación de registros y trazas de PHP][604].
 
 [601]: /es/tracing/trace_collection/automatic_instrumentation/dd_libraries/php/#getting-started
 [602]: /es/metrics/custom_metrics/dogstatsd_metrics_submission/?code-lang=php#code-examples
@@ -198,6 +198,17 @@ Para configurar el registro en su aplicación, consulte [Recopilación de regist
 La instrumentación se realiza mediante un contenedor sidecar. Este contenedor sidecar recopila trazas, métricas mejoradas, métricas personalizadas y registros de su contenedor de aplicación principal y los envía a Datadog. Las [métricas mejoradas][5] se distinguen con el espacio de nombres `azure.app_services.enhanced.*`.
 
 {{< tabs >}}
+{{% tab "Habilidad del Agent" %}}
+
+Pegue este mensaje en su asistente de codificación, como Claude Code, Cursor o Codex, desde el directorio de su proyecto:
+
+{{< code-block lang="text" >}}
+Using the skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-azure-serverless/SKILL.md, set up Datadog Serverless Monitoring for my Azure App Service web apps.
+{{< /code-block >}}
+
+La habilidad detecta cómo se implementa su aplicación web (Terraform, Bicep o ARM, o la CLI de Datadog) y agrega `serverless-init`, como sidecar o en su imagen, y el SDK de Datadog. Edita su código y configuración pero no realiza la implementación, y solicita confirmación antes de que la CLI de Datadog realice cambios en los recursos activos. Debido a que la habilidad instala el SDK, omita los pasos de **Tracing** en [Application](#application). Los pasos de **Metrics** y **Logs** siguen siendo aplicables.
+
+{{% /tab %}}
 {{% tab "Datadog CLI" %}}
 
 #### Localmente {#locally}
@@ -220,7 +231,7 @@ datadog-ci aas instrument -s <subscription-id> -g <resource-group-name> -n <app-
 
 Establezca su sitio de Datadog en {{< region-param key="dd_site" code="true" >}}. Se establece de forma predeterminada en `datadoghq.com`.
 
-**Nota:** Para aplicaciones .NET, agregue el indicador `--dotnet` para incluir las variables de entorno adicionales requeridas por el trazador de .NET y, además, el indicador `--musl` si su contenedor utiliza dotnet en una imagen musl libc (como Alpine Linux).
+**Nota:** Para las aplicaciones .NET, agregue la opción `--dotnet` para incluir las variables de entorno adicionales que requiere el rastreador de .NET. Agregue también la opción `--musl` si su contenedor usa dotnet en una imagen con musl libc (como Alpine Linux).
 
 Se pueden usar flags adicionales, como `--service` y `--env`, para establecer las etiquetas de servicio y entorno. Para obtener una lista completa de opciones, ejecute `datadog-ci aas instrument --help`.
 
@@ -228,7 +239,7 @@ Se pueden usar flags adicionales, como `--service` y `--env`, para establecer la
 
 #### Azure Cloud Shell {#azure-cloud-shell}
 
-Para usar la CLI de Datadog en [Azure Cloud Shell][603], abra Cloud Shell y use `npx` para ejecutar la CLI directamente. Establezca su clave de API y su sitio en las variables de entorno `DD_API_KEY` y `DD_SITE`, y luego ejecute la CLI:
+Para usar la CLI de Datadog en [Azure Cloud Shell][603], abra Cloud Shell y use `npx` para ejecutar la CLI directamente. Establezca su clave de API y sitio en las variables de entorno `DD_API_KEY` y `DD_SITE`, y luego ejecute la CLI:
 
 ```shell
 export DD_API_KEY=<DATADOG_API_KEY>
@@ -242,7 +253,7 @@ npx @datadog/datadog-ci aas instrument -s <subscription-id> -g <resource-group-n
 {{% /tab %}}
 {{% tab "Terraform" %}}
 
-<div class="alert alert-danger">Debido a que el recurso Azure Web App for Containers no admite directamente sitecontainers, debe esperar desviaciones en su configuración.</div>
+<div class="alert alert-danger">Como el recurso Azure Web App for Containers no admite directamente sitecontainers, debe prever discrepancias en su configuración.</div>
 
 El [módulo de Terraform de Datadog para aplicaciones web de Linux][1] envuelve el recurso [azurerm_linux_web_app][2] y configura automáticamente su aplicación web para Datadog Serverless Monitoring agregando las variables de entorno requeridas y el sidecar serverless-init.
 
@@ -298,7 +309,7 @@ module "my_web_app" {
 
 Finalmente, ejecute `terraform apply` y siga las instrucciones.
 
-El [módulo de Datadog para aplicaciones web de Linux][1] solo implementa el recurso de aplicación web, por lo que debe compilar y enviar su contenedor por separado.
+El [módulo de Datadog para aplicaciones web de Linux][1] solo despliega el recurso de aplicación web, por lo que debe compilar y enviar su contenedor por separado.
 
 [1]: https://registry.terraform.io/modules/DataDog/web-app-datadog/azurerm/latest/submodules/linux
 [2]: https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/linux_web_app
@@ -307,7 +318,7 @@ El [módulo de Datadog para aplicaciones web de Linux][1] solo implementa el rec
 {{% /tab %}}
 {{% tab "Bicep" %}}
 
-Para usar el sidecar con Web Apps for Containers, debe usar la `SITECONTAINERS` linuxFxVersion con `kind` establecido en `app,linux,container`. Actualice su aplicación web existente para incluir la configuración de la aplicación Datadog necesaria y el sidecar, de la siguiente manera:
+Para usar el sidecar con Web Apps for Containers, debe usar linuxFxVersion con el valor `SITECONTAINERS` y configurar `kind` en `app,linux,container`. Actualice su aplicación web existente para incluir la configuración de la aplicación Datadog necesaria y el sidecar, de la siguiente manera:
 
 ```bicep
 resource webApp 'Microsoft.Web/sites@2025-03-01' = {
@@ -477,7 +488,7 @@ Consulte la pestaña [{{< ui >}}Manual{{< /ui >}}](?tab=manual#instrumentation) 
 
 1. En Azure Portal, vaya a {{< ui >}}Deployment Center{{< /ui >}} y seleccione {{< ui >}}Add{{< /ui >}}.
 2. En el formulario {{< ui >}}Edit container{{< /ui >}}, proporcione lo siguiente:
-   - {{< ui >}}Image source{{< /ui >}}: Docker Hub u otros registros
+   - {{< ui >}}Image source{{< /ui >}}: Docker Hub u otros registros de contenedores
    - {{< ui >}}Image type{{< /ui >}}: Público
    - {{< ui >}}Registry server URL{{< /ui >}}: `index.docker.io`
    - {{< ui >}}Image and tag{{< /ui >}}: `datadog/serverless-init:latest`
@@ -490,25 +501,25 @@ Consulte la pestaña [{{< ui >}}Manual{{< /ui >}}](?tab=manual#instrumentation) 
 
 #### Configuración de la aplicación {#application-settings}
 
-En su {{< ui >}}App settings{{< /ui >}} en Azure, establezca las siguientes variables de entorno en su contenedor principal.
+En su {{< ui >}}App settings{{< /ui >}} en Azure, configure las siguientes variables de entorno en su contenedor principal.
 
 - `DD_API_KEY`: Su [clave de API de Datadog][701]
 - `DD_SERVICE`: Cómo desea etiquetar su servicio. Por ejemplo, `sidecar-azure`
 - `DD_ENV`: Cómo desea etiquetar su entorno. Por ejemplo, `prod`
 - `WEBSITES_ENABLE_APP_SERVICE_STORAGE`: `true`. Configurar esta variable de entorno permite que el montaje `/home/` persista y se comparta con el sidecar.
-- `DD_SERVERLESS_LOG_PATH`: Donde escribe sus registros. Por ejemplo, `/home/LogFiles/*.log` o `/home/LogFiles/myapp/*.log`
+- `DD_SERVERLESS_LOG_PATH`: Dónde escribe sus registros. Por ejemplo, `/home/LogFiles/*.log` o `/home/LogFiles/myapp/*.log`
 - `DD_AAS_INSTANCE_LOGGING_ENABLED`: Cuando `true`, la recopilación de registros se configura automáticamente para una ruta de archivo adicional: `/home/LogFiles/*$COMPUTERNAME*.log`
-- `DD_AAS_INSTANCE_LOG_FILE_DESCRIPTOR`: Un descriptor de archivo opcional utilizado para un seguimiento de archivos más preciso. Recomendado para escenarios con rotación frecuente de registros. Por ejemplo, establecer `_default_docker` configura el seguidor de registros para ignorar los archivos rotados y centrarse solo en el archivo de registro activo de Azure.
+- `DD_AAS_INSTANCE_LOG_FILE_DESCRIPTOR`: Un descriptor de archivo opcional utilizado para un seguimiento más preciso del final de los archivos. Recomendado para escenarios con rotación frecuente de registros. Por ejemplo, establecer `_default_docker` configura la herramienta de seguimiento de registros para ignorar los archivos rotados y centrarse solo en el archivo de registro activo de Azure.
 
 
-   <div class="alert alert-info">Si su aplicación tiene varias instancias, asegúrese de que el nombre del archivo de registro de su aplicación incluya la <code>$COMPUTERNAME</code> variable. Esto garantiza que el seguimiento de registros no cree registros duplicados de varias instancias que leen el mismo archivo.</div>
+   <div class="alert alert-info">Si su aplicación tiene varias instancias, asegúrese de que el nombre del archivo de registro de su aplicación incluya el <code>$COMPUTERNAME</code> variable. Esto garantiza que el seguimiento de registros no cree registros duplicados de varias instancias que leen el mismo archivo.</div>
 
 <details open>
 <summary>
-<h4>Para aplicaciones .NET: Variables de entorno adicionales requeridas</h4>
+<h4>Para aplicaciones .NET: variables de entorno adicionales requeridas</h4>
 </summary>
 
-Si está configurando la supervisión para una aplicación .NET, configure las siguientes variables de entorno **requeridas**.
+Si configura la supervisión de una aplicación .NET, establezca las siguientes variables de entorno **requeridas**.
 
 | Nombre de la variable | Valor |
 | ------------- | ----- |
@@ -819,11 +830,7 @@ El recurso `slotConfigNames` realiza un reemplazo completo de la lista de config
 
 {{% /collapse-content %}}
 
-## Solución de problemas {#troubleshooting}
-
-Si el escalado automático está habilitado en el plan de App Service y ve trazas no relacionadas combinadas, es posible que los sondeos de estado de la plataforma de Azure (`User-Agent: HttpScaleManager`) contengan un contexto de traza W3C obsoleto. Si todos los emisores de llamadas a la aplicación están instrumentados con Datadog, establezca `DD_TRACE_PROPAGATION_STYLE_EXTRACT=datadog` en la aplicación afectada para restringir la extracción del contexto de traza al formato de Datadog. Para aplicaciones con llamadores que no están instrumentados por Datadog, esta configuración hace que Datadog ignore su contexto de traza W3C, dividiendo esas solicitudes en trazas desconectadas en lugar de fusionarlas en la traza principal.
-
-## Profiling {#profiling}
+### Profiling {#profiling}
 
 <div class="alert alert-info">
 El Continuous Profiler de Datadog está disponible en versión preliminar para Python y Node.js en Linux Azure App Service.
@@ -832,7 +839,7 @@ El Continuous Profiler de Datadog está disponible en versión preliminar para P
 Para habilitar el [Continuous Profiler][4], establezca la variable de entorno `DD_PROFILING_ENABLED=true` en el contenedor de su aplicación.
 
 ## Aplicación de ejemplo {#example-application}
-El siguiente ejemplo contiene una sola aplicación con trazas, métricas y registros configurados.
+El siguiente ejemplo contiene una sola aplicación con seguimiento, métricas y registros configurados.
 
 {{< tabs >}}
 {{% tab "Node.js" %}}
@@ -889,7 +896,7 @@ ddtrace.patch(logging=True)
 FORMAT = ('%(asctime)s %(levelname)s [%(name)s] [%(filename)s:%(lineno)d] '
          '[dd.service=%(dd.service)s dd.env=%(dd.env)s dd.version=%(dd.version)s dd.trace_id=%(dd.trace_id)s dd.span_id=%(dd.span_id)s] '
          '- %(message)s')
-logging.basicConfig(filename=f'/home/LogFiles/app-{os.getenv(COMPUTERNAME)}.log', format=FORMAT)
+logging.basicConfig(filename=f'/home/LogFiles/app-{os.getenv("COMPUTERNAME")}.log', format=FORMAT)
 log = logging.getLogger(__name__)
 log.level = logging.INFO
 
@@ -1063,6 +1070,10 @@ $statsd->increment('page.views', 1, array('environment'=>'dev'));
 ```
 {{% /tab %}}
 {{< /tabs >}}
+
+## Solución de problemas {#troubleshooting}
+
+Si el escalado automático está habilitado en el plan de App Service y ve trazas no relacionadas combinadas, los sondeos de estado de la plataforma de Azure (`User-Agent: HttpScaleManager`) podrían transportar contexto de traza W3C obsoleto. Si todos los llamadores a la aplicación están instrumentados con Datadog, configure `DD_TRACE_PROPAGATION_STYLE_EXTRACT=datadog` en la aplicación afectada para restringir la extracción de contexto de traza al formato de Datadog. Para aplicaciones con llamadores que no están instrumentados con Datadog, esta configuración hace que Datadog ignore su contexto de traza W3C, dividiendo esas solicitudes en trazas desconectadas en lugar de combinarlas en la traza principal.
 
 [1]: https://learn.microsoft.com/en-us/azure/app-service/tutorial-custom-container-sidecar
 [2]: /es/serverless/guide/azure_app_service_linux_containers_serverless_init

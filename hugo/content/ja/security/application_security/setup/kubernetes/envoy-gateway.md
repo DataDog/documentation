@@ -39,23 +39,25 @@ title: Envoy Gateway 向け App and API Protection の有効化
    {{< tabs >}}
    {{% tab "Datadog Operator" %}}
 
-   `DatadogAgent` リソースにアノテーションを追加します。サービス名のアノテーションは必須であり、ご使用のセキュリティプロセッサーサービスと一致している必要があります。
+   このオプションには、Datadog Operator バージョン 1.31.0 以降が必要です。
+
+   `DatadogAgent` リソースの `spec.features.appsec.injector` セクションで injector を設定してください。プロセッサーサービス名は必須で、セキュリティプロセッサーサービスの名前と一致している必要があります:
 
    ```yaml
    apiVersion: datadoghq.com/v2alpha1
    kind: DatadogAgent
    metadata:
      name: datadog
-     annotations:
-       agent.datadoghq.com/appsec.injector.enabled: "true"
-       agent.datadoghq.com/appsec.injector.processor.service.name: "datadog-aap-extproc-service"  # Required
-       agent.datadoghq.com/appsec.injector.processor.service.namespace: "datadog"
    spec:
-     override:
-       clusterAgent:
-         env:
-           - name: DD_CLUSTER_AGENT_APPSEC_INJECTOR_MODE
-             value: "external"
+     features:
+       appsec:
+         injector:
+           enabled: true
+           mode: external
+           processor:
+             service:
+               name: datadog-aap-extproc-service  # Required
+               namespace: datadog
    ```
 
    コンフィギュレーションを適用します。

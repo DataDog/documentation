@@ -132,11 +132,6 @@ _These options only apply to service checks and are ignored for other monitor ty
 
 _These options only apply to logs alerts._
 
-`thresholds`
-: A dictionary of thresholds by status.
-
-  **Example**: `{'ok': 1, 'critical': 1, 'warning': 1}`
-
 `aggregation`
 : A dictionary of `type`, `metric`, and `groupBy`.
 
@@ -169,6 +164,11 @@ The minimum number of test locations that must be in failure at the same time du
 {{% collapse-content title="Options for APM Trace Analytics, Audit Trail, CI, Error Tracking, Event, Logs, and RUM monitors" level="h3" %}}
 
 _These options only apply to the monitor types listed in this section's title._
+
+`thresholds`
+: A dictionary of thresholds by threshold type: `critical`, `warning`, `critical_recovery`, and `warning_recovery`. *Critical* is defined in the query, but can also be specified in this option. To use [recovery thresholds][3] for your monitor, set `critical_recovery` and `warning_recovery`.
+
+  **Example**: `{'critical': 100, 'warning': 80, 'critical_recovery': 70, 'warning_recovery': 50}`
 
 `group_retention_duration`
 : The time span after which groups with missing data is dropped from the monitor state. Minimum: one hour. Maximum: 72 hours.

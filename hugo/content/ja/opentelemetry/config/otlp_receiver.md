@@ -7,17 +7,17 @@ further_reading:
   text: OpenTelemetry Collector のセットアップ
 - link: /opentelemetry/otlp_ingest_in_the_agent/
   tag: ドキュメント
-  text: Datadog Agent による OTLP の取り込み
+  text: Agent の OTLP エンドポイントをセットアップする
 - link: https://www.datadoghq.com/architecture/datadog-agent-otlp-receiver-in-kubernetes/
   tag: Architecture Center
-  text: Kubernetes における Datadog Agent OTLP レシーバー
+  text: Kubernetes における Datadog Agent OTLP Receiver
 title: OTLP レシーバー
 ---
 ## 概要 {#overview}
 
-OTLP メトリクス、ログ、トレースを収集するには、Collector で [OTLP レシーバー][1]を構成します。
+OTLP メトリクス、ログ、トレースを収集するには、Collector で [OTLP receiver][1] を設定してください。
 
-詳しくは、OpenTelemetry プロジェクトドキュメントの [OTLP レシーバー][1]を参照してください。
+詳細については、[OTLP receiver][1] に関する OpenTelemetry プロジェクトのドキュメントを参照してください。
 
 ## セットアップ {#setup}
 
@@ -35,15 +35,15 @@ receivers:
        endpoint: "0.0.0.0:4317"
 ```
 
-## 収集データ {#data-collected}
+## 収集されるデータ {#data-collected}
 
 トレース、メトリクス、ログ。
 
-## 完全な構成例{#full-example-configuration}
+## 完全な構成の例 {#full-example-configuration}
 
-Datadog エクスポーターを使用した完全な動作例の構成については、[`otlp.yaml`][2] を参照してください。
+Datadog exporter を使用した完全に動作する構成例については、[`otlp.yaml`][2] を参照してください。
 
-## ログ出力例{#example-logging-output}
+## ログ出力例 {#example-logging-output}
 
 ```
 ResourceSpans #0
@@ -195,7 +195,7 @@ Span ID:
 Flags: 0
 ```
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

@@ -23,7 +23,7 @@ title: Configuration
 
 Observability Pipelines vous permet de collecter et de traiter des logs et des métriques au sein de votre propre infrastructure, puis de les acheminer vers différentes destinations. Un pipeline se compose de trois composants principaux :
 
-- [Source][1] : reçoit des données provenant d'un outil tel que le Datadog Agent.
+- [Sources][1] : reçoivent des données provenant d'outils tels que le Datadog Agent.
 - [Processors][2] : transforment, enrichissent ou filtrent les données.
 - [Destinations][3] : où les données sont envoyées (par exemple, Datadog, Amazon S3, Splunk, Google Security Operations et Microsoft Sentinel).
 
@@ -50,7 +50,7 @@ Utilisez l'un des [modèles de logs][1] pour créer un pipeline de logs.
 - Rédaction de données sensibles
 - Fractionner les logs
 
-Consultez [Set Up Pipelines][2] pour plus d'informations sur la configuration d'une source, de processors et de destinations.
+Consultez [Configurer les Pipelines][2] pour plus d'informations sur la configuration des sources, des processeurs et des destinations.
 
 [1]: /fr/observability_pipelines/configuration/explore_templates/?tab=logs#templates
 [2]: /fr/observability_pipelines/configuration/set_up_pipelines/
@@ -61,7 +61,7 @@ Consultez [Set Up Pipelines][2] pour plus d'informations sur la configuration d'
 
 Utilisez le modèle [Metric Tag Governance][1] pour créer un pipeline de métriques.
 
-Consultez [Set Up Pipelines][2] pour plus d'informations sur la configuration d'une source, de processors et d'une destination.
+Consultez [Configurer les Pipelines][2] pour plus d'informations sur la configuration des sources, des processeurs et des destinations.
 
 ### Données de métriques {#metrics-data}
 
@@ -107,7 +107,7 @@ Un exemple de métrique :
 
 Les types de métriques disponibles :
 
-| Type de métrique ; | Description                                                                                                                                                       | Exemple                                                                                       |
+| Type de métrique  | Description                                                                                                                                         | Exemple                                                                                       |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | COUNTER      | Le nombre total d'occurrences d'événements dans un intervalle de temps. Peut être réinitialisé à zéro, mais ne peut pas être diminué.                                                        | Vous souhaitez compter le nombre de logs avec `status:error`.                                     |
 | JAUGE        | Un instantané d'une valeur au moment où elle est rapportée.                                                                                                                 | Vous souhaitez suivre la dernière utilisation du CPU pour chaque host.                                   |

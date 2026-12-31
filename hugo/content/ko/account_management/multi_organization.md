@@ -11,16 +11,16 @@ further_reading:
   tag: 블로그
   text: 대규모 Datadog 조직 관리의 모범 사례
 - link: /account_management/saml/
-  tag: 설명서
+  tag: 문서
   text: Datadog 계정용 SAML 구성
 - link: /account_management/billing/usage_details
-  tag: 설명서
+  tag: 문서
   text: 사용 내역에 대해 알아보기
 - link: /account_management/billing/usage_attribution
-  tag: 설명서
+  tag: 문서
   text: 사용량 속성 설정
 - link: /account_management/org_settings/cross_org_visibility
-  tag: 설명서
+  tag: 문서
   text: 조직 간 가시성
 title: 다중 조직 계정 관리
 ---
@@ -29,6 +29,8 @@ title: 다중 조직 계정 관리
 하나의 상위 조직 계정에서 여러 하위 조직을 관리할 수 있습니다. 이는 일반적으로 고객 간 데이터 액세스를 차단해야 하는 관리형 서비스 공급자가 사용하는 기능입니다. 
 
 다중 조직 계정 기능은 기본적으로 활성화되어 있지 않습니다. 이 기능을 활성화하려면 [Datadog 지원팀][1]에 문의하세요.
+
+하나의 조직을 사용할지 여러 조직을 사용할지 결정하려면 [조직 토폴로지][15]를 참조하십시오.
 
 ## 기능 {#capabilities}
 
@@ -50,10 +52,13 @@ title: 다중 조직 계정 관리
     - 하나 이상의 이메일 주소를 입력합니다.
     - 초대된 사용자에게는 [Datadog Admin 역할][5]이 할당됩니다. 조직을 생성한 후
 Organization Settings에서 추가 사용자를 초대할 수 있습니다.
+    - 사용자는 한 번에 하나의 조직에 추가됩니다. 사용자에게 여러 하위 조직에 대한 액세스 권한을 부여하려면 각 하위 조직에 별도로 초대하십시오.
     - 사용자에게 비밀번호가 없는 경우 Datadog로 비밀번호를 설정하고 새 하위 조직에 가입할 수 있는 링크가 포함된 이메일 초대장을 보냅니다.
 4. {{< ui >}}Create{{< /ui >}}를 클릭합니다.
 
 새 하위 조직은 상위 조직의 플랜을 상속하며 상위 조직의 결제 계정에 추가됩니다. 하위 조직의 청구 정보를 업데이트하려면 [영업 담당자에게 문의][6]하세요.
+
+하위 조직은 상위 조직과 동일한 [Datadog 사이트][16]에 생성됩니다. 다른 Datadog 사이트의 조직을 동일한 청구 계정으로 통합하려면 [영업 담당자에게 문의][6]하십시오.
 
 ### 콘텐츠 {#content}
 
@@ -172,3 +177,5 @@ Month-to-Date Total Usage 섹션과 Overall Usage 섹션 모두 제품별 하위
 [12]: /ko/account_management/plan_and_usage/usage_details/
 [13]: /ko/account_management/billing/usage_attribution/
 [14]: https://app.datadoghq.com/billing/usage-attribution
+[15]: /ko/account_management/organization_topology/
+[16]: /ko/getting_started/site/

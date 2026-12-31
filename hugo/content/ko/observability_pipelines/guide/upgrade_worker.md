@@ -105,6 +105,7 @@ Worker 버전 2.26.0에서는 다음을 이용할 수 있습니다.
 
 #### 새로운 기능 {#new-features-1}
 
+- 이제 [Sawmill 프로세서][74]를 사용할 수 있습니다.
 - [Spike Protection 프로세서][70]를 이제 사용할 수 있습니다.
 - 사용자 지정 프로세서에는 이제 인클루시브 시작 지점부터 익스클루시브 종료 지점까지의 정수 배열을 생성하며 선택적 단계를 사용하는 `range` 함수가 포함됩니다.
 - Datadog Agent 소스는 이제 Datadog Agent 7.81.0 이상에서 사용되는 v3 시리즈 메트릭 수집 형식을 허용합니다.
@@ -1210,3 +1211,4 @@ Worker 버전 2.7.0에서는 다음을 이용할 수 있습니다.
 [71]: https://hub.docker.com/r/datadog/observability-pipelines-worker/tags?name=2.26.1
 [72]: /ko/observability_pipelines/log_anomaly_detection/
 [73]: https://hub.docker.com/r/datadog/observability-pipelines-worker/tags?name=2.26.2
+[74]: /ko/observability_pipelines/processors/sawmill/

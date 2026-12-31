@@ -107,7 +107,7 @@ For information on disabling AAP or its related capabilities, see the following:
 {{% sec-hipaa-limits %}}
 
 1. Set up [notification rules][23] to receive alerts using Slack, Jira, email, and more.
-2. Subscribe to the weekly [threat digest][22] reports to begin investigation and remediation of the most important security threats discovered in the last seven days.
+2. [Schedule reports][22] on the App and API Protection dashboards to receive a recurring summary of your most important security threats. To replace the deprecated Weekly Security Digest, see [Migrate from the Weekly Security Digest to Scheduled Reports][31].
 
 ## Further reading
 
@@ -131,7 +131,7 @@ For information on disabling AAP or its related capabilities, see the following:
 [17]: https://app.datadoghq.com/organization-settings/remote-config
 [18]: https://app.datadoghq.com/security/appsec/landing
 [20]: /getting_started/application_security/#setup-asm
-[22]: https://app.datadoghq.com/security/configuration/reports
+[22]: /dashboards/sharing/scheduled_reports/
 [23]: https://app.datadoghq.com/security/configuration/notification-rules
 [24]: /security/application_security/troubleshooting/#disabling-threat-management-and-protection
 [25]: /security/application_security/troubleshooting/#disabling-software-composition-analysis
@@ -140,4 +140,5 @@ For information on disabling AAP or its related capabilities, see the following:
 [28]: /security/code_security
 [29]: https://app.datadoghq.com/security/configuration/asm/setup
 [30]: https://app.datadoghq.com/security/configuration/code-security/setup
+[31]: /security/guide/weekly_digest_to_scheduled_reports/
 

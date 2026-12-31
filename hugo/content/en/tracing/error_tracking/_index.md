@@ -48,7 +48,7 @@ Starting with v2.7.0, the Go tracer reports the handling stack trace in the <cod
 See <a href="/tracing/error_tracking/stack_traces/">Stack Traces in Error Tracking</a> for details.
 </div>
 
-{{< img src="tracing/error_tracking/flamegraph_with_errors.png" alt="Flame graph with errors" style="width:100%;" >}}
+{{< img src="tracing/error_tracking/flamegraph_with_errors.png" alt="Flame chart with errors" style="width:100%;" >}}
 
 Error Tracking computes a fingerprint for each error span it processes. The fingerprint uses the error type, the error message, and the frames that form the stack trace. Errors with the same fingerprint are grouped together and belong to the same issue. For more information, see the [Trace Explorer documentation][2].
 

@@ -30,6 +30,7 @@ title: Synthetic Monitoring 문제 해결
 | `Element not found`                            | [Test execution → Element selection issues](#element-detection-warning-in-browser-test-steps) |
 | `Unsupported browser version`                  | [Private Locations → Browser compatibility](?tab=common#requirements-for-browser-tests-running-on-private-location) |
 | `Failed to load resource: ERR_INVALID_ARGUMENT` | [Private Locations → Chrome 149 issue](?tab=common#chrome-149-issue-on-private-locations) |
+| `Request denied because hostname resolves to blocked` | [비공개 위치 → 차단된 비공개 IP 주소](?tab=common#requests-to-private-ip-addresses-blocked-in-worker-1760-and-later) |
 
 
 ## API 테스트 {#api-tests}
@@ -251,6 +252,38 @@ ICMP 테스트는 `ping` 명령을 사용하여 네트워크 경로와 호스트
 
 {{< img src="synthetics/timeout.png" alt="프라이빗 위치의 API 테스트 시간 초과" style="width:70%;" >}}
 
+### 작업자 1.76.0 이상에서 차단되는 비공개 IP 주소로의 요청{#requests-to-private-ip-addresses-blocked-in-worker-1760-and-later}
+
+비공개 위치에서의 테스트가 다음과 같은 오류로 실패합니다.
+
+```text
+Request denied because hostname resolves to blocked <IP_ADDRESS>.
+```
+
+**원인**: 작업자 버전 1.76.0 이상에서는 작업자가 기본적으로 예약된 IP 범위와 비공개 IP 범위를 차단합니다. 이러한 범위에는 `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` 등이 포함됩니다. 이 기본 설정은 `enableDefaultBlockedIpRanges` 설정이 없는 모든 비공개 위치에 적용됩니다.
+
+구성 파일, 환경 변수 또는 명령줄 옵션을 사용하여 `enableDefaultBlockedIpRanges` 설정을 지정할 수 있습니다. 어느 방법으로도 이를 설정하지 않으면 작업자가 1.76.0 버전 이상으로 업그레이드된 후 기본적으로 이러한 범위를 차단합니다. 작업자가 `latest` 이미지 태그를 사용하는 경우, 구성을 변경하지 않더라도 컨테이너가 다음에 다시 시작될 때 업그레이드가 발생합니다.
+
+**해결 방법**:
+
+1. 실패하는 테스트가 대상으로 하는 IP 주소나 호스트 이름을 찾습니다.
+2. 작업자 구성의 `allowedIPRanges`에 해당 주소를 추가합니다. Kubernetes 포드와 같이 IP 주소가 변경되는 대상의 경우, 단일 `/32` 주소 대신 해당 주소를 모두 포함하는 CIDR 범위를 추가합니다. 예를 들면 다음과 같습니다.
+
+   ```json
+   {
+     "allowedIPRanges": {
+       "4": ["10.20.0.0/16"]
+     }
+   }
+   ```
+
+   호스트 이름을 허용하려면 `allowedDomainNames`에 추가합니다.
+3. 변경 사항을 적용하려면 작업자를 다시 시작합니다.
+
+환경 변수나 명령줄 옵션으로 이러한 옵션을 설정하려면 [Private Location Network Security Hardening][107]을 참조하세요. Datadog은 테스트가 모든 예약된 IP 범위에 접근할 수 있게 되므로 `enableDefaultBlockedIpRanges` 값을 `false` 값으로 설정하는 것을 권장하지 않습니다.
+
+<div class="alert alert-info"><code>allowedIPRanges</code> and <code>allowedDomainNames</code> HashiCorp Vault나 Kubernetes API와 같은 중요 인프라에는 적용되지 않습니다. 테스트가 이러한 서비스를 대상으로 하는 경우 <a href="/synthetics/platform/private_locations/network_security/#critical-infrastructure-blocking">중요 인프라 차단</a>을 참조하세요.</div>
+
 ### 프라이빗 위치의 Chrome 149 문제 {#chrome-149-issue-on-private-locations}
 
 Chrome 버전 149에서는 요청 헤더에 대한 검증이 더 엄격해졌으며, 이로 인해 하위 리소스 요청에 실패하고 `net::ERR_INVALID_ARGUMENT` 오류가 발생할 수 있습니다. 이전 Chrome 버전은 더 허용적이었습니다.
@@ -263,6 +296,7 @@ Chrome 버전 149에서는 요청 헤더에 대한 검증이 더 엄격해졌으
 [104]: /ko/help/
 [105]: https://docs.aws.amazon.com/general/latest/gr/signature-version-4.html
 [106]: https://hub.docker.com/r/datadog/synthetics-private-location-worker
+[107]: /ko/synthetics/platform/private_locations/network_security/#recommended-defaults
 
 {{% /tab %}}
 {{% tab "Docker" %}}
@@ -276,7 +310,7 @@ Chrome 버전 149에서는 요청 헤더에 대한 검증이 더 엄격해졌으
 ```
 WARNING: IPv4 forwarding is disabled. Networking will not work.
 ```
-및
+and
 
 ```
 Queue error - onFetchMessagesLongPolling - getaddrinfo EAI_AGAIN intake.synthetics.datadoghq.com
@@ -294,7 +328,7 @@ Queue error - onFetchMessagesLongPolling - getaddrinfo EAI_AGAIN intake.syntheti
 
 `Out Of Memory` 오류로 인해 종료된 프라이빗 위치 컨테이너는 Worker의 리소스가 부족함을 나타냅니다. 프라이빗 위치 컨테이너에 [충분한 메모리 리소스][101]가 있는지 확인하세요.
 
-### 프라이빗 위치 실행 시 `Invalid mount config` 오류 발생 {#invalid-mount-config-error-when-running-private-locations}
+### `Invalid mount config` 오류 발생 {#invalid-mount-config-error-when-running-private-locations}
 
 이 오류는 Windows 기반 컨테이너에서 단일 파일을 마운트하려고 할 때 발생하며, 이는 지원되지 않습니다. **해결 방법**: 바인드 마운트 소스가 로컬 디렉터리인지 확인하세요. 자세한 내용은 [Docker 볼륨 마운트][102] 설명서를 참조하세요.
 

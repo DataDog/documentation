@@ -112,7 +112,7 @@ Use the following instructions to enable the Windows agent of Workload Protectio
 
 ## Next steps
 
-After setup, you can explore Workload Protection, configure the Agent for your environment, or request access to Automated response.
+After setup, you can explore Workload Protection, configure the Agent for your environment, or set up Automated response.
 
 ### Explore Workload Protection
 
@@ -124,13 +124,11 @@ The [advanced Agent configuration page][5] describes how to configure and tune t
 
 ### Enable automated response
 
-<div class="alert alert-danger">Contact <a href="https://docs.datadoghq.com/help/">Datadog Support</a> to enable Automated response.</div>
-
-After you are granted access to Automated response, see the [Automated response][4] page.
+Automated response depends on Agent enforcement, which is enabled by default, and on the `security_monitoring_cws_agent_rules_actions` permission. To review the requirements and configure automated response actions, see [Respond to Threats][4].
 
 [1]: https://app.datadoghq.com/security/workload-protection/onboarding
 [2]: /security/workload_protection/troubleshooting/threats
 [3]: https://github.com/DataDog/datadog-security-playground
-[4]: /security/workload_protection/respond_and_report/#automated-response
+[4]: /security/workload_protection/respond_and_report/#response-requirements
 [5]: /security/workload_protection/setup/advanced_configuration
 [6]: /security/workload_protection/#evaluating-activity

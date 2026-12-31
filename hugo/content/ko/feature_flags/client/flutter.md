@@ -2,10 +2,10 @@
 description: Dart 및 Flutter 애플리케이션용 Datadog Feature Flags를 설정합니다.
 further_reading:
 - link: /feature_flags/client/
-  tag: 설명서
+  tag: 문서
   text: 클라이언트 측 Feature Flags
 - link: /real_user_monitoring/application_monitoring/flutter/
-  tag: 설명서
+  tag: 문서
   text: 플러터 모니터링
 - link: https://github.com/DataDog/dd-sdk-flutter/tree/develop/packages/datadog_flags
   tag: 소스 코드
@@ -72,7 +72,7 @@ Flutter 앱이 이미 `datadog_flutter_plugin`을 초기화하는 경우 이 설
 
 {{< site-region region="gov,gov2" >}}<div class="alert alert-danger">Flutter Feature Flags는 선택한 <a href="/getting_started/site">Datadog 사이트</a>({{< region-param key="dd_site_name" >}})에서 지원되지 않습니다.</div>{{< /site-region >}}
 
-{{< code-block lang="dart" >}}
+```dart
 import 'package:datadog_flags_flutter/datadog_flags_flutter.dart';
 import 'package:datadog_flutter_plugin/datadog_flutter_plugin.dart';
 
@@ -94,7 +94,7 @@ final configuration = DatadogConfiguration(
   );
 
 await DatadogSdk.instance.initialize(configuration, TrackingConsent.granted);
-{{< /code-block >}}
+```
 
 초기화 후 플러그인에서 플래그 클라이언트를 가져와 현재 대상에 대한 평가 컨텍스트로 초기화하세요.
 
@@ -130,7 +130,7 @@ try {
 
 {{< site-region region="gov,gov2" >}}<div class="alert alert-danger">Dart 및 Flutter Feature Flags는 선택한 <a href="/getting_started/site">Datadog 사이트</a>({{< region-param key="dd_site_name" >}})에서 지원되지 않습니다.</div>{{< /site-region >}}
 
-{{< code-block lang="dart" >}}
+```dart
 final datadogFlags = DatadogFlags.instance;
 
 await datadogFlags.enable(
@@ -146,7 +146,7 @@ await datadogFlags.enable(
     ),
   ),
 );
-{{< /code-block >}}
+```
 
 `applicationId`, `service` 및 `version`은 선택 사항입니다. 지정된 경우, SDK는 이를 Feature Flags 텔레메트리 컨텍스트에 포함합니다.
 
@@ -337,7 +337,7 @@ DatadogFlagsConfiguration(
 
   Flutter 통합 설정에서는 `DatadogFlagsPluginConfiguration`을 통해 이러한 옵션을 전달하세요.
 
-  {{< code-block lang="dart" >}}
+  ```dart
   final configuration = DatadogConfiguration(
     clientToken: '<CLIENT_TOKEN>',
     env: '<ENV_NAME>',
@@ -355,14 +355,14 @@ DatadogFlagsConfiguration(
         rumIntegrationEnabled: true,
       ),
     );
-  {{< /code-block >}}
+  ```
 
 `rumIntegrationEnabled`
-: `true`(기본값)인 경우, 변형을 반환하는 성공적인 평가는 Feature Flags 평가로 활성 RUM 뷰에 추가됩니다. 앱에서 RUM을 사용하지 않는 경우 이 옵션은 아무런 효과가 없습니다.
+: When `true` (default), successful evaluations that return a variant are added to the active RUM view as feature flag evaluations. If your app does not use RUM, this option has no effect.
 
-## 마지막으로 확인된 할당 저장소 {#last-known-assignment-storage}
+## Last-known assignment storage 
 
-SDK는 `initialize()`가 성공한 후 할당을 메모리에 유지합니다. SDK 인스턴스 간에 마지막으로 확인된 할당을 복원하려면 `DatadogFlagsStore`를 제공하세요.
+The SDK keeps assignments in memory after `initialize()` succeeds. To restore last-known assignments across SDK instances, provide a `DatadogFlagsStore`:
 
 {{< code-block lang="dart" >}}
 class MyFlagsStore implements DatadogFlagsStore {
@@ -384,29 +384,29 @@ class MyFlagsStore implements DatadogFlagsStore {
 }
 {{< /code-block >}}
 
-저장된 할당은 평가 컨텍스트가 활성 컨텍스트와 일치할 때만 사용됩니다. 라이브 가져오기에 성공하면 클라이언트는 항상 최신 할당 상태로 전환되고 해당 상태가 저장소에 다시 저장됩니다.
+Stored assignments are used only when their evaluation context matches the active context. A live successful fetch always moves the client to the newest assignment state and writes that state back to the store.
 
-Dart 패키지는 디스크 위치를 선택하거나 Flutter 전용 디스크 저장소를 제공하지 않습니다. Flutter 앱은 선호하는 앱 저장소 메커니즘을 사용하여 `DatadogFlagsStore`를 구현할 수 있습니다.
+The Dart package does not choose a disk location or ship a Flutter-specific disk store. Flutter apps can implement `DatadogFlagsStore` with their preferred app storage mechanism.
 
-## 종료 {#shutdown}
+## Shutdown 
 
-클라이언트가 더 이상 필요하지 않을 때 `shutdown()`을 호출하세요. 이 작업은 클라이언트의 메모리 내 할당을 지우기 전에 보류 중인 노출 및 플래그 평가 업로드를 완료합니다.
+Call `shutdown()` when a client is no longer needed. This drains pending exposure and flag evaluation uploads before clearing the client's in-memory assignments.
 
 {{< code-block lang="dart" >}}
 await flagsClient.shutdown();
 {{< /code-block >}}
 
-애플리케이션이 플래그 SDK를 종료할 때 `DatadogFlags.instance.disable()`을 호출하세요.
+Call `DatadogFlags.instance.disable()` when the application is tearing down the flags SDK:
 
 {{< code-block lang="dart" >}}
 await DatadogFlags.instance.disable();
 {{< /code-block >}}
 
-## 완전한 예 {#complete-example}
+## Complete example 
 
-다음 예제는 SDK를 활성화하고, 평가 컨텍스트로 클라이언트를 초기화하며, 불리언 플래그를 평가합니다.
+The following example enables the SDK, initializes a client with an evaluation context, and evaluates a Boolean flag:
 
-{{< code-block lang="dart" >}}
+```dart
 import 'package:datadog_flags/datadog_flags.dart';
 
 Future<void> initializeFlags() async {
@@ -450,11 +450,11 @@ Future<void> initializeFlags() async {
     showNewCheckoutFlow();
   }
 }
-{{< /code-block >}}
+```
 
-## 테스트 {#testing}
+## Testing 
 
-실제 `DatadogFlagsClient`를 사용하여 전용 Datadog 테스트 환경에 대해 테스트하거나, 작은 인터페이스 뒤에 애플리케이션 코드를 격리하고 단위 테스트에서 가짜 구현으로 대체할 수 있습니다. 이 섹션에서는 테스트를 독립적으로 오프라인에서 실행할 수 있는 가짜 구현 방식을 보여줍니다.
+You can test against a dedicated Datadog test environment with the real `DatadogFlagsClient`, or isolate application code behind a small interface and substitute a fake implementation in unit tests. This section shows the fake approach, which keeps tests self-contained and offline.
 
 {{< code-block lang="dart" >}}
 abstract interface class CheckoutFlags {
@@ -483,9 +483,9 @@ final class TestCheckoutFlags implements CheckoutFlags {
 }
 {{< /code-block >}}
 
-그런 다음 단위 테스트에는 `TestCheckoutFlags`를 주입하고 프로덕션 환경에는 `DatadogCheckoutFlags`를 주입하세요.
+Then inject `TestCheckoutFlags` into unit tests and `DatadogCheckoutFlags` in production.
 
-## 추가 자료 {#further-reading}
+## Further reading 
 
 {{< partial name="whats-next/whats-next.html" >}}
 

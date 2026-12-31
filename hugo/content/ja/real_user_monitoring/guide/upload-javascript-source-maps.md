@@ -1,45 +1,45 @@
 ---
-description: JavaScript ソースマップをアップロードすることで、可読性の高いスタックトレースによる Error Tracking と、縮小化されたコードのデバッグを向上できます。
+description: JavaScript ソースマップをアップロードして、読みやすいスタックトレースによるエラー追跡を強化し、ミニファイされたコードのデバッグを改善します。
 further_reading:
-- link: /real_user_monitoring/error_tracking
+- link: /real_user_monitoring/investigate_problems/triage_errors_and_crashes/
   tag: ドキュメント
-  text: Error Tracking を開始する
-- link: /real_user_monitoring/error_tracking/explorer
+  text: Error Tracking の利用開始
+- link: /real_user_monitoring/investigate_problems/triage_errors_and_crashes/explorer/
   tag: ドキュメント
-  text: エクスプローラーで Error Tracking データを視覚化する
+  text: Explorer での Error Tracking データの可視化
 - link: https://learn.datadoghq.com/courses/tracking-errors-rum-javascript
   tag: ラーニングセンター
-  text: JavaScript Web Applications の RUM を使用してエラーを追跡する
+  text: RUM を使用した JavaScript Web アプリケーションのエラー追跡
 - link: https://www.datadoghq.com/blog/a-practical-guide-to-react-error-monitoring/
   tag: ブログ
   text: React エラーモニタリングの実践ガイド
 - link: https://github.com/DataDog/datadog-ci/tree/master/packages/base/src/commands/sourcemaps
   tag: ソースコード
-  text: ソースマップのコマンドリファレンス
+  text: ソースマップコマンドリファレンス
 title: JavaScript ソースマップのアップロード
 ---
 ## 概要 {#overview}
 
-フロントエンドの JavaScript ソースコードが縮小化されている場合は、スタックトレースの難読化を解除するために、Datadog にソースマップをアップロードします。任意のエラーについて、ファイルパス、行番号、関連するスタックトレースの各フレームのコードスニペットにアクセスすることができます。Datadog は、スタックフレームをリポジトリ内のソースコードにリンクすることもできます。
+フロントエンドの JavaScript ソースコードがミニファイされている場合は、ソースマップを Datadog にアップロードして、各スタックトレースの難読化を解除します。任意のエラーについて、関連するスタックトレースの各フレームのファイルパス、行番号、コードスニペットにアクセスできます。Datadog は、スタックフレームをリポジトリ内のソースコードにリンクすることもできます。
 
-<div class="alert alert-info"><ul><li> <a href="/error_tracking/">Error Tracking</a>、<a href="/real_user_monitoring/">Real User Monitoring (RUM)</a>、および <a href="/logs/log_collection/javascript/">Browser Logs Collection</a> から収集されたエラーのみが縮小化を解除できます。</li><li>ビルドプロセスの一部としてソースマップのアップロードを自動化するには、<a href="/real_user_monitoring/application_monitoring/browser/build_plugins/source_maps">ビルドプラグイン: ソースマップ</a>を参照してください。</li></ul></div>
+<div class="alert alert-info"><ul><li><a href="/error_tracking/">Error Tracking</a>、<a href="/real_user_monitoring/">Real User Monitoring (RUM)</a> で収集されたエラー、および <a href="/logs/log_collection/javascript/">Browser Logs Collection</a> のログのみ、ミニファイ前の状態に復元できます。</li><li>ビルドプロセスの一環としてソースマップのアップロードを自動化するには、<a href="/real_user_monitoring/setup/additional_plugins/#source-maps">Additional Plugins: Source Maps</a> を参照します。</li></ul></div>
 
 ## コードのインスツルメンテーション {#instrument-your-code}
 
-ソースコードを縮小するときに、`sourcesContent` 属性に関連するソースコードを直接含むソースマップを生成するように JavaScript バンドラーを構成します。
+JavaScript バンドラーを設定し、ソースコードのミニファイ時に、関連するソースコードを `sourcesContent` 属性に直接含むソースマップを生成します。
 
 <div class="alert alert-danger">
-各ソースマップのサイズと関連する縮小化されたファイルのサイズの合計が <b>500 MB</b> の制限を超えないようにしてください。
+各ソースマップと対応するミニファイ済みファイルの合計サイズが <b>800 MB</b> の上限を超えないようにしてください。ソースマップと対応するミニファイ済みファイルは一緒にアップロードされるため、両方の合計サイズが制限の対象となります。
 </div>
 
-一般的な JavaScript のバンドルソフトについては、以下の構成を参照してください。
+一般的な JavaScript バンドラーの設定については、以下を参照します。
 
 {{< tabs >}}
-{{% tab "WebpackJS" %}}
+{{% tab "Webpack" %}}
 
-[SourceMapDevToolPlugin][1] という名前の組み込みの Webpack プラグインを使用して、ソースマップを生成できます。
+[SourceMapDevToolPlugin][1] という webpack の組み込みプラグインを使用して、ソースマップを生成できます。
 
-`webpack.config.js` ファイルにある構成例を参照してください。
+`webpack.config.js` ファイルの設定例を参照します: 
 
 ```javascript
 // ...
@@ -63,20 +63,15 @@ module.exports = {
 };
 ```
 
-**注**: TypeScript を使用している場合は、`tsconfig.json` ファイル内で `compilerOptions.sourceMap` を `true` に設定します。
+**注**: TypeScript を使用している場合は、`tsconfig.json` ファイルで `compilerOptions.sourceMap` を `true` に設定します。
 
 [1]: https://webpack.js.org/plugins/source-map-dev-tool-plugin/
 {{% /tab %}}
-{{% tab "ParcelJS" %}}
-
-Parcel は、ビルドコマンドを実行すると、デフォルトでソースマップを生成します: `parcel build <entry file>`。
-
-{{% /tab %}}
 {{% tab "Vite" %}}
 
-`build.sourcemap` ファイル内で `vite.config.js` オプションを構成することにより、ソースマップを生成できます。
+`vite.config.js` ファイルで `build.sourcemap` オプションを設定すると、ソースマップを生成できます。
 
-構成サンプルを参照してください。
+設定例を参照します: 
 
 ```javascript
 // vite.config.js
@@ -90,14 +85,85 @@ export default defineConfig({
 })
 ```
 
-**注**: TypeScript を使用している場合は、`tsconfig.json` ファイル内で `compilerOptions.sourceMap` が `true` に設定されていることを確認してください。
+**注**: TypeScript を使用している場合は、`tsconfig.json` ファイルで `compilerOptions.sourceMap` を `true` に設定します。
+
+{{% /tab %}}
+{{% tab "esbuild" %}}
+
+esbuild の設定で [`sourcemap`][1] オプションを `true` に設定すると、ソースマップを生成できます。ソースマップに関連するソースコードを含めるには、`sourcesContent` を `true` に設定します。
+
+設定例を参照します: 
+
+```javascript
+// esbuild.config.js
+require('esbuild').build({
+  entryPoints: ['src/index.js'],
+  bundle: true,
+  minify: true,
+  sourcemap: true, // generates .js.map files
+  sourcesContent: true,
+  outdir: 'dist',
+});
+```
+
+**注**: TypeScript を使用している場合は、`tsconfig.json` ファイルで `compilerOptions.sourceMap` を `true` に設定します。
+
+[1]: https://esbuild.github.io/api/#sourcemap
+{{% /tab %}}
+{{% tab "Rollup" %}}
+
+`rollup.config.js` ファイルで [`output.sourcemap`][1] オプションを `true` に設定すると、ソースマップを生成できます。
+
+設定例を参照します: 
+
+```javascript
+// rollup.config.js
+export default {
+  input: 'src/index.js',
+  output: {
+    dir: 'dist',
+    format: 'es',
+    sourcemap: true, // generates .js.map files
+    sourcemapExcludeSources: false,
+  },
+};
+```
+
+**注**: TypeScript を使用している場合は、`tsconfig.json` ファイルで `compilerOptions.sourceMap` を `true` に設定します。
+
+[1]: https://rollupjs.org/configuration-options/#output-sourcemap
+{{% /tab %}}
+{{% tab "Rspack" %}}
+
+`rspack.config.js` ファイルで [`devtool`][1] オプションを `source-map` に設定すると、ソースマップを生成できます。
+
+設定例を参照します: 
+
+```javascript
+// rspack.config.js
+module.exports = {
+  mode: 'production',
+  devtool: 'source-map', // generates .js.map files
+  optimization: {
+    minimize: true,
+  },
+};
+```
+
+**注**: TypeScript を使用している場合は、`tsconfig.json` ファイルで `compilerOptions.sourceMap` を `true` に設定します。
+
+[1]: https://rspack.rs/config/devtool
+{{% /tab %}}
+{{% tab "Parcel" %}}
+
+Parcel は、ビルドコマンド `parcel build <entry file>` を実行すると、デフォルトでソースマップを生成します。
 
 {{% /tab %}}
 {{< /tabs >}}
 
-アプリケーションをビルドした後、バンドラーは縮小化された JavaScript ファイルを、対応するソースマップと同じ場所に配置したディレクトリ (通常 `dist` という名前) を生成します。
+アプリケーションのビルド後、バンドラーは、ミニファイ済み JavaScript ファイルと対応するソースマップを同じ場所に格納するディレクトリ(通常は `dist` という名前)を生成します。
 
-次の例をご覧ください。
+以下の例を参照します: 
 
 ```bash
 ./dist
@@ -109,148 +175,247 @@ export default defineConfig({
 ```
 
 <div class="alert alert-danger">
-もしも、 <code>javascript.364758.min.js</code> および <code>javascript.364758.js.map</code> のファイルサイズの合計が <b>500 MB</b> の制限を超える場合は、バンドラーを構成してソースコードを複数の小さなチャンクに分割するようにし、サイズを削減します。詳細については、<a href="https://webpack.js.org/guides/code-splitting/">WebpackJS によるコード分割</a>を参照してください。
+ファイルサイズの合計が <code>javascript.364758.min.js</code> および <code>javascript.364758.js.map</code> <b>800 MB</b> の上限を超える場合は、バンドラーを設定してソースコードを複数の小さなチャンクに分割し、サイズを削減します。詳細については、<a href="https://webpack.js.org/guides/code-splitting/">Code Splitting with WebpackJS</a> を参照します。
 </div>
 
-## ソースマップをアップロードする {#upload-your-source-maps}
+## ソースマップのアップロード {#upload-your-source-maps}
 
-ソースマップをアップロードするには、Debug ID (推奨) またはサービスとバージョンのいずれかの照合方法を選択します。Debug ID を使用すると、複数マイクロフロントエンド間でのソースマップ解決が可能になります。
+ソースマップをアップロードするには、Debug ID (推奨)、またはサービスとバージョンのいずれかの照合方法を選択します。Debug ID を使用すると、マイクロフロントエンド全体でソースマップを解決できます。
+
+### Debug ID (推奨) {#debug-id-recommended}
+
+Debug ID は、バンドルの URL、サービス、リリースバージョンに依存せずに、JavaScript バンドルとソースマップを関連付けます。
+
+Debug ID の照合には、[RUM Browser SDK version 7.6.0][11] 以降、または [Browser Logs SDK version 7.10.0][12] 以降が必要です。それ以前の SDK バージョンでは Debug ID が送信されないため、スタックトレースをミニファイ前の状態に復元できません。
+
+ビルド中に Datadog ビルドプラグインを使用するか、ビルド後に `datadog-ci` CLI を使用して、Debug ID を注入し、ソースマップをアップロードします。ビルドプラグインを使用すれば、`datadog-ci` を個別にインストールまたは実行する必要はありません。以下のいずれかの方法を選択します。
 
 {{< tabs >}}
-{{% tab "Debug ID (推奨)" %}}
+{{% tab "Webpack" %}}
 
-Debug ID は、バンドル URL、サービス、またはリリースバージョンに依存せずに、JavaScript バンドルとそのソースマップを関連付けます。
-
-以下のアップロード方法のいずれかを選択します。
-
-#### Datadog ビルドプラグイン {#datadog-build-plugins}
-
-Datadog ビルドプラグインは、ビルド中に Debug ID を埋め込み、ソースマップを直接アップロードできます。`datadog-ci` を別途インストールまたは実行する必要はありません。
-
-Debug ID のサポートには、[Datadog ビルドプラグインバージョン 3.3.0](https://github.com/DataDog/build-plugins/releases/tag/v3.3.0) 以降が必要です。
-
-ビルドプラグインで Debug ID のインジェクションとソースマップのアップロードを有効にします。
+[Datadog Build Plugins version 3.3.0](https://github.com/DataDog/build-plugins/releases/tag/v3.3.0) 以降が必要です。
 
 ```javascript
-datadogWebpackPlugin({
-  auth: {
-    apiKey: process.env.DATADOG_API_KEY,
-    site: 'datadoghq.com',
-  },
-  sourcemaps: {
-    debugId: true,
-    upload: true,
-  },
+// webpack.config.js
+const { datadogWebpackPlugin } = require('@datadog/webpack-plugin');
+
+module.exports = {
+  plugins: [
+    datadogWebpackPlugin({
+      auth: {
+        apiKey: process.env.DATADOG_API_KEY,
+        site: 'datadoghq.com',
+      },
+      sourcemaps: {
+        debugId: true,
+        upload: true,
+      },
+    }),
+  ],
+};
+```
+
+{{% /tab %}}
+{{% tab "Vite" %}}
+
+[Datadog Build Plugins version 3.3.0](https://github.com/DataDog/build-plugins/releases/tag/v3.3.0) 以降が必要です。
+
+```javascript
+// vite.config.js
+import { datadogVitePlugin } from '@datadog/vite-plugin';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [
+    datadogVitePlugin({
+      auth: {
+        apiKey: process.env.DATADOG_API_KEY,
+        site: 'datadoghq.com',
+      },
+      sourcemaps: {
+        debugId: true,
+        upload: true,
+      },
+    }),
+  ],
 });
 ```
 
-プラグインは、対応する JavaScript バンドルに埋め込まれた Debug ID を使用して、各ソースマップをアップロードします。
+{{% /tab %}}
+{{% tab "esbuild" %}}
 
-この例では Webpack を使用します。ほかのサポートされているバンドラーのインストールおよび構成手順については、「[Datadog ビルドプラグイン][8]」を参照してください。
+[Datadog Build Plugins version 3.3.0](https://github.com/DataDog/build-plugins/releases/tag/v3.3.0) 以降が必要です。
 
-#### `datadog-ci`{#datadog-ci}
+```javascript
+// esbuild.config.js
+const { datadogEsbuildPlugin } = require('@datadog/esbuild-plugin');
 
-Debug ID のサポートには、[`@datadog/datadog-ci` バージョン 5.24.0](https://github.com/DataDog/datadog-ci/releases/tag/v5.24.0) 以降が必要です。
+require('esbuild').build({
+  plugins: [
+    datadogEsbuildPlugin({
+      auth: {
+        apiKey: process.env.DATADOG_API_KEY,
+        site: 'datadoghq.com',
+      },
+      sourcemaps: {
+        debugId: true,
+        upload: true,
+      },
+    }),
+  ],
+});
+```
 
-1. `package.json` ファイルに `@datadog/datadog-ci` を追加します (最新バージョンを使用していることを確認してください)。
-2. [専用の Datadog API キーを作成][6]し、`DD_API_KEY` という名前の環境変数としてエクスポートします。
-3. US1 以外のサイトの場合は、[Datadog サイト][7]を指定して `DD_SITE` をエクスポートし、CLI を構成します。
-4. ビルド後に Debug ID を埋め込みます。
+{{% /tab %}}
+{{% tab "Rollup" %}}
+
+[Datadog Build Plugins version 3.3.0](https://github.com/DataDog/build-plugins/releases/tag/v3.3.0) 以降が必要です。
+
+```javascript
+// rollup.config.js
+import { datadogRollupPlugin } from '@datadog/rollup-plugin';
+
+export default {
+  plugins: [
+    datadogRollupPlugin({
+      auth: {
+        apiKey: process.env.DATADOG_API_KEY,
+        site: 'datadoghq.com',
+      },
+      sourcemaps: {
+        debugId: true,
+        upload: true,
+      },
+    }),
+  ],
+};
+```
+
+{{% /tab %}}
+{{% tab "Rspack" %}}
+
+[Datadog Build Plugins version 3.3.0](https://github.com/DataDog/build-plugins/releases/tag/v3.3.0) 以降が必要です。
+
+```javascript
+// rspack.config.js
+const { datadogRspackPlugin } = require('@datadog/rspack-plugin');
+
+module.exports = {
+  plugins: [
+    datadogRspackPlugin({
+      auth: {
+        apiKey: process.env.DATADOG_API_KEY,
+        site: 'datadoghq.com',
+      },
+      sourcemaps: {
+        debugId: true,
+        upload: true,
+      },
+    }),
+  ],
+};
+```
+
+{{% /tab %}}
+{{% tab "Datadog CLI" %}}
+
+バンドラーが Datadog ビルドプラグインでサポートされていない場合、またはビルド外で Debug ID を注入する場合は、`datadog-ci` CLI を使用します。これには [`@datadog/datadog-ci` version 5.24.0][1] 以降が必要です。
+
+1. `@datadog/datadog-ci` を `package.json` ファイルに追加します(最新バージョンを使用していることを確認してください)。
+2. [専用の Datadog API キーを作成][2]し、`DD_API_KEY` という名前の環境変数としてエクスポートします。
+3. US1 以外のサイトでは、`DD_SITE` に [Datadog サイト][3] を設定してエクスポートし、CLI を構成します。
+4. ビルド後に Debug ID を注入します: 
 
    ```bash
    datadog-ci sourcemaps inject /path/to/dist
    ```
 
-5. ソースマップと対応する JavaScript バンドルをアップロードします。
+5. ソースマップと対応する JavaScript バンドルをアップロードします: 
 
    ```bash
    datadog-ci sourcemaps upload /path/to/dist --debug-id
    ```
 
-`--service`、`--release-version`、または `--minified-path-prefix` を `--debug-id` と一緒に渡さないでください。
+`--service`、`--release-version`、`--minified-path-prefix` を `--debug-id` と共に渡さないでください。
 
-`inject` コマンドは、JavaScript バンドルとソースマップをその場で変更します。ビルドの実行後で、かつ SRI ハッシュ、圧縮済みアセット、署名、チェックサムマニフェストといった、バイト列に依存する成果物を生成する前に実行してください。アップロードするものと同じ変更済みアーティファクトをデプロイします。
+`inject` コマンドは、JavaScript バンドルとソースマップをその場で変更します。ビルド後、SRI ハッシュ、圧縮アセット、署名、チェックサムマニフェストなど、バイト列に依存するアーティファクトを生成する前に実行します。アップロードするものと同じ変更済みアーティファクトをデプロイします。
 
-[6]: https://app.datadoghq.com/organization-settings/api-keys
-[7]: /ja/getting_started/site/
-[8]: /ja/real_user_monitoring/application_monitoring/browser/build_plugins/source_maps/
-
-{{% /tab %}}
-{{% tab "サービスとバージョン" %}}
-
-サービスとバージョンを使用してソースマップをアップロードするには、`datadog-ci sourcemaps upload` コマンドを実行するステップを CI パイプラインに追加します。このコマンドは `dist` ディレクトリおよびそのサブディレクトリをスキャンし、関連する縮小化されたファイルとともにソースマップを自動的にアップロードします。
-
-{{< site-region region="us" >}}
-1. `package.json` ファイルに `@datadog/datadog-ci` を追加します (最新バージョンを使用していることを確認してください)。
-2. [専用の Datadog API キーを作成][1]し、`DD_API_KEY` という名前の環境変数としてエクスポートします。
-3. アプリケーションで、1 サービスにつき 1 回、以下のコマンドを実行します。
-
-   ```bash
-   datadog-ci sourcemaps upload /path/to/dist \
-     --service my-service \
-     --release-version v35.2395005 \
-     --minified-path-prefix https://hostname.com/static/js
-   ```
-
-
-[1]: https://app.datadoghq.com/organization-settings/api-keys
-{{< /site-region >}}
-
-{{< site-region region="eu,us3,us5,gov,gov2,ap1,ap2,uk1" >}}
-1. `package.json` ファイルに `@datadog/datadog-ci` を追加します (最新バージョンを使用していることを確認してください)。
-2. [専用の Datadog API キーを作成][1]し、`DD_API_KEY` という名前の環境変数としてエクスポートします。
-3. CLI を構成して {{<region-param key="dd_site_name">}} サイトにファイルをアップロードできるようにするため、`export DATADOG_SITE=`{{<region-param key="dd_site" code="true">}} および `export DATADOG_API_HOST=api.`{{<region-param key="dd_site" code="true">}}という 2 つの環境変数をエクスポートします。
-4. アプリケーションで、1 サービスにつき 1 回、以下のコマンドを実行します。
-   ```bash
-   datadog-ci sourcemaps upload /path/to/dist \
-     --service my-service \
-     --release-version v35.2395005 \
-     --minified-path-prefix https://hostname.com/static/js
-   ```
-
-
-[1]: https://app.datadoghq.com/organization-settings/api-keys
-{{< /site-region >}}
-
-CI のパフォーマンスに対するオーバーヘッドを最小限に抑えるため、CLI は短時間 (通常数秒) で必要なだけのソースマップをアップロードできるように最適化されています。
-
-**注**: バージョンに変更がない場合、ソースマップを再アップロードしても既存のものはオーバーライドされません。
-
-`--service` および `--release-version` パラメーターは、Error Tracking イベント、RUM イベント、およびブラウザログの `service` および `version` タグと一致する必要があります。これらのタグの設定方法についての詳細は、[Browser SDK 初期化ドキュメント][2]または[Browser ログ収集ドキュメント][3]を参照してください。
-
-<div class="alert alert-info">アプリケーションで複数のサービスを定義している場合、アプリケーション全体のソースマップのセットが 1 つであっても、サービスの数だけ CI コマンドを実行します。</div>
-
-例の `dist` ディレクトリに対してコマンドを実行することで、Datadog はサーバーまたは CDN が JavaScript ファイルを `https://hostname.com/static/js/javascript.364758.min.js` および `https://hostname.com/static/js/subdirectory/javascript.464388.min.js` で配信することを期待しています。
-
-`.js.map` 拡張子を持つソースマップのみが、スタックトレースを正しく縮小化解除するために機能します。`.mjs.map` のようなほかの拡張子を持つソースマップも受け入れられますが、スタックトレースは縮小化解除されません。
-
-<div class="alert alert-info">異なるサブドメインから同じ JavaScript ソースファイルを提供する場合、関連するソースマップを一度アップロードし、完全な URL の代わりに絶対プレフィックスパスを使用することで複数のサブドメインで動作するようにしてください。例えば、 <code>/static/js</code> ではなく <code>https://hostname.com/static/js</code>を指定します。</div>
-
-[2]: /ja/real_user_monitoring/application_monitoring/browser/setup/#initialization-parameters
-[3]: /ja/logs/log_collection/javascript/#initialization-parameters
-
+[1]: https://github.com/DataDog/datadog-ci/releases/tag/v5.24.0
+[2]: https://app.datadoghq.com/organization-settings/api-keys
+[3]: /ja/getting_started/site/
 {{% /tab %}}
 {{< /tabs >}}
 
-[{{< ui >}}Explore RUM Debug Symbols{{< /ui >}}][5] ページで、アップロードされたすべてのシンボルを確認してソースマップを管理します。
+各ソースマップは、対応する JavaScript バンドルに注入された Debug ID と共にアップロードされます。ビルドプラグインのオプションの完全な一覧については、[ビルドプラグイン: ソースマップ][8] を参照します。
 
-### スタックフレームをソースコードにリンクする {#link-stack-frames-to-your-source-code}
+### サービスとバージョン {#service-and-version}
 
-Git 作業ディレクトリ内で `datadog-ci sourcemaps upload` を実行すると、Datadog はリポジトリメタデータを収集します。`datadog-ci` コマンドは、リポジトリの URL、現在のコミットハッシュ、およびソースマップに関連するリポジトリ内のファイルパスのリストを収集します。Git メタデータ収集の詳細については、[datadog-ci ドキュメント][4]を参照してください。
+サービスとバージョンを使用してソースマップをアップロードするには、`datadog-ci sourcemaps upload` コマンドを実行するステップを CI パイプラインに追加します。`dist` ディレクトリとそのサブディレクトリをスキャンし、対応するミニファイ済みファイルと共にソースマップを自動的にアップロードします。
 
-Datadog は、縮小化解除されたスタックフレームにソースコードへのリンクを表示します。
+{{< site-region region="us" >}}
+1. `@datadog/datadog-ci` を `package.json` ファイルに追加します(最新バージョンを使用していることを確認してください)。
+2. [専用の Datadog API キーを作成][6]し、`DD_API_KEY` という名前の環境変数としてエクスポートします。
+3. アプリケーションのサービスごとに 1 回、次のコマンドを実行します: 
 
-## Debug ID アップロードをトラブルシューティングする{#troubleshooting-debug-id-uploads}
+   ```bash
+   datadog-ci sourcemaps upload /path/to/dist \
+     --service my-service \
+     --release-version v35.2395005 \
+     --minified-path-prefix https://hostname.com/static/js
+   ```
 
-### ローカルソースマップを検査する{#inspect-local-source-maps}
+{{< /site-region >}}
 
-特定の Debug ID のローカルソースマップを見つけるには、以下を実行します。
+{{< site-region region="eu,us3,us5,gov,gov2,ap1,ap2,uk1" >}}
+1. `@datadog/datadog-ci` を `package.json` ファイルに追加します(最新バージョンを使用していることを確認してください)。
+2. [専用の Datadog API キーを作成][6]し、`DD_API_KEY` という名前の環境変数としてエクスポートします。
+3. CLI(コマンドラインインターフェース) がファイルを {{<region-param key="dd_site_name">}} サイトにアップロードするように、2 つの環境変数をエクスポートして設定します: `export DATADOG_SITE=`{{<region-param key="dd_site" code="true">}} および `export DATADOG_API_HOST=api.`{{<region-param key="dd_site" code="true">}}.
+4. アプリケーションのサービスごとに 1 回、次のコマンドを実行します: 
+
+   ```bash
+   datadog-ci sourcemaps upload /path/to/dist \
+     --service my-service \
+     --release-version v35.2395005 \
+     --minified-path-prefix https://hostname.com/static/js
+   ```
+
+{{< /site-region >}}
+
+CI(継続的インテグレーション) のパフォーマンスへのオーバーヘッドを最小限に抑えるため、CLI は必要な数のソースマップを短時間(通常は数秒)でアップロードできるように最適化されています。
+
+**注**: バージョンが変更されていない場合、ソースマップを再アップロードしても既存のものは上書きされません。
+
+`--service` および `--release-version` パラメータは、Error Tracking イベント、RUM(リアルユーザーモニタリング) イベント、およびブラウザログの `service` および `version` タグと一致している必要があります。これらのタグの設定方法の詳細については、[Browser SDK 初期化ドキュメント][9]または [Browser Logs Collection ドキュメント][10]を参照してください。
+
+<div class="alert alert-info">アプリケーションで複数のサービスを定義している場合は、アプリケーション全体で 1 セットのソースマップを使用している場合でも、サービス数と同じ回数だけ CI コマンドを実行します。</div>
+
+例の `dist` ディレクトリに対してコマンドを実行すると、Datadog はサーバーまたは CDN(コンテンツ配信ネットワーク) が `https://hostname.com/static/js/javascript.364758.min.js` および `https://hostname.com/static/js/subdirectory/javascript.464388.min.js` で JavaScript ファイルを配信することを想定します。
+
+スタックトレースのミニファイを正しく解除できるのは、`.js.map` 拡張子のソースマップだけです。`.mjs.map` など、他の拡張子のソースマップも受け付けますが、スタックトレースのミニファイは解除されません。
+
+<div class="alert alert-info">同じ JavaScript ソースファイルを異なるサブドメインから提供している場合は、関連するソースマップを 1 回アップロードし、完全な URL の代わりに絶対プレフィックスパスを使用して複数のサブドメインで機能するようにします。例えば、以下を指定します。 <code>/static/js</code> の代わりに <code>https://hostname.com/static/js</code>.</div>
+
+### アップロードされたソースマップの確認 {#verify-uploaded-source-maps}
+
+照合方法に関係なく、[{{< ui >}}Explore RUM Debug Symbols{{< /ui >}}][5] ページですべてのアップロード済みシンボルを確認し、ソースマップを管理します。
+
+### スタックフレームをソースコードにリンクする{#link-stack-frames-to-your-source-code}
+
+Git 作業ディレクトリ内で `datadog-ci sourcemaps upload` を実行すると、Datadog はリポジトリメタデータを収集します。`datadog-ci` コマンドは、リポジトリ URL、現在のコミットハッシュ、およびソースマップに関連するリポジトリ内のファイルパスのリストを収集します。Git メタデータの収集に関する詳細については、[datadog-ci ドキュメント][4]を参照してください。
+
+Datadog は、ミニファイが解除されたスタックフレーム上にソースコードへのリンクを表示します。
+
+## デバッグ ID アップロードのトラブルシューティング{#troubleshooting-debug-id-uploads}
+
+### ローカルソースマップの検査{#inspect-local-source-maps}
+
+特定のデバッグ ID のローカルソースマップを見つけるには、以下を実行します。
 
 ```bash
 datadog-ci sourcemaps find /path/to/dist --debug-id 12345678-1234-1234-1234-123456789abc
 ```
 
-Debug ID を含まないソースマップを見つけるには、以下を実行します。
+デバッグ ID を含まないソースマップを見つけるには、以下を実行します。
 
 ```bash
 datadog-ci sourcemaps find /path/to/dist --missing-debug-id
@@ -258,22 +423,28 @@ datadog-ci sourcemaps find /path/to/dist --missing-debug-id
 
 `find` コマンドは、ローカルの `*.js.map` ファイルのみを検査します。Datadog がアーティファクトを受信したかどうかは確認しません。
 
-## エラーを簡単にトラブルシューティングする {#troubleshoot-errors-with-ease}
+## エラーを簡単にトラブルシューティングする{#troubleshoot-errors-with-ease}
 
-ファイルパスと行番号にアクセスできない場合、縮小化されたスタックトレースはコードベースのトラブルシューティングには役立ちません。また、コードスニペットは縮小化されており (つまり、変換されたコードが 1 行の長い形式になっています)、トラブルシューティングがより困難になります。
+ファイルパスと行番号が分からなければ、ミニファイされたスタックトレースはコードベースのトラブルシューティングに役立ちません。また、コードスニペットもミニファイされているため(変換されたコードが長い 1 行になっていることを意味します)、トラブルシューティングがさらに難しくなります。
 
-次の例では、縮小化されたスタックトレースを表示しています。
+次の例は、ミニファイされたスタックトレースを表示しています。
 
-{{< img src="real_user_monitoring/error_tracking/minified_stacktrace.png" alt="Error Tracking 縮小化スタックトレース" >}}
+{{< img src="real_user_monitoring/error_tracking/minified_stacktrace.png" alt="Error Tracking のミニファイされたスタックトレース" >}}
 
-一方、縮小化解除されたスタックトレースは、迅速でシームレスなトラブルシューティングに必要なすべてのコンテキストを提供します。ソースコードに関連するスタックフレームについて、Datadog はリポジトリへの直接リンクも生成します。
+一方、ミニファイが解除されたスタックトレースは、迅速で円滑なトラブルシューティングに必要な情報をすべて提供します。ソースコードに関連するスタックフレームについては、Datadog はリポジトリへの直接リンクも生成します。
 
-{{< img src="real_user_monitoring/error_tracking/unminified_stacktrace.png" alt="Error Tracking 縮小化解除スタックトレース" >}}
+{{< img src="real_user_monitoring/error_tracking/unminified_stacktrace.png" alt="Error Tracking のミニファイが解除されたスタックトレース" >}}
 
-## 参考資料 {#further-reading}
+## 関連情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://github.com/DataDog/datadog-ci/tree/master/packages/base/src/commands/sourcemaps
 [4]: https://github.com/DataDog/datadog-ci/tree/master/packages/base/src/commands/sourcemaps#link-errors-with-your-source-code
 [5]: https://app.datadoghq.com/source-code/setup/rum
+[6]: https://app.datadoghq.com/organization-settings/api-keys
+[8]: /ja/real_user_monitoring/setup/additional_plugins/#source-maps
+[9]: /ja/real_user_monitoring/setup/install/?platform=browser
+[10]: /ja/logs/log_collection/javascript/#initialization-parameters
+[11]: https://github.com/DataDog/browser-sdk/releases/tag/v7.6.0
+[12]: https://github.com/DataDog/browser-sdk/releases/tag/v7.10.0

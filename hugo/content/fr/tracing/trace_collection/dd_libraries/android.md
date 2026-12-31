@@ -33,7 +33,7 @@ Envoyez des [traces][1] vers Datadog depuis vos applications Android avec le [SD
        implementation "com.datadoghq:dd-sdk-android-trace:x.x.x"
    }
    ```
-2. Initialisez le SDK Datadog avec le contexte de votre application, le consentement de suivi et le [jeton client Datadog][4]. Pour des raisons de sécurité, vous devez utiliser un jeton client : vous ne pouvez pas utiliser de [clés de Datadog API][5] pour configurer le SDK Datadog, car elles seraient exposées côté client dans le code octet de l'APK de l'application Android. Pour plus d'informations sur la configuration d'un jeton client, consultez la [documentation sur le jeton client][4] :
+2. Initialisez le SDK Datadog avec le contexte de votre application, le consentement de suivi et le [jeton client Datadog][4]. Pour des raisons de sécurité, vous devez utiliser un jeton client : vous ne pouvez pas utiliser de [clés de Datadog API][5] pour configurer le SDK Datadog, car elles seraient exposées côté client dans le code octet de l'APK de l'application Android. Pour plus d'informations sur la configuration d'un jeton client, consultez la [documentation sur le jeton client][4] :
    {{< site-region region="us" >}}
    {{< tabs >}}
    {{% tab "Kotlin" %}}
@@ -411,29 +411,29 @@ Envoyez des [traces][1] vers Datadog depuis vos applications Android avec le [SD
 
    Pour être conforme au règlement RGPD, le SDK nécessite la valeur de consentement de suivi lors de l'
    initialisation.
-   Voici les différentes valeurs possibles pour le consentement au suivi :
+   Voici les différentes valeurs possibles pour le consentement au suivi :
 
    * `TrackingConsent.PENDING` : le SDK commence à collecter et à regrouper les données, mais ne les envoie pas à
      l'endpoint de collecte
      des données. Le SDK attend la nouvelle valeur de consentement de suivi pour décider quoi faire des
      données regroupées.
-   * `TrackingConsent.GRANTED` : le SDK commence à collecter les données et les envoie à l'endpoint
+   * `TrackingConsent.GRANTED` : le SDK commence à collecter les données et les envoie à l'endpoint
      de collecte de données.
    * `TrackingConsent.NOT_GRANTED` : le SDK ne collecte aucune donnée. Vous ne pourrez pas manuellement
      envoyer des logs, des traces ou
      des événements RUM.
 
-   Pour mettre à jour le consentement de suivi après l'initialisation du SDK, appelez :
+   Pour mettre à jour le consentement de suivi après l'initialisation du SDK, appelez :
    `Datadog.setTrackingConsent(<NEW CONSENT>)`.
    Le SDK modifie son comportement en fonction du nouveau consentement. Par exemple, si le consentement de suivi actuel
    est `TrackingConsent.PENDING` et que vous le mettez à jour vers :
 
-   * `TrackingConsent.GRANTED` : le SDK envoie toutes les données mises en lot actuelles et les données futures directement vers
+   * `TrackingConsent.GRANTED` : le SDK envoie toutes les données mises en lot actuelles et les données futures directement vers
      l'endpoint de collecte de données.
-   * `TrackingConsent.NOT_GRANTED` : le SDK efface toutes les données mises en lot et ne collecte aucune donnée future.
+   * `TrackingConsent.NOT_GRANTED` : le SDK efface toutes les données mises en lot et ne collecte aucune donnée future.
      données.
 
-   **Remarque** : Dans les identifiants requis pour l'initialisation, le nom de votre variante d'application est également
+   **Remarque** : Dans les identifiants requis pour l'initialisation, le nom de votre variante d'application est également
    requis, et doit utiliser votre valeur `BuildConfig.FLAVOR` (ou une chaîne vide si vous n'avez pas de
    variantes). Ceci est important car cela permet au fichier `mapping.txt` ProGuard approprié d'être
    automatiquement téléchargé au moment de la compilation pour pouvoir visualiser les traces de pile d'erreurs RUM désobfusquées. Pour
@@ -449,7 +449,7 @@ Envoyez des [traces][1] vers Datadog depuis vos applications Android avec le [SD
 
    Lors de l'écriture de votre application, vous pouvez activer les logs de développement en appelant la méthode `setVerbosity` .
    Tous les messages internes de la bibliothèque ayant une priorité égale ou supérieure au niveau fourni sont
-   ensuite enregistrés dans Logcat d'Android :
+   ensuite enregistrés dans Logcat d'Android :
 
    ```kotlin
    Datadog.setVerbosity(Log.INFO)
@@ -514,7 +514,7 @@ Envoyez des [traces][1] vers Datadog depuis vos applications Android avec le [SD
    ```
    {{% /tab %}}
    {{< /tabs >}}
-6. Démarrez un span personnalisé en utilisant la méthode suivante :
+6. Démarrez un span personnalisé en utilisant la méthode suivante :
    {{< tabs >}}
    {{% tab "Kotlin" %}}
    ```kotlin
@@ -726,13 +726,13 @@ Envoyez des [traces][1] vers Datadog depuis vos applications Android avec le [SD
    {{% /tab %}}
    {{< /tabs >}}
 
-   **Remarque** : Pour les bases de code utilisant le client OkHttp, Datadog fournit l'[implémentation ci-dessous](#okhttp).
+   **Remarque** : Pour les bases de code utilisant le client OkHttp, Datadog fournit l'[implémentation ci-dessous](#okhttp).
 
-10. (Facultatif) Pour fournir des tags supplémentaires avec votre span :
+10. (Facultatif) Pour fournir des tags supplémentaires avec votre span :
     ```kotlin
     span.setTag("http.url", url)
     ```
-11. (Facultatif) Pour marquer un span comme contenant une erreur, enregistrez-le en utilisant les méthodes correspondantes :
+11. (Facultatif) Pour marquer un span comme contenant une erreur, enregistrez-le en utilisant les méthodes correspondantes :
     ```kotlin
     span.logThrowable(throwable)
     ```
@@ -790,7 +790,7 @@ sqliteDatabase.transactionTraced("<SPAN_NAME>", isExclusive) { database ->
   setTag("<TAG_KEY>", "<TAG_VALUE>")
 }
 ```
-Il se comporte comme la méthode `SQLiteDatabase.transaction` fournie dans le package `core-ktx` AndroidX et ne nécessite qu’un nom d’opération de span.
+Il se comporte comme la méthode `SQLiteDatabase.transaction` fournie dans le package `core-ktx` AndroidX et ne nécessite qu'un nom d'opération de span.
 
 ## Intégrations {#integrations}
 
@@ -798,15 +798,15 @@ En plus du traçage manuel, le SDK Datadog fournit les intégrations suivantes.
 
 ### OkHttp {#okhttp}
 
-Si vous souhaitez tracer vos requêtes OkHttp, vous pouvez ajouter l'[Interceptor][6] fourni (qui se trouve dans la bibliothèque `dd-sdk-android-okhttp`) comme suit :
+Si vous souhaitez tracer vos requêtes OkHttp, vous pouvez ajouter l'[Interceptor][6] fourni (qui se trouve dans la bibliothèque `dd-sdk-android-okhttp`) comme suit :
 
-1. Ajoutez la dépendance Gradle à la bibliothèque `dd-sdk-android-okhttp` dans le fichier `build.gradle` au niveau du module :
+1. Ajoutez la dépendance Gradle à la bibliothèque `dd-sdk-android-okhttp` dans le fichier `build.gradle` au niveau du module :
    ```groovy
    dependencies {
      implementation "com.datadoghq:dd-sdk-android-okhttp:x.x.x"
    }
    ```
-2. Ajoutez `DatadogInterceptor` à votre `OkHttpClient`. Chaque entrée d'hôte accepte un nom d'hôte simple (par exemple, `"example.com"`) ou un modèle générique avec un seul `*` (par exemple, `"*.example.com"`). Un caractère générique ne peut correspondre qu'à des sous-domaines d'un domaine enregistrable, les modèles tels que `"*.com"` sont donc rejetés :
+2. Ajoutez `DatadogInterceptor` à votre `OkHttpClient`. Chaque entrée du host accepte un nom du host simple (par exemple, `"example.com"`) ou un modèle générique avec un seul `*` (par exemple, `"*.example.com"`). Un caractère générique ne peut correspondre qu'à des sous-domaines d'un domaine enregistrable, les modèles tels que `"*.com"` sont donc rejetés :
    {{< tabs >}}
    {{% tab "Kotlin" %}}
    ```kotlin
@@ -834,7 +834,7 @@ Si vous souhaitez tracer vos requêtes OkHttp, vous pouvez ajouter l'[Intercepto
    {{% /tab %}}
    {{< /tabs >}}
 
-Cette méthode crée un span autour de chaque requête traitée par OkHttpClient (correspondant aux hosts fournis). Toutes les informations pertinentes sont automatiquement remplies (URL, méthode, code de statut, erreur). La span transmet les informations de tracing à votre backend afin de garantir la cohérence des traces dans Datadog.
+Cette méthode crée un span autour de chaque requête traitée par OkHttpClient (correspondant aux hosts fournis). Toutes les informations pertinentes sont automatiquement remplies (URL, méthode, code de statut, erreur). Le span transmet les informations de tracing à votre backend afin de garantir la cohérence des traces dans Datadog.
 
 Les traces réseau sont échantillonnées avec un taux d'échantillonnage réglable. Un échantillonnage de 100 % est appliqué par défaut.
 
@@ -881,7 +881,7 @@ OkHttpClient okHttpClient = new OkHttpClient.Builder()
 
 Dans ce cas, la décision d'échantillonnage de trace prise par l'intercepteur en amont pour une requête particulière sera respectée par l'intercepteur en aval.
 
-En raison de la manière dont la requête OkHttp est exécutée (en utilisant un pool de threads), le span de la requête ne sera pas automatiquement lié au span qui a déclenché la requête. Vous pouvez fournir manuellement un span parent dans le `OkHttp Request.Builder` comme suit en utilisant la méthode d'extension `Request.Builder.parentSpan` :
+En raison de la manière dont la requête OkHttp est exécutée (en utilisant un pool de threads), le span de la requête ne sera pas automatiquement lié au span qui a déclenché la requête. Vous pouvez fournir manuellement un span parent dans le `OkHttp Request.Builder` comme suit en utilisant la méthode d'extension `Request.Builder.parentSpan` :
 
 {{< tabs >}}
 {{% tab "Kotlin" %}}
@@ -906,7 +906,7 @@ Request request = OkHttpRequestExtKt
 {{% /tab %}}
 {{< /tabs >}}
 
-**Note** :
+**Note** :
 * Si vous utilisez plusieurs Interceptors, celui-ci doit être appelé en premier.
 * Si vous définissez des types d'en-têtes de tracing personnalisés dans la configuration Datadog et que vous utilisez un SDK enregistré avec `GlobalDatadogTracer`, assurez-vous que les mêmes types d'en-têtes de tracing sont définis pour le SDK utilisé.
 
@@ -914,13 +914,13 @@ Request request = OkHttpRequestExtKt
 
 Si vous utilisez Cronet au lieu d'OkHttp, vous pouvez instrumenter votre `CronetEngine` pour le tracing distribué.
 
-1. Ajoutez les dépendances Gradle dans le fichier `build.gradle` au niveau du module :
+1. Ajoutez les dépendances Gradle dans le fichier `build.gradle` au niveau du module :
    ```groovy
    dependencies {
      implementation "com.datadoghq:dd-sdk-android-cronet:x.x.x"
    }
    ```
-2. Instrumentez le `CronetEngine.Builder` :
+2. Instrumentez le `CronetEngine.Builder` :
    {{< tabs >}}
    {{% tab "Kotlin" %}}
    ```kotlin
@@ -949,11 +949,11 @@ Si vous utilisez Cronet au lieu d'OkHttp, vous pouvez instrumenter votre `Cronet
    {{% /tab %}}
    {{< /tabs >}}
 
-Cela crée un span autour de chaque requête traitée par le `CronetEngine` qui correspond aux hôtes fournis. Toutes les informations pertinentes sont automatiquement remplies (URL, méthode, code de statut, erreur) et les informations de tracing sont propagées à votre backend.
+Cela crée un span autour de chaque requête traitée par le `CronetEngine` qui correspond aux hosts fournis. Toutes les informations pertinentes sont automatiquement remplies (URL, méthode, code de statut, erreur) et les informations de tracing sont propagées à votre backend.
 
 #### Tracing des redirections {#tracing-redirects}
 
-Par défaut, le tracing est appliqué au niveau de l'application. Pour tracer également les requêtes redirigées, définissez la portée du trace sur `ALL` :
+Par défaut, le tracing est appliqué au niveau de l'application. Pour tracer également les requêtes redirigées, définissez la portée du trace sur `ALL` :
 
 {{< tabs >}}
 {{% tab "Kotlin" %}}
@@ -989,7 +989,7 @@ CronetEngine cronetEngine = CronetIntegrationPluginKt
 
 Pour propager les en-têtes de tracing sans créer de spans locaux, utilisez le mode de propagation d'en-têtes uniquement.
 
-**Remarque** : ce mode nécessite que RUM soit activé, car le suivi des ressources est géré par l'instrumentation RUM. Vous devez fournir un `RumNetworkInstrumentationConfiguration` dans l'appel `configureDatadogInstrumentation`.
+**Remarque** : ce mode nécessite que RUM soit activé, car le suivi des ressources est géré par l'instrumentation RUM. Vous devez fournir un `RumNetworkInstrumentationConfiguration` dans l'appel `configureDatadogInstrumentation`.
 
 {{< tabs >}}
 {{% tab "Kotlin" %}}
@@ -1024,7 +1024,7 @@ CronetEngine cronetEngine = CronetIntegrationPluginKt
 
 #### Taux d'échantillonnage {#sampling-rate}
 
-Pour configurer le taux d'échantillonnage des traces :
+Pour configurer le taux d'échantillonnage des traces :
 
 {{< tabs >}}
 {{% tab "Kotlin" %}}
@@ -1056,7 +1056,7 @@ CronetEngine cronetEngine = CronetIntegrationPluginKt
 {{% /tab %}}
 {{< /tabs >}}
 
-**Limitations connues** :
+**Limitations connues** :
 * Les en-têtes de tracing ne sont pas propagés pour les requêtes redirigées en raison des limitations de l'API Cronet.
 * Les tentatives ne peuvent pas être instrumentées.
 
@@ -1069,7 +1069,7 @@ Ce qui signifie que même si les utilisateurs ouvrent votre application en étan
 Les données stockées sont automatiquement supprimées si elles sont trop anciennes pour limiter l'espace utilisé par le SDK.
 
 ## Initialisation {#initialization}
-Les méthodes suivantes dans `DatadogTracerBuilder` peuvent être utilisées lors de l'initialisation du `DatadogTracer` :
+Les méthodes suivantes dans `DatadogTracerBuilder` peuvent être utilisées lors de l'initialisation du `DatadogTracer` :
 
 | Méthode                                            | Description                                                                                                                                                                                  |
 |---------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -1092,4 +1092,4 @@ Les méthodes suivantes dans `DatadogTracerBuilder` peuvent être utilisées lor
 [5]: /fr/account_management/api-app-keys/#api-keys
 [6]: https://square.github.io/okhttp/interceptors/
 
-[7]: /fr/real_user_monitoring/error_tracking/mobile/android/?tab=us#upload-your-mapping-file
+[7]: /fr/error_tracking/frontend/mobile/android/?tab=us#upload-your-mapping-file

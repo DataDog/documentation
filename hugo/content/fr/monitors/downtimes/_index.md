@@ -45,7 +45,7 @@ Pour mettre un monitor individuel en sourdine, cliquez sur l'icône de mise en s
 
 Appliquez des plannings de downtime à des monitors précis par leur nom ou à un large éventail de monitors par leurs tags de monitor. Appliquez des filtres supplémentaires via [{{< ui >}}Group scope{{< /ui >}}](#downtime-scope). Cliquez sur {{< ui >}}Preview affected monitors{{< /ui >}} pour voir les monitors inclus. Si votre organisation utilise [des contrôles d'accès aux downtimes](#permissions-and-access-controls), l'aperçu répertorie uniquement les monitors que vous êtes autorisé à mettre en sourdine. Pour plus d'exemples et de cas d'utilisation, consultez [Définir le périmètre des plannings de downtime][2].
 
-**Remarque** : tout monitor créé ou modifié après la planification du downtime y est automatiquement inclus s'il correspond au périmètre défini.
+**Remarque** : tout monitor créé ou modifié après la planification du downtime y est automatiquement inclus s'il correspond au périmètre défini.
 
 {{< tabs >}}
 {{% tab "Par nom de monitor" %}}
@@ -56,7 +56,10 @@ Recherchez ou utilisez le menu déroulant pour choisir les monitors à mettre en
 
 Planifiez un downtime en fonction d'un ou de plusieurs [tags de monitor][3]. Le nombre maximal de tags pouvant être sélectionnés pour un même downtime est de 32. Chaque tag peut comporter au maximum 256 caractères. Seuls les monitors qui possèdent **TOUS les tags sélectionnés** sont mis en sourdine. Vous pouvez également sélectionner des périmètres pour appliquer des contraintes supplémentaires.
 
+Si des SLO ont les mêmes tags qu'un nouveau downtime, vous pouvez créer une correction de statut SLO correspondante depuis l'éditeur de downtime. Pour plus d'informations, consultez [Créer des corrections à partir des downtimes des moniteurs][4].
+
 [3]: /fr/monitors/manage/#monitor-tags
+[4]: /fr/service_level_objectives/#create-corrections-from-monitor-downtimes
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -84,14 +87,14 @@ La requête de périmètre du downtime utilise la même [syntaxe de recherche][3
 | `service:webstore AND -env:prod`       | Met en sourdine toute notification concernant le service `web-store` qui **ne s'exécute pas** dans l'environnement `prod`. |
 
 #### Limitations du périmètre du downtime {#downtime-scope-limitations}
-Certaines constructions **ne sont pas prises en charge**, notamment :
+Certaines constructions **ne sont pas prises en charge**, notamment :
 
 * Plus de deux niveaux d'imbrication, tels que `team:app AND (service:auth OR (service:graphics-writer AND (env:prod OR (type:metric AND status:ok))))`, ne sont pas pris en charge. Les Downtimes acceptent au maximum deux niveaux d'imbrication. Utilisez plutôt des Downtimes distincts pour décomposer la logique.
 * La négation n'est prise en charge que pour les paires clé/valeur et les tags avec `OR`. Par exemple, `-key:value` et `-key(A OR B)`. Les périmètres tels que `-service:(A AND B)`, `service:(-A OR -B)` ou `-service(A B)` ne sont pas pris en charge.
 * Les opérateurs OR de niveau supérieur ne sont pas pris en charge. Par exemple, `service:A OR service:B` est valide, mais `service:A OR host:X` ne fonctionne pas. Un `OR` entre deux tags de niveau supérieur différents nécessite deux Downtimes distincts.
 * Les tags sans clé, tels que `prod AND service:(A or B)` ou simplement `prod`, ne sont pas pris en charge. Les tags doivent avoir une clé, dans ce cas par exemple `env:prod`.
 * Les caractères génériques de type point d'interrogation, comme `service:auth?`, ne sont pas pris en charge. Utilisez `*` à la place si vous devez utiliser des caractères génériques.
-* Caractères non valides dans la clé : `en&v:prod` n'est pas un périmètre de downtime valide et sera rejeté.
+* Caractères non valides dans la clé : `en&v:prod` n'est pas un périmètre de downtime valide et sera rejeté.
 
 ### Définir un planning de downtime {#set-a-downtime-schedule}
 
@@ -106,7 +109,7 @@ Définissez un downtime ponctuel en saisissant la date de début, l'heure et le 
 Les downtimes récurrents sont utiles pour les périodes de maintenance récurrentes. Définissez un downtime récurrent en saisissant la date de début, l'heure, le fuseau horaire, la fréquence de répétition et la durée. Vous pouvez également spécifier une date de fin ou un nombre d'occurrences.
 
 Lorsqu'une occurrence d'un downtime récurrent prend fin, elle est annulée et un nouveau downtime est créé avec les mêmes contraintes et des heures de début et de fin mises à jour. <br>
-**Remarque** : le créateur d'origine est associé à tous les downtimes nouvellement créés.
+**Remarque** : le créateur d'origine est associé à tous les downtimes nouvellement créés.
 
 {{< img src="monitors/guide/downtime_business_hour_weekend.png" alt="Configuration des downtimes à l'aide d'un planning récurrent pour mettre les alertes en sourdine en dehors des heures de bureau et pendant le week-end" style="width:100%;" >}}
 
@@ -188,7 +191,7 @@ Tous les états d'alerte sont inclus dans le [rapport hebdomadaire de monitor][1
 
 ## Mise en sourdine automatique {#auto-muting}
 
-Datadog peut mettre de manière proactive en sourdine les monitors liés à l'arrêt manuel de certaines charges de travail cloud. Les scénarios suivants de mise en sourdine automatique lors de l'arrêt sont pris en charge :
+Datadog peut mettre de manière proactive en sourdine les monitors liés à l'arrêt manuel de certaines charges de travail cloud. Les scénarios suivants de mise en sourdine automatique lors de l'arrêt sont pris en charge :
 
 - **[Instances Amazon EC2][13]** et terminaison d'instances par l'autoscaling AWS, en fonction des états des hosts fournis par l'API CloudWatch.
 - **[Instances Google Compute Engine (GCE)][14]** et terminaison d'instances déclenchée par l'autoscaling GCE, en fonction des états des hosts fournis par l'API GCE.

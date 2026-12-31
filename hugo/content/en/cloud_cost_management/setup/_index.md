@@ -16,5 +16,6 @@ cascade:
   {{< nextlink href="/cloud_cost_management/setup/alibaba">}}<u>Alibaba Cloud</u>: Configure Cloud Cost Management for your Alibaba Cloud bill. {{< /nextlink >}}
   {{< nextlink href="/cloud_cost_management/setup/saas_costs">}}<u>SaaS and AI Costs</u>: Send cost data from a supported SaaS cost provider to Datadog. {{< /nextlink >}}
   {{< nextlink href="/cloud_cost_management/setup/custom">}}<u>Custom Costs</u>: Upload any cost data source to Datadog. {{< /nextlink >}}
+  {{< nextlink href="/cloud_cost_management/setup/agent_cloud_cost_only_mode">}}<u>Agent in Cloud Cost Only Mode</u>: Collect container and host data for cost allocation and recommendations without Infrastructure Monitoring. {{< /nextlink >}}
   {{< nextlink href="/cloud_cost_management/datadog_costs">}}<u>Datadog Costs</u>: Visualize daily Datadog spending and utilization metrics. {{< /nextlink >}}
  {{< /whatsnext >}}

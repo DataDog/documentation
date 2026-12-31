@@ -38,11 +38,15 @@ Before using Metric Sync, you need:
 
 ### Permissions for plans and execution
 
-The `plan`, `execute`, `status`, and `result` commands require both Product Analytics Warehouse Model Write (`product_analytics_warehouse_model_write`) and Product Analytics Metrics Write (`product_analytics_metrics_write`). A server-side plan does not change definitions, but it requires the same write permissions as execution. There is no plan-only application key scope.
+| <span style="display:inline-block; min-width:380px">Permission</span> | Required for |
+| ---------- | ------------ |
+| Product Analytics Warehouse Model Write<br>(`product_analytics_warehouse_model_write`) | `plan`, `execute`, `status`, and `result` |
+| Product Analytics Metrics Write<br>(`product_analytics_metrics_write`) | `plan`, `execute`, `status`, and `result` |
+| Product Analytics Certified Metrics Write<br>(`product_analytics_certified_metrics_write`) | `plan` and `execute`, when `options.is_certified` is `true` (default) |
 
-For `plan` and `execute`, `options.is_certified: true` also requires Product Analytics Certified Metrics Write (`product_analytics_certified_metrics_write`). This option defaults to `true`. Setting it to `false` removes only this certified metrics requirement.
-
-To check YAML without credentials, run `metric-sync validate ./metrics`. Validation runs locally and does not replace a server-side `plan`.
+- **`plan` requires write permissions**: A server-side plan does not change definitions, but it requires the same permissions as `execute`. There is no plan-only application key scope.
+- **Sync without certification**: If you set `options.is_certified: false`, metrics sync without certification and do not require the certified metrics permission.
+- **Local validation**: To check YAML without credentials, run `metric-sync validate ./metrics`. Validation runs locally and does not replace a server-side `plan`.
 
 <div class="alert alert-warning">Give the write-capable application key only to trusted CI jobs, including jobs that run <code>plan</code>.</div>
 
@@ -216,6 +220,41 @@ A CI retry that submits the same files and options can also reuse the generated 
 
 If the server operation failed, reusing its key returns the same failed operation. Correct the cause and use a new key for the next attempt.
 
+## Remove synced metrics
+
+Metric Sync owns the sources and metrics managed by a `sync_tag`. Deleting one of them in Datadog returns a `409` conflict error. To remove a synced object, delete its definition from your YAML files and submit the remaining definitions for the tag.
+
+### Remove a metric
+
+1. Delete the metric definition from your YAML files. Keep every other source and metric for the tag.
+2. Run `plan` and confirm that the metric appears as a deletion.
+3. Run `execute`.
+
+### Remove a source and its metrics
+
+A plan that removes both a source and its metrics in one operation can pass but fail during execution. Before you delete a source, also remove any references to it from other sync tags.
+
+To remove a source and its dependent metrics, use two submissions:
+
+1. Remove the metric definitions. Keep the source and all unrelated definitions, then run `plan` and `execute`.
+2. Remove the source, then submit the remaining definitions.
+
+### Remove everything managed by a sync tag
+
+1. Set `metrics` to an empty list and keep `warehouse_metric_sources`. Run `plan` and `execute`.
+2. Set `warehouse_metric_sources` to an empty list, then run `plan` and `execute` again:
+
+   ```yaml
+   schema_version: 1
+   sync_tag: example-checkout
+   warehouse_metric_sources: []
+   metrics: []
+   ```
+
+### Delete objects used by experiments
+
+If an active or in-flight experiment references a metric or source, the plan shows the deletion as blocked. To delete it while the experiment still references it, set `options.force_delete: true`. Sources referenced by metrics outside this sync tag remain blocked, even with `force_delete`. Remove those references first.
+
 ## GitHub Actions example
 
 The following workflow runs `plan` on pull requests and `execute` after changes merge to `main`:
@@ -282,8 +321,6 @@ A `sync_tag` identifies the set of metric definitions that are managed together.
 Within a `sync_tag`, each warehouse metric source and metric has a stable `sync_id`. Each declared property and measure also requires a `sync_id`, unique within its own list on that source. Choose stable IDs; they do not need to be UUIDs. Metric aggregations use `warehouse_metric_source_sync_id` to select a warehouse metric source. Each aggregation also selects a declared measure, each row, or a subject mapping. See the [Measure references][4] section.
 
 Changing a `sync_id` can delete the object with the old ID and create another in its place. To rename an object, change its `name` and keep the same `sync_tag` and `sync_id`.
-
-Remove a source and its dependent metrics in two submissions. First remove the metric definitions, keep the source and all unrelated definitions, and run `plan` and `execute`. Then remove the source and submit the remaining definitions. A plan that removes both the source and its metrics in one operation can pass but fail during execution. References from other sync tags must also be removed before deleting the source.
 
 All files in an operation must use the same `schema_version` and `sync_tag`. Their `options` must match after defaults are applied. For example, omitting `is_certified` is equivalent to setting it to `true`. Nonempty top-level `reference_url` and `warehouse_connection_id` values must also agree across files.
 
@@ -402,7 +439,7 @@ Winsorization percentiles and percentile metrics use decimal fractions. For exam
 
 | Field | Required | Description |
 | ----- | -------- | ----------- |
-| `operation` | Yes | Aggregation operation, such as `sum`, `average`, `count`, or `countDistinctValue`. |
+| `operation` | Yes | Aggregation operation. See the [Supported operations](#supported-operations) section. |
 | `measure` | Yes | Measure reference. |
 | `property_filters` | No | Filters on events included in the aggregation. See the [Filters][5] section. |
 | `timeframe_start_value` | No | Start offset for the metric time frame. |
@@ -415,6 +452,30 @@ Winsorization percentiles and percentile metrics use decimal fractions. For exam
 | `winsorization_strategy` | No | Supported values are `all_assigned_subjects` (default) and `nonzero`. For `operation: threshold`, omit this field or use `all_assigned_subjects`. |
 
 Omitting `additional_timestamp_columns` or `winsorization_strategy` applies the defaults above, including when you update or adopt an existing object. Include these fields in YAML to set their values.
+
+#### Supported operations
+
+<div class="alert alert-info"><code>simple_metric_aggregation</code> supports all of the following operations. Ratio components support every operation except <code>average</code>. Percentile metrics use <code>percentile</code> instead of <code>operation</code>.</div>
+
+| <span style="display:inline-block; min-width:180px">Operation</span> | What it calculates for each subject | Measure selector | Checked by `plan` |
+| --------- | ----------------------------------- | ---------------- | ----------------- |
+| `count` | Number of rows returned by the source. | `kind: each_record` | {{< X >}} |
+| `sum` | Sum of a measure. | `measure_sync_id` | {{< X >}} |
+| `average` | Average of a measure. | `measure_sync_id` | {{< X >}} |
+| `countDistinctValue` | Number of distinct values of a measure or subject column. To count unique subjects, such as converted users, select `subject_type_name`. | `measure_sync_id` or `subject_type_name` | {{< X >}} |
+| `firstValue` | First value of a numeric measure. | `measure_sync_id` for an `INTEGER` or `FLOAT` column | |
+| `lastValue` | Last value of a numeric measure. | `measure_sync_id` for an `INTEGER` or `FLOAT` column | |
+| `threshold` | Whether the subject's count or sum crosses a breach value.\* | With `threshold_aggregation_type: sum`, `measure_sync_id` for an `INTEGER` or `FLOAT` column. With `count`, any selector. | {{< X >}} With `count` only |
+
+\* A `threshold` metric also requires these fields:
+
+- `threshold_aggregation_type`: `count` or `sum`.
+- `threshold_comparison_operator`: `gt`, `gte`, `lt`, `lte`, `eq`, or `neq`.
+- `threshold_breach_value`: The number to compare each subject's count or sum against.
+
+`plan` does not check the selector or column type for `firstValue`, `lastValue`, or `threshold` with `sum`. Before you run `execute`, confirm that these metrics select a numeric column. Otherwise, `plan` can pass and `execute` can fail.
+
+<div class="alert alert-info"><code>uniqueSubjects</code> is deprecated. Metric Sync accepts it with a warning and stores the metric as <code>countDistinctValue</code>. For new definitions, use <code>countDistinctValue</code> with <code>subject_type_name</code>. For an example, see the <a href="#measure-references">Measure references</a> section.</div>
 
 ### Ratio metric aggregation
 
@@ -602,12 +663,7 @@ Each aggregation must select a source with `warehouse_metric_source_sync_id` and
 | `kind: each_record` | Each row returned by the source. No measure declaration is required. |
 | `subject_type_name` | The column mapped to a name in the source's `subject_types` list. No measure declaration is required. |
 
-Use this reference format in `simple_metric_aggregation`, both ratio components, and `percentile_metric_aggregation`. The aggregation operation determines which selector to use:
-
-- `count` requires `kind: each_record`.
-- `sum` and `average` require `measure_sync_id`.
-- `countDistinctValue` accepts `measure_sync_id` or `subject_type_name`. It cannot use `each_record`.
-- `uniqueSubjects` requires `subject_type_name`. Use `countDistinctValue` for new definitions.
+Use this reference format in `simple_metric_aggregation`, both ratio components, and `percentile_metric_aggregation`. The aggregation operation determines which selector to use. See the [Supported operations](#supported-operations) section.
 
 To select a declared measure, use its `sync_id`:
 

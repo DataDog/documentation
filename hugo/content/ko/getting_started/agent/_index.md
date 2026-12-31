@@ -31,7 +31,7 @@ title: Agent 시작하기
 Datadog Agent는 호스트에서 실행되는 소프트웨어입니다. 호스트로부터 이벤트와 메트릭을 수집하여 모니터링 및 성능 데이터를 분석할 수 있는 Datadog으로 보냅니다. 
 
 Agent는 다음에서 실행될 수 있습니다.
-- 로컬 호스트(Windows, Linux, macOS) 
+- 로컬 호스트(Windows, Linux, macOS, AIX)
 - 컨테이너화된 환경(Docker, Kubernetes)
 - 온프레미스 데이터 센터 
 

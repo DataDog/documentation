@@ -21,39 +21,43 @@ further_reading:
   tag: Foundation Enablement
   text: Únase a una sesión interactiva para mejorar su Database Monitoring
 - link: https://www.datadoghq.com/blog/map-postgresql-explain-plan-nodes-to-sql-with-datadog/
-  tag: blog
+  tag: Blog
   text: Diagnostique consultas lentas de PostgreSQL más rápido con la correlación
     de planes de explicación
 - link: https://www.datadoghq.com/blog/dbm-supabase/
-  tag: blog
+  tag: Blog
   text: Haga un seguimiento y optimice el rendimiento de las consultas de Supabase
     con Datadog Database Monitoring
 - link: https://www.datadoghq.com/blog/detect-inefficient-index-scans-with-dbm/
-  tag: blog
+  tag: Blog
   text: 'No todos los escaneos de índice son iguales: cómo redujimos la latencia de
     las consultas en más de un 99%'
 - link: https://www.datadoghq.com/blog/analyzing-roundtrip-query-latency
-  tag: blog
+  tag: Blog
   text: Análisis de la latencia de ida y vuelta de las consultas
 - link: https://www.datadoghq.com/blog/database-monitoring-recommendations/
-  tag: blog
+  tag: Blog
   text: Mejore el rendimiento del servidor y de las consultas de la base de datos
     con las recomendaciones de Database Monitoring
 - link: https://www.datadoghq.com/blog/database-performance-monitoring-datadog
-  tag: blog
+  tag: Blog
   text: Haga un seguimiento y visualice el rendimiento de la base de datos
 - link: https://www.datadoghq.com/blog/sql-server-and-azure-managed-services-database-monitoring/
-  tag: blog
+  tag: Blog
   text: Haga un seguimiento de SQL Server y bases de datos administradas de Azure
     con Datadog DBM
 - link: https://www.datadoghq.com/blog/mongodb-database-monitoring/
-  tag: blog
+  tag: Blog
   text: Rastree y solucione problemas de rendimiento de MongoDB con Datadog Database
     Monitoring
 - link: https://www.datadoghq.com/blog/datadog-database-research/
-  tag: blog
+  tag: Blog
   text: Cómo las arquitecturas de microservicios han dado forma al uso de las tecnologías
     de bases de datos
+- link: https://www.datadoghq.com/blog/dbm-optimizing-costly-postgres-queries/
+  tag: Blog
+  text: 'Optimización de Postgres en Datadog: erradicación de consultas costosas con
+    Database Monitoring'
 title: Database Monitoring
 ---
 {{< learning-center-callout header="Únase a una sesión de seminario web de habilitación" hide_image="true" btn_title="Registrarse" btn_url="https://www.datadoghq.com/technical-enablement/sessions/?tags.topics-0=Database">}}
@@ -64,7 +68,7 @@ Datadog Database Monitoring proporciona una visibilidad profunda de las bases de
 
 ## Primeros pasos {#getting-started}
 
-Datadog Database Monitoring es compatible con versiones autohospedadas y administradas en la nube de **Postgres**, **MySQL**, **Oracle**, **SQL Server**, **MongoDB**, **Amazon DocumentDB** y **ClickHouse**. Para comenzar con Datadog Database Monitoring, configure su base de datos e instale el Datadog Agent. Para obtener instrucciones de configuración, seleccione su tecnología de base de datos:
+Datadog Database Monitoring es compatible con versiones autohospedadas y administradas en la nube de **Postgres**, **MySQL**, **MariaDB**, **Oracle**, **SQL Server**, **MongoDB**, **Amazon DocumentDB**, **ClickHouse** y **IBM Db2**. Para comenzar con Datadog Database Monitoring, configure su base de datos e instale el Datadog Agent. Para obtener instrucciones de configuración, seleccione su tecnología de base de datos:
 
 ### Postgres {#postgres}
 
@@ -76,7 +80,9 @@ Datadog Database Monitoring es compatible con versiones autohospedadas y adminis
   {{< image-card href="/database_monitoring/setup_postgres/alloydb" src="integrations_logos/google_cloud_alloydb.png" alt="Google Cloud SQL" image_width="80">}}
   {{< image-card href="/database_monitoring/setup_postgres/azure" src="integrations_logos/azure_db_for_postgresql.png" alt="PostgreSQL" >}}
   {{< image-card href="/database_monitoring/setup_postgres/heroku" src="integrations_logos/heroku.png" alt="PostgreSQL" >}}
-  {{< image-card href="/database_monitoring/setup_postgres/supabase" src="integrations_logos/supabase.png" alt="Supabase" >}}
+  {{< image-card href="/database_monitoring/setup_postgres/supabase/cloud" src="integrations_logos/supabase.png" alt="Supabase Cloud" title="Supabase Cloud" >}}
+  {{< image-card href="/database_monitoring/setup_postgres/supabase/agent" src="integrations_logos/supabase.png" alt="Supabase autohospedado" title="Supabase autohospedado" >}}
+  {{< image-card href="/database_monitoring/setup_postgres/lakebase" src="integrations_logos/databricks.png" alt="Databricks Lakebase" title="Databricks Lakebase" >}}
 {{< /card-grid >}}
 <p></p>
 
@@ -88,6 +94,14 @@ Datadog Database Monitoring es compatible con versiones autohospedadas y adminis
   {{< image-card href="/database_monitoring/setup_mysql/aurora" src="integrations_logos/aurora.png" alt="Aurora" >}}
   {{< image-card href="/database_monitoring/setup_mysql/gcsql" src="integrations_logos/google_cloudsql.png" alt="Google Cloud SQL" >}}
   {{< image-card href="/database_monitoring/setup_mysql/azure" src="integrations_logos/azure_db_for_mysql.png" alt="MySQL" >}}
+{{< /card-grid >}}
+<p></p>
+
+### MariaDB {#mariadb}
+
+{{< card-grid card_width="130px">}}
+  {{< image-card href="/database_monitoring/setup_mariadb/selfhosted" src="integrations_logos/mysql.png" alt="Autohospedado" title="Autohospedado" >}}
+  {{< image-card href="/database_monitoring/setup_mariadb/rds" src="integrations_logos/amazon_rds.png" alt="RDS" >}}
 {{< /card-grid >}}
 <p></p>
 
@@ -132,6 +146,15 @@ Datadog Database Monitoring es compatible con versiones autohospedadas y adminis
 {{< card-grid >}}
   {{< image-card href="/database_monitoring/setup_clickhouse/selfhosted" src="integrations_logos/clickhouse.png" alt="Autohospedado" title="Autohospedado" >}}
   {{< image-card href="/database_monitoring/setup_clickhouse/cloud" src="integrations_logos/clickhouse.png" alt="ClickHouse Cloud" title="ClickHouse Cloud" >}}
+{{< /card-grid >}}
+<p></p>
+
+<!-- vale Datadog.headings = NO -->
+### IBM Db2 {#ibm-db2}
+<!-- vale Datadog.headings = YES -->
+
+{{< card-grid >}}
+  {{< image-card href="/database_monitoring/setup_db2/selfhosted" src="integrations_logos/ibm_db2.png" alt="Autohospedado" title="Autohospedado" >}}
 {{< /card-grid >}}
 <p></p>
 

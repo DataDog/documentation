@@ -85,3 +85,13 @@ entries:
       - UpdateApplicationSecurityWafExclusionFilter
       - UpdateApplicationSecurityWafPolicy
     title: Document more Application Security WAF behaviour as served
+  - change_type: added
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42882
+    operations:
+      - CreateApplicationSecurityDataScanner
+      - DeleteApplicationSecurityDataScanner
+      - GetApplicationSecurityDataScanner
+      - ListApplicationSecurityDataScanners
+      - UpdateApplicationSecurityDataScanner
+    title: Add Application Security API data scanner endpoints in Preview

@@ -4938,7 +4938,7 @@
       "json": {
         "bucketKey": "api-upload-file/abc-def-123/2024-01-01T00:00:00_uuid.json"
       },
-      "html": "<div class=\"\"><div class=\"row   \">\n          <div class=\"col-12 first-column\">\n            <div  class=\"row table-row first-row  \">\n              <div class=\"col-4 column\">\n      <p class=\"key table-cell\">bucketKey&nbsp;[<em>required</em>]</p>\n    </div>\n              <div class=\"col-2 column\"><p class=\"table-cell\">string</p></div>\n              <div class=\"col-6 column\"><p class=\"table-cell\">The bucket key referencing the file to download.</p></div>\n            </div>\n            \n          </div>\n        </div></div>"
+      "html": "<div class=\"\"><div class=\"row   \">\n          <div class=\"col-12 first-column\">\n            <div  class=\"row table-row first-row  \">\n              <div class=\"col-4 column\">\n      <p class=\"key table-cell\">bucketKey&nbsp;[<em>required</em>]</p>\n    </div>\n              <div class=\"col-2 column\"><p class=\"table-cell\">string</p></div>\n              <div class=\"col-6 column\"><p class=\"table-cell\">The existing bucket key of a file uploaded to a Synthetic test. Copy it unchanged from the test configuration.\nThe key must belong to the test identified by <code>public_id</code>. Filenames and browser-run screenshot keys\nare not valid.</p></div>\n            </div>\n            \n          </div>\n        </div></div>"
     }
   },
   "GetTestFileMultipartPresignedUrls": {

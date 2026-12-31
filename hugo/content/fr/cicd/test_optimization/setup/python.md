@@ -77,7 +77,7 @@ Pour activer l'instrumentation des tests `pytest`, ajoutez l'option `--ddtrace` 
 pytest --ddtrace
 {{< /code-block >}}
 
-Si vous souhaitez également activer le reste des intégrations APM pour obtenir plus d'informations dans votre flamegraph, ajoutez l'option `--ddtrace-patch-all` :
+Si vous souhaitez également activer le reste des intégrations APM pour obtenir plus d'informations dans votre graphique de flammes, ajoutez l'option `--ddtrace-patch-all` :
 
 {{< code-block lang="shell" >}}
 pytest --ddtrace --ddtrace-patch-all
@@ -255,7 +255,7 @@ La méthode de classe `ddtrace.ext.test_visibility.api.Test.mark_fail()` contien
 
 La méthode `ddtrace.ext.test_visibility.api.TestExcInfo()` accepte trois paramètres positionnels :
 - `exc_type` : le type de l'exception rencontrée
-- `exc_value` : l'objet `BaseException` de l'exception
+- `exc_value` : l'objet `BaseException` pour l'exception
 - `exc_traceback` : l'objet `Traceback` pour l'exception
 
 ###### Informations sur le propriétaire du code {#codeowner-information}

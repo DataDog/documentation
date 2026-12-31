@@ -85,6 +85,10 @@ Secret Scanning을 설정하고 나면, 스캔된 리포지토리에 대한 각�
 - 리포지토리 가시성
 - {{< ui >}}Is Git History{{< /ui >}}
 
+### 런타임 컨텍스트를 활용한 보안 비밀 우선순위 지정 {#prioritize-secrets-with-runtime-context}
+
+Secret Scanning 결과는 각 결과가 매핑되는 서비스와 해당 서비스가 수반하는 런타임 위험을 보여줍니다: {{< ui >}}Service in Production{{< /ui >}}, {{< ui >}}Privileged Access{{< /ui >}} 및 {{< ui >}}Publicly Accessible{{< /ui >}}. {{< ui >}}Risks{{< /ui >}} facet을 사용하여 프로덕션 서비스의 보안 비밀에 집중하십시오. 자세한 내용은 [런타임 컨텍스트를 사용하여 결과 우선순위 지정][19]을 참조하십시오.
+
 ### 발견 결과에서 Jira 티켓 생성 {#create-jira-tickets-from-findings}
 
 모든 발견 사항에서 직접 양방향 Jira 티켓을 생성하여 기존 워크플로에서 문제를 추적하고 해결할 수 있습니다. 티켓 상태는 Datadog과 Jira 간에 계속 동기화됩니다. 자세한 정보는 [Jira와의 양방향 티켓 동기화][16]를 참조하세요.
@@ -127,3 +131,4 @@ Secret Scanning 사이드 패널에서 {{< ui >}}Declare incident{{< /ui >}}를 
 [16]: /ko/security/ticketing_integrations#bidirectional-ticket-syncing-with-jira
 [17]: /ko/security/code_security/secret_scanning/secret_validation/
 [18]: /ko/security/code_security/static_analysis/setup/#diff-aware-scanning
+[19]: /ko/security/code_security/runtime_context/

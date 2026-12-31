@@ -50,9 +50,13 @@ Lorsqu'un monitor est configuré pour [envoyer des renotifications][8] à une é
 
 - **La Page est résolue** : le monitor renvoie une notification et crée une nouvelle page, qui est routée via la politique d'escalade de l'équipe.
 - **La Page est accusée de réception** : le monitor renvoie une notification et la Page est redéclenchée, reprenant la politique d'escalade à l'étape qui était en cours lorsque la Page a été accusée de réception. 
-- **La Page est déclenchée** : si toutes les étapes de la politique d'escalade ont déjà été exécutées mais que personne n'a accusé réception de la Page, le monitor renvoie une notification et la Page est redéclenchée, redémarrant la politique d'escalade depuis le début.
+- **La Page est déclenchée** : si toutes les étapes de la politique d'escalade ont déjà été exécutées, une renotification du moniteur redéclenche la Page et relance la dernière étape de la politique d'escalade. Si la politique d'escalade n'a pas encore exécuté toutes les étapes, la renotification n'a aucun effet.
 
 ### Déclencher des pages par e-mail {#trigger-pages-through-email}
+
+{{< site-region region="gov" >}}
+<div class="alert alert-danger">Le déclenchement de Pages par e-mail n'est pas pris en charge sur {{< region-param key=dd_datacenter code="true" >}}.</div>
+{{< /site-region >}}
 
 Générez une adresse e-mail unique pour déclencher une page directement auprès des intervenants d'astreinte de l'équipe. Les e-mails envoyés à cette adresse suivent les politiques de routage et d'escalade configurées pour l'équipe.
 
@@ -93,6 +97,14 @@ Les Pages envoyées manuellement via Datadog sont toujours de `high` urgence.
 Les pages envoyées depuis Slack sont toujours de `high` urgence.
 
 Pour recevoir des notifications de Page dans Slack, consultez [Règles de routage][4].
+
+#### Via Microsoft Teams {#through-microsoft-teams}
+
+1. Installez l'[application Datadog pour Microsoft Teams][9].
+1. Dans n'importe quel canal ou discussion, saisissez `@Datadog page`.
+1. Sélectionnez une équipe à laquelle envoyer une Page.
+
+Les Pages envoyées depuis Microsoft Teams sont toujours de niveau d'urgence `high`.
 
 ## Répondre à une Page {#respond-to-a-page}
 
@@ -201,3 +213,4 @@ Pour ajouter un commentaire, ouvrez la Page et saisissez votre texte dans la sec
 [6]: /fr/incident_response/incident_management/
 [7]: https://app.datadoghq.com/on-call/pages
 [8]: /fr/monitors/notify/#renotify
+[9]: /fr/integrations/microsoft-teams/

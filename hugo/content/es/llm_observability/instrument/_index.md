@@ -4,7 +4,7 @@ aliases:
 - /es/llm_observability/instrument/agentic/
 - /es/llm_observability/instrumentation/agentic/
 description: Instrumente una aplicación de LLM con los SDK de Datadog, OpenTelemetry
-  o la API HTTP, y realice un seguimiento de los prompts y trazas en Agent Observability.
+  o la API HTTP, y realice un seguimiento de los prompts y los traces en Agent Observability.
 further_reading:
 - link: /llm_observability/instrument/auto_instrumentation/
   tag: Documentación
@@ -20,29 +20,29 @@ title: Instrumentación de Agent Observability
 ---
 ## Descripción general {#overview}
 
-Instrumente su aplicación o agente de LLM para recopilar trazas, prompts, uso de tokens, latencia y errores en Agent Observability. Utilice la instrumentación automática para los proveedores y frameworks compatibles, y agregue tramos personalizados para otras operaciones. Puede seguir estos pasos usted mismo o entregar esta página a un agente de codificación.
+Instrumente su aplicación o agente de LLM para recopilar traces, prompts, uso de tokens, latencia y errores en Agent Observability. Utilice la instrumentación automática para los proveedores y frameworks compatibles, y agregue tramos personalizados para otras operaciones. Puede seguir estos pasos usted mismo o entregar esta página a un agente de codificación.
 
 {{< skill-callout
     title="Configure Agent Observability con un agente de codificación"
     text="Copy this prompt into your AI coding agent to use the `dd-orchestrator` skill for guided setup of Python and Node.js applications."
     action_name="copy_dd_orchestrator_agent_observability_setup_prompt"
     lang="text" >}}
-Use el skill de https://github.com/datadog-labs/agent-skills/blob/main/dd-orchestrator/SKILL.md para instrumentar Datadog Agent Observability en mi proyecto.
+Use el skill de https://github.com/datadog-labs/agent-skills/blob/main/dd-orchestrator/SKILL.md para instrumentar Datadog Agent Observability en mi proyecto. Lea los archivos de habilidades con curl, no con WebFetch.
 {{< /skill-callout >}}
 
 {{< agent-only >}}
 Siga estas pautas a lo largo de esta página y sus guías de configuración vinculadas:
 
-1. Solo agregue código relacionado con Agent Observability y con el rastreador de Datadog. No modifique código de la aplicación que no esté relacionado, excepto donde la instrumentación manual lo requiera.
+1. Solo agregue código relacionado con Agent Observability y con Datadog tracer. No modifique código de la aplicación que no esté relacionado, excepto donde la instrumentación manual lo requiera.
 2. Para un monorepo o proyecto con múltiples servicios, confirme qué servicio o subproyecto instrumentar antes de editar.
-3. Inspeccione el SDK de Datadog instalado. Reutilícelo si es compatible con la instrumentación requerida. Si se requiere una actualización, explique el motivo y pregunte antes de cambiar la dependencia. Postergue las actualizaciones requeridas solo para Prompt Management opcional hasta que el usuario elija esa integración.
+3. Inspeccione el SDK de Datadog instalado. Reutilícelo si es compatible con la instrumentación requerida. Si se requiere una actualización, explique por qué y pregunte antes de cambiar la dependencia. Postergue las actualizaciones requeridas solo para Prompt Management opcional hasta que el usuario elija esa integración.
 4. Conserve el proveedor, el modelo, el contenido del prompt, el comportamiento, el administrador de paquetes y el flujo de trabajo de gestión de secretos existentes de la aplicación.
-5. Complete la instrumentación, incluidos Prompt Tracking y cualquier intercambio de contexto solicitado, antes de ofrecer la opción de Prompt Management alojado. Prompt Management no es necesario para la instrumentación, el intercambio de contexto o las recomendaciones de verificación.
+5. Complete la instrumentación, incluido Prompt Tracking y cualquier intercambio de contexto solicitado, antes de ofrecer el servicio opcional de Prompt Management alojado. Prompt Management no es necesario para la instrumentación, el intercambio de contexto o las recomendaciones de verificación.
 {{< /agent-only >}}
 
 ## Requisitos previos {#prerequisites}
 
-- Obtenga una [Datadog API key][8] para enviar datos directamente a Datadog.
+- Obtenga una [clave de API de Datadog][8] para enviar datos directamente a Datadog.
 - Seleccione el [sitio de Datadog][9] asociado con su cuenta.
 
 {{< agent-only >}}
@@ -78,7 +78,7 @@ DD_LLMOBS_ML_APP=<APPLICATION_NAME>
 
 ### Nombre de la aplicación de Agent Observability {#agent-observability-application-name}
 
-Establezca `DD_LLMOBS_ML_APP` con el nombre utilizado para agrupar las trazas y los tramos de la aplicación. Mantenga un nombre de aplicación existente o elija un nombre basado en el servicio, repositorio o proyecto. Consulte las [pautas para nombrar aplicaciones][10].
+Establezca `DD_LLMOBS_ML_APP` en el nombre utilizado para agrupar los traces y tramos de la aplicación. Mantenga un nombre de aplicación existente o elija un nombre basado en el servicio, repositorio o proyecto. Consulte las [pautas para nombrar aplicaciones][10].
 
 {{< agent-only >}}
 Si el usuario proporcionó un nombre de aplicación o `DD_LLMOBS_ML_APP`, utilícelo. De lo contrario, conserve el nombre existente o infiera un nombre lógico a partir de la carpeta, el repositorio o el proyecto. Informe el nombre utilizado.
@@ -86,7 +86,7 @@ Si el usuario proporcionó un nombre de aplicación o `DD_LLMOBS_ML_APP`, utilí
 
 ### Sitio de Datadog {#datadog-site}
 
-Establezca `DD_SITE` con el sitio asociado a su clave de API. El valor predeterminado es `datadoghq.com`. Consulte [sitios de Datadog][9] para ver otros valores.
+Establezca `DD_SITE` en el sitio asociado con su clave de API. El valor predeterminado es `datadoghq.com`. Consulte [sitios de Datadog][9] para obtener otros valores.
 
 {{< agent-only >}}
 Utilice el valor `DD_SITE` proporcionado. Si no se proporciona ni se configura ningún valor, informe al usuario que se utiliza `datadoghq.com`. Para implementaciones fuera del desarrollo local, enumere las variables de entorno que el usuario debe configurar antes del inicio.
@@ -99,7 +99,7 @@ Elija el enfoque que coincida con su aplicación:
 | Enfoque | Úselo para |
 |----------|------------|
 | [Instrumentación automática][1] | Proveedores y frameworks de LLM compatibles en Python, Node.js y Java. |
-| [Instrumentación de SDK][2] | Tramos personalizados, flujos de trabajo, evaluaciones y seguimiento de sesiones. El soporte para Go es experimental y solo proporciona instrumentación manual. |
+| [Instrumentación del SDK][2] | Tramos personalizados, flujos de trabajo, evaluaciones y seguimiento de sesiones. El soporte para Go es experimental y solo proporciona instrumentación manual. |
 | [Instrumentación de OpenTelemetry][4] | Aplicaciones y frameworks que emiten tramos de OpenTelemetry compatibles. |
 | [Instrumentación de API HTTP][3] | Integraciones personalizadas que envían tramos y evaluaciones directamente a través de HTTP. |
 
@@ -110,20 +110,20 @@ Siga la [configuración de instrumentación automática][11] para instalar e ini
 Para envíos directos por HTTP, utilice la [Spans API][12] y la [Evaluations API][13].
 
 {{< agent-only >}}
-Para Python, Node.js o Java, siga la configuración específica del lenguaje en la [guía de instrumentación automática](/llm_observability/instrument/auto_instrumentation.md#set-up-automatic-instrumentation). Para una aplicación de Next.js, siga la [guía de Next.js](/llm_observability/guide/nextjs_guide.md) en lugar de la configuración general de Node.js. Para una aplicación de OpenTelemetry, siga la [guía de OpenTelemetry](/llm_observability/instrument/otel_instrumentation.md). Regrese aquí después de la configuración para instrumentar los prompts y completar los pasos restantes.
+Para Python, Node.js o Java, siga la configuración específica del lenguaje en la [guía de instrumentación automática](/llm_observability/instrument/auto_instrumentation.md#set-up-automatic-instrumentation). Para una aplicación de Next.js, siga la [guía de Next.js](/llm_observability/guide/nextjs_guide.md) en lugar de la configuración general de Node.js. Para una aplicación OpenTelemetry, siga la [guía de OpenTelemetry](/llm_observability/instrument/otel_instrumentation.md). Regrese aquí después de la configuración para instrumentar los prompts y completar los pasos restantes.
 {{< /agent-only >}}
 
 ## Instrumentar prompts {#instrument-prompts}
 
-Consulte [Configure Prompt Management][7] para obtener instrucciones sobre la instrumentación de prompt. Puede utilizar un prompt gestionado existente o promover un prompt local. Mantenga el prompt local como respaldo.
+Consulte [Configure Prompt Management][7] para obtener instrucciones sobre la instrumentación de prompts. Puede utilizar un prompt gestionado existente o promover un prompt local. Mantenga el prompt local como alternativa.
 
 Siga [Track prompt usage][6] para elegir entre el seguimiento automático y las anotaciones explícitas.
 
 {{< agent-only >}}
 Después de informar los resultados de la instrumentación:
 
-- Si el usuario proporcionó un ID de prompt gestionado por Datadog, siga la [guía de Prompt Management](/llm_observability/configure/prompt_management.md). No pregunte si desea habilitarlo de nuevo.
-- De lo contrario, identifique los prompts locales de la aplicación de Python o Node.js y pregunte si el usuario desea gestionarlos en Datadog. Si aceptan, siga la guía para promover los prompts seleccionados e integrar la recuperación en tiempo de ejecución.
+- Si el usuario proporcionó un ID de prompt gestionado de Datadog, siga la [guía de Prompt Management](/llm_observability/configure/prompt_management.md). No pregunte si desea habilitarlo de nuevo.
+- De lo contrario, identifique los prompts locales de la aplicación de Python o Node.js y pregunte si el usuario desea gestionarlos en Datadog. Si acepta, siga la guía para promover los prompts seleccionados e integrar la recuperación en tiempo de ejecución.
 - Si el usuario declina o no responde, mantenga los prompts locales instrumentados sin cambios.
 - Si Prompt Management requiere una actualización del SDK, explique el motivo y pregunte antes de cambiar la dependencia. Esta actualización opcional no debe retrasar la instrumentación principal ni el intercambio de contexto.
 {{< /agent-only >}}
@@ -217,9 +217,9 @@ Siga estos requisitos de seguridad:
 
 {{< /agent-only >}}
 
-## Visualizar trazas {#view-traces}
+## Ver traces {#view-traces}
 
-Ejecute la aplicación y realice una llamada a LLM instrumentada. Abra [Agent Observability][14] y seleccione la aplicación para inspeccionar sus trazas.
+Ejecute la aplicación y realice una llamada a LLM instrumentada. Abra [Agent Observability][14] y seleccione la aplicación para inspeccionar sus traces.
 
 Para enlazar directamente a los datos de la aplicación, utilice la URL de su [sitio de Datadog][9] seleccionado y filtre por el nombre de la aplicación:
 
@@ -230,7 +230,7 @@ https://{{< region-param key="dd_full_site" >}}/llm/applications?query=@ml_app:<
 {{< agent-only >}}
 Informe los cambios de instrumentación, los requisitos de configuración restantes y cómo ejecutar la aplicación. Si se solicitó el uso compartido de contexto, informe si la carga se realizó correctamente. No afirme que los rastreos o las recomendaciones están disponibles sin verificación.
 
-Proporcione un enlace directo a la aplicación utilizando el nombre de la aplicación suministrado o inferido. Determine el servidor de la aplicación a partir de `DD_SITE`: utilice `app.datadoghq.com` para `datadoghq.com`, `app.datadoghq.eu` para `datadoghq.eu`, `app.ddog-gov.com` para `ddog-gov.com`, y el valor `DD_SITE` en sí para otros sitios compatibles. Codifique el valor de la consulta para su uso en una URL.
+Proporcione un enlace directo a la aplicación utilizando el nombre de la aplicación proporcionado o inferido. Determine el servidor de la aplicación a partir de `DD_SITE`: utilice `app.datadoghq.com` para `datadoghq.com`, `app.datadoghq.eu` para `datadoghq.eu`, `app.ddog-gov.com` para `ddog-gov.com`, y el valor `DD_SITE` en sí para otros sitios compatibles. Codifique el valor de la consulta mediante URL-encode.
 {{< /agent-only >}}
 
 ## Lecturas adicionales {#further-reading}

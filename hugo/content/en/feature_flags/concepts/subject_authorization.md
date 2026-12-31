@@ -37,6 +37,7 @@ The SDK sends the JWT alongside your existing Datadog client token. The client t
 
 | SDK | Minimum version |
 |-----|-----------------|
+| [Android][12] (`dd-sdk-android-flags`) | `3.17.0` |
 | [Browser][4] (`@datadog/openfeature-browser`) | `2.4.0` |
 | [iOS][11] (`DatadogFlags`) | `3.23.0` |
 
@@ -249,3 +250,4 @@ To recover, obtain a valid token for the requested subject and environment and s
 [9]: /api/latest/cloud-authentication/create-a-custom-oidc-provider/
 [10]: /api/latest/cloud-authentication/list-all-custom-oidc-providers/
 [11]: /feature_flags/client/ios/#authorize-assignment-downloads
+[12]: /feature_flags/client/android/#authorize-assignment-downloads

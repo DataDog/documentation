@@ -11,6 +11,10 @@ further_reading:
   text: Plan & Usage
 title: Visibilidad de costos para clientes que compran a través de un socio
 ---
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">La visibilidad de costos para los clientes que compran a través de un socio no está disponible para el <a href="/getting_started/site">sitio de Datadog</a> seleccionado ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 Si adquiere Datadog a través de un socio, puede obtener una mayor visibilidad de sus costos de Datadog a través de la página [Resumen de facturación][1] en su organización de Datadog. El Resumen de facturación proporciona una visualización única de sus costos estimados del mes a la fecha e históricos, un desglose diario de costos y la capacidad de agrupar costos por producto y suborganización, para que pueda comprender su gasto en Datadog en cualquier momento durante el período de facturación.
 
 {{< img src="account_management/plan_and_usage/bill-overview-main-light.png" alt="Página de Resumen de facturación que muestra el encabezado de resumen de costos y el gráfico de barras apiladas de Desglose de costos diarios." >}}
@@ -18,7 +22,7 @@ Si adquiere Datadog a través de un socio, puede obtener una mayor visibilidad d
 ## Características clave {#key-features}
 
 - **Costo estimado del mes a la fecha**: Vea un total acumulado de sus costos de Datadog en cualquier momento durante el mes, sin esperar su factura.
-- **Costo histórico**: Revise los costos de meses anteriores después de que cierre cada mes. Hay datos de hasta 15 meses atrás para cualquier contrato cuyas tarifas haya publicado su socio. Si su contrato cambia, los meses anteriores seguirán mostrando los costos según las tarifas de su contrato anterior.
+- **Costo histórico**: Revise los costos de meses anteriores después de que cierre cada mes. Los datos se remontan hasta 15 meses para cualquier contrato cuyas tarifas haya publicado su socio. Si su contrato cambia, los meses anteriores seguirán mostrando los costos según las tarifas de su contrato anterior.
 - **Desglose de costos diarios**: Visualice un gráfico de barras día a día de sus costos para detectar cambios en los costos a medida que ocurren.
 - **Agrupar por producto**: Desglose los costos por categoría de producto y dimensión de facturación, como servidores de infraestructura, registros indexados o métricas personalizadas.
 - **Agrupar por suborganización**: Si utiliza varias suborganizaciones de Datadog, filtre y vea los costos de cada una individualmente.
@@ -35,7 +39,6 @@ Su socio comparte sus tarifas con Datadog. Datadog utiliza esas tarifas y sus da
 - **Los clientes de Cloud Marketplace sin un acuerdo de reducción no son compatibles.** Si adquiere Datadog a través de AWS, Google Cloud o Azure Marketplace y no tiene un acuerdo de reducción, la visibilidad de costos no está disponible. Esta es una limitación de toda la plataforma que también afecta a algunos clientes directos.
 - **Los contratos heredados de proveedores de servicio gestionado (MSP) (muchos clientes bajo un mismo contrato) no son compatibles.**
 - **Los clientes que adquieren a través de dos socios de canal al mismo tiempo no son compatibles.** Si sus productos de Datadog pasan por dos revendedores (por ejemplo, de Datadog al Socio 1, al Socio 2 y a usted), la visibilidad de costos no está disponible.
-- **Las organizaciones GovCloud no son compatibles.**
 
 ### Precisión del costo estimado {#estimated-cost-accuracy}
 

@@ -1,0 +1,17 @@
+entries:
+  - change_type: added
+    date: '2026-12-21'
+    link: https://github.com/DataDog/documentation/pull/43286
+    operations:
+      - AddFolderItemParent
+      - AddFolderItems
+      - CreateFolder
+      - DeleteFolder
+      - GetFolder
+      - ListFolderItems
+      - ListFolders
+      - RemoveFolderItemParent
+      - RemoveFolderItems
+      - UpdateFolder
+      - UpdateFolderItemParent
+    title: Document notebook folders API in public preview

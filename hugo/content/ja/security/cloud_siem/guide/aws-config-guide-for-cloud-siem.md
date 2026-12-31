@@ -9,9 +9,9 @@ further_reading:
 - link: /security/cloud_siem/triage_and_investigate/investigate_security_signals
   tag: ドキュメント
   text: セキュリティシグナルエクスプローラーについて学ぶ
-- link: /security/cloud_siem/detect_and_monitor/custom_detection_rules/
+- link: /security/cloud_siem/detect_and_monitor/custom_detection_rules/create_rule
   tag: ドキュメント
-  text: 新しい検出ルールの作成
+  text: カスタム検出ルールを作成する
 - link: /getting_started/integrations/aws/
   tag: ドキュメント
   text: AWS の概要
@@ -20,45 +20,47 @@ further_reading:
   text: Datadog の Lambda 関数で AWS サービスのログを送信する
 - link: /logs/explorer/
   tag: ドキュメント
-  text: ログの調査方法
+  text: ログの探索方法
+- link: https://learn.datadoghq.com/courses/cloud-siem-configure-aws
+  tag: ラーニングセンター
+  text: AWS 用の Cloud SIEM を構成する
 title: Cloud SIEM のための AWS 構成ガイド
 ---
+## 概要 {#overview}
 
-## 概要
-
-Cloud SIEM は、Datadog で処理されたすべてのログに検出ルールを適用し、標的型攻撃や脅威インテリジェンスに記載された IP がシステムと通信している、あるいは安全でない構成などの脅威を検出します。この脅威は、トリアージするために[セキュリティシグナルエクスプローラー][1]でセキュリティシグナルとして表面化されます。
+Cloud SIEM は、標的型攻撃、脅威インテリジェンスに掲載された IP と自社システムとの通信、安全でない構成などの脅威を検出するために、Datadog で処理されたすべてのログに検出ルールを適用します。脅威は、トリアージのために [Security Signals エクスプローラー][1] に Security Signals として表示されます。
 
 このガイドでは、AWS CloudTrail のログから脅威の検出を開始できるように、次の手順を説明します。
 
-1. [Datadog の AWS インテグレーションを設定する](#set-up-aws-integration-using-cloudformation)
-2. [AWS CloudTrail のログを有効にする](#enable-aws-cloudtrail-logging)
+1. [Datadog の AWS インテグレーションをセットアップする](#set-up-aws-integration-using-cloudformation)
+2. [Enable AWS CloudTrail logs](#enable-aws-cloudtrail-logging)
 3. [AWS CloudTrail のログを Datadog に送信する](#send-aws-cloudtrail-logs-to-datadog)
-4. [Cloud SIEM でセキュリティシグナルのトリアージを行う](#use-cloud-siem-to-triage-security-signals)
+4. [Cloud SIEM で Security Signals のトリアージを行う](#use-cloud-siem-to-triage-security-signals)
 
-## CloudFormation を使った AWS インテグレーションの設定
+## CloudFormation を使った AWS インテグレーションの設定 {#set-up-aws-integration-using-cloudformation}
 
 {{% cloud-siem-aws-setup-cloudformation %}}
 
-## AWS CloudTrail のログを有効にする
+## Enable AWS CloudTrail logging {#enable-aws-cloudtrail-logging}
 
 {{% cloud-siem-aws-cloudtrail-enable %}}
 
-## AWS CloudTrail のログを Datadog に送信する
+## Send AWS CloudTrail logs to Datadog {#send-aws-cloudtrail-logs-to-datadog}
 
 {{% cloud-siem-aws-cloudtrail-send-logs %}}
 
-## Cloud SIEM でセキュリティシグナルのトリアージを行う
+## Cloud SIEM で Security Signals のトリアージを行う {#use-cloud-siem-to-triage-security-signals}
 
-Cloud SIEM は、設定した CloudTrail のログを含む、処理されたすべてのログに対して、すぐに検出ルールを適用します。検出ルールで脅威が検出されると、セキュリティシグナルが生成され、セキュリティシグナルエクスプローラーで確認することができます。
+Cloud SIEM は、設定したばかりの CloudTrail ログを含む、処理されたすべてのログに、すぐに使える検出ルールを適用します。Detection Rule によって脅威が検出されると、Security Signal が生成され、Security Signals エクスプローラーで表示できます。
 
-- [Cloud SIEM シグナルエクスプローラー][9]にアクセスして、脅威の表示とトリアージを行います。詳細は[セキュリティシグナルエクスプローラー][10]をご覧ください。
+- [Cloud SIEM Signals エクスプローラー][9] に移動して、脅威を表示し、トリアージします。詳細については、[Security Signals エクスプローラー][10] を参照してください。
 - また、[AWS CloudTrail ダッシュボード][11]を使って、異常なアクティビティを調査することも可能です。
 - ログに適用される[すぐに使える検出ルール][12]をご覧ください。
 - [新しいルール][13]を作成し、特定のユースケースにマッチした脅威を検出することができます。
 
-Cloud SIEM は処理されたすべてのログに検出ルールを適用するため、脅威検出のために [Kubernetes 監査ログ][15]や他のソースからのログを収集する方法については[アプリ内説明書][14]を参照してください。また、異なる [AWS サービス][16]を有効にして S3 バケットにログを記録し、脅威監視のために Datadog に送信することも可能です。
+Cloud SIEM は処理されたすべてのログに検出ルールを適用するため、[Kubernetes 監査ログ][15]やその他のソースからのログを脅威検出のために収集する方法については、[アプリ内の手順][14]を参照してください。また、さまざまな [AWS サービス][16]を有効にして S3 バケットにログを記録し、脅威監視のために Datadog に送信することもできます。
 
-## 参考資料
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

@@ -9,7 +9,7 @@ further_reading:
   tag: 학습 센터
   text: 대시보드 및 SLO를 사용하여 비즈니스 크리티컬 인사이트 생성
 - link: /agent/configuration/dual-shipping/
-  tag: 길라잡이
+  tag: 가이드
   text: Dual Shipping
 title: Datadog 사이트 시작하기
 ---
@@ -41,12 +41,13 @@ Datadog는 다음에 대한 책임을 집니다.
 | US2-FED | `https://us2.ddog-gov.com`  | `us2.ddog-gov.com`  | 미국       |
 | AP1     | `https://ap1.datadoghq.com` | `ap1.datadoghq.com` | 일본 |
 | AP2     | `https://ap2.datadoghq.com` | `ap2.datadoghq.com` | 호주 |
+| UK1     | `https://uk1.datadoghq.com` | `uk1.datadoghq.com` | UK        |
 
-사용자 지정 도메인(예: `demo.datadoghq.com`)을 사용하는 경우, 현재 사용 중인 사이트는 **My Preferences** 페이지 상단에서 확인할 수 있습니다.
+사용자 지정 도메인(예: `demo.datadoghq.com`)을 사용하는 경우, 현재 사용 중인 사이트는 {{< ui >}}My Preferences{{< /ui >}} 페이지 상단에서 확인할 수 있습니다.
 
 {{< img src="getting_started/site/site-in-preferences.png" alt="Datadog의 My Preferences 페이지 상단에 조직 이름과 사이트 URL이 표시됩니다." style="width:80%" >}}
 
-**My Preferences**으로 이동하려면, 왼쪽 하단 모서리에 있는 프로필 아바타를 클릭한 다음 메뉴에서 **My Preferences**를 선택합니다.
+{{< ui >}}My Preferences{{< /ui >}}로 이동하려면 왼쪽 하단 모서리에 있는 프로필 아바타를 클릭한 다음 메뉴에서 {{< ui >}}My Preferences{{< /ui >}}를 선택하십시오.
 
 {{< img src="getting_started/site/my-preferences-menu.png" alt="Datadog 계정 메뉴는 왼쪽 하단 내비게이션에서 프로필 아바타를 클릭하여 접근할 수 있으며, 개인 설정 아래에 My Preferences 옵션이 표시됩니다." style="width:80%" >}}
 
@@ -62,17 +63,19 @@ Datadog 사이트마다 인스턴스의 보안 요구 사항에 따라 지원 �
 
 {{< img src="getting_started/site/site-selector-gs-with-tags.png" alt="설명서 사이트 오른쪽에 있는 사이트 선택 드롭다운 메뉴" style="width:100%" >}}
 
-예를 들어, 정부 사이트용 Datadog 설명서를 보려면 **US1-FED** 또는 **US2-FED**를 선택합니다.
+예를 들어, Datadog for Government 사이트의 설명서를 보려면 {{< ui >}}US1-FED{{< /ui >}} 또는 {{< ui >}}US2-FED{{< /ui >}}를 선택하십시오.
 
 ## 정부용 Datadog 사이트 접속 {#access-the-datadog-for-government-sites}
 
+Datadog for Government를 시작하려면 [fed-sales@datadoghq.com][4]으로 이메일을 보내십시오. Security 및 규정 준수 제어와 프레임워크에 대한 자세한 내용은 [Security page][1]를 참조하십시오.
+
 ### US1-FED {#us1-fed}
 
-정부용 Datadog 사이트(US1-FED)는 Datadog의 FedRAMP Moderate 인증 사이트입니다. US1-FED는 미국 정부 기관 및 협력 기관이 애플리케이션과 인프라를 모니터링할 수 있도록 설계되었습니다. US1-FED의 보안 및 규정 준수 통제 및 프레임워크에 대한 정보와 FedRAMP 지원 방법에 대해서는 [Security 페이지][1]를 참조하세요.
+Datadog for Government 사이트(US1-FED)는 Datadog의 FedRAMP High 인증 사이트입니다. US1-FED는 미국 정부 기관 및 협력 기관이 애플리케이션과 인프라를 모니터링할 수 있도록 설계되었습니다.
 
 ### US2-FED {#us2-fed}
 
-US2-FED는 현재 IL5 인증 절차가 진행 중인 정부용 Datadog 사이트입니다. US2-FED는 미국 정부 기관 및 협력 기관의 애플리케이션 및 인프라를 모니터링할 수 있도록 설계되었습니다. 자세한 내용은 [fedramp@datadoghq.com][4]으로 문의하세요.
+US2-FED는 현재 IL5 인증 절차가 진행 중인 정부용 Datadog 사이트입니다. US2-FED는 미국 정부 기관 및 협력 기관의 애플리케이션 및 인프라를 모니터링할 수 있도록 설계되었습니다.
 
 ## 추가 자료 {#further-reading}
 
@@ -81,4 +84,4 @@ US2-FED는 현재 IL5 인증 절차가 진행 중인 정부용 Datadog 사이트
 [1]: https://www.datadoghq.com/security/
 [2]: /ko/agent/configuration/dual-shipping/
 [3]: /ko/real_user_monitoring/#supported-endpoints-for-sdk-domains
-[4]: mailto:fedramp@datadoghq.com
+[4]: mailto:fed-sales@datadoghq.com

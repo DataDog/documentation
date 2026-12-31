@@ -166,12 +166,14 @@ La procédure ci-dessous met en évidence les parties de la configuration spéci
 1. Dans le message {{< ui >}}User{{< /ui >}}, rédigez le prompt qui injecte les données de trace en utilisant `{{spans...}}` paths. The autocomplete dropdown adapts to trace scope and lists every field available on the selected sample trace. The `{{span_input}}` and `{{span_output}}` aliases are not available in trace scope—reference span data through the `au lieu du tableau `spans`. Modèles courants :
 
    ```
-   {{spans}}                                         # JSON de chaque span dans la trace
-   {{spans[0].meta.input.value}}                     # Premier span uniquement
-   {{spans[*].name}}                                 # Tous les noms de spans, séparés par des retours à la ligne
-   {{spans[name:my-span].meta.input.value}}          # Filtrer les spans par attribut
-   {{spans[meta.span.kind:llm].meta.output.value}}   # Sorties de tous les spans de type LLM
-   {{*}}                                             # Charge utile complète de la trace au format JSON
+   {{spans}}                                                                        # JSON of every span in the trace
+   {{spans[0].meta.input.value}}                                                    # First span only
+   {{spans[*].name}}                                                                # All span names, joined with newlines
+   {{spans[name:my-span].meta.input.value}}                                         # Filter spans by attribute
+   {{spans[meta.span.kind:llm].meta.output.value}}                                  # All LLM-kind spans' outputs
+   {{spans[meta.span.kind:tool].(name,status,meta.input,meta.output,meta.error)}}   # Paired fields per tool span
+   {{spans[meta.span.kind:tool].(-meta.metadata)}}                                  # Tool spans without metadata
+   {{*}}                                                                            # Entire trace payload as JSON
    ```
 
    See [Prompt Templating][3] for the full reference.
@@ -220,7 +222,7 @@ Intégrez les résultats de l'évaluation au niveau de la trace dans des [monito
   over last_15m
   ```
 
-- **Acheminer les échecs vers une file d'attente d'annotation.** Configurez une [Règle d'automatisation][8] qui correspond à `@evaluation.<evaluation_name>.assessment:fail` et ajoute la trace à une file d'attente d'annotation pour un réviseur humain. Cela ferme la boucle sur les erreurs d'évaluation : les traces échouées sont revues, les erreurs d'étiquetage sont corrigées, et les corrections constituent le jeu de données que vous utilisez pour affiner le prompt de l'évaluateur.
+- **Acheminer les échecs vers une file d'attente d'annotation.** Configurez une [Règle d'automatisation][8] qui correspond à `@evaluation.<evaluation_name>.assessment:fail` et ajoute la trace à une file d'attente d'annotation pour un réviseur humain. Cela ferme la boucle sur les erreurs d'évaluation : les traces échouées sont revues, les erreurs d'étiquetage sont corrigées, et les corrections constituent le jeu de données que vous utilisez pour affiner le prompt de l'évaluateur.
 
 ## Autorisations {#permissions}
 

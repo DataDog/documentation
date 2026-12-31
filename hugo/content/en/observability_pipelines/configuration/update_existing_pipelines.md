@@ -20,9 +20,39 @@ See [Export a Pipeline Configuration to JSON or Terraform][4] if you want to pro
 1. Select the pipeline you want to update.
 1. Click {{< ui >}}Edit Pipeline{{< /ui >}} in the top right corner.
 1. Make changes to the pipeline.
-	- If you are updating the source or destination settings shown in the tiles, or updating and adding processors, make the changes and then click {{< ui >}}Deploy Changes{{< /ui >}}.
+	- To review your changes before you deploy them, see the [View changes since the last deployment](#view-changes-since-the-last-deployment) section.
+	- If you are updating the source or destination settings shown in the tiles, or updating and adding processors, make the changes and then click {{< ui >}}Next: Deploy Changes{{< /ui >}}.
 	- To update source or destination environment variables, click {{< ui >}}Go to Worker Installation Steps{{< /ui >}} and see [Update source or destination environment variables](#update-source-or-destination-environment-variables) for instructions.
 1. If you add, update, or delete a source, destination, or corresponding secrets, you must restart the Worker using a command such as `sudo systemctl restart observability-pipelines-worker` for the change to take effect.
+
+### View changes since the last deployment
+
+Before you deploy, you can review the changes you made to the pipeline since it was last deployed. The changes view is read-only. If the pipeline has no changes since the last deployment, {{< ui >}}Next: Deploy Changes{{< /ui >}} and its dropdown are disabled.
+
+1. Click the dropdown arrow next to {{< ui >}}Next: Deploy Changes{{< /ui >}}.
+1. Select {{< ui >}}View changes since last deploy{{< /ui >}}.
+
+The pipeline graph opens and compares your changes with the last deployed version (**Since Version N**). Components that changed are labeled:
+
+| Label        | Description                                                                |
+|--------------|----------------------------------------------------------------------------|
+| **Added**    | The component is new since the last deployment.                            |
+| **Removed**  | The component was in the last deployed version but is not in your changes. |
+| **Modified** | The component's configuration changed since the last deployment.           |
+| **Moved**    | The component is in both versions but in different positions in the configuration. |
+
+{{< img src="observability_pipelines/view_changes_since_last_deploy.png" alt="Changes view with an added Quota processor and processor group, a modified Edit Fields, and a removed Filter processor." style="width:100%;" >}}
+
+In the changes view, you can:
+
+- Click the changes summary (for example, **2 added 1 removed 1 modified**) to see a list of all changes. Use the {{< ui >}}Show{{< /ui >}} dropdown menu to filter the list to added, removed, or modified components.
+- Click the **</>** icon on a component, then click {{< ui >}}Diff{{< /ui >}} to compare its configuration with the last deployed version. Click {{< ui >}}JSON{{< /ui >}} to see the component's configuration without the comparison.
+- Click {{< ui >}}View Diff{{< /ui >}} to compare the full JSON configuration of the pipeline with the last deployed version. The last deployed version is on the left, and your changes are on the right.
+- Click the dropdown arrow next to {{< ui >}}View Diff{{< /ui >}} and select {{< ui >}}View Raw JSON{{< /ui >}} to see the pipeline's full JSON configuration with your changes.
+
+Click the **X** in the top right corner to close the changes view and return to editing the pipeline.
+
+After you deploy, Observability Pipelines saves the changes as a new version of the pipeline. See [Pipeline Version History][5] for more information.
 
 ### Update source or destination environment variables
 
@@ -279,7 +309,7 @@ On the Worker installation page:
     -p 8282:8088 datadog/observability-pipelines-worker run
     ```
 1. Click {{< ui >}}Navigate Back{{< /ui >}} to go back to the Observability Pipelines edit pipeline page.
-1. Click {{< ui >}}Deploy Changes{{< /ui >}}.
+1. Click {{< ui >}}Next: Deploy Changes{{< /ui >}}.
 
 {{% /tab %}}
 {{% tab "Kubernetes" %}}
@@ -301,7 +331,7 @@ On the Worker installation page:
     datadog/observability-pipelines-worker
     ```
 1. Click {{< ui >}}Navigate Back{{< /ui >}} to go back to the Observability Pipelines edit pipeline page.
-1. Click {{< ui >}}Deploy Changes{{< /ui >}}.
+1. Click {{< ui >}}Next: Deploy Changes{{< /ui >}}.
 
 [101]: /resources/yaml/observability_pipelines/v2/setup/values.yaml
 
@@ -334,7 +364,7 @@ If you prefer not to use the one-line installation script, follow these step-by-
     sudo systemctl restart observability-pipelines-worker
     ```
 1. Click {{< ui >}}Navigate Back{{< /ui >}} to go back to the Observability Pipelines edit pipeline page.
-1. Click {{< ui >}}Deploy Changes{{< /ui >}}.
+1. Click {{< ui >}}Next: Deploy Changes{{< /ui >}}.
 
 {{% /tab %}}
 {{% tab "Linux (RPM)" %}}
@@ -365,7 +395,7 @@ If you prefer not to use the one-line installation script, follow these step-by-
     sudo systemctl restart observability-pipelines-worker
     ```
 1. Click {{< ui >}}Navigate Back{{< /ui >}} to go back to the Observability Pipelines edit pipeline page.
-1. Click {{< ui >}}Deploy Changes{{< /ui >}}.
+1. Click {{< ui >}}Next: Deploy Changes{{< /ui >}}.
 
 {{% /tab %}}
 {{% tab "CloudFormation" %}}
@@ -378,7 +408,7 @@ If you prefer not to use the one-line installation script, follow these step-by-
 1. Review and check the necessary permissions checkboxes for IAM. Click {{< ui >}}Submit{{< /ui >}} to create the stack. CloudFormation handles the installation at this point; the Worker instances are launched, the necessary software is downloaded, and the Worker starts automatically.
 1. Delete the previous CloudFormation stack and resources associated with it.
 1. Click {{< ui >}}Navigate Back{{< /ui >}} to go back to the Observability Pipelines edit pipeline page.
-1. Click {{< ui >}}Deploy Changes{{< /ui >}}.
+1. Click {{< ui >}}Next: Deploy Changes{{< /ui >}}.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -387,3 +417,4 @@ If you prefer not to use the one-line installation script, follow these step-by-
 [2]: /api/latest/observability-pipelines/#update-a-pipeline
 [3]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/observability_pipeline
 [4]: /observability_pipelines/configuration/export_pipeline_configuration/
+[5]: /observability_pipelines/configuration/version_history/

@@ -6,6 +6,8 @@
     "node": ">=24.0.0"
   },
   "scripts": {
+    "//postinstall": "Installs the repository's git hooks (see ../.githooks/install.sh). Hugo's postinstall runs the same script, so the hooks get installed whichever site you work on. Skips when .githooks/ is not checked out, as in sparse CI checkouts.",
+    "postinstall": "test ! -f ../.githooks/install.sh || sh ../.githooks/install.sh",
     "//deps": "Everything `astro dev` and `astro build` need in place before they run, chained explicitly because Yarn Berry ignores arbitrary pre* hooks. Every dev and build script starts with this or its :dev variant, so adding a prerequisite means editing one line rather than six. The Astro CI job runs `yarn build:preview` (DataDog/documentation-ci, ci-templates/base.yml), so CI picks these up too.",
     "deps": "yarn build:ask-ai && yarn fetch:spec && yarn fetch:examples",
     "//deps:dev": "The dev-server variant. Only difference is --best-effort, which downgrades an unreachable network to a warning so the dev server still starts; no build:* script may use it, or a build could ship API pages with missing code-example tabs.",
@@ -18,6 +20,8 @@
     "fetch:examples": "node scripts/fetchApiCodeExamples.ts",
     "//fetch:spec": "Stages the API spec bundle (full_spec.yaml, CodeExamples.json, translate_*.json) into api-spec/, which the @api-spec alias reads; part of `deps`. Typecheck and the headless tests read it too, so they run it with --best-effort: they ship nothing, so a stale tree is acceptable there, whereas no build:* script may use the flag. Reads production by default, or the prefix FF_API_DOCS_S3_PATH names. A repeat run is one conditional request that S3 answers 304 when nothing changed; run `yarn fetch:spec --force` to re-download, or pass --bundle <path> to stage a local tarball instead of the network.",
     "fetch:spec": "node scripts/fetchApiSpec.ts",
+    "//validate:spec": "Checks that a spec renders, without publishing: stages it with `fetch:spec --from <dir>`, then runs the full-spec integration tests and builds every API page (astro build directly, so `yarn deps` can't refetch the spec under test). The datadog-api-spec repository runs it as a required check on spec pull requests. Pass --tests-only to skip the page build.",
+    "validate:spec": "node scripts/validateSpec.ts",
     "dev": "yarn deps:dev && astro dev --port 4321",
     "dev:proxied": "yarn deps:dev && PROXIED=1 astro dev --port 4321",
     "build": "yarn deps && DOCS_SITE_URL=http://localhost:4322 astro build",

@@ -39,6 +39,8 @@ Historical Metrics Ingestion を有効にして、同じタイムスタンプと
 
 ## 構成 {#configuration}
 
+一括設定を含め、Historical Metrics Ingestion を有効または無効にするには、Historical Metrics Config Write（[`late_metrics_config_write`][6]）権限が必要です。
+
 特定のメトリクスについて過去のメトリクスの取り込みを有効にするには、以下を実行します。
 1. [Metrics Catalog ページ][1]に移動します。
 1. Historical Metrics Ingestion を有効にしたいメトリクスの名前をクリックして、メトリクスの詳細サイドパネルを開きます。
@@ -488,3 +490,4 @@ Metric Name Pricing モデルの詳細については、[Custom Metrics の Metr
 [3]: /ja/account_management/billing/custom_metrics/
 [4]: https://app.datadoghq.com/billing/usage
 [5]: /ja/account_management/billing/metric_name_pricing/
+[6]: /ja/account_management/rbac/permissions/#metrics

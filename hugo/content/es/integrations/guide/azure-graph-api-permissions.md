@@ -1,32 +1,41 @@
 ---
+description: Otorgue permisos de Microsoft Graph API al registro de su aplicación
+  de Azure para que la integración de Datadog-Azure pueda obtener los detalles del
+  inquilino.
 further_reading:
 - link: /integrations/azure/
   tag: Documentación
-  text: Integración de Datadog y Azure
-title: Permisos de la API de Microsoft Graph para la monitorización de Azure
+  text: Integración de Datadog-Azure
+title: Permisos de la API de Microsoft Graph para monitorear Azure
 ---
+Para obtener los detalles del registro de la aplicación de Azure, la [integración de Datadog-Azure][1] requiere acceso a la [Microsoft Graph API][2], la cual se consulta a nivel de inquilino.
 
-Para obtener los detalles de registro de la aplicación de Azure, [la integración de Datadog y Azure][1] requiere acceso a la [API de Microsoft Graph][2], que se consulta a nivel de inquilino.
+**Nota**: En el mosaico de integración de Azure en Datadog, si hay varios registros de aplicaciones (ID de cliente) utilizados para el mismo inquilino, solo necesita permisos en un registro de aplicación.
 
-**Nota**: En el cuadro de integración de Azure en Datadog, si hay varios registros de aplicación (ID de cliente) utilizados para el mismo inquilino, solo necesitas permisos en un registro de aplicación.
+## Configuración {#setup}
 
-## Configuración
-
-1. En tu portal de Azure, ve a la página **App registrations** (Registros de aplicaciones). Haz clic en el registro de la aplicación que deseas modificar.
-2. En la barra lateral izquierda, en la sección _Manage_ (Gestionar), haz clic en **API permissions** (Permisos de API). 
-3. Haz clic en **+ Add a permission** (+ Añadir un permiso).
-4. En el panel que se abre, selecciona **Microsoft Graph**.
-5. En la página siguiente, selecciona (Permisos de aplicación). A continuación, en _Select permissions_ (Seleccionar permisos), busca y habilita cada uno de los siguientes permisos. 
+1. En su portal de Azure, vaya a la página **App registrations**. Haga clic en el registro de la aplicación que desea modificar.
+2. En la barra lateral izquierda, en la sección _Manage_, haga clic en **API permissions**. 
+3. Haga clic en **+ Add a permission**.
+4. En el panel que se abre, seleccione **Microsoft Graph**.
+5. En la siguiente página, seleccione **Application permissions**. Luego, en _Select permissions_, busque y habilite cada uno de los siguientes permisos. 
+   - `AdministrativeUnit.Read.All`
    - `Application.Read.All`
+   - `AuditLog.Read.All`
    - `Directory.Read.All`
+   - `Domain.Read.All`
+   - `EntitlementManagement.Read.All`
    - `Group.Read.All`
    - `Policy.Read.All`
+   - `PrivilegedAssignmentSchedule.Read.AzureADGroup`
+   - `PrivilegedEligibilitySchedule.Read.AzureADGroup`
+   - `RoleManagement.Read.All`
    - `User.Read.All`
+     
+   Haga clic en la casilla de verificación de la izquierda y luego en el botón **Add permissions** de la parte inferior para agregar cada permiso.
+   {{< img src="integrations/guide/azure-graph-api-permissions/permission-select-1.png" alt="Panel para agregar permisos de Microsoft Graph API. Está seleccionada la opción \"Application permissions\". En la sección \"Select permissions\", un usuario escribió \"Application.Read.All\". En la sección de abajo, bajo \"Application (1)\", el permiso Application.Read.All aparece junto a una casilla de verificación seleccionada.">}}
 
-   Haz clic en la casilla de la izquierda y en el botón **Add permissions** (Añadir permisos) de la parte inferior para añadir cada permiso.
-   {{< img src="integrations/guide/azure-graph-api-permissions/permission-select-1.png" alt="Panel para añadir permisos de la API de Microsoft Graph. 'Permisos de aplicación' está seleccionado. En la sección 'Seleccionar permisos', un usuario ha tipeado en 'Application.Read.All'. En la sección a continuación, en 'Application (1)', el permiso Application.Read.All aparece al lado de la casilla seleccionada.">}}
-
-## Leer más
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

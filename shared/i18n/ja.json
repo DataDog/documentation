@@ -21,7 +21,7 @@
     "other": "すべてのシステム、アプリケーション、サービスからデータを収集"
   },
   "graphing_sentence": {
-    "other": "データを可視化して<br>インサイトを得る"
+    "other": "データを視覚化して<br>インサイトを得る"
   },
   "alerting_sentence": {
     "other": "モニターと通知を<br>作成および管理する"
@@ -30,25 +30,25 @@
     "other": "コードをインスツルメントして<br>パフォーマンスを向上させる"
   },
   "developer_tools_sentence": {
-    "other": "カスタムメトリクスを収集し<br>&amp; 新しいインテグレーションを作成"
+    "other": "カスタムメトリクスを収集して<br>新しいインテグレーションを作成する"
   },
   "help_sentence": {
     "other": "知識豊富で親しみやすいソリューションエンジニアがサポートします。"
   },
   "email_support_sentence": {
-    "other": "<a href=\"http://help.datadoghq.com\" target=\"_blank\" rel=\"noopener\">Datadog サポート Web サイト</a>にアクセスして、サポートチームにお問い合わせください。(すべてのサイト)<br><br> サポート Web サイトへのログイン方法の詳細については、<a href=\"https://docs.datadoghq.com/account_management/faq/access-your-support-ticket\" target=\"_blank\">「サポートチケットへのアクセス」</a>を参照してください。"
+    "other": "<a href=\"http://help.datadoghq.com\" target=\"_blank\" rel=\"noopener\">Datadog のサポートウェブサイト</a>から、サポートチームにお問い合わせいただけます。(すべてのサイト)<br><br> サポートウェブサイトへのログイン方法については、「<a href=\"https://docs.datadoghq.com/account_management/faq/access-your-support-ticket\" target=\"_blank\">サポートチケットへのアクセス</a>」を参照してください。"
   },
   "live_chat_support_sentence": {
-    "other": "Datadog サポートチームと、月曜日から金曜日の 10:00 から 19:00 (東部標準時間) まで、アプリ内チャットでチャットできます。ベストプラクティスについては、<a href=\"https://docs.datadoghq.com/getting_started/support/#reaching-out-on-chat\" target=\"_blank\" rel=\"noopener\">「チャットでのお問い合わせ」</a>を参照してください。"
+    "other": "<a href=\"https://app.datadoghq.com/\" target=\"_blank\" rel=\"noopener\">Datadog</a> で、[Support] (サポート) > [Live Chat with Human] (人間の担当者とのライブチャット) の順にクリックすると、サポートチームとチャットできます (月曜日から金曜日の 10:00 から 19:00 (米国東部時間))。ベストプラクティスについては、「<a href=\"https://docs.datadoghq.com/getting_started/support/#reaching-out-on-chat\" target=\"_blank\" rel=\"noopener\">チャットでのお問い合わせ</a>」を参照してください。"
   },
   "event_stream_support_sentence": {
-    "other": "<a href=\"http://chat.datadoghq.com/\" target=\"_blank\" rel=\"noopener\">Slack Community プログラム</a>は、Datadog ユーザーが Datadog ユーザーのために構築したネットワークで、互いに質問への回答を見つけたり、製品のヒントやコツを共有したりすることができます。"
+    "other": "<a href=\"http://chat.datadoghq.com/\" target=\"_blank\" rel=\"noopener\">Slack Community プログラム</a>は、Datadog ユーザーが自分たちのために作成したネットワークです。お互いの質問に答えたり、製品の便利な情報やコツを共有したりできます。"
   },
   "foundation_enablement_sentence": {
-    "other": "<a href=\"https://dtdg.co/fe_sessions\" target=\"_blank\" rel=\"noopener\">お申し込み</a>いただくと、Datadog のさまざまな機能や製品について、専門家が指導する基礎知識習得のためのライブセッションに参加できます。"
+    "other": "<a href=\"https://dtdg.co/fe_sessions\" target=\"_blank\" rel=\"noopener\">お申込み</a>いただくと、Datadog のさまざまな機能や製品の基本について専門家が説明するライブセッションにご参加いただけます。"
   },
   "learning_center_sentence": {
-    "other": "セルフガイド形式の <a href=\"https://dtdg.co/47QnE99\" target=\"_blank\" rel=\"noopener\">ハンズオンコース</a>で、Datadog の主要なコンセプトを学び、実践できます。"
+    "other": "自己学習形式の<a href=\"https://dtdg.co/47QnE99\" target=\"_blank\" rel=\"noopener\">演習コース</a>で、主な Datadog のコンセプトを学び、実践することができます。"
   },
   "learning_resources": {
     "other": "学習リソース"
@@ -57,7 +57,7 @@
     "other": "無料の学習リソースを通じて、Datadog プラットフォームに関する知識を深めることができます。"
   },
   "webinars_sentence": {
-    "other": "さまざまな製品トピックに関する、今後開催される <a href=\"https://dtdg.co/3PeuldT\" target=\"_blank\" rel=\"noopener\">Datadog ウェビナー</a>に参加したり、録画されたウェビナーを視聴したりできます。"
+    "other": "さまざまな製品トピックに関する、今後開催される <a href=\"https://dtdg.co/3PeuldT\" target=\"_blank\" rel=\"noopener\">Datadog ウェビナー</a>に参加するか、録画済みのウェビナーを視聴します。"
   },
   "agent_started_sentence": {
     "other": "Agent の使用を開始するには、プラットフォームを選択してください。"
@@ -182,7 +182,7 @@
     "other": "サポートチームとの<br>ライブチャット"
   },
   "event_stream_messaging": {
-    "other": "Slack で<br>お問い合わせ"
+    "other": "Slack での<br>お問い合わせ"
   },
   "learning_center": {
     "other": "Datadog<br>ラーニングセンター"
@@ -317,9 +317,15 @@
     "other": "ヒント"
   },
   "site_support_banner": {
-    "other": "This product is not supported for your selected <a href=\"/getting_started/site\">Datadog site</a>."
+    "other": "この製品は、選択した <a href=\"/getting_started/site\">Datadog サイト</a>ではサポートされていません。"
   },
   "site_support_banner_plaintext": {
-    "other": "This product or feature is not supported for the following sites:"
+    "other": "この製品または機能は、以下のサイトではサポートされていません。"
+  },
+  "home_enablement_banner_title": {
+    "other": "60 分間のライブセッションで Datadog の基礎を学びます。"
+  },
+  "home_enablement_banner_cta": {
+    "other": "セッションを表示 >"
   }
 }

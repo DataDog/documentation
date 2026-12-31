@@ -253,9 +253,55 @@ Para los otros CRD, siga estos pasos para recopilar los recursos personalizados 
       ```
 
    {{% /tab %}}
+   {{% tab "OpenTelemetry" %}}
+
+   Cuando carga datos en Kubernetes Explorer mediante el [OpenTelemetry Collector][1] o el [OpenTelemetry Kube Stack][2], los recursos personalizados no se recopilan automáticamente. Enumere cada recurso personalizado en el receiver `k8sobjects` y otorgue al collector acceso de lectura a ese recurso. El preset `kubernetesObjects` agrega los objetos que enumera a los recursos principales que ya recopila.
+
+   El CRD debe estar instalado en el clúster antes de que despliegue el collector.
+
+   1. Otorgue al collector acceso de lectura a cada recurso personalizado. Agregue una entrada de nivel superior `clusterRole.rules` que otorgue los verbos `get`, `list` y `watch` en el recurso. El siguiente ejemplo otorga acceso a los recursos personalizados de Argo Rollouts y Datadog:
+
+      ```yaml
+      clusterRole:
+        rules:
+          - apiGroups: ["argoproj.io"]
+            resources: ["rollouts"]
+            verbs: ["get", "list", "watch"]
+          - apiGroups: ["datadoghq.com"]
+            resources:
+              - datadoginstrumentations
+            verbs: ["get", "list", "watch"]
+      ```
+
+   1. Agregue cada recurso personalizado a la lista `objects` del receiver. Para cada recurso, agregue dos entradas: una con `mode: pull` para snapshots completos periódicos y otra con `mode: watch` para actualizaciones en tiempo real. Establezca `name` en el nombre en plural del recurso y `group` en su grupo de API.
+
+      ```yaml
+      k8sobjects:
+        interval: 3m
+        objects:
+          - name: rollouts
+            group: argoproj.io
+            mode: watch
+          - name: rollouts
+            group: argoproj.io
+            mode: pull
+          - name: datadoginstrumentations
+            group: datadoghq.com
+            mode: watch
+          - name: datadoginstrumentations
+            group: datadoghq.com
+            mode: pull
+      ```
+
+   1. Actualice su release de Helm con el archivo de values actualizado.
+
+   [1]: /containers/monitoring/kubernetes_explorer/?tab=opentelemetrycollector#enable-kubernetes-explorer
+   [2]: /containers/monitoring/kubernetes_explorer/?tab=opentelemetrykubestack#enable-kubernetes-explorer
+
+   {{% /tab %}}
    {{< /tabs >}}
 
-   Cada `<CUSTOM_RESOURCE_NAME>` debe usar el formato `group/version/kind`.
+   Para el Datadog Agent, cada `<CUSTOM_RESOURCE_NAME>` debe usar el formato `group/version/kind`.
 
 1. En la ventana modal, bajo **Select indexed fields for filtering/sorting**, seleccione los campos que desea indexar del recurso personalizado para filtrar y ordenar. Para algunos CRD, Datadog proporciona una configuración predeterminada. Puede seleccionar campos adicionales si es necesario.
 

@@ -9,187 +9,199 @@ further_reading:
   text: Datadog On-Call
 - link: /incident_response/incident_management/
   tag: ドキュメント
-  text: Incident Management
-title: Page
+  text: インシデント管理
+title: ページ
 ---
-Page とは、On-Call 担当者の対応が必要なアラートのことです。Page は以下のライフサイクルをたどります。
+ページとは、オンコール担当者の対応が必要なアラートのことです。ページは以下のライフサイクルを経て進行します。
 
-- **トリガー済み**: Page は送信されましたが、まだ誰も対応していません。エスカレーションポリシーは設定に従って実行され、定義された時間枠内に誰も応答しない場合は、追加の担当者に通知します。
-- **確認済み**: 担当者が Page の対応を開始しました。エスカレーション通知は停止し、担当者が問題の解決に取り組みます。
-- **解決済み**: 根本的な問題が対処され、Page はクローズされます。
+[- **Triggered**](トリガー済み): ページは送信されましたが、まだ誰も対応を引き受けていません。エスカレーションポリシーは設定に従って実行され、定義された時間枠内に誰も応答しない場合は、追加の担当者に通知します。
+[- **Acknowledged**](確認済み): 担当者がページの対応を引き受けました。エスカレーション通知は停止し、担当者は問題の対応を開始します。
+[- **Resolved**](解決済み): 原因となった問題への対処が完了し、ページがクローズされました。
 
-このガイドでは、Page のトリガー、確認、再割り当て、解決の方法を説明します。
+このガイドでは、ページのトリガー、確認、再割り当て、解決の方法を説明します。
 
-## Page をトリガーする{#trigger-a-page}
+## ページのトリガー {#trigger-a-page}
 
-Page は Team に送信され、そのエスカレーションポリシーとスケジュールに従ってルーティングされます。Team が [Datadog On-Call にオンボード][1] されたら、その Team へのページングを開始できます。
+ページはチームに送信され、そのエスカレーションポリシーとスケジュールに従ってルーティングされます。チームが [Datadog On-Call にオンボード][1]された後、ページングを開始できます。
 
-### モニターから Page をトリガーする{#trigger-pages-from-monitors}
+### モニターからのページのトリガー {#trigger-pages-from-monitors}
 
-チームのハンドルに `oncall-` を付けてメンションすることで、Page を送信できます。たとえば、Checkout Operations Team (`@checkout-operations`) に Page を送信するには、`@oncall-checkout-operations` とメンションします。
+`oncall-` を先頭に付けてチームのハンドルをメンションすることで、ページを送信します。例えば、Checkout Operations Team (`@checkout-operations`) にページを送信するには、`@oncall-checkout-operations` とメンションします。
 
-{{< img src="incident_response/on-call/notification_page.png" alt="On-Call Team に言及する通知。" style="width:80%;" >}}
+{{< img src="incident_response/on-call/notification_page.png" alt="オンコールチームをメンションする通知。" style="width:80%;" >}}
 
-モニター、Incident Management、セキュリティ検出ルール、Event Management など、@-ハンドルがサポートされている場所であればどこからでも、On-Call Teams に Page を送信できます。
+モニター、インシデント管理、セキュリティ検出ルール、イベント管理など、@ハンドルがサポートされている場所であればどこでも、オンコールチームにページを送信できます。
 
-#### Page を自動的に解決する{#resolving-pages-automatically}
+#### ページの自動解決 {#resolving-pages-automatically}
 
-モニターが復旧すると、そのモニターがトリガーした Page は、復旧通知に On-Call Team のメンション (例: `@oncall-payments`) が含まれている場合、自動的に `Resolved` に設定されます。
+モニターが復旧したとき、復旧通知にオンコールチームへのメンション (例: `@oncall-payments`) が含まれていれば、そのモニターがトリガーしたページは自動的に `Resolved` に設定されます。
 
-メンションがアラートテンプレート内(例: {{#is_alert}} ... {{/is_alert}})にのみ表示され、復旧メッセージに含まれていない場合、Page は自動解決されません。
+メンションがアラートテンプレート内 (例: `{{#is_alert}} ...{{/is_alert}}`) にのみ含まれ、復旧メッセージに含まれていない場合、ページは自動解決されません。
 
-#### モニターと動的緊急度 {#monitors-and-dynamic-urgencies}
+#### モニターと動的緊急度{#monitors-and-dynamic-urgencies}
 
-モニターアラートを通じて Page を送信し、Team のルーティングルールで動的緊急度を使用している場合、
-- WARN (警告) しきい値を超えると、Page の緊急度は `low` に設定されます。
-- ALERT しきい値を超えると、Page の緊急度は `high` に設定されます。
+モニターアラートを通じてページを送信し、チームのルーティングルールで動的緊急度を使用している場合:
+- WARN しきい値を超えると、ページの緊急度は `low` に設定されます。
+- ALERT しきい値を超えると、ページの緊急度は `high` に設定されます。
 
-#### モニターの再通知{#monitor-renotification}
+#### モニターの再通知 {#monitor-renotification}
 
-モニターが On-Call Team に [再通知を送信][8] するように設定されている場合、その動作は Page の現在の状態によって異なります。
+モニターがオンコールチームへの[再通知を送信][8]するように設定されている場合、その動作はページの現在の状態によって異なります。
 
-- **Page は解決済み**: モニターが再通知を行い、新しい Page を作成します。新しい Page は Team のエスカレーションポリシーを通じてルーティングされます。
-- **Page は確認済み**: モニターが再通知を行い、Page が再トリガーされ、エスカレーションポリシーは Page が確認された時点で進行中だったステップから再開されます。
-- **Page はトリガー済み**: エスカレーションポリシーのすべてのステップがすでに実行されているにもかかわらず、誰も Page を確認していない場合、モニターが再通知を行い、Page が再トリガーされます。これにより、エスカレーションポリシーが最初から再開されます。
+- **ページが解決済み**: モニターが再通知を行い、新しいページを作成します。これはチームのエスカレーションポリシーに従ってルーティングされます。
+- **ページが確認済み**: モニターが再通知を行い、ページが再トリガーされます。エスカレーションポリシーは、ページが確認された時点で進行中だったステップから再開されます。
+- **ページがトリガー済み**: エスカレーションポリシーのすべてのステップが既に実行されている場合、モニターの再通知によってページが再トリガーされ、エスカレーションポリシーの最後のステップが最初からやり直されます。エスカレーションポリシーのすべてのステップがまだ実行されていない場合、再通知は影響しません。
 
-### メールで Page をトリガーする{#trigger-pages-through-email}
+### メールによるページのトリガー {#trigger-pages-through-email}
 
-Team の On-Call 担当者に直接 Page をトリガーするための固有のメールアドレスを生成します。このアドレスに送信されたメールは、Team の設定済みのルーティングおよびエスカレーションポリシーに従います。
+{{< site-region region="gov" >}}
+<div class="alert alert-danger">メールによるページのトリガーは、以下ではサポートされていません {{< region-param key=dd_datacenter code="true" >}}.</div>
+{{< /site-region >}}
 
-一部の Team では、このアドレスを人間が判読できる配布リスト (例: `page-network@company.com`) に埋め込み、認識しやすくしています。
+一意のメールアドレスを生成して、チームのオンコール担当者に直接ページをトリガーします。このアドレスに送信されたメールは、チームが設定したルーティングおよびエスカレーションポリシーに従います。
 
-メールで Team に Page を送信するには、
+一部のチームでは、このアドレスを人が読んでわかる配布リスト (例: `page-network@company.com`) に含め、識別しやすくしています。
 
-1. Team のページに移動し、**Custom Triggering Sources** までスクロールします。
-1. メールトリガーセクションで、**Generate** をクリックします。
+メールでチームにページを送信するには:
 
-### インシデントから Page をトリガーする{#trigger-pages-through-incidents}
+1. チームのページに移動し、[**Custom Triggering Sources**](カスタムトリガーソース) までスクロールします。
+1. メールトリガーセクションで、[**Generate**](生成) をクリックします。
 
-アクティブなインシデントから直接 Page をトリガーすることで、ワークフローを離れることなく、エスカレーションを行い、追加の担当者を関与させることができます。詳細な手順については、[インシデントから Page をトリガーする][5] を参照してください。
+### インシデントからのページのトリガー {#trigger-pages-through-incidents}
 
-### 通話で Page をトリガーする{#trigger-pages-through-calls}
+アクティブなインシデントから直接ページをトリガーすることで、ワークフローを離れることなくエスカレーションを行い、追加の対応者を参加させることができます。詳細な手順については、[インシデントからページをトリガーする][5]を参照します。
 
-専用の電話番号に電話をかけて、[Live Call Routing][3] を通じて Page をトリガーします。
+### 通話によるページのトリガー {#trigger-pages-through-calls}
 
-### Page を手動でトリガーする{#trigger-pages-manually}
+専用の電話番号に電話をかけ、[Live Call Routing][3] を使用してページをトリガーします。
 
-Datadog プラットフォームから、または Slack や Microsoft Teams などのツールを通じて Page を送信します。これにより、On-Call 中でない場合でも、Team または個人に直接アラートを送信できます。
+### ページの手動トリガー {#trigger-pages-manually}
 
-#### Datadog を通じて {#through-datadog}
+Datadog プラットフォームから、または Slack や Microsoft Teams などのツールを通じてページを送信します。これにより、オンコール中でない場合でも、チームや個人に直接アラートを送信できます。
 
-1. [**On-Call** > **Teams**][2] に移動します。
-1. Page を送信する Team を見つけます。**Page** を選択します。
-   {{< img src="incident_response/on-call/pages/manual_page.png" alt="Checkout Operations Team を表示している On-Call Teams のリスト。[Schedules]、[Escalation Policies]、[Page] の 3 つのボタンが表示されます。" style="width:80%;" >}}
-1. **Page title** を入力し、**Description** フィールドに詳細を追加します。**Page** を選択します。
+#### Datadog 経由 {#through-datadog}
 
-Datadog を通じて手動で送信された Page は、常に `high` の緊急度となります。
+1. [[**On-Call**] > [**Teams**]][2](チーム) に移動します。
+1. 呼び出したいチームを見つけます。[**Page**](ページ) を選択します。
+   {{< img src="incident_response/on-call/pages/manual_page.png" alt="Checkout Operations Team を表示するオンコールチームのリスト。[Schedules](スケジュール)、[Escalation Policies](エスカレーションポリシー)、[Page] の 3 つのボタンが表示されます。" style="width:80%;" >}}
+1. [**Page title**](ページタイトル) を入力し、[**Description**](説明) フィールドに詳細を追加します。[**Page**] を選択します。
 
-#### Slack を通じて {#through-slack}
+Datadog を通じて手動で送信されたページは、常に `high` の緊急度となります。
+
+#### Slack 経由 {#through-slack}
 
 1. Datadog Slack アプリをインストールします。
 1. `/datadog page` または `/dd page` を入力します。
-1. Page を送信する Team を選択します。
+1. ページを送信するチームを選択します。
 
-Slack から送信された Page は、常に `high` の緊急度となります。
+Slack から送信されたページは、常に `high` の緊急度になります。
 
-Slack で Page 通知を受け取るには、[ルーティングルール][4] を参照してください。
+Slack でページ通知を受け取るには、[ルーティングルール][4]を参照します。
 
-## Page に対応する{#respond-to-a-page}
+#### Microsoft Teams 経由 {#through-microsoft-teams}
 
-[**On-Call** > **Pages**][7] に移動して、すべてのアクティブな Page と過去の Page を表示します。Page をクリックしてサイドパネルを開き、アクションを実行するか、1 つ以上の Page の横にあるチェックボックスを選択して一括編集します。
+1. [Datadog Microsoft Teams アプリ][9]をインストールします。
+1. 任意のチャンネルまたはチャットで、`@Datadog page` と入力します。
+1. ページを送信するチームを選択します。
 
-{{< img src="incident_response/on-call/pages/on-call-pages-list.png" alt="[Active、[Triggered]、[Acknowledged]、[Resolved]、[All] のサブタブを備えた On-Call Pages の一覧表示。各 Page の名前、ステータス、Team、担当者、作成日を表示するテーブル" style="width:100%;" >}}
+Microsoft Teams から送信されたページは、常に `high` の緊急度になります。
 
-### Page を確認する{#acknowledge-a-page}
+## ページへの対応 {#respond-to-a-page}
 
-Page を確認すると、対応中であることが示され、エスカレーションポリシーによる次の階層の担当者への通知が停止されます。Page を確認しない場合、エスカレーションが継続され、追加の担当者に Page が通知される可能性があります。
+[[**On-Call**] > [**Pages**]][7](ページ) に移動して、すべてのアクティブなページと過去のページを表示します。ページをクリックしてサイドパネルを開き、アクションを実行するか、1 つ以上のページの横にあるチェックボックスを選択して一括編集します。
 
-Page を確認するには、
+{{< img src="incident_response/on-call/pages/on-call-pages-list.png" alt="[Active](アクティブ)、[Triggered]、[Acknowledged]、[Resolved]、[All](すべて) のサブタブと、各ページの名前、ステータス、チーム、対応者、作成日を表示する表を備えた [On-Call Pages](オンコールページ) のリストビュー" style="width:100%;" >}}
 
-1. Page をクリックしてサイドパネルを開きます。
-1.  **Next Steps** で、**Acknowledge** を選択します。
+### ページの確認 {#acknowledge-a-page}
 
-Page のステータスが `Acknowledged` に変更されます。
+ページを確認すると、そのページに対応中であることが示され、エスカレーションポリシーによる次の階層の対応者への通知が停止します。ページを確認しない場合、エスカレーションが継続され、追加の対応者が呼び出される可能性があります。
 
-{{< img src="incident_response/on-call/pages/on-call-page-next-steps.png" alt="On-Call Page のサイドパネルには、Page のステータス、緊急度、担当者、サービスが表示され、[Next Steps] として [Acknowledge]、[Reassign]、[Resolve]、[Escalate]、[Snooze]、[Declare Incident] のボタンがあります。" style="width:70%;" >}}
+ページを確認するには:
 
-### Page をスヌーズする{#snooze-a-page}
+1. ページをクリックしてサイドパネルを開きます。
+1. [**Next Steps**](次のステップ) で、[**Acknowledge**](確認) を選択します。
 
-スヌーズすると、確認済みだがまだ対応する準備ができていない Page のエスカレーションポリシーを、確認する場合のように所有権を取得することなく一時停止できます。現在 Page について通知を受けている担当者のみが、その Page をスヌーズできます。エスカレーションを一時停止する期間を選択します。その期間が終了するまでに誰も Page を確認または解決しなかった場合、エスカレーションポリシーが再開され、On-Call の担当者に再度通知されます。
+ページのステータスが `Acknowledged` に変更されます。
 
-Page をスヌーズするには、
+{{< img src="incident_response/on-call/pages/on-call-page-next-steps.png" alt="ページのステータス、緊急度、対応者、サービスと、[Acknowledge]、[Reassign](再割り当て)、[Resolve](解決)、[Escalate](エスカレーション)、[Snooze](スヌーズ)、[Declare Incident](インシデントの宣言) の [Next Steps] ボタンを表示する On-Call のページのサイドパネル" style="width:70%;" >}}
 
-1. Page をクリックしてサイドパネルを開きます。
-1.  **Next Steps** で、**Snooze** の横にある矢印を選択し、プリセットの期間を選択するか、**At a specific time** を選択してカスタムの日時を指定します。
+### Page を Snooze{#snooze-a-page}
 
-   {{< img src="incident_response/on-call/pages/on-call-snooze-page.png" alt="Snooze のドロップダウンが開いている On-Call Page のサイドパネル。10 分後、30 分後、1 時間後、4 時間後、12 時間後、または特定の時間にエスカレーションレベルを再通知するプリセットオプションが表示されています。" style="width:70%;" >}}
+Snooze すると、確認済みでもまだ対応する準備ができていない Page のエスカレーションポリシーを、確認して対応を引き受けることなく一時停止できます。現在その Page の通知を受けている対応者だけが、Page を Snooze できます。エスカレーションを一時停止する期間を選択し、その期間が終わるまでに誰も Page を確認または解決しなかった場合は、エスカレーションポリシーが再開してオンコール対応者に再度通知します。
 
-1. **Snooze** をクリックします。
-
-**注**: Page のスヌーズは、Datadog モバイルアプリでも利用できます。
-
-スヌーズ中も Page のステータスは `Triggered` のままです。スヌーズ期間が終了すると、エスカレーションポリシーが再開され、現在のエスカレーションレベルに再度通知されます。
-
-### Page を再割り当てする{#reassign-a-page}
-
-Page が誤った担当者や Team にルーティングされた場合、または対応により適した担当者に所有権を移譲する必要がある場合は、Page を再割り当てします。Page を再割り当てしても、Page の履歴はそのまま保持されます。
-
-Page を再割り当てするには、
+Page を Snooze するには: 
 
 1. Page をクリックしてサイドパネルを開きます。
-1. **Next Steps** で、**Reassign** を選択します。これにより、**Reassign Page** モーダルが開きます。
+1. [**Next Steps**](次のステップ)で、[**Snooze**](スヌーズ)の横にある矢印を選択してプリセットの期間を選ぶか、[**At a specific time**](特定の時刻)を選択して日時を指定します。
 
-   {{< img src="incident_response/on-call/pages/on-call-reassign-page.png" alt="Team または User への再割り当て用トグル、Team 選択ドロップダウン、および任意のコメントフィールドを備えた [Reassign Page] モーダル。" style="width:60%;" >}}
+   {{< img src="incident_response/on-call/pages/on-call-snooze-page.png" alt="Snooze のドロップダウンを開いた On-Call Page のサイドパネル。10 分後、30 分後、1 時間後、4 時間後、12 時間後、または特定の時刻に現在のエスカレーションレベルへ再通知する選択肢が表示されています。" style="width:70%;" >}}
+
+1. [**Snooze**]をクリックします。
+
+**注**: Page の Snooze は Datadog モバイルアプリでも利用できます。
+
+Page のステータスは、Snooze 中も `Triggered` のままです。Snooze 期間が終了すると、エスカレーションポリシーが再開し、現在のエスカレーションレベルに再度通知します。
+
+### Page の再割り当て{#reassign-a-page}
+
+Page が誤った担当者や Team にルーティングされた場合、または対応に適した別の担当者に対応を引き継ぐ必要がある場合は、Page を再割り当てします。Page を再割り当てしても、Page の履歴は保持されます。
+
+Page を再割り当てするには: 
+
+1. Page をクリックしてサイドパネルを開きます。
+1. [**Next Steps**]で、[**Reassign**](再割り当て)を選択します。これにより、[**Reassign Page**](Page の再割り当て)モーダルが開きます。
+
+   {{< img src="incident_response/on-call/pages/on-call-reassign-page.png" alt="Team または User への再割り当てを切り替えるトグル、Team 選択ドロップダウン、任意のコメント欄を備えた [Reassign Page] モーダル" style="width:60%;" >}}
 
 1. 再割り当て先のユーザーまたは Team を選択します。
-1. 必要に応じて、引き継ぎに関する説明コメントを追加します。
-1. **Reassign** をクリックします。
+1. 必要に応じて、引き継ぎに関するコメントを追加します。
+1. [**Reassign**]をクリックします。
 
-新しい担当者に直ちに通知されます。
+新しい担当者に即座に通知されます。
 
-**注**: `Triggered` または `Acknowledged` のステータスの Page のみ再割り当てできます。
+**注**: 再割り当てできるのは、ステータスが `Triggered` または `Acknowledged` の Page のみです。
 
-### Page を解決する{#resolve-a-page}
+### Page の解決{#resolve-a-page}
 
-根本的な問題が解決したら、Page を解決します。これにより Page がクローズされ、ステータスが `Resolved` に設定されます。
+根本的な問題に対処したら、Page を解決します。これにより Page がクローズされ、ステータスが `Resolved` に設定されます。
 
-Page を解決するには、
-
-1. Page をクリックしてサイドパネルを開きます。
-1. **Next Steps** で、**Resolve** を選択します。
-
-Page がモニターによってトリガーされた場合、復旧通知に On-Call Team へのメンションが含まれていれば、モニターが復旧した時点で自動的に解決されます。詳細については、[Trigger a Page](#trigger-a-page) を参照してください。
-
-### Page からインシデントを宣言する{#declare-an-incident-from-a-page}
-
-Page にチーム間の調整、関係者への連絡、または正式な追跡が必要な場合は、インシデントに昇格させます。これにより、Page のコンテキストが事前入力された状態で、[Incident Management][6] にインシデントが作成されます。
-
-インシデントを宣言するには、
+Page を解決するには: 
 
 1. Page をクリックしてサイドパネルを開きます。
-1. **Next Steps** で、**Declare Incident** を選択します。
-1. 必要に応じて、事前入力された詳細を確認して調整します。
+1. [**Next Steps**]で、[**Resolve**](解決)を選択します。
 
-   {{< img src="incident_response/on-call/pages/on-call-declare-incident-demo.png" alt="[Declare Incident] モーダルには、Page のタイトルと概要が事前入力されており、インシデントタイプ、重大度レベル、インシデントコマンダー、および Team のフィールドがあります。" style="width:100%;" >}}
+Page がモニターによってトリガーされた場合、復旧通知に On-Call Team へのメンションが含まれていれば、モニターの復旧時に Page は自動的に解決されます。詳細は [Page のトリガー](#trigger-a-page) を参照してください。
 
-1. **Declare Incident** を選択して確定します。
+### Page からのインシデント宣言{#declare-an-incident-from-a-page}
 
-インシデントの重大度レベルと対応者の役割に関するガイダンスについては、[Incident Management][6] を参照してください。
+Page にチーム間の調整、関係者との連絡、または正式な追跡が必要な場合は、Page をインシデントに昇格させます。これにより、Page の情報が事前入力されたインシデントが [インシデント管理][6] に作成されます。
 
-### コメントを追加{#add-a-comment}
+インシデントを宣言するには: 
 
-Page のタイムラインは、Page がトリガーされた日時、通知された担当者、エスカレーションの進行状況を記録するアクティビティログです。独自のコメントを追加して、他の担当者にコンテキストを提供できます。
+1. Page をクリックしてサイドパネルを開きます。
+1. [**Next Steps**]で、[**Declare Incident**](インシデントを宣言)を選択します。
+1. 必要に応じて、事前入力された詳細を確認し、調整します。
 
-{{< img src="incident_response/on-call/pages/on-call-timeline-demo.png" alt="On-Call Page の Timeline セクション。コメント入力フィールドと、Page のトリガー、送信された通知、確認などのイベントを時系列で記録したログが表示されています。" style="width:60%;" >}}
+   {{< img src="incident_response/on-call/pages/on-call-declare-incident-demo.png" alt="Page のタイトルと概要が事前入力され、インシデントタイプ、重大度レベル、インシデントコマンダー、Team のフィールドがある [Declare Incident] モーダル" style="width:100%;" >}}
 
-コメントを使用して、以下のことを行います。
+1. [**Declare Incident**]を選択して確定します。
+
+インシデントの重大度レベルと対応者の役割については、[インシデント管理][6] を参照してください。
+
+### コメントの追加{#add-a-comment}
+
+Page のタイムラインは、Page がトリガーされた日時、通知を受けた担当者、エスカレーションの進行状況を記録するアクティビティログです。独自のコメントを追加して、他の対応者に状況を伝えることができます。
+
+{{< img src="incident_response/on-call/pages/on-call-timeline-demo.png" alt="コメント入力欄と、Page のトリガー、送信された通知、確認などのイベントを時系列で示すログが表示された On-Call Page の Timeline セクション" style="width:60%;" >}}
+
+コメントの用途: 
 - 調査済みまたは除外した内容を記録する
-- 別の担当者に引き継ぐ際にコンテキストを提供する
+- 別の対応者に引き継ぐ際に状況を説明する
 - 対応に影響を与えた外部要因を記録する
 
-コメントを追加するには、Page を開き、**Timeline** セクションにテキストを入力します。
+コメントを追加するには、Page を開き、[**Timeline**](タイムライン)セクションにテキストを入力します。
 
-## 参考資料 {#further-reading}
+## 詳細情報{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -201,3 +213,4 @@ Page のタイムラインは、Page がトリガーされた日時、通知さ�
 [6]: /ja/incident_response/incident_management/
 [7]: https://app.datadoghq.com/on-call/pages
 [8]: /ja/monitors/notify/#renotify
+[9]: /ja/integrations/microsoft-teams/

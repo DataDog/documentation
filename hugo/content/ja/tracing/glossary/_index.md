@@ -131,7 +131,7 @@ Baggage を使用すると、分散システム内のサービス境界を越え
 [13]: /ja/tracing/metrics/runtime_metrics/
 [14]: /ja/tracing/trace_pipeline/trace_retention/#trace-search-and-analytics-on-indexed-spans
 [15]: /ja/tracing/metrics/metrics_namespace/
-[16]: https://app.datadoghq.com/metric/summary
+[16]: https://app.datadoghq.com/metric/catalog
 [17]: https://app.datadoghq.com/monitors/create
 [18]: /ja/tracing/trace_explorer/query_syntax/#facets
 [19]: /ja/tracing/trace_pipeline/trace_retention/#retention-filters

@@ -1,0 +1,2 @@
+- Los Workers de Observability Pipelines se implementan en una arquitectura de tipo "share-nothing".
+- Datadog recomienda implementar las canalizaciones usando la fuente {{ .Get "source" }} en un solo nodo Worker. De lo contrario, corre el riesgo de extraer datos duplicados de varios Workers.

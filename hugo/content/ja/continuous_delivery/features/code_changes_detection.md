@@ -25,11 +25,6 @@ CD Visibility はプレビュー版です。アクセスは、すでに登録さ
 
 {{< img src="continuous_delivery/features/code_changes_tab.png" alt="変更検出機能の [Code Changes] タブ" style="width:100%;">}}
 
-さらに、[Recent Code Changes][3] ページの [{{< ui >}}Deployments{{< /ui >}}] カラムには、特定のコミットが含まれるすべてのデプロイメントのサービスおよび環境の詳細が表示されます。このビューを使用すると、コード変更がデプロイされているかどうか、またどこにデプロイされているかをすばやく把握できます。
-サービスの値にカーソルを合わせると、サービスが通常デプロイされる場所に基づいて、デプロイメントがすべての期待される環境に到達したかどうかが表示されます。
-
-{{< img src="continuous_delivery/features/recent_code_changes_deployments.png" alt="[Recent Code Changes] ページでのデプロイメントの表示" style="width:100%;">}}
-
 コード変更は、以下の条件を満たすデプロイメントに対してのみ検出されます。
 - Catalog にファイルパスの仕様が定義されているサービス (`@deployment.service`) を保持していること (詳細については、[セットアップ手順](#specify-service-file-path-patterns)を参照してください)。
 - 環境 (`@deployment.env`) を保持していること。
@@ -59,7 +54,7 @@ https://docs.datadoghq.com/integrations/guide/source-code-integration/?tab=githu
 [GitHub インテグレーション][1] がまだインストールされていない場合は、[GitHub インテグレーションタイル][2] にインストールしてください。
 
 GitHub アプリを構成する際:
-1. {{< ui >}}Contents{{< /ui >}} と {{< ui >}}Pull Requests{{< /ui >}} に対して、少なくとも {{< ui >}}Read{{< /ui >}} リポジトリ権限を選択してください。
+[tag][tag] と [tag] に対して、少なくとも [tag] リポジトリ権限を選択します。
 2. 少なくとも {{< ui >}}Push{{< /ui >}}、{{< ui >}}PullRequest{{< /ui >}}、および {{< ui >}}PullRequestReview{{< /ui >}} の各イベントに登録してください。
 
 セットアップが有効であることを確認するには、[GitHub integration タイル][2] で GitHub アプリを選択し、[{{< ui >}}Datadog Features{{< /ui >}}] テーブルで {{< ui >}}Pull Request Information{{< /ui >}} 機能が有効とマークされていることを確認してください。
@@ -82,7 +77,7 @@ GitHub アプリを構成する際:
 [`datadog-ci git-metadata upload`][1] コマンドを使用して、Git リポジトリのメタデータをアップロードできます。
 このコマンドが実行されると、Datadog はリポジトリの URL、現在のブランチのコミット SHA、および追跡したファイルのパスのリストを受け取ります。
 
-新しいコミットごとに CI でこのコマンドを実行してください。特定のコミット SHA に対してデプロイが実行される場合、デプロイイベントが送信される**前**に、そのコミットに対して `datadog-ci git-metadata upload` コマンドを必ず実行してください。
+新しいコミットごとに CI でこのコマンドを実行します。特定のコミット SHA に対してデプロイが実行される場合、デプロイイベントが送信される**前**に、そのコミットに対して `datadog-ci git-metadata upload` コマンドを必ず実行してください。
 
 <div class="alert alert-danger">
 コマンドに対して <code>--no-gitsync</code> オプションを <code>datadog-ci git-metadata upload</code> 指定しないでください。
@@ -174,6 +169,5 @@ extensions:
 
 [1]: https://git-scm.com/docs/git-log
 [2]: https://app.datadoghq.com/ci/deployments/executions
-[3]: https://app.datadoghq.com/ci/commits
 [4]: /ja/internal_developer_portal/catalog/entity_model/
 [5]: /ja/internal_developer_portal/catalog/

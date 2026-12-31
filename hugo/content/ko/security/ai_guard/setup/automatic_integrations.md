@@ -92,13 +92,12 @@ Datadog SDK가 에이전트의 모델 호출과 도구 호출 중 지원되는 �
 
    다른 로딩 옵션은 [해당 언어의 트레이싱 설정][5]을 참조하세요.
 
-**다음 단계** [AI Guard 스팬에 대한 보존 필터를 생성][6]하고, 선택적으로 [AI Guard 스팬에 대한 액세스를 제한][7]한 다음, [설정을 확인][8]합니다.
+**다음 단계** 선택적으로 [AI Guard 스팬에 대한 액세스를 제한][7]한 다음 [설정을 확인][8]합니다.
 
 [1]: /ko/security/ai_guard/setup/sdk/
 [2]: /ko/security/ai_guard/setup/manual_integrations/
 [3]: /ko/security/ai_guard/setup/#prerequisites
 [4]: /ko/security/ai_guard/setup/#create-keys
 [5]: /ko/tracing/trace_collection/
-[6]: /ko/security/ai_guard/setup/#retention-filter
 [7]: /ko/security/ai_guard/setup/#limit-access
 [8]: /ko/security/ai_guard/setup/#verify

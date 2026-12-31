@@ -2,42 +2,41 @@
 further_reading:
 - link: /logs/explorer/
   tag: Documentación
-  text: Más información sobre el Log Explorer
+  text: Obtenga más información sobre Log Explorer
 - link: /logs/explorer/
   tag: Documentación
-  text: Más información sobre la Sintaxis de búsqueda
+  text: Obtenga más información sobre la sintaxis de búsqueda
 - link: /logs/search_syntax/
   tag: Documentación
-  text: Más información sobre la sintaxis para la API de Búsqueda de logs
-title: Accede mediante programación a los datos de log con la API de Búsqueda de logs
+  text: Obtenga más información sobre la sintaxis para la API de búsqueda de registros
+title: Acceda a los datos de registro mediante programación utilizando la API de búsqueda
+  de registros
 ---
+## Descripción general {#overview}
 
-
-## Información general
-
-Utiliza la [API de Búsqueda de logs][1] para acceder mediante programación a los datos del log y ejecutar consultas.
+Utilice la [API de búsqueda de registros][1] para acceder a sus datos de registro mediante programación y ejecutar consultas.
 
 En esta guía se tratan los siguientes ejemplos:
 
 * [Búsqueda básica](#basic-search)
-* [Ordenar por faceta o marca temporal](#sort-by-facet-or-timestamp)
+* [Ordenar por faceta o marca de tiempo](#sort-by-facet-or-timestamp)
 * [Limitar el número de resultados recuperados](#limit-the-number-of-results-retrieved)
-* [Ajustes de hora](#time-settings)
+* [Configuración de tiempo](#time-settings)
 * [Paginación](#pagination)
 
-## Requisitos previos
+## Requisitos previos {#prerequisites}
 
-- El uso de la API de Búsqueda de logs requiere una [clave de API][2] y una [clave de aplicación][3]. El usuario que ha creado la clave de aplicación debe tener los permisos adecuados para acceder a los datos. Para utilizar los ejemplos siguientes, sustituye `<DATADOG_API_KEY>` y `<DATADOG_APP_KEY>` por tu clave de API de Datadog y tu clave de aplicación de Datadog, respectivamente.
+- El uso de la API de búsqueda de registros requiere una [clave de API][2] y una [clave de aplicación][3]. El usuario que creó la clave de aplicación debe tener el permiso adecuado para acceder a los datos. Para utilizar los ejemplos a continuación, reemplace `<DATADOG_API_KEY>` y `<DATADOG_APP_KEY>` con su clave de API de Datadog y su clave de aplicación de Datadog, respectivamente.
 
-- Esta guía incluye ejemplos de `curl`. Instala [curl][4] si no lo tienes instalado, o consulta ejemplos de lenguaje adicionales para este endpoint de la API en la [API de logs][1].
+- Esta guía presenta `curl` ejemplos. Instale [curl][4] si no lo tiene instalado, o consulte ejemplos de otros lenguajes para este punto de conexión de la API en la [API de registros][1].
 
-## Ejemplos
+## Ejemplos {#examples}
 
-### Búsqueda básica
+### Búsqueda básica {#basic-search}
 
-Para recuperar todos los eventos de log dentro de un periodo específico, utiliza la siguiente [Sintaxis de búsqueda][5] para completar la llamada a la API.
+Para recuperar todos los eventos de registro dentro de un período de tiempo específico, utilice la siguiente [Sintaxis de búsqueda][5] para completar la llamada a la API.
 
-`from` indica `start time` y `to` indica `end time` para los datos del log. `query` indica la consulta de búsqueda que debe ejecutarse.
+`from` indica el `start time` y `to` indica el `end time` para los datos de registro. `query` indica la consulta de búsqueda que debe ejecutarse.
 
 **Llamada a la API:**
 
@@ -55,7 +54,7 @@ curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/
 
 **Respuesta:**
 
-El conjunto de datos resultante está compuesto por el objeto `data`, como se muestra en el siguiente ejemplo de respuesta.
+El conjunto de datos resultante se compone del objeto `data`, como se muestra en el siguiente ejemplo de respuesta.
 
 ```json
 
@@ -137,11 +136,11 @@ El conjunto de datos resultante está compuesto por el objeto `data`, como se mu
 
 ```
 
-### Ordenar por faceta o marca temporal
+### Ordenar por faceta o marca de tiempo {#sort-by-facet-or-timestamp}
 
-#### Faceta
+#### Faceta {#facet}
 
-Con la siguiente llamada a la API, ordena los eventos de log recuperados por una faceta como `pageViews` en orden ascendente. Incluye `@` para la faceta. Utiliza `-` hyphen in front of the facet name such as `-@pageViews` para ordenar de forma descendente. El orden por defecto es descendente por marcas temporales.
+Con la siguiente llamada a la API, ordene sus eventos de registro recuperados por una faceta como `pageViews` en orden ascendente. Incluya `@` para la faceta. Use un `-` guion delante del nombre de la faceta, como `-@pageViews`, para ordenar en orden descendente. De forma predeterminada, los eventos se ordenan por marcas de tiempo en orden descendente.
 
 **Llamada a la API:**
 
@@ -160,7 +159,7 @@ curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/
 
 **Respuesta:**
 
-Los eventos de log se recuperan en orden ascendente de los valores de la faceta `pageViews`, como se muestra en la siguiente respuesta. El usuario `chris` tiene 450, `bob` tiene 500 y `steve` tiene 700 vistas de páginas.
+Los eventos de registro se recuperan en orden ascendente de los valores de la faceta `pageViews` como se muestra en la siguiente respuesta. El usuario `chris` tiene 450, `bob` tiene 500 y `steve` tiene 700 visitas a la página.
 
 ```json
 
@@ -242,9 +241,9 @@ Los eventos de log se recuperan en orden ascendente de los valores de la faceta 
 
 ```
 
-#### Marca temporal
+#### Marca de tiempo {#timestamp}
 
-Con la siguiente llamada a la API, los eventos de log recuperados se ordenan por `timestamp` en orden ascendente. Por defecto, el orden es descendente.
+Con la siguiente llamada a la API, sus eventos de registro recuperados se ordenan por `timestamp` en orden ascendente. El valor predeterminado es el orden descendente.
 
 **Llamada a la API:**
 
@@ -263,7 +262,7 @@ curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/
 
 **Respuesta:**
 
-Los eventos de log se recuperan en orden ascendente en función de sus valores de `timestamp`, como se muestra en la siguiente respuesta.
+Los eventos de registro se recuperan en orden ascendente según sus valores de `timestamp` como se muestra en la siguiente respuesta.
 
 ```json
 
@@ -345,9 +344,9 @@ Los eventos de log se recuperan en orden ascendente en función de sus valores d
 
 ```
 
-### Limitar el número de resultados recuperados
+### Limitar el número de resultados recuperados {#limit-the-number-of-results-retrieved}
 
-Con la siguiente llamada a la API, limita el número de eventos de log recuperados. El `limit` indica el número máximo de eventos de log devueltos en la respuesta. El límite máximo es `1000`.
+Con la siguiente llamada a la API, limite la cantidad de eventos de registro recuperados. El `limit` indica la cantidad máxima de eventos de registro devueltos en la respuesta. El límite máximo es `5000`.
 
 ```bash
 
@@ -426,12 +425,12 @@ curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/
 
 ```
 
-### Ajustes de hora
+### Configuración de tiempo {#time-settings}
 
 Los parámetros `from` y `to` pueden ser:
 - una cadena ISO-8601
-- una marca temporal unix (número que representa los milisegundos transcurridos desde epoch)
-- una cadena matemática de fecha como `+1h` para añadir una hora, `-2d` to subtract two days, etc. The full list includes `s` for seconds, `m` for minutes, `h` for hours, and `d` for days. Optionally, use `now` (ahora) para indicar la hora actual.
+- una marca de tiempo Unix (número que representa los milisegundos transcurridos desde la época)
+- una cadena de cálculo de fecha como `+1h` para sumar una hora, `-2d` para restar dos días, etc. La lista completa incluye `s` para segundos, `m` para minutos, `h` para horas y `d` para días. Opcionalmente, utilice `now` para indicar la hora actual.
 
 ```javascript
 {
@@ -442,27 +441,15 @@ Los parámetros `from` y `to` pueden ser:
 }
 ```
 
-La zona horaria puede especificarse como un desfase (por ejemplo, "UTC+03:00") o como una zona regional (por ejemplo, "Europa/París"). Si se indican a la vez el desfase y la zona horaria, prevalece el desfase. El desfase debe indicarse en segundos.
+### Paginación {#pagination}
 
-```javascript
-{
-  "options": {
-    "timeOffset": -1000,
-    "timezone": "Europe/Paris"
-  }
-}
-```
+Para recuperar una lista de registros más larga que el `5000` [límite de registros](#limit-the-number-of-results-retrieved), utilice la función de paginación. 
 
+El parámetro `data` es una matriz de objetos Log y, como máximo, contiene tantos registros como se definan con el parámetro `limit` en su consulta. Este parámetro es `10` de forma predeterminada, pero se puede configurar hasta `5000`.
 
-### Paginación
+Para ver la siguiente página de sus registros, vuelva a enviar la consulta con el parámetro `cursor` que toma el valor `after` de la llamada anterior.
 
-Para recuperar una lista de log más larga que el [límite de logs](#limit-the-number-of-results-retrieved) `1000`, utiliza la función de paginación.
-
-El parámetro `data` es una matriz de objetos de logs y como máximo contiene tantos logs como se definan con el parámetro `limit` en tu consulta. Este parámetro es `50` por defecto, pero puede configurarse hasta `1000`.
-
-Para ver la página siguiente de tus logs, vuelve a enviar la consulta con el parámetro `cursor` que toma el valor `after` de la llamada anterior.
-
-A partir del ejemplo JSON anterior, utiliza el valor `after` `eyJhZnRlciI6IkFRQUFBWFVBWFZOU3Z1TXZXd0FBQUFCQldGVkJXRlpPVTJJMlpXY3hYM2MyTFZWQlFRIiwidmFsdWVzIjpbIjUwMCJdfQ` para obtener los dos resultados siguientes.
+En el ejemplo JSON anterior, utilice `after` con el valor `eyJhZnRlciI6IkFRQUFBWFVBWFZOU3Z1TXZXd0FBQUFCQldGVkJXRlpPVTJJMlpXY3hYM2MyTFZWQlFRIiwidmFsdWVzIjpbIjUwMCJdfQ` para obtener los dos resultados siguientes.
 
 ```bash
 
@@ -482,7 +469,7 @@ curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/
 ```
 **Respuesta:**
 
-En la respuesta, se recuperan los dos resultados siguientes, `joe` con 500 `pageviews` y `chris` con 450 `pageviews`. Cuando veas que `data` devuelve `null`, habrás devuelto todas las páginas de logs asociadas a tu consulta.
+En la respuesta, se recuperan los siguientes dos resultados, `joe` con 500 `pageviews` y `chris` con 450 `pageviews`. Cuando vea que `data` devuelve `null`, ya se habrán obtenido todas las páginas de registros asociadas con su consulta.
 
 ```json
 {
@@ -542,9 +529,9 @@ En la respuesta, se recuperan los dos resultados siguientes, `joe` con 500 `page
 
 ```
 
-**Nota:** Evita el uso de intervalos de tiempo relativos cuando utilices la paginación, ya que puede hacer que se pierdan resultados de búsqueda.
+**Nota:** Evite el uso de rangos de tiempo relativos al usar la paginación, ya que puede provocar la pérdida de resultados de búsqueda.
 
-### Referencias adicionales
+### Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

@@ -5,7 +5,7 @@ further_reading:
 - link: /bits_ai/bits_code/
   tag: Documentación
   text: Bits Code
-- link: /bits_ai/bits_chat/#slack
+- link: /bits_ai/bits_chat/usage/#slack
   tag: Documentación
   text: Bits Chat en Slack
 - link: /integrations/slack/
@@ -79,7 +79,7 @@ Las [limitaciones generales de Bits Code][5] también se aplican a los canales d
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /es/bits_ai/bits_chat/#slack
+[1]: /es/bits_ai/bits_chat/usage/#slack
 [2]: /es/bits_ai/bits_code/#sessions
 [3]: https://app.datadoghq.com/code
 [4]: /es/bits_ai/bits_code/setup/

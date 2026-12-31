@@ -2,20 +2,17 @@
 description: Docker 또는 Helm을 통해 직접 배포하고 관리하는 독립형 프라이빗 액션 러너를 설치, 연결, 관리, 업데이트하세요.
 disable_toc: false
 further_reading:
-- link: actions/private_actions/
+- link: /actions/private_actions/
   tag: 설명서
   text: Private Actions 개요
-- link: actions/private_actions/set_up_agent_based
-  tag: 설명서
-  text: Datadog Agent에서 프라이빗 액션 러너 설정하기
-- link: actions/connections
+- link: /actions/connections
   tag: 설명서
   text: 연결
 title: 독립형 프라이빗 액션 러너 설정하기
 ---
 ## 개요 {#overview}
 
-독립형 프라이빗 액션 러너는 Docker 또는 Helm을 통해 Datadog Agent와 무관하게 설치하고 관리할 수 있는 전용 컨테이너입니다. 이 러너는 유지 관리 모드로 지원됩니다. 보안 및 안정성 업데이트는 계속 제공되지만 새로운 기능을 추가할 계획은 없습니다. 새로 배포하는 경우, 그리고 실행 정책을 사용하려면 Datadog Agent에서 러너를 실행하세요. [Datadog Agent에서 프라이빗 액션 러너 설정하기][1]를 참조하세요.
+독립형 프라이빗 액션 러너는 Docker 또는 Helm을 통해 Datadog Agent와 무관하게 설치하고 관리할 수 있는 전용 컨테이너입니다. 이 러너는 유지 관리 모드로 지원됩니다. 보안 및 안정성 업데이트는 계속 제공되지만 새로운 기능을 추가할 계획은 없습니다.
 
 러너 설정은 다음 세 단계로 진행됩니다.
 
@@ -74,6 +71,7 @@ title: 독립형 프라이빗 액션 러너 설정하기
 
 1. `DD_API_KEY` 및 `DD_APP_KEY` 환경 변수를 통해 Datadog API 키와 애플리케이션 키를 제공합니다.
 1. `--with-api-key` 플래그를 러너 컨테이너에 전달합니다.
+1. 다음 예시에서 `<DATADOG_SITE>`를 사용 중인 Datadog 사이트로 바꿉니다. {{< region-param key=dd_site code="true" >}}.
 
 {{< tabs >}}
 {{% tab "Docker" %}}
@@ -83,7 +81,7 @@ export DD_API_KEY="<YOUR_API_KEY>"
 export DD_APP_KEY="<YOUR_APP_KEY>"
 
 docker run -d \
-  -e DD_BASE_URL=https://{{< region-param key=dd_site >}} \
+  -e DD_BASE_URL=https://<DATADOG_SITE> \
   -e DD_PRIVATE_RUNNER_CONFIG_DIR=/etc/dd-action-runner/config \
   -e DD_API_KEY="$DD_API_KEY" \
   -e DD_APP_KEY="$DD_APP_KEY" \
@@ -104,7 +102,7 @@ services:
     environment:
       DD_API_KEY: ${DD_API_KEY}
       DD_APP_KEY: ${DD_APP_KEY}
-      DD_BASE_URL: https://{{< region-param key=dd_site >}}
+      DD_BASE_URL: https://<DATADOG_SITE>
       DD_PRIVATE_RUNNER_CONFIG_DIR: /etc/dd-action-runner/config
       RUNNER_NAME: my-compose-runner
     volumes:
@@ -129,7 +127,7 @@ export DD_API_KEY="<YOUR_API_KEY>"
 export DD_APP_KEY="<YOUR_APP_KEY>"
 
 docker run \
-  -e DD_BASE_URL=https://{{< region-param key=dd_site >}} \
+  -e DD_BASE_URL=https://<DATADOG_SITE> \
   -e DD_PRIVATE_RUNNER_CONFIG_DIR=/etc/dd-action-runner/config \
   -e DD_API_KEY="$DD_API_KEY" \
   -e DD_APP_KEY="$DD_APP_KEY" \
@@ -152,7 +150,7 @@ helm upgrade --install <RELEASE_NAME> datadog/private-action-runner -f values.ya
 
 ## 사용자 지정 CA 인증서 {#custom-ca-certificates}
 
-조직에서 HTTP 엔드포인트나 Jenkins 등 내부 서비스용 인증서 발급 목적으로 사용자 지정 인증 기관(CA)을 활용하는 경우, 독립형 프라이빗 액션 러너가 해당 CA를 신뢰하도록 구성할 수 있습니다.
+조직에서 HTTP 엔드포인트나 Jenkins 등 내부 서비스용 인증서 발급 목적으로 사용자 지정 인증 기관(CA)을 활용하는 경우, 독립형 프라이빗 액션 러너가 해당 CA를 신뢰하도록 구성할 수 있습니다. 다음 예시에서 `<DATADOG_SITE>`를 사용 중인 Datadog 사이트인 {{< region-param key=dd_site code="true" >}}.
 
 {{< tabs >}}
 {{% tab "Docker" %}}
@@ -161,7 +159,7 @@ helm upgrade --install <RELEASE_NAME> datadog/private-action-runner -f values.ya
 
 {{< highlight bash "hl_lines=7 9" >}}
 docker run -d \
-  -e DD_BASE_URL=https://{{< region-param key=dd_site >}} \
+  -e DD_BASE_URL=https://<DATADOG_SITE> \
   -e DD_PRIVATE_RUNNER_CONFIG_DIR=/etc/dd-action-runner/config \
   -e DD_API_KEY="$DD_API_KEY" \
   -e DD_APP_KEY="$DD_APP_KEY" \
@@ -215,7 +213,7 @@ services:
 
 ## 러너 연결 {#connect-the-runner}
 
-독립형 러너는 항상 소유자가 있으며 연결 권한 부여 모델을 사용합니다. 연결은 서비스의 자격 증명을 저장하고 이를 러너와 페어링합니다. 연결을 생성하고 러너와 페어링하려면 [연결][2]을 참조하세요. 러너 자체에 대한 권한의 작동 방식은 [소유자가 있는 러너 액세스 관리][4]를 참조하세요.
+독립형 러너는 항상 소유자가 있으며 연결 권한 부여 모델을 사용합니다. 연결은 서비스의 자격 증명을 참조하고 이를 러너와 페어링합니다. 연결을 생성하고 러너와 페어링하려면 [연결][2]을 참조하세요. 러너 자체에 대한 권한의 작동 방식은 [소유자가 있는 러너 액세스 관리][4]를 참조하세요.
 
 ## 러너 관리 {#manage-the-runner}
 

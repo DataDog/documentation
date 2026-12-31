@@ -341,11 +341,11 @@ Se muestran métricas de uso estimadas para cada pipeline. Esto muestra el volum
 ## Auto-Processing {#auto-processing}
 <!-- vale Datadog.headings = YES -->
 
-{{< site-region region="us5" >}}
+{{< site-region region="us5,gov,gov2" >}}
 <div class="alert alert-warning">Auto-Processing no está disponible para su <a href="/getting_started/site">sitio de Datadog</a> seleccionado ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
-Auto-Processing analiza los registros de su aplicación personalizada y extrae atributos principales, incluidos la marca de tiempo, el estado, el ID de traza y el ID de tramo. Le ayuda a buscar, filtrar y correlacionar registros sin configurar manualmente las canalizaciones.
+Auto-Processing analiza los registros de su aplicación personalizada y extrae atributos principales, incluidos la marca de tiempo, el estado, el ID de traza y el ID de tramo. Le ayuda a buscar, filtrar y correlacionar registros sin configurar manualmente canalizaciones.
 
 Auto-Processing solo maneja registros que no coinciden con el filtro de ninguna integración o canalización personalizada. Si un registro coincide con el filtro de una canalización, Auto-Processing no lo procesa, incluso si esa canalización no modifica el registro. Sus configuraciones de Pipelines existentes permanecen sin cambios.
 
@@ -355,7 +355,7 @@ Auto-Processing solo maneja registros que no coinciden con el filtro de ninguna 
 
 Datadog agrupa los registros admitidos en entradas de Auto-Processing. Cada entrada cubre un par de fuente y servicio. Por ejemplo, los registros con `source:storefront` y `service:catalog-api` forman una entrada. A medida que aparecen nuevos patrones de registro, Datadog actualiza las entradas para admitirlos sin cambiar la forma en que se parsean los patrones admitidos anteriormente. Los atributos ya extraídos conservan sus nombres, por lo que las facetas, los paneles y los monitores que los utilizan siguen funcionando.
 
-Datadog crea una entrada para un nuevo par de fuente y servicio unos 15 minutos después de recibir los primeros registros para ese par. El par debe tener al menos 1,000 registros indexados en las últimas 24 horas. Los registros descartados por [filtros de exclusión][15] no cuentan para este umbral. Si el volumen está por debajo del umbral, Datadog vuelve a comprobarlo unas 12 horas después. Si el volumen sigue estando por debajo del umbral, Datadog no crea una entrada hasta que aparece un nuevo patrón de registro para ese par.
+Datadog crea una entrada para un nuevo par de fuente y servicio unos 15 minutos después de recibir los primeros registros para ese par. El par debe tener al menos 1 000 registros indexados en las últimas 24 horas. Los registros descartados por [filtros de exclusión][15] no cuentan para este umbral. Si el volumen está por debajo del umbral, Datadog vuelve a comprobarlo unas 12 horas después. Si el volumen sigue estando por debajo del umbral, Datadog no crea una entrada hasta que aparece un nuevo patrón de registro para ese par.
 
 Cada organización puede tener hasta 100 entradas de Auto-Processing. Si su organización ya envía registros cuando activa Auto-Processing, Datadog crea entradas para hasta 100 pares de fuente y servicio. Datadog selecciona los pares que procesarían la mayor cantidad de registros. Después de eso, Datadog crea entradas para nuevos pares a medida que llegan sus registros, hasta que la organización tenga 100 entradas.
 
@@ -363,7 +363,7 @@ Cada organización puede tener hasta 100 entradas de Auto-Processing. Si su orga
 
 ### Active o desactive Auto-Processing {#turn-auto-processing-on-or-off}
 
-Para las organizaciones creadas el 2026-11-04 o después, Auto-Processing está activado de forma predeterminada y las nuevas entradas se habilitan automáticamente. Para las organizaciones creadas antes del 2026-11-04, Auto-Processing está desactivado de forma predeterminada.
+Para las organizaciones creadas el 4 de noviembre de 2026 o después, Auto-Processing está activado de forma predeterminada y las nuevas entradas se habilitan automáticamente. Para las organizaciones creadas antes del 4 de noviembre de 2026, Auto-Processing está desactivado de forma predeterminada.
 
 En la [página {{< ui >}}Processing{{< /ui >}}][8], seleccione la pestaña {{< ui >}}Auto-Processing{{< /ui >}} y utilice el interruptor de función para activar o desactivar Auto-Processing para su organización.
 

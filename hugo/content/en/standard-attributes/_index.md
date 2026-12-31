@@ -9,8 +9,12 @@ further_reading:
     - link: '/tracing/trace_collection/tracing_naming_convention/'
       tag: 'Documentation'
       text: 'Span Tag Semantics'
+    - link: '/real_user_monitoring/setup/data_collected/'
+      tag: 'Documentation'
+      text: 'RUM Data Collected'
 filter_all: All
 content: "The following table lists the attributes automatically applied to data sent to Datadog by the Agent by each of the RUM, Logs, and APM products, as applicable to the data domain. Optionally, filter the list by product or search by keyword or description text to find the attributes you're interested in."
+rum_content: "For the full list of attributes collected by each RUM SDK, including event-specific attributes, see <a href=\"/real_user_monitoring/setup/data_collected/\">RUM Data Collected</a>."
 
 attributes:
   - name: host
@@ -462,6 +466,63 @@ attributes:
     type: string
     domain: Device (Android, iOS, Roku)
 
+  - name: device.architecture
+    description: The CPU architecture of the device.
+    product_source:
+      - icon-rum
+      - android
+      - ios
+    type: string
+    domain: Device (Android, iOS, Roku)
+
+  - name: device.locale
+    description: The user's locale as a language tag combining language and region (for example, `en-US`).
+    product_source:
+      - icon-rum
+      - ios
+    type: string
+    domain: Device (Android, iOS, Roku)
+
+  - name: device.locales
+    description: Ordered list of the user's preferred system languages as IETF language tags.
+    product_source:
+      - icon-rum
+      - ios
+    type: array (string)
+    domain: Device (Android, iOS, Roku)
+
+  - name: device.time_zone
+    description: The device's current time zone identifier.
+    product_source:
+      - icon-rum
+      - ios
+    type: string
+    domain: Device (Android, iOS, Roku)
+
+  - name: device.battery_level
+    description: The current battery level of the device (0.0 to 1.0). Not collected on macOS.
+    product_source:
+      - icon-rum
+      - ios
+    type: number
+    domain: Device (Android, iOS, Roku)
+
+  - name: device.brightness_level
+    description: The current screen brightness level (0.0 to 1.0). Not collected on macOS.
+    product_source:
+      - icon-rum
+      - ios
+    type: number
+    domain: Device (Android, iOS, Roku)
+
+  - name: device.power_saving_mode
+    description: Whether the device is in power saving mode. Always `false` on macOS.
+    product_source:
+      - icon-rum
+      - ios
+    type: Boolean
+    domain: Device (Android, iOS, Roku)
+
   - name: connectivity.status
     description: Status of device network reachability (`connected`, `not connected`, or `maybe`).
     product_source:
@@ -528,6 +589,14 @@ attributes:
     type: string
     domain: Operating System (Android, iOS, Roku)
   
+  - name: os.build
+    description: The OS build number.
+    product_source:
+      - icon-rum
+      - ios
+    type: string
+    domain: Operating System (Android, iOS, Roku)
+
   - name: geo.country
     description: Name of the country.
     product_source:
@@ -625,6 +694,26 @@ attributes:
     type: string
     domain: Global user attributes (Android, iOS, Browser, Roku)
  
+  - name: account.id
+    description: Identifier of the account, such as an organization, workspace, or tenant, associated with the session. Set it with the SDK account API. See [Track users and accounts](/real_user_monitoring/enrich_rum_data/track_user_ids/).
+    product_source:
+      - icon-rum
+      - android
+      - ios
+      - browser
+    type: string
+    domain: Account attributes (Android, iOS, Browser)
+
+  - name: account.name
+    description: Friendly name of the account, displayed by default in the RUM UI.
+    product_source:
+      - icon-rum
+      - android
+      - ios
+      - browser
+    type: string
+    domain: Account attributes (Android, iOS, Browser)
+
   - name: session.id
     description: Unique ID of the session.
     product_source:

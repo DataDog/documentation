@@ -16,7 +16,7 @@ further_reading:
   text: Session Replay 기본 개인정보 보호 설정으로 사용자 데이터 난독화
 title: Real User Monitoring 데이터 보안
 ---
-<div class="alert alert-info">이 페이지는 Datadog으로 전송되는 데이터의 보안을 설명합니다. 클라우드 및 애플리케이션 보안 제품과 기능을 찾고 있다면 <a href="/security/" target="_blank">보안</a> 섹션을 참조하세요.</div>
+<div class="alert alert-info">이 페이지에서는 Datadog으로 전송되는 데이터의 보안을 다룹니다. 클라우드 및 애플리케이션 보안 제품과 기능을 찾고 있다면 <a href="/security/" target="_blank">보안</a> 섹션을 참조하세요.</div>
 
 ## 개요 {#overview}
 Real User Monitoring(RUM)은 개인정보 보호 요구 사항을 구현하고 모든 규모의 조직에서 민감한 정보나 개인정보가 노출되지 않도록 보장하는 제어 기능을 제공합니다. 데이터는 Datadog이 관리하는 클라우드 인스턴스에 저장되며 저장 시 암호화됩니다. 이 페이지에 설명된 기본 동작 및 구성 가능한 옵션은 최종 사용자의 개인정보를 보호하고 민감한 조직 정보가 수집되지 않도록 설계되었습니다. [Datadog의 개인정보 보호][1]에 대해 자세히 알아보세요.
@@ -110,6 +110,8 @@ IP 주소 및 지리적 위치를 포함한 개인 식별 정보(PII)와 민감�
 #### 액션 이름 마스킹 {#mask-action-names}
 기본적으로 모든 액션 이름을 마스킹하려면 `enablePrivacyForActionName` 옵션과 함께 `mask` 개인정보 보호 설정을 사용할 수 있습니다. 이 작업은 재정의되지 않은 모든 액션 이름을 자동으로 `Masked Element` 플레이스홀더로 대체합니다. 이 설정은 기존 [HTML 재정의 속성][16]과도 호환되도록 설계되었습니다.
 
+유용한 작업 이름을 표시하면서 민감한 데이터를 마스킹하려면 [privacy plugin][22]을 사용하십시오. 이 플러그인은 빌드 시점에 안전한 정적 문자열의 허용 목록을 생성합니다. `mask-unless-allowlisted` 개인정보 보호 수준에서 SDK는 허용 목록과 일치하는 텍스트만 표시합니다.
+
 #### 비정형 데이터 {#unstructured-data}
 텍스트 상자에 입력된 개인의 이름과 같이 비정형 데이터에 의도치 않게 포함된 PII는 지정된 기간에 대한 데이터 삭제 요청을 통해서만 제거할 수 있습니다.
 
@@ -158,3 +160,4 @@ IP 데이터 수집을 비활성화하면 변경 사항이 즉시 적용됩니�
 [19]: /ko/session_replay/privacy_options?platform=browser
 [20]: https://www.datadoghq.com/private-beta/product-analytics/
 [21]: /ko/security/sensitive_data_scanner/setup/telemetry_data/?tab=logs#mask-action
+[22]: /ko/real_user_monitoring/application_monitoring/browser/build_plugins/privacy/

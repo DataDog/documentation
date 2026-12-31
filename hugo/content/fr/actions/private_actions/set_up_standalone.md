@@ -3,20 +3,17 @@ description: Installez, connectez, gérez et mettez à jour un private action ru
   autonome que vous déployez et gérez vous-même avec Docker ou Helm.
 disable_toc: false
 further_reading:
-- link: actions/private_actions/
+- link: /actions/private_actions/
   tag: Documentation
   text: Présentation des Private Actions
-- link: actions/private_actions/set_up_agent_based
-  tag: Documentation
-  text: Configurer un private action runner dans le Datadog Agent
-- link: actions/connections
+- link: /actions/connections
   tag: Documentation
   text: Connexions
 title: Configurez un private action runner autonome
 ---
 ## Présentation {#overview}
 
-Le private action runner autonome est un conteneur dédié que vous pouvez installer et gérer indépendamment du Datadog Agent avec Docker ou Helm. Il est pris en charge et en mode maintenance : il continue de recevoir des mises à jour de sécurité et de stabilité, et aucune nouvelle fonctionnalité n'est prévue. Pour les nouveaux déploiements, et pour utiliser les politiques d'exécution, exécutez plutôt le runner dans le Datadog Agent. Consultez [Configurer un private action runner dans le Datadog Agent][1].
+Le private action runner autonome est un conteneur dédié que vous pouvez installer et gérer indépendamment du Datadog Agent avec Docker ou Helm. Il est pris en charge et en mode maintenance : il continue de recevoir des mises à jour de sécurité et de stabilité, et aucune nouvelle fonctionnalité n'est prévue.
 
 La configuration du private action runner se fait en trois étapes :
 
@@ -75,6 +72,7 @@ Pour configurer le runner par programmation :
 
 1. Fournissez vos clés d'API et d'application Datadog via les variables d'environnement `DD_API_KEY` et `DD_APP_KEY`.
 1. Passez l'indicateur `--with-api-key` au conteneur du runner.
+1. Remplacez `<DATADOG_SITE>` dans les exemples suivants par votre site Datadog : {{< region-param key=dd_site code="true" >}}.
 
 {{< tabs >}}
 {{% tab "Docker" %}}
@@ -84,7 +82,7 @@ export DD_API_KEY="<YOUR_API_KEY>"
 export DD_APP_KEY="<YOUR_APP_KEY>"
 
 docker run -d \
-  -e DD_BASE_URL=https://{{< region-param key=dd_site >}} \
+  -e DD_BASE_URL=https://<DATADOG_SITE> \
   -e DD_PRIVATE_RUNNER_CONFIG_DIR=/etc/dd-action-runner/config \
   -e DD_API_KEY="$DD_API_KEY" \
   -e DD_APP_KEY="$DD_APP_KEY" \
@@ -105,7 +103,7 @@ services:
     environment:
       DD_API_KEY: ${DD_API_KEY}
       DD_APP_KEY: ${DD_APP_KEY}
-      DD_BASE_URL: https://{{< region-param key=dd_site >}}
+      DD_BASE_URL: https://<DATADOG_SITE>
       DD_PRIVATE_RUNNER_CONFIG_DIR: /etc/dd-action-runner/config
       RUNNER_NAME: my-compose-runner
     volumes:
@@ -130,7 +128,7 @@ export DD_API_KEY="<YOUR_API_KEY>"
 export DD_APP_KEY="<YOUR_APP_KEY>"
 
 docker run \
-  -e DD_BASE_URL=https://{{< region-param key=dd_site >}} \
+  -e DD_BASE_URL=https://<DATADOG_SITE> \
   -e DD_PRIVATE_RUNNER_CONFIG_DIR=/etc/dd-action-runner/config \
   -e DD_API_KEY="$DD_API_KEY" \
   -e DD_APP_KEY="$DD_APP_KEY" \
@@ -153,7 +151,7 @@ Lorsque le runner indique **Prêt à l'emploi**, créez une connexion pour celui
 
 ## Certificats d'autorité de certification personnalisés {#custom-ca-certificates}
 
-Si votre organisation utilise une autorité de certification (CA) personnalisée pour émettre des certificats pour des services internes, tels que des endpoints HTTP ou Jenkins, vous pouvez configurer un private action runner autonome pour qu'il fasse confiance à cette autorité de certification.
+Si votre organisation utilise une autorité de certification (CA) personnalisée pour émettre des certificats pour des services internes, tels que des endpoints HTTP ou Jenkins, vous pouvez configurer un private action runner autonome pour qu'il fasse confiance à cette autorité de certification. Dans les exemples suivants, remplacez `<DATADOG_SITE>` par votre site Datadog : {{< region-param key=dd_site code="true" >}}.
 
 {{< tabs >}}
 {{% tab "Docker" %}}
@@ -162,7 +160,7 @@ Ajoutez la variable d'environnement `SSL_CERT_DIR` et montez votre certificat su
 
 {{< highlight bash "hl_lines=7 9" >}}
 docker run -d \
-  -e DD_BASE_URL=https://{{< region-param key=dd_site >}} \
+  -e DD_BASE_URL=https://<DATADOG_SITE> \
   -e DD_PRIVATE_RUNNER_CONFIG_DIR=/etc/dd-action-runner/config \
   -e DD_API_KEY="$DD_API_KEY" \
   -e DD_APP_KEY="$DD_APP_KEY" \
@@ -216,7 +214,7 @@ services:
 
 ## Connectez le runner {#connect-the-runner}
 
-Un runner autonome est toujours propriétaire et utilise le modèle d'autorisation Connections. Une connexion stocke les identifiants d'un service et les associe au runner. Pour créer une connexion et l'associer à votre runner, consultez [Connections][2]. Pour savoir comment fonctionnent les autorisations sur le runner lui-même, consultez [Gérer l'accès aux runners avec propriétaire][4].
+Un runner autonome est toujours propriétaire et utilise le modèle d'autorisation Connections. Une connexion référence les identifiants d'un service et les associe au runner. Pour créer une connexion et l'associer à votre runner, consultez [Connections][2]. Pour savoir comment fonctionnent les autorisations sur le runner lui-même, consultez [Gérer l'accès aux runners avec propriétaire][4].
 
 ## Gérer le runner {#manage-the-runner}
 

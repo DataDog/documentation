@@ -1,79 +1,93 @@
 ---
 description: Datadog에서 게이트와 규칙을 미리 생성한 다음, 배포 시 서비스 및 환경별로 참조하세요.
 further_reading:
-- link: /deployment_gates/setup/jit
+- link: /deployment_gates/setup/inline
   tag: 설명서
-  text: JIT(Just-In-Time) Deployment Gates 설정하기
-- link: /deployment_gates/explore
-  tag: 설명서
-  text: Deployment Gates 탐색기에 대해 알아보기
+  text: 인라인 Deployment Gates 설정
+- link: https://www.datadoghq.com/blog/deployment-gates/
+  tag: 블로그
+  text: Datadog Deployment Gates를 통한 인시던트 파악 및 결함이 있는 배포의 자동 일시 중지
 - link: /api/latest/deployment-gates
   tag: API 참조
   text: Deployment Gates API 참조
 title: 사전 구성된 Deployment Gates 설정하기
 ---
-{{< callout url="http://datadoghq.com/product-preview/deployment-gates" >}}
-Deployment Gates는 미리 보기로 제공되고 있습니다. 이 기능에 관심이 있다면 양식을 작성하여 액세스 권한을 요청하세요.
-{{< /callout >}}
+**사전 구성된** Deployment Gate를 사용하면 게이트와 해당 규칙이 Datadog에 저장되며, 평가 시 서비스 및 환경을 기준으로 참조됩니다. 사전 구성된 게이트는 여러 배포에서 규칙을 공유하거나, Terraform에서 구성을 관리하거나, CI 사용자가 아닌 사용자가 Datadog UI에서 규칙을 편집하도록 하려는 경우에 적합합니다.
 
-**사전 구성된** Deployment Gates를 사용하면 게이트와 규칙이 Datadog에 저장되며, 평가 시 서비스 및 환경을 기준으로 참조됩니다. 사전 구성된 게이트는 여러 배포에서 규칙을 공유하거나, Terraform에서 구성을 관리하거나, CI 사용자가 아닌 사용자가 Datadog UI에서 규칙을 편집하도록 하려는 경우에 적합합니다.
-
-배포 구성에서 규칙을 인라인으로 정의하려면 [JIT(Just-In-Time) Deployment Gates][5]를 참조하세요.
+배포 구성에서 규칙을 정의하시겠습니까? [Inline Deployment Gates][5]를 참조하세요.
 
 ## 게이트 생성 {#create-a-gate}
 
 <div class="alert alert-info">Deployment Gates UI를 사용하는 것 외에도 <a href="https://docs.datadoghq.com/api/latest/deployment-gates">Deployment Gates API</a> 또는 <a href="https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/deployment_gate">Datadog Terraform provider</a>를 사용하여 프로그래밍 방식으로 게이트와 규칙을 관리할 수 있습니다.</div>
 
 1. [{{< ui >}}Software Delivery{{< /ui >}} > {{< ui >}}Deployment Gates{{< /ui >}} > {{< ui >}}Configuration{{< /ui >}}][6]로 이동합니다.
-2. {{< ui >}}Create Gate{{< /ui >}}를 클릭합니다.
+2.  {{< ui >}}Create Gate{{< /ui >}}를 클릭합니다.
 3. 다음 설정을 구성합니다.
    - {{< ui >}}Service{{< /ui >}}: 서비스 이름입니다(예: `transaction-backend`).
-   - {{< ui >}}Environment{{< /ui >}}: 대상 환경입니다(예: `dev`).
+   - {{< ui >}}Environment{{< /ui >}}: 대상 환경입니다(예: `dev`). 모든 환경에 게이트를 적용하려면 값을 비워 둡니다. 자세한 내용은 [모든 환경을 위한 게이트](#gates-for-all-environments)에서 확인하세요.
    - {{< ui >}}Identifier{{< /ui >}}(필요시, 기본값은 `default`): 동일한 서비스/환경에 있는 여러 게이트에 대한 고유 이름입니다. 다음과 같은 용도로 사용할 수 있습니다.
      - 다양한 배포 전략을 허용합니다(예: `fast-deploy` 또는 `default`).
      - 배포 단계를 구분합니다(예: `pre-deploy` 또는 `post-deploy`).
      - 카나리 스테이지를 정의합니다(예: `pre-deploy` 또는 `canary-20pct`).
    - {{< ui >}}Evaluation Mode{{< /ui >}}: 배포에 영향을 주지 않고 게이트 동작을 테스트하려면 {{< ui >}}Dry Run{{< /ui >}}을 활성화하세요. Dry Run 게이트의 평가는 항상 통과 상태로 응답하지만, 앱 내 결과에서는 실제 평가가 표시됩니다. 이는 배포 파이프라인에 영향을 주지 않고 게이트 동작을 처음 평가할 때 유용합니다.
 
+### 모든 환경을 위한 게이트 {#gates-for-all-environments}
+
+서비스의 모든 환경에 적용되도록 단일 게이트를 구성할 수 있습니다. 이는 각 환경에 대해 별도의 게이트를 만들지 않고도 서비스의 모든 환경에 동일한 규칙을 적용하려는 경우 유용할 수 있습니다.
+
+서비스의 모든 환경에 적용되는 게이트를 만들려면 {{< ui >}}Environment{{< /ui >}} 필드를 비워 둡니다. [API][4] 또는 [Terraform][9]을 사용하는 경우 `env`를 `*`로 설정합니다.
+
+게이트 평가를 요청할 때 배포 중인 환경을 전달합니다. Datadog은 해당 환경에 대해서만 게이트 규칙을 실행하고 [{{< ui >}}Evaluations{{< /ui >}}][7] 페이지에 환경을 표시합니다.
+
+동일한 서비스 및 식별자를 사용하여 모든 환경을 위한 게이트와 환경별 게이트를 모두 만들 수는 없습니다. 한 서비스에 두 가지를 모두 사용하려면 서로 다른 식별자를 부여합니다.
+
 ## 게이트에 규칙 추가 {#add-rules-to-a-gate}
 
 각 게이트는 평가할 하나 이상의 규칙이 필요합니다. 게이트가 성공하려면 모든 규칙이 통과해야 합니다. 각 규칙에 대해 다음을 지정하세요.
 
 1. {{< ui >}}Name{{< /ui >}}: [Deployment Gates Evaluations][7] 페이지에 표시되는 설명 레이블입니다(예: `Check all P0 monitors`).
-2. {{< ui >}}Type{{< /ui >}}: {{< ui >}}Monitor{{< /ui >}} 또는 {{< ui >}}Faulty Deployment Detection{{< /ui >}}을 선택합니다.
-3. 선택한 규칙 유형에 따른 추가 설정을 구성합니다. 사용 가능한 옵션은 [규칙 유형](#rule-types)을 참조하세요.
+2. {{< ui >}}Type{{< /ui >}}: {{< ui >}}Bits Deployment Analysis{{< /ui >}}, {{< ui >}}Monitor{{< /ui >}} 또는 {{< ui >}}Faulty Deployment Detection{{< /ui >}}를 선택합니다.
+3. 선택한 규칙 유형에 따른 추가 설정을 구성합니다. 사용 가능한 설정은 [Rules](#rules) 섹션을 참조하세요.
 4. {{< ui >}}Evaluation Mode{{< /ui >}}: 규칙을 {{< ui >}}Dry Run{{< /ui >}}으로 설정한 경우, 전체 게이트 결과를 계산할 때 해당 규칙의 결과는 반영되지 않습니다.
 
-## 규칙 유형 {#rule-types}
+## 규칙 {#rules}
 
-전체 스키마 및 사용 가능한 모든 옵션은 [Deployment Gates API 참조][4]를 참조하세요.
+이 섹션에는 각 규칙 유형에 대한 설정이 나열되어 있습니다. 각 규칙 유형이 평가되는 방법에 대한 자세한 내용은 [Deployment Gates 개요의 규칙][8]을 참조하세요. 전체 스키마 및 사용 가능한 모든 옵션은 [Deployment Gates API 참조][4]를 참조하세요.
 
 {{< tabs >}}
+{{% tab "Bits Deployment Analysis" %}}
+<div class="alert alert-info">Bits Deployment Analysis는 Preview 상태입니다. 액세스를 요청하려면 <a href="https://www.datadoghq.com/product-preview/bits-deployment-analysis/">미리 보기 페이지</a>를 참조하세요.</div>
+
+Bits Deployment Analysis 규칙이 평가되는 방법에 대한 자세한 내용은 [Bits Deployment Analysis 규칙][1]을 참조하세요. 이 규칙을 추가하기 전에 [Bits Deployment Analysis의 필수 구성 요소][3]를 검토합니다.
+
+사전 구성된 Bits Deployment Analysis 규칙에 대한 설정:
+
+- {{< ui >}}Duration{{< /ui >}}: 상태 신호를 확인하기 전에 새 버전을 관찰할 시간(초)이며, 최대 7200초(2시간)까지 설정할 수 있습니다. 자세한 지침은 [서비스 트래픽에 따라 평가 기간 설정][2]을 참조하세요.
+
+Bits Deployment Analysis 규칙이 포함된 게이트에 대한 평가 요청에는 `version`이 포함되어야 합니다.
+
+API를 통해 생성된 사전 구성된 Bits Deployment Analysis 규칙에 대한 예제 `options` 개체:
+
+```json
+"options": {
+  "duration": 900
+}
+```
+
+[1]: /ko/deployment_gates/#bits-deployment-analysis-rules
+[2]: /ko/deployment_gates/#set-the-evaluation-period-based-on-service-traffic
+[3]: /ko/deployment_gates/#prerequisites-for-bits-deployment-analysis
+{{% /tab %}}
 {{% tab "Monitor" %}}
-Monitor 규칙은 구성 가능한 기간 동안 모니터 집합의 상태를 평가합니다. 검색 쿼리 또는 명시적인 모니터 목록을 통해 모니터를 선택합니다. 이러한 선택 방법은 상호 배타적입니다. 평가 기간 중 언제든지 다음 상황이 발생하면 규칙 실패로 이어질 수 있습니다.
+모니터 규칙이 평가되는 방법에 대한 자세한 내용은 [모니터 규칙][1]을 참조하세요.
 
-- 구성된 선택 항목과 일치하는 모니터 그룹이 존재하지 않습니다.
-- 명시적인 모니터 ID가 존재하지 않거나 조직에서 사용할 수 없습니다.
-- 구성된 선택 항목과 일치하는 모니터가 300개를 초과합니다.
-- 일치하는 모니터 그룹 중 하나라도 `ALERT` 또는 `NO_DATA` 상태입니다.
+사전 구성된 모니터 규칙에 대한 설정:
 
-##### 구성 설정 {#configuration-settings}
+- {{< ui >}}Monitors matching query{{< /ui >}}: 모니터 검색 쿼리를 입력합니다. 구문 및 예제는 [모니터 검색 쿼리][2]를 참조하세요. {{< ui >}}Specific monitors{{< /ui >}}과 함께 사용할 수 없습니다.
+- {{< ui >}}Specific monitors{{< /ui >}}: 개별 모니터를 선택하고, (선택 사항) 각 모니터별로 평가하려는 정확한 그룹을 선택합니다. 선택한 그룹만 평가되므로 다른 그룹에 대한 경고로 인해 규칙이 실패하지 않습니다. 그룹을 선택하지 않으면 해당 모니터의 모든 그룹이 평가됩니다. {{< ui >}}Monitors matching query{{< /ui >}}과 함께 사용할 수 없습니다.
+- {{< ui >}}Duration{{< /ui >}}: 선택한 모니터를 평가할 기간(초)입니다. 기간 선택에 대한 지침은 [서비스 트래픽에 따라 평가 기간 설정][3]을 참조하세요.
 
-- {{< ui >}}Monitors matching query{{< /ui >}}: [모니터 검색 구문][1]을(를) 기반으로 쿼리를 입력합니다. 다음 모니터 태그를 기준으로 필터링할 수 있습니다.
-  - 모니터 정적 태그: `service:transaction-backend`
-  - 모니터 쿼리 내 태그: `scope:"service:transaction-backend"`
-  - [모니터 그룹][2] 내 태그: `group:"service:transaction-backend"`
-- {{< ui >}}Specific monitors{{< /ui >}}: 개별 모니터를 선택하고, (선택 사항) 각 모니터별로 평가하려는 정확한 그룹을 선택합니다. 그룹을 선택하지 않으면 해당 모니터의 모든 그룹을 대상으로 평가가 이루어집니다.
-- {{< ui >}}Duration{{< /ui >}}: 선택한 모니터를 평가할 기간(초)입니다. 기본값은 0입니다. 이 경우 모니터가 즉시 평가됩니다. 최댓값은 7,200초(2시간)입니다.
-
-##### 쿼리 예시 {#example-queries}
-
-- `env:prod service:transaction-backend`
-- `env:prod (service:transaction-backend OR group:"service:transaction-backend" OR scope:"service:transaction-backend")`
-- `tag:"use_deployment_gates" team:payment`
-- `tag:"use_deployment_gates" AND (NOT group:("team:frontend"))`
-
-##### 특정 모니터 API 예시 {#specific-monitors-api-example}
+특정 모니터 ID가 포함된 사전 구성된 모니터 규칙에 대한 예시 `options` 객체(API를 통해 생성됨):
 
 ```json
 "options": {
@@ -81,50 +95,36 @@ Monitor 규칙은 구성 가능한 기간 동안 모니터 집합의 상태를 �
     {"id": "12345678", "groups": []},
     {"id": "87654321", "groups": ["service:api", "env:prod"]}
   ],
-  "duration": 300
+  "duration": 900
 }
 ```
 
-각 `id`는 10진수 모니터 ID입니다. 그룹 값은 정확한 그룹 이름입니다. `query`와 `monitor_ids`를 함께 전송하지 마세요.
+각 `monitor_ids` 항목:
 
-**참고**:
-- `group` 쿼리 필터와 `monitor_ids[].groups`는 일치하는 그룹만 평가합니다.
-- 명시적인 모니터 ID가 존재하지 않거나 조직에서 사용할 수 없는 경우 규칙 실패로 이어집니다. 모니터가 존재하지만 음소거 상태이거나 선택한 그룹에 데이터가 없어 제외되는 경우, 규칙은 일치하는 그룹 없음 동작을 적용합니다.
-- 음소거된 모니터는 두 가지 선택 모드에서 자동으로 제외됩니다.
+- `id`는 문자열로 된 모니터의 숫자 ID입니다.
+- 각 `groups` 값은 해당 모니터의 그룹 이름과 정확히 일치해야 합니다.
 
-[1]: /ko/monitors/manage/search/
-[2]: /ko/monitors/manage/#triggered-monitors
+[1]: /ko/deployment_gates/#monitor-rules
+[2]: /ko/deployment_gates/#monitor-search-queries
+[3]: /ko/deployment_gates/#set-the-evaluation-period-based-on-service-traffic
 {{% /tab %}}
-{{% tab "APM Faulty Deployment Detection" %}}
-이 규칙 유형은 Watchdog의 [APM Faulty Deployment Detection][1] 분석을 사용하여 배포된 버전과 동일한 서비스의 이전 버전을 비교합니다. 분석을 통해 탐지되는 사항은 다음과 같습니다.
+{{% tab "Watchdog Faulty Deployment Detection" %}}
+Watchdog Faulty Deployment Detection(FDD) 규칙이 평가되는 방식은 [Watchdog Faulty Deployment Detection 규칙][1]을 참조하세요.
 
-- 새로운 유형의 오류
-- 이전 버전 대비 오류율의 상당한 증가
+사전 구성된 FDD 규칙 설정:
 
-이 분석은 모든 APM 계측 서비스에 대해 자동으로 수행되며, 사전 설정이 필요하지 않습니다.
+- {{< ui >}}Allowed Resources{{< /ui >}}: 분석에 포함할 쉼표로 구분된 APM 리소스입니다. {{< ui >}}Excluded Resources{{< /ui >}}과 함께 사용할 수 없습니다.
+- {{< ui >}}Excluded Resources{{< /ui >}}: 분석에서 제외할 쉼표로 구분된 APM 리소스입니다. {{< ui >}}Allowed Resources{{< /ui >}}과 함께 사용할 수 없습니다.
+- {{< ui >}}Duration{{< /ui >}}: 분석이 실행되는 시간(초)입니다. 기간 선택에 대한 지침은 [서비스 트래픽에 따라 평가 기간 설정][2]을 참조하세요.
 
-##### 구성 설정 {#configuration-settings-1}
-
-- {{< ui >}}Operation Name{{< /ui >}}: 서비스의 [APM 기본 작업][3] 설정에서 자동으로 입력됩니다.
-- {{< ui >}}Duration{{< /ui >}}: 분석이 실행되는 시간(초)입니다. 최적의 분석 신뢰도를 위해 이 값은 배포 시작 후 900초(15분) 이상으로 설정하는 것이 좋습니다. 최댓값은 7,200초(2시간)입니다.
-- {{< ui >}}Allowed Resources{{< /ui >}} (필요시): 분석에 포함할 쉼표로 구분된 [APM 리소스][2]입니다. 지정된 경우 목록에 있는 리소스만 분석됩니다. {{< ui >}}Excluded Resources{{< /ui >}}와 상호 배타적입니다.
-- {{< ui >}}Excluded Resources{{< /ui >}} (선택 사항): 무시할 쉼표로 구분된 [APM 리소스][2]입니다(예: 낮은 볼륨 또는 낮은 우선순위 엔드포인트). {{< ui >}}Allowed Resources{{< /ui >}}와 상호 배타적입니다.
-
-**참고**:
-- 이 규칙은 각 [추가 기본 태그][4] 값과 집계 분석에 대해 평가됩니다. 단일 기본 태그만 고려하려면 [게이트 평가를 요청](#evaluate-a-gate-from-your-pipeline)할 때 지정하세요.
-- 리소스 수준에서 새로운 오류 및 오류율 증가가 탐지됩니다.
-- 이 규칙 유형은 `database` 또는 `inferred service`로 표시된 서비스를 지원하지 않습니다.
-
-[1]: /ko/watchdog/faulty_deployment_detection/
-[2]: /ko/tracing/services/resource_page/
-[3]: /ko/tracing/guide/configuring-primary-operation/#primary-operations
-[4]: /ko/tracing/guide/setting_primary_tags_to_scope/?tab=helm#add-additional-primary-tags-in-datadog
+[1]: /ko/deployment_gates/#watchdog-faulty-deployment-detection-rules
+[2]: /ko/deployment_gates/#set-the-evaluation-period-based-on-service-traffic
 {{% /tab %}}
 {{< /tabs >}}
 
 ## 파이프라인에서 게이트 평가 {#evaluate-a-gate-from-your-pipeline}
 
-게이트를 구성한 후 관련 서비스를 배포할 때 평가를 요청하고, 결과에 따라 배포를 차단하거나 계속할지 결정하세요.
+게이트를 구성한 후 배포 중인 서비스 및 환경에 대한 평가를 요청하고, 결과에 따라 배포를 차단하거나 계속할지 결정합니다.
 
 {{< tabs >}}
 {{% tab "datadog-ci CLI" %}}
@@ -134,13 +134,13 @@ Monitor 규칙은 구성 가능한 기간 동안 모니터 집합의 상태를 �
 datadog-ci deployment gate --service transaction-backend --env staging --identifier default
 ```
 
-Deployment Gate에 APM Faulty Deployment Detection 규칙이 포함된 경우 버전(예: `--version 1.0.1`)도 지정하세요.
+Deployment Gate에 Bits Deployment Analysis 또는 Watchdog Faulty Deployment Detection 규칙이 포함된 경우 버전(예: `--version 1.0.1`)도 지정합니다.
 
 이 명령은 다음을 수행합니다.
 
 - 게이트 평가를 시작하기 위한 요청을 전송하고 평가가 완료될 때까지 대기합니다.
 - 평가를 기다릴 최대 시간을 구성할 수 있습니다.
-- 오류에 대한 자동 재시도 기능이 내장되어 있습니다.
+- 오류 발생 시 자동 재시도 기능이 내장되어 있습니다.
 - 예기치 않은 Datadog 오류 발생 시 동작을 사용자 지정하기 위해 `--fail-on-error`를 지원합니다.
 
 `deployment gate` 명령은 datadog-ci 버전 v3.17.0 이상에서 사용할 수 있습니다.
@@ -165,7 +165,7 @@ Argo Rollouts Kubernetes 리소스에서 [AnalysisTemplate][1] 또는 [ClusterAn
 아래 템플릿을 시작점으로 사용하세요.
 
 - `<YOUR_DD_SITE>`를 [Datadog 사이트 이름][2]으로 바꿉니다(예: {{< region-param key="dd_site" code="true" >}}).
-- [API 키][5] 및 [애플리케이션 키][6]를 환경 변수로 정의합니다. 이 예시에서는 `api-key` 및 `app-key`라는 두 개의 데이터 값을 가진 `datadog`이라는 [Kubernetes 시크릿][3]을 사용합니다. `valueFrom` 대신 `value`를 사용하여 일반 텍스트로 값을 전달할 수도 있습니다.
+- [API 키][5] 및 [애플리케이션 키][6]를 환경 변수로 정의합니다. 이 예시에서는 `api-key` 및 `app-key`라는 두 가지 데이터 값이 포함된 `datadog`라는 [Kubernetes Secret][3]을 사용합니다. `valueFrom` 대신 `value`를 사용하여 일반 텍스트로 값을 전달할 수도 있습니다.
 
 ```yaml
 apiVersion: argoproj.io/v1alpha1
@@ -242,7 +242,7 @@ spec:
                 valueFrom:
                   fieldRef:
                     fieldPath: metadata.labels['tags.datadoghq.com/service']
-              - name: version #Required for APM Faulty Deployment Detection rules
+              - name: version # Required for Bits Deployment Analysis and Watchdog Faulty Deployment Detection rules
                 valueFrom:
                   fieldRef:
                     fieldPath: metadata.labels['tags.datadoghq.com/version']
@@ -293,13 +293,13 @@ jobs:
           # Your deployment commands here
 ```
 
-Deployment Gate에 APM Faulty Deployment Detection 규칙이 포함된 경우 버전(예: `version: 1.0.1`)도 지정하세요.
+Deployment Gate에 Bits Deployment Analysis 또는 Watchdog Faulty Deployment Detection 규칙이 포함된 경우 버전(예: `version: 1.0.1`)도 지정합니다.
 
 이 액션은 다음을 수행합니다.
 
 - 게이트 평가를 시작하기 위한 요청을 전송하고 평가가 완료될 때까지 대기합니다.
 - 평가를 기다릴 최대 시간을 구성할 수 있습니다.
-- 오류에 대한 자동 재시도 기능이 내장되어 있습니다.
+- 오류 발생 시 자동 재시도 기능이 내장되어 있습니다.
 - 예기치 않은 Datadog 오류 발생 시 동작을 사용자 지정하기 위해 `fail-on-error`를 지원합니다.
 
 **필수 환경 변수**:
@@ -307,7 +307,7 @@ Deployment Gate에 APM Faulty Deployment Detection 규칙이 포함된 경우 �
 - `DD_API_KEY`: [API 키][2]
 - `DD_APP_KEY`: [애플리케이션 키][3]
 
-전체 구성 옵션 및 사용 예시는 [`DataDog/deployment-gate-github-action` 리포지토리][4]를 참조하세요.
+전체 구성 옵션 및 사용 예시는 [`DataDog/deployment-gate-github-action` 저장소][4]를 참조하세요.
 
 [1]: https://github.com/DataDog/datadog-ci
 [2]: https://app.datadoghq.com/organization-settings/api-keys
@@ -442,20 +442,20 @@ done
 
 이 스크립트는 다음을 수행합니다.
 
-- `service`, `environment`, `version` 세 가지 입력을 받습니다. 게이트에 APM Faulty Deployment Detection 규칙이 있는 경우 `version`이 필요합니다. 필요시 `identifier` 및 `primary_tag`를 추가할 수도 있습니다.
-- 평가를 시작하기 위한 요청을 보내고 `evaluation_id`를 기록합니다. HTTP 응답 코드는 다음과 같이 처리합니다.
+- `service`, `environment`, `version` 세 가지 입력을 받습니다. 게이트에 Bits Deployment Analysis 또는 Watchdog Faulty Deployment Detection 규칙이 있는 경우 `version`가 필요합니다. 필요시 `identifier` 및 `primary_tag`를 추가할 수도 있습니다.
+- 평가를 시작하라는 요청을 보내고 `evaluation_id`를 기록합니다. HTTP 응답 코드는 다음과 같이 처리합니다.
   - 5xx: 서버 오류, 일정 시간 후 재시도합니다.
-  - 4xx: 클라이언트 오류, 평가에 실패합니다.
-  - 2xx: 평가가 시작되었습니다.
+  - 4xx: 클라이언트 오류, 평가 실패.
+  - 2xx: 평가 시작됨.
 - `evaluation_id`를 사용하여 평가가 완료될 때까지 평가 상태 엔드포인트를 폴링합니다.
   - 5xx: 서버 오류, 일정 시간 후 재시도합니다.
   - 404: 평가가 아직 시작되지 않음, 일정 시간 후 재시도합니다.
-  - 4xx(404 제외): 클라이언트 오류, 평가에 실패합니다.
+  - 4xx(404 제외): 클라이언트 오류, 평가 실패.
   - 2xx: `gate_status`를 검사하고 완료되지 않은 경우 일정 시간 후 재시도합니다.
-- 평가가 완료되거나 최대 폴링 시간(기본값: 10,800초 = 3시간)에 도달할 때까지 15초마다 폴링합니다.
+- 평가가 완료되거나 최대 폴링 시간(기본값 10800초 = 3시간)에 도달할 때까지 15초마다 폴링합니다.
 - 초기 요청에서 모든 재시도가 소진되면(5xx 응답) 스크립트는 API 오류에 유연하게 대응하기 위해 이를 성공으로 처리합니다.
 
-사용 사례에 맞게 스크립트를 조정하세요. 이 스크립트는 요청을 수행하는 데 `curl`을 사용하고, 반환된 JSON을 처리하는 데 `jq`를 사용합니다. 이러한 명령을 사용할 수 없는 경우, 스크립트 시작 부분에 설치하세요(예: `apk add --no-cache curl jq` 사용).
+사용 사례에 맞게 스크립트를 조정하세요. 이 스크립트는 요청을 수행하는 데 `curl`을 사용하고, 반환된 JSON을 처리하는 데 `jq`를 사용합니다. 해당 명령을 사용할 수 없는 경우 스크립트 시작 부분에 설치합니다(예: `apk add --no-cache curl jq` 사용).
 
 [1]: /ko/getting_started/site/
 [2]: https://app.datadoghq.com/organization-settings/api-keys
@@ -466,8 +466,8 @@ done
 
 Deployment Gates 평가는 비동기식입니다. 평가를 트리거하면 백그라운드에서 시작되며, API는 진행 상황을 추적하는 데 사용할 수 있는 평가 ID를 반환합니다.
 
-- 먼저, Deployment Gates 평가를 요청하면 프로세스가 시작되고 평가 ID가 반환됩니다.
-- 그런 다음 평가 ID를 사용하여 주기적으로 평가 상태 엔드포인트를 폴링하여 평가 완료 시 결과를 검색합니다. 10~20초마다 폴링하는 것을 권장합니다.
+- 먼저 Deployment Gate 평가를 요청하면 프로세스가 시작되고 평가 ID가 반환됩니다.
+- 그런 다음, 평가 ID를 사용하여 평가 상태 엔드포인트를 주기적으로 폴링하여 평가가 완료되면 결과를 검색합니다. 10~20초마다 폴링하는 것을 권장합니다.
 
 다음 값을 바꾸세요.
 
@@ -501,8 +501,8 @@ EOF
 선택적 속성:
 
 - `identifier`: 선택 사항이며, 기본값은 `default`입니다.
-- `version`: APM Faulty Deployment Detection 규칙에 필요합니다.
-- `primary_tag`: 선택 사항이며, APM Faulty Deployment Detection 범위를 선택한 기본 태그로 제한합니다.
+- `version`: Bits Deployment Analysis 및 Watchdog Faulty Deployment Detection 규칙에 필요합니다.
+- `primary_tag`: 선택 사항이며, Watchdog Faulty Deployment Detection 분석 범위를 선택한 기본 태그로 제한합니다.
 
 **참고**: 404 HTTP 응답은 게이트를 찾을 수 없거나, 게이트는 찾았지만 규칙이 없음을 의미할 수 있습니다.
 
@@ -560,9 +560,9 @@ curl -X GET "https://api.<YOUR_DD_SITE>/api/v2/deployments/gates/evaluation/<eva
 
 `data.attributes.gate_status` 필드에는 평가 결과가 포함되며, 값은 다음 중 하나입니다.
 
-- `in_progress`: Deployment Gates 평가가 아직 진행 중입니다. 폴링을 계속하세요.
-- `pass`: Deployment Gates 평가가 통과되었습니다.
-- `fail`: Deployment Gates 평가가 실패했습니다.
+- `in_progress`: Deployment Gate 평가가 진행 중입니다. 계속 폴링하세요.
+- `pass`: Deployment Gate 평가를 통과했습니다.
+- `fail`: Deployment Gate 평가에 실패했습니다.
 
 **참고**: `data.attributes.dry_run` 필드가 `true`인 경우, `data.attributes.gate_status` 필드는 항상 `pass`입니다.
 
@@ -573,7 +573,7 @@ curl -X GET "https://api.<YOUR_DD_SITE>/api/v2/deployments/gates/evaluation/<eva
 {{% /tab %}}
 {{< /tabs >}}
 
-## 첫 온보딩을 위한 권장 사항{#recommendation-for-first-time-onboarding}
+## 처음 온보딩하는 사용자를 위한 권장 사항 {#recommendation-for-first-time-onboarding}
 
 Continuous Delivery 워크플로에 Deployment Gates를 통합할 때 평가 단계를 사용하면 배포에 영향을 주기 전에 제품이 예상대로 작동하는지 확인하는 데 도움이 됩니다. Dry Run 평가 모드와 [{{< ui >}}Deployment Gates Evaluations{{< /ui >}}][7] 페이지를 사용하세요.
 
@@ -590,6 +590,8 @@ Continuous Delivery 워크플로에 Deployment Gates를 통합할 때 평가 단
 [2]: https://app.datadoghq.com/organization-settings/api-keys
 [3]: https://app.datadoghq.com/organization-settings/application-keys
 [4]: /ko/api/latest/deployment-gates
-[5]: /ko/deployment_gates/setup/jit
+[5]: /ko/deployment_gates/setup/inline
 [6]: https://app.datadoghq.com/ci/deployment-gates/gates
 [7]: https://app.datadoghq.com/ci/deployment-gates/evaluations
+[8]: /ko/deployment_gates/#rules
+[9]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/deployment_gate

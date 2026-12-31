@@ -2,7 +2,7 @@
 description: Cloud SIEM は、Standalone、Add-on with Flex Logs、および Legacy 製品で利用可能です。このガイドに従って、組織が使用している製品を特定し、各製品で利用可能な機能を比較してください。
 title: 組織で使用している Cloud SIEM 製品を確認する
 ---
-## 概要{#overview}
+## 概要 {#overview}
 Cloud SIEM は、以下の製品として利用可能です。
 - Standalone
   - 12 か月 (365 日、使用量は GB 単位で測定)
@@ -107,7 +107,6 @@ Datadog で [[Cloud SIEM settings]][2] (Cloud SIEM 設定) ページに移動し
 | [MITRE ATT&CK Map][6] | {{< X >}} | {{< X >}} | {{< X >}} |
 | [セキュリティフィルター][7] | | {{< X >}} | {{< X >}} |
 | [ログインデックスフィルター][8] | {{< X >}} | | |
-| [MITRE ATT&CK Map コンパクト表示][6] | {{< X >}} | {{< X >}} | |
 | [スケジュールルール][9] | {{< X >}} | {{< X >}} | |
 | [シーケンス検出][10] | {{< X >}} | {{< X >}} | |
 | [過去データジョブ][11] | {{< X >}} | {{< X >}} | |

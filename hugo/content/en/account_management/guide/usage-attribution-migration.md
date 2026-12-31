@@ -12,9 +12,9 @@ further_reading:
 This guide provides instructions for migrating from the v1 usage attribution APIs to the v2 APIs. The v1 APIs are
 deprecated, and there are two types: The monthly
 API ([Get usage attribution][1]), and the file
-based APIs ([Get the list of available daily custom reports][2], [Get specified daily custom reports][3],
-[Get the list of available monthly custom reports][4], and
-[Get specified monthly custom reports][5]). To use this guide, find the section below for the v1 APIs you are currently using, and follow the instructions to migrate to the corresponding v2 APIs.
+based APIs (Get the list of available daily custom reports, Get specified daily custom reports,
+Get the list of available monthly custom reports, and
+Get specified monthly custom reports). The file based APIs were removed in September 2025, and requests to them return a `404 Not Found` response. To use this guide, find the section for the v1 APIs you are currently using, and follow the instructions to migrate to the corresponding v2 APIs.
 
 **Note**: Any mention of v1 and v2 in this document does not refer to the version in the URL path. All APIs this documentation are the first versions with their respective paths, and so use `v1` in the URL path.
 
@@ -101,14 +101,14 @@ These usage types are functionally equivalent; the only difference is the new fi
 
 ## File Based APIs
 
-This set of APIs provides links to download zip files of the usage attribution data, in daily and monthly granularity.
+This set of APIs provides links to download zip files of the usage attribution data, in daily and monthly granularity. These APIs were removed in September 2025, and requests to them return a `404 Not Found` response.
 
-### [Get the list of available daily custom reports][2]
+### Get the list of available daily custom reports
 
-This API produces a list of available downloads. As the file downloads are deprecated, there is no replacement for
+This API produces a list of available downloads. As the file downloads are removed, there is no replacement for
 this API.
 
-### [Get specified daily custom reports][3]
+### Get specified daily custom reports
 
 This API returns a link to download a zip file of the usage attribution data for all products for a given day. The zip
 file contains a TSV (tab separated value) file for each product.
@@ -309,12 +309,12 @@ In the v2 API, there are two synthetics usage types, `api_usage` and `browser_us
 
 To migrate to the v2 API, use the new usage types for retrieving synthetics usage.
 
-### [Get the list of available monthly custom reports](https://docs.datadoghq.com/api/latest/usage-metering/#get-the-list-of-available-monthly-custom-reports)
+### Get the list of available monthly custom reports
 
-This API produces a list of available downloads. Since the file downloads are deprecated, there is no replacement for
+This API produces a list of available downloads. Since the file downloads are removed, there is no replacement for
 this API.
 
-### [Get specified monthly custom reports][5]
+### Get specified monthly custom reports
 
 This API returns a link to download a ZIP file of the usage attribution data for all products for a given month. The ZIP
 file contains a TSV file for each product, as well as a summary file for each tag. The approaches to replicate the two different types of files are described below.
@@ -323,15 +323,13 @@ file contains a TSV file for each product, as well as a summary file for each ta
 
 The hourly data files use the naming format `monthly_<product>_<date>.tsv`. Each product file is a concatenated
 version of the daily zip files available
-from [Get specified daily custom reports][3]
-.
+from Get specified daily custom reports.
 
 The [Get hourly usage attribution][8]
 API provides this same data.
 
 As the hourly data files are very similar to files available
-from [Get specified daily custom reports][3]
-, the same guide applies, except the recommendation for time ranges. To migrate from the v1 monthly files,
+from Get specified daily custom reports, the same guide applies, except the recommendation for time ranges. To migrate from the v1 monthly files,
 request all pages for each day in the month. Requests are limited to 24 hours at a time in the v2 API.
 
 ### Monthly summary by tag files
@@ -446,10 +444,6 @@ To migrate to the v2 API, look for serverless monitoring usage under the updated
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /api/latest/usage-metering/#get-usage-attribution
-[2]: /api/latest/usage-metering/#get-the-list-of-available-daily-custom-reports
-[3]: /api/latest/usage-metering/#get-specified-daily-custom-reports
-[4]: /api/latest/usage-metering/#get-the-list-of-available-monthly-custom-reports
-[5]: /api/latest/usage-metering/#get-specified-monthly-custom-reports
 [6]: /api/latest/usage-metering/#get-usage-attribution
 [7]: /api/latest/usage-metering/#get-monthly-usage-attribution
 [8]: /api/latest/usage-metering/#get-hourly-usage-attribution

@@ -111,7 +111,7 @@ Workload Protection을 시작하려면 Datadog에서 Workload Protection 제품�
 
 ## 다음 단계 {#next-steps}
 
-설정 후 Workload Protection을 탐색하거나, 환경에 맞게 Agent를 구성하거나, Automated response에 대한 액세스를 요청할 수 있습니다.
+설정 후 Workload Protection을 탐색하거나, 환경에 맞게 Agent를 구성하거나, Automated response를 설정할 수 있습니다.
 
 ### Workload Protection 살펴보기 {#explore-workload-protection}
 
@@ -123,13 +123,11 @@ Datadog은 Workload Protection을 살펴보고 그 기능을 학습할 수 있�
 
 ### Automated response 활성화 {#enable-automated-response}
 
-<div class="alert alert-danger">Automated response를 활성화하려면 <a href="https://docs.datadoghq.com/help/">Datadog 지원팀에 문의하세요.</a></div>
-
-Automated response에 대한 액세스 권한이 부여되면 [Automated response][4] 페이지를 참조하세요.
+Automated response는 기본적으로 활성화되어 있는 Agent enforcement와 `security_monitoring_cws_agent_rules_actions` 권한에 따라 달라집니다. 요구 사항을 검토하고 자동화된 대응 작업을 구성하려면 [Respond to Threats][4]를 참조하세요.
 
 [1]: https://app.datadoghq.com/security/workload-protection/onboarding
 [2]: /ko/security/workload_protection/troubleshooting/threats
 [3]: https://github.com/DataDog/datadog-security-playground
-[4]: /ko/security/workload_protection/respond_and_report/#automated-response
+[4]: /ko/security/workload_protection/respond_and_report/#response-requirements
 [5]: /ko/security/workload_protection/setup/advanced_configuration
 [6]: /ko/security/workload_protection/#evaluating-activity

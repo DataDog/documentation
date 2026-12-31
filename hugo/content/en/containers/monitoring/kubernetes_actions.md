@@ -42,6 +42,9 @@ Kubernetes Actions doesn't run actions on resources in the following protected n
 - `istio-system`
 - `linkerd`
 
+{{< youtube id="tjQyFaTo-fs" title="How to Remediate Kubernetes Workloads with Datadog Kubernetes Actions" >}}
+<br/>
+
 ## Prerequisites
 
 - Datadog Cluster Agent 7.84.0 or later.

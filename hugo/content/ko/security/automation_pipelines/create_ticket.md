@@ -2,7 +2,7 @@
 further_reading:
 - link: /security/automation_pipelines
   tag: 설명서
-  text: 자동화 파이프라인
+  text: Automation Pipelines
 - link: /security/ticketing_integrations
   tag: 설명서
   text: 티켓팅 통합
@@ -29,10 +29,14 @@ title: 티켓 생성 규칙
 
 {{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
 새로운 탐지 결과를 발견하면 Jira, Linear 또는 Work Management에서 티켓을 자동으로 생성하도록 티켓 생성 규칙을 구성합니다. 이 접근 방식은 수동 분류 없이 기존 엔지니어링 워크플로에서 보안 문제를 추적하여 팀이 새로운 위협에 대규모로 신속하게 대응할 수 있도록 돕습니다. 보안 탐지 결과와의 티켓팅 통합에 대한 자세한 내용은 [티켓팅 통합][3]을 참조하세요.
+
+[3]: /ko/security/ticketing_integrations/
 {{< /site-region >}}
 
 {{< site-region region="gov,gov2" >}}
 새로운 탐지 결과를 발견하면 Jira 또는 Work Management에서 티켓을 자동으로 생성하도록 티켓 생성 규칙을 구성합니다. 이 접근 방식은 수동 분류 없이 기존 엔지니어링 워크플로에서 보안 문제를 추적하여 팀이 새로운 위협에 대규모로 신속하게 대응할 수 있도록 돕습니다. 보안 탐지 결과와의 티켓팅 통합에 대한 자세한 내용은 [티켓팅 통합][3]을 참조하세요.
+
+[3]: /ko/security/ticketing_integrations/
 {{< /site-region >}}
 
 ## 티켓 생성 규칙 생성하기 {#create-a-ticket-creation-rule}
@@ -108,7 +112,7 @@ title: 티켓 생성 규칙
 
 **참고**: 티켓 생성 규칙은 새로운 결과에 대해서만 티켓을 생성합니다. Datadog은 규칙을 생성할 때 기존 결과에 대해 소급하여 티켓을 생성하지 않습니다.
 
-[API][7] 또는 [`datadog_security_findings_ticket_creation_rule`][8] Terraform 리소스를 사용하여 티켓 생성 규칙을 만들 수도 있습니다.
+[API][7] 또는 [`datadog_security_findings_ticket_creation_rule`][8] Terraform 리소스를 사용하여 티켓 생성 규칙을 생성할 수도 있습니다.
 
 ## 자동으로 생성된 티켓 식별하기 {#identify-automatically-created-tickets}
 
@@ -141,6 +145,5 @@ Datadog은 탐지 결과를 식별할 때 티켓 생성 규칙의 시퀀스에 �
 {{< partial name="whats-next/whats-next.html" >}}
 
 [2]: https://app.datadoghq.com/security/configuration/findings-automation?opened-sections=create_ticket
-[3]: /ko/security/ticketing_integrations/
 [7]: /ko/api/latest/security-monitoring/create-a-ticket-creation-rule/
 [8]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/security_findings_ticket_creation_rule

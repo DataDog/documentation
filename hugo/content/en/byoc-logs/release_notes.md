@@ -1,26 +1,26 @@
 ---
-title: BYOC Logs Release Notes
-description: Per-version changes for the BYOC Logs binary, bundled by the datadog/cloudprem Helm chart.
+title: BYOC for Logs Release Notes
+description: Per-version changes for the BYOC for Logs binary, bundled by the datadog/cloudprem Helm chart.
 disable_toc: false
 further_reading:
 - link: "/byoc-logs/operate/updates/"
   tag: "Documentation"
-  text: "Plan BYOC Logs updates"
+  text: "Plan BYOC for Logs updates"
 - link: "/byoc-logs/install/"
   tag: "Documentation"
-  text: "Install BYOC Logs"
+  text: "Install BYOC for Logs"
 - link: "/byoc-logs/operate/troubleshooting/"
   tag: "Documentation"
-  text: "Troubleshoot BYOC Logs"
+  text: "Troubleshoot BYOC for Logs"
 ---
 
 ## Overview
 
-This page tracks releases of the **BYOC (Bring Your Own Cloud) Logs binary**, distributed as a Docker image and bundled by the `datadog/cloudprem` Helm chart. New features and fixes ship in the binary; the chart packages them for deployment.
+This page tracks releases of the **BYOC (Bring Your Own Cloud) for Logs binary**, distributed as a Docker image and bundled by the `datadog/cloudprem` Helm chart. New features and fixes ship in the binary; the chart packages them for deployment.
 
 ### Check your installed binary version
 
-Look at the `image` field on a BYOC Logs pod:
+Look at the `image` field on a BYOC pod:
 
 ```shell
 kubectl get pods -n <BYOC_LOGS_NAMESPACE> \
@@ -36,7 +36,7 @@ helm show chart datadog/cloudprem --version <CHART_VERSION> | grep appVersion
 
 ### Upgrade
 
-Binary upgrades ship through the Helm chart. See [Install BYOC Logs](/byoc-logs/install/) for the chart upgrade command for your platform.
+Binary upgrades ship through the Helm chart. See [Install BYOC for Logs][1] for the chart upgrade command for your platform.
 
 ## Releases
 
@@ -84,7 +84,7 @@ Binary upgrades ship through the Helm chart. See [Install BYOC Logs](/byoc-logs/
 <strong>Breaking change</strong>: Removes the <code>6xlarge</code> and <code>8xlarge</code> indexer sizes. Select a supported indexer size before upgrading.
 </div>
 
-- Adjusts default [indexer WAL memory budgets](https://github.com/DataDog/helm-charts/blob/main/charts/cloudprem/CHANGELOG.md#070) to reduce the risk of out-of-memory restarts.
+- Adjusts default [indexer WAL memory budgets][2] to reduce the risk of out-of-memory restarts.
 - Adds CPU limits to keep standard indexer pods within their allocated resources. Explicit `indexer.resources` overrides are unchanged.
 - Updates default log clustering to distinguish services, including when `source` is absent.
 
@@ -116,8 +116,8 @@ Binary upgrades ship through the Helm chart. See [Install BYOC Logs](/byoc-logs/
 
 #### Helm chart changes
 
-- Exports `QW_CLUSTER_ID` to all BYOC Logs pods, using `config.cluster_id` when set.
-- Reports the Kubernetes node name as the `kube_node` OpenTelemetry resource attribute instead of `host.name`. Default EC2 node names are unique only within a VPC, so reporting them as `host.name` could associate BYOC Logs telemetry with an unrelated host.
+- Exports `QW_CLUSTER_ID` to all BYOC pods, using `config.cluster_id` when set.
+- Reports the Kubernetes node name as the `kube_node` OpenTelemetry resource attribute instead of `host.name`. Default EC2 node names are unique only within a VPC, so reporting them as `host.name` could associate BYOC telemetry with an unrelated host.
 
 ### v0.1.34 — 2026-09-23
 
@@ -237,3 +237,6 @@ Binary upgrades ship through the Helm chart. See [Install BYOC Logs](/byoc-logs/
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
+
+[1]: /byoc-logs/install/
+[2]: https://github.com/DataDog/helm-charts/blob/main/charts/cloudprem/CHANGELOG.md#070

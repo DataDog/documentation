@@ -15,11 +15,12 @@ further_reading:
   text: Spécification d'un identifiant de base de données
 - link: /database_monitoring/guide/clickhouse_agent_upgrade
   tag: Documentation
-  text: Mise à niveau de votre Agent vers la version 7.84+
+  text: Mise à niveau de l'intégration ClickHouse depuis des versions de l'Agent antérieures
+    à 7.84
 title: Configuration de Database Monitoring pour ClickHouse auto-hébergé
 ---
 <div class="alert alert-info">
-Cette fonctionnalité est en version préliminaire et nécessite Datadog Agent v7.78 ou une version ultérieure. Les clients qui participent à la version préliminaire de Datadog Database Monitoring pour ClickHouse <strong> ne seront pas facturés </strong> pour l'utilisation encourue pendant la période de prévisualisation. Aucune activation supplémentaire n'est requise ; suivez les instructions de configuration ci-dessous pour commencer.
+Cette fonctionnalité est en préversion et nécessite Datadog Agent v7.84 ou une version ultérieure. Si vous configurez Database Monitoring pour ClickHouse avec une version de l'Agent antérieure à 7.84, consultez <a href="/database_monitoring/guide/clickhouse_agent_upgrade/">Mise à niveau de l'intégration ClickHouse</a> pour accorder les autorisations supplémentaires avant d'effectuer la mise à niveau. Les clients qui participent à la préversion de Datadog Database Monitoring pour ClickHouse <strong>ne seront pas facturés</strong> pour l'utilisation encourue pendant la période de préversion. Aucune activation supplémentaire n'est requise ; suivez les instructions de configuration ci-dessous pour commencer.
 </div>
 
 Datadog Database Monitoring (DBM) pour ClickHouse offre une visibilité approfondie sur vos clusters ClickHouse en collectant des métriques de requête, des échantillons de requêtes en temps réel et des enregistrements de requêtes terminées pour vous aider à résoudre les problèmes et à optimiser les performances des requêtes sur l'ensemble de votre parc.
@@ -27,17 +28,17 @@ Datadog Database Monitoring (DBM) pour ClickHouse offre une visibilité approfon
 ## Avant de commencer {#before-you-begin}
 
 Versions de ClickHouse prises en charge
-: 23.x et versions ultérieures (23.x, 24.x, 25.x). Minimum recommandé: 23.8 LTS.
+: 23.x et versions ultérieures (23.x, 24.x, 25.x, 26.3). Minimum recommandé: 23.8 LTS.
 
 Versions de l'Agent prises en charge
-: 7.78+
+: 7.84+
 
 ## Données collectées {#data-collected}
 
 Database Monitoring collecte les données suivantes depuis ClickHouse :
 
 **Instance de base de données**
-: Collecte périodique (toutes les 5 minutes) des informations sur l'instance, notamment la version, le nom d'hôte et la configuration. Les tags personnalisés définis dans l'option `tags` sont associés à l'instance pour permettre le filtrage et le regroupement par environnement, région, cluster ou toute autre dimension personnalisée.
+: Collecte périodique (toutes les 5 minutes) des informations sur l'instance, notamment la version, le nom de host et la configuration. Les tags personnalisés définis dans l'option `tags` sont associés à l'instance pour permettre le filtrage et le regroupement par environnement, région, cluster ou toute autre dimension personnalisée.
 
 **Métriques de requête**
 : Métriques de performance agrégées pour les requêtes exécutées, permettant l'analyse du comportement des requêtes et des tendances au fil du temps. Collectées depuis `system.query_log`.
@@ -220,7 +221,7 @@ Avec `env:production`, `server: clickhouse-01` et `port: 8123`, cela produit:
 
 | Champ | Type | Requis | Par défaut | Description |
 |-------|------|----------|---------|-------------|
-| `server` | chaîne | Oui | - | Nom d'hôte ou adresse IP du serveur ClickHouse. |
+| `server` | chaîne | Oui | - | Nom du host ou adresse IP du serveur ClickHouse. |
 | `port` | entier | Non | `8123` | Port HTTP. Utilisez `8443` pour HTTPS/TLS. L'Agent utilise l'interface HTTP, et non le protocole TCP natif (port 9000). |
 | `username` | chaîne | Non | `default` | Compte utilisateur ClickHouse avec lequel l'Agent s'authentifie. Datadog recommande un utilisateur `datadog` dédié avec des autorisations limitées. |
 | `password` | chaîne | Non | - | Mot de passe pour l'utilisateur spécifié. |
@@ -232,7 +233,7 @@ Avec `env:production`, `server: clickhouse-01` et `port: 8123`, cela produit:
 |-------|------|---------|-------------|
 | `tls_verify` | Booléen | `false` | Activer TLS. À définir sur `true` lors de l'utilisation de HTTPS (port 8443). |
 | `verify` | Booléen | `true` | Valider le certificat SSL du serveur. Définir `false` en production constitue un risque de sécurité. |
-| `tls_ca_cert` | chaîne | - | Chemin d'accès à un fichier de certificat d'autorité de certification personnalisé. À utiliser lorsque ClickHouse est configuré avec un certificat interne ou auto-signé. |
+| `tls_ca_cert` | chaîne  | -       | Chemin d'accès à un fichier de certificat CA personnalisé. À utiliser lorsque ClickHouse est configuré avec un certificat interne ou auto-signé. |
 
 ### Paramètres DBM {#dbm-settings}
 
@@ -244,7 +245,7 @@ Avec `env:production`, `server: clickhouse-01` et `port: 8123`, cela produit:
 
 | Champ | Type | Par défaut | Description |
 |-------|------|---------|-------------|
-| `database_identifier.template` | chaîne | `$server:$port` | Modèle pour l'identifiant unique de base de données. Prend en charge les variables : `$server`, `$port` et toutes les clés de balise personnalisées (par exemple, `$env`, `$region`). Utilisez des balises personnalisées pour distinguer les instances entre les environnements : `$env-$server:$port`. |
+| `database_identifier.template` | chaîne | `$server:$port` | Modèle pour l'identifiant unique de base de données. Prend en charge les variables : `$server`, `$port` et toutes les clés de tag personnalisées (par exemple, `$env`, `$region`). Utilisez des tags personnalisés pour distinguer les instances entre les environnements : `$env-$server:$port`. |
 
 ### Métriques de requête {#query-metrics}
 
@@ -271,7 +272,7 @@ Collecte des enregistrements des requêtes terminées individuellement à partir
 
 | Champ | Type | Par défaut | Description |
 |-------|------|---------|-------------|
-| `query_completions.enabled` | Booléen | `true` | Activer la collecte des terminaisons de requêtes. Nécessite `dbm: true`. |
+| `query_completions.enabled` | Booléen | `true` | Activer la collecte des complétions de requêtes. Nécessite `dbm: true`. |
 | `query_completions.collection_interval` | nombre | `10` | Intervalle de collecte en secondes. |
 | `query_completions.samples_per_hour_per_query` | nombre | `15` | Nombre maximal d'échantillons collectés par heure et par signature de requête unique. |
 

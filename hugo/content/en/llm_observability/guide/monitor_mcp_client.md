@@ -8,6 +8,9 @@ further_reading:
   - link: https://www.datadoghq.com/blog/mcp-client-monitoring
     tag: Blog
     text: Gain end-to-end visibility into MCP clients with Datadog LLM Observability
+  - link: /llm_observability/mcp_server_observability
+    tag: Documentation
+    text: MCP Server Observability
 
 ---
 
@@ -15,6 +18,9 @@ You can monitor your MCP clients with Agent Observability in two ways:
 
 - [Automatic instrumentation](#automatically-instrument-your-mcp-client): If you are using the official [MCP Python SDK][1] or [MCP JavaScript SDK][3]
 - [Manual instrumentation](#manually-instrument-your-mcp-client): If you are not using an official MCP SDK, or your MCP clients are written in Java
+
+{{< youtube id="G6yGcn9RNEc" title="How to Monitor MCP Server Usage and Tool Performance with Datadog Agent Observability" >}}
+<br/>
 
 ## Automatically instrument your MCP client
 

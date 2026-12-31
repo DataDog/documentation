@@ -11,7 +11,7 @@ algolia:
   - ioc
   - ioc explorer
   - indicators of compromise
-description: Datadog MCP 서버의 보안 도구 세트를 활용해 AI 에이전트로 보안 신호를 조사하고 보안 탐지 결과를 분석하세요.
+description: Datadog MCP Server의 보안 도구 세트를 활용해 AI 에이전트로 보안 신호를 조사하고 보안 탐지 결과를 분석하세요.
 further_reading:
 - link: mcp_server/setup
   tag: 설명서
@@ -24,7 +24,7 @@ further_reading:
   text: IoC Explorer
 - link: security/threats/security_signals/
   tag: 설명서
-  text: 보안 신호
+  text: 보안 시그널
 - link: security/guide/findings-schema/?tab=library_vulnerability
   tag: 설명서
   text: 보안 결과
@@ -34,13 +34,15 @@ further_reading:
 - link: security/suppressions/
   tag: 설명서
   text: 억제
-title: 보안 MCP 도구
+title: Security MCP Tools
 ---
 ## 개요 {#overview}
 
-[Datadog MCP 서버][1]를 사용하면 AI 에이전트가 [Model Context Protocol(MCP)][2]을 통해 보안 데이터를 쿼리할 수 있습니다. `security` 도구 세트는 Cursor, Claude Code 및 OpenAI Codex와 같은 AI 클라이언트가 보안 신호 및 탐지 결과에 접근할 수 있도록 하여 자연어를 사용해 위협을 조사하고 보안 태세를 분석할 수 있게 합니다.
+[Datadog MCP Server][1]를 사용하면 AI 에이전트가 [Model Context Protocol(MCP)][2]을 통해 보안 데이터를 쿼리할 수 있습니다. `security` 도구 세트는 Cursor, Claude Code 및 OpenAI Codex와 같은 AI 클라이언트가 보안 신호 및 탐지 결과에 접근할 수 있도록 하여 자연어를 사용해 위협을 조사하고 보안 태세를 분석할 수 있게 합니다.
 
-<div class="alert alert-info">이 페이지에서는 원격 Datadog MCP 서버의 <code>security</code> 도구 세트를 설명합니다. 로컬에서 실행되고 개발 환경에서 소스 코드를 스캔하는 Code Security MCP 서버에 대해서는 <a href="/security/code_security/dev_tool_int/mcp_server/">Code Security MCP 서버</a>를 참조하세요.</div>
+<div class="alert alert-info">이 페이지에서는 원격 Datadog MCP Server의 <code>security</code> 도구 세트를 설명합니다. 로컬에서 실행되고 개발 환경에서 소스 코드를 스캔하는 Code Security MCP 서버에 대해서는 <a href="/security/code_security/dev_tool_int/mcp_server/">Code Security MCP 서버</a>를 참조하세요.</div>
+
+동일한 `security` 도구 모음으로 Code Security 탐지 결과(SAST, 시크릿, 라이브러리 취약점 및 IaC 구성 오류)를 쿼리합니다. [Datadog의 기존 탐지 결과 쿼리][7]를 참조하세요.
 
 ### 사용 사례 {#use-cases}
 
@@ -52,19 +54,19 @@ title: 보안 MCP 도구
 - **특정 탐지 결과 조사하기**: 범위, 영향을 받는 리소스 및 해결 관련 정보를 이해하기 위해 탐지 결과의 전체 세부 정보를 검색합니다.
 - **보안 결과 분류하기**: 탐지 결과에 대한 Jira 이슈, ServiceNow 티켓 또는 Case Management 케이스를 생성합니다. 탐지 결과를 팀원에게 할당하거나 오탐 및 허용된 위험에 대한 알림을 해제합니다.
 - **신호와 탐지 결과의 상관관계 분석하기**: 활성 보안 신호와 미해결 탐지 결과를 교차 분석하여, 경고가 알려진 보안 태세 이슈와 관련이 있는지 확인합니다.
-- **탐지 규칙 검사 및 관리**: 탐지 규칙을 나열, 검색, 생성, 업데이트 및 삭제하여 신호를 생성하는 로직을 파악하고 관리합니다.
+- **탐지 규칙 검사 및 관리**: 탐지 규칙을 나열, 조회, 생성, 업데이트, 삭제 및 제안하여 신호를 생성하는 로직을 파악하고 관리합니다.
 - **억제 관리하기**: 억제를 생성, 업데이트 및 삭제하여 규칙 전체를 비활성화하지 않고도 특정 조건에서 과도하게 발생하는 규칙을 일시적으로 무시할 수 있습니다.
 - **App & API Protection으로 공격에 대응**: 차단 목록에 있는 IP, 사용자 및 사용자 에이전트를 차단하거나 차단 해제하고, 허용 목록 제외 필터를 사용해 오탐을 억제하며, 사용자 지정 WAF 규칙을 생성, 업데이트 또는 삭제하여 특정 서비스나 엔드포인트를 보호합니다.
 - **AI 에이전트를 사용하여 취약점 해결하기**: 코드 위치 및 수정 지침을 포함한 라이브러리 취약점 탐지 결과를 가져오고 이를 AI 에이전트에 전달하여 코드베이스에서 직접 패치를 적용합니다.
 - **IoC 조사**: 위협 인텔리전스 피드와 일치하는 IP 주소, 도메인, URL 및 파일 해시를 검색하고 가져옵니다. 개별 지표를 검토하고 분류 상태를 업데이트합니다.
-- **IaC 사용자 지정 규칙 작성**: 자연어 설명을 기반으로 Rego 기반 인프라(IaC) 사용자 지정 규칙을 생성, 검증 및 게시합니다.
+- **IaC 사용자 지정 규칙 작성**: 자연어 설명을 바탕으로 Rego 기반 Infrastructure as Code 사용자 지정 규칙을 생성, 검증 및 게시합니다.
 
 ## 빠른 시작 {#quickstart}
 
 기본적으로 `security` 도구 세트는 활성화되어 있지 않습니다. URL에 파라미터를 추가하여 보안 도구가 AI 클라이언트와 상호작용할 수 있도록 활성화할 수 있습니다.
 
-1. [Datadog MCP 서버를 설정합니다][4].
-2. Datadog MCP 서버에 연결할 때`security`를 `toolsets` 파라미터에 추가하세요. 예를 들어 [Datadog 사이트][3]({{< region-param key="dd_site_name" >}})에는 다음을 사용하세요.
+1. [Datadog MCP Server를 설정합니다][4].
+2. Datadog MCP Server에 연결할 때`security`를 `toolsets` 파라미터에 추가하세요. 예를 들어 [Datadog 사이트][3]({{< region-param key="dd_site_name" >}})에는 다음을 사용하세요.
    ```text
    https://mcp.{{< region-param key="dd_site" >}}/v1/mcp?toolsets=core,security
    ```
@@ -149,6 +151,10 @@ The `security` toolset exposes the following tools to your AI client. Each tool 
 : Assigns or unassigns security findings to a user. Assignment cascades to any linked cases. Omit the assignee ID to unassign.
 : *Permissions required: `Security Monitoring Findings Write`*
 
+`override_datadog_security_findings_severity`
+: Sets or clears the manual severity override on up to 100 security findings. Action `set` requires a severity (`critical`, `high`, `medium`, `low`, or `info`); action `clear` removes the manual override. Supports an optional description. Findings whose severity is set by an automation rule are skipped and listed as warnings in the response.
+: *Permissions required: `Security Monitoring Findings Write`*
+
 `list_datadog_security_findings_automation_rules`
 : Lists security findings automation rules of a given type (`mute`, `due_date`, `ticket_creation`, or `severity_modifier`).
 : *Permissions required: `Security Pipelines Read`*
@@ -172,7 +178,7 @@ The `security` toolset exposes the following tools to your AI client. Each tool 
 ### Detection Rules 
 
 `get_datadog_security_detection_rules_schema`
-: Returns the authoring reference and schema for detection rules. Covers supported rule types, detection methods, query syntax, tag conventions, and field names that can be used as search facets. Use this before authoring or querying detection rules. Currently supported rule types: log detection and API security.
+: Returns the reference and schema for detection rules. Covers supported rule types, detection methods, query syntax, tag conventions, and field names that can be used as search facets. Use it to explain, check, update, or query detection rules. Currently supported rule types: log detection and API security.
 : *Permissions required: `Security Monitoring Rules Read`*
 
 `get_datadog_security_detection_rules`
@@ -180,7 +186,7 @@ The `security` toolset exposes the following tools to your AI client. Each tool 
 : *Permissions required: `Security Monitoring Rules Read`*
 
 `create_datadog_security_detection_rule`
-: Creates a new detection rule. Call `get_datadog_security_detection_rules_schema` first to fetch the required payload grammar, then supply a complete rule payload. On success, returns the full rule including its server-assigned ID.
+: Creates a new detection rule from a complete rule payload that you supplied or reviewed. To draft a rule from a description, use `propose_datadog_security_detection_rule`. On success, returns the full rule including its server-assigned ID.
 : *Permissions required: `Security Monitoring Rules Write`*
 
 `update_datadog_security_detection_rule`
@@ -190,6 +196,14 @@ The `security` toolset exposes the following tools to your AI client. Each tool 
 `delete_datadog_security_detection_rules`
 : Deletes one or more custom detection rules by ID. Only custom (non-default) rules can be deleted. Each rule is authorized individually; rules that cannot be deleted appear in `failed_rules` without aborting the batch. Returns `deleted_rules` and `failed_rules`.
 : *Permissions required: `Security Monitoring Rules Write`*
+
+`propose_datadog_security_detection_rule`
+: Proposes a Cloud SIEM detection rule from a natural-language description, or translates one from a Splunk SPL query. Doesn't create the rule. Returns a `proposal_id` to pass to `get_datadog_security_detection_rule_proposal`.
+: *Preview. Permissions required: `Security Monitoring Rules Write`*
+
+`get_datadog_security_detection_rule_proposal`
+: Retrieves a detection rule proposal by `proposal_id`. When the proposal is complete, returns the proposed rule, which you can save with `create_datadog_security_detection_rule`.
+: *Preview. Permissions required: `Security Monitoring Rules Read`*
 
 ### Suppressions 
 
@@ -295,3 +309,4 @@ The `security` toolset exposes the following tools to your AI client. Each tool 
 [4]: /ko/mcp_server/setup/
 [5]: /ko/security/cloud_siem/triage_and_investigate/ioc_explorer/
 [6]: /ko/security/code_security/iac_security/custom_rules/
+[7]: /ko/security/code_security/dev_tool_int/mcp_server/#query-findings-already-in-datadog

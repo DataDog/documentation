@@ -36,7 +36,7 @@ Marcos de prueba compatibles:
 | `pytest-benchmark` | >= 3.1.0 |
 | `unittest` | >= 3.7 |
 
-<div class="alert alert-info">Si utiliza Bazel para ejecutar pruebas de Python, utilice las <a href="/tests/setup/bazel/python/">reglas de Bazel de Datadog para pruebas de Python</a>.</div>
+<div class="alert alert-info">Si utiliza Bazel para ejecutar pruebas de Python, utilice las <a href="/tests/setup/bazel/python/">reglas de Datadog para Bazel en pruebas de Python</a>.</div>
 
 ## Configuración del método de reporte {#configuring-reporting-method}
 
@@ -56,15 +56,15 @@ Para reportar los resultados de las pruebas a Datadog, necesita configurar la bi
 {{% /tab %}}
 {{< /tabs >}}
 
-## Instalación del tracer de Python {#installing-the-python-tracer}
+## Instalación del rastreador de Python {#installing-the-python-tracer}
 
-Instale el tracer de Python ejecutando:
+Instale el rastreador de Python ejecutando:
 
 {{< code-block lang="shell" >}}
 pip install -U ddtrace
 {{< /code-block >}}
 
-Para obtener más información, consulte la [documentación de instalación del tracer de Python][1].
+Para obtener más información, consulte la [documentación de instalación del rastreador de Python][1].
 
 ## Instrumentación de sus pruebas {#instrumenting-your-tests}
 
@@ -77,7 +77,7 @@ Para habilitar la instrumentación de pruebas de `pytest`, agregue la opción `-
 pytest --ddtrace
 {{< /code-block >}}
 
-Si también desea habilitar el resto de las integraciones de APM para obtener más información en su flamegraph, agregue la opción `--ddtrace-patch-all`:
+Si también desea habilitar el resto de las integraciones de APM para obtener más información en su flame chart, agregue la opción `--ddtrace-patch-all`:
 
 {{< code-block lang="shell" >}}
 pytest --ddtrace --ddtrace-patch-all
@@ -125,7 +125,7 @@ Lea más sobre las medidas personalizadas en la [Guía para agregar medidas pers
 
 {{% tab "pytest-benchmark" %}}
 
-Para instrumentar sus pruebas de referencia con `pytest-benchmark`, ejecute sus pruebas de referencia con la opción `--ddtrace` al ejecutar `pytest`, y Datadog detectará las métricas de `pytest-benchmark` automáticamente:
+Para instrumentar sus pruebas de referencia con `pytest-benchmark`, ejecute sus pruebas de referencia con la opción `--ddtrace` al ejecutar `pytest`, y Datadog detecta las métricas de `pytest-benchmark` automáticamente:
 
 ```python
 def square_value(value):
@@ -137,14 +137,14 @@ def test_square_value(benchmark):
     assert result == 25
 ```
 
-Para obtener información sobre configuraciones adicionales, consulte [Opciones de configuración][1].
+Para obtener información sobre otras opciones de configuración, consulte [Opciones de configuración][1].
 
 [1]: #configuration-settings
 {{% /tab %}}
 
 {{% tab "unittest" %}}
 
-Para habilitar la instrumentación de pruebas de `unittest`, ejecute sus pruebas añadiendo `ddtrace-run` al principio de su comando `unittest`.
+Para habilitar la instrumentación de pruebas de `unittest`, ejecute sus pruebas agregando `ddtrace-run` al principio de su comando `unittest`.
 
 {{< code-block lang="shell" >}}
 ddtrace-run python -m unittest
@@ -162,16 +162,16 @@ def test_will_pass(self):
 assert True
 {{< /code-block >}}
 
-Para obtener información sobre configuraciones adicionales, consulte [Opciones de configuración][1].
+Para obtener información sobre otras opciones de configuración, consulte [Opciones de configuración][1].
 
 [1]: #configuration-settings
 {{% /tab %}}
 
 {{% tab "Instrumentación manual (beta)" %}}
 
-### API de pruebas manuales {#manual-testing-api}
+### API de prueba manual {#manual-testing-api}
 
-<div class="alert alert-warning">La API de pruebas manuales de Test Optimization está en <strong>beta</strong> y está sujeta a cambios.</div>
+<div class="alert alert-warning">La API de prueba manual de Test Optimization está en <strong>beta</strong> y está sujeta a cambios.</div>
 
 A partir de la versión `2.13.0`, el [SDK de Python de Datadog][1] proporciona la API de Test Optimization (`ddtrace.ext.test_visibility`) para enviar resultados de optimización de pruebas según sea necesario.
 
@@ -180,8 +180,8 @@ A partir de la versión `2.13.0`, el [SDK de Python de Datadog][1] proporciona l
 La API utiliza clases para proporcionar métodos con espacios de nombres para enviar eventos de optimización de pruebas.
 
 La ejecución de pruebas tiene dos fases:
-- Descubrimiento: informar a la API qué elementos esperar
-- Ejecución: enviar resultados (usando llamadas de inicio y finalización)
+- Descubrimiento: informe a la API qué elementos esperar
+- Ejecución: envíe los resultados (usando llamadas de inicio y finalización)
 
 Las fases distintas de descubrimiento y ejecución permiten un intervalo entre el proceso del ejecutor de pruebas que recopila las pruebas y el inicio de las mismas.
 
@@ -191,19 +191,19 @@ Los usuarios de la API deben proporcionar identificadores consistentes (descrito
 
 Debe llamar a la función `ddtrace.ext.test_visibility.api.enable_test_visibility()` antes de usar la API de Test Optimization.
 
-Llame a la función `ddtrace.ext.test_visibility.api.disable_test_visibility()` antes del cierre del proceso para asegurar el vaciado adecuado de los datos.
+Llame a la función `ddtrace.ext.test_visibility.api.disable_test_visibility()` antes del apagado del proceso para asegurar el vaciado adecuado de los datos.
 
 #### Modelo de dominio {#domain-model}
 
 La API se basa en cuatro conceptos: sesión de prueba, módulo de prueba, conjunto de pruebas y prueba.
 
-Los módulos, los conjuntos de pruebas y las pruebas forman una jerarquía en la API de Test Optimization de Python, representada por la relación del identificador de cada elemento con el de su elemento superior.
+Los módulos, conjuntos de pruebas y pruebas forman una jerarquía en la API de Test Optimization para Python, representada por la relación padre del identificador del elemento.
 
 ##### Sesión de prueba {#test-session}
 
 Una sesión de prueba representa la ejecución de pruebas de un proyecto, que normalmente corresponde a la ejecución de un comando de prueba. Solo se puede descubrir, iniciar y finalizar una sesión durante la ejecución del programa de Test Optimization.
 
-Llame a `ddtrace.ext.test_visibility.api.TestSession.discover()` para descubrir la sesión, pasando el comando de prueba, un nombre de framework determinado y la versión.
+Llame a `ddtrace.ext.test_visibility.api.TestSession.discover()` para descubrir la sesión, pasando el comando de prueba, un nombre de marco de trabajo determinado y la versión.
 
 Llame a `ddtrace.ext.test_visibility.api.TestSession.start()` para iniciar la sesión.
 
@@ -227,25 +227,25 @@ Después de que todos los elementos secundarios dentro del módulo hayan finaliz
 
 Un conjunto de pruebas representa un subconjunto de pruebas dentro de los módulos de un proyecto (un archivo `.py`, por ejemplo).
 
-Llame a `ddtrace.ext.test_visibility.api.TestSuiteId()`, proporcionando el `TestModuleId` del módulo principal y el nombre del conjunto de pruebas como argumentos, para crear una `TestSuiteId`.
+Llame a `ddtrace.ext.test_visibility.api.TestSuiteId()`, proporcionando el `TestModuleId` del módulo superior y el nombre del conjunto de pruebas como argumentos, para crear un `TestSuiteId`.
 
 Llame a `ddtrace.ext.test_visibility.api.TestSuite.discover()`, pasando el objeto `TestSuiteId` como argumento, para descubrir el conjunto de pruebas.
 
 Llame a `ddtrace.ext.test_visibility.api.TestSuite.start()`, pasando el objeto `TestSuiteId` como argumento, para iniciar el conjunto de pruebas.
 
-Después de que todos los elementos secundarios dentro del conjunto de pruebas hayan finalizado, llame a `ddtrace.ext.test_visibility.api.TestSuite.finish()`, pasando el objeto `TestSuiteId` como argumento.
+Después de que todos los elementos secundarios dentro del conjunto de pruebas hayan terminado, llame a `ddtrace.ext.test_visibility.api.TestSuite.finish()`, pasando el objeto `TestSuiteId` como argumento.
 
 ##### Prueba {#test}
 
 Una prueba representa una sola incidencia de prueba que se ejecuta como parte de un conjunto de pruebas.
 
-Llame a `ddtrace.ext.test_visibility.api.TestId()`, proporcionando el `TestSuiteId` del conjunto de pruebas principal y el nombre de la prueba como argumentos, para crear una `TestId`. El método `TestId()` acepta una cadena analizable por JSON como el argumento opcional `parameters`. El argumento `parameters` se puede utilizar para distinguir pruebas parametrizadas que tienen el mismo nombre, pero diferentes valores de parámetro.
+Llame a `ddtrace.ext.test_visibility.api.TestId()`, proporcionando el `TestSuiteId` del conjunto de pruebas superior y el nombre de la prueba como argumentos, para crear una `TestId`. El método `TestId()` acepta como argumento opcional `parameters` una cadena que se puede analizar como JSON. El argumento `parameters` se puede utilizar para distinguir pruebas parametrizadas que tienen el mismo nombre, pero diferentes valores de parámetro.
 
 Llame a `ddtrace.ext.test_visibility.api.Test.discover()`, pasando el objeto `TestId` como argumento, para descubrir la prueba. El método de clase `Test.discover()` acepta una cadena como el parámetro opcional `resource`, que tiene como valor predeterminado el `name` del `TestId`.
 
 Llame a `ddtrace.ext.test_visibility.api.Test.start()`, pasando el objeto `TestId` como argumento, para iniciar la prueba.
 
-Llame a `ddtrace.ext.test_visibility.api.Test.mark_pass()`, pasando el objeto `TestId` como argumento, para marcar que la prueba ha pasado correctamente.
+Llame a `ddtrace.ext.test_visibility.api.Test.mark_pass()`, pasando el objeto `TestId` como argumento, para marcar que la prueba se ha superado correctamente.
 Llame a `ddtrace.ext.test_visibility.api.Test.mark_fail()`, pasando el objeto `TestId` como argumento, para marcar que la prueba ha fallado. `mark_fail()` acepta un objeto `TestExcInfo` opcional como parámetro `exc_info`.
 Llame a `ddtrace.ext.test_visibility.api.Test.mark_skip()`, pasando el objeto `TestId` como argumento, para marcar que la prueba fue omitida. `mark_skip()` acepta una cadena opcional como parámetro `skip_reason`.
 
@@ -262,18 +262,18 @@ El método `ddtrace.ext.test_visibility.api.TestExcInfo()` toma tres parámetros
 
 El método de clase `ddtrace.ext.test_visibility.api.Test.discover()` acepta una lista opcional de cadenas como el parámetro `codeowners`.
 
-###### Información del archivo fuente de la prueba {#test-source-file-information}
+###### Información sobre el archivo fuente de la prueba {#test-source-file-information}
 
 El método de clase `ddtrace.ext.test_visibility.api.Test.discover()` acepta un objeto `TestSourceFileInfo` opcional como el parámetro `source_file_info`. Un objeto `TestSourceFileInfo` representa la ruta y, opcionalmente, las líneas de inicio y fin para una prueba determinada.
 
 El método `ddtrace.ext.test_visibility.api.TestSourceFileInfo()` acepta tres parámetros posicionales:
-- `path`: un objeto `pathlib.Path` (que la API `Test Optimization` hace relativo a la raíz del repositorio)
+- `path`: un objeto `pathlib.Path` (cuya ruta se convierte en relativa a la raíz del repositorio mediante la API `Test Optimization`)
 - `start_line`: un entero opcional que representa la línea de inicio de la prueba en el archivo
 - `end_line`: un entero opcional que representa la línea de finalización de la prueba en el archivo
 
 ###### Configuración de parámetros después de la detección de pruebas {#setting-parameters-after-test-discovery}
 
-El método de clase `ddtrace.ext.test_visibility.api.Test.set_parameters()` acepta un objeto `TestId` como argumento y una cadena que se puede analizar como JSON para establecer el `parameters` de la prueba.
+El método de clase `ddtrace.ext.test_visibility.api.Test.set_parameters()` acepta como argumentos un objeto `TestId` y una cadena que se puede analizar como JSON para establecer el `parameters` de la prueba.
 
 **Nota:** esto sobrescribe los parámetros asociados con la prueba, pero no modifica el campo `parameters` del objeto `TestId`.
 
@@ -370,7 +370,7 @@ if __name__ == "__main__":
     api.TestSession.finish()
 ```
 
-Para configuraciones adicionales, consulte [Opciones de configuración][2].
+Para conocer otras opciones de configuración, consulte [Opciones de configuración][2].
 
 [1]: https://github.com/DataDog/dd-trace-py
 [2]: #configuration-settings
@@ -401,14 +401,14 @@ Para configurar el SDK, establezca las siguientes variables de entorno antes de 
 **Predeterminado**: `(empty)`
 
 `DD_SITE` (Opcional para el modo Agentless)
-: El [sitio de Datadog][4] al cual cargar los resultados de las pruebas. Establezca esta configuración cuando utilice un sitio distinto a US1.<br/>
+: El [sitio de Datadog][4] al cual cargar los resultados de las pruebas. Establezca esta configuración cuando utilice un sitio distinto de US1.<br/>
 **Predeterminado**: `datadoghq.com`
 
 `DD_TRACE_AGENT_URL` (Solo cuando se usa el Datadog Agent)
 : La URL del Datadog Agent para la recopilación de trazas, en el formato `http://hostname:port`.<br/>
 **Predeterminado**: `http://localhost:8126`
 
-`DD_TEST_SESSION_NAME` (Opcional)
+`DD_TEST_SESSION_NAME` (opcional)
 : Identifica un grupo de pruebas, como `unit-tests`, `integration-tests` o `smoke-tests`.<br/>
 **Predeterminado**: El nombre del trabajo de CI y el comando de prueba, o el comando de prueba si el nombre del trabajo de CI no está disponible.<br/>
 **Ejemplo**: `unit-tests`, `integration-tests`, `smoke-tests`
@@ -458,17 +458,17 @@ Los complementos para `pytest` que alteran la ejecución de pruebas pueden causa
 
 Los complementos que introducen paralelización en `pytest` (como [`pytest-xdist`][1] o [`pytest-forked`][2]) crean un evento de sesión para cada instancia paralelizada.
 
-Existen varios problemas cuando estos complementos se usan junto con `ddtrace`, aunque se han resuelto para `pytest-xdist` en versiones recientes de `dd-trace-py` (3.12.6 y posteriores). Por ejemplo, una sesión, un módulo o una suite pueden aprobarse incluso cuando las pruebas individuales fallan. Del mismo modo, todas las pruebas pueden aprobarse y la suite/sesión/módulo fallar. Esto sucede porque estos complementos crean subprocesos de trabajo, y los spans creados en el proceso principal podrían no reflejar los resultados de los procesos secundarios. Por esta razón, **el uso de `ddtrace` junto con `pytest-forked` no se admite por el momento, mientras que `pytest-xdist` solo es compatible con `ddtrace>=3.12.6`.**
+Existen varios problemas cuando estos complementos se usan junto con `ddtrace`, aunque se han resuelto para `pytest-xdist` en versiones recientes de `dd-trace-py` (3.12.6 y posteriores). Por ejemplo, una sesión, módulo o suite puede aprobarse incluso cuando las pruebas individuales fallan. Del mismo modo, todas las pruebas pueden aprobarse y la suite/sesión/módulo fallar. Esto sucede porque estos complementos crean subprocesos de trabajo, y los spans creados en el proceso principal pueden no reflejar los resultados de los procesos secundarios. Por esta razón, **actualmente no se admite el uso de `ddtrace` junto con `pytest-forked`, mientras que `pytest-xdist` solo admite `ddtrace>=3.12.6`.**
 
 Cada worker informa los resultados de las pruebas a Datadog de forma independiente, por lo que las pruebas del mismo módulo que se ejecutan en diferentes procesos generan eventos de módulo o suite separados.
 
-El recuento general de eventos de prueba (y su exactitud) no se ve afectado. Los eventos individuales de sesión, módulo o suite pueden tener resultados inconsistentes con otros eventos en la misma ejecución de `pytest` (con `pytest-forked`).
+El recuento total de eventos de prueba (y su exactitud) no se ve afectado. Los eventos individuales de sesión, módulo o suite pueden tener resultados inconsistentes con otros eventos en la misma ejecución de `pytest` (con `pytest-forked`).
 
 ### Orden de las pruebas {#test-ordering}
 
 Los complementos que cambian el orden de ejecución de las pruebas (como [`pytest-randomly`][3]) pueden crear múltiples eventos de módulo o suite. La duración y los resultados de los eventos de módulo o suite también pueden ser inconsistentes con los resultados informados por `pytest`.
 
-El recuento general de eventos de prueba (y su exactitud) no se ve afectado.
+El recuento total de eventos de prueba (y su exactitud) permanece sin cambios.
 
 
 [1]: https://pypi.org/project/pytest-xdist/
@@ -479,7 +479,7 @@ El recuento general de eventos de prueba (y su exactitud) no se ve afectado.
 
 {{% tab "unittest" %}}
 
-En algunos casos, si la ejecución de sus pruebas `unittest` se realiza de manera paralela, esto podría interrumpir la instrumentación y afectar la optimización de las pruebas.
+En algunos casos, si la ejecución de sus pruebas `unittest` se realiza de manera paralela, esto puede interrumpir la instrumentación y afectar la optimización de las pruebas.
 
 Datadog recomienda usar un solo proceso a la vez para evitar afectar la optimización de las pruebas.
 

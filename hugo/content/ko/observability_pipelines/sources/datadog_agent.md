@@ -22,7 +22,7 @@ title: Datadog Agent 소스
 Observability Pipelines의 Datadog Agent 소스를 사용하여 Datadog Agent에서 로그 또는 메트릭을 수신하세요.
 
 **참고**:
-- Datadog Distribution of OpenTelemetry(DDOT) Collector를 사용하여 로그 또는 메트릭을 수집하는 경우, [OpenTelemetry 소스를 사용하여 해당 데이터를 Observability Pipelines로 전송][4]해야 합니다.
+- 로그나 메트릭을 수집하기 위해 Datadog Agent와 함께 별도 프로세스로 실행되는 OpenTelemetry Collector인 Agent의 Collector를 사용하는 경우, [OpenTelemetry 소스를 사용하여 해당 데이터를 Observability Pipelines로 전송해야 합니다][4].
 - Datadog Agent는 `source` 및 `tags`가 아닌 `ddsource` 및 `ddtags`로 태그가 지정된 로그와 메트릭을 전송합니다. 이러한 이벤트에 대한 프로세서 쿼리나 필터를 정의할 때는 대신 `ddsource`와 `ddtags`를 사용하세요.
 
 ## 전제 조건 {#prerequisites}
@@ -39,7 +39,7 @@ Observability Pipelines의 Datadog Agent 소스를 사용하여 Datadog Agent에
 
 {{% observability_pipelines/secrets_env_var_note %}}
 
-### 선택 사항 TLS 설정 {#optional-tls-settings}
+### 선택적 TLS 설정 {#optional-tls-settings}
 
 {{% observability_pipelines/tls_settings %}}
 

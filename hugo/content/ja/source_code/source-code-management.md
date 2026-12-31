@@ -10,7 +10,7 @@ further_reading:
 - link: /integrations/azure-devops-source-code/
   tag: ドキュメント
   text: Azure DevOps ソースコードインテグレーションについて
-- link: /integrations/bitbucket/
+- link: /integrations/bitbucket-source-code/
   tag: ドキュメント
   text: Bitbucket ソースコードインテグレーションについて
 title: ソースコード管理プロバイダー
@@ -22,7 +22,7 @@ title: ソースコード管理プロバイダー
 ## ソースコード管理プロバイダー {#source-code-management-providers}
 
 {{< site-region region="gov,gov2" >}}
-<div class="alert alert-danger">GitLab ソースコードインテグレーションは、選択したサイト ({{< region-param key="dd_site_name" >}}) ではサポートされていません。GovCloud では、ソースコード接続に <a href="/integrations/github/">GitHub インテグレーション</a>を使用してください。</div>
+<div class="alert alert-danger">GitLab ソースコードインテグレーションは、選択したサイト ({{< region-param key="dd_site_name" >}}) では、エンドポイントの監視可能性はサポートされていません。GovCloud では、ソースコード接続に <a href="/integrations/github/">GitHub インテグレーション</a>を使用してください。</div>
 {{< /site-region >}}
 
 Datadog は、以下に記載されている SCM プロバイダーに関する次の機能をサポートしています。各機能の詳細については、[機能][1] を参照してください。
@@ -89,10 +89,13 @@ Azure DevOps 組織のリポジトリは、Azure DevOps Services (SaaS) でサ�
 Bitbucket ワークスペースのリポジトリは、Bitbucket Cloud (SaaS) でサポートされています。Bitbucket Server および Bitbucket Data Center (On-Prem) は<strong>サポートされていません</strong>。
 </div>
 
+[Bitbucket integration][103] は repository のイベントを収集します。
+
 [インテグレーションタイル][101] を使用するか、他の Datadog 製品のオンボーディング中に Datadog の [Bitbucket Cloud ソースコードインテグレーション][102] をインストールして、Bitbucket Cloud リポジトリに接続します。
 
 [101]: https://app.datadoghq.com/integrations/bitbucket-source-code/
-[102]: /ja/integrations/bitbucket/
+[102]: /ja/integrations/bitbucket-source-code/
+[103]: /ja/integrations/bitbucket/
 
 {{% /tab %}}
 {{% tab "その他の SCM プロバイダー" %}}

@@ -2,7 +2,7 @@
 further_reading:
 - link: /security/cloud_security_management/misconfigurations/
   tag: 설명서
-  text: Cloud Security Misconfigurations를 사용하여 구성 오류 추적 시작
+  text: Cloud Security Misconfigurations를 사용하여 구성 오류 추적 시작하기
 - link: /security/default_rules/#cat-cloud-security-management
   tag: 설명서
   text: 기본 제공 탐지 규칙
@@ -285,7 +285,7 @@ Compute 방화벽(`gcp_compute_firewall`)은 다음 사항이 모두 참인 경�
 |방화벽에 프로토콜이 TCP 또는 all이고 `source_ranges`에 `0.0.0.0/0` 또는 `::/0`가 포함된 규칙이 하나 이상 있습니다. | 이러한 CIDR 접두사는 인터넷에서의 액세스를 허용하며, 공용 액세스 여부를 결정하는 데 관련된 프로토콜 값입니다. |
 |방화벽의 방향은 `ingress`입니다. | 이는 방화벽이 인터넷에서의 인바운드 액세스와 관련이 있음을 의미합니다. |
 
-Compute 방화벽 사용에 대한 자세한 내용은 [Azure Storage 계정에서 Blob 공용 액세스 허용 또는 허용 안 함 선택][47]을 참조하세요.
+Compute 방화벽 사용에 대한 자세한 내용은 [VPC 방화벽 규칙][47]을 참조하십시오.
 
 ### Google Cloud Compute 인스턴스 {#google-cloud-compute-instance}
 
@@ -414,7 +414,7 @@ Kubernetes Engine 클러스터(`gcp_kubernetes_engine_cluster`)는 다음 **모�
 [42]: https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/associate-public-ip-address-vm?tabs=azure-portal
 [45]: https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-configure?tabs=portal
 [46]: https://azure.microsoft.com/en-us/updates/choose-to-allow-or-disallow-blob-public-access-on-azure-storage-accounts/
-[47]: https://azure.microsoft.com/en-us/updates/choose-to-allow-or-disallow-blob-public-access-on-azure-storage-accounts/
+[47]: https://cloud.google.com/firewall/docs/firewalls
 [48]: https://cloud.google.com/compute/docs/ip-addresses/reserve-static-external-ip-address
 [49]: https://cloud.google.com/firewall/docs/firewalls#firewall_rule_components
 [50]: https://cloud.google.com/compute/docs/instances

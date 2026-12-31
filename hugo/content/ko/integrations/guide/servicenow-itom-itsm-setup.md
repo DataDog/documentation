@@ -14,6 +14,7 @@ ServiceNow의 ITOM/ITSM 통합을 사용하면 Datadog에서 생성된 경보, �
    1. [Datadog 서식화된 모니터 알림 구성](#monitor-notifications)
    1. [Datadog Work Management 구성](#case-management)
    1. [Datadog Incident Management 구성](#incident-management)
+   1. [Datadog On-Call 구성](#on-call)
 1. [변환 맵으로 데이터 사용자 지정](#transform-maps)
 
 ## ServiceNow 타일 구성 {#tile}
@@ -24,7 +25,9 @@ ServiceNow의 ITOM/ITSM 통합을 사용하면 Datadog에서 생성된 경보, �
 
 통합을 설치하는 방법에는 두 가지가 있습니다.
 - Datadog은 ServiceNow 스토어에서 [Datadog용 ITOM/ITSM 통합][1]의 최신 버전을 설치할 것을 권장합니다.
-- 또는 최신 업데이트 세트([Datadog-Snow_Update_Set_v2.8.0.xml][2])를 다운로드하여 ServiceNow 인스턴스에 수동으로 업로드할 수 있습니다.
+- 또는 최신 업데이트 세트([Datadog-Snow_Update_Set_v2.9.3.xml][2])를 다운로드하여 ServiceNow 인스턴스에 수동으로 업로드할 수 있습니다.
+
+    **참고**: 업데이트 세트를 커밋하기 전에 미리 볼 때 ServiceNow에서 `Could not find a table field (x_datad_datadog_...)`와 같은 오류를 보고할 수 있습니다. 이러한 오류는 업데이트 세트를 커밋할 때 해당 표가 생성되기 때문에 발생하는 예상된 오류입니다. 표에서 모든 오류를 선택한 다음 {{< ui >}}Actions on selected rows{{< /ui >}} 드롭다운을 사용하여 {{< ui >}}Accept remote update{{< /ui >}}를 선택합니다. 그런 다음 {{< ui >}}Commit Update Set{{< /ui >}}를 클릭합니다.
 
 ## 통합 구성 {#configure-the-integration}
 
@@ -40,7 +43,7 @@ ServiceNow의 ITOM/ITSM 통합을 사용하면 Datadog에서 생성된 경보, �
 1. **Configure** 탭으로 이동한 다음 **ITOM/ITSM** 탭, **Monitors** 탭으로 이동합니다.
 1. **Instance Priority Mapping for Templates** 아래에서 ServiceNow 인스턴스에 대한 설정을 엽니다.
 1. **Instance Priority Mapping for Templates** 토글을 켭니다.
-1. **ServiceNow Urgency** 및 **ServiceNow Impact** 아래에서 Datadog의 모니터링 우선순위 수준과 대응시킬 수준을 선택합니다. 예:
+1. **ServiceNow Urgency** 및 **ServiceNow Impact** 아래에서 Datadog의 모니터링 우선순위 수준과 대응시킬 수준을 선택합니다. 예를 들면 다음과 같습니다.
    - 영향: 4
    - 긴급도: 5
 1. **Update**를 클릭합니다.
@@ -80,7 +83,7 @@ ServiceNow의 ITOM/ITSM 통합을 사용하면 Datadog에서 생성된 경보, �
 
 `additional_information`
 : **유형**: 문자열<br>
-**ITOM 변환**: `additional_info`<br>
+**ITOM Transform**: `additional_info`<br>
 모든 이벤트 세부 정보가 포함된 형식화된 문자열
 
 `aggreg_key`
@@ -129,7 +132,7 @@ ServiceNow의 ITOM/ITSM 통합을 사용하면 Datadog에서 생성된 경보, �
 
 `business_service_sys_id`
 : **유형**: 참조<br>
-**ITSM 변환**: `business_service`<br>
+**ITSM Transform**: `business_service`<br>
 **Reference Table**: 서비스<br>
 템플릿 핸들의 비즈니스 서비스에 대한 ServiceNow sys_id
 
@@ -143,8 +146,8 @@ JSON 변환 가능한 문자열로 형식이 지정된 사용자 설정 키-값 
 
 `description`
 : **유형**: 문자열<br>
-**ITSM 변환**: `description`<br>
-**ITOM 변환**: `description`<br>
+**ITSM Transform**: `description`<br>
+**ITOM Transform**: `description`<br>
 모니터 알림에 대한 요약 설명
 
 `event_details`
@@ -166,23 +169,23 @@ JSON 변환 가능한 문자열로 형식이 지정된 사용자 설정 키-값 
 
 `event_title`
 : **유형**: 문자열<br>
-**ITSM 변환**: `short_description`<br>
+**ITSM Transform**: `short_description`<br>
 이벤트 타이틀
 
 `event_type`
 : **유형**: 문자열<br>
-**ITOM 변환**: `type`<br>
+**ITOM Transform**: `type`<br>
 이벤트 유형
 
 `hostname`
 : **유형**: 문자열<br>
-**ITSM 변환**: `cmdb_ci`<br>
+**ITSM Transform**: `cmdb_ci`<br>
 **ITOM 변환**: `node`<br>
 영향을 받는 모니터의 호스트
 
 `impact`
 : **유형**: 정수<br>
-**ITSM 변환**: `impact`<br>
+**ITSM Transform**: `impact`<br>
 모니터 우선순위의 사용자 정의 매핑을 기반으로 한 영향 값
 
 `logs_sample`
@@ -191,7 +194,7 @@ JSON 변환 가능한 문자열로 형식이 지정된 사용자 설정 키-값 
 
 `monitor_priority`
 : **유형**: 정수<br>
-**ITOM 변환**: `severity`<br>
+**ITOM Transform**: `severity`<br>
 정수로 표시된 알림 모니터의 우선순위
 
 `org_name`
@@ -200,7 +203,7 @@ JSON 변환 가능한 문자열로 형식이 지정된 사용자 설정 키-값 
 
 `sys_created_by`
 : **유형**: 문자열<br>
-**ITSM 변환**: `caller_id`<br>
+**ITSM Transform**: `caller_id`<br>
 레코드 작성자(일반적으로 구성된 ServiceNow API 계정)
 
 `ticket_state`
@@ -211,13 +214,13 @@ ServiceNow 레코드 상태: `new` 또는 `resolved`
 
 `u_correlation_id`
 : **유형**: 문자열<br>
-**ITSM 변환**: `correlation_id`<br>
+**ITSM Transform**: `correlation_id`<br>
 **ITOM 변환**: `message_key`<br>
 레코드를 동일한 대상 인시던트로 병합하는 데 사용되는 결합된 alert_cycle_key 및 aggreg_key
 
 `urgency`
 : **유형**: 정수<br>
-**ITSM 변환**: `urgency`<br>
+**ITSM Transform**: `urgency`<br>
 모니터 정의 우선순위에 따라 통합 타일의 사용자 정의 매핑에서 설정된 긴급도
 
 `user_sys_id`
@@ -232,19 +235,21 @@ ServiceNow 레코드 상태: `new` 또는 `resolved`
 
 {{% site-region region="gov2" %}}
 <div class="alert alert-warning">
-작업 관리 통합은 {{< region-param key=dd_datacenter code="true" >}} 사이트에서 지원되지 않습니다.
+Work Management 통합은 {{< region-param key=dd_datacenter code="true" >}} 사이트에서 지원되지 않습니다.
 </div>
 {{% /site-region %}}
 
 Datadog에서 ServiceNow의 Datadog 케이스 ITSM 표로 작업 항목을 보냅니다. ServiceNow는 들어오는 레코드를 저장하고 설치된 업데이트 세트를 사용하여 인시던트 테이블의 레코드를 변환합니다. Datadog은 이 표에 대한 사용자 지정 페이로드를 지원하지 않습니다.
 
-<div class="alert alert-info">ServiceNow에서 설정을 구성하는 사용자는 다음 두 가지를 모두 보유해야 합니다. <code>x_datad_datadog.user</code> 및 <code>admin</code> 역할.</a></div>
+<div class="alert alert-info">ServiceNow에서 설정을 구성하는 사용자는 다음 두 가지를 모두 보유해야 합니다. <code>x_datad_datadog.user</code> and <code>admin</code> 역할.</a></div>
 
 1. Datadog에서 [ServiceNow 통합 설정][4] 페이지로 이동합니다.
 1. **Configure** 탭으로 이동한 다음 **ITOM/ITSM** 탭, **Work Management** 탭으로 이동합니다.
 1. **Sync ServiceNow with Work Management**에서 ServiceNow 인스턴스에 대한 설정을 엽니다.
 1. **케이스 표** 옆에서 작업 항목을 **Datadog 케이스 ITSM**으로 보내도록 선택합니다. **참고**: ITOM은 Work Management에서 지원되지 않습니다.
-1. [**Work Management > Settings**][5] 페이지로 이동하여 프로젝트를 확장합니다. 그런 다음 해당 프로젝트에 대해 [ServiceNow 통합을 설정][6]합니다.
+1. [**Work Management > Settings**][5] 페이지로 이동하여 프로젝트를 확장합니다. 그런 다음 해당 프로젝트에 대해 ServiceNow 통합을 설정합니다.
+
+단계별 설정 지침은 [Work Management 알림 및 통합][6]을 참조하세요.
 
 ### Datadog Incident Management 구성 {#incident-management}
 
@@ -252,9 +257,22 @@ Datadog ServiceNow 통합을 사용하면 Datadog 인시던트에서 ServiceNow 
 
 통합을 설치한 후 Datadog에서 [통합 설정][9] 페이지로 이동하세요. **ServiceNow** 타일을 클릭하여 ServiceNow 인시던트 생성을 구성하세요.
 
-Incident Management를 위해 이 통합을 설정하고 구성하는 방법에 대한 단계별 지침은 [ServiceNow와 Datadog Incident Management 통합][12]을 참조하세요.
+단계별 설정 지침은 [ServiceNow와 Datadog Incident Management 통합][12]을 참조하세요.
 
-## ServiceNow와 Work/Incident Management 간에 데이터를 양방향으로 동기화 {#sync-bidirectionally}
+### Datadog On-Call 구성 {#on-call}
+
+이 통합을 사용하여 Datadog On-Call 페이지가 트리거될 때 ServiceNow 인시던트를 생성하고, ServiceNow 레코드에서 Datadog On-Call 페이지를 생성합니다.
+
+<div class="alert alert-info">Datadog On-Call과의 통합에는 ITOM/ITSM 통합 버전 2.9.3 이상이 필요합니다.</div>
+
+1. Datadog에서 **Incident Response** > **On-Call** > **Settings**으로 이동하여 **Integrations**을 선택합니다.
+1. **ServiceNow**를 클릭한 다음 **Add Connection**을 클릭하고 ServiceNow 인스턴스에 대한 연결을 구성합니다.
+1. 팀의 [라우팅 규칙][13]을 열고 On-Call 페이지가 트리거될 때 ServiceNow 인시던트를 생성하는 규칙을 추가합니다.
+1. (선택 사항) ServiceNow에서 Datadog On-Call 페이지를 생성하려면 [ServiceNow에서 Datadog On-Call 페이지 생성](#create-on-call-page)을 참조하세요.
+
+단계별 설정 지침은 [ServiceNow와 Datadog On-Call 통합][14]을 참조하세요.
+
+## ServiceNow와 Datadog 간의 양방향 데이터 동기화 {#sync-bidirectionally}
 
 ServiceNow에서는 Work Management 및 Incident Management 모두와 상태, 영향 및 긴급도를 양방향으로 동기화할 수 있습니다.
 
@@ -264,15 +282,13 @@ ServiceNow에서는 Work Management 및 Incident Management 모두와 상태, �
 1. ServiceNow에서 오른쪽 상단 모서리에 있는 지구본 아이콘을 클릭한 다음 **Application Scope**가 **ITOM/ITSM Integration for Datadog**으로 설정되어 있는지 확인합니다.
 1. 왼쪽 상단 탐색 메뉴에서 **All**을 클릭합니다.
 1. 필터에 **ITOM/ITSM Integration for Datadog**을 입력합니다.
-1. 필터링된 결과에서 **Configuration** 링크를 클릭한 다음 필요한 설정을 입력합니다.
+1. 필터링된 결과에서 **Configuration** 링크를 클릭한 다음 필수 설정을 입력합니다.
    1. **Datadog 데이터 센터**를 선택합니다.
-   1. **Datadog API 키**를 붙여넣습니다.
-   1. 생성한 **서비스 계정 애플리케이션 키**를 붙여넣습니다.
+   1. **Datadog API Key**를 붙여넣습니다.
+   1. 앞서 생성한 **Service Account Application Key**를 붙여넣습니다.
    1. **Enabled** 확인란을 선택합니다.
 1. **Save**를 클릭합니다.
 1. (선택 사항) ITOM/ITSM 통합 버전 2.7.0 이상을 사용하는 경우, 상관관계가 있는 알림의 정보를 사용하여 ServiceNow의 값을 채울 수 있습니다.<br /> 방법에 대한 지침은 아래 **상관관계가 있는 경보 데이터 변환**에서 확인할 수 있습니다.
-
-
 
 ## 변환 맵으로 데이터 사용자 지정 {#transform-maps}
 
@@ -280,17 +296,13 @@ ServiceNow 통합은 Datadog에서 임시 표로 데이터를 기록하며, 이 
 
 ## 추가 구성 옵션 {#additional-configuration-options}
 
-{{% collapse-content title="Datadog 가져오기 호스트 자동 플러시 규칙" level="h3" expanded=false id="import-host-auto-flush" %}}
-가져오기 세트 표 `x_datad_datadog_import_host`에 너무 많은 행이 쌓이는 것을 방지하기 위해, 최근 24시간 데이터만 유지하도록 표 정리 도구에 자동 플러시 규칙이 추가되었습니다. 이 구성 설정은 필터 탐색기에서 `sys_auto_flush_list.do`로 이동하여 `x_datad_datadog_import_host` 표에 대한 규칙으로 들어가 필요에 따라 변경할 수 있습니다. 그에 따라 `Age in seconds` 필드를 업데이트할 수 있습니다.
-{{% /collapse-content %}}
-
 {{% collapse-content title="ServiceNow에서 사용자 지정 필드 매핑 만들기" level="h3" expanded=false id="custom-field-mappings" %}}
 ServiceNow에서 사용자 지정 필드 매핑을 만드는 방법:
 
 1. 테이블 중 하나를 클릭하고(예: **Datadog ITSM 테이블 모니터링**) 레코드 하단으로 스크롤하여 연결된 변환 맵의 링크를 확인합니다.
 1. 변환 맵의 이름을 클릭하면 레코드를 볼 수 있습니다.
    {{< img src="integrations/guide/servicenow/servicenow-click-transform-map.png" alt="Datadog 인시던트 표를 인시던트 표에 매핑하는 Datadog 인시던트 변환을 보여주는 ServiceNow 표 변환 맵입니다." style="width:100%;" >}}
-   상단에는 변환 레코드의 두 가지 중요한 필드인 <code>Source table</code> 및 <code>Target table</code>이(가) 있습니다.
+   상단에는 변환 레코드의 두 가지 중요한 필드인 <code>Source table</code> and <code>Target table</code>:
    {{< img src="integrations/guide/servicenow/servicenow-source-target-fields.png" alt="소스 표인 Datadog 인시던트 표가 대상 표인 인시던트 [incident]에 매핑된 것을 보여주는 ServiceNow의 Datadog 인시던트 변환 맵입니다." style="width:100%;" >}}
 1. **New**를 클릭합니다.
    {{< img src="integrations/guide/servicenow/servicenow-click-new.png" alt="ServiceNow의 Field Maps 탭에서 Datadog 인시던트 변환에 대한 소스 및 대상 필드 매핑을 보여줍니다. 분홍색 화살표가 새 필드 맵을 추가하는 데 사용되는 New 버튼을 가리킵니다." style="width:100%;" >}}
@@ -366,6 +378,34 @@ ServiceNow 인시던트에 데이터를 채우려면 Datadog에서 전송되어 
 
 {{% /collapse-content %}}
 
+{{% collapse-content title="ServiceNow에서 Datadog On-Call 페이지 생성" level="h3" expanded=false id="create-on-call-page" %}}
+ServiceNow 레코드에서 Datadog On-Call 페이지를 생성하려면 `PublishOnCallPage` 스크립트 인클루드를 호출하는 비즈니스 규칙을 ServiceNow에 추가합니다.
+
+시작하기 전에 [양방향 데이터 동기화](#sync-bidirectionally)를 완료합니다. 스크립트 인클루드는 해당 섹션에서 생성한 **Configuration** 레코드의 자격 증명을 사용합니다.
+
+**참고**: 해당 **Configuration** 레코드의 Datadog 애플리케이션 키가 범위 지정 애플리케이션 키인 경우, `on_call_page` 및 `built_in_features` 권한 부여 범위가 포함되어야 합니다.
+
+`PublishOnCallPage` 순서대로 3개의 인수를 사용합니다.
+
+| 인수 | 필수 | 설명 |
+| -------- | -------- | ----------- |
+| 대상 유형 | 예 | 페이지를 보낼 대상 유형: `team_handle`, `team_id` 또는 `user_id`. |
+| 대상 식별자 | 예 | 대상 유형과 일치하는 대상 식별자: 팀 핸들, 팀 ID 또는 사용자 ID. |
+| 긴급도 | 아니요 | 페이지의 긴급도: `high` 또는 `low`. 기본값은 `high`입니다. |
+
+다음 예에서 비즈니스 규칙은 ID가 `<USER_ID>`인 Datadog 사용자에게 긴급도가 높은 페이지를 보냅니다.
+
+```javascript
+(function executeRule(current, previous /* null when async */) {
+    new PublishOnCallPage(
+        "user_id",
+        "<USER_ID>",
+        "high"
+    ).execute(current);
+})(current, previous);
+```
+{{% /collapse-content %}}
+
 ## 문제 해결 {#troubleshooting}
 
 {{% collapse-content title="Datadog 통합의 오류 메시지" level="h3" expanded=false id="troubleshooting-error-messages" %}}
@@ -398,7 +438,7 @@ Datadog Work Management에서 ServiceNow로의 업데이트는 확인되지만 S
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://store.servicenow.com/store/app/e0e963a21b246a50a85b16db234bcb67
-[2]: /ko/resources/xml/Datadog-Snow_Update_Set_v2.8.0.xml
+[2]: /ko/resources/xml/Datadog-Snow_Update_Set_v2.9.3.xml
 [3]: /ko/integrations/servicenow/#configure-the-servicenow-tile-in-datadog
 [4]: https://app.datadoghq.com/integrations?integrationId=servicenow
 [5]: https://app.datadoghq.com/work/settings
@@ -409,3 +449,5 @@ Datadog Work Management에서 ServiceNow로의 업데이트는 확인되지만 S
 [10]: /ko/help/
 [11]: /ko/monitors/configuration/?tab=thresholdalert#multi-alert
 [12]: /ko/incident_response/incident_management/integrations/servicenow
+[13]: /ko/incident_response/on-call/routing_rules/
+[14]: /ko/incident_response/on-call/integrations/servicenow/

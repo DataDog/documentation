@@ -16,6 +16,9 @@ further_reading:
 - link: https://www.datadoghq.com/blog/bits-threat-hunting/
   tag: Blog
   text: Automatice la búsqueda de amenazas con Datadog Cloud SIEM
+- link: /security/cloud_siem/ingest_and_enrich/muted_indicators/
+  tag: Documentación
+  text: Silenciar indicadores benignos en Cloud SIEM
 products:
 - icon: siem
   name: Cloud SIEM
@@ -95,7 +98,6 @@ Las fuentes, categorías e intenciones están disponibles como facetas y filtros
 | [Datadog AAP](https://docs.datadoghq.com/es/security/application_security/) | escáner | Lista de IPs que se han observado atacando a múltiples clientes de AAP | AAP |
 | [Spur](https://spur.us/) | residential_proxy | Fraude y relleno de credenciales asociados con proxies | AAP y Cloud SIEM |
 | [Spur](https://spur.us/) | malware_proxy | Proxies asociados con comando de malware y control | Cloud SIEM y Workload Protection |
-| [Abuse.ch](https://abuse.ch/) Malware Bazaar| malware | Malware en servidores | CWS |
 | [Minerstat](https://minerstat.com/mining-pool-whitelist.txt) | criptominería | Actividad de coinminer con pools de minería conocidos| Workload Protection y Cloud SIEM |
 | Tor | tor | Violaciones de políticas para la actividad del usuario | App y API Protection, Cloud SIEM y Workload Protection |
 | [Threatfox](https://threatfox.abuse.ch/) | malware | Identificar servidores que se comunican con infraestructura de malware conocida | Cloud SIEM y Workload Protection |
@@ -123,6 +125,8 @@ Las fuentes, categorías e intenciones están disponibles como facetas y filtros
 | sospechoso | Baja reputación |
 | malicioso | Reputación maliciosa |
 
+En Cloud SIEM, puede cambiar la intención de un indicador a `benign` para su organización silenciándolo. Datadog también silencia una lista de indicadores conocidos como benignos para cada organización. Para obtener más información, consulte [Indicadores silenciados][4].
+
 
 ## Tipos de entidad {#entity-types}
 | Tipo de entidad | Ejemplo | Casos de uso |
@@ -141,3 +145,4 @@ Las fuentes, categorías e intenciones están disponibles como facetas y filtros
 [1]: /es/security/detection_rules/
 [2]: /es/integrations/guide/reference-tables
 [3]: /es/security/guide/byoti_guide
+[4]: /es/security/cloud_siem/ingest_and_enrich/muted_indicators/

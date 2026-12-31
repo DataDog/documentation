@@ -4,23 +4,22 @@ aliases:
 further_reading:
 - link: /security/default_rules
   tag: ドキュメント
-  text: デフォルトの Posture Management クラウド構成検出ルールを調べる
+  text: デフォルトの Posture Management クラウド設定検出ルールを探索する
 - link: /security/cloud_security_management/misconfigurations/frameworks_and_benchmarks
   tag: ガイド
-  text: フレームワークおよび業界のベンチマークの詳細
+  text: フレームワークと業界のベンチマークについて学ぶ
 is_beta: true
-title: Rego によるカスタムルールの作成
+title: Rego を使用したカスタムルールの作成
 ---
+## 概要 {#overview}
 
-## 概要
+Open Policy Agent (OPA) は、クラウドのセキュリティポスチャを判断するための汎用的なリソース検査機能を備えたオープンソースのポリシー言語である [Rego][1] を提供しています。Datadog では、Rego を使用してカスタムルールを作成し、インフラストラクチャーのセキュリティを制御できます。
 
-Open Policy Agent (OPA) は、クラウドのセキュリティポスチャを決定するための多彩なリソース検査機能を備えたオープンソースのポリシー言語である [Rego][1] を提供しています。Datadog では、Rego を使用してカスタムルールを記述し、インフラストラクチャーのセキュリティを制御することができます。
+## テンプレートモジュール {#the-template-module}
 
-## テンプレートモジュール
+ルールの定義は、[モジュール][3] 内で定義された Rego [ポリシー][2] から始まります。Cloud Security Misconfigurations では、ルールの作成を簡素化するために、以下のようなモジュールテンプレートを使用します。
 
-ルールの定義は、Rego で記述した [ポリシー][2] から始まります。このポリシーは [モジュール][3] 内に定義します。Cloud Security Misconfigurations では、ルール作成を簡単にするため、以下のようなモジュール テンプレートを使用します。
-
-```python
+```rego
 package datadog
 
 import data.datadog.output as dd_output
@@ -29,47 +28,47 @@ import future.keywords.contains
 import future.keywords.if
 import future.keywords.in
 
-eval(resource_type) = "skip" if {
-    # リソースをスキップする場合に true と評価されるロジック
+eval(resource) = "skip" if {
+    # Logic that evaluates to true if the resource should be skipped
 } else = "pass" {
-    # リソースが準拠している場合に true と評価されるロジック
+    # Logic that evaluates to true if the resource is compliant
 } else = "fail" {
-    # リソースが非準拠の場合に true と評価されるロジック
+    # Logic that evaluates to true if the resource is not compliant
 }
 
-# この部分は、すべてのルールで変更されません
+# This part remains unchanged for all rules
 results contains result if {
-    some resource in input.resources[input.main_resource_type]
-    result := dd_output.format(resource, eval(resource))
+	some resource in input.resources[input.main_resource_type]
+	result := dd_output.format(resource, eval(resource))
 }
 
 ```
 
-このモジュールの各パーツをよく見て、その仕組みを理解してください。
+このモジュールの各部分を詳しく見て、その仕組みを理解してください。
 
-### インポートステートメント
+### インポートステートメント {#import-statements}
 
-最初の行は `package datadog` という宣言を含んでいます。[パッケージ][4]は Rego のモジュールを一つのネームスペースにグループ化し、モジュールを安全にインポートすることを可能にします。現在のところ、ユーザーモジュールのインポートはカスタムルールの機能ではありません。すべてのポスチャ管理ルールは、`datadog` ネームスペースの下にまとめられています。結果を正しく返すために、ルールは `package datadog` ネームスペースの下にグループ化してください。
+最初の行には `package datadog` の宣言が含まれています。[パッケージ][4] は Rego モジュールを単一の名前空間にグループ化し、モジュールを安全にインポートできるようにします。現在、ユーザーモジュールのインポートはカスタムルールの機能ではありません。すべてのポスチャ管理ルールは `datadog` 名前空間の下にグループ化されます。結果を適切に返すには、ルールを `package datadog` 名前空間の下にグループ化してください。
 
-```python
+```rego
 import future.keywords.contains
 import future.keywords.if
 import future.keywords.in
 ```
 
-次の 3 つのステートメントは、OPA が提供するキーワード [`contains`][5]、[`if`][6]、[`in`][7] をインポートしています。これらのキーワードは、可読性を高めるために、より表現力豊かな構文でルールを定義することを可能にします。**注:** `import future.keywords` で全てのキーワードをインポートすることは[推奨しません][8]。
+次の3つのステートメントは、OPA が提供するキーワード [`contains`][5]、[`if`][6]、および [`in`][7] をインポートします。これらのキーワードを使用すると、より表現力豊かな構文でルールを定義でき、可読性が向上します。**注：** `import future.keywords` を使用してすべてのキーワードをインポートすることは [推奨されません][8]。
 
-```python
+```rego
 import data.datadog.output as dd_output
 ```
 
-次の行では、Datadog のヘルパーメソッドをインポートして、Datadog のポスチャ管理システムの仕様に合わせて結果をフォーマットしています。`datadog.output` は Rego モジュールで、最初の引数にリソース、2 番目の引数にリソースの検査結果を表す `pass`、`fail`、`skip` という文字列を指定するフォーマットメソッドを持っています。
+次の行は Datadog ヘルパーメソッドをインポートします。これは、Datadog ポスチャ管理システムの仕様に合わせて結果をフォーマットします。`datadog.output` は、最初の引数としてリソースを、2番目の引数として検査結果を説明する文字列 `pass`、`fail`、または `skip` を期待する format メソッドを持つ Rego モジュールです。
 
-### ルール
+### ルール {#rules}
 
-インポートステートメントの後に、テンプレートモジュールの最初のルールが来ます。
+インポートステートメントの後に、テンプレートモジュールの最初のルールが続きます：
 
-```python
+```rego
 eval(resource) = "skip" if {
     resource.skip_me
 } else = "pass" {
@@ -79,9 +78,9 @@ eval(resource) = "skip" if {
 }
 ```
 
-ルールはリソースを評価し、リソースの状態に応じて結果を文字列として提供します。`pass`、`fail`、`skip` の順番は、必要に応じて変更することができます。上記のルールでは、リソースに `skip_me` と `should_pass` が false または存在しない場合、 `fail` がデフォルトとして設定されています。また、`pass` をデフォルトにすることもできます。
+このルールはリソースを評価し、リソースの状態に応じて結果を文字列として提供します。必要に応じて、`pass`、`fail`、および`skip`の順序を変更できます。リソース内で`skip_me`と`should_pass`がfalseであるか存在しない場合、上記のルールはデフォルトとして`fail`を持ちます。あるいは、`pass` をデフォルトにすることもできます：
 
-```python
+```rego
 eval(resource) = "skip" if {
     resource.skip_me
 } else = "fail" {
@@ -91,25 +90,25 @@ eval(resource) = "skip" if {
 }
 ```
 
-### 結果
+### 結果 {#results}
 
-テンプレートモジュールの最後のセクションは、結果のセットを構築します。
+テンプレートモジュールの最後のセクションでは、結果のセットを構築します：
 
-```python
-# この部分は、すべてのルールで変更されません
+```rego
+# This part remains unchanged for all rules
 results contains result if {
-    some resource in input.resources[input.main_resource_type]
-    result := dd_output.format(resource, eval(resource))
+	some resource in input.resources[input.main_resource_type]
+	result := dd_output.format(resource, eval(resource))
 }
 ```
 
-このセクションでは、メインリソースタイプからすべてのリソースを通過させ、それらを評価します。これは、ポスチャ管理システムで処理される結果の配列を作成します。[some][9] キーワードはローカル変数 `resource` を宣言し、これはメインリソースの配列から取得されます。`eval` ルールは各リソースに対して実行され、`pass`、`fail`、または `skip` を返します。`dd_output.format` ルールは、リソースと評価結果をクラウドセキュリティで処理できるように正しくフォーマットします。
+このセクションでは、メインリソースタイプのすべてのリソースを順に処理し、評価します。これは、ポスチャ管理システムによって処理される結果の配列を作成します。[some][9]キーワードは、メインリソースの配列から取得されるローカル変数`resource`を宣言します。`eval`ルールはすべてのリソースに対して実行され、`pass`、`fail`、または`skip`を返します。`dd_output.format`ルールは、クラウドセキュリティによって処理されるようにリソースと評価を正しくフォーマットします。
 
-ポリシーのこのセクションは、変更する必要はありません。代わりに、ルールの複製時に **Choose your main resource type** ドロップダウンでメインリソースの種類を選択すると、ポリシーのこのセクションに挿入されます。また、`some_resource_type` を `gcp_iam_policy` など、選択したメインリソースの種類に置き換えて、`input.resources.some_resource_type` を通じてリソースの配列にアクセスすることができます。
+ポリシーのこのセクションを変更する必要はありません。その代わり、ルールを複製する際に{{< ui >}}Choose your main resource type{{< /ui >}}ドロップダウンでメインリソースタイプを選択すると、それがポリシーのこのセクションに挿入されます。また、`input.resources.some_resource_type` を通じてリソースの配列にアクセスすることもできます。その際、`some_resource_type` を、選択したメインリソースタイプ（例：`gcp_iam_policy`）に置き換えてください。
 
-## その他のルールの書き方
+## ルールを記述するその他の方法 {#other-ways-to-write-rules}
 
-このテンプレートは、カスタムルールを書き始めるのに役立ちます。このテンプレートに従わなければならないわけではありません。既存のデフォルトルールを複製することもできますし、ゼロから独自のルールを作成することもできます。ただし、ポスチャ管理システムが結果を解釈するためには、Rego モジュールの中で `results` という名前で、次のようなフォーマットで記述する必要があります。
+このテンプレートは、カスタムルールの記述を開始するのに役立ちます。これに従う必要はありません。代わりに、既存のデフォルトルールを複製するか、独自のルールをゼロから記述することもできます。ただし、ポスチャ管理システムが結果を解釈するには、Rego モジュール内で結果に `results` という名前を付け、次のようにフォーマットする必要があります：
 
 ```json
 [
@@ -121,11 +120,11 @@ results contains result if {
 ]
 ```
 
-## より複雑なルール 
+## より複雑なルール {#more-complex-rules}
 
-上記のルール例では、リソースに含まれる `should_pass` のような基本的な真偽フラグを評価します。論理的な `OR` を表現するルールを考えてみましょう。例:
+上記のルール例では、リソース内の `should_pass` のような基本的な true または false フラグを評価します。論理的な `OR` を表現するルールを検討してみましょう。例：
 
-```python
+```rego
 bad_port_range(resource) {
     resource.port >= 100
     resource.port <= 200
@@ -135,9 +134,9 @@ bad_port_range(resource) {
 }
 ```
 
-このルールは、`port` が `100` と `200` の間、または `300` と `400` の間である場合に true と評価されます。このために、`eval` ルールを以下のように定義します。
+このルールは、`port` が `100` から `200` の間、または `300` から `400` の間（両端を含む）にある場合に true と評価されます。このためには、`eval` ルールを次のように定義できます。
 
-```python
+```rego
 eval(resource) = "skip" if {
     not resource.port
 } else = "fail" {
@@ -147,13 +146,13 @@ eval(resource) = "skip" if {
 }
 ```
 
-これは、リソースに `port` 属性がない場合はスキップし、2 つの "bad" 範囲のいずれかに当てはまる場合は失敗します。
+これにより、リソースに `port` 属性がない場合はスキップされ、2つの「不正な」範囲のいずれかに該当する場合は失敗となります。
 
-ルールの中で、複数のリソースタイプを調べたい場合があります。これを行うには、**Advanced Rule Options** のドロップダウンで、いくつかの関連するリソースタイプを選択します。関連リソースの配列には、`input.resources.related_resource_type` を使ってアクセスできます (`related_resource_type` は、アクセスしたい関連リソースに置き換えてください)。
+ルール内で複数のリソースタイプを調査したい場合があります。これを行うには、{{< ui >}}Advanced Rule Options{{< /ui >}} の下のドロップダウンで関連するリソースタイプをいくつか選択します。その後、`input.resources.related_resource_type` を通じて関連リソースの配列にアクセスできます。その際、`related_resource_type` をアクセスしたい関連リソースに置き換えてください。
 
-複数のリソースタイプに対してポリシーを記述する場合、各メインリソースに対して関連するリソースタイプのすべてのインスタンスをループするのは時間がかかる場合があります。次の例を見てみましょう。
+複数のリソースタイプに対してポリシーを作成する場合、メインリソースごとに、関連リソースタイプのすべてのインスタンスをループ処理するのは時間がかかることがあります。次の例をご覧ください。
 
-```python
+```rego
 eval(iam_service_account) = "fail" if {
     some key in input.resources.gcp_iam_service_account_key
     key.parent == iam_service_account.resource_name
@@ -162,18 +161,18 @@ eval(iam_service_account) = "fail" if {
     true
 }
 
-# この部分は、すべてのルールで変更されません
+# This part remains unchanged for all rules
 results contains result if {
-    some resource in input.resources[input.main_resource_type]
-    result := dd_output.format(resource, eval(resource))
+	some resource in input.resources[input.main_resource_type]
+	result := dd_output.format(resource, eval(resource))
 }
 ```
 
-このルールは、`gcp_iam_service_account_key` のインスタンスが `gcp_iam_service_account` (メインリソースの種類として選択したリソース) にマッチし、ユーザーが管理しているものがあるかどうかを判断します。サービスアカウントがユーザー管理されているキーを持っている場合、`fail` という結果が出ます。`eval` ルールはすべてのサービスアカウントに対して実行され、すべてのサービスアカウントのキーをループしてアカウントにマッチするものを探します。その結果、計算量は `O(MxN)` となります。ここで、M はサービスアカウント数、N はサービスアカウントキーの数です。
+このルールは、ユーザー管理されており、かつ `gcp_iam_service_account`（メインリソースタイプとして選択されたリソース）と一致する `gcp_iam_service_account_key` のインスタンスが存在するかどうかを判定します。サービスアカウントにユーザー管理のキーがある場合、`fail` という結果が生成されます。`eval` ルールはすべてのサービスアカウントに対して実行され、アカウントと一致するものを探すためにすべてのサービスアカウントキーをループ処理します。その結果、計算量は `O(MxN)` となります（M はサービスアカウントの数、N はサービスアカウントキーの数）。
 
-時間計算量を大幅に改善するために、ユーザーが管理するキー親の[集合][10]を[集合内包][11]で構築します。
+時間計算量を大幅に改善するには、[セット内包表記][11] を使って、ユーザー管理のキーの親の [セット][10] を構築します。
 
-```python
+```rego
 user_managed_keys_parents := {key_parent |
     some key in input.resources.gcp_iam_service_account_key
     key.key_type == "USER_MANAGED"
@@ -181,9 +180,9 @@ user_managed_keys_parents := {key_parent |
 }
 ```
 
-サービスアカウントーにユーザが管理するキーがあるかどうかを調べるには、`O(1)` 時間に集合をクエリしてください。
+サービスアカウントにユーザー管理のキーがあるかどうかを確認するには、`O(1)` の時間でセットをクエリします。
 
-```python
+```rego
 eval(iam_service_account) = "fail" if {
     user_managed_keys_parents[iam_service_account.resource_name]
 } else = "pass" {
@@ -191,13 +190,13 @@ eval(iam_service_account) = "fail" if {
 }
 ```
 
-新しい時間計算量は `O(M+N)` です。Rego は集合、オブジェクト、配列の[内包][12]を提供し、クエリを作成するための[複合値][13]の構築を支援します。
+新しい時間計算量は `O(M+N)` です。Rego には、クエリ対象となる [複合条件の値][13] を構築するのに役立つ、セット、オブジェクト、および配列の [内包表記][12] が用意されています。
 
-## 詳細はこちら
+## 詳細はこちら {#find-out-more}
 
-ルール、モジュール、パッケージ、内包の詳細や、カスタムルールの書き方については、 [Rego ドキュメント][2]を参照してください。
+ルール、モジュール、パッケージ、内包表記に関する詳細や、カスタムルールの記述に関する具体的なガイダンスについては、[Regoドキュメント][2]をお読みください。
 
-## 参考資料
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

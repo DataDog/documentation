@@ -23,8 +23,8 @@ further_reading:
     Scorecards
 - link: https://www.datadoghq.com/blog/software-catalog-self-service-actions
   tag: Blog
-  text: Empodere a sus equipos de ingeniería con Self-Service Actions en Service Catalog
-    de Datadog
+  text: Empodere a sus equipos de ingeniería con Self-Service Actions en Catalog de
+    Datadog
 - link: https://www.datadoghq.com/blog/how-datadog-manages-internal-deployments/
   tag: Blog
   text: Cómo el equipo de infraestructura de Datadog gestiona las implementaciones
@@ -43,6 +43,10 @@ further_reading:
   text: Explorando IDP en Datadog
 title: Internal Developer Portal
 ---
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-warning">Scorecards no son compatibles con el <a href="/getting_started/site">sitio de Datadog</a> seleccionado ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 {{< img src="tracing/internal_developer_portal/scrolling_the_catalog.mp4" alt="Un video que se desplaza por la página del Service Catalog del Internal Developer Portal y hace clic en un servicio para mostrar un gráfico de dependencias con servicios padre e hijo representados" video=true >}}
 
 ## Descripción general {#overview}

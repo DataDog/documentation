@@ -2,24 +2,21 @@
 description: Cree gates y reglas en Datadog con antelación y, a continuación, haga
   referencia a ellos por servicio y entorno en el momento de la implementación.
 further_reading:
-- link: /deployment_gates/setup/jit
+- link: /deployment_gates/setup/inline
   tag: Documentación
-  text: Configure Just-In-Time (JIT) Deployment Gates
-- link: /deployment_gates/explore
-  tag: Documentación
-  text: Obtenga información sobre el Deployment Gates explorer.
+  text: Configure Deployment Gates inline
+- link: https://www.datadoghq.com/blog/deployment-gates/
+  tag: Blog
+  text: Detecte incidentes y pause implementaciones defectuosas automáticamente con
+    Deployment Gates de Datadog
 - link: /api/latest/deployment-gates
   tag: Referencia de la API
   text: Referencia de la API de Deployment Gates.
 title: Configure Deployment Gates preconfigurados
 ---
-{{< callout url="http://datadoghq.com/product-preview/deployment-gates" >}}
-Deployment Gates están en vista previa. Si le interesa esta función, complete el formulario para solicitar acceso.
-{{< /callout >}}
+Con un Deployment Gate **preconfigurado**, el gate y sus reglas se almacenan en Datadog y se hace referencia a ellos por servicio y entorno en el momento de la evaluación. Los gates preconfigurados son una buena opción cuando desea compartir reglas entre muchas implementaciones, administrar la configuración en Terraform o permitir que usuarios que no son de CI editen reglas en la interfaz de usuario de Datadog.
 
-Con **Deployment Gates** preconfigurados, los gates y reglas se conservan en Datadog y se hace referencia a ellos por servicio y entorno en el momento de la evaluación. Los gates preconfigurados son una buena opción cuando desea compartir reglas entre muchas implementaciones, administrar la configuración en Terraform o permitir que usuarios que no son de CI editen reglas en la interfaz de usuario de Datadog.
-
-¿Busca definir reglas en línea en su configuración de implementación? Consulte [Just-In-Time (JIT) Deployment Gates][5].
+¿Busca definir reglas en su configuración de implementación? Consulte [Inline Deployment Gates][5].
 
 ## Cree una puerta {#create-a-gate}
 
@@ -29,52 +26,70 @@ Con **Deployment Gates** preconfigurados, los gates y reglas se conservan en Dat
 2. Haga clic en {{< ui >}}Create Gate{{< /ui >}}.
 3. Configure los siguientes ajustes:
    - {{< ui >}}Service{{< /ui >}}: El nombre del servicio (ejemplo: `transaction-backend`).
-   - {{< ui >}}Environment{{< /ui >}}: El entorno de destino (ejemplo: `dev`).
+   - {{< ui >}}Environment{{< /ui >}}: El entorno de destino (ejemplo: `dev`). Deje el valor vacío para aplicar el gate a todos los entornos. Obtenga más información en [Gates para todos los entornos](#gates-for-all-environments).
    - {{< ui >}}Identifier{{< /ui >}} (opcional, el valor predeterminado es `default`): Nombre único para varias puertas en el mismo servicio/entorno. Utilice esto para:
      - Permitir diferentes estrategias de implementación (ejemplo: `fast-deploy` frente a `default`)
      - Distinguir fases de implementación (ejemplo: `pre-deploy` frente a `post-deploy`)
      - Definir etapas canary (ejemplo: `pre-deploy` frente a `canary-20pct`)
    - {{< ui >}}Evaluation Mode{{< /ui >}}: Habilite {{< ui >}}Dry Run{{< /ui >}} para probar el comportamiento de la puerta sin afectar las implementaciones. La evaluación de una puerta de prueba (dry-run) siempre responde con un estado de aprobación, pero el resultado en la aplicación refleja la evaluación real. Esto es útil al realizar una evaluación inicial del comportamiento de la puerta sin afectar la canalización de implementación.
 
+### Gates para todos los entornos {#gates-for-all-environments}
+
+Puede configurar un solo gate para que se aplique a todos los entornos de un servicio. Esto puede ser útil cuando desea aplicar las mismas reglas a todos los entornos de un servicio sin crear un gate independiente para cada uno.
+
+Para crear un gate que se aplique a todos los entornos de un servicio, deje el campo {{< ui >}}Environment{{< /ui >}} vacío. Si utiliza la [API][4] o [Terraform][9], establezca `env` en `*`.
+
+Cuando solicite una evaluación para el gate, indique el entorno en el que está realizando la implementación. Datadog ejecuta las reglas del gate solo para ese entorno y muestra el entorno en la página [{{< ui >}}Evaluations{{< /ui >}}][7].
+
+No puede crear un gate para todos los entornos y un gate específico para un entorno con el mismo servicio e identificador. Para usar ambos en un mismo servicio, asígneles identificadores diferentes.
+
 ## Agregar reglas a una puerta {#add-rules-to-a-gate}
 
 Cada puerta requiere una o más reglas para evaluar. Todas las reglas deben aprobarse para que la puerta tenga éxito. Para cada regla, especifique:
 
 1. {{< ui >}}Name{{< /ui >}}: Una etiqueta descriptiva que aparece en la página [Evaluaciones de Deployment Gates][7] (por ejemplo, `Check all P0 monitors`).
-2. {{< ui >}}Type{{< /ui >}}: Seleccione {{< ui >}}Monitor{{< /ui >}} o {{< ui >}}Faulty Deployment Detection{{< /ui >}}.
-3. Configuración adicional basada en el tipo de regla seleccionado. Consulte [Tipos de reglas](#rule-types) para ver las opciones disponibles.
+2. {{< ui >}}Type{{< /ui >}}: Seleccione {{< ui >}}Bits Deployment Analysis{{< /ui >}}, {{< ui >}}Monitor{{< /ui >}} o {{< ui >}}Faulty Deployment Detection{{< /ui >}}.
+3. Configuración adicional basada en el tipo de regla seleccionado. Consulte la sección [Reglas](#rules) para ver los ajustes disponibles.
 4. {{< ui >}}Evaluation Mode{{< /ui >}}: Cuando una regla se establece como {{< ui >}}Dry Run{{< /ui >}}, su resultado no se tiene en cuenta al calcular el resultado general de la puerta.
 
-## Tipos de regla {#rule-types}
+## Reglas {#rules}
 
-Para ver el esquema completo y todas las opciones disponibles, consulte la [Deployment Gates API reference][4].
+Esta sección enumera la configuración para cada tipo de regla. Para saber cómo se evalúa cada tipo de regla, consulte [Reglas en la descripción general de Deployment Gates][8]. Para ver el esquema completo y todas las opciones disponibles, consulte la [Deployment Gates API reference][4].
 
 {{< tabs >}}
+{{% tab "Bits Deployment Analysis" %}}
+<div class="alert alert-info">Bits Deployment Analysis está en Preview. Para solicitar acceso, consulte la <a href="https://www.datadoghq.com/product-preview/bits-deployment-analysis/">página de versión preliminar</a>.</div>
+
+Para saber cómo se evalúan las reglas de Bits Deployment Analysis, consulte [Reglas de Bits Deployment Analysis][1]. Antes de agregar esta regla, revise los [requisitos previos para Bits Deployment Analysis][3].
+
+Configuración para reglas preconfiguradas de Bits Deployment Analysis:
+
+- {{< ui >}}Duration{{< /ui >}}: El período de tiempo (en segundos) para observar la nueva versión antes de verificar las señales de estado, hasta 7200 (2 horas). Para obtener más orientación, consulte [Establecer el período de evaluación según el tráfico del servicio][2].
+
+Las solicitudes de evaluación para gates con reglas de Bits Deployment Analysis deben incluir `version`.
+
+Objeto `options` de ejemplo para una regla preconfigurada de Bits Deployment Analysis, creada a través de la API:
+
+```json
+"options": {
+  "duration": 900
+}
+```
+
+[1]: /es/deployment_gates/#bits-deployment-analysis-rules
+[2]: /es/deployment_gates/#set-the-evaluation-period-based-on-service-traffic
+[3]: /es/deployment_gates/#prerequisites-for-bits-deployment-analysis
+{{% /tab %}}
 {{% tab "Seguimiento" %}}
-La regla de seguimiento evalúa el estado de un conjunto de seguimientos durante un período de tiempo configurable. Seleccione seguimientos con una consulta de búsqueda o una lista explícita de seguimientos. Estos métodos de selección son mutuamente excluyentes. La regla puede fallar si en cualquier momento durante el período de evaluación:
+Para saber cómo se evalúan las reglas de monitor, consulte [Reglas de monitor][1].
 
-- Ningún grupo de seguimientos coincide con la selección configurada.
-- Un ID de seguimiento explícito no existe o no está disponible para su organización.
-- Más de 300 seguimientos coinciden con la selección configurada.
-- Cualquier grupo de seguimientos coincidente está en estado `ALERT` o `NO_DATA`.
+Configuración para reglas preconfiguradas de monitor:
 
-##### Configuración de ajustes {#configuration-settings}
+- {{< ui >}}Monitors matching query{{< /ui >}}: Ingrese una consulta de búsqueda de monitor. Para ver la sintaxis y ejemplos, consulte [Consultas de búsqueda de monitor][2]. No se puede usar con {{< ui >}}Specific monitors{{< /ui >}}.
+- {{< ui >}}Specific monitors{{< /ui >}}: Seleccione seguimientos individuales y, opcionalmente, los grupos exactos a evaluar para cada seguimiento. Solo se evalúan los grupos seleccionados, por lo que las alertas en otros grupos no hacen que la regla falle. Si no selecciona ningún grupo, se evalúan todos los grupos para ese monitor. No se puede usar con {{< ui >}}Monitors matching query{{< /ui >}}.
+- {{< ui >}}Duration{{< /ui >}}: El período de tiempo (en segundos) durante el cual se evalúan los seguimientos seleccionados. Para obtener orientación sobre cómo elegir una duración, consulte [Establecer el período de evaluación según el tráfico del servicio][3].
 
-- {{< ui >}}Monitors matching query{{< /ui >}}: Ingrese una consulta basada en la [sintaxis de búsqueda de seguimientos][1]. Filtrar por etiquetas de seguimiento:
-  - Etiquetas estáticas de seguimiento: `service:transaction-backend`
-  - Etiquetas dentro de la consulta de seguimiento: `scope:"service:transaction-backend"`
-  - Etiquetas dentro de una [agrupación de seguimientos][2]: `group:"service:transaction-backend"`
-- {{< ui >}}Specific monitors{{< /ui >}}: Seleccione seguimientos individuales y, opcionalmente, los grupos exactos a evaluar para cada seguimiento. Cuando no se seleccionan grupos, se evalúan todos los grupos para ese seguimiento.
-- {{< ui >}}Duration{{< /ui >}}: El período de tiempo (en segundos) durante el cual se evalúan los seguimientos seleccionados. El valor predeterminado es 0 (los seguimientos se evalúan al instante). El máximo es 7200 segundos (2 horas).
-
-##### Ejemplos de consultas {#example-queries}
-
-- `env:prod service:transaction-backend`
-- `env:prod (service:transaction-backend OR group:"service:transaction-backend" OR scope:"service:transaction-backend")`
-- `tag:"use_deployment_gates" team:payment`
-- `tag:"use_deployment_gates" AND (NOT group:("team:frontend"))`
-
-##### Ejemplo de API de seguimientos específicos {#specific-monitors-api-example}
+Ejemplo de objeto `options` para una regla de monitor preconfigurada con IDs de monitor específicos, creada a través de la API:
 
 ```json
 "options": {
@@ -82,50 +97,36 @@ La regla de seguimiento evalúa el estado de un conjunto de seguimientos durante
     {"id": "12345678", "groups": []},
     {"id": "87654321", "groups": ["service:api", "env:prod"]}
   ],
-  "duration": 300
+  "duration": 900
 }
 ```
 
-Cada `id` es un ID de seguimiento decimal. Los valores de grupo son nombres de grupo exactos. No envíe `query` con `monitor_ids`.
+En cada entrada `monitor_ids`:
 
-**Notas**:
-- `group` las consultas de filtro y `monitor_ids[].groups` evalúan solo los grupos coincidentes.
-- Un ID de seguimiento explícito que no existe o no está disponible para su organización hace que la regla falle. Si el seguimiento existe pero está excluido porque está silenciado o sus grupos seleccionados no tienen datos, la regla aplica el comportamiento de no coincidencia de grupos.
-- Los seguimientos silenciados se excluyen automáticamente de ambos modos de selección.
+- `id` es el ID numérico del monitor, como una cadena.
+- Cada valor `groups` debe coincidir exactamente con un nombre de grupo en ese monitor.
 
-[1]: /es/monitors/manage/search/
-[2]: /es/monitors/manage/#triggered-monitors
+[1]: /es/deployment_gates/#monitor-rules
+[2]: /es/deployment_gates/#monitor-search-queries
+[3]: /es/deployment_gates/#set-the-evaluation-period-based-on-service-traffic
 {{% /tab %}}
-{{% tab "APM Faulty Deployment Detection" %}}
-Este tipo de regla utiliza el análisis de [APM Faulty Deployment Detection][1] de Watchdog para comparar la versión desplegada con versiones anteriores del mismo servicio. El análisis detecta:
+{{% tab "Watchdog Faulty Deployment Detection" %}}
+Para saber cómo se evalúan las reglas de Watchdog Faulty Deployment Detection (FDD), consulte [Reglas de Watchdog Faulty Deployment Detection][1].
 
-- Nuevos tipos de errores.
-- Aumentos significativos en las tasas de error en comparación con versiones anteriores.
+Configuración para reglas de FDD preconfiguradas:
 
-El análisis se realiza automáticamente para todos los servicios instrumentados con APM y no se requiere configuración previa.
+- {{< ui >}}Allowed Resources{{< /ui >}}: Una lista de recursos de APM separados por comas para incluir en el análisis. No se puede usar con {{< ui >}}Excluded Resources{{< /ui >}}.
+- {{< ui >}}Excluded Resources{{< /ui >}}: Una lista de recursos de APM separados por comas para excluir del análisis. No se puede usar con {{< ui >}}Allowed Resources{{< /ui >}}.
+- {{< ui >}}Duration{{< /ui >}}: El período de tiempo (en segundos) durante el cual se ejecuta el análisis. Para obtener orientación sobre cómo elegir una duración, consulte [Establecer el período de evaluación según el tráfico del servicio][2].
 
-##### Configuración de ajustes {#configuration-settings-1}
-
-- {{< ui >}}Operation Name{{< /ui >}}: Se completa automáticamente a partir de la configuración de [operación principal de APM][3] del servicio.
-- {{< ui >}}Duration{{< /ui >}}: El período de tiempo (en segundos) durante el cual se ejecuta el análisis. Para una confianza de análisis óptima, este valor debe ser de al menos 900 segundos (15 minutos) después de que comience una implementación. El máximo es 7200 segundos (2 horas).
-- {{< ui >}}Allowed Resources{{< /ui >}} (opcional): Una lista de [recursos de APM][2] separados por comas para incluir en el análisis. Cuando se especifica, solo se analizan los recursos enumerados. Mutualmente excluyente con {{< ui >}}Excluded Resources{{< /ui >}}.
-- {{< ui >}}Excluded Resources{{< /ui >}} (opcional): Una lista de [recursos de APM][2] separados por comas a ignorar (como endpoints de bajo volumen o baja prioridad). Mutualmente excluyente con {{< ui >}}Allowed Resources{{< /ui >}}.
-
-**Notas**:
-- La regla se evalúa para cada valor de [etiqueta principal adicional][4], así como para un análisis agregado. Para considerar solo una etiqueta principal, especifíquela al [solicitar una evaluación de puerta](#evaluate-a-gate-from-your-pipeline).
-- Se detectan nuevos errores y aumentos en la tasa de errores a nivel de recurso.
-- Este tipo de regla no admite servicios marcados como `database` o `inferred service`.
-
-[1]: /es/watchdog/faulty_deployment_detection/
-[2]: /es/tracing/services/resource_page/
-[3]: /es/tracing/guide/configuring-primary-operation/#primary-operations
-[4]: /es/tracing/guide/setting_primary_tags_to_scope/?tab=helm#add-additional-primary-tags-in-datadog
+[1]: /es/deployment_gates/#watchdog-faulty-deployment-detection-rules
+[2]: /es/deployment_gates/#set-the-evaluation-period-based-on-service-traffic
 {{% /tab %}}
 {{< /tabs >}}
 
 ## Evalúe un Deployment Gate desde su canalización {#evaluate-a-gate-from-your-pipeline}
 
-Una vez configurada la puerta, solicite una evaluación al implementar el servicio relacionado y decida si bloquear o continuar la implementación según el resultado.
+Una vez configurado el gate, solicite una evaluación para el servicio y el entorno en los que está realizando la implementación, y decida si bloquear o continuar la implementación según el resultado.
 
 {{< tabs >}}
 {{% tab "CLI de datadog-ci" %}}
@@ -135,7 +136,7 @@ El comando `deployment gate` de [datadog-ci][1] ejecuta la evaluación en un sol
 datadog-ci deployment gate --service transaction-backend --env staging --identifier default
 ```
 
-Si la puerta de implementación contiene reglas de detección de implementaciones defectuosas de APM, especifique también la versión (por ejemplo, `--version 1.0.1`).
+Si el Deployment Gate contiene reglas de Bits Deployment Analysis o Watchdog Faulty Deployment Detection, especifique también la versión (por ejemplo, `--version 1.0.1`).
 
 El comando:
 
@@ -243,7 +244,7 @@ spec:
                 valueFrom:
                   fieldRef:
                     fieldPath: metadata.labels['tags.datadoghq.com/service']
-              - name: version #Required for APM Faulty Deployment Detection rules
+              - name: version # Required for Bits Deployment Analysis and Watchdog Faulty Deployment Detection rules
                 valueFrom:
                   fieldRef:
                     fieldPath: metadata.labels['tags.datadoghq.com/version']
@@ -294,7 +295,7 @@ jobs:
           # Your deployment commands here
 ```
 
-Si la puerta de implementación contiene reglas de detección de implementaciones defectuosas de APM, especifique también la versión (por ejemplo, `version: 1.0.1`).
+Si el Deployment Gate contiene reglas de Bits Deployment Analysis o Watchdog Faulty Deployment Detection, especifique también la versión (por ejemplo, `version: 1.0.1`).
 
 La acción:
 
@@ -443,7 +444,7 @@ done
 
 El script:
 
-- Recibe tres entradas: `service`, `environment` y `version`. `version` es obligatorio si la puerta tiene reglas de Detección de implementaciones defectuosas de APM. También puede agregar `identifier` y `primary_tag` si es necesario.
+- Recibe tres entradas: `service`, `environment` y `version`. `version` es obligatorio si el gate tiene reglas de Bits Deployment Analysis o Watchdog Faulty Deployment Detection. También puede agregar `identifier` y `primary_tag` si es necesario.
 - Envía una solicitud para iniciar la evaluación y registra el `evaluation_id`. Maneja códigos de respuesta HTTP:
   - 5xx: error del servidor, reintenta con retraso.
   - 4xx: error del cliente, la evaluación falla.
@@ -502,8 +503,8 @@ EOF
 Atributos opcionales:
 
 - `identifier`: Opcional, el valor predeterminado es `default`.
-- `version`: Requerido para las reglas de Detección de Implementación Defectuosa de APM.
-- `primary_tag`: Opcional, limita el análisis de Detección de Implementación Defectuosa de APM a la etiqueta principal seleccionada.
+- `version`: Obligatorio para las reglas de Bits Deployment Analysis y Watchdog Faulty Deployment Detection.
+- `primary_tag`: Opcional, limita el análisis de Watchdog Faulty Deployment Detection a la etiqueta principal seleccionada.
 
 **Nota**: Una respuesta HTTP 404 puede significar que la puerta no se encontró, o que la puerta se encontró pero no tiene reglas.
 
@@ -591,6 +592,8 @@ Al integrar Deployment Gates en su flujo de trabajo de Continuous Delivery, una 
 [2]: https://app.datadoghq.com/organization-settings/api-keys
 [3]: https://app.datadoghq.com/organization-settings/application-keys
 [4]: /es/api/latest/deployment-gates
-[5]: /es/deployment_gates/setup/jit
+[5]: /es/deployment_gates/setup/inline
 [6]: https://app.datadoghq.com/ci/deployment-gates/gates
 [7]: https://app.datadoghq.com/ci/deployment-gates/evaluations
+[8]: /es/deployment_gates/#rules
+[9]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/deployment_gate

@@ -5,9 +5,22 @@ further_reading:
 - link: /cloud_cost_management/
   tag: Documentación
   text: Obtenga información sobre Cloud Cost Management
+- link: /cloud_cost_management/cost_changes/monitors/
+  tag: Documentación
+  text: Obtenga información sobre Cloud Cost Monitors
 title: Programas de compromiso
 ---
-<div class="alert alert-info">CCM Commitment Programs admite instancias reservadas y planes de ahorro para EC2, RDS y ElastiCache en AWS, y máquinas virtuales en Azure.</div>
+<div class="alert alert-info">
+  CCM Commitment Programs admite los siguientes compromisos de nube:
+  <ul>
+    <li><strong>AWS:</strong> Reserved Instances de EC2, RDS y ElastiCache; Compute, EC2 Instance y Database Savings Plans.</li>
+    <li><strong>Azure:</strong> Reservations, savings plans y pre-purchase plans para todos los servicios elegibles. Ver la utilización, los costos no utilizados y los saldos de los planes de compra anticipada requiere <a href="/cloud_cost_management/setup/azure/#unused-commitment-costs">exportaciones del contexto de la cuenta de facturación</a>.</li>
+    <li><strong>Google Cloud:</strong> Compute flexible committed use discounts (CUDs). Ver las fechas de compromiso, los montos comprometidos y las alertas de vencimiento requiere la <a href="/cloud_cost_management/setup/google_cloud/#optional-enable-committed-use-discounts-metadata-export">exportación de metadatos de CUD</a>.</li>
+  </ul>
+{{< site-region region="gov,gov2" >}}
+**Nota**: En el {{< region-param key="dd_site_name" >}} sitio, Commitment Programs solo admite compromisos de AWS. Los compromisos de Azure y Google Cloud aún no están disponibles.
+{{< /site-region >}}
+</div>
 
 ## Descripción general {#overview}
 
@@ -17,6 +30,7 @@ Con los Programas de compromiso, usted puede:
 - Haga un seguimiento y gestione los compromisos no utilizados o subutilizados
 - Apunte a un gasto alto {{< tooltip text="on-demand" tooltip="Recursos en la nube facturados a tarifas estándar, sin ningún compromiso o programa de descuento." >}} con compromisos adicionales
 - Supervise las fechas de vencimiento y planifique las renovaciones a tiempo
+- Configure [alertas de compromiso](#commitment-alerts) para notificar a su equipo sobre baja utilización, baja cobertura o compromisos que están por vencer
 
 ## Primeros pasos {#getting-started}
 
@@ -131,6 +145,37 @@ Los resultados aparecen en dos secciones:
 - {{< ui >}}Estimated Impact{{< /ui >}}: Compara sus métricas clave antes y después del compromiso simulado, junto con un gráfico {{< ui >}}Simulated Cost{{< /ui >}} durante el período seleccionado.
 - {{< ui >}}Estimated Service Breakdown{{< /ui >}}: Desglosa el costo estimado y la cobertura por servicio de AWS.
 
+## Alertas de compromiso {#commitment-alerts}
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-warning">Las alertas de compromiso no están disponibles en el {{< region-param key="dd_site_name" >}} sitio.</div>
+{{< /site-region >}}
+
+Las alertas de compromiso le permiten crear y administrar [monitores de costos de Cloud Cost][7] de Datadog directamente desde Commitment Programs. Úselas para notificar a su equipo cuando la utilización o cobertura del compromiso disminuya, o cuando los compromisos se acerquen a su fecha de vencimiento.
+
+| Tipo de alerta | Proveedores y contexto admitidos | Qué monitorea |
+|---|---|---|
+| {{< ui >}}Under-utilization{{< /ui >}} | **Azure**: Reservations y savings plans para todos los servicios elegibles. Requiere [exportaciones del contexto de la cuenta de facturación][8]. | Utilización promedio del compromiso que cae por debajo de un umbral porcentual durante 1, 7 o 30 días de facturación completos. |
+| {{< ui >}}Under-coverage{{< /ui >}} | **Azure**: Reservations y savings plans para todos los servicios elegibles. | Cobertura promedio del compromiso de uso elegible que cae por debajo de un umbral porcentual durante 1, 7 o 30 días de facturación completos. |
+| {{< ui >}}Upcoming expiration{{< /ui >}} | **AWS**: Reserved Instances de EC2, RDS y ElastiCache; Compute, EC2 Instance y Database Savings Plans.<br>**Azure**: Reservations y savings plans (excluye pre-purchase plans).<br>**Google Cloud**: CUD flexibles de Compute. Requiere la [exportación de metadatos de CUD][9]. Los compromisos sin fecha de finalización no se monitorean. | Compromisos activos dentro de un número determinado de días antes de su vencimiento, con un umbral de advertencia opcional. |
+
+### Configure una alerta de compromiso {#set-up-a-commitment-alert}
+
+Para crear, editar, probar o eliminar alertas de compromiso, necesita los permisos `cloud_cost_management_write` y `monitors_write`. Para obtener detalles, consulte [permisos de Cloud Cost Management][10].
+
+1. Vaya a [**Cloud Cost > Planning > Commitment Programs**][1] y seleccione {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Alerts{{< /ui >}}, o abra la [página Commitment Alerts][6].
+2. Haga clic en {{< ui >}}Create{{< /ui >}} en la alerta que desea configurar.
+3. Defina las condiciones de alerta:
+   - Para {{< ui >}}Under-utilization{{< /ui >}} y {{< ui >}}Under-coverage{{< /ui >}}, elija etiquetas de agrupación opcionales, un umbral de porcentaje y una ventana de promedio (1, 7 o 30 días).
+   - Para {{< ui >}}Upcoming expiration{{< /ui >}}, elija los proveedores de nube, un umbral de alerta en días y un umbral de advertencia opcional en días.
+4. Agregue destinatarios de notificaciones, opcionalmente haga clic en {{< ui >}}Send test{{< /ui >}} para verificar la entrega y haga clic en {{< ui >}}Save{{< /ui >}}.
+
+### Personalice una alerta de compromiso en Monitors {#customize-a-commitment-alert-in-monitors}
+
+Cada alerta de compromiso crea un [monitor de costos de Cloud Cost][7] que se evalúa cada 30 minutos. Para opciones avanzadas como filtros personalizados, mensajes personalizados o clonación de monitores, abra la alerta y haga clic en {{< ui >}}Customize in Monitors{{< /ui >}}.
+
+Si cambia un monitor en Monitors de una manera que la página Commitment Alerts no admite, el estado de la alerta cambia a {{< ui >}}Customized{{< /ui >}}. Puede continuar editándolo en Monitors o hacer clic en {{< ui >}}Reset to default{{< /ui >}} para descartar sus personalizaciones en Monitors y volver a administrarlo desde Commitment Programs.
+
 ## Ejemplos de casos de uso {#example-use-cases}
 
 ### Identifique compromisos subutilizados {#identify-underutilized-commitments}
@@ -177,3 +222,8 @@ Los resultados aparecen en dos secciones:
 [3]: https://docs.aws.amazon.com/cost-management/latest/userguide/cost-optimization-hub.html
 [4]: /es/cloud_cost_management/setup/aws/#permissions-for-aws-cost-optimization-hub-recommendations
 [5]: https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html
+[6]: https://app.datadoghq.com/cost/plan/commitment-programs/alerts
+[7]: /es/cloud_cost_management/cost_changes/monitors/
+[8]: /es/cloud_cost_management/setup/azure/#unused-commitment-costs
+[9]: /es/cloud_cost_management/setup/google_cloud/#optional-enable-committed-use-discounts-metadata-export
+[10]: /es/cloud_cost_management/setup/permissions/

@@ -1,5 +1,5 @@
 ---
-description: Configure las Feature Flags de Datadog para aplicaciones Go.
+description: Configure los Feature Flags de Datadog para aplicaciones Go.
 further_reading:
 - link: /feature_flags/server/
   tag: Documentación
@@ -9,160 +9,102 @@ further_reading:
   text: Traza de Go
 - link: /feature_flags/guide/server_flag_evaluation_metrics/
   tag: Guía
-  text: Configure las métricas de evaluación de Feature Flags del lado del servidor
+  text: Configure las métricas de evaluación de marcadores del lado del servidor
 - link: /feature_flags/guide/apm_trace_enrichment/
   tag: Guía
-  text: Configure el enriquecimiento de traza de APM para Feature Flags
+  text: Configure el enriquecimiento de trazas de APM para Feature Flags
 - link: /feature_flags/concepts/flag_graphs/
   tag: Concepto
   text: Gráficos de Feature Flag
 title: Feature Flags de Go
 ---
-## Información general {#overview}
+## Descripción general {#overview}
 
-Esta página describe cómo instrumentar su aplicación Go con el SDK de Feature Flags de Datadog. El SDK de Go se integra con [OpenFeature][1], un estándar abierto para la gestión de feature flags, y recibe actualizaciones de flags a través de Remote Configuration en el tracer de Go de Datadog (`dd-trace-go`).
+El SDK de Go de Datadog recibe la configuración de flags directamente de Datadog de forma predeterminada y evalúa las flags localmente. No se requiere el inicio del Datadog Agent ni del tracer. El proveedor implementa [OpenFeature][1].
 
-Esta guía explica cómo instalar y habilitar el SDK, crear un cliente de OpenFeature y evaluar feature flags en su aplicación.
+## Primeros pasos {#getting-started}
 
-## Requisitos previos {#prerequisites}
+Utilice `dd-trace-go` 2.12.0 o posterior y un runtime de Go compatible con esa versión. Cree una flag booleana llamada `my-flag`. Habilite su canal de distribución **Server** y habilítela en el entorno de destino.
 
-Antes de configurar el SDK de Feature Flags de Go, asegúrese de tener:
+Instale el proveedor y el SDK de OpenFeature:
 
-- **Datadog Agent** versión 7.55 o posterior con [Remote Configuration][2] habilitada
-- **clave de API de Datadog** configurado en el Agent
-- **Datadog Go SDK** `dd-trace-go` versión 2.4.0 o posterior
-
-Establezca las siguientes variables de entorno:
-
-{{< code-block lang="bash" >}}
-# Required: Enable the feature flags provider
-DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true
-
-# Optional: Enable flag evaluation metrics
-DD_METRICS_OTEL_ENABLED=true
-
-# Required: Service identification
-DD_SERVICE=<YOUR_SERVICE_NAME>
-DD_ENV=<YOUR_ENVIRONMENT>
-{{< /code-block >}}
-
-<div class="alert alert-info">El <code>EXPERIMENTAL_</code> prefijo se conserva por compatibilidad con versiones anteriores; el proveedor en sí es estable.</div>
-
-Para configurar `feature_flag.evaluations`, incluyendo la versión requerida del tracer y la configuración de OTLP del Agente, consulte [Set Up Server-Side Flag Evaluation Metrics][4]. Para obtener más información sobre los gráficos disponibles, consulte [Feature Flag Graphs][5].
-
-## Instalación {#installation}
-
-Instale el paquete del proveedor de Datadog OpenFeature:
-
-{{< code-block lang="bash" >}}
-go get github.com/DataDog/dd-trace-go/v2/openfeature
-{{< /code-block >}}
-
-También necesita el SDK de OpenFeature para Go:
-
-{{< code-block lang="bash" >}}
+```bash
+go get github.com/DataDog/dd-trace-go/v2/openfeature@v2.12.0
 go get github.com/open-feature/go-sdk/openfeature
-{{< /code-block >}}
+```
 
-## Inicializar el SDK {#initialize-the-sdk}
+Establezca la [clave de API][3] de la aplicación y el entorno de la flag antes del inicio:
 
-Inicie el tracer de Datadog para Go y registre el proveedor de Datadog OpenFeature. El tracer debe iniciarse primero porque habilita Remote Configuration, la cual entrega las configuraciones de flags a su aplicación.
+```bash
+export DD_API_KEY='<DATADOG_API_KEY>'
+export DD_ENV='<YOUR_ENVIRONMENT>'
+```
 
-### Inicialización bloqueante {#blocking-initialization}
+Si su organización utiliza un sitio distinto a `datadoghq.com`, establezca `DD_SITE`. Para el sitio seleccionado, utilice {{< region-param key="dd_site" code="true" >}}.
 
-Use `SetProviderAndWait` para bloquear la evaluación hasta que se reciba la configuración inicial de flags. Esto asegura que las flags estén listas antes de que su aplicación comience a manejar solicitudes.
+Registre el proveedor y evalúe la flag:
 
-{{< code-block lang="go" >}}
+```go
 package main
 
 import (
+    "context"
     "log"
 
-    "github.com/DataDog/dd-trace-go/v2/ddtrace/tracer"
     ddopenfeature "github.com/DataDog/dd-trace-go/v2/openfeature"
     "github.com/open-feature/go-sdk/openfeature"
 )
 
 func main() {
-    // Start the Datadog tracer (enables Remote Config)
-    tracer.Start()
-    defer tracer.Stop()
-
-    // Create the Datadog OpenFeature provider
     provider, err := ddopenfeature.NewDatadogProvider(ddopenfeature.ProviderConfig{})
     if err != nil {
-        log.Fatalf("Failed to create provider: %v", err)
+        log.Fatal(err)
     }
-    if ddProvider, ok := provider.(*ddopenfeature.DatadogProvider); ok {
-        defer ddProvider.Shutdown()
-    }
+    defer openfeature.Shutdown()
 
-    // Register the provider and wait for initialization (default 30s timeout)
     if err := openfeature.SetProviderAndWait(provider); err != nil {
-        log.Fatalf("Failed to set provider: %v", err)
+        log.Print(err)
+        return
     }
-
-    // Create the OpenFeature client
     client := openfeature.NewClient("my-service")
-
-    // Your application code here
+    enabled, err := client.BooleanValue(context.Background(), "my-flag", false,
+        openfeature.NewEvaluationContext("user-123", nil))
+    if err != nil {
+        log.Print(err)
+    }
+    log.Println(enabled)
 }
-{{< /code-block >}}
+```
 
-Para especificar un tiempo de espera personalizado, use `SetProviderAndWaitWithContext`:
+No se requiere `tracer.Start()`, la habilitación de Feature Flags ni la configuración de la fuente para una nueva instalación. Mantenga el proveedor durante el tiempo de vida de la aplicación y ciérrelo cuando la aplicación finalice. Para una configuración de Agent existente, siga [Migrar una configuración existente de Remote Configuration][8].
 
-{{< code-block lang="go" >}}
+## Opciones de inicialización {#initialization-options}
+
+`SetProviderAndWait` espera a que llegue la primera configuración. El tiempo de espera del proveedor es de 10 segundos de forma predeterminada. Para establecer una fecha límite para la aplicación, utilice `SetProviderWithContextAndWait`:
+
+```go
 ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 defer cancel()
+err := openfeature.SetProviderWithContextAndWait(ctx, provider)
+```
 
-if err := openfeature.SetProviderAndWaitWithContext(ctx, provider); err != nil {
-    log.Fatalf("Failed to set provider: %v", err)
-}
-{{< /code-block >}}
+Utilice `openfeature.SetProvider(provider)` para la inicialización en segundo plano. Las evaluaciones devuelven los valores predeterminados proporcionados por el llamador hasta que llega la configuración.
 
-### Inicialización no bloqueante {#non-blocking-initialization}
+## Use la entrega del Agent {#use-agent-delivery}
 
-Use `SetProvider` para registrar el proveedor sin esperar. Las evaluaciones de flags devuelven valores predeterminados hasta que se recibe la configuración.
+Para mantener la entrega del Agent, configure Datadog Agent 7.55 o posterior con [Remote Configuration][2] y una clave de API. Establezca esta variable de aplicación antes del inicio:
 
-{{< code-block lang="go" >}}
-package main
+```bash
+export DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config
+```
 
-import (
-    "log"
+Registre el proveedor como se muestra arriba. Si la aplicación utiliza APM, mantenga el inicio y el apagado del tracer. Inicie el Agent antes que la aplicación. Consulte [Disponibilidad del Agent][6].
 
-    "github.com/DataDog/dd-trace-go/v2/ddtrace/tracer"
-    ddopenfeature "github.com/DataDog/dd-trace-go/v2/openfeature"
-    "github.com/open-feature/go-sdk/openfeature"
-)
-
-func main() {
-    // Start the Datadog tracer (enables Remote Config)
-    tracer.Start()
-    defer tracer.Stop()
-
-    // Create the Datadog OpenFeature provider
-    provider, err := ddopenfeature.NewDatadogProvider(ddopenfeature.ProviderConfig{})
-    if err != nil {
-        log.Fatalf("Failed to create provider: %v", err)
-    }
-    if ddProvider, ok := provider.(*ddopenfeature.DatadogProvider); ok {
-        defer ddProvider.Shutdown()
-    }
-
-    // Register the provider without waiting
-    openfeature.SetProvider(provider)
-
-    // Create the OpenFeature client
-    client := openfeature.NewClient("my-service")
-
-    // Your application code here
-    // Flag evaluations return defaults until configuration is received
-}
-{{< /code-block >}}
+Con la entrega Agentless, el SDK envía las exposiciones a experimentos y los eventos agregados de evaluación de flags a través de un relay local compatible cuando está disponible. De lo contrario, utiliza la ingesta directa por HTTPS con la clave de API de la aplicación. La métrica `feature_flag.evaluations` OTLP requiere una [configuración de métricas][4] independiente.
 
 ## Crear un cliente {#create-a-client}
 
-Cree un cliente de OpenFeature para evaluar flags. Puede crear múltiples clientes con diferentes nombres para diferentes partes de su aplicación:
+Cree un cliente de OpenFeature para evaluar marcadores. Puede crear múltiples clientes con diferentes nombres para diferentes partes de su aplicación:
 
 {{< code-block lang="go" >}}
 // Create a client for your application
@@ -171,7 +113,7 @@ client := openfeature.NewClient("my-service")
 
 ## Establezca el contexto de evaluación {#set-the-evaluation-context}
 
-Defina un contexto de evaluación que identifique al usuario o entidad para la segmentación de flags. El contexto de evaluación incluye atributos utilizados para determinar qué variaciones de flag deben devolverse:
+Defina un contexto de evaluación que identifique al usuario o entidad para la segmentación de marcadores. El contexto de evaluación incluye atributos utilizados para determinar qué variaciones de marcador deben devolverse:
 
 <div class="alert alert-warning">Datadog Feature Flags requiere que los atributos del contexto de evaluación sean valores primitivos planos: cadenas, números y booleanos. No pase objetos o arreglos anidados; no son compatibles y pueden causar que los datos de exposición se descarten.</div>
 
@@ -189,13 +131,59 @@ evalCtx := openfeature.NewEvaluationContext(
 
 La clave de segmentación se utiliza para una distribución de tráfico consistente (lanzamientos porcentuales). Los atributos adicionales permiten reglas de segmentación, como "habilitar para usuarios en EE. UU." o "habilitar para usuarios de nivel premium" en el ejemplo anterior.
 
-## Evalúe Feature Flags {#evaluate-flags}
+## Controle la telemetría de evaluación de flags y la participación en experimentos {#control-flag-evaluation-telemetry-and-experiment-participation}
 
-Después de configurar el proveedor y crear un cliente, puede evaluar Feature Flags en toda su aplicación. La evaluación de Feature Flags es local y rápida: el SDK utiliza datos de configuración almacenados en caché localmente, por lo que no se producen solicitudes de red durante la evaluación.
+Ambos controles requieren `dd-trace-go/v2` versión `2.12.0` o posterior. Son independientes y están deshabilitados de forma predeterminada. Consulte [Exclusión de la evaluación de flags y de Experimentation][10] para conocer el comportamiento compartido.
 
-Cada Feature Flag se identifica mediante una clave (una cadena única) y se puede evaluar con un método tipado que devuelve un valor del tipo esperado. Si el Feature Flag no existe o no se puede evaluar, el SDK devuelve el valor predeterminado proporcionado.
+Establezca estas variables antes de construir el proveedor:
 
-### Feature Flags booleanos {#boolean-flags}
+```bash
+export DD_FEATURE_FLAGS_EVALUATION_TELEMETRY_PER_SUBJECT_OPT_OUT_ENABLED=true
+export DD_FEATURE_FLAGS_EXPERIMENTATION_OPT_OUT_MODE=immediate
+```
+
+Registre el proveedor durante el inicio. Pase ambas preferencias con la evaluación de cada sujeto:
+
+```go
+import (
+    "context"
+    "log"
+
+    ddopenfeature "github.com/DataDog/dd-trace-go/v2/openfeature"
+    "github.com/open-feature/go-sdk/openfeature"
+)
+
+provider, err := ddopenfeature.NewDatadogProvider(ddopenfeature.ProviderConfig{})
+if err != nil {
+    log.Fatal(err)
+}
+if err := openfeature.SetProviderAndWait(provider); err != nil {
+    log.Printf("Feature Flags initialization failed: %v", err)
+}
+client := openfeature.NewClient("my-service")
+
+evalCtx := openfeature.NewEvaluationContext("user-123", map[string]any{
+    "dd_evaluation_telemetry_opt_out": true,
+    "dd_experimentation_opt_out_at": "2026-10-30T12:00:00Z",
+})
+enabled, err := client.BooleanValue(context.Background(), "new-checkout", false, evalCtx)
+```
+
+Coloque la inicialización en la función de inicio de la aplicación. Reemplace la marca de tiempo de ejemplo con la preferencia almacenada del sujeto.
+
+Para la configuración programática, establezca `ProviderConfig.EnableEvaluationTelemetryOptOutParameter` en un `*bool`. Establezca `ProviderConfig.ExperimentationOptOutMode` en `ExperimentationOptOutImmediate`, `ExperimentationOptOutFutureExperimentsOnly` o `ExperimentationOptOutDisabled`. Los valores explícitos anulan el entorno. Un puntero booleano nulo y `ExperimentationOptOutDefault` utilizan el entorno.
+
+Utilice `future_experiments_only` para retener las asignaciones activadas estrictamente antes de la marca de tiempo almacenada. El modo de solo experimentos futuros verifica la activación de la asignación, no la inscripción previa. Las marcas de tiempo de sujeto no válidas devuelven el valor predeterminado con `INVALID_CONTEXT` en cualquiera de los modos habilitados. Los metadatos de activación no válidos devuelven `PARSE_ERROR` para la flag afectada cuando un sujeto que ha optado por no participar utiliza el modo de solo experimentos futuros.
+
+La exclusión voluntaria de telemetría suprime los nuevos eventos de evaluación, las métricas de evaluación y las anotaciones automáticas de tramos de flags. Las exposiciones permanecen habilitadas para las asignaciones elegibles. Proporcione un contexto independiente para cada solicitud. Para reanudar la telemetría, proporcione el booleano `false` o elimine el atributo. Para permitir Experimentation de nuevo, elimine la marca de tiempo. Consulte [Configurar los SDK de servidor][11] para saber cómo se aplican los valores de contexto heredados.
+
+## Evalúe marcadores {#evaluate-flags}
+
+Después de configurar el proveedor y crear un cliente, puede evaluar marcadores en toda su aplicación. La evaluación de marcadores es local y rápida: el SDK utiliza datos de configuración almacenados en caché localmente, por lo que no se producen solicitudes de red durante la evaluación.
+
+Cada marcador se identifica mediante una clave (una cadena única) y se puede evaluar con un método tipado que devuelve un valor del tipo esperado. Si el marcador no existe o no se puede evaluar, el SDK devuelve el valor predeterminado proporcionado.
+
+### Marcadores booleanos {#boolean-flags}
 
 Utilice `BooleanValue` para Feature Flags que representen condiciones de encendido/apagado o verdadero/falso:
 
@@ -214,7 +202,7 @@ if enabled {
 }
 {{< /code-block >}}
 
-### Feature Flags de cadena {#string-flags}
+### Marcadores de cadena {#string-flags}
 
 Utilice `StringValue` para Feature Flags que seleccionen entre múltiples variantes o cadenas de configuración:
 
@@ -234,7 +222,7 @@ default:
 }
 {{< /code-block >}}
 
-### Feature Flags numéricos {#numeric-flags}
+### Marcadores numéricos {#numeric-flags}
 
 Para Feature Flags numéricos, utilice `IntValue` o `FloatValue`. Estos son apropiados cuando una funcionalidad depende de un parámetro numérico como un límite, porcentaje o multiplicador:
 
@@ -250,7 +238,7 @@ if err != nil {
 }
 {{< /code-block >}}
 
-### Feature Flags de objeto {#object-flags}
+### Marcadores de objeto {#object-flags}
 
 Para datos estructurados, use `ObjectValue`. Esto devuelve un valor que puede ser afirmado como tipo a mapas u otros tipos complejos:
 
@@ -271,9 +259,9 @@ if configMap, ok := config.(map[string]interface{}); ok {
 }
 {{< /code-block >}}
 
-### Detalles de evaluación de Feature Flags {#flag-evaluation-details}
+### Detalles de evaluación de marcadores {#flag-evaluation-details}
 
-Cuando necesite más que solo el valor de Feature Flags, use los métodos `*ValueDetails`. Estos devuelven tanto el valor evaluado como los metadatos que explican la evaluación:
+Cuando necesite algo más que el valor del Feature Flag, use los métodos `*ValueDetails`. Estos devuelven tanto el valor evaluado como los metadatos que explican la evaluación:
 
 {{< code-block lang="go" >}}
 details, err := client.BooleanValueDetails(ctx, "new-feature", false, evalCtx)
@@ -287,7 +275,96 @@ fmt.Printf("Reason: %s\n", details.Reason)
 fmt.Printf("Error: %v\n", details.Error())
 {{< /code-block >}}
 
-Los detalles de Feature Flags le ayudan a depurar el comportamiento de evaluación y a entender por qué un usuario recibió un valor determinado.
+Los detalles del marcador le ayudan a depurar el comportamiento de evaluación y a entender por qué un usuario recibió un valor determinado.
+
+## Configure los tiempos de espera de sondeo e inicialización {#configure-polling-and-initialization-timeouts}
+
+Consulte [Fuentes de configuración de los SDK de servidor][12] para obtener información sobre puntos finales personalizados, selección de fuentes y migración. El polling Agentless tiene un valor predeterminado de 30 segundos, con un tiempo de espera de solicitud de 5 segundos. Go recurre a esos valores predeterminados para valores no válidos; los límites superiores admitidos son 3600 segundos para el sondeo y 300 segundos para las solicitudes.
+
+Establezca `DD_EXPERIMENTAL_FLAGGING_PROVIDER_INITIALIZATION_TIMEOUT_MS` en un número positivo de milisegundos para cambiar la espera de inicialización predeterminada de 10 segundos. Una fecha límite pasada a `SetProviderWithContextAndWait` tiene prioridad.
+
+## Eventos de evaluación y privacidad {#evaluation-events-and-privacy}
+
+Go envía eventos agregados de evaluación de flags EVP de forma predeterminada. Establezca `DD_FLAGGING_EVALUATION_COUNTS_ENABLED=false` para deshabilitar solo estos eventos. En el modo Agentless, tanto los eventos de evaluación como las exposiciones a experimentos prefieren un relay local compatible. Pueden recurrir a la ingesta directa con `DD_API_KEY` y `DD_SITE` de la aplicación.
+
+Consulte [Eventos de evaluación del lado del servidor y privacidad][9] para conocer el cálculo del hash de las claves de segmentación, la recopilación de contexto y los límites de entrega directa. La entrega de eventos es independiente de la métrica `feature_flag.evaluations`OTLP .
+
+## Registre exposiciones en su propio almacén de datos {#record-exposures-in-your-own-data-store}
+
+Use `ddopenfeature.NewExposureHook` para registrar exposiciones en sus propios registros, almacén de datos o canalización de análisis. Llama a su código después de cada evaluación de flag con la misma decisión de exposición que el proveedor utiliza para Datadog. Para dejar de enviar exposiciones a Datadog, establezca `DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false`. Consulte [Registre exposiciones de Feature Flag en su propio almacén de datos][7].
+
+## Configure la telemetría de evaluación y las exposiciones {#configure-evaluation-telemetry-and-exposures}
+
+Ambas opciones están habilitadas de forma predeterminada y se aplican solo al proveedor que usted configure.
+
+| Opción de proveedor | Cuando se establece en `false` |
+| --- | --- |
+| `EvaluationTelemetryEnabled` | El proveedor no envía eventos de evaluación de flags, no registra ninguna métrica `feature_flag.evaluations` y no agrega datos de evaluación de flags a los tramos de APM. |
+| `ExposuresEnabled` | Las evaluaciones a través del proveedor no se registran como exposiciones. El proveedor no envía exposiciones a Datadog y no informa ninguna a los hooks creados con `ddopenfeature.NewExposureHook`. Estas evaluaciones no cuentan para la deduplicación de exposiciones para otros proveedores. |
+
+Las dos opciones son independientes. Ninguna cambia los valores de las flags ni la asignación. El proveedor las lee cuando se crea.
+
+Establezca las opciones en `ProviderConfig`. Cada una toma un `*bool`. Un puntero nulo mantiene el valor predeterminado:
+
+```go
+evaluationTelemetry := false
+exposures := false
+
+provider, err := ddopenfeature.NewDatadogProvider(ddopenfeature.ProviderConfig{
+    EvaluationTelemetryEnabled: &evaluationTelemetry,
+    ExposuresEnabled:           &exposures,
+})
+if err != nil {
+    log.Fatal(err)
+}
+```
+
+Para un control a nivel de proceso, utilice estas variables de entorno:
+
+- `DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false` deja de enviar exposiciones a Datadog. A diferencia de establecer `ExposuresEnabled` en `false`, sigue registrando exposiciones, y los hooks creados con `ddopenfeature.NewExposureHook` aún las reciben.
+- `DD_FLAGGING_EVALUATION_COUNTS_ENABLED=false` detiene solo los eventos de evaluación de flags.
+
+### Registre la exposición en una evaluación posterior {#record-the-exposure-at-a-later-evaluation}
+
+Algunas aplicaciones asignan una variante antes de que el sujeto la experimente. Por ejemplo, una aplicación elige qué versión de una notificación enviar, y el sujeto ve esa versión cuando abre la notificación. Para registrar la exposición solo en la evaluación posterior, registre un segundo proveedor bajo su propio dominio de OpenFeature con ambas opciones establecidas en `false`. Mantenga el proveedor predeterminado para todas las demás evaluaciones:
+
+```go
+noExposures := false
+
+provider, err := ddopenfeature.NewDatadogProvider(ddopenfeature.ProviderConfig{})
+if err != nil {
+    log.Fatal(err)
+}
+noExposuresProvider, err := ddopenfeature.NewDatadogProvider(ddopenfeature.ProviderConfig{
+    EvaluationTelemetryEnabled: &noExposures,
+    ExposuresEnabled:           &noExposures,
+})
+if err != nil {
+    log.Fatal(err)
+}
+
+if err := openfeature.SetProviderAndWait(provider); err != nil {
+    log.Fatal(err)
+}
+if err := openfeature.SetNamedProviderAndWait("no-exposures", noExposuresProvider); err != nil {
+    log.Fatal(err)
+}
+
+client := openfeature.NewClient("my-service")
+noExposuresClient := openfeature.NewClient("no-exposures")
+evalCtx := openfeature.NewEvaluationContext("user-123", nil)
+
+// When sending the notification: the variant, with no exposure or evaluation telemetry.
+planned, err := noExposuresClient.StringValue(ctx, "digest-subject-line", "control", evalCtx)
+
+// When the subject opens the notification: the same variant, and the exposure.
+seen, err := client.StringValue(ctx, "digest-subject-line", "control", evalCtx)
+```
+
+- Ambos proveedores utilizan la misma configuración de flag, por lo que para la misma flag, clave de segmentación y atributos, devuelven la misma variante.
+- Las evaluaciones a través del cliente `no-exposures` no marcan al sujeto como expuesto, por lo que la evaluación posterior a través del cliente predeterminado aún registra la exposición.
+- Los resultados del experimento cuentan solo las exposiciones registradas. Si un sujeto experimenta una variante sin una evaluación a través del proveedor predeterminado, el sujeto no aparece en los resultados. Use el cliente `no-exposures` solo para evaluaciones que ocurran antes de una evaluación que registre la exposición.
+- Con Remote Configuration, ambos proveedores reciben las mismas actualizaciones de configuración. Con la entrega Agentless, cada proveedor realiza sondeos según su propio horario, por lo que los dos proveedores pueden tener configuraciones diferentes brevemente justo después de un cambio de flag.
 
 ## Pruebas {#testing}
 
@@ -362,7 +439,15 @@ func TestNewCheckoutFlow(t *testing.T) {
 [3]: /es/account_management/api-app-keys/#api-keys
 [4]: /es/feature_flags/guide/server_flag_evaluation_metrics/
 [5]: /es/feature_flags/concepts/flag_graphs/
+[6]: /es/feature_flags/concepts/configuration_sources/#agent-availability
+[7]: /es/feature_flags/guide/record_exposures_in_your_own_data_store/
 
 ## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
+
+[8]: /es/feature_flags/concepts/configuration_sources/#migrate-an-existing-remote-configuration-setup
+[9]: /es/feature_flags/guide/server_evaluation_events/
+[10]: /es/feature_flags/concepts/opt_out/
+[11]: /es/feature_flags/concepts/opt_out/#configure-server-sdks
+[12]: /es/feature_flags/concepts/configuration_sources/

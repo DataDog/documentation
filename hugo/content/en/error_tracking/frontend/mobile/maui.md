@@ -30,7 +30,7 @@ You can also manually report an error with `DdRum.AddError`.
 
 ### Native crash reporting (optional)
 
-`NativeCrashReportEnabled` is **only** needed if you also want to capture crashes that originate from native iOS or Android code — for example, an Objective-C/Swift crash on iOS, or a JNI/Kotlin crash on Android. C# error tracking works without it.
+`NativeCrashReportEnabled` is **only** needed if you also want to capture crashes that originate from native iOS or Android code — for example, an Objective-C/Swift crash on iOS, a JNI/Kotlin crash on Android, or, on Android, a native crash such as a `SIGSEGV` in C/C++ code or in C# code compiled ahead of time (see [Symbolicate C# frames in Android native crashes](#symbolicate-c-frames-in-android-native-crashes)). C# error tracking works without it.
 
 To enable native crash reporting, set `NativeCrashReportEnabled = true` on the SDK configuration:
 
@@ -61,6 +61,7 @@ To resolve C# file names and line numbers, native iOS crash addresses, and obfus
 |---|---|---|---|
 | iOS | `.dSYM` bundle | Native crashes and AOT-compiled C# method names | `dotnet publish -r ios-arm64` |
 | Android | `mapping.txt` | R8/ProGuard obfuscated Java/Kotlin class and method names | `dotnet publish` with R8 enabled (see [Enable R8 on Android](#enable-r8-on-android)) |
+| Android (opt-in) | `libaot-*.dll.so` | C# method names, file names, and line numbers in native crashes | `dotnet publish` with `DatadogUploadAndroidNativeSymbols=true` (see [Symbolicate C# frames in Android native crashes](#symbolicate-c-frames-in-android-native-crashes)) |
 | iOS and Android | Portable PDB (`.pdb`) | File names and line numbers for managed C# stack traces | `dotnet publish` with portable debug symbols enabled |
 
 ### How C# symbolication works
@@ -87,6 +88,8 @@ npm install -g @datadog/datadog-ci
 ```
 
 Verify the installation with `datadog-ci version`. Portable PDB upload requires `datadog-ci` v5.25.0 or later. Earlier versions do not include the `ppdb-symbols upload` command.
+
+On Android, the [build ID](#android-build-id) and [native symbol upload](#symbolicate-c-frames-in-android-native-crashes) require `datadog-ci` v5.30.0 or later, which adds the `jvm-mappings upload` and `ndk-symbols upload` commands. With an earlier version, the build still succeeds, and the mapping file is uploaded by service and version instead.
 
 #### 2. Set your Datadog API key
 
@@ -127,7 +130,7 @@ dotnet publish -c Release -f net10.0-android \
   -p:DatadogUploadSymbols=true
 ```
 
-The R8 `mapping.txt` file and the Portable PDBs of your app's assemblies are uploaded. The mapping file is only generated when R8 is enabled (see [Enable R8 on Android](#enable-r8-on-android)).
+The R8 `mapping.txt` file and the Portable PDBs of your app's assemblies are uploaded. The mapping file is only generated when R8 is enabled (see [Enable R8 on Android](#enable-r8-on-android)), and is keyed by the app's [build ID](#android-build-id). To also upload symbols for C# frames in native crashes, see [Symbolicate C# frames in Android native crashes](#symbolicate-c-frames-in-android-native-crashes).
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -151,7 +154,22 @@ By default, .NET MAUI Android Release builds do not run R8, so no `mapping.txt` 
 
 The mapping file is generated at `bin/Release/net10.0-android/mapping.txt`.
 
-The mapping file is uploaded with the `DatadogServiceName` property and your app's `ApplicationDisplayVersion`. For Datadog to match it with your crash reports, both values must match the service and version that the SDK reports at runtime.
+### Android build ID
+
+With `Datadog.Maui` 1.1.0 or later, `dotnet publish` gives each Android build a unique build ID. The SDK ships the build ID in the app (as the `datadog.buildId` asset) and uploads the mapping file and the native symbols keyed by it. The Android SDK sends the build ID with every event, so Datadog uses the mapping file of the exact build that produced the event.
+
+The build ID ships only when all of the following are true:
+
+- The build is a `dotnet publish` with `DatadogUploadSymbols=true` and an API key set. `dotnet build` and IDE deploys don't ship a build ID.
+- The app embeds its assemblies in the package, as Release builds do, and uses the Mono runtime, which is the default. Apps that use CoreCLR or NativeAOT don't ship a build ID.
+- R8 produces a mapping file, or [native symbol upload](#symbolicate-c-frames-in-android-native-crashes) is enabled.
+- The installed `datadog-ci` is v5.30.0 or later.
+
+You don't need to change your project to get a build ID. Each publish generates a new one, and the publish summary shows it in an `Android build ID: …` line.
+
+When no build ID ships, the mapping file is uploaded with the `DatadogServiceName` property and your app's `ApplicationDisplayVersion`. For Datadog to match it with your crash reports, both values must match the service and version that the SDK reports at runtime.
+
+Upload the mapping file before you release the app. Errors that Datadog receives before the mapping file is available are grouped with their obfuscated frames.
 
 ### Configuration
 
@@ -165,6 +183,7 @@ All configuration is done through MSBuild properties, either in your `.csproj` `
 | `DatadogApiKey` | No | — | API key passed directly. If unset, the `DATADOG_API_KEY` environment variable is used instead. |
 | `DatadogFailOnSymbolUploadError` | No | `false` | Set to `true` to fail the build when a symbol upload fails. By default, failures are reported as MSBuild warnings. |
 | `DatadogKeepPortablePdbs` | No | `false` | iOS only. Applies only when `DatadogUploadSymbols=true`. Some debug configurations (for example, `soft-debug`) bundle the Portable PDB inside the `.app`. Because C# symbolication uses the uploaded PDB, the SDK removes it from the bundle by default. Set to `true` to keep it in the bundle. |
+| `DatadogUploadAndroidNativeSymbols` | No | `false` | Android only. Applies only when `DatadogUploadSymbols=true`. Set to `true` to also upload your app's AOT-compiled C# libraries, so that C# frames in native crashes show the method, file name, and line number. See [Symbolicate C# frames in Android native crashes](#symbolicate-c-frames-in-android-native-crashes). |
 
 ```xml
 <PropertyGroup>
@@ -198,6 +217,90 @@ datadog-ci ppdb-symbols upload <FOLDER_WITH_PDBS> \
 ```
 
 On iOS device builds, upload the PDB files from `obj/.../linked/`, not from `bin/`. The linker rewrites your assemblies, and only the PDBs it writes match the app you ship. Uploading the wrong PDB produces wrong line numbers without any warning.
+
+### Upload Android symbols again
+
+When an Android app ships a build ID, the SDK keeps a copy of it next to the published app, at `bin/Release/net10.0-android/publish/datadog.buildId`. If the mapping upload failed, upload the mapping file published next to it again with that build ID. Run the command from the project folder:
+
+```bash
+datadog-ci jvm-mappings upload bin/Release/net10.0-android/publish/mapping.txt \
+  --build-id-file bin/Release/net10.0-android/publish/datadog.buildId \
+  --service-name <SERVICE_NAME> --version <VERSION>
+```
+
+If the native symbol upload failed, upload the staged libraries again before you build again or clean the project, because they are kept in `obj/`:
+
+```bash
+datadog-ci ndk-symbols upload obj/Release/net10.0-android/dd_ndk_upload \
+  --build-id-file bin/Release/net10.0-android/publish/datadog.buildId
+```
+
+If you publish with `-r <RUNTIME_IDENTIFIER>`, both folders are under `<RUNTIME_IDENTIFIER>/`, for example `obj/Release/net10.0-android/android-arm64/dd_ndk_upload`. If the publish summary reports that a check failed, rather than the upload, don't upload the folder: it can still contain libraries from an earlier publish.
+
+## Symbolicate C# frames in Android native crashes
+
+In Android Release builds, your C# code is compiled ahead of time (AOT) into native libraries (`lib/<ABI>/libaot-<ASSEMBLY>.dll.so` in the APK), without method names or line information. A native crash in that code, such as a `SIGSEGV` or an `abort()` reached through P/Invoke, shows only addresses for its C# frames.
+
+With `Datadog.Maui` 1.1.0 or later, set `DatadogUploadAndroidNativeSymbols=true` to have `dotnet publish` upload those libraries with their symbols, keyed by the app's [build ID](#android-build-id). C# frames in native crashes then show the method, file name, and line number.
+
+### Requirements
+
+- Native crash reporting is enabled with `NativeCrashReportEnabled = true` (see [Native crash reporting](#native-crash-reporting-optional)).
+- The app uses the Mono runtime and Android AOT compilation, which are the Release defaults on .NET 9 and .NET 10.
+- `datadog-ci` v5.30.0 or later is installed.
+
+If the runtime or `datadog-ci` requirement isn't met, the build shows a warning and uploads all other symbols as usual. The build can't check `NativeCrashReportEnabled`: if it's off, native crashes aren't reported at all.
+
+### Enable native symbol upload
+
+Set both properties in your `.csproj`, in a `Directory.Build.props` file, or on the `dotnet publish` command line:
+
+```xml
+<PropertyGroup Condition="$(TargetFramework.Contains('-android'))">
+  <DatadogUploadSymbols>true</DatadogUploadSymbols>
+  <DatadogUploadAndroidNativeSymbols>true</DatadogUploadAndroidNativeSymbols>
+</PropertyGroup>
+```
+
+Don't set them in a `Directory.Build.targets` file. MSBuild reads that file too late for the build to keep the symbols, and the build shows a warning.
+
+The app you ship keeps its size and startup time. The libraries in the APK are stripped as usual. Only the copies uploaded to Datadog keep their symbols. Each publish uploads about 20 MB of libraries per ABI, because each publish has a new build ID.
+
+<div class="alert alert-info">
+With the default profiled AOT, only your app's own assembly is fully compiled to native code. Other assemblies are only partly compiled, and their remaining code runs as JIT code, which can't be symbolicated. To compile all code ahead of time, at the cost of a larger app, set <code>&lt;AndroidEnableProfiledAot&gt;false&lt;/AndroidEnableProfiledAot&gt;</code>.
+</div>
+
+### Apps installed from Google Play
+
+Google Play builds the APKs it installs from the Android App Bundle (AAB) you upload. On Android 6 and later, those APKs usually store native libraries uncompressed, so Android loads them directly from the APK. Native crash reports then show your C# libraries under the APK's name (for example, `split_config.arm64_v8a.apk`) instead of `libaot-<ASSEMBLY>.dll.so`, and their frames can't be symbolicated.
+
+To fix this, turn off the `uncompressNativeLibraries` bundle option. Create a `BundleConfig.json` file in your project folder:
+
+```json
+{
+  "optimizations": {
+    "uncompressNativeLibraries": {
+      "enabled": false
+    }
+  }
+}
+```
+
+Then point the build to it with the `AndroidBundleConfigurationFile` property, with a path relative to the project folder:
+
+```xml
+<PropertyGroup Condition="$(TargetFramework.Contains('-android'))">
+  <AndroidBundleConfigurationFile>BundleConfig.json</AndroidBundleConfigurationFile>
+</PropertyGroup>
+```
+
+If your app already has a bundle configuration file, add `"uncompressNativeLibraries": { "enabled": false }` under its `optimizations` key. Setting `android:extractNativeLibs="true"` in the app manifest does not help, because Google Play overrides it when it builds the APKs.
+
+With this option, Android extracts the libraries when it installs the app, so the installed app uses more storage on the device (about 10 MB more in a sample app), and app updates can be larger. The download size stays about the same.
+
+When the publish creates an AAB without this option, the build shows a warning and the native symbol upload continues for the APK. Native crashes from installs of that AAB stay unsymbolicated, including those already reported. If you ship that AAB, add the option, publish again, and upload the new AAB to Google Play instead, with a new version code if the old one was already uploaded.
+
+APKs that `dotnet publish` creates already store the libraries compressed, unless the app's manifest sets `android:extractNativeLibs="false"`, so apps installed from those APKs outside Google Play don't need this option. If you only distribute APKs, you can publish APKs only with `<AndroidPackageFormats>apk</AndroidPackageFormats>`, without setting `AndroidPackageFormat=aab`. Release builds create both an AAB and an APK by default.
 
 ## Limitations
 
@@ -244,11 +347,18 @@ The SDK handles crash reporting with the following behaviors:
 
 ### Android native crashes
 
-When `NativeCrashReportEnabled = true`, the SDK also captures native (C/C++) crashes on Android. The SDK does not upload any `.so` files for these crashes.
+When `NativeCrashReportEnabled = true`, the SDK also captures native (C/C++) crashes on Android.
 
-In a MAUI app, most native code comes from the .NET runtime (`libmonosgen-2.0.so`, `libmonodroid.so`), from Datadog's own NDK library, and from C# code compiled ahead of time (`libaot-*.dll.so`). No debug information is available for the runtime and Datadog libraries, so their frames are not symbolicated. C# frames inside a native crash don't show file names or line numbers, even if you upload the `libaot-*.dll.so` files.
+In a MAUI app, most native code comes from the .NET runtime (`libmonosgen-2.0.so`, `libmonodroid.so`), from Datadog's own NDK library, and from C# code compiled ahead of time (`libaot-*.dll.so`). No debug information is available for the runtime and Datadog libraries, so their frames are not symbolicated. C# frames are symbolicated only when you enable [native symbol upload](#symbolicate-c-frames-in-android-native-crashes), and only for code that was compiled ahead of time.
 
-If you ship your own native C/C++ libraries, upload their unstripped `.so` files with `datadog-ci elf-symbols upload <PATH_TO_SO_DIRECTORY>`.
+If you ship your own native C/C++ libraries, upload their unstripped `.so` files after each publish, with the build ID of that publish:
+
+```bash
+datadog-ci ndk-symbols upload <PATH_TO_SO_DIRECTORY> \
+  --build-id-file bin/Release/net10.0-android/publish/datadog.buildId
+```
+
+This only works when the app ships a [build ID](#android-build-id). Each publish generates a new one, so upload the libraries again after every publish. If you publish with `-r <RUNTIME_IDENTIFIER>`, the `datadog.buildId` file is under `bin/Release/net10.0-android/<RUNTIME_IDENTIFIER>/publish/`. The `.so` file names must match the libraries in the APK. If the app doesn't ship a build ID, these libraries can't be symbolicated: enabling [native symbol upload](#symbolicate-c-frames-in-android-native-crashes) gives the app one.
 
 ## Test your implementation
 
@@ -281,6 +391,27 @@ dSYMs are only generated for device builds (`-r ios-arm64`). Simulator builds do
 **`Skipping mapping upload — mapping.txt not found`**:
 R8 is not enabled for the build. Add `<AndroidLinkTool>r8</AndroidLinkTool>` and `<AndroidCreateProguardMappingFile>true</AndroidCreateProguardMappingFile>` to your `.csproj`. See [Enable R8 on Android](#enable-r8-on-android).
 
+**`not shipping an Android build ID (the installed datadog-ci has no jvm-mappings command; upgrade it)`**:
+Upgrade `datadog-ci` to v5.30.0 or later with `npm install -g @datadog/datadog-ci`. Until then, the mapping file is uploaded by service and version.
+
+**`no Android native symbols uploaded: the installed datadog-ci has no ndk-symbols command; upgrade it`**:
+Upgrade `datadog-ci` to v5.30.0 or later. All other symbols are uploaded as usual.
+
+**`no Android native symbols uploaded: the app doesn't use the Mono runtime` or `…isn't AOT-compiled`**:
+`DatadogUploadAndroidNativeSymbols` applies only to C# code that Mono compiles ahead of time, which is the Release default on .NET 9 and .NET 10. Apps that use CoreCLR or the interpreter have no such libraries to upload.
+
+**`llvm-strip was not found at …`**:
+With `DatadogUploadAndroidNativeSymbols=true`, the SDK uses the `llvm-strip` tool from the .NET Android workload to strip the libraries the app ships. Without it, the build fails, so that the app doesn't ship libraries twice as large. Run `dotnet workload repair`, or set `DatadogUploadAndroidNativeSymbols` to `false`.
+
+**`Android native symbols: FAILED (…)`**:
+If a datadog-ci upload failed, upload the libraries again (see [Upload Android symbols again](#upload-android-symbols-again)). If one of the SDK's checks failed, a .NET Android workload update probably changed the build steps the SDK relies on. The app still ships stripped libraries and all other symbols are uploaded. Contact [Datadog Support][5] with the output of `dotnet workload list`.
+
+**`native crashes in C# code won't show C# methods and lines in apps installed from Google Play: …`**:
+The AAB doesn't turn off the `uncompressNativeLibraries` bundle option. See [Apps installed from Google Play](#apps-installed-from-google-play). If `AndroidBundleConfigurationFile` is already set, check that its path is relative to the project folder, and that the file has `"uncompressNativeLibraries": { "enabled": false }` under `optimizations`. If you don't distribute the AAB, publish APKs only.
+
+**Native crash frames show an APK name, such as `split_config.arm64_v8a.apk`, instead of a library**:
+The app was installed from Google Play without the `uncompressNativeLibraries` bundle option turned off. See [Apps installed from Google Play](#apps-installed-from-google-play).
+
 **`Skipping Portable PDB upload — no debug-id manifest found`**:
 The debug ID manifest (`dd_debug_ids.json`) is generated during the build that `dotnet publish` runs. Confirm that the build succeeded and that debug symbols are enabled with `<DebugType>portable</DebugType>`.
 
@@ -310,3 +441,4 @@ Symbols take up to 5 minutes to process. Check [{{< ui >}}Error Tracking{{< /ui 
 [2]: https://app.datadoghq.com/rum/application/create
 [3]: /real_user_monitoring/setup/install/?platform=maui
 [4]: https://app.datadoghq.com/source-code/setup/symbols
+[5]: /help/

@@ -1,319 +1,315 @@
 ---
-description: Planifica con éxito tu instalación de Datadog.
+description: Planifique su instalación de Datadog para obtener buenos resultados.
 further_reading:
 - link: /getting_started/tagging/unified_service_tagging/
   tag: Documentación
-  text: Empezando con el Etiquetado unificado de servicios
+  text: Introducción a Unified Service Tagging
 - link: /getting_started/tracing/
   tag: Documentación
-  text: Empezando con el rastreo de APM
-title: Planificación de tu instalación de Datadog
+  text: Introducción al rastreo de APM
+title: Planifique su instalación de Datadog
 ---
+## Descripción general {#overview}
 
-## Información general
+Cuando planifica una nueva instalación de software, es crucial comprender sus capacidades, objetivos, cronogramas, equipos y patrones de diseño. En la fase de planificación, aprenda los conceptos básicos de Datadog, defina sus objetivos más importantes, comprenda las mejores prácticas e identifique cómo optimizar su instalación de Datadog. 
 
-Cuando se planifica una nueva instalación de software, es esencial comprender sus capacidades, objetivos, plazos, equipos y patrones de diseño. En la fase de planificación, aprende los conceptos básicos de Datadog, define tus objetivos más importantes, conoce las prácticas recomendadas e identifica cómo optimizar tu instalación de Datadog. 
+## Diseño {#design}
 
-## Diseño
+### Ejercicio de alcance {#scoping-exercise}
 
-### Ejercicio de delimitación del contexto
-
-Fijar un objetivo claro es fundamental para instalar Datadog. Sin embargo, en la práctica, al inicio es imposible predecir todo lo que se podría necesitar. Los ingenieros de productos iteran sus implementaciones y los operadores de sistemas controlan sus cambios, todo ello para controlar el riesgo. El despliegue de una instalación de Datadog a gran escala se beneficiará de las prácticas habituales de gestión de proyectos. Como parte de este proceso, hay ciertos elementos de Datadog que debes incluir. Envía a tu organización de ingeniería un formulario de análisis para dimensionar y marcar tus necesidades.
+Establecer un objetivo claro es fundamental para instalar Datadog. Sin embargo, en la práctica, es imposible predecir todo lo que podría necesitar desde el principio. Los ingenieros de producto realizan sus despliegues de forma iterativa y los operadores de sistemas controlan sus cambios para reducir el riesgo. La implementación de una instalación de Datadog a gran escala se beneficiará de las prácticas estándar de gestión de proyectos. Como parte de ese proceso, hay ciertos elementos de Datadog que debe incluir. 
 
 **Recomendaciones:**   
-Empieza pronto a recopilar y consolidar un análisis de tu organización. Crea una vista completa de tus ecosistemas, lenguajes de aplicación, almacenamiento de datos, redes e infraestructura.
+Comience desde el principio a recopilar y consolidar información para una encuesta sobre su organización. Cree una vista integral de sus ecosistemas, lenguajes de aplicación, almacenamiento de datos, redes e infraestructura.
 
-Un ejemplo de formulario de análisis podría ser el siguiente: 
+Un formulario de encuesta de muestra podría verse así: 
 
 ```
-Nombre de la aplicación:  
-  Lenguaje:  
-     Marcos:  
-  Capa de modelo:  
-  Capa de vista: 
-  Capa de controlador:  
-  Tipo infra:  
-  Sistemas operativos:
+Application name:  
+  Language:  
+     Frameworks:  
+  Model layer:  
+  View layer: 
+  Controller layer:  
+  Infra type:  
+  Operating systems:
 ```
 
-## Prácticas recomendadas generales 
+## Mejores prácticas generales {#general-best-practices}
 
-Completa el ejercicio de delimitación del contexto para comprender los tipos de tecnologías con las que trabajas y empezar a asignarlas a los productos principales en Datadog.
+Complete el ejercicio de alcance para comprender los tipos de tecnologías con las que trabaja y comience a asignarlas a los productos principales en Datadog.
 
-### Etiquetado de recursos
+### Etiquetado de recursos {#resource-tagging}
 
-Datadog es una herramienta para correlacionar datos de máquinas con las aplicaciones en ejecución y sus descriptores físicos. Puede cruzar referencias de un dato individual con otros, independientemente de su tipo. El nombre de host, las regiones de la nube, la versión del sistema operativo y la IP son algunos de los atributos de recursos que se aplican automáticamente. Además, Datadog permite generar etiquetas (tags) personalizadas como `cost-code`, `AppName`, `environment` y `version`.
+Datadog es una herramienta para correlacionar datos de máquinas con las aplicaciones en ejecución y sus descriptores físicos. Puede realizar referencias cruzadas de un dato individual con otros, independientemente del tipo. El nombre de servidor, las regiones de la nube, la versión del sistema operativo y la IP son solo algunos de los atributos de recursos aplicados automáticamente. Además, Datadog le permite generar etiquetas personalizadas como `cost-code`, `AppName`, `environment` y `version`.
 
-La potencia de Datadog reside en su capacidad para mantener y gestionar un vocabulario unificado e incluye funciones de datos integradas. El [Etiquetado unificado de servicios][1] utiliza etiquetas (tags) reservadas que permiten correlacionar la telemetría en todas las funciones de la plataforma Datadog.
+La fortaleza de Datadog radica en su capacidad para mantener y gestionar un vocabulario unificado e incluye funciones de datos integradas. [Unified Service Tagging][1] utiliza etiquetas reservadas que permiten la correlación de telemetría en todas las funciones de la plataforma Datadog.
 
-Las etiquetas (tags) son pares `key:value` o valores simples. Añaden dimensión a los datos de rendimiento de la aplicación y a las métricas de la infraestructura. Antes de empezar a monitorizar con Datadog, aprovecha las capacidades de etiquetado que ofrecen tus plataformas, ya que Datadog importa automáticamente estas etiquetas (tags) a través de sus integraciones. La siguiente tabla es una representación de cómo funcionan los pares `key:value` y si las etiquetas (tags) se añaden automática o manualmente.
+Las etiquetas son pares `key:value` o valores simples. Añaden dimensión a los datos de rendimiento de las aplicaciones y a las métricas de infraestructura. Antes de comenzar a monitorear con Datadog, aproveche las capacidades de etiquetado que ofrecen sus plataformas, ya que Datadog importa automáticamente estas etiquetas a través de sus integraciones. La siguiente tabla es una representación de cómo funcionan los pares `key:value` y si las etiquetas se agregan de forma automática o manual.
 
-| ETIQUETA (TAG)                  | CLAVE            | VALOR         |  MÉTODO     |
+| ETIQUETA                  | CLAVE            | VALOR         |  MÉTODO     |
 |----------------------|----------------|---------------| ---------------|
-| ent:staging     | env            | staging  | automático
-| tipo_componente:base_de_datos | tipo_componente | base de datos      | manual
-| región:us-west-1 | región | us-west-1      | automático
+| env:staging     | env            | staging  | automático
+| component_type:database | component_type | database      | manual
+| region:us-west-1 | region | us-west-1      | automático
 
 
-La guía [Empezando con el etiquetado][2] es un buen lugar para empezar con este tema. He aquí algunos puntos destacados adicionales:
+La guía [Introducción al etiquetado][2] es un excelente punto de partida para este tema. Aquí hay algunos puntos destacados adicionales:
 
-- Una servicio se define como una huella de aplicación única, algo que puede desplegarse de forma independiente.
-- Los valores de etiquetas (tags) deben ser coherentes. Por ejemplo, "Producción" es diferente de "Prod".
-- Define fuentes de verdad para la etiquetas (tags) dinámicas, como la versión del código.
+- Un servicio se define como una única instancia de aplicación que puede desplegarse de forma independiente.
+- Los valores de las etiquetas deben ser consistentes. Por ejemplo, "Production" es diferente de "Prod".
+- Defina fuentes de verdad para etiquetas dinámicas como la versión del código.
 
 **Recomendaciones**:  
 
-- Tan pronto como sea posible, comprende el [Etiquetado unificado de servicios de Datadog][2] y desarrolla tu esquema de etiquetado.
-- Alinea tu infraestructura con tus etiquetas (tags) recopiladas y automatiza el proceso de etiquetado siempre que sea posible (por ejemplo, utiliza valores hash git de pipelines CI como etiquetas (tags) de versión mediante etiquetas (labels) de Kubernetes). Esto unifica tus datos, permitiéndote crear alertas informativas asignando [propietarios a servicios][72] y cambiar entre métricas, logs, y trazas (traces) de servicios.
+- Tan pronto como sea posible, comprenda [Datadog Unified Service Tagging][2] y desarrolle su esquema de etiquetado.
+- Alinee su infraestructura con sus etiquetas recopiladas y automatice el proceso de etiquetado siempre que sea posible (por ejemplo, utilice valores hash de git de las canalizaciones de CI como etiquetas de versión a través de etiquetas de Kubernetes). Esto unifica sus datos, lo que le permite crear alertas informativas al asignar [responsables a los servicios][72] y alternar entre métricas, registros y trazas de servicio.
 
-El siguiente diagrama muestra el aspecto de cada una de las tres etiquetas (tags) reservadas a medida que creas tu entorno:
+El siguiente diagrama muestra cómo puede verse cada una de las tres etiquetas reservadas a medida que construye su entorno:
 
-{{< img src="/administrators_guide/unified_service_tagging_diagram.png" alt="Diagrama del Etiquetado unificado de servicios con 3 etiquetas (tags) reservadas: Servicio, Ent, Versión" style="width:90%;">}}
+{{< img src="/administrators_guide/unified_service_tagging_diagram.png" alt="Diagrama de Unified Service Tagging con las 3 etiquetas reservadas: Service, Env, Version" style="width:90%;">}}
 
-### Control de acceso
+### Control de acceso {#access-control}
 
-A nivel de diseño arquitectónico, existen dos áreas principales de control de acceso dentro de Datadog: estructura de la organización y [control de acceso basado en roles (RBAC)][4].
+A nivel de diseño arquitectónico, existen dos áreas principales de control de acceso dentro de Datadog: la estructura de la organización y el [control de acceso basado en roles (RBAC)][4].
 
-#### RBAC
+#### RBAC {#rbac}
 
-El control de acceso basado en roles de Datadog puede conectarse a tu servicio de autenticación SAML existente. Las asignaciones agrupadas SAML se pueden crear a partir de los roles y objetos de equipo predeterminados de Datadog. Datadog proporciona tres roles predeterminados que puedes personalizar para adaptarlos a la complejidad de tus propios roles AD/LDAP. También puedes configurar [cuentas de servicios][6] para fines no interactivos como la propiedad de [API y clave de API][7], para separar las actividades del usuario de las tareas del sistema. Los permisos granulares determinan el acceso y las protecciones que necesitas.
+El control de acceso basado en roles de Datadog puede conectarse a su servicio de autenticación SAML existente. Las asignaciones de grupos SAML se pueden crear con base en los roles predeterminados y los objetos de equipo de Datadog. Datadog proporciona tres roles predeterminados, los cuales puede personalizar para que coincidan con la complejidad de sus propios roles de AD/LDAP. También puede configurar [cuentas de servicio][6] para fines no interactivos, como la titularidad de [claves de API y de aplicación][7], para separar las actividades de los usuarios de las tareas del sistema. Los permisos granulares establecen el acceso y las protecciones que necesita.  
 
-Como capa adicional, [Equipos][8] te permite crear grupos flexibles, informales y ad hoc a los que los usuarios pueden unirse o ser añadidos. La función Equipos está disponible en todos los productos de Datadog.
+Como capa adicional, [Teams][8] le permite configurar grupos flexibles, informales y ad-hoc a los que los usuarios pueden unirse o ser añadidos. La función Teams está disponible en todos los productos de Datadog.
 
-#### Estructura multiorganización
+#### Estructura multiorganizacional {#multi-organizational-structure}
 
-Los grandes clientes de Datadog suelen tener más de una instalación de Datadog. Esto lo suelen utilizar los proveedores de servicios gestionados para garantizar que sus clientes no tengan acceso a los datos de los demás. En algunos casos, es necesario el aislamiento total dentro de una misma empresa. Para adaptarte a esta topología, puedes gestionar [varias cuentas de organización][5]. Por ejemplo, puedes ver el uso total en el nivel principal, mientras permaneces completamente separado tecnológicamente. Las organizaciones secundarias deben gestionarse desde una única cuenta de organización principal. 
+Los clientes más grandes de Datadog a menudo tienen más de una instalación de Datadog. Los proveedores de servicios administrados suelen usar esto para garantizar que sus clientes no tengan acceso a los datos de los demás. En algunos casos, es necesario un aislamiento total dentro de una misma empresa. Para adaptarse a esta topología, puede administrar [varias cuentas de organización][5]. Por ejemplo, puede ver el uso total a nivel de la organización principal, mientras las organizaciones permanecen completamente separadas en lo tecnológico. Las organizaciones secundarias deben administrarse desde una única cuenta de organización principal. 
 
 **Recomendaciones:**
 
-- Define un plan específico para crear roles de usuario en Datadog.
-- Aprovecha las cuentas de servicios para la administración de claves de API.
-- Explora Equipos para vincular recursos como dashboards, servicios, monitores e incidentes a un grupo de usuarios.
+- Establezca un plan específico para desarrollar los roles de usuario de Datadog.    
+- Aproveche las cuentas de servicio para la administración de claves de API.
+- Explore Teams para vincular recursos como paneles, servicios, monitores e incidentes a un grupo de usuarios.
 
-## Prácticas recomendadas de productos
+## Mejores prácticas del producto {#product-best-practices}
 
-### APM
+### APM {#apm}
 
-APM depende de la aplicación del Etiquetado unificado de servicios. Estas etiquetas (tags) son fundamentales para la experiencia operativa y también son útiles para permitir la correlación a través de tus datos de telemetría. Así es como Datadog puede ayudarte a determinar el propietario de un proceso Java aleatorio que descubras.  
-Por lo general, la configuración de APM predeterminada es suficiente para la mayoría de los casos de uso, pero, por ejemplo, si quieres cambiar las frecuencias de muestreo o personalizar otras configuraciones de APM, utiliza las siguientes directrices.
+APM depende de la aplicación de Unified Service Tagging. Estas etiquetas son fundamentales para la experiencia operativa y también son útiles para permitir la correlación entre sus datos de telemetría. Así es como Datadog puede ayudar a determinar el propietario de cualquier proceso Java que descubra.  
+Por lo general, la configuración predeterminada de APM es suficiente para la mayoría de los casos de uso, pero si, por ejemplo, desea cambiar las tasas de muestreo o personalizar otras configuraciones de APM, utilice las siguientes pautas.   
 
 **Recomendaciones:** 
-- Identifica los servicios a instrumentar y determina si están basados en hosts, en contenedores o en serverless.
-- Determina el método disponible para instrumentar tus servicios en Datadog, dependiendo del lenguaje utilizado o de su entorno de tiempo de ejecución. Estos métodos van desde el paso único hasta la [instrumentación][75] manual.
-- Revisa la documentación de los [controles de ingesta][9].
-- Configura tu frecuencia de muestreo mediante [configuración remota][10] para escalar la ingesta de trazas de tu organización, según tus necesidades, sin necesidad de reiniciar tu Agent. Para obtener más información, consulta los [casos de uso de la frecuencia de muestreo][11].
-- Asegúrate de que se aplica el [Etiquetado unificado de servicios][12] y revisa la [semántica de las etiquetas (tags) de tramos][13].
-- Opta por [dependencias de servicios inferidos][51] para permitir la detección automática de tus nombres de servicios a partir de los atributos de tramos.
+- Identifique los servicios que desea instrumentar y determine si están basados en servidores, contenedorizados o sin servidor.
+- Determine el método disponible para instrumentar sus servicios en Datadog, según el lenguaje utilizado o su entorno de ejecución. Estos métodos van desde la [instrumentación][75] de un solo paso hasta la manual.
+- Revise la documentación de [controles de ingesta][9].  
+- Configure su tasa de muestreo con [Remote Configuration][10] para escalar la ingesta de trazas de su organización según sus necesidades, sin necesidad de reiniciar su Agent. Para obtener más información, consulte [casos de uso de tasa de muestreo][11].  
+- Asegúrese de que se aplique [Unified Service Tagging][12] y revise la [semántica de las etiquetas de tramo][13].
+- Opte por [dependencias de servicio inferidas][51] para habilitar la detección automática de sus nombres de servicio a partir de los atributos de tramo.
 
-### Gestión de Logs
+### Log Management {#log-management}
 
-Las capacidades de gestión de logs te permiten a ti y a tus equipos diagnosticar y solucionar problemas de infraestructura. Con [Logging without LimitsTM][14], puedes crear patrones de recopilación de logs sintonizables y extraer información de tus datos de logs en métricas personalizadas. También puedes recibir alertas de errores críticos en tus logs, sin necesidad de indexarlos (es decir, almacenarlos).
+Con las capacidades de Log Management, usted y sus equipos pueden diagnosticar y solucionar los problemas de su infraestructura. [Logging without Limits™][14] le permite crear patrones de recolección de registros ajustables y extraer información de sus datos de registro en métricas personalizadas. También puede recibir alertas sobre errores críticos en sus registros, sin necesidad de indexarlos.
 
 {{< img src="/administrators_guide/logging_without_limits.png" alt="Diagrama de Logging without Limits" style="width:90%;">}}
 
-La arquitectura de índices de logs de Datadog es un almacén columnar distribuido de series temporales que está optimizado para servir consultas de análisis y agregación de gran tamaño. Para obtener más información sobre la arquitectura de la generación de logs de Datadog, consulta [Presentación de Husky][47] y [Husky Deep Dive][48].
+La arquitectura de índice de registros de Datadog es un almacén columnar de series temporales distribuido, optimizado para realizar consultas de escaneo y agregación de gran tamaño. Consulte [Introducción a Husky][47] y [Análisis profundo de Husky][48] para obtener más información sobre la arquitectura de registro de Datadog. 
 
-La plataforma de generación de logs puede configurarse con varias capas de almacenamiento de logs. Cada una de ellas tiene sus propios casos de uso, que se describen a continuación:
-| | Datos capturados | Conservación | Recuperación en Datadog | Controlador de costes |
+La plataforma de registro se puede configurar con muchas capas de almacenamiento de registros. Cada una tiene sus propios casos de uso descritos aquí:
+|  | Datos capturados | Retención | Recuperación a Datadog | Factor de costo |
 | :---- | :---- | :---- | :---- | :---- |
-| Ignorado | No | Ninguno | Ninguno | N/D |
-| Ingerido][15] Logs-a-métricas | 15m en LiveTail Ninguno | Volumen
-| [Archivo][16] | Al rehidratarse | Infinito | Lento | Volumen |
-| Reenviar logs][17] Logs-a-métricas | Determinado por el objetivo | Ninguno | Volumen |
-| [Índice][18] | Sí | 3, 7, 15, 30 días | Inmediato | Volumen y recuento de mensajes |
-| [Flex Logs][19] | Sí\* | [Capas de almacenamiento][74] | Rápido | Volumen de recuperación |
+| Ignorado | No | Ninguno | Ninguno | N/A |
+| [Ingerido][15] | Registros a métricas | 15m en LiveTail | Ninguno | Volumen |
+| [Archivo][16] | Al rehidratar | Infinito | Lento | Volumen |
+| [Reenviar registros][17] | Registros a métricas | Determinado por el destino | Ninguno | Volumen |
+| [Indexar][18] | Sí | 3,7,15,30 días | Inmediato | Volumen y cantidad de mensajes |
+| [Flex Logs][19] | Sí\* | [Niveles de almacenamiento][74]  | Rápido | Volumen de recuperación |
 
-\* La capacidad Flex Logs no incluye monitores/alertas y Watchdog. Pero aún podrás realizar logs-a-métricas en el flujo (flow) de ingesta antes de que los logs se indexen (tanto en estándar como en flex) y utilizar esas métricas en monitores. Se admite la correlación con otras telemetrías, como trazas.
+\* La capacidad de Flex Logs no incluye monitores/alertas ni Watchdog. Sin embargo, aún puede convertir registros en métricas en el flujo de ingesta antes de que los registros se indexen (ya sea en la modalidad estándar o Flex) y usar esas métricas en los monitores. Se admite la correlación con otros tipos de telemetría, como las trazas.
 
-Con estas funciones básicas puedes ingerir y monitorizar logs para algunos de los siguientes casos de uso:
+Con estas funciones base, puede ingerir y monitorear registros para algunos de los siguientes casos de uso:
 
-Normalización del formato de logs  
-: Control centralizado de fecha/hora, sustitución de valores y búsqueda de referencias.
+Normalización del formato de los registros  
+: Control centralizado de fecha/hora, reemplazo de valores y búsqueda referenciada.
 
-Gestión global de datos sensibles e información de identificación personal (PII)
-: La información de identificación personal (PII) y el analizador de datos sensibles (SDS) se depuran en primer lugar.
+Gestión global de datos confidenciales e información de identificación personal (PII)
+: Primero se depuran la información de identificación personal (PII) y los datos sensibles mediante Sensitive Data Scanner (SDS).
 
 Enrutamiento y reenvío 
-: Interfaz de usuario centralizada para enviar logs al índice, archivo o destino de reenvío.  
+: Una interfaz de usuario centralizada para enviar registros a un índice, un archivo o un destino de reenvío.  
 
-Captura del valor rentable 
-: Definición del campo de log adaptable y destilación de alto volumen/bajo valor.
+Captura de valor rentable 
+: Definición flexible de los campos de los registros y destilación de datos de alto volumen y bajo valor.  
 
-Archivo de logs global 
-: Archivador de logs globales.
+Archivo global de registros 
+: Archivador general de registros.  
 
-SIEM global
-: Se prueba la seguridad de todos los logs durante la ingesta como preprocesador.
+SIEM global 
+: Todos los registros se prueban para detectar problemas de seguridad durante la ingesta, como paso previo de procesamiento.
 
 **Recomendaciones:**  
-- Determina el método para enviar tus logs a Datadog, ya sea directamente a los endpoints de admisión URL de logs de Datadog o desde herramientas como Fluentbit, Syslog o Logstash.
-- Pon a punto tu plan de ingesta de logs y revisa las prácticas recomendadas para la gestión de logs.
-- Comprende [Logging without LimitsTM][14]. Identifica el estado de tus servicios con mayor cantidad de logs, observa los patrones de generación de altos volúmenes de logs y crea filtros de exclusión para patrones de logs.
-- Configura [archivos de logs][16].
+- Determine el método para enviar sus registros a Datadog, ya sea directamente a los puntos de conexión de las URL de ingesta de registros de Datadog o mediante herramientas como Fluentbit, Syslog o Logstash. 
+- Ajuste su plan de ingesta de registros y revise las mejores prácticas para la gestión de registros.
+- Comprenda [Logging without Limits][14]™ Identifique el estado de los servicios que generan más registros, observe los patrones de generación de registros de alto volumen y cree filtros de exclusión de patrones de registros.
+- Configure los [archivos de registros][16].
 
-### Real User Monitoring
+### Real User Monitoring {#real-user-monitoring}
 
-Real User Monitoring y Session Replay ofrecen información detallada sobre las experiencias de los usuarios finales de servicios o aplicaciones. Instala RUM en aplicaciones con sesiones de gran valor para aprovechar los datos y realizar cambios significativos. Session Replay proporciona una representación visual muy valiosa para solucionar los problemas observados por los usuarios. Puedes realizar un seguimiento de la experiencia real del cliente, que es más valiosa en los entornos de producción.
+Real User Monitoring y Session Replay brindan información detallada sobre las experiencias del usuario final de su servicio o aplicación. Instale RUM en aplicaciones con sesiones de alto valor para aprovechar los datos y realizar cambios significativos. Session Replay proporciona una representación visual que es invaluable para solucionar problemas observados por los usuarios. Puede realizar un seguimiento de la experiencia real del cliente, lo cual es más valioso en entornos de producción.    
 
 **Recomendaciones:** 
 
-- Identifica los sitios web, las pantallas de las aplicaciones móviles, las acciones de los usuarios y el código front-end que son fundamentales para tu negocio, para realizar un seguimiento.
-- Despliega RUM y Session Replay en producción y entornos de casi producción.
-- [Descarta errores de front-end][21].
-- Configura tu [frecuencia de muestreo de RUM][22].
+- Identifique los sitios web, las pantallas de aplicaciones móviles, las acciones de los usuarios y el código frontend que son fundamentales para su negocio y a los que debe dar seguimiento.
+- Implemente RUM y Session Replay en entornos de producción y cercanos a la producción.
+- [Descartar errores del frontend][21].  
+- Configure su [tasa de muestreo de RUM][22]. 
 
-### Synthetic Monitoring
+### Synthetic Monitoring {#synthetic-monitoring}
 
-La monitorización Synthetic es un conjunto de tests sintéticos completo que incluye tests para aplicaciones de navegador, aplicaciones móviles y API. Los resultados de los tests Synthetic pueden vincularse al comportamiento de la aplicación que generó y, a partir de allí, a la base de datos, las colas de mensajes y los servicios posteriores.
+Synthetic Monitoring es una suite completa de pruebas sintéticas, que incluye pruebas para aplicaciones de navegador, aplicaciones móviles y API. Los resultados de las pruebas Synthetic se pueden vincular al comportamiento de la aplicación que generaron y, desde allí, a la base de datos, las colas de mensajes y los servicios descendentes.  
 
 **Recomendaciones:**
 
-- Identifica los endpoints de la API y los recorridos del usuario que son fundamentales para tu empresa y pruébalos con frecuencia.
-- Elabora una hoja de ruta de las transacciones comerciales que se van a probar.
-- Utiliza Synthetics junto con [APM y RUM][49].
-- Revisa las [consideraciones sobre el consumo de la monitorización Synthetic][23].
-- Reduce el mantenimiento de los tests utilizando [subtests][24].
-- Haz elecciones intencionadas en la selección de localizaciones de tests. Realiza los tests desde donde se encuentran realmente tus clientes.
-- Utiliza el [check HTTP][25] o el [check TCP][50] para monitorizar la caducidad del certificado SSL o el tiempo de actividad básico.
+- Identifique los puntos finales de API y los recorridos de usuario que son fundamentales para su negocio y pruébelos con frecuencia.
+- Desarrolle una hoja de ruta de transacciones comerciales para probar.
+- Utilice Synthetic Monitoring junto con [APM y RUM][49].
+- Revise las [consideraciones sobre el consumo de Synthetic Monitoring][23].
+- Reduzca el mantenimiento de las pruebas mediante el uso de [subpruebas][24].
+- Elija cuidadosamente las ubicaciones de las pruebas. Realice pruebas desde donde se encuentran realmente sus clientes.     
+- Utilice la [verificación de HTTP][25] o la [verificación de TCP][50] para monitorear el vencimiento del certificado SSL o la disponibilidad básica.  
 
-## Integraciones
+## Integrations {#integrations}
 
-Puedes utilizar integraciones {{< translate key="integration_count" >}}+ de Datadog para reunir todas las métricas y logs de tu infraestructura, para obtener información sobre todo un sistema de observabilidad. Las integraciones, ya sean basadas en SaaS o en el Agent, recopilan métricas para monitorizar dentro de Datadog. Las integraciones basadas en hosts se configuran con archivos yaml que viven en el directorio `conf.d` y las integraciones basadas en contenedores se configuran con metadatos como anotaciones o etiquetas (labels).
+Puede utilizar las integraciones de Datadog {{< translate key="integration_count" >}}+ para reunir todas las métricas y registros de su infraestructura y obtener información sobre todo el sistema de observabilidad. Las integraciones, ya sean basadas en SaaS o en Agent, recopilan métricas para monitorear en Datadog. Las integraciones basadas en servidores se configuran con archivos YAML que residen en el directorio `conf.d`, y las integraciones basadas en contenedores se configuran con metadatos como anotaciones o etiquetas. 
 
-Existen diferentes tipos de integraciones en Datadog y el orden en que se presentan aquí es el que Datadog recomienda para su instalación.
+Hay diferentes tipos de integraciones en Datadog, y aquí se presentan en el orden en que Datadog recomienda instalarlas.
 
-| Categoría                                      | Descripción                                                                                                                                                                                                                                   |
+| Categoría | Descripción |
 |-----------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Tecnologías en la nube ([AWS][52], [Google Cloud][53], [Azure][54])  | Estas integraciones utilizan credenciales provisionadas para buscar métricas de monitorización en endpoints. Ajústalas para que sólo ingieran la telemetría deseada.                                                                                                  |
-| Respuesta ante incidentes ([Slack][55], [Jira][56], [PagerDuty][57])     | Estas integraciones envían notificaciones cuando se producen eventos y son vitales para establecer un sistema de alerta eficiente.                                                                                                                          |
-| infraestructura ([orquestación][58], [sistema operativo][59], [red][60]) | Estas integraciones sirven como componentes fundacionales para la monitorización de tu infraestructura, reuniendo tanto métricas como logs.                                                                                                               |
-| Capas de datos ([almacenes de datos][61], [colas de mensajes][62])      | Estas integraciones suelen consultar tablas internas de métricas de bases de datos, por lo que suele ser necesario que un administrador de la base de datos proporcione acceso al Agent.                                                                                              |
-| Desarrollo ([automatización][63], [lenguajes][64], [control de la fuente][65]) | Estas integraciones envían métricas a Datadog y requieren una configuración en su extremo. Algunas pueden requerir DogStatsD para enviar métricas.                                                                                                               |
-| Seguridad y cumplimiento ([Okta][66], [Agent de política abierta][67])   | Estas integraciones te permiten verificar el cumplimiento de tus normas.                                                                                                     |
+| Tecnologías en la nube ([AWS][52], [Google Cloud][53], [Azure][54]) | Estas integraciones utilizan credenciales aprovisionadas para extraer métricas de los puntos finales de monitoreo. Ajústelas para ingerir solo la telemetría deseada.                                                                                                  |
+| Incident Response ([Slack][55], [Jira][56], [PagerDuty][57]) | Estas integraciones envían notificaciones cuando ocurren eventos y son vitales para establecer un sistema de alertas eficiente.                                                                                                                          |
+| Infrastructure ([orquestación][58], [sistema operativo][59], [red][60]) | Estas integraciones sirven como componentes fundamentales para monitorear su infraestructura, recopilando tanto métricas como registros.                                                                                                               |
+| Capas de datos ([almacenes de datos][61], [colas de mensajes][62]) | Estas integraciones generalmente consultan tablas de métricas internas de la base de datos, por lo que esto usualmente requiere que un administrador de base de datos proporcione acceso al Agent.                                                                                              |
+| Desarrollo ([automatización][63], [lenguajes][64], [control de versiones][65]) | Estas integraciones envían métricas a Datadog y requieren configuración de su parte. Algunas pueden requerir DogStatsD para enviar métricas.                                                                                                               |
+| Security y Compliance ([Okta][66])   | Estas integraciones le permiten verificar el cumplimiento de sus estándares.                                                                                                     |
 
 **Recomendaciones**:
 
-- Empieza a recopilar métricas de tus proyectos en el proceso de desarrollo lo antes posible.
-- Los Agents instalados tienen automáticamente integraciones del sistema y NTP en ejecución y pueden detectar automáticamente las tecnologías compatibles en el host. ([Procesos en directo](#live-processes) debe estar activado para esta funcionalidad).
-- Puedes elegir en la lista anterior aquello que te gustaría monitorizar. Si hay servicios que quieres monitorizar y que no tienen una integración, puedes explorar [Procesos en directo](#live-processes), [Universal Services Monitoring]][68], la [integración de un proceso][69] o un [check personalizado][70].  
+- Comience a recopilar métricas en sus proyectos lo antes posible en el proceso de desarrollo.
+- Los Agents instalados tienen activas automáticamente las integraciones del sistema y de NTP, y pueden detectar automáticamente las tecnologías compatibles en el servidor. ([Live processes](#live-processes) deben estar habilitados para esta funcionalidad)
+- Puede elegir de la lista anterior lo que desea monitorear. Si hay servicios que desea monitorear que no tienen una integración, puede explorar [Live processes](#live-processes), [Universal Services Monitoring][68], una [integración de procesos][69] o una [verificación personalizada][70].  
 
-## Recursos adicionales
+## Recursos adicionales {#additional-resources}
 
-Has logrado algunas victorias importantes y has adoptado las prácticas recomendadas de APM, RUM, la Monitorización Synthetic y la Gestión de logs. A continuación se indican algunos recursos adicionales que son importantes a la hora de planificar la fase de instalación.
+Ha logrado algunos avances importantes y adoptado mejores prácticas con APM, RUM, Synthetic Monitoring y Log Management. A continuación se describen algunos recursos adicionales que son importantes al planificar su fase de instalación.
 
-### Procesos en directo
+### Live processes {#live-processes}
 
-Utiliza [Procesos en directo][26] para ver todos tus procesos en ejecución en un solo lugar. Por ejemplo, observa la información a nivel de PID de un proceso Apache en ejecución para ayudarte a entender y solucionar problemas transitorios. Además, puedes consultar los procesos que se ejecutan en un host específico, en una zona de disponibilidad específica, o que ejecutan una carga de trabajo específica. [Configura][27] procesos en directo en tus hosts, contenedores o instancias AWS ECS Fargate para aprovechar esta función.
+Utilice [Live processes][26] para ver todos sus procesos en ejecución en un solo lugar. Por ejemplo, vea información a nivel de PID de un proceso de Apache en ejecución, para ayudarle a comprender y solucionar problemas transitorios. Además, puede consultar los procesos que se ejecutan en un servidor específico, en una zona de disponibilidad específica o que ejecutan una carga de trabajo específica. [Configure][27] los procesos activos en sus servidores, contenedores o instancias de Amazon ECS Fargate para aprovechar esta función.
 
-### Disponibilidad, latencia y caducidad de SSL 
+### Disponibilidad, latencia y caducidad de SSL {#availability-latency-and-ssl-expiration}
 
-Las operaciones del servidor web dependen de la disponibilidad de puertos en la red, la validez de los certificados SSL y las bajas latencias. Instala el [check HTTP][25] para monitorizar endpoints HTTP locales o remotos, detectar códigos de respuesta erróneos (como 404) y utilizar tests de API Synthetic para identificar [certificados SSL][71] que vayan a caducar pronto.
+Las operaciones del servidor web dependen de la disponibilidad de red de los puertos, la validez de los certificados SSL y las latencias bajas. Instale [HTTP_Check][25] para monitorear endpoints HTTP locales o remotos, detectar códigos de respuesta incorrectos (como 404) y usar pruebas de API sintéticas para identificar [certificados SSL][71] que están por caducar.
 
-### Monitorización de redes en la nube
+### Cloud Network Monitoring {#cloud-network-monitoring}
 
-Los servidores web casi siempre están interconectados con otros servicios a través de un tejido de redes que es vulnerable a las caídas y puede dar lugar a retransmisiones. Utiliza la [integración de red][28] de Datadog y activa la [monitorización de redes en la nube][29] para obtener visibilidad del tráfico de red entre servicios, los contenedores, las zonas de disponibilidad y otras etiquetas (tags) de tu infraestructura.
+Los servidores web casi siempre están interconectados con otros servicios a través de una infraestructura de red susceptible a la pérdida de paquetes, lo que puede provocar retransmisiones. Utilice la [integración de red][28] de Datadog y habilite [Cloud Network Monitoring][29] para obtener visibilidad del tráfico de red entre sus servicios, contenedores, zonas de disponibilidad y otras etiquetas en su infraestructura.
 
-## Servicios de plataforma
+## Servicios de plataforma {#platform-services}
 
-La monitorización de la infraestructura de Datadog viene con productos adicionales que puedes utilizar para maximizar la observabilidad de tus entornos.
+El monitoreo de infraestructura de Datadog incluye productos adicionales que puede usar para maximizar la observabilidad de sus entornos.
 
-### Catálogo de servicios
+### Catalog {#catalog}
 
-El [catálogo de servicios][30] proporciona información general de los servicios, mostrando cuáles se han desplegado recientemente, cuáles llevan tiempo sin desplegarse, qué servicios informan de más errores y cuáles tienen incidentes en curso, y mucho más.
+[Catalog][30] ofrece una visión general de los servicios, mostrando cuáles se implementaron recientemente, cuáles no se han implementado en un tiempo, qué servicios reportan la mayor cantidad de errores y cuáles tienen incidentes en curso, entre otras cosas.
 
-El catálogo de servicios también te ayuda a evaluar la cobertura de tu configuración de observabilidad. A medida que avanzas en tu implementación, puedes ingresar a la pestaña Guía para la configuración de cada uno de tus servicios, para asegurarte de que tienen las configuraciones esperadas:
+Catalog también le ayuda a evaluar la cobertura de su configuración de observabilidad. A medida que continúa con su implementación, puede consultar la pestaña {{< ui >}}Setup Guidance{{< /ui >}} de cada uno de sus servicios para asegurarse de que tengan las configuraciones esperadas:
 
-{{< img src="/administrators_guide/service_catalog_2.png" alt="Pantalla de inicio del catálogo de servicios" style="width:90%;">}}
+{{< img src="/administrators_guide/software_catalog_2.png" alt="Pantalla de inicio de Catalog" style="width:90%;">}}
 
-Puedes añadir componentes que no estés planificando monitorizar inmediatamente, como trabajos o bibliotecas cron, para crear una vista global de tu sistema y marcar a los miembros del equipo responsables de estos componentes antes de la siguiente fase de tu implementación de Datadog.
+Puede agregar componentes que no planea monitorear de inmediato, como trabajos cron o bibliotecas, para crear una vista integral de su sistema y marcar a los miembros del equipo responsables de estos componentes antes de la siguiente fase de su implementación de Datadog.
 
-### Catálogo de recursos
+Consulte la [lista de endpoints][33] para categorizar los endpoints de su API, monitorear su rendimiento y confiabilidad, y administrar su propiedad.
 
-Utiliza el [catálogo de recursos][46] para ver información clave sobre los recursos, como metadatos, propiedad, configuraciones, relaciones entre recursos y riesgos de seguridad activos. Es el núcleo central de todos los recursos de tu infraestructura. El catálogo de recursos ofrece visibilidad sobre el cumplimiento de la infraestructura, incentiva las prácticas de etiquetado recomendadas, reduce los riesgos de las aplicaciones mediante la identificación de vulnerabilidades de seguridad, proporciona a los responsables de ingeniería una visión muy clara de las prácticas de seguridad y permite la exportación de recursos para el mantenimiento de registros o auditorías.
+### Resource Catalog {#resource-catalog}
 
-Puedes utilizar el catálogo de recursos en diversos contextos, entre ellos:
+Use [Resource Catalog][46] para ver información clave de recursos, como metadatos, propiedad, configuraciones, relaciones entre activos y riesgos de seguridad activos. Es el punto central de todos sus recursos de infraestructura. Resource Catalog ofrece visibilidad sobre el cumplimiento de la infraestructura, promueve buenas prácticas de etiquetado, reduce los riesgos de las aplicaciones al identificar vulnerabilidades de seguridad, proporciona al liderazgo de ingeniería una vista de alto nivel de las prácticas de seguridad y permite la exportación de recursos para el mantenimiento de registros o auditorías.
 
-- Comprender la propiedad de los recursos por parte del equipo y encontrar los huérfanos para limpiarlos.
+Puede usar Resource Catalog en una variedad de contextos, incluidos:
+
+- Identificar qué equipo es responsable de cada recurso y encontrar los recursos huérfanos para eliminarlos.
 - Planificar actualizaciones de recursos que ejecutan versiones obsoletas.
-- Acceder a la información de configuración y otros metadatos para acelerar la respuesta ante incidentes.
-- Mantener tu postura de seguridad encontrando y resolviendo errores de configuración y vulnerabilidades.
+- Acceder a información de configuración y otros metadatos para acelerar la respuesta ante incidentes.
+- Mantener su postura de seguridad mediante la búsqueda y resolución de configuraciones incorrectas y vulnerabilidades.
 
-### Catálogo de API 
+### Event Management {#event-management}
 
-Utiliza el [catálogo de API][33] para la categorización específica de endpoints de recursos, el rendimiento, la fiabilidad y la propiedad de todos tus endpoints de API en un solo lugar.
+Sin ninguna configuración adicional, [Event Management][31] puede mostrar los estados de eventos de terceros y los eventos generados por el Agent y las integraciones instaladas. Datadog Event Management centraliza eventos de terceros, como alertas y eventos de cambio. Datadog también crea automáticamente eventos a partir de varios productos, incluidos monitores y Error Tracking. También puede usar Event Management para enviar alertas y notificaciones de monitores basadas en consultas de eventos.
 
-### Gestión de eventos
+### Error Tracking {#error-tracking}
 
-Sin ninguna configuración adicional, la [gestión de eventos][31] puede mostrar estados de evento de terceros, eventos generados a partir del Agent e integraciones instaladas. La gestión de eventos de Datadog centraliza eventos de terceros, como eventos de alertas y cambios. Datadog también crea automáticamente eventos a partir de varios productos, incluidos los monitores y el seguimiento de errores. También puedes utilizar la gestión de eventos para enviar alertas y notificaciones de monitores basadas en consultas de eventos.
+Vea los errores donde ocurren con [Error Tracking][32] de Datadog. Error Tracking puede ingerir errores de APM, Log Management y Real User Monitoring para depurar problemas más rápido.
 
-### Seguimiento de errores 
+### Fleet Automation {#fleet-automation}
 
-Ve los errores allí donde se producen con el [Seguimiento de errores][32] de Datadog. El Seguimiento de errores puede ingerir errores de APM, Gestión de logs y Real User Monitoring para depurar problemas más rápidamente.
+Administre de forma centralizada todos sus Agents de Datadog con [Fleet Automation][34]. Fleet Automation puede identificar qué Agents necesitan una actualización, enviar un flare al soporte y ayudar en la tarea de deshabilitar o rotar las claves de API.
 
-### Automatización de flotas  
+{{< img src="/administrators_guide/fleet_automation.png" alt="Pantalla de inicio de Fleet Management" style="width:90%;">}}
 
-Administra y gestiona de forma centralizada todos sus Datadog Agents con la [Automatización de flotas][34]. La Automatización de flotas puede identificar qué Agents necesitan actualizarse, enviar un aviso al servicio de asistencia y ayudar en la tarea de desactivar o rotar las claves de API.
+### Remote Configuration {#remote-configuration}
 
-{{< img src="/administrators_guide/fleet_automation.png" alt="Pantalla de inicio de la Automatización de flotas" style="width:90%;">}}
+Utilice [Remote Configuration][35] de Datadog (habilitada de forma predeterminada) para configurar y cambiar de forma remota el comportamiento de los componentes de Datadog (por ejemplo, Agents, SDK y Observability Pipelines Worker) implementados en su infraestructura. Para obtener más información, consulte [productos y capacidades compatibles][36].
 
-### Configuración remota
+### Notebooks {#notebooks}
 
-Utiliza la [configuración remota][35] (activado por defecto) de Datadog para configurar y cambiar de forma remota el comportamiento de los componentes Datadog (por ejemplo, Agents, bibliotecas de rastreo y workers de Observability Pipelines) desplegados en tu infraestructura. Para obtener más información, consulta [productos y capacidades compatibles][36].
+Utilice [Notebooks][37] de Datadog para compartir información con los miembros del equipo y ayudar a investigar problemas e incidentes.
 
-### Notebooks 
+## Optimización de la recopilación de datos {#optimizing-data-collection}
 
-Utiliza [notebooks][37] de Datadog para compartir información con los miembros del equipo y para ayudar a solucionar problemas en investigaciones o incidentes.
+Datadog recopila muchos datos de sus entornos, por lo que es importante limitar la cantidad de puntos de recopilación y establecer límites de seguridad. En esta sección, aprenderá los mecanismos que controlan la recopilación de telemetría y analizará cómo puede codificar las necesidades de su organización.
 
-## Optimizar la recopilación de datos 
+### Infrastructure {#infrastructure}
 
-Datadog recopila muchas cosas en tus entornos, por lo que es importante limitar la cantidad de puntos de recopilación y establecer delimitaciones. En esta sección, aprenderás los mecanismos que controlan la recopilación de telemetría y analizarás cómo puedes codificar las necesidades de tu organización.
-
-### Infraestructura
-
-Datadog interactúa con la API de monitorización de gestores de HyperVisor (Hyper-V, vSphere, PCF), planificadores de contenedores (Kubernetes, Rancher, Docker) y proveedores de nube pública (AWS, Azure, GCP). La plataforma para [detectar automáticamente][38] recursos (pods, máquinas virtuales, EC2, ALB, AzureSQL, blobs GCP) dentro de esos entornos. Es importante limitar el número de recursos monitorizados, ya que afectan a la facturación.
+Datadog interactúa con la API de monitoreo de administradores de hipervisores (Hyper-V, vSphere, PCF), programadores de contenedores (Kubernetes, Rancher, Docker) y proveedores de nube pública (AWS, Azure, GCP). La plataforma para [autodescubrir][38] recursos (pods, máquinas virtuales, EC2, ALB, AzureSQL, blobs de GCP) dentro de esos entornos. Es importante limitar la cantidad de recursos monitoreados, ya que tienen implicaciones en la facturación.
 
 **Recomendaciones**:   
 
-Habilita la recopilación de recursos para [AWS][39] y [GCP][44] para ver un inventario de recursos, así como información sobre costes y seguridad. Además, limita la recopilación de métricas de tus [recursos de Azure][40] y de tus entornos [en contenedores][45].
+Habilite la recopilación de recursos para [AWS][39] y [GCP][44] para ver un inventario de recursos, así como información sobre costos y seguridad. Además, limite la recopilación de métricas para sus [recursos de Azure][40] y sus entornos [contenedorizados][45].
 
-## Niveles de servicio
+## Niveles de servicio {#service-tiers}
 
-Durante la fase de planificación, puede que descubras que no todos los casos de observabilidad son igualmente importantes. Algunos de ellos son de misión crítica, mientras que otros no lo son. Por este motivo, resulta útil diseñar patrones para los niveles de cobertura y para los entornos que quieres monitorizar con Datadog. Por ejemplo, un entorno de producción puede ser monitorizado en todos los niveles, pero una instancia de desarrollo de la misma aplicación puede tener sólo las herramientas centradas en el desarrollador.
+Durante la fase de planificación, es posible que descubra que no todas las instancias de observabilidad son igual de importantes. Algunas son de misión crítica, mientras que otras no. Por esta razón, es útil diseñar patrones para los niveles de cobertura y qué entornos desea monitorear con Datadog. Por ejemplo, un entorno de producción podría monitorearse en todos los niveles, pero una instancia de desarrollo de la misma aplicación podría tener solo las herramientas enfocadas en el desarrollador.
 
 **Recomendaciones**:
 
-- Establece estimaciones de los niveles de servicio desde el principio. No es necesario que sean precisas al principio, pero serán útiles a medida que aumente la adopción.
+- Establezca estimaciones de los niveles de servicio desde el principio. No necesitan ser precisas al principio, pero serán útiles a medida que la adopción aumente.
 
-### Ciclo de vida del desarrollo de software
+### Ciclo de vida de desarrollo de software {#software-development-lifecycle}
 
-Para empezar a trazar los patrones de tu instalación, combina la información que obtengas del [ejercicio de delimitación del alcance](#scoping-exercise) con la formación de [Datadog 101][73] y elabora un plan de acción. Considera el siguiente ejemplo y modifícalo para adaptarlo a las necesidades de tu organización. El ejemplo esboza un patrón de instalación de la dimensión del entorno SDLC (dev, qa, stage, prod), que puedes personalizar según tus normas y condiciones. Comienza a definir expectativas dentro de tu propia base de usuarios de Datadog de lo que significa "instalación estándar de Datadog".
+Para comenzar a trazar sus patrones de instalación, combine la información que recopiló del [ejercicio de alcance](#scoping-exercise) con la capacitación de [Datadog 101][73] y desarrolle un plan de acción. Considere el siguiente ejemplo y modifíquelo para adaptarlo a las necesidades de su organización. El ejemplo describe un patrón de instalación según el entorno del SDLC (dev, qa, etapa, prod), que puede adaptar a sus estándares y condiciones. Comience a establecer expectativas dentro de su propia base de usuarios de Datadog sobre lo que significa una "instalación estándar de Datadog". 
 
 |  | Dev | QA | Staging | Prod |
 | :---- | :---- | :---- | :---- | :---- |
-| **APM** | Denegar/Autorizar | Permitir | Permitir | Permitir |
-| **Synthetics** | Denegar | Denegar/Autorizar | Permitir | Permitir |
-| **Gestión de logs** | Permitir | Permitir | Permitir | Permitir |
-| **RUM** | Denegar | Denegar/Autorizar |  Permitir | Permitir |
-| **DBM** | Denegar/Autorizar | Denegar/Autorizar | Permitir | Permitir |
-| **Procesos en directo** | Denegar | Denegar/Autorizar | Permitir | Permitir |
+| **APM** | Denegar/Permitir | Permitir | Permitir | Permitir |
+| **Synthetic Monitoring** | Denegar | Denegar/Permitir | Permitir | Permitir |
+| **Log Management** | Permitir | Permitir | Permitir | Permitir |
+| **RUM** | Denegar | Denegar/Permitir |  Permitir | Permitir |
+| **DBM** | Denegar/Permitir | Denegar/Permitir | Permitir | Permitir |
+| **Live Processes** | Denegar | Denegar/Permitir | Permitir | Permitir |
 |  |  |  |  |  |
 
-**Recomendaciones** :
-No todas las herramientas sirven para todos los trabajos. Evalúa los casos de uso de los productos de Datadog y compáralos con tus necesidades. Ten en cuenta los niveles de SDLC, la importancia de la aplicación y la finalidad de cada producto de Datadog.
+**Recomendaciones**:
+No todas las herramientas se adaptan a todos los trabajos. Evalúe los casos de uso de los productos de Datadog y determine cuáles se ajustan a sus necesidades. Considere los niveles del SDLC, la importancia de la aplicación y el propósito de cada producto de Datadog.
 
-## Resumen
+## Resumen {#summary}
 
-Es importante desarrollar y planificar un curso realista para la instalación de Datadog. En esta sección, has aprendido sobre la fase de planificación y las prácticas recomendadas, preparando tu huella Datadog para tener éxito. Has identificado y reunido tu base de conocimientos y a los miembros de su equipo, has desarrollado tus modelos de instalación, has planificado optimizaciones y has compilado una lista de prácticas recomendadas para los productos principales. Estas bases te preparan para las siguientes fases de la instalación de Datadog: creación y ejecución.
+Es importante desarrollar y planificar una estrategia realista para instalar Datadog. En esta sección, aprendió sobre la fase de planificación y mejores prácticas para establecer una presencia de Datadog sólida desde el principio. Identificó y reunió su base de conocimientos y a los miembros de su equipo, desarrolló sus modelos de instalación, planificó optimizaciones y compiló una lista de mejores prácticas para los productos principales. Estas bases lo preparan para las siguientes fases de la instalación de Datadog: build y run.  
 
-## Próximos pasos
+## Próximos pasos {#next-steps}
 
-Crea una metodología de despliegue detallada en la fase de [compilación][41] centrándote en la construcción del propio Datadog, itera en tu entorno, define algunos mecanismos de apoyo interno y prepárate para la producción.
+Cree una metodología de implementación detallada en la fase de [build][41]: concéntrese en la configuración de Datadog, mejore su entorno de forma iterativa, establezca mecanismos de soporte interno y prepárese para la producción.
 
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
-
 
 
 
@@ -346,17 +342,17 @@ Crea una metodología de despliegue detallada en la fase de [compilación][41] c
 [27]: /es/infrastructure/process/?tab=linuxwindows\#installation
 [28]: /es/integrations/network/
 [29]: /es/network_monitoring/cloud_network_monitoring/
-[30]: /es/service_catalog/
+[30]: /es/internal_developer_portal/catalog/
 [31]: /es/events/
 [32]: /es/error_tracking/
-[33]: /es/api_catalog/
+[33]: /es/internal_developer_portal/catalog/endpoints/
 [34]: /es/agent/fleet_automation/
-[35]: /es/agent/remote_config/
-[36]: /es/agent/remote_config/?tab=configurationyamlfile\#supported-products-and-feature-capabilities
+[35]: /es/remote_configuration
+[36]: /es/remote_configuration#supported-products-and-features
 [37]: /es/notebooks/
 [38]: /es/getting_started/containers/autodiscovery/?tab=adannotationsv2agent736
 [39]: /es/account_management/billing/aws/#aws-resource-exclusion
-[40]: /es/integrations/guide/azure-portal/?tab=vmextension\#metric-collection
+[40]: /es/integrations/guide/azure-native-integration/#metrics-and-logs
 [41]: /es/administrators_guide/build
 [42]: https://drive.google.com/file/d/1yUuz6fUFkFagNi0cYkpyDa7b2sQLHKD6/view
 [43]: /es/integrations/ping/
@@ -365,9 +361,9 @@ Crea una metodología de despliegue detallada en la fase de [compilación][41] c
 [46]: /es/infrastructure/resource_catalog/
 [47]: https://www.datadoghq.com/blog/engineering/introducing-husky/
 [48]: https://www.datadoghq.com/blog/engineering/husky-deep-dive/
-[49]: /es/real_user_monitoring/platform/connect_rum_and_traces/?tab=browserrum
+[49]: /es/real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/?platform=browser
 [50]: /es/integrations/tcp_check/?tab=host#data-collected
-[51]: /es/tracing/guide/inferred-service-opt-in/?tab=java
+[51]: /es/tracing/services/inferred_services
 [52]: /es/integrations/amazon_web_services/
 [53]: /es/integrations/google_cloud_platform/
 [54]: /es/integrations/azure/
@@ -383,12 +379,11 @@ Crea una metodología de despliegue detallada en la fase de [compilación][41] c
 [64]: /es/integrations/#cat-languages
 [65]: /es/integrations/#cat-source-control
 [66]: /es/integrations/okta/
-[67]: /es/integrations/open_policy_agent/
 [68]: /es/universal_service_monitoring/
 [69]: /es/integrations/process/
-[70]: /es/developers/custom_checks/#should-you-write-a-custom-agent-check-or-an-integration
+[70]: /es/extend/custom_checks/#should-you-write-a-custom-agent-check-or-an-integration
 [71]: /es/synthetics/api_tests/ssl_tests/
-[72]: /es/service_catalog/service_definitions/
+[72]: /es/internal_developer_portal/catalog/entity_model/
 [73]: https://learn.datadoghq.com/courses/dd-101-sre
 [74]: /es/logs/log_configuration/flex_logs/#configure-storage-tiers
 [75]: /es/tracing/trace_collection/

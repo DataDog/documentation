@@ -51,7 +51,7 @@ further_reading:
     con Datadog Database Monitoring
 - link: /byoc-apm/
   tag: Documentación
-  text: BYOC APM (Vista previa)
+  text: BYOC for APM (versión preliminar)
 - link: https://app.datadoghq.com/release-notes?category=APM
   tag: Notas de la versión
   text: ¡Eche un vistazo a los últimos lanzamientos de Datadog APM! (Se requiere inicio
@@ -91,6 +91,7 @@ Descubra algunas formas en las que Datadog APM puede ayudar a respaldar sus caso
 | Haga un seguimiento del estado y el rendimiento de servicios individuales. | Utilice las [páginas de servicio][26] y [recursos][28] para evaluar el estado del servicio analizando métricas de rendimiento, rastreando implementaciones e identificando recursos problemáticos. |
 | Correlacione trazas con DBM, RUM, registros, pruebas Synthetic y perfiles. | [Correlacione datos de APM con otra telemetría][20] para dar contexto a sus datos y realizar un análisis más completo. |
 | Controle cómo fluyen los datos hacia Datadog. | Utilice los [Controles de ingesta][6] para ajustar la configuración de ingesta y las tasas de muestreo por servicio y recurso. Utilice los [Filtros de retención][7] para elegir qué tramos conservar durante 15 días. |
+| Mantenga los datos de trazas en su propia cuenta en la nube. | Utilice [BYOC for APM][31] (versión preliminar) para realizar la ingesta, el procesamiento y el almacenamiento de tramos en su propia cuenta en la nube. Usted investiga los tramos en la interfaz de usuario de Datadog APM. |
 
 ### Trace Explorer {#trace-explorer}
 
@@ -139,7 +140,7 @@ Para obtener asistencia en la solución de problemas, lea la guía de [Solución
 [7]: /es/tracing/trace_pipeline/trace_retention/#retention-filters
 [8]: /es/tracing/trace_pipeline/generate_metrics/
 [9]: /es/tracing/other_telemetry/connect_logs_and_traces/
-[10]: /es/real_user_monitoring/correlate_with_other_telemetry/apm
+[10]: /es/real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/
 [11]: /es/synthetics/apm/
 [12]: /es/tracing/trace_explorer/#live-search-for-15-minutes
 [13]: /es/tracing/services/services_map/
@@ -160,3 +161,4 @@ Para obtener asistencia en la solución de problemas, lea la guía de [Solución
 [28]: /es/tracing/services/resource_page/
 [29]: /es/tracing/troubleshooting/
 [30]: /es/tracing/dynamic_instrumentation/
+[31]: /es/byoc-apm/

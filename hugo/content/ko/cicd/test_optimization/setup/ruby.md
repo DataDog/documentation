@@ -170,7 +170,7 @@ Datadog::CI.active_test&.set_metric("memory_allocations", 16)
 
 ## 추가 계측 사용 {#using-additional-instrumentation}
 
-다음 플레임 그래프에서 확인할 수 있는 바와 같이, 데이터베이스 작업이나 기타 외부 호출을 수행하는 데 소요된 시간을 포함하여 테스트에 대한 풍부한 추적 정보를 확보하는 것이 유용할 수 있습니다.
+다음 플레임 차트와 같이, 데이터베이스 작업이나 기타 외부 호출에 소요된 시간이 포함된 테스트의 풍부한 추적 정보가 유용할 수 있습니다.
 
 {{< img src="continuous_integration/tests/setup/ci-ruby-test-trace-with-redis.png" alt="Redis가 계측된 테스트 트레이스" >}}
 

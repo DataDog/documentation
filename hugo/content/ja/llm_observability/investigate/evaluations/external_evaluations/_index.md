@@ -24,16 +24,19 @@ further_reading:
 - link: /llm_observability/investigate/evaluations/end_user_feedback
   tag: ドキュメント
   text: エンドユーザーからのフィードバックの送信について学びます。
+- link: https://www.datadoghq.com/blog/jev-evals-agent-observability/
+  tag: ブログ
+  text: Datadog Agent Observability での評価に TypeSafe の Jev を使用する
 title: 外部評価
 ---
 ## 概要 {#overview}
 
 評価は、LLM アプリケーションの応答品質を測定します。
-Agent Observability にはトレース用の評価機能がいくつか組み込まれていますが、Datadog の [SDK](#submitting-evaluations-with-the-sdk) または [Agent Observability API](#submitting-evaluations-with-the-api) を使用して、独自の評価を Agent Observability に送信することもできます。評価ラベルには、次の命名規則を使用してください。
+Agent Observability ではトレース用の評価器がデフォルトで提供されますが、Datadog の [SDK](#submitting-evaluations-with-the-sdk) または [Agent Observability API](#submitting-evaluations-with-the-api) を使用して、独自の評価を Agent Observability に送信することもできます。評価ラベルには、次の命名規則を使用してください。
 
 * 評価ラベルは文字で始める必要があります。
 * 評価ラベルには、ASCII 英数字またはアンダースコアのみを使用してください。
-  * スペースなどの他の文字はアンダースコアに変換されます。
+  * スペースなどのほかの文字はアンダースコアに変換されます。
   * Unicode はサポートされていません。
 * 評価ラベルは 200 文字以内で指定してください。ユーザーインターフェイスの観点からは、100 文字未満をお勧めします。
 
@@ -49,7 +52,7 @@ Agent Observability にはトレース用の評価機能がいくつか組み込
 
 Agent Observability SDK には、トレースされた LLM アプリケーションが Agent Observability に外部評価を送信するためのメソッド `LLMObs.submit_evaluation()` および `LLMObs.export_span()` が用意されています。詳細については、[Python][3] または [Node.js][4] SDK のドキュメントを参照してください。
 
-<div class="alert alert-info">豊富な結果メタデータを持つ再利用可能なクラスベースの評価器を構築する方法については、<a href="/llm_observability/investigate/evaluations/evaluation_developer_guide/">評価開発者ガイド</a>を参照してください。</div>
+<div class="alert alert-info">豊富な結果メタデータを持つ再利用可能なクラスベースの評価器を構築する方法については、<a href="/llm_observability/investigate/evaluations/evaluation_developer_guide/">評価器開発者ガイド</a>を参照してください。</div>
 
 ### 例 {#example}
 
@@ -84,9 +87,9 @@ def llm_call():
 
 ## API を使用した外部評価の送信 {#submitting-external-evaluations-with-the-api}
 
-Agent Observability が提供する評価 API を使用して、スパン、トレース、またはセッションに関連付けられた評価を Datadog に送信できます。API 仕様の詳細については、[Evaluations API][2] を参照してください。再利用可能な評価器の構築については、[評価開発者ガイド][5]を参照してください。
+Agent Observability が提供する評価 API を使用して、スパン、トレース、またはセッションに関連付けられた評価を Datadog に送信できます。API 仕様の詳細については、[Evaluations API][2] を参照してください。再利用可能な評価器の構築については、[評価器開発者ガイド][5]を参照してください。
 
-<a href="/llm_observability/instrument/otel_instrumentation">OpenTelemetry スパン</a>の評価を Evaluations API に直接送信するには、 <code>source:otel</code> 評価にタグを含める必要があります。さらに、<code>span_id</code> と <code>trace_id</code> の値は、**10 進数**の文字列として指定する必要があります。OpenTelemetry インスツルメンテーションが 16 進数の ID を生成する場合は、送信前に 10 進数に変換してください。たとえば、Python の場合は以下のようになります。<code>str(int(hex_span_id, 16))</code>。
+<a href="/llm_observability/instrument/otel_instrumentation">OpenTelemetry スパン</a>の評価を Evaluations API に直接送信するには、 <code>source:otel</code> 評価にタグを含める必要があります。さらに、<code>span_id</code> および <code>trace_id</code> の値は、**10 進数**の文字列として指定する必要があります。OpenTelemetry インスツルメンテーションが 16 進数の ID を生成する場合は、送信前に 10 進数に変換してください。たとえば、Python の場合は以下のようになります。<code>str(int(hex_span_id, 16))</code>。
 
 ### 例 {#example-1}
 

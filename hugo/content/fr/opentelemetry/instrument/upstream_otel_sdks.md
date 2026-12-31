@@ -1,54 +1,52 @@
 ---
 aliases:
 - /fr/opentelemetry/instrument/otel_sdks/
-description: Déployez les SDK OpenTelemetry amont avec OpenTelemetry Operator, lors
-  de la compilation des applications ou à l'aide de l'automatisation du déploiement,
-  et envoyez la télémétrie à Datadog.
+description: Déployez les SDK OpenTelemetry amont avec OpenTelemetry Operator, les
+  compilations d'applications ou l'automatisation du déploiement, et envoyez la télémétrie
+  à Datadog.
 further_reading:
 - link: https://opentelemetry.io/docs/languages/
   tag: Site externe
-  text: SDK OpenTelemetry par langage
+  text: SDK de langage OpenTelemetry
 - link: /opentelemetry/setup/
   tag: Documentation
   text: Envoyer des données OpenTelemetry à Datadog
 - link: /opentelemetry/compatibility/
   tag: Documentation
   text: Compatibilité des fonctionnalités OpenTelemetry
-title: Utilisation des SDK OpenTelemetry amont
+title: SDK OpenTelemetry amont
 ---
-Les SDK OpenTelemetry amont sont maintenus et pris en charge par la communauté OpenTelemetry, et exportent la télémétrie avec OTLP. Datadog prend en charge les traces, les métriques et les logs produits par ces SDK. Utilisez les SDK OpenTelemetry amont si la politique de votre organisation n'autorise que les composants OpenTelemetry amont, ou pour les langages non encore couverts par les SDK DDOT.
+## Présentation {#overview}
 
-<div class="alert alert-info">Les traces, métriques et logs provenant des SDK OpenTelemetry amont fonctionnent dans Datadog. Les fonctionnalités spécifiques à Datadog, telles que Live Debugger, Dynamic Instrumentation et Database Monitoring au niveau des requêtes SQL, nécessitent des <a href="/opentelemetry/instrument/ddot_sdks/">SDK DDOT</a>. Consultez <a href="/opentelemetry/compatibility/">Compatibilité des fonctionnalités</a> pour plus de détails.</div>
+La communauté OpenTelemetry maintient et prend en charge les SDK OpenTelemetry amont, qui exportent la télémétrie avec OTLP. Utilisez-les si la politique de votre organisation autorise uniquement les composants OpenTelemetry amont, ou pour les langages que les SDK DDOT ne couvrent pas.
 
-## Méthodes de déploiement {#deployment-methods}
+<div class="alert alert-info">Les traces, métriques et logs provenant des SDK OpenTelemetry amont fonctionnent dans Datadog. Les fonctionnalités spécifiques à Datadog, telles que Live Debugger, Dynamic Instrumentation et Database Monitoring au niveau des requêtes SQL, nécessitent les <a href="/opentelemetry/instrument/ddot_sdks/">SDK DDOT</a>. Consultez <a href="/opentelemetry/compatibility/">Compatibilité des fonctionnalités</a> pour plus de détails.</div>
 
-Un SDK OpenTelemetry amont existant peut envoyer de la télémétrie à Datadog sans être remplacé. Pour une nouvelle installation, suivez la documentation OpenTelemetry correspondant à votre environnement et à votre langage.
+## Langages {#languages}
 
-Pour ajouter ultérieurement des fonctionnalités spécifiques à Datadog, remplacez le SDK amont par son équivalent [SDK DDOT][14]. Votre instrumentation et votre configuration de l'API OpenTelemetry restent inchangées.
+Les SDK OpenTelemetry amont couvrent tous les langages OpenTelemetry. Les pages de configuration couvrent Java, .NET, Node.js, Python et Go. Pour les autres langages, suivez la [documentation OpenTelemetry pour votre langage][4].
 
-| Environnement | Méthode | Idéal pour |
-|---|---|---|
-| Kubernetes | [OpenTelemetry Operator][3] | Auto-instrumentation et configuration gérées de manière centralisée via des ressources Kubernetes et des annotations de charge de travail. |
-| Kubernetes, autres conteneurs, hôtes ou serverless | [Installation du SDK spécifique au langage][4] | Installation du SDK ou auto-instrumentation dans le build ou le déploiement de l'application. |
+## Démarrez {#get-started}
 
-## Envoyer des données de télémétrie à Datadog {#send-telemetry-to-datadog}
+<span id="deployment-methods"></span>
+<span id="send-telemetry-to-datadog"></span>
+<span id="view-your-telemetry"></span>
 
-Pour obtenir des instructions sur le routage et la configuration de la télémétrie, consultez [Envoyer des données OpenTelemetry à Datadog][7]. L'installation du SDK et le routage de la télémétrie sont des choix distincts. Si la politique de votre organisation n'autorise que les composants OpenTelemetry amont, utilisez l'[OpenTelemetry Collector amont][15].
+Configurez les SDK OpenTelemetry amont depuis la page correspondant à votre configuration, dans son onglet OpenTelemetry amont :
 
-## Afficher votre télémétrie {#view-your-telemetry}
+- **Sur Kubernetes** : [Injection automatique avec OpenTelemetry Operator][3].
+- **Partout ailleurs** : La [page du SDK géré manuellement pour votre langage][16].
+- **Avec un SDK OpenTelemetry amont existant** : conservez-le et ajustez votre configuration pour Datadog. Consultez [Migrer une instrumentation existante][17].
 
-Affichez les traces de votre application dans [Trace Explorer][10], les métriques dans [Metrics Explorer][11] et les logs dans [Log Explorer][12]. En cas de télémétrie manquante, consultez [Résolution des problèmes liés à OpenTelemetry][13].
+Pour les options d'OpenTelemetry Collector, consultez [Envoyer des données OpenTelemetry à Datadog][7]. Si la politique de votre organisation autorise uniquement les composants OpenTelemetry amont, utilisez [OpenTelemetry Collector amont][15].
 
 ## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[3]: https://opentelemetry.io/docs/platforms/kubernetes/operator/automatic/
+[3]: /fr/opentelemetry/instrument/automatic_injection/
 [4]: https://opentelemetry.io/docs/languages/
 [7]: /fr/opentelemetry/setup/
-[10]: /fr/tracing/trace_explorer/
-[11]: /fr/metrics/explorer/
-[12]: /fr/logs/explorer/
-[13]: /fr/opentelemetry/troubleshooting/
-[14]: /fr/opentelemetry/instrument/ddot_sdks/
 [15]: /fr/opentelemetry/setup/collector_exporter/
+[16]: /fr/opentelemetry/instrument/manually_managed_sdks/
+[17]: /fr/opentelemetry/instrument/migrate/

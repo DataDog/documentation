@@ -7,7 +7,7 @@ further_reading:
   text: Security Inbox
 - link: /security/automation_pipelines
   tag: Documentación
-  text: Pipelines de automatización
+  text: Automation Pipelines
 products:
 - icon: cloud-security-management
   name: Cloud Security
@@ -55,6 +55,8 @@ Las reglas predeterminadas aparecen junto a sus propias reglas en la página [Au
 1. Para agregar criterios de gravedad a la regla, haga clic en **Add Severity**.
 1. Haga clic en **Guardar**. La regla se aplica a los nuevos hallazgos de inmediato y comienza a verificar los hallazgos existentes dentro de la próxima hora.
 
+También puede crear inbox rules con la [API][4] o el [`datadog_security_findings_inbox_rule`][5] Terraform resource.
+
 ## Pedido de coincidencia de reglas {#rule-matching-order}
 
 Cuando Datadog identifica un hallazgo, lo evalúa con respecto a su secuencia de reglas de bandeja de entrada. Comenzando con la primera regla, si hay una coincidencia, Datadog agrega el hallazgo a Security Inbox y deja de evaluar más. Si no ocurre ninguna coincidencia, Datadog pasa a la siguiente regla. Este proceso continúa hasta que se encuentra una coincidencia o se revisan todas las reglas sin encontrar ninguna.
@@ -65,3 +67,5 @@ Cuando Datadog identifica un hallazgo, lo evalúa con respecto a su secuencia de
 
 [2]: https://app.datadoghq.com/security/configuration/findings-automation?opened-sections=add_to_inbox
 [3]: /es/security/security_inbox/
+[4]: /es/api/latest/security-monitoring/create-an-inbox-rule/
+[5]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/security_findings_inbox_rule

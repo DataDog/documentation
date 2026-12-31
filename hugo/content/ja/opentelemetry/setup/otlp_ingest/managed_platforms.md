@@ -20,7 +20,7 @@ Datadog はマネージドプラットフォーム専用の OTLP エンドポイ
 
 <div class="alert alert-danger">マネージドプラットフォームのエンドポイントに送信されたホストメタデータは、<a href="/infrastructure/list/">インフラストラクチャーホストリスト</a>には反映されません。</div>
 
-ダイレクトOTLPインテークに関するホスト名の推奨については、[Hostname and Tagging][19] を参照してください。
+direct OTLP intake の hostname に関する推奨事項については、[Hostname と Tagging][19]をご覧ください。
 
 各エンドポイントは、以下のシグナルパスをサポートしています。
 
@@ -70,6 +70,7 @@ export OTEL_EXPORTER_OTLP_TRACES_HEADERS="dd-api-key=${DD_API_KEY}"
 | LiveCloudKit | `livekit` | — |
 | Modal | `modal` | [Modal OpenTelemetry][14] |
 | MuleSoft | `mulesoft` | [MuleSoft Telemetry Exporter][15] |
+| Neon | `neon` | — |
 | Netlify | `netlify` | — |
 | OpenTofu | `opentofu` | — |
 | Retool | `retool` | [Retool パフォーマンスモニタリング][16] |
@@ -89,7 +90,7 @@ export OTEL_EXPORTER_OTLP_TRACES_HEADERS="dd-api-key=${DD_API_KEY}"
 
 ### メタデータのリッチ化なし {#no-metadata-enrichment}
 
-コレクターやエージェントがない場合、テレメトリはホストメタデータでリッチ化されません。このメタデータに依存する機能 (例: [インフラストラクチャーホストリスト][8]) は使用できません。影響を受ける機能の一覧については、[OpenTelemetry 互換性リスト][4] を参照してください。
+コレクターや Agent がない場合、テレメトリはホストメタデータでリッチ化されません。このメタデータに依存する機能 (例: [インフラストラクチャーホストリスト][8]) は使用できません。影響を受ける機能の一覧については、[OpenTelemetry 互換性リスト][4] を参照してください。
 
 ### 限定的な正規化 {#limited-normalization}
 

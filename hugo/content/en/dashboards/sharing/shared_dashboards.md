@@ -176,6 +176,10 @@ Shared dashboards support a limited number of timeframe options and do not allow
 
 ### IP address restrictions
 
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-warning">IP address restrictions for shared dashboards are not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 You can restrict access to shared dashboards based on IP address. Email [Datadog support][5] to enable IP address allowlisting. After it's enabled, administrators can manage IP restrictions on the [Public Sharing Settings page][3].
 
 ## Edit Shared Dashboards

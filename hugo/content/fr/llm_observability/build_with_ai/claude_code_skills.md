@@ -2,18 +2,19 @@
 aliases:
 - /fr/llm_observability/guide/claude_code_skills/
 description: Utilisez les compétences Claude Code de Datadog pour classer les sessions,
-  diagnostiquer les échecs, comparer les expériences, générer du code d'expérience
-  Python et initialiser des évaluateurs à partir de vos données de production réelles.
+  diagnostiquer les échecs, comparer les expériences hors ligne, générer du code d'expérience
+  Python et initialiser des évaluateurs à partir de vos données de production en temps
+  réel.
 further_reading:
 - link: /llm_observability/investigate/evaluations/
   tag: Documentation
   text: Évaluations d'Agent Observability
-- link: /llm_observability/improve/experiments/
+- link: /llm_observability/improve/offline_experiments/
   tag: Documentation
-  text: Expériences LLM
+  text: Expériences hors ligne
 - link: /llm_observability/investigate/evaluations/evaluation_developer_guide
   tag: Guide
-  text: 'Guide du développeur pour l''évaluation : Créer des évaluateurs personnalisés'
+  text: 'Guide de développement des évaluateurs : créer des évaluateurs personnalisés'
 - link: https://www.datadoghq.com/blog/bits-evals/
   tag: Blog
   text: Améliorez la qualité de l'agent d'IA avec Bits Evals
@@ -24,16 +25,16 @@ title: Analyser les applications LLM avec les compétences Claude Code
 ---
 ## Présentation {#overview}
 
-Datadog fournit un ensemble de compétences [Claude Code][1] qui intègrent l'analyse Agent Observability directement dans votre workflow de développement. Plutôt que de naviguer manuellement dans les dashboards, vous pouvez invoquer ces compétences depuis une session Claude Code pour classer les sessions, diagnostiquer les échecs, comparer les expériences, générer du code d'expérience Python et initialiser des évaluateurs — le tout à partir de vos données de production réelles.
+Datadog fournit un ensemble de compétences [Claude Code][1] qui intègrent l'analyse Agent Observability directement dans votre workflow de développement. Plutôt que de naviguer manuellement dans les dashboards, vous pouvez invoquer ces compétences depuis une session Claude Code pour classer les sessions, diagnostiquer les échecs, comparer les expériences hors ligne, générer du code d'expérience Python et initialiser des évaluateurs — le tout à partir de vos données de production en temps réel.
 
 | Compétence | Ce qu'elle fait |
 |-------|-------------|
 | `/agent-observability-session-classify` | Classer si l'intention de l'utilisateur a été satisfaite dans une session, une trace ou un lot de sessions provenant d'une ml_app |
 | `/agent-observability-trace-rca` | Analyse de la cause profonde des traces LLM de production défaillantes |
-| `/agent-observability-experiment-analyzer` | Analyser et comparer les résultats des expériences LLM |
+| `/agent-observability-experiment-analyzer` | Analyser et comparer les résultats des expériences hors ligne |
 | `/agent-observability-experiment-py-bootstrap` | Générer du code d'expérience Python en utilisant le SDK `ddtrace.llmobs`. Effectue une introspection de votre application pour connecter un `task_fn` réel (sans espace réservé), découvre automatiquement les identifiants depuis `.env`, et accepte un `--purpose` libre qui dirige la sélection de l'évaluateur |
 | `/agent-observability-eval-bootstrap` | Générer du code d'évaluateur à partir de traces, publier des évaluateurs LLM-judge en ligne, ou échantillonner des traces dans un jeu de données pour une utilisation dans une expérience |
-| `/agent-observability-eval-pipeline` | Pipeline guidé en six phases, des traces de production aux évaluateurs, jeux de données, expériences et analyses. Arrêtez-vous tôt avec `--stop-after`, reprenez en cours de flux avec `--start-at`. |
+| `/agent-observability-eval-pipeline` | Pipeline guidé en six phases, des traces de production aux évaluateurs, jeux de données, expériences hors ligne et analyses. Arrêtez-vous tôt avec `--stop-after`, reprenez en cours de flux avec `--start-at`. |
 
 Les compétences produisent des résultats structurés et exploitables — rapports RCA avec des propositions de correctifs avant/après, code d'évaluateur généré, comparaisons d'expériences — que vous pouvez transmettre directement à un agent de codage pour appliquer des correctifs à votre application. Lorsque Claude Code a accès à votre base de code, il peut rechercher le prompt système pertinent, les définitions d'outils ou la logique de routage et proposer des diffs spécifiques sans quitter la session.
 
@@ -125,7 +126,7 @@ Lorsque Claude Code a accès à votre base de code, la compétence recherche les
 /agent-observability-trace-rca ml_app=my-chatbot eval_name=faithfulness --timeframe now-24h
 ```
 
-### Analyser et comparer des expériences {#analyze-and-compare-experiments}
+### Analyser et comparer les expériences hors ligne {#analyze-and-compare-offline-experiments}
 
 `/agent-observability-experiment-analyzer` récupère les résultats d'expériences et met en évidence ce qui a changé entre un candidat et une baseline. Cela fonctionne pour une seule expérience (analyse exploratoire) ou une paire (analyse comparative).
 
@@ -150,10 +151,10 @@ Le jeu de données peut être un fichier `DatasetRecordRaw[]` JSON local (intég
 |--------|----------|---------|-------------|
 | <span class="text-nowrap">`--purpose`</span> | Non | demandé si non défini ou déductible | Chaîne libre décrivant ce que l'expérience valide. Biais du classement d'introspection, forme de retour du wrapper et sémantique de l'évaluateur |
 | <span class="text-nowrap">`--format`</span> | Non | `py` | `py` ou `ipynb` |
-| <span class="text-nowrap">`--dataset`</span> | Non | échantillon de 3 enregistrements en ligne | Local `DatasetRecordRaw[]` JSON ou CSV. S'exclut mutuellement avec `--dataset-name` |
+| <span class="text-nowrap">`--dataset`</span> | Non | échantillon de 3 enregistrements en ligne | Local `DatasetRecordRaw[]` JSON ou CSV. Mutuellement exclusif avec `--dataset-name` |
 | <span class="text-nowrap">`--dataset-name`</span> | Non | aucun |  Jeu de données Datadog existant à récupérer au moment de l'exécution via `LLMObs.pull_dataset`. S'exclut mutuellement avec `--dataset` |
 | <span class="text-nowrap">`--dataset-version`</span> | Non | dernière | Fixez une version spécifique lors de l'utilisation de `--dataset-name` |
-| <span class="text-nowrap">`--project-name`</span> | Non | `experiment-<service-name>`déduit à partir de la base de code | Nom de projet Datadog indiqué dans l'interface utilisateur Experiments |
+| <span class="text-nowrap">`--project-name`</span> | Aucun | `experiment-<service-name>` déduit à partir de la base de code | Nom de projet Datadog indiqué dans l'interface utilisateur Offline Experiments |
 | <span class="text-nowrap">`--evaluator-style`</span> | Non | `function` | `function` / `class` / `remote`. Sélectionne la surface ; `--purpose` sélectionne la sémantique |
 | <span class="text-nowrap">`--task-source`</span> | Non | automatique par introspection | `<module.path>:<function>`explicité à incorporer comme `task_fn` |
 | <span class="text-nowrap">`--placeholder-task`</span> | Non | désactivé | Ignore l'introspection et émet un espace réservé `# TODO(user)` générique |
@@ -178,12 +179,12 @@ Le jeu de données peut être un fichier `DatasetRecordRaw[]` JSON local (intég
 
 | Mode | Flag | Output |
 |------|------|--------|
-| Code SDK (par défaut) | — | Classes `BaseEvaluator` / `LLMJudge` Python prêtes à être intégrées dans une [Expérience LLM][3] |
+| Code SDK (par défaut) | — | Python `BaseEvaluator` / `LLMJudge` classes prêtes à l'emploi dans une [expérience hors ligne][3] |
 | Spécification JSON | `--data-only` | Spécification d'évaluateur agnostique au framework, adaptée à la révision ou à une implémentation manuelle |
 | Juges en ligne | `--publish` | Évaluateurs de type LLM-judge publiés directement sur Datadog et activés sur votre ml_app |
 | Émission de jeu de données | `--emit-dataset <path>` | Un `DatasetRecordRaw[]` fichier JSON échantillonné à partir des traces de production, mis en forme pour `LLMObs.create_dataset(records=...)`. Ignore entièrement le workflow de l'évaluateur — ce mode produit un jeu de données, pas des évaluateurs |
 
-Les trois premiers modes partagent le même workflow de proposition d'évaluateur et ne diffèrent que par la manière dont la suite est matérialisée. Le quatrième mode (`--emit-dataset`) est indépendant — il échantillonne les spans racines pour le `ml_app` (filtré sur `@status:ok`), extrait `input_data` et `expected_output` par enregistrement, exécute un nettoyage des PII sur les valeurs de chaîne, et écrit un fichier JSON que vous pouvez publier sur Datadog en tant que jeu de données, puis utiliser pour exécuter une expérience. Les `tags` par enregistrement sont normalisés automatiquement (les chaînes brutes sont encapsulées sous forme de `tag:<value>`) afin que `Dataset.append()` ne rejette pas l'enregistrement. Le champ `expected_output` est documenté comme **la baseline du comportement en production**, et non comme une vérité absolue — utile pour les expériences de type régression (mon refactoring modifie-t-il les sorties observées ?) avant d'être promu vers un labelled gold set.
+Les trois premiers modes partagent le même workflow de proposition d'évaluateur et ne diffèrent que par la manière dont la suite est matérialisée. Le quatrième mode (`--emit-dataset`) est indépendant — il échantillonne les spans racines pour le `ml_app` (filtré sur `@status:ok`), extrait `input_data` et `expected_output` par enregistrement, exécute un nettoyage des PII sur les valeurs de chaîne, et écrit un fichier JSON que vous pouvez publier sur Datadog en tant que jeu de données, puis utiliser pour exécuter une expérience. Les `tags` par enregistrement sont normalisés automatiquement (les chaînes brutes sont encapsulées sous forme de `tag:<value>`) afin que `Dataset.append()` ne rejette pas l'enregistrement. Le champ `expected_output` est documenté comme **la référence du comportement en production**, et non comme une vérité terrain — utile pour les expériences hors ligne de type régression (ma refactorisation modifie-t-elle les sorties observées ?) avant d'être promu vers un labelled gold set.
 
 **Exemples**
 
@@ -196,7 +197,7 @@ Les trois premiers modes partagent le même workflow de proposition d'évaluateu
 
 ### Exécutez le pipeline de bout en bout {#run-the-end-to-end-pipeline}
 
-`/agent-observability-eval-pipeline` enchaîne les sous-compétences d'observabilité des agents en un workflow supervisé et narré unique qui va des traces de production aux évaluateurs, jeux de données, expériences et analyses. Chaque phase possède la même enveloppe — une bannière qui nomme l'entité produite, un bloc pédagogique expliquant son objectif, l'action (un appel de sous-compétence ou une petite étape exécutable) et un point de contrôle qui attend votre confirmation. C'est le point de départ recommandé lorsque vous n'avez pas d'évaluateurs ou d'expériences existants et que vous souhaitez une procédure pas à pas déterministe.
+`/agent-observability-eval-pipeline` enchaîne les sous-compétences d'observabilité des agents dans un workflow unique, supervisé et commenté, qui vous guide des traces de production aux évaluateurs, aux jeux de données, aux expériences hors ligne et à l'analyse. Chaque phase possède la même enveloppe — une bannière qui nomme l'entité produite, un bloc pédagogique expliquant son objectif, l'action (un appel de sous-compétence ou une petite étape exécutable) et un point de contrôle qui attend votre confirmation. C'est le point de départ recommandé lorsque vous n'avez pas d'évaluateurs ou d'expériences hors ligne existants et que vous souhaitez une procédure pas à pas déterministe.
 
 ```
 Phase 1: Classify ml_app traces      → agent-observability-session-classify (ml_app mode)
@@ -217,23 +218,23 @@ Chaque phase possède un nom court canonique — la même valeur acceptée par `
 | 3 | Bootstrap des évaluateurs | <span style="display:inline-block; min-width:11ch; white-space:nowrap !important; word-break:keep-all !important; overflow-wrap:normal !important">`eval-bootstrap`</span> | `/agent-observability-eval-bootstrap` | Raisonnement local sur la RCA de la phase 2 — aucun appel MCP. Émet du code d'évaluateur Python (`sdk_code`), une spécification JSON agnostique au framework (`data_only`), ou publie directement des évaluateurs de type LLM-judge en ligne sur Datadog via l'API publique (`publish`). | Suite d'évaluateurs (mode `sdk_code` / `data_only` / `publish`) |
 | 4 | Créer et publier un jeu de données | <span style="display:inline-block; min-width:11ch; white-space:nowrap !important; word-break:keep-all !important; overflow-wrap:normal !important">`dataset`</span> | `/agent-observability-eval-bootstrap --emit-dataset` + `LLMObs.create_dataset(records=...)` | MCP `search_llmobs_spans` échantillonne les spans racines, extrait des paires `(input_data, expected_output)`, nettoie les PII et écrit un fichier JSON local. La sous-étape de publication appelle ensuite `LLMObs.create_dataset()` via le SDK ddtrace (pas MCP) pour envoyer le jeu de données vers Datadog. | JSON local `DatasetRecordRaw[]` + jeu de données Datadog publié (nom, version, URL) |
 | 5 | Générer et exécuter l'expérience | <span style="display:inline-block; min-width:11ch; white-space:nowrap !important; word-break:keep-all !important; overflow-wrap:normal !important">`experiment`</span> | `/agent-observability-experiment-py-bootstrap` + `python <generated_file>` (avec un temps de révision `run` / `edit` / `stop` entre la génération de code et l'exécution) | Principalement local : la compétence effectue une introspection de votre application pour les sites d'appel LLM (décorateurs OpenAI / Anthropic / LangChain / LiteLLM / LlamaIndex / Bedrock / Gemini) et émet un fichier Python autonome reliant `task_fn` à un véritable point d'entrée. Un appel MCP `list_llmobs_evals` se déclenche au démarrage en tant que balise de connectivité + télémétrie. Le fichier généré utilise le SDK ddtrace au moment de l'exécution ; aucun appel MCP pendant l'exécution elle-même. | Généré `.py` ou `.ipynb` + exécution de l'expérience avec `experiment.url` |
-| 6 | Analyser l'expérience | <span style="display:inline-block; min-width:11ch; white-space:nowrap !important; word-break:keep-all !important; overflow-wrap:normal !important">`analyze`</span> | `/agent-observability-experiment-analyzer` | Utilisateur MCP intensif : `get_llmobs_experiment_summary` pour les métriques de premier plan, `get_llmobs_experiment_metric_values` pour les scores par enregistrement, `list_llmobs_experiment_events` + `get_llmobs_experiment_event` pour explorer les lignes individuelles, et `get_llmobs_experiment_dimension_values` pour la ventilation par segment. Synthétise les résultats dans un rapport structuré. | Rapport d'analyse avec répartition des métriques, performances des segments et prochaines expériences recommandées |
+| 6 | Analyser l'expérience | <span style="display:inline-block; min-width:11ch; white-space:nowrap !important; word-break:keep-all !important; overflow-wrap:normal !important">`analyze`</span> | `/agent-observability-experiment-analyzer` | Utilisateur MCP intensif : `get_llmobs_experiment_summary` pour les métriques de premier plan, `get_llmobs_experiment_metric_values` pour les scores par enregistrement, `list_llmobs_experiment_events` + `get_llmobs_experiment_event` pour explorer les lignes individuelles, et `get_llmobs_experiment_dimension_values` pour la ventilation par segment. Synthétise les résultats dans un rapport structuré. | Rapport d'analyse avec répartition des métriques, performances des segments et prochaines expériences hors ligne recommandées |
 
 Les phases 4 et 5 sont les deux seules qui exécutent du code sur votre machine ; les autres sont en lecture seule ou écrivent des fichiers générés dans `--output-dir`. Le comportement classique du pipeline d'évaluation en trois phases (classification → RCA → bootstrap des évaluateurs uniquement) est préservé en transmettant `--stop-after eval-bootstrap`. La phase 5 marque une pause entre la génération de code et l'exécution afin que vous puissiez examiner le fichier d'expérience généré avant que des jetons de fournisseur ne soient consommés — tapez `run` pour exécuter, `edit` pour mettre en pause et ajuster, ou `stop` pour quitter proprement.
 
 **Entrez et sortez à n'importe quelle phase.** Le pipeline enregistre la sortie principale de chaque phase (résumé de classification, rapport RCA, suite d'évaluateurs, jeu de données, nom du jeu de données publié, fichier d'expérience, exécution d'expérience, rapport d'analyse) dans `<output-dir>/state/0N-<name>.{md, json}` avant que chaque point de contrôle ne soit rendu. Cela signifie :
 
 - **`stop`** à n'importe quel point de contrôle (ou `--stop-after <phase>` depuis le début) termine l'exécution proprement, laissant un artefact qui permet de reprendre l'exécution ultérieurement.
-- **`--start-at <phase>`** charge le fichier d'état de chaque phase précédente (ou accepte un indicateur de remplacement si vous en avez fourni un) et passe directement à la phase nommée. Vous pouvez reprendre des heures ou des jours plus tard, ou passer directement à « réanalyser simplement cette expérience » sans réexécuter quoi que ce soit auparavant.
+- **`--start-at <phase>`** charge le fichier d'état de chaque phase précédente (ou accepte un indicateur de remplacement si vous en avez fourni un) et passe directement à la phase nommée. Vous pouvez reprendre des heures ou des jours plus tard, ou passer directement à « réanalyser simplement cette expérience » sans réexécuter quoi que ce soit auparavant.
 
 Vocabulaire des points de contrôle à chaque phase : `continue` avance, `stop` quitte proprement, `redo` réexécute la phase actuelle (avec des notes d'ajustement facultatives ajoutées), `back` recule d'une phase. Toute autre entrée est traitée comme un ajustement.
 
-**Seul `<ml_app>` est requis.** Chaque flag ci-dessous est facultatif — la compétence choisit des valeurs par défaut raisonnables pour chacun d'eux. L'invocation minimale est `/agent-observability-eval-pipeline <ml_app>` ; le reste du tableau sert lorsque vous souhaitez remplacer une valeur par défaut, reprendre en cours de route ou épingler un emplacement de sortie spécifique.
+**Seul `<ml_app>` est requis.** Chaque flag ci-dessous est facultatif — la compétence choisit des valeurs par défaut raisonnables pour chacun d'eux. L'invocation minimale est `/agent-observability-eval-pipeline <ml_app>` ; le reste du tableau sert lorsque vous souhaitez remplacer une valeur par défaut, reprendre en cours de route ou épingler un emplacement de sortie spécifique.
 
 | Option | Requis | Par défaut | Description |
 |--------|----------|---------|-------------|
 | `<ml_app>` | **Oui** | — (requis) | L'application LLM instrumentée à intégrer / évaluer |
-| `--project-name` | Non | dérivé de `pyproject.toml` / `setup.cfg` / `setup.py` / `package.json` / cwd | Le projet Datadog dans lequel le pipeline écrit les jeux de données et les expériences. Apparaît dans Precheck et créé de manière différée par `LLMObs.enable(project_name=...)` dans la phase 4 |
+| `--project-name` | Non | dérivé de `pyproject.toml` / `setup.cfg` / `setup.py` / `package.json` / cwd | Le projet Datadog dans lequel le pipeline écrit les jeux de données et les expériences hors ligne. Apparaît dans Precheck et créé de manière différée par `LLMObs.enable(project_name=...)` dans la phase 4 |
 | `--timeframe` | Non | `now-7d` | Fenêtre de rétrospection pour la classification de la phase 1 et l'échantillonnage des jeux de données de la phase 4 |
 | `--trace-limit` | Non | `20` | Plafond d'échantillonnage pour la phase 4. La phase 1 utilise en interne `min(20, --trace-limit)` pour l'échantillon de classification |
 | `--format` | Non | `py` | Transmis à `agent-observability-experiment-py-bootstrap` dans la phase 5 : `py` (script) ou `ipynb` (Jupyter notebook) |
@@ -289,7 +290,7 @@ Si vous débutez dans l'évaluation d'une application LLM, le flux recommandé e
 
 2. **Appliquez les correctifs.** Le rapport RCA produit lors de la Phase 2 inclut des propositions de correctifs avant/après spécifiques fondées sur des preuves de traces. Transmettez le rapport à un agent de codage (ou agissez directement dessus) pour corriger les invites système, les définitions d'outils ou la logique de routage dans votre base de code.
 
-3. **Exécutez une expérience hors ligne** en utilisant les évaluateurs générés sur un jeu de données étiqueté pour valider leur qualité avant de les activer en production. Consultez le [Guide du développeur d'évaluation][4].
+3. **Exécutez une expérience hors ligne** en utilisant les évaluateurs générés sur un jeu de données étiqueté pour valider leur qualité avant de les activer en production. Consultez le [Guide de développement des évaluateurs][4].
 
 4. **Publiez les évaluateurs en ligne** une fois que les évaluateurs sont validés. L'exécution de `/agent-observability-eval-bootstrap` avec `--publish` crée des évaluateurs LLM-judge en ligne dans Datadog qui s'exécutent automatiquement sur vos traces de production en temps réel — aucune modification de code n'est requise :
    ```
@@ -302,8 +303,8 @@ Si vous débutez dans l'évaluation d'une application LLM, le flux recommandé e
 
 [1]: https://claude.ai/code
 [2]: /fr/llm_observability/setup/
-[3]: /fr/llm_observability/improve/experiments/
+[3]: /fr/llm_observability/improve/offline_experiments/
 [4]: /fr/llm_observability/investigate/evaluations/evaluation_developer_guide
-[5]: https://datadoghq.atlassian.net/wiki/spaces/BITSAI/pages/5226692942/pup+CLI
+[5]: /fr/cli/
 [6]: https://github.com/datadog-labs/agent-skills
 [7]: https://github.com/DataDog/llm-observability/tree/main/experiments/notebooks

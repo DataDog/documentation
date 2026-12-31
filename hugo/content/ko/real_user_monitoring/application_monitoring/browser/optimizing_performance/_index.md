@@ -6,7 +6,7 @@ description: RUM Optimization 페이지에서 Core Web Vitals 분석과 사용�
   식별하고 해결하세요.
 further_reading:
 - link: /synthetics/browser_tests/
-  tag: 문서
+  tag: 설명서
   text: Synthetic Monitoring에서 브라우저 테스트 구성
 - link: https://learn.datadoghq.com/courses/rum-optimize-frontend-performance
   tag: 학습 센터
@@ -20,6 +20,9 @@ further_reading:
 - link: https://www.datadoghq.com/blog/rum-optimization/
   tag: 블로그
   text: '데이터에서 실행까지: Datadog RUM으로 Core Web Vitals 등을 최적화'
+- link: https://www.datadoghq.com/blog/lighthouse-audits-rum-synthetic-monitoring/
+  tag: 블로그
+  text: Datadog에서 실제 사용자 데이터와 함께 Lighthouse 점수를 추적하십시오
 title: 성능 최적화
 ---
 ## 개요 {#overview}

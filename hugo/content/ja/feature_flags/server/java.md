@@ -403,6 +403,10 @@ boolean enhancedAnalytics = analyticsClient.getBooleanValue(
 
 `Provider` インスタンスはグローバルに共有されます。クライアント名は整理の目的でのみ使用され、個別のプロバイダーインスタンスは作成されません。すべてのクライアントは、同じ基盤となる Datadog プロバイダーとフラグ構成を使用します。
 
+## 独自のデータストアにエクスポージャーを記録する {#record-exposures-in-your-own-data-store}
+
+`ExposureHook`を使用して、独自のログ、データウェアハウス、または分析 pipeline にエクスポージャーを記録します。これは、各フラグ評価の後に、provider が Datadog に使用するものと同じエクスポージャー判定を渡して、ユーザーのコードを呼び出します。Datadogへのエクスポージャーの送信を停止するには、`DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false`を設定します。これには`dd-java-agent`と`dd-openfeature` 1.68.0以降が必要です。[独自のデータストアにFeature Flagのエクスポージャーを記録する][19]を参照してください。
+
 ## ベストプラクティス {#best-practices}
 
 ### 初期化を早期に実行する{#initialize-early}
@@ -666,3 +670,4 @@ logger.info("Flag evaluation details: value={}, variant={}, reason={}, errorCode
 [16]: /ja/serverless/google_cloud_run/containers/in_container/java/
 [17]: /ja/feature_flags/implementation_patterns/serverless/#send-feature-flag-telemetry
 [18]: /ja/feature_flags/concepts/configuration_sources/#agent-availability
+[19]: /ja/feature_flags/guide/record_exposures_in_your_own_data_store/

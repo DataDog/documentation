@@ -22,21 +22,23 @@ Datadog Code Security は、Datadog 内、リポジトリのルートにある�
 
 構成ファイルは `schema-version` キーで始まり、その後に構成する各製品のトップレベルキーが続く必要があります。構成する製品と一致するスキーマバージョンを使用してください。
 
-| スキーマバージョン | サポートされている製品 |
-|---|---|
-| `v1.0` | SAST |
-| `v1.1` | SAST、SCA |
-| `v1.2` | SAST、SCA、IaC Security |
-| `v1.3` | SAST、SCA、IaC Security |
-| `v1.4` | SAST、SCA、IaC Security |
-| `v1.5` | SAST、SCA、IaC Security、Secret Scanning |
+| スキーマバージョン | サポートされている製品 | このバージョンで追加済み |
+|---|---|---|
+| `v1.0` | SAST | SAST 構成 |
+| `v1.1` | SAST、SCA | SCA パスの除外 |
+| `v1.2` | SAST、SCA、IaC Security | IaC Security 構成 |
+| `v1.3` | SAST、SCA、IaC Security | パスの適用範囲指定と重大度の上書きを含む IaC のルールごとの構成、およびプラットフォームフィルター |
+| `v1.4` | SAST、SCA、IaC Security | IaC ルールのルールごとの `arguments` |
+| `v1.5` | SAST、SCA、IaC Security、Secret Scanning | Secret Scanning ファイル構成|
+| `v1.6` | SAST、SCA、IaC Security、Secret Scanning | Secret Scanning の実験的な AST ベースのフィルタリング |
+| `v1.7` | SAST、SCA、IaC Security、Secret Scanning | SCA エコシステムおよびパッケージの除外 |
 
-すべての新しい構成には `schema-version: v1.5` を使用してください。`v1.4` と同じ製品をサポートし、Secret Scanning が追加されています。バージョン `v1.4` では IaC ルール用のルールごとの `arguments` が追加され、`v1.3` ではルールごとのパススコープ設定、ルールごとの重大度オーバーライド、プラットフォームフィルターなどの IaC 構成オプションが追加されました。IaC Security 固有のフィールドについては [IaC Security 構成][3]を、Secret Scanning 固有のフィールドについては [Secret Scanning 構成][4]を参照してください。
+`schema-version:{{< version key="code_security_schema_version" >}}` for all new configurations. Each field also has its own minimum `schema-version` を使用します。構成するフィールドで必要な最も高いバージョンを使用します。各フィールドの最小バージョンは、次の製品構成ページに記載されています。[SAST][1]、[SCA][2]、[IaC Security][3]、[Secret Scanning][4]。
 
 次の例は、トップレベルの構造を示しています。
 
 ```yaml
-schema-version: v1.5
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   # Static Code Analysis (SAST) configuration
 sca:
@@ -69,7 +71,7 @@ secrets:
 
 {{< img src="/security/code_security/repo-level-configuration.png" alt="Datadog Code Security のリポジトリレベル構成エディター。" style="width:100%;" >}}
 
-リポジトリレベルの構成は、選択したリポジトリにのみ適用され、組織レベルの構成よりも優先されます。これらは組織の構成とマージされ、リポジトリの設定が組織のデフォルト設定を上書きします。リポジトリレベルの構成を使用して、リポジトリ固有のオーバーライドを定義したり、そのリポジトリにのみ適用されるルールを追加したりします。
+リポジトリレベルの構成は、選択したリポジトリにのみ適用され、組織レベルの構成よりも優先されます。これらは組織の構成とマージされ、リポジトリ設定が組織のデフォルト設定を上書きします。リポジトリレベルの構成を使用して、リポジトリ固有のオーバーライドを定義したり、そのリポジトリにのみ適用されるルールを追加したりします。
 
 ### リポジトリレベルの構成 (ファイル) {#repository-level-configuration-file}
 
@@ -83,22 +85,22 @@ secrets:
 1. **リポジトリレベル**
 1. **リポジトリレベルのファイル** (`code-security.datadog.yaml`)
 
-構成の各フィールドについて、マージの動作はフィールドのタイプによって異なります。
+構成の各フィールドについて、マージの動作はフィールドタイプによって異なります。
 
 | フィールドタイプ | マージの動作 | フィールドの例 |
 |---|---|---|
 | リスト | 重複を除外して連結 | `use-rulesets`、`ignore-rulesets`、`ignore-rules`、`ignore-paths`、`only-paths`、`ignore-platforms`、`only-platforms` |
-| スカラー値 (文字列、数値、ブール値) | 優先順位が最も高い構成の値が使用されます | `use-default-rulesets`、`use-gitignore`、`max-file-size-kb`、`category` |
+| スカラー値 (文字列、数値、ブール値) | 優先順位が最も高い構成の値を使用 | `use-default-rulesets`、`use-gitignore`、`max-file-size-kb`、`category` |
 | マップ | 再帰的にマージ | `ruleset-configs`、`rule-configs`、`arguments` |
 
-フィールドの全リストについては、[Static Code Analysis (SAST) 構成][1]、[Software Composition Analysis (SCA) 構成][2]、および [IaC Security 構成][3] を参照してください。
+フィールドの全リストについては、[Static Code Analysis (SAST) 構成][1]、[Software Composition Analysis (SCA) 構成][2]、および [Infrastructure as Code (IaC) 構成][3]を参照してください。
 
 次の例は、構成がどのようにマージされるかを示しています。
 
 #### 組織レベル {#org-level}
 
 ```yaml
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   use-default-rulesets: false
   use-rulesets:
@@ -125,7 +127,7 @@ iac:
 #### リポジトリレベル {#repo-level}
 
 ```yaml
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   use-rulesets:
     - B
@@ -154,7 +156,7 @@ iac:
 #### マージ結果 {#merged-result}
 
 ```yaml
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   use-default-rulesets: false
   use-rulesets:
@@ -189,9 +191,9 @@ iac:
 
 この例は、上の表に示されている各マージルールを示しています。
 
-- **リストは連結されます**: `use-rulesets` は `[A, B]` にマージされ、SCA `ignore-paths` は `["vendor/", "third_party/"]` にマージされ、IaC `ignore-rules` は `[A, B]` にマージされます。
-- **スカラーは優先順位が最も高い値を使用します**: `maxCount: 22` (リポジトリレベル) が `maxCount: 10` (組織レベル) を上書きします。
-- **マップは再帰的にマージされます**: `foo`ルール設定は、組織レベルの `ignore-paths` を保持しつつ、リポジトリレベルの `maxCount: 22` を適用します。`bar` のような新しいエントリは、リポジトリレベルから追加されます。
+- **リストの連結**: `use-rulesets` は `[A, B]` にマージされ、SCA `ignore-paths` は `["vendor/", "third_party/"]` にマージされ、IaC `ignore-rules` は `[A, B]` にマージされます。
+- **スカラーは優先順位が最も高い値を使用**: `maxCount: 22` (リポジトリレベル) が `maxCount: 10` (組織レベル) を上書きします。
+- **マップの再帰的なマージ**: `foo`ルール設定は、組織レベルの `ignore-paths` を保持しつつ、リポジトリレベルの `maxCount: 22` を適用します。`bar` のような新しいエントリは、リポジトリレベルから追加されます。
 
 ## 参考資料 {#further-reading}
 

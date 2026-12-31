@@ -25,7 +25,7 @@ Evaluators provided by Datadog show a {{< ui >}}Provided by Datadog{{< /ui >}} b
 
 ## How they evaluate
 
-Both evaluators are trace-scoped LLM-as-a-judge evaluators. By default, each runs on 5% of an application's traces and reads every span of the trace.
+Both evaluators are trace-scoped LLM-as-a-judge evaluators. Each runs on 5% of an application's traces and reads every span of the trace.
 
 Each evaluation returns one of three results:
 
@@ -37,27 +37,11 @@ Each evaluation returns one of three results:
 
 `true` and `unjudgeable` count as passing: a trace with nothing to judge is not an agent failure. Each result includes the reasoning behind it, and Goal Completeness also records the goal it inferred.
 
-### Traces that are not evaluated
-
-Datadog skips a trace when:
-
-- It has no LLM span.
-- Its LLM input or output is redacted.
-- It is tagged `disable_data_logging:true`.
-- It has 5,000 or more spans.
-- Its content is larger than 1 MB.
-
-## Daily limit
-
-Datadog runs up to 5,000 judge calls per organization in any rolling 24-hour window, shared by both evaluators. When your organization reaches the limit, Datadog pauses the evaluators: the {{< ui >}}Evaluators{{< /ui >}} list shows {{< ui >}}Daily limit reached{{< /ui >}}, and the evaluator page shows a warning. They resume as the 24-hour window frees up.
-
-To keep an evaluator running past the limit, select your own LLM account for it. Judge calls then use your account and your provider's billing.
-
 ## Customize or disable
 
 Open an evaluator from the {{< ui >}}Evaluators{{< /ui >}} list to change it for one application:
 
-- Edit the prompt, sampling rate, or filters. The evaluator shows a {{< ui >}}Customized{{< /ui >}} badge for that application.
+- Edit the prompt or filters. The evaluator shows a {{< ui >}}Customized{{< /ui >}} badge for that application.
 - Click {{< ui >}}Reset to Datadog default{{< /ui >}} to discard your changes. The evaluator stays enabled or disabled as it is.
 - Disable the evaluator for the application.
 - Run a test or an auto test from the evaluator page before you save.
