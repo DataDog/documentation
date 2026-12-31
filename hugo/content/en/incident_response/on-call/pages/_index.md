@@ -65,11 +65,11 @@ To generate an email address for a Team:
 
 1. Go to the Team's page and scroll to **Custom Triggering Sources**.
 1. Under **Email Trigger**, click **Generate**.
-1. (Optional) Enter a **Description** to explain what the email address is used for.
+1. (Optional) Enter a **Description** for the email address.
 1. (Optional) Add **Tags** in `key:value` format. Every Page triggered through this email address includes these tags.
-1. Click **Generate**.
+1. In the dialog, click **Generate**.
 
-#### Add tags from the email body
+#### Add tags to a Page from the email body
 
 To add tags to an individual Page, include them in the email body using the `#key:value` syntax. The Page includes these tags and any tags you added when you generated the email address.
 
