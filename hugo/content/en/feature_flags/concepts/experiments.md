@@ -17,6 +17,9 @@ further_reading:
 - link: "/feature_flags/concepts/evaluation_context"
   tag: "Documentation"
   text: "Feature Flags Evaluation Context"
+- link: https://learn.datadoghq.com/courses/getting-started-product-experiments
+  tag: Learning Center
+  text: Getting Started with Product Experiments
 ---
 
 ## Overview
