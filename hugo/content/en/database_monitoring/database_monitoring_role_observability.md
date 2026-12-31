@@ -13,17 +13,14 @@ further_reading:
   text: "Role-based access control"
 ---
 
-{{< callout url="https://app.datadoghq.com/forms/share/e5e882f61f3c52f41b235035f4a9af213cc0605812945c987859a9490d10c1b6" btn_hidden="false" header="Preview" >}}
-Database Monitoring Role Observability is in preview. APIs may change before general availability.
-{{< /callout >}}
-
 ## Overview
 
 Role Observability shows who can access your PostgreSQL data and how they got that access, without connecting to the database or querying system catalogs yourself. Enable Role Observability with `collect_roles.enabled` in `conf.d/postgres.d/conf.yaml` (off by default). Datadog collects role and privilege information from each monitored instance every 10 minutes and resolves it into a view of effective access. Role Observability explains access through grants, ownership, PUBLIC, inheritance, and role membership.
 
 This page explains how to:
 
-- Confirm role and privilege data is being collected for your monitored PostgreSQL databases
+- Turn on role collection in the Agent and confirm that data is being collected
+- See which roles can access a table from the Schemas page in Datadog
 - Query roles, privileges, and membership relationships through the Datadog API or MCP server
 - Investigate who can access a given database, schema, or table
 
@@ -31,15 +28,47 @@ This page explains how to:
 
 - A PostgreSQL database monitored by [Database Monitoring][3].
 - Datadog Agent version 7.86 or later.
-- Role collection enabled in the Agent. Set `collect_roles.enabled: true` in `conf.d/postgres.d/conf.yaml` and restart the Agent. `collect_roles.enabled` is `false` by default. To confirm data is flowing for a given instance, call `GET /access/status`. See [Using the API](#using-the-api) for more information.
 
-## Query role and access data
+## Setup
 
-Role Observability data is available through the Datadog API and the [Datadog MCP server][2].
+Role collection is off by default. To turn it on:
+
+1. In `conf.d/postgres.d/conf.yaml`, add `collect_roles` to each instance you want to collect roles from. The instance must have `dbm: true`:
+
+   ```yaml
+   init_config:
+   instances:
+     - dbm: true
+       host: localhost
+       port: 5432
+       username: datadog
+       password: 'ENC[datadog_user_database_password]'
+       collect_roles:
+         enabled: true
+   ```
+
+1. Restart the Agent.
+1. Confirm that role counts appear in the **Access** column on the [Schemas page][5], or call `GET /access/status` for the instance. See [Using the API](#using-the-api) for more information.
+
+## View and query role and access data
+
+Role Observability data is available on the [Schemas page][5] in Datadog, through the Datadog API, and through the [Datadog MCP server][2].
 
 Role Observability computes answers from the latest role and privilege snapshots that Database Monitoring collected. It evaluates collected permissions, including ownership, PUBLIC, inherited memberships, `SET ROLE`, and supported database `CONNECT` and schema `USAGE` checks. A usable permission does not guarantee that a query succeeds. View dependencies, function bodies and called functions, and row-level security policies are outside this calculation. Missing dependency analysis alone does not make the permission calculation partial.
 
 Role Observability reads collected metadata only: it does not connect to your database, run queries as the role, or change any grant.
+
+### Using the Schemas page
+
+On the [Schemas page][5], the **Access** column shows how many roles have usable permissions on each PostgreSQL table. The column appears when the page is filtered to PostgreSQL, or when it shows all database types and your organization has a PostgreSQL instance. A dash (—) means that the count is unavailable. Hover over the dash to see why.
+
+Click a role count, or open a table and select the **Access** tab, to see:
+
+- Each role that can access the table, with its type, privileges, grant option, and the sources of its access, such as a direct grant, an inherited role, or PUBLIC
+- Whether the table is granted to PUBLIC, and with which privileges
+- When the privileges were collected
+
+If the table exists on more than one instance, database, or schema, use the **Instance** menu to choose which one to view. Roles whose only access comes from PUBLIC are hidden by default. To include them, select **Show roles with only PUBLIC access**.
 
 ### Using the MCP Server
 
@@ -124,7 +153,7 @@ The application key must belong to a user or service account with the [**Databas
 `GET /access/instances` lists instances with live role data and the databases collected on each one. `filter[search]` matches instances in two ways, both case-insensitive:
 
 - **Instance name:** any part of the name. The instance lists every collected database.
-- **Database name:** the full name of a logical database collected on the instance, which finds a shared host that holds many databases. Partial database names do not match. An instance found only by database name lists just that database and sets `databases_filtered: true`.
+- **Database name:** the full name of a logical database collected on the instance, which finds a shared host that holds many databases. Partial database names do not match. An instance found only by database name lists only that database and sets `databases_filtered: true`.
 
 #### Summarize object permissions
 
@@ -213,7 +242,7 @@ Role Observability answers questions about who can access your PostgreSQL data. 
 - **Data refreshes every 10 minutes.** Role and privilege changes made between refresh cycles are not visible until the next one.
 - **Permission analysis does not evaluate query execution.** View dependencies, function bodies and called functions, and row-level security policies defined with `CREATE POLICY` are not evaluated. Usable permissions and object counts do not guarantee runtime access to underlying data.
 - **No data sensitivity classification.** Role Observability shows access to database objects. It does not describe the sensitivity of the data those objects contain. Pair it with a data classification tool to identify who can read sensitive columns or tables.
-- **APIs may change.** The feature is in open preview, so endpoint shapes, parameter names, and response formats can change before general availability.
+- **API endpoints may change.** The Role Observability endpoints are under `/api/unstable`, so endpoint shapes, parameter names, and response formats can change.
 
 ## Further reading
 
@@ -223,3 +252,4 @@ Role Observability answers questions about who can access your PostgreSQL data. 
 [2]: /mcp_server/
 [3]: /database_monitoring/
 [4]: /mcp_server/setup/
+[5]: https://app.datadoghq.com/databases/schemas
