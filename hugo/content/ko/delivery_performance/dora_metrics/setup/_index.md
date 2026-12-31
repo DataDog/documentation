@@ -11,23 +11,26 @@ description: Configure deployment event data sources for DORA Metrics including 
   Deployment Tracking, API, and CLI.
 further_reading:
 - link: /delivery_performance/dora_metrics/
-  tag: Documentation
+  tag: 설명서
   text: Learn about DORA Metrics
 - link: /delivery_performance/dora_metrics/calculation/
-  tag: Documentation
+  tag: 설명서
   text: Learn how the DORA metrics are calculated
 - link: /delivery_performance/dora_metrics/change_failure_detection/
-  tag: Documentation
+  tag: 설명서
   text: Learn about Change Failure Detection
 - link: /internal_developer_portal/catalog/
-  tag: Documentation
+  tag: 설명서
   text: Learn about the Catalog
+- link: /internal_developer_portal/catalog/entity_model/v3_migration/
+  tag: 설명서
+  text: 서비스 정의의 v3 마이그레이션
 - link: https://github.com/DataDog/datadog-ci
-  tag: Source Code
+  tag: 소스 코드
   text: Learn about the datadog-ci CLI tool
 title: Set up DORA Metrics
 ---
-## Overview {#overview}
+## 개요 {#overview}
 
 DORA Metrics tracks and measures your software delivery performance using deployment events. These events power all four key DORA metrics: deployment frequency, change lead time, change failure rate, and time to restore.
 
@@ -150,7 +153,7 @@ If the deployment CI job is running on the exact same Git revision that is being
 
 The `--skip-git` option can be provided to disable sending the repository URL and commit SHA. When this option is added, the Change Lead Time metric becomes unavailable.
 
-[1]: /ko/api/latest/dora-metrics/#send-a-deployment-event-for-dora-metrics
+[1]: /ko/api/latest/delivery-performance/#send-a-deployment-event
 [2]: https://github.com/DataDog/datadog-ci?tab=readme-ov-file#how-to-install-the-cli
 [3]: https://app.datadoghq.com/ci/settings/dora
 [4]: /ko/internal_developer_portal/catalog/
@@ -230,23 +233,32 @@ If your repositories are organized under [**GitLab groups or subgroups**][3] (fo
 `https://gitlab.com/my-org/group(/subgroup)/repo`),
 the automatic service path detection may not resolve correctly due to GitLab's nested group structure.
 
-To ensure that DORA metrics handle your service's source code paths correctly,
-you can use the following configuration in your service definition:
+DORA Metrics가 서비스의 소스 코드 경로를 올바르게 확인하려면 엔티티 정의에 코드 위치를 명시적으로 선언합니다. [엔티티 스키마 v3][4]에서 사용할 수 있는 `datadog.codeLocations` 속성을 사용합니다.
 
 ```yaml
-extensions:
-  datadoghq.com/dora-metrics:
-    source_patterns:
-      # All paths relative to the repository URL provided with the deployment
-      - **
-      # or specific paths related to this service (for monorepos)
-      - src/apps/shopist/**
-      - src/libs/utils/**
+apiVersion: v3
+kind: service
+metadata:
+  name: shopist
+datadog:
+  codeLocations:
+    # The repository that contains the service source code
+    - repositoryURL: https://gitlab.com/my-org/group/subgroup/repo.git
+      paths:
+        # Paths related to this service (for monorepos)
+        - src/apps/shopist/**
+        - src/libs/utils/**
 ```
+
+저장소의 모든 경로를 포함하려면 `paths`의 유일한 항목으로 `**`을 사용합니다.
+
+엔티티 정의가 v1, v2, v2.1 또는 v2.2를 사용하는 경우, [서비스 정의를 v3로 마이그레이션][5]을 참조하여 변환하세요.
 
 [1]: /ko/integrations/gitlab-source-code/
 [2]: https://app.datadoghq.com/integrations/gitlab-source-code?subPath=configuration
 [3]: https://docs.gitlab.com/user/group/
+[4]: /ko/internal_developer_portal/catalog/entity_model/?tab=v30
+[5]: /ko/internal_developer_portal/catalog/entity_model/v3_migration/
 
 {{% /tab %}}
 
@@ -272,9 +284,12 @@ To set up the integration:
 
 6. After the script completes, verify the integration status on the tile. The connected repositories and projects appear in the list.
 
+**참고**: Azure DevOps는 Datadog으로 풀 요청 레이블을 전송하지 않습니다. [변경 실패 감지][5] 및 [AI Impact의 PR 레이블 감지][4]의 PR 레이블 규칙은 Azure DevOps 저장소에서 사용할 수 없습니다.
+
 [1]: https://docs.datadoghq.com/ko/integrations/azure-devops-source-code/#connect-microsoft-entra-app
 [2]: https://app.datadoghq.com/integrations?search=azure%20devops&integrationId=azure-devops-source-code&subPath=configuration
 [3]: https://github.com/DataDog/azdevops-sci-hooks
+[4]: /ko/delivery_performance/ai_impact/setup/#pr-label-detection
 
 {{% /tab %}}
 
@@ -288,8 +303,9 @@ If the [Bitbucket Cloud Source Code integration][1] is not already installed, in
 
 When you create the workspace access token during [setup][3], grant at least the following scopes:
 
-- {{< ui >}}Repositories{{< /ui >}}: {{< ui >}}Read{{< /ui >}}, {{< ui >}}Write{{< /ui >}}
-- {{< ui >}}Pull requests{{< /ui >}}: {{< ui >}}Read{{< /ui >}}, {{< ui >}}Write{{< /ui >}}
+- {{< ui >}}Account{{< /ui >}}: {{< ui >}}Read{{< /ui >}}
+- {{< ui >}}Repositories{{< /ui >}}: {{< ui >}}Read{{< /ui >}}
+- {{< ui >}}Pull requests{{< /ui >}}: {{< ui >}}Read{{< /ui >}}
 - {{< ui >}}Webhooks{{< /ui >}}: {{< ui >}}Read and write{{< /ui >}}
 
 [1]: /ko/integrations/bitbucket-source-code/
@@ -326,57 +342,51 @@ Reporting commit 007f7f466e035b052415134600ea899693e7bb34 from repository git@gi
 
 If the source code of multiple services is present in the same repository, further actions are needed to ensure that the change lead time is calculated by taking into account only the commits affecting the specific service being deployed.
 
-To filter the commits measured to only the ones that affect the service, specify the source code glob file path patterns in the [service definition][4].
+서비스에 영향을 주는 커밋만 측정하려면 다음 두 가지 방법 중 하나로 [엔티티 정의][4]에 서비스 소스 코드 위치를 선언합니다.
 
-If the service definition contains a **full** GitHub or GitLab URL to the application folder, a single path pattern is automatically used. The link type must be **repo** and the link name must be either "Source" or the name of the service (`shopist` in the examples below).
+- **[코드 위치](#declare-code-locations-schema-v3) (권장)**: `datadog.codeLocations` 속성은 서비스와 저장소 및 glob 경로 패턴 목록을 명시적으로 매핑합니다. [엔티티 스키마 v3][7]가 필요합니다.
+- **[저장소 링크](#declare-a-repository-link)**: 저장소 링크는 전체 저장소 URL을 사용하여 애플리케이션 폴더를 가리킵니다. 단일 경로 패턴이 자동으로 파생됩니다.
+
+서비스에 두 가지가 모두 정의된 경우, `datadog.codeLocations`만 사용하여 커밋을 필터링합니다.
+
+#### 코드 위치 선언 (스키마 v3) {#declare-code-locations-schema-v3}
+
+`datadog.codeLocations` 속성은 서비스 코드가 포함된 저장소를 지정하고, 해당 저장소 내에서 서비스에 속하는 `paths`을 [glob][8] 목록으로 지정합니다.
+
+{{< code-block lang="yaml" filename="entity.datadog.yaml" >}}
+apiVersion: v3
+kind: service
+metadata:
+  name: shopist
+datadog:
+  codeLocations:
+    - repositoryURL: https://github.com/organization/example-repository.git
+      paths:
+        - src/apps/shopist/**
+        - src/libs/utils/**
+{{< /code-block >}}
+
+이 예시에서 `shopist` 서비스에 대한 DORA Metrics는 `src/apps/shopist/**` 또는 `src/libs/utils/**` 내의 변경 사항이 포함된 Git 커밋만 고려합니다. 저장소의 모든 경로를 포함하려면 `paths`의 유일한 항목으로 `**`를 사용합니다.
+
+엔티티 정의가 v1, v2, v2.1 또는 v2.2를 사용하는 경우, [서비스 정의를 v3로 마이그레이션][7]을 참조하여 변환하세요.
+
+#### 저장소 링크 선언 {#declare-a-repository-link}
+
+엔티티 정의에 애플리케이션 폴더를 가리키는 **전체** 저장소 URL이 포함되어 있으면, 단일 경로 패턴이 자동으로 사용됩니다. 링크 유형은 **repo**여야 하며, 링크 이름은 Source 또는 서비스의 이름(아래 예시의 `shopist`)이어야 합니다. `provider`의 값을 소스 코드 제공업체인 `github`, `gitlab`, `azure` 또는 `bitbucket` 중 하나로 설정합니다.
 
 **Example (schema version v2.2):**
-{{< tabs >}}
-{{% tab "GitHub" %}}
 
-```yaml
+{{< code-block lang="yaml" filename="service.datadog.yaml" >}}
 links:
   - name: shopist
     type: repo
     provider: github
     url: https://github.com/organization/example-repository/tree/main/src/apps/shopist
-```
-{{% /tab %}}
-{{% tab "GitLab" %}}
+{{< /code-block >}}
 
-```yaml
-links:
-  - name: shopist
-    type: repo
-    provider: gitlab
-    url: https://gitlab.com/organization/example-repository/-/tree/main/src/apps/shopist?ref_type=heads
-```
-{{% /tab %}}
-{{% tab "Azure DevOps" %}}
+DORA Metrics for the `shopist` service only consider the Git commits that include changes within `src/apps/shopist/**`.
 
-```yaml
-links:
-  - name: shopist
-    type: repo
-    provider: azure
-    url: https://dev.azure.com/organization/project/_git/example-repository?path=/src/apps/shopist
-```
-{{% /tab %}}
-{{< /tabs >}}
-
-DORA Metrics for the `shopist` service only consider the Git commits that include changes within `src/apps/shopist/**`. You can configure more granular control of the filtering with `extensions[datadoghq.com/dora-metrics]`.**Example (schema version v2.2):**
-
-```yaml
-extensions:
-  datadoghq.com/dora-metrics:
-    source_patterns:
-      - src/apps/shopist/**
-      - src/libs/utils/**
-```
-
-DORA Metrics for the service `shopist` only consider the Git commits that include changes within `src/apps/shopist/**` or `src/libs/utils/**`.
-
-If the two metadata entries are defined for a service, only `extensions[datadoghq.com/dora-metrics]` is considered to filter the commits.
+어떤 경로가 서비스에 매핑되는지 더 세밀하게 제어하려면 대신 [코드 위치](#declare-code-locations-schema-v3)를 선언합니다.
 
 ## Customize Change Failure Detection {#customize-change-failure-detection}
 
@@ -394,7 +404,11 @@ DORA Metrics automatically identifies failed deployments to calculate change fai
 
 For detailed information about how detection works and how to customize rules, see the [Change Failure Detection documentation][5].
 
-## Further Reading {#further-reading}
+## 추가 구성 {#additional-configuration}
+
+Delivery Performance 일반 설정은 저장소의 자동화 봇도 식별합니다. 해당 구성은 DORA Metrics와 AI Impact 모두에 영향을 미칩니다. 자세한 내용은 [자동화 봇 식별][9] 문서를 참조하세요.
+
+## 추가 자료 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -404,3 +418,6 @@ For detailed information about how detection works and how to customize rules, s
 [4]: /ko/internal_developer_portal/catalog/entity_model/
 [5]: /ko/delivery_performance/dora_metrics/change_failure_detection/
 [6]: https://app.datadoghq.com/ci/settings/dora
+[7]: /ko/internal_developer_portal/catalog/entity_model/v3_migration/
+[8]: https://en.wikipedia.org/wiki/Glob_(programming)
+[9]: /ko/delivery_performance/ai_impact/setup/#identify-automation-bots

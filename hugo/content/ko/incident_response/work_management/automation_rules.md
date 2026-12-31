@@ -6,6 +6,9 @@ further_reading:
 - link: /incident_response/work_management
   tag: 설명서
   text: Work Management에 대해 자세히 알아보기
+- link: https://www.datadoghq.com/blog/work-management/
+  tag: 블로그
+  text: Centralize human and agentic work with Datadog Work Management
 title: 작업 항목 자동화 규칙
 ---
 ## 개요 {#overview}
@@ -25,8 +28,8 @@ Work Item Automation Rules는 특정 조건이 충족될 때 자동으로 액션
 자동화 규칙을 구성하려면 다음 단계를 따르세요.
 1. **[Work Management > 설정][1]**으로 이동합니다.
 1. 자동화 규칙을 생성할 프로젝트를 선택합니다.
-1. **Automation**을 선택합니다.
-1. **New Rule**을 클릭합니다.
+1. Automation Rules**를 선택합니다.**
+1. **Create rule**을 클릭합니다.
 
 구성에 다음 내용을 추가합니다.
 
@@ -35,10 +38,13 @@ Work Item Automation Rules는 특정 조건이 충족될 때 자동으로 액션
     1. 작업 항목의 상태가 변경될 때
     1. 작업 항목 속성이 추가되거나 삭제될 때
     1. 작업 항목이 승인되거나 거부될 때
-1. **워크플로 선택** - [Workflow Automation][2]을(를) 사용하여 다음과 같은 액션을 자동화합니다.
-    1. 팀 구성원에게 작업 항목 할당
-    1. 코멘트 추가
-    1. 해결된 작업 항목 닫기
+1. **액션 선택** - 규칙이 실행될 때 수행할 작업을 선택합니다.
+    - **Trigger workflow** - [Workflow Automation][2]을 사용하여 다음과 같은 액션을 자동화합니다.
+        - 팀 구성원에게 작업 항목 할당
+        - 코멘트 추가
+        - 해결된 작업 항목 닫기
+    - **Assign agent** - [맞춤형 에이전트][3] 또는 [Bits Code][4]와 같은 에이전트에게 작업 항목을 할당합니다.
+    - **Route to Jira**, **Route to ServiceNow** 또는 **Route to Linear** - 통합 템플릿에서 타사 티켓을 생성합니다. 자세한 내용은 Notifications 및 Integrations 페이지의 [타사 티켓][5] 섹션을 참조하세요.
 1. **규칙 활성화 및 이름 지정** - 규칙에 구체적인 이름을 설정하고 활성화 또는 비활성화 여부를 선택합니다.
 
 
@@ -48,3 +54,6 @@ Work Item Automation Rules는 특정 조건이 충족될 때 자동으로 액션
 
 [1]: https://app.datadoghq.com/work/settings
 [2]: /ko/actions/workflows/
+[3]: /ko/incident_response/work_management/ai/custom_agents/
+[4]: /ko/bits_ai/bits_code/
+[5]: /ko/incident_response/work_management/notifications_integrations/#third-party-tickets

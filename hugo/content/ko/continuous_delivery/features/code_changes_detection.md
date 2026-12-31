@@ -25,11 +25,6 @@ CD Visibility는 미리 보기로 제공되고 있습니다. 액세스 권한은
 
 {{< img src="continuous_delivery/features/code_changes_tab.png" alt="변경 탐지 기능에 대한 Code Changes 탭" style="width:100%;">}}
 
-또한 [Recent Code Changes][3] 페이지의 {{< ui >}}Deployments{{< /ui >}} 열에는 특정 커밋이 포함된 모든 배포에 대한 서비스 및 환경 세부 정보가 표시됩니다. 이 뷰를 통해 코드 변경 사항이 배포되었는지, 어디에 배포되었는지 빠르게 파악할 수 있습니다.
-서비스 값 위에 마우스를 올리면 서비스가 일반적으로 배포되는 위치를 기준으로 배포가 예상되는 모든 환경에 도달했는지 확인할 수 있습니다.
-
-{{< img src="continuous_delivery/features/recent_code_changes_deployments.png" alt="Recent Code Changes 페이지의 배포 표시" style="width:100%;">}}
-
 코드 변경 사항은 다음 배포에 대해서만 탐지됩니다.
 - Catalog에 파일 경로 사양이 정의된 서비스(`@deployment.service`)가 있습니다(자세한 내용은 [설정 지침](#specify-service-file-path-patterns) 참조).
 - 환경(`@deployment.env`)이 있습니다.
@@ -174,6 +169,5 @@ extensions:
 
 [1]: https://git-scm.com/docs/git-log
 [2]: https://app.datadoghq.com/ci/deployments/executions
-[3]: https://app.datadoghq.com/ci/commits
 [4]: /ko/internal_developer_portal/catalog/entity_model/
 [5]: /ko/internal_developer_portal/catalog/

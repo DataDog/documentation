@@ -17,7 +17,7 @@ title: 'Apache Airflow の Data Observability: Jobs Monitoring を有効にす�
 ---
 [Data Observability: Jobs Monitoring][1] は、Apache Airflow DAG によって実行されるワークフローのパフォーマンスと信頼性を可視化します。
 
-## セットアップ{#setup}
+## セットアップ {#setup}
 
 Airflow プラットフォームを選択し、セットアップ手順に従ってください。
 
@@ -84,7 +84,7 @@ Airflow プラットフォームを選択し、セットアップ手順に従っ
    export OPENLINEAGE_NAMESPACE=${AIRFLOW_ENV_NAME}
    ```
    * `<DD_API_KEY>` を有効な [Datadog API キー][4] に置き換えてください。
-   * `<DD_SITE>` は、自分の Datadog サイト (例:{{< region-param key="dd_site" code="true" >}}) に置き換えてください。
+   * `<DD_SITE>` は、自分の Datadog サイト (例:{{< region-param key="dd_site" code="true" >}})。
    * `<YOUR_EXISTING_URL>` と `<YOUR_EXISTING_API_KEY>` を、既存の OpenLineage トランスポート構成に置き換えてください。
 
    この例では、OpenLineage イベントは既存のシステムと Datadog の両方に送信されます。各トランスポートに一意の名前を付けることで (上記の例の `EXISTING` や `DATADOG` など)、複数のトランスポートを構成できます。
@@ -635,6 +635,10 @@ DAG で `user_defined_macros` が設定されている場合、タスクテン�
 
 ### 特定の DAG を Jobs Monitoring から除外する {#exclude-specific-dags-from-jobs-monitoring}
 
+このメソッドは、`apache-airflow-providers-openlineage` のバージョンによって異なります。
+
+{{< tabs >}}
+{{% tab "プロバイダー 2.19.0 以降" %}}
 <div class="alert alert-info"> <code>emission_policy</code> 構成には <code>apache-airflow-providers-openlineage</code> 2.19.0 以降 (Airflow 2.11 以降を必要とする) が必要です。</div>
 
 特定の DAG が Datadog に OpenLineage イベントを送信しないようにするには、各 DAG の `emission_policy` ルールを Airflow 構成の `[openlineage]` セクションに追加します。
@@ -655,10 +659,28 @@ emission_policy = [{"scope": {"dag_id": "^staging_.*"}, "match_mode": "regex", "
 
 `emission_policy` は、Airflow 構成のオーバーライドや `AIRFLOW__OPENLINEAGE__EMISSION_POLICY` 環境変数など、プラットフォームの他の OpenLineage プロバイダーオプションの設定と同じ方法で設定してください。変更を適用するには、Airflow スケジューラーとワーカーを再起動します。
 
-追加のスコープと制御については、[OpenLineage の送信ポリシーに関するドキュメント][9]を参照してください。
+追加のスコープと制御については、[OpenLineage の送信ポリシーに関するドキュメント](https://airflow.apache.org/docs/apache-airflow-providers-openlineage/stable/emission_policy.html)を参照してください。
+{{% /tab %}}
+
+{{% tab "以前のプロバイダーバージョン" %}}
+<div class="alert alert-info">ご使用のバージョンが <code>apache-airflow-providers-openlineage</code> 2.19.0 より前の場合、このメソッドを使用してください。このバージョンでは <code>emission_policy</code>をサポートしていません。このメソッドには <code>openlineage-python</code> 1.23.0 以降が必要です。</div>
+
+Airflow のスケジューラーとワーカーの両方で `OPENLINEAGE__FILTERS` 環境変数を、**一致するすべての DAG 名を除外する**ように設定してください:
+
+```
+OPENLINEAGE__FILTERS=[{"type":"regex","regex":"^<YOUR_DAG_ID>(\\.|$)"}]
+```
+
+OpenLineage のジョブ名は、DAG 実行イベントの場合は `<dag_id>`、タスク実行イベントの場合は `<dag_id>.<task_id>` となるため、このパターンでは DAG とそのすべてのタスクが除外されます。複数の DAG を除外するには、`^(dag_one|dag_two)(\\.|$)` のような正規表現の選択パターンを使用してください。
+
+`OPENLINEAGE__FILTERS`は Airflow プロバイダーのオプションではなく、OpenLineage クライアントのオプションです。`AIRFLOW__OPENLINEAGE__FILTERS` を設定しても効果はありません。
+
+変更を適用するには、Airflow スケジューラーとワーカーを再起動します。その他のフィルタオプションについては、[OpenLineage クライアント設定ドキュメント](https://openlineage.io/docs/client/python/configuration/)を参照してください。
+{{% /tab %}}
+{{< /tabs >}}
 
 
-## 参考資料{#further-reading}
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -670,4 +692,3 @@ emission_policy = [{"scope": {"dag_id": "^staging_.*"}, "match_mode": "regex", "
 [6]: https://openlineage.io/docs/integrations/dbt/
 [7]: https://docs.aws.amazon.com/mwaa/latest/userguide/samples-dbt.html
 [8]: https://airflow.apache.org/docs/apache-airflow-providers-openlineage/stable/spark.html#automatic-injection
-[9]: https://airflow.apache.org/docs/apache-airflow-providers-openlineage/stable/emission_policy.html

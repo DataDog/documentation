@@ -1,5 +1,5 @@
 ---
-description: Renommez, fusionnez ou divisez des environnements pour les spans APM
+description: Renommez, fusionnez ou divisez des environnements pour la télémétrie
   avec des règles de remappage d'environnement, sans modifier la configuration du
   traceur ni redéployer de code.
 further_reading:
@@ -8,13 +8,9 @@ further_reading:
   text: Règles de remappage de service
 title: Règles de remappage d'environnement
 ---
-{{< callout url="https://www.datadoghq.com/product-preview/env-remapping/" header="Rejoignez la Preview !" >}}
-Le remappage d'environnement est en version Preview. Pour demander l'accès, remplissez ce formulaire.
-{{< /callout >}}
-
 ## Présentation {#overview}
 
-Les règles de remappage d'environnement vous permettent de renommer, fusionner ou diviser des environnements depuis Datadog. Les règles mettent à jour les valeurs `env` des spans APM sans modifier la configuration du traceur ni redéployer de code.
+Les règles de remappage d'environnement vous permettent de renommer, fusionner ou diviser des environnements depuis Datadog. Les règles mettent à jour les valeurs `env` des données APM, des métriques et des logs sans modifier la configuration du traceur ni redéployer de code.
 
 ## Prérequis {#prerequisites}
 
@@ -24,7 +20,8 @@ La création, la modification ou la suppression de règles de remappage d'enviro
 
 1. Dans Datadog, accédez à {{< ui >}}APM{{< /ui >}} > {{< ui >}}Catalog{{< /ui >}} > {{< ui >}}Manage{{< /ui >}} > {{< ui >}}Service Tags Remapping{{< /ui >}}.
 1. Cliquez sur {{< ui >}}Add Env Rule{{< /ui >}}.
-1. Utilisez la barre de recherche pour sélectionner un ou plusieurs environnements à remapper.
+1. Utilisez la barre de recherche pour créer une requête ciblant les environnements à remapper.
+  - La requête prend en charge tous les tags et les attributs suivants : `@language`, `@http.endpoint`, `@http.method`, `@peer.*`. 
 1. Saisissez un nom d'environnement unique dans la zone de texte. Un aperçu des noms d'environnement s'affiche à mesure que vous tapez.
 
     Pour nommer des environnements en fonction de leurs tags, utilisez la syntaxe `{{tagName}}`. Si les valeurs de tag suivent un modèle, appliquez une expression régulière pour extraire la partie souhaitée dans le nom.
@@ -40,8 +37,8 @@ Une fois la règle enregistrée, il peut s'écouler environ une minute avant qu'
 
 Les règles de remappage d'environnement remplacent le tag `env` lors de l'ingestion. La création d'une règle ne modifie aucune configuration préexistante spécifiant un nom d'environnement. Les règles de remappage d'environnement prévalent sur toutes les autres configurations de nom d'environnement.
 
-- **Données impactées** : Le remappage d'environnement s'applique uniquement aux spans APM.
-- **Données historiques** : Les règles de remappage d'environnement s'appliquent uniquement aux spans ingérés pendant qu'une règle est active. Les données passées ne sont pas mises à jour rétroactivement. La suppression ou la modification d'une règle empêche son application aux nouvelles spans, mais ne met pas à jour les données précédemment ingérées.
+- **Données impactées** : Le remappage d'environnement s'applique uniquement à l'APM, aux métriques et aux logs.
+- **Données historiques** : Les règles de remappage d'environnement s'appliquent uniquement aux données ingérées pendant qu'une règle est active. Les données passées ne sont pas mises à jour rétroactivement. La suppression ou la modification d'une règle empêche son application aux nouvelles données, mais ne met pas à jour les données précédemment ingérées.
 - **Ordre de traitement des règles** : Les règles de remappage d'environnement s'appliquent dans l'ordre dans lequel elles ont été créées. Les règles situées en haut de la liste de remappage d'environnement prévalent sur les règles situées en dessous. Vous pouvez modifier l'ordre des règles.
 - **Expressions régulières** : Utilisez des expressions régulières pour définir de nouveaux noms d'environnement. Les quantificateurs gourmands ne sont pas autorisés à l'intérieur du groupe de capture.
 - **Interaction avec les règles de remappage de service** : Les règles de remappage d'environnement s'appliquent après les règles de remappage de service [2]. Si une règle de remappage de service modifie le tag `service`, le remappage d'environnement utilise le nom de service mis à jour lors de l'application d'une règle de remappage d'environnement.

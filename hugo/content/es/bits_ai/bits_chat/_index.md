@@ -37,9 +37,9 @@ title: Bits Chat
 ---
 ## Descripción general {#overview}
 
-Bits Chat le ayuda a buscar y actuar en todo Datadog mediante lenguaje natural. Pídale que investigue un incidente, explore su telemetría, cree un tablero o consulte sus datos con DDSQL, y le responderá en un chat conversacional en lugar de enviarlo a crear la consulta usted mismo.
+Bits Chat le ayuda a buscar y actuar en todo Datadog mediante lenguaje natural. Pídale que investigue un incidente, explore su telemetría, cree un panel o consulte sus datos con DDSQL, y le responderá en un chat conversacional en lugar de enviarlo a crear la consulta usted mismo.
 
-Bits Chat está disponible en la aplicación web de Datadog, la aplicación móvil y Slack. Consulte [Usar Bits Chat][1] para abrirlo desde cada superficie.
+Bits Chat está disponible en la aplicación web de Datadog, la aplicación móvil, Slack y Microsoft Teams. Consulte [Usar Bits Chat][1] para abrirlo desde cada superficie. Para usar Bits Chat en su terminal, pruebe [Bits CLI][5].
 
 {{< img src="bits_ai/getting_started/bits_assistant_full_page.png" alt="Interfaz de Bits Chat de página completa con tareas sugeridas" style="width:100%;">}}
 
@@ -60,7 +60,7 @@ Para gestionar este permiso para roles personalizados, puede [actualizar el rol]
 
 ### Acceso a datos a través de Bits Chat {#data-access-through-bits-chat}
 
-Bits Chat utiliza su rol de Datadog para obtener datos, por lo que solo puede acceder a los recursos que usted tiene permiso para visualizar o modificar. Por ejemplo, si su rol restringe el acceso a un conjunto específico de índices de logs, Bits Chat solo puede consultar logs de esos índices. De manera similar, si usted no tiene permiso para editar un tablero, Bits Chat no puede editar ese tablero en su nombre.
+Bits Chat utiliza su rol de Datadog para obtener datos, por lo que solo puede acceder a los recursos que usted tiene permiso para visualizar o modificar. Por ejemplo, si su rol restringe el acceso a un conjunto específico de índices de registros, Bits Chat solo puede consultar registros de esos índices. De manera similar, si usted no tiene permiso para editar un panel, Bits Chat no puede editar ese panel en su nombre.
 
 ## Historial de chat {#chat-history}
 
@@ -75,6 +75,12 @@ Los chats son privados de forma predeterminada. Para compartir uno, haga clic en
 <div class="alert alert-warning">Los chats compartidos muestran datos recuperados con sus permisos. Verifique el chat antes de compartirlo.</div>
 
 Los enlaces compartidos caducan automáticamente (consulte la fecha de caducidad en el cuadro de diálogo {{< ui >}}Share Chat{{< /ui >}}). Para dejar de compartir, abra {{< ui >}}Share Chat{{< /ui >}} y seleccione {{< ui >}}Private Chat{{< /ui >}}.
+
+## Turbo mode {#turbo-mode}
+
+En la aplicación web de Datadog, Bits Chat tiene dos modos, {{< ui >}}Standard{{< /ui >}} y {{< ui >}}Turbo{{< /ui >}}. Turbo mode devuelve respuestas más rápidas de la misma calidad. Una respuesta Turbo puede consumir hasta el doble de [AI Credits][6] que una respuesta Standard. Para cambiar de modo, seleccione {{< ui >}}Standard{{< /ui >}} o {{< ui >}}Turbo{{< /ui >}} en la entrada del chat.
+
+El uso de Turbo cuenta como uso de Bits Chat y está sujeto a los mismos [AI Credit limits][7] que el uso de Standard. La métrica `datadog.estimated_usage.bits_chat.ai_credits` no tiene ninguna etiqueta que separe el uso de Turbo del uso de Standard.
 
 ## Informes {#reports}
 
@@ -93,3 +99,6 @@ Utilice estos conocimientos para comprender los patrones de adopción, identific
 [2]: /es/account_management/rbac/?tab=datadogapplication#update-a-role
 [3]: https://app.datadoghq.com/ask
 [4]: https://app.datadoghq.com/ask/usage
+[5]: /es/bits_ai/bits_chat/bits_cli/
+[6]: /es/account_management/billing/ai_credits/
+[7]: /es/account_management/billing/ai_credit_limits/

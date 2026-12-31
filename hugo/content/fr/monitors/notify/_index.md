@@ -23,9 +23,9 @@ further_reading:
     Datadog
 title: Notifications
 ---
-## Vue d'ensemble {#overview}
+## Présentation {#overview}
 
-Les notifications sont un composant clé des monitors qui tiennent votre équipe informée des problèmes et facilitent le dépannage. Lors de la [création de votre monitor][1], configurez votre réponse pour :
+Les notifications sont un composant clé des monitors qui tiennent votre équipe informée des problèmes et facilitent le dépannage. Lors de la [création de votre monitor][1], configurez votre réponse pour :
 - Rédiger un message exploitable.
 - Déclencher un workflow ou créer un workflow à partir d'un monitor.
 - [Créer automatiquement un work item][2].
@@ -34,18 +34,18 @@ Les notifications sont un composant clé des monitors qui tiennent votre équipe
 ## Construction de titres et de messages efficaces {#constructing-effective-titles-and-messages}
 
 Cette approche permet de garantir que les titres et les messages de vos monitors sont clairs, exploitables et adaptés aux besoins de votre public.
-- **Titres uniques** : Ajoutez un titre unique à votre monitor (ceci est obligatoire). Pour les monitors à alertes multiples, certaines balises identifiant votre périmètre de déclenchement sont insérées automatiquement. Vous pouvez utiliser des [variables de tag][3] pour améliorer la précision.
-- **Champ de message** : Le champ de message prend en charge le [formatage Markdown][4] standard et les [variables][5]. Utilisez des [variables conditionnelles][6] pour moduler le texte de notification envoyé à différents contacts avec [@notifications](#notifications). Utilisez des [variables de modèle synthétique][23] pour enrichir le message d'alerte avec le contexte d'échec des tests synthétiques.
+- **Titres uniques** : Ajoutez un titre unique à votre monitor (ceci est obligatoire). Pour les monitors à alertes multiples, certains tags identifiant votre périmètre de déclenchement sont insérés automatiquement. Vous pouvez utiliser des [variables de tag][3] pour améliorer la précision.
+- **Champ de message** : Le champ de message prend en charge le [formatage Markdown][4] standard et les [variables][5]. Utilisez des [variables conditionnelles][6] pour moduler le texte de notification envoyé à différents contacts avec [@notifications](#notifications). Utilisez des [variables de modèle synthétique][23] pour enrichir le message d'alerte avec le contexte d'échec des tests synthétiques.
 
 <div class="alert alert-info"> La prise en charge du formatage Markdown diffère selon la méthode de notification. Certains canaux ne prennent en charge qu'un sous-ensemble de la syntaxe Markdown.
 <ul> 
-  <li/>Notifications Slack : Prennent en charge le formatage de base (gras, italique, code en ligne, liens). Les en-têtes Markdown (par exemple, <code>#</code>, <code>##</code>) et les tableaux ne sont pas rendus ; ils apparaissent sous forme de texte brut.
-  <li/>Notifications par e-mail : Prise en charge du formatage de base (gras, italique, code en ligne, liens). Les tableaux ne sont pas rendus sous forme de tableaux Markdown et apparaissent sous forme de texte brut dans le corps du message.
+  <li/>Notifications Slack : Prennent en charge le formatage de base (gras, italique, code en ligne, liens). Les en-têtes Markdown (par exemple, <code>#</code>, <code>##</code>) et les tableaux ne sont pas rendus ; ils apparaissent sous forme de texte brut.
+  <li/>Notifications par e-mail : Prise en charge du formatage de base (gras, italique, code en ligne, liens). Les tableaux ne sont pas rendus sous forme de tableaux Markdown et apparaissent sous forme de texte brut dans le corps du message.
 </ul>
 </div>
 
 {{% collapse-content title="Exemple de message de monitor" level="h3" expanded=false %}}
-Le message du monitor inclut généralement des étapes détaillées permettant de résoudre le problème. Exemple :
+Le message du monitor inclut généralement des étapes détaillées permettant de résoudre le problème. Exemple :
 
 ```text
 {{#is_alert}} <-- conditional variable
@@ -71,7 +71,7 @@ Datadog recommande d'utiliser les [règles de notification de monitor][22] pour 
 
 Dans les règles de notification comme dans les monitors individuels, vous pouvez utiliser une `@notification` pour ajouter un membre d'équipe, une intégration, un workflow ou un work item à votre notification. Au fur et à mesure que vous tapez, Datadog recommande automatiquement les options existantes dans un menu déroulant. Cliquez sur une option pour l'ajouter à votre notification. Alternativement, cliquez sur {{< ui >}}@ Add Mention{{< /ui >}}, {{< ui >}}Add Workflow{{< /ui >}} ou {{< ui >}}Add Case{{< /ui >}}.
 
-Une @notification doit comporter un espace entre elle et le dernier caractère de la ligne :
+Une @notification doit comporter un espace entre elle et le dernier caractère de la ligne :
 
 | Format correct | Format incorrect |
 |------------------|-------------------|
@@ -93,12 +93,18 @@ Une @notification doit comporter un espace entre elle et le dernier caractère d
 {{% notifications-email %}}
 {{% /collapse-content %}}
 
+### Regroupement des notifications par fil {#threading-notifications}
+
+Les notifications de moniteur envoyées via les [règles de notification][22] prennent en charge le regroupement par fil pour [Slack][24], [Microsoft Teams][25] et [Google Chat][26]. Les notifications envoyées à `@-handles` directement dans le message du moniteur ne sont pas regroupées par fil.
+
+Pour obtenir des instructions de configuration, connaître les types de mentions pris en charge et vérifier la disponibilité selon les sites, consultez [Regroupement des notifications par fil][27].
+
 ### Modification en masse des @-handles de monitor {#bulk-editing-monitor-handles}
-Datadog prend en charge la modification des destinataires des messages d'alerte sur plusieurs monitors à la fois. Utilisez cette fonctionnalité pour ajouter, supprimer ou remplacer efficacement des `@-handles` dans le corps du message du monitor. Exemples de cas d'utilisation :
+Datadog prend en charge la modification des destinataires des messages d'alerte sur plusieurs monitors à la fois. Utilisez cette fonctionnalité pour ajouter, supprimer ou remplacer efficacement des `@-handles` dans le corps du message du monitor. Exemples de cas d'utilisation :
 
 - **Échanger un handle** : Remplacez un handle par un autre sur plusieurs monitors. Par exemple, remplacez `@pagerduty-sre` par `@oncall-sre`. Vous pouvez également remplacer un handle par plusieurs handles, par exemple en remplaçant `@pagerduty-sre` par `@pagerduty-sre` et `@oncall-sre`, pour prendre en charge la pagination double ou une couverture d'alerte étendue.
-- **Ajouter un handle** : Ajoutez un nouveau destinataire sans supprimer ceux existants. Par exemple, ajoutez `@slack-infra-leads` à tous les monitors sélectionnés.
-- **Supprimer un handle** : Supprimez un handle spécifique des messages du monitor. Par exemple, supprimez `@webhook-my-legacy-event-intake`.
+- **Ajouter un handle** : Ajoutez un nouveau destinataire sans supprimer ceux existants. Par exemple, ajoutez `@slack-infra-leads` à tous les monitors sélectionnés.
+- **Supprimer un handle** : Supprimez un handle spécifique des messages du monitor. Par exemple, supprimez `@webhook-my-legacy-event-intake`.
 
 ## Workflows {#workflows}
 Vous pouvez déclencher un [workflow automation][8] ou créer un nouveau workflow à partir d'un monitor.
@@ -108,7 +114,7 @@ Avant d'ajouter un workflow à un monitor, [ajoutez un déclencheur de monitor a
 Après avoir ajouté le déclencheur de monitor, [ajoutez un workflow existant à votre monitor][10] ou créez un nouveau workflow. Pour créer un nouveau workflow à partir de la page des monitors :
 
 1. Cliquez sur {{< ui >}}Add Workflow{{< /ui >}}.
-1. Cliquez sur l'icône {{< ui >}}+{{< /ui >}} et sélectionnez un Blueprint, ou sélectionnez {{< ui >}}Start From Scratch{{< /ui >}}.
+1. Cliquez sur l'icône {{< ui >}}\+{{< /ui >}} et sélectionnez un Blueprint, ou sélectionnez {{< ui >}}Start From Scratch{{< /ui >}}.
    {{< img src="/monitors/notifications/create-workflow.png" alt="Cliquez sur le bouton + pour ajouter un nouveau workflow" style="width:90%;">}}
 
 Pour plus d'informations sur la création d'un workflow, consultez [Build workflows][11].
@@ -122,11 +128,11 @@ Lorsqu'un incident est créé à partir d'un monitor, les [valeurs de champ][13]
 
 Les notifications de monitor incluent du contenu tel que la requête du monitor, les @-mentions utilisées, les snapshots de métriques (pour les monitors de métriques) et des liens vers les pages pertinentes dans Datadog. Vous avez la possibilité de choisir le contenu que vous souhaitez inclure ou exclure des notifications pour chaque monitor.
 
-<div class="alert alert-danger">Les métriques de distribution avec des agrégateurs de centile (tels que `p50`, `p75`, `p95` ou `p99`) ne génèrent pas de graphique snapshot dans les notifications. </div>
+<div class="alert alert-danger">Les métriques de distribution avec des agrégateurs de percentiles (tels que <code>p50</code>, <code>p75</code>, <code>p95</code>, ou <code>p99</code>) ne génèrent pas de graphique instantané dans les notifications. </div>
 
 {{< img src="monitors/notifications/monitor_notification_presets.png" alt="Définir un préréglage de monitor" style="width:70%;" >}}
 
-Les options disponibles sont :
+Les options disponibles sont :
 
 - {{< ui >}}Default{{< /ui >}} : Aucun contenu n'est masqué.
 - {{< ui >}}Hide Query{{< /ui >}} : Supprimer la requête du monitor du message de notification.
@@ -148,7 +154,7 @@ Par exemple, configurez le monitor sur `stop renotifying after 1 occurrence` pou
 
 Si le renvoi de notifications est activé, vous pouvez définir un message de réaffectation. Celui-ci est envoyé lorsque le monitor conserve l'un des états indiqués pendant la période de votre choix.
 
-Le message de réaffectation peut être ajouté de plusieurs façons :
+Le message de réaffectation peut être ajouté de plusieurs façons :
 
 * Dans le bloc `{{#is_renotify}}` dans le message de notification d'origine (recommandé).
 * Dans le champ {{< ui >}}Renotification message{{< /ui >}} de la section {{< ui >}}Configure notifications and automations{{< /ui >}}.
@@ -172,7 +178,7 @@ Ajoutez des métadonnées (Priorité, Tags, Datadog Team) à votre monitor. La p
 Ajoutez une priorité (facultatif) associée à vos monitors. Les valeurs vont de P1 à P5, P1 étant la priorité la plus élevée et P5 la plus basse.
 Pour remplacer la priorité du monitor dans le message de notification, utilisez `{{override_priority 'Pi'}}` where `Pi` est compris entre P1 et P5.
 
-Par exemple, vous pouvez définir des priorités différentes pour les notifications `alert` et `warning` :
+Par exemple, vous pouvez définir des priorités différentes pour les notifications `alert` et `warning` :
 
 ```
 {{#is_alert}}
@@ -199,7 +205,7 @@ Trouvez plus d'informations sur cette fonctionnalité dans [Configure Monitors][
 
 Après avoir défini votre monitor, testez les notifications avec le bouton {{< ui >}}Test Notifications{{< /ui >}} en bas à droite de la page du monitor.
 
-Les notifications de test sont prises en charge pour les [monitor types][19] suivants : host, métrique, anomalie, singularité, prévision, logs, rum, apm, intégration (vérification uniquement), process (vérification uniquement), réseau (vérification uniquement), check personnalisé, événement et composite.
+Les notifications de test sont prises en charge pour les [monitor types][19] suivants : host, métrique, anomalie, singularité, prévision, logs, rum, apm, intégration (check uniquement), process (check uniquement), réseau (check uniquement), check personnalisé, événement et composite.
 
 1. Depuis la fenêtre contextuelle des notifications de test, choisissez la transition de monitor à tester et le groupe (disponible uniquement si la requête comporte un [grouping][20]). Vous ne pouvez tester que les états disponibles dans la configuration du monitor pour les seuils spécifiés dans les conditions d'alerte. Les [Recovery thresholds][21] constituent une exception, car Datadog envoie une notification de rétablissement une fois que le monitor n'est plus en alerte ou qu'il ne présente aucune warn condition.
 
@@ -215,7 +221,7 @@ Les tag variables ne sont renseignées que dans le texte des Datadog child event
 
 ### Variables {#variables-test-notification}
 
-Les variables de message se remplissent automatiquement à partir d'un groupe disponible, sélectionné au hasard, en fonction du périmètre de la définition de votre monitor. Exemple :
+Les variables de message se remplissent automatiquement à partir d'un groupe disponible, sélectionné au hasard, en fonction du périmètre de la définition de votre monitor. Exemple :
 
 ```text
 {{#is_alert}}
@@ -223,7 +229,7 @@ Les variables de message se remplissent automatiquement à partir d'un groupe di
 {{/is_alert}}
 ```
 
-## Lectures complémentaires {#further-reading}
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -247,5 +253,9 @@ Les variables de message se remplissent automatiquement à partir d'un groupe di
 [19]: /fr/monitors/types
 [20]: /fr/monitors/configuration/
 [21]: /fr/monitors/guide/recovery-thresholds/
-[22]: /fr/monitors/notify/notification_rules
+[22]: /fr/monitors/notify/notification_rules/
 [23]: /fr/synthetics/notifications/template_variables/
+[24]: /fr/integrations/slack/
+[25]: /fr/integrations/microsoft-teams/
+[26]: /fr/integrations/google-hangouts-chat/
+[27]: /fr/monitors/notify/notification_rules/#notification-threading

@@ -94,7 +94,7 @@ La pestaña {{< ui >}}Errors & Warnings{{< /ui >}} muestra una lista de errores 
 
 El tipo de error se registra cuando la prueba de navegador interactúa con la página. Corresponde a los errores recopilados entre el momento en que se abre la página y el momento en que se puede interactuar con ella. El número máximo de errores que se pueden mostrar es 8, por ejemplo: 2 errores `network` + 6 errores `js`.
 
-### Recursos {#resources}
+### Resources {#resources}
 
 Haga clic en la píldora {{< ui >}}Resources{{< /ui >}} para acceder a la pestaña {{< ui >}}Resources{{< /ui >}} y examinar la combinación de solicitudes y activos, incluyendo el tiempo total de duración del paso bajo {{< ui >}}Fully Loaded{{< /ui >}} y el proveedor de CDN que sirve los recursos. 
 
@@ -137,6 +137,8 @@ Tamaño
 {{% /collapse-content %}}
 
 Para recursos Fetch y XHR, haga clic en una fila de recursos para ver sus encabezados y cuerpo de solicitud y respuesta. Los detalles de la carga útil solo están disponibles cuando {{< ui >}}Capture HTTP payloads{{< /ui >}} está habilitado en las [opciones avanzadas][28] de la prueba.
+
+Para revisar los payloads de forma masiva, exporte la ejecución de prueba como un archivo HAR. Abra la ejecución y haga clic en {{< ui >}}Actions{{< /ui >}} > {{< ui >}}Export as HAR{{< /ui >}}. Cuando {{< ui >}}Capture HTTP payloads{{< /ui >}} está habilitado, el archivo incluye los payloads de solicitud y respuesta de los recursos Fetch y XHR. Luego puede buscarlos sin conexión o en sus propias herramientas.
 
 ### Trazas de backend {#backend-traces}
 
@@ -255,7 +257,7 @@ Las alertas de sus [Synthetic test monitors] aparecen en la línea de tiempo en 
 [3]: https://web.dev/cls/
 [4]: https://web.dev/fid/
 [5]: /es/real_user_monitoring/
-[6]: /es/real_user_monitoring/application_monitoring/browser/monitoring_page_performance/#event-timings-and-core-web-vitals
+[6]: /es/real_user_monitoring/setup/enable_rum/track_ui_latency/?platform=browser#event-timings-and-core-web-vitals
 [7]: /es/tracing/trace_explorer/trace_view/
 [8]: /es/synthetics/settings/?tab=specifyvalue#apm-integration-for-browser-tests
 [9]: /es/synthetics/browser_tests/advanced_options/?tab=requestoptions#user-specified-locator
@@ -264,14 +266,14 @@ Las alertas de sus [Synthetic test monitors] aparecen en la línea de tiempo en 
 [12]: /es/continuous_testing/cicd_integrations/configuration/?tab=npm#test-files
 [13]: /es/synthetics/guide/synthetic-test-monitors/
 [14]: /es/synthetics/guide/uptime-percentage-widget/
-[15]: /es/real_user_monitoring/application_monitoring/browser/data_collected/#long-task-timing-metrics
+[15]: /es/real_user_monitoring/setup/data_collected/?platform=browser#long-task-timing-attributes
 [16]: /es/synthetics/guide/explore-rum-through-synthetics/
 [17]: /es/tracing/services/resource_page/
 [18]: https://app.datadoghq.com/event/explorer
 [19]: /es/continuous_testing/cicd_integrations
 [20]: /es/synthetics/browser_tests/?tab=requestoptions#define-alert-conditions
 [21]: /es/logs/guide/ease-troubleshooting-with-cross-product-correlation/#leverage-trace-correlation-to-troubleshoot-synthetic-tests
-[22]: /es/real_user_monitoring/explorer
+[22]: /es/real_user_monitoring/investigate_problems/explore_retained_data/
 [23]: /es/real_user_monitoring/session_replay
 [24]: /es/synthetics/browser_tests/?tab=requestoptions#fast-retry
 [25]: /es/synthetics/guide/step-duration/

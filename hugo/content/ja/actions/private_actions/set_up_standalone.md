@@ -2,78 +2,76 @@
 description: Docker または Helm を使用して、自身でデプロイおよび管理するスタンドアロンのプライベートアクションランナーをインストール、接続、管理、更新します。
 disable_toc: false
 further_reading:
-- link: actions/private_actions/
+- link: /actions/private_actions/
   tag: ドキュメント
-  text: Private Actions の概要
-- link: actions/private_actions/set_up_agent_based
+  text: プライベートアクションの概要
+- link: /actions/connections
   tag: ドキュメント
-  text: Datadog Agent でプライベートアクションランナーをセットアップする
-- link: actions/connections
-  tag: ドキュメント
-  text: コネクション
-title: スタンドアロンのプライベートアクションランナーをセットアップする
+  text: 接続
+title: スタンドアロンのプライベートアクションランナーのセットアップ
 ---
 ## 概要 {#overview}
 
-スタンドアロンのプライベートアクションランナーは、Docker または Helm を使用して Datadog Agent とは独立してインストールおよび管理できる専用コンテナです。これはサポートされており、メンテナンスモードになっています。セキュリティおよび安定性のアップデートは引き続き提供されますが、新機能の追加は予定されていません。新規デプロイの場合、および実行ポリシーを使用する場合は、代わりに Datadog Agent でランナーを実行してください。[Datadog Agent でプライベートアクションランナーをセットアップする][1] を参照してください。
+スタンドアロンのプライベートアクションランナーは、Docker または Helm を使用して Datadog Agent とは独立してインストールおよび管理できる専用コンテナです。スタンドアロンのプライベートアクションランナーはサポート対象ですがメンテナンスモードにあり、セキュリティと安定性に関するアップデートは引き続き提供されるものの、新機能の追加は予定されていません。
 
 ランナーのセットアップは 3 つのステップで行います。
 
 1. [**インストール**](#install-the-runner): Docker、Docker Compose、または Kubernetes を使用してランナーをインストールします。
-1. [**接続**](#connect-the-runner): コネクションを使用して、ランナーを Datadog に接続します。
-1. [**更新**](#update-the-runner): 新しいバージョンがリリースされたら、ランナーを更新します。
+1. [**接続**](#connect-the-runner): 接続を使用してランナーを Datadog に接続します。
+1. [**更新**](#update-the-runner): 新しいバージョンがリリースされたらランナーを更新します。
 
-スタンドアロンランナーは常に**所有**されます。以下のいずれかの方法で作成すると、常に作成したユーザーの下に登録され、[コネクション][2] で認証されます。
+スタンドアロンランナーには常に **所有者** があり、以下のどちらの方法で作成しても、[Connections][2] による認可を受けた作成者のランナーとして登録されます。
 
 ## 前提条件 {#prerequisites}
 
 - Docker、または Kubernetes クラスター。
-- Datadog へのネットワークアクセス (`https://{{< region-param key=dd_site >}}` and `https://config.{{< region-param key=dd_site >}}`)。
+- `https://` にある Datadog へのネットワークアクセス{{< region-param key=dd_site >}}` and `https://config.{{< region-param key=dd_site >}}`.
 
-## ランナーをインストールする {#install-the-runner}
+## ランナーのインストール {#install-the-runner}
 
-1. Datadog で、[**Action Catalog > プライベートアクションランナー**][3] に移動し、**新しいプライベートアクションランナー**をクリックします。
+1. Datadog で [**Action Catalog > Private Action Runners**][3] に移動し、[**New Private Action Runner**](新しいプライベートアクションランナー) をクリックします。
 1. ランナーの名前を入力し、許可するアクションを選択します。
-1. ランナーが構成を保存できるディレクトリをホスト上に作成します (例: `./config`)。
+1. ホスト上に、ランナーが設定を保存するためのディレクトリを作成します(例: `./config`)。
 1. コンテナプラットフォームの手順に従って、ランナーをデプロイします。
 
 {{< tabs >}}
 {{% tab "Docker" %}}
 
-1. **Docker** をクリックします。
-1. `./config` をランナーの構成用に作成したディレクトリへのパスに置き換えて、ホスト上で提供された `docker run` コマンドを実行します。
+1. [**Docker**] をクリックします。
+1. ホスト上で提供された `docker run` コマンドを実行し、`./config` をランナー設定用に作成したディレクトリへのパスに置き換えます。
 
 **注**: エラー `DATADOG TRACER DIAGNOSTIC - Agent Error: connect ECONNREFUSED` は無視しても問題ありません。
 
 {{% /tab %}}
 {{% tab "Docker Compose" %}}
 
-1. **Docker Compose** をクリックします。
-1. `docker-compose.yaml` ファイルを作成し、指定 YAML を追加するか、既存の Docker Compose ファイルに `runner` スタンザを追加します。
-1. `./config` をランナー構成用に作成したディレクトリのパスに置き換えます。
-1. `docker compose up -d` を実行します。
+1. [**Docker Compose**] をクリックします。
+1. `docker-compose.yaml` ファイルを作成して提供された YAML を追加するか、既存の Docker Compose ファイルに `runner` スタンザを追加します。
+1. `./config` を、ランナー設定用に作成したディレクトリへのパスに置き換えます。
+1. `docker compose up -d`を実行します。
 
 **注**: エラー `DATADOG TRACER DIAGNOSTIC - Agent Error: connect ECONNREFUSED` は無視しても問題ありません。
 
 {{% /tab %}}
 {{% tab "Kubernetes (Helm)" %}}
 
-1. **Kubernetes** をクリックします。
+1. [**Kubernetes**] をクリックします。
 1. `kubectl` と `helm` がインストールされていること、およびクラスター内に Kubernetes リソースを作成するための十分な権限があることを確認します。
-1. アプリで提供される手順に従って、ランナーの登録、構成の生成、プライベートアクションランナー Helm リポジトリの追加、およびチャートのインストールを行います。
-1. `kubectl get pods -w` を実行し、プライベートアクションランナーのポッドのステータスが **Ready** になることを確認します。
+1. アプリ内の指示に従って、ランナーの登録、設定の生成、Private Action Runner Helm リポジトリの追加、およびチャートのインストールを行います。
+1. `kubectl get pods -w` を実行し、プライベートアクションランナーのポッドのステータスが [**Ready**](準備完了) になることを確認します。
 
 {{% /tab %}}
 {{< /tabs >}}
 
 ## 代替手段: プログラムによるインストール {#alternative-programmatic-installation}
 
-上記の UI ベースのセットアップの代替として、API キーとアプリケーションキーを使用して、スタンドアロンランナーをプログラムで登録および構成できます。このアプローチは、自動化されたデプロイメント、CI/CD パイプライン、および Infrastructure as Code ワークフローに適しています。UI ベースのセットアップと同様、これは常に所有ランナーを作成します。`--with-api-key` フラグの名前にもかかわらず、このパスには依然としてアプリケーションキーが必要です。ランナーは両方の資格情報を組み合わせて使用し、自身を登録し、アプリケーションキーの所有者をランナーの Editor に割り当てます。
+上記の UI ベースのセットアップの代替として、API キーとアプリケーションキーを使用して、スタンドアロンランナーをプログラムで登録および設定できます。このアプローチは、自動デプロイ、CI/CD (継続的インテグレーションと継続的デリバリー) パイプライン、および IaC (Infrastructure as Code) ワークフローに適しています。UI ベースのセットアップと同様に、この方法でも常に所有者が設定されたランナーが作成されます。`--with-api-key` フラグの名前とは異なり、この方法でもアプリケーションキーが必要です。ランナーは両方の認証情報を使用して自身を登録し、アプリケーションキーの所有者をランナーの Editor に設定します。
 
-ランナーをプログラムでセットアップするには、以下の手順を実行します。
+プログラムでランナーをセットアップするには: 
 
-1. `DD_API_KEY` および `DD_APP_KEY` 環境変数を通じて Datadog API キーとアプリケーションキーを提供します。
+1. Datadog の API キーとアプリケーションキーを、`DD_API_KEY` と `DD_APP_KEY` の環境変数で指定します。
 1. `--with-api-key` フラグをランナーコンテナに渡します。
+1. 以下の例の `<DATADOG_SITE>` を、お使いの Datadog サイトに置き換えます: {{< region-param key=dd_site code="true" >}}.
 
 {{< tabs >}}
 {{% tab "Docker" %}}
@@ -83,7 +81,7 @@ export DD_API_KEY="<YOUR_API_KEY>"
 export DD_APP_KEY="<YOUR_APP_KEY>"
 
 docker run -d \
-  -e DD_BASE_URL=https://{{< region-param key=dd_site >}} \
+  -e DD_BASE_URL=https://<DATADOG_SITE> \
   -e DD_PRIVATE_RUNNER_CONFIG_DIR=/etc/dd-action-runner/config \
   -e DD_API_KEY="$DD_API_KEY" \
   -e DD_APP_KEY="$DD_APP_KEY" \
@@ -104,14 +102,14 @@ services:
     environment:
       DD_API_KEY: ${DD_API_KEY}
       DD_APP_KEY: ${DD_APP_KEY}
-      DD_BASE_URL: https://{{< region-param key=dd_site >}}
+      DD_BASE_URL: https://<DATADOG_SITE>
       DD_PRIVATE_RUNNER_CONFIG_DIR: /etc/dd-action-runner/config
       RUNNER_NAME: my-compose-runner
     volumes:
       - "./config:/etc/dd-action-runner/config"
 ```
 
-以下で実行します。
+以下で実行します: 
 
 ```bash
 export DD_API_KEY="<YOUR_API_KEY>"
@@ -122,14 +120,14 @@ docker compose up -d
 {{% /tab %}}
 {{% tab "Kubernetes" %}}
 
-ランナー構成を生成します。
+ランナー構成を生成します: 
 
 ```bash
 export DD_API_KEY="<YOUR_API_KEY>"
 export DD_APP_KEY="<YOUR_APP_KEY>"
 
 docker run \
-  -e DD_BASE_URL=https://{{< region-param key=dd_site >}} \
+  -e DD_BASE_URL=https://<DATADOG_SITE> \
   -e DD_PRIVATE_RUNNER_CONFIG_DIR=/etc/dd-action-runner/config \
   -e DD_API_KEY="$DD_API_KEY" \
   -e DD_APP_KEY="$DD_APP_KEY" \
@@ -139,7 +137,7 @@ docker run \
   --with-api-key --enroll -f helm-values > values.yaml
 ```
 
-Helm チャートをデプロイします。
+Helm チャートをデプロイします: 
 
 ```bash
 helm upgrade --install <RELEASE_NAME> datadog/private-action-runner -f values.yaml
@@ -148,20 +146,20 @@ helm upgrade --install <RELEASE_NAME> datadog/private-action-runner -f values.ya
 {{% /tab %}}
 {{< /tabs >}}
 
-ランナーに **Ready to use** と表示されたら、コネクションを作成するか、または**プライベートアクションランナー**ページで確認してください。
+ランナーに [**Ready to use**](使用可能) と表示されたら、そのランナー用の接続を作成するか、[**Private Action Runners**] ページでランナーを確認します。
 
-## カスタム CA 証明書 {#custom-ca-certificates}
+## カスタム CA (認証局) 証明書 {#custom-ca-certificates}
 
-組織が HTTP エンドポイントや Jenkins などの内部サービス用の証明書を発行するためにカスタム認証局 (CA) を使用している場合、スタンドアロンのプライベートアクションランナーがその CA を信頼するように構成できます。
+組織が HTTP エンドポイントや Jenkins などの内部サービスに証明書を発行するためにカスタム認証局 (CA) を使用している場合、スタンドアロンのプライベートアクションランナーがその CA を信頼するように構成できます。以下の例では、`<DATADOG_SITE>` をお使いの Datadog サイトに置き換えます: {{< region-param key=dd_site code="true" >}}.
 
 {{< tabs >}}
 {{% tab "Docker" %}}
 
-`SSL_CERT_DIR`環境変数を追加し、証明書を `docker run` コマンドにマウントし、その際、`<PATH_TO_YOUR_CA_CERTIFICATE>` を CA 証明書ファイルへのパスに置き換えてください。
+`SSL_CERT_DIR` 環境変数と証明書をマウントする設定を `docker run` コマンドに追加し、`<PATH_TO_YOUR_CA_CERTIFICATE>` を CA 証明書ファイルのパスに置き換えます: 
 
 {{< highlight bash "hl_lines=7 9" >}}
 docker run -d \
-  -e DD_BASE_URL=https://{{< region-param key=dd_site >}} \
+  -e DD_BASE_URL=https://<DATADOG_SITE> \
   -e DD_PRIVATE_RUNNER_CONFIG_DIR=/etc/dd-action-runner/config \
   -e DD_API_KEY="$DD_API_KEY" \
   -e DD_APP_KEY="$DD_APP_KEY" \
@@ -176,7 +174,7 @@ docker run -d \
 {{% /tab %}}
 {{% tab "Docker Compose" %}}
 
-`SSL_CERT_DIR`環境変数を追加し、証明書を `docker-compose.yaml` ファイルにマウントし、その際、`<PATH_TO_YOUR_CA_CERTIFICATE>` を CA 証明書ファイルへのパスに置き換えてください。
+`docker-compose.yaml` ファイルに `SSL_CERT_DIR` 環境変数と証明書をマウントする設定を追加し、`<PATH_TO_YOUR_CA_CERTIFICATE>` を CA 証明書ファイルのパスに置き換えます: 
 
 ```yaml
 services:
@@ -190,13 +188,13 @@ services:
 {{% /tab %}}
 {{% tab "Kubernetes" %}}
 
-1. CA 証明書を含む ConfigMap を作成します。
+1. CA 証明書を含む ConfigMap を作成します: 
 
    ```bash
    kubectl create configmap my-ca-cert --from-file=ca.crt=./my-custom-ca.pem
    ```
 
-1. Helm の `values.yaml` ファイルで、ConfigMap を参照します。
+1. Helm の `values.yaml` ファイルで、ConfigMap を参照します: 
 
    ```yaml
    runner:
@@ -204,7 +202,7 @@ services:
        configMapName: my-ca-cert
    ```
 
-1. 更新された値を適用します。
+1. 更新された値を適用します: 
 
    ```bash
    helm upgrade --install <RELEASE_NAME> datadog/private-action-runner -f values.yaml
@@ -213,40 +211,40 @@ services:
 {{% /tab %}}
 {{< /tabs >}}
 
-## ランナーを接続する {#connect-the-runner}
+## ランナーの接続 {#connect-the-runner}
 
-スタンドアロンランナーは常に所有されており、コネクション認証モデルを使用します。コネクションはサービスの認証情報を保存し、それらをランナーとペアリングします。コネクションを作成してランナーとペアリングするには、[コネクション][2] を参照してください。ランナー自体の権限の仕組みについては、[所有ランナーへのアクセスを管理する][4] を参照してください。
+スタンドアロンランナーは常に所有者が設定されており、Connections の認可モデルを使用します。接続はサービスの資格情報を参照し、それらをランナーとペアリングします。接続を作成してランナーとペアリングする方法については、[Connections][2] を参照してください。ランナー自体の権限の仕組みについては、[Manage access to owned runners][4] を参照してください。
 
-## ランナーを管理する {#manage-the-runner}
+## ランナーの管理 {#manage-the-runner}
 
-### コネクションを編集する、またはランナーを削除する {#edit-connections-or-delete-a-runner}
+### 接続の編集またはランナーの削除 {#edit-connections-or-delete-a-runner}
 
-Action Catalog の**プライベートアクションランナー**ページから、それぞれを使用するワークフローやアプリと一緒にすべてのプライベートランナーを表示できます。ランナーのコネクションを編集するには、**詳細を表示**をクリックしてください。ランナーを削除するには、ゴミ箱アイコンをクリックしてください。
+Action Catalog の [**Private Action Runner**](プライベートアクションランナー) ページでは、すべてのプライベートランナーと、それぞれを使用するワークフローやアプリを確認できます。ランナーの接続を編集するには、[**View Details**](詳細を表示) をクリックします。ゴミ箱アイコンをクリックして、ランナーを削除します。
 
-### 許可リストを変更する {#change-the-allowlist}
+### 許可リストの変更 {#change-the-allowlist}
 
-スタンドアロンランナーの許可リストを編集するには、ランナーの環境の `config.yaml` ファイルの `actionsAllowlist` セクションを編集し、その後、コンテナまたはデプロイメントを再起動してランナーを再起動してください。
+スタンドアロンランナーの許可リストを編集するには、ランナー環境内の `config.yaml` ファイルの `actionsAllowlist` セクションを編集してから、コンテナまたはデプロイメントを再起動してランナーを再起動します。
 
-## ランナーを更新する {#update-the-runner}
+## ランナーの更新 {#update-the-runner}
 
-ランナーのインストール方法に一致するタブを選択してください。現在の `v{{< private-action-runner-version "private-action-runner" >}}` バージョンを使用し、ハードコードされたタグは使用しないでください。
+ランナーのインストール方法に一致するタブを選択します。現在の `v{{< private-action-runner-version "private-action-runner" >}}` バージョンを使用し、ハードコードされたタグは使用しないでください。
 
 {{< tabs >}}
 {{% tab "Docker" %}}
 
-コンテナの ID を確認します。
+コンテナの現在の ID を確認します: 
 
 ```bash
 docker ps
 ```
 
-コンテナを停止します。
+コンテナを停止します: 
 
 ```bash
 docker stop <id>
 ```
 
-[最新のイメージ][101] を使用して新しいコンテナを起動します。環境変数は不要です。すべては `config/config.yaml` ファイルで構成されます。
+[最新のイメージ][101] を使用して新しいコンテナを起動します。環境変数は不要で、すべて `config/config.yaml` ファイルで構成されています。
 
 ```bash
 docker run -d \
@@ -255,7 +253,7 @@ docker run -d \
   gcr.io/datadoghq/private-action-runner:v{{< private-action-runner-version "private-action-runner" >}}
 ```
 
-新しいバージョンが動作していることを確認したら、古いコンテナを削除してください。
+新しいバージョンが動作していることを確認したら、古いコンテナを削除します: 
 
 ```bash
 docker rm <id>
@@ -266,7 +264,7 @@ docker rm <id>
 {{% /tab %}}
 {{% tab "Docker Compose" %}}
 
-`docker-compose.yaml` ファイルが含まれるディレクトリに移動し、イメージバージョンを更新します。
+`docker-compose.yaml` ファイルが含まれるディレクトリに移動し、イメージのバージョンを更新します: 
 
 ```yaml
 services:
@@ -274,7 +272,7 @@ services:
     image: gcr.io/datadoghq/private-action-runner:v{{< private-action-runner-version "private-action-runner" >}}
 ```
 
-コンテナを再起動します。
+コンテナを再度起動します: 
 
 ```bash
 docker compose up -d
@@ -283,9 +281,9 @@ docker compose up -d
 {{% /tab %}}
 {{% tab "Helm" %}}
 
-Helm を使用したアップグレードには 2 つのオプションがあります。
+Helm を使用したアップグレードには 2 つのオプションがあります: 
 
-1. **(推奨)** チャートをアップグレードします。これにより、最新バージョンのランナーが使用されます。チャートに変更が加えられている可能性があるため、[変更履歴][101] を確認します。
+1. **(推奨)** 最新バージョンのランナーを使用するようにチャートをアップグレードします。チャートに変更がある可能性があるため、[変更履歴][101] を確認してください。
 1. チャートをアップグレードせずに、ランナーのみをアップグレードします。
 
 **チャートのアップグレード (推奨):**
@@ -295,7 +293,7 @@ helm repo update
 helm upgrade <RELEASE_NAME> datadog/private-action-runner -f ./values.yaml
 ```
 
-**ランナーのみのアップグレード:**`common.image.tag` キーの下の `values.yaml` で、[チャートの値ファイル][102] から値を指定して、ランナーのバージョンを指定します。
+**ランナーのみのアップグレード:**[チャートの values ファイル][102] の値を使用して、`common.image.tag` キーの下の `values.yaml` にランナーのバージョンを指定します: 
 
 ```yaml
 common:
@@ -303,7 +301,7 @@ common:
     tag: v{{< private-action-runner-version "private-action-runner" >}}
 ```
 
-次に、以下を実行します。
+次に、以下を実行します: 
 
 ```bash
 helm upgrade <RELEASE_NAME> datadog/private-action-runner -f ./values.yaml

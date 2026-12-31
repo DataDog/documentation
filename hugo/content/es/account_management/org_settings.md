@@ -12,7 +12,9 @@ further_reading:
 title: Configuración de la organización
 ---
 ## Descripción general {#overview}
-La sección Configuración de la organización está disponible para [Administradores][1] haciendo clic en {{< ui >}}Organization Settings{{< /ui >}} desde el menú de la cuenta en la parte inferior de la navegación del lado izquierdo o seleccionando {{< ui >}}Organization Settings{{< /ui >}} desde el menú desplegable del encabezado en la parte superior de la página Configuración personal.
+Para acceder a Organization Settings, coloque el cursor sobre su nombre de usuario en la esquina superior derecha de Datadog y luego haga clic en {{< ui >}}Organization Settings{{< /ui >}}.
+
+Lo que puede ver y cambiar en Organization Settings depende de los permisos de su rol. Los usuarios con el [rol Datadog Admin][1] pueden administrar toda la configuración. Todos los roles pueden ver la pestaña {{< ui >}}Roles{{< /ui >}}, pero solo los usuarios con el permiso User Access Manage pueden crear o editar roles.
 
 {{< img src="account_management/org_settings/nav.png" alt="Navegue a su Configuración de la organización en Datadog" style="width:80%;" >}}
 
@@ -52,6 +54,10 @@ Cuando se habilita, a los usuarios que inician sesión con SAML en su cuenta de 
 
 A los usuarios que inician sesión con SAML y no tienen valores que se asignen a un rol de Datadog se les eliminan permanentemente todos los roles. Es posible que ese usuario ya no pueda iniciar sesión.
 Para obtener información sobre cómo crear y establecer asignaciones, lea la [documentación sobre la asignación de atributos SAML][7].
+
+### Acceso móvil y de terceros {#mobile-and-third-party-access}
+
+La página [**Acceso móvil y de terceros**][15] le permite visualizar y administrar aplicaciones móviles y de terceros en su organización.
 
 ## Acceso {#access}
 
@@ -98,15 +104,11 @@ La página [**Safety Center**][14] contiene alertas de seguridad, advertencias y
 
 ### Uso compartido público {#public-sharing}
 
-La pestaña {{< ui >}}Public Sharing{{< /ui >}} incluye configuraciones para toda la organización sobre el uso compartido, junto con listas de tableros y gráficos compartidos. Puede habilitar las funciones de uso compartido de forma granular y configurar opciones de seguridad adicionales, como establecer una duración máxima de invitación.
+La pestaña {{< ui >}}Public Sharing{{< /ui >}} incluye configuraciones para toda la organización sobre el uso compartido, junto con listas de paneles y gráficos compartidos. Puede habilitar las funciones de uso compartido de forma granular y configurar opciones de seguridad adicionales, como establecer una duración máxima de invitación.
 
 Para aplicar la configuración de uso compartido en todas sus organizaciones, comuníquese con [Datadog Support][16].
 
 **Nota**: Se requiere el permiso OrgAdmin para visualizar y administrar la configuración y los recursos de uso compartido.
-
-### Acceso móvil y de terceros {#mobile-and-third-party-access}
-
-La página [**Acceso móvil y de terceros**][15] le permite visualizar y administrar aplicaciones móviles y de terceros en su organización.
 
 ## Compliance {#compliance}
 
@@ -134,7 +136,7 @@ Para cambiar el nombre de su organización, haga clic en el botón {{< ui >}}Edi
 
 #### Página de inicio de Datadog {#datadog-homepage}
 
-Puede elegir configurar la página de inicio de su organización como Dashboard List o como un tablero individual.
+Puede elegir configurar la página de inicio de su organización como Dashboard List o como un panel individual.
 
 #### Períodos de retención fuera de contrato para índices de registro {#out-of-contract-retention-periods-for-log-indexes}
 

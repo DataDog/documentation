@@ -18,6 +18,9 @@ further_reading:
 - link: https://www.datadoghq.com/blog/visualize-behavior-datadog-scrollmaps/
   tag: 블로그
   text: Datadog 히트맵에서 Scrollmaps를 사용해 페이지의 사용자 인터페이스 가시화
+- link: https://www.datadoghq.com/blog/product-analytics-visual-labeling/
+  tag: 블로그
+  text: Product Analytics에서 시각적 레이블 지정으로 웹 앱의 사용자 작업 정의
 title: 히트맵
 ---
 {{< img src="real_user_monitoring/session_replay/heatmaps/heatmaps-landing.png" alt="히트맵 기능 개요입니다." style="width:100%;">}}
@@ -26,7 +29,7 @@ title: 히트맵
 
 - {{< ui >}}Click maps{{< /ui >}}: 사용자가 페이지와 어떻게 상호 작용(클릭)하는지를 확인할 수 있습니다.
 - {{< ui >}}Top Elements{{< /ui >}}: 페이지에서 가장 상호 작용이 많았던 상위 10개 요소를 확인합니다.
-- {{< ui >}}Scroll maps{{< /ui >}}: 사용자가 페이지를 어디까지 스크롤하는지, 페이지의 평균 폴드 위치를 확인합니다. 평균 폴드는 사용자가 기기에서 스크롤하지 않고 볼 수 있는 페이지의 가장 아래 지점입니다.
+- {{< ui >}}Scroll maps{{< /ui >}}: 사용자가 페이지를 어디까지 스크롤하는지, 페이지의 평균 폴드 위치를 확인합니다. 평균 폴드는 사용자가 장치에서 스크롤하지 않고 볼 수 있는 페이지의 가장 아래 지점입니다.
 
 히트맵을 사용하면 복잡한 데이터를 한 번에 정리하여 사용자 경험을 최적화할 인사이트를 확보할 수 있습니다.
 
@@ -42,7 +45,7 @@ title: 히트맵
 2. [Session Replay][1]를 활성화합니다.
 3. SDK 초기화 단계에 `trackUserInteractions: true`를 설정해 활동 추적을 활성화합니다(클릭맵에 필요).
 
-## 시작하기 {#getting-started}
+## Getting started {#getting-started}
 
 {{< tabs >}}
 {{% tab "RUM" %}}
@@ -51,7 +54,7 @@ title: 히트맵
 
 [Real User Monitoring 랜딩 페이지][2]에서 애플리케이션 선택기로 애플리케이션과 뷰를 선택합니다. 기간 선택기 왼쪽에서 확인하려는 히트맵 유형(상위 요소, 클릭 맵, 스크롤 맵)을 선택할 수 있습니다.
 
-{{< img src="real_user_monitoring/session_replay/heatmaps/heatmaps-different-views.png" alt="히트맵 페이지에서는 애플리케이션, 맵 유형, 기기 유형, 활동 이름, 세부 필터 기준으로 다양한 뷰를 표시할 수 있습니다." style="width:100%;">}}
+{{< img src="real_user_monitoring/session_replay/heatmaps/heatmaps-different-views.png" alt="히트맵 페이지에서는 애플리케이션, 맵 유형, 장치 유형, 활동 이름, 세부 필터 기준으로 다양한 뷰를 표시할 수 있습니다." style="width:100%;">}}
 
 [1]: https://app.datadoghq.com/rum/heatmap/
 [2]: https://app.datadoghq.com/rum/performance-monitoring
@@ -67,7 +70,7 @@ title: 히트맵
 
 관련 히트맵을 자세히 보려면 뷰 이름을 클릭합니다.
 
-{{< img src="product_analytics/heatmaps/pa-heatmaps-annotated.png" alt="히트맵 페이지에서는 애플리케이션, 맵 유형, 기기 유형, 활동 이름, 세부 필터 기준으로 다양한 뷰를 표시할 수 있습니다." style="width:100%;">}}
+{{< img src="product_analytics/heatmaps/pa-heatmaps-annotated.png" alt="히트맵 페이지에서는 애플리케이션, 맵 유형, 장치 유형, 활동 이름, 세부 필터 기준으로 다양한 뷰를 표시할 수 있습니다." style="width:100%;">}}
 
 [1]: https://app.datadoghq.com/product-analytics/heatmap
 
@@ -77,7 +80,7 @@ title: 히트맵
 추가 조회 옵션은 다음과 같습니다.
 
 - 뷰를 전환하려면 상단의 {{< ui >}}View Name{{< /ui >}} 및 {{< ui >}}Application{{< /ui >}} 선택기를 사용합니다.
-- 기기 뷰를 변경하려면 {{< ui >}}Device type{{< /ui >}} 선택기를 사용합니다.
+- 장치 뷰를 변경하려면 {{< ui >}}Device type{{< /ui >}} 선택기를 사용합니다.
 - 활동 이름 기준으로 필터링하려면 {{< ui >}}Filter actions by{{< /ui >}} 드롭다운을 사용합니다.
 - 예를 들어 특정 지역과 같이 보다 세분화된 필터를 추가하려면 {{< ui >}}Add Filter{{< /ui >}} 버튼을 클릭합니다.
 
@@ -134,7 +137,7 @@ title: 히트맵
 
 **전제 조건**: 이 옵션을 사용하기 전에 [Datadog Test Recorder][6] Chrome 확장 프로그램을 설치합니다. 확장 프로그램은 Datadog 내 임베디드 브라우저에서 라이브 애플리케이션을 로드하므로, 캡처하려는 정확한 페이지와 UI 상태로 이동할 수 있습니다.
 
-1. {{< ui >}}Take new screenshot{{< /ui >}}을 클릭합니다.
+1.  {{< ui >}}Take new screenshot{{< /ui >}}를 클릭합니다.
 
 
 1. 임베디드 브라우저에서 캡처하려는 페이지로 이동합니다.
@@ -143,14 +146,14 @@ title: 히트맵
 
    {{< img src="real_user_monitoring/session_replay/heatmaps/heatmaps-take-new-screenshot.png" alt="탐색 지침과 마스킹 수준 선택기를 표시하는 새 스크린샷 찍기 패널입니다." style="width:100%;">}}
 
-1. {{< ui >}}Take Screenshot{{< /ui >}}을 클릭합니다. 스크린샷 미리 보기가 열립니다.
+1.  {{< ui >}}Take Screenshot{{< /ui >}}를 클릭합니다. 스크린샷 미리 보기가 열립니다.
 1. 미리 보기를 검토하고 {{< ui >}}Confirm{{< /ui >}}을 클릭하여 스크린샷을 히트맵에 적용합니다.
 
 {{< ui >}}Grab from replay{{< /ui >}}
 
 기록된 Session Replay에서 스크린샷을 선택합니다.
 
-1. {{< ui >}}Grab from replay{{< /ui >}}를 클릭합니다.
+1.  {{< ui >}}Grab from replay{{< /ui >}}를 클릭합니다.
 
    {{< img src="real_user_monitoring/session_replay/heatmaps/heatmaps-grab-from-replay-selected.png" alt="'재생에서 가져오기'가 선택된 스크린샷 변경 드롭다운입니다." style="width:100%;">}}
 
@@ -197,7 +200,7 @@ Product Analytics에서 클릭 데이터는 배경으로 사용된 Session Repla
 
 히트맵을 렌더링할 때 두 가지 모두 필요합니다. 클릭 데이터는 존재하지만 배경으로 사용할 재생이 남아 있지 않은 기간을 선택하면, Analytics Explorer에서 해당 작업을 쿼리할 수 있어도 히트맵에는 '세션 재생 데이터 없음'으로 표시됩니다.
 
-Product Analytics에서 30일이 넘는 기간의 뷰를 분석하려면, 재생을 사용할 수 있을 때 해당 뷰에 대한 스크린샷을 저장합니다. 스크린샷을 저장하면 배경 재생의 보존 기간이 15개월로 연장되므로, Datadog에서 Product Analytics 클릭 데이터를 보존하는 동안 히트맵이 계속 렌더링됩니다. [세션 재생 보존 기간을 초과하는 히트맵 분석](#analyzing-heatmaps-beyond-replay-retention)을 참조하세요.
+Product Analytics에서 30일이 넘는 기간의 뷰를 분석하려면, 재생을 사용할 수 있을 때 해당 뷰에 대한 스크린샷을 저장합니다. 스크린샷을 저장하면 배경 재생의 보존 기간이 15개월로 연장되므로, Datadog에서 Product Analytics 클릭 데이터를 보존하는 동안 히트맵이 계속 렌더링됩니다. [Replay 보존 기간을 초과하는 히트맵 분석](#analyzing-heatmaps-beyond-replay-retention)을 참조하세요.
 
 RUM에서 활동 이벤트는 30일 후에 만료되므로, 해당 기간을 초과하는 히트맵은 사용할 수 없습니다.
 
@@ -249,7 +252,7 @@ RUM에서 활동 이벤트는 30일 후에 만료되므로, 해당 기간을 초
 
 [1]: /ko/session_replay/
 [2]: https://github.com/DataDog/browser-sdk/blob/main/packages/rum/package.json
-[3]: /ko/real_user_monitoring/explorer/
+[3]: /ko/real_user_monitoring/investigate_problems/explore_retained_data/
 [4]: /ko/product_analytics/charts/analytics_explorer/
 [5]: /ko/session_replay/privacy_options?platform=browser#privacy-options
 [6]: https://chromewebstore.google.com/detail/datadog-test-recorder/kkbncfpddhdmkfmalecgnphegacgejoa

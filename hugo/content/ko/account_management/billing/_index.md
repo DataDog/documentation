@@ -6,7 +6,7 @@ title: 청구
 
 청구 주기는 가입 시점과 관계없이 매월 1일(UTC)에 시작됩니다. 첫 달 요금은 실제 가입일을 기준으로 일할 계산됩니다.
 
-Datadog은 호스트 수와 Custom Metrics 수를 매시간 측정합니다. 청구 대상 호스트 수는 해당 월 말에 시간별 사용량 중 하위 99% 구간의 최대값(고수위 값)을 사용하여 계산합니다. Datadog은 사용량 급증이 청구서에 미치는 영향을 줄이기 위해 상위 1%를 제외합니다. 청구 대상 Custom Metrics 수는 해당 월의 평균 Custom Metrics 시간을 기준으로 합니다. Datadog에서 [Usage][1]를 확인하세요. 청구 페이지는 Datadog Admin 역할이 있는 사용자만 액세스할 수 있습니다.
+Datadog은 호스트 수와 Custom Metrics 수를 매시간 측정합니다. 청구 대상 호스트 수는 해당 월 말에 시간별 사용량 중 하위 99% 구간의 최대치(최고 사용량)를 사용하여 계산합니다. Datadog은 사용량 급증이 청구서에 미치는 영향을 줄이기 위해 상위 1%를 제외합니다. 청구 대상 Custom Metrics 수는 해당 월의 평균 Custom Metrics 시간을 기준으로 합니다. Datadog에서 [Usage][1]를 확인하세요. 청구 페이지는 Datadog Admin 역할이 있는 사용자만 액세스할 수 있습니다.
 
 ### 호스트 {#hosts}
 
@@ -106,7 +106,7 @@ IoT 요금에 대한 자세한 내용은 [Datadog 요금 페이지][7]를 참조
     {{< nextlink href="account_management/billing/apm_tracing_profiler/" >}}APM (분산 추적 및 Continuous Profiler){{< /nextlink >}}
     {{< nextlink href="account_management/billing/serverless/" >}}Serverless{{< /nextlink >}}
     {{< nextlink href="account_management/billing/rum/" >}}Real User Monitoring{{< /nextlink >}}
-    {{< nextlink href="account_management/billing/ci_visibility/" >}}CI Visibility{{< /nextlink >}}
+    {{< nextlink href="account_management/billing/ci_visibility/" >}}CI/CD 최적화{{< /nextlink >}}
     {{< nextlink href="account_management/billing/aws/" >}}AWS 통합{{< /nextlink >}}
     {{< nextlink href="account_management/billing/azure/" >}}Azure 통합{{< /nextlink >}}
     {{< nextlink href="account_management/billing/alibaba/" >}}Alibaba 통합{{< /nextlink >}}

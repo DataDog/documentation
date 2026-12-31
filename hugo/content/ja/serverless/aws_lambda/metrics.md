@@ -4,6 +4,10 @@ aliases:
 - /ja/serverless/enhanced_lambda_metrics
 - /ja/serverless/real-time-enhanced-metrics
 - /ja/serverless/real_time_enhanced_metrics
+further_reading:
+- link: https://learn.datadoghq.com/courses/visibility-aws-lambda
+  tag: ラーニングセンター
+  text: Datadog で Serverless Monitoring 用 AWS Lambda を構成する
 title: AWS Lambda メトリクス
 ---
 このページでは、AWS Lambda 上のサーバーレスアプリケーションを監視するためのメトリクスについて説明します。AWS Lambda からメトリクスを取得する方法は 3 つあります。
@@ -473,11 +477,17 @@ Datadog が同じタイムスタンプとタグのセットを共有する複数
 
 Lambda 関数は、トラフィックが増加すると多数の同時実行環境を起動することがあります。このような場合、関数はカウントやゲージのメトリクスポイントを送信しますが、これらは互いに上書きされ、カウント不足の結果を引き起こす可能性があります。この問題を回避するために、Lambda 関数によって生成されたカスタムメトリクスは[ディストリビューション][11]として送信されます。ディストリビューションのメトリクスポイントは Datadog バックエンドで集計され、すべてのメトリクスポイントがカウントされるからです。
 
-ディストリビューションはデフォルトで `avg`、`sum`、`max`、`min`、`count` の集約を提供します。メトリクスサマリーページで、パーセンタイル集計 (p50、p75、p90、p95、p99) を有効にし、[タグを管理][12]することもできます。ディストリビューションメトリクスタイプのディストリビューションを監視するには、[時間集計とスペース集計][13]の両方に `avg` を使用します。カウントメトリクスタイプのディストリビューションを監視するには、[時間集計とスペース集計][13]の両方に `sum` を使用します。時間集計とスペース集計の動作については、[クエリからグラフまで][14]のガイドを参照してください。
+ディストリビューションはデフォルトで `avg`、`sum`、`max`、`min`、`count` の集約を提供します。{{< ui >}}Metrics Catalog{{< /ui >}} ページで、パーセンタイル集計 (p50、p75、p90、p95、p99) を有効にし、[タグを管理][12]することもできます。ディストリビューションメトリクスタイプのディストリビューションを監視するには、[時間集計とスペース集計][13]の両方に `avg` を使用します。カウントメトリクスタイプのディストリビューションを監視するには、[時間集計とスペース集計][13]の両方に `sum` を使用します。時間集計とスペース集計の動作については、[クエリからグラフまで][14]のガイドを参照してください。
 
 ### Datadog でメトリクスの使用状況、ボリューム、料金を確認 {#understanding-your-metrics-usage-volume-and-pricing-in-datadog}
 
-Datadog アプリの [Metrics Summary ページ][15]で、取り込んでいるカスタムメトリクス、タグカーディナリティ、およびカスタムメトリクスの管理ツールに関する詳細な情報が提供されます。すべてのサーバーレスカスタムメトリクスは、Distribution Metric Origin [ファセットパネル][16]の 'Serverless' タグで確認できます。[Metrics without Limits™][17] で、カスタムメトリクスのボリュームとコストを制御することもできます。
+Datadog は、Datadog アプリの [{{< ui >}}Metrics Catalog{{< /ui >}} ページ][15]で、取り込んでいる Custom Metrics とタグのカーディナリティに関する詳細情報、および Custom Metrics の管理ツールを提供しています。すべてのサーバーレス Custom Metrics は、{{< ui >}}Distribution Metric Origin{{< /ui >}} [{{< ui >}}facet panel{{< /ui >}}][16] の {{< ui >}}Serverless{{< /ui >}} タグの下で確認できます。[Metrics without Limits™][17] で、カスタムメトリクスのボリュームとコストを制御することもできます。
+
+特定の自動挿入されたタグ (例: `function_arn`) を Custom Metrics から除外することもできます。[自動挿入されたタグを Custom Metrics から除外する][19]を参照してください。
+
+## 参考資料 {#further-reading}
+
+{{< partial name="whats-next/whats-next.html" >}}
 
 [9]: /ja/logs/logs_to_metrics/
 [10]: /ja/tracing/trace_pipeline/generate_metrics/
@@ -485,6 +495,7 @@ Datadog アプリの [Metrics Summary ページ][15]で、取り込んでいる�
 [12]: /ja/metrics/distributions/#customize-tagging
 [13]: /ja/metrics/#time-and-space-aggregation
 [14]: /ja/dashboards/guide/query-to-the-graph/
-[15]: https://app.datadoghq.com/metric/summary
+[15]: https://app.datadoghq.com/metric/catalog
 [16]: /ja/metrics/summary/#facet-panel
 [17]: /ja/metrics/summary/#metrics-without-limits
+[19]: /ja/serverless/aws_lambda/configuration/#exclude-auto-injected-tags-from-custom-metrics

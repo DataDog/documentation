@@ -105,6 +105,7 @@ Worker バージョン 2.26.0 では、以下を利用できます。
 
 #### 新機能 {#new-features-1}
 
+- [Sawmill processor][74] が利用可能になりました。
 - [Spike Protection プロセッサー][70]が利用可能になりました。
 - カスタムプロセッサーに、開始値 (含む) から終了値 (含まない) までの整数の配列を作成する `range` 関数とオプションのステップが追加されました。
 - Datadog Agent ソースが、Datadog Agent 7.81.0 以降で使用されている v3 シリーズのメトリクス取り込み形式に対応するようになりました。
@@ -410,7 +411,7 @@ Worker バージョン 2.22.0 では、以下を利用できます。
 #### 修正 {#fixes-9}
 
 - Syslog 送信先は、ログの `timestamp` フィールドが JSON 文字列などのタイムスタンプ値ではない場合に、Worker をシャットダウンしなくなりました。これらのログでは、syslog ヘッダーの現在の UTC 時刻が使用されるようになりました。
-- `chunked_gelf` フレーミングデコーダーで、未完了のメッセージについてバッファリングされるペイロードが 128 MiBに制限されるようになりました。以前は、認証されていない送信者が、特に UDP モードのソケットソースの場合に、永久に完了しないメッセージのチャンクを送信してメモリを枯渇させる可能性がありました。
+- `chunked_gelf` フレーミングデコーダーで、未完了のメッセージについてバッファリングされるペイロードが 128 MiB に制限されるようになりました。以前は、認証されていない送信者が、特に UDP モードのソケットソースの場合に、永久に完了しないメッセージのチャンクを送信してメモリを枯渇させる可能性がありました。
 - Logstash ソースでは、設定された最大サイズを超えるフレームを無限にバッファリングするのではなく、これらを拒否するようになりました。以前は、送信者が非常に大きなフレームを宣言して、メモリが枯渇するまでソースにフレームのデータを保持させることができました。
 - Splunk TCP ソースは、イベントを破棄するのではなく、`DD_OP_SPLUNK_TCP_MAX_FRAME_LENGTH` の上限を超えるフレームを切り捨てるようになりました。これは Splunk の `TRUNCATE` の動作と一致します。
 - `chunked_gelf` フレーミングデコーダーでトレースレベルのロギングが有効になっており、1 バイトのメッセージが到着した場合に、ソースがシャットダウンする問題を修正しました。デコーダーは、他の不正な形式のペイロードと同様に、これらのメッセージを拒否するようになりました。
@@ -567,7 +568,7 @@ Worker バージョン 2.19.0 では、以下を利用できます。
 
 - Reduce プロセッサーにおいて、パス内で引用符が必要なタイムスタンプフィールド (例: `"created.at"` または `"event-time"`) の `_end` コンパニオンフィールドが、削減されたイベントから警告なしに削除される問題を修正しました。コンパニオンフィールドが、ベースフィールドの隣に正しく配置されるようになりました。
 - 構成のリロードに関する問題が修正されました。リロードによってコンポーネントの名前を変えずにタイプを変更した場合 (例: `X` という名前のソースを `X` という名前のプロセッサーに置き換えた場合など)、`X` から読み取っていたダウンストリームのプロセッサーや送信先は、新しいコンポーネントに再接続されます。
-- Syslog ソース (TCPモード) が修正され、複数の読み取りに分割される長さプレフィックス付きの長すぎるメッセージを処理できるようになりました。
+- Syslog ソース (TCP モード) が修正され、複数の読み取りに分割される長さプレフィックス付きの長すぎるメッセージを処理できるようになりました。
 - Logstash ソースが修正され、部分的な確認応答ではなく、バッチのすべてのイベントを受信したときにのみ確認応答を送信するようになりました。
 - Logstash ソースは、現在のバッチ内のすべてのイベントを受信する前に到着したイベントのバッチを拒否し、処理を続行せずに致命的なデコードエラーで接続を閉じるようになりました。
 - Syslog コーデックが短縮形の重大度キーワード (`crit`、`emerg`、`err`、`info`、`warn`) を暗黙に無視し、デフォルトの `informational` に設定していた問題が修正されました。重大度名の短縮形と完全形の両方が受け入れられるようになりました。
@@ -750,7 +751,7 @@ Worker バージョン 2.15.0 では、以下を利用できます。
 - 以下のログタイプに対して新しい OCSF マッピングが追加されました。
     - AWS GuardDuty: `AWS GuardDuty` という名前の単一マッピングにおけるすべての検出結果タイプ (EKS Audit、EC2、Lambda、IAM、DNS など) が対象。
     - Infoblox NIOS: DNS Activity、DHCP Activity、audit (Authentication および API Activity)、および port と syslog Base Event (Infoblox DNS Query、Infoblox DHCP、Infoblox Audit Authentication、Infoblox Audit API、Infoblox Port)。
-    - `datetime` および `host` プロファイルを含む OCSF スキーマバージョン1.3.0 (Authentication、クラス 3002) に対する Zscaler ZPA App Connector Status ログ。
+    - `datetime` および `host` プロファイルを含む OCSF スキーマバージョン 1.3.0 (Authentication、クラス 3002) に対する Zscaler ZPA App Connector Status ログ。
     - `datetime`、`host`、`network_proxy`、および `security_control` プロファイルを含む OCSF スキーマバージョン 1.3.0 (Network Activity、クラス 4001) に対する Zscaler ZPA User Activity ログ。
     - AWS WAF Web ACL ログ。WAF ログイベントを、`cloud` および `security_control` プロファイルを含む OCSF HTTP Activity (クラス 4002) に変換します。
     - `datetime` および `host` プロファイルを含む OCSF スキーマバージョン 1.3.0 (Authentication、クラス 3002) に対する Zscaler ZPA User Status ログ。
@@ -1210,3 +1211,4 @@ Worker バージョン 2.7.0 では、以下を利用できます。
 [71]: https://hub.docker.com/r/datadog/observability-pipelines-worker/tags?name=2.26.1
 [72]: /ja/observability_pipelines/log_anomaly_detection/
 [73]: https://hub.docker.com/r/datadog/observability-pipelines-worker/tags?name=2.26.2
+[74]: /ja/observability_pipelines/processors/sawmill/

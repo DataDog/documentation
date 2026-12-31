@@ -14,26 +14,26 @@ aliases:
 description: アプリケーションのパフォーマンスに関する追加情報を、トレースに紐づくランタイムメトリクスと共に取得します。
 further_reading:
 - link: /opentelemetry/integrations/runtime_metrics/
-  tag: よくあるご質問
+  tag: ドキュメント
   text: OpenTelemetry ランタイムメトリクス
 - link: tracing/other_telemetry/connect_logs_and_traces
-  tag: よくあるご質問
+  tag: ドキュメント
   text: ログとトレースの相関
 - link: tracing/trace_collection/custom_instrumentation
-  tag: よくあるご質問
+  tag: ドキュメント
   text: アプリケーションを手動でインスツルメントしてトレースを作成する
 - link: tracing/glossary/
-  tag: よくあるご質問
+  tag: ドキュメント
   text: サービス、リソース、トレースの調査
 title: ランタイムメトリクス
 ---
 ## 概要 {#overview}
 
-ランタイムメトリクスは、アプリケーションのメモリ使用量、ガーベジコレクション、並列処理をモニターします。Datadog SDK は、サポートされている環境のこれらのメトリクスを自動的に収集し、Datadog Agent に送信します。
+ランタイムメトリクスは、アプリケーションのメモリ使用量、ガーベジコレクション、並列処理をモニターします。Datadog SDK は、サポートされている環境のこれらのメトリクスを自動的に収集します。
 
 これらのメトリクスは、ボトルネックを特定し、パフォーマンスの問題をトラブルシューティングし、リソースの利用を最適化する上で役立ちます。ランタイムメトリクスがトレースやログと共に表示されるため、アプリケーションの健全性とパフォーマンスを包括的に把握できます。
 
-アプリケーションを Datadog のトレースライブラリではなく OpenTelemetry で計測する場合は、設定の手順について [OpenTelemetry ランタイムメトリクス][10] を参照してください。
+アップストリームの OpenTelemetry SDK によって収集されるランタイムメトリクスのセットアップ手順については、[OpenTelemetry Runtime Metrics][10] を参照してください。
 
 ## 互換性 {#compatibility}
 
@@ -94,7 +94,7 @@ title: ランタイムメトリクス
 
 #### Internet Information Services (IIS) のアクセス許可 (.NET Framework のみ) {#permissions-for-internet-information-services-iis-net-framework-only}
 
-.NET Framework では、メトリクスはパフォーマンスカウンターを使用して収集されます。非対話型ログオンセッションのユーザー (IIS アプリケーションプールアカウントと一部のサービスアカウントを含む) は、カウンターデータにアクセスするために **Performance Monitoring Users** グループに追加する必要があります。
+.NET Framework では、メトリクスはパフォーマンスカウンターを使用して収集されます。非対話型ログオンセッションのユーザー (IIS アプリケーションプールアカウントと一部のサービスアカウントを含む) がカウンターデータにアクセスするには、{{< ui >}}Performance Monitoring Users{{< /ui >}} グループに追加されている必要があります。
 
 IIS アプリケーションプールは、ユーザーリストに表示されない特別なアカウントを使用します。そのアカウントを Performance Monitoring Users グループに追加するには、`IIS APPPOOL\<name of the pool>` を探します。たとえば、DefaultAppPool のユーザーは `IIS APPPOOL\DefaultAppPool` になります。
 
@@ -119,6 +119,8 @@ net localgroup "Performance Monitor Users" "IIS APPPOOL\DefaultAppPool" /add
 
 ## セットアップ手順 {#setup-instructions}
 
+以下の手順では、DogStatsD を介してランタイムメトリクスをエクスポートします。OTLP エクスポートについては、[Export runtime metrics over OTLP][12] を参照してください。
+
 ランタイムメトリクスをセットアップするには、Datadog Agent とユーザーのアプリケーションの両方を構成する必要があります。
 
 ### 1. Datadog Agent を構成する {#1-configure-the-datadog-agent}
@@ -136,7 +138,7 @@ Agent をコンテナ化環境で実行する場合、追加の構成が必要�
 
 <br>
 
-{{< site-region region="us3,us5,eu,gov,gov2,ap1,ap2" >}}
+{{< site-region region="us3,us5,eu,gov,gov2,ap1,ap2,uk1" >}}
 
 3. Datadog Agent で`DD_SITE` を設定します。 {{< region-param key="dd_site" code="true" >}} Datadog Agent が確実に正しい Datadog の場所にデータを送信するためです。
 
@@ -181,7 +183,7 @@ Agent をコンテナ化環境で実行する場合、追加の構成が必要�
 
 ランタイムメトリクスは [environment variables](#environment-variables) でのみ有効化できます。
 
-ただし、カスタム JMX メトリクスを追加すると、収集されるメトリクスを拡張できます。詳細については、[JMX 統合][100] のドキュメントを参照してください。
+ただし、カスタム JMX メトリクスを追加すると、収集されるメトリクスを拡張できます。詳細については、[JMX インテグレーション][100] のドキュメントを参照してください。
 
 [100]: /ja/integrations/java/
 {{% /tab %}}
@@ -258,12 +260,25 @@ const tracer = require('dd-trace').init({
 {{% /tab %}}
 {{< /tabs >}}
 
+## OTLP を介したランタイムメトリクスのエクスポート {#export-runtime-metrics-over-otlp}
+
+OTLP を介してランタイムメトリクスをエクスポートするには、以下のいずれかの DDOT SDK を使用してください。
+
+| SDK | 最小 SDK バージョン | ランタイム要件 |
+|-----|---------------------|---------------------|
+| Java | v1.63.0 | Java 8+ |
+| .NET | v3.44.0 | .NET 6+ |
+| Node.js | v5.107.0 | SDK でサポートされている Node.js バージョン |
+| Go | v2.10.0 | SDK でサポートされている Go バージョン |
+
+環境変数とエンドポイントの設定については、[Export runtime metrics over OTLP][11] を参照してください。
+
 ## ダッシュボード {#dashboards}
 
 セットアップが完了したら、以下の場所でランタイムメトリクスを表示できます。
 
 - インスツルメントされたサービスの詳細ページ
-- フレームグラフの**メトリクス**タブ
+- フレームグラフ {{< ui >}}Metrics{{< /ui >}} タブ
 - デフォルトのランタイムダッシュボード
 
 {{< img src="tracing/runtime_metrics/jvm_runtime_trace.png" alt="JVM ランタイムトレース" >}}
@@ -272,7 +287,7 @@ const tracer = require('dd-trace').init({
 - フレームグラフ内でランタイムメトリクスを関連付けるには、環境全体で `env` タグ (大文字と小文字を区別) が設定され、一致していることを確認してください。
 - Fargate 使用時にサービスページにランタイムメトリクスが表示されるようにするには、Agent タスクに `DD_DOGSTATSD_TAGS` が設定されていて、構成された `env` タグがインスツルメントされたサービスの `env` と一致することを確認します。
 
-## 収集データ {#data-collected}
+## 収集されるデータ {#data-collected}
 
 サポートされている言語はそれぞれ、メモリ使用量、ガーベジコレクション、CPU 使用率、その他のパフォーマンス指標に関するインサイトを提供する一連のランタイムメトリクスを収集します。
 
@@ -302,7 +317,7 @@ const tracer = require('dd-trace').init({
 {{< /tab >}}
 {{< /tabs >}}
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -312,3 +327,5 @@ const tracer = require('dd-trace').init({
 [8]: /ja/agent/configuration/agent-configuration-files/#main-configuration-file
 [9]: https://learn.microsoft.com/dotnet/api/system.diagnostics.metrics
 [10]: /ja/opentelemetry/integrations/runtime_metrics/
+[11]: /ja/opentelemetry/config/environment_variable_support/#export-runtime-metrics-over-otlp
+[12]: #export-runtime-metrics-over-otlp

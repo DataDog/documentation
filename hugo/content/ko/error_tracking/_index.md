@@ -21,7 +21,7 @@ title: Error Tracking
 ---
 ## 개요 {#overview}
 
-{{< img src="error_tracking/error-tracking-overview-3.png" alt="Error Tracking Explorer의 문제 세부 정보" style="width:100%;" >}}
+{{< img src="error_tracking/error-tracking-overview-3.png" alt="Error Tracking 탐색기의 이슈 세부 정보" style="width:100%;" >}}
 
 {{% error-tracking-description %}}
 
@@ -34,7 +34,7 @@ title: Error Tracking
 
 ## 설정 {#setup}
 {{< whatsnext desc="Datadog Error Tracking을 시작하려면 다음 설정 옵션 중 하나를 선택합니다." >}}
-    {{< nextlink href="agentic_onboarding/setup" >}}에이전트형 온보딩{{< /nextlink >}}
+    {{< nextlink href="/agentic_onboarding/" >}}에이전트형 온보딩{{< /nextlink >}}
     {{< nextlink href="error_tracking/frontend/browser" >}}브라우저{{< /nextlink >}}
     {{< nextlink href="error_tracking/frontend/mobile/android" >}}Android{{< /nextlink >}}
     {{< nextlink href="error_tracking/frontend/mobile/ios" >}}iOS{{< /nextlink >}}

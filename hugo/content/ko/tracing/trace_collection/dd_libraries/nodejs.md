@@ -12,18 +12,21 @@ aliases:
 code_lang: nodejs
 code_lang_weight: 30
 further_reading:
-- link: https://github.com/DataDog/dd-trace-js
-  tag: 소스 코드
-  text: 소스 코드
 - link: https://datadog.github.io/dd-trace-js
   tag: 설명서
   text: API 설명서
 - link: tracing/glossary/
   tag: 설명서
-  text: 서비스, 리소스, 트레이스 탐색
+  text: 서비스, 리소스, 트레이스 둘러보기
 - link: tracing/
   tag: 설명서
   text: 고급 사용
+- link: https://learn.datadoghq.com/courses/configure-manage-apm-sdk
+  tag: 학습 센터
+  text: 애플리케이션용 APM SDK 구성 및 관리하기
+- link: https://github.com/DataDog/dd-trace-js
+  tag: 소스 코드
+  text: 소스 코드
 title: Node.js 애플리케이션 트레이싱
 type: multi-code-lang
 ---
@@ -155,7 +158,7 @@ Datadog은 사용자 지정 구축된 번들러 플러그인을 사용할 것을
 
 #### esbuild로 번들링 {#bundling-with-esbuild}
 
-이 라이브러리는 esbuild 플러그인 형태로 실험적인 esbuild 지원을 제공하며, 최소 Node.js v16.17 또는 v18.7이 필요합니다. 플러그인을 사용하려면 `dd-trace@3+`가 설치되어 있는지 확인한 다음, 번들을 빌드할 때 `dd-trace/esbuild` 모듈을 요구하세요.
+이 라이브러리는 esbuild 플러그인 형태로 esbuild 지원을 제공하며, 최소 Node.js v16.17 또는 v18.7이 필요합니다. 플러그인을 사용하려면 `dd-trace@3+`가 설치되어 있는지 확인한 다음, 번들을 빌드할 때 `dd-trace/esbuild` 모듈을 불러오십시오.
 
 다음은 esbuild와 함께 `dd-trace`를 사용하는 예입니다.
 
@@ -180,7 +183,7 @@ esbuild.build({
     // required if you use Datadog security features
     '@datadog/native-appsec',
     '@datadog/native-iast-taint-tracking',
-    '@datadog/native-iast-rewriter',
+    '@datadog/wasm-js-rewriter',
   ]
 }).catch((err) => {
   console.error(err)
@@ -188,10 +191,58 @@ esbuild.build({
 })
 ```
 
+#### Webpack으로 번들링하기 {#bundling-with-webpack}
+
+이 라이브러리는 Webpack 플러그인 형태로 실험적인 Webpack 지원을 제공합니다. 플러그인을 사용하려면 `dd-trace@5.94.0+`가 설치되어 있는지 확인한 다음, 번들을 빌드할 때 `dd-trace/webpack` 모듈을 불러오십시오.
+
+다음 예제는 Webpack과 함께 `dd-trace`를 사용하는 방법을 보여줍니다:
+
+```javascript
+const path = require('path')
+const webpack = require('webpack')
+const DatadogWebpackPlugin = require('dd-trace/webpack')
+
+const compiler = webpack({
+  entry: 'main.js',
+  target: 'node',
+  externalsType: 'commonjs',
+  output: {
+    filename: 'out.js',
+    path: __dirname,
+    hashFunction: 'sha256',
+  },
+  externals: [
+    // Node.js built-in not in Webpack's default list for target: 'node'
+    'diagnostics_channel',
+
+    // dead code paths introduced by knex
+    'pg',
+    'mysql2',
+    'better-sqlite3',
+    'sqlite3',
+    'mysql',
+    'oracledb',
+    'pg-query-stream',
+    'tedious',
+    '@yaacovcr/transform',
+
+    // optional native dd-trace modules
+    '@datadog/native-appsec',
+    '@datadog/native-iast-taint-tracking',
+    '@datadog/native-metrics',
+    '@datadog/pprof',
+    '@datadog/libdatadog',
+  ],
+  plugins: [
+    new DatadogWebpackPlugin(),
+  ],
+})
+```
+
 #### Next.js로 번들링 {#bundling-with-nextjs}
 
-Next.js 또는 애플리케이션 번들링에 webpack을 사용하는 다른 프레임워크를 사용하는 경우,
-`next.config.js` 구성 파일에 webpack 예제와 유사한 선언을 추가하세요.
+Next.js를 사용하여 애플리케이션을 번들링하는 경우, 선언을
+Webpack용 선언과 유사하게 `next.config.js` 구성 파일에 추가하십시오:
 
 ```javascript
 /** @type {import('next').NextConfig} */
@@ -213,7 +264,7 @@ const nextConfig = {
       // required if you use Datadog security features
       '@datadog/native-appsec',
       '@datadog/native-iast-taint-tracking',
-      '@datadog/native-iast-rewriter',
+      '@datadog/wasm-js-rewriter',
     ];
     config.externals.push(...externals);
     return config;

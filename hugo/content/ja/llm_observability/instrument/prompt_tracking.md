@@ -3,12 +3,15 @@ aliases:
 - /ja/llm_observability/monitoring/prompt_tracking/
 description: Prompt Tracking を使用して、プロンプトテンプレートとバージョンを追跡します。
 further_reading:
+- link: https://learn.datadoghq.com/courses/llm-obs-investigations
+  tag: ラーニングセンター
+  text: LLM Observability を使った調査
 - link: https://www.datadoghq.com/blog/llm-prompt-tracking
   tag: ブログ
-  text: Datadog LLM Observability を使用した LLM プロンプトの追跡、比較、最適化
-- link: https://learn.datadoghq.com/courses/llm-obs-investigations
-  tag: 学習センター
-  text: LLM Observability で調査します。
+  text: Datadog LLM Observability を使用して、LLM プロンプトを追跡、比較、最適化します
+- link: https://www.datadoghq.com/blog/agent-observability-prompt-management/
+  tag: ブログ
+  text: Datadog で LLM prompt を管理・デプロイする
 title: Prompt Tracking
 ---
 ## 概要 {#overview}
@@ -115,7 +118,7 @@ Agent Observability でアプリを表示し、左側の {{< ui >}}Prompts{{< /u
 
 Agent Observability の Trace Explorer を使用して、プロンプトの使用状況からリクエストを検索できます。プロンプトの名前、ID、バージョンを、トレースレベルおよびスパンレベルの検索のファセットとして使用できます。LLM スパンをクリックすると、それを生成したプロンプトが表示されます。
 
-## 参考資料{#further-reading}
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

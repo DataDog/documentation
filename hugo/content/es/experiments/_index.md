@@ -44,8 +44,11 @@ Para comenzar, seleccione un enlace de la tabla a continuación. De lo contrario
 | :---- | :---- |
 | [Conecte un almacén de datos][13] | Configure Snowflake, BigQuery, Redshift o Databricks para el análisis de experimentos nativo del almacén |
 | [Cree una métrica nativa del almacén][14] | Defina Metric SQL Models y métricas de experimentos a partir de datos del almacén |
+| [Ejecute un experimento en línea en una aplicación de LLM][22] | Compare variantes de aplicaciones mediante evaluaciones de Agent Observability |
+| [Cree una métrica a partir de datos de Agent Observability][23] | Mida el costo, el uso de tokens o las puntuaciones de evaluación personalizadas de la aplicación de LLM |
 | [Cree una métrica a partir de datos de Product Analytics o Real User Monitoring][15] | Cree métricas de experimentos a partir de eventos de RUM del lado del cliente y Product Analytics |
 | [Lance un experimento usando Datadog Feature Flags][16] | Planifique su hipótesis, configure la aleatorización con Datadog Feature Flags e inicie su experimento |
+| [Requiera aprobaciones de experimentos][24] | Revise los lanzamientos de experimentos y los cambios de tráfico antes de aplicarlos |
 | [Estandarice experimentos con protocolos][21] | Defina valores predeterminados reutilizables para métricas, aleatorización, duración y análisis estadístico |
 | [Analice un experimento que ya ha sido aleatorizado][17] | Defina datos de exposición en su almacén cuando la aleatorización se ejecute fuera de Datadog Feature Flags |
 | [Comprenda los diagnósticos de experimentos][20] | Interprete las verificaciones automatizadas para exposiciones, métricas, aleatorización y estado del análisis |
@@ -58,7 +61,7 @@ Cada experimento necesita una forma de asignar sujetos a una variante de control
 
 [Datadog Feature Flags][1] es la forma predeterminada de aleatorizar experimentos. Cree un Feature Flag, impleméntelo con el [Feature Flags SDK][9] y pase un identificador de sujeto estable como `targetingKey` para que el mismo usuario siempre reciba la misma variante. Datadog utiliza hashing determinista para mantener las asignaciones consistentes entre sesiones y dispositivos.
 
-Cuando [planifique y lance un experimento][16], vincúlelo a un Feature Flag para definir divisiones de tráfico, reglas de segmentación y comportamiento de despliegue. También puede crear un experimento directamente desde la página de detalles de un Feature Flag. Para aleatorizar por una unidad distinta al usuario (por ejemplo, una organización), consulte [Tipos de sujeto][18].
+Cuando [planifique y lance un experimento][16], vincúlelo a un marcador para definir divisiones de tráfico, reglas de segmentación y comportamiento de despliegue. También puede crear un experimento directamente desde la página de detalles de un Feature Flag. Para aleatorizar por una unidad distinta al usuario (por ejemplo, una organización), consulte [Tipos de sujeto][18].
 
 ### Traiga su propia aleatorización {#bring-your-own-randomization}
 
@@ -82,9 +85,17 @@ Para experimentos del lado del cliente, cree métricas a partir de eventos recop
 
 Esta ruta funciona cuando la aleatorización se ejecuta a través de [Datadog Feature Flags][1] y desea medir el comportamiento de los usuarios, la conversión del embudo o el rendimiento de la aplicación sin consultar un almacén. Las métricas de Product Analytics y RUM están disponibles casi en tiempo real a medida que se lanzan los experimentos.
 
+### Agent Observability {#agent-observability}
+
+{{< callout url="#" btn_hidden="true" header="¡Únase a la vista previa!" >}}
+Los experimentos en línea para Agent Observability están en versión preliminar. Comuníquese con su representante de Datadog para solicitar acceso.
+{{< /callout >}}
+
+Para experimentos en vivo en aplicaciones de LLM, [cree métricas a partir de datos de Agent Observability][23]. Utilice traces completados de Agent Observability para medir el costo estimado o el uso de tokens, o utilice una evaluación de puntuación personalizada para medir la calidad de la aplicación.
+
 ## Estadísticas {#statistics}
 
-Datadog aplica análisis estadístico para comparar variantes y estimar el incremento. Cuando configure un experimento, elija un [método de análisis][11] (frecuentista secuencial, frecuentista de muestra fija o bayesiano) y, opcionalmente, ejecute un [cálculo de tamaño de muestra][8] para estimar cuánto tiempo debe ejecutarse el experimento. Una vez obtenidos los resultados, utilice [Global Lift][19] para comprender cómo se traduce un incremento de experimento dirigido en un impacto en el total de métricas de toda su empresa, y [Cumulative Impact][12] para agregar efectos ajustados por ruido en muchos experimentos sobre la misma métrica.
+Datadog aplica análisis estadístico para comparar variantes y estimar el incremento. Cuando configure un experimento, elija un [método de análisis][11] (frecuentista secuencial, frecuentista de muestra fija, híbrido secuencial o bayesiano) y, opcionalmente, ejecute un [cálculo de tamaño de muestra][8] para estimar cuánto tiempo debe ejecutarse el experimento. Una vez obtenidos los resultados, utilice [Global Lift][19] para comprender cómo se traduce un incremento de experimento dirigido en un impacto en el total de métricas de toda su empresa, y [Cumulative Impact][12] para agregar efectos ajustados por ruido en muchos experimentos sobre la misma métrica.
 
 {{< img src="/product_analytics/experiment/overview_metrics_view-1.png" alt="La visualización de métricas de Experimentos que muestra métricas de negocio, de embudo y de rendimiento con valores de control y variante, además del incremento relativo para cada métrica. Se muestra información sobre la herramienta en la métrica Revenue que presenta los valores Non-CUPED para Revenue per User, Total Revenue y User Assignment Count en los grupos de control y variante." style="width:90%;" >}}
 
@@ -112,3 +123,6 @@ Datadog aplica análisis estadístico para comparar variantes y estimar el incre
 [19]: /es/experiments/statistics/global_lift
 [20]: /es/experiments/diagnostics/
 [21]: /es/experiments/protocols/
+[22]: /es/llm_observability/improve/online_experiments/
+[23]: /es/experiments/defining_metrics/?tab=agentobservability
+[24]: /es/experiments/approvals/

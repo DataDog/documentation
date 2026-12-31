@@ -1,9 +1,6 @@
 ---
 description: クラウドコストの変更、しきい値、予測、異常 (リアルタイムの AI コスト増加を含む) を監視します。
 further_reading:
-- link: https://www.datadoghq.com/blog/cloud-cost-management-oci
-  tag: ブログ
-  text: Datadog Cloud Cost Management を使用して、OCI コストを管理および最適化します。
 - link: https://docs.datadoghq.com/cloud_cost_management/?tab=aws#overview
   tag: ドキュメント
   text: Cloud Cost Management
@@ -16,15 +13,21 @@ further_reading:
 - link: /monitors/status/
   tag: ドキュメント
   text: モニターステータスの参照
+- link: https://www.datadoghq.com/blog/cloud-cost-management-oci
+  tag: ブログ
+  text: Datadog Cloud Cost Management を使用して OCI コストを管理および最適化する
 - link: https://www.datadoghq.com/blog/ccm-cost-monitors/
   tag: ブログ
   text: Datadog Cloud Cost Management のコストモニターでコスト超過に迅速に対応
 - link: https://www.datadoghq.com/blog/google-cloud-cost-management/
   tag: ブログ
   text: Datadog でエンジニアが Google Cloud のコストを管理するための権限を与える
+- link: https://www.datadoghq.com/blog/how-kubernetes-dra-can-improve-gpu-utilization-and-cut-costs/
+  tag: ブログ
+  text: Kubernetes DRAでGPUの利用率を向上させ、コストを削減する方法
 title: Cloud Cost Monitor
 ---
-## 概要 {#overview}
+## 概要{#overview}
 
 Cloud Cost Monitors を使用すると、コストの変更を事前に特定し、予算を超過する見込みがあるかどうかを把握できるため、原因を調査できます。
 

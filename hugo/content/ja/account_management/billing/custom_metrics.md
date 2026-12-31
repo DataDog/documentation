@@ -88,7 +88,7 @@ Florida の気温を入手するには、次のようにカスタムメトリク
 
 ### Metrics without Limits™ でタグを構成する {#configure-tags-with-metrics-without-limits}
 
-カスタムメトリクスのボリュームは、[Metrics without Limits™][3] を使用したタグ構成の影響を受ける可能性があります。Metrics without Limits™ は、インジェストコストとインデックスコストを分離します。これにより、Datadog にすべてのデータを送信し続けることができ (すべてがインジェストされます)、Datadog プラットフォームでクエリ可能なタグの許可リストを指定できます。Datadog がインジェストしているデータ量は、インデックスされた残りのより小さいデータ量と異なるため、Usage ページおよび Metrics Catalog ページに 2 つの異なるデータ量が表示されます。
+カスタムメトリクスのボリュームは、[Metrics without Limits™][3] を使用したタグ構成の影響を受ける可能性があります。Metrics without Limits™ はインジェストコストとインデックスコストを分離するため、すべてのデータを Datadog に送信し続けながら（すべてのデータがインジェストされます）、Datadog プラットフォームで引き続きクエリ可能にするタグの許可リストを指定できます。設定済みのメトリクスについて Datadog がインジェストしているデータ量は、インデックスしたデータのより少ない量とは異なるため、Usage ページと Metrics Catalog ページで、この 2 つの異なるデータ量を確認できます。
  
 - **Ingested Custom Metrics**: インジェストされたすべてのタグに基づくカスタムメトリクスの元となる量 (コード経由で送信されます)
 - **Indexed Custom Metrics**: Datadog プラットフォームでクエリ可能なカスタムメトリクスの量 (Metrics without Limits™ の構成に基づく) 
@@ -167,7 +167,7 @@ Florida の気温を入手するには、次のようにカスタムメトリク
 
 ### Metrics without Limits™ でタグを構成する {#configure-tags-with-metrics-without-limits-1}
 
-カスタムメトリクスのボリュームは、[Metrics without Limits™][4] を使用したタグ構成の影響を受ける可能性があります。Metrics without Limits™ は、インジェストコストとインデックスコストを分離します。これにより、Datadog にすべてのデータを送信し続けることができ (すべてがインジェストされます)、Datadog プラットフォームでクエリ可能なタグの許可リストを指定できます。Datadog がインジェストしているデータ量は、インデックスされた残りのより小さいデータ量と異なるため、Usage ページおよび Metrics Catalog ページに 2 つの異なるデータ量が表示されます。
+カスタムメトリクスのボリュームは、[Metrics without Limits™][4] を使用したタグ構成の影響を受ける可能性があります。Metrics without Limits™ はインジェストコストとインデックスコストを分離するため、すべてのデータを Datadog に送信し続けながら（すべてのデータがインジェストされます）、Datadog プラットフォームで引き続きクエリ可能にするタグの許可リストを指定できます。設定済みのメトリクスについて Datadog がインジェストしているデータ量は、インデックスしたデータのより少ない量とは異なるため、Usage ページと Metrics Catalog ページで、この 2 つの異なるデータ量を確認できます。
  
 - **Ingested Custom Metrics**: インジェストされたすべてのタグに基づくカスタムメトリクスの元となる量 (コード経由で送信されます)
 - **Indexed Custom Metrics**: Datadog プラットフォームでクエリ可能なカスタムメトリクスの量 (Metrics without Limits™ の構成に基づく) 
@@ -255,7 +255,7 @@ Metrics without Limits™ で構成されたメトリクス (タグが構成さ�
 
 ### Metrics without Limits™ でタグを構成する {#configure-tags-with-metrics-without-limits-2}
 
-カスタムメトリクスのボリュームは、[Metrics without Limits™][2] を使用してタグと集計を構成することで影響を受ける可能性があります。Metrics without Limits™ は、インジェストコストとインデックスコストを分離します。これにより、Datadog にすべてのデータを送信し続けることができ (すべてがインジェストされます)、Datadog プラットフォームでクエリ可能なタグの許可リストを指定できます。Datadog がインジェストしているデータ量は、インデックスされた残りのより小さいデータ量と異なるため、Usage ページおよび Metrics Catalog ページに 2 つの異なるデータ量が表示されます。
+カスタムメトリクスのボリュームは、[Metrics without Limits™][2] を使用してタグと集計を構成することで影響を受ける可能性があります。Metrics without Limits™ はインジェストコストとインデックスコストを分離するため、すべてのデータを Datadog に送信し続けながら（すべてのデータがインジェストされます）、Datadog プラットフォームで引き続きクエリ可能にするタグの許可リストを指定できます。設定済みのメトリクスについて Datadog がインジェストしているデータ量は、インデックスしたデータのより少ない量とは異なるため、Usage ページと Metrics Catalog ページで、この 2 つの異なるデータ量を確認できます。
  
 - **Ingested Custom Metrics**: インジェストされたすべてのタグに基づくカスタムメトリクスの元となる量 (コード経由で送信されます)
 - **Indexed Custom Metrics**: Datadog プラットフォームでクエリ可能なカスタムメトリクスの量 (Metrics without Limits™ の構成に基づく) 
@@ -296,9 +296,9 @@ Metrics without Limits™ で構成されたメトリクス (タグ/集計が構
 
 管理者ユーザー ([Datadog 管理者ロール][7]を持つユーザー) は、1 時間あたりの**インジェストされた**および**インデックスされた**カスタムメトリクスの月平均数を確認できます。上位のカスタムメトリクステーブルには、[使用状況詳細ページ][8]における**インデックスされた**カスタムメトリクスの平均数も表示されます。詳細については、[使用状況詳細][9]のドキュメントを参照してください。
 
-特定のメトリクス名のカスタムメトリクス数をリアルタイムで追跡するには、[Metrics Catalog ページ][10]でメトリクス名をクリックします。メトリクスの詳細サイドパネルで、**インジェストされた**カスタムメトリクスと**インデックスされた**カスタムメトリクスの数を確認できます。
+特定のメトリクス名の Custom Metrics の数をよりリアルタイムに追跡するには、[Metrics Catalog ページ][10]でメトリクス名をクリックしてください。メトリクスの詳細サイドパネルで、**インジェストされた**Custom Metrics と**インデックスされた**Custom Metrics の数を確認できます。
 
-{{< img src="account_management/billing/custom_metrics/mwl_sidepanel_ingested_3142025.jpg" alt="Metrics Catalog サイドパネル" style="width:80%;">}}
+{{< img src="account_management/billing/custom_metrics/mwl_sidepanel_ingested_3142025.jpg" alt="インジェストされた Custom Metrics とインデックスされた Custom Metrics を表示する、Metrics Catalog ページのメトリクス詳細サイドパネル。" style="width:80%;">}}
 
 
 ## 割り当て {#allocation}

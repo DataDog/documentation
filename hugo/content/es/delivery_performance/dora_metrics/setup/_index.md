@@ -22,6 +22,9 @@ further_reading:
 - link: /internal_developer_portal/catalog/
   tag: Documentación
   text: Aprenda sobre el catálogo
+- link: /internal_developer_portal/catalog/entity_model/v3_migration/
+  tag: Documentación
+  text: Migre sus definiciones de servicio a v3
 - link: https://github.com/DataDog/datadog-ci
   tag: Código fuente
   text: Conozca la herramienta CLI datadog-ci.
@@ -96,7 +99,7 @@ Opcionalmente, puede agregar los siguientes atributos a los eventos de despliegu
 
 Consulte la [documentación de referencia de la DORA Metrics API][1] para obtener la especificación completa y ejemplos de código adicionales.
 
-Para el siguiente ejemplo, reemplace `<DD_SITE>` en la URL con {{< region-param key="dd_site" code="true" >}} y `${DD_API_KEY}` con su [clave de Datadog API][7]:
+Para el siguiente ejemplo, reemplace `<DD_SITE>` en la URL con {{< region-param key="dd_site" code="true" >}} y `${DD_API_KEY}` con su [clave de API de Datadog][7]:
 
 ```shell
   curl -X POST "https://api.<DD_SITE>/api/v2/dora/deployment" \
@@ -128,7 +131,7 @@ EOF
 
 La herramienta de CLI [`datadog-ci`][2] proporciona un acceso directo para enviar eventos de despliegue dentro de su entorno de Continuous Integration.
 
-Para el siguiente ejemplo, establezca la variable de entorno `DD_SITE` en {{< region-param key="dd_site" code="true" >}} y establezca la variable de entorno `DD_API_KEY` en su [clave de Datadog API][7]:
+Para el siguiente ejemplo, establezca la variable de entorno `DD_SITE` en {{< region-param key="dd_site" code="true" >}} y establezca la variable de entorno `DD_API_KEY` en su [clave de API de Datadog][7]:
 
 ```shell
 export DD_SITE="<DD_SITE>"
@@ -150,7 +153,7 @@ Si el trabajo de CI del despliegue se está ejecutando en la misma revisión de 
 
 La opción `--skip-git` puede proporcionarse para deshabilitar el envío de la URL del repositorio y el SHA de la confirmación. Cuando se agrega esta opción, la métrica de tiempo de entrega de cambios no estará disponible.
 
-[1]: /es/api/latest/dora-metrics/#send-a-deployment-event-for-dora-metrics
+[1]: /es/api/latest/delivery-performance/#send-a-deployment-event
 [2]: https://github.com/DataDog/datadog-ci?tab=readme-ov-file#how-to-install-the-cli
 [3]: https://app.datadoghq.com/ci/settings/dora
 [4]: /es/internal_developer_portal/catalog/
@@ -178,7 +181,7 @@ Datadog necesita acceso a la información de Git (URL del repositorio y SHA de c
 
 Para los despliegues identificados a través de APM Deployment Tracking, asegúrese de que la telemetría de su aplicación, en forma de trazas, esté etiquetada con información de Git:
 
-- Habilite el etiquetado de Git [en APM][1] o consulte la [documentación de integración de código fuente][2]
+- Habilite el etiquetado de Git [en APM][1] o consulte la [documentación de Source Code Integration][2]
 
 **Nota**: Para los despliegues rastreados por APM, el tiempo de entrega de cambios se calcula desde la creación de la confirmación hasta que la confirmación se observa por primera vez en una nueva versión. La métrica `Deploy Time` no está disponible.
 
@@ -230,23 +233,32 @@ Si sus repositorios están organizados bajo [**grupos o subgrupos de GitLab**][3
 `https://gitlab.com/my-org/group(/subgroup)/repo`),
 es posible que la detección automática de la ruta del servicio no se resuelva correctamente debido a la estructura de grupos anidados de GitLab.
 
-Para asegurarse de que las métricas DORA manejen correctamente las rutas del código fuente de su servicio,
-puede utilizar la siguiente configuración en la definición de su servicio:
+Para que DORA Metrics resuelva correctamente las rutas del código fuente de su servicio, declare las ubicaciones del código explícitamente en la definición de su entidad. Utilice el atributo `datadog.codeLocations`, que está disponible con el [esquema de entidad v3][4]:
 
 ```yaml
-extensions:
-  datadoghq.com/dora-metrics:
-    source_patterns:
-      # All paths relative to the repository URL provided with the deployment
-      - **
-      # or specific paths related to this service (for monorepos)
-      - src/apps/shopist/**
-      - src/libs/utils/**
+apiVersion: v3
+kind: service
+metadata:
+  name: shopist
+datadog:
+  codeLocations:
+    # The repository that contains the service source code
+    - repositoryURL: https://gitlab.com/my-org/group/subgroup/repo.git
+      paths:
+        # Paths related to this service (for monorepos)
+        - src/apps/shopist/**
+        - src/libs/utils/**
 ```
+
+Para incluir todas las rutas en el repositorio, utilice `**` como la única entrada en `paths`.
+
+Si sus definiciones de entidad utilizan v1, v2, v2.1 o v2.2, consulte [Migre sus definiciones de servicio a v3][5] para convertirlas.
 
 [1]: /es/integrations/gitlab-source-code/
 [2]: https://app.datadoghq.com/integrations/gitlab-source-code?subPath=configuration
 [3]: https://docs.gitlab.com/user/group/
+[4]: /es/internal_developer_portal/catalog/entity_model/?tab=v30
+[5]: /es/internal_developer_portal/catalog/entity_model/v3_migration/
 
 {{% /tab %}}
 
@@ -272,9 +284,12 @@ Para configurar la integración:
 
 6. Una vez que el script finalice, verifique el estado de la integración en el mosaico. Los repositorios y proyectos conectados aparecen en la lista.
 
+**Nota**: Azure DevOps no envía etiquetas de solicitud de extracción a Datadog. Las reglas de etiquetas de PR en [detección de fallas en los cambios][5] y [detección de etiquetas de PR en AI Impact][4] no están disponibles para los repositorios de Azure DevOps.
+
 [1]: https://docs.datadoghq.com/es/integrations/azure-devops-source-code/#connect-microsoft-entra-app
 [2]: https://app.datadoghq.com/integrations?search=azure%20devops&integrationId=azure-devops-source-code&subPath=configuration
 [3]: https://github.com/DataDog/azdevops-sci-hooks
+[4]: /es/delivery_performance/ai_impact/setup/#pr-label-detection
 
 {{% /tab %}}
 
@@ -288,8 +303,9 @@ Si la [integración de código fuente de Bitbucket Cloud][1] aún no está insta
 
 Cuando cree el token de acceso al espacio de trabajo durante la [configuración][3], otorgue al menos los siguientes contextos:
 
-- {{< ui >}}Repositories{{< /ui >}}: {{< ui >}}Read{{< /ui >}}, {{< ui >}}Write{{< /ui >}}
-- {{< ui >}}Pull requests{{< /ui >}}: {{< ui >}}Read{{< /ui >}}, {{< ui >}}Write{{< /ui >}}
+- {{< ui >}}Account{{< /ui >}}: {{< ui >}}Read{{< /ui >}}
+- {{< ui >}}Repositories{{< /ui >}}: {{< ui >}}Read{{< /ui >}}
+- {{< ui >}}Pull requests{{< /ui >}}: {{< ui >}}Read{{< /ui >}}
 - {{< ui >}}Webhooks{{< /ui >}}: {{< ui >}}Read and write{{< /ui >}}
 
 [1]: /es/integrations/bitbucket-source-code/
@@ -326,57 +342,51 @@ Reporting commit 007f7f466e035b052415134600ea899693e7bb34 from repository git@gi
 
 Si el código fuente de múltiples servicios está presente en el mismo repositorio, se necesitan acciones adicionales para garantizar que el tiempo de entrega de cambios se calcule teniendo en cuenta solo las confirmaciones que afectan al servicio específico que se está implementando.
 
-Para filtrar las confirmaciones medidas solo a aquellas que afectan al servicio, especifique los patrones de ruta de archivo glob del código fuente en la [definición de servicio][4].
+Para medir solo los commits que afectan al servicio, declare la ubicación del código fuente del servicio en la [definición de entidad][4] de una de estas dos maneras:
 
-Si la definición del servicio contiene una URL **completa** de GitHub o GitLab a la carpeta de la aplicación, se utiliza automáticamente un único patrón de ruta. El tipo de enlace debe ser **repo** y el nombre del enlace debe ser "Source" o el nombre del servicio (`shopist` en los ejemplos a continuación).
+- **[Ubicaciones de código](#declare-code-locations-schema-v3) (recomendadas)**: El atributo `datadog.codeLocations` asigna explícitamente el servicio a un repositorio y a una lista de patrones de ruta glob. Requiere [esquema de entidad v3][7].
+- **[Enlaces de repositorio](#declare-a-repository-link)**: Un enlace de repositorio apunta a la carpeta de la aplicación con una URL de repositorio completa. Se deriva automáticamente un único patrón de ruta a partir de él.
+
+Si ambos están definidos para un servicio, solo se utiliza `datadog.codeLocations` para filtrar los commits.
+
+#### Declare ubicaciones de código (esquema v3) {#declare-code-locations-schema-v3}
+
+El atributo `datadog.codeLocations` especifica el repositorio que contiene el código del servicio y los `paths` dentro de ese repositorio que pertenecen al servicio, como una lista de [globs][8]:
+
+{{< code-block lang="yaml" filename="entity.datadog.yaml" >}}
+apiVersion: v3
+kind: service
+metadata:
+  name: shopist
+datadog:
+  codeLocations:
+    - repositoryURL: https://github.com/organization/example-repository.git
+      paths:
+        - src/apps/shopist/**
+        - src/libs/utils/**
+{{< /code-block >}}
+
+En este ejemplo, las DORA Metrics para el servicio `shopist` solo consideran los commits de Git que incluyen cambios dentro de `src/apps/shopist/**` o `src/libs/utils/**`. Para incluir todas las rutas en el repositorio, utilice `**` como única entrada en `paths`.
+
+Si sus definiciones de entidad utilizan v1, v2, v2.1 o v2.2, consulte [Migre sus definiciones de servicio a v3][7] para convertirlas.
+
+#### Declare un enlace de repositorio {#declare-a-repository-link}
+
+Si la definición de la entidad contiene una URL **completa** de repositorio a la carpeta de la aplicación, se utiliza automáticamente un único patrón de ruta. El tipo de enlace debe ser **repo** y el nombre del enlace debe ser "Source" o el nombre del servicio (`shopist` en el ejemplo a continuación). Establezca `provider` en su proveedor de código fuente: `github`, `gitlab`, `azure` o `bitbucket`.
 
 **Ejemplo (versión de esquema v2.2):**
-{{< tabs >}}
-{{% tab "GitHub" %}}
 
-```yaml
+{{< code-block lang="yaml" filename="service.datadog.yaml" >}}
 links:
   - name: shopist
     type: repo
     provider: github
     url: https://github.com/organization/example-repository/tree/main/src/apps/shopist
-```
-{{% /tab %}}
-{{% tab "GitLab" %}}
+{{< /code-block >}}
 
-```yaml
-links:
-  - name: shopist
-    type: repo
-    provider: gitlab
-    url: https://gitlab.com/organization/example-repository/-/tree/main/src/apps/shopist?ref_type=heads
-```
-{{% /tab %}}
-{{% tab "Azure DevOps" %}}
+Las DORA Metrics para el servicio `shopist` solo consideran las confirmaciones de Git que incluyen cambios dentro de `src/apps/shopist/**`.
 
-```yaml
-links:
-  - name: shopist
-    type: repo
-    provider: azure
-    url: https://dev.azure.com/organization/project/_git/example-repository?path=/src/apps/shopist
-```
-{{% /tab %}}
-{{< /tabs >}}
-
-Las DORA Metrics para el servicio `shopist` solo consideran las confirmaciones de Git que incluyen cambios dentro de `src/apps/shopist/**`. Puede configurar un control más granular del filtrado con `extensions[datadoghq.com/dora-metrics]`.**Ejemplo (versión de esquema v2.2):**
-
-```yaml
-extensions:
-  datadoghq.com/dora-metrics:
-    source_patterns:
-      - src/apps/shopist/**
-      - src/libs/utils/**
-```
-
-Las DORA Metrics para el servicio `shopist` solo consideran las confirmaciones de Git que incluyen cambios dentro de `src/apps/shopist/**` o `src/libs/utils/**`.
-
-Si las dos entradas de metadatos están definidas para un servicio, solo se considera `extensions[datadoghq.com/dora-metrics]` para filtrar las confirmaciones.
+Para un control más granular sobre qué rutas se asignan al servicio, declare [ubicaciones de código](#declare-code-locations-schema-v3) en su lugar.
 
 ## Personalizar la Detección de fallos en cambios{#customize-change-failure-detection}
 
@@ -394,6 +404,10 @@ Las DORA Metrics identifican automáticamente las implementaciones fallidas para
 
 Para obtener información detallada sobre cómo funciona la detección y cómo personalizar las reglas, consulte la [Change Failure Detection documentation][5].
 
+## Configuración adicional {#additional-configuration}
+
+La configuración general de Delivery Performance también identifica los bots de automatización en sus repositorios. Esa configuración afecta tanto a DORA Metrics como a AI Impact. Para obtener más información, consulte [Identificar bots de automatización][9].
+
 ## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -404,3 +418,6 @@ Para obtener información detallada sobre cómo funciona la detección y cómo p
 [4]: /es/internal_developer_portal/catalog/entity_model/
 [5]: /es/delivery_performance/dora_metrics/change_failure_detection/
 [6]: https://app.datadoghq.com/ci/settings/dora
+[7]: /es/internal_developer_portal/catalog/entity_model/v3_migration/
+[8]: https://en.wikipedia.org/wiki/Glob_(programming)
+[9]: /es/delivery_performance/ai_impact/setup/#identify-automation-bots

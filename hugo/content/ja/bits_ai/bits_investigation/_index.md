@@ -33,6 +33,7 @@ Bits Investigation は、本番環境で発生した問題をエンドツーエ�
    {{< nextlink href="bits_ai/bits_investigation/knowledge_sources" >}}ナレッジソース{{< /nextlink >}}
    {{< nextlink href="bits_ai/bits_investigation/chat_bits_investigation" >}}Bits Investigation とチャットする{{< /nextlink >}}
    {{< nextlink href="bits_ai/bits_investigation/improve_accuracy" >}}Bits Investigation の精度を向上させる{{< /nextlink >}}
+   {{< nextlink href="bits_ai/bits_investigation/mcp_api_cli" >}}MCP、API、CLI{{< /nextlink >}}
 {{< /whatsnext >}}
 
 ## 参考資料 {#further-reading}

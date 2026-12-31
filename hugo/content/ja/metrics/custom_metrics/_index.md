@@ -39,7 +39,7 @@ further_reading:
   text: Metrics Governance
 title: Custom Metrics
 ---
-{{< learning-center-callout header="エンゲージメントウェビナーセッションに参加する" hide_image="true" btn_title="サインアップ" btn_url="https://www.datadoghq.com/technical-enablement/sessions/?tags.topics-0=Metrics">}}
+{{< learning-center-callout header="イネーブルメントウェビナーセッションに参加する" hide_image="true" btn_title="サインアップ" btn_url="https://www.datadoghq.com/technical-enablement/sessions/?tags.topics-0=Metrics">}}
   Custom Metrics の Foundation Enablement セッションを確認し、登録してください。訪問者数、顧客の平均バスケットサイズ、リクエストのレイテンシー、カスタムアルゴリズムのパフォーマンス分布などのアプリケーションの KPI の追跡に、Custom Metrics がどのように役立つかを学びます。
 {{< /learning-center-callout >}}
 
@@ -87,7 +87,7 @@ Custom Metrics の名前は、以下の命名規則に従う必要がありま�
 
 ### メトリクス単位 {#metric-units}
 
-[Metrics Summary][12] を使用してメトリクス単位を設定するか、可視化のグラフエディターで[単位オーバーライド][13]機能を使用して Custom Metrics 単位を設定できます。詳細については、[メトリクス単位][14]のドキュメントを参照してください。
+[Metrics Catalog][12] でメトリクスの単位を設定するか、可視化のグラフエディターにある [Unit override][13] 機能を使用してカスタムのメトリクス単位を設定してください。詳細については、[メトリクス単位][14]のドキュメントを参照してください。
 
 ## Custom Metrics の送信 {#submitting-custom-metrics}
 

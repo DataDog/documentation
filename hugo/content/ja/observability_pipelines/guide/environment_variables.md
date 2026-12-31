@@ -1,17 +1,17 @@
 ---
 aliases:
 - /ja/observability_pipelines/environment_variables/
-description: Observability Pipelinesのソース、プロセッサ、デスティネーションで利用可能な環境変数を確認してください。
+description: Observability Pipelines のソース、プロセッサ、およびデスティネーションで使用可能な環境変数を確認します。
 disable_toc: false
 title: 環境変数
 ---
-## 概要{#overview}
+## 概要 {#overview}
 
-一部の Observability Pipelines コンポーネントは、環境変数を設定する必要があります。このドキュメントでは、各ソース、プロセッサー、および送信先の環境変数をリストで示しています。
+Observability Pipelines の一部のコンポーネントでは、環境変数の設定が必要です。本書では、さまざまなソース、プロセッサ、およびデスティネーションの環境変数を一覧にしています。
 
-**注**: パイプラインを設定し、ワーカーをインストールする際に、シークレット識別子を入力してから環境変数を使用することを選択した場合、環境変数は入力された識別子となり、`DD_OP` が前に付加されます。例えば、パスワード識別子に `PASSWORD_1` を入力した場合、そのパスワードの環境変数は `DD_OP_PASSWORD_1` となります。
+**注**: パイプラインをセットアップして Worker をインストールする際、シークレット識別子を入力してから環境変数を使用することを選択すると、その環境変数は、入力された識別子の先頭に `DD_OP` を付加したものになります。例えば、パスワード識別子に `PASSWORD_1` を入力した場合、そのパスワードの環境変数は `DD_OP_PASSWORD_1` になります。
 
-## コンポーネント環境変数 {#component-environment-variables}
+## コンポーネントの環境変数 {#component-environment-variables}
 
 {{< tabs >}}
 {{% tab "ソース" %}}
@@ -22,6 +22,9 @@ title: 環境変数
 ### Amazon S3 {#amazon-s3}
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/amazon_s3 %}}
 
+### CrowdStrike FDR {#crowdstrike-fdr}
+{{% observability_pipelines/configure_existing_pipelines/source_env_vars/crowdstrike_fdr %}}
+
 ### Datadog Agent {#datadog-agent}
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/datadog_agent %}}
 
@@ -31,10 +34,10 @@ title: 環境変数
 ### Google Pub/Sub {#google-pubsub}
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/google_pubsub %}}
 
-### HTTP クライアント {#http-client}
+### HTTP Client {#http-client}
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/http_client %}}
 
-### HTTP サーバー {#http-server}
+### HTTP Server {#http-server}
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/http_server %}}
 
 ### Kafka {#kafka}
@@ -49,6 +52,9 @@ title: 環境変数
 ### OpenTelemetry {#opentelemetry}
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/opentelemetry %}}
 
+### Prometheus {#prometheus}
+{{% observability_pipelines/configure_existing_pipelines/source_env_vars/prometheus %}}
+
 ### ソケット {#socket}
 
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/socket %}}
@@ -58,6 +64,18 @@ title: 環境変数
 
 ### Splunk TCP {#splunk-tcp}
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/splunk_tcp %}}
+- 接続制限 (オプション):
+    - ソースへの最大接続数。設定されていないか `0` に設定されている場合、制限はありません。
+    - 環境変数は `DD_OP_SPLUNK_TCP_CONNECTION_LIMIT` です。
+- 最大フレーム長 (オプション):
+    - イベントの最大フレーム長（バイト単位）。デフォルトでは制限はありません。
+    - 環境変数は `DD_OP_SPLUNK_TCP_MAX_FRAME_LENGTH` です。
+- TCP キープアライブアイドル時間 (オプション):
+    - Worker が TCP キープアライブプローブを送信するまでに接続をアイドル状態にできる秒数。デフォルトは `60` です。
+    - 環境変数は `DD_OP_SPLUNK_TCP_KEEPALIVE_TIME_SECS` です。
+
+### SQL Server {#sql-server}
+{{% observability_pipelines/configure_existing_pipelines/source_env_vars/sql_server %}}
 
 ### Sumo Logic {#sumo-logic}
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/sumo_logic %}}
@@ -67,22 +85,32 @@ title: 環境変数
 
 {{% /tab %}}
 
-{{% tab "プロセッサー" %}}
+{{% tab "プロセッサ" %}}
 
 ### 環境変数の追加 {#add-environment-variables}
 
 - 許可リスト
-  - 許可リストは、値を取得してこのプロセッサーで使用する環境変数のカンマ区切りリストです。
-  - 環境変数 `DD_OP_PROCESSOR_ADD_ENV_VARS_ALLOWLIST` に保存されています。
+  - 許可リストは、値を取得してこのプロセッサで使用する環境変数をカンマ区切りで指定したリストです。
+  - 環境変数 `DD_OP_PROCESSOR_ADD_ENV_VARS_ALLOWLIST` に保存されます。
+
+### Reduce {#reduce}
+
+- 集計ウィンドウ (オプション)
+  - Reduce プロセッサがイベントを集約し、集約されたログを送信するまでの時間。詳細については、[集計ウィンドウの設定](/observability_pipelines/processors/reduce/#set-the-aggregation-window)を参照してください。
+  - 環境変数 `DD_OP_REDUCE_WINDOW_SECS` に保存されます。
+  - Worker バージョン 2.25.0 以降が必要です。
 
 {{% /tab %}}
-{{% tab "送信先" %}}
+{{% tab "デスティネーション" %}}
 
 ### Amazon OpenSearch {#amazon-opensearch}
 {{% observability_pipelines/configure_existing_pipelines/destination_env_vars/amazon_opensearch %}}
 
 ### Amazon Security Lake {#amazon-security-lake}
 {{% observability_pipelines/configure_existing_pipelines/destination_env_vars/amazon_security_lake %}}
+
+### Azure Data Explorer {#azure-data-explorer}
+{{% observability_pipelines/configure_existing_pipelines/destination_env_vars/azure_data_explorer %}}
 
 ### CrowdStrike NG-SIEM {#crowdstrike-ng-siem}
 {{% observability_pipelines/configure_existing_pipelines/destination_env_vars/crowdstrike_ng_siem %}}
@@ -113,7 +141,7 @@ title: 環境変数
 ### Google SecOps {#google-secops}
 {{% observability_pipelines/configure_existing_pipelines/destination_env_vars/chronicle %}}
 
-### HTTP クライアント {#http-client-1}
+### HTTP Client {#http-client-1}
 {{% observability_pipelines/configure_existing_pipelines/destination_env_vars/http_client %}}
 
 ### Kafka {#kafka-1}
@@ -127,6 +155,12 @@ title: 環境変数
 
 ### OpenSearch {#opensearch}
 {{% observability_pipelines/configure_existing_pipelines/destination_env_vars/opensearch %}}
+
+### OpenTelemetry {#opentelemetry-1}
+{{% observability_pipelines/configure_existing_pipelines/destination_env_vars/opentelemetry_metrics %}}
+
+### Prometheus {#prometheus-1}
+{{% observability_pipelines/configure_existing_pipelines/destination_env_vars/prometheus %}}
 
 ### SentinelOne {#sentinelone}
 {{% observability_pipelines/configure_existing_pipelines/destination_env_vars/sentinelone %}}

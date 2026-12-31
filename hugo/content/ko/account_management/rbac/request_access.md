@@ -3,20 +3,16 @@ description: 사용자가 필요한 액세스 권한을 권한 거부 페이지�
   제공합니다.
 further_reading:
 - link: /account_management/rbac/permissions/
-  tag: 문서
+  tag: 설명서
   text: 권한
 - link: /account_management/rbac/granular_access/
-  tag: 문서
+  tag: 설명서
   text: 세분화된 액세스
 - link: /getting_started/access_for_enterprises/
   tag: 가이드
   text: Enterprise용 액세스
-title: 액세스 요청하기
+title: 액세스 요청
 ---
-{{< callout url="#" btn_hidden="true" header="false" >}}
-액세스 요청은 미리 보기로 제공되고 있으며 점진적으로 출시되고 있습니다. 조직에서 아직 사용하지 못할 수도 있습니다.
-{{< /callout >}}
-
 ## 개요 {#overview}
 
 Datadog의 기능에 대한 액세스 권한을 얻으려면 누구에게 요청해야 할지 알아보고, 티켓을 제출하고, 응답을 기다려야 할 수 있습니다. 많은 역할과 사용자를 관리하는 조직에서는 이로 인해 사용자의 작업이 지연되고 관리자의 수동 작업이 늘어납니다.
@@ -27,9 +23,9 @@ Datadog의 기능에 대한 액세스 권한을 얻으려면 누구에게 요청
 
 **참고**: `user_access_manage` 권한이 있어야 합니다.
 
-조직에 대해 수동 또는 자동 승인 요청을 활성화하려면 [Organization Settings][1]로 이동하여 {{< ui >}}Access Controls{{< /ui >}}를 선택한 다음 해당 구성을 생성하세요. 설정에 대한 자세한 내용은 [관리자로서 액세스 요청 구성](#configuring-access-requests-as-an-administrator)을 참조하세요.
+Request Access는 기본적으로 활성화되어 있습니다. 모든 조직에는 수동 승인 구성이 있으며, {{< ui >}}Access Control{{< /ui >}} 아래의 [Organization Settings][1]에서 편집할 수 있습니다. 사용자가 수동 검토 없이 특정 역할을 얻게 하려면 자동 승인 구성을 생성합니다. 설정에 대한 자세한 내용은 [관리자로서 액세스 요청 구성](#configuring-access-requests-as-an-administrator)을 참조하세요.
 
-수동 또는 자동 승인 요청을 비활성화하려면 모든 해당 구성을 삭제하세요. 별도의 내부 액세스 권한 상승 절차를 통해 액세스를 관리하는 경우 비활성화가 특히 유용합니다.
+Request Access를 비활성화하려면 수동 승인 구성을 비활성화하고 모든 자동 승인 구성을 비활성화하거나 삭제합니다. 수동 승인 구성은 삭제할 수 없습니다. 별도의 내부 액세스 권한 상승 절차를 통해 액세스를 관리하는 경우 비활성화가 특히 유용합니다.
 
 ## 최종 사용자로서 액세스 요청 {#requesting-access-as-an-end-user}
 
@@ -62,28 +58,33 @@ Datadog의 기능에 대한 액세스 권한을 얻으려면 누구에게 요청
 
 ## 관리자로서 액세스 요청 구성 {#configuring-access-requests-as-an-administrator}
 
-[Organization Settings][1]로 이동하여 {{< ui >}}Access Controls{{< /ui >}}를 선택해 모든 액세스 요청 설정을 구성하고 관리합니다. 이 페이지에 액세스하려면 `user_access_manage` 권한이 필요합니다.
+[Organization Settings][1]로 이동하여 {{< ui >}}Access Control{{< /ui >}}를 선택해 모든 액세스 요청 설정을 구성하고 관리합니다. 이 페이지에 액세스하려면 `user_access_manage` 권한이 필요합니다.
 
 ### 수동 승인 {#manual-approval}
 
-수동 승인은 요청을 승인자 목록으로 전달하며 승인자는 요청을 승인하거나 거부할 수 있습니다. 조직은 하나의 수동 승인 구성을 지원하며, 이를 활성화하면 조직 내 모든 역할에 대해 수동 요청이 활성화됩니다.
+수동 승인은 요청을 승인자 목록으로 전달하며 승인자는 요청을 승인하거나 거부할 수 있습니다. 조직에는 Datadog이 자동으로 생성하는 수동 승인 구성이 1개 있습니다. 이를 활성화하면 조직 내 모든 역할에 대한 수동 요청이 켜집니다. 구성을 활성화하거나 비활성화할 수는 있지만 삭제할 수는 없습니다.
 
-1. [Organization Settings][1]로 이동하여 {{< ui >}}Access Controls{{< /ui >}}를 선택합니다.
-2. 수동 승인 구성을 생성합니다.
-3. 요청을 승인할 수 있는 사용자를 선택합니다. `user_access_manage` 권한이 있는 사용자만 승인자로 지정할 수 있습니다.
+승인자 변경 방법:
 
-승인자를 지정하지 않아도 `user_access_manage` 권한이 있는 모든 사용자는 요청을 승인하거나 거부할 수 있지만 이메일 알림은 받지 않습니다.
+1. [Organization Settings][1]로 이동하여 {{< ui >}}Access Control{{< /ui >}}를 선택합니다.
+1. 수동 승인 구성을 편집합니다.
+1. 요청을 승인할 수 있는 사용자를 선택합니다. `user_access_manage` 권한이 있는 사용자만 승인자로 지정할 수 있습니다.
+1. {{< ui >}}Save{{< /ui >}}를 클릭합니다.
 
-승인자는 Access Controls 페이지의 {{< ui >}}Pending Requests{{< /ui >}} 탭에서 보류 중인 요청을 검토하며, 각 요청에는 요청자, 역할 및 요청 사유가 표시됩니다. 승인자가 조치를 취하면 Datadog은 요청자에게 이메일을 보냅니다.
+Datadog은 구성을 생성할 때 최대 15명의 기본 승인자를 추가합니다. 기본 승인자는 서비스 계정을 제외하고 `user_access_manage`, `billing_edit`, `org_management` 권한 3가지를 모두 보유한 활성 사용자 중 계정이 가장 오래된 사용자부터 선정됩니다. 구성에는 최소 1명의 승인자가 필요하며 최대 100명까지 지원합니다.
+
+사용자가 요청을 제출하면 Datadog이 각 승인자에게 이메일을 보냅니다. `user_access_manage` 권한이 있는 사용자는 승인자가 아니더라도 요청을 승인하거나 거부할 수 있지만, 이메일 알림은 받지 않습니다.
+
+승인자는 Access Control 페이지의 {{< ui >}}Pending Requests{{< /ui >}} 탭에서 보류 중인 요청을 검토하며, 각 요청에는 요청자, 역할 및 요청 사유가 표시됩니다. 승인자가 요청을 승인하면 Datadog에서 요청자에게 이메일을 보냅니다.
 
 ### 역할 및 권한에 대한 자동 승인 {#auto-approval-for-roles-and-permissions}
 
 자동 승인을 사용하면 적격 사용자가 수동 검토 단계 없이 즉시 필요한 액세스 권한을 얻을 수 있습니다.
 
-1. [Organization Settings][1]로 이동하여 {{< ui >}}Access Controls{{< /ui >}}를 선택합니다.
-2. 자동 승인 구성을 생성합니다. 조직은 최대 10개의 구성을 지원합니다.
-3. 이 구성에서 자동 승인할 역할을 선택합니다.
-4. 필요시 이 구성을 트리거할 수 있는 사용자, 팀 또는 역할을 제한합니다. 이 필드를 비워두면 구성이 모든 사용자에게 적용됩니다.
+1. [Organization Settings][1]로 이동하여 {{< ui >}}Access Control{{< /ui >}}를 선택합니다.
+1. 자동 승인 구성을 생성합니다. 조직은 최대 10개의 구성을 지원합니다.
+1. 이 구성에서 자동 승인할 역할을 선택합니다.
+1. 필요 시 이 구성을 트리거할 수 있는 사용자, 팀 또는 역할을 제한합니다. 이 필드를 비워두면 구성이 모든 사용자에게 적용됩니다.
 
 ### 임시 액세스(미리 보기) {#temporary-access-preview}
 
@@ -117,6 +118,7 @@ Datadog은 요청자, 요청된 역할 또는 리소스, 사유 및 결과를 �
 ## 제한 사항 {#limitations}
 
 - 귀하의 조직은 하나의 수동 승인 구성과 최대 10개의 자동 승인 구성을 지원합니다.
+- 수동 승인 구성에는 최소 1명의 승인자가 필요하며 최대 100명까지 지원합니다. Datadog은 최대 15명의 기본 승인자를 자동으로 추가합니다. [수동 승인](#manual-approval) 섹션을 참조하세요.
 - 조직 내 어떤 역할에도 필요한 권한이 포함되어 있지 않으면, 사용자는 해당 권한에 대한 액세스를 요청할 수 없습니다.
 - 요청은 단일 권한이 아닌 전체 역할을 부여합니다. 더 세밀한 제어가 필요한 경우 필요한 권한으로만 범위를 지정한 역할을 생성하고 이를 자동 승인 또는 수동 승인 옵션으로 설정하세요.
 

@@ -49,7 +49,7 @@ Archive Search は、外部アーカイブに保存されているログをク�
 
 Archive Search を使用する前に
 
-1. 外部アーカイブ (Amazon S3、Azure Storage、または Google Cloud Storage) を構成します。[Log Archives][3]を参照してください。Observability Pipelines については、代わりに [Observability Pipelines アーカイブ][11]を参照してください。
+1. 外部アーカイブ (Amazon S3、Azure Storage、または Google Cloud Storage) を構成します。[Log Archives][3] を参照してください。Observability Pipelines については、代わりに [Observability Pipelines アーカイブ][11]を参照してください。
 1. アーカイブからの読み取り権限が Datadog に割り当てられていることを確認してください。[クラウド特有の権限](#cloud-specific-permissions)を参照してください。
    * **Amazon S3:** IAM ロールの委任
    * **Azure Storage:** *Storage Blob Data Contributor* ロールを持つ Azure AD
@@ -84,6 +84,22 @@ Archive Search の結果は、Archive Search 機能にアクセスできる組�
 
 ログがリアルタイムで結果ページにストリーミングされます。進行状況バーにスキャンのステータスが表示され、いつでも検索をキャンセルできます。
 
+### 動的パスを使用した Observability Pipelines アーカイブの検索 {#search-observability-pipelines-archives-with-dynamic-paths}
+
+動的パスを使用した Observability Pipelines アーカイブの検索はプレビュー版です。
+
+動的パスを持つ Observability Pipelines の Datadog Archives (Amazon S3、Azure Storage、Google Cloud Storage) 送信先は、`logs/{{team}}/{{service}}/ などがあり、単一のアーカイブに同期されます。これを設定するには、[Observability Pipelines のアーカイブ][11]を参照してください。
+
+{{< img src="observability_pipelines/destinations/datadog_archives_dynamic_prefix.png" alt="[Prefix] (プレフィックス) フィールドが logs/{{team}}/{{service}}/ に設定された Datadog Archives 送信先。" style="width:60%;" >}}
+
+アーカイブを検索するには、パス内の各属性の値を指定します。Archive Search では、アーカイブを選択すると必要な属性が一覧表示されます。例:
+
+```text
+@team:payments service:checkout status:error
+```
+
+このクエリは `logs/payments/checkout/` 内のログを検索し、`status:error` でフィルタリングします。クエリのプレビューは、必要な属性をすべて追加した後に読み込まれます。
+
 ## クエリのプレビュー {#query-preview}
 
 検索を実行すると、Datadog は選択されたアーカイブとタイムレンジから小さなサンプル (最大 1,000 件のログ) をダウンロードします。
@@ -102,7 +118,7 @@ Archive Search の結果は、Archive Search 機能にアクセスできる組�
 - **完了後にリハイドレートする**:
   24 時間のウィンドウ内で、結果をリハイドレートして保持期間を延長し、Log Explorer、Dashboards、Notebooks で利用できるようにすることができます。
 
-結果をリハイドレートする際は、Standard Indexing に保存できます。また、組織で [Flex Logs][10] を使用している場合は、Flex storage に保存することもできます。
+結果をリハイドレートする際は、Standard Indexing に保存できます。また、組織で [Flex Logs][10] を使用している場合は、Flex storage に保存することもできます。Flex ストレージを使用するには、検索を開始するとき、または検索完了後に結果をリハイドレートするときに、保持期間として {{< ui >}}30 days (flex){{< /ui >}} を選択します。Flex ストレージにリハイドレートされたログは、Flex Logs インデックスでより長い保持期間が設定されている場合でも、30 日間保持されます。
 
 ## 結果を分析する {#analyze-results}
 
@@ -112,7 +128,7 @@ Archive Search の結果は、Archive Search 機能にアクセスできる組�
 
 Archive Search はアーカイブされたログへのアクセスを提供しますが、インデックス化されたログと比較して分析機能は限られています。
 
-- **集計や分析はない**: Archive Search 結果に対して直接集計を実行したり、視覚化を作成したり、高度な分析を行ったりすることはできません。
+- **集計や分析なし**: Archive Search 結果に対して直接集計を実行したり、視覚化を作成したり、高度な分析を行ったりすることはできません。
 - **結果ページのみ**: Archive Search 結果は専用の結果ページでのみ利用可能で、Datadog プラットフォームの他の部分 (Dashboards、Notebooks、Log Explorer など) からクエリを実行することはできません。
 
 完全な分析とプラットフォーム全体の可視性を有効にするには、検索結果をリハイドレートする必要があります (検索の起動前または完了後の 24 時間のウィンドウ内に行います)。リハイドレートすると、ログがすべての Datadog 製品で利用可能になり、完全な集計、視覚化、および分析機能が提供されます。
@@ -135,24 +151,24 @@ Archive Search では、選択したタイムレンジ内のアーカイブさ�
 * **スキャン制限を設定する:** `Logs Write Archives` 権限を持つ管理者は、[{{< ui >}}Settings{{< /ui >}}] でアーカイブごとの最大スキャンサイズを設定できます。
 * **パーティション属性を使用する:** `service`、`env`、`status` のような低カーディナリティデータの検索を高速化する最も効果的な方法です。Datadog は、クエリに一致しないパーティション全体をスキップします。アーカイブごとに最大 2 つまで設定できます。
 * **ルックアップ属性を使用する:** `trace_id` や `user_id` のような高カーディナリティデータの検索を高速化する最も効果的な方法です。アーカイブごとに最大 2 つまで設定できます。
-* **zstd 圧縮を使用する:** アーカイブには、デフォルトでは zstd 圧縮が使用されます。gzip と比較してスキャンボリュームとクラウドのエグレスコストが削減されます。アーカイブに gzip を使用している場合は、[Log Archives][9]を参照して zstd に切り替えてください。
+* **zstd 圧縮を使用する:** アーカイブには、デフォルトでは zstd 圧縮が使用されます。gzip と比較してスキャンボリュームとクラウドのエグレスコストが削減されます。アーカイブに gzip を使用している場合は、[Log Archives][9] を参照して zstd に切り替えてください。
 
 **注**: パーティション属性またはルックアップ属性を構成する場合、検索が速くなるのは構成後にアーカイブされたログのみです。この構成前にアーカイブされたログには効果がありません。
 
 
 ### パーティション属性で検索を加速する {#accelerate-searches-with-partition-attributes}
 
-アーカイブに**パーティション属性**を設定して、書き込み時に低カーディナリティフィールドの値でログをグループ化できます。`service`、`source`、`env`、または `status` のような属性を使用してください。
+アーカイブに**パーティション属性**を構成して、書き込み時に低カーディナリティフィールドの値でログをグループ化できます。`service`、`source`、`env`、または `status` のような属性を使用してください。
 
 同じパーティションの値を共有するログは、ストレージ内で同じ場所に配置されます。検索時に、Datadog はクエリをパーティションメタデータに対して評価し、一致しないパーティションをスキップすることで、スキャンするデータ量を削減します。
 
-これを設定するには、[Log Archives][8]のドキュメントを参照してください。
+これを設定するには、[Log Archives][8] のドキュメントを参照してください。
 
 ### ルックアップ属性で検索を加速する {#accelerate-searches-with-lookup-attributes}
 
-アーカイブに**ルックアップ属性**を設定して、ストレージバケット内の無関係なデータブロックをスキップできます。たとえば、`trace_id` または `user_id` を設定すると、スキャンされるデータの量が大幅に減少し、クラウドプロバイダーのエグレス料金が少なくなります。
+アーカイブに**ルックアップ属性**を構成して、ストレージバケット内の無関係なデータブロックをスキップできます。たとえば、`trace_id` または `user_id` を構成すると、スキャンされるデータの量が大幅に減少し、クラウドプロバイダーのエグレス料金が少なくなります。
 
-これを設定するには、[Log Archives][7]のドキュメントを参照してください。
+これを設定するには、[Log Archives][7] のドキュメントを参照してください。
 
 ### パーティション属性とルックアップ属性の違い {#partition-vs-lookup-attributes}
 
@@ -167,11 +183,11 @@ Archive Search では、選択したタイムレンジ内のアーカイブさ�
 
 ### 結果のリハイドレートのためのデフォルトの制限 {#default-limit-for-rehydration-of-results}
 
-`Logs Write Archives` 権限を持つ管理者は、チーム間での {{< ui >}}Archive Search{{< /ui >}} の効率的な使用を確保するためにデフォルトの制御を構成できます。[{{< ui >}}Settings{{< /ui >}}] をクリックして、以下を設定します。
+`Logs Write Archives` 権限を持つ管理者は、チーム間での {{< ui >}}Archive Search{{< /ui >}} の効率的な使用を確保するためにデフォルトの制御を構成できます。[{{< ui >}}Settings{{< /ui >}}] をクリックして、以下を構成します。
 
 - {{< ui >}}Default Rehydration volume limit{{< /ui >}}: {{< ui >}}Search & Rehydration{{< /ui >}} モードで Archive Search ごとにリハイドレートできるログのデフォルト数 (百万単位) を定義します。制限に達した場合、Archive Search は自動的に停止しますが、すでにリハイドレートされたログには引き続きアクセスできます。管理者は、Archive Search の作成中にこの制限をオーバーライドすることも許可できます。
 
-- {{< ui >}}Rehydration retention periods{{< /ui >}}: 結果をリハイドレートする際に利用可能な保持期間を選択します。選択された期間 (たとえば、3、7、15、30、45、60、90、または 180 日) のみが、Datadog でログを検索可能な期間を選択する際のドロップダウンメニューに表示されます。
+- {{< ui >}}Rehydration retention periods{{< /ui >}}: 結果をリハイドレートする際に利用可能な保持期間を選択します。選択された期間 (たとえば、3、7、15、30、45、60、90、または 180 日) のみが、Datadog でログを検索可能な期間を選択する際のドロップダウンメニューに表示されます。組織で Flex Logs を使用している場合は、{{< ui >}}30 days (flex){{< /ui >}} オプションを利用できるかどうかも選択できます。
 
 [{{< ui >}}Search & Rehydration{{< /ui >}}] モードでの Archive Search がボリューム制限に達すると、ステータスが {{< ui >}}Limit reached{{< /ui >}} (制限に到達) に変わり、クエリとタイムレンジに一致するすべてのログがリハイドレートされたわけではないことを示します。残りのログをリハイドレートするには、ボリューム制限を引き上げるか、クエリまたはタイムレンジを絞り込んで、新しい Archive Search を実行します。
 

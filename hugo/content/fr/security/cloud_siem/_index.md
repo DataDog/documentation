@@ -21,7 +21,7 @@ further_reading:
   text: Évaluez, optimisez et sécurisez votre pile d'IA Google Cloud avec Datadog.
 - link: https://www.datadoghq.com/blog/cloud-siem-whats-new-rsa-2026
   tag: Blog
-  text: 'Nouveautés dans Cloud SIEM : enquêtes assistées par IA, renseignement sur
+  text: 'Nouveautés dans Cloud SIEM : enquêtes assistées par IA, renseignement sur
     les menaces amélioré et opérations de sécurité évolutives'
 - link: https://www.datadoghq.com/blog/observability-pipelines-mssp
   tag: Blog
@@ -29,7 +29,7 @@ further_reading:
     Observability Pipelines
 - link: https://www.datadoghq.com/blog/cloud-siem-enterprise-security
   tag: Blog
-  text: 'Datadog Cloud SIEM : stimuler l''innovation dans les opérations de sécurité'
+  text: 'Datadog Cloud SIEM : stimuler l''innovation dans les opérations de sécurité'
 - link: https://www.datadoghq.com/blog/track-issues-datadog-case-management/
   tag: Blog
   text: Suivez, triez et attribuez les problèmes de manière proactive avec la solution
@@ -193,7 +193,7 @@ Affichez les types d'entités les plus courants dans votre environnement. Clique
 
 Affichez les entités par gravité. Cliquez sur une vignette de gravité pour voir une liste d'entités présentant cette gravité.
 
-### Carte des menaces : {#threat-map}
+### Carte des menaces : {#threat-map}
 
 {{< img src="security/security_monitoring/landing/04_threat_map.png" alt="" style="width:100%;" >}}
 
@@ -207,40 +207,40 @@ Découvrez quelles adresses IP génèrent le plus de signaux avec une répartiti
 
 Consultez la répartition proportionnelle de l'origine des signaux. Cliquez sur une part du graphique en secteurs pour filtrer par pays et par état ou province, et identifiez les signaux provenant d'emplacements inattendus.
 
-#### Signaux par fournisseur FAI : {#signals-by-isp-provider}
+#### Signaux par fournisseur FAI : {#signals-by-isp-provider}
 
 Examinez quels FAI envoient des signaux. Cliquez sur une part du graphique en secteurs pour restreindre le périmètre par fournisseur et par emplacement.
 
-### Vue d'ensemble de la sécurité : {#security-overview}
+### Vue d'ensemble de la sécurité : {#security-overview}
 
-{{< img src="security/security_monitoring/landing/05_security_overview.png" alt="" style="width:100%;" >}}
+{{< img src="security/security_monitoring/landing/05_security_overview_resolve_v2.png" alt="Security Overview présentant la répartition des signaux et leur temps moyen de résolution par gravité" style="width:100%;" >}}
 
 Une vue d'ensemble de haut niveau de tous les signaux.
 
-#### Répartition des signaux : {#signal-distribution}
+#### Répartition des signaux : {#signal-distribution}
 
 Sur le côté gauche de la section, visualisez les signaux regroupés par gravité et par tendance sur la période sélectionnée.
 Sur le côté droit, consultez une répartition de l'activité des signaux par gravité, source et résolution. Cliquez sur un nœud dans le diagramme de Sankey pour voir les signaux dans le Signal Explorer filtrés selon les spécificités de ce nœud.
 
-#### Temps moyen de réponse aux signaux : {#mean-time-to-respond-to-signals}
+#### Mean Time to Resolve Signals {#mean-time-to-resolve-signals}
 
-Consultez les KPI de la rapidité de réponse de votre équipe. Cliquez sur une vignette de gravité pour afficher les signaux définis sur `under review` ou `archive` et filtrés selon la gravité sélectionnée.
+Consultez les KPI qui indiquent à quelle vitesse votre équipe résout les signaux. Cliquez sur une vignette de gravité pour afficher les signaux définis sur `archive` et filtrés selon la gravité sélectionnée.
 
-### Couverture MITRE ATT&CK : {#mitre-attck-coverage}
+### Couverture MITRE ATT&CK : {#mitre-attck-coverage}
 
 {{< img src="security/security_monitoring/landing/06_mitre_coverage.png" alt="" style="width:100%;" >}}
 
 Couverture des règles de détection et activité des signaux par tactiques et techniques MITRE ATT&CK.
 
-#### Techniques avec au moins 1 règle : {#techniques-with-at-least-1-rule}
+#### Techniques avec au moins 1 règle : {#techniques-with-at-least-1-rule}
 
 Découvrez combien de techniques sont couvertes par les règles de détection activées dans votre environnement.
 
-#### KPI de densité des règles : {#rule-density-kpis}
+#### KPI de densité des règles : {#rule-density-kpis}
 
 Découvrez combien de techniques ont une densité élevée, moyenne ou faible, ou aucune règle du tout. Cliquez sur une vignette pour afficher une carte MITRE filtrée.
 
-#### Vue des signaux par tactique : {#signals-per-tactic-view}
+#### Vue des signaux par tactique : {#signals-per-tactic-view}
 
 Découvrez quelles tactiques MITRE ATT&CK génèrent des signaux. Cliquez sur une part du graphique en secteurs pour afficher le Signal Explorer filtré par cette tactique. Cliquez sur le menu déroulant et sélectionnez {{< ui >}}Rules count{{< /ui >}} pour voir quelles tactiques ont le plus grand nombre de règles qui leur sont associées. Lors de l'affichage par nombre de règles, cliquer sur une part du graphique en secteurs crée une vue Explorer des règles de détection filtrée par cette tactique.
 

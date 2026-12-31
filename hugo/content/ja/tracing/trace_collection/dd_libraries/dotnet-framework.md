@@ -63,6 +63,8 @@ Datadog の .NET Framework ライブラリとプロセッサアーキテクチ�
 
 ## インストールと利用開始 {#installation-and-getting-started}
 
+<div class="alert alert-tip">Datadog は、アプリケーションコードを変更せずに .NET SDK をインストールし、Datadog Agent の構成からそのバージョンを管理できる <a href="/tracing/trace_collection/single-step-apm/">Single Step インスツルメンテーション</a> (SSI) を推奨します。<a href="/tracing/trace_collection/single-step-apm/compatibility/">SSI が環境をサポートしていない</a>場合や、アプリケーションコード内で SDK を管理する必要がある場合は、このページの手動セットアップ手順を使用してください。</div>
+
 <div class="alert alert-info">
   AWS Lambda または Azure Functions などの Serverless 環境で Datadog APM を設定するには、<a href="/serverless">Serverless</a> を参照してください。
 </div>
@@ -73,15 +75,15 @@ Datadog の .NET Framework ライブラリとプロセッサアーキテクチ�
 
 ### インストール {#installation}
 
-作業を始める前に、[Agent のインストールと構成][12]が済んでいることを確認してください。
+作業を始める前に、[Agent のインストールと構成][12] が済んでいることを確認してください。
 
-1. [SDK をインストールします。](#install-the-sdk)
+1. [Install the SDK.](#install-the-sdk)
 3. [サービスの SDK を有効にします。](#enable-the-sdk-for-your-service)
 4. [ライブデータを表示します。](#view-your-live-data)
 
 ### SDK のインストール {#install-the-sdk}
 
-Datadog Agent をインストールして構成した後、次の手順として、アプリケーションに SDK を直接追加し、そのアプリケーションをインスツルメントします。[互換性情報][1]の詳細を確認してください。
+Datadog Agent をインストールして構成した後、次の手順として、アプリケーションに SDK を直接追加し、そのアプリケーションをインスツルメントします。[互換性情報][1] の詳細を確認してください。
 
 Datadog .NET Tracer は、マシン上のすべてのサービスがインスツルメントされるようにマシン全体にインストールするか、アプリケーションごとにインストールし、開発者はアプリケーションの依存関係を通じてインスツルメンテーションを管理することができます。マシン全体のインストール手順を見るには、Windows タブをクリックします。アプリケーションごとのインストール手順を見るには、NuGet タブをクリックします。
 
@@ -91,7 +93,7 @@ Datadog .NET Tracer は、マシン上のすべてのサービスがインスツ
 
 .NET Tracer をマシン全体にインストールするには
 
-1. [.NET トレーサー MSI インストーラー][1]をダウンロードします。64 ビット Windows を使用している場合は、x64 MSI インストーラーを使用します。これにより、64 ビットおよび 32 ビットアプリケーションの両方をインスツルメントできます。32 ビット Windows を使用している場合は、x86 インストーラーのみを選択します。弊社は 32 ビットオペレーティングシステムをサポートしていないため、v3.0.0 以降は x64 インストーラーのみが提供されます。
+1. [.NET トレーサー MSI インストーラー][1] をダウンロードします。64 ビット Windows を使用している場合は、x64 MSI インストーラーを使用します。これにより、64 ビットおよび 32 ビットアプリケーションの両方をインスツルメントできます。32 ビット Windows を使用している場合は、x86 インストーラーのみを選択します。弊社は 32 ビットオペレーティングシステムをサポートしていないため、v3.0.0 以降は x64 インストーラーのみが提供されます。
 
 2. 管理者権限で .NET トレーサー MSI インストーラーを実行します。
 
@@ -108,7 +110,7 @@ PowerShell で次を実行することで、MSI セットアップをスクリ�
 
 .NET Tracer をアプリケーション単位でインストールするには
 
-1. `Datadog.Trace.Bundle` [NuGet パッケージ][1]をアプリケーションに追加します。
+1. `Datadog.Trace.Bundle` [NuGet パッケージ][1] をアプリケーションに追加します。
 
 
 [1]: https://www.nuget.org/packages/Datadog.Trace.Bundle
@@ -120,7 +122,7 @@ PowerShell で次を実行することで、MSI セットアップをスクリ�
 
 サービスの .NET Tracer を有効にするには、必要な環境変数を設定し、アプリケーションを再起動します。
 
-環境変数の設定方法の違いについては、[プロセス環境変数の構成](#configuring-process-environment-variables)を参照してください。
+環境変数の設定方法の違いについては、[Configuring process environment variables](#configuring-process-environment-variables) を参照してください。
 
 {{< tabs >}}
 
@@ -139,14 +141,14 @@ PowerShell で次を実行することで、MSI セットアップをスクリ�
    ```
 
    <div class="alert alert-danger">
-     <strong>注:</strong> SDK を有効にするために、必ず上記のコマンドを使用して IIS を完全に停止してから再起動してください。IIS Manager GUI アプリケーションまたは <code>iisreset.exe</code>まで。
+     <strong>注:</strong> SDK を有効にするために、必ず上記のコマンドを使用して IIS を完全に停止してから再起動してください。IIS Manager GUI アプリケーションまたは <code>iisreset.exe</code>)。
    </div>
 
 
 #### IIS 以外のサービス {#services-outside-iis}
 
 <div class="alert alert-danger">
-  <strong>注:</strong> .NET ランタイムは .NET ライブラリをこれらの環境変数が設定時に開始した<em>あらゆる</em> .NETプロセスにロードしようとします。このため、インスツルメンテーションをインスツルメントされる必要があるアプリケーションのみに制限してください。<strong>ホストの<em>すべての</em> .NET プロセスがインスツルメントされることになるため、これらの環境変数をグローバルに設定しないでください。</strong>
+  <strong>注:</strong> .NET ランタイムは .NET ライブラリをこれらの環境変数が設定時に開始した<em>あらゆる</em> .NET プロセスにロードしようとします。このため、インスツルメンテーションをインスツルメントされる必要があるアプリケーションのみに制限してください。<strong>ホストの<em>すべての</em> .NET プロセスがインスツルメントされることになるため、これらの環境変数をグローバルに設定しないでください。</strong>
 </div>
 
 1. 自動インスツルメンテーションをアプリケーションにアタッチするために、以下の必要な環境変数を設定します。
@@ -160,8 +162,8 @@ PowerShell で次を実行することで、MSI セットアップをスクリ�
 
 {{% tab "NuGet" %}}
 
-パッケージの Readme に書かれている手順に従ってください。[`dd-trace-dotnet` リポジトリ][1]でも公開されています。
-Docker のサンプルも[リポジトリ][2]で公開されています。
+パッケージの Readme に書かれている手順に従ってください。[`dd-trace-dotnet` リポジトリ][1] でも公開されています。
+Docker のサンプルも [リポジトリ][2] で公開されています。
 
 [1]: https://github.com/DataDog/dd-trace-dotnet/blob/master/docs/Datadog.Trace.Bundle/README.md
 [2]: https://github.com/DataDog/dd-trace-dotnet/tree/master/tracer/samples/NugetDeployment
@@ -178,11 +180,11 @@ Docker のサンプルも[リポジトリ][2]で公開されています。
 
 2. アプリケーションロードを作成します。
 
-3. Datadog で [**APM** > **APM Traces**][3] の順に移動します。
+3. Datadog で [{{< ui >}}APM{{< /ui >}} > {{< ui >}}APM Traces{{< /ui >}}][3] の順に移動します。
 
 ## 構成 {#configuration}
 
-必要に応じて、Unified Service Tagging の設定など、アプリケーションパフォーマンスのテレメトリデータを送信するための SDK を構成します。詳細については、[ライブラリの構成][4]を参照してください。
+必要に応じて、Unified Service Tagging の設定など、アプリケーションパフォーマンスのテレメトリデータを送信するための SDK を構成します。詳細については、[ライブラリの構成][4] を参照してください。
 
 ## カスタムインスツルメンテーション {#custom-instrumentation}
 
@@ -193,13 +195,13 @@ Docker のサンプルも[リポジトリ][2]で公開されています。
 {{% tab "Windows" %}}
 
 <div class="alert alert-danger">
-<strong>注:</strong> v3.0.0以降、カスタムインスツルメンテーションを使用するには、自動インスツルメンテーションも使用する必要があります。自動インスツルメンテーションとカスタムインスツルメンテーションのパッケージバージョン (例: MSI や NuGet) の同期を維持し、パッケージのメジャーバージョンを混合しないようにする必要があります。
+<strong>注:</strong> v3.0.0 以降、カスタムインスツルメンテーションを使用するには、自動インスツルメンテーションも使用する必要があります。自動インスツルメンテーションとカスタムインスツルメンテーションのパッケージバージョン (例: MSI や NuGet) の同期を維持し、パッケージのメジャーバージョンを混合しないようにする必要があります。
 </div>
 
 .NET アプリケーションでカスタムインスツルメンテーションを使用するには
 
 1. 自動インスツルメンテーションを使用してアプリケーションをインスツルメントします。
-2. `Datadog.Trace` [NuGet パッケージ][1]をアプリケーションに追加します。
+2. アプリケーションに `Datadog.Trace` [NuGet パッケージ][1] を追加します。
 3. アプリケーションコードで、`Datadog.Trace.Tracer.Instance` プロパティを介してグローバルトレーサーにアクセスし、新しいスパンを作成します。
 
 [1]: https://www.nuget.org/packages/Datadog.Trace
@@ -216,14 +218,14 @@ Docker のサンプルも[リポジトリ][2]で公開されています。
 
 {{< /tabs >}}
 
-カスタムインスツルメンテーションのスパンやタグの追加について詳しくは、[.NET カスタムインスツルメンテーションのドキュメント][5]を参照してください。
+カスタムインスツルメンテーションのスパンやタグの追加について詳しくは、[.NET カスタムインスツルメンテーションのドキュメント][5] を参照してください。
 
 ## プロセス環境変数の構成{#configuring-process-environment-variables}
 
-サービスに自動インスツルメンテーションをアタッチするには、アプリケーションを起動する前に、必要な環境変数を設定してください。.NET Tracer のインストール方法に応じて設定する環境変数を特定するために、[サービスの SDK を有効にする](#enable-the-sdk-for-your-service)のセクションを参照し、以下の例に従って、インスツルメントされたサービスの環境に基づいて環境変数を正しく設定します。
+サービスに自動インスツルメンテーションをアタッチするには、アプリケーションを起動する前に、必要な環境変数を設定してください。.NET Tracer のインストール方法に応じて設定する環境変数を特定するために、[Enable the SDK for your service](#enable-the-sdk-for-your-service) のセクションを参照し、以下の例に従って、インスツルメントされたサービスの環境に基づいて環境変数を正しく設定します。
 
 <div class="alert alert-danger">
-  <strong>注:</strong> .NET ランタイムは .NET ライブラリをこれらの環境変数が設定時に開始した<em>あらゆる</em> .NETプロセスにロードしようとします。このため、インスツルメンテーションをインスツルメントされる必要があるアプリケーションのみに制限してください。<strong>ホストの<em>すべての</em> .NET プロセスがインスツルメントされることになるため、これらの環境変数をグローバルに設定しないでください。</strong>
+  <strong>注:</strong> .NET ランタイムは .NET ライブラリをこれらの環境変数が設定時に開始した<em>あらゆる</em> .NET プロセスにロードしようとします。このため、インスツルメンテーションをインスツルメントされる必要があるアプリケーションのみに制限してください。<strong>ホストの<em>すべての</em> .NET プロセスがインスツルメントされることになるため、これらの環境変数をグローバルに設定しないでください。</strong>
 </div>
 
 #### Windows サービス {#windows-services}
@@ -255,7 +257,7 @@ Set-ItemProperty HKLM:SYSTEM\CurrentControlSet\Services\<SERVICE NAME> -Name Env
 
 MSI をインストールした後、IIS サイトを自動的にインスツルメンテーションするための追加構成は必要ありません。すべての IIS サイトに継承される追加の環境変数を設定するには、次の手順を実行します。
 
-1. レジストリエディターを開き、`HKLM\System\CurrentControlSet\Services\WAS` キーにある `Environment` という複数文字列の値を探し、1 行に 1 つずつ環境変数を追加します。例えば、ログの挿入とランタイムメトリクスを追加するには、値データに以下の行を追加します。
+1. レジストリエディターを開き、`HKLM\System\CurrentControlSet\Services\WAS` キーにある `Environment` という複数文字列の値を探し、1 行に 1 つずつ環境変数を追加します。たとえば、ログの挿入とランタイムメトリクスを追加するには、値データに以下の行を追加します。
    ```text
    DD_LOGS_INJECTION=true
    DD_RUNTIME_METRICS_ENABLED=true
@@ -285,7 +287,7 @@ rem Start application
 dotnet.exe example.dll
 ```
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

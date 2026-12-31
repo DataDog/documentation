@@ -2,33 +2,34 @@
 further_reading:
 - link: /security/cloud_security_management/triage_and_prioritize/runtime_prioritization_engine/
   tag: ドキュメント
-  text: ランタイム優先順位付けエンジン
+  text: Runtime Prioritization Engine
 - link: /security/cloud_security_management/triage_and_prioritize/severity_scoring/
   tag: ドキュメント
   text: 重大度スコアリング
 - link: /security/security_inbox/
   tag: ドキュメント
-  text: セキュリティ受信トレイで優先順位付けされた所見をレビューする
+  text: Security Inbox で優先順位付けされた検出結果の確認
 title: トリアージと優先順位付け
 ---
-Cloud Security は、脆弱性、誤設定、アイデンティティリスクに関する所見を生成します。トリアージと優先順位付けは 2 つの関連機能をカバーしています。ビジネスクリティカルなリソースを明らかにする所見を特定するエンジンと、その判断を所見ごとに重大度スコア (これに基づいてソート、フィルター、ルーティングが可能) に変換するスコアリングフレームワークです。
+Cloud Security は、脆弱性、設定ミス、ID リスクに関する検出結果を生成します。トリアージと優先順位付けには、ビジネス上重要なリソースを危険にさらす検出結果を特定するエンジンと、その判断を並べ替え、フィルタリング、ルーティングが可能な検出結果ごとの重大度スコアに変換するスコアリングフレームワークという、2つの関連機能が含まれています。
 
-## ランタイム優先順位付けエンジン{#runtime-prioritization-engine}
+## Runtime Prioritization Engine {#runtime-prioritization-engine}
 
 {{< site-region region="gov,gov2" >}}
-<div class="alert alert-danger">ランタイム優先順位付けエンジンは、選択したサイト ({{< region-param key="dd_site_name" >}}) では利用できません。</div>
+<div class="alert alert-danger">Runtime Prioritization Engine は、選択されたサイトでは利用できません({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
-[ランタイム優先順位付けエンジン][1]は、ランタイム監視可能性とセキュリティデータを組み合わせて、ビジネスクリティカルなリソースを本当に明らかにする約 5% の所見を特定します。各所見は到達可能性、露出、悪用可能性、ビジネスクリティカル性、および対処可能性の 5 つのディメンションで評価されます。
+[Runtime Prioritization Engine][1] は、ランタイムの可観測性とセキュリティデータを組み合わせて、ビジネス上重要なリソースを実際に危険にさらしている ~5% の検出結果を特定します。到達可能性、露出、悪用可能性、ビジネス上の重要性、アクションの実行可能性という5つの側面から各検出結果を評価します。また、脆弱性の検出結果に対して、[CISA Binding Operational Directive 26-04][4] に基づく修正期限を算出します。
 
-## 重大度スコアリング{#severity-scoring}
+## 重大度スコアリング {#severity-scoring}
 
-[重大度スコアリング][2]は、ランタイム優先順位付けエンジンの出力を Datadog の各所見に対する重大度スコアに変換します。脆弱性の場合、[CVSS 4.0][3] アルゴリズムに従い、基本スコアを時間的要因 (例えば、アクティブな悪用や悪用の可能性) および環境要因 (例えば、ランタイムコンテキスト、露出、または影響を受けるリソースの重要性) で強化します。誤設定やアイデンティティリスクの場合、重大度の計算は、攻撃者がその所見を悪用する可能性と、その悪用が引き起こす損害を考慮した可能性×影響マトリックスを使用して行われます。
+[重大度スコアリング][2] は、Runtime Prioritization Engine の出力を各検出結果の Datadog Severity Score に変換します。脆弱性については、[CVSS 4.0][3](共通脆弱性評価システム) のアルゴリズムに従い、基本スコアに時間的要因(進行中の悪用や悪用される確率など)と環境的要因(ランタイムコンテキスト、露出、影響を受けるリソースの重要度など)を加味します。設定ミスや ID リスクについては、攻撃者が検出結果を悪用する可能性と、その悪用によって生じる影響を考慮した、悪用の可能性 × 影響度のマトリックスを使用して重大度を算出します。
 
-## 参考資料 {#further-reading}
+## 関連資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /ja/security/cloud_security_management/triage_and_prioritize/runtime_prioritization_engine/
 [2]: /ja/security/cloud_security_management/triage_and_prioritize/severity_scoring/
 [3]: https://www.first.org/cvss/v4-0/
+[4]: https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk

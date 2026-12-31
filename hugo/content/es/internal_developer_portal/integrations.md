@@ -5,8 +5,8 @@ aliases:
 - /es/service_catalog/integrations
 - /es/software_catalog/integrations
 description: Conecte Internal Developer Portal con herramientas de terceros, incluyendo
-  PagerDuty, Opsgenie, GitHub, Jira y plataformas de CI/CD para enriquecer los metadatos
-  del Catálogo y automatizar acciones.
+  PagerDuty, Opsgenie, GitHub, GitLab, Jira y plataformas de CI/CD para enriquecer
+  los metadatos de Catalog y automatizar acciones.
 further_reading:
 - link: /internal_developer_portal/catalog/entity_model/
   tag: Documentación
@@ -44,7 +44,7 @@ Cuando configura una cuenta de servicio para una [integración de Datadog][1], p
 | [Microsoft Teams][7] | Envíe mensajes o avisos a canales de Teams para la colaboración en incidentes. | `Make a decision`, `Send a message` <br> [Ver todas las acciones disponibles.][37] |
 | [Jira][8] | Cree y actualice incidencias directamente desde Datadog. | `Create issue`, `Add comment` <br> [Ver todas las acciones disponibles.][38] |
 | [Asana][9] | Cree y actualice tareas de Asana, asigne usuarios y aplique etiquetas. | `Add tag to task`, `Update task completed status` <br> [Ver todas las acciones disponibles.][39] |
-| [LaunchDarkly][10] | Realice un seguimiento de los cambios en los indicadores de funciones, permita que los desarrolladores realicen cambios sin salir de la plataforma e impulse la automatización en función de los cambios | `Add expire user target date`, `Toggle feature flag` <br> [Ver todas las acciones disponibles.][40] |
+| [LaunchDarkly][10] | Realice un seguimiento de los cambios en los marcadores, permita que los desarrolladores realicen cambios sin salir de la plataforma e impulse la automatización en función de los cambios | `Add expire user target date`, `Toggle feature flag` <br> [Ver todas las acciones disponibles.][40] |
 
 ### Ejemplos de configuración {#setup-examples}
 
@@ -105,7 +105,7 @@ Una vez que haya completado estos pasos, aparecerá un cuadro de información **
 | [GitLab][12] | Administre problemas, solicitudes de fusión, ramas y confirmaciones. | `Approve merge request`, `Cherry pick commit` <br> [Ver todas las acciones disponibles.][42] |
 | Otros (Bitbucket, Azure Repos) | Interactúe con plataformas que no son compatibles de forma nativa en el Catálogo de Datadog o el Action Catalog. | N/A; utilice acciones y solicitudes HTTP para llamar a las API de la plataforma |
 
-También puede usar GitHub para administrar definiciones de entidades y configurar la integración de GitHub para extraer definiciones automáticamente al Catálogo. Obtenga más información sobre [cómo crear definiciones de entidades e importarlas desde GitHub][83].
+También puede usar GitHub o GitLab para administrar definiciones de entidades y configurar la integración de GitHub o la integración de GitLab para importar automáticamente las definiciones a Catalog. Obtenga más información sobre [cómo crear definiciones de entidades e importarlas desde GitHub o GitLab][83].
 
 ## CI/CD {#cicd}
 
@@ -176,6 +176,6 @@ Las integraciones de infraestructura de Datadog y el [Resource Catalog][54] prop
 [62]: https://support.atlassian.com/opsgenie/docs/api-key-management/
 [63]: https://support.pagerduty.com/docs/service-directory
 [82]: /es/internal_developer_portal/catalog/entity_model
-[83]: /es/internal_developer_portal/catalog/set_up/create_entities#github-integration
+[83]: /es/internal_developer_portal/catalog/set_up/create_entities#github-and-gitlab-integrations
 [84]: /es/internal_developer_portal/catalog/set_up/import_entities#import-from-servicenow
 [85]: /es/internal_developer_portal/catalog/set_up/import_entities#entities-from-backstage

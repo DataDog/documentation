@@ -26,6 +26,8 @@ title: Instrumentación de aplicaciones Serverless de Node.js
 
 ## Configuración {#setup}
 
+{{% svl-lambda-memory %}}
+
 {{< tabs >}}
 {{% tab "Datadog UI" %}}
 Puede instrumentar su aplicación Node.js AWS Lambda directamente dentro de Datadog. Navegue a la página [{{< ui >}}Serverless{{< /ui >}} > {{< ui >}}AWS Lambda{{< /ui >}}][2] y seleccione [{{< ui >}}Settings{{< /ui >}}][3]. En la sección {{< ui >}}Remote Instrumentation{{< /ui >}}, seleccione la pestaña {{< ui >}}AWS Lambda{{< /ui >}}.
@@ -78,7 +80,7 @@ Datadog CLI modifica las configuraciones de las funciones Lambda existentes para
     export DATADOG_API_KEY="<DATADOG_API_KEY>"
     ```
 
-6. Instrumente las funciones Lambda
+6. Instrumente sus funciones Lambda
 
     **Nota**: ¡Instrumente las funciones Lambda primero en un entorno de desarrollo o de pruebas (staging)! Si el resultado de la instrumentación no es satisfactorio, ejecute `uninstrument` con los mismos argumentos para revertir los cambios.
 
@@ -197,7 +199,7 @@ El [Datadog CloudFormation macro][1] transforma automáticamente su plantilla de
 
     You cannot install the Datadog Lambda Library as a layer if you are deploying your Lambda function as a container image.
 
-2. Instale el Datadog Lambda Extension
+2. Instale Datadog Lambda Extension
 
     Agregue la Datadog Lambda Extension a su imagen de contenedor añadiendo lo siguiente a su Dockerfile:
 
@@ -240,7 +242,7 @@ El módulo de Terraform [`lambda-datadog`][1] envuelve el recurso [`aws_lambda_f
 ```tf
 module "lambda-datadog" {
   source  = "DataDog/lambda-datadog/aws"
-  version = "4.0.0"
+  version = "4.10.0"
 
   environment_variables = {
     "DD_API_KEY_SECRET_ARN" : "<DATADOG_API_KEY_SECRET_ARN>"
@@ -326,7 +328,7 @@ Para configurar Datadog usando SST v3, siga estos pasos:
      - Reemplace `<DATADOG_SITE>` con {{< region-param key="dd_site" code="true" >}}. (Asegúrese de que el [sitio de Datadog][1] correcto esté seleccionado en esta página)
      - Reemplace `<VERSION>` con el número de versión de la función Lambda
 
-  4. [Aplique el Datadog wrapper en el código de su función][2]
+  4. [Aplique el wrapper de Datadog en el código de su función][2]
 
 [1]: /es/getting_started/site/
 [2]: https://docs.datadoghq.com/es/serverless/guide/handler_wrapper
@@ -412,6 +414,8 @@ Para configurar Datadog usando SST v3, siga estos pasos:
 {{% svl-lambda-vpc %}}
 
 ## Durable Function {#durable-function}
+
+{{< site-region region="gov,gov2" >}}<div class="alert alert-warning">Esta función no está disponible para {{< region-param key="dd_site_name" >}}.</div>{{< /site-region >}}
 
 {{% svl-lambda-durable-function %}}
 

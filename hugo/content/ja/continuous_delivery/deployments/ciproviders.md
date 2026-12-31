@@ -27,7 +27,7 @@ CI プロバイダーを使用してデプロイメントを実行している�
 ## セットアップ {#setup}
 
 <div class="alert alert-info">
-セットアップには <a href="https://www.npmjs.com/package/@datadog/datadog-ci"> が必要です<code>datadog-ci</code> CLI </a> バージョン `2.26.0` 以降。
+セットアップには <a href="https://www.npmjs.com/package/@datadog/datadog-ci"> が必要です<code>datadog-ci</code> CLI </a> バージョン <code>2.26.0</code> 以降。
 </div>
 
 CD Visibility をセットアップするには、デプロイメントを実行している CI ジョブ内で `datadog-ci deployment mark` コマンドを使用します。

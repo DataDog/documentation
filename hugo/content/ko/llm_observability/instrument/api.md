@@ -9,10 +9,10 @@ description: 어떤 언어로 작성된 애플리케이션에서든 Datadog으�
 further_reading:
 - link: https://www.datadoghq.com/blog/llm-otel-semantic-convention
   tag: 블로그
-  text: Datadog LLM Observability는 OpenTelemetry GenAI 시맨틱 규칙을 기본적으로 지원합니다.
+  text: Datadog LLM Observability에서 OpenTelemetry GenAI 시맨틱 규칙 기본 지원하기
 - link: https://www.datadoghq.com/blog/llm-prompt-tracking
   tag: 블로그
-  text: Datadog LLM Observability를 통해 LLM 프롬프트를 추적, 비교 및 최적화하세요.
+  text: Datadog LLM Observability를 통해 LLM 프롬프트를 추적, 비교 및 최적화하기
 title: HTTP API 레퍼런스
 ---
 ## 개요 {#overview}
@@ -25,28 +25,28 @@ API는 24시간 이내의 타임스탬프가 포함된 스팬을 허용하므로
 
 이 엔드포인트를 사용하여 Datadog으로 스팬을 전송합니다. 사용 가능한 스팬 종류에 대한 자세한 내용은 [스팬 종류][2]를 참조하세요.
 
-엔드포인트
+Endpoint
 : `https://api.{{< region-param key="dd_site" code="true" >}}/api/intake/llm-obs/v1/trace/spans`
 
-메서드
+Method
 : `POST`
 
-### 요청 {#request}
+### Request {#request}
 
-#### 헤더(필수) {#headers-required}
+#### Headers (required) {#headers-required}
 - `DD-API-KEY=<YOUR_DATADOG_API_KEY>`
 - `Content-Type="application/json"`
 
-#### 본문 데이터(필수) {#body-data-required}
+#### Body data (required) {#body-data-required}
 
 {{< tabs >}}
 {{% tab "모델" %}}
-| 필드 | 유형 | 설명                  |
+| Field | Type | Description                  |
 |-------|------------------------------|------|
 | data [*필수*]|  [SpansRequestData](#spansrequestdata) | 요청 본문의 진입점입니다. |
 {{% /tab %}}
 
-{{% tab "예시" %}}
+{{% tab "Example" %}}
 {{< code-block lang="json" >}}
 {
   "data": {
@@ -186,7 +186,7 @@ API는 24시간 이내의 타임스탬프가 포함된 스팬을 허용하므로
 
 #### ToolCall {#toolcall}
 
-| 필드 | 유형 | 설명 |
+| Field | Type | Description |
 |-------|------|-------------|
 | name | string | 호출되는 도구의 이름입니다. |
 | arguments | Dict[key (string), value] | 도구에 전달된 인수입니다. |
@@ -195,7 +195,7 @@ API는 24시간 이내의 타임스탬프가 포함된 스팬을 허용하므로
 
 #### ToolResult {#toolresult}
 
-| 필드 | 유형 | 설명 |
+| Field | Type | Description |
 |-------|------|-------------|
 | name | string | 호출된 도구의 이름입니다. |
 | result | string | 도구에서 반환된 결과입니다. |
@@ -204,27 +204,25 @@ API는 24시간 이내의 타임스탬프가 포함된 스팬을 허용하므로
 
 #### AudioPart {#audiopart}
 
-메시지의 오디오 세그먼트입니다. `content` 또는 `attachment_key`를 제공하세요.
+메시지의 오디오 세그먼트입니다. 지원되는 형식 및 크기 제한은 [멀티모달 지원][6]을 참조하세요.
 
-| 필드 | 유형 | 설명 |
+| Field | Type | Description |
 |-------|------|-------------|
-| mime_type [*필수*] | string | `audio/wav` 또는 `audio/pcm`과 같은 오디오 미디어 유형입니다. |
-| content | string | 메시지에 인라인으로 포함된 base64 인코딩 오디오입니다. |
-| attachment_key | string | 인라인 `content` 대신 스팬 페이로드 외부에 저장된 오디오에 대한 참조입니다. |
+| mime_type [*필수*] | string | `audio/wav` 또는 `audio/mpeg`과 같은 오디오 미디어 유형입니다. |
+| content [*필수*] | string | 메시지에 인라인으로 포함된 base64 인코딩 오디오입니다. |
 
 #### ImagePart {#imagepart}
 
-메시지의 이미지입니다. `content` 또는 `attachment_key`를 제공하세요.
+메시지의 이미지입니다. 지원되는 형식 및 크기 제한은 [멀티모달 지원][6]을 참조하세요.
 
-| 필드 | 유형 | 설명 |
+| Field | Type | Description |
 |-------|------|-------------|
 | mime_type [*필수*] | string | `image/png` 또는 `image/jpeg`와 같은 이미지 미디어 유형입니다. |
-| content | string | 메시지에 인라인으로 포함된 base64 인코딩 이미지입니다. |
-| attachment_key | string | 인라인 `content` 대신 스팬 페이로드 외부에 저장된 이미지에 대한 참조입니다. |
+| content [*필수*] | string | 메시지에 인라인으로 포함된 base64 인코딩 이미지입니다. |
 
 #### ToolDefinition {#tooldefinition}
 
-| 필드 | 유형 | 설명 |
+| Field | Type | Description |
 |-------|------|-------------|
 | name | string | 도구의 이름입니다. |
 | description | string | 도구가 수행하는 작업에 대한 설명입니다. |
@@ -232,7 +230,7 @@ API는 24시간 이내의 타임스탬프가 포함된 스팬을 허용하므로
 
 #### SpanField {#spanfield}
 
-| 필드 | 유형 | 설명 |
+| Field | Type | Description |
 |-------|------|-------------|
 | kind | string | 스팬 필드의 종류입니다. |
 
@@ -241,7 +239,7 @@ API는 24시간 이내의 타임스탬프가 포함된 스팬을 허용하므로
 <div class="alert alert-info">Agent Observability는 <code>template</code> 또는 <code>chat_template</code> 값이 업데이트될 때 템플릿의 새 버전을 등록합니다. 호출 간에 입력이 변경될 것으로 예상되는 경우, 동적 부분을 변수로 추출하세요.</div>
 
 {{< tabs >}}
-{{% tab "모델" %}}
+{{% tab "Model" %}}
 | 필드                | 유형   | 설명              |
 |----------------------|--------|--------------------------|
 | id    | string | 이 프롬프트 템플릿의 논리적 식별자입니다. `ml_app`마다 고유해야 합니다.  |
@@ -255,7 +253,7 @@ API는 24시간 이내의 타임스탬프가 포함된 스팬을 허용하므로
 | tags | Dict[key (string), string] | 프롬프트 실행에 첨부할 태그입니다. |
 
 {{% /tab %}}
-{{% tab "예시" %}}
+{{% tab "Example" %}}
 {{< code-block lang="json" >}}
 {
   "id": "translation-prompt",
@@ -337,9 +335,9 @@ API는 24시간 이내의 타임스탬프가 포함된 스팬을 허용하므로
 | ml_app | string | 이 스팬에 대한 LLM 애플리케이션 이름입니다. 최상위 수준 `ml_app` 필드를 재정의합니다. |
 
 #### SpansRequestData {#spansrequestdata}
-| 필드      | 유형                          | 설명                                |
+| Field      | Type                          | Description                                |
 |------------|-------------------------------|--------------------------------------------|
-| type [*필수*]        | string                        | 요청 식별자입니다. `span`으로 설정합니다. |
+| type [*필수*]        | string                        | 요청 식별자입니다. `span`로 설정합니다. |
 | attributes [*필수*]  | [SpansPayload](#spanspayload) | 요청 본문입니다.  |
 
 #### SpansPayload {#spanspayload}
@@ -372,7 +370,7 @@ API는 24시간 이내의 타임스탬프가 포함된 스팬을 허용하므로
 
 ## 평가 API {#evaluations-api}
 
-<div class="alert alert-info">사용자 지정 평가자 구축에 대한 포괄적인 예시와 지침은 <a href="/llm_observability/guide/evaluation_developer_guide/">평가 개발자 가이드</a>를 참조하세요.</div>
+<div class="alert alert-info">사용자 지정 평가자 구축에 대한 포괄적인 예시와 지침은 <a href="/llm_observability/investigate/evaluations/evaluation_developer_guide/">평가자 개발자 가이드</a>를 참조하세요.</div>
 
 이 엔드포인트를 사용하여 평가 및 최종 사용자 피드백을 Datadog으로 전송하세요. 평가는 스팬, 트레이스 또는 세션과 연결될 수 있습니다. 최종 사용자 피드백은 스팬, 트레이스, 세션 또는 고객이 정의한 피드백 조인 키와 연결될 수 있습니다.
 
@@ -388,30 +386,30 @@ API는 24시간 이내의 타임스탬프가 포함된 스팬을 허용하므로
 - **`trace`**: 평가가 전체 트레이스와 연결됩니다. `join_on`를 사용하여 트레이스의 루트 스팬을 식별하세요.
 - **`session`**: 평가가 세션과 연결됩니다. `join_on` 대신 `session_id`를 제공하세요.
 
-피드백을 제출하려면 `event_kind`을 `feedback`으로 설정하세요. 피드백 이벤트에는 `submitter.id`가 포함되어야 하며, `join_on`은 생략하고 `span_id`, `trace_id`, `session_id`, `feedback_join_key` 중 정확히 하나의 대상 필드를 제공해야 합니다. `eval_scope`가 생략되어 있으면 Datadog은 대상 필드에서 이를 추론합니다.
+피드백을 제출하려면 `event_kind`을 `feedback`으로 설정하세요. 피드백 이벤트에는 `submitter.id`가 포함되어야 하며, `join_on`은 생략하고 `span_id`, `trace_id`, `session_id`, `feedback_join_key` 중 정확히 하나의 대상 필드를 제공해야 합니다. `eval_scope`이 생략되면 Datadog은 대상 필드에서 이를 추론합니다.
 
 피드백이 단일 스팬, 트레이스 또는 세션이 아닌 인시던트 ID, 보고서 ID, 작업 ID 또는 릴리스 검사 ID와 같은 외부 엔터티에 적용되는 경우 `feedback_join_key`를 사용하세요. 피드백이 관련 텔레메트리와 함께 표시되도록 하려면 [스팬 API](#spans-api)를 사용하여 제출하거나 [스팬 강화하기][5]를 통해 `feedback_join_key:incident-1234` 태그를 추가할 때 관련 스팬에 동일한 `feedback_join_key`를 설정하세요.
 
 피드백으로 대시보드 위젯을 만들려면 평가와 동일한 방식으로 위젯을 만들고 `@event_kind:feedback` 필터를 추가하세요.
 
-<div class="alert alert-info">피드백별로 스팬, 트레이스 또는 세션을 필터링하는 기능은 지원되지 않습니다. 예를 들어, 아직 불만족 피드백이 있는 트레이스만 필터링할 수는 없습니다. 대신 <code>@event_kind:feedback</code> 으로 범위가 지정된 대시보드를 사용하세요.</div>
+<div class="alert alert-info">HTTP API를 통해서는 피드백별로 스팬, 트레이스 또는 세션을 필터링할 수 없습니다. 피드백별로 필터링하려면(예: 싫어요 피드백이 있는 트레이스만 찾기) <a href="/llm_observability/investigate/querying/#feedback-queries">Trace Explorer</a>를 사용하세요. 대시보드에서 피드백을 분석하려면 위젯의 범위를 <code>@event_kind:feedback</code>대신 사용합니다.</div>
 
-### 요청 {#request-1}
+### Request {#request-1}
 
-#### 헤더(필수) {#headers-required-1}
+#### Headers (required) {#headers-required-1}
 - `DD-API-KEY=<YOUR_DATADOG_API_KEY>`
 - `Content-Type="application/json"`
 
 #### 본문 데이터(필수) {#body-data-required-1}
 
 {{< tabs >}}
-{{% tab "모델" %}}
-| 필드 | 유형 | 설명                  |
+{{% tab "Model" %}}
+| Field | Type | Description                  |
 |-------|------------------------------|------|
 | data [*필수*]  | [EvalMetricsRequestData](#evalmetricsrequestdata) | 요청 본문의 진입점입니다. |
 {{% /tab %}}
 
-{{% tab "예시" %}}
+{{% tab "Example" %}}
 {{< code-block lang="json" >}}
 {
   "data": {
@@ -505,14 +503,14 @@ API는 24시간 이내의 타임스탬프가 포함된 스팬을 허용하므로
 ### 응답 {#response-1}
 
 {{< tabs >}}
-{{% tab "모델" %}}
+{{% tab "Model" %}}
 | 필드   | 유형                        | 설명                              | 보장됨 |
 |---------|-----------------------------|------------------------------------------|------------|
 | ID      | string                      | 제출 시 생성된 응답 UUID입니다. | 예        |
 | metrics | [[EvalMetric](#evalmetric)] | 평가 또는 피드백 이벤트 목록입니다. | 예        |
 {{% /tab %}}
 
-{{% tab "예시" %}}
+{{% tab "Example" %}}
 {{< code-block lang="json" >}}
 {
   "data": {
@@ -643,7 +641,7 @@ API는 24시간 이내의 타임스탬프가 포함된 스팬을 허용하므로
 | text_value [*metric_type이 "text"인 경우 필수*]               | string              | 텍스트 값입니다. 피드백 이벤트에 대해서만 지원되며, 자유 텍스트 피드백에 유용합니다.          |
 | status                                                             | string              | 평가자 실행 결과입니다. 허용되는 값은 `"OK"`, `"WARN"` 및 `"ERROR"`입니다. `"WARN"` 또는 `"ERROR"`인 경우, 평가자가 건너뛰었거나 실패했으며, 유형별 값 필드(`categorical_value`, `score_value` 등)는 필요하지 않습니다. |
 | error                                                              | [EvalMetricError](#evalmetricerror) | 구조화된 오류 세부 정보입니다. `status`가 `"WARN"` 또는 `"ERROR"`인 경우 필수입니다. |
-| assessment                                                         | string              | 이 평가에 대한 판단입니다. 허용되는 값은 `pass` 및 `fail`입니다.                               |
+| assessment                                                         | string              | 이 평가에 대한 판단입니다. Accepted values are `pass` and `fail`.                               |
 | reasoning                                                          | string              | 평가 결과에 대한 설명 텍스트입니다.                                                           |
 | tags                                                               | [[Tag](#tag)]       | 이 특정 평가 메트릭에 적용할 태그 목록입니다.                                          |
 
@@ -651,7 +649,7 @@ API는 24시간 이내의 타임스탬프가 포함된 스팬을 허용하므로
 
 #### 제출자 {#submitter}
 
-| 필드 | 유형 | 설명 |
+| Field | Type | Description |
 |-------|------|-------------|
 | id [*필수*] | string | 피드백을 제출한 사용자, 에이전트 또는 기타 엔터티에 대한 식별자입니다. |
 | type | string | 제출자 범주입니다. 권장 값은 `user` 및 `agent`입니다. |
@@ -700,5 +698,6 @@ API는 24시간 이내의 타임스탬프가 포함된 스팬을 허용하므로
 [1]: /ko/llm_observability/setup/sdk/
 [2]: /ko/llm_observability/quickstart/terms/
 [3]: /ko/getting_started/tagging/
-[4]: /ko/llm_observability/configure/evaluations/end_user_feedback
+[4]: /ko/llm_observability/investigate/evaluations/end_user_feedback
 [5]: /ko/llm_observability/instrument/sdk/?tab=python#enriching-spans
+[6]: /ko/llm_observability/instrument/multimodal/

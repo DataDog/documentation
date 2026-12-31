@@ -28,6 +28,17 @@ cascade:
     path: /api/latest/scorecards
   aliases:
   - /api/latest/service-scorecards
+- _target:
+    lang: en
+    path: /api/latest/delivery-performance
+  aliases:
+  - /api/latest/dora-metrics
+  - /api/latest/ai-impact
+- _target:
+    lang: en
+    path: /api/latest/case-management
+  aliases:
+  - /api/latest/change-management
 external_redirect: /api/latest/
 title: Referencia de la API
 type: api

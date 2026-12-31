@@ -16,9 +16,12 @@ further_reading:
 - link: https://www.datadoghq.com/blog/rum-operations-monitoring/
   tag: ブログ
   text: RUM オペレーションを使用して、ユーザー ジャーニーにおける重要なステップのパフォーマンスを監視する
+- link: https://www.datadoghq.com/blog/rum-synthetic-slos-slis/
+  tag: ブログ
+  text: RUM と synthetic SLIs でより優れた SLO を構築
 title: RUM オペレーションの SLO を作成するためのベストプラクティス
 ---
-## 概要{#overview}
+## 概要 {#overview}
 
 [RUM オペレーション][1]は、[ユーザー ジャーニー][2]における技術的なステップの可用性とレイテンシーを測定します。たとえば、オペレーションで、チェックアウトのリクエストが成功したかどうか、およびリクエストの完了にどれくらいの時間がかかったかを追跡できます。
 
@@ -148,7 +151,7 @@ SLO を作成した後、次のように検証します。
 4. [タイムアウトしたオペレーション][6]を確認します ([**Parallelization**] の下の注記を参照)。タイムアウト率が高い場合、一部のアプリケーションパスで、終了を記録せずにオペレーションが開始されている可能性があります。
 5. レイテンシーのしきい値がナノ秒単位であり、そのオペレーションの許容可能な完了時間を表していることを確認します。
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

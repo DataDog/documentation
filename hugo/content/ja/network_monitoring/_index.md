@@ -6,7 +6,7 @@ description: Datadog Network Monitoring 製品を見る
 disable_sidebar: true
 further_reading:
 - link: https://www.datadoghq.com/architecture/hybrid-cloud-network-observability/
-  tag: Architecture Center
+  tag: アーキテクチャセンター
   text: ハイブリッドマルチクラウドネットワークオブザーバビリティのリファレンスアーキテクチャ
 - link: https://app.datadoghq.com/release-notes?category=Network%20Monitoring
   tag: リリースノート
@@ -41,6 +41,7 @@ title: Network Monitoring
     {{< nextlink href="network_monitoring/devices" >}}<u>Network Device Monitoring</u>: ルーター、スイッチ、サーバー、ファイアウォールなどのネットワーク接続デバイスを可視化します。{{< /nextlink >}}
     {{< nextlink href="network_monitoring/netflow" >}}<u>NetFlow Monitoring</u>: ネットワークトラフィックフローを分析し、インフラストラクチャー全体でのトップトーカーと帯域幅の使用状況を特定します。{{< /nextlink >}}
     {{< nextlink href="network_monitoring/network_path" >}}<u>Network Path</u>: ネットワークトラフィックがソースから送信先までたどるルートを調査し、ネットワークの問題を特定します。{{< /nextlink >}}
+    {{< nextlink href="network_monitoring/l1_to_l7_map" >}}<u>L1 to L7 Map</u>：リソースがネットワークスタック全体でどのように接続されているかを可視化し、調査対象を特定のリソースやコネクションに絞り込みます。{{< /nextlink >}}
 {{< /whatsnext >}}
 
 ## 参考資料 {#further-reading}

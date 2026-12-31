@@ -6,7 +6,7 @@ description: Azure 앱 등록 통합 옵션을 사용하여 Microsoft Azure를 D
   및 Agent 설치를 구성합니다.
 further_reading:
 - link: https://docs.datadoghq.com/integrations/azure/#overview
-  tag: 설명서
+  tag: 문서
   text: Microsoft Azure 통합
 - link: https://docs.datadoghq.com/agent/guide/why-should-i-install-the-agent-on-my-cloud-instances/
   tag: 가이드
@@ -258,7 +258,7 @@ Datadog을 위한 앱 등록을 설정해야 하는 경우, [빠른 시작](#qui
 
 {{< ui >}}Secretless Authentication Setup{{< /ui >}} 대화 상자에서 설정 방법을 선택한 다음 해당 방법에 따라 다음 단계를 완료합니다.
 
-{{< img src="/getting_started/integrations/azure/GSwAzure_secretlessSetupModal.png" alt="Azure CLI, Terraform 및 Azure 포털 설정 방법과 페더레이션 자격 증명 생성, 검증 및 설정 완료 단계가 표시된 Secretless Authentication Setup 대화 상자" style="width:100%;" >}}
+{{< img src="/getting_started/integrations/azure/GSwAzure_secretlessSetupModalDatadogIssuer.png" alt="Azure CLI, Terraform 및 Azure 포털 설정 방법과 페더레이션 자격 증명 생성, 검증 및 설정 완료 단계가 표시된 Secretless Authentication Setup 대화 상자" style="width:100%;" >}}
 
 {{< tabs >}}
 {{% tab "Azure CLI" %}}
@@ -309,9 +309,9 @@ resource "azuread_application_federated_identity_credential" "datadog_federated_
 
 Datadog의 Azure 통합은 [Azure Monitor][8]에서 모든 메트릭을 수집하도록 설계되었습니다. [Integrations 페이지][9]에는 특정 Azure 서비스에 대한 추가 기본 제공 대시보드 및 모니터링을 제공하는 미리 정의된 하위 통합 목록이 나와 있습니다. 이러한 통합 중 많은 부분은 Datadog이 Azure 계정에서 들어오는 데이터를 인식할 때 기본적으로 설치됩니다. 그러나 Datadog은 전용 하위 통합 타일이 없더라도 **Azure Monitor 지원 리소스**에서 메트릭을 수집할 수 있습니다.
 
-Azure 메트릭은 Datadog 플랫폼의 메트릭 요약 페이지에서 `Metrics > Summary`로 이동하고 `Azure`를 검색하여 찾을 수 있습니다.
+[Metrics Catalog][55] 페이지에서 `Azure`로 검색하여 Azure 메트릭을 찾을 수 있습니다.
 
-{{< img src="/getting_started/integrations/azure/GSwAzure_metricExplorer.png" alt="메트릭 요약 이미지" style="width:100%;" >}}
+{{< img src="/getting_started/integrations/azure/GSwAzure_metricExplorer.png" alt="Azure 메트릭으로 필터링된 Metrics Catalog 페이지" style="width:100%;" >}}
 
 ###  메트릭 {#resource-tag-filtering-for-metrics}에 대한 리소스 태그 필터링
 
@@ -513,3 +513,4 @@ Azure 고급 구성 가이드의 [문제 해결][16]을 참조하세요.
 [52]: https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FDataDog%2Fintegrations-management%2Fmain%2Fazure%2Flogging_install%2Fdist%2Fforwarder.json/uiFormDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FDataDog%2Fintegrations-management%2Fmain%2Fazure%2Flogging_install%2Fdist%2FmanualForwarderUiDefinition.json
 [53]: https://learn.microsoft.com/azure/azure-monitor/platform/diagnostic-settings
 [54]: https://learn.microsoft.com/entra/workload-id/workload-identity-federation
+[55]: https://app.datadoghq.com/metric/catalog

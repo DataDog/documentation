@@ -2,15 +2,15 @@
 description: CD Visibility가 배포 롤백을 탐지하는 방법을 알아보세요.
 further_reading:
 - link: /continuous_delivery/deployments/
-  tag: 문서
+  tag: 설명서
   text: Deployment Visibility에 대해 알아보기
 - link: /continuous_delivery/explorer
-  tag: 문서
+  tag: 설명서
   text: 배포를 쿼리하고 시각화하는 방법 알아보기
 title: 롤백 탐지
 ---
-{{< callout url="https://docs.google.com/forms/d/e/1FAIpQLScNhFEUOndGHwBennvUp6-XoA9luTc27XBwtSgXhycBVFM9yA/viewform?usp=sf_link" btn_hidden="false" header="미리 보기에 참여하세요!" >}}
-CD Visibility는 미리 보기로 제공되고 있습니다. 이 기능에 관심이 있다면 양식을 작성하여 액세스 권한을 요청하세요.
+{{< callout btn_hidden="true" header="false" >}}
+CD Visibility는 미리 보기로 제공되고 있습니다. 액세스 권한은 이미 등록된 조직으로만 제한됩니다.
 {{< /callout >}}
 
 ## 개요 {#overview}

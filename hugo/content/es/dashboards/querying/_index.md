@@ -10,7 +10,14 @@ title: Consulta
 ---
 ## Descripción general {#overview}
 
-Ya sea que utilice métricas, registros, trazas, seguimientos, tableros, notebooks, etc., todos los gráficos en Datadog tienen la misma funcionalidad básica. Esta página describe cómo realizar consultas con el editor gráfico. Los usuarios avanzados pueden crear y editar gráficos con JSON. Para obtener más información, consulte [Graphing con JSON][1].
+Ya sea que utilice métricas, registros, trazas, seguimientos, paneles, notebooks, etc., todos los gráficos en Datadog tienen la misma funcionalidad básica. Esta página describe cómo realizar consultas con el editor gráfico. Los usuarios avanzados pueden crear y editar gráficos con JSON. Para obtener más información, consulte [Graphing con JSON][1].
+
+Encuentre ejemplos de sintaxis de consulta y filtrado para su fuente de datos.
+
+- [Métricas][7]
+- [Registros][17]
+- [Traces][22]
+- [Real User Monitoring (RUM)][23]
 
 Puede realizar consultas con el editor de gráficos en las páginas Dashboards o Notebooks, o puede usar {{< ui >}}Quick Graphs{{< /ui >}} disponible en cualquier página. Abra Quick Graphs presionando `G` en cualquier página. Para obtener más información, consulte la [Guía de Quick Graphs][2].
 
@@ -24,11 +31,11 @@ En los widgets, abra el editor de Graphing haciendo clic en el icono del lápiz 
 
 Cuando abre el editor de Graphing por primera vez, se encuentra en la pestaña {{< ui >}}Edit{{< /ui >}}. Aquí, puede usar la interfaz de usuario para elegir la mayoría de los ajustes. Aquí hay un ejemplo:
 
-{{< img src="dashboards/querying/references-graphing-edit-window-with-y-2.png" alt="Pestaña de edición de Graphing" style="width:100%;" >}}
+{{< img src="dashboards/querying/references-graphing-edit-window-with-y-2.png" alt="El editor de gráficos con dos consultas de métricas, postgresql.rows_returned y postgresql.rows_fetched, que se muestran en un gráfico de series temporales." style="width:100%;" >}}
 
 ## Configurar un gráfico {#configuring-a-graph}
 
-Para configurar su gráfico en los tableros, siga este proceso:
+Para configurar su gráfico en los paneles, siga este proceso:
 
 1. [Seleccione la visualización](#select-your-visualization)
 2. [Defina la métrica](#define-the-metric)
@@ -48,15 +55,15 @@ Elija la métrica para graficar buscando o seleccionándola en el menú desplega
 
 También puede ver indicadores de fuente de Datadog u OpenTelemetry. Si su entorno utiliza ambos, puede usar el modificador de consulta de [fuente de telemetría][19] de Datadog para [consultar métricas de Datadog y OpenTelemetry][18] en un solo gráfico.
 
-{{< img src="dashboards/querying/metric_dropdown.png" alt="Menú desplegable del selector de métricas" responsive="true" style="width:100%;">}}
+{{< img src="dashboards/querying/metric_dropdown.png" alt="El menú desplegable del selector de métricas, que muestra una lista de métricas y la unidad, el tipo, el intervalo, la descripción y las etiquetas de la métrica resaltada." responsive="true" style="width:100%;">}}
 
-Explore sus métricas más a fondo con el [Metrics Explorer][4], un [Notebook][5], o vea una lista de métricas en la página [Metrics Summary][6].
+Explore sus métricas más a fondo con el [Metrics Explorer][4], un [notebook][5], o vea una lista de métricas en la página [Metrics Catalog][6].
 
 ### Filtro {#filter}
 
 La métrica que elija puede filtrarse por servidor o etiqueta usando el menú desplegable {{< ui >}}from{{< /ui >}} a la derecha de la métrica. El filtro predeterminado es *(en todas partes)*.
 
-{{< img src="dashboards/querying/filter-3.png" alt="Filtre el gráfico con el campo \"from\", usando variables de plantilla y lógica booleana" style="width:100%;" >}}
+{{< img src="dashboards/querying/filter-3.png" alt="Una consulta de métrica cuyo campo 'from' filtra por la variable de plantilla $app o la etiqueta env:prod." style="width:100%;" >}}
 
 - Use el [filtrado avanzado][7] dentro del menú desplegable `from` para evaluar consultas filtradas por booleanos o comodines.
 - Filtre consultas dinámicamente, usando variables de plantilla. Agregue el `$` con la clave de etiqueta y el gráfico aplicará automáticamente la etiqueta que elija en el menú desplegable de la variable de plantilla. Para obtener más información, consulte la documentación de [Variables de plantilla][8].
@@ -79,7 +86,7 @@ Para consolidar los datos manualmente, utilice la [función de consolidación][1
 
 Esta consulta crea una sola línea que representa el espacio en disco disponible total, en promedio, en todas las máquinas, con los datos consolidados en intervalos de un minuto:
 
-{{< img src="dashboards/querying/references-graphing-rollup-example-minutes.png" alt="ejemplo de consolidación de la métrica system.disk.free en todas las máquinas" style="width:100%;">}}
+{{< img src="dashboards/querying/references-graphing-rollup-example-minutes.png" alt="Una consulta para la métrica system.disk.free en todos los hosts, con un rollup que promedia los valores cada 1 minuto." style="width:100%;">}}
 
 Al cambiar a la vista JSON, la consulta se ve así:
 
@@ -87,46 +94,7 @@ Al cambiar a la vista JSON, la consulta se ve así:
 "query": "avg:system.disk.free{*}.rollup(avg, 60)"
 ```
 
-El JSON completo se ve así:
-
-```text
-{
-    "viz": "timeseries",
-    "requests": [
-        {
-            "formulas": [
-                {
-                    "formula": "query1"
-                }
-            ],
-            "queries": [
-                {
-                    "data_source": "metrics",
-                    "name": "query1",
-                    "query": "avg:system.disk.free{*}.rollup(avg, 60)"
-                }
-            ],
-            "response_format": "timeseries",
-            "type": "line",
-            "style": {
-                "palette": "dog_classic",
-                "type": "solid",
-                "width": "normal"
-            }
-        }
-    ],
-    "yaxis": {
-        "scale": "linear",
-        "min": "auto",
-        "max": "auto",
-        "include_zero": true,
-        "label": ""
-    },
-    "markers": []
-}
-```
-
-Para obtener más información sobre el uso de la vista JSON, consulte [Graphing con JSON][1].
+Para ver el esquema completo del widget, consulte [Graphing with JSON][1].
 
 #### Configure el desglose espacial {#configure-the-space-aggregation}
 
@@ -143,7 +111,9 @@ Para obtener más información, consulte la documentación de [Consultas anidada
 
 ### Graphing avanzado {#advanced-graphing}
 
-Dependiendo de sus necesidades de análisis, puede elegir aplicar otras funciones matemáticas a la consulta. Los ejemplos incluyen tasas y derivadas, suavizado y otras funciones. Consulte la [lista de funciones disponibles][14].
+Utilice funciones para transformar los resultados de sus consultas. Por ejemplo, puede calcular tasas y derivadas o suavizar fluctuaciones.
+
+<div class="alert alert-info">Para obtener la lista completa de funciones y ejemplos, consulte <a href="/dashboards/functions/">Dashboard functions</a>.</div>
 
 Datadog también admite la capacidad de graficar sus métricas, registros, trazas y otras fuentes de datos con diversas operaciones aritméticas y funciones de comparación. Utilice `+`, `-`, `/`, `*`, `minimum()` y `maximum()` para modificar los valores que se muestran en sus gráficos. Esta sintaxis permite tanto valores enteros como operaciones aritméticas utilizando múltiples métricas.
 
@@ -155,7 +125,7 @@ Para graficar métricas por separado, utilice la coma (`,`). Por ejemplo, `a, b,
 
 Modifique el valor mostrado de una métrica en un gráfico realizando una operación aritmética. Por ejemplo, para visualizar el doble de una métrica específica, haga clic en el enlace {{< ui >}}Advanced...{{< /ui >}} en el editor de gráficos. Luego, ingrese su operación aritmética en el cuadro `Formula`; en este caso: `a * 2`:
 
-{{< img src="dashboards/querying/arithmetic_4.png" alt="Ejemplo de fórmula: multiplicar" style="width:75%;" >}}
+{{< img src="dashboards/querying/arithmetic_4.png" alt="Un gráfico de series temporales de la fórmula a*2, que duplica la consulta de la métrica system.disk.free." style="width:75%;" >}}
 {{% /collapse-content %}}
 
 {{% collapse-content title="Operaciones aritméticas entre dos métricas" level="h4" %}}
@@ -170,7 +140,7 @@ Utilice la opción {{< ui >}}Advanced...{{< /ui >}} en el editor de gráficos y 
 
 Luego, en el cuadro `Formula`, ingrese la operación aritmética (`a / b` para este ejemplo). Para mostrar solo el resultado de la fórmula, consulte [Ocultar una consulta de la visualización](#hide-a-query-from-the-visualization).
 
-{{< img src="dashboards/querying/arithmetic_5.png" alt="Ejemplo de fórmula: proporción" style="width:75%;" >}}
+{{< img src="dashboards/querying/arithmetic_5.png" alt="Un gráfico de series temporales de la fórmula a/b, que divide jvm.heap_memory entre jvm.heap_memory_max." style="width:75%;" >}}
 
 Aquí hay otro ejemplo que muestra cómo puede graficar la proporción entre los registros `error` y los registros `info`.
 
@@ -178,7 +148,7 @@ Aquí hay otro ejemplo que muestra cómo puede graficar la proporción entre los
 status:error / status:info
 ```
 
-{{< img src="dashboards/querying/arithmetic_6.png" alt="Ejemplo de fórmula: proporción de registros" style="width:75%;" >}}
+{{< img src="dashboards/querying/arithmetic_6.png" alt="Un gráfico de series temporales de la fórmula a/b, que divide el recuento de registros de error entre el recuento de registros de info." style="width:75%;" >}}
 
 **Nota**: Las fórmulas no tienen letras asignadas. No se pueden realizar operaciones aritméticas entre fórmulas.
 {{% /collapse-content %}}
@@ -187,9 +157,9 @@ status:error / status:info
 
 Cuando un widget tiene varias consultas y una fórmula, puede ocultar consultas individuales para que solo el resultado de la fórmula aparezca en el gráfico. Haga clic en la etiqueta de letra de la consulta para alternar su visibilidad en el gráfico. Una etiqueta azul indica que la consulta se muestra; una etiqueta gris indica que está oculta. La consulta oculta todavía se utiliza en el cálculo de la fórmula.
 
-{{% collapse-content title="Mínimo o máximo entre dos consultas" level="h5" %}}
+{{% collapse-content title="Mínimo o máximo entre consultas" level="h5" %}}
 
-Use `minimum()` y `maximum()` para comparar dos consultas punto por punto y devolver el valor más bajo o más alto en cada marca de tiempo.
+Para cada punto en el rango de tiempo, `minimum()` y `maximum()` devuelven el valor mínimo o máximo entre las consultas y constantes enumeradas. Use `minimum()` y `maximum()` con dos o más entradas. Por ejemplo, ingrese `maximum(a, b, c, d, 100)` en el cuadro `Formula` para comparar cuatro consultas y una constante.
 
 **Nota**: El uso de `min()` y `max()` para comparaciones aritméticas está obsoleto. Use `minimum()` y `maximum()` en su lugar. Esta obsolescencia se aplica únicamente a la sintaxis de comparación aritmética. Los métodos de agregación como `min by`, `max by` y la agregación de consultas anidadas con `min` y `max` no han cambiado.
 
@@ -199,7 +169,7 @@ Aquí hay un ejemplo que usa `maximum()` para encontrar el uso máximo de CPU en
 maximum(system.cpu.user{availability-zone:us-east-1a}, system.cpu.user{availability-zone:us-east-2a})
 ```
 
-{{< img src="dashboards/querying/minmax_metrics_example-2.png" alt="Ejemplo de fórmula para \"máximo\" que muestra el valor más alto entre dos consultas de métricas" style="width:75%;" >}}
+{{< img src="dashboards/querying/minmax_metrics_example-2.png" alt="Un gráfico de series temporales de la fórmula maximum(a, b), que muestra el valor system.cpu.user más alto entre dos zonas de disponibilidad." style="width:75%;" >}}
 
 Además, también puede calcular el mínimo entre dos consultas en diferentes productos. Aquí hay otro ejemplo que usa `minimum()` para encontrar el mínimo entre registros con estados de error y estados de advertencia.
 
@@ -207,18 +177,45 @@ Además, también puede calcular el mínimo entre dos consultas en diferentes pr
 minimum(status:error, status:warn)
 ```
 
-{{< img src="dashboards/querying/minmax_logs_platform_example.png" alt="Ejemplo de fórmula para \"mínimo\" que muestra el valor más bajo entre dos consultas de registros" style="width:75%;" >}}
+{{< img src="dashboards/querying/minmax_logs_platform_example.png" alt="Un gráfico de series temporales de la fórmula min(a, b), que muestra el recuento más bajo entre los registros de error y los registros de advertencia." style="width:75%;" >}}
+{{% /collapse-content %}}
+
+{{% collapse-content title="Promedio entre consultas de métricas" level="h5" %}}
+
+Para cada punto en el rango de tiempo, `mean()` devuelve el promedio entre las consultas y constantes enumeradas. `mean(a, b)` es equivalente a `(a + b) / 2`. Por ejemplo, ingrese `mean(a, b, c, d, 100)` en el cuadro `Formula` para promediar cuatro consultas y una constante. Esto es equivalente a `((((a + b) + c) + d) + 100) / 5`.
+
+Para ver más ejemplos, consulte [Promedio][20] y [Mínimo y máximo][21].
+
 {{% /collapse-content %}}
 
 {{% collapse-content title="función time()" level="h5" %}}
 
-La función `time()` devuelve la hora Unix actual en segundos como series temporales. Úsela en fórmulas para comparar la marca de tiempo de una métrica con el momento actual, lo cual ayuda a hacer un seguimiento de la vigencia de los datos o calcular el tiempo que falta para un vencimiento.
+La función `time()` devuelve el tiempo Unix en segundos como una serie temporal, basada en el rango de tiempo consultado. Úsela en fórmulas para comparar la marca de tiempo de una métrica con el momento actual, lo cual ayuda a hacer un seguimiento de la vigencia de los datos o calcular el tiempo que falta para un vencimiento.
 
 Por ejemplo, para calcular el tiempo transcurrido en segundos desde la última copia de seguridad reportada, puede usar `time()` para encontrar la diferencia entre el presente y la marca de tiempo de la métrica de copia de seguridad.
 
 ```text
 time() - max:backup.last_completed_timestamp{*}
 ```
+**Nota**: Dado que `time()` está en segundos, asegúrese de que sus unidades coincidan con las del campo con el que lo compara. Las marcas de tiempo de las métricas suelen estar en segundos, pero las marcas de tiempo de registros y eventos (como `@timestamp`) están en milisegundos Unix. Restar entre unidades, como en `time() - max:@timestamp`, produce un resultado negativo grande. Convierta un lado para que ambos usen la misma unidad.
+
+Para devolver el tiempo transcurrido en segundos, divida el campo de milisegundos por 1000:
+
+```text
+time() - (max:@timestamp / 1000)
+```
+
+Para devolver el resultado en milisegundos, multiplique `time()` por 1000:
+
+```text
+1000 * time() - max:@timestamp
+```
+
+`time()` está disponible solo dentro de una fórmula, así que inclúyalo en la expresión de la fórmula en lugar de agregarlo como una consulta separada.
+
+`time()` usa el rango de tiempo consultado en lugar de la hora actual. En los widgets de series temporales, devuelve la marca de tiempo de cada punto. En los widgets escalares, como los widgets de valor de consulta y de tabla, devuelve el final del rango de tiempo seleccionado. Para un cálculo preciso de "tiempo transcurrido" en un widget escalar, utilice un rango de tiempo en vivo en lugar de uno pausado o fijo.
+
+{{< img src="dashboards/querying/time-function-example.png" alt="Un widget de tabla que enumera los branches, cuándo se vio cada uno por última vez y los minutos transcurridos desde entonces, calculados con la función time()." style="width:100%;" >}}
 
 {{% /collapse-content %}}
 
@@ -226,7 +223,7 @@ time() - max:backup.last_completed_timestamp{*}
 
 Puede crear un alias personalizado para sus fuentes de datos para facilitar que sus usuarios interpreten los resultados del gráfico.
 
-{{< img src="dashboards/querying/custom_alias.png" alt="Alias personalizado" style="width:75%;" >}}
+{{< img src="dashboards/querying/custom_alias.png" alt="Una fórmula a/b con alias personalizados: 'Error Logs' e 'Info Logs' para las consultas, y 'Error/Info' para la fórmula, que también etiqueta el gráfico." style="width:75%;" >}}
 
 ### Crear un título {#create-a-title}
 
@@ -240,7 +237,7 @@ Haga clic en {{< ui >}}Done{{< /ui >}} para guardar su trabajo y salir del edito
 
 ### Superposiciones de eventos {#event-overlays}
 
-{{< img src="/dashboards/querying/event_overlay_example.png" alt="Widgets de series temporales que muestran tasas de error de RUM con eventos de implementación superpuestos" style="width:100%;" >}}
+{{< img src="/dashboards/querying/event_overlay_example.png" alt="Dos widgets de series temporales con superposiciones de eventos: recuento de errores por versión con eventos de merge mostrados como líneas verticales, y duración del trabajo de CI por branch con eventos de merge mostrados como una banda de color." style="width:100%;" >}}
 
 Visualice las correlaciones de eventos mediante la sección {{< ui >}}Event Overlays{{< /ui >}} del editor de gráficos para la visualización [Series temporales][16]. En el campo de búsqueda, ingrese cualquier texto o consulta de búsqueda estructurada. La búsqueda de eventos utiliza la [sintaxis de búsqueda de registros][17].
 
@@ -257,7 +254,7 @@ Con la superposición de eventos, puede ver rápidamente cómo las acciones dent
 
 Con los gráficos divididos, puede ver sus visualizaciones de métricas desglosadas por etiquetas.
 
-{{< img src="dashboards/querying/split_graph_beta.png" alt="Visualizar gráficos divididos de la métrica container.cpu.usage en el widget de pantalla completa" style="width:100%;" >}}
+{{< img src="dashboards/querying/split_graph_beta.png" alt="La pestaña Gráfico dividido, que muestra container.cpu.usage como un gráfico separado para cada uno de los 6 servicios principales." style="width:100%;" >}}
 
 1. Acceda a esta función a través de la pestaña {{< ui >}}Split Graph{{< /ui >}} al visualizar gráficos.
 1. Puede cambiar la métrica {{< ui >}}sort by{{< /ui >}} para ver la relación entre los datos que está graficando y otras métricas.
@@ -267,12 +264,12 @@ Con los gráficos divididos, puede ver sus visualizaciones de métricas desglosa
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /es/dashboards/graphing_json/
+[1]: /es/dashboards/guide/graphing_json/
 [2]: /es/dashboards/guide/quick-graphs/
 [3]: /es/dashboards/widgets/
 [4]: https://app.datadoghq.com/metric/explorer
 [5]: https://app.datadoghq.com/notebook/list
-[6]: https://app.datadoghq.com/metric/summary
+[6]: https://app.datadoghq.com/metric/catalog
 [7]: /es/metrics/advanced-filtering/
 [8]: /es/dashboards/template_variables/
 [9]: /es/getting_started/tagging/
@@ -280,9 +277,12 @@ Con los gráficos divididos, puede ver sus visualizaciones de métricas desglosa
 [11]: /es/dashboards/functions/rollup/#rollup-interval-enforced-vs-custom
 [12]: /es/dashboards/functions/rollup/
 [13]: /es/metrics/nested_queries/
-[14]: /es/dashboards/functions/#function-types
 [15]: /es/metrics/advanced-filtering/#boolean-filtered-queries
 [16]: /es/dashboards/widgets/timeseries/#event-overlay
 [17]: /es/logs/explorer/search_syntax/
 [18]: /es/metrics/open_telemetry/query_metrics
 [19]: /es/dashboards/functions/telemetry_source/
+[20]: /es/dashboards/functions/arithmetic/#mean
+[21]: /es/dashboards/functions/arithmetic/#minimum-and-maximum
+[22]: /es/tracing/trace_explorer/query_syntax/
+[23]: /es/real_user_monitoring/investigate_problems/explore_retained_data/search_syntax/

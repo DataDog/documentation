@@ -46,6 +46,8 @@ Bits Database Optimization은 데이터베이스 전체에서 성능이 저하�
 
 Continuous Optimizations에 포함된 인스턴스가 토글 아래에 나열됩니다. 인스턴스를 제거하려면 해당 행의 오른쪽에 있는 빼기(**-**) 버튼을 클릭한 다음 **Save**를 클릭합니다.
 
+{{< img src="database_monitoring/database_optimization_continuous_optimizations_toggle.png" alt="Continuous Optimizations 토글과 포함된 데이터베이스 인스턴스 및 각 인스턴스의 태그 목록을 보여주는 Bits Database Optimization 구성 패널입니다." style="width:100%;">}}
+
 Continuous Optimizations이 활성화되면 Bits Database Optimization은 포함된 인스턴스에서 요건을 충족하는 쿼리를 지속적으로 선택합니다. 이 작업은 데이터베이스 인스턴스당 월간 최대 50개의 고유 쿼리 한도에 도달할 때까지 진행됩니다. 쿼리는 총 실행 시간을 기준으로 우선순위가 지정됩니다.
 
 분석된 각 쿼리는 최적화가 발견되지 않은 경우에도 이 한도에 포함됩니다. 쿼리가 한 번 분석되면 해당 월에는 다시 분석되지 않습니다. 제한은 매월 초(UTC)에 재설정됩니다.

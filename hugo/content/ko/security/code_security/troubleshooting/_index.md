@@ -262,7 +262,7 @@ Datadog-hosted SCA scans do **not** support repositories that:
 - Contain file paths with parent directory traversal (`..`)
 - Contain file names longer than 255 characters
 
-If any of these conditions apply to your repository, and you cannot update your repository to account for these constraints, [set up the analysis in a CI pipeline][19] to run SCA and upload results to Datadog.
+이러한 조건 중 하나라도 리포지토리에 적용되고 이러한 제약 조건을 고려하여 리포지토리를 업데이트할 수 없는 경우, [CI 파이프라인에서 분석을 설정][32]하여 SCA를 실행하고 결과를 Datadog에 업로드하세요.
 
 ### Missing libraries {#missing-libraries}
 
@@ -282,7 +282,7 @@ There are a series of steps that must run successfully for vulnerability informa
 
 If you have enabled Runtime Software Composition Analysis (SCA) on your services, you can use the metric `datadog.appsec.risk_management.sca.host_instance` to check if it is running.
 
-1. Go to {{< ui >}}Metrics{{< /ui >}} > {{< ui >}}Summary{{< /ui >}} in Datadog.
+1. Datadog의 {{< ui >}}Metrics Catalog{{< /ui >}} 페이지로 이동합니다.
 2. Search for the metric `datadog.appsec.risk_management.sca.host_instance`. If the metric doesn't exist, then there are no services running Runtime Software Composition Analysis (SCA). If the metric exists, the services are reported with the metric tags `host` and `service`.
 3. Select the metric, and in the {{< ui >}}Tags{{< /ui >}} section, search for `service` to see which services are running AAP.
 
@@ -309,7 +309,7 @@ Ensure the `DD_IAST_ENABLED` environment variable is set to `true` or the corres
 
 If you have enabled Runtime Code Analysis (IAST) on your services, you can use the metric `datadog.appsec.risk_management.iast.host_instance` to check if it is running.
 
-1. Go to {{< ui >}}Metrics{{< /ui >}} > {{< ui >}}Summary{{< /ui >}} in Datadog.
+1. Datadog의 {{< ui >}}Metrics Catalog{{< /ui >}} 페이지로 이동합니다.
 2. Search for the metric `datadog.appsec.risk_management.iast.host_instance`. If the metric doesn't exist, then there are no services running Runtime Code Analysis (IAST). If the metric exists, the services are reported with the metric tags `host` and `service`.
 3. Select the metric, and in the {{< ui >}}Tags{{< /ui >}} section, search for `service` to see which services are running AAP.
 
@@ -329,16 +329,20 @@ After the initial Git history scan, scans analyze only the latest commit and do 
 ## How committers are calculated for Code Security {#how-committers-are-calculated-for-code-security}
 A **committer** is an active Git contributor identified by the `author_email` field in Git commit metadata.
 
-A committer is counted toward billing if they make **at least three commits in a calendar month** in repositories where Code Security is enabled.
+Code Security가 활성화된 모든 리포지토리에 걸쳐 **한 역월 동안 최소 3번의 커밋**을 수행하면 커미터가 청구 대상에 포함됩니다. 예를 들어, 한 리포지토리에서 2번의 커밋과 다른 리포지토리에서 1번의 커밋은 총 3번의 커밋으로 계산됩니다. 커밋은 커밋 날짜가 아닌 푸시된 달을 기준으로 계산됩니다.
+
+각 Code Security 제품(SAST, SCA, Secret Scanning, IaC Security)은 해당 제품이 활성화된 리포지토리의 커밋만 사용하여 커미터를 별도로 계산합니다. 예를 들어, 개발자가 SAST와 SCA가 활성화된 리포지토리에서 2번 커밋하고 SAST만 활성화된 리포지토리에서 1번 커밋합니다. 이 개발자는 SAST 커미터로는 계산되지만 SCA 커미터로는 계산되지 않습니다.
 
 Multiple commits with the same `author_email` count as one committer. By default, commits with different email addresses count separately. For GitHub repositories that meet the requirements in [Deduplicating committers across email addresses](#deduplicating-committers-across-email-addresses), multiple emails belonging to the same GitHub user are counted as one committer.
 
 ### How email addresses are counted as committers {#how-email-addresses-are-counted-as-committers}
 Committers are identified based on the normalized `author_email` value in Git commit metadata.
 
-Commits finalized by known GitHub system accounts such as `noreply@github.com` and `actions@github.com` are not counted.
+작성자 이메일이 `@users.noreply.github.com`으로 끝나는 커밋은 GitHub 시스템 계정 `noreply@github.com` 또는 `actions@github.com`에 의해 완료될 때 계산되지 않습니다. 예를 들어, 이메일을 숨긴 개발자가 GitHub 웹 UI에서 수행한 커밋은 계산되지 않습니다.
 
-Commits using `@users.noreply.github.com` are not automatically excluded. These addresses are commonly used by developers who choose to hide their public email in GitHub. If the commit can be attributed to an individual developer, it is counted.
+`@users.noreply.github.com`을 사용하는 다른 커밋은 계산됩니다. These addresses are commonly used by developers who choose to hide their public email in GitHub.
+
+작성자 이메일이 GitHub 이외의 Git 제공업체에서 사용하는 `@users.noreply.gitlab.com`과 같은 noreply 주소인 커밋은 계산되지 않습니다.
 
 For clarification on how committers are counted in your environment, [contact Datadog Support][1].
 
@@ -350,6 +354,44 @@ For repositories hosted on GitHub, Datadog can map each Git author email to the 
 This mapping is available for GitHub repositories only. Repositories hosted on GitLab, Azure DevOps, or Bitbucket are not deduplicated.
 
 If your committer count looks higher than expected for GitHub repositories, check that the Datadog GitHub App is installed on those repositories with the `Contents: Read` permission. You can review your installation from the [GitHub integration tile][29].
+
+### Code Security 활성화 전 커미터 수 추정 {#estimating-committers-before-enabling-code-security}
+
+커미터 기반 청구를 계획하려면 Code Security를 활성화하기 전에 커미터 수를 추정하세요. 추정 명령은 모든 브랜치와 리포지토리에 걸쳐 지난 30일 동안 최소 3번의 커밋을 수행한 Git 작성자 이메일을 계산합니다.
+
+이 명령은 [이메일 주소가 커미터로 계산되는 방식](#how-email-addresses-are-counted-as-committers)에 설명된 이메일 제외 사항을 적용합니다. 일부 제외 사항은 명령의 주석에 명시된 대로 GitHub에만 적용됩니다. 추정치는 로컬 클론에서 나오므로 이 명령은 GitHub, GitLab, Azure DevOps, Bitbucket을 포함한 모든 Git 제공업체에서 작동합니다.
+
+이 명령은 macOS 또는 Linux의 기본 셸과 같은 Bash 호환 셸이 필요합니다. Windows에서는 Windows Subsystem for Linux 또는 Git for Windows에 포함된 Git Bash를 사용합니다. 이 명령은 PowerShell이나 명령 프롬프트에서 실행되지 않습니다.
+
+1. 스캔하려는 각 리포지토리를 동일한 상위 디렉터리로 복제합니다. 복제 시간과 디스크 사용량을 줄이려면 `git clone --bare --filter=tree:0 <REPOSITORY_URL>`을 사용합니다. 필터링된 베어 복제본은 파일 콘텐츠 없이 커밋 기록만 다운로드합니다.
+2. 기존 복제본을 사용하는 경우, 명령이 모든 브랜치의 최근 커밋을 읽을 수 있도록 업데이트합니다.
+   - 표준 복제본의 경우 `git fetch --all`을 실행합니다.
+   - 베어 복제본의 경우 `git fetch origin '+refs/heads/*:refs/heads/*'`을 실행합니다. `git fetch --all`를 실행해도 베어 복제본의 브랜치는 업데이트되지 않습니다.
+3. 상위 디렉터리에서 다음 명령을 실행합니다.
+
+    ```bash
+    SINCE=$(( $(date +%s) - 30*86400 ))
+    for repo in */; do
+      git -C "$repo" log --all --format='%ct%x09%ae%x09%ce'
+    done | awk -F'\t' -v since="$SINCE" '
+      $1 < since { next }
+      { a = tolower($2); c = tolower($3) }
+      # GitHub only: skip web UI commits by developers who hide their email
+      a ~ /@users\.noreply\.github\.com$/ && (c == "noreply@github.com" || c == "actions@github.com") { next }
+      # Other Git providers: skip noreply addresses, such as @users.noreply.gitlab.com
+      a ~ /@users\.noreply\./ && a !~ /@users\.noreply\.github\.com$/ { next }
+      { print a }' | sort | uniq -c | awk '$1 >= 3' | wc -l
+    ```
+
+    The command prints the estimated number of committers.
+
+명령의 결과는 추정치입니다. 다음과 같은 점에서 청구 방식과 다릅니다.
+
+- 이 명령은 30일 롤링 윈도우와 커밋 날짜를 사용합니다. 청구는 역월을 기준으로 하며 각 커밋을 푸시된 월에 집계합니다.
+- 이 명령은 각 이메일 주소를 별도로 집계합니다. Datadog GitHub App이 설치된 GitHub 리포지토리의 경우, 청구 시 동일한 개발자의 여러 이메일 주소를 하나로 집계하므로 청구된 수가 추정치보다 낮을 수 있습니다.
+- 이 명령은 디렉터리에 있는 모든 리포지토리의 커밋을 집계합니다. 청구는 각 Code Security 제품에 대해 커미터를 별도로 집계합니다. 한 제품에 대한 커미터를 추정하려면 해당 제품을 활성화하려는 리포지토리만 포함된 디렉터리에서 명령을 실행하세요.
+
+Code Security를 활성화한 후 [예상 사용량 메트릭][33]을 사용하여 각 제품의 월간 누적 커미터 수를 추적할 수 있습니다.
 
 ## Disabling Code Security capabilities {#disabling-code-security-capabilities}
 ### Disabling static repository scanning {#disabling-static-repository-scanning}
@@ -375,7 +417,7 @@ To disable SCA through the UI, you can:
 
 * Go to the [Code Security Setup page][1] and select {{< ui >}}Activate runtime detection of library vulnerabilities{{< /ui >}}. In this table, you can disable services that were previously activated.
 
-or
+또는
 
 * Go to [Services][2], select {{< ui >}}Software Composition Analysis (SCA){{< /ui >}}. Under {{< ui >}}Coverage{{< /ui >}}, hover over a service's SCA icon and then click {{< ui >}}Deactivate{{< /ui >}}.
 * To disable Software Composition Analysis on your services in bulk, click the check box in the list header and then under {{< ui >}}Bulk Actions{{< /ui >}} select {{< ui >}}Deactivate Software Composition Analysis (SCA) on x services{{< /ui >}}.
@@ -425,3 +467,5 @@ To disable IAST, remove the `DD_IAST_ENABLED=true` environment variable from you
 [29]: https://app.datadoghq.com/integrations/github/
 [30]: /ko/bits_ai/bits_code/setup/#configure-internet-access
 [31]: /ko/security/code_security/secret_scanning/#mute-findings
+[32]: /ko/security/code_security/software_composition_analysis/setup_static/?tab=github#scan-in-ci-pipelines
+[33]: /ko/account_management/billing/usage_metrics/

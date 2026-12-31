@@ -2,15 +2,15 @@
 description: 실시간으로 자동 새로 고침되는 인증 토큰을 모바일 애플리케이션 테스트에 전달하여 로그인 흐름을 우회하세요.
 further_reading:
 - link: /synthetics/guide/authentication-protocols/
-  tag: 문서
-  text: API 및 다단계 API 테스트에서 인증 사용하기
+  tag: 설명서
+  text: API 및 다단계 API 테스트에서 인증 사용
 - link: /synthetics/mobile_app_testing/
-  tag: 문서
+  tag: 설명서
   text: 모바일 애플리케이션 테스트 생성하기
 - link: /synthetics/platform/settings/#global-variables
-  tag: 문서
+  tag: 설명서
   text: 전역 변수 생성하기
-title: 모바일 애플리케이션 테스트에서 인증 토큰 주입 및 자동으로 새로 고침하기
+title: 모바일 애플리케이션 테스트에서 인증 토큰 주입 및 자동 갱신
 ---
 ## 개요 {#overview}
 
@@ -20,7 +20,7 @@ title: 모바일 애플리케이션 테스트에서 인증 토큰 주입 및 자
 
 1. [API 테스트][2]는 일정에 따라 인증 공급자에 로그인하고 액세스 토큰을 추출합니다.
 2. 해당 테스트에서 가져온 [전역 변수][3]가 토큰 값을 보유합니다.
-3. 모바일 앱 테스트는 전역 변수를 시작 인수 또는 인텐트 엑스트라로 앱에 전달합니다. 앱은 시작 시 이를 읽고 일반적인 로그인 흐름을 건너뜁니다.
+3. 모바일 앱 테스트는 앱 실행 시 Android에서는 intent extra로, iOS에서는 환경 변수로 전역 변수를 앱에 전달합니다. 앱은 시작 시 이를 읽고 일반적인 로그인 흐름을 건너뜁니다.
 
 API 테스트가 일정에 따라 토큰을 새로 고치므로 전역 변수의 값은 수동 작업이나 Datadog API 호출 없이 자동으로 업데이트됩니다.
 
@@ -74,7 +74,7 @@ API 테스트가 일정에 따라 토큰을 새로 고치므로 전역 변수의
 }
 ```
 
-{{< img src="mobile_app_testing/advanced/mobile_app_advanced_android.png" alt="Android 기기에 대한 고급 옵션 예시를 보여주는 모바일 앱 테스트 생성 페이지입니다." style="width:100%;" >}}
+{{< img src="mobile_app_testing/advanced/mobile_app_advanced_android.png" alt="Android 장치의 고급 옵션 예시를 보여주는 모바일 앱 테스트 생성 페이지" style="width:100%;" >}}
 
 {{% /tab %}}
 {{% tab "iOS(프로세스 인수)" %}}
@@ -85,7 +85,7 @@ API 테스트가 일정에 따라 토큰을 새로 고치므로 전역 변수의
 }
 ```
 
-{{< img src="mobile_app_testing/advanced/mobile_app_advanced_iOS.png" alt="iOS 기기에 대한 고급 옵션 예시를 보여주는 모바일 앱 테스트 생성 페이지입니다." style="width:100%;" >}}
+{{< img src="mobile_app_testing/advanced/mobile_app_advanced_iOS.png" alt="iOS 장치의 고급 옵션 예시를 보여주는 모바일 앱 테스트 생성 페이지" style="width:100%;" >}}
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -114,9 +114,7 @@ if (BuildConfig.AUTOMATION) {
 
 {{< code-block lang="swift" >}}
 #if AUTOMATION
-if let index = ProcessInfo.processInfo.arguments.firstIndex(of: "-auth_token"),
-   index + 1 < ProcessInfo.processInfo.arguments.count {
-    let authToken = ProcessInfo.processInfo.arguments[index + 1]
+if let authToken = ProcessInfo.processInfo.environment["auth_token"] {
     KeychainManager.shared.save(token: authToken)
     SessionManager.shared.restoreSession(with: authToken)
 }
@@ -127,6 +125,8 @@ if let index = ProcessInfo.processInfo.arguments.firstIndex(of: "-auth_token"),
 
 {{% /tab %}}
 {{% tab "React Native" %}}
+
+<div class="alert alert-info">이 예제는 Android에서만 작동합니다. <code>react-native-launch-arguments</code> Android에서는 intent extras를 읽지만, iOS에서는 실행 인수만 읽으며 Datadog은 값을 환경 변수로 전달합니다. iOS에서 토큰을 가져오려면 다음에서 읽으십시오. <code>ProcessInfo.processInfo.environment</code> iOS (Swift) 예제와 같이 네이티브 코드에서 이를 읽어 JavaScript로 전달하십시오.</div>
 
 {{< code-block lang="javascript" >}}
 import { LaunchArguments } from 'react-native-launch-arguments';
@@ -141,7 +141,7 @@ if (__DEV__ || Config.AUTOMATION) {
 }
 {{< /code-block >}}
 
-`react-native-launch-arguments`는 하나의 API를 통해 iOS의 프로세스 인수와 Android의 인텐트 엑스트라를 읽습니다. `react-native-keychain`은 `AsyncStorage` 대신 플랫폼 키체인 또는 키스토어에 토큰을 저장합니다.
+`react-native-keychain`은 `AsyncStorage` 대신 플랫폼 키체인 또는 키스토어에 토큰을 저장합니다.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -150,7 +150,7 @@ if (__DEV__ || Config.AUTOMATION) {
 
 주입된 인증 토큰은 테스트 또는 자동화 빌드에서만 허용하고, 프로덕션 빌드에서는 절대 허용하지 마세요. 인수를 읽기 전에 빌드 플래그를 확인하고, 앱 스토어에 배포하는 빌드에서는 해당 플래그가 설정되지 않았는지 확인하세요.
 
-이는 Android에서 가장 중요합니다. 내보낸 런처 `Activity`로 전송된 인텐트 엑스트라는 Datadog의 테스트 러너뿐만 아니라 기기의 모든 앱에서 올 수 있습니다. 빌드 플래그 확인이 없으면, 시작 인텐트에서 `auth_token`을 읽고 신뢰하는 프로덕션 앱은 모든 로컬 앱이 테스트 계정으로 인증하도록 허용하게 됩니다.
+이는 Android에서 가장 중요합니다. 내보낸 런처 `Activity`로 전송된 인텐트 엑스트라는 Datadog의 테스트 러너뿐만 아니라 장치의 모든 앱에서 올 수 있습니다. 빌드 플래그 확인이 없으면, 시작 인텐트에서 `auth_token`을 읽고 신뢰하는 프로덕션 앱은 모든 로컬 앱이 테스트 계정으로 인증하도록 허용하게 됩니다.
 
 ## 추가 자료 {#further-reading}
 

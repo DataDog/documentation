@@ -23,6 +23,9 @@ further_reading:
 - link: /monitors/
   tag: ドキュメント
   text: モニター
+- link: https://www.datadoghq.com/blog/agentic-reporting-product-analytics/
+  tag: ブログ
+  text: Dashboard Reporter Agent を使って製品ダッシュボードからレポートを受け取る
 title: Dashboard Reporter Agent
 ---
 ## 概要 {#overview}

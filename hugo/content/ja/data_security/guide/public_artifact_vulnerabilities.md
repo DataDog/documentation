@@ -14,7 +14,17 @@ title: 公開アーティファクトの脆弱性
 
 ## アクセス方法 {#how-to-access}
 
-[Public Artifact Vulnerabilities] ページには、[{{< ui >}}Public Artifact Vulnerabilities{{< /ui >}}] の [Help] (ヘルプ) ページからアクセスできます。
+「Public Artifact Vulnerabilities」ページは公開されています。表示するためにログインする必要はありません。
+
+{{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
+[Public Artifact Vulnerabilities ページ][1]を開くか、Help ページに移動して{{< ui >}}View Public Artifact Vulnerabilities{{< /ui >}}をクリックしてください。
+
+[1]: https://app.datadoghq.com/public-artifact-vulnerabilities
+{{< /site-region >}}
+
+{{< site-region region="gov,gov2" >}}
+`https://app.datadoghq.com/public-artifact-vulnerabilities`で「Public Artifact Vulnerabilities」ページを開いてください。
+{{< /site-region >}}
 
 ## ページの使用方法 {#using-the-page}
 
@@ -38,7 +48,7 @@ title: 公開アーティファクトの脆弱性
 |--------|---------|
 | [Severity] (重大度) | 脆弱性の重大度 (例: [Critical] (重大)、[High] (高)、[Medium] (中)、[Low] (低)、[Info] (情報))。|
 | [Vulnerability] (脆弱性) | CVE または脆弱性の識別子と名前。|
-| [Platform] (プラットフォーム) | 該当するプラットフォーム。プラットフォームの値にカーソルを合わせると、FIPS ビルドや非 FIPS ビルドなど、そのプラットフォームで対応している特定のバリアントが表示されます。|
+| [Platform] | 該当するプラットフォーム。プラットフォームの値にカーソルを合わせると、FIPS ビルドや非 FIPS ビルドなど、そのプラットフォームで対応している特定のバリアントが表示されます。|
 | [Status] (ステータス) | 現在のステータス (例: [Not affected] (影響なし)、[Affected] (影響あり)、[Fixed] (修正済み)、[Under investigation] (調査中))。|
 | [Additional Information] (追加情報) | CVE のステータスに関する詳細情報、および必要に応じてステータスの正当化理由。たとえば、ステータスが component_not_present の場合、この列で、その CVE がアーティファクトに影響を与えない理由とその結論に至った経緯が説明されます。[Under investigation] などの一部のステータスでは、影響が分析中であるため、追加情報は示されません。|
 
@@ -51,7 +61,7 @@ CVE ビューを使用して、特定の脆弱性の影響を受けるアーテ�
 
 テーブルが CVE モードに切り替わり、CVE、アーティファクト、およびバージョンの組み合わせが 1 行に 1 つずつ表示されます。
 
-<div class="alert alert-tip">現在の結果をフィルタリングするには、[{{< ui >}}Find CVE in artifacts{{< /ui >}}] をクリックせずに検索ボックスにキーワードを入力します。</div>
+<div class="alert alert-tip">現在の結果をフィルタリングするには、[{{< ui >}}Find CVE in artifacts{{< /ui >}}] (アーティファクトで CVE を検索) をクリックせずに検索ボックスにキーワードを入力します。</div>
 
 {{< img src="data_security/public_artifact_vulnerabilities/cve-view.png" alt="CVE で検索" style="width:100%;" >}}
 

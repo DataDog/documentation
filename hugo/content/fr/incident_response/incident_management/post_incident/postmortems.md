@@ -24,7 +24,7 @@ Un post-mortem est un document structuré qui capture ce qui s'est passé lors d
 - Favoriser la responsabilité pour les travaux de remédiation
 - Développer les connaissances organisationnelles pour réduire la fréquence et la gravité des incidents futurs
 
-Datadog remplit automatiquement les post-mortems avec les données d'incident en utilisant les modèles que vous définissez. Vous pouvez générer des post-mortem dans [Datadog Notebooks][1], [Confluence][2] ou [Google Drive][3]. Les post-mortems générés sous forme de Datadog Notebooks sont intégrés directement dans l'onglet Post-Incident, où vous pouvez consulter, modifier et suivre leur statut et leur propriété sans quitter l'incident.
+Datadog remplit automatiquement les post-mortems avec les données d'incident en utilisant les modèles que vous définissez. Vous pouvez générer des post-mortem dans [Datadog Notebooks][1], [Notion][8], [Confluence][2] ou [Google Drive][3]. Les post-mortems générés sous forme de Datadog Notebooks sont intégrés directement dans l'onglet Post-Incident, où vous pouvez consulter, modifier et suivre leur statut et leur propriété sans quitter l'incident.
 
 ## Autorisations {#permissions}
 
@@ -58,8 +58,32 @@ Pour obtenir la liste complète des variables disponibles pour les modèles de p
 Affichez et modifiez votre post-mortem en fonction de sa destination :
 
 - **Datadog Notebooks** : Intégré dans l'onglet **Post-Incident**. Lisez et modifiez sans quitter Datadog. Plusieurs utilisateurs peuvent modifier simultanément avec des marqueurs de curseur. Ajoutez des commentaires en ligne. Les modifications sont répercutées dans le notebook sous-jacent.
+- **Notion** : Modifiez dans Notion (cliquez sur le lien dans l'onglet **Post-Incident** pour ouvrir votre espace de travail Notion).
 - **Confluence** : modifier dans Confluence (cliquez sur le lien dans l'onglet **Post-Incident** pour ouvrir votre espace de travail Confluence).
 - **Google Drive** : modifier dans Google Docs (cliquez sur le lien dans l'onglet **Post-Incident** pour ouvrir Google Docs).
+
+{{< youtube id="AKbC6Uy1EzU" title="Générer des post-mortem d'incident assistés par IA dans Notion avec Datadog" >}}
+<br/>
+
+## Convertir les horodatages en puces de date {#convert-timestamps-to-date-chips}
+
+Les post-mortem enregistrent souvent les heures sous forme de texte brut, comme `Jul 23, 4:30 pm UTC`. Vous pouvez convertir ce texte en [puces de date][7], qui affichent l'heure dans le fuseau horaire de chaque lecteur.
+
+Les heures dans un post-mortem sont souvent enregistrées dans des fuseaux horaires différents par différents intervenants. La conversion les rend uniformes. Tant que chaque heure indique son fuseau horaire, vous n'avez pas besoin de normaliser les heures manuellement lors de la rédaction.
+
+Cette option est disponible sur les notebooks de type **Postmortem**.
+
+Pour convertir les horodatages dans un post-mortem :
+
+1. Ouvrez le notebook de post-mortem.
+1. Cliquez sur le menu kebab en haut à droite et sélectionnez **Convert timestamps**.
+1. Examinez les horodatages détectés. Chaque entrée affiche le texte original et l'heure correspondante. Si un horodatage ne comporte pas de décalage explicite, Datadog l'interprète dans le fuseau horaire de la personne effectuant la conversion. S'il ne comporte pas d'année, Datadog en déduit une.
+1. Décochez la case pour tout horodatage que vous souhaitez laisser sous forme de texte brut.
+1. Cliquez sur **Convert**.
+
+{{< img src="/incident_response/incident_management/post_incident/postmortems/convert_timestamps.png" alt="La boîte de dialogue Convert timestamps répertorie les horodatages détectés avec des cases à cocher et affiche pour chacun l'heure correspondante." style="width:80%;" >}}
+
+**Remarque** : Datadog ne convertit pas le texte de date et d'heure qui fait partie d'un lien, comme un lien vers un événement dans la chronologie de l'incident. Une puce de date ne peut pas non plus être un lien.
 
 ## Statut et responsable du post-mortem {#postmortem-status-and-owner}
 
@@ -104,3 +128,5 @@ Pour supprimer un post-mortem d'un incident, ouvrez l'onglet **Post-Incident**, 
 [4]: /fr/incident_response/incident_management/setup_and_configuration/templates
 [5]: /fr/actions/workflows/
 [6]: /fr/incident_response/incident_management/setup_and_configuration/variables/#incident-variables
+[7]: /fr/notebooks/#smart-chips
+[8]: /fr/integrations/notion/

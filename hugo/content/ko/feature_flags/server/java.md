@@ -403,6 +403,10 @@ boolean enhancedAnalytics = analyticsClient.getBooleanValue(
 
 `Provider` 인스턴스는 전역적으로 공유됩니다. 클라이언트 이름은 구성 목적일 뿐이며 별도의 공급자 인스턴스를 생성하지 않습니다. 모든 클라이언트는 동일한 기본 Datadog 공급자 및 플래그 구성을 사용합니다.
 
+## 자체 데이터 저장소에 노출 기록 {#record-exposures-in-your-own-data-store}
+
+`ExposureHook`을(를) 사용하여 자체 로그, 데이터 웨어하우스 또는 analytics pipeline에 노출을 기록하십시오. 각 플래그 평가 후 provider가 Datadog에 사용하는 것과 동일한 노출 결정을 전달하여 사용자 코드를 호출합니다. Datadog으로 노출 전송을 중지하려면 `DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false`을(를) 설정하십시오. 이를 위해서는 `dd-java-agent` 및 `dd-openfeature` 1.68.0 이상이 필요합니다. [자체 데이터 저장소에 Feature Flag 노출 기록][19]을 참조하십시오.
+
 ## 모범 사례 {#best-practices}
 
 ### 조기 초기화 {#initialize-early}
@@ -666,3 +670,4 @@ logger.info("Flag evaluation details: value={}, variant={}, reason={}, errorCode
 [16]: /ko/serverless/google_cloud_run/containers/in_container/java/
 [17]: /ko/feature_flags/implementation_patterns/serverless/#send-feature-flag-telemetry
 [18]: /ko/feature_flags/concepts/configuration_sources/#agent-availability
+[19]: /ko/feature_flags/guide/record_exposures_in_your_own_data_store/

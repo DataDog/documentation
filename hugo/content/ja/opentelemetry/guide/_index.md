@@ -5,7 +5,6 @@ title: ガイド
 ## ガイド {#guides}
 
 {{< whatsnext desc=" " >}}
-{{< nextlink href="/opentelemetry/getting_started/datadog_example" >}}Datadog で OpenTelemetry を始める{{< /nextlink >}}
 {{< nextlink href="/opentelemetry/guide/otlp_delta_temporality/" >}}デルタ一時性メトリクスの生成{{< /nextlink >}}
 {{< nextlink href="/opentelemetry/guide/otel_demo_to_datadog/" >}}OpenTelemetry デモから Datadog へのデータ送信{{< /nextlink >}}
 {{< nextlink href="/opentelemetry/guide/instrument_unsupported_runtimes/" >}}OpenTelemetry を使用してサポートされていないランタイムをインスツルメントする。{{< /nextlink >}}
@@ -14,11 +13,11 @@ title: ガイド
 ## 移行ガイド {#migration-guides}
 
 {{< whatsnext desc=" " >}}
-{{< nextlink href="/opentelemetry/migrate/collector_0_120_0" >}}OpenTelemetry Collector バージョン 0.120.0 以降への移行{{< /nextlink >}}
+{{< nextlink href="/opentelemetry/migrate/collector_0_120_0" >}}OpenTelemetry Collector バージョン 0.120.0 以上に移行する{{< /nextlink >}}
 {{< nextlink href="/opentelemetry/migrate/collector_0_95_0" >}}OpenTelemetry Collector バージョン 0.95.0 以降への移行{{< /nextlink >}}
-{{< nextlink href="/opentelemetry/migrate/migrate_operation_names" >}}新しいオペレーション名マッピングへの移行{{< /nextlink >}}
-{{< nextlink href="/opentelemetry/migrate/ddot_collector" >}}OTel Collector の Datadog ディストリビューションへの移行
-{{< /nextlink >}}
+{{< nextlink href="/opentelemetry/migrate/migrate_operation_names" >}}新しいオペレーション名マッピングに移行する{{< /nextlink >}}
+{{< nextlink href="/opentelemetry/migrate/ddot_collector" >}}Agent のコレクターに移行する{{< /nextlink >}}
+{{< nextlink href="/opentelemetry/migrate/upstream_to_ddot_collector" >}}DDOT コレクターに移行する{{< /nextlink >}}
 {{< /whatsnext >}}
 
 ## ブログで詳しく見る {#read-more-on-the-blog}

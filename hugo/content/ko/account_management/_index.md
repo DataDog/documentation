@@ -31,15 +31,15 @@ Datadog의 개인 설정 페이지를 사용하면 사용자가 조직에서 다
 
 Google 인증을 사용하여 Datadog에 로그인하면 Google 계정이 이메일 주소를 제공하며, Datadog 내에서는 편집할 수 **없습니다**. Google에서 이메일 주소를 변경하는 방법은 [Google 설명서][2]를 참조하세요.
 
-### 기본 설정 {#preferences}
+### Preferences {#preferences}
 
-{{% site-region region="us,us3,us5,eu,ap1,ap2" %}}
+{{% site-region region="us,us3,us5,eu,ap1,ap2,uk1" %}}
 {{< ui >}}Personal Settings{{< /ui >}} 페이지의 [기본 설정 탭][3]에서 표준 시간대, 시간 형식, 시각 접근성 기본 설정과 이메일 구독을 관리할 수 있습니다.
 
 #### 이메일 구독 {#email-subscriptions}
 
 이메일 구독 아래에서 다음 보고서에 액세스할 수 있습니다.
-{{< site-region region="us3,us5,gov,gov2,ap1,ap2" >}}
+{{< site-region region="us3,us5,gov,gov2,ap1,ap2,uk1" >}}
 <div class="alert alert-danger">이메일 다이제스트는 몇몇 사이트에서는 사용할 수 없습니다({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
@@ -47,6 +47,8 @@ Google 인증을 사용하여 Datadog에 로그인하면 Google 계정이 이메
 * 주간 다이제스트
 
 이메일 다이제스트가 본인과 관련이 있는지 잘 모르는 경우, 각 이메일 구독 옆에 있는 {{< ui >}}Example{{< /ui >}} 링크를 클릭하여 예시를 조회할 수 있습니다. {{< ui >}}Unsubscribe From All{{< /ui >}} 버튼을 사용하여 모든 이메일 구독을 구독 취소할 수도 있습니다.
+
+비활성화된 사용자는 이메일 다이제스트를 받지 않습니다. 활성 사용자가 이메일 다이제스트를 받지 못하는 경우, [이메일 전송 문제 해결][17]을 참조하십시오.
 {{% /site-region %}}
 
 
@@ -70,7 +72,7 @@ Datadog에 시간이 12시간 형식 또는 24시간 형식 중 무엇으로 표
 
 **참고**: 조직을 떠나면 해당 조직의 관리자가 초대해 주지 않는 이상 다시 참여할 수 없습니다.
 
-기존 조직에 참여하려면 관리자가 초대해 주어야 합니다. 초대되고 나면 제목이 "<조직 이름>에 참여하도록\초대됨"인 이메일이 발송됩니다. 이메일의 {{< ui >}}Join Account{{< /ui >}} 버튼을 클릭하세요.
+기존 조직에 참여하려면 관리자가 초대해 주어야 합니다. 초대를 받으면 제목이 "You've been invited to join \<Organization Name>"인 이메일이 발송됩니다. 이메일의 {{< ui >}}Join Account{{< /ui >}} 버튼을 클릭하세요.
 
 조직 관리자인 경우, 다음에 관한 추가 설명서를 참조하세요.
 
@@ -80,6 +82,7 @@ Datadog에 시간이 12시간 형식 또는 24시간 형식 중 무엇으로 표
 * [다중 조직 계정 관리][7]
 * [Datadog 요금제 변경 및 사용량과 청구 기록 조회][8]
 * [조직 토폴로지 선택(단일 조직 vs. 다중 조직)][15]
+* [엔터프라이즈 액세스 제어 및 배포 관리][16]
 
 ### 보안 {#security}
 
@@ -155,4 +158,6 @@ Datadog 조직 계정을 비활성화하려면 [Datadog 지원 팀][10]에 문�
 [12]: https://app.datadoghq.com/personal-settings/organizations
 [13]: https://app.datadoghq.com/personal-settings/application-keys
 [14]: https://app.datadoghq.com/personal-settings/apps
-[15]: /ko/getting_started/organization_topology/
+[15]: /ko/account_management/organization_topology/
+[16]: /ko/getting_started/access_for_enterprises/
+[17]: /ko/account_management/email_delivery/troubleshooting_email_delivery/

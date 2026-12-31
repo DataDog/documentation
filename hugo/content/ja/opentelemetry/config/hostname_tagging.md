@@ -34,7 +34,7 @@ Datadog では、OpenTelemetry リソース属性を使用して、メトリク�
 
 ### Datadog Agent による OTLP の取り込み {#otlp-ingestion-by-the-datadog-agent}
 
-OTLP テレメトリを生成するすべてのホストに Datadog Agent をデプロイします。Datadog では、あるホストから別のホスト上の Agent へのテレメトリ送信をサポートしていません。セットアップ手順については、「[Datadog Agent による OTLP の取り込み][11]」を参照してください。
+OTLP テレメトリを生成するすべてのホストに Datadog Agent をデプロイします。Datadog では、あるホストから別のホスト上の Agent へのテレメトリ送信をサポートしていません。セットアップ手順については、[Agent の OTLP エンドポイントのセットアップ][11]を参照してください。
 
 受信テレメトリに有効な[ホスト名属性][8]がない場合、Datadog は Agent のホスト名を使用します。`host.name`、`host.id`、またはその他のホスト名属性を設定する場合は、ホストの重複を避けるために Agent のホスト名に設定してください。ホスト名の解決をオーバーライドするには、`datadog.host.name` リソース属性を Agent のホスト名に設定します。
 
@@ -48,7 +48,7 @@ DDOT コレクターの `infraattributes` プロセッサーは、OTLP テレメ
 
 これは、[Kubernetes DaemonSet][9] として実行される DDOT コレクターと、[Linux][14] および [Windows][15] ホスト上で実行される DDOT コレクターの場合に該当します。
 
-DDOT コレクターは Datadog Agent 内で実行されるため、受信テレメトリのホスト名属性が Agent のホスト名とは異なる名前に解決される場合があります。その結果、単一のノードが 2 つのホストとして表示されます。代わりに Agent のホスト名を使用するには、次のようにして `allow_hostname_override` を有効にします。
+Agent の Collector は Datadog Agent とは別のプロセスとして実行されるため、受信テレメトリのホスト名属性が Agent のホスト名とは異なる名前に解決される場合があります。その結果、単一のノードが 2 つのホストとして表示されます。代わりに Agent のホスト名を使用するには、次のようにして `allow_hostname_override` を有効にします。
 
 ```yaml
 processors:

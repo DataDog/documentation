@@ -34,7 +34,7 @@ Datadog은 OpenTelemetry 리소스 속성을 사용하여 메트릭, 트레이�
 
 ### Datadog Agent에 의한 OTLP 수집 {#otlp-ingestion-by-the-datadog-agent}
 
-OTLP 텔레메트리를 생성하는 모든 호스트에 Datadog Agent를 배포합니다. Datadog은 한 호스트에서 다른 호스트의 Agent로 텔레메트리를 보내는 것을 지원하지 않습니다. 설정 지침은 [Datadog Agent에 의한 OTLP 수집][11]을 참조하세요.
+OTLP 텔레메트리를 생성하는 모든 호스트에 Datadog Agent를 배포합니다. Datadog은 한 호스트에서 다른 호스트의 Agent로 텔레메트리를 보내는 것을 지원하지 않습니다. 설정 지침은 [Agent의 OTLP 엔드포인트 설정][11]을 참조하십시오.
 
 수신되는 텔레메트리에 유효한 [호스트 이름 속성][8]이 없는 경우, Datadog은 Agent 호스트 이름을 사용합니다. `host.name`, `host.id` 또는 다른 호스트 이름 속성을 설정하는 경우, 중복 호스트를 방지하기 위해 해당 속성을 Agent 호스트 이름으로 설정합니다. 호스트 이름 결정 방식을 재정의하려면 `datadog.host.name` 리소스 속성을 Agent 호스트 이름으로 설정합니다.
 
@@ -48,7 +48,7 @@ DDOT Collector의 `infraattributes` 프로세서는 OTLP 텔레메트리에 인�
 
 이는 [Kubernetes DaemonSet][9]으로 배포되거나 [Linux][14] 및 [Windows][15] 호스트에서 실행되는 DDOT Collector에 적용됩니다.
 
-DDOT Collector는 Datadog Agent 내부에서 실행되므로 수신되는 텔레메트리의 호스트 이름 속성이 Agent 호스트 이름과 다른 이름으로 확인될 수 있습니다. 이 경우 하나의 노드가 두 개의 호스트로 표시됩니다. 대신 Agent 호스트 이름을 사용하려면 `allow_hostname_override`를 활성화합니다.
+Agent의 Collector는 Datadog Agent와 별도의 프로세스로 실행되므로 수신되는 텔레메트리의 호스트 이름 속성이 Agent 호스트 이름과 다른 이름으로 확인될 수 있습니다. 이 경우 하나의 노드가 두 개의 호스트로 표시됩니다. 대신 Agent 호스트 이름을 사용하려면 `allow_hostname_override`를 활성화합니다.
 
 ```yaml
 processors:

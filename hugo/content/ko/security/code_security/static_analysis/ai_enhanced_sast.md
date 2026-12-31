@@ -21,14 +21,14 @@ further_reading:
   text: Code Security용 Bits Code 소개하기
 title: AI기반 정적 코드 분석
 ---
-정적 코드 분석(SAST)은 AI를 사용하여 취약성 관리 수명 주기 전반에 걸쳐 탐지, 검증 및 수정을 자동화합니다.
+Static Code Analysis (SAST)는 AI를 사용하여 취약성 관리 수명 주기 전반에 걸쳐 탐지, 검증 및 수정을 자동화합니다.
 
 | 수명 주기 단계 | 기능                                                                                                                  | 트리거 시점                            | 영향                                                                        |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------ |
 | 탐지       | [악성 PR 보호기능](#malicious-pr-protection)은 잠재적으로 악의적인 변경 사항이나 의심스러운 diff를 탐지합니다.                                        | PR 시점                                | 새로운 위험 코드를 도입하는 PR에 플래그를 지정합니다.                                       |
 | 탐지 | [AI 네이티브 SAST](#ai-native-sast)는 LLM 기반 오염 분석을 사용하여 보안 취약성을 더 높은 정확도로 탐지합니다.                          | 스캔 시(Datadog 호스팅 스캔만 해당) | 규칙 기반 분석에서 놓친 컨텍스트상 복잡한 취약성을 식별합니다. |
-| 검증     | [오탐 필터링](#false-positive-filtering)은 가능성이 낮은 발견 결과의 우선 순위를 낮춥니다.                                                            | 스캔 후                                | 노이즈를 줄이고 실제 문제에 집중할 수 있게 합니다.                                   |
-| 검증 | [에이전트형 오탐 필터링](#agentic-false-positive-filtering)은 파일 간 컨텍스트를 활용하여 일부 인젝션 관련 규칙에서 실제 취약성일 가능성이 낮은 발견 결과의 우선 순위를 낮춥니다. | 스캔 후                        | 지원되는 규칙 범주에 대해 파일 간 동작과 관련된 오탐을 줄입니다. |
+| 검증     | [오탐 필터링](#false-positive-filtering)은 가능성이 낮은 발견 결과의 우선 순위를 낮춥니다.                                                            | 스캔 후(Datadog에서 호스팅하는 스캔에만 해당) | 노이즈를 줄이고 실제 문제에 집중할 수 있게 합니다.                                   |
+| 검증 | [에이전트형 오탐 필터링](#agentic-false-positive-filtering)은 파일 간 컨텍스트를 활용하여 일부 인젝션 관련 규칙에서 실제 취약성일 가능성이 낮은 발견 결과의 우선 순위를 낮춥니다. | 스캔 후(Datadog에서 호스팅하는 스캔에만 해당) | 지원되는 규칙 범주에서 파일 간 동작에 따라 발생하는 오탐을 줄입니다. |
 | 수정                  | [수정 기능](#remediation)은 Bits Code를 사용하여 수정 제안을 수동 또는 자동으로 생성합니다.        | 스캔 후                                | 개발자의 작업 부담을 줄이고 수정 주기를 단축합니다.                              |
 
 ## 탐지 {#detection}
@@ -99,6 +99,7 @@ AI 네이티브 SAST는 다음과 같은 취약성 유형을 탐지합니다.
 - [CWE-73: Zip Slip](https://cwe.mitre.org/data/definitions/73.html)
 - [CWE-74: 부적절한 출력 처리](https://cwe.mitre.org/data/definitions/74.html)
 - [CWE-502: 안전하지 않은 역직렬화](https://cwe.mitre.org/data/definitions/502.html)
+- [CWE-326: 부적절한 암호화 강도](https://cwe.mitre.org/data/definitions/326.html)
 - [CWE-327: 취약한 암호화](https://cwe.mitre.org/data/definitions/327.html)
 - [CWE-328: 취약한 해싱](https://cwe.mitre.org/data/definitions/328.html)
 - [CWE-330: 취약한 난수성](https://cwe.mitre.org/data/definitions/330.html)
@@ -111,7 +112,7 @@ AI 네이티브 SAST는 다음과 같은 취약성 유형을 탐지합니다.
 - [CWE-209: 오류 메시지를 통한 정보 노출](https://cwe.mitre.org/data/definitions/209.html)
 - [CWE-250: 과도한 권한](https://cwe.mitre.org/data/definitions/250.html)
 - [CWE-501: 신뢰 경계 위반](https://cwe.mitre.org/data/definitions/501.html)
-- [CWE-284: 취약한 접근 제어(IDOR)](https://cwe.mitre.org/data/definitions/284.html)
+- [CWE-284: 취약한 액세스 제어(IDOR)](https://cwe.mitre.org/data/definitions/284.html)
 - [CWE-345: 데이터 및 모델 오염](https://cwe.mitre.org/data/definitions/345.html)
 - [CWE-349: 벡터 및 임베딩 취약점](https://cwe.mitre.org/data/definitions/349.html)
 - [CWE-400: 무제한 리소스 소비](https://cwe.mitre.org/data/definitions/400.html)
@@ -127,7 +128,9 @@ AI 네이티브 SAST는 Code Security `sast` 구성에서 언어별 규칙 세�
 
 ## 검증 {#validation}
 
-오탐 필터링은 스캔이 완료된 후 수행됩니다. 기본 오탐 필터링과 일부 규칙에 대해 파일 간 컨텍스트를 수집하는 에이전트형 필터링이라는 두 가지 필터링 계층을 사용할 수 있습니다.
+오탐 필터링은 Datadog 기본 규칙 세트의 보안 범주에 있는 SAST 규칙에 적용되며, Datadog에서 호스팅하는 스캔에만 적용됩니다. CI 업로드 또는 사용자 지정 규칙에서 나온 결과는 평가하지 않습니다.
+
+Datadog에서 호스팅하는 스캔이 완료되면 두 단계의 필터링이 실행됩니다. 기준 오탐 필터링은 모든 적격 결과를 평가합니다. 에이전트 기반 필터링은 규칙의 하위 집합에 대해 파일 간 컨텍스트를 수집합니다.
 
 ### 오탐 필터링 {#false-positive-filtering}
 

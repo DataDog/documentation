@@ -15,7 +15,7 @@ further_reading:
   text: En savoir plus sur l'intégration GitHub
 - link: /integrations/gitlab-source-code/
   tag: Documentation
-  text: En savoir plus sur l'intégration GitLab Source Code
+  text: Découvrez l'intégration GitLab
 - link: /integrations/jira/#configure-a-jira-webhook
   tag: Documentation
   text: En savoir plus sur l'intégration Jira
@@ -41,7 +41,7 @@ Avec cette vue, vous pouvez :
 La page d'accueil agrège les données de vos intégrations Datadog. Configurez les éléments suivants avant d'utiliser la page d'accueil :
 
 - **GitHub** : Requis pour l'onglet **GitHub** dans **Vos PR**. Un administrateur configure l'[intégration GitHub][1] et le webhook, et chaque utilisateur se connecte avec son compte GitHub.
-- **GitLab Source Code** : Requis pour l'onglet **GitLab** dans **Vos PR**. Un administrateur configure l'[intégration GitLab Source Code][2] et le webhook, et chaque utilisateur se connecte avec son compte GitLab.
+- **GitLab** : Requis pour l'onglet **GitLab** dans **Your PRs**. Un administrateur configure l'[intégration GitLab][2] et le webhook, et chaque utilisateur se connecte avec son compte GitLab.
 - **Jira** : Requis pour l'onglet **Jira** dans **Vos tickets**. Un administrateur [configure le webhook Jira][3].
 - **Linear** : Requis pour l'onglet **Linear** dans **Vos tickets**. Un administrateur [configure le webhook Linear][4].
 
@@ -91,7 +91,7 @@ Si plusieurs organisations GitHub sont connectées dans Datadog, vous avez besoi
 
 L'onglet **GitLab** fait apparaître les merge requests qui nécessitent votre attention, regroupées par état de revue. Pour chacune, il affiche le statut de revue et d'approbation, le statut du pipeline et les merge blockers, ainsi que le nombre de discussions résolues et non résolues. 
 
-Une fois connecté avec votre compte GitLab, l'onglet charge vos merge requests, regroupées par statut. Si votre organisation n'a pas configuré l'intégration GitLab Source Code, cet onglet affiche un état vide avec une invite à l'activer depuis la [tuile d'intégration GitLab Source Code][2].
+Une fois connecté avec votre compte GitLab, l'onglet charge vos merge requests, regroupées par statut. Si votre organisation n'a pas configuré l'intégration GitLab, cet onglet affiche un état vide avec une invite à l'activer depuis la [tuile d'intégration GitLab][2].
 
 Si vous avez plusieurs instances GitLab connectées dans Datadog, utilisez le sélecteur **Instance** pour choisir l'instance à afficher. 
 
@@ -123,8 +123,8 @@ La section **Services & Entities** affiche les services et entités clés de vot
 
 En plus des sections intégrées, la section **Apps** vous permet d'ajouter des applications personnalisées à la Homepage, afin de rassembler les données et les actions que vous trouvez les plus utiles, qu'elles proviennent de Datadog, d'un outil interne ou d'un service tiers. Datadog propose deux façons de créer ces apps : 
 
-- **App Builder** : Un constructeur low-code par glisser-déposer pour les outils internes. Les apps combinent des composants UI préconçus, des sources de données Datadog (telles que métriques, logs et monitors) et des actions prêtes à l'emploi pour des services tels que GitHub et AWS. Pour plus d'informations, consultez [App Builder][7].
-- **Datadog Apps** : Une voie basée sur le code pour les applications que vous créez localement avec React et TypeScript (ou JavaScript), en utilisant une CLI et votre workflow de développement standard. Choisissez Datadog Apps lorsque vous avez besoin d'une collaboration d'équipe avec le contrôle de version et CI/CD, d'un développement local assisté par IA, d'une intégration avec des services au-delà de l'Action Catalog, ou d'un contrôle total sur l'interface utilisateur et la logique de l'application. Pour plus d'informations, consultez [Datadog Apps][8].
+- **App Builder** : Un constructeur low-code par glisser-déposer pour les outils internes. Les apps combinent des composants d'interface utilisateur préconçus, des sources de données Datadog (telles que des métriques, des logs et des moniteurs) et des actions prêtes à l'emploi pour des services tels que GitHub, GitLab et AWS. Pour plus d'informations, consultez [App Builder][7].
+- **Datadog Apps** : Une voie basée sur le code pour les applications que vous créez localement avec React et TypeScript (ou JavaScript), en utilisant une CLI et votre workflow de développement standard. Choisissez Datadog Apps lorsque vous avez besoin d'une collaboration d'équipe avec le contrôle de version et CI/CD, d'un développement local assisté par IA, d'une intégration avec des services au-delà de l'Action Catalog, ou d'un contrôle total sur l'interface utilisateur et la logique de l'application. Pour plus d'informations, consultez [Datadog Apps][8].
 
 Pour rendre une application personnalisée disponible ici, publiez-la d'abord et définissez ses autorisations afin que votre équipe puisse la voir et l'utiliser.
 

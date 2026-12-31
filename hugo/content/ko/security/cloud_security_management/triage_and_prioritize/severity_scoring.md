@@ -4,7 +4,7 @@ aliases:
 further_reading:
 - link: /security/cloud_security_management/misconfigurations/
   tag: 설명서
-  text: Cloud Security Misconfigurations를 사용하여 잘못된 구성 추적 시작
+  text: Cloud Security Misconfigurations를 사용하여 구성 오류 추적 시작
 - link: /security/cloud_security_management/identity_risks/
   tag: 설명서
   text: Cloud Security Identity Risks를 사용하여 ID 환경 파악
@@ -127,6 +127,17 @@ Cloud Security Vulnerabilities는 Common Vulnerability Scoring System version 4.
 - [CISA KEV 카탈로그][6] 등의 소스를 바탕으로 해당 취약점에 대한 활성 익스플로잇이 있는지 여부
 - [EPSS][7]를 사용하여 계산 및 검증한 악용 가능성 반영
 
+### 알 수 없는 심각도 {#unknown-severity}
+
+벤더 권고 사항과 [National Vulnerability Database (NVD)][8]가 모두 CVSS 점수를 제공하지 않으면 취약점의 심각도는 **Unknown**입니다. 알 수 없는 심각도는 다음과 같은 경우에 가장 흔합니다:
+
+- 점수가 매겨진 적이 없는 CVE(매우 오래된 CVE에서 흔함).
+- Go 취약점 데이터베이스와 같이 CVSS 점수를 게시하지 않는 권고 소스의 취약점.
+
+Datadog의 위험 기반 조정은 기본 CVSS 점수에 더해 적용되므로 이러한 경우 Datadog 심각도 또한 **Unknown**입니다.
+
+[심각도 수정 규칙][9]을 생성하여 이러한 결과에 심각도를 할당할 수 있습니다.
+
 ## 추가 자료 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -138,3 +149,5 @@ Cloud Security Vulnerabilities는 Common Vulnerability Scoring System version 4.
 [5]: https://www.first.org/cvss/v4-0/
 [6]: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
 [7]: https://www.first.org/epss/
+[8]: https://nvd.nist.gov/
+[9]: /ko/security/automation_pipelines/modify_severity/

@@ -1,6 +1,6 @@
 ---
-description: Obtenga información sobre los componentes source, processor y destination
-  que forman un pipeline, y cómo construirlo e implementarlo.
+description: Obtenga información sobre los componentes de fuente, procesador y destino
+  que conforman un pipeline, y cómo construirlo y desplegarlo.
 disable_toc: false
 further_reading:
 - link: observability_pipelines/configuration/set_up_pipelines/
@@ -19,38 +19,38 @@ title: Configuración
 ---
 ## Descripción general {#overview}
 
-{{< img src="observability_pipelines/setup/pipeline_ui.png" alt="La página de pipelines con una source que se dirige a dos processor groups y dos destinations" style="width:100%;" >}}
+{{< img src="observability_pipelines/setup/pipeline_ui.png" alt="La página de canalizaciones con una fuente que se dirige a dos grupos de procesadores y dos destinos" style="width:100%;" >}}
 
 Observability Pipelines le permite recopilar y procesar registros y métricas dentro de su propia infraestructura, y luego enrutarlos a diferentes destinos. Una canalización consta de tres componentes principales:
 
-- [Source][1]: Recibe datos de una herramienta como el Datadog Agent.
-- [Processors][2]: Transforman, enriquecen o filtran datos.
-- [Destinations][3]: Donde se envían los datos (por ejemplo, Datadog, Amazon S3, Splunk, Google Security Operations y Microsoft Sentinel).
+- [Fuentes][1]: Reciba datos de herramientas como el Datadog Agent.
+- [Procesadores][2]: Transforman, enriquecen o filtran datos.
+- [Destinos][3]: Donde se envían los datos (por ejemplo, Datadog, Amazon S3, Splunk, Google Security Operations y Microsoft Sentinel).
 
 Cree e implemente pipelines para recopilar, transformar y enrutar sus datos mediante uno de estos métodos:
 
- - [Pipeline UI][4]
+ - [Interfaz de usuario de canalización][4]
  - [API][5]
  - [Terraform][6]
 
-## Pipeline types {#pipeline-types}
+## Tipos de pipelines{#pipeline-types}
 
 Existen dos tipos de pipelines:
 
 {{< tabs >}}
 {{% tab "Registros" %}}
 
-Utilice una de las [logs templates][1] para crear un pipeline de registros.
+Utilice una de las [plantillas de registros][1] para crear un pipeline de registros.
 
-- Archive Logs
-- Dual Ship Logs
-- Generate Log-based Metrics
-- Log Enrichment
-- Log Volume Control
-- Sensitive Data Redaction
-- Split Logs
+- Archivar registros
+- Envío doble de registros
+- Generar métricas basadas en registros
+- Enrichment de registros
+- Control de volumen de registros
+- Redacción de datos confidenciales
+- Dividir registros
 
-Consulte [Set Up Pipelines][2] para obtener más información sobre cómo configurar una source, processors y destinations.
+Consulte [Configurar Pipelines][2] para obtener más información sobre cómo configurar fuentes, procesadores y destinos.
 
 [1]: /es/observability_pipelines/configuration/explore_templates/?tab=logs#templates
 [2]: /es/observability_pipelines/configuration/set_up_pipelines/
@@ -59,11 +59,11 @@ Consulte [Set Up Pipelines][2] para obtener más información sobre cómo config
 
 {{% tab "Métricas" %}}
 
-Utilice la plantilla [Metric Tag Governance][1] para crear un pipeline de métricas.
+Utilice la plantilla [Gobernanza de etiquetas de métricas][1] para crear un pipeline de métricas.
 
-Consulte [Set Up Pipelines][2] para obtener más información sobre cómo configurar una source, processors y destination.
+Consulte [Configurar Pipelines][2] para obtener más información sobre cómo configurar fuentes, procesadores y destinos.
 
-### Metrics data {#metrics-data}
+### Datos de métricas {#metrics-data}
 
 Las métricas enviadas a Observability Pipelines incluyen lo siguiente:
 
@@ -79,7 +79,7 @@ Las métricas enviadas a Observability Pipelines incluyen lo siguiente:
 - `timestamp`: La fecha y hora en que se crea la métrica.
 - `tags`: Incluye etiquetas como `host`.
 
-Si una métrica recibida es `incremental` o `absolute` depende del servidor. Por ejemplo, las métricas de OpenTelemetry pueden ser incrementales o absolutas según su [temporalidad][4]. La siguiente tabla es un ejemplo de una métrica de contador OTel enviada con temporalidad delta frente a acumulativa.
+Si una métrica recibida es `incremental` o `absolute`, depende de la fuente. Por ejemplo, las métricas de OpenTelemetry pueden ser incrementales o absolutas según su [temporalidad][4]. La siguiente tabla es un ejemplo de una métrica de contador OTel enviada con temporalidad delta frente a acumulativa.
 
 | Tipo de métrica | Incremental                      | Absoluta                               |
 |-------------|----------------------------------|----------------------------------------|
@@ -103,18 +103,18 @@ Un ejemplo de una métrica:
 }
 ```
 
-### Metric types {#metric-types}
+### Tipos de métricas {#metric-types}
 
-Los tipos de métrica disponibles:
+Los tipos de métricas disponibles:
 
 | Tipo de métrica  | Descripción                                                                                                                                                       | Ejemplo                                                                                       |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | COUNTER      | El número total de ocurrencias de eventos en un intervalo de tiempo. Se puede restablecer a cero, pero no se puede disminuir.                                                        | Desea contar el número de registros con `status:error`.                                     |
 | GAUGE        | Una instantánea de un valor en el momento en que se informa.                                                                                                                 | Desea realizar un seguimiento de la última utilización de CPU por cada servidor.                                   |
-| HISTOGRAM    | Agregaciones estadísticas (`avg`, `min`, `max`, `count`, `median`, percentiles) calculadas por cada servidor por el Datadog Agent en un intervalo de tiempo, y luego enviadas a Datadog. | Desea agregaciones de latencia de solicitudes por cada servidor de cada servidor web.                          |
-| DISTRIBUTION | Valores sin procesar enviados a Datadog para que las agregaciones de percentiles se calculen en el servidor, globalmente en cada servidor que reporta la métrica en un intervalo de tiempo.             | Desea la latencia p95 global de un punto de conexión de API, calculada en cada servidor que lo sirve.  |
+| HISTOGRAM    | Agregaciones estadísticas (`avg`, `min`, `max`, `count`, `median`, percentiles) calculadas por servidor por el Datadog Agent en un intervalo de tiempo, y luego enviadas a Datadog. | Desea agregaciones de latencia de solicitud por cada servidor web.                          |
+| DISTRIBUTION | Valores sin procesar enviados a Datadog para que las agregaciones de percentiles se calculen del lado del servidor, globalmente en todos los servidores que informan la métrica en un intervalo de tiempo.             | Desea la latencia p95 global de un punto de conexión de API, calculada en todos los servidores que lo sirven.  |
 
-Consulte [Metric Types][3] para obtener más información.
+Consulte [Tipos de métricas][3] para obtener más información.
 
 [1]: /es/observability_pipelines/configuration/explore_templates/?tab=metrics#metric-tag-governance
 [2]: /es/observability_pipelines/configuration/set_up_pipelines/

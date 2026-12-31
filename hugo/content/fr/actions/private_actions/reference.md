@@ -3,16 +3,16 @@ description: Reference Tables pour les paramètres de configuration des exécute
   d'actions privées, les actions et intégrations prises en charge, et les formats
   de fichiers d'identifiants.
 further_reading:
-- link: actions/private_actions/
+- link: /actions/private_actions/
   tag: Documentation
   text: Présentation des Private Actions
-- link: actions/private_actions/set_up_agent_based/
+- link: /actions/private_actions/set_up_agent_based/
   tag: Documentation
   text: Configurez un exécuteur d'actions privé
-- link: actions/private_actions/execution_policies/
+- link: /actions/execution_policies/
   tag: Documentation
   text: Politiques d'exécution
-- link: actions/connections/private_action_credentials/
+- link: /actions/connections/private_action_credentials/
   tag: Documentation
   text: Gestion des identifiants d'actions privées
 title: Référence de l'exécuteur d'actions privées
@@ -46,10 +46,10 @@ Cette matrice indique, pour chaque intégration, sa disponibilité dans chaque t
 | Kubernetes | {{< X >}} | {{< X >}} | {{< X >}} |
 | Action distante (par exemple, rshell) | {{< X >}} | {{< X >}} | {{< X >}} |
 | Script | {{< X >}} | {{< X >}} | {{< X >}} |
-| HTTP | {{< X >}} |  | {{< X >}} |
+| HTTP | {{< X >}} | {{< X >}} | {{< X >}} |
 | GitLab | {{< X >}} |  | {{< X >}} |
 | Jenkins | {{< X >}} |  | {{< X >}} |
-| MongoDB | {{< X >}} |  | {{< X >}} |
+| MongoDB | {{< X >}} | {{< X >}} | {{< X >}} |
 | PostgreSQL |  |  | {{< X >}} |
 | Temporal | {{< X >}} |  | {{< X >}} |
 
@@ -62,11 +62,11 @@ Les actions - **Script** sont limitées aux scripts *prédéfinis* déclarés da
 
 {{% /collapse-content %}}
 
-## Formats de fichiers d'identifiants {#credential-file-formats}
+## Identifiants {#credentials}
 
-Certaines intégrations, telles que HTTP, Jenkins, PostgreSQL, MongoDB et Temporal, nécessitent des identifiants pour fonctionner. Les identifiants sont fournis à l'exécuteur sous forme de fichiers JSON auxquels vous faites référence depuis une [connexion][6]. Chaque intégration possède sa propre structure de fichier d'identifiants et ses propres méthodes d'authentification prises en charge.
+Les actions nécessitant une authentification utilisent une [connexion][6] pour référencer les identifiants stockés localement sur le runner.
 
-Pour obtenir l'ensemble complet des formats de fichiers d'identifiants et des exemples, consultez [Gestion des identifiants d'actions privées][7].
+Pour les sources d'identifiants prises en charge, les étapes de configuration et les formats de fichier, consultez [Gestion des identifiants des actions privées][7].
 
 ## Pour aller plus loin {#further-reading}
 
@@ -75,7 +75,7 @@ Pour obtenir l'ensemble complet des formats de fichiers d'identifiants et des ex
 [1]: /fr/actions/private_actions/
 [2]: https://github.com/DataDog/datadog-agent/blob/main/pkg/config/schema/yaml/private_action_runner.yaml
 [3]: /fr/actions/private_actions/enroll_runner/
-[4]: /fr/actions/private_actions/execution_policies/
+[4]: /fr/actions/execution_policies/
 [5]: /fr/actions/private_actions/run_script/
 [6]: /fr/actions/connections/
 [7]: /fr/actions/connections/private_action_credentials/

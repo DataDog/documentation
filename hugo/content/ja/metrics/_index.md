@@ -10,9 +10,10 @@ cascade:
     tags:
     - submit metrics
     - metrics submission
+description: Datadog でメトリクスを送信、クエリ、可視化、管理してください。
 title: メトリクス
 ---
-{{< learning-center-callout header="エンゲージメントウェビナーセッションに参加する" hide_image="true" btn_title="サインアップ" btn_url="https://www.datadoghq.com/technical-enablement/sessions/?tags.topics-0=Metrics">}}
+{{< learning-center-callout header="イネーブルメントウェビナーセッションに参加する" hide_image="true" btn_title="サインアップ" btn_url="https://www.datadoghq.com/technical-enablement/sessions/?tags.topics-0=Metrics">}}
   Custom Metrics の Foundation Enablement セッションを確認し、登録してください。訪問者数、顧客の平均バスケットサイズ、リクエストのレイテンシー、カスタムアルゴリズムのパフォーマンス分布などのアプリケーションの KPI の追跡に、Custom Metrics がどのように役立つかを学びます。
 {{< /learning-center-callout >}}
 
@@ -28,7 +29,7 @@ title: メトリクス
 
 {{< whatsnext desc="メトリクスを視覚化し、クエリします。" >}}
     {{< nextlink href="/metrics/explorer" >}}<u>Metrics Explorer</u> - すべてのメトリクスを調べて、分析を実行します。{{< /nextlink >}}
-    {{< nextlink href="/metrics/summary" >}}<u>Metrics Summary</u> - アクティブに報告されている Datadog のメトリクスについて理解します。{{< /nextlink >}}
+    {{< nextlink href="/metrics/summary" >}}<u>Metrics Catalog</u> - Datadog に現在報告されているメトリクスを把握してください。{{< /nextlink >}}
     {{< nextlink href="/metrics/advanced-filtering" >}}<u>高度なフィルタリング</u> - データをフィルタリングして、返されるメトリクスのスコープを絞り込みます。{{< /nextlink >}}
     {{< nextlink href="/metrics/nested_queries" >}}<u>ネストされたクエリ</u> - 追加の集約レイヤーを適用して、高度なクエリ機能を利用可能にします。{{< /nextlink >}}
 {{< /whatsnext >}}
@@ -105,7 +106,7 @@ Datadog Agent は、ユーザーがデータポイントを送信するたびに
 
 [Metrics Explorer][3]、[Dashboards][4]、または [Notebooks][5] の Datadog 全体でメトリクスを視覚化してグラフを作成できます。
 
-**ヒント**: Datadog のグローバル検索から [Metrics Summary] ページを開くには、<kbd>Cmd</kbd>/<kbd>Ctrl</kbd> キーを押しながら <kbd>K</kbd> キーを押して、`metrics` を検索します。
+**ヒント**: Datadog のグローバル検索から Metrics Catalog ページを開くには、<kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd> を押して、`metrics` を検索します。
 
 以下は、時系列を視覚化した場合の例です。
 
@@ -126,7 +127,7 @@ Datadog は、メトリクスを簡単にグラフ化して表示できるよう
 
 Datadog にはほかにも、視覚化に利用できるさまざまな種類のグラフやウィジェットがあります。それらの詳細については、Datadog の [メトリクスグラフに関するブログシリーズ][7] で学ぶことができます。
 
-グラフの作成環境は、ダッシュボード、ノートブック、モニターのいずれを使用していても同じです。グラフを作成するには、グラフエディターの UI を使用するか、生のクエリ文字列を直接変更します。クエリ文字列を編集するには、右端の `</>` ボタンを使用します。
+グラフの作成環境は、ダッシュボード、ノートブック、モニターのいずれを使用していても同じです。グラフを作成するには、グラフエディターの UI を使用するか、生のクエリ文字列を直接変更します。クエリ文字列を編集するには、右端の {{< ui >}}</>{{< /ui >}} ボタンを使用します。
 
 ### メトリクスクエリの構造 {#anatomy-of-a-metric-query}
 
@@ -138,7 +139,7 @@ Datadog のメトリクスクエリは次のようになります。
 
 #### メトリクス名 {#metric-name}
 
-まず、グラフを作成する特定のメトリクスを検索して選択するか、[**Metric**] の隣にあるドロップダウンから選択します。どのメトリクスを使用すべきかわからない場合は、Metrics Explorer またはノートブックから始めます。[Metrics Summary] ページで、アクティブに報告されているメトリクスのリストを確認することもできます。
+まず、グラフに表示するメトリクスを検索して選択するか、{{< ui >}}Metric{{< /ui >}} の隣にあるドロップダウンから選択してください。どのメトリクスを使用すべきかわからない場合は、Metrics Explorer またはノートブックから始めます。Metrics Catalog ページでは、現在報告されているメトリクスのリストも確認できます。
 
 #### メトリクスのフィルタリング {#filter-your-metric}
 
@@ -184,13 +185,13 @@ UI のネストされたクエリまたは [API][27] を使用して、時間と
 
 ### メトリクスに関するリアルタイム情報の表示 {#view-real-time-information-about-metrics}
 
-[Metrics Summary ページ][20] には、過去 1 時間、1 日、または 1 週間の指定されたタイムフレームに Datadog に報告されたメトリクスのリストが表示されます。メトリクスは、メトリクス名またはタグでフィルタリングできます。
+[Metrics Catalog ページ][20] には、過去 1 時間、1 日、または 1 週間の指定されたタイムフレームに Datadog に報告されたメトリクスのリストが表示されます。メトリクスは、メトリクス名またはタグでフィルタリングできます。
 
 任意のメトリクス名をクリックすると、詳細情報を含むサイドパネルが表示されます。詳細サイドパネルには、特定のメトリクスに関する主な情報が表示されます。これには、メタデータ (タイプ、単位、間隔)、個別メトリクスの数、報告ホストの数、送信されたタグの数、およびメトリクスについて送信されたすべてのタグを含むテーブルが含まれます。メトリクスについてどのタグが送信されているかを確認すると、そこから報告される個別メトリクスの数がわかります。これはこの数が、タグ値の組み合わせによって決定されるためです。
 
-**注:** Metrics Summary の詳細サイドパネルで報告される個別メトリクスの数によって、請求金額が決まることはありません。先月の使用量に対する正確な会計は、[使用量の詳細][21] を参照してください。
+**注:** Metrics Catalog の詳細サイドパネルに表示される異なるメトリクスの数によって、請求額が決まるわけではありません。先月の使用量に対する正確な会計は、[使用量の詳細][21] を参照してください。
 
-詳細については、[メトリクスの概要ドキュメント][22] をお読みください。
+詳細については、[Metrics Catalog ドキュメント][22] をお読みください。
 
 ## 参考資料 {#further-reading}
 
@@ -221,7 +222,7 @@ UI のネストされたクエリまたは [API][27] を使用して、時間と
 [17]: /ja/getting_started/tagging/using_tags/
 [18]: /ja/dashboards/functions/
 [19]: /ja/metrics/distributions/
-[20]: https://app.datadoghq.com/metric/summary
+[20]: https://app.datadoghq.com/metric/catalog
 [21]: /ja/account_management/plan_and_usage/usage_details/
 [22]: /ja/metrics/summary/
 [23]: /ja/dashboards/functions/rollup/#rollup-with-calendar-aligned-queries

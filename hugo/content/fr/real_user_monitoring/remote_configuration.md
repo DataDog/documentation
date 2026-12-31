@@ -15,6 +15,10 @@ further_reading:
 - link: /real_user_monitoring/
   tag: Documentation
   text: Real User Monitoring
+- link: https://www.datadoghq.com/blog/rum-remote-configuration/
+  tag: Blog
+  text: Configurer les SDK RUM à distance depuis Datadog
+site_support_id: rum_remote_configuration
 title: RUM Remote Configuration
 ---
 ## Présentation {#overview}
@@ -31,7 +35,7 @@ title: RUM Remote Configuration
 - SDK iOS version 3.17.0+
 - SDK Android version 3.14.1+
 
-<div class="alert alert-danger">Si votre réseau ou proxy utilise une liste d'autorisation, ajoutez <code>*.browser-intake-&lt;DC_REGION&gt;-datadoghq.com</code> pour votre application. Cette entrée couvre à la fois l'ingestion de données RUM et les requêtes de configuration à distance du SDK, qui utilisent le <code>sdk-configuration.</code> sous-domaine. Pour les applications navigateur, ajoutez également ce domaine à votre politique de sécurité du contenu (Content Security Policy).
+<div class="alert alert-danger">Si votre réseau ou proxy utilise une liste d'autorisation, ajoutez le <code>sdk-configuration.</code> host de votre site Datadog, répertorié dans <a href="/real_user_monitoring/setup/#additional-endpoints-for-remote-configuration">Points de terminaison supplémentaires pour Remote Configuration</a>, en plus du host d'ingestion RUM. Pour les applications navigateur, ajoutez également ce host à votre Content Security Policy. Le paramètre d'initialisation `proxy` du Browser SDK ne s'applique pas aux requêtes Remote Configuration, contrairement à la configuration de proxy iOS et Android.
 <br><br> Si ce domaine est bloqué, le SDK ne peut pas récupérer les paramètres distants et continue d'utiliser sa configuration locale à la place, sans erreur visible.</div>
 
 ## Fonctionnement {#how-it-works}
@@ -48,7 +52,7 @@ Une configuration distante s'applique à tous les utilisateurs et sessions initi
 
 ## Autorisations {#permissions}
 
-La configuration distante utilise les mêmes autorisations que les applications RUM. Pour activer, modifier ou publier une configuration, vous avez besoin de l'autorisation `RUM Apps Write`. Pour plus d'informations, consultez [Real User Monitoring permissions][1].
+La configuration distante utilise les mêmes autorisations que les applications RUM. Pour activer, modifier ou publier une configuration, vous avez besoin de l'autorisation `RUM Apps Write`. Pour plus d'informations, consultez [Real User Monitoring permissions][1]. Si l'accès à une application est restreint, seuls les utilisateurs disposant d'un accès en modification à cette application peuvent activer, modifier ou publier sa Remote Configuration. Consultez [Configurer les autorisations][4].
 
 ## Configuration {#setup}
 
@@ -247,3 +251,4 @@ Les modifications apportées aux configurations distantes RUM apparaissent dans 
 [1]: /fr/account_management/rbac/permissions/#real-user-monitoring
 [2]: /fr/remote_configuration/
 [3]: /fr/account_management/audit_trail/
+[4]: /fr/real_user_monitoring/administer_and_extend_rum/configure_permissions/

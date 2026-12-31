@@ -1,13 +1,13 @@
 ---
 description: プライベートアクションランナーを使用して、所有者なしの Execution-Policy で承認されたランナーに必要な構成を含む、プライベートネットワーク内の定義済みスクリプトを実行します。
 further_reading:
-- link: actions/private_actions/set_up_agent_based
+- link: /actions/private_actions/set_up_agent_based
   tag: ドキュメント
   text: Datadog Agent でプライベートアクションランナーをセットアップする
-- link: actions/private_actions/execution_policies
+- link: /actions/execution_policies
   tag: ドキュメント
   text: 実行ポリシー
-- link: actions/private_actions/reference
+- link: /actions/private_actions/reference
   tag: ドキュメント
   text: リファレンス
 title: プライベートアクションランナーでスクリプトを実行する
@@ -45,7 +45,7 @@ title: プライベートアクションランナーでスクリプトを実行�
 {{< tabs >}}
 {{% tab "Linux" %}}
 
-`/etc/datadog-agent/private-action-runner/script-config.yaml` ファイルを編集します。
+`/etc/datadog-agent/private-action-runner/script-config.yaml` ファイルを編集します:
 
 ```yaml
 schemaId: script-credentials-v1
@@ -143,7 +143,7 @@ icacls "C:\<your-file-path>"
 
 #### Kubernetes における構成の配信 {#delivering-the-config-on-kubernetes}
 
-Kubernetes では、Datadog Agent 内のランナーに対して、スクリプト構成ファイルを ConfigMap として提供します。それを固定パスにランナーコンテナとしてマウントします。クラスター Agent ランナーは上記の Linux パスを使用します。
+Kubernetes では、Datadog Agent 内のランナーに対して、スクリプト構成ファイルを ConfigMap として提供します。それを固定パスにランナーコンテナとしてマウントします。Cluster Agent ランナーは上記の Linux パスを使用します。
 
 まず、スクリプト構成を保持する ConfigMap を作成します。
 
@@ -214,7 +214,7 @@ kubectl apply -f datadog-agent.yaml
 
 #### コネクションを構成する {#configure-the-connection-1}
 
-ランナーのアクション許可リストで `com.datadoghq.script.runPredefinedPowershellScript` を選択した場合は、すでに **Script** コネクションがランナーにリンクされているはずです。そうでない場合は、コネクションを作成し、`C:\ProgramData\Datadog\private-action-runner\powershell-script-config.yaml` を**ファイルへのパス**として指定します。詳細については、[プライベートアクションの資格情報の取り扱い][4] を参照してください。
+ランナーのアクション許可リストで `com.datadoghq.script.runPredefinedPowershellScript` を選択した場合は、すでに **Script** コネクションがランナーにリンクされているはずです。そうでない場合は、コネクションを作成し、`C:\ProgramData\Datadog\private-action-runner\powershell-script-config.yaml` を **ファイルへのパス** として指定します。詳細については、[プライベートアクションの資格情報の取り扱い][4] を参照してください。
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -343,12 +343,12 @@ runPredefinedScript:
 変数解決には、ランナー内でワークフローレベルとアクションレベル
 の 2 つのレベルがあります。
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /ja/actions/private_actions/set_up_agent_based/
 [2]: /ja/actions/private_actions/set_up_standalone/
-[3]: /ja/actions/private_actions/execution_policies/
+[3]: /ja/actions/execution_policies/
 [4]: /ja/actions/connections/private_action_credentials/
 [5]: /ja/actions/connections/

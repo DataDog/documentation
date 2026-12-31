@@ -27,7 +27,7 @@ Sheets vous permet de manipuler, transformer et analyser les données provenant 
 
 - [{{< ui >}}Table{{< /ui >}}](#table) : Interrogez des données en temps réel à partir d'une source de données Datadog et enrichissez-les avec des colonnes calculées, des recherches et des filtres.
 - [{{< ui >}}Pivot{{< /ui >}}](#pivot) : Résumez et agrégez les données d'un tableau avec des dimensions et des calculs personnalisés.
-- [{{< ui >}}Sheet{{< /ui >}}](#sheet-preview) (Aperçu) : Un tableur flexible, vierge et personnalisable où vous pouvez écrire des formules référençant directement les données d'un tableau pour créer des modèles, des rapports ou suivre des opérations.
+- [{{< ui >}}Sheet{{< /ui >}}](#sheet) : Un tableur souple et vierge dans lequel vous pouvez écrire des formules faisant directement référence aux données d'un tableau pour créer des modèles et des rapports ou suivre des opérations.
 
 ## Tableau {#table}
 
@@ -80,11 +80,7 @@ Après avoir ajouté une table de données à une feuille de calcul, analysez et
 
 Une fois votre tableau croisé dynamique créé, vous pouvez cliquer sur {{< ui >}}Show Graphs{{< /ui >}} et ajouter jusqu'à six widgets pour représenter vos données sous forme de graphique. Les types de widgets pris en charge incluent les widgets {{< ui >}}Top List{{< /ui >}}, {{< ui >}}Treemap{{< /ui >}} et {{< ui >}}Pie Chart{{< /ui >}}. Survolez le titre du widget pour supprimer, dupliquer, agrandir, exporter et repositionner les widgets. Pour modifier un widget, cliquez sur l'icône en forme de crayon. Les options de modification vous permettent de sélectionner le type de widget, de choisir quel calcul du tableau croisé dynamique représenter graphiquement (s'il y en a plus d'un) et de spécifier les lignes, les colonnes ainsi que le nombre de regroupements affichés par ligne ou par colonne.
 
-## Feuille (Aperçu) {#sheet-preview}
-
-{{< callout url="https://www.datadoghq.com/product-preview/flexible-spreadsheets-in-datadog-sheets/">}}
-Créez des feuilles de calcul flexibles : conçues pour vous permettre de partir de zéro, de créer des modèles, de suivre des opérations, et plus encore.
-{{< /callout >}}
+## Feuille {#sheet}
 
 Une feuille est un tableur flexible, tel une toile vierge, doté d'un moteur de calcul complet. Utilisez-la pour créer des modèles financiers, des outils de suivi opérationnel, des modèles de planification ou tout calcul libre qui ne correspond pas à un workflow basé sur des requêtes.
 
@@ -130,7 +126,7 @@ Les formules de feuille prennent en charge toutes les fonctions répertoriées s
 
 **Agréger une colonne de tableau dans une feuille**
 
-Additionnez toutes les valeurs de la colonne `duration_ms` d'un onglet de tableau appelé « Error Logs » :
+Additionnez toutes les valeurs de la colonne `duration_ms` d'un onglet de tableau appelé « Error Logs » :
 
 ```
 =SUM('Error Logs'#"duration_ms")
@@ -144,7 +140,7 @@ Comptez combien de lignes dans ce tableau contiennent `status = "error"` :
 
 **Recherche sécurisée avec une valeur de repli**
 
-Recherchez l'équipe d'un utilisateur à partir d'une Reference Table, en renvoyant « unknown » s'il n'est pas trouvé :
+Recherchez l'équipe d'un utilisateur à partir d'une Reference Table, en renvoyant « unknown » s'il n'est pas trouvé :
 
 ```
 =IFNA(VLOOKUP(A2,'User Directory'!A:B,2,0),"unknown")
@@ -198,7 +194,7 @@ Les cellules peuvent être formatées en texte brut, nombre, pourcentage, devise
 
 ### Limites {#limits}
 
-Sheets présente des limites suivantes concernant le nombre de lignes et de colonnes :
+Sheets présente des limites suivantes concernant le nombre de lignes et de colonnes :
 
 | Dimension | Par défaut | Maximum |
 | --------- | ------- | ------- |
@@ -233,7 +229,7 @@ Créez des tableaux et analysez les données extraites des sources de données s
 
 ## Configuration d'une feuille de calcul {#configuring-a-spreadsheet}
 
-### Autorisations{#permissions}
+### Autorisations {#permissions}
 
 Par défaut, tous les utilisateurs ont un accès complet aux feuilles de calcul.
 
@@ -247,7 +243,7 @@ Utilisez des contrôles d'accès granulaires pour limiter les [roles][10] pouvan
 
 **Remarque :** Pour conserver votre accès en modification à la feuille de calcul, vous devez inclure au moins un rôle dont vous êtes membre avant d'enregistrer.
 
-Vous devez disposer d'un accès en modification pour rétablir l'accès général à une feuille de calcul restreinte. Effectuez les étapes suivantes :
+Vous devez disposer d'un accès en modification pour rétablir l'accès général à une feuille de calcul restreinte. Effectuez les étapes suivantes :
 1. Pendant que vous consultez la feuille de calcul, cliquez sur la roue dentée en haut à droite. Le menu des paramètres s'ouvre.
 1. Sélectionnez {{< ui >}}Permissions{{< /ui >}}.
 1. Cliquez sur {{< ui >}}Restore Full Access{{< /ui >}}.

@@ -7,11 +7,9 @@ description: Comment connecter votre compte de fournisseur LLM afin de prendre e
 further_reading:
 - link: /llm_observability/investigate/evaluations/llm_as_a_judge_evaluations
   tag: Documentation
-  text: En savoir plus sur les évaluations personnalisées « LLM-as-a-judge ».
+  text: En savoir plus sur les évaluateurs LLM-as-a-judge personnalisés
 title: Connectez votre compte de fournisseur LLM
 ---
-## Connectez votre compte de fournisseur LLM {#connect-your-llm-provider-account}
-
 Configurez le fournisseur LLM que vous souhaitez utiliser pour les évaluations avec votre propre clé (BYOK). Vous n'avez à effectuer cette étape qu'une seule fois.
 
 {{< tabs >}}
@@ -112,12 +110,48 @@ Connectez Vertex AI à Agent Observability avec votre compte Google Cloud Platfo
 [4]: https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations
 {{% /tab %}}
 
+{{% tab "Baseten" %}}
+
+Connectez votre compte Baseten à Agent Observability avec votre clé d'API Baseten. La clé doit pouvoir appeler les API des modèles Baseten (`https://inference.baseten.co/v1`). Les déploiements dédiés ne sont pas pris en charge.
+
+1. Dans Datadog, accédez à [{{< ui >}}Agent Observability{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][1].
+1. Sélectionnez {{< ui >}}Connect{{< /ui >}} sur la tuile Baseten.
+1. Suivez les instructions sur la tuile.
+   - Fournissez votre clé d'API Baseten.
+
+[1]: https://app.datadoghq.com/llm/settings/integrations
+{{% /tab %}}
+
+{{% tab "Fireworks AI" %}}
+
+Connectez votre compte Fireworks AI à Agent Observability avec votre clé d'API Fireworks AI.
+
+1. Dans Datadog, accédez à [{{< ui >}}Agent Observability{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][1].
+1. Sélectionnez {{< ui >}}Connect{{< /ui >}} sur la tuile Fireworks AI.
+1. Suivez les instructions sur la tuile.
+   - Fournissez votre clé d'API Fireworks AI.
+
+[1]: https://app.datadoghq.com/llm/settings/integrations
+{{% /tab %}}
+
+{{% tab "Together AI" %}}
+
+Connectez votre compte Together AI à Agent Observability avec votre clé d'API Together AI.
+
+1. Dans Datadog, accédez à [{{< ui >}}Agent Observability{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][1].
+1. Sélectionnez {{< ui >}}Connect{{< /ui >}} sur la tuile Together AI.
+1. Suivez les instructions sur la tuile.
+   - Fournissez votre clé d'API Together AI.
+
+[1]: https://app.datadoghq.com/llm/settings/integrations
+{{% /tab %}}
+
 {{% tab "Fournisseur personnalisé" %}}
 <div class="alert alert-danger">Si vous êtes soumis à la loi HIPAA, il vous incombe de vous assurer que vous vous connectez uniquement à un fournisseur personnalisé soumis à un accord d'association commerciale (BAA) et répondant à toutes les exigences de conformité HIPAA.</div>
 
 L'endpoint de votre fournisseur personnalisé doit être compatible avec la [spécification de l'API OpenAI][2].
 
-Connectez votre fournisseur personnalisé à Agent Observability avec votre URL de base, votre clé d'API et vos en-têtes.
+Connectez votre fournisseur personnalisé à Agent Observability avec votre URL de base, un moyen de vous authentifier et des en-têtes facultatifs. Datadog peut s'authentifier avec une clé d'API ou avec des jetons d'accès OAuth 2.0 à courte durée de vie provenant de votre fournisseur d'identité.
 
 1. Dans Datadog, accédez à [{{< ui >}}Agent Observability{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][1].
 1. Sélectionnez la tuile {{< ui >}}Custom Provider for Agent Observability{{< /ui >}}.
@@ -126,10 +160,46 @@ Connectez votre fournisseur personnalisé à Agent Observability avec votre URL 
    - Saisissez un nom pour votre fournisseur.
    - Sélectionnez votre fournisseur.
    - Indiquez votre URL de base.
-   - Fournissez votre clé d'API et, éventuellement, tous les en-têtes.
+   - Choisissez une méthode d'authentification et fournissez ses identifiants, comme décrit ci-dessous.
+   - Ajoutez éventuellement des en-têtes.
+
+#### Authentification par clé d'API {#authenticate-with-an-api-key}
+
+Sélectionnez {{< ui >}}API key{{< /ui >}} et fournissez votre clé d'API. Datadog l'envoie à votre fournisseur sous la forme `Authorization: Bearer <API_KEY>`.
+
+#### Authentification avec des identifiants client OAuth 2.0 {#authenticate-with-oauth-20-client-credentials}
+
+<div class="alert alert-info">L'authentification par identifiants client OAuth 2.0 est en préversion. Contactez votre représentant Datadog pour demander l'accès.</div>
+
+Certains fournisseurs, tels que les passerelles d'IA, acceptent les jetons d'accès OAuth 2.0 de votre fournisseur d'identité (IdP). Pour ces fournisseurs, Datadog peut obtenir des jetons à courte durée de vie avec l'[octroi d'identifiants client][3] au lieu d'utiliser une clé d'API statique. Datadog s'authentifie auprès de l'endpoint de jeton de votre IdP avec un ID client et un secret client. Il met en cache le jeton d'accès jusqu'à peu de temps avant son expiration et l'envoie à votre fournisseur sous la forme `Authorization: Bearer <ACCESS_TOKEN>`. Le secret client est envoyé uniquement à l'URL de jeton de votre IdP, jamais à votre fournisseur.
+
+Sélectionnez {{< ui >}}OAuth 2.0 client credentials{{< /ui >}} et fournissez :
+
+- {{< ui >}}Token URL{{< /ui >}} : l'endpoint de jeton de votre IdP. Doit utiliser HTTPS.
+- {{< ui >}}Client ID{{< /ui >}} et {{< ui >}}Client secret{{< /ui >}} : les identifiants de l'application qui représente Datadog dans votre IdP.
+- {{< ui >}}Scope{{< /ui >}} (facultatif) : périmètres séparés par des espaces requis par votre fournisseur.
+- {{< ui >}}Audience{{< /ui >}} (facultatif) : uniquement pour les IdP qui nécessitent un paramètre `audience`.
+
+Lorsque vous enregistrez le fournisseur, Datadog demande un jeton d'accès et appelle l'endpoint `/models` de votre fournisseur pour vérifier la connexion.
+
+Pour faire pivoter le secret client, générez un nouveau secret dans votre IdP, mettez-le à jour dans Datadog, puis désactivez l'ancien secret. Pour révoquer l'accès de Datadog, désactivez l'application dans votre IdP. Les jetons d'accès déjà émis restent valides jusqu'à leur expiration ; veillez donc à ce que leur durée de vie soit courte.
+
+##### Exemple Okta {#okta-example}
+
+L'octroi d'identifiants client sur un serveur d'autorisation personnalisé Okta nécessite une offre Okta qui le prend en charge.
+
+1. Dans Okta, accédez à {{< ui >}}Security{{< /ui >}} > {{< ui >}}API{{< /ui >}} > {{< ui >}}Authorization Servers{{< /ui >}} et utilisez un serveur d'autorisation personnalisé dont l'audience correspond à ce que votre fournisseur valide. Votre URL de jeton est `<ISSUER>/v1/token`.
+1. Sous l'onglet {{< ui >}}Scopes{{< /ui >}} du serveur d'autorisation, ajoutez un périmètre pour l'accès au fournisseur, tel que `gateway.invoke`. Okta nécessite au moins un périmètre pour les demandes d'identifiants client.
+1. Accédez à {{< ui >}}Applications{{< /ui >}} > {{< ui >}}Create App Integration{{< /ui >}}, sélectionnez {{< ui >}}API Services{{< /ui >}}, puis sélectionnez {{< ui >}}Use Okta-generated client ID{{< /ui >}}.
+   - Sous {{< ui >}}Client Credentials{{< /ui >}}, définissez {{< ui >}}Client authentication{{< /ui >}} sur {{< ui >}}Client secret{{< /ui >}}.
+   - Sous {{< ui >}}General Settings{{< /ui >}}, désactivez {{< ui >}}Require Demonstrating Proof of Possession (DPoP) header in token requests{{< /ui >}}.
+   - Copiez l'ID client et le secret client.
+1. Dans l'onglet {{< ui >}}Access Policies{{< /ui >}} du serveur d'autorisation, ajoutez une politique attribuée à l'application, avec une règle qui autorise le type d'octroi {{< ui >}}Client Credentials{{< /ui >}} et le périmètre de l'étape 2.
+1. Dans Datadog, saisissez l'URL du jeton, l'ID client, le secret client et le périmètre. Laissez {{< ui >}}Audience{{< /ui >}} vide.
 
 [1]: https://app.datadoghq.com/llm/settings/integrations
 [2]: https://platform.openai.com/docs/api-reference/introduction
+[3]: https://datatracker.ietf.org/doc/html/rfc6749#section-4.4
 {{% /tab %}}
 {{< /tabs >}}
 

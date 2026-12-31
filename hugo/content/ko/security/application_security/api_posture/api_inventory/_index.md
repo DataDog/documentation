@@ -11,12 +11,6 @@ further_reading:
   text: Datadog으로 API 인증 탐지를 개선하세요.
 title: API 인벤토리
 ---
-{{< site-region region="gov" >}}
-<div class="alert alert-info">
-App and API Protection은 정부 기관용 Datadog 사이트 US1-FED에서 미리 보기로 제공되고 있습니다.
-</div>
-{{< /site-region >}}
-
 [API Inventory][1]는 API Posture가 전체 환경에서 발견한 API 엔드포인트와 서비스의 지속적으로 업데이트되는 카탈로그입니다. 인증 상태, 공개 노출, 민감한 데이터 흐름, 관련 탐지 결과 등 각 엔드포인트에 대한 보안 컨텍스트를 보여줍니다.
 
 인벤토리는 다음과 같은 두 개의 탐색기로 구성됩니다.

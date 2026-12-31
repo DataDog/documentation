@@ -7,6 +7,12 @@ title: Bits Investigation과 채팅
 
 {{< img src="bits_ai/bits_ai_sre_chat_example.png" alt="사용자가 Bits AI에게 관련 진행 중인 인시던트에 대해 묻고, Bits AI가 관련 인시던트 목록과 관련 이유에 대한 설명을 제공하는 대화 예시" style="width:100%;" >}}
 
+## 권한 및 청구 {#permissions-and-billing}
+
+조사 페이지의 채팅은 [Bits Chat][2]에서 실행됩니다.
+- 사용자에게는 **Bits Chat Access** 권한이 필요합니다. Bits Investigations Read를 사용하면 사용자가 조사를 확인하고 Bits Chat을 사용할 수 있지만, 채팅에 Bits Investigations Write는 필요하지 않습니다.
+- 메시지는 Bits Investigation 사용량이 아닌 Bits Chat 사용량으로 청구됩니다.
+
 ## 데이터 소스 {#data-sources}
 
 Bits Investigation 챗봇은 다음 항목에 액세스할 수 있습니다.
@@ -31,4 +37,5 @@ Bits Investigation 챗봇은 다음 항목에 액세스할 수 있습니다.
 | Datadog 제품에 대해 문의                     | `Does Bits Investigation connect to Datadog Work Management?`     | Datadog 설명서             |
 | Notebooks 생성                              | `Can you create a notebook with a summary of this investigation?` | Notebooks                         |
 
-[1]: bits_ai/bits_investigation/configure#confluence
+[1]: /ko/bits_ai/bits_investigation/configure#confluence
+[2]: /ko/bits_ai/bits_chat/

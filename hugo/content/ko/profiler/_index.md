@@ -10,16 +10,16 @@ cascade:
     rank: 70
 further_reading:
 - link: /profiler/enabling
-  tag: 문서
+  tag: 설명서
   text: 애플리케이션에 대해 Continuous Profiler 활성화
 - link: getting_started/profiler
-  tag: 문서
+  tag: 설명서
   text: Continuous Profiler 시작하기
 - link: profiler/profile_visualizations
-  tag: 문서
+  tag: 설명서
   text: 사용 가능한 프로파일 유형에 대해 자세히 알아보기
 - link: /extend/guide/data-collection-resolution/
-  tag: 문서
+  tag: 설명서
   text: 데이터 수집 및 해결
 - link: https://learn.datadoghq.com/courses/profiling-timeline
   tag: 학습 센터
@@ -84,9 +84,17 @@ Continuous Profiler는 JDK Flight Recorder와 같은 기술을 활용하여 모�
   {{< image-card href="/profiler/enabling/?prog_lang=python" src="integrations_logos/python.png" alt="Python" >}}
   {{< image-card href="/profiler/enabling/?prog_lang=ruby" src="integrations_logos/ruby.png" alt="Ruby" >}}
   {{< image-card href="/profiler/enabling/?prog_lang=dot_net" src="integrations_logos/dotnet_text.png" alt=".NET" >}}
-  {{< image-card href="/profiler/enabling/?prog_lang=rust" src="integrations_logos/rust.png" alt="Rust" >}}
-  {{< image-card href="/profiler/enabling/?prog_lang=c" src="integrations_logos/c.png" alt="C" >}}
-  {{< image-card href="/profiler/enabling/?prog_lang=cpp" src="integrations_logos/cpp.png" alt="C++" >}}
+  {{< image-card href="/profiler/enabling/full_host/" src="integrations_logos/rust.png" alt="Rust" >}}
+  {{< image-card href="/profiler/enabling/full_host/" src="integrations_logos/c.png" alt="C" >}}
+  {{< image-card href="/profiler/enabling/full_host/" src="integrations_logos/cpp.png" alt="C++" >}}
+{{< /card-grid >}}
+
+### 전체 호스트에 배포 {#deploy-to-the-entire-host}
+
+Full-Host Profiler는 각 애플리케이션을 계측하지 않고도 언어나 런타임에 관계없이 Kubernetes 호스트의 모든 프로세스에서 CPU 프로필을 수집합니다. 오픈 소스 구성 요소 및 타사 바이너리와 같이 Datadog SDK를 사용하지 않는 소프트웨어를 프로파일링하는 데 사용하세요. Full-Host Profiler는 제한적으로 제공됩니다.
+
+{{< card-grid image_width="400" >}}
+  {{< image-card href="/profiler/enabling/full_host/" src="integrations_logos/otel.png" alt="Full-Host Profiler" >}}
 {{< /card-grid >}}
 
 ## 프로파일러 사용 가이드 {#guide-to-using-the-profiler}

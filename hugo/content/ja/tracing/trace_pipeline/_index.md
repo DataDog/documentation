@@ -9,10 +9,10 @@ further_reading:
   tag: ラーニングセンター
   text: APM レート制限と保持
 - link: https://www.datadoghq.com/architecture/mastering-distributed-tracing-data-volume-challenges-and-datadogs-approach-to-efficient-sampling/
-  tag: Architecture Center
+  tag: アーキテクチャセンター
   text: '分散型トレーシングの習得: データ量の課題と、Datadog の効率的なサンプリングのアプローチ'
 - link: https://www.datadoghq.com/architecture/optimizing-distributed-tracing-best-practices-for-remaining-within-budget-and-capturing-critical-traces/
-  tag: Architecture Center
+  tag: アーキテクチャセンター
   text: '分散型トレーシングの最適化: 予算内に収め、重要なトレースをキャプチャするためのベストプラクティス'
 title: トレースパイプライン
 ---
@@ -33,7 +33,7 @@ APM では、トレースの**取り込み**と**保持**の両方を完全に�
 
 [Ingestion Control ページ][3] では、サービス全体の取り込み量と構成設定の概要を確認できます。
 
-{{< img src="tracing/trace_indexing_and_ingestion/ingestion_controls_page.png" style="width:100%;" alt="Ingestion Control ページの概要" >}}
+{{< img src="tracing/trace_indexing_and_ingestion/ingestion_controls_page_redesigned.png" style="width:100%;" alt="Ingestion Control ページの概要" >}}
 
 ## パイプラインの処理 {#processing-pipelines}
 
@@ -64,7 +64,7 @@ APM 推定使用量や取り込み理由ダッシュボードの使用など、�
 {{< img src="tracing/trace_indexing_and_ingestion/usage_metrics/dashboard_apm_usage.png" style="width:100%;" alt="APM 推定使用量ダッシュボード" >}}
 
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

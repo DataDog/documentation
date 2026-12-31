@@ -21,7 +21,7 @@ title: Code Coverage の設定
 ---
 Code Coverage の設定には、以下の手順が含まれます。
 
-1. Datadog UI で [ソースコードプロバイダー](#integrate-with-source-code-provider)との統合を構成します。
+[tag]Datadog UI で [tag]ソースコードプロバイダー[tag]とのインテグレーションを設定します。
 2. Datadog でコードカバレッジの[データアクセス権限](#data-access-permissions)を構成します。
 3. 必要に応じて、カバレッジのしきい値に基づいてプルリクエストをブロックする [PR Gate](#pr-gates) を構成します。
 4. CI パイプラインを更新して、[コードカバレッジレポートを Datadog にアップロード](#upload-code-coverage-reports)します。
@@ -33,7 +33,7 @@ Code Coverage は以下をサポートしています。
 {{< tabs >}}
 {{% tab "GitHub" %}}
 
-GitHub リポジトリを Datadog に接続する方法については、[GitHub 統合ドキュメント][1]の手順に従ってください。
+GitHub リポジトリを Datadog に接続する方法については、[GitHub インテグレーションドキュメント][1]の手順に従ってください。
 
 Code Coverage には、以下の GitHub App 権限が必要です。
 | 権限 | アクセスレベル | 目的 |
@@ -50,8 +50,8 @@ Code Coverage には、以下の GitHub App 権限が必要です。
 | プルリクエストレビューコメント | PR データの更新を受信します。|
 | プッシュ | Git コミットメタデータを受信します。|
 
-すべてが正しく構成されている場合、Datadog の[GitHub 統合][2]ページに緑色のチェックマークが表示されます。
-{{< img src="/code_coverage/github_app_success.png" alt="GitHub App 統合の成功チェック" style="width:100%" >}}
+すべてが正しく設定されている場合、Datadog の[GitHub インテグレーション][2]ページに緑色のチェックマークが表示されます。
+{{< img src="/code_coverage/github_app_success.png" alt="GitHub App インテグレーションの成功チェック" style="width:100%" >}}
 
 <div class="alert alert-info">Datadog 管理の Marketplace App またはデフォルト設定のカスタムアプリを使用している場合、必要な権限と Webhook が含まれています。</div>
 
@@ -60,20 +60,32 @@ Code Coverage には、以下の GitHub App 権限が必要です。
 {{% /tab %}}
 {{% tab "GitLab" %}}
 
-GitLab リポジトリを Datadog に接続する方法については、[GitLab ソースコード統合ドキュメント][1]の手順に従ってください。
+GitLab リポジトリを Datadog に接続する方法については、[GitLab ソースコードインテグレーションドキュメント][1] の手順に従います。
 
-詳細については、[Datadog ソースコード統合ガイド][2]を参照してください。
+詳細については、[Datadog Source Code Integration ガイド][2]を参照してください。
 
 [1]: /ja/integrations/gitlab-source-code/
 [2]: /ja/integrations/guide/source-code-integration/?tab=gitlabsaasonprem#connect-your-git-repositories-to-datadog
 {{% /tab %}}
 {{% tab "Azure DevOps" %}}
 
-[Datadog ソースコード統合ガイド][1]の手順に従って、Azure DevOps リポジトリを Datadog に接続します。
-[Azure DevOps ソースコード統合][2]を使用します。
+[Datadog Source Code Integration ガイド][1]の手順に従って、Azure DevOps リポジトリを Datadog に接続します。
+[Azure DevOps ソースコードインテグレーション][2]を使用します。
 
 [1]: /ja/integrations/guide/source-code-integration/?tab=azuredevopssaasonly#connect-your-git-repositories-to-datadog
 [2]: https://app.datadoghq.com/integrations/azure-devops-source-code/
+{{% /tab %}}
+{{% tab "Bitbucket" %}}
+
+<div class="alert alert-info">
+このインテグレーションは Bitbucket Cloud リポジトリのみをサポートしており、Bitbucket Cloud Premium ワークスペースが必要です。Bitbucket Server および Data Center は<strong>非対応</strong>です。
+</div>
+
+Bitbucket リポジトリに接続するには、Datadog の [Bitbucket ソースコードインテグレーション][1] をインストールします。[インテグレーションタイル][2] を使用するか、他の Datadog 製品のオンボーディング中にインテグレーションをインストールします。
+
+[1]: /ja/integrations/bitbucket-source-code/
+[2]: https://app.datadoghq.com/integrations/bitbucket-source-code/
+
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -130,7 +142,7 @@ PR カバレッジでゲートを設定したい場合は、次の 2 つの方�
 
     {{< img src="/code_coverage/automatic_code_coverage_upload_setting.png" alt="組織レベルの CI/CD Optimization 設定にある Code Coverage のトグル。" style="width:100%" >}}
 
-4. [サポートされているライブラリとバージョン](#supported-libraries-and-versions)に記載されているソースからカバレッジレポートを生成するテストコマンドを実行してください。
+[tag][tag]サポートされているライブラリとバージョン[tag]に記載されているソースからカバレッジレポートを生成するテストコマンドを実行します。
 
 コマンドが終了すると、ライブラリがレポートを Datadog にアップロードします。
 
@@ -328,7 +340,7 @@ example/notifications/notifier.go:104.3,104.10 1 3
 {{< /code-block >}}
 {{% /collapse-content %}}
 
-### datadog-ci CLI をインストールしてください {#install-the-datadog-ci-cli}
+[tag]datadog-ci CLI をインストールします [tag]
 
 <div class="alert alert-info">GitHub Actions を使用している場合は、このインストール手順をスキップできます。以下の <a href="#uploading-coverage-reports">GitHub Actions アップロード方法</a>では、専用のアクションを使用して <code>datadog-ci</code> のインストールを自動的に行います。</div>
 
@@ -340,7 +352,7 @@ example/notifications/notifier.go:104.3,104.10 1 3
 curl -L --fail "https://github.com/DataDog/datadog-ci/releases/latest/download/datadog-ci_linux-x64" --output "/usr/local/bin/datadog-ci" && chmod +x /usr/local/bin/datadog-ci
 {{< /code-block >}}
 
-次に、`datadog-ci` を使用して任意のコマンドを実行します。
+次に、`datadog-ci` を使用して任意のコマンドを実行します:
 {{< code-block lang="shell" >}}
 datadog-ci version
 {{< /code-block >}}
@@ -351,7 +363,7 @@ datadog-ci version
 curl -L --fail "https://github.com/DataDog/datadog-ci/releases/latest/download/datadog-ci_darwin-x64" --output "/usr/local/bin/datadog-ci" && chmod +x /usr/local/bin/datadog-ci
 {{< /code-block >}}
 
-次に、`datadog-ci` を使用して任意のコマンドを実行します。
+次に、`datadog-ci` を使用して任意のコマンドを実行します:
 {{< code-block lang="shell" >}}
 datadog-ci version
 {{< /code-block >}}
@@ -446,17 +458,17 @@ test:
 このコマンドは、指定されたディレクトリを再帰的に検索してサポートされているカバレッジレポートファイルを探すため、通常は現在のディレクトリ (`.`) を指定するだけで十分です。
 [`datadog-ci` ドキュメント][14]で `datadog-ci coverage upload` コマンドの詳細を参照してください。
 
-コードカバレッジレポートのアップロードが完了するとすぐに、Datadog はコードカバレッジのパーセンテージ値を含む PR コメントを追加します。コメントにファイルごとの合計カバレッジとパッチカバレッジの内訳を追加するには、[PR コメント][21]を参照してください。
+コードカバレッジレポートのアップロードが完了するとすぐに、Datadog はコードカバレッジのパーセンテージ値を含む PR コメントを追加します。コメントにファイルごとの合計カバレッジとパッチカバレッジの内訳を追加するには、[PR コメント][21]を参照してください。プルリクエストの差分でカバーされていない行に直接注釈を付けるには、[インライン注釈][22]を参照してください。
 また、Datadog の [Code Coverage ページ][15]では、プルリクエストごとに集計されたカバレッジデータを表示でき、個々のファイルやコード行を調査することもできます。
 
 {{< img src="/code_coverage/pr_details.png" text="Code Coverage PR details page in Datadog" style="width:100%" >}}
 
-## トラブルシューティング{#troubleshooting}
+## トラブルシューティング {#troubleshooting}
 
 ### カバレッジアップロードコマンドがカバレッジレポートファイルを検出しない {#coverage-upload-command-does-not-detect-coverage-report-files}
 
 `datadog-ci coverage upload` コマンドは、ファイル名や拡張子などのヒューリスティックを使用して、指定されたディレクトリ内のサポートされているカバレッジレポートファイルを自動的に検出します。
-カバレッジレポートファイルが想定されるパターンと一致しない場合、コマンドがそれらを自動的に検出できないことがあります。その場合は、レポート形式を指定し、ファイルパスを位置引数として指定してください。たとえば、次のようにします。
+カバレッジレポートファイルが想定されるパターンと一致しない場合、コマンドがそれらを自動的に検出できないことがあります。その場合は、レポート形式を指定し、ファイルパスを位置引数として指定してください。例:
 
 {{< code-block lang="shell" >}}
 datadog-ci coverage upload --format=lcov \
@@ -481,7 +493,7 @@ datadog-ci coverage upload --format=cobertura reports/cobertura.xml
 ### カバレッジアップロードで「Could not sync git metadata」エラーが出力される {#coverage-upload-outputs-could-not-sync-git-metadata-error}
 
 Git メタデータのアップロードは、CI プロバイダーを Datadog と直接統合できない場合にのみ必要です。
-Datadog GitHub アプリや GitLab 統合などの[ソースコードプロバイダー統合][18]を使用している場合は、以下のように `--skip-git-metadata-upload=1` フラグを `datadog-ci coverage upload` コマンドに渡すことで、Git メタデータのアップロードを無効にできます。
+Datadog GitHub アプリや GitLab インテグレーションなどの[ソースコードプロバイダーインテグレーション][18]を使用している場合は、以下のように `--skip-git-metadata-upload=1` フラグを `datadog-ci coverage upload` コマンドに渡すことで、Git メタデータのアップロードを無効にできます。
 
 {{< code-block lang="shell" >}}
 datadog-ci coverage upload --skip-git-metadata-upload=1 .
@@ -532,7 +544,7 @@ Datadog はレポート間で重複するファイルを排除 (デデュプリ�
 
 レポートがどのようにマージされ、各行のステータスがどのようにカウントされるかの詳細については、[Code Coverage Calculation][20] を参照してください。
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -554,6 +566,7 @@ Datadog はレポート間で重複するファイルを排除 (デデュプリ�
 [16]: https://reportgenerator.io/
 [17]: /ja/tests/setup/
 [18]: /ja/code_coverage/setup/#integrate-with-source-code-provider
-[19]: https://app.datadoghq.com/organization-settings/data-access-controls
+[19]: https://app.datadoghq.com/organization-settings/access-controls
 [20]: /ja/code_coverage/coverage_calculation
 [21]: /ja/code_coverage/configuration#pr-comments
+[22]: /ja/code_coverage/configuration#inline-annotations

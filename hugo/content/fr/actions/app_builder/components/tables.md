@@ -15,12 +15,6 @@ further_reading:
   text: Créer des applications
 title: Tables
 ---
-{{< site-region region="gov" >}}
-<div class="alert alert-info">
-App Builder est en préversion sur le site Datadog Government US1-FED.
-</div>
-{{< /site-region >}}
-
 Cette page décrit les fonctionnalités avancées que vous pouvez utiliser pour manipuler les composants de tableau dans vos applications App Builder.
 
 ## Filtrage côté client{#client-side-filtering}
@@ -43,10 +37,10 @@ Pour ajouter une barre de recherche à votre tableau, sous {{< ui >}}Appearance{
 
 Un cas d'utilisation courant consiste à filtrer un composant de tableau en utilisant la valeur d'un composant de saisie de texte.
 
-Par exemple, si vous souhaitez lister vos dashboards dans un tableau que vous pouvez filtrer à l'aide d'un composant de saisie de texte, vous pouvez procéder comme suit :
+Par exemple, si vous souhaitez lister vos dashboards dans un tableau que vous pouvez filtrer à l'aide d'un composant de saisie de texte, vous pouvez procéder comme suit :
 
 1. Ajoutez une nouvelle requête en utilisant le bouton {{< ui >}}\+{{< /ui >}}.
-1. Recherchez « liste dashboards » et cliquez sur l'action {{< ui >}}List Dashboards{{< /ui >}}. Nommez votre requête `listDashboards0`.
+1. Recherchez « liste dashboards » et cliquez sur l'action {{< ui >}}List Dashboards{{< /ui >}}. Nommez votre requête `listDashboards0`.
 1. Ajoutez un composant de saisie de texte ou de recherche à votre application. Nommez-le `searchInput`.
 1. Ajoutez un composant de tableau.
 1. Définissez la propriété {{< ui >}}data source{{< /ui >}} du tableau sur vos données filtrées par le composant de saisie de texte ou de recherche que vous avez créé. Dans cet exemple, définissez {{< ui >}}data source{{< /ui >}} sur l'expression suivante :
@@ -61,13 +55,13 @@ Vous pouvez saisir du texte dans le composant de saisie de texte et les lignes d
 
 Un autre cas d'utilisation courant consiste à filtrer un tableau à l'aide d'un composant de sélection.
 
-Par exemple, si vous souhaitez lister vos dashboards dans un tableau que vous pouvez filtrer à l'aide d'un composant de sélection, vous pouvez procéder comme suit :
+Par exemple, si vous souhaitez lister vos dashboards dans un tableau que vous pouvez filtrer à l'aide d'un composant de sélection, vous pouvez procéder comme suit :
 
 1. Ajoutez une nouvelle requête en utilisant le bouton {{< ui >}}\+{{< /ui >}}.
-1. Recherchez « liste dashboards » et cliquez sur l'action {{< ui >}}List Dashboards{{< /ui >}}. Nommez votre requête `listDashboards0`.
+1. Recherchez « liste dashboards » et cliquez sur l'action {{< ui >}}List Dashboards{{< /ui >}}. Nommez votre requête `listDashboards0`.
 1. Ajoutez un composant de sélection à votre application. Nommez-le `selectInput`.
 1. Ajoutez un composant de tableau.
-1. Définissez la propriété {{< ui >}}data source{{< /ui >}} du tableau sur vos données filtrées par le composant de sélection. Dans cet exemple, définissez {{< ui >}}data source{{< /ui >}} sur l'expression suivante :
+1. Définissez la propriété {{< ui >}}data source{{< /ui >}} du tableau sur vos données filtrées par le composant de sélection. Dans cet exemple, définissez {{< ui >}}data source{{< /ui >}} sur l'expression suivante :
 
     ```
     ${listDashboards0?.outputs.dashboards.filter(row => row.title.includes(selectInput.value))}
@@ -77,14 +71,14 @@ Vous pouvez sélectionner une valeur dans le composant de sélection et les lign
 
 ### Filtrer les résultats de requête à l'aide d'une transformation post-requête {#filter-query-results-using-a-post-query-transformation}
 
-Si vous souhaitez filtrer les résultats d'une requête elle-même, puis utiliser ces résultats dans votre tableau, effectuez les étapes suivantes :
+Si vous souhaitez filtrer les résultats d'une requête elle-même, puis utiliser ces résultats dans votre tableau, effectuez les étapes suivantes :
 
 1. Ajoutez une nouvelle requête en utilisant le bouton {{< ui >}}\+{{< /ui >}}.
-1. Recherchez « liste dashboards » et cliquez sur l'action {{< ui >}}List Dashboards{{< /ui >}}. Nommez votre requête `listDashboards0`.
+1. Recherchez « liste dashboards » et cliquez sur l'action {{< ui >}}List Dashboards{{< /ui >}}. Nommez votre requête `listDashboards0`.
 1. Ajoutez un composant de saisie de texte ou de recherche à votre application. Nommez-le `searchInput`.
 1. Ajoutez un composant de tableau et définissez sa propriété {{< ui >}}data source{{< /ui >}} sur la requête que vous avez ajoutée.
 1. Développez la section {{< ui >}}Advanced{{< /ui >}} de la requête et recherchez {{< ui >}}Post-query Transformation{{< /ui >}}.
-1. Remplacez `return outputs` par la ligne suivante :
+1. Remplacez `return outputs` par la ligne suivante :
 
     ```
     outputs.dashboards.filter(row => row.title.includes(searchInput.value))
@@ -100,7 +94,7 @@ Dans certains cas, vous souhaiterez peut-être filtrer les valeurs côté serveu
 
 Dans ce cas, vous pouvez activer le filtrage côté serveur en modifiant directement la requête.
 
-Par exemple, dans le blueprint [GitHub PR pipeline][4], la requête `listOpenedPulls` possède une entrée qui obtient l'URL suivante :
+Par exemple, dans le blueprint [GitHub PR pipeline][4], la requête `listOpenedPulls` possède une entrée qui obtient l'URL suivante :
 
 ```
 https://api.github.com/search/issues?q=org:${organizationInput.value}+author:${userNameInput.value}+type:pr+state:open
@@ -111,7 +105,7 @@ L'API GitHub accepte des paramètres de requête pour le filtrage basé sur l'or
 
 ## Affichage d'un indicateur de chargement {#showing-a-loading-indicator}
 
-Si vous souhaitez afficher un indicateur de chargement sur un tableau pendant que les données sont récupérées, vous pouvez définir la valeur `isLoading` du _tableau_ sur la propriété `isLoading` de la _requête_. Exemple :
+Si vous souhaitez afficher un indicateur de chargement sur un tableau pendant que les données sont récupérées, vous pouvez définir la valeur `isLoading` du _tableau_ sur la propriété `isLoading` de la _requête_. Par exemple :
 
 1. Suivez les étapes décrites dans [filtrage avec une saisie de texte][2].
 1. Dans les propriétés de votre tableau, sous {{< ui >}}Appearance{{< /ui >}}, cliquez sur {{< ui >}}&lt;/&gt;{{< /ui >}} à côté de {{< ui >}}Is Loading{{< /ui >}} pour ouvrir l'éditeur de code.

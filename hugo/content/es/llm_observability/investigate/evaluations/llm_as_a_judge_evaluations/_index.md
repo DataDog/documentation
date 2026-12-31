@@ -2,9 +2,18 @@
 aliases:
 - /es/llm_observability/evaluations/custom_llm_as_a_judge_evaluations/
 - /es/llm_observability/configure/evaluations/llm_as_a_judge_evaluations/
-description: Cómo crear evaluaciones personalizadas de LLM-as-a-judge y cómo utilizar
-  estos resultados de evaluación en Agent Observability.
+description: Cómo crear evaluadores personalizados de LLM-as-a-judge y cómo utilizar
+  sus resultados de evaluación en Agent Observability.
 further_reading:
+- link: /llm_observability/quickstart/terms/
+  tag: Documentación
+  text: Conozca los términos y conceptos de Agent Observability
+- link: /llm_observability/setup
+  tag: Documentación
+  text: Aprenda a configurar Agent Observability
+- link: /llm_observability/investigate/evaluations/managed_evaluations
+  tag: Documentación
+  text: Conozca los evaluadores gestionados
 - link: https://www.datadoghq.com/blog/manage-ai-cost-and-performance-with-datadog/
   tag: Blog
   text: 'Impulsar el ROI de la IA: cómo Datadog conecta el costo, el rendimiento y
@@ -16,46 +25,44 @@ further_reading:
 - link: https://www.datadoghq.com/blog/llm-evaluation-framework-best-practices/
   tag: Blog
   text: 'Creación de un marco de evaluación de LLM: mejores prácticas'
-- link: /llm_observability/quickstart/terms/
-  tag: Documentación
-  text: Conozca los términos y conceptos de Agent Observability
-- link: /llm_observability/setup
-  tag: Documentación
-  text: Aprenda a configurar Agent Observability
-- link: /llm_observability/investigate/evaluations/managed_evaluations
-  tag: Documentación
-  text: Conozca las evaluaciones gestionadas
+- link: https://www.datadoghq.com/blog/audio-image-evaluators/
+  tag: Blog
+  text: Evalúe la calidad de agentes de voz e imagen con Datadog
 - link: https://huggingface.co/learn/cookbook/llm_judge
   tag: Hugging Face
   text: Uso de LLM-as-a-judge para una evaluación automatizada y versátil
-title: Evaluaciones personalizadas de LLM-as-a-judge
+title: Evaluadores personalizados de LLM-as-a-Judge
 ---
-Las evaluaciones personalizadas de LLM-as-a-judge utilizan un LLM para evaluar el rendimiento de otro LLM. Defina la lógica de evaluación con prompts en lenguaje natural, capture criterios subjetivos u objetivos (como el tono, la utilidad o la veracidad) y ejecute las evaluaciones a escala en:
+Los evaluadores personalizados de LLM-as-a-judge utilizan un LLM para evaluar el rendimiento de otro LLM. Defina la lógica de evaluación con prompts en lenguaje natural, capture criterios subjetivos u objetivos (como el tono, la utilidad o la veracidad) y ejecute los evaluadores a escala en:
 
 - **Contexto de tramo**—califique la entrada y la salida de una llamada a un LLM, un paso de agente o una invocación de herramienta de forma aislada.
-- **Contexto de traza**—envíe cada tramo de una traza al LLM juez en un solo prompt, para que la evaluación pueda razonar a través de los pasos. Consulte [Evaluaciones a nivel de traza][16] para ver el tutorial completo, los casos de uso y ejemplos de prompts.
-- **Contexto de sesión**—envíe cada traza en una sesión de usuario (y cada tramo en esas trazas) al LLM juez en un solo prompt, para que la evaluación pueda razonar a través de toda una interacción de varios turnos. Consulte [Evaluaciones a nivel de sesión][17] para ver el tutorial completo, los casos de uso y ejemplos de prompts.
+- **Contexto de traza**—envíe cada tramo de una traza al LLM juez en un solo prompt, para que la evaluación pueda razonar a través de los pasos. Consulte [Evaluadores a nivel de traza][16] para ver el tutorial completo, los casos de uso y ejemplos de prompts.
+- **Contexto de sesión**—envíe cada traza en una sesión de usuario (y cada tramo en esas trazas) al LLM juez en un solo prompt, para que la evaluación pueda razonar a través de toda una interacción de varios turnos. Consulte [Evaluadores a nivel de sesión][17] para ver el tutorial completo, los casos de uso y ejemplos de prompts.
 
-## Crear una evaluación personalizada de LLM-as-a-judge {#create-a-custom-llm-as-a-judge-evaluation}
+Los evaluadores también pueden enviar las imágenes y el audio adjuntos a sus tramos al LLM juez. Consulte [Evaluadores de imagen y audio][19].
 
-Puede crear y gestionar evaluaciones personalizadas desde la [página de Evaluaciones][1] en Agent Observability. Puede proporcionar una descripción de evaluación para generar una evaluación, utilizar y desarrollar [plantillas de evaluaciones de LLM-as-a-judge][7] que proporcionamos, o comenzar desde cero. Puede habilitar el rastreo para ver las trazas de sus evaluaciones.
+Para comprobaciones que no necesitan un LLM, como detectar resultados de herramientas vacíos, utilice [evaluadores de código][20] en su lugar.
 
-<div class="alert alert-info">Si ya tiene un <code>LLMJudge</code> definido en el SDK, puede publicarlo directamente en Datadog sin tener que reconstruir la configuración en la interfaz de usuario. Consulte <a href="/llm_observability/investigate/evaluations/evaluation_developer_guide/#publishing-an-llmjudge-as-a-datadog-managed-evaluation">Publicación de un LLMJudge como una evaluación gestionada por Datadog</a>.</div>
+## Crear un evaluador personalizado de LLM-as-a-judge {#create-a-custom-llm-as-a-judge-evaluator}
+
+Puede crear y gestionar evaluadores personalizados desde la [página Evaluators][1] de Agent Observability. Puede proporcionar una descripción de evaluador para generar un evaluador, utilizar y desarrollar [plantillas de evaluadores de LLM-as-a-judge][7] que proporcionamos, o comenzar desde cero. Puede habilitar el rastreo para ver las trazas de sus evaluaciones.
+
+<div class="alert alert-info">Si ya tiene un <code>LLMJudge</code> definido en el SDK, puede publicarlo directamente en Datadog sin tener que reconstruir la configuración en la interfaz de usuario. Consulte <a href="/llm_observability/investigate/evaluations/evaluation_developer_guide/#publishing-an-llmjudge-as-a-datadog-managed-evaluation">Publicación de un LLMJudge como evaluador personalizado de LLM-as-a-judge</a>.</div>
 
 Obtenga más información sobre los [requisitos de compatibilidad][6].
 
 ### Configure el prompt {#configure-the-prompt}
 
-1. En Datadog, navegue a la página de [Evaluaciones][1] de Agent Observability. Seleccione {{< ui >}}Create Evaluation{{< /ui >}}, luego seleccione {{< ui >}}Create your own{{< /ui >}}.
-   {{< img src="llm_observability/evaluations/EvalConfig_LLMO_1.png" alt="La página de Evaluaciones de Agent Observability después de seleccionar Crear evaluación." style="width:100%;" >}}
-1. Para habilitar el rastreo para las evaluaciones, haga clic en el botón {{< ui >}}Tracing Disabled{{< /ui >}}, luego seleccione el interruptor {{< ui >}}Trace Evaluations{{< /ui >}} para habilitar el rastreo. Cuando se ejecuta esta evaluación, sus trazas aparecen bajo `datadog-evaluations`, lo que le brinda una mayor visibilidad de sus evaluaciones. **Nota**: Habilitar el rastreo aumenta la cantidad de tramos facturados enviados a Datadog.
+1. En Datadog, vaya a la [página Evaluators][1] de Agent Observability. Seleccione {{< ui >}}Create Evaluator{{< /ui >}}, luego seleccione {{< ui >}}Create your own{{< /ui >}}.
+   {{< img src="llm_observability/evaluations/EvalConfig_LLMO_1.png" alt="La página Describe your evaluator en Agent Observability, que se muestra después de seleccionar Create Evaluator." style="width:100%;" >}}
+1. Para habilitar el rastreo para las evaluaciones, haga clic en el botón {{< ui >}}Tracing Disabled{{< /ui >}}, luego seleccione el interruptor {{< ui >}}Trace Evaluations{{< /ui >}} para habilitar el rastreo. Cuando se ejecuta este evaluador, sus trazas aparecen bajo `datadog-evaluations`, lo que le brinda una mayor visibilidad de sus evaluaciones. **Nota**: Habilitar el rastreo aumenta la cantidad de tramos facturados enviados a Datadog.
     {{< img src="llm_observability/evaluations/evaluation_tracing_enabled.png" alt="Evaluaciones de traza habilitadas después de haber seleccionado el interruptor para habilitar el rastreo de evaluaciones." >}}
-1. Proporcione un {{< ui >}}evaluation name{{< /ui >}} claro y descriptivo (por ejemplo, `factuality-check` o `tone-eval`). Puede usar este nombre al consultar los resultados de la evaluación. El nombre debe ser único dentro de su aplicación.
+1. Proporcione un {{< ui >}}evaluator name{{< /ui >}} claro y descriptivo (por ejemplo, `factuality-check` o `tone-eval`). Puede usar este nombre al consultar los resultados de la evaluación. El nombre debe ser único dentro de su aplicación.
 1. Configure el modelo:
     1. Seleccione el menú desplegable {{< ui >}}Account{{< /ui >}} para elegir el proveedor de LLM y la cuenta correspondiente que usará para su LLM juez. Para conectar una cuenta nueva, consulte [conectar un proveedor de LLM][2].
         - Si selecciona una cuenta {{< ui >}}Amazon Bedrock{{< /ui >}}, elija una región para la cual esté configurada la cuenta. Luego puede seleccionar un nombre de modelo o proporcionar el ARN del perfil de inferencia.
         - Si selecciona una cuenta {{< ui >}}Vertex{{< /ui >}}, elija un proyecto y una ubicación. El menú desplegable {{< ui >}}Location{{< /ui >}} incluye opciones de región única, multirregión y globales. Para obtener detalles sobre cada opción, consulte la [documentación de ubicaciones de Vertex AI de Google][18].
-    1. Utilice el menú desplegable {{< ui >}}Model{{< /ui >}} para seleccionar un modelo.
+    1. Utilice el menú desplegable {{< ui >}}Model{{< /ui >}} para seleccionar un modelo. Para una cuenta de Baseten, Fireworks AI o Together AI, también puede escribir un ID de modelo, como el ID de un modelo ajustado. Consulte [Elegir un modelo de juez](#choose-a-judge-model).
 1. En {{< ui >}}Runs On{{< /ui >}}, seleccione la aplicación que desea evaluar, qué desea evaluar (tramo, traza o sesión) y la tasa de muestreo. Puede agregar más criterios de filtrado seleccionando el botón a la derecha de la tasa de muestreo.
 1. En la sección {{< ui >}}Template{{< /ui >}}, utilice el menú desplegable:
    - {{< ui >}}Create from scratch{{< /ui >}}: Utilice su propio prompt personalizado (definido en el siguiente paso).
@@ -99,24 +106,34 @@ Span Input: {{span_input}}
 ```
 {{% /collapse-content %}}
 
-8. En el campo {{< ui >}}User Prompt{{< /ui >}}, especifique qué partes del tramo, traza o sesión evaluar agregando variables. Puede agregar cualquier atributo de tramo, como Tramo Input (`"{{tramo_input}}`), Output (`{{tramo_output}}`), or any other span field. For trace-scoped evaluations, use `{{tramos...}}` paths to read across spans; for session-scoped evaluations, use `{{trazas...}}` rutas para leer a través de las trazas. Consulte [Plantillas de prompts][15] para obtener la referencia completa. Para editar el prompt del usuario directamente, selecciónelo y edite el texto.
+8. En el campo {{< ui >}}User Prompt{{< /ui >}}, especifique qué partes del tramo, traza o sesión evaluar agregando variables. Puede agregar cualquier atributo de tramo, como Tramo Input (`"{{tramo_input}}`), Output (`{{span_output}}`), or any other span field. For trace-scoped evaluators, use `{{spans...}}` paths to read across spans; for session-scoped evaluators, use `{{trazas...}}` rutas para leer a través de las trazas. Consulte [Plantillas de prompts][15] para obtener la referencia completa. Para editar el prompt del usuario directamente, selecciónelo y edite el texto.
 
    También puede usar el panel de la derecha ({{< ui >}}Filtered Spans{{< /ui >}} en el ámbito del tramo, {{< ui >}}Filtered Traces{{< /ui >}} en el ámbito de la traza, {{< ui >}}Filtered Sessions{{< /ui >}} en el contexto de la sesión) para agregar datos de tramo como una variable:
    1. Elija una cuenta y una aplicación para que los tramos, trazas o sesiones aparezcan a la derecha.
    2. Seleccione uno de los tramos a la derecha para ver su JSON.
    3. Seleccione {{< ui >}}\+{{< /ui >}} para agregar el JSON a su mensaje de usuario.
 
-{{< img src="llm_observability/evaluations/custom_llm_judge_2-5.png" alt="El contenido del menú de la visualización JSON en el panel derecho de configuración de evaluación personalizada, que muestra la opción para Agregar variable al mensaje." style="width:40%;" >}}
+{{< img src="llm_observability/evaluations/custom_llm_judge_2-5.png" alt="El contenido del menú de la vista JSON en el panel derecho de configuración del evaluador personalizado, donde se muestra la opción Add variable to message." style="width:40%;" >}}
+
+### Elegir un modelo de juez {#choose-a-judge-model}
+
+El modelo de juez establece la calidad y el costo de cada evaluación. Su proveedor establece qué tipos de salida puede utilizar en [Definir la salida de evaluación](#define-the-evaluation-output).
+
+Puede ejecutar el juez en modelos de OpenAI, Azure OpenAI, Anthropic, Amazon Bedrock, Vertex AI, Baseten, Fireworks AI y Together AI. También puede utilizar cualquier punto de conexión compatible con la API de OpenAI, como un AI gateway o un self-hosted model, mediante un Custom Provider. Para ejecutar el juez en un modelo de pesos abiertos o ajustado, utilice Baseten, Fireworks AI o Together AI.
+
+Para conocer los modelos y tipos de salida que admite cada proveedor, así como consejos para elegir un modelo de juez, consulte [LLM Providers][21]. Antes de publicar, ejecute el evaluador en tramos de muestra con [Test and preview](#test-and-preview).
 
 ### Defina la salida de evaluación {#define-the-evaluation-output}
 
-Para modelos de OpenAI, Azure OpenAI, Vertex AI, Anthropic o Amazon Bedrock, configure [Salida estructurada](#structured-output).
+Para modelos de OpenAI, Azure OpenAI, Vertex AI, Anthropic, Amazon Bedrock, Baseten, Fireworks AI o Together AI, configure [Structured Output](#structured-output).
 
-Para modelos de Anthropic o Amazon Bedrock, también puede configurar [Búsqueda por palabras clave](#keyword-search-output).
+Para modelos de Anthropic, Amazon Bedrock, Baseten, Fireworks AI o Together AI, también puede configurar [Keyword Search Output](#keyword-search-output).
+
+Los evaluadores que incluyen audio utilizan modelos de audio de OpenAI y requieren [Keyword Search Output](#keyword-search-output). Consulte [Evaluadores de imagen y audio][19].
 
 Para proveedores personalizados, se admiten tanto [Salida estructurada](#structured-output) como [Salida de búsqueda por palabra clave](#keyword-search-output). Datadog recomienda usar Salida estructurada cuando su modelo la admita y, de lo contrario, recurrir a Búsqueda por palabras clave.
 
-{{% collapse-content title="Salida estructurada (OpenAI, Azure OpenAI, Anthropic, Amazon Bedrock, Proveedor Personalizado, Vertex AI)" level="h4" expanded="true" id="structured-output" %}}
+{{% collapse-content title="Structured Output (OpenAI, Azure OpenAI, Anthropic, Amazon Bedrock, Vertex AI, Baseten, Fireworks AI, Together AI, Custom Provider)" level="h4" expanded="true" id="structured-output" %}}
 1. Seleccione un tipo de salida de evaluación:
 
    - {{< ui >}}Boolean{{< /ui >}}: Resultados verdadero/falso (por ejemplo, "¿El modelo siguió las instrucciones?")
@@ -362,7 +379,7 @@ function __evalPostProcessing(input) {
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="Posprocesamiento (OpenAI, Azure OpenAI, Anthropic, Amazon Bedrock, Proveedor Personalizado, Vertex AI)" level="h4" expanded="true" id="post-processing" %}}
+{{% collapse-content title="Post-Processing (OpenAI, Azure OpenAI, Anthropic, Amazon Bedrock, Vertex AI, Baseten, Fireworks AI, Together AI, Custom Provider)" level="h4" expanded="true" id="post-processing" %}}
 1. Seleccione el tipo de salida {{< ui >}}JSON{{< /ui >}}.
 
 2. Proporcione una función de JavaScript para identificar la evaluación, el valor y el razonamiento del evaluador. El posprocesamiento le permite realizar una evaluación más compleja que simplemente usar una salida estructurada booleana, de puntuación o categórica.
@@ -467,7 +484,7 @@ function __evalPostProcessing(input) {
 {{% /collapse-content %}}
 
 
-{{% collapse-content title="Salida de búsqueda por palabra clave (Anthropic, Amazon Bedrock, Proveedor Personalizado)" level="h4" expanded="true" id="keyword-search-output" %}}
+{{% collapse-content title="Keyword Search Output (Anthropic, Amazon Bedrock, Baseten, Fireworks AI, Together AI, Custom Provider)" level="h4" expanded="true" id="keyword-search-output" %}}
 1. Seleccione el tipo de salida {{< ui >}}Boolean{{< /ui >}}.
    <div class="alert alert-info">Para el Resultado de búsqueda por palabra clave, solo está disponible el tipo de salida <strong>Booleano</strong>.</div>
 
@@ -495,12 +512,12 @@ function __evalPostProcessing(input) {
 
 <div class="alert alert-info">Los campos de tramo utilizados en las evaluaciones están limitados a 250 KB cada uno. Los campos que excedan este tamaño se truncan antes de enviarse al LLM-as-a-judge.</div>
 
-En {{< ui >}}Evaluation Scope{{< /ui >}}, defina dónde y cómo se ejecuta su evaluación. Esto ayuda a controlar la cobertura (qué tramos o trazas se incluyen) y el costo (cuántos se muestrean).
+En {{< ui >}}Evaluation Scope{{< /ui >}}, defina dónde y cómo se ejecuta su evaluador. Esto ayuda a controlar la cobertura (qué tramos o trazas se incluyen) y el costo (cuántos se muestrean).
    - {{< ui >}}Application{{< /ui >}}: Seleccione la aplicación que desea evaluar.
    - {{< ui >}}Evaluate On{{< /ui >}}: Elija una de las siguientes opciones:
-      - {{< ui >}}Trace{{< /ui >}}: Evalúe la traza completa, incluidos todos sus tramos, como una sola unidad. Use esto cuando la respuesta dependa del contexto en múltiples tramos (finalización del objetivo del Agent, cadenas de uso de herramientas, fidelidad de RAG). Consulte [Evaluaciones a nivel de traza][16] para ver ejemplos y detalles sobre cómo se determina la finalización de la traza.
+      - {{< ui >}}Trace{{< /ui >}}: Evalúe la traza completa, incluidos todos sus tramos, como una sola unidad. Use esto cuando la respuesta dependa del contexto en múltiples tramos (finalización del objetivo del Agent, cadenas de uso de herramientas, fidelidad de RAG). Consulte [Evaluadores a nivel de traza][16] para ver ejemplos y detalles sobre cómo se determina la finalización de la traza.
       - {{< ui >}}Span{{< /ui >}}: Evalúe los tramos coincidentes individualmente. Use el campo {{< ui >}}Query{{< /ui >}} para limitar a tramos específicos (por ejemplo, solo tramos raíz, solo tramos `llm`, o tramos con una etiqueta específica).
-      - {{< ui >}}Session{{< /ui >}}: Evalúe una sesión de usuario completa, incluyendo cada traza y sus tramos, como una sola unidad. Use esto cuando la respuesta dependa del contexto en múltiples trazas en la misma sesión (satisfacción del usuario, coherencia de múltiples turnos o comportamiento del usuario a lo largo del tiempo). Requiere tramos etiquetados con un `session_id`. Consulte [Evaluaciones a nivel de sesión][17] para ver ejemplos y detalles sobre cómo se determina la finalización de la sesión.
+      - {{< ui >}}Session{{< /ui >}}: Evalúe una sesión de usuario completa, incluyendo cada traza y sus tramos, como una sola unidad. Use esto cuando la respuesta dependa del contexto en múltiples trazas en la misma sesión (satisfacción del usuario, coherencia de múltiples turnos o comportamiento del usuario a lo largo del tiempo). Requiere tramos etiquetados con un `session_id`. Consulte [Evaluadores a nivel de sesión][17] para ver ejemplos y detalles sobre cómo se determina la finalización de la sesión.
    - {{< ui >}}Query{{< /ui >}}: (Opcional) Ingrese una consulta usando la sintaxis de consulta de Datadog para filtrar qué tramos o trazas se evalúan. Por ejemplo:
       - `@name:agent.workflow` para filtrar por nombre de tramo
       - `env:prod` para filtrar por etiqueta
@@ -512,15 +529,17 @@ En {{< ui >}}Evaluation Scope{{< /ui >}}, defina dónde y cómo se ejecuta su ev
 
 ### Pruebe y previsualice {#test-and-preview}
 
-El panel de la derecha muestra {{< ui >}}Filtered Spans{{< /ui >}} (o trazas) correspondientes al alcance de evaluación configurado.
+El panel de la izquierda muestra {{< ui >}}Filtered Spans{{< /ui >}} (o trazas) correspondientes al contexto de evaluación configurado.
 
-Seleccione un tramo para mostrar los datos JSON disponibles para su uso en una evaluación. Luego, haga clic en {{< ui >}}Test Evaluation{{< /ui >}} para rellenar previamente las entradas de su evaluación con datos del tramo, y haga clic en {{< ui >}}Run{{< /ui >}} para probar.
+Seleccione un tramo para mostrar los datos JSON disponibles para su uso en una evaluación. Luego, haga clic en {{< ui >}}Test Evaluator{{< /ui >}} para rellenar previamente las entradas de su evaluador con datos del tramo y haga clic en {{< ui >}}Run{{< /ui >}} para probar.
 
 ## Ver y utilizar resultados {#viewing-and-using-results}
 
-Después de {{< ui >}}Save and Publish{{< /ui >}} su evaluación, Datadog ejecuta automáticamente su evaluación en los tramos seleccionados. Alternativamente, puede {{< ui >}}Save as Draft{{< /ui >}} y editar o habilitar su evaluación más tarde.
+Una vez que {{< ui >}}Save and Publish{{< /ui >}} su evaluador, Datadog lo ejecuta automáticamente en los tramos seleccionados. Alternativamente, puede {{< ui >}}Save as Draft{{< /ui >}} y editar o habilitar su evaluador más tarde.
 
-Los resultados están disponibles en todo Agent Observability casi en tiempo real para las evaluaciones publicadas. Puede encontrar sus resultados personalizados de LLM-as-a-judge para un tramo específico en la pestaña {{< ui >}}Evaluations{{< /ui >}}, junto con otras evaluaciones.
+Cada vez que guarda, Datadog conserva una nueva versión del evaluador. Para ver, comparar o restaurar versiones, consulte [Versiones del evaluador][20].
+
+Los resultados están disponibles en todo Agent Observability casi en tiempo real para los evaluadores publicados. Puede encontrar sus resultados personalizados de LLM-as-a-judge para un tramo específico en la pestaña {{< ui >}}Evaluations{{< /ui >}}, junto con otras evaluaciones.
 
 {{< img src="llm_observability/evaluations/custom_llm_judge_3-2.png" alt="La pestaña Evaluaciones de una traza, que muestra los resultados de evaluaciones personalizadas junto con las evaluaciones administradas." style="width:100%;" >}}
 
@@ -538,19 +557,20 @@ Por ejemplo:
 @evaluation.helpfulness-check.value
 ```
 
-{{< img src="llm_observability/evaluations/custom_llm_judge_4.png" alt="La visualización de trazas de Agent Observability. En el cuadro de búsqueda, el usuario ha ingresado `@evaluation.budget-guru-intent-classifier.value:budgeting_question` y los resultados se completan a continuación." style="width:100%;" >}}
+{{< img src="llm_observability/evaluations/custom_llm_judge_4.png" alt="La vista Traces de Agent Observability para la aplicación cashri-langgraph. En el cuadro de búsqueda, el usuario ha ingresado `@evaluation.prompt_injection.value:found` y las trazas coincidentes se muestran a continuación." style="width:100%;" >}}
 
 
 Usted puede:
 - Filtrar trazas por resultados de evaluación (ejemplo, `@evaluation.helpfulness-check.value`)
 - Filtrar por estado de evaluación de aprobado/reprobado (ejemplo, `@evaluation.helpfulness-check.assessment:fail`)
+- Filtrar por la versión del evaluador que produjo el resultado (por ejemplo, `@evaluation.helpfulness-check.eval_version:3`)
 - Utilizar los resultados de evaluación como [facets][3]
 - Ver resultados agregados en la sección Evaluation de la página Agent Observability Overview.
 - Crear [seguimientos][4] para alertar sobre cambios en el rendimiento o regresiones.
 
-## Uso en experimentos {#using-in-experiments}
+## Uso en experimentos sin conexión {#using-in-offline-experiments}
 
-Para reutilizar una evaluación personalizada de LLM-as-a-judge en un [Experimento de LLM][8] local, haga referencia a ella por nombre usando `RemoteEvaluator` desde el SDK:
+Para reutilizar un evaluador personalizado de LLM-as-a-judge en un [experimento sin conexión][8] local, haga referencia a él por nombre usando `RemoteEvaluator` del SDK:
 
 {{< code-block lang="python" >}}
 from ddtrace.llmobs import LLMObs, RemoteEvaluator
@@ -566,9 +586,9 @@ experiment = LLMObs.experiment(
 experiment.run()
 {{< /code-block >}}
 
-Puede combinar `RemoteEvaluator` con otros evaluadores locales en el mismo experimento. Para el mapeo de entrada personalizado, el manejo de errores y más opciones, consulte [RemoteEvaluator][9] en la Guía para desarrolladores de evaluación.
+Puede combinar `RemoteEvaluator` con otros evaluadores locales en el mismo experimento. Para el mapeo de entrada personalizado, el manejo de errores y más opciones, consulte [RemoteEvaluator][9] en la Guía para desarrolladores de evaluadores.
 
-## Mejores prácticas para evaluaciones personalizadas confiables {#best-practices-for-reliable-custom-evaluations}
+## Mejores prácticas para evaluadores personalizados confiables {#best-practices-for-reliable-custom-evaluators}
 
 - **Empiece poco a poco**: Apunte a un único modo de falla bien definido antes de escalar.
 - **Habilite el razonamiento** cuando necesite decisiones explicables y para mejorar la precisión en tareas de razonamiento complejas.
@@ -587,15 +607,15 @@ Si necesita más detalles, las siguientes métricas le permiten realizar un segu
 - `ml_obs.estimated_usage.llm.output.tokens`
 - `ml_obs.estimated_usage.llm.total.tokens`
 
-Cada una de estas métricas tiene etiquetas `ml_app`, `model_server`, `model_provider`, `model_name` y `evaluation_name`, lo que le permite identificar aplicaciones, modelos y evaluaciones específicas que contribuyen a su uso.
+Cada una de estas métricas tiene etiquetas `ml_app`, `model_server`, `model_provider`, `model_name` y `evaluation_name`, lo que le permite identificar aplicaciones, modelos y evaluadores específicos que contribuyen a su uso.
 
-## Configure evaluaciones de LLM-as-a-judge desde la API {#configure-llm-as-a-judge-evaluations-from-the-api}
+## Configure evaluadores de LLM-as-a-judge desde la API {#configure-llm-as-a-judge-evaluators-from-the-api}
 
-Puede utilizar operaciones CRUD básicas para manipular configuraciones de evaluación administradas, después de tener la `DD_API_KEY` [clave de API][14] especificada en su entorno.
+Puede utilizar operaciones CRUD básicas para manipular configuraciones de evaluadores de LLM-as-a-judge personalizados una vez que haya especificado la `DD_API_KEY` [clave de API][14] en su entorno.
 
- - [GET][11] configuraciones de evaluación existentes
- - [PUT][12] configuraciones de evaluación existentes
- - [DELETE][13] configuraciones de evaluación existentes
+ - [GET][11] configuraciones de evaluadores existentes
+ - [PUT][12] configuraciones de evaluadores existentes
+ - [DELETE][13] configuraciones de evaluadores existentes
 
 ## Lecturas adicionales {#further-reading}
 
@@ -608,7 +628,7 @@ Puede utilizar operaciones CRUD básicas para manipular configuraciones de evalu
 [5]: https://arxiv.org/abs/2504.00050
 [6]: /es/llm_observability/investigate/evaluations/compatibility
 [7]: /es/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/template_evaluations/
-[8]: /es/llm_observability/improve/experiments
+[8]: /es/llm_observability/improve/offline_experiments
 [9]: /es/llm_observability/investigate/evaluations/evaluation_developer_guide/#using-managed-evaluators
 [10]: https://app.datadoghq.com/dash/integration/llm_evaluations_token_usage
 [11]: /es/api/latest/agent-observability/#get-a-custom-evaluator-configuration
@@ -619,3 +639,6 @@ Puede utilizar operaciones CRUD básicas para manipular configuraciones de evalu
 [16]: /es/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/trace_level_evaluations
 [17]: /es/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/session_level_evaluations
 [18]: https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations
+[19]: /es/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/image_and_audio_evaluations
+[20]: /es/llm_observability/investigate/evaluations/code_evaluations
+[21]: /es/llm_observability/investigate/evaluations/llm_providers

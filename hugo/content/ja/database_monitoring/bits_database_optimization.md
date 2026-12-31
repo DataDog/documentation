@@ -17,7 +17,7 @@ title: Bits Database Optimization
 ---
 <div class="alert alert-info">Bits Database Optimization は PostgreSQL および MySQL でのみ使用可能です。他のデータベース管理システムのサポートをリクエストするには、Datadog の担当者または <a href="/help/">Datadog サポート</a>にお問い合わせください。</div>
 
-## 概要{#overview}
+## 概要 {#overview}
 
 Bits Database Optimization は、データベース全体でパフォーマンスが良くないクエリを検出し、環境のシミュレーションコピーに対して検証された最適化を特定し、クエリを引き起こした正確なコードを修正するプルリクエストとして結果を提供します。
 
@@ -45,6 +45,8 @@ Bits Database Optimization は、データベース全体でパフォーマン�
 1. 対象となるインスタンスを確認し、[**Save**] (保存) をクリックします。
 
 継続的な最適化の対象となるインスタンスは、トグルの下に一覧表示されます。インスタンスを削除するには、行の右側にあるマイナス (**-**) ボタンをクリックして、[**Save**] をクリックします。
+
+{{< img src="database_monitoring/database_optimization_continuous_optimizations_toggle.png" alt="Bits Database Optimization の設定パネル。Continuous Optimizations のトグルと、含まれるデータベースインスタンスとそのタグの一覧が表示されています。" style="width:100%;">}}
 
 継続的な最適化が有効な場合、Bits Database Optimization は、データベースインスタンスあたり月間 50 個の個別のクエリという上限に達するまで、対象となるインスタンスから適格なクエリを継続的に選択します。クエリには合計実行時間によって優先順位が付けられます。
 

@@ -11,13 +11,19 @@ further_reading:
   text: Security Inbox에서 우선순위가 지정된 탐지 결과 검토하기
 - link: https://www.datadoghq.com/blog/runtime-prioritization-engine/
   tag: 블로그
-  text: Datadog Runtime Prioritization Engine을 사용한 보안 탐지 결과 우선순위 지정
+  text: Datadog Runtime Prioritization Engine을 사용하여 보안 발견 결과의 우선순위 지정하기
 - link: https://www.datadoghq.com/blog/datadog-security/
   tag: 블로그
   text: 'AI 시대의 보안: 통합 보안 및 관측 가능성으로 AI 기반 공격에 한발 앞서기'
 - link: https://www.datadoghq.com/blog/cisa-bod-26-04-vulnerability-prioritization/
   tag: 블로그
-  text: CISA의 BOD 26-04가 취약성 우선순위 지정에 미치는 변화
+  text: CISA의 BOD 26-04에 따른 취약성 우선순위 지정 방식의 변화
+- link: https://www.datadoghq.com/blog/how-we-replaced-our-host-vulnerability-scanner-with-the-datadog-agent/
+  tag: 블로그
+  text: 호스트 취약성 스캐너를 Datadog Agent로 교체한 방법
+- link: https://www.datadoghq.com/blog/prioritize-security-findings-crown-jewels/
+  tag: 블로그
+  text: Datadog Crown Jewels로 보안 결과의 우선순위 지정
 title: Runtime Prioritization Engine
 ---
 보안 스캐너는 환경마다 수천 건의 탐지 결과를 생성합니다. 대부분의 팀은 CVSS 심각도로 순위를 매기지만, 정적 점수는 실제로는 결코 악용되지 않는 많은 탐지 결과를 심각한 것으로 분류합니다. 실제 위험은 현재 취약한 코드가 실행 중인지, 활동 중인 익스플로잇이 있는지, 영향을 받는 리소스가 민감한 데이터 또는 비즈니스에 중요한 워크플로에 연결되어 있는지와 같은 실시간 컨텍스트에 따라 달라집니다.
@@ -101,6 +107,23 @@ Datadog은 Datadog Agent 또는 Agentless Scanning을 사용하여 실행 중인
 | **업데이트 빈도** | Datadog이 이미지의 탐지 결과를 재평가하는 시점에 따라 매시간 업데이트 | 리소스에 대해 Agentless 스캔이 수행될 때마다 업데이트(12시간마다 한 번) |
 | **컨테이너 수준 세부 정보** | [취약성 탐색기][11]의 탐지 결과 사이드 패널에 해당 이미지를 최근에 실행한 컨테이너가 나열됩니다. | 사용 불가. |
 
+## CISA BOD 26-04 조치 기한 {#cisa-bod-26-04-remediation-timelines}
+
+Runtime Prioritization Engine은 [CISA Binding Operational Directive (BOD) 26-04][15]의 위험 기반 접근 방식을 따르는 조치 기한을 계산합니다. 이 엔진은 도달 가능성, 노출, 악용 가능성([CISA KEV][1] 상태 포함), 비즈니스 중요도 및 실행 가능성에 대한 신호를 결합합니다.
+
+Datadog은 지침에 따라 각 취약성의 조치 기한을 계산하고 다음 값 중 하나로 취약성 탐지 결과에 추가합니다. 
+- `three_days_and_forensic_triage`
+- `three_days`
+- `fourteen_days`
+- `sixty_days`
+- `fix_on_system_upgrade`
+
+이 조치 일정에 따라 계산된 마감일은 취약성 탐지 결과에 직접 표시됩니다. 또한 Datadog은 취약성의 CVE가 [CISA KEV 카탈로그][1]에 추가된 날짜를 취약성 탐지 결과에 `@vulnerability.cisa.kev_added_at` 타임스탬프로 기록합니다.
+
+자세한 내용은 [CISA의 BOD 26-04에 따른 취약성 우선순위 지정 방식의 변화][16]를 참조하세요.
+
+{{< img src="security/cloud_security_management/cisa_bod_26_04_remediation_timeline.png" alt="3 Days + Forensic Triage CISA BOD 26-04 조치 기한 패싯으로 필터링되어 있으며, 검색창에는 조치 기한과 kev_added_at 속성을 결합한 쿼리가 입력되어 있고 시간 도우미 드롭다운은 열려 있는 Cloud Security Vulnerabilities Explorer." width="100%">}}
+
 ## 시작하기 {#get-started}
 
 1. Agent에서 Runtime Package Prioritization을 활성화하여 취약성 탐지 결과에 *패키지 실행 중* 신호가 표시되도록 합니다. [Kubernetes][4], [Docker][9] 또는 [Linux][10] 배포에 대한 설정 지침을 참조하세요. [Cloud Security 설정][3]을 참조하세요.
@@ -124,3 +147,5 @@ Datadog은 Datadog Agent 또는 Agentless Scanning을 사용하여 실행 중인
 [12]: /ko/containers/
 [13]: /ko/security/cloud_security_management/setup/agentless_scanning/
 [14]: /ko/security/cloud_security_management/vulnerabilities/
+[15]: https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk
+[16]: https://www.datadoghq.com/blog/cisa-bod-26-04-vulnerability-prioritization/

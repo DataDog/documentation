@@ -6,7 +6,7 @@ description: DDOT Collector는 Datadog이 빌드하고 지원하는 OpenTelemetr
 further_reading:
 - link: https://learn.datadoghq.com/courses/using-ddot
   tag: 학습 센터
-  text: Datadog OpenTelemetry Collector 배포판 사용하기
+  text: DDOT Collector 사용하기
 - link: https://www.datadoghq.com/blog/boomi-observability-opentelemetry-datadog/
   tag: 블로그
   text: OpenTelemetry 및 Datadog으로 Boomi 통합 흐름을 계측하고 모니터링하기
@@ -21,8 +21,7 @@ further_reading:
   text: DDOT Collector를 사용하여 OpenTelemetry와 Datadog 통합하기
 - link: https://www.datadoghq.com/architecture/monitoring-kubernetes-with-datadog-distribution/
   tag: 아키텍처 센터
-  text: Datadog Distribution of the OpenTelemetry (DDOT) Collector를 사용한 Kubernetes
-    모니터링
+  text: DDOT Collector로 Kubernetes 모니터링하기
 title: DDOT Collector
 ---
 {{< callout header="false" btn_hidden="true" >}}
@@ -31,20 +30,26 @@ DDOT Collector는 미리 보기로 제공되고 있습니다.
 
 ## 개요 {#overview}
 
-Datadog OpenTelemetry (DDOT) Collector는 Datadog이 빌드하고 유지 관리하는 OpenTelemetry Collector의 오픈 소스 배포판입니다. 표준 OpenTelemetry 구성을 사용하여 텔레메트리를 수집, 처리 및 라우팅하는 데 사용하세요. Datadog Agent는 필요하지 않습니다.
+Datadog OpenTelemetry(DDOT) Collector는 Datadog 버전의 OpenTelemetry Collector입니다. 오픈 소스이며 Datadog에서 빌드 및 유지 관리합니다. 표준 OpenTelemetry 구성을 사용하여 텔레메트리를 수집, 처리 및 라우팅하는 데 사용하세요.
 
-{{< img src="/opentelemetry/setup/otel-ddot-collector.png" alt="Datadog SDK 또는 OpenTelemetry SDK로 계측된 애플리케이션은 OTLP를 DDOT Collector로 보내고, DDOT Collector는 Datadog Exporter를 사용하여 텔레메트리를 Datadog으로 보냅니다. Agent가 필요한 기능을 위해 선택적으로 Datadog Agent를 함께 실행할 수 있습니다." style="width:100%;" >}}
+{{< img src="/opentelemetry/setup/otel-ddot-collector.png" alt="OpenTelemetry SDK는 OTLP를 DDOT Collector로 보내고, Collector는 이를 Datadog으로 내보냅니다. 권장되는 Datadog Agent는 Remote Configuration을 제공합니다." style="width:100%;" >}}
 
 - **OpenTelemetry 도구 사용**: OpenTelemetry Operator 또는 Helm 차트를 사용하여 Kubernetes에 Collector를 배포하세요.
-- **파이프라인 구성**: [Datadog SDKs][67], OpenTelemetry SDKs 및 기타 소스로부터 텔레메트리를 수신하세요. 데이터를 처리하고 Datadog 및 기타 목적지로 라우팅하세요.
+- **파이프라인 구성**: [DDOT SDKs][67], 업스트림 OpenTelemetry SDK 및 기타 소스로부터 텔레메트리를 수신하십시오. 데이터를 처리하고 Datadog 및 기타 목적지로 라우팅하세요.
 - **포함된 구성 요소로 시작**: 이 페이지에 있는 [OpenTelemetry](#opentelemetry-collector-components) 및 [Datadog 구성 요소](#datadog-components)의 선별된 세트를 사용하세요.
 - **문제 해결 지원 받기**: Datadog 지원 팀이 Datadog에서 지원하는 구성 요소에 대한 문제 해결을 제공합니다. 커뮤니티 및 사용자 지정 구성 요소에 대한 지원 범위는 [지원 수준][57]을 참조하세요.
 
-Agent가 필요한 기능을 위해 Collector와 함께 Datadog Agent를 실행할 수 있습니다. Agent와 함께 실행되는 OpenTelemetry Collector에 대해서는 [Agent의 Collector][69]를 참조하세요. Kubernetes 이외의 플랫폼에서는 [업스트림 OpenTelemetry Collector][68] 또는 [Datadog Agent][64]를 사용하세요.
+DDOT Collector는 데이터를 압축하고 송신량을 줄이는 Datadog Exporter를 사용하여 텔레메트리를 보냅니다. OTLP HTTP exporter를 사용하는 파이프라인도 작동합니다.
+
+Datadog은 DDOT SDK의 Datadog 전용 기능과 Cloud Network Monitoring과 같은 Datadog Agent 기반 기능을 위해 Collector와 함께 Datadog Agent를 실행할 것을 권장합니다. 트레이스, 메트릭, 로그는 여전히 OTLP를 통해 Collector로 전송됩니다. [기능 호환성][77]을 참조하십시오. Datadog Agent와 함께 실행되는 OpenTelemetry Collector에 대해서는 [Agent's Collector][69]를 참조하십시오. Kubernetes 이외의 플랫폼에서는 [업스트림 OpenTelemetry Collector][68] 또는 [Datadog Agent][64]를 사용하세요.
 
 ## 시작 {#get-started}
 
 {{< whatsnext desc=" " >}}
+    {{< nextlink href="/opentelemetry/getting_started/kubernetes/?tab=ddot" >}}
+    <h3>Kubernetes quickstart</h3>
+    Install the DDOT Collector and instrument an application with Datadog's installer script.
+    {{< /nextlink >}}
     {{< nextlink href="/opentelemetry/setup/ddot_collector/kubernetes/" >}}
     <h3>Install the DDOT Collector on Kubernetes</h3>
     Deploy and configure the Collector yourself, with the OpenTelemetry Operator or the Collector Helm chart.
@@ -65,7 +70,7 @@ Datadog, 커뮤니티 및 사용자 정의 구성 요소 지원에 대한 자세
 
 ### OpenTelemetry Collector 구성 요소 {#opentelemetry-collector-components}
 
-기본적으로 DDOT Collector에는 이러한 구성 요소가 포함되어 있습니다. 이 목록은 DDOT 7.85와 일치합니다. 업스트림 구성 요소는 [DDOT 7.85.3 매니페스트][11]에도 나열되어 있습니다. 매니페스트에는 Datadog이 별도로 빌드하는 Datadog Exporter 및 Datadog Connector가 나열되어 있지 않습니다.
+기본적으로 DDOT Collector에는 이러한 구성 요소가 포함되어 있습니다. 이 목록은 DDOT 7.86과 일치합니다. 업스트림 구성 요소는 [DDOT 7.86.0 매니페스트][11]에도 나열되어 있습니다. 매니페스트에는 Datadog이 별도로 빌드하는 Datadog Exporter 및 Datadog Connector가 나열되어 있지 않습니다.
 
 {{% collapse-content title="리시버" level="p" %}}
 
@@ -135,6 +140,7 @@ Datadog, 커뮤니티 및 사용자 정의 구성 요소 지원에 대한 자세
 - [healthcheckextension][46]
 - [k8sleaderelector][72]
 - [observer][47]
+- [opampextension][78] (버전 7.86.0부터 사용 가능)
 - [pprofextension][48]
 - [storage/filestorage][63] (버전 7.56.0부터 사용 가능)
 - [zpagesextension][49]
@@ -151,10 +157,9 @@ Datadog, 커뮤니티 및 사용자 정의 구성 요소 지원에 대한 자세
 
 - [Converter][51]: 사용자 제공 구성을 향상시키는 OpenTelemetry 변환기 구성 요소입니다. API를 제공하여 원본 구성과 향상된 구성을 모두 반환하며, 오류를 줄이기 위해 알려진 구성 오류를 자동으로 검사합니다.
 
-
 {{% /collapse-content %}}
 
-DDOT Collector와 Agent의 Collector 모두 [DD Flare Extension][52]을 포함합니다. Agent의 Collector를 사용하면 이 확장 프로그램이 Collector의 진단 정보를 Agent flare에 추가합니다.
+DDOT Collector와 Agent의 Collector 모두 [DD Flare Extension][52]을 포함합니다. Agent's Collector를 사용하면 이 확장 프로그램이 Collector의 진단 정보를 Datadog Agent flare에 추가합니다.
 
 ## OpenTelemetry Collector 버전 {#opentelemetry-collector-versions}
 
@@ -162,6 +167,7 @@ DDOT Collector와 Agent의 Collector 모두 [DD Flare Extension][52]을 포함�
 
 | DDOT 버전 | 베타 버전 | 안정 버전 |
 |--------------|--------------|----------------|
+| 7.86.x       | v0.163.0     | v1.69.0        |
 | 7.85.x       | v0.159.0     | v1.65.0        |
 | 7.84.x       | v0.159.0     | v1.65.0        |
 | 7.83.x       | v0.158.0     | v1.64.0        |
@@ -192,7 +198,7 @@ DDOT Collector와 Agent의 Collector 모두 [DD Flare Extension][52]을 포함�
 {{< partial name="whats-next/whats-next.html" >}}
 
 [2]: /ko/opentelemetry/setup/ddot_collector/custom_components
-[11]: https://github.com/DataDog/datadog-agent/blob/7.85.3/comp/otelcol/collector-contrib/impl/manifest.yaml
+[11]: https://github.com/DataDog/datadog-agent/blob/7.86.0/comp/otelcol/collector-contrib/impl/manifest.yaml
 [16]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/filelogreceiver/README.md
 [17]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/fluentforwardreceiver/README.md
 [18]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/hostmetricsreceiver/README.md
@@ -240,7 +246,7 @@ DDOT Collector와 Agent의 Collector 모두 [DD Flare Extension][52]을 포함�
 [62]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/extension/datadogextension/README.md
 [63]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/extension/storage/filestorage/README.md
 [64]: /ko/opentelemetry/setup/agent/
-[67]: /ko/opentelemetry/instrument/dd_sdks/otlp_trace_export/
+[67]: /ko/opentelemetry/instrument/ddot_sdks/
 [68]: /ko/opentelemetry/setup/collector_exporter/
 [69]: /ko/opentelemetry/setup/agent/#agents-collector
 [70]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/k8sclusterreceiver/README.md
@@ -250,3 +256,5 @@ DDOT Collector와 Agent의 Collector 모두 [DD Flare Extension][52]을 포함�
 [74]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/k8seventsreceiver/README.md
 [75]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/kafkareceiver/README.md
 [76]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/processor/deltatorateprocessor/README.md
+[77]: /ko/opentelemetry/compatibility/#feature-compatibility
+[78]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/extension/opampextension/README.md

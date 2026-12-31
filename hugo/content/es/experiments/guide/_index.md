@@ -6,16 +6,16 @@ cascade:
     subcategory: Experiment Guides
 disable_toc: true
 private: true
-title: Guías de experimentos
+title: Guías de Experiments
 ---
-{{< whatsnext desc="Conexiones de almacén:" >}}
-    {{< nextlink href="experiments/guide/connecting_a_data_warehouse" >}}Conecte su almacén de datos para el análisis nativo de experimentos en el almacén
+{{< whatsnext desc="Warehouse Connections:" >}}
+    {{< nextlink href="experiments/guide/connecting_a_data_warehouse" >}}Conecte su data warehouse para realizar análisis de experimentos warehouse-native
 {{< /nextlink >}}
 
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Experimentos de Agent Observability:" >}}
-    {{< nextlink href="experiments/guide/run_online_experiment_on_llm_application" >}}Ejecute un experimento en línea en una aplicación de LLM utilizando Agent Observability
+    {{< nextlink href="llm_observability/improve/online_experiments" >}}Ejecute un experimento en línea en una aplicación de LLM usando Agent Observability
 {{< /nextlink >}}
 
 {{< /whatsnext >}}

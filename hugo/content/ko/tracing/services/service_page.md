@@ -11,12 +11,12 @@ further_reading:
   text: 애플리케이션에서 APM 트레이싱을 설정하는 방법 알아보기
 - link: /internal_developer_portal/catalog/
   tag: 설명서
-  text: Datadog에 보고하는 서비스를 발견하고 카탈로그에 등록하기
+  text: Datadog에 보고하는 서비스 검색 및 카탈로그화
 - link: /tracing/services/resource_page/
   tag: 설명서
   text: 리소스 성능 및 트레이스 자세히 살펴보기
 - link: /tracing/trace_explorer/trace_view/
-  tag: 설명서
+  tag: 문서
   text: Datadog 트레이스 읽는 법 이해하기
 - link: https://www.datadoghq.com/blog/datadog-clipboard/
   tag: 블로그
@@ -278,14 +278,6 @@ Thread.sleep(DELAY_BY.minus(elapsed).toMillis());
 {{< img src="tracing/visualization/service/costs_tab_1.png" alt="비용" style="width:90%;">}}
 
 ### 프런트엔드 활동 {#frontend-activity}
-
-{{< callout url="https://www.datadoghq.com/product-preview/journey-monitoring/" btn_hidden="false" header="미리 보기에 참여하세요!">}}
-Journey monitoring Preview에 참여하여 프런트엔드 활동 섹션을 사용해 보세요!
-{{< /callout >}}
-
-{{< callout url="https://www.datadoghq.com/product-preview/operations-monitoring/" btn_hidden="false" header="미리 보기에 참여하세요!">}}
-Operations monitoring Preview에 참여하여 프런트엔드 활동 섹션을 사용해 보세요!
-{{< /callout >}}
 
 프런트엔드 활동 탭은 백엔드 서비스를 해당 서비스에 의존하는 [Real User Monitoring(RUM)][24] 여정, 작업 및 보기와 연결합니다. 이 탭을 사용하여 서비스 성능이 최종 사용자 경험 및 비즈니스 결과에 어떤 영향을 미치는지 파악할 수 있습니다. 예를 들어 서비스 성능 저하 시 어떤 사용자 여정이 느려지거나 전환에 실패하는지 확인할 수 있습니다.
 

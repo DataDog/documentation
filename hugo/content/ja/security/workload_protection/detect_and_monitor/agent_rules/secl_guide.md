@@ -4,6 +4,7 @@ aliases:
 - /ja/security/threats/agent_expressions
 - /ja/security/workload_protection/secl_auth_guide
 - /ja/security/workload_protection/guide/custom-rules-guidelines
+- /ja/security/cloud_security_management/guide/custom-rules-guidelines
 description: Datadog Security Language (SECL) を使用して、Workload Protection Agent ルール式を作成します。
 disable_toc: false
 title: SECL ガイド

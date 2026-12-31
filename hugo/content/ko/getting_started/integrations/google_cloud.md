@@ -3,7 +3,7 @@ description: Google Cloud 환경에 대한 포괄적인 모니터링을 설정�
   로그 전달 및 Agent 설치를 살펴보세요.
 further_reading:
 - link: https://docs.datadoghq.com/integrations/google_cloud_platform/?tab=dataflowmethodrecommended
-  tag: 설명서
+  tag: 문서
   text: Google Cloud 통합
 - link: https://docs.datadoghq.com/account_management/billing/google_cloud/
   tag: 가이드
@@ -177,7 +177,7 @@ Quick Start 방법을 사용하려면 Datadog 사용자 역할에 API 및 애플
 
 ### 지침 {#instructions}
 
-1. [Google Cloud 통합 페이지][200]에서 {{< ui >}}+ Add GCP Account{{< /ui >}}를 선택합니다.
+1. [Google Cloud 통합 페이지][200]에서 {{< ui >}}\+ Add GCP Account{{< /ui >}}를 선택하십시오.
 2. {{< ui >}}Quick Start{{< /ui >}}를 클릭합니다.
 3. 설정 스크립트 섹션에서 {{< ui >}}Copy{{< /ui >}}를 클릭합니다.<br>
    **참고**: Datadog은 이 스크립트를 [gcloud CLI][201]를 통해 로컬에서 실행하는 것을 권장하며, 이 방법이 더 빠를 수 있습니다. 이를 위해서는 Google Cloud 자격 증명을 로컬에서 사용할 수 있어야 하며, 컴퓨터에 gcloud CLI가 설치되어 있어야 합니다.
@@ -217,7 +217,7 @@ Quick Start 방법을 사용하려면 Datadog 사용자 역할에 API 및 애플
 
 ### 지침 {#instructions-1}
 
-1. [Google Cloud 통합 페이지][500]에서 {{< ui >}}+ Add GCP Account{{< /ui >}}를 선택합니다.
+1. [Google Cloud 통합 페이지][500]에서 {{< ui >}}\+ Add GCP Account{{< /ui >}}를 선택하십시오.
 2. {{< ui >}}Terraform{{< /ui >}}을 선택합니다.
 3. {{< ui >}}Provide GCP Resources{{< /ui >}} 아래에서 모니터링할 프로젝트 ID와 폴더 ID를 추가합니다.
 4. 모니터링할 폴더와 프로젝트를 선택합니다.
@@ -249,7 +249,7 @@ Quick Start 방법을 사용하려면 Datadog 사용자 역할에 API 및 애플
 
 ### 지침 {#instructions-2}
 
-1. [Google Cloud 통합 페이지][600]에서 {{< ui >}}+ Add GCP Account{{< /ui >}}를 선택합니다.
+1. [Google Cloud 통합 페이지][600]에서 {{< ui >}}\+ Add GCP Account{{< /ui >}}를 선택하십시오.
 2. {{< ui >}}Manual{{< /ui >}}을 클릭합니다.
 3. {{< ui >}}Datadog Principal{{< /ui >}} 값을 복사하고 {{< ui >}}Open the Google Console{{< /ui >}}을 클릭합니다.
 4. 서비스 계정 생성:
@@ -277,9 +277,9 @@ Quick Start 방법을 사용하려면 Datadog 사용자 역할에 API 및 애플
 
 #### 검증 {#validation}
 
-메트릭을 조회하려면 왼쪽 메뉴에서 {{< ui >}}Metrics{{< /ui >}} > {{< ui >}}Summary{{< /ui >}}로 이동한 다음 `gcp`를 검색하세요.
+메트릭을 보려면 {{< ui >}}Metrics Catalog{{< /ui >}} 페이지로 이동하여 `gcp`를 검색하십시오:
 
-{{< img src="integrations/google_cloud_platform/gcp_metric_summary.png" alt="GCP로 시작하는 메트릭으로 필터링된 Datadog의 메트릭 요약 페이지" style="width:100%;" >}}
+{{< img src="integrations/google_cloud_platform/gcp_metric_summary.png" alt="GCP로 시작하는 메트릭으로 필터링된 Datadog의 Metrics Catalog 페이지" style="width:100%;" >}}
 
 ### Google Cloud 통합 {#google-cloud-integrations}
 

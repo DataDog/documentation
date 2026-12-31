@@ -9,7 +9,7 @@ further_reading:
 - link: https://learn.datadoghq.com/courses/getting-started-k8s
   tag: 학습 센터
   text: Kubernetes Observability 시작하기
-title: Kubernetes Explorer
+title: Kubernetes 탐색기
 ---
 {{< img src="infrastructure/livecontainers/orch_ex.png" alt="Kubernetes 포드를 보여주는 Kubernetes Explorer입니다." style="width:80%;">}}
 
@@ -81,7 +81,7 @@ OTLP HTTP를 통해 Kubernetes 리소스 데이터를 Datadog으로 직접 전�
 
 다음 단계에서는 관련 대시보드에서 사용하는 메트릭을 수집하지 않고 Kubernetes Explorer의 리소스 보기를 활성화합니다. 이 설정은 `kube-state-metrics` 또는 Prometheus 서버가 필요하지 않습니다. 해당 메트릭을 수집하고 Kubernetes Explorer에 데이터를 채우려면 대신 [OpenTelemetry로 Kubernetes 모니터링][6]을 따르세요.
 
-{{< site-region region="gov,gov2" >}}<div class="alert alert-warning">이 기능은 다음에서는 사용할 수 없습니다 {{< region-param key="dd_site_name" >}}.</div>{{< /site-region >}}
+{{< site-region region="gov,gov2" >}}<div class="alert alert-warning">이 기능은 다음에서는 사용할 수 없습니다 {{< region-param key="dd_site_name" >}}대신 사용합니다.</div>{{< /site-region >}}
 
 #### 전제 조건 {#prerequisites}
 
@@ -89,11 +89,15 @@ OTLP HTTP를 통해 Kubernetes 리소스 데이터를 Datadog으로 직접 전�
 - OpenTelemetry Collector [Helm 차트][4] v0.156.2 이상.
 - [Datadog API 키][15] 및 [Datadog 사이트][7].
 
-#### 제한 사항 {#limitations}
+#### Limitations {#limitations}
 
-오픈 소스 `k8sobjects` 수신기는 클러스터의 Kubernetes API 서버에 상당한 부하를 줄 수 있습니다. [업스트림 informer 기반 마이그레이션][16]에서는 확장성 개선 작업을 추적합니다.
+오픈 소스 `k8sobjects` 수신기는 클러스터의 Kubernetes API 서버에 상당한 부하를 줄 수 있습니다.
 
-권장 사항:
+**참고**: OpenTelemetry Collector Contrib v0.164.0에 [`receiver.k8sobjects.useInformerObserver`][16] 기능 게이트가 추가되어 이 문제가 완화되었습니다. 이 게이트는 알파 버전이며 기본적으로 비활성화되어 있습니다.
+
+활성화하기 전에 Collector 이미지를 v0.164.0 이상으로 업그레이드합니다. 게이트를 활성화하면 Collector의 메모리 사용량이 증가하며, 현재 메모리 제한이 충분하지 않으면 클러스터 크기에 따라 제한을 높입니다.
+
+권장 사항은 다음과 같습니다.
 
 - API 서버 영향을 줄이는 [스트리밍 목록 개선 사항][5]이 포함된 Kubernetes 1.33 이상을 사용합니다.
 - 더 작은 클러스터로 시작합니다. 시작점으로 리소스 유형당 객체 수를 5,000개 미만으로 제한하고 클러스터 상태를 모니터링하면서 점진적으로 확장합니다.
@@ -276,7 +280,7 @@ service:
 [13]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/resourcedetectionprocessor#azure-aks
 [14]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/resourcedetectionprocessor#gcp-metadata
 [15]: /ko/account_management/api-app-keys/#api-keys
-[16]: https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/50392
+[16]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.164.0/receiver/k8sobjectsreceiver/documentation.md#feature-gates
 [17]: /ko/containers/monitoring/kubernetes_explorer_configuration/#manual-configuration
 
 {{% /tab %}}
@@ -300,6 +304,10 @@ Datadog Agent 대신 `opentelemetry-kube-stack` Helm 차트를 사용하여 Kube
 #### 제한 사항 {#limitations-1}
 
 오픈 소스 `k8sobjects` 수신기는 클러스터의 Kubernetes API 서버에 상당한 부하를 줄 수 있습니다.
+
+**참고**: OpenTelemetry Collector Contrib v0.164.0에 [`receiver.k8sobjects.useInformerObserver`][11] 기능 게이트가 추가되어 이 문제가 완화되었습니다. 이 게이트는 알파 버전이며 기본적으로 비활성화되어 있습니다.
+
+활성화하기 전에 Collector 이미지를 v0.164.0 이상으로 업그레이드합니다. 게이트를 활성화하면 `cluster` Collector의 메모리 사용량이 증가하며, 현재 메모리 제한이 충분하지 않으면 클러스터 크기에 따라 제한을 높입니다.
 
 권장 사항:
 
@@ -334,13 +342,14 @@ Datadog Agent 대신 `opentelemetry-kube-stack` Helm 차트를 사용하여 Kube
 [8]: https://app.datadoghq.com/orchestration/overview
 [9]: /ko/containers/monitoring/kubernetes_explorer_configuration/#manual-configuration
 [10]: https://github.com/DataDog/opentelemetry-examples/tree/main/guides/kubernetes/configuration/opentelemetry-kube-stack#install-with-values-files
+[11]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.164.0/receiver/k8sobjectsreceiver/documentation.md#feature-gates
 
 {{% /tab %}}
 {{< /tabs >}}
 
 ### 리소스에 사용자 지정 태그 추가 {#add-custom-tags-to-resources}
 
-필터링을 쉽게 하려면 `DD_ORCHESTRATOR_EXPLORER_EXTRA_TAGS` 환경 변수를 통해 Kubernetes 리소스에 사용자 지정 태그를 추가할 수 있습니다. **이 태그는 Kubernetes Explorer에만 나타납니다.**
+필터링을 쉽게 하려면 Kubernetes 리소스에 사용자 지정 태그를 추가할 수 있습니다. Datadog Agent의 경우 `DD_ORCHESTRATOR_EXPLORER_EXTRA_TAGS` 환경 변수를 사용합니다. OpenTelemetry Collector의 경우 리소스 속성을 사용합니다. **이 태그는 Kubernetes Explorer에만 나타납니다.**
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
@@ -416,9 +425,61 @@ Process Agent와 Cluster Agent 컨테이너 모두에서 환경 변수를 설정
 ```
 
 {{% /tab %}}
+{{% tab "OpenTelemetry" %}}
+
+{{< site-region region="gov,gov2" >}}<div class="alert alert-warning">이 기능은 다음에서는 사용할 수 없습니다 {{< region-param key="dd_site_name" >}}이어야 합니다.</div>{{< /site-region >}}
+
+`k8sobjects` 수신기를 사용하는 로그 파이프라인에 [`resource`][1] 프로세서를 추가합니다. 설정하는 각 속성은 Kubernetes 리소스의 태그가 됩니다. 이는 모든 OpenTelemetry 설치 방식에서 동일하게 작동합니다.
+
+예를 들어, 다음 Collector 구성은 `team:<TEAM_NAME>` 태그를 추가합니다.
+
+```yaml
+processors:
+  resource/custom-tags:
+    attributes:
+      - key: team
+        value: "<TEAM_NAME>"
+        action: upsert
+
+service:
+  pipelines:
+    logs:
+      receivers: [k8sobjects]
+      processors: [..., resource/custom-tags]
+```
+
+파이프라인의 기존 수신기와 내보내기를 유지하고 `...`을 파이프라인에서 이미 사용 중인 프로세서로 바꿉니다. 그런 다음 Collector를 다시 배포합니다.
+
+다음 방법 중 하나로 [통합 서비스 태그][2] `env`, `service`, `version` 값을 설정할 수 있습니다.
+
+- **모든 리소스의 경우**: 동일한 `resource` 프로세서에서 `deployment.environment.name` (`env`), `service.name` (`service`) 및 `service.version` (`version`) 속성을 설정합니다.
+- **단일 리소스의 경우**: Kubernetes 리소스에 다음 주석을 추가합니다.
+
+  ```yaml
+  metadata:
+    annotations:
+      resource.opentelemetry.io/deployment.environment.name: "<ENV>"
+      resource.opentelemetry.io/service.name: "<SERVICE>"
+      resource.opentelemetry.io/service.version: "<VERSION>"
+  ```
+
+  `tags.datadoghq.com/env`, `tags.datadoghq.com/service` 및 `tags.datadoghq.com/version` 레이블을 사용할 수도 있습니다.
+
+동일한 태그를 두 가지 이상의 방법으로 설정하면 Datadog은 다음 순서에 따라 처음 발견된 값을 사용합니다.
+
+1. `tags.datadoghq.com/*` 레이블
+2. `resource` 프로세서 속성
+3. `resource.opentelemetry.io/*` 주석
+
+주석은 `resource` 프로세서에서 설정한 값을 재정의하지 않습니다. 단일 리소스에 대해 해당 값을 재정의하려면 `tags.datadoghq.com/*` 레이블을 사용합니다.
+
+[1]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/resourceprocessor
+[2]: /ko/getting_started/tagging/unified_service_tagging/
+
+{{% /tab %}}
 {{< /tabs >}}
 
-## 사용 방법 {#usage}
+## Usage {#usage}
 
 ### 보기 {#views}
 
@@ -468,7 +529,7 @@ Process Agent와 Cluster Agent 컨테이너 모두에서 환경 변수를 설정
 
 다른 탭에는 선택한 리소스의 문제를 해결하기 위한 추가 정보가 표시됩니다.
 
-* [**로그**][2]: 컨테이너 또는 리소스에서 로그를 확인합니다. 로그를 클릭하여 로그 탐색기에서 관련 로그를 확인합니다.
+* [**로그**][2]: 컨테이너 또는 리소스에서 로그를 확인합니다. 로그를 클릭하여 Log Explorer에서 관련 로그를 확인합니다.
 * [**APM**][3]: 날짜, 서비스, 소요 시간, 메서드 및 상태 코드 등의 정보를 포함한 컨테이너 또는 리소스의 트레이스를 확인합니다.
 * [**메트릭**][4]: 컨테이너 또는 리소스에 대한 실시간 메트릭을 조회합니다. 이 탭에서 그래프를 전체 화면으로 보거나, 스냅샷을 공유하거나, 내보낼 수 있습니다.
 * {{< ui >}}Processes{{< /ui >}}: 이 리소스의 컨테이너에서 실행 중인 모든 프로세스를 조회합니다.
@@ -476,9 +537,11 @@ Process Agent와 Cluster Agent 컨테이너 모두에서 환경 변수를 설정
 * [**이벤트**][5]: 리소스에 대한 모든 Kubernetes 이벤트를 조회합니다.
 * {{< ui >}}Monitors{{< /ui >}}: 이 리소스에 대해 태그가 지정되거나, 범위가 지정되거나, 그룹화된 모니터를 조회합니다.
 
-이 리소스에 대한 자세한 대시보드를 보려면 이 패널의 오른쪽 상단에 있는 'View Dashboard'를 클릭합니다.
+이 리소스에 대한 자세한 대시보드를 보려면 이 패널의 오른쪽 상단에 있는 'View 대시보드'를 클릭합니다.
 
 {{< img src="infrastructure/livecontainers/view-pod-dashboard.png" alt="Live Containers 개요에서 포드 대시보드로 연결되는 링크" style="width:80%;">}}
+
+[Kubernetes Actions][12]를 사용하면 포드 삭제나 배포 롤백과 같은 작업을 리소스의 측면 패널에서 직접 실행할 수도 있습니다.
 
 ### 리소스 사용률 {#resource-utilization}
 
@@ -498,7 +561,7 @@ Kubernetes Explorer 탭 내에서 리소스 사용률 메트릭을 선택하여 
 
 ### 구문 {#syntax}
 
-쿼리 필터는 용어와 연산자로 구성됩니다. 예:
+쿼리 필터는 용어와 연산자로 구성됩니다. Example:
 
 {{< img src="infrastructure/livecontainers/orch_syntax.png" alt="Orchestrator Explorer 쿼리 필터 구문." style="width:80%;">}}
 
@@ -512,7 +575,7 @@ Kubernetes Explorer 탭 내에서 리소스 사용률 메트릭을 선택하여 
 | **레이블**: [리소스 메타데이터][8]에서 추출됩니다. 일반적으로 클러스터를 구성하고 선택기를 사용하여 특정 리소스를 타겟팅하는 데 사용됩니다. | `label#chart_version:2.1.0` |
 | **주석**: [리소스 메타데이터][9]에서 추출됩니다. 일반적으로 클러스터 관리를 지원하는 도구를 보조하는 데 사용됩니다. | `annotation#checksum/configmap:a1bc23d4` |
 | **메트릭**: 워크로드 리소스(포드, 배포 등)에 추가됩니다. 사용률을 기준으로 리소스를 찾을 수 있습니다. 지원되는 메트릭을 확인하려면 [리소스 사용률 필터](#resource-utilization-filters)를 참조하세요. | `metric#cpu_usage_pct_limits_avg15:>80%` |
-| **문자열 일치**: 일부 특정 리소스 속성에서 지원됩니다. 아래를 참조하세요.<br>_참고: 문자열 일치는 키-값 형식을 사용하지 않으며, 일치시킬 속성을 지정할 수 없습니다._ | `"10.132.6.23"` (IP),<br>`"9cb4b43f-8dc1-4a0e"`(UID),<br>`web-api-3`(이름) |
+| **문자열 일치**: 일부 특정 리소스 속성에서 지원됩니다. 아래를 참조하세요.<br>_참고: 문자열 일치는 키-값 형식을 사용하지 않으며, 일치시킬 속성을 지정할 수 없습니다._ | `"10.132.6.23"` (IP),<br>`"9cb4b43f-8dc1-4a0e"` (UID),<br>`web-api-3` (이름) |
 | **필드**: [리소스 메타데이터][10] 또는 사용자 지정 리소스의 인덱싱된 필드에서 추출됩니다. | `field#metadata.creationTimestamp:>=4wk`, `field#metadata.deletionTimestamp:<=1hr`, `field#status.currentReplicas:3`, `field#status.conditions.Active.status:True` |
 
 >  ***참고**: 동일한 키-값 쌍이 태그와 레이블(또는 주석)로 모두 존재할 수 있습니다. 이는 클러스터의 구성 방식에 따라 다릅니다.*
@@ -563,7 +626,7 @@ app_name:(web-server OR database OR event-consumer)
 
 ### 와일드카드 {#wildcards}
 
-`*` 와일드카드를 용어의 일부로 사용하여 값과 키 모두에 대해 부분 일치로 필터링할 수 있습니다. 몇 가지 예는 다음과 같습니다.
+`*` 와일드카드를 용어의 일부로 사용하여 값과 키 모두에 대해 부분 일치로 필터링할 수 있습니다. 몇 가지 예:
 
 - `kube_job:stats-*`: `stats-` 항목으로 시작하는 `kube_deployment` 태그 값을 가진 모든 리소스를 찾습니다.
 - `pod_name:*canary`: `canary` 항목으로 끝나는 `pod_name` 값을 가진 모든 리소스를 찾습니다.
@@ -604,7 +667,7 @@ Datadog Agent 내에서 [구성][7]한 태그 외에도, Datadog은 검색 및 �
 
 #### 연관성 {#relationships}
 
-관련 리소스는 서로 태그가 지정됩니다. 몇 가지 예는 다음과 같습니다.
+관련 리소스는 서로 태그가 지정됩니다. 몇 가지 예:
 
 - 'XYZ' 배포의 일부인 포드에는 `kube_deployment:xyz` 태그가 지정됩니다.
 - 서비스 'A'를 가리키는 인그레스에는 `kube_service:a` 태그가 지정됩니다.
@@ -712,3 +775,4 @@ CPU 메트릭은 코어 수로 저장됩니다.
 [9]: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
 [10]: https://kubernetes.io/docs/concepts/overview/working-with-objects/field-selectors/
 [11]: https://github.com/DataDog/helm-charts/tree/master/charts/datadog
+[12]: /ko/containers/monitoring/kubernetes_actions/

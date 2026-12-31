@@ -92,11 +92,11 @@ Incident AI는 인시던트 Zoom 회의의 요약을 생성하고 필요시 실�
 
 <div class="alert alert-info">회의 요약이 활성화되면 Datadog <a href="https://www.datadoghq.com/legal/subprocessors/">하위 프로세서</a>가 회의 오디오를 녹음하고 전사합니다. 보존 세부 정보는 회의 요약 및 녹취록의 <a href="/incident_response/incident_management/investigate/meeting_summaries_and_transcripts/#retention-and-deletion">보존 및 삭제</a>를 참조하세요.</div>
 
-#### 전제 조건 {#prerequisites-1}
+#### 회의 요약 및 녹취록을 위한 필수 조건 {#prerequisites-for-meeting-summaries-and-transcripts}
 
 - 조직에서 AI 기능을 활성화해야 합니다.
 - 인시던트 설정을 편집할 권한이 있는 계정을 사용해야 합니다.
-- 실시간 회의 녹취록을 저장하려면 조직에 실시간 회의 녹취록에 대한 액세스 권한이 있어야 합니다. **Generate meeting transcripts** 설정을 사용할 수 없는 경우 [Datadog 지원팀][5]에 문의하세요.
+- **Generate meeting transcripts** 설정을 사용할 수 없는 경우 [Datadog Support][5]에 문의하십시오.
 - Incident AI가 요약을 생성할 수 있도록 Zoom에서 회의 자막을 활성화해야 합니다.
 
 #### 회의 요약 및 녹취록 활성화 {#enable-meeting-summaries-and-transcripts}

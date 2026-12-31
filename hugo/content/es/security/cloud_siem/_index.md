@@ -211,7 +211,7 @@ Revise qué ISP están enviando señales. Haga clic en una porción del gráfico
 
 ### Resumen de Security {#security-overview}
 
-{{< img src="security/security_monitoring/landing/05_security_overview.png" alt="" style="width:100%;" >}}
+{{< img src="security/security_monitoring/landing/05_security_overview_resolve_v2.png" alt="Security Overview que muestra la distribución de señales y el tiempo medio para resolver señales por gravedad" style="width:100%;" >}}
 
 Un resumen de alto nivel de todas las señales.
 
@@ -220,9 +220,9 @@ Un resumen de alto nivel de todas las señales.
 En el lado izquierdo de la sección, vea las señales agrupadas por gravedad y tendencia durante el período de tiempo seleccionado.
 En el lado derecho, vea un desglose de la actividad de las señales por gravedad, fuente y resolución. Haga clic en un nodo del diagrama de Sankey para ver las señales en el Explorador de señales filtradas según las especificaciones de ese nodo.
 
-#### Tiempo medio de respuesta a las señales {#mean-time-to-respond-to-signals}
+#### Mean Time to Resolve Signals {#mean-time-to-resolve-signals}
 
-Vea los KPI de la rapidez con la que responde su equipo. Haga clic en un mosaico de gravedad para visualizar las señales configuradas en `under review` o `archive` y filtradas según la gravedad seleccionada.
+Vea los KPIs de la rapidez con la que su equipo resuelve las señales. Haga clic en un mosaico de gravedad para visualizar las señales configuradas en `archive` y filtradas según la gravedad seleccionada.
 
 ### Cobertura de MITRE ATT&CK {#mitre-attck-coverage}
 

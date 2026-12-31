@@ -56,7 +56,7 @@ Some tools return content that users or monitored systems can set, such as tags,
 
 ## Core tools
 
-The default toolset for logs, metrics, traces, dashboards, monitors, incidents, hosts, services, events, and notebooks.
+The default toolset for logs, metrics, traces, dashboards, monitors, incidents, hosts, services, events, notebooks, and skills.
 
 ### `search_datadog_events`
 *Toolset: **core***\
@@ -324,6 +324,22 @@ Replaces the definition of one widget in a notebook and leaves the rest of the n
 - Change the error rate graph in notebook 12345678 to group by service.
 - Switch the latency widget in the incident notebook to show the last 24 hours.
 
+### `list_datadog_skills`
+*Toolsets: **core**, **skills***\
+*Permissions Required: None for Datadog-provided skills. `MCP Read` for skills from your organization's Skills Library.*\
+Lists the skills available to your agent. Results include skills provided by Datadog and skills enabled for you in the [Skills Library][157]. Skills Library skills are listed as `skills-library/<SLUG>`, where `<SLUG>` is the skill's slug. Optionally, filter with a fuzzy search query or include a one-line description of each skill.
+
+- What Datadog skills are available for investigating slow traces?
+- List my Skills Library skills with their descriptions.
+
+### `load_datadog_skill`
+*Toolsets: **core**, **skills***\
+*Permissions Required: None for Datadog-provided skills. `MCP Read` for skills from your organization's Skills Library.*\
+Loads a skill into your agent's context by name. Can also preview a skill's summary, related skills, and bundled resources, or load a single bundled resource. Use `list_datadog_skills` first to find the exact skill name.
+
+- Load the Datadog skill for querying logs, then find the top error patterns in the checkout service.
+- Load `skills-library/deploy-runbook` and follow it to check my latest deployment.
+
 ## Agent Builder
 
 Tools for [Bits Agent Builder][91], including creating and configuring custom AI agents, managing their Datadog-managed MCP servers, running agents, and inspecting their conversations.
@@ -573,8 +589,6 @@ Concise mode leaves out the task definition's tags and these fields of each cont
 ## APM
 
 Tools for [APM][50], including investigating errors and latency across services and traces, finding optimization opportunities, and reviewing and changing sampling, retention, and service remapping configuration.
-
-<div class="alert alert-info">Tools with a <em>Tool status</em> of <strong>Preview</strong> require Preview access and are not included in <code>toolsets=all</code>. To use them, add <code>apm</code> to the <code>toolsets</code> parameter by name. <a href="https://www.datadoghq.com/product-preview/apm-mcp-toolset/">Sign up for access.</a></div>
 
 ### `apm_get_service_health`
 *Toolset: **apm***\
@@ -4180,6 +4194,36 @@ Retrieves Watchdog stories and monitor alert histories for one service. Results 
 
 **Output limits**: `max_tokens` sets an approximate token budget for the response. The default is 10,000, and the maximum is 20,000. If the response exceeds the budget, `metadata.is_truncated` is `true`, and `stories_omitted` and `monitors_omitted` count the items left out. These counts don't include monitors omitted for access reasons. To get more results, narrow the service filters or time window, or increase `max_tokens`. The tool does not support pagination.
 
+## Skills
+
+Tools for managing your own private skills in the [Skills Library][157]. The `skills` toolset also includes [`list_datadog_skills`](#list_datadog_skills) and [`load_datadog_skill`](#load_datadog_skill), which are described in the Core tools section.
+
+These tools can't modify Datadog-provided skills or shared Skills Library skills, and can't change a skill's visibility. To manage or share a skill with your organization, use the [Skills Library][157] in Datadog.
+
+### `create_datadog_skill`
+*Toolset: **skills***\
+*Permissions Required: `MCP Write`*\
+Creates a private skill in the Skills Library that is visible only to you. Requires a name, a unique slug (the skill ID), and a description. Optionally, include tags and the skill's instructions in Markdown.
+
+- Create a skill called "Deploy runbook" from the deployment steps in this conversation.
+- Turn this `SKILL.md` file into a Datadog skill with the slug `incident-summary`.
+
+### `update_datadog_skill`
+*Toolset: **skills***\
+*Permissions Required: `MCP Read` and `MCP Write`*\
+Updates the name, description, instructions, or tags of a private skill that you created. New values replace the existing ones, and the agent must confirm the change with you first. You can't update a skill's slug.
+
+- Add a rollback section to my `deploy-runbook` skill.
+- Change the description of my `incident-summary` skill to mention severity levels.
+
+### `delete_datadog_skill`
+*Toolset: **skills***\
+*Permissions Required: `MCP Read` and `MCP Write`*\
+Permanently deletes a private skill that you created. This action cannot be undone, and the agent must confirm the deletion with you first.
+
+- Delete my `deploy-runbook` skill.
+- Remove the private skill I created for testing.
+
 ## Software Delivery
 
 Tools for interacting with Software Delivery ([CI Visibility][48], [Test Optimization][24], [Code Coverage][65], [DORA metrics][66], and [Deployment Gates][2]).
@@ -4746,6 +4790,7 @@ Cancels a workflow run in progress. Invoke this tool only when the user intends 
 [154]: /change_tracking/
 [155]: /notebooks/#organizing-notebooks-with-folders
 [156]: /monitors/notify/
+[157]: /bits_ai/skills_library/
 
 ## Further reading
 

@@ -104,7 +104,7 @@ Vous pouvez filtrer les ressources par type et effectuer une recherche par nom d
 
 {{% collapse-content title="Colonnes de l'onglet Ressources" level="h4" %}}
 
-Ce qui suit décrit les en-têtes de colonne de l'onglet {{< ui >}}Resources{{< /ui >}} :
+Ce qui suit décrit les en-têtes de colonne de l'onglet {{< ui >}}Resources{{< /ui >}} :
 
 Temps relatif 
 : Le moment où la ressource a commencé à se charger pendant l'étape de test.
@@ -137,6 +137,8 @@ Size
 {{% /collapse-content %}}
 
 Pour les ressources Fetch et XHR, cliquez sur une ligne de ressource pour afficher ses en-têtes et son corps de requête et de réponse. Les détails de la charge utile ne sont disponibles que lorsque {{< ui >}}Capture HTTP payloads{{< /ui >}} est activé dans les [options avancées][28] du test.
+
+Pour examiner les charges utiles en masse, exportez l'exécution de test sous forme de fichier HAR. Ouvrez l'exécution et cliquez sur {{< ui >}}Actions{{< /ui >}} > {{< ui >}}Export as HAR{{< /ui >}}. Lorsque {{< ui >}}Capture HTTP payloads{{< /ui >}} est activé, le fichier inclut les charges utiles de requête et de réponse pour les ressources Fetch et XHR. Vous pouvez ensuite les rechercher hors ligne ou dans vos propres outils.
 
 ### Traces backend {#backend-traces}
 
@@ -174,7 +176,7 @@ L'onglet {{< ui >}}Properties{{< /ui >}} contient les détails de configuration,
 
 {{% collapse-content title="Sections de l'onglet Propriétés" level="h3" %}}
 
-Ce qui suit décrit chaque section disponible sur l'onglet {{< ui >}}Properties{{< /ui >}} :
+Ce qui suit décrit chaque section disponible sur l'onglet {{< ui >}}Properties{{< /ui >}} :
 
 {{< ui >}}Ownership{{< /ui >}}
 : Affiche le propriétaire du test, l'éditeur, la date de création, la date de dernière modification, les environnements, les équipes et les tags. Les tests renvoient également à un [dashboard de test de navigateur][11] synthétique prêt à l'emploi.
@@ -208,7 +210,7 @@ Un résultat de test est considéré comme `FAILED` s'il ne satisfait pas ses as
 
 ### Résumés d'échec par IA {#ai-failure-summaries}
 
-Lorsqu'une exécution de test de navigateur échoue, Datadog génère un résumé d'échec par IA pour vous aider à identifier la cause et les prochaines étapes de l'investigation. Chaque résumé comprend :
+Lorsqu'une exécution de test de navigateur échoue, Datadog génère un résumé d'échec par IA pour vous aider à identifier la cause et les prochaines étapes de l'investigation. Chaque résumé comprend :
 
 - Une brève explication de ce qui a échoué, basée sur les données d'exécution telles que les erreurs réseau, les assertions et les captures d'écran.
 - Une classification de l'échec en tant que **véritable échec** (un problème réel avec votre application) ou **mauvaise configuration de test** (un problème avec la configuration du test).
@@ -255,7 +257,7 @@ Les alertes de vos monitors de test Synthetic apparaissent sur la chronologie da
 [3]: https://web.dev/cls/
 [4]: https://web.dev/fid/
 [5]: /fr/real_user_monitoring/
-[6]: /fr/real_user_monitoring/application_monitoring/browser/monitoring_page_performance/#event-timings-and-core-web-vitals
+[6]: /fr/real_user_monitoring/setup/enable_rum/track_ui_latency/?platform=browser#event-timings-and-core-web-vitals
 [7]: /fr/tracing/trace_explorer/trace_view/
 [8]: /fr/synthetics/settings/?tab=specifyvalue#apm-integration-for-browser-tests
 [9]: /fr/synthetics/browser_tests/advanced_options/?tab=requestoptions#user-specified-locator
@@ -264,14 +266,14 @@ Les alertes de vos monitors de test Synthetic apparaissent sur la chronologie da
 [12]: /fr/continuous_testing/cicd_integrations/configuration/?tab=npm#test-files
 [13]: /fr/synthetics/guide/synthetic-test-monitors/
 [14]: /fr/synthetics/guide/uptime-percentage-widget/
-[15]: /fr/real_user_monitoring/application_monitoring/browser/data_collected/#long-task-timing-metrics
+[15]: /fr/real_user_monitoring/setup/data_collected/?platform=browser#long-task-timing-attributes
 [16]: /fr/synthetics/guide/explore-rum-through-synthetics/
 [17]: /fr/tracing/services/resource_page/
 [18]: https://app.datadoghq.com/event/explorer
 [19]: /fr/continuous_testing/cicd_integrations
 [20]: /fr/synthetics/browser_tests/?tab=requestoptions#define-alert-conditions
 [21]: /fr/logs/guide/ease-troubleshooting-with-cross-product-correlation/#leverage-trace-correlation-to-troubleshoot-synthetic-tests
-[22]: /fr/real_user_monitoring/explorer
+[22]: /fr/real_user_monitoring/investigate_problems/explore_retained_data/
 [23]: /fr/real_user_monitoring/session_replay
 [24]: /fr/synthetics/browser_tests/?tab=requestoptions#fast-retry
 [25]: /fr/synthetics/guide/step-duration/
