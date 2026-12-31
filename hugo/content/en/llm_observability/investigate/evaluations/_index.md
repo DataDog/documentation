@@ -64,9 +64,7 @@ In addition to evaluating the input and output of LLM requests, agents, workflow
 
 ### Security
 
-{{< learning-center-callout header="Get real-time security guardrails for your AI apps and agents" btn_title="Get started with AI Guard" hide_image="true" btn_url="/security/ai_guard/">}}
-  AI Guard helps secure your AI apps and agents in real time against prompt injection, jailbreaking, tool misuse, and sensitive data exfiltration attacks. Try it today!
-{{< /learning-center-callout >}}
+To protect your AI apps and agents in real time against prompt injection, jailbreaking, tool misuse, and sensitive data exfiltration, use [AI Guard][17].
 
 ### Permissions
 
@@ -97,3 +95,4 @@ Agent Observability offers an [Export API][9] that you can use to retrieve spans
 [14]: /llm_observability/data_governance/access_control/
 [15]: /llm_observability/investigate/evaluations/code_evaluations
 [16]: /llm_observability/investigate/evaluations/llm_providers
+[17]: /security/ai_guard/
