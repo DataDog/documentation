@@ -493,12 +493,12 @@
         {
           "title": "Calculate a hash using the XXH64 algorithm",
           "source": "xxhash(\"foo\", \"XXH64\")",
-          "return": "3728699739546630700"
+          "return": "3728699739546630719"
         },
         {
           "title": "Calculate a hash using the XXH3-64 algorithm",
           "source": "xxhash(\"foo\", \"XXH3-64\")",
-          "return": "-6093828362558604000"
+          "return": "-6093828362558603894"
         },
         {
           "title": "Calculate a hash using the XXH3-128 algorithm",
@@ -1888,7 +1888,7 @@
         {
           "title": "Integer",
           "source": "to_float(5)",
-          "return": "5"
+          "return": "5.0"
         },
         {
           "title": "Float",
@@ -1898,17 +1898,17 @@
         {
           "title": "True",
           "source": "to_float(true)",
-          "return": "1"
+          "return": "1.0"
         },
         {
           "title": "False",
           "source": "to_float(false)",
-          "return": "0"
+          "return": "0.0"
         },
         {
           "title": "Null",
           "source": "to_float(null)",
-          "return": "0"
+          "return": "0.0"
         },
         {
           "title": "Invalid string",
@@ -2668,12 +2668,12 @@
         {
           "title": "Calculate seahash",
           "source": "seahash(\"foobar\")",
-          "return": "5348458858952426000"
+          "return": "5348458858952426560"
         },
         {
           "title": "Calculate negative seahash",
           "source": "seahash(\"bar\")",
-          "return": "-2796170501982571500"
+          "return": "-2796170501982571315"
         }
       ],
       "pure": true
@@ -5048,7 +5048,7 @@
         {
           "title": "Round a number up (without precision)",
           "source": "ceil(4.345)",
-          "return": "5"
+          "return": "5.0"
         },
         {
           "title": "Round a number up (with precision)",
@@ -5101,7 +5101,7 @@
         {
           "title": "Round a number down (without precision)",
           "source": "floor(9.8)",
-          "return": "9"
+          "return": "9.0"
         },
         {
           "title": "Round a number down (with precision)",
@@ -5255,7 +5255,7 @@
         {
           "title": "Compute the base 10 logarithm of an integer",
           "source": "log10!(100)",
-          "return": "2"
+          "return": "2.0"
         },
         {
           "title": "Convert milliwatts to dBm",
@@ -5348,7 +5348,7 @@
         {
           "title": "Raise an integer to a power",
           "source": "pow!(2, 10)",
-          "return": "1024"
+          "return": "1024.0"
         },
         {
           "title": "Convert dBm to milliwatts",
@@ -5396,7 +5396,7 @@
         {
           "title": "Round a number (without precision)",
           "source": "round(4.345)",
-          "return": "4"
+          "return": "4.0"
         },
         {
           "title": "Round a number (with precision)",
@@ -5406,12 +5406,12 @@
         {
           "title": "Round up",
           "source": "round(5.5)",
-          "return": "6"
+          "return": "6.0"
         },
         {
           "title": "Round down",
           "source": "round(5.45)",
-          "return": "5"
+          "return": "5.0"
         }
       ],
       "pure": true
@@ -5813,12 +5813,12 @@
         {
           "title": "Parse AWS ALB log",
           "source": "parse_aws_alb_log!(\n    \"http 2018-11-30T22:23:00.186641Z app/my-loadbalancer/50dc6c495c0c9188 192.168.131.39:2817 - 0.000 0.001 0.000 200 200 34 366 \\\"GET http://www.example.com:80/ HTTP/1.1\\\" \\\"curl/7.46.0\\\" - - arn:aws:elasticloadbalancing:us-east-2:123456789012:targetgroup/my-targets/73e2d6bc24d8a067 \\\"Root=1-58337364-23a8c76965a2ef7629b185e3\\\" \\\"-\\\" \\\"-\\\" 0 2018-11-30T22:22:48.364000Z \\\"forward\\\" \\\"-\\\" \\\"-\\\" \\\"-\\\" \\\"-\\\" \\\"-\\\" \\\"-\\\"\"\n)\n",
-          "return": "{\"actions_executed\":\"forward\",\"chosen_cert_arn\":null,\"classification\":null,\"classification_reason\":null,\"client_host\":\"192.168.131.39:2817\",\"domain_name\":null,\"elb\":\"app/my-loadbalancer/50dc6c495c0c9188\",\"elb_status_code\":\"200\",\"error_reason\":null,\"matched_rule_priority\":\"0\",\"received_bytes\":34,\"redirect_url\":null,\"request_creation_time\":\"2018-11-30T22:22:48.364000Z\",\"request_method\":\"GET\",\"request_processing_time\":0,\"request_protocol\":\"HTTP/1.1\",\"request_url\":\"http://www.example.com:80/\",\"response_processing_time\":0,\"sent_bytes\":366,\"ssl_cipher\":null,\"ssl_protocol\":null,\"target_group_arn\":\"arn:aws:elasticloadbalancing:us-east-2:123456789012:targetgroup/my-targets/73e2d6bc24d8a067\",\"target_host\":null,\"target_port_list\":[],\"target_processing_time\":0.001,\"target_status_code\":\"200\",\"target_status_code_list\":[],\"timestamp\":\"2018-11-30T22:23:00.186641Z\",\"trace_id\":\"Root=1-58337364-23a8c76965a2ef7629b185e3\",\"traceability_id\":null,\"type\":\"http\",\"user_agent\":\"curl/7.46.0\"}"
+          "return": "{\"actions_executed\":\"forward\",\"chosen_cert_arn\":null,\"classification\":null,\"classification_reason\":null,\"client_host\":\"192.168.131.39:2817\",\"domain_name\":null,\"elb\":\"app/my-loadbalancer/50dc6c495c0c9188\",\"elb_status_code\":\"200\",\"error_reason\":null,\"matched_rule_priority\":\"0\",\"received_bytes\":34,\"redirect_url\":null,\"request_creation_time\":\"2018-11-30T22:22:48.364000Z\",\"request_method\":\"GET\",\"request_processing_time\":0.0,\"request_protocol\":\"HTTP/1.1\",\"request_url\":\"http://www.example.com:80/\",\"response_processing_time\":0.0,\"sent_bytes\":366,\"ssl_cipher\":null,\"ssl_protocol\":null,\"target_group_arn\":\"arn:aws:elasticloadbalancing:us-east-2:123456789012:targetgroup/my-targets/73e2d6bc24d8a067\",\"target_host\":null,\"target_port_list\":[],\"target_processing_time\":0.001,\"target_status_code\":\"200\",\"target_status_code_list\":[],\"timestamp\":\"2018-11-30T22:23:00.186641Z\",\"trace_id\":\"Root=1-58337364-23a8c76965a2ef7629b185e3\",\"traceability_id\":null,\"type\":\"http\",\"user_agent\":\"curl/7.46.0\"}"
         },
         {
           "title": "Parse AWS ALB log with trailing fields (non-strict mode)",
           "source": "parse_aws_alb_log!(\n    \"http 2018-11-30T22:23:00.186641Z app/my-loadbalancer/50dc6c495c0c9188 192.168.131.39:2817 - 0.000 0.001 0.000 200 200 34 366 \\\"GET http://www.example.com:80/ HTTP/1.1\\\" \\\"curl/7.46.0\\\" - - arn:aws:elasticloadbalancing:us-east-2:123456789012:targetgroup/my-targets/73e2d6bc24d8a067 \\\"Root=1-58337364-23a8c76965a2ef7629b185e3\\\" \\\"-\\\" \\\"-\\\" 0 2018-11-30T22:22:48.364000Z \\\"forward\\\" \\\"-\\\" \\\"-\\\" \\\"-\\\" \\\"-\\\" \\\"-\\\" \\\"-\\\" TID_12345 \\\"-\\\" \\\"-\\\" \\\"-\\\"\",\n    strict_mode: false\n)\n",
-          "return": "{\"actions_executed\":\"forward\",\"chosen_cert_arn\":null,\"classification\":null,\"classification_reason\":null,\"client_host\":\"192.168.131.39:2817\",\"domain_name\":null,\"elb\":\"app/my-loadbalancer/50dc6c495c0c9188\",\"elb_status_code\":\"200\",\"error_reason\":null,\"matched_rule_priority\":\"0\",\"received_bytes\":34,\"redirect_url\":null,\"request_creation_time\":\"2018-11-30T22:22:48.364000Z\",\"request_method\":\"GET\",\"request_processing_time\":0,\"request_protocol\":\"HTTP/1.1\",\"request_url\":\"http://www.example.com:80/\",\"response_processing_time\":0,\"sent_bytes\":366,\"ssl_cipher\":null,\"ssl_protocol\":null,\"target_group_arn\":\"arn:aws:elasticloadbalancing:us-east-2:123456789012:targetgroup/my-targets/73e2d6bc24d8a067\",\"target_host\":null,\"target_port_list\":[],\"target_processing_time\":0.001,\"target_status_code\":\"200\",\"target_status_code_list\":[],\"timestamp\":\"2018-11-30T22:23:00.186641Z\",\"trace_id\":\"Root=1-58337364-23a8c76965a2ef7629b185e3\",\"traceability_id\":\"TID_12345\",\"type\":\"http\",\"user_agent\":\"curl/7.46.0\"}"
+          "return": "{\"actions_executed\":\"forward\",\"chosen_cert_arn\":null,\"classification\":null,\"classification_reason\":null,\"client_host\":\"192.168.131.39:2817\",\"domain_name\":null,\"elb\":\"app/my-loadbalancer/50dc6c495c0c9188\",\"elb_status_code\":\"200\",\"error_reason\":null,\"matched_rule_priority\":\"0\",\"received_bytes\":34,\"redirect_url\":null,\"request_creation_time\":\"2018-11-30T22:22:48.364000Z\",\"request_method\":\"GET\",\"request_processing_time\":0.0,\"request_protocol\":\"HTTP/1.1\",\"request_url\":\"http://www.example.com:80/\",\"response_processing_time\":0.0,\"sent_bytes\":366,\"ssl_cipher\":null,\"ssl_protocol\":null,\"target_group_arn\":\"arn:aws:elasticloadbalancing:us-east-2:123456789012:targetgroup/my-targets/73e2d6bc24d8a067\",\"target_host\":null,\"target_port_list\":[],\"target_processing_time\":0.001,\"target_status_code\":\"200\",\"target_status_code_list\":[],\"timestamp\":\"2018-11-30T22:23:00.186641Z\",\"trace_id\":\"Root=1-58337364-23a8c76965a2ef7629b185e3\",\"traceability_id\":\"TID_12345\",\"type\":\"http\",\"user_agent\":\"curl/7.46.0\"}"
         }
       ],
       "pure": true
@@ -5969,32 +5969,32 @@
         {
           "title": "Parse bytes (kilobytes)",
           "source": "parse_bytes!(\"1024KiB\", unit: \"MiB\")",
-          "return": "1"
+          "return": "1.0"
         },
         {
           "title": "Parse kilobytes in default binary units",
           "source": "parse_bytes!(\"1KiB\", unit: \"B\")",
-          "return": "1024"
+          "return": "1024.0"
         },
         {
           "title": "Parse bytes in SI unit (terabytes)",
           "source": "parse_bytes!(\"4TB\", unit: \"MB\", base: \"10\")",
-          "return": "4000000"
+          "return": "4000000.0"
         },
         {
           "title": "Parse gigabytes in decimal units",
           "source": "parse_bytes!(\"1GB\", unit: \"B\", base: \"10\")",
-          "return": "1000000000"
+          "return": "1000000000.0"
         },
         {
           "title": "Parse bytes in ambiguous unit (gigabytes)",
           "source": "parse_bytes!(\"1GB\", unit: \"B\", base: \"2\")",
-          "return": "1073741824"
+          "return": "1073741824.0"
         },
         {
           "title": "Parse gigabytes in ambiguous decimal units",
           "source": "parse_bytes!(\"1GB\", unit: \"MB\", base: \"2\")",
-          "return": "1024"
+          "return": "1024.0"
         }
       ],
       "pure": true
@@ -6346,7 +6346,7 @@
         {
           "title": "Parse dnstap query message",
           "source": "parse_dnstap!(\"ChVqYW1lcy1WaXJ0dWFsLU1hY2hpbmUSC0JJTkQgOS4xNi4zGgBy5wEIAxACGAEiEAAAAAAAAAAAAAAAAAAAAAAqECABBQJwlAAAAAAAAAAAADAw8+0CODVA7+zq9wVNMU3WNlI2kwIAAAABAAAAAAABCWZhY2Vib29rMQNjb20AAAEAAQAAKQIAAACAAAAMAAoACOxjCAG9zVgzWgUDY29tAGAAbQAAAAByZLM4AAAAAQAAAAAAAQJoNQdleGFtcGxlA2NvbQAABgABAAApBNABAUAAADkADwA1AAlubyBTRVAgbWF0Y2hpbmcgdGhlIERTIGZvdW5kIGZvciBkbnNzZWMtZmFpbGVkLm9yZy54AQ==\")",
-          "return": "{\"dataType\":\"Message\",\"dataTypeId\":1,\"extraInfo\":\"\",\"messageType\":\"ResolverQuery\",\"messageTypeId\":3,\"requestMessageSize\":54,\"responseMessageSize\":100,\"queryZone\":\"com.\",\"requestData\":{\"fullRcode\":0,\"header\":{\"aa\":false,\"ad\":false,\"anCount\":0,\"arCount\":1,\"cd\":false,\"id\":37634,\"nsCount\":0,\"opcode\":0,\"qdCount\":1,\"qr\":0,\"ra\":false,\"rcode\":0,\"rd\":false,\"tc\":false},\"opt\":{\"do\":true,\"ednsVersion\":0,\"extendedRcode\":0,\"options\":[{\"optCode\":10,\"optName\":\"Cookie\",\"optValue\":\"7GMIAb3NWDM=\"}],\"udpPayloadSize\":512},\"question\":[{\"class\":\"IN\",\"domainName\":\"facebook1.com.\",\"questionType\":\"A\",\"questionTypeId\":1}],\"rcodeName\":\"NoError\"},\"responseData\":{\"fullRcode\":16,\"header\":{\"aa\":false,\"ad\":false,\"anCount\":0,\"arCount\":1,\"cd\":false,\"id\":45880,\"nsCount\":0,\"opcode\":0,\"qdCount\":1,\"qr\":0,\"ra\":false,\"rcode\":16,\"rd\":false,\"tc\":false},\"opt\":{\"do\":false,\"ednsVersion\":1,\"extendedRcode\":1,\"ede\":[{\"extraText\":\"no SEP matching the DS found for dnssec-failed.org.\",\"infoCode\":9,\"purpose\":\"DNSKEY Missing\"}],\"udpPayloadSize\":1232},\"question\":[{\"class\":\"IN\",\"domainName\":\"h5.example.com.\",\"questionType\":\"SOA\",\"questionTypeId\":6}],\"rcodeName\":\"BADVERS\"},\"responseAddress\":\"2001:502:7094::30\",\"responsePort\":53,\"serverId\":\"james-Virtual-Machine\",\"serverVersion\":\"BIND 9.16.3\",\"socketFamily\":\"INET6\",\"socketProtocol\":\"UDP\",\"sourceAddress\":\"::\",\"sourcePort\":46835,\"time\":1593489007920014000,\"timePrecision\":\"ns\",\"timestamp\":\"2020-06-30T03:50:07.920014129Z\"}"
+          "return": "{\"dataType\":\"Message\",\"dataTypeId\":1,\"extraInfo\":\"\",\"messageType\":\"ResolverQuery\",\"messageTypeId\":3,\"requestMessageSize\":54,\"responseMessageSize\":100,\"queryZone\":\"com.\",\"requestData\":{\"fullRcode\":0,\"header\":{\"aa\":false,\"ad\":false,\"anCount\":0,\"arCount\":1,\"cd\":false,\"id\":37634,\"nsCount\":0,\"opcode\":0,\"qdCount\":1,\"qr\":0,\"ra\":false,\"rcode\":0,\"rd\":false,\"tc\":false},\"opt\":{\"do\":true,\"ednsVersion\":0,\"extendedRcode\":0,\"options\":[{\"optCode\":10,\"optName\":\"Cookie\",\"optValue\":\"7GMIAb3NWDM=\"}],\"udpPayloadSize\":512},\"question\":[{\"class\":\"IN\",\"domainName\":\"facebook1.com.\",\"questionType\":\"A\",\"questionTypeId\":1}],\"rcodeName\":\"NoError\"},\"responseData\":{\"fullRcode\":16,\"header\":{\"aa\":false,\"ad\":false,\"anCount\":0,\"arCount\":1,\"cd\":false,\"id\":45880,\"nsCount\":0,\"opcode\":0,\"qdCount\":1,\"qr\":0,\"ra\":false,\"rcode\":16,\"rd\":false,\"tc\":false},\"opt\":{\"do\":false,\"ednsVersion\":1,\"extendedRcode\":1,\"ede\":[{\"extraText\":\"no SEP matching the DS found for dnssec-failed.org.\",\"infoCode\":9,\"purpose\":\"DNSKEY Missing\"}],\"udpPayloadSize\":1232},\"question\":[{\"class\":\"IN\",\"domainName\":\"h5.example.com.\",\"questionType\":\"SOA\",\"questionTypeId\":6}],\"rcodeName\":\"BADVERS\"},\"responseAddress\":\"2001:502:7094::30\",\"responsePort\":53,\"serverId\":\"james-Virtual-Machine\",\"serverVersion\":\"BIND 9.16.3\",\"socketFamily\":\"INET6\",\"socketProtocol\":\"UDP\",\"sourceAddress\":\"::\",\"sourcePort\":46835,\"time\":1593489007920014129,\"timePrecision\":\"ns\",\"timestamp\":\"2020-06-30T03:50:07.920014129Z\"}"
         }
       ],
       "pure": true
@@ -6403,7 +6403,7 @@
         {
           "title": "Parse multiple durations (seconds & milliseconds)",
           "source": "parse_duration!(\"1s 1ms\", unit: \"ms\")",
-          "return": "1001"
+          "return": "1001.0"
         }
       ],
       "pure": true
@@ -6651,7 +6651,7 @@
         {
           "title": "Parse InfluxDB line protocol",
           "source": "parse_influxdb!(\"cpu,host=A,region=us-west usage_system=64i,usage_user=10u,temperature=50.5,on=true,sleep=false 1590488773254420000\")",
-          "return": "[{\"name\":\"cpu_usage_system\",\"tags\":{\"host\":\"A\",\"region\":\"us-west\"},\"timestamp\":\"2020-05-26T10:26:13.254420Z\",\"kind\":\"absolute\",\"gauge\":{\"value\":64}},{\"name\":\"cpu_usage_user\",\"tags\":{\"host\":\"A\",\"region\":\"us-west\"},\"timestamp\":\"2020-05-26T10:26:13.254420Z\",\"kind\":\"absolute\",\"gauge\":{\"value\":10}},{\"name\":\"cpu_temperature\",\"tags\":{\"host\":\"A\",\"region\":\"us-west\"},\"timestamp\":\"2020-05-26T10:26:13.254420Z\",\"kind\":\"absolute\",\"gauge\":{\"value\":50.5}},{\"name\":\"cpu_on\",\"tags\":{\"host\":\"A\",\"region\":\"us-west\"},\"timestamp\":\"2020-05-26T10:26:13.254420Z\",\"kind\":\"absolute\",\"gauge\":{\"value\":1}},{\"name\":\"cpu_sleep\",\"tags\":{\"host\":\"A\",\"region\":\"us-west\"},\"timestamp\":\"2020-05-26T10:26:13.254420Z\",\"kind\":\"absolute\",\"gauge\":{\"value\":0}}]"
+          "return": "[{\"name\":\"cpu_usage_system\",\"tags\":{\"host\":\"A\",\"region\":\"us-west\"},\"timestamp\":\"2020-05-26T10:26:13.254420Z\",\"kind\":\"absolute\",\"gauge\":{\"value\":64.0}},{\"name\":\"cpu_usage_user\",\"tags\":{\"host\":\"A\",\"region\":\"us-west\"},\"timestamp\":\"2020-05-26T10:26:13.254420Z\",\"kind\":\"absolute\",\"gauge\":{\"value\":10.0}},{\"name\":\"cpu_temperature\",\"tags\":{\"host\":\"A\",\"region\":\"us-west\"},\"timestamp\":\"2020-05-26T10:26:13.254420Z\",\"kind\":\"absolute\",\"gauge\":{\"value\":50.5}},{\"name\":\"cpu_on\",\"tags\":{\"host\":\"A\",\"region\":\"us-west\"},\"timestamp\":\"2020-05-26T10:26:13.254420Z\",\"kind\":\"absolute\",\"gauge\":{\"value\":1.0}},{\"name\":\"cpu_sleep\",\"tags\":{\"host\":\"A\",\"region\":\"us-west\"},\"timestamp\":\"2020-05-26T10:26:13.254420Z\",\"kind\":\"absolute\",\"gauge\":{\"value\":0.0}}]"
         }
       ],
       "notices": [
@@ -9173,7 +9173,7 @@
         {
           "title": "Parse negative integer",
           "source": "parse_float!(\"-42\")",
-          "return": "-42"
+          "return": "-42.0"
         },
         {
           "title": "Parse float",
@@ -9183,7 +9183,7 @@
         {
           "title": "Scientific notation",
           "source": "parse_float!(\"2.5e3\")",
-          "return": "2500"
+          "return": "2500.0"
         }
       ],
       "pure": true
@@ -9570,7 +9570,7 @@
         {
           "title": "UTF-8 emoji (7 Unicode scalar values) with grapheme segmentation",
           "source": "shannon_entropy(\"👨‍👩‍👧‍👦\", segmentation: \"grapheme\")",
-          "return": "0"
+          "return": "0.0"
         }
       ],
       "pure": true
@@ -10597,7 +10597,7 @@
         {
           "title": "Declare a float type",
           "source": ". = { \"value\": 42.0 }\nfloat(.value)\n",
-          "return": "42"
+          "return": "42.0"
         },
         {
           "title": "Declare a float type (literal)",

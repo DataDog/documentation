@@ -22,6 +22,51 @@ const OUTPUT = './data/reference/functions.json';
 // Floor the number of functions so a partial or failed checkout can't quietly shrink the page.
 const MIN_FUNCTIONS = 180;
 
+// JSON.parse reads 2.0 as the number 2, which would render a float-returning function's
+// example as an integer. These helpers tag every number literal with its source text, so
+// examples[].return keeps the formatting upstream wrote.
+const RAW_NUMBER = '\u0000raw:';
+const STRING_OR_NUMBER = /"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
+
+function parseKeepingNumberText(text) {
+  return JSON.parse(text.replace(STRING_OR_NUMBER, (match) =>
+    (match.startsWith('"') ? match : JSON.stringify(RAW_NUMBER + match))));
+}
+
+function isTaggedNumber(value) {
+  return typeof value === 'string' && value.startsWith(RAW_NUMBER);
+}
+
+// Turn the tagged literals back into real numbers.
+function untagNumbers(value) {
+  if (isTaggedNumber(value)) {
+    return Number(value.slice(RAW_NUMBER.length));
+  }
+  if (Array.isArray(value)) {
+    return value.map(untagNumbers);
+  }
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, untagNumbers(v)]));
+  }
+  return value;
+}
+
+// Matches JSON.stringify, except that numbers keep their source text.
+function stringifyKeepingNumberText(value) {
+  if (isTaggedNumber(value)) {
+    return value.slice(RAW_NUMBER.length);
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map(stringifyKeepingNumberText).join(',')}]`;
+  }
+  if (value && typeof value === 'object') {
+    const entries = Object.entries(value)
+      .map(([k, v]) => `${JSON.stringify(k)}:${stringifyKeepingNumberText(v)}`);
+    return `{${entries.join(',')}}`;
+  }
+  return JSON.stringify(value);
+}
+
 function fail(message) {
   console.error(`build-vrl-functions: ${message}`);
   process.exit(1);
@@ -37,12 +82,23 @@ function readFunctions(source) {
   }
   return files.map((file) => {
     const filePath = path.join(source.dir, file);
-    let fn;
+    let tagged;
     try {
-      fn = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      tagged = parseKeepingNumberText(fs.readFileSync(filePath, 'utf8'));
     } catch (e) {
       fail(`${filePath} is not valid JSON - ${e.message}`);
     }
+    // The shortcode passes examples[].return to `highlight`, which takes a string.
+    const returns = (tagged.examples || [])
+      .map((ex) => ('return' in ex ? stringifyKeepingNumberText(ex.return) : null));
+
+    const fn = untagNumbers(tagged);
+    (fn.examples || []).forEach((ex, i) => {
+      if (returns[i] !== null) {
+        ex.return = returns[i];
+      }
+    });
+
     if (!fn.name || !fn.category) {
       fail(`${filePath} is missing a name or category`);
     }
@@ -67,12 +123,6 @@ if (byName.size < MIN_FUNCTIONS) {
 const funcsdata = {};
 [...byName.keys()].sort().forEach((name) => {
   const fn = byName.get(name).fn;
-  // The shortcode passes examples[].return to `highlight`, which takes a string.
-  (fn.examples || []).forEach((ex) => {
-    if ('return' in ex) {
-      ex.return = JSON.stringify(ex.return);
-    }
-  });
   (funcsdata[fn.category] = funcsdata[fn.category] || []).push(fn);
 });
 
