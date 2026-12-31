@@ -30,7 +30,7 @@ For more information about default and custom roles, how to create custom roles,
 {{% tab "UI" %}}
 
 1. Navigate to the monitor editing page by creating a new monitor or editing an existing one.
-2. At the bottom of the form, specify which roles, in addition to the creator, are allowed to edit the monitor.
+2. At the bottom of the form, click {{< ui >}}Edit Access{{< /ui >}} to specify which teams, roles, or users can edit or mute the monitor.
 
 {{< img src="/monitors/guide/monitor_rbac_restricted.jpg" alt="RBAC Restricted Monitor" >}}
 
