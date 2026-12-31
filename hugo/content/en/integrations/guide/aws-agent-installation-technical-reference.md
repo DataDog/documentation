@@ -222,7 +222,7 @@ For EKS, the following guardrails also apply:
 
 Datadog continuously maintains the state you define on the covered resources:
 
-- Datadog re-checks the covered resources on a regular schedule and cleans up resources that no longer exist. For EC2 and Lambda, these checks restore instrumentation that goes missing and retry failed instrumentation.
+- Datadog re-checks the covered resources on a regular schedule and cleans up resources that no longer exist. For EC2 and Lambda, these checks restore instrumentation that goes missing and retry failed instrumentation. Datadog doesn't restore instrumentation it removed after a [failed health check][9].
 - Change events forwarded from your account let Datadog react within minutes, rather than waiting for the next scheduled check. Datadog reacts both to a covered resource that changed and to a newly created resource that a query-based rule matches:
   - **EC2**: Events come from the CloudFormation stack's EventBridge rule.
   - **Lambda**: The `datadog-agent-resource-update-rule-lambda` rule forwards function create, configuration update, tag, and untag events.
@@ -301,3 +301,4 @@ To remove instrumentation, remove resources from a rule, edit the rule's query, 
 [6]: https://docs.datadoghq.com/integrations/guide/aws-agent-installation/#choose-between-the-aws-integration-and-remote-instrumentation
 [7]: https://docs.datadoghq.com/integrations/guide/aws-agent-installation/#choose-how-your-rule-matches-resources
 [8]: https://docs.datadoghq.com/integrations/guide/aws-agent-installation/#install-datadog-instrumentation
+[9]: https://docs.datadoghq.com/integrations/guide/aws-agent-installation/#health-checks-and-automatic-rollback
