@@ -74,6 +74,10 @@ Las siguientes integraciones de Log Management admiten canalizaciones OCSF lista
 
 {{% cloud-siem-supported-ocsf %}}
 
+## Supervise la calidad del registro OCSF {#monitor-ocsf-log-quality}
+
+Utilice el [panel OCSF Log Quality][11] para revisar los resultados de validación muestreados por fuente, investigar errores de esquema y configurar registros detallados de hallazgos.
+
 ## Ver pipelines de seguridad - OCSF {#view-security-pipelines-ocsf}
 
 Cloud SIEM OCSF reasigna los datos de registro en las [canalizaciones de integración][8] de Log Management. Consulte [Canalizaciones OCSF compatibles listas para usar](#supported-out-of-the-box-ocsf-pipelines) para obtener más detalles.
@@ -119,3 +123,4 @@ Para ver datos OCSF en registros:
 [8]: /es/logs/log_configuration/pipelines/?tab=source#integration-pipelines
 [9]: https://app.datadoghq.com/logs/pipelines
 [10]: https://app.datadoghq.com/logs
+[11]: /es/security/cloud_siem/ingest_and_enrich/open_cybersecurity_schema_framework/validation/

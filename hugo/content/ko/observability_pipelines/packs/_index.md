@@ -7,7 +7,7 @@ further_reading:
   text: Observability Pipelines를 사용하여 모든 SIEM 또는 로깅 공급업체에서 아카이브된 로그를 리하이드레이션하기
 multifiltersearch:
   data:
-  - description: 이 팩은 신고된 메시지 전반에서 악성 abuse-mailbox 캠페인과 실패한 조치 시도를 표시합니다.
+  - description: 이 팩은 신고된 메시지 전반에서 악성 abuse-mailbox 캠페인과 실패한 수정 시도에 플래그를 지정합니다.
     destination: Any destination
     pack: '[Abnormal.ai - Abuse Campaigns](/observability_pipelines/packs/abnormal_ai_abuse_campaigns/)'
     source: Abnormal.ai
@@ -33,7 +33,7 @@ multifiltersearch:
     destination: Any destination
     pack: '[Akamai CDN](/observability_pipelines/packs/akamai_cdn/)'
     source: Akamai
-  - description: AlphaSOC 발견 결과는 네트워크 전반에서 탐지된 DNS 및 IP 위협을 표시합니다.
+  - description: AlphaSOC 발견 결과는 네트워크 전반에서 탐지된 DNS 및 IP 위협에 플래그를 지정합니다.
     destination: Any destination
     pack: '[AlphaSOC Findings](/observability_pipelines/packs/alphasoc_findings/)'
     source: AlphaSOC
@@ -265,6 +265,14 @@ multifiltersearch:
     destination: Any destination
     pack: '[GCP Firewall](/observability_pipelines/packs/gcp_firewall/)'
     source: Google Cloud
+  - description: Gigamon AMI는 GigaVUE의 애플리케이션 트래픽 메타데이터를 CEF 형식으로 캡처합니다.
+    destination: Any destination
+    pack: '[Gigamon GigaVUE AMI CEF](/observability_pipelines/packs/gigamon_gigavue_ami_cef/)'
+    source: Gigamon
+  - description: Gigamon AMI는 GigaVUE의 애플리케이션 트래픽 메타데이터를 JSON 형식으로 캡처합니다.
+    destination: Any destination
+    pack: '[Gigamon GigaVUE AMI JSON](/observability_pipelines/packs/gigamon_gigavue_ami_json/)'
+    source: Gigamon
   - description: Google Cloud Audit logs는 관리자 활동 및 정책 위반을 캡처합니다.
     destination: Any destination
     pack: '[Google Cloud Audit](/observability_pipelines/packs/google_cloud_audit/)'
@@ -460,6 +468,8 @@ title: Packs
 
 Observability Pipelines 팩은 이러한 결정을 빠르고 일관되게 내릴 수 있도록 사전 정의된 구성을 제공합니다. 팩은 Akamai, AWS CloudTrail, Cloudflare, Fastly, Palo Alto Firewall 및 Zscaler와 같은 특정 로그 소스에 대해 Datadog에서 권장하는 모범 사례를 적용합니다.
 
+**참고**: 팩은 [소스별 및 공유 프로세서][4]에서 사용할 수 없습니다.
+
 ### 팩의 기능 {#what-packs-do}
 
 각 팩에는 다음을 정의하는 소스별 구성이 포함되어 있습니다.
@@ -484,7 +494,7 @@ Observability Pipelines 팩은 이러한 결정을 빠르고 일관되게 내릴
 팩을 설정하려면 다음 단계를 따르세요.
 
 1. [Pipelines][1] 페이지로 이동합니다.
-1. {{< ui >}}Packs{{< /ui >}}를 클릭합니다.
+1.  {{< ui >}}Packs{{< /ui >}}를 클릭합니다.
 1. 설정하려는 팩을 클릭합니다.
 1. 팩으로 새 파이프라인을 생성하거나 기존 파이프라인에 팩을 추가할 수 있습니다.
     - {{< ui >}}Add to New Pipeline{{< /ui >}}을 클릭한 경우 생성된 새 파이프라인에서 다음 단계를 따르세요.
@@ -492,7 +502,7 @@ Observability Pipelines 팩은 이러한 결정을 빠르고 일관되게 내릴
         - 파이프라인의 나머지 부분을 설정하는 방법은 [파이프라인 설정][3]을 참조하세요.
     - {{< ui >}}Add to Existing Pipeline{{< /ui >}}을 클릭한 경우:
         1. 팩을 추가할 파이프라인을 선택합니다.
-        1. {{< ui >}}Add to Existing Pipeline{{< /ui >}}을 클릭합니다.
+        1.  {{< ui >}}Add to Existing Pipeline{{< /ui >}}를 클릭합니다.
             1. 팩이 파이프라인의 마지막 프로세서 그룹에 추가됩니다.
             1. 그룹을 클릭하여 개별 프로세서를 검토하고 필요에 따라 편집합니다. 자세한 내용은 [프로세서][2]를 참조하세요.
 
@@ -509,3 +519,4 @@ Observability Pipelines 팩은 이러한 결정을 빠르고 일관되게 내릴
 [1]: https://app.datadoghq.com/observability-pipelines
 [2]: /ko/observability_pipelines/processors/
 [3]: /ko/observability_pipelines/configuration/set_up_pipelines/
+[4]: /ko/observability_pipelines/processors/#per-source-and-shared-processors

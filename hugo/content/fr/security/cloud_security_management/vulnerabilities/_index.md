@@ -3,13 +3,13 @@ aliases:
 - /fr/security/infrastructure_vulnerabilities/
 - /fr/security/vulnerabilities/
 further_reading:
-- link: /infrastructure/containers/container_images/#enable-sbom-collection
+- link: /containers/monitoring/container_images/#enable-sbom-collection
   tag: Documentation
   text: Activer la collecte de SBOM dans Cloud Security Vulnerabilities
-- link: /security/cloud_security_management/setup/csm_enterprise/?tab=aws#hosts
+- link: /security/cloud_security_management/setup/agent/
   tag: Documentation
   text: Configuration des vulnérabilités des hosts
-- link: /infrastructure/containers/container_images
+- link: /containers/monitoring/container_images
   tag: Documentation
   text: Visualiser Container Images
 - link: /security/cloud_security_management/troubleshooting/vulnerabilities
@@ -21,12 +21,14 @@ further_reading:
     Monitoring
 - link: /security/cloud_security_management/setup/dockerfile_labels
   tag: Documentation
-  text: Liez les Container Images aux Dockerfiles
+  text: Associer les Container Images aux Dockerfiles
 title: Cloud Security Vulnerabilities
 ---
 ## Présentation {#overview}
 
 Cloud Security Vulnerabilities vous aide à améliorer votre posture de sécurité et à atteindre la conformité, en analysant en continu les images de conteneurs, les hosts, les images de hosts et les fonctions serverless à la recherche de vulnérabilités, des pipelines CI/CD à la production en direct. En tirant parti de l'observabilité au moment de l'exécution, il vous aide à hiérarchiser et à remédier aux vulnérabilités exploitables dans vos workflows quotidiens, le tout dans une vue unique, et sans aucune dépendance vis-à-vis d'autres produits Datadog.
+
+Cloud Security Vulnerabilities analyse les Container Images dans trois contextes : les images utilisées par les conteneurs en cours d'exécution, les images stockées dans des registres pris en charge et les images analysées en CI/CD avant le déploiement. Ces contextes ont une couverture différente. Consultez [Cloud Security Coverage and Data Collection Methods][27] avant de choisir une méthode de collecte de données.
 
 Avec Cloud Security Vulnerabilities, vous pouvez gérer votre stratégie de gestion de la Cloud Security, le tout au même endroit :
 
@@ -34,7 +36,7 @@ Avec Cloud Security Vulnerabilities, vous pouvez gérer votre stratégie de gest
 - Réussir les audits de conformité (tels que SOC2, PCI, HIPAA, CIS et FedRamp)
 - Remédier aux vulnérabilités émergentes (0-day CVEs)
 
-**Remarque** : Pour la gestion des vulnérabilités dans les bibliothèques d'applications, consultez [Software Composition Analysis][5]. Pour le code d'application, consultez [Code Security][10].
+<div class="alert alert-info">Pour la gestion des vulnérabilités dans les bibliothèques d'applications, consultez <a href="/security/code_security/software_composition_analysis/">Software Composition Analysis</a>. Pour le code d'application, consultez <a href="/security/code_security/iast/">Code Security</a>. Pour la détection des menaces à l'exécution, consultez <a href="/security/workload_protection/">Workload Protection</a>.</div>
 
 ## Fonctionnalités clés {#key-capabilities}
 
@@ -42,8 +44,8 @@ Avec Cloud Security Vulnerabilities, vous pouvez gérer votre stratégie de gest
 <div class="alert alert-danger">L'analyse Agentless n'est pas disponible sur le site sélectionné ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
-Déployez en utilisant Agentless ou le Unified Datadog Agent
-: Analysez rapidement l'ensemble de votre infrastructure à la recherche de vulnérabilités, soit en utilisant Agentless, soit en utilisant le Unified Datadog Agent déjà déployé.
+Collecter des données de vulnérabilité avec Agentless Scanning ou l'Unified Datadog Agent
+: Utilisez [Agentless Scanning][11] pour les ressources AWS, Azure et Google Cloud prises en charge sans installer d'Agent sur chaque ressource. Vous pouvez le combiner avec l'[Unified Datadog Agent][12], qui fournit un contexte relatif au host et à l'exécution ainsi que des mises à jour en temps réel.
 
 Inventorier les ressources cloud en temps réel
 : Inventoriez les images de conteneurs, les hosts, les fonctions serverless et tous les packages déployés dans votre infrastructure, en temps réel, et exportez votre SBOM (nomenclature logicielle).
@@ -87,10 +89,10 @@ Utilisez ces tableaux pour décider avec quelle solution commencer :
 | Image de conteneur | Packages de l'OS et packages d'applications, mappés avec une image | Packages de l'OS |
 | Fournisseur cloud | AWS, Azure, GCP | AWS, Azure, GCP, sur site, etc. |
 | Système d'exploitation | Linux, Windows | Linux, Windows |
-| Serverless | AWS Lambda, Amazon ECS Fargate, Azure Container Apps, Azure Container Instances, GCP Cloud Run (déploiement de conteneur uniquement) | Non applicable |
+| Serverless                    | AWS Lambda, Amazon ECS Fargate, Azure Functions, Azure Container Apps, Azure Container Instances, GCP Cloud Run, GCP Cloud Functions                         | Non applicable                 |
 | Registres de conteneurs | Amazon ECR et Google Artifact Registry (en cours d'exécution + au repos) ; Azure Container Registry, Docker Hub, GitHub Container Registry, Microsoft Container Registry et registre Kubernetes (pull authentifié uniquement). Voir [Registres d'images de conteneurs][24] pour plus de détails | Non applicable |
 
-Pour plus d'informations sur la compatibilité, consultez [Cloud Security Vulnerabilities Hosts and Containers Compatibility][13]. Si vous avez besoin d'aide, consultez le [guide de dépannage][14] ou contactez support@datadoghq.com.
+Pour plus d'informations sur la compatibilité, consultez [Cloud Security Vulnerabilities Hosts and Containers Compatibility][13]. Si vous avez besoin d'aide, consultez le [guide de dépannage][14] ou contactez le [support Datadog][26].
 
 ## Détectez, hiérarchisez et corrigez en continu les vulnérabilités exploitables {#continuously-detect-prioritize-and-remediate-exploitable-vulnerabilities}
 La page [{{< ui >}}Cloud Security Vulnerabilities Findings{{< /ui >}}][1] vous aide à enquêter sur les vulnérabilités détectées dans vos images de conteneurs, images de hosts, hosts en cours d'exécution et fonctions serverless à l'aide de fonctionnalités de filtrage et de regroupement.
@@ -107,7 +109,7 @@ Dans [{{< ui >}}Container Images{{< /ui >}}][7], vous pouvez tracer les vulnéra
 
 {{< img src="infrastructure/containerimages/image_layer_vulnerabilities.png" alt="Une liste des vulnérabilités associées à chaque couche d'une image" width="100%">}}
 
-Pour les images de conteneur non aplaties à phase unique construites à partir d'une image de base publique, Datadog identifie automatiquement l'image de base et distingue les vulnérabilités héritées de celle-ci des packages ajoutés par votre image. Lorsque l'attribution est disponible, Datadog affiche le nom et le condensé de l'image de base, indiquant quand la correction nécessite la mise à jour de cette image de base plutôt que la modification du code de l'application. [Voir les images de conteneur dans Datadog][23].
+Pour les images de conteneur non aplaties à phase unique construites à partir d'une image de base publique, Datadog identifie automatiquement l'image de base et distingue les vulnérabilités héritées de celle-ci des packages ajoutés par votre image. Lorsque l'attribution est disponible, Datadog affiche le nom et le condensé de l'image de base, indiquant quand la correction nécessite la mise à jour de cette image de base plutôt que la modification du code de l'application. [Afficher les vulnérabilités héritées des images de base][23].
 
 ## Tracez les vulnérabilités de production jusqu'au code source {#trace-production-vulnerabilities-to-source-code}
 
@@ -115,8 +117,8 @@ Lorsque Datadog détecte une CVE sur une image de conteneur en cours d'exécutio
 
 Pour activer ce mappage du code au cloud, ajoutez des métadonnées de source d'image à vos Container Images. Datadog utilise ces métadonnées pour prévisualiser le Dockerfile dans le panneau Container Image Vulnerabilities. Il affiche également le dépôt, le commit et le chemin d'accès au fichier pour la vulnérabilité. Ajoutez les métadonnées de l'une des deux manières suivantes :
 
-- **Étiquettes de source d'image** : Fusionnez les pull requests que Datadog ouvre depuis la page Cloud Security Setup. Vous pouvez également définir les étiquettes dans votre Dockerfile ou au moment de la génération. Consultez [Liez les Container Images aux Dockerfiles][22].
-- **Annotations d'image OCI** : Ajoutez des annotations lors de la génération de l'image et analysez-la avec Datadog Security CLI. Consultez [Liez le Dockerfile aux vulnérabilités][25] dans le guide d'analyse des Container Images dans le cadre de la CI/CD.
+- **Étiquettes de source d'image** : fusionnez les pull requests que Datadog ouvre depuis la page Cloud Security Setup. Vous pouvez également définir les étiquettes dans votre Dockerfile ou au moment de la construction. Consultez [Associer les Container Images aux Dockerfiles][22].
+- **Annotations d'image OCI** : ajoutez des annotations lors de la construction de l'image et analysez-la avec la CLI Datadog Security. Consultez [Associer le Dockerfile aux vulnérabilités][25] dans le guide d'analyse des Container Images en CI/CD.
 
 ## Automatisation et intégration Jira {#automation-and-jira-integration}
 Intégrez Cloud Security Vulnerabilities à votre workflow quotidien en configurant [{{< ui >}}security notification rules{{< /ui >}}][17] et [automation pipelines][20] :
@@ -140,20 +142,13 @@ Le [{{< ui >}}Infrastructure Packages Catalog{{< /ui >}}][19] fournit un inventa
 {{< img src="security/vulnerabilities/csm_package_explorer_3.png" alt="L'inventaire des packages déployés dans l'infrastructure avec le contexte de vulnérabilité et le pivot vers les ressources qui les utilisent" width="100%">}}
 
 [1]: https://app.datadoghq.com/security/csm/vm
-[2]: https://app.datadoghq.com/containers/images
-[3]: https://app.datadoghq.com/security/csm
-[4]: https://app.datadoghq.com/security/infra-vulnerability?query=asset_type%3AHost&group=none
-[5]: /fr/security/code_security/software_composition_analysis/
-[6]: https://www.datadoghq.com/product/infrastructure-monitoring/
 [7]: https://app.datadoghq.com/container-images
-[9]: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
-[10]: /fr/security/code_security/iast/
 [11]: /fr/security/cloud_security_management/setup/agentless_scanning/
 [12]: /fr/security/cloud_security_management/setup/agent
 [13]: /fr/security/cloud_security_management/vulnerabilities/hosts_containers_compatibility
 [14]: /fr/security/cloud_security_management/troubleshooting/vulnerabilities/
 [17]: https://app.datadoghq.com/security/configuration/notification-rules
-[18]: https://app.datadoghq.com/dash/integration/csm_vulnerabilities?fromUser=true&refresh_mode=sliding&from_ts=1733323465252&to_ts=1733928265252&live=true
+[18]: https://app.datadoghq.com/dash/integration/csm_vulnerabilities
 [19]: https://app.datadoghq.com/security/catalog/libraries
 [20]: /fr/security/automation_pipelines/
 [21]: /fr/security/cloud_security_management/setup/ci_cd
@@ -161,6 +156,8 @@ Le [{{< ui >}}Infrastructure Packages Catalog{{< /ui >}}][19] fournit un inventa
 [23]: https://app.datadoghq.com/security/csm/vm?query=-%40risk.is_image_running%3Afalse%20%40status%3Aopen%20%40risk.has_exploit_available%3Atrue%20%40remediation.is_available%3Atrue%20%40severity%3A%28high%20OR%20critical%29%20%40vulnerability.is_inherited_from_base_image%3Atrue&group=none&order=desc&sort=score
 [24]: /fr/security/cloud_security_management/setup/agentless_scanning/compatibility/#container-image-registries
 [25]: /fr/security/cloud_security_management/setup/ci_cd/#link-dockerfile-to-vulnerabilities
+[26]: /fr/help/
+[27]: /fr/security/cloud_security_management/setup/coverage_data_collection_methods/
 
 ## Pour aller plus loin {#further-reading}
 

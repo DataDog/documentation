@@ -5,21 +5,15 @@ aliases:
 disable_toc: false
 title: Politiques
 ---
-{{< site-region region="gov" >}}
-<div class="alert alert-info">
-App and API Protection est en préversion sur le site Datadog Government US1-FED.
-</div>
-{{< /site-region >}}
-
 Si votre service exécute [un Agent avec Remote Configuration activée et une version du SDK qui la prend en charge][2], vous pouvez bloquer les attaques et les attaquants depuis l'interface utilisateur Datadog sans configuration supplémentaire de l'Agent ou des SDK.
 
-App and API Protection (AAP) Protect vous permet de ralentir les attaques et les attaquants en les _bloquant_. Les traces de sécurité sont bloquées en temps réel par les SDK Datadog. Les blocs sont enregistrés sur la plateforme Datadog, récupérés automatiquement et en toute sécurité par l'Agent Datadog, déployé dans votre infrastructure et appliqués à vos services.
+App and API Protection (AAP) Protect vous permet de ralentir les attaques et les attaquants en les _bloquant_. Les traces de sécurité sont bloquées en temps réel par les SDK Datadog. Les blocs sont enregistrés sur la plateforme Datadog, récupérés automatiquement et en toute sécurité par le Datadog Agent, déployé dans votre infrastructure et appliqués à vos services.
 
 ## Prérequis {#prerequisites}
 
 Pour utiliser les fonctionnalités de protection avec votre service :
 
-- [Mettez à jour votre Agent Datadog][3] vers au moins la version 7.41.1.
+- [Mettez à jour votre Datadog Agent][3] vers au moins la version 7.41.1.
 - [Activez AAP][1].
 - [Activez Remote Configuration][2].
 - Mettez à jour votre SDK vers au moins la version minimale requise pour activer la protection. Pour plus de détails, consultez la section sur la prise en charge des fonctionnalités AAP dans [Compatibilité][12] pour le langage de votre service.
@@ -96,7 +90,7 @@ Le code d'état de réponse HTTP par défaut lors de la présentation de la page
 
 Vous pouvez facultativement masquer le fait que l'attaquant a été détecté et bloqué en remplaçant le code de réponse par `200 OK` ou `404 NOT FOUND` lorsque la page de refus est présentée.
 
-Vous pouvez également rediriger les attaquants vers une page de refus personnalisée, les éloignant ainsi de vos services et infrastructures critiques. Spécifiez une URL de redirection et le type de redirection, par exemple permanente (`301` code de réponse) ou temporaire (`302` code de réponse).
+Vous pouvez également rediriger les attaquants vers une page de refus personnalisée, les éloignant ainsi de vos services et infrastructures critiques. Indiquez une URL de redirection et le type de redirection : `301` (permanente), `302` (ressource trouvée), `303` (voir une autre ressource) ou `307` (redirection temporaire). L'URL de redirection doit être une URL `http` ou `https`, ou un chemin commençant par `/`.
 
 ### Désactiver la protection sur tous les services (Désactivation du mode de protection) {#disable-protection-across-all-services-disabling-protection-mode}
 

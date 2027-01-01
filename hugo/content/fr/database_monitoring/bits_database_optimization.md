@@ -17,7 +17,7 @@ further_reading:
     plus rapide
 title: Bits Database Optimization
 ---
-<div class="alert alert-info">Bits Database Optimization est uniquement disponible pour PostgreSQL et MySQL. Pour demander la prise en charge d'un autre système de gestion de base de données, contactez votre représentant Datadog ou le <a href="/help/">support Datadog</a>.</div>
+<div class="alert alert-info">Bits Database Optimization est disponible pour PostgreSQL, MySQL et SQL Server. Pour demander la prise en charge d'un autre système de gestion de base de données, contactez votre représentant Datadog ou le <a href="/help/">support Datadog</a>.</div>
 
 ## Présentation {#overview}
 
@@ -56,6 +56,26 @@ Chaque requête analysée compte pour cette limite, même lorsqu'aucune optimisa
 
 Bits Database Optimization est facturé en fonction des crédits IA. Pour plus de détails, consultez la [page de tarification des crédits IA][5].
 
+## SQL Server {#sql-server}
+
+### Prérequis {#requirements}
+
+En plus des [prérequis](#prerequisites), SQL Server nécessite :
+
+- **La collecte de schémas** activée sur chaque instance SQL Server. La collecte de schémas est désactivée par défaut pour SQL Server. Définissez `collect_schemas.enabled: true` dans la configuration de l'instance. Voir [Exploration de schémas de base de données][8].
+- **Optimisations continues** activées. Voir [Activer les optimisations continues](#enable-continuous-optimizations). Les optimisations SQL Server proviennent uniquement des optimisations continues.
+
+Si les optimisations continues sont déjà activées, les instances SQL Server éligibles sont incluses automatiquement et utilisent des crédits IA. Pour les exclure, supprimez-les des instances incluses dans le panneau **Configure**.
+
+### Recommandé {#recommended}
+
+- **Datadog Agent 7.86 ou version ultérieure.** La mise à niveau de l'Agent aide Bits Database Optimization à produire des optimisations de meilleure qualité pour SQL Server.
+
+### Limitations {#limitations}
+
+- Les pull requests automatisées ne sont pas disponibles pour SQL Server.
+- Les requêtes qui utilisent des tableaux temporaires ou des variables de tableau ne sont pas analysées.
+
 ## Affichage des optimisations {#viewing-optimizations}
 
 ### Liste des requêtes {#query-list}
@@ -71,7 +91,7 @@ Pour filtrer la liste des requêtes par type d'optimisation, sélectionnez une o
 Le panneau d'optimisation inclut un résumé du problème de requête, la requête optimisée utilisée dans la simulation, et une visualisation de l'impact sur les performances simulé.
 
 Explorez la visualisation de l'impact sur les performances simulé pour plus de détails sur les améliorations :
-  - Survolez le résumé de l'amélioration (par exemple, « 96,9x plus rapide ») pour voir les temps d'exécution avant et après, les lectures logiques et les blocs partagés modifiés. Le tableau affiche la moyenne, la médiane, le P95 et le maximum pour chaque métrique.
+  - Survolez le résumé de l'amélioration (par exemple, 96.9x faster) pour afficher les temps d'exécution avant et après, les lectures logiques et l'activité d'écriture (blocs modifiés pour PostgreSQL, travail d'écriture pour MySQL ou écritures logiques pour SQL Server). Le tableau affiche la moyenne, la médiane, le P95 et le maximum pour chaque métrique.
   - Survolez chaque élément de la visualisation pour voir plus de détails.
 
 {{< img src="database_monitoring/database_optimization_simulated_performance_impact.png" alt="Un exemple de visualisation de l'impact sur les performances simulé, montrant une requête optimisée pour être 96,9x plus rapide." style="width:100%;">}}
@@ -100,3 +120,4 @@ Pour examiner la PR concernant le correctif d'optimisation de votre base de donn
 [5]: https://www.datadoghq.com/pricing/?product=ai-credits#products
 [6]: /fr/bits_ai/
 [7]: https://app.datadoghq.com/databases/optimizations
+[8]: /fr/database_monitoring/schema_explorer/

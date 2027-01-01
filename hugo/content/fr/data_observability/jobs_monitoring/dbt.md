@@ -8,6 +8,9 @@ further_reading:
 - link: /data_observability/
   tag: Documentation
   text: En savoir plus sur Data Observability.
+- link: /monitors/types/data_observability/
+  tag: Documentation
+  text: Monitor Data Observability
 - link: https://www.datadoghq.com/blog/understanding-dbt/
   tag: Blog
   text: 'Comprendre dbt : notions de base et bonnes pratiques'
@@ -60,7 +63,7 @@ Utilisez cette option si vous souhaitez utiliser un jeton de service {{< ui >}}S
 6. Enregistrez le webhook dans dbt Cloud.
 7. Copiez le secret HMAC depuis dbt Cloud, collez-le dans le champ {{< ui >}}HMAC secret from dbt Cloud{{< /ui >}} dans Datadog, puis cliquez sur {{< ui >}}Save{{< /ui >}}.
 
-**Remarque** : Après l'enregistrement, les webhooks que vous créez vous-même peuvent mettre jusqu'à 5 minutes avant de commencer à accepter le trafic provenant de dbt Cloud.
+**Remarque** : Après l'enregistrement, les webhooks que vous créez vous-même peuvent mettre jusqu'à 5 minutes avant de commencer à accepter le trafic provenant de dbt Cloud.
 
 Si vous supprimez ultérieurement une configuration de webhook gérée par l'utilisateur dans Datadog, supprimez manuellement le webhook de dbt Cloud.
 
@@ -73,7 +76,13 @@ Utilisez cette option si vous souhaitez que Datadog crée et maintienne le webho
 
 Ce mode nécessite un jeton dbt Cloud avec des autorisations {{< ui >}}Developer{{< /ui >}} pour le plan dbt Cloud Enterprise ou des autorisations {{< ui >}}Account Admin{{< /ui >}} pour le plan dbt Cloud Team.
 
-## Prochaines étapes {#whats-next}
+## Comment Datadog collecte les exécutions dbt Cloud {#how-datadog-collects-dbt-cloud-runs}
+
+Datadog crée des exécutions de jobs dbt Cloud à partir des événements de webhook. Lorsqu'une exécution démarre, Datadog l'affiche comme étant en cours. Lorsque l'exécution se termine, Datadog récupère les artefacts de l'exécution avec le jeton d'API et ajoute les résultats des modèles et le lignage de l'exécution.
+
+Datadog traite les exécutions dont la connexion dbt Cloud utilise Snowflake, BigQuery, Databricks, Redshift ou ClickHouse. Les exécutions sur d'autres types de connexion n'apparaissent pas dans Datadog. Data Observability pour [ClickHouse Cloud][3] est en préversion.
+
+## Quelle est la prochaine étape {#whats-next}
 
 Après votre prochaine exécution de job dbt, vous devriez commencer à voir les données d'exécution de job et de lignage dans [Datadog Data Observability][2], comme illustré ci-dessous.
 
@@ -81,6 +90,7 @@ Après votre prochaine exécution de job dbt, vous devriez commencer à voir les
 
 [1]: https://app.datadoghq.com/data-obs/settings/integrations
 [2]: https://app.datadoghq.com/data-obs/catalog?integration=dbt
+[3]: /fr/data_observability/quality_monitoring/data_warehouses/clickhouse/
 
 {{% /tab %}}
 
@@ -88,19 +98,21 @@ Après votre prochaine exécution de job dbt, vous devriez commencer à voir les
 
 Suivez les étapes ci-dessous pour connecter dbt Core à Datadog.
 
-**Remarque** : Si vous exécutez dbt Core avec un orchestrateur externe (tel qu'Airflow) et que vous souhaitez corréler les tâches de l'orchestrateur avec les exécutions dbt, suivez d'abord les [instructions d'intégration Airflow][1].
+**Remarque** : Si vous exécutez dbt Core avec un orchestrateur externe (tel qu'Airflow) et que vous souhaitez corréler les tâches de l'orchestrateur avec les exécutions dbt, suivez d'abord les [instructions d'intégration Airflow][1].
 
-## Récupérez votre clé Datadog API {#retrieve-your-datadog-api-key}
+## Récupérez votre clé d'API Datadog {#retrieve-your-datadog-api-key}
 
-1. [Suivez ces instructions][2] pour créer ou récupérer une clé Datadog API.
+1. [Suivez ces instructions][2] pour créer ou récupérer une clé d'API Datadog.
 
 ## Installez openlineage-dbt {#install-openlineage-dbt}
 
 1. Installez le package `openlineage-dbt`. Consultez [Utilisation de dbt avec Amazon MWAA][3] pour configurer ce package dans votre environnement virtuel.
 
    ```shell
-   pip3 install openlineage-dbt>=1.39.0
+   pip3 install "openlineage-dbt>=1.39.0"
    ```
+
+   La version 1.39.0 est le minimum requis pour les exécutions de jobs et le lignage. La détection de dérive CI/CD nécessite la version 1.46.0 ou ultérieure, et les [expositions](#exposures) nécessitent la version 1.52.0 ou ultérieure.
 
 ## Définissez les variables d'environnement {#set-the-environment-variables}
 
@@ -125,13 +137,13 @@ Suivez les étapes ci-dessous pour connecter dbt Core à Datadog.
    export OPENLINEAGE__FACETS__SOURCE_CODE_LOCATION__DISABLED=false
    ```
 
-   Pour les [vérifications CI/CD][8], le numéro de pull request est détecté automatiquement lorsque l'exécution expose `GITHUB_REF` (workflows GitHub Actions déclenchés par une pull request) ou `CI_MERGE_REQUEST_IID` (pipelines de merge request GitLab). Si aucune de ces variables n'est présente, définissez explicitement le numéro de pull request :
+   Pour les [checks de CI/CD][8], le numéro de pull request est détecté automatiquement lorsque l'exécution expose `GITHUB_REF` (workflows GitHub Actions déclenchés par une pull request) ou `CI_MERGE_REQUEST_IID` (pipelines de merge request GitLab). Si aucune de ces variables n'est présente, définissez explicitement le numéro de pull request :
 
    ```shell
    export OPENLINEAGE__FACETS__SOURCE_CODE_LOCATION__PULL_REQUEST_NUMBER=<PR_NUMBER>
    ```
 
-   Si votre job CI s'exécute dans un conteneur qui n'hérite pas du contexte git du runner (par exemple, un workflow GitHub Actions lançant un conteneur), l'URL du dépôt, le SHA du commit et le numéro de pull request ne sont pas détectés automatiquement ; vous devez donc transmettre les trois explicitement. Consultez [Exécution de votre job CI dbt Core dans un conteneur](/data_observability/cicd/#running-your-dbt-core-ci-job-in-a-container).
+   Si votre job CI s'exécute dans un conteneur qui n'hérite pas du contexte git du runner (par exemple, un workflow GitHub Actions lançant un conteneur), l'URL du dépôt, le SHA du commit et le numéro de pull request ne sont pas détectés automatiquement ; vous devez donc transmettre les trois explicitement. Consultez [Exécution de votre job CI dbt Core dans un conteneur](/data_observability/cicd/#running-your-dbt-core-ci-job-in-a-container).
 
 ## Mettez à jour l'appel dbt {#update-the-dbt-invocation}
 
@@ -167,6 +179,25 @@ Après votre prochaine exécution de job dbt, vous devriez commencer à voir les
 {{% /tab %}}
 {{< /tabs >}}
 
+## Exécutions en cours {#in-progress-runs}
+
+Sur la page d'un job dbt dans le catalogue, l'onglet {{< ui >}}Job Runs{{< /ui >}} liste les exécutions qui sont toujours en cours avec un statut `RUNNING`. Leur durée augmente tant que l'exécution se poursuit. Pour afficher uniquement les exécutions en cours, sélectionnez {{< ui >}}RUNNING{{< /ui >}} dans le menu {{< ui >}}Filter status{{< /ui >}}. Les exécutions en cours apparaissent lorsque la période sélectionnée s'étend jusqu'au présent.
+
+{{< img src="data_observability/dbt-job-runs-in-progress.png" alt="L'onglet Job Runs d'une page de job dbt, avec le menu Filter status ouvert et une exécution en cours en haut de la liste." style="width:100%;" >}}
+
+Les moniteurs de durée de job peuvent alerter sur un job dbt alors qu'il est toujours en cours d'exécution. Consultez [Comment la durée du job est évaluée][2].
+
+## Expositions {#exposures}
+
+Datadog affiche les [expositions dbt][1] dans le lignage, en aval des tables dont elles dépendent. L'endroit où Datadog lit les expositions dépend de la façon dont vous exécutez dbt :
+
+- **dbt Cloud** : Datadog lit les expositions à partir du manifeste de chaque exécution réussie. Les exécutions déclenchées par des pull requests, telles que le job CI utilisé par les [vérifications CI/CD][3], ne mettent pas à jour les expositions.
+- **dbt Core** : Datadog lit les expositions à partir de la facette `dbt_exposures` que `openlineage-dbt` 1.52.0 et les versions ultérieures ajoutent aux jeux de données des modèles qui se terminent avec succès. Les versions antérieures n'envoient pas d'expositions. Pour effectuer la mise à niveau, exécutez `pip3 install --upgrade "openlineage-dbt>=1.52.0"`.
+
 ## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
+
+[1]: https://docs.getdbt.com/docs/build/exposures
+[2]: /fr/monitors/types/data_observability/#how-job-duration-is-evaluated
+[3]: /fr/data_observability/cicd/

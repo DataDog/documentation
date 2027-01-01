@@ -21,13 +21,13 @@ further_reading:
   text: Attribuez des tags à toutes les données envoyées par un conteneur
 - link: /containers/troubleshooting/log-collection
   tag: Documentation
-  text: Dépannage de la collecte de logs de conteneurs
+  text: Dépannage de la Log Collection de conteneurs
 - link: https://www.datadoghq.com/blog/eks-fargate-logs-datadog
   tag: Blog
   text: Surveillez les logs d'Amazon EKS sur Fargate avec Datadog
 - link: https://www.datadoghq.com/blog/manage-kubernetes-observability-with-datadoginstrumentation/
   tag: Blog
-  text: Gérez l'observabilité Kubernetes avec DatadogInstrumentation
+  text: Gérer l'observabilité Kubernetes avec DatadogInstrumentation
 - link: https://www.datadoghq.com/architecture/monitoring-container-apps-logs/
   tag: Architecture Center
   text: Surveillance des applications de conteneurs - Logs
@@ -47,7 +47,7 @@ Alternativement, le Datadog Agent peut également collecter des logs en effectua
 
 Avant de commencer la collecte des logs d'application, assurez-vous que le Datadog Agent est en cours d'exécution dans votre cluster Kubernetes.
 
-Pour configurer manuellement la collecte de logs dans le DaemonSet, consultez [Collecte de logs avec DaemonSet][9]. Sinon, suivez les instructions ci-dessous :
+Pour configurer manuellement la Log Collection dans le DaemonSet, consultez [Log Collection avec DaemonSet][9]. Sinon, suivez les instructions ci-dessous :
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
@@ -70,13 +70,13 @@ spec:
       containerCollectAll: true
 ```
 
-Ensuite, appliquez la nouvelle configuration :
+Ensuite, appliquez la nouvelle configuration :
 
 ```shell
 kubectl apply -n $DD_NAMESPACE -f datadog-agent.yaml
 ```
 
-Consultez l'exemple [manifeste avec logs, métriques et collecte APM activés][1] pour un exemple supplémentaire. Vous pouvez définir `features.logCollection.containerCollectAll` sur `true` pour collecter les logs de tous les conteneurs découverts par défaut. Lorsqu'il est défini sur `false` (par défaut), vous devez spécifier les configurations de log Autodiscovery pour activer la collecte des logs. Pour plus d'informations, consultez [Découverte de logs - Filtrage](#filtering).
+Consultez l'exemple [manifeste avec logs, métriques et collecte APM activés][1] pour un exemple supplémentaire. Vous pouvez définir `features.logCollection.containerCollectAll` sur `true` pour collecter par défaut les logs de tous les conteneurs découverts. Lorsqu'il est défini sur `false` (par défaut), vous devez spécifier les configurations de log Autodiscovery pour activer la collecte des logs. Pour plus d'informations, consultez [Découverte de logs - Filtrage](#filtering).
 
 [1]: https://github.com/DataDog/datadog-operator/blob/main/examples/datadogagent/datadog-agent-with-logs-apm.yaml
 {{% /tab %}}
@@ -169,9 +169,9 @@ Le Datadog Agent dans Kubernetes est déployé par un DaemonSet (géré par le D
 
 Lorsque « Container Collect All » est activé, vous pouvez configurer les conteneurs dont vous souhaitez collecter les logs. Cela peut être utile pour empêcher la collecte des logs du Datadog Agent, si vous le souhaitez. Vous pouvez le faire en transmettant des configurations au Datadog Agent pour contrôler ce qu'il récupère, ou en transmettant des configurations au Pod Kubernetes pour exclure certains logs de manière plus explicite.
 
-Lors du filtrage des logs via des méthodes telles que `DD_CONTAINER_EXCLUDE_LOGS` ou `ad.datadoghq.com/logs_exclude`, l'Agent ignore la collecte de logs indépendamment des configurations de collecte de logs explicitement définies dans les [annotations Autodiscovery][19], la [`DatadogInstrumentation` CRD][23] ou les [fichiers de configuration Autodiscovery][20].
+Les exclusions telles que `DD_CONTAINER_EXCLUDE_LOGS` ou `ad.datadoghq.com/logs_exclude` prévalent sur la configuration explicite de collecte de logs, y compris la configuration issue de la [`DatadogInstrumentation` CRD][23], des [annotations Autodiscovery][19] et des [fichiers de configuration Autodiscovery][20].
 
-Lorsque « Container Collect All » est désactivé (par défaut), vous n'avez pas besoin d'ajouter de filtrage car tout est exclu par défaut. Pour inclure la collecte uniquement pour certains pods sélectionnés, vous pouvez activer la configuration des logs via les [annotations Autodiscovery][19], la [`DatadogInstrumentation` CRD][23] ou les [fichiers de configuration Autodiscovery][20] pour les pods souhaités.
+Lorsque Container Collect All est désactivé (par défaut), l'Agent collecte uniquement les logs des conteneurs ayant une configuration de log explicite. Pour collecter les logs de charges de travail sélectionnées, configurez-les avec la [`DatadogInstrumentation` CRD][23], les [annotations Autodiscovery][19] ou les [fichiers de configuration Autodiscovery][20].
 
 Consultez la section [Gestion de la détection des conteneurs][8] (en anglais) pour en savoir plus sur le filtrage.
 
@@ -187,11 +187,64 @@ Le tag `source` peut être important pour vos logs, car les [pipelines de logs p
 
 [Autodiscovery][10] vous permet d'utiliser des modèles pour configurer la collecte de logs et d'autres fonctionnalités sur les conteneurs. Utilisez l'une des méthodes suivantes pour configurer la collecte de logs :
 
-- [Annotations Autodiscovery](#autodiscovery-annotations) (recommandé)
-- [`DatadogInstrumentation` CRD](#datadoginstrumentation-crd) (nouveau)
+- [`DatadogInstrumentation` CRD](#datadoginstrumentation-crd) (recommandé)
+- [Annotations Autodiscovery](#autodiscovery-annotations)
 - [Fichiers de configuration d'Autodiscovery](#autodiscovery-configuration-files)
 
 Il est fortement recommandé de définir un tag `source` et `service` sur ces configurations de log. Faites correspondre le tag `source` à l'un des [pipelines de logs prêts à l'emploi][15] de Datadog afin que vos logs soient automatiquement enrichis ; vous pouvez également trouver une [bibliothèque de pipelines dans Datadog][16]. Le tag `service` alimente le [Unified Service Tagging][4], reliant vos logs aux métriques et aux traces du même service. Si `source` et `service` sont omis, l'Agent revient au tag `service` du Unified Service Tagging (lorsqu'il est défini), et sinon au nom d'image court du conteneur.
+
+<!-- vale Datadog.headings = NO -->
+### `DatadogInstrumentation` CRD {#datadoginstrumentation-crd}
+<!-- vale Datadog.headings = YES -->
+
+Utilisez une ressource `DatadogInstrumentation` pour configurer la collecte de logs sans modifier les modèles de pods des applications. Cette méthode nécessite que la [collecte de logs par l'Agent](#log-collection) soit activée. Créez la ressource dans le même espace de noms que la charge de travail cible.
+
+L'exemple suivant collecte les logs du conteneur `app` dans le Deployment `example` :
+
+```yaml
+apiVersion: datadoghq.com/v1alpha1
+kind: DatadogInstrumentation
+metadata:
+  name: java-logs
+  namespace: <WORKLOAD_NAMESPACE>
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: example
+  config:
+    logs:
+      - containerName: app
+        source: java
+        service: example-app
+        tags:
+          - foo:bar
+```
+
+Enregistrez la ressource sous `java-logs.yaml`, appliquez-la et vérifiez son statut :
+
+```shell
+kubectl apply -f java-logs.yaml
+kubectl describe datadoginstrumentation java-logs -n <WORKLOAD_NAMESPACE>
+```
+
+#### Configurer plusieurs conteneurs {#configure-multiple-containers}
+
+Pour collecter les logs des conteneurs `app` et `proxy` dans le même Deployment, remplacez la section `logs` sous `spec.config` par :
+
+```yaml
+logs:
+  - containerName: app
+    source: java
+    service: example-app
+    tags:
+      - foo:bar
+  - containerName: proxy
+    source: nginx
+    service: example-proxy
+```
+
+Appliquez la ressource mise à jour pour modifier la collecte des logs sans redémarrer les pods de l'application.
 
 ### Annotations d'Autodiscovery {#autodiscovery-annotations}
 
@@ -199,7 +252,7 @@ Avec Autodiscovery, l'Agent recherche automatiquement les modèles d'intégratio
 
 Pour appliquer une configuration spécifique à un conteneur donné, ajoutez l'annotation `ad.datadoghq.com/<CONTAINER_NAME>.logs` à votre Pod avec la configuration de log au format JSON.
 
-**Remarque** : Les annotations d'Autodiscovery identifient les conteneurs par leur nom, **non** par leur image. Il tente de faire correspondre `<CONTAINER_NAME>` au `.spec.containers[i].name`, et non au `.spec.containers[i].image`.
+**Remarque** : Les annotations d'Autodiscovery identifient les conteneurs par leur nom, **non** par leur image. Il tente de faire correspondre `<CONTAINER_NAME>` au `.spec.containers[i].name`, et non au `.spec.containers[i].image`.
 
 <div class="alert alert-info">
 Si vous définissez vos Pods Kubernetes <i>directement</i> (avec <code>kind:Pod</code>), ajoutez les annotations de chaque Pod dans sa section <code>metadata</code> , comme indiqué dans la section suivante.
@@ -207,7 +260,7 @@ Si vous définissez vos Pods Kubernetes <i>directement</i> (avec <code>kind:Pod<
 Si vous définissez vos Pods Kubernetes <i>indirectement</i> (avec des contrôleurs de réplication, des ReplicaSets ou des Deployments), ajoutez les annotations de Pod au modèle de Pod sous <code>.spec.template.metadata</code>.</div>
 
 #### Configurer un seul conteneur {#configure-a-single-container}
-Pour configurer la collecte des logs pour un conteneur donné dans un pod, ajoutez les annotations suivantes à votre pod :
+Pour configurer la collecte des logs pour un conteneur donné dans un pod, ajoutez les annotations suivantes à votre pod :
 
 ```yaml
 apiVersion: v1
@@ -270,30 +323,6 @@ spec:
     # (...)
     - name: '<CONTAINER_NAME_2>'
 # (...)
-```
-
-### CRD DatadogInstrumentation {#datadoginstrumentation-crd}
-
-Au lieu d'annoter vos pods ou déploiements, vous pouvez utiliser une [`DatadogInstrumentation` ressource personnalisée][23] pour configurer la collecte des logs. L'exemple suivant concerne la partie conteneur `app` du Deployment `example` :
-
-```yaml
-apiVersion: datadoghq.com/v1alpha1
-kind: DatadogInstrumentation
-metadata:
-  name: example-logs
-  namespace: <WORKLOAD_NAMESPACE>
-spec:
-  targetRef:
-    apiVersion: apps/v1
-    kind: Deployment
-    name: example
-  config:
-    logs:
-      - containerName: app
-        source: java
-        service: example-app
-        tags:
-          - foo:bar
 ```
 
 ### Fichiers de configuration d'Autodiscovery {#autodiscovery-configuration-files}
@@ -421,7 +450,7 @@ Pour faire correspondre une configuration de log à un ensemble de conteneurs av
 
 ## Collecte de logs avancée {#advanced-log-collection}
 
-Utilisez les étiquettes de log Autodiscovery afin d'appliquer la logique de processing pour la collecte de logs avancée, par exemple :
+Utilisez `spec.config.logs` dans une ressource `DatadogInstrumentation` ou des annotations de log d'Autodiscovery pour appliquer un traitement avancé des logs, par exemple :
 
 * [Filtrer les logs avant de les envoyer à Datadog][5].
 * [Nettoyez les données sensibles de vos logs][6].
@@ -431,11 +460,39 @@ Utilisez les étiquettes de log Autodiscovery afin d'appliquer la logique de pro
 
 Datadog recommande d'utiliser les flux de sortie `stdout` et `stderr` pour les applications conteneurisées, afin de pouvoir configurer la collecte de logs plus automatiquement.
 
-Cependant, l'Agent peut également collecter directement les logs à partir d'un fichier basé sur une annotation. Pour collecter ces logs, utilisez `ad.datadoghq.com/<CONTAINER_NAME>.logs` avec une configuration `type: file` et `path`. Les logs collectés à partir de fichiers avec une telle annotation sont automatiquement tagués avec le même ensemble de tags que les logs provenant du conteneur lui-même. Datadog recommande d'utiliser les flux de sortie `stdout` et `stderr` pour les applications conteneurisées, afin de pouvoir configurer automatiquement la collecte de logs. Pour plus d'informations, consultez les [Configurations recommandées](#recommended-configurations).
+Pour collecter des logs à partir d'un fichier, définissez `type: file` et `path` dans une entrée de log `DatadogInstrumentation` ou une annotation de log d'Autodiscovery. L'Agent ajoute les mêmes tags de conteneur que pour les logs provenant des flux de sortie du conteneur. Pour obtenir des conseils supplémentaires, consultez la section [Configurations recommandées](#recommended-configurations).
 
 Ces chemins de fichiers sont **relatifs** au conteneur de l'Agent. Par conséquent, le répertoire contenant le fichier de log doit être monté à la fois dans le conteneur de l'application et dans celui de l'Agent afin que l'Agent puisse avoir une visibilité appropriée.
 
-Par exemple, vous pouvez le faire avec un volume `hostPath`. Le Pod ci-dessous émet des logs dans le fichier `/var/log/example/app.log`. Cela est effectué dans le répertoire `/var/log/example`, où un volume et un volumeMount ont défini ceci comme un `hostPath`.
+Par exemple, utilisez un volume `hostPath` partagé pour une application qui écrit dans `/var/log/example/app.log` :
+
+{{< tabs >}}
+{{% tab "CRD DatadogInstrumentation" %}}
+
+Appliquez la ressource suivante dans l'espace de noms de la charge de travail ciblée. La charge de travail `logger` doit également écrire ses logs dans `/var/log/example` sur un volume `hostPath`, comme indiqué dans l'onglet **Annotations** :
+
+```yaml
+apiVersion: datadoghq.com/v1alpha1
+kind: DatadogInstrumentation
+metadata:
+  name: logger-logs
+  namespace: <WORKLOAD_NAMESPACE>
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: logger
+  config:
+    logs:
+      - containerName: busybox
+        type: file
+        path: /var/log/example/app.log
+        source: example-source
+        service: example-service
+```
+
+{{% /tab %}}
+{{% tab "Annotations" %}}
 
 ```yaml
 apiVersion: v1
@@ -465,7 +522,10 @@ spec:
          path: /var/log/example
 ```
 
-Le même volume et le même chemin `volumeMount` doivent être définis dans le conteneur de l'Agent pour qu'il puisse lire ce fichier de log.
+{{% /tab %}}
+{{< /tabs >}}
+
+Pour l'une ou l'autre méthode, montez le même répertoire du host dans le conteneur de l'Agent afin qu'il puisse lire le fichier de log :
 
 ```yaml
   containers:
@@ -484,20 +544,35 @@ Le même volume et le même chemin `volumeMount` doivent être définis dans le 
 #### Configurations recommandées {#recommended-configurations}
 - Cette stratégie peut fonctionner pour un pod donné, mais peut devenir fastidieuse avec plusieurs applications utilisant cette stratégie. Vous pouvez également rencontrer des problèmes si plusieurs réplicas utilisent le même chemin de log. Si possible, Datadog recommande de tirer parti de la [variable de modèle Autodiscovery][17] `%%kube_pod_name%%`. Par exemple, vous pouvez définir votre `path` pour référencer cette variable : `"path": "/var/log/example/%%kube_pod_name%%/app.log"`. Votre pod d'application doit alors également écrire ses fichiers de log en respectant ce nouveau chemin. Vous pouvez utiliser l'[API Downward][18] pour aider votre application à déterminer son nom de Pod.
 
-- Lorsque vous utilisez ce type d'annotation avec un conteneur, les logs `stdout` et `stderr` ne sont pas collectés automatiquement depuis le conteneur. Si la collecte à la fois depuis les flux de sortie du conteneur et depuis le fichier est nécessaire, activez-la explicitement dans l'annotation. Exemple :
+- Les configurations de logs de fichiers remplacent la collecte automatique de `stdout` et `stderr` pour ce conteneur. Pour collecter les deux, ajoutez une seconde entrée de log pour les flux de sortie du conteneur. Pour `DatadogInstrumentation`, utilisez les entrées `spec.config.logs` suivantes :
+
   ```yaml
-  ad.datadoghq.com/<CONTAINER_IMAGE>.logs: |
+  logs:
+    - containerName: busybox
+      type: file
+      path: /var/log/example/app.log
+      source: file
+      service: example-service
+    - containerName: busybox
+      source: container
+      service: example-service
+  ```
+
+  Pour les annotations, utilisez :
+
+  ```yaml
+  ad.datadoghq.com/<CONTAINER_NAME>.logs: |
     [
       {"type":"file","path":"/var/log/example/app.log","source":"file","service":"example-service"},
       {"source":"container","service":"example-service"}
     ]
   ```
 
-- Lorsque vous utilisez ce type de combinaison, `source` et `service` n'ont pas de valeur par défaut pour les logs collectés à partir d'un fichier et doivent être explicitement définis dans l'annotation.
+- Définissez `source` et `service` explicitement pour les entrées de logs de fichiers car elles n'ont pas de valeurs par défaut.
 
 ## Dépannage {#troubleshooting}
 
-Pour les étapes de dépannage, consultez [Dépannage de la collecte des logs de conteneur][21].
+Pour les étapes de dépannage, consultez [Dépannage de la Log Collection de conteneur][21].
 
 ## Pour aller plus loin {#further-reading}
 
@@ -507,9 +582,9 @@ Pour les étapes de dépannage, consultez [Dépannage de la collecte des logs de
 [2]: /fr/agent/kubernetes/
 [3]: /fr/integrations/#cat-autodiscovery
 [4]: /fr/getting_started/tagging/unified_service_tagging/?tab=kubernetes
-[5]: /fr/agent/logs/advanced_log_collection/?tab=kubernetes#filter-logs
-[6]: /fr/agent/logs/advanced_log_collection/?tab=kubernetes#scrub-sensitive-data-from-your-logs
-[7]: /fr/agent/logs/advanced_log_collection/?tab=kubernetes#multi-line-aggregation
+[5]: /fr/agent/logs/advanced_log_collection/?tab=annotations#filter-logs
+[6]: /fr/agent/logs/advanced_log_collection/?tab=annotations#scrub-sensitive-data-from-your-logs
+[7]: /fr/agent/logs/advanced_log_collection/?tab=annotations#manually-aggregate-multi-line-logs
 [8]: /fr/agent/guide/autodiscovery-management/
 [9]: /fr/containers/guide/kubernetes_daemonset/#log-collection
 [10]: /fr/getting_started/containers/autodiscovery

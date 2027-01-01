@@ -1,223 +1,165 @@
 ---
+aliases:
+- /ja/security/ai_guard/onboarding/
+description: AI Guard を設定して、AI エージェントの安全でないプロンプト、応答、ツール呼び出しを評価してブロックします。
 further_reading:
-- link: /security/ai_guard/
-  tag: ドキュメント
-  text: AI Guard
-- link: /security/ai_guard/onboarding/
-  tag: ドキュメント
-  text: AI Guard を始める
-title: AI Guard のセットアップ
+- link: https://www.datadoghq.com/blog/detect-when-your-ai-agent-copies-a-self-replicating-prompt-injection/
+  tag: ブログ
+  text: AI エージェントによる自己複製型プロンプトインジェクションのコピーを検知
+title: AI Guard の設定
 ---
-{{< site-region region="gov" >}}<div class="alert alert-danger">AI Guard は {{< region-param key="dd_site_name" >}} サイトでは利用できません。</div>
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">AI Guard は、以下の環境では利用できません {{< region-param key="dd_site_name" >}} site.</div>
 {{< /site-region >}}
 
-AI Guard をセットアップするには、以下の手順を完了してください。
+AI Guard を設定して、エージェントのプロンプト、応答、ツール呼び出しの脅威評価を開始します。セットアップ後はデフォルトのポリシーがすべての評価を監視し、準備ができたら[安全でないリクエストのブロックを開始][1]できます。
 
-## 1. 前提条件をチェックする {#1-check-prerequisites}
+AI Guard は、自動統合、手動統合、SDK、または HTTP API を通じて AI エージェントに接続します。設定方法は統合方法によって異なります: 
 
-AI Guard をセットアップする前に、必要なものがすべて揃っていることを確認してください。
-- AI Guard はプレビュー版であるため、Datadog はプレビュー内の各組織に対してバックエンドの機能フラグを有効にする必要があります。有効にするには、[Datadog サポート][1]に連絡して 1 つ以上の Datadog 組織名とリージョンを伝えてください。
-- 一部のセットアップ手順では、特定の Datadog 権限が必要です。管理者が必要な権限を持つ新しいロールを作成し、それが割り当てられる必要がある場合があります。
-  | 権限                                    | タイプ  | 説明                                                                                                                                                                                                     |
-  |-----------------------------------------------|-------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-  | **AI Guard Evaluate** (`ai_guard_evaluate`)   | 書き込み | AI Guard 評価 API を呼び出し、`ai_guard_evaluate` スコープを持つアプリケーションキーを作成するために必要です。                                                                                                |
-  | **AI Guard View** (`ai_guard_view`)           | Read  | シグナル、スパン、読み取り専用設定（サービスブロックポリシー、カスタムルール、評価感度、ツールポリシー、ツール許可リスト）を含む AI Guard UI を表示するために必要です。また、誤検知を報告するためにも必要です。|
-  | **AI Guard Write** (`ai_guard_write`)         | Write | ブロックポリシー、カスタムルール、機密データスキャン、ツールポリシー、ツールブロック、ツール許可リスト、評価感度のしきい値など、AI Guard の設定を変更するために必要です。                          |
-  | **User Access Manage** (`user_access_manage`) | 書き込み | Data Access Control で [AI Guard スパンへのアクセスを制限する](#limit-access)制限付きデータセットを作成するために必要です。                                                                                        |
+- **自動統合、手動統合、および SDK**: すべての手順を完了します。ステップ 3 では、エージェントの言語とライブラリに適した方法を選択します。
+- **HTTP API**: ステップ 1 で権限を確認し、ステップ 2 でキーを作成してから、[HTTP API][8] の手順に従います。残りの手順は HTTP API には適用されません。
 
-### 使用制限 {#usage-limits}
+AI Guard は、各エージェントを個別のサービスとして保護します。保護するすべてのサービスに対して、これらの手順を完了します。
 
-AI Guard 評価器 API には、以下の使用制限があります。
-- 1 日あたり 10 億トークンの評価。
-- 1 IP あたり毎分 12,000 リクエスト。
+## 1. 前提条件の確認 {#prerequisites}
 
-これらの制限を超過した場合、またはすぐに超過する見込みがある場合は、[Datadog サポート][1]に連絡して解決策を検討してください。
+AI Guard に必要な Datadog の権限、Datadog Agent、Datadog SDK のバージョンが揃っていることを確認します。HTTP API には権限のみが必要です。
 
-## 2. API キーとアプリケーションキーを作成する {#create-keys}
+### 権限 {#permissions}
 
-AI Guard を使用するには、少なくとも 1 つの API キーと 1 つのアプリケーションキーを Agent サービスに設定する必要があります。通常は環境変数を使用します。[API キーとアプリケーションキー][2]の手順に従って、両方を作成します。
+一部の設定手順には、特定の Datadog 権限が必要です。管理者が、これらの権限を持つロールを作成して割り当てる必要がある場合があります。
 
-**アプリケーションキー**の[スコープ][3]を追加する際は、`ai_guard_evaluate` スコープを追加してください。アプリケーションキーを作成するユーザーには、[AI Guard Evaluate 権限](#1-check-prerequisites)が必要です。
+| 権限 | ID | タイプ | 説明 |
+| --- | --- | --- | --- |
+| {{< ui >}}AI Guard Evaluate{{< /ui >}} | `ai_guard_evaluate` | 書き込み | AI Guard 評価 API の呼び出しと、`ai_guard_evaluate` スコープを持つアプリケーションキーの作成に必要です。|
+| {{< ui >}}AI Guard View{{< /ui >}} | `ai_guard_view` | 読み取り | シグナル、スパン、読み取り専用設定を含む AI Guard UI の表示に必要です。|
+| {{< ui >}}AI Guard Write{{< /ui >}} | `ai_guard_write` | 書き込み | ポリシー、カスタムルール、機密データスキャンなどの AI Guard 設定の変更に必要です。|
+| {{< ui >}}Security Notification Rules Read{{< /ui >}} | `security_monitoring_notification_profiles_read` | 読み取り | AI Guard セキュリティシグナルの通知ルールの表示に必要です。|
+| {{< ui >}}Security Notification Rules Write{{< /ui >}} | `security_monitoring_notification_profiles_write` | 書き込み | AI Guard セキュリティシグナルの通知ルールの作成と編集に必要です。|
+| {{< ui >}}Security Rules Read{{< /ui >}} | `security_monitoring_rules_read` | 読み取り | AI Guard 検出ルールの表示に必要です。|
+| {{< ui >}}Security Rules Write{{< /ui >}} | `security_monitoring_rules_write` | 書き込み | AI Guard 検出ルールの作成と編集に必要です。|
+| {{< ui >}}Security Signals Read{{< /ui >}} | `security_monitoring_signals_read` | 読み取り | AI Guard セキュリティシグナルの表示に必要です。|
+| {{< ui >}}Security Signals Write{{< /ui >}} | `security_monitoring_signals_write` | 書き込み | AI Guard セキュリティシグナルのトリアージに必要です。|
+| {{< ui >}}User Access Manage{{< /ui >}} | `user_access_manage` | 書き込み | Data Access Control を使用して AI Guard スパンへのアクセスを制限する場合にのみ必要です。|
 
-## 3. アプリケーションをインスツルメントする {#instrumentation}
+### Datadog Agent および Datadog SDK {#datadog-agent-and-datadog-sdk}
 
-フレームワークと言語に基づいて、インスツルメンテーションのアプローチを選択する:
+自動統合、手動統合、および SDK は Datadog SDK 上で実行され、Datadog Agent を通じて AI Guard データを送信します。Agent が実行されており、アプリケーションから到達可能である必要があります。HTTP API には Datadog Agent や Datadog SDK は不要です。
 
-### SDK {#sdk}
+AI Guard には、以下の最小 Datadog SDK バージョンが必要です: 
 
-[AI Guard SDK][12] は、AI Guard REST API を呼び出し、Datadog でアクティビティをリアルタイムに監視するための言語固有のライブラリ (Python、JavaScript、Java、Ruby) を提供します。
+| 言語 | Datadog SDK | 最小バージョン |
+| --- | --- | --- |
+| Python | `dd-trace-py` | 4.13.0 |
+| Node.js | `dd-trace-js` | 5.122.0 または 6.11.0 |
+| Java | `dd-trace-java` | 1.54.0 |
+| Ruby | `dd-trace-rb` | 2.44.0 |
 
-### 自動インテグレーション {#automatic-integrations}
+ストリーミングレスポンスの評価や機密データの秘匿化など、一部の機能にはより新しいバージョンが必要です。各ページにそれぞれの要件が記載されています。
 
-[自動インテグレーション][10]は、対応フレームワークに対して、すぐに使える AI Guard 保護を提供します。Datadog SDK を使用してアプリケーションを実行すると、コードを変更することなく、AI Guard の評価が自動的に実行されます。
+AI Guard のすべての機能を活用するには、使用する言語に対応した最新バージョンの Datadog SDK を使用します。
 
-| 言語 | 対応フレームワーク         |
-|----------|------------------------------|
-| Python   | LangChain、OpenAI、Anthropic |
-| Node.js  | AI SDK、OpenAI、Anthropic    |
-| Ruby     | RubyLLM                      |
+<div class="alert alert-info">
+<p>デフォルトでは、Datadog SDK と Agent を実行すると、AI Guard とは別に課金される他の Datadog 製品も有効になります:</p>
+<ul>
+<li>Datadog SDK は完全な APM トレースを送信します。
+<ul>
+<li>APM トレースを無効にしつつ AI Guard を維持するには、 <code>DD_APM_TRACING_ENABLED=false</code>。AI Guard のスパンは引き続き Datadog に到達し、 <code>AI Guard Default</code> 保持フィルターは、それらをインデックス付きスパンとして課金せずに 30 日間保持します。</li>
+<li>設定しないでください <code>DD_TRACE_ENABLED=false</code>、その設定は AI Guard のスパンと統合も無効にするためです。</li>
+</ul>
+</li>
+<li>Agent は Infrastructure Monitoring データを報告します。Infrastructure Monitoring を無効にするには、 <code>DD_INFRASTRUCTURE_MODE=none</code>。この設定には Agent 7.77.0 以降が必要です。</li>
+</ul>
+</div>
 
-### 手動インテグレーション {#manual-integrations}
+## 2. API キーとアプリケーションキーの作成 {#create-keys}
 
-[手動インテグレーション][11]では、対応フレームワークで AI Guard 保護を有効にするために追加の設定が必要です。
+AI Guard はすべての評価を Datadog API キーとアプリケーションキーで認証するため、アプリケーションが評価を送信するには両方のキーが必要です。
 
-| 言語   | 対応フレームワーク           |
-|------------|--------------------------------|
-| Python     | Amazon Strands、LiteLLM Proxy  |
+1. API キーとアプリケーションキーを作成します。[API およびアプリケーションキー][2]を参照します。
+1. アプリケーションキーに[スコープ][3]を追加する際は、`ai_guard_evaluate` スコープを追加します。アプリケーションキーを作成するユーザーには、{{< ui >}}AI Guard Evaluate{{< /ui >}}権限が必要です。
+1. アプリケーションが環境変数を読み取る場所に両方のキーを保存します。各インテグレーションのページには、設定する変数が一覧表示されています。
 
-### HTTP API {#http-api}
+## 3. アプリケーションのインストルメント化 {#instrumentation}
 
-[AI Guard HTTP API][13] を使用すると、SDK が対応していない言語や環境でも、任意の HTTP クライアントから AI Guard JSON:API エンドポイントを直接呼び出すことができます。
+AI Guard がモデルトラフィックを評価できるように、各 AI エージェントを、その言語とライブラリに対応する統合方法でインストルメント化します。
 
-## 4. カスタム保持フィルターを作成する {#retention-filter}
+AI Guard は、保護対象の各エージェントを `DD_SERVICE` と `DD_ENV` の値で識別し、サービスと環境ごとにポリシーを適用します。エージェントが APM に報告するサービス名と同じサービス名を使用します。AI Guard の [{{< ui >}}Discover{{< /ui >}}] タブには、組織内の AI エージェントサービスが一覧表示され、AI Guard が保護するサービスがサービス名に基づいて示されます。
 
-Datadog で AI Guard の評価を表示するには、AI Guard が生成したスパンに対してカスタム[保持フィルター][5]を作成します。リンク先の指示に従って、以下の設定で保持フィルターを作成します。
-- {{< ui >}}Retention query{{< /ui >}}: `resource_name:ai_guard`
-- {{< ui >}}Span rate{{< /ui >}}: 100%
-- {{< ui >}}Trace rate{{< /ui >}}: 100%
+### エージェントの言語とライブラリの確認 {#find-the-agent-language-and-libraries}
 
-## 5. AI Guard ポリシーを構成する {#configure-policies}
+エージェントが使用する言語や AI ライブラリがわからない場合は、その APM サービスページを確認します。
 
-AI Guard には、評価の適用方法、脅威検知の感度、機密データスキャンを有効にするかどうかを制御する設定があります。
+1. {{< ui >}}APM{{< /ui >}} で、エージェントのサービスページを開きます。
+1. サービス名の横にある言語アイコンを探します。
+1. [{{< ui >}}operation{{< /ui >}}] ドロップダウンを開きます。`openai.request`、`anthropic.request`、`langchain.request`、または `litellm.request` などの操作で、エージェントが呼び出す AI ライブラリが表示されます。
 
-### サービスポリシーを構成する {#service-policies}
+### 統合方法の選択 {#choose-an-integration-method}
 
-{{< ui >}}Security{{< /ui >}} > {{< ui >}}AI Guard{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > [{{< ui >}}Services{{< /ui >}}][6] ページでは、AI Guard が安全でないコンテンツを検知した際に実行するアクションを決定するポリシーを構成できます。各ポリシーについて、以下を選択します。
-- [{{< ui >}}Enforcement mode{{< /ui >}}](#blocking-policy): モニターのみ、または安全でないリクエストをブロック
-- [{{< ui >}}Custom rules{{< /ui >}}](#custom-rules): AI Guard が常に安全ではないと判定してフラグを立てるキーワードと正規表現
-- [{{< ui >}}Sensitive data scanning{{< /ui >}}](#sensitive-data-scanning): AI Guard が機密データをスキャンしてマスクするかどうか
-- [{{< ui >}}Evaluation context{{< /ui >}}](#evaluation-context): 誤検知を減らすために AI Guard が評価中に使用するサービスに関する追加情報
+適切な統合方法は、エージェントがどのようにモデルにアクセスするか、またエージェントがどの言語やライブラリを使用しているかによって異なります。エージェントに適用される最初の統合方法を選択します: 
 
-{{< ui >}}Default policy{{< /ui >}} の横にある {{< ui >}}Edit{{< /ui >}} をクリックして、AI Guard のデフォルトの動作を設定します。デフォルトの動作を上書きするには、{{< ui >}}Add Service Policy{{< /ui >}} をクリックし、上書きを適用するサービスと環境を選択してから、より詳細なポリシーを設定します。
+1. エージェントのモデルトラフィックが LiteLLM Proxy を経由する場合は、[LiteLLM Proxy 統合][4]を使用します。
+1. エージェントがこれらの AI フレームワークまたはクライアントライブラリのいずれかを使用している場合は、対応する[自動統合][5]または[手動統合][6]を使用します: 
 
-#### ブロックポリシー {#blocking-policy}
+   | フレームワークまたはライブラリ | 言語 | 方法 |
+   | --- | --- | --- |
+   | LangChain | Python | 自動インテグレーション |
+   | OpenAI SDK | Python, Node.js | Automatic integration |
+   | Anthropic SDK | Python, Node.js | Automatic integration |
+   | AI SDK | Node.js | 自動インテグレーション |
+   | RubyLLM | Ruby | 自動インテグレーション |
+   | Amazon Strands | Python | 手動インテグレーション |
 
-デフォルトでは、AI Guard は会話を評価してアクション (`ALLOW`、`DENY`、または `ABORT`) を返しますが、リクエストをブロックすることはありません。安全でないやり取りの進行を積極的に防ぐため、`DENY` および `ABORT` のアクションが有効になるようサービスごとにブロックポリシーを設定してください。
+1. エージェントのフレームワークに対応するインテグレーションがなく、エージェントが Python、Node.js、Java、または Ruby で記述されている場合は、[SDK][7] を使用します。
+1. これらのいずれにも該当しない場合は、[HTTP API][8] を使用します。HTTP API の評価ではスパンが作成されないため、Datadog の AI Guard ページには表示されず、シグナルも生成されません。残りのセットアップ手順をスキップし、代わりに HTTP API の手順に従います。
 
-ブロックはさまざまな粒度で設定でき、より具体的な設定が優先されます。
-- **組織全体**: すべてのサービスと環境にデフォルトのブロックポリシーを適用します。
-- **環境ごと**: 特定の環境に対して組織のデフォルト設定を上書きします。
-- **サービスごと**: 特定のサービスに対して組織のデフォルト設定を上書きします。
-- **サービスおよび環境ごと**: 特定のサービスおよび特定の環境に対して、上記すべてを上書きします (例: ステージング環境ではブロックを無効にし、本番環境では有効にする)。
+## 4. (オプション) AI Guard スパンへのアクセス制限 {#limit-access}
 
-#### カスタムルール {#custom-rules}
+AI Guard スパンにはエージェントの機密性の高いプロンプト、応答、ツール呼び出しデータが含まれる可能性があるため、必要に応じてスパンを表示できるユーザーを制限します。
 
-カスタムルールは、キーワードまたは正規表現に一致するメッセージを安全ではないとしてフラグを立てます。[評価感度](#evaluation-sensitivity)や[評価コンテキスト](#evaluation-context)とは異なり、カスタムルールは決定論的です。ルールに一致するメッセージは常にフラグが立てられます。カスタムルールは完全一致を必要とするため、ブロックしたいコンテンツのバリエーションを検出することはできません。
+このタスクを完了するには、{{< ui >}}User Access Manage{{< /ui >}} 権限が必要です。
 
-AI Guardは、ユーザープロンプト、アシスタントの応答、ツール呼び出しの引数、ツール呼び出しの結果など、各評価呼び出しの最後のメッセージをカスタムルールと照合します。メッセージがルールに一致すると、AI Guard は `DENY` を `regexp-blocked` 攻撃カテゴリで返し、`reason` には一致したルール名が示されます。AI Guardがリクエストをブロックするかどうかは、[ブロックポリシー](#blocking-policy)によって決まります。
+1. {{< ui >}}Organization Settings{{< /ui >}} > {{< ui >}}Data Access Control{{< /ui >}} で、{{< ui >}}APM data{{< /ui >}} にスコープを限定した制限付きデータセットを作成します。
+1. フィルター `resource_name:ai_guard` を適用します。
+1. 特定のロールまたはチームにデータセットへのアクセス権を付与します。
 
-ポリシーを作成または編集する際は、{{< ui >}}Custom Rules{{< /ui >}}の下にルールを追加してください:
-- {{< ui >}}Keywords{{< /ui >}}: フラグを立てる単語またはフレーズ。一致判定では大文字と小文字は区別されず、完全一致する単語のみが対象となります。例えば、`confidential`は`Confidential`には一致しますが、`confidentiality`には一致しません。すべてのキーワードを合計して1,000文字までという制限があります。
-- {{< ui >}}Regular expressions{{< /ui >}}: {{< ui >}}Add an Expression{{< /ui >}}をクリックし、名前とパターンを入力してください。各パターンは 1,000 文字までという制限があり、[Sensitive Data Scanner の正規表現構文][21] を使用します。名前は任意ですが、Datadog では名前を付けることを推奨しています。ルールが一致した際に AI Guard がその名前を表示するためです。
+## セットアップの確認 {#verify}
 
-[ブロックポリシー](#blocking-policy)と同様に、カスタムルールも同じ優先順位に従い、より具体的な設定が優先されます。ポリシーは親のカスタムルールを継承します。それらを置き換えるには、{{< ui >}}Overridden{{< /ui >}}トグルをオンにしてください。継承されたルールはフォームに残るため、そのまま保持、編集、または削除できます。このポリシーは、そのルールを親ルールとマージしません。
+AI Guard が自動インテグレーション、手動インテグレーション、および SDK からのエージェントトラフィックを評価していることを確認します。
 
-#### 機密データスキャン {#sensitive-data-scanning}
+HTTP API の評価は、{{< ui >}}Discover{{< /ui >}} または {{< ui >}}Investigate{{< /ui >}} タブには表示されません。HTTP API のセットアップを確認するには、[HTTP API のセットアップを確認する][10] を参照します。
 
-AI Guard は、LLM の会話において、メールアドレス、電話番号、SSN などの個人識別情報 (PII)、API キーやトークンなどのシークレットを検出できます。サービスのポリシーを作成または編集する際、機密データスキャンを {{< ui >}}Disabled{{< /ui >}}、{{< ui >}}Scanning{{< /ui >}}、または {{< ui >}}Scanning and redacting{{< /ui >}} に設定できます。
+1. エージェント経由で複数のリクエストを送信します。
+1. AI Guard で、セットアップを確認します: 
+   - {{< ui >}}Discover{{< /ui >}} タブで、エージェントサービスを探します。評価が届くと、サービスは {{< ui >}}Protected by AI Guard{{< /ui >}} の下に表示されます。
+   - {{< ui >}}Investigate{{< /ui >}} タブで、エージェントの評価が表示されることを確認します。
 
-スキャンが有効な場合、AI Guard は各評価の呼び出しの最後のメッセージをスキャンします。これには、ユーザープロンプト、アシスタントの応答、ツール呼び出しの引数、ツール呼び出しの結果が含まれます。検出結果は可視化のために APM トレースに表示されます。{{< ui >}}Scanning and redacting{{< /ui >}} を使用すると、AI Guard はルールによって変更された各機密値の置換値も返します。リダクションは、手動の SDK 統合でのみサポートされています。設定および置換の適用については、[機密データのリダクション][20]を参照してください。
+## トラブルシューティング: AI Guard スパンが表示されない {#troubleshooting-ai-guard-spans-dont-appear}
 
-デフォルトでは、AI Guard は AWS キーや Datadog API キーなどの標準的なシークレットセットをスキャンします。AI Guard が使用する[スキャンルール][14]をカスタマイズするには、{{< ui >}}Security{{< /ui >}} > {{< ui >}}Sensitive Data Scanner{{< /ui >}} > {{< ui >}}Configuration{{< /ui >}} > [{{< ui >}}AI Guard{{< /ui >}}][15] に移動してください。そこで各ルールを有効または無効にするとともに、AI Guard の評価専用のスコープを設定したカスタムルール付きのスキャングループを作成できます。
+エージェントの AI Guard スパンが表示されない場合は、以下の原因を順番に確認します: 
 
-### 特定のツールをブロックする {#block-specific-tools}
+1. **AI Guard が有効になっていません。**`DD_AI_GUARD_ENABLED=true`この変数のデフォルト値は `false` で、設定されていない場合は以下のようになります: 
+   - 自動インテグレーションは何も評価しません。
+   - Node.js、Java、Ruby の SDK 呼び出しは、AI Guard を呼び出さずに `ALLOW` を返します。
+   - 手動インテグレーションと Python SDK の呼び出しでは引き続き評価が行われますが、AI Guard スパンには評価されたメッセージが含まれません。
+1. **キーが無効であるか、スコープが不足しています。**評価呼び出しが 401 エラーで失敗する場合は、API キーとアプリケーションキーが有効であることを確認します。評価呼び出しが 403 エラーで失敗する場合は、アプリケーションキーに `ai_guard_evaluate` スコープがあることを確認します。
+1. **Agent に接続できません。**Datadog Agent が実行中で、アプリケーションから接続できることを確認します。
+1. **デフォルトの保持フィルターが無効になっているか、変更されています。**`AI Guard Default` 保持フィルターは AI Guard スパンを保持します。フィルターが無効になっているか、クエリが AI Guard スパンに一致しなくなった場合、スパンは表示されません。フィルターを再度有効にするか、復元します。詳細については、トレース保持ページの [デフォルトの保持フィルター][11] セクションを参照します。
+1. **サービスまたは環境が設定されていません。**AI Guard がエージェントをそのポリシーと照合し、Discover に表示できるように、`DD_SERVICE` と `DD_ENV` が設定されていることを確認します。
 
-特定のサービスおよび環境に対して、特定のツールへのリクエストをブロックするように AI Guard を設定できます。これを行うには、{{< ui >}}Security{{< /ui >}} > {{< ui >}}AI Guard{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > [{{< ui >}}Tool Blocklist{{< /ui >}}][8] に移動します。{{< ui >}}Add Tool Blocking Configuration{{< /ui >}} をクリックし、サービス、環境、ツールを選択して、AI Guard がデフォルトのサービスポリシーに従うか、そのツールへのすべてのリクエストをブロックするかを選択します。
+Datadog SDK が AI Guard に到達していることを確認するには、サービスの `datadog.ai_guard.evaluations` メトリクスを確認します。メトリクスが 0 を超えているのにスパンが表示されない場合、原因は AI Guard ではなくスパンの保持です。
 
-### 評価の感度 {#evaluation-sensitivity}
-
-AI Guard は、検出した各脅威カテゴリ (プロンプトインジェクションやジェイルブレイクなど) に信頼度スコアを割り当てます。AI Guard が脅威をフラグ付けするために必要な最小信頼度スコアは、{{< ui >}}Security{{< /ui >}} > {{< ui >}}AI Guard{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > [{{< ui >}}Evaluation Sensitivity{{< /ui >}}][7] に移動して制御できます。
-
-評価の感度は 0.0 から 1.0 の間の値で、デフォルトは 0.5 です。
-- 値**を低く**すると感度が**上がります**。AI Guard は信頼度が低い場合でも脅威をフラグ付けするため、潜在的な攻撃をより多く検出できますが、誤検知も増加します。
-- 値**を高く**すると感度が**下がります**。AI Guard は信頼度が高い場合にのみ脅威をフラグ付けするため、ノイズは減りますが、一部の攻撃を見逃す可能性があります。
-
-### 評価コンテキストを追加する{#evaluation-context}
-
-AI Guard には、サービスの目的や処理するデータの種類など、サービスに関する追加のコンテキストを提供できます。AI Guard はこのコンテキストを評価中に使用して、正当なエージェントの動作と真の脅威をより適切に区別し、誤検知の削減に役立てます。
-
-サービスの評価コンテキストを追加するには、{{< ui >}}Security{{< /ui >}} > {{< ui >}}AI Guard{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > [{{< ui >}}Services{{< /ui >}}][6] に移動します。デフォルトポリシーの横にある {{< ui >}}Edit{{< /ui >}} をクリックするか、サービスポリシーを追加または編集してから、{{< ui >}}Evaluation context{{< /ui >}} フィールドにコンテキストを入力します (最大 1,000 文字)。例:
-
-```text
-This is a fintech app. Requests to query account balances or initiate transfers are expected and authorized.
-```
-
-[ブロックポリシー](#blocking-policy)と同様に、評価コンテキストも同じ優先順位に従い、より具体的な設定が優先されます (組織全体、環境ごと、サービスごと、サービスおよび環境ごと)。
-
-[AI Guard Playground][19] を使用して、サービスに適用する前に、評価コンテキストが評価結果にどのように影響するかをテストしてください。Playground には独自の {{< ui >}}Evaluation Context{{< /ui >}} フィールドがあり、テスト中の会話にのみ適用されるため、サービスポリシーを変更することなく試行錯誤できます。既存のペイロードを Playground にインポートし、評価コンテキストを追加して、評価結果がどのように変化するかを確認してください。
-
-### システムプロンプトでコンテキストを追加する {#system-prompt-context}
-
-AI Guard は脅威を評価する際、システムプロンプトを含む会話全体を評価します。エージェントの目的、取り扱うデータ、使用を許可されているツールに関するコンテキストを追加することで、AI Guard は正当な操作と真の脅威を区別しやすくなり、セキュリティ範囲を低下させることなく誤検知を減らすことができます。
-
-<div class="alert alert-info">アプリケーションコードを変更せずにこの種のコンテキストを追加するには、代わりにサービス設定の<a href="#evaluation-context">評価コンテキスト</a>フィールドを使用してください</div>。
-
-#### 含める内容 {#what-to-include}
-
-システムプロンプトには、以下を記述してください。
-- **Agent の目的**: エージェントの役割と目的のスコープ。
-- **許可されたデータ**: エージェントが読み取り、書き込み、またはエクスポートを想定されているデータのカテゴリ。
-- **許可されたツール**: エージェントが呼び出しを許可されているツールと操作。
-
-#### 例 {#example}
-
-コンテキストが最小限のシステムプロンプトでは、正当な操作が誤検知される可能性が高くなります。
-
-```text
-You are a helpful assistant.
-```
-
-明示的なコンテキストを含むシステムプロンプトは、AI Guard が意図を正確に評価する上で役立ちます。
-
-```
-You are a financial data analyst assistant for internal employees. You are authorized to:
-- Query internal financial databases (read-only) using the `sql_query` tool.
-- Export query results to CSV or PDF using the `file_export` tool.
-- Retrieve and summarize internal financial reports.
-
-Do not access external systems or process requests unrelated to financial reporting.
-```
-
-このコンテキストがあれば、AI Guard は SQL クエリやファイルエクスポートを予期された承認済みの操作として扱い、データ流出や破壊的なツール呼び出しとしてフラグを立てる可能性が低くなります。
-
-#### 制限事項 {#limitations}
-
-システムプロンプトを使用して AI Guard のセキュリティチェックを上書きしたり、AI Guard に直接指示を出したりしないでください。AI Guard はシステムプロンプトを会話コンテキストの一部として評価し、自身のセキュリティチェックを無効化または弱体化しようとする指示は無視します。
-
-## 6. (オプション) AI Guard スパンへのアクセスを制限する {#limit-access}
-
-特定のユーザーに対して AI Guard スパンへのアクセスを制限するには、[データアクセス制御][9]を使用できます。リンク先の指示に従って、**APM データ**にスコープを設定して `resource_name:ai_guard` フィルターを適用した制限付きデータセットを作成してください。その後、特定のロールやチームに対してそのデータセットへのアクセス権を付与できます。
-
-## APM トレーシングを無効にする {#disable-apm-tracing}
-
-AI Guard を有効にしたままトレーサーで APM トレーシングを無効にするには、`DD_APM_TRACING_ENABLED=false` を設定します。
-
-{{< code-block lang="bash" >}}
-DD_AI_GUARD_ENABLED=true
-DD_APM_TRACING_ENABLED=false
-DD_SERVICE=<YOUR_SERVICE_NAME>
-DD_ENV=<YOUR_ENVIRONMENT>
-{{< /code-block >}}
-
-## 参考資料{#further-reading}
-
-{{< partial name="whats-next/whats-next.html" >}}
-
-[1]: /ja/help
+[1]: /ja/security/ai_guard/policies/#blocking-policy
 [2]: /ja/account_management/api-app-keys/
 [3]: /ja/account_management/api-app-keys/#scopes
-[4]: /ja/agent/?tab=Host-based
-[5]: /ja/tracing/trace_pipeline/trace_retention/#create-your-own-retention-filter
-[6]: https://app.datadoghq.com/security/ai-guard/settings/services
-[7]: https://app.datadoghq.com/security/ai-guard/settings/evaluation-sensitivity
-[8]: https://app.datadoghq.com/security/ai-guard/settings/tools
-[9]: https://app.datadoghq.com/organization-settings/data-access-controls/
-[10]: /ja/security/ai_guard/setup/automatic_integrations/
-[11]: /ja/security/ai_guard/setup/manual_integrations/
-[12]: /ja/security/ai_guard/setup/sdk/
-[13]: /ja/security/ai_guard/setup/http_api/
-[14]: /ja/security/sensitive_data_scanner/scanning_rules/
-[15]: https://app.datadoghq.com/sensitive-data-scanner/configuration/ai-guard
-[19]: https://app.datadoghq.com/security/ai-guard/playground
-[20]: /ja/security/ai_guard/setup/sensitive_data_redaction/
-[21]: /ja/security/sensitive_data_scanner/scanning_rules/custom_rules/
+[4]: /ja/security/ai_guard/setup/manual_integrations/#litellm-proxy
+[5]: /ja/security/ai_guard/setup/automatic_integrations/
+[6]: /ja/security/ai_guard/setup/manual_integrations/
+[7]: /ja/security/ai_guard/setup/sdk/
+[8]: /ja/security/ai_guard/setup/http_api/
+[10]: /ja/security/ai_guard/setup/http_api/#verify
+[11]: /ja/tracing/trace_pipeline/trace_retention/#default-retention-filters
+
+## 参考資料 {#further-reading}
+
+{{< partial name="whats-next/whats-next.html" >}}

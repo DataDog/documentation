@@ -21,6 +21,9 @@ further_reading:
 - link: /account_management/rbac/permissions
   tag: Documentation
   text: Découvrir la liste des permissions disponibles
+- link: /account_management/rbac/mcp_access/
+  tag: Documentation
+  text: Access Control pour le MCP
 - link: /account_management/saml/
   tag: Documentation
   text: Activer l'authentification unique avec SAML
@@ -40,6 +43,8 @@ Datadog implémente un système flexible de gestion de l'accès. Celui-ci vous p
 Les utilisateurs à la recherche de fonctionnalités de base ont accès à OOTB [rôles](#role-based-access-control) avec [permissions][1]. Pour plus de flexibilité, créez vos propres [rôles personnalisés](#custom-roles) afin de combiner des autorisations dans de nouveaux rôles. Les autorisations attachées à un rôle personnalisé s'appliquent à toutes les ressources d'un type de ressource particulier.
 
 Le [contrôle d'accès granulaire][2] offre encore plus de flexibilité. Il permet aux organisations et utilisateurs et de contrôler l'accès à chaque dashboard, notebook et autre ressource.
+
+Pour contrôler l'accès via le Datadog MCP Server, consultez [Access Control pour le MCP][12].
 
 ## Contrôle d'accès basé sur les rôles {#role-based-access-control}
 
@@ -82,7 +87,7 @@ Vous pouvez également effectuer un appel POST sur l'[endpoint d'API Create Role
 {{< tabs >}}
 {{% tab "Application Datadog" %}}
 
-Pour créer un rôle personnalisé :
+Pour créer un rôle personnalisé :
 
 1. Accédez à votre [page Rôles Datadog][1].
 2. Sélectionnez {{< ui >}}New Role{{< /ui >}} dans le coin supérieur droit de la page.
@@ -110,7 +115,7 @@ Pour découvrir un exemple de création de rôle avec l'API, consultez la [docum
 {{< tabs >}}
 {{% tab "Application Datadog" %}}
 
-Pour modifier un rôle personnalisé :
+Pour modifier un rôle personnalisé :
 
 1. Accédez à votre [page Rôles Datadog][1].
 2. Sélectionnez le bouton de modification sur le rôle que vous souhaitez modifier.
@@ -138,7 +143,7 @@ Pour découvrir un exemple de mise à jour de rôle avec l'API, consultez la [do
 {{< tabs >}}
 {{% tab "Application Datadog" %}}
 
-Pour dupliquer un rôle existant :
+Pour dupliquer un rôle existant :
 
 1. Accédez à votre [page Rôles Datadog][1].
 2. Survolez le rôle que vous souhaitez cloner. Une série de boutons apparaît sur la droite.
@@ -164,7 +169,7 @@ Pour découvrir un exemple de duplication de rôle avec l'API, consultez la [doc
 {{< tabs >}}
 {{% tab "Application Datadog" %}}
 
-Pour supprimer un rôle personnalisé :
+Pour supprimer un rôle personnalisé :
 
 1. Accédez à votre [page Rôles Datadog][1].
 2. Survolez le rôle que vous souhaitez supprimer. Une série de boutons apparaît sur la droite.
@@ -214,3 +219,4 @@ Lorsque vous créez ou mettez à jour un rôle sur le site de Datadog, vous pouv
 [9]: https://app.datadoghq.com/organization-settings/
 [10]: /fr/api/latest/roles/#create-role
 [11]: /fr/notebooks
+[12]: /fr/account_management/rbac/mcp_access/

@@ -3,36 +3,41 @@ further_reading:
 - link: /opentelemetry/setup/collector_exporter/
   tag: ドキュメント
   text: OpenTelemetry Collector のセットアップ
+- link: /opentelemetry/integrations/opamp_extension/
+  tag: ドキュメント
+  text: OpAMP Extension
 - link: /infrastructure/list/
   tag: ドキュメント
-  text: インフラストラクチャーリスト
+  text: Infrastructure List
 - link: /infrastructure/resource_catalog/
   tag: ドキュメント
   text: Resource Catalog
-title: Datadog 拡張機能
+title: Datadog Extension
 ---
 ## 概要 {#overview}
 
-OpenTelemetry Collector Contrib [モジュール v0.129.0][4] 以降では、Datadog Extension は OpenTelemetry Collector の [contrib ディストリビューション][5] に含まれています。また、OpenTelemetry Collector の [カスタムビルド][6] でも利用可能です。[DDOT Collector][8] では、この拡張機能は自動的に有効になります。
+OpenTelemetry Collector Contrib [modules v0.129.0][4] 以降では、Datadog Extension が OpenTelemetry Collector の [contrib ディストリビューション][5] に含まれています。また、OpenTelemetry Collector の [カスタムビルド][6] でも利用できます。[DDOT Collector][8] では、この拡張機能は自動的に有効になります。
 
-Datadog Extension を使用すると、[Fleet Automation][7]、[インフラストラクチャーリスト][2]、および [Resource Catalog][3] を使用して、Datadog で OpenTelemetry Collector の構成およびビルド情報を直接表示できます。この拡張機能は、推奨される OTLP HTTP エクスポーターのセットアップおよび Datadog Exporter と連携します。
+Datadog Extension を使用すると、[Fleet Automation][7]、[Infrastructure List][2]、[Resource Catalog][3] を通じて、OpenTelemetry Collector の構成とビルド情報を Datadog で直接確認できます。この拡張機能は、推奨される OTLP HTTP エクスポーター設定および Datadog Exporter と連携します。
 
-{{< img src="/agent/fleet_automation/fleet-automation-pipeline-view.png" alt="Fleet Automation の Pipeline Visualization で OTel Collector の構成を表示する" style="width:100%;" >}}
+Datadog Extension は、アップストリームの Collector を Fleet Automation に接続するための推奨方法です。代替手段として、[OpAMP Extension][11] を使用できます。
 
-## 主な特徴 {#key-features}
+{{< img src="/agent/fleet_automation/fleet-automation-pipeline-view.png" alt="Fleet Automation の Pipeline Visualization による OTel Collector の構成表示" style="width:100%;" >}}
 
-- **Collector 構成の可視化**: インフラストラクチャーで任意の OTel Collector の完全な構成を表示します。
-- **ビルド情報**: Collector のバージョン、ビルドの詳細、およびコンポーネント情報を確認します。
-- **ローカル検査エンドポイント**: ローカルでのデバッグおよび構成検証に HTTP エンドポイントを使用します。
-- **フリート管理**: Datadog UI から OpenTelemetry Collector フリートを監視および管理します。
+## 主な機能 {#key-features}
+
+- **Collector の構成の可視化**: インフラストラクチャ内の任意の OTel Collector の構成全体を表示します。
+- **ビルド情報**: Collector のバージョン、ビルドの詳細、コンポーネント情報を確認します。
+- **ローカル検査エンドポイント**: ローカルでのデバッグと構成の検証に HTTP エンドポイントを使用します。
+- **フリート管理**: Datadog UI から OpenTelemetry Collector のフリートを監視・管理します。
 
 ## セットアップ {#setup}
 
-<div class="alert alert-danger"><a href="/opentelemetry/setup/ddot_collector/">DDOT Collector</a> を使用している場合、Datadog Extension を手動で構成<strong>しない</strong>でください。すべての DDOT Collector バージョンで自動的に有効になります。</div>
+<div class="alert alert-danger"><a href="/opentelemetry/setup/ddot_collector/">DDOT Collector</a> を使用する場合は、Datadog Extension を手動で設定<strong>しない</strong>でください。すべての DDOT Collector バージョンで自動的に有効になります。</div>
 
-### 1. Collector 構成に Datadog Extension を追加する {#1-add-the-datadog-extension-to-your-collector-configuration}
+### 1. Collector の設定に Datadog Extension を追加する {#1-add-the-datadog-extension-to-your-collector-configuration}
 
-OpenTelemetry Collector 構成ファイルで Datadog Extension を構成します。
+OpenTelemetry Collector の設定ファイルで Datadog Extension を設定します: 
 
 ```yaml
 extensions:
@@ -46,15 +51,15 @@ service:
   extensions: [datadog]
 ```
 
-### 2. アクティブなテレメトリパイプラインを構成する {#2-configure-an-active-telemetry-pipeline}
+### 2. アクティブなテレメトリパイプラインを設定する {#2-configure-an-active-telemetry-pipeline}
 
-少なくとも 1 つのアクティブなテレメトリパイプラインを構成し、そのデータを Datadog にエクスポートします。推奨される構成については、[OTLP HTTP エクスポーターのセットアップ][9] を使用してください。
+少なくとも 1 つのアクティブなテレメトリパイプラインを設定し、そのデータを Datadog にエクスポートします。推奨設定には、[OTLP HTTP エクスポーターのセットアップ][9] を使用します。
 
-この拡張機能は、Collector およびホストのメタデータを使用して、報告された構成を Datadog 内の対応するホストに関連付けます。
+この拡張機能は、Collector とホストのメタデータを使用して、報告された構成を Datadog 内の対応するホストに関連付けます。
 
 ### 3. (オプション) カスタムリソース属性を追加する {#3-optional-add-custom-resource-attributes}
 
-Datadog Extension は、Collector の内部テレメトリからリソース属性を自動的に収集し、Datadog に送信するメタデータペイロードにそれらを含めます。デプロイメント環境、チーム、Kubernetes クラスター名などのカスタム属性を添付するには、それらを `service.telemetry.resource` の下に設定します。
+Datadog Extension は、Collector の内部テレメトリからリソース属性を自動的に収集し、Datadog に送信するメタデータペイロードに含めます。デプロイ環境、チーム、Kubernetes クラスター名などのカスタム属性を付与するには、`service.telemetry.resource` の下に設定します: 
 
 ```yaml
 service:
@@ -65,26 +70,30 @@ service:
       k8s.cluster.name: prod-us-east1-cluster-a
 ```
 
-Collector は、`service.name`、`service.version`、および `service.instance.id` (ランダムに生成された UUID) を内部テレメトリに自動的に添付します。これらを手動で設定する必要はありません。
+Collector は、`service.name`、`service.version`、`service.instance.id` (ランダムに生成された UUID) を内部テレメトリに自動的に付与します。これらを手動で設定する必要はありません。
 
-### 4. (オプション) ゲートウェイトポロジ―を構成する (プレビュー) {#4-optional-configure-gateway-topology-preview}
+### 4. Collector の内部テレメトリを有効にする {#4-enable-the-collectors-internal-telemetry}
 
-Datadog Extension は、Datadog にリーチする前に 1 つ以上のゲートウェイ Collector を介してテレメトリを転送する OpenTelemetry Collector ゲートウェイセットアップがある場合、トポロジ―を公開して [Fleet Automation][7] で接続されたパイプライングラフとして表示されるようにすることができます。
+Datadog Extension を実行するすべての Collector で、Collector の内部メトリクスを Datadog に送信します。Fleet Automation はこれらを使用して Collector の稼働状態を表示し、[Pipeline](パイプライン) ビューと [Topology](トポロジー) ビューの [**Show traffic**](トラフィックを表示) トグルを機能させます。セットアップについては、[Collector Health Metrics][10] を参照します。
 
-{{< img src="opentelemetry/integrations/datadog_extension_gateway_topology.png" alt="DaemonSet Collector が 2 層のゲートウェイ Collector を介して Datadog に転送している様子が表示された、Fleet Automation でのゲートウェイトポロジ―ビュー。" style="width:100%;" >}}
+### 5. (オプション) ゲートウェイのトポロジーを設定する {#5-optional-configure-gateway-topology}
 
-このビューを有効にするには、パイプライン内の各 Collector を構成します。
+Datadog に到達する前に 1 つ以上のゲートウェイ Collector を介してテレメトリを転送する OpenTelemetry Collector のゲートウェイ構成では、Datadog Extension がトポロジーを公開し、[Fleet Automation][7] に接続されたパイプライングラフとして表示できます: 
 
-- エージェントまたは DaemonSet Collector には `deployment_type` を `daemonset` に設定し、ゲートウェイ Collector には `gateway` を設定します。
-- ダウンストリームのゲートウェイに転送する Collector に `gateway_destination` を設定します。値は受信ゲートウェイの Kubernetes サービスで、`<namespace>/<service>` 形式です。
-- ゲートウェイ Collector で `gateway_service` を設定します。値はゲートウェイポッドの前面にある Kubernetes サービスです。
-- マルチレイヤーパイプラインの**中間**ゲートウェイは、**両方**の `gateway_service` (自身のサービス) と `gateway_destination` (次のゲートウェイ) を設定します。
-- パイプラインですべての Collector の `service.telemetry.resource` の下に `k8s.cluster.name` を設定します。これは**必須**です。`gateway_service` および `gateway_destination` と合わせて、Fleet Automation がパイプライングラフを再構築するために使用する結合キーを形成します。
-- Collector の内部メトリクスを有効にすると、拡張機能は**トラフィックを表示**トグルを使用して、グラフの各エッジにログ、メトリクス、またはトレースのボリュームデータを関連付けることができます。[OpenTelemetry Collector Health Metrics][10] を参照してください。
+{{< img src="opentelemetry/integrations/datadog_extension_gateway_topology.png" alt="DaemonSet Collector が 2 層のゲートウェイ Collector を経由して Datadog にテレメトリを転送する様子を示す Fleet Automation のゲートウェイトポロジービュー" style="width:100%;" >}}
 
-以下の例は、一般的な 2 層のケースを扱っています。ノードローカルの DaemonSet がゲートウェイ Deployment に転送し、それが Datadog Exporter を使用して Datadog に送信します。
+このビューを有効にするには、パイプライン内の各 Collector を次のように設定します: 
 
-各 Collector は、`service.telemetry.metrics` を介して Prometheus プルエンドポイントで独自の健全性メトリクスを公開し、`prometheus/internal` レシーバーでそのエンドポイントをスクレイピングし、アプリケーションテレメトリと同じメトリクスパイプラインを通じて結果をルーティングします。これは、トポロジ―ビューの各ノードとエッジを構成する要素です。
+- エージェントまたは DaemonSet Collector の場合は `deployment_type` を `daemonset` に、ゲートウェイ Collector の場合は `gateway` に設定します。
+- 下流のゲートウェイに転送する Collector で `gateway_destination` を設定します。値には、受信側ゲートウェイの Kubernetes Service を `<namespace>/<service>` 形式で指定します。
+- ゲートウェイ Collector で `gateway_service` を設定します。値は、ゲートウェイPodへのアクセスを提供するKubernetes Serviceです。
+- 多層パイプラインの **中間** ゲートウェイでは、**両方**の `gateway_service` (自身のサービス) と `gateway_destination` (次のゲートウェイ) を設定します。
+- パイプライン内のすべての Collector で `k8s.cluster.name` を `service.telemetry.resource` の下に設定します。これは **必須**であり、`gateway_service` および `gateway_destination` とともに、Fleet Automation がパイプライングラフの再構築に使用する結合キーを形成します。
+- パイプライン内のすべての Collector で [内部テレメトリ](#4-enable-the-collectors-internal-telemetry)を有効にします。この拡張機能は、[**Show traffic**] トグルを使用して、グラフの各エッジにおけるログ、メトリクス、トレースの量を表示します。
+
+以下の例では、ノードローカルの DaemonSet がゲートウェイ Deployment に転送し、ゲートウェイ Deployment が Datadog Exporter を使用して Datadog に送信する、一般的な 2 層構成を扱います。
+
+各 Collector は、`service.telemetry.metrics` を介して Prometheus のプルエンドポイントで自身のヘルスメトリクスを公開し、`prometheus/internal` レシーバーでそのエンドポイントをスクレイピングし、結果をアプリケーションテレメトリと同じメトリクスパイプラインに送ります。これにより、トポロジービューの各ノードとエッジに情報が表示されます。
 
 #### DaemonSet Collector {#daemonset-collector}
 
@@ -147,7 +156,7 @@ service:
       exporters: [otlp]
 ```
 
-DaemonSet の `metrics` パイプラインには `prometheus/internal` が含まれているため、Collector 自身の健全性メトリクスはアプリケーションのテレメトリとともに OTLP 経由でゲートウェイに送信され、ゲートウェイの Datadog エクスポーターを通じて Datadog にリーチします。
+DaemonSet の `metrics` パイプラインには `prometheus/internal` が含まれるため、Collector 自身のヘルスメトリクスはアプリケーションテレメトリとともに OTLP 経由でゲートウェイに送信され、ゲートウェイの Datadog Exporter を通じて Datadog に到達します。
 
 #### ゲートウェイ Collector {#gateway-collector}
 
@@ -215,11 +224,11 @@ service:
       exporters: [datadog]
 ```
 
-ゲートウェイの `metrics` パイプラインは、転送されたテレメトリ (DaemonSet から OTLP 経由) と `prometheus/internal` からの独自の内部メトリクスの両方を受け入れ、すべてを Datadog にエクスポートします。
+ゲートウェイの `metrics` パイプラインは、DaemonSet から OTLP 経由で転送されたテレメトリと、`prometheus/internal` から取得した自身の内部メトリクスを受け取り、すべて Datadog にエクスポートします。
 
-#### マルチレイヤーゲートウェイパイプライン {#multi-layer-gateway-pipelines}
+#### 多層ゲートウェイパイプライン {#multi-layer-gateway-pipelines}
 
-ゲートウェイレイヤーが複数あるパイプラインの場合は、中間レイヤーで `gateway_service` と `gateway_destination` を一緒に設定します。たとえば、DaemonSet とレイヤー 1 ゲートウェイの間にレイヤー 2 ゲートウェイがある 3 レイヤー構成のトポロジーでは、レイヤー 2 ゲートウェイ拡張機能は次のように構成されます。
+ゲートウェイ層が複数あるパイプラインでは、中間層で `gateway_service` と `gateway_destination` の両方を設定します。例えば、DaemonSet と Layer-1 ゲートウェイの間に Layer-2 ゲートウェイがある 3 層トポロジーでは、Layer-2 ゲートウェイの拡張機能を次のように設定します: 
 
 ```yaml
 extensions:
@@ -232,33 +241,33 @@ extensions:
     gateway_destination: monitoring/otelcol-gateway-l1
 ```
 
-DaemonSet は `monitoring/otelcol-gateway-l2` に転送し、レイヤー 2 ゲートウェイは `monitoring/otelcol-gateway-l1` に転送し、レイヤー 1 ゲートウェイは Datadog に送信します。各 Collector は同じ `k8s.cluster.name` を報告します。
+DaemonSet は `monitoring/otelcol-gateway-l2` に転送し、Layer-2 ゲートウェイは `monitoring/otelcol-gateway-l1` に転送し、Layer-1 ゲートウェイは Datadog に送信します。各 Collector は同じ `k8s.cluster.name` を報告します。
 
 ## 構成オプション {#configuration-options}
 
-| パラメーター | 説明 | デフォルト |
+| パラメータ | 説明 | デフォルト |
 |-----------|-------------|---------|
 | `api.key` | Datadog API キー (必須)。| - |
 | `api.site` | Datadog サイト (例: `us5.datadoghq.com`)。| `datadoghq.com` |
 | `api.fail_on_invalid_key` | API キーが無効な場合は起動時に終了します。| `true` |
 | `hostname` | Collector のカスタムホスト名。| 自動検出 |
 | `http.endpoint` | ローカル HTTP サーバーエンドポイント。| `localhost:9875` |
-| `http.path` | メタデータの HTTP サーバーパス。| `/metadata` |
-| `deployment_type` | Collector のデプロイ方法を識別します。この値は [Fleet Automation][7] に表示され、[ゲートウェイトポロジー](#4-optional-configure-gateway-topology-preview)に必要です。次のいずれか: `gateway`、`daemonset`、または `unknown`。デフォルトの `unknown` は、デプロイメントタイプが設定されていないことを意味します。| `unknown` |
-| `installation_method` | Collector のインストール方法。次のいずれか: `kubernetes`、`bare-metal`、`docker`、`ecs-fargate`、`eks-fargate`、または unset。Collector v0.148.0 以降で利用可能です。| unset |
-| `gateway_service` | **ゲートウェイ** Collector でのみ設定します。ゲートウェイ Collector ポッドの前面にある Kubernetes サービス。形式: `service` または `namespace/service`。Collector v0.150.0 以降で利用可能です。| - |
-| `gateway_destination` | テレメトリをダウンストリームゲートウェイに転送する Collector で設定します。この Collector がテレメトリを転送する Kubernetes サービス。受信ゲートウェイ Collector の `gateway_service` と一致する必要があります。形式: `service` または `namespace/service`。Collector v0.150.0 以降で利用可能です。| - |
-| `proxy_url` | アウトバウンドリクエストの HTTP プロキシ URL。| - |
+| `http.path` | メタデータ用の HTTP サーバーパス。| `/metadata` |
+| `deployment_type` | Collector のデプロイ方法を識別します。この値は [Fleet Automation][7] に表示され、[ゲートウェイトポロジー](#5-optional-configure-gateway-topology)に必要です。次のいずれか: `gateway`、`daemonset`、または `unknown`。デフォルトの `unknown` は、デプロイタイプが設定されていないことを意味します。| `unknown` |
+| `installation_method` | Collector のインストール方法。次のいずれか: `kubernetes`、`bare-metal`、`docker`、`ecs-fargate`、`eks-fargate`、または未設定。Collector v0.148.0 以降で利用可能です。| unset |
+| `gateway_service` | **ゲートウェイ** Collector にのみ設定します。ゲートウェイ Collector の Pod の前段にある Kubernetes Service。形式: `service` または `namespace/service`。Collector v0.150.0 以降で利用可能です。| - |
+| `gateway_destination` | テレメトリを下流のゲートウェイに転送するすべての Collector に設定します。この Collector がテレメトリを転送する Kubernetes Service。受信側のゲートウェイ Collector の `gateway_service` と一致する必要があります。形式: `service` または `namespace/service`。Collector v0.150.0 以降で利用可能です。| - |
+| `proxy_url` | 送信リクエスト用の HTTP プロキシ URL。| - |
 | `timeout` | HTTP リクエストのタイムアウト。| `30s` |
-| `tls.insecure_skip_verify` | TLS 証明書の検証をスキップします。| `false` |
+| `tls.insecure_skip_verify` | TLS 証明書の検証をスキップします。 | `false` |
 
 <div class="alert alert-danger">
-<strong>ホスト名の照合</strong>: Datadog Extension でカスタム <code>hostname</code> を指定する場合は、エクスポートされたテレメトリのホスト名と一致している必要があります。この拡張機能は、パイプラインのアプリケーションテレメトリからホスト名を推測しません。ホスト名は、システムまたはクラウドプロバイダー API、手動構成から取得されます。Datadog Exporter を使用する場合、その <code>hostname</code> 値も一致している必要があります。一致していない場合、Datadog がテレメトリを正しいホストに関連付けられず、ホストが重複して表示される可能性があります。
+<strong>ホスト名の照合</strong>: カスタムのホスト名を指定する場合、 <code>hostname</code> Datadog Extension で指定する場合、そのホスト名はエクスポートされたテレメトリ内のホスト名と一致する必要があります。この拡張機能はパイプライン内のアプリケーションテレメトリからホスト名を推測せず、システムやクラウドプロバイダーの API、または手動設定からホスト名を取得します。Datadog Exporter を使用する場合、その <code>hostname</code> 値も一致する必要があります。そうしないと、Datadog がテレメトリを正しいホストに関連付けられず、重複したホストが表示される可能性があります。
 </div>
 
-### Datadog Exporter を使用した完全な構成例 {#complete-configuration-example-with-the-datadog-exporter}
+### Datadog Exporter を使用した完全な設定例 {#complete-configuration-example-with-the-datadog-exporter}
 
-次の例では Datadog Exporter を使用します。拡張機能自体はこれを必要としません。推奨されるパイプラインについては、[OpenTelemetry Collector をセットアップする][9] の OTLP HTTP エクスポーター構成を使用してください。
+以下の例では、Datadog Exporter を使用しています。拡張機能自体には Datadog Exporter は必要ありません。推奨パイプラインでは、[OpenTelemetry Collector のセットアップ][9]にある OTLP HTTP エクスポーターの設定を使用します。
 
 ```yaml
 extensions:
@@ -296,34 +305,34 @@ service:
       exporters: [datadog/exporter]
 ```
 
-## Collector 構成の表示 {#viewing-collector-configuration}
+## Collector 設定の表示 {#viewing-collector-configuration}
 
-構成が完了すると、OpenTelemetry Collector 構成とビルド情報を以下のさまざまな場所で表示できます。
+設定が完了すると、OpenTelemetry Collector の設定とビルド情報をさまざまな場所で確認できます。
 
-### Fleet Automation {#fleet-automation}
+### Fleet Automation{#fleet-automation}
 1. [{{< ui >}}Integrations{{< /ui >}} > {{< ui >}}Fleet Automation{{< /ui >}}][7] に移動します。
 2. Collector ファセットを使用して OTel Collector ホストをフィルタリングし、ホストをクリックします。
-3. サイドパネルで {{< ui >}}Info{{< /ui >}} タブを選択し、ビルド情報を表示します。
-4. {{< ui >}}Configurations{{< /ui >}} タブを選択して、OTel Collector 構成の完全な YAML ファイルまたはパイプラインの可視化を表示します。
+3. サイドパネルで [{{< ui >}}Info{{< /ui >}}] タブを選択し、ビルド情報を表示します。
+4. [{{< ui >}}Configurations{{< /ui >}}] タブを選択して、OTel Collector 設定の YAML ファイル全体またはパイプラインの可視化を表示します。
 
-{{< img src="/agent/fleet_automation/fleet-automation-yaml-view.png" alt="Fleet Automation で OTel Collector 構成の YAML を表示する" style="width:100%;" >}}
+{{< img src="/agent/fleet_automation/fleet-automation-yaml-view.png" alt="Fleet Automation での OTel Collector 設定 YAML の表示" style="width:100%;" >}}
 
-### インフラストラクチャーリスト (ホストリスト) {#infrastructure-list-host-list}
+### [Infrastructure List (Host List)](インフラストラクチャリスト (ホストリスト)) {#infrastructure-list-host-list}
 
-1. [{{< ui >}}Infrastructure{{< /ui >}} > {{< ui >}}Hosts{{< /ui >}}][2] に移動します。
-2. OpenTelemetry Collector を実行しているホストをクリックします (**注**: `field:apps:otel` でフィルタリングして Collector インスタンスのみを表示します)。
-3. ホスト詳細パネルで {{< ui >}}OTel Collector{{< /ui >}} タブを選択し、ビルド情報と完全な Collector 構成を確認します。
+1. Datadog アカウントで [{{< ui >}}Infrastructure{{< /ui >}} > {{< ui >}}Hosts{{< /ui >}}][2] に移動します。
+2. OpenTelemetry Collector を実行しているホストをクリックします (**注**: `field:apps:otel` でフィルタリングすると、Collector インスタンスだけが表示されます)。
+3. ホスト詳細パネルで [{{< ui >}}OTel Collector{{< /ui >}}] タブを選択し、ビルド情報と Collector の設定全体を確認します。
 
-### Resource Catalog {#resource-catalog}
+### [Resource Catalog](リソースカタログ) {#resource-catalog}
 
-1. Datadog アカウントの [{{< ui >}}Infrastructure{{< /ui >}} > {{< ui >}}Resource Catalog{{< /ui >}}][3] に移動します
+1. Datadog アカウントで [{{< ui >}}Infrastructure{{< /ui >}} > {{< ui >}}Resource Catalog{{< /ui >}}][3] に移動します
 2. ホストをフィルタリングするか、Collector インスタンスを検索します。
 3. OpenTelemetry Collector を実行しているホストをクリックします。
-4. {{< ui >}}Collector{{< /ui >}} まで下にスクロールして、ビルド情報と完全な Collector 構成を確認します。
+4. {{< ui >}}Collector{{< /ui >}} まで下にスクロールして、ビルド情報と Collector の設定全体を確認します。
 
 ## ローカル HTTP サーバー {#local-http-server}
 
-Datadog 拡張機能には、デバッグおよび検査用のローカル HTTP サーバーが含まれています。
+Datadog Extension には、デバッグと検査に使用するローカル HTTP サーバーが含まれています。
 
 ```bash
 # Access collector metadata locally
@@ -331,27 +340,27 @@ curl http://localhost:9875/metadata
 ```
 
 このエンドポイントは以下を提供します。
-- Collector 構成 (機密情報は削除済み)
+- Collector の設定 (機密情報を除去済み)
 - ビルド情報およびバージョン詳細
 - アクティブなコンポーネントリスト
-- 拡張機能ステータス
+- 拡張機能のステータス
 
-## トラブルシューティング {#troubleshooting}
+## トラブルシューティング{#troubleshooting}
 
-### Datadog に表示されない構成 {#configuration-not-appearing-in-datadog}
+### 設定が Datadog に表示されない {#configuration-not-appearing-in-datadog}
 
-1. **ホスト名の照合をチェックする**: Datadog 拡張機能のホスト名がエクスポートされたテレメトリのホスト名と一致していることを確認します。Datadog Exporter を使用している場合は、そのホスト名も一致していることを確認してください。
-2. **API キーを検証する**: API キーが有効であり、適切な権限を持っていることを確認します。
-3. **Collector ログをチェックする**: 拡張機能の初期化およびデータ送信のログをチェックします。
-4. **拡張機能が有効になっていることを確認する**: 拡張機能がサービス構成にリストされていることを確認します。
+1. **ホスト名の一致を確認**: Datadog Extension のホスト名が、エクスポートされたテレメトリのホスト名と一致していることを確認します。Datadog Exporter を使用している場合は、そのホスト名も一致していることを確認します。
+2. **API キーを確認**: API キーが有効で、適切な権限があることを確認します。
+3. **Collector のログを確認**: 拡張機能の初期化とデータ送信に関するログを確認します。
+4. **拡張機能が有効か確認**: 拡張機能がサービス設定に含まれていることを確認します。
 
 ### HTTP サーバーの問題 {#http-server-issues}
 
-1. **ポートの競合**: ポート 9875 が使用可能であることを確認するか、別のポートを構成します。
-2. **ネットワークアクセス**: デバッグ場所から HTTP サーバーにアクセスできることを確認します。
-3. **ログをチェックする**: HTTP サーバーの起動に関する問題がないか、拡張機能のログを確認します。
+1. **ポートの競合**: ポート 9875 が使用可能であることを確認するか、別のポートを設定します。
+2. **ネットワークアクセス**: デバッグを行う場所から HTTP サーバーにアクセスできることを確認します。
+3. **ログを確認**: HTTP サーバーの起動に関する問題がないか、拡張機能のログを確認します。
 
-## 参考資料 {#further-reading}
+## 詳細情報{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -364,3 +373,4 @@ curl http://localhost:9875/metadata
 [8]: /ja/opentelemetry/setup/ddot_collector/
 [9]: /ja/opentelemetry/setup/collector_exporter/
 [10]: /ja/opentelemetry/integrations/collector_health_metrics/
+[11]: /ja/opentelemetry/integrations/opamp_extension/

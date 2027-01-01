@@ -16,7 +16,7 @@ Agent 규칙은 **정책으로 구성**됩니다. 정책은 함께 배포하고,
 ### 정책 생성 {#create-a-policy}
 
 1. [Policies][3]로 이동합니다.
-2. {{< ui >}}New Policy{{< /ui >}}를 클릭합니다. 기존 정책을 열고 {{< ui >}}Actions{{< /ui >}}를 클릭하여 복제할 수도 있습니다.
+2.  {{< ui >}}New Policy{{< /ui >}}를 클릭합니다. 기존 정책을 열고 {{< ui >}}Actions{{< /ui >}}를 클릭하여 복제할 수도 있습니다.
 3. 정책 이름을 입력하고 {{< ui >}}Create{{< /ui >}}를 클릭합니다.
    새 정책이 생성되지만 활성화되거나 배포되지는 않습니다.
 4. 정책을 클릭하여 엽니다.
@@ -39,7 +39,7 @@ Datadog에서 관리하는 정책이 Datadog에 의해 업데이트되면 인프
 2. Datadog 관리형 정책을 클릭합니다.
 3. {{< ui >}}Version{{< /ui >}}에서 고정 옵션을 클릭합니다.
    인프라에서 7.71.0 미만 버전의 Agent를 실행 중인 경우, 오래된 Agent 경고가 표시됩니다. [Fleet Automation][18]에서 Agent 버전을 조회하고 업그레이드하세요.
-4. {{< ui >}}Pin{{< /ui >}}을 클릭합니다. 정책 버전 고정을 해제하려면 고정 옵션을 다시 클릭하세요.
+4.  {{< ui >}}Pin{{< /ui >}}를 클릭합니다. 정책 버전 고정을 해제하려면 고정 옵션을 다시 클릭하세요.
 
 ### 충돌하는 규칙 {#conflicting-rules}
 
@@ -53,12 +53,12 @@ Datadog에서 관리하는 정책이 Datadog에 의해 업데이트되면 인프
 2. 정책을 열고 {{< ui >}}Edit{{< /ui >}}를 클릭합니다.
 3. 태그를 입력하고 {{< ui >}}Apply{{< /ui >}}를 클릭합니다. 정책이 활성화되면 태그가 지정한 대상에 정책이 적용됩니다.
 
-태그를 추가하면 Datadog에서 해당 태그가 지정된 Agent 수와 각 Agent를 실행하는 인프라를 표시합니다. 예: `Tags match 144 agents`.
+태그를 추가하면 Datadog에서 해당 태그가 지정된 Agent 수와 각 Agent를 실행하는 인프라를 표시합니다. 예를 들어, `Tags match 144 agents`입니다.
 
 ## 사용자 지정 Agent 규칙 생성 {#create-a-custom-agent-rule}
 
 사용자 지정 Agent 규칙을 생성하여 사용자 지정 정책의 일부로 배포할 수 있습니다. 이후 사용자 지정 [탐지 규칙][19]을 정의할 때 사용자 지정 Agent 규칙을 참조하고 표현식 파라미터를 추가합니다.
-사용자 지정 Agent 규칙은 기본 정책과 별도의 사용자 지정 정책을 통해 Agent에 배포됩니다. 사용자 지정 정책에는 사용자 지정 Agent 규칙만 포함됩니다.
+사용자 지정 Agent 규칙은 사용자 지정 정책으로 Agent에 배포됩니다. 사용자 지정 정책은 기본 Agent 규칙을 기반으로 합니다. 여기에는 사용자 지정 Agent 규칙과 해당 정책에서 기본 Agent 규칙에 적용한 모든 변경 사항이 포함됩니다.
 
 1. [Agent Configuration][6]으로 이동합니다.
 2. 정책을 생성하거나 기존 정책을 엽니다.
@@ -66,7 +66,7 @@ Datadog에서 관리하는 정책이 Datadog에 의해 업데이트되면 인프
 4. 규칙의 {{< ui >}}Name{{< /ui >}} 및 {{< ui >}}Description{{< /ui >}}을 입력합니다.
 5. {{< ui >}}Expression{{< /ui >}}에서 [Datadog Security Language(SECL)][15]를 사용하여 일치 항목을 정의합니다.
 6. (필요시) 규칙이 이벤트와 일치할 때 실행되는 변수 또는 작업을 추가합니다. [변수 및 액션][22]을 참조하세요.
-7. {{< ui >}}Create Agent Rule{{< /ui >}}을 클릭합니다. 정책으로 돌아갑니다.
+7.  {{< ui >}}Create Agent Rule{{< /ui >}}를 클릭합니다. 정책으로 돌아갑니다.
 
 사용자 지정 Agent 규칙을 생성하면 변경 사항이 다른 보류 중인 규칙 업데이트와 함께 저장됩니다. 변경 사항을 환경에 적용하려면 업데이트된 사용자 지정 정책을 Agent에 배포하세요.
 
@@ -106,14 +106,15 @@ Remote Configuration을 사용하여 Agent 규칙이나 정책의 변경 사항�
 **수동 배포**의 경우, 각 Agent에 정책 파일을 직접 설치합니다. Datadog UI에서 정책과 해당 규칙을 빌드하고 생성된 파일을 **다운로드**할 수 있습니다. 정책 구문을 이미 알고 있다면 `.policy` 파일을 직접 작성하세요. 그런 다음 아래 설명에 따라 정책이 실행되어야 하는 모든 Agent에 해당 파일을 업로드하거나 동기화하세요.
 
 1. {{< ui >}}Agent Configuration{{< /ui >}} 페이지에서 정책을 엽니다.
-2. Actions에서 {{< ui >}}Download Policy{{< /ui >}}를 선택합니다.
+2. Actions에서 {{< ui >}}Download Policy{{< /ui >}}를 선택합니다. Datadog은 `policy.zip` 아카이브를 다운로드합니다. 아카이브의 각 사용자 지정 정책은 `<POLICY_ID>.policy` 파일입니다.
+3. 아카이브를 추출합니다.
 
-다음으로, 아래 지침에 따라 각 호스트에 정책 파일을 업로드하세요.
+다음으로 아래 지침에 따라 추출된 정책 파일을 각 호스트에 업로드합니다.
 
 {{< tabs >}}
 {{% tab "호스트" %}}
 
-`default.policy` 파일을 대상 호스트의 `/etc/datadog-agent/runtime-security.d` 폴더(모든 `.policy` 파일이 저장될 폴더)로 복사하세요. 호스트의 `root` 사용자가 해당 파일에 대한 `read` 및 `write` 권한이 있어야 합니다.
+추출된 `.policy` 파일을 모든 `.policy` 파일이 포함된 대상 호스트의 `/etc/datadog-agent/runtime-security.d` 폴더에 복사합니다. 호스트의 `root` 사용자에게 해당 파일에 대한 `read` 및 `write` 권한이 있어야 합니다.
 
 변경 사항을 적용하려면 다음 중 **하나**를 수행하세요.
 
@@ -131,7 +132,7 @@ Remote Configuration을 사용하여 Agent 규칙이나 정책의 변경 사항�
 
 {{% tab "Helm" %}}
 
-1. `default.policy`를 포함하는 ConfigMap을 생성합니다(예: `kubectl create configmap jdefaultpol --from-file=default.policy`).
+1. 추출된 `.policy` 파일이 포함된 ConfigMap을 생성합니다. 예를 들어, 아카이브를 `policy` 디렉터리에 추출한 경우 `kubectl create configmap jdefaultpol --from-file=policy/`를 실행합니다.
 2. `values.yaml`의 `datadog.securityAgent.runtime.policies.configMap` 항목에 ConfigMap(`jdefaultpol`)을 지정합니다.
 
     ```yaml
@@ -150,7 +151,7 @@ Remote Configuration을 사용하여 Agent 규칙이나 정책의 변경 사항�
 
 3. `helm upgrade <RELEASENAME> -f values.yaml --set datadog.apiKey=<APIKEY> datadog/datadog`을 사용하여 Helm 차트를 업그레이드합니다.
 
-    **참고:** `default.policy`를 추가로 변경해야 하는 경우 `kubectl edit cm jdefaultpol`을 사용하거나 `kubectl create configmap jdefaultpol --from-file default.policy -o yaml --dry-run=client | kubectl replace -f -`를 사용하여 ConfigMap을 바꿀 수 있습니다.
+    **참고:** 정책 파일을 추가로 변경하려면 `kubectl edit cm jdefaultpol`를 사용하거나 ConfigMap을 `kubectl create configmap jdefaultpol --from-file=policy/ -o yaml --dry-run=client | kubectl replace -f -`로 교체하세요.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -160,7 +161,7 @@ Remote Configuration을 사용하여 Agent 규칙이나 정책의 변경 사항�
 1. Agent 규칙을 비활성화하려면 [{{< ui >}}Agent Configuration{{< /ui >}}][6] 페이지로 이동하여 해당 규칙을 사용하는 정책을 선택합니다.
 2. 정책에서 규칙을 엽니다.
 3. 상태를 {{< ui >}}Inactive{{< /ui >}}로 설정합니다.
-4. {{< ui >}}Save Changes{{< /ui >}}를 클릭합니다.
+4.  {{< ui >}}Save Changes{{< /ui >}}를 클릭합니다.
 
 [Rules Configuration][21]에서 규칙을 삭제하면 해당 규칙이 포함된 **모든 정책**에서 규칙이 제거됩니다.
 

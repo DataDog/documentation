@@ -7,17 +7,15 @@ further_reading:
   text: En savoir plus sur l'intégration GitHub
 - link: /integrations/gitlab-source-code/
   tag: Documentation
-  text: En savoir plus sur l'intégration du code source GitLab
+  text: En savoir plus sur la Source Code Integration GitLab
 - link: /integrations/azure-devops-source-code/
   tag: Documentation
-  text: En savoir plus sur l'intégration du code source Azure DevOps
+  text: En savoir plus sur la Source Code Integration Azure DevOps
 - link: /integrations/bitbucket-source-code/
   tag: Documentation
-  text: En savoir plus sur l'intégration du code source Bitbucket
+  text: En savoir plus sur la Source Code Integration Bitbucket
 title: Fournisseurs de gestion de code source
 ---
-## Présentation {#overview}
-
 Pour utiliser la plupart des fonctionnalités liées au code source, vous devez connecter vos dépôts Git à Datadog via les intégrations de gestion de code source natives de Datadog. Après avoir connecté vos dépôts, Datadog peut stocker le contenu de vos dépôts pendant jusqu'à 7 jours afin de réduire les requêtes répétées vers le dépôt et d'améliorer la performance des fonctionnalités.
 
 ## Fournisseurs de gestion de code source {#source-code-management-providers}
@@ -26,7 +24,7 @@ Pour utiliser la plupart des fonctionnalités liées au code source, vous devez 
 <div class="alert alert-danger">L'intégration du code source GitLab n'est pas prise en charge sur le site que vous avez sélectionné ({{< region-param key="dd_site_name" >}}). Sur GovCloud, utilisez l'intégration <a href="/integrations/github/">GitHub</a> pour la connectivité du code source.</div>
 {{< /site-region >}}
 
-Datadog prend en charge les fonctionnalités suivantes pour les fournisseurs SCM listés ci-dessous. Consultez [Fonctionnalités][1] pour plus de détails sur chaque fonctionnalité :
+Datadog prend en charge les fonctionnalités suivantes pour les fournisseurs SCM listés ci-dessous. Pour plus de détails, consultez [Extraits de code et liens contextuels][1] et [Commentaires de PR][2] :
 
 | Fonctionnalité | GitHub | GitLab | Azure DevOps | Bitbucket |
 |---|---|---|---|---|
@@ -115,7 +113,7 @@ Exécutez cette commande pour chaque commit que vous devez synchroniser avec Dat
 
 Pour vous assurer que les données sont collectées, exécutez `datadog-ci git-metadata upload` dans votre pipeline CI.
 
-Vous devriez obtenir une sortie similaire à ce qui suit :
+Vous devriez obtenir une sortie similaire à ce qui suit :
 
 ```
 Reporting commit 007f7f466e035b052415134600ea899693e7bb34 from repository git@my-git-server.com:my-org/my-repository.git.
@@ -134,4 +132,5 @@ Successfully synced git DB in 3.579 seconds.
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /fr/source_code/features/
+[1]: /fr/source_code/snippets-and-links/
+[2]: /fr/source_code/pr-comments/

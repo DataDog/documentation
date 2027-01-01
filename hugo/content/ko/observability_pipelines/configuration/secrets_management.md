@@ -2,12 +2,12 @@
 description: Worker가 시크릿 관리자에서 시크릿을 검색하도록 설정하는 방법을 알아보세요.
 disable_toc: false
 further_reading:
-- link: /observability_pipelines/configuration/set_up_pipelines/"
-  tag: 문서
+- link: /observability_pipelines/configuration/set_up_pipelines/
+  tag: 설명서
   text: Pipelines 설정하기
-- link: /observability_pipelines/configuration/install_the_worker"
-  tag: 문서
-  text: Worker 설치하기
+- link: /observability_pipelines/configuration/install_the_worker
+  tag: 설명서
+  text: Worker 설치
 title: 시크릿 관리
 ---
 ## 개요 {#overview}
@@ -23,7 +23,7 @@ Observability Pipelines Worker는 다음 시크릿 관리 솔루션과 통합되
 
 **참고**:
 - Kubernetes Secrets를 사용하려면 [Secret의 모든 키-값 쌍을 컨테이너 환경 변수로 구성][6]에 나온 지침에 따라 시크릿을 Observability Pipelines Worker의 환경 변수로 설정합니다.
-- 파이프라인을 설정하고 Worker를 설치할 때 시크릿 식별자를 입력한 후 환경 변수 사용을 선택하면 입력한 식별자 앞에 `DD_OP`가 추가된 값이 환경 변수 이름으로 사용됩니다. 예를 들어 암호 식별자로 `PASSWORD_1`를 입력한 경우 해당 암호의 환경 변수는 `DD_OP_PASSWORD_1`입니다.
+- 파이프라인을 설정하고 Worker를 설치할 때 시크릿 식별자를 입력한 후 환경 변수 사용을 선택하면 입력한 식별자 앞에 `DD_OP`가 추가된 값이 환경 변수 이름으로 사용됩니다. 예를 들어 암호 식별자로 `PASSWORD_1`을 입력한 경우 해당 암호의 환경 변수는 `DD_OP_PASSWORD_1`입니다.
 
 ## 시크릿을 검색하도록 Worker 구성 {#configure-the-worker-to-retrieve-secrets}
 
@@ -40,10 +40,11 @@ Datadog에서는 시크릿을 검색하는 데 [인스턴스 프로필 방법][1
 [Worker를 설치][1]한 후 AWS Secrets Manager를 사용하여 시크릿을 확인하도록 Worker의 [부트스트랩 파일][2]을 다음과 같이 구성합니다.
 
 ```yaml
-backend_type: aws
-backend_config:
-  aws_session:
-    aws_region: <region_name>
+secret:
+  backend_type: aws
+  backend_config:
+    aws_session:
+      aws_region: <region_name>
 ```
 
 [1]: /ko/observability_pipelines/configuration/install_the_worker/?interface=ui&platform=docker&secrets_source=secrets_management
@@ -69,20 +70,26 @@ bootstrap:
 {{% /tab %}}
 {{< /tabs >}}
 
-다음 `aws_session` 설정을 사용할 수 있습니다.
+#### 모든 `aws_session` 옵션 {#all-aws-session-options}
 
-| 설정 | 설명 |
-| ----- | ----- |
-| aws_region | AWS 리전 |
-| aws_profile | AWS 세션 프로필 |
-| aws_role_arn | AWS sts:AssumeRole ARN |
-| aws_external_id | AWS sts:AssumeRole ExternalId |
-| aws_access_key_id | AWS IAM 사용자 액세스 키 ID |
-| aws_secret_access_key | AWS IAM 사용자 액세스 키 시크릿 |
+다음 `aws_session` 필드는 Worker가 AWS에 인증하는 방법을 구성합니다. 모든 필드는 선택 사항입니다. 아무것도 설정하지 않으면 Worker는 [기본 자격 증명 체인][7](인스턴스 프로필, 환경 변수, 공유 구성 파일 등)을 사용합니다.
 
-대부분의 경우 Secrets Manager 시크릿이 호스팅되는 리전에 맞게 `aws_region`을 지정해야 합니다.
+{{% secrets-management/aws-session-options %}}
 
-단일 문자열을 처리할 때 `force_string: true` 백엔드 구성 설정은 시크릿을 문자열 값으로 강제 변환합니다.
+대부분의 경우 `aws_region`을 시크릿이 호스팅된 리전으로 설정합니다.
+
+#### `force_string` 옵션 {#force-string-option}
+
+`backend_config`의 최상위 수준에서 `force_string: true`를 설정하여 시크릿을 JSON으로 구문 분석하는 대신 원시 시크릿 문자열을 반환합니다. 시크릿이 JSON 객체가 아닌 일반 텍스트로 저장된 경우 이 옵션을 사용합니다.
+
+```yaml
+secret:
+  backend_type: aws
+  backend_config:
+    force_string: true
+    aws_session:
+      aws_region: <region_name>
+```
 
 {{% /collapse-content %}}
 {{% collapse-content title="AWS Systems Manager" level="h3" expanded=false id="aws-systems-manager" %}}
@@ -128,6 +135,14 @@ bootstrap:
 {{% /tab %}}
 {{< /tabs >}}
 
+#### 모든 `aws_session` 옵션 {#all-aws-session-options-1}
+
+다음 `aws_session` 필드는 Worker가 AWS에 인증하는 방법을 구성합니다. 모든 필드는 선택 사항입니다. 아무것도 설정하지 않으면 Worker는 [기본 자격 증명 체인][7](인스턴스 프로필, 환경 변수, 공유 구성 파일 등)을 사용합니다.
+
+{{% secrets-management/aws-session-options %}}
+
+대부분의 경우 `aws_region`을 시크릿이 호스팅된 리전으로 설정합니다.
+
 {{% /collapse-content %}}
 {{% collapse-content title="Azure Key Vault" level="h3" expanded=false id="azure-key-vault" %}}
 
@@ -146,9 +161,12 @@ Key Vault에 액세스하려면 관리형 ID를 생성하고 VM에 할당합니�
 [Worker를 설치][1]한 후 Azure Key Vault를 사용하여 시크릿을 확인하도록 Worker의 [부트스트랩 파일][2]을 다음과 같이 구성합니다.
 
 ```yaml
-backend_type: azure
-backend_config:
-  keyvaulturl: <key_vault_url>
+secret:
+  backend_type: azure
+  backend_config:
+    keyvaulturl: <key_vault_url>
+    azure_session:
+      azure_client_id: <client_id>  # Client ID of a user-assigned Managed Identity. Omit for a system-assigned Managed Identity.
 ```
 
 [1]: /ko/observability_pipelines/configuration/install_the_worker/?interface=ui&platform=docker&secrets_source=secrets_management
@@ -165,6 +183,8 @@ bootstrap:
       backend_type: azure
       backend_config:
         keyvaulturl: <key_vault_url>
+        azure_session:
+          azure_client_id: <client_id>  # Client ID of a user-assigned Managed Identity. Omit for a system-assigned Managed Identity.
 ```
 
 [1]: /ko/observability_pipelines/configuration/install_the_worker/?interface=ui&platform=kubernetes&secrets_source=secrets_management
@@ -172,6 +192,12 @@ bootstrap:
 
 {{% /tab %}}
 {{< /tabs >}}
+
+#### 모든 `azure_session` 옵션 {#all-azure-session-options}
+
+다음 `azure_session` 필드는 Worker가 Azure에 인증하는 방법을 제어합니다. 모든 필드는 선택 사항입니다. 아무것도 설정하지 않으면 Worker는 [Default Azure Credential][8](환경 변수, Workload Identity, 시스템 할당 Managed Identity, Azure CLI 등)을 대신 사용합니다.
+
+{{% secrets-management/azure-session-options product="worker" %}}
 
 {{% /collapse-content %}}
 {{% collapse-content title="HashiCorp Vault" level="h3" expanded=false id="hashicorp-vault" %}}
@@ -254,6 +280,36 @@ bootstrap:
 
 {{% /tab %}}
 {{< /tabs >}}
+
+#### 모든 `vault_session` 옵션 {#all-vault-session-options}
+
+다음 `vault_session` 필드는 Worker가 Vault에 인증하는 방법을 제어합니다.
+
+{{% secrets-management/vault-session-options %}}
+
+#### Vault를 위한 기타 `backend_config` 옵션 {#other-backend-config-options-for-vault}
+
+다음 최상위 수준 `backend_config` 필드도 적용됩니다.
+
+{{% secrets-management/vault-secret-backend-config-options %}}
+
+#### TLS 구성(`vault_tls_config`) {#tls-configuration-vault-tls-config}
+
+상호 TLS 또는 사용자 지정 CA를 활성화하려면 `vault_tls_config` 블록을 추가하세요.
+
+```yaml
+secret:
+  backend_type: vault
+  backend_config:
+    vault_address: https://myvaultaddress.net
+    vault_tls_config:
+      ca_cert: /path/to/ca.pem
+      client_cert: /path/to/client.pem
+      client_key: /path/to/client-key.pem
+      insecure: false
+```
+
+{{% secrets-management/vault-tls-config %}}
 
 {{% /collapse-content %}}
 {{% collapse-content title="JSON 파일" level="h3" expanded=false id="json-file" %}}
@@ -394,3 +450,5 @@ kubectl exec <pod_name> -- kill -HUP 1
 [4]: https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html
 [5]: https://developer.hashicorp.com/
 [6]: https://kubernetes.io/docs/tasks/inject-data-application/distribute-credentials-secure/#configure-all-key-value-pairs-in-a-secret-as-container-environment-variables
+[7]: https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html
+[8]: https://learn.microsoft.com/en-us/azure/developer/go/sdk/authentication/authentication-overview

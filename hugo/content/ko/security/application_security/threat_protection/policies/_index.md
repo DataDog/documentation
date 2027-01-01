@@ -5,12 +5,6 @@ aliases:
 disable_toc: false
 title: 정책
 ---
-{{< site-region region="gov" >}}
-<div class="alert alert-info">
-App and API Protection은 Datadog Government 사이트 US1-FED에서 미리 보기로 제공되고 있습니다.
-</div>
-{{< /site-region >}}
-
 서비스가 [Remote Configuration이 활성화되고 이를 지원하는 SDK 버전이 있는 Agent][2]를 실행 중인 경우, Agent 또는 SDK 추가 구성 없이도 Datadog UI에서 공격과 공격자를 차단할 수 있습니다.
 
 App and API Protection(AAP) Protect를 사용하면 공격과 공격자를 _차단_하여 속도를 늦출 수 있습니다. 보안 트레이스는 Datadog SDK에 의해 실시간으로 차단됩니다. 차단은 Datadog 플랫폼에 저장되며, 인프라에 배포된 Datadog Agent가 이를 자동으로 안전하게 가져와 서비스에 적용합니다.
@@ -96,7 +90,7 @@ AAP는 애플리케이션의 경로를 파악하고 있으므로 모든 애플�
 
 거부 페이지가 제공될 때 응답 코드를 `200 OK` 또는 `404 NOT FOUND`로 재정의하여 공격자가 탐지 및 차단되었다는 사실을 마스킹할 수도 있습니다(선택 사항).
 
-공격자를 사용자 지정 거부 페이지로 리디렉션하여 중요한 서비스 및 인프라에서 벗어나도록 할 수도 있습니다(선택 사항). 리디렉션 URL과 리디렉션 유형을 지정합니다. 예를 들어 영구 리디렉션(`301` 응답 코드) 또는 임시 리디렉션(`302` 응답 코드)을 지정할 수 있습니다.
+공격자를 사용자 지정 거부 페이지로 리디렉션하여 중요한 서비스 및 인프라에서 벗어나도록 할 수도 있습니다(선택 사항). 리디렉션 URL과 리디렉션 유형(`301` (영구), `302` (찾음), `303` (기타 참조) 또는 `307` (임시 리디렉션))을 지정합니다. 리디렉션 URL은 `http` 또는 `https` URL이거나 `/`로 시작하는 경로여야 합니다.
 
 ### 모든 서비스에서 보호 비활성화(보호 모드 비활성화) {#disable-protection-across-all-services-disabling-protection-mode}
 

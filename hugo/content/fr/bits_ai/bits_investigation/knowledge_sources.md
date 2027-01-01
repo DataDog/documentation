@@ -12,7 +12,7 @@ title: Sources de connaissances
 Bits Investigation s'améliore avec le temps en combinant les sources de connaissances suivantes :
 - [**Runbooks :**](#runbooks) Conseils de dépannage étape par étape
 - [**bits.md :**](#bitsmd) Contexte sur votre environnement
-- [**Retours et souvenirs :**](#feedback-and-memories) Apprentissages issus des investigations
+- [**Retours et mémoires :**](#feedback-and-memories) Enseignements tirés des investigations passées
 
 ## Runbooks {#runbooks}
 Considérez l'intégration de Bits comme vous le feriez pour un nouveau coéquipier : plus vous fournissez de contexte, mieux il peut enquêter.
@@ -29,17 +29,17 @@ Comme ces liens sont définis par l'utilisateur, vous avez le contrôle sur ce q
 
 Pour maximiser la valeur de cette intégration, documentez en détail les services, les dépendances et les systèmes impliqués, et fournissez des instructions claires et étape par étape pour résoudre le problème. Des runbooks bien structurés et spécifiques permettent à Bits de mener des investigations plus précises et efficaces.
 
-Bits suit les liens contenus dans le message du monitor auxquels il a accès, tels que les Notebooks et les [pages Confluence][3].
+Bits suit les liens dans le message du moniteur auxquels il a accès, tels que les Notebooks et les [pages Confluence][3].
 
 {{< img src="bits_ai/optimization_example.png" alt="Exemple de monitor avec des étapes d'optimisation appliquées" style="width:100%;" >}}
 
 ## Bits.md {#bitsmd}
 
-Vous pouvez guider de manière proactive la façon dont Bits examine votre environnement en créant un fichier `bits.md` dans [{{< ui >}}Bits Investigation{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Bits.md{{< /ui >}}][2].
+Vous pouvez guider de manière proactive la façon dont Bits examine votre environnement en créant un fichier `bits.md` à l'emplacement [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Bits.md{{< /ui >}}][2].
 
 `bits.md` est un fichier Markdown qui fournit un contexte structuré sur votre environnement à Bits. Il sert de guide léger pour améliorer la précision de l'investigation, la construction des requêtes et l'alignement de la terminologie. Ajoutez des connaissances spécifiques à l'équipe telles que les conventions de marquage, les modèles architecturaux, les termes du glossaire et les meilleures pratiques d'investigation.
 
-- **Le cas échéant** : dans les paramètres `bits.md`, utilisez les options {{< ui >}}Investigations{{< /ui >}} et {{< ui >}}Chat{{< /ui >}} pour choisir les produits Bits qui utilisent le fichier.
+- **Où cela s'applique** : Dans les paramètres `bits.md`, utilisez les options {{< ui >}}Investigations{{< /ui >}} et {{< ui >}}Chat{{< /ui >}} pour choisir les produits Bits qui utilisent le fichier.
 - **Liens** : Bits peut suivre les liens dans `bits.md` auxquels il a accès.
 
 ### Exemple bits.md {#sample-bitsmd}
@@ -109,6 +109,20 @@ Rule:
 
 ## Retours et souvenirs {#feedback-and-memories}
 
+Bits apprend des investigations passées de deux manières complémentaires :
+- [**Mémoires automatiques :**](#automatic-memories) Causes racines et enseignements que Bits conserve de lui-même après chaque investigation
+- [**Mémoires issues des retours :**](#feedback-memories) Corrections et confirmations que vous fournissez à la fin d'une investigation
+
+### Mémoires automatiques {#automatic-memories}
+
+{{< img src="bits_ai/automatic_memory_recalled.png" alt="Arborescence d'investigation montrant comment une mémoire récupérée contribue à l'examen d'une hypothèse, avec l'hypothèse correspondante vérifiée" style="width:100%;" >}}
+
+Bits Investigation stocke automatiquement la cause racine et les enseignements des investigations passées, puis les récupère la prochaine fois que le même moniteur émet une alerte. Les investigations s'appuient dès le départ sur ce que Bits a appris des investigations passées, ce qui permet de résoudre les problèmes plus rapidement et à moindre coût.
+
+Les mémoires automatiques ne nécessitent aucune action de votre part et fonctionnent parallèlement aux mémoires issues des retours décrites ci-dessous.
+
+### Mémoires issues des retours {#feedback-memories}
+
 À la fin d'une investigation, indiquez à Bits si la conclusion qu'il a tirée était correcte.
 
 {{< img src="bits_ai/help_bits_ai_learn_2.png" alt="Flux de retours sur la cause profonde après investigation" style="width:100%;" >}}
@@ -122,12 +136,12 @@ Si la conclusion était inexacte, fournissez à Bits la cause profonde correcte,
 
 Tous les retours positifs, ainsi que tout retour négatif incluant des détails fournis dans le chat de Bits, créent une **mémoire**. Bits sélectionne dynamiquement les mémoires à utiliser lors des futures investigations pour améliorer ses performances. Il applique les corrections passées dans des contextes similaires, réutilise les requêtes efficaces et affine la façon dont il hiérarchise les étapes d'investigation. Au fil du temps, cela permet à Bits de s'adapter à votre environnement, devenant plus précis et efficace à chaque investigation.
 
-Pour gérer les mémoires, notamment pour les consulter et les supprimer, accédez à la colonne {{< ui >}}Memories{{< /ui >}} de la page [Monitor Management][1].
+Pour gérer les mémoires, notamment pour les afficher et les supprimer, accédez à [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Memories{{< /ui >}}][1].
 
 ## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: https://app.datadoghq.com/bits-ai/monitors/supported
-[2]: https://app.datadoghq.com/bits-ai/settings/bits-md
+[1]: https://app.datadoghq.com/bits/settings/memories
+[2]: https://app.datadoghq.com/bits/settings/bits-md
 [3]: /fr/bits_ai/bits_investigation/configure/#confluence

@@ -58,7 +58,7 @@ Cuando agrega etiquetas, Datadog muestra a cuántos agentes apuntan las etiqueta
 ## Crear una regla de Agent personalizada {#create-a-custom-agent-rule}
 
 Puede crear una regla de Agent personalizada e implementarla como parte de una política personalizada. Más tarde, al definir una [regla de detección][19] personalizada, usted hace referencia a la regla de Agent personalizada y agrega parámetros de expresión.
-Las reglas de Agent personalizadas se implementan en el Agent en una política personalizada separada de las políticas predeterminadas. La política personalizada contiene solo reglas de Agent personalizadas.
+Las reglas personalizadas del Agent se implementan en el Agent mediante una política personalizada. Una política personalizada se basa en las reglas predeterminadas del Agent. Contiene sus reglas personalizadas del Agent y cualquier cambio que realice en las reglas predeterminadas del Agent en esa política.
 
 1. Vaya a [Agent Configuration][6].
 2. Cree una política o abra una existente.
@@ -106,14 +106,15 @@ Una implementación administrada despliega su cambio en etapas para que pueda va
 Para la **implementación manual**, usted mismo instala un archivo de política en cada Agent. Puede crear la política y sus reglas en la interfaz de usuario de Datadog y **descargar** el archivo generado. Si ya conoce la sintaxis de la política, cree un archivo `.policy` manualmente. Luego, cargue o sincronice ese archivo en cada Agent donde deba ejecutarse la política, como se describe a continuación.
 
 1. En la página {{< ui >}}Agent Configuration{{< /ui >}}, abra una política.
-2. En Actions, seleccione {{< ui >}}Download Policy{{< /ui >}}.
+2. En Actions, seleccione {{< ui >}}Download Policy{{< /ui >}}. Datadog descarga un archivo `policy.zip`. Cada política personalizada en el archivo es un archivo `<POLICY_ID>.policy`.
+3. Extraiga el archivo.
 
-A continuación, utilice las siguientes instrucciones para cargar el archivo de política en cada servidor.
+A continuación, utilice las siguientes instrucciones para cargar los archivos de política extraídos en cada servidor.
 
 {{< tabs >}}
 {{% tab "Servidor" %}}
 
-Copie el archivo `default.policy` al servidor de destino en la carpeta `/etc/datadog-agent/runtime-security.d` (que contendrá todos sus archivos `.policy`). El archivo debe tener acceso `read` y `write` para el usuario `root` en el servidor.
+Copie los archivos `.policy` extraídos al servidor de destino en la carpeta `/etc/datadog-agent/runtime-security.d`, que contiene todos sus archivos `.policy`. Los archivos deben tener acceso `read` y `write` para el usuario `root` en el servidor.
 
 Para aplicar los cambios, haga **una** de las siguientes opciones:
 
@@ -131,7 +132,7 @@ Para aplicar los cambios, haga **una** de las siguientes opciones:
 
 {{% tab "Helm" %}}
 
-1. Cree un ConfigMap que contenga `default.policy`, por ejemplo, `kubectl create configmap jdefaultpol --from-file=default.policy`.
+1. Cree un ConfigMap que contenga los archivos `.policy` extraídos. Por ejemplo, si extrajo el archivo en el directorio `policy`, ejecute `kubectl create configmap jdefaultpol --from-file=policy/`.
 2. Agregue el ConfigMap (`jdefaultpol`) a `values.yaml` con `datadog.securityAgent.runtime.policies.configMap`:
 
     ```yaml
@@ -150,7 +151,7 @@ Para aplicar los cambios, haga **una** de las siguientes opciones:
 
 3. Actualice el chart de Helm con `helm upgrade <RELEASENAME> -f values.yaml --set datadog.apiKey=<APIKEY> datadog/datadog`.
 
-    **Nota:** Si necesita realizar más cambios en `default.policy`, puede usar `kubectl edit cm jdefaultpol` o reemplazar el configMap con `kubectl create configmap jdefaultpol --from-file default.policy -o yaml --dry-run=client | kubectl replace -f -`.
+    **Nota:** Para realizar más cambios en los archivos de política, utilice `kubectl edit cm jdefaultpol` o reemplace el ConfigMap con `kubectl create configmap jdefaultpol --from-file=policy/ -o yaml --dry-run=client | kubectl replace -f -`.
 
 {{% /tab %}}
 {{< /tabs >}}

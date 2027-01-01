@@ -1,6 +1,6 @@
 ---
-description: Abra Bits Chat desde la aplicación web de Datadog, la aplicación móvil
-  o Slack.
+description: Abra Bits Chat desde la aplicación web de Datadog, la aplicación móvil,
+  Slack o Microsoft Teams.
 further_reading:
 - link: /bits_ai/bits_chat/
   tag: Documentación
@@ -8,9 +8,14 @@ further_reading:
 - link: /bits_ai/bits_code/slack_code_channels/
   tag: Documentación
   text: Canales de código con Bits Code
+- link: /integrations/microsoft-teams/
+  tag: Documentación
+  text: Integración con Microsoft Teams
 title: Utilice Bits Chat
 ---
-Bits Chat tiene contexto sobre la documentación pública, la telemetría y la propiedad de Datadog. Utilice Bits Chat para hacer preguntas sobre su sistema o incidente activo. Bits Chat está disponible en la aplicación web de Datadog, la aplicación móvil y Slack.
+Bits Chat tiene contexto sobre la documentación pública, la telemetría y la propiedad de Datadog. Utilice Bits Chat para hacer preguntas sobre su sistema o incidente activo. Bits Chat está disponible en la aplicación web de Datadog, la aplicación móvil, Slack y Microsoft Teams.
+
+Para usar Bits Chat en su terminal, consulte [Bits CLI][12].
 
 ## Aplicación web {#web-application}
 Existen varias formas de abrir Bits Chat en la aplicación web de Datadog:
@@ -43,6 +48,31 @@ Una vez completada la configuración, puede enviar consultas a `@Datadog` en len
 
 Pídale a Bits Chat que realice un cambio de código y creará un [canal de código][4] dedicado para la tarea. En el canal de código, [Bits Code][5] trabaja en el cambio junto con usted y su equipo.
 
+## Microsoft Teams {#microsoft-teams}
+
+Haga preguntas a Bits sobre su sistema o incidente activo desde un canal de Microsoft Teams. Bits Chat responde en el hilo del canal para que su equipo pueda mantener la pregunta, el contexto y la respuesta en un solo lugar.
+
+1. [Instale la integración con Microsoft Teams][6] y conecte su tenant de Microsoft a Datadog.
+2. Agregue la aplicación de Datadog al equipo donde desea usar Bits Chat.
+3. [Conecte su cuenta de Microsoft Teams a su cuenta de Datadog][7]. Si menciona a `@Datadog` antes de conectar su cuenta, la aplicación de Datadog le pedirá que la conecte.
+4. (Opcional) Para permitir que Bits Chat lea mensajes anteriores en un hilo para obtener contexto, un administrador de Microsoft Teams debe [otorgar consentimiento de administrador para todo el tenant][8] a Datadog. Sin el consentimiento del administrador, Bits Chat solo utiliza el mensaje que lo menciona.
+
+Su rol de Datadog debe tener el permiso **Bits Chat Access**. Consulte [Permisos][9].
+
+### Uso de Bits Chat en Microsoft Teams {#using-bits-chat-in-microsoft-teams}
+
+En un canal donde esté instalada la aplicación de Datadog, mencione a `@Datadog` seguido de su pregunta en lenguaje natural. Para hacer una pregunta de seguimiento, responda en el mismo hilo y mencione a `@Datadog` de nuevo.
+
+- Si su tenant de Microsoft está conectado a más de una organización de Datadog, Bits Chat le preguntará qué organización desea utilizar. Cuando responde a una notificación de Datadog, como una alerta de un monitor, Bits Chat utiliza la organización que la envió.
+- Cuando Bits Chat necesita realizar una acción que requiere aprobación, publica una tarjeta de aprobación en el hilo. Solo el usuario que hizo la pregunta puede aprobar o denegar la acción.
+- `@Datadog` los comandos, como `@Datadog incident`, funcionan junto con Bits Chat.
+
+### Limitaciones de Bits Chat en Microsoft Teams {#bits-chat-limitations-in-microsoft-teams}
+
+- Bits Chat responde solo en los canales de Microsoft Teams. No responde en chats personales ni en chats grupales.
+- Bits Chat en Microsoft Teams no puede iniciar ni dirigir [Bits Investigations][10]. Para iniciar una investigación, utilice la aplicación web de Datadog, la aplicación móvil, la API o un monitor. Para recibir los hallazgos de la investigación en Microsoft Teams, [envíe notificaciones de monitor a un canal de Microsoft Teams][11].
+- [Los canales de código con Bits Code](#code-channels-with-bits-code) no son compatibles.
+
 ## Lecturas adicionales {#further-reading}
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -51,3 +81,10 @@ Pídale a Bits Chat que realice un cambio de código y creará un [canal de cód
 [3]: https://app.datadoghq.com/ask/settings
 [4]: /es/bits_ai/bits_code/slack_code_channels/
 [5]: /es/bits_ai/bits_code/
+[6]: /es/integrations/microsoft-teams/
+[7]: /es/integrations/microsoft-teams/#user-setup
+[8]: /es/integrations/microsoft-teams/#granting-additional-permissions
+[9]: /es/bits_ai/bits_chat/#permissions
+[10]: /es/bits_ai/bits_investigation/
+[11]: /es/bits_ai/bits_investigation/configure/#microsoft-teams-preview
+[12]: /es/bits_ai/bits_chat/bits_cli/

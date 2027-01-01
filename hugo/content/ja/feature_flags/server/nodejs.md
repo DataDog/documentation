@@ -1,106 +1,77 @@
 ---
-description: Node.js アプリケーション用に Datadog Feature Flags をセットアップします。
+description: Node.js アプリケーション向けに Datadog Feature Flags をセットアップします。
 further_reading:
 - link: /feature_flags/server/
   tag: ドキュメント
-  text: サーバーサイドの Feature Flags
+  text: サーバーサイドフィーチャーフラグ
 - link: /tracing/trace_collection/dd_libraries/nodejs/
   tag: ドキュメント
-  text: Node.js トレース
+  text: Node.js トレーシング
 - link: /tracing/
   tag: ドキュメント
-  text: Application Performance Monitoring (APM) について学ぶ
+  text: アプリケーションパフォーマンスモニタリング (APM) について学ぶ
 - link: /feature_flags/guide/server_flag_evaluation_metrics/
   tag: ガイド
-  text: サーバーサイドのフラグ評価メトリクスをセットアップする
+  text: サーバーサイドフラグ評価メトリクスをセットアップする
 - link: /feature_flags/guide/apm_trace_enrichment/
   tag: ガイド
-  text: Feature Flags の APM トレースのリッチ化をセットアップする
+  text: フィーチャーフラグ用の APM トレースエンリッチメントをセットアップする
 - link: /feature_flags/concepts/flag_graphs/
   tag: コンセプト
-  text: Feature Flag グラフ
+  text: フィーチャーフラググラフ
 - link: /feature_flags/concepts/configuration_sources/
   tag: コンセプト
   text: サーバー SDK 構成ソース
-title: Node.js Feature Flags
+title: Node.js フィーチャーフラグ
 ---
 ## 概要 {#overview}
 
-このページでは、Datadog Feature Flags SDK を使用して Node.js アプリケーションをインスツルメントする方法について説明します。Node.js SDK は、機能フラグ管理のオープン標準である [OpenFeature][2] と統合されます。`dd-trace` 6.12.0 以降では、デフォルトで Datadog が管理する CDN から直接フラグ構成を読み込みます。
-
-Agentless Node.js はフラグをローカルで評価し、実験エクスポージャーイベントを送信します。互換性のあるローカルの Event Platform Proxy (EVP) リレーが優先されます。互換性のあるリレーが利用できない場合は、エクスポージャーイベントを直接送信します。EVP フラグ評価イベントは送信されません。
+Datadog Node.js SDK は、デフォルトで Datadog から直接フラグ構成を受け取り、ローカルでフラグを評価します。Datadog Agent は不要です。このプロバイダーは [OpenFeature][2] を実装しています。
 
 ## はじめに {#getting-started}
 
-デフォルトのエージェントレスセットアップには、以下が必要です。
+Node.js 22 以降と `dd-trace` 6.24.0 以降を使用します。`my-flag`という名前のブール値フラグを作成します。**Server** 配信チャネルを有効にし、対象環境でフラグを有効にします。
 
-- **Datadog Node.js SDK** `dd-trace` バージョン **6.12.0 以降**
-- Datadog [API キー][3]
-- Datadog サイト
-- **@openfeature/server-sdk** バージョン ~1.20.0
+SDK をインストールします: 
 
-## インストールと初期化 {#installing-and-initializing}
-
-Feature Flagging は、Application Performance Monitoring (APM) によって提供されます。APM を機能フラグサポート付きでアプリケーションに統合するには、`dd-trace` をインストールし、Datadog OpenFeature プロバイダーを初期化します。詳しい APM インストール手順については、[Node.js アプリケーションのトレーシング][1]を参照してください。
-
-```shell
-npm install dd-trace@^6.12.0 @openfeature/server-sdk
+```bash
+npm install dd-trace@^6.24.0 @openfeature/server-sdk@~1.23.0
 ```
 
-### Agentless 配信を構成する{#configure-agentless-delivery}
+起動前にアプリケーションの API キーとフラグ環境を設定します: 
 
-アプリケーションプロセスで API キー、Datadog サイト、および環境を構成してください。
-
-```shell
-DD_API_KEY=<YOUR_API_KEY>
-DD_SITE={{< region-param key="dd_site" code="true" >}}
-DD_ENV=<YOUR_ENVIRONMENT>
+```bash
+export DD_API_KEY='<DATADOG_API_KEY>'
+export DD_ENV='<YOUR_ENVIRONMENT>'
 ```
 
-Feature Flags の有効化やソース設定は必要ありません。`tracer.openfeature` にアクセスし、以下に示すように OpenFeature に登録して、ポーリングを開始します。`dd-trace` のインストールまたは初期化だけでは、Feature Flags CDN トラフィックは作成されません。
+組織が `datadoghq.com` 以外のサイトを使用している場合は、`DD_SITE` を設定します。選択したサイトについては、以下を使用してください {{< region-param key="dd_site" code="true" >}}.
 
-コード内でプロバイダーを初期化します。
+プロバイダーを登録し、フラグを評価します: 
 
 ```javascript
-import { OpenFeature } from '@openfeature/server-sdk'
 import tracer from 'dd-trace';
+import { OpenFeature } from '@openfeature/server-sdk';
 
 tracer.init();
-
-// Accessing tracer.openfeature activates the default agentless source.
-// setProviderAndWait resolves after the selected source loads, so flags
-// evaluate against real configuration data instead of default values.
-try {
-  await OpenFeature.setProviderAndWait(tracer.openfeature);
-} catch (err) {
-  // If initialization fails, evaluations return default values until the
-  // provider receives its first configuration. Log the error so it's visible.
-  console.error('Datadog feature flag provider failed to initialize', err);
-}
+await OpenFeature.setProviderAndWait(tracer.openfeature);
+const enabled = await OpenFeature.getClient().getBooleanValue(
+  'my-flag', false, { targetingKey: 'user-123' }
+);
+console.log(enabled);
 ```
 
-これらの例では ESM モジュールを使用しており、`await` はトップレベルで利用可能です。CommonJS では、トップレベルの `await` を非同期関数でラップします。
+この例を `app.mjs` などの ES モジュールとして実行します。CommonJS では、初期化コードを非同期関数内に記述します。
 
-ほとんどのアプリケーションでは、他の非同期スタートアップタスク (データベース接続の確立や構成の読み込みなど) も実行されます。それらのプロミスをプロバイダープロミスとともに開始し、グループとして待機させます。これにより、合計スタートアップ時間がすべてのタスクの合計ではなく、最も遅いタスクに近い時間になります。
+`tracer.openfeature` にアクセスすると、構成のポーリングが開始されます。新規セットアップの場合、Feature Flags の有効化やソース設定は不要です。既存の Agent セットアップについては、[既存の Remote Configuration セットアップを移行する][8]を参照してください。
 
-```javascript
-// Start feature flag setup alongside your other startup tasks, then await them together.
-const [_, db] = await Promise.all([
-  // Catch here so a failed provider init does not reject the whole batch.
-  // Evaluations return default values until the provider receives its config.
-  OpenFeature.setProviderAndWait(tracer.openfeature).catch((err) => {
-    console.error('Datadog feature flag provider failed to initialize', err);
-  }),
-  connectToDatabase(), // your application's other async startup work
-]);
-// db is connected and the server can start; flags evaluate against real configuration, or fall back to defaults if initialization failed.
-```
+## 初期化オプション {#initialization-options}
 
-上記のようにプロバイダーの準備ができるまでスタートアップをブロックする方法は、ほとんどのアプリケーションで機能します。初期化が完了する前にアプリケーションがリクエストの処理を開始する必要がある場合は、以下のいずれかの戦略を選択してください。
+`setProviderAndWait` は初期構成を待機します。初期化に失敗した場合は、エラーを処理するか、アプリケーションの起動を失敗させます。構成が届くまで、評価では呼び出し元が指定したデフォルト値が返されます。
 
 ### 初期化前にデフォルト値を受け入れる {#accepting-default-values-before-initialization}
 
-スタートアップ時の応答性が最初のいくつかのリクエストで実際の値を処理することよりも重要な場合は、初期化を待たずに `setProvider` を呼び出すことができます。`setProvider` は同期的なため、選択された構成ソースがバックグラウンドで読み込まれるまで、クライアントはデフォルト値を返します。
+起動時の応答性が、最初の数件のリクエストに実際の値を返すことより重要な場合は、初期化を待たずに `setProvider` を呼び出せます。`setProvider` は同期処理のため、選択した構成ソースがバックグラウンドで読み込まれるまで、クライアントはデフォルト値を返します。
 
 ```javascript
 OpenFeature.setProvider(tracer.openfeature);
@@ -128,9 +99,9 @@ app.get('/my-endpoint', async (req, res) => {
 });
 ```
 
-### プロバイダーの初期化の待機 {#waiting-for-provider-initialization}
+### プロバイダーの初期化を待機する {#waiting-for-provider-initialization}
 
-サーバーが実際の構成データに基づいて評価行う一方で、即時にリッスンを開始するようにしたい場合は、待機をリクエストの時点まで延期できます。初期化プロミスを保存します。その後フラグを評価する前に、各リクエストハンドラーで待機します。初期化が完了する前に到着したリクエストは、初期化が完了するまで待機します。
+実際の構成データに基づいて評価しながらサーバーですぐにリクエストの受け付けを開始したい場合は、待機をリクエスト時まで遅らせることができます。初期化の Promise を保存し、各リクエストハンドラーでフラグを評価する前に、その完了を await します。初期化が完了する前に到着したリクエストは、完了するまで待機します。
 
 ```javascript
 // Attach the catch once, at creation. This logs a failed initialization a
@@ -171,19 +142,19 @@ app.get('/my-endpoint', async (req, res) => {
 
 ## 評価コンテキストを設定する {#set-the-evaluation-context}
 
-`EvaluationContext` を使用して、フラグの評価が誰または何に適用されるかを定義します。評価コンテキストには、どのフラグバリエーションを返すかを決定するために使用されるユーザー情報やセッション情報が含まれていることがあります。適切なターゲティングを確実に行うため、フラグを評価する前に `OpenFeature.setContext` メソッドを呼び出してください。
+フラグのターゲティング対象となるユーザーやエンティティを識別するために、評価コンテキストを使用します。コンテキストをクライアントメソッドに渡すか、`OpenFeature.setContext` を使用して共有コンテキストを設定します。
 
-<div class="alert alert-warning">Datadog Feature Flags では、評価コンテキスト属性が文字列、数値、ブール値といったフラットなプリミティブ値でなければなりません。ネストされたオブジェクトや配列は渡さないでください。これらはサポートされておらず、エクスポージャーデータが破棄される原因となる可能性があります。</div>
+<div class="alert alert-warning">Datadog Feature Flags では、評価コンテキストの属性は、文字列、数値、ブール値などのフラットなプリミティブ値である必要があります。ネストされたオブジェクトや配列はサポートされておらず、エクスポージャーデータが破棄される可能性があるため、渡さないでください。</div>
 
 ## フラグを評価する {#evaluate-flags}
 
-[インストールと初期化](#installing-and-initializing)セクションの説明に従って `OpenFeature` クライアントを作成した後で、アプリ全体でフラグ値の読み取りを開始できます。フラグの評価にはローカルにキャッシュされたデータが使用されるため、フラグを評価する際にネットワークリクエストは発生しません。
+[はじめに](#getting-started)で `OpenFeature` クライアントを作成した後、アプリケーション全体でフラグを評価します。フラグの評価にはローカルにキャッシュされたデータが使用されるため、フラグを評価する際にネットワークリクエストは発生しません。
 
-各フラグは_キー_ (一意の文字列) によって識別され、想定されるタイプの値を返す_タイプ指定されたゲッター_ で評価できます。フラグが存在しない場合や評価できない場合、SDK は提供されたデフォルト値を返します。
+各フラグは _キー_ (一意の文字列) で識別され、期待される型の値を返す _型付きゲッター_で評価できます。フラグが存在しない場合や評価できない場合、SDK は指定されたデフォルト値を返します。
 
-### ブールフラグ {#boolean-flags}
+### ブール値フラグ{#boolean-flags}
 
-オン/オフや真/偽の条件を表す Feature Flags には、`getBooleanValue()` を使用します。必要に応じて、特定のターゲティングルールのコンテキストを設定してください。
+オン/オフや真/偽の条件を表すフラグには `getBooleanValue()` を使用します。必要に応じて、特定のターゲティングルールに適用するコンテキストを設定します。
 
 ```javascript
 const evaluationContext = {
@@ -204,9 +175,9 @@ if (isNewCheckoutEnabled) {
 }
 ```
 
-### 文字列フラグ {#string-flags}
+### 文字列フラグ{#string-flags}
 
-複数のバリアントや構成文字列を選択する Feature Flags には、`getStringValue()` を使用します。たとえば、以下のとおりです。
+複数のバリアントや構成文字列から選択するフラグには `getStringValue()` を使用します。例: 
 
 ```javascript
 const evaluationContext = {
@@ -232,9 +203,9 @@ switch (searchAlgorithm) {
 }
 ```
 
-### 数値フラグ {#number-flags}
+### 数値フラグ{#number-flags}
 
-数値フラグには `getNumberValue()` を使用します。これは、機能が制限、パーセンテージ、乗数などの数値パラメーターに依存する場合に適しています。
+数値フラグには `getNumberValue()` を使用します。これは、制限、パーセンテージ、乗数などの数値パラメータに機能が依存する場合に適しています: 
 
 ```javascript
 const evaluationContext = {
@@ -255,9 +226,9 @@ const priceMultiplier = await client.getNumberValue(
 );
 ```
 
-### オブジェクトフラグ {#object-flags}
+### オブジェクトフラグ{#object-flags}
 
-構造化 JSON データには `getObjectValue()` を使用します。このメソッドは `object` を返します。これはプリミティブ、配列、または辞書を表すことができます。オブジェクトフラグは、複数のプロパティをまとめて指定する必要がある場合に便利です。
+構造化された JSON データには `getObjectValue()` を使用します。このメソッドは、プリミティブ値、配列、辞書を表すことができる `object` を返します。オブジェクトフラグは、複数のプロパティをまとめて提供する必要がある場合に便利です。
 
 ```javascript
 const defaultConfig = {
@@ -273,16 +244,16 @@ const evaluationContext = {
 const config = await client.getObjectValue('ui-config', defaultConfig, evaluationContext);
 ```
 
-### フラグ評価の詳細 {#flag-evaluation-details}
+### フラグ評価の詳細{#flag-evaluation-details}
 
-フラグの値に加えて詳細情報が必要な場合は、`get<Type>Details` 関数を使用します。これらのメソッドは、評価された値とその評価を説明するメタデータの両方を返します。
+フラグ値以外の情報が必要な場合は、`get<Type>Details` 関数を使用します。これらのメソッドは、評価された値と、その評価を説明するメタデータの両方を返します。
 
 * `getBooleanDetails() -> Promise<EvaluationDetails<boolean>>`
 * `getStringDetails() -> Promise<EvaluationDetails<string>>`
 * `getNumberDetails() -> Promise<EvaluationDetails<number>>`
 * `getObjectDetails() -> Promise<EvaluationDetails<JsonValue>>`
 
-例:
+例: 
 
 ```javascript
 const details = await client.getStringDetails('paywall-layout', 'control', evaluationContext);
@@ -295,27 +266,35 @@ console.log(details.errorMessage); // A more detailed message of the error that 
 console.log(details.flagMetadata); // Additional information about the evaluation
 ```
 
-## 高度な構成 {#advanced-configuration}
+## 独自のデータストアにエクスポージャーを記録する{#record-exposures-in-your-own-data-store}
 
-ソースの選択と運用設定の標準的なリファレンスとして、[サーバー SDK 構成ソース][6]を使用してください。
+`dd-trace/openfeature/exposure-hook` の `ExposureHook` を使用して、独自のログ、データウェアハウス、または分析パイプラインにエクスポージャーを記録します。各フラグ評価の後、プロバイダーが Datadog 向けに使用するものと同じエクスポージャー判定を渡して、ユーザーのコードを呼び出します。Datadog へのエクスポージャーの送信を停止するには、`DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false` を設定します。SDK の最低要件とその他の詳細については、[独自のデータストアにフィーチャーフラグのエクスポージャーを記録する][13]を参照してください。
 
-- [Agentless 配信を構成する][9]: ポーリング、リクエストタイムアウト、エンドポイント設定を含む
-- [カスタム Agentless エンドポイントを使用する][7]: 高度なテスト、ローカル開発、またはオペレーター管理のプロキシの場合
-- [Agent Remote Configuration を使用する][10:]Agent 管理配信を維持する
-- Agent Remote Configuration を使用する際は、[アプリケーションより先に Agent を起動][12]してください。
-- [既存の Remote Configuration セットアップを移行する][8]: および非推奨の `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED` 設定を削除する
+## 高度な設定{#advanced-configuration}
 
-Agentless モードでは、互換性のあるローカルテレメトリリレーが利用可能な場合には、Node.js はこのテレメトリリレーを使用します。互換性のあるリレーが利用できない場合は、実験エクスポージャーイベントを直接送信します。Agent なしのいサーバーレス環境では、ローカルテレメトリリレーとして [`serverless-init`][11] を使用できます。
+ソースの選択と運用設定については、[サーバー SDK 構成ソース][6]を正式なリファレンスとして参照します: 
 
-`feature_flag.evaluations` メトリクスは、[サーバーサイドフラグ評価メトリクス][4]ガイドの個別の OTLP セットアップを使用します。このためには、サポートされている Agent またはサーバーレステレメトリレシーバーが必要です。利用可能なグラフ作成の詳細については、[Feature Flag グラフ][5]を参照してください。
+- [エージェントレス配信を構成する][9] (ポーリング、リクエストタイムアウト、エンドポイントの設定を含む)
+- 高度なテスト、ローカル開発、またはオペレーターが管理するプロキシには、[カスタムのエージェントレスエンドポイントを使用する][7]
+- Remote Configuration を通じて構成を受信するには、[Agent 配信を使用する][10]
+- Agent 配信を使用する場合は、[アプリケーションより先に Agent を起動する][12]
+- [既存の Remote Configuration セットアップを移行する][8]とともに、非推奨の `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED` 設定を削除する
 
-## テスト {#testing}
+エージェントレス配信では、互換性のあるローカルテレメトリリレーが利用可能な場合、Node.js はそれを使用します。互換性のあるリレーが利用できない場合は、実験エクスポージャーイベントを直接送信します。Agent を使用しないサーバーレス環境では、[`serverless-init`][11] をローカルテレメトリリレーとして使用できます。
 
-実際の `tracer.openfeature` プロバイダーを使用して専用の Datadog テスト環境に対してテストを行うか、これを OpenFeature の `TypedInMemoryProvider` に置き換えてテストコード内でフラグ値を直接制御することができます。このセクションでは、テストを外部から隔離し、オフライン環境でも実行可能なインメモリ方式について説明します。`TypedInMemoryProvider` は `@openfeature/server-sdk` に同梱されているため、追加の依存関係は不要です。
+`feature_flag.evaluations` メトリクスでは、[サーバーサイドフラグ評価メトリクス][4]ガイドに記載された別個の OTLP セットアップを使用します。これには、サポートされている Agent またはサーバーレステレメトリレシーバーが必要です。利用可能なグラフについて詳しくは、[フィーチャーフラググラフ][5]を参照してください。
 
-インメモリプロバイダーを使用する場合は、`tracer.init()` を呼び出したり、`tracer.openfeature` をプロバイダーとして設定したりしないでください。これは置き換えられる動作です。
+## 評価イベントとプライバシー{#evaluation-events-and-privacy}
 
-OpenFeature API は、Node.js プロセスごとのシングルトンです。あるテストファイルのステートが次のテストファイルに漏洩しないようにするため、`afterAll` で `OpenFeature.close()` または `OpenFeature.clearProviders()` を使用してリセットします。
+`dd-trace` の 6.x 系では、6.20.0 以降のバージョンでプロバイダーがデフォルトで集計済みのフラグ評価イベントを送信します。5.x 系では、バージョン 5.131.0 以降を使用します。エージェントレスモードでは、ローカルリレーを使用し、利用できない場合は直接送信にフォールバックします。これらのイベントのみを無効にするには、`DD_FLAGGING_EVALUATION_COUNTS_ENABLED=false` を設定します。ターゲティングキーのハッシュ化、コンテキストの収集、Node.js のバンドル要件については、[サーバーサイド評価イベントとプライバシー][14]を参照してください。
+
+## テスト{#testing}
+
+実際の `tracer.openfeature` プロバイダーを使用して専用の Datadog テスト環境でテストするか、OpenFeature の `TypedInMemoryProvider` に置き換えてテストコード内でフラグ値を直接制御できます。このセクションでは、テストを外部環境から隔離し、オフラインで実行できるインメモリ方式について説明します。`TypedInMemoryProvider`には`@openfeature/server-sdk`が同梱されているため、追加の依存関係は不要です。
+
+インメモリプロバイダーを使用する場合は、置き換え対象の動作にあたる `tracer.init()` の呼び出しや `tracer.openfeature` のプロバイダーへの設定を行わないでください。
+
+OpenFeature API(アプリケーションプログラミングインターフェース) は、Node.js プロセスごとに 1 つのシングルトンです。あるテストファイルの状態が次のファイルに引き継がれないように、`afterAll` で `OpenFeature.close()` または `OpenFeature.clearProviders()` を使用してリセットします。
 
 ```javascript
 // flags.test.js
@@ -367,9 +346,9 @@ test('non-beta company falls back to default', async () => {
 });
 ```
 
-上記のコードスニペットでは、ファーストクラスの ESM サポートのために Vitest を使用しています。同じパターンは Jest でも機能しますが、Jest ユーザーのプロジェクトが ESM の場合、その Jest ユーザーには `--experimental-vm-modules` が必要になることがあります。非汎用的な `InMemoryProvider` エクスポートは非推奨です。`TypedInMemoryProvider` が推奨されます。
+上記のコードスニペットは、ESM(ECMAScript Modules) をファーストクラスでサポートしている Vitest を使用しています。同じパターンは Jest でも機能しますが、Jest ユーザーのプロジェクトが ESM の場合、`--experimental-vm-modules` が必要になることがあります。非ジェネリックの `InMemoryProvider` エクスポートは非推奨のため、`TypedInMemoryProvider` の使用を推奨します。
 
-## 参考資料 {#further-reading}
+## 関連資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -385,3 +364,5 @@ test('non-beta company falls back to default', async () => {
 [10]: /ja/feature_flags/concepts/configuration_sources/#use-agent-remote-configuration
 [11]: /ja/feature_flags/implementation_patterns/serverless/#send-feature-flag-telemetry
 [12]: /ja/feature_flags/concepts/configuration_sources/#agent-availability
+[13]: /ja/feature_flags/guide/record_exposures_in_your_own_data_store/
+[14]: /ja/feature_flags/guide/server_evaluation_events/

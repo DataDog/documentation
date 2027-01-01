@@ -40,7 +40,7 @@ Los costos de SaaS y AI le permiten enviar datos de costos **directamente desde 
   {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=openai#configure-your-saas-accounts" src="integrations_logos/openai_small.svg" alt="OpenAI" >}}
   {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=anthropic#configure-your-saas-accounts" src="integrations_logos/anthropic_small.svg" alt="Anthropic" >}}
   {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=chatgptenterprise#configure-your-saas-accounts" src="integrations_logos/chatgpt-enterprise-lockup.svg" alt="ChatGPT Enterprise" >}}
-  {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=cursor#configure-your-saas-accounts" src="integrations_logos/cursor_small.svg" alt="Cursor" >}}
+  {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=grokbuild#configure-your-saas-accounts" src="integrations_logos/cursor_small.svg" alt="Grok Build" >}}
   {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=temporalcloud#configure-your-saas-accounts" src="integrations_logos/temporal_small.svg" alt="Temporal Cloud" >}}
   {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=github#configure-your-saas-accounts" src="integrations_logos/github_small.svg" alt="GitHub" >}}
   {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=confluentcloud#configure-your-saas-accounts" src="integrations_logos/confluent-cloud_small.svg" alt="Confluent Cloud" >}}
@@ -56,7 +56,7 @@ Si su proveedor no es compatible, utilice [Custom Costs][1] para cargar cualquie
 
 Navegue a [**Cloud Cost** > **Settings**, seleccione **Accounts**][8] y luego haga clic en {{< ui >}}Configure{{< /ui >}} en un proveedor para recopilar datos de costos.
 
-{{< img src="cloud_cost/saas_costs/all_accounts.png" alt="Agregue sus cuentas de AWS, Azure y Google Cloud para recopilar datos de costos. También puede agregar sus cuentas de Fastly, Snowflake, Confluent Cloud, MongoDB, Databricks, OpenAI, Twilio, GitHub, Cursor y Temporal Cloud" style="width:100%" >}}
+{{< img src="cloud_cost/saas_costs/all_accounts.png" alt="Agregue sus cuentas de AWS, Azure y Google Cloud para recopilar datos de costos. También puede agregar sus cuentas de Fastly, Snowflake, Confluent Cloud, MongoDB, Databricks, OpenAI, Twilio, GitHub, Grok Build y Temporal Cloud" style="width:100%" >}}
 
 {{< tabs >}}
 
@@ -187,33 +187,35 @@ Después de guardar su configuración, Datadog comienza a consultar los puntos d
 
 {{% tab "ChatGPT Enterprise" %}}
 
-### 1. Cree una clave de API de administrador con acceso exclusivo a los costos {#1-create-a-costs-only-admin-api-key}
+<div class="alert alert-info">Datadog no cobra por el monitoreo de costos de ChatGPT Enterprise. El uso con precio en créditos se muestra como costos estimados en USD, que pueden diferir de las facturas finales de OpenAI.</div>
+
+### 1. Cree una clave de API de administrador solo para costos {#1-create-a-costs-only-admin-api-key}
 
 Utilice un espacio de trabajo de ChatGPT Enterprise con acceso a la Costs API de OpenAI. Un propietario o administrador del espacio de trabajo debe crear la clave.
 
 1. Abra la Admin Console de ChatGPT y seleccione el espacio de trabajo de ChatGPT Enterprise.
 2. Navegue a {{< ui >}}Credentials{{< /ui >}} > {{< ui >}}Admin keys{{< /ui >}} > {{< ui >}}Create new admin key{{< /ui >}}.
-3. Si usted es propietario del espacio de trabajo, seleccione {{< ui >}}Custom permissions{{< /ui >}}. Establezca {{< ui >}}Costs{{< /ui >}} en {{< ui >}}Read{{< /ui >}} y deje las otras categorías de permisos establecidas en {{< ui >}}None{{< /ui >}}.
+3. Si usted es propietario de un espacio de trabajo, seleccione {{< ui >}}Custom permissions{{< /ui >}}. Establezca {{< ui >}}Costs{{< /ui >}} en {{< ui >}}Read{{< /ui >}} y deje las otras categorías de permisos establecidas en {{< ui >}}None{{< /ui >}}.
 4. Cree la clave y copie su secreto en una ubicación segura.
 
-Cree esta clave en la Admin Console de ChatGPT, no en la consola de claves de administrador de OpenAI API Platform. Para obtener más detalles, consulte la [configuración de integración de ChatGPT Enterprise][101].
+Cree esta clave en la Admin Console de ChatGPT, no en la consola de claves de administrador de OpenAI API Platform. Para obtener más detalles, consulte la [configuración de la integración de ChatGPT Enterprise][101].
 
 ### 2. Configure la integración de Datadog {#2-configure-the-datadog-integration-1}
 
 1. En Datadog, abra el [mosaico de integración de ChatGPT Enterprise][102].
 2. Seleccione {{< ui >}}Install{{< /ui >}}, abra {{< ui >}}Configure{{< /ui >}} y seleccione {{< ui >}}Add Account{{< /ui >}}.
-3. Ingrese una {{< ui >}}Account name{{< /ui >}}, el {{< ui >}}ChatGPT Enterprise Admin API Key{{< /ui >}} y la {{< ui >}}OpenAI Organization ID{{< /ui >}}.
+3. Ingrese un {{< ui >}}Account name{{< /ui >}}, el {{< ui >}}ChatGPT Enterprise Admin API Key{{< /ui >}} y el {{< ui >}}OpenAI Organization ID{{< /ui >}}.
 4. Habilite la recopilación de datos de Cloud Cost Management para la cuenta y guarde la configuración.
 
-El ID de la organización debe ser el ID de `org-...` que usa la Costs API para el uso de Enterprise del espacio de trabajo. No ingrese un UUID de espacio de trabajo de ChatGPT ni un ID de organización de Datadog. Si no conoce el ID de la organización, comuníquese con el propietario de su espacio de trabajo o con el soporte de OpenAI.
+El ID de la organización debe ser el ID `org-...` que utiliza la Costs API para el uso de Enterprise del espacio de trabajo. No ingrese un UUID de espacio de trabajo de ChatGPT ni un ID de organización de Datadog. Si no conoce el ID de la organización, comuníquese con el propietario de su espacio de trabajo o con el soporte de OpenAI.
 
 Cuando habilita Cloud Cost Management, Datadog recopila hasta 30 días de costos históricos disponibles. La recopilación posterior se ejecuta cada hora. El uso reciente puede aparecer más tarde debido a retrasos en los informes de OpenAI y al procesamiento de Datadog.
 
-Después de recopilar los datos de costos, abra [Proveedores de Cloud Cost Management][103] para verificar la cuenta. Luego, seleccione {{< ui >}}ChatGPT Enterprise{{< /ui >}} en la [página de resumen de costos de IA][104]. Los costos de OpenAI API Platform utilizan la integración independiente de OpenAI.
+Después de recopilar los datos de costos, abra [Cloud Cost Management Providers][103] para verificar la cuenta. Luego, seleccione {{< ui >}}ChatGPT Enterprise{{< /ui >}} en la [página de resumen de costos de IA][104]. Los costos de OpenAI API Platform utilizan una integración de OpenAI independiente.
 
 ### Informes de costos {#cost-reporting}
 
-ChatGPT Enterprise informa el uso en ChatGPT Chat, ChatGPT Work y Codex. Para el uso con precio en créditos, Cloud Cost Management incluye el monto estimado en USD de OpenAI en los totales de costos, en lugar del número de créditos consumidos. Para el uso facturado directamente en USD, incluye el monto en USD informado. Estos costos de uso pueden diferir de los montos finales de la factura.
+ChatGPT Enterprise informa el uso en ChatGPT Chat, ChatGPT Work y Codex. Para el uso con precio en créditos, Cloud Cost Management incluye el monto estimado en USD de OpenAI en los totales de costos, en lugar del número de créditos consumidos. Para el uso facturado directamente en USD, incluye el monto en USD reportado. Estos costos de uso pueden diferir de los montos de la factura final.
 
 Los desgloses por modelo y usuario dependen de los campos que proporciona OpenAI. Para conocer las dimensiones disponibles, consulte [Datos recopilados][105].
 
@@ -225,25 +227,25 @@ Los desgloses por modelo y usuario dependen de los campos que proporciona OpenAI
 
 {{% /tab %}}
 
-{{% tab "Cursor" %}}
+{{% tab "Grok Build" %}}
 
-<div class="alert alert-warning">Se requiere un plan Enterprise y un rol de administrador de equipo para generar una clave de API de administrador de Cursor. Las cuentas con plan de equipo estándar devuelven errores de acceso denegado.</div>
+<div class="alert alert-warning">Se requiere un plan Enterprise y un rol de administrador de equipo para generar una clave de API de administrador de Grok Build. Las cuentas con plan de equipo estándar devuelven errores de acceso denegado.</div>
 
 ### 1. Genere una clave de API de administrador {#1-generate-an-admin-api-key-1}
 
-Comience obteniendo una clave de API de administrador de Cursor. Esta clave permite el acceso a informes de uso y costos en todo su equipo.
+Comience obteniendo una clave de API de administrador de Grok Build. Esta clave permite el acceso a informes de uso y costos en todo su equipo.
 
-1. En el panel de control de Cursor, vaya a **Settings > Advanced > Admin API Keys**.
+1. En el panel de Grok Build, vaya a **Settings > Advanced > Admin API Keys**.
 2. Cree una nueva clave de API de administrador y cópiela en una ubicación segura.
 
 ### 2. Configure la integración de Datadog {#2-configure-the-datadog-integration-2}
 
-1. En Datadog, vaya a [**Integrations > Cursor**][101].
-2. En la pestaña {{< ui >}}Configure{{< /ui >}}, debajo de {{< ui >}}Account details{{< /ui >}}, pegue la {{< ui >}}Admin API Key{{< /ui >}} de Cursor.
-3. En la sección {{< ui >}}Resources{{< /ui >}}, haga clic en el interruptor de cada cuenta para habilitar `Cursor in Cloud Cost Management`.
+1. En Datadog, vaya a [**Integrations > Grok Build**][101].
+2. En la pestaña {{< ui >}}Configure{{< /ui >}}, debajo de {{< ui >}}Account details{{< /ui >}}, pegue la {{< ui >}}Admin API Key{{< /ui >}} de Grok Build.
+3. En la sección {{< ui >}}Resources{{< /ui >}}, haga clic en el interruptor de cada cuenta para habilitar `Collect cost data to view in Cloud Cost Management`.
 4. Haga clic en {{< ui >}}Save{{< /ui >}}.
 
-Después de guardar su configuración, Datadog comienza a consultar los puntos de conexión de uso y costo de Cursor usando esta clave y completa las métricas en su entorno. Sus datos de costos de Cursor de los últimos 15 meses pueden consultarse en Cloud Cost Management después de 24 horas. Para acceder a los datos disponibles recopilados por cada integración de costos SaaS, consulte la sección [Datos recopilados](#data-collected).
+Después de guardar su configuración, Datadog comienza a consultar los puntos de conexión de uso y costos de Grok Build mediante esta clave e incorpora métricas a su entorno. Sus datos de costos de Grok Build de los últimos 15 meses se pueden consultar en Cloud Cost Management después de 24 horas. Para acceder a los datos disponibles recopilados por cada integración de costos SaaS, consulte la sección [Datos recopilados](#data-collected).
 
 [101]: https://app.datadoghq.com/integrations/cursor
 
@@ -470,7 +472,12 @@ La siguiente tabla contiene una lista no exhaustiva de etiquetas predeterminadas
 {{% /tab %}}
 {{% tab "Databricks" %}}
 
-**Nota**: La integración de costos de Databricks calcula los costos utilizando precios de lista y datos de uso. No refleja ninguna tarifa negociada o con descuento.
+La integración de costos de Databricks calcula los costos multiplicando su uso por un precio unitario de las tablas del sistema de Databricks. Cada espacio de trabajo utiliza una de las siguientes fuentes de precios:
+
+- **Precios de cuenta**: Se utilizan si su entidad de servicio puede leer `system.billing.account_prices` y la tabla tiene precios que coinciden con parte del consumo del espacio de trabajo. Estos precios reflejan sus tarifas negociadas. El uso sin un precio de cuenta coincidente no se incluye en los costos.
+- **Precios de lista**: Se utilizan si los precios de cuenta no están disponibles para el espacio de trabajo. Estos precios provienen de `system.billing.list_prices` e incluyen precios promocionales públicos, pero no sus tarifas negociadas.
+
+Para ver qué fuente de precios se aplica a un costo, utilice la etiqueta `dd_pricing_type`.
 
 <table>
   <thead>
@@ -507,6 +514,10 @@ La siguiente tabla contiene una lista no exhaustiva de etiquetas predeterminadas
     <tr>
       <td><code>custom_tags</code></td>
       <td>Etiquetas personalizadas aplicadas al uso, generalmente como pares clave-valor para metadatos adicionales o categorización.</td>
+    </tr>
+    <tr>
+      <td><code>dd_pricing_type</code></td>
+      <td>Fuente de precios utilizada para calcular el costo: <code>account_price</code> para precios de cuenta, o <code>list_price</code> para precios de lista.</td>
     </tr>
     <tr>
       <td><code>destination_region</code></td>
@@ -658,25 +669,25 @@ La siguiente tabla contiene una lista no exhaustiva de etiquetas predeterminadas
 | Nombre de la etiqueta | Descripción de la etiqueta |
 |---|---|
 | `model` | El identificador del modelo reportado por OpenAI. |
-| `product` | El producto que generó el uso, como ChatGPT Chat, ChatGPT Work o Codex. |
+| `product` | El producto que generó el uso, como `ChatGPT`, `codex` o `Work`. |
 | `user_email` | La dirección de correo electrónico del usuario que generó el uso, cuando OpenAI la proporciona. |
 | `billing_mode` | La denominación de facturación: `credits` para el uso con precio en créditos o `usd` para el uso directo en USD. |
 | `service_tier` | El nivel de servicio reportado para el uso. |
 
-Las etiquetas disponibles dependen del registro fuente. El uso con precio en créditos contribuye con un costo estimado en USD en lugar de una cantidad de créditos a los totales de costos de CCM.
+Las etiquetas disponibles dependen del registro de la fuente. El uso con precio en créditos contribuye con un costo estimado en USD en lugar de una cantidad de créditos a los totales de costos de Cloud Cost Management.
 
 {{% /tab %}}
 
-{{% tab "Cursor" %}}
+{{% tab "Grok Build" %}}
 
 | Nombre de la etiqueta | Descripción de la etiqueta |
 |---|---|
-| `billing_group` | El grupo de facturación dentro de la organización de Cursor al que se atribuye el uso. |
-| `charge_type` | La categoría del cargo de Cursor (por ejemplo, `fast_premium`, `slow_premium`). |
+| `billing_group` | El grupo de facturación dentro de la organización de Grok Build al que se atribuye el uso. |
+| `charge_type` | La categoría del cargo de Grok Build (por ejemplo, `fast_premium`, `slow_premium`). |
 | `hour` | La hora durante la cual se registró el uso, en UTC. |
-| `is_headless` | Indica si el uso fue generado por una sesión sin interfaz, como un agente en segundo plano que se ejecuta fuera del editor de Cursor (`true` o `false`). |
-| `max_mode` | Indica si la solicitud utilizó Cursor Max, que enruta las consultas a modelos de vanguardia a un costo mayor (`true` o `false`). |
-| `user` | La dirección de correo electrónico del usuario de Cursor que incurrió en el costo. |
+| `is_headless` | Indica si el uso se generó en una sesión sin interfaz, como un agente en segundo plano que se ejecuta fuera del editor de Grok Build (`true` o `false`). |
+| `max_mode` | Indica si la solicitud utilizó Grok Build Max, que enruta las consultas a modelos de vanguardia a un costo mayor (`true` o `false`). |
+| `user` | La dirección de correo electrónico del usuario de Grok Build que incurrió en el costo. |
 
 {{% /tab %}}
 
@@ -712,6 +723,9 @@ Las etiquetas disponibles dependen del registro fuente. El uso con precio en cr�
 | `product` | El producto de uso, por ejemplo "actions" o "storage". |
 | `organization_name` | La organización de GitHub. |
 | `repository_name` | El repositorio de GitHub. |
+| `model_name` | El modelo que generó un costo de GitHub Copilot. |
+| `user_email` | La dirección de correo electrónico del usuario que generó un costo de GitHub Copilot. Disponible solo para cuentas empresariales de GitHub. |
+| `copilot_user` | El nombre de usuario de GitHub del usuario que generó un costo de GitHub Copilot. Disponible solo para cuentas empresariales de GitHub. |
 | `billing_currency` | La moneda de facturación, por ejemplo "USD". |
 | `discount` | Si el elemento de costo es un descuento. |
 

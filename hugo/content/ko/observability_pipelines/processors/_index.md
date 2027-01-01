@@ -45,10 +45,14 @@ Observability Pipelines의 프로세서를 사용하여 로그와 메트릭을 �
 - [리듀스 프로세서][13]
 - [OCSF 재매핑 프로세서][14]
 - [샘플 프로세서][15]
+- [Sawmill 프로세서 (미리 보기)][20]
 - [Sensitive Data Scanner 프로세서][16]
+- [스파이크 보호 프로세서 (미리 보기)][21]
 - [배열 분할][17]
 - [태그][18]
 - [스로틀][19]
+
+**참고**: Generate Metrics 프로세서와 오버플로 대상이 있는 할당량 프로세서는 [소스별 또는 공유 프로세서](#per-source-and-shared-processors)로 사용할 수 없습니다.
 
 [1]: /ko/observability_pipelines/processors/add_environment_variables/
 [2]: /ko/observability_pipelines/processors/add_hostname/
@@ -69,9 +73,11 @@ Observability Pipelines의 프로세서를 사용하여 로그와 메트릭을 �
 [17]: /ko/observability_pipelines/processors/split_array/
 [18]: /ko/observability_pipelines/processors/tags/
 [19]: /ko/observability_pipelines/processors/throttle/
+[20]: /ko/observability_pipelines/processors/sawmill/
+[21]: /ko/observability_pipelines/processors/spike_protection/
 
 {{% /tab %}}
-{{% tab "메트릭" %}}
+{{% tab "Metrics" %}}
 
 - [집계][1]
 - [태그 편집][2]
@@ -88,11 +94,44 @@ Observability Pipelines의 프로세서를 사용하여 로그와 메트릭을 �
 {{% /tab %}}
 {{< /tabs >}}
 
+## 여러 소스에 대한 소스별 및 공유 프로세서 {#per-source-and-shared-processors}
+
+{{< callout url="#" btn_hidden="true" header="Join the Preview!">}}
+소스별 및 공유 프로세서는 미리 보기 상태입니다. 액세스 권한을 요청하려면 계정 관리자에게 문의하세요.
+{{< /callout >}}
+
+파이프라인에 여러 소스가 있는 경우, Worker가 자체 프로세서 그룹을 가진 서로 다른 브랜치를 통해 이벤트를 전송하기 전에 특정 소스 또는 모든 소스의 이벤트를 수정하고 싶을 수 있습니다. 소스별 및 공유 프로세서를 사용하면 각 브랜치의 프로세서 그룹에 동일한 프로세서를 추가할 필요가 없습니다.
+
+예를 들어, 다음 이미지의 로그 파이프라인에는 Datadog Agent, Amazon Data Firehose, HTTP/S Client라는 세 가지 소스가 있습니다. Worker는 해당 소스의 모든 로그를 두 개의 서로 다른 브랜치로 전송합니다.
+
+{{< img src="observability_pipelines/processors/multiple_sources_branches.png" alt="Datadog, Datadog Archives 및 CrowdStrike NG-SIEM으로 로그를 전송하는 3개의 소스와 2개의 브랜치가 있는 파이프라인." style="width:100%;" >}}
+
+다음 작업을 수행하려 한다고 가정해 보겠습니다.
+
+- Datadog Agent 소스의 모든 로그 샘플링
+- 모든 소스의 로그 중복 제거
+
+각 브랜치의 프로세서 그룹에 동일한 프로세서를 추가하는 대신 Datadog Agent용 소스별 프로세서와 모든 소스의 로그를 중복 제거하는 공유 프로세서를 추가합니다.
+
+{{< img src="observability_pipelines/processors/per_source_shared_processors_tab.png" alt="소스별 Sample 및 Tags 프로세서와 공유 Dedupe 프로세서가 있는 Datadog Agent 소스 패널." style="width:50%;" >}}
+
+Worker는 로그를 먼저 소스별 프로세서를 통해 전송한 다음 공유 프로세서를 통해 전송합니다.
+
+{{< img src="observability_pipelines/processors/per_source_shared_processors_diagram.png" alt="3개의 소스에서 소스별 및 공유 프로세서를 거쳐 브랜치와 대상으로 전송되는 로그를 보여주는 다이어그램." style="width:100%;" >}}
+
+다음은 소스별 또는 공유 프로세서로 사용할 수 없습니다.
+
+- Generate Metrics 프로세서
+- 오버플로 대상이 있는 할당량 프로세서
+- 팩
+
+**참고**: 소스별 프로세서 그룹과 공유 프로세서 그룹은 캔버스당 25개 프로세서 그룹 제한에 포함됩니다.
+
 ## 프로세서 그룹 {#processor-groups}
 
 <div class="alert alert-info">프로세서 그룹을 사용한 파이프라인 구성은 Worker 2.7 이상 버전에서만 지원됩니다.</div>
 
-{{< img src="observability_pipelines/processors/processor_groups.png" alt="Splunk HEC 소스에서 로그를 세 개의 프로세서 그룹으로 전송하는 파이프라인입니다. 각 그룹에는 자체 필터와 프로세서가 있으며 처리된 로그는 Microsoft Sentinel 및 Splunk HEC 대상으로 전송됩니다." style="width:100%;" >}}
+{{< img src="observability_pipelines/processors/processor_groups.png" alt="3개의 필터링된 프로세서 그룹으로 로그를 전송한 다음 Microsoft Sentinel 및 Splunk HEC로 전송하는 Splunk HEC 소스." style="width:100%;" >}}
 
 프로세서를 논리적인 그룹으로 구성하면 더 쉽게 관리할 수 있습니다. 각 프로세서 그룹에는 그룹 필터가 있어 해당 프로세서가 특정 이벤트에만 적용됩니다. 예를 들어 그룹에 속한 프로세서가 `vpc`에서 전송된 이벤트만 처리하도록 하려면 그룹 필터 `source:vpc`를 사용하세요. 각 개별 프로세서에 대한 필터를 추가할 수도 있습니다.
 

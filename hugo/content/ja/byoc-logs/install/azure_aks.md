@@ -2,46 +2,46 @@
 aliases:
 - /ja/cloudprem/configure/azure_config/
 - /ja/cloudprem/install/azure_aks/
-description: Azure AKS で BYOC Logs をインストールおよび構成する方法を学習します
-title: Azure AKS に BYOC Logs をインストールする
+description: Azure AKS での BYOC for Logs のインストールと構成
+title: Azure AKS に BYOC for Logs をインストールする
 ---
-## 概要{#overview}
+## 概要 {#overview}
 
-このドキュメントでは、Azure 環境を構成し、Azure AKS に BYOC (Bring Your Own Cloud) Logs をインストールするプロセスについて説明します。
+本書では、Azure 環境を構成し、Azure AKS に BYOC (Bring Your Own Cloud) for Logs をインストールする手順を説明します。
 
-## 前提条件{#prerequisites}
+## 前提条件 {#prerequisites}
 
-Azure に BYOC Logs をインストールする前に、サポート用インフラストラクチャーリソースをセットアップする必要があります。これらのコンポーネントは、BYOC Logs が依存する基盤となるコンピューティング、ストレージ、データベース、およびネットワークサービスを提供します。
+Azure に BYOC をインストールする前に、必要なインフラストラクチャリソース一式をセットアップする必要があります。これらのコンポーネントは、BYOC が依存する基本的なコンピューティング、ストレージ、データベース、ネットワークのサービスを提供します。
 
-### インフラストラクチャー要件{#infrastructure-requirements}
+### インフラストラクチャ要件 {#infrastructure-requirements}
 プロビジョニングする必要があるコンポーネントは次のとおりです。
 
-- [**Azure Kubernetes Service (AKS)**](#azure-kubernetes-service-aks): 予想される BYOC Logs ワークロードに合わせてサイズ設定された、実行中の AKS クラスター。
-- [**PostgreSQL Flexible Server**](#azure-postgresql-flexible-server): BYOC Logs がメタデータの保存に使用する Azure Database for PostgreSQL インスタンス。
-- [**Blob Storage コンテナ**](#blob-storage-container): BYOC Logs データを保存するための Azure Storage コンテナ。
-- [**クライアント ID と権限**](#client-identity-and-permissions): ストレージコンテナへの読み取り/書き込みアクセス権を持つ Azure AD アプリケーション。
-- [**NGINX Ingress Controller**](#nginx-ingress-controller): 外部トラフィックを BYOC Logs サービスにルーティングするために AKS クラスターにインストールされます。
-- **Datadog Agent**: ログを収集して BYOC Logs に送信するために AKS クラスターにデプロイされます。
+- [**Azure Kubernetes Service (AKS)**](#azure-kubernetes-service-aks): 想定される BYOC ワークロードに合わせてサイズを設定した、稼働中の AKS クラスター。
+- [**PostgreSQL Flexible Server**](#azure-postgresql-flexible-server): BYOC がメタデータの保存に使用する Azure Database for PostgreSQL インスタンス。
+- [**Blob Storage コンテナー**](#blob-storage-container): BYOC データを保存する Azure Storage コンテナー。
+- [**クライアント ID と権限**](#client-identity-and-permissions): ストレージコンテナーへの読み取り/書き込みアクセス権を持つ Azure AD アプリケーション。
+- [**NGINX Ingress Controller**](#nginx-ingress-controller): 外部トラフィックを BYOC サービスにルーティングするために AKS クラスターにインストールされます。
+- **Datadog Agent**: ログを収集して BYOC に送信するために AKS クラスターにデプロイされます。
 
-### Azure Kubernetes Service (AKS){#azure-kubernetes-service-aks}
+### Azure Kubernetes Service (AKS) {#azure-kubernetes-service-aks}
 
-BYOC Logs は完全に Kubernetes 上で実行されます。ワークロード用に構成された、十分な CPU、メモリ、ディスク容量を備えた AKS クラスターが必要です。ガイダンスについては、Kubernetes クラスターのサイジングに関する推奨事項を参照してください。
+BYOC はすべて Kubernetes 上で実行されます。ワークロードに合わせて構成した、十分な CPU、メモリ、ディスク容量を備えた AKS クラスターが必要です。ガイダンスについては、Kubernetes クラスターのサイジングに関する推奨事項を参照します。
 
-#### AKS クラスターをデプロイする{#deploy-the-aks-cluster}
+#### AKS クラスターをデプロイする {#deploy-the-aks-cluster}
 
 - [Azure CLI を使用して AKS クラスターをデプロイする][2]
 - [Terraform を使用して AKS クラスターをデプロイする][3]
 
-#### クラスターの接続性と正常性を確認する{#verify-cluster-connectivity-and-health}
-クラスターに到達可能であり、ノードが `Ready` 状態であることを確認するには、次のコマンドを実行します。
+#### クラスターの接続性と正常性を確認する {#verify-cluster-connectivity-and-health}
+クラスターに到達でき、ノードが `Ready` 状態であることを確認するには、次のコマンドを実行します。
 
 ```shell
 kubectl get nodes -o wide
 ```
 
-### Azure PostgreSQL Flexible Server{#azure-postgresql-flexible-server}
+### Azure PostgreSQL Flexible Server {#azure-postgresql-flexible-server}
 
-BYOC Logs は、そのメタデータと構成を PostgreSQL データベースに保存します。Datadog は、Azure Database for PostgreSQL Flexible Server を推奨します。AKS クラスターから到達可能である必要があり、理想的にはプライベートネットワークが有効になっている必要があります。詳細については、Postgres のサイジングに関する推奨事項を参照してください。
+BYOC はメタデータと構成を PostgreSQL データベースに保存します。Datadog は Azure Database for PostgreSQL Flexible Server を推奨します。AKS クラスターからアクセスできる必要があり、プライベートネットワークを有効にすることが理想的です。詳細については、Postgres のサイジングに関する推奨事項を参照します。
 
 #### PostgreSQL データベースを作成する {#create-the-postgresql-database}
 
@@ -50,9 +50,9 @@ BYOC Logs は、そのメタデータと構成を PostgreSQL データベース�
 
 #### データベースの接続性を確認する {#verify-database-connectivity}
 
-<div class="alert alert-info">セキュリティのため、BYOC Logs 専用のデータベースとユーザーを作成し、クラスター全体ではなく、そのデータベースに対してのみユーザー権限を付与してください。</div>
+<div class="alert alert-info">セキュリティのため、BYOC 専用のデータベースとユーザーを作成し、クラスター全体ではなくそのデータベースに対してのみユーザーに権限を付与します。</div>
 
-PostgreSQL クライアントを使用して、AKS ネットワーク内から PostgreSQL データベースに接続します `psql`。まず、`psql` を含むイメージを使用して、Kubernetes クラスター内で対話型 Pod を起動します。
+PostgreSQL クライアント `psql` を使用して、AKS ネットワーク内から PostgreSQL データベースに接続します。まず、`psql` を含むイメージを使用して、Kubernetes クラスター内で対話型ポッドを起動します: 
 
 ```shell
 kubectl run psql-client \
@@ -62,7 +62,7 @@ kubectl run psql-client \
   --command -- bash
 ```
 
-次に、プレースホルダーの値を実際の値に置き換えて、シェルから直接次のコマンドを実行します。
+次に、プレースホルダーの値を実際の値に置き換え、シェルから直接次のコマンドを実行します: 
 
 ```shell
 psql "host=<HOST> \
@@ -72,7 +72,7 @@ psql "host=<HOST> \
       password=<PASSWORD>"
 ```
 
-成功すると、次のようなプロンプトが表示されます。
+成功すると、次のようなプロンプトが表示されます: 
 
 ```shell
 psql (15.2)
@@ -82,39 +82,39 @@ Type "help" for help.
 <DATABASE>=>
 ```
 
-### Blob ストレージコンテナ {#blob-storage-container}
+### Blob Storage コンテナー {#blob-storage-container}
 
-BYOC Logs は、ログを永続化するために Azure Blob Storage を使用します。この目的用に専用のコンテナを作成します。
+BYOC はログを永続化するために Azure Blob Storage を使用します。この目的のために専用のコンテナーを作成します。
 
-#### Blob Storage コンテナを作成する {#create-a-blob-storage-container}
-環境ごとに専用のコンテナを使用し (例: `byoc-logs-prod`、`byoc-logs-staging`)、ストレージアカウントのスコープではなく、コンテナレベルで最小権限の RBAC ロールを割り当てます。
+#### Blob Storage コンテナーを作成する {#create-a-blob-storage-container}
+環境ごとに専用のコンテナーを使用し(例: `byoc-logs-prod`、`byoc-logs-staging`)、ストレージアカウント単位ではなくコンテナー単位で最小権限の RBAC ロールを割り当てます。
 
-- [Azure CLI を使用して Blob Storage コンテナを作成する][6]
-- [Terraform を使用して Blob Storage コンテナを作成する][7]
+- [Azure CLI を使用して Blob Storage コンテナーを作成する][6]
+- [Terraform を使用して Blob Storage コンテナーを作成する][7]
 
 ### クライアント ID と権限 {#client-identity-and-permissions}
 
-Azure AD アプリケーションには、Blob Storage コンテナへの読み取り/書き込みアクセス権を付与する必要があります。BYOC Logs 用に専用のアプリケーションを登録し、対応するサービスプリンシパルに、上記で作成した Blob Storage コンテナに対する `Contributor` ロールを割り当てます。
+Azure AD アプリケーションには、Blob Storage コンテナーへの読み取り/書き込みアクセス権を付与する必要があります。BYOC 用の専用アプリケーションを登録し、対応するサービスプリンシパルに、先ほど作成した Blob Storage コンテナーに対する `Contributor` ロールを割り当てます。
 
 #### アプリケーションを登録する {#register-the-application}
 [Microsoft Entra ID にアプリケーションを登録する][8]
 
 #### 共同作成者ロールを割り当てる {#assign-contributor-role}
-[blob データへのアクセスのための Azure ロールを割り当てる][9]
+[Blob データへのアクセス用に Azure ロールを割り当てる][9]
 
 ### NGINX Ingress Controller {#nginx-ingress-controller}
 
-#### Public NGINX Ingress Controller {#public-nginx-ingress-controller}
+#### パブリック NGINX Ingress Controller {#public-nginx-ingress-controller}
 
-パブリックイングレスは、Datadog がパブリックインターネット経由で BYOC Logs クラスターを管理およびクエリするために不可欠です。これは、以下のメカニズムを通じて BYOC Logs gRPC API への安全なアクセスを提供します。
-- Datadog サービスからのトラフィックを受け入れるインターネット向け Azure Load Balancer を作成します
-- Ingress コントローラーレベルでの終端処理を伴う TLS 暗号化を実装します
-- Datadog と BYOC Logs クラスター間の通信に HTTP/2 (gRPC) を使用します
-- Datadog サービスが有効なクライアント証明書を提示する必要がある、相互 TLS (mTLS) 認証を要求します
-- コントローラーを TLS パススルーモードで構成し、`ssl-client-cert` ヘッダーを使用してクライアント証明書を BYOC Logs Pod に転送します
+パブリック Ingress は、Datadog がパブリック インターネット経由で BYOC クラスターを管理し、クエリを実行するために不可欠です。これは、以下のメカニズムを通じて BYOC gRPC API への安全なアクセスを提供します。
+- Datadog サービスからのトラフィックを受け入れるインターネット向けの Azure Load Balancer を作成します
+- Ingress Controller レベルで終端する TLS 暗号化を実装します
+- Datadog と BYOC クラスター間の通信に HTTP/2 (gRPC) を使用します
+- Datadog サービスが有効なクライアント証明書を提示する必要がある相互 TLS (mTLS) 認証を要求します
+- コントローラーを TLS パススルーモードで構成し、`ssl-client-cert` ヘッダーを使用してクライアント証明書を BYOC ポッドに転送します
 - 有効なクライアント証明書または証明書ヘッダーがないリクエストを拒否します
 
-Public NGINX Ingress Controller を作成するには、次の `nginx-public.yaml` Helm 値ファイルを使用します。
+パブリック NGINX Ingress Controller を作成するには、以下の `nginx-public.yaml` Helm 値ファイルを使用してください:
 
 {{< code-block lang="yaml" filename="nginx-public.yaml" >}}
 controller:
@@ -131,7 +131,7 @@ controller:
       service.beta.kubernetes.io/azure-load-balancer-health-probe-request-path: /healthz
 {{< /code-block >}}
 
-次に、以下のコマンドを使用して Helm でコントローラーをインストールします。
+次に、以下のコマンドを使用して Helm でコントローラーをインストールします:
 
 ```shell
 helm upgrade --install nginx-public ingress-nginx \
@@ -141,21 +141,21 @@ helm upgrade --install nginx-public ingress-nginx \
   -f nginx-public.yaml
 ```
 
-コントローラー Pod が実行されていることを確認します。
+コントローラーポッドが実行されていることを確認します:
 
 ```shell
 kubectl get pods -n nginx-ingress-public -l app.kubernetes.io/component=controller
 ```
 
-サービスが外部 IP を公開していることを確認します。
+サービスが外部 IP を公開していることを確認します:
 
 ```shell
 kubectl get svc -n nginx-ingress-public -l app.kubernetes.io/component=controller
 ```
 
-#### Internal NGINX Ingress Controller {#internal-nginx-ingress-controller}
+#### 内部 NGINX Ingress Controller {#internal-nginx-ingress-controller}
 
-内部イングレスにより、Datadog Agents や環境内の他のログコレクターからの HTTP 経由のログ取り込みが可能になります。Public NGINX Ingress Controller を作成するには、次の `nginx-internal.yaml` Helm 値ファイルを使用します。
+内部 Ingress により、環境内の Datadog Agent やその他のログコレクターから HTTP 経由でログを取り込めます。パブリック NGINX Ingress Controller を作成するには、次の `nginx-internal.yaml` Helm 値ファイルを使用します: 
 
 {{< code-block lang="yaml" filename="nginx-internal.yaml" >}}
 controller:
@@ -173,7 +173,7 @@ controller:
       service.beta.kubernetes.io/azure-load-balancer-health-probe-request-path: /healthz
 {{< /code-block >}}
 
-次に、以下のコマンドを使用して Helm でコントローラーをインストールします。
+次に、以下のコマンドを使用して Helm でコントローラーをインストールします:
 
 ```shell
 helm upgrade --install nginx-internal ingress-nginx \
@@ -183,13 +183,13 @@ helm upgrade --install nginx-internal ingress-nginx \
   -f nginx-internal.yaml
 ```
 
-コントローラー Pod が実行されていることを確認します。
+コントローラーポッドが実行されていることを確認します:
 
 ```shell
 kubectl get pods -n nginx-ingress-internal -l app.kubernetes.io/component=controller
 ```
 
-サービスが外部 IP を公開していることを確認します。
+サービスが外部 IP を公開していることを確認します:
 
 ```shell
 kubectl get svc -n nginx-ingress-internal -l app.kubernetes.io/component=controller
@@ -197,37 +197,37 @@ kubectl get svc -n nginx-ingress-internal -l app.kubernetes.io/component=control
 
 ### DNS {#dns}
 
-オプションで、パブリックロードバランサーの IP を指す DNS エントリを追加できます。これにより、将来 IP が変更されても Datadog 側で構成を更新する必要がなくなります。
+必要に応じて、パブリックロードバランサーの IP を指す DNS エントリを追加すると、今後 IP が変更されても Datadog 側の構成を更新する必要がなくなります。
 
 ## インストール手順 {#installation-steps}
 
-1. [BYOC Logs Helm チャートをインストールします](#install-the-byoc-logs-helm-chart)
-2. [インストールを検証します](#verification)
+1. [BYOC Helm チャートをインストールする](#install-the-byoc-logs-helm-chart)
+2. [インストールの確認](#verification)
 
-## BYOC Logs Helm チャートをインストールする {#install-the-byoc-logs-helm-chart}
+## BYOC Helm チャートをインストールする {#install-the-byoc-logs-helm-chart}
 
-1. Datadog Helm リポジトリを追加および更新します。
+1. Datadog Helm リポジトリを追加して更新します: 
    ```shell
    helm repo add datadog https://helm.datadoghq.com
    helm repo update
    ```
 
-1. チャート用の Kubernetes ネームスペースを作成します。
+1. チャート用の Kubernetes 名前空間を作成します: 
    ```shell
    kubectl create namespace <NAMESPACE_NAME>
    ```
 
-   たとえば、`byoc-logs` ネームスペースを作成するには、
+   たとえば、`byoc-logs` 名前空間を作成するには: 
    ```shell
    kubectl create namespace byoc-logs
    ```
 
-   **注**: 現在のコンテキストのデフォルトネームスペースを設定すると、コマンドごとに `-n <NAMESPACE_NAME>` を入力する必要がなくなります。
+   **注**: 現在のコンテキストにデフォルトの名前空間を設定すると、コマンドごとに `-n <NAMESPACE_NAME>` を入力せずに済みます: 
    ```shell
    kubectl config set-context --current --namespace=byoc-logs
    ```
 
-1. Datadog API キーを Kubernetes シークレットとして保存します。
+1. Datadog API キーを Kubernetes シークレットとして保存します: 
 
    ```shell
    kubectl create secret generic datadog-secret \
@@ -235,8 +235,8 @@ kubectl get svc -n nginx-ingress-internal -l app.kubernetes.io/component=control
    --from-literal api-key="<DD_API_KEY>"
    ```
 
-1. PostgreSQL データベース接続文字列を Kubernetes シークレットとして保存します。
-   PostgreSQL の接続詳細を取得するには、Azure ポータルに移動し、{{< ui >}}All resources{{< /ui >}} に移動してから、_Azure Database for PostgreSQL Flexible Server_ インスタンスをクリックします。最後に、{{< ui >}}Getting started{{< /ui >}} タブで、{{< ui >}}Connect{{< /ui >}} カード内の {{< ui >}}View connection strings{{< /ui >}} リンクをクリックします。
+1. PostgreSQL データベースの接続文字列を Kubernetes シークレットとして保存します: 
+   PostgreSQL の接続情報を取得するには、[Azure Portal](Azure ポータル) を開き、{{< ui >}}All resources{{< /ui >}} に移動して、_Azure Database for PostgreSQL Flexible Server_ インスタンスをクリックします。最後に、[{{< ui >}}Getting started{{< /ui >}}] タブで、[{{< ui >}}Connect{{< /ui >}}] カード内の [{{< ui >}}View connection strings{{< /ui >}}] リンクをクリックします。
 
    ```shell
    kubectl create secret generic byoc-logs-metastore-uri \
@@ -244,7 +244,7 @@ kubectl get svc -n nginx-ingress-internal -l app.kubernetes.io/component=control
      --from-literal QW_METASTORE_URI=postgres://<USERNAME>:<PASSWORD>@<HOST>:<PORT>/<DATABASE>
    ```
 
-   たとえば、`metastore-uri` シークレットを `byoc-logs` ネームスペースに保存するには、
+   例えば、`byoc-logs` 名前空間に `metastore-uri` シークレットを保存するには: 
    ```shell
    USERNAME=byoc-logs-prod
    PASSWORD=1234567890
@@ -256,24 +256,24 @@ kubectl get svc -n nginx-ingress-internal -l app.kubernetes.io/component=control
      --from-literal QW_METASTORE_URI="postgres://$USERNAME:$PASSWORD@$HOST:$PORT/$DATABASE"
    ```
 
-1. クライアントシークレットまたはストレージアカウントアクセスキーを Kubernetes シークレットとして保存します。
+1. クライアントシークレットまたはストレージアカウントのアクセスキーを Kubernetes シークレットとして保存します: 
    ```shell
    kubectl create secret generic <SECRET_NAME> \
      -n <NAMESPACE_NAME> \
      --from-literal <SECRET_KEY>=<SECRET_VALUE>
    ```
 
-1. Helm チャートをカスタマイズします。
+1. Helm チャートをカスタマイズします: 
 
-   `datadog-values.yaml` ファイルを作成して、デフォルト値をカスタム構成で上書きします。ここでは、イメージタグ、Azure テナント ID、サービスアカウント、イングレス設定、リソースの要求と制限など、環境固有の設定を定義します。
+   デフォルト値をカスタム設定で上書きするために、`datadog-values.yaml` ファイルを作成します。ここでは、イメージタグ、Azure テナント ID(識別子)、サービスアカウント、イングレス設定、リソース要求と制限など、環境固有の設定を定義します。
 
-   `datadog-values.yaml` で明示的にオーバーライドされていないパラメーターは、チャートの `values.yaml` で定義されているデフォルト値にフォールバックします。
+   `datadog-values.yaml` で明示的に上書きされていないパラメータには、チャートの `values.yaml` で定義されたデフォルト値が適用されます。
 
    ```shell
     # Show default values
     helm show values datadog/cloudprem
    ```
-   Azure のオーバーライドを含む `datadog-values.yaml` ファイルの例を次に示します。
+   Azure 用のオーバーライドを含む `datadog-values.yaml` ファイルの例を以下に示します: 
 
    {{< code-block lang="yaml" filename="datadog-values.yaml">}}
 # Datadog configuration
@@ -305,10 +305,12 @@ azure:
      create: true
      name: byoc-logs
 
-# BYOC Logs node configuration
+# BYOC node configuration
 config:
+  # A meaningful, stable name that identifies the cluster in Datadog.
+  cluster_id: <CLUSTER_ID>
   # The root URI where index data is stored. This should be an Azure path.
-  # All indexes created in BYOC Logs are stored under this location.
+  # All indexes created in BYOC are stored under this location.
   default_index_root_uri: azure://<CONTAINER_NAME>/indexes
 
 # Internal ingress configuration
@@ -317,7 +319,7 @@ config:
 # Additional annotations can be added to customize the ALB behavior.
 ingress:
   # The internal ingress is used by Datadog Agents and other collectors running outside
-  # the Kubernetes cluster to send their logs to BYOC Logs.
+  # the Kubernetes cluster to send their logs to BYOC.
   internal:
     enabled: true
     ingressClassName: nginx-internal
@@ -369,18 +371,18 @@ indexer:
      podSize: xlarge
 {{< /code-block >}}
 
-1. Helm チャートをインストールまたはアップグレードします。
+1. Helm チャートのインストールまたはアップグレード
     ```shell
     helm upgrade --install <RELEASE_NAME> datadog/cloudprem \
       -n <NAMESPACE_NAME> \
       -f datadog-values.yaml
     ```
 
-## 検証{#verification}
+## 検証 {#verification}
 
-### デプロイステータスの確認 {#check-deployment-status}
+### デプロイ状態の確認 {#check-deployment-status}
 
-すべての BYOC Logs コンポーネントが実行されていることを確認します。
+すべての BYOC(Bring Your Own Cloud) コンポーネントが実行されていることを確認します: 
 
 ```shell
 kubectl get pods -n <NAMESPACE_NAME>
@@ -388,9 +390,9 @@ kubectl get ingress -n <NAMESPACE_NAME>
 kubectl get services -n <NAMESPACE_NAME>
 ```
 
-## アンインストール{#uninstall}
+## アンインストール {#uninstall}
 
-BYOC Logs をアンインストールするには、次のコマンドを実行します。
+BYOC をアンインストールするには、次のコマンドを実行します: 
 
 ```shell
 helm uninstall <RELEASE_NAME>
@@ -398,7 +400,7 @@ helm uninstall <RELEASE_NAME>
 
 ## 次のステップ {#next-step}
 
-**[Datadog Agent を使用したログ取り込みのセットアップ][10]** - Datadog Agent を構成してログを BYOC Logs に送信します
+**[Datadog Agent によるログ取り込みの設定][10]** - Datadog Agent を設定してログを BYOC に送信します
 
 [2]: https://learn.microsoft.com/en-us/azure/aks/learn/quick-kubernetes-deploy-cli
 [3]: https://learn.microsoft.com/en-us/azure/aks/learn/quick-kubernetes-deploy-terraform?pivots=development-environment-azure-cli

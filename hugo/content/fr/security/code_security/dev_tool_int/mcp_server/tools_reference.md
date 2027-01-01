@@ -160,7 +160,7 @@ Nécessite `DD_API_KEY` et `DD_APP_KEY`.
 | `libraries`   | `array[object]` |   Oui    | Bibliothèques à analyser. Chaque objet utilise les champs du tableau ci-dessous.         |
 | `working_dir` | `string`        |    Non    | Répertoire de travail pour la détection du contexte Git (par défaut, le répertoire actuel) |
 
-Chaque entrée dans `libraries` :
+Chaque entrée dans `libraries` :
 
 | Champ             | Type      | Requis | Description                                                      |
 | ----------------- | --------- | :------: | ---------------------------------------------------------------- |
@@ -173,8 +173,77 @@ Chaque entrée dans `libraries` :
 
 Vulnérabilités avec identifiant CVE, identifiant GHSA, gravité, score CVSS, bibliothèque affectée, remédiation, versions de correctif et disponibilité d'exploitation.
 
+## `datadog_ephemeral_sast_scan` {#datadog-ephemeral-sast-scan}
+
+Exécutez une règle SAST locale et non publiée sur un dépôt. L'appelant fournit le code JavaScript de la règle et la requête tree-sitter. L'outil ne nécessite ni `DD_API_KEY` ni `DD_APP_KEY`.
+
+L'analyse exécute uniquement la règle fournie mais suit toujours la [configuration de l'analyse de code statique][4] du dépôt : `ignore-paths`, `only-paths`, `max-file-size-kb` et `use-gitignore`.
+
+### Paramètres {#parameters-7}
+
+| Paramètre           | Type            | Requis | Description                                                                                      |
+| ------------------- | --------------- | :------: | ------------------------------------------------------------------------------------------------ |
+| `rule_code`         | `string`        |   Oui    | Code source JavaScript de la règle, non encodé en base64                                                       |
+| `tree_sitter_query` | `string`        |   Oui    | Source de la requête tree-sitter, non encodée en base64                                                     |
+| `language`          | `string`        |   Oui    | Langage de la règle, par exemple `TYPESCRIPT`, `JAVASCRIPT`, `PYTHON`, `GO` ou `JAVA`          |
+| `directory`         | `string`        |    Non    | Répertoire du dépôt à analyser (par défaut, le répertoire actuel)                                 |
+| `rule_name`         | `string`        |    Non    | Nom de la règle dans l'ensemble de règles temporaire                                                           |
+| `paths`             | `array[string]` |    Non    | Fichiers ou sous-répertoires dans `directory` à analyser. Omettez ce paramètre pour analyser tout le répertoire.            |
+
+### Sortie {#output-4}
+
+Violations signalées par la règle, regroupées par fichier. Si la règle génère une exception, échoue à la compilation ou dépasse le délai d'exécution sur un fichier, l'outil renvoie à la place une erreur qui répertorie les fichiers concernés.
+
+### Binaire requis {#required-binary-3}
+
+`datadog-static-analyzer` version 0.9.10 ou ultérieure. Si vous disposez d'une version antérieure, consultez [Mise à niveau du scanner requise][2].
+
+## `datadog_promote_sast_rule` {#datadog-promote-sast-rule}
+
+Enregistrez une règle SAST approuvée en tant que [règle personnalisée][3] dans Datadog. L'outil téléverse la règle exactement telle qu'il la reçoit, et uniquement après que l'utilisateur l'a approuvée. Avant l'enregistrement, l'outil exécute la règle sur les deux exemples `tests` et n'enregistre rien si le nombre de résultats de l'un ou l'autre exemple diffère de son `annotation_count` ou si la règle échoue. Si une règle portant le même nom existe, l'outil ne la remplace pas, sauf si `overwrite` est `true`.
+
+Les analyses utilisent la règle enregistrée uniquement après que la configuration du dépôt répertorie son ensemble de règles (`security-variants` par défaut). Ajoutez-la sous `sast.use-rulesets` dans `code-security.datadog.yaml`. Lorsque le seul fichier de configuration est `static-analysis.datadog.yml` ou `static-analysis.datadog.yaml`, ajoutez l'ensemble de règles à sa liste `rulesets`. Si les deux fichiers existent, `code-security.datadog.yaml` prévaut sur le fichier hérité. Consultez [Configuration de l'analyse de code statique][4].
+
+Nécessite `DD_API_KEY` et `DD_APP_KEY`.
+
+### Paramètres {#parameters-8}
+
+| Paramètre           | Type            | Requis | Description                                                                                                   |
+| ------------------- | --------------- | :------: | ------------------------------------------------------------------------------------------------------------- |
+| `user_confirmed`    | `boolean`       |   Oui    | Doit être `true`. Ne le définissez qu'après que l'utilisateur a approuvé la règle.                                                 |
+| `rule_code`         | `string`        |   Oui    | Code source JavaScript de la règle, non encodé en base64                                                                    |
+| `tree_sitter_query` | `string`        |   Oui    | Source de la requête tree-sitter, non encodée en base64                                                                  |
+| `language`          | `string`        |   Oui    | Langage de la règle, par exemple `TYPESCRIPT`                                                                |
+| `rule_name`         | `string`        |   Oui    | Nom de règle en minuscules, 5 à 32 caractères                                                                          |
+| `ruleset_name`      | `string`        |    Non    | Nom d'ensemble de règles en minuscules, 5 à 32 caractères. Par défaut : `security-variants`.                                        |
+| `overwrite`         | `boolean`       |    Non    | Remplacer une règle qui existe déjà. Par défaut : `false`.                                                         |
+| `short_description` | `string`        |    Non    | Résumé sur une ligne, 60 caractères maximum                                                                       |
+| `description`       | `string`        |    Non    | Description stockée sur la règle                                                                                |
+| `tests`             | `array[object]` |   Oui    | Exactement deux exemples : le code corrigé et le code avant la correction. Chaque objet utilise les champs du tableau ci-dessous. |
+
+Les noms de règles et d'ensembles de règles peuvent contenir des lettres minuscules, des chiffres et des traits d'union simples. Ils ne peuvent pas commencer ni se terminer par un trait d'union.
+
+Chaque entrée dans `tests` :
+
+| Champ              | Type      | Requis | Description                                                                      |
+| ------------------ | --------- | :------: | -------------------------------------------------------------------------------- |
+| `filename`         | `string`  |   Oui    | Nom de fichier sans répertoires. Son extension doit correspondre au `language` de la règle, par exemple `.ts` pour `TYPESCRIPT`. |
+| `code`             | `string`  |   Oui    | Code source de l'exemple, non encodé en base64                                               |
+| `annotation_count` | `integer` |   Oui    | Nombre de résultats que la règle doit signaler pour cet exemple : `0` pour le code corrigé et un nombre positif (généralement `1`) pour le code avant la correction |
+
+### Sortie {#output-5}
+
+Le nom de l'ensemble de règles, le nom de la règle et l'ID de révision de la règle enregistrée.
+
+### Binaire requis {#required-binary-4}
+
+`datadog-static-analyzer` version 0.9.10 ou ultérieure, pour exécuter la règle sur les exemples avant l'enregistrement.
+
 ## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /fr/security/code_security/dev_tool_int/mcp_server/
+[2]: /fr/security/code_security/dev_tool_int/mcp_server/troubleshooting/#scanner-upgrade-required
+[3]: /fr/security/code_security/static_analysis/custom_rules/
+[4]: /fr/security/code_security/static_analysis/configuration/

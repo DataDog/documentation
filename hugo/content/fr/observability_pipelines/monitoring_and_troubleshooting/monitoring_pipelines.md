@@ -25,10 +25,12 @@ title: Surveillance des Pipelines
 Un pipeline se compose de composants qui collectent, traitent et acheminent vos données d'observabilité. Vous pouvez suivre le statut de vos pipelines et composants de la manière suivante :
 
 - Visualisez les graphiques d'état de vos [pipelines](#view-the-status-of-your-pipelines), [Workers](#view-the-status-of-your-workers) et [composants](#view-the-status-of-your-pipeline-components) (sources, processeurs et destinations).
-- Activez des [monitors prêts à l'emploi](#out-of-the-box-monitors) qui vous alertent si :
-    - Un Observability Pipelines Worker présente une utilisation élevée du processeur ou de la mémoire, ou perd des données.
-    - Un composant émet des erreurs.
-    - Un quota défini a été atteint.
+- Activez des [moniteurs prêts à l'emploi](#enable-out-of-the-box-monitors) qui vous alertent si :
+    - Un Observability Pipelines Worker présente une utilisation élevée du processeur ou de la mémoire.
+    - Un composant émet des erreurs ou perd des données.
+    - Le tampon d'une destination perd des données ou se remplit, ou une destination reçoit des erreurs HTTP.
+    - Un quota ou la limite du compartiment de quota du pipeline est presque atteint.
+    - Le processeur Spike Protection détecte un pic ou est proche de sa limite de groupe de logs.
 - Créez vos propres dashboards, notebooks et monitors avec les [métriques Observability Pipelines][5] disponibles.
 
 {{< img src="observability_pipelines/monitoring_and_troubleshooting/pipelines_list.png" alt="La page de liste Pipelines affichant le statut, les événements/s et les octets/s pour chaque pipeline." style="width:100%;" >}}
@@ -68,14 +70,62 @@ Pour afficher les métriques d'une source, d'un processeur ou d'une destination 
 
 {{< img src="observability_pipelines/monitoring_and_troubleshooting/pipeline_health_graphs.png" alt="Graphiques d'état affichant les événements entrants et sortants, les octets entrants et sortants, les erreurs, les données abandonnées, l'utilisation et les événements de tampon pour un pipeline." style="width:35%;" >}}
 
-## Monitors prêts à l'emploi {#out-of-the-box-monitors}
+## Activez des moniteurs prêts à l'emploi {#enable-out-of-the-box-monitors}
 
-Pour voir les monitors prêts à l'emploi disponibles :
+Pour afficher et activer les moniteurs prêts à l'emploi :
 
 1. Accédez à [Observability Pipelines][1].
 1. Cliquez sur {{< ui >}}Enable monitors{{< /ui >}} dans la colonne {{< ui >}}Monitors{{< /ui >}} pour votre pipeline.
 1. Cliquez sur {{< ui >}}Start{{< /ui >}} pour configurer un monitor pour l'un des cas d'utilisation suggérés.<br>
     La nouvelle page de monitor de métriques est configurée en fonction du cas d'utilisation que vous avez sélectionné. Vous pouvez mettre à jour la configuration pour la personnaliser davantage. Consultez la [documentation du monitor de métriques][3] pour plus d'informations.
+
+### Moniteurs disponibles {#available-monitors}
+
+Les moniteurs prêts à l'emploi suivants sont disponibles pour chaque pipeline. Les conditions correspondent aux paramètres par défaut, que vous pouvez modifier lors de la création du moniteur.
+
+Tampon(s) perdant des données
+: **Condition d'alerte**: Le tampon d'une destination perd un ou plusieurs événements au cours des 15 dernières minutes.
+: **Métriques**: `pipelines.buffer_discarded_events_total`
+
+Composant(s) perdant des données
+: **Condition d'alerte**: Un composant perd involontairement un ou plusieurs événements en 15 minutes.
+: **Métriques**: `pipelines.component_discarded_events_total`
+
+Composant(s) produisant des erreurs
+: **Condition d'alerte**: Un composant émet une ou plusieurs erreurs en 15 minutes.
+: **Métriques**: `pipelines.component_errors_total`
+
+Remplissage du tampon disque d'une destination
+: **Condition d'alerte**: L'utilisation du tampon disque d'une destination est supérieure à 90 % de sa capacité au cours des 15 dernières minutes. Avertit à 80 %.
+: **Métriques**: `pipelines.buffer_size_bytes`, `pipelines.buffer_max_size_bytes`
+
+Réception d'erreurs HTTP par une destination
+: **Condition d'alerte**: Plus de 10 % des requêtes HTTP d'une destination échouent sur 15 minutes.
+: **Métriques**: `pipelines.http_client_responses_total`, `pipelines.http_client_errors_total`
+
+Utilisation du quota
+: **Condition d'alerte**: Un quota individuel dépasse 90 % de sa limite en 15 minutes. Avertit à 80 %.
+: **Métriques** : `pipelines.quota_fill`
+
+Quotas
+: **Condition d'alerte** : Le pipeline utilise plus de 90 % de ses compartiments de quota disponibles en 15 minutes. Avertit à 80 %.
+: **Métriques** : `pipelines.quotas_usage`
+
+Utilisation des compartiments de Spike Protection (Preview)
+: **Condition d'alerte** : Le pipeline utilise plus de 90 % de ses compartiments de groupe de logs disponibles en 15 minutes. Avertit à 80 %.
+: **Métriques** : `pipelines.spike_protection_buckets_usage`
+
+Déclenchement de Spike Protection (Preview)
+: **Condition d'alerte** : Le processeur Spike Protection reçoit un ou plusieurs événements d'un groupe de logs connaissant un pic d'activité en 5 minutes.
+: **Métriques** : `pipelines.spike_protection_triggered_events_total`
+
+Utilisation élevée du processeur par le Worker
+: **Condition d'alerte** : L'utilisation moyenne du processeur d'un Worker est supérieure à 85 % de ses cœurs alloués sur 15 minutes.
+: **Métriques** : `pipelines.cpu_usage_seconds_total`, `pipelines.cpu_max_cores`
+
+Utilisation élevée de la mémoire par le Worker
+: **Condition d'alerte** : L'utilisation moyenne de la mémoire d'un Worker est supérieure à 85 % de sa limite de mémoire sur 15 minutes.
+: **Métriques** : `pipelines.resident_memory_used_bytes`, `pipelines.memory_max_bytes`
 
 ## Pour aller plus loin {#further-reading}
 

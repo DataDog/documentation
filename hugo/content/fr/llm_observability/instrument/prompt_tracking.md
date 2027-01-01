@@ -12,7 +12,7 @@ further_reading:
   text: Suivez, comparez et optimisez vos prompts LLM avec Datadog LLM Observability.
 - link: https://www.datadoghq.com/blog/agent-observability-prompt-management/
   tag: Blog
-  text: Gérez et déployez des prompts LLM avec Datadog
+  text: Gérer et déployer des prompts LLM avec Datadog
 title: Suivi des prompts
 ---
 ## Présentation {#overview}
@@ -30,7 +30,15 @@ Le suivi des prompts vous permet de :
 
 ## Configurer le suivi des prompts {#set-up-prompt-tracking}
 
-Lorsque Agent Observability est activé, les prompts récupérés depuis le registre [Prompt Management][8] avec `LLMObs.get_prompt()` sont suivis automatiquement si la valeur renvoyée par `prompt.format()` est transmise directement à un appel LLM pris en charge et instrumenté automatiquement. Si la valeur formatée est copiée ou transformée, utilisez `LLMObs.annotation_context()` comme décrit dans la documentation de Prompt Management. Les options de configuration suivantes s'appliquent aux prompts définis en dehors du registre.
+{{< agent-only >}}
+Incluez Prompt Tracking dans l'instrumentation par défaut d'Agent Observability. Pour chaque appel LLM sélectionné, identifiez où l'application construit le prompt. Gardez le modèle séparé de ses valeurs de variables et préservez la construction de prompt locale existante.
+
+Ne remplacez pas les prompts locaux par des prompts récupérés depuis Datadog Prompt Management, sauf si l'utilisateur a demandé ou approuvé cette intégration. Préservez les intégrations de prompts gérés existantes. Si le suivi automatique capture les métadonnées du prompt, n'ajoutez pas d'annotations manuelles en double. Pour les prompts gérés copiés ou transformés, suivez [Suivre l'utilisation des prompts](/llm_observability/configure/prompt_management.md#track-prompt-usage).
+{{< /agent-only >}}
+
+En Python, lorsqu'Agent Observability est activé, les prompts récupérés depuis le registre [Prompt Management][8] avec `LLMObs.get_prompt()` sont suivis automatiquement si la valeur renvoyée par `prompt.format()` est transmise directement à un appel LLM pris en charge et instrumenté automatiquement. Si la valeur formatée est copiée ou transformée, utilisez `LLMObs.annotation_context()`.
+
+Dans Node.js, récupérez les prompts gérés avec `tracer.llmobs.prompts.getPrompt()` et joignez des métadonnées avec `tracer.llmobs.annotationContext()` et `prompt.toAnnotation()`. Consultez [Suivre l'utilisation des prompts][9] pour des exemples dans les deux langages. Les options de configuration suivantes s'appliquent aux prompts définis en dehors du registre.
 
 ### Avec des métadonnées de prompt structurées {#with-structured-prompt-metadata}
 Pour utiliser le suivi des prompts, vous pouvez soumettre des métadonnées de prompt structurées (ID, version facultative, modèle, variables).
@@ -41,8 +49,8 @@ Si vous utilisez le SDK Python d'Agent Observability (`dd-trace` v3.16.0+), joig
 #### SDK Node.js d'Agent Observability {#agent-observability-nodejs-sdk}
 Si vous utilisez le SDK Node.js d'Agent Observability (`dd-trace` v5.83.0+), joignez les métadonnées du prompt au span LLM en utilisant l'option `prompt`. Consultez la [documentation du SDK Node.js d'Agent Observability][6].
 
-#### API Agent Observability {#agent-observability-api}
-Si vous utilisez l'ingestion de l'API Agent Observability, soumettez les métadonnées du prompt à l'endpoint de l'API Spans. Consultez la [documentation de référence de l'API HTTP Agent Observability][4].
+#### Agent Observability API {#agent-observability-api}
+Si vous utilisez l'ingestion de l'Agent Observability API, soumettez les métadonnées du prompt à l'endpoint de l'API Spans. Consultez la [documentation de référence de l'API HTTP Agent Observability][4].
 
 #### Instrumentation OpenTelemetry {#opentelemetry-instrumentation}
 Si vous utilisez l'[instrumentation OpenTelemetry][7], vous pouvez joindre des métadonnées de prompt à vos spans LLM en définissant l'attribut `_dd.ml_obs.prompt_tracking` avec une chaîne JSON contenant les informations de votre prompt.
@@ -80,6 +88,17 @@ span.setAttribute("_dd.ml_obs.prompt_tracking", JSON.stringify({
 span.SetAttributes(attribute.String("_dd.ml_obs.prompt_tracking",
     `{"name":"greeting-prompt","version":"v1","template":"Hello {{name}}, tell me about {{topic}}","variables":{"name":"Alice","topic":"weather"}}`,
 ))
+```
+{{% /tab %}}
+{{% tab "Java" %}}
+
+```java
+import io.opentelemetry.api.trace.Span;
+
+String json = "{\"name\":\"greeting-prompt\",\"version\":\"v1\","
+    + "\"template\":\"Hello {{name}}, tell me about {{topic}}\","
+    + "\"variables\":{\"name\":\"Alice\",\"topic\":\"weather\"}}";
+span.setAttribute("_dd.ml_obs.prompt_tracking", json);
 ```
 {{% /tab %}}
 {{< /tabs >}}
@@ -131,3 +150,4 @@ Vous pouvez utiliser le Trace Explorer d'Agent Observability pour localiser les 
 [6]: /fr/llm_observability/instrument/sdk/?tab=nodejs#prompt-tracking
 [7]: /fr/llm_observability/instrument/otel_instrumentation
 [8]: /fr/llm_observability/configure/prompt_management
+[9]: /fr/llm_observability/configure/prompt_management/#track-prompt-usage

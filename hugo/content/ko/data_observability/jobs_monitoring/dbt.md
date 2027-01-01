@@ -5,8 +5,11 @@ aliases:
 description: 작업 실행 메타데이터 및 모델 계보를 위해 dbt Cloud 또는 dbt Core를 Datadog에 연결합니다.
 further_reading:
 - link: /data_observability/
-  tag: 문서
+  tag: 설명서
   text: Data Observability에 관해 알아보기
+- link: /monitors/types/data_observability/
+  tag: 설명서
+  text: Data Observability 모니터
 - link: https://www.datadoghq.com/blog/understanding-dbt/
   tag: 블로그
   text: 'dbt 이해하기: 기본 사항 및 모범 사례'
@@ -38,7 +41,7 @@ Datadog이 계정의 메타데이터에 액세스할 수 있도록 dbt Cloud에�
 API 토큰을 사용하여 Data Observability에서 통합을 구성합니다.
 
 1. [{{< ui >}}Datadog Data Observability{{< /ui >}} > {{< ui >}}Settings{{< /ui >}}][1]로 이동합니다.
-2. {{< ui >}}dbt Cloud{{< /ui >}} 섹션에서 {{< ui >}}Configure{{< /ui >}}을 클릭합니다.
+2. {{< ui >}}dbt Cloud{{< /ui >}} 섹션에서 {{< ui >}}Configure{{< /ui >}}를 클릭합니다.
 3. 이미 dbt Cloud 통합 계정을 생성한 경우, 위에서 설명한 권한이 있는 API 토큰으로 업데이트했는지 확인합니다.
 4. 그렇지 않으면 계정을 만듭니다. {{< ui >}}Account Name{{< /ui >}}, {{< ui >}}Account Id{{< /ui >}}, {{< ui >}}Account Url{{< /ui >}} 및 {{< ui >}}API Token{{< /ui >}} 섹션을 입력합니다.
 5. {{< ui >}}Save{{< /ui >}}을 클릭하여 설정을 저장합니다.
@@ -55,7 +58,7 @@ Data Observability 설정에서 dbt Cloud 계정을 확장하고 Datadog이 dbt 
 2. Datadog 웹훅 URL을 복사합니다.
 3. dbt Cloud에서 {{< ui >}}Account Settings{{< /ui >}} > {{< ui >}}Webhooks{{< /ui >}} > {{< ui >}}Create New Webhook{{< /ui >}}으로 이동합니다.
 4. Datadog 웹훅 URL을 웹훅 URL 필드에 붙여넣습니다.
-5. {{< ui >}}Run started{{< /ui >}}, {{< ui >}}Run completed{{< /ui >}} 및 {{< ui >}}Run errored{{< /ui >}} 이벤트를 활성화하십시오. 수집 범위를 특정 작업으로 지정하려면 dbt Cloud 웹훅 구성에서 해당 작업을 선택합니다.
+5. {{< ui >}}Run started{{< /ui >}}, {{< ui >}}Run completed{{< /ui >}}, {{< ui >}}Run errored{{< /ui >}} 이벤트를 활성화합니다. 수집 범위를 특정 작업으로 지정하려면 dbt Cloud 웹훅 구성에서 해당 작업을 선택합니다.
 6. dbt Cloud에서 웹훅을 저장합니다.
 7. dbt Cloud에서 HMAC 비밀 키를 복사하여 Datadog의 {{< ui >}}HMAC secret from dbt Cloud{{< /ui >}} 필드에 붙여넣고 {{< ui >}}Save{{< /ui >}}를 클릭합니다.
 
@@ -67,10 +70,16 @@ Data Observability 설정에서 dbt Cloud 계정을 확장하고 Datadog이 dbt 
 
 Datadog이 dbt Cloud에서 웹훅을 생성하고 유지 관리하도록 하려면 이 옵션을 사용합니다.
 
-1. {{< ui >}}Datadog-managed{{< /ui >}}을 선택합니다.
-2. {{< ui >}}Save{{< /ui >}}을 클릭합니다.
+1. {{< ui >}}Datadog-managed{{< /ui >}}를 선택합니다.
+2. {{< ui >}}Save{{< /ui >}}를 클릭합니다.
 
 이 모드는 dbt Cloud Enterprise 플랜의 경우 {{< ui >}}Developer{{< /ui >}} 권한이, dbt Cloud Team 플랜의 경우 {{< ui >}}Account Admin{{< /ui >}} 권한이 있는 dbt Cloud 토큰이 필요합니다.
+
+## Datadog이 dbt Cloud 실행을 수집하는 방법 {#how-datadog-collects-dbt-cloud-runs}
+
+Datadog은 웹훅 이벤트로부터 dbt Cloud 작업 실행을 생성합니다. 실행이 시작되면 Datadog은 이를 실행 중으로 표시합니다. 실행이 완료되면 Datadog은 API 토큰을 사용하여 실행의 아티팩트를 가져오고 실행의 모델 결과와 계보를 추가합니다.
+
+Datadog은 dbt Cloud 연결이 Snowflake, BigQuery, Databricks, Redshift 또는 ClickHouse를 사용하는 실행을 처리합니다. 다른 연결 유형의 실행은 Datadog에 나타나지 않습니다. [ClickHouse Cloud][3]용 Data Observability는 미리 보기 상태입니다.
 
 ## 다음 단계 {#whats-next}
 
@@ -80,6 +89,7 @@ Datadog이 dbt Cloud에서 웹훅을 생성하고 유지 관리하도록 하려�
 
 [1]: https://app.datadoghq.com/data-obs/settings/integrations
 [2]: https://app.datadoghq.com/data-obs/catalog?integration=dbt
+[3]: /ko/data_observability/quality_monitoring/data_warehouses/clickhouse/
 
 {{% /tab %}}
 
@@ -98,8 +108,10 @@ Datadog이 dbt Cloud에서 웹훅을 생성하고 유지 관리하도록 하려�
 1. `openlineage-dbt` 패키지를 설치합니다. 가상 환경에서 이 패키지를 설정하려면 [Using dbt with Amazon MWAA][3]를 참조하세요.
 
    ```shell
-   pip3 install openlineage-dbt>=1.39.0
+   pip3 install "openlineage-dbt>=1.39.0"
    ```
+
+   버전 1.39.0이 작업 실행 및 계보를 위한 최소 버전입니다. CI/CD Drift Detection에는 1.46.0 이상이 필요하며, [exposures](#exposures)에는 1.52.0 이상이 필요합니다.
 
 ## 환경 변수 설정 {#set-the-environment-variables}
 
@@ -166,6 +178,25 @@ Datadog이 dbt Cloud에서 웹훅을 생성하고 유지 관리하도록 하려�
 {{% /tab %}}
 {{< /tabs >}}
 
+## 진행 중인 실행 {#in-progress-runs}
+
+카탈로그의 dbt 작업 페이지에서 {{< ui >}}Job Runs{{< /ui >}} 탭은 `RUNNING` 상태로 여전히 진행 중인 실행을 나열합니다. 실행이 계속되는 동안 지속 시간이 늘어납니다. 진행 중인 실행만 표시하려면 {{< ui >}}Filter status{{< /ui >}} 메뉴에서 {{< ui >}}RUNNING{{< /ui >}}를 선택합니다. 선택한 시간 범위가 현재까지 확장될 때 진행 중인 실행이 나타납니다.
+
+{{< img src="data_observability/dbt-job-runs-in-progress.png" alt="dbt 작업 페이지의 Job Runs 탭으로, Filter status 메뉴가 열려 있고 목록 맨 위에 진행 중인 실행이 표시되어 있습니다." style="width:100%;" >}}
+
+작업 기간 모니터는 dbt 작업이 아직 실행 중일 때 경고할 수 있습니다. [작업 기간이 평가되는 방법][2]을 참조하세요.
+
+## 노출 {#exposures}
+
+Datadog은 계보에서 [dbt 노출][1]을 해당 노출이 의존하는 테이블의 하위 항목으로 표시합니다. Datadog이 노출을 읽는 위치는 dbt를 실행하는 방식에 따라 다릅니다.
+
+- **dbt Cloud**: Datadog은 각 성공적인 실행의 매니페스트에서 노출을 읽습니다. [CI/CD 검사][3]에서 사용하는 CI 작업과 같이 풀 요청에 의해 트리거된 실행은 노출을 업데이트하지 않습니다.
+- **dbt Core**: Datadog은 `openlineage-dbt` 1.52.0 이상 버전이 성공적으로 완료된 모델의 데이터 세트에 추가하는 `dbt_exposures` 패싯에서 노출을 읽습니다. 이전 버전은 노출을 전송하지 않습니다. 업그레이드하려면 `pip3 install --upgrade "openlineage-dbt>=1.52.0"`을 실행합니다.
+
 ## 추가 자료 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
+
+[1]: https://docs.getdbt.com/docs/build/exposures
+[2]: /ko/monitors/types/data_observability/#how-job-duration-is-evaluated
+[3]: /ko/data_observability/cicd/

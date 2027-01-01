@@ -1,11 +1,11 @@
 ---
-description: Agregue Feature Flags de Datadog a una aplicación que utilice OpenTelemetry
-  para la traza.
+description: Agregue Feature Flags de Datadog a una aplicación que utiliza OpenTelemetry
+  para el rastreo.
 further_reading:
 - link: /feature_flags/server/
   tag: Documentación
   text: Feature Flags del lado del servidor
-- link: /opentelemetry/instrument/dd_sdks/api_support/
+- link: /opentelemetry/instrument/code_based_instrumentation/
   tag: Documentación
   text: Soporte de la API de OpenTelemetry
 - link: /remote_configuration/
@@ -15,31 +15,36 @@ title: Feature Flags con OpenTelemetry
 ---
 ## Descripción general {#overview}
 
-Puede agregar [Datadog Feature Flags][1] a una aplicación que utilice [OpenTelemetry (OTel)][2] para la traza. Datadog admite dos opciones de integración. En ambos casos, Feature Flags se evalúan correctamente y su código de instrumentación de la API de OpenTelemetry existente permanece igual.
+Puede agregar [Feature Flags de Datadog][1] a una aplicación que utiliza [OpenTelemetry (OTel)][2] para el rastreo. Datadog admite dos opciones de integración. En ambos casos, los marcadores se evalúan correctamente y su código de instrumentación de la API de OpenTelemetry existente permanece igual.
 
-Elija una opción de integración según si puede cambiar la inicialización de su proveedor de traza:
+Elija una opción de integración según su objetivo:
 
-- **Opción A:** Registrar el SDK de Datadog como TracerProvider
-- **Opción B:** Ejecutar el SDK de Datadog junto con OpenTelemetry
+- **Agregar Feature Flags al rastreo de OpenTelemetry existente:** Utilice la [Opción B](#option-b-run-the-datadog-sdk-alongside-opentelemetry) para mantener el proveedor de rastreo y el exportador existentes.
+- **Recopilar rastreos con Datadog:** Utilice la [Opción A](#option-a-register-the-datadog-sdk-as-the-tracerprovider) para reemplazar el proveedor de rastreo de OpenTelemetry con la integración de rastreo de Datadog.
 
-Si puede cambiar la inicialización de su proveedor de traza, se recomienda la Opción A. Si no puede cambiar su proveedor de traza, utilice la Opción B para adoptar Feature Flags sin cambiar su canalización de traza de OTel.
+Para adjuntar evaluaciones de marcadores a los rastreos de Datadog, configure la integración de rastreo de Datadog y habilite el [enriquecimiento de rastreos de APM][4] para un SDK compatible. La configuración de marcadores puede seguir utilizando la entrega sin agente con cualquiera de las opciones.
 
 ## Requisitos previos {#prerequisites}
 
+Utilice las versiones del SDK y las credenciales que se encuentran en las [guías de inicio para servidores][1]. Si su organización utiliza un sitio distinto a `datadoghq.com`, configure `DD_SITE`.
+
 Siga la guía de instalación de [Server-Side Feature Flags][1] de Datadog para su lenguaje.
 
-## Opción A: Registrar el SDK de Datadog como TracerProvider {#option-a-register-the-datadog-sdk-as-the-tracerprovider}
+## Opción A: Registre el SDK de Datadog como TracerProvider {#option-a-register-the-datadog-sdk-as-the-tracerprovider}
 
-En esta opción, el SDK de Datadog reemplaza al SDK de OTel como el `TracerProvider`. Su código de instrumentación de la API de OpenTelemetry existente (spans, atributos, eventos y propagación de contexto) permanece igual.
+En esta opción, el SDK de Datadog reemplaza al SDK de OTel como `TracerProvider`. Su código de instrumentación de la API de OpenTelemetry existente —spans, atributos, eventos y propagación de contexto— permanece igual.
 
-<div class="alert alert-warning">Elimine cualquier inicialización existente de TracerProvider y exportador de OpenTelemetry para evitar trazas duplicadas.</div>
+La Opción A requiere la integración de rastreo de Datadog del lenguaje además de su proveedor de Feature Flags. Configure la entrega de rastreos utilizando las instrucciones de configuración de esa integración.
+
+<div class="alert alert-warning">Elimine cualquier inicialización existente del TracerProvider y exportador de OpenTelemetry para evitar rastreos duplicados.</div>
 
 {{< tabs >}}
 {{% tab ".NET" %}}
 
 {{< code-block lang="bash" filename=".env" >}}
 DD_TRACE_OTEL_ENABLED=true
-DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true
+DD_API_KEY=<DATADOG_API_KEY>
+DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless
 DD_METRICS_OTEL_ENABLED=true
 DD_SERVICE=<YOUR_SERVICE_NAME>
 DD_ENV=<YOUR_ENVIRONMENT>
@@ -58,13 +63,14 @@ var client = Api.Instance.GetClient("my-service");
 // Your existing OpenTelemetry API calls continue to work unchanged
 {{< /code-block >}}
 
-Para obtener más detalles, consulte [Soporte de la API de OpenTelemetry para .NET](/opentelemetry/instrument/dd_sdks/api_support/?prog_lang=dot_net&platform=traces).
+Para obtener más detalles, consulte [Soporte de la API de OpenTelemetry para .NET](/opentelemetry/instrument/code_based_instrumentation/traces/?prog_lang=dot_net).
 
 {{% /tab %}}
 {{% tab "Go" %}}
 
 {{< code-block lang="bash" filename=".env" >}}
-DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true
+DD_API_KEY=<DATADOG_API_KEY>
+DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless
 DD_METRICS_OTEL_ENABLED=true
 DD_SERVICE=<YOUR_SERVICE_NAME>
 DD_ENV=<YOUR_ENVIRONMENT>
@@ -109,23 +115,33 @@ func main() {
 }
 {{< /code-block >}}
 
-Para obtener más detalles, consulte [Soporte de la API de OpenTelemetry para Go](/opentelemetry/instrument/dd_sdks/api_support/?prog_lang=go&platform=traces).
+Para más detalles, consulte [Soporte de la API de OpenTelemetry para Go](/opentelemetry/instrument/code_based_instrumentation/traces/?prog_lang=go).
 
 {{% /tab %}}
 {{% tab "Java" %}}
 
+Para el rastreo en Java, configure [Java APM](/tracing/trace_collection/dd_libraries/java/) y cargue `dd-java-agent` 1.69.0 o posterior con `-javaagent`. Configure `DD_TRACE_OTEL_ENABLED=true` para usar el soporte de la API de OpenTelemetry del agente de Java. Habilite [el enriquecimiento de rastreos de APM](/feature_flags/guide/apm_trace_enrichment/) para adjuntar las evaluaciones de marcadores a esos rastreos:
+
 {{< code-block lang="bash" filename=".env" >}}
 DD_TRACE_OTEL_ENABLED=true
-DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true
+DD_EXPERIMENTAL_FLAGGING_PROVIDER_SPAN_ENRICHMENT_ENABLED=true
+DD_API_KEY=<DATADOG_API_KEY>
+DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless
 DD_SERVICE=<YOUR_SERVICE_NAME>
 DD_ENV=<YOUR_ENVIRONMENT>
 DD_VERSION=<YOUR_APP_VERSION>
 {{< /code-block >}}
 
+Inicie la aplicación con el agente de Java:
+
+```bash
+java -javaagent:/path/to/dd-java-agent.jar -jar your-application.jar
+```
+
 {{< code-block lang="java" filename="Main.java" >}}
 import dev.openfeature.sdk.OpenFeatureAPI;
 import dev.openfeature.sdk.Client;
-import datadog.trace.api.openfeature.Provider;
+import com.datadog.openfeature.Provider;
 
 // Register the Datadog OpenFeature provider
 OpenFeatureAPI api = OpenFeatureAPI.getInstance();
@@ -135,14 +151,15 @@ Client client = api.getClient("my-app");
 /* Your existing OpenTelemetry API calls continue to work unchanged */
 {{< /code-block >}}
 
-**Nota**: Para la traza, dependa únicamente de la API de OpenTelemetry, no del SDK de OpenTelemetry. Para obtener más detalles, consulte [Soporte de la API de OpenTelemetry para Java](/opentelemetry/instrument/dd_sdks/api_support/?prog_lang=java&platform=traces). Para emitir métricas de evaluación de Feature Flags, también necesita las dependencias del SDK de métricas de OpenTelemetry y del exportador OTLP; consulte [Configurar métricas de evaluación de Feature Flags del lado del servidor][3].
+**Nota**: Para el rastreo, dependa solo de la API de OpenTelemetry, no del SDK de OpenTelemetry. Para más detalles, consulte [Soporte de la API de OpenTelemetry para Java](/opentelemetry/instrument/code_based_instrumentation/traces/?prog_lang=java). Para emitir métricas de evaluación de marcadores, también necesita las dependencias de métricas del SDK de OpenTelemetry y del exportador OTLP; consulte [Configurar métricas de evaluación de marcadores del lado del servidor](/feature_flags/guide/server_flag_evaluation_metrics/).
 
 {{% /tab %}}
 {{% tab "Node.js" %}}
 
 {{< code-block lang="bash" filename=".env" >}}
 DD_TRACE_OTEL_ENABLED=true
-DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true
+DD_API_KEY=<DATADOG_API_KEY>
+DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless
 DD_METRICS_OTEL_ENABLED=true
 DD_SERVICE=<YOUR_SERVICE_NAME>
 DD_ENV=<YOUR_ENVIRONMENT>
@@ -154,11 +171,6 @@ import { OpenFeature } from '@openfeature/server-sdk';
 import * as otel from '@opentelemetry/api';
 
 tracer.init({
-  experimental: {
-    flaggingProvider: {
-      enabled: true,
-    },
-  },
 });
 
 // Register the Datadog SDK as the OpenTelemetry TracerProvider
@@ -173,14 +185,15 @@ const otelTracer = otel.trace.getTracer('my-service');
 otelTracer.startActiveSpan('my-operation', (span) => { ... });
 {{< /code-block >}}
 
-Para obtener más detalles, consulte [Soporte de la API de OpenTelemetry para Node.js](/opentelemetry/instrument/dd_sdks/api_support/?prog_lang=node_js&platform=traces).
+Para más detalles, consulte [Soporte de la API de OpenTelemetry para Node.js](/opentelemetry/instrument/code_based_instrumentation/traces/?prog_lang=node_js).
 
 {{% /tab %}}
 {{% tab "Python" %}}
 
 {{< code-block lang="bash" filename=".env" >}}
 DD_TRACE_OTEL_ENABLED=true
-DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true
+DD_API_KEY=<DATADOG_API_KEY>
+DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless
 DD_METRICS_OTEL_ENABLED=true
 DD_SERVICE=<YOUR_SERVICE_NAME>
 DD_ENV=<YOUR_ENVIRONMENT>
@@ -201,13 +214,14 @@ client = api.get_client()
 # Your existing OpenTelemetry API calls continue to work unchanged
 {{< /code-block >}}
 
-Para obtener más detalles, consulte [Soporte de la API de OpenTelemetry para Python](/opentelemetry/instrument/dd_sdks/api_support/?prog_lang=python&platform=traces).
+Para más detalles, consulte [Soporte de la API de OpenTelemetry para Python](/opentelemetry/instrument/code_based_instrumentation/traces/?prog_lang=python).
 
 {{% /tab %}}
 {{% tab "Ruby" %}}
 
 {{< code-block lang="bash" filename=".env" >}}
-DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true
+DD_API_KEY=<DATADOG_API_KEY>
+DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless
 DD_METRICS_OTEL_ENABLED=true
 DD_SERVICE=<YOUR_SERVICE_NAME>
 DD_ENV=<YOUR_ENVIRONMENT>
@@ -220,23 +234,15 @@ require 'datadog/opentelemetry'
 require 'open_feature/sdk'
 require 'datadog/open_feature/provider'
 
-# Enable remote configuration and OpenFeature integration
-Datadog.configure do |c|
-  c.remote.enabled = true
-  c.open_feature.enabled = true
-end
-
 # Register the Datadog OpenFeature provider
-OpenFeature::SDK.configure do |c|
-  c.set_provider_and_wait(Datadog::OpenFeature::Provider.new)
-end
+OpenFeature::SDK.set_provider_and_wait(Datadog::OpenFeature::Provider.new)
 
 client = OpenFeature::SDK.build_client
 
 # Your existing OpenTelemetry API calls continue to work unchanged
 {{< /code-block >}}
 
-Para obtener más detalles, consulte [Soporte de la API de OpenTelemetry para Ruby](/opentelemetry/instrument/dd_sdks/api_support/?prog_lang=ruby&platform=traces).
+Para más detalles, consulte [Soporte de la API de OpenTelemetry para Ruby](/opentelemetry/instrument/code_based_instrumentation/traces/?prog_lang=ruby).
 
 {{% /tab %}}
 {{% tab "PHP" %}}
@@ -245,7 +251,8 @@ Para obtener más detalles, consulte [Soporte de la API de OpenTelemetry para Ru
 
 {{< code-block lang="bash" filename=".env" >}}
 DD_TRACE_OTEL_ENABLED=true
-DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true
+DD_API_KEY=<DATADOG_API_KEY>
+DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless
 DD_METRICS_OTEL_ENABLED=true
 DD_SERVICE=<YOUR_SERVICE_NAME>
 DD_ENV=<YOUR_ENVIRONMENT>
@@ -268,21 +275,22 @@ $client = $api->getClient('my-service');
 // Your existing OpenTelemetry API calls continue to work unchanged
 {{< /code-block >}}
 
-Para obtener más detalles, consulte [Soporte de la API de OpenTelemetry para PHP](/opentelemetry/instrument/dd_sdks/api_support/?prog_lang=php&platform=traces).
+Para más detalles, consulte [Soporte de la API de OpenTelemetry para PHP](/opentelemetry/instrument/code_based_instrumentation/traces/?prog_lang=php).
 
 {{% /tab %}}
 {{< /tabs >}}
 
 ## Opción B: Ejecutar el SDK de Datadog junto con OpenTelemetry {#option-b-run-the-datadog-sdk-alongside-opentelemetry}
 
-En esta opción, su SDK de OTel existente sigue siendo el `TracerProvider` para la traza. Agregue el SDK de Datadog solo para la entrega de Feature Flags a través de Remote Configuration. La inicialización, los exportadores y la instrumentación de su SDK de OTel permanecen sin cambios.
+En esta opción, su SDK de OTel existente sigue siendo el `TracerProvider` para el rastreo. Agregue el SDK de Datadog para la entrega de marcadores sin agente. La inicialización, los exportadores y la instrumentación de su SDK de OTel permanecen sin cambios.
 
 {{< tabs >}}
 {{% tab ".NET" %}}
 
 {{< code-block lang="bash" filename=".env" >}}
 DD_APM_TRACING_ENABLED=false
-DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true
+DD_API_KEY=<DATADOG_API_KEY>
+DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless
 DD_METRICS_OTEL_ENABLED=true
 DD_SERVICE=<YOUR_SERVICE_NAME>
 DD_ENV=<YOUR_ENVIRONMENT>
@@ -306,7 +314,8 @@ var client = Api.Instance.GetClient("my-service");
 
 {{< code-block lang="bash" filename=".env" >}}
 DD_APM_TRACING_ENABLED=false
-DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true
+DD_API_KEY=<DATADOG_API_KEY>
+DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless
 DD_METRICS_OTEL_ENABLED=true
 DD_SERVICE=<YOUR_SERVICE_NAME>
 DD_ENV=<YOUR_ENVIRONMENT>
@@ -316,15 +325,11 @@ DD_ENV=<YOUR_ENVIRONMENT>
 import (
     "log"
 
-    "github.com/DataDog/dd-trace-go/v2/ddtrace/tracer"
     ddopenfeature "github.com/DataDog/dd-trace-go/v2/openfeature"
     "github.com/open-feature/go-sdk/openfeature"
 )
 
 func main() {
-    tracer.Start()
-    defer tracer.Stop()
-
     // Register the Datadog OpenFeature provider
     flagProvider, err := ddopenfeature.NewDatadogProvider(ddopenfeature.ProviderConfig{})
     if err != nil {
@@ -349,18 +354,19 @@ func main() {
 
 {{< code-block lang="bash" filename=".env" >}}
 DD_APM_TRACING_ENABLED=false
-DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true
+DD_API_KEY=<DATADOG_API_KEY>
+DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless
 DD_SERVICE=<YOUR_SERVICE_NAME>
 DD_ENV=<YOUR_ENVIRONMENT>
 DD_VERSION=<YOUR_APP_VERSION>
 {{< /code-block >}}
 
-**Nota**: Para emitir métricas de evaluación de flags, agregue las dependencias de métricas del SDK de OpenTelemetry y del exportador OTLP; consulte [Configurar métricas de evaluación de flags del lado del servidor][3].
+**Nota**: Para emitir métricas de evaluación de marcadores, agregue las dependencias de métricas del SDK de OpenTelemetry y del exportador OTLP; consulte [Configurar métricas de evaluación de marcadores del lado del servidor](/feature_flags/guide/server_flag_evaluation_metrics/).
 
 {{< code-block lang="java" filename="Main.java" >}}
 import dev.openfeature.sdk.OpenFeatureAPI;
 import dev.openfeature.sdk.Client;
-import datadog.trace.api.openfeature.Provider;
+import com.datadog.openfeature.Provider;
 
 // Register the Datadog OpenFeature provider
 OpenFeatureAPI api = OpenFeatureAPI.getInstance();
@@ -375,7 +381,8 @@ Client client = api.getClient("my-app");
 
 {{< code-block lang="bash" filename=".env" >}}
 DD_APM_TRACING_ENABLED=false
-DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true
+DD_API_KEY=<DATADOG_API_KEY>
+DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless
 DD_METRICS_OTEL_ENABLED=true
 DD_SERVICE=<YOUR_SERVICE_NAME>
 DD_ENV=<YOUR_ENVIRONMENT>
@@ -387,11 +394,6 @@ import { OpenFeature } from '@openfeature/server-sdk';
 
 tracer.init({
   plugins: false,
-  experimental: {
-    flaggingProvider: {
-      enabled: true,
-    },
-  },
 });
 
 // Register the Datadog OpenFeature provider
@@ -405,18 +407,16 @@ OpenFeature.setProvider(tracer.openfeature);
 
 {{< code-block lang="bash" filename=".env" >}}
 DD_APM_TRACING_ENABLED=false
-DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true
+DD_API_KEY=<DATADOG_API_KEY>
+DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless
 DD_METRICS_OTEL_ENABLED=true
 DD_SERVICE=<YOUR_SERVICE_NAME>
 DD_ENV=<YOUR_ENVIRONMENT>
 {{< /code-block >}}
 
 {{< code-block lang="python" filename="app.py" >}}
-from ddtrace import tracer
 from openfeature import api
 from ddtrace.openfeature import DataDogProvider
-
-tracer.configure()
 
 # Register the Datadog OpenFeature provider
 provider = DataDogProvider()
@@ -431,7 +431,8 @@ client = api.get_client()
 
 {{< code-block lang="bash" filename=".env" >}}
 DD_APM_TRACING_ENABLED=false
-DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true
+DD_API_KEY=<DATADOG_API_KEY>
+DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless
 DD_METRICS_OTEL_ENABLED=true
 DD_SERVICE=<YOUR_SERVICE_NAME>
 DD_ENV=<YOUR_ENVIRONMENT>
@@ -442,15 +443,8 @@ require 'datadog'
 require 'open_feature/sdk'
 require 'datadog/open_feature/provider'
 
-Datadog.configure do |c|
-  c.remote.enabled = true
-  c.open_feature.enabled = true
-end
-
 # Register the Datadog OpenFeature provider
-OpenFeature::SDK.configure do |c|
-  c.set_provider_and_wait(Datadog::OpenFeature::Provider.new)
-end
+OpenFeature::SDK.set_provider_and_wait(Datadog::OpenFeature::Provider.new)
 
 client = OpenFeature::SDK.build_client
 
@@ -464,7 +458,8 @@ client = OpenFeature::SDK.build_client
 
 {{< code-block lang="bash" filename=".env" >}}
 DD_APM_TRACING_ENABLED=false
-DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true
+DD_API_KEY=<DATADOG_API_KEY>
+DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless
 DD_METRICS_OTEL_ENABLED=true
 DD_SERVICE=<YOUR_SERVICE_NAME>
 DD_ENV=<YOUR_ENVIRONMENT>
@@ -490,9 +485,9 @@ $client = $api->getClient('my-service');
 {{% /tab %}}
 {{< /tabs >}}
 
-## Evaluar Feature Flags {#evaluate-feature-flags}
+## Evaluar marcadores {#evaluate-feature-flags}
 
-Después de inicializar el proveedor, evalúe Feature Flags con el cliente de OpenFeature. La evaluación de Feature Flags utiliza la configuración almacenada en caché localmente, por lo que las evaluaciones no realizan solicitudes de red.
+Después de inicializar el proveedor, evalúe los marcadores con el cliente de OpenFeature. La evaluación de marcadores utiliza una configuración almacenada en caché localmente, por lo que las evaluaciones no realizan solicitudes de red.
 
 {{< tabs >}}
 {{% tab ".NET" %}}
@@ -603,7 +598,7 @@ $isEnabled = $client->getBooleanValue('my-flag', false, $context);
 {{% /tab %}}
 {{< /tabs >}}
 
-En ambas opciones de integración, Feature Flags se evalúan de la misma manera. Las configuraciones de Feature Flags se entregan a través del mismo canal de Remote Configuration.
+En ambas opciones de integración, los marcadores se evalúan de la misma manera. Las configuraciones de los marcadores utilizan la entrega sin agente de forma predeterminada. La entrega mediante Agent sigue siendo una fuente opcional.
 
 Para obtener instrucciones de configuración completas, getters tipados, requisitos de contexto de evaluación y patrones de prueba, consulte la [documentación del SDK del lado del servidor][1] de su lenguaje.
 
@@ -613,4 +608,4 @@ Para obtener instrucciones de configuración completas, getters tipados, requisi
 
 [1]: /es/feature_flags/server/
 [2]: https://opentelemetry.io/
-[3]: /es/feature_flags/guide/server_flag_evaluation_metrics/
+[4]: /es/feature_flags/guide/apm_trace_enrichment/

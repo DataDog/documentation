@@ -53,8 +53,6 @@ Optionnellement, liez les données de test mobile Synthetic avec les données mo
 
 Vous pouvez créer des tests d'applications mobiles dans Datadog en accédant à [{{< ui >}}Digital Experience{{< /ui >}} > {{< ui >}}New Test{{< /ui >}}][12] et en sélectionnant {{< ui >}}Mobile Application Test{{< /ui >}}.
 
-{{< img src="mobile_app_testing/new_test_2.png" alt="Créer un test mobile Synthetic" style="width:50%;">}}
-
 ## Configuration {#configuration}
 
 Vous pouvez créer un test en utilisant l'une des options suivantes :
@@ -72,7 +70,7 @@ Vous pouvez créer un test en utilisant l'une des options suivantes :
   1. Sélectionnez une {{< ui >}}version{{< /ui >}} ou cliquez sur {{< ui >}}Always run the latest version{{< /ui >}} pour utiliser la dernière version de votre application mobile chaque fois que votre test est exécuté.
   1. Ajoutez un {{< ui >}}name{{< /ui >}} pour votre test.
   1. Sélectionnez les {{< ui >}}environment and additional tags{{< /ui >}} qui se rapportent à votre test. Utilisez le format `<KEY>:<VALUE>` pour filtrer sur un `<VALUE>` pour un `<KEY>` donné.
-  1. Sélectionnez les [{{< ui >}}devices{{< /ui >}}](#devices) sur lesquels exécuter votre test.
+  1. Sélectionnez les [{{< ui >}}devices{{< /ui >}}](#locations-and-devices) sur lesquels exécuter votre test.
   1. Définissez [les conditions de nouvelle tentative](#test-retries) pour votre test.
   1. Définissez les [{{< ui >}}test frequency{{< /ui >}}](#scheduling-and-alerts) en cliquant sur des intervalles de temps de base ou en personnalisant la fréquence de votre test et {{< ui >}}alert conditions{{< /ui >}} pour votre monitor de test. 
   1. Saisissez un nom pour le monitor de test, sélectionnez un service ou un membre de l'équipe à notifier, et ajoutez une notification par message.
@@ -82,7 +80,7 @@ Vous pouvez créer un test en utilisant l'une des options suivantes :
 
 Lors de la configuration d'un nouveau test d'application mobile, utilisez des extraits pour renseigner automatiquement vos versions d'OS, tailles d'appareil, fabricants et temps de disponibilité, au lieu de sélectionner manuellement ces options. Les extraits suivants sont disponibles :
 
-* {{< ui >}}Device Size{{< /ui >}} : Effectuez automatiquement vos tests d'application mobile sur un écran de taille spécifique à travers différents appareils :
+* {{< ui >}}Device Size{{< /ui >}} : Effectuez automatiquement vos tests d'application mobile sur un écran de taille spécifique à travers différents appareils :
 
   - {{< ui >}}Multi-screen size{{< /ui >}}
   - {{< ui >}}Tablet{{< /ui >}}
@@ -90,11 +88,11 @@ Lors de la configuration d'un nouveau test d'application mobile, utilisez des ex
   - {{< ui >}}Standard Screen (iOS only){{< /ui >}}
   - {{< ui >}}Small Screen (iOS only){{< /ui >}}
 
-* {{< ui >}}OS Version{{< /ui >}} : Testez automatiquement vos applications iOS ou Android sur plusieurs versions. Cette sélection bascule vers iOS ou Android selon le choix de votre application mobile.
+* {{< ui >}}OS Version{{< /ui >}} : Testez automatiquement vos applications iOS ou Android sur plusieurs versions. Cette sélection bascule vers iOS ou Android selon le choix de votre application mobile.
 
-* {{< ui >}}Device Manufacturer (Android only){{< /ui >}} : Testez automatiquement vos applications Android sur plusieurs fabricants d'appareils.
+* {{< ui >}}Device Manufacturer (Android only){{< /ui >}} : Testez automatiquement vos applications Android sur plusieurs fabricants d'appareils.
 
-* {{< ui >}}Uptime{{< /ui >}} : Configurez automatiquement un test avec la fréquence la plus courte disponible (toutes les 15 minutes).
+* {{< ui >}}Uptime{{< /ui >}} : Configurez automatiquement un test avec la fréquence la plus courte disponible (toutes les 5 minutes).
 
 <br/>
   {{< img src="mobile_app_testing/mobile_app_snippets_2.png" alt="Capture d'écran du côté gauche de la création d'un test d'application mobile, montrant les exemples d'extraits" width="70%" >}}
@@ -106,18 +104,23 @@ Vous pouvez configurer des options avancées lors de la création d'un test mobi
 #### Options de comportement du test: {#test-behavior-options}
 
 {{< ui >}}Auto-accept alerts{{< /ui >}}
-: Lorsqu'elle est activée, cette option accepte automatiquement toutes les alertes système du système d'exploitation pendant l'exécution du test.
+: Lorsqu'elle est activée, sur iOS, cette option accepte automatiquement toutes les alertes du système d'exploitation pendant l'exécution du test. Sur Android, cette option accorde les autorisations demandées par votre application, afin que les invites d'autorisation ne s'affichent pas. Les autres boîtes de dialogue système Android ne sont pas fermées.
 
 {{< ui >}}Allow application crash{{< /ui >}}
 : Lorsqu'elle est activée, cette option empêche l'échec du test si un plantage de l'application est détecté. Vous devez inclure une étape pour redémarrer l'application après le plantage attendu afin de poursuivre le test.
 
 {{< ui >}}Capture network resources{{< /ui >}}
 : Lorsqu'elle est activée, cette option collecte les requêtes et réponses réseau pour chaque étape du test et les affiche dans les résultats. </br>
-**Remarque** : Ce paramètre peut avoir un impact sur les performances de l'application et pourrait empêcher l'application de démarrer.
+**Remarque** : Ce paramètre peut avoir un impact sur les performances de l'application et pourrait empêcher l'application de démarrer.
 
-#### Arguments de l'application : {#application-arguments}
+#### Arguments de l'application : {#application-arguments}
 
-Vous pouvez transmettre des paires `key:value` à votre application au démarrage du test, ce qui vous permet de modifier par programmation le comportement de l'application. Le code de votre application doit être configuré pour lire et traiter explicitement ces paires clé-valeur. 
+Transmettez des paires `key:value` à votre application au démarrage du test pour modifier le comportement de l'application par programmation.
+
+Le code de votre application doit lire et traiter ces paires clé-valeur :
+
+- **Android** : Datadog transmet les paires en tant qu'extras de l'intent de lancement. Lisez-les avec `getIntent().getExtras()` dans l'activité de lancement.
+- **iOS** : Datadog transmet les paires en tant que variables d'environnement, et non en tant qu'arguments de lancement. Lisez-les depuis `ProcessInfo.processInfo.environment`.
 
 Par exemple, [injectez un jeton d'authentification à actualisation automatique][17] pour ignorer le flux de connexion de votre application.
 
@@ -140,7 +143,7 @@ Pour les tests Android, ajoutez les paires `key:value` appropriées dans la sect
 
 {{% tab "iOS (Arguments de processus)" %}}
 
-Pour les tests iOS, ajoutez les paires `key:value` appropriées dans la section Options avancées :
+Pour les tests iOS, ajoutez les paires `key:value` dans le champ {{< ui >}}Process Arguments{{< /ui >}} de la section Advanced Options. Votre application les reçoit en tant que variables d'environnement :
 
 ```json
 {
@@ -155,30 +158,45 @@ Pour les tests iOS, ajoutez les paires `key:value` appropriées dans la section 
 {{% /tab %}}
 {{< /tabs >}}
 
-## Appareils {#devices}
+## Emplacements et appareils {#locations-and-devices}
 
-Sur l'écran de sélection des appareils, vous pouvez choisir de tester des appareils mobiles situés soit en Europe (UE), soit aux États-Unis (US). 
-Pour configurer un test mobile afin d'utiliser des appareils hébergés dans l'UE ou aux États-Unis :
+Choisissez les emplacements depuis lesquels votre test s'exécute et les appareils sur lesquels il s'exécute :
 
-1. Ouvrez la page de modification de test pour un test mobile existant ou créez-en un nouveau.
-2. Développez la {{< ui >}}Devices{{< /ui >}} section et choisissez l'emplacement ou les emplacements des appareils pour votre test :
-   - {{< ui >}}All locations{{< /ui >}} : Exécute les tests dans l'UE et aux États-Unis.
-   - {{< ui >}}EU{{< /ui >}} : Exécute les tests uniquement dans l'UE.
-   - {{< ui >}}US{{< /ui >}} : Exécute les tests uniquement aux États-Unis.
+1. Créez un test mobile ou ouvrez la page de modification d'un test existant.
+2. Développez la section {{< ui >}}Locations and Devices{{< /ui >}} et sélectionnez un ou plusieurs emplacements dans la liste déroulante {{< ui >}}Locations{{< /ui >}} :
+   Emplacements - **Physical**, {{< ui >}}Europe (Frankfurt){{< /ui >}} et {{< ui >}}United States{{< /ui >}} : le test s'exécute sur des appareils hébergés dans cette région.
+   Emplacements - **Routed**, regroupés par région : le test s'exécute sur un appareil hébergé dont le trafic réseau sort par le pays ou la ville que vous sélectionnez. Voir [Emplacements routés](#routed-locations).
 3. Utilisez le {{< ui >}}Select Device(s){{< /ui >}} menu déroulant pour sélectionner les appareils sur lesquels vous souhaitez effectuer des tests.
+
+   {{< img src="mobile_app_testing/locations_and_devices_mat.png" alt="La liste déroulante Locations de la section Locations and Devices, avec Europe (Frankfurt) et United States sous Physical, et des pays comme Argentina, Bolivia (La Paz), Brazil et Canada sous Routed, regroupés par région." style="width:100%;" >}}
+
 4. Cliquez sur {{< ui >}}Save & Edit Recording{{< /ui >}} pour enregistrer votre configuration de test.
 
-**Remarques** : 
-- Les tests exécutés sur des appareils hébergés aux États-Unis sont lancés depuis AWS US West (Oregon). De même, les tests sur des appareils hébergés dans l'UE sont lancés depuis AWS Allemagne (Francfort).
-- Tous les appareils ne sont pas disponibles à la fois dans l'UE et aux États-Unis. Pour plus de détails, consultez la liste des [appareils pris en charge][16].
+Tous les appareils ne sont pas disponibles dans chaque emplacement. Pour plus de détails, consultez la liste des [appareils pris en charge][16].
 
-{{< img src="mobile_app_testing/mobile_app_devices_EU.mp4" alt="Sélection d'un ou plusieurs appareils mobiles dans les régions États-Unis et UE" video=true >}}
+### Emplacements routés {#routed-locations}
+
+Utilisez des emplacements routés pour tester votre application mobile comme si l'appareil se trouvait dans un autre pays. Ils sont utiles lorsque votre application mobile ne fonctionne que dans un pays spécifique, ou pour voir comment elle se comporte pour les utilisateurs dans d'autres régions.
+
+Avec un emplacement routé, l'appareil lui-même ne se déplace pas. Son trafic réseau sort via une adresse IP dans le pays que vous sélectionnez. Votre application mobile voit l'appareil comme étant dans ce pays.
+
+Un emplacement routé modifie tout ce qui dépend de l'adresse IP de l'appareil, comme les vérifications de géorepérage et la sélection du réseau de diffusion de contenu (CDN). Cela ne modifie pas la position GPS, le fuseau horaire ou la langue de l'appareil.
+
+Les tests qui utilisent des emplacements routés fonctionnent de la même manière que les tests sur des emplacements physiques :
+
+- **Mélanger les emplacements** : sélectionnez des emplacements routés seuls ou avec des emplacements physiques.
+- **Enregistrer** : l'enregistreur propose les emplacements sélectionnés pour le test. Vérifiez le comportement de votre application mobile dans un emplacement routé avant d'enregistrer vos étapes.
+- **Exécuter** : exécutez le test selon un planning, avec {{< ui >}}Run Test Now{{< /ui >}} ou depuis vos pipelines CI/CD.
+- **Examiner les résultats** : les résultats du test, la page des détails du test et le Synthetic Monitoring & Testing Results Explorer affichent le pays ou la ville de l'emplacement routé comme emplacement du test. Par exemple, un test exécuté depuis le Brésil affiche **Brazil** comme emplacement, même si l'appareil est hébergé ailleurs.
+- **Alerte** : chaque emplacement routé possède sa propre chronologie sur la page des détails du test et peut déclencher le moniteur du test. Les Alerts indiquent l'emplacement routé.
+
+Tous les appareils ne prennent pas en charge les emplacements routés. Pour plus de détails, consultez la liste des [appareils pris en charge][16].
 
 ### Familles d'appareils mobiles {#mobile-device-families}
 
 Une famille d'appareils mobiles représente un ensemble d'appareils partageant des caractéristiques communes, telles qu'une gamme de modèles ou une version d'OS. Au lieu de choisir un seul appareil spécifique, vous pouvez choisir une famille. Lorsqu'un test s'exécute, Datadog le lance sur l'un des appareils disponibles dans la famille à ce moment-là. Choisir une famille augmente la disponibilité de vos résultats de test, car le test peut s'exécuter sur n'importe quel appareil disponible dans la famille plutôt que de dépendre d'un seul appareil spécifique.
 
-Datadog fournit des familles intégrées qui apparaissent aux côtés des appareils individuels dans le menu déroulant **Sélectionner le(s) appareil(s)**. Par exemple :
+Datadog fournit des familles intégrées qui apparaissent aux côtés des appareils individuels dans le menu déroulant **Sélectionner le(s) appareil(s)**. Par exemple :
 
 - **Dernière famille iPhone sur la dernière version d'iOS** (iOS)
 - **Tout iPhone Pro** (iOS)
@@ -228,7 +246,7 @@ Une notification est envoyée selon l'ensemble des conditions d'alerte. Utilisez
     | `{{#is_priority}}`         | Show when the monitor matches priority (P1 to P5).                  |
     | `{{^is_priority}}`         | Afficher sauf si le monitor correspond à la priorité (P1 à P5).                |
 
-    Notification messages include the {{< ui >}}message{{< /ui >}} defined in this section and information about the failing locations. Pre-filled monitor messages are included in the message body section:
+    Notification messages include the {{< ui >}}message{{< /ui >}} defined in this section and information about the failing locations. For a [routed location](#routed-locations), the notification names the routed country or city, such as Brazil. Each routed location can trigger the monitor on its own. Pre-filled monitor messages are included in the message body section:
 
     {{< img src="/mobile_app_testing/mobile_app_synthetic_monitor.png" alt="Section de surveillance des tests d'applications mobiles, mettant en évidence les messages de monitor pré-remplis" style="width:100%;" >}}
 
@@ -239,7 +257,7 @@ Une notification est envoyée selon l'ensemble des conditions d'alerte. Utilisez
       # Variables extraites
       {{#each synthetics.attributes.result.steps}}
       {{#if extractedValue}}
-      * **Nom** : `{{extractedValue.name}}`
+      * **Nom** : `{{extractedValue.name}}`
       **Valeur :** {{#if extractedValue.secure}}*Obfusqué (valeur masquée)*{{else}}`{{{extractedValue.value}}}`{{/if}}
       {{/if}}
       {{/each}}

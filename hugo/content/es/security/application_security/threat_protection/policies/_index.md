@@ -5,12 +5,6 @@ aliases:
 disable_toc: false
 title: Políticas
 ---
-{{< site-region region="gov" >}}
-<div class="alert alert-info">
-App and API Protection se encuentra en versión preliminar en el sitio de Datadog Government US1-FED.
-</div>
-{{< /site-region >}}
-
 Si su servicio está ejecutando [un Agent con Remote Configuration habilitado y una versión de SDK que lo admita][2], puede bloquear ataques y atacantes desde la Datadog UI sin configuración adicional del Agent o los SDKs.
 
 App and API Protection (AAP) Protect le permite ralentizar los ataques y a los atacantes _bloqueándolos_. Los traces de seguridad son bloqueados en tiempo real por los SDKs de Datadog. Los bloqueos se guardan en la plataforma de Datadog, son recuperados de forma automática y segura por el Datadog Agent, implementados en su infraestructura y aplicados a sus servicios.
@@ -96,7 +90,7 @@ El código de estado de respuesta HTTP predeterminado al servir la página de de
 
 Opcionalmente, puede ocultar el hecho de que el atacante ha sido detectado y bloqueado anulando el código de respuesta para que sea `200 OK` o `404 NOT FOUND` cuando se sirve la página de denegación.
 
-También puede, opcionalmente, redirigir a los atacantes a una página de denegación personalizada y alejarlos de sus servicios e infraestructura críticos. Especifique una URL de redireccionamiento y el tipo de redireccionamiento, por ejemplo, permanente (`301` código de respuesta) o temporal (`302` código de respuesta).
+También puede, opcionalmente, redirigir a los atacantes a una página de denegación personalizada y alejarlos de sus servicios e infraestructura críticos. Especifique una URL de redireccionamiento y el tipo de redireccionamiento: `301` (permanente), `302` (found), `303` (see other) o `307` (temporary redirect). La URL de redireccionamiento debe ser una URL `http` o `https`, o una ruta que comience con `/`.
 
 ### Deshabilitar la protección en todos los servicios (Deshabilitar el modo de protección) {#disable-protection-across-all-services-disabling-protection-mode}
 

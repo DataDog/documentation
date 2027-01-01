@@ -3,13 +3,13 @@ description: Node.js 애플리케이션용 Datadog Feature Flags를 설정하세
 further_reading:
 - link: /feature_flags/server/
   tag: 설명서
-  text: 서버 측 Feature Flags
+  text: Server-Side Feature Flags
 - link: /tracing/trace_collection/dd_libraries/nodejs/
   tag: 설명서
   text: Node.js 트레이싱
 - link: /tracing/
   tag: 설명서
-  text: Application Performance Monitoring(APM)이란?
+  text: Application Performance Monitoring(APM)에 대해 알아보기
 - link: /feature_flags/guide/server_flag_evaluation_metrics/
   tag: 가이드
   text: 서버 측 플래그 평가 메트릭 설정
@@ -18,7 +18,7 @@ further_reading:
   text: Feature Flags에 대한 APM 트레이스 보강 설정
 - link: /feature_flags/concepts/flag_graphs/
   tag: 개념
-  text: Feature Flag 그래프
+  text: Feature Flags 그래프
 - link: /feature_flags/concepts/configuration_sources/
   tag: 개념
   text: 서버 SDK 구성 소스
@@ -26,77 +26,48 @@ title: Node.js Feature Flags
 ---
 ## 개요 {#overview}
 
-이 페이지에서는 Datadog Feature Flags SDK를 사용하여 Node.js 애플리케이션을 계측하는 방법을 설명합니다. Node.js SDK는 Feature Flags 관리를 위한 오픈 표준인 [OpenFeature][2]와 통합됩니다. `dd-trace` 6.12.0 이상에서는 기본적으로 Datadog 관리 CDN에서 직접 플래그 구성을 로드합니다.
-
-Agentless Node.js는 플래그를 로컬에서 평가하고 실험 노출 이벤트를 전송합니다. 호환되는 로컬 EVP(Event Platform Proxy) 릴레이를 우선적으로 사용합니다. 호환되는 릴레이를 사용할 수 없는 경우 노출 이벤트를 직접 전송합니다. EVP 플래그 평가 이벤트는 전송하지 않습니다.
+Datadog Node.js SDK는 기본적으로 Datadog에서 직접 플래그 구성을 수신하고 로컬에서 플래그를 평가합니다. Datadog Agent가 필요하지 않습니다. 이 공급자는 [OpenFeature][2]를 구현합니다.
 
 ## 시작하기 {#getting-started}
 
-기본 Agentless 설정을 위해서는 다음이 필요합니다.
+Node.js 22 이상과 `dd-trace` 6.24.0 이상을 사용합니다. 이름이 `my-flag`인 불리언 플래그를 생성합니다. **Server** 배포 채널을 활성화하고 대상 환경에서 플래그를 활성화합니다.
 
-- **Datadog Node.js SDK** `dd-trace` 버전 **6.12.0 이상**
-- Datadog [API 키][3]
-- Datadog 사이트
-- **@openfeature/server-sdk** 버전 1.20.0 이상 1.21.0 미만
+SDK를 설치합니다.
 
-## 설치 및 초기화 {#installing-and-initializing}
-
-Feature Flagging 기능은 Application Performance Monitoring(APM)을 통해 제공됩니다. Feature Flags 지원과 함께 APM을 애플리케이션에 통합하려면 `dd-trace`를 설치하고 Datadog OpenFeature 공급자를 초기화하세요. 자세한 APM 설치 지침은 [Node.js 애플리케이션 트레이싱][1]을 참조하세요.
-
-```shell
-npm install dd-trace@^6.12.0 @openfeature/server-sdk
+```bash
+npm install dd-trace@^6.24.0 @openfeature/server-sdk@~1.23.0
 ```
 
-### Agentless 전달 구성 {#configure-agentless-delivery}
+시작 전에 애플리케이션 API 키와 플래그 환경을 설정합니다.
 
-애플리케이션 프로세스에서 API 키, Datadog 사이트 및 환경을 구성하세요.
-
-```shell
-DD_API_KEY=<YOUR_API_KEY>
-DD_SITE={{< region-param key="dd_site" code="true" >}}
-DD_ENV=<YOUR_ENVIRONMENT>
+```bash
+export DD_API_KEY='<DATADOG_API_KEY>'
+export DD_ENV='<YOUR_ENVIRONMENT>'
 ```
 
-Feature Flags 활성화 또는 소스 설정이 필요하지 않습니다. 아래와 같이 `tracer.openfeature`에 액세스하여 OpenFeature에 등록하면 폴링이 시작됩니다. `dd-trace`만 설치하거나 초기화한다고 해서 Feature Flags CDN 트래픽이 생성되지는 않습니다.
+조직에서 `datadoghq.com` 이외의 사이트를 사용하는 경우 `DD_SITE`를 설정하세요. 현재 선택된 사이트에는 {{< region-param key="dd_site" code="true" >}}확인할 수 있습니다.
 
-코드에서 공급자를 초기화합니다.
+공급자를 등록하고 플래그를 평가합니다.
 
 ```javascript
-import { OpenFeature } from '@openfeature/server-sdk'
 import tracer from 'dd-trace';
+import { OpenFeature } from '@openfeature/server-sdk';
 
 tracer.init();
-
-// Accessing tracer.openfeature activates the default agentless source.
-// setProviderAndWait resolves after the selected source loads, so flags
-// evaluate against real configuration data instead of default values.
-try {
-  await OpenFeature.setProviderAndWait(tracer.openfeature);
-} catch (err) {
-  // If initialization fails, evaluations return default values until the
-  // provider receives its first configuration. Log the error so it's visible.
-  console.error('Datadog feature flag provider failed to initialize', err);
-}
+await OpenFeature.setProviderAndWait(tracer.openfeature);
+const enabled = await OpenFeature.getClient().getBooleanValue(
+  'my-flag', false, { targetingKey: 'user-123' }
+);
+console.log(enabled);
 ```
 
-이 예제들은 `await`을 최상위 수준에서 사용할 수 있는 ESM 모듈을 사용합니다. CommonJS에서는 최상위 `await`을 비동기 함수로 감싸야 합니다.
+`app.mjs` 같은 ES 모듈로 이 예제를 실행합니다. CommonJS에서는 초기화 코드를 비동기 함수에 넣습니다.
 
-대부분의 애플리케이션은 데이터베이스 연결 열기나 구성 로드와 같은 다른 비동기 시작 작업도 실행합니다. 이러한 프로미스를 공급자 프로미스와 함께 시작한 후 이를 그룹으로 기다리면, 전체 시작 시간이 모든 작업의 ​​합계가 아닌 가장 느린 작업의 소요 시간에 근접하게 유지됩니다.
+`tracer.openfeature`에 액세스하면 구성 폴링이 시작됩니다. 새 설정의 경우 Feature Flags 활성화 또는 소스 설정이 필요하지 않습니다. 기존 Agent 설정의 경우 [기존 Remote Configuration 설정 마이그레이션][8]을 따르세요.
 
-```javascript
-// Start feature flag setup alongside your other startup tasks, then await them together.
-const [_, db] = await Promise.all([
-  // Catch here so a failed provider init does not reject the whole batch.
-  // Evaluations return default values until the provider receives its config.
-  OpenFeature.setProviderAndWait(tracer.openfeature).catch((err) => {
-    console.error('Datadog feature flag provider failed to initialize', err);
-  }),
-  connectToDatabase(), // your application's other async startup work
-]);
-// db is connected and the server can start; flags evaluate against real configuration, or fall back to defaults if initialization failed.
-```
+## 초기화 옵션 {#initialization-options}
 
-위와 같이 공급자가 준비될 때까지 시작을 차단하는 방식은 대부분의 애플리케이션에서 잘 작동합니다. 초기화가 완료되기 전에 애플리케이션이 요청 처리를 시작해야 하는 경우, 다음 전략 중 하나를 선택하세요.
+`setProviderAndWait` 실행 시 초기 구성을 기다립니다. 초기화에 실패하면 오류를 처리하거나 애플리케이션 시작이 실패하도록 둡니다. 구성이 도착할 때까지 평가는 호출자가 제공한 기본값을 반환합니다.
 
 ### 초기화 전 기본값 수락{#accepting-default-values-before-initialization}
 
@@ -171,13 +142,13 @@ app.get('/my-endpoint', async (req, res) => {
 
 ## 평가 컨텍스트 설정 {#set-the-evaluation-context}
 
-`EvaluationContext`를 사용하여 플래그 평가가 적용되는 사람 및 대상을 정의하세요. 평가 컨텍스트에는 반환할 플래그 변형을 결정하는 데 사용되는 사용자 또는 세션 정보가 포함될 수 있습니다. 플래그를 평가하기 전에 `OpenFeature.setContext` 메서드를 호출하여 적절한 타겟팅을 보장할 수 있습니다.
+플래그 타겟팅을 위해 사용자 또는 엔터티를 식별하는 평가 컨텍스트를 사용합니다. 컨텍스트를 클라이언트 메서드에 전달하거나 `OpenFeature.setContext`로 공유 컨텍스트를 설정합니다.
 
-<div class="alert alert-warning">Datadog Feature Flags는 평가 컨텍스트 속성이 문자열, 숫자, 불리언과 같이 중첩되지 않은 기본값이어야 합니다. 중첩된 객체나 배열은 전달하지 마세요. 지원되지 않으며 노출 데이터가 삭제될 수 있습니다.</div>
+<div class="alert alert-warning">Datadog Feature Flags는 평가 컨텍스트 속성이 문자열, 숫자, 불리언과 같이 중첩되지 않은 기본형 값이어야 합니다. 중첩된 객체나 배열은 전달하지 마세요. 지원되지 않으며 노출 데이터가 누락될 수 있습니다.</div>
 
 ## 플래그 평가 {#evaluate-flags}
 
-[Installing and initializing](#installing-and-initializing) 섹션에 설명된 대로 `OpenFeature` 클라이언트를 만든 후, 앱 전체에서 플래그 값을 읽기 시작할 수 있습니다. 플래그 평가는 로컬에 캐시된 데이터를 사용하므로 플래그를 평가할 때 네트워크 요청이 발생하지 않습니다.
+[시작하기](#getting-started)에서 `OpenFeature` 클라이언트를 만든 후 애플리케이션 전체에서 플래그를 평가합니다. 플래그 평가는 로컬에 캐시된 데이터를 사용하므로 플래그를 평가할 때 네트워크 요청이 발생하지 않습니다.
 
 각 플래그는 _키_(고유 문자열)로 식별되며 예상되는 유형의 값을 반환하는 _유형화된 getter_로 평가할 수 있습니다. 각 플래그가 존재하지 않거나 평가할 수 없는 경우, SDK는 제공된 기본값을 반환합니다.
 
@@ -206,7 +177,7 @@ if (isNewCheckoutEnabled) {
 
 ### 문자열 플래그 {#string-flags}
 
-여러 변형 또는 구성 문자열 중에서 선택하는 플래그에는 `getStringValue()`를 사용합니다. 예시:
+여러 변형 또는 구성 문자열 중에서 선택하는 플래그에는 `getStringValue()`를 사용합니다. 예를 들면 다음과 같습니다.
 
 ```javascript
 const evaluationContext = {
@@ -295,23 +266,31 @@ console.log(details.errorMessage); // A more detailed message of the error that 
 console.log(details.flagMetadata); // Additional information about the evaluation
 ```
 
+## 자체 데이터 저장소에 노출 기록 {#record-exposures-in-your-own-data-store}
+
+`dd-trace/openfeature/exposure-hook`의 `ExposureHook`을 사용하여 자체 로그, 데이터 웨어하우스 또는 분석 파이프라인에 노출을 기록합니다. 이 기능은 각 플래그 평가 후 공급자가 Datadog에 사용하는 것과 동일한 노출 결정으로 코드를 호출합니다. Datadog으로 노출 전송을 중지하려면 `DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false`를 설정하세요. 최소 SDK 요구 사항 및 기타 자세한 내용은 [자체 데이터 저장소에 Feature Flag 노출 기록][13]을 참조하세요.
+
 ## 고급 구성 {#advanced-configuration}
 
 소스 선택 및 운영 설정에 대한 표준 참조로 [서버 SDK 구성 소스][6]를 사용하세요.
 
 - 폴링, 요청 시간 초과 및 엔드포인트 설정을 포함하여 [Agentless 전송을 구성][9]
 - 고급 테스트, 로컬 개발 또는 운영자가 관리하는 프록시에 대해 [사용자 지정 Agentless 엔드포인트를 사용][7]
-- Agent가 관리하는 전달을 유지하기 위해 [Agent Remote Configuration을 사용][10]
-- Agent Remote Configuration을 사용할 때 [애플리케이션보다 먼저 Agent를 시작하십시오][12]
+- [Agent delivery 사용][10]을 통해 Remote Configuration으로 구성을 수신하세요.
+- [애플리케이션보다 먼저 Agent 시작][12]에 따라 Agent delivery를 사용할 때는 애플리케이션보다 먼저 Agent를 시작하세요.
 - [기존 Remote Configuration 설정을 마이그레이션][8]하고 더 이상 사용되지 않는 `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED` 설정을 제거
 
-Agentless 모드에서 Node.js는 사용 가능한 경우 호환되는 로컬 텔레메트리 릴레이를 사용합니다. 호환되는 릴레이를 사용할 수 없는 경우 실험 노출 이벤트를 직접 보냅니다. Agent가 없는 Serverless 환경의 경우 [`serverless-init`][11]를 로컬 텔레메트리 릴레이로 사용할 수 있습니다.
+Agentless delivery를 사용하는 경우 Node.js는 호환되는 로컬 텔레메트리 릴레이가 있으면 이를 사용합니다. 호환되는 릴레이를 사용할 수 없는 경우 실험 노출 이벤트를 직접 보냅니다. Agent가 없는 Serverless 환경의 경우 [`serverless-init`][11]를 로컬 텔레메트리 릴레이로 사용할 수 있습니다.
 
 `feature_flag.evaluations` 메트릭은 [서버 측 플래그 평가 메트릭][4] 가이드의 별도 OTLP 설정을 사용합니다. 지원되는 Agent 또는 Serverless 텔레메트리 수신기가 필요합니다. 사용 가능한 그래프 작성에 대한 자세한 내용은 [Feature Flag 그래프][5]를 참조하세요.
 
+## 평가 이벤트 및 개인정보 보호 {#evaluation-events-and-privacy}
+
+6.x 버전의 `dd-trace` 6.20.0 이상에서는 공급자가 기본적으로 집계된 플래그 평가 이벤트를 전송합니다. 5.x 버전에서는 5.131.0 이상의 버전을 사용하세요. Agentless 모드에서는 로컬 릴레이 또는 직접 폴백을 사용합니다. `DD_FLAGGING_EVALUATION_COUNTS_ENABLED=false`을 설정해 이러한 이벤트만 비활성화합니다. 타겟팅 키 해싱, 컨텍스트 수집 및 Node.js 번들링 요구 사항은 [Server-Side Evaluation Events and Privacy][14]를 참조하세요.
+
 ## 테스트 {#testing}
 
-실제 `tracer.openfeature` 공급자를 사용하여 전용 Datadog 테스트 환경에서 테스트하거나, OpenFeature의 `TypedInMemoryProvider`로 교체하여 테스트 코드에서 직접 플래그 값을 제어할 수 있습니다. 이 섹션에는 테스트를 독립적이고 오프라인 상태로 유지하는 인메모리 방식을 설명합니다. `TypedInMemoryProvider`는 `@openfeature/server-sdk`와 함께 제공되므로 추가 종속성이 필요하지 않습니다.
+실제 `tracer.openfeature` 공급자를 사용하여 전용 Datadog 테스트 환경에서 테스트하거나, OpenFeature의 `TypedInMemoryProvider`로 교체하여 테스트 코드에서 직접 플래그 값을 제어할 수 있습니다. 이 섹션에서는 테스트를 독립적이고 오프라인 상태로 유지하는 인메모리 방식을 보여줍니다. `TypedInMemoryProvider`는 `@openfeature/server-sdk`와 함께 제공되므로 추가 종속성이 필요하지 않습니다.
 
 인메모리 공급자를 사용할 때는 `tracer.init()`를 호출하거나 `tracer.openfeature`를 공급자로 설정하지 마세요. 이는 기존 동작을 대체하는 것입니다.
 
@@ -385,3 +364,5 @@ test('non-beta company falls back to default', async () => {
 [10]: /ko/feature_flags/concepts/configuration_sources/#use-agent-remote-configuration
 [11]: /ko/feature_flags/implementation_patterns/serverless/#send-feature-flag-telemetry
 [12]: /ko/feature_flags/concepts/configuration_sources/#agent-availability
+[13]: /ko/feature_flags/guide/record_exposures_in_your_own_data_store/
+[14]: /ko/feature_flags/guide/server_evaluation_events/

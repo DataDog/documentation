@@ -7,7 +7,7 @@ disable_toc: false
 further_reading:
 - link: /metrics/summary/
   tag: Documentation
-  text: En savoir plus sur le Metrics Summary
+  text: En savoir plus sur le Metrics Catalog
 - link: /metrics/explorer/
   tag: Documentation
   text: Utiliser le Metrics Explorer pour explorer et analyser vos métriques
@@ -21,14 +21,14 @@ further_reading:
   tag: Blog
   text: Acheminer les données OTel des applications IA vers ClickHouse et Datadog
     à l'aide d'Observability Pipelines
-title: Métriques d'utilisation des pipelines
+title: Pipelines Usage Metrics
 ---
 ## Présentation {#overview}
 
-Ce document répertorie certaines des métriques disponibles dans Observability Pipelines. Vous pouvez effectuer les opérations suivantes :
+Ce document répertorie certaines des métriques disponibles dans Observability Pipelines. Vous pouvez effectuer les opérations suivantes :
 
 - Créez vos propres [dashboards][1], [notebooks][2] et [monitors][3] avec ces métriques.
-- Utilisez le [Metrics Summary][5] pour voir les métadonnées et les tags disponibles pour les métriques. Vous pouvez également voir quels dashboards, notebooks, monitors et SLOs utilisent ces métriques.
+- Utilisez le [Metrics Catalog][5] pour voir les métadonnées et les tags disponibles pour les métriques. Vous pouvez également voir quels dashboards, notebooks, monitors et SLOs utilisent ces métriques.
 
 Consultez [Débuter avec les tags][4] pour plus d'informations sur la façon d'utiliser les tags pour regrouper les métriques par pipelines, Workers et composants spécifiques.
 
@@ -47,7 +47,7 @@ Toutes les métriques sont taguées avec les éléments suivants :
 : Le numéro de version de la configuration, incrémenté à chaque mise à jour du pipeline.
 
 `pipeline_name`
-: Le nom du pipeline lors de son dernier déploiement ou de sa dernière mise à jour. Disponible dans la version 2.18 du Worker et les versions ultérieures.
+: Le nom du pipeline lors de son dernier déploiement ou de sa dernière mise à jour. Disponible dans la version 2.18 de Worker et ultérieures.
 
 **Remarques** :
 - Chaque Worker exécute également un pipeline interne qui collecte la télémétrie propre au Worker (métriques et logs) et l'envoie à Datadog. Les composants de ce pipeline interne possèdent un tag `component_id` dont la valeur commence par un underscore (`_`) . Pour exclure ces métriques de vos requêtes, utilisez `!component_id:_*`.
@@ -59,7 +59,7 @@ Octets ingérés par Observability Pipelines
 : **Métrique**: `datadog.estimated_usage.observability_pipelines.ingested_bytes`
 : **Description**: Le volume de données ingérées par Observability Pipelines. Consultez [Métriques d'utilisation estimée][6] pour plus d'informations.
 
-## Métriques de le host {#host-metrics}
+## Métriques du host {#host-metrics}
 
 Ces métriques fournissent des informations sur le host exécutant l'Observability Pipelines Worker.
 
@@ -69,11 +69,11 @@ Mémoire disponible
 
 Octets entrants
 : **Métrique**: `pipelines.host.network_receive_bytes_total`
-: **Description :** Le nombre d'octets reçus par le host sur toutes les interfaces. Utilisez la tag `device` pour filtrer par interface, par exemple `device:eth0`.
+: **Description :** Le nombre d'octets reçus par le host sur toutes les interfaces. Utilisez le tag `device` pour filtrer par interface, par exemple `device:eth0`.
 
 Octets sortants
 : **Métrique**: `pipelines.host.network_transmit_bytes_total`
-: **Description :** Le nombre d'octets envoyés par le host sur toutes les interfaces. Utilisez la tag `device` pour filtrer par interface.
+: **Description :** Le nombre d'octets envoyés par le host sur toutes les interfaces. Utilisez le tag `device` pour filtrer par interface.
 
 CPU time
 : **Métrique**: `pipelines.host.cpu_seconds_total`
@@ -81,15 +81,15 @@ CPU time
 
 Octets lus/écrits sur le disque
 : **Métrique**: `pipelines.host.disk_read_bytes_total`, `pipelines.host.disk_written_bytes_total`
-: **Description :** Le nombre d'octets lus et écrits sur tous les disques de le host.
+: **Description :** Le nombre d'octets lus et écrits sur tous les disques du host.
 
-Temps de fonctionnement de le host.
+Temps de fonctionnement du host.
 : **Métrique**: `pipelines.host.uptime`
-: **Description :** La durée écoulée depuis le démarrage de le host, en secondes.
+: **Description :** La durée écoulée depuis le démarrage du host, en secondes.
 
 Charge moyenne
 : **Métrique**: `pipelines.host.load1`, `pipelines.host.load5`, `pipelines.host.load15`
-: **Description :** La moyenne de charge système de le host sur les 1, 5 et 15 dernières minutes. La charge moyenne est le nombre de processus en cours d'exécution ou en attente d'exécution, et sous Linux, elle inclut également les processus bloqués sur des E/S ininterruptibles. Comparez la valeur de la moyenne de charge avec la valeur `pipelines.host.logical_cpus`: ; une valeur de moyenne de charge proche du nombre de processeurs indique une utilisation complète, et une valeur supérieure indique que le host est sursouscrit. Non émis sur les Workers s'exécutant sous Windows.
+: **Description :** La moyenne de charge système du host sur les 1, 5 et 15 dernières minutes. La charge moyenne est le nombre de processus en cours d'exécution ou en attente d'exécution, et sous Linux, elle inclut également les processus bloqués sur des E/S ininterruptibles. Comparez la valeur de la moyenne de charge avec la valeur `pipelines.host.logical_cpus`: ; une valeur de moyenne de charge proche du nombre de processeurs indique une utilisation complète, et une valeur supérieure indique que le host est sursouscrit. Non émis sur les Workers s'exécutant sous Windows.
 
 CPUs logiques
 : **Métrique**: `pipelines.host.logical_cpus`
@@ -108,8 +108,9 @@ Cœurs CPU alloués
 : **Description :** Le nombre de cœurs CPU alloués au Worker, tel que rapporté par les limites du conteneur ou du cgroup.
 
 Utilisation du CPU
-: **Métrique** : `pipelines.cpu_usage_seconds_total`
-: **Description :** La quantité de temps CPU consommée par le processus Worker en secondes (dans l'espace utilisateur et système). Le taux par seconde de cette métrique indique la proportion de CPU utilisée par le Worker.
+: **Métrique**: `pipelines.cpu_usage_seconds_total`
+: **Description :** Le temps CPU consommé par le processus Worker, en secondes, dans l'espace utilisateur et système. Le taux par seconde de cette métrique correspond au nombre de cœurs CPU utilisés par le Worker. Par exemple, un taux de `1.5` signifie que le Worker occupe un cœur et demi. Pour voir à quel point le Worker est proche de sa limite CPU, comparez ce taux à `pipelines.cpu_max_cores`.
+: **Comment elle est mesurée :** Le Worker additionne le temps CPU de chaque thread qu'il a exécuté depuis son démarrage, y compris les threads qui se sont terminés. Par conséquent, cette métrique couvre toute l'activité du Worker : sources, processeurs, destinations et tâches d'arrière-plan.
 
 Octets disponibles du répertoire de données
 : **Métrique** : `pipelines.data_dir_available_bytes`
@@ -125,10 +126,10 @@ Limite de mémoire
 
 Utilisation de la mémoire
 : **Métrique** : `pipelines.resident_memory_used_bytes`
-: **Description :** La quantité de mémoire RSS utilisée par le processus Worker en octets.
+: **Description :** La quantité de mémoire RSS utilisée par le processus Worker en octets.
 
 Temps de disponibilité du Worker
-: **Métrique**: `pipelines.uptime_seconds`
+: **Métrique** : `pipelines.uptime_seconds`
 : **Description:** La durée écoulée depuis le démarrage du processus Worker, en secondes.
 
 ## Métriques du cycle de vie du Worker {#worker-lifecycle-metrics}
@@ -139,11 +140,15 @@ Rechargements du Worker
 : **Métrique**: `pipelines.reloaded_total`
 : **Description:** Le nombre de fois que l'instance du Worker a été rechargée, par exemple après une modification de configuration.
 
+Arrêts du Worker
+: **Métrique** : `pipelines.stopped_total`
+: **Description :** Le nombre de fois où l'instance Worker s'est arrêtée. Utilisez le tag `reason` pour déterminer si le Worker a été arrêté en raison d'une erreur. La valeur `reason` est :<br>&nbsp;&nbsp;&nbsp;&nbsp;- `none` lorsqu'une erreur n'a pas déclenché l'arrêt, par exemple lorsque le Worker a reçu un signal d'arrêt.<br>&nbsp;&nbsp;&nbsp;&nbsp;- `source_aborted`, `transform_aborted` ou `sink_aborted` lorsqu'une source, un processeur ou une destination a échoué pendant l'exécution.<br>&nbsp;&nbsp;&nbsp;&nbsp;- `api_failed` lorsque l'API Worker n'a pas réussi à démarrer.<br>&nbsp;&nbsp;&nbsp;&nbsp;- `reload_failed_to_restore` lorsqu'un rechargement de configuration a échoué et que le Worker n'a pas pu restaurer la configuration précédente.<br><br>**Remarque** : La métrique est disponible pour la version 2.26.1 du Worker et les versions ultérieures.
+
 ## Métriques des composants {#component-metrics}
 
 Ces métriques sont disponibles pour les sources, les processeurs et les destinations.
 
-- Utilisez le tag `component_id` pour filtrer ou regrouper par composants individuels. Consultez [Trouver l’ID du composant][7] pour les instructions.
+- Utilisez le tag `component_id` pour filtrer ou regrouper par composants individuels. Consultez [Trouver l'ID du composant][7] pour les instructions.
 - Utilisez le tag `component_type` pour filtrer ou regrouper par type de source, de processeur ou de destination, comme `quota` pour le processeur Quota.
 - Utilisez le tag `component_kind` pour filtrer ou regrouper par `source`, `transform` (processeur) ou `sink` (destination).
 
@@ -241,7 +246,7 @@ Octets d'événements inclus
 : **Métrique**: `pipelines.included_event_bytes_total`
 : **Description** : La taille en octets des événements qui ont correspondu à la requête de filtrage du processeur et ont été traités.
 
-### Erreurs et données abandonnées {#errors-and-data-dropped}
+### Erreurs et données supprimées{#errors-and-data-dropped}
 
 Errors
 : **Métrique** : `pipelines.component_errors_total`
@@ -254,14 +259,14 @@ Données abandonnées intentionnellement ou non
 ### Performance {#performance-1}
 
 Utilisation du CPU
-: **Métrique** : `pipelines.component_cpu_usage_ns_total`
-: **Description** : Le temps CPU consommé par un composant, en nanosecondes. Utilisez cette métrique pour attribuer le coût CPU à chaque processeur. Disponible dans la version 2.18 du Worker et dans les versions ultérieures pour Linux et MacOS.
-: **Disponible pour ces processeurs de log** : <br>- Processeur personnalisé<br>- Déduplication<br>- Table d'enrichissement<br>- Analyseur Grok<br>- Analyser JSON<br>- Analyser XML<br>- Réduire<br>- Remapper vers OCSF<br>- Sensitive Data Scanner<br>- Diviser le tableau<br>- Processeurs de log de limitation
-: **Disponible pour ces processeurs de métriques** : <br>- Agrégat <br>- Métriques de limite de cardinalité des tags
+: **Métrique** : `pipelines.component_cpu_usage_ns_total`
+: **Description** : Le temps CPU consommé par un processeur, en nanosecondes. Utilisez cette métrique pour attribuer le coût CPU à chaque processeur. Divisez son taux par seconde par 1 000 000 000 pour obtenir le nombre de cœurs CPU utilisés par le processeur. Disponible dans la version 2.18 de Worker et ultérieures.
+: **Comment elle est mesurée** : Un processeur peut s'exécuter sur plusieurs threads en même temps. Chaque fois que le processeur s'exécute sur un thread, le Worker ajoute le temps CPU de ce thread pour l'exécution à cette métrique.
+: **Remarque** : Dans la version 2.26 de Worker et les versions ultérieures, cette métrique est disponible pour tous les processeurs. La somme de cette métrique sur tous les processeurs, convertie en secondes, ne correspond pas à `pipelines.cpu_usage_seconds_total`, car cette métrique n'inclut pas le temps CPU des sources, des destinations ou de certaines tâches d'arrière-plan de Worker. Dans les versions 2.18 à 2.25 de Worker, cette métrique est disponible uniquement pour les processeurs dans les listes suivantes.<ul><li><strong>Processeurs de journaux</strong> :<ul><li>Custom Processor</li><li>Dedupe</li><li>Enrichment Table</li><li>Grok Parser</li><li>Parse JSON</li><li>Parse XML</li><li>Reduce</li><li>Remap to OCSF</li><li>Sensitive Data Scanner</li><li>Split Array</li><li>Throttle</li></ul></li><li><strong>Processeurs de métriques</strong> :<ul><li>Aggregate</li><li>Tag Cardinality Limit</li></ul></li></ul>
 
 Utilisation
-: **Métrique** : `pipelines.utilization`
-: **Description** : L'activité du composant. Une valeur de `0` indique un composant inactif qui attend une entrée. Une valeur proche de `1` indique un composant qui n'est jamais inactif, ce qui signifie que le composant est probablement un goulot d'étranglement dans la topologie de traitement qui crée une contre-pression. Cela peut entraîner la suppression d'événements.
+: **Métrique** : `pipelines.utilization`
+: **Description** : L'activité du composant. Une valeur de `0` indique un composant inactif qui attend une entrée. Une valeur proche de `1` indique un composant qui n'est jamais inactif, ce qui signifie que le composant est probablement un goulot d'étranglement dans la topologie de traitement qui crée une contre-pression. Cela peut entraîner la suppression d'événements.
 
 ### Tampon{#buffer-1}
 
@@ -291,8 +296,8 @@ Octets d'événements entrants
 : **Description**: La taille en octets des événements reçus par le composant.
 
 Octets d'événements sortants
-: **Métrique** : `pipelines.component_sent_event_bytes_total`
-: **Description** : La taille en octets des événements que le composant envoie en aval.
+: **Métrique** : `pipelines.component_sent_event_bytes_total`
+: **Description** : La taille en octets des événements que le composant envoie en aval.
 
 ### Erreurs et données supprimées{#errors-and-data-dropped-1}
 
@@ -308,7 +313,7 @@ Données abandonnées intentionnellement ou non
 
 Utilisation
 : **Métrique** : `pipelines.utilization`
-: **Description** : L'activité du composant. Une valeur de `0` indique un composant inactif qui attend une entrée. Une valeur proche de `1` indique un composant qui n'est jamais inactif, ce qui signifie que le composant est probablement un goulot d'étranglement dans la topologie de traitement qui crée une contre-pression. Cela peut entraîner la suppression d'événements.
+: **Description** : L'activité du composant. Une valeur de `0` indique un composant inactif qui attend une entrée. Une valeur proche de `1` indique un composant qui n'est jamais inactif, ce qui signifie que le composant est probablement un goulot d'étranglement dans la topologie de traitement qui crée une contre-pression. Cela peut entraîner la suppression d'événements.
 
 ### Tampon {#buffer-2}
 
@@ -347,7 +352,7 @@ Ces métriques sont émises par les sources qui reçoivent des données via HTTP
 Ces métriques sont émises par les destinations qui envoient des données via HTTP, notamment :
 
 - CrowdStrike NG-SIEM
-- Logs Datadog
+- Datadog Logs
 - Métriques Datadog
 - Elasticsearch
 - Google SecOps
@@ -399,34 +404,34 @@ Ces métriques fournissent des informations sur le contrôleur de concurrence ad
 : **Type de métrique** : jauge
 
 `pipelines.adaptive_concurrency_limit`
-: **Description** : La limite de concurrence pour les requêtes HTTP vers cette destination, ajustée automatiquement par le contrôleur de concurrence adaptative en fonction des temps de réponse.
+: **Description** : La limite de concurrence pour les requêtes HTTP vers cette destination, ajustée automatiquement par le contrôleur de concurrence adaptative en fonction des temps de réponse.
 : **Type de métrique** : distribution
 
 `pipelines.adaptive_concurrency_in_flight`
-: **Description** : Le nombre de requêtes HTTP en cours vers une destination, comparé à la limite de concurrence adaptative pour déterminer quand effectuer une limitation.
+: **Description** : Le nombre de requêtes HTTP en cours vers une destination, comparé à la limite de concurrence adaptative pour déterminer quand effectuer une limitation.
 : **Type de métrique** : distribution
 
 `pipelines.adaptive_concurrency_reached_limit`
-: **Description** : Si le contrôleur de concurrence adaptative a atteint sa limite calculée (`1`) ou non (`0`) au cours du dernier intervalle de mesure.
+: **Description** : Si le contrôleur de concurrence adaptative a atteint sa limite calculée (`1`) ou non (`0`) au cours du dernier intervalle de mesure.
 : **Type de métrique** : distribution
 
 `pipelines.adaptive_concurrency_back_pressure`
-: **Description** : Si le contrôleur de concurrence adaptative a détecté une contre-pression (`1`) ou non (`0`) au cours du dernier intervalle de mesure.
+: **Description** : Si le contrôleur de concurrence adaptative a détecté une contre-pression (`1`) ou non (`0`) au cours du dernier intervalle de mesure.
 : **Type de métrique** : distribution
 
 `pipelines.adaptive_concurrency_averaged_rtt`
-: **Description** : Le temps d'aller-retour (RTT) moyen lissé, en secondes, pour les requêtes HTTP vers cette destination, utilisé comme base de référence pour les calculs de concurrence adaptative.
+: **Description** : Le temps d'aller-retour (RTT) moyen lissé, en secondes, pour les requêtes HTTP vers cette destination, utilisé comme base de référence pour les calculs de concurrence adaptative.
 : **Type de métrique** : distribution
 
 `pipelines.adaptive_concurrency_observed_rtt`
-: **Description** : Le temps d'aller-retour (RTT), en secondes, observé pour la requête HTTP la plus récente vers cette destination.
+: **Description** : Le temps d'aller-retour (RTT), en secondes, observé pour la requête HTTP la plus récente vers cette destination.
 : **Type de métrique** : distribution
 
 `pipelines.adaptive_concurrency_past_rtt_mean`
-: **Description** : Le RTT moyen historique, en secondes, pour les requêtes HTTP vers cette destination, utilisé comme base de référence à long terme pour les ajustements de concurrence adaptative.
+: **Description** : Le RTT moyen historique, en secondes, pour les requêtes HTTP vers cette destination, utilisé comme base de référence à long terme pour les ajustements de concurrence adaptative.
 : **Type de métrique** : distribution
 
-## Lectures complémentaires {#further-reading}
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -434,6 +439,6 @@ Ces métriques fournissent des informations sur le contrôleur de concurrence ad
 [2]: /fr/notebooks/
 [3]: /fr/getting_started/monitors/
 [4]: /fr/getting_started/tagging/
-[5]: https://app.datadoghq.com/metric/summary
+[5]: https://app.datadoghq.com/metric/catalog
 [6]: https://docs.datadoghq.com/fr/account_management/billing/usage_metrics/
 [7]: /fr/observability_pipelines/monitoring_and_troubleshooting/troubleshooting/#find-the-component-id

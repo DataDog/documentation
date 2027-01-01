@@ -14,6 +14,9 @@ further_reading:
 - link: /feature_flags/
   tag: Documentación
   text: Feature Flags
+- link: https://www.datadoghq.com/blog/best-practices-for-scaling-ab-testing-with-experiment-protocols/
+  tag: Blog
+  text: Prácticas recomendadas para escalar A/B testing con protocolos de experimentación
 title: Diagnóstico de experimentos
 ---
 ## Descripción general {#overview}
@@ -31,6 +34,9 @@ Datadog detecta el SRM con la prueba de bondad de ajuste chi-cuadrado de Pearson
 Ejecutamos la prueba en el nivel más conservador α = 0.001 porque esta prueba no es secuencialmente válida; el nivel de significancia más conservador nos ayuda a evitar falsos positivos.
 
 Trate el SRM como un bloqueador para interpretar los resultados. Indica que la aleatorización efectiva, el registro de exposición o la población de análisis del experimento están sesgados. Hasta que encuentre y solucione la causa raíz, el lift, los intervalos de confianza y el lift global no pueden respaldar una inferencia causal válida.
+
+{{< youtube id="5NYIojS0msM" title="Depure los Sample Ratio Mismatches en Datadog Experiments con Bits AI" >}}
+<br/>
 
 ### Causas comunes {#common-causes}
 
@@ -60,7 +66,7 @@ Para experimentos nativos de almacén, las causas comunes incluyen:
 
 ## Asignaciones faltantes {#missing-assignments}
 
-Si Datadog no tiene datos de asignación para un experimento, los resultados no se pueden calcular. Esto puede suceder cuando un Feature Flag no se está evaluando, el tráfico no llega a la regla de segmentación del experimento o un Modelo SQL de Exposición de almacén no devuelve filas en la ventana de análisis para los valores especificados de **ID de experimento** y **ID de variante**.
+Si Datadog no tiene datos de asignación para un experimento, los resultados no se pueden calcular. Esto puede suceder cuando un marcador no se está evaluando, el tráfico no llega a la regla de segmentación del experimento o un Modelo SQL de Exposición de almacén no devuelve filas en la ventana de análisis para los valores especificados de **ID de experimento** y **ID de variante**.
 
 Para experimentos respaldados por Feature Flags de Datadog que utilizan métricas de almacén, Datadog puede registrar asignaciones antes de haber sincronizado esas exposiciones con la tabla `g_exposures` en su almacén. Los resultados de las métricas de almacén permanecen no disponibles hasta que se complete la sincronización.
 
@@ -113,16 +119,16 @@ Este diagnóstico no significa necesariamente que el evento de origen nunca se h
 - El evento de origen no se está activando, o se activa solo antes de la primera asignación del sujeto y, por lo tanto, se excluye de la atribución posterior a la asignación.
 - Los eventos de métrica y las asignaciones de experimento identifican al mismo sujeto de manera diferente. Esta discrepancia en el identificador del sujeto es una causa común de datos de métrica faltantes:
   - Para métricas de Product Analytics o RUM en experimentos respaldados por Datadog Feature Flags, el [atributo de tipo de sujeto][4] configurado debe coincidir con el SDK `targetingKey`.
-  - Para métricas de almacén, la columna de sujeto asignada en el [modelo SQL de métrica][5] debe contener los mismos valores que la columna de sujeto de asignación. Para experimentos respaldados por Datadog Feature Flags, esos valores deben coincidir con el SDK `targetingKey`. Para experimentos nativos de almacén, deben coincidir con la columna de sujeto de asignación configurada en el [modelo SQL de exposición][2].
-- Un modelo SQL de métrica de almacén no devuelve filas coincidentes en la ventana de análisis o filtra los eventos esperados.
+  - Para métricas de almacén, la columna de sujeto asignada en el [Metric SQL Model][5] debe contener los mismos valores que la columna de sujeto de asignación. Para experimentos respaldados por Datadog Feature Flags, esos valores deben coincidir con el SDK `targetingKey`. Para experimentos nativos de almacén, deben coincidir con la columna de sujeto de asignación configurada en el [modelo SQL de exposición][2].
+- Un Metric SQL Model de almacén no devuelve filas coincidentes en la ventana de análisis o filtra los eventos esperados.
 
 ### Cómo resolver {#how-to-resolve-4}
 
 1. Abra la métrica y confirme que el nombre del evento, la agregación, los filtros y la fuente de datos sean correctos. Verifique el gráfico de volumen de eventos de métrica para ver datos coincidentes recientes.
 2. Compare el identificador de un sujeto asignado con el identificador en sus eventos de métrica. Confirme que el atributo de tipo de sujeto configurado o la columna de almacén asignada contenga el mismo valor que el SDK `targetingKey` o la columna de sujeto de asignación configurada en el modelo SQL de exposición.
 3. Confirme que los eventos de métrica ocurran después de la primera asignación del sujeto y dentro de la ventana de análisis del experimento.
-4. Para un experimento respaldado por Datadog Feature Flags, si la [integración de código fuente][6] está configurada, haga clic en [{{< ui >}}Ask Bits{{< /ui >}}][7] para un error de **Faltan datos de métricas** en la métrica principal. Bits puede inspeccionar las ubicaciones de fuente donde se evalúa el Feature Flags y ayudarle a verificar la instrumentación de métricas cercana. Una búsqueda de código vacía no es concluyente y no demuestra que falte el SDK o el Feature Flags en la aplicación.
-5. Para métricas de almacén, ejecute el modelo SQL de métrica o consulte su tabla de origen directamente.
+4. Para un experimento respaldado por Datadog Feature Flags, si la [Source Code Integration][6] está configurada, haga clic en [{{< ui >}}Ask Bits{{< /ui >}}][7] para un error de **Faltan datos de métricas** en la métrica principal. Bits puede inspeccionar las ubicaciones de fuente donde se evalúa el marcador y ayudarle a verificar la instrumentación de métricas cercana. Una búsqueda de código vacía no es concluyente y no demuestra que falte el SDK o el Feature Flags en la aplicación.
+5. Para métricas de almacén, ejecute el Metric SQL Model o consulte su tabla de origen directamente.
 6. Corrija la definición de la métrica, la asignación de identidad, el tiempo del evento o el problema de instrumentación, luego vuelva a ejecutar el análisis del experimento.
 
 ## Métrica winsorizada a cero {#metric-winsorized-to-zero}
@@ -182,7 +188,7 @@ Para cada métrica, variante de tratamiento y dimensión, Datadog compara cada a
 
 Datadog aplica una corrección de Bonferroni dividiendo el nivel de significancia familiar (alfa) de `0.05` por el número de comparaciones de segmentos que pasan la validación inicial de estadísticas resumidas. Las comparaciones omitidas durante las comprobaciones posteriores permanecen en el denominador, lo que hace que el umbral sea más conservador. La verificación requiere al menos dos segmentos con varianza positiva para la misma métrica, variante de tratamiento y dimensión. La degradación a nivel de segmento produce una advertencia, no un diagnóstico fallido.
 
-### Cómo resolverlo {#how-to-resolve-8}
+### Cómo resolver {#how-to-resolve-8}
 
 - Revise los gráficos a nivel de segmento para las dimensiones afectadas, como país, plan, dispositivo o nivel de cliente.
 - Verifique si el segmento afectado corresponde a un problema real del producto o de la instrumentación.
@@ -192,13 +198,13 @@ Datadog aplica una corrección de Bonferroni dividiendo el nivel de significanci
 
 El análisis de experimentos puede utilizar datos de Product Analytics y RUM en Datadog o en el modo nativo del almacén. **Error en la canalización de análisis** se aplica solo a los experimentos que utilizan métricas. Datadog informa este diagnóstico cuando falla una consulta del almacén del cliente, por lo que no se pueden calcular los resultados actuales del almacén. Datadog no informa sobre fallas internas de Product Analytics o análisis de RUM con este diagnóstico.
 
-El SQL que defina depende de cómo se aleatorice el experimento. Para experimentos respaldados por Datadog Feature Flags, Datadog sincroniza las asignaciones a la tabla `g_exposures` y usted define los modelos SQL de métricas. Para experimentos nativos de almacén, usted define tanto el modelo SQL de exposición como los modelos SQL de métricas. Datadog genera el SQL del pipeline restante.
+El SQL que defina depende de cómo se aleatorice el experimento. Para experimentos respaldados por Datadog Feature Flags, Datadog sincroniza las asignaciones a la tabla `g_exposures` y usted define los Metric SQL Model. Para experimentos nativos de almacén, usted define tanto el modelo SQL de exposición como los Metric SQL Model. Datadog genera el SQL del pipeline restante.
 
 ### Cómo resolver {#how-to-resolve-9}
 
 1. Haga clic en [{{< ui >}}Ask Bits{{< /ui >}}][7] en el diagnóstico fallido. Bits revisa el error del pipeline, las consultas de almacén fallidas y cualquier modelo SQL configurado para el experimento. Identifica la causa más probable y sugiere una solución específica.
 2. Para un experimento respaldado por Datadog Feature Flags, confirme que las exposiciones se hayan sincronizado con `g_exposures`, luego revise la consulta fallida, los modelos SQL de métricas, la conexión y los permisos del almacén, y la disponibilidad de la tabla fuente.
-3. Para un experimento nativo de almacén, revise la consulta fallida, el modelo SQL de exposición, los modelos SQL de métricas, la conexión y los permisos del almacén, y la disponibilidad de la tabla fuente.
+3. Para un experimento nativo de almacén, revise la consulta fallida, el modelo SQL de exposición, los Metric SQL Model, la conexión y los permisos del almacén, y la disponibilidad de la tabla fuente.
 4. Aplique la corrección y luego vuelva a ejecutar el análisis del experimento.
 5. Si la misma falla persiste, comuníquese con [soporte de Datadog][9] con la URL del experimento y los detalles de la falla.
 

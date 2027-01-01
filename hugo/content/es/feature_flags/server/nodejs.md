@@ -1,5 +1,5 @@
 ---
-description: Configure las Feature Flags de Datadog para aplicaciones de Node.js.
+description: Configure los Feature Flags de Datadog para aplicaciones de Node.js.
 further_reading:
 - link: /feature_flags/server/
   tag: Documentación
@@ -26,77 +26,48 @@ title: Feature Flags de Node.js
 ---
 ## Descripción general {#overview}
 
-Esta página describe cómo instrumentar su aplicación Node.js con el Datadog Feature Flags SDK. El SDK de Node.js se integra con [OpenFeature][2], un estándar abierto para la gestión de feature flags. En `dd-trace` 6.12.0 y versiones posteriores, carga la configuración de flags directamente desde la CDN gestionada por Datadog de forma predeterminada.
-
-Agentless Node.js evalúa las Feature Flags localmente y envía eventos de exposición de experimentos. Prefiere un relay de Event Platform Proxy (EVP) local compatible. Envía eventos de exposición directamente cuando no hay un relay compatible disponible. No envía eventos de evaluación de Feature Flags de EVP.
+El SDK de Datadog para Node.js recibe la configuración de los flags directamente de Datadog de forma predeterminada y evalúa los flags localmente. No se requiere ningún Datadog Agent. El proveedor implementa [OpenFeature][2].
 
 ## Primeros pasos {#getting-started}
 
-Para la configuración sin agente predeterminada, necesita:
+Utilice Node.js 22 o posterior y `dd-trace` 6.24.0 o posterior. Cree un flag booleano llamado `my-flag`. Habilite su canal de distribución **Server** y habilite el flag en el entorno de destino.
 
-- **Datadog Node.js SDK** `dd-trace` versión **6.12.0 o posterior**
-- Una [clave de API][3] de Datadog
-- Su sitio de Datadog
-- **@openfeature/server-sdk** versión ~1.20.0
+Instale los SDK:
 
-## Instalación e inicialización {#installing-and-initializing}
-
-El Feature Flagging es proporcionado por Application Performance Monitoring (APM). Para integrar APM en su aplicación con soporte para Feature Flags, instale `dd-trace` e inicialice el proveedor de OpenFeature de Datadog. Consulte [Tracing Node.js Applications][1] para obtener instrucciones detalladas de instalación de APM.
-
-```shell
-npm install dd-trace@^6.12.0 @openfeature/server-sdk
+```bash
+npm install dd-trace@^6.24.0 @openfeature/server-sdk@~1.23.0
 ```
 
-### Configure la entrega Agentless {#configure-agentless-delivery}
+Establezca la clave de API de la aplicación y el entorno del flag antes del inicio:
 
-Configure la clave de API, el sitio de Datadog y el entorno en el proceso de la aplicación:
-
-```shell
-DD_API_KEY=<YOUR_API_KEY>
-DD_SITE={{< region-param key="dd_site" code="true" >}}
-DD_ENV=<YOUR_ENVIRONMENT>
+```bash
+export DD_API_KEY='<DATADOG_API_KEY>'
+export DD_ENV='<YOUR_ENVIRONMENT>'
 ```
 
-No se requiere la habilitación de Feature Flags ni la configuración de la fuente. Acceda a `tracer.openfeature` y regístrelo con OpenFeature, como se muestra a continuación, para comenzar el sondeo. Instalar o inicializar `dd-trace` por sí solo no crea tráfico de CDN de Feature Flags.
+Si su organización utiliza un sitio distinto a `datadoghq.com`, establezca `DD_SITE`. Para el sitio seleccionado, utilice {{< region-param key="dd_site" code="true" >}}.
 
-Inicialice el proveedor en el código:
+Registre el proveedor y evalúe el flag:
 
 ```javascript
-import { OpenFeature } from '@openfeature/server-sdk'
 import tracer from 'dd-trace';
+import { OpenFeature } from '@openfeature/server-sdk';
 
 tracer.init();
-
-// Accessing tracer.openfeature activates the default agentless source.
-// setProviderAndWait resolves after the selected source loads, so flags
-// evaluate against real configuration data instead of default values.
-try {
-  await OpenFeature.setProviderAndWait(tracer.openfeature);
-} catch (err) {
-  // If initialization fails, evaluations return default values until the
-  // provider receives its first configuration. Log the error so it's visible.
-  console.error('Datadog feature flag provider failed to initialize', err);
-}
+await OpenFeature.setProviderAndWait(tracer.openfeature);
+const enabled = await OpenFeature.getClient().getBooleanValue(
+  'my-flag', false, { targetingKey: 'user-123' }
+);
+console.log(enabled);
 ```
 
-Estos ejemplos utilizan módulos ESM, donde `await` está disponible en el nivel superior. En CommonJS, envuelva `await` de nivel superior en una función asíncrona.
+Ejecute este ejemplo como un módulo ES, como `app.mjs`. En CommonJS, coloque el código de inicialización en una función asíncrona.
 
-La mayoría de las aplicaciones también ejecutan otras tareas de inicio asincrónicas, como abrir conexiones a bases de datos o cargar la configuración. Inicie sus promesas junto con la promesa del proveedor y espere a que se completen como grupo, de modo que el tiempo total de inicio se mantenga cerca de la tarea más lenta en lugar de la suma de todas ellas:
+El acceso a `tracer.openfeature` inicia el sondeo de configuración. No se requiere la habilitación de Feature Flags ni la configuración de la fuente para una nueva instalación. Para una configuración existente de Agent, siga [Migre una configuración existente de Remote Configuration][8].
 
-```javascript
-// Start feature flag setup alongside your other startup tasks, then await them together.
-const [_, db] = await Promise.all([
-  // Catch here so a failed provider init does not reject the whole batch.
-  // Evaluations return default values until the provider receives its config.
-  OpenFeature.setProviderAndWait(tracer.openfeature).catch((err) => {
-    console.error('Datadog feature flag provider failed to initialize', err);
-  }),
-  connectToDatabase(), // your application's other async startup work
-]);
-// db is connected and the server can start; flags evaluate against real configuration, or fall back to defaults if initialization failed.
-```
+## Opciones de inicialización {#initialization-options}
 
-Bloquear el inicio hasta que el proveedor esté listo, como se muestra arriba, funciona bien para la mayoría de las aplicaciones. Si su aplicación debe comenzar a atender solicitudes antes de que se complete la inicialización, elija una de las siguientes estrategias.
+`setProviderAndWait` espera la configuración inicial. Si la inicialización falla, maneje el error o permita que el inicio de la aplicación falle. Las evaluaciones devuelven los valores predeterminados proporcionados por el llamador hasta que llega la configuración.
 
 ### Aceptar valores predeterminados antes de la inicialización {#accepting-default-values-before-initialization}
 
@@ -130,7 +101,7 @@ app.get('/my-endpoint', async (req, res) => {
 
 ### Esperando la inicialización del proveedor {#waiting-for-provider-initialization}
 
-Cuando desee que el servidor comience a escuchar inmediatamente mientras sigue evaluando con datos de configuración reales, puede diferir la espera hasta el momento de la solicitud. Almacene la promesa de inicialización y luego espere a que se resuelva en cada controlador de solicitudes antes de evaluar las Feature Flags. Las solicitudes que llegan antes de que se complete la inicialización esperan a que esta finalice.
+Cuando desee que el servidor comience a escuchar inmediatamente mientras sigue evaluando con datos de configuración reales, puede diferir la espera hasta el momento de la solicitud. Almacene la promesa de inicialización y luego espere a que se resuelva en cada controlador de solicitudes antes de evaluar los Feature Flags. Las solicitudes que llegan antes de que se complete la inicialización esperan a que esta finalice.
 
 ```javascript
 // Attach the catch once, at creation. This logs a failed initialization a
@@ -171,13 +142,13 @@ app.get('/my-endpoint', async (req, res) => {
 
 ## Establezca el contexto de evaluación {#set-the-evaluation-context}
 
-Defina a quién o a qué se aplica la evaluación de la Feature Flag mediante un `EvaluationContext`. El contexto de evaluación puede incluir información del usuario o de la sesión utilizada para determinar qué variaciones de las Feature Flags deben devolverse. Llame al método `OpenFeature.setContext` antes de evaluar las Feature Flags para garantizar una segmentación adecuada.
+Utilice un contexto de evaluación para identificar al usuario o la entidad para la segmentación de flags. Pase el contexto a un método de cliente o establezca un contexto compartido con `OpenFeature.setContext`.
 
 <div class="alert alert-warning">Datadog Feature Flags requiere que los atributos del contexto de evaluación sean valores primitivos planos: cadenas, números y booleanos. No pase objetos o arreglos anidados; no son compatibles y pueden causar que los datos de exposición se descarten.</div>
 
 ## Evalúe marcadores {#evaluate-flags}
 
-Después de crear el cliente `OpenFeature` como se describe en la sección [Instalación e inicialización](#installing-and-initializing), puede comenzar a leer los valores de las Feature Flags en toda su aplicación. La evaluación de Feature Flags utiliza datos almacenados en caché localmente, por lo que no se producen solicitudes de red al evaluar Feature Flags.
+Después de crear el cliente `OpenFeature` en [Getting started](#getting-started), evalúe los flags en toda la aplicación. La evaluación de Feature Flags utiliza datos almacenados en caché localmente, por lo que no se producen solicitudes de red al evaluar Feature Flags.
 
 Cada marcador se identifica mediante una _clave_ (una cadena única) y se puede evaluar con un _getter tipado_ que devuelve un valor del tipo esperado. Si el marcador no existe o no se puede evaluar, el SDK devuelve el valor predeterminado proporcionado.
 
@@ -275,7 +246,7 @@ const config = await client.getObjectValue('ui-config', defaultConfig, evaluatio
 
 ### Detalles de evaluación de marcadores {#flag-evaluation-details}
 
-Cuando necesite algo más que el valor de la Feature Flag, utilice las funciones `get<Type>Details`. Estos métodos devuelven tanto el valor evaluado como los metadatos que explican la evaluación:
+Cuando necesite algo más que el valor del Feature Flag, utilice las funciones `get<Type>Details`. Estos métodos devuelven tanto el valor evaluado como los metadatos que explican la evaluación:
 
 * `getBooleanDetails() -> Promise<EvaluationDetails<boolean>>`
 * `getStringDetails() -> Promise<EvaluationDetails<string>>`
@@ -295,23 +266,31 @@ console.log(details.errorMessage); // A more detailed message of the error that 
 console.log(details.flagMetadata); // Additional information about the evaluation
 ```
 
+## Registre las exposiciones en su propio almacén de datos {#record-exposures-in-your-own-data-store}
+
+Utilice `ExposureHook` de `dd-trace/openfeature/exposure-hook` para registrar las exposiciones en sus propios registros, almacén de datos o canalización de análisis. Llama a su código después de cada evaluación de flag con la misma decisión de exposición que utiliza el proveedor para Datadog. Para dejar de enviar exposiciones a Datadog, establezca `DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false`. Consulte [Registre las exposiciones de Feature Flag en su propio almacén de datos][13] para conocer los requisitos mínimos del SDK y otros detalles.
+
 ## Configuración avanzada {#advanced-configuration}
 
 Utilice [Server SDK Configuration Sources][6] como referencia canónica para la selección de fuentes y los ajustes operativos:
 
 - [Configure la entrega sin agente][9], incluyendo el sondeo, el tiempo de espera de la solicitud y los ajustes del punto de conexión
 - [Utilice un punto de conexión sin agente personalizado][7] para pruebas avanzadas, desarrollo local o un proxy gestionado por el operador
-- [Utilice Remote Configuration del Agent][10] para conservar la entrega gestionada por el Agent
-- [Inicie el Agent antes de iniciar la aplicación][12] cuando utilice Agent Remote Configuration
+- [Use la entrega mediante Agent][10] para recibir la configuración a través de Remote Configuration
+- [Inicie el Agent antes de la aplicación][12] cuando utilice la entrega mediante Agent
 - [Migre una configuración de Remote Configuration existente][8] y elimine el ajuste `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED` obsoleto
 
-En el modo sin agente, Node.js utiliza un relé de telemetría local compatible cuando está disponible. Envía eventos de exposición a experimentos directamente cuando no hay un relé compatible disponible. Para entornos serverless sin Agent, puede utilizar [`serverless-init`][11] como relé de telemetría local.
+Con la entrega sin agente, Node.js utiliza un relé de telemetría local compatible cuando está disponible. Envía eventos de exposición a experimentos directamente cuando no hay un relé compatible disponible. Para entornos serverless sin Agent, puede utilizar [`serverless-init`][11] como relé de telemetría local.
 
 La métrica `feature_flag.evaluations` utiliza la configuración OTLP independiente en la guía de [Métricas de evaluación de Feature Flags del lado del servidor][4]. Requiere un Agent compatible o un receptor de telemetría serverless. Para obtener más información sobre los gráficos disponibles, consulte [Feature Flag Graphs][5].
 
+## Eventos de evaluación y privacidad {#evaluation-events-and-privacy}
+
+En `dd-trace` 6.20.0 o posterior de la serie 6.x, el proveedor envía eventos agregados de evaluación de flags de forma predeterminada. En 5.x, utilice la versión 5.131.0 o posterior. En el modo sin agente, utiliza un relé local o una alternativa directa. Establezca `DD_FLAGGING_EVALUATION_COUNTS_ENABLED=false` para deshabilitar solo estos eventos. Consulte [Eventos de evaluación del lado del servidor y privacidad][14] para obtener información sobre la aplicación de hash a la clave de segmentación, la recopilación de contexto y los requisitos de empaquetado de Node.js.
+
 ## Pruebas {#testing}
 
-Puede probar en un entorno de prueba dedicado de Datadog con el proveedor `tracer.openfeature` real, o cambiarlo por el `TypedInMemoryProvider` de OpenFeature para controlar los valores de las Feature Flags directamente en el código de prueba. Esta sección muestra el enfoque en memoria, que mantiene las pruebas herméticas y sin conexión. `TypedInMemoryProvider` se incluye con `@openfeature/server-sdk`, por lo que no se requiere ninguna dependencia adicional.
+Puede probar en un entorno de prueba dedicado de Datadog con el proveedor `tracer.openfeature` real, o cambiarlo por el `TypedInMemoryProvider` de OpenFeature para controlar los valores de los Feature Flags directamente en el código de prueba. Esta sección muestra el enfoque en memoria, que mantiene las pruebas herméticas y sin conexión. `TypedInMemoryProvider` se incluye con `@openfeature/server-sdk`, por lo que no se requiere ninguna dependencia adicional.
 
 Cuando utilice el proveedor en memoria, no llame a `tracer.init()` ni establezca `tracer.openfeature` como proveedor; ese es el comportamiento que se está reemplazando.
 
@@ -385,3 +364,5 @@ El fragmento anterior utiliza Vitest por su compatibilidad de primer nivel con E
 [10]: /es/feature_flags/concepts/configuration_sources/#use-agent-remote-configuration
 [11]: /es/feature_flags/implementation_patterns/serverless/#send-feature-flag-telemetry
 [12]: /es/feature_flags/concepts/configuration_sources/#agent-availability
+[13]: /es/feature_flags/guide/record_exposures_in_your_own_data_store/
+[14]: /es/feature_flags/guide/server_evaluation_events/

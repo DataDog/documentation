@@ -16,29 +16,26 @@ further_reading:
   text: API de Fleet Automation
 - link: /agent/logs/
   tag: Documentación
-  text: Recopilación de registros del Agent del servidor
+  text: Log Collection del Agent del servidor
 - link: /logs/guide/log-collection-troubleshooting-guide/
   tag: Documentación
-  text: Guía de solución de problemas de recopilación de registros
+  text: Guía de solución de problemas de Log Collection
 title: Configurar registros personalizados
 ---
 Utilice [Fleet Automation][2] para administrar la configuración de [recopilación de registros personalizados][4] en sus Agents de forma remota y a escala. En lugar de editar los archivos de configuración `conf.d` servidor por servidor, defina el contexto de un cambio según la información o las etiquetas del servidor e impleméntelo en todos los Agents que coincidan a la vez. Antes de implementar, revise las diferencias de configuración de cada Agent en el contexto.
 
 ## Requisitos previos {#prerequisites}
 
-- [Remote Configuration][1] habilitada para su organización y la clave de API del Agent
-- [Remote updates][10] habilitadas en cada Agent de VM de destino (`remote_updates: true`)
+- [Remote Configuration][1] habilitada para su organización y para la clave de API que utilizan sus Agents. Ambas están habilitadas de forma predeterminada.
 - Agent versión 7.76 o posterior. Para actualizar sus Agents, consulte [Upgrade Agents][5].
-- VMs de Linux (instaladas con el script de instalación o el rol de Ansible de Datadog) o VMs de Windows
-- Recopilación de registros habilitada en los Agents de destino (`logs_enabled: true` en `datadog.yaml`). Fleet Automation implementa el archivo de configuración de cualquier manera, pero el Agent no comienza a recopilar registros hasta que se habilita la recopilación de registros. Consulte [Recopilación de registros del Agent del servidor][8].
+- VMs de Linux (instaladas con el script de instalación o con Ansible Datadog Role) o VMs de Windows.
+- Recopilación de registros habilitada en los Agents de destino (`logs_enabled: true` en `datadog.yaml`). Fleet Automation implementa el archivo de configuración de cualquier manera, pero el Agent no comienza a recopilar registros hasta que se habilita la recopilación de registros. Consulte [Log Collection del Agent del servidor][8].
 
 <div class="alert alert-info">
 No se admite la configuración de registros personalizados en Agents de cargas de trabajo en contenedores. Para entornos en contenedores, consulte <a href="/containers/kubernetes/log/">Kubernetes Log Collection</a>.
 </div>
 
 ## Configure registros personalizados en varios Agents {#configure-custom-logs-across-multiple-agents}
-
-<div class="alert alert-tip">A medida que avanza por el asistente de configuración, el panel <strong>Configuration Summary</strong> muestra el contexto actual de los Agents seleccionados. Utilice esto para verificar cómo afectaría un cambio a un Agent mediante la vista previa de las diferencias de configuración en un Agent específico dentro del contexto.</div>
 
 1. En Fleet Automation, abra la pestaña [{{< ui >}}Configuration{{< /ui >}}][2] y haga clic en {{< ui >}}Configure Agents{{< /ui >}}.
 1. Defina el contexto de la configuración para los Agents de destino. Filtre por información de servidor o etiquetas para dirigirse a un grupo específico.
@@ -50,6 +47,8 @@ No se admite la configuración de registros personalizados en Agents de cargas d
     - {{< ui >}}Delete{{< /ui >}}. Haga clic en {{< ui >}}Select a File to Delete{{< /ui >}}.
 
     <div class="alert alert-tip">Alterne entre el modo <strong>Visual</strong> y <strong>YAML</strong> al completar la configuración de recopilación de registros. Use el modo <strong>YAML</strong> para pegar YAML directamente.</div>
+
+    <div class="alert alert-tip">Para comprobar cómo afectan sus cambios a un Agent específico, previsualice su diff de configuración en el panel <strong>Configuration Summary</strong>.</div>
 
 1. Revise el plan de implementación. Fleet Automation genera las diferencias de configuración para cada Agent afectado para que pueda verificar los cambios exactos.
 1. Haga clic en {{< ui >}}Deploy Configuration{{< /ui >}} para iniciar la implementación. Siga el progreso desde la [página de implementaciones][3].
@@ -71,7 +70,7 @@ Después de implementar una configuración:
 1. En [Fleet Automation][9], abra la página de detalles de uno de los Agents de destino.
 1. En la pestaña {{< ui >}}Configuration{{< /ui >}}, confirme que el archivo de configuración de registros personalizados nuevo o actualizado aparezca en la lista sin estado de error. Esto significa que la configuración se envió y aplicó correctamente.
 
-Si la implementación se realizó correctamente pero no llegan registros, consulte la [Guía de solución de problemas de recopilación de registros][7].
+Si la implementación se realizó correctamente pero no llegan registros, consulte la [Guía de solución de problemas de Log Collection][7].
 
 ## Lecturas adicionales {#further-reading}
 
@@ -86,4 +85,3 @@ Si la implementación se realizó correctamente pero no llegan registros, consul
 [7]: /es/logs/guide/log-collection-troubleshooting-guide/
 [8]: /es/agent/logs/
 [9]: https://app.datadoghq.com/fleet
-[10]: /es/agent/guide/setup_remote_config/#enable-remote-agent-management

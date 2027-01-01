@@ -27,6 +27,9 @@ further_reading:
 - link: /security/cloud_siem/ingest_and_enrich/open_cybersecurity_schema_framework/
   tag: Documentation
   text: Open Cybersecurity Schema Framework (OCSF)
+- link: https://www.datadoghq.com/blog/cloud-siem-investigate-user-entity-risks/
+  tag: Blog
+  text: Enquêter sur la personne à l'origine du risque avec Datadog Cloud SIEM
 title: User Inventory
 ---
 ## Présentation {#overview}
@@ -46,7 +49,7 @@ User Inventory et [Entity Risks][1] répondent à des questions différentes. Us
 
 ## Prérequis {#prerequisites}
 
-### Autorisations{#permissions}
+### Autorisations {#permissions}
 
 Les autorisations Cloud SIEM suivantes s'appliquent à User Inventory :
 

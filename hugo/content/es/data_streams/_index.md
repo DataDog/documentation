@@ -3,6 +3,7 @@ aliases:
 - /es/data_streams/troubleshooting
 - /es/data_streams/data_pipeline_lineage
 - /es/data_streams/business_transaction_tracking
+- /es/data_streams/schema_tracking
 cascade:
   algolia:
     rank: 70
@@ -64,21 +65,21 @@ Data Streams Monitoring proporciona un método estandarizado para que los equipo
 
 Data Streams Monitoring instrumenta _clientes_ de Kafka (consumidores/productores). Si puede instrumentar su infraestructura de cliente, puede usar Data Streams Monitoring.
 
-|   | Java | Python | .NET | Node.js | Go | Ruby |
-| - | ---- | ------ | ---- | ------- | -- | ---- |
-| Apache Kafka <br/>(autoalojado, Amazon MSK, Confluent Cloud o cualquier otra plataforma de alojamiento) | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |
-| Amazon Kinesis | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | | |
-| Amazon SNS | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | | |
-| Amazon SQS | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | | |
-| Azure Service Bus | | | {{< X >}} | | | |
-| Google Pub/Sub | {{< X >}} | {{< X >}} | | {{< X >}} | | |
-| IBM MQ | {{< X >}} | | {{< X >}} | | | |
-| RabbitMQ | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | | |
+|   | Java | Python | .NET | Node.js | Go | Ruby | PHP |
+| - | ---- | ------ | ---- | ------- | -- | ---- | --- |
+| Apache Kafka <br/>(autoalojado, Amazon MSK, Confluent Cloud o cualquier otra plataforma de alojamiento) | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |
+| Amazon Kinesis | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | | | |
+| Amazon SNS | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | | | |
+| Amazon SQS | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | | | |
+| Azure Service Bus | | | {{< X >}} | | | | |
+| Google Pub/Sub | {{< X >}} | {{< X >}} | | {{< X >}} | | | |
+| IBM MQ | {{< X >}} | | {{< X >}} | | | | |
+| RabbitMQ | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | | | {{< X >}} |
 
 Data Streams Monitoring requiere versiones mínimas del SDK de Datadog. Consulte cada página de configuración para obtener más detalles.
 
 #### Compatibilidad con OpenTelemetry {#support-for-opentelemetry}
-Data Streams Monitoring es compatible con OpenTelemetry. Si ha configurado Datadog APM para que funcione con OpenTelemetry, no se requiere ninguna configuración adicional para utilizar Data Streams Monitoring. Consulte [Compatibilidad con OpenTelemetry][11].
+Data Streams Monitoring no está disponible con los SDK upstream de OpenTelemetry. Para usar Data Streams Monitoring, instrumente sus servicios con un SDK de Datadog o con un [DDOT SDK][16] junto con el Datadog Agent. Consulte [Compatibilidad con OpenTelemetry][11].
 
 ## Configuración {#setup}
 
@@ -91,6 +92,7 @@ Data Streams Monitoring es compatible con OpenTelemetry. Si ha configurado Datad
   {{< image-card href="/data_streams/nodejs/" src="integrations_logos/node.png" alt="Node" >}}
   {{< image-card href="/data_streams/go" src="integrations_logos/go-metro.png" alt="Go" >}}
   {{< image-card href="/data_streams/ruby" src="integrations_logos/ruby.png" alt="Ruby" >}}
+  {{< image-card href="/data_streams/php" src="integrations_logos/php.png" alt="PHP" >}}
 {{< /card-grid >}}
 
 
@@ -120,7 +122,7 @@ Data Streams Monitoring proporciona un [mapa de topología][10] listo para usar,
 
 Con Data Streams Monitoring, puede medir el tiempo que normalmente tardan los eventos en atravesar dos puntos cualesquiera en su sistema asíncrono:
 
-| Nombre de la métrica | Etiquetas notables | Descripción |
+| Metric Name | Etiquetas notables | Descripción |
 |---|---|-----|
 | data_streams.latency | `start`, `end`, `env` | Latencia de extremo a extremo de una ruta desde un servicio de fuente especificado hasta el de destino. |
 | data_streams.kafka.lag_seconds | `consumer_group`, `partition`, `topic`, `env` | Retraso en segundos entre el productor y el consumidor. Requiere Java Agent v1.9.0 o posterior. |
@@ -189,3 +191,4 @@ En la pestaña Pathways, el mensaje **los valores de latencia pueden ser aproxim
 [13]: /es/data_streams/java#manual-instrumentation
 [14]: /es/data_streams/manual_instrumentation/
 [15]: /es/help/
+[16]: /es/opentelemetry/instrument/ddot_sdks/

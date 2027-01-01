@@ -37,19 +37,17 @@ further_reading:
 - link: /api/latest/synthetics/#create-or-clone-a-test
   tag: API
   text: Synthetics API
-title: 모바일 애플리케이션 테스트 및 모니터링
+title: Mobile Application Testing 및 모니터링
 ---
 ## 개요 {#overview}
 
-모바일 애플리케이션 테스트를 사용하면 실제 장치를 통해 Android 및 iOS 애플리케이션의 주요 비즈니스 흐름을 테스트하고 모니터링할 수 있습니다.
+Mobile Application Testing을 사용하면 실제 장치를 통해 Android 및 iOS 애플리케이션의 주요 비즈니스 흐름을 테스트하고 모니터링할 수 있습니다.
 Datadog은 실제 장치에서 이러한 테스트를 실행하여 주요 애플리케이션 워크플로의 실제와 유사한 단계별 표현, 각 단계의 스크린샷, 상세한 성공 또는 실패 결과를 제공하므로 팀에서 무엇이 잘못되었는지 빠르게 시각화할 수 있습니다.
 모바일 앱 테스트는 일정에 따라, 요청 시 또는 [CI/CD 파이프라인][1] 내에서 직접 실행할 수 있습니다.
 
 테스트 중인 애플리케이션에서 [RUM SDK][15]를 사용하는 경우, 필요시 Synthetic 모바일 테스트 데이터를 RUM 모바일 데이터와 연결할 수 있습니다. 
 
 Datadog에서 모바일 앱 테스트를 생성하려면 [{{< ui >}}Digital Experience{{< /ui >}} > {{< ui >}}New Test{{< /ui >}}][12]로 이동한 후 {{< ui >}}Mobile Application Test{{< /ui >}}를 선택하세요.
-
-{{< img src="mobile_app_testing/new_test_2.png" alt="Synthetic 모바일 테스트 생성" style="width:50%;">}}
 
 ## 구성 {#configuration}
 
@@ -58,7 +56,7 @@ Datadog에서 모바일 앱 테스트를 생성하려면 [{{< ui >}}Digital Expe
 ### 템플릿으로 테스트 생성 {#create-a-test-from-a-template}
 
   1. 미리 입력된 템플릿 중 하나 위로 마우스를 가져가고 {{< ui >}}View Template{{< /ui >}}를 클릭합니다. 그러면 Test Details, Request Details, Alert Conditions, Steps 등 미리 입력된 구성 정보가 표시되는 사이드 패널이 열립니다.
-  2. {{< ui >}}\+ Create Test{{< /ui >}}를 클릭하여 구성 페이지를 엽니다. 이 페이지에서 미리 입력된 구성 옵션을 검토하고 편집할 수 있습니다. 표시되는 필드는 테스트 처음 생성 시 제공되는 필드와 동일합니다.
+  2. {{< ui >}}\+ Create Test{{< /ui >}}를 클릭하여 구성 페이지를 열면 사전에 채워진 구성 옵션을 검토하고 편집할 수 있습니다. 표시되는 필드는 테스트 처음 생성 시 제공되는 필드와 동일합니다.
   3. 오른쪽 상단의 {{< ui >}}Save & Quit{{< /ui >}}을 클릭하여 모바일 애플리케이션 테스트를 제출합니다.<br /><br>
        {{< img src="/mobile_app_testing/templates_mobile_app.mp4" alt="템플릿이 포함된 모바일 애플리케이션 테스트 랜딩 페이지 동영상" video="true" >}}
 
@@ -68,13 +66,13 @@ Datadog에서 모바일 앱 테스트를 생성하려면 [{{< ui >}}Digital Expe
   1. {{< ui >}}version{{< /ui >}}을 선택하거나 {{< ui >}}Always run the latest version{{< /ui >}}을 클릭하여 테스트가 실행될 때마다 모바일 애플리케이션의 최신 버전을 사용하도록 설정합니다.
   1. 테스트에 {{< ui >}}name{{< /ui >}}을 추가합니다.
   1. 테스트와 관련된 {{< ui >}}environment and additional tags{{< /ui >}}를 선택합니다. `<KEY>:<VALUE>` 형식을 사용하여 지정된 `<KEY>`의 `<VALUE>`를 필터링합니다.
-  1. 테스트를 실행할 [{{< ui >}}devices{{< /ui >}}](#devices)를 선택합니다.
+  1. 테스트를 실행할 [{{< ui >}}devices{{< /ui >}}](#locations-and-devices)를 선택합니다.
   1. 테스트의 [재시도 조건](#test-retries)을 설정합니다.
   1. 기본 시간 간격을 클릭하거나 테스트 모니터링의 테스트 주기 및 {{< ui >}}alert conditions{{< /ui >}}를 사용자 지정하여 [{{< ui >}}test frequency{{< /ui >}}](#scheduling-and-alerts)를 설정합니다. 
   1. 테스트 모니터링의 이름을 입력하고 알림을 제공할 서비스 또는 팀원을 선택한 후 메시지 알림을 추가합니다.
   1.  {{< ui >}}Save & Edit Recording{{< /ui >}}을 클릭하여 모바일 애플리케이션 테스트를 제출합니다.
 
-### 코드 조각 {#snippets}
+### 스니펫 {#snippets}
 
 새 모바일 애플리케이션 테스트를 구성할 때 이러한 옵션을 수동으로 선택하는 대신 코드 조각을 사용하여 OS 버전, 장치 크기, 제조업체 및 가동 시간을 자동으로 채우세요. 다음 코드 조각을 사용할 수 있습니다.
 
@@ -90,7 +88,7 @@ Datadog에서 모바일 앱 테스트를 생성하려면 [{{< ui >}}Digital Expe
 
 *  {{< ui >}}Device Manufacturer (Android only){{< /ui >}}: 여러 OS 버전에서 iOS 또는 Android 앱을 자동으로 테스트합니다.
 
-* {{< ui >}}Uptime{{< /ui >}}: 사용 가능한 가장 짧은 테스트 주기(15분마다)로 테스트를 자동으로 구성합니다.
+* {{< ui >}}Uptime{{< /ui >}}: 사용 가능한 가장 짧은 테스트 주기(5분마다)로 테스트를 자동으로 구성합니다.
 
 <br/>
   {{< img src="mobile_app_testing/mobile_app_snippets_2.png" alt="코드 조각 예시가 표시된 모바일 앱 테스트 생성 화면의 왼쪽 스크린샷" width="70%" >}}
@@ -102,7 +100,7 @@ Datadog에서 모바일 앱 테스트를 생성하려면 [{{< ui >}}Digital Expe
 #### 테스트 동작 옵션: {#test-behavior-options}
 
 {{< ui >}}Auto-accept alerts{{< /ui >}}
-: 활성화하면 테스트 실행 중 모든 OS 시스템 경보를 자동으로 수락합니다.
+: 활성화하면 iOS에서 테스트 실행 중 모든 OS 시스템 경보를 자동으로 수락합니다. Android의 경우, 이 옵션은 앱이 요청하는 권한을 부여하므로 권한 프롬프트가 나타나지 않습니다. 다른 Android 시스템 대화 상자는 닫히지 않습니다.
 
 {{< ui >}}Allow application crash{{< /ui >}}
 : 활성화하면 애플리케이션 충돌이 탐지되어도 테스트가 실패하지 않도록 방지합니다. 테스트를 계속하려면 예상된 충돌 후 애플리케이션을 다시 시작하는 단계를 포함해야 합니다.
@@ -113,11 +111,16 @@ Datadog에서 모바일 앱 테스트를 생성하려면 [{{< ui >}}Digital Expe
 
 #### 애플리케이션 인수: {#application-arguments}
 
-테스트가 시작될 때 애플리케이션에 `key:value` 쌍을 전달하여 프로그래밍 방식으로 앱 동작을 수정할 수 있습니다. 애플리케이션 코드는 이러한 키-값 쌍을 명시적으로 읽고 처리하도록 구성되어야 합니다. 
+테스트가 시작될 때 `key:value` 쌍을 애플리케이션에 전달하여 프로그래밍 방식으로 앱 동작을 변경합니다.
+
+애플리케이션 코드는 이러한 키-값 쌍을 읽고 처리해야 합니다.
+
+- **Android**: Datadog은 이 쌍을 시작 인텐트의 추가 항목으로 전달합니다. 시작 액티비티에서 `getIntent().getExtras()`로 읽어옵니다.
+- **iOS**: Datadog은 이 쌍을 시작 인수가 아닌 환경 변수로 전달합니다. `ProcessInfo.processInfo.environment`에서 읽어옵니다.
 
 예를 들어, [자동 새로 고침 인증 토큰 주입][17]을 통해 앱의 로그인 흐름을 건너뛸 수 있습니다.
 
-**예시:**
+**예:**
 
 {{< tabs >}}
 {{% tab "Android(초기 인텐트 추가 항목)" %}}
@@ -136,7 +139,7 @@ Android 테스트의 경우, 테스트의 Advanced Options 섹션에 적절한 `
 
 {{% tab "iOS(프로세스 인수)" %}}
 
-iOS 테스트의 경우, Advanced Options 섹션에 적절한 `key:value` 쌍을 추가하세요.
+iOS 테스트의 경우, Advanced Options 섹션의 {{< ui >}}Process Arguments{{< /ui >}} 필드에 `key:value` 쌍을 추가하세요. 앱은 이를 환경 변수로 수신합니다.
 
 ```json
 {
@@ -146,35 +149,50 @@ iOS 테스트의 경우, Advanced Options 섹션에 적절한 `key:value` 쌍을
 }
 ```
 
-{{< img src="mobile_app_testing/advanced/mobile_app_advanced_iOS.png" alt="iiOS 장치의 고급 옵션 예시를 보여주는 모바일 앱 테스트 생성 페이지" style="width:100%;" >}}
+{{< img src="mobile_app_testing/advanced/mobile_app_advanced_iOS.png" alt="iOS 장치의 고급 옵션 예시를 보여주는 모바일 앱 테스트 생성 페이지" style="width:100%;" >}}
     
 {{% /tab %}}
 {{< /tabs >}}
 
-## 장치 {#devices}
+## 위치 및 장치 {#locations-and-devices}
 
-장치 선택 화면에서 유럽(EU) 또는 미국(US)에 위치한 모바일 장치를 테스트하도록 선택할 수 있습니다. 
-EU 또는 US에서 호스팅되는 장치를 사용하도록 모바일 테스트를 구성하려면 다음 단계를 따르세요.
+테스트를 실행할 위치와 장치를 선택합니다.
 
-1. 기존 모바일 테스트의 테스트 편집 페이지를 열거나 새 테스트를 생성합니다.
-2. {{< ui >}}Devices{{< /ui >}} 섹션을 확장하고 테스트에 사용할 장치 위치를 선택합니다.
-   - {{< ui >}}All locations{{< /ui >}}: EU와 US 모두에서 테스트를 실행합니다.
-   - {{< ui >}}EU{{< /ui >}}: US에서만 테스트를 실행합니다.
-   - {{< ui >}}US{{< /ui >}}: 미국에서만 테스트를 실행합니다.
+1. 모바일 테스트를 생성하거나 기존 테스트의 편집 페이지를 엽니다.
+2. {{< ui >}}Locations and Devices{{< /ui >}} 섹션을 확장하고 {{< ui >}}Locations{{< /ui >}} 드롭다운에서 하나 이상의 위치를 선택합니다.
+   - **Physical** 위치, {{< ui >}}Europe (Frankfurt){{< /ui >}} 및 {{< ui >}}United States{{< /ui >}}: 해당 지역에서 호스팅되는 장치에서 테스트가 실행됩니다.
+   - **Routed** 위치(지역별 그룹화): 선택한 국가나 도시를 통해 네트워크 트래픽이 나가는 호스팅된 장치에서 테스트가 실행됩니다. [라우팅된 위치](#routed-locations)를 참조하세요.
 3. 드롭다운{{< ui >}}Select Device(s){{< /ui >}}을 사용하여 테스트할 장치를 선택합니다.
+
+   {{< img src="mobile_app_testing/locations_and_devices_mat.png" alt="Locations and Devices 섹션의 Locations 드롭다운에는 Physical 아래에 Europe (Frankfurt)와 United States가 있고, Routed 아래에는 Argentina, Bolivia (La Paz), Brazil, Canada와 같은 국가가 지역별로 그룹화되어 있습니다." style="width:100%;" >}}
+
 4. 테스트 구성을 저장하려면 {{< ui >}}Save & Edit Recording{{< /ui >}}을 클릭합니다.
 
-**참고**: 
-- 미국에서 호스팅되는 장치에서 실행되는 테스트는 AWS 미국 서부(오리건) 리전에서 실행됩니다. 마찬가지로 EU에서 호스팅되는 장치의 테스트는 AWS 독일(프랑크푸르트) 리전에서 실행됩니다.
-- 모든 장치를 EU와 US 양쪽에서 사용할 수 있는 것은 아닙니다. 자세한 내용은 [지원되는 장치][16] 목록을 참조하세요.
+모든 위치에서 모든 장치를 사용할 수 있는 것은 아닙니다. 자세한 내용은 [지원되는 장치][16] 목록을 참조하세요.
 
-{{< img src="mobile_app_testing/mobile_app_devices_EU.mp4" alt="US 및 EU 지역에서 하나 이상의 모바일 장치 선택하기" video=true >}}
+### 라우팅된 위치 {#routed-locations}
+
+라우팅된 위치를 사용하여 장치가 다른 국가에 있는 것처럼 모바일 앱을 테스트하세요. 이는 모바일 앱이 특정 국가에서만 작동하거나 다른 지역의 사용자에게 어떻게 작동하는지 확인하려는 경우에 유용합니다.
+
+라우팅된 위치를 사용해도 장치 자체가 이동하는 것은 아닙니다. 장치의 네트워크 트래픽은 선택한 국가의 IP 주소를 통해 외부로 나갑니다. 모바일 앱은 장치가 해당 국가에 있는 것으로 인식합니다.
+
+라우팅된 위치는 지오펜싱 확인 및 콘텐츠 전송 네트워크(CDN) 선택과 같이 장치의 IP 주소에 의존하는 모든 것을 변경합니다. 장치의 GPS 위치, 시간대 또는 언어는 변경되지 않습니다.
+
+라우팅된 위치를 사용하는 테스트는 물리적 위치에서의 테스트와 동일한 방식으로 작동합니다.
+
+- **위치 혼합**: 라우팅된 위치를 단독으로 또는 물리적 위치와 함께 선택하세요.
+- **기록**: 레코더는 테스트에서 선택한 위치를 제공합니다. 단계를 저장하기 전에 모바일 앱이 라우팅된 위치에서 어떻게 작동하는지 확인하세요.
+- **실행**: 일정에 따라, {{< ui >}}Run Test Now{{< /ui >}}을 통해 또는 CI/CD 파이프라인에서 테스트를 실행하세요.
+- **결과 검토**: 테스트 결과, 테스트 세부 정보 페이지 및 Synthetic Monitoring & Testing Results Explorer는 테스트 위치로 라우팅된 국가 또는 도시를 표시합니다. 예를 들어, 브라질에서 실행되는 테스트는 장치가 다른 곳에 호스팅되어 있더라도 위치가 **Brazil**로 표시됩니다.
+- **경보**: 각 라우팅된 위치는 테스트 세부 정보 페이지에 자체 타임라인을 가지며 테스트 모니터를 트리거할 수 있습니다. Alerts에는 라우팅된 위치의 이름이 표시됩니다.
+
+모든 장치가 라우팅된 위치를 지원하는 것은 아닙니다. 자세한 내용은 [지원되는 장치][16] 목록을 참조하세요.
 
 ### 모바일 장치 제품군 {#mobile-device-families}
 
 모바일 장치 제품군은 모델 라인이나 OS 버전과 같은 공통 특성을 공유하는 장치 집합을 나타냅니다. 단일 특정 장치를 선택하는 대신 제품군을 선택할 수 있습니다. 테스트가 실행되면 Datadog은 해당 시점에 제품군 내에서 사용 가능한 장치 중 하나에서 테스트를 실행합니다. 제품군을 선택하면 테스트가 단일 특정 장치에 의존하지 않고 제품군 내의 사용 가능한 모든 장치에서 실행될 수 있으므로 테스트 결과의 가용성이 향상됩니다.
 
-Datadog은 **Select Device(s)** 드롭다운에서 개별 장치와 함께 표시되는 내장 제품군을 제공합니다. 예시는 다음과 같습니다.
+Datadog은 **Select Device(s)** 드롭다운에서 개별 장치와 함께 표시되는 내장 제품군을 제공합니다. 예를 들면 다음과 같습니다.
 
 - **최신 iOS 버전의 최신 iPhone 제품군**(iOS)
 - **모든 iPhone Pro**(iOS)
@@ -215,28 +233,28 @@ Synthetic Monitoring 알림이 테스트 결과를 평가하고 경보를 트리
 
     | 조건 변수       | 설명                                                         |
     |----------------------------|---------------------------------------------------------------------|
-    | `{{#is_alert}}`            | 모니터링에 경보가 발생하면 표시됩니다.                                       |
-    | `{{^is_alert}}`            | 모니터링에 경보가 발생하지 않으면 표시됩니다.                                     |
-    | `{{#is_recovery}}`         | 모니터링이 'alert'로부터 복구되면 표시됩니다.                          |
-    | `{{^is_recovery}}`         | 모니터링이 'alert'로부터 복구되지 않으면 표시됩니다.                        |
-    | `{{#is_renotify}}`         | 모니터링이 재알림을 전송하면 표시됩니다.                                   |
-    | `{{^is_renotify}}`         | 모니터링이 재알림을 전송하지 않으면 표시됩니다.                                 |
-    | `{{#is_priority}}`         | 모니터링이 우선 순위(P1~P5)와 일치하면 표시됩니다.                  |
+    | `{{#is_alert}}`            | Show when the monitor alerts.                                       |
+    | `{{^is_alert}}`            | Show unless the monitor alerts.                                     |
+    | `{{#is_recovery}}`         | Show when the monitor recovers from `alert`.                          |
+    | `{{^is_recovery}}`         | Show unless the monitor recovers from `alert`.                        |
+    | `{{#is_renotify}}`         | Show when the monitor renotifies.                                   |
+    | `{{^is_renotify}}`         | Show unless the monitor renotifies.                                 |
+    | `{{#is_priority}}`         | Show when the monitor matches priority (P1 to P5).                  |
     | `{{^is_priority}}`         | 모니터링이 우선 순위(P1~P5)와 일치하지 않으면 표시됩니다.                |
 
-    Notification messages include the {{< ui >}}message{{< /ui >}} defined in this section and information about the failing locations. Pre-filled monitor messages are included in the message body section:
+    Notification messages include the {{< ui >}}message{{< /ui >}} defined in this section and information about the failing locations. For a [routed location](#routed-locations), the notification names the routed country or city, such as Brazil. Each routed location can trigger the monitor on its own. Pre-filled monitor messages are included in the message body section:
 
     {{< img src="/mobile_app_testing/mobile_app_synthetic_monitor.png" alt="미리 입력된 모니터링 메시지가 강조 표시된 모바일 앱 테스트 모니터링 섹션" style="width:100%;" >}}
 
     For example, to create a monitor that iterates over steps extracting variables for mobile tests, add the following to the monitor message:
 
       ```text
-      {{! 성공한 모든 단계에서 추출된 변수 나열
+      {{! 성공한 모든 단계에서 추출된 변수 나열 }}
       # 추출된 변수
       {{#each synthetics.attributes.result.steps}}
       {{#if extractedValue}}
       * **이름**: `{{extractedValue.name}}`
-      **값:** {{#if extractedValue.secure}}*Obfuscated (value hidden)*{{else}}`{{{extractedValue.value}}}`{{/if}}
+      **Value:** {{#if extractedValue.secure}}*Obfuscated (value hidden)*{{else}}`{{{extractedValue.value}}}`{{/if}}
       {{/if}}
       {{/each}}
       ```

@@ -25,26 +25,26 @@ title: Herramientas MCP de Workflow Automation
 
 El [Datadog MCP Server][1] permite que los agentes de IA creen y administren flujos de trabajo a través del [Model Context Protocol (MCP)][2].
 
-El conjunto de herramientas `workflows` brinda a los clientes de IA como Claude Code, Cursor y OpenAI Codex acceso a sus flujos de trabajo, Action Catalog, esquema de flujo de trabajo y datos de ejecución. Mediante el uso de lenguaje natural, puede crear y actualizar flujos de trabajo, validar sus especificaciones, ejecutar flujos de trabajo publicados e investigar los resultados de la ejecución.
+El `workflows`conjunto de herramientas brinda a los clientes de IA como Claude Code, Cursor y OpenAI Codex acceso a sus flujos de trabajo, Action Catalog, esquema de flujo de trabajo y datos de ejecución. Mediante el uso de lenguaje natural, puede crear y actualizar flujos de trabajo, validar sus especificaciones, ejecutar flujos de trabajo publicados e investigar los resultados de la ejecución.
 
 ## Casos de uso {#use-cases}
 
-Utilice el conjunto de herramientas `workflows` para crear automatizaciones que:
+Utilice el `workflows`conjunto de herramientas para crear automatizaciones que:
 
-- **Investigue alertas de seguimiento**: Cuando un seguimiento de tasa de errores de servicio envía una alerta, ejecute Bits Investigation para correlacionar la latencia, las implementaciones recientes y el estado del servicio descendente, luego envíe los hallazgos al equipo responsable en Slack.
-- **Utilice agentes personalizados**: Cree un agente de Bits Agent Builder personalizado para un sistema especializado, como pagos, data pipelines o Kubernetes, e invóquelo desde un flujo de trabajo siempre que una alerta requiera esa experiencia en el dominio.
-- **Automatice la escalada de incidentes**: Cuando se declara un incidente crítico, recopile el contexto de servicio relevante, avise al equipo de guardia correspondiente, cree una incidencia y notifique a las partes interesadas.
-- **Investigue regresiones de implementación**: Después de una implementación, compare el comportamiento actual del servicio con los cambios recientes y, cuando se encuentre una posible regresión, inicie una sesión de Bits Code para investigar el código relevante y proponer una solución.
-- **Active la corrección desde una alerta**: Cuando un seguimiento detecta una condición de falla conocida, ejecute una acción de corrección como reiniciar un servicio, invocar una función de AWS Lambda o llamar a un punto de conexión de corrección interno.
-- **Cree correcciones de código**: Investigue un problema, haga que Bits Code proponga un cambio de código, requiera revisión humana e implemente el cambio después de que se apruebe la corrección propuesta.
-- **Escale hallazgos de seguridad de alta gravedad**: Cuando se detecta un hallazgo crítico, cree una incidencia o ticket, notifique al equipo responsable y avise al respondedor correspondiente.
+- **Investigar alertas de monitor**: Cuando un monitor de tasa de errores de servicio alerta, ejecute Bits Investigation para correlacionar la latencia, las implementaciones recientes y el estado del servicio descendente; luego, envíe los hallazgos al equipo responsable en Slack.
+- **Usar agentes personalizados**: Cree un agente de Bits Agent Builder personalizado para un sistema especializado, como pagos, canalizaciones de datos o Kubernetes, e invóquelo desde un flujo de trabajo siempre que una alerta requiera esa experiencia en el dominio.
+- **Automatizar la escalada de incidentes**: Cuando se declara un incidente crítico, recopile el contexto de servicio relevante, avise al equipo de guardia adecuado, cree un caso y notifique a las partes interesadas.
+- **Investigar regresiones de implementación**: Después de una implementación, compare el comportamiento actual del servicio con los cambios recientes y, cuando se encuentre una posible regresión, inicie una sesión de Bits Code para investigar el código relevante y proponer una solución.
+- **Activar la corrección desde una alerta**: Cuando un monitor detecta una condición de falla conocida, ejecute una acción de corrección como reiniciar un servicio, invocar una función de AWS Lambda o llamar a un punto de conexión interno de corrección.
+- **Crear correcciones de código**: Investigue un problema, haga que Bits Code proponga un cambio de código, requiera revisión humana e implemente el cambio después de que se apruebe la corrección propuesta.
+- **Escalar hallazgos de seguridad de alta gravedad**: Cuando se detecta un hallazgo crítico, cree un caso o ticket, notifique al equipo responsable y avise al responsable adecuado.
 
 ## Inicio rápido {#quickstart}
 
-<div class="alert alert-info">El <code>workflows</code> el conjunto de herramientas no está habilitado de forma predeterminada para clientes MCP externos.</div>
+<div class="alert alert-info">El <code>workflows</code> El conjunto de herramientas no está habilitado de forma predeterminada para clientes MCP externos.</div>
 
 1. [Configure el Datadog MCP Server][1].
-1. Cuando conecte su cliente de IA al Datadog MCP Server, agregue `workflows` al parámetro `toolsets`. Por ejemplo, para el sitio Datadog US1:
+1. Cuando conecte su cliente de IA al Datadog MCP Server, agregue `workflows` al `toolsets`parámetro. Por ejemplo, para el sitio Datadog US1:
 
     {{< code-block lang="none" >}}
 https://mcp.datadoghq.com/v1/mcp?toolsets=core,workflows
@@ -52,10 +52,10 @@ https://mcp.datadoghq.com/v1/mcp?toolsets=core,workflows
 
     **Nota**: Si se autentica mediante una clave de aplicación, habilite [Actions API access][3] para esa clave desde [**Organization Settings > Application Keys**][4]. Actions API access está deshabilitado para las claves de aplicación de forma predeterminada y es necesario para acceder a las Workflow Automation APIs.
 
-1. Después de conectarse, puede realizar solicitudes y su cliente de IA llama a las herramientas adecuadas en su nombre.
-    - "Busque los flujos de trabajo que pertenecen a mi equipo y que se activan mediante alertas de seguimiento."
-    - "Cree un flujo de trabajo que ejecute Bits Investigation cuando este seguimiento emita una alerta, luego publique los hallazgos en Slack."
-    - "Depure mi última ejecución de flujo de trabajo fallida."
+1. Después de conectarse, puede realizar solicitudes y su cliente de IA llamará a las herramientas adecuadas en su nombre.
+    - "Encuentre flujos de trabajo de mi equipo que se activen mediante alertas de monitor."
+    - "Cree un flujo de trabajo que ejecute Bits Investigation cuando este monitor alerte y, luego, publique los hallazgos en Slack."
+    - "Depure mi última ejecución fallida de un flujo de trabajo."
 
 ## Permisos {#permissions}
 
@@ -63,13 +63,13 @@ Las herramientas MCP de Workflow Automation utilizan los permisos existentes del
 
 | Permiso       | Capacidades                                                                          |
 |------------------|----------------------------------------------------------------------------------------|
-| Lectura de flujos de trabajo   | Encuentre y recupere flujos de trabajo, esquemas y acciones, valide especificaciones e inspeccione ejecuciones |
-| Escritura de flujos de trabajo  | Cree, actualice, publique, retirar de publicación y elimine flujos de trabajo de forma permanente                   |
-| Ejecución de flujos de trabajo    | Inicie flujos de trabajo y cancele ejecuciones en ejecución                                          |
+| Workflows Read   | Buscar y recuperar flujos de trabajo, esquemas y acciones, validar especificaciones e inspeccionar ejecuciones |
+| Workflows Write  | Crear, actualizar, publicar, dejar de publicar y eliminar permanentemente flujos de trabajo                   |
+| Workflows Run    | Iniciar flujos de trabajo y cancelar ejecuciones en curso                                           |
 
 ## Herramientas disponibles {#available-tools}
 
-El conjunto de herramientas `workflows` expone las siguientes herramientas, agrupadas por la parte del ciclo de vida del flujo de trabajo que admiten. Esto incluye buscar e inspeccionar flujos de trabajo, descubrir especificaciones y acciones, crear y administrar flujos de trabajo, validar especificaciones, ejecutar e inspeccionar ejecuciones y depurar pasos. Cuando realiza una solicitud de automatización en lenguaje natural, su cliente de IA llama a estas herramientas en su nombre. Encadena sus resultados para producir el resultado deseado. Consulte la [Datadog MCP Server tools reference][5] para obtener detalles completos sobre cada herramienta, incluidos los permisos y ejemplos de solicitudes.
+El `workflows`conjunto de herramientas expone las siguientes herramientas, agrupadas por la parte del ciclo de vida del flujo de trabajo que admiten. Esto incluye buscar e inspeccionar flujos de trabajo, descubrir especificaciones y acciones, crear y administrar flujos de trabajo, validar especificaciones, administrar ejecuciones de flujos de trabajo y depurar pasos. Cuando realiza una solicitud de automatización en lenguaje natural, su cliente de IA llama a estas herramientas en su nombre. Encadena sus resultados para producir el resultado deseado. Consulte la [Datadog MCP Server tools reference][5] para obtener detalles completos sobre cada herramienta, incluidos los permisos y ejemplos de solicitudes.
 
 ### Descubrimiento de flujos de trabajo {#workflow-discovery}
 
@@ -82,7 +82,7 @@ El conjunto de herramientas `workflows` expone las siguientes herramientas, agru
 - [`search_datadog_workflow_actions`][9]
 - [`get_datadog_workflow_action`][10]
 
-### Creación y gestión de flujos de trabajo {#workflow-creation-and-management}
+### Creación y administración de flujos de trabajo {#workflow-creation-and-management}
 
 - [`create_datadog_workflow`][11]
 - [`update_datadog_workflow`][12]
@@ -91,7 +91,7 @@ El conjunto de herramientas `workflows` expone las siguientes herramientas, agru
 - [`delete_datadog_workflow`][15]
 - [`validate_datadog_workflow`][16]
 
-### Ejecución de flujos de trabajo {#workflow-execution}
+### Ejecuciones de flujo de trabajo {#workflow-execution}
 
 - [`execute_datadog_workflow`][17]
 - [`get_datadog_workflow_instance`][18]

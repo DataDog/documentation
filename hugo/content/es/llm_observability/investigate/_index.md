@@ -31,7 +31,7 @@ El [panel de información operativa de Agent Observability][6] listo para usar p
 
 Depure flujos de trabajo complejos de LLM con visibilidad detallada de la ejecución:
 
-{{< img src="llm_observability/index/llm_trace_light.png" alt="Vista detallada de una traza en Agent Observability, que presenta un gráfico de llama que representa visualmente cada llamada de servicio. Se selecciona 'OpenAI.createResponse' y se muestra una vista detallada del tramo, incluidos los mensajes de entrada y los mensajes de salida." style="width:100%">}}
+{{< img src="llm_observability/index/llm_trace_light.png" alt="Vista detallada de una trace en Agent Observability, con un flame chart que representa visualmente cada llamada a un servicio. Se selecciona 'OpenAI.createResponse' y se muestra una vista detallada del tramo, incluidos los mensajes de entrada y los mensajes de salida." style="width:100%">}}
 
 - **Análisis de trazas de extremo a extremo**: visualice flujos de solicitudes completos desde la entrada del usuario hasta las llamadas al modelo, llamadas a herramientas y generación de respuestas.
 - **Depuración a nivel de tramo**: examine operaciones individuales dentro de las cadenas, incluidos los pasos de preprocesamiento, las llamadas al modelo y la lógica de posprocesamiento.
@@ -42,11 +42,11 @@ Depure flujos de trabajo complejos de LLM con visibilidad detallada de la ejecuc
 
 {{< img src="llm_observability/index/llm_example_eval_light.png" alt="Vista detallada de un tramo en Agent Observability, pestaña Evaluations. Muestra una evaluación de alucinación con 'Contradicción confirmada', la salida marcada, la cita de contexto y una explicación de por qué se marcó." style="width:100%">}}
 
-Ayude a sus agentes o aplicaciones de LLM a cumplir con los estándares de calidad mediante evaluaciones en línea. Para obtener información completa sobre los evaluadores alojados y gestionados por Datadog, la ingesta de evaluaciones personalizadas y las capacidades de monitoreo de seguridad, consulte la [documentación de Evaluations][5].
+Ayude a sus agentes o aplicaciones LLM a cumplir con los estándares de calidad con evaluaciones en línea. Para obtener información completa sobre los evaluadores alojados y gestionados por Datadog, la ingesta de evaluaciones personalizadas y las capacidades de monitoreo de seguridad, consulte la [documentación de Evaluations][5].
 
 ### Consulte las trazas y tramos de su aplicación LLM {#query-your-llm-applications-traces-and-spans}
 
-{{< img src="llm_observability/index/llm_query_example_light.png" alt="Agent Observability > Traces view, donde el usuario ha ingresado la consulta `ml_app:shopist-chat-v2 'purchase' -'discount' @trace.total_tokens:>=20` y se muestran varias trazas." style="width:100%">}}
+{{< img src="llm_observability/index/llm_query_example_light.png" alt="Vista de Traces de Agent Observability para la aplicación shopist-chat-v2, donde el usuario ingresó la consulta `\"purchase\" -\"discount\" @trace.total_tokens:>=20` y se muestran las traces coincidentes." style="width:100%">}}
 
 Aprenda a utilizar la interfaz de consulta de Agent Observability para buscar, filtrar y analizar trazas y tramos generados por sus aplicaciones LLM. La [documentación de Querying][1] cubre cómo:
 
@@ -56,10 +56,12 @@ Aprenda a utilizar la interfaz de consulta de Agent Observability para buscar, f
 
 Esto le permite identificar rápidamente problemas, hacer un seguimiento del rendimiento y obtener información sobre el comportamiento de su aplicación LLM en producción.
 
+Para ver los tramos a medida que llegan, utilice [live mode][9]. Muestra los tramos recibidos en los últimos 15 minutos, antes del muestreo y la indexación. Live mode requiere el SDK de Python ddtrace (`ddtrace` 4.11.0 o posterior).
+
 
 ### Correlacione APM y Agent Observability {#correlate-apm-and-agent-observability}
 
-{{< img src="llm_observability/index/llm_apm_example_light.png" alt="Una traza en Datadog APM. La pestaña Overview muestra una sección titulada LLM Observability, con un enlace para visualizar el tramo en Agent Observability, así como el texto de entrada y salida." style="width:100%">}}
+{{< img src="llm_observability/index/llm_apm_example_light.png" alt="Una trace en Datadog APM con un flame chart. La pestaña Overview del tramo seleccionado incluye una sección de Agent Observability con un enlace para ver el tramo en Agent Observability, junto con el texto de entrada y salida." style="width:100%">}}
 
 Para aplicaciones instrumentadas con Datadog APM, puede [correlacionar APM y Agent Observability][2] a través del SDK. La correlación de APM con Agent Observability proporciona visibilidad completa de extremo a extremo y un análisis exhaustivo, desde problemas de la aplicación hasta causas raíz específicas de LLM.
 
@@ -93,3 +95,4 @@ Aprenda a hacer un seguimiento de aplicaciones de LLM agénticas, que utilizan m
 [6]: https://app.datadoghq.com/dash/integration/llm_operational_insights?fromUser=false&refresh_mode=sliding&from_ts=1758905575629&to_ts=1758909175629&live=true
 [7]: /es/llm_observability/configure/prompt_management
 [8]: /es/llm_observability/improve/online_experiments/prompt_experimentation/
+[9]: /es/llm_observability/investigate/querying/#live-mode

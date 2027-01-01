@@ -17,10 +17,10 @@ further_reading:
   tag: 외부 사이트
   text: OTLP 메트릭 익스포터
 - link: /opentelemetry/guide/otlp_delta_temporality/
-  tag: 문서
+  tag: 설명서
   text: OpenTelemetry에서 델타 시간성 구성
 - link: /metrics/otlp/?tab=summary#mapping
-  tag: 문서
+  tag: 설명서
   text: Datadog의 OTLP 메트릭 매핑
 - link: https://www.datadoghq.com/blog/otlp-metrics-api/
   tag: 블로그
@@ -51,7 +51,7 @@ Datadog OTLP 메트릭 수집 엔드포인트로 OTLP 메트릭 데이터를 내
    - 필수 HTTP 헤더를 구성합니다.
 1. (필요시) [메트릭 변환기 동작을 구성하려면 `dd-otel-metric-config` HTTP 헤더](#optional-configure-the-metric-translator)를 설정하세요.
 
-<div class="alert alert-info">2026년 9월 1일부터 OTLP 메트릭 수집 엔드포인트는 명시적 버킷 및 지수 히스토그램을 기본적으로 저장하며, 원래 버킷을 유지합니다. Datadog은 원래 버킷에서 백분위수를 계산합니다. Metrics Summary 및 Metrics Explorer에는 각 히스토그램의 유형(명시적 히스토그램 또는 지수 히스토그램)이 표시됩니다. 히스토그램 메트릭에 대한 분포 쿼리는 변경 없이 작동합니다. 이 엔드포인트는 <code>histograms</code> 및 <code>summaries</code> 필드를 <a href="#optional-configure-the-metric-translator"><code>dd-otel-metric-config</code> 헤더</a>에서 무시합니다.</div>
+<div class="alert alert-info">2026년 9월 1일부터 OTLP 메트릭 수집 엔드포인트는 명시적 버킷 및 지수 히스토그램을 기본적으로 저장하며, 원래 버킷을 유지합니다. Datadog은 원래 버킷에서 백분위수를 계산합니다. Metrics Catalog 및 Metrics Explorer에는 각 히스토그램의 유형이 Explicit Histogram 또는 Exponential Histogram으로 표시됩니다. 히스토그램 메트릭에 대한 분포 쿼리는 변경 없이 작동합니다. 이 엔드포인트는 <code>histograms</code> 및 <code>summaries</code> 필드를 <a href="#optional-configure-the-metric-translator"><code>dd-otel-metric-config</code> 헤더</a>에서 무시합니다.</div>
 
 ### 익스포터 구성 {#configure-the-exporter}
 
@@ -59,11 +59,11 @@ OTLP 데이터를 Datadog OTLP 메트릭 수집 엔드포인트로 보내려면 
 
 프로세스는 OpenTelemetry에 자동 또는 수동 계측을 사용하는지 여부에 따라 달라집니다.
 
-<div class="alert alert-info">사용 중인 <a href="/getting_started/site/">Datadog 사이트</a>에 따라 {{< region-param key=dd_datacenter code="true" >}}: 다음 예시에서는 엔드포인트를 {{< region-param key="otlp_metrics_endpoint" code="true" >}} 엔드포인트로 바꾸세요.</div>
+<div class="alert alert-info">사용 중인 <a href="/getting_started/site/">Datadog 사이트</a>가 {{< region-param key=dd_datacenter code="true" >}}: 다음 예시에서는 엔드포인트를 {{< region-param key="otlp_metrics_endpoint" code="true" >}} 엔드포인트로 바꾸세요.</div>
 
 #### 델타 메트릭만 전송되도록 합니다. {#ensure-only-delta-metrics-are-sent}
 
-Datadog OTLP 메트릭 수집 엔드포인트는 **델타** 메트릭만 허용합니다. **누적** 메트릭(대부분의 SDK에서 기본값)을 전송하려고 하면 오류가 발생합니다. OpenTelemetry SDK 또는 컬렉터가 델타 메트릭을 생성하도록 구성하세요.
+Datadog OTLP 메트릭 수집 엔드포인트는 단조 합계, 히스토그램 및 지수 히스토그램에 대해 **델타** 시간성을 요구합니다. 여기에는 대부분의 SDK가 기본적으로 **누적**으로 내보내는 Counter 및 Histogram 계측기의 메트릭이 포함됩니다. 누적 방식으로 전송하면 엔드포인트가 성공 응답을 반환하지만 메트릭을 삭제하므로 Datadog에 표시되지 않습니다. 엔드포인트는 UpDownCounter 메트릭과 같은 누적 비단조 합계를 게이지로 저장합니다. 델타 메트릭을 내보내도록 OpenTelemetry SDK 또는 Collector를 구성합니다.
 
 - [지원되는 언어][7]의 경우 `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` 환경 변수를 `delta`로 설정하세요.
 - 그렇지 않으면 코드에서 시간성 기본 설정을 지정합니다. 자세한 내용은 [OpenTelemetry에서 델타 시간성 구성][5]을 참조하세요.
@@ -205,7 +205,7 @@ OTLP 요약을 내보내기 위한 모드입니다. 유효한 값은 다음과 �
   - `noquantiles`: `.quantile` 메트릭을 보내지 않습니다. `.sum` 및 `.count` 메트릭은 계속 보냅니다.
   - `gauges`: `.quantile` 메트릭을 분위수로 태그가 지정된 게이지로 보냅니다.
 
-예시는 다음과 같습니다.
+예를 들면 다음과 같습니다.
 
 ```json
 {
@@ -216,7 +216,7 @@ OTLP 요약을 내보내기 위한 모드입니다. 유효한 값은 다음과 �
 
 ## OpenTelemetry Collector {#opentelemetry-collector}
 
-사용 중인 OpenTelemetry Collector 배포판에 Datadog의 권장 컬렉터 설정에서 사용하는 모든 구성 요소가 포함되어 있지 않은 경우 자체 배포판에서 OTLP HTTP 익스포터를 구성하세요.
+사용 중인 OpenTelemetry Collector 배포판에 Datadog의 권장 Collector 설정에서 사용하는 모든 구성 요소가 포함되어 있지 않은 경우 자체 배포판에서 OTLP HTTP 익스포터를 구성하세요.
 
 이러한 예시에서는 OpenTelemetry Collector Contrib v0.154.0의 구성 요소 식별자를 사용합니다. 다른 버전이나 배포판의 경우 해당 배포판이 지원하는 식별자를 사용하세요.
 
@@ -245,7 +245,7 @@ service:
       exporters: [otlp_http]
 ```
 
-이 예시는 누적 메트릭을 Datadog OTLP 메트릭 수집 엔드포인트에 필요한 델타 시간성으로 변환합니다. Collector 배포판에 필요한 리시버와 프로세서를 추가합니다.
+이 예시는 누적 메트릭을 Datadog OTLP 메트릭 수집 엔드포인트에 필요한 델타 시간성으로 변환합니다. Collector 배포판에 필요한 수신기와 프로세서를 추가합니다.
 
 OpenTelemetry Collector Contrib을 사용하는 프로덕션 배포의 경우 [권장 OpenTelemetry Collector 설정][1]을 사용하세요. 또한 전송 큐 배치 처리, 리소스 탐지, 메트릭 태깅, 호스트 메타데이터 강화를 구성합니다.
 
@@ -256,15 +256,21 @@ OpenTelemetry Collector Contrib을 사용하는 프로덕션 배포의 경우 [�
 Datadog OTLP 메트릭 수집 엔드포인트로 메트릭을 보낼 때 `403 Forbidden` 오류가 발생하면 이는 다음 문제 중 하나를 나타냅니다.
 
 - 엔드포인트 URL이 조직에 대해 올바르지 않습니다.  
-   **해결 방법**: 조직에 맞는 올바른 메트릭 수집 엔드포인트 URL을 사용하세요. 현재 사이트는 다음과 같으니 {{< region-param key=dd_datacenter code="true" >}}, 따라서 다음 {{< region-param key="otlp_metrics_endpoint" code="true" >}} 엔드포인트를 사용하세요.
+   **해결 방법**: 조직에 맞는 올바른 메트릭 수집 엔드포인트 URL을 사용하세요. 현재 사이트는 {{< region-param key=dd_datacenter code="true" >}}이므로, {{< region-param key="otlp_metrics_endpoint" code="true" >}} 엔드포인트를 사용하세요.
 
 ### 오류: 413 Request Entity Too Large {#error-413-request-entity-too-large}
 
-Datadog OTLP 메트릭 수집 엔드포인트로 메트릭을 보낼 때 `413 Request Entity Too Large` 오류가 발생하면, 이는 OTLP 익스포터가 보낸 페이로드 크기가 Datadog 메트릭 수집 엔드포인트의 512 KiB 제한(압축된 상태)을 초과했음을 의미합니다.
+Datadog OTLP 메트릭 수집 엔드포인트로 메트릭을 보낼 때 `413 Request Entity Too Large` 오류가 발생하면, 이는 OTLP 익스포터가 보낸 페이로드 크기가 Datadog 메트릭 수집 엔드포인트의 5.1MiB 제한(압축되지 않은 상태)을 초과했음을 의미합니다.
 
 이 오류는 일반적으로 OpenTelemetry SDK가 단일 요청 페이로드에 너무 많은 텔레메트리 데이터를 배치할 때 발생합니다.
 
 **해결 방법**: SDK의 배치 프로세서에서 내보내기 배치 크기를 줄이세요. 예를 들어, OpenTelemetry Java SDK에서 `BatchMetricExportProcessor`를 조정할 수 있습니다.
+
+### 문제: 메트릭이 표시되지 않고 오류가 반환되지 않음 {#issue-metrics-dont-appear-and-no-error-is-returned}
+
+엔드포인트가 성공 응답을 반환하지만 일부 메트릭이 Datadog에 표시되지 않는 경우, 해당 메트릭의 시간성을 확인하세요. 엔드포인트는 누적 시간성으로 전송된 단조 합계, 히스토그램 및 지수 히스토그램을 오류 반환 없이 삭제합니다.
+
+**해결 방법**: 델타 시간성을 전송하도록 SDK 또는 Collector를 구성합니다. [델타 메트릭만 전송](#ensure-only-delta-metrics-are-sent)을 참조하세요.
 
 ### 문제: 데이터 포인트 누락 또는 예상보다 낮은 메트릭 값 {#issue-missing-datapoints-or-lower-than-expected-metric-values}
 

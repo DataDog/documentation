@@ -1,147 +1,114 @@
 ---
-description: Java アプリケーション用に Datadog Feature Flags をセットアップします。
+description: Java アプリケーション向け Datadog Feature Flags のセットアップ
 further_reading:
 - link: /feature_flags/server/
   tag: ドキュメント
-  text: サーバーサイドの Feature Flags
+  text: サーバーサイドフィーチャーフラグ
 - link: /tracing/trace_collection/automatic_instrumentation/dd_libraries/java/
   tag: ドキュメント
-  text: Java APM と分散型トレーシング
+  text: Java APM および分散トレーシング
 - link: /feature_flags/guide/server_flag_evaluation_metrics/
   tag: ガイド
-  text: サーバーサイドのフラグ評価メトリクスをセットアップする
+  text: サーバーサイドフラグ評価メトリクスのセットアップ
 - link: /feature_flags/guide/apm_trace_enrichment/
   tag: ガイド
-  text: Feature Flags の APM トレースのリッチ化をセットアップする
+  text: フィーチャーフラグの APM トレースエンリッチメントのセットアップ
 - link: /feature_flags/concepts/flag_graphs/
   tag: コンセプト
-  text: Feature Flag グラフ
+  text: フィーチャーフラググラフ
 - link: /feature_flags/concepts/configuration_sources/
   tag: コンセプト
   text: サーバー SDK 構成ソース
-title: Java Feature Flags
+title: Java フィーチャーフラグ
 ---
 ## 概要 {#overview}
 
-このページでは、Java アプリケーションに Datadog Feature Flags を追加する方法を説明します。バージョン 1.66.0 以降では、`dd-openfeature` はデフォルトで Datadog が管理する CDN から直接フラグ構成を読み込みます。この Agentless ソースは、Datadog Agent に接続できない長時間実行サーバーやサーバーレスランタイムをサポートしています。
+Datadog Java プロバイダーは [OpenFeature](https://openfeature.dev/) 標準を実装しており、フラグをローカルで評価します。エージェントレス配信がデフォルトです。プロバイダーは、Datadog Agent や `dd-java-agent` を使用せずに、Datadog から直接フラグ構成を受け取ります。
 
-Datadog プロバイダーは [OpenFeature](https://openfeature.dev/) 標準を実装しています。構成の配信には `dd-java-agent` が使用されます。Agentless 配信では外部の Datadog Agent が不要になりますが、`dd-java-agent` は引き続き JVM に読み込む必要があります。
-
-Agentless Java は、フラグをローカルで評価し、実験エクスポージャーイベントと集計された Event Platform Proxy (EVP) フラグ評価イベントタイプを送信します。互換性のあるローカルテレメトリリレーを優先します。互換性のあるリレーが利用できない場合は、両方のイベントタイプを直接送信します。
-
-## 互換性要件 {#compatibility-requirements}
-
-デフォルトのエージェントレスセットアップには、以下が必要です。
-
-- **Java 11 以降**
-- **Datadog Java エージェント** (`dd-java-agent`、`-javaagent` で読み込み): バージョン **1.66.0** 以降
-- **Datadog OpenFeature プロバイダー** (`com.datadoghq:dd-openfeature`、ビルド依存関係として追加): バージョン **1.66.0** 以降
-- **OpenFeature SDK**: バージョン **1.20.1** 以降
-- Datadog [**API キー**][7]
-- Datadog [**サイト**][14]
-
-`dd-java-agent` と `dd-openfeature` は同じバージョンを使用してください。Agentless 配信では、個別の Datadog Agent サービスは必要ありません。
-
-<div class="alert alert-info">サーバーレス Java の場合、ランタイムは <code>-javaagent</code> JVM オプションをサポートしている必要があります。このオプションは、Java コマンドまたは <code>JAVA_TOOL_OPTIONS</code>を通じて渡すことができます。例については、<a href="/serverless/google_cloud_run/functions/java/?tab=maven">Cloud Run Functions</a> または <a href="/serverless/google_cloud_run/containers/in_container/java/">Cloud Run コンテナ</a> の Java セットアップを参照してください。</div>
-
-Datadog の Java バージョンとフレームワークのサポートのリストについては、[互換性要件](/tracing/trace_collection/compatibility/java/)を参照してください。
+<a id="installation"></a>
 
 ## はじめに {#getting-started}
 
-OpenFeature の依存関係をインストールし、JVM に Java Agent を追加します。
+Java 11 以降を使用します。`my-feature` という名前のブール値フラグを作成します。その [**Server**](サーバー) 配信チャネルを有効にし、ターゲット環境でもフラグを有効にします。
 
-## インストール {#installation}
-
-Datadog OpenFeature プロバイダーと OpenFeature SDK の依存関係が必要です。
+1. アプリケーションに`com.datadoghq:dd-openfeature:1.69.0`を追加します。OpenFeature SDK の依存関係が含まれています。
 
 {{< tabs >}}
 {{% tab "Gradle (Groovy)" %}}
-以下の依存関係を `build.gradle` に追加します。
-
 {{< code-block lang="groovy" filename="build.gradle" >}}
 dependencies {
-    // OpenFeature SDK for flag evaluation
-    implementation 'dev.openfeature:sdk:1.20.1'
-
-    // Datadog OpenFeature Provider
-    implementation 'com.datadoghq:dd-openfeature:1.66.0'
+    implementation 'com.datadoghq:dd-openfeature:1.69.0'
 }
 {{< /code-block >}}
 {{% /tab %}}
 
 {{% tab "Gradle (Kotlin)" %}}
-以下の依存関係を `build.gradle.kts` に追加します。
-
 {{< code-block lang="kotlin" filename="build.gradle.kts" >}}
 dependencies {
-    // OpenFeature SDK for flag evaluation
-    implementation("dev.openfeature:sdk:1.20.1")
-
-    // Datadog OpenFeature Provider
-    implementation("com.datadoghq:dd-openfeature:1.66.0")
+    implementation("com.datadoghq:dd-openfeature:1.69.0")
 }
 {{< /code-block >}}
 {{% /tab %}}
 
 {{% tab "Maven" %}}
-以下の依存関係を `pom.xml` に追加します。
-
 {{< code-block lang="xml" filename="pom.xml" >}}
-<dependencies>
-    <!-- OpenFeature SDK for flag evaluation -->
-    <dependency>
-        <groupId>dev.openfeature</groupId>
-        <artifactId>sdk</artifactId>
-        <version>1.20.1</version>
-    </dependency>
-
-    <!-- Datadog OpenFeature Provider -->
-    <dependency>
-        <groupId>com.datadoghq</groupId>
-        <artifactId>dd-openfeature</artifactId>
-        <version>1.66.0</version>
-    </dependency>
-</dependencies>
+<dependency>
+    <groupId>com.datadoghq</groupId>
+    <artifactId>dd-openfeature</artifactId>
+    <version>1.69.0</version>
+</dependency>
 {{< /code-block >}}
 {{% /tab %}}
 {{< /tabs >}}
 
-Gradle および Maven のインストール例では、`dd-openfeature` と OpenFeature SDK の特定のバージョンが固定されています。サポートされている最小バージョンについては、[互換性要件](#compatibility-requirements)を参照してください。
-
-フラグ評価メトリクスは、フラグ構成とは別のテレメトリパスを使用します。[サーバーサイドのフラグ評価メトリクスをセットアップする][8]を参照してください。
-
-### JVM への Java エージェントの追加{#add-the-java-agent-to-the-jvm}
-
-`-javaagent` JVM オプションを使用して `dd-java-agent` を読み込みます。インストール手順については、[JVM への Java SDK の追加](/tracing/trace_collection/automatic_instrumentation/dd_libraries/java/#add-the-java-sdk-to-the-jvm)を参照してください。
-
-ランタイムが Java コマンドを制御している場合は、`JAVA_TOOL_OPTIONS` でオプションを設定します。例については、[Cloud Run Functions][15] または [Cloud Run コンテナ][16] の Java セットアップを参照してください。
-
-## 構成 {#configuration}
-
-### Agentless 配信を構成する{#configure-agentless-delivery}
-
-アプリケーションプロセスで API キー、Datadog サイト、および環境を構成してください。
+2. Datadog の [API キー][7] とフラグ環境をアプリケーションプロセス内で設定します: 
 
 {{< code-block lang="bash" >}}
-export DD_API_KEY=<YOUR_API_KEY>
-export DD_SITE=<YOUR_DATADOG_SITE>
-export DD_ENV=<YOUR_ENVIRONMENT>
-export DD_SERVICE=<YOUR_SERVICE_NAME>
-export DD_VERSION=<YOUR_APP_VERSION>
-
-java -javaagent:/path/to/dd-java-agent.jar -jar your-application.jar
+export DD_API_KEY='<DATADOG_API_KEY>'
+export DD_ENV='<YOUR_ENVIRONMENT>'
 {{< /code-block >}}
 
-Feature Flags の有効化やソース設定は必要ありません。ポーリングを開始するには、Datadog OpenFeature プロバイダーを初期化します。
+組織が `datadoghq.com` 以外の [サイト][14] を使用している場合は、`DD_SITE` を設定します。
 
-## OpenFeature プロバイダーの初期化 {#initialize-the-openfeature-provider}
+3. プロバイダーを登録し、構成を待ってから、フラグを評価します: 
 
-アプリケーションの起動コードで Datadog OpenFeature プロバイダーを初期化します。プロバイダーは、選択されている構成ソースを開始します。
+{{< code-block lang="java" >}}
+import com.datadog.openfeature.Provider;
+import dev.openfeature.sdk.MutableContext;
+import dev.openfeature.sdk.OpenFeatureAPI;
+
+public class App {
+    public static void main(String[] args) throws Exception {
+        OpenFeatureAPI api = OpenFeatureAPI.getInstance();
+        api.setProviderAndWait(new Provider());
+        boolean enabled = api.getClient().getBooleanValue(
+            "my-feature", false, new MutableContext("user-123"));
+    }
+}
+{{< /code-block >}}
+
+`my-feature`をフラグキーに、`user-123`を安定したサブジェクト識別子に置き換えます。
+
+Feature Flags の有効化や構成ソースの設定は不要です。既存の Agent セットアップについては、[既存の Remote Configuration セットアップの移行][11]を参照してください。
+
+## 互換性要件 {#compatibility-requirements}
+
+- **Java 11 以降**
+- **Datadog OpenFeature プロバイダー** (`com.datadoghq:dd-openfeature`): バージョン **1.69.0** 以降
+- **OpenFeature SDK**: バージョン **1.23.0** 以降。`dd-openfeature` に含まれます
+
+エージェントレス配信には、アプリケーションプロセス内の API キーと、Datadog へのアウトバウンド HTTPS アクセスが必要です。フラグ構成を含む環境に`DD_ENV`を設定します。組織が `datadoghq.com` 以外のサイトを使用している場合は、`DD_SITE` を設定します。`DD_SERVICE` と `DD_VERSION` はオプションのメタデータです。
+
+設定には、まずアタッチされた Java エージェントの構成、次に `dd.` JVM システムプロパティ、最後に環境変数が使用されます。OpenFeature の依存関係を個別に管理している場合は、プロバイダーフックが `MultiProvider` 内で実行されるように、OpenFeature SDK 1.23.0 以降を使用します。
+
+## OpenFeatureプロバイダーの初期化{#initialize-the-openfeature-provider}
+
+アプリケーションの起動コードで Datadog OpenFeature プロバイダーを初期化します。プロバイダーは、選択した構成ソースを起動します。
 
 {{< code-block lang="java" >}}
 import dev.openfeature.sdk.OpenFeatureAPI;
 import dev.openfeature.sdk.Client;
-import datadog.trace.api.openfeature.Provider;
+import com.datadog.openfeature.Provider;
 import dev.openfeature.sdk.exceptions.ProviderNotReadyError;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -175,13 +142,13 @@ public class App {
 }
 {{< /code-block >}}
 
-選択されているソースから初期フラグ構成が提供されるまで評価をブロックするには、`setProviderAndWait()` を使用します。これにより、アプリケーションがトラフィックの処理を開始する前にフラグが読み込まれます。デフォルトの初期化タイムアウトは 30 秒です。
+`setProviderAndWait()` を使用して、選択したソースから初期フラグ構成が提供されるまで評価をブロックします。これにより、アプリケーションがトラフィックの処理を開始する前にフラグが読み込まれます。デフォルトの初期化タイムアウトは 30 秒です。
 
-`ProviderNotReadyError`は、初期化中にプロバイダーがタイムアウトするとスローされる OpenFeature SDK 例外です。これをキャッチすることで、構成の配信が利用できない場合に、デフォルトのフラグ値でアプリケーションを開始できます。キャッチされない場合、例外が伝播し、アプリケーションの起動が妨げられる可能性があります。この例外は、可用性の要件に基づいて処理してください。
+`ProviderNotReadyError`は、初期化中にプロバイダーがタイムアウトしたときにスローされるOpenFeature SDK例外です。これをキャッチすることで、構成の配信が利用できない場合に、デフォルトのフラグ値でアプリケーションを開始できます。キャッチされない場合、例外が伝播し、アプリケーションの起動が妨げられる可能性があります。可用性の要件に基づいて処理します。
 
-### 非同期初期化{#asynchronous-initialization}
+### 非同期初期化 {#asynchronous-initialization}
 
-非ブロッキングの初期化を行うには、`setProvider()` を使用してプロバイダーイベントをリッスンします。
+ブロックせずに初期化するには、`setProvider()` を使用してプロバイダーイベントをリッスンします: 
 
 {{< code-block lang="java" >}}
 import dev.openfeature.sdk.ProviderEvent;
@@ -206,11 +173,11 @@ client.on(ProviderEvent.PROVIDER_STALE, (event) -> {
 api.setProvider(new Provider());
 {{< /code-block >}}
 
-## 評価コンテキストを設定する {#set-the-evaluation-context}
+## 評価コンテキストの設定{#set-the-evaluation-context}
 
-評価コンテキストは、フラグ評価の対象 (ユーザー、デバイス、セッション) を定義します。ターゲティングルールに基づいて、返されるフラグバリエーションを決定します。
+評価コンテキストは、フラグ評価の対象（ユーザー、デバイス、セッション）を定義します。これは、ターゲティングルールに基づいてどのフラグバリエーションが返されるかを決定します。
 
-<div class="alert alert-warning">Datadog Feature Flags では、評価コンテキスト属性が文字列、数値、ブール値といったフラットなプリミティブ値でなければなりません。ネストされたオブジェクトや配列は渡さないでください。これらはサポートされておらず、エクスポージャーデータが破棄される原因となる可能性があります。</div>
+<div class="alert alert-warning">Datadog Feature Flagsでは、評価コンテキストの属性は、文字列、数値、ブール値といったフラットなプリミティブ値である必要があります。ネストされたオブジェクトや配列は渡さないでください。これらはサポートされておらず、エクスポージャーデータが破棄される原因となる可能性があります。</div>
 
 {{< code-block lang="java" >}}
 import dev.openfeature.sdk.EvaluationContext;
@@ -224,11 +191,46 @@ EvaluationContext context = new MutableContext("user-123")
 // Use the context for flag evaluations (see next section)
 {{< /code-block >}}
 
-`targetingKey` (例: `user-123`) は、一貫したフラグ評価とパーセンテージベースのロールアウトに使用されるプライマリ識別子です。通常はユーザー ID、セッション ID、またはデバイス ID です。
+`targetingKey` (例: `user-123`)は、一貫したフラグ評価とパーセンテージベースのロールアウトに使用される主要な識別子です。通常は、ユーザー ID、セッション ID、またはデバイス ID です。
 
-## フラグを評価する {#evaluate-flags}
+## フラグ評価のテレメトリと実験への参加の制御{#control-flag-evaluation-telemetry-and-experiment-participation}
 
-OpenFeature クライアントを使用して Feature Flags を評価します。すべてのフラグタイプ (Boolean、string、integer、double、object) がサポートされています。
+テレメトリのオプトアウトには、`dd-openfeature` バージョン `1.68.0` 以降が必要です。実験のオプトアウトには、`dd-openfeature` バージョン `1.69.0` 以降が必要です。組み合わせた例には、`1.69.0` 以降が必要です。両方のコントロールは独立しており、デフォルトで無効になっています。共有動作については、[Flag Evaluation and Experimentation Opt-Out][24] を参照してください。
+
+プロバイダーを構築する前に、これらの変数を設定します: 
+
+```bash
+export DD_FEATURE_FLAGS_EVALUATION_TELEMETRY_PER_SUBJECT_OPT_OUT_ENABLED=true
+export DD_FEATURE_FLAGS_EXPERIMENTATION_OPT_OUT_MODE=immediate
+```
+
+起動時にプロバイダーを初期化します。各評価のコンテキストで両方の設定を渡します: 
+
+```java
+import com.datadog.openfeature.Provider;
+import dev.openfeature.sdk.MutableContext;
+import dev.openfeature.sdk.OpenFeatureAPI;
+
+OpenFeatureAPI api = OpenFeatureAPI.getInstance();
+api.setProviderAndWait(new Provider());
+
+MutableContext context = new MutableContext("user-123")
+    .add("dd_evaluation_telemetry_opt_out", true)
+    .add("dd_experimentation_opt_out_at", "2026-10-30T12:00:00Z");
+boolean enabled = api.getClient().getBooleanValue("new-checkout", false, context);
+```
+
+例のタイムスタンプを、対象の保存済み設定に置き換えます。選択したセットアップに必要な既存の構成配信と Java エージェントの要件を維持します。
+
+プログラムによる構成には、`new Provider.Options().enableEvaluationTelemetryOptOutParameter(true)` および `.experimentationOptOutMode(ExperimentationOptOutMode.IMMEDIATE)` を使用します。`com.datadog.openfeature` から `ExperimentationOptOutMode` をインポートします。明示的なオプションは、デプロイメント設定を上書きします。`DEFAULT` はデプロイメント設定を使用し、`DISABLED` はそれらを上書きします。
+
+タイムスタンプより厳密に前に有効化された割り当てを保持するには、`future_experiments_only` または `ExperimentationOptOutMode.FUTURE_EXPERIMENTS_ONLY` を使用します。サブジェクトのタイムスタンプが無効な場合、いずれの有効モードでも `INVALID_CONTEXT` を伴うデフォルト値が返されます。オプトアウトしたサブジェクトが future-experiments-only モードを使用している場合、無効なアクティベーションメタデータは、影響を受けるフラグに対して `PARSE_ERROR` を返します。
+
+テレメトリのオプトアウトは、新しい評価イベントとカウント、評価メトリクス、および自動フラグスパン注釈を抑制します。エクスポージャーは、対象となる割り当てに対して有効なままです。個別のリクエストに対してグローバルコンテキストを更新しないようにします。テレメトリを再開するには、ブール値 `false` を指定するか、属性を削除します。実験を再度許可するには、タイムスタンプを削除します。継承されたコンテキスト値の適用方法については、[Configure server SDKs][25] を参照してください。
+
+## フラグの評価 {#evaluate-flags}
+
+OpenFeature クライアントを使用してフィーチャーフラグを評価します。Boolean、string、integer、double、object のすべてのフラグ型がサポートされています。
 
 {{< tabs >}}
 {{% tab "Boolean" %}}
@@ -254,7 +256,7 @@ logger.info("Reason: {}", details.getReason());
 {{< /code-block >}}
 {{% /tab %}}
 
-{{% tab "文字列" %}}
+{{% tab "String" %}}
 {{< code-block lang="java" >}}
 // Evaluate string flags (e.g., UI themes, API endpoints)
 String theme = client.getStringValue("ui.theme", "light", context);
@@ -295,7 +297,7 @@ if (config.isStructure()) {
 
 ## エラー処理 {#error-handling}
 
-OpenFeature SDK はデフォルト値パターンを使用します。何らかの理由で評価が失敗した場合、指定したデフォルト値が返されます。
+OpenFeature SDK はデフォルト値パターンを使用します。何らかの理由で評価が失敗した場合、提供したデフォルト値が返されます。
 
 {{< code-block lang="java" >}}
 import dev.openfeature.sdk.ErrorCode;
@@ -324,38 +326,77 @@ if (details.getErrorCode() != null) {
 }
 {{< /code-block >}}
 
-### 一般的なエラーコード{#common-error-codes}
+### 一般的なエラーコード {#common-error-codes}
 
 | エラーコード | 説明 | 解決策 |
 |------------|-------------|------------|
-| `PROVIDER_NOT_READY` | 初期構成が受信されませんでした | プロバイダーが初期化されるまで待機するか、`setProviderAndWait()` | を使用します
-| `FLAG_NOT_FOUND` | フラグが構成内に存在しません | フラグキーを確認するか、Datadog UI でフラグを作成します |
-| `TARGETING_KEY_MISSING` | 評価コンテキストにターゲティングキーがありません | コンテキストを作成する際にターゲティングキーを指定します |
-| `TYPE_MISMATCH` | フラグ値を要求された型に変換できません | フラグの型に適した評価メソッドを使用します|
-| `INVALID_CONTEXT` | 評価コンテキストが null です | 有効な評価コンテキストを指定します |
+| `PROVIDER_NOT_READY` | 初期構成を受信していない | プロバイダーの初期化を待つか、`setProviderAndWait()` | を使用する
+| `FLAG_NOT_FOUND` | 構成にフラグが存在しない | フラグキーを確認するか、Datadog UI でフラグを作成する |
+| `TARGETING_KEY_MISSING` | 評価コンテキストにターゲティングキーがない | コンテキスト作成時にターゲティングキーを指定する |
+| `TYPE_MISMATCH` | フラグ値を要求された型に変換できない | フラグの型に適した評価メソッドを使用する |
+| `INVALID_CONTEXT` | 評価コンテキストが null | 有効な評価コンテキストを指定する |
 
-## 高度な構成 {#advanced-configuration}
+## 高度な設定 {#advanced-configuration}
 
-ソースの選択と運用設定の標準的なリファレンスとして、[サーバー SDK 構成ソース][9]を使用してください。
+ソースの選択と運用設定については、[Server SDK Configuration Sources][9] を正式な参照資料として使用します: 
 
-- [Agentless 配信を構成する][12]: ポーリング、リクエストタイムアウト、エンドポイント設定を含む
-- [カスタム Agentless エンドポイントを使用する][10]: 高度なテスト、ローカル開発、またはオペレーター管理のプロキシの場合
-- [Agent Remote Configuration を使用する][13]:Agent 管理配信を維持する
-- [既存の Remote Configuration セットアップを移行する][11]: および非推奨の `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED` 設定を削除する
-- Agent Remote Configuration を使用する場合は、[アプリケーションより先に Agent を起動する][18]
+- [エージェントレス配信を設定する][12] (ポーリング、リクエストタイムアウト、エンドポイントの設定を含む)
+- [カスタムエージェントレスエンドポイントを使用する][10] (高度なテスト、ローカル開発、または運用者が管理するプロキシ向け)
+- [Agent delivery を使用する][13] (Remote Configuration を通じて設定を受信するため)
+- [既存の Remote Configuration 設定を移行する][11] し、非推奨の `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED` 設定を削除します
+- [アプリケーションより先に Agent を起動する][18] (Agent delivery を使用する場合)
 
-Agentless モードでは、Java は実験エクスポージャーイベントおよび集約されたフラグ評価イベントに対して、互換性のあるローカルテレメトリリレーを優先します。互換性のあるリレーが利用できない場合は、両方のイベントタイプを直接送信します。直接パスでは、アプリケーションの `DD_API_KEY` 設定と `DD_SITE` 設定が使用されます。Agent なしのいサーバーレス環境では、ローカルテレメトリリレーとして [`serverless-init`][17] を使用できます。
+スタンドアロンプロバイダーは、実験のエクスポージャーと集計されたフラグ評価イベントを Datadog に直接送信します。この経路では、アプリケーションの `DD_API_KEY` と `DD_SITE` の設定を使用します。`dd-java-agent` がアタッチされている場合、エージェントレス配信では Datadog Agent のイベントプロキシを優先し、直接配信にフォールバックできます。
 
-`feature_flag.evaluations` メトリクスは、[サーバーサイドフラグ評価メトリクス][8]ガイドの個別の OTLP セットアップを使用します。
+`feature_flag.evaluations` メトリクスは、[サーバーサイドフラグ評価メトリクス][8] ガイドに記載された別の OTLP 設定を使用します。
 
-利用可能なグラフ作成の詳細については、[Feature Flag グラフ](/feature_flags/concepts/flag_graphs/)を参照してください。
+利用可能なグラフ表示の詳細については、[Feature Flag Graphs](/feature_flags/concepts/flag_graphs/) を参照します。
 
-### カスタム初期化タイムアウト {#custom-initialization-timeout}
+### フラグ評価を含むトレースの収集{#collect-traces-with-flag-evaluations}
 
-プロバイダーが初期構成を待機する時間を設定します。
+このオプション設定を使用して、フラグバリアントごとのリクエストエラーとレイテンシーを調査します。[Java APM トレーシング][22] を設定し、トレースが Datadog に到達することを確認します。`dd-java-agent` 1.69.0 以降を使用します。
+
+[APM トレースエンリッチメント][21] を有効にし、アプリケーションの起動時に Java エージェントを読み込みます: 
+
+```bash
+export DD_EXPERIMENTAL_FLAGGING_PROVIDER_SPAN_ENRICHMENT_ENABLED=true
+java -javaagent:/path/to/dd-java-agent.jar -jar your-application.jar
+```
+
+トレースされたリクエスト中にフラグを評価します。SDK は、アクティブなトレースのルートスパンにフラグ評価データを添付します。アプリケーションの既存のフラグ設定ソースを維持します。トレースとエンリッチメントのために変更する必要はありません。
+
+[はじめに](#getting-started) の最小限の設定で、フラグの受信と評価には十分です。トレースを収集する場合や、評価をトレースに添付する場合は、Java エージェントを追加します。
+
+### Agent delivery の使用{#use-agent-delivery}
+
+Datadog Agent を介してフラグ設定を受信するには、`dd-openfeature` と `dd-java-agent` バージョン 1.69.0 以降を使用します。この設定には、アプリケーションの JVM 内の Java エージェントと、別の Datadog Agent サービスの両方が必要です。
+
+1. Agent 7.55 以降に API(アプリケーションプログラミングインターフェース) キーと Datadog サイトを設定し、Remote Configuration を有効にします。[Agent delivery を使用する][13] を参照します。
+2. `dd-java-agent` を `-javaagent` JVM オプションで読み込み、`remote_config` を選択します: 
+
+{{< code-block lang="bash" >}}
+export DD_ENV='<YOUR_ENVIRONMENT>'
+export DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config
+
+java -javaagent:/path/to/dd-java-agent.jar -jar your-application.jar
+{{< /code-block >}}
+
+Java エージェントのインストール手順については、[Java SDK を JVM に追加する][20] を参照します。ランタイムが Java コマンドを制御している場合は、`JAVA_TOOL_OPTIONS` を通じて `-javaagent` を設定します。
+
+3. `com.datadog.openfeature.Provider` を [はじめに](#getting-started) に示すように登録します。
+
+Remote Configuration は、エージェントレス配信にフォールバックしません。既存のインストールを切り替えるには、[既存の Remote Configuration 設定を移行する][11] の手順に従います。
+
+### アプリケーションのシャットダウン{#application-shutdown}
+
+アプリケーションのシャットダウン時に `OpenFeatureAPI.getInstance().shutdown()` を呼び出して、ポーリングを停止し、保留中のイベントをフラッシュします。プロバイダーは、Java エージェントなしで実行される場合、JVM シャットダウンフックも登録します。
+
+### カスタム初期化タイムアウト{#custom-initialization-timeout}
+
+プロバイダーが初期設定を待つ時間を設定します: 
 
 {{< code-block lang="java" >}}
-import datadog.trace.api.openfeature.Provider;
+import com.datadog.openfeature.Provider;
 import java.util.concurrent.TimeUnit;
 
 Provider.Options options = new Provider.Options()
@@ -364,9 +405,9 @@ Provider.Options options = new Provider.Options()
 api.setProviderAndWait(new Provider(options));
 {{< /code-block >}}
 
-### 構成変更イベント {#configuration-change-events}
+### 構成変更イベント{#configuration-change-events}
 
-選択した構成ソースからの更新をリッスンします。
+選択した設定ソースからの更新をリッスンします: 
 
 {{< code-block lang="java" >}}
 import dev.openfeature.sdk.ProviderEvent;
@@ -377,7 +418,7 @@ client.on(ProviderEvent.PROVIDER_CONFIGURATION_CHANGED, (event) -> {
 });
 {{< /code-block >}}
 
-プロバイダーの準備が完了すると、新しいフラグ構成を受信するたびに `PROVIDER_CONFIGURATION_CHANGED` を発行します。
+プロバイダーの準備が完了すると、受信した新しいフラグ設定ごとに `PROVIDER_CONFIGURATION_CHANGED` を発行します。
 
 ### 複数のクライアント{#multiple-clients}
 
@@ -401,19 +442,80 @@ boolean enhancedAnalytics = analyticsClient.getBooleanValue(
 );
 {{< /code-block >}}
 
-`Provider` インスタンスはグローバルに共有されます。クライアント名は整理の目的でのみ使用され、個別のプロバイダーインスタンスは作成されません。すべてのクライアントは、同じ基盤となる Datadog プロバイダーとフラグ構成を使用します。
+`Provider` インスタンスはグローバルに共有されます。クライアント名は整理のみを目的としており、個別のプロバイダーインスタンスを作成するものではありません。すべてのクライアントは、同じ基盤となる Datadog プロバイダーとフラグ設定を使用します。
 
-## 独自のデータストアにエクスポージャーを記録する {#record-exposures-in-your-own-data-store}
+## 独自のデータストアへのエクスポージャーの記録{#record-exposures-in-your-own-data-store}
 
-`ExposureHook`を使用して、独自のログ、データウェアハウス、または分析 pipeline にエクスポージャーを記録します。これは、各フラグ評価の後に、provider が Datadog に使用するものと同じエクスポージャー判定を渡して、ユーザーのコードを呼び出します。Datadogへのエクスポージャーの送信を停止するには、`DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false`を設定します。これには`dd-java-agent`と`dd-openfeature` 1.68.0以降が必要です。[独自のデータストアにFeature Flagのエクスポージャーを記録する][19]を参照してください。
+`com.datadog.openfeature.ExposureHook`を使用して、独自のログ、データウェアハウス、または分析パイプラインにエクスポージャーを記録します。プロバイダーが Datadog 向けに使用するものと同じエクスポージャー判定を渡して、各フラグ評価の後にユーザーのコードを呼び出します。Datadog へのエクスポージャーの送信を停止するには、`DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false` を設定します。[独自のデータストアにフィーチャーフラグのエクスポージャーを記録する][19] を参照します。
 
-## ベストプラクティス {#best-practices}
+## 評価テレメトリとエクスポージャーの設定{#configure-evaluation-telemetry-and-exposures}
 
-### 初期化を早期に実行する{#initialize-early}
-アプリケーションのライフサイクルの早期段階 (`main()` 内またはアプリケーションの起動時など) で OpenFeature プロバイダーを初期化します。これにより、ビジネスロジックが実行される前にフラグの準備が完了しているようになります。
+両方のオプションはデフォルトで有効になっており、構成するプロバイダーにのみ適用されます。
 
-### 意味のあるデフォルト値を使用する{#use-meaningful-default-values}
-フラグの評価が失敗した場合でも安全な動作を維持できるよう、常に適切なデフォルト値を指定してください。
+| プロバイダーオプション| `false` | に設定した場合
+| --- | --- |
+| `evaluationTelemetryEnabled` | プロバイダーはフラグ評価イベントを送信せず、`feature_flag.evaluations` メトリクスを記録せず、APM スパンにフラグ評価データを追加しません。|
+| `exposuresEnabled` | プロバイダーを介した評価は、エクスポージャーとして記録されません。プロバイダーは Datadog にエクスポージャーを送信せず、`ExposureHook` にも報告しません。これらの評価は、他のプロバイダーのエクスポージャーの重複排除には計上されません。|
+
+これら2つのオプションは独立しています。どちらもフラグの値や割り当てを変更しません。プロバイダーは作成時にそれらを読み取ります。
+
+`Provider.Options` でオプションを設定します: 
+
+```java
+import com.datadog.openfeature.Provider;
+import dev.openfeature.sdk.OpenFeatureAPI;
+
+OpenFeatureAPI.getInstance().setProviderAndWait(new Provider(new Provider.Options()
+    .evaluationTelemetryEnabled(false)
+    .exposuresEnabled(false)));
+```
+
+プロセス全体を制御するには、次の環境変数を使用します: 
+
+- `DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false` は Datadog へのエクスポージャーの送信を停止します。`exposuresEnabled` を `false` に設定する場合とは異なり、エクスポージャーの記録は継続され、`ExposureHook` は引き続きそれらを受信します。
+- `DD_FLAGGING_EVALUATION_COUNTS_ENABLED=false`フラグ評価イベントのみを停止します。
+
+### 後の評価でエクスポージャーを記録{#record-the-exposure-at-a-later-evaluation}
+
+一部のアプリケーションでは、対象者がバリアントを体験する前にバリアントを割り当てます。例えば、アプリケーションが送信する通知のバージョンを選択し、対象者がその通知を開いたときにそのバージョンが表示される場合などです。後の評価でのみエクスポージャーを記録するには、両方のオプションを`false`に設定した状態で、独自のOpenFeatureドメインの下に2つ目のプロバイダーを登録します。他のすべての評価にはデフォルトのプロバイダーを使用します: 
+
+```java
+import com.datadog.openfeature.Provider;
+import dev.openfeature.sdk.Client;
+import dev.openfeature.sdk.MutableContext;
+import dev.openfeature.sdk.OpenFeatureAPI;
+
+OpenFeatureAPI api = OpenFeatureAPI.getInstance();
+api.setProviderAndWait(new Provider());
+api.setProviderAndWait("no-exposures", new Provider(new Provider.Options()
+    .evaluationTelemetryEnabled(false)
+    .exposuresEnabled(false)));
+
+Client client = api.getClient();
+Client noExposuresClient = api.getClient("no-exposures");
+
+MutableContext user = new MutableContext("user-123");
+
+// When sending the notification: the variant, with no exposure or evaluation telemetry.
+String planned = noExposuresClient.getStringValue("digest-subject-line", "control", user);
+
+// When the subject opens the notification: the same variant, and the exposure.
+String seen = client.getStringValue("digest-subject-line", "control", user);
+```
+
+- 両方のプロバイダーは同じフラグ設定を使用するため、同じフラグ、ターゲティングキー、属性に対して同じバリアントを返します。
+- `no-exposures` クライアントを介した評価では対象者はエクスポージャーとして記録されないため、デフォルトクライアントを介した後の評価でエクスポージャーが記録されます。
+- 実験結果には、記録されたエクスポージャーのみがカウントされます。デフォルトのプロバイダーを介した評価なしで対象者がバリアントを体験した場合、その対象者は結果に含まれません。`no-exposures` クライアントは、エクスポージャーを記録する評価よりも前に行われる評価にのみ使用します。
+- 両方のプロバイダーは、プロセス内で 1 つのフラグ設定を共有します。2つ目のプロバイダーは、設定を再ダウンロードしません。
+- `experimentationOptOutMode` を設定する場合は、両方のプロバイダーに同じ値を設定します。
+
+## ベストプラクティス{#best-practices}
+
+### 早期の初期化{#initialize-early}
+アプリケーションのライフサイクルのできるだけ早い段階 (例: `main()` やアプリケーションの起動時) で、OpenFeature プロバイダーを初期化します。これにより、ビジネスロジックが実行される前にフラグを準備しておくことができます。
+
+### 意味のあるデフォルト値を使用する {#use-meaningful-default-values}
+フラグの評価が失敗した場合でも安全な動作を維持できるよう、適切なデフォルト値を必ず指定します:
 
 {{< code-block lang="java" >}}
 // Good: Safe default that maintains current behavior
@@ -423,8 +525,8 @@ boolean useNewAlgorithm = client.getBooleanValue("algorithm.new", false, context
 int rateLimit = client.getIntegerValue("rate.limit", 100, context);
 {{< /code-block >}}
 
-### コンテキストを一度作成する{#create-context-once}
-リクエスト/ユーザー/セッションごとに評価コンテキストを一度だけ作成し、すべてのフラグ評価でそのコンテキストを再利用します。
+### コンテキストを一度作成する {#create-context-once}
+リクエスト/ユーザー/セッションごとに評価コンテキストを 1 回作成し、すべてのフラグ評価で再利用します:
 
 {{< code-block lang="java" >}}
 // In a web filter or request handler
@@ -437,10 +539,10 @@ boolean featureA = client.getBooleanValue("feature.a", false, userContext);
 boolean featureB = client.getBooleanValue("feature.b", false, userContext);
 {{< /code-block >}}
 
-フラグ評価のたびに評価コンテキストを再作成すると、不要なオーバーヘッドが発生します。リクエストライフサイクルの開始時にコンテキストを一度作成し、その後のすべてのフラグ評価にそのコンテキストを渡します。
+フラグ評価のたびに評価コンテキストを再構築すると、不要なオーバーヘッドが発生します。リクエストのライフサイクルの開始時にコンテキストを 1 回作成し、その後のすべてのフラグ評価に渡します。
 
-### 初期化の失敗を処理する (オプション){#handle-initialization-failures-optional}
-デフォルトのフラグ値でアプリケーションが機能する場合は、初期化の失敗を処理することを検討してください。
+### 初期化の失敗を処理する（オプション） {#handle-initialization-failures-optional}
+デフォルトのフラグ値でアプリケーションが機能する場合は、初期化の失敗を処理することを検討します:
 
 {{< code-block lang="java" >}}
 try {
@@ -452,15 +554,15 @@ try {
 }
 {{< /code-block >}}
 
-機能フラグがアプリケーションの動作に不可欠な場合は、例外を伝播して起動を阻止します。
+機能フラグがアプリケーションの動作に不可欠な場合は、例外を伝播させて起動を阻止します。
 
-### 一貫したターゲティングキーを使用する{#use-consistent-targeting-keys}
-ターゲットキーには、一貫性のある安定した識別子を使用してください。
+### 一貫したターゲティングキーを使用する {#use-consistent-targeting-keys}
+一貫性のある安定した識別子をターゲティングキーとして使用します:
 - **推奨**: ユーザー ID、セッション ID、デバイス ID
 - **非推奨**: タイムスタンプ、ランダムな値、頻繁に変更される ID
 
-### フラグ評価を監視する{#monitor-flag-evaluation}
-詳細な評価結果をロギングとデバッグに使用してください。
+### フラグ評価を監視する {#monitor-flag-evaluation}
+詳細な評価結果をログ記録やデバッグに使用します:
 
 {{< code-block lang="java" >}}
 FlagEvaluationDetails<Boolean> details =
@@ -474,9 +576,13 @@ logger.info("Flag: {} | Value: {} | Variant: {} | Reason: {}",
 );
 {{< /code-block >}}
 
-## テスト {#testing}
+## 評価イベントとプライバシー {#evaluation-events-and-privacy}
 
-実際の `DatadogProvider` を使用して専用の Datadog テスト環境に対してテストを行うか、OpenFeature の `InMemoryProvider` に置き換えてテストコード内でフラグ値を直接制御することができます。このセクションでは、テストを外部から隔離し、オフライン環境でも実行可能なインメモリ方式について説明します。`InMemoryProvider` は `dev.openfeature:sdk` に同梱されているため (すでにテストスコープの依存関係であるため)、追加のライブラリは不要です。`dev.openfeature:sdk` がまだない場合は、テスト構成にこれを追加してください。
+EVP フラグ評価イベントでターゲティングキーのハッシュ化と環境設定によるコンテキスト収集を行うには、`dd-openfeature` と `dd-java-agent` 1.68.0 以降を使用します。これらのイベントはデフォルトで有効になっています。このイベントパスだけを無効にするには、`DD_FLAGGING_EVALUATION_COUNTS_ENABLED=false` を設定します。収集されるデータ、オプトアウトの範囲、配信要件については、[サーバーサイド評価イベントとプライバシー][23] を参照してください。
+
+## テスト{#testing}
+
+専用の Datadog 環境で `com.datadog.openfeature.Provider` を使用してテストするか、OpenFeature の `InMemoryProvider` を使用してテスト内のフラグ値を制御します。次の例では、オフラインテストに `InMemoryProvider` を使用しています。これは `dd-openfeature` に含まれる OpenFeature SDK の依存関係に同梱されています。
 
 {{< code-block lang="java" >}}
 import dev.openfeature.sdk.Client;
@@ -527,57 +633,56 @@ class CheckoutFlagTest {
 }
 {{< /code-block >}}
 
-`OpenFeatureAPI.getInstance()` はシングルトンです。常に `@AfterEach` (または同等のもの) で `shutdown()` を呼び出してください。このようにしないと、プロバイダーの状態がテストクラス間で漏洩し、スイートが不安定になる原因となります。
+`OpenFeatureAPI.getInstance()` はシングルトンです。常に `@AfterEach` (または同等の処理) で `shutdown()` を呼び出します。そうしないと、プロバイダーの状態がテストクラス間に漏れ、テストスイートが不安定になります。
 
-Spring Boot テストでは、`InMemoryProvider` を `@TestConfiguration` Bean または `@SpringBootTest` クラスの `@BeforeAll` フックで登録します。OpenFeature API シングルトンは Spring コンテキストの存続期間中保持されるため、初期化は一度だけ実行すれば十分です。
+Spring Boot テストでは、`@TestConfiguration` Bean または `@SpringBootTest` クラスの `@BeforeAll` フックを通じて `InMemoryProvider` を登録します。OpenFeature API シングルトンは Spring コンテキストの存続期間中保持されるため、初期化は 1 回だけ実行すれば十分です。
 
-## トラブルシューティング {#troubleshooting}
+## トラブルシューティング{#troubleshooting}
 
-**Flagging プラットフォーム**から、選択した構成ソースを経由して **Java SDK** に到達するフラグデータパスを追跡します。Agentless と Remote Configuration では要件が異なります。接続のトラブルシューティングを行う前に、アクティブなソースを検証してください。
+**Flagging Platform** から、選択した構成ソースを経由して **Java SDK** までのフラグデータの経路を追跡します。Agentless と Remote Configuration では要件が異なります。接続のトラブルシューティングを行う前に、使用中の構成ソースを確認します。
 
-### 1. Flagging プラットフォーム: フラグ構成を検証する{#1-flagging-platform-verify-flag-configuration}
+### 1. Flagging Platform: フラグの構成を確認{#1-flagging-platform-verify-flag-configuration}
 
-インフラストラクチャーを確認する前に、フラグ自体が正しく設定されていることを確認してください。
+インフラストラクチャを確認する前に、フラグ自体が正しく設定されていることを確認します:
 
-1. フラグがターゲット環境に対して**有効**になっており、無効になっていないこと。フラグは各環境でデフォルトで無効になっています。
-2. フラグが**正しい環境** (`DD_ENV`) をターゲットにしていること。フラグは特定のサービスをターゲットにするのではなく、有効な環境内のすべてのサービスに適用されます。
-3. `DD_ENV` の値が [[{{< ui >}}Feature Flag Environments{{< /ui >}}] (機能フラグ環境)][5] に表示されること。表示されない場合、この環境はまだフラグトラフィックを受信していません。
+1. フラグが対象の環境で **有効** になっており、無効になっていないこと。フラグは各環境でデフォルトで無効になっています。
+2. フラグが **正しい環境** (`DD_ENV`) を対象としていること。フラグは特定のサービスを対象とするものではなく、有効化された環境内のすべてのサービスに適用されます。
+3. `DD_ENV` の値が [{{< ui >}}Feature Flag Environments{{< /ui >}}][5] に表示されること。表示されない場合、その環境ではまだフラグのトラフィックが発生していません。
 
-### 2. 構成ソースを検証する{#2-verify-the-configuration-source}
+### 2. 構成ソースの確認 {#2-verify-the-configuration-source}
 
-#### Agentless {#agentless}
+#### Agentless 配信 {#agentless-delivery}
 
-1. `dd-openfeature` および `dd-java-agent` がバージョン 1.66.0 以降であることを確認します。両方のコンポーネントで同じバージョンを使用してください。
-2. JVM が `-javaagent` を使用して `dd-java-agent` を読み込んでいることを、Java コマンドまたは `JAVA_TOOL_OPTIONS` のいずれかで確認します。
-3. `DD_FEATURE_FLAGS_ENABLED` が設定されていないか、または `true` に設定されていることを確認します。
-4. `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless` が設定されているか、ソースおよびレガシープロバイダーの設定が行われていないことを確認します。
-5. アプリケーションコードにより Datadog OpenFeature プロバイダーが初期化されることを確認します。
-6. アプリケーションプロセスで `DD_API_KEY`、`DD_SITE`、および `DD_ENV` が構成されていることを確認します。
-7. アプリケーションが Datadog へのアウトバウンド HTTPS リクエストを実行できることを確認します。
-8. `DD_TRACE_DEBUG=true` を有効にして、Feature Flags Agentless エンドポイントからの認証、タイムアウト、または不正なペイロードに関するメッセージを確認します。
+1. `dd-openfeature` がバージョン 1.69.0 以降であることを確認します。
+2. `DD_FEATURE_FLAGS_ENABLED` が未設定か、`true` に設定されていることを確認します。
+3. `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless` が設定されているか、ソースとレガシープロバイダーの設定がどちらも未設定であることを確認します。
+4. アプリケーションコードが `com.datadog.openfeature.Provider` を初期化していることを確認します。
+5. アプリケーションプロセスに `DD_API_KEY` と正しい `DD_ENV` があることを確認します。組織が `datadoghq.com` 以外のサイトを使用している場合は、`DD_SITE` が設定されていることを確認します。
+6. アプリケーションが Datadog へのアウトバウンド HTTPS リクエストを行えることを確認します。
+7. デバッグログを有効にし、認証、タイムアウト、または構成形式の不正に関するメッセージがないか確認します。
 
-#### Agent Remote Configuration{#agent-remote-configuration}
+#### Agent 配信 {#agent-delivery}
 
-1. `dd-openfeature` および `dd-java-agent` がバージョン 1.66.0 以降であることを確認します。両方のコンポーネントで同じバージョンを使用してください。
-2. `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config` が設定されていることを確認します。移行期間中、ソースが設定されていない場合には `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true` でも Remote Configuration が選択されます。
-3. `DD_FEATURE_FLAGS_ENABLED` が設定されていないか、または `true` に設定されていることを確認します。
-4. Agent 7.55 以降が実行されており、到達可能であることを確認します。[APM 接続エラー][2]を参照してください。
-5. Agent で Remote Configuration が有効になっていることを確認します。無効になっている場合は、`datadog.yaml` で `remote_configuration.enabled: true` を設定するか、`DD_REMOTE_CONFIGURATION_ENABLED=true` を設定します。[Remote Configuration][1] を参照してください。
-6. `DD_API_KEY` が Agent で有効であり、ターゲット組織に属していることを確認します。
-7. `DD_SITE` が Agent で正しく設定されていることを確認します。[Agent サイトの問題][3]を参照してください。
-8. `datadog-agent status` を実行し、Remote Configuration セクションを確認します。[Agent のコマンド][6]を参照してください。
+1. `dd-openfeature` と `dd-java-agent` がバージョン 1.69.0 以降であることを確認します。
+2. JVM が `-javaagent` を使用して `dd-java-agent` を読み込むことを確認します。
+3. `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config` が設定されていることを確認します。
+4. `DD_FEATURE_FLAGS_ENABLED` が未設定か、`true` に設定されていることを確認します。
+5. Agent 7.55 以降が稼働しており、接続できることを確認します。[APM 接続エラー][2] を参照してください。
+6. Agent で Remote Configuration が有効になっていることを確認します。[Remote Configuration][1] を参照してください。
+7. Agent に有効な API キーと正しい `DD_SITE` があることを確認します。
+8. `datadog-agent status` を実行し、Remote Configuration セクションを確認します。[Agent コマンド][6] を参照してください。
 
-### 3. SDK: Java SDK の状態を確認する{#3-sdk-verify-java-sdk-state}
+### 3. SDK: Java SDK の状態を確認 {#3-sdk-verify-java-sdk-state}
 
-#### デバッグログを有効にする{#enable-debug-logging}
+#### デバッグログを有効にする {#enable-debug-logging}
 
-Feature Flags の起動メッセージを有効にするには、`DD_TRACE_DEBUG=true` を設定します。デフォルトの Agentless ソースの場合、プロバイダーの初期化後に CDN ポーリングが開始されることを確認してください。
+アプリケーションのログ構成で `com.datadog.openfeature` の DEBUG ログを有効にします。Agentless 配信では、プロバイダーの初期化後に構成のポーリングが開始されることを確認します。`DD_TRACE_DEBUG=true` を設定して、評価診断も有効にします。
 
-`remote_config` を指定すると、プロバイダーは Java エージェント内のブリッジを使用します。古いエージェントでは、必要なエージェントバージョンを示すプロバイダー初期化エラーが発生します。CDN 配信にはフォールバックしません。
+`remote_config` を使用する場合、プロバイダーには Java エージェントへの接続が必要です。接続を利用できない場合、評価は `PROVIDER_NOT_READY` とともに呼び出し元のデフォルト値を返します。プロバイダーの登録だけでは、構成の配信は確認されません。プロバイダーは Agentless 配信にフォールバックしません。
 
 #### プロバイダーの状態変化を監視する {#monitor-provider-state-changes}
 
-プロバイダーのライフサイクルの遷移を監視するために、アプリケーション起動時の早い段階でイベントリスナーを追加します。イベントリスナーは、初期化後の接続の変化を検出します。
+アプリケーションの起動初期にイベントリスナーを追加し、プロバイダーのライフサイクルの遷移を監視します。イベントリスナーは、初期化後の接続の変化を検出します:
 
 {{< code-block lang="java" >}}
 import dev.openfeature.sdk.ProviderEvent;
@@ -599,22 +704,22 @@ client.on(ProviderEvent.PROVIDER_CONFIGURATION_CHANGED, (event) -> {
 });
 {{< /code-block >}}
 
-通常の動作後の `PROVIDER_ERROR` または `PROVIDER_STALE` イベントは、選択された構成ソースで中断が発生したことを示します。
+通常の動作後に `PROVIDER_ERROR` または `PROVIDER_STALE` イベントが発生した場合は、選択した構成ソースで障害が発生したことを示します。
 
-#### プロバイダーの準備ができていない {#provider-not-ready}
+#### プロバイダーの準備未完了 {#provider-not-ready}
 
-プロバイダーが選択されたソースから最初の構成を受信する前にフラグ評価が試行されると、`PROVIDER_NOT_READY` が返されます。
+`PROVIDER_NOT_READY` は、プロバイダーが選択したソースから最初の構成を受け取る前にフラグ評価が試行された場合に返されます。
 
 一般的な原因:
 
 - **非同期初期化**: `setProviderAndWait()` の代わりに `setProvider()` が使用されました。最初の構成が到着する前の評価は `PROVIDER_NOT_READY` を返します。
-- **初期化タイムアウト**: `setProviderAndWait()` がタイムアウトし (デフォルトは 30 秒)、`ProviderNotReadyError` がスローされましたが、キャッチされました。アプリケーションは、最初の構成を待機している間もフラグの評価を継続します。
+- **初期化タイムアウト**: `setProviderAndWait()` がタイムアウトし (デフォルトは 30 秒)、スローされた `ProviderNotReadyError` がキャッチされました。アプリケーションは、最初の構成を待機している間、フラグの評価を継続します。
 
-`PROVIDER_NOT_READY` がポーリング間隔および初期化間隔を超えて継続する場合は、選択されているソースを再度確認してください。
+`PROVIDER_NOT_READY` がポーリング間隔と初期化間隔を超えて続く場合は、選択したソースを再度確認してください。
 
-#### デバッグフラグ評価 {#debug-flag-evaluations}
+#### フラグ評価をデバッグする {#debug-flag-evaluations}
 
-フラグが予期しない値を返す場合は、`getBooleanValue()` の代わりに `getBooleanDetails()` を使用してください。`Details` バリアントは、プロバイダーの内部状態を公開する `FlagEvaluationDetails` オブジェクトを返します。
+フラグが予期しない値を返す場合は、`getBooleanValue()` の代わりに `getBooleanDetails()` を使用します。`Details` バリアントは、プロバイダーの内部状態を公開する `FlagEvaluationDetails` オブジェクトを返します。
 
 {{< code-block lang="java" >}}
 FlagEvaluationDetails<Boolean> details =
@@ -627,29 +732,29 @@ logger.info("Flag evaluation details: value={}, variant={}, reason={}, errorCode
     details.getErrorCode());
 {{< /code-block >}}
 
-`reason` および `errorCode` を確認して、プロバイダーが特定の値を返した理由を理解してください。
+プロバイダーが特定の結果を返した理由を理解するために、`reason` と `errorCode` を確認します。
 
-#### 型不一致エラー {#type-mismatch-errors}
+####  型不一致エラー {#type-mismatch-errors}
 
-評価メソッドがフラグに設定されている型と一致しない場合には `TYPE_MISMATCH` が返されます。各フラグタイプに対して正しいメソッド (`getBooleanValue()`、`getStringValue()`、`getIntegerValue()`、`getDoubleValue()`) を使用してください。
+評価メソッドがフラグに設定された型と一致しない場合、`TYPE_MISMATCH` が返されます。各フラグの型に適したメソッドを使用します: `getBooleanValue()`、`getStringValue()`、`getIntegerValue()`、`getDoubleValue()`。
 
-### 4. Flagging プラットフォーム: データが Datadog に表示されることを検証する{#4-flagging-platform-verify-data-appears-in-datadog}
+### 4. フラグプラットフォーム: Datadog でのデータ表示の確認 {#4-flagging-platform-verify-data-appears-in-datadog}
 
-<div class="alert alert-warning">サポートされているテレメトリパスが構成されていない場合、Java はエクスポージャーイベントまたは <code>feature_flag.evaluations</code> メトリクスをエクスポートしません。これらが存在していない場合、構成またはローカル評価の読み込みが失敗したということではありません。</div>
+<div class="alert alert-warning"> サポートされているテレメトリパスが設定されていない場合、Java はエクスポージャーイベントや <code>feature_flag.evaluations</code> メトリクスをエクスポートしません。それらが存在しないことは、設定の読み込みやローカル評価が失敗したことを示すものではありません。</div>
 
-#### フラグ評価メトリクス {#flag-evaluation-metrics}
+####  フラグ評価メトリクス {#flag-evaluation-metrics}
 
-フラグ評価の数は、フラグキー、結果バリアント、および評価理由でタグ付けされた `feature_flag.evaluations` カウンターメトリクスとして Datadog に表示されます。完全なセットアップガイドとトラブルシューティングの手順については、<a href="/feature_flags/guide/server_flag_evaluation_metrics/">サーバーサイドのフラグ評価メトリクスをセットアップする</a>を参照してください。
+フラグ評価数は、フラグキー、結果バリアント、評価理由でタグ付けされた `feature_flag.evaluations` カウンターメトリクスとして Datadog に表示されます。完全なセットアップガイドとトラブルシューティングの手順については、<a href="/feature_flags/guide/server_flag_evaluation_metrics/">サーバーサイドフラグ評価メトリクスの設定</a> を参照します。
 
-#### 実験エクスポージャー {#experiment-exposures}
+####  実験のエクスポージャー {#experiment-exposures}
 
-選択された構成パスがエクスポージャーをサポートしている場合、エクスポージャーは実験に関連付けられたフラグに対してのみ表示されます。標準の機能フラグはエクスポージャーイベントを生成しません。エクスポージャーが欠落している場合:
+選択した構成パスがエクスポージャーをサポートしている場合、エクスポージャーは実験に関連付けられたフラグに対してのみ表示されます。標準の機能フラグは、エクスポージャーイベントを生成しません。エクスポージャーが表示されない場合: 
 
-1. Datadog UI で、フラグが実験に関連付けられていることを確認します。
-2. Agent API キーと接続を確認します。
-3. Agent Remote Configuration を使用する場合は、アプリケーションの起動時に Agent が利用可能であったことを確認します。利用可能でなかった場合は、アプリケーションを再起動します。[Agent の可用性][18]を参照してください。
+1.  Datadog UI(ユーザーインターフェース) で、フラグが実験に関連付けられていることを確認します。
+2.  スタンドアロンのエージェントレス配信を使用している場合は、アプリケーション API(アプリケーションプログラミングインターフェース) キー、サイト、アウトバウンドの HTTPS(Hypertext Transfer Protocol Secure) 接続を確認します。Agent イベントプロキシを使用している場合は、Agent の接続を確認します。
+3.  Agent 配信を使用している場合は、アプリケーションの起動時に Agent が利用可能だったことを確認します。利用可能でなかった場合は、アプリケーションを再起動します。[Agent の可用性][18]を参照します。
 
-## 参考資料 {#further-reading}
+##  詳細資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -666,8 +771,11 @@ logger.info("Flag evaluation details: value={}, variant={}, reason={}, errorCode
 [12]: /ja/feature_flags/concepts/configuration_sources/#configure-agentless-delivery
 [13]: /ja/feature_flags/concepts/configuration_sources/#use-agent-remote-configuration
 [14]: /ja/getting_started/site/
-[15]: /ja/serverless/google_cloud_run/functions/java/?tab=maven
-[16]: /ja/serverless/google_cloud_run/containers/in_container/java/
-[17]: /ja/feature_flags/implementation_patterns/serverless/#send-feature-flag-telemetry
 [18]: /ja/feature_flags/concepts/configuration_sources/#agent-availability
 [19]: /ja/feature_flags/guide/record_exposures_in_your_own_data_store/
+[20]: /ja/tracing/trace_collection/dd_libraries/java/#add-the-java-sdk-to-the-jvm
+[21]: /ja/feature_flags/guide/apm_trace_enrichment/
+[22]: /ja/tracing/trace_collection/dd_libraries/java/
+[23]: /ja/feature_flags/guide/server_evaluation_events/
+[24]: /ja/feature_flags/concepts/opt_out/
+[25]: /ja/feature_flags/concepts/opt_out/#configure-server-sdks

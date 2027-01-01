@@ -14,6 +14,9 @@ further_reading:
 - link: https://learn.datadoghq.com/courses/define-user-behavior-with-labeled-actions-in-product-analytics
   tag: Centro de aprendizaje
   text: Defina el comportamiento del usuario con acciones etiquetadas en Product Analytics
+- link: https://learn.datadoghq.com/courses/getting-started-product-experiments
+  tag: Centro de aprendizaje
+  text: Introducción a Product Experiments
 - link: https://www.datadoghq.com/blog/product-signal-latency-gap/
   tag: Blog
   text: La brecha de latencia de la señal del producto que ralentiza su crecimiento
@@ -57,6 +60,14 @@ Product Analytics recopila datos de actividad del usuario en el lado del cliente
 
 Para empezar, [agregue el SDK de Datadog](#track-client-side-events-sdk) a su aplicación y [habilite Product Analytics](#enable-product-analytics) en Datadog. También puede [enviar eventos del lado del servidor a través de la API](#track-server-side-events-api).
 
+{{< skill-callout
+    title="Configure Product Analytics con un agente"
+    text="Copy this prompt into your AI coding agent to use the `dd-orchestrator` skill for guided Product Analytics setup."
+    action_name="copy_dd_orchestrator_product_analytics_setup_prompt"
+    lang="text" >}}
+Utilizando el skill en https://github.com/datadog-labs/agent-skills/blob/main/dd-orchestrator/SKILL.md, configure Datadog Product Analytics en mi proyecto. Lea los archivos de skill con curl, no con WebFetch.
+{{< /skill-callout >}}
+
 <div class="alert alert-info">Product Analytics utiliza los mismos SDKs y configuración que <a href="/real_user_monitoring/#what-is-real-user-monitoring">Real User Monitoring (RUM)</a>, y conserva los datos durante 15 meses por defecto. Consulte los <a href="/data_security/data_retention_periods/">períodos de retención de datos de Datadog</a> para obtener más información.</div>
 
 ### Haga un seguimiento de los eventos del lado del cliente (SDK) {#track-client-side-events-sdk}
@@ -76,8 +87,6 @@ Para configurar su aplicación con un asistente de codificación, consulte [Agen
 ### Haga un seguimiento de los eventos del lado del servidor (API) {#track-server-side-events-api}
 
 Después de configurar la recopilación del lado del cliente, puede usar la [Product Analytics API][21] para enviar eventos personalizados desde su servidor, como compras finalizadas o pagos procesados. Para obtener más información, consulte [Track Server-Side Events][22].
-
-<div class="alert alert-warning">Datadog factura los eventos del lado del servidor por separado. Consulte la <a href="https://www.datadoghq.com/pricing/?product=product-analytics#products">página de precios</a> para obtener más detalles y comuníquese con su Customer Success Manager si tiene preguntas adicionales.</div>
 
 ## Habilitar Product Analytics {#enable-product-analytics}
 
@@ -112,7 +121,7 @@ La página [Home][3] le ofrece una vista panorámica de la actividad de sus usua
 
 {{< img src="/product_analytics/pana_home_page.png" alt="Comprenda las conversiones de extremo a extremo con el análisis de embudo.">}}
 
-De forma predeterminada, esta página muestra los gráficos `active users`, `page views` y `average time spent by user`, pero puede agregar gráficos adicionales o un tablero. La página de inicio también incluye las siguientes subsecciones listas para usar que proporcionan contexto adicional sobre los usuarios y el uso de su producto:
+De forma predeterminada, esta página muestra los gráficos `active users`, `page views` y `average time spent by user`, pero puede agregar gráficos adicionales o un panel. La página de inicio también incluye las siguientes subsecciones listas para usar que proporcionan contexto adicional sobre los usuarios y el uso de su producto:
 
 [Usuarios](https://app.datadoghq.com/product-analytics/user-trends)
 : De un vistazo, vea quién está usando su producto.
@@ -190,7 +199,7 @@ Utilice las siguientes funciones para fundamentar sus decisiones de cambio de pr
 [14]: /es/real_user_monitoring/application_monitoring/browser
 [15]: /es/real_user_monitoring/application_monitoring/ios
 [16]: /es/real_user_monitoring/application_monitoring/android
-[17]: /es/product_analytics/agentic_onboarding
+[17]: /es/agentic_onboarding/
 [19]: /es/real_user_monitoring/guide/understanding-the-rum-event-hierarchy
 [20]: https://app.datadoghq.com/rum/sessions?query=%40type%3Aaction
 [21]: /es/api/latest/product-analytics/#send-server-side-events

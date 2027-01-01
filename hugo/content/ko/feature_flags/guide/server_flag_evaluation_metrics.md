@@ -1,13 +1,12 @@
 ---
-description: 서버 측 Feature Flags에 대한 플래그 평가 메트릭을 내보내고 시각화하도록 Datadog Agent 및 애플리케이션을
-  구성합니다.
+description: 서버 측 기능 플래그에 대한 플래그 평가 메트릭을 내보내고 시각화하도록 Datadog Agent 및 애플리케이션을 구성합니다.
 further_reading:
 - link: /feature_flags/server/
   tag: 설명서
-  text: 서버 측 Feature Flags
+  text: Server-Side Feature Flags
 - link: /feature_flags/concepts/flag_graphs/
   tag: 설명서
-  text: Feature Flag 그래프
+  text: Feature Flags 그래프
 - link: /metrics/
   tag: 설명서
   text: Metrics
@@ -18,38 +17,31 @@ title: 서버 측 플래그 평가 메트릭 설정
 ---
 ## 개요 {#overview}
 
-플래그 평가 메트릭을 사용하면 서버 측 애플리케이션에서 Feature Flags의 각 변형이 얼마나 자주 반환되는지 측정할 수 있습니다. 이 메트릭을 사용하여 시간 경과에 따른 플래그 채택을 추적하고, 타겟팅 규칙이 예상대로 작동하는지 확인하며, Dashboards에서 플래그 평가 데이터를 그래프로 나타낼 수 있습니다.
+플래그 평가 메트릭을 사용하면 서버 측 애플리케이션에서 기능 플래그의 각 변형이 얼마나 자주 반환되는지 측정할 수 있습니다. 이 메트릭을 사용하여 시간 경과에 따른 플래그 채택을 추적하고, 타겟팅 규칙이 예상대로 작동하는지 확인하며, 대시보드에서 플래그 평가 데이터를 그래프로 나타낼 수 있습니다.
 
-<div class="alert alert-warning"> <code>feature_flag.evaluations</code> 메트릭은 실험적 기능이며 향후 릴리스에서 변경되거나 제거될 수 있습니다.</div>
+<div class="alert alert-warning">해당 <code>feature_flag.evaluations</code> 메트릭은 실험적 기능이며 향후 릴리스에서 변경되거나 제거될 수 있습니다.</div>
 
-<div class="alert alert-info"> <code>feature_flag.evaluations</code> 메트릭은 실험 노출 이벤트 및 Event Platform Proxy(EVP) 플래그 평가 이벤트와는 별개입니다. 노출 및 EVP 이벤트 송신은 포트 8126의 표준 트레이서 URL을 사용합니다. 이 메트릭은 포트 4317 또는 4318의 OTLP 엔드포인트를 사용합니다.</div>
+<div class="alert alert-info"> <code>feature_flag.evaluations</code> 메트릭은 실험 노출 이벤트 및 Event Platform Proxy(EVP) 플래그 평가 이벤트와는 별개입니다. 노출 및 EVP 이벤트는 호환되는 로컬 릴레이를 사용하거나, 지원되는 Agentless SDK 버전에서는 직접 수집을 사용합니다. 이 메트릭은 포트 4317 또는 4318에서 OTLP 엔드포인트를 사용합니다.</div>
+
+EVP 이벤트를 보내는 SDK 버전, 해당 개인정보 보호 제어 및 직접 전달에 대한 내용은 [서버 측 평가 이벤트 및 개인정보 보호][8]를 참조하세요.
 
 ## 전제 조건 {#prerequisites}
 
 플래그 평가 메트릭을 설정하기 전에 다음 사항을 확인하세요.
 
-- [서버 측 Feature Flags][1]가 이미 구성되어 있어야 합니다.
-- Agent 기반 배포의 경우, Datadog Agent 7.32.0 이상이 실행 중이어야 하며 OTLP 메트릭을 수신할 수 있어야 합니다.
+- [서버 측 기능 플래그][1]가 이미 구성되어 있어야 합니다.
+- Datadog Agent를 통해 메트릭을 보내는 배포의 경우, Datadog Agent 7.32.0 이상이 실행 중이며 OTLP 메트릭을 수신할 수 있습니다.
 - Agent가 없는 서버리스 배포의 경우, 플랫폼에 지원되는 서버리스 텔레메트리 경로가 구성되어 있어야 합니다.
-- Java, Node.js 및 Python 서버리스 환경의 경우 [Feature Flags 텔레메트리 전송][7]을 참조합니다.
-- 레거시 활성화 경로를 사용하는 Agent 기반 구성의 경우, 애플리케이션에 `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true`가 설정되어 있어야 합니다.
-- 서버 측 트레이서가 플래그 평가 메트릭 지원을 위한 최소 버전을 충족해야 합니다.
+- Java, Node.js 및 Python 서버리스 환경의 경우 [기능 플래그 텔레메트리 전송][7]을 참조합니다.
+- 애플리케이션이 [서버 시작 가이드][1]에 있는 SDK 버전 이상을 사용합니다.
 
-| 언어 | 최소 트레이서 버전 |
-| -------- | ---------------------- |
-| .NET     | 3.44.0                 |
-| Go       | 2.8.0                  |
-| Java     | 1.62.0                 |
-| Node.js  | 5.99.0                 |
-| PHP      | 1.21.1                 |
-| Python   | 4.7.0                  |
-| Ruby     | 2.32.0                 |
+Agentless 전달과 이 메트릭은 독립적인 경로를 사용합니다. Agentless 전달을 사용하는 SDK도 메트릭을 내보낼 수 있습니다. Datadog Agent 또는 지원되는 서버리스 텔레메트리 설정을 통해 필요한 OTLP 경로를 구성합니다.
 
-Agentless 구성 전달과 이 메트릭은 독립적인 경로를 사용합니다. Agentless SDK는 지원되는 Agent 기반 또는 서버리스 텔레메트리 설정을 통해 필요한 OTLP 경로를 구성할 때 메트릭을 내보낼 수 있습니다.
+애플리케이션의 기존 플래그 구성 소스를 유지합니다. 메트릭을 활성화하는 데 Agent 전달이 필요하지는 않습니다. `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED`를 추가하지 않습니다. 소스가 명시적으로 설정되지 않은 경우 애플리케이션을 Agentless 전달에서 Agent 전달로 전환할 수 있습니다.
 
 ## 1단계: OTLP 수신기 구성 {#step-1-configure-an-otlp-receiver}
 
-플래그 평가 메트릭은 OpenTelemetry(OTLP)를 통해 내보내집니다. Agent 기반 배포의 경우, 기본적으로 꺼져 있는 Datadog Agent OTLP 수신기를 활성화해야 합니다. 설정 지침은 [Agent의 OTLP 엔드포인트 설정][2]을 참조하십시오. Agent가 없는 서버리스 배포의 경우, Serverless Monitoring 설정에서 지원하는 OTLP 또는 사용자 지정 메트릭 경로를 사용하세요.
+플래그 평가 메트릭은 OpenTelemetry(OTLP)를 통해 내보내집니다. Datadog Agent를 통해 메트릭을 보내는 배포의 경우, 기본적으로 꺼져 있는 Agent의 OTLP 수신기를 활성화합니다. 설정 지침은 [Agent의 OTLP 엔드포인트 설정][2]을 참조하세요. Agent가 없는 서버리스 배포의 경우, Serverless Monitoring 설정에서 지원하는 OTLP 또는 사용자 지정 메트릭 경로를 사용하세요.
 
 애플리케이션이 사용하는 프로토콜(포트 4317의 gRPC 또는 포트 4318의 HTTP)만 활성화하면 됩니다.
 
@@ -57,7 +49,7 @@ Agentless 구성 전달과 이 메트릭은 독립적인 경로를 사용합니�
 
 ## 2단계: 애플리케이션 구성 {#step-2-configure-your-application}
 
-Java를 제외한 지원되는 트레이서 및 전달 모드 조합의 경우, 표준 [서버 측 Feature Flags 구성][1] 외에 다음 환경 변수를 설정하세요. Java의 경우 `DD_METRICS_OTEL_ENABLED`는 아무런 효과가 없습니다. 대신 [Java: OpenTelemetry SDK 종속성 추가](#java-add-the-opentelemetry-sdk-dependencies) 섹션을 참조하세요.
+Java를 제외한 지원되는 트레이서 및 전달 모드 조합의 경우, 표준 [서버 측 기능 플래그 구성][1] 외에 다음 환경 변수를 설정하세요. Java의 경우 `DD_METRICS_OTEL_ENABLED`는 아무런 효과가 없습니다. 대신 [Java: OpenTelemetry SDK 종속성 추가](#java-add-the-opentelemetry-sdk-dependencies) 섹션을 참조하세요.
 
 {{< code-block lang="bash" >}}
 # Enable flag evaluation metrics
@@ -66,13 +58,13 @@ DD_METRICS_OTEL_ENABLED=true
 
 ### Java: OpenTelemetry SDK 종속성 추가 {#java-add-the-opentelemetry-sdk-dependencies}
 
-Java 공급자는 OpenTelemetry SDK를 통해 `feature_flag.evaluations`를 기록하고 OTLP를 통해 내보내므로 `opentelemetry-sdk-metrics` 및 `opentelemetry-exporter-otlp` 종속성이 애플리케이션의 클래스 경로에 있어야 합니다. [Java Feature Flags 종속성][6]과 함께 추가하세요. OpenTelemetry BOM을 가져와 OpenTelemetry API와 SDK의 버전이 동일하게 유지되도록 하세요.
+Java 공급자는 OpenTelemetry SDK를 통해 `feature_flag.evaluations`를 기록하고 OTLP를 통해 내보내므로 `opentelemetry-sdk-metrics` 및 `opentelemetry-exporter-otlp` 종속성이 애플리케이션의 클래스 경로에 있어야 합니다. [Java 기능 플래그 종속성][6]과 함께 추가하세요. OpenTelemetry BOM을 가져와 OpenTelemetry API와 SDK의 버전이 동일하게 유지되도록 하세요.
 
 {{< tabs >}}
 {{% tab "Gradle(Groovy)" %}}
 {{< code-block lang="groovy" filename="build.gradle" >}}
 dependencies {
-    implementation platform('io.opentelemetry:opentelemetry-bom:1.47.0')
+    implementation platform('io.opentelemetry:opentelemetry-bom:1.66.0')
     implementation 'io.opentelemetry:opentelemetry-sdk-metrics'
     implementation 'io.opentelemetry:opentelemetry-exporter-otlp'
 }
@@ -82,7 +74,7 @@ dependencies {
 {{% tab "Gradle(Kotlin)" %}}
 {{< code-block lang="kotlin" filename="build.gradle.kts" >}}
 dependencies {
-    implementation(platform("io.opentelemetry:opentelemetry-bom:1.47.0"))
+    implementation(platform("io.opentelemetry:opentelemetry-bom:1.66.0"))
     implementation("io.opentelemetry:opentelemetry-sdk-metrics")
     implementation("io.opentelemetry:opentelemetry-exporter-otlp")
 }
@@ -96,7 +88,7 @@ dependencies {
         <dependency>
             <groupId>io.opentelemetry</groupId>
             <artifactId>opentelemetry-bom</artifactId>
-            <version>1.47.0</version>
+            <version>1.66.0</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -174,7 +166,6 @@ services:
 
   app-go:
     environment:
-      - DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true
       - DD_METRICS_OTEL_ENABLED=true
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://datadog-agent:4318
     depends_on:
@@ -201,9 +192,9 @@ services:
 
 이 설정은 선택 사항이며 OTLP 메트릭에 대해 자동으로 활성화되지 않습니다.
 
-## Dashboards에서 플래그 평가 그래프화 {#graph-flag-evaluations-on-a-dashboard}
+## 대시보드에서 플래그 평가 그래프화 {#graph-flag-evaluations-on-a-dashboard}
 
-다음 쿼리를 사용하여 [Dashboards][5]에서 플래그 키 및 변형별로 플래그 평가를 그래프로 표시하세요.
+다음 쿼리를 사용하여 [대시보드][5]에서 플래그 키 및 변형별로 플래그 평가를 그래프로 표시하세요.
 
 {{< code-block lang="text" >}}
 sum:feature_flag.evaluations{*} by {feature_flag.key,feature_flag.result.variant}
@@ -230,3 +221,4 @@ sum:feature_flag.evaluations{*} by {feature_flag.key,feature_flag.result.variant
 [5]: /ko/dashboards/
 [6]: /ko/feature_flags/server/java/#installation
 [7]: /ko/feature_flags/implementation_patterns/serverless/#send-feature-flag-telemetry
+[8]: /ko/feature_flags/guide/server_evaluation_events/

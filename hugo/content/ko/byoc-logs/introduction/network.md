@@ -4,14 +4,16 @@ aliases:
 further_reading:
 - link: /byoc-logs/configure/ingress/
   tag: 설명서
-  text: BYOC Logs 인그레스 구성
+  text: BYOC for Logs 인그레스 구성
 title: 네트워크
 ---
-이 문서는 BYOC(Bring Your Own Cloud) Logs와 Datadog이 서로 통신하는 방법에 대한 개요를 제공합니다.
+이 문서는 BYOC (Bring Your Own Cloud) for Logs와 Datadog이 서로 통신하는 방법에 대한 개요를 제공합니다.
 
 ## 역방향 연결(기본값) {#reverse-connection-default}
 
-기본적으로 BYOC Logs **searcher** 포드는 API 키를 사용하여 Datadog으로의 아웃바운드 WebSocket 연결을 시작합니다. 각 searcher 포드는 `wss://<DD_SITE>/api/unstable/cloudprem-connection-gateway/connect`에 대한 자체 연결을 유지합니다.
+[운영자가 관리하는 BYOC 배포][2]는 이 연결 방식을 사용합니다. 이 배포에서는 Datadog 쿼리나 인덱스 관리를 위해 공용 인그레스가 필요하지 않습니다.
+
+기본적으로 BYOC **searcher** 포드는 API 키를 사용하여 Datadog으로의 아웃바운드 WebSocket 연결을 시작합니다. 각 searcher 포드는 `wss://<DD_SITE>/api/unstable/cloudprem-connection-gateway/connect`에 대한 자체 연결을 유지합니다.
 
 Datadog은 다음과 같은 이유로 이 설정을 권장합니다.
 - **네트워크에서 열어야 할 인바운드 포트가 없습니다.**
@@ -22,15 +24,15 @@ Datadog은 다음과 같은 이유로 이 설정을 권장합니다.
 
 | 데이터 | 방향 | 설명 |
 |------|-----------|-------------|
-| 검색 쿼리 | Datadog → BYOC Logs | 로그 탐색기, 대시보드, 모니터에서 발생하는 쿼리 |
-| 쿼리 결과 | BYOC Logs → Datadog | 표시를 위해 반환된 일치하는 로그 항목 |
-| 인덱스 관리 | Datadog → BYOC Logs | 인덱스 생성, 업데이트, 삭제 |
+| 검색 쿼리 | Datadog → BYOC | Log Explorer, 대시보드, 모니터에서 발생하는 쿼리 |
+| 쿼리 결과 | BYOC → Datadog | 표시를 위해 반환된 일치하는 로그 항목 |
+| 인덱스 관리 | Datadog → BYOC | 인덱스 생성, 업데이트, 삭제 |
 
 ### 네트워크 요구 사항 {#network-requirements}
 
 검색기 포드는 Datadog 사이트에 대한 **아웃바운드 HTTPS(포트 443)** 액세스가 필요합니다(예: `app.datadoghq.com`). 인바운드 연결은 필요하지 않습니다.
 
-환경에서 HTTP 프록시를 사용하는 경우, BYOC Logs는 `HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY` 환경 변수를 사용한 표준 프록시 구성을 지원합니다.
+환경에서 HTTP 프록시를 사용하는 경우, BYOC는 `HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY` 환경 변수를 사용한 표준 프록시 구성을 지원합니다.
 
 ### Datadog에 연결되는 포드 {#which-pods-connect-to-datadog}
 
@@ -40,12 +42,13 @@ Datadog은 다음과 같은 이유로 이 설정을 권장합니다.
 
 ## 공용 인그레스(선택 사항) {#public-ingress-optional}
 
-BYOC Logs를 구성하여 공용 인그레스를 배포함으로써 Datadog이 반대 방향으로 연결을 설정하도록 할 수도 있습니다.
+BYOC를 구성하여 공용 인그레스를 배포함으로써 Datadog이 반대 방향으로 연결을 설정하도록 할 수도 있습니다.
 
-Public ingress를 사용하면 Datadog이 공용 인터넷을 통해 BYOC Logs 클러스터를 관리하고 쿼리할 수 있습니다. 이는 mTLS 인증을 사용하여 BYOC Logs gRPC API에 대한 보안 액세스를 제공합니다. BYOC Logs ingress에 대한 자세한 내용은 [구성 페이지][1]에서 확인할 수 있습니다.
+공용 인그레스를 통해 Datadog은 공용 인터넷을 통해 BYOC 클러스터를 관리하고 쿼리할 수 있습니다. 이는 mTLS 인증을 사용하여 BYOC gRPC API에 대한 보안 액세스를 제공합니다. BYOC 인그레스에 대한 자세한 내용은 [구성 페이지][1]에서 확인하세요.
 
-## 추가 자료 {#further-reading}
+## Further reading {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /ko/byoc-logs/configure/ingress/
+[2]: /ko/byoc-logs/install/datadog_operator/

@@ -8,6 +8,9 @@ further_reading:
 - link: /data_observability/
   tag: Documentación
   text: Aprenda sobre Data Observability
+- link: /monitors/types/data_observability/
+  tag: Documentación
+  text: Seguimiento de Data Observability
 - link: https://www.datadoghq.com/blog/understanding-dbt/
   tag: Blog
   text: 'Comprender dbt: conceptos básicos y mejores prácticas'
@@ -73,6 +76,12 @@ Utilice esta opción si desea que Datadog cree y mantenga el webhook en dbt Clou
 
 Este modo requiere un token de dbt Cloud con permisos de {{< ui >}}Developer{{< /ui >}} para el plan dbt Cloud Enterprise o permisos de {{< ui >}}Account Admin{{< /ui >}} para el plan dbt Cloud Team.
 
+## Cómo Datadog recopila las ejecuciones de dbt Cloud {#how-datadog-collects-dbt-cloud-runs}
+
+Datadog crea ejecuciones de trabajos de dbt Cloud a partir de los eventos de webhook. Cuando comienza una ejecución, Datadog la muestra como en ejecución. Cuando la ejecución finaliza, Datadog obtiene los artifacts de la ejecución con el token de API y agrega los resultados del modelo y el lineage de la ejecución.
+
+Datadog procesa ejecuciones cuya conexión de dbt Cloud utiliza Snowflake, BigQuery, Databricks, Redshift o ClickHouse. Las ejecuciones en otros tipos de conexión no aparecen en Datadog. Data Observability para [ClickHouse Cloud][3] está en Preview.
+
 ## ¿Qué sigue? {#whats-next}
 
 Después de su próxima ejecución de trabajo de dbt, debería comenzar a ver los datos de ejecución de trabajo y linaje en [Datadog Data Observability][2], como se muestra a continuación.
@@ -81,6 +90,7 @@ Después de su próxima ejecución de trabajo de dbt, debería comenzar a ver lo
 
 [1]: https://app.datadoghq.com/data-obs/settings/integrations
 [2]: https://app.datadoghq.com/data-obs/catalog?integration=dbt
+[3]: /es/data_observability/quality_monitoring/data_warehouses/clickhouse/
 
 {{% /tab %}}
 
@@ -90,17 +100,19 @@ Siga los pasos a continuación para conectar dbt Core a Datadog.
 
 **Nota**: Si ejecuta dbt Core con un orquestador externo (como Airflow) y desea correlacionar las tareas del orquestador con las ejecuciones de dbt, siga primero las [instrucciones de integración de Airflow][1].
 
-## Obtenga su clave de Datadog API {#retrieve-your-datadog-api-key}
+## Obtenga su clave de API de Datadog {#retrieve-your-datadog-api-key}
 
-1. [Siga estas instrucciones][2] para crear u obtener una clave de Datadog API.
+1. [Siga estas instrucciones][2] para crear u obtener una clave de API de Datadog.
 
 ## Instale openlineage-dbt {#install-openlineage-dbt}
 
 1. Instale el paquete `openlineage-dbt`. Consulte [Uso de dbt con Amazon MWAA][3] para configurar este paquete en su entorno virtual.
 
    ```shell
-   pip3 install openlineage-dbt>=1.39.0
+   pip3 install "openlineage-dbt>=1.39.0"
    ```
+
+   La versión 1.39.0 es la mínima para las ejecuciones de trabajos y el lineage. CI/CD Drift Detection requiere la versión 1.46.0 o posterior, y las [exposures](#exposures) requieren la versión 1.52.0 o posterior.
 
 ## Establezca las variables de entorno {#set-the-environment-variables}
 
@@ -167,6 +179,25 @@ Después de la siguiente ejecución de su trabajo de dbt, debería comenzar a ve
 {{% /tab %}}
 {{< /tabs >}}
 
+## Ejecuciones en curso {#in-progress-runs}
+
+En la página de un trabajo de dbt en el catálogo, la pestaña {{< ui >}}Job Runs{{< /ui >}} enumera las ejecuciones que aún están en curso con un estado `RUNNING`. Su duración aumenta mientras la ejecución continúa. Para mostrar solo las ejecuciones en curso, seleccione {{< ui >}}RUNNING{{< /ui >}} en el menú {{< ui >}}Filter status{{< /ui >}}. Las ejecuciones en curso aparecen cuando el marco de tiempo seleccionado se extiende hasta el presente.
+
+{{< img src="data_observability/dbt-job-runs-in-progress.png" alt="La pestaña Job Runs de una página de trabajo de dbt, con el menú Filter status abierto y una ejecución en curso en la parte superior de la lista." style="width:100%;" >}}
+
+Los monitores de duración de trabajos pueden alertar sobre un trabajo de dbt mientras aún se está ejecutando. Consulte [Cómo se evalúa la duración del trabajo][2].
+
+## Exposures {#exposures}
+
+Datadog muestra [dbt exposures][1] en el lineage, aguas abajo de las tablas de las que dependen. El lugar donde Datadog lee las exposures depende de cómo ejecute dbt:
+
+- **dbt Cloud**: Datadog lee las exposures del manifest de cada ejecución exitosa. Las ejecuciones activadas por solicitudes de extracción, como el trabajo de CI que utilizan las [CI/CD checks][3], no actualizan las exposures.
+- **dbt Core**: Datadog lee las exposures de la faceta `dbt_exposures` que `openlineage-dbt` 1.52.0 y versiones posteriores agregan a los datasets de los modelos que finalizan correctamente. Las versiones anteriores no envían exposures. Para actualizar, ejecute `pip3 install --upgrade "openlineage-dbt>=1.52.0"`.
+
 ## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
+
+[1]: https://docs.getdbt.com/docs/build/exposures
+[2]: /es/monitors/types/data_observability/#how-job-duration-is-evaluated
+[3]: /es/data_observability/cicd/

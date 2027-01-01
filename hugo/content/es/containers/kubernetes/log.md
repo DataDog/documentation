@@ -21,7 +21,7 @@ further_reading:
   text: Asignar etiquetas a todos los datos emitidos por un contenedor
 - link: /containers/troubleshooting/log-collection
   tag: Documentación
-  text: Solución de problemas de recopilación de registros de contenedores
+  text: Solución de problemas de Log Collection de contenedores
 - link: https://www.datadoghq.com/blog/eks-fargate-logs-datadog
   tag: Blog
   text: Monitoree registros de Amazon EKS en Fargate con Datadog
@@ -47,7 +47,7 @@ Alternativamente, el Datadog Agent también puede recopilar registros mediante s
 
 Antes de comenzar a recopilar registros de aplicaciones, asegúrese de estar ejecutando el Datadog Agent en su clúster de Kubernetes.
 
-Para configurar la recopilación de registros manualmente en el DaemonSet, consulte [Recopilación de registros de DaemonSet][9]. De lo contrario, siga las instrucciones a continuación:
+Para configurar la Log Collection manualmente en el DaemonSet, consulte [Log Collection de DaemonSet][9]. De lo contrario, siga las instrucciones a continuación:
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
@@ -169,9 +169,9 @@ El Datadog Agent en Kubernetes se implementa mediante un DaemonSet (administrado
 
 Cuando "Container Collect All" está habilitado, puede configurar de qué contenedores desea recopilar registros. Esto puede ser útil para evitar la recopilación de los registros del Datadog Agent, si así lo desea. Puede hacer esto pasando configuraciones al Datadog Agent para controlar lo que extrae, o pasando configuraciones al Pod de Kubernetes para excluir ciertos registros de manera más explícita.
 
-Al filtrar registros mediante métodos como `DD_CONTAINER_EXCLUDE_LOGS` o `ad.datadoghq.com/logs_exclude`, el Agent ignora la recopilación de registros independientemente de las configuraciones de recopilación de registros definidas explícitamente en [Anotaciones de Autodiscovery][19], el [`DatadogInstrumentation` CRD][23], o [archivos de configuración de Autodiscovery][20].
+Las exclusiones como `DD_CONTAINER_EXCLUDE_LOGS` o `ad.datadoghq.com/logs_exclude` tienen prioridad sobre la configuración explícita de recopilación de registros, incluida la que proviene del [`DatadogInstrumentation` CRD][23], de las [anotaciones de Autodiscovery][19] y de los [archivos de configuración de Autodiscovery][20].
 
-Cuando "Container Collect All" está deshabilitado (predeterminado), no necesita agregar ningún filtrado porque todo se excluye de forma predeterminada. Para incluir la recopilación solo para pods seleccionados, puede habilitar la configuración de recopilación de registros mediante [Anotaciones de Autodiscovery][19], el [`DatadogInstrumentation` CRD][23], o [archivos de configuración de Autodiscovery][20] para los pods deseados.
+Cuando "Container Collect All" está deshabilitado (la configuración predeterminada), el Agent recopila registros solo de los contenedores que tienen una configuración de registro explícita. Para recopilar registros de cargas de trabajo seleccionadas, configúrelas con el [`DatadogInstrumentation` CRD][23], las [anotaciones de Autodiscovery][19] o los [archivos de configuración de Autodiscovery][20].
 
 Consulte [Gestión de Descubrimiento de Contenedores][8] para obtener más información sobre el filtrado.
 
@@ -187,11 +187,64 @@ La etiqueta `source` puede ser importante para sus registros, ya que las [canali
 
 [Autodiscovery][10] le permite usar plantillas para configurar la recopilación de registros y otras capacidades en los contenedores. Utilice uno de los siguientes métodos para configurar la recopilación de registros:
 
-- [Anotaciones de Autodiscovery](#autodiscovery-annotations) (recomendado)
-- [`DatadogInstrumentation` CRD](#datadoginstrumentation-crd) (nuevo)
+- [`DatadogInstrumentation` CRD](#datadoginstrumentation-crd) (recomendado)
+- [Anotaciones de Autodiscovery](#autodiscovery-annotations)
 - [Archivos de configuración de Autodiscovery](#autodiscovery-configuration-files)
 
 Se recomienda encarecidamente establecer una etiqueta `source` y `service` en estas configuraciones de registro. Haga coincidir la etiqueta `source` con una de las [canalizaciones de registro listas para usar][15] de Datadog para que sus registros se enriquezcan automáticamente; también puede encontrar una [biblioteca de canalizaciones en Datadog][16]. La etiqueta `service` impulsa el [Unified Service Tagging][4], vinculando sus registros con métricas y trazas del mismo servicio. Si se omiten `source` y `service`, el Agent recurre a la etiqueta `service` de Unified Service Tagging (cuando está configurada) y, de lo contrario, a la imagen corta del contenedor.
+
+<!-- vale Datadog.headings = NO -->
+### `DatadogInstrumentation` CRD {#datadoginstrumentation-crd}
+<!-- vale Datadog.headings = YES -->
+
+Utilice un recurso `DatadogInstrumentation` para configurar la recopilación de registros sin modificar las plantillas de pod de la aplicación. Este método requiere que la [recopilación de registros del Agent](#log-collection) esté habilitada. Cree el recurso en el mismo espacio de nombres que la carga de trabajo de destino.
+
+El siguiente ejemplo recopila registros del contenedor `app` en el Deployment `example`:
+
+```yaml
+apiVersion: datadoghq.com/v1alpha1
+kind: DatadogInstrumentation
+metadata:
+  name: java-logs
+  namespace: <WORKLOAD_NAMESPACE>
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: example
+  config:
+    logs:
+      - containerName: app
+        source: java
+        service: example-app
+        tags:
+          - foo:bar
+```
+
+Guarde el recurso como `java-logs.yaml`, aplíquelo y verifique su estado:
+
+```shell
+kubectl apply -f java-logs.yaml
+kubectl describe datadoginstrumentation java-logs -n <WORKLOAD_NAMESPACE>
+```
+
+#### Configure varios contenedores {#configure-multiple-containers}
+
+Para recopilar registros tanto de los contenedores `app` como `proxy` en el mismo Deployment, reemplace la sección `logs` de `spec.config` por:
+
+```yaml
+logs:
+  - containerName: app
+    source: java
+    service: example-app
+    tags:
+      - foo:bar
+  - containerName: proxy
+    source: nginx
+    service: example-proxy
+```
+
+Aplique el recurso actualizado para cambiar la recopilación de registros sin reiniciar los pods de la aplicación.
 
 ### Anotaciones de Autodiscovery {#autodiscovery-annotations}
 
@@ -270,30 +323,6 @@ spec:
     # (...)
     - name: '<CONTAINER_NAME_2>'
 # (...)
-```
-
-### CRD de DatadogInstrumentation {#datadoginstrumentation-crd}
-
-En lugar de anotar sus pods o implementaciones, puede usar un [`DatadogInstrumentation` recurso personalizado][23] para configurar la recopilación de registros. El siguiente ejemplo es para el contenedor `app` del Deployment `example`:
-
-```yaml
-apiVersion: datadoghq.com/v1alpha1
-kind: DatadogInstrumentation
-metadata:
-  name: example-logs
-  namespace: <WORKLOAD_NAMESPACE>
-spec:
-  targetRef:
-    apiVersion: apps/v1
-    kind: Deployment
-    name: example
-  config:
-    logs:
-      - containerName: app
-        source: java
-        service: example-app
-        tags:
-          - foo:bar
 ```
 
 ### Archivos de configuración de Autodiscovery {#autodiscovery-configuration-files}
@@ -421,7 +450,7 @@ Para hacer coincidir una configuración de registro con un conjunto de contenedo
 
 ## Recopilación de registros avanzada {#advanced-log-collection}
 
-Utilice las etiquetas de registro de Autodiscovery para aplicar lógica de procesamiento avanzada de recopilación de registros, por ejemplo:
+Utilice `spec.config.logs` en un recurso `DatadogInstrumentation` o anotaciones de registro de Autodiscovery para aplicar el procesamiento avanzado de registros, por ejemplo:
 
 * [Filtrar registros antes de enviarlos a Datadog][5].
 * [Eliminar datos confidenciales de sus registros][6].
@@ -431,11 +460,39 @@ Utilice las etiquetas de registro de Autodiscovery para aplicar lógica de proce
 
 Datadog recomienda que utilice los flujos de salida `stdout` y `stderr` para aplicaciones en contenedores, de modo que pueda configurar la recopilación de registros de forma más automática.
 
-Sin embargo, el Agent también puede recopilar registros directamente de un archivo basado en una anotación. Para recopilar estos registros, utilice `ad.datadoghq.com/<CONTAINER_NAME>.logs` con una configuración de `type: file` y `path`. Los registros recopilados de archivos con dicha anotación se etiquetan automáticamente con el mismo conjunto de etiquetas que los registros provenientes del propio contenedor. Datadog recomienda que utilice los flujos de salida `stdout` y `stderr` para aplicaciones en contenedores, de modo que pueda configurar automáticamente la recopilación de registros. Para obtener más información, consulte [Configuraciones recomendadas](#recommended-configurations).
+Para recopilar registros de un archivo, establezca `type: file` y `path` en una entrada de registro `DatadogInstrumentation` o en una anotación de registro de Autodiscovery. El Agent añade las mismas etiquetas de contenedor que para los registros de los flujos de salida del contenedor. Para obtener orientación adicional, consulte la sección [Configuraciones recomendadas](#recommended-configurations).
 
 Estas rutas de archivo son **relativas** al contenedor del Agent. Por lo tanto, el directorio que contiene el archivo de registro debe montarse tanto en la aplicación como en el contenedor del Agent para que el Agent pueda tener la visibilidad adecuada.
 
-Por ejemplo, puede hacer esto con un volumen `hostPath` compartido. El Pod a continuación emite registros en el archivo `/var/log/example/app.log`. Esto se realiza en el directorio `/var/log/example`, donde un volumen y un volumeMount han configurado esto como un `hostPath`.
+Por ejemplo, utilice un volumen `hostPath` compartido para una aplicación que escriba en `/var/log/example/app.log`:
+
+{{< tabs >}}
+{{% tab "CRD de DatadogInstrumentation" %}}
+
+Aplique el siguiente recurso en el espacio de nombres de la carga de trabajo de destino. La carga de trabajo `logger` también debe escribir sus registros en `/var/log/example` en un volumen `hostPath`, como se muestra en la pestaña **Annotations**:
+
+```yaml
+apiVersion: datadoghq.com/v1alpha1
+kind: DatadogInstrumentation
+metadata:
+  name: logger-logs
+  namespace: <WORKLOAD_NAMESPACE>
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: logger
+  config:
+    logs:
+      - containerName: busybox
+        type: file
+        path: /var/log/example/app.log
+        source: example-source
+        service: example-service
+```
+
+{{% /tab %}}
+{{% tab "Anotaciones" %}}
 
 ```yaml
 apiVersion: v1
@@ -465,7 +522,10 @@ spec:
          path: /var/log/example
 ```
 
-La ruta equivalente de volumen y volumeMount debe configurarse en el contenedor del Agent para que pueda leer ese mismo archivo de registro.
+{{% /tab %}}
+{{< /tabs >}}
+
+Para cualquiera de los métodos, monte el mismo directorio del servidor en el contenedor del Agent para que pueda leer el archivo de registro:
 
 ```yaml
   containers:
@@ -484,20 +544,35 @@ La ruta equivalente de volumen y volumeMount debe configurarse en el contenedor 
 #### Configuraciones recomendadas {#recommended-configurations}
 - Esta estrategia puede funcionar para un pod determinado, pero puede volverse complicada con múltiples aplicaciones que utilizan esta estrategia. También puede encontrarse con problemas si varias réplicas utilizan la misma ruta de registro. Si es posible, Datadog recomienda aprovechar las [variables de plantilla de Autodiscovery][17] `%%kube_pod_name%%`. Por ejemplo, puede configurar su `path` para hacer referencia a esta variable: `"path": "/var/log/example/%%kube_pod_name%%/app.log"`. Su pod de aplicación también necesita escribir sus archivos de registro con respecto a esta nueva ruta. Puede utilizar la [Downward API][18] para ayudar a su aplicación a determinar el nombre de su Pod.
 
-- Al utilizar este tipo de anotación con un contenedor, los registros `stdout` y `stderr` no se recopilan automáticamente del contenedor. Si se necesita la recolección tanto de los flujos de salida del contenedor como del archivo, habilítelo explícitamente en la anotación. Por ejemplo:
+- Las configuraciones de registro de archivos reemplazan la recopilación automática de `stdout` y `stderr` para ese contenedor. Para recopilar ambos, añada una segunda entrada de registro para los flujos de salida del contenedor. Para `DatadogInstrumentation`, utilice las siguientes entradas `spec.config.logs`:
+
   ```yaml
-  ad.datadoghq.com/<CONTAINER_IMAGE>.logs: |
+  logs:
+    - containerName: busybox
+      type: file
+      path: /var/log/example/app.log
+      source: file
+      service: example-service
+    - containerName: busybox
+      source: container
+      service: example-service
+  ```
+
+  Para las anotaciones, utilice:
+
+  ```yaml
+  ad.datadoghq.com/<CONTAINER_NAME>.logs: |
     [
       {"type":"file","path":"/var/log/example/app.log","source":"file","service":"example-service"},
       {"source":"container","service":"example-service"}
     ]
   ```
 
-- Al usar este tipo de combinación, `source` y `service` no tienen un valor predeterminado para los registros recopilados de un archivo y deben establecerse explícitamente en la anotación.
+- Establezca `source` y `service` explícitamente para las entradas de registro de archivos porque no tienen valores predeterminados.
 
 ## Solución de problemas {#troubleshooting}
 
-Para conocer los pasos de solución de problemas, consulte [Solución de problemas de recolección de registros de contenedores][21].
+Para conocer los pasos de solución de problemas, consulte [Solución de problemas de Log Collection de contenedores][21].
 
 ## Lecturas adicionales {#further-reading}
 
@@ -507,9 +582,9 @@ Para conocer los pasos de solución de problemas, consulte [Solución de problem
 [2]: /es/agent/kubernetes/
 [3]: /es/integrations/#cat-autodiscovery
 [4]: /es/getting_started/tagging/unified_service_tagging/?tab=kubernetes
-[5]: /es/agent/logs/advanced_log_collection/?tab=kubernetes#filter-logs
-[6]: /es/agent/logs/advanced_log_collection/?tab=kubernetes#scrub-sensitive-data-from-your-logs
-[7]: /es/agent/logs/advanced_log_collection/?tab=kubernetes#multi-line-aggregation
+[5]: /es/agent/logs/advanced_log_collection/?tab=annotations#filter-logs
+[6]: /es/agent/logs/advanced_log_collection/?tab=annotations#scrub-sensitive-data-from-your-logs
+[7]: /es/agent/logs/advanced_log_collection/?tab=annotations#manually-aggregate-multi-line-logs
 [8]: /es/agent/guide/autodiscovery-management/
 [9]: /es/containers/guide/kubernetes_daemonset/#log-collection
 [10]: /es/getting_started/containers/autodiscovery

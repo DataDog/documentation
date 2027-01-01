@@ -2,9 +2,9 @@
 build:
   list: never
   publishResources: false
-  render: always
-description: Datadog API操作への最近の追加、変更、削除を確認します。
+  render: never
+description: Datadog API オペレーションの最近の追加、変更、削除を確認します。
 layout: changelog
-title: 変更ログ
+title: 変更履歴
 type: api
 ---

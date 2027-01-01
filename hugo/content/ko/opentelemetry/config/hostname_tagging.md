@@ -26,27 +26,36 @@ Datadog은 OpenTelemetry 리소스 속성을 사용하여 메트릭, 트레이�
 | 텔레메트리 전송 방식 | 권장 사항 |
 |---|---|
 | [Datadog Agent를 통한 OTLP 수집](#otlp-ingestion-by-the-datadog-agent) | 텔레메트리를 생성하는 모든 호스트에서 Agent를 실행합니다. 호스트 이름 속성을 생략하거나 Agent 호스트 이름으로 설정합니다. |
-| [Datadog으로 직접 내보내는 DDOT Collector](#ddot-collector-exporting-directly-to-datadog) | DDOT은 기본적으로 Datadog Exporter 파이프라인에 `infraattributes` 프로세서를 추가합니다. 호스트에서 `allow_hostname_override`를 활성화합니다. Fargate에서는 플랫폼 리소스 속성을 제공합니다. |
-| [OTLP를 통해 Datadog으로 내보내는 OpenTelemetry Collector](#opentelemetry-collector-exporting-to-datadog-over-otlp) | 각 호스트 또는 Kubernetes 노드에서 Collector를 실행합니다. 권장 구성의 `resource_detection` 프로세서를 유지하고, Kubernetes에서는 `k8s_attributes` 프로세서를 유지합니다. |
+| [Datadog Agent가 없는 DDOT Collector](#ddot-collector-without-the-datadog-agent) | 각 Kubernetes 노드에서 `DD_HOSTNAME` 값을 `<NODE_NAME>-<CLUSTER_NAME>`로 설정합니다. |
+| [Datadog으로 직접 내보내는 Agent의 Collector](#ddot-collector-exporting-directly-to-datadog) | Agent의 Collector는 기본적으로 Datadog Exporter 파이프라인에 `infraattributes` 프로세서를 추가합니다. 호스트에서 `allow_hostname_override`를 활성화합니다. Fargate에서는 플랫폼 리소스 속성을 제공합니다. |
+| [OTLP를 통해 Datadog으로 내보내는 업스트림 OpenTelemetry Collector](#opentelemetry-collector-exporting-to-datadog-over-otlp) | 각 호스트 또는 Kubernetes 노드에서 Collector를 실행합니다. 권장 구성의 `resource_detection` 프로세서를 유지하고, Kubernetes에서는 `k8s_attributes` 프로세서를 유지합니다. |
 | [Collector 없는 직접 OTLP 수집](#direct-otlp-intake-without-a-collector) | 내보내기 전에 SDK 또는 관리형 플랫폼에서 호스트 또는 플랫폼 리소스 속성을 설정합니다. |
 | [게이트웨이를 통해 내보내는 Collector](#collector-exporting-through-a-gateway) | 노드 수준 Collector에 호스트 정보를 추가하고 게이트웨이를 통과할 때도 해당 리소스 속성을 유지합니다. |
 | [Datadog Exporter를 사용하는 기존 구성](#existing-configurations-using-the-datadog-exporter) | 각 호스트 또는 Kubernetes 노드에서 Collector를 실행하고 권장 설정과 동일한 프로세서를 구성합니다. |
 
 ### Datadog Agent에 의한 OTLP 수집 {#otlp-ingestion-by-the-datadog-agent}
 
-OTLP 텔레메트리를 생성하는 모든 호스트에 Datadog Agent를 배포합니다. Datadog은 한 호스트에서 다른 호스트의 Agent로 텔레메트리를 보내는 것을 지원하지 않습니다. 설정 지침은 [Agent의 OTLP 엔드포인트 설정][11]을 참조하십시오.
+OTLP 텔레메트리를 생성하는 모든 호스트에 Datadog Agent를 배포합니다. Datadog은 한 호스트에서 다른 호스트의 Agent로 텔레메트리를 보내는 것을 지원하지 않습니다. 설정 지침은 [Agent의 OTLP 엔드포인트 설정][11]을 참조하세요.
 
 수신되는 텔레메트리에 유효한 [호스트 이름 속성][8]이 없는 경우, Datadog은 Agent 호스트 이름을 사용합니다. `host.name`, `host.id` 또는 다른 호스트 이름 속성을 설정하는 경우, 중복 호스트를 방지하기 위해 해당 속성을 Agent 호스트 이름으로 설정합니다. 호스트 이름 결정 방식을 재정의하려면 `datadog.host.name` 리소스 속성을 Agent 호스트 이름으로 설정합니다.
 
-### Datadog으로 직접 내보내는 DDOT Collector {#ddot-collector-exporting-directly-to-datadog}
+### Datadog Agent가 없는 DDOT Collector {#ddot-collector-without-the-datadog-agent}
 
-DDOT Collector의 `infraattributes` 프로세서는 OTLP 텔레메트리에 인프라 속성 및 태그를 추가합니다. 기본적으로 DDOT는 Datadog Exporter를 사용하는 파이프라인에 이 프로세서를 추가합니다. 이 프로세서는 인프라 태그를 조회할 수 있도록 소스 컨테이너를 식별하는 리소스 속성이 필요합니다. 지원되는 속성 및 문제 해결 단계는 [텔레메트리에서 인프라 태그가 누락됨][10]을 참조하세요.
+이는 Datadog Agent 없이 실행될 때 [Kubernetes의 DDOT Collector][26]에 적용됩니다.
 
-나머지 구성은 DDOT Collector가 호스트에서 실행되는지 여부에 따라 다릅니다.
+각 노드가 일관된 호스트 이름을 보고하도록 `DD_HOSTNAME` 환경 변수의 값을 `<NODE_NAME>-<CLUSTER_NAME>`로 설정합니다. Datadog은 노드의 Kubernetes 메트릭에 동일한 이름을 사용하므로 각 노드가 하나의 호스트로 표시됩니다. 구성에 대해서는 [Kubernetes에 DDOT Collector 설치][26]를 참조하세요.
+
+**참고**: 7.86.0 버전 이전에는 클라우드 공급자 메타데이터가 없는 노드에서 `DD_HOSTNAME` 없이 DDOT Collector가 시작되지 않을 수 있습니다. 해당 포드는 `unable to reliably determine the host name` 오류와 함께 종료됩니다.
+
+### Datadog으로 직접 내보내는 Agent의 Collector {#ddot-collector-exporting-directly-to-datadog}
+
+Agent의 Collector는 `infraattributes` 프로세서를 사용하여 OTLP 텔레메트리에 인프라 속성과 태그를 추가합니다. 기본적으로 Agent의 Collector는 Datadog Exporter를 사용하는 파이프라인에 이 프로세서를 추가합니다. 이 프로세서는 인프라 태그를 조회할 수 있도록 소스 컨테이너를 식별하는 리소스 속성이 필요합니다. 지원되는 속성 및 문제 해결 단계는 [텔레메트리에서 인프라 태그가 누락됨][10]을 참조하세요.
+
+나머지 구성은 Agent의 Collector가 호스트에서 실행되는지 여부에 따라 다릅니다.
 
 #### 호스트 기반 배포 {#host-based-deployments}
 
-이는 [Kubernetes DaemonSet][9]으로 배포되거나 [Linux][14] 및 [Windows][15] 호스트에서 실행되는 DDOT Collector에 적용됩니다.
+이는 [Kubernetes DaemonSet][9]으로 배포되거나 [Linux][14] 및 [Windows][15] 호스트에서 실행되는 Agent의 Collector에 적용됩니다.
 
 Agent의 Collector는 Datadog Agent와 별도의 프로세스로 실행되므로 수신되는 텔레메트리의 호스트 이름 속성이 Agent 호스트 이름과 다른 이름으로 확인될 수 있습니다. 이 경우 하나의 노드가 두 개의 호스트로 표시됩니다. 대신 Agent 호스트 이름을 사용하려면 `allow_hostname_override`를 활성화합니다.
 
@@ -56,32 +65,36 @@ processors:
     allow_hostname_override: true
 ```
 
-`infraattributes`가 아직 포함되어 있지 않다면 각 파이프라인의 `processors` 목록에 추가합니다. DDOT는 해당 프로세서가 목록에 없는 파이프라인에 자체 복사본을 자동으로 추가하며, 이 복사본에는 기본 설정이 적용됩니다.
+`infraattributes`가 아직 포함되어 있지 않다면 각 파이프라인의 `processors` 목록에 추가합니다. Agent의 Collector는 해당 프로세서가 목록에 없는 파이프라인에 자체 복사본을 자동으로 추가하며, 이 복사본에는 기본 설정이 적용됩니다.
 
 #### Fargate 사이드카 배포 {#fargate-sidecar-deployments}
 
-이는 Datadog Agent가 애플리케이션과 동일한 작업 또는 포드에서 사이드카 컨테이너로 실행되는 [ECS Fargate][16] 및 [EKS Fargate][17]의 DDOT Collector에 적용됩니다.
+이는 Datadog Agent가 애플리케이션과 동일한 작업 또는 포드에서 사이드카 컨테이너로 실행되는 [ECS Fargate][16] 및 [EKS Fargate][17]의 Agent의 Collector에 적용됩니다.
 
 Fargate는 호스트 기반 배포를 지원하지 않으므로 [호스트 기반 지침](#host-based-deployments)이 적용되지 않습니다. 대신 `infraattributes`에 필요한 플랫폼 리소스 속성을 제공합니다.
 
 - ECS Fargate에서는 ECS 리소스 탐지기를 OpenTelemetry SDK에 추가하여 `aws.ecs.task.arn` 속성을 제공합니다.
-- EKS Fargate에서는 SDK에 EKS 리소스 탐지기를 추가하거나 DDOT Collector 구성에 `[env, eks]` 탐지기가 포함된 리소스 탐지 프로세서를 추가합니다. 예시는 [EKS Fargate 설치 가이드][17]를 참조하세요.
+- EKS Fargate에서는 SDK에 EKS 리소스 탐지기를 추가하거나 Agent의 Collector 구성에 `[env, eks]` 탐지기가 포함된 리소스 탐지 프로세서를 추가합니다. 예시는 [EKS Fargate 설치 가이드][17]를 참조하세요.
 
-### OTLP를 통해 Datadog으로 내보내는 OpenTelemetry Collector {#opentelemetry-collector-exporting-to-datadog-over-otlp}
+### OTLP를 통해 Datadog으로 내보내는 업스트림 OpenTelemetry Collector {#opentelemetry-collector-exporting-to-datadog-over-otlp}
 
-이는 Collector가 OTLP HTTP 익스포터를 사용하여 Datadog으로 텔레메트리를 전송하는 [권장 OpenTelemetry Collector 설정][21]에 적용됩니다.
+이는 Collector가 OTLP HTTP 익스포터를 사용하여 Datadog으로 텔레메트리를 전송하는 [권장 업스트림 OpenTelemetry Collector 설정][21]에 적용됩니다.
 
 각 호스트 또는 Kubernetes 노드에서 Collector를 하나씩 실행하고, 동일한 호스트 또는 노드에 있는 Collector로 텔레메트리를 전송합니다. 권장 구성에는 이미 각 환경에 대한 호스트 탐지 설정이 포함되어 있습니다. 권장 구성을 수정하는 경우 다음 설정을 유지합니다.
 
 - **호스트 및 VM**: `system` 탐지기가 포함된 `resource_detection` 프로세서 클라우드 공급자를 사용하는 경우 해당 공급자의 탐지기를 추가합니다.
 - **Docker**: Collector는 컨테이너 내부에서 호스트를 탐지할 수 없습니다. Collector의 `OTEL_RESOURCE_ATTRIBUTES` 환경 변수에 `host.name`을 설정합니다.
-- **Kubernetes**: `k8s_attributes` 및 `resource_detection` 프로세서 클라우드가 아닌 Kubernetes의 경우, Collector의 `OTEL_RESOURCE_ATTRIBUTES` 환경 변수에 `k8s.node.name`을 설정합니다. 클라우드 Kubernetes의 경우, 환경 변수 대신 클라우드 공급자용 탐지기를 사용합니다.
+- **Kubernetes**: `k8s_attributes` 및 `resource_detection` 프로세서 클라우드가 아닌 Kubernetes의 경우, Collector의 `OTEL_RESOURCE_ATTRIBUTES` 환경 변수에 `k8s.node.name`을 설정합니다. 클라우드 Kubernetes의 경우, 환경 변수 대신 클라우드 공급자용 탐지기를 사용합니다. 텔레메트리에 `k8s.cluster.name`이 있고 `cloud.provider` 속성이 없으면 Datadog은 호스트를 `<NODE_NAME>-<CLUSTER_NAME>`로 명명합니다.
 
 호스트 탐지 기능이 없는 Collector 구성에 호스트 탐지를 추가하려면 [Collector에서 호스트 이름 프로세서 구성](#collector-configuration)을 참조하세요.
 
 권장 설정의 `span_metrics` 커넥터는 호스트 속성을 디멘션으로 사용하므로 APM 트레이스 메트릭에 호스트 태그가 유지됩니다. 구성을 수정하는 경우 모든 디멘션을 유지합니다. 자세한 내용은 [스팬 메트릭 커넥터][24]를 참조하세요.
 
-권장 설정은 AWS Lambda, ECS Fargate, EKS Fargate와 같은 서버리스 또는 작업 기반 런타임을 지원하지 않습니다. 이러한 환경에 대해서는 [Collector 없는 직접 OTLP 수집](#direct-otlp-intake-without-a-collector)을 참조하세요.
+권장 구성에서 `host.name` 값을 설정하므로, 현재 작성된 구성으로는 AWS Lambda, ECS Fargate, EKS Fargate와 같은 서버리스 또는 작업 기반 런타임을 지원하지 않습니다.
+
+- **ECS Fargate**: [Agent's Collector][16]를 사용하거나 [업스트림 Collector 구성을 조정][25]하세요.
+- **EKS Fargate**: [Agent's Collector][17]를 사용하세요. Datadog은 EKS Fargate에서 업스트림 OpenTelemetry Collector를 지원하지 않습니다.
+- **AWS Lambda 및 기타 서버리스 플랫폼**: [Collector 없는 직접 OTLP 수집](#direct-otlp-intake-without-a-collector)을 참조하세요.
 
 <div class="alert alert-info">호스트 이름 리소스 속성은 텔레메트리를 식별하지만 <a href="/infrastructure/list/">Infrastructure Host List</a>에는 호스트를 추가하지 않습니다. 권장 구성에는 Infrastructure Host List를 채우는 <a href="/opentelemetry/integrations/host_metrics/">호스트 메트릭 수신기</a>가 포함되어 있습니다. 이를 제거하면 호스트가 해당 목록에 표시되지 않습니다. GKE Autopilot 및 AKS Automatic 예시 구성에서는 이를 생략합니다.</div>
 
@@ -95,24 +108,24 @@ Fargate는 호스트 기반 배포를 지원하지 않으므로 [호스트 기�
 
 텔레메트리를 내보내기 전에 해당 환경의 리소스 속성을 설정합니다. SDK의 내장 리소스 탐지기를 사용할 수 있으면 활성화하고, 그렇지 않으면 속성을 직접 설정합니다. 서버리스 및 관리형 플랫폼에서는 `host.name` 대신 플랫폼 리소스 속성으로 워크로드를 식별합니다.
 
-ECS Fargate 또는 EKS Fargate에서 DDOT Collector를 사이드카로 실행하는 경우 [Fargate 사이드카 배포](#fargate-sidecar-deployments)를 참조하세요.
+ECS Fargate 또는 EKS Fargate에서 Agent의 Collector를 사이드카로 실행하는 경우 [Fargate 사이드카 배포](#fargate-sidecar-deployments)를 참조하세요.
 
 ### 게이트웨이를 통해 내보내는 Collector {#collector-exporting-through-a-gateway}
 
-이는 OpenTelemetry Collector 게이트웨이 배포 및 [Kubernetes에서 게이트웨이로 배포된 DDOT Collector][18]에 적용됩니다.
+이는 업스트림 OpenTelemetry Collector 게이트웨이 배포 및 [Kubernetes에서 게이트웨이로 배포된 Agent의 Collector][18]에 적용됩니다.
 
 게이트웨이 배포 환경에서는 Datadog으로 텔레메트리를 내보내는 Collector가 해당 텔레메트리를 생성한 호스트에서 실행되지 않습니다. 텔레메트리가 호스트 정보 없이 게이트웨이에 도달하면 여러 호스트의 텔레메트리가 게이트웨이의 호스트 이름으로 통합되거나 각 게이트웨이 포드가 별도의 호스트로 등록될 수 있습니다.
 
 노드 수준 Collector에 호스트 정보를 추가합니다. 그런 다음 리소스 속성을 다시 탐지하지 않고 유지하도록 게이트웨이를 구성합니다.
 
-- **OpenTelemetry Collector**: Kubernetes에서 노드 수준 Collector에 `k8s_attributes` 프로세서를 패스스루 모드로 추가하고 `resource_detection` 프로세서도 추가합니다. 클라우드 Kubernetes에서는 해당 클라우드 공급자에 맞는 탐지기를 사용합니다. [Collector에서 호스트 이름 프로세서 구성](#collector-configuration)의 **Kubernetes DaemonSet -> Gateway** 예시를 참조하세요.
-- **DDOT Collector**: [DDOT 게이트웨이 설치 가이드][18]에 표시된 대로 DaemonSet 구성에 `infraattributes` 프로세서를 유지합니다.
+- **업스트림 OpenTelemetry Collector**: Kubernetes에서 노드 수준 Collector에 `k8s_attributes` 프로세서를 패스스루 모드로 추가하고 `resource_detection` 프로세서도 추가합니다. 클라우드 Kubernetes에서는 해당 클라우드 공급자에 맞는 탐지기를 사용합니다. [Collector에서 호스트 이름 프로세서 구성](#collector-configuration)의 **Kubernetes DaemonSet -> Gateway** 예시를 참조하세요.
+- **Agent's Collector**: [Agent's Collector 게이트웨이 설치 가이드][18]에 표시된 대로 DaemonSet 구성에 `infraattributes` 프로세서를 유지하세요.
 
 게이트웨이 배포에서 잘못된 호스트가 보고되는 경우 [게이트웨이 Collector가 호스트 메타데이터를 전달하지 않음][19]을 참조하세요.
 
 ### Datadog Exporter를 사용하는 기존 구성 {#existing-configurations-using-the-datadog-exporter}
 
-이는 기존 [Datadog Exporter를 사용하는 OpenTelemetry Collector 구성][20]에 적용됩니다. 새로운 Collector 구성에는 [권장 OpenTelemetry Collector 설정][21]을 사용합니다.
+이는 기존 [Datadog Exporter를 사용하는 업스트림 OpenTelemetry Collector 구성][20]에 적용됩니다. 새로운 Collector 구성에는 [권장 업스트림 OpenTelemetry Collector 설정][21]을 사용하세요.
 
 각 호스트 또는 Kubernetes 노드에서 Collector를 실행하고 [권장 설정](#opentelemetry-collector-exporting-to-datadog-over-otlp)과 동일한 방식으로 호스트 탐지를 구성합니다. 이 페이지의 [프로세서 예시](#collector-configuration)는 Datadog Exporter와 함께 사용할 수 있습니다. Amazon EKS에서의 Datadog Exporter 전체 구성 예시는 [`k8s-values.yaml`][4]을 참조하세요.
 
@@ -145,10 +158,10 @@ Datadog은 APM 트레이스 호스트 이름이 없거나, 임시 Kubernetes 포
 
 구성 요소 이름 `resource_detection` 및 `k8s_attributes`는 OpenTelemetry Collector Contrib v0.153.0 이상이 필요합니다. 이전 버전에서는 `resourcedetection` 및 `k8sattributes`를 사용합니다. 이후 버전에서는 두 이름 모두 허용됩니다.
 
-테스트를 거친 전체 구성은 [권장 OpenTelemetry Collector 설정][21]을 참조하세요.
+테스트를 거친 전체 구성은 [권장 업스트림 OpenTelemetry Collector 설정][21]을 참조하세요.
 
 {{< tabs >}}
-{{% tab "호스트" %}}
+{{% tab "Host" %}}
 
 Collector 구성에 다음을 추가합니다.
 
@@ -205,7 +218,7 @@ processors:
 
 이 예시에서는 [OpenTelemetry Collector Helm 차트][101]를 사용합니다.
 
-`values.yaml`에 다음 내용을 추가합니다. 서비스 계정 및 클러스터 역할은 `k8s_attributes` 프로세서에 포드 메타데이터에 대한 읽기 권한을 부여합니다. 클라우드가 아닌 Kubernetes에서는 `OTEL_RESOURCE_ATTRIBUTES`가 노드 이름을 호스트 이름으로 설정합니다. Helm 차트는 `OTEL_K8S_NODE_NAME`을 설정합니다.
+`values.yaml`에 다음 내용을 추가합니다. 서비스 계정 및 클러스터 역할은 `k8s_attributes` 프로세서에 포드 메타데이터에 대한 읽기 권한을 부여합니다. 클라우드가 아닌 Kubernetes 환경에서는 `OTEL_RESOURCE_ATTRIBUTES`가 노드 이름을 설정하며, Datadog은 이 이름을 호스트로 사용합니다. 텔레메트리에 `k8s.cluster.name`도 포함되어 있으면 호스트는 `<NODE_NAME>-<CLUSTER_NAME>`입니다. Helm 차트는 `OTEL_K8S_NODE_NAME`을 설정합니다.
 
 ```yaml
 extraEnvs:
@@ -448,7 +461,7 @@ processors:
 {{% /tab %}}
 {{< /tabs >}}
 
-### 수집된 데이터 {#data-collected}
+### 수집되는 데이터 {#data-collected}
 
 다음 표는 이러한 프로세서가 추가할 수 있는 리소스 속성을 나열합니다. **Datadog 태그** 열에는 Datadog이 해당 속성을 기반으로 생성하는 태그가 있는 경우 그 태그가 표시됩니다.
 
@@ -456,39 +469,39 @@ processors:
 
 | OpenTelemetry 속성 | Datadog 태그 | 프로세서 |
 |---|---|---|
-| `host.arch` |  | `resource_detection`(`system`) |
+| `host.arch` |  | `resource_detection` (`system`) |
 | `host.name` |  | `resource_detection`(`system` 또는 클라우드 탐지기) |
-| `host.id` |  | `resource_detection`(클라우드 탐지기) |
-| `host.cpu.vendor.id` |  | `resource_detection`(`system`) |
-| `host.cpu.family` |  | `resource_detection`(`system`) |
-| `host.cpu.model.id` |  | `resource_detection`(`system`) |
-| `host.cpu.model.name` |  | `resource_detection`(`system`) |
-| `host.cpu.stepping` |  | `resource_detection`(`system`) |
-| `host.cpu.cache.l2.size` |  | `resource_detection`(`system`) |
-| `os.description` |  | `resource_detection`(`system`) |
-| `os.type` |  | `resource_detection`(`system`) |
-| `cloud.provider` | `cloud_provider` | `resource_detection`(클라우드 탐지기) |
-| `cloud.platform` |  | `resource_detection`(클라우드 탐지기) |
-| `cloud.account.id` |  | `resource_detection`(클라우드 탐지기) |
-| `cloud.region` | `region` | `resource_detection`(클라우드 탐지기) |
-| `cloud.availability_zone` | `zone` | `resource_detection`(클라우드 탐지기) |
+| `host.id` |  | `resource_detection` (클라우드 탐지기) |
+| `host.cpu.vendor.id` |  | `resource_detection` (`system`) |
+| `host.cpu.family` |  | `resource_detection` (`system`) |
+| `host.cpu.model.id` |  | `resource_detection` (`system`) |
+| `host.cpu.model.name` |  | `resource_detection` (`system`) |
+| `host.cpu.stepping` |  | `resource_detection` (`system`) |
+| `host.cpu.cache.l2.size` |  | `resource_detection` (`system`) |
+| `os.description` |  | `resource_detection` (`system`) |
+| `os.type` |  | `resource_detection` (`system`) |
+| `cloud.provider` | `cloud_provider` | `resource_detection` (클라우드 탐지기) |
+| `cloud.platform` |  | `resource_detection` (클라우드 탐지기) |
+| `cloud.account.id` |  | `resource_detection` (클라우드 탐지기) |
+| `cloud.region` | `region` | `resource_detection` (클라우드 탐지기) |
+| `cloud.availability_zone` | `zone` | `resource_detection` (클라우드 탐지기) |
 | `host.type` |  | `resource_detection`(클라우드 탐지기) |
-| `gcp.gce.instance.hostname` |  | `resource_detection`(`gcp`) |
-| `gcp.gce.instance.name` |  | `resource_detection`(`gcp`) |
+| `gcp.gce.instance.hostname` |  | `resource_detection` (`gcp`) |
+| `gcp.gce.instance.name` |  | `resource_detection` (`gcp`) |
 | `k8s.cluster.name` | `kube_cluster_name` | `resource_detection`(클라우드 Kubernetes 탐지기) |
-| `host.image.id` |  | `resource_detection`(`ec2`) |
-| `aws.ecs.cluster.arn` | `ecs_cluster_name` | `resource_detection`(`ecs`) |
-| `aws.ecs.task.arn` | `task_arn` | `resource_detection`(`ecs`) |
-| `aws.ecs.task.family` | `task_family` | `resource_detection`(`ecs`) |
-| `aws.ecs.task.revision` | `task_version` | `resource_detection`(`ecs`) |
-| `aws.ecs.launchtype` |  | `resource_detection`(`ecs`) |
-| `aws.log.group.names` |  | `resource_detection`(`ecs`) |
-| `aws.log.group.arns` |  | `resource_detection`(`ecs`) |
-| `aws.log.stream.names` |  | `resource_detection`(`ecs`) |
-| `aws.log.stream.arns` |  | `resource_detection`(`ecs`) |
-| `azure.vm.name` |  | `resource_detection`(`azure`) |
-| `azure.vm.size` |  | `resource_detection`(`azure`) |
-| `azure.vm.scaleset.name` |  | `resource_detection`(`azure`) |
+| `host.image.id` |  | `resource_detection` (`ec2`) |
+| `aws.ecs.cluster.arn` | `ecs_cluster_name` | `resource_detection` (`ecs`) |
+| `aws.ecs.task.arn` | `task_arn` | `resource_detection` (`ecs`) |
+| `aws.ecs.task.family` | `task_family` | `resource_detection` (`ecs`) |
+| `aws.ecs.task.revision` | `task_version` | `resource_detection` (`ecs`) |
+| `aws.ecs.launchtype` |  | `resource_detection` (`ecs`) |
+| `aws.log.group.names` |  | `resource_detection` (`ecs`) |
+| `aws.log.group.arns` |  | `resource_detection` (`ecs`) |
+| `aws.log.stream.names` |  | `resource_detection` (`ecs`) |
+| `aws.log.stream.arns` |  | `resource_detection` (`ecs`) |
+| `azure.vm.name` |  | `resource_detection` (`azure`) |
+| `azure.vm.size` |  | `resource_detection` (`azure`) |
+| `azure.vm.scaleset.name` |  | `resource_detection` (`azure`) |
 | `azure.resourcegroup.name` |  | `resource_detection`(`azure`) |
 | `k8s.namespace.name` | `kube_namespace` | `k8s_attributes` |
 | `k8s.pod.name` | `pod_name` | `k8s_attributes` |
@@ -599,18 +612,20 @@ processors:
 [6]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/exporter/datadogexporter/examples/collector.yaml
 [7]: /ko/opentelemetry/mapping/host_metadata/
 [8]: /ko/opentelemetry/mapping/hostname/
-[9]: /ko/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/
+[9]: /ko/opentelemetry/setup/agent/collector/kubernetes_daemonset/
 [10]: /ko/opentelemetry/troubleshooting/#infrastructure-tags-are-missing-from-telemetry
 [11]: /ko/opentelemetry/setup/otlp_ingest_in_the_agent/
 [12]: /ko/opentelemetry/setup/otlp_ingest/serverless/
 [13]: /ko/opentelemetry/setup/otlp_ingest/managed_platforms/
-[14]: /ko/opentelemetry/setup/ddot_collector/install/linux/
-[15]: /ko/opentelemetry/setup/ddot_collector/install/windows/
-[16]: /ko/opentelemetry/setup/ddot_collector/install/ecs_fargate/
-[17]: /ko/opentelemetry/setup/ddot_collector/install/eks_fargate/
-[18]: /ko/opentelemetry/setup/ddot_collector/install/kubernetes_gateway/
+[14]: /ko/opentelemetry/setup/agent/collector/linux/
+[15]: /ko/opentelemetry/setup/agent/collector/windows/
+[16]: /ko/opentelemetry/setup/agent/collector/ecs_fargate/
+[17]: /ko/opentelemetry/setup/agent/collector/eks_fargate/
+[18]: /ko/opentelemetry/setup/agent/collector/kubernetes_gateway/
 [19]: /ko/opentelemetry/troubleshooting/#gateway-collector-not-forwarding-host-metadata
 [20]: /ko/opentelemetry/setup/collector_exporter/datadog_exporter/
 [21]: /ko/opentelemetry/setup/collector_exporter/
 [22]: /ko/opentelemetry/setup/otlp_ingest/
 [24]: /ko/opentelemetry/setup/collector_exporter/#span-metrics-connector
+[25]: /ko/opentelemetry/setup/collector_exporter/#serverless-and-task-based-runtimes
+[26]: /ko/opentelemetry/setup/ddot_collector/kubernetes/

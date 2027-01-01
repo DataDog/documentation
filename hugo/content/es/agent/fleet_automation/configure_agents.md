@@ -1,36 +1,33 @@
 ---
-description: Implemente y gestione la configuración del Datadog Agent a escala con
-  Fleet Automation.
+description: Implemente y gestione la configuración de los Datadog Agents y sus Collectors
+  a escala con Fleet Automation.
 further_reading:
 - link: /agent/fleet_automation/
   tag: Documentación
   text: Fleet Automation
+- link: /agent/fleet_automation/otel_collectors/
+  tag: Documentación
+  text: Gestione los OpenTelemetry Collectors
 - link: /api/latest/fleet-automation/
   tag: Documentación
   text: API de Fleet Automation
 title: Configurar Agents
 ---
-Utilice [Fleet Automation][3] para implementar y gestionar la configuración del Datadog Agent a escala. Aplique cambios de configuración a través de flujos de trabajo guiados en la interfaz de usuario o con archivos YAML personalizados. También puede aplicar actualizaciones de configuración [a través de la API de Fleet Automation](#configure-agents-with-the-api). Para gestionar los ajustes del Agent con Fleet Automation, consulte [Campos de configuración de datadog.yaml admitidos][11].
+Utilice [Fleet Automation][3] para implementar y gestionar la configuración de los Datadog Agents y sus Collectors a escala. Aplique cambios de configuración a través de flujos de trabajo guiados en la interfaz de usuario o con archivos YAML personalizados. También puede aplicar actualizaciones de configuración [a través de la API de Fleet Automation](#configure-agents-with-the-api). Para gestionar los ajustes del Agent con Fleet Automation, consulte [Campos de configuración de datadog.yaml admitidos][11].
 
-Puede configurar:
+## Requisitos previos {#prerequisites}
 
-* [Agents ejecutándose en servidores](#configure-host-based-agents)
-* (En versión preliminar) [Agents ejecutándose en clústeres de Kubernetes gestionados por el Datadog Operator](#configure-the-agent-on-kubernetes)
-
-## Configure Agents que se ejecutan en servidores {#configure-host-based-agents}
-
-### Requisitos previos {#prerequisites}
-
-- [Remote Configuration][9] habilitada para su organización y la clave de API del Agent
-- [Remote updates][12] habilitadas en el Agent de cada VM de destino (`remote_updates: true`)
-- Agent versión 7.73+ para la configuración de Agent y OTel Collector (versión 7.76+ para configurar integraciones y secretos). Para actualizar sus Agents, consulte [Upgrade Agents][10].
-- VMs de Linux instaladas con el script de instalación o el rol de Ansible de Datadog, o VMs de Windows
+- [Remote Configuration][9] habilitada para su organización y para la clave de API que utilizan sus Agents. Ambas están habilitadas de forma predeterminada.
+- Agent de la versión 7.73 o posterior. La configuración del Collector del Agent requiere la versión 7.83.1 o posterior del Agent. La configuración de integraciones que utilizan secretos requiere la versión 7.76 o posterior del Agent. Para actualizar sus Agents y sus Collectors, consulte [Upgrade Agents][10].
+- VMs de Linux instaladas con el script de instalación o Ansible Datadog Role, o VMs de Windows.
 
 {{< callout url="https://www.datadoghq.com/product-preview/modify-tags-fleet-automation/" header="¡Únase a la vista previa!" >}}
 La gestión de etiquetas del Datadog Agent con Fleet Automation está en versión preliminar. Si le interesa esta función, complete el formulario para solicitar acceso.
 {{< /callout >}}
 
-### Configure varios Agents {#configure-multiple-agents}
+## Configure varios Agents y sus Collectors {#configure-multiple-agents-and-their-collectors}
+
+Para configurar el Collector del Agent con YAML, consulte [Configure the Agent's Collector][13].
 
 1. En Fleet Automation, abra la pestaña [Configuration][1] y haga clic en {{< ui >}}Configure Agents{{< /ui >}}.
 1. Defina el contexto de la configuración para los Agents de destino. Filtre por información de servidor o etiquetas para dirigirse a un grupo específico.
@@ -44,7 +41,9 @@ La gestión de etiquetas del Datadog Agent con Fleet Automation está en versió
 1. Revise el plan de implementación para confirmar los Agents incluidos en el contexto y la configuración de la implementación, como la simultaneidad del despliegue.
 1. Haga clic en {{< ui >}}Deploy Configuration{{< /ui >}} para iniciar la implementación y realizar un seguimiento de su progreso desde la [página Implementaciones][2].
 
-### Edite la configuración de un solo Agent {#edit-the-configuration-of-a-single-agent}
+## Edite la configuración de un solo Agent o su Collector {#edit-the-configuration-of-a-single-agent-or-its-collector}
+
+**Nota**: La edición de la configuración del Collector del Agent está en Preview y requiere la versión 7.83.1 o posterior del Agent. Para solicitar acceso, consulte [Configure the Agent's Collector][13].
 
 1. Navegue a [Fleet View][3]. 
 
@@ -61,33 +60,6 @@ La gestión de etiquetas del Datadog Agent con Fleet Automation está en versió
 El ejemplo a continuación muestra el campo `logs_enabled` cambiado de `false` a `true`, lo que habilita la recopilación de registros en el Agent después de la implementación.
 
 {{< img src="/agent/fleet_automation/agent_remote_management_single_agent_config2.png" alt="Edite e implemente cambios en la configuración del Agent." style="width:90%;" >}}
-
-## Configure el Agent en Kubernetes {#configure-the-agent-on-kubernetes}
-
-{{< callout url="https://www.datadoghq.com/product-preview/configure-agent-kubernetes-operator/" header="¡Únase a la vista previa!" >}}
-La configuración de Agents de Kubernetes con el Datadog Operator en Fleet Automation está en versión preliminar (Preview). Si le interesa esta función, complete el formulario para solicitar acceso.
-{{< /callout >}}
-
-Utilice Fleet Automation para editar el `DatadogAgent` recurso personalizado para un clúster de Kubernetes gestionado por el Operator. Por ejemplo, puede habilitar o ajustar APM, la recopilación de registros y el monitoreo de procesos sin aplicar manualmente un manifiesto actualizado al clúster.
-
-### Requisitos previos {#prerequisites-1}
-
-- El Datadog Agent se está ejecutando en el clúster de Kubernetes.
-- Datadog Operator v1.27 o posterior gestiona el despliegue del Agent.
-- Remote Configuration está habilitada para la clave de API utilizada por el Agent.
-- El Operator está configurado para aceptar actualizaciones remotas. Para conocer los ajustes necesarios del Operator, las claves de API y de aplicación, y los requisitos del nombre del clúster, consulte [Requisitos previos para la vista de Kubernetes][13].
-
-### Edite la configuración del clúster {#edit-the-cluster-configuration}
-
-1. Navegue a [Fleet View][3].
-1. En {{< ui >}}View by infra type{{< /ui >}}, cambie a la vista de Kubernetes.
-1. Seleccione el clúster que desea configurar y, a continuación, abra la pestaña {{< ui >}}Configuration{{< /ui >}}.
-1. Haga clic en {{< ui >}}Edit{{< /ui >}} y actualice la configuración de `DatadogAgent`.
-1. Revise los cambios y, a continuación, haga clic en {{< ui >}}Deploy Changes{{< /ui >}}.
-
-Fleet Automation inicia el cambio y Remote Configuration lo transmite al clúster. El Datadog Operator actualiza el recurso `DatadogAgent` y despliega la configuración en los pods del Agent. Si el despliegue no se completa correctamente, el Operator restaura automáticamente la configuración anterior.
-
-**Nota**: Fleet Automation no admite la edición de valores de Helm Chart.
 
 ## Configure Agents con la API {#configure-agents-with-the-api}
 
@@ -126,12 +98,11 @@ Para obtener instrucciones sobre el uso de repositorios reflejados o aislados (a
 [2]: https://app.datadoghq.com/fleet/deployments
 [3]: https://app.datadoghq.com/fleet
 [4]: /es/api/latest/fleet-automation/
-[5]: /es/agent/fleet_automation/fleet_view/#view-agent-audit-trail-events
+[5]: /es/agent/fleet_automation/fleet_view/#view-audit-trail-events
 [6]: /es/agent/configuration/proxy/
 [7]: /es/containers/guide/sync_container_images/
 [8]: /es/agent/guide/installing-the-agent-on-a-server-with-limited-internet-connectivity/
 [9]: /es/agent/guide/setup_remote_config
 [10]: /es/agent/fleet_automation/upgrade_agents/
 [11]: /es/agent/fleet_automation/supported_datadog_yaml_fields/
-[12]: /es/agent/guide/setup_remote_config/#enable-remote-agent-management
-[13]: /es/agent/fleet_automation/fleet_view/#prerequisites-for-kubernetes-view
+[13]: /es/agent/fleet_automation/otel_collectors/#configure-the-agents-collector

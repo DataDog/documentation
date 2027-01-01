@@ -6,26 +6,24 @@ further_reading:
   text: GitHub 통합에 대해 알아보기
 - link: /integrations/gitlab-source-code/
   tag: 설명서
-  text: GitLab 소스 코드 통합에 대해 알아보기
+  text: GitLab Source Code Integration에 대해 알아보기
 - link: /integrations/azure-devops-source-code/
-  tag: 문서
-  text: Azure DevOps 소스 코드 통합에 대해 알아보기
+  tag: 설명서
+  text: Azure DevOps Source Code Integration에 대해 알아보기
 - link: /integrations/bitbucket-source-code/
   tag: 설명서
-  text: Bitbucket 소스 코드 통합에 대해 알아보기
+  text: Bitbucket Source Code Integration에 대해 알아보기
 title: 소스 코드 관리 공급자
 ---
-## 개요 {#overview}
-
 대부분의 소스 코드 관련 기능을 사용하려면 Datadog의 자체 소스 코드 관리(SCM) 공급자 통합을 통해 Git 리포지토리를 Datadog에 연결해야 합니다. 리포지토리를 연결하면, Datadog은 리포지토리에 대한 반복적인 요청을 줄이고 기능 성능을 지원하기 위해 최대 7일 동안 리포지토리 콘텐츠를 저장할 수 있습니다.
 
 ## 소스 코드 관리 공급자 {#source-code-management-providers}
 
 {{< site-region region="gov,gov2" >}}
-<div class="alert alert-danger">선택한 사이트에서는 GitLab 소스 코드 통합이 지원되지 않습니다({{< region-param key="dd_site_name" >}})에서 지원되지 않습니다. GovCloud에서는 소스 코드 연결을 위해 <a href="/integrations/github/">GitHub 통합</a>을 사용하세요.</div>
+<div class="alert alert-danger">선택한 사이트에서는 GitLab 소스 코드 통합이 지원되지 않습니다({{< region-param key="dd_site_name" >}}). GovCloud에서는 소스 코드 연결을 위해 <a href="/integrations/github/">GitHub 통합</a>을 사용하세요.</div>
 {{< /site-region >}}
 
-Datadog은 아래 나열된 SCM 공급자에 대해 다음 기능을 지원합니다. 각 기능에 대한 자세한 사항은 [기능][1]을 참조하세요.
+Datadog은 아래 나열된 SCM 공급자에 대해 다음 기능을 지원합니다. 자세한 내용은 [코드 스니펫 및 컨텍스트 링크][1]와 [PR Comments][2]를 참조하세요.
 
 | 기능 | GitHub | GitLab | Azure DevOps | Bitbucket |
 |---|---|---|---|---|
@@ -89,7 +87,7 @@ Azure DevOps 조직의 리포지토리는 Azure DevOps Services(SaaS)에서 지�
 Bitbucket 워크스페이스의 리포지토리는 Bitbucket Cloud(SaaS)에서 지원됩니다. Bitbucket Server 및 Bitbucket Data Center(온프레미스)는 <strong>지원되지 않습니다</strong>.
 </div>
 
-[Bitbucket integration][103]은 저장소 이벤트를 수집합니다.
+[Bitbucket 통합][103]은 저장소 이벤트를 수집합니다.
 
 [통합 타일][101]을 사용하거나 다른 Datadog 제품을 온보딩하는 동안 Datadog의 [Bitbucket Cloud 소스 코드 통합][102]을 설치하여 Bitbucket Cloud 리포지토리에 연결하세요.
 
@@ -133,4 +131,5 @@ Successfully synced git DB in 3.579 seconds.
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /ko/source_code/features/
+[1]: /ko/source_code/snippets-and-links/
+[2]: /ko/source_code/pr-comments/

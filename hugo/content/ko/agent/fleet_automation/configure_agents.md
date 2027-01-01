@@ -1,35 +1,32 @@
 ---
-description: Fleet Automation을 사용하여 규모에 맞게 Datadog Agent 구성을 롤아웃하고 관리하세요.
+description: Fleet Automation을 사용하여 Datadog Agent와 해당 Collector의 구성을 대규모로 배포하고 관리하세요.
 further_reading:
 - link: /agent/fleet_automation/
-  tag: 문서
+  tag: 설명서
   text: Fleet Automation
+- link: /agent/fleet_automation/otel_collectors/
+  tag: 설명서
+  text: OpenTelemetry Collector 관리
 - link: /api/latest/fleet-automation/
-  tag: 문서
+  tag: 설명서
   text: Fleet Automation API
 title: Agent 구성
 ---
-[Fleet Automation][3]을 사용하여 규모에 맞게 Datadog Agent 구성을 롤아웃하고 관리하세요. UI에서 가이드가 있는 워크플로를 통해, 또는 사용자 지정 YAML 파일을 사용해 구성 변경 사항을 적용합니다. 구성 업데이트를 [Fleet Automation API를 통해](#configure-agents-with-the-api) 적용할 수도 있습니다. Fleet Automation으로 관리할 수 있는 Agent 설정은 [지원되는 datadog.yaml 구성 필드][11]를 참조하세요.
+[Fleet Automation][3]을 사용하여 Datadog Agent와 해당 Collector의 구성을 대규모로 배포하고 관리하세요. UI에서 가이드가 있는 워크플로를 통해, 또는 사용자 지정 YAML 파일을 사용해 구성 변경 사항을 적용합니다. 구성 업데이트를 [Fleet Automation API를 통해](#configure-agents-with-the-api) 적용할 수도 있습니다. Fleet Automation으로 관리할 수 있는 Agent 설정은 [지원되는 datadog.yaml 구성 필드][11]를 참조하세요.
 
-다음 항목을 구성할 수 있습니다.
+## 전제 조건 {#prerequisites}
 
-* [호스트에서 실행 중인 Agent](#configure-host-based-agents)
-* (미리 보기) [Datadog Operator가 관리하는 Kubernetes 클러스터에서 실행 중인 Agent](#configure-the-agent-on-kubernetes)
+- 조직과 Agent가 사용하는 API 키에 [Remote Configuration][9]이 활성화되어 있어야 합니다. 둘 다 기본적으로 활성화되어 있습니다.
+- Agent 버전 7.73 이상. Agent의 Collector를 구성하려면 Agent 버전 7.83.1 이상이 필요합니다. 시크릿을 사용하는 통합을 구성하려면 Agent 버전 7.76 이상이 필요합니다. Agent와 해당 Collector를 업그레이드하려면 [Agent 업그레이드][10]를 참조하세요.
+- 설치 스크립트 또는 Ansible Datadog Role을 사용하여 설치한 Linux VM 또는 Windows VM.
 
-## 호스트 기반 Agent 구성 {#configure-host-based-agents}
-
-### 전제 조건 {#prerequisites}
-
-- 조직 및 Agent의 API 키에 대해 [Remote Configuration][9]이 활성화됨
-- [원격 업데이트][12]가 각 대상 VM Agent에서 활성화됨(`remote_updates: true`)
-- Agent 및 OTel Collector 구성에 적합한 Agent 버전 7.73 이상(통합 및 시크릿을 구성하려면 버전 7.76 이상) Agent를 업그레이드하는 방법은 [Agent 업그레이드][10]를 참조하세요.
-- 설치 스크립트 또는 Ansible Datadog Role을 사용하여 설치한 Linux VM, 또는 Windows VM
-
-{{< callout url="https://www.datadoghq.com/product-preview/modify-tags-fleet-automation/" header="미리 보기에 참여하세요!" >}}
+{{< callout url="https://www.datadoghq.com/product-preview/modify-tags-fleet-automation/" header="Join the Preview!" >}}
 Fleet Automation을 통한 Datadog Agent 태그 관리는 미리 보기로 제공되고 있습니다. 이 기능에 관심이 있다면 양식을 작성하여 액세스 권한을 요청하세요.
 {{< /callout >}}
 
-### 여러 Agent 구성 {#configure-multiple-agents}
+## 여러 Agent와 해당 Collector 구성 {#configure-multiple-agents-and-their-collectors}
+
+YAML로 Agent의 Collector를 구성하려면 [Agent의 Collector 구성][13]을 참조하세요.
 
 1. Fleet Automation에서 [구성][1] 탭을 열고 {{< ui >}}Configure Agents{{< /ui >}}를 클릭합니다.
 1. 구성의 범위를 대상 Agent로 지정합니다. 호스트 정보 또는 태그를 기준으로 필터링하여 특정 그룹을 대상으로 지정합니다.
@@ -43,7 +40,9 @@ Fleet Automation을 통한 Datadog Agent 태그 관리는 미리 보기로 제�
 1. 배포 계획을 검토하여 범위가 지정된 Agent 및 배포 설정(예: 롤아웃 동시성)을 확인합니다.
 1. {{< ui >}}Deploy Configuration{{< /ui >}}을 클릭하여 배포를 시작하고 [배포 페이지][2]에서 진행 상황을 추적합니다.
 
-### 단일 Agent의 구성 편집 {#edit-the-configuration-of-a-single-agent}
+## 단일 Agent 또는 해당 Collector의 구성 편집 {#edit-the-configuration-of-a-single-agent-or-its-collector}
+
+**참고**: Agent의 Collector 구성 편집은 현재 Preview 상태이며 Agent 7.83.1 이상이 필요합니다. 액세스를 요청하려면 [Agent의 Collector 구성][13]을 참조하세요.
 
 1. [Fleet 보기][3]로 이동합니다. 
 
@@ -61,40 +60,13 @@ Fleet Automation을 통한 Datadog Agent 태그 관리는 미리 보기로 제�
 
 {{< img src="/agent/fleet_automation/agent_remote_management_single_agent_config2.png" alt="Agent 구성 변경 사항을 편집하고 배포합니다." style="width:90%;" >}}
 
-## Kubernetes에서 Agent 구성 {#configure-the-agent-on-kubernetes}
-
-{{< callout url="https://www.datadoghq.com/product-preview/configure-agent-kubernetes-operator/" header="미리 보기에 참여하세요!" >}}
-Fleet Automation에서 Datadog Operator로 Kubernetes Agent를 구성하는 기능은 미리 보기로 제공되고 있습니다. 이 기능에 관심이 있다면 양식을 작성하여 액세스 권한을 요청하세요.
-{{< /callout >}}
-
-Fleet Automation을 사용하여 Operator가 관리하는 Kubernetes 클러스터의 `DatadogAgent` 사용자 지정 리소스를 편집하세요. 예를 들어, 업데이트된 매니페스트를 클러스터에 수동으로 적용하지 않고도 APM, 로그 수집 및 프로세스 모니터링을 활성화하거나 조정할 수 있습니다.
-
-### 전제 조건 {#prerequisites-1}
-
-- Datadog Agent가 Kubernetes 클러스터에서 실행 중입니다.
-- Datadog Operator v1.27 이상 버전이 Agent 배포를 관리합니다.
-- Agent에서 사용하는 API 키에 대해 Remote Configuration이 활성화되어 있습니다.
-- Operator가 원격 업데이트를 수락하도록 구성되어 있습니다. 필수 Operator 설정, API 및 애플리케이션 키, 클러스터 이름 요구 사항은 [Kubernetes 보기의 전제 조건][13]을 참조하세요.
-
-### 클러스터 구성 편집 {#edit-the-cluster-configuration}
-
-1. [Fleet 보기][3]로 이동합니다.
-1. {{< ui >}}View by infra type{{< /ui >}}에서 Kubernetes 보기로 전환합니다.
-1. 구성하려는 클러스터를 선택한 다음 {{< ui >}}Configuration{{< /ui >}} 탭을 엽니다.
-1. {{< ui >}}Edit{{< /ui >}}을 클릭하고 `DatadogAgent` 구성을 업데이트합니다.
-1. 변경 사항을 검토한 다음 {{< ui >}}Deploy Changes{{< /ui >}}를 클릭합니다.
-
-Fleet Automation이 변경을 시작하고 Remote Configuration이 이를 클러스터로 전송합니다. Datadog Operator가 `DatadogAgent` 리소스를 업데이트하고 Agent 포드 전체에 구성을 배포합니다. 롤아웃이 성공적으로 완료되지 않으면 Operator가 자동으로 이전 구성을 복원합니다.
-
-**참고**: Fleet Automation은 Helm Chart 값 편집을 지원하지 않습니다.
-
 ## API를 사용하여 Agent 구성 {#configure-agents-with-the-api}
 
 Fleet Automation은 프로그래밍 방식으로 구성 업데이트를 적용할 수 있는 API를 제공합니다. 필터 쿼리를 사용해 모든 호스트 그룹에 변경 사항을 배포하세요. 전체 구성 파일을 제공할 수도 있고, 대상이 지정된 패치를 제공할 수도 있습니다. 온디맨드 방식으로 구성을 푸시하거나, 기존 자동화 워크플로에 통합하세요. 자세한 정보는 [Fleet Automation API][4]를 참조하세요.
 
 **참고**: API는 모든 Agent 구성 필드를 지원하지는 않습니다. Agent 연결 또는 시크릿(`site`, `api_key` 및 기타 인증 파라미터)과 관련된 설정은 API를 통해 관리할 수 없습니다. 관리 가능한 필드는 [지원되는 datadog.yaml 구성 필드][11]를 참조하세요.
 
-## 구성 우선 순위{#configuration-precedence}
+## 구성 우선순위 {#configuration-precedence}
 
 Fleet Automation을 통해 배포된 구성 변경 사항은 대상에 따라 다른 규칙을 따릅니다.
 
@@ -125,12 +97,11 @@ Agent가 프록시를 사용하게 구성하는 방법에 관한 지침은 [Agen
 [2]: https://app.datadoghq.com/fleet/deployments
 [3]: https://app.datadoghq.com/fleet
 [4]: /ko/api/latest/fleet-automation/
-[5]: /ko/agent/fleet_automation/fleet_view/#view-agent-audit-trail-events
+[5]: /ko/agent/fleet_automation/fleet_view/#view-audit-trail-events
 [6]: /ko/agent/configuration/proxy/
 [7]: /ko/containers/guide/sync_container_images/
 [8]: /ko/agent/guide/installing-the-agent-on-a-server-with-limited-internet-connectivity/
 [9]: /ko/agent/guide/setup_remote_config
 [10]: /ko/agent/fleet_automation/upgrade_agents/
 [11]: /ko/agent/fleet_automation/supported_datadog_yaml_fields/
-[12]: /ko/agent/guide/setup_remote_config/#enable-remote-agent-management
-[13]: /ko/agent/fleet_automation/fleet_view/#prerequisites-for-kubernetes-view
+[13]: /ko/agent/fleet_automation/otel_collectors/#configure-the-agents-collector

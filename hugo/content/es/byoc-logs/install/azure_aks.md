@@ -2,30 +2,30 @@
 aliases:
 - /es/cloudprem/configure/azure_config/
 - /es/cloudprem/install/azure_aks/
-description: Aprenda a instalar y configurar BYOC Logs en Azure AKS
-title: Instale BYOC Logs en Azure AKS
+description: Aprenda a instalar y configurar BYOC for Logs en Azure AKS
+title: Instale BYOC for Logs en Azure AKS
 ---
 ## Descripción general {#overview}
 
-Este documento lo guía a través del proceso de configuración de su entorno de Azure e instalación de BYOC (Bring Your Own Cloud) Logs en Azure AKS.
+Este documento lo guía a través del proceso de configuración de su entorno de Azure e instalación de BYOC (Bring Your Own Cloud) for Logs en Azure AKS.
 
 ## Requisitos previos {#prerequisites}
 
-Antes de instalar BYOC Logs en Azure, debe configurar un conjunto de recursos de infraestructura de soporte. Estos componentes proporcionan los servicios fundamentales de cómputo, almacenamiento, base de datos y redes de los que depende BYOC Logs.
+Antes de instalar BYOC en Azure, debe configurar un conjunto de recursos de infraestructura de soporte. Estos componentes proporcionan los servicios fundamentales de cómputo, almacenamiento, base de datos y redes de los que depende BYOC.
 
 ### Requisitos de infraestructura {#infrastructure-requirements}
 Estos son los componentes que debe aprovisionar:
 
-- [**Azure Kubernetes Service (AKS)**](#azure-kubernetes-service-aks): Un clúster de AKS en ejecución dimensionado para su carga de trabajo esperada de BYOC Logs.
-- [**PostgreSQL Flexible Server**](#azure-postgresql-flexible-server): Una instancia de Azure Database for PostgreSQL que BYOC Logs utilizará para almacenar sus metadatos.
-- [**Contenedor de Blob Storage**](#blob-storage-container): Un contenedor de Azure Storage para almacenar los datos de BYOC Logs.
+- [**Azure Kubernetes Service (AKS)**](#azure-kubernetes-service-aks): un clúster de AKS en ejecución dimensionado para su carga de trabajo esperada de BYOC.
+- [**PostgreSQL Flexible Server**](#azure-postgresql-flexible-server): una instancia de Azure Database for PostgreSQL que BYOC utiliza para almacenar sus metadatos.
+- [**Contenedor de Blob Storage**](#blob-storage-container): un contenedor de Azure Storage para almacenar los datos de BYOC.
 - [**Identidad de cliente y permisos**](#client-identity-and-permissions): Una aplicación de Azure AD con acceso de lectura/escritura al contenedor de almacenamiento.
-- [**Controlador de ingreso NGINX**](#nginx-ingress-controller): Instalado en el clúster de AKS para enrutar el tráfico externo a los servicios de BYOC Logs.
-- **Datadog Agent**: Implementado en el clúster de AKS para recopilar y enviar registros a BYOC Logs.
+- [**NGINX Ingress Controller**](#nginx-ingress-controller): instalado en el clúster de AKS para enrutar el tráfico externo a los servicios de BYOC.
+- **Datadog Agent**: implementado en el clúster de AKS para recopilar y enviar registros a BYOC.
 
 ### Azure Kubernetes Service (AKS) {#azure-kubernetes-service-aks}
 
-BYOC Logs se ejecuta completamente en Kubernetes. Necesita un clúster de AKS con suficiente CPU, memoria y espacio en disco configurado para su carga de trabajo. Consulte las recomendaciones de dimensionamiento del clúster de Kubernetes para obtener orientación.
+BYOC se ejecuta completamente en Kubernetes. Necesita un clúster de AKS con suficiente CPU, memoria y espacio en disco configurado para su carga de trabajo. Consulte las recomendaciones de dimensionamiento del clúster de Kubernetes para obtener orientación.
 
 #### Implemente el clúster de AKS {#deploy-the-aks-cluster}
 
@@ -41,7 +41,7 @@ kubectl get nodes -o wide
 
 ### Azure PostgreSQL Flexible Server {#azure-postgresql-flexible-server}
 
-BYOC Logs almacena sus metadatos y configuración en una base de datos PostgreSQL. Datadog recomienda Azure Database for PostgreSQL Flexible Server. Debe ser accesible desde el clúster de AKS, idealmente con redes privadas habilitadas. Consulte las recomendaciones de dimensionamiento de Postgres para obtener más detalles.
+BYOC almacena sus metadatos y configuración en una base de datos PostgreSQL. Datadog recomienda Azure Database for PostgreSQL Flexible Server. Debe ser accesible desde el clúster de AKS, idealmente con redes privadas habilitadas. Consulte las recomendaciones de dimensionamiento de Postgres para obtener más detalles.
 
 #### Cree la base de datos PostgreSQL {#create-the-postgresql-database}
 
@@ -50,7 +50,7 @@ BYOC Logs almacena sus metadatos y configuración en una base de datos PostgreSQ
 
 #### Verifique la conectividad de la base de datos {#verify-database-connectivity}
 
-<div class="alert alert-info">Por seguridad, cree una base de datos y un usuario dedicados para BYOC Logs, y otorgue al usuario derechos únicamente en esa base de datos, no en todo el clúster.</div>
+<div class="alert alert-info">Por seguridad, cree una base de datos y un usuario dedicados para BYOC, y otorgue al usuario derechos únicamente en esa base de datos, no en todo el clúster.</div>
 
 Conéctese a su base de datos PostgreSQL desde dentro de la red de AKS utilizando el cliente de PostgreSQL, `psql`. Primero, inicie un pod interactivo en su clúster de Kubernetes utilizando una imagen que incluya `psql`:
 
@@ -84,7 +84,7 @@ Type "help" for help.
 
 ### Contenedor de Blob Storage {#blob-storage-container}
 
-BYOC Logs utiliza Azure Blob Storage para persistir los registros. Cree un contenedor dedicado para este propósito.
+BYOC utiliza Azure Blob Storage para persistir los registros. Cree un contenedor dedicado para este propósito.
 
 #### Cree un contenedor de Blob Storage {#create-a-blob-storage-container}
 Utilice un contenedor dedicado por entorno (por ejemplo, `byoc-logs-prod`, `byoc-logs-staging`) y asigne roles RBAC de privilegios mínimos a nivel de contenedor, en lugar de hacerlo en el ámbito de la cuenta de almacenamiento.
@@ -94,7 +94,7 @@ Utilice un contenedor dedicado por entorno (por ejemplo, `byoc-logs-prod`, `byoc
 
 ### Identidad de cliente y permisos {#client-identity-and-permissions}
 
-Se debe otorgar acceso de lectura/escritura a una aplicación de Azure AD para el contenedor de Blob Storage. Registre una aplicación dedicada para BYOC Logs y asigne a la entidad de servicio correspondiente el rol `Contributor` en el contenedor de Blob Storage creado anteriormente.
+Se debe otorgar acceso de lectura/escritura a una aplicación de Azure AD para el contenedor de Blob Storage. Registre una aplicación dedicada para BYOC y asigne a la entidad de servicio correspondiente el rol `Contributor` en el contenedor de Blob Storage creado anteriormente.
 
 #### Registre la aplicación {#register-the-application}
 [Registre una aplicación en Microsoft Entra ID][8]
@@ -106,15 +106,15 @@ Se debe otorgar acceso de lectura/escritura a una aplicación de Azure AD para e
 
 #### Controlador de entrada NGINX público {#public-nginx-ingress-controller}
 
-La entrada pública es esencial para permitir que Datadog administre y consulte los clústeres de BYOC Logs a través de la internet pública. Proporciona acceso seguro a la API gRPC de BYOC Logs a través de los siguientes mecanismos:
+El ingress público es esencial para permitir que Datadog administre y consulte los clústeres de BYOC a través de internet pública. Proporciona acceso seguro a la API gRPC de BYOC a través de los siguientes mecanismos:
 - Crea un equilibrador de carga de Azure orientado a internet que acepta tráfico de los servicios de Datadog
 - Implementa cifrado TLS con terminación a nivel del controlador de entrada
-- Utiliza HTTP/2 (gRPC) para la comunicación entre Datadog y los clústeres BYOC Logs
+- Utiliza HTTP/2 (gRPC) para la comunicación entre Datadog y los clústeres de BYOC
 - Requiere autenticación TLS mutua (mTLS) donde los servicios de Datadog deben presentar certificados de cliente válidos
-- Configura el controlador en modo de paso a través de TLS para reenviar certificados de cliente a los pods BYOC Logs con el encabezado `ssl-client-cert`
+- Configura el controlador en modo TLS passthrough para reenviar los certificados de cliente a los pods de BYOC con el encabezado `ssl-client-cert`
 - Rechaza las solicitudes a las que les falten certificados de cliente válidos o el encabezado de certificado
 
-Utilice el siguiente archivo de valores de Helm `nginx-public.yaml` para crear el controlador de ingreso NGINX público:
+Utilice el siguiente `nginx-public.yaml` archivo de valores de Helm para crear el NGINX Ingress Controller público:
 
 {{< code-block lang="yaml" filename="nginx-public.yaml" >}}
 controller:
@@ -201,10 +201,10 @@ Opcionalmente, puede agregar una entrada DNS que apunte a la IP del balanceador 
 
 ## Pasos de instalación {#installation-steps}
 
-1. [Instale el chart de Helm de BYOC Logs](#install-the-byoc-logs-helm-chart)
+1. [Instale el chart de Helm de BYOC](#install-the-byoc-logs-helm-chart)
 2. [Verifique la instalación](#verification)
 
-## Instale el chart de Helm de BYOC Logs {#install-the-byoc-logs-helm-chart}
+## Instale el chart de Helm de BYOC {#install-the-byoc-logs-helm-chart}
 
 1. Agregue y actualice el repositorio de Helm de Datadog:
    ```shell
@@ -227,7 +227,7 @@ Opcionalmente, puede agregar una entrada DNS que apunte a la IP del balanceador 
    kubectl config set-context --current --namespace=byoc-logs
    ```
 
-1. Almacene su clave de Datadog API como un secreto de Kubernetes:
+1. Almacene su clave de API de Datadog como un secreto de Kubernetes:
 
    ```shell
    kubectl create secret generic datadog-secret \
@@ -305,10 +305,12 @@ azure:
      create: true
      name: byoc-logs
 
-# BYOC Logs node configuration
+# BYOC node configuration
 config:
+  # A meaningful, stable name that identifies the cluster in Datadog.
+  cluster_id: <CLUSTER_ID>
   # The root URI where index data is stored. This should be an Azure path.
-  # All indexes created in BYOC Logs are stored under this location.
+  # All indexes created in BYOC are stored under this location.
   default_index_root_uri: azure://<CONTAINER_NAME>/indexes
 
 # Internal ingress configuration
@@ -317,7 +319,7 @@ config:
 # Additional annotations can be added to customize the ALB behavior.
 ingress:
   # The internal ingress is used by Datadog Agents and other collectors running outside
-  # the Kubernetes cluster to send their logs to BYOC Logs.
+  # the Kubernetes cluster to send their logs to BYOC.
   internal:
     enabled: true
     ingressClassName: nginx-internal
@@ -380,7 +382,7 @@ indexer:
 
 ### Verifique el estado de la implementación {#check-deployment-status}
 
-Verifique que todos los componentes de BYOC Logs estén en ejecución:
+Verifique que todos los componentes de BYOC estén en ejecución:
 
 ```shell
 kubectl get pods -n <NAMESPACE_NAME>
@@ -390,7 +392,7 @@ kubectl get services -n <NAMESPACE_NAME>
 
 ## Desinstalar {#uninstall}
 
-Para desinstalar BYOC Logs, ejecute el siguiente comando:
+Para desinstalar BYOC, ejecute el siguiente comando:
 
 ```shell
 helm uninstall <RELEASE_NAME>
@@ -398,7 +400,7 @@ helm uninstall <RELEASE_NAME>
 
 ## Próximo paso {#next-step}
 
-**[Configure la ingesta de registros con el Datadog Agent][10]** - Configure el Datadog Agent para enviar registros a BYOC Logs
+**[Configure la ingesta de registros con el Datadog Agent][10]** - Configure el Datadog Agent para enviar registros a BYOC
 
 [2]: https://learn.microsoft.com/en-us/azure/aks/learn/quick-kubernetes-deploy-cli
 [3]: https://learn.microsoft.com/en-us/azure/aks/learn/quick-kubernetes-deploy-terraform?pivots=development-environment-azure-cli

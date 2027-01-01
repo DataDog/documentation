@@ -97,6 +97,14 @@ La vue {{< ui >}}Endpoints{{< /ui >}} affiche un graphique de topologie ainsi qu
 
 {{< img src="/network_device_monitoring/network_topology_map/network_topology_map_endpoints.png" alt="L'onglet Dependencies sur la page de périphérique NDM avec l'onglet Endpoints sélectionné, affichant un graphique de topologie avec cinq périphériques des utilisateurs finaux connectés, dont la vue détaillée d'un périphérique est ouverte, ainsi qu'un tableau avec plus de détails sur les périphériques connectés." style="width:100%;" >}}
 
+### Network Path {#network-paths}
+
+L'onglet {{< ui >}}Network paths{{< /ui >}} sur la page de l'appareil NDM affiche les [Network Path][13] qui passent par l'appareil. La liste affiche la source et la destination de chaque chemin, ainsi que sa joignabilité moyenne et sa latence moyenne. Cliquez sur un chemin pour afficher plus de détails. 
+
+Le graphique de topologie affiche les sources et les destinations de chaque chemin qui passe par l'appareil sélectionné.
+
+Cliquez sur {{< ui >}}View tests{{< /ui >}} pour ouvrir les tests associés dans Network Path.
+
 ### Métriques {#metrics}
 
 Cliquez sur l'onglet {{< ui >}}Metrics{{< /ui >}} dans la vue de périphérique NDM pour voir les métriques clés du périphérique, notamment l'utilisation du processeur, l'utilisation de la mémoire et le débit. Les statistiques récapitulatives sont affichées en haut, et chaque métrique est présentée sous forme de graphique au fil du temps. Cliquez sur {{< ui >}}View all metrics{{< /ui >}} pour explorer la liste complète des métriques collectées.
@@ -210,7 +218,7 @@ sudo -u dd-agent datadog-agent snmp walk <DEVICE_IP> 1.3.6.1.4.1.9.9.23
 
 ### Connexions ou liens manquants {#missing-connections-or-links}
 
-Si votre périphérique expose des données de topologie avec LLDP ou CDP mais que certaines connexions sont manquantes, vérifiez que la sélection {{< ui >}}Unmonitored Device{{< /ui >}} est désactivée.
+Si votre appareil expose des données de topologie avec LLDP ou CDP mais que certaines connexions sont manquantes, vérifiez que la sélection {{< ui >}}Unmonitored Device{{< /ui >}} est activée (cochée). Les connexions aux appareils non surveillés ne s'affichent que lorsque cette option est activée.
 
 ### Périphériques non surveillés apparaissant sur la carte {#unmonitored-devices-showing-on-map}
 
@@ -239,9 +247,9 @@ La résolution de périphérique peut échouer si le périphérique n'est pas su
 
 NDM fournit plusieurs outils de visualisation pour surveiller votre infrastructure :
 
-- **[Device Geomap][9]** : Visualisez la répartition géographique des périphériques sur les différents sites pour identifier les problèmes régionaux et les lacunes de couverture.
-- **[Device Overview][10]** : Accédez à des métriques détaillées et aux données de performance pour chaque périphérique.
-- **[NetFlow Monitoring][1]** : Analysez les flux de trafic et l'utilisation de la bande passante sur votre réseau.
+- **[Device Geomap][9]** : Visualisez la répartition géographique des périphériques sur les différents sites pour identifier les problèmes régionaux et les lacunes de couverture.
+- **[Device Overview][10]** : Accédez à des métriques détaillées et aux données de performance pour chaque périphérique.
+- **[NetFlow Monitoring][1]** : Analysez les flux de trafic et l'utilisation de la bande passante sur votre réseau.
 
 ## Pour aller plus loin {#further-reading}
 
@@ -259,3 +267,4 @@ NDM fournit plusieurs outils de visualisation pour surveiller votre infrastructu
 [10]: https://app.datadoghq.com/devices
 [11]: https://app.datadoghq.com/devices/netflow
 [12]: /fr/infrastructure/end_user_device_monitoring/
+[13]: /fr/network_monitoring/network_path/

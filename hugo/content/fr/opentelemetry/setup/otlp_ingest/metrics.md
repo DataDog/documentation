@@ -52,7 +52,7 @@ Pour exporter des données de métriques OTLP vers l'endpoint d'ingestion de mé
    - Configurez les en-têtes HTTP requis.
 1. (Facultatif) [Définissez l'en-tête `dd-otel-metric-config` HTTP](#optional-configure-the-metric-translator) pour configurer le comportement du traducteur de métriques.
 
-<div class="alert alert-info">À partir du 1er septembre 2026, l'endpoint d'ingestion de métriques OTLP stocke nativement les histogrammes à buckets explicites et exponentiels, en conservant leurs buckets d'origine. Datadog calcule les centiles à partir de ces buckets. Metrics Summary et Metrics Explorer affichent le type de chaque histogramme : Histogramme explicite ou Histogramme exponentiel. Les requêtes de distribution sur vos métriques d'histogramme fonctionnent sans modification. L'endpoint ignore les champs <code>histograms</code> et <code>summaries</code> dans l'en-tête <a href="#optional-configure-the-metric-translator"><code>dd-otel-metric-config</code> </a>.</div>
+<div class="alert alert-info">À partir du 1er septembre 2026, l'endpoint d'ingestion de métriques OTLP stocke nativement les histogrammes à buckets explicites et exponentiels, en conservant leurs buckets d'origine. Datadog calcule les centiles à partir de ces buckets. Metrics Catalog et Metrics Explorer affichent le type de chaque histogramme : Explicit Histogram ou Exponential Histogram. Les requêtes de distribution sur vos métriques d'histogramme fonctionnent sans modification. L'endpoint ignore les champs <code>histograms</code> et <code>summaries</code> dans l'en-tête <a href="#optional-configure-the-metric-translator"><code>dd-otel-metric-config</code> en-tête</a>.</div>
 
 ### Configurez l'exportateur {#configure-the-exporter}
 
@@ -64,7 +64,7 @@ Le processus diffère selon que vous utilisez une instrumentation automatique ou
 
 #### Assurez-vous que seules les métriques delta sont envoyées {#ensure-only-delta-metrics-are-sent}
 
-L'endpoint d'ingestion de métriques OTLP de Datadog n'accepte que les métriques **delta**. Si vous tentez d'envoyer des métriques **cumulatives** (la valeur par défaut dans la plupart des SDK), vous recevrez une erreur. Assurez-vous de configurer votre SDK ou Collector OpenTelemetry pour produire des métriques delta.
+L'endpoint d'ingestion de métriques OTLP de Datadog nécessite une temporalité **delta** pour les sommes monotones, les histogrammes et les histogrammes exponentiels. Cela inclut les métriques provenant des instruments Counter et Histogram, que la plupart des SDK exportent par défaut en tant que **cumulatives**. Si vous les envoyez en tant que cumulatives, l'endpoint renvoie une réponse de succès mais les ignore, elles n'apparaissent donc pas dans Datadog. L'endpoint stocke les sommes non monotones cumulatives, telles que les métriques UpDownCounter, en tant que jauges. Configurez votre SDK ou Collector OpenTelemetry pour exporter des métriques delta.
 
 - Pour les [langages pris en charge][7], définissez la variable d'environnement `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` sur `delta`.
 - Sinon, définissez la préférence de temporalité dans votre code. Pour plus d'informations, lisez [Configurer la temporalité delta dans OpenTelemetry][5].
@@ -183,16 +183,16 @@ S'il est défini sur `true`, transforme tous les attributs de ressource en étiq
 
 `instrumentation_scope_metadata_as_tags`
 : **Type**: Booléen <br>
-**Par défaut** : `false` <br>
+**Par défaut** : `false` <br>
 S'il est défini sur `true`, ajoute le nom et la version du périmètre d'instrumentation qui a créé une métrique aux tags de métrique.
 
 `histograms.mode`
-: **Type** : Chaîne <br>
+: **Type** : Chaîne <br>
 **Obsolète** : Ignoré à partir du 1er septembre 2026. Datadog stocke les histogrammes nativement, quel que soit ce paramètre. <br>
 Mode d'exportation des histogrammes. Les valeurs valides sont :
   - `distributions` : envoie les histogrammes en tant que distributions Datadog.
-  - `counters` : envoie les histogrammes en tant que compteurs Datadog, une métrique par bucket.
-  - `nobuckets` : n'envoie aucune métrique d'histogramme de bucket.
+  - `counters` : envoie les histogrammes en tant que compteurs Datadog, une métrique par bucket.
+  - `nobuckets` : n'envoie aucune métrique d'histogramme de bucket.
 
 `histograms.send_aggregation_metrics`
 : **Type** : Booléen <br>
@@ -200,13 +200,13 @@ Mode d'exportation des histogrammes. Les valeurs valides sont :
 S'il est défini sur `true`, écrit des métriques supplémentaires `.sum`, `.count`, `.min` et `.max` pour les histogrammes.
 
 `summaries.mode`
-: **Type** : Chaîne <br>
-**Obsolète** : Ignoré à partir du 1er septembre 2026. <br>
+: **Type** : Chaîne <br>
+**Obsolète** : Ignoré à partir du 1er septembre 2026. <br>
 Mode d'exportation des résumés OTLP. Les valeurs valides sont :
-  - `noquantiles` : n'envoie aucune métrique `.quantile`. Les métriques `.sum` et `.count` sont toujours envoyées.
-  - `gauges` : envoie les métriques `.quantile` sous forme de jauges taguées par quantile.
+  - `noquantiles` : n'envoie aucune métrique `.quantile`. Les métriques `.sum` et `.count` sont toujours envoyées.
+  - `gauges` : envoie les métriques `.quantile` sous forme de jauges taguées par quantile.
 
-Par exemple :
+Par exemple :
 
 ```json
 {
@@ -257,21 +257,27 @@ Pour un déploiement en production utilisant OpenTelemetry Collector Contrib, ut
 Si vous recevez une erreur `403 Forbidden` lors de l'envoi de métriques à l'endpoint d'ingestion de métriques OTLP de Datadog, cela indique l'un des problèmes suivants :
 
 - L'URL d'endpoint est incorrecte pour votre organisation.  
-   **Solution** : Utilisez l'URL d'endpoint correcte pour votre organisation. Votre site est {{< region-param key=dd_datacenter code="true" >}}, vous devez donc utiliser le {{< region-param key="otlp_metrics_endpoint" code="true" >}} endpoint.
+   **Solution** : Utilisez l'URL d'endpoint correcte pour votre organisation. Votre site est {{< region-param key=dd_datacenter code="true" >}}, vous devez donc utiliser le {{< region-param key="otlp_metrics_endpoint" code="true" >}} endpoint.
 
 ### Erreur : 413 Request Entity Too Large {#error-413-request-entity-too-large}
 
-Si vous recevez une erreur `413 Request Entity Too Large` lors de l'envoi de métriques à l'endpoint d'ingestion de métriques OTLP de Datadog, cela indique que la taille de la charge utile envoyée par l'exportateur OTLP dépasse la limite de 512 KiB (compressée) de l'endpoint d'ingestion de métriques de Datadog.
+Si vous recevez une erreur `413 Request Entity Too Large` lors de l'envoi de métriques à l'endpoint d'ingestion de métriques OTLP de Datadog, cela indique que la taille de la charge utile envoyée par l'exportateur OTLP dépasse la limite de 5,1 MiB (non compressée) de l'endpoint d'ingestion de métriques de Datadog.
 
 Cette erreur se produit généralement lorsque le SDK OpenTelemetry regroupe trop de données de télémétrie dans une seule charge utile de requête.
 
-**Solution** : Réduisez la taille du lot d'exportation du processeur de lots du SDK. Par exemple, dans le SDK Java OpenTelemetry, vous pouvez ajuster `BatchMetricExportProcessor`.
+**Solution** : Réduisez la taille du lot d'exportation du processeur de lots du SDK. Par exemple, dans le SDK Java OpenTelemetry, vous pouvez ajuster `BatchMetricExportProcessor`.
 
-### Problème : Points de données manquants ou valeurs de métrique inférieures aux attentes {#issue-missing-datapoints-or-lower-than-expected-metric-values}
+### Problème : les métriques n'apparaissent pas et aucune erreur n'est renvoyée {#issue-metrics-dont-appear-and-no-error-is-returned}
+
+Si l'endpoint renvoie une réponse de succès mais que certaines métriques n'apparaissent pas dans Datadog, vérifiez leur temporalité. L'endpoint ignore les sommes monotones, les histogrammes et les histogrammes exponentiels envoyés avec une temporalité cumulative, sans renvoyer d'erreur.
+
+**Solution** : configurez votre SDK ou Collector pour envoyer une temporalité delta. Consultez [Veiller à n'envoyer que des métriques delta](#ensure-only-delta-metrics-are-sent).
+
+### Problème : Points de données manquants ou valeurs de métrique inférieures aux attentes {#issue-missing-datapoints-or-lower-than-expected-metric-values}
 
 Si vous remarquez des points de données manquants ou des valeurs de métrique inférieures aux attentes, cela peut être dû au fait que vous envoyez plusieurs points de données pour une métrique ayant le même horodatage (en secondes) et les mêmes dimensions. Dans de tels cas, Datadog n'accepte que le dernier point de données, et les points de données précédents sont supprimés (le dernier écrit l'emporte). Datadog exige que les données de séries temporelles d'une métrique soient uniques dans le contexte de {timestamp + dimensions}.
 
-**Solution** : Assurez-vous que vos points de données d'une métrique donnée à un même horodatage sont tagués de manière unique. Par exemple, si vous envoyez simultanément plusieurs points de données pour une métrique à partir de plusieurs invocations AWS Lambda, assurez-vous d'inclure des identifiants uniques (tels que l'ARN Lambda) en tant qu'attributs de ressource dans vos métriques. Utilisez l'option `resource_attributes_as_tags` pour ajouter ces attributs de ressource en tant que tags de métrique.
+**Solution** : Assurez-vous que vos points de données d'une métrique donnée à un même horodatage sont tagués de manière unique. Par exemple, si vous envoyez simultanément plusieurs points de données pour une métrique à partir de plusieurs invocations AWS Lambda, assurez-vous d'inclure des identifiants uniques (tels que l'ARN Lambda) en tant qu'attributs de ressource dans vos métriques. Utilisez l'option `resource_attributes_as_tags` pour ajouter ces attributs de ressource en tant que tags de métrique.
 
 ## Pour aller plus loin {#further-reading}
 

@@ -24,7 +24,7 @@ title: Outils MCP de Workflow Automation
 
 Le [Datadog MCP Server][1] permet aux agents IA de créer et de gérer des workflows via le [Model Context Protocol (MCP)][2].
 
-La suite d'outils `workflows` donne aux clients IA tels que Claude Code, Cursor et OpenAI Codex accès à vos workflows, à Action Catalog, au schéma de workflow et aux données d'exécution. En utilisant le langage naturel, vous pouvez créer et mettre à jour des workflows, valider leurs spécifications, exécuter des workflows publiés et étudier les résultats d'exécution.
+La suite d'outils `workflows` donne aux clients IA tels que Claude Code, Cursor et OpenAI Codex accès à vos workflows, à l'Action Catalog, au schéma de workflow et aux données d'exécution. En utilisant le langage naturel, vous pouvez créer et mettre à jour des workflows, valider leurs spécifications, exécuter des workflows publiés et étudier les résultats d'exécution.
 
 ## Cas d'utilisation {#use-cases}
 
@@ -64,11 +64,11 @@ Les outils MCP de Workflow Automation utilisent les autorisations Datadog exista
 |------------------|----------------------------------------------------------------------------------------|
 | Workflows Read   | Rechercher et récupérer des workflows, des schémas et des actions, valider des spécifications et inspecter des exécutions |
 | Workflows Write  | Créer, mettre à jour, publier, dépublier et supprimer définitivement des workflows |
-| Workflows Run    | Démarrer des workflows et annuler des exécutions en cours |
+| Workflows Run    | Démarrer des workflows et annuler des exécutions en cours                                           |
 
 ## Outils disponibles {#available-tools}
 
-L'ensemble d'outils `workflows` expose les outils suivants, regroupés par la partie du cycle de vie du workflow qu'ils prennent en charge. Cela inclut la recherche et l'inspection de workflows, la découverte de spécifications et d'actions, la création et la gestion de workflows, la validation de spécifications, l'exécution et l'inspection d'exécutions, ainsi que le débogage d'étapes. Lorsque vous effectuez une demande d'automatisation en langage naturel, votre client IA appelle ces outils en votre nom. Il enchaîne leurs résultats pour produire le résultat souhaité. Consultez la [référence des outils du Datadog MCP Server][5] pour obtenir tous les détails sur chaque outil, y compris les autorisations et des exemples de demandes.
+L'ensemble d'outils `workflows` expose les outils suivants, regroupés par la partie du cycle de vie du workflow qu'ils prennent en charge. Cela inclut la recherche et l'inspection de workflows, la découverte de spécifications et d'actions, la création et la gestion de workflows, la validation de spécifications, la gestion des exécutions de workflow, ainsi que le débogage d'étapes. Lorsque vous effectuez une demande d'automatisation en langage naturel, votre client IA appelle ces outils en votre nom. Il enchaîne leurs résultats pour produire le résultat souhaité. Consultez la [référence des outils du Datadog MCP Server][5] pour obtenir tous les détails sur chaque outil, y compris les autorisations et des exemples de demandes.
 
 ### Découverte de workflows {#workflow-discovery}
 
@@ -90,7 +90,7 @@ L'ensemble d'outils `workflows` expose les outils suivants, regroupés par la pa
 - [`delete_datadog_workflow`][15]
 - [`validate_datadog_workflow`][16]
 
-### Exécution de workflows {#workflow-execution}
+### Exécutions de workflow {#workflow-execution}
 
 - [`execute_datadog_workflow`][17]
 - [`get_datadog_workflow_instance`][18]

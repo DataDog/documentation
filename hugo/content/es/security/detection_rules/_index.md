@@ -179,13 +179,13 @@ También puede exportar reglas de forma masiva:
 1. Haga clic en el menú desplegable {{< ui >}}Bulk Actions{{< /ui >}}.
 1. Seleccione {{< ui >}}Export to JSON{{< /ui >}} o {{< ui >}}Export to Terraform{{< /ui >}}.
 
-## Depreciación de reglas {#rule-deprecation}
+## Deprecación de reglas {#rule-deprecation}
 
 Se realizan auditorías periódicas de todas las reglas de detección para mantener una alta fidelidad en la calidad de las señales. Las reglas depreciadas se reemplazan por una regla mejorada.
 
 El proceso de depreciación de reglas es el siguiente:
 
-- Hay una advertencia con la fecha de depreciación en la regla. En la interfaz de usuario, la advertencia se muestra en:
+- Hay una advertencia con la fecha de deprecación en la regla. En la interfaz de usuario, la advertencia se muestra en:
     - La sección {{< ui >}}Rule Details{{< /ui >}} > {{< ui >}}Playbook{{< /ui >}} del panel lateral de señales
     - Panel lateral de configuraciones incorrectas (solo configuraciones incorrectas de Cloud Security)
     - [Editor de reglas][10] para esa regla específica
@@ -206,7 +206,7 @@ El proceso de depreciación de reglas es el siguiente:
 [8]: /es/tracing/
 [9]: /es/agent/
 [10]: https://app.datadoghq.com/security/configuration/
-[11]: /es/security/cloud_siem/detect_and_monitor/custom_detection_rules/
+[11]: /es/security/cloud_siem/detect_and_monitor/custom_detection_rules/create_rule
 [12]: /es/security/application_security/policies/custom_rules/
 [13]: /es/security/cloud_security_management/misconfigurations/custom_rules
 [14]: /es/security/workload_protection/detect_and_monitor/detection_and_finding_rules/detection_rules/#create-a-custom-detection-rule

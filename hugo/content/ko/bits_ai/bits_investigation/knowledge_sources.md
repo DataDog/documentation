@@ -12,7 +12,7 @@ title: 지식 소스
 Bits Investigation은 다음 지식 소스를 결합하여 지속적으로 개선됩니다.
 - [**런북:**](#runbooks) 단계별 문제 해결 지침
 - [**bits.md:**](#bitsmd) 환경 관련 컨텍스트
-- [**피드백 및 메모리:**](#feedback-and-memories) 조사를 통해 얻은 인사이트
+- [**피드백 및 메모리:**](#feedback-and-memories) 과거 조사에서 얻은 학습 내용
 
 ## 런북 {#runbooks}
 Bits를 새로운 팀원으로 생각하고 온보딩 절차를 진행하세요. 더 많은 컨텍스트를 제공할수록 Bits가 조사를 보다 효과적으로 수행할 수 있습니다.
@@ -35,7 +35,7 @@ Bits는 Notebooks 및 [Confluence 페이지][3]와 같이 액세스 권한이 �
 
 ## Bits.md {#bitsmd}
 
-[{{< ui >}}Bits Investigation{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Bits.md{{< /ui >}}][2]에 `bits.md` 파일을 생성하여 Bits가 환경을 조사하는 방식을 사전에 안내할 수 있습니다.
+[{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Bits.md{{< /ui >}}][2]에 `bits.md` 파일을 생성하여 Bits가 환경을 조사하는 방식을 사전에 안내할 수 있습니다.
 
 `bits.md` 사용자 환경에 대한 구조화된 컨텍스트를 Bits에 제공하는 마크다운 파일입니다. 이는 조사 정확도, 쿼리 구성, 용어 정렬을 개선하기 위한 간단한 지침으로 활용됩니다. 태깅 규칙, 아키텍처 패턴, 용어집, 조사 모범 사례 등 팀별 지식을 추가합니다.
 
@@ -109,6 +109,20 @@ Rule:
 
 ## 피드백 및 메모리 {#feedback-and-memories}
 
+Bits는 다음 두 가지 상호 보완적인 방식으로 과거 조사에서 학습합니다.
+- [**자동 메모리:**](#automatic-memories) 각 조사 후 Bits가 자체적으로 저장하는 근본 원인 및 학습 내용
+- [**피드백 메모리:**](#feedback-memories) 조사 종료 시 사용자가 제공하는 수정 사항 및 확인 내용
+
+### 자동 메모리 {#automatic-memories}
+
+{{< img src="bits_ai/automatic_memory_recalled.png" alt="불러온 메모리가 가설 조사에 반영되고, 해당 가설이 검증된 모습을 보여주는 조사 트리" style="width:100%;" >}}
+
+Bits Investigation은 과거 조사의 근본 원인과 학습 내용을 자동으로 저장한 다음, 동일한 모니터에서 다시 알림이 발생하면 이를 검색합니다. 조사는 Bits가 과거를 바탕으로 이미 알고 있는 내용에서 시작되므로, 문제를 더 빠르고 저렴한 비용으로 해결할 수 있습니다.
+
+자동 메모리는 사용자의 별도 작업이 필요하지 않으며, 아래에 설명된 피드백 메모리와 함께 작동합니다.
+
+### 피드백 메모리 {#feedback-memories}
+
 조사가 끝나면 Bits가 도출한 결론이 정확했는지 알려주세요.
 
 {{< img src="bits_ai/help_bits_ai_learn_2.png" alt="조사 후 근본 원인 피드백 흐름" style="width:100%;" >}}
@@ -122,12 +136,12 @@ Rule:
 
 모든 긍정적인 피드백과 Bits 채팅에서 제공된 모든 부정적인 피드백(세부 정보 포함)은 **메모리**를 생성합니다. Bits는 성능 향상을 위해 향후 조사에서 사용할 메모리를 동적으로 선택합니다. 유사한 컨텍스트에서 과거 수정 사항을 적용하고, 효과적인 쿼리를 재사용하고, 조사 단계의 우선순위를 지정하는 방식을 개선합니다. 시간이 지남에 따라 Bits는 사용자 환경에 맞게 적응하면서 조사를 수행할 때마다 정확성과 효율성이 강화됩니다.
 
-메모리를 관리(조회 및 삭제 포함)하려면 [모니터 관리][1] 페이지의 {{< ui >}}Memories{{< /ui >}} 열로 이동합니다.
+메모리를 관리(보기 및 삭제 포함)하려면 [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Memories{{< /ui >}}][1]로 이동하세요.
 
 ## 추가 자료 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: https://app.datadoghq.com/bits-ai/monitors/supported
-[2]: https://app.datadoghq.com/bits-ai/settings/bits-md
+[1]: https://app.datadoghq.com/bits/settings/memories
+[2]: https://app.datadoghq.com/bits/settings/bits-md
 [3]: /ko/bits_ai/bits_investigation/configure/#confluence

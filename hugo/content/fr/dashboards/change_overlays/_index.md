@@ -28,7 +28,7 @@ title: Les superpositions de changements
 ---
 ## Présentation {#overview}
 
-À mesure que les équipes itèrent, déploient du code et apportent des changements à leurs applications et services, identifier le changement exact ayant causé un pic d'erreurs, une latence accrue ou des temps de chargement de page plus lents peut s'avérer difficile. Utilisez les superpositions de changements pour visualiser les changements sur votre dashboard, tels que les déploiements ou les feature flags, et corrélez-les rapidement aux problèmes de performance.
+À mesure que les équipes itèrent, déploient du code et apportent des changements à leurs applications et services, identifier le changement exact ayant causé un pic d'erreurs, une latence accrue ou des temps de chargement de page plus lents peut s'avérer difficile. Utilisez les superpositions de changements pour visualiser les changements sur votre dashboard, tels que les déploiements ou les indicateurs de fonctionnalité, et corrélez-les rapidement aux problèmes de performance.
 
 ## Superposer des changements sur les graphiques {#overlay-changes-on-graphs}
 
@@ -58,7 +58,7 @@ Pour les déploiements APM, un `env` doit être spécifié. Si vous avez une var
 [3]: /fr/dashboards/widgets/
 [4]: https://app.datadoghq.com/metric/explorer
 [5]: https://app.datadoghq.com/notebook/list
-[6]: https://app.datadoghq.com/metric/summary
+[6]: https://app.datadoghq.com/metric/catalog
 [7]: /fr/metrics/advanced-filtering/
 [8]: /fr/getting_started/tagging/
 [9]: /fr/metrics/#time-aggregation

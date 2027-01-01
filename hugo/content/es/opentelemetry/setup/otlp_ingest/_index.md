@@ -2,6 +2,8 @@
 aliases:
 - /es/opentelemetry/setup/intake_endpoint/
 - /es/opentelemetry/setup/agentless/
+description: Envíe traces, métricas y registros de OpenTelemetry directamente desde
+  sus aplicaciones al intake OTLP de Datadog, sin Collector ni Agent.
 further_reading:
 - link: /opentelemetry/setup
   tag: Documentación
@@ -36,7 +38,7 @@ Datadog aplica un tamaño máximo de carga útil por solicitud en cada punto de 
 
 | Señal  | Ruta del punto de conexión   | Tamaño máximo de carga útil    |
 |---------|-----------------|-------------------------|
-| Métricas | `/v1/metrics`   | 512 KiB (comprimido)    |
+| Métricas | `/v1/metrics`   | 5.1 MiB (sin comprimir)  |
 | Logs    | `/v1/logs`      | 5.1 MiB (sin comprimir)  |
 | Trazas  | `/v1/traces`    | 15 MiB (sin comprimir)   |
 
