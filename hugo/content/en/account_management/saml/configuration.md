@@ -100,7 +100,7 @@ For information on how Datadog handles SAML certificate renewal, see [Renewing S
 [15]: /account_management/saml/safenet/
 [16]: /account_management/login_methods/
 [17]: https://app.datadoghq.com/account/saml/metadata.xml
-[18]: /account_management/multi_organization/#setting-up-saml
+[18]: /account_management/multi_organization/#set-up-saml
 [19]: /account_management/saml/mapping/#map-saml-attributes-to-datadog-roles
 [20]: /account_management/saml/mapping/#map-saml-attributes-to-teams
 [21]: /account_management/saml/renewing/

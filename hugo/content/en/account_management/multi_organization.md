@@ -82,7 +82,9 @@ To configure SAML for multi-organizations:
 
 1. Create a new organization.
 2. Invite SAML users.
-3. Login as a SAML user and [set up SAML][10].
+3. Log in as a SAML user and [set up SAML][10].
+
+If you use Microsoft Entra ID, [compare the entity IDs and reply URLs][17] before creating a separate enterprise application for each organization.
 
 ### SAML strict parent organizations
 
@@ -181,3 +183,4 @@ Usage Attribution is an advanced feature included in the Enterprise plan. For al
 [14]: https://app.datadoghq.com/billing/usage-attribution
 [15]: /account_management/organization_topology/
 [16]: /getting_started/site/
+[17]: /account_management/saml/entra/#multiple-datadog-organizations
