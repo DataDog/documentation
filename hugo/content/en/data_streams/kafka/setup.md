@@ -1,6 +1,6 @@
 ---
 title: Kafka Console Setup
-description: Set up Kafka Console, including prerequisites, Agent configuration, and the additional steps required to read messages, create topics, and delete topics.
+description: Set up Kafka Console, including prerequisites, Agent configuration, Kafka actions, and granular access controls.
 aliases:
 - /data_streams/kafka/data_collection
 further_reading:
@@ -73,7 +73,7 @@ Each action requires a user permission:
 | Create a topic | `Data Streams Monitoring Kafka Create Topic` |
 | Delete a topic | `Data Streams Monitoring Kafka Delete Topic` |
 
-Datadog records each Kafka action in [Audit Trail][13] under the Data Streams Monitoring category. Each entry includes the user, topic, and cluster.
+Datadog records each Kafka action in [Audit Trail][13] under the Data Streams Monitoring category. Each entry includes the user, topic, and cluster, without message payloads.
 
 <div class="alert alert-warning">Deleting a topic permanently removes the topic and all of its messages. Grant the <code>Data Streams Monitoring Kafka Delete Topic</code> permission only to users who manage your Kafka topics.</div>
 
@@ -109,6 +109,25 @@ You can verify your current permissions on your [{{< ui >}}Profile{{< /ui >}} pa
 
 {{% /collapse-content %}}
 
+### Granular access controls
+
+In addition to the permissions in the [User permissions](#user-permissions) section, you can configure granular access controls on the [Kafka Console {{< ui >}}Settings{{< /ui >}} page][14] (accessible from the {{< ui >}}Settings{{< /ui >}} button in the top-right corner of Kafka Console) to restrict which clusters, topics, and consumer groups specific teams, roles, or users can perform actions on.
+
+- **Required permissions**: To perform an action, a user must have both the Datadog role permission for that action and a matching access control that grants them that action on the target entities. Creating, editing, or deleting access controls requires the `Data Streams Monitoring Kafka Scope Write` (`data_streams_kafka_scope_write`) permission.
+- **Default control**: Every organization starts with a default {{< ui >}}All Kafka resources{{< /ui >}} control (`*`) that allows all actions for any user with the corresponding role permission. To restrict access, create scoped controls and then edit or delete {{< ui >}}All Kafka resources{{< /ui >}}.
+- **Evaluation**: Access controls are additive (an action is allowed if at least one matching control grants it) and apply only to Kafka actions, not to viewing cluster or topic metrics.
+- **Audit Trail**: Datadog records access control changes and denied Kafka actions in [Audit Trail][13] under the Data Streams Monitoring category.
+
+### Message retention
+
+Retrieving messages from Kafka topics is disabled by default and requires the [Remote configuration](#remote-configuration), [ACL](#additional-acl-permissions), and [permission](#user-permissions) setup above.
+
+When an authorized user requests messages in Kafka Console:
+
+- Messages are fetched on demand from your Kafka cluster by the Datadog Agent.
+- Retrieved message payloads are not logged or persisted to disk or long-term storage. Datadog stores them briefly in an in-memory cache on Datadog servers to display them in the UI, and the cache expires automatically after **2 minutes**.
+- [Audit Trail][13] records who read messages and from which topic and cluster, without recording message payloads.
+
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -123,3 +142,4 @@ You can verify your current permissions on your [{{< ui >}}Profile{{< /ui >}} pa
 [11]: /account_management/api-app-keys/
 [12]: /integrations/kafka-consumer/?tab=containerized
 [13]: /account_management/audit_trail/
+[14]: https://app.datadoghq.com/data-streams/kafka/settings
