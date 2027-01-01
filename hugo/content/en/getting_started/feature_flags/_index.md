@@ -271,6 +271,8 @@ Go to [{{< ui >}}Create Feature Flag{{< /ui >}}][2] in Datadog and configure the
 - **SDK distribution channels**: Control which SDKs receive your flag configuration; see [Distribution Channels][6]
 - **Variant type** and **variant values**: See [Variants and Flag Types][5]
 
+Create the flag in Datadog before you reference it in code. If you paste a key into {{< ui >}}Flag key{{< /ui >}}, check that the entire value appears before saving. If the form truncates the value, choose a shorter, unique key.
+
 <div class="alert alert-warning">
   {{< ui >}}Flag keys{{< /ui >}}, {{< ui >}}variant keys{{< /ui >}}, and {{< ui >}}variant values{{< /ui >}} should be considered public when sent to client SDKs.
 </div>
@@ -279,7 +281,7 @@ Go to [{{< ui >}}Create Feature Flag{{< /ui >}}][2] in Datadog and configure the
 
 ### Step 3: Evaluate the flag and write feature code
 
-In your application code, use the SDK to evaluate the flag and gate the new feature.
+Copy the saved flag key from Datadog into your SDK evaluation call. The examples below evaluate a Boolean flag with the key `new-checkout-flow`. Replace `new-checkout-flow` with your exact flag key.
 
 <div class="alert alert-warning">Datadog Feature Flags requires evaluation context attributes to be flat primitive values: strings, numbers, and Booleans. Do not pass nested objects or arrays; they are not supported and can cause exposure data to be dropped.</div>
 
@@ -304,7 +306,7 @@ await OpenFeature.setContext({
 // the current environment
 const fallback = false;
 
-const showFeature = await client.getBooleanValue('show-new-feature', fallback);
+const showFeature = await client.getBooleanValue('new-checkout-flow', fallback);
 if (showFeature) {
     // Feature code here
 }
@@ -343,7 +345,7 @@ EvaluationContext context = new MutableContext("user-123")
     .add("email", "user@example.com")
     .add("tier", "premium");
 
-boolean enabled = client.getBooleanValue("checkout.new", false, context);
+boolean enabled = client.getBooleanValue("new-checkout-flow", false, context);
 
 if (enabled) {
     // New checkout flow
