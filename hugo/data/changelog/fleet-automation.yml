@@ -72,3 +72,11 @@ entries:
       - ListFleetAccessScopesV2
       - UpdateFleetAccessScopeV2
     title: Make Fleet Automation access scopes API public
+  - change_type: modified
+    date: '2026-12-31'
+    link: https://github.com/DataDog/documentation/pull/43491
+    operations:
+      - GetFleetScheduleV2
+      - ListFleetSchedulesV2
+    title: Add private OpenAPI spec for Fleet Automation v2 schedule write 
+      endpoints
