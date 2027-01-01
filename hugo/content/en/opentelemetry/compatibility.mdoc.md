@@ -231,7 +231,7 @@ point the frontmatter at them, and update each row.
 ---
 - [Remote Configuration of the Collector][63]
 -
-  {% if includes($otel_destination, ["agents_collector", "datadog_agent"]) %}{% tooltip contents="This feature is in Preview." %}Preview{% /tooltip %}{% /if %}
+  {% if includes($otel_destination, ["agents_collector", "datadog_agent"]) %}{% x/ %}{% /if %}
 {% /table %}
 
 <!-- Shown only for DDOT SDKs. -->

@@ -43,7 +43,7 @@ To configure the Agent's Collector with YAML, see [Configure the Agent's Collect
 
 ## Edit the configuration of a single Agent or its Collector
 
-**Note**: Editing the Agent's Collector configuration is in Preview and requires Agent 7.83.1 or later. To request access, see [Configure the Agent's Collector][13].
+**Note**: Editing the Agent's Collector configuration requires Agent 7.83.1 or later. For all prerequisites, see [Configure the Agent's Collector][13].
 
 1. Navigate to [Fleet View][3]. 
 
