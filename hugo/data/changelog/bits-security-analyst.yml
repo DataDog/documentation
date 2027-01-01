@@ -132,3 +132,10 @@ entries:
       - UpdateSecurityAgentSituationalKnowledge
       - UpdateSecurityAgentSkill
     title: Graduate Bits Security Analyst org context endpoints out of preview
+  - change_type: added
+    date: '2026-12-30'
+    link: https://github.com/DataDog/documentation/pull/43481
+    operations:
+      - GetSecurityAgentSettings
+      - UpdateSecurityAgentSettings
+    title: Add the query filter to the Bits Security Analyst settings

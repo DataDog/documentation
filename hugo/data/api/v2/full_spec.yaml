@@ -151326,6 +151326,27 @@ components:
         - data
         - meta
       type: object
+    SecurityAgentMinimumSeverity:
+      description: |-
+        The lowest signal severity that Bits Security Analyst investigates automatically. It is `medium` until the
+        organization changes it, and goes back to `medium` when Bits Security Analyst is turned off. It does not turn
+        on any detection rule: a lower severity adds investigations only for rules that Bits Security Analyst is
+        already turned on for. The query filter and the supported sources still apply. It does not apply to
+        investigations started by a person or through the API.
+      enum:
+        - info
+        - low
+        - medium
+        - high
+        - critical
+      example: medium
+      type: string
+      x-enum-varnames:
+        - INFO
+        - LOW
+        - MEDIUM
+        - HIGH
+        - CRITICAL
     SecurityAgentOutreachDomainAddRequest:
       description: Request to add one allowed email domain.
       properties:
@@ -151568,6 +151589,90 @@ components:
       type: string
       x-enum-varnames:
         - OUTREACH_POLICY_RULES_UPDATE
+    SecurityAgentQueryFilter:
+      description: |-
+        The query that a signal must match for Bits Security Analyst to investigate it automatically. It uses the
+        signal search syntax, without the full-text search on all attributes (`*:`). Values are case-sensitive, and
+        operators such as `AND` and `OR` must be uppercase. An empty string means no filter: send one to remove the
+        filter. A query that is not valid, or `null`, gets a `400` and changes nothing. A valid query that matches no
+        signal stops all automatic investigations. A signal that matches must still come from an enabled detection
+        rule and a supported source, and reach the minimum severity. The filter is removed when Bits Security Analyst
+        is turned off. It does not apply to investigations that a person or an API call starts on a specific signal.
+        It does apply when you catch up on signals that were skipped because of a usage limit.
+      example: "source:cloudtrail -team:sandbox"
+      maxLength: 512
+      type: string
+    SecurityAgentSettingsAttributes:
+      description: The Bits Security Analyst settings of the organization.
+      properties:
+        minimum_severity:
+          $ref: "#/components/schemas/SecurityAgentMinimumSeverity"
+        query_filter:
+          $ref: "#/components/schemas/SecurityAgentQueryFilter"
+      required:
+        - minimum_severity
+      type: object
+    SecurityAgentSettingsData:
+      description: The Bits Security Analyst settings resource.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentSettingsAttributes"
+        id:
+          description: The organization ID.
+          example: "1234567"
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityAgentSettingsType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityAgentSettingsResponse:
+      description: Response containing the Bits Security Analyst settings.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentSettingsData"
+      required:
+        - data
+      type: object
+    SecurityAgentSettingsType:
+      default: settings
+      description: Type of the Bits Security Analyst settings resource.
+      enum:
+        - settings
+      example: settings
+      type: string
+      x-enum-varnames:
+        - SETTINGS
+    SecurityAgentSettingsUpdateAttributes:
+      description: The settings to change. At least one is required.
+      minProperties: 1
+      properties:
+        minimum_severity:
+          $ref: "#/components/schemas/SecurityAgentMinimumSeverity"
+        query_filter:
+          $ref: "#/components/schemas/SecurityAgentQueryFilter"
+      type: object
+    SecurityAgentSettingsUpdateData:
+      description: The Bits Security Analyst settings to change.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentSettingsUpdateAttributes"
+        type:
+          $ref: "#/components/schemas/SecurityAgentSettingsType"
+      required:
+        - type
+        - attributes
+      type: object
+    SecurityAgentSettingsUpdateRequest:
+      description: Request to change the Bits Security Analyst settings.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentSettingsUpdateData"
+      required:
+        - data
+      type: object
     SecurityAgentSituationalKnowledgeAttributes:
       description: |-
         Attributes of a situational knowledge entry (a context entry, shown as Situational Context in Datadog).
@@ -310268,6 +310373,116 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+  /api/v2/security_monitoring/security_agent/settings:
+    get:
+      description: |-
+        Get the organization's Bits Security Analyst settings: the lowest signal severity that Bits Security Analyst
+        investigates automatically, and the query that signals must match. The organization must have Cloud SIEM:
+        other organizations get a `403`.
+      operationId: GetSecurityAgentSettings
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: The organization's settings
+                  value:
+                    data:
+                      attributes:
+                        minimum_severity: medium
+                        query_filter: "source:cloudtrail -team:sandbox"
+                      id: "1234567"
+                      type: settings
+              schema:
+                $ref: "#/components/schemas/SecurityAgentSettingsResponse"
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: Get the Bits Security Analyst settings
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 22
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+    patch:
+      description: |-
+        Update the organization's Bits Security Analyst settings. Only the settings in the request change. A change
+        takes effect within about one minute. Settings can be saved while Bits Security Analyst is turned off.
+        The organization must have Cloud SIEM: other organizations get a `403`.
+      operationId: UpdateSecurityAgentSettings
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      minimum_severity: high
+                      query_filter: "source:cloudtrail -team:sandbox"
+                    type: settings
+            schema:
+              $ref: "#/components/schemas/SecurityAgentSettingsUpdateRequest"
+        description: The settings to change.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: The saved settings
+                  value:
+                    data:
+                      attributes:
+                        minimum_severity: high
+                        query_filter: "source:cloudtrail -team:sandbox"
+                      id: "1234567"
+                      type: settings
+              schema:
+                $ref: "#/components/schemas/SecurityAgentSettingsResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Update the Bits Security Analyst settings
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 23
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
   /api/v2/security_monitoring/security_agent/situational_knowledge:
     get:
       description: |-
