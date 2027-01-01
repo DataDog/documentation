@@ -40,6 +40,8 @@ To install the Datadog Agent on your Kubernetes cluster:
     |                                 |                                 |                                 |                                 | <i class="icon-check-bold"></i> |                                 | [Manifest template][10] | no template                          |
     | <i class="icon-check-bold"></i> |                                 |                                 |                                 |                                 |                                 | [Manifest template][11] | [Manifest template][12]              |
 
+     The Linux NPM and all-features templates use `securityContext.appArmorProfile` for `system-probe` on Kubernetes 1.30 and later. For earlier Kubernetes versions, use the [Helm chart](https://github.com/DataDog/helm-charts/tree/main/charts/datadog) to generate a manifest for your cluster version.
+
      To enable trace collection completely, [extra steps are required on your application Pod configuration][13]. Refer also to the [logs][14], [APM][15], [processes][16], and [Cloud Network Monitoring][17], and [Security][18] documentation pages to learn how to enable each feature individually.
 
      **Note**: Those manifests are set for the `default` namespace. If you are in a custom namespace, update the `metadata.namespace` parameter before applying them.
