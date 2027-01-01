@@ -19,9 +19,12 @@ further_reading:
 - link: observability_pipelines/destinations
   tag: Documentation
   text: Destinations
+- link: observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes
+  tag: Documentation
+  text: Configurer des tampons sur disque durables sur Kubernetes
 - link: https://www.datadoghq.com/architecture/observability-pipelines-a-guide-to-sizing-scaling-and-performance/
   tag: Architecture Center
-  text: 'Observability Pipelines : un guide de dimensionnement, de mise à l''échelle
+  text: 'Observability Pipelines : un guide de dimensionnement, de mise à l''échelle
     et de performance'
 title: Mise en tampon et contre-pression
 ---
@@ -37,9 +40,9 @@ Tous les composants de l'Observability Pipelines Worker disposent d'un tampon en
 
 Par défaut, les destinations disposent d'un tampon en mémoire d'une capacité de 500 événements. Ce tampon est configurable, vous permettant de contrôler ces paramètres :
 
-- **Type de tampon** : Soit un tampon en mémoire, soit un tampon sur disque
-- **Taille du tampon** : La capacité maximale en octets du tampon
-- **Comportement du tampon lorsqu'il est plein** : Détermine le comportement de dépassement de capacité du tampon, soit bloquer les événements et propager la contre-pression, soit supprimer les événements entrants pour empêcher la propagation de la contre-pression.
+- **Type de tampon** : Soit un tampon en mémoire, soit un tampon sur disque
+- **Taille du tampon** : La capacité maximale en octets du tampon
+- **Comportement du tampon lorsqu'il est plein** : Détermine le comportement de dépassement de capacité du tampon, soit bloquer les événements et propager la contre-pression, soit supprimer les événements entrants pour empêcher la propagation de la contre-pression.
 
 Pour chacun de ces paramètres, choisissez l'option qui correspond le mieux à votre stratégie de journalisation.
 
@@ -47,7 +50,7 @@ Pour chacun de ces paramètres, choisissez l'option qui correspond le mieux à v
 
 **Les tampons en mémoire** privilégient le débit à la durabilité. Ils peuvent gérer une bande passante importante, mais les tampons en mémoire ne persistent pas entre les redémarrages du Worker.
 
-Utilisez un tampon en mémoire si vous souhaitez empêcher la propagation de la contre-pression et si la perte de tous les logs dans le tampon lors d'un redémarrage est acceptable.
+Utilisez un tampon en mémoire si vous souhaitez empêcher la propagation de la contre-pression et si la perte des logs mis en tampon lors d'un redémarrage est acceptable.
 
 **Les tampons sur disque** privilégient la durabilité au débit. Les tampons sur disque écrivent d'abord dans le cache de page, puis vident les données sur le disque si la destination ne les envoie pas immédiatement. Les tampons sur disque attendent au maximum 500 ms avant d'appeler fsync et de vider un fichier de données sur le disque. Un tampon sur disque se vide plus fréquemment si un fichier de données atteint sa taille maximale de 128 Mo avant que les 500 ms ne se soient écoulées depuis le dernier vidage. Les tampons sur disque sont ordonnés, ce qui signifie que les événements sont envoyés en aval dans l'ordre où ils ont été écrits dans le tampon (premier entré, premier sorti).
 
@@ -63,11 +66,31 @@ Ce tableau compare les différences entre le tampon en mémoire et le tampon sur
 
 | Propriété | Mémoire tampon | Tampon disque |
 | -------------------------------------------------------- | ------------------------- | ------------------------------------ |
-| Taille par défaut | Configurable<br>Taille de tampon minimale : 1 Mo<br>Taille de tampon maximale : 128 Go | Configurable<br>Taille de tampon minimale : 256 Mo<br> Taille de tampon maximale : 5 To<br>**Remarque** : Pour les versions de Worker antérieures à 2.20.x, la taille de tampon maximale est de 500 Go.       |
+| Taille par défaut                                             | Configurable<br>Taille minimale du tampon : 1 MB<br>Taille maximale du tampon : 128 GB | Configurable<br>Taille minimale du tampon : 256 MB<br> Taille maximale du tampon : 5 TB<br>**Remarque** : Pour les versions 2.20.x et antérieures du Worker, la taille maximale du tampon est de 500 GB.       |
 | Performances | Plus élevées | Plus faibles |
 | Durabilité en cas de redémarrage ou de plantage inattendu du Worker | Aucune | Événements vidés sur le disque au plus tard toutes les 500 ms |
-| Perte de données due à un redémarrage ou un plantage inattendu | Toutes les données mises en tampon sont perdues | Toutes les données mises en tampon sont conservées |
-| Perte de données lors d'un arrêt normal | Toutes les données mises en tampon sont perdues | Aucune, toutes les données dans le pipeline sont vidées sur le disque avant la fermeture |
+| Perte de données due à un redémarrage ou un plantage inattendu          | Toutes les données mises en tampon sont perdues | Les données mises en tampon sont conservées, à l'exception des événements écrits au cours des 500 dernières ms qui n'ont pas encore été enregistrés sur le disque |
+| Perte de données lors d'un arrêt contrôlé                           | Le Worker tente de vider les événements mis en tampon vers la destination avant de s'arrêter. Les événements qui ne sont pas vidés avant l'expiration de la [limite de temps d'arrêt](#graceful-shutdown-and-draining) peuvent être perdus. | Le Worker tente de vider les événements mis en tampon vers la destination avant de s'arrêter. Les événements qui ne sont pas vidés restent sur le disque et sont envoyés après le redémarrage du Worker. |
+
+**Remarque** : Sur Kubernetes, les données du tampon sur disque persistent après un redémarrage ou un plantage du Worker uniquement si le volume persistant est conservé. Consultez [Configurer des tampons sur disque durables sur Kubernetes][4] pour plus d'informations.
+
+### Arrêt contrôlé et vidage {#graceful-shutdown-and-draining}
+
+Lorsque le Worker reçoit un signal `SIGTERM`, il cesse d'accepter de nouveaux événements et tente de vider les événements déjà présents dans le pipeline avant de s'arrêter :
+
+1. Le Worker signale qu'il n'est pas prêt, il cesse donc de recevoir du nouveau trafic.
+1. Les sources cessent d'accepter de nouvelles connexions. Les requêtes en cours sont terminées.
+1. Les processeurs terminent le traitement de leurs événements.
+1. Les destinations vident leurs événements mis en tampon vers l'aval.
+1. Le Worker s'arrête.
+
+Le Worker dispose d'une limite de temps interne pour l'arrêt contrôlé, que vous pouvez configurer avec la variable d'environnement `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS`. La valeur par défaut est de 60 secondes. Les composants qui n'ont pas fini de vider leurs événements avant la fin du délai sont arrêtés. Les événements restant dans les tampons en mémoire peuvent être perdus, et les événements restant dans les tampons sur disque restent sur le disque jusqu'au redémarrage du Worker.
+
+Si le Worker reçoit un second signal `SIGTERM` pendant l'arrêt contrôlé, il se termine immédiatement sans continuer à vider ses tampons.
+
+**Remarques** :
+- Sur Kubernetes, le paramètre `terminationGracePeriodSeconds` du pod doit être suffisamment long pour que le Worker puisse vider ses tampons. Consultez [Définir le délai maximal d'arrêt][5] pour savoir comment le dimensionner.
+- La variable d'environnement `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` est disponible pour les versions 2.19.0 et ultérieures du Worker.
 
 ### Utilisation de tampons avec plusieurs destinations {#using-buffers-with-multiple-destinations}
 
@@ -77,7 +100,9 @@ Le comportement `drop_newest` on-full supprime les événements entrants lorsque
 
 ### Volumes persistants Kubernetes {#kubernetes-persistent-volumes}
 
-Si vous activez la mise en tampon sur disque pour les destinations, vous devez activer les [volumes persistants][1] Kubernetes dans le chart Helm Observability Pipelines. Avec la mise en tampon sur disque activée, les événements sont d'abord envoyés vers le tampon et écrits sur les volumes persistants, puis envoyés en aval.
+Le Worker s'exécute en tant que [StatefulSet][2] Kubernetes. Si vous activez la mise en tampon sur disque pour les destinations, vous devez activer les [volumes persistants][1] Kubernetes dans le [chart Helm][3] Observability Pipelines en définissant `persistence.enabled: true`. Avec la mise en tampon sur disque activée, les événements sont d'abord envoyés vers le tampon et écrits sur les volumes persistants, puis envoyés en aval.
+
+Pour plus de détails sur le dimensionnement des tampons sur disque et des volumes persistants, la configuration de l'arrêt contrôlé et la gestion des réductions d'échelle, consultez [Configurer des tampons sur disque durables sur Kubernetes][4].
 
 ## Métriques de tampon {#buffer-metrics}
 
@@ -110,3 +135,7 @@ Utilisez ces métriques pour analyser les performances du tampon. Toutes les mé
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://kubernetes.io/docs/concepts/storage/persistent-volumes/
+[2]: https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/
+[3]: https://github.com/DataDog/helm-charts/blob/main/charts/observability-pipelines-worker/values.yaml
+[4]: /fr/observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes/
+[5]: /fr/observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes/#set-the-shutdown-time-limit

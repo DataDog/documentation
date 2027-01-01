@@ -14,7 +14,10 @@ further_reading:
   text: Scénarios et exemples d'Autodiscovery
 - link: /containers/cluster_agent/
   tag: Documentation
-  text: Agent de cluster Datadog
+  text: Datadog Cluster Agent
+- link: https://www.datadoghq.com/blog/manage-kubernetes-observability-with-datadoginstrumentation/
+  tag: Blog
+  text: Gérer l'observabilité Kubernetes avec DatadogInstrumentation
 title: Configurez Autodiscovery avec la CRD DatadogInstrumentation.
 ---
 ## Présentation {#overview}
@@ -30,6 +33,8 @@ Utilisez la CR `DatadogInstrumentation` lorsque vous souhaitez :
 
 Lorsque vous créez ou mettez à jour une ressource `DatadogInstrumentation`, le [Datadog Cluster Agent][3] valide la cible, signale le statut de la ressource et applique la configuration d'Autodiscovery à la charge de travail ciblée.
 
+Pour configurer l'instrumentation APM en une seule étape via `spec.config.apm`, consultez [Instrumentation APM en une seule étape sur Kubernetes][8]. La configuration de l'Operator pour l'APM nécessite l'Agent et le Cluster Agent v7.85+ ainsi que le Datadog Operator v1.31+. Les paramètres APM s'appliquent lors de la création des pods ; les charges de travail existantes doivent donc être redémarrées pour appliquer les modifications. La configuration et les cibles prises en charge ci-dessous décrivent les vérifications et les logs.
+
 ## Prérequis {#requirements}
 
 Passez à la **v7.82+** du Datadog Agent et du Cluster Agent et installez la CRD `DatadogInstrumentation` avec l'une des options suivantes :
@@ -38,7 +43,11 @@ Passez à la **v7.82+** du Datadog Agent et du Cluster Agent et installez la CRD
 
 ## Configuration {#setup}
 
-Le contrôleur `DatadogInstrumentation` s'exécute dans le Cluster Agent et est désactivé par défaut. Activez-le avec le Datadog Operator ou Helm.
+Avec Datadog Operator **v1.30+** ou le chart Helm Datadog **v3.241.0+**, le contrôleur `DatadogInstrumentation` est activé par défaut, vous n'avez donc pas besoin de l'activer.
+
+{{% collapse-content title="Configuration héritée (Datadog Operator antérieur à v1.30, chart Helm antérieur à v3.241.0)" level="h5" expanded=false id="legacy-setup" %}}
+
+Pour les versions antérieures, activez le contrôleur `DatadogInstrumentation` :
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
@@ -103,6 +112,8 @@ helm upgrade -f datadog-values.yaml <RELEASE_NAME> datadog/datadog
 {{% /tab %}}
 {{< /tabs >}}
 
+{{% /collapse-content %}}
+
 Assurez-vous que la CRD `DatadogInstrumentation` est installée avant de créer des ressources :
 
 ```shell
@@ -130,10 +141,13 @@ Vous pouvez cibler les ressources Kubernetes suivantes :
 | Deployment | `apps/v1/deployments` | 7.82.0 | |
 | DaemonSet | `apps/v1/daemonsets` | 7.82.0 | |
 | StatefulSet | `apps/v1/statefulsets` | 7.82.0 | |
+| StrimziPodSet | `apps.strimzi.io/v1beta2/strimzipodsets` | 7.84.0 | |
 | CronJob | `batch/v1/cronjobs` | 7.82.0 | |
 | Job | `batch/v1/jobs` | 7.82.0 | |
 | Service | `core/v1/services` | 7.82.0 | Prend uniquement en charge les checks. Voir [Services cibles](#target-services). |
 | Rollout | `argoproj.io/v1alpha1/rollouts` | 7.83.0 | Nécessite [Argo Rollouts][7]. |
+| Workflow | `argoproj.io/v1alpha1/workflows` | 7.86.0 | Nécessite [Argo Workflows](https://argo-workflows.readthedocs.io/en/latest/). |
+| CronWorkflow | `argoproj.io/v1alpha1/cronworkflows` | 7.86.0 | Nécessite [Argo Workflows](https://argo-workflows.readthedocs.io/en/latest/). |
 
 Cet exemple configure une [intégration Redis][4] pour un `StatefulSet` nommé `redis`, en reproduisant cet [exemple basé sur des annotations][2].
 
@@ -188,6 +202,12 @@ Chaque entrée dans `checks` accepte les champs suivants :
 
 `instances`
 : Optionnel. Vérifiez les paramètres de l'instance. Chaque instance peut utiliser des [variables de modèle d'Autodiscovery][5], y compris `%%host%%`.
+
+`checkTagCardinality`
+: Optionnel. Remplace le paramètre de cardinalité des tags de vérification de l'Agent pour cette vérification. Valeurs acceptées : `low`, `orchestrator` ou `high`. S'il est omis, la vérification hérite du paramètre de l'Agent. Ce champ n'affecte pas les métriques DogStatsD.
+
+`ignoreAutodiscoveryTags`
+: Optionnel. Définissez sur `true` pour supprimer les tags de conteneur et de pod ajoutés par Autodiscovery. La valeur par défaut est `false`. La vérification conserve les tags explicitement configurés et les tags émis par l'intégration.
 
 Chaque entrée dans `logs` accepte les mêmes options de collecte de logs que les annotations de log d'Autodiscovery, telles que `tags`, `type` et `path`. Chaque entrée nécessite un `containerName` correspondant à un conteneur dans le pod.
 
@@ -268,7 +288,7 @@ Auto-discovery IDs:
 * redis
 ```
 
-## Lectures complémentaires {#further-reading}
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -279,3 +299,4 @@ Auto-discovery IDs:
 [5]: /fr/containers/guide/template_variables/
 [6]: /fr/containers/cluster_agent/endpointschecks/
 [7]: https://argoproj.github.io/rollouts/
+[8]: /fr/tracing/trace_collection/single-step-apm/kubernetes/?tab=datadoginstrumentationcrdv785#enable-apm-with-datadoginstrumentation

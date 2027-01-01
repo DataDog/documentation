@@ -46,7 +46,7 @@ Code Security analyse votre code de première partie et les bibliothèques open 
 - [Runtime Code Analysis (IAST)][3] pour identifier les vulnérabilités dans le code de première partie au sein de vos services
 - [Secret Scanning][8] pour identifier et valider les secrets divulgués
 - [Infrastructure as Code (IaC) Security][10] pour identifier les erreurs de configuration de sécurité dans l'IaC stocké dans vos dépôts
-- [Supply Chain Security](#supply-chain-security-preview) pour empêcher les paquets malveillants d'entrer dans votre environnement de développement et vos dépôts de code
+- [Supply Chain Firewall](#supply-chain-firewall-preview) pour empêcher les paquets malveillants d'entrer dans votre environnement de développement et vos dépôts de code
 
 Code Security aide les équipes à mettre en œuvre le DevSecOps dans toute l'organisation :
 - **Développeurs :** détection précoce des vulnérabilités, améliorations de la qualité du code, développement plus rapide car les développeurs passent moins de temps à déboguer et à corriger.
@@ -106,20 +106,16 @@ IaC Security analyse l'infrastructure en tant que code pour détecter les erreur
 
 Avec [Cloud Security Management (CSM)][18], vous pouvez voir les erreurs de configuration dans IaC Security directement à partir des résultats d'exécution. Consultez la [configuration de IaC Security][17] pour commencer.
 
-## Supply Chain Security (Aperçu) {#supply-chain-security-preview}
+## Supply Chain Firewall (Preview) {#supply-chain-firewall-preview}
 
 {{< callout url=https://docs.google.com/forms/d/1Xqh5h1n3-jC7au2t30fdTq732dkTJqt_cb7C7T-AkPc/viewform?edit_requested=true
  btn_hidden="false" header="Rejoignez la Preview !">}}
-Utilisez ce formulaire pour soumettre votre demande de participation à l'aperçu de Supply Chain Security.
+Participez à la préversion de Supply Chain Firewall.
 {{< /callout >}}
 
-Supply Chain Security empêche les paquets open source malveillants d'entrer dans vos environnements de développement au moment de l'installation, avant qu'ils n'atteignent vos dépôts ou vos pipelines CI/CD.
+Supply Chain Firewall (SCFW) empêche les paquets open source malveillants de pénétrer dans vos environnements de développement au moment de l'installation, avant qu'ils n'atteignent vos dépôts ou vos pipelines CI/CD.
 
-Contrairement au SCA, qui analyse les dépendances déjà présentes dans votre base de code, le Datadog Supply Chain Firewall (SCFW) intercepte les commandes du gestionnaire de paquets (`npm`, `pip`, `poetry`) en temps réel et bloque les paquets malveillants ou récemment publiés avant qu'ils ne soient installés.
-
-Supply Chain Security évalue chaque installation de paquet par rapport au flux de paquets malveillants de Datadog (propulsé par [GuardDog][21]), aux avis de vulnérabilité connus et aux seuils de récence configurables. Si un paquet correspond à l'un de ces contrôles, le SCFW bloque immédiatement l'installation et affiche un message clair et exploitable sur les ordinateurs portables des développeurs et les [CI runners][20].
-
-En plus de protéger les machines individuelles des développeurs ou les pipelines CI, le SCFW fournit une observabilité des événements pour rechercher, filtrer et auditer les événements AUTORISER, AVERTIR et BLOQUER sur les machines des développeurs et les systèmes CI dans un flux d'événements unifié.
+Contrairement au SCA, qui analyse les dépendances déjà présentes dans votre base de code, le SCFW intercepte les commandes du gestionnaire de paquets (`npm`, `pip`, `poetry`) en temps réel et bloque les paquets malveillants ou récemment publiés avant qu'ils ne soient installés. Consultez [Supply Chain Firewall][20] pour commencer.
 
 ## Code Security MCP Server (Aperçu) {#code-security-mcp-server-preview}
 Le [Code Security MCP Server][19] est un serveur Model Context Protocol (MCP) local qui intègre l'analyse SAST, la détection de secrets, l'analyse SCA, l'analyse IaC et la génération de SBOM directement dans les assistants de codage IA tels que Cursor, Claude Desktop et VS Code. Lisez la [documentation du serveur MCP][17] pour commencer.
@@ -146,6 +142,5 @@ Le [Code Security MCP Server][19] est un serveur Model Context Protocol (MCP) lo
 [17]: /fr/security/code_security/iac_security/setup/?tab=github
 [18]: /fr/security/cloud_security_management/
 [19]: /fr/security/code_security/dev_tool_int/mcp_server/
-[20]: /fr/security/code_security/dev_tool_int/scfw_github_action/
-[21]: https://github.com/DataDog/guarddog
+[20]: /fr/security/code_security/software_composition_analysis/supply_chain_firewall/
 [22]: /fr/security/code_security/secret_scanning/#detect-secrets-in-git-history

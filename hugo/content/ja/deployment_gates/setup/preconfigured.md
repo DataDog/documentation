@@ -1,79 +1,93 @@
 ---
-description: Datadog でゲートとルールを事前に作成し、デプロイ時にサービスおよび環境によってそれらを参照します。
+description: Datadog でゲートとルールを事前に作成し、デプロイ時にサービスと環境を指定して参照します。
 further_reading:
-- link: /deployment_gates/setup/jit
+- link: /deployment_gates/setup/inline
   tag: ドキュメント
-  text: Just-In-Time (JIT) デプロイメントゲートをセットアップする
-- link: /deployment_gates/explore
-  tag: ドキュメント
-  text: デプロイメントゲートエクスプローラーについて
+  text: インライン Deployment Gates のセットアップ
+- link: https://www.datadoghq.com/blog/deployment-gates/
+  tag: ブログ
+  text: Datadog Deployment Gates によるインシデントの検出と問題のあるデプロイの自動一時停止
 - link: /api/latest/deployment-gates
   tag: API リファレンス
-  text: デプロイメントゲート API リファレンス
-title: 事前構成されたデプロイメントゲートをセットアップする
+  text: Deployment Gates API リファレンス
+title: 事前設定された Deployment Gates のセットアップ
 ---
-{{< callout url="http://datadoghq.com/product-preview/deployment-gates" >}}
-デプロイメントゲートはプレビュー版です。この機能に関心がある場合は、フォームに記入してアクセスをリクエストしてください。
-{{< /callout >}}
+**事前設定された** Deployment Gate では、ゲートとそのルールは Datadog に保存され、評価時にサービスと環境を指定して参照されます。事前設定されたゲートは、多くのデプロイ間でルールを共有する場合、Terraform で構成を管理する場合、または CI ユーザー以外のユーザーが Datadog UI でルールを編集できるようにする場合に適しています。
 
-**事前構成された**デプロイメントゲートでは、ゲートとルールが Datadog に保持され、評価時にサービスおよび環境によって参照されます。事前構成されたゲートは、多くのデプロイメント間でルールを共有したい場合、Terraform で構成を管理したい場合、または CI ユーザー以外のユーザーに Datadog UI でルールを編集させたい場合に適しています。
+デプロイメント構成でルールを定義したいですか？[Inline Deployment Gates][5] を参照します。
 
-デプロイ構成でルールをインラインで定義することをご希望ですか。[Just-In-Time (JIT) デプロイメントゲート][5] を参照してください。
+## ゲートの作成 {#create-a-gate}
 
-## ゲートを作成する {#create-a-gate}
+<div class="alert alert-info">Deployment Gates UI に加えて、<a href="https://docs.datadoghq.com/api/latest/deployment-gates">Deployment Gates API</a> または <a href="https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/deployment_gate">Datadog Terraform provider</a> を使用して、ゲートとルールをプログラムで管理できます。</div>
 
-<div class="alert alert-info">デプロイメントゲート UI の使用に加えて、<a href="https://docs.datadoghq.com/api/latest/deployment-gates">デプロイメントゲート API</a> または <a href="https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/deployment_gate">Datadog Terraform プロバイダー</a>を使用して、ゲートとルールをプログラムで管理することができます。</div>
-
-1. [{{< ui >}}Software Delivery{{< /ui >}} > {{< ui >}}Deployment Gates{{< /ui >}} > {{< ui >}}Configuration{{< /ui >}}][6] の順に移動します。
+1. [{{< ui >}}Software Delivery{{< /ui >}} > {{< ui >}}Deployment Gates{{< /ui >}} > {{< ui >}}Configuration{{< /ui >}}][6] に移動します。
 2. {{< ui >}}Create Gate{{< /ui >}} をクリックします。
-3. 次の設定を構成します。
-   - {{< ui >}}Service{{< /ui >}}: サービス名 (例: `transaction-backend`)。
-   - {{< ui >}}Environment{{< /ui >}}: ターゲット環境 (例: `dev`)。
-   - {{< ui >}}Identifier{{< /ui >}} (オプション、デフォルト値は `default`): 同じサービス/環境上の複数のゲートに対する一意の名前。これを使用して、以下を実行します。
-     - 異なるデプロイ戦略を許可する (例: `fast-deploy` と `default`)
-     - デプロイフェーズを区別する (例: `pre-deploy` と `post-deploy`)
-     - カナリーステージを定義する (例: `pre-deploy` と `canary-20pct`)。
-   - {{< ui >}}Evaluation Mode{{< /ui >}}: デプロイに影響を与えずにゲートの動作をテストするには、{{< ui >}}Dry Run{{< /ui >}} を有効にしてください。ドライランゲートの評価は常に合格ステータスで応答しますが、アプリ内の結果には実際の評価が反映されます。これは、デプロイパイプラインに影響を与えずにゲート動作の初期評価を行う場合に便利です。
+3. 以下の設定を行います。
+   - {{< ui >}}Service{{< /ui >}}: サービス名(例: `transaction-backend`)。
+   - {{< ui >}}Environment{{< /ui >}}: 対象の環境(例: `dev`)。値を空のままにすると、すべての環境にゲートが適用されます。詳しくは [すべての環境に適用するゲート](#gates-for-all-environments) を参照します。
+   - {{< ui >}}Identifier{{< /ui >}} (任意、デフォルト値は `default`): 同じサービスと環境の組み合わせで複数のゲートを使用する場合の一意の名前。これを使用して、次のことを行います。
+     - 異なるデプロイ戦略への対応(例: `fast-deploy` と `default`)
+     - デプロイフェーズの区別(例: `pre-deploy` と `post-deploy`)
+     - カナリアステージの定義(例: `pre-deploy` と `canary-20pct`)
+   - {{< ui >}}Evaluation Mode{{< /ui >}}: {{< ui >}}Dry Run{{< /ui >}} を有効にすると、デプロイに影響を与えずにゲートの動作をテストできます。ドライランゲートの評価は常に合格ステータスで応答しますが、アプリ内の結果には実際の評価が反映されます。これは、デプロイパイプラインに影響を与えずにゲート動作の初期評価を実行する場合に役立ちます。
 
-## ゲートにルールを追加する {#add-rules-to-a-gate}
+### すべての環境に適用するゲート {#gates-for-all-environments}
 
-各ゲートには、評価対象となるルールが 1 つ以上必要です。ゲートが成功するには、すべてのルールに合格する必要があります。各ルールについて、以下を指定します。
+1 つのゲートを構成して、サービスのすべての環境に適用できます。これは、環境ごとに個別のゲートを作成することなく、サービスのすべての環境に同じルールを適用したい場合に役立ちます。
 
-1. {{< ui >}}Name{{< /ui >}}: [デプロイメントゲート評価][7] ページに表示される説明ラベル (例: `Check all P0 monitors`)。
-2. {{< ui >}}Type{{< /ui >}}: {{< ui >}}Monitor{{< /ui >}} または {{< ui >}}Faulty Deployment Detection{{< /ui >}} を選択します。
-3. 選択したルールタイプに基づく追加の設定。利用可能なオプションについては、[ルールタイプ](#rule-types)を参照してください。
-4. {{< ui >}}Evaluation Mode{{< /ui >}}: ルールが {{< ui >}}Dry Run{{< /ui >}} として設定されている場合、その結果はゲート全体の計算時には考慮されません。
+サービスのすべての環境に適用されるゲートを作成するには、{{< ui >}}Environment{{< /ui >}}フィールドを空のままにします。[API][4] または [Terraform][9] を使用する場合は、`env` を `*` に設定します。
 
-## ルールタイプ {#rule-types}
+ゲートの評価をリクエストする際は、デプロイ先の環境を渡します。Datadog はその環境のゲートルールのみを実行し、[{{< ui >}}Evaluations{{< /ui >}}][7] ページにその環境を表示します。
 
-完全なスキーマおよび利用可能なすべてのオプションについては、[デプロイメントゲート API リファレンス][4] を参照してください。
+同じサービスと識別子を持つ、すべての環境に適用するゲートと環境固有のゲートの両方を作成することはできません。1 つのサービスで両方を使用するには、それぞれに異なる識別子を付けます。
+
+## ゲートへのルールの追加 {#add-rules-to-a-gate}
+
+各ゲートには、評価するためのルールが1つ以上必要です。ゲートが成功するには、すべてのルールに合格する必要があります。各ルールについて、以下を指定します。
+
+1. {{< ui >}}Name{{< /ui >}}: [Deployment Gates Evaluations][7] ページに表示される説明ラベル(例: `Check all P0 monitors`)。
+2. {{< ui >}}Type{{< /ui >}}: {{< ui >}}Bits Deployment Analysis{{< /ui >}}、{{< ui >}}Monitor{{< /ui >}}、または {{< ui >}}Faulty Deployment Detection{{< /ui >}} を選択します。
+3. 選択したルールタイプに基づく追加設定。利用可能な設定については、「[Rules](#rules)」セクションを参照してください。
+4. {{< ui >}}Evaluation Mode{{< /ui >}}: ルールが{{< ui >}}Dry Run{{< /ui >}}として設定されている場合、そのルールの結果はゲート全体の結果を算出する際に考慮されません。
+
+## ルール {#rules}
+
+このセクションでは、各ルールタイプの設定を一覧にしています。各ルールタイプの評価方法については、[Deployment Gates の概要にあるルール][8]を参照します。完全なスキーマと利用可能なすべてのオプションについては、[Deployment Gates API リファレンス][4]を参照します。
 
 {{< tabs >}}
+{{% tab "Bits Deployment Analysis" %}}
+<div class="alert alert-info">Bits Deployment Analysis はプレビュー版です。アクセスをリクエストするには、<a href="https://www.datadoghq.com/product-preview/bits-deployment-analysis/">プレビューページ</a>を参照してください。</div>
+
+Bits Deployment Analysis ルールの評価方法については、[Bits Deployment Analysis のルール][1]を参照します。このルールを追加する前に、[Bits Deployment Analysis の前提条件][3]を確認します。
+
+事前設定された Bits Deployment Analysis ルールの設定: 
+
+- {{< ui >}}Duration{{< /ui >}}: 正常性シグナルを確認する前に新しいバージョンを監視する期間(秒単位、最大 7200 秒(2 時間))。詳細については、[サービストラフィックに基づく評価期間の設定][2]を参照します。
+
+Bits Deployment Analysis ルールを含むゲートの評価リクエストには、`version` を含める必要があります。
+
+API を使用して作成した、事前設定された Bits Deployment Analysis ルールの `options` オブジェクトの例: 
+
+```json
+"options": {
+  "duration": 900
+}
+```
+
+[1]: /ja/deployment_gates/#bits-deployment-analysis-rules
+[2]: /ja/deployment_gates/#set-the-evaluation-period-based-on-service-traffic
+[3]: /ja/deployment_gates/#prerequisites-for-bits-deployment-analysis
+{{% /tab %}}
 {{% tab "モニター" %}}
-モニタールールは、構成可能な期間にわたって一連のモニターの状態を評価します。検索クエリまたは明示的なモニターのリストを使用して、モニターを選択します。これらの選択方法は相互に排他的です。評価期間中に以下のいずれかが発生した場合、ルールは失敗する可能性があります。
+モニタールールの評価方法については、[モニタールール][1]を参照します。
 
-- 構成された選択条件に一致するモニターグループがありません。
-- 明示的なモニター ID が存在しないか、組織で利用できません。
-- 構成された選択条件に 300 を超えるモニターが一致しています。
-- 一致するモニターグループがいずれも `ALERT` または `NO_DATA` 状態です。
+事前設定されたモニタールールの設定: 
 
-##### コンフィギュレーション設定 {#configuration-settings}
+- {{< ui >}}Monitors matching query{{< /ui >}}: モニター検索クエリを入力します。構文と例については、[モニター検索クエリ][2]を参照してください。{{< ui >}}Specific monitors{{< /ui >}}とは併用できません。
+- {{< ui >}}Specific monitors{{< /ui >}}: 個別のモニターを選択し、必要に応じて、各モニターで評価するグループを指定します。選択したグループのみが評価されるため、他のグループのアラートによってルールが失敗することはありません。グループを選択しない場合、そのモニターのすべてのグループが評価されます。{{< ui >}}Monitors matching query{{< /ui >}}とは併用できません。
+- {{< ui >}}Duration{{< /ui >}}: 選択したモニターを評価する期間（秒単位）。期間の選択については、[サービストラフィックに基づく評価期間の設定][3]を参照します。
 
-- {{< ui >}}Monitors matching query{{< /ui >}}: [検索モニター構文][1] に基づいてクエリを入力します。モニタータグでフィルタリングします。
-  - モニターの静的タグ: `service:transaction-backend`
-  - モニターのクエリ内のタグ: `scope:"service:transaction-backend"`
-  - [モニターのグループ化][2] 内のタグ: `group:"service:transaction-backend"`
-- {{< ui >}}Specific monitors{{< /ui >}}: 個別のモニターを選択し、必要に応じて各モニターの評価対象の正確なグループを選択します。グループが選択されていない場合、そのモニターのすべてのグループが評価されます。
-- {{< ui >}}Duration{{< /ui >}}: 選択したモニターが評価される期間 (秒単位)。デフォルトは 0 です (モニターは即座に評価されます)。最大値は 7200 秒 (2 時間) です。
-
-##### クエリの例 {#example-queries}
-
-- `env:prod service:transaction-backend`
-- `env:prod (service:transaction-backend OR group:"service:transaction-backend" OR scope:"service:transaction-backend")`
-- `tag:"use_deployment_gates" team:payment`
-- `tag:"use_deployment_gates" AND (NOT group:("team:frontend"))`
-
-##### 特定のモニター API の例 {#specific-monitors-api-example}
+API を使用して作成した、特定のモニター ID を指定する事前設定されたモニタールールの `options` オブジェクトの例: 
 
 ```json
 "options": {
@@ -81,77 +95,63 @@ title: 事前構成されたデプロイメントゲートをセットアップ�
     {"id": "12345678", "groups": []},
     {"id": "87654321", "groups": ["service:api", "env:prod"]}
   ],
-  "duration": 300
+  "duration": 900
 }
 ```
 
-各 `id` は 10 進数で表されるモニター ID です。グループ値は正確なグループ名です。`query` を `monitor_ids` と一緒に送信しないでください。
+各 `monitor_ids` エントリでは: 
 
-**注**:
-- `group` クエリフィルターと `monitor_ids[].groups` は、一致するグループのみを評価します。
-- 存在しないか、組織で利用できない明示的なモニター ID は、ルールが失敗する原因となります。モニターが存在するもののミュートされているか、選択されたグループにデータがないために除外される場合、ルールは一致するグループがない動作を適用します。
-- ミュートされたモニターは、両方の選択モードから自動的に除外されます。
+- `id` は、文字列で表したモニターの数値 ID です。
+- 各 `groups` 値は、そのモニターのグループ名と完全に一致する必要があります。
 
-[1]: /ja/monitors/manage/search/
-[2]: /ja/monitors/manage/#triggered-monitors
+[1]: /ja/deployment_gates/#monitor-rules
+[2]: /ja/deployment_gates/#monitor-search-queries
+[3]: /ja/deployment_gates/#set-the-evaluation-period-based-on-service-traffic
 {{% /tab %}}
-{{% tab "APM Faulty Deployment Detection" %}}
-このルールタイプは、Watchdog の [APM Faulty Deployment Detection][1] 解析を使用して、デプロイバージョンと同一サービスの以前のバージョンを比較します。この解析によって以下が検出されます。
+{{% tab "Watchdog Faulty Deployment Detection" %}}
+Watchdog Faulty Deployment Detection (FDD) ルールの評価方法については、[Watchdog Faulty Deployment Detection のルール][1]を参照します。
 
-- 新しいエラーのタイプ。
-- 以前のバージョンと比較したエラー率の大幅な増加。
+事前設定された FDD ルールの設定: 
 
-解析はすべての APM インスツルメンテーションサービスに対して自動的に実行され、事前の設定は不要です。
+- {{< ui >}}Allowed Resources{{< /ui >}}: 分析に含める APM リソースのカンマ区切りリスト。{{< ui >}}Excluded Resources{{< /ui >}}とは併用できません。
+- {{< ui >}}Excluded Resources{{< /ui >}}: 分析から除外する APM リソースのカンマ区切りリスト。{{< ui >}}Allowed Resources{{< /ui >}}とは併用できません。
+- {{< ui >}}Duration{{< /ui >}}: 分析を実行する期間(秒単位)。期間の選択については、[サービストラフィックに基づく評価期間の設定][2]を参照します。
 
-##### コンフィギュレーション設定 {#configuration-settings-1}
-
-- {{< ui >}}Operation Name{{< /ui >}}: サービスの [APM プライマリオペレーション][3] 設定から自動的に入力されます。
-- {{< ui >}}Duration{{< /ui >}}: 解析が実行される時間 (秒単位)。最適な解析の信頼性を確保するため、この値はデプロイ開始後少なくとも 900 秒 (15 分) でなければなりません。最大値は 7200 秒 (2 時間) です。
-- {{< ui >}}Allowed Resources{{< /ui >}}(オプション): 解析に含める [APM リソース][2] のカンマ区切りのリスト。指定された場合、リストにあるリソースのみが解析されます。{{< ui >}}Excluded Resources{{< /ui >}} とは相互に排他的です。
-- {{< ui >}}Excluded Resources{{< /ui >}}(オプション): 無視する [APM リソース][2] のカンマ区切りのリスト (例: 低ボリュームまたは優先度の低いエンドポイント)。{{< ui >}}Allowed Resources{{< /ui >}} とは相互に排他的です。
-
-**注**:
-- このルールは各 [追加のプライマリタグ][4] の値と集計解析の両方について評価されます。単一のプライマリタグのみを考慮するには、[ゲート評価をリクエストする](#evaluate-a-gate-from-your-pipeline)際に指定してください。
-- リソースレベルで新しいエラーやエラー率の増加が検出されます。
-- このルールタイプは、`database` または `inferred service` としてマークされたサービスをサポートしていません。
-
-[1]: /ja/watchdog/faulty_deployment_detection/
-[2]: /ja/tracing/services/resource_page/
-[3]: /ja/tracing/guide/configuring-primary-operation/#primary-operations
-[4]: /ja/tracing/guide/setting_primary_tags_to_scope/?tab=helm#add-additional-primary-tags-in-datadog
+[1]: /ja/deployment_gates/#watchdog-faulty-deployment-detection-rules
+[2]: /ja/deployment_gates/#set-the-evaluation-period-based-on-service-traffic
 {{% /tab %}}
 {{< /tabs >}}
 
-## パイプラインからゲートを評価する {#evaluate-a-gate-from-your-pipeline}
+## パイプラインからのゲートの評価 {#evaluate-a-gate-from-your-pipeline}
 
-ゲートの構成後、関連サービスをデプロイする際に評価をリクエストし、その結果に基づいてデプロイをブロックするか続行するかを決定します。
+ゲートの設定後、デプロイ先のサービスと環境に対して評価をリクエストし、その結果に基づいてデプロイをブロックするか続行するかを決定します。
 
 {{< tabs >}}
 {{% tab "datadog-ci CLI" %}}
-[datadog-ci][1] `deployment gate`コマンドは、単一のコマンドで評価を実行します。
+[datadog-ci][1] `deployment gate` コマンドは、1 つのコマンドで評価を実行します: 
 
 ```bash
 datadog-ci deployment gate --service transaction-backend --env staging --identifier default
 ```
 
-デプロイメントゲートに APM Faulty Deployment Detection ルールが含まれている場合は、バージョンも指定してください (例: `--version 1.0.1`)。
+Deployment Gate に Bits Deployment Analysis または Watchdog Faulty Deployment Detection のルールが含まれている場合は、バージョン(例: `--version 1.0.1`)も指定します。
 
-コマンド:
+コマンド: 
 
 - ゲート評価を開始するリクエストを送信し、評価が完了するまでブロックします。
-- 評価の待機時間を構成できるタイムアウトを提供します。
-- エラーに対する組み込みの自動再試行機能があります。
-- 予期しない Datadog エラー時の動作をカスタマイズするための `--fail-on-error` を受け付けます。
+- 評価を待機する時間のタイムアウトを設定できます。
+- エラーに対する自動再試行機能が組み込まれています。
+-  予期しない Datadog エラーが発生した際の動作をカスタマイズするために `--fail-on-error` を受け付けます。
 
-`deployment gate` コマンドは、datadog-ci バージョン v3.17.0 以降で使用可能です。
+`deployment gate` コマンドは、datadog-ci バージョン v3.17.0 以降で使用できます。
 
-**必要な環境変数**:
+**必要な環境変数**: 
 
 - `DD_API_KEY`: [API キー][2]。
 - `DD_APP_KEY`: [アプリケーションキー][3]。
-- `DD_BETA_COMMANDS_ENABLED=1`: `deployment gate` コマンドはベータ版コマンドです。
+- `DD_BETA_COMMANDS_ENABLED=1`: `deployment gate` コマンドはベータ版のコマンドです。
 
-完全な構成オプションと使用例については、[`deployment gate` コマンドのドキュメント][4] を参照してください。
+設定オプションと使用例の詳細については、[`deployment gate` コマンドのドキュメント][4]を参照します。
 
 [1]: https://github.com/DataDog/datadog-ci
 [2]: https://app.datadoghq.com/organization-settings/api-keys
@@ -160,12 +160,12 @@ datadog-ci deployment gate --service transaction-backend --env staging --identif
 
 {{% /tab %}}
 {{% tab "Argo Rollouts" %}}
-[AnalysisTemplate][1] または [ClusterAnalysisTemplate][1] を作成して、Argo Rollouts Kubernetes Resource からデプロイメントゲートを呼び出します。このテンプレートは、[datadog-ci デプロイメントゲートコマンド][7] を実行して、Deployment Gates API とのやり取りを行います。
+[AnalysisTemplate][1] または [ClusterAnalysisTemplate][1] を作成して、Argo Rollouts Kubernetes リソースから Deployment Gates を呼び出します。このテンプレートは、[datadog-ci deployment gate コマンド][7]を実行して、Deployment Gates API とやり取りします。
 
-以下のテンプレートを開始点として使用します。
+以下のテンプレートを出発点として使用します: 
 
-- `<YOUR_DD_SITE>`を [Datadog サイト名][2] (例:{{< region-param key="dd_site" code="true" >}}) に置き換えます。
-- [API キー][5] と [アプリケーションキー][6] を環境変数として定義します。この例では、`datadog` と呼ばれる [Kubernetes Secret][3] と、`api-key` および `app-key` の 2 つのデータ値を使用しています。`value` の代わりに `valueFrom` を使用して、値をプレーンテキストで渡すこともできます。
+- `<YOUR_DD_SITE>` を[Datadog サイト名][2]に置き換えます(例: {{< region-param key="dd_site" code="true" >}}).
+- [API キー][5]と[アプリケーションキー][6]を環境変数として定義します。この例では、`api-key` と `app-key` の 2 つのデータ値を持つ、`datadog` という [Kubernetes Secret][3] を使用します。`valueFrom` の代わりに `value` を使用して、値をプレーンテキストで渡すこともできます。
 
 ```yaml
 apiVersion: argoproj.io/v1alpha1
@@ -209,11 +209,11 @@ spec:
                       - datadog-ci deployment gate --service {{ args.service }} --env {{ args.env }} --identifier default
 ```
 
-- 分析テンプレートは、Rollout リソースから引数 (`service`、`env`、`version`など) を受け取ることができます。詳細については、[Argo Rollouts の公式ドキュメント][4] を参照してください。
-- `ttlSecondsAfterFinished`は、5 分後に完了したジョブを削除します。
-- `backoffLimit`は、ゲートの評価が失敗した場合にジョブを再試行されないよう 0 に設定されています。
+-  分析テンプレートは、Rollout リソースから引数(`service`、`env`、`version` など)を受け取ることができます。詳細については、[Argo Rollouts の公式ドキュメント][4]を参照します。
+- `ttlSecondsAfterFinished`5 分後に終了したジョブを削除します。
+- `backoffLimit`ゲートの評価が失敗した場合にジョブを再試行すべきではないため、0 に設定されています。
 
-分析テンプレートを作成した後、Argo Rollouts 戦略からそれを参照します。
+分析テンプレートを作成したら、Argo Rollouts 戦略から参照します: 
 
 ```yaml
 apiVersion: argoproj.io/v1alpha1
@@ -242,7 +242,7 @@ spec:
                 valueFrom:
                   fieldRef:
                     fieldPath: metadata.labels['tags.datadoghq.com/service']
-              - name: version #Required for APM Faulty Deployment Detection rules
+              - name: version # Required for Bits Deployment Analysis and Watchdog Faulty Deployment Detection rules
                 valueFrom:
                   fieldRef:
                     fieldPath: metadata.labels['tags.datadoghq.com/version']
@@ -261,7 +261,7 @@ spec:
 {{% tab "GitHub Actions" %}}
 [Datadog Deployment Gate GitHub Action][4] は、ワークフローの一部として評価を実行します。
 
-既存のデプロイワークフローに `DataDog/deployment-gate-github-action` ステップを追加します。
+既存のデプロイワークフローに `DataDog/deployment-gate-github-action` ステップを追加します: 
 
 ```yaml
 name: Deploy with Datadog Deployment Gate
@@ -293,21 +293,21 @@ jobs:
           # Your deployment commands here
 ```
 
-デプロイメントゲートに APM Faulty Deployment Detection ルールが含まれている場合は、バージョンも指定してください (例: `version: 1.0.1`)。
+Deployment Gate に Bits Deployment Analysis または Watchdog Faulty Deployment Detection のルールが含まれている場合は、バージョン(例: `version: 1.0.1`)も指定します。
 
-アクション:
+このアクション: 
 
 - ゲート評価を開始するリクエストを送信し、評価が完了するまでブロックします。
-- 評価の待機時間を構成できるタイムアウトを提供します。
-- エラーに対する組み込みの自動再試行機能があります。
-- 予期しない Datadog エラー時の動作をカスタマイズするための `fail-on-error` を受け付けます。
+- 評価を待機する時間のタイムアウトを設定できます。
+- エラーに対する自動再試行機能が組み込まれています。
+-  予期しない Datadog エラーが発生した際の動作をカスタマイズするために `fail-on-error` を受け付けます。
 
-**必要な環境変数**:
+**必要な環境変数**: 
 
 - `DD_API_KEY`: [API キー][2]。
 - `DD_APP_KEY`: [アプリケーションキー][3]。
 
-完全な構成オプションと使用例については、[`DataDog/deployment-gate-github-action` リポジトリ][4] を参照してください。
+設定オプションの詳細と使用例については、[`DataDog/deployment-gate-github-action` リポジトリ][4]を参照します。
 
 [1]: https://github.com/DataDog/datadog-ci
 [2]: https://app.datadoghq.com/organization-settings/api-keys
@@ -317,11 +317,11 @@ jobs:
 {{% /tab %}}
 {{% tab "汎用スクリプト" %}}
 
-このスクリプトを開始点として使用します。インラインルールなしで、事前構成されたゲートを評価します。
+このスクリプトを出発点として使用します。インラインルールを使用せずに、事前設定されたゲートを評価します。
 
-以下を置き換えます。
+以下を置き換えます: 
 
-- `<YOUR_DD_SITE>`: [Datadog サイト名][1] (例:{{< region-param key="dd_site" code="true" >}})
+- `<YOUR_DD_SITE>`: [Datadog サイト名][1](例: {{< region-param key="dd_site" code="true" >}})
 - `<YOUR_API_KEY>`: [API キー][2]
 - `<YOUR_APP_KEY>`: [アプリケーションキー][3]
 
@@ -440,42 +440,42 @@ while true; do
 done
 ```
 
-スクリプト:
+スクリプト: 
 
-- 次の 3 つの入力を受け付けます。`service`、`environment`、`version`。ゲートに APM Faulty Deployment Detection ルールがある場合は、`version` が必要です。必要に応じて、`identifier` と `primary_tag` を追加することもできます。
-- 評価を開始するためのリクエストを送信し、`evaluation_id` を記録します。HTTP レスポンスコードを処理します。
-  - 5xx: サーバーエラー、遅れて再試行します。
-  - 4xx: クライアントエラー、評価が失敗します。
-  - 2xx: 評価が開始されました。
-- 評価が完了するまで、`evaluation_id`を使用して評価ステータスエンドポイントをポーリングします。
-  - 5xx: サーバーエラー、遅れて再試行します。
-  - 404: 評価がまだ開始されていません。遅れて再試行します。
-  - 4xx (404 を除く): クライアントエラー、評価が失敗します。
-  - 2xx: `gate_status` をチェックし、完了していない場合は遅れて再試行します。
-- 評価が完了するか、最大ポーリング時間 (デフォルトで 10800 秒 = 3 時間) に達するまで 15 秒ごとにポーリングします。
-- 初期リクエスト (5xx レスポンス) のすべての再試行が使い果たされた場合、API 障害に対する回復力を確保するため、スクリプトはこれを成功として扱います。
+-  3 つの入力(`service`、`environment`、`version`)を受け取ります。ゲートに Bits Deployment Analysis または Watchdog Faulty Deployment Detection のルールがある場合は、`version` が必要です。必要に応じて、`identifier` と `primary_tag` を追加することもできます。
+-  評価を開始するリクエストを送信し、`evaluation_id` を記録します。HTTP レスポンスコードの処理: 
+  - 5xx: サーバーエラー。遅延を伴って再試行します。
+  - 4xx: クライアントエラー。評価は失敗します。
+  - 2xx: 評価が開始されます。
+-  評価が完了するまで、`evaluation_id` を使用して評価ステータスエンドポイントをポーリングします: 
+  - 5xx: サーバーエラー。遅延を伴う再試行を行います。
+  - 404: 評価がまだ開始されていません。遅延を伴う再試行を行います。
+  - 4xx (404 を除く): クライアントエラー。評価は失敗します。
+  - 2xx: `gate_status` を確認し、完了していない場合は遅延を伴って再試行します。
+-  評価が完了するか、最大ポーリング時間(デフォルトで 10800 秒 = 3 時間)に達するまで、15 秒ごとにポーリングします。
+-  初期リクエスト(5xx レスポンス)に対するすべての再試行が尽きた場合、API 障害に対する耐性を持たせるため、スクリプトはこれを成功として扱います。
 
-ユースケースに合わせてスクリプトを調整してください。これは `curl` (リクエストを実行) と `jq` (返された JSON を処理) を使用します。これらのコマンドが利用できない場合は、スクリプトの冒頭で (例: `apk add --no-cache curl jq` を使用) インストールしてください。
+ユースケースに合わせてスクリプトを調整します。`curl`(リクエストの実行用)と `jq`(返された JSON の処理用)を使用します。これらのコマンドが利用できない場合は、スクリプトの冒頭で(例えば `apk add --no-cache curl jq` を使用して)インストールします。
 
 [1]: /ja/getting_started/site/
 [2]: https://app.datadoghq.com/organization-settings/api-keys
 [3]: https://app.datadoghq.com/organization-settings/application-keys
 
 {{% /tab %}}
-{{% tab "直接 API 呼び出し" %}}
+{{% tab "直接API呼び出し" %}}
 
-デプロイメントゲートの評価は非同期です。評価をトリガーするとバックグラウンドで開始され、API は進捗状況を追跡するために使用できる評価 ID を返します。
+Deployment Gate の評価は非同期で行われます。評価をトリガーするとバックグラウンドで開始され、API は進捗状況の追跡に使用できる評価 ID を返します: 
 
-- まず、デプロイメントゲート評価をリクエストします。これによってプロセスが開始され、評価 ID が返されます。
-- 次に、評価ステータスエンドポイントを評価 ID で定期的にポーリングし、評価が完了した時点で結果を取得します。10 ～ 20 秒ごとのポーリングが推奨されます。
+-  まず Deployment Gate の評価をリクエストします。これによりプロセスが開始され、評価 ID が返されます。
+-  次に、評価 ID を使用して評価ステータスエンドポイントを定期的にポーリングし、評価が完了した時点で結果を取得します。10～20 秒ごとのポーリングが推奨されます。
 
-以下を置き換えます。
+以下を置き換えます: 
 
-- `<YOUR_DD_SITE>`: [Datadog サイト名][1] (例:{{< region-param key="dd_site" code="true" >}})
+- `<YOUR_DD_SITE>`: [Datadog サイト名][1](例: {{< region-param key="dd_site" code="true" >}})
 - `<YOUR_API_KEY>`: [API キー][2]
 - `<YOUR_APP_KEY>`: [アプリケーションキー][3]
 
-Datadog にすでに存在するゲートの評価をリクエストします。
+Datadog に既に存在するゲートの評価をリクエストします: 
 
 ```bash
 curl -X POST "https://api.<YOUR_DD_SITE>/api/v2/deployments/gates/evaluation" \
@@ -498,15 +498,15 @@ curl -X POST "https://api.<YOUR_DD_SITE>/api/v2/deployments/gates/evaluation" \
 EOF
 ```
 
-オプションの属性:
+オプション属性: 
 
-- `identifier`: オプション、デフォルトは `default`。
-- `version`: APM Faulty Deployment Detection ルールに必須です。
-- `primary_tag`: オプション。APM Faulty Deployment Detection の分析を選択したプライマリタグに絞り込みます。
+- `identifier`: オプション。デフォルトは `default` です。
+- `version`: Bits Deployment Analysis および Watchdog Faulty Deployment Detection のルールには必須です。
+- `primary_tag`: オプション。Watchdog Faulty Deployment Detection の分析対象を、選択したプライマリタグに絞り込みます。
 
 **注**: 404 HTTP レスポンスは、ゲートが見つからなかったか、ゲートは見つかったもののルールが存在しないことを意味する場合があります。
 
-ゲート評価が正常に開始された場合、202 HTTP ステータスコードが返されます。
+ゲート評価が正常に開始された場合、202 HTTP ステータスコードが返されます: 
 
 ```json
 {
@@ -520,9 +520,9 @@ EOF
 }
 ```
 
-フィールド `data.attributes.evaluation_id` には、このゲート評価の一意の識別子が含まれます。
+`data.attributes.evaluation_id` フィールドには、このゲート評価の一意の識別子が含まれています。
 
-評価 ID を使用してステータスエンドポイントをポーリングし、ゲート評価のステータスを取得します。
+評価 ID を使用してステータスエンドポイントをポーリングし、ゲート評価のステータスを取得します: 
 
 ```bash
 curl -X GET "https://api.<YOUR_DD_SITE>/api/v2/deployments/gates/evaluation/<evaluation_id>" \
@@ -530,9 +530,9 @@ curl -X GET "https://api.<YOUR_DD_SITE>/api/v2/deployments/gates/evaluation/<eva
 -H "DD-APPLICATION-KEY: <YOUR_APP_KEY>"
 ```
 
-**注**: 評価をリクエストした直後にこのエンドポイントを呼び出すと、評価がまだ開始されていないため、404 HTTP レスポンスが返される場合があります。数秒後に再試行してください。
+**注**: 評価をリクエストした直後にこのエンドポイントを呼び出すと、評価がまだ開始されていないため、404 HTTP レスポンスが返される場合があります。数秒後に再試行します。
 
-200 HTTP レスポンスが返される場合、その形式は以下の通りです。
+200 HTTP レスポンスが返される場合、その形式は以下のとおりです: 
 
 ```json
 {
@@ -558,13 +558,13 @@ curl -X GET "https://api.<YOUR_DD_SITE>/api/v2/deployments/gates/evaluation/<eva
 }
 ```
 
-`data.attributes.gate_status` フィールドには評価結果が含まれ、値は以下のいずれかです。
+`data.attributes.gate_status` フィールドには、以下のいずれかの値で表される評価結果が含まれます: 
 
-- `in_progress`: デプロイメントゲート評価は進行中です。ポーリングを続けてください。
-- `pass`: デプロイメントゲート評価が成功しました。
-- `fail`: デプロイメントゲート評価が失敗しました。
+- `in_progress`: Deployment Gate の評価はまだ進行中です。ポーリングを続けます。
+- `pass`: Deployment Gate の評価は合格しました。
+- `fail`: Deployment Gate の評価は失敗しました。
 
-**注**: `data.attributes.dry_run` フィールドが `true` の場合、`data.attributes.gate_status` フィールドは常に `pass` となります。
+**注**: `data.attributes.dry_run` フィールドが `true` の場合、`data.attributes.gate_status` フィールドは常に `pass` になります。
 
 [1]: /ja/getting_started/site/
 [2]: https://app.datadoghq.com/organization-settings/api-keys
@@ -573,16 +573,16 @@ curl -X GET "https://api.<YOUR_DD_SITE>/api/v2/deployments/gates/evaluation/<eva
 {{% /tab %}}
 {{< /tabs >}}
 
-## 初めてオンボーディングを行う際の推奨事項 {#recommendation-for-first-time-onboarding}
+## 初めてオンボーディングを行う場合の推奨事項{#recommendation-for-first-time-onboarding}
 
-Continuous Delivery ワークフローにデプロイメントゲートを統合する際、評価フェーズを設けることで、デプロイメントに影響を与える前に製品が期待通りに動作していることを確認できます。ドライラン評価モードと [{{< ui >}}Deployment Gates Evaluations{{< /ui >}}][7] ページを使用します。
+Deployment Gates を継続的デリバリーのワークフローに統合する際は、評価フェーズを設けることで、デプロイメントに影響が及ぶ前に製品が期待どおりに動作することを確認できます。ドライラン評価モードと [{{< ui >}}Deployment Gates Evaluations{{< /ui >}}][7] ページを使用します: 
 
-1. サービスのゲートを作成し、{{< ui >}}Evaluation Mode{{< /ui >}} を {{< ui >}}Dry Run{{< /ui >}} に設定します。
-2. デプロイメントプロセスにゲート評価を追加します。ゲートがドライランモードの間、API は常に `pass` を返し、デプロイメントはゲート結果の影響を受けません。
-3. 一定期間 (例: 1 〜 2 週間) 経過後、{{< ui >}}Deployment Gates Evaluations{{< /ui >}} ページでゲートとルールの実行をチェックしてください。UI には実際のステータスが表示されるため、ゲートが失敗したタイミングとその理由を確認できます。
-4. ゲートの動作が期待通りであることを確認したら、ゲートを編集し、評価モードを {{< ui >}}Dry Run{{< /ui >}} から {{< ui >}}Active{{< /ui >}} に切り替えます。その後、API は実際のステータスを返すようになり、ゲートの結果に基づいてデプロイメントの昇格やロールバックが開始されます。
+1. サービス用のゲートを作成し、{{< ui >}}Evaluation Mode{{< /ui >}} を {{< ui >}}Dry Run{{< /ui >}} に設定します。
+2. デプロイメントプロセスにゲート評価を追加します。ゲートがドライランモードの間、API(アプリケーションプログラミングインターフェース) は常に `pass` を返し、デプロイメントはゲートの結果による影響を受けません。
+3. 一定期間(例: 1-2 週間)が経過したら、{{< ui >}}Deployment Gates Evaluations{{< /ui >}} ページでゲートとルールの実行状況を確認します。UI(ユーザーインターフェース) には実際のステータスが表示されるため、ゲートが失敗していたはずのタイミングと、その理由を確認できます。
+4. ゲートが期待どおりに動作することを確認できたら、ゲートを編集し、評価モードを {{< ui >}}Dry Run{{< /ui >}} から {{< ui >}}Active{{< /ui >}} に切り替えます。その後、API は実際のステータスを返すようになり、ゲートの結果に基づいてデプロイメントの昇格またはロールバックが開始されます。
 
-## 参考資料 {#further-reading}
+## 関連資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -590,6 +590,8 @@ Continuous Delivery ワークフローにデプロイメントゲートを統合
 [2]: https://app.datadoghq.com/organization-settings/api-keys
 [3]: https://app.datadoghq.com/organization-settings/application-keys
 [4]: /ja/api/latest/deployment-gates
-[5]: /ja/deployment_gates/setup/jit
+[5]: /ja/deployment_gates/setup/inline
 [6]: https://app.datadoghq.com/ci/deployment-gates/gates
 [7]: https://app.datadoghq.com/ci/deployment-gates/evaluations
+[8]: /ja/deployment_gates/#rules
+[9]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/deployment_gate

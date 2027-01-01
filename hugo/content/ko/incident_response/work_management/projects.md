@@ -7,6 +7,9 @@ further_reading:
 - link: incident_response/work_management/create_work_item
   tag: 설명서
   text: 작업 항목 생성
+- link: https://www.datadoghq.com/blog/forms-case-management-requests/
+  tag: 블로그
+  text: Datadog Forms 및 Case Management로 요청 흐름 간소화하기
 title: 프로젝트
 ---
 ## 개요 {#overview}

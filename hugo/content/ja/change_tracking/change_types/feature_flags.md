@@ -14,7 +14,7 @@ further_reading:
   text: LaunchDarkly
 title: Feature Flag の変更を追跡する
 ---
-## 概要{#overview}
+## 概要 {#overview}
 
 Datadog の Feature Flag Tracking を使用すると、フラグの変更とシステムパフォーマンスの問題を関連付けて、インシデントを迅速に解決することができます。フラグがいつ切り替え、更新、またはロールアウトされたかを追跡することで、Feature Flag の変更がパフォーマンスの低下や停止を引き起こしたかどうかを特定できます。
 
@@ -41,7 +41,7 @@ Datadog では、[Datadog Feature Flags][8] の自動追跡、LaunchDarkly イ�
 - ターゲティングルールやバリアントを含む、変更前の値と新しい値
 - Datadog 内の Feature Flag へのリンク
 
-Datadog Feature Flag の変更をサービスに関連付けるには、Datadog トレーシングライブラリを使用して[フラグ評価コードをインスツルメント][4]します。Datadog は、生成される APM トレースを使用して、どのサービスがフラグを評価しているかを自動的に検出します。詳細については、「[影響を受けるサービスを自動的に検出する](#automatically-detect-affected-services)」を参照してください。
+Datadog Feature Flag の変更をサービスに関連付けるには、Datadog SDK を使用して[フラグ評価コードをインスツルメント][4]します。Datadog は、生成される APM トレースを使用して、どのサービスがフラグを評価しているかを自動的に検出します。詳細については、「[影響を受けるサービスを自動的に検出する](#automatically-detect-affected-services)」を参照してください。
 
 ### LaunchDarkly フラグ {#launchdarkly-flags}
 
@@ -128,18 +128,19 @@ Datadog Feature Flag の変更をサービスに関連付けるには、Datadog 
 
 ## 影響を受けるサービスを自動的に検出する {#automatically-detect-affected-services}
 
-LaunchDarkly インテグレーションやイベント API を使用した Feature Flag の設定変更の追跡に加え、Datadog では APM トレースやメトリクスを使用して、どのサービスがフラグを評価しているかを自動的に検出できます。これにより、特に同じフラグが複数のサービスによって評価される場合に、システム全体でのフラグ使用状況をリアルタイムで可視化できます。
+フラグの設定変更の追跡に加え、Datadog では APM トレースやメトリクスを使用して、どのサービスがフラグを評価しているかを自動的に検出できます。これにより、特に同じフラグが複数のサービスによって評価される場合に、システム全体でのフラグ使用状況をリアルタイムで可視化できます。
 
 ### トレースベースのエンリッチメント {#trace-based-enrichment}
-トレースベースのエンリッチメントでは、APM トレースを使用して、Feature Flag の変更を該当する Datadog サービスに自動的に関連付けます。次のセクションでは、コードベースでこれを実装する方法を詳しく説明します。
+
+トレースベースのエンリッチメントでは、APM トレースを使用して、Feature Flag の変更を該当する Datadog サービスに自動的に関連付けます。
 
 #### セットアップ {#setup}
 
-Feature Flag を使用するサービスを自動的に検出するには、Datadog SDK を使用して Feature Flag の評価コードをインスツルメントします。これにより、元々タグ付けされていなかったサービスも含め、特定のフラグを評価するすべてのサービスを Datadog が自動的に検出できます。
+Feature Flag を使用するサービスを自動的に検出するには、Datadog SDK を使用して Feature Flag の評価コードをインスツルメントします。Datadog は、たとえ当初タグ付けされていなかったとしても、特定のフラグを評価するすべてのサービスを検出します。
 
 1. Datadog SDK を使用して [Feature Flag の評価コードをインスツルメント][4]します。
 1. オペレーション名が `experiments.IsEnabled` のカスタムスパンを作成し、Feature Flag の評価を追跡します。
-3. スパンに `experiment_id:<flag-id>` というタグを付けます。`<flag-id>` は Feature Flag ID です。
+1. スパンを `experiment_id:<flag-id>` でタグ付けしてください。ここで、`<flag-id>` はフラグ ID と一致します。
 
 例:
 
@@ -154,7 +155,7 @@ with tracer.trace("experiments.IsEnabled") as span:
 
 ### メトリクスベースのエンリッチメント {#metrics-based-enrichment}
 
-メトリクスベースのエンリッチメントでは、Datadog メトリクスを使用して、サービスのコンテキストで Feature Flag の変更を補完します。次のセクションでは、コードベースでこれを実装する方法を説明します。
+メトリクスベースのエンリッチメントでは、Datadog メトリクスを使用して、サービスのコンテキストでフラグの変更を補完します。
 
 #### セットアップ {#setup-1}
 
@@ -179,6 +180,8 @@ statsd.gauge(
 ## Workflow Automation で Feature Flag の変更を修正する {#remediate-feature-flag-changes-with-workflow-automation}
 
 Feature Flag の変更によって問題が発生したことを特定した場合は、Datadog を離れることなく、すぐにその状態を切り替えることができます。この機能では [Workflow Automation][2] を使用して、Change Tracking タイムラインから直接 LaunchDarkly フラグを切り替えます。
+
+Datadog Feature Flags では、[キルスイッチ][9]を使用して再デプロイせずに機能をオフにするか、[モニターがアラートを発したときにフラグを無効にするワークフローを作成][10]してください。
 
 <div class="alert alert-info">この機能には Workflow Automation が必要です。<a href="https://www.datadoghq.com/pricing/?product=workflow-automation#products">Workflow Automation の価格</a>を参照してください。</div>
 
@@ -208,10 +211,11 @@ Datadog 内から Feature Flags をオンまたはオフに切り替えるには
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /ja/integrations/launchdarkly/#setup
-[2]: https://app.datadoghq.com/actions/connections
+[2]: /ja/actions/workflows/
 [3]: /ja/api/latest/events/
 [4]: /ja/tracing/trace_collection/
-[5]: https://app.datadoghq.com/apm/settings
 [6]: https://app.datadoghq.com/actions/connections
 [7]: https://app.datadoghq.com/software
 [8]: /ja/feature_flags/
+[9]: /ja/feature_flags/use_cases/kill_switches/
+[10]: /ja/feature_flags/concepts/workflow_automation/#example-disable-a-flag-when-a-monitor-alerts

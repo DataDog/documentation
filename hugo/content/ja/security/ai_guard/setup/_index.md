@@ -21,8 +21,8 @@ AI Guard をセットアップする前に、必要なものがすべて揃っ�
   | 権限                                    | タイプ  | 説明                                                                                                                                                                                                     |
   |-----------------------------------------------|-------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
   | **AI Guard Evaluate** (`ai_guard_evaluate`)   | 書き込み | AI Guard 評価 API を呼び出し、`ai_guard_evaluate` スコープを持つアプリケーションキーを作成するために必要です。                                                                                                |
-  | **AI Guard View** (`ai_guard_view`)           | 読み取り  | シグナル、スパン、読み取り専用設定 (サービスブロックポリシー、評価感度、ツールポリシー、ツール許可リスト) を含む、AI Guard UI を表示するために必要です。また、誤検知を報告するためにも必要です。|
-  | **AI Guard Write** (`ai_guard_write`)         | 書き込み | ブロックポリシー、機密データスキャン、ツールポリシー、ツールブロック、ツール許可リスト、評価感度のしきい値など、AI Guard の設定を変更するために必要です。                          |
+  | **AI Guard View** (`ai_guard_view`)           | Read  | シグナル、スパン、読み取り専用設定（サービスブロックポリシー、カスタムルール、評価感度、ツールポリシー、ツール許可リスト）を含む AI Guard UI を表示するために必要です。また、誤検知を報告するためにも必要です。|
+  | **AI Guard Write** (`ai_guard_write`)         | Write | ブロックポリシー、カスタムルール、機密データスキャン、ツールポリシー、ツールブロック、ツール許可リスト、評価感度のしきい値など、AI Guard の設定を変更するために必要です。                          |
   | **User Access Manage** (`user_access_manage`) | 書き込み | Data Access Control で [AI Guard スパンへのアクセスを制限する](#limit-access)制限付きデータセットを作成するために必要です。                                                                                        |
 
 ### 使用制限 {#usage-limits}
@@ -84,6 +84,7 @@ AI Guard には、評価の適用方法、脅威検知の感度、機密デー�
 
 {{< ui >}}Security{{< /ui >}} > {{< ui >}}AI Guard{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > [{{< ui >}}Services{{< /ui >}}][6] ページでは、AI Guard が安全でないコンテンツを検知した際に実行するアクションを決定するポリシーを構成できます。各ポリシーについて、以下を選択します。
 - [{{< ui >}}Enforcement mode{{< /ui >}}](#blocking-policy): モニターのみ、または安全でないリクエストをブロック
+- [{{< ui >}}Custom rules{{< /ui >}}](#custom-rules): AI Guard が常に安全ではないと判定してフラグを立てるキーワードと正規表現
 - [{{< ui >}}Sensitive data scanning{{< /ui >}}](#sensitive-data-scanning): AI Guard が機密データをスキャンしてマスクするかどうか
 - [{{< ui >}}Evaluation context{{< /ui >}}](#evaluation-context): 誤検知を減らすために AI Guard が評価中に使用するサービスに関する追加情報
 
@@ -98,6 +99,18 @@ AI Guard には、評価の適用方法、脅威検知の感度、機密デー�
 - **環境ごと**: 特定の環境に対して組織のデフォルト設定を上書きします。
 - **サービスごと**: 特定のサービスに対して組織のデフォルト設定を上書きします。
 - **サービスおよび環境ごと**: 特定のサービスおよび特定の環境に対して、上記すべてを上書きします (例: ステージング環境ではブロックを無効にし、本番環境では有効にする)。
+
+#### カスタムルール {#custom-rules}
+
+カスタムルールは、キーワードまたは正規表現に一致するメッセージを安全ではないとしてフラグを立てます。[評価感度](#evaluation-sensitivity)や[評価コンテキスト](#evaluation-context)とは異なり、カスタムルールは決定論的です。ルールに一致するメッセージは常にフラグが立てられます。カスタムルールは完全一致を必要とするため、ブロックしたいコンテンツのバリエーションを検出することはできません。
+
+AI Guardは、ユーザープロンプト、アシスタントの応答、ツール呼び出しの引数、ツール呼び出しの結果など、各評価呼び出しの最後のメッセージをカスタムルールと照合します。メッセージがルールに一致すると、AI Guard は `DENY` を `regexp-blocked` 攻撃カテゴリで返し、`reason` には一致したルール名が示されます。AI Guardがリクエストをブロックするかどうかは、[ブロックポリシー](#blocking-policy)によって決まります。
+
+ポリシーを作成または編集する際は、{{< ui >}}Custom Rules{{< /ui >}}の下にルールを追加してください:
+- {{< ui >}}Keywords{{< /ui >}}: フラグを立てる単語またはフレーズ。一致判定では大文字と小文字は区別されず、完全一致する単語のみが対象となります。例えば、`confidential`は`Confidential`には一致しますが、`confidentiality`には一致しません。すべてのキーワードを合計して1,000文字までという制限があります。
+- {{< ui >}}Regular expressions{{< /ui >}}: {{< ui >}}Add an Expression{{< /ui >}}をクリックし、名前とパターンを入力してください。各パターンは 1,000 文字までという制限があり、[Sensitive Data Scanner の正規表現構文][21] を使用します。名前は任意ですが、Datadog では名前を付けることを推奨しています。ルールが一致した際に AI Guard がその名前を表示するためです。
+
+[ブロックポリシー](#blocking-policy)と同様に、カスタムルールも同じ優先順位に従い、より具体的な設定が優先されます。ポリシーは親のカスタムルールを継承します。それらを置き換えるには、{{< ui >}}Overridden{{< /ui >}}トグルをオンにしてください。継承されたルールはフォームに残るため、そのまま保持、編集、または削除できます。このポリシーは、そのルールを親ルールとマージしません。
 
 #### 機密データスキャン {#sensitive-data-scanning}
 
@@ -186,7 +199,7 @@ DD_SERVICE=<YOUR_SERVICE_NAME>
 DD_ENV=<YOUR_ENVIRONMENT>
 {{< /code-block >}}
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -207,3 +220,4 @@ DD_ENV=<YOUR_ENVIRONMENT>
 [15]: https://app.datadoghq.com/sensitive-data-scanner/configuration/ai-guard
 [19]: https://app.datadoghq.com/security/ai-guard/playground
 [20]: /ja/security/ai_guard/setup/sensitive_data_redaction/
+[21]: /ja/security/sensitive_data_scanner/scanning_rules/custom_rules/

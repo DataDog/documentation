@@ -151,13 +151,14 @@ Datadog は、さまざまな算術演算および比較関数を使用して、
 
 **注**: カンマを使用したクエリは視覚化でのみサポートされており、モニターでは機能しません。[ブール演算子][15]や算術演算を使用して、モニター内で複数のメトリクスを組み合わせます。
 
-#### 整数を使用したメトリクスの演算 {#metric-arithmetic-using-an-integer}
+{{% collapse-content title="整数を使用したメトリクスの演算" level="h4" %}}
 
-算術演算を行うことで、グラフ上のメトリクスの表示値を変更します。たとえば、特定のメトリクスの 2 倍を視覚化するには、グラフエディター内の {{< ui >}}Advanced...{{< /ui >}} リンクをクリックします。次に、`Formula` ボックスに算術式を入力します。この場合は `a * 2` です。
+算術演算を行うことで、グラフ上のメトリクスの表示値を変更します。たとえば、特定のメトリクスの 2 倍を視覚化するには、グラフエディター内の {{< ui >}}Advanced...{{< /ui >}} リンクをクリックします。次に、`Formula` ボックスに算術式を入力してください。このケースでは `a * 2`：
 
 {{< img src="dashboards/querying/arithmetic_4.png" alt="計算式の例 - 乗算" style="width:75%;" >}}
+{{% /collapse-content %}}
 
-#### 2 つのメトリクス間の計算 {#arithmetic-between-two-metrics}
+{{% collapse-content title="2 つのメトリクス間の計算" level="h4" %}}
 
 メトリクスの割合を視覚化するために、1 つのメトリクスをもう 1 つのメトリクスで除算します。以下に例を示します。
 
@@ -180,12 +181,13 @@ status:error / status:info
 {{< img src="dashboards/querying/arithmetic_6.png" alt="計算式の例 - ログ比率" style="width:75%;" >}}
 
 **注**: 計算式にはアルファベットのラベルが付けられていません。計算式同士での算術演算はできません。
+{{% /collapse-content %}}
 
 #### 可視化方法からクエリを非表示にする {#hide-a-query-from-the-visualization}
 
 ウィジェットに複数のクエリと 1 つの数式がある場合、個々のクエリを非表示にして数式の結果のみがグラフに表示されるようにできます。クエリの文字ラベルをクリックしてグラフ上での可視性を切り替えます。青いラベルはクエリが表示されていることを示し、灰色のラベルは非表示であることを示します。非表示のクエリは、数式の計算には引き続き使用されます。
 
-#### 2 つのクエリ間の最小値または最大値 {#minimum-or-maximum-between-two-queries}
+{{% collapse-content title="2 つのクエリ間の最小値または最大値" level="h5" %}}
 
 `minimum()` と `maximum()` を使用して、2 つのクエリをポイントごとに比較し、各タイムスタンプで低い値または高い値を返します。
 
@@ -194,10 +196,10 @@ status:error / status:info
 以下は `maximum()` を使用して 2 つのアベイラビリティゾーン間の CPU 使用率の最大値を求める例です。
 
 ```text
-maximum(system.cpu.user{availability-zone:eastus-1}, system.cpu.user{availability-zone:eastus-2})
+maximum(system.cpu.user{availability-zone:us-east-1a}, system.cpu.user{availability-zone:us-east-2a})
 ```
 
-{{< img src="dashboards/querying/minmax_metrics_example.png" alt="2 つのメトリクスクエリ間の高い値を示す 'maximum' の計算式の例" style="width:75%;" >}}
+{{< img src="dashboards/querying/minmax_metrics_example-2.png" alt="2 つのメトリクスクエリ間の高い値を示す 'maximum' の計算式の例" style="width:75%;" >}}
 
 さらに、異なる製品間で 2 つのクエリの最小値を計算することもできます。これは、`minimum()` を使用してエラーステータスと警告ステータスのログ間の最小値を求める別の例です。
 
@@ -206,6 +208,19 @@ minimum(status:error, status:warn)
 ```
 
 {{< img src="dashboards/querying/minmax_logs_platform_example.png" alt="2 つのログクエリ間の低い値を示す 'minimum' の計算式の例" style="width:75%;" >}}
+{{% /collapse-content %}}
+
+{{% collapse-content title="time() 関数" level="h5" %}}
+
+`time()` 関数は、現在の Unix 時間を秒単位の時系列として返します。これを数式で使用してメトリックのタイムスタンプを現在の時刻と比較することで、データの鮮度を監視したり、有効期限までの時間を計算したりできます。
+
+たとえば、最後に報告されたバックアップからの経過時間を秒単位で計算するには、`time()` を使用して現在とバックアップメトリックのタイムスタンプの差を求めます。
+
+```text
+time() - max:backup.last_completed_timestamp{*}
+```
+
+{{% /collapse-content %}}
 
 ### エイリアスを作成する {#create-an-alias}
 
@@ -248,7 +263,7 @@ minimum(status:error, status:warn)
 1. また、{{< ui >}}sort by{{< /ui >}} メトリクスを変更することで、グラフ化しているデータと他のメトリクスとの関連性を確認することができます。
 1. 表示するグラフの数を {{< ui >}}limit to{{< /ui >}} の値で制限します。
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

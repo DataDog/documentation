@@ -45,7 +45,7 @@ Esta configuración ayuda a garantizar una precisión total de los costos al per
 
 {{% tab "CloudFormation" %}}
 
-{{< img src="cloud_cost/setup/aws_cloudformation_setup.png" alt="Formulario de configuración de Cloud Cost Management en modo CloudFormation" style="width:100%" >}}
+{{< img src="cloud_cost/setup/aws_cloudformation_setup_2.png" alt="Formulario de configuración de Cloud Cost Management en modo CloudFormation" style="width:100%" >}}
 
 ### Seleccione los recursos a crear {#select-the-resources-to-create}
 
@@ -55,7 +55,7 @@ La pila de CloudFormation se puede configurar de tres maneras según sus recurso
 * **Bucket existente**: seleccione {{< ui >}}Create Cost and Usage Report{{< /ui >}} y deseleccione {{< ui >}}Create S3 Bucket{{< /ui >}} para usar un bucket de S3 existente
 * **Informe existente**: Desmarque {{< ui >}}Create Cost and Usage Report{{< /ui >}} para importar un informe de costos y uso existente
 
-### Configure los ajustes del informe de costos y uso {#configure-the-cost-and-usage-report-settings}
+### Configure los ajustes del Cost and Usage Report {#configure-the-cost-and-usage-report-settings}
 
 Si utiliza un informe de Cost and Usage Report 2.0 y un bucket existentes, seleccione su informe en el campo {{< ui >}}Data Export{{< /ui >}} y continúe con el siguiente paso.
 
@@ -63,7 +63,9 @@ Si utiliza un informe de Cost and Usage Report 2.0 y un bucket existentes, selec
 
 De lo contrario, ingrese los siguientes detalles para su informe de costos y uso:
 
-* {{< ui >}}Report Content{{< /ui >}}: La versión de su informe de costos y uso (CUR heredado o CUR 2.0).
+* {{< ui >}}Report Content{{< /ui >}}: La versión de su informe de costos y uso (CUR heredado o CUR 2.0). Opcionalmente, incluya columnas adicionales:
+  * {{< ui >}}Capacity reservation data{{< /ui >}}: Obtenga visibilidad de las instancias reservadas y los Savings Plans.
+  * {{< ui >}}IAM principal data{{< /ui >}}: Atribuya los costos por usuario y rol para Amazon Bedrock.
 * {{< ui >}}Bucket Name{{< /ui >}}: El nombre del bucket de S3 donde se almacenan los archivos de informe.
 * {{< ui >}}Bucket Region{{< /ui >}}: El [código de región][100] de AWS de la región que contiene su bucket de S3. Por ejemplo, `us-east-1`.
 * {{< ui >}}Export Path Prefix{{< /ui >}}: El prefijo de ruta de S3 donde se almacenan los archivos de informe.
@@ -81,7 +83,7 @@ De lo contrario, ingrese los siguientes detalles para su informe de costos y uso
 
 {{% tab "Terraform" %}}
 
-{{< img src="cloud_cost/setup/aws_terraform_setup.png" alt="Página de configuración de CCM con la opción de Terraform seleccionada, que muestra el Paso 1 expandido para configurar los ajustes del informe de costos y uso, incluidos el nombre del bucket, la región y los detalles de exportación." style="width:100%" >}}
+{{< img src="cloud_cost/setup/aws_terraform_setup_2.png" alt="Página de configuración de CCM con la opción de Terraform seleccionada, que muestra el Paso 1 expandido para configurar los ajustes del informe de costos y uso, incluidos el nombre del bucket, la región y los detalles de exportación." style="width:100%" >}}
 
 ### Seleccione los recursos a crear {#select-the-resources-to-create-1}
 
@@ -101,7 +103,9 @@ Si utiliza un informe de Cost and Usage Report 2.0 y un bucket existentes, selec
 
 De lo contrario, ingrese los siguientes detalles para su informe de costos y uso:
 
-* {{< ui >}}Report Content{{< /ui >}}: La versión de su informe de costos y uso (CUR heredado o CUR 2.0).
+* {{< ui >}}Report Content{{< /ui >}}: La versión de su informe de costos y uso (CUR heredado o CUR 2.0). Opcionalmente, incluya columnas adicionales:
+  * {{< ui >}}Capacity reservation data{{< /ui >}}: Obtenga visibilidad de las instancias reservadas y los Savings Plans.
+  * {{< ui >}}IAM principal data{{< /ui >}}: Atribuya los costos por usuario y rol para Amazon Bedrock.
 * {{< ui >}}Bucket Name{{< /ui >}}: El nombre del bucket de S3 donde se almacenan los archivos de informe.
 * {{< ui >}}Bucket Region{{< /ui >}}: El [código de región][100] de AWS de la región que contiene su bucket de S3. Por ejemplo, `us-east-1`.
 * {{< ui >}}Export Path Prefix{{< /ui >}}: El prefijo de ruta de S3 donde se almacenan los archivos de informe.
@@ -198,7 +202,9 @@ Para permitir que Datadog localice el informe de costos y uso, complete los camp
       {
           "Sid": "DDCloudCostListCURs",
           "Action": [
-              "cur:DescribeReportDefinitions"
+              "cur:DescribeReportDefinitions",
+              "bcm-data-exports:GetExport",
+              "bcm-data-exports:ListExports"
           ],
           "Effect": "Allow",
           "Resource": "*"
@@ -302,6 +308,101 @@ Haga clic en {{< ui >}}Billing dataset{{< /ui >}} para acceder a la interfaz de 
 
 {{< img src="cloud_cost/account_filtering/account_filtering.png" alt="Interfaz de filtrado de cuentas para filtrar cuentas miembro de AWS" style="width:100%;" >}}
 
+### Migrar a CUR 2.0 {#migrate-to-cur-20}
+
+Para migrar una cuenta de Legacy CUR a CUR 2.0, navegue a [**Cloud Cost** > **Settings**, seleccione **Accounts**][17], haga clic en {{< ui >}}Migrate to CUR 2.0{{< /ui >}} en la cuenta de Legacy CUR y siga la configuración de CUR 2.0. Sus datos de costos no tienen brechas ni costos duplicados durante la migración. Cloud Cost Management sigue mostrando datos de Legacy CUR hasta que los datos de CUR 2.0 estén disponibles; luego los reemplaza progresivamente con datos de CUR 2.0.
+
+**Nota**: El botón {{< ui >}}Migrate to CUR 2.0{{< /ui >}} solo aparece si la cuenta de Legacy CUR está activa y no existe una cuenta de CUR 2.0 para la misma cuenta de AWS.
+
+{{< img src="cloud_cost/setup/aws_migrate_to_cur2.png" alt="Botón Migrate to CUR 2.0 en una tarjeta de cuenta de Legacy CUR" style="width:100%;" >}}
+
+#### Migrar con Terraform {#migrate-with-terraform}
+
+La migración con Terraform requiere la versión 4.34.0 o posterior del proveedor de Datadog, Terraform 1.7 o posterior, y una exportación de CUR 2.0 que el rol de integración de Datadog pueda leer.
+
+1. Busque el ID de la cuenta de Legacy CUR: ejecute `terraform state show datadog_aws_cur_config.<RESOURCE_NAME>` y copie el valor `id` de la salida.
+2. Reemplace el recurso `datadog_aws_cur_config` con un bloque `removed` para que Terraform deje de administrar la cuenta de Legacy CUR sin eliminarla.
+3. Agregue un recurso [`datadog_integration_aws_account_ccm_config`][34] para la exportación de CUR 2.0 y establezca `migrate_from_cloud_account_id` en el ID de la cuenta de Legacy CUR del paso 1.
+4. Ejecute `terraform apply` para iniciar la migración.
+
+El siguiente ejemplo muestra la configuración después de estos pasos:
+
+```hcl
+removed {
+  from = datadog_aws_cur_config.legacy
+  lifecycle {
+    destroy = false
+  }
+}
+
+data "datadog_integration_aws_account" "main" {
+  aws_account_id = "<AWS_ACCOUNT_ID>"
+}
+
+resource "datadog_integration_aws_account_ccm_config" "cur2" {
+  aws_account_config_id         = data.datadog_integration_aws_account.main.id
+  migrate_from_cloud_account_id = <LEGACY_CUR_ACCOUNT_ID>
+
+  ccm_config {
+    data_export_configs {
+      report_name   = "<CUR_2.0_EXPORT_NAME>"
+      report_prefix = "<EXPORT_PATH_PREFIX>"
+      report_type   = "CUR2.0"
+      bucket_name   = "<BUCKET_NAME>"
+      bucket_region = "<BUCKET_REGION>"
+    }
+  }
+}
+```
+
+#### Actualizar Terraform después de migrar en Datadog {#update-terraform-after-migrating-in-datadog}
+
+Si su configuración aún tiene el recurso `datadog_aws_cur_config` después de migrar la cuenta en Datadog, `terraform apply` falla con un error como el siguiente:
+
+```text
+AWS account <AWS_ACCOUNT_ID> was migrated to CUR 2.0, so its legacy CUR config can't be created again.
+```
+
+Actualizar su configuración requiere la versión 4.20.0 o posterior del proveedor de Datadog y Terraform 1.7 o posterior.
+
+1. Reemplace el recurso `datadog_aws_cur_config` con un bloque `removed`.
+2. Agregue un recurso `datadog_integration_aws_account_ccm_config` con la configuración de exportación CUR 2.0 de la cuenta y un bloque `import` para ese recurso.
+3. Ejecute `terraform plan` y confirme que solo importa la configuración de CUR 2.0 y elimina el recurso de Legacy CUR del state. Luego ejecute `terraform apply`.
+
+El siguiente ejemplo muestra la configuración después de estos pasos:
+
+```hcl
+removed {
+  from = datadog_aws_cur_config.legacy
+  lifecycle {
+    destroy = false
+  }
+}
+
+data "datadog_integration_aws_account" "main" {
+  aws_account_id = "<AWS_ACCOUNT_ID>"
+}
+
+import {
+  to = datadog_integration_aws_account_ccm_config.cur2
+  id = data.datadog_integration_aws_account.main.id
+}
+
+resource "datadog_integration_aws_account_ccm_config" "cur2" {
+  aws_account_config_id = data.datadog_integration_aws_account.main.id
+
+  ccm_config {
+    data_export_configs {
+      report_name   = "<CUR_2.0_EXPORT_NAME>"
+      report_prefix = "<EXPORT_PATH_PREFIX>"
+      report_type   = "CUR2.0"
+      bucket_name   = "<BUCKET_NAME>"
+      bucket_region = "<BUCKET_REGION>"
+    }
+  }
+}
+```
+
 ### Obtención de datos históricos {#getting-historical-data}
 
 Si configura un informe de costos y uso (Cost and Usage Report) que ya tiene datos históricos disponibles en S3, Datadog ingiere automáticamente hasta 15 meses de datos de costos históricos.
@@ -368,7 +469,7 @@ En general:
 - Si no tiene asignación de costos de contenedor, use `aws.cost.net.amortized`.
 - Si no tiene costos amortizados netos, use `aws.cost.amortized.shared.resources.allocated` o `aws.cost.amortized`.
 
-| Métricas               | Descripción           |
+| Métrica | Descripción |
 | -------------------- | --------------------- |
 | `aws.cost.net.amortized.shared.resources.allocated` | Todos sus costos netos amortizados de AWS, con desgloses e información adicional para cargas de trabajo de contenedores. Requiere [asignación de costos de contenedores][11].|
 | `aws.cost.net.amortized` | Costos netos amortizados, sin desgloses de costos de contenedores. |
@@ -571,3 +672,4 @@ Después de crear el CUR de Billing Conductor, siga las instrucciones de Cloud C
 [31]: https://docs.aws.amazon.com/cost-management/latest/userguide/cost-optimization-hub.html
 [32]: /es/integrations/amazon_web_services/
 [33]: https://docs.aws.amazon.com/cur/latest/userguide/table-dictionary-cur2.html
+[34]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/integration_aws_account_ccm_config

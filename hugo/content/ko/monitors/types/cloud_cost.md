@@ -1,27 +1,30 @@
 ---
 description: 실시간 AI 비용 증가를 비롯한 클라우드 비용의 변동, 임계값, 예측, 이상 징후를 모니터링하세요.
 further_reading:
-- link: https://www.datadoghq.com/blog/cloud-cost-management-oci
-  tag: 블로그
-  text: Datadog Cloud Cost Management를 사용하여 OCI 비용 관리 및 최적화하기
 - link: https://docs.datadoghq.com/cloud_cost_management/?tab=aws#overview
-  tag: 설명서
+  tag: 문서
   text: Cloud Cost Management
 - link: /monitors/notify/
-  tag: 설명서
-  text: 모니터 알림 설정
+  tag: 문서
+  text: 모니터 알림 설정하기
 - link: /monitors/downtimes/
-  tag: 설명서
-  text: 모니터 음소거를 위한 가동 중지 예약
+  tag: 문서
+  text: 모니터 음소거를 위한 가동 중지 예약하기
 - link: /monitors/status/
   tag: 설명서
   text: 모니터 상태 확인
+- link: https://www.datadoghq.com/blog/cloud-cost-management-oci
+  tag: 블로그
+  text: Datadog Cloud Cost Management로 OCI 비용 관리 및 최적화하기
 - link: https://www.datadoghq.com/blog/ccm-cost-monitors/
   tag: 블로그
   text: Datadog Cloud Cost Management용 비용 모니터를 사용해 비용 초과에 빠르게 대응하기
 - link: https://www.datadoghq.com/blog/google-cloud-cost-management/
   tag: 블로그
   text: Datadog을 통해 엔지니어가 Google Cloud 비용을 직접 관리하도록 지원하기
+- link: https://www.datadoghq.com/blog/how-kubernetes-dra-can-improve-gpu-utilization-and-cut-costs/
+  tag: 블로그
+  text: Kubernetes DRA를 통해 GPU 활용도를 높이고 비용을 절감하는 방법
 title: Cloud Cost 모니터
 ---
 ## 개요 {#overview}

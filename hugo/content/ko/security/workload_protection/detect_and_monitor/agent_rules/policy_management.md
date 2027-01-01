@@ -177,8 +177,6 @@ Remote Configuration을 사용하여 Agent 규칙이나 정책의 변경 사항�
 [5]: /ko/security/notifications/variables/?tab=cloudsiem
 [6]: https://app.datadoghq.com/security/configuration/workload/agent-rules
 [7]: /ko/security/workload_protection/detect_and_monitor/agent_rules/#ootb-rules
-[8]: /ko/security/workload_protection/
-[9]: /ko/security/cloud_siem/detect_and_monitor/custom_detection_rules/?tab=threshold#set-a-rule-case
 [10]: https://app.datadoghq.com/notebook/list?type=runbook
 [11]: /ko/account_management/rbac/permissions/
 [12]: /ko/security/workload_protection/respond_and_report/#automated-response

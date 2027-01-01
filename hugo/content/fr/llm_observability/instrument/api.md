@@ -140,7 +140,7 @@ Méthode
 ### Réponse {#response}
 Si la requête aboutit, l'API répond avec un code réseau 202 et un corps vide.
 
-### API standards {#api-standards}
+### Normes API {#api-standards}
 
 #### Erreur {#error}
 | Champ   | Type   | Description        |
@@ -152,7 +152,7 @@ Si la requête aboutit, l'API répond avec un code réseau 202 et un corps vide.
 #### E/S {#io}
 | Champ   | Type   | Description  |
 |---------|--------|--------------|
-| value   | string | Valeur d'entrée ou de sortie. Si elle n'est pas définie, cette valeur est déduite des messages ou des documents. |
+| value        | chaîne                        | Valeur d'entrée ou de sortie. Si elle n'est pas définie, cette valeur est déduite des messages ou des documents. |
 | messages| [[Message](#message)] | Liste des messages. À utiliser uniquement pour les spans LLM. |
 | documents| [[Document](#document)] | Liste des documents. À utiliser uniquement comme sortie pour les retrieval spans. |
 | prompt | [Prompt](#prompt) | Métadonnées de prompt structurées incluant le modèle et les variables utilisés pour l'entrée LLM. Ceci ne doit être utilisé que pour l'input IO sur les LLM spans. |
@@ -160,7 +160,7 @@ Si la requête aboutit, l'API répond avec un code réseau 202 et un corps vide.
 | parameters | Dict[key (string), value] | Paramètres supplémentaires pour l'entrée ou la sortie. |
 
 
-**Note**: Lorsque seul `input.messages` est défini pour un LLM span, Datadog déduit `input.value` de `input.messages` et utilise la logique d'inférence suivante :
+**Note**: Lorsque seul `input.messages` est défini pour un LLM span, Datadog déduit `input.value` de `input.messages` et utilise la logique d'inférence suivante :
 
 1. Si un message avec `role=user` existe, le contenu du dernier message est utilisé comme `input.value`.
 1. Si un message avec le rôle `user` n'est pas présent, `input.value` est déduit en concaténant les champs de contenu de tous les messages, indépendamment de leurs rôles.
@@ -170,7 +170,7 @@ Si la requête aboutit, l'API répond avec un code réseau 202 et un corps vide.
 | Champ                | Type   | Description              |
 |----------------------|--------|--------------------------|
 | content [*required*] | string | Le corps du message. |
-| role                 | string | Le rôle de l'entité.  |
+| role        | chaîne                        | Le rôle de l'entité.  |
 | tool_calls | [[ToolCall](#toolcall)] | Liste des appels d'outils effectués dans ce message. |
 | tool_results | [[ToolResult](#toolresult)] | Liste des résultats d'exécution d'outils dans ce message. |
 | audio_parts | [[AudioPart](#audiopart)] | Liste des segments audio joints à ce message. À utiliser pour les LLM spans multimodales (voix). |
@@ -190,45 +190,43 @@ Si la requête aboutit, l'API répond avec un code réseau 202 et un corps vide.
 
 | Champ | Type | Description |
 |-------|------|-------------|
-| name | string | Le nom de l'outil appelé. |
+| name        | chaîne                        | Le nom de l'outil appelé. |
 | arguments | Dict[clé (chaîne), valeur] | Les arguments transmis à l'outil. |
-| tool_id | string | Identifiant unique pour cet appel d'outil. |
-| type | string | Le type d'appel d'outil. |
+| tool_id        | chaîne                        | Identifiant unique pour cet appel d'outil. |
+| type        | chaîne                        | Le type d'appel d'outil. |
 
 #### ToolResult {#toolresult}
 
 | Champ | Type | Description |
 |-------|------|-------------|
-| name | string | Le nom de l'outil qui a été appelé. |
-| result | string | Le résultat renvoyé par l'outil. |
-| tool_id | string | Identifiant unique correspondant à l'appel d'outil associé. |
-| type | string | Le type de résultat de l'outil. |
+| name        | chaîne                        | Le nom de l'outil qui a été appelé. |
+| result        | chaîne                        | Le résultat renvoyé par l'outil. |
+| tool_id        | chaîne                        | Identifiant unique correspondant à l'appel d'outil associé. |
+| type        | chaîne                        | Le type de résultat d'outil. |
 
 #### AudioPart {#audiopart}
 
-Un segment audio sur un message. Fournissez soit `content` soit `attachment_key`.
+Un segment audio sur un message. Pour les formats pris en charge et les limites de taille, consultez [Multimodal Support][6].
 
 | Champ | Type | Description |
 |-------|------|-------------|
-| mime_type [*requis*] | string | Le type de média de l'audio, tel que `audio/wav` ou `audio/pcm`. |
-| content | string | L'audio encodé en base64, transmis en ligne avec le message. |
-| attachment_key | string | Une référence à l'audio stocké en dehors de la charge utile du span, au lieu d'être en ligne `content`. |
+| mime_type [*requis*] | string | Le type de média de l'audio, tel que `audio/wav` ou `audio/mpeg`. |
+| content [*requis*] | string | L'audio encodé en base64, intégré directement au message. |
 
 #### ImagePart {#imagepart}
 
-Une image sur un message. Fournissez soit `content` soit `attachment_key`.
+Une image sur un message. Pour les formats pris en charge et les limites de taille, consultez [Multimodal Support][6].
 
 | Champ | Type | Description |
 |-------|------|-------------|
 | mime_type [*requis*] | string | Le type de média de l'image, tel que `image/png` ou `image/jpeg`. |
-| content | string | L'image encodée en base64, transportée en ligne avec le message. |
-| attachment_key | string | Une référence à une image stockée en dehors de la charge utile du span, au lieu d'être en ligne `content`. |
+| content [*requis*] | string | L'image encodée en base64, intégrée directement au message. |
 
 #### ToolDefinition {#tooldefinition}
 
 | Champ | Type | Description |
 |-------|------|-------------|
-| name | string | Le nom de l'outil. |
+| name        | chaîne                        | Le nom de l'outil. |
 | description | string | Une description de ce que fait l'outil. |
 | schema | Dict[clé (string), valeur] | Le schéma définissant les paramètres de l'outil. |
 
@@ -320,7 +318,7 @@ Type : `Dict[key (string), float64]`
 
 #### Span {#span}
 
-| Span       | Type              | Description         |
+| Champ       | Type              | Description  |
 |-------------|-------------------|---------------------|
 | name [*requis*]       | string            | Le nom du span.          |
 | span_id [*requis*]     | string            | Un identifiant unique pour le span.       |
@@ -329,7 +327,7 @@ Type : `Dict[key (string), float64]`
 | start_ns [*requis*]     | uint64            | L'heure de début du span en nanosecondes.     |
 | duration  [*requis*]     | float64           | La durée du span en nanosecondes.          |
 | meta [*requis*]         | [Meta](#meta)              | Le contenu principal relatif au span.       |
-| status      | string            | État d'erreur (`"ok"` ou `"error"`). Par défaut à `"ok"`.      |
+| status      | string            | État d'erreur (`"ok"` ou `"error"`). La valeur par défaut est `"ok"`.      |
 | apm_trace_id | string      | L'ID de la trace APM associée. Par défaut, correspond au champ `trace_id`.   |
 | metrics     | Dict[key (string), float64]           | Métriques Datadog à collecter. Voir [Metrics](#metrics) pour les noms de métriques courants.         |
 | session_id  | string     | L'`session_id` du span. Remplace le champ `session_id` de haut niveau.    |
@@ -341,13 +339,13 @@ Type : `Dict[key (string), float64]`
 #### SpansRequestData {#spansrequestdata}
 | Champ      | Type                          | Description                                |
 |------------|-------------------------------|--------------------------------------------|
-| type [*requis*]        | string                        | Identifiant de la requête. Défini sur `span`. |
+| type [*requis*]      | chaîne | Identifiant de la requête. Définissez la valeur sur `span`. |
 | attributes [*requis*]  | [SpansPayload](#spanspayload) | Le corps de la requête.  |
 
 #### SpansPayload {#spanspayload}
 | Champ    | Type                | Description  |
 |----------|---------------------|--------------|
-| ml_app [*requis*] | chaîne              | Le nom de votre application LLM. Consultez les [Directives de nommage des applications](#application-naming-guidelines).     |
+| ml_app [*requis*]                                                | string              | Le nom de votre application LLM. Consultez les [Directives de nommage des applications](#application-naming-guidelines).     |
 | spans [*requis*]  | [[Span](#span)] | Une liste de spans.           |
 | tags                | [[Tag](#tag)]   | Une liste de tags de haut niveau à appliquer à chaque span.        |
 | session_id          | chaîne              | La session à laquelle appartient la liste de spans. Peut également être remplacé ou défini sur des spans individuels. |
@@ -374,7 +372,7 @@ Le nom peut comporter jusqu'à 193 caractères et ne doit pas contenir de traits
 
 ## Evaluations API {#evaluations-api}
 
-<div class="alert alert-info">Pour des exemples complets et des conseils sur la création d'évaluateurs personnalisés, consultez le <a href="/llm_observability/guide/evaluation_developer_guide/">Evaluation Developer Guide</a>.</div>
+<div class="alert alert-info">Pour des exemples complets et des conseils sur la création d'évaluateurs personnalisés, consultez le <a href="/llm_observability/investigate/evaluations/evaluation_developer_guide/">Evaluator Developer Guide</a>.</div>
 
 Utilisez cet endpoint pour envoyer des évaluations et des commentaires d'utilisateurs finaux à Datadog. Les évaluations peuvent être associées à des spans, des traces ou des sessions. Les commentaires des utilisateurs finaux peuvent être associés à des spans, des traces, des sessions ou une clé de jointure de commentaires définie par le client.
 
@@ -394,9 +392,9 @@ Pour soumettre du feedback, définissez `event_kind` sur `feedback`. Les événe
 
 Utilisez `feedback_join_key` lorsque le feedback s'applique à une entité externe, telle qu'un incident ID, un report ID, un task ID ou un release check ID, au lieu d'un unique span, trace ou session. Pour que le feedback apparaisse avec la télémétrie associée, définissez le même `feedback_join_key` sur les spans associés lorsque vous les soumettez avec l'[Spans API](#spans-api) ou en ajoutant un tag `feedback_join_key:incident-1234` via [Enriching spans][5].
 
-Pour créer des widgets de tableau de bord à partir du feedback, créez le widget comme vous le feriez pour une évaluation et ajoutez le filtre `@event_kind:feedback`.
+Pour créer des widgets de dashboard à partir du feedback, créez le widget comme vous le feriez pour une évaluation et ajoutez le filtre `@event_kind:feedback`.
 
-<div class="alert alert-info">La prise en charge du filtrage des spans, des traces ou des sessions par feedback n'est pas disponible. Par exemple, vous ne pouvez pas encore filtrer les traces pour ne conserver que celles ayant reçu un feedback thumbs-down. Utilisez des tableaux de bord limités à <code>@event_kind:feedback</code> à la place.</div>
+<div class="alert alert-info">Le filtrage des spans, des traces ou des sessions par feedback n'est pas disponible via l'API HTTP. Pour filtrer par feedback, par exemple pour ne trouver que les traces associées à un feedback avec un pouce vers le bas, utilisez le <a href="/llm_observability/investigate/querying/#feedback-queries">Trace Explorer</a>. Pour analyser les feedbacks dans les dashboards, définissez le périmètre des widgets sur <code>@event_kind:feedback</code>.</div>
 
 ### Requête {#request-1}
 
@@ -684,7 +682,7 @@ Pour les événements de feedback, fournissez exactement l'un des éléments sui
 
 | Champ      | Type            | Description  |
 |------------|-----------------|--------------|
-| type [*requis*]      | chaîne | Identifiant de la requête. Défini sur `evaluation_metric`. |
+| type [*requis*]      | chaîne | Identifiant de la requête. Définir sur `evaluation_metric`. |
 | attributs [*requis*] | [[Attributes](#attributes)] | Le corps de la requête. |
 
 #### EvalMetricError {#evalmetricerror}
@@ -702,5 +700,6 @@ Pour les événements de feedback, fournissez exactement l'un des éléments sui
 [1]: /fr/llm_observability/setup/sdk/
 [2]: /fr/llm_observability/quickstart/terms/
 [3]: /fr/getting_started/tagging/
-[4]: /fr/llm_observability/configure/evaluations/end_user_feedback
+[4]: /fr/llm_observability/investigate/evaluations/end_user_feedback
 [5]: /fr/llm_observability/instrument/sdk/?tab=python#enriching-spans
+[6]: /fr/llm_observability/instrument/multimodal/

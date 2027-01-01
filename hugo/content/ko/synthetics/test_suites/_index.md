@@ -2,16 +2,16 @@
 description: Synthetic Monitoring 테스트를 논리적 그룹으로 구성할 수 있습니다.
 further_reading:
 - link: /synthetics/
-  tag: 문서
+  tag: 설명서
   text: Synthetic Monitoring에 대해 알아보기
 - link: /monitors/types/synthetic_monitoring/
-  tag: 문서
+  tag: 설명서
   text: Synthetic 테스트 모니터 구성
 - link: /synthetics/bits_testing/
-  tag: 문서
+  tag: 설명서
   text: Bits Testing
 - link: /synthetics/troubleshooting/
-  tag: 문서
+  tag: 설명서
   text: Synthetic Monitoring 문제 해결
 - link: https://www.datadoghq.com/blog/test-suites/
   tag: 블로그
@@ -45,7 +45,7 @@ Bits Testing이 기존 테스트를 테스트 모음으로 그룹화하도록 �
 
 1. 테스트 모음의 이름을 입력합니다(예: `Checkout flow` 또는 `API health checks`).
 2. {{< ui >}}Add Tests{{< /ui >}}를 클릭하여 기존 Synthetic Monitoring 테스트를 포함합니다.  
-   여기서는 다음을 수행할 수 있습니다.
+   다음을 수행할 수 있습니다.
    - **검색**: 이름이나 태그로 검색합니다.  
    - **필터링**: 테스트 유형(예: Browser, API, Private Location 또는 Mobile)별로 필터링합니다.
    - **선택**: 포함할 테스트를 하나 이상 선택합니다.
@@ -108,7 +108,7 @@ Bits Testing이 생성하는 테스트 모음은 테스트 모음 수준의 Aler
 
 ### Bits Testing을 위한 프롬프트 작성 {#write-a-prompt-for-bits-testing}
 
-기술적인 세부 사항뿐만 아니라 모니터링하려는 비즈니스 또는 운영 영역을 설명하세요. 예시는 다음과 같습니다.
+기술적인 세부 사항뿐만 아니라 모니터링하려는 비즈니스 또는 운영 영역을 설명하세요. 예를 들면 다음과 같습니다.
 
 - `Create a suite for the checkout journey`
 - `Create separate suites for each team and environment`
@@ -197,11 +197,19 @@ SLO 기간(예: 30일) 또는 목표를 업데이트하려면 {{< img src="icons
 
 1. 테스트 모음으로 이동하여 {{< ui >}}Tests in the Suite{{< /ui >}} 탭을 클릭합니다.
 2. 확인란을 사용하여 실행할 테스트를 선택합니다.
-3. {{< ui >}}Run Tests Now{{< /ui >}}를 클릭합니다.
+3. {{< ui >}}Run Tests Now{{< /ui >}}을 클릭합니다.
 
 {{< img src="synthetics/test_suites/run_tests_now.png" alt="Tests in the Suite 탭에서 테스트가 일괄 선택되고 Run Tests Now 버튼이 표시됩니다." style="width:100%;" >}}
 
 **참고**: {{< ui >}}Run Tests Now{{< /ui >}}를 사용하여 한 번에 최대 50개의 테스트를 실행할 수 있습니다.
+
+## 액세스 제한 {#restrict-access}
+
+[세분화된 액세스 제어][5]를 사용하여 테스트 모음을 보거나 실행하거나 편집할 수 있는 사용자를 제한하세요. 테스트 모음은 테스트와 동일한 액세스 수준(Viewer, Runner, Editor)을 사용합니다.
+
+테스트 모음에 대한 - **Runner** 액세스 권한이 있으면 사용자가 {{< ui >}}Run Suite Now{{< /ui >}}을 사용하여 전체 테스트 모음을 실행할 수 있습니다.
+- 테스트는 해당 테스트가 포함된 테스트 모음의 액세스 권한을 상속받지 않습니다. 테스트를 단독으로 실행할 때는 {{< ui >}}Run Tests Now{{< /ui >}}을 사용하는 경우에도 해당 테스트의 액세스 수준에 따라 실행 가능 여부가 결정됩니다.
+- 테스트 모음을 실행하려면 사용자에게 `synthetics_write` [권한][6]도 필요합니다.
 
 ## 문제 해결 {#troubleshooting}
 
@@ -225,3 +233,5 @@ SLO 기간(예: 30일) 또는 목표를 업데이트하려면 {{< img src="icons
 [2]: /ko/synthetics/notifications/
 [3]: /ko/synthetics/platform/downtime/
 [4]: /ko/synthetics/bits_testing/
+[5]: /ko/account_management/rbac/granular_access
+[6]: /ko/account_management/rbac/permissions/#synthetic-monitoring

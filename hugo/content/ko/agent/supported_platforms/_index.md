@@ -90,7 +90,7 @@ Datadog Agent는 널리 사용되는 다양한 운영 체제 및 플랫폼에서
     <td></td>
   </tr>
   <tr>
-    <td>>= 6.0</td>
+    <td>6.0</td>
     <td><i class='icon-check-bold'></td>
     <td><= 6.51.1</td>
     <td><= 7.51.1</td>
@@ -230,12 +230,11 @@ Datadog Agent는 널리 사용되는 다양한 운영 체제 및 플랫폼에서
     <td><= 7.45.1</td>
     <td>Server 2008 R2는 <a href="https://github.com/golang/go/issues/24489">클록 드리프트 및 Go와 관련된 알려진 문제</a>의 영향을 받습니다.</td>
   </tr>
-  <!-- Supported versions intentionally lowered from 7.49.x to 7.46.x, for more information see https://github.com/DataDog/documentation/pull/22642 -->
   <tr>
     <td>2012/R2</td>
     <td></td>
-    <td><= 6.46.0</td>
-    <td><= 7.46.0</td>
+    <td><= 6.49.1</td>
+    <td><= 7.49.1</td>
     <td></td>
   </tr>
   <tr>
@@ -253,6 +252,7 @@ Datadog Agent는 널리 사용되는 다양한 운영 체제 및 플랫폼에서
     <td></td>
     <td></td>
   </tr>
+  <!-- Supported versions intentionally lowered from 7.49.x to 7.46.x, for more information see https://github.com/DataDog/documentation/pull/22642 -->
   <tr>
     <td>8.1</td>
     <td></td>
@@ -294,14 +294,16 @@ Datadog Agent는 널리 사용되는 다양한 운영 체제 및 플랫폼에서
 | 10.13         |           | <= 6.38.2 | <= 7.38.2       |
 | 10.14         |           |           | 7.39.0 - 7.61.0 |
 | 11            |           |           | 7.39.0 - 7.74.1 |
-| >= 12.0       |           |           | >= 7.39.0       |
+| 12            |           |           | 7.39.0 - 7.87.x |
+| >= 13.0       |           |           | >= 7.39.0       |
 
 ## Apple ARM64 {#apple-arm64}
 
 | macOS 버전 | Agent 7               |
 |---------------|-----------------------|
 | 11            | 7.70.0 - 7.74.1*      |
-| >= 12.0       | >= 7.70.0*            |
+| 12            | 7.70.0 - 7.87.x*      |
+| >= 13.0       | >= 7.70.0*            |
 
 *64-BIT X86용 이전 버전은 [Rosetta 2](https://support.apple.com/en-us/102527) 에뮬레이션을 통해 Apple ARM64에서 사용할 수 있습니다.
 

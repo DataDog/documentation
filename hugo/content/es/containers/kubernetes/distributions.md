@@ -25,6 +25,9 @@ further_reading:
 - link: https://www.datadoghq.com/blog/monitor-vsphere-tanzu-kubernetes-grid-with-datadog/
   tag: Blog
   text: Monitor Tanzu Kubernetes Grid en vSphere
+- link: /containers/guide/kubernetes-windows-deployments
+  tag: Documentación
+  text: Instale el Datadog Agent en Kubernetes con nodos de Windows
 title: Distribuciones de Kubernetes
 ---
 ## Descripción general {#overview}
@@ -37,13 +40,14 @@ Estas configuraciones pueden personalizarse posteriormente para añadir cualquie
 * [Google Kubernetes Engine (GKE)](#GKE)
 * [Red Hat OpenShift](#Openshift)
 * [Rancher](#Rancher)
+* [Talos Linux](#Talos)
 * [Oracle Container Engine para Kubernetes (OKE)](#OKE)
-* [vSphere Kubernetes Service (VKS)](#VKS)
-* [vSphere Tanzu Kubernetes Grid (TKG)](#TKG)
+* [VMware vSphere Kubernetes Service (VKS)](#VKS)
+* [VMware vSphere Tanzu Kubernetes Grid (TKG)](#TKG)
 
 ## AWS Elastic Kubernetes Service (EKS) {#EKS}
 
-No se requiere ninguna configuración específica.
+No se requiere ninguna configuración específica, excepto en los nodos de Bottlerocket.
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
@@ -63,6 +67,21 @@ spec:
     credentials:
       apiKey: <DATADOG_API_KEY>
       appKey: <DATADOG_APP_KEY>
+```
+
+**Nota**: En Bottlerocket 1.58.0 y versiones posteriores, debe ejecutar el Agent del nodo en el namespace PID del servidor (algunas funciones, como Cloud Network Monitoring, habilitan esto automáticamente). De lo contrario, el Agent del nodo activa denegaciones continuas de SELinux en el registro del nodo, que se ven de la siguiente manera:
+
+```text
+AVC avc:  denied  { search } for  pid=<AGENT_PID> comm="agent" name="<PID>" dev="proc"
+```
+
+Para evitar estas denegaciones, incluya `override.nodeAgent.hostPID: true` en su manifiesto de DatadogAgent:
+
+```yaml
+spec:
+  override:
+    nodeAgent:
+      hostPID: true
 ```
 
 [1]:/es/containers/kubernetes/installation/?tab=datadogoperator
@@ -105,7 +124,10 @@ spec:
 
 Reemplace `<DATADOG_SITE>` con su [sitio de Datadog][1]. Su sitio es {{< region-param key="dd_site" code="true" >}}. (Asegúrese de que el SITIO correcto para su cuenta esté seleccionado a la derecha de esta página).
 
+**Nota**: La versión 1.29.0 o posterior del Datadog Operator detecta AKS a partir de las etiquetas de nodo y establece automáticamente `DD_ADMISSION_CONTROLLER_ADD_AKS_SELECTORS`, por lo que puede omitir la anulación `clusterAgent` en el manifiesto anterior. Mantenga la anulación en versiones anteriores, o si el Operator no detecta AKS, como cuando el pod del Operator se ejecuta en un nodo sin etiquetas de AKS. Para establecer el proveedor explícitamente, agregue la anotación `agent.datadoghq.com/cluster-provider: aks` al `DatadogAgent`. Consulte la [documentación de proveedores][2].
+
 [1]: /es/getting_started/site
+[2]: /es/containers/datadog_operator/providers
 {{% /tab %}}
 {{% tab "Helm" %}}
 
@@ -296,9 +318,9 @@ providers:
 
 GKE Autopilot requiere cierta configuración, que se muestra a continuación.
 
-Datadog recomienda que especifique los límites de recursos para el contenedor del Agent. Autopilot establece un límite predeterminado relativamente bajo (50m de CPU, 100Mi de memoria) que puede hacer que el contenedor del Agent sufra un OOMKill rápidamente, dependiendo de su entorno. Si corresponde, especifique también los límites de recursos para los contenedores Agent de trazas, Agent de procesos y System-Probe. Además, es posible que desee crear una clase de prioridad para el Agent a fin de garantizar que esté programado.
+Datadog recomienda que especifique los límites de recursos para el contenedor del Agent. Autopilot establece un límite predeterminado relativamente bajo (50m de CPU, 100Mi de memoria) que puede hacer que el contenedor del Agent sufra un OOMKill rápidamente, dependiendo de su entorno. Si corresponde, especifique también los límites de recursos para los contenedores Trace Agent, Process Agent y System-Probe. Además, es posible que desee crear una clase de prioridad para el Agent a fin de garantizar que esté programado.
 
-A partir del Agent `7.65.0+` y la versión `3.113.0+` del gráfico de Helm, Datadog recomienda usar `datadog.kubelet.useApiServer` para que el Agente consulte la lista de pods desde el servidor de API. Evite usar el [puerto kubelet de solo lectura obsoleto][12].
+A partir del Agent `7.65.0+` y la versión `3.113.0+` del gráfico de Helm, Datadog recomienda usar `datadog.kubelet.useApiServer` para que el Agent consulte la lista de pods desde el servidor de API. Evite usar el [puerto kubelet de solo lectura obsoleto][12].
 
 
 {{< tabs >}}
@@ -364,7 +386,9 @@ providers:
 
 {{% tab "Datadog Operator" %}}
 
-A partir de Datadog Operator `1.27.0+`, habilite el modo Autopilot con la anotación `experimental.agent.datadoghq.com/autopilot`. El Datadog Operator configura el Agent para GKE Autopilot, incluida la detección de pods del servidor de API y la WorkloadAllowlist requerida.
+La versión 1.29.0 o posterior del Datadog Operator habilita el modo Autopilot cuando establece la anotación `agent.datadoghq.com/cluster-provider` en `gke-autopilot`. El Datadog Operator configura el Agent para GKE Autopilot, incluida la detección de pods del servidor de API y la `WorkloadAllowlist` requerida. En las versiones 1.27.0 a 1.28.x, utilice la anotación `experimental.agent.datadoghq.com/autopilot` en su lugar.
+
+<div class="alert alert-info">El <code>experimental.agent.datadoghq.com/autopilot</code> la anotación está obsoleta en favor de <code>agent.datadoghq.com/cluster-provider</code>. Las instalaciones existentes que la utilizan siguen funcionando y permanece disponible al menos hasta la versión 1.38.0 del Datadog Operator. Establezca solo una de las dos anotaciones.</div>
 
 Personalizado `datadog-agent.yaml`:
 
@@ -374,7 +398,7 @@ kind: DatadogAgent
 metadata:
   name: datadog
   annotations:
-    experimental.agent.datadoghq.com/autopilot: "true"
+    agent.datadoghq.com/cluster-provider: gke-autopilot
 spec:
   global:
     credentials:
@@ -415,7 +439,7 @@ spec:
 
 ### Pods Spot y clases de cómputo {#spot-pods-and-compute-classes}
 
-El uso de [pods Spot][10] en clústeres de GKE Autopilot introduce [taints][9] en los nodos GKE Spot correspondientes. Al usar pods Spot, se requiere una configuración adicional para proporcionar al DaemonSet del Agent una tolerancia coincidente.
+El uso de [pods Spot][10] en clústeres de GKE Autopilot introduce [taints][9] en los nodos GKE Spot correspondientes. Al usar pods Spot, se requiere una configuración adicional para proporcionar al Agent DaemonSet una tolerancia coincidente.
 
 {{< tabs >}}
 {{% tab "Helm" %}}
@@ -447,7 +471,7 @@ spec:
 {{% /tab %}}
 {{< /tabs >}}
 
-De manera similar, al usar [GKE Autopilot Compute classes][11] para ejecutar cargas de trabajo que tienen requisitos de hardware específicos, tome nota de los [taints][9] que GKE Autopilot está aplicando a estos nodos específicos y agregue las tolerancias correspondientes al DaemonSet del Agent. Puede hacer coincidir las tolerancias en sus pods correspondientes. Por ejemplo, para la clase de cómputo `Scale-Out` use una tolerancia como:
+De manera similar, al usar [GKE Autopilot Compute classes][11] para ejecutar cargas de trabajo que tienen requisitos de hardware específicos, tome nota de los [taints][9] que GKE Autopilot está aplicando a estos nodos específicos y agregue las tolerancias correspondientes al Agent DaemonSet. Puede hacer coincidir las tolerancias en sus pods correspondientes. Por ejemplo, para la clase de cómputo `Scale-Out` use una tolerancia como:
 
 {{< tabs >}}
 {{% tab "Helm" %}}
@@ -483,7 +507,7 @@ spec:
 ## Red Hat OpenShift {#Openshift}
 
 OpenShift viene con seguridad reforzada de forma predeterminada con SELinux y SecurityContextConstraints (SCC). Como resultado, requiere algunas configuraciones específicas:
-- Acceso SCC elevado para el Agent de nodo y el Agent de clúster
+- Acceso SCC elevado para el Agent de nodo y el Cluster Agent
 - Es posible que los certificados de la API de Kubelet no siempre estén firmados por la CA del clúster
 - Se requieren tolerancias para programar el Agent de nodo en nodos `master` y `infra`
 - El nombre del clúster debe establecerse, ya que no se puede recuperar automáticamente del proveedor de la nube
@@ -551,12 +575,61 @@ spec:
 
 **Nota**: La anulación `nodeAgent.securityContext.seLinuxOptions` es necesaria para la recopilación de registros al implementar con el Operador. Si la recopilación de registros no está habilitada, puede omitir esta anulación.
 
+### Configure OpenShift con detección automática {#configure-openshift-with-automatic-detection}
+
+La versión 1.29.0 o posterior del Datadog Operator detecta OpenShift desde el `node.openshift.io/os_id label` del nodo. La versión 1.31.0 o posterior también aplica la siguiente configuración de plataforma:
+
+- El ServiceAccount `datadog-agent-scc`, si la cuenta de servicio está autorizada para usar el SCC `privileged`
+- Tipo de SELinux `spc_t`
+- Las tolerancias `master` y `infra`
+- `kubelet.tlsVerify: false`
+- [Monitoreo del plano de control][4]
+
+La detección no requiere anotación. El siguiente manifiesto produce la misma configuración del Agent que el ejemplo completo anterior en esta pestaña. Los ajustes `serviceAccountName`, `securityContext`, `tolerations` y `kubelet.tlsVerify` se omiten porque la versión 1.31.0 o posterior del Datadog Operator los aplica:
+
+```yaml
+kind: DatadogAgent
+apiVersion: datadoghq.com/v2alpha1
+metadata:
+  name: datadog
+  namespace: openshift-operators # set as the same namespace where the Datadog Operator was deployed
+spec:
+  features:
+    logCollection:
+      enabled: true
+      containerCollectAll: true
+    apm:
+      enabled: true
+      hostPortConfig:
+        enabled: true
+      unixDomainSocketConfig:
+        enabled: false
+    dogstatsd:
+      unixDomainSocketConfig:
+        enabled: false
+  global:
+    credentials:
+      apiKey: <DATADOG_API_KEY>
+      appKey: <DATADOG_APP_KEY>
+    clusterName: <CLUSTER_NAME>
+  override:
+    nodeAgent:
+      # Optional, as described in the requirements for this section
+      hostNetwork: true
+```
+
+Si el Operator no detecta OpenShift, como cuando el pod del Operator se ejecuta en un nodo sin la etiqueta de OpenShift, establezca explícitamente el proveedor con la anotación `agent.datadoghq.com/cluster-provider: openshift-rhcos`.
+
+Para deshabilitar la detección automática, establezca la anotación agent.datadoghq.com/cluster-provider en default. Luego, configure manualmente todos los ajustes utilizando la configuración completa en [Configure OpenShift con detección automática](#configure-openshift-with-automatic-detection). Para conocer los ajustes que aplica cada proveedor, consulte la [documentación de proveedores][3].
+
 [1]: https://github.com/DataDog/datadog-operator/blob/main/docs/install-openshift.md
 [2]: https://docs.openshift.com/container-platform/4.10/authentication/managing-security-context-constraints.html#role-based-access-to-ssc_configuring-internal-oauth
+[3]: /es/containers/datadog_operator/providers
+[4]: /es/containers/kubernetes/control_plane/?tab=datadogoperator#OpenShift4
 {{% /tab %}}
 {{% tab "Helm" %}}
 
-La configuración a continuación crea SCC personalizados para las cuentas de servicio del Agent y del Agent de Clúster.
+La configuración a continuación crea SCC personalizados para las cuentas de servicio del Agent y del Cluster Agent.
 
 Personalizado `datadog-values.yaml`:
 
@@ -678,11 +751,85 @@ agents:
 
 {{< /tabs >}}
 
+## Talos Linux {#Talos}
+
+Talos Linux es un OS inmutable sin shell, sin base de datos de usuarios o grupos del servidor y sin fuentes del kernel. La ejecución del Agent en Talos tiene los siguientes requisitos:
+- Las rutas del servidor que no existen en Talos, como `/usr/src`, `/lib/modules`, `/etc/passwd` y `/etc/group`, no deben montarse. El montaje de estas rutas impide que se inicien los contenedores del Agent.
+- `tracefs` debe montarse desde `/sys/kernel/tracing`, que Talos expone como un montaje independiente en lugar de anidarlo bajo `/sys/kernel/debug`
+- La compilación en tiempo de ejecución no es compatible
+- La verificación TLS de Kubelet debe estar deshabilitada, porque Talos utiliza certificados de Kubelet autofirmados
+- El namespace donde se implementa el Agent debe usar el Pod Security Standard `privileged`
+
+La versión 1.31.0 o posterior del Datadog Operator y el chart de Helm `datadog` gestionan las rutas del servidor, el montaje de tracefs y la compilación en tiempo de ejecución. Con Helm, habilite el soporte para Talos con la opción `providers.talos` que se muestra en la pestaña Helm. Debe configurar manualmente la verificación TLS de Kubelet y el Pod Security Standard, como se muestra en las siguientes secciones.
+
+Talos solo exime a `kube-system` de la aplicación de `baseline`, así que etiquete el namespace de destino antes de implementar el Agent:
+
+```shell
+kubectl label --overwrite ns <NAMESPACE> \
+  pod-security.kubernetes.io/enforce=privileged
+```
+
+**Nota**: Si el DaemonSet fue rechazado antes de aplicar la etiqueta, su controlador retrasa el reintento durante varios minutos. Ejecute `kubectl rollout restart ds <DAEMONSET_NAME> -n <NAMESPACE>` para aplicar el cambio de inmediato.
+
+La versión 1.31.0 o posterior del Datadog Operator y la versión 3.261.0 o posterior del chart de Helm `datadog` montan `tracefs`. En versiones anteriores, las funciones basadas en eBPF no logran adjuntar sus sondas, aunque el Agent informa que está en buen estado. Las funciones afectadas incluyen Cloud Network Monitoring, Universal Service Monitoring, OOM Kill, TCP Queue Length y Workload Protection. Ejecute `agent status` para confirmar que estas funciones se están ejecutando.
+
+Para las métricas del plano de control, consulte [Kubernetes on Talos Linux][14].
+
+{{< tabs >}}
+{{% tab "Datadog Operator" %}}
+
+El Operator detecta Talos a partir de la imagen del OS del nodo donde se ejecuta el pod del Operator y aplica la configuración de Talos a todo el clúster. Esto se adapta al despliegue habitual de Talos, en el que cada nodo ejecuta Talos. En el caso poco común de un clúster que combina nodos con Talos y sin Talos, el resultado depende de dónde esté programado el pod del Operator. En su lugar, seleccione los nodos de Talos con un [DatadogAgentProfile][15] o desactive la detección configurando la anotación `agent.datadoghq.com/cluster-provider` en `default` en el `DatadogAgent`.
+
+Recurso de Kubernetes DatadogAgent:
+
+```yaml
+kind: DatadogAgent
+apiVersion: datadoghq.com/v2alpha1
+metadata:
+  name: datadog
+spec:
+  global:
+    clusterName: <CLUSTER_NAME>
+    credentials:
+      apiSecret:
+        secretName: datadog-secret
+        keyName: api-key
+      appSecret:
+        secretName: datadog-secret
+        keyName: app-key
+    kubelet:
+      # Talos uses self-signed Kubelet certificates
+      tlsVerify: false
+```
+
+[15]: /es/containers/datadog_operator/datadog_agent_profiles
+{{% /tab %}}
+{{% tab "Helm" %}}
+
+Personalizado `datadog-values.yaml`:
+
+```yaml
+datadog:
+  clusterName: <CLUSTER_NAME>
+  apiKey: <DATADOG_API_KEY>
+  appKey: <DATADOG_APP_KEY>
+  kubelet:
+    # Talos uses self-signed Kubelet certificates
+    tlsVerify: false
+providers:
+  talos:
+    enabled: true
+```
+
+{{% /tab %}}
+
+{{< /tabs >}}
+
 ## Oracle Container Engine para Kubernetes (OKE) {#OKE}
 
 No se requiere ninguna configuración específica.
 
-## vSphere Kubernetes Service (VKS) {#VKS}
+## VMware vSphere Kubernetes Service (VKS) {#VKS}
 
 VKS requiere que el espacio de nombres donde se implementa Datadog Agent utilice el Estándar de Seguridad de Pods privilegiado. Antes de implementar Datadog Agent, reemplace `<namespace>` con el espacio de nombres donde implementa `datadog-agent` y ejecute:
 
@@ -756,7 +903,7 @@ agents:
 
 {{< /tabs >}}
 
-## vSphere Tanzu Kubernetes Grid (TKG) {#TKG}
+## VMware vSphere Tanzu Kubernetes Grid (TKG) {#TKG}
 
 TKG requiere algunos cambios de configuración menores, que se muestran a continuación. Por ejemplo, es necesario establecer una tolerancia para que el controlador programe el Node Agent en los nodos `master`.
 
@@ -840,3 +987,4 @@ agents:
 [11]: https://cloud.google.com/kubernetes-engine/docs/concepts/autopilot-compute-classes
 [12]: https://cloud.google.com/kubernetes-engine/docs/how-to/disable-kubelet-readonly-port
 [13]: https://learn.microsoft.com/en-us/azure/aks/certificate-rotation#kubelet-serving-certificate-rotation
+[14]: /es/containers/kubernetes/control_plane/#TalosLinux

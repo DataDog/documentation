@@ -4,9 +4,9 @@ aliases:
 - /fr/tracing/service_catalog/integrations
 - /fr/service_catalog/integrations
 - /fr/software_catalog/integrations
-description: Connectez l'Internal Developer Portal avec des outils tiers, notamment
-  PagerDuty, Opsgenie, GitHub, Jira et des plateformes CI/CD, pour enrichir les métadonnées
-  du catalogue et automatiser les actions.
+description: Connectez l'Internal Developer Portal à des outils tiers, notamment PagerDuty,
+  Opsgenie, GitHub, GitLab, Jira et des plateformes CI/CD, pour enrichir les métadonnées
+  de Catalog et automatiser les actions.
 further_reading:
 - link: /internal_developer_portal/catalog/entity_model/
   tag: Documentation
@@ -21,7 +21,7 @@ title: Integrations
 ---
 {{% site-region region="gov,gov2" %}}
 <div class="alert alert-danger">
-Les intégrations PagerDuty et Opsgenie pour l'Internal Developer Portal ne sont pas prises en charge dans le site {{< region-param key=dd_datacenter code="true" >}} .
+Les intégrations PagerDuty et Opsgenie pour l'Internal Developer Portal ne sont pas prises en charge dans le site {{< region-param key=dd_datacenter code="true" >}} site.
 </div>
 {{% /site-region %}}
   
@@ -44,7 +44,7 @@ Lorsque vous configurez un compte de service pour une [intégration Datadog][1],
 | [Microsoft Teams][7] | Envoyez des messages ou des invites vers des canaux Teams pour la collaboration sur les incidents. | `Make a decision`, `Send a message` <br> [Voir toutes les actions disponibles.][37] |
 | [Jira][8] | Créez et mettez à jour des problèmes directement depuis Datadog. | `Create issue`, `Add comment` <br> [Voir toutes les actions disponibles.][38] |
 | [Asana][9] | Créez et mettez à jour des tâches Asana, assignez des utilisateurs et appliquez des tags. | `Add tag to task`, `Update task completed status` <br> [Voir toutes les actions disponibles.][39] |
-| [LaunchDarkly][10] | Suivez les changements de feature flags, permettez aux développeurs d'effectuer des modifications sans quitter la plateforme et pilotez l'automatisation en fonction des changements. | `Add expire user target date`, `Toggle feature flag` <br> [Voir toutes les actions disponibles.][40] |
+| [LaunchDarkly][10] | Suivez les changements d'indicateurs de fonctionnalité, permettez aux développeurs d'effectuer des modifications sans quitter la plateforme et pilotez l'automatisation en fonction des changements. | `Add expire user target date`, `Toggle feature flag` <br> [Voir toutes les actions disponibles.][40] |
 
 ### Exemples de configuration {#setup-examples}
 
@@ -58,7 +58,7 @@ Vous pouvez connecter n'importe quel service de votre [répertoire de services P
 
    {{< img src="tracing/software_catalog/pagerduty-token.png" alt="Formulaire de configuration de l'intégration PagerDuty avec le champ de clé d'API mis en évidence." style="width:100%;" >}}
 
-1. Ajoutez les informations PagerDuty à la [définition de l'entité][82] :
+1. Ajoutez les informations PagerDuty à la [définition de l'entité][82] :
    ```
    ...
    integrations:
@@ -70,7 +70,7 @@ Vous pouvez connecter n'importe quel service de votre [répertoire de services P
 
 {{% collapse-content title="Opsgenie" level="h4" expanded=false id="opsgenie-setup" %}}
 
-Pour ajouter des métadonnées Opsgenie à une définition de l'entité : 
+Pour ajouter des métadonnées Opsgenie à une définition de l'entité : 
 
 1. Si ce n'est pas déjà fait, configurez l'[intégration Datadog Opsgenie][3].
 1. Obtenez votre [clé d'accès API Opsgenie][62] et assurez-vous qu'elle dispose des autorisations **configuration access** et **read**.
@@ -79,7 +79,7 @@ Pour ajouter des métadonnées Opsgenie à une définition de l'entité :
    {{< img src="tracing/software_catalog/create_account1.png" alt="Workflow Créer un nouveau compte dans la tuile d'intégration Opsgenie" style="width:80%;" >}}
    {{< img src="tracing/software_catalog/create_account2.png" alt="Workflow Créer un nouveau compte dans la tuile d'intégration Opsgenie" style="width:80%;" >}}
 
-4. Mettez à jour la [définition de l'entité][82] avec les métadonnées Opsgenie. Exemple :
+4. Mettez à jour la [définition de l'entité][82] avec les métadonnées Opsgenie. Par exemple :
 
    ```yaml
    "integrations": {
@@ -103,9 +103,9 @@ Une fois ces étapes terminées, une zone d'information **On Call** apparaît da
 |--------------|----------------|----------------------------------|
 | [GitHub][11] | Créez des issues ou des PR, gérez les fichiers du repo et automatisez l'accès des équipes. | `Add labels to pull request`, `Get team membership` <br> [Voir toutes les actions disponibles.][41] |
 | [GitLab][12] | Gérez les issues, les demandes de fusion, les branches et les commits. | `Approve merge request`, `Cherry pick commit` <br> [Voir toutes les actions disponibles.][42] |
-| Autre (Bitbucket, Azure Repos) | Interagissez avec des plateformes non prises en charge nativement dans le Catalogue Datadog ou l'Action Catalog. | N/A ; utilisez des actions et des requêtes HTTP pour appeler les API de la plateforme |
+| Autre (Bitbucket, Azure Repos) | Interagissez avec des plateformes non prises en charge nativement dans le Catalogue Datadog ou l'Action Catalog. | N/A ; utilisez des actions et des requêtes HTTP pour appeler les API de la plateforme |
 
-Vous pouvez également utiliser GitHub pour gérer les définitions d'entités et configurer l'intégration GitHub pour importer automatiquement les définitions dans le Catalogue. En savoir plus sur la [création de définitions d'entités et leur importation depuis GitHub][83].
+Vous pouvez également utiliser GitHub ou GitLab pour gérer les définitions d'entités et configurer l'intégration GitHub ou l'intégration GitLab pour importer automatiquement les définitions dans Catalog. En savoir plus sur la [création de définitions d'entités et leur importation depuis GitHub ou GitLab][83].
 
 ## CI/CD {#cicd}
 
@@ -176,6 +176,6 @@ Les intégrations d'infrastructure de Datadog et le [Resource Catalog][54] fourn
 [62]: https://support.atlassian.com/opsgenie/docs/api-key-management/
 [63]: https://support.pagerduty.com/docs/service-directory
 [82]: /fr/internal_developer_portal/catalog/entity_model
-[83]: /fr/internal_developer_portal/catalog/set_up/create_entities#github-integration
+[83]: /fr/internal_developer_portal/catalog/set_up/create_entities#github-and-gitlab-integrations
 [84]: /fr/internal_developer_portal/catalog/set_up/import_entities#import-from-servicenow
 [85]: /fr/internal_developer_portal/catalog/set_up/import_entities#entities-from-backstage

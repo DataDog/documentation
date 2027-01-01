@@ -17,6 +17,9 @@ further_reading:
 - link: observability_pipelines/configuration/install_the_worker/run_multiple_pipelines_on_a_host/
   tag: Documentación
   text: Ejecute múltiples pipelines en un servidor
+- link: observability_pipelines/guide/manage_pipelines_with_terraform_and_api/
+  tag: Documentación
+  text: Administre Observability Pipelines con la API o Terraform
 - link: observability_pipelines/monitoring_and_troubleshooting/troubleshooting/
   tag: Documentación
   text: Solución de problemas de Observability Pipelines
@@ -24,10 +27,14 @@ title: Configurar Pipelines
 ---
 ## Descripción general {#overview}
 
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-warning">Observability Pipelines está disponible para la incorporación temprana en su <a href="/getting_started/site">sitio de Datadog</a> seleccionado ({{< region-param key="dd_site_name" >}}). El Observability Pipelines Worker aún no cumple con FIPS. Comuníquese con <a href="/help/">Datadog Support</a> o con su equipo de cuenta para solicitar la incorporación temprana.</div>
+{{< /site-region >}}
+
 <div class="alert alert-info">Las pipelines y los procesadores descritos en esta documentación son específicos para entornos de registro locales. Para agregar, procesar y enrutar registros basados en la nube, consulte <a href="https://docs.datadoghq.com/logs/log_configuration/pipelines/?tab=source">Log Management Pipelines</a>.</div>
 
 En Observability Pipelines, una pipeline es una ruta secuencial con tres tipos de componentes:
-- [Fuente][1]: Recibe datos de su fuente de datos (por ejemplo, el Datadog Agent).
+- [Fuentes][1]: Reciba datos de sus fuentes de datos (por ejemplo, el Datadog Agent).
 - [Procesadores][2]: Enriquecen y transforman sus datos.
 - [Destinos][3]: Donde se envían sus datos procesados.
 
@@ -50,12 +57,22 @@ Consulte [Exportar una configuración de pipeline a JSON o Terraform][14] si des
 
 1. Navegue a [Observability Pipelines][1].
 1. Seleccione una [plantilla][2] según su caso de uso, o haga clic en {{< ui >}}New Pipeline{{< /ui >}} y seleccione {{< ui >}}Logs Pipeline{{< /ui >}}.
-1. Seleccione y configure una [fuente de registro][3].
+1. Seleccione y configure una [fuente de registro][3]. Para agregar más fuentes, consulte [Agregar otra fuente](#add-another-log-source).
 1. Seleccione y configure [destinos][5] para sus registros procesados.
+1. Para agregar procesadores por fuente o compartidos ({{< tooltip glossary="vista previa" case="title" >}}) para múltiples fuentes:
+    1. Haga clic en una fuente y seleccione la pestaña {{< ui >}}Source-Level Processors{{< /ui >}} en el panel.
+    1. Agregue [procesadores][4].
+    - Consulte [Procesadores por fuente y compartidos][7] para obtener más información.
 1. Haga clic en {{< ui >}}Edit{{< /ui >}} en un grupo de procesadores para agregar, actualizar y validar sus [procesadores][4] mediante [Pipeline Simulation][6].
     - **Notas**:
       - Para un lienzo de pipeline, existe un límite de 25 grupos de procesadores y un total de 150 procesadores.
       - Si desea copiar un procesador, haga clic en el icono de copiar de ese procesador y luego use `command-v` para pegarlo.
+
+#### Agregar otra fuente {#add-another-log-source}
+
+{{< img src="observability_pipelines/setup/another_source.png" alt="La página de Pipelines que muestra dos fuentes enviando registros a un grupo de procesadores y un destino." style="width:100%;" >}}
+
+{{% observability_pipelines/set_up_pipelines/add_another_source %}}
 
 #### Agregue otro grupo de procesadores {#add-another-processor-group}
 
@@ -81,6 +98,7 @@ Consulte [Exportar una configuración de pipeline a JSON o Terraform][14] si des
 [4]: /es/observability_pipelines/processors/
 [5]: /es/observability_pipelines/destinations/?tab=logs#destinations
 [6]: /es/observability_pipelines/configuration/pipeline_simulation/
+[7]: /es/observability_pipelines/processors#per-source-and-shared-processors
 [11]: /es/observability_pipelines/search_syntax/logs/
 
 {{% /tab %}}
@@ -88,12 +106,22 @@ Consulte [Exportar una configuración de pipeline a JSON o Terraform][14] si des
 
 1. Navegue a [Observability Pipelines][1].
 1. Seleccione la plantilla de [Gobernanza de etiquetas de métricas][2], o haga clic en {{< ui >}}New Pipeline{{< /ui >}} y seleccione {{< ui >}}Metrics Pipeline{{< /ui >}}.
-1. Seleccione y configure una [fuente de métricas][3].
+1. Seleccione y configure una [fuente de métricas][3]. Para agregar más fuentes, consulte [Agregar otra fuente](#add-another-metrics-source).
 1. Seleccione y configure [destinos][5] para sus métricas procesadas.
+1. Para agregar procesadores por fuente o compartidos ({{< tooltip glossary="vista previa" case="title" >}}) para múltiples fuentes:
+    1. Haga clic en una fuente y seleccione la pestaña {{< ui >}}Source-Level Processors{{< /ui >}} en el panel.
+    1. Agregue [procesadores][4].
+    - Consulte [Procesadores por fuente y compartidos][7] para obtener más información.
 1. Haga clic en {{< ui >}}Edit{{< /ui >}} en un grupo de procesadores para agregar, actualizar y validar sus [procesadores][4] mediante [Pipeline Simulation][6].
     - **Notas**:
       - Para un lienzo de pipeline, existe un límite de 25 grupos de procesadores y un total de 150 procesadores.
       - Si desea copiar un procesador, haga clic en el icono de copiar de ese procesador y luego péguelo (`Cmd+V` en Mac, `Ctrl+V` en Windows/Linux).
+
+#### Agregar otra fuente {#add-another-metrics-source}
+
+{{< img src="observability_pipelines/setup/another_source_metrics.png" alt="La página de Pipelines que muestra dos fuentes enviando métricas a un grupo de procesadores y un destino." style="width:100%;" >}}
+
+{{% observability_pipelines/set_up_pipelines/add_another_source %}}
 
 #### Agregue otro grupo de procesadores {#add-another-processor-group-1}
 
@@ -119,6 +147,7 @@ Consulte [Exportar una configuración de pipeline a JSON o Terraform][14] si des
 [4]: /es/observability_pipelines/processors/?tab=metrics#processors
 [5]: /es/observability_pipelines/destinations/?tab=metrics#destinations
 [6]: /es/observability_pipelines/configuration/pipeline_simulation/
+[7]: /es/observability_pipelines/processors#per-source-and-shared-processors
 [11]: /es/observability_pipelines/search_syntax/metrics/
 
 {{% /tab %}}
@@ -153,6 +182,7 @@ Consulte [Advanced Worker Configurations][5] para ver las opciones de arranque.
 <div class="alert alert-warning"><a href="https://github.com/DataDog/terraform-provider-datadog/releases/tag/v3.84.0">Terraform 3.84.0</a> reemplaza los procesadores independientes con <a href="/observability_pipelines/processors/#processor-groups">grupos de procesadores</a> y es un cambio importante. Si desea actualizar a Terraform 3.84.0, consulte la <a href="https://github.com/DataDog/terraform-provider-datadog/pull/3346">descripción del PR</a> para obtener instrucciones sobre cómo migrar sus recursos existentes.</div>
 
 1. Puede utilizar el módulo [datadog_observability_pipeline][10] para crear un pipeline mediante Terraform.
+    - Consulte [Administrar Observability Pipelines con la API o Terraform][17] para ver ejemplos de configuraciones de canalización, incluida una canalización con múltiples fuentes.
 
 1. Después de crear el pipeline, [instale el Worker][16] para enviar datos a través del pipeline.
     - Consulte [Environment Variables][9] para obtener la lista de variables de entorno que necesita para los diferentes orígenes, procesadores y destinos al instalar el Worker.
@@ -167,7 +197,18 @@ Para clonar un pipeline en la interfaz de usuario:
 
 1. Navegue a [Observability Pipelines][4].
 1. Seleccione el pipeline que desea clonar.
-1. Haga clic en el engranaje en la parte superior derecha de la página y luego seleccione {{< ui >}}Clone{{< /ui >}}.
+1. Haga clic en el engranaje en la parte superior derecha de la página y luego seleccione {{< ui >}}Clone Pipeline{{< /ui >}}.
+
+## Buscar un componente {#search-for-a-component}
+
+Para encontrar una fuente, un procesador o un destino en una canalización:
+
+1. Navegue a [Observability Pipelines][4].
+1. Seleccione un pipeline.
+1. Haga clic en el engranaje en la parte superior derecha de la página y luego seleccione {{< ui >}}Search Components{{< /ui >}}.
+1. Ingrese el ID o el tipo del componente.
+
+{{< img src="observability_pipelines/setup/search_components_id_type.png" alt="El cuadro de búsqueda de componentes que muestra las fuentes y los procesadores con sus IDs de componente." style="width:80%;" >}}
 
 ## Eliminar un pipeline {#delete-a-pipeline}
 
@@ -175,15 +216,15 @@ Para eliminar un pipeline en la interfaz de usuario:
 
 1. Navegue a [Observability Pipelines][4].
 1. Seleccione el pipeline que desea eliminar.
-1. Haga clic en el engranaje en la parte superior derecha de la página y luego seleccione {{< ui >}}Delete{{< /ui >}}.
+1. Haga clic en el engranaje en la parte superior derecha de la página y luego seleccione {{< ui >}}Delete Pipeline{{< /ui >}}.
 
 **Nota**: No puede eliminar una pipeline activa. Debe detener todos los Workers de un pipeline antes de poder eliminarlo.
 
 ## Requisitos y límites del pipeline {#pipeline-requirements-and-limits}
 
 - Un pipeline debe tener al menos un destino. Si un grupo de procesadores solo tiene un destino, ese destino no se puede eliminar.
-- Para pipelines de registro:
-  - Puede agregar un total de 20 destinos para un pipeline de registro.
+- Puede agregar un total de 10 fuentes a una canalización.
+- Puede agregar un total de 20 destinos para una canalización.
 
 ## Lecturas adicionales {#further-reading}
 
@@ -204,3 +245,4 @@ Para eliminar un pipeline en la interfaz de usuario:
 [13]: /es/monitors/types/metric/
 [14]: /es/observability_pipelines/configuration/export_pipeline_configuration/
 [16]: /es/observability_pipelines/configuration/install_the_worker/?interface=terraform&platform=docker&secrets_source=secrets_management
+[17]: /es/observability_pipelines/guide/manage_pipelines_with_terraform_and_api/#manage-pipelines-with-terraform

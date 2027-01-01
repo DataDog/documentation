@@ -15,46 +15,46 @@ further_reading:
 - link: /llm_observability/instrument/api
   tag: Documentation
   text: En savoir plus sur la référence de l'API HTTP
-title: Guide du développeur pour l'évaluation
+title: Guide du développeur de l'évaluateur
 ---
 ## Présentation {#overview}
 
-Ce guide explique comment créer des évaluateurs personnalisés avec le SDK Agent Observability et les utiliser dans LLM Experiments et en production. 
+Ce guide explique comment créer des évaluateurs personnalisés avec l'Agent Observability SDK et les utiliser dans Offline Experiments et en production.
 
 ## Concepts clés {#key-concepts}
 
 Une **évaluation** mesure une qualité spécifique de la sortie de votre application LLM, telle que la précision, le ton ou la nocivité. Vous écrivez la logique d'évaluation dans un **évaluateur**, qui reçoit le contexte concernant l'interaction LLM et renvoie un résultat.
 
 ### Exécution des évaluateurs dans une expérience {#running-evaluators-in-an-experiment}
-Pour tester votre application LLM sur un jeu de données avant le déploiement, exécutez vos évaluateurs dans [LLM Experiments][4]. Dans Experiments, les évaluateurs s'exécutent automatiquement : le SDK appelle votre évaluateur sur chaque enregistrement distinct. Utilisez les évaluateurs via le SDK.
+Pour tester votre application LLM sur un jeu de données avant le déploiement, exécutez vos évaluateurs dans [Offline Experiments][4]. Dans Offline Experiments, les évaluateurs s'exécutent automatiquement : le SDK appelle votre évaluateur sur chaque enregistrement distinct. Utilisez les évaluateurs via le SDK.
 
 ### Exécution des évaluateurs en production {#running-evaluators-in-production}
-Pour surveiller la qualité de vos réponses LLM en direct, exécutez les évaluateurs en production. Vous pouvez exécuter les évaluateurs manuellement avec `submit_evaluation()`, ou automatiquement avec [des évaluations personnalisées LLM-as-a-judge][5]. Utilisez les évaluateurs via le SDK, l'API HTTP ou l'interface utilisateur Datadog.
+Pour surveiller la qualité de vos réponses LLM en direct, exécutez les évaluateurs en production. Vous pouvez exécuter les évaluateurs manuellement avec `submit_evaluation()` ou automatiquement avec [des évaluateurs personnalisés LLM-as-a-judge][5]. Utilisez les évaluateurs via le SDK, l'API HTTP ou l'interface utilisateur Datadog.
 
 Pour la production, il existe deux approches :
 - **Évaluations manuelles** (ce guide) : vous exécutez les évaluateurs dans le code de votre application et soumettez les résultats avec `LLMObs.submit_evaluation()` ou l'API HTTP. Cela vous donne un contrôle total sur la logique et le timing de l'évaluation.
-- **Évaluations personnalisées LLM-as-a-judge** : vous configurez les évaluations dans l'interface utilisateur Datadog à l'aide d'invites en langage naturel. Datadog les exécute automatiquement sur les traces de production en temps réel, sans aucune modification de code requise.
+- **Évaluateurs personnalisés LLM-as-a-judge** : vous configurez les évaluateurs dans l'interface utilisateur Datadog à l'aide d'invites en langage naturel. Datadog les exécute automatiquement sur les traces de production en temps réel, sans aucune modification de code requise.
 
-Ce guide se concentre sur les évaluations manuelles. Pour les évaluations gérées LLM-as-a-judge, consultez [Custom LLM-as-a-Judge Evaluations][5].
+Ce guide se concentre sur les évaluations manuelles. Pour les évaluateurs personnalisés LLM-as-a-judge, consultez [Custom LLM-as-a-Judge Evaluators][5].
 
 ### Composants d'évaluation {#evaluation-components}
 
 Le système d'évaluation comporte quatre composants principaux :
 
-- **[EvaluatorContext](#evaluatorcontext)** : L'entrée d'un évaluateur. Contient l'entrée du LLM, la sortie, la sortie attendue et les identifiants de span. Dans Experiments, le SDK construit cela automatiquement à partir de chaque enregistrement de jeu de données. En production, vous construisez vous-même le EvaluatorContext.
+- **[EvaluatorContext](#evaluatorcontext)** : L'entrée d'un évaluateur. Contient l'entrée du LLM, la sortie, la sortie attendue et les identifiants de span. Dans Offline Experiments, le SDK construit cela automatiquement à partir de chaque enregistrement de jeu de données. En production, vous construisez vous-même le EvaluatorContext.
 - **[EvaluatorResult](#evaluatorresult)** : Le résultat d'un évaluateur. Contient une valeur typée, un raisonnement optionnel, une évaluation réussite/échec, des métadonnées et des tags. Vous pouvez également renvoyer une valeur simple (`str`, `float`, `int`, `bool`, `dict`) à la place.
-- **[MultiEvaluatorResult](#multievaluatorresult)** : Un conteneur optionnel pour renvoyer plusieurs métriques nommées à partir d'un seul évaluateur. Chaque sous-valeur peut être une valeur simple ou son propre `EvaluatorResult`. Utile lorsqu'un passage d'évaluateur produit plusieurs métriques associées (par exemple, précision, rappel et F1).
-- **[Type de métrique](#metric-types)** : Détermine comment la valeur d'évaluation est interprétée et affichée : `categorical` (libellés de chaîne), `score` (numérique), `boolean` (réussite/échec) ou `json` (données structurées).
-- **[SummaryEvaluatorContext](#summaryevaluatorcontext)** — Experiments uniquement. Une fois tous les enregistrements de jeu de données évalués, les évaluateurs de résumé reçoivent les résultats agrégés pour calculer des statistiques telles que des moyennes ou des taux de réussite.
+- **[MultiEvaluatorResult](#multievaluatorresult)** : Un conteneur optionnel pour renvoyer plusieurs métriques nommées à partir d'un seul évaluateur. Chaque sous-valeur peut être une valeur simple ou son propre `EvaluatorResult`. Utile lorsqu'un passage d'évaluateur produit plusieurs métriques associées (par exemple, précision, rappel et F1).
+- **[Type de métrique](#metric-types)** : Détermine comment la valeur d'évaluation est interprétée et affichée : `categorical` (libellés de chaîne), `score` (numérique), `boolean` (réussite/échec) ou `json` (données structurées).
+- **[SummaryEvaluatorContext](#summaryevaluatorcontext)** — Offline Experiments uniquement. Une fois tous les enregistrements de jeu de données évalués, les évaluateurs de résumé reçoivent les résultats agrégés pour calculer des statistiques telles que des moyennes ou des taux de réussite.
 
 Le flux typique :
 
-- **Experiments** : Enregistrement de jeu de données → `EvaluatorContext` → Évaluateur → `EvaluatorResult` (ou `MultiEvaluatorResult`) → (après tous les enregistrements) `SummaryEvaluatorContext` → Évaluateur de résumé → résultat de résumé
-- **Production** : Données de span → `EvaluatorContext` (créées manuellement) → Évaluateur → `EvaluatorResult` → `LLMObs.submit_evaluation()` ou API HTTP
+- **Offline Experiments** : enregistrement de jeu de données → `EvaluatorContext` → évaluateur → `EvaluatorResult` (ou `MultiEvaluatorResult`) → (après tous les enregistrements) `SummaryEvaluatorContext` → évaluateur de résumé → résultat de résumé
+- **Production** : Données de span → `EvaluatorContext` (créées manuellement) → Évaluateur → `EvaluatorResult` → `LLMObs.submit_evaluation()` ou API HTTP
 
 ## Construction d'évaluateurs {#building-evaluators}
 
-Il existe deux manières de définir un évaluateur en utilisant Agent Observability : basé sur des classes et basé sur des fonctions. En plus de ces évaluateurs, Agent Observability propose des intégrations avec des frameworks d'évaluation open source, tels que [DeepEval][6] et [Pydantic][], qui peuvent être utilisés dans les expériences Agent Observability.
+Il existe deux manières de définir un évaluateur en utilisant Agent Observability : basé sur des classes et basé sur des fonctions. En plus de ces évaluateurs, Agent Observability propose des intégrations avec des frameworks d'évaluation open source, tels que [DeepEval][6] et [Pydantic][], qui peuvent être utilisés dans les Offline Experiments d'Agent Observability.
 
 | | Basé sur des classes | Basé sur des fonctions |
 |---|---|---|
@@ -100,7 +100,7 @@ class SemanticSimilarityEvaluator(BaseEvaluator):
 
 #### BaseSummaryEvaluator {#basesummaryevaluator}
 
-<div class="alert alert-info">Les évaluateurs de résumé ne sont disponibles que dans les expériences.</div>
+<div class="alert alert-info">Les évaluateurs de résumé ne sont disponibles que dans les Offline Experiments.</div>
 
 Sous-classez `BaseSummaryEvaluator` pour créer un évaluateur qui fonctionne sur les résultats agrégés d'une exécution d'expérience entière. Il reçoit un [`SummaryEvaluatorContext`](#summaryevaluatorcontext) contenant toutes les entrées, sorties et résultats par évaluateur.
 
@@ -162,7 +162,7 @@ Le `user_prompt` prend en charge `la syntaxe {{field.path}}` pour injecter le co
 
 Tous les types de sortie structurée acceptent `reasoning=True` pour inclure une explication dans les résultats, et `reasoning_description` pour personnaliser la description du champ de raisonnement.
 
-#### Exemple : Évaluation booléenne {#example-boolean-evaluation}
+#### Exemple : Évaluation booléenne {#example-boolean-evaluation}
 
 {{< code-block lang="python" >}}
 from ddtrace.llmobs import LLMJudge, BooleanStructuredOutput
@@ -179,7 +179,7 @@ judge = LLMJudge(
 )
 {{< /code-block >}}
 
-#### Exemple : évaluation basée sur le score avec des seuils {#example-score-based-evaluation-with-thresholds}
+#### Exemple : évaluation basée sur le score avec des seuils {#example-score-based-evaluation-with-thresholds}
 
 {{< code-block lang="python" >}}
 from ddtrace.llmobs import LLMJudge, ScoreStructuredOutput
@@ -198,7 +198,7 @@ judge = LLMJudge(
 )
 {{< /code-block >}}
 
-#### Exemple : évaluation catégorielle {#example-categorical-evaluation}
+#### Exemple : évaluation catégorielle {#example-categorical-evaluation}
 
 {{< code-block lang="python" >}}
 from ddtrace.llmobs import LLMJudge, CategoricalStructuredOutput
@@ -219,7 +219,7 @@ judge = LLMJudge(
 )
 {{< /code-block >}}
 
-#### Exemple : Azure OpenAI {#example-azure-openai}
+#### Exemple : Azure OpenAI {#example-azure-openai}
 
 {{< code-block lang="python" >}}
 from ddtrace.llmobs import LLMJudge, BooleanStructuredOutput
@@ -247,10 +247,10 @@ Le fournisseur `azure_openai` accepte les éléments suivants `client_options` :
 |--------|---------------------|-------------|
 | `api_key` | `AZURE_OPENAI_API_KEY` | Clé d'API Azure OpenAI. |
 | `azure_endpoint` | `AZURE_OPENAI_ENDPOINT` | URL de l'endpoint Azure OpenAI. |
-| `api_version` | `AZURE_OPENAI_API_VERSION` | Version de l'API. Par défaut : `"2024-10-21"`. |
+| `api_version` | `AZURE_OPENAI_API_VERSION` | Version de l'API. La valeur par défaut est `"2024-10-21"`. |
 | `azure_deployment` | `AZURE_OPENAI_DEPLOYMENT` | Nom du déploiement. Utilise le paramètre `model` par défaut. |
 
-#### Exemple : client LLM personnalisé {#example-custom-llm-client}
+#### Exemple : client LLM personnalisé {#example-custom-llm-client}
 
 {{< code-block lang="python" >}}
 from ddtrace.llmobs import LLMJudge, BooleanStructuredOutput
@@ -278,9 +278,9 @@ judge = LLMJudge(
 - Utilisez `reasoning=True` dans les sorties structurées pour inclure une explication dans les résultats.
 - Définissez les critères de réussite/échec avec `pass_when` (booléen), `pass_values` (catégoriel) ou `min_threshold`/`max_threshold` (score).
 
-#### Publier un LLMJudge en tant qu'évaluation gérée par Datadog {#publishing-an-llmjudge-as-a-datadog-managed-evaluation}
+#### Publier un LLMJudge en tant qu'évaluateur LLM-as-a-judge personnalisé {#publishing-an-llmjudge-as-a-datadog-managed-evaluation}
 
-Utilisez `LLMObs.publish_evaluator()` pour envoyer une configuration `LLMJudge` définie localement à Datadog en tant que brouillon LLM-as-a-judge personnalisé. Cela vous permet de définir et de valider un évaluateur dans des expériences, puis de le promouvoir en production sans recréer manuellement la configuration dans l'interface utilisateur.
+Utilisez `LLMObs.publish_evaluator()` pour envoyer une configuration `LLMJudge` définie localement à Datadog en tant que brouillon LLM-as-a-judge personnalisé. Cela vous permet de définir et de valider un évaluateur dans les Offline Experiments, puis de le promouvoir en production sans recréer manuellement la configuration dans l'interface utilisateur.
 
 | Paramètre | Type | Requis | Description |
 |-----------|------|----------|-------------|
@@ -455,7 +455,7 @@ def exact_match_evaluator(input_data, output_data, expected_output):
     )
 {{< /code-block >}}
 
-**Signature de fonction** :
+**Signature de fonction** :
 
 {{< code-block lang="python" >}}
 def evaluator_function(
@@ -466,7 +466,7 @@ def evaluator_function(
     ...
 {{< /code-block >}}
 
-Vous pouvez renvoyer :
+Vous pouvez renvoyer :
 - Une valeur simple (`str`, `float`, `int`, `bool`, `dict`), ou
 - Un `EvaluatorResult` pour des résultats enrichis avec raisonnement et métadonnées, ou
 - Un `MultiEvaluatorResult` pour émettre plusieurs métriques nommées à partir d'un seul appel d'évaluateur
@@ -505,7 +505,7 @@ def confusion_matrix_evaluator(input_data, output_data, expected_output):
     )
 {{< /code-block >}}
 
-Par défaut, les étiquettes des sous-métriques sont préfixées par le nom de l'évaluateur : `confusion_matrix_evaluator-correct`, `confusion_matrix_evaluator-category`, et ainsi de suite. Pour émettre des clés brutes sans préfixe, passez `prefix=False` :
+Par défaut, les étiquettes des sous-métriques sont préfixées par le nom de l'évaluateur : `confusion_matrix_evaluator-correct`, `confusion_matrix_evaluator-category`, et ainsi de suite. Pour émettre des clés brutes sans préfixe, passez `prefix=False` :
 
 {{< code-block lang="python" >}}
 return MultiEvaluatorResult({"precision": 0.9, "recall": 0.8}, prefix=False)
@@ -513,7 +513,7 @@ return MultiEvaluatorResult({"precision": 0.9, "recall": 0.8}, prefix=False)
 
 <div class="alert alert-warning">Si deux évaluateurs émettent la même étiquette de métrique pour le même enregistrement de jeu de données (par exemple, les deux utilisent <code>prefix=False</code> avec la même clé), la seconde valeur écrase la première et un avertissement est consigné.</div>
 
-`MultiEvaluatorResult` est également pris en charge dans les évaluateurs basés sur des classes et les évaluateurs de résumé :
+`MultiEvaluatorResult` est également pris en charge dans les évaluateurs basés sur des classes et les évaluateurs de résumé :
 
 {{< code-block lang="python" >}}
 from ddtrace.llmobs import BaseEvaluator, EvaluatorContext, MultiEvaluatorResult
@@ -537,7 +537,7 @@ class ConfusionMatrixEvaluator(BaseEvaluator):
         )
 {{< /code-block >}}
 
-## Utilisation des évaluateurs dans les expériences {#using-evaluators-in-experiments}
+## Utilisation des évaluateurs dans les Offline Experiments {#using-evaluators-in-offline-experiments}
 
 Passez vos évaluateurs à `LLMObs.experiment()` pour les exécuter sur chaque enregistrement d'un jeu de données. Le SDK construit automatiquement un `EvaluatorContext` pour chaque enregistrement et appelle votre évaluateur. Une fois tous les enregistrements traités, tous les évaluateurs de synthèse s'exécutent sur les résultats agrégés.
 
@@ -579,9 +579,9 @@ experiment = LLMObs.experiment(
 experiment.run()
 {{< /code-block >}}
 
-### Utilisation des évaluateurs gérés {#using-managed-evaluators}
+### Utilisation d'évaluateurs LLM-as-a-judge personnalisés {#using-managed-evaluators}
 
-`RemoteEvaluator` vous permet de référencer par son nom une [évaluation LLM-as-a-judge personnalisée][5] configurée dans l'interface utilisateur Datadog, et de l'exécuter dans le cadre d'une expérience locale. Cela vous permet de réutiliser vos évaluateurs de production dans des expériences hors ligne sans avoir à réimplémenter la logique d'évaluation en Python.
+`RemoteEvaluator` vous permet de référencer par son nom un [évaluateur LLM-as-a-judge personnalisé][5] configuré dans l'interface utilisateur Datadog et de l'exécuter dans le cadre d'une expérience locale. Cela vous permet de réutiliser vos évaluateurs de production dans des expériences hors ligne sans avoir à réimplémenter la logique d'évaluation en Python.
 
 | Paramètre | Type | Description |
 |-----------|------|-------------|
@@ -604,7 +604,7 @@ experiment.run()
 
 #### Mappage des données du jeu de données vers les variables de prompt avec `transform_fn` {#mapping-dataset-data-to-prompt-variables-with-transform-fn}
 
-Lorsque vous configurez un LLM-as-a-judge dans l'interface utilisateur Datadog, le [modèle de prompt utilise des variables][7] telles que `{{span_input}}` and `{{span_output}}`. By default, `RemoteEvaluator` mappe les éléments suivants :
+Lorsque vous configurez un LLM-as-a-judge dans l'interface utilisateur Datadog, le [modèle de prompt utilise des variables][7] telles que `{{span_input}}` and `{{span_output}}`. By default, `RemoteEvaluator` mappe les éléments suivants :
 - `input_data` → `span_input`
 - `output_data` → `span_output`
 - `expected_output` → `meta.expected_output`
@@ -647,7 +647,7 @@ except RemoteEvaluatorError as e:
 
 ## Utilisation des évaluateurs en production {#using-evaluators-in-production}
 
-<div class="alert alert-info">Cette section couvre les évaluations que vous exécutez et soumettez manuellement depuis votre code d'application. Pour que Datadog exécute automatiquement des évaluations sur les traces de production, consultez plutôt <a href="/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations">Évaluations personnalisées LLM-as-a-Judge</a>.</div>
+<div class="alert alert-info">Cette section couvre les évaluations que vous exécutez et soumettez manuellement depuis votre code d'application. Pour que Datadog exécute automatiquement des évaluations sur les traces de production, consultez plutôt <a href="/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations">Custom LLM-as-a-Judge Evaluators</a>.</div>
 
 Pour soumettre des évaluations depuis votre code d'application, construisez vous-même le `EvaluatorContext`, appelez l'évaluateur et soumettez le résultat avec `LLMObs.submit_evaluation()`. Vous pouvez également soumettre des évaluations via l'API HTTP.
 
@@ -702,18 +702,18 @@ Une dataclass figée contenant toutes les informations nécessaires pour exécut
 | `span_id` | `str` | L'identifiant unique du span (span). |
 | `trace_id` | `str` | L'identifiant unique de la trace. |
 
-Dans les expériences, le SDK remplit cela automatiquement à partir de chaque enregistrement de jeu de données. En production, vous le construisez vous-même à partir de vos données de span.
+Dans Offline Experiments, le SDK remplit cela automatiquement à partir de chaque enregistrement de jeu de données. En production, vous le construisez vous-même à partir de vos données de span.
 
 ### EvaluatorResult {#evaluatorresult}
 
-Permet de renvoyer des résultats d'évaluation enrichis avec un contexte supplémentaire. Utilisé à la fois dans les expériences et en production.
+Permet de renvoyer des résultats d'évaluation enrichis avec un contexte supplémentaire. Utilisé à la fois dans Offline Experiments et en production.
 
 | Champ | Type | Description |
 |-------|------|-------------|
 | `value` | `Union[str, float, int, bool, dict]` | La valeur d'évaluation. Le type dépend de `metric_type`. |
 | `reasoning` | `Optional[str]` | Une explication textuelle du résultat de l'évaluation. |
 | `assessment` | `Optional[str]` | Une évaluation de cette évaluation. Les valeurs acceptées sont `pass` et `fail`. |
-| `metadata` | `Optional[Dict[str, Any]]` | Métadonnées supplémentaires concernant l'évaluation. |
+| `metadata` | `Optional[Dict[str, Any]]` | Métadonnées supplémentaires concernant l'évaluation. Pour les scores numériques dans Offline Experiments, définissez `"higher_is_better": False` lorsque des valeurs plus faibles sont préférables. |
 | `tags` | `Optional[Dict[str, str]]` | Tags à appliquer à la métrique d'évaluation. |
 
 ### MultiEvaluatorResult {#multievaluatorresult}
@@ -765,7 +765,7 @@ Les étiquettes d'évaluation doivent respecter ces conventions :
 
 ### Exécution simultanée {#concurrent-execution}
 
-Définissez le paramètre `jobs` pour exécuter les tâches et les évaluateurs simultanément sur plusieurs threads, ce qui permet aux expériences de se terminer plus rapidement lors du traitement de plusieurs enregistrements de jeu de données.
+Définissez le paramètre `jobs` pour exécuter les tâches et les évaluateurs simultanément sur plusieurs threads, ce qui permet aux Offline Experiments de se terminer plus rapidement lors du traitement de plusieurs enregistrements de jeu de données.
 
 <div class="alert alert-info">Les évaluateurs asynchrones ne sont pas encore pris en charge pour l'exécution simultanée. Seuls les évaluateurs synchrones bénéficient de l'exécution parallèle.</div>
 
@@ -780,7 +780,7 @@ Lors de la soumission d'évaluations pour des [spans instrumentés par OpenTelem
 [1]: /fr/llm_observability/investigate/evaluations/external_evaluations
 [2]: /fr/llm_observability/instrument/api/#evaluations-api
 [3]: /fr/llm_observability/instrument/otel_instrumentation
-[4]: /fr/llm_observability/improve/experiments
+[4]: /fr/llm_observability/improve/offline_experiments
 [5]: /fr/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations
 [6]: /fr/llm_observability/investigate/evaluations/external_evaluations/deepeval/
 [7]: /fr/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations#configure-the-prompt

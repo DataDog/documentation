@@ -2462,11 +2462,16 @@ menu:
       parent: catalog_entity_model
       identifier: catalog_v3_migration
       weight: 1024
+    - name: Catalog Manager
+      url: internal_developer_portal/catalog/manager
+      parent: catalog
+      identifier: catalog_manager
+      weight: 103
     - name: Troubleshooting
       url: internal_developer_portal/catalog/troubleshooting
       parent: catalog
       identifier: catalog_troubleshooting
-      weight: 103
+      weight: 104
     - name: Scorecards
       url: internal_developer_portal/scorecards
       parent: internal_developer_portal
@@ -3364,11 +3369,21 @@ menu:
       identifier: datadog_apps
       parent: actions_heading
       weight: 35000
+    - name: Build and Develop Apps
+      url: actions/datadog_apps/build/
+      parent: datadog_apps
+      identifier: datadog_apps_build
+      weight: 1
+    - name: App Development Reference
+      url: actions/datadog_apps/development_reference/
+      parent: datadog_apps
+      identifier: datadog_apps_development_reference
+      weight: 2
     - name: Embed Apps
       url: actions/datadog_apps/embed_apps/
       parent: datadog_apps
       identifier: datadog_apps_embed_apps
-      weight: 1
+      weight: 3
     - name: App Builder
       url: actions/app_builder/
       pre: app-builder
@@ -4854,6 +4869,11 @@ menu:
       parent: single_step_apm
       identifier: single_step_apm_windows
       weight: 2014
+    - name: Serverless
+      url: tracing/trace_collection/single-step-apm/serverless
+      parent: single_step_apm
+      identifier: single_step_apm_serverless
+      weight: 2015
     - name: Manually managed SDKs
       url: tracing/trace_collection/dd_libraries/
       parent: tracing_trace_collection
@@ -6361,6 +6381,11 @@ menu:
       parent: gpu_monitoring_setup
       identifier: gpu_monitoring_dra
       weight: 101
+    - name: AMD GPUs
+      url: gpu_monitoring/amd/
+      parent: gpu_monitoring_setup
+      identifier: gpu_monitoring_amd
+      weight: 102
     - name: Summary
       url: gpu_monitoring/summary/
       parent: gpu_monitoring
@@ -7543,35 +7568,35 @@ menu:
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_http_server
       weight: 214
-    - name: OpenTelemetry
-      url: observability_pipelines/sources/opentelemetry/
-      parent: observability_pipelines_sources
-      identifier: observability_pipelines_sources_opentelemetry
-      weight: 215
-    - name: Prometheus
-      url: observability_pipelines/sources/prometheus/
-      parent: observability_pipelines_sources
-      identifier: observability_pipelines_sources_prometheus
-      weight: 216
     - name: Kafka
       url: observability_pipelines/sources/kafka/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_kafka
-      weight: 217
+      weight: 215
     - name: Logstash
       url: observability_pipelines/sources/logstash/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_logstash
-      weight: 218
+      weight: 216
     - name: MySQL
       url: observability_pipelines/sources/mysql/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_mysql
-      weight: 219
+      weight: 217
     - name: Okta
       url: observability_pipelines/sources/okta/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_okta
+      weight: 218
+    - name: OpenTelemetry
+      url: observability_pipelines/sources/opentelemetry/
+      parent: observability_pipelines_sources
+      identifier: observability_pipelines_sources_opentelemetry
+      weight: 219
+    - name: Prometheus
+      url: observability_pipelines/sources/prometheus/
+      parent: observability_pipelines_sources
+      identifier: observability_pipelines_sources_prometheus
       weight: 220
     - name: Socket
       url: observability_pipelines/sources/socket/
@@ -10735,7 +10760,7 @@ menu:
       identifier: pa_export_pipelines
       weight: 9
     - name: Usability
-      url: product_analytics/usability
+      url: session_replay/usability
       parent: product_analytics
       identifier: pa_usability
       weight: 10
@@ -10916,21 +10941,26 @@ menu:
       parent: session_replay
       identifier: session_replay_heatmaps
       weight: 5
+    - name: Usability
+      url: /session_replay/usability
+      parent: session_replay
+      identifier: session_replay_usability
+      weight: 6
     - name: Impact on App Performance
       url: /session_replay/app_performance
       parent: session_replay
       identifier: session_replay_app_performance
-      weight: 6
+      weight: 7
     - name: Troubleshooting
       url: /session_replay/troubleshooting
       parent: session_replay
       identifier: session_replay_troubleshooting
-      weight: 7
+      weight: 8
     - name: Guides
       url: /session_replay/guide
       parent: session_replay
       identifier: session_replay_guide
-      weight: 8
+      weight: 9
     - name: Account Management
       url: account_management/
       pre: cog-2

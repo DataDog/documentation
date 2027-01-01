@@ -14,7 +14,7 @@ further_reading:
   text: Documentación de Workflow Automation
 title: Configurar notificaciones push en la aplicación móvil de Datadog
 ---
-{{< site-region region="gov,gov2" >}}
+{{< site-region region="gov2" >}}
 <div class="alert alert-danger">Solo se admiten notificaciones push de Incident Management para su <a href="/getting_started/site">sitio de Datadog</a> seleccionado ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 Reciba notificaciones push móviles para [alertas On-Call](#circumvent-mute-and-Do-Not-Disturb-mode-for-On-Call), [incidentes](#incident-notifications) y [actualizaciones de Workflow Automation](#workflow-automation-notifications), para que pueda mantenerse informado en tiempo real desde la aplicación móvil de Datadog.
@@ -30,11 +30,11 @@ De forma predeterminada, la aplicación móvil de Datadog no tiene permiso para 
 
    {{< img src="mobile/push_notification/ios_settings_may_2025.png" alt="Encuentre la configuración de notificaciones en la versión de iOS de la aplicación móvil de Datadog." style="width:40%; background:none; border:none; box-shadow:none;" >}}
 
-2. Active el interruptor {{< ui >}}Allow Notifications{{< /ui >}}. Si es la primera vez que habilita las notificaciones, esto abrirá un aviso de permisos. Otorgue el permiso y luego toque {{< ui >}}Enable Notifications{{< /ui >}} nuevamente para ir a la configuración del sistema iOS.
+2. Habilite el interruptor {{< ui >}}Allow Notifications{{< /ui >}}. Si es la primera vez que habilita las notificaciones, esto abrirá un aviso de permisos. Otorgue el permiso y luego toque {{< ui >}}Enable Notifications{{< /ui >}} nuevamente para ir a la configuración del sistema iOS.
 
    {{< img src="mobile/push_notification/ios_notification_may_2025.png" alt="Configure la configuración de notificaciones del sistema de su dispositivo iOS." style="width:100%; background:none; border:none; box-shadow:none;" >}}
 
-3. Dentro de la configuración del sistema iOS, asegúrese de activar el interruptor {{< ui >}}Allow Notifications{{< /ui >}}. Datadog recomienda que también active los interruptores {{< ui >}}Sound{{< /ui >}} y {{< ui >}}Badges{{< /ui >}}.
+3. Dentro de la configuración del sistema iOS, asegúrese de habilitar el interruptor {{< ui >}}Allow Notifications{{< /ui >}}. Datadog recomienda que también active los interruptores {{< ui >}}Sound{{< /ui >}} y {{< ui >}}Badges{{< /ui >}}.
 
 Asegúrese de otorgar a la aplicación móvil de Datadog los permisos necesarios.
 
@@ -55,7 +55,7 @@ Para personalizar los sonidos de notificación:
 
    {{< img src="mobile/push_notification/android_settings_may_2025.png" alt="Encuentre la configuración de notificaciones en la versión de Android de la aplicación móvil de Datadog." style="width:40%; background:none; border:none; box-shadow:none;" >}}
 
-2. Active el interruptor {{< ui >}}Allow notifications{{< /ui >}}. Datadog recomienda encarecidamente que también habilite {{< ui >}}Sound and vibration{{< /ui >}} y {{< ui >}}Show content on Lock screen{{< /ui >}}.
+2. Habilite el interruptor {{< ui >}}Allow notifications{{< /ui >}}. Datadog recomienda encarecidamente que también habilite {{< ui >}}Sound and vibration{{< /ui >}} y {{< ui >}}Show content on Lock screen{{< /ui >}}.
 
    {{< img src="mobile/push_notification/android_notification_may_2025.png" alt="Configure los ajustes de notificación del sistema de su dispositivo Android." style="width:100%; background:none; border:none; box-shadow:none;" >}}
 
@@ -82,7 +82,7 @@ Puede anular el volumen del sistema y el modo No molestar de su dispositivo tant
 Para obtener más información, consulte la [guía sobre cómo configurar su dispositivo móvil para On-Call][4].
 
 ### Notificaciones push críticas {#critical-push-notifications}
-{{< site-region region="gov,gov2" >}}
+{{< site-region region="gov2" >}}
 <div class="alert alert-danger">On-Call no es compatible con el <a href="/getting_started/site">sitio de Datadog</a> seleccionado ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 <div class="alert alert-info">
@@ -149,7 +149,7 @@ Para notificaciones de alta urgencia, Datadog recomienda encarecidamente persona
 Reciba actualizaciones de estado sobre sus incidentes activos configurando [Reglas de notificación para incidentes en la Web][2]. 
 
 1. En Incidentes, navegue a {{< ui >}}Settings{{< /ui >}} > [{{< ui >}}Notification Rules{{< /ui >}}][1].
-2. Haga clic en el botón {{< ui >}}+ New Rule{{< /ui >}} en la parte superior derecha.
+2. Haga clic en el botón {{< ui >}}\+ New Rule{{< /ui >}} en la parte superior derecha.
 3. Ingrese los campos de condición deseados para {{< ui >}}When an incident is...{{< /ui >}} y {{< ui >}}And meets the following conditions...{{< /ui >}}. De forma predeterminada, estos filtros están vacíos y se activa una regla de notificación para cualquier incidente.
 4. En {{< ui >}}Notify...{{< /ui >}} seleccione su destinatario de notificación. Si desea notificar al dispositivo móvil de un destinatario, seleccione la opción para su nombre que incluye {{< ui >}}(Mobile Push Notification){{< /ui >}}. El destinatario debe haber habilitado las notificaciones en la aplicación móvil de Datadog para que aparezca esta opción.
 5. {{< ui >}}With Template:{{< /ui >}} Seleccione la plantilla de mensaje que desea que utilice la regla de notificación.
@@ -159,7 +159,7 @@ Reciba actualizaciones de estado sobre sus incidentes activos configurando [Regl
 De forma predeterminada, si tiene habilitadas las notificaciones push y se le asigna como comandante de un incidente, recibirá automáticamente una notificación push para el incidente.
 
 ## Notificaciones de Workflow Automation {#workflow-automation-notifications}
-{{< site-region region="gov,gov2" >}}
+{{< site-region region="gov2" >}}
 <div class="alert alert-danger">Workflow Automation is not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
@@ -170,7 +170,7 @@ Cree [automatizaciones de flujo de trabajo][3] que envíen notificaciones push m
 3. En {{< ui >}}To{{< /ui >}} seleccione al destinatario de su notificación. El destinatario debe haber habilitado las notificaciones en la aplicación móvil de Datadog para que aparezca esta opción.
 4. Ingrese el mensaje {{< ui >}}Body{{< /ui >}}.
 
-### Lecturas Adicionales {#further-reading}
+### Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

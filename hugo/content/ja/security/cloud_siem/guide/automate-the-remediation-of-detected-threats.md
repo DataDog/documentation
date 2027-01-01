@@ -3,27 +3,31 @@ aliases:
 - /ja/security_platform/guide/automate-the-remediation-of-detected-threats/
 - /ja/security_platform/cloud_siem/guide/automate-the-remediation-of-detected-threats/
 further_reading:
-- link: /security/cloud_siem/investigate_security_signals
+- link: /security/cloud_siem/triage_and_investigate/investigate_security_signals
   tag: ドキュメント
   text: シグナルエクスプローラーでシグナルの調査を開始する
+- link: https://learn.datadoghq.com/courses/cloud-siem-automated-remediation
+  tag: ラーニングセンター
+  text: セキュリティワークフローによる脅威の調査と修復の自動化
 title: Webhooks で検出された脅威の修復を自動化する
 ---
+## 概要{#overview}
 
-## 概要
-
-[Cloud SIEM][1] では、自動修復ワークフローのトリガーとなる検出ルールを設定することができます。Datadog の [Webhook インテグレーション][2]では、[検出ルール][3]がトリガーされたときに、自動化したいサービスにペイロードを配信する Webhookを設定します。すべての Webhook ペイロードには、トリガーとなったイベントに関する情報と、下流のサービスを開始するために使用できるカスタムメッセージが含まれています。Webhook の URL を持つすべてのサービスのコマンドを自動化できます。セキュリティオーケストレーションツールや自動化応答ツールが受信した HTTP リクエストを受け入れ、これらの Webhook は定義した任意のワークフローを開始します。
+[Cloud SIEM][1] では、自動修復ワークフローをトリガーする検知ルールを設定できます。Datadog の [Webhook 統合][2] を使用して、[検知ルール][3] がトリガーされるたびに、自動化したいサービスにペイロードを配信する Webhook を設定してください。すべての Webhook ペイロードには、トリガーとなったイベントに関する情報と、ダウンストリームのサービスを開始するために使用できるカスタムメッセージが含まれています。Webhook URL を持つあらゆるサービスに対してコマンドを自動化してください。セキュリティオーケストレーションおよび自動化対応ツールは、着信 HTTP リクエストを受け入れ、これらの Webhook によって、ユーザーが定義した任意のワークフローが開始されます。
 
 以下のセキュリティシナリオを選択して、修復の自動化を開始します。
 
-## 誤って構成されたセキュリティグループを削除する
+{{% sec-hipaa-limits %}}
 
-クラウド環境では、誤って構成されたリソースが作成されたらすぐに削除することが重要です。このシナリオでは [Webhook インテグレーション][2]を構成し、クラウドプロバイダーの API 管理サービスに [Webhook][2] を送信するよう設定します。
+## 誤って構成されたセキュリティグループを削除する {#delete-misconfigured-security-groups}
+
+クラウド環境では、誤って構成されたリソースは作成されたらすぐに削除することが重要です。このシナリオでは、[Webhook 統合][2] を構成して、クラウドプロバイダーの API 管理サービスに [Webhook][2] を送信できます。
 
 {{< img src="security/security_monitoring/guide/automate-the-remediation-of-detected-threats/automation-diagram.png" alt="クラウドプロバイダーの API に送信される Webhook の図" >}}
 
-一度設定が完了すると、AWS ユーザーが AWS 環境内で設定に問題のあるリソース (例: 過度に許可されたセキュリティグループやユーザーロールなど) を作成した場合、Datadog ログ管理が関連ログを取り込み、セキュリティグループに基づく検知ルールがトリガーされます。このプロセスにより、Webhook の JSON ペイロードが指定された Amazon API Gateway の URL に自動送信され、続いて AWS Lambda 関数が起動して問題のリソースを自動的に削除します。
+設定が完了すると、AWS 環境内で AWS ユーザーが不適切に構成されたリソース（権限が過度に広いセキュリティグループやユーザーロールなど）を作成した場合、Datadog Log Management が関連するログを取り込み、それによってセキュリティグループベースの検知ルールがトリガーされます。このプロセスにより、Webhook の JSON ペイロードが指定された Amazon API Gateway URL に自動的に送信され、それが AWS Lambda 関数をアクティブ化して、問題のあるリソースを自動的に削除します。
 
-## 不審な IP アドレスを禁止する
+## 不審な IP アドレスをブロックする {#ban-a-suspicious-ip-address}
 
 認識できない IP アドレスからのサインインは、攻撃者が信頼されているユーザーの認証情報を操作してデータにアクセスしたり、お使いの環境内でのパーシステンスを獲得したりしている可能性があります。
 
@@ -33,7 +37,7 @@ title: Webhooks で検出された脅威の修復を自動化する
 
 そして、このルールがトリガーされたときに未知の IP を禁止するために、クラウドの Identity and Access Management (IAM) サービスにペイロードを送信する [Webhook][2] を設定します。
 
-{{< img src="security/security_monitoring/guide/automate-the-remediation-of-detected-threats/webhook-ip.png" alt="未知の IP アドレスを禁止する新しい Webhook" >}}
+{{< img src="security/security_monitoring/guide/automate-the-remediation-of-detected-threats/webhook-ip.png" alt="不明な IP アドレスをブロックする新しい Webhook" >}}
 
 次の例は、Datadog によってセキュリティシグナルが生成されたときに、関連する Webhook ペイロードがどのように見えるかを示しています。
 
@@ -53,9 +57,9 @@ title: Webhooks で検出された脅威の修復を自動化する
 }
 {{< /code-block >}}
 
-## アプリケーションの悪用および詐欺
+## アプリケーションの悪用および詐欺 {#application-abuse-and-fraud}
 
-Datadog Cloud SIEM を使用すると、アプリケーション全体の[悪用や詐欺][6]のパターンを発見することができます。例えば、ユーザーがアプリケーション内で無効なクレジットカード情報を使って何度も購入しようとした場合にトリガーされる[検知ルール][7]を設定します。次に、ユーザーの認証情報を無効にするサービスに対して修復指示を含むペイロードを送信する Webhook を設定します。
+Datadog Cloud SIEM を使用すると、アプリケーション全体で [悪用や詐欺][6] のパターンを明らかにできます。たとえば、ユーザーが無効なクレジットカード情報を使用してアプリケーションで繰り返し購入を試みたときにトリガーされる [検知ルール][7] を設定してください。次に、ユーザーの資格情報を無効にするサービスに、修復手順を含むペイロードを送信する Webhook を設定してください。
 
 次の例は、Datadog によってセキュリティシグナルが生成されたときに、関連する Webhook ペイロードがどのように見えるかを示しています。
 
@@ -84,7 +88,7 @@ Datadog Cloud SIEM を使用すると、アプリケーション全体の[悪用
 
 Datadog はセキュリティシグナルを生成し、違反行為だけでなく、IP アドレスやユーザー ID などの不審なユーザーの情報を詳細に説明します。また、Webhook ペイロードを使用してサービスに修復指示を送信し、ユーザーの認証情報を無効化します。
 
-## その他の参考資料
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -92,6 +96,6 @@ Datadog はセキュリティシグナルを生成し、違反行為だけでな
 [2]: https://app.datadoghq.com/account/settings#integrations/webhooks
 [3]: /ja/security/detection_rules/
 [4]: https://www.datadoghq.com/blog/new-term-detection-method-datadog/
-[5]: /ja/security/cloud_siem/detection_rules/?tab=threshold#new-value
+[5]: /ja/security/cloud_siem/detect_and_monitor/custom_detection_rules/create_rule/?cloud_siem_detection_rule_detection_method=new_value
 [6]: https://www.datadoghq.com/blog/detect-abuse-of-functionality-with-datadog/
-[7]: /ja/security/cloud_siem/detection_rules/?tab=threshold#define-a-search-query
+[7]: /ja/security/cloud_siem/detect_and_monitor/custom_detection_rules/create_rule/#define-your-search-query

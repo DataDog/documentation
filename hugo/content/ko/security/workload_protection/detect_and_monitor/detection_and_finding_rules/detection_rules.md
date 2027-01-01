@@ -35,7 +35,7 @@ Workload Protection에는 Datadog에서 유지 관리하는 기본 제공 **탐�
 
 규칙이 평가할 [Agent 이벤트][1]를 선택하는 쿼리를 정의하세요. 검색 쿼리는 신호를 보낼지 여부를 결정할 때 고려할 이벤트를 결정합니다.
 
-여기서는 다음을 할 수 있습니다.
+여기서는 다음을 수행할 수 있습니다.
 
 - Agent 이벤트의 **특정 필드**를 필터링하여 쿼리를 구체화하고 탐지 정확도를 높이세요. 예를 들어 `@process.executable.path`, `@file.path` 또는 `@agent.rule_id`를 기준으로 필터링하세요. 탐지 규칙은 백엔드 이벤트 스키마의 모든 필드를 쿼리할 수 있습니다. 사용 가능한 전체 필드 세트는 [Linux 백엔드 구문][13] 및 [Windows 백엔드 구문][14]을 참조하세요.
 - 여러 조건을 결합하여 인프라 또는 워크로드의 하위 집합으로 규칙 범위를 제한합니다.
@@ -62,7 +62,7 @@ Workload Protection에는 Datadog에서 유지 관리하는 기본 제공 **탐�
 
 1. {{< ui >}}Rule name{{< /ui >}}을 입력합니다. 이 이름은 탐지 규칙 목록에 나타나며 생성된 보안 신호의 제목이 됩니다.
 2. {{< ui >}}Rule message{{< /ui >}} 섹션에서 [알림 변수][8]와 Markdown을 사용하여 발생한 상황과 대응자가 취해야 할 조치를 설명하세요. 템플릿 변수는 트리거된 에이전트 이벤트의 동적 컨텍스트를 신호 및 해당 알림에 직접 삽입합니다.
-3.  {{< ui >}}Tag resulting signals{{< /ui >}} 드롭다운 메뉴를 사용하여 생성된 신호에 태그를 추가하세요. 예를 들어, `security:attack` 또는 `technique:T1059-command-and-scripting-interpreter`.
+3.  {{< ui >}}Tag resulting signals{{< /ui >}} 드롭다운 메뉴를 사용하여 생성된 신호에 태그를 추가하세요. 예를 들어, `security:attack` 또는 `technique:T1059-command-and-scripting-interpreter`입니다.
 
 ### 5단계: 차단 규칙 만들기{#step-5-create-a-suppression}
 
@@ -76,12 +76,14 @@ Workload Protection에는 Datadog에서 유지 관리하는 기본 제공 **탐�
 
 ## 사용자 지정 에이전트 및 탐지 규칙 함께 만들기 {#create-the-custom-agent-and-detection-rules-together}
 
-기본 에이전트 규칙이 정책에 패키징되고 배포되는 방법에 대한 자세한 내용은 [에이전트 규칙][10] 개요 및 [정책 관리][11]를 참조하세요.
+기본 Agent 규칙이 정책에 패키징되고 배포되는 방법에 대한 자세한 내용은 [Agent 규칙][10] 개요 및 [정책 관리][11]를 참조하세요.
 
 다음 방법 중 하나로 일치하는 에이전트 규칙과 탐지 규칙을 정의할 수 있습니다.
 
-- {{< ui >}}Assisted rule creator{{< /ui >}}: Datadog에서 사용자 지정 Workload Protection [탐지 규칙][4]을 시작하고 마법사를 사용하여 에이전트 표현식과 백엔드 탐지 규칙 로직을 모두 구성하세요.
-- {{< ui >}}Manual rule creator{{< /ui >}}: [에이전트 구성][12]에서 정책을 열거나 생성하고 {{< ui >}}Manual rule creator{{< /ui >}}를 선택하여 에이전트 규칙을 먼저 작성한 다음, 이를 참조하는 탐지 규칙을 추가하세요. UI 단계 및 배포에 대해서는 [정책 관리][11]를 참조하세요.
+- {{< ui >}}Assisted rule creator{{< /ui >}}: Datadog에서 사용자 지정 Workload Protection [탐지 규칙][4]을 시작하고 마법사를 사용하여 Agent 표현식과 백엔드 탐지 규칙 로직을 모두 구성하세요.
+- {{< ui >}}Manual rule creator{{< /ui >}}: [Agent 구성][12]에서 정책을 열거나 생성하고 {{< ui >}}Manual rule creator{{< /ui >}}를 선택하여 Agent 규칙을 먼저 작성한 다음, 이를 참조하는 탐지 규칙을 추가하세요. UI 단계 및 배포에 대해서는 [정책 관리][11]를 참조하세요.
+
+Agent 규칙은 Datadog Security Language (SECL) 표현식을 사용하여 이벤트를 매칭합니다. SECL 구문에 대해서는 [SECL 가이드][15]를 참조하십시오. 정확한 일치 대신 패턴이나 정규 표현식을 사용해야 하는 경우에 대한 지침은 [규칙 작성 팁][16]을 참조하십시오.
 
 [1]: /ko/security/workload_protection/investigate_and_triage/agent_events
 [2]: /ko/security/workload_protection/investigate_and_triage/security_signals
@@ -97,3 +99,4 @@ Workload Protection에는 Datadog에서 유지 관리하는 기본 제공 **탐�
 [12]: https://app.datadoghq.com/security/configuration/workload/agent-rules
 [13]: /ko/security/workload_protection/backend_linux
 [14]: /ko/security/workload_protection/backend_windows
+[15]: /ko/security/workload_protection/detect_and_monitor/agent_rules/secl_guide

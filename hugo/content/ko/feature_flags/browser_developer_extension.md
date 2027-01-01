@@ -144,6 +144,20 @@ console.log(details.value, details.reason, details.flagMetadata.overridden);
 
 재정의를 삭제하면 탭에서 페이지를 다시 로드하라는 프롬프트가 표시됩니다. 다시 로드할 때까지 해당 페이지에 지워진 재정의가 계속 적용됩니다.
 
+## 문제 해결 {#troubleshooting}
+
+### 인증 오류: 한 번에 하나의 웹 인증 흐름만 허용됩니다 {#authentication-error-only-one-web-auth-flow-is-allowed-at-a-time}
+
+'한 번에 하나의 웹 인증 흐름만 허용됩니다'라는 오류는 확장 프로그램을 인증할 때 나타날 수 있습니다. 이는 Datadog 로그인 프롬프트가 있는 브라우저 창이 여러 개 열려 있을 가능성이 높음을 의미합니다.
+
+{{< img src="feature_flags/devtools_extension/flags-tab-auth-error.png" alt="오류를 표시하는 확장 프로그램 로그인 화면: 한 번에 하나의 웹 인증 흐름만 허용됩니다." style="width:80%;" >}}
+
+오류 해결 방법:
+
+1. 로그인 프롬프트가 표시된 추가 브라우저 창을 닫습니다.
+2. 브라우저 확장 프로그램의 **Feature Flags** 탭으로 돌아갑니다.
+3. **Sign in to Datadog**을 클릭하고 인증을 완료합니다.
+
 ## 추가 자료 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}

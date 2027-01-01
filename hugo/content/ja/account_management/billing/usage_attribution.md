@@ -25,7 +25,7 @@ title: 使用属性
 
 この機能は、インスツルメンテーション中にタグ付けできない製品の使用量には対応していません。たとえば、Incident Management ユーザー、並列テストスロット、Audit Trail などです。
 
-**注**: CI Pipeline および Test Optimization の請求をチームやその他の組織タグ別に分類するには、CI Visibility の請求に関するドキュメントの[請求エンリッチメント][5]を参照してください。
+**注**：CI PipelineおよびTest Optimizationの請求をチームやその他の組織タグ別に分類するには、CI/CD Optimizationの請求に関するドキュメントの[請求エンリッチメント][5]を参照してください。
 
 ## はじめに {#getting-started}
 

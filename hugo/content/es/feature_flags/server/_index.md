@@ -2,6 +2,9 @@
 description: Configure los Feature Flags de Datadog para aplicaciones del lado del
   servidor.
 further_reading:
+- link: /feature_flags/#how-feature-flags-sdks-work
+  tag: Documentación
+  text: Cómo funcionan los SDK de Feature Flags
 - link: /feature_flags/client/
   tag: Documentación
   text: Feature Flags del lado del cliente
@@ -10,7 +13,7 @@ further_reading:
   text: Remote Configuration
 - link: /feature_flags/guide/server_flag_evaluation_metrics/
   tag: Guía
-  text: Configure las métricas de evaluación de flags del lado del servidor
+  text: Configure las métricas de evaluación de marcadores del lado del servidor
 - link: /feature_flags/concepts/flag_graphs/
   tag: Concepto
   text: Gráficos de Feature Flag
@@ -27,32 +30,15 @@ title: Feature Flags del lado del servidor
 ---
 ## Descripción general {#overview}
 
-Los Feature Flags de Datadog para aplicaciones del lado del servidor le permiten controlar de forma remota la disponibilidad de funciones, ejecutar experimentos e implementar nuevas funcionalidades con confianza. Los SDK del lado del servidor reciben la configuración de los flags y evalúan los flags localmente. Algunos SDK utilizan un Datadog tracer para la entrega de configuración o telemetría.
+Los SDK de servidor de Feature Flags de Datadog utilizan la entrega Agentless: reciben la configuración de los marcadores directamente de la CDN administrada por Datadog y evalúan los marcadores localmente. La entrega Agentless no requiere un Datadog Agent.
 
-Los Feature Flags de Datadog están basados en el estándar [OpenFeature](https://openfeature.dev/docs/reference/intro/), una especificación de código abierto y neutral respecto al proveedor para las API de Feature Flags. Si es nuevo en los conceptos de OpenFeature como proveedores, contexto de evaluación y hooks, consulte la [documentación de conceptos de OpenFeature](https://openfeature.dev/docs/category/concepts).
+Los SDK implementan el [estándar OpenFeature](https://openfeature.dev/docs/reference/intro/). Registre el proveedor de Datadog con OpenFeature para utilizar su API de evaluación.
 
-## Entrega de configuración {#configuration-delivery}
+Para comparar los SDK de cliente y servidor, o para obtener información sobre conceptos compartidos como el contexto de evaluación y bucketing, consulte la sección [Cómo funcionan los SDK de Feature Flags][21] de la descripción general de Feature Flags.
 
-La [entrega de configuración][8] sin agente es la predeterminada en las versiones del SDK del servidor que la admiten. El SDK obtiene la configuración de los flags directamente desde la CDN administrada por Datadog a través de HTTPS, y luego evalúa los flags localmente. No se requiere un Datadog Agent para la configuración de los flags.
+## Primeros pasos {#getting-started}
 
-La fuente predeterminada no activa el tráfico de Feature Flags para todas las instalaciones del tracer. El sondeo sin agente comienza solo cuando el código de la aplicación inicializa o accede al proveedor OpenFeature de Datadog. Seleccionar explícitamente `remote_config` activa la suscripción de Remote Configuration para Feature Flags. Las solicitudes a través de cualquiera de las fuentes contribuyen a la facturación de Feature Flags del servidor.
-
-| SDK | Versión mínima sin agente |
-|---|---|
-| Java `dd-openfeature` y `dd-java-agent` | 1.65.0 |
-| Node.js `dd-trace` v5 | 5.116.0 |
-| Node.js `dd-trace` v6 | 6.5.0 |
-| Python `ddtrace` | 4.14.0 |
-
-La entrega por CDN para Java requiere `dd-openfeature` y `dd-java-agent`. No requiere un Datadog Agent para la configuración de los flags.
-
-<div class="alert alert-warning">Las versiones iniciales de Node.js sin agente solo admiten la entrega de configuración y la evaluación local de flags. No exportan métricas de evaluación ni eventos de exposición. La entrega sin agente para Java y Python solo cambia la fuente de configuración. Java y Python no exportan estas señales sin un Datadog Agent compatible o una ruta de telemetría sin servidor.</div>
-
-La entrega Agentless está disponible para los SDK y las versiones enumeradas. Otros SDK de servidor utilizan Agent Remote Configuration.
-
-## Elija un idioma {#choose-a-language}
-
-Seleccione su idioma o framework para ver las instrucciones de configuración específicas del SDK:
+Elija un lenguaje para el ejemplo mínimo de instalación, configuración y evaluación:
 
 {{< card-grid card_width="200px" >}}
   {{< image-card href="/feature_flags/server/dotnet/" src="integrations_logos/dotnet_text.png" alt=".NET" >}}
@@ -64,80 +50,97 @@ Seleccione su idioma o framework para ver las instrucciones de configuración es
   {{< image-card href="/feature_flags/server/ruby/" src="integrations_logos/ruby.png" alt="Ruby" >}}
 {{< /card-grid >}}
 
-Para entornos de ejecución Serverless, consulte [Entornos Serverless][5] para conocer la configuración Agentless, los requisitos de versión y las limitaciones iniciales de telemetría.
+Utilice las siguientes versiones de SDK o posteriores. Estas son las líneas base para las guías de lenguaje y las instrucciones compartidas.
 
-## Requisitos previos {#prerequisites}
-
-Los requisitos dependen del SDK seleccionado y de la fuente de configuración. Los requisitos estándar incluyen:
-
-- Las versiones del tracer específico del lenguaje o del proveedor de OpenFeature enumeradas en la página del SDK.
-- Una [clave de API][2] de Datadog
-
-La entrega por CDN de Java requiere el agente de Java en el proceso de la aplicación. No requiere rastreo de APM ni un servicio de Datadog Agent independiente.
-
-Los requisitos específicos de la fuente son:
-
-| Fuente | Requisitos |
+| SDK | Versión mínima para esta guía |
 |---|---|
-| `agentless` (predeterminado donde sea compatible) | Configure `DD_API_KEY`, `DD_SITE` y `DD_ENV` en el proceso de la aplicación. No se requiere ningún Agente para la configuración de flags. |
-| `remote_config` | Datadog Agent 7.55 o posterior con Remote Configuration habilitado, la clave de API configurada en el Datadog Agent y Remote Configuration habilitado para su organización en [{{< ui >}}Organization Settings{{< /ui >}}][3]. Java también requiere versiones compatibles de `dd-openfeature` y `dd-java-agent`. |
+| Java `dd-openfeature` | 1.69.0 |
+| Node.js `dd-trace` | 6.24.0 |
+| Python `ddtrace` | 4.17.0 |
+| Tracer de .NET y `Datadog.FeatureFlags.OpenFeature` | 3.57.0 y 2.3.2 |
+| Ruby `datadog` | 2.49.0 |
+| Go `dd-trace-go` | 2.12.0 |
+| PHP `datadog/dd-trace` | 1.28.0 |
 
-## Agentless configuration {#agentless-configuration}
+Cree un marcador con el canal de distribución **Server** habilitado. Configure una [clave de API][2] de Datadog y el entorno del marcador en el proceso de la aplicación:
 
-En una [versión de SDK compatible](#configuration-delivery), configure el proceso de la aplicación:
+```bash
+export DD_API_KEY='<DATADOG_API_KEY>'
+export DD_ENV='<YOUR_ENVIRONMENT>'
+```
 
-{{< code-block lang="bash" >}}
-# Required for direct configuration delivery
-DD_API_KEY=<DATADOG_API_KEY>
-DD_SITE={{< region-param key="dd_site" code="true" >}}
-DD_ENV=<YOUR_ENVIRONMENT>
-{{< /code-block >}}
+Si su organización utiliza un sitio distinto a `datadoghq.com`, establezca `DD_SITE`. Para el sitio seleccionado, utilice {{< region-param key="dd_site" code="true" >}}.
 
-No se requiere la habilitación de Feature Flags ni la configuración de la fuente. Consulte [Feature Flags de Java][10], [Feature Flags de Node.js][9] o [Feature Flags de Python][11] para conocer las versiones de dependencia y la inicialización específica del lenguaje. La inicialización o el acceso al proveedor inician el sondeo de CDN; la instalación y la inicialización del tracer por sí solas no lo hacen.
+Luego, inicialice el proveedor y evalúe el marcador como se muestra en la página del lenguaje. No se requiere la habilitación de Feature Flags ni la configuración de la fuente para nuevas instalaciones, excepto en PHP:
 
-## Agent Remote Configuration {#agent-remote-configuration}
+```bash
+# PHP requires explicit source selection before startup.
+export DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless
+```
 
-Para Java, Node.js y Python, establezca la fuente explícitamente para mantener la entrega administrada por Agent Remote Configuration.
+Java utiliza la dependencia independiente `dd-openfeature`. .NET todavía requiere que el tracer se cargue con instrumentación automática. PHP todavía requiere la extensión nativa. Consulte la guía de cada lenguaje para conocer los requisitos de tiempo de ejecución.
 
-{{< code-block lang="bash" >}}
-DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config
-{{< /code-block >}}
+`DD_SERVICE` y `DD_VERSION` son configuraciones de atribución opcionales. Las configuraciones de métricas, rastreo y sondeo personalizado no son necesarias para recibir marcadores.
 
-Remote Configuration está habilitado de forma predeterminada en el Datadog Agent 7.47.0 y versiones posteriores. Si su Datadog Agent tiene Remote Configuration deshabilitado, vuelva a habilitarlo configurando `DD_REMOTE_CONFIGURATION_ENABLED=true` o agregando `remote_configuration.enabled: true` a su `datadog.yaml`.
+## Cómo reciben la configuración los SDK de servidor {#how-server-sdks-receive-configuration}
 
-Consulte la [Remote Configuration documentation][1] para obtener instrucciones de configuración detalladas en todos los entornos de implementación.
+Los SDK de servidor descargan las reglas de segmentación para el entorno seleccionado por `DD_ENV` y las mantienen en la memoria. La [fuente de configuración][8] determina cómo llegan las reglas:
 
-Las implementaciones existentes de Java, Node.js y Python con `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true` permanecen en Remote Configuration durante un período de migración. La configuración está obsoleta. Consulte [Migrar desde la configuración del proveedor heredado][7] para permanecer en Remote Configuration de manera explícita o pasar a la entrega sin agente.
+Entrega Agentless
+: El valor predeterminado para nuevas instalaciones. El SDK sondea la red de entrega de contenido (CDN) gestionada por Datadog a través de HTTPS aproximadamente cada 30 segundos de forma predeterminada, utilizando la clave de API configurada en la aplicación. En PHP, el proceso sidecar de Datadog sondea la configuración y la comparte con los procesos de trabajo de PHP en el mismo servidor.
 
-### Remote Configuration polling interval {#remote-configuration-polling-interval}
+Entrega mediante Agent
+: Establezca `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config`. El Datadog Agent recibe la configuración de marcadores a través de [Remote Configuration][1], y el cliente de Remote Configuration del SDK consulta al Agent cada 5 segundos de forma predeterminada.
 
-El Agent sondea a Datadog en busca de actualizaciones de configuración en un intervalo configurable:
+Para cambiar la configuración de sondeo, tiempo de espera o punto de conexión, consulte la sección [Configure agentless delivery][22] de la página Server SDK Configuration Sources.
 
-{{< code-block lang="bash" >}}
-# Optional: Configure the Agent polling interval (default: 60s)
-DD_REMOTE_CONFIGURATION_REFRESH_INTERVAL=10s
-{{< /code-block >}}
+Cada evaluación ejecuta las reglas de segmentación en memoria con respecto al contexto de evaluación que se pasa a dicha evaluación. Un solo proceso puede evaluar marcadores para muchos usuarios, sesiones o solicitudes sin descargar configuración adicional.
 
-## Configuración avanzada de la aplicación {#advanced-application-configuration}
+## Almacenamiento en caché del SDK de servidor {#server-sdk-caching}
 
-Configure su aplicación con las variables de entorno estándar de Datadog. Estos son comunes en todos los SDK del lado del servidor:
+Los SDK de servidor almacenan la configuración de marcadores y manejan la configuración faltante o desactualizada de las siguientes maneras:
 
-{{< code-block lang="bash" >}}
-# Required: Service identification
-DD_SERVICE=<YOUR_SERVICE_NAME>
-DD_ENV=<YOUR_ENVIRONMENT>
-DD_VERSION=<YOUR_APP_VERSION>
+- Los SDK de servidor mantienen la configuración de marcadores en memoria y no la escriben en el disco.
+- Si un sondeo falla debido a un error de red, una respuesta de error o una carga útil no válida, el SDK continúa evaluando con la última configuración aceptada.
+- Antes de que el SDK reciba su primera configuración, las evaluaciones devuelven el valor predeterminado que se pasó en su código con el código de error `PROVIDER_NOT_READY`. Esto también se aplica después de reiniciar un proceso mientras Datadog no está disponible.
+- La inicialización del proveedor puede esperar a la primera configuración. El tiempo de espera y la forma en que se informa un tiempo de espera agotado varían según el lenguaje. Consulte la guía de configuración para su lenguaje en la sección [Getting started](#getting-started).
 
-# Optional: Disable Feature Flags and both delivery paths
-# DD_FEATURE_FLAGS_ENABLED=false
+Para la entrega mediante Agent, consulte la sección [Agent availability][23] de la página Server SDK Configuration Sources.
 
-# Optional: Enable flag evaluation metrics
-# See "Set Up Server-Side Flag Evaluation Metrics" documentation
-{{< /code-block >}}
+## Recopilar trazas con evaluaciones de marcadores {#collect-traces-with-flag-evaluations}
 
-<div class="alert alert-info">En las versiones de Java, Node.js y Python enumeradas anteriormente, <code>DD_FEATURE_FLAGS_ENABLED</code> se establece de forma predeterminada en <code>true</code>, por lo que no necesita configurarlo. Configurarlo en <code>false</code> deshabilita el proveedor, el sondeo de CDN y la suscripción de Remote Configuration de Feature Flags. Otros SDK de servidor continúan utilizando la configuración de activación documentada en sus páginas de lenguaje.</div>
+Utilice esta configuración opcional para inspeccionar los errores de solicitud y la latencia por variante de marcador. Configure el rastreo de APM y, a continuación, habilite [APM trace enrichment][13] para un SDK compatible. El SDK adjunta los datos de evaluación de marcadores a la traza de solicitud activa.
 
-Para los SDK y modos de entrega que lo admiten, consulte <a href="/feature_flags/guide/server_flag_evaluation_metrics/">Configurar métricas de evaluación de flags del lado del servidor</a> para habilitar la <code>feature_flag.evaluations</code> métrica. Las versiones iniciales de Node.js sin agente no exportan métricas de evaluación ni eventos de exposición. Java y Python requieren un Datadog Agent compatible o una ruta de telemetría sin servidor para exportar estas señales. Consulte <a href="/feature_flags/concepts/flag_graphs/">Gráficos de Feature Flags</a> para obtener más información sobre los gráficos disponibles. Consulte <a href="/feature_flags/guide/apm_trace_enrichment/">Configurar el enriquecimiento de trazas de APM para Feature Flags</a> para adjuntar datos de evaluación de Feature Flags a las trazas de APM para filtrado y experimentación.
+Para Java, cargue `dd-java-agent` 1.69.0 o una versión posterior para recopilar trazas y adjuntar evaluaciones de marcadores. Consulte [Recopilar trazas con evaluaciones de marcadores en Java][16]. Mantenga la fuente de configuración de marcadores existente de la aplicación al agregar el rastreo.
+
+Para agregar solo Feature Flags a una configuración de OpenTelemetry existente, utilice [Opción B: Ejecutar el SDK de Datadog junto con OpenTelemetry][17]. Esto mantiene el proveedor de rastreo y el exportador existentes.
+
+## Telemetría opcional {#optional-telemetry}
+
+La entrega de configuración, la entrega de eventos, las métricas y el rastreo de APM utilizan rutas separadas:
+
+- [Enviar telemetría de marcadores][15]: exposiciones a experimentos y eventos agregados de evaluación de marcadores, con entrega directa compatible o un relay local.
+- [Eventos de evaluación del lado del servidor y privacidad][19]: controles de recopilación de eventos de evaluación, hashing de claves de segmentación y límites de entrega directa.
+- [Métricas de evaluación de marcadores del lado del servidor][6]: la `feature_flag.evaluations` métrica OTLP separada.
+- [Enriquecimiento de trazas de APM][13]: datos de evaluación de marcadores adjuntos a las trazas de APM.
+
+Establezca `DD_FEATURE_FLAGS_ENABLED=false` para deshabilitar Feature Flags. Consulte [Activación y facturación][14] para saber cuándo comienza la entrega.
+
+## Migrar desde la entrega mediante Agent {#migrate-from-agent-delivery}
+
+Una implementación existente puede permanecer en la entrega mediante Agent debido a configuraciones de habilitación heredadas. Siga [Migrar una configuración de Remote Configuration existente][7] para mover las credenciales a la aplicación, seleccionar la entrega Agentless y verificar las actualizaciones.
+
+## Utilizar la entrega mediante Agent {#use-agent-delivery}
+
+Para mantener la entrega mediante Agent, configure Datadog Agent 7.55 o posterior con [Remote Configuration][1] habilitada y una clave de API. Establezca esta variable en la aplicación:
+
+```bash
+export DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config
+```
+
+Para Java, cargue también `dd-java-agent` 1.69.0 o posterior con `-javaagent`. Utilice `dd-openfeature` 1.69.0 o posterior. Consulte la [configuración de Remote Configuration para Java][12].
+
+Consulte [Fuentes de configuración del SDK del servidor][8] para conocer los requisitos de Agent, la precedencia de las fuentes y la configuración de entrega.
 
 ## Pruebas con proveedores en memoria {#testing-with-in-memory-providers}
 
@@ -160,8 +163,10 @@ Consulte la página del SDK de su lenguaje (seleccione en la parte superior de e
 ## Requisitos de atributos de contexto {#context-attribute-requirements}
 
 <div class="alert alert-warning">
-Los atributos del contexto de evaluación deben ser valores primitivos planos (cadenas, números, booleanos). Los objetos y arreglos anidados <strong>no son compatibles</strong> y provocarán que los eventos de exposición se descarten silenciosamente.
+Los atributos del contexto de evaluación deben ser valores primitivos planos (cadenas, números, booleanos). Los objetos y arreglos anidados <strong>no son compatibles</strong> y provocan que los eventos de exposición se descarten silenciosamente.
 </div>
+
+Datadog también limita la cantidad de atributos, la longitud de los valores de cadena y el tamaño de los eventos. Consulte [Límites de atributos][20].
 
 Utilice atributos planos en su contexto de evaluación:
 
@@ -186,6 +191,12 @@ const evaluationContext = {
 };
 {{< /code-block >}}
 
+## Excluir sujetos individuales {#opt-out-individual-subjects}
+
+Configure la telemetría de evaluación y la participación en experimentos de forma independiente para cada sujeto. Los requisitos de soporte y lanzamiento varían según el SDK. Consulte [Exclusión de la evaluación de marcadores y Experimentation][18] para obtener la matriz de soporte, el comportamiento del modo y ejemplos específicos del lenguaje.
+
+Proporcione las preferencias en el contexto de cada evaluación. No cambie un contexto global compartido para solicitudes individuales del servidor.
+
 ## Lecturas adicionales {#further-reading}
 
 Para despliegues basados en porcentajes y segmentación determinista, consulte [División de tráfico y aleatorización](/feature_flags/concepts/traffic_splitting/).
@@ -202,3 +213,18 @@ Para despliegues basados en porcentajes y segmentación determinista, consulte [
 [9]: /es/feature_flags/server/nodejs/
 [10]: /es/feature_flags/server/java/
 [11]: /es/feature_flags/server/python/
+
+[6]: /es/feature_flags/guide/server_flag_evaluation_metrics/
+[12]: /es/feature_flags/server/java/#use-agent-delivery
+[13]: /es/feature_flags/guide/apm_trace_enrichment/
+[14]: /es/feature_flags/concepts/configuration_sources/#activation-and-billing
+
+[15]: /es/feature_flags/implementation_patterns/serverless/#send-feature-flag-telemetry
+[16]: /es/feature_flags/server/java/#collect-traces-with-flag-evaluations
+[17]: /es/feature_flags/implementation_patterns/opentelemetry/#option-b-run-the-datadog-sdk-alongside-opentelemetry
+[18]: /es/feature_flags/concepts/opt_out/
+[19]: /es/feature_flags/guide/server_evaluation_events/
+[20]: /es/feature_flags/concepts/evaluation_context/#attribute-limits
+[21]: /es/feature_flags/#how-feature-flags-sdks-work
+[22]: /es/feature_flags/concepts/configuration_sources/#configure-agentless-delivery
+[23]: /es/feature_flags/concepts/configuration_sources/#agent-availability

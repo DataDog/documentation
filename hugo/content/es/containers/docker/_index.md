@@ -5,50 +5,50 @@ aliases:
 - /es/agent/basic_agent_usage/docker/
 - /es/integrations/docker_daemon/
 - /es/docker/
-description: Instala y configura el Datadog Agent para contenedores Docker y entornos
-  de ejecución de contenedores
+description: Instale y configure el Datadog Agent para contenedores Docker y entornos
+  de ejecución de contenedores.
 further_reading:
 - link: https://app.datadoghq.com/release-notes?category=Container%20Monitoring
   tag: Notas de la versión
-  text: ¡Consulta las últimas versiones de Datadog Containers! (Se requiere inicio
+  text: ¡Consulte las últimas versiones de Datadog Containers! (Se requiere inicio
     de sesión en la aplicación).
 - link: /agent/docker/log/
   tag: Documentación
-  text: Recopila los registros de tu aplicación
+  text: Recopile los registros de su aplicación
 - link: /agent/docker/apm/
   tag: Documentación
-  text: Recopila las trazas de tu aplicación
+  text: Recopile las trazas de su aplicación
 - link: /agent/docker/prometheus/
   tag: Documentación
-  text: Recopila tus métricas de Prometheus
+  text: Recopile sus métricas de Prometheus
 - link: /agent/docker/integrations/
   tag: Documentación
-  text: Recopila automáticamente las métricas y registros de tu aplicación
+  text: Recopile automáticamente las métricas y los registros de su aplicación
 - link: /agent/guide/autodiscovery-management/
   tag: Documentación
-  text: Limita la recopilación de datos a un subconjunto de contenedores solamente
+  text: Limitar la recopilación de datos solo a un subconjunto de contenedores
 - link: /agent/docker/tag/
   tag: Documentación
-  text: Asigna etiquetas a todos los datos emitidos por un contenedor
+  text: Asignar etiquetas a todos los datos emitidos por un contenedor
 - link: https://learn.datadoghq.com/courses/agent-on-docker
-  tag: Centro de Aprendizaje
-  text: El Agente en Docker
-title: Agente de Docker de Datadog para Docker, containerd y Podman
+  tag: Centro de aprendizaje
+  text: El Agent en Docker
+title: Docker Agent para Docker, containerd y Podman
 ---
-## Resumen {#overview}
+## Descripción general {#overview}
 
-El Agente de Docker de Datadog es una versión del [Agente de Datadog][1] que soporta Docker, containerd y entornos de Podman. Para las versiones de Docker soportadas, consulta [Plataformas Soportadas][2].
+El Datadog Docker Agent es una versión del [Datadog Agent][1] que admite los entornos de ejecución Docker, containerd y Podman. Para conocer las versiones de Docker compatibles, consulte [Plataformas compatibles][2].
 
-## Instala el Agente de Docker de Datadog {#install-the-datadog-docker-agent}
-Sigue el [flujo de instalación en la aplicación en Datadog][3]. Este es el flujo recomendado, que te ayuda a crear tu `docker run` comando con tu clave de API, las configuraciones mínimas requeridas y opciones para varias características de Datadog.
+## Instale el Datadog Docker Agent {#install-the-datadog-docker-agent}
+Siga el [flujo de instalación en la aplicación de Datadog][3]. Este es el flujo recomendado, el cual le ayuda a crear su comando `docker run` con su clave de API, las configuraciones mínimas requeridas y los selectores para varias funciones de Datadog.
 
-{{< img src="/agent/basic_agent_usage/agent_install_docker.png" alt="Pasos de instalación en la aplicación para el Agente de Datadog en Docker." style="width:90%;">}}
+{{< img src="/agent/basic_agent_usage/agent_install_docker.png" alt="Pasos de instalación en la aplicación para el Datadog Agent en Docker." style="width:90%;">}}
 
-## Ejecutar manualmente el Agente de Docker de Datadog {#manually-run-the-datadog-docker-agent}
+## Ejecute manualmente el Datadog Docker Agent {#manually-run-the-datadog-docker-agent}
 
-El flujo de Fleet Automation ayuda a configurar tu contenedor del Agente de Datadog con las instrucciones recomendadas por Datadog. Para configurar esto manualmente, consulta los ejemplos a continuación.
+El flujo de Fleet Automation ayuda a configurar su contenedor del Datadog Agent con las instrucciones recomendadas de Datadog. Para configurar esto manualmente, consulte los ejemplos a continuación.
 
-Utiliza el siguiente comando para ejecutar el Agente como un contenedor de Docker una vez en cada servidor que deseas monitorear. Reemplaza `<DATADOG_API_KEY>` con tu clave de API de Datadog y `<DATADOG_SITE>` con tu {{< region-param key=dd_site code="true" >}}.
+Utilice el siguiente comando para ejecutar el Agent como un contenedor Docker una vez en cada servidor que desee monitorear. Reemplace `<DATADOG_API_KEY>` con su clave de API de Datadog y `<DATADOG_SITE>` con {{< region-param key=dd_site code="true" >}}.
 
 {{< tabs >}}
 {{% tab "Linux" %}}
@@ -64,7 +64,7 @@ docker run -d --cgroupns host --pid host --name dd-agent \
 ```
 {{% /tab %}}
 {{% tab "Windows" %}}
-El Agente de Datadog es compatible con Windows Server 2019 (LTSC) y Windows Server 2022 (LTSC). El siguiente comando de PowerShell ejecuta el contenedor del Agente de Datadog:
+El Datadog Agent es compatible con Windows Server 2019 (LTSC) y Windows Server 2022 (LTSC). El siguiente comando de PowerShell ejecuta el contenedor del Datadog Agent:
 
 ```powershell
 docker run -d --name dd-agent `
@@ -76,235 +76,235 @@ docker run -d --name dd-agent `
 {{% /tab %}}
 {{< /tabs >}}
 
-**Nota**: Para Docker Compose, consulta [Compose y el Agente de Datadog][4]. Para desplegar el Agente en Podman, consulta las instrucciones en [Usando la integración de Docker con el tiempo de ejecución de contenedores Podman][5].
+**Nota**: Para Docker Compose, consulte [Compose y el Datadog Agent][4]. Para implementar el Agent en Podman, consulte las instrucciones en [Uso de la integración de Docker con el entorno de ejecución de contenedores Podman][5].
 
 ## Integrations {#integrations}
 
-Después de que el Agente de Docker de Datadog esté en funcionamiento, puedes [configurar integraciones de Datadog][6] para recopilar métricas y registros automáticamente de tus contenedores de aplicación. La [Autodiscovery de Contenedores][7] de Datadog te permite definir la configuración de seguimiento para recursos dinámicos en sistemas con contenedores.
+Una vez que el Datadog Docker Agent esté en funcionamiento, puede [configurar las integraciones de Datadog][6] para recopilar métricas y registros automáticamente de sus contenedores de aplicaciones. El [Autodiscovery de contenedores][7] de Datadog le permite definir la configuración de monitoreo para recursos dinámicos en sistemas contenedorizados.
 
-## Opciones de configuración para el Agente de Docker de Datadog {#configuration-options-for-the-datadog-docker-agent}
+## Opciones de configuración para el Datadog Docker Agent {#configuration-options-for-the-datadog-docker-agent}
 
 ### Registros de contenedores {#container-registries}
 
-Las imágenes están disponibles para arquitecturas de 64 bits x86 y Arm v8. Datadog publica imágenes de contenedores en el Registro de Contenedores de Datadog, Google Artifact Registry (GAR), Amazon ECR, Azure ACR y Docker Hub:
+Las imágenes están disponibles para arquitecturas x86 de 64 bits y Arm v8. Datadog publica imágenes de contenedor en el Datadog Container Registry, Google Artifact Registry (GAR), Amazon ECR, Azure ACR y Docker Hub:
 
 {{% container-images-table %}}
 
-Por defecto, las instrucciones anteriores obtienen la imagen del Registro de Contenedores de Datadog (`registry.datadoghq.com`). Si usas este registro, asegúrate de que tu firewall permita el tráfico a `us-docker.pkg.dev/datadog-prod/public-images`, ya que el registro puede redirigir las solicitudes a esta URL.
+De forma predeterminada, las instrucciones anteriores extraen la imagen del Datadog Container Registry (`registry.datadoghq.com`). Si utiliza este registro, asegúrese de que su firewall permita el tráfico a `us-docker.pkg.dev/datadog-prod/public-images`, ya que el registro puede redirigir las solicitudes a esta URL.
 
-<div class="alert alert-warning">Docker Hub está sujeto a límites de tasa de extracción de imágenes. Si no eres cliente de Docker Hub, Datadog recomienda que actualices tu configuración para extraer de otro registro. Para instrucciones, consulta <a href="/agent/guide/changing_container_registry">Cambiando tu registro de contenedores</a>.</div>
+<div class="alert alert-warning">Docker Hub está sujeto a límites de tasa de extracción de imágenes. Si no es cliente de Docker Hub, Datadog recomienda que actualice su configuración para realizar la extracción desde otro registro. Para obtener instrucciones, consulte <a href="/agent/guide/changing_container_registry">Cambiar su registro de contenedores</a>.</div>
 
 ### Variables de entorno {#environment-variables}
 
-En un entorno no contenedorizado, las opciones de configuración para el Agente de Datadog se establecen en [`datadog.yaml`][8]. Para el Agente de Docker de Datadog, puedes establecer `datadog.yaml` opciones de configuración a través de variables de entorno.
+En un entorno no contenedorizado, las opciones de configuración para el Datadog Agent se establecen en [`datadog.yaml`][8]. Para el Datadog Docker Agent, puede establecer `datadog.yaml` opciones de configuración a través de variables de entorno.
 
 #### Opciones globales {#global-options}
 
 `DD_API_KEY`
-: Tu clave de API de Datadog (**requerida**).
+: Su clave de API de Datadog (**obligatoria**).
 
 `DD_ENV`
-: Establece la etiqueta global `env` para todos los datos emitidos.
+: Establece la etiqueta `env` global para todos los datos emitidos.
 
 `DD_HOSTNAME`
-: Nombre de servidor a utilizar para métricas (si la autodetección falla).
+: Nombre de servidor que se utilizará para las métricas (si la autodetección falla).
 
 `DD_HOSTNAME_FILE`
-: En algunos entornos, la autodetección del nombre de servidor no es adecuada, y no puedes establecer el valor mediante variables de entorno. En estos casos, puedes usar un archivo en el servidor para proporcionar un valor apropiado. Si `DD_HOSTNAME` se configura con un valor no vacío, esta opción se ignora.
+: En algunos entornos, la autodetección del nombre de servidor no es adecuada y no puede establecer el valor con variables de entorno. En estos casos, puede utilizar un archivo en el servidor para proporcionar un valor adecuado. Si `DD_HOSTNAME` se establece en un valor no vacío, esta opción se ignora.
 
 `DD_TAGS`
-: Etiquetas de servidor separadas por espacios. Por ejemplo: `key1:value1 key2:value2`.
+: Etiquetas de servidor separadas por espacios. Por ejemplo, : `key1:value1 key2:value2`.
 
 `DD_SITE`
-: Sitio de destino para tus métricas, trazas y registros. Establece tu sitio de Datadog en: `{{< region-param key="dd_site" >}}`. Defaults to `datadoghq.com`.
+: Sitio de destino para sus métricas, trazas y registros. Establezca su sitio de Datadog en: `{{< region-param key="dd_site" >}}`. Defaults to `datadoghq.com`.
 
 `DD_DD_URL`
 : Configuración opcional para anular la URL para el envío de métricas.
 
 `DD_URL` (6.36+/7.36+)
-: Alias para `DD_DD_URL`. Ignorado si `DD_DD_URL` ya está configurado.
+: Alias para `DD_DD_URL`. Se ignora si `DD_DD_URL` ya está establecido.
 
 `DD_CHECK_RUNNERS`
-: El Agente ejecuta todas las verificaciones de manera concurrente por defecto (valor predeterminado = `4` ejecutores). Para ejecutar las verificaciones secuencialmente, establece el valor en `1`. Si necesitas ejecutar un alto número de verificaciones (o verificaciones lentas), el componente `collector-queue` puede retrasarse y fallar la verificación de salud. Puedes aumentar el número de ejecutores para realizar verificaciones en paralelo.
+: El Agent ejecuta todas las comprobaciones de forma simultánea de manera predeterminada (valor predeterminado = `4` ejecutores). Para ejecutar las comprobaciones de forma secuencial, establezca el valor en `1`. Si necesita ejecutar una gran cantidad de comprobaciones (o comprobaciones lentas), el componente `collector-queue` puede retrasarse y hacer que la comprobación de estado falle. Puede aumentar el número de ejecutores para realizar comprobaciones en paralelo.
 
 `DD_APM_ENABLED`
-: Habilita la recolección de trazas. Por defecto es `true`. Para más información sobre las variables de entorno adicionales para la recolección de trazas, consulta [Trazado de aplicaciones Docker][9].
+: Habilita la recopilación de rastreo. El valor predeterminado es `true`. Para obtener más información sobre variables de entorno adicionales de recopilación de rastreo, consulte [Rastreo de aplicaciones Docker][9].
 
 `DD_LOGS_CONFIG_EXPECTED_TAGS_DURATION`
-: En algunos entornos, los registros iniciales de los servidores pueden no incluir las etiquetas correctas. Si te faltan etiquetas en nuevos servidores en tus registros, incluye esta variable de entorno y configúrala en `"10m"`.
+: En algunos entornos, es posible que los registros iniciales de los servidores no incluyan las etiquetas correctas. Si faltan etiquetas de los servidores nuevos en sus registros, incluya esta variable de entorno y establézcala en `"10m"`.
 
-#### Configuraciones de proxy {#proxy-settings}
+#### Configuración de proxy {#proxy-settings}
 
-A partir de la versión 6.4.0 del Agente (y la 6.5.0 para el Agente de Trazas), puedes anular las configuraciones de proxy del Agente con las siguientes variables de entorno:
+A partir del Agent v6.4.0 (y v6.5.0 para el Trace Agent), puede anular la configuración de proxy del Agent con las siguientes variables de entorno:
 
 `DD_PROXY_HTTP`
-: Una URL HTTP que se utilizará como proxy para las solicitudes de `http`.
+: Una URL HTTP que se utilizará como proxy para las solicitudes `http`.
 
 `DD_PROXY_HTTPS`
-: Una URL HTTPS que se utilizará como proxy para las solicitudes de `https`.
+: Una URL HTTPS que se utilizará como proxy para las solicitudes `https`.
 
 `DD_PROXY_NO_PROXY`
-: Una lista de URLs separadas por espacios para las cuales no se debe utilizar proxy.
+: Una lista de URL separadas por espacios para las cuales no se debe utilizar ningún proxy.
 
-Para más información sobre las configuraciones de proxy, consulta la [documentación del proxy del Agente v6][10].
+Para obtener más información sobre la configuración de proxy, consulte la [documentación del proxy del Agent v6][10].
 
-#### Agentes de recolección opcionales {#optional-collection-agents}
+#### Agents de recopilación opcionales {#optional-collection-agents}
 
-Los Agentes de recolección opcionales están deshabilitados por defecto por razones de seguridad o rendimiento. Utilice estas variables de entorno para habilitarlos:
+Los Agents de recopilación opcionales están deshabilitados de forma predeterminada por motivos de seguridad o rendimiento. Utilice estas variables de entorno para habilitarlos:
 
 `DD_APM_NON_LOCAL_TRAFFIC`
-: Permite tráfico no local al [recoger trazas de otros contenedores][11].
+: Permitir tráfico no local al [realizar seguimiento desde otros contenedores][11].
 
 `DD_LOGS_ENABLED`
-: Habilitar [recolección de registros][12] con el Agente de Registros.
+: Habilitar la [recopilación de registros][12] con el Logs Agent.
 
 `DD_PROCESS_CONFIG_PROCESS_COLLECTION_ENABLED`
-: Habilita [la colección de procesos en vivo][13] con el Agente de Procesos. La [visualización de contenedores en vivo][14] ya está habilitada por defecto si el socket de Docker está disponible.
+: Habilitar la [recopilación de procesos en vivo][13] con el Process Agent. La [vista de contenedores en vivo][14] ya está habilitada de forma predeterminada si el socket de Docker está disponible.
 
 #### DogStatsD (métricas personalizadas) {#dogstatsd-custom-metrics}
 
-Enviar métricas personalizadas con [el protocolo StatsD][15]:
+Envíe métricas personalizadas con [el protocolo StatsD][15]:
 
 `DD_DOGSTATSD_NON_LOCAL_TRAFFIC`
-: Escuchar paquetes de DogStatsD de otros contenedores (requerido para enviar métricas personalizadas).
+: Escuche paquetes de DogStatsD de otros contenedores (necesario para enviar métricas personalizadas).
 
 `DD_HISTOGRAM_PERCENTILES`
-: Los percentiles del histograma a calcular (separados por espacios). El valor predeterminado es `0.95`.
+: Los percentiles de histograma a calcular (separados por espacios). El valor predeterminado es `0.95`.
 
 `DD_HISTOGRAM_AGGREGATES`
-: Los agregados del histograma a calcular (separados por espacios). El valor predeterminado es `"max median avg count"`.
+: Los agregados de histograma a calcular (separados por espacios). El valor predeterminado es `"max median avg count"`.
 
 `DD_DOGSTATSD_SOCKET`
-: Ruta al socket unix para escuchar. Debe estar en un `rw` volumen montado.
+: Ruta al socket unix en el que escuchar. Debe estar en un volumen montado `rw`.
 
 `DD_DOGSTATSD_ORIGIN_DETECTION`
-: Habilita la detección y etiquetado de contenedores para métricas de socket UNIX.
+: Habilitar la detección y el etiquetado de contenedores para métricas de socket UNIX.
 
 `DD_DOGSTATSD_TAGS`
-: Etiquetas adicionales para agregar a todas las métricas, eventos y verificaciones de servicio recibidos por este servidor DogStatsD. Por ejemplo: `"env:golden group:retrievers"`.
+: Etiquetas adicionales para agregar a todas las métricas, eventos y comprobaciones de servicio recibidos por este servidor DogStatsD. Por ejemplo: `"env:golden group:retrievers"`.
 
 `DD_USE_DOGSTATSD`
-Habilita o deshabilita el envío de métricas personalizadas desde la biblioteca DogStatsD.
-Aprende más sobre [DogStatsD sobre sockets de dominio Unix][16].
+: Habilitar o deshabilitar el envío de métricas personalizadas desde la biblioteca DogStatsD.
+Obtenga más información sobre [DogStatsD a través de sockets de dominio Unix][16].
 
 #### Etiquetado {#tagging}
 
-Como mejor práctica, Datadog recomienda usar [unified service tagging][17] al asignar etiquetas.
+Como práctica recomendada, Datadog recomienda usar [el etiquetado unificado de servicios][17] al asignar etiquetas.
 
-Datadog recopila automáticamente etiquetas comunes de Docker, Kubernetes, ECS, Swarm, Mesos, Nomad y Rancher. Para extraer aún más etiquetas, utiliza las siguientes opciones:
+Datadog recopila automáticamente etiquetas comunes de Docker, Kubernetes, ECS, Swarm, Mesos, Nomad y Rancher. Para extraer aún más etiquetas, use las siguientes opciones:
 
 `DD_CONTAINER_LABELS_AS_TAGS`
-: Extraer etiquetas de contenedor. Este entorno es equivalente a `DD_DOCKER_LABELS_AS_TAGS`.
+: Extraer etiquetas de contenedor. Esta variable de entorno es equivalente a `DD_DOCKER_LABELS_AS_TAGS`.
 
 `DD_CONTAINER_ENV_AS_TAGS`
-: Extraer variables de entorno de contenedor. Este entorno es equivalente a `DD_DOCKER_ENV_AS_TAGS`.
+: Extraer variables de entorno de contenedor. Esta variable de entorno es equivalente a `DD_DOCKER_ENV_AS_TAGS`.
 
 `DD_COLLECT_EC2_TAGS`
 : Extraer etiquetas personalizadas de EC2 sin usar la integración de AWS.
 
-Consulta la documentación de [Extracción de Etiquetas de Docker][18] para aprender más.
+Consulte la documentación de [extracción de etiquetas de Docker][18] para obtener más información.
 
-#### Usando archivos secretos {#using-secret-files}
+#### Uso de archivos secretos {#using-secret-files}
 
-Las credenciales de integración pueden almacenarse en secretos de Docker o Kubernetes y usarse en plantillas de Autodiscovery. Para más información, consulta la [documentación de Gestión de Secretos][19].
+Las credenciales de integración se pueden almacenar en secretos de Docker o Kubernetes y utilizarse en plantillas de Autodiscovery. Para obtener más información, consulte la [documentación de Gestión de secretos][19].
 
 #### Ignorar contenedores {#ignore-containers}
 
-Excluye los contenedores de la colección de registros, la colección de métricas y la Autodiscovery. Datadog excluye por defecto los contenedores de Kubernetes y OpenShift `pause`. Estas listas de permitidos y bloqueados se aplican solo a Autodiscovery; las trazas y DogStatsD no se ven afectados. El valor de estas variables de entorno admite expresiones regulares.
+Excluya contenedores de la recopilación de registros, la recopilación de métricas y Autodiscovery. Datadog excluye los contenedores de Kubernetes y OpenShift `pause` de forma predeterminada. Estas listas de permitidos y bloqueados se aplican solo a Autodiscovery; las trazas y DogStatsD no se ven afectados. El valor de estas variables de entorno admite expresiones regulares.
 
 `DD_CONTAINER_INCLUDE`
-: Lista de permitidos de contenedores a incluir (separados por espacios). Usa `.*` para incluir todos. Por ejemplo: `"image:image_name_1 image:image_name_2"`, `image:.*` Cuando uses ImageStreams dentro de entornos de OpenShift, usa el nombre del contenedor en lugar de la imagen. Por ejemplo: `"name:container_name_1 name:container_name_2"`, `name:.*`
+: Lista de contenedores permitidos para incluir (separados por espacios). Use `.*` para incluir todos. Por ejemplo: `"image:image_name_1 image:image_name_2"`, `image:.*`  Cuando utilice ImageStreams dentro de entornos de OpenShift, use el nombre del contenedor en lugar de la imagen. Por ejemplo: `"name:container_name_1 name:container_name_2"`, `name:.*`
 
 `DD_CONTAINER_EXCLUDE`
-: Lista de bloqueados de contenedores a excluir (separados por espacios). Usa `.*` para excluir todos. Por ejemplo: `"image:image_name_3 image:image_name_4"`, `image:.*` (**Nota**: Esta variable solo se respeta para la Autodiscovery.)
+: Lista de contenedores bloqueados para excluir (separados por espacios). Use `.*` para excluir todos. Por ejemplo: `"image:image_name_3 image:image_name_4"`, `image:.*` (**Nota**: Esta variable solo se tiene en cuenta para Autodiscovery.)
 
 `DD_CONTAINER_INCLUDE_METRICS`
-: Lista de permitidos de contenedores cuyas métricas deseas incluir.
+: Lista de contenedores permitidos cuyas métricas desea incluir.
 
 `DD_CONTAINER_EXCLUDE_METRICS`
-: Lista de bloqueados de contenedores cuyas métricas deseas excluir.
+: Lista de contenedores bloqueados cuyas métricas desea excluir.
 
 `DD_CONTAINER_INCLUDE_LOGS`
-: Lista de permitidos de contenedores cuyos registros deseas incluir.
+: Lista de contenedores permitidos cuyos registros desea incluir.
 
 `DD_CONTAINER_EXCLUDE_LOGS`
-: Lista de bloqueados de contenedores cuyos registros deseas excluir.
+: Lista de contenedores bloqueados cuyos registros desea excluir.
 
 `DD_AC_INCLUDE`
-: **Obsoleto**. Lista de contenedores a incluir (separados por espacios). Usa `.*` para incluir todos. Por ejemplo: `"image:image_name_1 image:image_name_2"`, `image:.*`
+: **Obsoleto**. Lista de contenedores permitidos para incluir (separados por espacios). Use `.*` para incluir todos. Por ejemplo: `"image:image_name_1 image:image_name_2"`, `image:.*`
 
 `DD_AC_EXCLUDE`
-: **Obsoleto**. Lista de contenedores a excluir (separados por espacios). Usa `.*` para excluir todos. Por ejemplo: `"image:image_name_3 image:image_name_4"`, `image:.*` (**Nota**: Esta variable solo se respeta para Autodiscovery.)
+: **Obsoleto**. Lista de contenedores bloqueados para excluir (separados por espacios). Use `.*` para excluir todos. Por ejemplo: `"image:image_name_3 image:image_name_4"`, `image:.*` (**Nota**: Esta variable solo se tiene en cuenta para Autodiscovery.)
 
-Ejemplos adicionales están disponibles en la página de [Gestión de Descubrimiento de Contenedores][20].
+Hay ejemplos adicionales disponibles en la página [Gestión de descubrimiento de contenedores][20].
 
-**Nota**: Las métricas `kubernetes.containers.running`, `kubernetes.pods.running`, `docker.containers.running`, `.stopped`, `.running.total` y `.stopped.total` no se ven afectadas por estas configuraciones. Todos los contenedores se contabilizan. Esto no afecta su facturación por contenedor.
+**Nota**: Las métricas `kubernetes.containers.running`, `kubernetes.pods.running`, `docker.containers.running`, `.stopped`, `.running.total` y `.stopped.total` no se ven afectadas por estos ajustes. Se cuentan todos los contenedores. Esto no afecta su facturación por contenedor.
 
-**Nota**: Al usar containerd, es posible ignorar contenedores por espacio de nombres usando `DD_CONTAINERD_NAMESPACES` y `DD_CONTAINERD_EXCLUDE_NAMESPACES`. Ambos son una lista de espacios de nombres separados por espacios. Cuando se establece `DD_CONTAINERD_NAMESPACES`, el agente informa datos para los contenedores que pertenecen a un espacio de nombres presente en la lista. Cuando se establece `DD_CONTAINERD_EXCLUDE_NAMESPACES`, el agente informa datos para todos los contenedores excepto los que pertenecen a un espacio de nombres de la lista.
+**Nota**: Al usar containerd, es posible ignorar contenedores por espacio de nombres usando `DD_CONTAINERD_NAMESPACES` y `DD_CONTAINERD_EXCLUDE_NAMESPACES`. Ambas contienen una lista de espacios de nombres separados por espacios. Cuando se establece `DD_CONTAINERD_NAMESPACES`, el Agent informa datos para los contenedores que pertenecen a un espacio de nombres presente en la lista. Cuando se establece `DD_CONTAINERD_EXCLUDE_NAMESPACES`, el Agent informa datos para todos los contenedores excepto los que pertenecen a un espacio de nombres de la lista.
 
 #### Autodiscovery {#autodiscovery}
 
 `DD_LISTENERS`
-: Autodiscovery listeners para ejecutar.
+: Listeners de Autodiscovery que se deben ejecutar.
 
 `DD_EXTRA_LISTENERS`
-: Autodiscovery listeners adicionales para ejecutar. Se añaden además de las variables definidas en la sección `listeners` del archivo de configuración `datadog.yaml`.
+: Listeners adicionales de Autodiscovery que se deben ejecutar. Se agregan además de las variables definidas en la sección `listeners` del archivo de configuración `datadog.yaml`.
 
 `DD_CONFIG_PROVIDERS`
-: Los proveedores que el Agente debe llamar para recopilar configuraciones de verificación. El proveedor predeterminado es `docker`. El proveedor de Docker maneja plantillas incrustadas en etiquetas de contenedor.
+: Los proveedores que el Agent debe llamar para recopilar configuraciones de comprobaciones. El proveedor predeterminado es `docker`. El proveedor de Docker maneja plantillas integradas en etiquetas de contenedor.
 
 `DD_EXTRA_CONFIG_PROVIDERS`
-: Proveedores de configuración de Autodiscovery adicionales a utilizar. Se añaden además de las variables definidas en la sección `config_providers` del archivo de configuración `datadog.yaml`.
+: Proveedores de configuración de Autodiscovery adicionales para usar. Se agregan además de las variables definidas en la sección `config_providers` del archivo de configuración `datadog.yaml`.
 
 #### Varios {#miscellaneous}
 
 `DD_PROCESS_AGENT_CONTAINER_SOURCE`
-: Anula la autodetección de la fuente para forzar una única fuente. p. ej. `"docker"`, `"ecs_fargate"`, `"kubelet"`. Esto ya no es necesario desde la versión 7.35.0 del Agente.
+: Anula la detección automática de la fuente del contenedor para forzar una única fuente. p. ej., `"docker"`, `"ecs_fargate"`, `"kubelet"`. Esto ya no es necesario desde Agent v7.35.0.
 
 `DD_HEALTH_PORT`
-: Establece `5555` para exponer la verificación de salud del Agente en el puerto `5555`.
+: Establezca esto en `5555` para exponer la verificación de estado del Agent en el puerto `5555`.
 
 ## Comandos {#commands}
 
-Consulta las [guías de comandos del agente][21] para descubrir todos los comandos del agente de Docker.
+Consulte las [guías de comandos del Agent][21] para descubrir todos los comandos de Docker Agent.
 
 ## Datos recopilados {#data-collected}
 
 ### Métricas {#metrics}
 
-Por defecto, el agente de Docker recopila métricas con las siguientes verificaciones básicas. Para recopilar métricas de otras tecnologías, consulta la sección [Integraciones](#integrations).
+De forma predeterminada, Docker Agent recopila métricas con las siguientes verificaciones principales. Para recopilar métricas de otras tecnologías, consulte la sección [Integrations](#integrations).
 
 | Verificación       | Métricas       |
 | ----------- | ------------- |
 | Contenedor   | [Métricas][22] |
 | CPU         | [System][23]  |
-| Disco        | [Disco][24]    |
+| Disco        | [Disk][24]    |
 | Docker      | [Docker][25]  |
-| Manejador de Archivos | [System][23]  |
-| IO          | [System][23]  |
+| Descriptor de archivo | [System][23]  |
+| E/S          | [System][23]  |
 | Carga        | [System][23]  |
 | Memoria      | [System][23]  |
-| Red         | [Network][26] |
+| Red     | [Network][26] |
 | NTP         | [NTP][27]     |
-| Tiempo de actividad | [System][23]  |
+| Tiempo de actividad      | [System][23]  |
 
-### Eventos {#events}
+### Events {#events}
 
-El agente de Docker envía eventos a Datadog al iniciarse o reiniciarse.
+El Docker Agent envía eventos a Datadog cuando se inicia o reinicia un Agent.
 
 ### Verificaciones de servicio {#service-checks}
 
 **datadog.agent.up** <br>
-Devuelve `CRITICAL` si el Agente no puede conectarse a Datadog, de lo contrario devuelve `OK`.
+Devuelve `CRITICAL` si el Agent no puede conectarse a Datadog; de lo contrario, devuelve `OK`.
 
 **datadog.agent.check_status** <br>
-Devuelve `CRITICAL` si una verificación del Agente no puede enviar métricas a Datadog, de lo contrario devuelve `OK`.
+Devuelve `CRITICAL` si una verificación del Agent no puede enviar métricas a Datadog; de lo contrario, devuelve `OK`.
 
-## Desinstalar Instrumentación APM de Un Solo Paso {#uninstall-single-step-apm-instrumentation}
+## Desinstalar la instrumentación de APM de un solo paso {#uninstall-single-step-apm-instrumentation}
 
-Si instalaste el Agente de Docker de Datadog con Instrumentación APM de Un Solo Paso, y deseas desinstalar el Agente, necesitas [ejecutar comandos adicionales][28] para desinstalar la Instrumentación APM.
+Si instaló el Datadog Docker Agent con la instrumentación de APM de un solo paso y desea desinstalar el Agent, debe [ejecutar comandos adicionales][28] para desinstalar la instrumentación de APM.
 
-## Lectura Adicional {#further-reading}
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

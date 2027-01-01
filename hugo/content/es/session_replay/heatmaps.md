@@ -20,6 +20,10 @@ further_reading:
   tag: Blog
   text: Visualice las interacciones del usuario con sus páginas mediante el uso de
     mapas de desplazamiento en los Heatmaps de Datadog
+- link: https://www.datadoghq.com/blog/product-analytics-visual-labeling/
+  tag: Blog
+  text: Defina las acciones de los usuarios en su aplicación web mediante el etiquetado
+    visual en Product Analytics
 title: Mapas de calor
 ---
 {{< img src="real_user_monitoring/session_replay/heatmaps/heatmaps-landing.png" alt="Una descripción general de la funcionalidad de mapas de calor." style="width:100%;">}}
@@ -251,7 +255,7 @@ La información del usuario no se recopila de forma predeterminada. Los mapas de
 
 [1]: /es/session_replay/
 [2]: https://github.com/DataDog/browser-sdk/blob/main/packages/rum/package.json
-[3]: /es/real_user_monitoring/explorer/
+[3]: /es/real_user_monitoring/investigate_problems/explore_retained_data/
 [4]: /es/product_analytics/charts/analytics_explorer/
 [5]: /es/session_replay/privacy_options?platform=browser#privacy-options
 [6]: https://chromewebstore.google.com/detail/datadog-test-recorder/kkbncfpddhdmkfmalecgnphegacgejoa

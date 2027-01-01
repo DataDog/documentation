@@ -100,37 +100,49 @@ Ajoutez un canal de notification à votre équipe pour acheminer les alertes ver
 
 ## Filtre d'équipe {#team-filter}
 
-Le filtre d'équipe personnalise votre expérience dans Datadog en vous montrant le contenu associé à vos équipes. La liste {{< ui >}}My Teams{{< /ui >}} inclut les équipes dont vous êtes membre et les équipes que vous avez sélectionnées comme favorites.
+Le filtre d'équipe définit le périmètre de votre vue en fonction des équipes que vous sélectionnez. Il apparaît sur les pages de liste dans Datadog, ainsi que sur les dashboards et les notebooks en tant que [variable de modèle][40] sur la clé de tag `team`.
 
-{{< img src="/account_management/teams/team-filter.png" alt="Page de liste des monitors avec un cadre rouge autour du filtre d'équipe. Deux équipes sur trois sélectionnées dans My Teams.">}}
+Le filtre regroupe les valeurs en trois sections :
 
-Lorsque vous activez le filtre d'équipe, vous ne voyez que les ressources associées à vos équipes ou aux services appartenant à vos équipes. L'état du filtre d'équipe est global et persistant, de sorte que Datadog applique votre contexte d'équipe lorsque vous naviguez entre différents produits.
+- **Your teams** : les Datadog Teams dont vous faites partie, affichées sous forme de hiérarchie en haut du filtre.
+- **All Teams** : toutes les Datadog Teams de votre organisation, y compris celles dont vous ne faites pas partie.
+- **Team tags** : valeurs de tag `team` associées à vos données qui ne correspondent à aucune Datadog Team. Celles-ci apparaissent dans leur propre section.
 
-Le filtre d'équipe fonctionne en ajoutant des termes de recherche basés sur l'équipe à la requête de recherche. Lorsque vous activez le filtre d'équipe, vous pouvez voir les termes de recherche basés sur l'équipe qu'il ajoute dans la barre de recherche.
+{{< img src="/account_management/teams/team-filter.png" alt="Filtre d'équipe avec une zone de recherche, une équipe parente développée pour afficher deux sous-équipes sélectionnées, et une section All Teams en dessous." style="width:35%;" >}}
 
-### Équipes favorites {#favorite-teams}
+Le filtre d'équipe fonctionne en ajoutant des termes de recherche basés sur l'équipe à la requête de recherche. Une fois votre sélection effectuée, vous pouvez voir les termes de recherche liés aux équipes qu'elle ajoute dans la barre de recherche. Pour arrêter de filtrer par équipe, effacez votre sélection.
 
-Vous pouvez être intéressé par les ressources d'une équipe particulière sans en être membre. Ajouter une équipe à vos équipes favorites vous permet d'obtenir des vues filtrées sur les ressources de cette équipe sans rejoindre l'équipe.
+Chaque section du filtre répertorie jusqu'à 50 éléments, triés par ordre alphabétique. Pour atteindre une valeur au-delà de cette limite, recherchez-la.
 
-Vos équipes favorites apparaissent aux côtés des équipes auxquelles vous appartenez en haut de la page de l'annuaire des équipes et dans le filtre d'équipe.
+### Épingler votre sélection {#pin-your-selection}
 
-#### Ajouter ou supprimer des équipes favorites {#add-or-remove-favorite-teams}
+Épinglez le filtre d'équipe pour conserver votre sélection sur les autres pages que vous ouvrez. L'épingle se trouve en haut du filtre d'équipe et applique la sélection aux autres pages de la même manière que l'épingle de plage temporelle.
 
-Vous pouvez ajouter ou supprimer une équipe de vos favoris depuis la page de l'annuaire des équipes ou depuis le filtre d'équipe.
+- Si vous modifiez votre sélection alors que le filtre est épinglé, c'est la nouvelle sélection qui est reportée sur les autres pages.
+- Lorsque le filtre est désépinglé, chaque page s'ouvre sans aucune équipe sélectionnée.
 
-Depuis la [page de l'annuaire des équipes][1] :
-1. Cliquez sur l'équipe que vous souhaitez ajouter aux favoris. La [page de détails de l'équipe][3] s'affiche.
-1. Cliquez sur {{< ui >}}Add Favorite{{< /ui >}} ou {{< ui >}}Remove Favorite{{< /ui >}} dans le coin supérieur droit.
+Les sélections épinglées sont stockées dans votre navigateur, sur l'appareil où vous les avez définies. Elles ne sont pas stockées sur votre compte Datadog ; ainsi, si vous ouvrez Datadog dans un autre navigateur ou sur un autre appareil, aucune équipe n'est sélectionnée au départ.
 
-Alternativement, toujours depuis la page de l'annuaire des équipes :
-1. Survolez l'équipe que vous souhaitez ajouter ou supprimer. Des icônes en ligne apparaissent à droite du nom de l'équipe.
-1. Cliquez sur l'icône étoile ({{< ui >}}Add to Favorites{{< /ui >}} ou {{< ui >}}Remove from Favorites{{< /ui >}}).
+L'ouverture d'un lien qui contient des sélections d'équipe applique ces sélections à cette vue sans remplacer votre propre sélection stockée. Pour rétablir le filtre sur votre sélection stockée, cliquez sur {{< ui >}}Reapply{{< /ui >}}.
 
-Depuis le filtre d'équipe :
-1. Si le filtre est réduit, cliquez sur {{< ui >}}My Teams{{< /ui >}} pour le développer.
-1. Cliquez sur {{< ui >}}Add Favorites{{< /ui >}}. Une zone de recherche et une liste d'équipes apparaissent.
-1. Pour restreindre la liste des équipes, commencez à saisir un nom d'équipe dans la zone de recherche.
-1. Cliquez sur l'étoile à côté de l'équipe souhaitée pour l'ajouter à vos favoris ou la supprimer.
+### Sélectionner une équipe avec ou sans ses sous-équipes {#select-a-team-with-or-without-its-subteams}
+
+Lorsque vous cliquez sur une équipe, vous la sélectionnez, ainsi que toutes celles situées en dessous dans la [hiérarchie des équipes][39].
+
+Pour sélectionner une équipe sans étendre la sélection à toute la branche, maintenez la touche Maj enfoncée et cliquez sur l'équipe. Deux options supplémentaires apparaissent :
+
+- **The team on its own** : sélectionne l'équipe et exclut ses sous-équipes. Utilisez ceci pour voir les données attribuées à un nœud d'équipe sans l'agrégat de tout ce qui se trouve en dessous.
+- **The subteams without the team** : sélectionne tout ce qui se trouve sous l'équipe et exclut l'équipe elle-même. Les équipes ajoutées ultérieurement à cette branche sont incluses automatiquement.
+
+Après avoir cliqué tout en maintenant la touche Maj enfoncée, l'équipe apparaît dans sa propre branche avec une étiquette {{< ui >}}(self){{< /ui >}}. Sélectionnez {{< ui >}}(self){{< /ui >}} pour inclure l'équipe elle-même, et désactivez cette option pour inclure uniquement les sous-équipes.
+
+{{< img src="account_management/teams/team-filter-subteam-selection.png" alt="Filtre d'équipe avec une équipe parente développée après un clic avec la touche Maj enfoncée, montrant une ligne « équipe elle-même » décochée au-dessus de deux sous-équipes sélectionnées." style="width:35%;" >}}
+
+### Rechercher une équipe {#search-for-a-team}
+
+La recherche repère votre terme partout où il apparaît dans une valeur, même s'il n'en constitue qu'une partie, sans tenir compte de la casse. La recherche porte à la fois sur l'identifiant de l'équipe et sur son nom d'affichage ; ainsi, une recherche sur `Payments` ou `payments-platform` trouve une équipe nommée `Payments` dont l'identifiant est `payments-platform`.
+
+Pour faire correspondre une valeur exactement, entourez le terme de guillemets doubles. Avec les équipes `payments`, `payments-platform` et `payments-fraud`, la recherche de `payments` renvoie toutes les trois, tandis que celle de `"payments"` ne renvoie que `payments`.
 
 ### Produits pris en charge {#supported-products}
 
@@ -217,3 +229,4 @@ Pour personnaliser votre équipe, consultez [Gestion d'équipe][3].
 [37]: https://app.datadoghq.com/sheets
 [38]: https://app.datadoghq.com/workflow
 [39]: /fr/account_management/teams/manage/#team-hierarchies
+[40]: /fr/dashboards/template_variables/#team-filter

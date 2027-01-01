@@ -8,7 +8,7 @@ further_reading:
   text: エージェントレススキャンのデプロイ
 title: エージェントレススキャンのトラブルシューティング
 ---
-## 概要{#overview}
+## 概要 {#overview}
 
 エージェントレススキャンで問題が発生した場合は、以下のトラブルシューティングガイドラインを使用してください。さらにサポートが必要な場合は、[Datadog サポート][1]にお問い合わせください。
 
@@ -21,6 +21,12 @@ title: エージェントレススキャンのトラブルシューティング
 - スキャナーのインフラストラクチャーがデプロイされていることを確認します。クラウドプロバイダーのコンソールで、スキャナーインスタンスが実行されていることをチェックします。
 - エージェントレススキャンのセットアップに使用した API キーで [Remote Configuration][3] が有効になっていることを確認します。スキャナーは、Remote Configuration を介してスキャンの指示を受け取ります。
 - クラウドインテグレーションが適切に構成されていることを確認します。[[{{< ui >}}Cloud Security Setup{{< /ui >}}] (クラウドセキュリティのセットアップ)][4] ページで、ご使用のクラウドアカウントでエージェントレススキャンが有効になっていることを確認します。
+
+## API キーで Remote Configuration を有効にする {#enable-remote-configuration-on-the-api-key}
+
+Agent が構成を受信するための認証と認可を行うには、該当する API キーで Remote Configuration を有効にしてください。[`api_keys_write`][9] RBAC 権限を持つユーザーのみが、API キーで Remote Configuration を有効にできます。
+
+**注：** [`api_keys_write`][9] RBAC 権限を持っていても、Remote Configuration の[組織][10]レベルの権限がない場合は、新規または既存の API キーで Remote Configuration を有効にすることはできません。既存の API キーで Remote Configuration を無効にする権限のみがあります。組織の API キーを表示および管理するには、Datadog の [API Keys][11] を参照してください。
 
 ## GCP: Failed to create state bucket (storage.buckets.create 403) {#gcp-failed-to-create-state-bucket-storagebucketscreate-403}
 
@@ -82,3 +88,6 @@ Cloud Security Vulnerabilities 機能を**有効にせずに** Datadog Agent を
 [6]: /ja/security/cloud_security_management/vulnerabilities
 [7]: /ja/security/cloud_security_management/setup/agentless_scanning/deployment_methods
 [8]: https://github.com/DataDog/terraform-module-datadog-agentless-scanner/tree/main/examples/custom_vpc
+[9]: /ja/account_management/rbac/permissions#api-and-application-keys
+[10]: https://app.datadoghq.com/organization-settings/remote-config
+[11]: https://app.datadoghq.com/organization-settings/api-keys

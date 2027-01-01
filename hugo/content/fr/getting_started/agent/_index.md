@@ -11,7 +11,7 @@ further_reading:
     infrastructure
 - link: /agent/faq/why-should-i-install-the-agent-on-my-cloud-instances/
   tag: FAQ
-  text: Pourquoi installer le Datadog Agent sur mes instances dans le cloud ?
+  text: Pourquoi installer le Datadog Agent sur mes instances dans le cloud ?
 - link: https://www.datadoghq.com/blog/lambda-managed-instances
   tag: Blog
   text: Surveiller les instances gérées AWS Lambda avec Datadog
@@ -102,9 +102,9 @@ Pour recueillir des métriques provenant d'autres technologies, consultez la pag
 
 
 
-### Checks de service {#service-checks}
+### Contrôles de service {#service-checks}
 
-La configuration de base de l'Agent permet d'obtenir les checks de service suivants :
+La configuration de base de l'Agent permet d'obtenir les checks de service suivants :
 
   - `datadog.agent.up` : Renvoie **OK** si l'Agent se connecte à Datadog.
   - `datadog.agent.check_status` : Renvoie **CRITICAL** si un check de l'Agent ne parvient pas à envoyer des métriques à Datadog ; sinon, renvoie **OK**.
@@ -118,20 +118,20 @@ Ces checks peuvent être utilisés dans Datadog pour visualiser le statut de l'A
 
 Il existe des différences clés entre l'installation d'Agents sur un host et dans un environnement conteneurisé : 
 
-- **Différences de configuration** : 
-    - **Host** : L'Agent est configuré à l'aide d'un fichier YAML.
-    - **Conteneur** : Les options de configuration sont transmises à l'aide de [variables d'environnement][10], par exemple :
+- **Différences de configuration** : 
+    - **Host** : L'Agent est configuré à l'aide d'un fichier YAML.
+    - **Conteneur** : Les options de configuration sont transmises à l'aide de [variables d'environnement][10], par exemple :
     
     ```sh 
     `DD_API_KEY` # Datadog API key
     `DD_SITE`    # Datadog site
     ```
 
-- **Détection des intégrations** : 
-    - **Host** : Les [intégrations][9] sont identifiées via le fichier de configuration de l'Agent.
-    - **Conteneur** : Les intégrations sont automatiquement identifiées à l'aide de la fonctionnalité Autodiscovery de Datadog. Consultez [Fonction Autodiscovery de l'Agent][11] pour en savoir plus.
+- **Détection des intégrations** : 
+    - **Host** : Les [intégrations][9] sont identifiées via le fichier de configuration de l'Agent.
+    - **Conteneur** : Les intégrations sont automatiquement identifiées à l'aide de la fonctionnalité Autodiscovery de Datadog. Consultez [Fonction Autodiscovery de l'Agent][11] pour en savoir plus.
 
-De plus, consultez [Agent Docker][12] ou [Kubernetes][13] pour obtenir un guide sur l'exécution de l'Agent dans un environnement conteneurisé.
+De plus, consultez [Docker Agent][12] ou [Kubernetes][13] pour obtenir un guide sur l'exécution de l'Agent dans un environnement conteneurisé.
 {{% /collapse-content %}} 
 
 
@@ -184,7 +184,7 @@ Par exemple, supposons que vous ayez des données collectées auprès de différ
    sudo service datadog-agent restart
    ```
 
-5. Après quelques minutes, accédez à nouveau à la [page {{< ui >}}Metrics Summary{{< /ui >}}][22] et cliquez sur la métrique `datadog.agent.started`. En plus des tags `host` et `version` par défaut, vous pouvez également voir le tag `team` et tous les tags personnels que vous avez ajoutés. Vous pouvez également filtrer les métriques par le champ {{< ui >}}Tag{{< /ui >}} en haut de la page.
+5. Après quelques minutes, accédez à nouveau à la [{{< ui >}}Metrics Catalog{{< /ui >}}page ][22] et cliquez sur la métrique `datadog.agent.started`. En plus des tags `host` et `version` par défaut, vous pouvez également voir le tag `team` et tous les tags personnels que vous avez ajoutés. Vous pouvez également filtrer les métriques par le champ {{< ui >}}Tag{{< /ui >}} en haut de la page.
 
 6. Accédez à la [page {{< ui >}}Events Explorer{{< /ui >}}][20] et recherchez les tags personnalisés affichés avec le dernier événement de l'Agent.
 
@@ -192,7 +192,7 @@ Par exemple, supposons que vous ayez des données collectées auprès de différ
 
 {{% collapse-content title="Recherche de métriques dans l'interface utilisateur Datadog" level="h3" expanded=false id="finding-metrics-in-the-datadog-ui" %}}
 
-Vous pouvez confirmer que l'Agent fonctionne correctement en vérifiant ses métriques par défaut dans l'interface utilisateur Datadog. Accédez à la [page {{< ui >}}Metrics Summary{{< /ui >}}][22] et recherchez la métrique `datadog.agent.started` ou la métrique `datadog.agent.running`. Si ces métriques ne sont pas visibles immédiatement, il peut falloir quelques minutes pour que l'Agent envoie les données à Datadog.
+Vous pouvez confirmer que l'Agent fonctionne correctement en vérifiant ses métriques par défaut dans l'interface utilisateur Datadog. Accédez à la [{{< ui >}}Metrics Catalog{{< /ui >}}page ][22] et recherchez la métrique `datadog.agent.started` ou la métrique `datadog.agent.running`. Si ces métriques ne sont pas visibles immédiatement, il peut falloir quelques minutes pour que l'Agent envoie les données à Datadog.
 
 Cliquez sur l'une ou l'autre des métriques et un panneau Métrique s'ouvre. Ce panneau affiche des métadonnées supplémentaires sur l'endroit où ces métriques sont collectées et tous les tags associés. Si aucun tag n'est configuré sur un host, vous ne devriez voir que les tags par défaut que Datadog attribue aux métriques, y compris `version` et `host`. Consultez la section ci-dessus sur la définition des tags via les fichiers de configuration de l'Agent pour en savoir plus sur la façon d'ajouter des tags.
 
@@ -202,7 +202,7 @@ Explorez d'autres métriques par défaut telles que `ntp.offset` ou `system.cpu.
 
 {{% collapse-content title="Traitement de l'Agent" level="h3" expanded=false id="agent-overhead" %}}
 
-La quantité d'espace et de ressources utilisée par l'Agent dépend de la configuration et des données que l'Agent envoie. Au départ, vous pouvez vous attendre à une utilisation moyenne d'environ 0,08 % du CPU avec un espace disque d'environ 880 Mo à 1,3 Go.
+La quantité d'espace et de ressources utilisée par l'Agent dépend de la configuration et des données que l'Agent envoie. Au départ, vous pouvez vous attendre à une utilisation moyenne d'environ 0,08 % du CPU avec un espace disque d'environ 880 Mo à 1,3 Go.
 
 Consultez la rubrique [Charge de l'Agent][2] pour en savoir plus sur ces benchmarks.
 {{% /collapse-content %}}
@@ -223,7 +223,7 @@ La collecte des données de [logs][27], [traces][28] et [processes][29] peut êt
 # logs_enabled: false
 ```
 
-D'autres fonctionnalités Datadog peuvent être configurées par l'intermédiaire du fichier de configuration de l'Agent, notamment :
+D'autres fonctionnalités Datadog peuvent être configurées par l'intermédiaire du fichier de configuration de l'Agent, notamment :
 - Activation de [l'ingestion de traces OTLP][30]
 - [Personnalisation de la collecte de logs][31] pour filtrer ou nettoyer les données sensibles
 - Configuration de données personnalisées via [DogStatsD][32]
@@ -239,7 +239,7 @@ Consultez la section [Commandes de l'Agent][33] pour [démarrer][34], [arrêter]
 
 ## Dépannage {#troubleshooting}
 
-Pour obtenir de l'aide pour le dépannage de l'Agent :
+Pour obtenir de l'aide pour le dépannage de l'Agent :
 
 - Consultez [Dépannage de l'Agent][36]
 - Affichez les [fichiers logs de l'Agent][37]
@@ -281,7 +281,7 @@ Pour obtenir de l'aide pour le dépannage de l'Agent :
 [19]: /fr/agent/configuration/agent-commands/#agent-status-and-information
 [20]: https://app.datadoghq.com/event/explorer
 [21]: /fr/extend/service_checks/#visualize-your-service-check-in-datadog
-[22]: https://app.datadoghq.com/metric/summary
+[22]: https://app.datadoghq.com/metric/catalog
 [23]: https://github.com/DataDog/datadog-agent/tree/main/pkg/config/example
 [24]: /fr/getting_started/tagging/
 [25]: /fr/agent/configuration/agent-configuration-files/#agent-main-configuration-file

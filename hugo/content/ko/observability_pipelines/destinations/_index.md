@@ -2,8 +2,6 @@
 aliases:
 - /ko/observability_pipelines/destinations/datadog_apm/
 - /ko/observability_pipelines/destinations/opentelemetry/traces/
-- /ko/observability_pipelines/destinations/opentelemetry/metrics/
-- /ko/observability_pipelines/destinations/prometheus/
 description: Observability Pipelines Worker에서 사용할 수 있는 목적지를 알아봅니다.
 disable_toc: false
 further_reading:
@@ -84,12 +82,16 @@ Observability Pipelines Worker를 사용하여 처리된 로그와 메트릭을 
 - [Datadog Metrics][1]
 - [Elasticsearch][2]
 - [HTTP/S Client][3]
+- [OpenTelemetry][5]
+- [Prometheus][6]
 - [Splunk HEC][4]
 
 [1]: /ko/observability_pipelines/destinations/datadog_metrics/
 [2]: /ko/observability_pipelines/destinations/elasticsearch/
 [3]: /ko/observability_pipelines/destinations/http_client/
 [4]: /ko/observability_pipelines/destinations/splunk_hec/metrics
+[5]: /ko/observability_pipelines/destinations/opentelemetry/metrics
+[6]: /ko/observability_pipelines/destinations/prometheus/
 
 {{% /tab %}}
 {{< /tabs >}}

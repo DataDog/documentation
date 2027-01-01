@@ -23,7 +23,7 @@ title: 컨테이너 로그 수집 문제 해결
 
 컨테이너 환경에서 Datadog Agent는 주로 다음 두 가지 방식인 **파일 기반** 수집과 Docker API를 통한 **소켓 기반** 수집으로 로그를 수집합니다.
 
-Docker 및 Kubernetes 문서에서는 성능과 안정성이 더 우수한 파일 기반 수집을 기본 방식으로 사용합니다. 소켓 기반 수집은 Docker 환경에서 대체 수단으로 사용할 수 있습니다. Kubernetes 클러스터에서 소켓 기반 수집을 사용하려면 Docker 런타임이 필요하지만, 현재 대부분의 Kubernetes 배포판에서는 Docker 런타임 사용이 사실상 중단되었습니다.
+Docker 및 Kubernetes 문서에서는 성능과 안정성이 더 우수한 파일 기반 수집을 기본 방식으로 사용합니다. 소켓 기반 수집은 Docker 환경에서 대체 수단으로 사용할 수 있습니다. Kubernetes 클러스터에서 소켓 기반 수집을 사용하려면 Docker 런타임이 필요하지만, 대부분의 Kubernetes 배포판에서는 Docker 런타임 사용이 사실상 더 이상 권장되지 않습니다.
 
 Datadog은 컨테이너 환경에서 애플리케이션 컨테이너 내부의 로그 파일에 직접 기록하는 대신 `stdout` / `stderr` 스트림으로 로그를 출력할 것을 권장합니다. 이러한 스트림을 사용하면 로그 수집을 더욱 자동화하고 안정적으로 수행할 수 있습니다.
 
@@ -37,7 +37,7 @@ Docker의 기본 `json-file` 로그 드라이버를 사용하는 경우 `stdout`
 
 이 마운트 지점이 존재하지 않으면 Agent는 소켓 기반 수집 방식으로 전환됩니다. 이 경우 `/var/run/docker.sock`에 있는 소켓을 통해 Docker API에 접근합니다.
 
-Kubernetes에서는 기본적으로 `stdout`/`stderr` 로그가 `/var/log/pods`에 저장됩니다. 폴더 구조는 고유한 포드와 해당 포드 내 컨테이너별로 구성됩니다. 예를 들면 다음과 같습니다.
+Kubernetes에서는 기본적으로 `stdout`/`stderr` 로그가 `/var/log/pods`에 저장됩니다. 폴더 구조는 고유한 포드와 해당 포드 내 컨테이너별로 구성됩니다. 예:
 
 ```bash
 /var/log/pods/default_my-deployment-55d847444b-2fkch_342819ce-4419-435b-9881-4a3deff618cc/my-container/0.log
@@ -405,7 +405,7 @@ kubectl cp datadog-agent-xxxxx:/var/log/pods/default_my-deployment-98878c5d8-mc2
 
 ### 호스트 이름 전처리 {#hostname-preprocessing}
 
-원본 로그에 `host`, `hostname` 또는 `syslog.hostname` JSON 속성이 포함되어 있으면 문제가 발생할 수 있습니다. 예를 들면 다음과 같습니다.
+원본 로그에 `host`, `hostname` 또는 `syslog.hostname` JSON 속성이 포함되어 있으면 문제가 발생할 수 있습니다. 예:
 
 {{< img src="logs/troubleshooting/hostname_preprocessing.png" alt="호스트 전처리 예시" >}}
 
@@ -681,7 +681,7 @@ Docker의 기본값은 [json-file logging driver][23]이므로 Agent는 먼저 �
 [15]: /ko/agent/configuration/agent-commands/
 [16]: /ko/logs/log_configuration/pipelines/?tab=host#preprocessing
 [17]: https://app.datadoghq.com/logs/pipelines
-[18]: /ko/agent/logs/advanced_log_collection/?tab=kubernetes#scrub-sensitive-data-from-your-logs
+[18]: /ko/agent/logs/advanced_log_collection/?tab=annotations#scrub-sensitive-data-from-your-logs
 [19]: /ko/agent/logs/advanced_log_collection/?tab=environmentvariable#global-processing-rules
 [20]: /ko/getting_started/tagging/assigning_tags/?tab=noncontainerizedenvironments#integration-inheritance
 [21]: https://kubernetes.io/docs/concepts/workloads/controllers/ttlafterfinished/#cleanup-for-finished-jobs

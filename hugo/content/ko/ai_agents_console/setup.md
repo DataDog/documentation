@@ -16,7 +16,7 @@ further_reading:
   text: OpenAI 통합
 - link: /integrations/cursor/
   tag: 설명서
-  text: Cursor 통합
+  text: Grok Build 통합
 - link: https://github.com/datadog-labs/trajectory
   tag: 소스 코드
   text: Trajectory
@@ -28,7 +28,7 @@ Agent Console은 현재 미리 보기로 제공되고 있으며 모든 Datadog �
 
 [Agent Console][1]을 설정하려면 모니터링할 AI 도구를 연결하고, 선택적으로 생산성 도구를 연결한 다음 도구 전반에서 사용자 ID를 매핑하세요. Agent Console {{< ui >}}Settings{{< /ui >}}의 {{< ui >}}Setup{{< /ui >}} 페이지는 각 단계의 진행 상황을 추적합니다.
 
-{{< img src="/ai_agents_console/setup_agent_console_2.png" alt="Agent Console Settings Setup 페이지에는 첫 번째 Agent 연결, 데이터 검증, 식별 정보 매핑, 생산성 도구 연결을 위한 진행률 표시줄과 단계가 표시됩니다." style="width:100%;" >}}
+{{< img src="/ai_agents_console/setup_agent_console_2.png" alt="Agent Console Settings Setup 페이지에는 진행률 표시줄과 첫 번째 Agent 연결, 데이터 검증, ID 매핑, 생산성 도구 연결을 위한 단계가 표시됩니다." style="width:100%;" >}}
 
 ## 권한 {#permissions}
 
@@ -133,9 +133,9 @@ Codex를 모니터링하려면 [OpenAI Codex][5] 통합을 설정하세요. 이 
 
 ChatGPT Work를 모니터링하려면 [OpenAI][12] 통합을 설정하세요. 이 통합은 활동, 토큰 및 예상 비용 분석을 수집합니다.
 
-### Cursor {#cursor}
+### Grok Build {#grok-build}
 
-Cursor를 모니터링하려면 Cursor용 Datadog Extension을 사용하여 [Cursor][6] 통합을 설정하세요. 이 통합은 하루에 한 번 지출 메트릭과 사용자 분석 데이터를 수집합니다.
+Grok Build를 모니터링하려면 Datadog에서 [Grok Build][6] 통합을 설정합니다. 이 통합은 하루에 한 번 지출 메트릭과 사용자 분석 데이터를 수집합니다.
 
 ### GitHub Copilot {#github-copilot}
 
@@ -153,7 +153,7 @@ Microsoft Copilot 통합은 일일 Microsoft 365 Copilot 도입 데이터와 메
 
 [Trajectory][8]는 Claude Code, Claude Desktop, Codex CLI, Cursor, Cline, Windsurf, Zed 등 30개 이상의 코딩 및 데스크톱 에이전트에서 세션을 캡처하여 Datadog으로 전송하는 오픈 소스 도구입니다. 전체 목록 및 버전 요구 사항은 [지원되는 클라이언트][9]를 참조하세요.
 
-Trajectory 세션 데이터는 활성화된 경우 Codex 턴과 함께 {{< ui >}}Skills{{< /ui >}}, {{< ui >}}Tools{{< /ui >}}, {{< ui >}}Sessions{{< /ui >}} 뷰를 구동합니다. 또한 [세션 인텔리전스 설정](#set-up-session-intelligence) 섹션에 나열된 다른 소스와 함께 {{< ui >}}Tasks{{< /ui >}}에 데이터를 제공합니다.
+Trajectory 세션 데이터는 {{< ui >}}Skills{{< /ui >}}, {{< ui >}}Tools{{< /ui >}}, {{< ui >}}Sessions{{< /ui >}} 뷰를 구동하며, Codex 턴이 활성화된 경우 Codex 턴도 함께 사용됩니다. 또한 [세션 인텔리전스 설정](#set-up-session-intelligence) 섹션에 나열된 다른 소스와 함께 {{< ui >}}Tasks{{< /ui >}}에도 데이터를 제공합니다.
 
 {{< tabs >}}
 {{% tab "개별 개발자" %}}
@@ -194,27 +194,27 @@ Jamf Pro 또는 Microsoft Intune과 같은 MDM 또는 UEM 제품을 사용하여
 
 | 소스 | 포함된 제품 | 설정 |
 |--------|------------------|-------|
-| ChatGPT Enterprise | ChatGPT Chat, ChatGPT Work, Codex | Agent Console에서 {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} > {{< ui >}}Browse Integrations{{< /ui >}}로 이동하여 OpenAI 규정 준수 통합을 설치합니다. 이는 [OpenAI][12] 사용량 통합과는 별개입니다. Codex 턴의 경우, 해당 위치에서 {{< ui >}}Codex turns API{{< /ui >}}를 선택하고 [OpenAI Codex][5] 통합 계정의 통합 구성 지침을 따릅니다. |
-| Claude Enterprise | Claude Chat, Claude Cowork (Web), Claude Design | Agent Console에서 {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} > {{< ui >}}Browse Integrations{{< /ui >}}로 이동하여 Anthropic 규정 준수 데이터 통합을 설치합니다. 이는 [Anthropic Usage and Costs][3] 통합과는 별개입니다. |
+| ChatGPT Enterprise | ChatGPT Chat, ChatGPT Work, Codex | Agent Console에서 {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} > {{< ui >}}Browse Integrations{{< /ui >}}로 이동하여 [OpenAI Compliance][15] 통합을 설치합니다([OpenAI][12] 사용량 통합과는 별개). ChatGPT Enterprise Workspace ID와 `chatgpt.enterprise.compliance_logs_platform.conversation_message.read` 범위가 부여된 관리자 API 키(`sk-admin-...`)로 계정을 추가한 다음 {{< ui >}}Collect conversation messages in Agent Console{{< /ui >}}을 활성화합니다. Codex 턴의 경우 {{< ui >}}Browse Integrations{{< /ui >}}에서 {{< ui >}}Codex turns API{{< /ui >}}을 선택하고 [OpenAI Codex][5] 통합 계정의 통합 구성 지침을 따릅니다. |
+| Claude Enterprise | Claude Chat, Claude Cowork (Web), Claude Design | Agent Console에서 {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} > {{< ui >}}Browse Integrations{{< /ui >}}으로 이동하여 [Claude Compliance Data][16] 통합을 설치합니다([Anthropic Usage and Costs][3] 통합과는 별개). `read:compliance_user_data` 범위가 있는 Compliance 액세스 키(`sk-ant-api01-...`)로 계정을 추가합니다. claude.ai의 {{< ui >}}Organization settings{{< /ui >}} > {{< ui >}}API{{< /ui >}}에서 키를 생성합니다. 관리자 API 키(`sk-ant-admin01-...`)는 작동하지 않습니다. 그런 다음 {{< ui >}}Collect Claude chats in Agent Console{{< /ui >}}을 활성화합니다. |
 | AI Gateway | AI Gateway를 통해 라우팅되는 모델 트래픽 | [Datadog AI Gateway][14]를 통해 Agent 트래픽을 라우팅합니다. |
-| Claude Code (OTel) | Claude Code | [OpenTelemetry를 사용하는 Claude Code](#claude-code-with-opentelemetry) 섹션을 참조하세요. |
+| Claude Code (OTel) | Claude Code | [Claude Code with OpenTelemetry](#claude-code-with-opentelemetry) 섹션을 참조하세요. |
 | Trajectory | Claude Code, Codex, Cursor, OpenCode, Pi 및 기타 지원되는 Agent | [Trajectory][8]를 설치합니다. [Trajectory를 사용하는 기타 코딩 및 데스크톱 Agent](#other-coding-and-desktop-agents-with-trajectory) 섹션을 참조하세요. |
 
-소스 상태를 확인하려면 Agent Console에서 {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}}로 이동하여 {{< ui >}}Session detail{{< /ui >}} 및 {{< ui >}}Gateways{{< /ui >}}을 검토합니다.
+소스 상태를 확인하려면 Agent Console에서 {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}}로 이동하여 {{< ui >}}Session detail{{< /ui >}} 및 {{< ui >}}Gateways{{< /ui >}}을 검토하세요.
 
-{{< img src="/ai_agents_console/agent_console_data_sources_session_detail.png" alt="Agent Console Settings Data Sources 페이지에는 Gateways(AI Gateway)와 ChatGPT Enterprise, Claude Enterprise, Trajectory가 확장된 Session detail이 표시됩니다." style="width:100%;" >}}
+{{< img src="/ai_agents_console/agent_console_data_sources_session_detail.png" alt="Agent Console Settings Data Sources 페이지에는 ChatGPT Enterprise, Claude Enterprise 및 Trajectory가 확장된 상태로 Gateways (AI Gateway)와 Session detail이 표시됩니다." style="width:100%;" >}}
 
-Agent Console은 규정 준수 내보내기, Codex 턴, AI Gateway 및 Claude Code (OTel)의 턴을 결합합니다. Codex 턴 스트림이 활성화되면 Agent Console은 OpenAI 규정 준수 내보내기나 Trajectory 대신 이를 Codex에 사용합니다. 다른 코딩 Agent의 경우, Trajectory는 다른 활성화된 소스에 포함되지 않은 사용자를 위한 사용자별 대체 수단으로 사용됩니다. Claude Code (OTel)와 AI Gateway가 동일한 사용자의 Claude Code 턴을 보고하면 Agent Console은 해당 턴을 두 번 계산합니다.
+Agent Console은 Compliance 내보내기, Codex 턴, AI Gateway 및 Claude Code (OTel)의 턴을 결합합니다. Codex 턴 스트림이 활성화되면 Agent Console은 OpenAI Compliance 내보내기나 Trajectory 대신 이를 Codex에 사용합니다. 기타 코딩 Agent의 경우, Trajectory는 다른 활성화된 소스가 적용되지 않는 사용자를 위한 사용자별 대체 수단으로 사용됩니다. Claude Code(OTel)와 AI Gateway가 동일한 사용자의 Claude Code 턴을 모두 보고하는 경우, Agent Console은 해당 턴을 두 번 계산합니다.
 
 ## 생산성 도구 연결 {#connect-productivity-tools}
 
-선택적으로 생산성 도구를 연결하면 AI 비용과 함께 풀 또는 병합 리퀘스트, 병합까지 걸린 시간, 풀 또는 병합 리퀘스트당 비용 및 해결된 이슈를 추적할 수 있습니다.
+선택적으로 생산성 도구를 연결하면 AI 비용과 함께 풀 또는 병합 요청, 병합까지 걸린 시간, 풀 또는 병합 요청당 비용 및 해결된 이슈를 추적할 수 있습니다.
 
 - **GitHub**: [GitHub][10] 통합을 설정하여 풀 리퀘스트 데이터를 수집합니다.
-- **GitLab**: [GitLab 소스 코드][13] 통합을 설정하여 GitLab.com 그룹 또는 자체 관리형 GitLab 인스턴스에서 병합 리퀘스트 데이터를 수집합니다.
+- **GitLab**: [GitLab Source Code][13] 통합을 설정하여 GitLab.com 그룹 또는 자체 관리형 GitLab 인스턴스에서 병합 요청 데이터를 수집합니다.
 - **Jira**: [Jira][11] 통합을 설정하여 이슈 데이터를 수집합니다.
 
-{{< img src="/ai_agents_console/agent_console_productivity_tools.png" alt="Agent Console Settings Setup 페이지에는 GitHub, Jira 및 GitLab을 구성할 수 있는 버튼이 포함된 생산성 도구 연결 단계가 표시됩니다." style="width:100%;" >}}
+{{< img src="/ai_agents_console/agent_console_productivity_tools.png" alt="Agent Console Settings Setup 페이지에는 GitHub, Jira, GitLab을 구성할 수 있는 버튼과 함께 Connect productivity tools 단계가 표시됩니다." style="width:100%;" >}}
 
 ## ID 매핑 {#map-identities}
 
@@ -234,7 +234,7 @@ Agent Console은 규정 준수 내보내기, Codex 턴, AI Gateway 및 Claude Co
 
    여러 이메일 별칭, GitHub 로그인, GitLab 사용자 이름 또는 Jira 계정 ID는 세미콜론으로 구분합니다. 첫 번째 이메일이 표준 이메일입니다.
 
-   GitLab 사용자 이름은 인스턴스별로 범위가 지정됩니다. 둘 이상의 GitLab 인스턴스를 연결하는 경우 `<HOST>/<USERNAME>`(예: `gitlab.example.com/alice`)와 같이 작성하여 각 사용자 이름이 해당 인스턴스와만 일치하도록 합니다. 사용자 이름만 입력하면 연결된 모든 인스턴스에서 일치 항목을 찾습니다.
+   GitLab 사용자 이름은 인스턴스별로 범위가 지정됩니다. 둘 이상의 GitLab 인스턴스를 연결하는 경우 `<HOST>/<USERNAME>`(예: `gitlab.example.com/alice`)와 같이 작성하여 각 사용자 이름이 해당 인스턴스와만 일치하도록 하세요. 사용자 이름만 입력하면 연결된 모든 인스턴스에서 일치하는 것으로 간주됩니다.
 
    `email`과 같은 고유한 값이 있는 열을 기본 식별자로 선택합니다. 직원 ID와 같이 이 목적을 위한 열을 직접 추가할 수도 있습니다.
 3. CSV 파일을 업로드하고(최대 10 MiB), 매핑을 미리 본 다음 저장합니다.
@@ -254,7 +254,7 @@ Agent Console은 규정 준수 내보내기, Codex 턴, AI Gateway 및 Claude Co
 [3]: /ko/integrations/anthropic-usage-and-costs/
 [4]: https://code.claude.com/docs/en/server-managed-settings
 [5]: /ko/integrations/openai-codex/
-[6]: /ko/integrations/cursor/?tab=datadogextensionforcursor
+[6]: /ko/integrations/cursor/?tab=cursorintegrationindatadog
 [7]: /ko/integrations/github-copilot/
 [8]: https://github.com/datadog-labs/trajectory
 [9]: https://github.com/datadog-labs/trajectory/blob/main/docs/SUPPORTED-CLIENTS.md
@@ -263,3 +263,5 @@ Agent Console은 규정 준수 내보내기, Codex 턴, AI Gateway 및 Claude Co
 [12]: /ko/integrations/openai/?tab=apikey
 [13]: /ko/integrations/gitlab-source-code/
 [14]: /ko/ai_gateway/
+[15]: /ko/integrations/openai-compliance/
+[16]: /ko/integrations/anthropic-compliance-data/

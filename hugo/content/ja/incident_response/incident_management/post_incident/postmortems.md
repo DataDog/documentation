@@ -1,15 +1,15 @@
 ---
-description: ポストモーテムを生成および管理して、インシデントを記録し、継続的な改善を促進します。
+description: ポストモーテムを作成・管理して、インシデントを記録し、継続的な改善を推進します。
 further_reading:
 - link: /incident_response/incident_management/setup_and_configuration/templates
   tag: ドキュメント
-  text: ポストモーテムテンプレートの構成
+  text: ポストモーテムテンプレートの設定
 - link: /incident_response/incident_management/setup_and_configuration/variables
   tag: ドキュメント
-  text: インシデント変数リファレンス
+  text: インシデント変数のリファレンス
 - link: /incident_response/incident_management/post_incident/follow-ups
   tag: ドキュメント
-  text: インシデントのフォローアップタスクを管理
+  text: インシデントのフォローアップタスクの管理
 - link: /notebooks/
   tag: ドキュメント
   text: Datadog Notebooks
@@ -17,83 +17,107 @@ title: インシデントポストモーテム
 ---
 ## 概要 {#overview}
 
-ポストモーテムは、インシデント中に何が起こったのか、なぜ起こったのか、そして再発を防ぐためにどのようなアクションを取るべきかを記録する構造化されたドキュメントです。インシデント後にポストモーテムを生成すると、チームは以下のことができます。
+ポストモーテムは、インシデント中に何が起こったのか、なぜ起こったのか、そして再発を防ぐためにどのような措置を講じるべきかを記録する構造化されたドキュメントです。インシデント後にポストモーテムを作成すると、チームは次のことができます: 
 
-- 今後の参照に備えた根本原因と影響の記録
-- 修正作業に対する責任の明確化
-- 組織の知識の蓄積による、将来のインシデントの頻度と深刻度の軽減
+- 将来の参照用に根本原因と影響を記録する
+- 修復作業に対する説明責任を促進する
+- 組織的な知識を構築し、将来のインシデントの発生頻度と深刻度を軽減する
 
-Datadog は、定義したテンプレートを使用して、インシデントデータをポストモーテムに自動的に入力します。ポストモーテムを [Datadog Notebooks][1]、[Confluence][2]、または [Google Drive][3] に作成できます。Datadog Notebooks として生成されたポストモーテムは、[Post-Incident] (インシデント後) タブに直接埋め込まれます。インシデント画面を離れることなく、ポストモーテムのステータスと所有者を確認、編集、追跡できます。
+Datadog は、定義したテンプレートを使用して、ポストモーテムにインシデントデータを自動的に入力します。ポストモーテムは、[Datadog Notebooks][1]、[Notion][8]、[Confluence][2]、または [Google Drive][3] に生成できます。Datadog Notebooks として生成されたポストモーテムは、[Post-Incident](インシデント後) タブに直接埋め込まれるため、インシデントの画面を離れずに、ステータスとオーナーを確認、編集、追跡できます。
 
 ## 権限 {#permissions}
 
 - ポストモーテムを生成するには、**Incidents Write** 権限が必要です。
 - Datadog Notebooks で生成されたポストモーテムを表示するには、**Notebooks Read** 権限が必要です。
 
-<div class="alert alert-danger">プライベートインシデントの場合、Datadog Notebooks で生成されたポストモーテムは、プライベートインシデントへのアクセス権の有無にかかわらず、Notebooks Read 権限を持つすべてのユーザーがアクセスできます。機密データを含むインシデントのポストモーテムを生成する際は、この点に留意してください。</div>
+<div class="alert alert-danger">プライベートインシデントの場合、Datadog Notebooks で生成されたポストモーテムには、プライベートインシデントへのアクセス権の有無にかかわらず、Notebooks の読み取り権限を持つすべてのユーザーがアクセスできます。機密データを含むインシデントのポストモーテムを生成する際は、この点を考慮してください。</div>
 
 ## ポストモーテムの生成 {#generate-a-postmortem}
 
-{{< img src="/incident_response/incident_management/post_incident/postmortems/post_incident_tab_generate_postmortem.png" alt="[Generate Postmortem] (ポストモーテムを生成) ボタン、テンプレートプレビュー、[Follow-Ups] (フォローアップ) サイドバーが表示されている [Post-Incident] タブ" style="width:100%;" >}}
+{{< img src="/incident_response/incident_management/post_incident/postmortems/post_incident_tab_generate_postmortem.png" alt="[Generate Postmortem](ポストモーテムを生成) ボタン、テンプレートのプレビュー、[Follow-Ups](フォローアップ) サイドバーが表示されている [Post-Incident] タブ。" style="width:100%;" >}}
 
-インシデントが解決された後、インシデントの [**Post-Incident**] タブからポストモーテムを生成できます。
+インシデントが解決した後、インシデントの [**Post-Incident**] タブからポストモーテムを生成できます。
 
-ポストモーテムを生成するには:
+ポストモーテムを生成するには、以下の手順に従います。
 
 1. インシデントを開き、[**Post-Incident**] タブに移動します。
 1. ポストモーテムテンプレートを選択します。
-1. [**Generate Postmortem**] (ポストモーテムを生成) をクリックします。Datadog は、テンプレートで構成された保存先にポストモーテムを作成し、インシデントにリンクします。
+1. [**Generate Postmortem**] をクリックします。Datadog は、テンプレートで設定された宛先にポストモーテムを作成し、インシデントにリンクします。
 
-### Workflow Automation でポストモーテムを生成 {#generate-a-postmortem-with-workflow-automation}
+### Workflow Automation によるポストモーテムの生成 {#generate-a-postmortem-with-workflow-automation}
 
-[**Generate postmortem**] アクションを使用して、[ワークフロー][5] からポストモーテムを生成することもできます。このアクションは、インシデントとポストモーテムテンプレートを受け取り、生成されたポストモーテムをそのインシデントに添付します。このパスを使用して、インシデントの解決後など、自動化されたインシデント後のプロセスの一部としてポストモーテムを作成します。
+[**Generate postmortem**] アクションを使用して、[ワークフロー][5] からポストモーテムを生成することもできます。このアクションは、インシデントとポストモーテムテンプレートを受け取り、生成されたポストモーテムをそのインシデントに添付します。この方法を使用して、インシデントが解決された後など、自動化されたインシデント後のプロセスの一部としてポストモーテムを作成します。
 
-<div class="alert alert-warning">ポストモーテムテンプレートで使用できる AI 生成の変数 (例: <code>{{incident.ai_summary}}</code>) は、[<strong>Post-Incident</strong>] タブから生成されたポストモーテムでのみ値が設定されます。[<strong>Generate postmortem</strong>] ワークフローアクションで生成されたポストモーテムでは、これらの変数は空のまま表示されます。AI 生成コンテンツを含めるには、<strong>Post-Incident</strong> タブからポストモーテムを生成します。</div>
+<div class="alert alert-warning">ポストモーテムテンプレートで使用できる AI 生成変数 (例:  <code>{{incident.ai_summary}}</code>は、[<strong>Post-Incident</strong>] タブから生成されたポストモーテムに対してのみ入力されます。[<strong>Generate postmortem</strong>] ワークフローアクションで生成されたポストモーテムでは、これらの変数は空になります。AI 生成コンテンツを含めるには、[<strong>Post-Incident</strong>] タブからポストモーテムを生成します。</div>
 
-ポストモーテムテンプレートで使用可能な変数の全リストについては、[Templates][4] および [インシデント変数][6] を参照してください。
+ポストモーテムテンプレートで使用可能な変数の全リストについては、[Templates][4] および [Incident variables][6] を参照してください。
 
 ## ポストモーテムの表示と編集 {#view-and-edit-a-postmortem}
 
-保存先に応じて、ポストモーテムを表示および編集します。
+宛先に応じてポストモーテムを表示・編集します: 
 
-- **Datadog Notebooks**: [**Post-Incident**] タブに埋め込まれます。Datadog を離れることなく表示および編集できます。複数のユーザーが、カーソルマーカーを表示しながら同時に編集できます。インラインコメントを追加できます。変更内容は基にとなるノートブックに反映されます。
-- **Confluence**: Confluence で編集します ([**Post-Incident**] タブのリンクをクリックして Confluence ワークスペースを開きます)。
+- **Datadog Notebooks**: [**Post-Incident**] タブに埋め込まれています。Datadog を離れずに閲覧・編集できます。カーソルマーカーを使用して、複数のユーザーが同時に編集できます。インラインコメントを追加します。変更内容は、基盤となるノートブックに反映されます。
+- **Notion**: Notion で編集します ([**Post-Incident**] タブのリンクをクリックして、Notion ワークスペースを開きます)。
+- **Confluence**: Confluence で編集します ([**Post-Incident**] タブのリンクをクリックして、Confluence ワークスペースを開きます)。
 - **Google Drive**: Google Docs で編集します ([**Post-Incident**] タブのリンクをクリックして Google Docs を開きます)。
 
-## ポストモーテムのステータスと所有者 {#postmortem-status-and-owner}
+{{< youtube id="AKbC6Uy1EzU" title="Datadog を使用した Notion での AI 活用型インシデントポストモーテムの生成" >}}
+<br/>
 
-ポストモーテムには、完了状況の追跡と責任の明確化に役立つ 2 つのフィールドがあります。
+## タイムスタンプから日付チップへの変換 {#convert-timestamps-to-date-chips}
+
+ポストモーテムでは、`Jul 23, 4:30 pm UTC` のように、時刻がプレーンテキストとして記録されることがよくあります。このテキストを [日付チップ][7] に変換すると、各読者のタイムゾーンに合わせて時刻が表示されます。
+
+ポストモーテム内の時刻は、対応者によって異なるタイムゾーンで記録されることがよくあります。変換することで、それらを統一できます。各時刻にタイムゾーンが記載されていれば、ドラフト作成中に手動で時刻を標準化する必要はありません。
+
+このオプションは、[**Postmortem**](ポストモーテム) タイプのノートブックで使用できます。
+
+ポストモーテム内のタイムスタンプを変換するには: 
+
+1. ポストモーテムノートブックを開きます。
+1. 右上のケバブメニューをクリックし、[**Convert timestamps**](タイムスタンプを変換) を選択します。
+1. 検出されたタイムスタンプを確認します。各エントリには、元のテキストと変換後の時刻が表示されます。タイムスタンプに明示的なオフセットがない場合、Datadogは変換を実行するユーザーのタイムゾーンで解釈します。年がない場合、Datadogは年を推測します。
+1. プレーンテキストのままにするタイムスタンプのチェックボックスをオフにします。
+1. [**Convert**](変換) をクリックします。
+
+{{< img src="/incident_response/incident_management/post_incident/postmortems/convert_timestamps.png" alt="[Convert timestamps] ダイアログには、検出されたタイムスタンプがチェックボックス付きで一覧表示され、それぞれの変換後の時刻も表示されます。" style="width:80%;" >}}
+
+**注**: Datadog は、インシデントタイムライン内のイベントへのリンクなど、リンクの一部である日時テキストは変換しません。日付チップをリンクにすることはできません。
+
+## ポストモーテムのステータスとオーナー {#postmortem-status-and-owner}
+
+ポストモーテムには、完了状況を追跡し、責任の所在を明確にするための2つのフィールドがあります。
 
 | フィールド | 説明 | デフォルト |
 |---|---|---|
-| **Status (ステータス)** | ポストモーテムの現在の完了状態です。| Draft (ドラフト) |
-| **Owner (所有者)** | ポストモーテムの完了に責任を持つ担当者です。| ポストモーテムを作成したユーザー |
+| **[Status](ステータス)** | ポストモーテムの現在の完了状態です。| [Draft](下書き) |
+| **[Owner](オーナー)** | ポストモーテムの完了を担当するユーザーです。| ポストモーテムを生成したユーザー |
 
-ポストモーテムのステータス値は以下のとおりです。
+ポストモーテムのステータス値は以下の通りです。
 
 | ステータス | 説明 |
 |---|---|
-| **Draft (ドラフト)** | ポストモーテムは作成中です。|
-| **In Review (レビュー中)** | ポストモーテムはレビューの準備ができています。|
-| **Completed (完了)** | ポストモーテムは完了しています。|
+| **[Draft]** | ポストモーテムは作成中です。|
+| **[In Review](レビュー中)** | ポストモーテムはレビューの準備ができています。|
+| **[Completed](完了)** | ポストモーテムは完成しています。|
 
-ポストモーテムの所有者は、Datadog 組織内の任意のユーザーに再割り当てできます。所有者は、インシデントの対応チームにおいて、インシデントコマンダーや担当者と並んで表示されるシステムロールです。
+ポストモーテムのオーナーは、Datadog 組織内の任意のユーザーに再割り当てできます。オーナーは、インシデントの対応チームに Incident Commander や Responder と並んで表示されるシステムロールです。
 
-## ポストモーテムテンプレートの構成{#configure-postmortem-templates}
+## ポストモーテムテンプレートの設定 {#configure-postmortem-templates}
 
-保存先やテンプレート変数を含むポストモーテムテンプレートの作成または管理については、[Templates][4] を参照してください。
+保存場所やテンプレート変数を含むポストモーテムテンプレートの作成や管理については、[[Templates]][4](テンプレート) を参照してください。
 
-## 既存のポストモーテムを添付{#attach-an-existing-postmortem}
+## 既存のポストモーテムの添付 {#attach-an-existing-postmortem}
 
-インシデントのポストモーテムが Datadog の外部にすでに存在する場合、またはインシデントが開始される前に作成された場合は、新しいものを作成せずに、[**Post-Incident**] タブから直接リンクできます。リンクするポストモーテムには、Datadog Notebook、Confluence ページ、Google ドキュメントのほか、任意の外部ドキュメントの URL を指定できます。
+インシデントのポストモーテムが Datadog 外にすでに存在する場合、またはインシデントが開かれる前に作成された場合は、新しいものを作成せずに [**Post-Incident**](インシデント後) タブから直接リンクできます。リンクするポストモーテムには、Datadog Notebook、Confluence ページ、Google Doc、その他の外部ドキュメントなど、任意の URL を指定できます。
 
-既存のポストモーテムを添付するには、[**Post-Incident**] タブを開き、[**Attach existing postmortem**] (既存のポストモーテムを添付) オプションを使用してリンクを追加します。
+既存のポストモーテムを添付するには、[**Post-Incident**] タブを開き、[**Attach existing post-mortem**](既存のポストモーテムを添付) オプションを使用してリンクを追加します。
 
 ## ポストモーテムの削除 {#remove-a-postmortem}
 
-インシデントからポストモーテムを削除するには、[**Post-Incident**] タブを開き、ポストモーテムのエントリーを見つけて、削除するオプションを選択します。リンクを削除しても、元のドキュメントは削除されません。
+インシデントからポストモーテムを削除するには、[**Post-Incident**] タブを開き、ポストモーテムのエントリを見つけて、削除オプションを選択します。リンクを削除しても、元のドキュメントは削除されません。
 
-## 参考資料 {#further-reading}
+## 関連情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -103,3 +127,5 @@ Datadog は、定義したテンプレートを使用して、インシデント
 [4]: /ja/incident_response/incident_management/setup_and_configuration/templates
 [5]: /ja/actions/workflows/
 [6]: /ja/incident_response/incident_management/setup_and_configuration/variables/#incident-variables
+[7]: /ja/notebooks/#smart-chips
+[8]: /ja/integrations/notion/

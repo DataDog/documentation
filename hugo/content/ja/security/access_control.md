@@ -14,6 +14,12 @@ products:
 - icon: app-sec
   name: App and API Protection
   url: /security/application_security/
+- icon: cloud-security-management
+  name: Cloud Security
+  url: /security/cloud_security_management/
+- icon: security-code-security
+  name: Code Security
+  url: /security/code_security/
 title: Access Control
 ---
 {{< product-availability >}}
@@ -26,23 +32,31 @@ Datadog Security 製品では、[検出ルール](#restrict-access-to-detection-
 
 セキュリティデータ自体へのアクセスを制限するには、[Data Access Control](#restrict-access-to-security-data) を使用します。
 
-## 権限 {#permissions}
+## 権限{#permissions}
 
 Security 製品の [権限リスト][2] を参照してください。
 
 ## 検出ルールへのアクセスを制限する {#restrict-access-to-detection-rules}
 
+{{< product-availability names="Cloud SIEM,Workload Protection,App and API Protection,Cloud Security" >}}
+
 {{% security-products/detection-rules-granular-access %}}
 
 ## 抑制ルールへのアクセスを制限する {#restrict-access-to-suppression-rules}
+
+{{< product-availability names="Cloud SIEM,Workload Protection,App and API Protection" >}}
 
 {{% security-products/suppressions-granular-access %}}
 
 ## 動的重大度ルールへのアクセスを制限する {#restrict-access-to-dynamic-severity-rules}
 
+{{< product-availability names="Cloud SIEM,Workload Protection,App and API Protection" >}}
+
 {{% security-products/dynamic-severity-granular-access %}}
 
 ## セキュリティデータへのアクセスを制限する {#restrict-access-to-security-data}
+
+{{< product-availability names="Cloud SIEM,Workload Protection,App and API Protection,Cloud Security,Code Security" >}}
 
 [Data Access Control][4] を使用して、データ内のタグと属性に基づき、ユーザーが閲覧できるセキュリティデータを制限します。クエリを使って [Restricted Dataset][8] を定義してから、特定のチームまたはロールにアクセス権を付与します。Restricted Dataset を作成する際には、3 つのセキュリティオプションを利用できます。
 
@@ -53,6 +67,8 @@ Security 製品の [権限リスト][2] を参照してください。
 どの Restricted Dataset にも含まれていないセキュリティデータは、[Restricted][5] としてマークしない限り、適切な権限を持つすべてのユーザーに表示されます。
 
 ### チームの所有権による検出結果の制限 {#restrict-findings-by-team-ownership}
+
+{{< product-availability names="Workload Protection,App and API Protection,Cloud Security,Code Security" >}}
 
 {{< callout btn_hidden="true" >}}
 所有権ベースの Access Control はプレビュー版であり、リクエストに応じて利用可能です。

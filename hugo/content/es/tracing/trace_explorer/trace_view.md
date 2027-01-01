@@ -4,8 +4,9 @@ algolia:
   - trace view
 aliases:
 - /es/tracing/visualization/trace/
-description: Visualice y analice trazas individuales usando Flame Graphs, Span Lists,
-  Waterfall y Trace Map con información detallada de tramos.
+description: Visualice y analice trazas individuales mediante gráficos de llamas,
+  listas de tramos, diagramas de cascada y mapas con información detallada de los
+  tramos.
 further_reading:
 - link: https://www.datadoghq.com/blog/rum-product-analytics-bridging-teams
   tag: Blog
@@ -28,11 +29,11 @@ further_reading:
   text: Entienda cómo leer una traza de Datadog
 title: Vista de traza
 ---
-{{< img src="tracing/trace_view/trace_view.png" alt="Vista de traza" style="width:90%;">}}
+{{< img src="tracing/trace_view/trace-view-flame-chart.png" alt="Panel lateral de Trace View que muestra el encabezado de la traza, la pestaña Flame Chart con su leyenda y los detalles del tramo seleccionado" style="width:90%;">}}
 
 ## Descripción general {#overview}
 
-Visualice una [traza][1] individual para observar todos sus [tramos][2] y los metadatos asociados. Cada traza puede visualizarse como un Flame Graph, un Span List, un Waterfall o un Trace Map.
+Visualice una [traza][1] individual para observar todos sus [tramos][2] y los metadatos asociados. Cada traza puede visualizarse como un Flame Chart, un Span List, un Waterfall o un Map.
 
 El encabezado de la traza muestra información crítica de la traza, incluido el nombre del servicio del tramo raíz, el nombre del recurso, el ID de traza, la duración de extremo a extremo de la traza y la hora de inicio de la traza. Para obtener un enlace permanente a la traza, haga clic en {{< ui >}}Open Full Page{{< /ui >}} y guarde la URL.
 
@@ -42,15 +43,15 @@ El encabezado de la traza muestra información crítica de la traza, incluido el
 ## Trace Visualizations {#trace-visualizations}
 
 {{< tabs >}}
-{{% tab "Flame Graph" %}}
+{{% tab "Flame Chart" %}}
 
-{{< img src="tracing/trace_view/flamegraph.png" alt="Flame Graph" style="width:90%;">}}
+{{< img src="tracing/trace_view/flame-chart.png" alt="Pestaña Flame Chart que muestra tramos codificados por colores en una línea de tiempo, un minimapa y una leyenda de servicios por porcentaje de tiempo de ejecución" style="width:90%;">}}
 
-El Flame Graph es la visualización predeterminada que muestra todos los tramos codificados por colores de una traza en una línea de tiempo. Esto es útil para comprender la ruta de ejecución de una solicitud y dónde se invirtió el tiempo en una traza.
+El Flame Chart es la visualización predeterminada que muestra todos los tramos codificados por colores de una traza en una línea de tiempo. Esto es útil para comprender la ruta de ejecución de una solicitud y dónde se invirtió el tiempo en una traza.
 
 Para navegar por el gráfico, desplácese para hacer zoom, haga clic y arrastre para moverse, y use el minimapa para acercar el tramo seleccionado o alejar la vista a la traza completa.
 
-La leyenda detalla la codificación por colores del Flame Graph. Agrupe los tramos por {{< ui >}}Service{{< /ui >}} (predeterminado), {{< ui >}}[Base service][1]{{< /ui >}} (servicio desde el cual se emite el tramo), {{< ui >}}Host{{< /ui >}} o {{< ui >}}Container{{< /ui >}}. Elija mostrar el porcentaje del tiempo de ejecución de la traza ({{< ui >}}% Exec Time{{< /ui >}}) o el recuento de tramos ({{< ui >}}Spans{{< /ui >}}) por grupo. Si existen errores en los tramos de la traza, resáltelos en el flame graph seleccionando la casilla de verificación {{< ui >}}Errors{{< /ui >}} en {{< ui >}}Filter Spans{{< /ui >}}.
+La leyenda detalla la codificación por colores del gráfico de llamas. Use el menú desplegable {{< ui >}}Color by{{< /ui >}} para colorear los tramos por {{< ui >}}Service{{< /ui >}} (predeterminado), {{< ui >}}[Base Service][1]{{< /ui >}} (servicio desde el cual se emite el tramo), {{< ui >}}Host{{< /ui >}}, {{< ui >}}Entity Type{{< /ui >}}, {{< ui >}}Service Override{{< /ui >}} o {{< ui >}}Container{{< /ui >}}. En la leyenda, elija mostrar el porcentaje del tiempo de ejecución de la traza ({{< ui >}}% Exec Time{{< /ui >}}) o el recuento de tramos ({{< ui >}}Spans{{< /ui >}}) por grupo. Si existen errores en los tramos de la traza, resáltelos en el gráfico de llamas seleccionando la casilla de verificación {{< ui >}}Errors{{< /ui >}} junto al filtro de tramos.
 
 {{< site-region region="ap1,ap2,us3,us5,eu,us,uk1" >}}
 Los tramos de [servicios inferidos][2] se representan con un contorno discontinuo.
@@ -58,7 +59,7 @@ Los tramos de [servicios inferidos][2] se representan con un contorno discontinu
 [2]: /es/tracing/services/inferred_services
 {{< /site-region >}}
 
-{{< img src="tracing/trace_view/flamegraph_legend.mp4" alt="Leyenda del Flame Graph" video="true" style="width:90%;">}}
+{{< img src="tracing/trace_view/flame-chart-legend.mp4" alt="Cambiar la opción Color by y alternar la leyenda entre % Exec Time y Spans" video="true" style="width:90%;">}}
 
 [1]: /es/tracing/guide/service_overrides#base-service
 {{% /tab %}}
@@ -120,11 +121,11 @@ Para ver información adicional sobre los tramos de entrada de servicio para cad
 {{< /tabs >}}
 
 ### Enfocarse en un tramo {#focus-on-a-span}
-En las visualizaciones de cascada y de gráfico de llama, puede enfocarse en un tramo para limitar la vista a ese tramo y sus elementos secundarios. Esto es útil para trazas grandes, donde enfocarse le permite aislar e investigar un grupo específico de operaciones sin que el resto de la traza añada ruido.
+En las visualizaciones de diagrama de cascada y gráfico de llamas, puede enfocarse en un tramo para limitar la vista a ese tramo y sus tramos secundarios. Esto es útil para trazas grandes, donde enfocarse le permite aislar e investigar un grupo específico de operaciones sin que el resto de la traza añada ruido.
 
-En el gráfico de llama, seleccione un tramo y luego haga clic en el icono de enfoque junto al minimapa. En la cascada, coloque el cursor sobre un tramo y haga clic en el icono de enfoque en su lado derecho. La visualización se reescala con el tramo seleccionado como la nueva raíz, y sus descendientes llenan la línea de tiempo. Para volver a la traza completa, restablezca el enfoque.
+En el gráfico de llamas, seleccione un tramo y luego haga clic en el icono de enfoque junto al minimapa. En la cascada, coloque el cursor sobre un tramo y haga clic en el icono de enfoque en su lado derecho. La visualización se reescala con el tramo seleccionado como la nueva raíz, y sus descendientes llenan la línea de tiempo. Para volver a la traza completa, restablezca el enfoque.
 
-{{< img src="/tracing/trace_view/flamegraph-focus-on-span.mp4" alt="Enfoque de Flame Graph en el tramo" video="true" style="width:90%;">}}
+{{< img src="tracing/trace_view/flame-chart-focus-on-span.mp4" alt="Seleccionar un tramo en el gráfico de llamas y hacer clic en el icono de enfoque para reescalar la vista a ese tramo y sus tramos secundarios" video="true" style="width:90%;">}}
 {{< img src="tracing/trace_view/waterfall-focus-on-spans.mp4" alt="Enfoque de Waterfall en el tramo" video="true" style="width:90%;">}}
 
 <div class="alert alert-info">El enfoque solo cambia lo que se muestra. No filtra los tramos de los resultados de búsqueda ni altera la traza subyacente.</div>
@@ -143,7 +144,7 @@ Las opciones de visualización disponibles para trazas grandes se limitan a las 
 
 ## Span Search {#span-search}
 
-En las visualizaciones de Waterfall y Flamegraph, la opción de búsqueda le permite encontrar los tramos que cumplen con consultas específicas. Los tramos que coinciden con la consulta de búsqueda se resaltan en la vista de traza y puede navegar entre estas coincidencias usando las flechas junto a la barra de búsqueda.
+En las visualizaciones de Waterfall y Flame Chart, la opción de búsqueda le permite encontrar los tramos que cumplen con consultas específicas. Los tramos que coinciden con la consulta de búsqueda se resaltan en la vista de traza y puede navegar entre estas coincidencias usando las flechas junto a la barra de búsqueda.
 
 <img src="https://github.com/user-attachments/assets/4c6fc35a-65b7-42ee-bc24-fcb9adb9d0b8" alt="Search bar" style="width:90%;">
 
@@ -225,7 +226,7 @@ Consulte las etiquetas asociadas, así como los gráficos de métricas críticas
 {{% /tab %}}
 {{% tab "Registros" %}}
 
-Consulte los registros relacionados con su servicio en el momento de la traza. Cuando pasa el cursor sobre un registro, se muestra una línea que indica su marca de tiempo en el gráfico de llama de la traza. Al hacer clic en el registro, accederá a la [Log Explorer search][1].
+Consulte los registros relacionados con su servicio en el momento de la traza. Cuando pasa el cursor sobre un registro, se muestra una línea que indica su marca de tiempo en el gráfico de llamas de la traza. Al hacer clic en el registro, accederá a la [Log Explorer search][1].
 
 {{< img src="tracing/connect_logs_and_traces/logs-trace-correlation.png" alt="Registros en trazas" style="width:100%;">}}
 
@@ -277,7 +278,7 @@ Vea [Profiles][1] para identificar líneas de código relacionadas con problemas
 
 Los [enlaces de tramo][4] correlacionan uno o más tramos que están relacionados causalmente pero que no tienen una relación típica de padre-hijo.
 
-Haga clic en un tramo en el gráfico de llama para mostrar los tramos conectados con enlaces de tramo:
+Haga clic en un tramo en el gráfico de llamas para mostrar los tramos conectados con enlaces de tramo:
 
 {{< img src="tracing/span_links/span_links_tab_2.png" alt="Pestaña de enlaces de tramo" style="width:90%;">}}
 

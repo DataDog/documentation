@@ -127,6 +127,17 @@ Cloud Security の脆弱性は、Common Vulnerability Scoring System バージ�
 - [CISA KEV カタログ][6]などのソースから、ある脆弱性に対するアクティブなエクスプロイトが存在するかどうか。
 - [EPSS][7] を使用して計算および検証された、悪用が行われる可能性。
 
+### 重大度不明 {#unknown-severity}
+
+ベンダーのアドバイザリと[National Vulnerability Database (NVD)][8]のいずれにもCVSSスコアが記載されていない場合、脆弱性の重大度は**Unknown**となります。重大度が不明となるのは、主に以下のような場合です。
+
+- スコアが付けられていないCVE（非常に古いCVEによく見られます）。
+- Go vulnerability databaseなど、CVSSスコアを公開していないアドバイザリソースからの脆弱性。
+
+Datadogのリスクベースの調整はベースとなるCVSSスコアに適用されるため、これらのケースではDatadogの重大度も**Unknown**となります。
+
+[severity modifier rule][9]を作成すると、これらの検出結果に重大度を割り当てることができます。
+
 ## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -138,3 +149,5 @@ Cloud Security の脆弱性は、Common Vulnerability Scoring System バージ�
 [5]: https://www.first.org/cvss/v4-0/
 [6]: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
 [7]: https://www.first.org/epss/
+[8]: https://nvd.nist.gov/
+[9]: /ja/security/automation_pipelines/modify_severity/

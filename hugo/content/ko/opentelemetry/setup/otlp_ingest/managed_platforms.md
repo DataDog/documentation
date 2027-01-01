@@ -20,7 +20,7 @@ Datadog은 관리형 플랫폼을 위한 전용 OTLP 수집 엔드포인트를 �
 
 <div class="alert alert-danger">관리형 플랫폼 엔드포인트로 전송된 호스트 메타데이터는 <a href="/infrastructure/list/">Infrastructure Host List</a>에 표시되지 않습니다.</div>
 
-직접 OTLP 인테이크를 위한 호스트 이름 및 태깅에 대한 권장 사항은 [호스트 이름 및 태깅][19]을 참조하십시오.
+직접 OTLP 수집의 호스트 이름 권장 사항은 [호스트 이름 및 태깅][19]을 참조하십시오.
 
 각 엔드포인트는 다음 신호 경로를 지원합니다.
 
@@ -70,6 +70,7 @@ export OTEL_EXPORTER_OTLP_TRACES_HEADERS="dd-api-key=${DD_API_KEY}"
 | LiveCloudKit | `livekit` | — |
 | Modal | `modal` | [Modal OpenTelemetry][14] |
 | MuleSoft | `mulesoft` | [MuleSoft 텔레메트리 익스포터][15] |
+| Neon | `neon` | — |
 | Netlify | `netlify` | — |
 | OpenTofu | `opentofu` | — |
 | Retool | `retool` | [Retool 성능 모니터링][16] |

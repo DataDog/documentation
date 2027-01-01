@@ -3,13 +3,15 @@ description: Azure Private Link를 구성하여 공용 인터넷을 사용하지
   설정 및 DNS 구성 포함).
 title: Azure Private Link를 통해 Datadog에 연결하기
 ---
+{{% site-region region="us3" %}}
+
 [Azure Private Link][1]를 사용하면 공용 인터넷을 사용하지 않고 Datadog에 텔레메트리를 보낼 수 있습니다.
 
 Datadog 데이터 수집의 일부 서비스를 [Azure Private Link 서비스][2]로 노출합니다.
 
 Azure Private Link를 구성하여 각 Datadog 수집 서비스에 비공개 IP 주소를 노출할 수 있습니다. 이 IP 주소는 트래픽을 Datadog 백엔드로 라우팅합니다. 그런 다음 Azure [Private DNS Zone][3]을 구성하여 사용하는 각 엔드포인트의 제품에 해당하는 DNS 이름을 재정의할 수 있습니다.
 
-## 설정 {#setup}
+## Setup {#setup}
 
 ### 엔드포인트 연결 {#connect-an-endpoint}
 
@@ -20,16 +22,16 @@ Azure Private Link를 구성하여 각 Datadog 수집 서비스에 비공개 IP 
    - {{< ui >}}Project details{{< /ui >}}에서 프로덕션 리소스가 Private Link에 액세스할 {{< ui >}}Subscription{{< /ui >}} 및 {{< ui >}}Resource group{{< /ui >}}을 선택하세요.
    - {{< ui >}}Instance details{{< /ui >}}에서 {{< ui >}}Name{{< /ui >}}(예: `datadog-api-private-link`)을 입력하고 {{< ui >}}Region{{< /ui >}}을 선택하세요.
 
-   {{< ui >}}Next: Resource{{< /ui >}}를 선택하여 계속 진행하세요.
+   {{< ui >}}Next: Resource{{< /ui >}}를 선택하여 계속 진행합니다.
 5. {{< ui >}}Create a private endpoint{{< /ui >}} > {{< ui >}}Resource{{< /ui >}} 페이지에서 다음을 구성합니다.
-   - {{< ui >}}Connection method{{< /ui >}}에 대해 {{< ui >}}Connect to an Azure resource by resource ID or alias{{< /ui >}}를 선택하세요.
+   - {{< ui >}}Connection method{{< /ui >}}에 대해 {{< ui >}}Connect to an Azure resource by resource ID or alias{{< /ui >}}를 선택합니다.
    - {{< ui >}}Resource ID or alias{{< /ui >}}에 사용할 Datadog 수집 서비스에 해당하는 Private Link 서비스 이름을 입력하세요. 이 서비스 이름은 [게시된 서비스 표](#published-services)에서 찾을 수 있습니다.
    - 필요시 {{< ui >}}Request message{{< /ui >}}에 Datadog 계정과 연결된 이메일 주소를 입력할 수 있습니다. 이를 통해 Datadog은 요청을 식별하고 필요한 경우 연락할 수 있습니다.
 
-   {{< ui >}}Next: Virtual Network{{< /ui >}}를 선택하여 계속 진행하세요.
+   {{< ui >}}Next: Virtual Network{{< /ui >}}를 선택하여 계속 진행합니다.
 6. {{< ui >}}Create a private endpoint{{< /ui >}} > {{< ui >}}Virtual Network{{< /ui >}} 페이지에서 다음을 구성합니다.
    - {{< ui >}}Networking{{< /ui >}}에서 엔드포인트를 배치할 {{< ui >}}Virtual network{{< /ui >}} 및 {{< ui >}}Subnet{{< /ui >}}을 선택하세요. 일반적으로 프라이빗 엔드포인트에 액세스해야 하는 컴퓨팅 리소스와 동일한 네트워크에 배치합니다.
-   - {{< ui >}}Private DNS integration{{< /ui >}} 아래에서 {{< ui >}}No{{< /ui >}}를 선택하세요.
+   -  {{< ui >}}Private DNS integration{{< /ui >}}에서 {{< ui >}}No{{< /ui >}}를 선택합니다.
 
    {{< ui >}}Next: Tags{{< /ui >}}를 선택하여 계속 진행하세요.
 7. {{< ui >}}Create a private endpoint{{< /ui >}} > {{< ui >}}Tags{{< /ui >}} 페이지에서 필요시 태그를 설정할 수 있습니다. {{< ui >}}Next{{< /ui >}}를 선택합니다.
@@ -51,8 +53,8 @@ Azure Private Link를 구성하여 각 Datadog 수집 서비스에 비공개 IP 
 5. 프라이빗 DNS 영역이 생성된 후 목록에서 해당 영역을 선택합니다.
 6. 패널이 열리면 {{< ui >}}\+ Record set{{< /ui >}}을 선택합니다.
 7. {{< ui >}}Add record set{{< /ui >}} 패널에서 다음을 구성합니다.
-   - {{< ui >}}Name{{< /ui >}}에 `@`을 입력하세요.
-   - {{< ui >}}Type{{< /ui >}}에 대해 {{< ui >}}A - Address record{{< /ui >}}를 선택하세요.
+   -  {{< ui >}}Name{{< /ui >}}에 `@`을 입력합니다.
+   - {{< ui >}}Type{{< /ui >}}에 대해 {{< ui >}}A - Address record{{< /ui >}}를 선택합니다.
    - {{< ui >}}IP address{{< /ui >}}에 이전 섹션 마지막에 기록한 IP 주소를 입력하세요.
 
    {{< ui >}}OK{{< /ui >}}를 선택하여 완료하세요.
@@ -63,7 +65,7 @@ Azure Private Link를 구성하여 각 Datadog 수집 서비스에 비공개 IP 
 
 | DNS 이름 | 리소스 레코드 유형 | IPv4 주소 |
 | -------- |----------------------| ------------ |
-| `(apex)` | A                    | 메트릭 엔드포인트의 IP 주소 |
+| `(apex)` | 메트릭 엔드포인트의 | IP 주소 |
 | `*`      | A                    | 메트릭 엔드포인트의 IP 주소 |
 | `trace`  | A                    | 트레이스 엔드포인트의 IP 주소 |
 
@@ -85,6 +87,8 @@ Azure Private Link를 구성하여 각 Datadog 수집 서비스에 비공개 IP 
 | 트레이스 | `trace-edge-pl-1.d668729c-d53a-419c-b208-9d09a21b0d54.westus2.azure.privatelinkservice` | `agent.us3.datadoghq.com` |
 | Remote Configuration | `fleet-pl-1.37765ebe-d056-432f-8d43-fa91393eaa07.westus2.azure.privatelinkservice` | `config.us3.datadoghq.com` |
 | Database Monitoring | `dbm-metrics-pl-1.e391d059-0e8f-4bd3-9f21-708e97a708a9.westus2.azure.privatelinkservice` | `dbm-metrics-intake.us3.datadoghq.com` |
+
+{{% /site-region %}}
 
 [1]: https://azure.microsoft.com/en-us/products/private-link
 [2]: https://learn.microsoft.com/en-us/azure/private-link/private-link-service-overview

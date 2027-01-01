@@ -470,7 +470,12 @@ The following table contains a non-exhaustive list of out-of-the-box tags associ
 {{% /tab %}}
 {{% tab "Databricks" %}}
 
-**Note**: The Databricks cost integration calculates costs using list prices and usage data. It does not reflect any negotiated or discounted rates.
+The Databricks cost integration calculates costs by multiplying your usage by a per-unit price from Databricks system tables. Each workspace uses one of the following price sources:
+
+- **Account prices**: Used if your service principal can read `system.billing.account_prices` and the table has prices that match any of the workspace's usage. These prices reflect your negotiated rates. Usage without a matching account price is not included in costs.
+- **List prices**: Used if account prices are unavailable for the workspace. These prices come from `system.billing.list_prices` and include public promotional prices, but not your negotiated rates.
+
+To see which price source applies to a cost, use the `dd_pricing_type` tag.
 
 <table>
   <thead>
@@ -507,6 +512,10 @@ The following table contains a non-exhaustive list of out-of-the-box tags associ
     <tr>
       <td><code>custom_tags</code></td>
       <td>Custom tags applied to the usage, usually as key-value pairs for additional metadata or categorization.</td>
+    </tr>
+    <tr>
+      <td><code>dd_pricing_type</code></td>
+      <td>Price source used to calculate the cost: <code>account_price</code> for account prices, or <code>list_price</code> for list prices.</td>
     </tr>
     <tr>
       <td><code>destination_region</code></td>

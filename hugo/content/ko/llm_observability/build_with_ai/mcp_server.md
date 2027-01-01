@@ -509,6 +509,37 @@ Agent Observability MCP 도구는 다음을 위한 AI 지원 워크플로를 활
 
 설정 URL에 포함된 `core` 도구 세트를 통해 AI 에이전트가 Agent Observability 분석과 자연스럽게 연동되는 추가 Datadog 도구에 액세스할 수 있습니다.
 
+### 코드 실행으로 스팬 집계, 순위 지정 및 조인 {#count-rank-and-join-spans-with-code-execution}
+
+어떤 모델의 비용이 가장 많이 드는지 또는 도구 호출에 실패한 대화가 몇 개인지 확인하려면 에이전트가 여러 스팬에 걸쳐 데이터를 집계하고 조인해야 합니다. `search_llmobs_spans`을 페이지별로 넘겨서 확인하려면 많은 도구 호출이 필요하며 에이전트의 컨텍스트를 채우게 됩니다. `core` 도구 세트의 [코드 실행][16]을 사용하면 에이전트가 `dd.llm_observability` 표에 대해 하나의 [DDSQL][17] 쿼리를 실행하여 필요한 행만 가져올 수 있습니다. `datadog/ddsql` 스킬은 에이전트에게 표의 필드와 예제 쿼리를 제공합니다.
+
+예를 들어, 지난 하루 동안 한 애플리케이션에 대한 LLM 호출 및 모델별 예상 비용은 다음과 같습니다.
+
+```sql
+SELECT model, COUNT(*) AS llm_calls, SUM(cost) / 1e9 AS cost_usd
+FROM dd.llm_observability(
+  columns => ARRAY['@meta.model_name', '@metrics.estimated_total_cost'],
+  event_type => 'spans',
+  filter => '@ml_app:customer-support-bot @meta.span.kind:llm @_dd.scope:llmobs',
+  from_timestamp => NOW() - INTERVAL '1 day',
+  to_timestamp => NOW()
+) AS (model VARCHAR, cost BIGINT)
+GROUP BY model
+ORDER BY cost_usd DESC
+```
+
+이러한 쿼리 작성 및 검토 시:
+
+- 오프라인 실험 스팬을 제외하려면 `filter`에 `@_dd.scope:llmobs`을 추가합니다.
+- 스팬 오류에는 `@status` (`ok` 또는 `error`)을 사용합니다. `status` 열은 로그 수준이며 스팬의 오류 상태가 아닙니다.
+- 비용 필드는 나노달러 단위입니다. USD로 변환하려면 `1e9`로 나눕니다.
+- 25,600자를 초과하는 입력 및 출력 값은 잘립니다. 전체 텍스트를 보려면 `get_llmobs_span_content`을 사용합니다.
+
+다음과 같은 프롬프트를 사용해 보세요.
+
+- 지난 7일간의 `customer-support-bot`에 대해 코드 실행과 DDSQL을 사용하여 도구 호출에 실패한 대화 수와 해당 대화의 총 예상 비용을 집계합니다.
+- 지난 하루 동안의 오류율을 기준으로 `customer-support-bot`의 도구에 순위를 매기고 호출 횟수를 함께 표시합니다.
+
 ### 분석을 Datadog Notebooks로 내보내기 {#export-analysis-to-datadog-notebooks}
 
 `core` 도구 세트에는 `create_datadog_notebook` 및 `edit_datadog_notebook`이 포함되어 있어 AI 에이전트가 분석 결과에서 직접 [Datadog Notebooks][3]를 생성할 수 있습니다. 에이전트 채팅에서 얻은 분석 결과를 트레이스 및 오프라인 실험과 함께 Datadog에 저장되는 협업 및 공유 가능한 노트북으로 내보낼 수 있습니다.
@@ -542,3 +573,5 @@ Notebooks는 비교 차트나 사분면 플롯과 같이 표준 Datadog 위젯 �
 [13]: /ko/account_management/personal-access-tokens/
 [14]: /ko/account_management/service-access-tokens/
 [15]: /ko/mcp_server/setup/#authentication
+[16]: /ko/mcp_server/code_execution/
+[17]: /ko/ddsql_reference/

@@ -11,9 +11,9 @@ aliases:
 - /fr/workflows/logic_actions
 - /fr/service_management/workflows/actions_catalog/logic_actions/
 - /fr/service_management/workflows/actions/flow_control
-description: Ajoutez une logique de contrôle aux workflows en utilisant des conditions
-  if, des instructions switch, des boucles, des intervalles de sommeil et des actions
-  de branchement.
+description: Ajoutez une logique de contrôle aux workflows en utilisant des décisions
+  IA, des conditions if, des instructions switch, des boucles, des intervalles de
+  pause et des actions de branchement.
 disable_toc: false
 further_reading:
 - link: /integrations/
@@ -23,7 +23,25 @@ is_beta: false
 title: Logique de workflow
 type: workflows
 ---
-Utilisez [Logic actions][1] pour ajouter une logique de contrôle à votre workflow. Par exemple, vous pouvez créer un branchement à partir d'une condition, effectuer une action de manière itérative, inclure un intervalle de pause, et plus encore.
+{{< site-region region="gov2" >}}
+<div class="alert alert-info">Workflow Automation est en préversion sur votre site Datadog sélectionné ({{< region-param key=dd_site_name >}}).</div>
+{{< /site-region >}}
+
+Utilisez [Logic actions][1] pour ajouter une logique de contrôle à votre workflow. Par exemple, vous pouvez prendre une décision IA, créer un branchement à partir d'une condition, effectuer une action de manière itérative, inclure un intervalle de pause, et bien plus encore.
+
+## Décision {#decision}
+
+L'action {{< ui >}}Decision{{< /ui >}} prend une décision qu'une condition fixe ne peut pas prendre. Par exemple, elle peut choisir l'équipe qui gère une alerte ou évaluer la gravité d'un ticket de support. Elle évalue une ou plusieurs questions par rapport au contexte que vous fournissez dans {{< ui >}}State{{< /ui >}} et renvoie une réponse pour chaque question. Une action Decision expire après 60 secondes et accepte des requêtes jusqu'à 1 Mio. Chaque organisation peut envoyer jusqu'à 100 000 jetons d'entrée par minute.
+
+| Type de question | Utilisez-le pour | Réponse |
+|---|---|---|
+| `noul` | Répondre à une question par oui ou par non. | `noul` : la probabilité que la réponse soit oui, de 0 à 1 |
+| `choice` | Choisir parmi plusieurs options nommées. | `choice` : l'option sélectionnée, plus `probabilities` pour chaque option |
+| `score` | Évaluer par rapport à des niveaux ordonnés, tels que la gravité de faible à critique. | `score` : le score numérique, plus `legend` et `probabilities` pour chaque niveau |
+
+Utilisez les réponses comme entrée pour une [If condition](#if-condition) ou une [Switch statement](#switch-statement). Chaque réponse est disponible à l'emplacement `Steps.<step_name>.answers.<question_name>`. Par exemple, une instruction Switch statement peut orienter le flux selon `{{ Steps.Decision.answers.team.choice }}`.
+
+{{< img src="actions/workflows/actions/flow_control/decision.png" alt="Le canevas de workflow avec une action Decision sélectionnée et l'onglet de configuration ouvert. Le champ State contient le contexte des étapes précédentes, et une question de choix demande quelle limite de mémoire appliquer." >}}
 
 ## If condition {#if-condition}
 

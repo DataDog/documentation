@@ -766,8 +766,6 @@ Share the content of the {{< ui >}}Log stream{{< /ui >}} with [Datadog Support][
 
 If you [store your API key in Azure Key Vault](#store-your-api-key-in-azure-key-vault) and no data appears in Datadog, check that the reference resolves. If it doesn't, App Service passes the literal `@Microsoft.KeyVault(...)` string as the API key, and Datadog rejects the data with a `403` error. To check the reference's status, see [Troubleshoot Key Vault references][11].
 
-If Automatic Scaling is enabled on the App Service Plan and you see unrelated traces merged together, Azure platform health probes (`User-Agent: HttpScaleManager`) might carry stale W3C trace context. If all callers to the app are Datadog-instrumented, set `DD_TRACE_PROPAGATION_STYLE_EXTRACT=datadog` on the affected app to restrict trace context extraction to Datadog's format. For apps with callers that aren't Datadog-instrumented, this setting causes Datadog to ignore their W3C trace context, breaking those requests into disconnected traces instead of merging them into the parent trace.
-
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}

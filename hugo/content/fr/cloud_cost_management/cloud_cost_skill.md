@@ -35,6 +35,7 @@ further_reading:
   tag: Blog
   text: Répondez plus rapidement à toute question sur les coûts avec la compétence
     Cloud Cost dans Bits Chat
+site_support_id: bits_ai
 title: Cloud Cost Skill dans Bits Chat
 ---
 ## Présentation {#overview}
@@ -47,7 +48,7 @@ La compétence Cloud Cost est le workflow d'analyse de Cloud Cost Management dan
 - Comparer les dépenses réelles et les prévisions par rapport aux [budgets][5]
 - Trouver des opportunités d'économies dans une équipe, un service ou un autre périmètre, chacune avec un responsable, des économies estimées et des preuves à l'appui
 - Corréler les changements de coûts avec des métriques d'observabilité, telles que le CPU, la mémoire, le volume de requêtes ou la taille du stockage
-- Créer des [Notebooks][15] qui consignent une investigation en vue de sa transmission ou d'une consultation ultérieure
+- Créer des [Notebooks][15] pour consigner une investigation en vue de la transmettre ou de la consulter ultérieurement
 
 ## Prérequis {#prerequisites}
 
@@ -57,7 +58,7 @@ Pour utiliser la compétence Cloud Cost dans Bits Chat, vous devez :
 - Avoir ces autorisations :
   - Autorisation [Bits Chat Access][7]
   - Autorisations [Cloud Cost Management permissions][8] pour les données sur lesquelles vous posez des questions
-  - (Facultatif) [Autorisations relatives aux notebooks][9], si vous souhaitez créer ou modifier des [Notebooks][15] d'investigation
+  - (Facultatif) [Autorisations de notebook][9], si vous souhaitez créer ou modifier des [Notebooks][15] d'investigation
 
 ## Démarrer une investigation avec la compétence Cloud Cost {#start-an-investigation-with-the-cloud-cost-skill}
 
@@ -65,9 +66,9 @@ Pour utiliser la compétence Cloud Cost dans Bits Chat, vous devez :
 
 Lorsque vous souhaitez démarrer une investigation, par exemple pour une [anomalie de coût][3], cliquez sur {{< ui >}}Investigate{{< /ui >}} ou {{< img src="bits_ai/dev_agent/twinkling_stars_icon.png" inline="true" style="width:24px">}} (l'icône des étoiles scintillantes) pour ouvrir la compétence Cloud Cost.
 
-Alternativement, vous pouvez cliquer sur {{< ui >}}Ask Bits{{< /ui >}} en haut à droite de la barre de navigation sur n'importe quelle page Datadog pour ouvrir Bits Chat et poser une question sur les coûts.
+Vous pouvez également cliquer sur {{< ui >}}Ask Bits{{< /ui >}} en haut à droite de la barre de navigation sur n'importe quelle page Datadog pour ouvrir Bits Chat et poser une question sur les coûts.
 
-Pour trouver des opportunités d'économies, cliquez sur {{< ui >}}Optimize{{< /ui >}} sur la page [Cloud Cost Recommendations][17]. Pour plus d'informations, consultez la section [Analyse des économies](#savings-analysis).
+Pour trouver des opportunités d'économies, cliquez sur {{< ui >}}Optimize{{< /ui >}} sur la page [Cloud Cost Recommendations][17]. Pour plus d'informations, consultez la section [Savings analysis](#savings-analysis).
 
 Exemples de prompts :
 
@@ -83,7 +84,7 @@ Lorsque vous enquêtez sur une variation de coût avec la compétence Cloud Cost
 
 - Un graphique des coûts quotidiens pour les périodes de référence et d'investigation
 - La période de référence, la période d'investigation, le montant total en dollars et le pourcentage de variation, ainsi que l'impact annuel projeté le cas échéant
-- Des éléments de contexte sur les tarifs et l'utilisation pour aider à distinguer les variations de prix des variations de consommation
+- Des éléments de contexte sur les tarifs et l'utilisation pour aider à distinguer les changements de prix des changements de consommation
 - Une attribution par propriétaire ou par équipe basée sur vos tags de coût
 
 {{< img src="cloud_cost/cc_skill_cost_summary.png" alt="Résumé de l'enquête de Bits Chat montrant une analyse initiale." style="width:60%;" >}}
@@ -91,7 +92,7 @@ Lorsque vous enquêtez sur une variation de coût avec la compétence Cloud Cost
 Après le résumé initial, Bits Chat peut :
 
 - Trouver les principaux services, comptes, régions, ressources ou tags à l'origine du changement
-- Corréler la variation de coût avec des métriques telles que les requêtes CPU, les requêtes mémoire, le nombre de requêtes, la taille des buckets ou l'utilisation de la base de données
+- Corréler la variation de coût avec des métriques telles que les demandes de CPU et de mémoire, le nombre de requêtes, la taille des buckets ou l'utilisation de la base de données
 - Trouver les budgets associés et comparer les dépenses réelles ou prévues aux objectifs des budgets
 - Créer un notebook Datadog pour que l'équipe responsable du service puisse confirmer les résultats et agir en conséquence
 - Consigner l'investigation dans un notebook pour vos archives
@@ -103,7 +104,7 @@ Après avoir configuré [Budgets][5], utilisez la compétence Cloud Cost dans Bi
 - Dépenses réelles par rapport au montant du budget
 - Dépenses prévues par rapport au montant du budget
 - Quel périmètre de coût un budget couvre, en fonction des filtres du budget
-- Quels postes du budget, équipes, services ou fournisseurs contribuent à un dépassement
+- Quelles entrées budgétaires, équipes, services ou fournisseurs contribuent à un dépassement
 
 Après le résumé initial, Bits Chat peut :
 
@@ -117,16 +118,16 @@ Après le résumé initial, Bits Chat peut :
 Demandez à Bits Chat de trouver des opportunités d'économies au sein d'une équipe, d'un service ou d'un autre périmètre, ou cliquez sur {{< ui >}}Optimize{{< /ui >}} dans la barre de filtre de la page [Cloud Cost Recommendations][17]. Bits Chat examine les données de coût et d'utilisation du périmètre, puis résume les opportunités d'économies qu'il identifie. Le résumé comprend généralement :
 
 - Le coût annuel actuel du périmètre et le total des économies annuelles estimées
-- Un tableau des opportunités d'économies, chacune avec une équipe responsable, les économies annuelles estimées et les évaluations **Effort**, **Risk** et **Confidence**
+- Un tableau des opportunités d'économies, indiquant pour chacune l'équipe responsable, les économies annuelles estimées et les évaluations **Effort**, **Risk** et **Confidence**
 - Éléments de travail [Work Management][18] existants, tickets Jira et Cloud Cost Recommendations associés pour le périmètre
 
 Après le résumé initial, Bits Chat peut :
 
-- Expliquer les éléments justifiant chaque opportunité d'économie
+- Expliquer les preuves justifiant toute opportunité d'économie
 - Créer un élément de travail ou un [notebook][15] avec une description détaillée pour chaque équipe responsable
 - Afficher les descriptions complètes dans la conversation
 
-## Utilisez le Datadog MCP Server pour l'analyse des coûts {#use-the-datadog-mcp-server-for-cost-analysis}
+## Utiliser le Datadog MCP Server pour l'analyse des coûts {#use-the-datadog-mcp-server-for-cost-analysis}
 
 Le [Datadog MCP Server][10] permet aux agents IA externes d'interroger les données Datadog. Ceci est utile lorsque vous souhaitez poser des questions sur les coûts depuis un IDE, un assistant basé sur un terminal ou un workflow IA personnalisé.
 
@@ -151,10 +152,10 @@ L'ensemble d'outils `core` fournit les outils de métriques qui peuvent interrog
 
 | Outil MCP                          | Utilisation                                 |
 | --------------------------------- | ------------------------------------- |
-| [`get_datadog_metric`][12]         | Interrogez les métriques de coût, comparez les périodes et regroupez les coûts par fournisseur, service, équipe, compte, ressource ou tag. |
-| [`get_datadog_metric_context`][13] | Découvrez les métadonnées, les clés de tag disponibles et les valeurs de tag pour une métrique de coût avant de l'interroger.               |
+| [`get_datadog_metric`][12]         | Interroger les métriques de coût, comparer les périodes et regrouper les coûts par fournisseur, service, équipe, compte, ressource ou tag. |
+| [`get_datadog_metric_context`][13] | Découvrir les métadonnées, les clés de tag disponibles et les valeurs de tag pour une métrique de coût avant de l'interroger.               |
 
-Demandez à votre agent de définir `use_cloud_cost` sur `true` pour les métriques Cloud Cost Management, telles que `all.cost`, `aws.cost.*`, `azure.cost.*`, `gcp.cost.*`, `oci.cost.*`, `custom.cost.*` ou `datadog.cost.*`. Pour les métriques d'observabilité qui expliquent une variation de coût, telles que le CPU Kubernetes ou la taille d'un bucket S3, utilisez le comportement de requête de métrique standard.
+Demandez à votre agent de définir `use_cloud_cost` sur `true` pour les métriques Cloud Cost Management, telles que `all.cost`, `aws.cost.*`, `azure.cost.*`, `gcp.cost.*`, `oci.cost.*`, `custom.cost.*` ou `datadog.cost.*`. Pour les métriques d'observabilité qui expliquent une variation de coût, telles que le CPU Kubernetes ou la taille d'un bucket S3, utilisez le comportement standard des requêtes de métriques.
 
 Exemples de prompts pour l'ensemble d'outils `core` :
 

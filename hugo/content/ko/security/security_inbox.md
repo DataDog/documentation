@@ -1,22 +1,22 @@
 ---
 further_reading:
 - link: /security/automation_pipelines/security_inbox
-  tag: 문서
+  tag: 설명서
   text: Add to Security Inbox 규칙
 - link: /security/automation_pipelines/set_due_date
-  tag: 문서
-  text: 기한 규칙 설정하기
+  tag: 설명서
+  text: 마감일 규칙 설정
 - link: /security/cloud_security_management
-  tag: 문서
+  tag: 설명서
   text: Cloud Security에 대해 자세히 알아보기
 - link: /security/code_security/
-  tag: 문서
+  tag: 설명서
   text: Code Security에 대해 자세히 알아보기
 - link: /security/application_security/
-  tag: 문서
+  tag: 설명서
   text: App and API Protection에 대해 자세히 알아보기
 - link: /security/default_rules/#all
-  tag: 문서
+  tag: 설명서
   text: 기본 제공 탐지 규칙
 - link: https://www.datadoghq.com/blog/security-inbox-prioritization/
   tag: 블로그
@@ -138,7 +138,7 @@ Security Inbox는 먼저 발견 결과의 중증도를 고려하고, 그다음 �
 
 <div class="alert alert-info">열 옵션은 그룹화되지 않은 표와 확장된 그룹 내의 표에서 사용할 수 있습니다. 그룹화된 보기의 외부 표에서는 사용할 수 없습니다.</div>
 
-### 저장된 보기 {#saved-views}
+### Saved Views {#saved-views}
 
 현재 필터, 그룹화 및 열 조합을 저장된 보기로 저장하여 나중에 다시 열거나 팀과 공유할 수 있습니다. 저장된 보기는 **Views** 사이드바에 나열됩니다.
 
@@ -147,7 +147,7 @@ Security Inbox는 먼저 발견 결과의 중증도를 고려하고, 그다음 �
 표 위의 **Export**를 클릭하여 발견 결과를 다른 도구로 내보냅니다.
 
 - **Export to Sheets**: 더 심층적인 분석과 보고를 위해 발견 결과를 [Datadog Sheets][21]로 전송합니다.
-- **DDSQL 편집기에서 열기**: 복잡한 집계 및 사용자 지정 분석을 위해 [DDSQL 편집기][22]에서 해당 쿼리를 엽니다.
+- **DDSQL Editor에서 열기**: 복잡한 집계 및 사용자 지정 분석을 위해 [DDSQL Editor][22]에서 해당 쿼리를 엽니다.
 - **Download as CSV**: 발견 결과를 CSV 파일로 다운로드합니다.
 - **cURL로 복사**: 해당 API 요청을 클립보드에 복사합니다.
 
@@ -164,33 +164,38 @@ Security Inbox는 먼저 발견 결과의 중증도를 고려하고, 그다음 �
 
 그룹화되지 않은 표와 확장된 그룹 내에서 대량 선택을 사용할 수 있습니다. 발견 결과를 클릭하여 사이드 패널을 열면 해당 발견 결과 유형의 전체 탐지 세부 정보와 수정 지침이 표시됩니다.
 
+## 수정 사항별로 결과 그룹화{#group-findings-by-fix}
+
+**Remediations** 탭은 리포지토리의 패키지 업그레이드 하나 또는 컨테이너 이미지 업데이트 하나와 같이 결과를 해결하는 수정 사항별로 결과를 그룹화합니다. 자세한 내용은 [Remediation Inbox][26]를 참조하세요.
+
 ## Security Inbox 보고 {#report-on-your-inbox}
 
-**Reporting** 탭에는 시간 경과에 따른 Security Inbox 추세를 보여주는 대시보드가 표시되므로 수정 작업이 탐지 속도를 따라가고 있는지 추적할 수 있습니다.
+**Dashboard** 탭에는 시간 경과에 따른 Security Inbox 추세가 표시되므로 수정 작업이 탐지 속도를 따라가고 있는지 추적할 수 있습니다.
 
-## 보안 컨텍스트 맵을 사용한 취약성 식별 및 완화 {#use-the-security-context-map-to-identify-and-mitigate-vulnerabilities}
+## Context Graph로 공격 경로 조사{#investigate-attack-paths-with-context-graph}
 
-[Attack Paths](#supported-finding-types)의 보안 컨텍스트 맵은 잠재적 침해 지점을 식별하고 해결하는 데 도움이 되는 포괄적인 보기를 제공합니다. 이 맵은 공격자가 악용할 수 있는 상호 연결된 구성 오류, 권한 격차 및 취약성을 매핑합니다.
+지원되는 Cloud Security 공격 경로 결과의 경우, 결과 측면 패널의 **Context Graph**에 탐지된 위험과 관련된 리소스 및 관계가 표시됩니다.
 
-주요 기능은 다음과 같습니다.
+1. **Finding Type** 목록에서 **attack_path** 옆의 **Only**를 클릭하여 Security Inbox 결과를 필터링합니다.
+1. 결과를 클릭하여 측면 패널에서 확인합니다. Security Inbox에 그룹화가 적용된 경우, 그룹을 열고 그룹 내의 결과를 클릭하여 확인합니다.
+1. **Context Graph**로 스크롤하여 결과와 관련된 리소스 및 관계를 검사합니다.
 
-- **Risk assessment**: 이 맵을 통해 보안 팀은 취약성과 구성 오류가 미치는 광범위한 영향을 평가할 수 있습니다. 여기에는 액세스 경로 및 권한과 같은 보안 정책을 업데이트해야 하는지 평가하고, 특히 영향 범위 내의 민감한 데이터가 위험에 노출된 경우 이러한 노출이 규정 준수에 미치는 영향을 파악하는 작업이 포함됩니다.
-- **Actionable context for immediate response**: 이 맵에는 서비스 소유권 정보 및 기타 관련 컨텍스트가 포함되어 있어 팀이 충분한 정보를 바탕으로 실시간 의사결정을 내릴 수 있습니다. 팀은 도구를 전환하지 않고도 맵에서 직접 통합 워크플로를 실행하고, 보안 문제 링크를 공유하며, 리소스의 AWS 콘솔 보기에 액세스하여 효율적으로 수정할 수 있습니다.
+{{< img src="security/csm/security_graph.png" alt="AWS EC2 인스턴스, IAM 역할 및 S3 버킷 간의 관계를 보여주는 그래프" width="100%">}}
 
-{{< img src="security/security_context_map.png" alt="심각한 구성 오류가 있는 공개 액세스 가능 AWS EC2 인스턴스를 보여주는 보안 컨텍스트 맵" width="100%">}}
+그래프와 결과에 대한 설명 및 수정 지침을 함께 사용하여 위험을 파악하고 수정 계획을 세웁니다. 자세한 내용은 [Security Graph로 공격 경로 조사][25]를 참조하세요.
 
 ## Security Inbox 사용자 지정 {#customize-security-inbox}
 
 [Automation Pipelines][13]를 사용하면 Security Inbox에 어떤 항목이 추가되는지와 각 발견 결과의 수정 기한을 결정하는 규칙을 구성할 수 있습니다. 자동화를 사용하여 다음 작업을 수행할 수 있습니다.
 
 - **기본적으로 캡처되지 않은 발견 결과 다시 표시**: 사용자 지정 규칙을 사용하여 기본 규칙과 일치하지 않는 발견 결과를 강조 표시함으로써 중요한 결과를 놓치지 않도록 합니다.
-- **규정 준수 강화 및 주요 시스템 문제 해결**: 심각도와 관계없이 규정 준수나 중요한 비즈니스 시스템에 영향을 미치는 문제를 해결합니다.
+- **규정 준수 강화 및 주요 시스템 문제 해결**: 심각도와 관계없이 규정 준수 또는 중요한 비즈니스 시스템에 영향을 미치는 문제를 해결합니다.
 - **현재 위험 우선순위 지정**: 인시던트 후의 ID 위험이나 업계 전반의 취약성과 같은 즉각적인 위협에 집중합니다.
 - **수정 기한 강제**: 중증도별로 기한을 지정하여 기한이 지난 작업을 팀 전체에서 확인할 수 있도록 합니다.
 
 자세한 내용은 [Add to Security Inbox 규칙][11] 및 [기한 규칙 설정][12]을 참조하세요.
 
-## 추가 자료 {#further-reading}
+## Further Reading {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -218,3 +223,5 @@ Security Inbox는 먼저 발견 결과의 중증도를 고려하고, 그다음 �
 [22]: /ko/ddsql_editor/
 [23]: /ko/security/assignee_management/
 [24]: https://app.datadoghq.com/security/configuration/findings-automation?opened-sections=add_to_inbox
+[25]: /ko/security/cloud_security_management/security_graph/
+[26]: /ko/security/remediation_inbox/

@@ -1,7 +1,7 @@
 ---
 aliases:
 - /ko/tracing/guide/adaptive_sampling
-description: 서비스 엔드포인트에 대한 가시성을 유지하면서 특정 예산에 맞춰 샘플링 비율을 자동으로 조정합니다.
+description: 서비스 엔드포인트에 대한 가시성을 유지하면서 특정 타겟에 맞춰 샘플링 비율을 자동으로 조정합니다.
 disable_toc: false
 further_reading:
 - link: /tracing/trace_pipeline/ingestion_mechanisms
@@ -9,21 +9,21 @@ further_reading:
   text: 수집 메커니즘
 - link: /tracing/trace_pipeline/ingestion_controls
   tag: 설명서
-  text: Ingestion Controls
+  text: 수집 제어
 - link: https://www.datadoghq.com/architecture/optimizing-distributed-tracing-best-practices-for-remaining-within-budget-and-capturing-critical-traces/
   tag: 아키텍처 센터
-  text: '분산 트레이싱 최적화: 예산 범위 내에서 중요 트레이스를 캡처하기 위한 모범 사례'
+  text: '분산 트레이스 최적화: 예산 범위 내에서 중요 트레이스를 캡처하기 위한 모범 사례'
 site_support_id: adaptive_sampling
 title: 적응형 샘플링
 ---
 ## 개요 {#overview}
 
-Datadog **적응형 샘플링**은 특정 예산(수집된 기가바이트)에 근접한 수준을 유지하면서 더 관련성 높은 트레이스를 캡처하는 데 도움이 됩니다.
+Datadog **적응형 샘플링**은 특정 타겟(수집된 기가바이트)에 근접한 수준을 유지하면서 더 관련성 높은 트레이스를 캡처하는 데 도움이 됩니다.
 
 적응형 샘플링을 샘플링 전략으로 선택하면 하나 이상의 서비스에 대한 트레이스 수집의 월간 타겟 볼륨을 선택하게 됩니다. 이를 통해 이러한 서비스의 소비량이 월말에 타겟 볼륨과 일치하도록 보장하면서 엔드포인트에 대한 가시성을 유지할 수 있습니다.
 
 적응형 샘플링은 [Remote Configuration][3]과 기존 [샘플링 규칙][7] 메커니즘을 사용하여 각 환경, 서비스 및 리소스 조합에 대한 샘플링 비율을 동적으로 조정합니다. 이를 통해 다음을 수행할 수 있습니다.
-- 지정된 월간 예산에 맞춥니다.
+- 지정된 월간 타겟에 맞춥니다.
 - 각 서비스, 리소스 및 환경 조합에 대해 5분마다 최소 하나의 트레이스를 캡처하여 트래픽이 적은 서비스 및 엔드포인트에 대한 가시성을 보장합니다.
 
 서비스가 적응형 샘플링을 사용하도록 구성하려면 아래 나열된 지침을 따르세요.
@@ -31,7 +31,7 @@ Datadog **적응형 샘플링**은 특정 예산(수집된 기가바이트)에 �
 ## 요구 사항 {#requirements}
 
 - Datadog Agent[7.53.0][2] 이상.
-- Agent에 [Remote Configuration][3]이 활성화됨.
+- Agent에 활성화된 [Remote Configuration][3].
 - `APM Remote Configuration Write` [권한][4].  
    **참고**: 해당 권한이 없는 경우, Datadog 관리자에게 조직 설정에서 권한을 업데이트해 달라고 요청하세요.
 
@@ -75,25 +75,25 @@ Datadog **적응형 샘플링**은 특정 예산(수집된 기가바이트)에 �
 
 적응형 샘플링을 시작하려면 먼저 타겟 전략 설정을 선택해야 합니다.
 
-- {{< ui >}}Set Budget by Number of APM Hosts{{< /ui >}}: 할당량 및 온보딩된 서비스 수에 비례하는 예산을 구성합니다(예: APM 호스트 수 기준).
-- {{< ui >}}Set Budget by Data Volume{{< /ui >}}: 기가바이트 단위로 월간 고정 타겟을 구성합니다.
+- {{< ui >}}Set Target by Number of APM Hosts{{< /ui >}}: 할당량 및 온보딩된 서비스 수에 비례하는 타겟을 구성합니다(예: APM hosts 수 기준).
+- {{< ui >}}Set Target by Data Volume{{< /ui >}}: 기가바이트 단위로 월간 고정 타겟을 구성합니다.
 
 
-|          | APM 호스트 수별 예산                                                                                                              | 데이터 볼륨별 예산                                                                 |
+|          | APM hosts 수별 타겟                                                                                                              | 데이터 볼륨별 타겟                                                                 |
 |----------|--------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
-| **장점** | APM 호스트 수 및 온보딩된 서비스 수에 따라 확장되며, 한 번만 설정하면 됩니다.                                                 | 예산을 초과하지 않도록 보장합니다.                                                      |
-| **단점** | Datadog에 APM 데이터를 보고하는 호스트 수에 따라 달라질 수 있으므로 특정 볼륨 이하로 유지하려는 경우에는 적합하지 않습니다. | 새 서비스를 적응형 샘플링에 온보딩할 때마다 예산을 편집해야 합니다. |
+| **장점** | APM hosts 수 및 온보딩된 서비스 수에 따라 확장되며, 한 번만 설정하면 됩니다.                                                 | 타겟 내에서 유지하도록 돕습니다.                                                      |
+| **단점** | Datadog에 APM 데이터를 보고하는 호스트 수에 따라 달라질 수 있으므로 특정 볼륨 이하로 유지하려는 경우에는 적합하지 않습니다. | 새 서비스를 적응형 샘플링에 온보딩할 때마다 타겟을 편집해야 합니다. |
 
 적응형 샘플링 월간 타겟을 설정하려면 다음을 수행하세요.
 1. [Ingestion Control][18] 페이지로 이동합니다.
 2. {{< ui >}}Manage Adaptive Sampling Target{{< /ui >}}을 클릭합니다.
   {{< img src="/tracing/guide/adaptive_sampling/adaptive_sampling_target_cta.png" alt="적응형 샘플링 타겟 설정을 위한 클릭 유도 문구" style="width:100%;">}}
 3. 샘플링을 위한 타겟 전략을 선택합니다.
-   - [APM 호스트 수별 예산 설정](#set-budget-by-number-of-apm-hosts-recommended)
-   - [데이터 볼륨별 예산 설정](#set-budget-by-data-volume)
+   - [APM hosts 수별 타겟 설정](#set-target-by-number-of-apm-hosts-recommended)
+   - [데이터 볼륨별 타겟 설정](#set-target-by-data-volume)
 4. {{< ui >}}Apply{{< /ui >}}를 클릭합니다.
 
-### APM 호스트 수별 예산 설정(권장) {#set-budget-by-number-of-apm-hosts-recommended}
+### APM hosts 수별 타겟 설정(권장) {#set-target-by-number-of-apm-hosts-recommended}
 
 {{< img src="/tracing/guide/adaptive_sampling/percentage_based_target_setting.png" alt="백분율 기반 타겟 설정" style="width:100%;">}}
 
@@ -107,12 +107,12 @@ Datadog **적응형 샘플링**은 특정 예산(수집된 기가바이트)에 �
 
 해당 월간 타겟 볼륨은 30분마다 다시 계산됩니다.
 
-### 데이터 볼륨별 예산 설정 {#set-budget-by-data-volume}
+### 데이터 볼륨별 타겟 설정 {#set-target-by-data-volume}
 
 {{< img src="/tracing/guide/adaptive_sampling/volume_based_target_setting.png" alt="볼륨 기반 타겟 설정" style="width:100%;">}}
 
-적응형 샘플링에 첫 번째 서비스를 구성하는 경우, 수집 볼륨 타겟이 `>0`인지 확인하세요. 후속 서비스의 경우, 새 서비스가 온보딩된 후 새로운 볼륨을 고려하여 할당된 예산을 늘려야 합니다.  
-  <div class="alert alert-info">구성된 예산은 적응형 샘플링에 등록된 서비스에만 할당됩니다. 여기에는 적응형 샘플링에 등록되지 않은 서비스, 로컬 샘플링 규칙 또는 Agent나 SDK에서 로컬로 구성된 기타 <a href="/tracing/trace_pipeline/ingestion_mechanisms#in-the-agent">샘플링 메커니즘</a>에서 수집된 볼륨은 포함되지 않습니다.</div>
+첫 번째 서비스에 적응형 샘플링을 구성하는 경우, 수집 볼륨 타겟을 `0`보다 큰 값으로 설정합니다. 후속 서비스의 경우, 새 서비스가 온보딩된 후 새로운 볼륨을 고려하여 할당된 타겟을 늘려야 합니다.  
+  <div class="alert alert-info">구성된 타겟은 적응형 샘플링에 온보딩된 서비스에만 할당됩니다. 여기에는 적응형 샘플링에 온보딩되지 않은 서비스, 로컬 샘플링 규칙 또는 Agent나 SDK에서 로컬로 구성된 기타 <a href="/tracing/trace_pipeline/ingestion_mechanisms#in-the-agent">샘플링 메커니즘</a>에서 수집된 볼륨은 포함되지 않습니다.</div>
 
 ## 서비스에 대한 적응형 샘플링 구성 {#configure-adaptive-sampling-for-a-service}
 

@@ -54,7 +54,7 @@ OpenTelemetry コレクターを使用して、Datadog にトレース、メト�
 
 このセットアップでは、ベアメタル、VM、Docker、および Kubernetes がサポートされています。サポートされているマネージド Kubernetes ディストリビューションには、Amazon EKS (Auto Mode を含む)、Google GKE (Standard および Autopilot)、Azure AKS (Automatic を含む) があります。
 
-このセットアップでは、ECS Fargate、EKS Fargate、AWS Lambda などのサーバーレスまたはタスクベースのコンテナランタイムはサポートされていません。サポートされている Datadog 機能については、[機能の互換性の表][7]で、**OTel SDK + アップストリームの OpenTelemetry コレクター**を参照してください。
+このセットアップでは、ECS Fargate、EKS Fargate、AWS Lambda などのサーバーレスまたはタスクベースのコンテナランタイムはサポートされていません。サポートされている Datadog 機能については、アップストリームの OpenTelemetry SDK およびアップストリームの OpenTelemetry Collector の[機能の互換性][7]を参照してください。
 
 - [OpenTelemetry コレクター Contrib][1] v0.154.0 以降
 - [Datadog API キー][2]
@@ -270,7 +270,7 @@ DD_SITE=<YOUR_DD_SITE> DD_API_KEY=<YOUR_API_KEY> \
 
 コレクターを起動する前に、以下の環境変数を設定します。
 
-- `DD_API_KEY` と `DD_SITE`
+- `DD_API_KEY`および`DD_SITE`
 - `OTEL_RESOURCE_ATTRIBUTES`: コレクターはコンテナ内からホスト情報を検出できないため、ここで指定してください (例: `host.name=<YOUR_HOST_NAME>`)。
 
 ```yaml
@@ -530,7 +530,7 @@ docker run \
 
 コレクター Pod spec で以下の環境変数を設定します。その際、指定されている場合には Kubernetes downward API を使用してください。
 
-- `DD_API_KEY` と `DD_SITE`
+- `DD_API_KEY`および`DD_SITE`
 - `K8S_NODE_NAME`: `kubelet_stats` レシーバーによって使用される Kubernetes ノードの名前。`spec.nodeName` フィールドから設定してください。
 - `MY_POD_IP`: `health_check` エクステンションによって使用される Pod IP。`status.podIP` フィールドから設定してください。
 - `OTEL_RESOURCE_ATTRIBUTES`: コントローラーはコンテナ内からホスト名を特定できないため、ここにホスト情報を指定します (例: `k8s.node.name=$(K8S_NODE_NAME)`)。`$(VAR)` 構文は Kubernetes によって展開されるため、シェルではなく Pod spec でこれを設定してください。
@@ -873,7 +873,7 @@ processors:
 
 ### 3. アプリケーションを構成する {#3-configure-your-application}
 
-OpenTelemetry によりインスツルメントされたアプリケーションが、コレクターにデータ送信するように構成します。コレクターを指し示すように `OTEL_EXPORTER_OTLP_ENDPOINT` 環境変数を設定します。
+OpenTelemetry によりインスツルメントされたアプリケーションが、コレクターにデータ送信するように構成します。アプリケーションにまだインスツルメンテーションを導入していない場合は、[アプリケーションにインスツルメンテーションを導入する][502]を参照してください。コレクターを指し示すように `OTEL_EXPORTER_OTLP_ENDPOINT` 環境変数を設定します。
 
 {{< tabs >}}
 {{% tab "ホスト" %}}
@@ -969,7 +969,7 @@ GKE Autopilot および AKS Automatic では、ホストポートは許可され
 }
 ```
 
-<div class="alert alert-info"> <code>trace_metrics.instrumentation_metrics_calc</code> フィールドと <code>raw_instrumentation_metrics_drop</code> フィールドにより、HTTP インスツルメンテーションのメトリクスが APM トレースメトリクスの強化のために使用されるかどうか、および Datadog がそれらをカスタムメトリクスとして保持するかどうかが制御されます。この <code>instrumentation_metrics_calc</code> を <code>span_metrics</code> コネクタとともに有効にしないでください。このようにすると、Datadog が両方のソースからのトレースメトリクスを計算するためです。これらのフィールドの各組み合わせについては、<a href="/opentelemetry/integrations/trace_metrics/#use-http-metrics-from-the-sdk">トレースメトリクス</a>を参照してください。</div>
+<div class="alert alert-info"> <code>trace_metrics.instrumentation_metrics_calc</code> フィールドと <code>raw_instrumentation_metrics_drop</code> フィールドにより、HTTP インスツルメンテーションのメトリクスが APM トレースメトリクスの強化のために使用されるかどうか、および Datadog がそれらをカスタムメトリクスとして保持するかどうかが制御されます。この <code>instrumentation_metrics_calc</code> ～と並行して <code>span_metrics</code> コネクタとともに有効にしないでください。このようにすると、Datadog が両方のソースからのトレースメトリクスを計算するためです。これらのフィールドの各組み合わせについては、<a href="/opentelemetry/integrations/trace_metrics/#use-http-metrics-from-the-sdk">トレースメトリクス</a>を参照してください。</div>
 
 ### トレースフォワードコネクタ {#trace-forward-connector}
 
@@ -1011,7 +1011,7 @@ Datadog は、OTLP データを取り込む際に以下の制限を適用しま�
 [4]: /ja/getting_started/tagging/unified_service_tagging/
 [5]: https://github.com/DataDog/opentelemetry-examples/tree/be842bc1447337c32f2d6265612232932a6cdbfd/configurations/opentelemetry-collector
 [6]: /ja/opentelemetry/guide/otlp_delta_temporality/
-[7]: /ja/opentelemetry/compatibility/
+[7]: /ja/opentelemetry/compatibility/?otel_sdk=upstream_otel_sdk&otel_destination=upstream_otel_collector#feature-compatibility
 [8]: /ja/opentelemetry/setup/otlp_ingest/#intake-limits
 [9]: https://app.datadoghq.com/fleet
 [10]: https://opentelemetry.io/docs/collector/deploy/agent/
@@ -1020,3 +1020,4 @@ Datadog は、OTLP データを取り込む際に以下の制限を適用しま�
 [13]: /ja/opentelemetry/integrations/kubernetes_metrics/
 [14]: /ja/opentelemetry/integrations/trace_metrics/
 [100]: https://github.com/open-telemetry/opentelemetry-collector-releases/releases/latest
+[502]: /ja/opentelemetry/instrument/

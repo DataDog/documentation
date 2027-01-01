@@ -14,16 +14,16 @@ L'Error Tracking Explorer vous permet d'afficher, de filtrer et d'étudier les p
 
 ## Explorez vos problèmes {#explore-your-issues}
 
-Chaque élément répertorié dans l'Error Tracking Explorer correspond à un problème et affiche des informations générales sur l'erreur, comme par exemple :
+Chaque élément répertorié dans l'Error Tracking Explorer correspond à un problème et affiche des informations générales sur l'erreur, comme par exemple :
 
 -   Le type d'erreur et le message d'erreur
 -   Le chemin d'accès au fichier dans lequel les erreurs sous-jacentes se produisent
--   Informations importantes sur la durée de vie du problème :
+-   Informations importantes sur la durée de vie du problème :
     -   Date de première et de dernière apparition
     -   Graphique des occurrences au fil du temps
     -   Nombre d'occurrences sur la période sélectionnée
 
-Les problèmes portent également les tags suivants :
+Les problèmes portent également les tags suivants :
 - `New` si le problème a été détecté pour la première fois il y a moins de deux jours et qu'il est à l'état {{< ui >}}FOR REVIEW{{< /ui >}} (voir [États des problèmes][5])
 - `Regression` si le problème a été {{< ui >}}RESOLVED{{< /ui >}} et s'est reproduit dans une version plus récente (voir [Regression Detection][6])
 - `Crash` si l'application a subi un crash
@@ -37,7 +37,7 @@ La plage temporelle apparaît en haut à droite de l'Explorer sous forme de chro
 
 ### Tri {#sorting}
 
-Triez les problèmes dans la liste en utilisant l'une de ces options :
+Triez les problèmes dans la liste en utilisant l'une de ces options :
 -   {{< ui >}}Relevance{{< /ui >}} combine plusieurs caractéristiques des problèmes pour donner la priorité aux problèmes liés au code, récents ou connaissant une forte hausse des occurrences. Error Tracking analyse l'ancienneté des problèmes, leurs occurrences au cours de la dernière journée, toute hausse notable des occurrences au cours de la dernière heure et les éventuels plantages de l'application qu'ils ont provoqués.
 -   {{< ui >}}Count{{< /ui >}} trie les problèmes en fonction du nombre total d'occurrences sur la période sélectionnée.
 -   {{< ui >}}Newest{{< /ui >}} ordonne les problèmes selon leur date de première apparition.
@@ -49,7 +49,7 @@ Triez les problèmes dans la liste en utilisant l'une de ces options :
 
 Error Tracking indexe automatiquement une liste prédéfinie d'attributs à partir de vos problèmes et en crée des facettes. Une facette affiche toutes les valeurs distinctes d'un attribut pour la période sélectionnée et fournit des analyses de base, telles que le nombre de problèmes représentés. Les facettes vous permettent de changer de perspective ou de filtrer vos problèmes en fonction de l'attribut donné.
 
-Voici quelques attributs d'erreur couramment utilisés :
+Voici quelques attributs d'erreur couramment utilisés :
 | Attribut | Description |
 |-----------|-------------|
 | `error.message`| Le message associé à l'erreur. |
@@ -95,7 +95,7 @@ Cliquez sur un problème pour afficher plus de détails dans un volet dédié.
 
 {{< img src="real_user_monitoring/error_tracking/issue_summary_2.png" alt="Partie supérieure du panneau d'un problème dans Error Tracking, offrant une vue d'ensemble du problème" style="width:80%;" >}}
 
-Les informations essentielles au diagnostic d'un problème se trouvent dans la partie supérieure du panneau. Vous pouvez y consulter son cycle de vie : les dates de première et de dernière occurrence, le nombre total d'occurrences et leur évolution au fil du temps.
+Les informations essentielles au diagnostic d'un problème se trouvent dans la partie supérieure du panneau. Vous pouvez y consulter son cycle de vie : les dates de première et de dernière occurrence, le nombre total d'occurrences et leur évolution au fil du temps.
 
 {{< img src="real_user_monitoring/error_tracking/error_sample_2.png" alt="Partie inférieure du panneau d'un problème Error Tracking présentant des exemples d'erreurs" style="width:80%;" >}}
 
@@ -107,7 +107,7 @@ La partie inférieure du panneau du problème vous permet de parcourir les exemp
 
 Être informé d'un nouveau problème dès qu'il survient vous permet de l'identifier et de le corriger de manière proactive avant qu'il ne devienne critique. Les Error Tracking Monitors vous permettent de suivre tout nouveau problème ou tout problème ayant un impact important sur vos systèmes ou vos utilisateurs (voir [Error Tracking Monitors][7])
 
-Vous pouvez exporter directement votre requête de recherche depuis l'Explorer pour créer un Error Tracking Monitor sur le périmètre concerné :
+Vous pouvez exporter directement votre requête de recherche depuis l'Explorer pour créer un Error Tracking Monitor sur le périmètre concerné :
 
 {{< img src="/error_tracking/create-monitor.mp4" alt="Exportez votre requête de recherche vers un monitor Error Tracking" video=true >}}
 
@@ -118,7 +118,7 @@ Vous pouvez exporter directement votre requête de recherche depuis l'Explorer p
 [1]: /fr/events
 [2]: /fr/error_tracking/issue_team_ownership
 [3]: /fr/error_tracking/suspected_causes
-[4]: /fr/real_user_monitoring/explorer/search/#event-types
+[4]: /fr/real_user_monitoring/investigate_problems/explore_retained_data/search/#event-types
 [5]: /fr/error_tracking/issue_states
 [6]: /fr/error_tracking/regression_detection
 [7]: /fr/monitors/types/error_tracking

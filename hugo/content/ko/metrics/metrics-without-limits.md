@@ -10,7 +10,7 @@ description: 쿼리 가능한 태그를 선택하여 Custom Metrics의 수집과
 further_reading:
 - link: https://www.datadoghq.com/blog/metrics-without-limits
   tag: 블로그
-  text: Metrics without Limits™를 사용하여 Custom Metrics 볼륨을 동적으로 제어
+  text: Metrics without Limits™를 사용하여 동적으로 사용자 지정 메트릭 볼륨 제어
 - link: https://dtdg.co/fe
   tag: 기반 활성화
   text: 대화형 세션에 참여해 메트릭을 최대한으로 활용해 보세요.
@@ -20,7 +20,7 @@ title: Metrics without Limits™
 
 Metrics without Limits™는 Custom Metrics의 수집과 인덱싱을 분리하여 Custom Metrics 볼륨을 유연하게 제어하고 관리할 수 있도록 지원합니다. 조직에 가치가 있는 Custom Metrics 태그에 대해서만 비용을 지불합니다.
 
-Metrics without Limits™에서는 Datadog 전체에서 계속 쿼리할 수 있도록 허용 목록에 포함할 태그를 선택하여 앱에서 모든 메트릭 유형의 태그를 구성할 수 있습니다. 그러면 애플리케이션 수준 또는 비즈니스 메트릭에 연결된 불필요한 태그(예: `host`)가 자동으로 제거됩니다. 또는 앱에서 제외하고 삭제할 태그의 차단 목록을 구성할 수도 있습니다. 그러면 팀에 비즈니스 가치를 제공하는 나머지 필수 태그가 자동으로 유지됩니다. 이러한 구성 기능은 [Metrics Summary][1] 페이지에서 사용할 수 있습니다.
+Metrics without Limits™에서는 Datadog 전체에서 계속 쿼리할 수 있도록 허용 목록에 포함할 태그를 선택하여 앱에서 모든 메트릭 유형의 태그를 구성할 수 있습니다. 그러면 애플리케이션 수준 또는 비즈니스 메트릭에 연결된 불필요한 태그(예: `host`)가 자동으로 제거됩니다. 또는 앱에서 제외하고 삭제할 태그의 차단 목록을 구성할 수도 있습니다. 그러면 팀에 비즈니스 가치를 제공하는 나머지 필수 태그가 자동으로 유지됩니다. [Metrics Catalog 페이지][1]에서 두 가지 모두 구성할 수 있습니다.
 
 이 페이지에서는 관측 가능성 예산 내에서 Custom Metrics 볼륨을 관리하는 데 도움이 되는 Metrics without Limits™의 주요 구성 요소를 설명합니다.
 
@@ -54,7 +54,7 @@ Metrics without Limits™에서는 Datadog 전체에서 계속 쿼리할 수 있
 
 태그 차단 목록을 [생성][2]하고 [편집][3]하려면 Metrics API에서 `exclude_tags_mode: true` 파라미터를 설정합니다.
 
-**참고:** 메트릭에서 태그를 관리하려면 메트릭 유형이 선언되어 있어야 합니다. 일반적으로 메트릭을 제출할 때 선언되지만, Metrics Summary에서 메트릭의 {{< ui >}}Edit{{< /ui >}} 버튼을 사용하여 수동으로 선언할 수도 있습니다.
+**참고:** 메트릭에서 태그를 관리하려면 메트릭에 선언된 유형이 있어야 합니다. 유형은 일반적으로 메트릭이 제출될 때 선언되지만, Metrics Catalog 페이지의 메트릭에 있는 {{< ui >}}Edit{{< /ui >}} 버튼을 사용하여 수동으로 설정할 수도 있습니다.
 
 #### API 사용 {#use-the-api}
 
@@ -62,11 +62,13 @@ Metrics without Limits™에서는 Datadog 전체에서 계속 쿼리할 수 있
 
 ### 한 번에 여러 메트릭 구성 {#configure-multiple-metrics-at-a-time}
 
-여러 메트릭에 대한 태그를 한 번에 구성하려면 [태그 인덱싱 규칙][16]을 사용하세요. 태그 규칙은 메트릭 이름이나 접두사와 일치하는 모든 메트릭(규칙 생성 후 제출된 메트릭 포함)에 태그 허용 목록 또는 차단 목록을 적용합니다.
+네임스페이스의 모든 메트릭과 같이 여러 메트릭에 태그를 구성하려면 [Tag Indexing Rules][16]를 사용하십시오. Tag Indexing Rules는 메트릭 이름, 네임스페이스 또는 모든 Custom Metrics에 적용되며, 일치하는 새 메트릭을 자동으로 관리합니다. 기존 Metrics without Limits™ 구성은 태그 인덱싱 규칙보다 우선합니다.
+
+Tag Indexing Rules를 프로그래밍 방식으로 관리하려면 [Tag Indexing Rules API][17]를 사용하십시오.
 
 ## Metrics without Limits™ 청구 {#metrics-without-limits-billing}
 
-태그를 구성하면 어떤 Custom Metrics를 쿼리할 수 있는지 제어할 수 있으므로 청구 대상 Custom Metrics 수를 줄일 수 있습니다. Metrics without Limits™는 수집 비용과 인덱싱 비용을 분리합니다. Datadog으로 모든 데이터(모든 데이터가 수집됨)를 계속 전송하면서 Datadog 플랫폼에서 계속 쿼리할 수 있도록 유지할 태그의 허용 목록을 지정할 수 있습니다. 구성된 메트릭에 대해 Datadog이 수집하는 데이터 볼륨과 인덱싱되는 더 작은 나머지 볼륨이 서로 다른 경우 Usage 페이지와 Metrics Summary 페이지에서 두 개의 서로 다른 볼륨을 확인할 수 있습니다. 
+태그를 구성하면 어떤 Custom Metrics를 쿼리할 수 있는지 제어할 수 있으므로 청구 대상 Custom Metrics 수를 줄일 수 있습니다. Metrics without Limits™는 수집 비용과 인덱싱 비용을 분리합니다. Datadog으로 모든 데이터(모든 데이터가 수집됨)를 계속 전송하면서 Datadog 플랫폼에서 계속 쿼리할 수 있도록 유지할 태그의 허용 목록을 지정할 수 있습니다. Datadog이 구성된 메트릭에서 수집하는 데이터 볼륨이 인덱싱하는 더 적은 잔여 볼륨과 다를 경우, Usage 페이지와 Metrics Catalog 페이지에서 서로 다른 두 볼륨을 확인할 수 있습니다.
 
 - {{< ui >}}Ingested Custom Metrics{{< /ui >}}: 수집된 모든 태그를 기준으로 한 원래 Custom Metrics 볼륨입니다.
 - {{< ui >}}Indexed Custom Metrics{{< /ui >}}: Datadog 플랫폼에서 계속 쿼리할 수 있는 Custom Metrics 볼륨입니다(Metrics without Limits™ 구성 기준).
@@ -88,19 +90,19 @@ Metrics without Limits™에서는 Datadog 전체에서 계속 쿼리할 수 있
 
 ## Metrics without Limits™ 시작하기 {#getting-started-with-metrics-without-limits}
 
-1. Metrics Summary 페이지나 [API][2]를 사용하여 [Plan & Usage 페이지][9]에서 상위 20개 메트릭을 구성하세요.
-   여러 메트릭의 태그를 한 번에 구성하려면 메트릭 이름 접두사로 범위가 지정된 [태그 인덱싱 규칙][16]을 생성하세요.
+1. [Plan & Usage 페이지][9]에서 상위 20개 메트릭을 식별한 다음, Metrics Catalog 페이지에서 또는 [API][2]를 사용하여 구성하십시오.
+   여러 메트릭에 태그를 구성하려면 [Tag Indexing Rules][16]를 사용하십시오.
 
 **참고:** [Create Tag Configuration API][2]를 사용하는 경우에는 태그 구성을 생성하기 전에 먼저 [태그 구성 카디널리티 추정기 API][5]를 사용하여 태그 구성의 잠재적인 영향을 검증합니다. UI 또는 추정기 API에서 반환된 인덱싱 결과 수가 수집된 수보다 큰 경우에는 태그 구성을 저장하지 마세요.
 
-2. 쿼리되지 않는 메트릭을 빈 태그 구성으로 구성합니다.
+2. 쿼리되지 않는 메트릭의 태그 인덱싱을 해제하십시오.
 
-   팀이 Datadog 플랫폼에서 절대 쿼리되지 않는 메트릭을 계속 정리해 감에 따라 빈 태그 허용 목록으로 태그를 구성하여 이러한 쿼리되지 않는 메트릭의 비용을 즉시 최소화할 수 있습니다. 
+   팀이 Datadog 플랫폼에서 절대 쿼리되지 않는 노이즈 메트릭을 계속 정리해 감에 따라, 태그 인덱싱을 해제하여 이러한 쿼리되지 않는 메트릭의 비용을 최소화할 수 있습니다. 인덱싱 해제된 태그는 더 이상 쿼리할 수 없지만, Datadog은 해당 태그를 계속 수집합니다. 많은 쿼리되지 않는 메트릭 전체에서 태그 인덱싱을 해제하려면 메트릭 이름이나 네임스페이스로 범위가 지정된 [Tag Indexing Rule][16]을 생성하십시오. 단일 메트릭을 구성하려면 태그 허용 목록을 비워 두십시오.
 
 3. 사용량 및 청구를 검토합니다. 메트릭을 구성한 후에는 다음 세 가지 방법으로 변경 사항의 영향을 확인할 수 있습니다. 
 
    - 구성을 저장하기 전에 태그 구성 카디널리티 추정기는 인덱싱된 Custom Metrics의 예상 결과 수를 반환하며, 이 값은 수집된 Custom Metrics 볼륨보다 작아야 합니다.
-   - 구성을 저장한 후에는 Metrics Summary 세부 정보 사이드 패널에서 Indexed Custom Metrics가 Ingested Custom Metrics 볼륨보다 적게 표시되어야 합니다.
+   - 구성을 저장한 후에는 Metrics Catalog 페이지의 메트릭 세부 정보 사이드 패널에서 Indexed Custom Metrics가 Ingested Custom Metrics 볼륨보다 적게 표시되어야 합니다.
    - 구성을 저장한 후 24시간이 지나면 Plan & Usage 페이지의 {{< ui >}}Top Custom Metrics{{< /ui >}} 표에서도 변경 사항의 영향을 확인할 수 있습니다. 이 표의 {{< ui >}}Month-to-Date{{< /ui >}} 탭과 {{< ui >}}Most Recent Day{{< /ui >}} 탭을 비교하면 Custom Metrics 볼륨이 감소한 것을 확인할 수 있습니다.
 
 ## 모범 사례 {#best-practices}
@@ -117,7 +119,7 @@ Metrics without Limits™에서는 Datadog 전체에서 계속 쿼리할 수 있
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: https://app.datadoghq.com/metric/summary
+[1]: https://app.datadoghq.com/metric/catalog
 [2]: /ko/api/latest/metrics/#create-a-tag-configuration
 [3]: /ko/api/latest/metrics/#update-a-tag-configuration
 [4]: /ko/api/latest/metrics/#delete-a-tag-configuration
@@ -130,3 +132,4 @@ Metrics without Limits™에서는 Datadog 전체에서 계속 쿼리할 수 있
 [12]: https://app.datadoghq.com/event/stream
 [15]: /ko/account_management/billing/metric_name_pricing/
 [16]: /ko/metrics/guide/tag-indexing-rules/
+[17]: /ko/api/latest/metrics/#create-a-tag-indexing-rule

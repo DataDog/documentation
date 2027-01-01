@@ -15,13 +15,16 @@ further_reading:
   text: Real User Monitoring
 - link: https://www.datadoghq.com/blog/core-web-vitals-monitoring-datadog-rum-synthetics/
   tag: ブログ
-  text: Datadog RUM および Synthetic モニタリングでウェブに関する主な指標を監視
+  text: Datadog RUM および Synthetic Monitoring でウェブに関する主な指標を監視
 - link: https://www.datadoghq.com/blog/rum-optimization/
   tag: ブログ
   text: 'データからアクションへ: Datadog RUM で Core Web Vitals などを最適化する'
+- link: https://www.datadoghq.com/blog/lighthouse-audits-rum-synthetic-monitoring/
+  tag: ブログ
+  text: DatadogでLighthouseスコアを実際のユーザーデータと並べて追跡する
 title: パフォーマンスの最適化
 ---
-## 概要{#overview}
+## 概要 {#overview}
 
 {{< img src="real_user_monitoring/browser/optimizing_performance/optimization-workflow.mp4" alt="RUM Performance Optimization は、実際のユーザーのトラフィックに基づいて、ブラウザのパフォーマンス問題の根本原因を見つけるのに役立ちます。" video="true" >}}
 
@@ -163,7 +166,7 @@ Lighthouse 監査は、RUM アプリケーションまたは Synthetic Monitorin
 
 Lighthouse スコアメトリクスには、タグ `application.id` と`view.name` が付けられています。
 
-## 参考資料{#further-reading}
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

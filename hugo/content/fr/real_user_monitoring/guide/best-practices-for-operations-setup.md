@@ -1,17 +1,24 @@
 ---
-description: Apprenez à définir des opérations RUM qui génèrent des métriques de disponibilité
-  et de latence fiables pour les parcours.
+description: Apprenez à configurer Critical Operations pour générer des métriques
+  fiables de disponibilité et de latence pour les parcours.
 further_reading:
 - link: /real_user_monitoring/guide/best-practices-for-creating-slos-on-operations/
   tag: Guide
   text: Bonnes pratiques pour la création de SLO pour les opérations RUM
-- link: /real_user_monitoring/operations_monitoring/?tab=browser
+- link: /real_user_monitoring/track_critical_operations/?tab=browser
   tag: Documentation
   text: Découvrez la surveillance des opérations
 - link: /journey_monitoring/
   tag: Documentation
   text: En savoir plus sur Journey Monitoring.
-title: Meilleures pratiques pour configurer les opérations RUM
+- link: /real_user_monitoring/guide/best-practices-for-creating-slos-on-operations/
+  tag: Guide
+  text: Bonnes pratiques pour créer des SLO pour Critical Operations
+- link: https://www.datadoghq.com/blog/rum-operations-monitoring/
+  tag: Blog
+  text: Surveillez les performances des étapes critiques des parcours utilisateur
+    avec des opérations RUM
+title: Bonnes pratiques pour configurer Critical Operations
 ---
 ## Présentation {#overview}
 
@@ -60,11 +67,11 @@ Liez une opération à un parcours lors de sa création afin que l'opération co
 
 ### Créez des SLO pour votre parcours {#create-slos-for-your-journey}
 
-Pour une analyse complète, consultez [Bonnes pratiques pour la création de SLO pour les opérations RUM][7].
+Pour une analyse complète, consultez [Bonnes pratiques pour créer des SLO pour Critical Operations][7].
 
 ### Donnez la priorité à l'opération finale d'un parcours {#prioritize-the-final-operation-in-a-journey}
 
-Donnez la priorité à l'opération qui représente l'étape finale d'un parcours, car son résultat détermine souvent si l'utilisateur termine le parcours. Définissez le début et le résultat positif de l'opération autour de cette étape finale. Exemple :
+Donnez la priorité à l'opération qui représente l'étape finale d'un parcours, car son résultat détermine souvent si l'utilisateur termine le parcours. Définissez le début et le résultat positif de l'opération autour de cette étape finale. Par exemple :
 
 - **Parcours de paiement** : démarrez l'opération finale lorsque l'utilisateur clique sur **Pay now**, et marquez-la comme réussie lorsque le paiement est terminé.
 - **Parcours de connexion** : démarrez l'opération finale lorsque l'utilisateur clique sur **Sign in** avec des identifiants valides, et marquez-la comme réussie lorsque l'application authentifie l'utilisateur.
@@ -82,10 +89,10 @@ Utilisez les outils suivants pour examiner les résultats d'opération inattendu
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /fr/real_user_monitoring/operations_monitoring/?tab=browser
-[2]: /fr/real_user_monitoring/operations_monitoring/?tab=browser#monitor-your-availability-on-datadog
-[3]: /fr/real_user_monitoring/operations_monitoring/?tab=browser#start-an-operation
-[4]: /fr/real_user_monitoring/operations_monitoring/?tab=browser#parallelization
-[5]: /fr/real_user_monitoring/bits_ai/optimize_performance/#operations-monitoring
-[6]: /fr/real_user_monitoring/explorer/
+[1]: /fr/real_user_monitoring/track_critical_operations/?tab=browser
+[2]: /fr/real_user_monitoring/track_critical_operations/?tab=browser#monitor-your-availability-on-datadog
+[3]: /fr/real_user_monitoring/track_critical_operations/?tab=browser#start-an-operation
+[4]: /fr/real_user_monitoring/track_critical_operations/?tab=browser#parallelization
+[5]: /fr/real_user_monitoring/investigate_problems/troubleshoot_with_ai/optimize_performance/#operations-monitoring
+[6]: /fr/real_user_monitoring/investigate_problems/explore_retained_data/
 [7]: /fr/real_user_monitoring/guide/best-practices-for-creating-slos-on-operations/

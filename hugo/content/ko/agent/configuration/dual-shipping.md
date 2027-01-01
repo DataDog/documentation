@@ -5,12 +5,12 @@ description: Datadog Agent를 구성하여 메트릭, 로그, 트레이스를 �
 further_reading:
 - link: https://www.datadoghq.com/blog/ddot-gateway
   tag: 블로그
-  text: DDOT 게이트웨이를 통해 OpenTelemetry 파이프라인을 중앙에서 관리 및 제어
+  text: DDOT 게이트웨이를 통해 OpenTelemetry 파이프라인을 중앙에서 관리 및 제어하기
 - link: /agent/configuration/network/
   tag: 가이드
   text: 네트워크 트래픽
 - link: /observability_pipelines/
-  tag: 설명서
+  tag: documentation
   text: Observability Pipelines를 사용하여 로그를 외부 대상으로 전송하세요.
 title: 이중 전송
 ---
@@ -18,7 +18,7 @@ title: 이중 전송
 여러 Datadog 조직으로 데이터를 전송하는 경우 이중 전송(dual shipping)이 청구에 영향을 줄 수 있습니다. 이 구성의 영향에 대한 자세한 내용은 <a href="/help/">Datadog 지원 팀</a>에 문의하세요.
 </div>
 
-## 개요 {#overview}
+## Overview {#overview}
 
 이 가이드는 여러 Datadog 조직 및 사이트로 다양한 유형의 데이터(예: APM, 로그, Cluster Agent 메트릭)를 이중 전송하는 Agent 구성 예제를 제공합니다. Datadog 사이트에 대한 자세한 내용은 [Datadog 사이트 시작하기][3]를 참조하세요.
 
@@ -57,7 +57,7 @@ DD_ADDITIONAL_ENDPOINTS='{\"https://app.{{< region-param key="dd_site">}}\": [\"
 
 ### YAML 구성 {#yaml-configuration-1}
 
-에이전트 버전 >= 6.7.0을 요청합니다.
+Agent 버전 >= 6.7.0을 요청합니다.
 
 `datadog.yaml`에서:
 
@@ -84,7 +84,7 @@ DD_APM_ADDITIONAL_ENDPOINTS='{\"https://trace.agent.{{< region-param key="dd_sit
 
 ### YAML 구성 {#yaml-configuration-2}
 
-에이전트 버전 >= 6.7.0을 요청합니다.
+Agent 버전 >= 6.7.0을 요청합니다.
 
 `datadog.yaml`에서:
 
@@ -223,9 +223,9 @@ evp_proxy_config:
 DD_EVP_PROXY_CONFIG_ADDITIONAL_ENDPOINTS='{\"https://<VERSION>-app.agent.{{< region-param key="dd_site">}}\": [\"apikey2\", \"apikey3\"], \"https://<VERSION>-app.agent.<DD_SITE>\": [\"apikey4\"]}'  # Replace <VERSION> and <DD_SITE> with your Agent version and Datadog site parameter (for example, 7-38-0 and datadoghq.eu).
 ```
 
-## 로그 {#logs}
+## Logs {#logs}
 
-여러 Datadog 조직으로 로그를 이중 전송하려면 Agent를 사용하세요. 로그를 Datadog 및 외부 대상으로 보내려면 [Observability Pipelines][2]를 사용하세요.
+여러 Datadog 조직으로 로그를 이중 전송하려면 Agent를 사용하세요. 로그를 Datadog 및 외부 대상으로 보내려면 [Observability Pipelines][1]를 사용하세요.
 
 TCP는 Agent 버전이 6.6 이상이어야 합니다.<br/>
 HTTPS는 Agent 버전이 6.13 이상이어야 합니다.

@@ -12,13 +12,6 @@ further_reading:
   text: Kubernetes에 Datadog Agent 설치하기
 title: Fleet 보기
 ---
-{{< site-region region="gov,gov2" >}}
-<div class="alert alert-info">
-Fleet View는 Datadog Government 사이트(US1-FED 및 US2-FED)에서 미리 보기로 제공되고 있습니다.<br><br>
-Agent 구성, Agent 업그레이드 및 SDK 업그레이드와 같은 추가적인 Fleet Automation 기능은 선택한 Datadog 사이트({{< region-param key=dd_site_name >}})에서 지원되지 않습니다.
-</div>
-{{< /site-region >}}
-
 [Fleet View][1]를 사용하여 호스트의 관측 가능성 격차, 오래된 Agent 또는 OTel Collector, 통합 문제가 있는 Agent를 파악하세요.
 
 각 Datadog Agent에서 다음을 확인할 수 있습니다.
@@ -52,7 +45,7 @@ Agent의 **Remote Configuration** 상태는 Datadog으로부터 구성을 수신
 
 ## 검색 및 필터링 {#search-and-filter}
 
-Fleet View 상단의 검색창을 사용하여 전체 플릿에서 특정 Agent, OTel Collector 또는 클러스터를 찾으세요. 여기서는 다음을 할 수 있습니다.
+Fleet View 상단의 검색창을 사용하여 전체 플릿에서 특정 Agent, OTel Collector 또는 클러스터를 찾으세요. 여기서는 다음을 수행할 수 있습니다.
 
 - 호스트 이름 또는 클러스터 이름으로 자유 텍스트 검색
 - 운영 체제, 환경(`env`), 팀 및 활성화된 제품(`products_enabled`)과 같은 호스트 및 Agent 태그로 필터링

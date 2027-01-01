@@ -2,19 +2,20 @@
 aliases:
 - /ko/tracing/error_tracking/executional_context
 - /ko/tracing/error_tracking/execution_replay/
+- /ko/ide_plugins/vscode/exception_replay/
 description: Learn about Exception Replay in Error Tracking.
 further_reading:
 - link: https://www.datadoghq.com/blog/exception-replay-datadog/
-  tag: Blog
+  tag: 블로그
   text: Simplify production debugging with Datadog Exception Replay
 - link: /tracing/live_debugger
-  tag: Documentation
+  tag: 설명서
   text: Learn about Datadog Live Debugger
 - link: /error_tracking/monitors
-  tag: Documentation
+  tag: 설명서
   text: Learn about Error Tracking Monitors
 - link: /tracing/error_tracking
-  tag: Documentation
+  tag: 설명서
   text: Learn about Error Tracking for APM Backend Services
 is_beta: true
 title: Exception Replay in Error Tracking
@@ -54,8 +55,12 @@ below for details.
 |---|---|---|---|
 | **How to Enable** | Enabled by default | Settings page | Environment variables |
 | **Agent Version** | v7.49.0+ | v7.49.0+ | v7.49.0+ |
-| **Minimum Tracer Versions** | [Python][8] ≥ 3.15.0<br>[Java][9] ≥ 1.54.0<br>[.NET][10] ≥ 3.29.0<br>[PHP][11] ≥ 1.19.0 | [Python][8] ≥ 3.10.0<br>[Java][9] ≥ 1.48.0<br>[.NET][10] ≥ 3.29.0<br>[PHP][11] ≥ 1.14.0 | [Python][8] ≥ 1.16.0<br>[Java][9] ≥ 1.47.0<br>[.NET][10] ≥ 2.53.0<br>[PHP][11] ≥ 1.12.1 |
+| **트레이서 최소 버전** | [Python][8] ≥ 3.15.0<br>[Java][9] ≥ 1.54.0<br>[.NET][10] ≥ 3.57.0<br>[PHP][11] ≥ 1.19.0 | [Python][8] ≥ 3.10.0<br>[Java][9] ≥ 1.48.0<br>[.NET][10] ≥ 3.29.0<br>[PHP][11] ≥ 1.14.0 | [Python][8] ≥ 1.16.0<br>[Java][9] ≥ 1.47.0<br>[.NET][10] ≥ 2.53.0<br>[PHP][11] ≥ 1.12.1 |
 | **Remote Configuration Required?** | Yes | Yes | No |
+
+**참고**: .NET의 경우, Exception Replay의 기본 활성화 여부는 SDK 버전에 따라 다릅니다.
+- **3.57.0 이상**: Fleet Automation SDK 설정이나 Live Debugger 활성화와 같은 다른 Remote Configuration 설정이 적용된 서비스를 포함하여, Exception Replay가 기본적으로 활성화됩니다. 환경별로 Exception Replay를 활성화하거나 비활성화할 수도 있습니다.
+- **3.43.0** ~ **3.56.x**: 다른 Remote Configuration 설정이 적용되지 않은 서비스에 대해서만 Exception Replay가 기본적으로 활성화됩니다.
 
 To enable Exception Replay in-app, navigate to the Exception Replay {{< ui >}}Settings{{< /ui >}} page in Error Tracking, select the
 desired environment or service, and toggle it to {{< ui >}}Enabled{{< /ui >}}.

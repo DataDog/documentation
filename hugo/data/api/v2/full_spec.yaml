@@ -689,7 +689,10 @@ components:
       schema:
         type: string
     CommitmentsCommitmentType:
-      description: Type of commitment to query. ri for Reserved Instances, sp for Savings Plans. Defaults to ri.
+      description: |-
+        Type of commitment to query: `ri` for Reserved Instances, `sp` for Savings Plans, `ppp` for Azure pre-purchase
+        plans (commitments list only, when enabled for your organization), or `flex-cud` for GCP Flex committed use
+        discounts. Defaults to `flex-cud` for `gcp`, and to `ri` otherwise.
       in: query
       name: commitmentType
       required: false
@@ -712,13 +715,25 @@ components:
       schema:
         type: string
     CommitmentsProduct:
-      description: Cloud product identifier (for example, ec2, rds, virtualmachines).
+      description: |-
+        Cloud product identifier (for example, `ec2`, `rds`, `virtualmachines`). Required for `aws`, and for `azure`
+        when `productScope` is `single`, except when `commitmentType` is `ppp`. Omit it for `gcp`.
       example: ec2
       in: query
       name: product
-      required: true
+      required: false
       schema:
         type: string
+    CommitmentsProductScope:
+      description: |-
+        Whether an Azure request covers a single product or all products. When set to `all`, `product` is ignored.
+        Defaults to `single`.
+      example: all
+      in: query
+      name: productScope
+      required: false
+      schema:
+        $ref: "#/components/schemas/CommitmentsProductScope"
     CommitmentsProvider:
       description: Cloud provider for commitment programs (aws, azure, or gcp).
       example: aws
@@ -1442,6 +1457,24 @@ components:
       required: false
       schema:
         $ref: "#/components/schemas/IncidentSearchSortOrder"
+    IncidentStatusIDPathParameter:
+      description: The UUID of the incident status.
+      in: path
+      name: status_id
+      required: true
+      schema:
+        example: "00000000-0000-0000-0000-000000000002"
+        format: uuid
+        type: string
+    IncidentStatusIncludeQueryParameter:
+      description: >-
+        Comma-separated list of related resources to include in the response. Supported values are `incident_type`, `created_by_user`, and `last_modified_by_user`.
+      in: query
+      name: include
+      required: false
+      schema:
+        example: "incident_type,created_by_user,last_modified_by_user"
+        type: string
     IncidentTimestampOverrideIDPathParameter:
       description: The UUID of the timestamp override.
       in: path
@@ -18956,7 +18989,7 @@ components:
           example:
             - ""
           items:
-            description: A cloud provider name.
+            description: A cost provider name. Valid values are `aws`, `azure`, `gcp`, `Oracle`, and the name of any [supported SaaS provider](https://docs.datadoghq.com/cloud_cost_management/setup/saas_costs/), such as `Snowflake`. Grok Build costs use `Cursor`, ChatGPT Enterprise costs use `OpenAI`, and GitHub costs use `GitHub Costs`. Values are case-sensitive.
             type: string
           type: array
         rejected:
@@ -19434,7 +19467,7 @@ components:
           example:
             - ""
           items:
-            description: A cloud provider name.
+            description: A cost provider name. Valid values are `aws`, `azure`, `gcp`, `Oracle`, and the name of any [supported SaaS provider](https://docs.datadoghq.com/cloud_cost_management/setup/saas_costs/), such as `Snowflake`. Grok Build costs use `Cursor`, ChatGPT Enterprise costs use `OpenAI`, and GitHub costs use `GitHub Costs`. Values are case-sensitive.
             type: string
           type: array
         rejected:
@@ -31057,6 +31090,7 @@ components:
         - savings_plan_type
       type: object
     CommitmentsAzureComputeSPCommitment:
+      additionalProperties: false
       description: Azure Compute Savings Plan commitment details.
       properties:
         benefit_name:
@@ -31086,6 +31120,8 @@ components:
           description: The start date of the commitment.
           example: "2023-01-01T00:00:00Z"
           type: string
+        status:
+          $ref: "#/components/schemas/CommitmentsAzureSPStatus"
         term_length_months:
           description: The commitment term in whole months. Omitted when the term is unknown.
           example: 12
@@ -31099,7 +31135,143 @@ components:
       required:
         - benefit_name
         - commitment_id
+        - status
       type: object
+    CommitmentsAzurePrePurchasePlanCommitment:
+      description: Azure pre-purchase plan details. Costs are in the unit given by `meta.cost_unit`.
+      properties:
+        commitment_id:
+          description: The product order ID of the plan.
+          example: 11111111-2222-3333-4444-555555555555
+          type: string
+        cost:
+          description: |-
+            The purchase cost of the plan. `null` when unknown.
+          example: 100000
+          format: double
+          nullable: true
+          type: number
+        discount:
+          description: |-
+            The discount on the list value of the purchased units, from 0 to 100. `null` when it cannot be derived.
+          example: 10
+          format: double
+          nullable: true
+          type: number
+        expiration_date:
+          description: The last day of the plan. Omitted when unknown.
+          example: "2026-12-31T00:00:00Z"
+          type: string
+        name:
+          description: The display name of the plan.
+          example: my-databricks-plan
+          type: string
+        purchased_units:
+          description: |-
+            The number of units purchased. `null` when unknown.
+          example: 110000
+          format: double
+          nullable: true
+          type: number
+        realized_savings_in_period:
+          description: |-
+            The savings realized during the requested time range. `null` when unknown.
+          example: 1200
+          format: double
+          nullable: true
+          type: number
+        remaining:
+          description: |-
+            The cost left to use at the end of the requested time range. `null` when unknown.
+          example: 60000
+          format: double
+          nullable: true
+          type: number
+        remaining_percent:
+          description: |-
+            The percentage of the cost left to use, from 0 to 100. `null` when unknown.
+          example: 60
+          format: double
+          nullable: true
+          type: number
+        start_date:
+          description: The start date of the plan. Omitted when unknown.
+          example: "2026-01-01T00:00:00Z"
+          type: string
+        status:
+          $ref: "#/components/schemas/CommitmentsAzurePrePurchasePlanStatus"
+        term_length_months:
+          description: The plan term in whole months. Omitted when the term is unknown.
+          example: 12
+          format: int64
+          type: integer
+        type:
+          description: The Azure meter category of the plan.
+          example: Azure Databricks
+          type: string
+        unit_label:
+          description: The label of the purchased units. `null` when unknown.
+          example: DBCUs
+          nullable: true
+          type: string
+        used:
+          description: |-
+            The cost used from the purchase to the end of the requested time range. `null` when unknown.
+          example: 40000
+          format: double
+          nullable: true
+          type: number
+        used_in_period:
+          description: |-
+            The cost used during the requested time range. `null` when unknown.
+          example: 12000
+          format: double
+          nullable: true
+          type: number
+        wasted:
+          description: |-
+            The cost an expired plan left unused. `0` for an active plan, and `null` when unknown.
+          example: 0
+          format: double
+          nullable: true
+          type: number
+      required:
+        - commitment_id
+        - cost
+        - discount
+        - name
+        - purchased_units
+        - realized_savings_in_period
+        - remaining
+        - remaining_percent
+        - status
+        - type
+        - unit_label
+        - used
+        - used_in_period
+        - wasted
+      type: object
+    CommitmentsAzurePrePurchasePlanStatus:
+      description: Status of an Azure pre-purchase plan. `null` when the expiration date is unknown.
+      enum:
+        - active
+        - expired
+      example: active
+      nullable: true
+      type: string
+      x-enum-varnames:
+        - ACTIVE
+        - EXPIRED
+    CommitmentsAzureSPStatus:
+      description: Status of an Azure Savings Plan.
+      enum:
+        - active
+        - expired
+      example: active
+      type: string
+      x-enum-varnames:
+        - ACTIVE
+        - EXPIRED
     CommitmentsAzureVMRICommitment:
       description: Azure Virtual Machine Reserved Instance commitment details.
       properties:
@@ -31168,15 +31340,21 @@ components:
         - EXPIRED
         - CANCELLED
     CommitmentsCommitmentType:
-      description: Type of commitment. ri for Reserved Instances, sp for Savings Plans.
+      description: |-
+        Type of commitment: `ri` for Reserved Instances, `sp` for Savings Plans, `ppp` for Azure pre-purchase plans,
+        or `flex-cud` for GCP Flex committed use discounts.
       enum:
         - ri
         - sp
+        - ppp
+        - flex-cud
       example: ri
       type: string
       x-enum-varnames:
         - RESERVED_INSTANCES
         - SAVINGS_PLANS
+        - PRE_PURCHASE_PLANS
+        - FLEX_CUD
     CommitmentsCoverageScalarResponse:
       description: Response containing scalar coverage metrics for cloud commitment programs.
       properties:
@@ -31276,6 +31454,89 @@ components:
       type: string
       x-enum-varnames:
         - COVERAGE_TIMESERIES_RESPONSE
+    CommitmentsGcpFlexCUDCommitment:
+      additionalProperties: false
+      description: GCP Flex committed use discount details.
+      properties:
+        commitment_id:
+          description: The unique identifier of the commitment.
+          example: subscriptions/1b2c3d4e-0000-1111-2222-333344445555
+          type: string
+        committed_spend_per_hour:
+          description: The hourly committed spend for the commitment. Omitted when the metadata export is unavailable.
+          example: 1.25
+          format: double
+          type: number
+        description:
+          description: The SKU description of the commitment. Omitted when the metadata export is unavailable.
+          example: Compute Flexible Committed Use Discounts - 3 Year
+          type: string
+        expiration_date:
+          description: The expiration date of the commitment. Omitted when unknown.
+          example: "2029-01-01T00:00:00Z"
+          type: string
+        start_date:
+          description: The start date of the commitment. Omitted when unknown.
+          example: "2026-01-01T00:00:00Z"
+          type: string
+        term_length_months:
+          description: The commitment term in whole months. Omitted when the term is unknown.
+          example: 36
+          format: int64
+          type: integer
+        utilization:
+          description: The utilization percentage of the commitment, from 0 to 100.
+          example: 87.5
+          format: double
+          type: number
+      required:
+        - commitment_id
+      type: object
+    CommitmentsGcpMetadataExportErrorCodes:
+      description: Error codes reported for the metadata export. Omitted when there are none.
+      items:
+        description: A metadata export error code.
+        example: 7
+        format: int32
+        maximum: 2147483647
+        type: integer
+      type: array
+    CommitmentsGcpMetadataExportState:
+      description: State of the committed use discount metadata export of a GCP billing account.
+      enum:
+        - missing
+        - opted_out
+        - pending
+        - ok
+        - error
+      example: ok
+      type: string
+      x-enum-varnames:
+        - MISSING
+        - OPTED_OUT
+        - PENDING
+        - OK
+        - ERROR
+    CommitmentsGcpMetadataExportStatus:
+      description: Health of the committed use discount metadata export of a GCP billing account.
+      properties:
+        billing_account_id:
+          description: The GCP billing account ID.
+          example: 01ABCD-234567-89EFGH
+          type: string
+        error_codes:
+          $ref: "#/components/schemas/CommitmentsGcpMetadataExportErrorCodes"
+        status:
+          $ref: "#/components/schemas/CommitmentsGcpMetadataExportState"
+      required:
+        - billing_account_id
+        - status
+      type: object
+    CommitmentsGcpMetadataExports:
+      description: Metadata export health of each GCP billing account tied to the returned commitments.
+      items:
+        $ref: "#/components/schemas/CommitmentsGcpMetadataExportStatus"
+      type: array
     CommitmentsListItem:
       description: A commitment item, which varies based on the provider, product, and commitment type.
       oneOf:
@@ -31285,6 +31546,8 @@ components:
         - $ref: "#/components/schemas/CommitmentsAwsSPCommitment"
         - $ref: "#/components/schemas/CommitmentsAzureVMRICommitment"
         - $ref: "#/components/schemas/CommitmentsAzureComputeSPCommitment"
+        - $ref: "#/components/schemas/CommitmentsAzurePrePurchasePlanCommitment"
+        - $ref: "#/components/schemas/CommitmentsGcpFlexCUDCommitment"
     CommitmentsListItems:
       description: Array of commitment items.
       example:
@@ -31302,6 +31565,10 @@ components:
       properties:
         committed_spend_unit:
           $ref: "#/components/schemas/CommitmentsUnit"
+        cost_unit:
+          $ref: "#/components/schemas/CommitmentsUnit"
+        metadata_exports:
+          $ref: "#/components/schemas/CommitmentsGcpMetadataExports"
         unused_cost_unavailable:
           description: |-
             Whether Azure cost data lacks the unused cost of some commitments, for example when an export is
@@ -31391,6 +31658,17 @@ components:
         - id
         - type
       type: object
+    CommitmentsProductScope:
+      default: single
+      description: Whether an Azure request covers a single product or all products.
+      enum:
+        - single
+        - all
+      example: all
+      type: string
+      x-enum-varnames:
+        - SINGLE
+        - ALL
     CommitmentsProvider:
       description: Cloud provider for commitment programs.
       enum:
@@ -36960,6 +37238,9 @@ components:
       properties:
         data:
           $ref: "#/components/schemas/CreateMaintenanceRequestData"
+        meta:
+          $ref: "#/components/schemas/MaintenanceRequestMeta"
+          description: The supported metadata for creating a maintenance.
       type: object
     CreateMaintenanceRequestData:
       description: The data object for creating a maintenance.
@@ -86774,6 +87055,289 @@ components:
         - SEV_3
         - SEV_4
         - SEV_5
+    IncidentStatusCategory:
+      description: >-
+        The lifecycle category of the status. Incidents in a `live` status are ongoing; incidents in a `resolved` or `completed` status are no longer ongoing.
+      enum:
+        - live
+        - resolved
+        - completed
+      example: live
+      type: string
+      x-enum-varnames:
+        - LIVE
+        - RESOLVED
+        - COMPLETED
+    IncidentStatusColor:
+      description: The color used to display the status.
+      enum:
+        - red
+        - amber
+        - orange
+        - yellow
+        - green
+        - purple
+        - grey
+      example: red
+      type: string
+      x-enum-varnames:
+        - RED
+        - AMBER
+        - ORANGE
+        - YELLOW
+        - GREEN
+        - PURPLE
+        - GREY
+    IncidentStatusDataAttributesRequest:
+      description: Attributes for creating an incident status.
+      properties:
+        category:
+          $ref: "#/components/schemas/IncidentStatusCategory"
+        color:
+          $ref: "#/components/schemas/IncidentStatusColor"
+        description:
+          description: A description of the status.
+          example: "The team is investigating the cause of the incident."
+          nullable: true
+          type: string
+        enabled:
+          description: Whether the status can be selected for incidents. Defaults to `true`.
+          example: true
+          type: boolean
+        is_default:
+          description: >-
+            Whether new incidents of this incident type start in this status. Setting this to `true` makes the previous default status non-default.
+          example: false
+          type: boolean
+        name:
+          description: The name of the status. Must be unique within the incident type.
+          example: "Investigating"
+          maxLength: 100
+          type: string
+        ordinal:
+          description: >-
+            A decimal number, as a string, that sets the position of the status within its category. If omitted, the status is placed after the existing statuses in its category.
+          example: "1"
+          pattern: '^-?[0-9]+(\.[0-9]+)?$'
+          type: string
+      required:
+        - name
+        - color
+        - category
+      type: object
+    IncidentStatusDataAttributesResponse:
+      description: Attributes of an incident status.
+      properties:
+        archived_at:
+          description: Timestamp when the status was deleted. Only set on deleted statuses.
+          example: "2026-01-02T00:00:00Z"
+          format: date-time
+          nullable: true
+          type: string
+        category:
+          $ref: "#/components/schemas/IncidentStatusCategory"
+        color:
+          $ref: "#/components/schemas/IncidentStatusColor"
+        created_at:
+          description: Timestamp when the status was created.
+          example: "2026-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        description:
+          description: A description of the status.
+          example: "The team is investigating the cause of the incident."
+          nullable: true
+          type: string
+        display_name:
+          description: The display name of the status, derived from the name.
+          example: "Investigating"
+          readOnly: true
+          type: string
+        enabled:
+          description: Whether the status can be selected for incidents.
+          example: true
+          type: boolean
+        is_default:
+          description: Whether new incidents of this incident type start in this status.
+          example: false
+          type: boolean
+        modified_at:
+          description: Timestamp when the status was last modified.
+          example: "2026-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        name:
+          description: The name of the status. Unique within an incident type.
+          example: "Investigating"
+          type: string
+        ordinal:
+          description: >-
+            A decimal number, as a string, that sets the position of the status within its category. Statuses are sorted by ascending ordinal.
+          example: "1"
+          type: string
+      required:
+        - name
+        - display_name
+        - color
+        - category
+        - is_default
+        - enabled
+        - created_at
+        - modified_at
+      type: object
+    IncidentStatusDataRequest:
+      description: Data for creating an incident status.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/IncidentStatusDataAttributesRequest"
+        relationships:
+          $ref: "#/components/schemas/IncidentStatusRelationshipsRequest"
+        type:
+          $ref: "#/components/schemas/IncidentStatusType"
+      required:
+        - type
+        - attributes
+        - relationships
+      type: object
+    IncidentStatusDataResponse:
+      description: Data for an incident status.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/IncidentStatusDataAttributesResponse"
+        id:
+          description: The ID of the status.
+          example: "00000000-0000-0000-0000-000000000002"
+          format: uuid
+          type: string
+        relationships:
+          $ref: "#/components/schemas/IncidentStatusRelationshipsResponse"
+        type:
+          $ref: "#/components/schemas/IncidentStatusType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    IncidentStatusIncludedItem:
+      description: A single included resource in an incident status response.
+      oneOf:
+        - $ref: "#/components/schemas/IncidentUserData"
+        - $ref: "#/components/schemas/IncidentTypeObject"
+    IncidentStatusIncludedResponse:
+      description: Included resources for an incident status response.
+      items:
+        $ref: "#/components/schemas/IncidentStatusIncludedItem"
+      type: array
+    IncidentStatusPatchDataAttributesRequest:
+      description: >-
+        Attributes for updating an incident status. Omitted attributes are left unchanged. A status's name and category cannot be changed.
+      properties:
+        color:
+          $ref: "#/components/schemas/IncidentStatusColor"
+        description:
+          description: A description of the status.
+          example: "The team is investigating the cause of the incident."
+          nullable: true
+          type: string
+        enabled:
+          description: Whether the status can be selected for incidents. The default status must stay enabled.
+          example: true
+          type: boolean
+        is_default:
+          description: >-
+            Set to `true` to make this the default status for its incident type. The previous default status becomes non-default. The default status cannot be unset directly.
+          example: true
+          type: boolean
+        ordinal:
+          description: >-
+            A decimal number, as a string, that sets the position of the status within its category. To move a status between two others, use a value between their ordinals.
+          example: "1.5"
+          pattern: '^-?[0-9]+(\.[0-9]+)?$'
+          type: string
+      type: object
+    IncidentStatusPatchDataRequest:
+      description: Data for updating an incident status.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/IncidentStatusPatchDataAttributesRequest"
+        id:
+          description: The ID of the status to update. Must match the `status_id` path parameter.
+          example: "00000000-0000-0000-0000-000000000002"
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/IncidentStatusType"
+      required:
+        - id
+        - type
+      type: object
+    IncidentStatusPatchRequest:
+      description: Request for updating an incident status.
+      properties:
+        data:
+          $ref: "#/components/schemas/IncidentStatusPatchDataRequest"
+      required:
+        - data
+      type: object
+    IncidentStatusRelationshipsRequest:
+      description: Relationships for creating an incident status.
+      properties:
+        incident_type:
+          $ref: "#/components/schemas/RelationshipToIncidentType"
+      required:
+        - incident_type
+      type: object
+    IncidentStatusRelationshipsResponse:
+      description: Relationships of an incident status.
+      properties:
+        created_by_user:
+          $ref: "#/components/schemas/RelationshipToUser"
+        incident_type:
+          $ref: "#/components/schemas/RelationshipToIncidentType"
+        last_modified_by_user:
+          $ref: "#/components/schemas/RelationshipToUser"
+      type: object
+    IncidentStatusRequest:
+      description: Request for creating an incident status.
+      properties:
+        data:
+          $ref: "#/components/schemas/IncidentStatusDataRequest"
+      required:
+        - data
+      type: object
+    IncidentStatusResponse:
+      description: Response with a single incident status.
+      properties:
+        data:
+          $ref: "#/components/schemas/IncidentStatusDataResponse"
+        included:
+          $ref: "#/components/schemas/IncidentStatusIncludedResponse"
+      required:
+        - data
+      type: object
+    IncidentStatusType:
+      description: Incident status resource type.
+      enum:
+        - incident_statuses
+      example: incident_statuses
+      type: string
+      x-enum-varnames:
+        - INCIDENT_STATUSES
+    IncidentStatusesDataResponse:
+      description: List of incident status data objects.
+      items:
+        $ref: "#/components/schemas/IncidentStatusDataResponse"
+      type: array
+    IncidentStatusesResponse:
+      description: Response with a list of incident statuses.
+      properties:
+        data:
+          $ref: "#/components/schemas/IncidentStatusesDataResponse"
+        included:
+          $ref: "#/components/schemas/IncidentStatusIncludedResponse"
+      required:
+        - data
+      type: object
     IncidentTagValue:
       description: "An incident tag and its accepted values."
       properties:
@@ -87210,6 +87774,223 @@ components:
       type: string
       x-enum-varnames:
         - INCIDENT_TODOS
+    IncidentTransitionFormDataAttributesRequest:
+      description: Attributes for creating an incident transition form.
+      properties:
+        elements:
+          $ref: "#/components/schemas/IncidentTransitionFormElements"
+        incident_state:
+          description: >-
+            The incident status that shows the form when an incident moves to it. Must be one of the statuses of the incident type, and each status can have only one form.
+          example: "resolved"
+          type: string
+      required:
+        - incident_state
+        - elements
+      type: object
+    IncidentTransitionFormDataAttributesResponse:
+      description: Attributes of an incident transition form.
+      properties:
+        created:
+          description: Timestamp when the transition form was created.
+          example: "2026-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        elements:
+          $ref: "#/components/schemas/IncidentTransitionFormElements"
+        incident_state:
+          description: The incident status that shows the form when an incident moves to it.
+          example: "resolved"
+          type: string
+        modified:
+          description: Timestamp when the transition form was last modified.
+          example: "2026-01-01T00:00:00Z"
+          format: date-time
+          type: string
+      required:
+        - incident_state
+        - elements
+        - created
+        - modified
+      type: object
+    IncidentTransitionFormDataRequest:
+      description: Data for creating an incident transition form.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/IncidentTransitionFormDataAttributesRequest"
+        relationships:
+          $ref: "#/components/schemas/IncidentTransitionFormRelationshipsRequest"
+        type:
+          $ref: "#/components/schemas/IncidentTransitionFormType"
+      required:
+        - type
+        - attributes
+        - relationships
+      type: object
+    IncidentTransitionFormDataResponse:
+      description: Data for an incident transition form.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/IncidentTransitionFormDataAttributesResponse"
+        id:
+          description: The ID of the transition form.
+          example: "00000000-0000-0000-0000-000000000002"
+          format: uuid
+          type: string
+        relationships:
+          $ref: "#/components/schemas/IncidentTransitionFormRelationshipsResponse"
+        type:
+          $ref: "#/components/schemas/IncidentTransitionFormType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    IncidentTransitionFormElement:
+      description: An input that responders are prompted to fill in when the form is shown.
+      properties:
+        element_type:
+          $ref: "#/components/schemas/IncidentTransitionFormElementType"
+        object_id:
+          description: >-
+            The ID of the object the element refers to: the ID of a user-defined field of the same incident type for `user_defined_field` elements, or the ID of a user-defined or reserved role for `responder_role` elements. Reserved fields such as `state` cannot be used.
+          example: "00000000-0000-0000-0000-000000000003"
+          type: string
+        required:
+          description: Whether responders must fill in the element before changing the incident status.
+          example: true
+          type: boolean
+      required:
+        - element_type
+        - object_id
+        - required
+      type: object
+    IncidentTransitionFormElementType:
+      description: >-
+        The kind of input the form element asks for. `user_defined_field` asks for the value of an incident field; `responder_role` asks for a responder to fill a role.
+      enum:
+        - user_defined_field
+        - responder_role
+      example: user_defined_field
+      type: string
+      x-enum-varnames:
+        - USER_DEFINED_FIELD
+        - RESPONDER_ROLE
+    IncidentTransitionFormElements:
+      description: >-
+        The inputs shown on the form, in display order. A form can have at most 25 elements, and each object can appear only once.
+      items:
+        $ref: "#/components/schemas/IncidentTransitionFormElement"
+      maxItems: 25
+      type: array
+    IncidentTransitionFormIncidentTypeRelationship:
+      description: Relationship to the incident type a transition form belongs to.
+      properties:
+        data:
+          $ref: "#/components/schemas/IncidentTransitionFormIncidentTypeRelationshipData"
+      required:
+        - data
+      type: object
+    IncidentTransitionFormIncidentTypeRelationshipData:
+      description: Data for the incident type relationship of a transition form.
+      properties:
+        id:
+          description: The ID of the incident type.
+          example: "00000000-0000-0000-0000-000000000001"
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/IncidentTypeType"
+      required:
+        - id
+        - type
+      type: object
+    IncidentTransitionFormPatchDataAttributesRequest:
+      description: Attributes for updating an incident transition form.
+      properties:
+        elements:
+          $ref: "#/components/schemas/IncidentTransitionFormElements"
+      type: object
+    IncidentTransitionFormPatchDataRequest:
+      description: Data for updating an incident transition form.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/IncidentTransitionFormPatchDataAttributesRequest"
+        id:
+          description: The ID of the transition form. Must match the `transition_form_id` path parameter.
+          example: "00000000-0000-0000-0000-000000000002"
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/IncidentTransitionFormType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    IncidentTransitionFormPatchRequest:
+      description: Request for updating an incident transition form.
+      properties:
+        data:
+          $ref: "#/components/schemas/IncidentTransitionFormPatchDataRequest"
+      required:
+        - data
+      type: object
+    IncidentTransitionFormRelationshipsRequest:
+      description: Relationships for creating an incident transition form.
+      properties:
+        incident_type:
+          $ref: "#/components/schemas/IncidentTransitionFormIncidentTypeRelationship"
+      required:
+        - incident_type
+      type: object
+    IncidentTransitionFormRelationshipsResponse:
+      description: Relationships of an incident transition form.
+      properties:
+        created_by_user:
+          $ref: "#/components/schemas/RelationshipToUser"
+        incident_type:
+          $ref: "#/components/schemas/IncidentTransitionFormIncidentTypeRelationship"
+        last_modified_by_user:
+          $ref: "#/components/schemas/RelationshipToUser"
+      type: object
+    IncidentTransitionFormRequest:
+      description: Request for creating an incident transition form.
+      properties:
+        data:
+          $ref: "#/components/schemas/IncidentTransitionFormDataRequest"
+      required:
+        - data
+      type: object
+    IncidentTransitionFormResponse:
+      description: Response with a single incident transition form.
+      properties:
+        data:
+          $ref: "#/components/schemas/IncidentTransitionFormDataResponse"
+      required:
+        - data
+      type: object
+    IncidentTransitionFormType:
+      description: Incident transition form resource type.
+      enum:
+        - transition_forms
+      example: transition_forms
+      type: string
+      x-enum-varnames:
+        - TRANSITION_FORMS
+    IncidentTransitionFormsDataResponse:
+      description: List of incident transition form data objects.
+      items:
+        $ref: "#/components/schemas/IncidentTransitionFormDataResponse"
+      type: array
+    IncidentTransitionFormsResponse:
+      description: Response with a list of incident transition forms.
+      properties:
+        data:
+          $ref: "#/components/schemas/IncidentTransitionFormsDataResponse"
+      required:
+        - data
+      type: object
     IncidentTrigger:
       description: "Trigger a workflow from an incident. For automatic triggering a handle must be configured and the workflow must be published."
       properties:
@@ -103858,6 +104639,15 @@ components:
       required:
         - type
         - id
+      type: object
+    MaintenanceRequestMeta:
+      description: The supported metadata for a maintenance request.
+      properties:
+        idempotency_key:
+          description: A unique key used to ensure idempotent requests.
+          example: 1e6a4b8e-4c2f-4a3d-8f1a-9c7d2e5b6f10
+          format: uuid
+          type: string
       type: object
     MaintenanceTemplate:
       description: Response object for a single maintenance template.
@@ -123650,13 +124440,13 @@ components:
     OpenAICodexIntegrationAccountBearerTokenAuthRequest:
       additionalProperties: false
       description: >-
-        Bearer token authentication. Use a workspace-scoped OpenAI Admin key with the `codex.enterprise.analytics.read` scope.
+        Bearer token authentication. Use a workspace-scoped OpenAI Admin key with both the `enterprise.analytics.usage.read` scope (for daily usage metrics) and the `codex.enterprise.analytics.read` scope (for Codex code-review metrics).
       properties:
         auth_type:
           $ref: "#/components/schemas/OpenAICodexIntegrationAccountBearerTokenAuthType"
         token:
           description: >-
-            Workspace-scoped OpenAI Admin key with the `codex.enterprise.analytics.read` scope. To collect turn metrics, also grant `chatgpt.enterprise.compliance_logs_platform.workspace_analytics.read` to the same key.
+            Workspace-scoped OpenAI Admin key with both the `enterprise.analytics.usage.read` scope (for daily usage metrics) and the `codex.enterprise.analytics.read` scope (for Codex code-review metrics). To collect turn metrics, also grant `chatgpt.enterprise.compliance_logs_platform.workspace_analytics.read` to the same key.
           example: your-token
           type: string
           writeOnly: true
@@ -123684,13 +124474,13 @@ components:
     OpenAICodexIntegrationAccountBearerTokenAuthUpdate:
       additionalProperties: false
       description: >-
-        Bearer token authentication. Use a workspace-scoped OpenAI Admin key with the `codex.enterprise.analytics.read` scope. Only the provided fields are changed. To keep the stored token, omit `token`.
+        Bearer token authentication. Use a workspace-scoped OpenAI Admin key with both the `enterprise.analytics.usage.read` scope (for daily usage metrics) and the `codex.enterprise.analytics.read` scope (for Codex code-review metrics). Only the provided fields are changed. To keep the stored token, omit `token`.
       properties:
         auth_type:
           $ref: "#/components/schemas/OpenAICodexIntegrationAccountBearerTokenAuthType"
         token:
           description: >-
-            Workspace-scoped OpenAI Admin key with the `codex.enterprise.analytics.read` scope. To collect turn metrics, also grant `chatgpt.enterprise.compliance_logs_platform.workspace_analytics.read` to the same key.
+            Workspace-scoped OpenAI Admin key with both the `enterprise.analytics.usage.read` scope (for daily usage metrics) and the `codex.enterprise.analytics.read` scope (for Codex code-review metrics). To collect turn metrics, also grant `chatgpt.enterprise.compliance_logs_platform.workspace_analytics.read` to the same key.
           example: your-token
           type: string
           writeOnly: true
@@ -129090,6 +129880,9 @@ components:
       properties:
         data:
           $ref: "#/components/schemas/PatchMaintenanceRequestData"
+        meta:
+          $ref: "#/components/schemas/MaintenanceRequestMeta"
+          description: The supported metadata for updating a maintenance.
       type: object
     PatchMaintenanceRequestData:
       description: The data object for updating a maintenance.
@@ -188429,6 +189222,10 @@ paths:
       tags:
         - Action Connection
       x-menu-order: 2
+      x-permission:
+        operator: OR
+        permissions:
+          - connections_write
   /api/v2/actions/connections/{connection_id}:
     delete:
       description: Delete an existing Action Connection. This API requires a [registered application key](https://docs.datadoghq.com/api/latest/action-connection/#register-a-new-app-key). Alternatively, you can configure these permissions [in the UI](https://docs.datadoghq.com/account_management/api-app-keys/#actions-api-access).
@@ -188463,7 +189260,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - connection_write
+          - connections_write
     get:
       description: Get an existing Action Connection. This API requires a [registered application key](https://docs.datadoghq.com/api/latest/action-connection/#register-a-new-app-key).
       operationId: GetActionConnection
@@ -188517,6 +189314,10 @@ paths:
       tags:
         - Action Connection
       x-menu-order: 1
+      x-permission:
+        operator: OR
+        permissions:
+          - connections_read
     patch:
       description: Update an existing Action Connection. This API requires a [registered application key](https://docs.datadoghq.com/api/latest/action-connection/#register-a-new-app-key).
       operationId: UpdateActionConnection
@@ -188589,6 +189390,10 @@ paths:
       tags:
         - Action Connection
       x-menu-order: 3
+      x-permission:
+        operator: OR
+        permissions:
+          - connections_write
   /api/v2/actions/execution-policies:
     get:
       description: Retrieve a list of execution policies for the current organization.
@@ -194723,7 +195528,16 @@ paths:
       operationId: SearchCases
       parameters:
         - $ref: "#/components/parameters/PageSize"
-        - $ref: "#/components/parameters/PageNumber"
+        - description: Page number to return, starting at 1.
+          in: query
+          name: page[number]
+          required: false
+          schema:
+            default: 1
+            example: 1
+            format: int64
+            minimum: 1
+            type: integer
         - $ref: "#/components/parameters/CaseSortableFieldParameter"
         - description: |-
             Search query, in the syntax of the Work Management search bar. Insight filters match work items of any type
@@ -203550,11 +204364,12 @@ paths:
           - cloud_cost_management_read
   /api/v2/cost/commitments/commitment-list:
     get:
-      description: Get a list of individual cloud commitments (Reserved Instances or Savings Plans) with their utilization details. The response schema varies based on the provider, product, and commitment type.
+      description: Get a list of individual cloud commitments (Reserved Instances, Savings Plans, Azure pre-purchase plans, or GCP Flex committed use discounts) with their utilization details. The response schema varies based on the provider, product, and commitment type.
       operationId: GetCommitmentsCommitmentList
       parameters:
         - $ref: "#/components/parameters/CommitmentsProvider"
         - $ref: "#/components/parameters/CommitmentsProduct"
+        - $ref: "#/components/parameters/CommitmentsProductScope"
         - $ref: "#/components/parameters/CommitmentsStart"
         - $ref: "#/components/parameters/CommitmentsEnd"
         - $ref: "#/components/parameters/CommitmentsFilterBy"
@@ -203618,6 +204433,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/CommitmentsProvider"
         - $ref: "#/components/parameters/CommitmentsProduct"
+        - $ref: "#/components/parameters/CommitmentsProductScope"
         - $ref: "#/components/parameters/CommitmentsStart"
         - $ref: "#/components/parameters/CommitmentsEnd"
         - $ref: "#/components/parameters/CommitmentsFilterBy"
@@ -203683,6 +204499,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/CommitmentsProvider"
         - $ref: "#/components/parameters/CommitmentsProduct"
+        - $ref: "#/components/parameters/CommitmentsProductScope"
         - $ref: "#/components/parameters/CommitmentsStart"
         - $ref: "#/components/parameters/CommitmentsEnd"
         - $ref: "#/components/parameters/CommitmentsFilterBy"
@@ -203767,6 +204584,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/CommitmentsProvider"
         - $ref: "#/components/parameters/CommitmentsProduct"
+        - $ref: "#/components/parameters/CommitmentsProductScope"
         - $ref: "#/components/parameters/CommitmentsStart"
         - $ref: "#/components/parameters/CommitmentsEnd"
         - $ref: "#/components/parameters/CommitmentsFilterBy"
@@ -203845,6 +204663,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/CommitmentsProvider"
         - $ref: "#/components/parameters/CommitmentsProduct"
+        - $ref: "#/components/parameters/CommitmentsProductScope"
         - $ref: "#/components/parameters/CommitmentsStart"
         - $ref: "#/components/parameters/CommitmentsEnd"
         - $ref: "#/components/parameters/CommitmentsFilterBy"
@@ -203918,6 +204737,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/CommitmentsProvider"
         - $ref: "#/components/parameters/CommitmentsProduct"
+        - $ref: "#/components/parameters/CommitmentsProductScope"
         - $ref: "#/components/parameters/CommitmentsStart"
         - $ref: "#/components/parameters/CommitmentsEnd"
         - $ref: "#/components/parameters/CommitmentsFilterBy"
@@ -204005,6 +204825,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/CommitmentsProvider"
         - $ref: "#/components/parameters/CommitmentsProduct"
+        - $ref: "#/components/parameters/CommitmentsProductScope"
         - $ref: "#/components/parameters/CommitmentsStart"
         - $ref: "#/components/parameters/CommitmentsEnd"
         - $ref: "#/components/parameters/CommitmentsFilterBy"
@@ -204073,6 +204894,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/CommitmentsProvider"
         - $ref: "#/components/parameters/CommitmentsProduct"
+        - $ref: "#/components/parameters/CommitmentsProductScope"
         - $ref: "#/components/parameters/CommitmentsStart"
         - $ref: "#/components/parameters/CommitmentsEnd"
         - $ref: "#/components/parameters/CommitmentsFilterBy"
@@ -237313,6 +238135,685 @@ paths:
         permissions:
           - incident_settings_write
           - incident_notification_settings_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/incidents/config/statuses:
+    get:
+      description: >-
+        List the statuses that incidents can be in. Each incident type has its own set of statuses, grouped into the `live`, `resolved`, and `completed` categories. Deleted statuses are excluded unless `filter[with_archived]` is `true`.
+      operationId: ListIncidentStatuses
+      parameters:
+        - description: Only return statuses that belong to this incident type.
+          in: query
+          name: filter[incident-type]
+          required: false
+          schema:
+            example: "00000000-0000-0000-0000-000000000001"
+            format: uuid
+            type: string
+        - description: Only return statuses that are enabled (`true`) or disabled (`false`).
+          in: query
+          name: filter[enabled]
+          required: false
+          schema:
+            example: true
+            type: boolean
+        - description: Whether to include deleted statuses.
+          in: query
+          name: filter[with_archived]
+          required: false
+          schema:
+            default: false
+            example: false
+            type: boolean
+        - $ref: "#/components/parameters/IncidentStatusIncludeQueryParameter"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          category: live
+                          color: red
+                          created_at: "2026-01-01T00:00:00Z"
+                          description: "The team is investigating the cause of the incident."
+                          display_name: "Investigating"
+                          enabled: true
+                          is_default: true
+                          modified_at: "2026-01-01T00:00:00Z"
+                          name: "Investigating"
+                          ordinal: "1"
+                        id: "00000000-0000-0000-0000-000000000002"
+                        relationships:
+                          incident_type:
+                            data:
+                              id: "00000000-0000-0000-0000-000000000001"
+                              type: incident_types
+                        type: incident_statuses
+              schema:
+                $ref: "#/components/schemas/IncidentStatusesResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - incident_settings_read
+        - AuthZ:
+            - incident_read
+      summary: List incident statuses
+      tags:
+        - Incidents
+      x-menu-order: 93
+      x-permission:
+        operator: OR
+        permissions:
+          - incident_settings_read
+          - incident_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    post:
+      description: >-
+        Create a status for an incident type. An incident type can have at most 30 statuses, and at most 10 in each category.
+      operationId: CreateIncidentStatus
+      parameters:
+        - $ref: "#/components/parameters/IncidentStatusIncludeQueryParameter"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      category: live
+                      color: red
+                      description: "The team is investigating the cause of the incident."
+                      name: "Investigating"
+                    relationships:
+                      incident_type:
+                        data:
+                          id: "00000000-0000-0000-0000-000000000001"
+                          type: incident_types
+                    type: incident_statuses
+            schema:
+              $ref: "#/components/schemas/IncidentStatusRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        category: live
+                        color: red
+                        created_at: "2026-01-01T00:00:00Z"
+                        description: "The team is investigating the cause of the incident."
+                        display_name: "Investigating"
+                        enabled: true
+                        is_default: false
+                        modified_at: "2026-01-01T00:00:00Z"
+                        name: "Investigating"
+                        ordinal: "2"
+                      id: "00000000-0000-0000-0000-000000000002"
+                      relationships:
+                        incident_type:
+                          data:
+                            id: "00000000-0000-0000-0000-000000000001"
+                            type: incident_types
+                      type: incident_statuses
+              schema:
+                $ref: "#/components/schemas/IncidentStatusResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - incident_settings_write
+      summary: Create an incident status
+      tags:
+        - Incidents
+      x-menu-order: 94
+      x-permission:
+        operator: AND
+        permissions:
+          - incident_settings_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/incidents/config/statuses/{status_id}:
+    delete:
+      description: >-
+        Delete an incident status. The status is archived and is only listed when `filter[with_archived]` is `true`. The default status, and statuses that incidents currently use, cannot be deleted.
+      operationId: DeleteIncidentStatus
+      parameters:
+        - $ref: "#/components/parameters/IncidentStatusIDPathParameter"
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - incident_settings_write
+      summary: Delete an incident status
+      tags:
+        - Incidents
+      x-menu-order: 97
+      x-permission:
+        operator: AND
+        permissions:
+          - incident_settings_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    get:
+      description: Get a single incident status. Deleted statuses are not returned.
+      operationId: GetIncidentStatus
+      parameters:
+        - $ref: "#/components/parameters/IncidentStatusIDPathParameter"
+        - $ref: "#/components/parameters/IncidentStatusIncludeQueryParameter"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        category: live
+                        color: red
+                        created_at: "2026-01-01T00:00:00Z"
+                        description: "The team is investigating the cause of the incident."
+                        display_name: "Investigating"
+                        enabled: true
+                        is_default: true
+                        modified_at: "2026-01-01T00:00:00Z"
+                        name: "Investigating"
+                        ordinal: "1"
+                      id: "00000000-0000-0000-0000-000000000002"
+                      relationships:
+                        incident_type:
+                          data:
+                            id: "00000000-0000-0000-0000-000000000001"
+                            type: incident_types
+                      type: incident_statuses
+              schema:
+                $ref: "#/components/schemas/IncidentStatusResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - incident_settings_read
+        - AuthZ:
+            - incident_read
+      summary: Get an incident status
+      tags:
+        - Incidents
+      x-menu-order: 95
+      x-permission:
+        operator: OR
+        permissions:
+          - incident_settings_read
+          - incident_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    patch:
+      description: >-
+        Update an incident status. Only the attributes in the request are changed. A status's name and category cannot be changed; to change them, delete the status and create a new one.
+      operationId: UpdateIncidentStatus
+      parameters:
+        - $ref: "#/components/parameters/IncidentStatusIDPathParameter"
+        - $ref: "#/components/parameters/IncidentStatusIncludeQueryParameter"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      color: orange
+                      ordinal: "1.5"
+                    id: "00000000-0000-0000-0000-000000000002"
+                    type: incident_statuses
+            schema:
+              $ref: "#/components/schemas/IncidentStatusPatchRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        category: live
+                        color: orange
+                        created_at: "2026-01-01T00:00:00Z"
+                        description: "The team is investigating the cause of the incident."
+                        display_name: "Investigating"
+                        enabled: true
+                        is_default: true
+                        modified_at: "2026-01-02T00:00:00Z"
+                        name: "Investigating"
+                        ordinal: "1.5"
+                      id: "00000000-0000-0000-0000-000000000002"
+                      relationships:
+                        incident_type:
+                          data:
+                            id: "00000000-0000-0000-0000-000000000001"
+                            type: incident_types
+                      type: incident_statuses
+              schema:
+                $ref: "#/components/schemas/IncidentStatusResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - incident_settings_write
+      summary: Update an incident status
+      tags:
+        - Incidents
+      x-menu-order: 96
+      x-permission:
+        operator: AND
+        permissions:
+          - incident_settings_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/incidents/config/transition-forms:
+    get:
+      description: >-
+        List incident transition forms. A transition form lists the fields and roles that responders are prompted to fill in when they move an incident to a given status, such as `resolved`.
+      operationId: ListIncidentTransitionForms
+      parameters:
+        - description: Only return transition forms that belong to this incident type.
+          in: query
+          name: filter[incident-type]
+          required: false
+          schema:
+            example: "00000000-0000-0000-0000-000000000001"
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          created: "2026-01-01T00:00:00Z"
+                          elements:
+                            - element_type: user_defined_field
+                              object_id: "00000000-0000-0000-0000-000000000003"
+                              required: true
+                          incident_state: "resolved"
+                          modified: "2026-01-01T00:00:00Z"
+                        id: "00000000-0000-0000-0000-000000000002"
+                        relationships:
+                          incident_type:
+                            data:
+                              id: "00000000-0000-0000-0000-000000000001"
+                              type: incident_types
+                        type: transition_forms
+              schema:
+                $ref: "#/components/schemas/IncidentTransitionFormsResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - incident_settings_read
+      summary: List incident transition forms
+      tags:
+        - Incidents
+      x-menu-order: 98
+      x-permission:
+        operator: OR
+        permissions:
+          - incident_settings_read
+          - incident_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    post:
+      description: >-
+        Create a transition form for an incident status. Each status of an incident type can have one transition form.
+      operationId: CreateIncidentTransitionForm
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      elements:
+                        - element_type: user_defined_field
+                          object_id: "00000000-0000-0000-0000-000000000003"
+                          required: true
+                      incident_state: "resolved"
+                    relationships:
+                      incident_type:
+                        data:
+                          id: "00000000-0000-0000-0000-000000000001"
+                          type: incident_types
+                    type: transition_forms
+            schema:
+              $ref: "#/components/schemas/IncidentTransitionFormRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        created: "2026-01-01T00:00:00Z"
+                        elements:
+                          - element_type: user_defined_field
+                            object_id: "00000000-0000-0000-0000-000000000003"
+                            required: true
+                        incident_state: "resolved"
+                        modified: "2026-01-01T00:00:00Z"
+                      id: "00000000-0000-0000-0000-000000000002"
+                      relationships:
+                        incident_type:
+                          data:
+                            id: "00000000-0000-0000-0000-000000000001"
+                            type: incident_types
+                      type: transition_forms
+              schema:
+                $ref: "#/components/schemas/IncidentTransitionFormResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - incident_settings_write
+      summary: Create an incident transition form
+      tags:
+        - Incidents
+      x-menu-order: 99
+      x-permission:
+        operator: AND
+        permissions:
+          - incident_settings_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/incidents/config/transition-forms/{transition_form_id}:
+    patch:
+      description: >-
+        Replace the elements of an incident transition form. To stop prompting responders, set `elements` to an empty list.
+      operationId: UpdateIncidentTransitionForm
+      parameters:
+        - description: The UUID of the incident transition form.
+          in: path
+          name: transition_form_id
+          required: true
+          schema:
+            example: "00000000-0000-0000-0000-000000000002"
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      elements:
+                        - element_type: user_defined_field
+                          object_id: "00000000-0000-0000-0000-000000000003"
+                          required: false
+                    id: "00000000-0000-0000-0000-000000000002"
+                    type: transition_forms
+            schema:
+              $ref: "#/components/schemas/IncidentTransitionFormPatchRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        created: "2026-01-01T00:00:00Z"
+                        elements:
+                          - element_type: user_defined_field
+                            object_id: "00000000-0000-0000-0000-000000000003"
+                            required: false
+                        incident_state: "resolved"
+                        modified: "2026-01-02T00:00:00Z"
+                      id: "00000000-0000-0000-0000-000000000002"
+                      relationships:
+                        incident_type:
+                          data:
+                            id: "00000000-0000-0000-0000-000000000001"
+                            type: incident_types
+                      type: transition_forms
+              schema:
+                $ref: "#/components/schemas/IncidentTransitionFormResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - incident_settings_write
+      summary: Update an incident transition form
+      tags:
+        - Incidents
+      x-menu-order: 100
+      x-permission:
+        operator: AND
+        permissions:
+          - incident_settings_write
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).

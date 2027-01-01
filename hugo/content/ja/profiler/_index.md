@@ -73,7 +73,7 @@ Continuous Profiler は、JDK Flight Recorder などの技術を活用し、す�
 
 お使いのサービスでプロファイリングを行うことで、すべてのスタックトレースを一つの管理画面で可視化することができます。設定方法はとても簡単です。
 
-### アプリケーションをインスツルメントする {#instrument-your-application}
+### アプリケーションのインスツルメンテーション {#instrument-your-application}
 
 {{< card-grid image_width="400" >}}
   {{< image-card href="/profiler/enabling/?prog_lang=go" src="integrations_logos/go-metro.png" alt="go" >}}
@@ -84,9 +84,17 @@ Continuous Profiler は、JDK Flight Recorder などの技術を活用し、す�
   {{< image-card href="/profiler/enabling/?prog_lang=python" src="integrations_logos/python.png" alt="Python" >}}
   {{< image-card href="/profiler/enabling/?prog_lang=ruby" src="integrations_logos/ruby.png" alt="Ruby" >}}
   {{< image-card href="/profiler/enabling/?prog_lang=dot_net" src="integrations_logos/dotnet_text.png" alt=".NET" >}}
-  {{< image-card href="/profiler/enabling/?prog_lang=rust" src="integrations_logos/rust.png" alt="Rust" >}}
-  {{< image-card href="/profiler/enabling/?prog_lang=c" src="integrations_logos/c.png" alt="C" >}}
-  {{< image-card href="/profiler/enabling/?prog_lang=cpp" src="integrations_logos/cpp.png" alt="C++" >}}
+  {{< image-card href="/profiler/enabling/full_host/" src="integrations_logos/rust.png" alt="Rust" >}}
+  {{< image-card href="/profiler/enabling/full_host/" src="integrations_logos/c.png" alt="C" >}}
+  {{< image-card href="/profiler/enabling/full_host/" src="integrations_logos/cpp.png" alt="C++" >}}
+{{< /card-grid >}}
+
+### ホスト全体にデプロイする {#deploy-to-the-entire-host}
+
+Full-Host Profiler は、各アプリケーションに計測機能を組み込むことなく、言語やランタイムを問わず Kubernetes ホスト上のすべてのプロセスから CPU プロファイルを収集します。オープンソースコンポーネントやサードパーティ製バイナリなど、Datadog SDK(ソフトウェア開発キット) を使用しないソフトウェアのプロファイリングに使用します。Full-Host Profiler は現在、限定公開です。
+
+{{< card-grid image_width="400" >}}
+  {{< image-card href="/profiler/enabling/full_host/" src="integrations_logos/otel.png" alt="Full-Host Profiler" >}}
 {{< /card-grid >}}
 
 ## プロファイラーの使用ガイド {#guide-to-using-the-profiler}
@@ -131,7 +139,7 @@ Continuous Profiler は、JDK Flight Recorder などの技術を活用し、す�
 
 異なる時間、環境、またはデプロイメントの類似のプロファイルを比較すると、パフォーマンスの問題に対する原因や解決策の把握に役立ちます。Datadog プロファイラーでは[比較の視覚化][5]が提供されるため、時間枠やスコープに使用したタグによってプロファイルが異なる理由を理解できます。
 
-## 参考資料{#further-reading}
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

@@ -19,13 +19,13 @@ title: 설정 및 구성
 1. [Incidents Settings][1] 페이지로 이동합니다.
 1. **Add Incident Type**을 클릭합니다.
 1. 인시던트 유형 이름을 지정합니다.
-1. (선택 사항) 설명을 추가합니다.
+1. (Optional) Add a description.
 
 ## 전역 설정 {#global-settings}
 
 | 설정     | 설명    |
 | ---  | ----------- |
-| Analytics Dashboard | 인시던트 홈페이지의 Analytics 버튼에 대한 Dashboard를 사용자 지정하세요. 기본적으로 이 링크는 [분석][1]을 위한 템플릿 Incident Management Overview Dashboard로 연결됩니다. |
+| Analytics 대시보드 | 인시던트 홈페이지의 Analytics 버튼에 대한 대시보드를 사용자 지정하세요. 기본적으로 이 링크는 [분석][1]을 위한 템플릿 Incident Management Overview 대시보드로 연결됩니다. |
 | 모니터링 자동화| [모니터링 알림 메시지][2]에서 사용할 수 있는 인시던트 @멘션을 생성하여 모니터링이 트리거될 때 자동으로 인시던트를 생성하세요. |
 
 ## 인시던트 대응 사용자 지정 {#customize-incident-response}
@@ -37,7 +37,7 @@ title: 설정 및 구성
     {{< nextlink href="/incident_response/incident_management/setup_and_configuration/notification_rules" >}}알림 규칙{{< /nextlink >}}
     {{< nextlink href="/incident_response/incident_management/setup_and_configuration/property_fields" >}}속성 필드{{< /nextlink >}}
     {{< nextlink href="/incident_response/incident_management/setup_and_configuration/transition_forms" >}}전환 양식{{< /nextlink >}}
-    {{< nextlink href="/incident_response/incident_management/setup_and_configuration/responder_types" >}}응답자 유형{{< /nextlink >}}
+    {{< nextlink href="/incident_response/incident_management/setup_and_configuration/responder_roles" >}}대응자 역할{{< /nextlink >}}
     {{< nextlink href="/incident_response/incident_management/setup_and_configuration/templates" >}}템플릿{{< /nextlink >}}
     {{< nextlink href="/incident_response/incident_management/setup_and_configuration/automations" >}}자동화{{< /nextlink >}}
 {{< /whatsnext >}}

@@ -18,9 +18,9 @@ Les clés d'API sont uniques à votre organisation. Une [clé d'API][1] est requ
 
 Les [clés d'application][2], conjointement avec la clé d'API de votre organisation, donnent aux utilisateurs accès à l'API programmatique de Datadog. Les clés d'application sont associées au compte utilisateur qui les a créées et possèdent par défaut les autorisations de l'utilisateur qui les a créées. Certaines API nécessitent un accès supplémentaire sur la clé d'application avant que vous puissiez l'utiliser. Voir [Accès à l'API Actions](#actions-api-access).
 
-Les clés d'application sont uniques à l'organisation où elles sont créées. Un utilisateur appartenant à plusieurs organisations, comme une organisation parente et ses organisations enfants, a besoin d'une clé d'application distincte pour chacune d'elles.
+Les clés d'application sont uniques à l'organisation dans laquelle elles sont créées. Un utilisateur appartenant à plusieurs organisations, comme une organisation parente et ses organisations enfants, a besoin d'une clé d'application distincte pour chacune d'elles.
 
-<div class="alert alert-info">Pour les nouvelles intégrations, y compris les agents IA et les clients MCP, utilisez un <a href="/account_management/personal-access-tokens/">Personal Access Token</a> ou un <a href="/account_management/service-access-tokens/">Service Access Token</a> au lieu d'une clé d'application. Les jetons d'accès n'ont pas besoin de clé d'API, nécessitent des portées et peuvent expirer. Pour connecter le Datadog MCP Server, consultez <a href="/mcp_server/setup/#authentication">l'authentification au serveur MCP</a>.</div>
+<div class="alert alert-info">Pour les nouvelles intégrations, y compris les agents IA et les clients MCP, utilisez un <a href="/account_management/personal-access-tokens/">Jeton d'accès personnel</a> ou un <a href="/account_management/service-access-tokens/">Jeton d'accès de service</a> au lieu d'une clé d'application. Les jetons d'accès n'ont pas besoin de clé d'API, nécessitent des portées et peuvent expirer. Pour connecter le Datadog MCP Server, consultez <a href="/mcp_server/setup/#authentication">Authentification au serveur MCP</a>.</div>
 
 ### Mode Lecture unique {#one-time-read-mode}
 
@@ -65,8 +65,6 @@ Afin d'utiliser des clés d'application avec ces API, vous devez activer l'accè
 
 {{< img src="account_management/click-enable-actions-api-access.png" alt="Cliquez sur Enable pour l'accès à l'API Actions" style="width:80%;" >}}
 
-**Remarque** : Le {{< ui >}}Last used{{< /ui >}} horodatage est visible par tous les clients. [Audit Trail][22] étend la période de disponibilité de ces informations.
-
 ## Jetons client {#client-tokens}
 
 Pour des raisons de sécurité, les clés d'API ne peuvent pas être utilisées pour envoyer des données depuis un navigateur, une application mobile ou une application TV, car elles seraient exposées côté client. Au lieu de cela, les applications destinées aux utilisateurs finaux utilisent des jetons client pour envoyer des données à Datadog.
@@ -99,7 +97,7 @@ Pour ajouter une clé Datadog API ou un token client, procédez comme suit :
 
 Pour révoquer une clé Datadog API, accédez à la liste des clés et cliquez sur l'icône {{< ui >}}Revoke{{< /ui >}} {{< img src="icons/delete.png" inline="true" style="width:14px;">}} icône à côté de la clé. Pour supprimer un jeton client, accédez à la liste des jetons et cliquez sur l'icône {{< ui >}}Delete{{< /ui >}} {{< img src="icons/delete.png" inline="true" style="width:14px;">}} à côté du jeton.
 
-Une clé d'API révoquée reste dans la liste avec un statut {{< ui >}}Revoked{{< /ui >}} pendant 7 jours, période durant laquelle vous pouvez la restaurer. Consultez [Annuler la révocation d'une clé d'API](#unrevoke-an-api-key). Les jetons client ne prennent pas en charge cette fenêtre de restauration ; une fois qu'un jeton client est supprimé, il ne peut pas être récupéré.
+Une clé d'API révoquée reste dans la liste avec un statut {{< ui >}}Revoked{{< /ui >}} pendant 7 jours, période durant laquelle vous pouvez la restaurer. Consultez [Annuler la révocation d'une clé d'API](#unrevoke-an-api-key). Une clé d'API révoquée n'est pas comptabilisée dans la limite de clés d'API de votre organisation, même pendant ces 7 jours. Les jetons client ne prennent pas en charge cette fenêtre de restauration ; une fois qu'un jeton client est supprimé, il ne peut pas être récupéré.
 
 ## Annuler la révocation d'une clé d'API {#unrevoke-an-api-key}
 
@@ -117,6 +115,14 @@ Pour annuler la révocation d'une clé d'API :
 La clé retrouve son statut {{< ui >}}Active{{< /ui >}} avec son nom, son ID et sa valeur d'origine inchangés.
 
 L'annulation de la révocation d'une clé d'API n'est disponible que dans l'UI ; il n'existe aucun endpoint d'API public pour cela.
+
+## Vérifier la date de dernière utilisation d'une clé {#check-when-a-key-was-last-used}
+
+L'horodatage {{< ui >}}Last used{{< /ui >}} d'une clé d'API ou d'application indique quand la clé a été utilisée pour la dernière fois au cours des 30 derniers jours. Si votre organisation a activé [Audit Trail][22], l'horodatage couvre les 90 derniers jours.
+
+Si une clé n'a pas été utilisée au cours de cette période, {{< ui >}}Last used{{< /ui >}} est vide. Une valeur vide ne permet pas de distinguer une clé qui n'a jamais été utilisée d'une clé dont la dernière utilisation remonte à une période antérieure.
+
+Pour voir quelles requêtes ont utilisé une clé d'API spécifique, filtrez les événements Audit Trail par l'ID de la clé. Consultez [Audit des clés d'API][25].
 
 ## Ajouter des clés d'application {#add-application-keys}
 
@@ -142,7 +148,7 @@ Comme les clés d'API et les clés d'application ont une longue durée de vie et
 
 Pour supprimer une clé d'application Datadog, accédez à [**Paramètres de l'organisation** > **Clés d'application**][2]. Si vous disposez de l'[autorisation][3] de créer et de gérer des clés d'application, vous pouvez voir vos propres clés et cliquer sur {{< ui >}}Revoke{{< /ui >}} à côté de la clé que vous souhaitez révoquer. Si vous disposez de l'autorisation de gérer toutes les clés d'application de l'organisation, vous pouvez rechercher la clé que vous souhaitez révoquer et cliquer sur {{< ui >}}Revoke{{< /ui >}} à côté de celle-ci.
 
-**Remarque** : La révocation d'une clé d'application est permanente. La fenêtre de restauration de 7 jours décrite dans [Annuler la révocation d'une clé d'API](#unrevoke-an-api-key) s'applique uniquement aux clés d'API.
+**Remarque** : vous ne pouvez pas restaurer vous-même une clé d'application révoquée. La fenêtre de restauration de 7 jours décrite dans [Annuler la révocation d'une clé d'API](#unrevoke-an-api-key) s'applique uniquement aux clés d'API.
 
 ## Délai de propagation des clés et cohérence éventuelle {#key-propagation-delay-and-eventual-consistency}
 
@@ -176,6 +182,12 @@ Si votre organisation a besoin de plus que la limite intégrée de 50 clés d'AP
 
 Si le compte d'un utilisateur est désactivé, toutes les clés d'application créées par cet utilisateur sont révoquées. Toutes les clés d'API créées par le compte désactivé ne sont pas supprimées et restent valides.
 
+## Désactivation d'une organisation {#disabling-an-organization}
+
+Si une organisation est désactivée, toutes ses clés d'API, clés d'application et jetons client sont révoqués.
+
+Si l'organisation est réactivée, vous pouvez restaurer ses clés d'API dans les 7 jours suivant leur révocation. Consultez [Annuler la révocation d'une clé d'API](#unrevoke-an-api-key). Pour demander la restauration de clés d'application ou de jetons client, contactez le [support Datadog][19]. Le support examine ces demandes au cas par cas.
+
 ## Transfert de clés {#transferring-keys}
 
 Pour des raisons de sécurité, Datadog ne transfère pas les clés d'application d'un utilisateur à un autre. Si vous devez partager une clé d'application, utilisez un [compte de service][20].
@@ -198,8 +210,18 @@ Suivez ces étapes pour protéger votre compte :
     - Utilisateurs récemment ajoutés
     - Nouvelles ressources
     - Modifications de rôles ou d'autorisations
+    - Requêtes effectuées avec la clé concernée. Consultez [Vérifier la date de dernière utilisation d'une clé](#check-when-a-key-was-last-used).
+    - Alertes de clés divulguées dans le [Safety Center][26]
 
 Si une activité inhabituelle est identifiée, ou si vous avez besoin d'aide supplémentaire pour sécuriser votre compte, contactez le [support Datadog][19].
+
+## Révocation automatique des clés d'application divulguées {#automatic-revocation-of-leaked-application-keys}
+
+Si Datadog détecte une clé d'application exposée publiquement qui n'a pas été utilisée au cours des 30 derniers jours, Datadog révoque la clé automatiquement. Datadog n'envoie pas de notification par e-mail distincte lorsqu'il révoque la clé.
+
+Chaque révocation automatique est enregistrée dans [Audit Trail][22] en tant qu'événement de clé d'application `deleted` avec un acteur System et le motif `leaked_and_unused`. Pour voir cet événement, vous devez avoir accès à Audit Trail.
+
+Si une clé a été révoquée par erreur, contactez le [support Datadog][19].
 
 ## Dépannage {#troubleshooting}
 
@@ -229,3 +251,5 @@ Besoin d'aide ? Contactez le [support Datadog][19].
 [22]: /fr/account_management/audit_trail/#setup
 [23]: /fr/account_management/rbac/permissions/#compliance
 [24]: https://aws.amazon.com/about-aws/whats-new/2026/05/secrets-manager-managed-external-secrets-datadog-snowflake/
+[25]: /fr/account_management/audit_trail/#api-key-auditing
+[26]: /fr/account_management/safety_center/#security-alerts

@@ -7,12 +7,15 @@ aliases:
 - /ko/serverless/distributed_tracing/serverless_trace_propagation
 - /ko/serverless/distributed_tracing
 further_reading:
+- link: https://learn.datadoghq.com/courses/visibility-aws-lambda
+  tag: 학습 센터
+  text: Datadog으로 Serverless Monitoring용 AWS Lambda 구성
 - link: /tracing/
   tag: 설명서
   text: Datadog APM 탐색
 - link: /tracing/trace_search_and_analytics/#live-search-for-15-minutes
   tag: 설명서
-  text: 실시간 검색
+  text: Live Search
 - link: https://www.datadoghq.com/blog/aws-lambda-tracing-go-java-functions/
   tag: 블로그
   text: Go 및 Java Lambda 함수를 위한 실시간 분산 트레이싱
@@ -120,7 +123,7 @@ Java 서버리스 애플리케이션의 경우, Datadog은 [Datadog SDK][5]를 �
 ## 스팬 자동 연결 {#span-auto-linking}
 {{< img src="serverless/lambda/tracing/autolink.png" alt="Datadog에서의 DynamoDB 트레이스입니다. 상단에는 '이 트레이스는 다른 트레이스와 연결되어 있습니다'라는 메시지가 표시됩니다. 스팬 링크 탭이 열려 있으며 다른 DynamoDB 트레이스로의 클릭 가능한 링크가 표시됩니다." style="width:100%;" >}}
 
-Datadog은 비동기 요청의 세그먼트가 트레이스 컨텍스트를 전파할 수 없을 때 연결된 스팬을 자동으로 감지합니다. 예를 들어, 요청이 [S3 변경 이벤트][28] 또는 [DynamoDB 스트림][29]을 트리거할 때 발생할 수 있습니다. 자동 연결된 스팬은 [스팬 링크 탭][30]에서 확인할 수 있습니다. 이들은 **뒤로** 또는 **앞으로** 표시됩니다.
+Datadog은 비동기 요청의 세그먼트가 트레이스 컨텍스트를 전파할 수 없을 때 연결된 스팬을 자동으로 감지합니다. 예를 들어, 요청이 [S3 변경 이벤트][28] 또는 [DynamoDB 스트림][29]을 트리거할 때 발생할 수 있습니다. 자동 연결된 스팬은 [{{< ui >}}Span Links{{< /ui >}} 탭][30]에서 확인할 수 있습니다. 이는 {{< ui >}}Backward{{< /ui >}} 또는 {{< ui >}}Forward{{< /ui >}}으로 나타납니다.
 
 _뒤로_: 링크된 스팬은 현재 보고 있는 트레이스로 인해 발생했습니다.
 
@@ -201,6 +204,8 @@ AWS X-Ray SDK와 Datadog APM 클라이언트 라이브러리(`dd-trace`)는 함�
 2. Lambda 런타임에 대한 [설치 지침][5]에 따라 Datadog APM(`dd-trace`)으로 Lambda 함수를 계측했습니다.
 3. 타사 라이브러리는 `dd-trace`에 의해 자동으로 패치되므로 AWS X-Ray 클라이언트 라이브러리를 설치할 필요가 없습니다.
 4. Lambda 함수에서 `DD_MERGE_XRAY_TRACES` 환경 변수를 `true`으로 설정하여 X-Ray와 `dd-trace` 트레이스를 병합하세요(Ruby에서는 `DD_MERGE_DATADOG_XRAY_TRACES`).
+
+<div class="alert alert-warning">API Gateway 권한 부여자와 같은 요청의 첫 번째 Lambda 함수에서 X-Ray 활성 추적이 비활성화되어 있고 상위 X-Ray 컨텍스트가 없는 경우, <code>DD_MERGE_XRAY_TRACES</code> 설정하지 않거나 다음으로 설정합니다 <code>false</code> 해당 함수에서. <a href="https://docs.aws.amazon.com/lambda/latest/dg/services-xray.html#services-xray-default">PassThrough 모드</a>에서 Lambda는 샘플링되지 않은 X-Ray 헤더를 생성할 수 있습니다(<code>Sampled=0</code>). 병합이 활성화되면 Datadog 추적은 해당 샘플링 결정을 상속하며 삭제될 수 있습니다. 활성 추적이 활성화된 다운스트림 함수는 여전히 병합을 활성화할 수 있으며, 첫 번째 함수에서 전파된 Datadog 추적을 계속합니다.</div>
 
 ### AWS Lambda 및 호스트 전반에 걸친 트레이스 {#tracing-across-aws-lambda-and-hosts}
 

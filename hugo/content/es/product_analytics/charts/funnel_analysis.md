@@ -14,6 +14,10 @@ further_reading:
 - link: https://learn.datadoghq.com/courses/define-user-behavior-with-labeled-actions-in-product-analytics
   tag: Centro de aprendizaje
   text: Defina el comportamiento del usuario con acciones etiquetadas en Product Analytics
+- link: https://www.datadoghq.com/blog/product-analytics-visual-labeling/
+  tag: Blog
+  text: Defina las acciones del usuario en su aplicación web con el etiquetado visual
+    en Product Analytics
 title: Embudo
 ---
 El análisis de embudo le ayuda a realizar un seguimiento de las tasas de conversión en flujos de trabajo clave para identificar y abordar cualquier cuello de botella en las rutas de recorrido de extremo a extremo. Específicamente, usted puede:
@@ -64,9 +68,26 @@ Seleccione {{< ui >}}Compare{{< /ui >}}, luego elija una de las opciones a conti
 
 {{< ui >}}By time{{< /ui >}}: Comparar los datos de conversión lado a lado entre períodos de tiempo.
 
+## Cambiar la visualización {#change-the-visualization}
+
+De forma predeterminada, un embudo se muestra como pasos. Cambie la visualización para ver los mismos datos de conversión en un formato diferente.
+
+- {{< ui >}}Timeseries{{< /ui >}}: Grafique la métrica de conversión a lo largo del tiempo.
+- {{< ui >}}Query value{{< /ui >}}: Muestre la métrica de conversión como un solo número.
+- {{< ui >}}Top list{{< /ui >}}: Clasifique la métrica de conversión según un desglose, como el país o el navegador.
+- {{< ui >}}Bar chart{{< /ui >}}: Compare la métrica de conversión entre los valores de un desglose, mostrados como columnas.
+
+La lista principal y el gráfico de barras requieren un desglose. Agregue uno debajo de [Compare](#compare-data) si el embudo aún no tiene uno.
+
+## Visualizar los impulsores de conversión {#view-conversion-drivers}
+
+Para obtener más contexto sobre las conversiones y abandonos de los usuarios, haga clic en un paso del embudo. El panel lateral muestra los impulsores de conversión, los recorridos de los usuarios, las reproducciones de usuario disponibles para conversiones y abandonos, y los detalles del usuario.
+
+{{< img src="product_analytics/journeys/funnel_analysis/funnel_analysis_side_panel.png" alt="La vista del panel lateral después de hacer clic en un paso del embudo, que muestra los impulsores de conversión, las reproducciones disponibles y los usuarios convertidos." style="width:100%;" >}}
+
 ## Refinar los conocimientos de conversión {#refine-conversion-insights}
 
-Puede analizar más a fondo la información en la página del embudo para comprender la eficacia de su sitio para impulsar conversiones. Una [conversión](#conversion-computing-metrics) ocurre cuando un usuario completa el último paso definido en el embudo.
+Puede analizar más a fondo la información en la página del embudo para comprender la eficacia de su sitio para impulsar conversiones. Una [conversión](#how-datadog-computes-conversions) ocurre cuando un usuario completa el último paso definido en el embudo.
 
 {{< img src="product_analytics/journeys/funnel_analysis/funnel_conversion_dropdown.png" alt="El menú desplegable de refinamiento de conversión con opciones para el análisis por conversiones únicas o totales." style="width:100%;" >}}
 
@@ -84,9 +105,13 @@ Utilice el menú desplegable sobre el panel lateral del gráfico para selecciona
 
 Para cualquier vista de análisis de conversión, puede elegir visualizar las conversiones por conteo o tasa, y ver los datos de todos los pasos o de pasos individuales. Para las vistas de conversión por usuario o cuenta, puede ajustar el marco de tiempo dentro del cual debe ocurrir una conversión.
 
-## Métricas de cálculo de conversión {#conversion-computing-metrics}
+Las vistas únicas y totales cuentan de manera diferente las veces que se completa el embudo. Por ejemplo, si un usuario completa la secuencia del embudo `A → B → C` dos veces en la misma sesión (`A, B, C, A, B, C`):
 
-### Cómo calcula Datadog las métricas de conversión {#how-datadog-computes-conversion-metrics}
+- Las vistas únicas cuentan **una conversión**, porque cuentan cada sesión, usuario o cuenta solo una vez.
+- {{< ui >}}Total conversions{{< /ui >}} cuenta **dos conversiones**, una por cada flujo completo. Repetir un paso intermedio no añade conversiones.
+
+## Cómo calcula Datadog las conversiones {#how-datadog-computes-conversions}
+
 Considere un embudo con eventos `A → B → C` y pasos de evento **A**, A, A, **B**, **C**, C.
 
 En este caso, Datadog cuenta una conversión. Cada **A** inicia un intento independiente. Debido a que los tres intentos se completan en el mismo evento **C**, Datadog cuenta solo el intento más temprano.
@@ -98,45 +123,6 @@ Para ilustrar mejor, si el usuario realiza la secuencia de eventos **A**, A, A, 
 Datadog calcula el tiempo promedio entre pasos promediando la duración total entre el primer y el último paso de cada conversión sobre el número total de pasos.
 
 Si analiza su embudo por **usuario** o por **cuenta**, puede definir su marco de tiempo de conversión en horas o días desde el primer evento. El marco de tiempo predeterminado para las conversiones es un día (una ventana de 24 horas, no una fecha de calendario) para determinar si ocurrió una conversión.
-
-
-### Métodos de conteo de conversiones {#conversion-counting-methods}
-
-Al calcular sus conversiones, seleccione cómo se cuentan las conversiones eligiendo una opción de conversión **única** (sesiones, usuarios o cuentas) o la opción {{< ui >}}Total Conversion Count{{< /ui >}} en su visualización de conversión. 
-
-- {{< ui >}}Unique{{< /ui >}}: Cuenta una conversión solo una vez por sesión, usuario o cuenta. Por ejemplo, si el usuario completa la secuencia del embudo `A → B → C` varias veces dentro de la misma sesión (`A, B, C, A, B, C`), cuenta como **una conversión**.
-
-- {{< ui >}}Total{{< /ui >}}: Cuenta una conversión cada vez que el mismo ID de sesión, usuario o cuenta completa el embudo definido. Usando el mismo ejemplo (`A, B, C, A, B, C`), este método cuenta **dos conversiones**. La configuración {{< ui >}}Total{{< /ui >}} cuenta flujos completos, no la cantidad de veces que se repite un paso intermedio.
-
-## Cambiar la visualización {#change-the-visualization}
-
-De forma predeterminada, un embudo se muestra como pasos. Cambie la visualización para ver los mismos datos de conversión en un formato diferente.
-
-- Series temporales: Grafique la métrica de conversión a lo largo del tiempo.
-
-  {{< img src="product_analytics/journeys/funnel_analysis/funnel_timeseries_view.png" alt="Datos de conversión de un embudo mostrados como series temporales." style="width:90%;" >}}
-
-- Valor de consulta: Muestre la métrica de conversión como un solo número.
-
-  {{< img src="product_analytics/journeys/funnel_analysis/funnel_query_value.png" alt="La visualización de valor de consulta, configurada para mostrar el número total de sesiones convertidas únicas durante la última semana." style="width:80%;" >}}
-
-- Lista principal: Clasifique la métrica de conversión por un desglose, como país o navegador.
-
-  {{< img src="product_analytics/journeys/funnel_analysis/funnel_top_list.png" alt="Datos de conversión de un embudo desglosados por país, mostrados como una lista principal." style="width:90%;" >}}
-
-- Gráfico de barras: Compare la métrica de conversión entre los valores de un desglose, mostrados como columnas.
-
-  {{< img src="product_analytics/journeys/funnel_analysis/funnel_bar_chart.png" alt="Datos de conversión de un embudo desglosados por país, mostrados como un gráfico de barras." style="width:90%;" >}}
-
-La lista principal y el gráfico de barras requieren un desglose. Agregue uno debajo de [Compare](#compare-data) si el embudo aún no tiene uno.
-
-## Visualizar los impulsores de conversión {#view-conversion-drivers}
-
-Para obtener más contexto sobre las conversiones y los abandonos de los usuarios, haga clic en un paso del embudo para acceder al análisis de conversión.
-
-Visualizar los impulsores de conversión, los recorridos de usuario, las reproducciones de usuario disponibles para conversiones y abandonos, y los detalles del usuario.
-
-{{< img src="product_analytics/journeys/funnel_analysis/funnel_analysis_side_panel.png" alt="La vista del panel lateral después de hacer clic en un paso del embudo, que muestra los impulsores de conversión, las reproducciones disponibles y los usuarios convertidos." style="width:100%;" >}}
 
 ## Lecturas adicionales {#further-reading}
 

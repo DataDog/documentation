@@ -12,7 +12,7 @@ further_reading:
   text: Datadog Cloud SIEM MITRE ATT&CK マップを使用して、検出カバレッジを強化するためのギャップを特定する
 title: MITRE ATT&CK マップ
 ---
-## 概要{#overview}
+## 概要 {#overview}
 
 <div class="alert alert-danger">MITRE ATT&CK マップは <a href="https://attack.mitre.org/matrices/enterprise/">MITRE ATT&CK Enterprise</a> のみが対象です。</div>
 
@@ -38,7 +38,7 @@ MITRE ATT&CK フレームワークと照らし合わせて検出ルールを表�
 手法に関する詳細情報と、その手法を監視するルールを表示するには、次の手順を実行します。
 
 1. [MITRE ATT&CK Map][3] ページで、手法のタイルをクリックします。
-1. この手法にカスタムルールを作成する場合は、[{{< ui >}}Create Custom Rule{{< /ui >}}] をクリックしてください。カスタムルールの作成について詳しくは、「[検出ルール][4]」を参照してください。**注**: カスタムルールがアクティブなソース内に表示されるようにするには、検出ルールで適切なソースタグを定義する必要があります。
+1. この手法にカスタムルールを作成する場合は、[{{< ui >}}Create Custom Rule{{< /ui >}}] をクリックしてください。カスタムルールの作成に関する詳細については、「[カスタムルールの作成][4]」を参照してください。**注**: カスタムルールがアクティブなソース内に表示されるようにするには、検出ルールで適切なソースタグを定義する必要があります。
 1. [{{< ui >}}Rules monitoring this Technique{{< /ui >}}] セクションで次のことができます。
 	1. 検索クエリを入力して、特定のルールに絞り込む。
   1. 作成日、ルールタイプ、ルール名、ソース、または最も高い重大度で並べ替えます。
@@ -71,5 +71,5 @@ MITRE ATT&CK フレームワークと照らし合わせて検出ルールを表�
 [1]: https://app.datadoghq.com/security/siem/rules
 [2]: /ja/security/cloud_siem/guide/customize-which-logs-cloud-siem-analyzes/
 [3]: https://app.datadoghq.com/security/siem/rules?query=product=siem&sort=date&viz=attck-map
-[4]: /ja/security/cloud_siem/detect_and_monitor/custom_detection_rules/?tab=threshold
+[4]: /ja/security/cloud_siem/detect_and_monitor/custom_detection_rules/create_rule
 [5]: /ja/security/cloud_siem/guide/determine-cloud-siem-product/

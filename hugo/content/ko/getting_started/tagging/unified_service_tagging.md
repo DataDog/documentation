@@ -5,7 +5,8 @@ algolia:
   - unified
   - unified service
   - service tags
-description: 표준화된 환경, 서비스 및 버전 태그를 사용하여 트레이스, 메트릭 및 로그 전체에 텔레메트리를 연결해 일관된 모니터링을 수행하세요.
+description: 표준화된 env, service 및 version 태그를 사용하여 트레이스, 메트릭 및 로그 전체에 텔레메트리를 연결해 일관된
+  모니터링을 수행하세요.
 further_reading:
 - link: /getting_started/tagging/using_tags
   tag: 설명서
@@ -33,7 +34,7 @@ Unified service tagging은 `env`, `service`, `version`의 세 가지 [예약된 
 **참고**:
 
 -  `version` 태그는 새 애플리케이션 배포마다 변경될 것으로 예상됩니다. 애플리케이션 코드의 두 가지 버전에는 서로 다른 `version` 태그가 있어야 합니다.
-- Autodiscovery 로그 구성이 없는 경우, 로그의 공식 서비스는 컨테이너 단축 이미지로 기본 설정됩니다. 로그의 공식 서비스를 재정의하려면 Autodiscovery [Docker 레이블/포드 어노테이션][2]을 추가하세요. 예: `"com.datadoghq.ad.logs"='[{"service": "service-name"}]'`
+- Autodiscovery 로그 구성이 없으면 로그의 공식 `service`은 기본적으로 컨테이너의 단축 이미지으로 설정됩니다. 로그의 공식 `service`을 재정의하려면 아래의 Unified Service Tagging 옵션을 사용하거나 전체 사용자 지정 [Docker][21] 또는 [Kubernetes][22] Autodiscovery 로그 구성을 추가하세요.
 - 호스트 정보가 데이터베이스 및 캐시 스팬에서 제외되는 이유는 스팬과 연결된 호스트가 데이터베이스/캐시 호스트가 아니기 때문입니다.
 
 ### 요구 사항 {#requirements}
@@ -71,7 +72,7 @@ unified service tagging 구성을 시작하려면 환경을 선택하세요.
 
 컨테이너화된 환경에서 unified service tagging을 설정하는 방법:
 
-1. [Autodiscovery][6]를 활성화합니다. 이렇게 하면 Datadog Agent가 특정 컨테이너에서 실행되는 서비스를 자동으로 식별하고 그러한 서비스의 데이터를 수집해 환경 변수를 `env`, `service,` `version` 태그에 매핑할 수 있습니다.
+1. [Autodiscovery][6]를 활성화합니다. 이렇게 하면 Datadog Agent가 특정 컨테이너에서 실행되는 서비스를 자동으로 식별하고 그러한 서비스의 데이터를 수집해 환경 변수를 `env`, `service,` 및 `version` 태그에 매핑할 수 있습니다.
 
 2. [Docker][2]를 사용하는 경우, Agent가 컨테이너의 [Docker 소켓][7]에 액세스할 수 있어야 합니다. 그래야 Agent가 환경 변수를 감지하여 표준 태그에 매핑할 수 있습니다.
 
@@ -82,11 +83,17 @@ unified service tagging 구성을 시작하려면 환경을 선택하세요.
 {{< tabs >}}
 {{% tab "Kubernetes" %}}
 
-[Admission Controller][1]를 활성화한 상태로 Datadog Cluster Agent를 배포한 경우, Admission Controller가 포드 매니페스트를 변형하고 필수 환경 변수를 모두 주입합니다(구성된 변형 조건을 따름). 이 경우, 포드 매니페스트의 `DD_` 환경 변수를 수동으로 구성할 필요가 없습니다. 자세한 내용은 [Admission Controller 설명서][1]를 참조하세요.
-
 ##### 전체 구성 {#full-configuration}
 
-Kubernetes를 사용할 때 unified service tagging 전체 범위를 이용하려면 배포 개체 수준 및 포드 템플릿 사양 수준 둘 모두에 환경 변수를 추가하세요.
+Kubernetes에서 Unified Service Tagging을 온전히 활용하려면 상위 워크로드와 포드 템플릿 모두에 다음 레이블을 추가하세요.
+
+- `tags.datadoghq.com/env: "<ENV>"`
+- `tags.datadoghq.com/service: "<SERVICE>"`
+- `tags.datadoghq.com/version: "<VERSION>" `
+
+APM이 활성화된 애플리케이션의 경우 Datadog 트레이서에 대해 환경 변수 `DD_ENV`, `DD_SERVICE` 및 `DD_VERSION`을 추가로 설정하세요.
+
+이러한 환경 변수는 수동으로 설정하거나 [Kubernetes의 downward API][2]를 사용하여 설정할 수 있습니다. Cluster Agent의 [Admission Controller][1]를 사용하여 포드를 변경하는 경우, 해당 세 가지 환경 변수가 레이블과 일치하도록 자동으로 주입됩니다.
 
 ```yaml
 apiVersion: apps/v1
@@ -96,28 +103,29 @@ metadata:
     tags.datadoghq.com/env: "<ENV>"
     tags.datadoghq.com/service: "<SERVICE>"
     tags.datadoghq.com/version: "<VERSION>" 
-...
-template:
-  metadata:
-    labels:
-      tags.datadoghq.com/env: "<ENV>"
-      tags.datadoghq.com/service: "<SERVICE>"
-      tags.datadoghq.com/version: "<VERSION>" 
-  containers:
-  -  ...
-     env:
-          - name: DD_ENV
-            valueFrom:
-              fieldRef:
-                fieldPath: metadata.labels['tags.datadoghq.com/env']
-          - name: DD_SERVICE
-            valueFrom:
-              fieldRef:
-                fieldPath: metadata.labels['tags.datadoghq.com/service']
-          - name: DD_VERSION 
-            valueFrom: 
-              fieldRef: 
-                fieldPath: metadata.labels['tags.datadoghq.com/version']
+# (...)
+spec: 
+  template:
+    metadata:
+      labels:
+        tags.datadoghq.com/env: "<ENV>"
+        tags.datadoghq.com/service: "<SERVICE>"
+        tags.datadoghq.com/version: "<VERSION>" 
+    containers:
+    - # (...)
+      env:
+        - name: DD_ENV
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['tags.datadoghq.com/env']
+        - name: DD_SERVICE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['tags.datadoghq.com/service']
+        - name: DD_VERSION
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['tags.datadoghq.com/version']
 ```
 
 OpenTelemetry Resource Attributes 환경 변수를 사용하여 `env`, `service`, `version` 태그를 설정할 수도 있습니다.
@@ -127,17 +135,43 @@ OpenTelemetry Resource Attributes 환경 변수를 사용하여 `env`, `service`
   -  ...
      env:
          - name: OTEL_RESOURCE_ATTRIBUTES
-           value: "service.name=<SERVICE>,service.version=<VERSION>,deployment.environment=<ENV>"
+           value: "service.name=<SERVICE>,service.version=<VERSION>,deployment.environment.name=<ENV>"
          - name: OTEL_SERVICE_NAME
            value: "<SERVICE>"
 ```
 <div class="alert alert-danger"> <code>OTEL_SERVICE_NAME</code> 환경 변수는 <code>service.name</code> 환경 변수의 <code>OTEL_RESOURCE_ATTRIBUTES</code> 속성보다 우선합니다.</div>
 
+이 레이블은 Kubernetes CPU, 메모리, 네트워크 및 디스크 메트릭과 일반적인 컨테이너 태그 지정 및 로그 수집을 포괄합니다. 이 레이블은 Cluster Agent와 해당 Agent가 보고하는 [Kubernetes State Metrics][3]에서도 사용됩니다.
+
 ##### 부분 구성 {#partial-configuration}
+
+###### 전역 env 태그 처리 {#global-env-handling}
+Kubernetes 클러스터가 완전히 단일 환경인 경우(예: `env:production` 노드 및 워크로드만 있는 경우), 각 워크로드에 개별적으로 태그를 지정하는 대신 Agent 구성에 이를 제공할 수 있습니다.
+
+Datadog Operator 사용 시:
+
+```yaml
+#(...)
+spec:
+  global:
+    tags:
+      - "env:<ENV>"
+```
+
+Datadog Helm Chart 사용 시:
+
+```yaml
+datadog:
+  #(...)
+  tags:
+    - "env:<ENV>"
+```
+
+이는 각 호스트와 관련된 모든 데이터에 상속되는 호스트 수준 태그로 설정됩니다. 이는 모든 [Kubernetes State Metrics][3]에도 적용되며 APM 스팬의 기본 `env`입니다. 전역 `env` 태그가 설정되어 있고 포드에 *다른* `env` 태그가 설정되어 있다면 해당 포드의 데이터에 **두** `env` 태그가 모두 포함되므로 이 태그를 사용할 때 주의하세요.
 
 ###### 포드 수준 메트릭 {#pod-level-metrics}
 
-포드 수준 메트릭을 구성하려면 다음 표준 레이블(`tags.datadoghq.com`)을 Deployment, StatefulSet 또는 Job의 포드 사양에 추가합니다.
+`DD_ENV`, `DD_SERVICE` 및 `DD_VERSION` 환경 변수는 애플리케이션에서 APM을 사용하는 경우에만 필요하며, 그렇지 않은 경우에는 생략할 수 있습니다. 다음 표준 레이블(`tags.datadoghq.com`)을 포드 사양에 추가하고, 선택적으로 Deployment, StatefulSet 또는 Job과 같은 상위 워크로드에도 추가하세요.
 
 ```yaml
 template:
@@ -147,40 +181,14 @@ template:
       tags.datadoghq.com/service: "<SERVICE>"
       tags.datadoghq.com/version: "<VERSION>" 
 ```
-이러한 레이블은 포드 수준 Kubernetes CPU, 메모리, 네트워크 및 디스크 메트릭에 적용되며 [Kubernete의 downward API][2]를 통해 `DD_ENV`, `DD_SERVICE`, `DD_VERSION`을 서비스의 컨테이너에 주입하는 데 사용할 수 있습니다.
 
 포드당 컨테이너가 여러 개인 경우, 컨테이너별로 표준 레이블을 지정할 수 있습니다.
 
 ```yaml
-tags.datadoghq.com/<container-name>.env
-tags.datadoghq.com/<container-name>.service
-tags.datadoghq.com/<container-name>.version 
+tags.datadoghq.com/<CONTAINER_NAME>.env
+tags.datadoghq.com/<CONTAINER_NAME>.service
+tags.datadoghq.com/<CONTAINER_NAME>.version 
 ```
-
-###### 상태 메트릭 {#state-metrics}
-
-[Kubernetes 상태 메트릭][3]을 구성하는 방법:
-
-1. 구성 파일에서 `join_standard_tags`를 `true`로 설정합니다. 설정 위치는 이 [구성 파일 예시][4]를 참조하세요.
-
-2. 동일한 표준 레이블을 상위 리소스의 레이블 컬렉션에 추가합니다(예: `Deployment`).
-
-  ```yaml
-  apiVersion: apps/v1
-  kind: Deployment
-  metadata:
-    labels:
-      tags.datadoghq.com/env: "<ENV>"
-      tags.datadoghq.com/service: "<SERVICE>"
-      tags.datadoghq.com/version: "<VERSION>" 
-  spec:
-    template:
-      metadata:
-        labels:
-          tags.datadoghq.com/env: "<ENV>"
-          tags.datadoghq.com/service: "<SERVICE>"
-          tags.datadoghq.com/version: "<VERSION>" 
-  ```
 
 ###### Datadog SDK 및 StatsD 클라이언트 {#datadog-sdk-and-statsd-client}
 
@@ -198,41 +206,18 @@ containers:
           valueFrom:
             fieldRef:
               fieldPath: metadata.labels['tags.datadoghq.com/service']
-        - name: DD_VERSION 
-          valueFrom: 
-            fieldRef: 
+        - name: DD_VERSION
+          valueFrom:
+            fieldRef:
               fieldPath: metadata.labels['tags.datadoghq.com/version'] 
 ```
 
-##### 컨테이너화된 환경에서 APM 데이터 자동 버전 태깅 {#automatic-version-tagging-for-apm-data-in-containerized-environments}
-
-<div class="alert alert-info">이 기능은 <a href="https://docs.datadoghq.com/tracing/">Application Performance Monitoring(APM)</a> 데이터에만 활성화됩니다.</div>
-
-APM에서 `version` 태그를 사용하여 [배포를 모니터링][7]하고 [잘못된 배포 자동 탐지][8]를 사용해 오류 코드 배포를 식별할 수 있습니다.
-
-APM 데이터의 경우, Datadog은 `version` 태그를 다음과 같은 우선순위 순서로 설정합니다. `version`을 수동으로 설정하면 Datadog이 사용자의 `version` 값을 재정의하지 않습니다.
-
-| 우선순위         | 버전 값 |
-|--------------|------------|
-| 1    |  {your version value}       |
-| 2   | {image_tag}_{first_7_digits_of_git_commit_sha}       |
-| 3         |  {image_tag} 또는 {first_7_digits_of_git_commit_sha}(하나만 사용 가능한 경우)       |
-
-요구 사항: 
-- Datadog Agent 버전 7.52.0 이상
-- 서비스가 컨테이너화된 환경에서 실행되고 `image_tag`만으로 새 버전 배포를 추적하는 데 충분하면 추가적인 구성이 필요하지 않습니다.
-- 서비스가 컨테이너화된 환경에서 실행되지 않거나, Git SHA도 포함하고자 하는 경우 [빌드 아티팩트에 Git 정보를 임베드][9]하세요.
-
-
 [1]: /ko/agent/cluster_agent/admission_controller/
 [2]: https://kubernetes.io/docs/tasks/inject-data-application/downward-api-volume-expose-pod-information/#capabilities-of-the-downward-api
-[3]: /ko/agent/kubernetes/data_collected/#kube-state-metrics
+[3]: /ko/integrations/kubernetes_state_core/?tab=helm#data-collected
 [4]: https://github.com/DataDog/integrations-core/blob/master/kubernetes_state/datadog_checks/kubernetes_state/data/conf.yaml.example
 [5]: /ko/tracing/send_traces/
 [6]: /ko/integrations/statsd/
-[7]: /ko/tracing/services/deployment_tracking/
-[8]: /ko/watchdog/faulty_deployment_detection/
-[9]: /ko/integrations/guide/source-code-integration/?tab=go#embed-git-information-in-your-build-artifacts
 
 {{% /tab %}}
 
@@ -281,30 +266,6 @@ com.datadoghq.tags.version
 
 전체 구성에서 설명한 것과 같이, 이러한 레이블은 Dockerfile에 설정할 수도 있고 컨테이너 실행을 위해 인수로 설정할 수도 있습니다.
 
-##### 컨테이너화된 환경에서 APM 데이터 자동 버전 태깅 {#automatic-version-tagging-for-apm-data-in-containerized-environments-1}
-
-<div class="alert alert-info">이 기능은 <a href="/tracing/">Application Performance Monitoring(APM)</a> 데이터에만 활성화됩니다.</div>
-
-APM에서 `version` 태그를 사용하여 [배포를 모니터링][1]하고 [잘못된 배포 자동 탐지][2]를 사용해 오류 코드 배포를 식별할 수 있습니다.
-
-APM 데이터의 경우, Datadog은 `version` 태그를 다음과 같은 우선순위 순서로 설정합니다. `version`을 수동으로 설정하면 Datadog이 사용자의 `version` 값을 재정의하지 않습니다.
-
-| 우선순위         | 버전 값 |
-|--------------|------------|
-| 1    |  {your version value}       |
-| 2   | {image_tag}_{first_7_digits_of_git_commit_sha}       |
-| 3         |  {image_tag} 또는 {first_7_digits_of_git_commit_sha}(하나만 사용 가능한 경우)       |
-
-요구 사항: 
-- Datadog Agent 버전 7.52.0 이상
-- 서비스가 컨테이너화된 환경에서 실행되고 `image_tag`만으로 새 버전 배포를 추적하는 데 충분하면 추가적인 구성이 필요하지 않습니다.
-- 서비스가 컨테이너화된 환경에서 실행되지 않거나, Git SHA도 포함하고자 하는 경우 [빌드 아티팩트에 Git 정보를 임베드][3]하세요.
- 
-
-[1]: /ko/tracing/services/deployment_tracking/
-[2]: /ko/watchdog/faulty_deployment_detection/
-[3]: /ko/integrations/guide/source-code-integration/?tab=go#embed-git-information-in-your-build-artifacts
-
 {{% /tab %}}
 
 {{% tab "ECS" %}}
@@ -315,7 +276,7 @@ Fluent Bit 또는 FireLens를 사용하는 ECS Fargate에서는, unified service
 
 ##### 전체 구성 {#full-configuration-2}
 
-unified service tagging 전체 범위를 이용하려면 `DD_ENV`, `DD_SERVICE`, `DD_VERSION`(자동 버전 태깅 포함, 선택 사항) 환경 변수 및 해당하는 Docker 레이블을 각 서비스의 컨테이너 런타임 환경에서 설정하세요. 예를 들어 ECS 작업 정의를 통해 이 모든 구성을 한곳에서 설정할 수 있습니다.
+unified service tagging 전체 범위를 이용하려면 `DD_ENV`, `DD_SERVICE`, `DD_VERSION`(자동 버전 태깅 사용 시 선택 사항) 환경 변수 및 해당하는 Docker 레이블을 각 서비스의 컨테이너 런타임 환경에서 설정하세요. 예를 들어 ECS 작업 정의를 통해 이 모든 구성을 한곳에서 설정할 수 있습니다.
 
 ```
 "environment": [
@@ -355,11 +316,14 @@ ECS Fargate에서는 이러한 태그를 Datadog Agent 컨테이너가 <strong>�
 }
 ```
 
-##### 컨테이너화된 환경에서 APM 데이터 자동 버전 태깅 {#automatic-version-tagging-for-apm-data-in-containerized-environments-2}
+{{% /tab %}}
+{{% /tabs %}}
+
+##### 컨테이너화된 환경에서 APM 데이터의 자동 버전 태그 지정 {#automatic-version-tagging-for-apm-data-in-containerized-environments}
 
 <div class="alert alert-info">이 기능은 <a href="/tracing/">Application Performance Monitoring(APM)</a> 데이터에만 활성화됩니다.</div>
 
-APM에서 `version` 태그를 사용하여 [배포를 모니터링][1]하고 [잘못된 배포 자동 탐지][2]를 사용해 오류 코드 배포를 식별할 수 있습니다.
+APM에서 `version` 태그를 사용하여 [배포를 모니터링][18]하고 [문제가 있는 배포 자동 감지][19]를 통해 문제가 있는 코드 배포를 식별할 수 있습니다.
 
 APM 데이터의 경우, Datadog은 `version` 태그를 다음과 같은 우선순위 순서로 설정합니다. `version`을 수동으로 설정하면 Datadog이 사용자의 `version` 값을 재정의하지 않습니다.
 
@@ -372,20 +336,13 @@ APM 데이터의 경우, Datadog은 `version` 태그를 다음과 같은 우선�
 요구 사항: 
 - Datadog Agent 버전 7.52.0 이상
 - 서비스가 컨테이너화된 환경에서 실행되고 `image_tag`만으로 새 버전 배포를 추적하는 데 충분하면 추가적인 구성이 필요하지 않습니다.
-- 서비스가 컨테이너화된 환경에서 실행되지 않거나, Git SHA도 포함하고자 하는 경우 [빌드 아티팩트에 Git 정보를 임베드][3]하세요.
-
-[1]: /ko/tracing/services/deployment_tracking/
-[2]: /ko/watchdog/faulty_deployment_detection/
-[3]: /ko/integrations/guide/source-code-integration/?tab=go#embed-git-information-in-your-build-artifacts
-
-{{% /tab %}}
-{{% /tabs %}}
+- 서비스가 컨테이너화된 환경에서 실행되지 않거나 Git SHA를 포함하려면 [빌드 아티팩트에 Git 정보를 임베드][20]하세요.
 
 ### 컨테이너화되지 않은 환경 {#non-containerized-environment}
 
 서비스의 바이너리 또는 실행 파일을 어떻게 구축하고 배포하는지에 따라, 설정 환경 변수에 몇 가지 옵션을 사용할 수 있습니다. 호스트당 서비스를 하나 이상 실행할 가능성이 있으므로, Datadog에서는 이러한 환경 변수의 범위를 단일 프로세스로 지정하는 편을 권장합니다.
 
-서비스의 런타임에서 [트레이스][8], [로그][9], [RUM 리소스][10], [Synthetic 테스트][11], [StatsD metrics][12]에 대하여 직접 발생하는 모든 텔레메트리의 구성 지점을 하나만 형성하려면 다음 중 한 가지를 선택합니다.
+서비스의 런타임에서 [트레이스][8], [로그][9], [RUM 리소스][10], [Synthetic 테스트][11], [StatsD 메트릭][12] 또는 시스템 메트릭에 대하여 직접 발생하는 모든 텔레메트리의 구성 지점을 하나만 형성하려면 다음 중 한 가지를 선택합니다.
 
 1. 실행 파일의 명령에 있는 환경 변수 내보내기:
 
@@ -393,7 +350,7 @@ APM 데이터의 경우, Datadog은 `version` 태그를 다음과 같은 우선�
    DD_ENV=<env> DD_SERVICE=<service> DD_VERSION=<version> /bin/my-service
    ```
 
-2. 또는 [Chef][13], [Ansible][14]이나 다른 오케스트레이션 도구를 사용하여 시스템의 systmd 또는 initd 구성 파일을 `DD` 환경 변수로 채웁니다. 서비스 프로세스가 시작되면 그러한 변수에 액세스할 수 있습니다.
+2. 또는 [Chef][13], [Ansible][14]이나 다른 오케스트레이션 도구를 사용하여 서비스의 systemd 또는 initd 구성 파일을 `DD` 환경 변수로 채웁니다. 서비스 프로세스가 시작되면 그러한 변수에 액세스할 수 있습니다.
 
    {{< tabs >}}
    {{% tab "트레이스" %}}
@@ -419,20 +376,20 @@ APM 데이터의 경우, Datadog은 `version` 태그를 다음과 같은 우선�
 [1]: /ko/tracing/other_telemetry/connect_logs_and_traces/
    {{% /tab %}}
 
-   {{% tab "RUM 및 세션 리플레이" %}}
+   {{% tab "RUM 및 Session Replay" %}}
 
    [연결된 RUM 및 트레이스][1]를 사용하는 경우, `service` 필드에서 브라우저 애플리케이션을 지정하고 `env` 필드에서 환경을 정의하고 초기화 파일의 `version` 필드에 버전을 나열하세요.
 
    [RUM 애플리케이션을 생성][2]할 때 `env` 및 `service` 이름을 확인하세요.
 
 
-[1]: /ko/real_user_monitoring/correlate_with_other_telemetry/apm/
-[2]: /ko/real_user_monitoring/application_monitoring/browser/setup/
+[1]: /ko/real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/
+[2]: /ko/real_user_monitoring/setup/install/?platform=browser
    {{% /tab %}}
 
    {{% tab "Synthetics" %}}
 
-   [연결된 Synthetic 브라우저 테스트 및 트레이스][1]를 사용하는 경우, 헤더를 보낼 대상 URL을 [통합 설정 페이지][2]의 **브라우저 테스트용 APM 통합** 섹션 아래로 지정하세요.
+   [연결된 Synthetic 브라우저 테스트 및 트레이스][1]를 사용하는 경우, 헤더를 보낼 대상 URL을 [Integration Settings 페이지][2]의 {{< ui >}}APM Integration for Browser Tests{{< /ui >}} 섹션에서 지정하세요.
 
    와일드카드로 `*`을 사용할 수 있습니다(예: `https://*.datadoghq.com`).
 
@@ -515,7 +472,7 @@ OpenTelemetry를 사용할 때는 다음 [리소스 속성][16]을 해당하는 
 | `service.version` | `version` |
 
 1: `deployment.environment`는 [OpenTelemetry 시맨틱 규약 v1.27.0][17]에서 사용이 중단되었고 대신 `deployment.environment.name`이 사용됩니다.  
-2: `deployment.environment.name`은 Datadog Agent 7.58.0+ 및 Datadog Exporter v0.110.0+에서 지원됩니다.
+2: `deployment.environment.name` 항목은 Datadog Agent 7.58.0+, Datadog Exporter v0.110.0+ 및 Datadog OTLP 수집에서 지원됩니다.
 
 <div class="alert alert-danger">다음과 같은 Datadog 전용 환경 변수 <code>DD_SERVICE</code>, <code>DD_ENV</code> 또는 <code>DD_VERSION</code> 은 OpenTelemetry 구성에서 바로 지원되지 않습니다.</div>
 
@@ -525,7 +482,7 @@ OpenTelemetry를 사용할 때는 다음 [리소스 속성][16]을 해당하는 
 환경 변수를 사용하여 리소스 속성을 설정하려면 `OTEL_RESOURCE_ATTRIBUTES`를 적절한 값으로 설정하세요.
 
 ```shell
-export OTEL_RESOURCE_ATTRIBUTES="service.name=my-service,deployment.environment=production,service.version=1.2.3"
+export OTEL_RESOURCE_ATTRIBUTES="service.name=my-service,deployment.environment.name=production,service.version=1.2.3"
 ```
 
 {{% /tab %}}
@@ -542,7 +499,7 @@ from opentelemetry.sdk.trace import TracerProvider
 
 resource = Resource(attributes={
    "service.name": "<SERVICE>",
-   "deployment.environment": "<ENV>",
+   "deployment.environment.name": "<ENV>",
    "service.version": "<VERSION>"
 })
 tracer_provider = TracerProvider(resource=resource)
@@ -552,7 +509,7 @@ tracer_provider = TracerProvider(resource=resource)
 
 {{% tab "Collector" %}}
 
-OpenTelemetry Collector에서 리소스 속성을 설정하려면 Collector 구성 파일의 [변환 프로세서][100]를 사용하세요. 변환 프로세서를 사용하면 수집한 텔레메트리 데이터를 Datadog 익스포터로 보내기 전에 데이터의 속성을 수정할 수 있습니다.
+OpenTelemetry Collector에서 리소스 속성을 설정하려면 Collector 구성 파일의 [변환 프로세서][100]를 사용하세요. 변환 프로세서는 Collector가 텔레메트리를 내보내기 전에 속성을 수정합니다.
 
 ```yaml
 processors:
@@ -561,7 +518,7 @@ processors:
       - context: resource
         statements:
           - set(attributes["service.name"], "my-service")
-          - set(attributes["deployment.environment"], "production")
+          - set(attributes["deployment.environment.name"], "production")
           - set(attributes["service.version"], "1.2.3")
 ...
 ```
@@ -584,7 +541,7 @@ processors:
 [7]: /ko/agent/docker/?tab=standard#optional-collection-agents
 [8]: /ko/getting_started/tracing/
 [9]: /ko/getting_started/logs/
-[10]: /ko/real_user_monitoring/correlate_with_other_telemetry/apm/
+[10]: /ko/real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/
 [11]: /ko/getting_started/synthetics/
 [12]: /ko/integrations/statsd/
 [13]: https://www.chef.io/
@@ -592,3 +549,8 @@ processors:
 [15]: /ko/serverless/configuration/#connect-telemetry-using-tags
 [16]: https://opentelemetry.io/docs/languages/js/resources/
 [17]: https://github.com/open-telemetry/semantic-conventions/releases/tag/v1.27.0
+[18]: /ko/tracing/services/deployment_tracking/
+[19]: /ko/watchdog/faulty_deployment_detection/
+[20]: /ko/integrations/guide/source-code-integration/?tab=go#embed-git-information-in-your-build-artifacts
+[21]: /ko/containers/docker/log
+[22]: /ko/containers/kubernetes/log

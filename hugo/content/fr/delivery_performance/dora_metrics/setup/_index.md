@@ -22,6 +22,9 @@ further_reading:
 - link: /internal_developer_portal/catalog/
   tag: Documentation
   text: En savoir plus sur le Catalog
+- link: /internal_developer_portal/catalog/entity_model/v3_migration/
+  tag: Documentation
+  text: Migrer vos définitions de service vers la v3
 - link: https://github.com/DataDog/datadog-ci
   tag: Code source
   text: En savoir plus sur l'outil CLI datadog-ci
@@ -126,7 +129,7 @@ EOF
 
 ### Exemple de CLI {#cli-example}
 
-L'outil CLI [`datadog-ci`][2] fournit un raccourci pour envoyer des événements de déploiement au sein de votre environnement d'intégration continue.
+L'outil CLI [`datadog-ci`][2] fournit un raccourci pour envoyer des événements de déploiement au sein de votre environnement de Continuous Integration.
 
 Pour l'exemple suivant, définissez la variable d'environnement `DD_SITE` sur {{< region-param key="dd_site" code="true" >}} et définissez la variable d'environnement `DD_API_KEY` sur votre [clé d'API Datadog][7] :
 
@@ -150,7 +153,7 @@ Si le job CI de déploiement s'exécute sur la révision Git exacte qui est en c
 
 L'option `--skip-git` peut être fournie pour désactiver l'envoi de l'URL du dépôt et du SHA du commit. Lorsque cette option est ajoutée, la métrique délai de changement devient indisponible.
 
-[1]: /fr/api/latest/dora-metrics/#send-a-deployment-event-for-dora-metrics
+[1]: /fr/api/latest/delivery-performance/#send-a-deployment-event
 [2]: https://github.com/DataDog/datadog-ci?tab=readme-ov-file#how-to-install-the-cli
 [3]: https://app.datadoghq.com/ci/settings/dora
 [4]: /fr/internal_developer_portal/catalog/
@@ -178,7 +181,7 @@ Datadog a besoin d'accéder aux informations Git (URL du dépôt et SHA du commi
 
 Pour les déploiements identifiés via le suivi des déploiements APM, assurez-vous que la télémétrie de votre application, sous forme de traces, est marquée avec des informations Git :
 
-- Activez le marquage Git [dans APM][1] ou consultez la [documentation sur l'intégration du code source][2]
+- Activez le marquage Git [dans APM][1] ou consultez la [documentation sur la Source Code Integration][2]
 
 **Remarque** : Pour les déploiements suivis par APM, le délai de changement est calculé de la création du commit jusqu'à ce que le commit soit observé pour la première fois dans une nouvelle version. La métrique `Deploy Time` n'est pas disponible.
 
@@ -222,7 +225,7 @@ Pour confirmer que la configuration est valide, sélectionnez votre application 
 {{% tab "GitLab" %}}
 Si l'[intégration GitLab Source Code][1] n'est pas déjà installée, installez-la sur la [tuile d'intégration GitLab Source Code][2].
 
-**Remarque** : Le périmètre du jeton d'accès personnel du compte de service doit être au moins `read_api`.
+**Remarque** : Le périmètre du jeton d'accès personnel du compte de service doit être au moins `read_api`.
 
 ### Gestion des groupes et sous-groupes GitLab {#handling-gitlab-groups-and-subgroups}
 
@@ -230,23 +233,32 @@ Si vos dépôts sont organisés sous [**groupes ou sous-groupes GitLab**][3] (pa
 `https://gitlab.com/my-org/group(/subgroup)/repo`),
 La détection automatique du chemin de service peut ne pas être résolue correctement en raison de la structure imbriquée des groupes de GitLab.
 
-Pour garantir que DORA Metrics traite correctement les chemins de code source de votre service,
-vous pouvez utiliser la configuration suivante dans votre définition de service :
+Pour que DORA Metrics résolve correctement les chemins du code source de votre service, déclarez explicitement les emplacements du code dans votre définition d'entité. Utilisez l'attribut `datadog.codeLocations`, qui est disponible avec le [schéma d'entité v3][4] :
 
 ```yaml
-extensions:
-  datadoghq.com/dora-metrics:
-    source_patterns:
-      # All paths relative to the repository URL provided with the deployment
-      - **
-      # or specific paths related to this service (for monorepos)
-      - src/apps/shopist/**
-      - src/libs/utils/**
+apiVersion: v3
+kind: service
+metadata:
+  name: shopist
+datadog:
+  codeLocations:
+    # The repository that contains the service source code
+    - repositoryURL: https://gitlab.com/my-org/group/subgroup/repo.git
+      paths:
+        # Paths related to this service (for monorepos)
+        - src/apps/shopist/**
+        - src/libs/utils/**
 ```
+
+Pour inclure tous les chemins du dépôt, utilisez `**` comme seule entrée dans `paths`.
+
+Si vos définitions d'entité utilisent la v1, v2, v2.1 ou v2.2, consultez [Migrer vos définitions de service vers la v3][5] pour les convertir.
 
 [1]: /fr/integrations/gitlab-source-code/
 [2]: https://app.datadoghq.com/integrations/gitlab-source-code?subPath=configuration
 [3]: https://docs.gitlab.com/user/group/
+[4]: /fr/internal_developer_portal/catalog/entity_model/?tab=v30
+[5]: /fr/internal_developer_portal/catalog/entity_model/v3_migration/
 
 {{% /tab %}}
 
@@ -272,9 +284,12 @@ Pour configurer l'intégration :
 
 6. Une fois le script terminé, vérifiez le statut de l'intégration sur la tuile. Les dépôts et projets connectés apparaissent dans la liste.
 
+**Remarque** : Azure DevOps n'envoie pas les étiquettes de pull request à Datadog. Les règles d'étiquettes de PR dans la [détection des échecs de changement][5] et la [détection d'étiquettes de PR dans AI Impact][4] ne sont pas disponibles pour les dépôts Azure DevOps.
+
 [1]: https://docs.datadoghq.com/fr/integrations/azure-devops-source-code/#connect-microsoft-entra-app
 [2]: https://app.datadoghq.com/integrations?search=azure%20devops&integrationId=azure-devops-source-code&subPath=configuration
 [3]: https://github.com/DataDog/azdevops-sci-hooks
+[4]: /fr/delivery_performance/ai_impact/setup/#pr-label-detection
 
 {{% /tab %}}
 
@@ -288,8 +303,9 @@ Si l'[intégration Bitbucket Cloud Source Code][1] n'est pas déjà installée, 
 
 Lorsque vous créez le workspace access token lors de la [configuration][3], accordez au moins les périmètres suivants :
 
-- {{< ui >}}Repositories{{< /ui >}} : {{< ui >}}Read{{< /ui >}}, {{< ui >}}Write{{< /ui >}}
-- {{< ui >}}Pull requests{{< /ui >}} : {{< ui >}}Read{{< /ui >}}, {{< ui >}}Write{{< /ui >}}
+- {{< ui >}}Account{{< /ui >}}: {{< ui >}}Read{{< /ui >}}
+- {{< ui >}}Repositories{{< /ui >}}: {{< ui >}}Read{{< /ui >}}
+- {{< ui >}}Pull requests{{< /ui >}}: {{< ui >}}Read{{< /ui >}}
 - {{< ui >}}Webhooks{{< /ui >}} : {{< ui >}}Read and write{{< /ui >}}
 
 [1]: /fr/integrations/bitbucket-source-code/
@@ -306,7 +322,7 @@ Lorsque cette commande est exécutée, Datadog reçoit l'URL du dépôt, le SHA 
 Exécutez cette commande en CI pour chaque nouveau commit. Si un déploiement est exécuté pour un SHA de commit spécifique, assurez-vous que la commande `datadog-ci git-metadata upload` est exécutée pour ce commit **avant** que l'événement de déploiement ne soit envoyé.
 
 <div class="alert alert-danger">
-Ne fournissez pas l'option <code>--no-gitsync</code> au <code>datadog-ci git-metadata upload</code> .
+Ne fournissez pas l'option <code>--no-gitsync</code> option à la <code>datadog-ci git-metadata upload</code> .
 Lorsque cette option est incluse, les informations de commit ne sont pas envoyées à Datadog et la métrique du délai de changement n'est pas calculée.
 </div>
 
@@ -326,57 +342,51 @@ Reporting commit 007f7f466e035b052415134600ea899693e7bb34 from repository git@gi
 
 Si le code source de plusieurs services est présent dans le même dépôt, des actions supplémentaires sont nécessaires pour garantir que le délai de changement est calculé en ne prenant en compte que les commits affectant le service spécifique en cours de déploiement.
 
-Pour filtrer les commits mesurés afin de ne conserver que ceux qui affectent le service, spécifiez les modèles de chemin de fichier glob du code source dans la [définition de service][4].
+Pour mesurer uniquement les commits qui affectent le service, déclarez l'emplacement du code source du service dans la [définition de l'entité][4] de l'une des deux manières suivantes :
 
-Si la définition de service contient une URL **complète** GitHub ou GitLab vers le dossier de l'application, un modèle de chemin unique est automatiquement utilisé. Le type de lien doit être **repo** et le nom du lien doit être soit « Source », soit le nom du service (`shopist` dans les exemples ci-dessous).
+- **[Emplacements du code](#declare-code-locations-schema-v3) (recommandés)** : l'attribut `datadog.codeLocations` associe explicitement le service à un dépôt et à une liste de motifs de chemins glob. Cela nécessite le [schéma d'entité v3][7].
+- **[Liens vers les dépôts](#declare-a-repository-link)** : un lien vers un dépôt pointe vers le dossier de l'application avec une URL de dépôt complète. Un seul motif de chemin en est dérivé automatiquement.
+
+Si les deux sont définis pour un service, seul `datadog.codeLocations` est utilisé pour filtrer les commits.
+
+#### Déclarer les emplacements du code (schéma v3) {#declare-code-locations-schema-v3}
+
+L'attribut `datadog.codeLocations` spécifie le dépôt qui contient le code du service, et les `paths` au sein de ce dépôt qui appartiennent au service, sous forme de liste de [globs][8] :
+
+{{< code-block lang="yaml" filename="entity.datadog.yaml" >}}
+apiVersion: v3
+kind: service
+metadata:
+  name: shopist
+datadog:
+  codeLocations:
+    - repositoryURL: https://github.com/organization/example-repository.git
+      paths:
+        - src/apps/shopist/**
+        - src/libs/utils/**
+{{< /code-block >}}
+
+Dans cet exemple, DORA Metrics pour le service `shopist` ne prennent en compte que les commits Git qui incluent des modifications dans `src/apps/shopist/**` ou `src/libs/utils/**`. Pour inclure tous les chemins du dépôt, utilisez `**` comme seule entrée dans `paths`.
+
+Si vos définitions d'entité utilisent v1, v2, v2.1 ou v2.2, consultez [Migrer vos définitions de service vers la v3][7] pour les convertir.
+
+#### Déclarer un lien de dépôt {#declare-a-repository-link}
+
+Si la définition d'entité contient une URL **complète** de dépôt vers le dossier de l'application, un seul motif de chemin est automatiquement utilisé. Le type de lien doit être **repo** et le nom du lien doit être Source ou le nom du service (`shopist` dans l'exemple ci-dessous). Définissez `provider` sur votre fournisseur de code source : `github`, `gitlab`, `azure` ou `bitbucket`.
 
 **Exemple (version de schéma v2.2) :**
-{{< tabs >}}
-{{% tab "GitHub" %}}
 
-```yaml
+{{< code-block lang="yaml" filename="service.datadog.yaml" >}}
 links:
   - name: shopist
     type: repo
     provider: github
     url: https://github.com/organization/example-repository/tree/main/src/apps/shopist
-```
-{{% /tab %}}
-{{% tab "GitLab" %}}
+{{< /code-block >}}
 
-```yaml
-links:
-  - name: shopist
-    type: repo
-    provider: gitlab
-    url: https://gitlab.com/organization/example-repository/-/tree/main/src/apps/shopist?ref_type=heads
-```
-{{% /tab %}}
-{{% tab "Azure DevOps" %}}
+DORA Metrics pour le service `shopist` ne prend en compte que les commits Git qui incluent des modifications dans `src/apps/shopist/**`.
 
-```yaml
-links:
-  - name: shopist
-    type: repo
-    provider: azure
-    url: https://dev.azure.com/organization/project/_git/example-repository?path=/src/apps/shopist
-```
-{{% /tab %}}
-{{< /tabs >}}
-
-DORA Metrics pour le service `shopist` ne prend en compte que les commits Git qui incluent des modifications dans `src/apps/shopist/**`. Vous pouvez configurer un contrôle plus granulaire du filtrage avec `extensions[datadoghq.com/dora-metrics]`.**Exemple (version de schéma v2.2) :**
-
-```yaml
-extensions:
-  datadoghq.com/dora-metrics:
-    source_patterns:
-      - src/apps/shopist/**
-      - src/libs/utils/**
-```
-
-DORA Metrics pour le service `shopist` ne prend en compte que les commits Git qui incluent des modifications dans `src/apps/shopist/**` ou `src/libs/utils/**`.
-
-Si les deux entrées de métadonnées sont définies pour un service, seul `extensions[datadoghq.com/dora-metrics]` est pris en compte pour filtrer les commits.
+Pour un contrôle plus granulaire sur les chemins associés au service, déclarez plutôt des [emplacements du code](#declare-code-locations-schema-v3).
 
 ## Personnaliser la détection des échecs de changement{#customize-change-failure-detection}
 
@@ -394,6 +404,10 @@ DORA Metrics identifie automatiquement les déploiements ayant échoué pour cal
 
 Pour des informations détaillées sur le fonctionnement de la détection et sur la manière de personnaliser les règles, consultez la [Change Failure Detection documentation][5].
 
+## Configuration supplémentaire {#additional-configuration}
+
+Les paramètres généraux de Delivery Performance identifient également les robots d'automatisation dans vos dépôts. Cette configuration affecte à la fois DORA Metrics et AI Impact. Pour plus d'informations, consultez [Identifier les robots d'automatisation][9].
+
 ## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -404,3 +418,6 @@ Pour des informations détaillées sur le fonctionnement de la détection et sur
 [4]: /fr/internal_developer_portal/catalog/entity_model/
 [5]: /fr/delivery_performance/dora_metrics/change_failure_detection/
 [6]: https://app.datadoghq.com/ci/settings/dora
+[7]: /fr/internal_developer_portal/catalog/entity_model/v3_migration/
+[8]: https://en.wikipedia.org/wiki/Glob_(programming)
+[9]: /fr/delivery_performance/ai_impact/setup/#identify-automation-bots

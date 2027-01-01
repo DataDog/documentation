@@ -45,6 +45,8 @@ gates:
 comments:
   enabled: true
   file_breakdown: true
+annotations:
+  enabled: true
 ```
 
 ## サービスの構成 {#services-configuration}
@@ -302,7 +304,7 @@ gates:
 
 `comments` ブロックは、以下のフィールドを受け入れます。
 
-| フィールド | 型 | デフォルト | 説明 |
+| フィールド | タイプ | デフォルト | 説明 |
 |---|---|---|---|
 | `enabled` | ブール値 | `true` | Datadog がプルリクエストで Code Coverage コメントを投稿するかどうか。|
 | `file_breakdown` | ブール値 | `false` | コメントにファイルごとの合計カバレッジとパッチカバレッジのテーブルを含めるかどうか。|
@@ -332,9 +334,33 @@ comments:
 
 `comments.enabled` が `false` の場合、内訳は無効になります。
 
-## キャリーフォワード {#carryforward}
+## インラインアノテーション {#inline-annotations}
 
-{{< callout url="#" btn_hidden="true" header="プレビューに参加しましょう。">}}キャリーフォワードはプレビュー版であり、変更される場合があります。{{< /callout >}}
+`annotations.enabled` を `true` 設定して、プルリクエストでテストの対象とならない行に Datadog コメントが追加されるようにします。
+
+{{< code-block lang="yaml" filename="code-coverage.datadog.yml" >}}
+schema-version: v1
+annotations:
+  enabled: true
+{{< /code-block >}}
+
+`annotations` ブロックは、以下のフィールドを受け入れます。
+
+| フィールド | タイプ | デフォルト | 説明 |
+|---|---|---|---|
+| `enabled` | ブール値 | `false` | Datadog がプルリクエストの差分で対象外の行にアノテーションを追加するかどうか。|
+
+アノテーションが有効な場合、Datadog で以下の処理が行われます。
+
+- プルリクエストで追加された実行可能な行のみにアノテーションを追加し、[部分的に対象となる][5]行は非対象とみなします。
+- 連続する非対象の行を 1 つのアノテーションにグループ化して、非対象の範囲ごとに 1 件のコメントが追加されるようにします。
+- プルリクエストごとに最大 30 件のアノテーションを投稿します。非対象の範囲が 30 件を超える場合、サマリーコメントで合計が報告され、Datadog の完全なレポートへのリンクが記載されます。
+- 行がテスト対象になった場合は、アノテーションを解決します。
+- サマリーコメントとは別個にアノテーションを投稿します。`comments.enabled` を `false` に設定しても、アノテーションは無効になりません。コメントが無効になっており、30 件のアノテーション制限を超えている場合でも、Datadog は非対象範囲の合計数のみを報告するサマリーコメントを投稿します。
+
+**注**: インラインアノテーションは Bitbucket ではサポートされていません。
+
+## キャリーフォワード {#carryforward}
 
 構成ファイルで[キャリーフォワード][4]を有効にすると、コミットに対して CI ジョブがすべて実行されるわけではない場合に、祖先コミットのカバレッジデータを再利用できます。キャリーフォワードは[フラグ][3]に対して動作するため、関連するすべてのレポートに `--flags` のタグを付ける必要があります。
 
@@ -356,7 +382,7 @@ flags:
     carryforward: true
 {{< /code-block >}}
 
-最上位の`carryforward` フィールドは、以下の値を受け入れます。
+最上位の `carryforward` フィールドは、以下の値を受け入れます。
 
 - `true`: すべてのフラグでキャリーフォワードが有効になりますが、`flags` マップ内の `carryforward: false` によってフラグがこの設定をオーバーライドする場合は除きます。
 - `false`(デフォルト): キャリーフォワードは無効になりますが、`flags` マップ内の `carryforward: true` によってフラグでこの設定が有効になる場合は除きます。
@@ -405,7 +431,7 @@ flags:
 - `"third_party/"` - サードパーティのコードに一致
 - `"generated/"` - 生成されたコードに一致
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -413,3 +439,4 @@ flags:
 [2]: https://app.datadoghq.com/ci/pr-gates/rule/create?dataSource=code_coverage
 [3]: /ja/code_coverage/flags
 [4]: /ja/code_coverage/carryforward
+[5]: /ja/code_coverage/coverage_calculation#partial-coverage

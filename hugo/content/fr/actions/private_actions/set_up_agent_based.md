@@ -132,7 +132,7 @@ kubectl create secret generic datadog-secret \
   --from-literal api-key=<DD_API_KEY>
 ```
 
-Cet exemple enregistre le runner comme **sans propriétaire** (`apiKeyOnlyEnrollment: true`, en utilisant uniquement la clé d'API), ce qui l'autorise au moyen des Execution Policies. Pour d'autres options d'enrôlement et pour savoir comment fonctionne la propriété, consultez [Enrollment and ownership][2].
+Cet exemple enregistre le runner comme **sans propriétaire** (`apiKeyOnlyEnrollment: true`, en utilisant uniquement la clé d'API), ce qui permet de l'autoriser à l'aide des Execution Policies. Pour d'autres options d'enrôlement et pour savoir comment fonctionne la propriété, consultez [Enrollment and ownership][2].
 
 Les paramètres Helm utilisent la clé `privateActionRunner.*` en camelCase. Créez un `values.yaml` :
 
@@ -253,6 +253,8 @@ Pour plus d'informations sur le processus, consultez [Inscription et propriété
 
 ## Gérer le runner {#manage-the-runner}
 
+Pour Datadog Agent 7.86 ou version ultérieure, définissez les identifiants du runner dans la configuration de l'Agent. Consultez [Identifiants du runner dans le Datadog Agent][9].
+
 ### Modifier la liste d'autorisation {#change-the-allowlist}
 
 Pour modifier la liste d'autorisation d'un runner dans le Datadog Agent :
@@ -278,7 +280,7 @@ Pour modifier la liste d'autorisation d'un runner dans le Datadog Agent :
 
 ### Suppression automatique des runners inactifs {#automatic-deletion-of-inactive-runners}
 
-Pour libérer des ressources inutilisées, Datadog supprime automatiquement les runners d'actions privées inactifs basés sur l'Agent de nœud qui utilisent une configuration avec uniquement une clé d'API (sans propriétaire). Un runner est considéré comme inactif s'il n'a pas envoyé de vérification d'état à Datadog depuis 35 jours. Ce nettoyage automatique ne s'applique pas aux runners avec propriétaire ni au Cluster Agent runner.
+Pour libérer des ressources inutilisées, Datadog supprime automatiquement les runners d'actions privées inactifs basés sur l'Agent de nœud qui utilisent une configuration reposant uniquement sur une clé d'API (sans propriétaire). Un runner est considéré comme inactif s'il n'a pas envoyé de signal de contrôle d'état à Datadog depuis 35 jours. Ce nettoyage automatique ne s'applique pas aux runners avec propriétaire ni au Cluster Agent runner.
 
 Si votre runner est supprimé en raison d'une inactivité, le redémarrer entraîne une erreur. Vous devez réinscrire le runner en répétant les étapes d'installation.
 
@@ -448,3 +450,4 @@ terraform apply -var="datadog_api_key=<YOUR_API_KEY>" -var="datadog_app_key=<YOU
 [6]: https://app.datadoghq.com/actions/action-catalog
 [7]: /fr/actions/private_actions/reference/
 [8]: /fr/actions/private_actions/enroll_runner/
+[9]: /fr/actions/connections/private_action_credentials/#runner-credentials-in-the-datadog-agent

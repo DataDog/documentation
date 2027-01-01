@@ -41,6 +41,7 @@ title: Network Monitoring
     {{< nextlink href="network_monitoring/devices" >}}<u>Network Device Monitoring</u>: 라우터, 스위치, 서버 및 방화벽과 같은 네트워크 연결 장치에 대한 가시성을 확보합니다.{{< /nextlink >}}
     {{< nextlink href="network_monitoring/netflow" >}}<u>NetFlow Monitoring</u>: 네트워크 트래픽 흐름을 분석하여 인프라 전반의 상위 통신자 및 대역폭 사용량을 파악합니다.{{< /nextlink >}}
     {{< nextlink href="network_monitoring/network_path" >}}<u>Network Path</u>: 네트워크 트래픽이 소스에서 대상까지 이동하는 경로를 조사하여 네트워크 문제를 정확히 찾아내세요.{{< /nextlink >}}
+    {{< nextlink href="network_monitoring/l1_to_l7_map" >}}<u>L1 to L7 Map</u>: 리소스가 네트워크 스택 전반에서 어떻게 연결되는지 시각화하고 조사 범위를 특정 리소스 또는 연결로 좁히십시오.{{< /nextlink >}}
 {{< /whatsnext >}}
 
 ## 추가 자료 {#further-reading}

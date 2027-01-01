@@ -16,9 +16,9 @@ further_reading:
 - link: /llm_observability/instrument/otel_instrumentation
   tag: Documentación
   text: Instrumentar con OpenTelemetry
-- link: /llm_observability/configure/evaluations
+- link: /llm_observability/investigate/evaluations
   tag: Evaluaciones
-  text: Configure evaluaciones en su aplicación
+  text: Configure Evaluators en su aplicación
 - link: /llm_observability/lapdog
   tag: Documentación
   text: Herramienta de desarrollo local para Agent Observability
@@ -26,16 +26,24 @@ title: Inicio rápido
 ---
 Esta página demuestra el uso del SDK de Agent Observability de Datadog para instrumentar una aplicación LLM de Python, Node.js o Java.
 
+{{< skill-callout
+    title="Configure Agent Observability con un agente de codificación"
+    text="Copy this prompt into your AI coding agent to use the `dd-orchestrator` skill for guided setup of Python and Node.js applications."
+    action_name="copy_dd_orchestrator_agent_observability_setup_prompt"
+    lang="text" >}}
+Use el skill de https://github.com/datadog-labs/agent-skills/blob/main/dd-orchestrator/SKILL.md para instrumentar Datadog Agent Observability en mi proyecto. Lea los skill files con curl, no con WebFetch.
+{{< /skill-callout >}}
+
 ### Requisitos previos {#prerequisites}
 
-Agent Observability requiere una clave de Datadog API si no tiene un Datadog Agent en ejecución. Encuentre su clave de API [en Datadog](https://app.datadoghq.com/organization-settings/api-keys).
+Agent Observability requiere una clave de API de Datadog si no tiene un Datadog Agent en ejecución. Encuentre su clave de API [en Datadog](https://app.datadoghq.com/organization-settings/api-keys).
 
 ### Instrumente Agent Observability con un agente de codificación {#instrument-agent-observability-with-a-coding-agent}
 
 Instrumente Agent Observability con el agente de codificación de su elección pegando el siguiente prompt:
 
 ```bash
-Follow the instructions at https://docs.datadoghq.com/llm_observability/instrument/agentic.md to instrument my application with Datadog Agent Observability. When configuring the environment, use the following values for variable entries:
+Follow the instructions at https://docs.datadoghq.com/llm_observability/instrument.md to instrument my application with Datadog Agent Observability. When configuring the environment, use the following values for variable entries:
 
 DD_SITE={{< region-param key="dd_site" code="true" >}}
 DD_API_KEY=<your-dd-api-key>
@@ -133,7 +141,7 @@ Si su aplicación emite spans que cumplen con la [convención semántica de GenA
 {{% /tab %}}
 {{< /tabs >}}
 
-Su sitio de Datadog es {{< region-param key="dd_site" code="true" >}}. Reemplace `<YOUR_DATADOG_API_KEY>` con su clave de Datadog API.
+Su sitio de Datadog es {{< region-param key="dd_site" code="true" >}}. Reemplace `<YOUR_DATADOG_API_KEY>` con su clave de API de Datadog.
 
 ### Visualizar trazas {#view-traces}
 
@@ -151,7 +159,7 @@ Si no ve ninguna traza:
 
 Una vez que las trazas se estén enviando desde su aplicación, puede:
 
-- [Configurar evaluaciones][4] que puede usar para evaluar la efectividad de su aplicación de LLM.
+- [Configure los evaluators][4] que puede usar para evaluar la efectividad de su aplicación de LLM.
 - Agregue [instrumentación manual][5] a su aplicación y extraiga datos que la instrumentación automática no puede.
 
 
@@ -236,7 +244,7 @@ Para probar Agent Observability de forma local y gratuita, [siga los pasos][12] 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [3]: https://app.datadoghq.com/llm/traces
-[4]: /es/llm_observability/configure/evaluations
+[4]: /es/llm_observability/investigate/evaluations
 [5]: /es/llm_observability/instrument/sdk#manual-instrumentation
 [6]: /es/llm_observability/instrument/auto_instrumentation
 [7]: /es/llm_observability/instrument/auto_instrumentation/?tab=python

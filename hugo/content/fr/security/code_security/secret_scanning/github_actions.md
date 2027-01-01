@@ -6,6 +6,8 @@ title: Secret Scanning et GitHub Actions
 ---
 Exécutez un job [Datadog Secret Scanning][1] dans vos workflows GitHub Actions. Cette action encapsule le [Datadog Static Analyzer][8] (qui recherche les secrets), l'invoque sur votre base de code et téléverse les résultats vers Datadog.
 
+<div class="alert alert-info"><a href="/security/code_security/secret_scanning/#detect-secrets-in-git-history">L'analyse de l'historique Git</a> est disponible uniquement avec l'analyse hébergée. Les analyses basées sur CI analysent le commit extrait.</div>
+
 ## Workflow {#workflow}
 
 Créez un fichier dans `.github/workflows` pour exécuter un job Datadog Secret Scanning.
@@ -13,18 +15,22 @@ Créez un fichier dans `.github/workflows` pour exécuter un job Datadog Secret 
 Vous trouverez ci-dessous un exemple de fichier de workflow.
 
 ```yaml
+name: Datadog Secret Scanning
 on: [push]
 
+permissions:
+  contents: read
+
 jobs:
-  check-quality:
+  secret-scanning:
     runs-on: ubuntu-latest
-    name: Datadog Static Analyzer
+    name: Datadog Secret Scanner
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
-      - name: Check code meets quality standards
-        id: datadog-static-analysis
-        uses: DataDog/datadog-static-analyzer-github-action@v3
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - name: Check code does not contain exposed secrets
+        id: datadog-secret-scanning
+        uses: DataDog/datadog-static-analyzer-github-action@8340f18875fcefca86844b5f947ce2431387e552 # v3.0.0
         with:
           dd_app_key: ${{ secrets.DD_APP_KEY }}
           dd_api_key: ${{ secrets.DD_API_KEY }}
@@ -43,7 +49,7 @@ Assurez-vous de remplacer `dd_site` par le site Datadog que vous utilisez.
 
 Vous pouvez définir les paramètres suivants.
 
-| Nom         | Description :                                                                                                                                           | Requis | Par défaut :         |
+| Nom         | Description                                                                                                                                                 | Requis | Par défaut         |
 |--------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|----------|-----------------|
 | `dd_api_key` | Votre clé d'API Datadog. Cette clé est créée par votre [organisation Datadog][2] et doit être stockée en tant que [secret][2].                                      | Oui     |                 |
 | `dd_app_key` | Votre clé d'application Datadog. Cette clé est créée par votre [organisation Datadog][2] et doit être stockée en tant que [secret][4].                              | Oui     |                 |

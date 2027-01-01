@@ -11,7 +11,9 @@ further_reading:
 title: Organization Settings
 ---
 ## 개요 {#overview}
-Organization Settings 섹션은 [관리자][1]가 왼쪽 탐색 메뉴 하단의 계정 메뉴에서 {{< ui >}}Organization Settings{{< /ui >}}를 클릭하거나, 개인 설정 페이지 상단의 헤더 드롭다운에서 {{< ui >}}Organization Settings{{< /ui >}}를 선택하여 이용할 수 있습니다.
+Organization Settings에 액세스하려면 Datadog 오른쪽 상단 모서리에 있는 사용자 이름 위로 마우스를 가져간 다음 {{< ui >}}Organization Settings{{< /ui >}}을 클릭합니다.
+
+Organization Settings에서 보고 변경할 수 있는 내용은 역할의 권한에 따라 다릅니다. [Datadog Admin 역할][1]이 있는 사용자는 모든 설정을 관리할 수 있습니다. 모든 역할은 {{< ui >}}Roles{{< /ui >}} 탭을 볼 수 있지만, User Access Manage 권한이 있는 사용자만 역할을 생성하거나 편집할 수 있습니다.
 
 {{< img src="account_management/org_settings/nav.png" alt="Datadog의 Organization Settings로 이동합니다." style="width:80%;" >}}
 
@@ -52,6 +54,10 @@ SAML 설정 방법을 알아보려면 [SAML을 사용한 싱글 사인온 문서
 SAML을 통해 로그인한 사용자가 Datadog 역할에 매핑되는 값이 없는 경우, 모든 역할이 영구적으로 제거됩니다. 해당 사용자는 더 이상 로그인할 수 없습니다.
 매핑을 생성하고 설정하는 방법을 알아보려면 [SAML 속성 매핑 문서][7]를 참조하세요.
 
+### 모바일 및 타사 액세스 {#mobile-and-third-party-access}
+
+[**모바일 및 타사 액세스**][15] 페이지에서 조직 내 모바일 및 타사 애플리케이션을 확인하고 관리할 수 있습니다.
+
 ## 액세스 {#access}
 
 ### API 키 {#api-keys}
@@ -68,7 +74,7 @@ Datadog의 기본 및 커스텀 역할에 대해 알아보려면 [역할 기반 
 
 ### Remote Configuration {#remote-configuration}
 
-동작을 원격으로 설정하는 방법이나 인프라스트럭처에 배포된 Datadog 컴포넌트에 대해 알아보려면 [Remote Configuration 작동 방식][10]을 참조하세요.
+인프라에 배포된 Datadog 구성 요소의 동작을 원격으로 구성하는 방법은 [Remote Configuration 작동 방식][10]을 참조하세요.
 
 ### 클라이언트 토큰 {#client-tokens}
 
@@ -82,7 +88,7 @@ Datadog의 기본 및 커스텀 역할에 대해 알아보려면 [역할 기반 
 
 [Synthetic Monitoring 설정][13] 액세스 및 제어 방법을 알아봅니다.
 
-### MCP 서버 {#mcp-server}
+### MCP Server {#mcp-server}
 
 [Datadog MCP Server][18]를 통해 AI Agent와 도구가 조직의 Datadog 데이터에 액세스하는 방식을 관리하세요.
 
@@ -103,10 +109,6 @@ Datadog의 기본 및 커스텀 역할에 대해 알아보려면 [역할 기반 
 
 **참고**: 공유 설정 및 리소스를 보고 관리하려면 OrgAdmin 권한이 필요합니다.
 
-### 모바일 및 타사 액세스 {#mobile-and-third-party-access}
-
-[**모바일 및 타사 액세스**][15] 페이지에서 조직 내 모바일 및 타사 애플리케이션을 확인하고 관리할 수 있습니다.
-
 ## 규정 준수 {#compliance}
 
 ### Audit trail {#audit-trail}
@@ -121,7 +123,7 @@ Organization Settings 페이지의 {{< ui >}}Audit Trail{{< /ui >}} 탭을 클�
 
 [**SMTP 구성**][17] 페이지에서 자체 SMTP 서버를 연결하여 상태 페이지 구독 이메일이 자체 도메인에서 발송되도록 할 수 있습니다.
 
-## 일반 {#general}
+## General {#general}
 
 ### Preferences {#preferences}
 
@@ -161,7 +163,7 @@ Organization Settings 페이지의 {{< ui >}}Audit Trail{{< /ui >}} 탭을 클�
 
 {{< img src="account_management/org_settings/idle_session_timeout.png" alt="유휴 시간 세션 시간 초과 설정" style="width:70%;" >}}
 
-## 추가 자료 {#further-reading}
+## Further reading {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

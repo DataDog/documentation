@@ -79,7 +79,7 @@ Datadog의 Snowflake 통합 문서에서 Snowflake용 Reference Tables를 설정
 
 Enrichment Table 프로세서를 설정하려면 다음 단계를 따르세요.
 
-1. 을 클릭합니다{{< ui >}}Add enrichment{{< /ui >}}.
+1. {{< ui >}}Add enrichment{{< /ui >}}을 클릭합니다.
 1. {{< ui >}}filter query{{< /ui >}}를 정의합니다. 자세한 내용은 [Logs Search Syntax][8]을 참조하세요.
    - 필터와 일치하는 로그만 프로세서를 통해 전송됩니다.
    - 모든 로그는 필터 쿼리와 일치하는지 여부에 관계없이 파이프라인의 다음 단계로 전송됩니다.
@@ -180,10 +180,9 @@ Splunk HEC 토큰이 값에 매핑된 로컬 조회 CSV 파일의 예시는 다�
 
 ```
 {
-  "message": "this is a test"
+  "message": "this is a test",
   "token_value": "hec_token_one"
 }
-
 ```
 
 `token_value: hec_token_one`을 기반으로 로그를 필터링하고 라우팅할 수 있습니다.

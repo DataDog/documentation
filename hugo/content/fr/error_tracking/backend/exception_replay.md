@@ -2,6 +2,7 @@
 aliases:
 - /fr/tracing/error_tracking/executional_context
 - /fr/tracing/error_tracking/execution_replay/
+- /fr/ide_plugins/vscode/exception_replay/
 description: Découvrez Exception Replay dans Error Tracking.
 further_reading:
 - link: https://www.datadoghq.com/blog/exception-replay-datadog/
@@ -54,8 +55,12 @@ ci-dessous pour plus de détails.
 |---|---|---|---|
 | **How to Enable** | Enabled by default | Settings page | Environment variables |
 | **Agent Version** | v7.49.0+ | v7.49.0+ | v7.49.0+ |
-| **Versions minimales du traceur :** | [Python][8] ≥ 3.15.0<br>[Java][9] ≥ 1.54.0<br>[.NET][10] ≥ 3.29.0<br>[PHP][11] ≥ 1.19.0 | [Python][8] ≥ 3.10.0<br>[Java][9] ≥ 1.48.0<br>[.NET][10] ≥ 3.29.0<br>[PHP][11] ≥ 1.14.0 | [Python][8] ≥ 1.16.0<br>[Java][9] ≥ 1.47.0<br>[.NET][10] ≥ 2.53.0<br>[PHP][11] ≥ 1.12.1 |
-| **Remote Configuration requis ?** | Oui | Oui | Non |
+| **Versions minimales du traceur** | [Python][8] ≥ 3.15.0<br>[Java][9] ≥ 1.54.0<br>[.NET][10] ≥ 3.57.0<br>[PHP][11] ≥ 1.19.0 | [Python][8] ≥ 3.10.0<br>[Java][9] ≥ 1.48.0<br>[.NET][10] ≥ 3.29.0<br>[PHP][11] ≥ 1.14.0 | [Python][8] ≥ 1.16.0<br>[Java][9] ≥ 1.47.0<br>[.NET][10] ≥ 2.53.0<br>[PHP][11] ≥ 1.12.1 |
+| **Remote Configuration requis ?** | Oui | Oui | Non |
+
+**Remarque** : pour .NET, l'activation par défaut de la relecture des exceptions dépend de votre version du SDK :
+- **3.57.0 et versions ultérieures** : la relecture des exceptions est activée par défaut, y compris pour les services auxquels d'autres paramètres de Remote Configuration sont appliqués, tels que les paramètres du SDK Fleet Automation ou l'activation de Live Debugger. Vous pouvez également activer ou désactiver la relecture des exceptions par environnement.
+- **3.43.0** à **3.56.x** : la relecture des exceptions est activée par défaut uniquement pour les services auxquels aucun autre paramètre de Remote Configuration n'est appliqué.
 
 Pour activer Exception Replay in-app, accédez à la page Exception Replay {{< ui >}}Settings{{< /ui >}} dans Error Tracking, puis sélectionnez
 l'environnement ou le service souhaité, puis activez-le sur {{< ui >}}Enabled{{< /ui >}}.
@@ -95,7 +100,7 @@ leurs valeurs capturées.
 Exception Replay applique un masquage automatique basé sur le mode et les identifiants pour garantir que les données sensibles sont protégées avant que les instantanés ne deviennent disponibles.
 Les instantanés d'Exception Replay ne deviennent disponibles qu'après que les données sensibles ont été protégées.
 
-### Masquage basé sur le mode {#mode-based-redaction}
+### Masquage selon le mode {#mode-based-redaction}
 
 Exception Replay dispose de deux modes de masquage :
 

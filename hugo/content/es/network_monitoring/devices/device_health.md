@@ -19,7 +19,7 @@ title: Device Health
 {{< callout url="https://www.datadoghq.com/product-preview/network-device-remediation-with-bits/" btn_hidden="false" header="Device Health is in Preview está en versión preliminar">}}
 {{< /callout >}}
 
-## Resumen {#overview}
+## Descripción general {#overview}
 
 [Device Health][1] muestra problemas de dispositivos de red en toda su infraestructura y le ayuda a correlacionarlos con cambios de configuración. Utilice Device Health para:
 
@@ -49,6 +49,8 @@ Desde un problema seleccionado, puede activar una [Bits Investigation][2]. Bits 
 
 Para iniciar una Bits Investigation, haga clic en {{< ui >}}Investigate further with Bits{{< /ui >}}. Haga clic en {{< ui >}}View full investigation{{< /ui >}} para abrir la investigación completa en una nueva pestaña. Para obtener más información, consulte [Bits Investigation][2].
 
+Para investigar el estado del dispositivo desde un agente de IA, como Claude Code o Cursor, utilice las herramientas [`get_ndm_device`][4] y [`search_ndm_interfaces`][5] en Datadog MCP Server.
+
 ### Aplicar una solución propuesta {#apply-a-proposed-fix}
 
 Tome medidas directamente desde el panel de problemas aplicando la solución propuesta (como revertir la configuración a la última versión confiable). Vea una diferencia del cambio de configuración exacto que se aplicará.
@@ -68,3 +70,5 @@ El panel de problemas también muestra otros dispositivos y dependencias potenci
 [1]: https://app.datadoghq.com/devices/health
 [2]: /es/bits_ai/bits_investigation/
 [3]: https://app.datadoghq.com/devices
+[4]: /es/mcp_server/tools/#get_ndm_device
+[5]: /es/mcp_server/tools/#search_ndm_interfaces

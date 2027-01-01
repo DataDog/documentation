@@ -1,6 +1,9 @@
 ---
 description: Data Observability でデータの品質、パフォーマンス、コストを監視し、異常を検知してデータリネージを分析し、ダウンストリームシステムに影響する問題の発生を防ぎます。
 further_reading:
+- link: /monitors/types/data_observability/
+  tag: ドキュメント
+  text: Data Observability モニター
 - link: https://www.datadoghq.com/about/latest-news/press-releases/datadog-metaplane-aquistion/
   tag: ブログ
   text: Datadog が Metaplane を買収し、データ チームに可観測性を提供
@@ -14,14 +17,14 @@ further_reading:
   tag: ブログ
   text: パイプラインの健全性だけでなくウェアハウスのデータ品質も監視する
 - link: https://www.datadoghq.com/architecture/monitoring-financial-data-mesh-on-aws-using-datadog/
-  tag: Architecture Center
+  tag: アーキテクチャセンター
   text: Datadog を使用した AWS 上の金融データメッシュの監視
 - link: https://www.datadoghq.com/architecture/monitoring-insurance-data-lakes-on-aws-using-datadog/
-  tag: Architecture Center
+  tag: アーキテクチャセンター
   text: Datadog を使用した AWS 上の保険データレイクの監視
 title: Data Observability の概要
 ---
-## 概要{#overview}
+## 概要 {#overview}
 Data Observability (DO) は、データチームが分析や AI アプリケーション向けのデータの信頼性を向上させ、データパイプラインのパフォーマンスとコストを最適化するのに役立ちます。本番環境から利用に至るまで品質監視とジョブ監視を統合することで、チームはコストとパフォーマンスを最適化しながら、問題をより迅速に検知して修復できます。
 
 {{< img src="data_observability/do_suite_root_cause_analysis-1.png" alt="Spark ジョブトレースを含む Datadog Data Observability のエンドツーエンドのリネージ。" style="width:100%;" >}}

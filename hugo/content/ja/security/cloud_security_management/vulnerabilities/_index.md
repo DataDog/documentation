@@ -17,10 +17,10 @@ further_reading:
   text: Cloud Security Vulnerabilities のトラブルシューティング
 - link: https://www.datadoghq.com/blog/datadog-container-image-view/
   tag: ブログ
-  text: Datadog Container Monitoring のコンテナイメージを使用してトラブルシューティングワークフローを強化する
-- link: /security/cloud_security_management/setup/ci_cd/#link-dockerfile-to-vulnerabilities
+  text: Datadog Container Monitoring の Container Images を使用してトラブルシューティングワークフローを強化する
+- link: /security/cloud_security_management/setup/dockerfile_labels
   tag: ドキュメント
-  text: 本番環境で検出された脆弱性に Dockerfile をリンクする
+  text: Container Images を Dockerfile にリンクする
 title: Cloud Security Vulnerabilities
 ---
 ## 概要 {#overview}
@@ -112,12 +112,13 @@ Datadog Severity Score を用いて、まずは悪用される可能性が高い
 
 Datadog が実行中のコンテナイメージで CVE を検出すると、脆弱性のあるパッケージを導入した Dockerfile とコミットに直接リンクできます。これにより、本番環境アラートとそれを引き起こしたコード変更とのギャップが埋まり、開発者はパッケージバージョンをレジストリ間で追跡するのではなく、ソースで修正するために必要なコンテキストを得ることができます。
 
-このコードからクラウドへのマッピングを有効にするには、ビルド時に OCI イメージアノテーションをコンテナイメージに追加してください。Datadog はこれらのアノテーションを使用して、Container Image Vulnerabilities パネル内に Dockerfile のプレビューを表示し、脆弱性に関連する正確なリポジトリ、コミット、およびファイルパスを表示します。
+このコードからクラウドへのマッピングを有効にするには、イメージソースのメタデータを Container Images に追加してください。Datadog はこのメタデータを使用して、Container Image Vulnerabilities パネルで Dockerfile をプレビューします。また、脆弱性のリポジトリ、コミット、ファイルパスも表示されます。次の2つの方法のいずれかでメタデータを追加してください:
 
-ソースリンクを設定するには、CI/CD コンテナイメージスキャンガイドの[脆弱性に Dockerfile をリンクする][22]を参照してください。
+- **イメージソースラベル**: Cloud Security Setup ページから Datadog が開くプルリクエストをマージしてください。ラベルは、Dockerfile 内またはビルド時に設定することもできます。[Container Images を Dockerfile にリンクする][22]を参照してください。
+- **OCI イメージアノテーション**: イメージのビルド時にアノテーションを追加し、Datadog Security CLI でスキャンしてください。CI/CD コンテナイメージスキャンガイドの[脆弱性に Dockerfile をリンクする][25]を参照してください。
 
 ## 自動化と Jira との連携 {#automation-and-jira-integration}
-[{{< ui >}}security notification rules{{< /ui >}}][17] や [automation pipelines][20] を設定して、Cloud Security Vulnerabilities を日々のワークフローの一部にしてください。
+Cloud Security Vulnerabilities を日々のワークフローに組み込むには、[{{< ui >}}security notification rules{{< /ui >}}][17] と [オートメーションパイプライン][20] を設定してください:
 - 自分のスコープにおける悪用可能な脆弱性が検出された場合にアラートを受け取る
 - 自動的に Jira チケットを作成する
 - 脆弱性を修正するための SLA を構成する
@@ -155,10 +156,11 @@ Datadog が実行中のコンテナイメージで CVE を検出すると、脆�
 [19]: https://app.datadoghq.com/security/catalog/libraries
 [20]: /ja/security/automation_pipelines/
 [21]: /ja/security/cloud_security_management/setup/ci_cd
-[22]: /ja/security/cloud_security_management/setup/ci_cd/#link-dockerfile-to-vulnerabilities
+[22]: /ja/security/cloud_security_management/setup/dockerfile_labels/
 [23]: https://app.datadoghq.com/security/csm/vm?query=-%40risk.is_image_running%3Afalse%20%40status%3Aopen%20%40risk.has_exploit_available%3Atrue%20%40remediation.is_available%3Atrue%20%40severity%3A%28high%20OR%20critical%29%20%40vulnerability.is_inherited_from_base_image%3Atrue&group=none&order=desc&sort=score
 [24]: /ja/security/cloud_security_management/setup/agentless_scanning/compatibility/#container-image-registries
+[25]: /ja/security/cloud_security_management/setup/ci_cd/#link-dockerfile-to-vulnerabilities
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}

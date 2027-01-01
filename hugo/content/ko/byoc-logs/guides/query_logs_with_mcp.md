@@ -4,10 +4,10 @@ aliases:
 description: BYOC Logs 인덱스에 저장된 로그를 Datadog MCP 서버를 이용해 쿼리하는 방법 알아보기
 further_reading:
 - link: /ide_plugins/vscode/?tab=cursor#installation
-  tag: 문서
+  tag: 설명서
   text: VS Code 및 Cursor용 Datadog 확장
 - link: /byoc-logs/operate/search_logs/
-  tag: 문서
+  tag: 설명서
   text: BYOC Logs에서 로그 검색
 - link: https://www.datadoghq.com/blog/datadog-remote-mcp-server/
   tag: 블로그
@@ -56,7 +56,7 @@ BYOC Logs 인덱스 이름을 찾으려면 다음 단계를 따르세요.
 
 1. [Datadog 로그 탐색기][2]로 이동합니다.
 2. 왼쪽 패싯 패널에서 {{< ui >}}BYOC INDEXES{{< /ui >}} 섹션을 찾습니다.
-3. 해당 위치에 `byoc--<cluster_name>--<index_name>` 형식으로 BYOC Logs 인덱스가 나열됩니다.
+3. 해당 위치에 `byoc--<cluster_id>--<index_name>` 형식으로 BYOC Logs 인덱스가 나열됩니다.
 
 클러스터를 선택하고 {{< ui >}}View Indexes{{< /ui >}}를 클릭하여 [BYOC Logs 콘솔][3]에서도 인덱스 이름을 찾을 수 있습니다.
 
@@ -111,7 +111,7 @@ BYOC Logs 인덱스 이름을 찾으려면 다음 단계를 따르세요.
 
 ## 중요 참고 사항 {#important-notes}
 
-- `indexes` 파라미터에는 유효한 BYOC Logs 인덱스 이름(`byoc--<cluster_name>--<index_name>` 형식)이 포함되어야 합니다.
+- `indexes` 파라미터에는 유효한 BYOC Logs 인덱스 이름(`byoc--<cluster_id>--<index_name>` 형식)이 포함되어야 합니다.
 - 자연어 쿼리를 사용할 때는 프롬프트에 BYOC Logs 인덱스 이름을 명시적으로 적어야 합니다.
 - BYOC Logs 데이터는 인덱싱되는 즉시 실시간으로 쿼리할 수 있습니다.
 - 쿼리 구문은 표준 [Datadog 로그 검색 구문][4]을 따릅니다.

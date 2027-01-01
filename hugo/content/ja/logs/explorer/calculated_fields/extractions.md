@@ -1,103 +1,193 @@
 ---
-description: Log Explorer で Grok パターンを使用して、クエリ時にログから値を抽出します。
+description: Log Explorer で Grok または正規表現パターンを使用して、クエリ時にログから値を抽出します。
 further_reading:
 - link: /logs/explorer/calculated_fields/
   tag: ドキュメント
-  text: Calculated Fields の詳細はこちら
-title: Extractions
+  text: 計算フィールドの詳細はこちら
+title: 抽出
 ---
-{{< callout url="https://docs.google.com/forms/d/e/1FAIpQLSffBg9ph2zl-jTGzvgBUcXSifOjvPdRh8vJjzTMIclSB2ZLIw/viewform" btn_hidden="false" header="Calculated Fields Extractions はプレビュー版です">}}
-Calculated Fields Extractions を使用して、Log Explorer でクエリ時に Grok パターンを用いてログから値を抽出します。
-{{< /callout >}}
-
 ## 概要 {#overview}
 
-Calculated Fields Extractions を使用すると、Log Explorer でクエリ時に Grok パースルールを適用できます。これにより、パイプラインを変更したり、データを再インジェストしたりすることなく、生のログメッセージや属性から値を抽出できます。AI を活用したパースで抽出ルールを自動生成することも、独自の Grok パターンを手動で定義して特定のニーズに合わせることもできます。
+計算フィールド抽出を使用すると、Log Explorer でクエリ時に解析ルールを適用できます。これにより、パイプラインを変更したりデータを再インジェストしたりすることなく、生のログメッセージや属性から値を抽出できます。[Tap to Parse](#tap-to-parse) を使用して抽出ルールを自動的に生成するか、独自の Grok または正規表現パターンを手動で定義して、特定のニーズに合わせることができます。抽出パターンは、[Grok 式](#grok)または名前付きキャプチャグループを使用した [正規表現 (regex)](#regex) として記述できます。
 
-extraction calculated field を作成するには、[計算フィールドを作成][1]を参照してください。
+抽出は数式よりも先に実行されるため、計算フィールドの数式で抽出によって生成されたフィールドを参照できます。その逆はできません: 計算フィールドから抽出することはできません。
 
-## 自動パース{#automatic-parsing}
+抽出計算フィールドを作成するには、[計算フィールドの作成][1] を参照します。
 
-AI を活用した自動パースを使用して、ログデータから Grok ルールを生成します。Datadog はログメッセージの内容を分析し、抽出ルールを自動的に生成するため、Grok パターンを手動で記述する必要がありません。
+## Tap to Parse {#tap-to-parse}
 
-{{< img src="/logs/explorer/calculated_fields/extractions/calculated_fields_parse_ai.png" alt="Datadog の Calculated Fields における AI を活用した Grok パースの例" style="width:100%;" >}}
+{{< site-region region="gov,gov2" >}}<div class="alert alert-warning">Tap to Parse は、次の場合には利用できません {{< region-param key="dd_site_name" >}}.</div>{{< /site-region >}}
 
-ログサイドパネルから自動パースにアクセスするには、2 つの方法があります。
+Tap to Parse を使用して、ログデータから抽出ルールを自動的に生成します。Datadog がログメッセージを分析し、Grok ルールまたは正規表現パターンを生成します。
 
-1. copy button の横にある {{< ui >}}AI{{< /ui >}} ボタン <i class="icon-bits-ai"></i> をクリックします。
-2. ログメッセージの特定の部分をハイライトし、ポップアップメニューの {{< ui >}}AI{{< /ui >}} ボタン <i class="icon-bits-ai"></i>をクリックします。
+{{< img src="/logs/explorer/calculated_fields/extractions/calculated_fields_parse_ai.png" alt="Datadog 計算フィールドでの Tap to Parse の例" style="width:100%;" >}}
 
-{{< ui >}}AI{{< /ui >}} ボタンをクリックすると、Datadog は Calculated Field フォームを自動的に入力します。
+ログサイドパネルから Tap to Parse にアクセスするには、2 つの方法があります:
 
-1. {{< ui >}}Extract from{{< /ui >}}: デフォルトでは、ログメッセージ全体が設定されます。ドロップダウンを変更して、個々の属性をパースすることもできます。
-2. {{< ui >}}Log sample{{< /ui >}}: 選択したログから自動的に入力されます。
+1. コピーボタンの横にある {{< ui >}}Tap{{< /ui >}} をクリックします。
+2. ログメッセージの特定の部分をハイライトし、ポップアップメニューの {{< ui >}}Tap{{< /ui >}} をクリックします。
+
+{{< ui >}}Tap{{< /ui >}} をクリックすると、Datadog によって [Calculated Field](計算フィールド) フォームの項目が自動入力されます:
+
+1. {{< ui >}}Extract from{{< /ui >}}: デフォルトでは、ログメッセージ全体が設定されます。ドロップダウンを変更して、個々の属性を解析することもできます。
+2. {{< ui >}}Log sample{{< /ui >}}: 選択したログが自動的に入力されます。
 3. {{< ui >}}Parsing rule{{< /ui >}}: ログサンプルから自動的に生成されます。
 
-必要に応じて、生成されたルールを確認して修正します。手動で編集するか、{{< ui >}}Generate a new rule{{< /ui >}} をクリックして Datadog に再試行させることができます。また、ログサンプルを修正、挿入、または置換して、異なるログ形式に対してルールをテストすることもできます。
+必要に応じて、生成されたルールを確認して修正します。手動で編集するか、{{< ui >}}Generate a new rule{{< /ui >}} をクリックして Datadog に再試行させることができます。ログサンプルを変更、挿入、または置換して、さまざまなログ形式に対してルールをテストすることもできます。
 
 <div class="alert alert-tip">高評価または低評価ボタンを使用してインラインフィードバックを提供し、機能の改善にご協力ください。</div>
 
-## 構文 {#syntax}
+## パターンタイプ{#pattern-types}
 
-抽出フィールドは、Grok パターンを使用してログ属性から値を識別して取得します。Grok パターンは、以下の形式の 1 つ以上のトークンで構成されます。
+抽出パターンを Grok パターンまたは正規表現として記述します。
+
+### Grok{#grok}
+
+抽出フィールドは、Grok パターンを使用してログ属性から値を識別して取得します。Grok パターンは、以下の形式の 1 つ以上のトークンで構成されます:
 
 ```
 %{PATTERN_NAME:field_name}
 ```
-- `PATTERN_NAME`: Grokマッチャー。
-- `field_name`: 抽出された Calculated Field の名前。
+- `PATTERN_NAME`: Grok マッチャー。
+- `field_name`: 抽出された計算フィールドの名前。
 
-複数のパターンを連結して、複雑なログメッセージをパースできます。
+複数のパターンを連結して、複雑なログメッセージを解析できます。
 
-## クエリ時にサポートされるマッチャーとフィルター{#supported-matchers-and-filters-at-query-time}
+<div class="alert alert-warning"><a href="/logs/explorer/calculated_fields/">Log Explorer</a> でのクエリ時の Grok 解析は、限られた機能セットをサポートしています。<strong>data</strong>、<strong>integer</strong>、<strong>notSpace</strong>、<strong>number</strong>、<strong>word</strong> マッチャー、および <strong>number</strong> と <strong>integer</strong> フィルターをサポートしています。長期的な解析が必要な場合は、ログパイプラインを定義します。</div>
 
-<div class="alert alert-warning"><em>クエリ時</em> (<a href="/logs/explorer/calculated_fields/">Log Explorer</a> 内) で使用可能な Grok パース機能は、マッチャー (<strong>data</strong>、<strong>integer</strong>、<strong>notSpace</strong>、<strong>number</strong>、および <strong>word</strong>) とフィルター (<strong>number</strong>および <strong>integer</strong>) の限定的なサブセットをサポートしています。長期的なパースが必要な場合は、ログパイプラインを定義します。</div>
-
-Log Explorer でのクエリ時の Grok パースは、マッチャーとフィルターの限定的なサブセットをサポートしています。各マッチャーまたはフィルターは、以下の形式の Grok パターンで使用されます。
+Log Explorer でのクエリ時の Grok 解析は、限られた種類のマッチャーとフィルターをサポートしています。各マッチャーまたはフィルターは、以下の形式の Grok パターンで使用されます:
 
 ```
 %{MATCHER:field_name}
 ```
 
-### マッチャー {#matchers}
+#### マッチャー {#matchers}
 
 | マッチャー | Grok パターンの例 |
 | ------- | -------------------- |
-| `data`<br>_任意の文字列 (非貪欲)_ | `status=%{data:status}` |
+| `data`<br>_任意の文字列（非貪欲）_ | `status=%{data:status}` |
 | `word`<br>_英数字_ | `country=%{word:country}` |
 | `number`<br>_浮動小数点数_ | `value=%{number:float_val}` |
 | `integer`<br>_整数値_ | `count=%{integer:count}` |
 | `notSpace`<br>_空白以外の文字_ | `path=%{notSpace:request_path}` |
 
-### フィルター{#filters}
-フィルターを適用して、抽出された値を数値型にキャストします。フィルターは、マッチャーと同じパターン構文を使用します。
+#### フィルター {#filters}
+抽出された値を数値型に変換するには、フィルターを適用します。フィルターには、一致パターンと同じ構文を使用します。
 
-| フィルター| Grok パターンの例|
+| フィルター | Grok パターンの例 |
 | ------ | -------------------- |
-| `number`<br>_数値文字列を数値としてパースします_ | `latency=%{number:lat}` |
-| `integer`<br>_数値文字列を整数としてパースします_ | `users=%{integer:user_count}` |
+| `number`<br>_数値文字列を数値として解析_ | `latency=%{number:lat}` |
+| `integer`<br>_数値文字列を整数として解析_ | `users=%{integer:user_count}` |
 
-### 例{#example}
-この機能を使用して、取り込みパイプラインを変更することなく、オンデマンドでログフィールドを分析します。
+#### 例 {#example}
+
 **ログ行**:
 
 ```
 country=Brazil duration=123ms path=/index.html status=200 OK
 ```
 
-**Extraction Grok ルール**:
+**抽出用 Grok ルール**:
 
 ```
 country=%{word:country} duration=%{integer:duration} path=%{notSpace:request_path} status=%{data:status}
 ```
-**生成された Calculated Fields**:
+**生成された計算フィールド**:
 - `#country = Brazil`
 - `#duration = 123`
 - `#request_path = /index.html`
 - `#status = 200 OK`
 
-## 参考資料 {#further-reading}
+### 正規表現 {#regex}
+
+抽出された値は常に文字列です。`%{integer:status}` のような Grok ルールとは異なり、正規表現による抽出では型変換は行われません。抽出された値を数値として使用するには、算術式の中で参照してください。
+
+#### サポートされている構文 {#supported-syntax}
+
+| 機能 | 例 | 説明 |
+|---|---|---|
+| リテラルテキスト | `error` | リテラル文字 |
+| 任意の文字 | `.` | 改行を除く任意の文字 |
+| 文字クラス | `[a-z0-9]`, `[^abc]` | 集合内のいずれか 1 文字、または集合に含まれないいずれか 1 文字 |
+| 省略形クラス | `\d`, `\w`, `\s`, `\D`, `\W`, `\S` | 数字、単語文字、または空白文字、およびそれらの否定 |
+| Unicode プロパティクラス | `\p{L}+` | 任意の文字など、Unicode プロパティによって指定される文字 |
+| 選択 | `error\|timeout` | いずれかの選択肢 |
+| グループ | `(error\|timeout)`, `(?:error\|timeout)` | パターンの一部をグループ化。`(?:…)` はキャプチャせずにグループ化 |
+| 名前付きキャプチャグループ | `(?<status>\d+)` | 一致した内容を名前を付けてキャプチャ。抽出に必須 |
+| 量指定子 | `a*`, `a+`, `a?`, `a{2,4}` | 繰り返し。`*` は 0 回以上、`+` は 1 回以上一致し、`?` は対象の項目を任意とし、`{m,n}` は範囲を指定します。可能な限り多く一致 |
+| 非貪欲量指定子 | `.*?end` | 同じ繰り返しを、可能な限り少ない回数で一致 |
+| アンカー | `^ERROR`, `timeout$` | デフォルトでは、値全体の先頭または末尾 |
+| 単語の境界 | `\berror\b` | 単語文字と非単語文字の間の位置。そのため、`error` は一致しますが、`errors` は一致しません |
+| 文字エスケープ | `\n`, `\r`, `\t` | 改行、キャリッジリターン、タブ |
+| メタ文字エスケープ | `\.`, `\*`, `\(` | 特殊な意味ではなく、その文字自体 |
+
+ここに記載されている構成要素のみがサポートされています。他の構成要素を使用するパターンでも実行される可能性がありますが、その動作は保証されません。
+
+値には、スタックトレースのように複数の行を含めることができます。`.` で改行に一致させるには、パターンの先頭に `(?s)` を追加します。各行の先頭と末尾で `^` と `$` に一致させるには、パターンの先頭に `(?m)` を追加します。
+
+示されているように、バックスラッシュを 1 つだけ使ってパターンを記述します。[数式の正規表現関数][2] では、パターンは引用符で囲まれた文字列引数であり、各バックスラッシュを二重にする必要があります。
+
+#### キャプチャグループのルール {#capture-group-rules}
+
+パターンは以下のルールに従う必要があります:
+
+- 少なくとも 1 つのキャプチャグループを含める必要があります。
+- すべてのキャプチャグループに名前を付ける必要があります。
+  - `(…)` ではなく `(?<name>…)` を使用します。
+  - フィールドを作成せずにグループ化するには `(?:…)` を使用します。
+- 各名前は一意である必要があります。その名前が抽出されたフィールドの名前になります。
+- 各名前は英字で始まり、英字と数字のみを含む必要があります (`[A-Za-z][A-Za-z0-9]*`)。`client_ip`、`http.status`、または `client-ip` のような名前は、有効なキャプチャグループ名ではありません。
+
+#### 例 {#example-1}
+
+**ログ行**:
+
+```plaintext
+10.0.0.14 GET /api/v1/orders 503
+```
+
+**正規表現パターン**:
+
+```plaintext
+(?<ip>\S+) (?<method>\S+) /api/(?:v\d+)/(?<resource>\S+) (?<status>\d+)
+```
+
+このパターンは、キャプチャグループのルールに従います。
+
+- 4 つのグループに名前が付けられています: `ip`、`method`、`resource`、`status`。
+- 各名前は一意です。
+- 各名前には英字と数字のみが使用されます。
+- グループ `(?:v\d+)` には名前がありません。これはバージョンセグメントをグループ化しますが、フィールドは作成しません。
+
+**結果として得られる計算フィールド**:
+
+- `#ip = 10.0.0.14`
+- `#method = GET`
+- `#resource = orders`
+- `#status = 503`
+
+抽出されたフィールドでフィルタリング、グループ化、並べ替えができます。パターンが一致しないログには、それらの値はありません。
+
+#### 無効なパターン {#invalid-patterns}
+
+以下の各パターンは、キャプチャグループのルールを 1 つ破っています。
+
+| パターン | 問題 |
+|---|---|
+| `(?:\S+) (?:\S+) (?:\S+) (?:\S+)` | 名前付きグループがありません。パターンには少なくとも 1 つ必要です。|
+| `(?<ip>\S+) (?<ip>\S+)` | 名前 `ip` が 2 回使用されています。各名前は一意である必要があります。|
+| `(?<client_ip>\S+)` | 名前にアンダースコアが含まれています。名前には英数字のみ使用できます。|
+| `(?<1status>\d+)` | 名前は数字で始まります。名前は英字で始まる必要があります。|
+
+#### パターンのパフォーマンス{#pattern-performance}
+
+Datadogは、一致を開始すべき場所を特定できる場合に、最も高速にパターンを照合します。`^`またはリテラルテキストで始まるパターンは、その開始点を提供します。`.*`で始まるパターンは開始点を提供しないため、値内のすべての位置で試行されます。
+
+短い値の場合、その差は無視できる程度です。スタックトレースのような大きな値の場合、アンカーされていないパターンはクエリを遅くする可能性があります。また、一致なしを返す代わりに、エラーでクエリが失敗することもあります。値の開始位置が予測できる場合は `^` でパターンをアンカーし、リテラルを `.*` で両側から囲むことは避けます。
+
+## 詳細情報{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /ja/logs/explorer/calculated_fields/#create-a-calculated-field
+[2]: /ja/logs/explorer/calculated_fields/formulas/#regex

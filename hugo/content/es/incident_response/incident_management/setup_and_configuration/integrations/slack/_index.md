@@ -69,14 +69,42 @@ La **plantilla de nombre de canal** que usted defina determina cómo Datadog nom
 
 ### Sincronización de mensajes (duplicación de Slack) {#message-syncing-slack-mirroring}
 
-Después de habilitar la creación automática de canales, puede configurar Incident Management para sincronizar mensajes entre un canal de Slack de incidentes y la línea de tiempo del incidente en Datadog.
+Después de habilitar la creación automática de canales, puede sincronizar cada mensaje publicado en un canal de Slack de incidentes con la línea de tiempo del incidente.
 
-Para habilitar la sincronización, habilite **Enviar mensajes del canal de Slack a la línea de tiempo del incidente** en la configuración de Incident Management y, luego, seleccione una de las siguientes opciones:
+Para habilitar la sincronización, habilite **Mirror all Slack channel messages to the incident timeline** en la configuración de Incident Management. El autor de un mensaje no necesita estar conectado a la organización de Datadog para que Datadog sincronice el mensaje.
 
-* **Duplicar todos los mensajes en tiempo real**: Datadog sincroniza todos los mensajes publicados por los usuarios de Slack en el canal del incidente.
-* **Enviar mensaje cuando se añade 📌 como reacción**: Datadog sincroniza los mensajes solo cuando los usuarios de Slack reaccionan a ellos con pushpins (📌).
+Para sincronizar solo mensajes seleccionados, utilice la acción de emoji [**Pin To Timeline**](#emoji-quick-actions). Cuando la duplicación está activada, Pin To Timeline no está disponible porque cada mensaje ya está en la línea de tiempo.
 
-Para ambas opciones, el autor de un mensaje no necesita estar conectado a la organización de Datadog para que Datadog sincronice el mensaje. Para fijar mensajes, la persona que fija **sí** necesita estar conectada a la organización de Datadog para que el mensaje fijado se sincronice.
+<!-- vale Datadog.words_case_insensitive = NO -->
+### Emoji quick actions {#emoji-quick-actions}
+<!-- vale Datadog.words_case_insensitive = YES -->
+
+Reaccione a un mensaje en un canal de Slack de incidentes con un emoji para actuar sobre él sin salir de Slack. Datadog reacciona con 👀 mientras trabaja y con ✅ cuando la acción se completa.
+
+| Emoji predeterminado | Acción               | Descripción                                                     |
+|---------------|----------------------|-----------------------------------------------------------------|
+| 🆘            | **Page**             | Abre un formulario para avisar a un responsable de guardia sobre el mensaje.    |
+| 🔔            | **Notify**           | Abre un formulario para notificar a las partes interesadas sobre el mensaje.          |
+| 🔜            | **Follow-up**        | Redacta un seguimiento a partir del mensaje para que usted lo acepte o edite.  |
+| ‼️            | **Mark Important**   | Marca el mensaje como importante.                                 |
+| 📌            | **Pin To Timeline**  | Agrega el mensaje a la línea de tiempo del incidente.                      |
+
+<!-- vale Datadog.words_case_insensitive = NO -->
+Para configurar las acciones de emoji para cada tipo de incidente, vaya a **Incidents** > **Settings** > [**Integrations**][3] > **Slack Settings** y abra **Emoji quick actions**. Usted puede:
+<!-- vale Datadog.words_case_insensitive = YES -->
+
+* Habilite o deshabilite cada acción. Todas las acciones están habilitadas de forma predeterminada, excepto **Pin To Timeline**.
+* Reemplace el emoji predeterminado de una acción con un emoji estándar o un emoji personalizado de su espacio de trabajo de Slack. Cada emoji puede activar solo una acción, y 👀 y ✅ están reservados.
+
+#### Usar emoji personalizado del espacio de trabajo {#use-custom-workspace-emoji}
+
+Para elegir un emoji personalizado de su espacio de trabajo de Slack, la aplicación Datadog Slack necesita permiso para leer los emojis de su espacio de trabajo. Si aún no lo tiene, la página de configuración solo muestra emojis integrados y un enlace **Reinstall the Slack app**. Reinstale la aplicación para otorgar el permiso, luego seleccione cualquier emoji personalizado en el selector.
+
+Si un emoji personalizado utilizado por una acción se elimina de su espacio de trabajo, la página de configuración lo marca. Elija un emoji diferente antes de guardar.
+
+Si reacciona con el emoji de una acción mientras la acción está deshabilitada, Datadog responde con un mensaje que solo usted puede ver. El mensaje explica cómo habilitar la acción.
+
+El usuario que reacciona **sí** necesita estar conectado a la organización de Datadog para que la acción se ejecute. El autor del mensaje no.
 
 En organizaciones con facturación de Incident Management basada en el uso:
 
@@ -86,7 +114,7 @@ En organizaciones con facturación de Incident Management basada en el uso:
 En organizaciones con facturación de Incident Management basada en puestos:
 
 * Usted **no** necesita un puesto para que Datadog sincronice sus mensajes con Incident Management.
-* Cuando fija un mensaje, **debe** tener un puesto para que Datadog sincronice el mensaje que fijó.
+* Usted **debe** tener un seat para activar una acción de emoji, incluso para fijar un mensaje. Si no tiene un seat, Datadog le pedirá que reclame uno.
 
 ### Comandos de Slack en el canal de incidentes {#slack-commands-in-the-incident-channel}
 
@@ -96,13 +124,7 @@ Para obtener una lista completa de los comandos de Slack, consulte [Comandos de 
 
 ### Volver a invitar a un transcriptor de reuniones {#re-inviting-a-meeting-transcriber}
 
-Si el transcriptor de Datadog abandona una reunión vinculada de Zoom, Google Meet o Microsoft Teams, puede aparecer un aviso para volver a invitarlo en el hilo de la tarjeta de la reunión. Esto puede suceder después de que se agote el tiempo de espera de la sala de espera, cuando nadie se une, después de que todos se van o cuando alguien elimina al transcriptor.
-
-Seleccione **Sí** para volver a invitar al transcriptor o **No** para descartar el aviso. Si es necesario, admita al transcriptor desde el lobby o la sala de espera de la reunión.
-
-Esta acción requiere una cuenta de Datadog conectada y permiso para editar el incidente. Para organizaciones con facturación basada en puestos, también requiere un [puesto de Incident Management o Incident Response][8]. La configuración de resumen de reuniones y las condiciones de exclusión siguen aplicándose.
-
-También puede volver a invitar al transcriptor desde el encabezado del incidente en Datadog. Para obtener instrucciones, consulte la documentación de resúmenes de reuniones para [Zoom][9], [Google Meet][10] o [Microsoft Teams][11].
+Si Datadog Transcriber abandona una reunión vinculada, puede aparecer un aviso para volver a invitarlo en el hilo de la tarjeta de la reunión. Seleccione **Sí** para volver a invitar al transcriptor o **No** para descartar el aviso. Para conocer los requisitos y otras formas de volver a invitar a Datadog Transcriber, consulte [Volver a invitar a Datadog Transcriber][8].
 
 ### Otras opciones de configuración del canal de incidentes {#other-incident-channel-configuration-options}
 
@@ -133,49 +155,7 @@ Internamente, esta función es una [regla de notificación de incidentes][5] int
 
 ## Comandos de Slack {#slack-commands}
 
-Puede visualizar la lista completa de comandos de Slack disponibles en cualquier momento escribiendo `/datadog` (o `/dd`) en Slack para abrir el modal de comandos, explorar y ejecutar cualquier acción de Datadog, o `/dd help` para visualizar esas opciones como una lista. Para abrir la bandeja de acciones para acciones comunes de gestión de incidentes, escriba `/dd shortcuts`.
-
-En los siguientes comandos, puede usar `inc` como abreviatura de `incident`.
-
-### Comandos globales (ejecutar en cualquier lugar) {#global-commands-run-anywhere}
-
-| Comando | Descripción |
-| ------- | ----------- |
-| `/datadog incident` | Declarar un nuevo incidente. |
-| `/datadog incident test` | Declare un nuevo incidente de prueba (si los incidentes de prueba están habilitados para el tipo de incidente). |
-| `/datadog incident list` | Liste todos los incidentes abiertos (activos y estables). |
-
-### Comandos del canal de incidentes {#incident-channel-commands}
-
-{{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
-| Comando | Descripción |
-| ------- | ----------- |
-| `/datadog` | Abra el modal de comandos para visualizar todas las acciones de Datadog disponibles. |
-| `/datadog shortcuts` | Abra la bandeja de acciones de incidentes para realizar acciones comunes. |
-| `/datadog help` | Muestre un mensaje efímero que enumere todos los comandos de Slack disponibles. |
-| `/datadog incident update` | Actualice un atributo para el incidente, como el estado o la gravedad. |
-| `/datadog incident notify` | Notifique a los `@`-handles sobre el incidente. |
-| `/datadog incident private` | Haga que el incidente sea privado (si los incidentes privados están habilitados). |
-| `/datadog incident public` | Haga que el incidente sea público. |
-| `/datadog incident responders` | Administre el equipo de respuesta del incidente (agregue responsables y asigne roles de respuesta). |
-| `/datadog followup` | Cree un seguimiento para el incidente. |
-| `/datadog followup list` | Visualice y administre los seguimientos existentes para el incidente. |
-| `/datadog incident summary` | Obtenga un resumen del incidente generado por IA que solo sea visible para usted. |
-{{< /site-region >}}
-{{< site-region region="gov,gov2" >}}
-| Comando | Descripción |
-| ------- | ----------- |
-| `/datadog` | Abra el modal de comandos para visualizar todas las acciones de Datadog disponibles. |
-| `/datadog shortcuts` | Abra la bandeja de acciones de incidentes para realizar acciones comunes. |
-| `/datadog help` | Muestre un mensaje efímero que enumere todos los comandos de Slack disponibles. |
-| `/datadog incident update` | Actualice un atributo para el incidente, como el estado o la gravedad. |
-| `/datadog incident notify` | Notifique a los `@`-handles sobre el incidente. |
-| `/datadog incident private` | Haga que el incidente sea privado (si los incidentes privados están habilitados). |
-| `/datadog incident public` | Haga que el incidente sea público. |
-| `/datadog incident responders` | Administre el equipo de respuesta del incidente (agregue responsables y asigne roles de respuesta). |
-| `/datadog followup` | Cree un seguimiento para el incidente. |
-| `/datadog followup list` | Visualice y administre los seguimientos existentes para el incidente. |
-{{< /site-region >}}
+Escriba `/dd` (o `/datadog`) en Slack para abrir el modal de comandos, o escriba `/dd help` para obtener una lista de los comandos disponibles. Para conocer los comandos de incidentes, consulte [Slack Actions][9].
 
 ### Botones de la bandeja de acciones {#action-tray-buttons}
 
@@ -212,7 +192,4 @@ Los siguientes botones están disponibles en la bandeja de acciones. Los tipos d
 [5]: /es/incident_response/incident_management/setup_and_configuration/notification_rules/
 [6]: /es/integrations/slack/?tab=datadogforslack#permissions
 [7]: /es/incident_response/incident_management/setup_and_configuration/variables/#variables-available-only-in-channel-name-templates
-[8]: /es/account_management/billing/incident_response/#allocate-seats
-[9]: /es/integrations/zoom-incident-management/#meeting-summaries
-[10]: /es/integrations/google-meet-incident-management/#meeting-summaries
-[11]: /es/incident_response/incident_management/setup_and_configuration/integrations/microsoft_teams/#meeting-summaries
+[8]: /es/incident_response/incident_management/investigate/meeting_summaries_and_transcripts/#re-invite-the-datadog-transcriber

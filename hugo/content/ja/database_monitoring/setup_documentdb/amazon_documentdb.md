@@ -1,42 +1,42 @@
 ---
-title: Amazon DocumentDB 用 Database Monitoring のセットアップ
+title: Amazon DocumentDB 向け Database Monitoring のセットアップ
 ---
+Database Monitoring は、重要なメトリクス、操作サンプル、実行計画、レプリケーションの状態変化にアクセスできるようにすることで、Amazon DocumentDB (MongoDB 互換) データベースに関する包括的な情報を提供します。Amazon DocumentDB 向け Database Monitoring を活用するには、Datadog Agent がインストールされ、Amazon DocumentDB インスタンスに接続するよう設定されていることを確認してください。このガイドでは、Amazon DocumentDB 向け Database Monitoring をセットアップする手順を説明します。
 
-Database Monitoring は、重要なメトリクス、オペレーション サンプル、実行計画、レプリケーション 状態の変更へのアクセスを提供することで、MongoDB 互換の Amazon DocumentDB データベースに対する包括的なインサイトを提供します。Amazon DocumentDB で Database Monitoring を利用するには、Datadog Agent がインストールされ、Amazon DocumentDB インスタンスに接続するように構成されていることを確認してください。このガイドでは、Amazon DocumentDB 用 Database Monitoring をセットアップする手順を説明します。
+## 始める前に {#before-you-begin}
 
-## 開始する前に
+サポートされている Amazon DocumentDB のメジャーバージョン
+: 4.0.0 (Agent 7.84.x 以前のみ)、5.0.0<br /><br />
+**注**: Agent 7.85.0 以降には、Amazon DocumentDB 5.0.0 以降が必要です。4.0.0 クラスターを監視するには、Agent 7.84.x を使用します。
 
-サポートされている Amazon DocumentDB メジャー バージョン
-: 4.0.0, 5.0.0
-
-サポートされている Amazon DocumentDB クラスター タイプ
-: インスタンス ベース クラスター。<br /><br />
-**注**: Amazon DocumentDB Elastic クラスターには対応していません。
+サポートされている Amazon DocumentDB クラスターの種類
+: インスタンスベースのクラスター。<br /><br />
+**注**: Amazon DocumentDB Elastic クラスターはサポートされていません。
 
 {{% dbm-documentdb-before-you-begin %}}
 
-## セットアップ
+## セットアップ {#setup}
 
-データベースで Database Monitoring を有効にするには、次の手順を実行します:
+データベースで Database Monitoring を有効にするには:
 
-1. [Datadog Agent に Amazon DocumentDB インスタンスへのアクセスを許可する](#grant-the-agent-access-to-your-amazon-documentdb-instances)
-2. [Agent をインストールして構成する](#install-and-configure-the-agent)
-3. [(任意) Amazon DocumentDB インテグレーションをインストールする](#install-the-amazon-documentdb-integration)
+1. [Agent に Amazon DocumentDB インスタンスへのアクセス権を付与する](#grant-the-agent-access-to-your-amazon-documentdb-instances)
+2. [Agent をインストールして設定する](#install-and-configure-the-agent)
+3. [(任意) Amazon DocumentDB インテグレーションをインストールする](#install-the-amazon-documentdb-integration)
 
-### Datadog Agent に Amazon DocumentDB インスタンスへのアクセスを許可する
+### Agent に Amazon DocumentDB インスタンスへのアクセス権を付与する {#grant-the-agent-access-to-your-amazon-documentdb-instances}
 
-Datadog Agent が統計情報とクエリを収集するためには、Amazon DocumentDB インスタンスへの読み取り専用アクセスが必要です。
+Datadog Agent が統計とクエリを収集するには、Amazon DocumentDB インスタンスへの読み取り専用アクセスが必要です。
 
-Mongo シェルでレプリカ セットのプライマリ ノードに認証し、`admin` データベースで Datadog Agent 用の読み取り専用ユーザーを作成して、必要な権限を付与します:
+Mongo シェルでレプリカセットのプライマリノードに認証し、`admin` データベースに Datadog Agent 用の読み取り専用ユーザーを作成して、必要な権限を付与します:
 
 {{< code-block lang="shell" >}}
 
-# admin ユーザーとして認証します。
+# Authenticate as the admin user.
 
 use admin
 db.auth("admin", "<YOUR_AMAZON_DOCUMENTDB_ADMIN_PASSWORD>")
 
-# Datadog Agent 用のユーザーを作成します。
+# Create the user for the Datadog Agent.
 
 db.createUser({
 "user": "datadog",
@@ -49,7 +49,7 @@ db.createUser({
 })
 {{< /code-block >}}
 
-監視対象データベースで `datadog` ユーザーに追加の権限を付与します:
+監視するデータベース内の `datadog` ユーザーに追加の権限を付与します:
 
 {{< code-block lang="shell" >}}
 db.grantRolesToUser("datadog", [
@@ -58,7 +58,7 @@ db.grantRolesToUser("datadog", [
 ])
 {{< /code-block >}}
 
-代わりに、すべてのデータベースを監視するために、`admin` データベースで `datadog` ユーザーに `readAnyDatabase` ロールを付与することもできます:
+また、すべてのデータベースを監視するには、`admin` データベース内の `datadog` ユーザーに `readAnyDatabase` ロールを付与することもできます:
 
 {{< code-block lang="shell" >}}
 db.grantRolesToUser("datadog", [
@@ -66,48 +66,49 @@ db.grantRolesToUser("datadog", [
 ])
 {{< /code-block >}}
 
-### パスワードを安全に保管
+### パスワードを安全に保存する {#securely-store-your-password}
 
 {{% dbm-secret %}}
 
-### Agent をインストールして構成する
+### Agent のインストールと設定 {#install-and-configure-the-agent}
 
-Amazon DocumentDB クラスターを監視するには、[リモート アクセス][1] が可能なホストに Datadog Agent をインストールして構成する必要があります。このホストは Linux ホスト、Docker コンテナ、または Kubernetes ポッドのいずれでもかまいません。
+Amazon DocumentDB クラスターを監視するには、クラスターに[リモートアクセス][1]できるホストに Datadog Agent をインストールして設定する必要があります。このホストは、Linux ホスト、Docker コンテナ、または Kubernetes ポッドのいずれかです。
 
-#### 構成ファイルを作成する
+#### 設定ファイルの作成 {#create-the-configuration-file}
 
 {{% dbm-amazon-documentdb-agent-config-replica-set %}}
 
-インスタンスに Amazon DocumentDB インテグレーション テレメトリを追加するために [Amazon DocumentDB インテグレーション][3] をインストールした場合は、このセクションを構成に追加してください:
+インスタンスの情報を充実させるために[Amazon DocumentDB インテグレーション][3]をインストールした場合、
+Amazon DocumentDB インテグレーションのテレメトリを利用するには、設定にこのセクションを追加します。
 
 ```yaml
 ## @param aws - mapping - optional
-## このブロックは Amazon DocumentDB インスタンスの構成を定義します。
-## これらの値は `dbm: true` オプションが設定されている場合のみ適用されます。
+## This block defines the configuration for Amazon DocumentDB instances.
+## These values are only applied when `dbm: true` option is set.
 #
 aws:
     ## @param instance_endpoint - string - optional
-    ## Agent が接続するインスタンスの Endpoint.Address と同じ値です。
-    ## `host` にインスタンス エンドポイントがすでに設定されている場合は省略可能です。
+    ## Equal to the Endpoint.Address of the instance the Agent is connecting to.
+    ## This value is optional if the value of `host` is already configured to the instance endpoint.
     ##
-    ## インスタンス エンドポイントの詳細については、
-    ## AWS ドキュメント https://docs.aws.amazon.com/documentdb/latest/developerguide/API_Endpoint.html を参照してください
+    ## For more information on instance endpoints,
+    ## see the AWS docs https://docs.aws.amazon.com/documentdb/latest/developerguide/API_Endpoint.html
     #
     instance_endpoint: <AMAZON_DOCUMENTDB_ENDPOINT>
     ## @param cluster_identifier - string - optional
-    ## Agent が接続するインスタンスのクラスター識別子と同じ値です。
-    ## `cluster_name` にクラスター識別子がすでに設定されている場合は省略可能です。
+    ## Equal to the cluster identifier of the instance the Agent is connecting to.
+    ## This value is optional if the value of `cluster_name` is already configured to the cluster identifier.
     ##
-    ## クラスター識別子の詳細については、
-    ## AWS ドキュメント https://docs.aws.amazon.com/documentdb/latest/developerguide/API_DBCluster.html を参照してください
+    ## For more information on cluster identifiers,
+    ## see the AWS docs https://docs.aws.amazon.com/documentdb/latest/developerguide/API_DBCluster.html
     #
     cluster_identifier: <AMAZON_DOCUMENTDB_CLUSTER_IDENTIFIER>
 ```
 
-#### Agent をセットアップする
+#### Agent のセットアップ {#set-up-the-agent}
 
 {{< tabs >}}
-{{% tab "Linux Host" %}}
+{{% tab "Linux ホスト" %}}
 {{% dbm-mongodb-agent-setup-linux %}}
 {{% /tab %}}
 {{% tab "Docker" %}}
@@ -118,15 +119,15 @@ aws:
 {{% /tab %}}
 {{< /tabs >}}
 
-### Amazon DocumentDB インテグレーションをインストールする
+### Amazon DocumentDB インテグレーションのインストール {#install-the-amazon-documentdb-integration}
 
-Amazon DocumentDB からより包括的なデータベース メトリクスを収集するには、[Amazon DocumentDB インテグレーション][3] をインストールしてください (任意)。
+Amazon DocumentDB からより包括的なデータベースメトリクスを収集するには、[Amazon DocumentDB インテグレーション][3]をインストールします (任意)。
 
-## 収集されるデータ
+## 収集されるデータ {#data-collected}
 
-### メトリクス
+### メトリクス {#metrics}
 
-インテグレーションで収集されるメトリクスの詳細な一覧については、[インテグレーション ドキュメント][2] を参照してください。
+インテグレーションが収集するメトリクスの一覧については、[インテグレーションのドキュメント][2]を参照します。
 
 {{% dbm-amazon-documentdb-agent-data-collected %}}
 

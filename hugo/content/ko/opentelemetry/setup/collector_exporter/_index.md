@@ -54,7 +54,7 @@ OpenTelemetry Collector를 사용하여 Datadog으로 트레이스, 메트릭, �
 
 이 설정은 베어 메탈, VM, Docker 및 Kubernetes를 지원합니다. 지원되는 관리형 Kubernetes 배포에는 Amazon EKS(Auto Mode 포함), Google GKE(Standard 및 Autopilot), Azure AKS(Automatic 포함)가 포함됩니다.
 
-이 설정은 ECS Fargate, EKS Fargate 또는 AWS Lambda와 같은 서버리스 또는 작업 기반 컨테이너 런타임을 지원하지 않습니다. 지원되는 Datadog 기능은 **OTel SDK + Upstream OpenTelemetry Collector** 아래의 [기능 호환성 표][7]를 참조하세요.
+이 설정은 ECS Fargate, EKS Fargate 또는 AWS Lambda와 같은 서버리스 또는 작업 기반 컨테이너 런타임을 지원하지 않습니다. 지원되는 Datadog 기능에 대해서는 업스트림 OpenTelemetry SDK 및 업스트림 OpenTelemetry Collector에 대한 [기능 호환성][7]을 참조하십시오.
 
 - [OpenTelemetry Collector Contrib][1] v0.154.0 이상
 - [Datadog API 키][2]
@@ -873,7 +873,7 @@ processors:
 
 ### 3. 애플리케이션을 구성합니다. {#3-configure-your-application}
 
-데이터를 컬렉터로 전송하도록 OpenTelemetry 계측 애플리케이션을 구성합니다. 컬렉터를 가리키도록 `OTEL_EXPORTER_OTLP_ENDPOINT` 환경 변수를 설정합니다.
+데이터를 컬렉터로 전송하도록 OpenTelemetry 계측 애플리케이션을 구성합니다. 애플리케이션이 아직 계측되지 않은 경우 [애플리케이션 계측][502]을 참조하십시오. 컬렉터를 가리키도록 `OTEL_EXPORTER_OTLP_ENDPOINT` 환경 변수를 설정합니다.
 
 {{< tabs >}}
 {{% tab "호스트" %}}
@@ -1011,7 +1011,7 @@ Datadog은 OTLP 데이터를 수집할 때 다음 제한을 적용합니다. 제
 [4]: /ko/getting_started/tagging/unified_service_tagging/
 [5]: https://github.com/DataDog/opentelemetry-examples/tree/be842bc1447337c32f2d6265612232932a6cdbfd/configurations/opentelemetry-collector
 [6]: /ko/opentelemetry/guide/otlp_delta_temporality/
-[7]: /ko/opentelemetry/compatibility/
+[7]: /ko/opentelemetry/compatibility/?otel_sdk=upstream_otel_sdk&otel_destination=upstream_otel_collector#feature-compatibility
 [8]: /ko/opentelemetry/setup/otlp_ingest/#intake-limits
 [9]: https://app.datadoghq.com/fleet
 [10]: https://opentelemetry.io/docs/collector/deploy/agent/
@@ -1020,3 +1020,4 @@ Datadog은 OTLP 데이터를 수집할 때 다음 제한을 적용합니다. 제
 [13]: /ko/opentelemetry/integrations/kubernetes_metrics/
 [14]: /ko/opentelemetry/integrations/trace_metrics/
 [100]: https://github.com/open-telemetry/opentelemetry-collector-releases/releases/latest
+[502]: /ko/opentelemetry/instrument/

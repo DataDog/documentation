@@ -3,7 +3,7 @@ description: AWS 組織の Datadog AWS インテグレーションを設定す�
 further_reading:
 - link: https://www.datadoghq.com/architecture/a-guide-to-integrating-100-aws-accounts-with-datadog/
   tag: Architecture Center
-  text: 100 以上の AWS アカウントを Datadog に統合するためのガイド
+  text: Datadog で 100 以上の AWS アカウントを統合するためのガイド
 - link: https://docs.datadoghq.com/integrations/guide/aws-integration-troubleshooting/
   tag: ガイド
   text: AWS インテグレーションのトラブルシューティング
@@ -100,6 +100,8 @@ StackSet は、AWS アカウントでのログ転送を設定しません。ロ�
 
 ## AWS インテグレーションのアンインストール{#uninstall-aws-integration}
 
+これらのアカウントのリソースに[Datadogインスツルメンテーション][11]をインストールしている場合は、まずそれを削除してください。Datadogは、統合IAMロールを使用してインスツルメンテーションを削除します。StackInstancesが削除されると、Datadogはリソースにアクセスできなくなりますが、Datadogが追加したAgent、Lambdaレイヤー、および関数構成はそのまま残ります。各アカウントについて、[統合の削除][12]で説明されている手順に従ってFleet Automationからインスツルメンテーションを削除してから、ここに戻ってStackInstancesとStackSetを削除してください。
+
 組織内のすべての AWS アカウントおよびリージョンから AWS インテグレーションをアンインストールするには、まずすべての StackInstances を削除してから、StackSet を削除します。[スタックセットを削除する][7]に記載されている手順に従って、作成した StackInstances と StackSet を削除します。
 
 ## 参考資料 {#further-reading}
@@ -116,3 +118,5 @@ StackSet は、AWS アカウントでのログ転送を設定しません。ロ�
 [8]: https://docs.datadoghq.com/ja/integrations/amazon_web_services/
 [9]: https://docs.datadoghq.com/ja/integrations/guide/amazon_cloudformation/
 [10]: https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_DeploymentTargets.html
+[11]: /ja/integrations/guide/aws-agent-installation/
+[12]: /ja/getting_started/integrations/aws/#remove-the-integration

@@ -24,6 +24,9 @@ further_reading:
 - link: https://www.datadoghq.com/blog/monitor-vsphere-tanzu-kubernetes-grid-with-datadog/
   tag: 블로그
   text: vSphere에서의 Tanzu Kubernetes Grid 모니터링
+- link: /containers/guide/kubernetes-windows-deployments
+  tag: 설명서
+  text: Windows 노드가 있는 Kubernetes에 Datadog Agent 설치
 title: Kubernetes 배포
 ---
 ## 개요 {#overview}
@@ -36,13 +39,14 @@ title: Kubernetes 배포
 * [Google Kubernetes Engine(GKE)](#GKE)
 * [Red Hat OpenShift](#Openshift)
 * [Rancher](#Rancher)
+* [Talos Linux](#Talos)
 * [Oracle Container Engine for Kubernetes(OKE)](#OKE)
-* [vSphere Kubernetes Service(VKS)](#VKS)
-* [vSphere Tanzu Kubernetes Grid(TKG)](#TKG)
+* [VMware vSphere Kubernetes Service (VKS)](#VKS)
+* [VMware vSphere Tanzu Kubernetes Grid (TKG)](#TKG)
 
 ## AWS Elastic Kubernetes Service(EKS) {#EKS}
 
-특정 설정이 필요하지 않습니다.
+Bottlerocket 노드를 제외하고는 특별한 구성이 필요하지 않습니다.
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
@@ -62,6 +66,21 @@ spec:
     credentials:
       apiKey: <DATADOG_API_KEY>
       appKey: <DATADOG_APP_KEY>
+```
+
+**참고**: Bottlerocket 1.58.0 이상에서는 호스트 PID 네임스페이스에서 노드 Agent를 실행해야 합니다(Cloud Network Monitoring과 같은 일부 기능은 이를 자동으로 활성화합니다). 그렇지 않으면 노드 Agent가 노드 저널에서 다음과 같은 지속적인 SELinux 거부 오류를 트리거합니다.
+
+```text
+AVC avc:  denied  { search } for  pid=<AGENT_PID> comm="agent" name="<PID>" dev="proc"
+```
+
+이러한 거부를 방지하려면 DatadogAgent 매니페스트에 `override.nodeAgent.hostPID: true`을 포함합니다.
+
+```yaml
+spec:
+  override:
+    nodeAgent:
+      hostPID: true
 ```
 
 [1]:/ko/containers/kubernetes/installation/?tab=datadogoperator
@@ -104,7 +123,10 @@ spec:
 
 `<DATADOG_SITE>`를 [Datadog 사이트][1]로 바꿉니다. 현재 사이트는 {{< region-param key="dd_site" code="true" >}}입니다(이 페이지 오른쪽에서 계정에 맞는 올바른 사이트가 선택되었는지 확인).
 
+**참고**: Datadog Operator 버전 1.29.0 이상은 노드 레이블에서 AKS를 감지하고 `DD_ADMISSION_CONTROLLER_ADD_AKS_SELECTORS`을 자동으로 설정하므로, 이전 매니페스트에서 `clusterAgent` 재정의를 생략할 수 있습니다. 이전 버전이거나 Operator 포드가 AKS 레이블이 없는 노드에서 실행되는 등 Operator가 AKS를 감지하지 못하는 경우에는 재정의를 유지하세요. 공급자를 명시적으로 설정하려면 `DatadogAgent`에 `agent.datadoghq.com/cluster-provider: aks` 주석을 추가합니다. [공급자 문서][2]를 참조하세요.
+
 [1]: /ko/getting_started/site
+[2]: /ko/containers/datadog_operator/providers
 {{% /tab %}}
 {{% tab "Helm" %}}
 
@@ -363,7 +385,9 @@ providers:
 
 {{% tab "Datadog Operator" %}}
 
-Datadog Operator `1.27.0+`부터 `experimental.agent.datadoghq.com/autopilot` 주석을 사용하여 Autopilot 모드를 활성화하세요. Operator는 API 서버 포드 검색 및 필수 WorkloadAllowlist를 포함하여 GKE Autopilot용 Agent를 구성합니다.
+Datadog Operator 버전 1.29.0 이상에서는 `agent.datadoghq.com/cluster-provider` 주석을 `gke-autopilot`로 설정하면 Autopilot 모드가 활성화됩니다. Operator는 API 서버 포드 검색 및 필수 `WorkloadAllowlist`를 포함하여 GKE Autopilot용 Agent를 구성합니다. 1.27.0~1.28.x 버전에서는 대신 `experimental.agent.datadoghq.com/autopilot` 주석을 사용합니다.
+
+<div class="alert alert-info"> <code>experimental.agent.datadoghq.com/autopilot</code> 주석은 다음으로 대체되어 더 이상 사용되지 않습니다. <code>agent.datadoghq.com/cluster-provider</code>. 이를 사용하는 기존 설치는 계속 작동하며, 최소 Datadog Operator 버전 1.38.0까지는 계속 사용할 수 있습니다. 두 주석 중 하나만 설정합니다.</div>
 
 사용자 지정 `datadog-agent.yaml`:
 
@@ -373,7 +397,7 @@ kind: DatadogAgent
 metadata:
   name: datadog
   annotations:
-    experimental.agent.datadoghq.com/autopilot: "true"
+    agent.datadoghq.com/cluster-provider: gke-autopilot
 spec:
   global:
     credentials:
@@ -550,8 +574,57 @@ spec:
 
 **참고**: `nodeAgent.securityContext.seLinuxOptions` 재정의는 Operator로 배포할 때 로그 수집을 위해 필요합니다. 로그 수집이 활성화되지 않은 경우 이 재정의를 생략할 수 있습니다.
 
+### 자동 감지를 사용하여 OpenShift 구성 {#configure-openshift-with-automatic-detection}
+
+Datadog Operator 버전 1.29.0 이상은 노드의 `node.openshift.io/os_id label`에서 OpenShift를 감지합니다. 버전 1.31.0 이상은 다음 플랫폼 구성도 적용합니다.
+
+- `privileged` SCC를 사용할 권한이 서비스 계정에 있는 경우 `datadog-agent-scc` ServiceAccount
+- SELinux type `spc_t`
+- `master` 및 `infra` 톨러레이션
+- `kubelet.tlsVerify: false`
+- [컨트롤 플레인 모니터링][4]
+
+감지에는 주석이 필요하지 않습니다. 다음 매니페스트는 이 탭의 앞부분에 있는 전체 예제와 동일한 Agent 구성을 생성합니다. Datadog Operator 버전 1.31.0 이상에서 적용되므로 `serviceAccountName`, `securityContext`, `tolerations` 및 `kubelet.tlsVerify` 설정은 생략되었습니다.
+
+```yaml
+kind: DatadogAgent
+apiVersion: datadoghq.com/v2alpha1
+metadata:
+  name: datadog
+  namespace: openshift-operators # set as the same namespace where the Datadog Operator was deployed
+spec:
+  features:
+    logCollection:
+      enabled: true
+      containerCollectAll: true
+    apm:
+      enabled: true
+      hostPortConfig:
+        enabled: true
+      unixDomainSocketConfig:
+        enabled: false
+    dogstatsd:
+      unixDomainSocketConfig:
+        enabled: false
+  global:
+    credentials:
+      apiKey: <DATADOG_API_KEY>
+      appKey: <DATADOG_APP_KEY>
+    clusterName: <CLUSTER_NAME>
+  override:
+    nodeAgent:
+      # Optional, as described in the requirements for this section
+      hostNetwork: true
+```
+
+Operator가 OpenShift를 감지하지 못하는 경우(예: OpenShift 레이블이 없는 노드에서 Operator 포드가 실행되는 경우) `agent.datadoghq.com/cluster-provider: openshift-rhcos` 주석을 사용하여 공급자를 명시적으로 설정합니다.
+
+자동 감지를 비활성화하려면 agent.datadoghq.com/cluster-provider 주석을 default로 설정합니다. 그런 다음 [자동 감지를 사용하여 OpenShift 구성](#configure-openshift-with-automatic-detection)의 전체 구성을 사용하여 모든 설정을 수동으로 구성합니다. 각 공급자가 적용하는 설정은 [공급자 문서][3]를 참조하세요.
+
 [1]: https://github.com/DataDog/datadog-operator/blob/main/docs/install-openshift.md
 [2]: https://docs.openshift.com/container-platform/4.10/authentication/managing-security-context-constraints.html#role-based-access-to-ssc_configuring-internal-oauth
+[3]: /ko/containers/datadog_operator/providers
+[4]: /ko/containers/kubernetes/control_plane/?tab=datadogoperator#OpenShift4
 {{% /tab %}}
 {{% tab "Helm" %}}
 
@@ -677,11 +750,85 @@ agents:
 
 {{< /tabs >}}
 
+## Talos Linux {#Talos}
+
+Talos Linux는 셸, 호스트 사용자 또는 그룹 데이터베이스, 커널 소스가 없는 변경 불가능한 OS입니다. Talos에서 Agent를 실행하려면 다음 요구 사항을 충족해야 합니다.
+- Talos에 존재하지 않는 호스트 경로(`/usr/src`, `/lib/modules`, `/etc/passwd`, `/etc/group` 등)는 마운트하면 안 됩니다. 이 경로를 마운트하면 Agent 컨테이너가 시작되지 않습니다.
+- `tracefs` `/sys/kernel/tracing`에서 마운트해야 하며, Talos는 이를 `/sys/kernel/debug` 아래에 중첩하는 대신 독립형 마운트로 노출합니다.
+- 런타임 컴파일은 지원되지 않습니다.
+- Talos는 자체 서명된 Kubelet 인증서를 사용하므로 Kubelet TLS 확인을 비활성화해야 합니다.
+- Agent가 배포된 네임스페이스는 `privileged` Pod Security Standard를 사용해야 합니다.
+
+Datadog Operator 버전 1.31.0 이상과 `datadog` Helm 차트는 호스트 경로, tracefs 마운트 및 런타임 컴파일을 처리합니다. Helm을 사용하는 경우 Helm 탭에 표시된 `providers.talos` 옵션으로 Talos 지원을 활성화합니다. 다음 섹션에 표시된 대로 Kubelet TLS 확인 및 Pod Security Standard를 수동으로 구성해야 합니다.
+
+Talos는 `baseline` 적용에서 `kube-system`만 면제하므로 Agent를 배포하기 전에 대상 네임스페이스에 레이블을 지정합니다.
+
+```shell
+kubectl label --overwrite ns <NAMESPACE> \
+  pod-security.kubernetes.io/enforce=privileged
+```
+
+**참고**: 레이블이 적용되기 전에 DaemonSet이 거부된 경우, 해당 컨트롤러는 몇 분 동안 재시도를 지연합니다. 변경 사항을 즉시 적용하려면 `kubectl rollout restart ds <DAEMONSET_NAME> -n <NAMESPACE>` 명령을 실행합니다.
+
+Datadog Operator 버전 1.31.0 이상 및 `datadog` Helm 차트 버전 3.261.0 이상은 `tracefs` 항목을 마운트합니다. 이전 버전에서는 Agent가 정상 상태로 보고되더라도 eBPF 기반 기능이 프로브를 연결하지 못합니다. 영향을 받는 기능에는 Cloud Network Monitoring, Universal Service Monitoring, OOM Kill, TCP Queue Length 및 Workload Protection이 포함됩니다. 이러한 기능이 실행 중인지 확인하려면 `agent status` 명령을 실행합니다.
+
+제어 평면 메트릭은 [Kubernetes on Talos Linux][14]를 참조하세요.
+
+{{< tabs >}}
+{{% tab "Datadog Operator" %}}
+
+Operator는 Operator 포드가 실행되는 노드의 OS 이미지에서 Talos를 감지하고 전체 클러스터에 Talos 구성을 적용합니다. 이는 모든 노드가 Talos를 실행하는 일반적인 Talos 배포에 적합합니다. Talos 노드와 비 Talos 노드가 혼합된 클러스터의 드문 경우에는 Operator 포드가 예약된 위치에 따라 결과가 달라집니다. 대신 [DatadogAgentProfile][15]로 Talos 노드를 타겟팅하거나 `DatadogAgent`에 `agent.datadoghq.com/cluster-provider` 주석을 `default` 값으로 설정하여 감지를 비활성화하세요.
+
+DatadogAgent Kubernetes 리소스:
+
+```yaml
+kind: DatadogAgent
+apiVersion: datadoghq.com/v2alpha1
+metadata:
+  name: datadog
+spec:
+  global:
+    clusterName: <CLUSTER_NAME>
+    credentials:
+      apiSecret:
+        secretName: datadog-secret
+        keyName: api-key
+      appSecret:
+        secretName: datadog-secret
+        keyName: app-key
+    kubelet:
+      # Talos uses self-signed Kubelet certificates
+      tlsVerify: false
+```
+
+[15]: /ko/containers/datadog_operator/datadog_agent_profiles
+{{% /tab %}}
+{{% tab "Helm" %}}
+
+사용자 지정 `datadog-values.yaml`:
+
+```yaml
+datadog:
+  clusterName: <CLUSTER_NAME>
+  apiKey: <DATADOG_API_KEY>
+  appKey: <DATADOG_APP_KEY>
+  kubelet:
+    # Talos uses self-signed Kubelet certificates
+    tlsVerify: false
+providers:
+  talos:
+    enabled: true
+```
+
+{{% /tab %}}
+
+{{< /tabs >}}
+
 ## Oracle Container Engine for Kubernetes(OKE) {#OKE}
 
 특정 설정이 필요하지 않습니다.
 
-## vSphere Kubernetes Service(VKS) {#VKS}
+## VMware vSphere Kubernetes Service(VKS) {#VKS}
 
 VKS에서는 Datadog Agent가 배포되는 네임스페이스가 권한 있는 포드 보안 표준을 사용해야 합니다. Datadog Agent를 배포하기 전에 `datadog-agent`를 배포할 네임스페이스로 `<namespace>`를 바꾸고 다음을 실행하세요.
 
@@ -755,7 +902,7 @@ agents:
 
 {{< /tabs >}}
 
-## vSphere Tanzu Kubernetes Grid(TKG) {#TKG}
+## VMware vSphere Tanzu Kubernetes Grid(TKG) {#TKG}
 
 TKG는 아래와 같이 약간의 구성 변경이 필요합니다. 예를 들어, 컨트롤러가 `master` 노드에 Node Agent를 예약하려면 허용 오차를 설정해야 합니다.
 
@@ -839,3 +986,4 @@ agents:
 [11]: https://cloud.google.com/kubernetes-engine/docs/concepts/autopilot-compute-classes
 [12]: https://cloud.google.com/kubernetes-engine/docs/how-to/disable-kubelet-readonly-port
 [13]: https://learn.microsoft.com/en-us/azure/aks/certificate-rotation#kubelet-serving-certificate-rotation
+[14]: /ko/containers/kubernetes/control_plane/#TalosLinux

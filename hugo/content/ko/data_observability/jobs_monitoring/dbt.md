@@ -5,7 +5,7 @@ aliases:
 description: 작업 실행 메타데이터 및 모델 계보를 위해 dbt Cloud 또는 dbt Core를 Datadog에 연결합니다.
 further_reading:
 - link: /data_observability/
-  tag: 설명서
+  tag: 문서
   text: Data Observability에 관해 알아보기
 - link: https://www.datadoghq.com/blog/understanding-dbt/
   tag: 블로그
@@ -37,7 +37,7 @@ Datadog이 계정의 메타데이터에 액세스할 수 있도록 dbt Cloud에�
 
 API 토큰을 사용하여 Data Observability에서 통합을 구성합니다.
 
-1. [{{< ui >}}Datadog Data Observability{{< /ui >}} > {{< ui >}}Settings{{< /ui >}}][1]으로 이동합니다.
+1. [{{< ui >}}Datadog Data Observability{{< /ui >}} > {{< ui >}}Settings{{< /ui >}}][1]로 이동합니다.
 2. {{< ui >}}dbt Cloud{{< /ui >}} 섹션에서 {{< ui >}}Configure{{< /ui >}}을 클릭합니다.
 3. 이미 dbt Cloud 통합 계정을 생성한 경우, 위에서 설명한 권한이 있는 API 토큰으로 업데이트했는지 확인합니다.
 4. 그렇지 않으면 계정을 만듭니다. {{< ui >}}Account Name{{< /ui >}}, {{< ui >}}Account Id{{< /ui >}}, {{< ui >}}Account Url{{< /ui >}} 및 {{< ui >}}API Token{{< /ui >}} 섹션을 입력합니다.
@@ -55,7 +55,7 @@ Data Observability 설정에서 dbt Cloud 계정을 확장하고 Datadog이 dbt 
 2. Datadog 웹훅 URL을 복사합니다.
 3. dbt Cloud에서 {{< ui >}}Account Settings{{< /ui >}} > {{< ui >}}Webhooks{{< /ui >}} > {{< ui >}}Create New Webhook{{< /ui >}}으로 이동합니다.
 4. Datadog 웹훅 URL을 웹훅 URL 필드에 붙여넣습니다.
-5. {{< ui >}}Job Run Started{{< /ui >}}와 {{< ui >}}Job Run Completed{{< /ui >}} 이벤트를 활성화합니다. 수집 범위를 특정 작업으로 지정하려면 dbt Cloud 웹훅 구성에서 해당 작업을 선택합니다.
+5. {{< ui >}}Run started{{< /ui >}}, {{< ui >}}Run completed{{< /ui >}} 및 {{< ui >}}Run errored{{< /ui >}} 이벤트를 활성화하십시오. 수집 범위를 특정 작업으로 지정하려면 dbt Cloud 웹훅 구성에서 해당 작업을 선택합니다.
 6. dbt Cloud에서 웹훅을 저장합니다.
 7. dbt Cloud에서 HMAC 비밀 키를 복사하여 Datadog의 {{< ui >}}HMAC secret from dbt Cloud{{< /ui >}} 필드에 붙여넣고 {{< ui >}}Save{{< /ui >}}를 클릭합니다.
 

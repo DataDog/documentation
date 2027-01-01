@@ -7,7 +7,6 @@ further_reading:
 - link: /api/latest/fleet-automation/
   tag: ドキュメント
   text: Fleet Automation API
-site_support_id: fleet-automation-standard-features
 title: エージェントの構成
 ---
 [Fleet Automation][3] を使用して、Datadog Agent の構成を大規模に展開、管理します。UI のガイド付きワークフロー、またはカスタム YAML ファイルを使用して、構成変更を適用します。構成の更新は、[Fleet Automation API を通じて](#configure-agents-with-the-api)適用することもできます。Fleet Automation で管理できる Agent 設定については、[サポートされている datadog.yaml 構成フィールド][11]を参照してください。

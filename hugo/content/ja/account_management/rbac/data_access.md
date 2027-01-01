@@ -1,5 +1,5 @@
 ---
-description: Access Controlのための制限付きデータセットを定義する
+description: アクセス制御のために制限付きデータセットを定義します。
 further_reading:
 - link: /data_security/
   tag: ドキュメント
@@ -9,130 +9,150 @@ title: Data Access Control
 ---
 ## 概要 {#overview}
 
-Datadog 内のデータには機密データが含まれている可能性があるため、慎重に取り扱う必要があります。機密データを Datadog に取り込んでいる場合、Data Access Control を使用すると、Datadog 組織内の管理者およびアクセス管理者がこのデータへのアクセスを規制できます。Data Access Control を使用して、クエリで機密データを特定し、特定の [Teams][1] または [Roles][2] のみにアクセスを制限します。
+Datadog 内のデータには機密データが含まれている可能性があるため、慎重に取り扱う必要があります。Datadog に機密データを取り込んでいる場合、Data Access Control を使用すると、Datadog 組織内の管理者およびアクセス管理者がこのデータへのアクセスを制御できます。Data Access Control を使用してクエリで機密データを特定し、特定の [Teams][1]、[Roles][2]、またはサポートされている [Bits AI エージェント](#agents)のみにアクセスを制限します。
 
-_制限付きデータセット_を定義すると、そのデータセットの境界内にあるデータはすべて制限されます。制限付きデータセットに含まれないデータは制限されず、適切な権限を持つユーザーがアクセスできます。Data Access Control は、アクセス管理者がデータセット内の機密データへのアクセスを許可されたユーザーのみに付与できるようにする直感的なインターフェースを提供します。
+_Restricted Dataset_ を定義すると、そのデータセットの境界内にあるデータはすべて制限されます。Restricted Dataset に含まれないデータは制限されず、適切な権限を持つユーザーがアクセスできます。Data Access Control は、アクセス管理者がデータセット内に含まれる機密データへのアクセスを許可されたユーザーのみに付与できる直感的なインターフェースを提供します。
 
-## 前提条件{#prerequisites}
+## 前提条件 {#prerequisites}
 
 ### アクセス制御を構成する {#configure-access-controls}
 
-Data Access Control は、組織の既存の Datadog アクセス制御構成に基づいて構築されます。Data Access Control を構成する前に、まず [Access Controls][3] をセットアップしてください。
+Data Access Control は、組織の既存の Datadog アクセス制御設定に基づいて構築されます。Data Access Control を設定する前に、まず[アクセス制御][3]をセットアップします。
 
-### 受信データにタグ付けする {#tag-incoming-data}
+### 受信データにタグを付ける {#tag-incoming-data}
 
-Data Access Control は、アクセス境界の定義に使用できるデータ内のタグと属性に依存しています。タグが定義されていない場合は、Data Access Control を構成する前に[タグを使い始める][4]を確認することを検討してください。
+Data Access Control は、アクセス境界の定義に使用できるデータ内のタグと属性に依存します。タグが定義されていない場合は、Data Access Control を構成する前に[タグの概要][4]を参照してください。
 
 ## データアクセスを構成する {#configure-data-access}
 
-Data Access Control を使用すると、制限付きデータセットを作成し、指定されたチームまたはロールのユーザーのみがアクセスできるデータを指定できます。
+Data Access Control を使用すると、Restricted Dataset を作成し、指定されたチーム、ロール、またはエージェントのみがアクセスできるデータを指定できます。
 
-制限付きデータセットをすべて表示するには、[Organization Settings][6] に移動し、左側の {{< ui >}}Access{{< /ui >}} 見出しの下にある [Data Access Controls][7] を選択します。
+すべての Restricted Dataset を表示するには、[組織の設定][6]に移動します。左側のペインで、{{< ui >}}Access{{< /ui >}} の見出しの下にある [Access Control][7] を選択します。このアクションにより {{< ui >}}Data Access Control{{< /ui >}} タブが開きます。このタブには 3 つのセクションがあります。
 
-### Datadog サイト {#datadog-site}
+- {{< ui >}}Restricted Datasets{{< /ui >}}: それぞれにアクセスできるチームまたはロールおよび対象となるデータを持つ組織内の Restricted Dataset。
+- {{< ui >}}Unrestricted User Groups{{< /ui >}}: テレメトリタイプへの [無制限のアクセス権](#unrestricted-user-groups)を持つチームとロール。
+- {{< ui >}}Data Hidden by Default{{< /ui >}}: [Restricted Dataset 外のデータ](#strict-mode)がデフォルトで非表示になるテレメトリタイプ。
 
-Datadog Admin ロールが割り当てられたユーザー、または組織内で [`user_access_manage` 権限][5]を持つロールが割り当てられたユーザーとしてログインします。
+### Restricted Dataset を作成する {#create-a-restricted-dataset}
 
-1. [Organization Settings][6] に移動します。
-1. ページ左側の [Data Access Controls][7] を選択します。
-1.  {{< ui >}}New Restricted Dataset{{< /ui >}} をクリックします。
+Enterprise プランでは最大 100 件、その他のプランでは最大 10 件の Restricted Dataset を作成できます。テレメトリタイプを [Restricted](#strict-mode) に設定した Enterprise プランのユーザーは、最大 1,000 件の Restricted Dataset を作成できます。
 
-制限付きデータセットを作成するには、クエリを使用して制限するデータを特定します。
+Restricted Dataset を作成するには、以下の手順に従います。
 
-{{< img src="/account_management/rbac/restricted_dataset-3.png" alt="[Create a Restricted Dataset] ダイアログタグ [service:hr] に一致する RUM、APM、ログ、およびメトリクスのデータを選択します。特権アクセスチームへのアクセス権を付与します。">}}
+1. Datadog Admin ロールを持つユーザー、または [`user_access_manage` 権限][5]が付与されたロールを持つユーザーとしてログインします。
+1. [組織の設定][6]に移動します。
+1. 左側のペインで {{< ui >}}Access{{< /ui >}} の下にある [Access Control][7] を選択します。
+1. {{< ui >}}Restricted Datasets{{< /ui >}} セクションで、{{< ui >}}New Policy{{< /ui >}} をクリックします。
 
-データセット名
-: データセットに含まれるデータの内容をユーザーが理解しやすくするための説明的な名前です。
+    {{< img src="/account_management/rbac/restricted_dataset-4.png" alt="新しいポリシーページでは Restricted Datasets タブが選択され、その横に無制限のユーザーグループタブがあり、データのスコープを選択する、アクセスを許可するユーザーを指定する、およびポリシーに名前を付ける各フィールドが表示されています。">}}
 
-このデータセットに含めるデータを選択します。
-: 特定のユーザーセットに制限するデータを定義する境界定義です。境界とは、アクセス管理者が保護対象の機密データの範囲を定義できるようにする制限付きのクエリステートメントです。[サポートされているテレメトリタイプ][10]は、カスタムメトリクス、RUM セッション、APM トレース、ログ、クラウドコスト、エラートラッキングの問題、Software Delivery リポジトリ情報 (CI Visibility パイプライン)、Workload Protection Agent Events、およびセキュリティシグナル (Cloud SIEM シグナルのみ) です。
-
-アクセス権を付与する
-: 制限付きデータセットにバインドされたコンテンツへのアクセスを許可するチームまたはロールを 1 つ以上選択します。これらのグループのメンバーではないユーザーは、このデータにアクセスできません。
-
-**注:** 1 つの制限付きデータセットに関連付けられるプリンシパル (ロールまたはチーム) は最大 50 までです。
-
-制限付きデータセットごとに、最大 10 個のキーと値のペアを作成できます。ペアを追加する必要がある場合は、制限付きデータセットを追加で定義することを検討してください。
-
-データセットを定義するためのすべてのフィールドへの入力を完了したら、{{< ui >}}Create Restricted Dataset{{< /ui >}} をクリックして組織に適用します。
-
-Enterprise プランでは最大 100 個の制限付きデータセットを作成でき、それ以外の場合は最大 10 個まで作成できます。[Strict Mode](#strict-mode) を使用している Enterprise のお客様は、最大 1,000 個の制限付きデータセットを作成できます。
+1. {{< ui >}}Choose Data Scope{{< /ui >}} で、制限するデータを定義します。
+    1. {{< ui >}}In Product{{< /ui >}} の横で、製品を選択します。[サポートされているテレメトリタイプ](#supported-telemetry)を参照してください。
+    1. {{< ui >}}Tagged{{< /ui >}} の横で、タグキーと 1 つ以上の値を選択します。Restricted Dataset には、最大 10 個の key:value ペアを含めることができます。さらに必要な場合は、別の Restricted Dataset を作成してください。
+    1. (オプション) 同じデータセットに別の製品を追加するには、{{< ui >}}New Product{{< /ui >}} をクリックします。
+1. {{< ui >}}Designate Users with Access{{< /ui >}} で、データにアクセスできるチーム、ロール、またはエージェントを選択します。エージェントは、エージェントおよび自動化されたプロセスの下に一覧表示されます。これらのグループのメンバーではないユーザーは、データにアクセスできません。Restricted Dataset には、最大 50 個のチーム、ロール、またはエージェントを追加できます。
+1. {{< ui >}}Name Policy{{< /ui >}} で、データセットに含まれるデータがユーザーに伝わるようなわかりやすい名前を入力します。
+1. ポリシーを保存します。
 
 ### サポートされているテレメトリタイプ {#supported-telemetry}
 
-- Agent Observability トレース
+- Agent Observability トレース、実験、データセット、アノテーションキュー、評価器構成、およびマネージドプロンプト
 - APM トレース
 - クラウドコスト
+- カスタムメトリクス
+    - **注:**標準メトリクスはサポートされていません。
 - Error Tracking の問題
+- Event Management
 - ログ
 - RUM セッション
-- セキュリティシグナル (Cloud SIEM シグナルのみ)
-- Software Delivery リポジトリ情報 (CI Visibility パイプライン)
+- Security シグナル (Cloud SIEM および Workload Protection のシグナル)
+- Software Delivery リポジトリ情報 (CI Visibility パイプライン内)
 - Workload Protection Agent Events
 
-以下は、リクエストに応じてプレビュー版として利用可能です。
-- カスタムメトリクス
-    - **注:**標準メトリクスおよび OpenTelemetry (OTel) メトリクスはサポートされていません
+以下は、リクエストに応じてプレビューとして利用できます。
 - Database Monitoring
-- Hosts
-- Processes
+- ホスト
+- プロセス
 - Containers
+- Security の検出結果 (Cloud Security、Code Security、Workload Protection、および App and API Protection の検出結果)
+- Serverless
 
 ## 高度な構成 {#advanced-configuration}
 
-### Strict Mode {#strict-mode}
+### Restricted Dataset に含まれていないデータ {#strict-mode}
 
-デフォルトでは、Data Access Control は _Standard Mode_ で動作します。これは、制限付きデータセット外のデータが、適切な権限を持つユーザーに対して表示されたままになることを意味します。_Strict Mode_ では、特定のテレメトリタイプに対してこれが逆転します。有効にすると、制限付きデータセットを通じて明示的にアクセス権が付与されない限り、ユーザーはそのテレメトリタイプのデータを一切閲覧できなくなります。
+各テレメトリタイプには、Restricted Dataset 外のデータを誰が閲覧できるかを制御する設定があります。{{< ui >}}Restricted{{< /ui >}} に設定されたテレメトリタイプは、[Access Control][7] ページの {{< ui >}}Data Hidden by Default{{< /ui >}} セクションに表示されます。{{< ui >}}Restricted{{< /ui >}} に設定されているテレメトリタイプがない場合、セクションには {{< ui >}}All Products Unrestricted{{< /ui >}} と表示されます。
 
-Strict Mode は、特に機密性の高いデータに対して、以下のような場合に役立ちます。
-- テレメトリのタグ付けが一貫しておらず、Standard Mode の境界では機密レコードが保護されないリスクがある場合。
-- 新しいタグ値が頻繁に追加され、すべての新しい値が既存の制限付きデータセットと一致することを保証できない場合。
-- コンプライアンス体制において、テレメトリタイプに対してデフォルトで拒否する姿勢が求められる場合。
+{{< ui >}}Unrestricted{{< /ui >}}(デフォルト)
+: Restricted Dataset に含まれていないデータおよびタグ付けされていないデータは、適切な権限を持つすべてのユーザーに表示されます。
 
-Strict Mode は、テレメトリタイプごとに設定されます。テレメトリタイプを Strict Mode に切り替えるには、少なくとも 1 つの制限付きデータセットが必要です。これにより、意図しないアクセス権の喪失を防ぎます。Strict Mode のテレメトリタイプからすべての制限付きデータセットが後で削除された場合、新しいデータセットが作成されるか、モードが Standard に戻されるまで、[Unrestricted User Groups](#unrestricted-user-groups) のみがアクセス権を保持します。
+{{< ui >}}Restricted{{< /ui >}}
+: Restricted Dataset 外のデータは、明示的なアクセス権を持つユーザーにのみ表示されます。ユーザーは、Restricted Dataset へのアクセス権があるか、[無制限のアクセス権](#unrestricted-user-groups)を持っている場合にのみ、そのテレメトリタイプのデータを表示できます。
 
-制限付きデータセットは、Standard モードと Strict モードの間で共有することはできません (各データセットは 1 つのモードに属します)。
+{{< ui >}}Restricted{{< /ui >}} 設定は、次のような場合に機密データの保護に役立ちます。
+- テレメトリのタグ付けに一貫性がなく、{{< ui >}}Unrestricted{{< /ui >}} 設定で機密レコードが表示されたままになる可能性がある場合。
+- 新しいタグ値が頻繁に追加され、既存の Restricted Dataset がすべての新しい値に一致することを保証できない場合。
+- コンプライアンス要件により、テレメトリタイプに対してデフォルト拒否の姿勢が必要な場合。
 
-**Strict Mode を有効にする前に**、そのテレメトリタイプにおいて、どのデータが制限付きデータセットに_含まれていない_かを確認してください。Strict Mode を有効にすると、そのデータは非表示になります。[Data Access Controls][7] ページで既存の制限付きデータセットを確認し、網羅されていることを確かめてください。
+テレメトリタイプを {{< ui >}}Restricted{{< /ui >}} に設定するには、その前に少なくとも 1 つの Restricted Dataset が必要です。これにより、意図しないアクセス権の喪失を防ぎます。テレメトリタイプが {{< ui >}}Restricted{{< /ui >}} に設定されている状態でそのすべての Restricted Dataset を削除した場合、[無制限のアクセス権](#unrestricted-user-groups)を持つチーム、ロール、およびエージェントのみがアクセス権を保持します。ほかのユーザーのアクセス権を復元するには、新しい Restricted Dataset を通じてアクセス権を付与するか、テレメトリタイプを {{< ui >}}Unrestricted{{< /ui >}} に戻してください。
 
-テレメトリタイプの制限モードを変更するには、[Data Access Controls][7] に移動してください。制限モードを変更するには、[`user_access_manage` permission][5] が必要です。
+Restricted Dataset を {{< ui >}}Unrestricted{{< /ui >}} と {{< ui >}}Restricted{{< /ui >}} の設定間で共有することはできません。各データセットは 1 つの設定に属します。
 
-### 無制限ユーザーグループ {#unrestricted-user-groups}
+**テレメトリタイプを {{< ui >}}Restricted{{< /ui >}}** に設定する前に、そのテレメトリタイプで Restricted Dataset に含まれて_いない_データを特定してください。変更を保存すると、そのデータは [無制限のアクセス権](#unrestricted-user-groups)を持たないユーザーに対して非表示になります。カバレッジを確認するには、[Access Control][7] ページの {{< ui >}}Restricted Datasets{{< /ui >}} セクションを確認します。
 
-高権限を持つ管理者や、組織全体のデータにアクセスできる中央オブザーバビリティチームなど、一部のユーザーは、制限付きデータセットに関係なく、テレメトリタイプ全体を完全に可視化する必要があります。これらのユーザーをすべての制限付きデータセットに個別に追加する代わりに、特定のテレメトリタイプに対して、チームまたはロールに_無制限アクセス_を付与できます。
+テレメトリタイプの設定を変更するには、[`user_access_manage` 権限][5]が必要です。
 
-テレメトリタイプに対して無制限アクセスを持つチームまたはロールは、制限付きデータセットの境界や制限モードに関係なく、そのテレメトリタイプのすべてのデータを表示できます。無制限アクセスは (個々のユーザーではなく) チームまたはロールに付与され、テレメトリタイプごとに構成されます。たとえば、ロールは RUM へのアクセスに影響を与えることなく、Logs への無制限アクセスを持つことができます。
+1. [Access Control][7] に移動します。
+1. {{< ui >}}Data Hidden by Default{{< /ui >}} セクションで、{{< ui >}}Add New{{< /ui >}} をクリックします。
 
-無制限ユーザーグループは、指定された管理者がすべてのデータセットに追加されることなく作業を継続できるため、Strict Mode と特に相性が良いです。
+### 無制限のアクセス権 {#unrestricted-user-groups}
 
-**注:** 他のアクセス制御方法 ([Logs Restriction Queries][11]や[Permissions][3]など) は、無制限ユーザーグループのユーザーにも引き続き適用されます。
+高い権限を持つ管理者や、組織全体のデータにアクセスできる中央 Observability チームなど、一部のユーザーは、Restricted Datasets の有無にかかわらず、テレメトリタイプ全体を完全に可視化する必要があります。これらのユーザーを各 Restricted Dataset に個別に追加する代わりに、特定のテレメトリタイプに対して、そのユーザーのチームまたはロールに _Unrestricted Access_ を付与できます。サポートされている Bits AI エージェントに無制限のアクセス権を付与することもできます。
+
+テレメトリタイプに対して無制限のアクセス権を持つチーム、ロール、またはエージェントは、Restricted Dataset の境界や Restricted Dataset に含まれないデータの設定に関係なく、そのテレメトリタイプのすべてのデータを表示できます。無制限のアクセス権は、チーム、ロール、またはエージェント (個々のユーザーではありません) に付与され、テレメトリタイプごとに設定されます。たとえば、あるロールは RUM へのアクセスに影響を与えることなく、ログに対する無制限のアクセス権を持つことができます。エージェントに複数のテレメトリタイプへの無制限のアクセス権を付与するには、各テレメトリタイプに個別にエージェントを追加してください。
+
+無制限のアクセス権を付与するには、以下の手順に従います。
+
+1. [Access Control][7] に移動します。
+1. {{< ui >}}New Policy{{< /ui >}} をクリックし、{{< ui >}}Unrestricted User Groups{{< /ui >}} タブを選択します。
+1. {{< ui >}}Designate User Groups{{< /ui >}} で、チーム、ロール、またはエージェントを追加します。
+1. {{< ui >}}Choose Content Scope{{< /ui >}} で、{{< ui >}}Data{{< /ui >}}、{{< ui >}}Assets{{< /ui >}}、または {{< ui >}}Infrastructure{{< /ui >}} を選択します。{{< ui >}}Users can always view{{< /ui >}} の横で、1 つ以上のテレメトリタイプを選択します。
+1. ポリシーを保存します。
+
+{{< ui >}}Unrestricted User Groups{{< /ui >}} セクションには、これらのチーム、ロール、エージェントと、それぞれが表示できるテレメトリタイプが一覧表示されます。
+
+**注:** 無制限のアクセス権を使用すると、エージェントはそのテレメトリタイプのすべてのデータを読み取ることができます。これには、後で作成される Restricted Datasets 内のデータも含まれます。エージェントが一部の制限付きデータのみを必要とする場合は、代わりに該当する Restricted Datasets にエージェントを追加します。無制限のアクセス権はテレメトリタイプのすべてのレコードを必要とするエージェントにのみ付与し、{{< ui >}}Unrestricted User Groups{{< /ui >}} セクションを定期的に確認してください。
+
+無制限のアクセス権は {{< ui >}}Restricted{{< /ui >}} 設定と特に相性が良く、指定された管理者がすべてのデータセットに追加されることなく引き続き作業できるようにします。
+
+**注:** ほかのアクセス制御方法 ([ログ制限クエリ][11]や[権限][3]など) は、無制限のアクセス権を持つチーム、ロール、およびエージェントにも引き続き適用されます。
 
 ## 使用上の制約 {#usage-constraints}
 
-Data Access Control を有効にすると、Datadog は機密データへのアクセスを制御するために他の機能を無効化または制限します。影響を受ける機能のリストについては、以下を参照して制限内容を確認してください。
+Data Access Control を有効にすると、Datadog は機密データへのアクセスを制御するために、ほかの機能を無効化または制限します。影響を受ける機能の一覧を以下で確認し、それらがどのように制限されるかを確認してください。
 
 ### Real User Monitoring (RUM) {#real-user-monitoring-rum}
 
-#### セッションリプレイ: 長期保存 {#session-replay-extended-retention}
-デフォルトでは、Session Replay データは 30 日間保持されます。保持期間を 15 か月に延長するには、個々のセッションリプレイで Extended Retention を有効にできます。RUM の制限付きデータセットを作成すると、Datadog は Extended Retention のオプションを無効にします。
+#### Session Replay: 保持の延長 {#session-replay-extended-retention}
+デフォルトでは、Session Replay データは 30 日間保持されます。保持期間を 15 か月に延長するには、個々の Session Replay で保持の延長を有効にします。RUM 用の Restricted Dataset を作成すると、Datadog は保持の延長オプションを無効にします。
 
-#### Session Replay: Playlists {#session-replay-playlists}
+#### Session Replay: プレイリスト {#session-replay-playlists}
 
-Playlists は、フォルダーのような構造で集約できる Session Replay のコレクションです。RUM の制限付きデータセットを作成すると、Datadog は Session Replay Playlists を無効にします。
+プレイリストは、Session Replay をフォルダーのような構造でまとめられるコレクションです。RUM 用の Restricted Dataset を作成すると、Datadog は [Session Replay Playlists] を無効にします。
 
-### Logs {#logs}
-Data Access Control は、[Logs RBAC permissions][11] 機能 (別名 log restriction queries) とは別個のものです。Datadog では、Logs データを制限するために単一のソリューションを使用することを推奨しています。Data Access Control と [Logs Restriction Queries] を使用してユーザーアクセスを制限する場合、両方の制限が適用されます。
+### ログ {#logs}
+Data Access Control は、ログ制限クエリとしても知られる既存の [Logs RBAC 権限][11] 機能とは別の機能です。Datadog では、ログデータを制限するために単一のソリューションを使用することを推奨しています。Data Access Control とログ制限クエリの両方を使用してユーザーアクセスを制限した場合、両方の制限が適用されます。
 
-### Monitors {#monitors}
-ユーザーは、アクティブなテレメトリに対してクエリを実行し、アラートを送信する Monitors を作成できます。ユーザーは、自分がアクセスを許可されたデータのみを直接クエリできる一方で、Monitors はシステムユーザーとして動作し、データへのフルアクセス権を有します。
+### モニター {#monitors}
+ユーザーは、アクティブなテレメトリに対してクエリを実行し、アラートを発するモニターを作成できます。ユーザーが直接クエリを実行できるのは、アクセスを許可されたデータのみですが、モニターはデータへのフルアクセス権を持つシステムユーザーとして動作します。
 
-Monitors を通じた不正なデータアクセスが懸念される場合、Datadog ではユーザーが作成した Monitors を追跡することを推奨しています。その上で、機密データを読み取る Monitors の作成へのアクセスを制限してください。
+モニターを通じた不正なデータアクセスが懸念される場合、Datadog ではユーザーが作成したモニターを追跡することを推奨しています。その上で、機密データを読み取るモニターの作成へのアクセスを制限してください。
 
 ### Software Delivery リポジトリ情報 (CI Visibility パイプライン) {#software-delivery-repository-info-ci-visibility-pipelines}
 
 * **サポートされているテレメトリ**: CI Visibility パイプラインのみがサポートされています。Test Optimizations のテストはサポートされていません。
-* **CI Logs**: CI Logs は Log Management 製品に保存されます。CI Logs へのアクセスを制限するには、Logs データセットを作成してください。
-* **サポートされているデータセットタグ**: 以下のタグのみがサポートされています。
+* **CI ログ**: CI ログは Log Management 製品に保存されます。CI Logs へのアクセスを制限するには、ログデータセットを作成します。
+* **サポートされている Dataset タグ**: 以下のタグのみがサポートされています。
   * `@git.repository_url`
   * `@git.repository.id`
   * `@git.repository.id_v2`
@@ -140,83 +160,88 @@ Monitors を通じた不正なデータアクセスが懸念される場合、Da
 
 ### Agent Observability {#agent-observability}
 
-* **サポートされているテレメトリ**: Agent Observability トレースがサポートされています。プロジェクト内の実験に関する実験イベントデータ (スパンおよび評価メトリクス) も、`ml_app` キーの制限付きデータセットによって制限されます。制限されるのはイベントデータのみであり、実験一覧表示やメタデータは制限されません。データセット、アノテーションキュー、および管理されたプロンプトはサポートされていません。
-* **OpenTelemetry**: [OpenTelemetry インスツルメンテーション][13]を使用すると、Agent Observability に送信された一部のデータが、APM トレース、メトリクス、および Monitors にも書き込まれる場合があります。Agent Observability の制限付きデータセットで機密データを保護している場合は、APM、メトリクス、または Monitors でも、データ境界を一致させた制限付きデータセットを構成することを検討してください。
+* **サポートされているテレメトリ**:
+  * トレース (任意のタグを使用)。
+  * プロジェクトによって制限される実験、データセット、およびアノテーションキュー。プロジェクト ID に設定された `ml_app` フィルターは、そのプロジェクトおよびその実験、データセット、データセットレコード、スパン、評価メトリクス、アノテーションキューを、リストビュー、検索、および直接リンクから非表示にします。プロジェクトに属していないアノテーションキューは制限できません。[Agent Observability における Data Access Control][14] を参照してください。
+  * アプリケーションによって制限された評価器構成。アプリケーション名に設定された `ml_app` フィルターは、許可されたチームまたはロール以外のユーザーがそのアプリケーションを対象とする評価器構成を表示、編集、または作成することを防ぎます。ほかのタグキーに対するフィルターは評価器構成を制限しません。[Agent Observability における Data Access Control][14] を参照してください。
+  * アプリケーションによって制限されたマネージドプロンプト。アプリケーション名に設定された `ml_app` フィルターは、許可されたチームまたはロール以外のユーザーがそのアプリケーションに関連付けられた管理対象プロンプトにアクセスしたり変更したりすることを防ぎます。Prompt Management で直接作成されたプロンプトにはアプリケーションの関連付けがなく、制限することはできません。[Agent Observability における Data Access Control][14] を参照してください。
+* **サポート対象外**: Agent Observability Restricted Dataset は、スパンコスト、トークン、評価メトリクスなどの `ml_obs.*` メトリクスを制限しません。これらはカスタムメトリクスではなく標準メトリクスであるため、カスタムメトリクスに対する Restricted Dataset でもこれらを制限することはできません。これらは、プロジェクト制限によって非表示になる実験実行の評価メトリクスとは別個のものです。メトリクスをクエリできるユーザーは、メトリクス API、ダッシュボード、およびモニターを通じて、制限された `ml_app` の `ml_obs.*` メトリクスをクエリできます。[Agent Observability における Data Access Control][14] を参照してください。
+* **OpenTelemetry**: [OpenTelemetry インスツルメンテーション][13]を使用する場合、Agent Observability に送信される一部のデータは、APM トレース、メトリクス、およびモニターにも書き込まれる場合があります。Agent Observability で Restricted Dataset を使用して機密データを保護している場合は、APM、メトリクス、またはモニターでも、一致するデータ境界を持つ Restricted Dataset を構成することを検討してください。
 
 
-## アクセス用のタグを選択 {#select-tags-for-access}
+## アクセス用のタグを選択する {#select-tags-for-access}
 
-各制限付きデータセットは、メトリクスなど、複数のタイプのデータへのアクセスを制御できます。複数のタイプのテレメトリ全体で、同じタグを使用することも、異なるタグを使用することも可能です。各テレメトリタイプ内で、アクセス戦略を定義するには_単一の_タグまたは属性を使用する必要があります。
+各 Restricted Dataset は、メトリクスなど、複数のタイプのデータへのアクセスを制御できます。複数のタイプのテレメトリ間で、同じタグまたは異なるタグを自由に使用できます。各テレメトリタイプ内では、アクセス戦略を定義するために_単一の_タグまたは属性を使用する必要があります。
 
-これらの制約に収まらないほどタグや属性の組み合わせが多い場合は、[タグ付けを見直して][4]、アクセス戦略をより適切に反映する新しいタグを定義することを検討してください。
+タグや属性の組み合わせが多すぎてこれらの制約内に収まらない場合は、アクセス戦略をより適切に反映する新しいタグを定義するために、[タグ付けの見直し][4]を検討してください。
 
 ### サポートされている例 {#supported-example}
 
-#### 制限付きデータセット 1 {#restricted-dataset-1}
+#### Restricted Dataset 1 {#restricted-dataset-1}
 - テレメトリタイプ: RUM
    - フィルター: `@application.id:ABCD`
 
-#### 制限付きデータセット 2 {#restricted-dataset-2}
+#### Restricted Dataset 2 {#restricted-dataset-2}
 * テレメトリタイプ: RUM
     * フィルター: `@application.id:EFGH`
-* テレメトリタイプ: カスタムメトリクス
+* テレメトリタイプ: Custom Metrics
     * フィルター: `env:prod`
 
 ### サポートされていない例 {#not-supported-example}
 
-#### 制限付きデータセット 1: {#restricted-dataset-1-1}
+#### Restricted Dataset 1: {#restricted-dataset-1-1}
 * テレメトリタイプ: RUM
     * フィルター: `@application.id:ABCD`
 
-#### 制限付きデータセット 2: {#restricted-dataset-2-1}
+#### Restricted Dataset 2: {#restricted-dataset-2-1}
 * テレメトリタイプ: RUM
     * フィルター: `env:prod`
 
-Restricted Dataset 1 は RUM データのタグとして `@application.id` を使用しているため、新しい Restricted Dataset では別のタグに変更することはできません。代わりに、Restricted Dataset 2 を再構成して `@application.id` を使用するか、RUM データを含むすべての Restricted Dataset を別のタグを使用するよう変更することを検討してください。
+Restricted Dataset 1 は RUM データのタグとして `@application.id` を使用しているため、新しい Restricted Dataset で別のタグに変更することはできません。代わりに、Restricted Dataset 2 を再構成して `@application.id` を使用するか、RUM データを含むすべての Restricted Dataset で別のタグを使用するように変更することを検討してください。
 
 ### サポートされていない例 {#not-supported-example-1}
 
-#### 制限付きデータセット 1: {#restricted-dataset-1-2}
+#### Restricted Dataset 1: {#restricted-dataset-1-2}
 * テレメトリタイプ: RUM
     * フィルター: `@application.id:ABCD`
 
-#### 制限付きデータセット 2: {#restricted-dataset-2-2}
+#### Restricted Dataset 2: {#restricted-dataset-2-2}
 * テレメトリタイプ: RUM
     * フィルター: `@application.id:IJKL` `env:prod`
 
-この例では、Restricted Dataset 1 と同様に、RUM 用のタグとして `@application.id` が正しく使用されています。ただし、テレメトリタイプごとに使用できるタグは 1 つだけです。代わりに、_いずれか_の `application.id` または `env` を使用して Restricted Dataset を作成するか、これらの属性をより適切に組み合わせる別のタグを特定することを検討してください。
+この例では、Restricted Dataset 1 と同様に、RUM に対して `@application.id` タグが正しく使用されています。ただし、テレメトリタイプごとに使用できるタグは 1 つまでです。代わりに、`application.id` または `env` の_いずれか_を使用する Restricted Dataset を作成するか、これらの属性をより適切に組み合わせる別のタグを特定することを検討してください。
 
 ## ベストプラクティス {#best-practices}
 
 ### アクセス戦略 {#access-strategy}
 
-Data Access Control を構成する前に、アクセス戦略を評価することが重要です。アクセス戦略を検討する際は、[データ関連リスクの低減][8]を確認することをお勧めします。Datadog に到達する前に不要なデータや機密データを削除または削減することで、追加のアクセス設定の必要性が軽減されます。
+Data Access Control を構成する前に、アクセス戦略を評価することが重要です。アクセス戦略を検討する際は、[データ関連リスクの低減][8]を確認することを検討してください。Datadog に到達する前に不要なデータや機密データを削除または削減することで、追加のアクセス設定の必要性を減らせます。
 
-#### 既知の機密データの保護 {#protecting-known-sensitive-data}
+#### 既知の機密データを保護する {#protecting-known-sensitive-data}
 
-すでに保護すべきデータを特定している場合は、その特定のデータのみを対象として Data Access Control の構成を構築できます。これにより、機密性のないデータがユーザーに広く利用可能になるため、ユーザーは協力して進行中の問題やインシデントを把握できるようになります。
+保護が必要なデータをすでに特定している場合は、その特定のデータのみを対象として Data Access Control の構成を構築できます。これにより、機密性のないデータは一般的にユーザーが利用できる状態になり、ユーザーは協力して進行中の問題やインシデントを把握できます。
 
-たとえば、Real User Monitoring (RUM) が組み込まれており、ユーザーからの機密入力を取得する単一のアプリケーションがある場合は、そのアプリケーション専用の制限付きデータセットを作成することを検討してください。
-* {{< ui >}}Name dataset:{{< /ui >}} 制限付き RUM データ
+たとえば、Real User Monitoring (RUM) がインスツルメントされており、ユーザーからの機密入力を取得しているアプリケーションが 1 つだけある場合は、そのアプリケーション専用の Restricted Dataset を作成することを検討してください。
+* {{< ui >}}Name dataset:{{< /ui >}} Restricted RUM データ
 * {{< ui >}}Select data to be included in this Dataset:{{< /ui >}}
     * テレメトリタイプ: RUM
         * フィルター: `@application.id:<rum-app-id>`
 * {{< ui >}}Grant access:{{< /ui >}}
-    * この RUM データを閲覧できるユーザーのチームまたはロール
+    * この RUM データを閲覧できる Teams またはユーザーのロール
 
-この構成例では、このアプリケーションからの RUM データが保護され、このアプリケーションからの他のデータは組織内の既存のユーザーが引き続き利用できるようになります。
+この構成例では、このアプリケーションからの RUM データを保護しつつ、このアプリケーションのほかのデータを組織内の既存ユーザーが利用できる状態にします。
 
 #### サービスからのすべてのデータを保護する {#protecting-all-data-from-a-service}
 
 特定のサービスからのデータを保護したい場合は、`service:` タグを中心に Data Access Control の構成を構築できます。
 
-たとえば、Real User Monitoring (RUM) が組み込まれており、ユーザーからの機密入力を取得するサービス `NewService` がある場合は、そのサービス専用の制限付きデータセットを作成することを検討してください。
+たとえば、Real User Monitoring (RUM) がインスツルメントされており、ユーザーからの機密入力を取得しているサービス `NewService` がある場合は、そのサービス専用の Restricted Dataset を作成することを検討してください。
 
-* {{< ui >}}Name Dataset:{{< /ui >}} 制限付き NewService データ
+* {{< ui >}}Name Dataset:{{< /ui >}} Restricted NewService データ
 * {{< ui >}}Select data to be included in this Dataset:{{< /ui >}}
     * テレメトリタイプ: RUM
         * フィルター: `@service:NewService`
-    * テレメトリタイプ: カスタムメトリクス
+    * テレメトリタイプ: Custom Metrics
         * フィルター: `@service:NewService`
     * テレメトリタイプ: APM
         * フィルター: `@service:NewService`
@@ -225,31 +250,39 @@ Data Access Control を構成する前に、アクセス戦略を評価するこ
 * {{< ui >}}Grant access:{{< /ui >}}
     * サービスを所有するチーム
 
-この構成例では、`NewService` からサポートされているすべてのデータを保護します。
+この構成例は、`NewService` からのサポートされているすべてのデータを保護します。
 
-### チームとロール {#teams-and-roles}
+### Teams とロール {#teams-and-roles}
 
-Data Access Control は、Datadog のロールまたはチームを通じてユーザーにアクセス権を付与することをサポートしています。アクセス権を付与する際は、既存の Access Control の構成とアクセス戦略を考慮してください。サービスベースのアプローチを採用しており、すでに[カタログのカスタマイズ][9]を行っている場合は、Data Access Control の構成の一部としてチームを使用し、サービスオーナーシップモデルを活用してください。
+Data Access Control は、Datadog のロールまたは Teams を通じてユーザーに、また [Agent](#agents) に対してアクセス権を付与することをサポートしています。アクセス権を付与する際は、既存のアクセス制御構成とアクセス戦略を考慮してください。サービスベースのアプローチを採用しており、すでに[カタログのカスタマイズ][9]を行っている場合は、Data Access Control の構成の一部として Teams を使用することで、サービス所有権モデルを活用してください。
 
-**注:** Data Access Control に使用されるチームは、ユーザーの追加や削除をチームメンバーまたは管理者のみが行えるように構成されている必要があります。`Anyone in the organization`
+**注:** Data Access Control に使用する Teams は、ユーザーの追加や削除をチームメンバーまたは管理者のみが行えるように構成する必要があります。`Anyone in the organization` では行えません。
 
-## アクセス制御{#access-enforcement}
+### Agents {#agents}
 
-Data Access Control が有効な Datadog 組織のユーザーは、Dashboard、Explorer、または API を通じて、自身がアクセス権を持つデータのクエリ結果のみを閲覧できます。制限付きデータセットは、許可されていないユーザーによる、すべての Datadog エクスペリエンスおよびエントリーポイントからの、制限付きデータセットで定義されたデータへのアクセスを制限します。
+Bits AI Security Analyst などの自律型 Bits AI Agents は、Datadog 内で独自のアイデンティティを持っています。アクセス権を付与しない限り、それらの Agents が Restricted Dataset 内のデータを閲覧することはできません。Agents に制限付きデータを扱わせるには、チームやロールと同じ方法で必要な Restricted Datasets に Agent を追加してアクセス権を付与します。たとえば、Bits AI Security Analyst をセキュリティログの Restricted Dataset に追加すれば、その調査でそれらのログをクエリできるようになります。
 
-### データエクスプローラー{#data-explorers}
+アクセス構成をサポートする Agents のみがアクセスセレクターの {{< ui >}}Agents and Automated Processes{{< /ui >}} の下に表示されます。Agent に[無制限のアクセス権](#unrestricted-user-groups)を付与するのは、その Agent がテレメトリタイプのすべてのレコードを必要とする場合のみにしてください。
 
-制限が有効な状態で Datadog を探索する場合、権限のないユーザーでもアセット名 (アプリケーションやメトリクス) のリストを閲覧できますが、データセットによって制限されているクエリ結果、上位タグ、ファセットの詳細は表示できません。たとえば、制限されたデータを含むメトリクスをクエリすると、グラフは空白になり、クエリがどのデータにも一致しないかのように表示されます。
+**注:** Agent がデータを表示する場合、その Agent を使用または操作できるユーザーは Restricted Dataset 内のデータを閲覧できる可能性があります。Agent に Restricted Dataset へのアクセス権を付与する前に、その Agent を使用できるユーザーを確認してください。
 
-### ダッシュボードとノートブック{#dashboards-and-notebooks}
+## アクセス強制 {#access-enforcement}
 
-RUM エクスプローラーやメトリクスエクスプローラーなどのデータエクスプローラーでデータを探索する場合と同様に、制限付きデータセットが有効な組織のダッシュボードでは、ユーザーがアクセス権を持つデータのみが表示されます。ダッシュボードは他のユーザーと共有できるオブジェクトであるため、アクセス権の異なる2人のユーザーが同じダッシュボードまたはノートブックを同時に表示し、それぞれ異なるデータを見る可能性があります。
+Data Access Control が有効な Datadog 組織のユーザーは、Dashboard、エクスプローラー、または API を通じて、アクセス権を持つデータのクエリ結果のみを閲覧できます。Restricted Dataset は、許可されていないユーザーに対して、すべての Datadog エクスペリエンスおよびエントリポイントで、Restricted Dataset に定義されたデータへのアクセスを削除します。
 
-**注**: [共有ダッシュボード][12]の閲覧者は、作成者の権限に従って Dashboard に表示されるすべてのテレメトリーデータを閲覧します。機密データや秘密情報が公開されないよう、共有する前にダッシュボードの内容を確認してください。
+### データエクスプローラー {#data-explorers}
 
-### API{#apis}
+制限が有効な状態で Datadog を探索する場合、権限のないユーザーでもアセット名 (アプリケーションやメトリクス) のリストを閲覧できますが、データセットによって制限されているクエリ結果、トップタグ、またはファセットの詳細を閲覧することはできません。たとえば、制限付きデータを含むメトリクスをクエリすると、グラフが空白で表示され、クエリがどのデータにも一致しないように見えます。
 
-制限が有効な状態で Datadog API を通じてデータをクエリする場合、権限のないユーザーには、制限付きデータセットによって制限されたクエリ結果は**表示されません**。
+### Dashboards と Notebooks {#dashboards-and-notebooks}
+
+RUM Explorer や Metrics Explorer などのデータエクスプローラーでデータを探索する場合と同様に、Restricted Datasets が有効な組織のダッシュボードでデータを閲覧すると、ユーザーがアクセスできるデータのみが表示されます。ダッシュボードはほかのユーザーと共有できるオブジェクトであるため、異なるアクセス権を持つ 2 人のユーザーが同じダッシュボードまたはノートブックを同時に閲覧し、それぞれ異なるデータを表示する可能性があります。
+
+**注**: [共有ダッシュボード][12]の閲覧者は、Dashboard に表示されるすべてのテレメトリデータを、作成者の権限に従って閲覧します。機密情報や秘密情報が公開されないよう、共有前にダッシュボードのコンテンツを確認してください。
+
+### API {#apis}
+
+制限が有効な状態で Datadog API を通じてデータをクエリする場合、権限のないユーザーには、Restricted Datasets によって制限されたクエリ結果は**表示されません**。
 
 ## 参考資料 {#further-reading}
 
@@ -261,10 +294,10 @@ RUM エクスプローラーやメトリクスエクスプローラーなどの�
 [4]: /ja/getting_started/tagging/
 [5]: /ja/account_management/rbac/permissions/#access-management
 [6]: https://app.datadoghq.com/organization-settings/
-[7]: https://app.datadoghq.com/organization-settings/data-access-controls/
+[7]: https://app.datadoghq.com/organization-settings/access-controls
 [8]: /ja/data_security/
 [9]: /ja/internal_developer_portal/catalog/set_up/
-[10]: /ja/account_management/rbac/data_access/#supported-telemetry
 [11]: /ja/logs/guide/logs-rbac/?tab=ui#restrict-access-to-logs
 [12]: /ja/dashboards/sharing/shared_dashboards/
-[13]: /ja/llm_observability/instrumentation/otel_instrumentation/
+[13]: /ja/llm_observability/instrument/otel_instrumentation/
+[14]: /ja/llm_observability/data_governance/access_control/

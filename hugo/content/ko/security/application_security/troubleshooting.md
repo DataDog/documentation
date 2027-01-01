@@ -26,7 +26,7 @@ AAP 트레이스는 초당 100개의 트레이스로 제한됩니다. 제한을 
 
 메트릭 `datadog.apm.appsec_host`를 사용하여 AAP가 실행 중인지 확인할 수 있습니다.
 
-1. Datadog에서 **Metrics > Summary**로 이동합니다.
+1. Datadog에서 **Metrics Catalog**로 이동합니다.
 2. 메트릭 `datadog.apm.appsec_host`를 검색합니다. 메트릭이 존재하지 않으면 AAP를 실행 중인 서비스가 없는 것입니다. 메트릭이 존재하면 서비스가 메트릭 태그 `host` 및 `service`로 보고됩니다.
 3. 메트릭을 선택하고, **Tags** 섹션에서 `service`를 검색하여 어떤 서비스가 AAP를 실행 중인지 확인합니다.
 
@@ -428,7 +428,7 @@ Node.js 애플리케이션의 [트레이스 및 신호 탐색기][2]에 AAP 위�
 {{< /programming-lang >}}
 {{< programming-lang lang="ruby" >}}
 
-루비(Ruby)의 경우 몇 분이 지난 후에도 [트레이스 및 신호 탐색기][1]에 AAP 위협 정보가 표시되지 않으면 [디버그 로그][2] 트레이서 진단을 사용 설정합니다. 예시는 다음과 같습니다.
+루비(Ruby)의 경우 몇 분이 지난 후에도 [트레이스 및 신호 탐색기][1]에 AAP 위협 정보가 표시되지 않으면 [디버그 로그][2] 트레이서 진단을 사용 설정합니다. 예를 들면 다음과 같습니다.
 
 ```ruby
 Datadog.configure do |c|
@@ -471,7 +471,7 @@ D, [2022-01-19T21:25:50.581061 #341792] DEBUG -- ddtrace: [ddtrace] (/home/lloek
 - curl 명령에서 다른 사용자 에이전트 값을 사용하여 [테스트 공격](#send-a-test-attack-to-your-application)을 다시 전송하고 위협 정보가 성공적으로 전송되는지 확인합니다.
 - 실행한 정확한 요청에 대한 애플리케이션 로그를 살펴보고, 해당 요청이 애플리케이션에 도달했고 다른 업스트림 시스템에서 응답하지 않았는지 확인합니다.
 
-Rack 통합을 수동으로 설정한 경우, 알려진 문제로 인해 AAP가 작동하지 않는 경우가 종종 있습니다. 예시는 다음과 같습니다.
+Rack 통합을 수동으로 설정한 경우, 알려진 문제로 인해 AAP가 작동하지 않는 경우가 종종 있습니다. 예를 들면 다음과 같습니다.
 
 ```ruby
 Datadog.configure do |c|
@@ -530,11 +530,11 @@ Agent가 트레이스를 전달하도록 1분 정도 기다린 후 APM 대시보
 
 ### 트레이서 버전 업데이트 여부 확인 {#confirm-tracer-versions-are-updated}
 
-App and API Protection 제품 설정 설명서를 참조하여 적절한 SDK 버전을 사용하고 있는지 검증합니다. 라이브러리 정보가 포함된 텔레메트리 데이터 전송을 시작하려면 다음 최소 버전이 필요합니다.
+App and API Protection 제품 설정 설명서를 참조하여 적절한 SDK 버전을 사용하고 있는지 검증합니다. These minimum versions are required to start sending telemetry data that includes library information.
 
 ### 텔레메트리 데이터 전송 여부 확인 {#ensure-the-communication-of-telemetry-data}
 
-`DD_INSTRUMENTATION_TELEMETRY_ENABLED` 환경 변수(Node.js의 경우 `DD_TRACE_TELEMETRY_ENABLED`)가 `true`로 설정되어 있거나 해당 언어의 시스템 속성이 활성화되어 있는지 확인합니다. 예를 들어, Java에서는 다음과 같습니다. `-Ddd.instrumentation.telemetry.enabled=true`
+Ensure the `DD_INSTRUMENTATION_TELEMETRY_ENABLED` environment variable (`DD_TRACE_TELEMETRY_ENABLED` for Node.js) is set to `true`, or the corresponding system property for your language is enabled. 예를 들어, Java에서는 다음과 같습니다. `-Ddd.instrumentation.telemetry.enabled=true`
 
 ## AAP 비활성화 {#disabling-aap}
 
@@ -553,7 +553,7 @@ AAP를 비활성화하려면 다음 방법 중 하나를 사용합니다.
 
 [Remote Configuration][16]을 사용하여 AAP를 활성화한 경우 다음 단계를 따르세요. 
   1. [{{< ui >}}Services{{< /ui >}}][15]로 이동합니다.
-  2. {{< ui >}}App & API Protection in Monitoring Mode{{< /ui >}}를 선택합니다.
+  2. {{< ui >}}App & API Protection in Monitoring Mode{{< /ui >}}을 선택합니다.
   3. {{< ui >}}App & API Protection{{< /ui >}} 패싯에서 {{< ui >}}Monitoring Only{{< /ui >}}, {{< ui >}}No data{{< /ui >}}, {{< ui >}}Ready to block{{< /ui >}}을 활성화합니다.
   4. 서비스를 클릭합니다.
   5. 서비스 세부 정보의 {{< ui >}}App & API Protection{{< /ui >}}에서 {{< ui >}}Deactivate{{< /ui >}}를 클릭합니다.

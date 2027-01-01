@@ -44,6 +44,8 @@ attributes:
 
     - **Événements de ressource, de tâche longue et de métriques vitales** : 15 jours
 
+    - **Profils** : 14 jours
+
     '
   product: Browser RUM
 - data_type: '- **Cas** : conservés pendant toute la durée du compte
@@ -64,7 +66,12 @@ attributes:
 
     '
   product: Cloud Cost Management
-- data_type: '- **Résultats et vulnérabilités résolues** : 15 mois
+- data_type: '- **Constats non résolus** : conservés tant qu''ils sont détectés
+
+    - **Vulnérabilités résolues** : 30 jours après la dernière analyse de la ressource
+
+    - **Mauvaises configurations, risques liés à l''identité et chemins d''attaque**
+    : 15 mois
 
     '
   product: Cloud Security
@@ -159,7 +166,7 @@ attributes:
   product: Agent Observability
 - data_type: '- **Logs** : déterminés par le forfait client
 
-    - **Exemples de logs Sensitive Data Scanner** : 7 jours
+    - **Exemples de logs Sensitive Data Scanner** : 7 jours
 
     '
   product: Log Management
@@ -180,6 +187,8 @@ attributes:
 
     - **Événements de ressource, de tâche longue et de métriques vitales** : 15 jours
 
+    - **Profils** : 14 jours
+
     '
   product: Mobile RUM
 - data_type: '- **NetFlow** : 15, 30, 60 ou 90 jours, selon le forfait client
@@ -198,7 +207,7 @@ attributes:
   product: Network Path
 - data_type: '- **Événements** : 15 mois
 
-    - **Profils d''utilisateur** : 15 mois, ou 30 jours si <a href="/product_analytics/guide/rum_and_product_analytics/#how-do-i-set-up-product-analytics">Product
+    - **Profils utilisateur** : 15 mois, ou 30 jours si <a href="/product_analytics/guide/rum_and_product_analytics/#how-do-i-set-up-product-analytics">Product
     Analytics n''est pas activé</a>
 
     '

@@ -20,7 +20,7 @@ title: モバイルアプリケーションテストでの認証トークンの�
 
 1. [API テスト][2] がスケジュールに従って認証プロバイダーにログインし、アクセストークンを抽出します。
 2. そのテストから得られたトークン値が、[グローバル変数][3] に保存されます。
-3. モバイルアプリケーションテストは、そのグローバル変数を起動引数またはインテントの追加データとしてアプリに渡します。アプリは起動時にそれを読み取り、通常のログインフローをスキップします。
+3. モバイルアプリのテストは、起動時にグローバル変数をAndroidではインテントエクストラとして、iOSでは環境変数としてアプリに渡します。アプリは起動時にそれを読み取り、通常のログインフローをスキップします。
 
 API テストがスケジュールに従ってトークンを更新するため、グローバル変数の値は手作業や Datadog API 呼び出しなしで自動的に更新されます。
 
@@ -114,9 +114,7 @@ if (BuildConfig.AUTOMATION) {
 
 {{< code-block lang="swift" >}}
 #if AUTOMATION
-if let index = ProcessInfo.processInfo.arguments.firstIndex(of: "-auth_token"),
-   index + 1 < ProcessInfo.processInfo.arguments.count {
-    let authToken = ProcessInfo.processInfo.arguments[index + 1]
+if let authToken = ProcessInfo.processInfo.environment["auth_token"] {
     KeychainManager.shared.save(token: authToken)
     SessionManager.shared.restoreSession(with: authToken)
 }
@@ -127,6 +125,8 @@ if let index = ProcessInfo.processInfo.arguments.firstIndex(of: "-auth_token"),
 
 {{% /tab %}}
 {{% tab "React Native" %}}
+
+<div class="alert alert-info">この例はAndroidでのみ動作します。<code>react-native-launch-arguments</code> Androidではインテントエクストラを読み取りますが、iOSでは起動引数のみを読み取り、Datadogは値を環境変数として渡します。iOSでトークンを取得するには、 <code>ProcessInfo.processInfo.environment</code> iOS（Swift）の例のようにネイティブコードで取得し、それをJavaScriptに渡します。</div>
 
 {{< code-block lang="javascript" >}}
 import { LaunchArguments } from 'react-native-launch-arguments';
@@ -141,7 +141,7 @@ if (__DEV__ || Config.AUTOMATION) {
 }
 {{< /code-block >}}
 
-`react-native-launch-arguments` は、iOS ではプロセス引数を、Android ではインテントの追加データを 1 つの API を通じて読み取ります。`react-native-keychain` は、トークンを`AsyncStorage` ではなくプラットフォームのキーチェーンまたはキーストアに保存します。
+`react-native-keychain` は、トークンを`AsyncStorage` ではなくプラットフォームのキーチェーンまたはキーストアに保存します。
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -152,7 +152,7 @@ if (__DEV__ || Config.AUTOMATION) {
 
 これは特に Android において重要です。エクスポートされたランチャー `Activity` に送信されるインテントの追加データは、Datadog のテストランナーだけでなく、デバイス上のどのアプリからでも送信される可能性があります。ビルドフラグによるチェックを行わないと、起動インテントから `auth_token` を読み取って信頼する本番アプリは、どのローカルアプリにもテストアカウントとして認証を許可してしまいます。
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

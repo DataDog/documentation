@@ -19,6 +19,13 @@ further_reading:
 - link: https://www.datadoghq.com/blog/cisa-bod-26-04-vulnerability-prioritization/
   tag: Blog
   text: Cómo cambia la directiva BOD 26-04 de CISA la priorización de vulnerabilidades
+- link: https://www.datadoghq.com/blog/how-we-replaced-our-host-vulnerability-scanner-with-the-datadog-agent/
+  tag: Blog
+  text: Cómo reemplazamos nuestro escáner de vulnerabilidades de servidor con el Datadog
+    Agent
+- link: https://www.datadoghq.com/blog/prioritize-security-findings-crown-jewels/
+  tag: Blog
+  text: Priorice los hallazgos de seguridad con Datadog Crown Jewels
 title: Motor de priorización en tiempo de ejecución
 ---
 Los escáneres de Security muestran miles de hallazgos por entorno. La mayoría de los equipos clasifican de forma predeterminada según la gravedad CVSS, pero las puntuaciones estáticas marcan como críticos muchos hallazgos que nunca se explotan en la práctica. El riesgo real depende del contexto en vivo: ¿se está ejecutando el código vulnerable, hay un exploit disponible y el recurso afectado toca datos confidenciales o un flujo de trabajo crítico para el negocio?
@@ -102,6 +109,23 @@ Datadog detecta imágenes en ejecución con el Datadog Agent o Agentless Scannin
 | **Frecuencia de actualización** | Cada hora, cuando Datadog vuelve a evaluar los hallazgos de la imagen. | Una vez por cada escaneo Agentless del recurso, cada 12 horas. |
 | **Detalle a nivel de contenedor** | El panel lateral de un hallazgo en el [Explorador de vulnerabilidades][11] enumera los contenedores que ejecutaron la imagen recientemente. | No disponible. |
 
+## Plazos de remediación de la directiva BOD 26-04 de CISA {#cisa-bod-26-04-remediation-timelines}
+
+El Runtime Prioritization Engine calcula los plazos de remediación que siguen el enfoque basado en el riesgo de la [CISA Binding Operational Directive (BOD) 26-04][15]. Combina señales de accesibilidad, exposición, explotabilidad (incluido el estado de [CISA KEV][1]), criticidad empresarial y capacidad de acción.
+
+Datadog calcula el plazo de remediación de cada vulnerabilidad de acuerdo con la directiva y lo añade al hallazgo como uno de los siguientes valores: 
+- `three_days_and_forensic_triage`
+- `three_days`
+- `fourteen_days`
+- `sixty_days`
+- `fix_on_system_upgrade`
+
+La fecha de vencimiento calculada a partir de este plazo aparece directamente en el hallazgo de vulnerabilidad. Datadog también registra la fecha en que el CVE de la vulnerabilidad se agregó al [catálogo CISA KEV][1] como una marca de tiempo `@vulnerability.cisa.kev_added_at` en el hallazgo.
+
+Para obtener más información, consulte [Cómo cambia la directiva BOD 26-04 de CISA la priorización de vulnerabilidades][16].
+
+{{< img src="security/cloud_security_management/cisa_bod_26_04_remediation_timeline.png" alt="El Cloud Security Vulnerabilities Explorer filtrado por la faceta de plazo de remediación CISA BOD 26-04 \"3 Days + Forensic Triage\", con una consulta en la barra de búsqueda que combina los atributos de plazo de remediación y kev_added_at, y el menú desplegable de ayuda de tiempo abierto." width="100%">}}
+
 ## Comience {#get-started}
 
 1. Habilite la Priorización de paquetes en tiempo de ejecución en el Agent para mostrar la señal *El paquete se está ejecutando* en los hallazgos de vulnerabilidades. Consulte las instrucciones para hacerlo en implementaciones de [Kubernetes][4], [Docker][9] o [Linux][10]. Consulte [Configuración de Cloud Security][3].
@@ -125,3 +149,5 @@ Datadog detecta imágenes en ejecución con el Datadog Agent o Agentless Scannin
 [12]: /es/containers/
 [13]: /es/security/cloud_security_management/setup/agentless_scanning/
 [14]: /es/security/cloud_security_management/vulnerabilities/
+[15]: https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk
+[16]: https://www.datadoghq.com/blog/cisa-bod-26-04-vulnerability-prioritization/

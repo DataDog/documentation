@@ -3,7 +3,7 @@ description: Python 애플리케이션용 Datadog Feature Flags를 설정하세�
 further_reading:
 - link: /feature_flags/server/
   tag: 설명서
-  text: 서버 측 Feature Flags
+  text: Server-Side Feature Flags
 - link: /tracing/trace_collection/dd_libraries/python/
   tag: 설명서
   text: Python 트레이싱
@@ -15,7 +15,7 @@ further_reading:
   text: Feature Flags에 대한 APM 트레이스 보강 설정
 - link: /feature_flags/concepts/flag_graphs/
   tag: 개념
-  text: Feature Flag 그래프
+  text: Feature Flags 그래프
 - link: /feature_flags/concepts/configuration_sources/
   tag: 개념
   text: 서버 SDK 구성 소스
@@ -23,91 +23,50 @@ title: Python Feature Flags
 ---
 ## 개요 {#overview}
 
-이 페이지에서는 Datadog Feature Flags SDK를 사용하여 Python 애플리케이션을 계측하는 방법을 설명합니다. Python SDK는 Feature Flag 관리를 위한 오픈 표준인 [OpenFeature][1]와 통합됩니다. `ddtrace` 4.14.0부터는 기본적으로 Datadog 관리 CDN에서 직접 Feature Flag 구성을 로드합니다.
+Datadog Python SDK는 기본적으로 Datadog에서 직접 플래그 구성을 수신하고 로컬에서 플래그를 평가합니다. Datadog Agent나 추적 계측은 필요하지 않습니다. 공급자는 [OpenFeature][1]를 구현합니다.
 
-이 가이드에서는 SDK를 설치 및 활성화하고, OpenFeature 클라이언트를 생성하며, 애플리케이션에서 Feature Flags를 평가하는 방법을 설명합니다.
+## 시작하기 {#getting-started}
 
-<div class="alert alert-warning">Python Agentless 전달은 구성 소스만 변경합니다. 지원되는 Datadog Agent 또는 서버리스 텔레메트리 경로가 없으면 SDK는 평가 메트릭이나 노출 이벤트를 내보내지 않습니다.</div>
+`ddtrace` 4.17.0 이상 및 `openfeature-sdk` 0.10.0 이상을 사용합니다. `my-flag`이라는 이름의 불리언 플래그를 생성합니다. **Server** 배포 채널을 활성화하고 대상 환경에서 해당 플래그를 활성화합니다.
 
-## 전제 조건 {#prerequisites}
+SDK를 설치합니다.
 
-Python Feature Flags SDK를 설정하기 전에 다음 사항을 확인하세요.
+```bash
+pip install 'ddtrace>=4.17.0' 'openfeature-sdk>=0.10.0'
+```
 
-- **Datadog Python SDK** `ddtrace` 버전 4.14.0 이상
-- **OpenFeature Python SDK** `openfeature-sdk`: 버전 0.5.0 이상(공급자 이벤트 핸들러를 사용하여 초기화를 대기하는 경우 버전 0.7.0 이상 필요)
-- Datadog [API 키][3]
-- Datadog 사이트
+애플리케이션 시작 전에 API 키와 플래그 환경을 설정합니다.
 
-다음 환경 변수를 설정하세요.
+```bash
+export DD_API_KEY='<DATADOG_API_KEY>'
+export DD_ENV='<YOUR_ENVIRONMENT>'
+```
 
-{{< code-block lang="bash" >}}
-# Required: Agentless configuration delivery
-export DD_API_KEY=<YOUR_API_KEY>
-export DD_SITE={{< region-param key="dd_site" code="true" >}}
-export DD_ENV=<YOUR_ENVIRONMENT>
+조직에서 `datadoghq.com` 이외의 사이트를 사용하는 경우 `DD_SITE`를 설정하세요. 현재 선택된 사이트에는 {{< region-param key="dd_site" code="true" >}}확인할 수 있습니다.
 
-# Optional: Enable flag evaluation metrics
-export DD_METRICS_OTEL_ENABLED=true
+공급자를 등록하고 플래그를 평가합니다.
 
-# Recommended: Service identification
-export DD_SERVICE=<YOUR_SERVICE_NAME>
-{{< /code-block >}}
-
-Feature Flags 활성화 또는 소스 설정이 필요하지 않습니다. 폴링을 시작하려면 [SDK 초기화](#initialize-the-sdk)에 표시된 대로 공급자를 등록하세요. `ddtrace`만 설치하거나 초기화한다고 해서 Feature Flags CDN 트래픽이 생성되지는 않습니다.
-
-필수 트레이서 버전 및 Agent OTLP 설정을 포함하여 `feature_flag.evaluations`를 구성하려면 [서버 측 플래그 평가 메트릭 설정][4]을 참조하세요. 사용 가능한 그래프 작성에 대한 자세한 내용은 [Feature Flag 그래프][5]를 참조하세요.
-
-## 설치 {#installation}
-
-Datadog Python SDK 및 OpenFeature SDK를 설치하세요.
-
-{{< code-block lang="bash" >}}
-pip install ddtrace openfeature-sdk
-{{< /code-block >}}
-
-또는 `requirements.txt`에 추가하세요.
-
-{{< code-block lang="text" filename="requirements.txt" >}}
-ddtrace>=4.14.0
-openfeature-sdk>=0.5.0
-{{< /code-block >}}
-
-플래그 평가 메트릭을 활성화하는 경우 OpenTelemetry SDK 및 OTLP 내보내기도 설치하세요.
-
-{{< code-block lang="bash" >}}
-pip install opentelemetry-sdk opentelemetry-exporter-otlp-proto-grpc
-{{< /code-block >}}
-
-또는 `requirements.txt`에 추가하세요.
-
-{{< code-block lang="text" filename="requirements.txt" >}}
-opentelemetry-sdk>=1.41.0
-opentelemetry-exporter-otlp-proto-grpc>=1.41.0
-{{< /code-block >}}
-
-## SDK 초기화 {#initialize-the-sdk}
-
-Datadog OpenFeature 공급자를 OpenFeature API에 등록하세요. 공급자는 선택된 구성 소스를 시작하고 첫 번째 구성을 위해 최대 10초 동안 대기합니다.
-
-{{< code-block lang="python" >}}
-from openfeature import api
+```python
 from ddtrace.openfeature import DataDogProvider
+from openfeature import api
 
-# Create and register the Datadog provider
-provider = DataDogProvider()
-api.set_provider(provider)
-
-# Create an OpenFeature client
+api.set_provider_and_wait(DataDogProvider())
 client = api.get_client()
+enabled = client.get_boolean_value("my-flag", False)
+print(enabled)
+```
 
-# Your application code here
-{{< /code-block >}}
+공급자 초기화가 구성 폴링을 시작합니다. 새 설정의 경우 `ddtrace-run`, 추적 설정, Feature Flags 활성화 또는 소스 설정이 필요하지 않습니다. 기존 Agent 설정의 경우 [기존 Remote Configuration 설정 마이그레이션][8]을 따르세요.
+
+## 초기화 옵션 {#initialization-options}
+
+`set_provider_and_wait`는 초기 구성을 기다리며, 기본 공급자 제한 시간은 10초입니다. 애플리케이션이 기본값으로 계속 실행되어야 하는 경우 초기화 오류를 처리합니다. 백그라운드 초기화에는 `api.set_provider(DataDogProvider())`를 사용합니다.
 
 ## 평가 컨텍스트 설정 {#set-the-evaluation-context}
 
-플래그 타겟팅을 위해 사용자 또는 엔티티를 식별하는 평가 컨텍스트를 정의하세요. 평가 컨텍스트에는 반환할 플래그 변형을 결정하는 데 사용되는 속성이 포함됩니다.
+플래그 타겟팅을 위해 사용자 또는 엔터티를 식별하는 평가 컨텍스트를 정의하세요. 평가 컨텍스트에는 반환할 플래그 변형을 결정하는 데 사용되는 속성이 포함됩니다.
 
-<div class="alert alert-warning">Datadog Feature Flags는 평가 컨텍스트 속성이 문자열, 숫자, 부울과 같은 단일한 기본값이어야 합니다. 중첩된 객체나 배열은 전달하지 마세요. 지원되지 않으며 노출 데이터가 삭제될 수 있습니다.</div>
+<div class="alert alert-warning">Datadog Feature Flags는 평가 컨텍스트 속성이 문자열, 숫자, 불리언과 같이 중첩되지 않은 기본형 값이어야 합니다. 중첩된 객체나 배열은 전달하지 마세요. 지원되지 않으며 노출 데이터가 누락될 수 있습니다.</div>
 
 {{< code-block lang="python" >}}
 from openfeature.evaluation_context import EvaluationContext
@@ -123,17 +82,17 @@ eval_ctx = EvaluationContext(
 )
 {{< /code-block >}}
 
-타겟팅 키는 일관된 트래픽 분산(비율별 롤아웃)에 사용됩니다. 추가 속성을 사용하면 위 예시의 '미국 사용자에게 활성화(enable for users in the US)' 또는 '프리미엄 등급 사용자에게 활성화(enable for premium tier users)'와 같은 타겟팅 규칙을 설정할 수 있습니다.
+타겟팅 키는 일관된 트래픽 분산(백분율 롤아웃)에 사용됩니다. 추가 속성을 사용하면 위 예시의 '미국 사용자에 대해 활성화(enable for users in the US)' 또는 '프리미엄 등급 사용자에 대해 활성화(enable for premium tier users)'와 같은 타겟팅 규칙을 설정할 수 있습니다.
 
-## 플래그 평가{#evaluate-flags}
+## 플래그 평가 {#evaluate-flags}
 
-공급자를 설정하고 클라이언트를 생성한 후에는 애플리케이션 전체에서 Feature Flags를 평가할 수 있습니다. 플래그 평가는 로컬에서 빠르게 수행됩니다. SDK는 로컬에 캐시된 구성 데이터를 사용하므로 평가 중에 네트워크 요청이 발생하지 않습니다.
+공급자를 설정하고 클라이언트를 생성한 후에는 애플리케이션 전체에서 Feature Flags를 평가할 수 있습니다. 플래그 평가는 로컬이며 빠릅니다. SDK는 로컬에 캐시된 구성 데이터를 사용하므로 평가 중에 네트워크 요청이 발생하지 않습니다.
 
-각 Feature Flag는 키(고유 문자열)로 식별되며 예상되는 유형의 값을 반환하는 유형화된 메서드로 평가할 수 있습니다. 각 Feature Flag가 존재하지 않거나 평가할 수 없는 경우, SDK는 제공된 기본값을 반환합니다.
+각 Feature Flag는 키(고유 문자열)로 식별되며 예상되는 유형의 값을 반환하는 유형화된 메서드로 평가할 수 있습니다. 각 플래그가 존재하지 않거나 평가할 수 없는 경우, SDK는 제공된 기본값을 반환합니다.
 
-### 부울 플래그 {#boolean-flags}
+### Boolean 플래그 {#boolean-flags}
 
-켜짐/꺼짐 또는 참/거짓 조건을 나타내는 플래그에는 `get_boolean_value`를 사용하세요.
+on/off 또는 true/false 조건을 나타내는 플래그에는 `get_boolean_value`를 사용합니다.
 
 {{< code-block lang="python" >}}
 enabled = client.get_boolean_value("new-checkout-flow", False, eval_ctx)
@@ -161,7 +120,7 @@ else:
 
 ### 숫자 플래그 {#numeric-flags}
 
-숫자 플래그의 경우 `get_integer_value` 또는 `get_float_value`를 사용하세요. 이는 기능이 제한, 백분율 또는 승수와 같은 숫자 매개변수에 의존할 때 적합합니다.
+숫자 플래그에는 `get_integer_value` 또는 `get_float_value`를 사용합니다. 이는 기능이 제한, 백분율 또는 승수와 같은 숫자 파라미터에 의존할 때 적합합니다.
 
 {{< code-block lang="python" >}}
 max_items = client.get_integer_value("cart-max-items", 20, eval_ctx)
@@ -171,7 +130,7 @@ discount_rate = client.get_float_value("discount-rate", 0.0, eval_ctx)
 
 ### 개체 플래그 {#object-flags}
 
-구조화된 데이터의 경우 `get_object_value`을 사용하세요. 이는 복잡한 구성이 포함된 딕셔너리를 반환합니다.
+구조화된 데이터에는 `get_object_value`을 사용합니다. 이는 복잡한 구성이 포함된 딕셔너리를 반환합니다.
 
 {{< code-block lang="python" >}}
 config = client.get_object_value("feature-config", {
@@ -197,11 +156,11 @@ print(f"Error Code: {details.error_code}")
 print(f"Error Message: {details.error_message}")
 {{< /code-block >}}
 
-Feature Flag 세부 정보는 평가 동작을 디버깅하고 사용자가 특정 값을 받은 이유를 이해하는 데 도움이 됩니다.
+Feature Flags 세부 정보는 평가 동작을 디버깅하고 사용자가 특정 값을 받은 이유를 이해하는 데 도움이 됩니다.
 
 ### 컨텍스트 없는 평가 {#evaluation-without-context}
 
-평가 컨텍스트를 제공하지 않고도 Feature Flags를 평가할 수 있습니다. 이는 사용자별 타겟팅이 필요하지 않은 전역 Feature Flags에 유용합니다.
+평가 컨텍스트를 제공하지 않고도 Feature Flags를 평가할 수 있습니다. 이는 사용자별 타겟팅이 필요하지 않은 전역 플래그에 유용합니다.
 
 {{< code-block lang="python" >}}
 # Global feature flag - no context needed
@@ -211,9 +170,13 @@ if maintenance_mode:
     return "Service temporarily unavailable"
 {{< /code-block >}}
 
+## 자체 데이터 저장소에 노출 기록 {#record-exposures-in-your-own-data-store}
+
+`ddtrace.openfeature`의 `ExposureHook`을 사용하여 자체 로그, 데이터 웨어하우스 또는 분석 파이프라인에 노출을 기록합니다. 이 기능은 각 플래그 평가 후 공급자가 Datadog에 사용하는 것과 동일한 노출 결정으로 코드를 호출합니다. Datadog으로 노출 전송을 중지하려면 `DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false`를 설정하세요. 최소 SDK 요구 사항 및 기타 자세한 내용은 [자체 데이터 저장소에 Feature Flag 노출 기록][14]을 참조하세요.
+
 ## 공급자 초기화 대기 {#waiting-for-provider-initialization}
 
-공급자 등록은 선택된 소스가 첫 번째 구성을 전달할 때까지 최대 10초 동안 대기합니다. 구성이 도착하면 공급자는 `PROVIDER_READY`를 내보냅니다. 대기 시간이 초과되면 공급자가 오류 상태인 채로 등록이 완료되며, 구성이 도착할 때까지 평가 시 호출자가 제공한 기본값이 반환됩니다. 이벤트 핸들러를 사용하여 추후 준비 이벤트를 기다리세요.
+블로킹 등록은 첫 번째 구성을 최대 10초간 기다리며, 대기 시간이 만료되면 오류를 발생시킵니다. 초기화가 완료되기 전에 백그라운드 등록이 반환됩니다. 구성이 나중에 도착하면 공급자가 복구할 수 있습니다. 이벤트 핸들러를 사용하여 백그라운드 등록 후 준비 상태를 확인합니다.
 
 {{< code-block lang="python" >}}
 import threading
@@ -234,7 +197,7 @@ api.add_handler(ProviderEvent.PROVIDER_READY, on_ready)
 provider = DataDogProvider()
 api.set_provider(provider)
 
-# Wait for the provider to be ready if registration timed out
+# Wait for background initialization to complete
 if ready_event.wait(timeout=30):
     print("Provider is ready")
 else:
@@ -244,7 +207,7 @@ else:
 client = api.get_client()
 {{< /code-block >}}
 
-<div class="alert alert-info">공급자 이벤트 핸들러에는 OpenFeature SDK 0.7.0 이상이 필요합니다. 대부분의 애플리케이션은 기본 10초 초기화 시간 초과를 사용하고 구성을 사용할 수 없는 경우 호출자가 제공한 기본값을 처리할 수 있습니다.</div>
+초기화 시간 초과 후에도 공급자가 계속 폴링합니다. 유효한 구성이 도착할 때까지 평가 시 호출자가 제공한 기본값이 반환됩니다.
 
 초기화 시간 초과를 변경하려면 `DD_EXPERIMENTAL_FLAGGING_PROVIDER_INITIALIZATION_TIMEOUT_MS`를 양수의 밀리초 단위 숫자로 설정하세요.
 
@@ -254,10 +217,14 @@ client = api.get_client()
 
 - 폴링, 요청 시간 초과 및 엔드포인트 설정을 포함하여 [Agentless 전송을 구성][10]
 - 고급 테스트, 로컬 개발 또는 운영자가 관리하는 프록시에 대해 [사용자 지정 Agentless 엔드포인트를 사용][7]
-- Agent가 관리하는 전송을 유지하기 위해 [Agent Remote Configuration을 사용][9]
+Remote Configuration을 통해 구성을 수신하려면 - [Agent 전달 사용][9]을 사용하세요.
 - [기존 Remote Configuration 설정을 마이그레이션][8]하고 더 이상 사용되지 않는 `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED` 설정을 제거
 
-Agentless 모드는 플래그 구성만 변경합니다. `feature_flag.evaluations`, 노출 로깅 또는 실험 사용 사례를 구성하거나 활성화하지 않습니다. 이러한 기능을 사용하려면 지원되는 Datadog Agent 또는 서버리스 텔레메트리 경로가 필요합니다.
+에이전트 없는 전달을 사용하면 Python은 사용 가능한 경우 호환되는 로컬 릴레이를 통해 실험 노출 및 집계된 플래그 평가 이벤트를 보냅니다. 그렇지 않으면 애플리케이션 API 키를 사용해 HTTPS 수집 엔드포인트로 직접 전송합니다. [`serverless-init`][11]은 선택적 릴레이입니다.
+
+## 평가 이벤트 및 개인정보 보호 {#evaluation-events-and-privacy}
+
+Python은 기본적으로 EVP 플래그 평가 이벤트를 내보냅니다. `DD_FLAGGING_EVALUATION_COUNTS_ENABLED=false`를 설정하여 실험 노출이나 별도의 `feature_flag.evaluations` OTLP 메트릭을 비활성화하지 않고 이 이벤트 경로를 비활성화합니다. [서버 측 평가 이벤트 및 개인정보 보호][13]에 설명된 개인정보 보호 및 직접 전달 동작을 사용하려면 `ddtrace` 4.16.0 이상을 사용합니다.
 
 ## 정리 {#cleanup}
 
@@ -279,7 +246,6 @@ from openfeature import api
 from openfeature.evaluation_context import EvaluationContext
 from openfeature.provider.in_memory_provider import InMemoryProvider, InMemoryFlag
 
-
 @pytest.fixture
 def client():
     flags = {
@@ -292,19 +258,16 @@ def client():
             variants={"light": "light", "dark": "dark"},
         ),
     }
-    api.set_provider(InMemoryProvider(flags))
+    api.set_provider_and_wait(InMemoryProvider(flags))
     yield api.get_client()
     api.shutdown()
-
 
 def test_boolean_flag_returns_default_variant(client):
     assert client.get_boolean_value("new-checkout-flow", True) is False
 
-
 def test_string_flag_with_context(client):
     ctx = EvaluationContext(targeting_key="user-123")
     assert client.get_string_value("ui-theme", "dark", ctx) == "light"
-
 
 def test_missing_flag_returns_default(client):
     assert client.get_boolean_value("does-not-exist", True) is True
@@ -314,30 +277,32 @@ def test_missing_flag_returns_default(client):
 
 ## 문제 해결 {#troubleshooting}
 
-### Agentless 설정이 작동하지 않음 {#agentless-configuration-not-working}
+### Agentless 전달이 작동하지 않음 {#agentless-delivery-not-working}
 
 다음을 확인합니다.
 
-- `ddtrace`은(는) 버전 4.14.0 이상입니다.
+- `ddtrace`는 버전 4.17.0 이상이고 `openfeature-sdk`은 버전 0.10.0 이상입니다.
 - `DD_FEATURE_FLAGS_ENABLED` 가 설정되지 않았거나 `true`로 설정되었습니다.
-- `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE` 가 설정되지 않았거나 `agentless`로 설정되었습니다.
-- `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED` 가 설정되지 않았습니다. 이를 `true`로 설정하면 명시적 소스가 설정되지 않은 마이그레이션 기간 동안 Agent Remote Configuration이 선택됩니다.
+- `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE` 설정되지 않았거나 `agentless`로 설정되어 있습니다.
+- `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED` 가 설정되지 않았습니다. 이를 `true`로 설정하면 명시적 소스가 설정되지 않은 마이그레이션 기간 동안 Agent 전달이 선택됩니다.
 - 애플리케이션 코드가 OpenFeature API에 `DataDogProvider`를 등록합니다.
-- `DD_API_KEY`, `DD_SITE` 및 `DD_ENV`가 애플리케이션 프로세스에 구성되어 있습니다.
-- 애플리케이션이 Datadog 으로 아웃바운드 HTTPS 요청을 보낼 수 있습니다.
+- `DD_API_KEY` 및 `DD_ENV`가 애플리케이션 프로세스에 구성되어 있습니다.
+- `DD_SITE` 조직의 사이트와 일치합니다. 기본값은 `datadoghq.com`입니다.
+- 애플리케이션이 Datadog으로 아웃바운드 HTTPS 요청을 보낼 수 있습니다.
 
 `DD_TRACE_DEBUG=true`를 설정한 후, 인증, 시간 초과 또는 'malformed-payload' 메시지가 Feature Flags agentless 엔드포인트에서 발생하는지 확인하세요.
 
-###  Agent Remote Configuration이 작동하지 않음 {#agent-remote-configuration-not-working}
+### Agent 전달이 작동하지 않음 {#agent-delivery-not-working}
 
 다음을 확인합니다.
 
 - `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config`가 설정되어 있습니다. 마이그레이션 기간 동안 명시적 소스가 설정되지 않은 경우 `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true`도 Remote Configuration을 선택합니다.
 - Datadog Agent 버전이 7.55 이상입니다.
-- 해당 Agent 에 [Remote Configuration][2]이 활성화되어 있습니다.
+- 해당 Agent에 [Remote Configuration][2]이 활성화되어 있습니다.
 - Agent가 대상 조직에 대해 유효한 API 키를 가지고 있습니다.
 - `DD_SERVICE` 및 `DD_ENV`가 애플리케이션 프로세스에 구성되어 있습니다.
 - SDK가 Agent와 통신할 수 있습니다.
+- 애플리케이션이 시작될 때 Agent를 사용할 수 있었습니다. Agent를 사용할 수 있게 된 후에도 문제가 계속되면 애플리케이션을 다시 시작하세요. [Agent 가용성][12]을 참조하세요.
 
 [1]: https://openfeature.dev/
 [2]: /ko/agent/remote_config/
@@ -349,7 +314,12 @@ def test_missing_flag_returns_default(client):
 [8]: /ko/feature_flags/concepts/configuration_sources/#migrate-an-existing-remote-configuration-setup
 [9]: /ko/feature_flags/concepts/configuration_sources/#use-agent-remote-configuration
 [10]: /ko/feature_flags/concepts/configuration_sources/#configure-agentless-delivery
+[11]: /ko/feature_flags/implementation_patterns/serverless/#send-feature-flag-telemetry
+[12]: /ko/feature_flags/concepts/configuration_sources/#agent-availability
 
 ## 추가 자료 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
+
+[13]: /ko/feature_flags/guide/server_evaluation_events/
+[14]: /ko/feature_flags/guide/record_exposures_in_your_own_data_store/

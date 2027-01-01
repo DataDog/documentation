@@ -5,6 +5,8 @@ title: Secret Scanning 및 GitHub Actions
 ---
 GitHub Action 워크플로에서 [Datadog Secret Scanning][1] 작업을 실행하세요. 이 액션은 시크릿을 스캔하는 [Datadog Static Analyzer][8]를 래핑하여 코드베이스에서 실행하고 결과를 Datadog에 업로드합니다.
 
+<div class="alert alert-info"><a href="/security/code_security/secret_scanning/#detect-secrets-in-git-history">Git 기록 스캔</a>은 호스팅 스캔에서만 사용할 수 있습니다. CI 기반 스캔은 체크아웃된 커밋을 분석합니다.</div>
+
 ## 워크플로 {#workflow}
 
 `.github/workflows`에 파일을 생성하여 Datadog Secret Scanning 작업을 실행하세요.
@@ -12,18 +14,22 @@ GitHub Action 워크플로에서 [Datadog Secret Scanning][1] 작업을 실행�
 다음은 워크플로 파일 샘플입니다.
 
 ```yaml
+name: Datadog Secret Scanning
 on: [push]
 
+permissions:
+  contents: read
+
 jobs:
-  check-quality:
+  secret-scanning:
     runs-on: ubuntu-latest
-    name: Datadog Static Analyzer
+    name: Datadog Secret Scanner
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
-      - name: Check code meets quality standards
-        id: datadog-static-analysis
-        uses: DataDog/datadog-static-analyzer-github-action@v3
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - name: Check code does not contain exposed secrets
+        id: datadog-secret-scanning
+        uses: DataDog/datadog-static-analyzer-github-action@8340f18875fcefca86844b5f947ce2431387e552 # v3.0.0
         with:
           dd_app_key: ${{ secrets.DD_APP_KEY }}
           dd_api_key: ${{ secrets.DD_API_KEY }}
@@ -45,7 +51,7 @@ Datadog API 및 애플리케이션 키는 조직 또는 리포지토리 수준�
 | 이름         | 설명                                                                                                                                             | 필수 | 기본값         |
 |--------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|----------|-----------------|
 | `dd_api_key` | Datadog API 키입니다. 이 키는 [Datadog 조직][2]에서 생성되며 [시크릿][2]으로 저장해야 합니다.                                      | 예     |                 |
-| `dd_app_key` | Datadog 애플리케이션 키입니다. 이 키는 [Datadog 조직][2]에서 생성되며 [시크릿][4]으로 저장해야 합니다.                              | 예     |                 |
+| `dd_app_key` | 사용자의 Datadog 애플리케이션 키입니다. 이 키는 [Datadog 조직][2]에서 생성되며 [시크릿][4]으로 저장해야 합니다.                              | 예     |                 |
 | `dd_site`    | 정보를 전송할 [Datadog 사이트][3]입니다.                                                                                                           | 아니요      | `datadoghq.com` |
 | `cpu_count`  | 분석기가 사용하는 CPU 수를 설정합니다.                                                                                                         | 아니요      | `2`             |
 | `enable_performance_statistics` | 분석된 파일의 실행 시간 통계를 가져옵니다.                                                                                                   | 아니요      | `false`         |

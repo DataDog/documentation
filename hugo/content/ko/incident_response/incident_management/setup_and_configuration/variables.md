@@ -103,6 +103,7 @@ title: 인시던트 변수 참조
 | `{{dd}}` | 인시던트가 생성된 날을 나타내는 두 자리 숫자이며, 사용자가 채널 이름 템플릿에서 구성한 표준 시간대에 맞춰집니다. |
 | `{{severity}}` | 인시던트 심각도입니다. |
 | `{{severity_number}}` | 인시던트 심각도입니다(예시: `1` for `SEV-1`). |
+| `{{status}}` | The incident's status (for example, `active`, `stable`, or `resolved`). |
 | `{{random_adjective}}` | 무작위로 정해지는 형용사입니다. |
 | `{{random_noun}}` | 무작위로 정해지는 명사입니다. |
 | `{{slug}}` | 슬러그 값입니다. 슬러그 소스가 `servicenow`로 설정되어 있을 때, 이 값은 ServiceNow 레코드 번호를 표시합니다. |
@@ -110,7 +111,7 @@ title: 인시던트 변수 참조
 **참고**: Slack, Microsoft Teams 및 Google Chat은 자체 채널 이름 지정 제한을 적용하므로 Datadog은 렌더링된 채널 이름을 소문자로 변환하고 지원되지 않는 문자를 대체합니다.
 
 ## AI 변수 {#ai-variables}
-{{< site-region region="gov,gov2" >}}<div class="alert alert-danger"> AI 변수는 다음에서 {{< region-param key="dd_site_name" >}}지원되지 않습니다.</div>{{< /site-region >}}
+{{< site-region region="gov,gov2" >}}<div class="alert alert-danger"> AI 변수는 다음에서 {{< region-param key="dd_site_name" >}}대신 사용합니다.</div>{{< /site-region >}}
 
 AI 변수는 알림 및 포스트모템 템플릿에서 사용할 수 있습니다. 조직에서 AI가 활성화되어 있어야 합니다.
 

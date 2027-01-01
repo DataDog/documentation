@@ -23,6 +23,9 @@ Certains composants d'Observability Pipelines nécessitent la configuration de v
 ### Amazon S3 {#amazon-s3}
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/amazon_s3 %}}
 
+### CrowdStrike FDR {#crowdstrike-fdr}
+{{% observability_pipelines/configure_existing_pipelines/source_env_vars/crowdstrike_fdr %}}
+
 ### Datadog Agent {#datadog-agent}
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/datadog_agent %}}
 
@@ -50,6 +53,9 @@ Certains composants d'Observability Pipelines nécessitent la configuration de v
 ### OpenTelemetry {#opentelemetry}
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/opentelemetry %}}
 
+### Prometheus {#prometheus}
+{{% observability_pipelines/configure_existing_pipelines/source_env_vars/prometheus %}}
+
 ### Socket {#socket}
 
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/socket %}}
@@ -59,6 +65,18 @@ Certains composants d'Observability Pipelines nécessitent la configuration de v
 
 ### Splunk TCP {#splunk-tcp}
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/splunk_tcp %}}
+- Limite de connexion (facultative) :
+    - Le nombre maximal de connexions à la source. Si non défini ou défini sur `0`, il n'y a aucune limite.
+    - La variable d'environnement est `DD_OP_SPLUNK_TCP_CONNECTION_LIMIT`.
+- Longueur maximale de trame (facultative) :
+    - La longueur maximale de trame, en octets, pour un événement. Par défaut, il n'y a aucune limite.
+    - La variable d'environnement est `DD_OP_SPLUNK_TCP_MAX_FRAME_LENGTH`.
+- Temps d'inactivité TCP keepalive (facultatif) :
+    - Le nombre de secondes pendant lesquelles une connexion peut être inactive avant que le Worker n'envoie une sonde TCP keepalive. La valeur par défaut est `60`.
+    - La variable d'environnement est `DD_OP_SPLUNK_TCP_KEEPALIVE_TIME_SECS`.
+
+### SQL Server {#sql-server}
+{{% observability_pipelines/configure_existing_pipelines/source_env_vars/sql_server %}}
 
 ### Sumo Logic {#sumo-logic}
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/sumo_logic %}}
@@ -76,6 +94,13 @@ Certains composants d'Observability Pipelines nécessitent la configuration de v
   - La liste d'autorisation est une liste, séparée par des virgules, de variables d'environnement dont vous souhaitez extraire les valeurs et les utiliser avec ce processeur.
   - Stocké dans la variable d'environnement `DD_OP_PROCESSOR_ADD_ENV_VARS_ALLOWLIST`.
 
+### Réduire {#reduce}
+
+- Fenêtre d'agrégation (facultative)
+  - Durée pendant laquelle un processeur Reduce agrège les événements avant d'envoyer le log réduit. Voir [Définir la fenêtre d'agrégation](/observability_pipelines/processors/reduce/#set-the-aggregation-window) pour plus d'informations.
+  - Stockée dans la variable d'environnement `DD_OP_REDUCE_WINDOW_SECS`.
+  - Nécessite la version 2.25.0 ou ultérieure de Worker.
+
 {{% /tab %}}
 {{% tab "Destinations" %}}
 
@@ -84,6 +109,9 @@ Certains composants d'Observability Pipelines nécessitent la configuration de v
 
 ### Amazon Security Lake {#amazon-security-lake}
 {{% observability_pipelines/configure_existing_pipelines/destination_env_vars/amazon_security_lake %}}
+
+### Azure Data Explorer {#azure-data-explorer}
+{{% observability_pipelines/configure_existing_pipelines/destination_env_vars/azure_data_explorer %}}
 
 ### CrowdStrike NG-SIEM {#crowdstrike-ng-siem}
 {{% observability_pipelines/configure_existing_pipelines/destination_env_vars/crowdstrike_ng_siem %}}
@@ -128,6 +156,12 @@ Certains composants d'Observability Pipelines nécessitent la configuration de v
 
 ### OpenSearch {#opensearch}
 {{% observability_pipelines/configure_existing_pipelines/destination_env_vars/opensearch %}}
+
+### OpenTelemetry {#opentelemetry-1}
+{{% observability_pipelines/configure_existing_pipelines/destination_env_vars/opentelemetry_metrics %}}
+
+### Prometheus {#prometheus-1}
+{{% observability_pipelines/configure_existing_pipelines/destination_env_vars/prometheus %}}
 
 ### SentinelOne {#sentinelone}
 {{% observability_pipelines/configure_existing_pipelines/destination_env_vars/sentinelone %}}

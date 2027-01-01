@@ -25,9 +25,9 @@ title: 사용량 속성
 
 이 기능은 계측 중에 태그를 지정할 수 없는 제품 사용량은 지원하지 않습니다. 예를 들어 Incident Management Users, Parallel Testing Slots, Audit Trail 등이 있습니다.
 
-**참고**: 팀 또는 기타 조직 태그별로 CI Pipeline 및 Test Optimization 청구 내역을 분석하려면 CI Visibility 청구 문서의 [Billing enrichment][5]를 참조하세요.
+**참고**: 팀 또는 기타 조직 태그별로 CI Pipeline 및 Test Optimization 청구 내역을 분석하려면 CI/CD Optimization 청구 문서의 [Billing enrichment][5]를 참조하십시오.
 
-## 시작 {#getting-started}
+## 시작하기 {#getting-started}
 
 관리자가 일일 데이터 수신을 시작하려면 태그를 선택하여 보고서를 작성해야 합니다.
 

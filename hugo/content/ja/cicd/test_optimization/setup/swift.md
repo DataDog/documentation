@@ -12,7 +12,7 @@ further_reading:
   text: テスト結果とパフォーマンスの確認
 - link: /tests/test_impact_analysis/setup/swift
   tag: ドキュメント
-  text: テストインパクト分析でテストジョブを高速化する
+  text: Test Impact Analysis によるテストジョブの高速化
 - link: /tests/troubleshooting/
   tag: ドキュメント
   text: テスト最適化のトラブルシューティング
@@ -40,34 +40,34 @@ type: multi-code-lang
 
 サポートされているテストフレームワーク:
 
-| フレームワーク     | SDK (ソフトウェア開発キット) のバージョン  | サポートレベル                                     |
+| フレームワーク     | SDK バージョン  | サポートレベル                                     |
 | ------------- | ------------ | ------------------------------------------------- |
 | XCTest        | すべてのバージョン | 完全サポート                                      |
 | Swift Testing | >= 2.7.0     | 2.7.1 以降は完全サポート、2.7.0 では観測のみ |
 
 ## Swift テスト SDK のインストール {#installing-the-swift-testing-sdk}
 
-テストフレームワークをインストールするには、3 つの方法があります。
+テストフレームワークをインストールする方法は 2 つあります。
 
 {{< tabs >}}
 {{% tab "Swift Package Manager" %}}
 
-### Xcode プロジェクトを使用する場合 {#using-xcode-project}
+### Xcode プロジェクトの使用 {#using-xcode-project}
 
 1. プロジェクトに `dd-sdk-swift-testing` パッケージを追加します。[`https://github.com/DataDog/dd-sdk-swift-testing`][1] にあります。
 
 {{< img src="continuous_integration/swift_package.png" alt="Swift Package" >}}
 
 
-2. パッケージのライブラリ `DatadogSDKTesting` をテストターゲットにリンクします。
+2. パッケージから `DatadogSDKTesting` ライブラリをテストターゲットにリンクします。
 
-{{< img src="continuous_integration/swift_link2.png" alt="Swift SPM (Swift Package Manager) のリンク" >}}
+{{< img src="continuous_integration/swift_link2.png" alt="Swift SPM のリンク" >}}
 
-3. UI (ユーザーインターフェース) テストを実行し、RUM (リアルユーザーモニタリング) を使用しない場合は、テストを実行するアプリケーションにも依存関係を追加します。
+3. UI テストを実行し、RUM を使用しない場合は、テストを実行するアプリケーションにも依存関係を追加します。
 
-### Swift Package プロジェクトを使用する場合 {#using-swift-package-project}
+### Swift Package プロジェクトの使用 {#using-swift-package-project}
 
-1. パッケージの依存関係配列に `dd-sdk-swift-testing` を追加します。例:
+1. パッケージの依存関係配列に `dd-sdk-swift-testing` を追加します。例: 
 
 {{< code-block lang="swift" >}}
 .package(url: "https://github.com/DataDog/dd-sdk-swift-testing.git", from: "2.5.3")
@@ -81,54 +81,38 @@ type: multi-code-lang
 
 [1]: https://github.com/DataDog/dd-sdk-swift-testing
 {{% /tab %}}
-{{% tab "CocoaPods" %}}
-
-1. `Podfile` のテストターゲットに `DatadogSDKTesting` の依存関係を追加します:
-
-{{< code-block lang="ruby" >}}
-target 'MyApp' do
-  # ...
-
-  target 'MyAppTests' do
-    inherit! :search_paths
-    pod 'DatadogSDKTesting'
-  end
-end
-{{< /code-block >}}
-
-{{% /tab %}}
 {{% tab "フレームワークのリンク" %}}
 
 1. [リリース][1] ページから `DatadogSDKTesting.zip` をダウンロードして解凍します。
 
 2. 生成された XCFramework をコピーし、テストターゲットにリンクします。
 
-{{< img src="continuous_integration/swift_link.png" alt="Swift XCFramework のリンク" >}}
+{{< img src="continuous_integration/swift_link.png" alt="Swift での XCFramework のリンク" >}}
 
 [1]: https://github.com/DataDog/dd-sdk-swift-testing/releases
 {{% /tab %}}
 {{< /tabs >}}
 
-<div class="alert alert-danger">このフレームワークはテスト専用であり、テスト実行時にのみアプリケーションにリンクする必要があります。このフレームワークをユーザーに配布しないでください。</div>
+<div class="alert alert-danger">このフレームワークはテスト専用であり、テスト実行時にのみアプリケーションにリンクする必要があります。このフレームワークをユーザーに配布しないでください。 </div>
 
-## テストのインストゥルメンテーション {#instrumenting-your-tests}
+## テストのインストルメンテーション {#instrumenting-your-tests}
 
 ### Swift Testing フレームワーク {#swift-testing-framework}
 
-Datadog SDK は、バージョン 2.7.0 から Swift Testing フレームワークに対応します(観測のみ)。バージョン 2.7.1 以降は、すべての高度な機能に完全に対応します。
+Datadog SDK は、バージョン 2.7.0 から Swift Testing フレームワークをサポートしており(観測のみ)、バージョン 2.7.1 以降ではすべての高度な機能を完全にサポートしています。
 
 #### Swift Testing の観測の設定 {#setting-up-swift-testing-observation}
 
-Swift Testing テストの観測を有効にするには:
+Swift Testing のテストで観測を有効にするには: 
 
-1. テストのソースファイルに `DatadogSDKTesting` をインポートします:
+1. テストソースファイルに `DatadogSDKTesting` をインポートします: 
 
 {{< code-block lang="swift" >}}
 import DatadogSDKTesting
 import Testing
 {{< /code-block >}}
 
-2. テストスイートまたはスタンドアロンのテスト関数に `.datadogTesting` トレイトを追加します:
+2. テストスイートまたはスタンドアロンのテスト関数に `.datadogTesting` トレイトを追加します: 
 
 {{< code-block lang="swift" >}}
 @Suite(.datadogTesting)
@@ -144,21 +128,21 @@ struct MyTestSuite {
 }
 {{< /code-block >}}
 
-### SDKの設定 {#configuring-sdk}
+### SDK の設定 {#configuring-sdk}
 
-#### Xcodeプロジェクトの使用 {#using-xcode-project-1}
+#### Xcode プロジェクトの使用 {#using-xcode-project-1}
 
-テストのインストゥルメンテーションを有効にするには、[以下に説明する](#using-infoplist-for-configuration)環境変数をテストターゲットまたは `Info.plist` ファイルに追加します。テストプランを使用している場合は、**必ず** {{< ui >}}Expand variables based on{{< /ui >}} または {{< ui >}}Target for Variable Expansion{{< /ui >}} でメインターゲットを選択します:
+テストのインストルメンテーションを有効にするには、以下の環境変数をテストターゲットに追加するか、[以下のように](#using-infoplist-for-configuration) `Info.plist` ファイルに記述します。{{< ui >}}Expand variables based on{{< /ui >}} でメインターゲットを **必ず**選択します。テストプランを使用している場合は、{{< ui >}}Target for Variable Expansion{{< /ui >}} で選択します: 
 
 {{< img src="continuous_integration/swift_env.png" alt="Swift 環境" >}}
 
-<div class="alert alert-danger">環境変数の変数展開にメインターゲットを指定する必要があり、指定しないと変数は有効になりません。</div>
+<div class="alert alert-danger">環境変数の変数展開にメインターゲットを含める必要があります。選択されていない場合、変数は無効になります。</div>
 
-UI テストの場合、フレームワークがこれらの値をアプリケーションに自動的に注入するため、環境変数はテストターゲットにのみ設定する必要があります。
+UIテストの場合、フレームワークが自動的にこれらの値をアプリケーションに注入するため、環境変数はテストターゲットにのみ設定する必要があります。
 
 #### Swift Package プロジェクトの使用 {#using-swift-package-project-1}
 
-テストのインストゥルメンテーションを有効にするには、テストのコマンドライン実行に以下の環境変数を設定する必要があります。あるいは、テストを実行する前に環境に設定するか、コマンドの先頭にそれらを追加することもできます。
+テストのインストルメンテーションを有効にするには、テストのコマンドライン実行に対して以下の環境変数を設定する必要があります。あるいは、テストを実行する前に環境に設定するか、コマンドの先頭にそれらを追加することもできます。
 
 <pre>
 <code>
@@ -171,47 +155,47 @@ DD_TEST_RUNNER=1 DD_API_KEY=<your API_KEY> SRCROOT=$PWD xcodebuild test -scheme 
 </pre>
 
 
-これらの変数をすべてテストターゲットに設定します:
+これらの変数をすべてテストターゲットに設定します: 
 
 `DD_TEST_RUNNER`
-: テストのインストゥルメンテーションを有効または無効にします。テストプロセスの外部(継続的インテグレーション (CI) ビルドなど)で定義された環境変数を使用してテストのインストゥルメンテーションを有効または無効にできるよう、この値を `$(DD_TEST_RUNNER)` に設定します。<br/>
+: テストのインストルメンテーションを有効または無効にします。テストプロセスの外部で定義された環境変数(CI ビルドなど)を使用してテストのインストルメンテーションを有効または無効にできるように、この値を `$(DD_TEST_RUNNER)` に設定します。<br/>
 **デフォルト**: `false`<br/>
 **推奨**: `$(DD_TEST_RUNNER)`
 
 `DD_API_KEY` (必須)
-: テスト結果のアップロードを認証するために使用する [Datadog API キー][2]。<br/>
+: テスト結果のアップロードの認証に使用する [Datadog API キー][2]。<br/>
 **デフォルト**: `(empty)`
 
-`DD_TEST_SESSION_NAME` (任意)
-: テストのグループを識別します(例: `unit-tests`、`integration-tests`、`smoke-tests`)。<br/>
-**デフォルト**: CI ジョブ名とテストコマンド、または CI ジョブ名が取得できない場合はテストコマンド。<br/>
+`DD_TEST_SESSION_NAME` (オプション)
+: テストのグループを識別します(`unit-tests`、`integration-tests`、`smoke-tests` など)。<br/>
+**デフォルト**: CI ジョブ名とテストコマンド。CI ジョブ名が利用できない場合はテストコマンド。<br/>
 **例**: `unit-tests`、`integration-tests`、`smoke-tests`
 
-`DD_SERVICE` (任意)
+`DD_SERVICE` (オプション)
 : テスト対象のサービスまたはライブラリの名前。<br/>
 **デフォルト**: リポジトリ名<br/>
 **例**: `my-ios-app`
 
-`DD_ENV` (任意)
+`DD_ENV` (オプション)
 : テストを実行する環境の名前。<br/>
 **デフォルト**: CI プロバイダーが検出された場合は `ci`、それ以外の場合は `none`。<br/>
 **推奨**: `$(DD_ENV)`<br/>
 **例**: `local`、`ci`
 
 `SRCROOT`
-: プロジェクトの場所へのパス。Xcode を使用している場合は、Xcode によって自動的に設定されるため、値に `$(SRCROOT)` を使用します。<br/>
+: プロジェクトの場所へのパス。Xcode を使用している場合は、自動的に設定されるため、値に `$(SRCROOT)` を使用します。<br/>
 **デフォルト**: `(empty)`<br/>
 **推奨**: `$(SRCROOT)`<br/>
 **例**: `/Users/ci/source/MyApp`
 
-`service` および `env` の予約済みタグの詳細については、[Unified Service Tagging][8] を参照します。
+`service` および `env` の予約タグの詳細については、[Unified Service Tagging][8] を参照してください。
 
-サイトに合わせて `DD_SITE` を設定します({{< region-param key="dd_site_name" >}}):
+サイトの `DD_SITE` を設定します({{< region-param key="dd_site_name" >}}): 
 
-`DD_SITE` (任意)
-: 結果のアップロード先となる [Datadog サイト][3]。<br/>
+`DD_SITE` (オプション)
+: 結果をアップロードする [Datadog サイト][3]。<br/>
 **デフォルト**: `datadoghq.com`<br/>
-**選択したサイト**:{{< region-param key="dd_site" code="true" >}}
+**選択されたサイト**: {{< region-param key="dd_site" code="true" >}}
 
 ## Git メタデータの収集 {#collecting-git-metadata}
 
@@ -219,7 +203,7 @@ DD_TEST_RUNNER=1 DD_API_KEY=<your API_KEY> SRCROOT=$PWD xcodebuild test -scheme 
 
 ### テストの実行 {#running-tests}
 
-インストール後は、`xcodebuild test` コマンドを使用するなどして、通常どおりにテストを実行します。テスト、ネットワークリクエスト、およびアプリケーションのクラッシュは自動的に計測されます。CI でテストを実行する際は、次の例のように環境変数を渡します:
+インストール後は、`xcodebuild test` コマンドを使用するなどして、通常どおりテストを実行します。テスト、ネットワークリクエスト、およびアプリケーションのクラッシュは自動的に計測されます。CI でテストを実行する際は、環境変数を渡します。例: 
 
 <pre>
 <code>
@@ -235,33 +219,33 @@ DD_TEST_RUNNER=1 DD_SITE={{< region-param key="dd_site" >}} xcodebuild \
 
 ### RUM 統合 {#rum-integration}
 
-テスト対象のアプリケーションが RUM で計測されている場合、UI テストの結果と生成された RUM セッションは自動的にリンクされます。RUM の詳細については、[RUM iOS Integration][4] ガイドを参照します。iOS RUM バージョン 1.10 以上が必要です。
+テスト対象のアプリケーションが RUM を使用して計測されている場合、UI テストの結果と生成された RUM セッションが自動的にリンクされます。RUM の詳細については、[RUM iOS 統合][4] ガイドを参照してください。iOS RUM バージョン 1.10 以上が必要です。
 
-フレームワークがこれらの値をアプリケーションに自動的に注入するため、環境変数はテストターゲットにのみ設定する必要があります。
+フレームワークが自動的にこれらの値をアプリケーションに注入するため、環境変数はテストターゲットにのみ設定する必要があります。
 
 ### テスト最適化 SDK {#test-optimisation-sdk}
 
 RUM を使用しない場合は、アプリケーションターゲットを Test SDK にリンクできます。SDK はアプリケーションに自動計測を追加し、ネットワークリクエストとログを収集して、それらをテストトレースに添付します。
 
-フレームワークがこれらの値をアプリケーションに自動的に注入するため、環境変数はテストターゲットにのみ設定する必要があります。
+フレームワークが自動的にこれらの値をアプリケーションに注入するため、環境変数はテストターゲットにのみ設定する必要があります。
 
 ## 追加のオプション設定 {#additional-optional-configuration}
 
-以下の設定項目について:
- - `Boolean` 変数には、: `1`、`0`、`true`、`false`、`YES`、または `NO` のいずれかを使用できます
+以下の設定項目について: 
+ - `Boolean` 変数は、: `1`、`0`、`true`、`false`、`YES`、または `NO` のいずれかを使用できます
  - `String` リスト変数は、`,` または `;` で区切られた要素のリストを受け入れます
 
 ### 自動計測の有効化 {#enabling-auto-instrumentation}
 
 `DD_ENABLE_STDOUT_INSTRUMENTATION`
-: `stdout`(例: `print()`)に書き込まれたメッセージをキャプチャし、ログとして報告します。これによって請求額に影響が出る可能性があります。(ブール値)
+: `stdout` (例: `print()`)に書き込まれたメッセージをキャプチャし、ログとして報告します。これは請求額に影響する可能性があります。(ブール値)
 
 `DD_ENABLE_STDERR_INSTRUMENTATION`
-: `stderr`(例: `NSLog()`、UITest ステップ)に書き込まれたメッセージをキャプチャし、ログとして報告します。これによって請求額に影響が出る可能性があります。(ブール値)
+: `stderr` (例: `NSLog()`、UITest ステップ)に書き込まれたメッセージをキャプチャし、ログとして報告します。これは請求額に影響する可能性があります。(ブール値)
 
 ### 自動計測の無効化 {#disabling-auto-instrumentation}
 
-フレームワークはサポートされているすべてのライブラリの自動計測を有効にしますが、場合によってはこれが望ましくないこともあります。特定のライブラリの自動計測は、以下の環境変数を設定するか(`Info.plist` ファイルでの設定については [以下の説明](#using-infoplist-for-configuration)を参照)、無効にできます:
+フレームワークはサポートされているすべてのライブラリの自動計測を有効にしますが、場合によってはこれが望ましくないこともあります。特定のライブラリの自動計測を無効にするには、以下の環境変数を設定します(または、[後述する](#using-infoplist-for-configuration)方法で `Info.plist` ファイルに設定します): 
 
 `DD_DISABLE_NETWORK_INSTRUMENTATION`
 : すべてのネットワーク計測を無効にします(ブール値)
@@ -270,15 +254,15 @@ RUM を使用しない場合は、アプリケーションターゲットを Tes
 : RUM Sessions との統合を無効にします(ブール値)
 
 `DD_DISABLE_SOURCE_LOCATION`
-: テストのソースコードの場所と Codeowners を無効にします(ブール値)
+: テストソースコードの場所と Codeowners を無効にします(ブール値)
 
 `DD_DISABLE_CRASH_HANDLER`
 : クラッシュの処理と報告を無効にします。(ブール値)
-<div class="alert alert-danger">クラッシュレポートを無効にすると、クラッシュしたテストは一切報告されず、テスト失敗としても表示されません。テストのいずれかでクラッシュ処理を無効にする必要がある場合は、他のテストのクラッシュ処理を無効にしないよう、それらを別のターゲットとして実行します。</div>
+<div class="alert alert-danger">クラッシュ報告を無効にすると、クラッシュしたテストは一切報告されず、テスト失敗としても表示されません。テストのいずれかでクラッシュ処理を無効にする必要がある場合は、それらを別のターゲットとして実行し、他のテストで無効にならないようにしてください。</div>
 
-### ネットワーク自動計測 {#network-auto-instrumentation}
+### ネットワークの自動計測 {#network-auto-instrumentation}
 
-ネットワーク自動計測については、以下の追加設定を構成できます。
+ネットワークの自動計測については、以下の追加設定を構成できます。
 
 `DD_DISABLE_HEADERS_INJECTION`
 : トレーシングヘッダーの挿入をすべて無効にします(ブール値)
@@ -287,10 +271,10 @@ RUM を使用しない場合は、アプリケーションターゲットを Tes
 : ログに記録する特定の追加ヘッダー(文字列リスト)
 
 `DD_EXCLUDED_URLS`
-: ログに記録せず、ヘッダーも挿入しない URL(文字列リスト)
+: ログに記録せず、ヘッダーも挿入しない URL (文字列リスト)
 
 `DD_ENABLE_RECORD_PAYLOAD`
-: リクエストとレスポンスのペイロードの一部(1024 バイト)の報告を有効にします(ブール値)
+: リクエストとレスポンスのペイロードの一部(1024 bytes)の報告を有効にします(ブール値)
 
 `DD_MAX_PAYLOAD_SIZE`
 : ペイロードから報告される最大サイズを設定します。デフォルト `1024` (整数)
@@ -299,38 +283,38 @@ RUM を使用しない場合は、アプリケーションターゲットを Tes
 : ネットワークスパン内のコールスタック情報を無効にします(ブール値)
 
 `DD_ENABLE_NETWORK_CALL_STACK_SYMBOLICATED`
-: メソッド名だけでなく、正確なファイル名と行情報を含むコールスタック情報を表示します。テストのパフォーマンスに影響する可能性があります(ブール値)
+: メソッド名だけでなく、正確なファイル名と行情報を含むコールスタック情報を表示します。テストのパフォーマンスに影響を与える可能性があります(ブール値)
 
 ### インフラストラクチャとテストの関連付け {#infrastructure-test-correlation}
 
-独自のインフラストラクチャ(macOS またはシミュレーターでのテスト)でテストを実行している場合は、Datadog Agent をインストールして以下を設定することで、テストとインフラストラクチャのメトリクスを関連付けることができます:
+独自のインフラストラクチャ(macOS またはシミュレーターでのテスト)でテストを実行している場合は、Datadog Agent をインストールし、以下を設定することで、テストとインフラストラクチャのメトリクスを関連付けることができます。
 
 `DD_CIVISIBILITY_REPORT_HOSTNAME`
 : テストを起動するマシンのホスト名を報告します(ブール値)
 
-また、モジュール `DatadogSDKTesting` をインポートしてクラス `DDInstrumentationControl` を使用すると、Swift または Objective-C から一部のテストで特定の自動計測を無効または有効にできます。
+また、モジュール `DatadogSDKTesting` をインポートし、クラス `DDInstrumentationControl` を使用することで、Swift または Objective-C から一部のテストにおける特定の自動計測を無効化または有効化することもできます。
 
 ## カスタムタグ {#custom-tags}
 
 ### 環境変数 {#environment-variables}
 
-`DD_TAGS` 環境変数を使用できます(または、`Info.plist` ファイルで [以下の説明](#using-infoplist-for-configuration)に従って設定できます)。スペースで区切られた `key:tag` のペアが含まれている必要があります。例：
+`DD_TAGS` 環境変数を使用できます(または、[以下で説明する](#using-infoplist-for-configuration)ように `Info.plist` ファイルでも設定できます)。これには、スペースで区切られた `key:tag` のペアを含める必要があります。例: 
 {{< code-block lang="bash" >}}
 DD_TAGS=tag-key-0:tag-value-0 tag-key-1:tag-value-1
 {{< /code-block >}}
 
-いずれかの値が `$` 文字で始まる場合、その値は同じ名前の環境変数(存在する場合)に置き換えられます。例えば:
+値のいずれかが `$` 文字で始まる場合、同名の環境変数が存在すれば、その値に置き換えられます。例: 
 {{< code-block lang="bash" >}}
 DD_TAGS=home:$HOME
 {{< /code-block >}}
 
-`$` 文字を使用すると、値に環境変数でサポートされていない文字(`a-z`、`A-Z`、または `_`)が含まれている場合でも、値の先頭にある環境変数を置き換えることができます。例えば:
+`$` 文字を使用すると、値に環境変数でサポートされていない文字(`a-z`、`A-Z` または `_`)が含まれている場合でも、値の先頭にある環境変数を置き換えることができます。例: 
 {{< code-block lang="bash" >}}
 FOO = BAR
 DD_TAGS=key1:$FOO-v1 // expected: key1:BAR-v1
 {{< /code-block >}}
 
-### テストメソッド内{#inside-a-test-method}
+### テストメソッド内 {#inside-a-test-method}
 
 テストメソッド内にカスタムタグを追加できます。静的プロパティ `DDTest.current` は、テストメソッドのスコープ内で呼び出された場合、現在のテストインスタンスを返します。
 
@@ -345,7 +329,7 @@ DDTest.current?.setTag(key: "key1", value: "value1")
 
 **注**: OpenTelemetry の使用は Swift でのみサポートされています。
 
-Datadog Swift テストフレームワークは、内部でトレーシング技術として [OpenTelemetry][6] を使用しています。`DDInstrumentationControl.openTelemetryTracer` を使用して OpenTelemetry トレーサーにアクセスし、任意の OpenTelemetry API を使用できます。例えば、タグや属性を追加するには次のようにします。
+Datadog Swift テストフレームワークは、内部でトレーシング技術として [OpenTelemetry][6] を使用しています。`DDInstrumentationControl.openTelemetryTracer` を使用して OpenTelemetry トレーサーにアクセスし、任意の OpenTelemetry API を使用できます。例として、タグや属性を追加するには: 
 
 {{< code-block lang="swift" >}}
 import DatadogSDKTesting
@@ -359,17 +343,17 @@ span?.end()
 
 テストターゲットは `opentelemetry-swift` と明示的にリンクする必要があります。
 
-### コードカバレッジのレポート{#reporting-code-coverage}
+### コードカバレッジのレポート {#reporting-code-coverage}
 
-コードカバレッジが利用可能な場合、Datadog SDK (v2.2.7+)はテストセッションのコードカバレッジを `test.code_coverage.lines_pct` タグで報告します。
+コードカバレッジが利用可能な場合、Datadog SDK (v2.2.7+)はテストセッションのコードカバレッジを `test.code_coverage.lines_pct` タグとして報告します。
 
-Xcode では、プロジェクトの設定に応じて、テストプランまたはテストスキームでコードカバレッジの収集を有効にできます。
+Xcode では、プロジェクト構成に応じて、テストプランまたはテストスキームでコードカバレッジの収集を有効にできます。
 
-テストセッションの {{< ui >}}Coverage{{< /ui >}} タブで、テストカバレッジの推移を確認できます。
+テストセッションの {{< ui >}}Coverage{{< /ui >}} タブでテストカバレッジの推移を確認できます。
 
-## Info.plist を使用した設定{#using-infoplist-for-configuration}
+## Info.plist を使用した設定 {#using-infoplist-for-configuration}
 
-環境変数を設定する代わりに、すべての設定値をテストバンドル(アプリバンドルではありません)の `Info.plist` ファイルに追加して指定できます。同じ設定が環境変数と `Info.plist` ファイルの両方で設定されている場合、環境変数が優先されます。
+環境変数を設定する代わりに、すべての設定値をテストバンドル(アプリバンドルではありません)の `Info.plist` ファイルに追加することで指定できます。同じ設定が環境変数と `Info.plist` ファイルの両方で設定されている場合、環境変数が優先されます。
 
 ## CI プロバイダーの環境変数 {#ci-provider-environment-variables}
 
@@ -386,7 +370,7 @@ Xcode では、プロジェクトの設定に応じて、テストプランま�
 | `JOB_NAME`           | `$(JOB_NAME)`          |
 | `DD_CUSTOM_TRACE_ID` | `$(DD_CUSTOM_TRACE_ID)`|
 
-物理デバイスでのテスト用の追加の Git 設定:
+物理デバイステスト用の追加の Git 設定: 
 
 | 環境変数 | 値           |
 | -------------------- | --------------- |
@@ -407,7 +391,7 @@ Xcode では、プロジェクトの設定に応じて、テストプランま�
 | `CIRCLE_WORKFLOW_ID`       | `$(CIRCLE_WORKFLOW_ID)`       |
 | `CIRCLE_PROJECT_REPONAME`  | `$(CIRCLE_PROJECT_REPONAME)`  |
 
-物理デバイスでのテスト用の追加の Git 設定:
+物理デバイステスト用の追加の Git 設定: 
 
 | 環境変数    | 値                      |
 | ----------------------- | -------------------------- |
@@ -433,7 +417,7 @@ Xcode では、プロジェクトの設定に応じて、テストプランま�
 | `CI_PROJECT_URL`     | `$(CI_PROJECT_URL)`  |
 
 
-物理デバイスでのテスト用の追加の Git 設定:
+物理デバイステスト用の追加の Git 設定: 
 
 | 環境変数 | 値                  |
 | -------------------- | ---------------------- |
@@ -459,7 +443,7 @@ Xcode では、プロジェクトの設定に応じて、テストプランま�
 | `TRAVIS_REPO_SLUG`         | `$(TRAVIS_REPO_SLUG)`         |
 | `TRAVIS_PULL_REQUEST_SLUG` | `$(TRAVIS_PULL_REQUEST_SLUG)` |
 
-物理デバイスでのテスト用の追加の Git 設定:
+物理デバイステスト用の追加の Git 設定: 
 
 | 環境変数         | 値                           |
 | ---------------------------- | ------------------------------- |
@@ -483,7 +467,7 @@ Xcode では、プロジェクトの設定に応じて、テストプランま�
 | `GITHUB_SERVER_URL`  | `$(GITHUB_SERVER_URL)`  |
 | `GITHUB_RUN_ATTEMPT` | `$(GITHUB_RUN_ATTEMPT)` |
 
-物理デバイスでのテスト用の追加の Git 設定:
+物理デバイステスト用の追加の Git 設定: 
 
 | 環境変数 | 値                  |
 | -------------------- | ---------------------- |
@@ -504,7 +488,7 @@ Xcode では、プロジェクトの設定に応じて、テストプランま�
 | `BUILDKITE_PIPELINE_SLUG`       | `$(BUILDKITE_PIPELINE_SLUG)`       |
 | `BUILDKITE_JOB_ID`              | `$(BUILDKITE_JOB_ID)`              |
 
-物理デバイスでのテスト用の追加の Git 設定:
+物理デバイステスト用の追加の Git 設定: 
 
 | 環境変数           | 値                             |
 | ------------------------------ | --------------------------------- |
@@ -526,7 +510,7 @@ Xcode では、プロジェクトの設定に応じて、テストプランま�
 | `BITBUCKET_PIPELINE_UUID`  | `$(BITBUCKET_PIPELINE_UUID)`  |
 | `BITBUCKET_REPO_FULL_NAME` | `$(BITBUCKET_REPO_FULL_NAME)` |
 
-物理デバイスのテストに使用する追加の Git 設定
+物理デバイステスト用の追加の Git 設定: 
 
 | 環境変数       | 値                         |
 | -------------------------- | ----------------------------- |
@@ -547,7 +531,7 @@ Xcode では、プロジェクトの設定に応じて、テストプランま�
 | `APPVEYOR_REPO_TAG_NAME` | `$(APPVEYOR_REPO_TAG_NAME)` |
 | `APPVEYOR_REPO_NAME`     | `$(APPVEYOR_REPO_NAME)`     |
 
-物理デバイスのテストに使用する追加の Git 設定
+物理デバイステスト用の追加の Git 設定
 
 | 環境変数                     | 値                                       |
 | ---------------------------------------- | ------------------------------------------- |
@@ -574,7 +558,7 @@ Xcode では、プロジェクトの設定に応じて、テストプランま�
 | `SYSTEM_JOBDISPLAYNAME`          | `$(SYSTEM_JOBDISPLAYNAME)`          |
 | `SYSTEM_STAGEDISPLAYNAME`          | `$(SYSTEM_STAGEDISPLAYNAME)`          |
 
-物理デバイスのテストに使用する追加の Git 設定
+物理デバイステスト用の追加の Git 設定
 
 | 環境変数                     | 値                                       |
 | ---------------------------------------- | ------------------------------------------- |
@@ -599,7 +583,7 @@ Xcode では、プロジェクトの設定に応じて、テストプランま�
 | `BITRISE_BUILD_NUMBER` | `$(BITRISE_BUILD_NUMBER)` |
 | `BITRISE_BUILD_URL`    | `$(BITRISE_BUILD_URL)`    |
 
-物理デバイスのテストに使用する追加の Git 設定
+物理デバイステスト用の追加の Git 設定
 
 | 環境変数               | 値                                 |
 | ---------------------------------- | ------------------------------------- |
@@ -636,19 +620,19 @@ Xcode では、プロジェクトの設定に応じて、テストプランま�
 
 ## ベストプラクティス {#best-practices}
 
-テストフレームワークと Test Optimization を最大限に活用するために、以下のプラクティスに従います。
+テストフレームワークと Test Optimization を最大限に活用するために、これらのプラクティスに従います。
 
 ### ビルド時にシンボルファイルを生成する {#generate-symbols-file-when-building}
 
-Xcode で `DWARF with dSYM File` (または `swift` でビルドする場合は `-Xswiftc -debug-info-format=dwarf`) を使用してコードをビルドします
+Xcode で `DWARF with dSYM File` (`swift` でビルドする場合は `-Xswiftc -debug-info-format=dwarf`) を使用してコードをビルドします
 
-テストフレームワークは、クラッシュのシンボル化、テストのソースコード上の位置の報告、コードオーナーの報告など、一部の機能でシンボルファイルを使用します。デバッグシンボルがバイナリに埋め込まれている場合、シンボルファイルは自動的に生成されますが、読み込みに時間がかかることがあります。
+テストフレームワークは、クラッシュのシンボル化、テストソースの場所の報告、コード所有者の報告など、一部の機能にシンボルファイルを使用します。デバッグシンボルがバイナリに埋め込まれている場合、シンボルファイルは自動的に生成されますが、読み込みに追加の時間がかかることがあります。
 
-### macOS での UI(ユーザーインターフェース) テストのサンドボックスを無効にする {#disable-sandbox-for-ui-tests-on-macos}
+### macOS での UI(ユーザーインターフェイス) テストのサンドボックスを無効にする {#disable-sandbox-for-ui-tests-on-macos}
 
-一部の Xcode バージョンでは、UI テストバンドルはデフォルトでサンドボックス付きでビルドされます。サンドボックスの設定により、`xcrun` を使用する一部のシステムコマンドからテストフレームワークを実行できなくなるため、サンドボックスを無効にする必要があります。
+一部の Xcode バージョンでは、UI テストバンドルはデフォルトでサンドボックス付きでビルドされます。サンドボックスに伴う設定により、`xcrun` を使用した一部のシステムコマンドでテストフレームワークを実行できなくなるため、無効にする必要があります。
 
-UI テストランナーバンドルに [Entitlements](エンタイトルメント) を追加し、そこに `App Sandbox = NO` を追加してサンドボックスを無効にします。`.entitlement` ファイルを作成し、それを [Signing Build Settings](署名ビルド設定) に追加することもできます。このファイルには、以下の内容を含める必要があります。
+UI テストランナーバンドルに Entitlements を追加し、そこに `App Sandbox = NO` を追加してサンドボックスを無効にします。`.entitlement` ファイルを作成し、[Signing Build Settings](署名ビルド設定) に追加することもできます。このファイルには、以下の内容を含める必要があります。
 
 {{< code-block lang="xml" >}}
 <key>com.apple.security.app-sandbox</key>
@@ -672,13 +656,13 @@ UI テストランナーバンドルに [Entitlements](エンタイトルメン�
 
 #### `DD_TEST_SESSION_NAME` を使用するタイミング {#when-to-use-dd-test-session-name}
 
-Datadog は、テストセッション間の対応関係を確立するために一連のパラメータを確認します。テストの実行に使用されるテストコマンドもその 1 つです。テストコマンドに一時フォルダのような実行ごとに変化する文字列が含まれている場合、Datadog はそれらのセッションを互いに無関係なものと見なします。例
+Datadog は、テストセッション間の対応関係を確立するために一連のパラメータを確認します。テストを実行するために使用されるテストコマンドもその 1 つです。テストコマンドに一時フォルダのように実行のたびに変化する文字列が含まれている場合、Datadog はそれらのセッションを互いに関連がないものと見なします。例: 
 
 - `swift test --temp-dir=/var/folders/t1/rs2htfh55mz9px2j4prmpg_c0000gq/T`
 
-テストコマンドが実行ごとに異なる場合、Datadog は `DD_TEST_SESSION_NAME` の使用を推奨します。
+Datadog は、テストコマンドが実行ごとに異なる場合、`DD_TEST_SESSION_NAME` の使用を推奨します。
 
-## 参考資料 {#further-reading}
+## 関連記事 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

@@ -18,6 +18,9 @@ further_reading:
 - link: https://docs.datadoghq.com/account_management/plan_and_usage/partner_experience/customer_pricing/
   tag: Documentation
   text: Tarification client
+- link: https://docs.datadoghq.com/account_management/plan_and_usage/partner_experience/customer_contracts/
+  tag: Documentation
+  text: Contrats Clients
 title: Expérience Plan & utilisation pour les partenaires
 ---
 Les partenaires Datadog voient une version adaptée de la page Plan & utilisation conçue pour la gestion de plusieurs organisations clientes. Cette page décrit l'expérience Plan & utilisation disponible pour les partenaires consultant l'interface utilisateur depuis une **organisation d'administration Datadog**.
@@ -26,13 +29,13 @@ Les partenaires Datadog voient une version adaptée de la page Plan & utilisatio
 
 Pour accéder à l'expérience partenaire Plan & utilisation, votre organisation doit être une organisation d'administration Datadog, qui est l'organisation de niveau supérieur que Datadog provisionne pour permettre aux partenaires de gérer leurs comptes clients. Si votre organisation a été configurée via le programme partenaire Datadog et que vous gérez des organisations clientes sous celle-ci, vous utilisez une organisation d'administration Datadog. Pour vérifier, assurez-vous que vous disposez de plusieurs contrats avec Datadog et que vous pouvez consulter les données consolidées de coût et d'utilisation pour l'ensemble de ces contrats dans Plan & utilisation.
 
-**Remarque** : si vous êtes un *client* d'un partenaire Datadog (plutôt que le partenaire lui-même), vous bénéficiez de l'expérience standard Plan & utilisation. Selon votre accord tarifaire avec votre partenaire, il est possible que vous ne voyiez que les données d'utilisation et non les données de coût. Consultez [Plan & utilisation][1] pour plus de détails.
+**Remarque** : si vous êtes un *client* d'un partenaire Datadog (plutôt que le partenaire lui-même), vous bénéficiez de l'expérience standard Plan & utilisation. Selon votre accord tarifaire avec votre partenaire, il est possible que vous ne voyiez que les données d'utilisation et non les données de coût. Consultez [Plan & utilisation][1] pour plus de détails.
 
 Les partenaires doivent disposer du rôle **Datadog Admin**, ou d'un rôle personnalisé avec les autorisations `billing_read` et `usage_read`, pour consulter les données de Plan & utilisation. Il s'agit des mêmes autorisations que celles requises pour les clients directs.
 
 ## Présentation {#overview}
 
-Les partenaires accédant à Plan & utilisation depuis leur organisation d'administration Datadog voient les données de coût et d'utilisation de l'ensemble de leurs organisations clientes. Seul l'onglet **Utilisation et coût** est disponible dans la vue partenaire ; les onglets Plan, Historique de facturation et Notifications d'utilisation ne sont pas affichés.
+Les partenaires accédant à Plan & utilisation depuis leur organisation d'administration Datadog voient les données de coût et d'utilisation de l'ensemble de leurs organisations clientes. La vue partenaire propose l'onglet **Usage & Cost** ainsi que les onglets réservés aux partenaires **Customer Pricing** et **Customer Contracts**. Les onglets Plan, Billing History et Usage Notifications ne sont pas affichés.
 
 ### Détails des coûts {#cost-details}
 
@@ -54,6 +57,10 @@ Les fonctionnalités suivantes sont disponibles uniquement pour les partenaires 
 
 Définissez des tarifs spécifiques aux clients afin que vos clients revendeurs puissent voir leurs coûts Datadog estimés dans leur propre organisation. Consultez [Tarification client][12] pour les étapes de configuration.
 
+### Contrats clients {#customer-contracts}
+
+Consultez au même endroit votre portefeuille de contrats avec vos clients finaux, notamment les revenus récurrents, les dates de renouvellement, les soldes restant à consommer, les factures, le statut de visibilité des coûts et les contacts des comptes. Consultez [Contrats clients][13].
+
 ## Disponibilité des fonctionnalités {#feature-availability}
 
 Le tableau suivant répertorie chaque fonctionnalité de Plan & Usage et sa disponibilité pour les clients directs et les partenaires consultant depuis une organisation d'administration Datadog.
@@ -65,6 +72,7 @@ Le tableau suivant répertorie chaque fonctionnalité de Plan & Usage et sa disp
 | Résumé de l'utilisation | {{< X >}} | {{< X >}} |  |
 | Endpoints de l'API Cost & usage | {{< X >}} | {{< X >}} | Consultez [Endpoints d'API pris en charge](#supported-api-endpoints) pour la liste complète |
 | [Tarification client][12] | | {{< X >}} | Réservé aux partenaires. Permet la visibilité des coûts pour les clients revendeurs |
+| [Contrats clients][13] | | {{< X >}} | Réservé aux partenaires. Portefeuille de contrats, renouvellements, factures et contacts des comptes |
 | Attribution des coûts | {{< X >}} |  | Les organisations clientes individuelles peuvent accéder à l'attribution des coûts depuis leur propre page [Plan & Usage][1] |
 | Attribution de l'utilisation | {{< X >}} |  | Les organisations clientes individuelles peuvent accéder à l'attribution de l'utilisation depuis leur propre page [Plan & Usage][1] |
 | Tableaux d'utilisation spécifiques aux produits (par exemple, métriques personnalisées, utilisation des logs par index) | {{< X >}} |  | Les organisations clientes individuelles peuvent consulter ces tableaux depuis leur propre page [Usage Details][3] |
@@ -102,3 +110,4 @@ Les partenaires peuvent également accéder aux données de coût et d'utilisati
 [10]: /fr/api/latest/usage-metering/#get-projected-cost-across-your-account
 [11]: /fr/api/latest/usage-metering/#get-usage-across-your-account
 [12]: /fr/account_management/plan_and_usage/partner_experience/customer_pricing/
+[13]: /fr/account_management/plan_and_usage/partner_experience/customer_contracts/

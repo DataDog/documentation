@@ -7,18 +7,12 @@ disable_toc: false
 further_reading:
 - link: /actions/app_builder/build/
   tag: 설명서
-  text: 앱 빌드
+  text: 앱 빌드하기
 - link: /actions/app_builder/expressions/
   tag: 설명서
   text: JavaScript 표현식
 title: 상태 변수
 ---
-{{< site-region region="gov" >}}
-<div class="alert alert-info">
-App Builder는 정부 기관용 Datadog 사이트 US1-FED에서 미리 보기로 제공되고 있습니다.
-</div>
-{{< /site-region >}}
-
 앱 내에 로직을 캡슐화하려면 상태 변수를 사용할 수 있습니다.
 
 ## 상태 변수 생성 {#create-a-state-variable}
@@ -30,7 +24,7 @@ Bits AI를 통해 상태 변수 추가하기
 상태 변수를 수동으로 추가하기
 
 1. 앱에서 {{< ui >}}Data{{< /ui >}} ({{< ui >}}{&nbsp;}{{< /ui >}}) 아이콘을 클릭하여 데이터 탭을 엽니다.
-1. 더하기({{< ui >}}\+{{< /ui >}})를 클릭한 다음 {{< ui >}}Variable{{< /ui >}}을 선택합니다.
+1. 플러스({{< ui >}}\+{{< /ui >}})를 클릭한 다음 {{< ui >}}Variable{{< /ui >}}를 선택합니다.
 1. (선택 사항) 변수 이름을 클릭하고 이름을 변경합니다.
 1. 상태 변수의 초기 값을 정의합니다.
 
@@ -43,7 +37,7 @@ Bits AI를 통해 상태 변수 추가하기
 ### 변수 생성 {#create-the-variables}
 
 1. 앱에서 {{< ui >}}Data{{< /ui >}} ({{< ui >}}{&nbsp;}{{< /ui >}}) 아이콘을 클릭하여 데이터 탭을 엽니다.
-1. 더하기({{< ui >}}\+{{< /ui >}})를 클릭한 다음 {{< ui >}}Variable{{< /ui >}}을 선택합니다.
+1. 플러스({{< ui >}}\+{{< /ui >}})를 클릭한 다음 {{< ui >}}Variable{{< /ui >}}를 선택합니다.
 1. 변수 이름을 `callout_value`로 지정하고 {{< ui >}}Initial Value{{< /ui >}}를 `Pass`로 설정합니다.
 1. 더하기({{< ui >}}\+{{< /ui >}})를 클릭하여 다른 변수를 생성합니다.
 1. 이 변수 이름을 `callout_color`로 지정하고 {{< ui >}}Initial Value{{< /ui >}}를 `green`으로 설정합니다.

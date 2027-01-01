@@ -100,6 +100,8 @@ StackSet은 AWS 계정에서 로그 전달을 설정하지 않습니다. 로그�
 
 ## AWS 통합 제거 {#uninstall-aws-integration}
 
+이 계정들의 리소스에 [Datadog 계측][11]을 설치했다면 먼저 제거하십시오. Datadog은 통합 IAM 역할을 사용하여 계측을 제거합니다. StackInstances가 삭제된 후에는 Datadog이 리소스에 접근할 수 없으며, Datadog이 추가한 Agent, Lambda layers 및 함수 구성은 그대로 유지됩니다. 각 계정에 대해 [통합 제거][12]에 설명된 대로 Fleet Automation에서 계측을 제거한 다음, 여기로 돌아와 StackInstances 및 StackSet을 삭제하십시오.
+
 Organization의 모든 AWS 계정 및 리전에서 AWS 통합을 제거하려면 먼저 모든 StackInstances를 삭제한 다음 StackSet을 삭제하세요. [스택 세트 삭제][7]에 설명된 단계에 따라 생성된 StackInstances와 StackSet을 삭제하세요. 
 
 ## 추가 자료 {#further-reading}
@@ -116,3 +118,5 @@ Organization의 모든 AWS 계정 및 리전에서 AWS 통합을 제거하려면
 [8]: https://docs.datadoghq.com/ko/integrations/amazon_web_services/
 [9]: https://docs.datadoghq.com/ko/integrations/guide/amazon_cloudformation/
 [10]: https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_DeploymentTargets.html
+[11]: /ko/integrations/guide/aws-agent-installation/
+[12]: /ko/getting_started/integrations/aws/#remove-the-integration

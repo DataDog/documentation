@@ -31,6 +31,9 @@ This page explains how to:
 - Catch plan regressions in CI
 - Experiment with data model changes
 
+{{< youtube id="4sp46qkClKc" title="How to Test PostgreSQL Changes Without Touching Production with Datadog DBM Workbench" >}}
+<br/>
+
 ## Requirements
 
 - A Postgres database monitored by [Database Monitoring][5].

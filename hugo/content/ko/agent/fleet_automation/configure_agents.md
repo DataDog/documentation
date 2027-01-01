@@ -7,7 +7,6 @@ further_reading:
 - link: /api/latest/fleet-automation/
   tag: 문서
   text: Fleet Automation API
-site_support_id: fleet-automation-standard-features
 title: Agent 구성
 ---
 [Fleet Automation][3]을 사용하여 규모에 맞게 Datadog Agent 구성을 롤아웃하고 관리하세요. UI에서 가이드가 있는 워크플로를 통해, 또는 사용자 지정 YAML 파일을 사용해 구성 변경 사항을 적용합니다. 구성 업데이트를 [Fleet Automation API를 통해](#configure-agents-with-the-api) 적용할 수도 있습니다. Fleet Automation으로 관리할 수 있는 Agent 설정은 [지원되는 datadog.yaml 구성 필드][11]를 참조하세요.

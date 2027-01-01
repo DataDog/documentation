@@ -5,24 +5,24 @@ title: Extensión de APM de .NET para Azure Functions
 
 La extensión de APM de .NET de Datadog proporciona rastreo de APM completo para Azure Functions de .NET que se ejecutan en Windows con un plan Dedicated (App Service) o Premium.
 
-**Requisitos:**
+**Requisitos**
 - Tiempo de ejecución de .NET
 - SO Windows
 - Plan de alojamiento Dedicated (App Service) o Premium
-- Una ranura de implementación (muy recomendada; necesaria para instalaciones y actualizaciones confiables)
+- Una ranura de implementación (altamente recomendada; necesaria para instalaciones y actualizaciones confiables)
 
-Para todas las demás configuraciones de Azure Functions (diferente tiempo de ejecución, SO o plan de alojamiento), utilice la [capa de compatibilidad de Serverless][1].
+Para todas las demás configuraciones de Azure Functions (diferente tiempo de ejecución, SO o plan de alojamiento), utilice la [capa de compatibilidad Serverless][1].
 
 Si aún no lo ha hecho, configure primero la [integración de Datadog-Azure][2].
 
 ## Instalación {#installation}
 
-<div class="alert alert-warning">Tanto la instalación inicial como las actualizaciones requieren que la aplicación esté completamente detenida. Si está utilizando una ranura de implementación, instale la extensión en la ranura y luego intercámbiela con producción. <code>WEBSITE_PRIVATE_EXTENSIONS=0</code> es necesario en la ranura para evitar fallos de MoveDirectory, pero también impide que el tiempo de ejecución cargue extensiones privadas. La extensión se activará después de que intercambie la ranura con producción. No establezca <code>WEBSITE_PRIVATE_EXTENSIONS=0</code> en producción.</div>
+<div class="alert alert-warning">Tanto la instalación inicial como las actualizaciones requieren que la aplicación esté completamente detenida. Si está utilizando una ranura de implementación, instale la extensión en esa ranura y luego intercámbiela con la de producción. <code>WEBSITE_PRIVATE_EXTENSIONS=0</code> es necesario en la ranura para evitar errores de MoveDirectory, pero también evita que el tiempo de ejecución cargue extensiones privadas. La extensión se activará después de que intercambie la ranura con la de producción. No establezca <code>WEBSITE_PRIVATE_EXTENSIONS=0</code> en producción.</div>
 
 {{< tabs >}}
 {{% tab "Bicep" %}}
 
-Utilice la [plantilla de Bicep para ranuras de Function App](https://github.com/DataDog/datadog-aas-extension/tree/master/install-templates/install-function-app-slot.bicep):
+Utilice la [plantilla de Bicep de la ranura de Function App](https://github.com/DataDog/datadog-aas-extension/tree/master/install-templates/install-function-app-slot.bicep):
 
 ```bicep
 // Version: 1.0.0
@@ -86,26 +86,26 @@ resource datadogExtension 'Microsoft.Web/sites/slots/siteextensions@2025-03-01' 
 }
 ```
 
-Desplegar:
+Implemente:
 
 ```shell
 az deployment group create --resource-group <RESOURCE GROUP> --template-file install-function-app-slot.bicep
 ```
 
-**Nota:** El recurso `slotConfigNames` reemplaza por completo la lista de configuraciones persistentes, por lo que debe incluir todas las configuraciones existentes de la aplicación de la ranura en la matriz `appSettings`. Pase los nombres de las configuraciones persistentes existentes de la ranura en `existingStickyAppSettingNames` o pase `[]` para una aplicación nueva. Cualquier nombre omitido en `existingStickyAppSettingNames` dejará de ser persistente.
+**Nota:** El recurso `slotConfigNames` reemplaza por completo la lista de configuraciones persistentes, por lo que debe incluir todas las configuraciones existentes de la aplicación en la ranura en la matriz `appSettings`. Proporcione en `existingStickyAppSettingNames` los nombres de las configuraciones persistentes existentes de la ranura o proporcione `[]` si se trata de una aplicación nueva. Cualquier nombre omitido en `existingStickyAppSettingNames` dejará de ser persistente.
 
-Una vez completada la implementación, intercambie la ranura con producción:
+Una vez completada la implementación, intercambie la ranura con la de producción:
 
 ```shell
 az webapp deployment slot swap --resource-group <RESOURCE GROUP> --name <SITE_NAME> --slot <SLOT_NAME> --target-slot production
 ```
 
-**La extensión solo se carga después del intercambio.** Debido a que configuramos `WEBSITE_PRIVATE_EXTENSIONS=0`, el entorno de ejecución no carga extensiones privadas. El entorno de producción no debe tener `WEBSITE_PRIVATE_EXTENSIONS=0`. El entorno de producción cargará la extensión y enviará datos según lo previsto.
+**La extensión solo se carga después del intercambio.** Debido a que configuramos `WEBSITE_PRIVATE_EXTENSIONS=0`, el tiempo de ejecución no carga extensiones privadas. El entorno de producción no debe tener `WEBSITE_PRIVATE_EXTENSIONS=0`. El entorno de producción cargará la extensión y enviará datos según lo previsto.
 
 {{% /tab %}}
 {{% tab "Plantilla ARM" %}}
 
-Utilice la [plantilla ARM para ranuras de Function App](https://github.com/DataDog/datadog-aas-extension/tree/master/install-templates/install-function-app-slot.json):
+Utilice la [plantilla ARM de la ranura de Function App](https://github.com/DataDog/datadog-aas-extension/tree/master/install-templates/install-function-app-slot.json):
 
 ```jsonc
 {
@@ -191,13 +191,13 @@ Utilice la [plantilla ARM para ranuras de Function App](https://github.com/DataD
 }
 ```
 
-Desplegar:
+Implemente:
 
 ```bash
 az deployment group create --resource-group <RESOURCE GROUP> --template-file install-function-app-slot.json
 ```
 
-**Nota:** El recurso `slotConfigNames` reemplaza por completo la lista de configuraciones persistentes, por lo que debe incluir todas las configuraciones existentes de la aplicación de la ranura en la matriz `appSettings`. Pase los nombres de las configuraciones persistentes existentes de la ranura en `existingStickyAppSettingNames` o pase `[]` para una aplicación nueva. Cualquier nombre omitido en `existingStickyAppSettingNames` dejará de ser persistente.
+**Nota:** El recurso `slotConfigNames` reemplaza por completo la lista de configuraciones persistentes, por lo que debe incluir todas las configuraciones existentes de la aplicación en la ranura en la matriz `appSettings`. Proporcione en `existingStickyAppSettingNames` los nombres de las configuraciones persistentes existentes de la ranura o proporcione `[]` si se trata de una aplicación nueva. Cualquier nombre omitido en `existingStickyAppSettingNames` dejará de estar marcado como persistente.
 
 Una vez completada la implementación, intercambie la ranura con la de producción:
 
@@ -205,18 +205,18 @@ Una vez completada la implementación, intercambie la ranura con la de producci�
 az webapp deployment slot swap --resource-group <RESOURCE GROUP> --name <SITE_NAME> --slot <SLOT_NAME> --target-slot production
 ```
 
-**La extensión solo se carga después del intercambio.** Debido a que configuramos `WEBSITE_PRIVATE_EXTENSIONS=0`, el entorno de ejecución no carga extensiones privadas. El entorno de producción no debe tener `WEBSITE_PRIVATE_EXTENSIONS=0`. El entorno de producción cargará la extensión y enviará datos según lo previsto.
+**La extensión solo se carga después del intercambio.** Debido a que configuramos `WEBSITE_PRIVATE_EXTENSIONS=0`, el tiempo de ejecución no carga extensiones privadas. El entorno de producción no debe tener `WEBSITE_PRIVATE_EXTENSIONS=0`. El entorno de producción cargará la extensión y enviará datos según lo previsto.
 
 {{% /tab %}}
 {{% tab "Manual" %}}
 
-1. En [Azure Portal][5], navegue a su Function App y abra {{< ui >}}Deployment slots{{< /ui >}}. Seleccione su ranura de implementación.
+1. En el [Portal de Azure][5], vaya a su Function App y abra {{< ui >}}Deployment slots{{< /ui >}}. Seleccione su ranura de implementación.
 
 2. En la ranura, abra {{< ui >}}Configuration{{< /ui >}} y agregue las siguientes configuraciones de la aplicación:
 
    `WEBSITE_PRIVATE_EXTENSIONS`
    : **Valor**: `0`<br>
-   Evita que el entorno de ejecución de Functions mantenga bloqueos de archivos en `C:\home\SiteExtensions\` durante la instalación de la extensión. Debe marcarse como {{< ui >}}Deployment slot setting{{< /ui >}} (persistente) en el paso 3.<br>
+   Evita que el tiempo de ejecución de Functions mantenga bloqueos de archivos en `C:\home\SiteExtensions\` durante la instalación de la extensión. Debe marcarse como {{< ui >}}Deployment slot setting{{< /ui >}} (persistente) en el paso 3.<br>
 
    `DD_API_KEY`
    : **Valor**: Su [clave de API de Datadog][6].<br>
@@ -233,12 +233,12 @@ az webapp deployment slot swap --resource-group <RESOURCE GROUP> --name <SITE_NA
    `DD_VERSION`
    : **Valor**: La versión de su aplicación.<br>
 
-3. Haga clic en {{< ui >}}Save{{< /ui >}}. Luego, abra {{< ui >}}Configuration{{< /ui >}} → {{< ui >}}General settings{{< /ui >}} → {{< ui >}}Deployment slot settings{{< /ui >}} y marque `WEBSITE_PRIVATE_EXTENSIONS` como una configuración de ranura. Esto garantiza que permanezca en esta ranura después de los intercambios y nunca se propague a producción.
+3. Haga clic en {{< ui >}}Save{{< /ui >}}. Luego abra {{< ui >}}Configuration{{< /ui >}} → {{< ui >}}General settings{{< /ui >}} → {{< ui >}}Deployment slot settings{{< /ui >}} y marque `WEBSITE_PRIVATE_EXTENSIONS` como una configuración de ranura. Esto asegura que permanezca en esta ranura después de los intercambios y nunca se propague a producción.
 
-4. **Detenga la ranura** navegando a la página {{< ui >}}Overview{{< /ui >}} de la ranura y haciendo clic en {{< ui >}}Stop{{< /ui >}}.
+4. **Detenga la ranura**: vaya a la página {{< ui >}}Overview{{< /ui >}} de la ranura y haga clic en {{< ui >}}Stop{{< /ui >}}.
    <div class="alert alert-danger">Debe detener la ranura antes de instalar la extensión.</div>
 
-5. Navegue a {{< ui >}}Extensions{{< /ui >}} y agregue la extensión de Datadog APM para su entorno de ejecución.
+5. Vaya a {{< ui >}}Extensions{{< /ui >}} y agregue la extensión Datadog APM para su tiempo de ejecución.
 
 6. **Inicie la ranura** haciendo clic en {{< ui >}}Start{{< /ui >}} en la página {{< ui >}}Overview{{< /ui >}} de la ranura.
 
@@ -247,7 +247,7 @@ az webapp deployment slot swap --resource-group <RESOURCE GROUP> --name <SITE_NA
    ```shell
    az webapp deployment slot swap --resource-group <RESOURCE GROUP> --name <SITE_NAME> --slot <SLOT_NAME> --target-slot production
    ```
-**La extensión solo se carga después del intercambio.** Debido a que configuramos `WEBSITE_PRIVATE_EXTENSIONS=0`, el entorno de ejecución no carga extensiones privadas. El entorno de producción no debe tener `WEBSITE_PRIVATE_EXTENSIONS=0`. El entorno de producción cargará la extensión y enviará datos según lo previsto.
+**La extensión solo se carga después del intercambio.** Debido a que configuramos `WEBSITE_PRIVATE_EXTENSIONS=0`, el tiempo de ejecución no carga extensiones privadas. El entorno de producción no debe tener `WEBSITE_PRIVATE_EXTENSIONS=0`. El entorno de producción cargará la extensión y enviará datos según lo previsto.
 
 [5]: https://portal.azure.com/
 [6]: /es/account_management/api-app-keys/
@@ -292,7 +292,7 @@ Configure estas variables de entorno en la Configuración de la aplicación de A
 
 **Nota**: La inyección de ID de traza ocurre dentro de su aplicación. Los registros de recursos de Azure son generados por Azure en el plano de administración y, por lo tanto, no incluyen el ID de traza.
 
-**Ejemplo de código:**
+**Ejemplo de código**
 
 Un ejemplo de cómo configurar el registro en una aplicación .NET usando ILogger:
 
@@ -337,7 +337,7 @@ Con el [registro Agentless][6] habilitado, el rastreador de .NET envía estos re
 
 ## Administración programática {#programmatic-management}
 
-Datadog proporciona un script de PowerShell para instalar o actualizar la extensión por aplicación. Este script puede manejar la configuración de variables como `DD_SERVICE` y `DD_ENV`. Cuando se proporciona `-SlotName`, el script aplica automáticamente la configuración persistente de ranura `WEBSITE_PRIVATE_EXTENSIONS=0` antes de detener la aplicación e instalar la extensión. La administración de extensiones mediante scripts le permite [actualizar extensiones de forma masiva por grupo de recursos](#powershell-resource-group) y [designar la instalación de versiones específicas de la extensión de sitio](#powershell-specific-version). También puede usar scripts para agregar la extensión mediante programación en canalizaciones de CI/CD, así como para descubrir y actualizar extensiones que ya están instaladas.
+Datadog proporciona un script de PowerShell para instalar o actualizar la extensión por aplicación. Este script puede manejar la configuración de variables como `DD_SERVICE` y `DD_ENV`. Cuando se proporciona `-SlotName`, el script aplica automáticamente la configuración persistente de la ranura `WEBSITE_PRIVATE_EXTENSIONS=0` antes de detener la aplicación e instalar la extensión. La administración de extensiones mediante scripts le permite [actualizar extensiones de forma masiva por grupo de recursos](#powershell-resource-group) y [designar la instalación de versiones específicas de la extensión de sitio](#powershell-specific-version). También puede usar scripts para agregar la extensión mediante programación en canalizaciones de CI/CD, así como para descubrir y actualizar extensiones que ya están instaladas.
 
 ### Requisitos previos {#prerequisites}
 
@@ -374,19 +374,19 @@ Además, establezca `DATADOG_SITE` en su [sitio de Datadog][32]. `DATADOG_SITE` 
 
 Para apuntar a una ranura de implementación en lugar de a la aplicación principal, agregue `-SlotName <SLOT_NAME>`. En Azure Function Apps, esto también aplica automáticamente la configuración de ranura fija `WEBSITE_PRIVATE_EXTENSIONS=0` para evitar errores de instalación de la extensión.
 
-Después de que el script finalice, intercambie la ranura con la de producción:
+Después de que finalice el script, intercambie la ranura con la de producción:
 
 ```shell
 az webapp deployment slot swap --resource-group <RESOURCE_GROUP_NAME> --name <SITE_NAME> --slot <SLOT_NAME> --target-slot production
 ```
 
-**La extensión solo se carga después del intercambio.** Debido a que configuramos `WEBSITE_PRIVATE_EXTENSIONS=0`, el entorno de ejecución no carga extensiones privadas. El entorno de producción no debe tener `WEBSITE_PRIVATE_EXTENSIONS=0`. El entorno de producción cargará la extensión y enviará datos según lo previsto.
+**La extensión solo se carga después del intercambio.** Debido a que configuramos `WEBSITE_PRIVATE_EXTENSIONS=0`, el tiempo de ejecución no carga extensiones privadas. El entorno de producción no debe tener `WEBSITE_PRIVATE_EXTENSIONS=0`. El entorno de producción cargará la extensión y enviará datos según lo previsto.
 
 [32]: /es/getting_started/site/
 
 ### Actualización de la extensión para un grupo de recursos {#powershell-resource-group}
 
-El script de actualización se aplica a todo un grupo de recursos. Este script actualiza todas las aplicaciones que tengan la extensión instalada. Las aplicaciones que no tienen instalada la extensión de Datadog no se ven afectadas.
+El script de actualización se aplica a todo un grupo de recursos. Este script actualiza todas las aplicaciones que tienen la extensión instalada. Las aplicaciones que no tienen instalada la extensión de Datadog no se ven afectadas.
 
 1. Abra Azure CLI o Azure Cloud Shell.
 2. Descargue el script de actualización mediante el siguiente comando:
@@ -429,36 +429,52 @@ Reemplace `<EXTENSION_VERSION>` con la versión de la extensión que desea insta
 
 ### La instalación de la extensión falla con "Could not execute MoveDirectory" {#extension-install-fails-with-could-not-execute-movedirectory}
 
-Las Azure Function Apps pueden fallar con un error "Could not execute MoveDirectory" durante la instalación de la extensión. Esto sucede porque el entorno de ejecución de Functions mantiene bloqueos de archivos en `C:\home\SiteExtensions\` después de una implementación de código, lo que impide que Kudu mueva la extensión preparada a su lugar.
+Las Azure Function Apps pueden fallar con un error "Could not execute MoveDirectory" durante la instalación de la extensión. Esto sucede porque el tiempo de ejecución de Functions mantiene bloqueos de archivos en `C:\home\SiteExtensions\` después de una implementación de código, lo que impide que Kudu mueva la extensión preparada a su lugar.
 
-La solución consiste en establecer `WEBSITE_PRIVATE_EXTENSIONS=0` como una **configuración persistente de ranura** en la ranura de implementación. Si está utilizando el script de PowerShell con `-SlotName`, la solución alternativa se aplica automáticamente. Si está utilizando ARM o Bicep, confirme que las plantillas anteriores estén implementadas antes de intentar la instalación de la extensión, y que la configuración `WEBSITE_PRIVATE_EXTENSIONS` esté presente y sea persistente en su ranura.
+La solución es establecer `WEBSITE_PRIVATE_EXTENSIONS=0` como una **configuración persistente de ranura** en la ranura de implementación. Si está utilizando el script de PowerShell con `-SlotName`, la solución alternativa se aplica automáticamente. Si está utilizando ARM o Bicep, confirme que las plantillas anteriores estén implementadas antes de intentar la instalación de la extensión y que la configuración `WEBSITE_PRIVATE_EXTENSIONS` esté presente y sea persistente en su ranura.
 
-Después de la instalación, **intercambie la ranura con producción**. La extensión no se cargará en la ranura en sí porque `WEBSITE_PRIVATE_EXTENSIONS=0` impide la carga de extensiones privadas; esto es lo esperado. La telemetría solo comienza después del intercambio, cuando se instala la extensión en producción.
+Después de la instalación, **intercambie la ranura con la de producción**. La extensión no se cargará en la ranura en sí porque `WEBSITE_PRIVATE_EXTENSIONS=0` impide la carga de extensiones privadas; esto es lo esperado. La telemetría solo comienza después del intercambio, cuando se instala la extensión en producción.
 
-**Sin una ranura (instalaciones directas en producción):** Detenga completamente la Function App antes de instalar, luego iníciela después. No configure `WEBSITE_PRIVATE_EXTENSIONS=0` en producción: la extensión se carga normalmente después de que la aplicación se inicia.
+**Sin una ranura (instalaciones directas en producción):** Detenga completamente la Function App antes de instalar la extensión y luego iníciela. No configure `WEBSITE_PRIVATE_EXTENSIONS=0` en producción: la extensión se carga normalmente después de que se inicia la aplicación.
 
 ### Las trazas de APM no aparecen {#apm-traces-are-not-appearing}
 
 1. Verifique que `DD_SITE` y `DD_API_KEY` estén configurados correctamente en la aplicación de producción.
 2. Si realizó la instalación a través de una ranura de implementación, confirme que intercambió la ranura con producción.
 3. Detenga por completo la aplicación de producción y vuelva a iniciarla.
-4. Si el problema persiste, desinstale y vuelva a instalar la extensión; luego, intercambie la ranura nuevamente.
+4. Si el problema persiste, desinstale y reinstale la extensión; luego, vuelva a intercambiar la ranura con producción.
 
 ¿Aún necesita ayuda? Comuníquese con el [soporte de Datadog][4].
 
-### Function App no inicia o inicia lentamente en un plan pequeño {#function-app-fails-to-start-or-starts-slowly-on-a-small-plan}
+### Function App no se inicia o tarda en iniciarse en un plan pequeño {#function-app-fails-to-start-or-starts-slowly-on-a-small-plan}
 
-Si su Function App no inicia y registra `Exceeded language worker restart retry count`, es posible que la aplicación haya excedido el límite fijo de 60 segundos para el inicio del worker del servidor de Functions. A pesar del mensaje, no ocurren reintentos.
+Si su Function App no inicia y registra `Exceeded language worker restart retry count`, es posible que la aplicación haya excedido el límite fijo de 60 segundos para el inicio del worker del servidor de Functions. A pesar del mensaje, no se realizan reintentos. 
 
-En planes de Windows de 1 vCPU, como S1 o B1, la extensión añade aproximadamente 15-20 segundos al inicio del servidor de Functions, y `DD_TRACE_DEBUG=true` añade aproximadamente otros 15-20 segundos. Esta sobrecarga se suma al tiempo de inicio de su aplicación, por lo que las aplicaciones que ya inician lentamente tienen más probabilidades de exceder el límite.
+En planes de Windows de 1 vCPU, como S1 o B1, la extensión añade aproximadamente entre 15 y 20 segundos al inicio del servidor de Functions, y `DD_TRACE_DEBUG=true` añade aproximadamente entre 15 y 20 segundos más. Esta sobrecarga se suma al tiempo de inicio de su aplicación, por lo que las aplicaciones que ya inician lentamente tienen más probabilidades de exceder el límite.
 
 Para reducir el tiempo de inicio:
 
 - Utilice un plan con más vCPU, como S2. Esto reduce el tiempo que añade la extensión, pero no el tiempo que añade `DD_TRACE_DEBUG=true`.
 - Rastree solo el worker con `DD_PROFILER_PROCESSES=dotnet.exe`. Con esta configuración, Datadog no recopila spans ni métricas de tiempo de ejecución del servidor de Functions.
-- Si habilitó `DD_TRACE_DEBUG` para la resolución de problemas, configure `DD_TRACE_DEBUG=false` cuando haya terminado.
+- Si habilitó `DD_TRACE_DEBUG` para la solución de problemas, configure `DD_TRACE_DEBUG=false` cuando haya terminado.
 
-Si la aplicación aún no inicia, comuníquese con [soporte de Datadog][4].
+Si la aplicación aún no inicia, comuníquese con el [soporte de Datadog][4].
+
+### Function App inicia normalmente, pero no envía trazas ni métricas {#function-app-starts-normally-but-does-not-send-traces-or-metrics}
+
+Un reinicio de Azure, un escalado hacia arriba o hacia abajo, o un traslado de instancia a veces pueden provocar la pérdida de la configuración de la instancia si ocurren bajo una alta presión de memoria y CPU. A diferencia del error `Exceeded language worker restart retry count`, la aplicación inicia normalmente, pero sin la configuración que necesita la instrumentación. Se trata de un problema del proceso de instalación de la extensión de Azure que generalmente ocurre 60 segundos después de iniciado el proceso. Azure no reintenta ni informa de un error en este caso.
+
+Para verificar si esto sucedió, descargue los registros de transformación desde `%HOME%\LogFiles\Transform` en Kudu. Los archivos se nombran por instancia y hora de inicio. Un registro completado termina con `sandboxproc.exe complete successfully`. Si un registro termina unos 60 segundos después de comenzar sin esa línea, la configuración no se aplicó, incluso si el registro incluye `Successful ... site extension transform`.
+
+Para reducir la frecuencia con la que esto sucede:
+
+- Actualice a la versión de extensión 3.58.000 o posterior. Esta versión acorta el paso de instalación, pero este aún puede exceder el tiempo de espera bajo una carga de CPU elevada.
+- Aumente la escala del plan o mueva las aplicaciones que consumen mucha CPU a un plan separado.
+- Configure el App Setting experimental `DD_AAS_DOTNET_ONE_STEP_XDT_ENABLED=true`; luego, desinstale y vuelva a instalar la versión 3.58.000 o posterior de la extensión. Esta configuración acorta el paso aún más. **Nota**: Es posible que esta configuración no funcione bien con otras extensiones de Azure o con cambios en los entornos de ejecución subyacentes de Azure, por lo que sigue siendo experimental.
+
+Si una aplicación ya está afectada, reiníciela cuando haya capacidad de CPU disponible. Un reinicio aplica la configuración nuevamente. Para encontrar aplicaciones afectadas, cree un [monitor de métricas][7] que alerte cuando las métricas de traza de una aplicación caigan a cero pero Azure aún informe tráfico.
+
+Si la aplicación aún no envía trazas, comuníquese con el [soporte de Datadog][4].
 
 [1]: /es/serverless/azure_functions/
 [2]: /es/integrations/azure/
@@ -466,4 +482,5 @@ Si la aplicación aún no inicia, comuníquese con [soporte de Datadog][4].
 [4]: /es/help
 [5]: /es/metrics/custom_metrics/
 [6]: /es/logs/log_collection/csharp/#agentless-logging-with-apm
+[7]: /es/monitors/types/metric/
 [dogstatsd]: /extend/dogstatsd/

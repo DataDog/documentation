@@ -1,49 +1,50 @@
 ---
+description: Aproveche Session Replay para el análisis post-mortem a fin de reproducir
+  visualmente errores y documentar investigaciones de incidentes de manera efectiva.
 further_reading:
 - link: https://www.datadoghq.com/blog/analyze-user-experience-frustration-signals-with-rum/
   tag: blog
-  text: Detección de los puntos críticos para el usuario utilizando las señales de
-    frustración de Datadog
+  text: Detecte los puntos de dolor del usuario con las señales de frustración de
+    Datadog
 - link: https://docs.datadoghq.com/notebooks/
-  tag: documentation
+  tag: documentación
   text: Notebooks
-title: Uso de Session Replay como herramienta clave en post mortems
+title: Uso de Session Replay como herramienta clave en post-mortems
 ---
+## Descripción general {#overview}
 
-## Información general
+Session Replay cierra la brecha entre el análisis de usuario y la reproducción visual de errores. Esta guía presenta un ejemplo de cómo los desarrolladores pueden aprovechar Session Replay como ayuda visual para documentar análisis post-mortem.
 
-Session Replay salva la distancia entre el análisis de usuario y la reproducción visual de errores. Esta guía muestra un ejemplo de cómo los desarrolladores pueden aprovechar Session Replay como ayuda visual para documentar post mortems.
+## Use RUM para identificar qué tan extendido está un problema de usuario {#use-rum-to-identify-how-widespread-a-user-issue-is}
 
-## Uso de RUM para identificar la extensión de un problema de usuario
+En este ejemplo, notamos que muchos usuarios se quejaban de tener un problema al hacer clic en el botón {{< ui >}}Checkout{{< /ui >}}. Después de investigar el [panel de señales de frustración de RUM][1], confirmamos en el RUM Explorer que hubo casi 3.000 casos de este tipo de error en solo una semana:
 
-En este ejemplo, hemos visto que muchos usuarios se quejaban de que se producía un problema cuando hacían clic en el botón **Pago**. Luego de investigar [el dashboard de señales de frustración RUM][1], en el Explorador RUM confirmamos que se habían producido casi 3.000 casos de este tipo de error en tan solo una semana:
+{{< img src="real_user_monitoring/guide/using-session-replay-in-post-mortems/identify-widespread-user-issue-1.png" alt="Use RUM para identificar cuántas instancias de un tipo de error ocurrieron en una semana" style="width:100%;">}}
 
-{{< img src="real_user_monitoring/guide/using-session-replay-in-post-mortems/identify-widespread-user-issue-1.png" alt="Uso de RUM para identificar cuántas instancias de un tipo de error se han producido en una semana" style="width:100%;">}}
+## Vea el problema del usuario en una Session Replay {#watch-the-user-issue-in-a-session-replay}
+Después de hacer clic en una sesión de la consulta anterior, podemos ver una Session Replay para observar este error en vivo y ver qué hicieron los usuarios antes y después:
 
-## Visualización del problema del usuario en un vídeo de Session Replay
-Después de hacer clic en una sesión de la consulta anterior, podemos visualizar un vídeo de Session Replay para ver cómo se produce este error en directo y podemos observar lo que han hecho los usuarios antes y después:
+{{< img src="real_user_monitoring/guide/using-session-replay-in-post-mortems/watch-user-issue.png" alt="Revise la experiencia del usuario con el problema en una Session Replay" style="width:100%;">}}
 
-{{< img src="real_user_monitoring/guide/using-session-replay-in-post-mortems/watch-user-issue.png" alt="Observar la experiencia del usuario durante el error en un vídeo de Session Replay" style="width:100%;">}}
+## Compartir en un notebook {#share-to-a-notebook}
+Para asegurar que otros miembros del equipo que investigan este problema puedan ver este contexto, podemos compartir esta Session Replay en particular en un notebook mediante el botón de compartir:
 
-## Compartir en un notebook
-Para garantizar que otros miembros del equipo que investigan este problema puedan ver este contexto, podemos compartir este vídeo de Session Replay concreto en un notebook a través del botón de compartir:
+{{< img src="real_user_monitoring/guide/using-session-replay-in-post-mortems/share-to-notebook.png" alt="Comparta el video de Session Replay guardándolo en un notebook de post-mortem" style="width:60%;">}}
 
-{{< img src="real_user_monitoring/guide/using-session-replay-in-post-mortems/share-to-notebook.png" alt="Compartir el vídeo de Session Replay guardándolo en un notebook de post mortems" style="width:60%;">}}
+Al enviar la Session Replay a un notebook, podemos añadir comentarios, analizar otros datos de telemetría de este incidente y documentar nuestro post-mortem.
 
-Al enviar el vídeo de Session Replay a un notebook, podemos añadir comentarios, analizar otros datos telemétricos de este incidente y documentar nuestro post mortem.
+**Nota**: Hay una plantilla para notebooks de post-mortem disponible [aquí][2].
 
-**Nota**: Hay una plantilla de notebooks de post mortems disponible [aquí][2].
+## Documentación del post-mortem {#documenting-the-post-mortem}
+Después de compartir la reproducción en un notebook, podemos comenzar a documentar la investigación.
 
-## Documentar el post mortem
-Después de compartir la repetición en un notebook, podemos empezar a documentar la investigación.
+{{< img src="real_user_monitoring/guide/using-session-replay-in-post-mortems/document-the-post-mortem.png" alt="En Notebooks, añada contexto sobre el comportamiento en la reproducción, incluya gráficos apropiados o etiquete a las partes interesadas en un comentario" style="width:100%;">}}
 
-{{< img src="real_user_monitoring/guide/using-session-replay-in-post-mortems/document-the-post-mortem.png" alt="En los notebooks, añadir contexto sobre el comportamiento en la repetición, incluir los gráficos apropiados o etiquetar a las partes interesadas en un comentario" style="width:100%;">}}
+Podemos añadir contexto sobre el comportamiento en la reproducción e incluir gráficos apropiados para representar mejor el problema, como el número total de usuarios afectados.
 
-Para representar mejor el problema, podemos añadir contexto sobre el comportamiento en la repetición e incluir los gráficos apropiados, como el número total de usuarios afectados.
+Además, al agregar un comentario en Notebooks, podemos etiquetar a las partes interesadas que deberían revisarlo. En este caso, hemos etiquetado al gerente de producto responsable de esta función para confirmar que se ha agregado una corrección al backlog.
 
-Además, al añadir un comentario en los notebooks podemos etiquetar a las partes interesadas para que le echen un vistazo. En este caso, hemos etiquetado al jefe de producto responsable de esta función para confirmar que se ha añadido una corrección al backlog.
-
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

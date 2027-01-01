@@ -117,7 +117,11 @@ Si vous utilisez la [fonctionnalité de rôle personnalisé][12], ajoutez votre 
 
 ## Downtimes {#downtimes}
 
-Pour plus d'informations, consultez [Downtime planifié][25].
+<!-- vale Datadog.words_case_sensitive = NO -->
+
+Les downtimes utilisent leurs propres autorisations, **Synthetics Downtime Read** et **Synthetics Downtime Write**. Vous n'avez pas besoin des autorisations des paramètres par défaut pour afficher ou gérer les downtimes. Pour plus d'informations, consultez [Downtime planifié][25].
+
+<!-- vale Datadog.words_case_sensitive = YES -->
 
 ## Emplacements privés {#private-locations}
 

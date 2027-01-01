@@ -7,13 +7,13 @@ further_reading:
   tag: 블로그
   text: Datadog을 사용하여 Synthetic 프라이빗 위치 모니터링하기
 - link: /getting_started/synthetics/private_location
-  tag: 문서
+  tag: 설명서
   text: 프라이빗 위치로 시작하기
 - link: /synthetics/private_locations/monitoring
-  tag: 문서
+  tag: 설명서
   text: 프라이빗 위치 모니터링하기
 - link: /synthetics/private_locations/dimensioning
-  tag: 문서
+  tag: 설명서
   text: 프라이빗 위치 규모 측정
 - link: https://www.datadoghq.com/architecture/protect-sensitive-data-with-synthetics-private-location-runners/
   tag: 아키텍처 센터
@@ -935,7 +935,7 @@ docker run -d --restart unless-stopped -v $PWD/<MY_WORKER_CONFIG_FILE_NAME>.json
 
 워커를 특정 주간 빌드에 고정하려면 `X.Y.Z-rc.N-browsers-YYYY-MM-DD` 형식으로 함께 게시된 날짜가 지정된 변경 불가능한 태그를 풀링하세요. FIPS 호환 이미지는 `datadog/synthetics-private-location-worker-fips:browsers-latest`로 게시됩니다.
 
-**참고**: `browsers-latest` 브라우저는 Datadog 관리 위치에서 검증되지 않았으므로, 브라우저 테스트가 `latest` 이미지보다 불안정할 수 있습니다. 이 채널은 안정성을 희생하는 대신 최신 브라우저 버전을 제공합니다.
+**참고**: `browsers-latest` 이미지는 최신 브라우저 버전을 사용하기 위해 안정성을 희생합니다. 이 브라우저들은 Datadog 관리 위치에서 검증되지 않았으므로, 이 브라우저를 사용한 테스트는 최신 이미지를 사용한 브라우저 테스트보다 불안정할 수 있습니다.
 
 ### 내부 엔드포인트 테스트{#test-your-internal-endpoint}
 

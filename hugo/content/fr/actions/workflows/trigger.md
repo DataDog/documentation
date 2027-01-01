@@ -35,6 +35,10 @@ further_reading:
   text: Automatisez les workflows de sécurité avec Workflow Automation.
 title: Déclencher un workflow
 ---
+{{< site-region region="gov2" >}}
+<div class="alert alert-info">Workflow Automation est en préversion sur votre site Datadog sélectionné ({{< region-param key=dd_site_name >}}).</div>
+{{< /site-region >}}
+
 Vous pouvez déclencher un workflow manuellement ou automatiquement, et un workflow peut avoir plusieurs déclencheurs. Cela vous permet de déclencher un workflow à partir de diverses sources, comme un monitor Datadog et un dashboard Datadog.
 
 Un workflow s'exécute avec l'identité de son propriétaire, de l'utilisateur qui a déclenché l'exécution ou d'un compte de service associé. Les déclencheurs qui s'activent sans utilisateur, tels que les plannings et les webhooks, nécessitent le propriétaire ou un compte de service. Pour plus d'informations, consultez [Workflow identity][1].
@@ -57,9 +61,9 @@ Pour déclencher un workflow depuis un dashboard, ajoutez le widget {{< ui >}}Ru
 1. Associez les variables de modèle de dashboard aux paramètres d'entrée du workflow. Cela permet aux valeurs de vos variables de modèle de dashboard d'être mappées directement aux paramètres d'entrée lorsque vous exécutez le workflow.
 1. Saisissez un titre pour le widget et cliquez sur {{< ui >}}Save{{< /ui >}}.
 
-Pour exécuter le workflow, procédez comme suit :
+Pour exécuter le workflow, procédez comme suit :
 1. Cliquez sur {{< ui >}}Run Workflow{{< /ui >}} sur votre widget de dashboard.
-1. Sous {{< ui >}}Execution parameters{{< /ui >}}, toutes les variables de modèle que vous avez mappées aux entrées du workflow sont automatiquement renseignées. Saisissez les valeurs des paramètres d'exécution non mappés ou modifiez les valeurs existantes si nécessaire.
+1. Sous {{< ui >}}Run parameters{{< /ui >}}, toutes les variables de modèle que vous avez mappées aux entrées du workflow sont automatiquement renseignées. Saisissez les valeurs des paramètres d'exécution non mappés ou modifiez les valeurs existantes si nécessaire.
 1. Cliquez sur {{< ui >}}Run{{< /ui >}} pour exécuter le workflow.
 
 ## Déclencheurs de monitor {#monitor-triggers}
@@ -109,11 +113,27 @@ Pour ajouter un déclencheur d'incident à votre workflow :
 1. Cliquez sur {{< ui >}}Create{{< /ui >}}.
 1. Cliquez sur {{< ui >}}Publish{{< /ui >}} pour publier votre workflow. Les workflows ne s'exécutent pas tant que vous ne les avez pas publiés. Les workflows publiés génèrent des coûts basés sur les exécutions de workflow. Pour plus d'informations, consultez la [page de tarification Datadog][11].
 
+## Déclencheurs de Feature Flags {#feature-flags-triggers}
+
+Un déclencheur Datadog Feature Flags démarre automatiquement un workflow lorsque des événements liés aux indicateurs de fonctionnalité se produisent. Les événements incluent la création d'indicateurs de fonctionnalité, les modifications de configuration, la progression du déploiement, ainsi que les demandes ou examens d'approbation. Par exemple, notifiez un canal Slack lorsqu'un déploiement est mis en pause ou qu'un indicateur de fonctionnalité est désactivé.
+
+Pour la configuration à partir des paramètres des Feature Flags, les événements pris en charge, les conditions et des exemples, consultez [Feature Flags and Workflow Automation][18].
+
+Pour ajouter un déclencheur Feature Flags à votre workflow :
+
+1. Depuis la [page de création de workflow][6], sélectionnez l'événement Feature Flag qui doit déclencher votre workflow. Par exemple, choisissez {{< ui >}}Feature Flag Enabled{{< /ui >}} ou {{< ui >}}Feature Flag Rollout Paused{{< /ui >}}.
+1. Cliquez sur {{< ui >}}Create{{< /ui >}}.
+1. Cliquez sur le déclencheur pour configurer ses conditions. Sélectionnez le {{< ui >}}Feature flags{{< /ui >}} et, pour les événements associés à un environnement, le {{< ui >}}Environments{{< /ui >}} à faire correspondre. Laissez un champ vide pour faire correspondre toutes les valeurs. Le déclencheur {{< ui >}}Feature Flag Created{{< /ui >}} s'applique à tous les indicateurs de fonctionnalité nouvellement créés et ne comporte aucun filtre d'indicateur de fonctionnalité ou d'environnement.
+1. Ajoutez les actions à exécuter et connectez le déclencheur à la première étape.
+1. Enregistrez votre workflow et cliquez sur {{< ui >}}Publish{{< /ui >}}. Les workflows ne s'exécutent pas automatiquement tant qu'ils ne sont pas publiés. Les workflows publiés génèrent des coûts basés sur les exécutions de workflow. Pour plus d'informations, consultez la [page de tarification Datadog][11].
+
+Pour ajouter un déclencheur Feature Flags à un workflow existant, cliquez sur {{< ui >}}Add Trigger{{< /ui >}} et sélectionnez le type d'événement.
+
 ## Déclencheurs de sécurité {#security-triggers}
 
-Vous pouvez déclencher un workflow automatiquement pour tout signal de sécurité ou toute découverte de sécurité. Vous pouvez également déclencher un workflow manuellement depuis un panneau de signal de sécurité Cloud SIEM, un panneau de mauvaise configuration ou un panneau de risque d'identité.
+Vous pouvez déclencher un workflow automatiquement pour tout signal de sécurité ou toute découverte de sécurité. Vous pouvez également déclencher un workflow manuellement depuis un panneau Cloud SIEM Security Signal, Misconfiguration, Identity Risk ou Entity Risks.
 
-**Remarque** : Avant d'ajouter un workflow à un signal ou une découverte de sécurité, le workflow doit disposer d'un déclencheur de sécurité.
+**Remarque** : Avant d'ajouter un workflow à un Security Signal, à un Security Finding ou à Entity Risks, le workflow doit disposer d'un déclencheur de sécurité.
 
 ### Déclencheurs de règle de notification de sécurité {#security-notification-rule-triggers}
 
@@ -149,6 +169,8 @@ Vous pouvez démarrer manuellement un workflow à partir d'un panneau de signal 
 1. Cliquez sur {{< ui >}}Run{{< /ui >}}.
 
 Vous pouvez voir le statut d'exécution du workflow dans la section {{< ui >}}Workflows{{< /ui >}} du panneau latéral.
+
+Pour exécuter un workflow sur une entité depuis le panneau Entity Risks, consultez [Exécuter des workflows sur une entité][19].
 
 Pour d'autres exemples de workflows de sécurité que vous pouvez automatiser, consultez [Automatiser les workflows de sécurité avec Workflow Automation][4].
 
@@ -194,7 +216,7 @@ Vous pouvez déclencher un workflow depuis GitHub en suivant les étapes suivant
 
 <div class="alert alert-info">Vous devez installer l'application Datadog dans votre espace de travail Slack pour utiliser cette fonctionnalité. Pour plus d'informations, consultez <a href="/integrations/slack/?tab=datadogforslack#setup">Configuration de Slack</a>.</div>
 
-<div class="alert alert-info"><strong>Démarrage rapide</strong> : Cliquez pour créer un <a href="https://app.datadoghq.com/workflow/create?source=slack">workflow</a> avec un déclencheur Slack.</div>
+<div class="alert alert-info"><strong>Démarrage rapide</strong> : Cliquez pour créer un <a href="https://app.datadoghq.com/workflow/create?source=slack">workflow</a> avec un déclencheur Slack.</div>
 
 Vous pouvez déclencher un workflow depuis Slack manuellement avec la commande `/datadog workflow`, ou automatiquement lorsqu'une réaction emoji est ajoutée à un message ou lorsqu'un message est publié dans un canal.
 
@@ -233,17 +255,17 @@ Vous pouvez configurer un workflow pour qu'il se déclenche automatiquement lors
 1. Sélectionnez un ou plusieurs {{< ui >}}Channels{{< /ui >}} à écouter.
 1. Choisissez un {{< ui >}}Match type{{< /ui >}} :
    - {{< ui >}}Any message{{< /ui >}} : Chaque message dans les canaux sélectionnés déclenche le workflow.
-   - {{< ui >}}Contains text{{< /ui >}} : Le message doit contenir le texte que vous saisissez dans {{< ui >}}Message pattern{{< /ui >}}. La correspondance ne tient pas compte de la casse.
-   - {{< ui >}}Matches regular expression{{< /ui >}} : Le message doit correspondre à l'expression régulière que vous saisissez dans {{< ui >}}Message pattern{{< /ui >}}. La correspondance tient compte de la casse, et le motif peut correspondre n'importe où dans le message. Pour faire correspondre le message entier, utilisez `^` et `$`, par exemple `^deploy\s+production$`. Pour ignorer la casse, ajoutez `(?i)` au début du motif.
-1. Optionnellement, filtrez les messages pris en compte :
-   - {{< ui >}}Thread replies{{< /ui >}} : {{< ui >}}Include all messages{{< /ui >}}, {{< ui >}}Only thread replies{{< /ui >}} ou {{< ui >}}Exclude thread replies{{< /ui >}}.
-   - {{< ui >}}App messages{{< /ui >}} : {{< ui >}}Include all messages{{< /ui >}}, {{< ui >}}Only app messages{{< /ui >}} ou {{< ui >}}Exclude app messages{{< /ui >}}.
+   - {{< ui >}}Contains text{{< /ui >}} : Le message doit contenir le texte que vous saisissez dans {{< ui >}}Message pattern{{< /ui >}}. La correspondance ne tient pas compte de la casse.
+   - {{< ui >}}Matches regular expression{{< /ui >}} : Le message doit correspondre à l'expression régulière que vous saisissez dans {{< ui >}}Message pattern{{< /ui >}}. La correspondance tient compte de la casse, et le motif peut correspondre n'importe où dans le message. Pour faire correspondre le message entier, utilisez `^` et `$`, par exemple `^deploy\s+production$`. Pour ignorer la casse, ajoutez `(?i)` au début du motif.
+1. Optionnellement, filtrez les messages pris en compte :
+   - {{< ui >}}Thread replies{{< /ui >}} : {{< ui >}}Include all messages{{< /ui >}}, {{< ui >}}Only thread replies{{< /ui >}} ou {{< ui >}}Exclude thread replies{{< /ui >}}.
+   - {{< ui >}}App messages{{< /ui >}} : {{< ui >}}Include all messages{{< /ui >}}, {{< ui >}}Only app messages{{< /ui >}} ou {{< ui >}}Exclude app messages{{< /ui >}}.
 1. Pour écouter différents motifs ou canaux, cliquez sur {{< ui >}}Add message rule{{< /ui >}}. Si un message correspond à plusieurs règles, le workflow s'exécute une seule fois.
 1. Cliquez sur {{< ui >}}Save{{< /ui >}}, puis sur {{< ui >}}Publish{{< /ui >}}.
 
 #### Accédez au message Slack {#access-the-slack-message}
 
-Dans les étapes ultérieures de votre workflow, utilisez `Source.slack_message` pour référencer le message qui a déclenché le workflow :
+Dans les étapes ultérieures de votre workflow, utilisez `Source.slack_message` pour référencer le message qui a déclenché le workflow :
 
 | Variable | Description |
 |---|---|
@@ -264,6 +286,8 @@ Le déclenchement d'un workflow à l'aide d'un appel API nécessite une [clé d'
 
 Vous pouvez déclencher un workflow en envoyant une requête POST avec l'identifiant du workflow vers l'endpoint `https://api.datadoghq.com/api/v2/workflows/WORKFLOW-ID/instances`. Lorsque vous ajoutez un déclencheur d'API à un workflow, l'interface du déclencheur vous fournit un exemple de requête cURL que vous pouvez utiliser pour déclencher le workflow.
 
+### Ajouter un déclencheur d'API à votre workflow {#add-an-api-trigger-to-your-workflow}
+
 Pour ajouter un déclencheur d'API à un workflow :
 1. Cliquez sur {{< ui >}}Add Trigger{{< /ui >}} > {{< ui >}}API{{< /ui >}}.
 1. Sur le canevas du workflow, cliquez sur {{< ui >}}API{{< /ui >}} et notez l'exemple de requête cURL pour le workflow, qui inclut les en-têtes et les données requises pour déclencher votre workflow.
@@ -274,29 +298,36 @@ curl -X POST \
   -H "Content-Type: application/json" \
   -H "DD-API-KEY: ${DD_API_KEY}" \
   -H "DD-APPLICATION-KEY: ${DD_APP_KEY}" \
-  -d {} \
+  -d '{}' \
   https://api.datadoghq.com/api/v2/workflows/32866005-d275-4553-be86-9f1b13066d84/instances
 {{< /code-block >}}
 
-   Si le workflow inclut des paramètres d'entrée, incluez-les dans la charge utile de la requête. L'exemple suivant utilise deux paramètres d'entrée, `example_input1` et `example_input2`:
+1. Cliquez sur {{< ui >}}Save{{< /ui >}}.
+1. Cliquez sur {{< ui >}}Publish{{< /ui >}} pour publier le workflow. Un workflow doit être publié avant que vous puissiez le déclencher avec une requête POST. Les workflows publiés génèrent des coûts basés sur les exécutions de workflow. Pour plus d'informations, consultez la [page de tarification Datadog][11].
 
-   {{< code-block lang="shell" >}}
+### Transmettre des données dans le corps de la requête API {#pass-data-in-the-api-request-body}
+
+Le corps de la requête doit être un objet JSON. Tout autre corps de requête, tel que du texte brut, du XML ou des données encodées sous forme de formulaire, est rejeté avec une erreur `400` et le workflow ne s'exécute pas.
+
+La structure de l'objet JSON dépend de la manière dont vous souhaitez utiliser les données dans votre workflow :
+
+- **Transmettre des paramètres d'entrée** : si le workflow inclut des [paramètres d'entrée][5], transmettez leurs valeurs dans l'objet `meta.payload` du corps de la requête. Datadog mappe les champs de `meta.payload` aux paramètres d'entrée du workflow. L'exemple suivant utilise deux paramètres d'entrée, `example_input1` et `example_input2`:
+
+  {{< code-block lang="shell" >}}
 curl -X POST \
   -H "Content-Type: application/json" \
   -H "DD-API-KEY: ${DD_API_KEY}" \
   -H "DD-APPLICATION-KEY: ${DD_APP_KEY}" \
-  -d { "meta": { "payload": { \
-    "example_input1": "...", \
-    "example_input2": "..." \
-  } } } \
+  -d '{ "meta": { "payload": {
+    "example_input1": "...",
+    "example_input2": "..."
+  } } }' \
   https://api.datadoghq.com/api/v2/workflows/32866005-d275-4553-be86-9f1b13066d84/instances
-   {{< /code-block >}}
-1. Cliquez sur {{< ui >}}Save{{< /ui >}}.
-1. Cliquez sur {{< ui >}}Publish{{< /ui >}} pour publier le workflow. Un workflow doit être publié avant que vous puissiez le déclencher avec une requête POST. Les workflows publiés génèrent des coûts basés sur les exécutions de workflow. Pour plus d'informations, consultez la [page de tarification Datadog][11].
+  {{< /code-block >}}
 
-### Accédez au corps de la requête API {#access-the-api-request-body}
+- **Envoyer un objet JSON avec une structure différente** : si le corps de la requête n'utilise pas `meta.payload`, par exemple lorsqu'un autre outil envoie la requête, Datadog ne mappe pas ses champs aux paramètres d'entrée. Analysez plutôt le corps dans le workflow.
 
-Dans les étapes ultérieures de votre workflow, utilisez `Source.api.requestBody` pour référencer la charge utile de la requête API entrante. Si le corps de la requête est au format JSON, analysez-le avec `JSON.parse()` avant d'accéder aux champs individuels. Par exemple, utilisez `${JSON.parse(Source.api.requestBody).my_field}` au lieu de `Source.api.requestBody.my_field`.
+Dans toute étape de workflow exécutée après le déclencheur, utilisez `Source.api.requestBody` pour référencer le corps de la requête API entrante. `Source.api.requestBody` contient le corps brut de la requête JSON sous forme de chaîne, y compris pour les requêtes utilisant `meta.payload`. Analysez-le avec `JSON.parse()` avant d'accéder aux champs individuels. Par exemple, utilisez `${JSON.parse(Source.api.requestBody).my_field}` au lieu de `Source.api.requestBody.my_field`.
 
 ## Déclencheurs planifiés {#scheduled-triggers}
 
@@ -349,3 +380,5 @@ Après avoir déclenché un workflow, la page du workflow passe à la {{< ui >}}
 [15]: /fr/incident_response/incident_management/setup_and_configuration/automations
 [16]: /fr/incident_response/incident_management/setup_and_configuration/notification_rules/
 [17]: /fr/actions/workflows/access_and_auth/#run-as-a-service-account
+[18]: /fr/feature_flags/concepts/workflow_automation/
+[19]: /fr/security/cloud_siem/triage_and_investigate/entities_and_risk_scoring/#run-workflows-on-an-entity

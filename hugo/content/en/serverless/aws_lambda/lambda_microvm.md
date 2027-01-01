@@ -2,15 +2,6 @@
 title: Monitoring AWS Lambda MicroVMs
 description: Set up Datadog Serverless Monitoring for AWS Lambda MicroVMs.
 further_reading:
-  - link: https://docs.aws.amazon.com/lambda/latest/dg/lambda-microvms-guide.html
-    tag: External Site
-    text: AWS Lambda MicroVMs overview
-  - link: https://docs.aws.amazon.com/lambda/latest/dg/microvms-how-it-works.html
-    tag: External Site
-    text: How AWS Lambda MicroVMs work
-  - link: https://docs.aws.amazon.com/lambda/latest/dg/microvms-images-snapshots.html
-    tag: External Site
-    text: AWS Lambda MicroVM images and snapshots
   - link: /tracing/trace_collection/dd_libraries/nodejs/
     tag: Documentation
     text: Tracing Node.js applications
@@ -26,6 +17,18 @@ further_reading:
   - link: /serverless/google_cloud_run/containers/in_container/
     tag: Documentation
     text: Instrumenting Google Cloud Run containers in-container
+  - link: "https://www.datadoghq.com/blog/aws-lambda-microvm-monitoring/"
+    tag: "Blog"
+    text: "Monitor and troubleshoot AWS Lambda MicroVMs with Datadog"
+  - link: https://docs.aws.amazon.com/lambda/latest/dg/lambda-microvms-guide.html
+    tag: External Site
+    text: AWS Lambda MicroVMs overview
+  - link: https://docs.aws.amazon.com/lambda/latest/dg/microvms-how-it-works.html
+    tag: External Site
+    text: How AWS Lambda MicroVMs work
+  - link: https://docs.aws.amazon.com/lambda/latest/dg/microvms-images-snapshots.html
+    tag: External Site
+    text: AWS Lambda MicroVM images and snapshots
 ---
 
 {{< callout url=false btn_hidden="true" header="Join the Preview!" >}}

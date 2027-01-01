@@ -53,39 +53,39 @@ Datadog admite costos estimados para [más de 800 modelos][4], desde OpenAI, Hug
 
 ## Métricas {#metrics}
 
-Encuentre las métricas de costo y tokens disponibles en [Agent Observability Metrics][5]. Las métricas de costo estimado se miden en **nanodólares**, y las métricas de tokens se miden en **tokens**.
+Encuentre las métricas de costo y token disponibles en [Métricas de Agent Observability][5]. Las métricas de costo estimado se miden en **nanodólares**, y las métricas de token se miden en **tokens**.
 
 Las métricas de costo incluyen una etiqueta `source` para indicar el origen del valor:
 - `source:auto` — calculado automáticamente
 - `source:user` — proporcionado manualmente
 
-### Desgloses de costo y tokens {#cost-and-token-breakdowns}
+### Desgloses de costo y token {#cost-and-token-breakdowns}
 
-`ml_obs.span.llm.cost` y `ml_obs.span.llm.tokens` son métricas Count que dividen el costo y el uso de tokens según las siguientes etiquetas. El costo incluye tramos de LLM y de embedding, además de los costos que proporciona el usuario para los tramos de herramientas. El uso de tokens incluye solo tramos de LLM. Para el uso de tokens de embedding, utilice `ml_obs.span.embedding.input.tokens`.
+`ml_obs.span.llm.cost` y `ml_obs.span.llm.tokens` son métricas de conteo que desglosan el costo y el uso de tokens según las siguientes etiquetas. El costo incluye tramos de LLM y de incrustación, además de los costos de los tramos de herramientas proporcionados por el usuario. El uso de tokens incluye solo tramos de LLM. Para el uso de tokens de incrustación, utilice `ml_obs.span.embedding.input.tokens`.
 
 Los desgloses automáticos de tokens de OpenAI Realtime requieren `ddtrace` 4.17.0 o posterior para Python. Para Node.js, utilice `dd-trace` 6.25.0 o posterior (v6), o 5.136.0 o posterior (v5). Consulte [instrumentación multimodal][11] para ver las integraciones compatibles.
 
-Los cargos por herramientas del proveedor son cargos por herramientas integradas, como la búsqueda web, en los tramos de LLM. Los costos de los tramos de herramientas proporcionados por el usuario son los costos que usted suministra manualmente en esos tramos.
+Los cargos por herramientas del proveedor son cargos por herramientas integradas, como la búsqueda web, en los tramos de LLM. Los costos de los tramos de herramientas proporcionados por el usuario son costos que usted suministra manualmente en los tramos de herramientas.
 
 | Etiqueta | Valores | Descripción |
 |-----|--------|-------------|
 | `io_type` | `input`, `output`, `unknown` | Contribución de entrada o salida. |
 | `input_type` | `non_cached`, `cache_read`, `cache_write`, `unknown` | Categoría de caché para valores de entrada. Se omite para otras direcciones. |
-| `output_type` | `reasoning`, `non_reasoning`, `unknown` | Categoría de razonamiento para valores de salida cuando los datos establecen la categoría. Los cargos por herramientas que no corresponden a tokens omiten esta etiqueta. |
-| `token_modality` | `text`, `audio`, `image`, `unknown`, `other` | Modalidad de token. `other` se aplica únicamente a las contribuciones al costo que no corresponden a tokens, como los cargos por herramientas del proveedor y los costos que proporciona el usuario para los tramos de herramientas. |
+| `output_type` | `reasoning`, `non_reasoning`, `unknown` | Categoría de razonamiento para valores de salida cuando los datos establecen la categoría. Los cargos por herramientas no relacionados con tokens omiten esta etiqueta. |
+| `token_modality` | `text`, `audio`, `image`, `unknown`, `other` | Modalidad de token. `other` se aplica solo a las contribuciones de costos que no corresponden a tokens, como los cargos por herramientas del proveedor y los costos de los tramos de herramientas proporcionados por el usuario. |
 | `ttl` | `5m`, `1h` | Tiempo de vida de escritura en caché cuando ese desglose está disponible. Omitido para otras contribuciones. |
 
-Para las etiquetas de desglose aplicables, los detalles no disponibles utilizan `unknown`. Un valor `unknown` no significa uso cero. Por ejemplo, si un proveedor no informa el uso de caché, los tokens de entrada se etiquetan como `input_type:unknown`. Cuando el uso de caché o razonamiento no se puede asignar a modalidades individuales, los valores mantienen su categoría conocida y utilizan `token_modality:unknown`.
+Para las etiquetas de desglose aplicables, los detalles no disponibles usan `unknown`. Un valor de `unknown` no significa uso cero. Por ejemplo, si un proveedor no informa el uso de caché, los tokens de entrada se etiquetan como `input_type:unknown`. Cuando el uso de caché o razonamiento no se puede asignar a modalidades individuales, los valores mantienen su categoría conocida y usan `token_modality:unknown`.
 
-{{< img src="llm_observability/input_token_breakdown.png" alt="Información emergente sobre tokens de entrada que muestra el uso de texto y audio desglosado en tokens no almacenados en caché y tokens leídos de la caché." caption="Tokens de entrada para un tramo de LLM, desglosados por modalidad y categoría de caché." style="width:100%;" >}}
+{{< img src="llm_observability/input_token_breakdown.png" alt="Texto de ayuda de los tokens de entrada que muestra el uso de texto y audio dividido en tokens no almacenados en caché y tokens leídos de la caché." caption="Tokens de entrada para un tramo de LLM, desglosados por modalidad y categoría de caché." style="width:100%;" >}}
 
 ### Elija entre métricas totales y de desglose {#choose-between-total-and-breakdown-metrics}
 
-Utilice las métricas totales para estadísticas por tramo y las métricas de desglose para comparar el uso entre categorías.
+Utilice métricas totales para estadísticas por tramo y métricas de desglose para comparar el uso entre categorías.
 
 #### Analice los totales por tramo {#analyze-totals-per-span}
 
-Utilice las distribuciones `ml_obs.span.llm.total.cost` y `ml_obs.span.llm.total.tokens` para obtener promedios y percentiles por tramo. Cada distribución registra una observación total por tramo aplicable. El costo total incluye tramos de LLM y de embedding, además de los costos que proporciona el usuario para los tramos de herramientas. Los tokens totales incluyen solo tramos de LLM.
+Utilice las distribuciones `ml_obs.span.llm.total.cost` y `ml_obs.span.llm.total.tokens` para promedios y percentiles por tramo. Cada distribución registra una observación total por tramo aplicable. El costo total incluye tramos de LLM y de incrustación, además de los costos de los tramos de herramientas proporcionados por el usuario. Los tokens totales incluyen solo tramos de LLM.
 
 Por ejemplo, grafique el costo promedio y el uso promedio de tokens por tramo:
 
@@ -96,7 +96,7 @@ avg:ml_obs.span.llm.total.tokens{ml_app:my-app}
 
 #### Analice el uso por categoría {#analyze-usage-by-category}
 
-Utilice `ml_obs.span.llm.cost` y `ml_obs.span.llm.tokens` para comparar el costo y el uso de tokens entre categorías. Use `sum` con `.as_count()` para agregar contribuciones. Estas métricas no proporcionan promedios ni percentiles por tramo.
+Utilice `ml_obs.span.llm.cost` y `ml_obs.span.llm.tokens` para comparar el costo y el uso de tokens entre categorías. Utilice `sum` con `.as_count()` para agregar contribuciones. Estas métricas no proporcionan promedios ni percentiles por tramo.
 
 Por ejemplo, las siguientes consultas grafican el costo por entrada o salida y modalidad, y los tokens de entrada por categoría de caché y modalidad:
 
@@ -120,7 +120,7 @@ Las métricas de costo y tokens de LLM de Datadog vienen con etiquetas OOTB como
 ### Cómo funciona {#how-it-works}
 
 1. Etiquete sus tramos de LLM con los atributos por los cuales desea desglosar el gasto, usando el parámetro `tags` del SDK (o instrumentación automática)
-2. En la misma anotación, marque cuáles de esas claves de etiqueta deben propagarse a las métricas de costo pasando las claves al parámetro `cost_tags` (Python) o `costTags` (Node.js). Consulte la [Referencia del SDK][7] para ver la sintaxis de instrumentación completa y las reglas de tiempo
+2. En la misma anotación, marque cuáles de esas claves de etiqueta deben propagarse a las métricas de costo pasando las claves al parámetro `cost_tags` (Python) o `costTags` (Node.js). Consulte la [Referencia del SDK][7] para ver la sintaxis de instrumentación completa y las reglas de tiempo. Para la instrumentación de OpenTelemetry, establezca el atributo del tramo `_dd.ml_obs.cost_tags`. Consulte [etiquetas de costo de OpenTelemetry][12]
 3. Una vez propagadas, esas claves de etiqueta aparecen como etiquetas en las métricas de costo y tokens de LLM. Puede usarlas en cualquier lugar de Datadog que utilice estas métricas: dashboards, monitors, notebooks y búsqueda de trazas
 
 <div class="alert alert-warning">Configure solo etiquetas con valores acotados (como <code>team</code>, <code>customer_tier</code>, o <code>feature</code>). Las etiquetas con valores no acotados o de alta cardinalidad (como IDs de usuario o IDs de solicitud) no son totalmente compatibles y pueden truncarse u omitirse de las métricas resultantes.</div>
@@ -147,7 +147,7 @@ Cost Overview incluye:
 - {{< ui >}}Spend breakdown{{< /ui >}}: Un diagrama de Sankey de sus {{< ui >}}Total Estimated Spend{{< /ui >}}, comparado con el período anterior. Seleccione {{< ui >}}By app{{< /ui >}}, {{< ui >}}By provider{{< /ui >}} o {{< ui >}}Custom Tags{{< /ui >}} para analizar qué aplicaciones, proveedores o [etiquetas personalizadas](#custom-tags-on-cost-and-tokens-metrics) representan su gasto. Cada entrada muestra el monto gastado, su participación en el gasto total y el cambio respecto al período anterior.
 - {{< ui >}}Cost Savings Opportunity{{< /ui >}}: [Insights][8] que identifican formas específicas de reducir el gasto, como prompts que no utilizan el caché de prompts del proveedor. Cada insight enumera la aplicación afectada y los ahorros estimados. [Dimensionamiento de modelos de frontera][9] destaca el gasto en modelos premium para priorizar pruebas con modelos de menor costo.
 - {{< ui >}}Cost Trend{{< /ui >}}: Una visualización de series temporales del gasto en una o todas las aplicaciones. Agrúpela por aplicación, servicio, nombre de modelo, proveedor de modelo o etiquetas personalizadas, y agregue filtros para limitar los resultados.
-- {{< ui >}}Wasted Spend{{< /ui >}}: Gasto en llamadas fallidas, respuestas de baja calidad y problemas encontrados por [Insights][8], desglosado por aplicación. Para el desperdicio identificado por Insights, abra el hallazgo para revisar la causa raíz, las trazas afectadas y la solución recomendada. Vea [cómo Insights mide el gasto desperdiciado][10].
+- {{< ui >}}Wasted Spend{{< /ui >}}: Gasto en llamadas fallidas, respuestas de baja calidad y problemas encontrados por [Insights][8], desglosado por aplicación. Para el desperdicio identificado por Insights, abra el hallazgo para revisar la causa raíz, las trazas afectadas y la solución recomendada. Consulte [cómo Insights mide el gasto innecesario][10].
 - {{< ui >}}Cache Efficiency{{< /ui >}}: Ahorros netos por almacenamiento en caché de prompts, junto con la tasa de aciertos de caché, la tasa de reutilización de caché y el costo de entrada no almacenada en caché. Para obtener métricas de caché precisas, proporcione el [desglose completo de tokens de caché](#how-token-counts-are-calculated).
 
 Para visualizar los costos de una sola aplicación, haga clic en la aplicación en el diagrama de Sankey de Cost Overview. Alternativamente, selecciónela desde {{< ui >}}Applications{{< /ui >}} y abra la pestaña {{< ui >}}Cost{{< /ui >}}. La _Cost view_ de la aplicación incluye:

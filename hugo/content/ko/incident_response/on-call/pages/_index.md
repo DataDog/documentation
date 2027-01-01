@@ -50,9 +50,13 @@ title: 페이지
 
 - **페이지가 해결됨**: 모니터가 재알림을 보내고 새 페이지를 생성하며, 새 페이지는 팀의 에스컬레이션 정책을 통해 라우팅됩니다.
 - **페이지가 확인됨**: 모니터가 재알림을 보내고 페이지가 다시 트리거되어, 페이지가 확인되었을 때 진행 중이던 단계에서 에스컬레이션 정책을 재개합니다. 
-- **페이지가 트리거됨**: 에스컬레이션 정책의 모든 단계가 이미 실행되었지만 아무도 페이지를 확인하지 않은 경우, 모니터가 재알림을 보내고 페이지가 다시 트리거되어 에스컬레이션 정책을 처음부터 다시 시작합니다.
+- **페이지가 트리거됨**: 에스컬레이션 정책의 모든 단계가 이미 실행된 경우, 모니터 재알림이 페이지를 다시 트리거하고 에스컬레이션 정책의 마지막 단계를 다시 시작합니다. 에스컬레이션 정책이 아직 모든 단계를 실행하지 않은 경우, 재알림은 아무런 효과가 없습니다.
 
 ### 이메일을 통해 페이지 트리거 {#trigger-pages-through-email}
+
+{{< site-region region="gov" >}}
+<div class="alert alert-danger">이메일을 통한 페이지 트리거는 다음에서 지원되지 않습니다 {{< region-param key=dd_datacenter code="true" >}}대신 사용합니다.</div>
+{{< /site-region >}}
 
 팀의 On-Call 담당자에게 직접 페이지를 보낼 수 있는 고유 이메일 주소를 생성합니다. 이 주소로 전송된 이메일은 팀에 구성된 라우팅 및 에스컬레이션 정책을 따릅니다.
 
@@ -93,6 +97,14 @@ Datadog을 통해 수동으로 보낸 페이지는 항상 `high` 긴급도입니
 Slack에서 보낸 페이지는 항상 `high` 긴급도입니다.
 
 Slack에서 페이지 알림을 받으려면 [라우팅 규칙][4]을 참조하세요.
+
+#### Microsoft Teams를 통한 전송 {#through-microsoft-teams}
+
+1. [Datadog Microsoft Teams 앱][9]을 설치합니다.
+1. 채널이나 채팅에서 `@Datadog page`을 입력합니다.
+1. 페이지를 보낼 팀을 선택합니다.
+
+Microsoft Teams에서 전송된 페이지는 항상 `high` 긴급도입니다.
 
 ## 페이지에 대응 {#respond-to-a-page}
 
@@ -201,3 +213,4 @@ Slack에서 페이지 알림을 받으려면 [라우팅 규칙][4]을 참조하�
 [6]: /ko/incident_response/incident_management/
 [7]: https://app.datadoghq.com/on-call/pages
 [8]: /ko/monitors/notify/#renotify
+[9]: /ko/integrations/microsoft-teams/

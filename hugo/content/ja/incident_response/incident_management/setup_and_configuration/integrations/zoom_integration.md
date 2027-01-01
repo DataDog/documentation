@@ -91,11 +91,11 @@ Datadog が承認済み Zoom アカウント内のホストメールアドレス
 
 <div class="alert alert-info">ミーティングのサマリーが有効になっている場合、Datadog の<a href="https://www.datadoghq.com/legal/subprocessors/">サブプロセッサー</a>がミーティングの音声を録音し、文字起こしします。保持の詳細については、「ミーティングのサマリーとトランスクリプト」の<a href="/incident_response/incident_management/investigate/meeting_summaries_and_transcripts/#retention-and-deletion">保持と削除</a>を参照してください。</div>
 
-#### 前提条件 {#prerequisites-1}
+#### ミーティングの要約とトランスクリプトの前提条件 {#prerequisites-for-meeting-summaries-and-transcripts}
 
 - 組織で AI 機能が有効になっていること。
 - インシデント設定を編集する権限を持つアカウントを使用していること。
-- ミーティングのライブトランスクリプトを保存するには、組織がミーティングのライブトランスクリプトに対するアクセス権限を持っていること。**ミーティングトランスクリプトの生成** 設定が利用できない場合は、[Datadog サポート][5] にお問い合わせください。
+- **Generate meeting transcripts** 設定が利用できない場合は、[Datadog Support][5] にお問い合わせください。
 - インシデント AI がサマリーを生成できるように、Zoom でミーティングのキャプションを有効にする必要があります。
 
 #### ミーティングのサマリーとトランスクリプトを有効にする {#enable-meeting-summaries-and-transcripts}

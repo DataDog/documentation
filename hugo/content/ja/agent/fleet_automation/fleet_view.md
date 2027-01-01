@@ -12,13 +12,6 @@ further_reading:
   text: Kubernetes に Datadog Agent をインストールする
 title: フリートビュー
 ---
-{{< site-region region="gov,gov2" >}}
-<div class="alert alert-info">
-Fleet View は、Datadog Government サイト (US1-FED および US2-FED) でプレビュー版として提供されています。<br><br>
-追加の Fleet Automation 機能 (例: Agent の設定、Agent のアップグレード、SDK のアップグレードなど) は、選択した Datadog サイトではサポートされていません ({{< region-param key=dd_site_name >}}) では、エンドポイントの監視可能性はサポートされていません。
-</div>
-{{< /site-region >}}
-
 [Fleet View][1] を使用して、ホスト上のオブザーバビリティのギャップ、古い Agent や OTel Collector、インテグレーションの問題がある Agent を把握できます。
 
 各 Datadog Agent について、以下を確認できます。
@@ -171,7 +164,7 @@ helm upgrade --install datadog-operator datadog/datadog-operator \
 - 実行中の OTel Collector を確認できますが、Kubernetes ビューでその構成を表示することはできません。
 - Fleet Automation API へのアクセスは利用できません。
 
-## 参考資料{#further-reading}
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

@@ -37,7 +37,7 @@ Para crear un tipo de incidente:
     {{< nextlink href="/incident_response/incident_management/setup_and_configuration/notification_rules" >}}Reglas de notificación{{< /nextlink >}}
     {{< nextlink href="/incident_response/incident_management/setup_and_configuration/property_fields" >}}Campos de propiedad{{< /nextlink >}}
     {{< nextlink href="/incident_response/incident_management/setup_and_configuration/transition_forms" >}}Formularios de transición{{< /nextlink >}}
-    {{< nextlink href="/incident_response/incident_management/setup_and_configuration/responder_types" >}}Responder Types{{< /nextlink >}}
+    {{< nextlink href="/incident_response/incident_management/setup_and_configuration/responder_roles" >}}Roles de respuesta{{< /nextlink >}}
     {{< nextlink href="/incident_response/incident_management/setup_and_configuration/templates" >}}Plantillas{{< /nextlink >}}
     {{< nextlink href="/incident_response/incident_management/setup_and_configuration/automations" >}}Automatizaciones{{< /nextlink >}}
 {{< /whatsnext >}}

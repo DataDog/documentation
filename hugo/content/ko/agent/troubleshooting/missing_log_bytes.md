@@ -6,7 +6,7 @@ further_reading:
   text: Agent 로그 전송
 - link: /agent/logs/advanced_log_collection/
   tag: 설명서
-  text: 고급 로그 수집
+  text: 고급 Log Collection
 - link: /logs/guide/mechanisms-ensure-logs-not-lost/
   tag: 가이드
   text: 로그 분실을 방지하기 위한 메커니즘
@@ -45,6 +45,8 @@ Agent는 파일 순환을 탐지한 후 `logs_config.close_timeout` 동안(기�
 3. **Logs Agent Backpressure** 테이블의 여러 행이 포화 상태인 경우 `destination_reliable_N`, `worker`, `strategy`, `processor` 순서로 조사합니다. [튜닝 액션 선택](#choose-a-tuning-action) 섹션을 참고하여 해당 목록에서 첫 번째 포화 구성 요소에 적용할 다음 단계를 선택합니다.
 4. 관련 변경 사항을 하나 적용한 후 실제 운영 환경을 대표하는 로그 볼륨에서 [결과 확인](#verify-the-result) 섹션에 따라 검증하고, 그다음 다른 구성 요소를 처리합니다.
 5. Agent가 여전히 필요한 로그 볼륨을 처리하지 못한다면 [로그 볼륨 감소](#reduce-log-volume) 섹션을 따릅니다.
+
+Agent 로그 파일을 검색하지 않고 누락된 로그 바이트를 감지하려면 `datadog.agent.logs.bytes_missed` 메트릭을 사용합니다. 이 메트릭은 Agent가 회전된 파일을 닫기 전에 읽지 못한 바이트 수를 계산합니다. Agent가 로그 데이터를 손실할 때 경보를 받으려면 이 메트릭에 [메트릭 모니터][13]를 생성합니다.
 
 ### Logs Agent 백프레셔 해석 {#interpret-logs-agent-backpressure}
 
@@ -228,3 +230,4 @@ logs_config:
 [10]: /ko/agent/configuration/agent-log-files/
 [11]: /ko/logs/explorer/
 [12]: /ko/agent/logs/advanced_log_collection/#manually-aggregate-multi-line-logs
+[13]: /ko/monitors/types/metric/

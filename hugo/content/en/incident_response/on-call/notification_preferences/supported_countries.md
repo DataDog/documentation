@@ -58,6 +58,8 @@ For the best experience, download the Datadog <a href="https://docs.datadoghq.co
 | Cyprus | +357 |
 | Czech Republic | +420 |
 | Denmark | +45 |
+| Dominican Republic | +1 |
+| Ecuador | +593 |
 | Egypt** | +20 |
 | Estonia | +372 |
 | Faroe Islands | +298 |

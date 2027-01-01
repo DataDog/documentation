@@ -38,7 +38,7 @@ Si implementa el Datadog Agent usando el gráfico de Helm v2.7.0+ o el Datadog O
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
 
-El Cluster Agent está habilitado de forma predeterminada desde Datadog Operator v1.0.0. El Operator crea los RBAC necesarios, implementa el Cluster Agent y modifica la configuración del DaemonSet del Agent.
+El Cluster Agent está habilitado de forma predeterminada desde Datadog Operator v1.0.0. El Operator crea los RBAC necesarios, implementa el Cluster Agent y modifica la configuración del Agent DaemonSet.
 
 Esto también genera automáticamente un token aleatorio en un `Secret` compartido tanto por el Cluster Agent como por el Datadog Agent para asegurar la comunicación. Puede especificar este token manualmente configurando el campo `global.clusterAgentToken`. Alternativamente, puede configurar esto haciendo referencia al nombre de un `Secret` existente y a la clave de datos que contiene este token.
 
@@ -133,12 +133,12 @@ Esta variable de entorno debe configurarse (usando la misma configuración) al [
 1. Descargue los siguientes manifiestos:
 
     * [`agent-services.yaml`: El manifiesto del servicio del Cluster Agent][5]
-    * [`secret-api-key.yaml`: El secreto que contiene la clave de Datadog API][6]
+    * [`secret-api-key.yaml`: El secreto que contiene la clave de API de Datadog][6]
     * [`secret-application-key.yaml`: El secreto que contiene la clave de aplicación de Datadog][7]
     * [`cluster-agent-deployment.yaml`: Manifiesto del Cluster Agent][8]
     * [`install_info-configmap.yaml`: Configmap de información de instalación][9]
 
-2. En el manifiesto `secret-api-key.yaml`, reemplace `PUT_YOUR_BASE64_ENCODED_API_KEY_HERE` con [su clave de Datadog API][10] codificada en base64. Para obtener la versión en base64 de su clave de API, puede ejecutar:
+2. En el manifiesto `secret-api-key.yaml`, reemplace `PUT_YOUR_BASE64_ENCODED_API_KEY_HERE` con [su clave de API de Datadog][10] codificada en base64. Para obtener la versión en base64 de su clave de API, puede ejecutar:
 
     ```shell
     echo -n '<Your API key>' | base64
@@ -261,29 +261,9 @@ Los eventos de Kubernetes están comenzando a fluir hacia su cuenta de Datadog, 
 
 ## Contenedores de Windows {#windows-containers}
 
-El Datadog Cluster Agent solo se puede implementar en nodos de Linux.
+El Datadog Cluster Agent solo se puede implementar en nodos de Linux. En un clúster de Kubernetes con nodos mixtos (Windows y Linux), un solo Deployment de Cluster Agent gestiona los pods del Agent tanto en los nodos de Windows como en los de Linux. Para implementar esta configuración, utilice Datadog Operator con `DatadogAgentProfiles`, o dos instalaciones coordinadas de charts de Helm.
 
-Para hacer un seguimiento de contenedores de Windows, utilice dos instalaciones del Helm chart en un clúster mixto. El primer Helm chart despliega el Datadog Cluster Agent y el Agent DaemonSet para nodos Linux (con `targetSystem: linux`). El segundo Helm chart (con `targetSystem: windows`) despliega el Agent solo en nodos Windows y se conecta al Cluster Agent existente desplegado como parte del primer Helm chart.
-
-Utilice el siguiente archivo `datadog-values.yaml` para configurar la comunicación entre los Agents desplegados en nodos Windows y el Cluster Agent.
-
-```yaml
-targetSystem: windows
-existingClusterAgent:
-  join: true
-  serviceName: "<EXISTING_DCA_SECRET_NAME>" # from the first Datadog Helm chart
-  tokenSecretName: "<EXISTING_DCA_SERVICE_NAME>" # from the first Datadog Helm chart
-
-# Disable datadogMetrics deployment since it should have been already deployed with the first chart.
-datadog-crds:
-  crds:
-    datadogMetrics: false
-# Disable kube-state-metrics deployment
-datadog:
-  kubeStateMetricsEnabled: false
-```
-
-Para obtener más información, consulte [Troubleshooting Windows Container Issues][2].
+Para obtener más información, consulte [Instalar Datadog Agent en Kubernetes con nodos de Windows][2].
 
 ## Seguimiento de servicios administrados de AWS {#monitoring-aws-managed-services}
 
@@ -311,5 +291,5 @@ clusterAgent:
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: https://docs.datadoghq.com/es/agent/configuration/agent-commands/?tab=agentv6v7#agent-information
-[2]: https://docs.datadoghq.com/es/agent/troubleshooting/windows_containers/#mixed-clusters-linux--windows
+[1]: /es/agent/configuration/agent-commands/?tab=agentv6v7#agent-information
+[2]: /es/containers/guide/kubernetes-windows-deployments

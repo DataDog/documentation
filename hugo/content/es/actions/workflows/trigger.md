@@ -36,13 +36,17 @@ further_reading:
   text: Automatice Security Workflows con Workflow Automation
 title: Active un flujo de trabajo.
 ---
+{{< site-region region="gov2" >}}
+<div class="alert alert-info">Workflow Automation está en versión preliminar en su sitio de Datadog seleccionado ({{< region-param key=dd_site_name >}}).</div>
+{{< /site-region >}}
+
 Puede activar un flujo de trabajo de forma manual o automática, y un flujo de trabajo puede tener múltiples activadores. Esto le permite activar un flujo de trabajo desde una variedad de fuentes diferentes, como un Datadog Monitor y un Datadog Dashboard.
 
 Un flujo de trabajo se ejecuta con la identidad de su propietario, el usuario que activó la ejecución o una cuenta de servicio asociada. Los activadores que se disparan sin un usuario, como los horarios y los webhooks, requieren al propietario o una cuenta de servicio. Para obtener más información, consulte [Identidad del flujo de trabajo][1].
 
 {{< img src="actions/workflows/trigger/multiple-triggers.png" alt="Un flujo de trabajo con múltiples activadores" style="width:100%;" >}}
 
-## Activadores manuales {#manual-triggers}
+## Triggers manuales {#manual-triggers}
 
 Para activar un flujo de trabajo manualmente:
 1. Desde la página del flujo de trabajo, haga clic en {{< ui >}}Run{{< /ui >}}.
@@ -60,7 +64,7 @@ Para activar un flujo de trabajo desde un Dashboard, agregue el widget {{< ui >}
 
 Para ejecutar el flujo de trabajo:
 1. Haga clic en {{< ui >}}Run Workflow{{< /ui >}} en el widget de su Dashboard.
-1. En {{< ui >}}Execution parameters{{< /ui >}}, cualquier variable de plantilla que haya asignado a las entradas del flujo de trabajo se completa automáticamente. Ingrese los valores para cualquier parámetro de ejecución no asignado, o edite los valores existentes si es necesario.
+1. En {{< ui >}}Run parameters{{< /ui >}}, cualquier variable de plantilla que haya asignado a las entradas del flujo de trabajo se completa automáticamente. Ingrese los valores para cualquier parámetro de ejecución no asignado o edite los valores existentes si es necesario.
 1. Haga clic en {{< ui >}}Run{{< /ui >}} para ejecutar el flujo de trabajo.
 
 ## Activadores de Monitor {#monitor-triggers}
@@ -68,9 +72,9 @@ Para ejecutar el flujo de trabajo:
 ### Agregue un activador de Monitor a su flujo de trabajo {#add-a-monitor-trigger-to-your-workflow}
 
 1. Agregue un activador de Monitor a su flujo de trabajo:
-   - Si su flujo de trabajo no tiene activadores, haga clic en {{< ui >}}Add Trigger{{< /ui >}} > {{< ui >}}Monitor{{< /ui >}}.
+   - Si su flujo de trabajo no tiene ningún trigger, haga clic en {{< ui >}}Add Trigger{{< /ui >}} > {{< ui >}}Monitor{{< /ui >}}.
    - Si su flujo de trabajo ya tiene uno o más activadores y está agregando el Monitor como un activador adicional, haga clic en el icono {{< ui >}}Add Trigger{{< /ui >}} (rayo) y seleccione {{< ui >}}Monitor{{< /ui >}}.
-1. Asegúrese de que el activador esté conectado a un paso en el flujo de trabajo. Puede conectar el activador a un paso haciendo clic y arrastrando el icono de más ({{< ui >}}\+{{< /ui >}}) debajo del activador.
+1. Asegúrese de que el trigger esté conectado a un paso en el flujo de trabajo. Puede conectar el activador a un paso haciendo clic y arrastrando el icono de más ({{< ui >}}\+{{< /ui >}}) debajo del activador.
 1. Haga clic en el activador y tome nota del {{< ui >}}Mention handle{{< /ui >}}.
 1. Los activadores de Monitor están configurados para activarse automáticamente de forma predeterminada. Si no desea que el flujo de trabajo se active automáticamente, desactive la opción {{< ui >}}Automatic triggering{{< /ui >}}.
 1. Guarde su flujo de trabajo.
@@ -110,11 +114,27 @@ Para agregar un activador de incidentes a su flujo de trabajo:
 1. Haga clic en {{< ui >}}Create{{< /ui >}}.
 1. Haga clic en {{< ui >}}Publish{{< /ui >}} para publicar su flujo de trabajo. Los flujos de trabajo no se ejecutan hasta que los haya publicado. Los flujos de trabajo publicados generan costos basados en las ejecuciones del flujo de trabajo. Para obtener más información, consulte la [página de precios de Datadog][11].
 
+## Triggers de Feature Flags {#feature-flags-triggers}
+
+Un trigger de Feature Flags de Datadog inicia un flujo de trabajo automáticamente cuando ocurren eventos de flags. Los eventos incluyen la creación de flags, los cambios de configuración, el progreso del rollout y las solicitudes o revisiones de aprobación. Por ejemplo, notifique a un canal de Slack cuando un rollout se pause o se deshabilite un flag.
+
+Para obtener información sobre la configuración desde los ajustes de Feature Flags, eventos admitidos, condiciones y ejemplos, consulte [Feature Flags and Workflow Automation][18].
+
+Para agregar un trigger de Feature Flags a su flujo de trabajo:
+
+1. Desde la [página de creación de flujo de trabajo][6], seleccione el evento de Feature Flag que debería activar su flujo de trabajo. Por ejemplo, elija {{< ui >}}Feature Flag Enabled{{< /ui >}} o {{< ui >}}Feature Flag Rollout Paused{{< /ui >}}.
+1. Haga clic en {{< ui >}}Create{{< /ui >}}.
+1. Haga clic en el trigger para configurar sus condiciones. Seleccione el {{< ui >}}Feature flags{{< /ui >}} y, para eventos asociados con un entorno, el {{< ui >}}Environments{{< /ui >}} que debe coincidir. Deje un campo vacío para que coincidan todos los valores. El trigger {{< ui >}}Feature Flag Created{{< /ui >}} se aplica a todos los flags recién creados y no tiene filtros de flag ni de entorno.
+1. Agregue las acciones que se ejecutarán y conecte el trigger al primer paso.
+1. Guarde su flujo de trabajo y haga clic en {{< ui >}}Publish{{< /ui >}}. Los flujos de trabajo no se ejecutan automáticamente hasta que se publican. Los flujos de trabajo publicados generan costos basados en las ejecuciones del flujo de trabajo. Para obtener más información, consulte la [página de precios de Datadog][11].
+
+Para agregar un trigger de Feature Flags a un flujo de trabajo existente, haga clic en {{< ui >}}Add Trigger{{< /ui >}} y seleccione el tipo de evento.
+
 ## Security triggers {#security-triggers}
 
-Puede activar un flujo de trabajo automáticamente para cualquier Security Signal o Security Finding. También puede activar un flujo de trabajo manualmente desde un Cloud SIEM Security Signal panel, un Misconfiguration panel o un Identity Risk panel.
+Puede activar un flujo de trabajo automáticamente para cualquier Security Signal o Security Finding. También puede activar un flujo de trabajo manualmente desde el panel de Cloud SIEM Security Signal, el panel de Misconfiguration, el panel de Identity Risk o el panel de Entity Risks.
 
-**Nota**: Antes de agregar un flujo de trabajo a un Security Signal o a un Security Finding, el flujo de trabajo debe tener un activador de Security.
+**Nota**: Antes de agregar un flujo de trabajo a un Security Signal, un Security Finding o un Entity Risks, el flujo de trabajo debe tener un trigger de Security.
 
 ### Los activadores de reglas de notificación de seguridad {#security-notification-rule-triggers}
 
@@ -122,9 +142,9 @@ Puede configurar un flujo de trabajo para que se active siempre que una Security
 
 Para activar un flujo de trabajo desde una regla de notificación, primero debe agregar un activador de Security a su flujo de trabajo:
 1. Agregue un activador de Security a su flujo de trabajo:
-   - Si su flujo de trabajo no tiene activadores, haga clic en {{< ui >}}Add Trigger{{< /ui >}} > {{< ui >}}Security{{< /ui >}}.
+   - Si su flujo de trabajo no tiene ningún activador, haga clic en {{< ui >}}Add Trigger{{< /ui >}} > {{< ui >}}Security{{< /ui >}}.
    - Si su flujo de trabajo ya tiene uno o más activadores y está agregando el activador de Security como un activador adicional, haga clic en el icono {{< ui >}}Add Trigger{{< /ui >}} (rayo) y seleccione {{< ui >}}Security{{< /ui >}}.
-1. Asegúrese de que el activador esté conectado a un paso en el flujo de trabajo. Puede conectar el activador a un paso haciendo clic y arrastrando el icono de más ({{< ui >}}\+{{< /ui >}}) debajo del activador.
+1. Asegúrese de que el trigger esté conectado a un paso en el flujo de trabajo. Puede conectar el activador a un paso haciendo clic y arrastrando el icono de más ({{< ui >}}\+{{< /ui >}}) debajo del activador.
 1. Haga clic en el activador y tome nota del {{< ui >}}Mention handle{{< /ui >}}.
 1. Los activadores de Security están configurados para activarse automáticamente de forma predeterminada. Si no desea que el flujo de trabajo se active automáticamente, desactive la opción {{< ui >}}Automatic triggering{{< /ui >}}.
 1. Guarde su flujo de trabajo.
@@ -150,6 +170,8 @@ Puede iniciar manualmente un flujo de trabajo desde un panel de Señal de seguri
 1. Haga clic en {{< ui >}}Run{{< /ui >}}.
 
 Puede ver el estado de ejecución del flujo de trabajo en la sección {{< ui >}}Workflows{{< /ui >}} del panel lateral.
+
+Para ejecutar un flujo de trabajo en una entidad desde el panel Entity Risks, consulte [Ejecutar flujos de trabajo en una entidad][19].
 
 Para obtener ejemplos adicionales de flujos de trabajo de seguridad que puede automatizar, consulte [Automatizar flujos de trabajo de seguridad con Workflow Automation][4].
 
@@ -204,7 +226,7 @@ Puede activar un flujo de trabajo desde Slack manualmente con el comando `/datad
 1. Añada un activador de Slack a su flujo de trabajo:
    - Si su flujo de trabajo no tiene ningún activador, haga clic en {{< ui >}}Add Trigger{{< /ui >}} > {{< ui >}}Slack{{< /ui >}}.
    - Si su flujo de trabajo ya tiene uno o más activadores y está añadiendo el activador de Slack como un activador adicional, haga clic en el icono {{< ui >}}Add Trigger{{< /ui >}} (rayo) y seleccione {{< ui >}}Slack{{< /ui >}}.
-1. Asegúrese de que el activador esté conectado a un paso en el flujo de trabajo. Puede conectar el activador a un paso haciendo clic y arrastrando el icono de más ({{< ui >}}\+{{< /ui >}}) debajo del activador.
+1. Asegúrese de que el trigger esté conectado a un paso en el flujo de trabajo. Puede conectar el activador a un paso haciendo clic y arrastrando el icono de más ({{< ui >}}\+{{< /ui >}}) debajo del activador.
 1. Haga clic en {{< ui >}}Save{{< /ui >}} en su flujo de trabajo.
 1. Haga clic en {{< ui >}}Publish{{< /ui >}} para publicar el flujo de trabajo. Un flujo de trabajo debe estar publicado antes de que pueda activarlo desde Slack. Los flujos de trabajo publicados generan costos basados en las ejecuciones del flujo de trabajo. Para obtener más información, consulte la [página de precios de Datadog][11].
 1. En un canal de Slack con la aplicación de Datadog, ejecute `/datadog workflow` para seleccionar y ejecutar un flujo de trabajo. También puede usar el alias `/dd` para ejecutar comandos /datadog.
@@ -265,6 +287,8 @@ Activar un flujo de trabajo mediante una llamada a la API requiere una [clave de
 
 Puede activar un flujo de trabajo enviando una solicitud POST con el ID del flujo de trabajo al punto de conexión `https://api.datadoghq.com/api/v2/workflows/WORKFLOW-ID/instances`. Cuando agrega un desencadenador de API a un flujo de trabajo, la interfaz del desencadenador le proporciona un ejemplo de solicitud cURL que puede usar para activar el flujo de trabajo.
 
+### Agregue un trigger de API a su flujo de trabajo {#add-an-api-trigger-to-your-workflow}
+
 Para agregar un desencadenador de API a un flujo de trabajo:
 1. Haga clic en {{< ui >}}Add Trigger{{< /ui >}} > {{< ui >}}API{{< /ui >}}.
 1. En el lienzo de flujo de trabajo, haga clic en {{< ui >}}API{{< /ui >}} y observe el ejemplo de solicitud cURL del flujo de trabajo, que incluye los encabezados y datos necesarios para activar su flujo de trabajo.
@@ -275,29 +299,36 @@ curl -X POST \
   -H "Content-Type: application/json" \
   -H "DD-API-KEY: ${DD_API_KEY}" \
   -H "DD-APPLICATION-KEY: ${DD_APP_KEY}" \
-  -d {} \
+  -d '{}' \
   https://api.datadoghq.com/api/v2/workflows/32866005-d275-4553-be86-9f1b13066d84/instances
 {{< /code-block >}}
 
-   Si el flujo de trabajo incluye parámetros de entrada, inclúyalos en la carga útil de la solicitud. El siguiente ejemplo utiliza dos parámetros de entrada, `example_input1` y `example_input2`:
+1. Haga clic en {{< ui >}}Save{{< /ui >}}.
+1. Haga clic en {{< ui >}}Publish{{< /ui >}} para publicar el flujo de trabajo. Un flujo de trabajo debe estar publicado antes de que pueda activarlo con una solicitud POST. Los flujos de trabajo publicados generan costos basados en las ejecuciones del flujo de trabajo. Para obtener más información, consulte la [página de precios de Datadog][11].
 
-   {{< code-block lang="shell" >}}
+### Pase datos en el cuerpo de la solicitud de API {#pass-data-in-the-api-request-body}
+
+El cuerpo de la solicitud debe ser un objeto JSON. Cualquier otro cuerpo de solicitud, como texto sin formato, XML o datos codificados en formulario, se rechaza con un error `400` y el flujo de trabajo no se ejecuta.
+
+La forma en que estructura el objeto JSON depende de cómo desee utilizar los datos en su flujo de trabajo:
+
+- **Pasar parámetros de entrada**: Si el flujo de trabajo incluye [parámetros de entrada][5], pase sus valores en el objeto `meta.payload` del cuerpo de la solicitud. Datadog asigna los campos en `meta.payload` a los parámetros de entrada del flujo de trabajo. El siguiente ejemplo utiliza dos parámetros de entrada, `example_input1` y `example_input2`:
+
+  {{< code-block lang="shell" >}}
 curl -X POST \
   -H "Content-Type: application/json" \
   -H "DD-API-KEY: ${DD_API_KEY}" \
   -H "DD-APPLICATION-KEY: ${DD_APP_KEY}" \
-  -d { "meta": { "payload": { \
-    "example_input1": "...", \
-    "example_input2": "..." \
-  } } } \
+  -d '{ "meta": { "payload": {
+    "example_input1": "...",
+    "example_input2": "..."
+  } } }' \
   https://api.datadoghq.com/api/v2/workflows/32866005-d275-4553-be86-9f1b13066d84/instances
-   {{< /code-block >}}
-1. Haga clic en {{< ui >}}Save{{< /ui >}}.
-1. Haga clic en {{< ui >}}Publish{{< /ui >}} para publicar el flujo de trabajo. Un flujo de trabajo debe estar publicado antes de que pueda activarlo con una solicitud POST. Los flujos de trabajo publicados generan costos basados en las ejecuciones del flujo de trabajo. Para obtener más información, consulte la [página de precios de Datadog][11].
+  {{< /code-block >}}
 
-### Acceda al cuerpo de la solicitud de API {#access-the-api-request-body}
+- **Enviar un objeto JSON con una estructura diferente**: Si el cuerpo de la solicitud no utiliza `meta.payload`, como cuando otra herramienta envía la solicitud, Datadog no asigna sus campos a los parámetros de entrada. En su lugar, analice el cuerpo en el flujo de trabajo.
 
-En pasos posteriores de su flujo de trabajo, utilice `Source.api.requestBody` para hacer referencia a la carga útil de la solicitud de API entrante. Si el cuerpo de la solicitud es JSON, analícelo con `JSON.parse()` antes de acceder a campos individuales. Por ejemplo, utilice `${JSON.parse(Source.api.requestBody).my_field}` en lugar de `Source.api.requestBody.my_field`.
+En cualquier paso del flujo de trabajo que se ejecute después del trigger, utilice `Source.api.requestBody` para hacer referencia al cuerpo de la solicitud de API entrante. `Source.api.requestBody` contiene el cuerpo de la solicitud JSON sin procesar como una cadena, incluidas las solicitudes que utilizan `meta.payload`. Analícelo con `JSON.parse()` antes de acceder a campos individuales. Por ejemplo, utilice `${JSON.parse(Source.api.requestBody).my_field}` en lugar de `Source.api.requestBody.my_field`.
 
 ## Desencadenadores programados {#scheduled-triggers}
 
@@ -350,3 +381,5 @@ Después de activar un flujo de trabajo, la página del flujo de trabajo cambia 
 [15]: /es/incident_response/incident_management/setup_and_configuration/automations
 [16]: /es/incident_response/incident_management/setup_and_configuration/notification_rules/
 [17]: /es/actions/workflows/access_and_auth/#run-as-a-service-account
+[18]: /es/feature_flags/concepts/workflow_automation/
+[19]: /es/security/cloud_siem/triage_and_investigate/entities_and_risk_scoring/#run-workflows-on-an-entity

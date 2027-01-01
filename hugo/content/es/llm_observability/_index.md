@@ -5,9 +5,6 @@ description: Descripción general de Agent Observability, una plataforma para ha
   un seguimiento, solucionar problemas y mejorar aplicaciones de LLM y agentes de
   IA.
 further_reading:
-- link: https://www.datadoghq.com/pricing/?product=llm-observability#products
-  tag: Precios
-  text: Precios de Agent Observability
 - link: /llm_observability/data_governance/
   tag: Documentación
   text: Aprenda cuánto tiempo Agent Observability conserva sus datos
@@ -71,6 +68,9 @@ further_reading:
   tag: Blog
   text: Cómo redujimos nuestro tiempo de depuración de agentes NLQ de horas a minutos
     con LLM Observability
+- link: https://www.datadoghq.com/pricing/?product=llm-observability#products
+  tag: Precios
+  text: Precios de Agent Observability
 title: Agent Observability
 ---
 {{< learning-center-callout header="Pruebe Getting Started with Agent Observability en el Learning Center" btn_title="Inscríbase ahora" btn_url="https://learn.datadoghq.com/courses/llm-obs-getting-started">}}
@@ -80,6 +80,9 @@ title: Agent Observability
 ## Descripción general {#overview}
 
 Con Agent Observability, puede hacer un seguimiento, solucionar problemas y evaluar sus aplicaciones basadas en LLM, como los chatbots. Puede investigar la causa raíz de los problemas, hacer un seguimiento del rendimiento operativo y evaluar la calidad, la privacidad y la seguridad de sus aplicaciones de LLM.
+
+{{< youtube id="zeUIn1XCrjg" title="Cómo depurar, evaluar y mejorar agentes de IA con Datadog" >}}
+<br/>
 
 Cada solicitud completada por su aplicación se representa como una traza en la página [**Agent Observability**][1] en Datadog.
 
@@ -97,7 +100,7 @@ Cada traza contiene tramos que representan cada elección realizada por un agent
 
 Visualice cada paso de las cadenas y llamadas de su aplicación de LLM para localizar solicitudes problemáticas e identificar la causa raíz de los errores.
 
-{{< img src="llm_observability/errors.png" alt="Errores que ocurrieron en una traza en la pestaña Errores en un panel lateral de traza" style="width:100%;" >}}
+{{< img src="llm_observability/errors.png" alt="Errores que ocurrieron en una trace, mostrados en el panel lateral de la trace" style="width:100%;" >}}
 
 ## Haga un seguimiento de las métricas operativas y optimice los costos {#monitor-operational-metrics-and-optimize-cost}
 
@@ -117,18 +120,11 @@ Escanee y redacte automáticamente cualquier dato confidencial en sus aplicacion
 
 {{< img src="llm_observability/prompt_injection.png" alt="Un ejemplo de un intento de inyección de prompt detectado por Agent Observability" style="width:100%;" >}}
 
-## Visualice las anomalías resaltadas como perspectivas {#see-anomalies-highlighted-as-insights}
+## Encuentre problemas de agentes con Insights {#find-agent-problems-with-insights}
 
-Agent Observability Insights proporciona una experiencia para hacer un seguimiento que ayuda a los usuarios a identificar anomalías en sus métricas operativas (como la duración y la tasa de error) y en sus [evaluaciones integradas (OOTB)][9].
+[Agent Observability Insights][12] analiza automáticamente las traces que Agent Observability recibe de sus aplicaciones para identificar problemas recurrentes de costo y confiabilidad. Cada insight incluye la causa raíz, el impacto, la evidencia de respaldo y una solución recomendada. Insights no requieren configuración adicional.
 
-La detección de valores anómalos se realiza a través de dimensiones clave:
-- Nombre del tramo
-- Tipo de flujo de trabajo
-- [Temas de entrada/salida de patrones][10]
-
-Estos valores anómalos se analizan durante la última semana y se muestran automáticamente en la ventana de tiempo correspondiente seleccionada por el usuario. Esto permite a los equipos detectar de forma proactiva regresiones, desviaciones de rendimiento o comportamientos inesperados en sus aplicaciones de LLM.
-
-{{< img src="llm_observability/Overview_LLMO.png" alt="Un banner de 'Insights' en la parte superior de la página de Agent Observability Monitor. El banner muestra 8 insights y tiene un botón \"View Insights\" que conduce a un panel lateral con más detalles." style="width:100%;" >}}
+{{< img src="llm_observability/index/llm_insights_light.png" alt="Un insight de Agent Observability que muestra la causa raíz, el impacto, la evidencia de respaldo y los siguientes pasos recomendados para un error recurrente de tool call" style="width:100%;" >}}
 
 ## Utilice integraciones con Agent Observability {#use-integrations-with-agent-observability}
 
@@ -158,6 +154,6 @@ Consulte la [documentación de configuración][5] para obtener instrucciones sob
 [6]: /es/llm_observability/quickstart
 [7]: https://app.datadoghq.com/dash/integration/llm_operational_insights
 [8]: /es/llm_observability/setup/auto_instrumentation
-[9]: /es/llm_observability/investigate/evaluations/managed_evaluations
 [10]: /es/llm_observability/investigate/patterns
 [11]: https://www.datadoghq.com/pricing/?product=llm-observability#products
+[12]: /es/llm_observability/investigate/insights/

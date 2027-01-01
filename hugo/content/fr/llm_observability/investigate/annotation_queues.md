@@ -57,9 +57,9 @@ Les files d'attente d'annotation offrent un workflow structuré pour l'examen hu
 
 #### Importation des étiquettes d'évaluation {#importing-evaluation-labels}
 
-Lorsque vous créez une file d'attente à partir d'une expérience terminée, Datadog ajoute automatiquement les scoreurs d'évaluation de l'expérience sous forme d'étiquettes vides et modifiables. Les valeurs de résultat de l'évaluateur existantes ne sont pas copiées dans la file d'attente. Examinez les étiquettes importées et modifiez-les ou supprimez-les si nécessaire avant de créer la file d'attente.
+Lorsque vous créez une file d'attente à partir d'une expérience terminée, Datadog ajoute automatiquement les critères de notation des évaluateurs de l'expérience sous forme d'étiquettes vides et modifiables. Les valeurs de résultat de l'évaluateur existantes ne sont pas copiées dans la file d'attente. Examinez les étiquettes importées et modifiez-les ou supprimez-les si nécessaire avant de créer la file d'attente.
 
-Pour les autres méthodes de création de files d'attente, utilisez {{< ui >}}Add Evaluation as Label{{< /ui >}} dans l'onglet {{< ui >}}Schema{{< /ui >}} pour ajouter manuellement les étiquettes d'évaluation disponibles.
+Pour les autres méthodes de création de file d'attente, utilisez {{< ui >}}Add Evaluation as Label{{< /ui >}} dans l'onglet {{< ui >}}Schema{{< /ui >}} pour ajouter manuellement les étiquettes d'évaluation disponibles.
 
 ### Étape 2: Sélectionner les traces pour l'annotation {#step-2-select-traces-for-annotation}
 
@@ -156,7 +156,7 @@ Vous pouvez modifier ou supprimer les commentaires que vous avez créés.
 
 Les vues d'annotation contrôlent la façon dont l'espace de travail d'annotation affiche l'interaction que vous examinez. Choisissez une vue intégrée pour les conversations, les données structurées ou les pages web générées. Créez une vue personnalisée avec [Datadog Apps][18] lorsque votre workflow de relecture nécessite une présentation différente.
 
-Utilisez la même vue d'interaction tout en appliquant des annotations individuelles ou en examinant les [scores finaux][24].
+Utilisez la même vue d'interaction lors de l'application d'annotations individuelles ou de la relecture des [scores finaux][24].
 
 ### Utiliser une vue intégrée {#use-a-built-in-view}
 
@@ -164,9 +164,9 @@ Utilisez la même vue d'interaction tout en appliquant des annotations individue
 2. Ouvrez le menu des vues.
 3. Sous {{< ui >}}Default Views{{< /ui >}}, sélectionnez une vue :
 
-   | Vue | Utilisez-la pour |
+   | Vue | À utiliser pour |
    |------|-----------|
-   | {{< ui >}}Trace Conversation{{< /ui >}} | Examinez les messages et les appels d'outils sous forme de conversation. |
+   | {{< ui >}}Trace Conversation{{< /ui >}} | Relisez les messages et les appels d'outils sous forme de conversation. |
    | {{< ui >}}Data Explorer{{< /ui >}} | Examinez les objets et tableaux JSON issus de la sortie du span sélectionné. |
    | {{< ui >}}Web Page Renderer{{< /ui >}} | Prévisualisez le HTML et le CSS issus de la sortie du span sélectionné. |
 
@@ -176,11 +176,11 @@ Sélectionnez {{< ui >}}Full Interaction{{< /ui >}} pour revenir à la vue stand
 
 Utilisez {{< ui >}}Trace Conversation{{< /ui >}} pour suivre les messages et les appels d'outils à travers une trace :
 
-- Recherchez dans le contenu des messages, les noms de spans et les services.
+- Recherchez dans le contenu des messages, les noms des spans et les services.
 - Activez {{< ui >}}System messages{{< /ui >}} pour inclure les messages système et de contexte.
-- Sélectionnez un message ou un appel d'outil pour sélectionner le span qui lui est associé.
+- Sélectionnez un message ou un appel d'outil pour sélectionner le span associé.
 - Basculez entre {{< ui >}}Chat{{< /ui >}} et {{< ui >}}Span{{< /ui >}} pour examiner la conversation ou l'entrée et la sortie du span sélectionné.
-- Copiez des messages, appels d'outils, entrées ou sorties individuels pour un examen plus approfondi.
+- Copiez des messages, appels d'outils, entrées ou sorties individuels pour un examen approfondi.
 
 Une trace de prévisualisation peut contenir du contenu de span tronqué. Vérifiez l'avis de prévisualisation lors de l'interprétation d'une conversation.
 
@@ -198,27 +198,27 @@ La sélection d'un autre span met à jour la sortie et réinitialise l'état de 
 
 Utilisez {{< ui >}}Web Page Renderer{{< /ui >}} pour examiner la sortie de page générée. Les formats pris en charge incluent le HTML brut ou délimité et le JSON avec les champs `document`, `html` ou `code`. Le JSON peut également inclure des champs `css` et `javascript` ou `js` distincts.
 
-L'aperçu affiche le HTML et le CSS avec les scripts désactivés. Le contenu qui dépend de JavaScript ou de ressources externes peut sembler incomplet. Sélectionnez un span contenant la sortie de la page pour afficher son aperçu.
+L'aperçu affiche le HTML et le CSS avec les scripts désactivés. Le contenu qui dépend de JavaScript ou de ressources externes peut sembler incomplet. Sélectionnez un span contenant la sortie de page pour afficher son aperçu.
 
 ### Utiliser une vue personnalisée publiée {#use-a-published-custom-view}
 
-1. Ouvrez le menu des vues dans une interaction de file d'attente d'annotations.
+1. Ouvrez le menu des vues dans une interaction de file d'attente d'annotation.
 2. Recherchez une vue sous {{< ui >}}My Custom Views{{< /ui >}} ou {{< ui >}}All Custom Views{{< /ui >}}.
 3. Sélectionnez la vue pour afficher l'interaction avec cette App.
 
 Sélectionnez l'étoile à côté d'une vue personnalisée pour la conserver en haut de son groupe. Les vues personnalisées respectent les [autorisations des Apps][20].
 
-L'espace de travail mémorise la dernière vue qui s'est chargée correctement pour votre utilisateur et votre organisation dans le même navigateur. Copiez l'URL de l'interaction pour partager la vue sélectionnée. Les destinataires doivent avoir accès à la file d'attente et, pour les vues personnalisées, à l'App.
+L'espace de travail mémorise la dernière vue chargée avec succès pour votre utilisateur et votre organisation dans le même navigateur. Copiez l'URL de l'interaction pour partager la vue sélectionnée. Les destinataires doivent avoir accès à la file d'attente et, pour les vues personnalisées, à l'App.
 
 ### Créer une vue personnalisée {#create-a-custom-view}
 
 Pour créer une vue personnalisée, vous avez besoin de :
 
 - Accès à {{< ui >}}Create a custom view{{< /ui >}} dans le menu des vues.
-- Un agent de codage local et Node.js version 20.12.0 ou ultérieure. Consultez les [prérequis de Datadog Apps][19].
-- Autorisation de créer et de publier des Datadog Apps dans l'organisation où vous examinez les annotations. Consultez les [autorisations des Apps][20].
+- Un agent de codage local et Node.js version 20.12.0 ou ultérieure. Consultez les [prérequis des Apps Datadog][19].
+- Autorisation de créer et de publier des Apps Datadog dans l'organisation où vous examinez les annotations. Voir [autorisations des Apps][20].
 
-Ouvrez une interaction dans une file d'attente d'annotations. Dans le menu des vues, sélectionnez {{< ui >}}Create a custom view{{< /ui >}}.
+Ouvrez une interaction dans une file d'attente d'annotation. Dans le menu des vues, sélectionnez {{< ui >}}Create a custom view{{< /ui >}}.
 
 #### Étape 1 : Installer la compétence {#step-1-install-the-skill}
 
@@ -240,24 +240,24 @@ Si la compétence n'apparaît pas dans votre agent, redémarrez l'agent. Si vous
 
 2. Copiez l'invite générée et collez-la dans votre agent de codage local. L'invite inclut l'organisation cible et le site Datadog. Elle inclut également des instructions pour lire l'interaction sélectionnée et le tag qui identifie l'App comme une vue d'annotation.
 3. Terminez l'autorisation du navigateur lorsque vous y êtes invité. Sélectionnez l'organisation affichée dans la boîte de dialogue de configuration.
-4. Travaillez avec votre agent pour créer et prévisualiser la vue localement. Examinez le résultat et approuvez son téléversement et sa publication dans l'organisation cible. Pour plus de détails, consultez [Créer et téléverser votre App][21] et [Publier et gérer vos Apps][22].
-5. Retournez à la boîte de dialogue de configuration et ouvrez l'onglet {{< ui >}}Use your view{{< /ui >}}.
+4. Travaillez avec votre agent pour créer et prévisualiser la vue localement. Examinez le résultat et approuvez son téléversement et sa publication dans l'organisation cible. Pour plus de détails, consultez [Build and upload your App][21] et [Publish and manage your Apps][22].
+5. Revenez à la boîte de dialogue de configuration et ouvrez l'onglet {{< ui >}}Use your view{{< /ui >}}.
 
-#### Alternative : utiliser des clés d'API plutôt que l'autorisation par navigateur {#alternative-use-api-keys-instead-of-browser-authorization}
+#### Alternative : utiliser des clés d'API au lieu de l'autorisation par navigateur {#alternative-use-api-keys-instead-of-browser-authorization}
 
 Pour la CI ou les environnements où la connexion par navigateur n'est pas disponible :
 
 1. Activez {{< ui >}}Use API keys instead{{< /ui >}} sous l'onglet {{< ui >}}Copy prompt{{< /ui >}}.
 2. Sélectionnez ou créez une clé d'API et saisissez une clé d'application. La clé d'application nécessite [Actions API Access][23] et l'autorisation de créer et de publier des Apps.
-3. Copiez les commandes générées et exécutez-les dans votre terminal pour définir `DD_SITE`, `DD_API_KEY` et `DD_APP_KEY` avant de démarrer votre Agent.
-4. Copiez le prompt mis à jour dans votre Agent et continuez à créer la vue.
+3. Copiez les commandes générées et exécutez-les dans votre terminal pour définir `DD_SITE`, `DD_API_KEY` et `DD_APP_KEY` avant de démarrer votre agent.
+4. Copiez l'invite mise à jour dans votre agent et continuez à créer la vue.
 
 Conservez les identifiants dans l'environnement de votre terminal. Ne les ajoutez pas au code source ou aux bundles frontend.
 
 #### Étape 3 : prévisualiser et appliquer la vue {#step-3-preview-and-apply-the-view}
 
 1. Sous l'onglet {{< ui >}}Use your view{{< /ui >}}, sélectionnez {{< ui >}}Refresh{{< /ui >}} pour charger les Apps publiées.
-2. Recherchez dans le menu déroulant {{< ui >}}Published App{{< /ui >}} et sélectionnez votre vue. Si une seule App publiée correspond à la recherche, elle est sélectionnée automatiquement.
+2. Recherchez dans le menu déroulant {{< ui >}}Published App{{< /ui >}} et sélectionnez votre vue. S'il n'y a qu'une seule App publiée correspondante, elle est sélectionnée automatiquement.
 3. Examinez l'aperçu, qui affiche l'interaction sélectionnée à l'aide de votre App.
 4. Sélectionnez {{< ui >}}Use this view{{< /ui >}} pour l'appliquer à l'espace de travail d'annotation.
 
@@ -265,9 +265,9 @@ L'espace de travail bascule vers la vue sélectionnée après que vous avez sél
 
 ### Mettre à jour une vue personnalisée {#update-a-custom-view}
 
-1. Travaillez avec votre Agent local pour modifier l'App et prévisualiser les changements localement.
+1. Travaillez avec votre agent local pour modifier l'App et prévisualiser les changements localement.
 2. Téléversez et publiez une version mise à jour de la même App.
-3. Ouvrez {{< ui >}}Create a custom view{{< /ui >}} depuis le menu d'affichage de l'espace de travail d'annotation et accédez à {{< ui >}}Use your view{{< /ui >}}.
+3. Ouvrez {{< ui >}}Create a custom view{{< /ui >}} depuis le menu des vues de l'espace de travail d'annotation et accédez à {{< ui >}}Use your view{{< /ui >}}.
 4. Sélectionnez {{< ui >}}Refresh{{< /ui >}}, sélectionnez l'App et examinez l'aperçu mis à jour.
 5. Sélectionnez {{< ui >}}Use this view{{< /ui >}} pour l'appliquer.
 
@@ -276,9 +276,9 @@ L'espace de travail bascule vers la vue sélectionnée après que vous avez sél
 #### L'App publiée n'apparaît pas {#the-published-app-does-not-appear}
 
 - Vérifiez que vous avez publié l'App dans la même organisation et sur le même site Datadog que l'espace de travail d'annotation.
-- Conservez le tag annotation-view du prompt généré dans la configuration de votre App.
+- Conservez le tag annotation-view de l'invite générée dans la configuration de votre App.
 - Vérifiez que vous avez l'autorisation de voir l'App.
-- Sélectionnez {{< ui >}}Refresh{{< /ui >}} après la publication. S'il n'y a aucune App publiée, sélectionnez {{< ui >}}Back to prompt{{< /ui >}} pour continuer à travailler avec votre Agent.
+- Sélectionnez {{< ui >}}Refresh{{< /ui >}} après la publication. S'il n'y a aucune App publiée, sélectionnez {{< ui >}}Back to prompt{{< /ui >}} pour continuer à travailler avec votre agent.
 
 #### Les Apps publiées ne se chargent pas {#published-apps-fail-to-load}
 
@@ -286,7 +286,7 @@ Sélectionnez {{< ui >}}Refresh{{< /ui >}} pour réessayer de charger la liste.
 
 ## Scores finaux {#final-scores}
 
-Utilisez les scores finaux pour enregistrer un ensemble de valeurs d'étiquettes révisées pour une interaction dans la file d'attente. Comparez les réponses individuelles des annotateurs, résolvez les désaccords et enregistrez les valeurs pour les utiliser comme vérité terrain pour l'évaluation.
+Utilisez les scores finaux pour enregistrer un ensemble révisé de valeurs d'étiquettes pour une interaction dans la file d'attente. Comparez les réponses individuelles des annotateurs, résolvez les désaccords et enregistrez les valeurs pour les utiliser comme vérité terrain pour l'évaluation.
 
 Chaque valeur finale suit le type de son étiquette : booléen, catégoriel, score ou texte. Vous pouvez également enregistrer une évaluation réussite/échec lorsque l'étiquette le permet et ajouter une justification. Les annotations individuelles restent disponibles après l'enregistrement d'un score final.
 
@@ -296,16 +296,16 @@ Pour examiner et enregistrer les scores finaux, vous devez :
 
 - Une file d'attente d'annotation avec un schéma d'étiquetage et une interaction à examiner.
 - Accès à {{< ui >}}Final Score{{< /ui >}} dans l'espace de travail d'annotation.
-- Autorisation de gérer la file d'attente pour enregistrer ou mettre à jour les scores finaux. Les autres utilisateurs ayant accès à la file d'attente peuvent voir les scores finaux.
+- Autorisation de gérer la file d'attente pour enregistrer ou mettre à jour les scores finaux. Les autres utilisateurs ayant accès à la file d'attente peuvent consulter les scores finaux.
 
 ### Examiner et enregistrer un score final {#review-and-save-a-final-score}
 
 1. Ouvrez une file d'attente d'annotation.
 2. Sélectionnez l'onglet du tableau {{< ui >}}Final Scores{{< /ui >}}, puis ouvrez une interaction. Depuis une interaction déjà ouverte, sélectionnez {{< ui >}}Finalized Score{{< /ui >}} à côté de {{< ui >}}Annotate{{< /ui >}}.
-3. Pour chaque étiquette, examinez le résumé de la réponse. Sélectionnez le nombre de réponses pour examiner les valeurs des évaluateurs individuels. Un indicateur {{< ui >}}Disagreement{{< /ui >}} met en évidence les étiquettes avec des réponses différentes.
-4. Examinez la valeur suggérée, l'évaluation et le raisonnement. Acceptez ou rejetez chaque suggestion, ou modifiez le champ pour fournir votre résultat révisé. La modification d'un champ suggéré accepte cette suggestion.
-5. Vous pouvez utiliser {{< ui >}}Accept all{{< /ui >}} ou {{< ui >}}Reject all{{< /ui >}} pour résoudre toutes les suggestions en attente.
-6. Saisissez les éventuelles valeurs finales et justifications supplémentaires, puis cliquez sur {{< ui >}}Save{{< /ui >}}.
+3. Pour chaque étiquette, examinez le résumé de la réponse. Sélectionnez le nombre de réponses pour examiner les valeurs des évaluateurs individuels. Un indicateur {{< ui >}}Disagreement{{< /ui >}} met en évidence les étiquettes ayant des réponses différentes.
+4. Examinez la valeur suggérée, l'évaluation et la justification. Acceptez ou rejetez chaque suggestion, ou modifiez le champ pour fournir votre résultat révisé. La modification d'un champ suggéré accepte cette suggestion.
+5. Optionnellement, utilisez {{< ui >}}Accept all{{< /ui >}} ou {{< ui >}}Reject all{{< /ui >}} pour résoudre toutes les suggestions en attente.
+6. Saisissez toute valeur finale supplémentaire et toute justification complémentaire, puis cliquez sur {{< ui >}}Save{{< /ui >}}.
 
 Résolvez toutes les suggestions en attente avant d'enregistrer. Les scores finaux nécessitent un enregistrement explicite. Pour mettre à jour un score final enregistré, modifiez ses champs et cliquez à nouveau sur {{< ui >}}Save{{< /ui >}}.
 
@@ -326,19 +326,19 @@ Lorsqu'une interaction n'a pas de score final enregistré, l'espace de travail p
 
 Les suggestions booléennes et numériques restent vides lorsque plusieurs valeurs sont à égalité pour le nombre le plus élevé. Les évaluations réussite/échec suggérées restent vides lorsque les nombres de réussites et d'échecs sont à égalité.
 
-Le raisonnement suggéré recueille les explications des évaluateurs avec attribution. Pour les étiquettes de texte, il inclut également leurs réponses textuelles. Examinez et modifiez ce contenu avant de l'accepter.
+Les justifications suggérées regroupent les explications des évaluateurs en indiquant leur auteur. Pour les étiquettes de texte, il inclut également leurs réponses textuelles. Examinez et modifiez ce contenu avant de l'accepter.
 
 Les valeurs finales suggérées nécessitent votre examen avant d'être enregistrées. Les exportations de jeux de données qui agrègent les annotations individuelles utilisent une [méthode d'agrégation distincte][26].
 
 ### Comparer les scores finaux avec les évaluations {#compare-final-scores-with-evaluations}
 
-Utilisez {{< ui >}}Compare evaluations{{< /ui >}}, si disponible, pour comparer les valeurs finales examinées avec les résultats de l'évaluation automatisée :
+Si {{< ui >}}Compare evaluations{{< /ui >}} est disponible, utilisez cette fonctionnalité pour comparer les valeurs finales examinées avec les résultats d'évaluation automatisés :
 
 1. Ouvrez l'onglet du tableau {{< ui >}}Final Scores{{< /ui >}} de la file d'attente.
 2. Activez {{< ui >}}Compare evaluations{{< /ui >}}.
-3. Examinez les colonnes de score final et d'évaluation pour chaque étiquette. Survolez un résultat d'évaluation pour voir s'il concorde avec la valeur finale.
+3. Examinez les colonnes des scores finaux et des évaluations pour chaque étiquette. Survolez un résultat d'évaluation pour voir s'il concorde avec la valeur finale.
 
-La comparaison associe les résultats par nom d'étiquette et par type de valeur. S'il n'y a pas d'évaluation correspondante, pas de valeur finale ou pas de résultat d'évaluation disponible, le tableau explique pourquoi la comparaison est manquante. Les évaluations d'instantanés au niveau de la session ne sont pas disponibles pour cette comparaison.
+La comparaison associe les résultats par nom d'étiquette et par type de valeur. S'il n'y a aucune évaluation correspondante, aucune valeur finale ou aucun résultat d'évaluation disponible, le tableau explique pourquoi la comparaison est manquante. Les évaluations d'instantanés au niveau de la session ne sont pas disponibles pour cette comparaison.
 
 Pour les options d'exportation, consultez [Exportation de données annotées][27] et [Ajout aux jeux de données][26].
 
@@ -346,13 +346,13 @@ Pour les options d'exportation, consultez [Exportation de données annotées][27
 
 #### L'enregistrement est indisponible {#save-is-unavailable}
 
-- Acceptez ou rejetez toutes les suggestions de valeur, d'évaluation et de raisonnement en attente.
-- Vérifiez que vous disposez des autorisations nécessaires pour gérer la file d'attente.
+- Acceptez ou rejetez toutes les suggestions de valeur, d'évaluation et de justification en attente.
+- Vérifiez que vous disposez de l'autorisation de gérer la file d'attente.
 - Modifiez un champ ou acceptez une suggestion pour créer un résultat à enregistrer.
 
 #### Une étiquette n'a aucune valeur finale suggérée {#a-label-has-no-suggested-final-value}
 
-Vérifiez si les évaluateurs ont soumis une valeur ou si leurs réponses sont à égalité. Saisissez la valeur finale après avoir examiné les réponses. Les étiquettes de texte nécessitent que vous saisissiez le texte final.
+Vérifiez si les évaluateurs ont soumis une valeur ou si leurs réponses sont à égalité. Saisissez la valeur finale après avoir examiné les réponses. Les étiquettes de texte exigent que vous saisissiez le texte final.
 
 ## Gestion des files d'attente {#managing-queues}
 
@@ -400,7 +400,7 @@ Exportez les traces annotées pour analyse ou pour une utilisation dans d'autres
 3. Sélectionnez des traces (ou sélectionnez tout).
 4. Cliquez sur {{< ui >}}Export{{< /ui >}}.
 
-Le fichier se télécharge sous le nom `annotations_<queue-id>.csv`. Vous pouvez également récupérer les données de span par programmation en utilisant l'[Export API][5]. Lorsque le score final est disponible, les téléchargements CSV incluent également les scores finaux enregistrés.
+Le fichier se télécharge sous le nom `annotations_<queue-id>.csv`. Vous pouvez également récupérer les données de span par programmation en utilisant l'[Export API][5]. Lorsque la notation finale est disponible, les téléchargements CSV incluent également les scores finaux enregistrés.
 
 {{% collapse-content title="Format CSV" level="h4" expanded=false id="csv-format" %}}
 
@@ -465,7 +465,7 @@ Transférez les traces annotées vers des jeux de données pour l'évaluation de
 5. Définissez le {{< ui >}}expected output{{< /ui >}} du jeu de données :
    - {{< ui >}}From interaction{{< /ui >}} : utilisez la sortie réelle de chaque trace. Pour les traces d'expérience, vous pouvez également choisir {{< ui >}}Expected output{{< /ui >}} pour utiliser la sortie attendue originale du jeu de données source de l'expérience.
    - {{< ui >}}From annotation label{{< /ui >}} : utilisez les valeurs appliquées par les annotateurs. Sélectionnez une ou plusieurs étiquettes. La `expected_output` de l'enregistrement est construite à partir de votre sélection.
-   - {{< ui >}}From final score{{< /ui >}} : utilisez le score final enregistré pour chaque étiquette plutôt que les valeurs agrégées des annotateurs. Sélectionnez une ou plusieurs étiquettes. Le `expected_output` de l'enregistrement est un objet JSON indexé par les noms des étiquettes sélectionnées. Les traces sans score final pour une étiquette sélectionnée sont tout de même exportées, avec `null` pour cette étiquette.
+   - {{< ui >}}From final score{{< /ui >}} : utilisez le score final enregistré pour chaque étiquette au lieu des valeurs agrégées pour l'ensemble des annotateurs. Sélectionnez une ou plusieurs étiquettes. Le `expected_output` de l'enregistrement est un objet JSON indexé par les noms des étiquettes sélectionnées. Les traces sans score final pour une étiquette sélectionnée sont tout de même exportées, avec `null` pour cette étiquette.
 6. Choisissez un jeu de données existant ou créez un jeu de données.
 
 Lorsque la **sortie attendue** est construite à partir d'étiquettes d'annotation, la valeur exportée est un objet JSON indexé par nom d'étiquette, par exemple `{ "is_harmful": false, "tone": ["neutral"], "topics": ["safety", "policy"] }`. Le même format s'applique, que vous sélectionniez une ou plusieurs étiquettes. Les étiquettes catégorielles sont toujours exportées sous forme de tableaux d'options sélectionnées, que l'étiquette soit à sélection unique ou multiple.
@@ -518,9 +518,9 @@ Les valeurs brutes par annotateur sont conservées dans les métadonnées de cha
 
 {{% /collapse-content %}}
 
-Les étiquettes non sélectionnées comme sortie attendue sont également incluses avec chaque trace en tant que métadonnées, avec leurs éventuels scores finaux, évaluations et raisonnements.
+Les étiquettes non sélectionnées comme sortie attendue sont également incluses avec chaque trace en tant que métadonnées, ainsi que les éventuels scores finaux et, pour chacun, son évaluation et son raisonnement.
 
-Voir [Jeux de données][3] pour plus d'informations sur l'utilisation des jeux de données dans les expériences hors ligne.
+Consultez [Jeux de données][3] pour plus d'informations sur l'utilisation des jeux de données dans les expériences hors ligne.
 
 ### Suppression des files d'attente {#deleting-queues}
 
@@ -556,7 +556,7 @@ Vous pouvez gérer les files d'attente d'annotation par programmation. Les endpo
 | Traces annotées  | 90 jours à compter de l'annotation, ou votre période de rétention des spans si celle-ci est plus longue |
 | Étiquettes d'annotation | La même période que la trace qu'elles annotent           |
 
-L'annotation d'une trace prolonge sa rétention sans frais supplémentaires : une trace qui expirerait autrement en raison d'une période de rétention des spans plus courte est conservée pendant 90 jours à compter de son annotation. Pour plus de détails, consultez [Gouvernance des données][16].
+L'annotation d'une trace prolonge sa rétention sans frais supplémentaires : une trace qui expirerait autrement en raison d'une période de rétention des spans plus courte est conservée pendant 90 jours à compter du moment où vous l'annotez. Pour plus de détails, consultez [Gouvernance des données][16].
 
 
 ## Exemples de workflows {#example-workflows}
@@ -587,7 +587,7 @@ Trouvez les traces pour lesquelles les évaluateurs automatisés peuvent être i
 3. Les annotateurs examinent les traces et fournissent des scores humains pour les mêmes critères
 4. Comparez les étiquettes humaines aux scores d'évaluation automatisés
 5. Identifiez les désaccords systématiques (juge trop strict, trop indulgent ou mauvaise compréhension des critères)
-6. Affiner les prompts des évaluateurs en fonction des désaccords
+6. Affiner les prompts de l'évaluateur en fonction des désaccords
 
 #### Configuration de la file d'attente {#queue-configuration-1}
 
@@ -635,9 +635,9 @@ Construisez des jeux de données de référence avec des étiquettes vérifiées
 [16]: /fr/llm_observability/data_governance/
 [17]: /fr/llm_observability/data_governance/access_control/
 [18]: /fr/actions/datadog_apps/
-[19]: /fr/actions/datadog_apps/#prerequisites
+[19]: /fr/actions/datadog_apps/build/#prerequisites
 [20]: /fr/actions/app_builder/access_and_auth/#app-permissions
-[21]: /fr/actions/datadog_apps/#build-and-upload-your-app
+[21]: /fr/actions/datadog_apps/build/#build-and-upload-your-app
 [22]: /fr/actions/datadog_apps/#publish-and-manage-your-apps
 [23]: /fr/account_management/api-app-keys/#actions-api-access
 [24]: #final-scores

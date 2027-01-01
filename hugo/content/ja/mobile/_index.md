@@ -38,7 +38,12 @@ iOS デバイスの場合は [Apple App Store][1] から、Android デバイス�
 
 ### ログイン {#logging-in}
 
-US と EU のどちらのリージョンでも、標準認証、Google 認証、または [SAML][3] を使用してログインできます。
+利用可能なログイン方法は、Datadog サイトによって異なります。
+
+| Datadog サイト | ログイン方法 | 追加の SAML (Security Assertion Markup Language) オプション |
+| --- | --- | --- |
+| 商用サイト | 標準認証、Google 認証、または [SAML][3] | QR コードまたは [手動入力](#manual-entry) |
+| US1-FED および US2-FED | 標準認証または [SAML][3] | [手動入力](#manual-entry) |
 
 #### SAML の有効化 {#enabling-saml}
 
@@ -46,12 +51,12 @@ SAML ログインでは、iOS/Android のデフォルトのブラウザを使用
 
 1. モバイルアプリの右上隅でデータセンターのリージョン (例: US1) を選択します。
 2. ログインボタンを押します。
-3. "Using Single Sign-On (SAML)?"リンクをクリックします。
+3. [Using Single Sign-On (SAML)?] (シングルサインオン (SAML) を使用しますか?)リンクをクリックします。
 4. 勤務先メールアドレスを入力し、メールを送信します。
 5. モバイルデバイスでメールを開き、デフォルトのブラウザから記載されているリンクをクリックします。
 6. 組織の SAML 資格情報を入力します。Datadog モバイルアプリの認証済みセッションに再接続されます。
 
-QR コードを使用または手動エントリーで認証することも可能です。詳しくは下記を参照してください。
+<div class="d-none site-region-container" data-region="us,us3,us5,eu,ap1,ap2,uk1">
 
 ##### QR コード {#qr-code}
 
@@ -59,6 +64,8 @@ QR コードを使用または手動エントリーで認証することも可�
 2. デフォルトのスマホカメラアプリを使用して QR コードをスキャンし、提案されたリンクをタップして Datadog アプリを開きます。自動的にログインされます。
 
 **注**: 現在ログインしていない組織の {{< ui >}}Log in to Mobile App{{< /ui >}} ボタンをクリックすると、ログイン画面に組織の UUID が自動的に挿入されます。ただし、標準的な方法で認証を行う必要があります。
+
+</div>
 
 ##### 手動入力 {#manual-entry}
 
@@ -101,7 +108,7 @@ SAML でログインしようとしてエラーが発生し続ける場合、ア
 
 On-Call ページは、On-Call のシフト、スケジュール、ページ、エスカレーションポリシーの包括的なビューを提供します。ユーザー、チーム、緊急度、ステータス、または日付で情報をフィルタリングして、関連する詳細を迅速に見つけることができます。{{< ui >}}Escalate{{< /ui >}} をタップすると、次のポリシーレベルへのエスカレーションを確認するように求められます。{{< ui >}}Declare Incident{{< /ui >}} をタップすると、タイトルを入力し、関連するインシデント属性を提供するように求められます。
 
-個人またはチームに対するページを開始することができ、オーバーライドしたいシフトをタップすることで既存のシフトをオーバーライドすることもできます。Bits Investigation によるモニターの調査を表示して、初期の所見と結論を確認できます。詳細については、[Datadog On-Call][20] を参照してください。
+個人またはチームに対するページを開始することができ、オーバーライドしたいシフトをタップすることで既存のシフトをオーバーライドすることもできます。詳細については、[Datadog On-Call][20] を参照してください。
 
 モバイルデバイスで On-Call 通知を構成するには、[Datadog On-Call のためのモバイルデバイスのセットアップ][21]ガイドを参照してください。
 
@@ -275,6 +282,10 @@ Notebooks ページでは、Datadog 組織でアクセスできるすべての�
 
 ## Bits AI {#bits-ai}
 
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Bits AI は、選択した <a href="/getting_started/site">Datadog サイト</a> ({{< region-param key="dd_site_name" >}}) ではサポートされていません。</div>
+{{< /site-region >}}
+
 {{< tabs >}}
 {{% tab "iOS" %}}
 
@@ -291,6 +302,11 @@ Notebooks ページでは、Datadog 組織でアクセスできるすべての�
 Bits AI ホームページでは、音声またはテキストでシステムやアクティブなインシデントについて質問できます。Bits Chat は、Datadog の公開ドキュメント、テレメトリ、および所有権に関するコンテキストを持っています。詳細については、[Bits Chat][27] を参照してください。
 
 ### Bits Investigation {#bits-investigation}
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Bits Investigation は、選択した <a href="/getting_started/site">Datadog サイト</a> ({{< region-param key="dd_site_name" >}}) ではサポートされていません。</div>
+{{< /site-region >}}
+
 {{< tabs >}}
 {{% tab "iOS" %}}
 
@@ -307,6 +323,10 @@ Bits AI ホームページでは、音声またはテキストでシステムや
 Bits Investigation を有効にすると、On-Call ページ上で直接調査が始まります。これらの調査により、担当者が潜在的な根本原因と次のステップを特定する上で役立つ初期の所見と結論が提示されます。詳細については、[Bits Investigation][28] を参照してください。
 
 ### Bits Code {#bits-code}
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Bits Code は、選択した <a href="/getting_started/site">Datadog サイト</a> ({{< region-param key="dd_site_name" >}}) ではサポートされていません。</div>
+{{< /site-region >}}
 
 モバイルデバイスから [Bits Code][30] セッションを開始し、監視します。セッションの進捗を追跡し、Bits Code がユーザーの入力を必要とするタイミングを確認し、コンピューターに戻らずに対応します。
 

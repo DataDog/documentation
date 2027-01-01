@@ -26,7 +26,7 @@ Hay una serie de pasos que deben ejecutarse correctamente para que la informaci�
 
 Puede usar la métrica `datadog.apm.appsec_host` para verificar si AAP se está ejecutando.
 
-1. Vaya a **Metrics > Summary** en Datadog.
+1. Vaya a **Metrics Catalog** en Datadog.
 2. Busque la métrica `datadog.apm.appsec_host`. Si la métrica no existe, entonces no hay servicios ejecutando AAP. Si la métrica existe, los servicios se reportan con las etiquetas de métrica `host` y `service`.
 3. Seleccione la métrica y, en la sección **Tags**, busque `service` para ver qué servicios están ejecutando AAP.
 
@@ -247,8 +247,8 @@ marco de trabajo que esté utilizando, como la integración de Django o Flask.
  Para solucionar problemas en este paso del proceso, haga lo siguiente:
 
 - Verifique los detalles del Agent en ejecución en esta dirección `http://<agent-machine-name>:<agent-port>/info`, generalmente `http://localhost:8126/info`.
-- Asegúrese de que no haya errores de transmisión del Agente relacionados con los spans en sus [registros del tracer][10].
-- Si el Agente está instalado en una máquina separada, verifique que `DD_AGENT_HOST` y, opcionalmente, `DD_TRACE_AGENT_PORT` estén configurados, o que `DD_TRACE_AGENT_URL` esté configurado para el SDK de la aplicación.
+- Asegúrese de que no haya errores de transmisión del Agent relacionados con los spans en sus [registros del tracer][10].
+- Si el Agent está instalado en una máquina separada, verifique que `DD_AGENT_HOST` y, opcionalmente, `DD_TRACE_AGENT_PORT` estén configurados, o que `DD_TRACE_AGENT_URL` esté configurado para el SDK de la aplicación.
 
 ### Verifique si los spans se transmiten correctamente a Datadog {#check-if-spans-are-successfully-transmitted-to-datadog}
 

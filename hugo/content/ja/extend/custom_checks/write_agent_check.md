@@ -24,7 +24,7 @@ title: カスタム Agent チェックの書き方
 
 ### 構成 {#configuration}
 
-1. システムの `conf.d` ディレクトリに移動します。`conf.d` ディレクトリの場所の詳細については、[Agent 構成ファイル][2]を参照してください。
+1. システムの `conf.d`` ディレクトリに移動します。`conf.d` ディレクトリの場所の詳細については、[Agent 構成ファイル][2]を参照してください。
 2. `conf.d` ディレクトリに、新しい Agent チェック用の新しい構成ファイルを作成します。ファイルに `custom_checkvalue.yaml` という名前を付けます。
 3. ファイルを編集して、以下を含めます。
    {{< code-block lang="yaml" filename="conf.d/custom_checkvalue.yaml" >}}
@@ -37,7 +37,7 @@ instances:
    <div class="alert alert-info">
      <strong>チェックの命名:</strong>
      <ul>
-       <li> <code>custom_</code> でチェックにプレフィックスを付けて、既存の Datadog Agent インテグレーションの名前との競合を避けることをお勧めします。例えば、カスタム Postfix チェックの場合、チェックファイルの名前は <code>custom_postfix.py</code> と <code>custom_postfix.yaml</code> ではなく <code>postfix.py</code> と <code>postfix.yaml</code>にします。</li>
+       <li> <code>custom_</code> でチェックにプレフィックスを付けて、既存の Datadog Agent インテグレーションの名前との競合を避けることをお勧めします。例えば、カスタム Postfix チェックの場合、チェックファイルの名前は <code>custom_postfix.py</code> や <code>custom_postfix.yaml</code> ではなく <code>postfix.py</code> と <code>postfix.yaml</code>にします。</li>
        <li>構成ファイルとチェックファイルの名前は一致している必要があります。チェックの名前が <code>custom_checkvalue.py</code>の場合、構成ファイル <i> の名前は </i> である必要があります <code>custom_checkvalue.yaml</code>。</li>
      </ul>
    </div>
@@ -48,7 +48,7 @@ class HelloCheck(AgentCheck):
   def check(self, instance):
     self.gauge('hello.world', 1)
 {{< /code-block >}}
-6. [Agent を再起動][3]し、新たに `hello.world` という名前のメトリクスが[メトリクスの概要][4]に表示されるまで待ちます。
+6. [Agent を再起動][3]し、新たに `hello.world` という名前のメトリクスが[Metrics Catalog][4]に表示されるまで待ってください。
 
 カスタムチェックの動作に問題がある場合は、ファイルの権限を確認してください。チェックファイルは Agent ユーザーが読み取り、実行できる必要があります。その他のトラブルシューティング手順については、[Agent チェックのトラブルシューティング][7]を参照してください。
 
@@ -158,7 +158,7 @@ instances:
   - ipaddress: 1.2.3.4
 {{< /code-block >}}
 
-1. [Agent を再起動][3]します。1 分以内に、ロードバランサーからメトリクスを送信する `coreapp.update.value` という新しいメトリクスが[メトリクスサマリー][4]に表示されます。
+1. [Agent を再起動][3]します。1 分以内に、ロードバランサーからメトリクスを送信する `coreapp.update.value` という新しいメトリクスが[Metrics Catalog][4]に表示されます。
 1. このメトリクスの[ダッシュボードを作成][6]します。
 
 ## Agent のバージョン管理 {#agent-versioning}
@@ -188,7 +188,7 @@ class HelloCheck(AgentCheck):
 [1]: http://app.datadoghq.com/account/settings/agent/latest
 [2]: /ja/agent/configuration/agent-configuration-files/#check-configuration-files
 [3]: /ja/agent/configuration/agent-commands/?tab=agentv6v7#restart-the-agent
-[4]: https://app.datadoghq.com/metric/summary
+[4]: https://app.datadoghq.com/metric/catalog
 [5]: https://github.com/DataDog/integrations-core/blob/9414403b361e583e8f1ebcdee2f006c384c61045/datadog_checks_base/datadog_checks/base/utils/subprocess_output.py#L22
 [6]: /ja/dashboards/
 [7]: /ja/agent/troubleshooting/agent_check_status/
