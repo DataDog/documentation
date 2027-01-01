@@ -90,3 +90,11 @@ entries:
       - GetErrorTrackingIssueImpactedUsers
     title: Document the GetErrorTrackingIssueImpactedAccounts and 
       GetErrorTrackingIssueImpactedUsers preview endpoints
+  - change_type: modified
+    date: '2026-12-23'
+    link: https://github.com/DataDog/documentation/pull/43361
+    operations:
+      - GetErrorTrackingIssueImpactedAccounts
+      - GetErrorTrackingIssueImpactedUsers
+    title: Make the GetErrorTrackingIssueImpactedAccounts and 
+      GetErrorTrackingIssueImpactedUsers endpoints stable

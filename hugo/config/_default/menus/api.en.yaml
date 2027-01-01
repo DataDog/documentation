@@ -16124,8 +16124,7 @@ menu:
           - v2
         operationids:
           - GetErrorTrackingIssueImpactedUsers
-        unstable:
-          - v2
+        unstable: []
         order: 13
     - name: Get the accounts affected by an issue
       url: /api/latest/error-tracking/get-the-accounts-affected-by-an-issue/
@@ -16137,8 +16136,7 @@ menu:
           - v2
         operationids:
           - GetErrorTrackingIssueImpactedAccounts
-        unstable:
-          - v2
+        unstable: []
         order: 12
     - name: Get the impact of an error tracking issue
       url: /api/latest/error-tracking/get-the-impact-of-an-error-tracking-issue/
