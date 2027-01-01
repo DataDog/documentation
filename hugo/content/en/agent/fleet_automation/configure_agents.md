@@ -21,10 +21,6 @@ Use [Fleet Automation][3] to roll out and manage the configuration of Datadog Ag
 - Agent version 7.73 or later. Configuring the Agent's Collector requires Agent version 7.83.1 or later. Configuring integrations that use secrets requires Agent version 7.76 or later. To upgrade your Agents and their Collectors, see [Upgrade Agents][10].
 - Linux VMs installed with the install script or Ansible Datadog Role, or Windows VMs.
 
-{{< callout url="https://www.datadoghq.com/product-preview/modify-tags-fleet-automation/" header="Join the Preview!" >}}
-Managing Datadog Agent tags with Fleet Automation is in Preview. If you're interested in this feature, complete the form to request access.
-{{< /callout >}}
-
 ## Configure multiple Agents and their Collectors
 
 To configure the Agent's Collector with YAML, see [Configure the Agent's Collector][13].
