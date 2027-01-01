@@ -51,6 +51,12 @@ Tests run in GitHub Actions CI using the [`pull_request` trigger][5] may not be 
 
 Using [squash and merge][6] to integrate commits into the base branch causes the git history of the feature branch to be lost. As a result, Test Impact Analysis may not skip tests in the base branch that were recently skipped in the feature branch.
 
+### Java repositories with many top-level packages
+
+In Java, the tracer collects code coverage only for the packages it finds in your repository. If the repository contains more than 50 distinct top-level packages (for example, `com`, `org`, and `controllers`), including the packages of generated sources, the list of packages ends up empty. In that case, test runs that are not instrumented through Maven or Gradle (for example, tests run with sbt) do not collect code coverage, and no tests are skipped.
+
+To resolve this, raise the limit with the `DD_CIVISIBILITY_CODE_COVERAGE_ROOT_PACKAGES_LIMIT` environment variable (for example, `DD_CIVISIBILITY_CODE_COVERAGE_ROOT_PACKAGES_LIMIT=200`).
+
 ## Test Impact Analysis incorrectly skipped a test
 
 Test Impact Analysis performs test impact analysis based on code coverage to determine which tests are impacted by a given commit or set of commits. While this strategy works for the majority of tests, there are known scenarios where Test Impact Analysis could skip a test that should have been run:
