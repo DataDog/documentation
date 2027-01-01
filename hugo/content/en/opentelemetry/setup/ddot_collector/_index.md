@@ -159,7 +159,7 @@ In addition to standard OpenTelemetry components, Datadog provides and maintains
 
 - [Infrastructure Attribute Processor][50]: An OpenTelemetry processor component that assigns [Kubernetes tags][53] to OTLP telemetry (metrics, traces, and logs) from a pod or a container in a pod. Datadog uses these tags to correlate your telemetry with your Kubernetes infrastructure. For how `service`, `env`, and `version` are set, see [unified service tagging][54].
 
-- [Converter][51]: An OpenTelemetry converter component that enhances user-provided configurations. It offers an API to return both the original and enhanced configurations, automatically checking for known misconfigurations to reduce errors.
+- [Converter][51]: An OpenTelemetry converter component that enhances user-provided configurations. It offers an API to return both the original and enhanced configurations, automatically checking for known misconfigurations to reduce errors. By default, the converter adds a `cumulativetodelta` processor to every metrics pipeline that exports to Datadog. To send metrics to Datadog and to a backend that needs cumulative temporality, such as Prometheus, see [Sending metrics to Datadog and to a cumulative backend][79].
 
 {{% /collapse-content %}}
 
@@ -262,3 +262,4 @@ Each DDOT release includes these OpenTelemetry Collector versions:
 [76]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/processor/deltatorateprocessor/README.md
 [77]: /opentelemetry/compatibility/#feature-compatibility
 [78]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/extension/opampextension/README.md
+[79]: /opentelemetry/guide/otlp_delta_temporality/#datadog-and-cumulative-backend
