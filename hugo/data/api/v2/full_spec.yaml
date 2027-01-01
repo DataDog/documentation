@@ -2634,6 +2634,16 @@ components:
       required: true
       schema:
         type: string
+    SecurityAgentIntegrationConnectionSource:
+      description: |-
+        The external tool. You can set a connection for `aws`, `azure`, `cloudflare`, `crowdstrike`, `gcp`, `github`,
+        `gitlab`, `googleworkspace`, `kubernetes`, `okta`, and `sentinelone`.
+      example: crowdstrike
+      in: path
+      name: source
+      required: true
+      schema:
+        type: string
     SecurityAgentInvestigationFields:
       description: |-
         Attributes to return, comma-separated. Defaults to every attribute except `verdict_reasoning`,
@@ -150437,6 +150447,73 @@ components:
       properties:
         data:
           $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeUpdateData"
+      required:
+        - data
+      type: object
+    SecurityAgentIntegrationConnectionAttributes:
+      description: Attributes of an integration connection.
+      properties:
+        connection_id:
+          description: |-
+            The ID of the Action Platform connection, a lowercase UUID. Its credentials are not checked. The connection
+            must exist, you must be able to view it, and its type must fit the tool. Connection groups are not
+            supported. To set it with an application key, turn on Actions API access for the key. If access to the
+            connection is restricted and Bits Security Analyst does not have it yet, you must be able to edit the
+            connection.
+          example: 7b0c5d1e-2f3a-4b5c-8d9e-0f1a2b3c4d5e
+          type: string
+      required:
+        - connection_id
+      type: object
+    SecurityAgentIntegrationConnectionData:
+      description: The connection that Bits Security Analyst uses for an external tool.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentIntegrationConnectionAttributes"
+        id:
+          description: The external tool. In a request, it must match the tool in the path.
+          example: crowdstrike
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityAgentIntegrationConnectionType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityAgentIntegrationConnectionListResponse:
+      description: Response containing the integration connections.
+      properties:
+        data:
+          description: The tools that have a connection, sorted by tool.
+          items:
+            $ref: "#/components/schemas/SecurityAgentIntegrationConnectionData"
+          type: array
+      required:
+        - data
+      type: object
+    SecurityAgentIntegrationConnectionResponse:
+      description: Response containing an integration connection.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentIntegrationConnectionData"
+      required:
+        - data
+      type: object
+    SecurityAgentIntegrationConnectionType:
+      default: integration_connections
+      description: Type of the integration connection resource.
+      enum:
+        - integration_connections
+      example: integration_connections
+      type: string
+      x-enum-varnames:
+        - INTEGRATION_CONNECTIONS
+    SecurityAgentIntegrationConnectionUpdateRequest:
+      description: Request to set an integration connection.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentIntegrationConnectionData"
       required:
         - data
       type: object
@@ -309438,6 +309515,213 @@ paths:
       tags:
         - Bits Security Analyst
       x-menu-order: 11
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+  /api/v2/security_monitoring/security_agent/integration_connections:
+    get:
+      description: |-
+        List the Action Platform connection that Bits Security Analyst uses for each external tool. A tool with no
+        connection is not in the list.
+      operationId: ListSecurityAgentIntegrationConnections
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: The tools that have a connection
+                  value:
+                    data:
+                      - attributes:
+                          connection_id: 7b0c5d1e-2f3a-4b5c-8d9e-0f1a2b3c4d5e
+                        id: crowdstrike
+                        type: integration_connections
+              schema:
+                $ref: "#/components/schemas/SecurityAgentIntegrationConnectionListResponse"
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: List integration connections
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 22
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+  /api/v2/security_monitoring/security_agent/integration_connections/{source}:
+    delete:
+      description: |-
+        Stop using a connection for an external tool. The connection itself is not deleted. If you can edit it and no
+        other tool uses it, Bits Security Analyst also loses its access to it. Bits Security Analyst no longer investigates
+        the signals of a tool that needs a connection for investigations, such as CrowdStrike or SentinelOne.
+      operationId: DeleteSecurityAgentIntegrationConnection
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentIntegrationConnectionSource"
+      responses:
+        "204":
+          description: No Content
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Delete an integration connection
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 25
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+    get:
+      description: |-
+        Get the Action Platform connection that Bits Security Analyst uses for an external tool.
+      operationId: GetSecurityAgentIntegrationConnection
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentIntegrationConnectionSource"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: The tool's connection
+                  value:
+                    data:
+                      attributes:
+                        connection_id: 7b0c5d1e-2f3a-4b5c-8d9e-0f1a2b3c4d5e
+                      id: crowdstrike
+                      type: integration_connections
+              schema:
+                $ref: "#/components/schemas/SecurityAgentIntegrationConnectionResponse"
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: Get an integration connection
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 23
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+    put:
+      description: |-
+        Set the Action Platform connection that Bits Security Analyst uses for an external tool. This replaces the tool's
+        current connection, if it has one.
+
+        If access to the connection is restricted, this also gives Bits Security Analyst the `resolver` relation in the
+        connection's restriction policy. It removes that relation from the previous connection when no other tool uses it
+        and you can edit that connection. If you manage the policy elsewhere, such as in Terraform, keep the `resolver`
+        relation in it: without it, Bits Security Analyst cannot use the connection.
+
+        An application key with scopes also needs `connections_read` and `connections_write`.
+      operationId: UpdateSecurityAgentIntegrationConnection
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentIntegrationConnectionSource"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      connection_id: 7b0c5d1e-2f3a-4b5c-8d9e-0f1a2b3c4d5e
+                    id: crowdstrike
+                    type: integration_connections
+            schema:
+              $ref: "#/components/schemas/SecurityAgentIntegrationConnectionUpdateRequest"
+        description: The connection to use.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: The tool's connection
+                  value:
+                    data:
+                      attributes:
+                        connection_id: 7b0c5d1e-2f3a-4b5c-8d9e-0f1a2b3c4d5e
+                      id: crowdstrike
+                      type: integration_connections
+              schema:
+                $ref: "#/components/schemas/SecurityAgentIntegrationConnectionResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unprocessable Entity
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+      summary: Set an integration connection
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 24
       "x-permission":
         operator: OR
         permissions:

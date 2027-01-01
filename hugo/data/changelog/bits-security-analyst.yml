@@ -132,3 +132,12 @@ entries:
       - UpdateSecurityAgentSituationalKnowledge
       - UpdateSecurityAgentSkill
     title: Graduate Bits Security Analyst org context endpoints out of preview
+  - change_type: added
+    date: '2026-12-30'
+    link: https://github.com/DataDog/documentation/pull/43483
+    operations:
+      - DeleteSecurityAgentIntegrationConnection
+      - GetSecurityAgentIntegrationConnection
+      - ListSecurityAgentIntegrationConnections
+      - UpdateSecurityAgentIntegrationConnection
+    title: Add Bits Security Analyst integration connection endpoints

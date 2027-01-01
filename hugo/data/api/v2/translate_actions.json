@@ -8455,6 +8455,24 @@
     "request_description": "The new global knowledge.",
     "request_schema_description": "Request to replace the global knowledge."
   },
+  "ListSecurityAgentIntegrationConnections": {
+    "description": "List the Action Platform connection that Bits Security Analyst uses for each external tool. A tool with no\nconnection is not in the list.",
+    "summary": "List integration connections"
+  },
+  "DeleteSecurityAgentIntegrationConnection": {
+    "description": "Stop using a connection for an external tool. The connection itself is not deleted. If you can edit it and no\nother tool uses it, Bits Security Analyst also loses its access to it. Bits Security Analyst no longer investigates\nthe signals of a tool that needs a connection for investigations, such as CrowdStrike or SentinelOne.",
+    "summary": "Delete an integration connection"
+  },
+  "GetSecurityAgentIntegrationConnection": {
+    "description": "Get the Action Platform connection that Bits Security Analyst uses for an external tool.",
+    "summary": "Get an integration connection"
+  },
+  "UpdateSecurityAgentIntegrationConnection": {
+    "description": "Set the Action Platform connection that Bits Security Analyst uses for an external tool. This replaces the tool's\ncurrent connection, if it has one.\n\nIf access to the connection is restricted, this also gives Bits Security Analyst the `resolver` relation in the\nconnection's restriction policy. It removes that relation from the previous connection when no other tool uses it\nand you can edit that connection. If you manage the policy elsewhere, such as in Terraform, keep the `resolver`\nrelation in it: without it, Bits Security Analyst cannot use the connection.\n\nAn application key with scopes also needs `connections_read` and `connections_write`.",
+    "summary": "Set an integration connection",
+    "request_description": "The connection to use.",
+    "request_schema_description": "Request to set an integration connection."
+  },
   "ListSecurityAgentInvestigations": {
     "description": "List Bits Security Analyst investigations.\n\nWithout `filter[signal_id]`, returns the latest investigation of each signal, filtered, sorted, and paginated.\nWith `filter[signal_id]`, returns every investigation of that signal, newest first. When the signal has no\ninvestigation, the first page carries `meta.reason`, which says why.",
     "summary": "List Bits Security Analyst investigations"
