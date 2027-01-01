@@ -211,6 +211,18 @@ To set up your account in Snowflake:
    CALL grant_database_access('["<YOUR_DATABASE>"]', '<ROLE_NAME>');
    ```
 
+   Enter each database name exactly as Snowflake stores it. The procedure quotes each name, so enter a database that was created without quotes in uppercase, such as `ANALYTICS`.
+
+   List only your own databases in the `CALL`. Leave out the `SNOWFLAKE` database and any database created from a share. Snowflake doesn't allow individual privilege grants on these imported databases, so the procedure stops with the following error:
+
+   ```text
+   Granting individual privileges on imported database is not allowed
+   ```
+
+   **Note**: Datadog's access to the `SNOWFLAKE` database comes from the database roles granted in step 3. The `USE DATABASE SNOWFLAKE` statement only selects where to create the procedure.
+
+   If the procedure stops on an imported database, the databases listed before it already have access. Remove the imported database from the list and run the `CALL` again. Running it again is safe.
+
    Run the `CALL` statement again (with an updated database list) any time you want to grant access to a new database, or [as part of your CI setup][8] so ephemeral databases stay readable.
 
 5. (Optional) If your organization uses [Snowflake event tables][2], you can grant the Datadog role access to them.
@@ -240,7 +252,8 @@ To configure the Snowflake integration in Datadog:
 3. Follow the flow to enter your account details and upload a private key.
 4. Turn on {{< ui >}}Enable Data Observability for Snowflake tables{{< /ui >}}.
 5. (Optional) Under {{< ui >}}Custom alias URLs{{< /ui >}}, register any additional names other tools use to reference this Snowflake account. Examples include the account identifier configured in dbt, the connection string used by a BI tool, or an AWS PrivateLink URL. See [Custom alias URLs](#custom-alias-urls) below for when this is needed.
-6. Click {{< ui >}}Save & Test{{< /ui >}}.
+6. (Optional) Under {{< ui >}}Advanced settings{{< /ui >}}, set the {{< ui >}}Monitor query timeout{{< /ui >}}. See [Monitor query timeout](#monitor-query-timeout).
+7. Click {{< ui >}}Save & Test{{< /ui >}}.
 
 ### Custom alias URLs
 
@@ -254,6 +267,10 @@ Registering each alternative name as a {{< ui >}}Custom alias URL{{< /ui >}} tel
 - A dbt project, BI tool, or other connector is configured with an account identifier that does not match the canonical URL.
 
 To add an alias, expand {{< ui >}}Configure Data Observability{{< /ui >}} during integration setup and click {{< ui >}}\+ Add Alias{{< /ui >}} under {{< ui >}}Custom alias URLs{{< /ui >}}. Add one entry per alternative name. Aliases apply only to the Snowflake account being configured; each Snowflake integration manages its own alias list.
+
+### Monitor query timeout
+
+The {{< ui >}}Monitor query timeout{{< /ui >}} setting is the maximum time a data quality monitor query can run in Snowflake before Datadog cancels it. The default is 3 minutes. You can set a whole number of minutes from 1 to 30. If the warehouse's `STATEMENT_TIMEOUT_IN_SECONDS` is lower, that limit still applies.
 
 ## Snowflake tasks and Snowpipes
 
