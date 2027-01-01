@@ -1,17 +1,4 @@
-{{ $dot := . }}
-
-<!-- get lang specific data file -->
-{{ $.Scratch.Set "data" "" }}
-{{ if ne $dot.Page.Lang "en" }}
-    {{ if (fileExists (print "data/partials/home." $dot.Page.Lang ".yaml")) }}
-        {{ $.Scratch.Set "data" (index $dot.Page.Site.Data.partials (print "home." $dot.Page.Lang)) }}
-    {{ else }}
-        {{ $.Scratch.Set "data" $dot.Page.Site.Data.partials.home }}
-    {{ end }}
-{{ else }}
-    {{ $.Scratch.Set "data" $dot.Page.Site.Data.partials.home }}
-{{ end }}
-{{ $datafile := ($.Scratch.Get "data") }}
+{{ $datafile := .data }}
 
 <section class="home-hero">
     <div class="container position-relative">
@@ -20,10 +7,10 @@
                 <h1 class="mt-3 mt-md-8 mb-0 mb-md-1 text-white font-regular text-center">{{ $datafile.heading }}</h1>
 
                 <div class="home-search-row">
-                    {{ partial "search.html" . }}
+                    {{ partial "search.html" .page }}
                     <span class="home-ai-divider">or</span>
                     <button type="button" class="home-ai-btn" title="Ask AI">
-                        <img src='{{ partial "img-resource.html" (dict "context" $dot "src" "images/svg-icons/spark-ai.svg") }}' width="16" height="16" alt="" />
+                        <img src='{{ partial "img-resource.html" (dict "context" .page "src" "images/svg-icons/spark-ai.svg") }}' width="16" height="16" alt="" />
                         <span>Ask AI</span>
                     </button>
                 </div>
