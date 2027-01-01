@@ -69,6 +69,7 @@ Append one of the following paths to the [base URL](#base-url). The operations a
 |---|---|---|
 | OpenAI Responses | `POST /responses` | |
 | OpenAI Chat Completions | `POST /chat/completions` | |
+| OpenAI Embeddings | `POST /embeddings` | Not evaluated by [guardrails](/ai_gateway/security/#apply-guardrails). |
 | Anthropic Messages | `POST /messages` | |
 | Gemini generateContent | `POST /publishers/<PROVIDER_SLUG>/models/<MODEL_ID>:generateContent`, or `:streamGenerateContent` to stream | Also accepted under `/ai/v1beta1`. See [Native Gemini and decision APIs](#native-gemini-and-decision-apis). |
 | Gemini rawPredict | `POST /publishers/<PROVIDER_SLUG>/models/<MODEL_ID>:rawPredict`, or `:streamRawPredict` to stream | Anthropic Messages body, for Claude models on Vertex AI. Not translated. See [Native Gemini and decision APIs](#native-gemini-and-decision-apis). |

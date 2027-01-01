@@ -18,7 +18,7 @@ Before you begin, review the [AI Gateway prerequisites](/ai_gateway/getting_star
 
 ## Apply guardrails
 
-Guardrails evaluate supported LLM traffic in AI Gateway. Guardrails are powered by [AI Guard policies][ai_guard-1]: a guardrail attaches an AI Guard policy to all traffic or to a routing rule. Use **Monitor only** to observe policy decisions, then select **Block unsafe** to enforce them. The policy defines what AI Guard detects; the guardrail defines which traffic it evaluates and how AI Gateway handles the result.
+Guardrails evaluate supported LLM traffic in AI Gateway. They do not evaluate embeddings requests: AI Gateway sends embeddings inputs to the provider without an AI Guard check, even when the guardrail is set to **Block unsafe**. Guardrails are powered by [AI Guard policies][ai_guard-1]: a guardrail attaches an AI Guard policy to all traffic or to a routing rule. Use **Monitor only** to observe policy decisions, then select **Block unsafe** to enforce them. The policy defines what AI Guard detects; the guardrail defines which traffic it evaluates and how AI Gateway handles the result.
 
 For AI Gateway traffic, the guardrail's **AI Gateway Action** controls whether a `DENY` stops the request, independently of the policy's **Enforcement mode**. A **Monitor only** guardrail allows the request to continue even when the policy is set to **Block unsafe**. A **Block unsafe** guardrail blocks a `DENY` even when the policy is set to **Monitor only**.
 
@@ -36,7 +36,7 @@ Start with a guardrail on a test routing rule before applying a policy across th
 
 | Target | Traffic evaluated |
 |---|---|
-| **Everything** | All AI Gateway requests without a route-specific guardrail. This is the organization default. |
+| **Everything** | All AI Gateway requests without a route-specific guardrail, except embeddings requests. This is the organization default. |
 | **Route** | Requests sent to the selected routing rule, such as `router/support-assistant`. |
 
 A route-specific guardrail replaces the organization default for that route. The policies do not accumulate. The routing rule originally requested by the caller determines the guardrail. This selection also applies to nested routing rules and fallback destinations.
