@@ -121,7 +121,10 @@ helm repo update
 
 ### Configure the Collector
 
-Set `DD_HOSTNAME` so that each node reports a consistent hostname. The Operator example on this page builds it from the `K8S_NODE_NAME` and `K8S_CLUSTER_NAME` variables:
+Each node appears in Datadog as one host, named `<NODE_NAME>-<CLUSTER_NAME>`. This requires DDOT 7.86.0 or later. Datadog uses the same name for the node's Kubernetes metrics.
+
+- The node name comes from the `K8S_NODE_NAME` variable, which the Operator example sets from `spec.nodeName`. The Collector Helm chart sets `OTEL_K8S_NODE_NAME`, which the DDOT Collector also reads.
+- The cluster name comes from the `k8s.cluster.name` attribute in `service.telemetry.resource`, which the example configurations set from the `K8S_CLUSTER_NAME` variable. On Amazon EKS, Google Kubernetes Engine (GKE), and Azure Kubernetes Service (AKS), the DDOT Collector can detect the cluster name from the cloud provider. The detected name takes precedence.
 
 ```yaml
 - name: K8S_CLUSTER_NAME
@@ -130,11 +133,9 @@ Set `DD_HOSTNAME` so that each node reports a consistent hostname. The Operator 
   valueFrom:
     fieldRef:
       fieldPath: spec.nodeName
-- name: DD_HOSTNAME
-  value: $(K8S_NODE_NAME)-$(K8S_CLUSTER_NAME)
 ```
 
-Keep `K8S_CLUSTER_NAME` and `K8S_NODE_NAME` above `DD_HOSTNAME`, because Kubernetes expands variable references only from variables defined earlier in the list. The Collector Helm chart already defines `OTEL_K8S_NODE_NAME` before your `extraEnvs`, so the Helm example sets `DD_HOSTNAME` to `$(OTEL_K8S_NODE_NAME)-$(K8S_CLUSTER_NAME)` without defining a node name variable. Replace `<CLUSTER_NAME>` with your cluster's name. Datadog uses the same `<NODE_NAME>-<CLUSTER_NAME>` name for the node's Kubernetes metrics, so each node appears as one host.
+Replace `<CLUSTER_NAME>` with your cluster's name. On a cloud provider, use the cluster's name there, so that the `kube_cluster_name` tag on your telemetry matches the host name.
 
 {{< tabs >}}
 {{% tab "Operator" %}}
@@ -165,7 +166,6 @@ spec:
           key: ${env:DD_API_KEY}
           site: ${env:DD_SITE}
         deployment_type: daemonset
-        hostname: ${env:DD_HOSTNAME}
     service:
       telemetry:
         resource:
@@ -190,13 +190,11 @@ spec:
       valueFrom:
         fieldRef:
           fieldPath: spec.nodeName
-    - name: DD_HOSTNAME
-      value: $(K8S_NODE_NAME)-$(K8S_CLUSTER_NAME)
 {{< /code-block >}}
 
 Replace `<CLUSTER_NAME>` with your cluster's name.
 
-The [Datadog Extension][74] reports the Collector to Fleet Automation. Its `hostname` matches `DD_HOSTNAME`, so the Collector and its telemetry appear under the same host.
+The [Datadog Extension][74] reports the Collector to Fleet Automation. The DDOT Collector fills in its hostname, so the Collector and its telemetry appear under the same host.
 
 This configuration sends telemetry with the Datadog Exporter, which Datadog recommends for the DDOT Collector. To keep an existing OTLP HTTP pipeline, see [Migrate to the DDOT Collector](/opentelemetry/migrate/upstream_to_ddot_collector/).
 
@@ -441,7 +439,6 @@ spec:
           key: ${env:DD_API_KEY}
           site: ${env:DD_SITE}
         deployment_type: daemonset
-        hostname: ${env:DD_HOSTNAME}
       health_check:
         endpoint: "${env:K8S_POD_IP}:13133"
     service:
@@ -481,8 +478,6 @@ spec:
       valueFrom:
         fieldRef:
           fieldPath: spec.nodeName
-    - name: DD_HOSTNAME
-      value: $(K8S_NODE_NAME)-$(K8S_CLUSTER_NAME)
     - name: K8S_POD_IP
       valueFrom:
         fieldRef:
@@ -565,7 +560,6 @@ config:
         key: ${env:DD_API_KEY}
         site: ${env:DD_SITE}
       deployment_type: daemonset
-      hostname: ${env:DD_HOSTNAME}
   service:
     # Keep the chart's default health_check extension
     extensions: ['health_check', 'datadog']
@@ -584,9 +578,6 @@ extraEnvs:
     value: datadog,ddflare,pprof,zpages,prometheus,infraattributes
   - name: K8S_CLUSTER_NAME
     value: <CLUSTER_NAME>
-  # The chart defines OTEL_K8S_NODE_NAME before extraEnvs
-  - name: DD_HOSTNAME
-    value: $(OTEL_K8S_NODE_NAME)-$(K8S_CLUSTER_NAME)
 {{< /code-block >}}
 
 This configuration sends telemetry with the Datadog Exporter, which Datadog recommends for the DDOT Collector. To keep an existing OTLP HTTP pipeline, see [Migrate to the DDOT Collector](/opentelemetry/migrate/upstream_to_ddot_collector/).
@@ -708,7 +699,6 @@ config:
         key: ${env:DD_API_KEY}
         site: ${env:DD_SITE}
       deployment_type: daemonset
-      hostname: ${env:DD_HOSTNAME}
   processors:
     infraattributes:
       cardinality: 2
@@ -773,9 +763,6 @@ extraEnvs:
     value: datadog,ddflare,pprof,zpages,prometheus,infraattributes
   - name: K8S_CLUSTER_NAME
     value: <CLUSTER_NAME>
-  # The chart defines OTEL_K8S_NODE_NAME before extraEnvs
-  - name: DD_HOSTNAME
-    value: $(OTEL_K8S_NODE_NAME)-$(K8S_CLUSTER_NAME)
 ports:
   jaeger-compact:
     enabled: false
@@ -868,7 +855,7 @@ After your application sends telemetry, check for it in Datadog. Data can take u
 |---|---|---|
 | Services | [Catalog][58]: set the environment to `<ENV>` and search for `<SERVICE>`. | The service page, with requests, errors, and latency. |
 | Traces | [Trace Explorer][59]: search for `service:<SERVICE> env:<ENV>`. | Your service's traces. |
-| Hosts | [Host List][60] | Each node, as `<NODE_NAME>-<CLUSTER_NAME>`. With `DD_HOSTNAME` set as in the example configuration and no Datadog Agent on the node, each node appears one time. |
+| Hosts | [Host List][60] | Each node, as `<NODE_NAME>-<CLUSTER_NAME>`. With no Datadog Agent on the node, each node appears one time. |
 | Metrics | [Metrics Explorer][61]: graph `avg:k8s.pod.cpu.usage{kube_cluster_name:<CLUSTER_NAME>}`. | If you turned on kubelet metrics (the `kubelet_stats` receiver or the `kubeletMetrics` preset): pod CPU usage for your cluster. |
 | Logs from your application | [Log Explorer][62]: search for `service:<SERVICE> env:<ENV>`. | If your application sends logs over OTLP: your service's logs. |
 | Container logs | [Log Explorer][62]: search for `kube_namespace:<NAMESPACE>`, where `<NAMESPACE>` is your application's namespace. | If you turned on container log collection (the `filelog` receiver or the `logsCollection` preset): the logs of the containers in that namespace. With the example configurations, these logs don't have the `service` and `env` tags. |
@@ -914,7 +901,7 @@ kubectl describe secret datadog-secret
 
 ### The OpenTelemetry Collector pod exits with `unable to reliably determine the host name`
 
-Check that `DD_HOSTNAME` is set, as described in [Configure the Collector](#configure-the-collector). The Collector exits with this error when it can't detect a hostname, such as on a node without cloud provider metadata.
+Check that the Collector reads the node name, as described in [Configure the Collector](#configure-the-collector): with the Operator, set `K8S_NODE_NAME` from `spec.nodeName`. The Collector exits with this error when it can't detect a hostname, such as on a node without cloud provider metadata. This error can also mean that the image is older than 7.86.0.
 
 ### No data in Datadog
 
