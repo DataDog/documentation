@@ -20,7 +20,7 @@ Agent Observability supports ingesting OpenTelemetry traces that follow either t
 
 ### Evaluations
 
-To send [external evaluations directly to the API](/llm_observability/investigate/evaluations/external_evaluations#submitting-external-evaluations-with-the-api) for OpenTelemetry spans, include the `source:otel` tag in the evaluation. When referencing spans, provide `span_id` and `trace_id` as decimal strings. OpenTelemetry uses hexadecimal IDs natively, so convert them to decimal before submitting evaluations. For example, use Python's `int(hex_span_id, 16)` to convert a hex span ID to its decimal equivalent.
+When you [submit evaluations](/llm_observability/investigate/evaluations/external_evaluations#submitting-external-evaluations-with-the-api) for OpenTelemetry spans, include the `source:otel` tag. Use the 32-character lowercase hexadecimal `trace_id` and send `span_id` as a decimal string.
 
 ### Prompt Tracking
 
@@ -989,7 +989,7 @@ All `gen_ai.request.*` parameters map to `meta.metadata.*` with the prefix strip
 |----------------|--------------|-------|
 | `gen_ai.conversation.id` | `session_id` | Also added to `metadata.conversation_id` and tags |
 
-When an APM trace's top-most span is not a gen_ai span (for example, an HTTP handler that invokes several LLMs in parallel), Agent Observability produces a separate Agent Observability trace for each top-level gen_ai span in that APM trace. To keep these split traces grouped together in the UI, set `gen_ai.conversation.id` to the same value on each gen_ai span within the APM trace: Agent Observability groups by `session_id`, so the resulting traces appear together even though they have distinct Agent Observability trace IDs. This is the same attribute used for cross-request conversation grouping.
+An APM trace can start with a span outside a GenAI operation, such as an HTTP handler that invokes several LLMs in parallel. In that case, top-level GenAI spans can appear as separate roots with the same Agent Observability trace ID. To group these roots in one session in the UI, set `gen_ai.conversation.id` to the same value on each GenAI span in the APM trace. Agent Observability uses that value as `session_id`. Use the same attribute to group a conversation across requests.
 
 #### Span links
 
