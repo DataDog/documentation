@@ -28,26 +28,26 @@ title: Superposiciones de cambios
 ---
 ## Descripción general {#overview}
 
-A medida que los equipos iteran, implementan código y realizan cambios en sus aplicaciones y servicios, identificar el cambio exacto que causó un aumento en los errores, una mayor latencia o tiempos de carga de página más lentos puede ser un desafío. Utilice las superposiciones de cambios para visualizar cambios en su tablero, como implementaciones o indicadores de funciones, y correlacione rápidamente los problemas de rendimiento con ellos.
+A medida que los equipos iteran, implementan código y realizan cambios en sus aplicaciones y servicios, identificar el cambio exacto que causó un aumento en los errores, una mayor latencia o tiempos de carga de página más lentos puede ser un desafío. Utilice las superposiciones de cambios para visualizar cambios en su panel, como implementaciones o marcadores, y correlacione rápidamente los problemas de rendimiento con ellos.
 
 ## Superponer cambios en gráficos {#overlay-changes-on-graphs}
 
-Para comenzar, haga clic en {{< ui >}}Show Overlays{{< /ui >}} en la esquina superior derecha de su tablero. Ahora puede habilitar la línea de tiempo de [Seguimiento de cambios][16] y las superposiciones de cambios en los widgets de series temporales.
+Para comenzar, haga clic en {{< ui >}}Show Overlays{{< /ui >}} en la esquina superior derecha de su panel. Ahora puede habilitar la línea de tiempo de [Seguimiento de cambios][16] y las superposiciones de cambios en los widgets de series temporales.
 
-{{< img src="dashboards/change_overlays/show_overlays_button.png" alt="Botón de superposiciones en el encabezado del tablero" style="width:100%;">}}
+{{< img src="dashboards/change_overlays/show_overlays_button.png" alt="Botón de superposiciones en el encabezado del panel" style="width:100%;">}}
 
-Cuando se activa, la barra de búsqueda {{< ui >}}Service{{< /ui >}} muestra el servicio {{< ui >}}Most Relevant{{< /ui >}} de forma predeterminada. Datadog selecciona automáticamente el servicio al que se hace referencia con mayor frecuencia en las consultas que admiten los widgets del tablero.
+Cuando se activa, la barra de búsqueda {{< ui >}}Service{{< /ui >}} muestra el servicio {{< ui >}}Most Relevant{{< /ui >}} de forma predeterminada. Datadog selecciona automáticamente el servicio al que se hace referencia con mayor frecuencia en las consultas que admiten los widgets del panel.
 
 Anule la detección automática de servicios utilizando la barra de búsqueda para encontrar el servicio de interés. 
 
 Todos los cambios mostrados en la línea de tiempo de cambios y como superposiciones se vinculan al servicio seleccionado. 
-Utilice el menú desplegable {{< ui >}}Show On{{< /ui >}} para limitar las superposiciones de cambios a los widgets relevantes o mostrarlas en todos los widgets de su tablero.
+Utilice el menú desplegable {{< ui >}}Show On{{< /ui >}} para limitar las superposiciones de cambios a los widgets relevantes o mostrarlas en todos los widgets de su panel.
 
 Para ver detalles adicionales o realizar acciones adicionales, haga clic en una superposición de cambios o en un cambio dentro de la línea de tiempo de cambios.
 
 ### Cambios de implementación en el contexto {#scope-deployment-changes}
 
-Para implementaciones de APM, se debe especificar un `env`. Si tiene una variable de plantilla `env` o `datacenter` configurada en su tablero, las implementaciones se filtran para coincidir con la selección. De lo contrario, el `env` tiene como valor predeterminado `prod`. 
+Para implementaciones de APM, se debe especificar un `env`. Si tiene una variable de plantilla `env` o `datacenter` configurada en su panel, las implementaciones se filtran para coincidir con la selección. De lo contrario, el `env` tiene como valor predeterminado `prod`. 
 
 ## Lecturas adicionales {#further-reading}
 
@@ -58,7 +58,7 @@ Para implementaciones de APM, se debe especificar un `env`. Si tiene una variabl
 [3]: /es/dashboards/widgets/
 [4]: https://app.datadoghq.com/metric/explorer
 [5]: https://app.datadoghq.com/notebook/list
-[6]: https://app.datadoghq.com/metric/summary
+[6]: https://app.datadoghq.com/metric/catalog
 [7]: /es/metrics/advanced-filtering/
 [8]: /es/getting_started/tagging/
 [9]: /es/metrics/#time-aggregation

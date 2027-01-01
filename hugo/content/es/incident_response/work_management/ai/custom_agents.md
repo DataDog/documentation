@@ -10,19 +10,19 @@ further_reading:
 - link: /actions/actions_catalog/
   tag: Documentación
   text: Action Catalog
-title: Agentes de IA de Datadog
+title: Agentes de IA
 ---
 {{< site-region region="gov" >}}
 <div class="alert alert-danger">Las funciones de IA para Work Management no son compatibles con su <a href="/getting_started/site">sitio de Datadog</a> seleccionado ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
-<div class="alert alert-info">La integración de Work Management con agentes personalizados está en versión preliminar.</div>
+{{< callout url="https://www.datadoghq.com/product-preview/claude-agents-in-work-management/" btn_hidden="false" header="Únase a la Preview de la integración de Work Management con Claude">}} Asigne elementos de trabajo a agentes administrados por Claude. Complete el formulario para solicitar acceso.{{< /callout >}}
 
 ## Descripción general {#overview}
 
 Work Management se integra con [Bits Agent Builder][1], lo que le permite pasar de la creación, clasificación y resolución manual de elementos de trabajo a la automatizada. Asigne elementos de trabajo a agentes personalizados para respaldar sus diferentes flujos de trabajo.
 
-## Crear agentes personalizados {#create-custom-agents}
+## Cree agentes de Datadog personalizados {#create-custom-datadog-agents}
 
 Use [Bits Agent Builder][1] para crear agentes personalizados que puedan clasificar y resolver elementos de trabajo. Los agentes pueden realizar cualquier acción del [Action Catalog][2], incluida la creación, actualización y resolución de elementos de trabajo. Estos son ejemplos de agentes que puede crear para usar en Work Management:
 

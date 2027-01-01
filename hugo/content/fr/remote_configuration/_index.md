@@ -43,7 +43,7 @@ Pour les produits de sécurité Datadog, App and API Protection et Workload Prot
 
 Lorsque Remote Configuration est activé, les composants Datadog tels que le Datadog Agent interrogent de manière sécurisée le [site Datadog][1] pour obtenir les modifications de configuration prêtes à être appliquées. Les modifications en attente sont ensuite automatiquement appliquées aux composants Datadog. Par exemple, après avoir soumis des modifications de configuration dans l'interface utilisateur Datadog pour une fonctionnalité de produit compatible avec Remote Configuration, les modifications sont stockées dans Datadog.
 
-Le schéma suivant illustre le fonctionnement de Remote Configuration :
+Le schéma suivant illustre le fonctionnement de Remote Configuration :
 
 {{<img src="agent/remote_config/RC_Diagram_v5.png" alt="Les utilisateurs configurent les fonctionnalités dans l'interface utilisateur, la configuration est stockée dans Datadog, et l'Agent demande les mises à jour de configuration." width="90%" style="center">}}
 
@@ -82,8 +82,11 @@ Application Performance Monitoring (APM)
 : - Envoyez des métriques, des traces et des logs critiques depuis vos applications en direct sans modification de code.
 
 Workload Protection
-: - Mises à jour automatiques des règles par défaut de l'Agent: recevez et mettez à jour automatiquement les règles par défaut de l'Agent maintenues par Datadog à mesure que de nouvelles détections et améliorations de l'Agent sont publiées. Consultez [Configuration de Workload Protection][3] pour plus d'informations.
+: - Mises à jour automatiques des règles par défaut de l'Agent: Recevez et mettez à jour automatiquement les règles par défaut de l'Agent maintenues par Datadog à mesure que de nouvelles détections et améliorations de l'Agent sont publiées. Consultez [Configuration de Workload Protection][3] pour plus d'informations.
 : - Déploiement automatique de règles d'Agent personnalisées: déployez automatiquement vos règles d'Agent personnalisées sur les hosts désignés (tous les hosts ou un sous-ensemble défini de hosts).
+
+Network Path
+: - (Preview) Créez et mettez à jour des tests Network Path planifiés et des filtres de test dynamiques depuis l'interface utilisateur Datadog, sans redémarrer l'Agent. Consultez [Créer des tests dans l'interface utilisateur][49].
 
 Observability Pipelines
 : - Déployez et mettez à jour à distance les [Observability Pipelines Workers][4] (OPW): créez et modifiez des pipelines dans l'interface utilisateur Datadog, en déployant vos modifications de configuration sur les instances OPW exécutées dans votre environnement.
@@ -99,7 +102,7 @@ Feature Flags
 
 ## Considérations de sécurité {#security-considerations}
 
-Datadog a mis en place les mécanismes suivants pour protéger la confidentialité, l'intégrité et la disponibilité des configurations récupérées et appliquées par vos composants Datadog :
+Datadog a mis en place les mécanismes suivants pour protéger la confidentialité, l'intégrité et la disponibilité des configurations récupérées et appliquées par vos composants Datadog :
 
 - Les composants Datadog compatibles avec Remote Configuration déployés dans votre infrastructure demandent des configurations à Datadog.
   <div class="alert alert-info">Certains composants, comme les exécuteurs d'actions privés, sont toujours compatibles avec la configuration à distance. D'autres, comme les Agents, peuvent être activés ou désactivés à l'aide d'options de configuration sur disque.</div>
@@ -133,9 +136,9 @@ L'activation de Remote Configuration a un impact sur les produits suivants. Chaq
 
 Dans la plupart des cas, Remote Configuration est activé par défaut pour votre organisation. Vous pouvez vérifier si Remote Configuration est activé pour votre organisation depuis la page des paramètres [Remote Configuration][8].
 {{< site-region region="gov,gov2" >}}
-**Remarque** : Sur US1-FED et US2-FED, Remote Configuration n'est pas activée par défaut.
+**Remarque** : Sur US1-FED et US2-FED, Remote Configuration n'est pas activée par défaut.
 {{< /site-region >}}
-Pour activer Remote Configuration :
+Pour activer Remote Configuration :
 1. Assurez-vous que vos autorisations RBAC incluent [`org_management`][7], afin de pouvoir activer Remote Configuration pour votre organisation.
 1. Depuis votre page {{< ui >}}Organization Settings{{< /ui >}}, activez [Remote Configuration][8]. Cela permet aux composants Datadog de votre organisation de recevoir des configurations de la part de Datadog.
 1. Suivez les instructions de [configuration spécifiques au produit](#product-specific-configuration) ci-dessous pour terminer la configuration de Remote Configuration.
@@ -151,6 +154,7 @@ Consultez la documentation ci-dessous pour obtenir des instructions spécifiques
 | APM | [Configuration au moment de l'exécution ](/tracing/guide/remote_config/)                                                      |
 | Dynamic Instrumentation | [Dynamic Instrumentation][11] |
 | Workload Protection     | [Workload Protection][3]                                                                                       |
+| Network Path            | [Créer des tests dans l'interface utilisateur][49]                                                                |
 | Observability Pipelines | Assurez-vous d'avoir [activé Remote Configuration sur la clé d'API][32] que vous utilisez pour Observability Pipelines. |
 | Sensitive Data Scanner | [Stockage cloud ](/security/sensitive_data_scanner/setup/cloud_storage/?tab=newawsaccount)                       |
 | Data Observability      | [PostgreSQL](/data_observability/quality_monitoring/transactional_databases/postgres/#enable-remote-configuration) |
@@ -221,3 +225,4 @@ Au lieu de désactiver Remote Configuration globalement, Datadog recommande de l
 [46]: /fr/account_management/rbac/permissions/#serverless
 [47]: /fr/containers/autoscaling
 [48]: /fr/feature_flags/
+[49]: /fr/network_monitoring/network_path/setup/#create-tests-in-the-ui

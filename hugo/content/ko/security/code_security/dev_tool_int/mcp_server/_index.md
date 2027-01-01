@@ -47,16 +47,29 @@ MCP 서버는 AI 코딩 어시스턴트가 보안 스캔을 실행할 때 호출
 | [`datadog_iac_scan`][5]                   | 코드형 인프라(IaC) 보안 스캔                 |      예      |
 | [`datadog_generate_sbom`][6]              | SBOM 생성                    |      아니요       |
 | [`datadog_library_vulnerability_scan`][7] | 패키지 URL을 통한 라이브러리 취약성 조회              |      예      |
+| [`datadog_ephemeral_sast_scan`][29]       | 게시되지 않은 SAST 규칙 하나를 사용한 로컬 스캔                |      아니요       |
+| [`datadog_promote_sast_rule`][30]         | 승인된 SAST 규칙을 사용자 지정 규칙으로 업로드         |      예      |
 
 `datadog_code_security_scan` 및 `datadog_sast_scan`은 선택적 `min_sast_severity`(`LOW`, `MEDIUM`, `HIGH` 또는 `CRITICAL`)를 허용합니다. 이 옵션은 SAST에만 적용되며 기본값은 `LOW`입니다. 소스 코드 내에서 억제된 발견 결과는 반환하지 않습니다.
 
+`datadog_ephemeral_sast_scan` 및 `datadog_promote_sast_rule`도 `dd-codesec-find-security-variants` 스킬을 지원합니다. 이 스킬은 로컬 보안 수정 사항에서 임시 규칙을 작성하고, 이를 사용하여 리포지토리를 스캔한 다음, 사용자가 승인하면 규칙을 저장합니다. [에이전트 스킬 설치](#install-agent-skills) 섹션을 참조하세요.
+
 각 도구에 대한 자세한 파라미터, 필수 바이너리 및 출력 형식은 [도구 참조][8]를 참조하세요.
 
-## 설정 {#setup}
+## Setup {#setup}
 
 ### 전제 조건 {#prerequisites}
 
-MCP 서버는 Static Application Security Testing(SAST), 시크릿 탐지, Software Composition Analysis(SCA), 코드형 인프라(IaC) 스캔을 지원하며, 이러한 기능을 사용하려면 모두 Datadog API 키와 애플리케이션 키가 필요합니다. 키 생성에 대한 지침은 [API 및 애플리케이션 키][9]를 참조하세요. 라이브러리 취약성 조회에도 두 키가 모두 필요합니다. SBOM 생성은 인증 없이 작동합니다.
+다음 기능에는 Datadog API 키와 애플리케이션 키가 필요합니다.
+
+- Static Application Security Testing (SAST) 스캔
+- Secrets 탐지
+- Software Composition Analysis (SCA) 스캔
+- Infrastructure-as-Code (IaC) 스캔
+- 라이브러리 취약성 조회
+- 사용자 지정 SAST 규칙 저장
+
+SBOM 생성 및 임시 SAST 스캔은 인증 없이 작동합니다. 키 생성에 대한 지침은 [API 및 애플리케이션 키][9]를 참조하세요.
 
 ### MCP 서버 설치 {#install-the-mcp-server}
 
@@ -109,12 +122,14 @@ MCP 서버는 스캔을 수행하기 위해 다음 Datadog 보안 바이너리�
 
 | 바이너리                    | 용도      | 설치 방법                                |
 | ------------------------- | ------------- | --------------------------------------------- |
-| `datadog-static-analyzer` | SAST, 시크릿 | `brew install datadog-static-analyzer`        |
+| `datadog-static-analyzer` | SAST, Secrets, 임시 SAST 스캔, 사용자 지정 SAST 규칙 저장 | `brew install datadog-static-analyzer` |
 | `datadog-sbom-generator`  | SBOM, SCA     | [GitHub 릴리스][10]                         |
 | `datadog-security-cli`    | SCA           | `brew install --cask datadog-security-cli`    |
 | `datadog-iac-scanner`     | IaC           | [GitHub 릴리스][11]                         |
 
 <div class="alert alert-info"><code>datadog-security-cli</code> Windows에서는 사용할 수 없으므로 SCA 스캔도 지원되지 않습니다. <code>datadog-iac-scanner</code> macOS <code>amd64</code>에서는 사용할 수 없습니다.</div>
+
+임시 SAST 스캔 및 사용자 지정 SAST 규칙 저장에는 `datadog-static-analyzer` 버전 0.9.10 이상이 필요합니다.
 
 ### 클라이언트 구성 {#configure-your-client}
 
@@ -126,7 +141,7 @@ MCP 서버는 스캔을 수행하기 위해 다음 Datadog 보안 바이너리�
 | `DD_APP_KEY` |  예\*   | [Datadog 애플리케이션 키][9]                                                |
 | `DD_SITE`    |    아니요    | [Datadog 사이트][12] 도메인(US1의 기본값은 `datadoghq.com`)             |
 
-\*SAST, 시크릿 탐지, SCA, IaC 스캔 및 라이브러리 취약성 조회에 필요합니다. SBOM 생성은 인증 없이 작동합니다.
+\*SAST, Secrets, SCA, IaC 스캔, 라이브러리 취약성 조회 및 사용자 지정 SAST 규칙 저장에 필요합니다. SBOM 생성 및 임시 SAST 스캔은 인증 없이 작동합니다.
 
 이 MCP 구성에 지정된 키는 MCP 서버 프로세스에서 사용할 수 있습니다. CLI 명령을 직접 실행하는 경우에는 이 키가 상속되지 않습니다. CLI를 실행할 때 셸에서 `DD_API_KEY` 및 `DD_APP_KEY`를 환경 변수로 내보냅니다.
 
@@ -150,7 +165,7 @@ claude mcp list | grep datadog-code-security
 {{< /site-region >}}
 
 {{< site-region region="gov,gov2" >}}
-<div class="alert alert-danger">이 제품은 선택한 사이트({{< region-param key="dd_site_name" >}})에서 지원되지 않습니다.</div>
+<div class="alert alert-danger">이 제품은 선택한 사이트({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
 {{% /tab %}}
@@ -179,7 +194,7 @@ Claude Desktop 구성 파일에 다음 내용을 추가합니다.
 {{< /site-region >}}
 
 {{< site-region region="gov,gov2" >}}
-<div class="alert alert-danger">이 제품은 선택한 사이트({{< region-param key="dd_site_name" >}})에서 지원되지 않습니다.</div>
+<div class="alert alert-danger">이 제품은 선택한 사이트({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
 {{% /tab %}}
@@ -205,7 +220,7 @@ Cursor MCP 설정(`~/.cursor/mcp.json`)에 다음 내용을 추가합니다.
 {{< /site-region >}}
 
 {{< site-region region="gov,gov2" >}}
-<div class="alert alert-danger">이 제품은 선택한 사이트({{< region-param key="dd_site_name" >}})에서 지원되지 않습니다.</div>
+<div class="alert alert-danger">이 제품은 선택한 사이트({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
 {{% /tab %}}
@@ -233,7 +248,7 @@ VS Code 설정(`.vscode/settings.json` 또는 사용자 설정)에 다음 내용
 {{< /site-region >}}
 
 {{< site-region region="gov,gov2" >}}
-<div class="alert alert-danger">이 제품은 선택한 사이트({{< region-param key="dd_site_name" >}})에서 지원되지 않습니다.</div>
+<div class="alert alert-danger">이 제품은 선택한 사이트({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
 {{% /tab %}}
@@ -256,7 +271,7 @@ DD_SITE = "{{< region-param key="dd_site" >}}"
 {{< /site-region >}}
 
 {{< site-region region="gov,gov2" >}}
-<div class="alert alert-danger">이 제품은 선택한 사이트({{< region-param key="dd_site_name" >}})에서 지원되지 않습니다.</div>
+<div class="alert alert-danger">이 제품은 선택한 사이트({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
 {{% /tab %}}
@@ -274,11 +289,11 @@ DD_SITE = "{{< region-param key="dd_site" >}}"
 
 ## 에이전트 스킬 설치 {#install-agent-skills}
 
-이 서버에는 호환되는 AI 코딩 클라이언트를 위한 세 가지 에이전트 스킬이 포함되어 있습니다.
+이 서버에는 호환되는 AI 코딩 클라이언트를 위한 네 가지 에이전트 스킬이 포함되어 있습니다.
 
 {{< skill-callout
     title="Code Security 스킬 설치"
-    text="Install `dd-codesec-scan-and-fix`, `dd-codesec-verify-findings`, and `dd-codesec-setup-toolchain`."
+    text="Install `dd-codesec-scan-and-fix`, `dd-codesec-verify-findings`, `dd-codesec-setup-toolchain`, and `dd-codesec-find-security-variants`."
     action_name="copy_dd_codesec_setup" >}}
 datadog-code-security-mcp setup
 {{< /skill-callout >}}
@@ -288,8 +303,11 @@ datadog-code-security-mcp setup
 | `dd-codesec-scan-and-fix`    | 로컬 코드를 스캔하고, SAST, 시크릿, SCA 또는 IaC 발견 결과를 설명하며 사용자가 승인한 수정 사항을 적용합니다.                    |
 | `dd-codesec-verify-findings` | 원격 Datadog MCP Server를 사용할 수 있는 경우 로컬 발견 결과를 Datadog 플랫폼 컨텍스트와 비교합니다.           |
 | `dd-codesec-setup-toolchain` | `datadog-code-security-mcp` 및 여기에 사용되는 스캐너 바이너리를 설치, 업데이트하고 문제를 진단합니다.                    |
+| `dd-codesec-find-security-variants` | 커밋되지 않은 보안 수정 후, 보안 불변성을 추론하고 임시 SAST 규칙으로 스캔하며 동일한 불변성을 위반하는 다른 위치를 보고합니다. |
 
 `dd-codesec-setup-toolchain`은 래퍼 CLI와 `datadog-static-analyzer`, `datadog-sbom-generator`, `datadog-iac-scanner` 및 `datadog-security-cli`를 지원합니다.
+
+`dd-codesec-find-security-variants` 검색하기 전에 불변성을 확인하도록 요청하며, 사용자가 승인한 후에만 규칙을 저장합니다.
 
 `setup` 명령은 Cursor 및 Agent Skills 규칙을 따르는 기타 클라이언트가 사용하는 공유 디렉터리 `~/.agents/skills`에 스킬을 설치합니다. 또한 Claude Code 또는 Codex를 탐지하면 `~/.claude/skills`(또는 `$CLAUDE_CONFIG_DIR/skills`) 및 `~/.codex/skills`에도 스킬을 설치합니다. 설정 후 업데이트된 클라이언트를 다시 시작합니다.
 
@@ -326,7 +344,7 @@ datadog-code-security-mcp setup --remove-skills
 {{< /site-region >}}
 
 {{< site-region region="gov,gov2" >}}
-<div class="alert alert-danger">선택한 사이트에서 Datadog MCP Server가 지원되지 않습니다({{< region-param key="dd_site_name" >}})에서 지원되지 않습니다.</div>
+<div class="alert alert-danger">선택한 사이트에서 Datadog MCP Server가 지원되지 않습니다({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
 <div class="alert alert-warning">다음 항목을 <code>security</code> 활성화할 도구 세트에 포함합니다. 이 항목이 없으면 Datadog MCP Server에 연결되어 있어도 해당 도구를 사용할 수 없습니다. Codex CLI의 경우, <code>X-Datadog-MCP-Toolsets</code> 헤더를 설정합니다. <a href="/mcp_server/setup/?tab=codex">Datadog MCP Server 설정</a>을 참조하세요.</div>
@@ -354,6 +372,7 @@ datadog-code-security-mcp setup --remove-skills
 | SCA               | '프로젝트의 종속성에 알려진 CVE가 있는지 확인' |
 | IaC               | 'Terraform 파일의 잘못된 구성 확인'       |
 | SBOM 생성   | '이 프로젝트에 대한 SBOM 생성'                     |
+| Security 변형 | '누락된 권한 부여 확인을 수정했습니다. 다른 곳에도 동일한 확인이 누락되어 있습니까?' |
 
 ### CLI 명령 {#cli-commands}
 
@@ -386,7 +405,25 @@ SBOM 생성:
 datadog-code-security-mcp generate-sbom .
 ```
 
-JSON 형식으로 출력하려면 원하는 명령에 `--json`을 추가합니다.
+게시하지 않고 로컬 SAST 규칙 하나를 실행합니다. 이 명령은 Datadog 키가 필요하지 않습니다.
+
+```shell
+datadog-code-security-mcp ephemeral-scan \
+  --language TYPESCRIPT --directory . \
+  --code-file rule.js --query-file rule.scm
+```
+
+승인된 규칙을 Datadog 사용자 지정 규칙으로 저장합니다. `--tests-file`은 수정된 코드와 수정 전 코드라는 두 가지 예제의 배열을 포함하는 JSON 파일입니다. 각 예제는 [`datadog_promote_sast_rule`][30]에 설명된 필드를 사용합니다. 이 명령은 셸의 `DD_API_KEY` 및 `DD_APP_KEY`를 사용합니다.
+
+```shell
+datadog-code-security-mcp promote-sast-rule --user-confirmed \
+  --language TYPESCRIPT --rule-name missing-admin-check \
+  --code-file rule.js --query-file rule.scm --tests-file tests.json
+```
+
+스캔은 리포지토리 구성에 해당 규칙 세트(기본값 `security-variants`)가 나열된 후에만 저장된 규칙을 사용합니다. 추가할 위치는 [`datadog_promote_sast_rule`][30] 및 [정적 코드 분석 구성][31]을 참조하세요.
+
+JSON 출력을 위해 스캔 및 SBOM 명령에 `--json` 옵션을 추가합니다.
 
 ```shell
 datadog-code-security-mcp scan all ./src --json
@@ -442,3 +479,6 @@ export DO_NOT_TRACK=1
 [26]: /ko/security/guide/findings-schema/?tab=iacmisconfiguration
 [27]: https://github.com/datadog-labs/datadog-code-security-mcp/blob/main/docs/TELEMETRY.md
 [28]: https://www.datadoghq.com/legal/privacy/
+[29]: /ko/security/code_security/dev_tool_int/mcp_server/tools_reference/#datadog_ephemeral_sast_scan
+[30]: /ko/security/code_security/dev_tool_int/mcp_server/tools_reference/#datadog_promote_sast_rule
+[31]: /ko/security/code_security/static_analysis/configuration/

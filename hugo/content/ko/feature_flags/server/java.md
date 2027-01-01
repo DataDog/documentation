@@ -3,7 +3,7 @@ description: Java 애플리케이션용 Datadog Feature Flags를 설정하세요
 further_reading:
 - link: /feature_flags/server/
   tag: 설명서
-  text: 서버 측 Feature Flags
+  text: Server-Side Feature Flags
 - link: /tracing/trace_collection/automatic_instrumentation/dd_libraries/java/
   tag: 설명서
   text: Java APM 및 분산 트레이싱
@@ -15,7 +15,7 @@ further_reading:
   text: Feature Flags에 대한 APM 트레이스 보강 설정
 - link: /feature_flags/concepts/flag_graphs/
   tag: 개념
-  text: Feature Flag 그래프
+  text: Feature Flags 그래프
 - link: /feature_flags/concepts/configuration_sources/
   tag: 개념
   text: 서버 SDK 구성 소스
@@ -23,116 +23,83 @@ title: Java Feature Flags
 ---
 ## 개요 {#overview}
 
-이 페이지에서는 Java 애플리케이션에 Datadog Feature Flags를 추가하는 방법을 설명합니다. 버전 1.66.0 이상에서는 `dd-openfeature`가 기본적으로 Datadog 관리 CDN에서 직접 플래그 구성을 로드합니다. 이 Agentless 소스는 Datadog Agent에 연결할 수 없는 장기 실행 서버 및 Serverless 런타임을 지원합니다.
+Datadog Java 공급자는 [OpenFeature](https://openfeature.dev/) 표준을 구현하며 플래그를 로컬에서 평가합니다. Agentless 전달이 기본값입니다. 공급자는 Datadog Agent나 `dd-java-agent` 없이 Datadog에서 직접 플래그 구성을 수신합니다.
 
-Datadog 공급자는 [OpenFeature](https://openfeature.dev/) 표준을 구현합니다. 구성 전달을 위해 `dd-java-agent`를 사용합니다. Agentless 전달을 사용하면 외부 Datadog Agent가 필요하지 않게 되지만, 여전히 JVM에서 `dd-java-agent`를 로드해야 합니다.
-
-Agentless Java는 플래그를 로컬에서 평가하고 실험 노출 이벤트와 집계된 EVP(Event Platform Proxy) 플래그 평가 이벤트를 전송합니다. 이는 호환되는 로컬 텔레메트리 릴레이를 선호합니다. 호환되는 릴레이를 사용할 수 없는 경우 두 이벤트 유형을 모두 직접 전송합니다.
-
-## 호환성 요구 사항 {#compatibility-requirements}
-
-기본 Agentless 설정을 위해서는 다음이 필요합니다.
-
-- **Java 11 이상**
-- **Datadog Java Agent**(`dd-java-agent`, `-javaagent`로 로드됨): 버전 **1.66.0** 이상
-- **Datadog OpenFeature 공급자**(`com.datadoghq:dd-openfeature`, 빌드 종속성으로 추가됨): 버전 **1.66.0** 이상
-- **OpenFeature SDK**: 버전 **1.20.1** 이상
-- Datadog [**API 키**][7]
-- Datadog [**사이트**][14]
-
-`dd-java-agent` 및 `dd-openfeature`의 동일한 버전을 사용하세요. Agentless 전달은 별도의 Datadog Agent 서비스를 필요로 하지 않습니다.
-
-<div class="alert alert-info">Serverless Java의 경우, 런타임은 <code>-javaagent</code> JVM 옵션을 지원해야 합니다. 이 옵션은 Java 명령에서 전달하거나 <code>JAVA_TOOL_OPTIONS</code>를 통해 전달할 수 있습니다. 예시는 <a href="/serverless/google_cloud_run/functions/java/?tab=maven">Cloud Run 함수</a> 또는 <a href="/serverless/google_cloud_run/containers/in_container/java/">Cloud Run 컨테이너</a>에 대한 Java 설정을 참조하세요.</div>
-
-Datadog의 Java 버전 및 프레임워크 지원 전체 목록은 [호환성 요구 사항](/tracing/trace_collection/compatibility/java/)을 참조하세요.
+<a id="installation"></a>
 
 ## 시작하기 {#getting-started}
 
-OpenFeature 종속성을 설치하고 JVM에 Java Agent를 추가하세요.
+Java 11 이상을 사용합니다. `my-feature`라는 이름의 불리언 플래그를 만듭니다. **Server** 배포 채널을 활성화하고 대상 환경에서 이를 사용하도록 설정합니다.
 
-## 설치 {#installation}
-
-Datadog OpenFeature 공급자와 OpenFeature SDK 종속성이 필요합니다.
+1. 애플리케이션에 `com.datadoghq:dd-openfeature:1.69.0`을 추가합니다. 여기에는 OpenFeature SDK 종속성이 포함됩니다.
 
 {{< tabs >}}
 {{% tab "Gradle(Groovy)" %}}
-`build.gradle`에 다음 종속성을 추가합니다.
-
 {{< code-block lang="groovy" filename="build.gradle" >}}
 dependencies {
-    // OpenFeature SDK for flag evaluation
-    implementation 'dev.openfeature:sdk:1.20.1'
-
-    // Datadog OpenFeature Provider
-    implementation 'com.datadoghq:dd-openfeature:1.66.0'
+    implementation 'com.datadoghq:dd-openfeature:1.69.0'
 }
 {{< /code-block >}}
 {{% /tab %}}
 
 {{% tab "Gradle(Kotlin)" %}}
-`build.gradle.kts`에 다음 종속성을 추가합니다.
-
 {{< code-block lang="kotlin" filename="build.gradle.kts" >}}
 dependencies {
-    // OpenFeature SDK for flag evaluation
-    implementation("dev.openfeature:sdk:1.20.1")
-
-    // Datadog OpenFeature Provider
-    implementation("com.datadoghq:dd-openfeature:1.66.0")
+    implementation("com.datadoghq:dd-openfeature:1.69.0")
 }
 {{< /code-block >}}
 {{% /tab %}}
 
 {{% tab "Maven" %}}
-`pom.xml`에 다음 종속성을 추가합니다.
-
 {{< code-block lang="xml" filename="pom.xml" >}}
-<dependencies>
-    <!-- OpenFeature SDK for flag evaluation -->
-    <dependency>
-        <groupId>dev.openfeature</groupId>
-        <artifactId>sdk</artifactId>
-        <version>1.20.1</version>
-    </dependency>
-
-    <!-- Datadog OpenFeature Provider -->
-    <dependency>
-        <groupId>com.datadoghq</groupId>
-        <artifactId>dd-openfeature</artifactId>
-        <version>1.66.0</version>
-    </dependency>
-</dependencies>
+<dependency>
+    <groupId>com.datadoghq</groupId>
+    <artifactId>dd-openfeature</artifactId>
+    <version>1.69.0</version>
+</dependency>
 {{< /code-block >}}
 {{% /tab %}}
 {{< /tabs >}}
 
-Gradle 및 Maven 설치 예시는 `dd-openfeature` 및 OpenFeature SDK의 특정 버전을 고정합니다. 최소 지원 버전은 [호환성 요구 사항](#compatibility-requirements)을 참조하세요.
-
-플래그 평가 메트릭은 플래그 구성과 별도의 텔레메트리 경로를 사용합니다. [서버 측 플래그 평가 메트릭 설정][8]을 참조하세요.
-
-### JVM에 Java Agent 추가 {#add-the-java-agent-to-the-jvm}
-
-`-javaagent` JVM 옵션으로 `dd-java-agent`를 로드합니다. 설치 지침은 [JVM에 Java SDK 추가](/tracing/trace_collection/automatic_instrumentation/dd_libraries/java/#add-the-java-sdk-to-the-jvm)를 참조하세요.
-
-런타임이 Java 명령을 제어하는 경우 `JAVA_TOOL_OPTIONS`를 통해 옵션을 설정하세요. 예시는 [Cloud Run 함수][15] 또는 [Cloud Run 컨테이너][16]에 대한 Java 설정을 참조하세요.
-
-## 구성 {#configuration}
-
-### Agentless 전달 구성 {#configure-agentless-delivery}
-
-애플리케이션 프로세스에서 API 키, Datadog 사이트 및 환경을 구성하세요.
+2. 애플리케이션 프로세스에서 Datadog [API 키][7] 및 플래그 환경을 설정합니다.
 
 {{< code-block lang="bash" >}}
-export DD_API_KEY=<YOUR_API_KEY>
-export DD_SITE=<YOUR_DATADOG_SITE>
-export DD_ENV=<YOUR_ENVIRONMENT>
-export DD_SERVICE=<YOUR_SERVICE_NAME>
-export DD_VERSION=<YOUR_APP_VERSION>
-
-java -javaagent:/path/to/dd-java-agent.jar -jar your-application.jar
+export DD_API_KEY='<DATADOG_API_KEY>'
+export DD_ENV='<YOUR_ENVIRONMENT>'
 {{< /code-block >}}
 
-Feature Flags 활성화 또는 소스 설정이 필요하지 않습니다. 폴링을 시작하려면 Datadog OpenFeature 공급자를 초기화하세요.
+조직에서 `datadoghq.com` 이외의 [사이트][14]를 사용하는 경우 `DD_SITE`를 설정합니다.
+
+3. 공급자를 등록하고 구성을 기다린 다음 플래그를 평가합니다.
+
+{{< code-block lang="java" >}}
+import com.datadog.openfeature.Provider;
+import dev.openfeature.sdk.MutableContext;
+import dev.openfeature.sdk.OpenFeatureAPI;
+
+public class App {
+    public static void main(String[] args) throws Exception {
+        OpenFeatureAPI api = OpenFeatureAPI.getInstance();
+        api.setProviderAndWait(new Provider());
+        boolean enabled = api.getClient().getBooleanValue(
+            "my-feature", false, new MutableContext("user-123"));
+    }
+}
+{{< /code-block >}}
+
+`my-feature`을 플래그 키로, `user-123`를 안정적인 주체 식별자로 바꿉니다.
+
+Feature Flags 활성화 또는 구성 소스 설정이 필요하지 않습니다. 기존 Agent 설정의 경우 [기존 Remote Configuration 설정 마이그레이션][11]을 참조하세요.
+
+## 호환성 요구 사항 {#compatibility-requirements}
+
+- **Java 11 이상**
+- **Datadog OpenFeature 공급자** (`com.datadoghq:dd-openfeature`): 버전 **1.69.0** 이상
+- **OpenFeature SDK**: 버전 **1.23.0** 이상(`dd-openfeature`에 포함됨)
+
+Agentless 전달에는 애플리케이션 프로세스의 API 키와 Datadog에 대한 아웃바운드 HTTPS 액세스가 필요합니다. `DD_ENV`을 플래그 구성이 포함된 환경으로 설정합니다. 조직에서 `datadoghq.com` 이외의 사이트를 사용하는 경우 `DD_SITE`를 설정하세요. `DD_SERVICE` 및 `DD_VERSION`은 선택적 메타데이터입니다.
+
+설정은 연결된 Java Agent 구성을 먼저 사용하고, 그다음 `dd.` JVM 시스템 속성, 마지막으로 환경 변수를 사용합니다. OpenFeature 종속성을 별도로 관리하는 경우, 공급자 후크가 `MultiProvider` 내에서 실행되도록 OpenFeature SDK 1.23.0 이상을 사용하세요.
 
 ## OpenFeature 공급자 초기화 {#initialize-the-openfeature-provider}
 
@@ -141,7 +108,7 @@ Feature Flags 활성화 또는 소스 설정이 필요하지 않습니다. 폴�
 {{< code-block lang="java" >}}
 import dev.openfeature.sdk.OpenFeatureAPI;
 import dev.openfeature.sdk.Client;
-import datadog.trace.api.openfeature.Provider;
+import com.datadog.openfeature.Provider;
 import dev.openfeature.sdk.exceptions.ProviderNotReadyError;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -208,9 +175,9 @@ api.setProvider(new Provider());
 
 ## 평가 컨텍스트 설정 {#set-the-evaluation-context}
 
-평가 컨텍스트는 플래그 평가를 위한 대상(사용자, 기기, 세션)을 정의합니다. 이는 타겟팅 규칙에 따라 어떤 플래그 변형이 반환될지 결정합니다.
+평가 컨텍스트는 플래그 평가를 위한 대상(사용자, 장치, 세션)을 정의합니다. 이는 타겟팅 규칙에 따라 어떤 플래그 변형이 반환될지 결정합니다.
 
-<div class="alert alert-warning">Datadog Feature Flags는 평가 컨텍스트 속성이 문자열, 숫자, 불리언과 같이 중첩되지 않은 원시 값이어야 합니다. 중첩된 객체나 배열은 전달하지 마세요. 지원되지 않으며 노출 데이터가 삭제될 수 있습니다.</div>
+<div class="alert alert-warning">Datadog Feature Flags는 평가 컨텍스트 속성이 문자열, 숫자, 불리언과 같이 중첩되지 않은 기본형 값이어야 합니다. 중첩된 객체나 배열은 전달하지 마세요. 지원되지 않으며 노출 데이터가 누락될 수 있습니다.</div>
 
 {{< code-block lang="java" >}}
 import dev.openfeature.sdk.EvaluationContext;
@@ -224,14 +191,49 @@ EvaluationContext context = new MutableContext("user-123")
 // Use the context for flag evaluations (see next section)
 {{< /code-block >}}
 
-`targetingKey`(예: `user-123`)는 일관된 플래그 평가 및 백분율 기반 롤아웃에 사용되는 기본 식별자입니다. 일반적으로 사용자 ID, 세션 ID 또는 기기 ID입니다.
+`targetingKey`(예: `user-123`)는 일관된 플래그 평가 및 백분율 기반 롤아웃에 사용되는 기본 식별자입니다. 일반적으로 사용자 ID, 세션 ID 또는 장치 ID입니다.
+
+## 플래그 평가 텔레메트리 및 실험 참여 제어 {#control-flag-evaluation-telemetry-and-experiment-participation}
+
+텔레메트리 옵트아웃에는 `dd-openfeature` 버전 `1.68.0` 이상이 필요합니다. Experimentation 옵트아웃에는 `dd-openfeature` 버전 `1.69.0` 이상이 필요합니다. 결합된 예시에는 `1.69.0` 이상이 필요합니다. 두 제어 항목은 독립적이며 기본적으로 비활성화되어 있습니다. 공유 동작은 [플래그 평가 및 Experimentation 옵트아웃][24]을 참조하세요.
+
+공급자를 구성하기 전에 이러한 변수를 설정하세요.
+
+```bash
+export DD_FEATURE_FLAGS_EVALUATION_TELEMETRY_PER_SUBJECT_OPT_OUT_ENABLED=true
+export DD_FEATURE_FLAGS_EXPERIMENTATION_OPT_OUT_MODE=immediate
+```
+
+시작 중에 공급자를 초기화하세요. 각 평가의 컨텍스트에 두 기본 설정을 모두 전달합니다.
+
+```java
+import com.datadog.openfeature.Provider;
+import dev.openfeature.sdk.MutableContext;
+import dev.openfeature.sdk.OpenFeatureAPI;
+
+OpenFeatureAPI api = OpenFeatureAPI.getInstance();
+api.setProviderAndWait(new Provider());
+
+MutableContext context = new MutableContext("user-123")
+    .add("dd_evaluation_telemetry_opt_out", true)
+    .add("dd_experimentation_opt_out_at", "2026-10-30T12:00:00Z");
+boolean enabled = api.getClient().getBooleanValue("new-checkout", false, context);
+```
+
+예시 타임스탬프를 주체의 저장된 기본 설정으로 바꾸세요. 선택한 설정에 대해 기존 구성 전달 및 Java Agent 요구 사항을 유지하세요.
+
+프로그래밍 방식 구성에는 `new Provider.Options().enableEvaluationTelemetryOptOutParameter(true)` 및 `.experimentationOptOutMode(ExperimentationOptOutMode.IMMEDIATE)`를 사용합니다. `com.datadog.openfeature`에서 `ExperimentationOptOutMode` 항목을 가져옵니다. 명시적 옵션은 배포 설정을 재정의합니다. `DEFAULT`의 경우 배포 설정을 사용하고, `DISABLED`의 경우 이를 재정의합니다.
+
+`future_experiments_only` 또는 `ExperimentationOptOutMode.FUTURE_EXPERIMENTS_ONLY`를 사용하여 타임스탬프 이전에 활성화된 할당만 유지합니다. 유효하지 않은 주체 타임스탬프는 두 활성화 모드 모두에서 `INVALID_CONTEXT`와 함께 기본값을 반환합니다. 옵트아웃한 주체가 향후 실험 전용 모드를 사용하는 경우, 유효하지 않은 활성화 메타데이터는 영향을 받는 플래그에 대해 `PARSE_ERROR`을(를) 반환합니다.
+
+텔레메트리 옵트아웃은 새로운 평가 이벤트 및 카운트, 평가 메트릭, 자동 플래그 스팬 주석을 억제합니다. 노출은 적격 할당에 대해 계속 활성화됩니다. 개별 요청에 대해 전역 컨텍스트를 업데이트하지 마세요. 텔레메트리를 재개하려면 불리언 `false`를 제공하거나 속성을 제거하세요. 실험을 다시 허용하려면 타임스탬프를 제거하세요. 상속된 컨텍스트 값이 적용되는 방법은 [서버 SDK 구성][25]을 참조하세요.
 
 ## 플래그 평가 {#evaluate-flags}
 
-OpenFeature 클라이언트를 사용하여 Feature Flags를 평가하세요. 불리언, 문자열, 정수, 부동 소수점, 객체 등 모든 플래그 유형이 지원됩니다.
+OpenFeature 클라이언트를 사용하여 기능 플래그를 평가하세요. 불리언, 문자열, 정수, 부동 소수점, 객체 등 모든 플래그 유형이 지원됩니다.
 
 {{< tabs >}}
-{{% tab "불리언" %}}
+{{% tab "Boolean" %}}
 {{< code-block lang="java" >}}
 // Simple Boolean evaluation
 boolean enabled = client.getBooleanValue("checkout.new", false, context);
@@ -254,7 +256,7 @@ logger.info("Reason: {}", details.getReason());
 {{< /code-block >}}
 {{% /tab %}}
 
-{{% tab "문자열" %}}
+{{% tab "스트링" %}}
 {{< code-block lang="java" >}}
 // Evaluate string flags (e.g., UI themes, API endpoints)
 String theme = client.getStringValue("ui.theme", "light", context);
@@ -340,22 +342,61 @@ if (details.getErrorCode() != null) {
 
 - 폴링, 요청 시간 초과 및 엔드포인트 설정을 포함하여 [Agentless 전송을 구성][12]
 - 고급 테스트, 로컬 개발 또는 운영자가 관리하는 프록시에 대해 [사용자 지정 Agentless 엔드포인트를 사용][10]
-- Agent가 관리하는 전달을 유지하기 위해 [Agent Remote Configuration을 사용][13]
+- [Agent 전달 사용][13]에 따라 Remote Configuration을 통해 구성을 수신하세요.
 - [기존 Remote Configuration 설정을 마이그레이션][11]하고 더 이상 사용되지 않는 `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED` 설정을 제거
-- Agent Remote Configuration을 사용하는 경우 [애플리케이션보다 먼저 Agent를 시작][18]
+Agent 전달을 사용하는 경우 - [애플리케이션보다 먼저 Agent 시작][18]하세요.
 
-Agentless 모드에서 Java는 실험 노출 및 집계된 플래그 평가 이벤트를 위해 호환되는 로컬 텔레메트리 릴레이를 선호합니다. 호환되는 릴레이를 사용할 수 없는 경우 두 이벤트 유형을 모두 직접 전송합니다. 직접 경로는 애플리케이션 `DD_API_KEY` 및 `DD_SITE` 설정을 사용합니다. Agent가 없는 Serverless 환경의 경우, [`serverless-init`][17]를 로컬 텔레메트리 릴레이로 사용할 수 있습니다.
+독립형 공급자는 실험 노출 및 집계된 플래그 평가 이벤트를 Datadog으로 직접 보냅니다. 이 경로는 애플리케이션 `DD_API_KEY` 및 `DD_SITE` 설정을 사용합니다. `dd-java-agent`이 연결된 경우 Agentless 전달은 Datadog Agent 이벤트 프록시를 우선 사용하며, 직접 전달로 전환될 수 있습니다.
 
 `feature_flag.evaluations` 메트릭은 [서버 측 플래그 평가 메트릭][8] 가이드의 별도 OTLP 설정을 사용합니다.
 
 사용 가능한 그래프 작성에 대한 자세한 내용은 [Feature Flag 그래프](/feature_flags/concepts/flag_graphs/)를 참조하세요.
+
+### 플래그 평가와 함께 추적 수집 {#collect-traces-with-flag-evaluations}
+
+이 선택적 설정을 사용하여 플래그 변형별로 요청 오류 및 지연 시간을 검사하세요. [Java APM 추적][22]을 구성하고 추적이 Datadog에 도달하는지 확인합니다. `dd-java-agent` 1.69.0 이상을 사용합니다.
+
+[APM 추적 보강][21]을 활성화하고 애플리케이션을 시작할 때 Java Agent를 로드합니다.
+
+```bash
+export DD_EXPERIMENTAL_FLAGGING_PROVIDER_SPAN_ENRICHMENT_ENABLED=true
+java -javaagent:/path/to/dd-java-agent.jar -jar your-application.jar
+```
+
+추적된 요청 중에 플래그를 평가합니다. SDK는 플래그 평가 데이터를 활성 추적의 루트 스팬에 첨부합니다. 애플리케이션의 기존 플래그 구성 소스를 유지합니다. 추적 및 보강을 위해 이를 변경할 필요는 없습니다.
+
+[시작하기](#getting-started)의 최소 설정으로도 플래그를 수신하고 평가하기에 충분합니다. 추적을 수집하거나 평가를 첨부할 때 Java Agent를 추가합니다.
+
+### Agent 전달 사용 {#use-agent-delivery}
+
+Datadog Agent를 통해 플래그 구성을 수신하려면 `dd-openfeature` 및 `dd-java-agent` 버전 1.69.0 이상을 사용합니다. 이 설정에는 애플리케이션 JVM의 Java Agent와 별도의 Datadog Agent 서비스가 모두 필요합니다.
+
+1. Agent 7.55 이상에 API 키와 Datadog 사이트를 설정하고 Remote Configuration을 활성화합니다. [Agent 전달 사용][13]을 참조하세요.
+2. `-javaagent` JVM 옵션으로 `dd-java-agent`를 로드하고 `remote_config`을 선택합니다.
+
+{{< code-block lang="bash" >}}
+export DD_ENV='<YOUR_ENVIRONMENT>'
+export DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config
+
+java -javaagent:/path/to/dd-java-agent.jar -jar your-application.jar
+{{< /code-block >}}
+
+Java Agent 설치 지침은 [JVM에 Java SDK 추가][20]를 참조하세요. 런타임이 Java 명령을 제어하는 경우 `-javaagent`을 통해 `JAVA_TOOL_OPTIONS`를 설정합니다.
+
+3. [시작하기](#getting-started)에 표시된 대로 `com.datadog.openfeature.Provider`를 등록합니다.
+
+Remote Configuration은 Agentless 전달로 자동 전환되지 않습니다. 기존 설치를 전환하려면 [기존 Remote Configuration 설정 마이그레이션][11]을 따르세요.
+
+### 애플리케이션 종료 {#application-shutdown}
+
+애플리케이션 종료 중에 `OpenFeatureAPI.getInstance().shutdown()`를 호출하여 폴링을 중지하고 보류 중인 이벤트를 플러시합니다. 공급자는 Java Agent 없이 실행될 때 JVM 종료 후크도 등록합니다.
 
 ### 사용자 지정 초기화 시간 초과 {#custom-initialization-timeout}
 
 공급자가 초기 구성을 기다리는 시간을 구성합니다.
 
 {{< code-block lang="java" >}}
-import datadog.trace.api.openfeature.Provider;
+import com.datadog.openfeature.Provider;
 import java.util.concurrent.TimeUnit;
 
 Provider.Options options = new Provider.Options()
@@ -405,7 +446,68 @@ boolean enhancedAnalytics = analyticsClient.getBooleanValue(
 
 ## 자체 데이터 저장소에 노출 기록 {#record-exposures-in-your-own-data-store}
 
-`ExposureHook`을(를) 사용하여 자체 로그, 데이터 웨어하우스 또는 analytics pipeline에 노출을 기록하십시오. 각 플래그 평가 후 provider가 Datadog에 사용하는 것과 동일한 노출 결정을 전달하여 사용자 코드를 호출합니다. Datadog으로 노출 전송을 중지하려면 `DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false`을(를) 설정하십시오. 이를 위해서는 `dd-java-agent` 및 `dd-openfeature` 1.68.0 이상이 필요합니다. [자체 데이터 저장소에 Feature Flag 노출 기록][19]을 참조하십시오.
+`com.datadog.openfeature.ExposureHook`를 사용하여 자체 로그, 데이터 웨어하우스 또는 분석 파이프라인에 노출을 기록합니다. 이 후크는 플래그를 평가할 때마다 사용자 코드를 호출하고, 공급자가 Datadog에 노출을 기록할 때 사용하는 것과 동일한 노출 여부를 전달합니다. Datadog으로 노출 전송을 중지하려면 `DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false`를 설정하세요. [자체 데이터 저장소에 Feature Flag 노출 기록][19]을 참조하세요.
+
+## 평가 텔레메트리 및 노출 구성 {#configure-evaluation-telemetry-and-exposures}
+
+두 옵션 모두 기본적으로 활성화되어 있으며 구성한 공급자에만 적용됩니다.
+
+| 공급자 옵션 | `false` |으로 설정된 경우
+| --- | --- |
+| `evaluationTelemetryEnabled` | 공급자는 플래그 평가 이벤트를 전송하지 않고, `feature_flag.evaluations` 메트릭을 기록하지 않으며, APM 스팬에 플래그 평가 데이터를 추가하지 않습니다. |
+| `exposuresEnabled` | 공급자를 통한 평가는 노출로 기록되지 않습니다. 공급자는 Datadog에 노출을 전송하지 않으며 `ExposureHook`에도 노출을 보고하지 않습니다. 이러한 평가는 다른 공급자에 대한 노출 중복 제거에 포함되지 않습니다. |
+
+두 옵션은 독립적입니다. 어느 쪽도 플래그 값이나 할당을 변경하지 않습니다. 공급자는 생성될 때 이를 읽습니다.
+
+`Provider.Options`에서 옵션을 설정합니다.
+
+```java
+import com.datadog.openfeature.Provider;
+import dev.openfeature.sdk.OpenFeatureAPI;
+
+OpenFeatureAPI.getInstance().setProviderAndWait(new Provider(new Provider.Options()
+    .evaluationTelemetryEnabled(false)
+    .exposuresEnabled(false)));
+```
+
+프로세스 전체를 제어하려면 다음 환경 변수를 사용합니다.
+
+- `DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false`을 사용하면 Datadog으로 노출을 전송하지 않습니다. `exposuresEnabled`을 `false`로 설정한 경우와 달리, 노출 기록은 계속되며 `ExposureHook`에도 노출이 계속 전달됩니다.
+- `DD_FLAGGING_EVALUATION_COUNTS_ENABLED=false` 플래그 평가 이벤트만 중지합니다.
+
+### 이후 평가에서 노출 기록 {#record-the-exposure-at-a-later-evaluation}
+
+일부 애플리케이션은 대상이 경험하기 전에 변형을 할당합니다. 예를 들어, 애플리케이션이 보낼 알림 버전을 선택하고, 대상이 알림을 열 때 해당 버전을 확인합니다. 이후 평가에서만 노출을 기록하려면, 두 옵션을 모두 `false`로 설정한 상태에서 자체 OpenFeature 도메인 아래에 두 번째 제공자를 등록하세요. 다른 모든 평가에 대해서는 기본 제공자를 유지하세요:
+
+```java
+import com.datadog.openfeature.Provider;
+import dev.openfeature.sdk.Client;
+import dev.openfeature.sdk.MutableContext;
+import dev.openfeature.sdk.OpenFeatureAPI;
+
+OpenFeatureAPI api = OpenFeatureAPI.getInstance();
+api.setProviderAndWait(new Provider());
+api.setProviderAndWait("no-exposures", new Provider(new Provider.Options()
+    .evaluationTelemetryEnabled(false)
+    .exposuresEnabled(false)));
+
+Client client = api.getClient();
+Client noExposuresClient = api.getClient("no-exposures");
+
+MutableContext user = new MutableContext("user-123");
+
+// When sending the notification: the variant, with no exposure or evaluation telemetry.
+String planned = noExposuresClient.getStringValue("digest-subject-line", "control", user);
+
+// When the subject opens the notification: the same variant, and the exposure.
+String seen = client.getStringValue("digest-subject-line", "control", user);
+```
+
+- 두 제공자 모두 동일한 플래그 구성을 사용하므로, 동일한 플래그, 타겟팅 키 및 속성에 대해 동일한 변형을 반환합니다.
+- `no-exposures` 클라이언트를 통한 평가는 대상을 노출된 것으로 표시하지 않으므로, 기본 클라이언트를 통한 이후 평가는 여전히 노출을 기록합니다.
+- 실험 결과는 기록된 노출만 집계합니다. 대상이 기본 제공자를 통한 평가 없이 변형을 경험하면, 해당 대상은 결과에서 누락됩니다. `no-exposures` 클라이언트는 노출을 기록하는 평가 이전에 수행되는 평가에만 사용하세요.
+- 두 제공자 모두 프로세스 내에서 하나의 플래그 구성을 공유합니다. 두 번째 제공자는 구성을 다시 다운로드하지 않습니다.
+- `experimentationOptOutMode`을 설정하는 경우, 두 제공자 모두에 동일한 값을 설정하세요.
 
 ## 모범 사례 {#best-practices}
 
@@ -452,11 +554,11 @@ try {
 }
 {{< /code-block >}}
 
-Feature Flags가 애플리케이션 작동에 필수적인 경우, 예외를 전파하여 시작을 방지하세요.
+기능 플래그가 애플리케이션 작동에 필수적인 경우, 예외를 전파하여 시작을 방지하세요.
 
 ### 일관된 타겟팅 키 사용 {#use-consistent-targeting-keys}
 타겟팅 키로 일관되고 안정적인 식별자를 사용하세요.
-- **좋은 예**: 사용자 ID, 세션 ID, 기기 ID
+- **좋은 예**: 사용자 ID, 세션 ID, 장치 ID
 - **피해야 할 예**: 타임스탬프, 임의 값, 자주 변경되는 ID
 
 ### 플래그 평가 모니터링 {#monitor-flag-evaluation}
@@ -474,9 +576,13 @@ logger.info("Flag: {} | Value: {} | Variant: {} | Reason: {}",
 );
 {{< /code-block >}}
 
+## 평가 이벤트 및 개인정보 보호 {#evaluation-events-and-privacy}
+
+EVP 플래그 평가 이벤트에서 타겟팅 키 해싱 및 환경 제어 컨텍스트 수집을 위해 `dd-openfeature` 및 `dd-java-agent` 1.68.0 이상을 사용하세요. 이 이벤트는 기본적으로 활성화되어 있습니다. 이 이벤트 경로만 비활성화하려면 `DD_FLAGGING_EVALUATION_COUNTS_ENABLED=false`를 설정하세요. 수집되는 데이터, 옵트아웃 범위 및 전달 요구 사항에 대해서는 [서버 측 평가 이벤트 및 개인정보 보호][23]를 참조하세요.
+
 ## 테스트 {#testing}
 
-실제 `DatadogProvider`를 사용하여 전용 Datadog 테스트 환경에서 테스트하거나, OpenFeature의 `InMemoryProvider`로 교체하여 테스트 코드에서 직접 플래그 값을 제어할 수 있습니다. 이 섹션에서는 테스트를 독립적이고 오프라인 상태로 유지하는 인메모리 방식을 설명합니다. `InMemoryProvider`는 `dev.openfeature:sdk`와 함께 제공되므로(이미 테스트 범위 종속성임) 추가 라이브러리가 필요하지 않습니다. 테스트 구성에 `dev.openfeature:sdk`가 아직 없으면 추가하세요.
+`com.datadog.openfeature.Provider`을 사용하여 전용 Datadog 환경에서 테스트하거나 OpenFeature의 `InMemoryProvider`을 사용하여 테스트에서 플래그 값을 제어하세요. 다음 예제에서는 오프라인 테스트에 `InMemoryProvider`을 사용합니다. 이는 `dd-openfeature`에 포함된 OpenFeature SDK 종속성으로 제공됩니다.
 
 {{< code-block lang="java" >}}
 import dev.openfeature.sdk.Client;
@@ -545,35 +651,34 @@ Spring Boot 테스트에서는 `InMemoryProvider`를 `@TestConfiguration` 빈을
 
 ### 2. 구성 소스 확인 {#2-verify-the-configuration-source}
 
-#### Agentless {#agentless}
+#### Agentless 전달 {#agentless-delivery}
 
-1. `dd-openfeature` 및 `dd-java-agent`가 버전 1.66.0 이상인지 확인합니다. 두 구성 요소에 동일한 버전을 사용하세요.
-2. JVM이 Java 명령 또는 `JAVA_TOOL_OPTIONS`를 통해 `-javaagent`와 함께 `dd-java-agent`를 로드하는지 확인합니다.
-3. `DD_FEATURE_FLAGS_ENABLED`가 설정되지 않았거나 `true`로 설정되어 있는지 확인합니다.
-4. `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless`가 설정되어 있는지 또는 소스 및 레거시 공급자 설정이 설정되어 있지 않은지 확인합니다.
-5. 애플리케이션 코드가 Datadog OpenFeature 공급자를 초기화하는지 확인합니다.
-6. `DD_API_KEY`, `DD_SITE` 및 `DD_ENV`가 애플리케이션 프로세스에 구성되어 있는지 확인합니다.
-7. 애플리케이션이 Datadog으로 아웃바운드 HTTPS 요청을 보낼 수 있는지 확인합니다.
-8. `DD_TRACE_DEBUG=true`를 활성화한 후, 인증, 시간 초과 또는 'malformed-payload' 메시지가 Feature Flags Agentless 엔드포인트에서 발생하는지 확인합니다.
+1. `dd-openfeature`가 버전 1.69.0 이상인지 확인합니다.
+2. `DD_FEATURE_FLAGS_ENABLED`가 설정되지 않았거나 `true`로 설정되어 있는지 확인합니다.
+3. `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless`가 설정되어 있는지, 또는 소스 및 레거시 제공자 설정이 설정되어 있지 않은지 확인합니다.
+4. 애플리케이션 코드가 `com.datadog.openfeature.Provider`을 초기화하는지 확인합니다.
+5. 애플리케이션 프로세스에 `DD_API_KEY` 및 올바른 `DD_ENV`가 있는지 확인합니다. 조직에서 `datadoghq.com` 이외의 사이트를 사용하는 경우 `DD_SITE`가 설정되어 있는지 확인합니다.
+6. 애플리케이션이 Datadog으로 아웃바운드 HTTPS 요청을 보낼 수 있는지 확인합니다.
+7. 디버그 로깅을 활성화하고 인증, 시간 초과 또는 잘못된 형식의 구성 메시지가 있는지 확인합니다.
 
-#### Agent Remote Configuration {#agent-remote-configuration}
+#### Agent 전달 {#agent-delivery}
 
-1. `dd-openfeature` 및 `dd-java-agent`가 버전 1.66.0 이상인지 확인합니다. 두 구성 요소에 동일한 버전을 사용하세요.
-2. `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config`가 설정되어 있는지 확인합니다. 마이그레이션 기간 동안 소스가 설정되지 않은 경우 `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true`도 Remote Configuration을 선택합니다.
-3. `DD_FEATURE_FLAGS_ENABLED`가 설정되지 않았거나 `true`로 설정되어 있는지 확인합니다.
-4. Agent 7.55 이상 버전이 실행 중이며 연결 가능한지 확인합니다. [애플리케이션 성능 모니터링(APM) 연결 오류][2]를 참조하세요.
-5. Agent에서 Remote Configuration이 활성화되어 있는지 확인합니다. 비활성화된 경우, `datadog.yaml` 또는 `DD_REMOTE_CONFIGURATION_ENABLED=true`에서 `remote_configuration.enabled: true`를 설정합니다. [Remote Configuration][1]을 참조하세요.
-6. Agent에서 `DD_API_KEY`가 유효하며 대상 조직에 속해 있는지 확인합니다.
-7. Agent에서 `DD_SITE`가 올바르게 설정되었는지 확인합니다. [Agent 사이트 문제][3]를 참조하세요.
+1. `dd-openfeature` 및 `dd-java-agent`가 버전 1.69.0 이상인지 확인합니다.
+2. JVM이 `-javaagent`를 사용하여 `dd-java-agent`를 로드하는지 확인합니다.
+3. `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config`가 설정되어 있는지 확인합니다.
+4. `DD_FEATURE_FLAGS_ENABLED`가 설정되지 않았거나 `true`로 설정되어 있는지 확인합니다.
+5. Agent 7.55 이상 버전이 실행 중이며 연결 가능한지 확인합니다. [애플리케이션 성능 모니터링(APM) 연결 오류][2]를 참조하세요.
+6. Agent에서 Remote Configuration이 활성화되어 있는지 확인합니다. [Remote Configuration][1]을 참조하세요.
+7. Agent에 유효한 API 키와 올바른 `DD_SITE`가 있는지 확인합니다.
 8. `datadog-agent status`를 실행하고 Remote Configuration 섹션을 검토합니다. [Agent 명령][6]을 참조하세요.
 
 ### 3. SDK: Java SDK 상태 확인 {#3-sdk-verify-java-sdk-state}
 
 #### 디버그 로깅 활성화 {#enable-debug-logging}
 
-Feature Flags 시작 메시지를 활성화하려면 `DD_TRACE_DEBUG=true`를 설정하세요. 기본 Agentless 소스의 경우, 공급자 초기화 후에 CDN 폴링이 시작되는지 확인합니다.
+애플리케이션 로깅 구성에서 `com.datadog.openfeature`에 대한 DEBUG 로깅을 활성화합니다. Agentless 전달의 경우, 제공자 초기화 후에 구성 폴링이 시작되는지 확인합니다. 평가 진단도 활성화하려면 `DD_TRACE_DEBUG=true`을 설정합니다.
 
-`remote_config`를 사용하면 공급자가 Java Agent의 브리지를 사용합니다. 이전 버전의 에이전트는 공급자 초기화 오류를 발생시키며 필수 에이전트 버전을 명시합니다. 이는 CDN 전달로 대체되지 않습니다.
+`remote_config` 사용 시 제공자는 Java 에이전트 연결이 필요합니다. 연결을 사용할 수 없는 경우, 평가는 `PROVIDER_NOT_READY`와 함께 호출자 기본값을 반환합니다. 제공자 등록만으로는 구성 전달이 확인되지 않습니다. 제공자는 Agentless 전달로 전환되지 않습니다.
 
 #### 공급자 상태 변경 모니터링{#monitor-provider-state-changes}
 
@@ -643,11 +748,11 @@ logger.info("Flag evaluation details: value={}, variant={}, reason={}, errorCode
 
 #### 실험 노출 {#experiment-exposures}
 
-선택한 구성 경로가 노출을 지원하는 경우, 노출은 실험과 관련된 플래그에 대해서만 나타납니다. 표준 Feature Flags는 노출 이벤트를 생성하지 않습니다. 노출이 누락된 경우:
+선택한 구성 경로가 노출을 지원하는 경우, 노출은 실험과 관련된 플래그에 대해서만 나타납니다. 표준 기능 플래그는 노출 이벤트를 생성하지 않습니다. 노출이 누락된 경우:
 
 1. Datadog UI에서 플래그가 실험과 연결되어 있는지 확인합니다.
-2. Agent API 키와 연결 상태를 확인합니다.
-3. Agent Remote Configuration을 사용하는 경우 애플리케이션이 시작될 때 Agent를 사용할 수 있었는지 확인합니다. 그렇지 않은 경우 애플리케이션을 다시 시작합니다. [Agent 가용성][18]을 참조하세요.
+2. 독립형 Agentless 전달 방식을 사용하는 경우, 애플리케이션 API 키, 사이트 및 아웃바운드 HTTPS 연결을 확인합니다. Agent 이벤트 프록시를 사용하는 경우, Agent 연결을 확인합니다.
+3. Agent 전달 방식을 사용하는 경우, 애플리케이션이 시작될 때 Agent를 사용할 수 있었는지 확인합니다. 그렇지 않은 경우 애플리케이션을 다시 시작합니다. [Agent 가용성][18]을 참조하세요.
 
 ## 추가 자료 {#further-reading}
 
@@ -666,8 +771,11 @@ logger.info("Flag evaluation details: value={}, variant={}, reason={}, errorCode
 [12]: /ko/feature_flags/concepts/configuration_sources/#configure-agentless-delivery
 [13]: /ko/feature_flags/concepts/configuration_sources/#use-agent-remote-configuration
 [14]: /ko/getting_started/site/
-[15]: /ko/serverless/google_cloud_run/functions/java/?tab=maven
-[16]: /ko/serverless/google_cloud_run/containers/in_container/java/
-[17]: /ko/feature_flags/implementation_patterns/serverless/#send-feature-flag-telemetry
 [18]: /ko/feature_flags/concepts/configuration_sources/#agent-availability
 [19]: /ko/feature_flags/guide/record_exposures_in_your_own_data_store/
+[20]: /ko/tracing/trace_collection/dd_libraries/java/#add-the-java-sdk-to-the-jvm
+[21]: /ko/feature_flags/guide/apm_trace_enrichment/
+[22]: /ko/tracing/trace_collection/dd_libraries/java/
+[23]: /ko/feature_flags/guide/server_evaluation_events/
+[24]: /ko/feature_flags/concepts/opt_out/
+[25]: /ko/feature_flags/concepts/opt_out/#configure-server-sdks

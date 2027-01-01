@@ -3,6 +3,7 @@ aliases:
 - /fr/data_streams/troubleshooting
 - /fr/data_streams/data_pipeline_lineage
 - /fr/data_streams/business_transaction_tracking
+- /fr/data_streams/schema_tracking
 cascade:
   algolia:
     rank: 70
@@ -40,8 +41,8 @@ further_reading:
     Data Observability
 - link: https://www.datadoghq.com/blog/data-pipeline-monitoring/
   tag: Blog
-  text: 'Surveillance des pipelines de données : notions de base – suivi de l''état
-    et des performances dans la pile de données'
+  text: 'Notions de base en matière de surveillance des pipelines de données : suivi
+    de l''état et des performances dans la pile de données'
 - link: https://www.datadoghq.com/blog/kafka-console/
   tag: Blog
   text: Résolvez les problèmes Kafka à chaque couche de votre pile avec Kafka Console.
@@ -55,7 +56,7 @@ title: Data Streams Monitoring
 ---
 {{< img src="data_streams/map_view2.png" alt="Page Data Streams Monitoring dans Datadog, affichant la vue Carte. Met en évidence un service appelé « authenticator ». Une visualisation cartographique de la topologie du flux de données de gauche à droite, où le service authenticator est affiché au centre avec ses services et files d'attente en amont et en aval." style="width:100%;" >}}
 
-La solution Data Streams Monitoring permet aux équipes d'analyser et de gérer leurs pipelines à grande échelle via un outil centralisé. Vous pourrez ainsi facilement :
+La solution Data Streams Monitoring permet aux équipes d'analyser et de gérer leurs pipelines à grande échelle via un outil centralisé. Vous pourrez ainsi facilement :
 * Mesurez la santé du pipeline grâce aux latences de bout en bout pour les événements traversant votre système.
 * Identifiez les producteurs, consommateurs ou files d'attente défectueux, puis basculez vers les logs ou clusters associés pour résoudre les problèmes plus rapidement.
 * Évitez les retards en cascade en permettant aux responsables de services d'empêcher les événements en attente de saturer les services en aval.
@@ -64,21 +65,21 @@ La solution Data Streams Monitoring permet aux équipes d'analyser et de gérer 
 
 Data Streams Monitoring instrumente les _clients_ Kafka (consommateurs/producteurs). Si vous pouvez instrumenter votre infrastructure client, vous pouvez utiliser Data Streams Monitoring.
 
-|   | Java | Python | .NET | Node.js | Go | Ruby |
-| - | ---- | ------ | ---- | ------- | -- | ---- |
-| Apache Kafka <br/>(auto-hébergé, Amazon MSK, Confluent Cloud ou toute autre plateforme d'hébergement) | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |
-| Amazon Kinesis | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | | |
-| Amazon SNS | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | | |
-| Amazon SQS | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | | |
-| Azure Service Bus | | | {{< X >}} | | | |
-| Google Pub/Sub | {{< X >}} | {{< X >}} | | {{< X >}} | | |
-| IBM MQ | {{< X >}} | | {{< X >}} | | | |
-| RabbitMQ | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | | |
+|   | Java | Python | .NET | Node.js | Go | Ruby | PHP |
+| - | ---- | ------ | ---- | ------- | -- | ---- | --- |
+| Apache Kafka <br/>(auto-hébergé, Amazon MSK, Confluent Cloud ou toute autre plateforme d'hébergement) | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |
+| Amazon Kinesis | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | | | |
+| Amazon SNS | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | | | |
+| Amazon SQS | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | | | |
+| Azure Service Bus | | | {{< X >}} | | | | |
+| Google Pub/Sub | {{< X >}} | {{< X >}} | | {{< X >}} | | | |
+| IBM MQ | {{< X >}} | | {{< X >}} | | | | |
+| RabbitMQ | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | | | {{< X >}} |
 
 Data Streams Monitoring nécessite des versions minimales du SDK Datadog. Consultez chaque page de configuration pour plus de détails.
 
 #### Prise en charge d'OpenTelemetry {#support-for-opentelemetry}
-Data Streams Monitoring prend en charge OpenTelemetry. Si vous avez configuré Datadog APM pour fonctionner avec OpenTelemetry, aucune configuration supplémentaire n'est requise pour utiliser Data Streams Monitoring. Consultez [Compatibilité OpenTelemetry][11].
+Data Streams Monitoring n'est pas disponible avec les SDK OpenTelemetry en amont. Pour utiliser Data Streams Monitoring, instrumentez vos services avec un SDK Datadog ou avec un [SDK DDOT][16] parallèlement au Datadog Agent. Consultez [Compatibilité OpenTelemetry][11].
 
 ## Configuration {#setup}
 
@@ -91,6 +92,7 @@ Data Streams Monitoring prend en charge OpenTelemetry. Si vous avez configuré D
   {{< image-card href="/data_streams/nodejs/" src="integrations_logos/node.png" alt="Node" >}}
   {{< image-card href="/data_streams/go" src="integrations_logos/go-metro.png" alt="Go" >}}
   {{< image-card href="/data_streams/ruby" src="integrations_logos/ruby.png" alt="Ruby" >}}
+  {{< image-card href="/data_streams/php" src="integrations_logos/php.png" alt="PHP" >}}
 {{< /card-grid >}}
 
 
@@ -120,14 +122,14 @@ Data Streams Monitoring fournit une [carte de topologie][10] prête à l'emploi,
 
 Avec Data Streams Monitoring, vous pouvez mesurer le temps qu'il faut habituellement aux événements pour transiter entre deux points quelconques de votre système asynchrone :
 
-| Nom de la métrique | Tags notables | Description |
+| Metric Name | Tags notables | Description |
 |---|---|-----|
 | data_streams.latency | `start`, `end`, `env` | Latence de bout en bout d'un chemin depuis une source spécifiée jusqu'au service de destination. |
 | data_streams.kafka.lag_seconds | `consumer_group`, `partition`, `topic`, `env` | Retard en secondes entre le producteur et le consommateur. Nécessite l'Agent Java v1.9.0 ou une version ultérieure. |
 | data_streams.payload_size | `consumer_group`, `topic`, `env` | Débit entrant et sortant en octets.|
 
 
-Vous pouvez également représenter graphiquement et visualiser ces métriques sur n'importe quel dashboard ou notebook :
+Vous pouvez également représenter graphiquement et visualiser ces métriques sur n'importe quel dashboard ou notebook :
 
 {{< img src="data_streams/data_streams_metric_monitor.png" alt="Monitor Datadog Data Streams Monitoring" style="width:100%;" >}}
 
@@ -151,14 +153,14 @@ Un délai important sur un service consommateur, une utilisation accrue des ress
 
 Cliquez sur l'onglet {{< ui >}}Throughput{{< /ui >}} de n'importe quel service ou file d'attente dans Data Streams Monitoring pour détecter rapidement les changements de débit et identifier le service amont ou aval à l'origine de ces changements. Une fois le [Catalogue][2] configuré, vous pouvez immédiatement basculer vers le canal Slack ou l'ingénieur d'astreinte de l'équipe correspondante.
 
-En affichant les données propres à un certain cluster Kafka, RabbitMQ ou Amazon SQS, vous pouvez détecter les variations du trafic entrant ou sortant pour l'ensemble des sujets ou files d'attente détectés sur le cluster en question :
+En affichant les données propres à un certain cluster Kafka, RabbitMQ ou Amazon SQS, vous pouvez détecter les variations du trafic entrant ou sortant pour l'ensemble des sujets ou files d'attente détectés sur le cluster en question :
 
 ### Passez rapidement à l'identification des causes profondes dans l'infrastructure, les logs ou les traces {#quickly-pivot-to-identify-root-causes-in-infrastructure-logs-or-traces}
 
 Datadog lie automatiquement l'infrastructure alimentant vos services et les logs associés via le [Unified Service Tagging][3], afin que vous puissiez facilement localiser les goulots d'étranglement. Cliquez sur les onglets {{< ui >}}Infra{{< /ui >}}, {{< ui >}}Logs{{< /ui >}} ou {{< ui >}}Traces{{< /ui >}} pour approfondir le dépannage des raisons pour lesquelles la latence du chemin ou le retard du consommateur a augmenté.
 
 ### Surveillez le débit et le statut du connecteur {#monitor-connector-throughput-and-status}
-{{< img src="data_streams/connectors_topology.png" alt="Une carte de topologie DSM, montrant un connecteur appelé « analytics-sink ». La visualisation indique que le connecteur a un statut FAILED (ÉCHEC)." style="width:100%;" >}}
+{{< img src="data_streams/connectors_topology.png" alt="Une carte de topologie DSM, montrant un connecteur appelé « analytics-sink ». La visualisation indique que le connecteur a un statut FAILED (ÉCHEC)." style="width:100%;" >}}
 
 Datadog peut détecter automatiquement vos connecteurs [Confluent Cloud][8] gérés et les visualiser dans la carte de topologie de Data Streams Monitoring. Installez et configurez l'[intégration Confluent Cloud][9] pour collecter des informations à partir de vos connecteurs Confluent Cloud, notamment le débit, le statut et les dépendances de topics.
 
@@ -189,3 +191,4 @@ Dans l'onglet Pathways, le message **les valeurs de latence peuvent être approx
 [13]: /fr/data_streams/java#manual-instrumentation
 [14]: /fr/data_streams/manual_instrumentation/
 [15]: /fr/help/
+[16]: /fr/opentelemetry/instrument/ddot_sdks/

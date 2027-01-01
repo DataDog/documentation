@@ -35,7 +35,7 @@ multifiltersearch:
     destination: Any destination
     pack: '[Active Directory](/observability_pipelines/packs/active_directory/)'
     source: Active Directory
-  - description: Les journaux Akamai montrent les demandes et les réponses des clients
+  - description: Les logs Akamai montrent les demandes et les réponses des clients
       à la périphérie.
     destination: Any destination
     pack: '[Akamai CDN](/observability_pipelines/packs/akamai_cdn/)'
@@ -45,18 +45,18 @@ multifiltersearch:
     destination: Any destination
     pack: '[AlphaSOC Findings](/observability_pipelines/packs/alphasoc_findings/)'
     source: AlphaSOC
-  - description: Les journaux AWS CloudFront montrent les demandes, l'utilisation
-      du cache et l'activité à la périphérie.
+  - description: Les logs AWS CloudFront montrent les demandes, l'utilisation du cache
+      et l'activité à la périphérie.
     destination: Any destination
     pack: '[Amazon CloudFront](/observability_pipelines/packs/amazon_cloudfront/)'
     source: AWS
-  - description: Ce pack extrait les signaux de contact et d'agent des journaux Amazon
+  - description: Ce pack extrait les signaux de contact et d'agent des logs Amazon
       Connect, signalant les appels abandonnés et les risques de fraude.
     destination: Any destination
     pack: '[Amazon Connect](/observability_pipelines/packs/amazon_connect/)'
     source: AWS
-  - description: Les journaux de flux Amazon VPC capturent le trafic réseau entre
-      les ressources VPC.
+  - description: Les logs de flux Amazon VPC capturent le trafic réseau entre les
+      ressources VPC.
     destination: Any destination
     pack: '[Amazon VPC Flow Logs](/observability_pipelines/packs/amazon_vpc_flow_logs/)'
     source: AWS
@@ -65,39 +65,39 @@ multifiltersearch:
     destination: Any destination
     pack: '[Argo CD](/observability_pipelines/packs/argo_cd/)'
     source: Argo CD
-  - description: Les journaux Auth0 couvrent les activités de connexion, d'inscription,
+  - description: Les logs Auth0 couvrent les activités de connexion, d'inscription,
       de MFA et d'API.
     destination: Any destination
     pack: '[Auth0](/observability_pipelines/packs/auth0/)'
     source: Auth0
-  - description: Les journaux d'audit de l'Aviatrix Controller capturent les commandes
+  - description: Les logs d'audit de l'Aviatrix Controller capturent les commandes
       API, l'attribution des utilisateurs et les résultats.
     destination: Any destination
     pack: '[Aviatrix Controller API Audit](/observability_pipelines/packs/aviatrix_controller_api_audit/)'
     source: Aviatrix
-  - description: Les journaux du pare-feu FQDN Aviatrix capturent les demandes de
-      domaine de sortie et l'application des politiques.
+  - description: Les logs du pare-feu FQDN Aviatrix capturent les demandes de domaine
+      de sortie et l'application des politiques.
     destination: Any destination
     pack: '[Aviatrix FQDN Firewall](/observability_pipelines/packs/aviatrix_fqdn_firewall/)'
     source: Aviatrix
-  - description: Les journaux de statistiques réseau de la passerelle Aviatrix exposent
+  - description: Les logs de statistiques réseau de la passerelle Aviatrix exposent
       les octets rx/tx par interface, le nombre de paquets et les événements de perte
       réseau.
     destination: Any destination
     pack: '[Aviatrix Gateway Network Stats](/observability_pipelines/packs/aviatrix_gateway_network_stats/)'
     source: Aviatrix
-  - description: Aviatrix Gateway System Stats expose l’utilisation du CPU, de la
+  - description: Aviatrix Gateway System Stats expose l'utilisation du CPU, de la
       mémoire et du disque sur les passerelles cloud.
     destination: Any destination
     pack: '[Aviatrix Gateway System Stats](/observability_pipelines/packs/aviatrix_gateway_system_stats/)'
     source: Aviatrix
-  - description: Les journaux de microsegmentation DCF Aviatrix capturent l'application
+  - description: Les logs de microsegmentation DCF Aviatrix capturent l'application
       des politiques est-ouest sur les passerelles cloud.
     destination: Any destination
     pack: '[Aviatrix L4 Microsegmentation](/observability_pipelines/packs/aviatrix_l4_microsegmentation/)'
     source: Aviatrix
-  - description: Les journaux d'inspection L7/TLS Aviatrix capturent le contexte de
-      session TLS et l'application des politiques.
+  - description: Les logs d'inspection L7/TLS Aviatrix capturent le contexte de session
+      TLS et l'application des politiques.
     destination: Any destination
     pack: '[Aviatrix L7/TLS Inspection](/observability_pipelines/packs/aviatrix_l7_tls_inspection/)'
     source: Aviatrix
@@ -106,14 +106,13 @@ multifiltersearch:
     destination: Any destination
     pack: '[Aviatrix Suricata IDS/IPS](/observability_pipelines/packs/aviatrix_suricata_ids_ips/)'
     source: Aviatrix
-  - description: Les journaux d'état des tunnels Aviatrix capturent les changements
-      d'état, les événements et les causes de défaillance des liens Site2Cloud et
-      de transit.
+  - description: Les logs d'état des tunnels Aviatrix capturent les changements d'état,
+      les événements et les causes de défaillance des liens Site2Cloud et de transit.
     destination: Any destination
     pack: '[Aviatrix Tunnel Status](/observability_pipelines/packs/aviatrix_tunnel_status/)'
     source: Aviatrix
-  - description: Les journaux de la passerelle VPN Aviatrix capturent les cycles de
-      vie des sessions par utilisateur, les événements d'authentification et les volumes
+  - description: Les logs de la passerelle VPN Aviatrix capturent les cycles de vie
+      des sessions par utilisateur, les événements d'authentification et les volumes
       de trafic de la passerelle.
     destination: Any destination
     pack: '[Aviatrix VPN Session](/observability_pipelines/packs/aviatrix_vpn_session/)'
@@ -147,8 +146,8 @@ multifiltersearch:
     destination: Any destination
     pack: '[AWS GuardDuty](/observability_pipelines/packs/aws_guardduty/)'
     source: AWS
-  - description: Les journaux AWS Lambda capturent les invocations, les erreurs et
-      les démarrages à froid.
+  - description: Les logs AWS Lambda capturent les invocations, les erreurs et les
+      démarrages à froid.
     destination: Any destination
     pack: '[AWS Lambda](/observability_pipelines/packs/aws_lambda/)'
     source: AWS
@@ -164,11 +163,11 @@ multifiltersearch:
     destination: Any destination
     pack: '[AWS Security Hub](/observability_pipelines/packs/aws_security_hub/)'
     source: AWS
-  - description: AWS WAF capture les journaux AWS WAF depuis CloudWatch, S3 ou Firehose.
+  - description: AWS WAF capture les logs AWS WAF depuis CloudWatch, S3 ou Firehose.
     destination: Any destination
     pack: '[AWS WAF](/observability_pipelines/packs/aws_waf/)'
     source: AWS
-  - description: Les journaux de flux v2 des groupes de sécurité réseau Azure enregistrent
+  - description: Les logs de flux v2 des groupes de sécurité réseau Azure enregistrent
       les décisions par connexion et le nombre d'octets.
     destination: Any destination
     pack: '[Azure NSG](/observability_pipelines/packs/azure_nsg/)'
@@ -177,8 +176,8 @@ multifiltersearch:
     destination: Any destination
     pack: '[BlueCat DNS](/observability_pipelines/packs/bluecat_dns/)'
     source: BlueCat
-  - description: Ce pack traite les journaux Check Point au format CEF, avec ou sans
-      préfixe syslog.
+  - description: Ce pack traite les logs Check Point au format CEF, avec ou sans préfixe
+      syslog.
     destination: Any destination
     pack: '[Check Point](/observability_pipelines/packs/checkpoint/)'
     source: Check Point
@@ -187,8 +186,8 @@ multifiltersearch:
     destination: Any destination
     pack: '[Cisco ACI](/observability_pipelines/packs/cisco_aci/)'
     source: Cisco
-  - description: Les journaux du pare-feu Cisco ASA capturent les événements syslog
-      pour le trafic, les VPN et les alertes de sécurité.
+  - description: Les logs du pare-feu Cisco ASA capturent les événements syslog pour
+      le trafic, les VPN et les alertes de sécurité.
     destination: Any destination
     pack: '[Cisco ASA](/observability_pipelines/packs/cisco_asa/)'
     source: Cisco
@@ -227,7 +226,7 @@ multifiltersearch:
     destination: Microsoft Sentinel
     pack: '[Cisco Meraki - Microsoft Sentinel](/observability_pipelines/packs/cisco_meraki_microsoft_sentinel/)'
     source: Cisco
-  - description: Les journaux Cloudflare montrent le trafic de périphérie, les performances
+  - description: Les logs Cloudflare montrent le trafic de périphérie, les performances
       et la sécurité.
     destination: Any destination
     pack: '[Cloudflare](/observability_pipelines/packs/cloudflare/)'
@@ -242,8 +241,8 @@ multifiltersearch:
     destination: Any destination
     pack: '[DNS Stream](/observability_pipelines/packs/dns_stream/)'
     source: DNS Stream
-  - description: Ce pack traite les journaux du pare-feu Cisco ASA envoyés à Exabeam
-      et filtre par code ASA pour éliminer le bruit syslog non exploitable.
+  - description: Ce pack traite les logs du pare-feu Cisco ASA envoyés à Exabeam et
+      filtre par code ASA pour éliminer le bruit syslog non exploitable.
     destination: Exabeam
     pack: '[Exabeam - Cisco ASA](/observability_pipelines/packs/exabeam_cisco_asa/)'
     source: Cisco
@@ -252,14 +251,13 @@ multifiltersearch:
     destination: Exabeam
     pack: '[Exabeam - CrowdStrike FDR](/observability_pipelines/packs/exabeam_crowdstrike_fdr/)'
     source: CrowdStrike
-  - description: Ce pack traite les journaux du pare-feu FortiGate envoyés à Exabeam
-      et filtre le trafic de routine et le bruit des contrôles de santé.
+  - description: Ce pack traite les logs du pare-feu FortiGate envoyés à Exabeam et
+      filtre le trafic de routine et le bruit des checks de santé.
     destination: Exabeam
     pack: '[Exabeam - Fortinet FortiGate](/observability_pipelines/packs/exabeam_fortinet_fortigate/)'
     source: Fortinet
-  - description: Ce pack traite les journaux syslog PAN-OS envoyés à Exabeam et filtre
-      les journaux de trafic vides et les doublons de début, laissant le CSV brut
-      intact.
+  - description: Ce pack traite les logs syslog PAN-OS envoyés à Exabeam et filtre
+      les logs de trafic vides et les doublons de début, laissant le CSV brut intact.
     destination: Exabeam
     pack: '[Exabeam - Palo Alto](/observability_pipelines/packs/exabeam_palo_alto/)'
     source: Palo Alto
@@ -268,13 +266,13 @@ multifiltersearch:
     destination: Exabeam
     pack: '[Exabeam - SentinelOne Cloud Funnel](/observability_pipelines/packs/exabeam_sentinelone_cloud_funnel/)'
     source: SentinelOne
-  - description: Ce pack traite les journaux d'événements Windows envoyés à Exabeam
-      et filtre selon les codes utilisés par les analyseurs Exabeam, tout en conservant
+  - description: Ce pack traite les logs d'événements Windows envoyés à Exabeam et
+      filtre selon les codes utilisés par les analyseurs Exabeam, tout en conservant
       le XML brut intact pour le parsing.
     destination: Exabeam
     pack: '[Exabeam - Windows](/observability_pipelines/packs/exabeam_windows/)'
     source: Windows
-  - description: Ce pack traite les journaux web ZIA, DNS ZIA et ZPA de Zscaler envoyés
+  - description: Ce pack traite les logs web ZIA, DNS ZIA et ZPA de Zscaler envoyés
       à Exabeam, et filtre et échantillonne le trafic de routine.
     destination: Exabeam
     pack: '[Exabeam - Zscaler](/observability_pipelines/packs/exabeam_zscaler/)'
@@ -289,32 +287,41 @@ multifiltersearch:
     destination: Microsoft Sentinel
     pack: '[ExtraHop - Microsoft Sentinel](/observability_pipelines/packs/extrahop_microsoft_sentinel/)'
     source: ExtraHop
-  - description: Les journaux F5 capturent le trafic, la politique de sécurité et
-      les événements d'intrusion.
+  - description: Les logs F5 capturent le trafic, la politique de sécurité et les
+      événements d'intrusion.
     destination: Any destination
     pack: '[F5](/observability_pipelines/packs/f5/)'
     source: F5
-  - description: Les journaux du CDN Fastly enregistrent les requêtes des clients,
-      les états du cache et les performances de livraison.
+  - description: Les logs du CDN Fastly enregistrent les requêtes des clients, les
+      états du cache et les performances de livraison.
     destination: Any destination
     pack: '[Fastly](/observability_pipelines/packs/fastly/)'
     source: Fastly
-  - description: Ce pack mappe les journaux FortiGate vers le schéma CommonSecurityLog
+  - description: Ce pack mappe les logs FortiGate vers le schéma CommonSecurityLog
       dans Microsoft Sentinel.
     destination: Microsoft Sentinel
     pack: '[Fortinet - Microsoft Sentinel](/observability_pipelines/packs/fortinet_microsoft_sentinel/)'
     source: Fortinet
-  - description: Les journaux du pare-feu Fortinet enregistrent le trafic réseau autorisé,
+  - description: Les logs du pare-feu Fortinet enregistrent le trafic réseau autorisé,
       refusé et autre.
     destination: Any destination
     pack: '[Fortinet Firewall](/observability_pipelines/packs/fortinet_firewall/)'
     source: Fortinet
-  - description: Les journaux du pare-feu VPC GCP enregistrent le trafic autorisé
-      et refusé.
+  - description: Les logs du pare-feu VPC GCP enregistrent le trafic autorisé et refusé.
     destination: Any destination
     pack: '[GCP Firewall](/observability_pipelines/packs/gcp_firewall/)'
     source: Google Cloud
-  - description: Les journaux d'audit Google Cloud capturent l'activité administrative
+  - description: L'AMI Gigamon capture les métadonnées du trafic applicatif depuis
+      GigaVUE au format CEF.
+    destination: Any destination
+    pack: '[Gigamon GigaVUE AMI CEF](/observability_pipelines/packs/gigamon_gigavue_ami_cef/)'
+    source: Gigamon
+  - description: L'AMI Gigamon capture les métadonnées du trafic applicatif depuis
+      GigaVUE au format JSON.
+    destination: Any destination
+    pack: '[Gigamon GigaVUE AMI JSON](/observability_pipelines/packs/gigamon_gigavue_ami_json/)'
+    source: Gigamon
+  - description: Les logs d'audit Google Cloud capturent l'activité administrative
       et les violations de politique.
     destination: Any destination
     pack: '[Google Cloud Audit](/observability_pipelines/packs/google_cloud_audit/)'
@@ -324,13 +331,13 @@ multifiltersearch:
     destination: Google SecOps
     pack: '[Google SecOps - AWS VPC](/observability_pipelines/packs/google_secops_aws_vpc/)'
     source: AWS
-  - description: Ce pack mappe les journaux de pare-feu Fortinet vers le schéma UDM
-      dans Google Security Operations.
+  - description: Ce pack mappe les logs de pare-feu Fortinet vers le schéma UDM dans
+      Google Security Operations.
     destination: Google SecOps
     pack: '[Google SecOps - Fortinet Firewall](/observability_pipelines/packs/google_secops_fortinet_firewall/)'
     source: Fortinet
-  - description: Ce pack remappe les journaux PAN-OS vers le schéma UDM dans Google
-      Security Operations.
+  - description: Ce pack remappe les logs PAN-OS vers le schéma UDM dans Google Security
+      Operations.
     destination: Google SecOps
     pack: '[Google SecOps - Palo Alto Firewall](/observability_pipelines/packs/google_secops_palo_alto_firewall/)'
     source: Palo Alto
@@ -339,7 +346,7 @@ multifiltersearch:
     destination: Google SecOps
     pack: '[Google SecOps - Windows Event Log](/observability_pipelines/packs/google_secops_windows_event_log/)'
     source: Windows
-  - description: Les journaux d'entrée HAProxy enregistrent la manière dont le trafic
+  - description: Les logs d'entrée HAProxy enregistrent la manière dont le trafic
       d'entrée Kubernetes est routé et servi.
     destination: Any destination
     pack: '[HAProxy Ingress](/observability_pipelines/packs/haproxy_ingress/)'
@@ -349,7 +356,7 @@ multifiltersearch:
     destination: Any destination
     pack: '[Infoblox](/observability_pipelines/packs/infoblox/)'
     source: Infoblox
-  - description: Les journaux Istio Proxy capturent le trafic entrant et sortant géré
+  - description: Les logs Istio Proxy capturent le trafic entrant et sortant géré
       par Envoy.
     destination: Any destination
     pack: '[Istio Proxy](/observability_pipelines/packs/istio_proxy/)'
@@ -369,47 +376,47 @@ multifiltersearch:
     destination: Any destination
     pack: '[Microsoft DNS](/observability_pipelines/packs/microsoft_dns/)'
     source: Microsoft
-  - description: Ce pack étiquette les journaux AWS WAF avec les tactiques et techniques
+  - description: Ce pack étiquette les logs AWS WAF avec les tactiques et techniques
       MITRE ATT&CK.
     destination: Any destination
     pack: '[MITRE ATT&CK AWS WAF Enrichment](/observability_pipelines/packs/mitre_attack_aws_waf_enrichment/)'
     source: AWS
-  - description: Ce pack étiquette les journaux CloudTrail avec les tactiques et techniques
+  - description: Ce pack étiquette les logs CloudTrail avec les tactiques et techniques
       MITRE ATT&CK.
     destination: Any destination
     pack: '[MITRE ATT&CK CloudTrail Enrichment](/observability_pipelines/packs/mitre_attack_cloudtrail_enrichment/)'
     source: AWS
-  - description: Ce pack étiquette les journaux FortiGate avec les tactiques et techniques
+  - description: Ce pack étiquette les logs FortiGate avec les tactiques et techniques
       MITRE ATT&CK.
     destination: Any destination
     pack: '[MITRE ATT&CK FortiGate Enrichment](/observability_pipelines/packs/mitre_attack_fortigate_enrichment/)'
     source: Fortinet
-  - description: Ce pack étiquette les journaux Okta avec les tactiques et techniques
+  - description: Ce pack étiquette les logs Okta avec les tactiques et techniques
       MITRE ATT&CK.
     destination: Any destination
     pack: '[MITRE ATT&CK Okta Enrichment](/observability_pipelines/packs/mitre_attack_okta_enrichment/)'
     source: Okta
-  - description: Ce pack étiquette les journaux Palo Alto avec les tactiques et techniques
+  - description: Ce pack étiquette les logs Palo Alto avec les tactiques et techniques
       MITRE ATT&CK.
     destination: Any destination
     pack: '[MITRE ATT&CK Palo Alto Enrichment](/observability_pipelines/packs/mitre_attack_palo_alto_enrichment/)'
     source: Palo Alto
-  - description: Ce pack étiquette les journaux d'événements Windows avec les tactiques
+  - description: Ce pack étiquette les logs d'événements Windows avec les tactiques
       et techniques MITRE ATT&CK.
     destination: Any destination
     pack: '[MITRE ATT&CK Windows Enrichment](/observability_pipelines/packs/mitre_attack_windows_enrichment/)'
     source: Windows
-  - description: Les journaux Netskope capturent l'utilisation des applications cloud,
+  - description: Les logs Netskope capturent l'utilisation des applications cloud,
       les politiques et les événements de sécurité.
     destination: Any destination
     pack: '[Netskope](/observability_pipelines/packs/netskope/)'
     source: Netskope
-  - description: Les journaux NGINX enregistrent les requêtes des clients, les réponses
+  - description: Les logs NGINX enregistrent les requêtes des clients, les réponses
       et les erreurs du serveur web.
     destination: Any destination
     pack: '[NGINX](/observability_pipelines/packs/nginx/)'
     source: NGINX
-  - description: Les journaux Okta montrent l'authentification, l'activité des utilisateurs
+  - description: Les logs Okta montrent l'authentification, l'activité des utilisateurs
       et les événements de politique.
     destination: Any destination
     pack: '[Okta](/observability_pipelines/packs/okta/)'
@@ -420,9 +427,8 @@ multifiltersearch:
     destination: Any destination
     pack: '[OpenAI - Audit Logs](/observability_pipelines/packs/openai_audit_logs/)'
     source: OpenAI
-  - description: Les journaux OTLP/JSON imbriquent les événements sous les tableaux
-      resourceLogs, scopeLogs et logRecords, sur trois niveaux de profondeur par charge
-      utile.
+  - description: Les logs OTLP/JSON imbriquent les événements sous les tableaux resourceLogs,
+      scopeLogs et logRecords, sur trois niveaux de profondeur par charge utile.
     destination: Any destination
     pack: '[OpenTelemetry Logs](/observability_pipelines/packs/opentelemetry_logs/)'
     source: OpenTelemetry
@@ -436,8 +442,8 @@ multifiltersearch:
     destination: Any destination
     pack: '[Palo Alto Cortex](/observability_pipelines/packs/palo_alto_cortex/)'
     source: Palo Alto
-  - description: Les journaux du pare-feu Palo Alto capturent le trafic, les menaces
-      et les événements système.
+  - description: Les logs du pare-feu Palo Alto capturent le trafic, les menaces et
+      les événements système.
     destination: Any destination
     pack: '[Palo Alto Firewall](/observability_pipelines/packs/palo_alto_firewall/)'
     source: Palo Alto
@@ -446,13 +452,12 @@ multifiltersearch:
     destination: Microsoft Sentinel
     pack: '[Palo Alto Networks - Microsoft Sentinel](/observability_pipelines/packs/palo_alto_microsoft_sentinel/)'
     source: Palo Alto
-  - description: Ce pack remappe les journaux PAN-OS au schéma JSON plat de Cortex
-      XSIAM.
+  - description: Ce pack remappe les logs PAN-OS au schéma JSON plat de Cortex XSIAM.
     destination: Cortex XSIAM
     pack: '[Palo Alto Networks - XSIAM](/observability_pipelines/packs/palo_alto_xsiam/)'
     source: Palo Alto
-  - description: Les journaux de Proofpoint Email Security capturent les menaces par
-      e-mail, le phishing et les détections de logiciels malveillants.
+  - description: Les logs de Proofpoint Email Security capturent les menaces par e-mail,
+      le phishing et les détections de logiciels malveillants.
     destination: Any destination
     pack: '[Proofpoint Email Security](/observability_pipelines/packs/proofpoint_email_security/)'
     source: Proofpoint
@@ -471,43 +476,43 @@ multifiltersearch:
     destination: Any destination
     pack: '[Syslog](/observability_pipelines/packs/syslog/)'
     source: Syslog
-  - description: Le journal analytique du serveur DNS Windows couvre les logs, les
-      transferts de zone et les mises à jour dynamiques.
+  - description: Le log analytique du serveur DNS Windows couvre les logs, les transferts
+      de zone et les mises à jour dynamiques.
     destination: Any destination
     pack: '[Windows DNS Log](/observability_pipelines/packs/windows_dns_log/)'
     source: Windows
-  - description: 'Ce pack signale les événements à haut risque du journal d''audit
-      unifié Microsoft 365 (M365) : règles de transfert de courrier, délégation et
-      changements de rôle.'
+  - description: 'Ce pack signale les événements à haut risque du log d''audit unifié
+      Microsoft 365 (M365) : règles de transfert de courrier, délégation et changements
+      de rôle.'
     destination: Any destination
     pack: '[Windows Office 365](/observability_pipelines/packs/windows_office_365/)'
     source: Microsoft
-  - description: Les journaux d'événements Windows capturent l'activité du système,
-      des applications et de la sécurité des hôtes Windows.
+  - description: Les logs d'événements Windows capturent l'activité du système, des
+      applications et de la sécurité des hosts Windows.
     destination: Any destination
     pack: '[Windows XML](/observability_pipelines/packs/windows_xml/)'
     source: Windows
-  - description: Le journal d'événements Windows capture les événements d'authentification,
+  - description: Le log d'événements Windows capture les événements d'authentification,
       de création de processus et de gestion de compte.
     destination: Any destination
     pack: '[WinEventLog](/observability_pipelines/packs/wineventlog/)'
     source: Windows
-  - description: Les journaux DNS de Zscaler Internet Access (ZIA) capturent l'activité
+  - description: Les logs DNS de Zscaler Internet Access (ZIA) capturent l'activité
       DNS et les actions de politique à l'échelle de l'organisation.
     destination: Any destination
     pack: '[ZScaler ZIA DNS](/observability_pipelines/packs/zscaler_zia_dns/)'
     source: Zscaler
-  - description: Les journaux du pare-feu Zscaler Internet Access (ZIA) montrent le
-      trafic réseau et les événements de sécurité.
+  - description: Les logs du pare-feu Zscaler Internet Access (ZIA) montrent le trafic
+      réseau et les événements de sécurité.
     destination: Any destination
     pack: '[Zscaler ZIA Firewall](/observability_pipelines/packs/zscaler_zia_firewall/)'
     source: Zscaler
-  - description: Les journaux de tunnel Zscaler Internet Access (ZIA) montrent l'état
+  - description: Les logs de tunnel Zscaler Internet Access (ZIA) montrent l'état
       du tunnel, le trafic et les événements clés.
     destination: Any destination
     pack: '[Zscaler ZIA Tunnel](/observability_pipelines/packs/zscaler_zia_tunnel/)'
     source: Zscaler
-  - description: Les journaux Web de Zscaler Internet Access (ZIA) capturent l'activité
+  - description: Les logs Web de Zscaler Internet Access (ZIA) capturent l'activité
       Web des utilisateurs et les actions de sécurité.
     destination: Any destination
     pack: '[Zscaler ZIA Web Logs](/observability_pipelines/packs/zscaler_zia_web_logs/)'
@@ -534,27 +539,29 @@ title: Packs
 
 {{< img src="observability_pipelines/packs/packs.png" alt="La section des packs d'Observability Pipelines" style="width:100%;" >}}
 
-Lors de la configuration d'un pipeline pour envoyer des journaux d'une source spécifique vers Observability Pipelines, vous devez souvent décider comment traiter et gérer ces journaux.
+Lors de la configuration d'un pipeline pour envoyer des logs d'une source spécifique vers Observability Pipelines, vous devez souvent décider comment traiter et gérer ces logs.
 
 Des questions telles que les suivantes peuvent se poser :
 
 - Quels journaux provenant de cette source sont importants ?
 - Quels journaux peuvent être ignorés en toute sécurité ?
 - Les journaux répétitifs doivent-ils être échantillonnés ?
-- Quels champs doivent être analysés ou formatés pour la destination ?
+- Quels champs doivent être analysés ou formatés pour la destination ?
 
 Prendre ces décisions nécessite généralement une coordination entre plusieurs équipes et une connaissance détaillée de chaque source de logs.
 
 Les Observability Pipelines Packs fournissent des configurations prédéfinies pour vous aider à prendre ces décisions rapidement et de manière cohérente. Les Packs appliquent les meilleures pratiques recommandées par Datadog pour des sources de logs spécifiques telles qu'Akamai, AWS CloudTrail, Cloudflare, Fastly, Palo Alto Firewall et Zscaler.
+
+**Remarque** : Les packs ne sont pas disponibles pour [les processeurs par source et partagés][4].
 
 ### Que font les Packs ?{#what-packs-do}
 
 Chaque Pack inclut des configurations spécifiques à la source qui définissent :
 
 - **Les champs qui peuvent être supprimés en toute sécurité** pour réduire la taille de la charge utile
-- **Les journaux qui peuvent être ignorés**, tels que les événements en double ou les vérifications d'état
-- **Les journaux qui doivent être conservés ou analysés**, tels que les erreurs ou les détections de sécurité
-- **Les règles de formatage et de normalisation** pour aligner les journaux entre les différentes destinations et environnements
+- **Les logs qui peuvent être ignorés**, tels que les événements en double ou les checks d'état
+- **Les logs qui doivent être conservés ou analysés**, tels que les erreurs ou les détections de sécurité
+- **Les règles de formatage et de normalisation** pour aligner les logs entre les différentes destinations et environnements
 
 En utilisant des Packs, vous pouvez appliquer une logique cohérente de parsing, de filtrage et de routage pour chaque source de log sans créer de configurations manuellement.
 
@@ -596,3 +603,4 @@ Recherchez ou filtrez le tableau par source ou destination. Sélectionnez un nom
 [1]: https://app.datadoghq.com/observability-pipelines
 [2]: /fr/observability_pipelines/processors/
 [3]: /fr/observability_pipelines/configuration/set_up_pipelines/
+[4]: /fr/observability_pipelines/processors/#per-source-and-shared-processors

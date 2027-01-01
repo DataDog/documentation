@@ -30,7 +30,15 @@ Prompt Tracking le permite:
 
 ## Configurar Prompt Tracking {#set-up-prompt-tracking}
 
-Cuando Agent Observability está habilitado, los prompts obtenidos del registro de [Prompt Management][8] con `LLMObs.get_prompt()` se rastrean automáticamente si el valor devuelto por `prompt.format()` se pasa directamente a una llamada de LLM compatible e instrumentada automáticamente. Si el valor formateado se copia o transforma, utilice `LLMObs.annotation_context()` como se describe en la documentación de Prompt Management. Las siguientes opciones de configuración se aplican a los prompts definidos fuera del registro.
+{{< agent-only >}}
+Incluya Prompt Tracking en la instrumentación predeterminada de Agent Observability. Para cada llamada a LLM seleccionada, identifique dónde construye la aplicación el prompt. Mantenga la plantilla separada de los valores de sus variables y conserve la construcción de prompt local existente.
+
+No reemplace los prompts locales con la recuperación de Datadog Prompt Management a menos que el usuario haya solicitado o aprobado esa integración. Conserve las integraciones de prompts gestionados existentes. Si el seguimiento automático captura los metadatos del prompt, no añada anotaciones manuales duplicadas. Para prompts gestionados copiados o transformados, siga [Seguimiento del uso de prompts](/llm_observability/configure/prompt_management.md#track-prompt-usage).
+{{< /agent-only >}}
+
+En Python, cuando Agent Observability está habilitado, los prompts obtenidos del registro de [Prompt Management][8] con `LLMObs.get_prompt()` se rastrean automáticamente si el valor devuelto por `prompt.format()` se pasa directamente a una llamada de LLM compatible e instrumentada automáticamente. Si el valor formateado se copia o transforma, utilice `LLMObs.annotation_context()`.
+
+En Node.js, recupere prompts gestionados con `tracer.llmobs.prompts.getPrompt()` y adjunte metadatos con `tracer.llmobs.annotationContext()` y `prompt.toAnnotation()`. Consulte [Seguimiento del uso de prompts][9] para ver ejemplos en ambos lenguajes. Las siguientes opciones de configuración se aplican a los prompts definidos fuera del registro.
 
 ### Con metadatos de prompt estructurados {#with-structured-prompt-metadata}
 Para usar Prompt Tracking, puede enviar metadatos de prompt estructurados (ID, versión opcional, plantilla, variables).
@@ -41,8 +49,8 @@ Si utiliza el SDK de Python para Agent Observability (`dd-trace` v3.16.0+), adju
 #### SDK de Node.js para Agent Observability {#agent-observability-nodejs-sdk}
 Si utiliza el SDK de Node.js para Agent Observability (`dd-trace` v5.83.0+), adjunte los metadatos del prompt al tramo de LLM usando la opción `prompt`. Consulte la [documentación del SDK de Node.js para Agent Observability][6].
 
-#### API de Agent Observability {#agent-observability-api}
-Si utiliza la ingesta de la API de Agent Observability, envíe los metadatos del prompt al punto de conexión de la API de Tramos. Consulte la [documentación de referencia de la API HTTP de Agent Observability][4].
+#### Agent Observability API {#agent-observability-api}
+Si utiliza la ingesta de la Agent Observability API, envíe los metadatos del prompt al punto de conexión de la API de Tramos. Consulte la [documentación de referencia de la API HTTP de Agent Observability][4].
 
 #### Instrumentación de OpenTelemetry {#opentelemetry-instrumentation}
 Si está utilizando la [instrumentación de OpenTelemetry][7], puede adjuntar metadatos de prompt a sus tramos de LLM configurando el atributo `_dd.ml_obs.prompt_tracking` con una cadena JSON que contenga la información de su prompt.
@@ -80,6 +88,17 @@ span.setAttribute("_dd.ml_obs.prompt_tracking", JSON.stringify({
 span.SetAttributes(attribute.String("_dd.ml_obs.prompt_tracking",
     `{"name":"greeting-prompt","version":"v1","template":"Hello {{name}}, tell me about {{topic}}","variables":{"name":"Alice","topic":"weather"}}`,
 ))
+```
+{{% /tab %}}
+{{% tab "Java" %}}
+
+```java
+import io.opentelemetry.api.trace.Span;
+
+String json = "{\"name\":\"greeting-prompt\",\"version\":\"v1\","
+    + "\"template\":\"Hello {{name}}, tell me about {{topic}}\","
+    + "\"variables\":{\"name\":\"Alice\",\"topic\":\"weather\"}}";
+span.setAttribute("_dd.ml_obs.prompt_tracking", json);
 ```
 {{% /tab %}}
 {{< /tabs >}}
@@ -131,3 +150,4 @@ Puede utilizar el Agent Observability Trace Explorer para localizar solicitudes 
 [6]: /es/llm_observability/instrument/sdk/?tab=nodejs#prompt-tracking
 [7]: /es/llm_observability/instrument/otel_instrumentation
 [8]: /es/llm_observability/configure/prompt_management
+[9]: /es/llm_observability/configure/prompt_management/#track-prompt-usage

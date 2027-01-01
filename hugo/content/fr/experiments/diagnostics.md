@@ -14,6 +14,10 @@ further_reading:
 - link: /feature_flags/
   tag: Documentation
   text: Feature Flags
+- link: https://www.datadoghq.com/blog/best-practices-for-scaling-ab-testing-with-experiment-protocols/
+  tag: Blog
+  text: Bonnes pratiques pour la mise à l'échelle des tests A/B avec des protocoles
+    d'expérimentation
 title: Diagnostics d'expérience
 ---
 ## Présentation {#overview}
@@ -31,6 +35,9 @@ Datadog détecte le SRM avec le test d'adéquation du chi carré de Pearson. Le 
 Nous effectuons le test au niveau α = 0,001, plus conservateur, car ce test n'est pas séquentiellement valide ; ce niveau de signification plus conservateur nous aide à éviter les faux positifs.
 
 Considérez le SRM comme un obstacle à l'interprétation des résultats. Cela indique que la randomisation effective, la journalisation de l'exposition ou la population d'analyse de l'expérience est biaisée. Tant que vous n'avez pas trouvé et corrigé la cause profonde, l'augmentation, les intervalles de confiance et l'augmentation globale ne peuvent pas étayer une inférence causale valide.
+
+{{< youtube id="5NYIojS0msM" title="Déboguer les incohérences de ratio d'échantillonnage dans Datadog Experiments avec Bits AI" >}}
+<br/>
 
 ### Causes courantes {#common-causes}
 
@@ -50,7 +57,7 @@ Pour les expériences natives de l'entrepôt, les causes courantes incluent :
 - La journalisation des affectations en amont perd ou enregistre incorrectement les affectations à des taux différents selon la variante, comme une perte de télémétrie dépendante du traitement ou le mappage d'une variante vers la mauvaise clé de variante.
 - L'analyse inclut des sujets basés sur un comportement qui se produit après l'affectation et qui peut être affecté par la variante. Par exemple, un événement d'éligibilité dépendant du traitement ou un filtre de bot peut exclure une variante à un taux plus élevé.
 
-### Comment résoudre {#how-to-resolve}
+### Résolution {#how-to-resolve}
 
 1.  Suspendez la prise de décision pour l'expérience jusqu'à ce que vous identifiiez la source du SRM.
 2. Pour les expériences basées sur Datadog Feature Flags, examinez le [{{< ui >}}Version history{{< /ui >}}][3] du flag pour détecter les changements de répartition du trafic ou de variante, vérifiez les affectations mixtes et confirmez que les événements d'exposition atteignent Datadog au même taux pour chaque variante.
@@ -64,7 +71,7 @@ Si Datadog ne dispose d'aucune donnée d'assignation pour une expérience, les r
 
 Pour les expériences basées sur Datadog Feature Flags qui utilisent des métriques d'entrepôt, Datadog peut enregistrer les assignations avant d'avoir synchronisé ces expositions avec la table `g_exposures` de votre entrepôt. Les résultats des métriques d'entrepôt restent indisponibles tant que la synchronisation n'est pas terminée.
 
-### Comment résoudre {#how-to-resolve-1}
+### Résolution {#how-to-resolve-1}
 
 - Pour les expériences basées sur Datadog Feature Flags, confirmez que le flag est activé dans le bon environnement et que l'application évalue le flag pour les sujets attendus. Vérifiez les {{< ui >}}Real-time metric overview{{< /ui >}} du flag pour les événements d'exposition.
 - Pour les expériences natives en entrepôt, vérifiez que le modèle SQL d'exposition renvoie des lignes avec les valeurs **Clé de sujet**, **Horodatage**, **ID d'expérience** et **ID de variante** attendues.
@@ -74,7 +81,7 @@ Pour les expériences basées sur Datadog Feature Flags qui utilisent des métri
 
 Si le même sujet est assigné à plus d'une variante dans la même expérience, Datadog exclut ce sujet de l'analyse. Datadog calcule le pourcentage séparément pour chaque source d'assignation, en utilisant les sujets uniques de cette source comme dénominateur. Le diagnostic réussit à 5 % ou moins, avertit au-dessus de 5 % et en dessous de 20 %, et échoue à 20 % ou plus. À mesure que la part exclue augmente, les résultats deviennent moins représentatifs et moins fiables.
 
-### Comment résoudre {#how-to-resolve-2}
+### Résolution {#how-to-resolve-2}
 
 - Pour les expériences basées sur Datadog Feature Flags, examinez le [{{< ui >}}Version history{{< /ui >}}][3] du flag pour détecter tout changement inattendu après le lancement, en particulier les modifications apportées à la règle de ciblage de l'expérience, à la répartition du trafic ou aux variantes.
 - Pour les expériences natives d'entrepôt de données, assurez-vous que la colonne mappée à **ID d'expérience** dans le [Modèle SQL d'exposition][2] identifie uniquement l'exposition à l'expérience, telle qu'une expérience spécifique ou une clé d'allocation du flag, et non la clé du flag plus large.
@@ -114,15 +121,15 @@ Ce diagnostic ne signifie pas nécessairement que l'événement source n'a jamai
 - Les événements de métrique et les affectations d'expérience identifient le même sujet différemment. Cette inadéquation de l'identifiant du sujet est une cause courante de données de métrique manquantes :
   - Pour les métriques Product Analytics ou RUM dans les expériences soutenues par Datadog Feature Flags, l'attribut de type de sujet configuré [subject type attribute][4] doit correspondre au SDK `targetingKey`.
   - Pour les métriques d'entrepôt, la colonne de sujet mappée dans le [Metric SQL Model][5] doit contenir les mêmes valeurs que la colonne de sujet d'affectation. Pour les expériences soutenues par Datadog Feature Flags, ces valeurs doivent correspondre au SDK `targetingKey`. Pour les expériences natives d'entrepôt, elles doivent correspondre à la colonne de sujet d'affectation configurée dans le [Exposure SQL Model][2].
-- Un modèle SQL de métrique d'entrepôt ne renvoie aucune ligne correspondante dans la fenêtre d'analyse ou filtre les événements attendus.
+- Un Metric SQL Model d'entrepôt ne renvoie aucune ligne correspondante dans la fenêtre d'analyse ou filtre les événements attendus.
 
-### Comment résoudre {#how-to-resolve-4}
+### Résolution {#how-to-resolve-4}
 
 1. Ouvrez la métrique et confirmez que le nom de l'événement, l'agrégation, les filtres et la source de données sont corrects. Vérifiez le graphique du volume d'événements de métrique pour les données correspondantes récentes.
 2. Comparez l'identifiant d'un sujet affecté avec l'identifiant sur ses événements de métrique. Confirmez que l'attribut de type de sujet configuré ou la colonne d'entrepôt mappée contient la même valeur que le SDK `targetingKey` ou la colonne de sujet d'affectation configurée dans le modèle SQL d'exposition.
 3. Confirmez que les événements de métrique se produisent après la première affectation du sujet et dans la fenêtre d'analyse de l'expérience.
-4. Pour une expérience soutenue par Datadog Feature Flags, si l'[intégration du code source][6] est configurée, cliquez sur [{{< ui >}}Ask Bits{{< /ui >}}][7] pour une erreur **Données de métrique manquantes** sur la métrique principale. Bits peut inspecter les emplacements source où le flag de fonctionnalité est évalué et vous aider à vérifier l'instrumentation des métriques à proximité. Une recherche de code vide n'est pas concluante et ne prouve pas que le SDK ou le flag de fonctionnalité est absent de l'application.
-5. Pour les métriques d'entrepôt, exécutez le modèle SQL de métrique ou interrogez directement sa table source.
+4. Pour une expérience soutenue par Datadog Feature Flags, si l'[Source Code Integration][6] est configurée, cliquez sur [{{< ui >}}Ask Bits{{< /ui >}}][7] pour une erreur **Données de métrique manquantes** sur la métrique principale. Bits peut inspecter les emplacements source où l'indicateur de fonctionnalité est évalué et vous aider à vérifier l'instrumentation des métriques à proximité. Une recherche de code vide n'est pas concluante et ne prouve pas que le SDK ou le flag de fonctionnalité est absent de l'application.
+5. Pour les métriques d'entrepôt, exécutez le Metric SQL Model ou interrogez directement sa table source.
 6. Corrigez la définition de la métrique, le mappage d'identité, le timing de l'événement ou le problème d'instrumentation, puis relancez l'analyse de l'expérience.
 
 ## Métrique winsorisée à zéro {#metric-winsorized-to-zero}
@@ -133,7 +140,7 @@ Cela peut se produire lorsqu'un petit nombre seulement de sujets effectuent l'é
 
 Pour la winsorisation par centile, Datadog peut calculer les bornes en utilisant tous les sujets assignés ou uniquement les valeurs non nulles. Exclure les zéros du calcul peut empêcher les zéros structurels de fixer une borne à zéro pour une métrique creuse. Cette stratégie ne supprime pas les sujets à valeur nulle de l'analyse ; elle exclut les zéros uniquement lors du calcul des bornes de centile, que Datadog applique ensuite à chaque sujet.
 
-### Comment résoudre {#how-to-resolve-5}
+### Résolution {#how-to-resolve-5}
 
 1. Ouvrez la métrique.
 2. Examinez {{< ui >}}Outlier handling{{< /ui >}} sous {{< ui >}}Experiment settings{{< /ui >}}. Pour une métrique creuse avec winsorisation par centile, calculez les bornes uniquement à partir des valeurs non nulles.
@@ -154,7 +161,7 @@ Datadog calcule des séquences de confiance à mélange normal séquentiel bilat
 - Une règle d'affectation corrélée aux résultats pré-traitement ou aux traitements antérieurs. Par exemple, l'affectation directe de variantes à partir de plages d'identifiants ou la réutilisation du même mapping de bucket entre les expériences peut préserver une relation entre l'affectation et l'exposition à une expérience antérieure.
 - Un problème de randomisation, de ciblage, d'identité du sujet ou de traitement des données qui fait varier la disponibilité des données pré-expérimentales selon les variantes.
 
-### Comment résoudre {#how-to-resolve-6}
+### Résolution {#how-to-resolve-6}
 
 1. Confirmez que les données pré-expérimentales sont disponibles et représentatives pour chaque variante, et vérifiez si la définition de la métrique a changé pendant la fenêtre pré-expérimentale.
 2. Comparez les horodatages bruts d'affectation et de métrique à leur granularité d'origine et dans un fuseau horaire cohérent. Vérifiez si un cumul quotidien, une conversion d'horodatage ou un passage à l'heure d'été peut déplacer des événements post-exposition dans la fenêtre pré-expérimentale.
@@ -168,7 +175,7 @@ Pour l'analyse bayésienne, Datadog effectue un check prédictif a priori bilat�
 
 Par exemple, de nombreuses expériences sur le taux de conversion présentent des augmentations réelles inférieures à 5 %, ainsi la loi normale a priori par défaut avec une moyenne de 0 et un écart-type de 0,05 peut être un choix raisonnable. Si une expérience corrige une page de paiement défectueuse qui empêche la plupart des utilisateurs de convertir, une augmentation beaucoup plus importante peut être plausible. Dans ce cas, la loi a priori par défaut peut être trop prudente et réduire excessivement l'effet estimé.
 
-### Comment résoudre {#how-to-resolve-7}
+### Résolution {#how-to-resolve-7}
 
 - Comparez l'augmentation estimée avec les effets historiques pour la métrique et avec l'effet que l'intervention pourrait plausiblement produire.
 - Examinez le plan d'analyse statistique et la configuration a priori de l'expérience.
@@ -194,7 +201,7 @@ L'analyse d'expérience peut utiliser les données de Product Analytics et de RU
 
 Le SQL que vous définissez dépend de la manière dont l'expérience est randomisée. Pour les expériences soutenues par Datadog Feature Flags, Datadog synchronise les attributions vers la table `g_exposures`, et vous définissez des Metric SQL Models. Pour les expériences natives de l'entrepôt, vous définissez à la fois l'Exposure SQL Model et les Metric SQL Models. Datadog génère le SQL de pipeline restant.
 
-### Comment résoudre {#how-to-resolve-9}
+### Résolution {#how-to-resolve-9}
 
 1. Cliquez sur [{{< ui >}}Ask Bits{{< /ui >}}][7] sur le diagnostic ayant échoué. Bits examine l'erreur de pipeline, les requêtes d'entrepôt ayant échoué et tous les modèles SQL configurés pour l'expérience. Il identifie la cause la plus probable et suggère une correction spécifique.
 2. Pour une expérience soutenue par Datadog Feature Flags, confirmez que les expositions ont été synchronisées vers `g_exposures`, puis examinez la requête ayant échoué, les Metric SQL Models, la connexion et les autorisations de l'entrepôt, ainsi que la disponibilité de la table source.

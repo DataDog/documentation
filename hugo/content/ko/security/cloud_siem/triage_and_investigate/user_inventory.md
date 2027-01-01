@@ -2,29 +2,32 @@
 description: Cloud SIEM에 동기화된 모든 사용자 ID를 탐색하고 조사하세요. 계정 구성, 관련 위험 및 활동 기록도 확인할 수 있습니다.
 further_reading:
 - link: /security/cloud_siem/triage_and_investigate/entities_and_risk_scoring/
-  tag: 문서
+  tag: 설명서
   text: 엔터티 위험
 - link: /security/cloud_siem/ingest_and_enrich/entity_packs/
-  tag: 문서
+  tag: 설명서
   text: 엔터티 팩
 - link: /security/cloud_siem/ingest_and_enrich/entity_packs/microsoft_entra_id/
-  tag: 문서
+  tag: 설명서
   text: Microsoft Entra ID 엔터티 팩
 - link: /security/cloud_siem/ingest_and_enrich/entity_packs/okta/
-  tag: 문서
+  tag: 설명서
   text: Okta Identity 엔터티 팩
 - link: /security/cloud_siem/ingest_and_enrich/entity_packs/google_workspace/
-  tag: 문서
+  tag: 설명서
   text: Google Workspace Identity 엔터티 팩
 - link: /security/cloud_siem/investigator/
-  tag: 문서
+  tag: 설명서
   text: Investigator
 - link: /security/cloud_siem/investigate_security_signals/
-  tag: 문서
-  text: 보안 신호 조사하기
+  tag: 설명서
+  text: 보안 신호 조사
 - link: /security/cloud_siem/ingest_and_enrich/open_cybersecurity_schema_framework/
-  tag: 문서
+  tag: 설명서
   text: Open Cybersecurity Schema Framework(OCSF)
+- link: https://www.datadoghq.com/blog/cloud-siem-investigate-user-entity-risks/
+  tag: 블로그
+  text: Datadog Cloud SIEM으로 위험을 초래한 인물을 조사하세요
 title: 사용자 인벤토리
 ---
 ## 개요 {#overview}
@@ -137,7 +140,7 @@ MFA 상태는 두 값이 서로 다를 수 있으므로 별도로 표시됩니�
 
 **Risks** 섹션에는 이 사용자 ID와 연결된 각 계정의 위험 점수가 나열됩니다. 이는 사용자 전체에 대한 집계 점수가 아니라 계정별 점수입니다.
 
-| 열 | 설명 |
+| Column | Description |
 | ------ | ----------- |
 | Risk Score | 계정의 위험 점수와 해당 심각도입니다. |
 | Name | 점수가 적용되는 계정입니다. |
@@ -203,7 +206,7 @@ Cloud SIEM이 이 사용자 ID와 연결한 모든 로그를 보여줍니다. �
 
 이 탭을 사용하여 사용자가 어떤 시스템에 액세스했는지, 어떤 계정에서 가장 많은 활동이 발생하는지 확인하세요.
 
-### Time range {#time-range}
+### 시간 범위 {#time-range}
 
 활동 기록은 기본적으로 14일 전까지의 데이터를 조회합니다. 범위를 30일 이상으로 확장할 수 있습니다.
 

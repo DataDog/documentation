@@ -55,7 +55,7 @@ Par exemple, vous pouvez utiliser les Blueprints App Builder pour :
 - **Générez de nouveaux services à partir de modèles :** Configurez un formulaire pour collecter les informations d'un développeur, intégrez-le à un modèle dans la gestion du code source (par exemple, GitHub ou GitLab), et générez un nouveau dépôt, pull request ou merge request pour ce développeur. Lisez la [documentation sur les modèles logiciels][16] pour en savoir plus.
 - **Provisionner l'infrastructure :** Permettez aux développeurs de lancer une nouvelle infrastructure (par exemple, un compartiment S3) avec quelques entrées et un seul clic. Recueillez les approbations d'une équipe SRE ou d'ingénierie de plateforme via la gestion du code source ou les actions d'approbation dans Workflow Automation.
 - **Remédier aux problèmes :** Consolidez les données de l'infrastructure cloud ou de Kubernetes et permettez aux développeurs d'effectuer des actions de remédiation simples et sûres. Déclenchez des actions manuellement, en réponse à un monitor ou à partir d'un appel API externe.
-- **Gérer les modifications de code et les déploiements :** Gérez les déploiements, les modifications des feature flags, et plus encore. Initiez des changements directement depuis Datadog et suivez leur statut et leurs approbations.
+- **Gérer les modifications de code et les déploiements :** Gérez les déploiements, les modifications des indicateurs de fonctionnalité, et plus encore. Initiez des changements directement depuis Datadog et suivez leur statut et leurs approbations.
 - **Provisionner des environnements de développement :** Créez des environnements éphémères pour les développeurs à la demande. Utilisez Workflow Automation pour déprovisionner automatiquement toute infrastructure inutilisée afin de contrôler les coûts.
 
 ### Partir de zéro {#start-from-scratch}
@@ -79,9 +79,9 @@ Si vous préférez créer une application à partir de zéro :
 1. Testez votre application et votre workflow :
    
    1. Cliquez sur **Voir l'application** pour prévisualiser l'application sur une page autonome.
-   1. Surveillez l'exécution du workflow dans [Workflow Automation][3].
+   1. Surveillez les exécutions de workflow dans [Workflow Automation][3].
 
-### Publiez votre application {#publish-your-app}
+### Publier votre application {#publish-your-app}
 
 Une fois votre modèle de logiciel configuré et testé, publiez-le afin que votre équipe puisse l'utiliser. Le flux de publication vous permet de :
 

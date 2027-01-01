@@ -3,6 +3,9 @@ further_reading:
 - link: /opentelemetry/setup/collector_exporter/
   tag: Documentación
   text: Configuración del OpenTelemetry Collector
+- link: /opentelemetry/integrations/opamp_extension/
+  tag: Documentación
+  text: OpAMP Extension
 - link: /infrastructure/list/
   tag: Documentación
   text: Lista de infraestructura
@@ -16,6 +19,8 @@ title: Extensión de Datadog
 A partir de OpenTelemetry Collector Contrib [modules v0.129.0][4] y versiones posteriores, la extensión de Datadog se incluye en las [distribuciones Contrib][5] de OpenTelemetry Collector. También está disponible para [compilación personalizada][6] de OpenTelemetry Collector. En el [DDOT Collector][8], la extensión se habilita automáticamente.
 
 La extensión de Datadog le permite visualizar la configuración y la información de compilación del OpenTelemetry Collector directamente en Datadog mediante [Fleet Automation][7], la [Lista de infraestructura][2] y [Resource Catalog][3]. La extensión funciona con la configuración recomendada del exportador OTLP HTTP y con el exportador de Datadog.
+
+Datadog Extension es la forma recomendada de conectar los Collectors upstream a Fleet Automation. Como alternativa, puede usar [OpAMP extension][11].
 
 {{< img src="/agent/fleet_automation/fleet-automation-pipeline-view.png" alt="Visualice las configuraciones del OTel Collector con la visualización de pipelines en Fleet Automation" style="width:100%;" >}}
 
@@ -67,7 +72,11 @@ service:
 
 El Collector adjunta automáticamente `service.name`, `service.version` y `service.instance.id` (un UUID generado aleatoriamente) a su telemetría interna. No necesita configurarlos manualmente.
 
-### 4. (Opcional) Configure la topología de puerta de enlace (vista previa) {#4-optional-configure-gateway-topology-preview}
+### 4. Habilite la telemetría interna del Collector {#4-enable-the-collectors-internal-telemetry}
+
+Envíe las métricas internas del Collector a Datadog en cada Collector que ejecute Datadog Extension. Fleet Automation las utiliza para mostrar el estado del Collector y habilitar el interruptor **Show traffic** en las vistas de canalización y topología. Para la configuración, consulte [Métricas de estado del Collector][10].
+
+### 5. (Opcional) Configure la topología de gateway {#5-optional-configure-gateway-topology}
 
 Cuando tiene una configuración de puerta de enlace de OpenTelemetry Collector que reenvía telemetría a través de uno o más colectores de puerta de enlace antes de llegar a Datadog, la extensión de Datadog puede publicar la topología para que aparezca como un gráfico de canalización conectado en [Fleet Automation][7]:
 
@@ -80,7 +89,7 @@ Para habilitar esta vista, configure cada Collector en la canalización:
 - Establezca `gateway_service` en los colectores de puerta de enlace. El valor es el servicio de Kubernetes que está frente a los pods de la puerta de enlace.
 - Una **puerta de enlace intermedia** en una canalización de varias capas establece **ambos** `gateway_service` (su propio servicio) y `gateway_destination` (la siguiente puerta de enlace).
 - Establezca `k8s.cluster.name` bajo `service.telemetry.resource` en cada Collector de la canalización. Esto es **obligatorio**: junto con `gateway_service` y `gateway_destination`, forma la clave de unión que Fleet Automation utiliza para reconstruir el gráfico de la canalización.
-- Habilite las métricas internas del Collector para que la extensión pueda atribuir los datos de volumen de registros, métricas o trazas a cada borde en el gráfico con el interruptor **Mostrar tráfico**. Consulte [Métricas de estado del OpenTelemetry Collector][10].
+- Habilite la [telemetría interna](#4-enable-the-collectors-internal-telemetry) en cada Collector de la canalización. La extensión utiliza esta telemetría para mostrar el volumen de registros, métricas o trazas en cada arista del gráfico mediante el interruptor **Show traffic**.
 
 El ejemplo a continuación cubre el caso común de dos capas: un DaemonSet local al nodo reenvía a un Deployment de puerta de enlace, el cual envía a Datadog con el Datadog Exporter.
 
@@ -238,13 +247,13 @@ El DaemonSet reenvía a `monitoring/otelcol-gateway-l2`, la puerta de enlace de 
 
 | Parámetro | Descripción | Predeterminado |
 |-----------|-------------|---------|
-| `api.key` | Clave de Datadog API (obligatorio). | - |
+| `api.key` | Clave de API de Datadog (obligatorio). | - |
 | `api.site` | Sitio de Datadog (por ejemplo, `us5.datadoghq.com`). | `datadoghq.com` |
 | `api.fail_on_invalid_key` | Salir al inicio si la clave de API no es válida. | `true` |
 | `hostname` | Nombre de host personalizado para el Collector. | Detectado automáticamente |
 | `http.endpoint` | Punto de conexión del servidor HTTP local. | `localhost:9875` |
 | `http.path` | Ruta del servidor HTTP para metadatos. | `/metadata` |
-| `deployment_type` | Identifica cómo se implementa el Collector. Este valor aparece en [Fleet Automation][7] y es necesario para la [topología de puerta de enlace](#4-optional-configure-gateway-topology-preview). Uno de los siguientes: `gateway`, `daemonset` o `unknown`. El valor predeterminado `unknown` significa que el tipo de implementación no se estableció. | `unknown` |
+| `deployment_type` | Identifica cómo se implementa el Collector. Este valor aparece en [Fleet Automation][7] y es necesario para la [topología de gateway](#5-optional-configure-gateway-topology). Uno de los siguientes: `gateway`, `daemonset` o `unknown`. El valor predeterminado `unknown` significa que el tipo de implementación no se estableció. | `unknown` |
 | `installation_method` | Cómo se instaló el Collector. Uno de los siguientes: `kubernetes`, `bare-metal`, `docker`, `ecs-fargate`, `eks-fargate` o sin establecer. Disponible en Collector v0.148.0 y versiones posteriores. | sin establecer |
 | `gateway_service` | Se establece solo en Collectors de **gateway**. El servicio de Kubernetes que respalda los pods del Collector gateway. Formato: `service` o `namespace/service`. Disponible en Collector v0.150.0 y versiones posteriores. | - |
 | `gateway_destination` | Establezca en cualquier Collector que reenvíe telemetría a una puerta de enlace descendente. El servicio de Kubernetes al que este Collector reenvía la telemetría. Debe coincidir con `gateway_service` en el gateway Collector receptor. Formato: `service` o `namespace/service`. Disponible en Collector v0.150.0 y versiones posteriores. | - |
@@ -308,7 +317,7 @@ Una vez configurado, puede visualizar la configuración de su OpenTelemetry Coll
 
 {{< img src="/agent/fleet_automation/fleet-automation-yaml-view.png" alt="Visualizar los YAML de configuración del OTel Collector en Fleet Automation" style="width:100%;" >}}
 
-### Lista de infraestructura (Lista de servidores) {#infrastructure-list-host-list}
+### Lista de infraestructura (Host List) {#infrastructure-list-host-list}
 
 1. Navegue a [{{< ui >}}Infrastructure{{< /ui >}} > {{< ui >}}Hosts{{< /ui >}}][2] en su cuenta de Datadog.
 2. Haga clic en cualquier servidor que ejecute el OpenTelemetry Collector (**Nota**: filtre por `field:apps:otel` para mostrar solo las instancias del Collector).
@@ -364,3 +373,4 @@ Este punto de conexión proporciona:
 [8]: /es/opentelemetry/setup/ddot_collector/
 [9]: /es/opentelemetry/setup/collector_exporter/
 [10]: /es/opentelemetry/integrations/collector_health_metrics/
+[11]: /es/opentelemetry/integrations/opamp_extension/

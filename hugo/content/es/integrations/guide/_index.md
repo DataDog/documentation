@@ -13,7 +13,7 @@ title: Guías de integración
 {{< header-list header="Guías generales:" >}}
     {{< nextlink href="integrations/guide/requests" tag=" documentation" >}}Solicitar integraciones de Datadog{{< /nextlink >}}
     {{< nextlink href="/integrations/guide/reference-tables/" tag=" Documentation" >}}Agregar metadatos personalizados con tablas de referencia{{< /nextlink >}}
-    {{< nextlink href="source_code" tag=" Documentation" >}}Integración de código fuente de Datadog{{< /nextlink >}}
+    {{< nextlink href="source_code" tag=" Documentation" >}}Source Code Integration de Datadog{{< /nextlink >}}
     {{< nextlink href="integrations/guide/high_availability" tag=" Documentation" >}}Soporte de alta disponibilidad (HA) del Datadog Agent{{< /nextlink >}}
     {{< nextlink href="integrations/guide/cloud-metric-delay" tag=" cloud" >}}Retraso de métricas en la nube{{< /nextlink >}}
     {{< nextlink href="integrations/guide/add-event-log-files-to-the-win32-ntlogevent-wmi-class" tag=" Windows" >}}Agregar archivos de registro de eventos a la `Win32_NTLogEvent` clase WMI{{< /nextlink >}}
@@ -35,17 +35,21 @@ title: Guías de integración
     {{< nextlink href="integrations/guide/microsoft_teams_troubleshooting" tag=" Microsoft Teams" >}}Solución de problemas de Microsoft Teams{{< /nextlink >}}
     {{< nextlink href="integrations/guide/microsoft_teams_migrate_legacy_connectors" tag=" Microsoft Teams" >}}Migrar desde conectores de Office 365 en Microsoft Teams{{< /nextlink >}}
     {{< nextlink href="integrations/guide/slack-actions" tag=" Slack" >}}Acciones de Slack para incidentes, On-Call, monitores, tableros, flujos de trabajo y cuentas{{< /nextlink >}}
+    {{< nextlink href="integrations/guide/slack-message-storage" tag=" Slack" >}}Almacenamiento de mensajes de Slack{{< /nextlink >}}
 {{< /header-list >}}
 
 {{< header-list header="Guías de AWS" >}}
     {{< nextlink href="getting_started/integrations/aws/" tag=" AWS" >}}Configuración automática de la integración de AWS con CloudFormation{{< /nextlink >}}
+    {{< nextlink href="integrations/guide/aws-agent-installation" tag=" AWS" >}}Instale la instrumentación de Datadog a través de la integración con AWS{{< /nextlink >}}
+    {{< nextlink href="integrations/guide/aws-agent-installation-technical-reference" tag=" AWS" >}}Referencia técnica de la instrumentación de la integración con AWS{{< /nextlink >}}
     {{< nextlink href="integrations/guide/aws-terraform-setup" tag=" AWS" >}}Configuración automática de la integración de AWS con Terraform{{< /nextlink >}}
     {{< nextlink href="integrations/guide/aws-organizations-setup" tag=" AWS" >}}Configuración de la integración de AWS para varias cuentas para Organizations{{< /nextlink >}}
     {{< nextlink href="integrations/guide/aws-manual-setup" tag=" AWS" >}}Configuración manual de la integración de AWS{{< /nextlink >}}
     {{< nextlink href="integrations/guide/aws-integration-troubleshooting" tag=" AWS" >}}Solución de problemas de la integración de AWS{{< /nextlink >}}
     {{< nextlink href="integrations/guide/aws-metric-name-filters" tag=" AWS" >}}Configurar filtros de nombres de métricas de AWS con la API{{< /nextlink >}}
     {{< nextlink href="integrations/guide/monitor-your-aws-billing-details" tag=" AWS" >}}Monitorear los detalles de facturación de AWS{{< /nextlink >}}
-    {{< nextlink href="integrations/guide/aws-service-quotas" tag=" AWS" >}}Haga un seguimiento de las cuotas de servicio de AWS{{< /nextlink >}}
+    {{< nextlink href="integrations/guide/aws-asg-spot-assessment" tag=" AWS" >}}Evalúe los grupos de AWS Auto Scaling para la migración a Spot{{< /nextlink >}}
+    {{< nextlink href="integrations/guide/aws-service-quotas" tag=" AWS" >}}Monitoree las cuotas de servicio de AWS{{< /nextlink >}}
     {{< nextlink href="integrations/guide/error-datadog-not-authorized-sts-assume-role" tag=" AWS" >}}Error: Datadog no tiene autorización para realizar sts:AssumeRole{{< /nextlink >}}
     {{< nextlink href="integrations/guide/aws-cloudwatch-metric-streams-with-kinesis-data-firehose" tag=" AWS" >}}AWS CloudWatch Metric Streams con Amazon Data Firehose{{< /nextlink >}}
     {{< nextlink href="integrations/guide/amazon_cloudformation" tag=" AWS" >}}Uso de Amazon CloudFormation{{< /nextlink >}}

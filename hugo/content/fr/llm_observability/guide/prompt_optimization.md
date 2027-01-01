@@ -14,7 +14,6 @@ further_reading:
 - link: https://www.datadoghq.com/blog/llm-experiments/
   tag: Blog
   text: Créez et surveillez des expérimentations LLM avec Datadog
-private: true
 title: Optimisation des prompts
 ---
 ## Présentation {#overview}
@@ -415,7 +414,7 @@ Les ratios de répartition dépendent de la façon dont vous configurez `dataset
 | Configuration | Entraînement | Validation | Test |
 |---------------|-------|------------|------|
 | `dataset_split=True` | 60 % | 20 % | 20 % |
-| `dataset_split=True` + `test_dataset` | 80 % | 20 % | Jeu de données séparé |
+| `dataset_split=True` + `test_dataset` | 80 % | 20 % | Jeu de données séparé |
 | `(0.7, 0.15, 0.15)` | 70 % | 15 % | 15 % |
 | `(0.8, 0.2)` + `test_dataset` | 80 % | 20 % | Jeu de données séparé |
 
@@ -510,7 +509,7 @@ Vous trouverez une collection de scripts d'exemple dans le [dépôt de recettes 
 
 ### Sélection du modèle d'optimisation {#optimization-model-selection}
 
-Utilisez des modèles de raisonnement avancés pour le `optimization_task` :
+Utilisez des modèles de raisonnement avancés pour le `optimization_task` :
 - **Recommandé :** OpenAI o3-mini, o1-preview ou Claude 3.5 Sonnet
 - Utilisez des sorties structurées (modèles Pydantic) pour un parsing fiable
 

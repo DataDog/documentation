@@ -9,7 +9,7 @@ further_reading:
   text: Cloud Network Monitoring
 - link: https://www.datadoghq.com/blog/monitor-containers-with-npm/
   tag: Blog
-  text: Datadog CNM con Containers y redes de malla de servicios
+  text: Datadog CNM con contenedores y redes de malla de servicios
 - link: /network_monitoring/devices
   tag: Documentación
   text: Network Device Monitoring
@@ -18,19 +18,19 @@ further_reading:
   text: Datadog CNM ahora es compatible con redes Consul
 - link: https://www.datadoghq.com/blog/cnm-kubernetes-egress/
   tag: Blog
-  text: Cómo Datadog Cloud Network Monitoring le ayuda a adoptar a escala una política
-    de salida de red que deniega el tráfico por defecto
+  text: Cómo Datadog Cloud Network Monitoring le ayuda a migrar a una política de
+    salida de red de denegación predeterminada a escala
 - link: /network_monitoring/cloud_network_monitoring/glossary
   tag: Doc
   text: Términos y conceptos de CNM
 title: Configuración de Cloud Network Monitoring
 ---
-Datadog Cloud Network Monitoring (CNM) le brinda visibilidad del tráfico de su red entre servicios, Containers, zonas de disponibilidad y cualquier otra etiqueta en Datadog para que pueda:
+Datadog Cloud Network Monitoring (CNM) le brinda visibilidad del tráfico de su red entre servicios, contenedores, zonas de disponibilidad y cualquier otra etiqueta en Datadog para que pueda:
 
 - Identifique dependencias de servicio inesperadas o latentes.
 - Optimice la costosa comunicación entre regiones o entre nubes.
 - Identifique interrupciones en regiones de proveedores de nube y herramientas de terceros.
-- Solucione problemas de detección de servicios defectuosa con métricas del servidor DNS.
+- Solucione problemas de detección de servicios defectuosos con métricas de servidor DNS.
 
 Cloud Network Monitoring requiere [Datadog Agent v6.14+][1]. Debido a que las métricas se recopilan automáticamente en versiones superiores del Agent, consulte la [sección de configuración de métricas][2] para configurar DNS Monitoring.
 
@@ -38,7 +38,7 @@ Cloud Network Monitoring requiere [Datadog Agent v6.14+][1]. Debido a que las m�
 
 ### Sistemas operativos {#operating-systems}
 
-#### SO Linux {#linux-os}
+#### Linux OS {#linux-os}
 
 La recopilación de datos se realiza mediante eBPF, por lo que Datadog requiere como mínimo plataformas con versiones del kernel de Linux 4.4.0+ o con funciones de eBPF incorporadas de forma retroactiva. CNM es compatible con las siguientes distribuciones de Linux:
 
@@ -52,7 +52,7 @@ La recopilación de datos se realiza mediante eBPF, por lo que Datadog requiere 
 
 **Nota:** Existe una excepción al requisito de kernel 4.4.0+ para [CentOS/RHEL 7.6+][3]. La función [DNS Resolution][4] no es compatible con CentOS/RHEL 7.6.
 
-#### SO Windows {#windows-os}
+#### Windows OS {#windows-os}
 
 La recopilación de datos se realiza mediante un controlador de dispositivo de kernel de red. El soporte está disponible a partir de la versión 7.27.1 del Datadog Agent, para versiones de Windows 2012 R2 (y sistemas operativos de escritorio equivalentes, incluido Windows 10) en adelante.
 
@@ -62,18 +62,18 @@ Datadog Cloud Network Monitoring no es compatible con plataformas macOS.
 
 ### Containers {#containers}
 
-CNM le ayuda a visualizar la arquitectura y el rendimiento de sus entornos orquestados y en contenedores, con soporte para [Docker][5], [Kubernetes][6], [ECS][7] y otras tecnologías de contenedores. Las integraciones de contenedores de Datadog le permiten agregar tráfico por entidades significativas (como Containers, tareas, pods, clústeres y despliegues) con etiquetas listas para usar como `container_name`, `task_name` y `kube_service`.
+CNM le ayuda a visualizar la arquitectura y el rendimiento de sus entornos orquestados y en contenedores, con soporte para [Docker][5], [Kubernetes][6], [ECS][7] y otras tecnologías de contenedores. Las integraciones de contenedores de Datadog le permiten agregar tráfico por entidades significativas (como contenedores, tareas, pods, clústeres y despliegues) con etiquetas listas para usar como `container_name`, `task_name` y `kube_service`.
 
 ### Herramientas de enrutamiento de red {#network-routing-tools}
 
 #### Istio {#istio}
 
-Con CNM, puede mapear la comunicación de red entre Containers, pods y servicios a través de la malla de servicios de Istio.
+Con CNM, puede mapear la comunicación de red entre contenedores, pods y servicios a través de la malla de servicios de Istio.
 
 Datadog monitorea cada aspecto de su entorno de Istio, por lo que también puede:
 
-- Evaluar el estado de Envoy y del plano de control de Istio con [logs][8].
-- Desglosar el rendimiento de su malla de servicios con [métricas][8] de solicitudes, ancho de banda y consumo de recursos.
+- Evaluar el estado de Envoy y del plano de control de Istio con [registros][8].
+- Desglosar el rendimiento de su malla de servicios con [métricas][8] de solicitud, ancho de banda y consumo de recursos.
 - Examinar trazas distribuidas para aplicaciones que realizan transacciones a través de la malla con [APM][9].
 
 CNM es compatible con Istio v1.6.4+ con [Datadog Agent v7.24.1+][1].
@@ -82,21 +82,21 @@ Para obtener más información sobre cómo monitorear su entorno de Istio con Da
 
 #### Cilium {#cilium}
 
-Cloud Network Monitoring es compatible con instalaciones de **Cilium**, siempre que se cumplan los siguientes requisitos:
-1) Cilium versión 1.6 o superior y
-2) Versión del kernel 5.1.16 o superior, o 4.19.57 o superior para kernels 4.19.x
+Cloud Network Monitoring es compatible con las instalaciones de **Cilium**, siempre que se cumplan los siguientes requisitos:
+1) Cilium versión 1.6 o superior, y
+2) Versión de kernel 5.1.16 o superior, o 4.19.57 o superior para kernels 4.19.x
 
 ### Sistemas de aprovisionamiento {#provisioning-systems}
 
 Cloud Network Monitoring admite el uso de los siguientes sistemas de aprovisionamiento:
 
 - Daemonset / Helm 1.38.11+: Consulte el [chart de Helm de Datadog][11]
-- Chef 12.7+: Consulte la [receta de Chef de Datadog][12]
-- Ansible 2.6+: Consulte el [rol de Ansible de Datadog][13]
+- Chef 12.7+: Consulte la [Datadog Chef recipe][12]
+- Ansible 2.6+: Consulte el [Datadog Ansible role][13]
 
 ## Configuración {#setup}
 
-Cloud Network Monitoring está diseñado para analizar el tráfico _entre_ puntos finales de red y mapear las dependencias de red. Datadog recomienda instalar CNM en un subconjunto significativo de su infraestructura y en un **_mínimo de 2 hosts_** para maximizar el valor.
+Cloud Network Monitoring está diseñado para analizar el tráfico _entre_ endpoints de red y mapear las dependencias de red. Datadog recomienda instalar CNM en un subconjunto significativo de su infraestructura y en un **_mínimo de 2 hosts_** para maximizar el valor.
 
 {{< tabs >}}
 {{% tab "Agent (Linux)" %}}
@@ -111,7 +111,7 @@ Para habilitar Cloud Network Monitoring con el Datadog Agent, utilice las siguie
     sudo -u dd-agent install -m 0640 /etc/datadog-agent/system-probe.yaml.example /etc/datadog-agent/system-probe.yaml
     ```
 
-3. Edite `/etc/datadog-agent/system-probe.yaml` para establecer el indicador de habilitación en `true`:
+3. Edite `/etc/datadog-agent/system-probe.yaml` para establecer la bandera de habilitación en `true`:
 
     ```yaml
     network_config:   # use system_probe_config for Agent's older than 7.24.1
@@ -172,7 +172,7 @@ Si necesita usar Cloud Network Monitoring en otros sistemas con SELinux habilita
     semodule -v -i system_probe_policy.pp
     ```
 
-4. Cambie el tipo de binario de system-probe para usar el definido en la política; suponiendo que su directorio de instalación del Agent es `/opt/datadog-agent`:
+4. Cambie el tipo de binario de system-probe para usar el definido en la política; suponiendo que su directorio de instalación del Agent sea `/opt/datadog-agent`:
 
     ```shell
     semanage fcontext -a -t system_probe_t /opt/datadog-agent/embedded/bin/system-probe
@@ -183,11 +183,11 @@ Si necesita usar Cloud Network Monitoring en otros sistemas con SELinux habilita
 
 **Nota**: estas instrucciones requieren tener instaladas algunas utilidades de SELinux en el sistema (`checkmodule`, `semodule`, `semodule_package`, `semanage` y `restorecon`) que están disponibles en la mayoría de las distribuciones estándar (Ubuntu, Debian, RHEL, CentOS, SUSE). Consulte su distribución para obtener detalles sobre cómo instalarlas.
 
-Si estas utilidades no existen en su distribución, siga el mismo procedimiento pero utilizando las utilidades proporcionadas por su distribución en su lugar.
+Si estas utilidades no existen en su distribución, siga el mismo procedimiento pero utilizando las utilidades proporcionadas por su distribución.
 
-#### Limpieza de SELinux después de actualizaciones en el mismo sistema desde RHEL 7 {#selinux-cleanup-after-in-place-upgrades-from-rhel-7}
+#### Limpieza de SELinux después de actualizaciones in situ desde RHEL 7 {#selinux-cleanup-after-in-place-upgrades-from-rhel-7}
 
-Una actualización en el mismo sistema actualiza el sistema operativo de RHEL 7 a RHEL 8 o posterior sin una nueva instalación (por ejemplo, con Leapp). Después de esta actualización, los contextos de archivo `system_probe_t` de RHEL 7 pueden permanecer en los binarios del Agent. Estos contextos impiden que systemd ejecute el Agent y system-probe en el dominio `unconfined_service_t`. Cuando SELinux está en modo enforcing, deniega las acciones que el Agent y system-probe necesitan.
+Una actualización in situ actualiza el sistema operativo de RHEL 7 a RHEL 8 o posterior sin una instalación nueva (por ejemplo, con Leapp). Después de esta actualización, los contextos de archivo `system_probe_t` de RHEL 7 pueden permanecer en los binarios del Agent. Estos contextos impiden que systemd ejecute el Agent y system-probe en el dominio `unconfined_service_t`. Cuando SELinux está en modo enforcing, deniega las acciones que el Agent y system-probe necesitan.
 
 Para solucionar las denegaciones, elimine los contextos de archivo `system_probe_t` y el módulo de política, restaure las etiquetas predeterminadas y reinicie el Agent:
 
@@ -243,7 +243,7 @@ Para habilitar Cloud Network Monitoring para hosts de Windows:
     ```shell
     net /y stop datadogagent && net start datadogagent
     ```
-**Nota**: Cloud Network Monitoring solo monitorea hosts de Windows, no contenedores de Windows.
+**Nota**: Cloud Network Monitoring monitorea solo hosts de Windows y no contenedores de Windows.
 
 
 [1]: /es/agent/basic_agent_usage/windows/?tab=commandline
@@ -252,7 +252,7 @@ Para habilitar Cloud Network Monitoring para hosts de Windows:
 {{% tab "Helm" %}}
 
 Para habilitar Cloud Network Monitoring con Kubernetes usando Helm, agregue lo siguiente a su archivo `values.yaml`.</br>
-**Nota:** Se requiere Helm chart v3.135.3+. Para obtener más información, consulte la [documentación del Datadog Helm Chart][1].
+**Nota:** Se requiere el chart de Helm v3.135.3+. Para obtener más información, consulte la [documentación del Datadog Helm Chart][1].
 
   ```yaml
   datadog:
@@ -276,7 +276,7 @@ Es posible que requiera uno de los siguientes pasos adicionales dependiendo de s
 
 {{< collapse-content title="Google GKE Autopilot" level="h3" >}}
 
-Si su clúster está ejecutando Google GKE Autopilot, añada lo siguiente a su archivo de valores:
+Si su clúster está ejecutando Google GKE Autopilot, agregue lo siguiente a su archivo de valores:
 
 ```
 providers:
@@ -288,7 +288,7 @@ providers:
 
 {{< collapse-content title="Google Container-Optimized OS (COS)" level="h3" >}}
 
-Si su clúster está ejecutando Google Container-Optimized OS (COS), añada lo siguiente a su archivo de valores:
+Si su clúster está ejecutando Google Container-Optimized OS (COS), agregue lo siguiente a su archivo de valores:
 
 ```
 providers:
@@ -301,7 +301,7 @@ providers:
 
 {{< collapse-content title="Bottlerocket Linux" level="h3" >}}
 
-Si su clúster está utilizando la distribución Bottlerocket Linux para sus nodos, añada lo siguiente a su archivo de valores:
+Si su clúster está utilizando la distribución Bottlerocket Linux para sus nodos, agregue lo siguiente a su archivo de valores:
 
 ```
 agents:
@@ -325,8 +325,8 @@ agents:
 Si no está utilizando Helm, puede habilitar Cloud Network Monitoring con Kubernetes desde cero:
 
 1. Descargue la plantilla del [manifiesto datadog-agent.yaml][1].
-2. Reemplace `<DATADOG_API_KEY>` con su [Datadog API key][2].
-3. Opcional: **Establezca su sitio de Datadog**. Si está utilizando el sitio de Datadog EU, establezca la variable de entorno `DD_SITE` en `datadoghq.eu` en el manifiesto `datadog-agent.yaml`.
+2. Reemplace `<DATADOG_API_KEY>` con su [clave de API de Datadog][2].
+3. Opcional - **Establezca su sitio de Datadog**. Si está utilizando el sitio de Datadog EU, establezca la variable de entorno `DD_SITE` en `datadoghq.eu` en el manifiesto `datadog-agent.yaml`.
 4. **Implemente el DaemonSet** con el comando:
 
     ```shell
@@ -335,7 +335,7 @@ Si no está utilizando Helm, puede habilitar Cloud Network Monitoring con Kubern
 
 Si ya tiene el [Agent ejecutándose con un manifiesto][3]:
 
-1. Para versiones de Kubernetes anteriores a `1.30`, añada la anotación `container.apparmor.security.beta.kubernetes.io/system-probe: unconfined` en la plantilla `datadog-agent`:
+1. Para versiones de Kubernetes anteriores a `1.30`, agregue la anotación `container.apparmor.security.beta.kubernetes.io/system-probe: unconfined` en la plantilla `datadog-agent`:
 
     ```yaml
     spec:
@@ -371,7 +371,7 @@ Si ya tiene el [Agent ejecutándose con un manifiesto][3]:
                 # (...)
     ```
 
-2. Habilite la recopilación de procesos y la sonda del sistema con las siguientes variables de entorno en el DaemonSet del Agent. Si está ejecutando un contenedor por proceso del Agent, añada las siguientes variables de entorno al contenedor del Process Agent; de lo contrario, añádalas al contenedor del Agent.
+2. Habilite la recopilación de procesos y el system probe con las siguientes variables de entorno en el Agent DaemonSet. Si está ejecutando un contenedor por proceso del Agent, agregue las siguientes variables de entorno al contenedor del Process Agent; de lo contrario, agréguelas al contenedor del Agent.
 
     ```yaml
       # (...)
@@ -415,7 +415,7 @@ Si ya tiene el [Agent ejecutándose con un manifiesto][3]:
                         readOnly: false # needs RW to write auth token
     ```
 
-4. Añada un nuevo system-probe como sidecar al Agent:
+4. Agregue una nueva system-probe como sidecar al Agent:
 
     ```yaml
      # (...)
@@ -471,7 +471,7 @@ Si ya tiene el [Agent ejecutándose con un manifiesto][3]:
                             readOnly: true
     ```
 
-5. Por último, añada los siguientes volúmenes a su manifiesto:
+5. Por último, agregue los siguientes volúmenes a su manifiesto:
 
     ```yaml
                 volumes:
@@ -534,7 +534,7 @@ docker run --cgroupns host \
 registry.datadoghq.com/agent:latest
 ```
 
-Reemplace `<DATADOG_API_KEY>` con su [clave de Datadog API][1].
+Reemplace `<DATADOG_API_KEY>` con su [clave de API de Datadog][1].
 
 Si utiliza `docker-compose`, agregue lo siguiente al servicio del Datadog Agent.
 
@@ -576,13 +576,13 @@ Para configurar CNM en Amazon ECS, consulte la página de documentación de [Ama
 
 {{% tab "ECS Fargate" %}}
 
-<div class="alert alert-info">ECS Fargate para CNM está en versión preliminar (Preview). Comuníquese con su representante de Datadog para registrarse.</div>
+<div class="alert alert-info">ECS Fargate para CNM está en Preview. Comuníquese con su representante de Datadog para registrarse.</div>
 
 Para habilitar Cloud Network Monitoring en ECS Fargate, utilice las siguientes instrucciones:
 
 **Requiere la versión `7.58` del Agent o superior**.
 
-- Para una nueva implementación de Fargate, configure el Datadog Agent para supervisar Fargate en ECS habilitando la [recopilación de procesos][1] en sus hosts de Fargate.
+- Para una nueva implementación de Fargate, configure el Datadog Agent para monitorear Fargate en ECS habilitando la [recopilación de procesos][1] en sus hosts de Fargate.
 
 - Para implementaciones existentes, actualice su archivo `task.json` para incluir los siguientes ajustes de configuración:
 
@@ -623,7 +623,7 @@ Para habilitar Cloud Network Monitoring en ECS Fargate, utilice las siguientes i
 {{< site-region region="us,us3,us5,eu,uk1" >}}
 ### Resolución mejorada {#enhanced-resolution}
 
-Opcionalmente, habilite la recopilación de recursos para integraciones en la nube para permitir que Cloud Network Monitoring descubra entidades gestionadas en la nube.
+Opcionalmente, habilite la recopilación de recursos para las integraciones en la nube para permitir que Cloud Network Monitoring descubra entidades administradas en la nube.
 - Instale la [integración de Azure][101] para obtener visibilidad de los balanceadores de carga y las puertas de enlace de aplicaciones de Azure.
 - Instale la [integración de AWS][102] para obtener visibilidad del balanceador de carga de AWS. **debe habilitar la recopilación de métricas de ENI y EC2**
 
@@ -635,13 +635,17 @@ Para obtener información adicional sobre estas capacidades, consulte [Resoluci�
 
 {{< /site-region >}}
 
-### Conexiones fallidas {#failed-connections}
+### Failed connections {#failed-connections}
 
-Failed Connections permite recopilar y notificar fallas de TCP, incluidos [restablecimientos, rechazos y tiempos de espera][14]. Esta función está habilitada de forma predeterminada en la versión `7.59+` del Agent y se puede acceder a ella desde la página [CNM Analytics][15] del menú {{< ui >}}Customize{{< /ui >}} al activar el interruptor {{< ui >}}Failures{{< /ui >}}.
+Failed Connections permite la recopilación y el informe de fallas de TCP, incluyendo [restablecimientos, rechazos y tiempos de espera][14]. Esta función está habilitada de forma predeterminada en la versión `7.59+` del Agent y es accesible en la página de [CNM Analytics][15] en el menú {{< ui >}}Customize{{< /ui >}} al activar el interruptor {{< ui >}}Failures{{< /ui >}}.
 
-**Nota**: Si algunos de los Agents de su infraestructura ejecutan una versión anterior a `7.59`, es posible que las fallas se reporten de manera incompleta. CNM recomienda mantener la misma versión de Agent en _todos_ los hosts.
+**Nota**: Si algunos Agents en su infraestructura están ejecutando una versión anterior a `7.59`, es posible que encuentre que las fallas se reportan de manera insuficiente. CNM recomienda mantener la misma versión del Agent en _todos_ los hosts.
 
 {{< img src="network_performance_monitoring/setup/cnm_tcp_failures_toggle.png" alt="Captura de pantalla del menú de personalización de CNM, con el interruptor Failures resaltado" style="width:50%;">}}
+
+### Pruebas dinámicas básicas {#basic-dynamic-tests}
+
+A partir del Agent `v7.86`, los hosts con CNM habilitado ejecutan [pruebas dinámicas básicas de Network Path][16] de forma predeterminada, excepto con versiones de Helm chart anteriores a `v3.263.0`. Cada hora, cada Agent prueba hasta cinco de sus rutas con mayor tráfico, sin costo adicional. Para deshabilitar estas pruebas, consulte [Deshabilitar las pruebas dinámicas básicas][17].
 
 ## Lecturas adicionales {#further-reading}
 {{< partial name="whats-next/whats-next.html" >}}
@@ -661,3 +665,5 @@ Failed Connections permite recopilar y notificar fallas de TCP, incluidos [resta
 [13]: https://github.com/DataDog/ansible-datadog/blob/master/README.md#system-probe
 [14]: /es/network_monitoring/cloud_network_monitoring/network_analytics/?tab=loadbalancers#tcp
 [15]: https://app.datadoghq.com/network
+[16]: /es/network_monitoring/network_path/setup/#basic-dynamic-tests
+[17]: /es/network_monitoring/network_path/setup/#disable-basic-dynamic-tests

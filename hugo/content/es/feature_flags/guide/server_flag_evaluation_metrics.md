@@ -1,6 +1,6 @@
 ---
 description: Configure el Datadog Agent y su aplicación para emitir y visualizar métricas
-  de evaluación de feature flags del lado del servidor.
+  de evaluación de marcadores del lado del servidor.
 further_reading:
 - link: /feature_flags/server/
   tag: Documentación
@@ -18,38 +18,31 @@ title: Configure las métricas de evaluación de marcadores del lado del servido
 ---
 ## Descripción general {#overview}
 
-Las métricas de evaluación de flags le permiten medir con qué frecuencia su aplicación del lado del servidor devuelve cada variante de una feature flag. Utilice estas métricas para realizar un seguimiento de la adopción de flags a lo largo del tiempo, verificar que las reglas de segmentación funcionen según lo esperado y graficar los datos de evaluación de flags en dashboards.
+Las métricas de evaluación de marcadores le permiten medir con qué frecuencia su aplicación del lado del servidor devuelve cada variante de un marcador. Utilice estas métricas para realizar un seguimiento de la adopción de flags a lo largo del tiempo, verificar que las reglas de segmentación funcionen según lo esperado y graficar los datos de evaluación de flags en dashboards.
 
 <div class="alert alert-warning">El <code>feature_flag.evaluations</code> la métrica es experimental y puede cambiar o eliminarse en una versión futura.</div>
 
-<div class="alert alert-info">El <code>feature_flag.evaluations</code> La métrica es independiente de los eventos de exposición de experimentos y de los eventos de evaluación de feature flags del Event Platform Proxy (EVP). La salida de eventos de exposición y EVP utiliza la URL del tracer estándar en el puerto 8126. Esta métrica utiliza un punto de conexión OTLP en el puerto 4317 o 4318.</div>
+<div class="alert alert-info">El <code>feature_flag.evaluations</code> La métrica es independiente de los eventos de exposición de experimentos y de los eventos de evaluación de feature flags del Event Platform Proxy (EVP). Los eventos de Exposure y EVP utilizan un relay local compatible o, en versiones compatibles del SDK Agentless, un intake directo. Esta métrica utiliza un punto de conexión OTLP en el puerto 4317 o 4318.</div>
+
+Para conocer las versiones de SDK que envían eventos EVP, sus controles de privacidad y la entrega directa, consulte [Server-Side Evaluation Events and Privacy][8].
 
 ## Requisitos previos {#prerequisites}
 
 Antes de configurar las métricas de evaluación de flags, confirme lo siguiente:
 
-- [Feature flags del lado del servidor][1] ya están configuradas.
-- Para implementaciones respaldadas por Agent, Datadog Agent 7.32.0 o posterior se está ejecutando y puede recibir métricas OTLP.
+- [marcadores del lado del servidor][1] ya están configuradas.
+- Para implementaciones que envían métricas a través de un Datadog Agent, el Datadog Agent 7.32.0 o posterior se está ejecutando y puede recibir métricas OTLP.
 - Para implementaciones sin servidor sin Agent, su plataforma tiene configurada una ruta de telemetría sin servidor compatible.
-- Para entornos sin servidor de Java, Node.js y Python, consulte [Enviar telemetría de feature flags][7].
-- Para configuraciones respaldadas por Agent que utilizan la ruta de activación heredada, `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true` está configurado en su aplicación.
-- Su tracer del lado del servidor cumple con la versión mínima para el soporte de métricas de evaluación de feature flags:
+- Para entornos sin servidor de Java, Node.js y Python, consulte [Enviar telemetría de marcadores][7].
+- Su aplicación utiliza las versiones de SDK en las [guías de introducción al servidor][1] o posteriores.
 
-| Lenguaje | Versión mínima del tracer |
-| -------- | ---------------------- |
-| .NET     | 3.44.0                 |
-| Go       | 2.8.0                  |
-| Java     | 1.62.0                 |
-| Node.js  | 5.99.0                 |
-| PHP      | 1.21.1                 |
-| Python   | 4.7.0                  |
-| Ruby     | 2.32.0                 |
+La entrega Agentless y esta métrica utilizan rutas independientes. Un SDK que utiliza la entrega Agentless aún puede emitir la métrica. Configure la ruta OTLP requerida a través de un Datadog Agent o una configuración de telemetría serverless compatible.
 
-La entrega de configuración Agentless y esta métrica utilizan rutas independientes. Un SDK sin agente puede emitir la métrica cuando configura la ruta OTLP requerida a través de una configuración de telemetría sin servidor o respaldada por un Agent compatible.
+Mantenga la fuente de configuración de flags existente de la aplicación. Habilitar las métricas no requiere la entrega mediante el Agent. No agregue `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED`; puede cambiar una aplicación de la entrega Agentless a la entrega mediante el Agent cuando no se establece ninguna fuente explícitamente.
 
 ## Paso 1: Configure un receptor OTLP {#step-1-configure-an-otlp-receiver}
 
-Las métricas de evaluación de feature flags se emiten a través de OpenTelemetry (OTLP). Para implementaciones respaldadas por el Datadog Agent, habilite el receptor OTLP del Datadog Agent, que está desactivado de forma predeterminada. Para obtener instrucciones de configuración, consulte [Configurar el punto de conexión OTLP del Agent][2]. Para implementaciones sin servidor sin Agent, utilice la ruta OTLP o de métricas personalizadas admitida por su configuración de Serverless Monitoring.
+Las métricas de evaluación de feature flags se emiten a través de OpenTelemetry (OTLP). Para implementaciones que envían métricas a través de un Datadog Agent, habilite el OTLP receiver del Agent, que está desactivado de forma predeterminada. Para obtener instrucciones de configuración, consulte [Set Up the Agent's OTLP Endpoint][2]. Para implementaciones sin servidor sin Agent, utilice la ruta OTLP o de métricas personalizadas admitida por su configuración de Serverless Monitoring.
 
 Solo necesita habilitar el protocolo que utiliza su aplicación (gRPC en el puerto 4317, o HTTP en el puerto 4318).
 
@@ -57,7 +50,7 @@ Solo necesita habilitar el protocolo que utiliza su aplicación (gRPC en el puer
 
 ## Paso 2: Configure su aplicación {#step-2-configure-your-application}
 
-Para las combinaciones compatibles de tracer y modo de entrega, excepto Java, configure la siguiente variable de entorno además de la [configuración de feature flags del lado del servidor][1] estándar. Para Java, `DD_METRICS_OTEL_ENABLED` no tiene efecto; consulte la sección [Java: Añada las dependencias del SDK de OpenTelemetry](#java-add-the-opentelemetry-sdk-dependencies) en su lugar.
+Para las combinaciones compatibles de tracer y modo de entrega, excepto Java, configure la siguiente variable de entorno además de la [configuración de marcadores del lado del servidor][1] estándar. Para Java, `DD_METRICS_OTEL_ENABLED` no tiene efecto; consulte la sección [Java: Añada las dependencias del SDK de OpenTelemetry](#java-add-the-opentelemetry-sdk-dependencies) en su lugar.
 
 {{< code-block lang="bash" >}}
 # Enable flag evaluation metrics
@@ -66,13 +59,13 @@ DD_METRICS_OTEL_ENABLED=true
 
 ### Java: Añada las dependencias del SDK de OpenTelemetry {#java-add-the-opentelemetry-sdk-dependencies}
 
-El proveedor de Java registra `feature_flag.evaluations` a través del SDK de OpenTelemetry y lo exporta a través de OTLP, por lo que las dependencias `opentelemetry-sdk-metrics` y `opentelemetry-exporter-otlp` deben estar en el classpath de su aplicación. Añádalas junto con sus [dependencias de feature flags de Java][6]. Importe la BOM de OpenTelemetry para que la API y el SDK de OpenTelemetry permanezcan en la misma versión:
+El proveedor de Java registra `feature_flag.evaluations` a través del SDK de OpenTelemetry y lo exporta a través de OTLP, por lo que las dependencias `opentelemetry-sdk-metrics` y `opentelemetry-exporter-otlp` deben estar en el classpath de su aplicación. Añádalas junto con sus [dependencias de marcadores de Java][6]. Importe la BOM de OpenTelemetry para que la API y el SDK de OpenTelemetry permanezcan en la misma versión:
 
 {{< tabs >}}
 {{% tab "Gradle (Groovy)" %}}
 {{< code-block lang="groovy" filename="build.gradle" >}}
 dependencies {
-    implementation platform('io.opentelemetry:opentelemetry-bom:1.47.0')
+    implementation platform('io.opentelemetry:opentelemetry-bom:1.66.0')
     implementation 'io.opentelemetry:opentelemetry-sdk-metrics'
     implementation 'io.opentelemetry:opentelemetry-exporter-otlp'
 }
@@ -82,7 +75,7 @@ dependencies {
 {{% tab "Gradle (Kotlin)" %}}
 {{< code-block lang="kotlin" filename="build.gradle.kts" >}}
 dependencies {
-    implementation(platform("io.opentelemetry:opentelemetry-bom:1.47.0"))
+    implementation(platform("io.opentelemetry:opentelemetry-bom:1.66.0"))
     implementation("io.opentelemetry:opentelemetry-sdk-metrics")
     implementation("io.opentelemetry:opentelemetry-exporter-otlp")
 }
@@ -96,7 +89,7 @@ dependencies {
         <dependency>
             <groupId>io.opentelemetry</groupId>
             <artifactId>opentelemetry-bom</artifactId>
-            <version>1.47.0</version>
+            <version>1.66.0</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -174,7 +167,6 @@ services:
 
   app-go:
     environment:
-      - DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true
       - DD_METRICS_OTEL_ENABLED=true
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://datadog-agent:4318
     depends_on:
@@ -230,3 +222,4 @@ La métrica `feature_flag.evaluations` es un contador con las siguientes etiquet
 [5]: /es/dashboards/
 [6]: /es/feature_flags/server/java/#installation
 [7]: /es/feature_flags/implementation_patterns/serverless/#send-feature-flag-telemetry
+[8]: /es/feature_flags/guide/server_evaluation_events/

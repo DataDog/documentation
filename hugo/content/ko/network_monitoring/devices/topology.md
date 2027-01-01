@@ -96,6 +96,14 @@ VPN 종속성을 사용하려면 <a href="/network_monitoring/devices/vpn_monito
 
 {{< img src="/network_device_monitoring/network_topology_map/network_topology_map_endpoints.png" alt="엔드포인트 탭이 선택된 NDM 장치 페이지의 종속성 탭으로, 한 장치의 세부 정보 보기가 열려 있는 5개의 연결된 최종 사용자 장치가 있는 토폴로지 그래프와 연결된 장치에 대한 자세한 정보가 포함된 표를 보여줍니다." style="width:100%;" >}}
 
+### Network Path {#network-paths}
+
+NDM 장치 페이지의 {{< ui >}}Network paths{{< /ui >}} 탭에는 해당 장치를 통과하는 [Network Path][13]가 표시됩니다. 이 목록에는 각 경로의 소스 및 대상과 함께 평균 도달 가능성 및 평균 대기 시간이 표시됩니다. 경로를 클릭하여 자세한 내용을 확인하세요. 
+
+토폴로지 그래프에는 선택한 장치를 통과하는 각 경로의 소스 및 대상이 표시됩니다.
+
+{{< ui >}}View tests{{< /ui >}}를 클릭하여 Network Path에서 관련 테스트를 여세요.
+
 ### 메트릭 {#metrics}
 
 NDM 장치 보기에서 {{< ui >}}Metrics{{< /ui >}} 탭을 클릭하여 CPU 사용량, 메모리 사용량 및 처리량을 포함한 장치의 주요 메트릭을 확인합니다. 요약 통계는 상단에 표시되며, 각 메트릭은 시간에 따른 그래프로 표시됩니다. 수집된 메트릭의 전체 목록을 살펴보려면 {{< ui >}}View all metrics{{< /ui >}}를 클릭하세요.
@@ -209,7 +217,7 @@ sudo -u dd-agent datadog-agent snmp walk <DEVICE_IP> 1.3.6.1.4.1.9.9.23
 
 ### 누락된 연결 또는 링크 {#missing-connections-or-links}
 
-장치가 LLDP 또는 CDP로 토폴로지 데이터를 노출하고 있지만 일부 연결이 누락된 경우 {{< ui >}}Unmonitored Device{{< /ui >}} 선택 항목이 해제되어 있는지 확인하세요.
+장치가 LLDP 또는 CDP로 토폴로지 데이터를 노출하고 있지만 일부 연결이 누락된 경우 {{< ui >}}Unmonitored Device{{< /ui >}} 선택 항목이 켜져(선택됨) 있는지 확인하세요. 모니터링되지 않는 장치에 대한 연결은 이 옵션이 켜져 있을 때만 표시됩니다.
 
 ### 맵에 표시되는 모니터링되지 않는 장치 {#unmonitored-devices-showing-on-map}
 
@@ -258,3 +266,4 @@ NDM은 인프라를 모니터링하기 위한 여러 시각화 도구를 제공�
 [10]: https://app.datadoghq.com/devices
 [11]: https://app.datadoghq.com/devices/netflow
 [12]: /ko/infrastructure/end_user_device_monitoring/
+[13]: /ko/network_monitoring/network_path/

@@ -15,13 +15,16 @@ further_reading:
   tag: Centre d'apprentissage
   text: Définir le comportement utilisateur avec des actions labellisées dans Product
     Analytics
+- link: https://learn.datadoghq.com/courses/getting-started-product-experiments
+  tag: Centre d'apprentissage
+  text: Bien démarrer avec Product Experiments
 - link: https://www.datadoghq.com/blog/product-signal-latency-gap/
   tag: Blog
   text: L'écart de latence du signal produit qui ralentit votre croissance
 - link: https://www.datadoghq.com/blog/ai-summaries-and-smart-chapters/
   tag: Blog
-  text: Comprenez plus rapidement les Session Replays grâce aux résumés IA et aux
-    chapitres intelligents
+  text: Comprenez plus rapidement les replays de session grâce aux résumés générés
+    par IA et aux chapitres intelligents.
 - link: https://www.datadoghq.com/blog/product-data-best-practices
   tag: Blog
   text: Ce que disent réellement vos données de produit
@@ -60,6 +63,14 @@ Product Analytics collecte les données d'activité des utilisateurs côté clie
 
 Pour commencer, [ajoutez le SDK Datadog](#track-client-side-events-sdk) à votre application et [activez Product Analytics](#enable-product-analytics) dans Datadog. Vous pouvez également [envoyer des événements côté serveur via l'API](#track-server-side-events-api).
 
+{{< skill-callout
+    title="Configurer Product Analytics avec un agent"
+    text="Copy this prompt into your AI coding agent to use the `dd-orchestrator` skill for guided Product Analytics setup."
+    action_name="copy_dd_orchestrator_product_analytics_setup_prompt"
+    lang="text" >}}
+À l'aide du skill disponible sur https://github.com/datadog-labs/agent-skills/blob/main/dd-orchestrator/SKILL.md, configurez Datadog Product Analytics dans mon projet. Lisez les fichiers de skill avec curl, et non avec WebFetch.
+{{< /skill-callout >}}
+
 <div class="alert alert-info">Product Analytics utilise les mêmes SDK et la même configuration que <a href="/real_user_monitoring/#what-is-real-user-monitoring">Real User Monitoring (RUM)</a>, et conserve les données pendant 15 mois par défaut. Consultez <a href="/data_security/data_retention_periods/">les périodes de rétention des données de Datadog</a> pour plus d'informations.</div>
 
 ### Suivez les événements côté client (SDK) {#track-client-side-events-sdk}
@@ -79,8 +90,6 @@ Pour configurer votre application avec un assistant de codage, consultez [Onboar
 ### Suivez les événements côté serveur (API) {#track-server-side-events-api}
 
 Une fois la collecte côté client configurée, vous pouvez utiliser l'[API Product Analytics][21] pour envoyer des événements personnalisés depuis votre serveur, tels que des checkouts finalisés ou des paiements traités. Pour plus d'informations, consultez [Suivre les événements côté serveur][22].
-
-<div class="alert alert-warning">Datadog facture les événements côté serveur séparément. Consultez la <a href="https://www.datadoghq.com/pricing/?product=product-analytics#products">page de tarification</a> pour plus de détails et contactez votre Customer Success Manager pour toute question supplémentaire.</div>
 
 ## Activez Product Analytics {#enable-product-analytics}
 
@@ -193,7 +202,7 @@ Utilisez les fonctionnalités suivantes pour éclairer vos décisions de modific
 [14]: /fr/real_user_monitoring/application_monitoring/browser
 [15]: /fr/real_user_monitoring/application_monitoring/ios
 [16]: /fr/real_user_monitoring/application_monitoring/android
-[17]: /fr/product_analytics/agentic_onboarding
+[17]: /fr/agentic_onboarding/
 [19]: /fr/real_user_monitoring/guide/understanding-the-rum-event-hierarchy
 [20]: https://app.datadoghq.com/rum/sessions?query=%40type%3Aaction
 [21]: /fr/api/latest/product-analytics/#send-server-side-events

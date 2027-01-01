@@ -12,8 +12,8 @@ title: Guides sur les intégrations
 ---
 {{< header-list header="Guides généraux" >}}
     {{< nextlink href="integrations/guide/requests" tag=" documentation" >}}Demander des intégrations Datadog{{< /nextlink >}}
-    {{< nextlink href="/integrations/guide/reference-tables/" tag=" Documentation" >}}Ajouter des métadonnées personnalisées avec des tables de référence{{< /nextlink >}}
-    {{< nextlink href="source_code" tag=" Documentation" >}}Intégration du code source de Datadog{{< /nextlink >}}
+    {{< nextlink href="/integrations/guide/reference-tables/" tag=" Documentation" >}}Ajouter des métadonnées personnalisées avec des Reference Tables{{< /nextlink >}}
+    {{< nextlink href="source_code" tag=" Documentation" >}}Source Code Integration de Datadog{{< /nextlink >}}
     {{< nextlink href="integrations/guide/high_availability" tag=" Documentation" >}}Prise en charge de la haute disponibilité (HA) du Datadog Agent{{< /nextlink >}}
     {{< nextlink href="integrations/guide/cloud-metric-delay" tag=" cloud" >}}Délai des métriques cloud{{< /nextlink >}}
     {{< nextlink href="integrations/guide/add-event-log-files-to-the-win32-ntlogevent-wmi-class" tag=" Windows" >}}Ajouter des fichiers de log d'événements à la `Win32_NTLogEvent` classe WMI{{< /nextlink >}}
@@ -35,19 +35,23 @@ title: Guides sur les intégrations
     {{< nextlink href="integrations/guide/microsoft_teams_troubleshooting" tag=" Microsoft Teams" >}}Dépannage de Microsoft Teams{{< /nextlink >}}
     {{< nextlink href="integrations/guide/microsoft_teams_migrate_legacy_connectors" tag=" Microsoft Teams" >}}Migrer depuis les connecteurs Office 365 dans Microsoft Teams{{< /nextlink >}}
     {{< nextlink href="integrations/guide/slack-actions" tag=" Slack" >}}Actions Slack pour les incidents, On-Call, les monitors, les dashboards, les workflows et les comptes{{< /nextlink >}}
+    {{< nextlink href="integrations/guide/slack-message-storage" tag=" Slack" >}}Stockage des messages Slack{{< /nextlink >}}
 {{< /header-list >}}
 
 {{< header-list header="Guides AWS" >}}
     {{< nextlink href="getting_started/integrations/aws/" tag=" AWS" >}}Configuration automatique de l'intégration AWS avec CloudFormation{{< /nextlink >}}
+    {{< nextlink href="integrations/guide/aws-agent-installation" tag=" AWS" >}}Installer l'instrumentation Datadog via l'intégration AWS{{< /nextlink >}}
+    {{< nextlink href="integrations/guide/aws-agent-installation-technical-reference" tag=" AWS" >}}Référence technique de l'instrumentation de l'intégration AWS{{< /nextlink >}}
     {{< nextlink href="integrations/guide/aws-terraform-setup" tag=" AWS" >}}Configuration automatique de l'intégration AWS avec Terraform{{< /nextlink >}}
     {{< nextlink href="integrations/guide/aws-organizations-setup" tag=" AWS" >}}Configuration multi-comptes de l'intégration AWS pour Organizations{{< /nextlink >}}
     {{< nextlink href="integrations/guide/aws-manual-setup" tag=" AWS" >}}Configuration manuelle de l'intégration AWS{{< /nextlink >}}
     {{< nextlink href="integrations/guide/aws-integration-troubleshooting" tag=" AWS" >}}Dépannage de l'intégration AWS{{< /nextlink >}}
     {{< nextlink href="integrations/guide/aws-metric-name-filters" tag=" AWS" >}}Configurer les filtres de noms de métriques AWS avec l'API{{< /nextlink >}}
     {{< nextlink href="integrations/guide/monitor-your-aws-billing-details" tag=" AWS" >}}Surveiller votre facture AWS{{< /nextlink >}}
-    {{< nextlink href="integrations/guide/aws-service-quotas" tag=" AWS" >}}Surveillez les quotas de service AWS{{< /nextlink >}}
-    {{< nextlink href="integrations/guide/error-datadog-not-authorized-sts-assume-role" tag=" AWS" >}}Erreur : Datadog is not authorized to perform sts:AssumeRole{{< /nextlink >}}
-    {{< nextlink href="integrations/guide/aws-cloudwatch-metric-streams-with-kinesis-data-firehose" tag=" AWS" >}}Flux de métriques AWS CloudWatch avec Amazon Data Firehose{{< /nextlink >}}
+    {{< nextlink href="integrations/guide/aws-asg-spot-assessment" tag=" AWS" >}}Évaluer les groupes AWS Auto Scaling pour la migration vers Spot{{< /nextlink >}}
+    {{< nextlink href="integrations/guide/aws-service-quotas" tag=" AWS" >}}Surveiller les quotas de service AWS{{< /nextlink >}}
+    {{< nextlink href="integrations/guide/error-datadog-not-authorized-sts-assume-role" tag=" AWS" >}}Erreur : Datadog is not authorized to perform sts:AssumeRole{{< /nextlink >}}
+    {{< nextlink href="integrations/guide/aws-cloudwatch-metric-streams-with-kinesis-data-firehose" tag=" AWS" >}}AWS CloudWatch Metric Streams avec Amazon Data Firehose{{< /nextlink >}}
     {{< nextlink href="integrations/guide/amazon_cloudformation" tag=" AWS" >}}Utilisation d'Amazon CloudFormation{{< /nextlink >}}
     {{< nextlink href="integrations/guide/events-from-sns-emails" tag=" AWS" >}}Créer des événements Datadog à partir d'e-mails Amazon SNS{{< /nextlink >}}
     {{< nextlink href="integrations/guide/aws-integration-and-cloudwatch-faq" tag=" AWS" >}}FAQ sur l'intégration AWS et CloudWatch{{< /nextlink >}}

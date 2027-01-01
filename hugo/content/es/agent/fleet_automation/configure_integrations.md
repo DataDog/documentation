@@ -17,10 +17,9 @@ Fleet Automation puede implementar, actualizar y eliminar archivos de configurac
 
 ## Requisitos previos {#prerequisites}
 
-- [Remote Configuration][2] habilitada para su organización y la clave de API del Agent
-- [Actualizaciones remotas][7] habilitadas en cada Agent de VM de destino (`remote_updates: true`)
-- Agent versión 7.76 o posterior. Para actualizar sus Agents, consulte [Upgrade Agents][6].
-- VMs de Linux (instaladas con el script de instalación o el rol de Ansible de Datadog) o VMs de Windows
+- [Remote Configuration][2] habilitada para su organización y para la clave de API que utilizan sus Agents. Ambas están habilitadas de forma predeterminada.
+- Agent de la versión 7.73 o posterior (7.76 o posterior si la configuración de integración utiliza secrets). Para actualizar sus Agents, consulte [Upgrade Agents][6].
+- VMs de Linux (instaladas con el script de instalación o Ansible Datadog Role) o VMs de Windows.
 
 <div class="alert alert-info">
 La configuración de integraciones en Agents en cargas de trabajo en contenedores no es compatible.
@@ -33,8 +32,6 @@ Fleet Automation admite la configuración de integraciones listas para usar que 
 Las verificaciones personalizadas **no** son compatibles.
 
 ## Configure integraciones en múltiples Agents {#configure-integrations-across-multiple-agents}
-
-<div class="alert alert-tip">A medida que avanza por el asistente de configuración, el panel <strong>Configuration Summary</strong> muestra el contexto actual de los Agents seleccionados. Utilice esto para verificar cómo afectaría un cambio a un Agent mediante la vista previa de las diferencias de configuración en un Agent específico dentro del contexto.</div>
 
 1. En Fleet Automation, abra la pestaña [{{< ui >}}Configuration{{< /ui >}}][3] y haga clic en {{< ui >}}Configure Agents{{< /ui >}}.
 1. Defina el contexto de la configuración para los Agents de destino. Filtre por información de servidor o etiquetas para dirigirse a un grupo específico.
@@ -50,6 +47,8 @@ Las verificaciones personalizadas **no** son compatibles.
     - {{< ui >}}Delete{{< /ui >}}. Haga clic en {{< ui >}}Select a File to Delete{{< /ui >}}.
 
     <div class="alert alert-tip">Alterne entre el modo <strong>Visual</strong> y <strong>YAML</strong> al completar la configuración de la integración. Use el modo <strong>YAML</strong> para pegar YAML directamente.</div>
+
+    <div class="alert alert-tip">Para comprobar cómo afectan sus cambios a un Agent específico, previsualice el diff de configuración en el panel <strong>Configuration Summary</strong>.</div>
 
 1. Revise el plan de implementación. Fleet Automation genera las diferencias de configuración para cada Agent afectado para que pueda verificar los cambios exactos.
 1. Haga clic en {{< ui >}}Deploy Configuration{{< /ui >}} para iniciar la implementación. Siga el progreso desde la [página de Deployments][4].
@@ -78,4 +77,3 @@ Cada operación aplica los cambios al archivo de configuración `conf.d` de la i
 [4]: https://app.datadoghq.com/fleet/deployments
 [5]: https://www.rfc-editor.org/rfc/rfc7386
 [6]: /es/agent/fleet_automation/upgrade_agents/
-[7]: /es/agent/guide/setup_remote_config/#enable-remote-agent-management

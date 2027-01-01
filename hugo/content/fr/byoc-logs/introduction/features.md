@@ -2,7 +2,7 @@
 aliases:
 - /fr/cloudprem/introduction/features/
 description: Découvrez quelles fonctionnalités de Datadog Log Explorer sont prises
-  en charge dans BYOC Logs
+  en charge dans BYOC for Logs
 further_reading:
 - link: https://www.datadoghq.com/blog/byoc-cross-cluster-queries/
   tag: Blog
@@ -12,7 +12,7 @@ title: Fonctionnalités prises en charge
 ---
 ## Présentation {#overview}
 
-Datadog BYOC (Bring Your Own Cloud) Logs apporte les principales fonctionnalités de Log Explorer à votre environnement auto-hébergé. Cette page présente les fonctionnalités disponibles, note les différences éventuelles avec la plateforme SaaS et vous aide à planifier vos workflows de logs.
+Datadog BYOC (Bring Your Own Cloud) for Logs apporte les principales fonctionnalités de Log Explorer à votre environnement auto-hébergé. Cette page présente les fonctionnalités disponibles, note les différences éventuelles avec la plateforme SaaS et vous aide à planifier vos workflows de logs.
 
 ## Fonctionnalités prises en charge {#supported-features}
 
@@ -27,11 +27,12 @@ Datadog BYOC (Bring Your Own Cloud) Logs apporte les principales fonctionnalité
 - Téléchargement au format CSV
 - Pagination
 - Notebooks (Preview)
+- [Requêtes DDSQL dans les Notebooks][2] (Preview)
 
 ### Dashboards et monitors {#dashboards-and-monitors}
 
-- Dashboards avec des données de BYOC Logs
-- Monitors de logs sur les index de BYOC Logs
+- Dashboards avec des données BYOC
+- Moniteurs de logs sur les index BYOC
 
 ### Gestion des index {#index-management}
 
@@ -43,9 +44,9 @@ Datadog BYOC (Bring Your Own Cloud) Logs apporte les principales fonctionnalité
 
 ### Corrélation {#correlation}
 
-- Corrélation entre un log dans BYOC Logs et des métriques envoyées au SaaS Datadog
-- Corrélation entre un log dans BYOC Logs et des traces envoyées au SaaS Datadog
-- Corrélation entre un log dans BYOC Logs et des processus envoyés au SaaS Datadog
+- Corrélation entre un log dans BYOC et des métriques envoyées au SaaS Datadog
+- Corrélation entre un log dans BYOC et des traces envoyées au SaaS Datadog
+- Corrélation entre un log dans BYOC et des processus envoyés au SaaS Datadog
 
 ### Traitement {#processing}
 
@@ -57,11 +58,11 @@ Datadog BYOC (Bring Your Own Cloud) Logs apporte les principales fonctionnalité
 - Bits Investigation (Preview)
 - MCP Server (Preview)
 
-<div class="alert alert-info">Bits Investigation et MCP Server sont en préversion. Les requêtes que ces fonctionnalités exécutent sur les données BYOC Logs peuvent avoir des performances réduites.</div>
+<div class="alert alert-info">Bits Investigation et le serveur MCP ont le statut Preview. Les requêtes que ces fonctionnalités exécutent sur les données BYOC peuvent présenter des performances réduites.</div>
 
 ## Fonctionnalités non prises en charge {#unsupported-features}
 
-BYOC Logs ne prend pas en charge les fonctionnalités suivantes :
+BYOC ne prend pas en charge les fonctionnalités suivantes :
 
 - SIEM
 - Watchdog
@@ -74,11 +75,12 @@ BYOC Logs ne prend pas en charge les fonctionnalités suivantes :
 - Requête CIDR
 - Regroupement par transactions
 - Fonctionnalités de requête avancées :
-  - Champs calculés
+  - Champs calculés, y compris les champs calculés en ligne dans les requêtes DDSQL
   - Extraction Grok (parsing au moment de la requête)
 
-## Pour aller plus loin
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /fr/api/latest/logs-restriction-queries/
+[2]: /fr/byoc-logs/guides/query_logs_with_ddsql/

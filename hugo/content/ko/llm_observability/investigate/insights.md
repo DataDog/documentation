@@ -1,27 +1,34 @@
 ---
-description: Agent Observability Insights는 기존 트레이스에서 반복되는 비용 및 신뢰성 문제를 식별하고 수정 사항을
-  제안합니다.
+description: Agent Observability Insights는 기존 트레이스에서 반복되는 비용 및 신뢰성 문제를 식별하고, 인사이트
+  유형에 따라 수정 사항을 제안합니다.
 further_reading:
 - link: /llm_observability/investigate/cost/
-  tag: 문서
+  tag: 설명서
   text: LLM 비용 모니터링하기
 - link: /llm_observability/investigate/evaluations/
-  tag: 문서
+  tag: 설명서
   text: LLM 애플리케이션 평가하기
 - link: /llm_observability/build_with_ai/mcp_server/
-  tag: 문서
+  tag: 설명서
   text: AI 에이전트를 Agent Observability에 연결하기
+- link: https://www.datadoghq.com/blog/improving-insights-agent-observability/
+  tag: 블로그
+  text: Insights를 사용하여 Insights를 구동하는 에이전트를 개선하는 방법
+- link: https://www.datadoghq.com/blog/automate-improvements-datadog-agent-observability/
+  tag: 블로그
+  text: Datadog Agent Observability에서 에이전트 개선 루프 자동화
 title: 인사이트
 ---
 ## 개요 {#overview}
 
 Agent Observability Insights는 Agent Observability가 애플리케이션으로부터 수신한 트레이스를 자동으로 분석하여 반복되는 비용 및 신뢰성 문제를 찾습니다. 인사이트를 사용하여 트레이스를 하나씩 검토하지 않고도 수정할 항목의 우선순위를 지정하세요.
 
-각 인사이트에는 다음이 포함됩니다.
+{{< youtube id="XrgRDH0LOLc" title="Datadog Agent Observability Insights로 AI 에이전트 품질 문제 찾기 및 수정" >}}
+<br/>
 
-- 반복되는 동작을 설명하는 근본 원인
-- 영향을 받는 호출 또는 세션을 기반으로 한 영향 평가
-- 발견 사항을 뒷받침하는 트레이스 및 스팬 증거
+각 인사이트에는 반복되는 동작을 설명하는 근본 원인과 해당 결과를 뒷받침하는 트레이스 및 스팬 증거가 포함되어 있습니다. 인사이트 유형에 따라 인사이트에는 다음이 포함될 수도 있습니다:
+
+- 복구 가능한 지출 또는 영향을 받는 호출이나 세션 수와 같은 영향 평가
 - 권장 수정 사항 및 이를 검증하는 방법
 
 <div class="alert alert-info">인사이트는 추가 구성이 필요하지 않습니다. Datadog은 애플리케이션이 이미 Agent Observability로 전송한 트레이스를 분석합니다.</div>
@@ -39,35 +46,94 @@ Datadog은 동일한 근본 원인을 가진 발견 사항을 하나의 인사�
 | 비용 | 비효율적인 프롬프트 캐싱 | 공급자 캐시에 적중하지 않아 입력 토큰 비용을 증가시키는 재사용 가능한 프롬프트 콘텐츠입니다. |
 | 비용 | 대규모 도구 결과 | 이후 모델 요청에 불필요한 콘텐츠를 추가하고 토큰 사용량이나 컨텍스트 부담을 증가시키는 도구 결과입니다. |
 | 비용 | 장황한 모델 출력 | 태스크에 필요한 것보다 더 많은 출력 토큰을 사용하는 모델 응답 또는 추론입니다. |
+| 비용 | 프런티어 모델 사이징 | 저비용 대안 테스트가 필요한 프리미엄 모델에 대한 지출. |
+| 신뢰성 | 도구 호출 오류 | 작업을 차단하거나, 결과를 저하시키거나, 복구 작업을 추가하는 공통 원인을 가진 반복적인 도구 실패. |
 | 신뢰성 | 도구 호출 재시도 루프 | 거의 동일한 인수를 사용하고 진전이 없는 동일한 도구에 대한 반복적인 호출입니다. |
 | 신뢰성 | 프롬프트 규칙 위반 | 프롬프트, 스킬 또는 도구 설명의 명시적 규칙을 위반하는 Agent 동작입니다. |
+| 신뢰성 | 모델 지원 중단 | 모델 제공업체가 종료 날짜를 발표한 후에도 애플리케이션이 계속 호출하는 모델. |
+
+### 프런티어 모델 사이징 {#frontier-model-sizing}
+
+프런티어 모델 사이징은 프리미엄 모델 대신 저비용 모델을 테스트하여 잠재적인 비용 절감이 가능한 애플리케이션을 식별합니다. 이 인사이트를 사용하여 가장 많은 비용이 발생하는 워크로드부터 모델 평가의 우선순위를 지정합니다.
+
+인사이트는 다음을 보여줍니다.
+
+- 프리미엄 모델에서 관찰된 총지출과 일일 평균 지출, 그리고 애플리케이션에서 측정된 LLM 비용 중 프리미엄 모델이 차지하는 비중
+- 모델 및 작업별 분석과 해당 모델이 수행하는 작업을 보여주는 대표 트레이스
+- 사용량은 변경되지 않고 모델 비용이 80% 저렴한 시나리오에서의 예상 일일 절감액
+
+절감 시나리오는 관찰된 비용을 사용합니다. 이 시나리오가 저비용 모델이 동일한 품질 요구 사항을 충족한다는 점을 입증하지는 않습니다. 지출 합계에는 비용 데이터가 없는 호출이 제외됩니다. 이 인사이트는 이러한 적용 범위 제한을 설명합니다.
+
+관찰된 작업의 샘플에서 저비용 모델을 테스트합니다. 기존 모델과 답변 품질, 작업 완료 여부, 응답 시간, 완료된 작업당 비용을 비교합니다. 저비용 모델이 요구 사항을 충족하는 경우 사용을 확대합니다.
+
+### 도구 호출 오류 {#tool-call-errors}
+
+도구 호출 오류 인사이트는 공통된 원인으로 인해 동일한 도구 작업에서 반복되는 실패를 식별합니다. 예로는 잘못된 인수, 액세스 실패, 시간 초과, 속도 제한, 사용할 수 없는 종속성 등이 있습니다. 재시도 루프가 형성되지 않아도 하나의 트레이스 안에서 또는 여러 트레이스에 걸쳐 서로 다른 입력으로 실패가 발생할 수 있습니다.
+
+이 인사이트는 실패한 도구와 작업, 공통 트리거, 분석 기간 동안 실패한 호출 수와 영향을 받은 트레이스 수, 연결된 예시를 보여줍니다. 또한 에이전트가 복구되었는지, 품질이 저하된 결과를 반환했는지, 아니면 작업을 완료하지 못했는지 설명합니다. Datadog은 스팬 오류와 반환된 도구 콘텐츠의 오류를 모두 확인합니다.
+
+성공적인 복구가 뒤따르는 일시적인 단일 오류는 해당하지 않습니다. 복구로 인해 작업이 추가되거나 결과가 지연되는 경우 반복적인 실패가 해당될 수 있습니다.
+
+인수 유효성 검사 수정, 필요한 권한 구성, 도구의 속도 제한 처리 방식 변경 등 원인에 맞는 권장 수정 사항을 적용합니다. 영향을 받은 요청을 재생하고 오류가 더 이상 발생하지 않으며 작업이 성공하는지 확인합니다.
+
+### 모델 지원 중단 {#model-deprecations}
+
+모델 지원 중단 인사이트는 공급자가 종료 날짜를 발표한 후에도 애플리케이션이 계속 호출하는 모델을 식별합니다. Datadog은 애플리케이션이 해당 모델에 지출하는 비용과 관계없이 이 인사이트를 발생시킵니다.
+
+**Announced deprecations** 표에는 지원 중단된 각 모델이 종료일이 빠른 순서로 나열되어 있습니다. 표에는 다음 열이 포함되어 있습니다.
+
+- **Provider**: 모델 제공업체
+- **Model**: 지원 중단된 모델
+- **Shutdown date**: 제공업체가 발표한 종료일
+- **Calls**: 분석 기간 동안 해당 모델을 호출한 횟수
+- **Status**: 종료까지 남은 시간으로, `<N> days left`으로 표시됩니다. 모델이 이미 종료된 경우에는 `Shut down on <DATE>`로 표시됩니다.
+
+Datadog은 OpenAI와 Anthropic이 발표하는 종료일을 확인합니다. 표 뒤의 적용 범위 참고 사항은 Datadog이 호출을 집계한 방식과 표에서 제외된 지원 중단 모델의 이름을 명시합니다.
+
+Datadog은 분석 기간 종료 시점을 기준으로 가장 빠른 종료일에 따라 심각도를 설정합니다.
+
+- **High**: 모델이 이미 종료되었거나 30일 이내에 종료됨
+- **Medium**: 모델이 90일 이내에 종료됨
+- **Low**: 가장 빠른 종료일까지 90일 넘게 남음
+
+모델 지원 중단 인사이트에는 영향 평가가 포함되지 않습니다. 인사이트에 권장 수정 사항이 포함된 경우, 해당 수정 사항은 각 지원 중단 모델에 대해 변경해야 할 호출 사이트를 나열합니다. 제공업체가 대체 모델을 지정하는 경우, 수정 사항에 해당 모델도 포함됩니다.
+
+지원 중단 모델의 종료일 이전에 각 호출 사이트를 지원되는 모델로 마이그레이션하고, 대체 모델에서 품질, 지연 시간, 비용을 검증합니다.
 
 ## 영향 및 증거 이해 {#understand-impact-and-evidence}
 
-유형에 따라 비용 인사이트는 절감 가능한 예상 비용 또는 사용 가능한 결과를 생성하지 못한 모델 작업의 정확한 비용을 보여줍니다. 신뢰성 인사이트는 문제의 영향을 받은 것으로 확인된 호출 또는 세션을 보여줍니다.
+유형에 따라 비용 인사이트는 절감 가능한 예상 비용 또는 사용 가능한 결과를 생성하지 못한 모델 작업의 정확한 비용을 보여줍니다. 신뢰성 인사이트는 문제의 영향을 받은 것으로 확인된 호출 또는 세션을 보여줍니다. 모델 지원 중단 인사이트는 영향을 받는 호출이나 세션 대신 지원 중단된 모델과 가장 빠른 종료일을 보여줍니다.
 
 연결된 트레이스 및 스팬을 열어 증거와 명시된 근본 원인을 비교하세요. 조사 추적은 발견 사항이 도출된 단계와 뒷받침하는 증거를 보여줍니다.
+
+### 낭비된 지출 {#wasted-spend}
+
+일부 신뢰성 인사이트는 낭비된 지출도 보여줍니다. 이는 문제로 인해 사용할 수 없게 된 LLM 작업에서 관찰된 비용입니다. 여기에는 이후 재시도가 성공하더라도 폐기된 응답이 포함될 수 있습니다. 또한 어떤 작업도 사용 가능한 결과에 기여하지 못한 경우, 실패한 트레이스의 모든 모델 호출이 포함될 수 있습니다.
+
+Datadog은 영향을 받은 각 모델 호출을 한 번씩 집계하고 해당 금액을 근거가 되는 트레이스와 스팬에 연결합니다. 분석에서 샘플을 검토할 때, 해당 금액은 그 샘플에서 확인된 작업의 비용만 포함합니다. 이는 모든 애플리케이션 트래픽으로 외삽하지 않은, 관찰된 낭비의 하한선입니다. 또한 이 인사이트는 측정 금액의 범위를 제한하는 누락된 비용 데이터를 식별합니다.
+
+연결된 증거를 사용하여 폐기된 작업을 식별하고 인사이트에서 권장하는 수정 사항을 적용합니다. 영향을 받은 작업을 재생하여 해당 작업을 반복하지 않고도 사용 가능한 결과가 생성되는지 확인합니다. 애플리케이션별 개요는 [비용 개요의 낭비된 지출][3]을 참조하세요.
 
 ## 인사이트 검토 및 조치 {#review-and-act-on-insights}
 
 1. Datadog에서 [**AI Observability > Agent Observability > Insights**][1]로 이동합니다.
 2. 개요 및 필터를 사용하여 애플리케이션, 유형, 중증도, 상태 또는 영향별로 인사이트의 우선순위를 지정합니다.
 3. 인사이트를 열어 발견 사항을 검토합니다.
-4. 권장 수정 사항을 적용하고 검증합니다. **Fix with Bits** 또는 MCP 호환 코딩 에이전트를 사용할 수 있습니다. Work Management 읽기 및 쓰기 권한이 있으면 Jira 티켓이나 Linear 이슈를 생성하거나 연결할 수도 있습니다.
+4. 인사이트에 권장 수정 사항이 포함되어 있으면 이를 적용하고 검증합니다. **Fix with Bits** 또는 MCP 호환 코딩 에이전트를 사용할 수 있습니다. Work Management 읽기 및 쓰기 권한이 있으면 Jira 티켓이나 Linear 이슈를 생성하거나 연결할 수도 있습니다.
 5. 결정을 기록하려면 상태를 **For Review**, **In Progress**, **Completed** 또는 **Ignored**로 설정합니다. Datadog은 이후 분석에서 문제가 더 이상 발견되지 않으면 상태를 **Automatically Resolved**로 설정합니다.
 
 인사이트는 애플리케이션의 개요 페이지에 표시됩니다. 비용 인사이트는 관련 지출 옆의 **Cost** 페이지에도 표시됩니다.
 
 ## 코딩 에이전트와 함께 인사이트 사용 {#use-insights-with-a-coding-agent}
 
-[Datadog MCP Server][2]를 MCP 호환 코딩 에이전트에 연결하세요. 에이전트는 변경 사항을 구현하고 테스트하기 위해 인사이트의 근본 원인, 증거, 권장 수정 사항 및 검증 지침을 가져올 수 있습니다.
+[Datadog MCP Server][2]를 MCP 호환 코딩 에이전트에 연결하세요. 에이전트는 인사이트의 근본 원인과 증거를 검색하여 변경 사항을 구현하고 테스트할 수 있습니다. 인사이트에 권장 수정 사항과 검증 지침이 포함된 경우, 에이전트가 해당 내용도 검색할 수 있습니다.
 
 ### 인사이트 검토 및 수정 자동화 {#automate-insight-reviews-and-fixes}
 
-코딩 에이전트에서 반복 워크플로를 설정하여 인사이트를 검토하고 수정하세요. 예:
+코딩 에이전트에서 반복 워크플로를 설정하여 인사이트를 검토하고 수정하세요. 예를 들면 다음과 같습니다.
 
 ```text
-Use Datadog MCP to list Agent Observability insights with status `for_review` for `<ML_APP>`. Prioritize the returned Insights by severity. For each Insight, review the evidence, implement and validate the recommended fix, and update the insight status based on the result.
+Use Datadog MCP to list Agent Observability insights with status `for_review` for `<ML_APP>`. Prioritize the returned Insights by severity. For each Insight, review the evidence, implement and validate the recommended fix if the insight includes one, and update the insight status based on the result.
 ```
 
 ## 추가 자료 {#further-reading}
@@ -76,3 +142,4 @@ Use Datadog MCP to list Agent Observability insights with status `for_review` fo
 
 [1]: https://app.datadoghq.com/llm/insights
 [2]: /ko/llm_observability/build_with_ai/mcp_server/
+[3]: /ko/llm_observability/investigate/cost/#view-costs-in-agent-observability

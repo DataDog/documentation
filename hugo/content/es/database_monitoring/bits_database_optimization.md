@@ -17,7 +17,7 @@ further_reading:
     es más rápida
 title: Bits Database Optimization
 ---
-<div class="alert alert-info">Bits Database Optimization solo está disponible para PostgreSQL y MySQL. Para solicitar soporte para otro sistema de gestión de bases de datos, comuníquese con su representante de Datadog o con <a href="/help/">Datadog Support</a>.</div>
+<div class="alert alert-info">Bits Database Optimization está disponible para PostgreSQL, MySQL y SQL Server. Para solicitar soporte para otro sistema de gestión de bases de datos, comuníquese con su representante de Datadog o con <a href="/help/">Datadog Support</a>.</div>
 
 ## Descripción general {#overview}
 
@@ -48,13 +48,33 @@ Los candidatos a optimización se seleccionan automáticamente a partir de la te
 
 Las instancias incluidas en Continuous Optimizations se enumeran debajo del interruptor. Para eliminar una instancia, haga clic en el botón menos (**-**) en el lado derecho de su fila y luego haga clic en **Save**.
 
-{{< img src="database_monitoring/database_optimization_continuous_optimizations_toggle.png" alt="El panel de configuración de Bits Database Optimization, que muestra el interruptor de Continuous Optimizations y una lista de las instancias de base de datos incluidas con sus etiquetas." style="width:100%;">}}
+{{< img src="database_monitoring/database_optimization_continuous_optimizations_toggle.png" alt="El panel de configuración de Bits Database Optimization, que muestra el interruptor de Continuous Optimizations y una lista de las instancias de base de datos incluidas con sus tags." style="width:100%;">}}
 
 Cuando las optimizaciones continuas están habilitadas, Bits Database Optimization selecciona consultas elegibles de las instancias incluidas de forma continua hasta que se alcanza el límite de 50 consultas distintas por instancia de base de datos al mes. Las consultas se priorizan por la duración total de ejecución.
 
 Cada consulta analizada cuenta para este límite, incluso cuando no se encuentra ninguna optimización. Después de que una consulta ha sido analizada, no se vuelve a analizar en el mismo mes. El límite se restablece al inicio de cada mes (UTC).
 
 Bits Database Optimization tiene un precio basado en créditos de IA. Para obtener más detalles, consulte la [página de precios de créditos de IA][5].
+
+## SQL Server {#sql-server}
+
+### Requisitos {#requirements}
+
+Además de los [requisitos previos](#prerequisites), SQL Server requiere:
+
+- **Recopilación de esquemas** habilitada en cada instancia de SQL Server. La recopilación de esquemas está desactivada de forma predeterminada para SQL Server. Establezca `collect_schemas.enabled: true` en la configuración de la instancia. Consulte [Exploración de esquemas de base de datos][8].
+- **Optimizaciones continuas** activadas. Consulte [Habilitar optimizaciones continuas](#enable-continuous-optimizations). Las optimizaciones de SQL Server provienen solo de las optimizaciones continuas.
+
+Si las optimizaciones continuas ya están activadas, las instancias de SQL Server elegibles se incluyen automáticamente y utilizan créditos de AI. Para excluirlas, elimínelas de las instancias incluidas en el panel **Configure**.
+
+### Recomendado {#recommended}
+
+- **Datadog Agent 7.86 o superior.** Actualizar el Agent ayuda a que Bits Database Optimization produzca optimizaciones de mayor calidad para SQL Server.
+
+### Limitaciones {#limitations}
+
+- Las solicitudes de extracción automatizadas no están disponibles para SQL Server.
+- Las consultas que utilizan tablas temporales o variables de tabla no se analizan.
 
 ## Visualizar optimizaciones {#viewing-optimizations}
 
@@ -71,7 +91,7 @@ Para filtrar la lista de consultas por tipo de optimización, seleccione una opc
 El panel de optimización incluye un resumen del problema de la consulta, la consulta optimizada utilizada en la simulación y una visualización del Impacto en el rendimiento simulado.
 
 Explore la visualización del Impacto en el rendimiento simulado para obtener más detalles sobre las mejoras:
-  - Pase el cursor sobre el resumen de la mejora (por ejemplo, "96.9x más rápido") para ver los tiempos de ejecución antes y después, las lecturas lógicas y los bloques compartidos ensuciados. La tabla muestra el promedio, la mediana, el P95 y el máximo para cada métrica.
+  - Coloque el cursor sobre el resumen de mejora (por ejemplo, "96.9x más rápido") para ver los tiempos de ejecución antes y después, las lecturas lógicas y la actividad de escritura (bloques modificados para PostgreSQL, trabajo de escritura para MySQL o escrituras lógicas para SQL Server). La tabla muestra el promedio, la mediana, el P95 y el máximo para cada métrica.
   - Pase el cursor sobre cada elemento en la visualización para ver más detalles.
 
 {{< img src="database_monitoring/database_optimization_simulated_performance_impact.png" alt="Un ejemplo de visualización del Impacto en el rendimiento simulado, que muestra una consulta optimizada 96.9x más rápida." style="width:100%;">}}
@@ -100,3 +120,4 @@ Para revisar la PR de la corrección de optimización para su base de datos, sel
 [5]: https://www.datadoghq.com/pricing/?product=ai-credits#products
 [6]: /es/bits_ai/
 [7]: https://app.datadoghq.com/databases/optimizations
+[8]: /es/database_monitoring/schema_explorer/

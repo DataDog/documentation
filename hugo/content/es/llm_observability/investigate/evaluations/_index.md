@@ -16,9 +16,21 @@ title: Evaluaciones
 
 Agent Observability ofrece varias formas de admitir evaluaciones. Los evaluadores se pueden configurar navegando a [{{< ui >}}Agent Observability{{< /ui >}} > {{< ui >}}Evaluators{{< /ui >}}][8].
 
+### Evaluadores proporcionados por Datadog {#evaluators-provided-by-datadog}
+
+[Los evaluadores proporcionados por Datadog][16] verifican si su agente completó el objetivo del usuario y las tareas que asumió. Datadog los ejecuta por usted en sus trazas, sin configuración y sin una cuenta de proveedor de LLM.
+
 ### Evaluadores personalizados de LLM-as-a-judge {#custom-llm-as-a-judge-evaluators}
 
 Los [evaluadores personalizados de LLM-as-a-judge][1] le permiten definir su propia lógica de evaluación utilizando prompts en lenguaje natural. Puede crear evaluadores personalizados para evaluar criterios subjetivos u objetivos (como el tono, la utilidad o la veracidad) y ejecutarlos a escala en sus trazas y spans.
+
+### Proveedores de LLM {#llm-providers}
+
+Los evaluadores personalizados de LLM-as-a-judge se ejecutan en un modelo de una cuenta de proveedor de LLM que usted conecta. Consulte [Proveedores de LLM][16] para conocer los proveedores admitidos y cómo elegir uno.
+
+### Evaluadores de código {#code-evaluators}
+
+[Los evaluadores de código][15] ejecutan una función de JavaScript que usted escribe en sus spans, trazas o sesiones en lugar de llamar a un juez de LLM. Úselos para comprobaciones con una respuesta definida, como detectar resultados de herramientas vacíos o hacer coincidir palabras clave.
 
 ### Evaluadores gestionados {#managed-evaluators}
 
@@ -81,3 +93,5 @@ Agent Observability ofrece una [Export API][9] que puede utilizar para recuperar
 [12]: /es/security/sensitive_data_scanner/scanning_rules/library_rules/
 [13]: /es/llm_observability/investigate/evaluations/end_user_feedback
 [14]: /es/llm_observability/data_governance/access_control/
+[15]: /es/llm_observability/investigate/evaluations/code_evaluations
+[16]: /es/llm_observability/investigate/evaluations/llm_providers

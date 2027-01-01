@@ -30,7 +30,7 @@ La versión 7.52 y posteriores del Datadog Agent recopilan automáticamente dato
 ### Requisitos previos {#prerequisites}
 
 1. Los dispositivos tienen habilitado LLDP (Link Layer Discovery Protocol) y/o CDP (Cisco Discovery Protocol) con SNMP. Utilice el mismo protocolo en los dispositivos conectados para que puedan descubrirse entre sí. Generalmente se prefiere LLDP, ya que es una opción más común.
-2. Datadog Agent versión 7.52 o posterior está instalado.
+2. El Datadog Agent versión 7.52 o posterior está instalado.
 
 ## Opciones de navegación {#navigation-options}
 
@@ -95,6 +95,14 @@ La vista {{< ui >}}Network devices{{< /ui >}} muestra un gráfico de topología 
 La vista {{< ui >}}Endpoints{{< /ui >}} muestra un gráfico de topología junto a una tabla de dispositivos de usuario final y sus estados. Seleccione un punto de conexión en el gráfico para visualizar más detalles y acceder a él en [EUDM][12].
 
 {{< img src="/network_device_monitoring/network_topology_map/network_topology_map_endpoints.png" alt="La pestaña Dependencias en la página de dispositivo NDM, con la pestaña Puntos de conexión seleccionada, muestra un gráfico de topología con cinco dispositivos de usuario final conectados, de los cuales la vista de detalles de uno está abierta, además de una tabla con más información sobre los dispositivos conectados." style="width:100%;" >}}
+
+### Network Paths {#network-paths}
+
+La pestaña {{< ui >}}Network paths{{< /ui >}} en la página del dispositivo NDM muestra los [Network Paths][13] que pasan por el dispositivo. La lista muestra la fuente y el destino de cada ruta, junto con su alcanzabilidad promedio y latencia promedio. Haga clic en una ruta para ver más detalles. 
+
+El gráfico de topología muestra las fuentes y los destinos de cada ruta que pasa por el dispositivo seleccionado.
+
+Haga clic en {{< ui >}}View tests{{< /ui >}} para abrir las pruebas relacionadas en Network Path.
 
 ### Métricas {#metrics}
 
@@ -209,7 +217,7 @@ sudo -u dd-agent datadog-agent snmp walk <DEVICE_IP> 1.3.6.1.4.1.9.9.23
 
 ### Conexiones o enlaces faltantes {#missing-connections-or-links}
 
-Si su dispositivo está exponiendo datos de topología con LLDP o CDP pero faltan algunas de las conexiones, verifique que la selección {{< ui >}}Unmonitored Device{{< /ui >}} esté desactivada.
+Si su dispositivo está exponiendo datos de topología con LLDP o CDP pero faltan algunas de las conexiones, verifique que la selección {{< ui >}}Unmonitored Device{{< /ui >}} esté activada (marcada). Las conexiones a dispositivos no monitoreados solo se muestran cuando esta opción está activada.
 
 ### Dispositivos no monitoreados que aparecen en el mapa {#unmonitored-devices-showing-on-map}
 
@@ -258,3 +266,4 @@ NDM proporciona múltiples herramientas de visualización para hacer un seguimie
 [10]: https://app.datadoghq.com/devices
 [11]: https://app.datadoghq.com/devices/netflow
 [12]: /es/infrastructure/end_user_device_monitoring/
+[13]: /es/network_monitoring/network_path/

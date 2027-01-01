@@ -42,13 +42,38 @@ Puede [agregar etiquetas personalizadas a su span raíz][3], o utilizar las func
 
 {{< programming-lang lang="java" >}}
 
-Utilice la API del rastreador de Java para agregar etiquetas personalizadas a un span raíz y añadir información del usuario para que pueda hacer un seguimiento de las solicitudes autenticadas en la aplicación.
+A partir de dd-trace-java v1.48.0, el tracer de Java proporciona el método `User.setUser()`, que le permite monitorear y bloquear solicitudes autenticadas. Esta es la API recomendada.
 
-Las etiquetas de seguimiento de usuario se aplican en el span raíz y comienzan con el prefijo `usr` seguido del nombre del campo. Por ejemplo, `usr.name` es una etiqueta de seguimiento de usuario que rastrea el nombre del usuario.
+`User.setUser()` agrega el ID de usuario y los metadatos al tramo raíz local y realiza automáticamente el bloqueo de usuarios. Si el usuario está bloqueado, la llamada confirma la respuesta de bloqueo y lanza una `BlockingException`. No capture esta excepción en el código de su aplicación.
 
-**Nota**: Verifique que haya agregado [las dependencias necesarias a su aplicación][1].
+**Notas**:
+- Tanto el tracer de Java de Datadog como la dependencia `dd-trace-api` deben ser v1.48.0 o posterior. Verifique que haya agregado [las dependencias necesarias a su aplicación][1].
+- Las claves de metadatos se reportan como `usr.<key>`. Pase las claves sin el prefijo `usr.` (por ejemplo, `email`, no `usr.email`).
+- Llame a `User.setUser()` mientras se procesa la solicitud, antes de que se escriba la respuesta.
+- El bloqueo de usuarios requiere que AAP esté habilitado.
 
-El ejemplo a continuación muestra cómo obtener el span raíz, agregar las etiquetas de seguimiento de usuario relevantes y habilitar la capacidad de bloqueo de usuarios:
+El siguiente ejemplo muestra cómo agregar el ID de usuario y los metadatos, y habilitar la capacidad de bloqueo de usuarios:
+
+```java
+import datadog.appsec.api.user.User;
+import java.util.HashMap;
+import java.util.Map;
+
+Map<String, String> metadata = new HashMap<>();
+// Optional user monitoring tags
+metadata.put("name", "Jean Example");
+metadata.put("email", "jean.example@example.com");
+metadata.put("session_id", "987654321");
+metadata.put("role", "admin");
+metadata.put("scope", "read:message, write:files");
+
+// Blocking is performed internally through the setUser call
+User.setUser("d131dd02c56eec4", metadata);
+```
+
+{{% collapse-content title="Versiones anteriores (antes de la v1.48.0)" level="h3" expanded="false" id="java-user-info-legacy" %}}
+
+Con versiones de dd-trace-java anteriores a la v1.48.0, agregue las etiquetas de monitoreo de usuario al tramo raíz local y llame a la API de bloqueo explícitamente. Las etiquetas de seguimiento de usuario se aplican en el span raíz y comienzan con el prefijo `usr` seguido del nombre del campo.
 
 ```java
 import io.opentracing.Span;
@@ -74,6 +99,8 @@ Blocking
     .forUser("d131dd02c56eec4")
     .blockIfMatch();
 ```
+
+{{% /collapse-content %}}
 
 [1]: /es/tracing/trace_collection/custom_instrumentation/opentracing/java#setup
 {{< /programming-lang >}}
@@ -620,7 +647,7 @@ Datadog::Kit::AppSec::Events.track(event_name, trace, span, metadata)
 ```
 {{% /collapse-content %}}
 
-#### Migración a los nuevos métodos de inicio de sesión correcto y error de inicio de sesión {#migrating-to-the-new-login-success-and-failure-methods}
+#### Migración a los nuevos métodos para inicios de sesión correctos y fallidos {#migrating-to-the-new-login-success-and-failure-methods}
 
 Los nuevos métodos en `Datadog::Kit::AppSec::Events::V2` introducen un orden de parámetros más intuitivo y una separación de responsabilidades más clara. Estos son los cambios clave:
 
@@ -727,7 +754,7 @@ $metadata = ['usr.id' => $id]; // you can add arbitrary fields to metadata
 ```
 {{% /collapse-content %}}
 
-#### Migración a los nuevos métodos de inicio de sesión correcto y error de inicio de sesión {#migrating-to-the-new-login-success-and-failure-methods-1}
+#### Migración a los nuevos métodos para inicios de sesión correctos y fallidos {#migrating-to-the-new-login-success-and-failure-methods-1}
 
 Los nuevos métodos en el espacio de nombres `\datadog\appsec\v2\` introducen un orden de parámetros más intuitivo y una separación de responsabilidades más clara. Estos son los cambios clave:
 
@@ -1136,13 +1163,16 @@ Para comenzar, navegue a la [página de Reglas WAF personalizadas][2] y haga cli
 
 Esto abrirá un menú en el que puede definir su regla WAF personalizada. Al seleccionar la categoría {{< ui >}}Business Logic{{< /ui >}}, podrá configurar un tipo de evento (por ejemplo, `users.password_reset`). Luego puede seleccionar el servicio que desea rastrear y un punto de conexión específico. También puede usar la condición de regla para apuntar a un parámetro específico para identificar el flujo de código que desea _instrumentar_. Cuando la condición coincide, la biblioteca etiqueta la traza y la marca para que se reenvíe a AAP. Si no necesita la condición, puede establecer una condición amplia para que coincida con todo.
 
-{{< img src="security/application_security/threats/custom-waf-rule-form.png" alt="Captura de pantalla del formulario que aparece al hacer clic en el botón Crear nueva regla" style="width:50%;" >}}
+{{< img src="security/application_security/threats/custom-waf-rule-form.png" alt="Formulario de regla WAF personalizada con la categoría Business Logic seleccionada, que muestra el campo Rule type y el interruptor Inferred Type from Endpoint" style="width:50%;" >}}
+
+Para realizar un seguimiento de la actividad empresarial en muchos puntos de conexión con una regla general, active {{< ui >}}Inferred Type from Endpoint{{< /ui >}} debajo del campo de tipo de regla. Datadog infiere entonces el tipo de evento para cada solicitud coincidente, por lo que no necesita elegir uno. Cuando [cree la regla a través de la API][16], establezca `type` en `_auto` en el objeto `tags` de la regla.
 
 Una vez guardada, la regla se implementa en las instancias del servicio que tienen habilitada la Remote Configuration.
 
 
 [1]: /es/tracing/guide/remote_config
 [2]: https://app.datadoghq.com/security/appsec/in-app-waf?config_by=custom-rules
+[16]: /es/api/latest/application-security/#create-a-waf-custom-rule
 
 ## Rastreo automático de eventos de actividad del usuario {#automatic-user-activity-event-tracking}
 

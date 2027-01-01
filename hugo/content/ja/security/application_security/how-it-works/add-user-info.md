@@ -6,48 +6,73 @@ aliases:
 further_reading:
 - link: https://www.datadoghq.com/blog/app-api-protection-python-lambda-monitoring/
   tag: ブログ
-  text: Datadog AAP を使用して Python Lambda 関数のランタイム脅威を検出する
-title: ユーザーのモニタリングと保護
+  text: Datadog AAP を使用して Python Lambda 関数のランタイム脅威を検知する
+title: ユーザーモニタリングと保護
 ---
 ## 概要 {#overview}
 
-サービスをインスツルメントし、ユーザーのアクティビティを追跡することで、悪質なユーザーを検出およびブロックします。
+サービスをインスツルメントし、ユーザーアクティビティを追跡して、悪意のある攻撃者を検知・ブロックします。
 
-[認証済みユーザー情報をトレースに追加する](#adding-authenticated-user-information-to-traces-and-enabling-user-blocking-capability)ことで、認証された攻撃対象領域を狙う悪質なユーザーを特定およびブロックします。これを行うには、実行中の APM トレースにユーザー ID タグを設定し、認証された攻撃者を AAP がブロックするために必要なインスツルメンテーションを提供します。これにより、AAP は攻撃とビジネスロジックイベントをユーザーに関連付けることができます。
+[トレースに認証済みユーザー情報を追加し](#adding-authenticated-user-information-to-traces-and-enabling-user-blocking-capability)、認証が必要な攻撃対象領域を狙う悪意のある攻撃者を特定してブロックします。これを行うには、実行中の APM(アプリケーションパフォーマンスモニタリング)トレースにユーザー ID タグを設定し、AAP が認証済みの攻撃者をブロックするために必要なインスツルメンテーションを提供します。これにより、AAP は攻撃やビジネスロジックイベントをユーザーに関連付けることができます。
 
-[ユーザーのログインとアクティビティを追跡](#adding-business-logic-information-login-success-login-failure-any-business-logic-to-traces)し、すぐに使える検出ルールでアカウントの乗っ取りやビジネスロジックの乱用を検出し、最終的に攻撃者をブロックします。
+[ユーザーのログインとアクティビティを追跡し](#adding-business-logic-information-login-success-login-failure-any-business-logic-to-traces)、すぐに使える検知ルールでアカウント乗っ取りやビジネスロジックの悪用を検知し、最終的に攻撃者をブロックします。
 
-すぐに使える検出ルールとして、以下のようなカスタムユーザーアクティビティがあります。
+すぐに使える検知ルールが用意されているカスタムユーザーアクティビティは以下の通りです。
 
 | 組み込みイベント名   | 必要なメタデータ                                    | 関連ルール                                                                                                                                                                                                       |
 |------------------------|------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `activity.sensitive`   | `{ "name": "coupon_use", "required_role": "user" }`  | [IP からのレート制限アクティビティ][4]<br>[不正なアクティビティの検出][5] |
-| `users.login.success`  | ユーザー ID は必須であり、オプションのメタデータを追加できます | [クレデンシャルスタッフィング攻撃][6]<br>[ブルートフォース攻撃][12]<br>[分散型クレデンシャルスタッフィング][13]               |
-| `users.login.failure`  | ユーザー ID および `usr.exists` は必須であり、オプションのメタデータを追加できます | [クレデンシャルスタッフィング攻撃][6]<br>[ブルートフォース攻撃][12]<br>[分散型クレデンシャルスタッフィング][13]  |
-| `users.signup`         | `{ "usr.id": "12345" }`                              | [IP からの過剰なアカウント作成][7]                                                                                                    |
-| `users.delete`         | `{ "usr.id": "12345" }`                              | [IP からの過剰なアカウント削除][8]                                                                                           |
+| `activity.sensitive`   | `{ "name": "coupon_use", "required_role": "user" }`  | [IPからのレート制限されたアクティビティ][4]<br>[権限のないアクティビティを検知][5] |
+| `users.login.success`  | ユーザー ID は必須で、オプションのメタデータを追加できます | [クレデンシャルスタッフィング攻撃][6]<br>[ブルートフォース攻撃][12]<br>[分散型クレデンシャルスタッフィング][13]               |
+| `users.login.failure`  | ユーザー ID と `usr.exists` は必須で、オプションのメタデータを追加できます | [クレデンシャルスタッフィング攻撃][6]<br>[ブルートフォース攻撃][12]<br>[分散型クレデンシャルスタッフィング][13]  |
+| `users.signup`         | `{ "usr.id": "12345" }`                              | [IPからの過度なアカウント作成][7]                                                                                                    |
+| `users.delete`         | `{ "usr.id": "12345" }`                              | [IPからの過度なアカウント削除][8]                                                                                           |
 | `users.password_reset` | `{ "usr.id": "12345", "usr.login": "user@email.com", "exists": true }` | [パスワードリセットのブルートフォース試行][9]                                                                                                         |
-| `payment.failure`      | なし                                                 | [IP からの過剰な支払い失敗][10]                                                                                                        |
+| `payment.failure`      | なし                                                 | [IPからの過度な決済失敗][10]                                                                                                        |
 
-## 認証済みユーザー情報のトレース追加とユーザーブロック機能の有効化 {#adding-authenticated-user-information-to-traces-and-enabling-user-blocking-capability}
+## トレースへの認証済みユーザー情報の追加とユーザーブロック機能の有効化 {#adding-authenticated-user-information-to-traces-and-enabling-user-blocking-capability}
 
 <div class="alert alert-info">
-<strong>ユーザーイベントの自動検出:</strong> Datadog SDK は、ユーザーアクティビティイベントを自動的に検出および報告しようとします。詳細については、<a href="/security/application_security/how-it-works/add-user-info/?tab=set_user#disabling-automatic-user-activity-event-tracking">自動ユーザーアクティビティイベントトラッキングの無効化</a>を参照してください。
+<strong>ユーザーアクティビティの自動検知: </strong>Datadog SDK は、ユーザーアクティビティイベントを自動的に検知して報告しようとします。詳細については、<a href="/security/application_security/how-it-works/add-user-info/?tab=set_user#disabling-automatic-user-activity-event-tracking">自動ユーザーアクティビティイベント追跡の無効化</a>を参照してください。
 </div>
 
-[ルートスパンにカスタムタグを追加する][3]方法と、後述のインスツルメンテーション関数を利用する方法があります。
+[ルートスパンにカスタムタグを追加][3]するか、以下に説明するインスツルメンテーション関数を使用できます。
 
 {{< programming-lang-wrapper langs="java,dotnet,go,ruby,php,nodejs,python" >}}
 
 {{< programming-lang lang="java" >}}
 
-ルートスパンにカスタムタグを追加するための Java トレーサーの API を使用し、アプリケーションで認証されたリクエストを監視できるように、ユーザー情報を追加します。
+dd-trace-java v1.48.0 以降、Java トレーサーは `User.setUser()` メソッドを提供しており、これを使用して認証済みリクエストを監視およびブロックできます。これが推奨される API です。
 
-ユーザー監視タグはルートスパンに適用され、プレフィックス `usr` の後にフィールド名が続きます。たとえば、`usr.name` はユーザーの名前を追跡するユーザー監視タグです。
+`User.setUser()`ユーザー ID とメタデータをローカルルートスパンに追加し、自動的にユーザーブロックを実行します。ユーザーがブロックされた場合、呼び出しはブロックレスポンスをコミットし、`BlockingException` をスローします。アプリケーションコード内でこの例外をキャッチしないでください。
 
-**注**: アプリケーションに[必要な依存関係][1]が追加されていることを確認してください。
+**注**: 
+- Datadog Java トレーサーと `dd-trace-api` 依存関係の両方が v1.48.0 以降である必要があります。[アプリケーションに必要な依存関係][1]を追加したことを確認します。
+- メタデータキーは `usr.<key>` として報告されます。`usr.` プレフィックスを付けずにキーを渡します(例: `usr.email` ではなく `email`)。
+- リクエストの処理中、レスポンスが書き込まれる前に `User.setUser()` を呼び出します。
+- ユーザーブロックには、AAP が有効になっている必要があります。
 
-以下の例では、ルートスパンを取得し、関連するユーザー監視タグを追加し、ユーザーブロック機能を有効にする方法を示しています。
+以下の例は、ユーザー ID とメタデータを追加し、ユーザーブロック機能を有効にする方法を示しています。
+
+```java
+import datadog.appsec.api.user.User;
+import java.util.HashMap;
+import java.util.Map;
+
+Map<String, String> metadata = new HashMap<>();
+// Optional user monitoring tags
+metadata.put("name", "Jean Example");
+metadata.put("email", "jean.example@example.com");
+metadata.put("session_id", "987654321");
+metadata.put("role", "admin");
+metadata.put("scope", "read:message, write:files");
+
+// Blocking is performed internally through the setUser call
+User.setUser("d131dd02c56eec4", metadata);
+```
+
+{{% collapse-content title="以前のバージョン(v1.48.0 より前)" level="h3" expanded="false" id="java-user-info-legacy" %}}
+
+v1.48.0 より前の dd-trace-java バージョンでは、ユーザー監視タグをローカルルートスパンに追加し、ブロック API を明示的に呼び出します。ユーザー監視タグはルートスパンに適用され、`usr` というプレフィックスで始まり、その後にフィールド名が続きます。
 
 ```java
 import io.opentracing.Span;
@@ -74,14 +99,16 @@ Blocking
     .blockIfMatch();
 ```
 
+{{% /collapse-content %}}
+
 [1]: /ja/tracing/trace_collection/custom_instrumentation/opentracing/java#setup
 {{< /programming-lang >}}
 
 {{< programming-lang lang="dotnet" >}}
 
-.NET トレーサーパッケージは `SetUser()` 関数を提供し、トレースにユーザー情報を追加することで認証されたリクエストを監視できるようにします。
+.NET トレーサーパッケージは `SetUser()` 関数を提供しており、これを使用してトレースにユーザー情報を追加することで、認証済みリクエストを監視できます。
 
-以下の例では、関連するユーザー監視タグを追加し、ユーザーブロック機能を有効にする方法を示しています。
+以下の例は、関連するユーザー監視タグを追加し、ユーザーブロック機能を有効にする方法を示しています。
 
 ```csharp
 
@@ -105,7 +132,7 @@ using Datadog.Trace;
     Tracer.Instance.ActiveScope?.Span.SetUser(userDetails);
 ```
 
-情報およびオプションについては、[.NET トレーサーのドキュメント][1]を参照してください。
+詳細やオプションについては、[.NET トレーサーのドキュメント][1]を参照します。
 
 [1]: https://github.com/DataDog/dd-trace-dotnet/tree/master/docs/Datadog.Trace#user-identification
 
@@ -113,9 +140,9 @@ using Datadog.Trace;
 
 {{< programming-lang lang="go" >}}
 
-Go トレーサーパッケージは `SetUser()` 関数を提供し、トレースにユーザー情報を追加することで認証されたリクエストを監視できるようにします。他のオプションについては、[Go トレーサーのドキュメント][2] (または [v1 ドキュメント][1]) を参照してください。
+Go トレーサーパッケージは `SetUser()` 関数を提供しており、これを使用してトレースにユーザー情報を追加することで、認証済みリクエストを監視できます。その他のオプションについては、[Go トレーサーのドキュメント][2](または [v1 ドキュメント][1])を参照します。
 
-この例では、現在のトレーサースパンを取得し、それを使用してユーザー監視タグを設定し、ユーザーのブロック機能を有効にする方法を示します。{{% tracing-go-v2 %}}
+この例では、現在のトレーサースパンを取得し、それを使用してユーザー監視タグを設定し、ユーザーブロック機能を有効にする方法を示します。{{% tracing-go-v2 %}}
 
 ```go
 import (
@@ -138,7 +165,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 
 {{< programming-lang lang="ruby" >}}
 
-以下の API のいずれかを使用して、トレースにユーザー情報を追加し、アプリケーションで認証されたリクエストを監視できるようにします。
+アプリケーション内の認証済みリクエストを監視できるように、以下のいずれかの API を使用してトレースにユーザー情報を追加します。
 
 {{% collapse-content title="set_user" level="h3" expanded="true" %}}
 
@@ -173,14 +200,14 @@ Datadog::Kit::Identity.set_user(
 
 {{% collapse-content title="set_tag" level="h3" expanded="false" id="ruby-set-tag" %}}
 
-`Datadog::Kit::Identity.set_user` がニーズに合わない場合は、代わりに `set_tag` を使用できます。
+`Datadog::Kit::Identity.set_user` が要件を満たさない場合は、代わりに `set_tag` を使用できます。
 
-ユーザー監視タグはトレースに適用され、プレフィックス `usr.` の後にフィールド名が続きます。たとえば、`usr.name` はユーザーの名前を追跡するユーザー監視タグです。
+ユーザー監視タグはトレースに適用され、`usr.` というプレフィックスの後にフィールド名が続きます。例えば、`usr.name` はユーザー名を追跡するユーザー監視タグです。
 
-以下の例では、アクティブトレースを取得し、関連するユーザー監視タグを追加する方法を示しています。
+以下の例は、アクティブなトレースを取得し、関連するユーザー監視タグを追加する方法を示しています。
 
-**注**:
-- タグの値は文字列でなければなりません。
+**注**: 
+- タグの値は文字列である必要があります。
 - `usr.id` タグは必須です。
 
 ```ruby
@@ -206,11 +233,11 @@ trace.set_tag('usr.another_tag', 'another_value')
 
 {{< programming-lang lang="php" >}}
 
-PHP トレーサーは `\DDTrace\set_user()` 関数を提供し、認証されたリクエストを監視したりブロックしたりすることができます。
+PHP トレーサーは `\DDTrace\set_user()` 関数を提供しており、これを使用して認証済みリクエストの監視とブロックを行うことができます。
 
-`\DDTrace\set_user()`トレースに関連するユーザータグとメタデータを追加し、ユーザーブロックを自動的に実行します。
+`\DDTrace\set_user()`関連するユーザータグとメタデータをトレースに追加し、自動的にユーザーブロックを実行します。
 
-以下の例では、ユーザー監視タグを設定し、ユーザーブロックを有効にする方法を示します。
+以下の例は、ユーザー監視タグを設定し、ユーザーブロックを有効にする方法を示しています。
 
 ```php
 <?php
@@ -235,9 +262,9 @@ PHP トレーサーは `\DDTrace\set_user()` 関数を提供し、認証され�
 
 {{< programming-lang lang="nodejs" >}}
 
-Node トレーサーパッケージは `tracer.setUser(user)` 関数を提供し、トレースにユーザー情報を追加することで認証されたリクエストを監視できるようにします。
+Node トレーサーパッケージは `tracer.setUser(user)` 関数を提供しており、これを使用してトレースにユーザー情報を追加することで、認証済みリクエストを監視できます。
 
-以下の例では、関連するユーザー監視タグを追加し、ユーザーブロック機能を有効にする方法を示しています。
+以下の例は、関連するユーザー監視タグを追加し、ユーザーブロック機能を有効にする方法を示しています。
 
 ```javascript
 const tracer = require('dd-trace').init()
@@ -265,7 +292,7 @@ if (tracer.appsec.isUserBlocked(user)) {  // also set the currently authenticate
 }
 ```
 
-情報およびオプションについては、[Node.js トレーサーのドキュメント][1]を参照してください。
+詳細やオプションについては、[Node.js トレーサーのドキュメント][1]を参照します。
 
 
 
@@ -274,13 +301,13 @@ if (tracer.appsec.isUserBlocked(user)) {  // also set the currently authenticate
 
 {{< programming-lang lang="python" >}}
 
-dd-trace-py v3.7 からは、新しい Python トレーサーの SDK を使用してユーザーおよびユーザーイベントを追跡することができます。
+dd-trace-py v3.7 以降では、新しい Python トレーサーの SDK を使用して、ユーザーおよびユーザーイベントを追跡できます。
 
-以前のバージョンでは、Python トレーサーパッケージが提供する `set_user` 関数を用いて、トレースにユーザー情報を追加することで認証されたリクエストを監視できます。
+以前のバージョンでは、Python トレーサーパッケージによって提供される `set_user` 関数を使用してトレースにユーザー情報を追加することで、認証済みリクエストを監視できます。
 
 {{% collapse-content title="ユーザー追跡 SDK" level="h3" expanded="true" id="python-user-info-sdk" %}}
 
-dd-trace-py v3.7 以降、この例ではユーザー監視タグを設定し、ユーザーブロック機能を有効にする方法を示します。
+dd-trace-py v3.7 以降では、この例でユーザー監視タグを設定し、ユーザーブロック機能を有効にする方法を示します。
 
 ```python
 from ddtrace.appsec.track_user_sdk import track_user
@@ -320,7 +347,7 @@ track_user(
 
 {{% collapse-content title="レガシー API" level="h3" expanded="false" id="python-user-info-legacy" %}}
 
-この例では、レガシー API を使用してユーザー監視タグを設定し、ユーザーブロック機能を有効にする方法を示します。ただし、上記で説明した新しいユーザートラッキング SDK の使用が推奨されます。
+この例では、レガシー API を使用してユーザー監視タグを設定し、ユーザーブロック機能を有効にする方法を示しますが、前述の新しいユーザー追跡 SDK の使用が推奨されます。
 
 ```python
 from ddtrace.contrib.trace_utils import set_user
@@ -337,20 +364,20 @@ set_user(tracer, user_id, name="John", email="test@test.com", scope="some_scope"
 
 {{< /programming-lang-wrapper >}}
 
-## ビジネスロジック情報 (ログイン成功、ログイン失敗、任意のビジネスロジック) のトレース追加 {#adding-business-logic-information-login-success-login-failure-any-business-logic-to-traces}
+## ビジネスロジック情報(ログイン成功、ログイン失敗、任意のビジネスロジック)をトレースに追加する {#adding-business-logic-information-login-success-login-failure-any-business-logic-to-traces}
 
 <div class="alert alert-info">
-<strong> usr.id と usr.login に関する注意事項:</strong> ログインの悪用調査は、似て非なる 2 つの概念に基づいています。usr.id にはデータベース内のユーザーアカウントの一意の識別子が含まれています。それは一意で不変です。存在しないアカウントにログインしようとする際には利用できません。ユーザーブロックは usr.id を対象とします。</br>
-ユーザーは一般的に自分のユーザー ID を認識していません。代わりに、可変の識別子 (電話番号、ユーザー名、メールアドレスなど) を利用します。ユーザーがアカウントにログインするために使用する文字列は、ログインイベントで usr.login として報告されるべきです。</br>
+<strong>usr.id と usr.login に関する注意点: </strong>ログインの不正利用の調査は、似ていますが異なる 2 つの概念に基づいています。usr.id には、データベース内のユーザーアカウントの一意の識別子が含まれます。これは一意であり、不変です。存在しないアカウントにログインしようとした場合には利用できません。ユーザーブロッキングは usr.id を対象とします。</br>
+ユーザーは通常、自分のユーザー ID を認識していません。代わりに、変更可能な識別子(電話番号、ユーザー名、メールアドレスなど)を使用します。ユーザーがアカウントへのログインに使用する文字列は、ログインイベントで usr.login として報告する必要があります。</br>
 usr.login が提供されない場合は、代わりに usr.id が使用されます。</a>
 </div>
 
 {{< programming-lang-wrapper langs="java,dotnet,go,ruby,php,nodejs,python" >}}
 {{< programming-lang lang="java" >}}
 
-dd-trace-java v1.8.0 からは、Java トレーサーの API を使用してユーザーイベントを追跡することができます。
+dd-trace-java v1.8.0 以降、Java トレーサーの API を使用してユーザーイベントを追跡できます。
 
-次の例は、ログインイベントやカスタムイベント (サインアップを例とする) を追跡する方法を示しています。
+以下の例では、ログインイベントやカスタムイベント(サインアップを例として使用)を追跡する方法を示します。
 
 {{% collapse-content title="ログイン成功" level="h3" expanded="true" %}}
 
@@ -444,9 +471,9 @@ public class LoginController {
 
 {{< programming-lang lang="dotnet" >}}
 
-dd-trace-dotnet v2.23.0 からは、.NET トレーサーの API を使用してユーザーイベントを追跡することができます。
+dd-trace-dotnet v2.23.0 以降、.NET トレーサーの API を使用してユーザーイベントを追跡できます。
 
-次の例は、ログインイベントやカスタムイベント (サインアップを例とする) を追跡する方法を示しています。
+以下の例では、ログインイベントやカスタムイベント(サインアップを例として使用)を追跡する方法を示します。
 
 {{% collapse-content title="ログイン成功" level="h3" expanded="true" %}}
 
@@ -508,9 +535,9 @@ void OnUserSignupComplete(string userId, ...)
 {{< /programming-lang >}}
 {{< programming-lang lang="go" >}}
 
-dd-trace-go v1.47.0 からは、Go トレーサーの API を使用してユーザーイベントを追跡することができます。
+dd-trace-go v1.47.0 以降、Go トレーサーの API を使用してユーザーイベントを追跡できます。
 
-次の例は、ログインイベントやカスタムイベント (サインアップを例とする) を追跡する方法を示しています。{{% tracing-go-v2 %}}
+以下の例では、ログインイベントやカスタムイベント(サインアップを例として使用)を追跡する方法を示します。{{% tracing-go-v2 %}}
 
 {{% collapse-content title="ログイン成功" level="h3" expanded="true" %}}
 
@@ -571,9 +598,9 @@ func handler(w http.ResponseWriter, r *http.Request) {
 {{< /programming-lang >}}
 {{< programming-lang lang="ruby" >}}
 
-dd-trace-rb v1.9.0 からは、Ruby トレーサーの API を使用してユーザーイベントを追跡することができます。dd-trace-rb のバージョン v2.19.0 では、`Datadog::Kit::AppSec::Events::V2` ネームスペースの下に新しいメソッドが導入されています。既存のイベント追跡メソッドは互換性のために保持されています。
+dd-trace-rb v1.9.0 以降、Ruby トレーサーの API を使用してユーザーイベントを追跡できます。dd-trace-rb v2.19.0 では、`Datadog::Kit::AppSec::Events::V2` 名前空間に新しいメソッドが導入されました。既存のイベント追跡メソッドは、互換性のために保持されています。
 
-次の例は、ログインイベントやカスタムイベント (サインアップを例とする) を追跡する方法を示しています。
+以下の例では、ログインイベントやカスタムイベント(サインアップを例として使用)を追跡する方法を示します。
 
 {{% collapse-content title="ログイン成功" level="h3" expanded="true" %}}
 
@@ -621,16 +648,16 @@ Datadog::Kit::AppSec::Events.track(event_name, trace, span, metadata)
 
 #### 新しいログイン成功および失敗メソッドへの移行 {#migrating-to-the-new-login-success-and-failure-methods}
 
-`Datadog::Kit::AppSec::Events::V2` の新しいメソッドは、パラメーターの順序がより直感的で、関心の分離もより明確になっています。主な変更点は以下の通りです。
+`Datadog::Kit::AppSec::Events::V2` の新しいメソッドでは、より直感的なパラメーター順序が導入され、関心の分離が明確になりました。主な変更点は以下の通りです。
 
-1.  ログイン識別子 (メールアドレス、ユーザー名) が最初のパラメーターであり、必須です。
-2.  ユーザーオブジェクト/ID は成功イベントでは任意であり、失敗イベントからは削除されています。
+1. ログイン識別子(メールアドレス、ユーザー名)が最初のパラメーターとなり、必須となりました。
+2. ユーザーオブジェクト/ID は成功イベントでは任意となり、失敗イベントからは削除されました。
 3. メタデータは簡素化され、`usr.login` フィールドは不要になりました。
-4. トレースおよびスパンパラメーターは不要になり、自動的に推測されます。
+4. トレースおよびスパンパラメーターは不要となり、自動的に推論されます。
 
-**注**: 従来のメソッド `track_login_success` および `track_login_failure` は非推奨となり、それぞれ新しいメソッド `track_user_login_success` および `track_user_login_failure` が推奨されます。
+**注**: レガシーメソッド `track_login_success` および `track_login_failure` は非推奨となり、それぞれ新しいメソッド `track_user_login_success` および `track_user_login_failure` が推奨されます。
 
-以下の例では、コメントされたコードは不要になりました。
+以下の例において、コメントアウトされたコードは不要になりました。
 
 {{% collapse-content title="ログイン成功" level="h5" expanded="true" id="ruby-v2-migration-login-success" %}}
 
@@ -676,9 +703,9 @@ Datadog::Kit::AppSec::Events::V2.track_user_login_failure(login, user_exists, me
 {{< /programming-lang >}}
 
 {{< programming-lang lang="php" >}}
-dd-trace-php v0.84.0 からは、PHP トレーサーの API を使用してユーザーイベントを追跡することができます。dd-trace-php のバージョン v1.11.0 では、`\datadog\appsec\v2\` ネームスペースの下に新しいメソッドが導入されています。既存のイベント追跡メソッドは互換性のために保持されています。
+dd-trace-php v0.84.0 以降、PHP トレーサーの API を使用してユーザーイベントを追跡できます。dd-trace-php v1.11.0 では、`\datadog\appsec\v2\` 名前空間に新しいメソッドが導入されました。既存のイベント追跡メソッドは、互換性のために保持されています。
 
-次の例は、ログインイベントやカスタムイベント (サインアップを例とする) を追跡する方法を示しています。
+以下の例では、ログインイベントやカスタムイベント(サインアップを例として使用)を追跡する方法を示します。
 
 {{% collapse-content title="ログイン成功" level="h3" expanded="true" %}}
 
@@ -728,15 +755,15 @@ $metadata = ['usr.id' => $id]; // you can add arbitrary fields to metadata
 
 #### 新しいログイン成功および失敗メソッドへの移行 {#migrating-to-the-new-login-success-and-failure-methods-1}
 
-`\datadog\appsec\v2\` ネームスペースの新しいメソッドは、パラメーターの順序がより直感的で、関心の分離もより明確になっています。主な変更点は以下の通りです。
+`\datadog\appsec\v2\` 名前空間の新しいメソッドでは、より直感的なパラメーター順序が導入され、関心の分離が明確になりました。主な変更点は以下の通りです。
 
-1.  ログイン識別子 (メールアドレス、ユーザー名) が最初のパラメーターであり、必須です。
-2. ユーザー配列/ID は成功イベントでは任意であり、失敗イベントからは削除されています。
+1. ログイン識別子(メールアドレス、ユーザー名)が最初のパラメーターとなり、必須となりました。
+2. ユーザー配列/ID は成功イベントでは任意となり、失敗イベントからは削除されました。
 3. メタデータは簡素化され、`usr.login` フィールドは不要になりました。
 
-**注**: 従来のメソッド `\datadog\appsec\track_user_login_success_event` および `\datadog\appsec\track_user_login_failure_event` は非推奨となり、それぞれ新しいメソッド `\datadog\appsec\v2\track_user_login_success` および `\datadog\appsec\v2\track_user_login_failure` が推奨されます。
+**注**: レガシーメソッド `\datadog\appsec\track_user_login_success_event` および `\datadog\appsec\track_user_login_failure_event` は非推奨となり、それぞれ新しいメソッド `\datadog\appsec\v2\track_user_login_success` および `\datadog\appsec\v2\track_user_login_failure` が推奨されます。
 
-以下の例では、コメントされたコードは不要になりました。
+以下の例において、コメントアウトされたコードは不要になりました。
 
 {{% collapse-content title="ログイン成功" level="h5" expanded="true" %}}
 
@@ -783,10 +810,10 @@ $metadata = [
 
 {{< programming-lang lang="nodejs" >}}
 
-dd-trace-js v3.13.1 からは、Node.js トレーサー API を使用してユーザーイベントを追跡することができます。dd-trace-js のバージョン v5.48.0 では、`eventTrackingV2` ネームスペースの下に新しいメソッドが導入されています。既存のイベント追跡メソッドは互換性のために保持されています。
+dd-trace-js v3.13.1 以降、Node.js トレーサー API を使用してユーザーイベントを追跡できます。dd-trace-js v5.48.0 では、`eventTrackingV2` 名前空間に新しいメソッドが導入されました。既存のイベント追跡メソッドは、互換性のために保持されています。
 
 
-次の例は、ログインイベントやカスタムイベント (サインアップを例とする) を追跡する方法を示しています。
+以下の例では、ログインイベントやカスタムイベント(サインアップを例として使用)を追跡する方法を示します。
 
 {{% collapse-content title="ログイン成功" level="h3" expanded="true" %}}
 
@@ -840,15 +867,15 @@ tracer.appsec.trackCustomEvent(eventName, metadata)
 
 #### 新しいログイン成功および失敗メソッドへの移行 {#migrating-to-the-new-login-success-and-failure-methods-2}
 
-`eventTrackingV2` の新しいメソッドは、パラメーターの順序がより直感的で、関心の分離もより明確になっています。主な変更点は以下の通りです。
+`eventTrackingV2` の新しいメソッドでは、より直感的なパラメーター順序が導入され、関心の分離が明確になりました。主な変更点は以下の通りです。
 
-1.  ログイン識別子 (メールアドレス、ユーザー名) が最初のパラメーターであり、必須です。
-2.  ユーザーオブジェクト/ID は成功イベントでは任意であり、失敗イベントからは削除されています。
+1. ログイン識別子(メールアドレス、ユーザー名)が最初のパラメーターとなり、必須となりました。
+2. ユーザーオブジェクト/ID は成功イベントでは任意となり、失敗イベントからは削除されました。
 3. メタデータは簡素化され、`usr.login` フィールドは不要になりました。
 
-**注**: 従来のメソッド `trackUserLoginSuccessEvent` および `trackUserLoginFailureEvent` は非推奨となり、それぞれ新しいメソッド `eventTrackingV2.trackUserLoginSuccess` および `eventTrackingV2.trackUserLoginFailure` が推奨されます。
+**注**: レガシーメソッド `trackUserLoginSuccessEvent` および `trackUserLoginFailureEvent` は非推奨となり、それぞれ新しいメソッド `eventTrackingV2.trackUserLoginSuccess` および `eventTrackingV2.trackUserLoginFailure` が推奨されます。
 
-以下の例では、コメントされたコードは不要になりました。
+以下の例において、コメントアウトされたコードは不要になりました。
 
 {{% collapse-content title="ログイン成功" level="h5" expanded="true" %}}
 
@@ -898,15 +925,15 @@ tracer.appsec.eventTrackingV2.trackUserLoginFailure(login, userExists, metadata)
 {{< programming-lang lang="python" >}}
 
 
-dd-trace-py v1.9.0 からは、Python トレーサーの API を使用してユーザーイベントを追跡することができます。
+dd-trace-py v1.9.0 以降、Python トレーサーの API を使用してユーザーイベントを追跡できます。
 
-dd-trace-py v3.7 からは、新しい Python トレーサーの SDK を使用してユーザーおよびユーザーイベントを追跡することができます。
+dd-trace-py v3.7 以降では、新しい Python トレーサーの SDK を使用して、ユーザーおよびユーザーイベントを追跡できます。
 
-次の例は、ログインイベント、サインアップイベント、またはカスタムイベントを追跡する方法を示しています。
+以下の例は、ログインイベント、サインアップイベント、またはカスタムイベントを追跡する方法を示しています。
 
 {{% collapse-content title="ユーザー追跡 SDK" level="h3" expanded="true" id="python-business-logic-sdk" %}}
 
-dd-trace-py v3.7 以降、`track_user_sdk` は以下に示す 5 つの関数を提供します。
+dd-trace-py v3.7 以降で利用可能な `track_user_sdk` は、5 つの関数を提供します。
 
 - `track_login_success`
 - `track_login_failure`
@@ -914,7 +941,7 @@ dd-trace-py v3.7 以降、`track_user_sdk` は以下に示す 5 つの関数を�
 - `track_custom_event`
 - `track_user`
 
-dd-trace-py v3.17 以降、`track_user_sdk` はこの追加の関数を提供します。
+dd-trace-py v3.17 以降で利用可能な `track_user_sdk` は、この追加関数を提供します。
 
 - `track_user_id`
 
@@ -985,9 +1012,9 @@ track_user_sdk.track_custom_event("my_event_name", metadata)
 ```
 {{% /collapse-content %}}
 
-{{% collapse-content title="FastAPI トイアプリケーションと SDK" level="h3" expanded="false" id="python-business-logic-example" %}}
+{{% collapse-content title="SDK を使用した FastAPI トイアプリ" level="h3" expanded="false" id="python-business-logic-example" %}}
 
-次の例は、メモリベースのユーザーデータベースを使用してユーザートラッキング SDK を利用する、フル機能を備えたトイアプリケーションです。この例は SDK の可能な使用法を示しています。ただし、永続的なデータモデルや安全な認証システムなど、実際のアプリケーションに必要な要件を提供していません。
+以下の例は、メモリベースのユーザーデータベースでユーザー追跡 SDK を使用する、完全に機能するトイアプリケーションです。この例は SDK の使用例を示すものですが、永続的なデータモデルや安全な認証システムなど、実際のアプリケーションに必要なものは備えていません。
 
 ```python
 from uuid import uuid4
@@ -1095,7 +1122,7 @@ async def whoami(request: Request) -> User:
 
 {{% collapse-content title="レガシー API" level="h3" expanded="false" id="python-business-logic-legacy" %}}
 
-推奨される方法は、従来の API の代わりに新しいユーザートラッキング SDK (dd-trace-py v1.9 以降利用可能) を使用することです。
+推奨される方法は、レガシー API の代わりに新しいユーザー追跡 SDK(dd-trace-py v1.9 以降で利用可能)を使用することです。
 
 ```python
 from ddtrace.appsec.trace_utils import track_user_login_success_event
@@ -1127,78 +1154,81 @@ track_custom_event(tracer, event_name, metadata)
 
 ### コードを変更せずにビジネスロジック情報を追跡する {#tracking-business-logic-information-without-modifying-the-code}
 
-サービスに AAP が有効で、[リモート構成][1]が有効な場合、カスタムビジネスロジックタグで一致するリクエストをフラグ付けするカスタム WAF ルールを作成できます。これにはアプリケーションの変更は必要なく、Datadog のみで完結します。
+サービスで AAP が有効になっており、かつ[リモート構成][1]が有効になっている場合は、カスタム WAF ルールを作成して、一致するリクエストにカスタムビジネスロジックタグを付与できます。これにはアプリケーションの変更は一切不要であり、すべて Datadog から実行できます。
 
-まず、[Custom WAF Rule ページ][2] に移動し、{{< ui >}}Create New Rule{{< /ui >}} をクリックします。
+開始するには、[Custom WAF Rule page][2]に移動し、{{< ui >}}Create New Rule{{< /ui >}} をクリックします。
 
-{{< img src="security/application_security/threats/custom-waf-rule-menu.png" alt="AAP ホームページから保護をクリックし、次に In-App WAF とカスタムルールを選択してカスタム WAF ルールメニューにアクセスします。" style="width:100%;" >}}
+{{< img src="security/application_security/threats/custom-waf-rule-menu.png" alt="AAP ホームページで [Protection](保護)、[In-App WAF](アプリ内 WAF)、[Custom Rules](カスタムルール)の順にクリックして、[Custom WAF Rule Menu](カスタム WAF ルールメニュー)にアクセスします。" style="width:100%;" >}}
 
-これにより、カスタム WAF ルールを定義できるメニューが開きます。{{< ui >}}Business Logic{{< /ui >}} カテゴリーを選択することで、イベントタイプを構成できるようになります (例: `users.password_reset`)。その後、追跡したいサービスと特定のエンドポイントを選択できます。ルール条件を使用して、特定のパラメーターをターゲットにし、_インスツルメント_したいコードフローを特定することもできます。条件が一致すると、ライブラリはトレースにタグを付け、AAP に転送されるようにフラグを立てます。条件が不要な場合は、すべてに一致する広範な条件を設定できます。
+これにより、カスタムWAFルールを定義できるメニューが開きます。{{< ui >}}Business Logic{{< /ui >}} カテゴリを選択すると、イベントタイプ(例: `users.password_reset`)を構成できます。次に、追跡するサービスと特定のエンドポイントを選択できます。また、ルール条件を使用して特定のパラメーターを対象にし、_計測_するコードフローを特定することもできます。条件が一致すると、ライブラリはトレースにタグを付け、AAP に転送するようにフラグを立てます。条件が必要ない場合は、すべてに一致するように広範な条件を設定できます。
 
-{{< img src="security/application_security/threats/custom-waf-rule-form.png" alt="新しいルールを作成するボタンをクリックしたときに表示されるフォームのスクリーンショット" style="width:50%;" >}}
+{{< img src="security/application_security/threats/custom-waf-rule-form.png" alt="[Business Logic](ビジネスロジック) カテゴリが選択され、[Rule type](ルールタイプ) 入力欄と [Inferred Type from Endpoint](エンドポイントから推定したタイプ) トグルが表示されたカスタム WAF(Web アプリケーションファイアウォール) ルールフォーム" style="width:50%;" >}}
 
-ルールが保存されると、リモート構成が有効になっているサービスのインスタンスにデプロイされます。
+1 つの広範なルールで多数のエンドポイントにわたるビジネスアクティビティを追跡するには、[Rule type] 入力欄の下にある {{< ui >}}Inferred Type from Endpoint{{< /ui >}} をオンにします。Datadog は一致する各リクエストのイベントタイプを推定するため、イベントタイプを選択する必要はありません。[API 経由でルールを作成する][16]際は、ルールの `tags` オブジェクトで `type` を `_auto` に設定します。
+
+保存すると、ルールは Remote Configuration が有効なサービスのインスタンスにデプロイされます。
 
 
 [1]: /ja/tracing/guide/remote_config
 [2]: https://app.datadoghq.com/security/appsec/in-app-waf?config_by=custom-rules
+[16]: /ja/api/latest/application-security/#create-a-waf-custom-rule
 
-## ユーザーアクティビティイベントの自動追跡 {#automatic-user-activity-event-tracking}
+## 自動ユーザーアクティビティイベント追跡 {#automatic-user-activity-event-tracking}
 
-AAP が有効になると、Datadog SDK はユーザーアクティビティイベントを自動的に検出しようとします。
+AAP(Application and API Protection) が有効な場合、Datadog SDK はユーザーアクティビティイベントの自動検出を試みます。
 
-自動検出できるイベントは以下の通りです。
+自動的に検出できるイベントは以下のとおりです: 
 
 - `users.login.success`
 - `users.login.failure`
 - `users.signup`
 
-### ユーザーアクティビティイベント自動追跡モード {#automatic-user-activity-event-tracking-modes}
+### 自動ユーザーアクティビティイベント追跡モード {#automatic-user-activity-event-tracking-modes}
 
-ユーザーアクティビティ追跡には、以下のモードがあります。
+自動ユーザーアクティビティ追跡には、以下のモードがあります。
 
 - `identification` モード (短縮名: `ident`):
-  - このモードはデフォルトで有効となっており、ユーザー ID、もしくは可能な範囲で最適な識別情報を常に収集します。
-  - ユーザー ID は、ログイン成功時とログイン失敗時に収集されます。失敗時には、ユーザーが存在するかどうかに関わらずユーザー ID が収集されます。
-  - インスツルメンテーション済みのフレームワークが明確なユーザー ID を提供しない場合、代わりに構造化されたユーザーオブジェクトが提示され、そのフィールド名に基づいてユーザー ID が可能な限り決定されます。このフィールド名のリストは、以下の優先順位に従って考慮されます。
+  - このモードはデフォルトで、ユーザー ID を常に収集しようとし、可能な範囲で取得します。
+  - ユーザー ID は、ログイン成功時とログイン失敗時に収集されます。ログイン失敗時には、ユーザーが存在するかどうかにかかわらず、ユーザー ID が収集されます。
+  - 計測対象のフレームワークがユーザー ID を明示せず、構造化されたユーザーオブジェクトを提供する場合、オブジェクトのフィールド名に基づいてユーザー ID を可能な範囲で特定します。対象となるフィールド名を優先順位の高い順に示します: 
     - `id`
     - `email`
     - `username`
     - `login`
     - `user`
-  - ユーザー ID が利用できない場合、ユーザーイベントは発生しません。
+  - ユーザー ID が取得できない場合、ユーザーイベントは発行されません。
 - `anonymization`モード (短縮名: `anon`):
-  - このモードは `identification` と同じですが、ユーザー ID をハッシュ化 (SHA256) して結果のハッシュを切り取ることで匿名化します。
+  - このモードは `identification` と同じですが、ユーザー ID をハッシュ化 (SHA256) し、そのハッシュを切り詰めて匿名化します。
 - `disabled`モード:
-  - AAP ライブラリは*ユーザー ID を*自動インスツルメンテーションから収集しません。
-  - ユーザーログインイベントは発生しません。
+  - AAP ライブラリは、自動計測でユーザー ID を収集*しません*。
+  - ユーザーログインイベントは発行されません。
 
-<div class="alert alert-info">すべてのモードは自動インスツルメンテーションにのみ影響します。手動収集には適用されません。手動収集は SDK を使用して設定され、自動インスツルメンテーションによってその設定は上書きされません。</div>
+<div class="alert alert-info">すべてのモードは自動計測にのみ影響します。これらのモードは手動収集には適用されません。手動収集はSDKを使用して構成され、それらの設定は自動計測によって上書きされることはありません。</div>
 
-### 手動構成 {#manual-configuration}
+### 手動構成{#manual-configuration}
 
-Datadog ライブラリでは、`DD_APPSEC_AUTO_USER_INSTRUMENTATION_MODE` 環境変数にモードの短縮名 (`ident`|`anon`|`disabled`) を指定することで、自動インスツルメンテーションを構成できます。
+Datadog ライブラリでは、`DD_APPSEC_AUTO_USER_INSTRUMENTATION_MODE` 環境変数にモードの短縮名 `ident`|`anon`|`disabled` を指定して自動計測を構成できます。
 
-デフォルトモードは `identification` モード (短縮名: `ident`) です。
+デフォルトは `identification` モード (短縮名: `ident`) です。
 
 例: `DD_APPSEC_AUTO_USER_INSTRUMENTATION_MODE=anon`。
 
 ### 非推奨のモード {#deprecated-modes}
 
-<div class="alert alert-info">以前のモードは廃止されましたが、次のメジャーリリースまで互換性は維持されます。</div>
+<div class="alert alert-info">以前のモードは非推奨ですが、次のメジャーリリースまでは互換性が維持されます。</div>
 
-以下のモードは廃止されています。
+以下のモードは非推奨です: 
 
-- `safe` モード: トレースライブラリはイベントメタデータに PII 情報を含めません。トレーサーはユーザー ID を収集しようとし、ユーザー ID が有効な [GUID][11] である場合のみ収集します。
-- `extended` モード: トレースライブラリはユーザー ID とユーザーのメールアドレスを収集しようとします。このモードでは、Datadog はユーザー ID のタイプが GUID であるかどうかを確認しません。トレースライブラリはイベントから抽出できる値を報告します。
+- `safe` モード: トレースライブラリは、イベントのメタデータに PII(個人を特定できる情報) を含めません。トレーサーはユーザー ID の収集を試み、ユーザー ID が有効な [GUID][11](グローバル一意識別子) である場合に限り
+- `extended` モード: トレースライブラリは、ユーザー ID とユーザーのメールアドレスの収集を試みます。このモードでは、Datadog はユーザー ID が GUID 形式かどうかを確認しません。トレースライブラリは、イベントから抽出できた値をそのまま報告します。
 
-**注**: トレースライブラリがユーザーイベントから情報を抽出できない場合があります。イベントは空のメタデータで報告されます。その場合は、[SDK](#adding-business-logic-information-login-success-login-failure-any-business-logic-to-traces) を使用してユーザーイベントを手動でインスツルメンテーションしてください。
+**注**: トレースライブラリがユーザーイベントから情報を抽出できない場合があります。その場合、イベントは空のメタデータで報告されます。その場合は、[SDK](#adding-business-logic-information-login-success-login-failure-any-business-logic-to-traces) を使用してユーザーイベントを手動で計測します。
 
-## ユーザーアクティビティイベント追跡の無効化 {#disabling-user-activity-event-tracking}
+## ユーザーアクティビティイベントの追跡を無効にする {#disabling-user-activity-event-tracking}
 
-自動ユーザーアクティビティ検出を無効にするには、[AAP カタログ][14]を通じて、無効にしたいサービスの自動追跡モード環境変数 `DD_APPSEC_AUTO_USER_INSTRUMENTATION_MODE` を `disabled` に変更します。すべてのモードは自動インスツルメンテーションにのみ影響し、[Remote Configuration][15] が有効である必要があります。
+[AAP Catalog][14] を介したユーザーアクティビティの自動検出を無効にするには、対象サービスの自動追跡モード環境変数 `DD_APPSEC_AUTO_USER_INSTRUMENTATION_MODE` を `disabled` に変更します。すべてのモードは自動計測にのみ影響し、[Remote Configuration][15]が有効になっている必要があります。
 
-手動構成の場合は、サービス上で環境変数 `DD_APPSEC_AUTOMATED_USER_EVENTS_TRACKING_ENABLED` を `false` に設定し、サービスを再起動してください。これは Datadog SDK をホストしているアプリケーションで設定する必要があり、Datadog Agent では設定しないでください。
+手動で構成する場合は、サービスの環境変数 `DD_APPSEC_AUTOMATED_USER_EVENTS_TRACKING_ENABLED` を `false` に設定し、サービスを再起動します。これは Datadog Agent ではなく、Datadog SDK をホストするアプリケーションで設定する必要があります。
 
 [3]: /ja/tracing/trace_collection/custom_instrumentation/
 [4]: /ja/security/default_rules/bl-rate-limiting/

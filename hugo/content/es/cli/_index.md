@@ -2,6 +2,9 @@
 description: Utilice la interfaz de línea de comandos Pup para interactuar con las
   API de Datadog desde la terminal o flujos de trabajo de agentes de IA.
 further_reading:
+- link: mcp_server/
+  tag: Documentación
+  text: Datadog MCP Server
 - link: https://github.com/DataDog/pup
   tag: GitHub
   text: Repositorio de la CLI de Pup
@@ -11,9 +14,12 @@ further_reading:
 - link: https://github.com/DataDog/pup/blob/main/docs/COMMANDS.md
   tag: GitHub
   text: Referencia de comandos
-- link: mcp_server/
-  tag: Documentación
-  text: Datadog MCP Server
+- link: https://learn.datadoghq.com/courses/apm-error-tracking-ai-agents
+  tag: Centro de aprendizaje
+  text: Error Tracking de APM con agentes de IA
+- link: https://learn.datadoghq.com/courses/getting-started-pup-cli
+  tag: Centro de aprendizaje
+  text: Investigue incidentes con Pup y un agente de IA
 title: CLI de Pup
 ---
 ## Descripción general {#overview}
@@ -28,6 +34,8 @@ Características clave:
 - **Amplia cobertura de productos**: Pup admite monitores, registros, métricas, RUM, seguridad y más.
 
 <div class="alert alert-info">Esta página cubre las características principales de Pup. Consulte la <a href="https://github.com/DataDog/pup/blob/main/README.md" target="_blank">documentación del repositorio de Pup</a> para obtener la lista completa de características y comandos.</div>
+
+Para chatear con Bits en su terminal, con acceso a sus datos de Datadog y a los archivos de su proyecto local, consulte [Bits CLI][12].
 
 ## Instalación {#installation}
 
@@ -87,13 +95,13 @@ Pup cubre la mayoría de las principales superficies de productos de Datadog. Co
 | Categoría | Ejemplos |
 |----------|----------|
 | Observabilidad central | Métricas, registros, eventos, RUM, APM, trazas |
-| Monitoreo y Alerting | Monitores, tableros, SLOs, sintéticos, tiempos de inactividad, flujos de trabajo |
+| Monitoreo y Alerting | Monitores, paneles, SLOs, sintéticos, tiempos de inactividad, flujos de trabajo |
 | Security and Compliance | Security rules, signals, findings, audit logs, CSM threats |
 | Infraestructura y nube | Hosts, etiquetas, contenedores, red, integraciones de AWS/GCP/Azure |
 | Incident and Operations | Incidents, on-call, work management, error tracking, service catalog |
 | CI/CD y desarrollo | Visibilidad de CI, optimización de pruebas, métricas DORA, puertas de despliegue |
 | Organización y acceso | Usuarios, claves de API, claves de aplicación, organizaciones |
-| Platform and Configuration | Usage metering, cost management, feature flags, pipelines de observabilidad |
+| Platform and Configuration | Usage metering, cost management, marcadores, pipelines de observabilidad |
 
 ## Modo Agent {#agent-mode}
 
@@ -131,7 +139,7 @@ Pup admite métodos de autenticación OAuth2 y clave de API. Se prefiere OAuth2;
 | Variable | Descripción |
 |----------|-------------|
 | `DD_ACCESS_TOKEN` | Token Bearer para [autenticación sin estado][10] |
-| `DD_API_KEY` | Clave de Datadog API (opcional si usa OAuth2 o `DD_ACCESS_TOKEN`) |
+| `DD_API_KEY` | Clave de API de Datadog (opcional si usa OAuth2 o `DD_ACCESS_TOKEN`) |
 | `DD_APP_KEY` | Clave de aplicación de Datadog (opcional si usa OAuth2 o `DD_ACCESS_TOKEN`) |
 | `DD_SITE` | Sitio de Datadog (predeterminado: `datadoghq.com`) |
 | `DD_AUTO_APPROVE` | Aprobar automáticamente operaciones destructivas (`true`/`false`) |
@@ -151,4 +159,5 @@ Pup admite métodos de autenticación OAuth2 y clave de API. Se prefiere OAuth2;
 [8]: https://github.com/DataDog/pup/blob/main/README.md#authentication
 [9]: /es/api/latest/
 [10]: https://github.com/DataDog/pup#bearer-token-authentication-wasm--headless
-[11]: /es/agentic_onboarding/setup/#pup-cli
+[11]: /es/agentic_onboarding/#pup-cli
+[12]: /es/bits_ai/bits_chat/bits_cli/

@@ -8,7 +8,7 @@ further_reading:
   text: 프라이빗 위치로 시작하기
 - link: synthetics/private_locations/dimensioning
   tag: 설명서
-  text: 프라이빗 위치 규모 측정
+  text: 프라이빗 위치 규모 산정
 - link: synthetics/platform/private_locations/network_security
   tag: 설명서
   text: 프라이빗 위치 네트워크 보안 강화
@@ -16,7 +16,7 @@ title: 프라이빗 위치 구성
 ---
 ## 개요 {#overview}
 
-<div class="alert alert-warning">새 프라이빗 위치는 기본적으로 예약된 IP 범위를 차단합니다. 이전 구성 파일을 사용하는 프라이빗 위치는 사용자가 구성하지 않는 한 아웃바운드 네트워크 액세스를 제한하지 않습니다. 액세스를 검토하고 제한하려면 <a href="/synthetics/platform/private_locations/network_security">프라이빗 위치 네트워크 보안 강화</a>를 참조하세요.</div>
+<div class="alert alert-warning"><p>워커 버전 1.76.0 이상에서는 프라이빗 로케이션이 기본적으로 예약된 IP 범위 및 중요 인프라에 대한 요청을 차단합니다. 이 기본값은 구성 파일, 환경 변수 또는 명령줄 옵션에서 이러한 옵션을 설정하지 않은 모든 프라이빗 로케이션에 적용됩니다.</p><p><strong>작업 필요</strong>: 명시적으로 설정하지 않고 워커 버전 1.76.0 이상으로 업그레이드하는 경우 <code>enableDefaultBlockedIpRanges</code>옵션을 명시적으로 설정하지 않으면 프라이빗 또는 예약된 IP 주소를 대상으로 하는 테스트가 실패합니다. 이러한 테스트가 실패하지 않도록 하려면 다음 허용 목록 <code>allowedIPRanges</code>.</p><p>테스트가 중요 인프라를 대상으로 하는 경우, 다음을 설정하세요 <code>allowCriticalInfraRequests</code> 를 <code>true</code>.</p><p>이미 설정한 경우 <code>enableDefaultBlockedIpRanges</code> 을 <code>false</code>, 새로운 기본값이 적용되지 않으며 워커는 예약된 IP 범위를 차단하지 않습니다.</p><p>액세스를 검토하고 제한하려면 <a href="/synthetics/platform/private_locations/network_security">프라이빗 로케이션 네트워크 보안 강화</a>를 참조하세요.</p></div>
 
 Synthetic 프라이빗 위치에는 환경 요구 사항에 맞게 구성할 수 있는 일련의 옵션이 제공됩니다. [프라이빗 위치 Worker][1]에 대한 모든 옵션은 `help` 명령을 실행하여 확인할 수 있습니다.
 
@@ -70,7 +70,7 @@ synthetics-pl-worker.exe --config=<PathToYourConfiguration> --logFormat=json
 `site`
 : **유형**: 문자열 <br>
 **기본값**: `datadoghq.com`<br>
-프라이빗 위치가 테스트 구성을 가져오고 테스트 결과를 푸시하는 Datadog 사이트입니다. 사용자의 `site`는 {{< region-param key="dd_site" code="true" >}}입니다.
+프라이빗 위치가 테스트 구성을 가져오고 테스트 결과를 푸시하는 Datadog 사이트입니다. 사용자의 `site`는 {{< region-param key="dd_site" code="true" >}}.
 
 ### DNS 구성 {#dns-configuration}
 
@@ -154,11 +154,13 @@ API 테스트 실행의 최대 지속 시간(밀리초)입니다. 기본값은 1
 
 ### 네트워크 보안 구성 {#network-security-configuration}
 
-프라이빗 위치는 구성에서 송신을 제한하지 않는 한 호스트가 도달할 수 있는 모든 네트워크 주소에 도달할 수 있습니다. 기본적으로 워커는 예약된 IP 범위와 사설 IP 범위를 차단합니다(`enableDefaultBlockedIpRanges`의 값은 `true`). 이 기본값은 worker 버전 1.76.0부터 적용되며, 이전 버전의 기본값은 `false`입니다. 다음 옵션을 사용하여 송신을 제한하세요.
+프라이빗 위치는 구성에서 송신을 제한하지 않는 한 호스트가 도달할 수 있는 모든 네트워크 주소에 도달할 수 있습니다. 기본적으로 워커는 예약된 IP 범위와 사설 IP 범위를 차단합니다(`enableDefaultBlockedIpRanges`의 값은 `true`). 이 기본값은 워커 버전 1.76.0부터 적용되며, 이전 버전의 기본값은 `false`입니다. 다음 옵션을 사용하여 송신을 제한하세요.
 
 `allowedIPRanges`, `blockedIPRanges`, `enableDefaultBlockedIpRanges`, `allowedDomainNames`, `blockedDomainNames`
 
 `enableDefaultBlockedIpRanges`를 `true`로 설정하고 테스트에 필요한 주소만 허용하는 것이 좋습니다. 권장 설정 및 예제는 [프라이빗 위치 네트워크 보안 강화][6]를 참조하세요.
+
+워커 버전 1.76.0 이상에서는 워커가 Vault, Kubernetes API, Docker Engine과 같은 중요 인프라에 대한 요청도 차단합니다. 이 차단은 `allowedIPRanges` 및 `allowedDomainNames`보다 우선합니다. 테스트가 이러한 서비스에 도달하도록 허용하려면 `allowCriticalInfraRequests` 값을 `true`로 설정하세요. 자세한 내용은 [중요 인프라 차단][7]을 참조하세요.
 
 ## 모든 구성 옵션 {#all-configuration-options}
 
@@ -190,7 +192,7 @@ Datadog이 테스트 결과를 암호화하는 데 사용하는 공개 키입니
 `--site`
 : **유형**: 문자열 <br>
 **기본값**: `datadoghq.com`<br>
-프라이빗 위치가 테스트 구성을 가져오고 테스트 결과를 푸시하는 Datadog 사이트입니다. 현재 사이트는 {{< region-param key="dd_site" code="true" >}}입니다.
+프라이빗 위치가 테스트 구성을 가져오고 테스트 결과를 푸시하는 Datadog 사이트입니다. 현재 사이트는 {{< region-param key="dd_site" code="true" >}}.
 
 `--concurrency`
 : **유형**: 숫자 <br>
@@ -230,7 +232,7 @@ JSON 구성 파일의 경로입니다.
 `--proxyTestRequests`
 : **유형**: 문자열 <br>
 **기본값**: `none`<br>
-프라이빗 위치가 엔드포인트로 테스트 요청을 보내는 데 사용하는 프록시 URL입니다. PAC 파일은 다음 구문을 지원합니다. `pac+https://...` 또는 `pac+http://...`.
+프라이빗 위치가 엔드포인트로 테스트 요청을 보내는 데 사용하는 프록시 URL입니다. PAC 파일에서 지원되는 구문은 다음과 같습니다: `pac+https://...` 또는 `pac+http://...`.
 
 `proxyTestRequestsBypassList`
 : **유형**: 문자열 배열 <br>
@@ -268,6 +270,11 @@ JSON 구성 파일의 경로입니다.
 **기본값**: `false`<br>
 API 테스트의 모든 오류 재시도
 
+`--allowCriticalInfraRequests`
+: **유형**: 불리언 <br>
+**기본값**: `false`<br>
+테스트가 Vault, Consul, Nomad, Kubernetes API, kubelet, etcd 및 Docker Engine과 같은 중요 인프라에 요청을 보낼 수 있도록 허용합니다. 워커 버전 1.76.0 이상에서는 프라이빗 로케이션이 기본적으로 이러한 요청을 차단합니다. 이 차단은 `--allowedIPRanges` 및 `--allowedDomainNames`보다 우선합니다. [중요 인프라 차단][7]을 참조하세요.
+
 `--allowedIPRanges`
 : **유형**: 문자열 배열 <br>
 **기본값**: `none`<br>
@@ -280,7 +287,7 @@ API 테스트의 모든 오류 재시도
 
 `--enableDefaultBlockedIpRanges`
 : **유형**: 불리언 <br>
-**기본값**: `true` (worker 버전 1.76.0부터 적용, `false`이전 버전에서는 )<br>
+**기본값**: `true` (워커 버전 1.76.0 이상; 이전 버전은 `false`)<br>
 `--allowedIPRanges` 또는 `--allowedDomainNames` 파라미터로 명시적으로 설정된 경우를 제외하고, 예약된 IP 범위(IANA [IPv4][4] 및 [IPv6][5] 특수 목적 주소 레지스트리)를 사용하는 엔드포인트에 사용자가 Synthetic 테스트를 생성하지 못하도록 하세요. [프라이빗 위치 네트워크 보안 강화][6]를 참조하세요.
 
 `--allowedDomainNames`
@@ -327,7 +334,7 @@ help 명령의 출력을 표시하세요.
 ## 환경 변수 {#environment-variables}
 명령 옵션은 `DATADOG_API_KEY="...", DATADOG_WORKER_CONCURRENCY="15", DATADOG_TESTS_DNS_USE_HOST="true"`와 같은 환경 변수를 사용하여 설정할 수도 있습니다. 여러 인수를 허용하는 옵션의 경우 JSON 문자열 배열 표기법(`DATADOG_TESTS_DNS_SERVER='["8.8.8.8", "1.1.1.1"]'`)을 사용하세요.
 ### 지원되는 환경 변수: {#supported-environment-variables}
-`DATADOG_ACCESS_KEY`, `DATADOG_API_KEY`, `DATADOG_PRIVATE_KEY`, `DATADOG_PUBLIC_KEY_PEM`, `DATADOG_SECRET_ACCESS_KEY`, `DATADOG_SITE`, `DATADOG_WORKER_CONCURRENCY`, `DATADOG_WORKER_LOG_FORMAT`, `DATADOG_WORKER_LOG_VERBOSITY`, `DATADOG_WORKER_MAX_NUMBER_MESSAGES_TO_FETCH`, `DATADOG_WORKER_PROXY`, `DATADOG_TESTS_DNS_SERVER`, `DATADOG_TESTS_DNS_USE_HOST`, `DATADOG_TESTS_PROXY`, `DATADOG_TESTS_PROXY_ENABLE_CONNECT_TUNNEL`, `DATADOG_TESTS_PROXY_IGNORE_SSL_ERRORS`, `DATADOG_ALLOWED_IP_RANGES_4`, `DATADOG_ALLOWED_IP_RANGES_6`, `DATADOG_BLOCKED_IP_RANGES_4`, `DATADOG_BLOCKED_IP_RANGES_6`, `DATADOG_ENABLE_DEFAULT_WINDOWS_FIREWALL_RULES`, `DATADOG_ALLOWED_DOMAIN_NAMES`, `DATADOG_BLOCKED_DOMAIN_NAMES`, `DATADOG_WORKER_ENABLE_STATUS_PROBES`, `DATADOG_WORKER_STATUS_PROBES_PORT`
+`DATADOG_ACCESS_KEY`, `DATADOG_API_KEY`, `DATADOG_PRIVATE_KEY`, `DATADOG_PUBLIC_KEY_PEM`, `DATADOG_SECRET_ACCESS_KEY`, `DATADOG_SITE`, `DATADOG_WORKER_CONCURRENCY`, `DATADOG_WORKER_LOG_FORMAT`, `DATADOG_WORKER_LOG_VERBOSITY`, `DATADOG_WORKER_MAX_NUMBER_MESSAGES_TO_FETCH`, `DATADOG_WORKER_PROXY`, `DATADOG_TESTS_DNS_SERVER`, `DATADOG_TESTS_DNS_USE_HOST`, `DATADOG_TESTS_PROXY`, `DATADOG_TESTS_PROXY_ENABLE_CONNECT_TUNNEL`, `DATADOG_TESTS_PROXY_IGNORE_SSL_ERRORS`, `DATADOG_ALLOWED_IP_RANGES_4`, `DATADOG_ALLOWED_IP_RANGES_6`, `DATADOG_BLOCKED_IP_RANGES_4`, `DATADOG_BLOCKED_IP_RANGES_6`, `DATADOG_ENABLE_DEFAULT_BLOCKED_IP_RANGES`, `DATADOG_ENABLE_DEFAULT_WINDOWS_FIREWALL_RULES`, `DATADOG_ALLOWED_DOMAIN_NAMES`, `DATADOG_BLOCKED_DOMAIN_NAMES`, `DATADOG_ALLOW_CRITICAL_INFRA_REQUESTS`, `DATADOG_WORKER_ENABLE_STATUS_PROBES`, `DATADOG_WORKER_STATUS_PROBES_PORT`
 
 ## 추가 자료 {#further-reading}
 
@@ -339,3 +346,4 @@ help 명령의 출력을 표시하세요.
 [4]: https://www.iana.org/assignments/iana-ipv4-special-registry/iana-ipv4-special-registry.xhtml
 [5]: https://www.iana.org/assignments/iana-ipv6-special-registry/iana-ipv6-special-registry.xhtml
 [6]: /ko/synthetics/platform/private_locations/network_security
+[7]: /ko/synthetics/platform/private_locations/network_security#critical-infrastructure-blocking

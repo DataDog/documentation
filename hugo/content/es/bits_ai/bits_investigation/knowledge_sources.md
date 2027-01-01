@@ -12,14 +12,14 @@ title: Fuentes de conocimiento
 Bits Investigation mejora con el tiempo al combinar las siguientes fuentes de conocimiento:
 - [**Runbooks:**](#runbooks) Guía de solución de problemas paso a paso
 - [**bits.md:**](#bitsmd) Contexto sobre su entorno
-- [**Comentarios y memorias:**](#feedback-and-memories) Aprendizajes de las investigaciones
+- [**Comentarios y memorias:**](#feedback-and-memories) Aprendizajes de investigaciones pasadas
 
 ## Runbooks {#runbooks}
 Piense en la incorporación de Bits como lo haría con un nuevo compañero de equipo: cuanto más contexto proporcione, mejor podrá investigar.
 
 Puede agregar instrucciones de solución de problemas paso a paso directamente en el mensaje del seguimiento o vincular a una página de Confluence que contenga esas instrucciones.
 
-- **Incluya enlaces de telemetría de Datadog**: Al agregar instrucciones en el mensaje del seguimiento, incluya enlaces a la telemetría más relevante. Comience por el primer lugar donde normalmente buscaría en Datadog cuando se activa el seguimiento, como un tablero, registros, trazas o un notebook con widgets clave. Los enlaces no necesitan un formato especial; las URL simples funcionan.
+- **Incluya enlaces de telemetría de Datadog**: Al agregar instrucciones en el mensaje del seguimiento, incluya enlaces a la telemetría más relevante. Comience por el primer lugar donde normalmente buscaría en Datadog cuando se activa el seguimiento, como un panel, registros, trazas o un notebook con widgets clave. Los enlaces no necesitan un formato especial; las URL simples funcionan.
 
 Debido a que estos enlaces son definidos por el usuario, usted tiene control sobre lo que Bits revisa, asegurando que se enfoque en los mismos datos que usted, y dándole la flexibilidad de adaptar las investigaciones a los flujos de trabajo de su equipo.
 
@@ -29,17 +29,17 @@ Debido a que estos enlaces son definidos por el usuario, usted tiene control sob
 
 Para maximizar el valor de esta integración, documente detalladamente los servicios, dependencias y sistemas involucrados, y proporcione instrucciones claras y paso a paso para resolver el problema. Los Runbooks bien estructurados y específicos permiten a Bits realizar investigaciones más precisas y efectivas.
 
-Bits sigue los enlaces a los que tiene acceso en el mensaje del monitor, como Notebooks y [páginas de Confluence][3].
+Bits sigue los enlaces en el mensaje del monitor a los que tiene acceso, como Notebooks y [páginas de Confluence][3].
 
 {{< img src="bits_ai/optimization_example.png" alt="Ejemplo de seguimiento con pasos de optimización aplicados" style="width:100%;" >}}
 
 ## Bits.md {#bitsmd}
 
-Puede guiar de manera proactiva cómo Bits investiga su entorno creando un archivo `bits.md` en [{{< ui >}}Bits Investigation{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Bits.md{{< /ui >}}][2].
+Puede guiar de manera proactiva cómo Bits investiga su entorno creando un archivo `bits.md` en [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Bits.md{{< /ui >}}][2].
 
 `bits.md` es un archivo Markdown que proporciona contexto estructurado sobre su entorno a Bits. Sirve como guía ligera para mejorar la precisión de la investigación, la construcción de consultas y la alineación de terminología. Agregue conocimiento específico del equipo, como convenciones de etiquetado, patrones arquitectónicos, términos del glosario y mejores prácticas de investigación.
 
-- **Dónde se aplica**: En la configuración de `bits.md`, use las opciones {{< ui >}}Investigations{{< /ui >}} y {{< ui >}}Chat{{< /ui >}} para elegir qué productos de Bits usan el archivo.
+- **Dónde se aplica**: En la configuración de `bits.md`, utilice las opciones {{< ui >}}Investigations{{< /ui >}} y {{< ui >}}Chat{{< /ui >}} para elegir qué productos de Bits utilizan el archivo.
 - **Enlaces**: Bits puede seguir enlaces en `bits.md` a los que tiene acceso.
 
 ### Ejemplo de bits.md {#sample-bitsmd}
@@ -109,6 +109,20 @@ Rule:
 
 ## Comentarios y memorias {#feedback-and-memories}
 
+Bits aprende de investigaciones pasadas de dos maneras complementarias:
+- [**Memorias automáticas:**](#automatic-memories) Causas raíz y aprendizajes que Bits almacena por sí mismo después de cada investigación
+- [**Memorias de comentarios:**](#feedback-memories) Correcciones y confirmaciones que usted proporciona al final de una investigación
+
+### Memorias automáticas {#automatic-memories}
+
+{{< img src="bits_ai/automatic_memory_recalled.png" alt="Árbol de investigación que muestra una memoria recuperada que sirve de base para la investigación de hipótesis, con la hipótesis coincidente verificada" style="width:100%;" >}}
+
+Bits Investigation almacena automáticamente la causa raíz y los aprendizajes de investigaciones pasadas, y luego los recupera la próxima vez que el mismo monitor emita una alerta. Las investigaciones comienzan a partir de lo que Bits ya sabe basándose en el pasado, lo que ayuda a resolver problemas más rápido y a un menor costo.
+
+Las memorias automáticas no requieren ninguna acción de su parte y funcionan junto con las memorias de comentarios descritas a continuación.
+
+### Memorias de comentarios {#feedback-memories}
+
 Al final de una investigación, hágale saber a Bits si la conclusión a la que llegó fue correcta.
 
 {{< img src="bits_ai/help_bits_ai_learn_2.png" alt="Flujo de comentarios sobre la causa raíz posterior a la investigación" style="width:100%;" >}}
@@ -122,12 +136,12 @@ Si la conclusión fue inexacta, proporcione a Bits la causa raíz correcta, dest
 
 Todos los comentarios positivos, así como cualquier comentario negativo que incluya detalles proporcionados en el chat de Bits, crean una **memoria**. Bits selecciona dinámicamente qué memorias utilizar en futuras investigaciones para mejorar su rendimiento. Aplica correcciones pasadas en contextos similares, reutiliza consultas efectivas y refina cómo prioriza los pasos de investigación. Con el tiempo, esto permite que Bits se adapte a su entorno, volviéndose más preciso y eficiente con cada investigación.
 
-Para administrar las memorias, incluyendo verlas y eliminarlas, vaya a la columna {{< ui >}}Memories{{< /ui >}} de la página [Monitor Management][1].
+Para administrar las memorias, incluyendo verlas y eliminarlas, vaya a [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Memories{{< /ui >}}][1].
 
 ## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: https://app.datadoghq.com/bits-ai/monitors/supported
-[2]: https://app.datadoghq.com/bits-ai/settings/bits-md
+[1]: https://app.datadoghq.com/bits/settings/memories
+[2]: https://app.datadoghq.com/bits/settings/bits-md
 [3]: /es/bits_ai/bits_investigation/configure/#confluence

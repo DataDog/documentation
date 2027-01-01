@@ -77,7 +77,7 @@ Catalog에서 새 앱을 만들 때는 예시를 활용하거나 처음부터 �
 1. 앱과 워크플로우를 테스트합니다.
    
    1. **View App**을 클릭하여 독립형 페이지에서 앱을 미리 봅니다.
-   1. [Workflow Automation][3]에서 워크플로우 실행을 모니터링합니다.
+   1. [Workflow Automation][3]에서 워크플로 실행을 모니터링합니다.
 
 ### 앱 게시 {#publish-your-app}
 

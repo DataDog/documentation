@@ -1,4 +1,8 @@
 ---
+aliases:
+- /ko/security/cloud_security_management/troubleshooting/threats
+- /ko/security_platform/cloud_workload_security/troubleshooting/
+- /ko/security_platform/cloud_security_management/troubleshooting/
 description: Agent 플레어, 자체 테스트 및 네트워크 플러그인 호환성을 포함한 Workload Protection 문제를 해결하세요.
 title: Workload Protection 문제 해결
 ---
@@ -38,31 +42,29 @@ Workload Protection이 시스템 이벤트를 감지할 수 있는지 확인하�
 Runtime self test: OK
 ```
 
-이벤트는 {{< ui >}}Events Explorer{{< /ui >}}에 표시됩니다.
+이벤트가 {{< ui >}}Events Explorer{{< /ui >}}에 나타납니다.
 
 ## 사용자 지정 Kubernetes 네트워크 플러그인과의 호환성 {#compatibility-with-custom-kubernetes-network-plugins}
 
 Workload Protection의 네트워크 기반 탐지는 Linux 커널의 트래픽 제어 하위 시스템에 의존합니다. 이 하위 시스템은 여러 벤더가 "clsact" ingress qdisc에서 필터를 삽입, 교체 또는 삭제하려고 시도할 경우 경쟁 상태가 발생할 수 있는 것으로 알려져 있습니다. 다음 검사 목록을 사용하여 Workload Protection이 올바르게 구성되었는지 확인하세요.
 
-- 벤더가 eBPF 트래픽 제어 분류기를 사용하는지 확인하세요. 사용하지 않는 경우 이 단락은 무시하세요.
-- 공급업체가 네트워크 패킷에 대한 액세스 권한을 부여한 후 TC_ACT_OK 또는 TC_ACT_UNSPEC을 반환하는지 확인하세요. TC_ACT_UNSPEC을 반환하는 경우 이 단락은 무시하세요.
-- 공급업체가 eBPF 분류기를 연결하는 우선순위를 확인하세요.
-  - 우선순위 1을 사용하는 경우 Workload Protection 네트워크 탐지는 컨테이너 내부에서 작동하지 않습니다.
-  - 우선순위 2~10을 사용하는 경우 `runtime_security_config.network.classifier_priority`를 공급업체가 선택한 우선순위보다 반드시 낮은 값으로 구성하세요.
-  - 우선순위 11 이상을 사용하는 경우 이 단락은 무시하세요.
-
-예를 들어, Cilium 1.9 이하 버전과 Datadog Agent(버전 7.36~7.39.1, 7.39.2 제외) 사이에는 새 포드가 시작될 때 알려진 경쟁 상태가 발생할 수 있습니다. Cilium 구성 방식에 따라 이 경쟁 상태로 인해 포드 내부의 연결이 끊어질 수 있습니다.
+- 공급업체가 eBPF 트래픽 제어 분류기를 사용하는지 확인합니다. 사용하지 않는 경우 이 단락은 무시하세요.
+- 공급업체가 네트워크 패킷에 대한 액세스 권한을 부여한 후 TC_ACT_OK 또는 TC_ACT_UNSPEC을 반환하는지 확인합니다. TC_ACT_UNSPEC을 반환하는 경우 이 단락은 무시하세요.
+- 공급업체가 eBPF 분류기를 어떤 우선순위에 연결하는지 확인합니다.
+  - 우선순위 1을 사용하는 경우, 컨테이너 내부에서 Workload Protection 네트워크 탐지가 작동하지 않습니다.
+  - 우선순위 2에서 10을 사용하는 경우, `event_monitoring_config.network.classifier_priority` (`DD_EVENT_MONITORING_CONFIG_NETWORK_CLASSIFIER_PRIORITY`)를 공급업체의 우선순위보다 낮은 숫자로 설정합니다.
+  - 우선순위 11 이상을 사용하는 경우, 이 단락은 무시해도 됩니다.
 
 문제가 발생하지 않도록 Datadog Agent 또는 타사 공급업체를 구성할 수 없는 경우 아래 단계에 따라 Workload Protection의 네트워크 기반 탐지를 비활성화하세요.
 
-- 호스트 기반 설치의 경우`system-probe.yaml` 구성 파일에 다음 파라미터를 추가하세요.
+- 호스트 기반 설치 시 `system-probe.yaml` 구성 파일에 다음 매개변수를 추가합니다.
 
 ```yaml
-runtime_security_config:
+event_monitoring_config:
   network:
     enabled: false
 ```
-- 공개 Helm Chart를 사용하여 Datadog Agent를 배포하는 경우 다음 값을 추가하세요.
+- 공용 Helm Chart를 사용하여 Datadog Agent를 배포하는 경우 다음 값을 추가합니다.
 
 ```yaml
 datadog:
@@ -71,21 +73,21 @@ datadog:
       network:
         enabled: false
 ```
-- Datadog Agent 컨테이너를 수동으로 배포하는 경우 다음 환경 변수를 추가하세요.
+- Datadog Agent 컨테이너를 수동으로 배포하는 경우 다음 환경 변수를 추가합니다.
 
 ```bash
-DD_RUNTIME_SECURITY_CONFIG_NETWORK_ENABLED=false
+DD_EVENT_MONITORING_CONFIG_NETWORK_ENABLED=false
 ```
 
 ## Kubernetes 원격 세션 또는 포드 승인 중단 문제 해결 {#troubleshooting-kubernetes-remote-session-or-pod-admission-disruptions}
 
-Workload Protection은 Kubernetes 사용자 ID를 수집하고 인프라에 대한 원격 액세스와 워크로드에 의해 생성된 활동을 구분하는 데 필요한 컨텍스트를 Workload Protection 이벤트에 추가합니다. 이 통합은 `kubectl exec` 세션을 계측하기 위해 [Kubernetes 변형 웹훅][2]에 의존합니다. 이 계측으로 인해 포드 승인 또는 `kubectl exec` 세션 생성이 중단되는 경우 다음 단계를 따라 기능을 비활성화하세요.
+Workload Protection은 Kubernetes 사용자 ID를 수집하고 인프라에 대한 원격 액세스와 워크로드에 의해 생성된 활동을 구분하는 데 필요한 컨텍스트를 Workload Protection 이벤트에 추가합니다. 이 통합은 `kubectl exec` 세션을 계측하기 위해 [Kubernetes 변형 웹훅][2]에 의존합니다. 이 계측으로 인해 포드 승인이나 `kubectl exec` 세션 생성에 문제가 발생하면 다음 단계에 따라 기능을 비활성화하십시오.
 
 {{< tabs >}}
 
 {{% tab "Datadog Operator" %}}
 
-1. `datadog-agent.yaml` 파일의 `spec` 섹션에 다음을 추가합니다.
+1. `datadog-agent.yaml` 파일의 `spec` 섹션에 다음을 추가하세요.
 
     ```yaml
     # datadog-agent.yaml file
@@ -101,7 +103,7 @@ Workload Protection은 Kubernetes 사용자 ID를 수집하고 인프라에 대�
             enabled: false
     ```
 
-2. 변경 사항을 적용하고 Agent를 재시작합니다.
+2. 변경 사항을 적용하고 Agent를 재시작하세요.
 
 {{% /tab %}}
 
@@ -119,13 +121,13 @@ Workload Protection은 Kubernetes 사용자 ID를 수집하고 인프라에 대�
           enabled: false
     ```
 
-2. Agent를 재시작합니다.
+2. Agent를 재시작하세요.
 
 {{% /tab %}}
 
 {{% tab "DaemonSet" %}}
 
-1. (필요시) `cluster-agent-deployment.yaml` 파일의 `cluster-agent` 내 `env` 섹션에 다음 설정을 추가하세요.
+1. (선택 사항) `cluster-agent-deployment.yaml` 파일에 있는 `cluster-agent`의 `env` 섹션에 다음 설정을 추가합니다.
 
     ```bash
       # Source: datadog/templates/cluster-agent-deployment.yaml
@@ -156,33 +158,31 @@ Workload Protection을 비활성화하려면 Agent 플랫폼에 대한 단계를
 
 ### Helm {#helm}
 
-Helm `values.yaml`에서 `securityAgent.runtime`을 다음과 같이 `enabled: false`로 설정하세요.
+Helm `values.yaml`에서 `datadog.securityAgent.runtime.enabled`를 `false`로 설정합니다.
 
 {{< code-block lang="yaml" filename="values.yaml" disable_copy="false" collapsible="true" >}}
 
 # values.yaml file
 datadog:
-
-# Set to false to Disable CWS
-securityAgent:
-  runtime:
-    enabled: false
+  # Set to false to disable Workload Protection
+  securityAgent:
+    runtime:
+      enabled: false
 {{< /code-block >}}
 
 ### Daemonset/Docker {#daemonsetdocker}
 
 Daemonset의 경우, System Probe 및 Security Agent 배포 모두에 다음 환경 변수 변경 사항을 적용하세요.
 
-{{< code-block lang="json" filename="daemon.json" disable_copy="false" collapsible="true" >}}
-
+{{< code-block lang="shell" disable_copy="false" collapsible="true" >}}
 DD_RUNTIME_SECURITY_CONFIG_ENABLED=false
 {{< /code-block >}}
 
 ### 호스트 {#host}
 
-런타임 구성을 비활성화하려면 `system-probe.yaml` 및 `security-agent.yaml`을 수정하세요:
+`system-probe.yaml` 및 `security-agent.yaml`를 수정하여 런타임 구성을 비활성화합니다.
 
-1. `/etc/datadog-agent/system-probe.yaml`에서 Workload Protection을 비활성화합니다. `runtime_security_config`를 `enabled: false`로 설정하세요.
+1. `/etc/datadog-agent/system-probe.yaml`에서 Workload Protection을 비활성화합니다. `runtime_security_config`를 `enabled: false`로 설정합니다.
     {{< code-block lang="yaml" filename="system-probe.yaml" disable_copy="false" collapsible="true" >}}
 
     ##########################################
@@ -208,7 +208,7 @@ DD_RUNTIME_SECURITY_CONFIG_ENABLED=false
     #
     # socket: /opt/datadog-agent/run/runtime-security.sock
     {{< /code-block >}}
-2. `/etc/datadog-agent/security-agent.yaml`에서 Workload Protection을 비활성화합니다. `runtime_security_config`를 `enabled: false`로 설정하세요.
+2. `/etc/datadog-agent/security-agent.yaml`에서 Workload Protection을 비활성화합니다. `runtime_security_config`를 `enabled: false`로 설정합니다.
     {{< code-block lang="yaml" filename="security-agent.yaml" disable_copy="false" collapsible="true" >}}
 
     ##########################################

@@ -4,8 +4,8 @@ disable_toc: false
 further_reading:
 - link: https://www.datadoghq.com/blog/rehydrate-archived-logs-with-observability-pipelines
   tag: Blog
-  text: Rehidrata los registros archivados en cualquier SIEM o proveedor de logs con
-    Observability Pipelines.
+  text: Rehidrata los registros archivados en cualquier SIEM o proveedor de registros
+    con Observability Pipelines.
 multifiltersearch:
   data:
   - description: Este paquete marca campañas maliciosas de buzón de abuso e intentos
@@ -316,6 +316,16 @@ multifiltersearch:
     destination: Any destination
     pack: '[GCP Firewall](/observability_pipelines/packs/gcp_firewall/)'
     source: Google Cloud
+  - description: La AMI de Gigamon captura metadatos de tráfico de aplicaciones de
+      GigaVUE en CEF.
+    destination: Any destination
+    pack: '[Gigamon GigaVUE AMI CEF](/observability_pipelines/packs/gigamon_gigavue_ami_cef/)'
+    source: Gigamon
+  - description: La AMI de Gigamon captura metadatos de tráfico de aplicaciones de
+      GigaVUE en JSON.
+    destination: Any destination
+    pack: '[Gigamon GigaVUE AMI JSON](/observability_pipelines/packs/gigamon_gigavue_ami_json/)'
+    source: Gigamon
   - description: Los registros de auditoría de Google Cloud capturan la actividad
       administrativa y las violaciones de políticas.
     destination: Any destination
@@ -549,6 +559,8 @@ Tomar estas decisiones generalmente requiere coordinación entre varios equipos 
 
 Los Packs de Observability Pipelines proporcionan configuraciones predefinidas para ayudarle a tomar estas decisiones de forma rápida y coherente. Los Packs aplican las mejores prácticas recomendadas por Datadog para fuentes de registros específicas como Akamai, AWS CloudTrail, Cloudflare, Fastly, Palo Alto Firewall y Zscaler.
 
+**Nota**: Los Packs no están disponibles para [processors por fuente y compartidos][4].
+
 ### ¿Qué Packs hacen {#what-packs-do}
 
 Cada Pack incluye configuraciones específicas de la fuente que definen:
@@ -598,3 +610,4 @@ Busque o filtre la tabla por fuente o destino. Seleccione un nombre de pack para
 [1]: https://app.datadoghq.com/observability-pipelines
 [2]: /es/observability_pipelines/processors/
 [3]: /es/observability_pipelines/configuration/set_up_pipelines/
+[4]: /es/observability_pipelines/processors/#per-source-and-shared-processors

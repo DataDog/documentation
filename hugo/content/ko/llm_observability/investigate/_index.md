@@ -4,7 +4,7 @@ aliases:
 description: Agent Observability에서 애플리케이션을 더 자세히 탐색하는 방법.
 further_reading:
 - link: https://learn.datadoghq.com/courses/llm-obs-investigations
-  tag: 학습 센터
+  tag: Learning Center
   text: Agent Observability로 조사하기
 title: 조사하기
 ---
@@ -31,7 +31,7 @@ title: 조사하기
 
 상세한 실행 가시성을 통해 복잡한 LLM 워크플로를 디버깅하세요.
 
-{{< img src="llm_observability/index/llm_trace_light.png" alt="각 서비스 호출을 시각적으로 나타내는 플레임 그래프가 포함된 Agent Observability의 트레이스 상세 보기. 'OpenAI.createResponse'가 선택되어 있으며, 입력 메시지와 출력 메시지를 포함한 상세 스팬 보기가 표시됩니다." style="width:100%">}}
+{{< img src="llm_observability/index/llm_trace_light.png" alt="각 서비스 호출을 시각적으로 나타내는 플레임 차트가 포함된 Agent Observability의 트레이스 상세 보기. 'OpenAI.createResponse'가 선택되어 있으며, 입력 메시지와 출력 메시지를 포함한 상세 스팬 보기가 표시됩니다." style="width:100%">}}
 
 - **엔드투엔드 트레이스 분석**: 사용자 입력부터 모델 호출, 도구 호출, 응답 생성에 이르는 전체 요청 흐름을 시각화합니다.
 - **스팬 수준 디버깅**: 전처리 단계, 모델 호출 및 후처리 로직을 포함하여 체인 내의 개별 작업을 검사합니다.
@@ -42,11 +42,11 @@ title: 조사하기
 
 {{< img src="llm_observability/index/llm_example_eval_light.png" alt="Agent Observability의 Evaluations 탭에 있는 스팬의 상세 보기. 'Confirmed Contradiction'이 표시된 평가, 플래그가 지정된 출력, 컨텍스트 인용문, 플래그가 지정된 이유에 대한 설명을 표시합니다." style="width:100%">}}
 
-온라인 평가를 통해 LLM agent나 애플리케이션이 품질 표준을 충족하도록 지원하십시오. Datadog에서 호스팅하고 관리하는 평가자, 사용자 지정 평가 수집, 안전 모니터링 기능에 대한 포괄적인 정보는 [평가 문서][5]를 참조하십시오.
+온라인 평가를 통해 LLM 에이전트나 애플리케이션이 품질 표준을 충족하도록 지원하세요. Datadog 호스팅 및 관리형 평가자, 사용자 지정 평가 수집, 안전 모니터링 기능에 대한 포괄적인 정보는 [평가 문서][5]를 참조하세요.
 
 ### LLM 애플리케이션의 트레이스 및 스팬 쿼리 {#query-your-llm-applications-traces-and-spans}
 
-{{< img src="llm_observability/index/llm_query_example_light.png" alt="Agent Observability > Traces 뷰에서 사용자가 `ml_app:shopist-chat-v2 'purchase' -'discount' @trace.total_tokens:>=20` 쿼리를 입력한 화면 및 여기에 표시된 여러 트레이스." style="width:100%">}}
+{{< img src="llm_observability/index/llm_query_example_light.png" alt="shopist-chat-v2 애플리케이션의 Agent Observability Traces 화면으로, 사용자가 `\"purchase\" -\"discount\" @trace.total_tokens:>=20` 쿼리를 입력하고 일치하는 트레이스가 표시된 모습." style="width:100%">}}
 
 Agent Observability 쿼리 인터페이스를 사용하여 LLM 애플리케이션에서 생성된 트레이스 및 스팬을 검색, 필터링 및 분석하는 방법을 알아보세요. [쿼리 문서][1]에서는 다음 방법을 다룹니다.
 
@@ -56,10 +56,12 @@ Agent Observability 쿼리 인터페이스를 사용하여 LLM 애플리케이�
 
 이를 통해 이슈를 신속하게 식별하고, 성능을 모니터링하며, 프로덕션 환경에서 LLM 애플리케이션의 동작에 대한 통찰력을 얻을 수 있습니다.
 
+스팬이 도착하는 대로 확인하려면 [라이브 모드][9]를 사용하세요. 샘플링 및 인덱싱 전, 지난 15분 동안 수신된 스팬을 보여줍니다. 라이브 모드를 사용하려면 Python ddtrace SDK (`ddtrace` 4.11.0 이상)가 필요합니다.
+
 
 ### APM과 Agent Observability 상관관계 분석 {#correlate-apm-and-agent-observability}
 
-{{< img src="llm_observability/index/llm_apm_example_light.png" alt="Datadog APM의 트레이스. 개요 탭에 LLM Observability라는 섹션이 표시되어 있고, Agent Observability에 스팬을 볼 수 있는 링크와 입력 및 출력 텍스트가 포함되어 있습니다." style="width:100%">}}
+{{< img src="llm_observability/index/llm_apm_example_light.png" alt="플레임 차트가 포함된 Datadog APM의 트레이스. 선택한 스팬의 Overview 탭에는 입력 및 출력 텍스트와 함께 Agent Observability에서 해당 스팬을 볼 수 있는 링크가 포함된 Agent Observability 섹션이 있습니다." style="width:100%">}}
 
 Datadog APM으로 계측된 애플리케이션의 경우 SDK를 통해 [APM과 Agent Observability를 상호 연계][2]할 수 있습니다. APM과 Agent Observability를 상호 연계하면 애플리케이션 이슈부터 LLM 관련 근본 원인까지 전 과정을 파악하고 철저한 분석이 가능합니다.
 
@@ -93,3 +95,4 @@ Datadog의 [Agent Monitoring][4]을 사용하여 여러 도구나 추론 체인�
 [6]: https://app.datadoghq.com/dash/integration/llm_operational_insights?fromUser=false&refresh_mode=sliding&from_ts=1758905575629&to_ts=1758909175629&live=true
 [7]: /ko/llm_observability/configure/prompt_management
 [8]: /ko/llm_observability/improve/online_experiments/prompt_experimentation/
+[9]: /ko/llm_observability/investigate/querying/#live-mode

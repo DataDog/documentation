@@ -2,6 +2,9 @@
 description: Utilisez l'interface de ligne de commande Pup pour interagir avec les
   API Datadog depuis le terminal ou les workflows d'agents IA.
 further_reading:
+- link: mcp_server/
+  tag: Documentation
+  text: Datadog MCP Server
 - link: https://github.com/DataDog/pup
   tag: GitHub
   text: Dépôt de l'interface de ligne de commande Pup
@@ -11,9 +14,12 @@ further_reading:
 - link: https://github.com/DataDog/pup/blob/main/docs/COMMANDS.md
   tag: GitHub
   text: Référence des commandes
-- link: mcp_server/
-  tag: Documentation
-  text: Datadog MCP Server
+- link: https://learn.datadoghq.com/courses/apm-error-tracking-ai-agents
+  tag: Centre d'apprentissage
+  text: Error Tracking APM avec des agents IA
+- link: https://learn.datadoghq.com/courses/getting-started-pup-cli
+  tag: Centre d'apprentissage
+  text: Enquêter sur les incidents avec Pup et un agent IA
 title: Interface de ligne de commande Pup
 ---
 ## Présentation {#overview}
@@ -25,9 +31,11 @@ Fonctionnalités clés :
 - **Commandes auto-découvrables** : Les commandes sont structurées de manière à ce que les agents puissent les parcourir sans documentation externe.
 - **Sortie structurée** : Les réponses sont disponibles en JSON et YAML pour un parsing fiable.
 - **Authentification limitée** : OAuth2 et PKCE fournissent un accès limité sans clés d'API à longue durée de vie.
-- **Large couverture produit** : Pup prend en charge les moniteurs, les logs, les métriques, RUM, la sécurité, et plus encore.
+- **Large couverture produit** : Pup prend en charge les monitors, les logs, les métriques, RUM, la sécurité, et plus encore.
 
 <div class="alert alert-info">Cette page couvre les fonctionnalités principales de Pup. Consultez la <a href="https://github.com/DataDog/pup/blob/main/README.md" target="_blank">documentation du dépôt Pup</a> pour la liste complète des fonctionnalités et des commandes.</div>
+
+Pour discuter avec Bits dans votre terminal, avec accès à vos données Datadog et aux fichiers de votre projet local, consultez [Bits CLI][12].
 
 ## Installation {#installation}
 
@@ -87,13 +95,13 @@ Pup couvre la plupart des principales surfaces de produits Datadog. Consultez la
 | Catégorie | Exemples |
 |----------|----------|
 | Observabilité principale | Métriques, logs, événements, RUM, APM, traces |
-| Surveillance et alertes | Moniteurs, tableaux de bord, SLO, synthétiques, périodes d'indisponibilité, workflows |
-| Sécurité et conformité | Règles de sécurité, signaux, constats, journaux d'audit, menaces CSM |
+| Surveillance et alertes | Monitors, dashboards, SLO, synthétiques, périodes d'indisponibilité, workflows |
+| Sécurité et conformité | Règles de sécurité, signaux, constats, logs d'audit, menaces CSM |
 | Infrastructure et Cloud | Hosts, tags, conteneurs, réseau, intégrations AWS/GCP/Azure |
 | Incidents et opérations | Incidents, astreinte, gestion du travail, suivi des erreurs, catalogue de services |
 | CI/CD et développement | Visibilité CI, optimisation des tests, métriques DORA, portes de déploiement |
 | Organisation et accès | Utilisateurs, clés d'API, clés d'application, organisations |
-| Plateforme et configuration | Mesure de l'utilisation, gestion des coûts, feature flags, pipelines d'observabilité |
+| Plateforme et configuration | Mesure de l'utilisation, gestion des coûts, indicateurs de fonctionnalité, pipelines d'observabilité |
 
 ## Mode Agent {#agent-mode}
 
@@ -107,7 +115,7 @@ Pup inclut des fonctionnalités supplémentaires pouvant être utilisées dans l
 
 - [**Runbooks**][5] : `pup runbooks` est un moteur d'exécution local pour les procédures opérationnelles définies en YAML, encodant des tâches en plusieurs étapes à l'aide de `pup`, de shell, de HTTP et d'étapes de workflow Datadog.
 - [**Compétences de l'Agent**][6] : Pup intègre des compétences et des agents de domaine dans le binaire, installables sur tout assistant de codage IA avec `pup skills install`.
-- [**Agentic onboarding**][11] : `pup setup` instrumente votre application avec Datadog et peut créer un compte Datadog. Cela nécessite Node.js 22 ou une version ultérieure.
+- [**Onboarding agentique**][11] : `pup setup` instrumente votre application avec Datadog et peut créer un compte Datadog. Il nécessite Node.js 22 ou une version ultérieure.
 - [**Serveur ACP**][7] : `pup acp serve` exécute un serveur d'agent IA local qui connecte les outils de codage à Datadog Bits AI via ACP et des protocoles compatibles avec OpenAI.
 
 ## Authentification {#authentication}
@@ -116,7 +124,7 @@ Pup prend en charge les méthodes d'authentification OAuth2 et par clé d'API. O
 
 ## Flags globaux {#global-flags}
 
-| Flag | Description |
+| Indicateur ; | Description ; |
 |------|-------------|
 | `-o, --output` | Format de sortie (`json`, `table`, `yaml`). Par défaut : `json` |
 | `-y, --yes` | Ignorer les invites de confirmation pour les opérations destructives |
@@ -151,4 +159,5 @@ Pup prend en charge les méthodes d'authentification OAuth2 et par clé d'API. O
 [8]: https://github.com/DataDog/pup/blob/main/README.md#authentication
 [9]: /fr/api/latest/
 [10]: https://github.com/DataDog/pup#bearer-token-authentication-wasm--headless
-[11]: /fr/agentic_onboarding/setup/#pup-cli
+[11]: /fr/agentic_onboarding/#pup-cli
+[12]: /fr/bits_ai/bits_chat/bits_cli/

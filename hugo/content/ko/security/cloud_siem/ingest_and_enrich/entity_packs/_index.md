@@ -2,29 +2,32 @@
 description: 사용자 디렉터리를 Cloud SIEM에 동기화하여 신호, 위험 및 조사에 ID 컨텍스트를 추가하세요.
 further_reading:
 - link: /security/cloud_siem/ingest_and_enrich/entity_packs/okta/
-  tag: 문서
+  tag: 설명서
   text: Okta Identity 엔터티 팩 설정
 - link: /security/cloud_siem/ingest_and_enrich/entity_packs/google_workspace/
-  tag: 문서
+  tag: 설명서
   text: Google Workspace Identity 엔터티 팩 설정
 - link: /security/cloud_siem/ingest_and_enrich/entity_packs/microsoft_entra_id/
-  tag: 문서
+  tag: 설명서
   text: Microsoft Entra ID 엔터티 팩 설정
 - link: /security/cloud_siem/triage_and_investigate/user_inventory/
-  tag: 문서
+  tag: 설명서
   text: 사용자 인벤토리에서 동기화된 사용자 찾아보기
 - link: /security/cloud_siem/triage_and_investigate/entities_and_risk_scoring/
-  tag: 문서
+  tag: 설명서
   text: 엔터티 위험을 통해 엔터티 및 위험 점수 살펴보기
 - link: /security/cloud_siem/ingest_and_enrich/content_packs/
-  tag: 문서
+  tag: 설명서
   text: Cloud SIEM 콘텐츠 팩에 대해 자세히 알아보기
 - link: /security/cloud_siem/triage_and_investigate/investigator/
-  tag: 문서
+  tag: 설명서
   text: Investigator에 대해 자세히 알아보기
 - link: /account_management/rbac/permissions/
-  tag: 문서
+  tag: 설명서
   text: Datadog 역할 권한 검토
+- link: https://www.datadoghq.com/blog/cloud-siem-investigate-user-entity-risks/
+  tag: 블로그
+  text: Datadog Cloud SIEM으로 위험을 초래한 인물을 조사하세요
 title: 엔터티 팩
 ---
 {{< site-region region="gov" >}}
@@ -62,7 +65,7 @@ Datadog에서 엔터티 팩을 찾으려면 **Cloud SIEM** > [**Content Packs**]
 
 ### 권한 {#permissions}
 
-엔터티 팩에는 다음 권한이 사용됩니다. [Datadog Admin 역할][7]이 있는 사용자는 사용자 계정에 해당 권한을 부여할 수 있습니다.
+엔터티 팩에는 다음 권한이 사용됩니다. [Datadog Admin Role][7]이 있는 사용자는 사용자 계정에 해당 권한을 부여할 수 있습니다.
 
 | 권한 | 허용 범위 |
 |---|---|

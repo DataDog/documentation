@@ -11,7 +11,10 @@ further_reading:
   text: Intégration Microsoft Azure
 - link: https://docs.datadoghq.com/agent/guide/why-should-i-install-the-agent-on-my-cloud-instances/
   tag: Guide
-  text: Pourquoi installer le Datadog Agent sur mes instances dans le cloud ?
+  text: Pourquoi installer le Datadog Agent sur mes instances dans le cloud ?
+- link: https://learn.datadoghq.com/courses/getting-started-azure-integration
+  tag: Centre d'apprentissage
+  text: Bien démarrer avec l'intégration Azure de Datadog
 - link: https://www.datadoghq.com/blog/azure-integration-onboarding/
   tag: Blog
   text: Accélérez la configuration de votre intégration Azure grâce à une procédure
@@ -109,7 +112,7 @@ Vous sélectionnez la méthode d'authentification lors de la création ou de la 
 3. Retournez dans l'interface utilisateur de Datadog. Vous devriez voir {{< ui >}}CONNECTED{{< /ui >}} dans le coin supérieur droit du script de configuration.
 4. Sélectionnez les abonnements et les groupes d'administration à partir desquels collecter des données.
 5. Sous {{< ui >}}Authentication Method{{< /ui >}}, sélectionnez {{< ui >}}Secretless Auth{{< /ui >}} (recommandé) pour vous authentifier avec une information d'identification fédérée, ou {{< ui >}}Client Secret{{< /ui >}} pour stocker et vous authentifier avec un secret client.
-6. Optionnellement, cliquez sur le bouton de bascule de collecte de métriques pour désactiver toute collecte de métriques depuis Azure. Vous pouvez également développer la liste déroulante {{< ui >}}Advanced Configuration{{< /ui >}} pour filtrer les métriques par :
+6. Vous pouvez, si vous le souhaitez, cliquer sur le bouton de collecte de métriques pour désactiver toute collecte de métriques à partir d'Azure. Vous pouvez également développer la liste déroulante {{< ui >}}Advanced Configuration{{< /ui >}} pour filtrer les métriques par :
    - Fournisseur de ressources
    - Tags
    - Hosts
@@ -118,7 +121,7 @@ Vous sélectionnez la méthode d'authentification lors de la création ou de la 
 
 Vous pouvez également cliquer pour activer la collecte de métriques personnalisées depuis [Azure Application Insights][36], et désactiver la collecte des métriques d'utilisation.
 
-7. Vous pouvez cliquer sur le bouton de bascule de collecte de ressources pour désactiver la collecte d'informations de configuration à partir de vos ressources Azure.
+7. Vous pouvez, si vous le souhaitez, cliquer sur le bouton de collecte de ressources pour désactiver la collecte d'informations de configuration à partir de vos ressources Azure.
 8. Activez la collecte de logs pour configurer les services et les paramètres de diagnostic nécessaires au transfert des logs vers Datadog :
    1. Si un redirecteur de logs existe déjà dans le locataire, il est modifié pour étendre son périmètre. Tous les paramètres modifiés s'appliquent aux abonnements ou groupes d'administration existants ainsi qu'aux nouveaux.
    2. Si vous créez un nouveau redirecteur de logs :
@@ -208,7 +211,7 @@ Vous pouvez utiliser plusieurs blocs de fournisseur avec des alias pour gérer l
 
 Une fois l'intégration configurée, Datadog commence à exécuter une série continue d'appels aux API Azure pour collecter des données de surveillance critiques à partir de votre environnement Azure. Parfois, ces appels renvoient des erreurs (par exemple, si les informations d'identification fournies ont expiré). Ces erreurs peuvent empêcher ou bloquer la capacité de Datadog à collecter des données de surveillance.
 
-Lorsque des erreurs critiques sont rencontrées, l'intégration Azure génère des événements dans l'Events Explorer Datadog et les republie toutes les cinq minutes. Vous pouvez configurer un monitor d'événements pour qu'il se déclenche lorsque ces événements sont détectés et avertir l'équipe appropriée.
+Lorsque des erreurs critiques sont rencontrées, l'intégration Azure génère des événements dans l'Events Explorer Datadog et les republie toutes les cinq minutes. Vous pouvez configurer un Event Monitor pour qu'il se déclenche lorsque ces événements sont détectés et avertir l'équipe appropriée.
 
 Datadog fournit un modèle de monitor pour vous aider à démarrer. Pour utiliser le modèle de monitor :
 
@@ -235,7 +238,7 @@ Si vous devez configurer une inscription d'application pour Datadog, consultez l
 3. Dans le champ {{< ui >}}Client ID{{< /ui >}}, collez l'ID de l'application (client).
 4. Dans le champ {{< ui >}}Client Secret Value{{< /ui >}}, collez la valeur du secret client de l'inscription d'application.
 5. En option, cliquez sur le bouton {{< ui >}}Monitor Automuting{{< /ui >}} pour désactiver la mise en sourdine automatique des monitors.
-6. Optionnellement, cliquez sur le bouton de bascule de collecte de métriques pour désactiver toute collecte de métriques depuis Azure. Vous pouvez également développer la liste déroulante {{< ui >}}Advanced Configuration{{< /ui >}} pour filtrer les métriques par :
+6. Vous pouvez, si vous le souhaitez, cliquer sur le bouton de collecte de métriques pour désactiver toute collecte de métriques à partir d'Azure. Vous pouvez également développer la liste déroulante {{< ui >}}Advanced Configuration{{< /ui >}} pour filtrer les métriques par :
    - Fournisseur de ressources
    - Tags
    - Hosts
@@ -244,7 +247,7 @@ Si vous devez configurer une inscription d'application pour Datadog, consultez l
 
 Vous pouvez également cliquer pour activer la collecte de métriques personnalisées depuis [Azure Application Insights][36], et désactiver la collecte des métriques d'utilisation.
 
-6. Vous pouvez, si vous le souhaitez, cliquer sur le bouton de collecte des ressources pour désactiver la collecte des informations de configuration de vos ressources Azure.
+6. Vous pouvez, si vous le souhaitez, cliquer sur le bouton de collecte de ressources pour désactiver la collecte d'informations de configuration à partir de vos ressources Azure.
 7. Cliquez sur {{< ui >}}Create Configuration{{< /ui >}}.
 
 {{% /collapse-content %}}
@@ -313,7 +316,7 @@ L'intégration Azure de Datadog est conçue pour collecter toutes les métriques
 
 Vous pouvez trouver vos métriques Azure sur la page [Metrics Catalog][55] en recherchant `Azure`.
 
-{{< img src="/getting_started/integrations/azure/GSwAzure_metricExplorer.png" alt="La page Metrics Catalog filtrée pour afficher les métriques Azure" style="width:100%;" >}}
+{{< img src="/getting_started/integrations/azure/GSwAzure_metricExplorer.png" alt="La page Metrics Catalog filtrée sur les métriques Azure" style="width:100%;" >}}
 
 ### Filtrage par tag de ressource pour les métriques {#resource-tag-filtering-for-metrics}
 
@@ -333,7 +336,7 @@ Si aucun filtre de tag n'est défini, Datadog collecte les métriques de toutes 
 
 ## Activer la collecte de logs {#enable-log-collection}
 
-Vous pouvez utiliser la fonctionnalité de transfert automatique de logs pour configurer les services et les paramètres de diagnostic nécessaires au transfert des logs vers Datadog. Si un plan de contrôle de transfert automatique de logs existe déjà dans le locataire, ce flux le modifie et étend son périmètre pour inclure les abonnements ou groupes d'administration sélectionnés. Pour plus de détails, consultez [Configuration du transfert automatique de logs Azure][19].
+Vous pouvez utiliser la fonctionnalité de transfert automatique de logs pour configurer les services et les paramètres de diagnostic nécessaires au transfert des logs vers Datadog. Si un plan de contrôle de transfert automatique de logs existe déjà dans le locataire, ce flux le modifie et étend son périmètre pour inclure les abonnements ou groupes d'administration sélectionnés. Pour plus de détails, consultez [Configuration du Log Forwarding Azure][19].
 
 Datadog recommande d'utiliser l'Agent ou le DaemonSet pour envoyer des logs depuis Azure. Si le streaming direct n'est pas possible, utilisez le flux {{< ui >}}Configure Log Forwarding{{< /ui >}} dans l'[intégration Azure][20] pour configurer et gérer le transfert automatique de logs directement dans Datadog. Vous pouvez également déployer le transfert de logs avec un [modèle Azure Resource Manager (ARM)][19]. Les deux méthodes gèrent et mettent à l'échelle automatiquement les services de transfert de logs.
 
@@ -347,7 +350,7 @@ Datadog recommande d'utiliser l'Agent ou le DaemonSet pour envoyer des logs depu
 
 ### Instructions {#instructions-3}
 
-#### Configurer le transfert de logs (recommandé) {#configure-log-forwarding-recommended}
+#### Configurer le Log Forwarding (recommandé) {#configure-log-forwarding-recommended}
 
 Utilisez le flux {{< ui >}}Configure Log Forwarding{{< /ui >}} pour configurer de nouveaux redirecteurs de logs ou gérer ceux existants directement dans Datadog :
 
@@ -358,7 +361,7 @@ Utilisez le flux {{< ui >}}Configure Log Forwarding{{< /ui >}} pour configurer d
 1. Optionnellement, ajoutez ou supprimez des filtres de logs.
 1. Cliquez sur {{< ui >}}Confirm{{< /ui >}}.
 
-Pour plus de détails, consultez [Configuration du transfert automatique de logs Azure][19].
+Pour plus de détails, consultez [Configuration du Log Forwarding Azure][19].
 
 #### Modèle ARM {#arm-template}
 
@@ -372,7 +375,7 @@ Alternativement, déployez le transfert de logs avec un modèle Azure Resource M
 
 {{< site-region region="us3" >}}
 
-<div class="alert alert-danger"><a href="https://docs.datadoghq.com/logs/log_configuration/archives/?tab=azurestorage">Archives de logs</a> nécessitent la méthode de configuration d'enregistrement d'application. Pour les comptes Datadog utilisant l'intégration Azure Native, suivez les étapes indiquées sur cette page pour créer un enregistrement d'application.
+<div class="alert alert-danger"><a href="https://docs.datadoghq.com/logs/log_configuration/archives/?tab=azurestorage">Log Archives</a> nécessitent la méthode de configuration d'enregistrement d'application. Pour les comptes Datadog utilisant l'intégration Azure Native, suivez les étapes indiquées sur cette page pour créer un enregistrement d'application.
 </div>
 
 {{< /site-region >}}
@@ -395,7 +398,7 @@ Consultez [Azure Automated Log Forwarding Architecture][34] pour plus de détail
 
 2. Une fois le déploiement du modèle terminé, configurez les [paramètres de diagnostic][53] pour chaque source de logs afin d'envoyer les logs de la plateforme Azure (y compris les logs de ressources) vers le compte de stockage créé lors du déploiement.
 
-**Remarque** : Les ressources ne peuvent être diffusées que vers un compte de stockage situé dans la même région Azure.
+**Remarque** : Les ressources ne peuvent être diffusées que vers un compte de stockage situé dans la même région Azure.
 
 {{% /collapse-content %}}
 

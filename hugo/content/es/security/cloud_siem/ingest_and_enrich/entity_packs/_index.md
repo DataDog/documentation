@@ -26,6 +26,9 @@ further_reading:
 - link: /account_management/rbac/permissions/
   tag: Documentación
   text: Revise los permisos de roles de Datadog
+- link: https://www.datadoghq.com/blog/cloud-siem-investigate-user-entity-risks/
+  tag: Blog
+  text: Investigue a la persona detrás del riesgo con Datadog Cloud SIEM
 title: Paquetes de entidades
 ---
 {{< site-region region="gov" >}}
@@ -109,7 +112,7 @@ Un paquete de entidades que aún no ha conectado está marcado como **Disponible
 Después de conectar una credencial y de que Datadog la valide, el paquete de entidades se marca como **Activo**. Su panel lateral muestra el estado del paquete de entidades:
 
 - **Credenciales**: cada cuenta conectada, con su dominio, estado de validación, estado de habilitado o deshabilitado, hora de la última actualización, estado de sincronización, hora de la última sincronización y duración de la última sincronización. Puede agregar cuentas adicionales o habilitar y deshabilitar la sincronización para una cuenta individual.
-- **Métricas clave**: un tablero interactivo que muestra los usuarios sincronizados, los usuarios por credencial, el historial de sincronización por credencial y la duración de la sincronización por credencial.
+- **Métricas clave**: un panel interactivo que muestra los usuarios sincronizados, los usuarios por credencial, el historial de sincronización por credencial y la duración de la sincronización por credencial.
 - **Entidades**: los usuarios sincronizados por este paquete de entidades, con nombre para mostrar, ID principal, tipo de usuario (por ejemplo, `human` o `service_account`) y estado de la cuenta. Haga clic en **Visualizar en el inventario de usuarios** para ver el inventario completo.
 
 Utilice las secciones **Métricas** y **Credenciales** para confirmar que una sincronización esté actualizada y que la credencial siga siendo válida.

@@ -14,7 +14,6 @@ further_reading:
 - link: https://www.datadoghq.com/blog/llm-experiments/
   tag: Blog
   text: Cree y haga un seguimiento de experimentos de LLM con Datadog
-private: true
 title: Optimización de prompts
 ---
 ## Descripción general {#overview}
@@ -415,7 +414,7 @@ Las proporciones de división dependen de cómo configure `dataset_split` y `tes
 | Configuración | Entrenamiento | Validación | Prueba |
 |---------------|-------|------------|------|
 | `dataset_split=True` | 60% | 20% | 20% |
-| `dataset_split=True` + `test_dataset` | 80% | 20% | Conjunto de datos separado |
+| `dataset_split=True` + `test_dataset` | 80% | 20% | Separate dataset |
 | `(0.7, 0.15, 0.15)` | 70% | 15% | 15% |
 | `(0.8, 0.2)` + `test_dataset` | 80% | 20% | Conjunto de datos separado |
 
@@ -501,7 +500,7 @@ Encontrará una colección de scripts de ejemplo en el repositorio "Experiment c
 - Asegure una distribución equilibrada de las etiquetas (por ejemplo, evite el 95% en una categoría)
 - Utilice etiquetas para ayudar al optimizador a comprender los diferentes tipos de éxitos y fracasos
 
-### División de conjuntos de datos {#dataset-splitting-1}
+### División del conjunto de datos {#dataset-splitting-1}
 
 - Utilice al menos 50 registros en su conjunto de datos antes de habilitar la división para ayudar a garantizar que cada subconjunto tenga suficientes ejemplos
 - Comience con las proporciones predeterminadas (`dataset_split=True`) antes de personalizar las divisiones

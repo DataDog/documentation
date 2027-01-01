@@ -26,6 +26,9 @@ further_reading:
 - link: /account_management/rbac/permissions/
   tag: Documentation
   text: Examinez les autorisations de rôle Datadog
+- link: https://www.datadoghq.com/blog/cloud-siem-investigate-user-entity-risks/
+  tag: Blog
+  text: Enquêter sur la personne à l'origine du risque avec Datadog Cloud SIEM
 title: Entity Packs
 ---
 {{< site-region region="gov" >}}

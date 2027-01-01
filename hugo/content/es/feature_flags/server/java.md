@@ -1,5 +1,5 @@
 ---
-description: Configure las Feature Flags de Datadog para aplicaciones Java.
+description: Configure los Feature Flags de Datadog para aplicaciones Java.
 further_reading:
 - link: /feature_flags/server/
   tag: Documentación
@@ -23,116 +23,83 @@ title: Feature Flags de Java
 ---
 ## Descripción general {#overview}
 
-Esta página describe cómo añadir Feature Flags de Datadog a una aplicación Java. En la versión 1.66.0 y posteriores, `dd-openfeature` carga la configuración de flags directamente desde la CDN gestionada por Datadog de forma predeterminada. Esta fuente Agentless admite servidores de larga ejecución y entornos de ejecución serverless que no pueden conectarse a un Datadog Agent.
+El proveedor de Datadog para Java implementa el estándar [OpenFeature](https://openfeature.dev/) y evalúa las flags localmente. La entrega Agentless es la opción predeterminada. El proveedor recibe la configuración de flags directamente de Datadog sin un Datadog Agent o `dd-java-agent`.
 
-El proveedor de Datadog implementa el estándar [OpenFeature](https://openfeature.dev/). Utiliza `dd-java-agent` para la entrega de configuración. La entrega Agentless elimina el requisito del Datadog Agent externo, pero `dd-java-agent` debe cargarse de todos modos en la JVM.
-
-Agentless Java evalúa las flags localmente y envía eventos de exposición a experimentos y eventos de evaluación de flags agregados del Event Platform Proxy (EVP). Prefiere un relay de telemetría local compatible. Envía ambos tipos de eventos directamente cuando no hay un relay compatible disponible.
-
-## Requisitos de compatibilidad {#compatibility-requirements}
-
-Para la configuración sin agente predeterminada, necesita:
-
-- **Java 11 o superior**
-- **Datadog Java agent** (`dd-java-agent`, cargado con `-javaagent`): Versión **1.66.0** o posterior
-- **Datadog OpenFeature provider** (`com.datadoghq:dd-openfeature`, añadido como dependencia de compilación): Versión **1.66.0** o posterior
-- **OpenFeature SDK**: Versión **1.20.1** o posterior
-- Una [**clave de API**] de Datadog[7]
-- Su Datadog [**sitio**][14]
-
-Utilice la misma versión de `dd-java-agent` y `dd-openfeature`. La entrega Agentless no requiere un servicio de Datadog Agent independiente.
-
-<div class="alert alert-info">Para Java sin servidor, el entorno de ejecución debe admitir la <code>-javaagent</code> opción de JVM. Puede pasar la opción en el comando de Java o a través de <code>JAVA_TOOL_OPTIONS</code>. Consulte la configuración de Java para <a href="/serverless/google_cloud_run/functions/java/?tab=maven">Cloud Run Functions</a> o <a href="/serverless/google_cloud_run/containers/in_container/java/">Cloud Run containers</a> para ver ejemplos.</div>
-
-Para obtener la lista de versiones de Java y compatibilidad con frameworks de Datadog, lea [Requisitos de compatibilidad](/tracing/trace_collection/compatibility/java/).
+<a id="installation"></a>
 
 ## Primeros pasos {#getting-started}
 
-Instale las dependencias de OpenFeature y agregue el agente de Java a la JVM.
+Utilice Java 11 o posterior. Cree una flag booleana llamada `my-feature`. Habilite su canal de distribución **Server** y actívelo en el entorno de destino.
 
-## Instalación {#installation}
-
-Necesita el proveedor de OpenFeature de Datadog y las dependencias del SDK de OpenFeature.
+1. Agregue `com.datadoghq:dd-openfeature:1.69.0` a su aplicación. Incluye la dependencia del SDK de OpenFeature.
 
 {{< tabs >}}
 {{% tab "Gradle (Groovy)" %}}
-Agregue las siguientes dependencias a su `build.gradle`:
-
 {{< code-block lang="groovy" filename="build.gradle" >}}
 dependencies {
-    // OpenFeature SDK for flag evaluation
-    implementation 'dev.openfeature:sdk:1.20.1'
-
-    // Datadog OpenFeature Provider
-    implementation 'com.datadoghq:dd-openfeature:1.66.0'
+    implementation 'com.datadoghq:dd-openfeature:1.69.0'
 }
 {{< /code-block >}}
 {{% /tab %}}
 
 {{% tab "Gradle (Kotlin)" %}}
-Agregue las siguientes dependencias a su `build.gradle.kts`:
-
 {{< code-block lang="kotlin" filename="build.gradle.kts" >}}
 dependencies {
-    // OpenFeature SDK for flag evaluation
-    implementation("dev.openfeature:sdk:1.20.1")
-
-    // Datadog OpenFeature Provider
-    implementation("com.datadoghq:dd-openfeature:1.66.0")
+    implementation("com.datadoghq:dd-openfeature:1.69.0")
 }
 {{< /code-block >}}
 {{% /tab %}}
 
 {{% tab "Maven" %}}
-Agregue las siguientes dependencias a su `pom.xml`:
-
 {{< code-block lang="xml" filename="pom.xml" >}}
-<dependencies>
-    <!-- OpenFeature SDK for flag evaluation -->
-    <dependency>
-        <groupId>dev.openfeature</groupId>
-        <artifactId>sdk</artifactId>
-        <version>1.20.1</version>
-    </dependency>
-
-    <!-- Datadog OpenFeature Provider -->
-    <dependency>
-        <groupId>com.datadoghq</groupId>
-        <artifactId>dd-openfeature</artifactId>
-        <version>1.66.0</version>
-    </dependency>
-</dependencies>
+<dependency>
+    <groupId>com.datadoghq</groupId>
+    <artifactId>dd-openfeature</artifactId>
+    <version>1.69.0</version>
+</dependency>
 {{< /code-block >}}
 {{% /tab %}}
 {{< /tabs >}}
 
-Los ejemplos de instalación de Gradle y Maven fijan versiones específicas de `dd-openfeature` y del SDK de OpenFeature. Consulte [Requisitos de compatibilidad](#compatibility-requirements) para conocer las versiones mínimas admitidas.
-
-Las métricas de evaluación de flags utilizan una ruta de telemetría independiente de la configuración de flags. Consulte [Configurar las métricas de evaluación de flags del lado del servidor][8].
-
-### Agregue el agente de Java a la JVM {#add-the-java-agent-to-the-jvm}
-
-Cargue `dd-java-agent` con la opción de JVM `-javaagent`. Para obtener instrucciones de instalación, consulte [Agregue el SDK de Java a la JVM](/tracing/trace_collection/automatic_instrumentation/dd_libraries/java/#add-the-java-sdk-to-the-jvm).
-
-Si el entorno de ejecución controla el comando de Java, establezca la opción a través de `JAVA_TOOL_OPTIONS`. Consulte la configuración de Java para [Cloud Run Functions][15] o [Cloud Run containers][16] para ver ejemplos.
-
-## Configuración {#configuration}
-
-### Configure la entrega Agentless {#configure-agentless-delivery}
-
-Configure la clave de API, el sitio de Datadog y el entorno en el proceso de la aplicación:
+2. Configure su [clave de API][7] de Datadog y el entorno de flags en el proceso de la aplicación:
 
 {{< code-block lang="bash" >}}
-export DD_API_KEY=<YOUR_API_KEY>
-export DD_SITE=<YOUR_DATADOG_SITE>
-export DD_ENV=<YOUR_ENVIRONMENT>
-export DD_SERVICE=<YOUR_SERVICE_NAME>
-export DD_VERSION=<YOUR_APP_VERSION>
-
-java -javaagent:/path/to/dd-java-agent.jar -jar your-application.jar
+export DD_API_KEY='<DATADOG_API_KEY>'
+export DD_ENV='<YOUR_ENVIRONMENT>'
 {{< /code-block >}}
 
-No se requiere la habilitación de Feature Flags ni la configuración de la fuente. Inicialice el proveedor de OpenFeature de Datadog para comenzar el sondeo.
+Si su organización utiliza un [sitio][14] distinto a `datadoghq.com`, configure `DD_SITE`.
+
+3. Registre el proveedor, espere la configuración y evalúe su flag:
+
+{{< code-block lang="java" >}}
+import com.datadog.openfeature.Provider;
+import dev.openfeature.sdk.MutableContext;
+import dev.openfeature.sdk.OpenFeatureAPI;
+
+public class App {
+    public static void main(String[] args) throws Exception {
+        OpenFeatureAPI api = OpenFeatureAPI.getInstance();
+        api.setProviderAndWait(new Provider());
+        boolean enabled = api.getClient().getBooleanValue(
+            "my-feature", false, new MutableContext("user-123"));
+    }
+}
+{{< /code-block >}}
+
+Reemplace `my-feature` por su clave de flag y `user-123` por un identificador de sujeto estable.
+
+No es necesario habilitar Feature Flags ni establecer una fuente de configuración. Para una instalación de Agent existente, consulte [Migrar una configuración existente de Remote Configuration][11].
+
+## Requisitos de compatibilidad {#compatibility-requirements}
+
+- **Java 11 o posterior**
+- **Proveedor de OpenFeature de Datadog** (`com.datadoghq:dd-openfeature`): Versión **1.69.0** o posterior
+- **OpenFeature SDK**: Versión **1.23.0** o posterior, incluida con `dd-openfeature`
+
+La entrega Agentless requiere una clave de API en el proceso de la aplicación y acceso HTTPS saliente a Datadog. Establezca `DD_ENV` en el entorno que contiene su configuración de flags. Si su organización utiliza un sitio distinto a `datadoghq.com`, establezca `DD_SITE`. `DD_SERVICE` y `DD_VERSION` son metadatos opcionales.
+
+La configuración utiliza primero la configuración del agente de Java adjunto, luego las propiedades del sistema JVM `dd.` y, finalmente, las variables de entorno. Si administra las dependencias de OpenFeature por separado, use OpenFeature SDK 1.23.0 o posterior para que los hooks del proveedor se ejecuten dentro de un `MultiProvider`.
 
 ## Inicialice el proveedor de OpenFeature {#initialize-the-openfeature-provider}
 
@@ -141,7 +108,7 @@ Inicialice el proveedor de OpenFeature de Datadog en el código de inicio de su 
 {{< code-block lang="java" >}}
 import dev.openfeature.sdk.OpenFeatureAPI;
 import dev.openfeature.sdk.Client;
-import datadog.trace.api.openfeature.Provider;
+import com.datadog.openfeature.Provider;
 import dev.openfeature.sdk.exceptions.ProviderNotReadyError;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -226,9 +193,44 @@ EvaluationContext context = new MutableContext("user-123")
 
 El `targetingKey` (por ejemplo, `user-123`) es el identificador principal utilizado para evaluaciones consistentes de flags y despliegues basados en porcentajes. Por lo general, es un ID de usuario, ID de sesión o ID de dispositivo.
 
+## Controle la telemetría de evaluación de flags y la participación en experimentos {#control-flag-evaluation-telemetry-and-experiment-participation}
+
+La exclusión voluntaria de telemetría requiere la versión `1.68.0` o posterior de `dd-openfeature`. La exclusión voluntaria de Experimentation requiere la versión `1.69.0` o posterior de `dd-openfeature`. El ejemplo combinado requiere `1.69.0` o posterior. Ambos controles son independientes y están deshabilitados de forma predeterminada. Consulte [Flag Evaluation and Experimentation Opt-Out][24] para conocer el comportamiento compartido.
+
+Establezca estas variables antes de construir el proveedor:
+
+```bash
+export DD_FEATURE_FLAGS_EVALUATION_TELEMETRY_PER_SUBJECT_OPT_OUT_ENABLED=true
+export DD_FEATURE_FLAGS_EXPERIMENTATION_OPT_OUT_MODE=immediate
+```
+
+Inicialice el proveedor durante el inicio. Pase ambas preferencias en un contexto para cada evaluación:
+
+```java
+import com.datadog.openfeature.Provider;
+import dev.openfeature.sdk.MutableContext;
+import dev.openfeature.sdk.OpenFeatureAPI;
+
+OpenFeatureAPI api = OpenFeatureAPI.getInstance();
+api.setProviderAndWait(new Provider());
+
+MutableContext context = new MutableContext("user-123")
+    .add("dd_evaluation_telemetry_opt_out", true)
+    .add("dd_experimentation_opt_out_at", "2026-10-30T12:00:00Z");
+boolean enabled = api.getClient().getBooleanValue("new-checkout", false, context);
+```
+
+Reemplace la marca de tiempo del ejemplo con la preferencia almacenada del sujeto. Conserve la entrega de configuración existente y los requisitos del agente de Java para la configuración seleccionada.
+
+Para la configuración programática, use `new Provider.Options().enableEvaluationTelemetryOptOutParameter(true)` y `.experimentationOptOutMode(ExperimentationOptOutMode.IMMEDIATE)`. Importe `ExperimentationOptOutMode` desde `com.datadog.openfeature`. Las opciones explícitas anulan la configuración de implementación. `DEFAULT` utiliza la configuración de implementación; `DISABLED` la anula.
+
+Utilice `future_experiments_only` o `ExperimentationOptOutMode.FUTURE_EXPERIMENTS_ONLY` para conservar las asignaciones activadas estrictamente antes de la marca de tiempo. Las marcas de tiempo de sujeto no válidas devuelven el valor predeterminado con `INVALID_CONTEXT` en cualquiera de los modos habilitados. Los metadatos de activación no válidos devuelven `PARSE_ERROR` para la flag afectada cuando un sujeto que ha optado por no participar utiliza el modo de solo experimentos futuros.
+
+La exclusión voluntaria de telemetría suprime los nuevos eventos y recuentos de evaluación, las métricas de evaluación y las anotaciones automáticas de tramos de flags. Las exposiciones permanecen habilitadas para las asignaciones elegibles. No actualice el contexto global para solicitudes individuales. Para reanudar la telemetría, proporcione el valor Boolean `false` o elimine el atributo. Para permitir la experimentación de nuevo, elimine la marca de tiempo. Consulte [Configure server SDKs][25] para saber cómo se aplican los valores de contexto heredados.
+
 ## Evalúe marcadores {#evaluate-flags}
 
-Evalúe los Feature Flags usando el cliente de OpenFeature. Se admiten todos los tipos de flag: Booleano, cadena, entero, doble y objeto.
+Evalúe los marcadores usando el cliente de OpenFeature. Se admiten todos los tipos de flag: Booleano, cadena, entero, doble y objeto.
 
 {{< tabs >}}
 {{% tab "Booleano" %}}
@@ -340,22 +342,61 @@ Utilice [Server SDK Configuration Sources][9] como referencia canónica para la 
 
 - [Configure la entrega Agentless][12], incluyendo el sondeo, el tiempo de espera de la solicitud y los ajustes del punto de conexión
 - [Utilice un punto de conexión Agentless personalizado][10] para pruebas avanzadas, desarrollo local o un proxy gestionado por el operador
-- [Utilice Remote Configuration del Agent][13] para conservar la entrega gestionada por el Agent
+- [Usar la entrega mediante Agent][13] para recibir la configuración a través de Remote Configuration
 - [Migre una configuración de Remote Configuration existente][11] y elimine el ajuste `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED` obsoleto
-- [Inicie el Agent antes de que se inicie la aplicación][18] cuando utilice Remote Configuration del Agent
+- [Iniciar el Agent antes de la aplicación][18] cuando utilice la entrega mediante Agent
 
-En el modo Agentless, Java prefiere un relay de telemetría local compatible para la exposición a experimentos y eventos de evaluación de flags agregados. Envía ambos tipos de eventos directamente cuando no hay un relay compatible disponible. La ruta directa utiliza los ajustes `DD_API_KEY` y `DD_SITE` de la aplicación. Para entornos serverless sin Agent, puede utilizar [`serverless-init`][17] como relay de telemetría local.
+El proveedor independiente envía las exposiciones a experimentos y los eventos agregados de evaluación de flags directamente a Datadog. Esta ruta utiliza los ajustes `DD_API_KEY` y `DD_SITE` de la aplicación. Con `dd-java-agent` conectado, la entrega Agentless prefiere el proxy de eventos del Datadog Agent y puede recurrir a la entrega directa.
 
 La métrica `feature_flag.evaluations` utiliza la configuración de OTLP independiente en la guía [Server-Side Flag Evaluation Metrics][8].
 
 Para obtener más información sobre los gráficos disponibles, consulte [Feature Flag Graphs](/feature_flags/concepts/flag_graphs/).
+
+### Recopile trazas con evaluaciones de flags {#collect-traces-with-flag-evaluations}
+
+Utilice esta configuración opcional para inspeccionar los errores de solicitud y la latencia por variante de flag. Configure [Java APM tracing][22] y verifique que las trazas lleguen a Datadog. Utilice `dd-java-agent` 1.69.0 o posterior.
+
+Habilite [APM trace enrichment][21] y cargue el agente de Java al iniciar la aplicación:
+
+```bash
+export DD_EXPERIMENTAL_FLAGGING_PROVIDER_SPAN_ENRICHMENT_ENABLED=true
+java -javaagent:/path/to/dd-java-agent.jar -jar your-application.jar
+```
+
+Evalúe las flags durante las solicitudes rastreadas. El SDK adjunta datos de evaluación de flags al tramo raíz de la traza activa. Mantenga la fuente de configuración de flags existente de la aplicación. El seguimiento y el enriquecimiento no requieren cambiarla.
+
+La configuración mínima en [Introducción](#getting-started) sigue siendo suficiente para recibir y evaluar flags. Agregue el agente de Java al recopilar trazas o adjuntarles evaluaciones.
+
+### Use la entrega mediante Agent {#use-agent-delivery}
+
+Para recibir la configuración de flags a través de un Datadog Agent, use `dd-openfeature` y `dd-java-agent` versión 1.69.0 o posterior. Esta configuración requiere tanto el agente de Java en la JVM de la aplicación como un servicio de Datadog Agent independiente.
+
+1. Configure el Agent 7.55 o posterior con una clave de API, su sitio de Datadog y Remote Configuration habilitada. Consulte [Usar la entrega mediante Agent][13].
+2. Cargue `dd-java-agent` con la opción de JVM `-javaagent` y seleccione `remote_config`:
+
+{{< code-block lang="bash" >}}
+export DD_ENV='<YOUR_ENVIRONMENT>'
+export DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config
+
+java -javaagent:/path/to/dd-java-agent.jar -jar your-application.jar
+{{< /code-block >}}
+
+Para obtener instrucciones de instalación del agente de Java, consulte [Agregar el SDK de Java a la JVM][20]. Si su entorno de ejecución controla el comando Java, configure `-javaagent` a través de `JAVA_TOOL_OPTIONS`.
+
+3. Registre `com.datadog.openfeature.Provider` como se muestra en [Introducción](#getting-started).
+
+Remote Configuration no recurre a la entrega Agentless. Para cambiar una instalación existente, siga [Migrar una configuración existente de Remote Configuration][11].
+
+### Apagado de la aplicación {#application-shutdown}
+
+Llame a `OpenFeatureAPI.getInstance().shutdown()` durante el apagado de la aplicación para detener el sondeo y vaciar los eventos pendientes. El proveedor también registra un gancho de apagado de la JVM cuando se ejecuta sin el agente de Java.
 
 ### Tiempo de espera de inicialización personalizado {#custom-initialization-timeout}
 
 Configure cuánto tiempo espera el proveedor para la configuración inicial:
 
 {{< code-block lang="java" >}}
-import datadog.trace.api.openfeature.Provider;
+import com.datadog.openfeature.Provider;
 import java.util.concurrent.TimeUnit;
 
 Provider.Options options = new Provider.Options()
@@ -377,7 +418,7 @@ client.on(ProviderEvent.PROVIDER_CONFIGURATION_CHANGED, (event) -> {
 });
 {{< /code-block >}}
 
-Después de que el proveedor esté listo, emite `PROVIDER_CONFIGURATION_CHANGED` para cada nueva configuración de flag que recibe.
+Una vez que el proveedor está listo, emite `PROVIDER_CONFIGURATION_CHANGED` por cada nueva configuración de flags que recibe.
 
 ### Múltiples clientes {#multiple-clients}
 
@@ -403,9 +444,70 @@ boolean enhancedAnalytics = analyticsClient.getBooleanValue(
 
 La instancia `Provider` se comparte globalmente. Los nombres de los clientes son solo para fines organizativos y no crean instancias de proveedor separadas. Todos los clientes usan el mismo proveedor de Datadog subyacente y las mismas configuraciones de flags.
 
-## Registre las exposiciones en su propio almacén de datos {#record-exposures-in-your-own-data-store}
+## Registre exposiciones en su propio almacén de datos {#record-exposures-in-your-own-data-store}
 
-Utilice `ExposureHook` para registrar las exposiciones en sus propios registros, almacén de datos o pipeline de análisis. Llama a su código después de cada evaluación de flag con la misma decisión de exposición que el proveedor utiliza para Datadog. Para dejar de enviar exposiciones a Datadog, configure `DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false`. Esto requiere `dd-java-agent` y `dd-openfeature` 1.68.0 o posterior. Consulte [Registre las exposiciones de Feature Flag en su propio almacén de datos][19].
+Use `com.datadog.openfeature.ExposureHook` para registrar exposiciones en sus propios registros, almacén de datos o canalización de análisis. Llama a su código después de cada evaluación de flags con la misma decisión de exposición que el proveedor utiliza para Datadog. Para dejar de enviar exposiciones a Datadog, establezca `DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false`. Consulte [Registrar exposiciones de Feature Flags en su propio almacén de datos][19].
+
+## Configure la telemetría de evaluación y las exposiciones {#configure-evaluation-telemetry-and-exposures}
+
+Ambas opciones están habilitadas de forma predeterminada y se aplican solo al proveedor que usted configure.
+
+| Opción del proveedor | Cuando se establece en `false` |
+| --- | --- |
+| `evaluationTelemetryEnabled` | El proveedor no envía eventos de evaluación de flags, no registra ninguna métrica de `feature_flag.evaluations` y no añade datos de evaluación de flags a los tramos de APM. |
+| `exposuresEnabled` | Las evaluaciones a través del proveedor no se registran como exposiciones. El proveedor no envía exposiciones a Datadog y no reporta ninguna a `ExposureHook`. Estas evaluaciones no cuentan para la deduplicación de exposiciones de otros proveedores. |
+
+Las dos opciones son independientes. Ninguna cambia los valores o la asignación de los flags. El proveedor los lee cuando se crea.
+
+Configure las opciones en `Provider.Options`:
+
+```java
+import com.datadog.openfeature.Provider;
+import dev.openfeature.sdk.OpenFeatureAPI;
+
+OpenFeatureAPI.getInstance().setProviderAndWait(new Provider(new Provider.Options()
+    .evaluationTelemetryEnabled(false)
+    .exposuresEnabled(false)));
+```
+
+Para el control de todo el proceso, utilice estas variables de entorno:
+
+- `DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false` deja de enviar exposiciones a Datadog. A diferencia de configurar `exposuresEnabled` en `false`, sigue registrando exposiciones y `ExposureHook` aún las recibe.
+- `DD_FLAGGING_EVALUATION_COUNTS_ENABLED=false` detiene solo los eventos de evaluación de flag.
+
+### Registrar la exposición en una evaluación posterior {#record-the-exposure-at-a-later-evaluation}
+
+Algunas aplicaciones asignan una variante antes de que el sujeto la experimente. Por ejemplo, una aplicación elige qué versión de una notificación enviar, y el sujeto ve esa versión cuando abre la notificación. Para registrar la exposición solo en la evaluación posterior, registre un segundo proveedor bajo su propio dominio de OpenFeature con ambas opciones configuradas en `false`. Mantenga el proveedor predeterminado para todas las demás evaluaciones:
+
+```java
+import com.datadog.openfeature.Provider;
+import dev.openfeature.sdk.Client;
+import dev.openfeature.sdk.MutableContext;
+import dev.openfeature.sdk.OpenFeatureAPI;
+
+OpenFeatureAPI api = OpenFeatureAPI.getInstance();
+api.setProviderAndWait(new Provider());
+api.setProviderAndWait("no-exposures", new Provider(new Provider.Options()
+    .evaluationTelemetryEnabled(false)
+    .exposuresEnabled(false)));
+
+Client client = api.getClient();
+Client noExposuresClient = api.getClient("no-exposures");
+
+MutableContext user = new MutableContext("user-123");
+
+// When sending the notification: the variant, with no exposure or evaluation telemetry.
+String planned = noExposuresClient.getStringValue("digest-subject-line", "control", user);
+
+// When the subject opens the notification: the same variant, and the exposure.
+String seen = client.getStringValue("digest-subject-line", "control", user);
+```
+
+- Ambos proveedores utilizan la misma configuración de flag, por lo que para el mismo flag, clave de segmentación y atributos, devuelven la misma variante.
+- Las evaluaciones a través del cliente `no-exposures` no marcan al sujeto como expuesto, por lo que la evaluación posterior a través del cliente predeterminado aún registra la exposición.
+- Los resultados del experimento cuentan solo las exposiciones registradas. Si un sujeto experimenta una variante sin una evaluación a través del proveedor predeterminado, el sujeto no aparece en los resultados. Utilice el cliente `no-exposures` solo para las evaluaciones que ocurren antes de una evaluación que registra la exposición.
+- Ambos proveedores comparten una configuración de flags en el proceso. El segundo proveedor no descarga la configuración nuevamente.
+- Si configura `experimentationOptOutMode`, establezca el mismo valor en ambos proveedores.
 
 ## Mejores prácticas {#best-practices}
 
@@ -452,7 +554,7 @@ try {
 }
 {{< /code-block >}}
 
-Si los Feature Flags son críticos para que su aplicación funcione, permita que la excepción se propague para evitar el inicio.
+Si los marcadores son críticos para que su aplicación funcione, permita que la excepción se propague para evitar el inicio.
 
 ### Utilice claves de segmentación coherentes {#use-consistent-targeting-keys}
 Utilice identificadores coherentes y estables como claves de segmentación:
@@ -474,9 +576,13 @@ logger.info("Flag: {} | Value: {} | Variant: {} | Reason: {}",
 );
 {{< /code-block >}}
 
+## Eventos de evaluación y privacidad {#evaluation-events-and-privacy}
+
+Utilice `dd-openfeature` y `dd-java-agent` 1.68.0 o posterior para el cálculo del hash de las claves de segmentación y la recopilación de contexto controlada por el entorno en los eventos de evaluación de flags de EVP. Estos eventos están habilitados de forma predeterminada. Configure `DD_FLAGGING_EVALUATION_COUNTS_ENABLED=false` para deshabilitar solo esta ruta de evento. Consulte [Eventos de evaluación del lado del servidor y privacidad][23] para obtener información sobre los datos recopilados, el contexto en el que se puede optar por no participar y los requisitos de entrega.
+
 ## Pruebas {#testing}
 
-Puede realizar pruebas en un entorno de prueba dedicado de Datadog con el `DatadogProvider` real, o cambiarlo por el `InMemoryProvider` de OpenFeature para controlar los valores de los marcadores directamente en el código de prueba. Esta sección muestra el enfoque en memoria, que mantiene las pruebas herméticas y sin conexión. `InMemoryProvider` se envía en `dev.openfeature:sdk` (ya es una dependencia de contexto de prueba), por lo que no se requiere ninguna biblioteca adicional. Agregue `dev.openfeature:sdk` a su configuración de prueba si aún no está presente.
+Realice pruebas en un entorno de Datadog dedicado con `com.datadog.openfeature.Provider`, o utilice `InMemoryProvider` de OpenFeature para controlar los valores de los flags en las pruebas. El siguiente ejemplo utiliza `InMemoryProvider` para pruebas sin conexión. Se incluye en la dependencia del SDK de OpenFeature que viene con `dd-openfeature`.
 
 {{< code-block lang="java" >}}
 import dev.openfeature.sdk.Client;
@@ -545,35 +651,34 @@ Antes de verificar la infraestructura, confirme que el indicador en sí esté co
 
 ### 2. Verifique la fuente de configuración {#2-verify-the-configuration-source}
 
-#### Agentless {#agentless}
+#### Entrega Agentless {#agentless-delivery}
 
-1. Confirme que `dd-openfeature` y `dd-java-agent` sean de la versión 1.66.0 o posterior. Utilice la misma versión para ambos componentes.
-2. Confirme que la JVM cargue `dd-java-agent` con `-javaagent`, ya sea en el comando de Java o a través de `JAVA_TOOL_OPTIONS`.
-3. Confirme que `DD_FEATURE_FLAGS_ENABLED` no esté configurado o esté configurado en `true`.
-4. Confirme que `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless` esté configurado, o que la fuente y la configuración del proveedor heredado no estén configuradas.
-5. Confirme que el código de la aplicación inicialice el proveedor OpenFeature de Datadog.
-6. Confirme que `DD_API_KEY`, `DD_SITE` y `DD_ENV` están configurados en el proceso de la aplicación.
-7. Confirme que la aplicación puede realizar solicitudes HTTPS salientes a Datadog.
-8. Habilite `DD_TRACE_DEBUG=true` y verifique si hay mensajes de autenticación, tiempo de espera o carga útil mal formada desde el punto de conexión de Feature Flags Agentless.
+1. Confirme que `dd-openfeature` sea de la versión 1.69.0 o posterior.
+2. Confirme que `DD_FEATURE_FLAGS_ENABLED` no esté configurado o esté configurado en `true`.
+3. Confirme que `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless` esté configurado, o que la configuración de la fuente y la del proveedor heredado no estén establecidas.
+4. Confirme que el código de la aplicación inicialice `com.datadog.openfeature.Provider`.
+5. Confirme que el proceso de la aplicación tenga `DD_API_KEY` y el `DD_ENV` correcto. Si su organización utiliza un sitio distinto a `datadoghq.com`, confirme que `DD_SITE` esté configurado.
+6. Confirme que la aplicación puede realizar solicitudes HTTPS salientes a Datadog.
+7. Habilite el registro de depuración y verifique si hay mensajes de autenticación, tiempo de espera o configuración incorrecta.
 
-#### Agent Remote Configuration {#agent-remote-configuration}
+#### Entrega mediante Agent {#agent-delivery}
 
-1. Confirme que `dd-openfeature` y `dd-java-agent` sean de la versión 1.66.0 o posterior. Utilice la misma versión para ambos componentes.
-2. Confirme que `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config` esté configurado. Durante la ventana de migración, `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true` también selecciona Remote Configuration cuando no se establece ninguna fuente.
-3. Confirme que `DD_FEATURE_FLAGS_ENABLED` no esté configurado o esté configurado en `true`.
-4. Confirme que el Agent 7.55 o posterior se esté ejecutando y sea accesible. Consulte [APM Connection Errors][2].
-5. Confirme que Remote Configuration está habilitado en el Agent. Si está deshabilitado, establezca `remote_configuration.enabled: true` en `datadog.yaml` o `DD_REMOTE_CONFIGURATION_ENABLED=true`. Consulte [Remote Configuration][1].
-6. Confirme que `DD_API_KEY` es válido en el Agent y pertenece a la organización de destino.
-7. Confirme que `DD_SITE` está configurado correctamente en el Agent. Consulte [Agent Site Issues][3].
+1. Confirme que `dd-openfeature` y `dd-java-agent` sean de la versión 1.69.0 o posterior.
+2. Confirme que la JVM cargue `dd-java-agent` con `-javaagent`.
+3. Confirme que `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config` esté configurado.
+4. Confirme que `DD_FEATURE_FLAGS_ENABLED` no esté configurado o esté configurado en `true`.
+5. Confirme que el Agent 7.55 o posterior se esté ejecutando y sea accesible. Consulte [APM Connection Errors][2].
+6. Confirme que Remote Configuration está habilitado en el Agent. Consulte [Remote Configuration][1].
+7. Confirme que el Agent tenga una clave de API válida y el `DD_SITE` correcto.
 8. Ejecute `datadog-agent status` y revise la sección de Remote Configuration. Consulte [Agent Commands][6].
 
 ### 3. SDK: Verifique el estado del SDK de Java {#3-sdk-verify-java-sdk-state}
 
 #### Habilite el registro de depuración {#enable-debug-logging}
 
-Establezca `DD_TRACE_DEBUG=true` para habilitar los mensajes de inicio de Feature Flags. Para la fuente Agentless predeterminada, confirme que el sondeo de CDN comience después de la inicialización del proveedor.
+Habilite el registro DEBUG para `com.datadog.openfeature` en la configuración de registro de su aplicación. Con la entrega Agentless, confirme que el sondeo de configuración comience después de la inicialización del proveedor. Establezca `DD_TRACE_DEBUG=true` para habilitar también los diagnósticos de evaluación.
 
-Con `remote_config`, el proveedor utiliza el puente en el Agent de Java. Un Agent más antiguo produce un error de inicialización del proveedor que indica la versión del Agent requerida. No recurre a la entrega por CDN.
+Con `remote_config`, el proveedor requiere la conexión del agente de Java. Si la conexión no está disponible, las evaluaciones devuelven los valores predeterminados del llamador con `PROVIDER_NOT_READY`. El registro del proveedor por sí solo no confirma la entrega de la configuración. El proveedor no recurre a la entrega Agentless.
 
 #### Hacer un seguimiento de los cambios de estado del proveedor {#monitor-provider-state-changes}
 
@@ -643,11 +748,11 @@ Los conteos de evaluación de flags aparecen en Datadog como una métrica de con
 
 #### Exposiciones de experimentos {#experiment-exposures}
 
-Cuando la ruta de configuración seleccionada admite exposiciones, las exposiciones aparecen solo para las flags asociadas con un experimento. Los feature flags estándar no generan eventos de exposición. Si faltan las exposiciones:
+Cuando la ruta de configuración seleccionada admite exposiciones, las exposiciones aparecen solo para las flags asociadas con un experimento. Los marcadores estándar no generan eventos de exposición. Si faltan las exposiciones:
 
-1. Verifique que la Feature Flag esté asociada con un experimento en la interfaz de usuario de Datadog.
-2. Verifique la clave de API de Agent y la conectividad.
-3. Si utiliza Remote Configuration del Agent, verifique que el Agent estuviera disponible cuando se inició la aplicación. Si no lo estaba, reinicie la aplicación. Consulte [Disponibilidad del Agent][18].
+1. Verifique que el Feature Flag esté asociada con un experimento en la interfaz de usuario de Datadog.
+2. Con la entrega Agentless independiente, verifique la clave de API de la aplicación, el sitio y la conectividad HTTPS saliente. Si utiliza el proxy de eventos del Agent, verifique la conectividad del Agent.
+3. Si utiliza la entrega mediante el Agent, verifique que el Agent estuviera disponible cuando se inició la aplicación. Si no lo estaba, reinicie la aplicación. Consulte [Disponibilidad del Agent][18].
 
 ## Lecturas adicionales {#further-reading}
 
@@ -666,8 +771,11 @@ Cuando la ruta de configuración seleccionada admite exposiciones, las exposicio
 [12]: /es/feature_flags/concepts/configuration_sources/#configure-agentless-delivery
 [13]: /es/feature_flags/concepts/configuration_sources/#use-agent-remote-configuration
 [14]: /es/getting_started/site/
-[15]: /es/serverless/google_cloud_run/functions/java/?tab=maven
-[16]: /es/serverless/google_cloud_run/containers/in_container/java/
-[17]: /es/feature_flags/implementation_patterns/serverless/#send-feature-flag-telemetry
 [18]: /es/feature_flags/concepts/configuration_sources/#agent-availability
 [19]: /es/feature_flags/guide/record_exposures_in_your_own_data_store/
+[20]: /es/tracing/trace_collection/dd_libraries/java/#add-the-java-sdk-to-the-jvm
+[21]: /es/feature_flags/guide/apm_trace_enrichment/
+[22]: /es/tracing/trace_collection/dd_libraries/java/
+[23]: /es/feature_flags/guide/server_evaluation_events/
+[24]: /es/feature_flags/concepts/opt_out/
+[25]: /es/feature_flags/concepts/opt_out/#configure-server-sdks

@@ -2,6 +2,8 @@
 aliases:
 - /fr/opentelemetry/setup/intake_endpoint/
 - /fr/opentelemetry/setup/agentless/
+description: Envoyez des traces, des métriques et des logs OpenTelemetry directement
+  depuis vos applications vers l'ingestion OTLP de Datadog, sans Collector ni Agent.
 further_reading:
 - link: /opentelemetry/setup
   tag: Documentation
@@ -36,7 +38,7 @@ Datadog impose une taille de charge utile maximale par requête sur chaque endpo
 
 | Signal | Chemin de l'endpoint | Taille maximale de la charge utile |
 |---------|-----------------|-------------------------|
-| Métriques | `/v1/metrics`   | 512 KiB (compressé)    |
+| Métriques | `/v1/metrics`   | 5,1 MiB (non compressé)  |
 | Logs    | `/v1/logs`      | 5.1 MiB (non compressé)  |
 | Traces  | `/v1/traces`    | 15 MiB (non compressé)   |
 

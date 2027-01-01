@@ -3,10 +3,10 @@ description: Apprenez à configurer le Worker pour récupérer des secrets depui
   gestionnaire de secrets.
 disable_toc: false
 further_reading:
-- link: /observability_pipelines/configuration/set_up_pipelines/"
+- link: /observability_pipelines/configuration/set_up_pipelines/
   tag: Documentation
   text: Configurez des pipelines
-- link: /observability_pipelines/configuration/install_the_worker"
+- link: /observability_pipelines/configuration/install_the_worker
   tag: Documentation
   text: Installez le Worker
 title: Gestion des secrets
@@ -41,10 +41,11 @@ Datadog recommande d'utiliser la [méthode du profil d'instance][1] pour récup�
 Après avoir [installé le Worker][1], configurez le [fichier d'amorçage][2] du Worker pour résoudre les secrets à l'aide d'AWS Secrets Manager :
 
 ```yaml
-backend_type: aws
-backend_config:
-  aws_session:
-    aws_region: <region_name>
+secret:
+  backend_type: aws
+  backend_config:
+    aws_session:
+      aws_region: <region_name>
 ```
 
 [1]: /fr/observability_pipelines/configuration/install_the_worker/?interface=ui&platform=docker&secrets_source=secrets_management
@@ -70,20 +71,26 @@ bootstrap:
 {{% /tab %}}
 {{< /tabs >}}
 
-Les paramètres `aws_session` suivants sont disponibles :
+#### Toutes les options `aws_session` {#all-aws-session-options}
 
-| Setting | Description |
-| ----- | ----- |
-| aws_region | Région AWS |
-| aws_profile | Profil de session AWS |
-| aws_role_arn | AWS sts:AssumeRole ARN |
-| aws_external_id | AWS sts:AssumeRole ExternalId |
-| aws_access_key_id | AWS IAM User Access Key ID |
-| aws_secret_access_key | AWS IAM User Access Key Secret |
+Les champs `aws_session` suivants configurent la manière dont le Worker s'authentifie auprès d'AWS. Tous les champs sont facultatifs. Lorsqu'aucun n'est défini, le Worker utilise la [chaîne d'informations d'identification par défaut][7] (profil d'instance, variables d'environnement, fichier de configuration partagé, etc.).
 
-Dans la plupart des cas, vous devez spécifier `aws_region` pour correspondre à la région hébergeant le secret Secrets Manager.
+{{% secrets-management/aws-session-options %}}
 
-Lors du traitement de chaînes uniques, le paramètre de configuration du backend `force_string: true` force le secret à être une valeur de chaîne.
+Dans la plupart des cas, définissez `aws_region` sur la région qui héberge le secret.
+
+#### `force_string` option {#force-string-option}
+
+Définissez `force_string: true` au niveau supérieur de `backend_config` pour renvoyer la chaîne de caractères brute du secret au lieu d'en effectuer le parsing en tant que JSON. Utilisez cette option lorsqu'un secret est stocké en texte brut plutôt qu'en tant qu'objet JSON.
+
+```yaml
+secret:
+  backend_type: aws
+  backend_config:
+    force_string: true
+    aws_session:
+      aws_region: <region_name>
+```
 
 {{% /collapse-content %}}
 {{% collapse-content title="AWS Systems Manager" level="h3" expanded=false id="aws-systems-manager" %}}
@@ -129,6 +136,14 @@ bootstrap:
 {{% /tab %}}
 {{< /tabs >}}
 
+#### Toutes les options `aws_session` {#all-aws-session-options-1}
+
+Les champs `aws_session` suivants configurent la manière dont le Worker s'authentifie auprès d'AWS. Tous les champs sont facultatifs. Lorsqu'aucun n'est défini, le Worker utilise la [chaîne d'informations d'identification par défaut][7] (profil d'instance, variables d'environnement, fichier de configuration partagé, etc.).
+
+{{% secrets-management/aws-session-options %}}
+
+Dans la plupart des cas, définissez `aws_region` sur la région qui héberge le secret.
+
 {{% /collapse-content %}}
 {{% collapse-content title="Azure Key Vault" level="h3" expanded=false id="azure-key-vault" %}}
 
@@ -147,9 +162,12 @@ Pour accéder à votre Key Vault, créez une identité gérée et assignez-la à
 Après avoir [installé le Worker][1], configurez le [fichier d'amorçage][2] du Worker pour résoudre les secrets en utilisant Azure Key Vault :
 
 ```yaml
-backend_type: azure
-backend_config:
-  keyvaulturl: <key_vault_url>
+secret:
+  backend_type: azure
+  backend_config:
+    keyvaulturl: <key_vault_url>
+    azure_session:
+      azure_client_id: <client_id>  # Client ID of a user-assigned Managed Identity. Omit for a system-assigned Managed Identity.
 ```
 
 [1]: /fr/observability_pipelines/configuration/install_the_worker/?interface=ui&platform=docker&secrets_source=secrets_management
@@ -166,6 +184,8 @@ bootstrap:
       backend_type: azure
       backend_config:
         keyvaulturl: <key_vault_url>
+        azure_session:
+          azure_client_id: <client_id>  # Client ID of a user-assigned Managed Identity. Omit for a system-assigned Managed Identity.
 ```
 
 [1]: /fr/observability_pipelines/configuration/install_the_worker/?interface=ui&platform=kubernetes&secrets_source=secrets_management
@@ -173,6 +193,12 @@ bootstrap:
 
 {{% /tab %}}
 {{< /tabs >}}
+
+#### Toutes les options `azure_session` {#all-azure-session-options}
+
+Les champs `azure_session` suivants contrôlent la manière dont le Worker s'authentifie auprès d'Azure. Tous les champs sont facultatifs. Lorsqu'aucun n'est défini, le Worker recourt à [Default Azure Credential][8] (variables d'environnement, Workload Identity, system-assigned Managed Identity, Azure CLI, etc.).
+
+{{% secrets-management/azure-session-options product="worker" %}}
 
 {{% /collapse-content %}}
 {{% collapse-content title="HashiCorp Vault" level="h3" expanded=false id="hashicorp-vault" %}}
@@ -256,6 +282,36 @@ bootstrap:
 {{% /tab %}}
 {{< /tabs >}}
 
+#### Toutes les options `vault_session` {#all-vault-session-options}
+
+Les champs `vault_session` suivants contrôlent la manière dont le Worker s'authentifie auprès de Vault.
+
+{{% secrets-management/vault-session-options %}}
+
+#### Autres options `backend_config` pour Vault {#other-backend-config-options-for-vault}
+
+Les champs de premier niveau `backend_config` suivants s'appliquent également :
+
+{{% secrets-management/vault-secret-backend-config-options %}}
+
+#### Configuration TLS (`vault_tls_config`) {#tls-configuration-vault-tls-config}
+
+Pour activer le TLS mutuel ou une autorité de certification personnalisée, ajoutez un bloc `vault_tls_config` :
+
+```yaml
+secret:
+  backend_type: vault
+  backend_config:
+    vault_address: https://myvaultaddress.net
+    vault_tls_config:
+      ca_cert: /path/to/ca.pem
+      client_cert: /path/to/client.pem
+      client_key: /path/to/client-key.pem
+      insecure: false
+```
+
+{{% secrets-management/vault-tls-config %}}
+
 {{% /collapse-content %}}
 {{% collapse-content title="Fichier JSON" level="h3" expanded=false id="json-file" %}}
 
@@ -310,7 +366,7 @@ bootstrap:
 {{% /collapse-content %}}
 {{% collapse-content title="Fichier YAML" level="h3" expanded=false id="yaml-file" %}}
 
-#### Autorisations de fichier requises {#file-permissions-required-1}
+#### Autorisations d'accès au fichier requises {#file-permissions-required-1}
 
 Le backend de fichier nécessite uniquement des autorisations de **lecture** pour les fichiers YAML configurés. Ces autorisations doivent être accordées à l'utilisateur local du Worker.
 
@@ -364,11 +420,11 @@ bootstrap:
 
 Observability Pipelines Worker résout les secrets au démarrage et lors du rechargement de sa configuration. Pour prendre en compte les valeurs secrètes renouvelées sans redémarrer le Worker, envoyez un signal `SIGHUP`.
 
-**Remarque** : Si un secret renouvelé a une valeur non valide, le rechargement échoue. Datadog recommande d'effectuer le rechargement un Worker ou un nœud à la fois et de vérifier l'état de santé du Worker avant de continuer.
+**Remarque** : Si un secret renouvelé a une valeur non valide, le rechargement échoue. Datadog recommande d'effectuer le rechargement un Worker ou un nœud à la fois et de vérifier l'état de santé du Worker avant de continuer.
 
 {{< tabs >}}
 {{% tab "Docker ou Linux" %}}
-Envoyez `SIGHUP` au processus Worker :
+Envoyez `SIGHUP` au processus Worker :
 
 ```shell
 kill -HUP <worker_pid>
@@ -376,7 +432,7 @@ kill -HUP <worker_pid>
 
 {{% /tab %}}
 {{% tab "Kubernetes" %}}
-Envoyez `SIGHUP` au processus Worker à l'intérieur de chaque pod :
+Envoyez `SIGHUP` au processus Worker à l'intérieur de chaque pod :
 
 ```shell
 kubectl exec <pod_name> -- kill -HUP 1
@@ -395,3 +451,5 @@ kubectl exec <pod_name> -- kill -HUP 1
 [4]: https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html
 [5]: https://developer.hashicorp.com/
 [6]: https://kubernetes.io/docs/tasks/inject-data-application/distribute-credentials-secure/#configure-all-key-value-pairs-in-a-secret-as-container-environment-variables
+[7]: https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html
+[8]: https://learn.microsoft.com/en-us/azure/developer/go/sdk/authentication/authentication-overview

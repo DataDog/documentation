@@ -40,11 +40,11 @@ Datadog On-Call은 다음 도구에 대한 기본 페이징 지원을 포함합�
   {{< image-card href="/integrations/zabbix/#trigger-on-call-pages" integration_id="zabbix" alt="Zabbix" title="Zabbix" style="catalog" >}}
 {{< /card-grid >}}
 
-## 미리 보기 통합 {#preview-integrations}
+## Preview 통합 {#preview-integrations}
 
-다음 통합은 [미리 보기](https://www.datadoghq.com/product-preview/on-call-integrations/)로 제공되고 있습니다. 타일을 선택하여 액세스를 요청하세요.
+다음 통합은 [Preview](https://www.datadoghq.com/product-preview/on-call-integrations/)로 제공됩니다. 타일을 선택하여 액세스를 요청하세요.
 
-<!-- Tiles below use `integration_id` so the logo renders the same way as a published integration tile. For vendors without a published logo, integration_id falls back to a matching static/images/integrations_logos/<id>.svg — 생성된 자리 표시자 아바타(공급업체 브랜드 색상에 이니셜 표시). -->
+<!-- Tiles below use `integration_id` so the logo renders the same way as a published integration tile. For vendors without a published logo, integration_id falls back to a matching static/images/integrations_logos/<id>.svg — 생성된 플레이스홀더 아바타(공급업체 브랜드 색상에 이니셜 표시). -->
 
 {{< card-grid >}}
   {{< image-card href="https://www.datadoghq.com/product-preview/on-call-integrations/" integration_id="bigpanda" alt="BigPanda" title="BigPanda" style="catalog" >}}
@@ -54,7 +54,7 @@ Datadog On-Call은 다음 도구에 대한 기본 페이징 지원을 포함합�
   {{< image-card href="https://www.datadoghq.com/product-preview/on-call-integrations/" integration_id="dynatrace-mcp" alt="Dynatrace" title="Dynatrace" style="catalog" >}}
   {{< image-card href="https://www.datadoghq.com/product-preview/on-call-integrations/" integration_id="grafana-mcp" alt="Grafana" title="Grafana" style="catalog" >}}
   {{< image-card href="https://www.datadoghq.com/product-preview/on-call-integrations/" integration_id="jenkins" alt="Jenkins" title="Jenkins" style="catalog" >}}
-  {{< image-card href="https://www.datadoghq.com/product-preview/on-call-integrations/" integration_id="jira" alt="Jira" title="Jira" style="catalog" >}}
+  {{< image-card href="/incident_response/on-call/integrations/jira/" integration_id="jira" alt="Jira" title="Jira" style="catalog" >}}
   {{< image-card href="https://www.datadoghq.com/product-preview/on-call-integrations/" integration_id="logicmonitor" alt="LogicMonitor" title="LogicMonitor" style="catalog" >}}
   {{< image-card href="https://www.datadoghq.com/product-preview/on-call-integrations/" integration_id="nodeping" alt="NodePing" title="NodePing" style="catalog" >}}
   {{< image-card href="https://www.datadoghq.com/product-preview/on-call-integrations/" integration_id="prtg-paessler" alt="PRTG(Paessler)" title="PRTG(Paessler)" style="catalog" >}}

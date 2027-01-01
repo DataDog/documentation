@@ -51,7 +51,7 @@ Synthetic 테스트에서 생성된 요청에 첨부되는 **기본 헤더**를 
 {{% /tab %}}
 {{% tab "브라우저 테스트" %}}
 
-브라우저 테스트의 경우 기본 `user-agent` 헤더의 값은 테스트를 실행하는 브라우저와 기기에 따라 다릅니다. 기본 `user-agent` 값은 항상 `DatadogSynthetics`로 끝나므로 Synthetic 테스트를 식별할 수 있습니다.
+브라우저 테스트의 경우 기본 `user-agent` 헤더의 값은 테스트를 실행하는 브라우저와 장치에 따라 다릅니다. 기본 `user-agent` 값은 항상 `DatadogSynthetics`로 끝나므로 Synthetic 테스트를 식별할 수 있습니다.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -80,10 +80,13 @@ Firefox에서 브라우저 변수를 사용해 Synthetic 봇을 확인하는 경
 
 브라우저에 적용되는 쿠키로는 `datadog-synthetics-public-id`와 `datadog-synthetics-result-id`가 있습니다.
 
-이 쿠키는 Firefox의 모든 단계에서 사용할 수 있습니다. Microsoft Edge 및 Google Chrome의 경우, 이 쿠키는 시작 URL에 대해서만 설정됩니다.
+Microsoft Edge 및 Google Chrome의 경우, 이 쿠키는 시작 URL에 대해서만 설정됩니다. SOCKS 프록시와 같은 일부 네트워크 설정에서는 이를 설정할 수 없습니다. Firefox에서는 이러한 쿠키가 서버로 전송되지 않습니다.
+
+서버에서 이러한 쿠키를 읽을 수 없는 경우, 기본 헤더를 사용하여 Synthetic 테스트를 식별하세요. 자세한 내용은 [기본 헤더][2] 섹션을 참조하세요.
 
 ## 추가 자료 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /ko/synthetics/apm/#how-are-traces-linked-to-tests
+[2]: #default-headers

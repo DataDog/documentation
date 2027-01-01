@@ -14,7 +14,7 @@ further_reading:
   text: 'Datadog Cloud SIEM: 보안 운영의 혁신을 주도하다'
 - link: https://www.datadoghq.com/blog/ocsf-common-data-model/
   tag: 블로그
-  text: Datadog Cloud SIEM에서 OCSF Common Data Model을 사용하여 데이터 정규화
+  text: Datadog Cloud SIEM에서 OCSF Common Data Model을 사용한 데이터 정규화
 - link: https://www.datadoghq.com/blog/cloud-siem-claude-compliance-api-integration/
   tag: 블로그
   text: Datadog Cloud SIEM을 사용하여 Claude Enterprise 활동 모니터링하기
@@ -26,7 +26,7 @@ Cloud SIEM은 클라우드 서비스, 방화벽, 네트워크, 애플리케이�
 
 OCSF(Open Cybersecurity Schema Framework)는 보안 이벤트 데이터를 구성하고 분류하기 위한 공급업체 중립적 오픈 소스 표준입니다. 이 프레임워크는 플랫폼과 제품 전반에서 보안 로그가 구조화되는 방식을 단순화하고 통합하여 일관된 위협 탐지와 더 빠른 조사를 가능하게 합니다.
 
-Datadog 에서 OCSF 지원이 Datadog Cloud SIEM 에 직접 통합되어 있어 수동 구성 없이도 표준화되고 정규화된 로그 데이터를 얻을 수 있습니다. 수신되는 보안 로그는 기본 제공(OOTB) 파이프라인을 통해 수집 시점에 OCSF 호환 속성으로 자동 보강됩니다. 모든 OCSF 값은 전용 `OCSF` 속성에 포함되며, 로그를 변환하고 보강하는 다른 프로세스 외에도 추가로 제공됩니다. OCSF 를 지원하는 Log Management 통합 목록을 보려면 [지원되는 기본 제공 OCSF 파이프라인](#supported-out-of-the-box-ocsf-pipelines)을 참조하세요. 
+Datadog에서 OCSF 지원이 Datadog Cloud SIEM에 직접 통합되어 있어 수동 구성 없이도 표준화되고 정규화된 로그 데이터를 얻을 수 있습니다. 수신되는 보안 로그는 기본 제공(OOTB) 파이프라인을 통해 수집 시점에 OCSF 호환 속성으로 자동 보강됩니다. 모든 OCSF 값은 전용 `OCSF` 속성에 포함되며, 로그를 변환하고 보강하는 다른 프로세스 외에도 추가로 제공됩니다. OCSF를 지원하는 Log Management 통합 목록을 보려면 [지원되는 기본 제공 OCSF 파이프라인](#supported-out-of-the-box-ocsf-pipelines)을 참조하세요. 
 
 Datadog Cloud SIEM의 OCSF 통합 기능을 이용하면 다음이 가능합니다.
 
@@ -73,19 +73,23 @@ OCSF 스키마에 새 속성, 객체, 카테고리, 프로필, 이벤트 클래�
 
 {{% cloud-siem-supported-ocsf %}}
 
+## OCSF 로그 품질 모니터링 {#monitor-ocsf-log-quality}
+
+[OCSF Log Quality 대시보드][11]를 사용하여 소스별 샘플링된 유효성 검사 결과를 검토하고, 스키마 오류를 조사하며, 상세한 발견 사항 로그를 구성합니다.
+
 ## 보안 파이프라인 \- OCSF {#view-security-pipelines-ocsf}
 
-Cloud SIEM OCSF 는 Log Management의 [통합 파이프라인][8]에서 로그 데이터를 다시 매핑합니다. 자세한 내용은 [지원되는 기본 제공 OCSF 파이프라인](#supported-out-of-the-box-ocsf-pipelines)을 참조하세요.
+Cloud SIEM OCSF는 Log Management의 [통합 파이프라인][8]에서 로그 데이터를 다시 매핑합니다. 자세한 내용은 [지원되는 기본 제공 OCSF 파이프라인](#supported-out-of-the-box-ocsf-pipelines)을 참조하세요.
 
 소스에 대한 통합 파이프라인 라이브러리를 조회하려면 다음 단계를 따르세요.
 
-1. [로그 파이프라인][9]으로 이동합니다.
+1. [Logs Pipelines][9]으로 이동합니다.
 1. {{< ui >}}Browse Pipeline Library{{< /ui >}}를 클릭합니다.
 1. 관심 있는 통합을 검색하고 클릭합니다(예: Okta).
 1. Okta에 대한 OCSF 파이프라인을 조회하려면 Okta 통합 프로세서 목록의 끝으로 스크롤합니다.
 
 소스 통합에 대한 읽기 전용 OCSF 파이프라인을 조회하려면 다음 단계를 따르세요.
-1. [로그 파이프라인][9]으로 이동합니다.
+1. [Logs Pipelines][9]으로 이동합니다.
 1. 파이프라인을 선택합니다.
 1. 파이프라인 프로세서 끝에 있는 OCSF 파이프라인으로 스크롤합니다.
 1. OCSF 파이프라인을 클릭하여 연결된 재매핑 프로세서를 확인합니다.
@@ -104,7 +108,7 @@ Cloud SIEM OCSF 는 Log Management의 [통합 파이프라인][8]에서 로그 �
 1. 로그를 클릭합니다.
 1. 측면 패널에서 \`ocsf\` JSON 속성까지 아래로 스크롤하여 OCSF 데이터를 확인합니다.
 
-## 추가 자료 {#further-reading}
+## Further reading {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -118,3 +122,4 @@ Cloud SIEM OCSF 는 Log Management의 [통합 파이프라인][8]에서 로그 �
 [8]: /ko/logs/log_configuration/pipelines/?tab=source#integration-pipelines
 [9]: https://app.datadoghq.com/logs/pipelines
 [10]: https://app.datadoghq.com/logs
+[11]: /ko/security/cloud_siem/ingest_and_enrich/open_cybersecurity_schema_framework/validation/

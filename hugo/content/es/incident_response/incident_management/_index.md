@@ -85,7 +85,6 @@ La búsqueda de incidentes utiliza la misma [sintaxis de búsqueda][33] basada e
 
 - **Filtrar por propiedades**: Utilice el panel de facetas a la izquierda para filtrar por Estado, Gravedad, Tiempo de reparación (horas) y otras propiedades configuradas.
 - **Exportar resultados de búsqueda**: Exporte sus resultados de búsqueda utilizando el botón Exportar en la parte superior de la lista de incidentes.
-- **Guardar vistas**: Guarde sus consultas de búsqueda y filtros utilizados con frecuencia para un acceso rápido.
 
 ### Acceso móvil {#mobile-access}
 
@@ -112,7 +111,7 @@ Para obtener más detalles sobre las métricas recopiladas y las configuraciones
 
 Incident Management se integra estrechamente con otros productos de Datadog, incluidos:
 
-- [Datadog Status Pages][26] para crear páginas de estado públicas o privadas y conectarlas a incidentes.
+- [Datadog Status Pages][26] para crear páginas de estado públicas, internas o privadas y conectarlas a incidentes.
 - [Datadog On-Call][27] para escalar avisos a incidentes y avisar a los equipos de forma manual o automática desde un incidente.
 - [Datadog Notebooks][28] para redactar y revisar [postmortems][34].
 - [Datadog Workflow Automation][29] para crear y ejecutar automatizaciones.

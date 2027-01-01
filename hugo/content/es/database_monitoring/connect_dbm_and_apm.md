@@ -28,6 +28,7 @@ Las integraciones del SDK de Datadog admiten un *Modo de propagación*, que cont
 |:-----------------|:------------|
 | `full` | Envía información completa de traza a la base de datos, lo que le permite investigar trazas individuales dentro de DBM. Esta es la solución recomendada para la mayoría de las integraciones. |
 | `service` | Envía el nombre del servicio, lo que le permite comprender qué servicios contribuyen a la carga de la base de datos. |
+| `dynamic_service` | Envía un hash que identifica al servicio en lugar del nombre del servicio, en comentarios SQL o, para Oracle, en `V$SESSION.ACTION`. Datadog resuelve el servicio que realiza la llamada a partir de los spans de APM que contienen el mismo hash. Consulte las tablas a continuación para conocer los lenguajes compatibles. |
 | `disabled` | Deshabilita la propagación y no envía ninguna información desde las aplicaciones. |
 
 
@@ -39,13 +40,15 @@ Las integraciones del SDK de Datadog admiten un *Modo de propagación*, que cont
 | Idioma | Versión mínima del tracer | Biblioteca/Framework | Modo |
 |:---------|:-------------------|:------------------|:-----|
 | **Go** | [dd-trace-go v2](https://pkg.go.dev/github.com/DataDog/dd-trace-go/v2) | [database/sql](https://pkg.go.dev/database/sql)<br>[sqlx](https://pkg.go.dev/github.com/jmoiron/sqlx) | `full`<br>`service` |
-| **Java** | [dd-trace-java](https://github.com/DataDog/dd-trace-java) >= 1.11.0 | [jdbc](https://docs.oracle.com/javase/8/docs/technotes/guides/jdbc/) | `full`<br>`service` |
-| **.NET** | [dd-trace-dotnet](https://github.com/DataDog/dd-trace-dotnet) >= 2.35.0 | [Npgsql](https://www.nuget.org/packages/npgsql) | `full`<br>`service` |
+| **Java** | [dd-trace-java](https://github.com/DataDog/dd-trace-java) >= 1.11.0 | [jdbc](https://docs.oracle.com/javase/8/docs/technotes/guides/jdbc/) | `full`<br>`service`<br>`dynamic_service` |
+| **.NET** | [dd-trace-dotnet](https://github.com/DataDog/dd-trace-dotnet) >= 2.35.0 | [Npgsql](https://www.nuget.org/packages/npgsql) | `full`<br>`service`<br>`dynamic_service` |
 | **Node.js** | [dd-trace-js](https://github.com/DataDog/dd-trace-js) >= 3.17.0 | [postgres](https://node-postgres.com/) | `full`<br>`service` |
 | **PHP** | [dd-trace-php](https://github.com/DataDog/dd-trace-php) >= 0.86.0 | [pdo](https://www.php.net/manual/en/book.pdo.php) | `full`<br>`service` |
 | **Python** | [dd-trace-py](https://github.com/DataDog/dd-trace-py) >= 1.9.0 | [psycopg2](https://www.psycopg.org/docs/index.html)<br>[psycopg](https://www.psycopg.org/psycopg3/) | `full`<br>`service` |
 | **Python** | [dd-trace-py](https://github.com/DataDog/dd-trace-py) >= 2.9.0 | [asyncpg](https://pypi.org/project/asyncpg/) | `full`<br>`service` |
 | **Ruby** | [dd-trace-rb](https://github.com/dataDog/dd-trace-rb) >= 1.8.0 | [pg](https://github.com/ged/ruby-pg) | `full`<br>`service` |
+
+**Nota**: `dynamic_service` requiere Java tracer 1.63.0 o superior, o .NET tracer 3.45.0 o superior. El hash del servicio se agrega a los comentarios SQL.
 
 **Nota**: [CommandType.StoredProcedure](https://learn.microsoft.com/en-us/dotnet/api/system.data.sqlclient.sqlcommand.commandtype?view=dotnet-plat-ext-7.0#remarks:~:text=[…]%20should%20set) no es compatible con el controlador de .NET.
 
@@ -56,12 +59,14 @@ Las integraciones del SDK de Datadog admiten un *Modo de propagación*, que cont
 | Idioma | Versión mínima del tracer | Biblioteca/Framework | Modo |
 |:---------|:-------------------|:------------------|:-----|
 | **Go** | [dd-trace-go v2](https://pkg.go.dev/github.com/DataDog/dd-trace-go/v2) | [database/sql](https://pkg.go.dev/database/sql)<br>[sqlx](https://pkg.go.dev/github.com/jmoiron/sqlx) | `full`<br>`service` |
-| **Java** | [dd-trace-java](https://github.com/DataDog/dd-trace-java) >= 1.11.0 | [jdbc](https://docs.oracle.com/javase/8/docs/technotes/guides/jdbc/) | `full`<br>`service` |
-| **.NET** | [dd-trace-dotnet](https://github.com/DataDog/dd-trace-dotnet) >= 2.35.0 | [MySql.Data](https://www.nuget.org/packages/MySql.Data)<br>[MySqlConnector](https://www.nuget.org/packages/MySqlConnector) | `full`<br>`service` |
+| **Java** | [dd-trace-java](https://github.com/DataDog/dd-trace-java) >= 1.11.0 | [jdbc](https://docs.oracle.com/javase/8/docs/technotes/guides/jdbc/) | `full`<br>`service`<br>`dynamic_service` |
+| **.NET** | [dd-trace-dotnet](https://github.com/DataDog/dd-trace-dotnet) >= 2.35.0 | [MySql.Data](https://www.nuget.org/packages/MySql.Data)<br>[MySqlConnector](https://www.nuget.org/packages/MySqlConnector) | `full`<br>`service`<br>`dynamic_service` |
 | **Node.js** | [dd-trace-js](https://github.com/DataDog/dd-trace-js) >= 3.17.0 | [mysql](https://github.com/mysqljs/mysql)<br>[mysql2](https://github.com/sidorares/node-mysql2) | `full`<br>`service` |
 | **PHP** | [dd-trace-php](https://github.com/DataDog/dd-trace-php) >= 0.86.0 | [pdo](https://www.php.net/manual/en/book.pdo.php)<br>[MySQLi](https://www.php.net/manual/en/book.mysqli.php) | `full`<br>`service` |
 | **Python** | [dd-trace-py](https://github.com/DataDog/dd-trace-py) >= 2.9.0 | [aiomysql](https://pypi.org/project/aiomysql/)<br>[mysql-connector-python](https://pypi.org/project/mysql-connector-python/)<br>[mysqlclient](https://pypi.org/project/mysqlclient/)<br>[pymysql](https://github.com/PyMySQL/PyMySQL) | `full`<br>`service` |
 | **Ruby** | [dd-trace-rb](https://github.com/dataDog/dd-trace-rb) >= 1.8.0 | [mysql2](https://github.com/brianmario/mysql2) | `full`<br>`service` |
+
+**Nota**: `dynamic_service` requiere Java tracer 1.63.0 o superior, o .NET tracer 3.45.0 o superior. El hash del servicio se agrega a los comentarios SQL.
 
 **Nota**: [CommandType.StoredProcedure](https://learn.microsoft.com/en-us/dotnet/api/system.data.sqlclient.sqlcommand.commandtype?view=dotnet-plat-ext-7.0#remarks:~:text=[…]%20should%20set) no es compatible con los controladores de .NET.
 
@@ -74,8 +79,10 @@ Las integraciones del SDK de Datadog admiten un *Modo de propagación*, que cont
 | Idioma | Versión mínima del tracer | Biblioteca/Framework | Modo |
 |:---------|:-------------------|:------------------|:-----|
 | **Go** | [dd-trace-go v2](https://pkg.go.dev/github.com/DataDog/dd-trace-go/v2) | [database/sql](https://pkg.go.dev/database/sql)<br>[sqlx](https://pkg.go.dev/github.com/jmoiron/sqlx) | `service` |
-| **Java** | [dd-trace-java](https://github.com/DataDog/dd-trace-java) >= 1.11.0 | [jdbc](https://docs.oracle.com/javase/8/docs/technotes/guides/jdbc/) | `full`<br>`service` |
-| **.NET** | [dd-trace-dotnet](https://github.com/DataDog/dd-trace-dotnet) >= 2.35.0 | [System.Data.SqlClient](https://learn.microsoft.com/sql/connect/ado-net/microsoft-ado-net-sql-server)<br>[Microsoft.Data.SqlClient](https://learn.microsoft.com/sql/connect/ado-net/introduction-microsoft-data-sqlclient-namespace) | `full`<br>`service` |
+| **Java** | [dd-trace-java](https://github.com/DataDog/dd-trace-java) >= 1.11.0 | [jdbc](https://docs.oracle.com/javase/8/docs/technotes/guides/jdbc/) | `full`<br>`service`<br>`dynamic_service` |
+| **.NET** | [dd-trace-dotnet](https://github.com/DataDog/dd-trace-dotnet) >= 2.35.0 | [System.Data.SqlClient](https://learn.microsoft.com/sql/connect/ado-net/microsoft-ado-net-sql-server)<br>[Microsoft.Data.SqlClient](https://learn.microsoft.com/sql/connect/ado-net/introduction-microsoft-data-sqlclient-namespace) | `full`<br>`service`<br>`dynamic_service` |
+
+**Nota**: `dynamic_service` requiere Java tracer 1.63.0 o superior, o .NET tracer 3.45.0 o superior. El hash del servicio se agrega a los comentarios SQL.
 
 **Nota**: [CommandType.StoredProcedure](https://learn.microsoft.com/en-us/dotnet/api/system.data.sqlclient.sqlcommand.commandtype?view=dotnet-plat-ext-7.0#remarks:~:text=[…]%20should%20set) no es compatible con los controladores de .NET.
 
@@ -88,6 +95,7 @@ Para el modo `full` con Java y .NET:
   - Versión del Agent 7.55.0 o superior
   - Versión del Java tracer 1.39.0 o superior
   - Versión del .NET tracer 3.3 o superior
+- Para correlacionar [las finalizaciones de consultas y los errores de consulta de Eventos extendidos](/database_monitoring/guide/sql_extended_events/) con las traces de APM, utilice la versión 7.87.0 o superior de Agent e incluya la acción `sqlserver.context_info` en las sesiones `datadog_query_completions` y `datadog_query_errors`.
 
 {{% /tab %}}
 
@@ -97,16 +105,23 @@ Para el modo `full` con Java y .NET:
 |:---------|:-------------------|:------------------|:-----|
 | **Go** | [dd-trace-go v2](https://pkg.go.dev/github.com/DataDog/dd-trace-go/v2) | [database/sql](https://pkg.go.dev/database/sql)<br>[sqlx](https://pkg.go.dev/github.com/jmoiron/sqlx) | `service` |
 | **Java** | [dd-trace-java](https://github.com/DataDog/dd-trace-java) >= 1.11.0 | [jdbc](https://docs.oracle.com/javase/8/docs/technotes/guides/jdbc/) | `full`<br>`service`<br>`dynamic_service` |
+| **.NET** | [dd-trace-dotnet](https://github.com/DataDog/dd-trace-dotnet) >= 3.58.0 | [Oracle.ManagedDataAccess](https://www.nuget.org/packages/Oracle.ManagedDataAccess)<br>[Oracle.ManagedDataAccess.Core](https://www.nuget.org/packages/Oracle.ManagedDataAccess.Core) | `dynamic_service` |
 
 Para el modo `full` con Java:
 - La instrumentación sobrescribe `V$SESSION.ACTION`.
 - Requisito previo: Java tracer 1.45 o superior
 
-Para el modo `dynamic_service` con Java, puede propagar la información del servicio sin cambiar el texto de la sentencia SQL. Utilice esta opción si depende de funciones que coinciden con el texto SQL exacto, como las líneas base de SQL Plan Management.
-- Establezca `DD_DBM_PROPAGATION_MODE=dynamic_service` y `DD_DBM_PROPAGATION_ORACLE_ACTION_ONLY_ENABLED=true`.
-- La instrumentación escribe el hash del servicio en `V$SESSION.ACTION` en lugar de inyectar comentarios SQL. Esto sobrescribe cualquier valor `V$SESSION.ACTION` existente.
-- `V$SESSION.ACTION` se establece una vez por conexión y solo se actualiza si el hash del servicio cambia.
-- Requisito previo: Java tracer 1.67.0 o superior
+Para el modo `dynamic_service` con Java:
+- De forma predeterminada, el hash del servicio se agrega a los comentarios SQL. Requisito previo: Java tracer 1.63.0 o superior
+- Para propagar la información del servicio sin cambiar el texto de la sentencia SQL, establezca también `DD_DBM_PROPAGATION_ORACLE_ACTION_ONLY_ENABLED=true`. Utilice esta opción si depende de funciones que coinciden con el texto SQL exacto, como las líneas base de SQL Plan Management. Requisito previo: Java tracer 1.67.0 o superior
+  - La instrumentación escribe el hash del servicio en `V$SESSION.ACTION` en lugar de inyectar comentarios SQL. Esto sobrescribe cualquier valor `V$SESSION.ACTION` existente.
+  - `V$SESSION.ACTION` se establece una vez por conexión y solo se actualiza si el hash del servicio cambia.
+
+Para el modo `dynamic_service` con .NET:
+- Establezca `DD_DBM_PROPAGATION_MODE=dynamic_service`. No se necesita ninguna otra configuración.
+- La instrumentación escribe el hash del servicio en `V$SESSION.ACTION` en lugar de inyectar comentarios SQL, por lo que el texto de la sentencia SQL no se cambia. Esto sobrescribe cualquier valor `V$SESSION.ACTION` existente.
+- `V$SESSION.ACTION` se escribe antes de cada consulta, por lo que el SQL ejecutado dentro de los procedimientos almacenados (incluidas las llamadas a `CommandType.StoredProcedure`) también se atribuye al servicio que realiza la llamada.
+- Requisito previo: .NET tracer 3.58.0 o superior
 
 {{% /tab %}}
 
@@ -114,9 +129,11 @@ Para el modo `dynamic_service` con Java, puede propagar la información del serv
 
 | Idioma | Versión mínima del tracer | Biblioteca/Framework | Modo |
 |:---------|:-------------------|:------------------|:-----|
-| **Java** | [dd-trace-java](https://github.com/DataDog/dd-trace-java) >= 1.58.0 | [mongo-java-driver](https://www.mongodb.com/docs/drivers/java/sync/current/) v3.8+ | `full`<br>`service` |
+| **Java** | [dd-trace-java](https://github.com/DataDog/dd-trace-java) >= 1.58.0 | [mongo-java-driver](https://www.mongodb.com/docs/drivers/java/sync/current/) v3.8+ | `full`<br>`service`<br>`dynamic_service` |
 | **Node.js** | [dd-trace-js](https://github.com/DataDog/dd-trace-js) >= 5.80.0 | [mongodb](https://github.com/mongodb/node-mongodb-native) | `full`<br>`service` |
 | **Python** | [dd-trace-py](https://github.com/DataDog/dd-trace-py) >= 3.5.0 | [pymongo](https://pymongo.readthedocs.io/en/stable/) | `full`<br>`service` |
+
+**Nota**: `dynamic_service` requiere Java tracer 1.63.0 o superior. El hash del servicio se añade a los comentarios del comando.
 
 {{% /tab %}}
 
@@ -406,7 +423,9 @@ Asegúrese de estar utilizando una biblioteca cliente compatible. Por ejemplo, `
 Habilite la función de propagación de Database Monitoring configurando la siguiente variable de entorno:
    - Para Postgres y MySQL: `DD_DBM_PROPAGATION_MODE=full`
    - Para SQL Server: `DD_DBM_PROPAGATION_MODE=service` o `DD_DBM_PROPAGATION_MODE=full` con tracers de Java y .NET
-   - Para Oracle: `DD_DBM_PROPAGATION_MODE=service`
+   - Para Oracle: `DD_DBM_PROPAGATION_MODE=dynamic_service` (versión de tracer 3.58.0 o superior). El tracer escribe el hash del servicio en `V$SESSION.ACTION` en lugar de inyectar comentarios SQL.
+
+`DD_DBM_PROPAGATION_MODE=dynamic_service` también es compatible con Postgres, MySQL y SQL Server (versión de tracer 3.45.0 o superior). El tracer añade el hash del servicio a los comentarios SQL.
 
 [1]: /es/tracing/trace_collection/dd_libraries/dotnet-framework
 [2]: /es/tracing/trace_collection/dd_libraries/dotnet-core
@@ -540,7 +559,7 @@ Seleccione la pestaña {{< ui >}}Queries{{< /ui >}} de la sección {{< ui >}}Dat
 
 {{< img src="database_monitoring/explain_plans_in_traces_update.png" alt="Identifique ineficiencias utilizando planes de explicación para consultas de base de datos dentro de la traza.">}}
 
-Visualice el rendimiento histórico de consultas similares a las ejecutadas en su traza, incluidos los eventos de espera muestreados, la latencia promedio y los planes de explicación capturados recientemente, para contextualizar cómo se espera que funcione una consulta. Determine si el comportamiento es anormal y continúe la investigación dirigiéndose a [Database Monitoring][1] para obtener contexto adicional sobre los hosts de base de datos subyacentes.
+Visualice el rendimiento histórico de consultas similares a las ejecutadas en su traza, incluidos los eventos de espera muestreados, la latencia promedio y los planes de explicación capturados recientemente, para contextualizar cómo se espera que funcione una consulta. Determine si el comportamiento es anormal y continúe la investigación dirigiéndose a [Database Monitoring][1] para obtener contexto adicional sobre los servidores de base de datos subyacentes.
 
 ## Lecturas adicionales {#further-reading}
 

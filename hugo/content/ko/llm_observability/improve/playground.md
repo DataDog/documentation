@@ -2,16 +2,16 @@
 aliases:
 - /ko/llm_observability/playground/
 description: Agent Observability Playground를 사용하여 연결된 모든 모델 공급자를 대상으로 프롬프트를 대화형으로
-  테스트하고 브라우저 기반 인터페이스에서 평가자를 활용해 오프라인 실험을 실행하십시오.
+  테스트하고 브라우저 기반 인터페이스에서 평가자를 활용해 오프라인 실험을 실행합니다.
 further_reading:
 - link: /llm_observability/improve/offline_experiments
-  tag: 문서
+  tag: 설명서
   text: Agent Observability Offline Experiments
 - link: /llm_observability/improve/datasets
-  tag: 문서
+  tag: 설명서
   text: 데이터 세트
 - link: /llm_observability/guide/analyzing_experiment_results
-  tag: 문서
+  tag: 설명서
   text: 오프라인 실험 결과 분석
 title: 플레이그라운드
 ---
@@ -31,6 +31,9 @@ Playground를 사용하기 전에 [{{< ui >}}AI Observability{{< /ui >}} > {{< u
 - Azure OpenAI
 - Amazon Bedrock
 - Vertex AI
+- Baseten
+- Fireworks AI
+- Together AI
 - Custom Provider
 
 ## 임의의 입력으로 프롬프트 테스트 {#test-a-prompt-with-arbitrary-input}
@@ -56,7 +59,7 @@ Prompts 모드를 사용하여 고정된 입력값 집합으로 프롬프트를 
 
 {{< img src="llm_observability/playground/playground-experiment-preview.png" alt="모든 단계가 완료되고 Save and Run as experiment가 활성화된 실험 모드의 Agent Observability Playground Experiment Preview 표에 OUTPUT, EVAL_EXPECTED_OUTPUT, INPUT, EXPECTEDOUTPUT 열과 각 행의 PASS 및 FAIL 배지, '20개 레코드 중 6개 통과'라는 요약 배너가 표시됩니다." style="width:100%;" >}}
 
-Offline Experiments 모드를 사용하여 데이터 세트 전체에서 프롬프트를 테스트하고 평가자를 사용하여 결과에 점수를 매긴 다음 구성을 재현 가능한 실험으로 저장하십시오.
+Offline Experiments 모드를 사용하여 데이터 세트 전체에서 프롬프트를 테스트하고 평가자를 사용하여 결과에 점수를 매긴 다음 구성을 재현 가능한 실험으로 저장합니다.
 
 ### 프롬프트 구성 {#configure-your-prompt}
 
@@ -80,7 +83,7 @@ Offline Experiments 모드를 사용하여 데이터 세트 전체에서 프롬�
 
 {{< ui >}}Use this dataset{{< /ui >}}를 클릭하여 미리 보기 단계로 진행합니다.
 
-<div class="alert alert-warning">변수가 데이터 세트에 존재하지 않는 경로를 참조하는 경우(예: <code>{{question}}</code> , <code>{{input.question}}</code>아님) 모델은 템플릿 문자열을 그대로 받습니다. 프롬프트로 돌아가 위 표에 표시된 열과 일치하도록 변수 경로를 수정합니다.</div>
+<div class="alert alert-warning">변수가 데이터 세트에 존재하지 않는 경로를 참조하는 경우(예: <code>{{question}}</code> 구문을 사용하고 <code>{{input.question}}</code>아님) 모델은 템플릿 문자열을 그대로 받습니다. 프롬프트로 돌아가 위 표에 표시된 열과 일치하도록 변수 경로를 수정합니다.</div>
 
 ### 3. 평가자 추가 {#3-add-evaluators}
 
@@ -133,7 +136,7 @@ Playground는 {{< ui >}}String Check{{< /ui >}} 평가자를 지원합니다. �
 1. {{< ui >}}Project{{< /ui >}}를 선택합니다.
 1. {{< ui >}}Save{{< /ui >}}를 클릭합니다.
 
-실험은 미리 보기 샘플의 레코드 20개뿐만 아니라 데이터 세트의 모든 레코드에 대해 실행됩니다. 완료되면 [{{< ui >}}AI Observability{{< /ui >}} > {{< ui >}}Offline Experiments{{< /ui >}}][2]에서 결과를 확인하십시오.
+실험은 미리 보기 샘플의 레코드 20개뿐만 아니라 데이터 세트의 모든 레코드에 대해 실행됩니다. 완료되면 [{{< ui >}}AI Observability{{< /ui >}} > {{< ui >}}Offline Experiments{{< /ui >}}][2]에서 결과를 확인합니다.
 
 ## 추가 자료 {#further-reading}
 
