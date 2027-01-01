@@ -56,7 +56,7 @@ To start sending pipeline metrics, see the documentation for one of the followin
 
 If your CI provider is not supported, you can programmatically send your pipeline events to Datadog. See the [Send pipeline events to Datadog section](#send-pipeline-events-to-datadog).
 
-Depending on the CI provider(s) of choice, CI Visibility may not support all of the levels in your pipeline (stage, job, step, or command). For more information about how CI Visibility defines a CI pipeline, see the [Terminology section][4].
+The levels you see depend on your CI provider. For example, GitHub Actions workflows have jobs and steps, but no stages. See the [pipeline data model][4] to learn how Datadog represents each level.
 
 ## Use CI pipeline data
 
@@ -158,7 +158,7 @@ To set up a monitor that alerts on your CI pipeline when the average duration in
 [1]: https://app.datadoghq.com/ci/settings/ci-cd/repositories
 [2]: /continuous_integration/pipelines/custom_commands/
 [3]: /continuous_integration/pipelines/custom_tags_and_measures/
-[4]: /continuous_integration/pipelines/?tab=githubactions#terminology
+[4]: /cicd/guides/pipeline_data_model/#data-model
 [5]: /dashboards/
 [6]: https://app.datadoghq.com/dash/integration/30516/ci-visibility---pipelines-dashboard
 [7]: https://app.datadoghq.com/ci/pipelines

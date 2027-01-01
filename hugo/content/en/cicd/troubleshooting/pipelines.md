@@ -34,7 +34,9 @@ The pipeline page only displays pipelines with no Git information, or pipelines 
 
 ## Missing stages or jobs in summary tables
 
-Missing stages or jobs in the {{< ui >}}Pipeline Details{{< /ui >}} page might be due to a wrong configuration. Make sure that the pipeline name stored in the stage or job executions matches the **same** name of their parent pipeline. If you are using custom pipelines, refer to the [public API endpoint specification][15].
+First, check the [pipeline data model][18] and your CI provider's terminology. For example, GitHub Actions groups jobs directly under a workflow, so an empty stage summary is expected.
+
+If an expected stage or job is missing, check that its pipeline name exactly matches the parent pipeline's name. For custom pipelines, see the [Send pipeline event API specification][13].
 
 ## Missing variables in Gitlab pipelines
 
@@ -74,8 +76,9 @@ Job data has a three-day limit to be processed after completion. If a pipeline i
 [10]: /tests/test_impact_analysis
 [11]: https://developer.harness.io/kb/continuous-integration/articles/using_git_credentials_from_codebase_connector_in_ci_pipelines_run_step/
 [12]: https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/syncing-a-fork#syncing-a-fork-branch-from-the-web-ui
-[13]: /api/latest/ci-visibility-pipelines/#send-pipeline-event
+[13]: /api/latest/ci-visibility-pipelines/send-pipeline-event/
 [14]: /continuous_integration/tests/#supported-features
-[15]: /continuous_integration/pipelines/#supported-features
+[15]: /cicd/ci_visibility/#supported-features
 [16]: https://docs.gitlab.com/ee/ci/variables/#define-a-cicd-variable-in-the-gitlab-ciyml-file
 [17]: https://gitlab.com/gitlab-org/gitlab/-/issues/29539
+[18]: /cicd/guides/pipeline_data_model/#data-model
