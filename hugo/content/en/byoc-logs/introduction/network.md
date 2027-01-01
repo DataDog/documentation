@@ -25,9 +25,11 @@ Datadog recommends this setup because:
 
 | Data | Direction | Description |
 |------|-----------|-------------|
-| Search queries | Datadog → BYOC | Queries from Log Explorer, dashboards, monitors |
-| Query results | BYOC → Datadog | Matching log entries returned for display |
+| Search queries | Datadog → BYOC | Queries from Log Explorer, notebooks, dashboards, monitors, and [AI features][4] |
+| Query results | BYOC → Datadog | Matching log entries for Log Explorer, notebooks, dashboards, monitors, and AI features |
 | Index management | Datadog → BYOC | Index creation, updates, deletion |
+
+Query results go to the Datadog site that your organization uses. For more information, see [Query path][3].
 
 ### Network requirements
 
@@ -53,3 +55,5 @@ The public ingress enables Datadog to manage and query BYOC clusters over the pu
 
 [1]: /byoc-logs/configure/ingress/
 [2]: /byoc-logs/install/datadog_operator/
+[3]: /byoc-logs/introduction/architecture/#query-path
+[4]: /byoc-logs/introduction/features/#ai-features
