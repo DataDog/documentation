@@ -1,0 +1,90 @@
+{{- /*
+    Returns the Cdocs filter selection that each alias of a page implies, so alias.html
+    can carry it over to the new page. For example, /profiler/enabling/java/ redirects to
+    /profiler/enabling/?prog_lang=java.
+
+    The result maps each normalized alias path (lowercase, with a leading and trailing
+    slash) to a map of trait IDs to option IDs. Aliases that imply no selection are left out.
+
+    Selections come from two places:
+
+    - Automatic: an alias path segment that matches one of the page's filter options
+      selects that option. Matching ignores case, hyphens, and underscores, so `nodejs`
+      matches `node_js`. If several segments match options of the same filter, the last
+      one wins, so /react_native/setup/expo/ selects `expo`.
+    - Explicit: the page's `alias_filters` front matter maps an alias to the selection it
+      implies, and replaces the automatic one for that alias. An empty map turns off the
+      automatic selection for that alias.
+
+        alias_filters:
+          /profiler/enabling/graalvm/:
+            prog_lang: java
+            runtime: graalvm_native_image
+
+    The filter options come from the Cdocs filters manifest in the page's compiled content,
+    or in the content of a Cdocs page it pulls in with the include-markdown shortcode.
+*/ -}}
+{{- $page := . -}}
+{{- $filtersByAlias := dict -}}
+
+{{- /* Collect the options of every filter, including filters hidden by default. */ -}}
+{{- $sources := slice $page -}}
+{{- range findRESubmatch `\{\{<\s*include-markdown\s+"([^"]+)"` $page.RawContent -}}
+    {{- with site.GetPage (index . 1) -}}
+        {{- $sources = $sources | append . -}}
+    {{- end -}}
+{{- end -}}
+{{- $optionsByTrait := dict -}}
+{{- range $sources -}}
+    {{- range findRESubmatch `(?s)filtersManifest: (\{.+?\})\s*\}\);\s*\};` .RawContent 1 -}}
+        {{- $manifest := index . 1 | transform.Unmarshal -}}
+        {{- range $traitId, $filter := $manifest.filtersByTraitId -}}
+            {{- $options := index $optionsByTrait $traitId | default (slice) -}}
+            {{- range $groupId, $_ := $filter.defaultValsByOptionGroupId -}}
+                {{- range index $manifest.optionGroupsById $groupId -}}
+                    {{- $options = $options | append .id -}}
+                {{- end -}}
+            {{- end -}}
+            {{- $optionsByTrait = merge $optionsByTrait (dict $traitId ($options | uniq)) -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* Normalize the explicit selections' keys the same way as the aliases. */ -}}
+{{- $explicit := dict -}}
+{{- range $alias, $filters := $page.Params.alias_filters -}}
+    {{- $key := printf "/%s/" (strings.Trim (strings.TrimSuffix "index.html" (lower $alias)) "/") -}}
+    {{- $explicit = merge $explicit (dict $key $filters) -}}
+{{- end -}}
+
+{{- if or $optionsByTrait $explicit -}}
+    {{- range $page.Aliases -}}
+        {{- /* Hugo resolves relative aliases against the page's path, so skip them. */ -}}
+        {{- if not (hasPrefix . "/") -}}
+            {{- continue -}}
+        {{- end -}}
+        {{- $key := printf "/%s/" (strings.Trim (strings.TrimSuffix "index.html" (lower .)) "/") -}}
+        {{- $filters := dict -}}
+        {{- with index $explicit $key -}}
+            {{- $filters = . -}}
+        {{- else -}}
+            {{- if not (isset $explicit $key) -}}
+                {{- range split (strings.Trim $key "/") "/" -}}
+                    {{- $segment := replaceRE `[-_]` "" . -}}
+                    {{- range $traitId, $options := $optionsByTrait -}}
+                        {{- range $options -}}
+                            {{- if eq (replaceRE `[-_]` "" .) $segment -}}
+                                {{- $filters = merge $filters (dict $traitId .) -}}
+                            {{- end -}}
+                        {{- end -}}
+                    {{- end -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+        {{- if $filters -}}
+            {{- $filtersByAlias = merge $filtersByAlias (dict $key $filters) -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- return $filtersByAlias -}}

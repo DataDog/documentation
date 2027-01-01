@@ -30,6 +30,10 @@ aliases:
   - /tracing/profiler/enabling/linux/
   - /tracing/profiler/enabling/ddprof/
   - /profiler/enabling/ddprof/
+alias_filters:
+  /profiler/enabling/graalvm/:
+    prog_lang: java
+    runtime: graalvm_native_image
 further_reading:
     - link: 'getting_started/profiler'
       tag: 'Documentation'
