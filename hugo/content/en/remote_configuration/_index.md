@@ -95,6 +95,9 @@ Private action runner
 Feature Flags
 : - Deliver flag configurations (targeting and assignment rules) to server-side SDKs for synchronous variant assignment based on evaluation context. See [Feature Flags][48] for more information.
 
+Data Security
+: - Database scanning: Datadog sends scan tasks, without credentials, to the Database Monitoring Agent. The Agent scans the data in your environment and sends only the match metadata to Datadog. See [Data Security][50] for more information.
+
 ## Security considerations
 
 Datadog implements the following safeguards to protect the confidentiality, integrity, and availability of configurations received and applied by your Datadog components:
@@ -126,6 +129,7 @@ Enabling Remote Configuration impacts the following products. Each product defin
  | Container Autoscaling                  | `ORCHESTRATION_AUTOSCALING_MANAGE`<br>`ORCHESTRATION_WORKLOAD_SCALING_WRITE`<br>`ORCHESTRATION_WORKLOAD_SCALING_READ`                                                                                                                                                                          |
  | Serverless Lambda Auto-instrumentation | `SERVERLESS_AWS_INSTRUMENTATION_READ`<br>`SERVERLESS_AWS_INSTRUMENTATION_WRITE`<br><br>For more information, see [Serverless][46].                                                                                                                                                             |
  | Feature Flags                          | `FEATURE_FLAG_CONFIG_READ`<br>`FEATURE_FLAG_CONFIG_WRITE`<br>`FEATURE_FLAG_ENVIRONMENT_CONFIG_READ`<br>`FEATURE_FLAG_ENVIRONMENT_CONFIG_WRITE`<br><br>For more information, see [Feature Flags][48].                                                                                           |
+ | Data Security                          | `DATA_SCANNER_READ`<br>`DATA_SCANNER_WRITE`<br><br>For more information, see [Data Security](/security/data_security/setup/#prerequisites).                                                                                                                                               |
 
 ## Enable Remote Configuration
 
@@ -153,6 +157,7 @@ Consult the documentation below for instructions specific to the product you're 
 | Observability Pipelines | Ensure that you've [enabled Remote Configuration on the API key][32] you're using for Observability Pipelines. |
 | Sensitive Data Scanner  | [Cloud storage](/security/sensitive_data_scanner/setup/cloud_storage/?tab=newawsaccount)                       |
 | Data Observability      | [PostgreSQL](/data_observability/quality_monitoring/transactional_databases/postgres/#enable-remote-configuration) |
+| Data Security           | [PostgreSQL](/security/data_security/setup/postgres/)                                                          |
 | Private Action Runner   | [Private Actions Overview](/actions/private_actions/)                                                          |
 | Feature Flags           | [Server-Side Feature Flags](/feature_flags/server/)                                                            |
 
@@ -221,3 +226,4 @@ Instead of disabling Remote Configuration globally, Datadog recommends opting ou
 [47]: /containers/autoscaling
 [48]: /feature_flags/
 [49]: /network_monitoring/network_path/setup/#create-tests-in-the-ui
+[50]: /security/data_security/
