@@ -1909,6 +1909,42 @@ menu:
           - GetMetricTagCardinalityDetails
         unstable: []
         order: 11
+    - name: Update percentile aggregations
+      url: /api/latest/metrics/update-percentile-aggregations/
+      identifier: metrics-update-percentile-aggregations
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateMetricPercentileAggregations
+        unstable: []
+        order: 42
+    - name: Get percentile aggregations
+      url: /api/latest/metrics/get-percentile-aggregations/
+      identifier: metrics-get-percentile-aggregations
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetMetricPercentileAggregations
+        unstable: []
+        order: 41
+    - name: Disable percentile aggregations
+      url: /api/latest/metrics/disable-percentile-aggregations/
+      identifier: metrics-disable-percentile-aggregations
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteMetricPercentileAggregations
+        unstable: []
+        order: 43
     - name: Tag Configuration Cardinality Estimator
       url: /api/latest/metrics/tag-configuration-cardinality-estimator/
       identifier: metrics-tag-configuration-cardinality-estimator
