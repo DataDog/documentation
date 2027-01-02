@@ -60,6 +60,46 @@ Streamed response evaluation is supported for these packages at the specified Da
 
 AI Guard doesn't evaluate streamed responses from LangChain or RubyLLM.
 
+### MCP tool calls
+
+MCP tool calls run tools on Model Context Protocol (MCP) servers. For the packages in this section, the Datadog SDK can send MCP server details with tool calls. AI Guard uses these details to identify which server runs the tool and the original tool name on that server. The details identify the server by its configured name, its URL, or the command that starts it.
+
+When AI Guard can block an MCP tool call depends on who runs the MCP client.
+
+#### Client-managed MCP servers
+
+Your application runs the MCP client, and the server can be remote or a local process. AI Guard evaluates each MCP tool call before the MCP client sends it, so a blocked call never reaches the server.
+
+| Language | Package | Evaluated MCP tool calls | Package version | Datadog SDK version |
+| --- | --- | --- | --- | --- |
+| Python | OpenAI Agents SDK | Calls to the tools of MCP servers configured on an agent, and direct `server.call_tool()` calls. | `openai-agents` 0.0.19 or later | `dd-trace-py` 4.18.0 or later |
+| Python | Anthropic | Calls to tools converted with the `mcp_tool` and `async_mcp_tool` helpers. | `anthropic` 0.84.0 or later | `dd-trace-py` 4.18.0 or later |
+| Python | LangChain | Calls to tools loaded with `langchain-mcp-adapters`, including calls made outside an agent. | `langchain-mcp-adapters` 0.2.0 or later | `dd-trace-py` 4.18.0 or later |
+
+#### Provider-managed MCP servers
+
+The model provider runs the MCP client and calls the server for your application. AI Guard evaluates the MCP tool calls in the provider's responses. A completed MCP tool call has already run when the response arrives, so blocking withholds the response but can't undo the call.
+
+| Language | Package | Evaluated MCP tool calls | Package version | Datadog SDK version |
+| --- | --- | --- | --- | --- |
+| Python | OpenAI | Calls and approval requests of `mcp` tools in `client.responses.create()`. | `openai` 1.102.0 or later | `dd-trace-py` 4.18.0 or later |
+| Python | Anthropic | Calls to MCP connector servers, set in the `mcp_servers` parameter of `client.beta.messages.create()`. | `anthropic` 0.52.0 or later | `dd-trace-py` 4.18.0 or later |
+| Node.js | OpenAI | Calls of `mcp` tools in `client.responses.create()`. | `openai` 4.87.0 or later | `dd-trace-js` 5.139.0 or later, or 6.28.0 or later |
+
+In Python, AI Guard evaluates OpenAI MCP approval requests before your application can approve them.
+
+- If AI Guard blocks an approval request, the application doesn't receive the request.
+- When the Datadog SDK can associate a later approval submission with the original approval request, the SDK checks the submission and stops blocked submissions before they reach OpenAI.
+- To evaluate approval requests in streamed responses, the Datadog SDK buffers the response until AI Guard returns a result. The SDK buffers every streamed response whose request has `mcp` tools that can request approval, even when `DD_AI_GUARD_ANALYZE_STREAM_RESPONSES_ENABLED` is `false`.
+
+Other automatic integrations don't send MCP server details. To send MCP server details for other MCP clients, add the details to your [SDK calls][9].
+
+#### MCP server details
+
+Automatic integrations omit headers, environment variables, and the user information, query string, and fragment of a server URL. For a local server, the details include only the program name and the package, module, or script filename that the command runs. Server URLs keep their path, so AI Guard receives any credentials in the path.
+
+Automatic MCP support is on by default. Set `DD_AI_GUARD_MCP_ENABLED=false` to turn off the automatic MCP checks in this section. Model calls covered by regular automatic instrumentation continue to be evaluated. Explicit SDK calls still send any MCP server details you supply.
+
 ## Enable automatic integrations
 
 Enable automatic integrations so the Datadog SDK sends every supported model call and tool call from the agent to AI Guard for evaluation.
@@ -101,3 +141,4 @@ Enable automatic integrations so the Datadog SDK sends every supported model cal
 [5]: /tracing/trace_collection/
 [7]: /security/ai_guard/setup/#limit-access
 [8]: /security/ai_guard/setup/#verify
+[9]: /security/ai_guard/setup/sdk/#evaluate-mcp-tool-calls
