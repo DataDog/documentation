@@ -309,13 +309,13 @@ spec:
 
 <div class="alert alert-warning">Container logs send more data to Datadog and can add to your bill. See the <a href="https://www.datadoghq.com/pricing/">pricing page</a>.</div>
 
-The `filelog` receiver reads container logs from the node. Because the Operator does not mount host paths automatically, add the log directories as read-only volumes:
+The `file_log` receiver reads container logs from the node. Because the Operator does not mount host paths automatically, add the log directories as read-only volumes:
 
 {{< code-block lang="yaml" filename="node-collector.yaml" collapsible="true" >}}
 spec:
   config:
     receivers:
-      filelog:
+      file_log:
         include:
           - /var/log/pods/*/*/*.log
         # Exclude the Collector's own logs to avoid a feedback loop
@@ -335,7 +335,7 @@ spec:
       # [...]
       pipelines:
         logs:
-          receivers: ['otlp', 'filelog']
+          receivers: ['otlp', 'file_log']
           # [...]
   # Mount the node's log directories into the Collector pod (read-only)
   volumes:
@@ -399,7 +399,7 @@ spec:
           - pod
           - container
           - volume
-      filelog:
+      file_log:
         include:
           - /var/log/pods/*/*/*.log
         exclude:
@@ -451,7 +451,7 @@ spec:
       extensions: ['datadog', 'health_check']
       pipelines:
         logs:
-          receivers: ['otlp', 'filelog']
+          receivers: ['otlp', 'file_log']
           processors: ['resource/add-cluster-name', 'infraattributes']
           exporters: ['datadog']
         metrics:
@@ -488,7 +488,7 @@ spec:
         fieldRef:
           apiVersion: v1
           fieldPath: status.podIP
-  # Mount the node's log directories for the filelog receiver (read-only)
+  # Mount the node's log directories for the file_log receiver (read-only)
   volumes:
     - name: varlogpods
       hostPath:
@@ -871,7 +871,7 @@ After your application sends telemetry, check for it in Datadog. Data can take u
 | Hosts | [Host List][60] | Each node, as `<NODE_NAME>-<CLUSTER_NAME>`. With `DD_HOSTNAME` set as in the example configuration and no Datadog Agent on the node, each node appears one time. |
 | Metrics | [Metrics Explorer][61]: graph `avg:k8s.pod.cpu.usage{kube_cluster_name:<CLUSTER_NAME>}`. | If you turned on kubelet metrics (the `kubelet_stats` receiver or the `kubeletMetrics` preset): pod CPU usage for your cluster. |
 | Logs from your application | [Log Explorer][62]: search for `service:<SERVICE> env:<ENV>`. | If your application sends logs over OTLP: your service's logs. |
-| Container logs | [Log Explorer][62]: search for `kube_namespace:<NAMESPACE>`, where `<NAMESPACE>` is your application's namespace. | If you turned on container log collection (the `filelog` receiver or the `logsCollection` preset): the logs of the containers in that namespace. With the example configurations, these logs don't have the `service` and `env` tags. |
+| Container logs | [Log Explorer][62]: search for `kube_namespace:<NAMESPACE>`, where `<NAMESPACE>` is your application's namespace. | If you turned on container log collection (the `file_log` receiver or the `logsCollection` preset): the logs of the containers in that namespace. With the example configurations, these logs don't have the `service` and `env` tags. |
 
 ## Add the Datadog Agent (recommended) {#install-the-core-datadog-agent-alongside-ddot}
 
@@ -879,7 +879,7 @@ Datadog recommends running the Datadog Agent alongside the DDOT Collector. Some 
 
 The DDOT Collector already collects some of the data the Datadog Agent can collect, and it uses host ports on every node. Before you deploy the Datadog Agent, check these settings in the `DatadogAgent` resource:
 
-- **Container logs**: If the Collector collects container logs, as the example configurations do, leave container log collection off in the Datadog Agent. If both collect them, Datadog receives each container log twice, and you pay for both copies. To collect container logs with the Datadog Agent instead, remove the `filelog` receiver (OpenTelemetry Operator) or turn off the `logsCollection` preset (Helm).
+- **Container logs**: If the Collector collects container logs, as the example configurations do, leave container log collection off in the Datadog Agent. If both collect them, Datadog receives each container log twice, and you pay for both copies. To collect container logs with the Datadog Agent instead, remove the `file_log` receiver (OpenTelemetry Operator) or turn off the `logsCollection` preset (Helm).
 - **OTLP ports**: Don't turn on the Datadog Agent's OTLP endpoint, or the Agent's Collector, on host ports `4317` or `4318`. The DDOT Collector uses those host ports on every node. Kubernetes can't schedule two pods that use the same host port on one node, so the Datadog Agent pod stays `Pending`.
 - **Cluster name**: Set `spec.global.clusterName` to the same `<CLUSTER_NAME>` you use for the Collector. When a cluster name is set, the Datadog Agent reports `<NODE_NAME>-<CLUSTER_NAME>` as a host alias for the node. That's the same host name the Collector uses.
 
