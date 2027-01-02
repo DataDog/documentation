@@ -15702,6 +15702,19 @@ menu:
           - TriggerDeploymentGatesEvaluation
         unstable: []
         order: 11
+    - name: List deployment gate feedback
+      url: /api/latest/deployment-gates/list-deployment-gate-feedback/
+      identifier: deployment-gates-list-deployment-gate-feedback
+      parent: deployment-gates
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListDeploymentGateFeedback
+        unstable:
+          - v2
+        order: 18
     - name: Update deployment gate
       url: /api/latest/deployment-gates/update-deployment-gate/
       identifier: deployment-gates-update-deployment-gate
@@ -15798,6 +15811,45 @@ menu:
           - GetDeploymentGateRules
         unstable: []
         order: 9
+    - name: Update deployment gate evaluation feedback
+      url: /api/latest/deployment-gates/update-deployment-gate-evaluation-feedback/
+      identifier: deployment-gates-update-deployment-gate-evaluation-feedback
+      parent: deployment-gates
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateDeploymentGateEvaluationFeedback
+        unstable:
+          - v2
+        order: 16
+    - name: Create deployment gate evaluation feedback
+      url: /api/latest/deployment-gates/create-deployment-gate-evaluation-feedback/
+      identifier: deployment-gates-create-deployment-gate-evaluation-feedback
+      parent: deployment-gates
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateDeploymentGateEvaluationFeedback
+        unstable:
+          - v2
+        order: 15
+    - name: List deployment gate evaluation feedback
+      url: /api/latest/deployment-gates/list-deployment-gate-evaluation-feedback/
+      identifier: deployment-gates-list-deployment-gate-evaluation-feedback
+      parent: deployment-gates
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListDeploymentGateEvaluationFeedback
+        unstable:
+          - v2
+        order: 17
     - name: List deployment gate rule evaluations
       url: /api/latest/deployment-gates/list-deployment-gate-rule-evaluations/
       identifier: deployment-gates-list-deployment-gate-rule-evaluations
