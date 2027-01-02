@@ -61,6 +61,28 @@ After you create a connection, add ServiceNow sync to a team's [routing rules][5
 
 When the rule matches an alert, Datadog creates the Page and a ServiceNow incident at the same time. The incident stays in sync with the Page based on the connection's settings.
 
+### How Pages are recorded in ServiceNow
+
+Datadog doesn't write to the ServiceNow incident directly. Instead, it sends each Page change as a new row to the **Pages ITSMs** table (`x_datad_datadog_page_incident_table`), which the ITOM/ITSM Integration for Datadog installs. The integration then applies the row to the incident linked in the row's **Target record** field.
+
+Because each change creates its own row, a Page usually has several rows in the table, all pointing to the same **Target record**:
+
+| Row | When it's sent | Fields it contains |
+|---|---|---|
+| Creation | When the Page is created | **Page ID**, **Page key**, **Page URL**, **Page title**, **Page description**, **Page status**, **Page created at**, **Page timeline**, **Page tags**, **Impact**, **Urgency**, and the assignment group |
+| Status | When the Page's status changes | **Page key** and the mapped incident state |
+| Comment | When someone comments on the Page | **Page key** and **Page timeline** |
+| Impact and urgency | When the incident is first linked to the Page | **Page key**, **Impact**, and **Urgency** |
+| Responders | When the Page's responders change, for example, when the Page escalates or is acknowledged | **Page key**, **Page responders names**, and **Page responders emails** |
+
+Status, comment, and impact and urgency rows are only sent when the connection's sync method for that field pushes changes to ServiceNow.
+
+When you review the table, keep in mind:
+
+- Only the creation row contains the **Page ID**, **Page created at**, and **Page URL**. Update rows identify the Page by its **Page key**, so empty values in these columns are expected on update rows.
+- Each responders row contains the full list of current responders, which replaces the previous list. **Page responders names** and **Page responders emails** are JSON arrays, matched by position.
+- The **Page team name** column isn't populated.
+
 ## Trigger Pages from ServiceNow incidents
 
 The ITOM/ITSM Integration for Datadog includes a `PublishOnCallPage` script. Call it from a ServiceNow business rule to trigger an On-Call Page, for example, when an incident is created.
