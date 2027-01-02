@@ -37,12 +37,51 @@ With Entity Risks, you can:
 
 ## Prerequisites
 
-- To use Entity Risks, configure at least one of the following supported log sources to send logs to Cloud SIEM, with an active Open Cybersecurity Schema Framework (OCSF) pipeline:
-  - **Sources that provide identity and resource entities** (such as users, service identities, assumed roles, compute instances, and storage containers): AWS, Azure, GCP, GitHub, Microsoft 365, and Okta.
-  - **Sources that provide user entities identified by email address**: 1Password, Cisco Duo, Cloudflare, CrowdStrike, Google Workspace, JumpCloud, LastPass, Salesforce, Slack, and Zscaler Internet Access (ZIA).
-- Many supported sources use an [out-of-the-box OCSF pipeline][8] that requires no additional configuration. If a supported source is not producing entities, confirm that its out-of-the-box OCSF pipeline is active. Pipelines that predate OCSF support, and customized pipelines, may not include the required OCSF processing.
+- To use Entity Risks, send logs from at least one [supported log source](#supported-log-sources) to Cloud SIEM. The source needs an active Open Cybersecurity Schema Framework (OCSF) pipeline.
+- Many supported sources use an [out-of-the-box OCSF pipeline][8] that requires no additional configuration. If a supported source is not producing entities, see [Troubleshoot missing entities](#troubleshoot-missing-entities).
 - Datadog recommends configuring an [Entity Pack][9] for your identity provider (Okta, Google Workspace, or Microsoft Entra ID) on the [Content Packs][10] page. When user identities sync, Entity Risks resolves each person's accounts into a single user identity and rolls up their risk. User identity notifications also become available. Without an Entity Pack, entities are only ever scored and alerted on individually. See [Risk grouped by user identity](#risk-grouped-by-user-identity).
 - (Optional) To view associated Cloud Security insights in the entity panel, [Cloud Security must be configured][2].
+
+### Supported log sources
+
+**Sources that provide identity and resource entities**: AWS, Azure, GCP, GitHub, Microsoft 365, and Okta. These sources produce entities such as users, service identities, assumed roles, compute instances, and storage containers.
+
+**Sources that provide user entities**: The following sources produce user entities from the OCSF actor fields that their out-of-the-box pipeline populates. Entity Risks identifies the user by the first field that has a value, in this order: email address (`ocsf.actor.user.email_addr`), username (`ocsf.actor.user.name`), then user ID (`ocsf.actor.user.uid`).
+
+| Source                                    | Email address | Username  | User ID   |
+|-------------------------------------------|:-------------:|:---------:|:---------:|
+| 1Password                                 | {{< X >}}     | {{< X >}} | {{< X >}} |
+| Atlassian Organization Audit Logs         | {{< X >}}     | {{< X >}} | {{< X >}} |
+| Auth0                                     |               | {{< X >}} | {{< X >}} |
+| Box                                       | {{< X >}}     | {{< X >}} | {{< X >}} |
+| Check Point Harmony Email & Collaboration | {{< X >}}     | {{< X >}} | {{< X >}} |
+| Cisco Duo                                 | {{< X >}}     | {{< X >}} | {{< X >}} |
+| Claude Compliance                         | {{< X >}}     |           | {{< X >}} |
+| Cloudflare                                | {{< X >}}     | {{< X >}} | {{< X >}} |
+| CrowdStrike                               | {{< X >}}     | {{< X >}} | {{< X >}} |
+| GitHub Audit Log Streaming                | {{< X >}}     | {{< X >}} | {{< X >}} |
+| Google Workspace                          | {{< X >}}     | {{< X >}} | {{< X >}} |
+| JumpCloud                                 | {{< X >}}     | {{< X >}} | {{< X >}} |
+| Kandji                                    |               |           | {{< X >}} |
+| Keeper Security                           | {{< X >}}     | {{< X >}} |           |
+| Kubernetes Audit Logs                     |               | {{< X >}} | {{< X >}} |
+| LastPass                                  | {{< X >}}     | {{< X >}} |           |
+| Linux Audit Logs                          |               | {{< X >}} | {{< X >}} |
+| Microsoft 365 Endpoint DLP                | {{< X >}}     | {{< X >}} | {{< X >}} |
+| Netskope                                  | {{< X >}}     | {{< X >}} |           |
+| Palo Alto Networks Firewall               |               | {{< X >}} |           |
+| Salesforce                                | {{< X >}}     |           | {{< X >}} |
+| SentinelOne                               |               | {{< X >}} | {{< X >}} |
+| Slack                                     | {{< X >}}     | {{< X >}} | {{< X >}} |
+| Snowflake                                 |               | {{< X >}} |           |
+| SSH (sshd)                                |               | {{< X >}} |           |
+| Sysmon                                    |               | {{< X >}} |           |
+| Twilio                                    |               |           | {{< X >}} |
+| Windows Event Logs                        |               | {{< X >}} | {{< X >}} |
+| Wiz                                       | {{< X >}}     | {{< X >}} | {{< X >}} |
+| Workday Audit Logs                        | {{< X >}}     | {{< X >}} |           |
+| Zscaler Internet Access (ZIA)             | {{< X >}}     | {{< X >}} |           |
+| Zscaler Private Access (ZPA)              | {{< X >}}     | {{< X >}} | {{< X >}} |
 
 
 ## Explore Entity Risks
@@ -200,6 +239,16 @@ The severity threshold of an entity is based on its risk score. The same thresho
 | `Low`                       | Greater than or equal to `10` and less than `25`.  |
 | `Info`                      | Less than `10`.                                    |
 
+## Troubleshoot missing entities
+
+If you expect a user from a log source to appear in Entity Risks and they don't, check the following:
+
+1. Confirm that the source is listed in [Supported log sources](#supported-log-sources).
+1. Confirm that the source's logs generate security signals. Entity Risks scores entities from signals, so a source with no signals produces no entities.
+1. In the [Log Explorer][6], search the source's logs for `@ocsf.actor.user.email_addr:*`, `@ocsf.actor.user.name:*`, or `@ocsf.actor.user.uid:*`. If none of these fields has a value:
+   - Confirm that the source's [out-of-the-box OCSF pipeline][8] is active. Pipelines that predate OCSF support, and customized pipelines, may not include the required OCSF processing.
+   - If your pipeline maps the user to a different attribute, use the [OCSF processor][5] to map it to the OCSF actor fields.
+
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -207,6 +256,8 @@ The severity threshold of an entity is based on its risk score. The same thresho
 [2]: https://docs.datadoghq.com/security/cloud_security_management/setup
 [3]: https://app.datadoghq.com/security
 [4]: https://app.datadoghq.com/security/siem/entity-risks
+[5]: /security/cloud_siem/ingest_and_enrich/open_cybersecurity_schema_framework/ocsf_processor/
+[6]: https://app.datadoghq.com/logs
 [7]: https://app.datadoghq.com/security/configuration/siem/entity-risks
 [8]: /security/cloud_siem/ingest_and_enrich/open_cybersecurity_schema_framework/#supported-out-of-the-box-ocsf-pipelines
 [9]: /security/cloud_siem/ingest_and_enrich/entity_packs
