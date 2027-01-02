@@ -17,6 +17,7 @@ cascade:
     {{< nextlink href="database_monitoring/guide/rds_autodiscovery_terraform" >}}Setting Up Database Monitoring with RDS Autodiscovery Using Terraform{{< /nextlink >}}
     {{< nextlink href="database_monitoring/guide/database_identifier" >}}Specifying a Database Identifier{{< /nextlink >}}
     {{< nextlink href="database_monitoring/guide/build_apps_with_dbm_api" >}}Building Applications with the Database Monitoring API{{< /nextlink >}}
+    {{< nextlink href="database_monitoring/guide/pg_proxy" >}}Setting Up and Configuring PG Proxy{{< /nextlink >}}
 {{< /whatsnext >}}
 
 {{< whatsnext desc="SQL Server guides:" >}}
