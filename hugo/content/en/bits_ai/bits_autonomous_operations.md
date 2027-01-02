@@ -42,18 +42,26 @@ In the investigation stage, Bits uses [Bits Investigation][2] to form hypotheses
 
 In the remediation stage, Bits handles a proposed fix based on your remediation mode and guardrails. The diagram shows a human-reviewed remediation where Bits runs a supported action within its configured guardrails only after you approve the action. For more information about the different remediation modes that Bits supports, see [Remediation modes](/bits_ai/bits_remediation/#remediation-modes).
 
-## Prerequisites
+## Setup
+
+### Prerequisites
+
+Before you create your first Autonomous Ops scope, complete the following prerequisites:
 
 - [Create monitors][7] that alert when your systems might be unhealthy.
+- Get the following permissions to create and manage scopes. For more information, see [Datadog Role Permissions][9].
+  - Bits Investigations Read
+  - Bits Investigations Write
+  - Monitors Write
+- (Recommended) Install the [Slack integration][19] and add Bits to your team's ops channel.
 - (Optional) [Enable automatic code fixes][16] to let Bits create pull requests for code fixes.
-- (Optional) To let Bits take infrastructure actions after you approve them:
+- (Optional) Set up infrastructure actions that Bits can take after you approve them:
   1. Set up the type of action that you want Bits to take:
      - For Kubernetes, see [Kubernetes actions][20].
      - For Amazon EC2, Amazon ECS, and AWS Lambda, see [AWS actions][21].
   1. [Create one or more guardrails][18] to authorize Bits to take action.
-- (Recommended) Install the [Slack integration][19] and add Bits to your team's ops channel.
 
-## Scopes
+### Create a scope {#scopes}
 
 {{< callout url="#" btn_hidden="true" header="false" >}}
 Some scope options are in Preview and might not be available in your organization. Contact your account manager for access.
@@ -61,46 +69,62 @@ Some scope options are in Preview and might not be available in your organizatio
 
 You enable Autonomous Ops by creating one or more _scopes_. Each scope defines where Bits detects, triages, and investigates health and performance issues.
 
-### Requirements
-
-Creating and managing scopes requires the following permissions:
-
-- Bits Investigations Read
-- Bits Investigations Write
-- Monitors Write
-
-For information about the permissions available in Datadog, see [Datadog Role Permissions][9].
-
-### Create a scope
-
 These steps describe how to create a scope in Datadog. You can also ask Bits to create a scope from [Bits Chat][6], Slack, or the [Datadog MCP Server][4].
 
 To create a scope:
 
 1. Go to [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Autonomous Ops{{< /ui >}}][24] and click {{< ui >}}Create scope{{< /ui >}}.
-1. Select the type of scope and complete its fields:
+1. Under {{< ui >}}Give Bits a job{{< /ui >}}, choose **Add Bits as an alert responder** or **Let Bits find and fix issues**, then follow the steps for that option:
 
-   | Scope type | How to configure |
-   |---|---|
-   | {{< ui >}}Watch&nbsp;parts&nbsp;of&nbsp;my&nbsp;system{{< /ui >}} | <ol><li>Enter tags for the resources that you want Bits to watch.</li><li>Clear any resource types that you want Bits to skip.<div class="alert alert-info">The Hosts and Serverless resource types are in Preview.</div></li><li>(Optional) To turn off automatic investigations, clear {{< ui >}}Investigate{{< /ui >}}.</li><li>(Optional) (Preview) To let Bits create and manage monitors for your services, turn on {{< ui >}}Enable Bits Managed Monitors for services{{< /ui >}}.</li></ol> |
-   | {{< ui >}}Watch&nbsp;monitor&nbsp;alerts{{< /ui >}} | Enter a tag or query for the monitors that you want Bits to watch. |
-   | {{< ui >}}Watch&nbsp;a&nbsp;Slack&nbsp;channel{{< /ui >}} | Select the Slack channel for Bits to join. Optionally, exclude monitors by tag. |
+   {{< tabs >}}
+   {{% tab "Add Bits as an alert responder" %}}
 
-1. Describe in natural language which alerts are most important to your team. You can also add specific runbook steps for Bits to follow.
-1. Configure Bits to post to one or more Slack channels when Bits starts a run in this scope.
+   1. Choose how Bits receives alerts, then complete the corresponding fields:
+
+      | Option | Description | How to configure |
+      |---|---|---|
+      | {{< ui >}}Watch&nbsp;an&nbsp;alert&nbsp;channel&nbsp;in&nbsp;Slack{{< /ui >}} | <p>Bits replies to each alert message in the channel, tells you which alerts are actionable, and automatically investigates them.</p><p>This option requires the [Slack integration][19].</p> | <ol><li>Under {{< ui >}}Choose your Slack channel{{< /ui >}}, select the channel for Bits to watch.</li><li>(Optional) Under {{< ui >}}Exclude any monitors by Tag{{< /ui >}}, enter tags for monitors that Bits should ignore. Bits watches all monitors that don't have these tags.</li></ol> |
+      | {{< ui >}}Watch&nbsp;for&nbsp;actionable&nbsp;alerts{{< /ui >}} | Bits analyzes alerts from monitors with matching tags and automatically investigates the alerts that are actionable. | <ol><li>Enter monitor tags. Bits watches all alerts from monitors with these tags.</li><li>Review the list of matching monitors and how many alerts Bits would have analyzed in the past 7 days. All matching monitors are selected by default. Clear any monitors whose alerts you want Bits to ignore.</li></ol> |
+
+   1. Click {{< ui >}}Continue{{< /ui >}}.
+
+   [18]: /bits_ai/bits_remediation/guardrails/
+   [19]: /integrations/slack/
+   {{% /tab %}}
+   {{% tab "Let Bits find and fix issues" %}}
+
+   <div class="card callout-card mb-4"><div class="card-body d-flex flex-column"><p class="card-text">This option is in Preview and might not be available in your organization. Contact your account manager for access.</p></div></div>
+
+   1. Under {{< ui >}}Choose your services or infrastructure{{< /ui >}}, enter tags for the resources that you want Bits to watch.
+   1. Review the matching resources. To narrow the scope, refine your search or clear any resources that you want Bits to skip.
+   1. Click {{< ui >}}Continue{{< /ui >}}.
+
+   {{% /tab %}}
+   {{< /tabs >}}
+1. Under {{< ui >}}Tell Bits which actions to take{{< /ui >}}, choose how much autonomy Bits has in this scope. By default, {{< ui >}}Investigate and Remediate{{< /ui >}} is selected: Bits automatically investigates critical alerts, finds the root cause, and then applies and verifies a fix within the [guardrails][18] that govern the scope. To limit Bits to {{< ui >}}Detection Only{{< /ui >}}, where Bits triages alerts and responds with recommended actions, clear {{< ui >}}Investigate and Remediate{{< /ui >}}.
+1. Click {{< ui >}}Continue{{< /ui >}}.
+1. (Optional) If you selected the {{< ui >}}Let Bits find and fix issues{{< /ui >}} option, select {{< ui >}}Autonomous Service Monitoring{{< /ui >}} to let Bits create and continuously manage service monitors that fill critical monitoring gaps.
+1. Click {{< ui >}}Continue{{< /ui >}}.
+1. (Optional) Under {{< ui >}}Give Bits any extra guidance{{< /ui >}}, describe in natural language how your team decides which alerts are worth acting on. For example, describe the criteria that you use to gauge severity, or known issues that are safe to ignore. To define steps for Bits to follow when it responds to an alert, click {{< ui >}}Add a Runbook Step{{< /ui >}}.
+1. Click {{< ui >}}Continue{{< /ui >}}.
+1. (Optional) Under {{< ui >}}Tell Bits how to communicate activity{{< /ui >}}, select a Slack workspace and channel for Bits to post to, then click {{< ui >}}Add Channel{{< /ui >}}. Repeat for each channel that you want to add. These can be different from the channel that Bits watches, for example, to send actionable information to an escalation channel.
+1. Click {{< ui >}}Continue{{< /ui >}}.
+1. Under {{< ui >}}Here is what Bits will do{{< /ui >}}, review the summary of how Bits works in this scope:
+   1. For {{< ui >}}Remediation Guardrails{{< /ui >}}, check which guardrails apply to the scope. Without a guardrail, Bits investigates issues and proposes fixes, but can't apply them. To add a guardrail, click {{< ui >}}Add a Guardrail{{< /ui >}}. If guardrails already apply, click {{< ui >}}Manage Guardrails{{< /ui >}} to change them. For more information, see [Bits Guardrails][18].
+   1. For {{< ui >}}Scope{{< /ui >}}, review the scope's configuration. To make any changes, click {{< ui >}}Edit{{< /ui >}}.
 1. Click {{< ui >}}Create Scope{{< /ui >}}.
 
-   After you create a scope, Bits watches the monitors or Slack channel in the scope for issues. Bits triages and investigates issues, then creates a remediation plan. Bits can apply the remediation plan within the [guardrails][18] that you set.
+   After you create a scope, Bits watches the monitors, Slack channel, or resources in the scope for issues. Bits triages and investigates issues, then creates a remediation plan. Bits can apply the remediation plan within the [guardrails][18] that you set.
 
 For information about how to add a quota for AI credit usage to your scopes, see the [Manage credit usage](#manage-credit-usage) section.
 
-### View and manage scopes
+## View and manage scopes
 
 To view your scopes, go to [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Autonomous Ops{{< /ui >}} > {{< ui >}}Scopes{{< /ui >}}][24]. For each scope, the list shows its status, what it covers, its most recent run, and how many runs Bits has for it. From the list, you can search, filter, and pin scopes, and open a scope to review its recent runs.
 
 The page for each scope lists recent runs in the scope, with the triage verdict or remediation steps for each run. It also shows the scope's configuration. To change a scope's settings, click {{< ui >}}Edit scope{{< /ui >}}.
 
-<div class="alert alert-info">After you create a scope, you can't change its type. For example, if you create a scope that watches monitor alerts, you can't edit that scope to watch parts of your system instead. To cover other services, monitors, or Slack channels, create additional scopes.</div>
+<div class="alert alert-info">After you create a scope, you can't change its type. For example, if you create a scope that watches for actionable alerts, you can't edit that scope to watch a Slack channel instead. To cover other services, monitors, or Slack channels, create additional scopes.</div>
 
 ## Manage credit usage
 
