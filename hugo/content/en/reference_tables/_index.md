@@ -49,7 +49,7 @@ further_reading:
 
 ## Overview
 
-Reference Tables allow you to combine custom metadata with information already in Datadog. You can define new entities like customer details, service names and information, or IP addresses by uploading a CSV file containing a table of information. The entities are represented by a primary key in a Reference Table and the associated metadata.
+Reference Tables allow you to combine custom metadata with information already in Datadog. You can define new entities like customer details, service names and information, or IP addresses by uploading a CSV or Parquet file containing a table of information. The entities are represented by a primary key in a Reference Table and the associated metadata.
 
 {{< img src="reference_tables/reference_table.png" alt="A reference table with data populated in the columns for org id, org name, parent org, account owner, and csm" style="width:100%;">}}
 
@@ -61,25 +61,27 @@ For example, you can:
 
 ## Create a Reference Table
 
-Datadog supports the following data sources, including integrations and manual CSV upload:
+Datadog supports the following data sources, including integrations and manual file upload:
 
 {{< tabs >}}
 {{% tab "Manual upload" %}}
 
-Click {{< ui >}}New Reference Table +{{< /ui >}}, then upload a CSV file, name the appropriate columns, and define the primary key for lookups.
+Click {{< ui >}}New Reference Table +{{< /ui >}}, then upload a file, name the appropriate columns, and define the primary key for lookups. For the supported formats, see [File formats](#file-formats).
 
 {{< img src="reference_tables/schema_setup.png" alt="The Define the Schema section showing a table with org_id marked as the primary key and columns with data for org id, org name, parent org, account owner, and csm " style="width:100%;">}}
 
-**Note**: The manual CSV upload method supports files up to 200MB.
+**Note**: The manual upload method supports files up to 200MB.
 
 After creating a table, [edit its rows in the UI](#edit-rows-in-the-ui) without uploading another CSV file.
 
 {{% /tab %}}
 {{% tab "Cloud storage" %}}
 
+Cloud storage syncs support the formats listed in [File formats](#file-formats).
+
 {{% collapse-content title="Amazon S3" level="h3" id="amazon-s3" %}}
 
-Reference Tables can automatically pull a CSV file from an Amazon S3 bucket to keep your data up to date. The integration looks for changes to the CSV file in S3, and when the file is updated it replaces the Reference Table with the new data. This also enables API updating with the S3 API once the initial Reference Table is configured. **Note**: Reference Tables are not replaced if the content of the CSV file is unchanged.
+Reference Tables can automatically pull a file from an Amazon S3 bucket to keep your data up to date. The integration looks for changes to the file in S3, and when the file is updated it replaces the Reference Table with the new data. This also enables API updating with the S3 API after the initial Reference Table is configured. **Note**: Reference Tables are not replaced if the content of the file is unchanged.
 
 To update Reference Tables from S3, Datadog uses the IAM role in your AWS account that you configured for the [AWS integration][1]. If you have not yet created that role, [follow these steps][2] to do so. To allow that role to update your Reference Tables, add the following permission statement to its IAM policies. Be sure to edit the bucket names to match your environment.
 
@@ -188,8 +190,9 @@ Use the [`datadog_reference_table`][9] resource to manage reference tables as in
 Create reference tables programmatically using the [Datadog API][8].
 
 Use the [Create Reference Table endpoint][10] to create reference tables from cloud storage or local files.
-- For cloud storage sources (S3, Azure, GCS), provide `access_details` in `file_metadata` pointing to a CSV file in cloud storage.
-- For local files, call `POST /api/latest/reference-tables/uploads` to get an upload ID and upload your CSV data. Then, call the Create Reference Table endpoint with the `upload_id` in `file_metadata`.
+- For cloud storage sources (S3, Azure, GCS), provide `access_details` in `file_metadata` pointing to a file in cloud storage.
+- For local files, call `POST /api/latest/reference-tables/uploads` to get an upload ID and upload your data. Then, call the Create Reference Table endpoint with the `upload_id` in `file_metadata`.
+- To use a format other than CSV, set `content_type` in `file_metadata`. For local files, set the same `content_type` in the upload request. See [File formats](#file-formats).
 
 **Note**: The API supports the same file size limits as cloud storage uploads. See [Reference Table limits](#reference-table-limits) for details.
 
@@ -352,6 +355,27 @@ If no projects are available, add the project to the service account's Google Cl
 
 This Reference Table can be used to add additional attributes to logs with the [Lookup Processor][1].
 
+## File formats
+
+Manual uploads, cloud storage syncs, and the API support the following file formats:
+
+| Format | File extension | API `content_type` |
+| ------ | -------------- | ------------------ |
+| CSV | `.csv` | `text/csv` |
+| Parquet (Preview) | `.parquet` | `application/vnd.apache.parquet` |
+
+The format is set when you create the table. In the UI, Datadog detects the format from the file's extension when you upload or import the file. In the API, set the `content_type` field. If no format is set, the table uses CSV. The format is not read from the cloud storage object's metadata.
+
+For a cloud storage sync, the format is fixed when you create the sync. If a later file has a different format, the sync fails.
+
+### Parquet
+
+{{< callout url="#" btn_hidden="true" header="Preview" >}}
+Parquet support for Reference Tables is in Preview. To request access, contact <a href="/help/">Datadog Support</a>.
+{{< /callout >}}
+
+Create a Parquet table from a Parquet file. You cannot replace the data in an existing CSV table with a Parquet file.
+
 ## Validation rules
 
 Reference Table names and column headers are validated using the following naming conventions and automatically updated or normalized, if necessary.
@@ -386,10 +410,10 @@ For tables with fewer than 10,000 rows, use the numbered pages to browse and edi
 
 For either table size, use the search field to look up and edit a row by its primary key. The field is labeled {{< ui >}}Search by{{< /ui >}} followed by the primary-key column name, for example, {{< ui >}}Search by id{{< /ui >}}.
 
-### Replace data with a CSV file
+### Replace data with a file
 
 To modify an existing Reference Table with new data, select a table and click {{< ui >}}Update Config{{< /ui >}} on the top right corner.
-The selected CSV is upserted into the table, meaning that:
+The selected file is upserted into the table, meaning that:
 
 * All existing rows with the same primary key are updated
 * All new rows are added
@@ -416,13 +440,13 @@ You can monitor reference table activity with [Audit Trail][2] or [Change Events
 
 ### Audit Trail
 
-Use the audit trail for reference tables to track user-triggered actions. Audit trail events are sent when a user initially uploads or imports a CSV file, or when a user creates, modifies, or deletes a reference table.
+Use the audit trail for reference tables to track user-triggered actions. Audit trail events are sent when a user initially uploads or imports a file, or when a user creates, modifies, or deletes a reference table.
 
 The `reference_table_file` Asset Type displays import/upload events and the `reference_table` Asset Type displays reference table events. The audit trail provides observability into the content of a reference table.
 
 ### Change Events
 
-Use change events for reference tables to track automated or user-triggered actions. They are sent when a cloud file is imported from a user or automatic refresh. (Uploading a local file does not generate a change event.) While events can track user-triggered actions, they are mainly used to track triggered imports when a reference table automatically pulls a new CSV file.
+Use change events for reference tables to track automated or user-triggered actions. They are sent when a cloud file is imported from a user or automatic refresh. (Uploading a local file does not generate a change event.) While events can track user-triggered actions, they are mainly used to track triggered imports when a reference table automatically pulls a new file.
 
 Events contain information about the success status, path, and table name of the import. If an error occurs, information about the error type is provided.
 
@@ -448,7 +472,7 @@ Reference Tables can be updated automatically, depending on the data source:
 
 - **Cloud file storage** (Amazon S3, Azure Storage, Google Cloud Storage): Every 5 minutes
 - **Integrations**: Every hour
-- **CSV manual uploads**: Automatic updates are not supported
+- **Manual uploads**: Automatic updates are not supported
 
 ## Permissions
 
