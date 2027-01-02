@@ -24,17 +24,19 @@ Example workflow:
 
 1. Navigate to the [{{< ui >}}Monitors{{< /ui >}} > {{< ui >}}New Monitor{{< /ui >}} > {{< ui >}}Live Process{{< /ui >}}][4] page.
 
-2. Add tags to the monitor in the {{< ui >}}by tags{{< /ui >}} field. 
+2. Add tags to the search bar.
     - For example, use `command:puma` to monitor processes associated with the `puma` command.
 
 {{< img src="monitors/monitor_types/process/tag-scoped-process-monitor.png" alt="A live process monitor that has been scoped using a tag" style="width:100%;" >}}
 
-3. Optionally, refine the monitor's scope by adding search text to the {{< ui >}}by text{{< /ui >}} field. In the example below, only processes whose command line matches `cluster worker` are included.
+3. Optionally, refine the monitor's scope by adding text search terms to the same search bar. For example, `command:puma "cluster worker"` includes only `puma` processes whose command line matches `cluster worker`.
 
 {{< img src="monitors/monitor_types/process/text-scoped-process-monitor.png" alt="A live process monitor that has been scoped using text search" style="width:100%;" >}}
 
 4. If your monitor's scope still exceeds a few thousand processes total across all monitor groups, use additional tags to break it into multiple monitors. 
     - For example, you can use the `env` tag to create separate monitors for `prod` and `staging`.
+
+**Note**: Newly created Live Process monitors use the same unified search syntax as the [Live Processes page][1] (tags and text combined in one query, where `key:value` is a tag filter rather than plain text). Existing monitors created with the legacy split tag and text format remain unchanged. See [Select processes][5] for query syntax details, including Windows path quoting, exclusions (`NOT word`), and unsupported filters (`started:`).
 
 ### Choosing a time frame
 
@@ -50,5 +52,6 @@ For additional guidelines, see [Best Practices to Prevent Alert Fatigue][2].
 
 [1]: https://app.datadoghq.com/process
 [2]: https://www.datadoghq.com/blog/best-practices-to-prevent-alert-fatigue/#increase-your-evaluation-window
-[3]: https://docs.datadoghq.com/monitors/types/process/#monitor-creation
+[3]: /monitors/types/process/#monitor-creation
 [4]: https://app.datadoghq.com/monitors/create/live_process
+[5]: /monitors/types/process/#select-processes
