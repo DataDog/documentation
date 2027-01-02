@@ -36,7 +36,11 @@ Catalog relies on the `DD_SERVICE` tag in all telemetry types (infrastructure me
 
 ### Can't add metadata for RUM services
 
-Adding metadata for RUM services is not supported. 
+In Catalog, you can add metadata to the frontend entity that represents a RUM application. Its name can differ from the `service` value on RUM events.
+
+Select **Frontend Apps** in Catalog, open the existing app, and click **Add Metadata**.
+
+If you can't find the app, clear the `service` filter. See [how Catalog names frontend entities](/internal_developer_portal/catalog/entity_model/native_entities/?tab=frontend).
 
 ### Multiple services share the same metadata
  

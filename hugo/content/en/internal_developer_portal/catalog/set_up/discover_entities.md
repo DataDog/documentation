@@ -29,7 +29,7 @@ All automatically detected entities appear in the Component Selector within Cata
 
 APM and USM automatically detect the following entities types: `service`,`datastore`, `queue`, `external providers`, `inferred services`, and `endpoints`. Datadog SDKs identify dependencies of instrumented services and classify them as databases, queues, or third-party APIs—even if those dependencies are not directly instrumented. Custom instrumentation may affect how entities are discovered and how the `service tag` is assigned. To learn more, see [APM Inferred Services][3].
 
-RUM is responsible for discovering `frontend apps` entities.
+Catalog lists RUM applications under **Frontend Apps**. See [how Catalog names frontend entities](/internal_developer_portal/catalog/entity_model/native_entities/?tab=frontend) to find an app or link it to a definition.
 
 For information about discovering endpoints, see [Discovering Endpoints from APM][5].
 

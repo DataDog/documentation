@@ -459,14 +459,18 @@ Learn more about [peer tags and inferred entities][4].
 {{% /tab %}}
 
 {{% tab "Frontend" %}}
-In Catalog, a frontend (`kind:frontend`) represents a frontend application—such as a browser-based single-page application or mobile app—that interacts with services and APIs. Frontend entities offer a structured way to model user-facing applications in the same catalog alongside backend services.
+A frontend (`kind:frontend`) represents a browser or mobile application. Catalog lists these entities under **Frontend Apps**.
 
+Catalog uses the normalized RUM application name as the default frontend entity name. For example, if the application is named `Checkout Web` and the RUM SDK sends events with `service:storefront`, use `service:checkout_web` to find the app in **Frontend Apps**.
+
+To link a frontend definition to a RUM application, set `metadata.name` to the normalized application name or `rum_application:<application-id>`. Catalog uses the matching definition's `metadata.name` as the entity name. Use `metadata.displayName` to customize the label shown in Catalog.
+
+To fill in the application ID automatically, click **Add Metadata** on the existing frontend app in Catalog. You can also find the application name and ID in [Manage Applications][1].
+
+[1]: https://app.datadoghq.com/rum/list
 
 {{% collapse-content title="YAML for RUM app by name" level="h3" expanded=false id="rum-app-name" %}}
 
-This example shows a `kind:frontend` definition for a frontend application in RUM, linked by the name. You can find the name and ID under [Manage Applications][1], or you can click **Add Metadata** on an existing frontend app in Catalog to autofill the ID.
-
-### Example YAML definitions
 ```yaml
 apiVersion: v3
 kind: frontend
@@ -497,15 +501,10 @@ spec:
     - system:shopist-checkout-platform
 ```
 
-[1]: https://app.datadoghq.com/rum/list
-
 {{% /collapse-content %}}
 
 {{% collapse-content title="YAML for RUM app by ID" level="h3" expanded=false id="rum-app-id" %}}
 
-This example shows a `kind:frontend` definition for a frontend application in RUM, linked by the ID. You can find the name and ID under [Manage Applications][1], or you can click **Add Metadata** on an existing frontend app in Catalog to autofill the ID.
-
-### Example YAML definitions
 ```yaml
 apiVersion: v3
 kind: frontend
@@ -535,8 +534,6 @@ spec:
   componentOf:
     - system:shopist-checkout-platform
 ```
-
-[1]: https://app.datadoghq.com/rum/list
 
 {{% /collapse-content %}}
 
@@ -576,14 +573,6 @@ spec:
 ```
 
 {{% /collapse-content %}}
-
-When this definition is created:
-
-- The frontend app appears under the Frontend Apps section in Catalog.
-- If a RUM application exists with the same name or ID, its telemetry is automatically linked. You can find the name and ID under [Manage Applications][1], or you can click **Add Metadata** on an existing frontend app in Catalog to autofill the ID.
-- The entity aggregates metadata, dependencies, and real-time RUM performance metrics in a unified view.
-
-[1]: https://app.datadoghq.com/rum/list
 
 {{% /tab %}}
 
