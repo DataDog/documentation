@@ -2718,6 +2718,9 @@ Places an archive immediately before or after another archive in the evaluation 
 
 Tools for analyzing metric timeseries volume and tag cardinality and managing Metrics without Limits™ tag configurations and indexing rules.
 
+{{< youtube id="UCbEFaVRN_U" title="Optimize Custom Metrics with Metrics Governance in Datadog MCP" >}}
+<br/>
+
 ### `estimate_datadog_metric_cardinality`
 *Toolset: **metrics-governance***\
 *Permissions Required: `Metrics Read`*\
