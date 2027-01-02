@@ -32,17 +32,6 @@ Before you begin, make sure you have:
 - IAM permissions to modify the Datadog role's policies.
 - (Optional) AWS Lake Formation access if you use it to manage table permissions.
 
-## Configure the AWS account
-
-1. Navigate to [{{< ui >}}Datadog Data Observability{{< /ui >}} > {{< ui >}}Settings{{< /ui >}}][2].
-2. Click {{< ui >}}Configure{{< /ui >}} next to AWS Glue.
-
-   {{< img src="data_observability/aws_glue/settings-configure-button.png" alt="AWS Glue configuration option in the Data Observability Settings page" style="width:100%;" >}}
-
-3. Select an existing AWS account that is already connected to Datadog, or add a new one. For help adding a new account, see the [AWS integration documentation][1]. Then, click {{< ui >}}Next{{< /ui >}}.
-
-   {{< img src="data_observability/aws_glue/account-selection.png" alt="AWS account selection dropdown in the configuration flow" style="width:100%;" >}}
-
 ## Add required IAM permissions
 
 The Data Observability crawler requires additional permissions to monitor Glue Iceberg tables. Attach the following policy to the Datadog IAM role configured for your AWS integration:
@@ -159,12 +148,14 @@ For more information, see the [AWS Glue identity-based policy examples][4].
 
 ## (Optional) Configure Lake Formation access
 
-If you use AWS Lake Formation to manage access to your Glue Catalog tables, grant the Datadog role access to the databases and tables you want to monitor.
+If you use AWS Lake Formation, grant the Datadog role `DESCRIBE` on each monitored database. Also grant `DESCRIBE` and `SELECT` on the tables you want to monitor.
+
+**Note**: Table `SELECT` is required even without Athena queries. The AWS Glue Iceberg REST endpoint requires full `SELECT` privileges to vend temporary S3 credentials for reading Iceberg metadata files. `DATA_LOCATION_ACCESS` is not required because Datadog only reads catalog and metadata resources.
 
 {{< tabs >}}
 {{% tab "AWS CLI" %}}
 
-Use the following commands, replacing the placeholder values with your actual account ID, role name, database name, and S3 bucket:
+Use the following commands, replacing the placeholder values with your actual account ID, role name, and database name:
 
 ```bash
 PRINCIPAL=arn:aws:iam::<YOUR_AWS_ACCOUNT_ID>:role/<YOUR_DATADOG_ROLE_NAME>
@@ -172,48 +163,39 @@ PRINCIPAL=arn:aws:iam::<YOUR_AWS_ACCOUNT_ID>:role/<YOUR_DATADOG_ROLE_NAME>
 aws lakeformation grant-permissions \
   --principal DataLakePrincipalIdentifier=$PRINCIPAL \
   --resource '{"Database":{"Name":"<YOUR_DATABASE_NAME>"}}' \
-  --permissions DESCRIBE SELECT
+  --permissions DESCRIBE
 
 aws lakeformation grant-permissions \
   --principal DataLakePrincipalIdentifier=$PRINCIPAL \
-  --resource '{"TableWildcard":{"DatabaseName":"<YOUR_DATABASE_NAME>"}}' \
+  --resource '{"Table":{"DatabaseName":"<YOUR_DATABASE_NAME>","TableWildcard":{}}}' \
   --permissions DESCRIBE SELECT
-
-aws lakeformation grant-permissions \
-  --principal DataLakePrincipalIdentifier=$PRINCIPAL \
-  --resource '{"DataLocation":{"ResourceArn":"arn:aws:s3:::<YOUR_S3_BUCKET_NAME>"}}' \
-  --permissions DATA_LOCATION_ACCESS
 ```
 
 {{% /tab %}}
 {{% tab "AWS Console" %}}
 
+Grant database permissions and table permissions as two separate grants. Leave {{< ui >}}Grantable permissions{{< /ui >}} unchecked for both.
+
+To grant database access:
+
 1. In the AWS Console, navigate to {{< ui >}}Lake Formation{{< /ui >}} > {{< ui >}}Data lake permissions{{< /ui >}}.
 2. Click {{< ui >}}Grant{{< /ui >}}.
 3. Under {{< ui >}}Principals{{< /ui >}}, select {{< ui >}}IAM users and roles{{< /ui >}} and choose your Datadog role.
-4. Under {{< ui >}}LF-Tags or catalog resources{{< /ui >}}, select the database and tables you want to monitor.
-5. Under {{< ui >}}Permissions{{< /ui >}}, select {{< ui >}}DESCRIBE{{< /ui >}} and {{< ui >}}SELECT{{< /ui >}}.
+4. Under {{< ui >}}LF-Tags or catalog resources{{< /ui >}}, select {{< ui >}}Named Data Catalog resources{{< /ui >}}. Choose the database to monitor, and leave {{< ui >}}Tables{{< /ui >}} empty.
+5. Under {{< ui >}}Database permissions{{< /ui >}}, select {{< ui >}}Describe{{< /ui >}}.
 6. Click {{< ui >}}Grant{{< /ui >}}.
 
-{{< img src="data_observability/aws_glue/lakeformation-permissions.png" alt="Lake Formation permissions grant dialog in AWS Console" style="width:90%;" >}}
+To grant table access:
+
+1. Click {{< ui >}}Grant{{< /ui >}} again and choose the same Datadog role under {{< ui >}}Principals{{< /ui >}}.
+2. Under {{< ui >}}LF-Tags or catalog resources{{< /ui >}}, select {{< ui >}}Named Data Catalog resources{{< /ui >}}. Choose the same database, and select {{< ui >}}All tables{{< /ui >}} or specific tables.
+3. Under {{< ui >}}Table permissions{{< /ui >}}, select {{< ui >}}Select{{< /ui >}} and {{< ui >}}Describe{{< /ui >}}.
+4. Click {{< ui >}}Grant{{< /ui >}}.
 
 {{% /tab %}}
 {{< /tabs >}}
 
-## Configure the crawler
-
-1. Select the AWS regions where your Glue Iceberg tables are located.
-2. Enable the {{< ui >}}Quality Monitoring{{< /ui >}} toggle.
-3. (Optional) Enable the {{< ui >}}Job Monitoring{{< /ui >}} toggle if you also want to monitor Glue job health and performance.
-4. (Optional) In {{< ui >}}Excluded namespaces{{< /ui >}}, enter the Glue databases that Datadog should not crawl.
-5. Choose a {{< ui >}}Sync frequency{{< /ui >}}.
-
-   {{< img src="data_observability/aws_glue/crawler-configuration.png" alt="Crawler configuration showing region selection and sync frequency options" style="width:100%;" >}}
-
-6. (Optional) To calculate metrics that require querying table data, [enable Athena queries](#enable-athena-queries).
-7. Click {{< ui >}}Add Account{{< /ui >}}.
-
-## Query tables with Amazon Athena
+## (Optional) Query tables with Amazon Athena
 
 {{< callout url="#" btn_hidden="true" header="Preview" >}}
 Querying AWS Glue tables with Amazon Athena is in Preview. Contact your Datadog representative to enable it for your organization.
@@ -273,14 +255,35 @@ To restrict access, scope the Athena actions to your workgroup ARN (`arn:aws:ath
 
 If you use Lake Formation, the `SELECT` permission described in [Configure Lake Formation access](#optional-configure-lake-formation-access) is required for Athena to read table data.
 
-### Enable Athena queries
+Athena queries control only the queries that Datadog runs to calculate metrics. To monitor the queries that your own users and pipelines run in Athena, see [Amazon Athena Query History][9].
 
-1. In the AWS Glue configuration, under {{< ui >}}Quality Monitoring{{< /ui >}}, enable the {{< ui >}}Enable Athena queries{{< /ui >}} toggle.
-2. Enter the {{< ui >}}Athena workgroup{{< /ui >}} that Datadog uses to run queries.
-3. (Optional) Enter an {{< ui >}}Athena result location{{< /ui >}}, such as `s3://example-bucket/athena-results/`. Use an S3 path when the workgroup does not manage query results.
-4. Click {{< ui >}}Add Account{{< /ui >}}, or {{< ui >}}Save{{< /ui >}} if you are editing an account that is already configured.
+## Configure AWS Glue in Datadog
 
-This setting controls only the queries that Datadog runs to calculate metrics. To monitor the queries that your own users and pipelines run in Athena, see [Amazon Athena Query History][9].
+After you prepare your AWS account, configure AWS Glue in Datadog:
+
+1. Navigate to [{{< ui >}}Datadog Data Observability{{< /ui >}} > {{< ui >}}Settings{{< /ui >}}][2].
+2. Click {{< ui >}}Configure{{< /ui >}} next to AWS Glue.
+
+   {{< img src="data_observability/aws_glue/settings-configure-button.png" alt="AWS Glue configuration option in the Data Observability Settings page" style="width:100%;" >}}
+
+3. Select an existing AWS account that is already connected to Datadog, or add a new one. For help adding a new account, see the [AWS integration documentation][1]. Then, click {{< ui >}}Next{{< /ui >}}.
+
+   {{< img src="data_observability/aws_glue/account-selection.png" alt="AWS account selection dropdown in the configuration flow" style="width:100%;" >}}
+
+4. Select the AWS regions where your Glue Iceberg tables are located.
+5. Enable the {{< ui >}}Quality Monitoring{{< /ui >}} toggle.
+6. (Optional) Enable the {{< ui >}}Job Monitoring{{< /ui >}} toggle if you also want to monitor Glue job health and performance.
+7. (Optional) In {{< ui >}}Excluded namespaces{{< /ui >}}, enter the Glue databases that Datadog should not crawl.
+8. Choose a {{< ui >}}Sync frequency{{< /ui >}}.
+
+   {{< img src="data_observability/aws_glue/crawler-configuration.png" alt="Crawler configuration showing region selection and sync frequency options" style="width:100%;" >}}
+
+9. (Optional) To [query tables with Amazon Athena](#optional-query-tables-with-amazon-athena), enable the {{< ui >}}Enable Athena queries{{< /ui >}} toggle:
+   - Enter the {{< ui >}}Athena workgroup{{< /ui >}} that Datadog uses to run queries.
+   - (Optional) Enter an {{< ui >}}Athena result location{{< /ui >}}, such as `s3://example-bucket/athena-results/`. Use an S3 path when the workgroup does not manage query results.
+10. Click {{< ui >}}Add Account{{< /ui >}}.
+
+To change the configuration of an account that is already set up, update its settings and click {{< ui >}}Save{{< /ui >}}.
 
 ## Next steps
 
