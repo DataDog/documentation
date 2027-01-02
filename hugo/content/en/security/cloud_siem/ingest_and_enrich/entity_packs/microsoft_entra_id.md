@@ -11,6 +11,9 @@ further_reading:
 - link: "/security/cloud_siem/ingest_and_enrich/entity_packs/google_workspace/"
   tag: "Documentation"
   text: "Set up the Google Workspace Identity Entity Pack"
+- link: "/security/cloud_siem/ingest_and_enrich/entity_packs/aws_iam_identity_center/"
+  tag: "Documentation"
+  text: "Set up the AWS IAM Identity Center Entity Pack"
 - link: "/security/cloud_siem/triage_and_investigate/user_inventory/"
   tag: "Documentation"
   text: "Browse synced users in the User Inventory"
@@ -38,7 +41,7 @@ For what Entity Packs provide in general, and the permissions they require, see 
 
 Datadog reads your directory through the [Microsoft Graph API][2], authenticating as an Azure app registration that you grant application permissions to and that a tenant administrator consents to. Datadog requests read-only access; it does not write to your directory.
 
-Unlike the other Entity Packs, Microsoft Entra ID builds on the [Datadog Azure integration][10] rather than on a credential you enter directly in Cloud SIEM. The app registration that backs the Entity Pack is the same one the Azure integration uses, and it must have resource collection enabled. If you already run the Azure integration, most of the setup is done; you are adding two Microsoft Graph permissions to an existing app registration.
+Microsoft Entra ID builds on the [Datadog Azure integration][10] rather than on a credential you enter directly in Cloud SIEM. The app registration that backs the Entity Pack is the same one the Azure integration uses, and it must have resource collection enabled. If you already run the Azure integration, most of the setup is done; you are adding two Microsoft Graph permissions to an existing app registration.
 
 ## Prerequisites
 
@@ -111,9 +114,9 @@ The app registration needs Microsoft Graph application permissions to read user 
 
 ## Verify the sync
 
-Entra ID synchronization depends on Azure resource collection, so users do not appear in Cloud SIEM immediately after you connect an app registration.
+Entra ID synchronization depends on Azure resource collection. After enabling resource collection, wait for user records to be collected at least once. Then turn on **Sync users** in the Entity Pack side panel to start syncing those users into Cloud SIEM.
 
-After an app registration is connected and validated, the Entity Pack is marked **ACTIVE**. Open its side panel in Cloud SIEM and check the following:
+After you turn on **Sync users**, the Entity Pack is marked **ACTIVE**. Users can take a few additional minutes to appear. Open its side panel in Cloud SIEM and check the following:
 
 ### Credentials
 
