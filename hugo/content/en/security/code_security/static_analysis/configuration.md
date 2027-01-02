@@ -63,6 +63,8 @@ sast:
     - ruby-ai_sast
 {{< /code-block >}}
 
+AI-native SAST ignores the `max-file-size-kb` setting in `global-config` and enforces a fixed 1 MiB file size limit.
+
 ## Configuration format
 
 The following configuration format applies to all configuration locations: org-level, repository-level, and repository-level (file).
@@ -198,7 +200,7 @@ The `global-config` object controls repository-wide settings:
 | `ignore-paths` | Array | File paths or glob patterns to exclude. Matching files are not analyzed. | None | `v1.0` |
 | `use-gitignore` | Boolean | Whether to include entries from the `.gitignore` file in `ignore-paths`. | `true` | `v1.0` |
 | `ignore-generated-files` | Boolean | Whether to include common generated file patterns in `ignore-paths`. | `true` | `v1.0` |
-| `max-file-size-kb` | Number | Maximum file size (in kB) to analyze. Larger files are ignored. | `200` | `v1.0` |
+| `max-file-size-kb` | Number | Maximum file size (in kB) to analyze for traditional SAST. Larger files are ignored. Does not apply to AI-native SAST, which uses a fixed 1 MiB limit. | `200` | `v1.0` |
 
 Example configuration:
 
