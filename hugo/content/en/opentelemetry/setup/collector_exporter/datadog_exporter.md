@@ -270,6 +270,71 @@ spec:
 
 {{% /collapse-content %}}
 
+## Choose a Datadog site
+
+The Datadog Exporter sends all telemetry to the Datadog site set in `api.site`. If you don't set `api.site`, the exporter uses `datadoghq.com` (US1). To send data to another site, set `api.site` to that site's parameter, such as `datadoghq.eu`, and use an API key from an organization on that site. For the list of sites and their parameters, see [Getting Started with Datadog Sites][39].
+
+A per-signal `endpoint` setting under `metrics`, `traces`, or `logs` overrides `api.site` for that signal. To keep all signals on one site, leave the `endpoint` settings unset.
+
+## Send data to more than one Datadog site
+
+<div class="alert alert-warning">Dual shipping can impact billing if you are sending data to multiple Datadog organizations. For more information about the impact of this configuration, contact <a href="/help/">Datadog Support</a>.</div>
+
+To send the same telemetry to more than one Datadog organization or site, define one named Datadog Exporter for each destination. Then add each exporter to every pipeline that should send to it. The Collector sends a copy of the pipeline's data to each exporter in the list.
+
+The following example sends traces, metrics, and logs to an organization on US1 and an organization on EU1:
+
+```yaml
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+      grpc:
+        endpoint: 0.0.0.0:4317
+
+processors:
+  batch:
+
+connectors:
+  datadog/connector:
+
+exporters:
+  # First destination: an organization on US1
+  datadog/us1:
+    api:
+      site: datadoghq.com
+      key: ${env:DD_API_KEY_US1}
+  # Second destination: an organization on EU1
+  datadog/eu1:
+    api:
+      site: datadoghq.eu
+      key: ${env:DD_API_KEY_EU1}
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [datadog/connector, datadog/us1, datadog/eu1]
+    metrics:
+      receivers: [otlp, datadog/connector]
+      processors: [batch]
+      exporters: [datadog/us1, datadog/eu1]
+    logs:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [datadog/us1, datadog/eu1]
+```
+
+In this configuration:
+
+- Set `DD_API_KEY_US1` and `DD_API_KEY_EU1` to API keys from the matching organizations. Each exporter uses its own key.
+- The Datadog Connector computes trace metrics one time. The metrics pipeline sends them to both exporters, so both organizations receive the same trace metrics.
+- Each exporter has its own `sending_queue` and `retry_on_failure` settings. Configure them for each destination.
+- The Collector sends [host metadata][40] through only one of the Datadog Exporters, so only one organization receives it.
+- To send only some signals to a second site, add the second exporter only to those pipelines.
+
 ## Datadog Exporter examples
 
 The OpenTelemetry Collector Contrib repository provides runnable Datadog Exporter examples for common configuration tasks. The following links are pinned to version v0.154.0 so that the examples do not change unexpectedly:
@@ -327,3 +392,5 @@ Inspect and troubleshoot your OpenTelemetry Collector configurations in Fleet Au
 [36]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.154.0/exporter/datadogexporter/examples/kafka.yaml
 [37]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.154.0/exporter/datadogexporter/examples/logs.yaml
 [38]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.154.0/exporter/datadogexporter/examples/batch-memory.yaml
+[39]: /getting_started/site/
+[40]: /opentelemetry/mapping/host_metadata/
