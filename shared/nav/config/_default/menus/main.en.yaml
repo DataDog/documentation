@@ -6093,6 +6093,11 @@ menu:
       identifier: jobs_monitoring_emr
       parent: data_jobs
       weight: 500000
+    - name: EMR Serverless
+      url: data_observability/jobs_monitoring/emr_serverless
+      identifier: jobs_monitoring_emr_serverless
+      parent: data_jobs
+      weight: 550000
     - name: Spark on Google Dataproc
       url: data_observability/jobs_monitoring/dataproc
       identifier: jobs_monitoring_dataproc
