@@ -65,14 +65,14 @@ Both positive feedback and corrections become **memories**, which Bits selective
 
 ## Focus automatic investigations on your critical monitors {#enable-auto-investigate-on-your-critical-monitors}
 
-[Create an Autonomous Ops scope][13] for monitors where an investigation is worth running, and where you have the bandwidth to keep its context accurate. Choose {{< ui >}}Watch monitor alerts{{< /ui >}} and use a query that focuses coverage on your team's critical monitors:
+[Create an Autonomous Ops scope][9] for monitors where an investigation is worth running, and where you have the bandwidth to keep its context accurate. Choose {{< ui >}}Watch monitor alerts{{< /ui >}} and use a query that focuses coverage on your team's critical monitors:
 
 - Use `priority:p1` (or `p2`) for monitors most likely to represent a real incident.
 - Use `notification:*` for monitors that already page a person or channel.
 
-For query syntax, see [Search Monitors][9]. In the scope guidance, describe which alerts matter most and which runbooks Bits should follow.
+For query syntax, see [Search Monitors][10]. In the scope guidance, describe which alerts matter most and which runbooks Bits should follow.
 
-A smaller scope is easier to keep accurate. You can keep monitor messages, `bits.md` rules, and feedback up to date for a few critical monitors, then expand coverage. For more rollout guidance, see [Adoption best practices][10].
+A smaller scope is easier to keep accurate. You can keep monitor messages, `bits.md` rules, and feedback up to date for a few critical monitors, then expand coverage. For more rollout guidance, see [Adoption best practices][11].
 
 <div class="alert alert-info">If you have monitors enrolled individually in automatic investigations outside of Autonomous Ops, see <a href="/bits_ai/bits_settings/#legacy-monitor-investigations">Legacy monitor investigations</a>.</div>
 
@@ -116,7 +116,7 @@ After chat reflects the change, re-run a known investigation to confirm the conc
 [6]: /source_code/service-mapping
 [7]: /bits_ai/bits_investigation/configure/#integrate-with-third-party-observability-and-scm-platforms
 [8]: https://app.datadoghq.com/bits/settings/memories
-[9]: /monitors/manage/search/
-[10]: /bits_ai/bits_autonomous_operations/#adoption-best-practices
+[9]: https://app.datadoghq.com/bits/autonomous-ops/scopes
+[10]: /monitors/manage/search/
+[11]: /bits_ai/bits_autonomous_operations/#adoption-best-practices
 [12]: /bits_ai/bits_investigation/configure/#send-investigation-findings-to-itsm-and-collaboration-platforms
-[13]: /bits_ai/bits_investigation/investigate_issues/#enable-automatic-investigations
