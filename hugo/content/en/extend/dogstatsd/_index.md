@@ -595,8 +595,8 @@ For more information, search the Java DogStatsD [package][1] for the NonBlocking
 
 | Parameter          | Type            | Default     | Description                                                          |
 | ------------------ | --------------- | ----------- | -------------------------------------------------------------------- |
-| `StatsdServerName` | String          | `localhost` | The host name of the targeted StatsD server.                         |
-| `StatsdPort`       | Integer         | `8125`      | The port of the targeted StatsD server.                              |
+| `StatsdServerName` | String | `DD_AGENT_HOST` | For UDP, set the host here or in `DD_AGENT_HOST`. An explicit host takes precedence. |
+| `StatsdPort` | Integer | `DD_DOGSTATSD_PORT` or `8125` | A nonzero port takes precedence over the environment variable. |
 | `Prefix`           | String          | `null`      | Prefix to apply to every metric, event, and service check.           |
 | `ConstantTags`     | List of strings | `null`      | Global tags to be applied to every metric, event, and service check. |
 | `OriginDetection`  | Bool            | True        | Should origin detection fields be added to each metric?              |
