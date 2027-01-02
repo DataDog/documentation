@@ -25,3 +25,10 @@ entries:
       - ListSpans
       - ListSpansGet
     title: Declare status and operation_name on SpansAttributes
+  - change_type: modified
+    date: '2026-12-28'
+    link: https://github.com/DataDog/documentation/pull/43416
+    operations:
+      - ListSpans
+      - ListSpansGet
+    title: Add include_fields to List spans and Search spans
