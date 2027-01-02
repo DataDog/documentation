@@ -331,18 +331,18 @@ Add the following configuration to `/etc/sysctl.conf` to make this change perman
 net.unix.max_dgram_qlen = 512
 ```
 
-In the same manner, the `net.core.wmem_max` could be incremented to 4MiB to improve
-client writing performances:
+Each queued datagram also counts against the sending client's socket send buffer, so a client
+with a small send buffer can fill up before `max_dgram_qlen` is reached. The send buffer defaults
+to `net.core.wmem_default`, and a client can raise it with `SO_SNDBUF` up to `net.core.wmem_max`.
+To raise both to 4MiB:
 
 ```conf
+net.core.wmem_default = 4194304
 net.core.wmem_max = 4194304
 ```
 
-Then set the Agent `dogstatsd_so_rcvbuf` configuration option to the same number in `datadog.yaml`:
-
-```yaml
-dogstatsd_so_rcvbuf: 4194304
-```
+**Note**: On Linux, the Agent `dogstatsd_so_rcvbuf` option has no effect on UDS. The kernel ignores
+the receive buffer size of Unix domain sockets.
 
 #### Note on sysctl in Kubernetes
 
