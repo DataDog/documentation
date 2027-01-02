@@ -80,7 +80,7 @@ curl -X POST "https://api.datadoghq.com/api/v2/roles" \
 }'
 ```
 
-The following permissions have long been implicitly assigned to every role but were not previously exposed for configuration through the UI or API. Now, you can enable [Minimal Access Roles (Preview)](#minimal-access-roles-preview) to make these permissions removable and exclude them by default when `default_permissions_opt_out: true` is set:
+The following permissions have long been implicitly assigned to every role but were not previously exposed for configuration through the UI or API. You can allow [minimal access roles](#minimal-access-roles) to make these permissions removable and exclude them by default when `default_permissions_opt_out: true` is set:
 
 | Permission | Identifier |
 |---|---|
@@ -124,17 +124,21 @@ If the custom role is configured to receive automatic updates, your custom role 
 
 **Note**: When adding a new custom role to a user, make sure to remove the managed Datadog role associated with that user to strictly enforce the new role permissions.
 
-### Minimal Access Roles (Preview)
+#### Minimal access roles
 
-<div class="alert alert-info">Minimal Access Roles is in Preview. Contact your Datadog representative to request access.</div>
+Minimal access roles are custom roles with [restricted permissions](#restricted-permissions) removed, giving your organization more granular control over what users can do in Datadog.
 
-Minimal Access Roles give your organization more granular control over what users can do in Datadog.
+By default, every role includes a foundational set of restricted permissions that cannot be removed because they support core functionality across Datadog. Allowing minimal access roles makes these permissions removable from custom roles across your organization. Users with only a minimal access role may experience limited functionality or unexpected errors on certain Datadog pages.
 
-By default, every role includes a foundational set of [restricted permissions](#restricted-permissions) that cannot be removed because they support core functionality across Datadog. Enabling Minimal Access Roles makes these permissions removable from custom roles across your organization. Users with only a Minimal Access Role may experience limited functionality or unexpected errors on certain Datadog pages.
+<div class="alert alert-danger">If you use <code>default_permissions_opt_out</code> in <a href="https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/role">Terraform role resources</a> or API-based automation, explicitly add any required permissions to your role configuration before allowing minimal access roles. Restricted permissions that are not explicitly assigned may be removed, resulting in unintended loss of access.</div>
 
-<div class="alert alert-danger">If you use <code>default_permissions_opt_out</code> in <a href="https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/role">Terraform role resources</a> or API-based automation, explicitly add any required permissions to your role configuration before enabling Minimal Access Roles. Restricted permissions that are not explicitly assigned may be removed, resulting in unintended loss of access.</div>
+To allow minimal access roles:
 
-Once enabled, the following permissions become removable, allowing you to create restricted roles for specialized workflows:
+1. Go to the Organization Settings page and click the {{< ui >}}Roles{{< /ui >}} tab.
+2. Click {{< ui >}}Settings{{< /ui >}}.
+3. In the Role settings modal, set {{< ui >}}Minimal Access Roles{{< /ui >}} to {{< ui >}}Enabled{{< /ui >}} and save your changes.
+
+After allowing minimal access roles, the following permissions become removable, letting you create restricted custom roles for specialized workflows:
 
 | Permission | Identifier |
 |---|---|
