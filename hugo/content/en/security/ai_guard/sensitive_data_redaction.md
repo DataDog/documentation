@@ -64,7 +64,7 @@ Tags categorize the finding but do not change the matched content.
 
 ### 2. Enable sensitive data scanning for a service
 
-Enabling the Sensitive Data Scanner rules for AI Guard is not sufficient on its own. After the rules are enabled, you must also enable sensitive data scanning on the AI Guard service you want to protect:
+Enabling the Sensitive Data Scanner rules for AI Guard is not sufficient on its own. Sensitive data scanning must also be enabled on the AI Guard service you want to protect. By default, AI Guard scans requests but doesn't redact them. To change this setting:
 
 1. Go to {{< ui >}}Security{{< /ui >}} > {{< ui >}}AI Guard{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > [{{< ui >}}Services{{< /ui >}}][2].
 1. Edit the default policy or the policy for the service and environment you want to protect.

@@ -47,14 +47,6 @@ cascade:
     site_support_id: application_security_override
 ---
 
-{{% site-region region="us,us3,us5,eu,ap1,ap2,uk1" %}}
-
-<div class="alert alert-info">
-AI Guard is in Preview. Get real-time security guardrails for your AI apps and agents. AI Guard helps secure your AI apps and agents in real time against prompt injection, jailbreaking, tool misuse, and sensitive data exfiltration attacks. Fill out this <a href="https://www.datadoghq.com/product-preview/ai-security/">form</a> to request access.
-</div>
-
-{{% /site-region %}}
-
 {{< img src="/security/application_security/app-sec-landing-page.png" alt="A security signal panel in Datadog, which displays attack flows and flame charts" width="75%">}}
 
 **App and API Protection (AAP)** provides unified visibility and security for your applications and APIs, helping you detect, investigate, and prevent threats across modern workloads.

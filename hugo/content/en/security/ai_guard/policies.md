@@ -108,8 +108,8 @@ The {{< ui >}}Sensitive data scanning{{< /ui >}} setting has these options:
 
 | Option | Description |
 | --- | --- |
-| {{< ui >}}Disabled{{< /ui >}} | AI Guard doesn't scan requests for sensitive data. (Default) |
-| {{< ui >}}Scanning{{< /ui >}} | AI Guard scans requests for sensitive data, reports the findings on the AI Guard span, and returns the messages unchanged. |
+| {{< ui >}}Disabled{{< /ui >}} | AI Guard doesn't scan requests for sensitive data. |
+| {{< ui >}}Scanning{{< /ui >}} | AI Guard scans requests for sensitive data, reports the findings on the AI Guard span, and returns the messages unchanged. (Default) |
 | {{< ui >}}Scanning and redacting{{< /ui >}} | AI Guard scans requests for sensitive data and redacts the matches. Redaction requires direct SDK calls or the HTTP API. |
 
 Sensitive data scanning support depends on the integration method:
