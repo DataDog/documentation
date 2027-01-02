@@ -455,6 +455,8 @@ This bash script is intended to run as the startup command, which installs the t
 {{% /tab %}}
 {{< /tabs >}}
 
+{{% aas-key-vault-api-key %}}
+
 ### Deployment slots
 
 <div class="alert alert-info">Deployment slot instrumentation is in Preview. During the Preview, telemetry from slots appears under the main web app. To distinguish between slot and production telemetry, configure <a href="/getting_started/tagging/unified_service_tagging/">unified service tagging</a> with distinct values for each slot.</div>
@@ -762,6 +764,8 @@ Be sure to enable {{< ui >}}App Service logs{{< /ui >}} to receive debugging log
 
 Share the content of the {{< ui >}}Log stream{{< /ui >}} with [Datadog Support][9].
 
+If you [store your API key in Azure Key Vault](#store-your-api-key-in-azure-key-vault) and no data appears in Datadog, check that the reference resolves. If it doesn't, App Service passes the literal `@Microsoft.KeyVault(...)` string as the API key, and Datadog rejects the data with a `403` error. To check the reference's status, see [Troubleshoot Key Vault references][11].
+
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -776,3 +780,4 @@ Share the content of the {{< ui >}}Log stream{{< /ui >}} with [Datadog Support][
 [8]: /profiler/
 [9]: /help
 [10]: https://app.datadoghq.com/integrations/azure
+[11]: https://learn.microsoft.com/en-us/azure/app-service/app-service-key-vault-references#troubleshoot-key-vault-references

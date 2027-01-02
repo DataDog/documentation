@@ -536,6 +536,8 @@ If you are setting up monitoring for a .NET application, configure the following
 
 {{% svl-tracing-env %}}
 
+{{% aas-key-vault-api-key %}}
+
 ### Deployment slots
 
 <div class="alert alert-info">Deployment slot instrumentation is in Preview. During the Preview, telemetry from slots appears under the main web app. To distinguish between slot and production telemetry, configure <a href="/getting_started/tagging/unified_service_tagging/">unified service tagging</a> with distinct values for each slot.</div>
@@ -1067,8 +1069,13 @@ $statsd->increment('page.views', 1, array('environment'=>'dev'));
 {{% /tab %}}
 {{< /tabs >}}
 
+## Troubleshooting
+
+If you [store your API key in Azure Key Vault](#store-your-api-key-in-azure-key-vault) and no data appears in Datadog, check that the reference resolves. If it doesn't, App Service passes the literal `@Microsoft.KeyVault(...)` string as the API key, and Datadog rejects the data with a `403` error. To check the reference's status, see [Troubleshoot Key Vault references][6].
+
 [1]: https://learn.microsoft.com/en-us/azure/app-service/tutorial-custom-container-sidecar
 [2]: /serverless/guide/azure_app_service_linux_containers_serverless_init
 [3]: https://app.datadoghq.com/integrations/azure
 [4]: /profiler/
 [5]: /integrations/azure-app-services/#metrics
+[6]: https://learn.microsoft.com/en-us/azure/app-service/app-service-key-vault-references#troubleshoot-key-vault-references
