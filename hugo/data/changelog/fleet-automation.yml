@@ -72,3 +72,11 @@ entries:
       - ListFleetAccessScopesV2
       - UpdateFleetAccessScopeV2
     title: Make Fleet Automation access scopes API public
+  - change_type: modified
+    date: '2026-12-29'
+    link: https://github.com/DataDog/documentation/pull/43442
+    operations:
+      - CreateFleetDeploymentConfigureV2
+      - CreateFleetDeploymentUpgradeV2
+      - ListFleetDeploymentsV2
+    title: Add dry_run support to Fleet Automation v2 package upgrade deployment

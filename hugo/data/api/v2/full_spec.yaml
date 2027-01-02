@@ -71503,6 +71503,14 @@ components:
     FleetDeploymentPackageUpgradeV2Attributes:
       description: Attributes for creating a new v2 package upgrade deployment.
       properties:
+        dry_run:
+          description: |-
+            Set to `true` to validate the target packages and versions against the catalog
+            and resolve target hosts without creating or starting a deployment. At runtime,
+            dry-run requests return HTTP 200 with `data.id` set to `"dry-run"` and the
+            validation result in `data.attributes.dry_run`.
+          example: false
+          type: boolean
         filter_query:
           description: Query used to filter and select target hosts for the deployment. Uses the Datadog query syntax.
           example: "env:prod AND service:web"
@@ -71534,6 +71542,31 @@ components:
           $ref: "#/components/schemas/FleetDeploymentPackageUpgradeV2Create"
       required:
         - data
+      type: object
+    FleetDeploymentPackageUpgradeV2DryRunResult:
+      description: |-
+        Validation result of a package upgrade deployment dry run. Populated only when
+        `dry_run` is `true` on `POST /api/v2/fleet/deployments/upgrade`; absent on real
+        deployments and list responses.
+      properties:
+        non_upgradable_by_reason:
+          additionalProperties:
+            format: int64
+            type: integer
+          description: |-
+            Breakdown of ineligible host counts by reason. Only includes reasons with a
+            non-zero count. Absent from the response when no targeted host is ineligible.
+          example: {}
+          type: object
+        non_upgradable_hosts:
+          description: Number of targeted hosts that are not eligible for this package upgrade.
+          example: 0
+          format: int64
+          type: integer
+        packages_validated:
+          description: Whether the target packages and versions passed catalog validation.
+          example: true
+          type: boolean
       type: object
     FleetDeploymentResourceType:
       default: deployment
@@ -71588,6 +71621,8 @@ components:
           items:
             $ref: "#/components/schemas/FleetDeploymentOperation"
           type: array
+        dry_run:
+          $ref: "#/components/schemas/FleetDeploymentPackageUpgradeV2DryRunResult"
         duration_seconds:
           description: |-
             Duration of the deployment in seconds, computed as `finished_at - started_at`.
@@ -229019,7 +229054,15 @@ paths:
         2. Validates that the specified version is available.
         3. Begins rolling out the package upgrade to the target hosts.
 
-        Returns a 400 if `filter_query` or `target_packages` is missing, a target package is missing a name or version, or the filter query does not match any host eligible for the upgrade. Returns a 409 if a conflicting upgrade is already running on one or more target hosts.
+        Set `dry_run` to `true` to validate the target packages against the catalog and resolve
+        target hosts without creating or starting a deployment. At runtime, dry-run requests
+        return HTTP 200 with `data.id` set to `"dry-run"`, `query`, `total_hosts`, and the
+        validation result in `data.attributes.dry_run`.
+
+        Returns a 400 if `filter_query` or `target_packages` is missing, a target package is
+        missing a name or version, appears more than once, or cannot be resolved, or the filter
+        query does not match any host eligible for the upgrade. Returns a 409 if a conflicting
+        upgrade is already running on one or more target hosts.
       operationId: CreateFleetDeploymentUpgradeV2
       requestBody:
         content:
@@ -229029,6 +229072,17 @@ paths:
                 value:
                   data:
                     attributes:
+                      filter_query: env:prod AND service:web
+                      target_packages:
+                        - name: datadog-agent
+                          version: 7.52.0
+                    type: deployment
+              dry_run:
+                summary: Dry run
+                value:
+                  data:
+                    attributes:
+                      dry_run: true
                       filter_query: env:prod AND service:web
                       target_packages:
                         - name: datadog-agent
@@ -229059,6 +229113,18 @@ paths:
                         target_versions: ["7.52.0"]
                         update_type: update_package
                       id: k7Q-3mX-p9Z
+                      type: deployment
+                dry_run:
+                  summary: Dry run
+                  value:
+                    data:
+                      attributes:
+                        dry_run:
+                          non_upgradable_hosts: 0
+                          packages_validated: true
+                        query: "env:prod AND service:web"
+                        total_hosts: 42
+                      id: dry-run
                       type: deployment
               schema:
                 $ref: "#/components/schemas/FleetDeploymentV2CreateResponse"
