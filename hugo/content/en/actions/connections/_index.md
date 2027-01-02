@@ -46,7 +46,7 @@ Credentials and account authentication that you set up in the following Datadog 
 
 Configure the integration tiles by following instructions in [Datadog Integrations][6].
 
-For the GitHub integration, you can use credentials from the integration tile or authenticate with an installation of your own GitHub App. To use your own app, set up a [GitHub App connection][16].
+For the GitHub integration, you can use credentials from the integration tile or authenticate with an installation of your own GitHub App. To use your own app, set up a [GitHub App connection][16]. To create a connection that uses the GitHub App from the integration tile, see [GitHub Integration connection](#github-integration-connection).
 
 If the integration you need to set up is not listed above, set up connection credentials.
 
@@ -147,6 +147,14 @@ To learn how to restrict connection use, see Access and Authentication for [Work
 
 To connect to an arbitrary service, use the HTTP connection type. For authentication options and setup instructions, see the [HTTP action][10].
 
+## GitHub Integration connection
+
+To authenticate actions with a GitHub App installed through the [Datadog GitHub integration][18], use the GitHub Integration credential type for a GitHub connection.
+
+The GitHub account you authenticate with must be an owner of the GitHub organization where the app is installed. If it isn't, creating the connection fails with the error `You don't have sufficient privileges.`
+
+If you aren't an organization owner, ask an owner to create the connection and grant you {{< ui >}}Resolver{{< /ui >}} access to it. For instructions on granting access, see Access and Authentication for [Workflow Automation][12] or [App Builder][15].
+
 ## GitHub App connection
 
 To authenticate actions as an installation of your own GitHub App, use the GitHub App credential type for a GitHub connection. For setup instructions, see [GitHub App][16].
@@ -235,3 +243,4 @@ To delete a connection group:
 [15]: /actions/app_builder/access_and_auth/#restrict-access-to-a-specific-connection
 [16]: /actions/connections/github_app/
 [17]: https://app.datadoghq.com/actions/connections?sort=-updated_at&tab=groups
+[18]: /integrations/github/

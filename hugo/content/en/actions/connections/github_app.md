@@ -68,6 +68,10 @@ Check that the installation ID in the connection matches the installation for th
 
 Check the permissions configured for the GitHub App and the repositories available to its installation. If you added permissions after installing the app, open the installation settings and accept the new permission request.
 
+### Creating a connection fails with "You don't have sufficient privileges."
+
+This error applies to the GitHub Integration credential type, not to GitHub App connections. See [GitHub Integration connection][6].
+
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -79,3 +83,4 @@ Check the permissions configured for the GitHub App and the repositories availab
 [3]: /actions/app_builder/access_and_auth/#restrict-access-to-a-specific-connection
 [4]: https://chat.datadoghq.com/
 [5]: https://docs.github.com/apps/creating-github-apps/registering-a-github-app/registering-a-github-app
+[6]: /actions/connections/#github-integration-connection
