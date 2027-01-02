@@ -31,7 +31,7 @@ Your SDK and your Collector are separate choices. A DDOT SDK or an upstream Open
 
 | Option | When to use it | Datadog Agent | Platforms |
 |---|---|---|---|
-| [DDOT Collector](#ddot-collector) (recommended, Preview) | You want a Datadog-supported Collector on Kubernetes | Recommended | Kubernetes |
+| [DDOT Collector](#ddot-collector) (recommended) | You want a Datadog-supported Collector on Kubernetes | Recommended | Kubernetes |
 | [Upstream OpenTelemetry Collector](#upstream-opentelemetry-collector) | You use an upstream Collector, or your own build | Recommended with DDOT SDKs | Hosts, VMs, Docker, and Kubernetes |
 | [Direct OTLP ingest](#direct-otlp-ingest) | You can't run a Collector | Not used | Serverless functions, managed platforms, and any application that can reach Datadog |
 | [Datadog Agent](#datadog-agent) | You already run the Datadog Agent | Required | [Datadog Agent-supported platforms][7] |
