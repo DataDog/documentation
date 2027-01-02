@@ -155027,6 +155027,7 @@ components:
         - detected
         - error
       example: installed
+      nullable: true
       type: string
       x-enum-descriptions:
         - Integration is fully installed.
@@ -155058,6 +155059,7 @@ components:
         logs_seen_from_any_index:
           description: Whether logs for this content pack have been seen in any Datadog index in the last 72 hours.
           example: true
+          nullable: true
           type: boolean
         siem_index_incorrect:
           description: Whether the Cloud SIEM index configuration is incorrect (only applies to certain pricing models).
@@ -155083,6 +155085,7 @@ components:
         logs_seen_from_any_index:
           description: Whether logs for this content pack have been seen in any Datadog index in the last 72 hours.
           example: true
+          nullable: true
           type: boolean
         type:
           $ref: "#/components/schemas/SecurityMonitoringContentPackOnboardingDetailsType"
@@ -155189,6 +155192,7 @@ components:
         - warning
         - broken
         - not_configured
+        - unresolved
       example: active
       type: string
       x-enum-descriptions:
@@ -155199,6 +155203,7 @@ components:
         - Activated; integration not installed or logs last seen 24 to 72 hours ago.
         - Activated; no logs for over 72 hours, filter missing, or Cloud SIEM index incorrectly ordered.
         - Activated, but no credentials are configured (entity content packs only).
+        - Status not available; Cloud SIEM couldn't compute it. This is usually temporary.
       x-enum-varnames:
         - INSTALL
         - ACTIVATE
@@ -155207,6 +155212,7 @@ components:
         - WARNING
         - BROKEN
         - NOT_CONFIGURED
+        - UNRESOLVED
     SecurityMonitoringContentPackThreatIntelDetails:
       description: Details for a threat intelligence content pack.
       properties:
@@ -155241,6 +155247,7 @@ components:
         - over_72h_to_30d
         - over_30d
       example: within_24_hours
+      nullable: true
       type: string
       x-enum-descriptions:
         - No logs observed.

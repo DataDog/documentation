@@ -890,3 +890,9 @@ entries:
       - UpdateSignalGroupingStrategy
       - UpdateSignalGroupingStrategyConfiguration
     title: Add signal grouping strategy and configuration endpoints
+  - change_type: modified
+    date: '2026-12-28'
+    link: https://github.com/DataDog/documentation/pull/43415
+    operations:
+      - GetContentPacksStates
+    title: Add unresolved status to Content Pack States
