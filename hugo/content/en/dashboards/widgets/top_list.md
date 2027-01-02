@@ -34,7 +34,7 @@ The top list visualization enables you to display a list of tag values with the 
 ### Configuration
 
 1. Choose the data to graph:
-    * Metric: See the [querying][1] documentation to configure a metric query.
+    * Metric: See the [querying][1] documentation to configure a metric query. {{% metric-empty-intervals-note %}}
     * Non-metric data sources: See the [Trace search documentation][2] or [Log search documentation][3] to configure an event query.
 
 2. Optional: see additional [graph display](#graph-display) configurations. 

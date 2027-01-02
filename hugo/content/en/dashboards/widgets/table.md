@@ -28,7 +28,7 @@ The table visualization displays columns of aggregated data grouped by tag key. 
 ### Configuration
 
 1. Choose the data to graph:
-    * Metric: See the [Main graphing documentation][1] to configure a metric query.
+    * Metric: See the [Main graphing documentation][1] to configure a metric query. {{% metric-empty-intervals-note %}}
     * Non-metric data sources: See the [Log search documentation][2] to configure an event query.
 
 2. Add additional columns to the table by using the {{< ui >}}\+ Add Query{{< /ui >}} and {{< ui >}}\+ Add Formula{{< /ui >}} buttons.

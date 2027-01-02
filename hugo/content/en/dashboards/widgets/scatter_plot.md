@@ -18,7 +18,7 @@ A scatter plot identifies a possible relationship between changes observed in tw
 
 ### Configuration
 
-1. Select a metric or other dataset, and an aggregation for the X and Y axis.
+1. Select a metric or other dataset, and an aggregation for the X and Y axis. {{% metric-empty-intervals-note %}}
 1. Define the scope for each point of the scatter plot, such as `host`, `service`, `app`, or `region`.
 1. Optionally: 
     1. Enable a color-by tag.

@@ -47,6 +47,8 @@ The `default_zero()` function is intended to address the following use cases (th
 - Filling in empty intervals in sparse series for visual reasons or to affect the min/max/average of a timeseries in a monitor evaluation.
 - Showing the value 0 on the timeseries widget when there is no data.
 
+**Note**: `default_zero()` does not fill empty intervals in scalar widgets, such as Query Value and Table. These widgets use only the intervals that contain data, including for `as_count()` and `as_rate()` queries.
+
 ### Example
 
 To demonstrate how the `default_zero()` function works, consider this single point created for a custom metric [using DogStatsD][4]:
