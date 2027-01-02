@@ -358,6 +358,12 @@ The following table contains all available attributes:
 | Variable syntax   | First level attributes |
 |-------------------|------------------------|
 | `{{pod_name.key}}`     | `k8s_pod_key`, `tags`, `annotations`, `cluster_id`, `cluster_name`, `conditions`, `container_statuses`, `creation_timestamp`, `deletion_timestamp`, `display_name`, `external_id`, `finalizers`, `first_seen_at`, `host_id`, `host_key`, `hostname`, `init_container_statuses`, `ip`, `labels`, `name`, `namespace`, `node_name`, `nominated_node_name`, `phase`, `pod_scheduled_timestamp`, `priority_class_name`, `qosclass`, `resource_requirements`, `uid`|
+
+**Note**: The Datadog Agent redacts some pod annotation values before sending them, and `{{pod_name.annotations}}` shows the redacted values:
+- In an annotation value that contains JSON, the Agent masks any field named after a sensitive word, such as `password`, `secret`, `api_key`, `access_token`, or `private_key`. For example, `{"password":"x"}` appears as `{"password":"********"}`. To add words, use the `orchestrator_explorer.custom_sensitive_words` Agent setting.
+- The Agent replaces the whole value of the `kubectl.kubernetes.io/last-applied-configuration` and `consul.hashicorp.com/original-pod` annotations with `-`. To redact other annotations this way, list their keys in the `orchestrator_explorer.custom_sensitive_annotations_labels` Agent setting.
+
+The Agent doesn't mask a plain string value based on the annotation's key. For example, the value of an annotation named `db-password` is sent unchanged.
 {{% /collapse-content %}}
 
 
