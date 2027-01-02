@@ -2,6 +2,15 @@
 title: Setting Up Database Monitoring for Supabase Self-Hosted
 description: Install and configure Database Monitoring for Supabase with the Datadog Agent.
 further_reading:
+    - link: '/integrations/supabase/'
+      tag: 'Documentation'
+      text: 'Supabase Integration'
+    - link: '/integrations/supabase-cloud/'
+      tag: 'Documentation'
+      text: 'Supabase Cloud Integration'
+    - link: '/database_monitoring/setup_postgres/supabase/cloud/'
+      tag: 'Documentation'
+      text: 'Setting Up Database Monitoring for Supabase Cloud'
     - link: '/integrations/postgres/'
       tag: 'Documentation'
       text: 'Basic Postgres Integration'
