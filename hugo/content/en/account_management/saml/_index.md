@@ -100,7 +100,9 @@ The following features can be enabled through the [SAML Configuration dialog][4]
 
 ### Just in time (JIT) provisioning
 
-With JIT provisioning, a user is created within Datadog the first time they try to log in. This eliminates the need for administrators to manually create user accounts one at a time. The invitation email is not sent in this case.
+With JIT provisioning, Datadog creates a user when it receives a valid SAML assertion for an email address that is unused in the organization. Datadog creates the account without sending an invitation email.
+
+To provision a user, start the first sign-in from the identity provider's app portal. The SSO link on the Datadog login page doesn't trigger JIT provisioning. An email address associated with an existing user, including a disabled user or a user with a pending invitation, is ineligible.
 
 Some organizations might not want to invite all of their users to Datadog. If you would like to make changes to how SAML works for your account, contact [Datadog support][10]. It is up to the organization to configure their IdP to not send assertions to Datadog if they don't want a particular user to access Datadog.
 
