@@ -7,7 +7,7 @@ further_reading:
   text: "Apps"
 - link: "/actions/datadog_apps/build/"
   tag: "Documentation"
-  text: "Build and Develop Apps"
+  text: "Build Apps"
 - link: "/actions/datadog_apps/embed_apps/"
   tag: "Documentation"
   text: "Embed Apps"
@@ -310,7 +310,7 @@ The following table describes selected props for `DatadogQueryBuilder`.
 [4]: https://www.npmjs.com/package/@datadog/apps-backend
 [5]: https://www.npmjs.com/package/@datadog/apps-cli
 [6]: /actions/app_builder/access_and_auth/#app-execution-identity
-[7]: /actions/app_builder/access_and_auth/#restrict-access-on-a-specific-connection
+[7]: /actions/app_builder/access_and_auth/#restrict-access-to-a-specific-connection
 [8]: https://app.datadoghq.com/actions/connections
 [9]: https://app.datadoghq.com/app-builder/apps/list
 [10]: https://www.npmjs.com/package/@datadog/druids

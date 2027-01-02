@@ -3369,7 +3369,7 @@ menu:
       identifier: datadog_apps
       parent: actions_heading
       weight: 35000
-    - name: Build and Develop Apps
+    - name: Build Apps
       url: actions/datadog_apps/build/
       parent: datadog_apps
       identifier: datadog_apps_build
