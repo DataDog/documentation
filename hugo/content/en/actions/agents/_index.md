@@ -44,11 +44,11 @@ Use agents to handle work that's too complex for static automation but too repet
 
 ## Create an agent
 
-From the [Bits Agent Builder page][1], click **New Agent**. From there, you can create an agent in three ways:
+From the [Bits Agent Builder page][1], click {{< ui >}}New Agent{{< /ui >}}. From there, you can create an agent in three ways:
 
-- **Build with AI**: Describe what you want the agent to do in plain language. Bits Agent Builder generates the instructions, selects relevant tools, and configures the agent for you.
-- **Start from a blueprint**: Choose a prebuilt template for common use cases such as error triage, incident response, security analysis, or DevOps assistance. Blueprints come preconfigured with instructions, tools, and automations, and are customizable.
-- **Start from scratch**: Configure the agent manually—write instructions, pick a model, and add tools.
+- {{< ui >}}Build with AI{{< /ui >}}: Describe what you want the agent to do in plain language. Bits Agent Builder generates the instructions, selects relevant tools, and configures the agent for you.
+- {{< ui >}}Start from a blueprint{{< /ui >}}: Choose a prebuilt template for common use cases such as error triage, incident response, security analysis, or DevOps assistance. Blueprints come preconfigured with instructions, tools, and automations, and are customizable.
+- {{< ui >}}Start from scratch{{< /ui >}}: Configure the agent manually—write instructions, pick a model, and add tools.
 
 {{< img src="/actions/agents/empty-state.png" alt="The Bits Agent Builder new agent interface showing a text field and blueprint options" style="width:100%;" >}}
 
@@ -89,11 +89,51 @@ Select which LLM powers the agent's reasoning. Models vary in capability, speed,
 
 ### Tools
 
-Tools define what actions the agent can take. Add tools from the [Action Catalog][7]. The agent can only use tools that have been added to its configuration.
+Tools define what the agent can do. An agent can use only the tools that you enable in its configuration.
 
-Click on any added tool to hardcode its parameters. For example, lock a Slack tool to a specific channel or a logs query to a specific service.
+Available tools include:
 
-The [Datadog MCP Server][8] is enabled by default. You can connect to any API using [custom HTTP actions][12].
+- Actions from the Datadog [Action Catalog][7], including [HTTP requests][12] that connect to any API
+- The [Datadog MCP Server][8], which is enabled by default for every agent
+- Third-party or custom MCP servers
+
+You manage tool access for each agent individually. Bits Agent Builder doesn't support organization-wide allowlists or denylists for agent tools.
+
+#### Add a tool
+
+To add a tool to an agent's configuration:
+
+1. In the {{< ui >}}Tools{{< /ui >}} section of the agent configuration, click the plus ({{< ui >}}\+{{< /ui >}}) icon.
+
+   {{< img src="/actions/agents/configure-your-agent-tools.png" alt="The Bits Agent Builder editor with the Tools section highlighted, showing the Datadog MCP server and the plus button for adding a tool" style="width:80%;" >}}
+
+1. Select the action or MCP server that you want the agent to use.
+1. (Optional) To control how the agent uses the tool, [set default parameters](#set-default-parameters) or [restrict which MCP server tools the agent can use](#restrict-access-to-an-mcp-servers-tools).
+
+#### Set default parameters
+
+Default parameters let you set fixed values that the agent can't override. When you set default parameters, the agent sends the same value on every call to the tool. For example, lock a Slack tool to a specific channel or a logs query to a specific service.
+
+Default parameters are supported for Action Catalog actions and Datadog MCP Server tools.
+
+To set default parameters:
+
+- **For an action:**
+  1. In the {{< ui >}}Tools{{< /ui >}} section of the agent configuration, click the target action.
+  1. In the {{< ui >}}Default Parameters{{< /ui >}} tab, set values for the parameters that you want to lock.
+
+- **For a Datadog MCP Server tool:**
+  1. In the {{< ui >}}Tools{{< /ui >}} section of the agent configuration, click the {{< ui >}}Datadog{{< /ui >}} MCP server.
+  1. Find the tool whose parameters you want to lock. In the tool's {{< ui >}}Default parameters{{< /ui >}} column, click {{< ui >}}Add{{< /ui >}}, then set values for the parameters that you want to lock.
+
+#### Restrict access to an MCP server's tools
+
+By default, an agent can use all the tools that an MCP server provides.
+
+To restrict the agent's access to certain tools:
+
+1. In the {{< ui >}}Tools{{< /ui >}} section of the agent configuration, click the target MCP server.
+1. Turn off each tool that you don't want the agent to use. To allow only a few tools, click {{< ui >}}Select None{{< /ui >}}, then turn on the tools that the agent needs.
 
 ### Skills
 
@@ -102,7 +142,7 @@ Add skills from the [Skills Library][18] to give an agent task-specific knowledg
 Agents load skills automatically through the [Datadog MCP Server][8], which is enabled by default. If you disable the Datadog MCP Server on an agent, the agent cannot use its skills.
 
 To add a skill:
-* In the **Skills** section of the agent configuration, click the plus ({{< ui >}}\+{{< /ui >}}) icon and select the skill.
+* In the {{< ui >}}Skills{{< /ui >}} section of the agent configuration, click the plus ({{< ui >}}\+{{< /ui >}}) icon and select the skill.
 
 {{< img src="/actions/agents/agent-builder-add-skills.png" alt="The Bits Agent Builder editor with the Skills section highlighted, showing the plus button for adding a skill" style="width:80%;" >}}
 
@@ -118,26 +158,37 @@ Use the built-in chat interface to test your agent. Send messages, review the ag
 
 ## Agent orchestration
 
-Use agents in [Workflow Automation][9] and [App Builder][10] through the **Run Agent** action. This lets you embed AI reasoning into any workflow:
+### Use agents in Workflow Automation and App Builder
+
+Use agents in [Workflow Automation][9] and [App Builder][10] through the {{< ui >}}Run Agent{{< /ui >}} action. When an agent step runs, the agent executes with its configured tools and instructions, then returns its output to the workflow. This lets you combine rule-based automation with AI reasoning in a single workflow.
 
 {{< img src="/actions/agents/run-agent-step.png" alt="The Run Agent step configuration in a workflow, showing agent selection, run instructions, conversation ID, and output schema fields" style="width:100%;" >}}
 
-1. Open or create a workflow in [Workflow Automation][9], or open or create an app in [App Builder][10].
-1. Add the **Run Agent** step from the action catalog.
+To add an agent step to a workflow or app:
+
+1. Open or create a workflow in [Workflow Automation][9], or an app in [App Builder][10].
+1. Add the {{< ui >}}Run Agent{{< /ui >}} step from the action catalog.
 1. Select which agent to run.
-1. Write the **Run Instructions**—the prompt the agent receives each time it runs. Use variables such as `{{Source.form}}` to pass in trigger data.
+1. Write the {{< ui >}}Run instructions{{< /ui >}}—the prompt the agent receives each time it runs. Use variables such as `{{Source.form}}` to pass in trigger data.
+1. (Optional) To let the agent retain context across multiple workflow runs, enter a {{< ui >}}Conversation ID{{< /ui >}}. Without one, each Run Agent invocation is a standalone, single-turn execution. Multi-turn sessions are subject to the same context window limits as the chat UI.
+1. (Optional) For {{< ui >}}Output schema{{< /ui >}}, define a JSON schema for the agent's response. When set, the agent structures its output to match the schema for use in downstream steps. For example, you can define a schema with a `requestType` field, then branch on `Run Agent.finalResponse.requestType` in an If condition step.
 
-The **Run Agent** step also supports the following optional fields:
+   {{< img src="/actions/agents/output-schema-example.png" alt="A workflow using output schema to branch on agent response fields" style="width:100%;" >}}
 
-- **Output Schema**: Define a JSON schema for the agent's response. When set, the agent structures its output to match the schema for use in downstream steps. For example, you can define a schema with a `requestType` field, then branch on `Run Agent.finalResponse.requestType` in an If condition step.
+### Require approval before an agent takes action
 
-  {{< img src="/actions/agents/output-schema-example.png" alt="A workflow using output schema to branch on agent response fields" style="width:100%;" >}}
+Bits Agent Builder doesn't have a built-in approval step for individual tool calls. To require a person to approve an action before it runs, run the agent from a workflow. Then, add an approval step between the agent and the action, such as the Slack {{< ui >}}Make a decision{{< /ui >}} action:
 
-- **Conversation ID**: By default, each Run Agent invocation is a standalone, single-turn execution. Passing a Conversation ID lets the agent retain context across multiple workflow runs. Multi-turn sessions are subject to the same context window limits as the chat UI.
+1. In the agent's configuration, add only the tools that the agent needs to investigate. Don't add the tools that take the action.
+1. In the workflow, add the {{< ui >}}Run Agent{{< /ui >}} step. In its {{< ui >}}Output schema{{< /ui >}} field, define fields for the action that the agent recommends, such as `action` and `target`.
+1. (Optional) To stop the workflow when the agent's output doesn't match the schema, add an If condition step after the {{< ui >}}Run Agent{{< /ui >}} step that checks for a value in `finalResponse`. When the output doesn't match the schema, `finalResponse` is empty.
+1. After the {{< ui >}}Run Agent{{< /ui >}} step, or in the If condition's true branch, add the Slack {{< ui >}}Make a decision{{< /ui >}} action. In {{< ui >}}Prompt text{{< /ui >}}, include the output schema fields that describe the agent's recommendation. Prompt text is limited to 3,000 characters, so don't include the agent's full response.
 
-The agent executes with its configured tools and instructions, then returns its output to the workflow. You can combine rule-based automation with AI reasoning in a single workflow.
+   By default, the action has {{< ui >}}Approve{{< /ui >}} and {{< ui >}}Reject{{< /ui >}} buttons, each with its own branch.
+1. Under {{< ui >}}Approve{{< /ui >}}, add the steps that take the action. Use the output schema fields as their inputs, such as `{{ Steps.Run_Agent.finalResponse.action }}`.
+1. (Optional) Under {{< ui >}}Reject{{< /ui >}}, add a step that notifies your team, such as the Slack {{< ui >}}Send message{{< /ui >}} action.
 
-### Automatically Assign Agents to Work Items
+### Automatically assign agents to work items
 
 [Work Management][17] is Datadog's built-in ticketing tool for tracking human and agentic work. You can create custom agents to help triage and resolve your work, and automatically assign these agents to work items.
 
@@ -163,7 +214,7 @@ The agent executes with its configured tools and instructions, then returns its 
 [9]: https://app.datadoghq.com/workflow
 [10]: https://app.datadoghq.com/app-builder/apps/list
 [11]: /account_management/audit_trail/
-[12]: /actions/actions_catalog/http-action/
+[12]: /actions/connections/http/
 [13]: /actions/workflows/trigger/#scheduled-triggers
 [14]: /actions/workflows/trigger/#monitor-triggers
 [15]: /actions/workflows/trigger/#incident-triggers
