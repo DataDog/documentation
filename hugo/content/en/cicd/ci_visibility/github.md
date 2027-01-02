@@ -28,8 +28,9 @@ Set up CI Visibility for GitHub Actions to track the execution of your workflows
 
 | Pipeline Visibility | Platform | Definition |
 |---|---|---|
-| [Running pipelines][2] | Running pipelines | View pipeline executions that are running. Queued or waiting pipelines show with status "Running" on Datadog. |
+| [Running pipelines][2] | Running pipelines | View pipeline executions that are running. |
 | [Running jobs][28] | Running jobs | View job executions that are currently running. |
+| [Queued and waiting statuses](#queued-and-waiting-statuses) (_Preview_) | Queued and waiting statuses | View pipeline and job executions that are queued or waiting before they start running. |
 | [Logs Analysis][23] | Logs Analysis | Uses LLM models on relevant logs to analyze the root cause of failed CI jobs. |
 | Logs correlation | Logs correlation | Correlate pipeline and job spans to logs. Requires [Logs Storage](#logs-storage). |
 | [Partial retries][3] | Partial pipelines | View partially retried pipeline executions. |
@@ -125,6 +126,25 @@ The GitHub Actions CI Visibility integration allows for correlation between infr
 - For other configurations: To correlate jobs with the hosts running them, ensure the GitHub runner name matches the machine's hostname.
 
 To see the metrics, click on a job span in the trace view. A window opens with an {{< ui >}}Infrastructure{{< /ui >}} tab displaying the host metrics.
+
+## Queued and waiting statuses
+
+<div class="alert alert-info">Queued and waiting statuses for GitHub Actions are in Preview. Contact your Datadog representative to sign up.</div>
+
+Workflow runs and jobs appear in Datadog before they start running. Datadog maps GitHub Actions webhook states as follows:
+
+| Datadog status | GitHub Actions workflow run (`workflow_run`) | GitHub Actions job (`workflow_job`) | Meaning |
+|---|---|---|---|
+| {{< ui >}}Queued{{< /ui >}} | `requested` action with any status other than `waiting` (such as `queued`, `requested`, or `pending`) | `queued` action | Ready to run, waiting for a runner. |
+| {{< ui >}}Waiting{{< /ui >}} | `requested` action with status `waiting` | `waiting` action | Waiting for a deployment protection rule, such as a required reviewer's approval or a wait timer. |
+
+While a job is queued, its queue time (`@ci.queue_time`) increases until a runner picks up the job. Queue time starts when the job is created. If the job first waited for an approval, queue time starts when the job is approved. While a job is waiting, its wait time (`@ci.wait_time`) increases until the job's deployment protection rules pass.
+
+An in-progress workflow run shows the status of its most advanced active job:
+
+- {{< ui >}}Running{{< /ui >}}: At least one job is running.
+- {{< ui >}}Queued{{< /ui >}}: No job is running, and at least one job is queued.
+- {{< ui >}}Waiting{{< /ui >}}: No job is running or queued, and at least one job is waiting.
 
 ## Visualize pipeline data in Datadog
 

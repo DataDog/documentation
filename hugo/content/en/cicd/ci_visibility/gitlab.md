@@ -25,8 +25,9 @@ Set up CI Visibility for GitLab to collect data on your pipeline executions, ana
 
 | Pipeline Visibility | Platform | Definition |
 |---|---|---|
-| [Running pipelines][24] | Running pipelines | View pipeline executions that are running. Queued or waiting pipelines show with status "Running" on Datadog. |
+| [Running pipelines][24] | Running pipelines | View pipeline executions that are running. |
 | [Running jobs][32] | Running jobs | View job executions that are currently running. |
+| [Queued and waiting statuses](#queued-and-waiting-statuses) (_Preview_) | Queued and waiting statuses | View pipeline and job executions that are queued or waiting before they start running. |
 | [Logs Analysis][28] | Logs Analysis | Uses LLM models on relevant logs to analyze the root cause of failed CI jobs. |
 | Logs correlation | Logs correlation | Correlate pipeline spans to logs. Requires [Logs Storage][12]. |
 | [Filter CI Jobs on the critical path][29] | Filter CI Jobs on the critical path | Filter by jobs on the critical path. |
@@ -444,6 +445,29 @@ Logs Storage is billed separately from CI Visibility. Log retention, exclusion, 
 Job logs are collected in [Log Management][9] and are automatically correlated with the GitLab pipeline in CI Visibility. Log files larger than one GiB are truncated.
 
 For more information about processing job logs collected from the GitLab integration, see the [Processors documentation][17].
+
+## Queued and waiting statuses
+
+<div class="alert alert-info">Queued and waiting statuses for GitLab are in Preview. Contact your Datadog representative to sign up.</div>
+
+Queued and waiting statuses require both `Job events` and `Pipeline events` to be sent to Datadog. See the [Configure the Datadog integration](#configure-the-datadog-integration) section.
+
+Pipelines and jobs appear in Datadog before they start running. Datadog maps GitLab statuses as follows:
+
+| Datadog status | GitLab pipeline status | GitLab job status | Meaning |
+|---|---|---|---|
+| {{< ui >}}Queued{{< /ui >}} | `pending`, or `running` before any job (or trigger job) has started | `pending` | Ready to run, waiting for a runner. |
+| {{< ui >}}Waiting{{< /ui >}} | `manual`, or `waiting for manual action` (before any job has started) | `manual` when blocking (`when: manual` without `allow_failure: true`) | Waiting for a manual trigger to continue. |
+
+Jobs in `created`, `waiting_for_resource`, `preparing`, or `scheduled` states do not appear as queued or waiting until they enter `pending` or a blocking `manual` state. Optional manual jobs (`allow_failure: true`) do not appear as waiting.
+
+While a job is queued, its queue time (`@ci.queue_time`) increases until a runner picks up the job. On GitLab 19.0 and later, queue time starts when the job enters `pending` (for a manual job, when someone triggers it); on earlier GitLab versions, it starts when the job is created. While a job is waiting, its wait time (`@ci.wait_time`) increases until someone triggers the job.
+
+An in-progress pipeline shows the status of its most advanced active job:
+
+- {{< ui >}}Running{{< /ui >}}: At least one job is running.
+- {{< ui >}}Queued{{< /ui >}}: No job is running, and at least one job is queued.
+- {{< ui >}}Waiting{{< /ui >}}: No job is running or queued, and at least one job is waiting.
 
 ## View partial and downstream pipelines
 
