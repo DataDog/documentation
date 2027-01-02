@@ -24,6 +24,10 @@ import { staticApiGuard } from "./src/integrations/staticApiGuard.ts";
 import { sourcemapManifest } from "./src/integrations/sourcemapManifest.ts";
 import { chunkUrlPlugin } from "./src/lib/vite/chunkUrlPlugin.ts";
 import {
+  collectFileDiffs,
+  diffHighlightsEnabled,
+} from "./src/lib/diffHighlights/collectFileDiffs.ts";
+import {
   readStampIfAny,
   sdkVersionsFromStamp,
 } from "./scripts/lib/apiCodeExamples/stamp.ts";
@@ -52,6 +56,13 @@ if (Object.keys(sdkVersions).length === 0) {
   );
 }
 
+// Staging diff highlights: what this branch changed in `.mdoc` content, or
+// null when off (always on live builds). Exposed as the `__DIFF_HIGHLIGHTS__`
+// define and the `PUBLIC_DIFF_HIGHLIGHTS` flag below.
+const diffHighlights = diffHighlightsEnabled()
+  ? collectFileDiffs(astroSite)
+  : null;
+
 const hugoDevPort = 1313;
 
 // Republish the CI variables the client-side telemetry bundle needs under
@@ -78,6 +89,9 @@ process.env.PUBLIC_CI_COMMIT_SHORT_SHA = process.env.CI_COMMIT_SHORT_SHA ?? "";
 // Routes telemetry to the internal intake instead of the public one. Empty
 // degrades gracefully to the public intake.
 process.env.PUBLIC_IA_SUBDOMAIN = process.env.IA_SUBDOMAIN ?? "";
+// Gates the staging diff highlight controls in BaseLayout. A compile-time
+// value, so live builds drop the component.
+process.env.PUBLIC_DIFF_HIGHLIGHTS = diffHighlights ? "true" : "";
 
 // CI builds (`yarn build:preview` / `yarn build:live`) set CI_ENVIRONMENT_NAME;
 // local builds and `astro dev` leave it unset (resolveSiteEnv maps anything
@@ -215,6 +229,7 @@ export default defineConfig({
       __HUGO_DOCS_ORIGIN__: JSON.stringify(deriveHugoDocsUrl()),
       __CI_ENV__: JSON.stringify(process.env.CI_ENVIRONMENT_NAME ?? ""),
       __SDK_VERSIONS__: JSON.stringify(sdkVersions),
+      __DIFF_HIGHLIGHTS__: JSON.stringify(diffHighlights),
       DOCS_PATH_PREFIX: JSON.stringify(pathPrefix()),
       // Telemetry's build-time constants are *not* defines — see the
       // `PUBLIC_` assignments above for why.

@@ -11,6 +11,7 @@
 export const prerender = false;
 
 import { getEntry, render } from "astro:content";
+import { diffHighlightsVariables } from "@lib/diffHighlights/fileDiffs";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import SiteSupportBanner from "@components/SiteSupportBanner/SiteSupportBanner.astro";
 import CdocsFilterBar from "@components/CdocsFilterBar/CdocsFilterBar";
@@ -96,7 +97,10 @@ const plaintextHref = `${Astro.url.pathname.replace(/\/$/, "")}.md${Astro.url.se
       <h1 transition:name="cdoc-title">{entry.data.title}</h1>
       {isFilterable && <CdocsFilterBar client:load filters={resolvedFilters} />}
       <div class="cdoc__content prose" transition:name="cdoc-content">
-        <Content {...valsByTraitId} />
+        <Content
+          {...valsByTraitId}
+          {...diffHighlightsVariables(entry.filePath)}
+        />
         <FurtherReading items={entry.data.further_reading} />
       </div>
     </main>

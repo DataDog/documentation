@@ -1,0 +1,159 @@
+---
+// Staging-only controls for the diff highlights that `markDiffBlocks` adds to
+// changed content: a show/hide toggle, a "next change" button, and a count.
+//
+// BaseLayout renders this only when `PUBLIC_DIFF_HIGHLIGHTS` is "true", a
+// compile-time value, so live builds drop it entirely. It is vanilla Astro
+// with `is:inline` script and styles, not a Preact island, on purpose: the
+// Astro compiler collects every `client:` island and bundles it into
+// `dist/client/_astro` whether or not the page renders it, which would ship
+// this code to production. Inline script and styles exist only in pages that
+// render them.
+//
+// Internal reviewer tooling, so labels are English only.
+---
+
+<div class="diff-highlights" role="group" aria-label="Changes in this branch">
+  <span class="diff-highlights__count" data-diff-count></span>
+  <button
+    type="button"
+    class="diff-highlights__button"
+    aria-pressed="true"
+    data-diff-toggle
+  >
+    Highlight changes
+  </button>
+  <button type="button" class="diff-highlights__button" data-diff-next>
+    Next change
+  </button>
+</div>
+
+<style is:inline>
+  html.diff-highlights-on [data-diff="added"] {
+    background-color: var(--color-green-tint);
+    box-shadow: -6px 0 0 0 var(--color-green);
+  }
+  html.diff-highlights-on [data-diff-removed] {
+    position: relative;
+  }
+  html.diff-highlights-on [data-diff-removed]::before {
+    content: "";
+    position: absolute;
+    left: -12px;
+    width: 4px;
+    height: 0.75rem;
+    background-color: var(--color-red);
+  }
+  html.diff-highlights-on [data-diff-removed="before"]::before {
+    top: 0;
+  }
+  html.diff-highlights-on [data-diff-removed="after"]::before {
+    bottom: 0;
+  }
+  html.diff-highlights-on .diff-highlights__current {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  .diff-highlights {
+    position: fixed;
+    left: var(--space-md);
+    bottom: var(--space-xl);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-xs) var(--space-sm);
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border-dark);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-md);
+    font-family: var(--font-family);
+    font-size: var(--font-size-xs);
+    color: var(--color-text);
+  }
+  .diff-highlights__button {
+    padding: var(--space-2xs) var(--space-sm);
+    border: 1px solid var(--color-brand);
+    border-radius: var(--border-radius);
+    background-color: var(--color-bg);
+    color: var(--color-brand);
+    font: inherit;
+    cursor: pointer;
+  }
+  .diff-highlights__button[aria-pressed="true"] {
+    background-color: var(--color-brand);
+    color: var(--color-text-on-brand);
+  }
+  .diff-highlights__button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const STORAGE_KEY = "docs-diff-highlights";
+    const ON_CLASS = "diff-highlights-on";
+    const CURRENT_CLASS = "diff-highlights__current";
+    const root = document.documentElement;
+    const toggle = document.querySelector("[data-diff-toggle]");
+    const next = document.querySelector("[data-diff-next]");
+    const count = document.querySelector("[data-diff-count]");
+    if (!toggle || !next || !count) return;
+
+    const changes = [
+      ...document.querySelectorAll("[data-diff], [data-diff-removed]"),
+    ];
+    let currentIndex = -1;
+
+    function readEnabled() {
+      try {
+        return localStorage.getItem(STORAGE_KEY) !== "off";
+      } catch {
+        return true;
+      }
+    }
+
+    function applyEnabled(enabled) {
+      root.classList.toggle(ON_CLASS, enabled);
+      toggle.setAttribute("aria-pressed", String(enabled));
+      next.disabled = !enabled || changes.length === 0;
+      try {
+        localStorage.setItem(STORAGE_KEY, enabled ? "on" : "off");
+      } catch {
+        // Storage can be blocked; the toggle still works for this page.
+      }
+    }
+
+    // A change inside an inactive tab is in the DOM but hidden. Click the tab
+    // that controls its panel so it becomes visible.
+    function revealHiddenPanels(element) {
+      let panel = element.closest("[role='tabpanel'][hidden]");
+      while (panel) {
+        document.querySelector(`[aria-controls="${panel.id}"]`)?.click();
+        panel = panel.parentElement?.closest("[role='tabpanel'][hidden]");
+      }
+    }
+
+    function goToNextChange() {
+      if (changes.length === 0) return;
+      changes[currentIndex]?.classList.remove(CURRENT_CLASS);
+      currentIndex = (currentIndex + 1) % changes.length;
+      const change = changes[currentIndex];
+      revealHiddenPanels(change);
+      change.classList.add(CURRENT_CLASS);
+      change.scrollIntoView({ behavior: "smooth", block: "center" });
+      count.textContent = `Change ${currentIndex + 1} of ${changes.length}`;
+    }
+
+    count.textContent =
+      changes.length === 0
+        ? "No changes on this page"
+        : `${changes.length} change${changes.length === 1 ? "" : "s"}`;
+    toggle.addEventListener("click", () =>
+      applyEnabled(!root.classList.contains(ON_CLASS)),
+    );
+    next.addEventListener("click", goToNextChange);
+    applyEnabled(readEnabled());
+  })();
+</script>

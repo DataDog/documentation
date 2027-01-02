@@ -92,6 +92,14 @@ const markdownUrl = markdownHref && `${siteOrigin}${markdownHref}`;
 // itself does not read it (it resolves the environment at build time), but the
 // planned shared Ask AI package expects the attribute to be present.
 const env = resolveSiteEnv();
+
+// Staging diff highlight controls. A dynamic import behind a compile-time
+// flag, so live builds drop the component from the server bundle as well as
+// from the page.
+const DiffHighlights =
+  import.meta.env.PUBLIC_DIFF_HIGHLIGHTS === "true"
+    ? (await import("@components/DiffHighlights/DiffHighlights.astro")).default
+    : undefined;
 // Set when this page was served through `Astro.rewrite()` (such as `/api/`),
 // so the address bar can show the canonical URL. See `rewrittenAddressPath`.
 const addressBarPath = rewrittenAddressPath(
@@ -258,6 +266,7 @@ const activeRegionSelectors = allowedRegions
     </div>
     <Footer />
     <PreviewBanner />
+    {DiffHighlights && <DiffHighlights />}
     {
       /* Appends its own nodes to <body>, so it renders last and carries no
         markup of its own. */
