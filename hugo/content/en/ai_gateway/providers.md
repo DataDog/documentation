@@ -163,7 +163,7 @@ A manual entry does not grant upstream model access or AI Gateway caller access.
 Subscription providers are in Preview. To enable them for your organization, contact your Customer Success Manager.
 {{< /callout >}}
 
-With a subscription provider, users run Claude Code and Codex through AI Gateway on their own Claude or ChatGPT subscriptions instead of an API key. Each user signs in to the coding agent with their own account, and Anthropic or OpenAI bills the usage to that user's subscription. AI Gateway applies access policies and rate limits, attributes each request to the Datadog user who sent it, and records the request in Agent Observability.
+With a subscription provider, users run coding agents through AI Gateway on their own Claude, ChatGPT, or Google subscriptions instead of an API key. Each user signs in to the coding agent with their own account, and Anthropic, OpenAI, or Google bills the usage to that user's subscription. AI Gateway applies access policies and rate limits, attributes each request to the Datadog user who sent it, and records the request in Agent Observability.
 
 Subscription providers support the following coding agents:
 
@@ -171,8 +171,10 @@ Subscription providers support the following coding agents:
 |---|---|---|
 | Claude Code | Anthropic | Claude Pro, Max, Team, or Enterprise |
 | Codex | OpenAI | A ChatGPT plan that includes Codex |
+| Gemini CLI | Google | Gemini Code Assist Standard or Enterprise |
+| Antigravity | Google | Google AI Pro or Ultra, or Gemini Code Assist Standard or Enterprise |
 
-**Note**: Anthropic Console API credentials do not provide access to a Claude subscription. Requests sent with an Anthropic API key are billed per token.
+**Note**: Anthropic Console API credentials do not provide access to a Claude subscription. Requests sent with an Anthropic API key are billed per token. A Google subscription provider refuses requests sent with a Google API key, because Google bills those requests per token. Google API keys start with `AIza` and are often set in `GEMINI_API_KEY` or `GOOGLE_API_KEY`.
 
 Each user authenticates to AI Gateway with their own Datadog [personal access token][subscription-1] in the `dd-application-key` header, not an API key or application key. For details on how the headers work, see the [Authenticate requests](/ai_gateway/requests/#authenticate-requests) section.
 
@@ -180,13 +182,13 @@ Each user authenticates to AI Gateway with their own Datadog [personal access to
 
 1. Go to [{{< ui >}}AI Gateway{{< /ui >}} > {{< ui >}}Models{{< /ui >}} > {{< ui >}}Provider accounts{{< /ui >}}][subscription-2] and click {{< ui >}}New provider account{{< /ui >}}.
 2. On the {{< ui >}}Details{{< /ui >}} step, select {{< ui >}}Use each person's own subscription instead of an integration account{{< /ui >}}. You cannot change this setting after you create the provider.
-3. In {{< ui >}}Vendor{{< /ui >}}, select {{< ui >}}Anthropic{{< /ui >}} for Claude Code or {{< ui >}}OpenAI{{< /ui >}} for Codex. To support both coding agents, create a subscription provider for each vendor.
-4. Enter a provider name and a unique slug. Claude Code and Codex send this slug in the `x-ai-gateway-provider` header to route requests to this provider.
-5. Optional: On the {{< ui >}}Models{{< /ui >}} step, add models to set custom prices for cost estimates or to limit access to specific models. If you do not add models, users can use any model that their subscription includes.
+3. In {{< ui >}}Vendor{{< /ui >}}, select {{< ui >}}Anthropic{{< /ui >}} for Claude Code, {{< ui >}}OpenAI{{< /ui >}} for Codex, or {{< ui >}}Google{{< /ui >}} for Gemini CLI and Antigravity. To support more than one vendor, create a subscription provider for each vendor. A Google subscription provider does not use a Google Cloud project or location.
+4. Enter a provider name and a unique slug. Claude Code and Codex send this slug in the `x-ai-gateway-provider` header to route requests to this provider. Gemini CLI and Antigravity send it in the endpoint path instead, because Antigravity can't send extra headers.
+5. Optional: On the {{< ui >}}Models{{< /ui >}} step, add models to set custom prices for cost estimates or to limit access to specific models. If you do not add models, users can use any model that their subscription includes. On a Google subscription provider, select the {{< ui >}}Gemini Code Assist{{< /ui >}} operation for each model you add.
 6. On the {{< ui >}}Access{{< /ui >}} step, choose who can use the provider. See [Grant access to a subscription provider](#grant-access-to-a-subscription-provider).
 7. Review the configuration and click {{< ui >}}Create provider{{< /ui >}}.
 
-After you create the provider, open it to copy its Claude Code settings or Codex configuration.
+After you create the provider, open it to copy its Claude Code settings, Codex configuration, or Gemini CLI and Antigravity setup.
 
 ### Grant access to a subscription provider
 
@@ -245,23 +247,84 @@ Add AI Gateway as a model provider in Codex, then sign in with your ChatGPT acco
 2. Set the `DD_PAT` environment variable to your Datadog [personal access token][subscription-1].
 3. Run `codex login` and sign in with your ChatGPT account. To sign in from another device, such as your phone, run `codex login --device-auth`.
 
+### Set up Gemini CLI
+
+Gemini CLI requires a Gemini Code Assist Standard or Enterprise license and a Google Cloud project set up for Gemini Code Assist. For setup steps, see Google's [Set up Gemini Code Assist][subscription-7]. Since June 18, 2026, Google no longer serves Gemini CLI for Gemini Code Assist for individuals, Google AI Pro, or Google AI Ultra. For details, see Google's [consumer accounts notice][subscription-6]. Users on those plans can [set up Antigravity](#set-up-antigravity) instead.
+
+Point Gemini CLI to AI Gateway, then sign in with your Google account:
+
+<div class="alert alert-warning">Before you start Gemini CLI, unset <code>GEMINI_API_KEY</code> and <code>GOOGLE_API_KEY</code> in your environment. A Google subscription provider accepts only a Google sign-in, and refuses requests sent with a Google API key, which Google bills per token.</div>
+
+1. Set the `DD_PAT` environment variable to your Datadog [personal access token][subscription-1].
+2. Run the following commands. Replace `<GOOGLE_CLOUD_PROJECT_ID>` with the ID of the Google Cloud project that your Gemini Code Assist license uses, and `<PROVIDER_SLUG>` with the slug of the Google subscription provider.
+
+   ```shell
+   export GOOGLE_CLOUD_PROJECT="<GOOGLE_CLOUD_PROJECT_ID>"
+   export CODE_ASSIST_ENDPOINT="https://ai-gateway.{{< region-param key="dd_site" code="true" >}}/ai/code-assist/<PROVIDER_SLUG>"
+   export GEMINI_CLI_CUSTOM_HEADERS="dd-application-key: $DD_PAT"
+   gemini
+   ```
+
+   `CODE_ASSIST_ENDPOINT` sends Gemini CLI requests to the provider's Code Assist endpoint, which includes the provider slug in its path. Gemini CLI sends your personal access token in the `dd-application-key` header, and AI Gateway removes the token before it forwards the request to Google. For more about these headers, see the [Authenticate requests](/ai_gateway/requests/#authenticate-requests) section.
+
+3. When Gemini CLI asks how to authenticate, select {{< ui >}}Sign in with Google{{< /ui >}} and sign in with the Google account that has the Gemini Code Assist license.
+
+### Set up Antigravity
+
+Antigravity can change its endpoint, but it can't add request headers. To send your personal access token, run a local forwarder that adds the `dd-application-key` header and keeps Google's `Authorization` header, then point Antigravity to the forwarder. Google does not document a gateway for Antigravity, so this setup can stop working when Antigravity changes.
+
+1. Install [Caddy](https://caddyserver.com/docs/install) and save the following as a file named `Caddyfile`. Replace `<PROVIDER_SLUG>` with the slug of the Google subscription provider.
+
+   ```text
+   http://127.0.0.1:8787 {
+       bind 127.0.0.1
+       rewrite * /ai/code-assist/<PROVIDER_SLUG>{uri}
+       reverse_proxy https://ai-gateway.{{< region-param key="dd_site" code="true" >}} {
+           header_up Host {upstream_hostport}
+           header_up dd-application-key {env.DD_PAT}
+           header_up X-Ai-Gateway-Code-Assist-Host daily-cloudcode-pa.googleapis.com
+           flush_interval -1
+       }
+   }
+   ```
+
+   The forwarder listens only on your machine, adds the provider's Code Assist path to each request, and passes the `Authorization` header through unchanged. Antigravity uses Google's `daily-cloudcode-pa.googleapis.com` host, so the `X-Ai-Gateway-Code-Assist-Host` header tells AI Gateway to forward requests there instead of to the default `cloudcode-pa.googleapis.com`. The header also accepts `daily-cloudcode-pa.sandbox.googleapis.com`.
+
+2. Set the `DD_PAT` environment variable to your Datadog [personal access token][subscription-1], then run `caddy run` in the directory that contains the `Caddyfile`.
+3. In another terminal, start the Antigravity CLI with the forwarder as its endpoint, signed in with your Google account:
+
+   ```shell
+   CLOUD_CODE_URL=http://127.0.0.1:8787 agy
+   ```
+
+   For the Antigravity IDE, pass the forwarder URL to its language server with the `--cloud_code_endpoint` flag.
+
 ### Verify subscription traffic
 
-1. Send a prompt from Claude Code or Codex.
+1. Send a prompt from Claude Code, Codex, Gemini CLI, or Antigravity.
 2. Go to [{{< ui >}}AI Gateway{{< /ui >}} > {{< ui >}}Overview{{< /ui >}}][subscription-3] and find the request under the subscription provider. To inspect its span, click a bar and select {{< ui >}}View traces{{< /ui >}}, or click a row in a ranking.
-3. Confirm that the usage appears on the usage page of your Claude or ChatGPT plan.
+3. For Claude Code or Codex, confirm that the usage appears on the usage page of your Claude or ChatGPT plan.
 
 ### How AI Gateway handles subscription traffic
 
-- **Billing**: Anthropic or OpenAI bills each request to the subscription of the user who sent it. A subscription provider has no integration account, so AI Gateway never sends your organization's provider credentials with subscription traffic.
+- **Billing**: Anthropic, OpenAI, or Google bills each request to the subscription of the user who sent it. A subscription provider has no integration account, so AI Gateway never sends your organization's provider credentials with subscription traffic.
 - **Models**: Without models on the provider, the vendor decides which models each user can use, based on their plan. Claude Code and Codex show their built-in model lists, which can include models that a user's access does not allow.
 - **Cost**: Traces record an API-equivalent cost for models with a price, using any custom price you set. Models you don't add to the provider have no price and are recorded as unpriced. The recorded cost is not your subscription bill.
 - **Budgets**: [Budgets](/ai_gateway/spend_controls/#set-budgets) don't count or block subscription traffic. If you select {{< ui >}}Track existing usage for current period{{< /ui >}} when you create a budget, its starting spend can include earlier subscription traffic.
 - **Rate limits**: A [rate limit](/ai_gateway/spend_controls/#set-rate-limits) that matches subscription traffic counts it together with other matching traffic. In Enforce mode, the rate limit rejects subscription requests over the limit.
-- **Routing rules**: A [routing rule](/ai_gateway/routing/) cannot include a subscription provider, and a destination for a [model served by any provider](/ai_gateway/routing/#model-served-by-any-provider) skips subscription providers. Instead, Claude Code and Codex pin the provider with the `x-ai-gateway-provider` header.
-- **Request formats**: An Anthropic subscription provider serves only Anthropic Messages, including token counting. An OpenAI subscription provider serves only OpenAI Responses, and sends requests to ChatGPT, not to the OpenAI API. A request in another format returns HTTP `400` with the `unsupported_operation` error code. AI Gateway never sends a subscription sign-in to another vendor.
-- **Credentials**: AI Gateway does not check which vendor credential a client sends to a subscription provider. If a client sends an API key, such as `ANTHROPIC_API_KEY`, the vendor bills that key per token.
+- **Routing rules**: A [routing rule](/ai_gateway/routing/) cannot include a subscription provider, and a destination for a [model served by any provider](/ai_gateway/routing/#model-served-by-any-provider) skips subscription providers. Instead, Claude Code and Codex pin the provider with the `x-ai-gateway-provider` header, and Gemini CLI and Antigravity pin it in the endpoint path.
+- **Request formats**: An Anthropic subscription provider serves only Anthropic Messages, including token counting. An OpenAI subscription provider serves only OpenAI Responses, and sends requests to ChatGPT, not to the OpenAI API. A request in another format returns HTTP `400` with the `unsupported_operation` error code. AI Gateway never sends a subscription sign-in to another vendor. A Google subscription provider serves only the Code Assist requests that Gemini CLI and Antigravity send to `/ai/code-assist/<PROVIDER_SLUG>`.
+- **Google requests**: AI Gateway applies access policies, rate limits, AI Guard [guardrails](/ai_gateway/security/#apply-guardrails), and [reasoning limits](/ai_gateway/access_control/#reasoning-effort-and-fast-mode) to generation requests (`generateContent` and `streamGenerateContent`) from Gemini CLI and Antigravity, and records them like other subscription traffic. Setup, settings, and telemetry calls that these agents make pass through to Google after access checks, and AI Gateway does not meter them.
+- **Credentials**: AI Gateway does not check which vendor credential a client sends to an Anthropic or OpenAI subscription provider. If a client sends an API key, such as `ANTHROPIC_API_KEY`, the vendor bills that key per token. A Google subscription provider accepts only a single Google OAuth access token as the sign-in, and refuses requests sent with a Google API key.
+- **Zero data retention**: Subscription providers can't be marked as eligible for zero data retention. When AI Gateway enforces zero data retention, organizations that require it can't use Google subscription providers.
 - **Activity**: On the [{{< ui >}}Overview{{< /ui >}}][subscription-3] page, subscription traffic appears with all other traffic. Filter by the subscription provider to see it separately. A vendor `401` or `429` response, such as for an expired sign-in or an exceeded plan limit, counts as a provider error.
+
+### Limitations of Google subscription providers
+
+- Antigravity tab completion (next-edit prediction) is not supported through AI Gateway.
+- The model picker in Gemini CLI and Antigravity shows every model that the subscription includes, even models that the user's access policies don't allow. A request for a model outside the user's access fails.
+- A model that you add manually to a Google subscription provider needs the {{< ui >}}Gemini Code Assist{{< /ui >}} operation (`GEMINI_CODE_ASSIST`). A model added only to set a price, without that operation, stops serving requests.
+- Agent Observability spans for these requests record tokens and cost, but not prompt and completion content.
 
 ### Troubleshoot subscription providers
 
@@ -287,7 +350,7 @@ If your setup is correct, Anthropic returns HTTP `401` with an `authentication_e
 | A request returns HTTP `400` with `unsupported_operation`. | The request used an API that the subscription provider doesn't serve. | Use Anthropic Messages with an Anthropic subscription provider, and OpenAI Responses with an OpenAI subscription provider. |
 | Anthropic or OpenAI returns HTTP `401` during a session. | The subscription sign-in is missing or expired. | Sign in again: run `/login` in Claude Code, or run `codex login`. |
 | Usage is billed per token instead of to the subscription. | Claude Code sends an API credential from `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, or `apiKeyHelper`. | Remove the setting, then sign in with `/login`. |
-| Saving a routing rule fails with `is a subscription provider, which callers reach by pinning it rather than through a routing rule`. | Routing rules cannot include a subscription provider. | Remove the provider from the rule. Claude Code and Codex pin the provider with the `x-ai-gateway-provider` header. |
+| Saving a routing rule fails with `is a subscription provider, which callers reach by pinning it rather than through a routing rule`. | Routing rules cannot include a subscription provider. | Remove the provider from the rule. Claude Code and Codex pin the provider with the `x-ai-gateway-provider` header, and Gemini CLI and Antigravity pin it in the endpoint path. |
 | Codex logs `failed to refresh available models`. | AI Gateway does not return Codex's model list. | No action is needed. Codex uses its built-in model list. |
 
 ## Manage providers
@@ -300,7 +363,7 @@ AI Gateway supports these model families on each provider. It also supports cust
 | Anthropic Claude | | {{< X >}} | {{< X >}} | {{< X >}} | |
 | Gemini | | | {{< X >}} | | |
 
-Gemini models are available only through Google Cloud Vertex AI providers. AI Gateway does not support the Gemini API (`generativelanguage.googleapis.com`) as a provider, and does not support the Gemini Interactions API on Vertex AI.
+Apart from [Google subscription providers](#use-subscription-providers), Gemini models are available only through Google Cloud Vertex AI providers. AI Gateway does not support the Gemini API (`generativelanguage.googleapis.com`) as a provider, and does not support the Gemini Interactions API on Vertex AI.
 
 Open a provider from the list to review its connection, models, generated requests, and traffic. Click {{< ui >}}Edit provider{{< /ui >}} to change its display name or model settings. Manage caller access through access policies.
 
@@ -337,3 +400,5 @@ Provider status updates after model synchronization or AI Gateway requests. Revi
 [subscription-3]: https://app.datadoghq.com/llm/gateway
 [subscription-4]: https://app.datadoghq.com/llm/gateway/access
 [subscription-5]: https://app.datadoghq.com/llm/gateway/governance/general
+[subscription-6]: https://developers.google.com/gemini-code-assist/docs/deprecations/code-assist-individuals
+[subscription-7]: https://docs.cloud.google.com/gemini/docs/codeassist/set-up-gemini
