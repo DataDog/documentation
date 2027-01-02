@@ -2472,7 +2472,7 @@ components:
         type: string
     ResourceID:
       description: |-
-        Identifier, formatted as `type:id`. Supported types: `ai-gateway-provider`, `ai-gateway-route`, `ai-gateway-capture-override`, `ai-gateway-budget`, `ai-gateway-rate-limit`, `ai-gateway-guardrail-binding`, `dashboard`, `integration-service`, `integration-webhook`, `notebook`, `powerpack`, `reference-table`, `security-rule`, `slo`, `synthetics-global-variable`, `synthetics-test`, `synthetics-private-location`, `monitor`, `workflow`, `app-builder-app`, `connection`, `connection-group`, `rum-application`, `cross-org-connection`, `spreadsheet`, `on-call-schedule`, `on-call-escalation-policy`, `on-call-team-routing-rules`, `logs-pipeline`, `case-management-project`, `monitor-notification-rule`, `status-page`, `feature-flag`, `feature-flag-environment`, `fleet-scope`, `network-path-config`.
+        Identifier, formatted as `type:id`. Supported types: `ai-gateway-provider`, `ai-gateway-route`, `ai-gateway-capture-override`, `ai-gateway-budget`, `ai-gateway-rate-limit`, `ai-gateway-guardrail-binding`, `dashboard`, `integration-service`, `integration-webhook`, `notebook`, `powerpack`, `reference-table`, `security-rule`, `slo`, `synthetics-global-variable`, `synthetics-test`, `synthetics-private-location`, `synthetics-downtime`, `monitor`, `workflow`, `app-builder-app`, `connection`, `connection-group`, `rum-application`, `cross-org-connection`, `spreadsheet`, `on-call-schedule`, `on-call-escalation-policy`, `on-call-team-routing-rules`, `logs-pipeline`, `case-management-project`, `monitor-notification-rule`, `status-page`, `feature-flag`, `feature-flag-environment`, `fleet-scope`, `network-path-config`.
       example: "dashboard:abc-def-ghi"
       in: path
       name: resource_id
@@ -285356,6 +285356,7 @@ paths:
         - Synthetic Global Variables: `synthetics-global-variable`
         - Synthetic Tests: `synthetics-test`
         - Synthetic Private Locations: `synthetics-private-location`
+        - Synthetic Downtimes: `synthetics-downtime`
         - Monitors: `monitor`
         - Workflows: `workflow`
         - App Builder Apps: `app-builder-app`
@@ -285409,6 +285410,7 @@ paths:
         Synthetic Global Variables  | `viewer`, `editor`
         Synthetic Tests             | `viewer`, `editor`
         Synthetic Private Locations | `viewer`, `editor`
+        Synthetic Downtimes         | `viewer`, `editor`
         Monitors                    | `viewer`, `editor`
         Reference Tables            | `viewer`, `editor`
         Workflows                   | `viewer`, `runner`, `editor`
@@ -321275,9 +321277,10 @@ paths:
         - Synthetics
       x-menu-order: 68
       x-permission:
-        operator: AND
+        operator: OR
         permissions:
           - synthetics_read
+          - synthetics_downtime_read
     post:
       description: Create a new Synthetics downtime.
       operationId: CreateSyntheticsDowntime
@@ -321361,10 +321364,10 @@ paths:
         - Synthetics
       x-menu-order: 69
       x-permission:
-        operator: AND
+        operator: OR
         permissions:
           - synthetics_write
-          - synthetics_default_settings_write
+          - synthetics_downtime_write
   /api/v2/synthetics/downtimes/{downtime_id}:
     delete:
       description: Delete a Synthetics downtime by its ID.
@@ -321405,10 +321408,10 @@ paths:
         - Synthetics
       x-menu-order: 72
       x-permission:
-        operator: AND
+        operator: OR
         permissions:
           - synthetics_write
-          - synthetics_default_settings_write
+          - synthetics_downtime_write
     get:
       description: Get a Synthetics downtime by its ID.
       operationId: GetSyntheticsDowntime
@@ -321481,9 +321484,10 @@ paths:
         - Synthetics
       x-menu-order: 70
       x-permission:
-        operator: AND
+        operator: OR
         permissions:
           - synthetics_read
+          - synthetics_downtime_read
     put:
       description: Update a Synthetics downtime by its ID.
       operationId: UpdateSyntheticsDowntime
@@ -321581,10 +321585,10 @@ paths:
         - Synthetics
       x-menu-order: 71
       x-permission:
-        operator: AND
+        operator: OR
         permissions:
           - synthetics_write
-          - synthetics_default_settings_write
+          - synthetics_downtime_write
   /api/v2/synthetics/downtimes/{downtime_id}/tests/{test_id}:
     delete:
       description: Disassociate a Synthetics test from a downtime.
