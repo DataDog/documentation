@@ -54,6 +54,10 @@ If your provider is not supported, use [Custom Costs][1] to upload any cost data
 
 ## Setup
 
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-warning">On the {{< region-param key="dd_site_name" >}} site, SaaS and AI cost integrations collect cost data from each provider's commercial API endpoints only. Government instances of these providers, such as Claude for Government, are not supported. To bring in cost data from a government instance, upload it as a <a href="/cloud_cost_management/setup/custom/">Custom Costs</a> file.</div>
+{{< /site-region >}}
+
 Navigate to [**Cloud Cost** > **Settings**, select **Accounts**][8] and then click {{< ui >}}Configure{{< /ui >}} on a provider to collect cost data.
 
 {{< img src="cloud_cost/saas_costs/all_accounts.png" alt="Add your accounts with AWS, Azure, Google Cloud to collect cost data. You can also add your accounts for Fastly, Snowflake, Confluent Cloud, MongoDB, Databricks, OpenAI, Twilio, GitHub, Grok Build, and Temporal Cloud" style="width:100%" >}}
