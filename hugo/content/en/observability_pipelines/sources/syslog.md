@@ -41,6 +41,10 @@ After you select the Syslog source in the pipeline UI:
 
 {{% observability_pipelines/tls_settings_mtls %}}
 
+## Prevent dropped logs in UDP mode
+
+{{% observability_pipelines/udp_receive_buffer %}}
+
 ## Parsing
 
 The Observability Pipelines Worker makes a best effort to parse the following syslog formats:
