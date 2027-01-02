@@ -99,6 +99,7 @@ Cloud Security also includes access to Datadog Security features, including:
 - [Notifications][6]
 - [Automation Pipelines][19]
 - [Security Inbox][14]
+- [Remediation Inbox][32]
 - [Audit Trail][20]
 - [Security Research Feed][16]
 
@@ -129,6 +130,8 @@ Improve your organization's score by remediating misconfigurations, either by re
 ## Explore and remediate issues
 
 For an overview of your security findings, sorted by importance, across Cloud Security, Code Security, App and API Protection, and Workload Protection, use the [Security Inbox][14].
+
+Use the [Remediation Inbox][32] to prioritize fixes for container images running in production. Each remediation is a single fix, such as one container image or package upgrade, that can address one or more findings.
 
 To get more detail, use [Findings][7] to review and remediate your organization's security findings concerning misconfigurations, vulnerabilities, and identity risks. View detailed information about a finding, including guidelines and remediation steps. [Send real-time notifications][6] when a threat is detected in your environment, and use tags to identify the owner of an impacted resource.
 
@@ -192,3 +195,4 @@ To get started with Cloud Security, navigate to the [{{< ui >}}Cloud Security Se
 [29]: /security/cloud_security_management/setup/coverage_data_collection_methods/
 [30]: /security/cloud_security_management/setup/agentless_scanning/compatibility/#container-image-registries
 [31]: /security/guide/weekly_digest_to_scheduled_reports/
+[32]: /security/remediation_inbox/
