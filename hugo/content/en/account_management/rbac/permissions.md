@@ -88,7 +88,7 @@ The following permissions have long been implicitly assigned to every role but w
 | Metrics Read | `metrics_read` |
 | Timeseries Query | `timeseries_query` |
 | Events Read | `events_read` |
-| Hosts Read | `hosts_read` |
+| Infrastructure Read | `infrastructure_read` (formerly `hosts_read`) |
 | User Self Profile Read | `user_self_profile_read` |
 | User Self Profile Write | `user_self_profile_write` |
 | Static Analysis Settings Read | `static_analysis_settings_read` |
@@ -142,7 +142,7 @@ Once enabled, the following permissions become removable, allowing you to create
 | Metrics Read | `metrics_read` |
 | Timeseries Query | `timeseries_query` |
 | Events Read | `events_read` |
-| Hosts Read | `hosts_read` |
+| Infrastructure Read | `infrastructure_read` (formerly `hosts_read`) |
 | User Self Profile Read | `user_self_profile_read` |
 | User Self Profile Write | `user_self_profile_write` |
 | Static Analysis Settings Read | `static_analysis_settings_read` |
@@ -155,6 +155,18 @@ The following table lists the name, description, and default role for all availa
 Each managed role inherits all of the permissions from the less powerful roles. Therefore, the Datadog Standard Role has all of the permissions listed in the table with Datadog Read Only as the default role. Additionally, the Datadog Admin Role contains all of the permissions from both the Datadog Standard and the Datadog Read Only Role.
 
 {{% permissions %}}
+
+### Renamed permissions
+
+Some permissions have been renamed. The former identifier keeps working everywhere the new one does, including the API and application key, personal access token and OAuth scopes. Existing roles and keys don't need changes.
+
+When you read a key or token, Datadog returns the current identifier, even if you set its scopes with the former one.
+
+If you manage application key or access token scopes with Terraform (`datadog_application_key`, `datadog_service_account_application_key` or `datadog_service_access_token`), upgrade the Datadog provider to version 4.X.0 or later. <!-- TODO: set the provider release that includes DataDog/terraform-provider-datadog#4962 --> It keeps the identifier your configuration uses, so you don't need to change your configuration. The provider needs the `user_access_read` permission to match the two identifiers. With an earlier provider version, or without that permission, `terraform plan` shows a change to `scopes` on every run. To remove it, replace the former identifier with the current one in your configuration. The key's access stays the same.
+
+| Current identifier | Former identifier |
+|---|---|
+| `infrastructure_read` | `hosts_read` |
 
 ## Further reading
 
