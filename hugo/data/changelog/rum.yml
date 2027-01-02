@@ -188,3 +188,9 @@ entries:
       - GetRUMGeoIPProcessing
       - UpdateRUMGeoIPProcessing
     title: Add GeoIP processing configuration endpoints
+  - change_type: modified
+    date: '2026-12-23'
+    link: https://github.com/DataDog/documentation/pull/43375
+    operations:
+      - AggregateRUMEvents
+    title: Improve Aggregate RUM events request examples
