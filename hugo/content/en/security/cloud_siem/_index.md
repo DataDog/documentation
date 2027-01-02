@@ -117,7 +117,7 @@ If you don't already have a Datadog account, sign up for a [free trial][2]. Afte
 1. Click {{< ui >}}Enable Cloud SIEM{{< /ui >}}.
 1. Follow the onboarding steps.
 
-See the [Getting Started Guide][4] for more detailed setup instructions.
+See the [Getting Started Guide][4] for more detailed setup instructions. If you're moving from another SIEM, such as Splunk, see [Migrate from Splunk to Cloud SIEM][13].
 
 ## Cloud SIEM Overview page
 
@@ -292,3 +292,4 @@ See which rules are the noisiest by calculating the percentage of signals that a
 [10]: /logs/explorer/search_syntax/
 [11]: /logs/explorer/
 [12]: https://app.datadoghq.com/security/siem/intro
+[13]: /security/cloud_siem/guide/migrate-from-splunk-to-cloud-siem/

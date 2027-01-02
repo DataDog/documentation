@@ -17,6 +17,8 @@ further_reading:
 
 Moving to Datadog Log Management has two parts: sending your logs to Datadog, and recreating the searches, alerts, and dashboards your teams rely on.
 
+To migrate a SIEM, such as Splunk Enterprise Security, to Cloud SIEM, see [Migrate from Splunk to Cloud SIEM][5].
+
 ## Send your logs to Datadog
 
 Configure the [Datadog Agent][1] to collect logs from files, containers, and network sources. [Integrations][2] that support log collection include their own log configurations.
@@ -33,3 +35,4 @@ After your logs are in Datadog, use [Migration Tools][3] to convert Splunk Proce
 [2]: /integrations/
 [3]: /logs/migration/migration_tools/
 [4]: /logs/explorer/search_syntax/
+[5]: /security/cloud_siem/guide/migrate-from-splunk-to-cloud-siem/
