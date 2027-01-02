@@ -1,0 +1,12 @@
+{
+  "data": {
+    "attributes": {
+      "enabled": true,
+      "name": "Example-Scorecard",
+      "scorecard_name": "OpenAPI Spec Test Best Practices",
+      "policy_type": "ddsql",
+      "policy_definition": "SELECT 'service' AS entity_kind, service.name AS entity_key, CASE WHEN service.name IN (SELECT service_name FROM dd.service_deployments) THEN 'pass' ELSE 'fail' END AS state FROM dd.services AS service WHERE service.is_archived = FALSE AND service.name LIKE 'openapi-spec-test%'"
+    },
+    "type": "rule"
+  }
+}

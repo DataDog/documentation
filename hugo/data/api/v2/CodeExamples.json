@@ -2881,11 +2881,23 @@
       "description": "Revoke permission returns \"OK\" response"
     }
   ],
+  "CreateScorecardCampaign": [
+    {
+      "group": "scorecards",
+      "suffix": "",
+      "description": "Create a new campaign returns \"Created\" response"
+    }
+  ],
   "CreateScorecardRule": [
     {
       "group": "scorecards",
       "suffix": "",
       "description": "Create a new rule returns \"Created\" response"
+    },
+    {
+      "group": "scorecards",
+      "suffix": "_2645300558",
+      "description": "Create a new rule returns \"Created\" response for a DDSQL rule"
     }
   ],
   "CreateScorecardOutcomesBatch": [
@@ -2900,6 +2912,11 @@
       "group": "scorecards",
       "suffix": "_2262047257",
       "description": "Update Scorecard outcomes asynchronously returns \"Accepted\" response"
+    },
+    {
+      "group": "scorecards",
+      "suffix": "_3661504887",
+      "description": "Update Scorecard outcomes asynchronously returns \"Accepted\" response for an unknown rule"
     }
   ],
   "UpdateScorecardRule": [

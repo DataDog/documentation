@@ -54,3 +54,30 @@ entries:
       - UpdateScorecardOutcomes
       - UpdateScorecardRule
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: added
+    date: '2026-12-30'
+    link: https://github.com/DataDog/documentation/pull/43463
+    operations:
+      - LinkWorkflowToScorecardRule
+      - UnlinkWorkflowFromScorecardRule
+    title: Document Scorecards rule policies, workflow links, campaigns and 
+      filters
+  - change_type: modified
+    date: '2026-12-30'
+    link: https://github.com/DataDog/documentation/pull/43463
+    operations:
+      - CreateScorecardCampaign
+      - CreateScorecardOutcomesBatch
+      - CreateScorecardRule
+      - DeleteScorecardCampaign
+      - DeleteScorecardRule
+      - GetScorecardCampaign
+      - ListScorecardCampaigns
+      - ListScorecardOutcomes
+      - ListScorecardRules
+      - ListScorecardScores
+      - UpdateScorecardCampaign
+      - UpdateScorecardOutcomes
+      - UpdateScorecardRule
+    title: Document Scorecards rule policies, workflow links, campaigns and 
+      filters

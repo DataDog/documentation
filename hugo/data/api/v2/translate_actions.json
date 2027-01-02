@@ -7452,31 +7452,31 @@
     "request_schema_description": "Definition of a user."
   },
   "ListScorecardCampaigns": {
-    "description": "Fetches all scorecard campaigns.",
+    "description": "Fetches all scorecard campaigns. Filters on campaign attributes and on rules combine: a campaign is returned when it matches the campaign filters and contains at least one rule that matches the rule filters.",
     "summary": "List all campaigns"
   },
   "CreateScorecardCampaign": {
-    "description": "Creates a new scorecard campaign.",
+    "description": "Creates a new scorecard campaign. A key already used in the organization returns 409.\nThe response includes the campaign's `policy_scope` in `included` when the campaign has a scope.",
     "summary": "Create a new campaign",
     "request_description": "Campaign data.",
     "request_schema_description": "Request to create a new campaign."
   },
   "DeleteScorecardCampaign": {
-    "description": "Deletes a single campaign by ID or key.",
+    "description": "Deletes a single campaign by ID or key. A `campaign_id` that is a UUID is read as the campaign ID; any other value is read as the campaign key.",
     "summary": "Delete a campaign"
   },
   "GetScorecardCampaign": {
-    "description": "Fetches a single campaign by ID or key.",
+    "description": "Fetches a single campaign by ID or key. A `campaign_id` that is a UUID is read as the campaign ID; any other value is read as the campaign key.",
     "summary": "Get a campaign"
   },
   "UpdateScorecardCampaign": {
-    "description": "Updates an existing campaign.",
+    "description": "Updates an existing campaign, selected by ID or key: a `campaign_id` that is a UUID is read as the campaign ID; any other value is read as the campaign key.\nThe update replaces the campaign; see the request attributes for the fields that are required or cleared. The ID and the key of a campaign cannot be changed.",
     "summary": "Update a campaign",
     "request_description": "Campaign data.",
     "request_schema_description": "Request to update a campaign."
   },
   "ListScorecardOutcomes": {
-    "description": "Fetches all rule outcomes.",
+    "description": "Fetches rule outcomes. The request must have at least one of these filters, or it returns 400: `filter[rule][id]`, `filter[rule][scorecard_id]`, `filter[rule][name]`, `filter[rule][level]`, `filter[rule][owner]`, `filter[rule][is_enabled]`, `filter[rule][is_custom]`, `filter[campaign][id]`, `filter[entity][tags]`, `filter[entity][query]`, `filter[entity][reference]`, or the deprecated `filter[outcome][service_name]`.\nTo list the outcomes of every enabled rule, add `filter[rule][is_enabled]=true`.\nOutcomes written through the API show up after asynchronous processing, usually within a few minutes.",
     "summary": "List all rule outcomes"
   },
   "UpdateScorecardOutcomes": {
@@ -7496,20 +7496,28 @@
     "summary": "List all rules"
   },
   "CreateScorecardRule": {
-    "description": "Creates a new rule.",
+    "description": "Creates a new rule. `enabled` defaults to `true` and `level` defaults to `3`.\nTo create a rule evaluated by Datadog, send `policy_type: ddsql` with a DDSQL query in `policy_definition`; Datadog runs the query before saving the rule.\nTo create a manual rule, omit both and post its outcomes with the outcomes API, or link a workflow that posts them.\nA rule name already used in the organization, an unknown `scorecard_id`, or an invalid DDSQL query returns 400. For an invalid query, the `code` field of the error in the raw response body is the reason, such as `invalid_syntax` or `missing_columns`.",
     "summary": "Create a new rule",
     "request_description": "Rule attributes.",
     "request_schema_description": "Scorecard create rule request."
   },
   "DeleteScorecardRule": {
-    "description": "Deletes a single rule.",
+    "description": "Deletes a single rule. When it is the last rule of its scorecard, the scorecard is deleted too, and the response is 200 with the deleted rule in `data`.\nOtherwise, the response is 204 with no body.",
     "summary": "Delete a rule"
   },
   "UpdateScorecardRule": {
-    "description": "Updates an existing rule.",
+    "description": "Updates an existing rule. The update replaces the rule: an omitted `description`, `owner`, or scope is cleared, and an omitted `enabled` becomes `true`.\nAn omitted `level` is kept, and omitting both `policy_type` and `policy_definition` keeps the stored policy.\nFor a rule defined in a Git repository, the policy and scope in the request are ignored.\nA rule name already used in the organization, an unknown `scorecard_id`, or an invalid DDSQL query returns 400. For an invalid query, the `code` field of the error in the raw response body is the reason, such as `invalid_syntax` or `missing_columns`.",
     "summary": "Update an existing scorecard rule",
     "request_description": "Rule attributes.",
     "request_schema_description": "Request to update a scorecard rule."
+  },
+  "UnlinkWorkflowFromScorecardRule": {
+    "description": "Removes the link between a rule and its workflow. The workflow itself is not changed and keeps running on its own trigger.\nReturns 204 also when no workflow is linked.",
+    "summary": "Unlink the workflow from a rule"
+  },
+  "LinkWorkflowToScorecardRule": {
+    "description": "Links a workflow to a rule, replacing any workflow already linked. Linking does not run the workflow: the workflow runs on its own trigger, such as a schedule, and posts the rule's outcomes with the outcomes API.\nThe link lets the Scorecards UI show the workflow and its runs on the rule. Datadog checks only that `workflow_id` is a UUID, not that the workflow exists.",
+    "summary": "Link a workflow to a rule"
   },
   "ListScorecards": {
     "description": "Fetches all scorecards.",

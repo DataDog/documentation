@@ -1,0 +1,23 @@
+{
+  "data": {
+    "attributes": {
+      "name": "Example-Scorecard",
+      "key": "examplescorecard",
+      "owner_id": "550e8400-e29b-41d4-a716-446655440000",
+      "start_date": "2026-01-01T00:00:00Z",
+      "priority": "high",
+      "policy_scope": {
+        "scopes": [
+          {
+            "kind": "service",
+            "query": "*:*"
+          }
+        ]
+      },
+      "rule_ids": [
+        "q8MQxk8TCqrHnWkx"
+      ]
+    },
+    "type": "campaign"
+  }
+}
