@@ -26,7 +26,7 @@ SCIM in Datadog is an advanced feature available with the Infrastructure Pro, In
 
 This documentation assumes your organization manages user identities using an identity provider.
 
-Datadog strongly recommends that you use a service account application key when configuring SCIM to avoid any disruption in access. For further details, see [using a service account with SCIM][2].
+Datadog strongly recommends that you authenticate SCIM with a [Service Access Token][4] (SAT) on a service account to avoid any disruption in access. For further details, see [using a service account with SCIM][2].
 
 When using SAML and SCIM together, Datadog strongly recommends disabling SAML just-in-time (JIT) provisioning to avoid discrepancies in access. Manage user provisioning through SCIM only.
 
@@ -47,7 +47,7 @@ When using SAML and SCIM together, Datadog strongly recommends disabling SAML ju
 3. Select {{< ui >}}Enable API integration{{< /ui >}}.
 4. Complete the {{< ui >}}Credentials{{< /ui >}} section as follows:
     - {{< ui >}}Base URL{{< /ui >}}: `{{< region-param key="dd_api" >}}/api/v2/scim` **Note:** Use the API host for your site, not the app host. For the SCIM endpoints for each site, see the [SCIM API reference][3].
-    - {{< ui >}}API Token{{< /ui >}}: Use a valid Datadog application key. You can create an application key on [your organization settings page][4]. To maintain continuous access to your data, use a [service account][5] application key.
+    - {{< ui >}}API Token{{< /ui >}}: Use a Datadog [Service Access Token][4]. Create it on a [service account][5] and grant at least the `user_access_invite` and `user_access_manage` scopes.
 
 {{< img src="/account_management/scim/okta-admin-credentials.png" alt="Okta Admin Credentials configuration screen">}}
 
@@ -182,7 +182,7 @@ This procedure allows you to manage team membership in Datadog instead of Okta a
 [1]: /account_management/scim/
 [2]: /account_management/scim/#using-a-service-account-with-scim
 [3]: /api/latest/scim/
-[4]: https://app.datadoghq.com/organization-settings/application-keys
+[4]: /account_management/service-access-tokens/
 [5]: /account_management/org_settings/service_accounts
 [6]: /account_management/teams/manage/#manage-teams-through-an-identity-provider
 [7]: https://app.datadoghq.com/teams
