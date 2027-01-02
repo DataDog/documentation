@@ -110,7 +110,7 @@ The following table enumerates some of the frameworks and versions Datadog succe
 | FuelPHP        | 1.1                                     | All supported PHP versions  | Generic web tracing             |
 | Laminas        |                                         | All supported PHP versions  | Framework-level instrumentation |
 | Laravel        | 4.2, 5.x, 6.x                           | All supported PHP versions  | Framework-level instrumentation |
-| Laravel 8+     | 8.x, 9.x, 10.x, 11.x (tracer `0.52.0+`) | All supported PHP versions  | Framework-level instrumentation |
+| Laravel 8+     | 8.x, 9.x, 10.x, 11.x, 12.x, 13.x (tracer `0.52.0+`) | All supported PHP versions  | Framework-level instrumentation |
 | Lumen          | 5.2+                                    | All supported PHP versions  | Framework-level instrumentation |
 | Magento        | 1                                       | All supported PHP versions  | Generic web tracing             |
 | Magento        | 2                                       | All supported PHP versions  | Framework-level instrumentation |
@@ -136,7 +136,7 @@ Tracing from the CLI SAPI is enabled by default. To selectively disable tracing 
 | Module          | Versions            | Support Type               |
 |:----------------|:--------------------|:---------------------------|
 | CakePHP Console | 2.x, 3.x            | All supported PHP versions |
-| Laravel Artisan | 5.x, 8.x, 9.x, 10.x | All supported PHP versions |
+| Laravel Artisan | 5.x, 8.x, 9.x, 10.x, 11.x, 12.x, 13.x | All supported PHP versions |
 | Symfony CLI     | 4.x, 5.x, 6.x, 7.x  | All supported PHP versions |
 
 To request support for additional CLI libraries, contact our awesome [support team][3].
