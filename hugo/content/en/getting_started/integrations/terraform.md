@@ -42,6 +42,10 @@ See the [Manage Datadog with Terraform guide][19] for instructions on managing y
 
 To further analyze or display your data for an audience, create [Datadog dashboards][18]. Terraform provides the [dashboard resource][15] for this, or you can use the [dashboard JSON resource][16] to create dashboards with JSON definitions. You can also [restrict the editing of a dashboard][17] by configuring restricted roles.
 
+### Feature flags
+
+See the [Manage Feature Flags with Terraform guide][32] for instructions on creating, updating, and importing feature flags with Terraform. To manage the environments that flags run in, see [Manage Feature Flag Environments with Terraform][33].
+
 ### Synthetic tests
 
    - For API tests, see the [Terraform section][21] of the {{< ui >}}Create An API Test With The API{{< /ui >}} page.
@@ -86,3 +90,5 @@ Follow the [Terraform Datadog Provider][28] tutorial for a detailed walk-through
 [29]: /integrations/webhooks/
 [30]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/webhook
 [31]: /synthetics/
+[32]: /feature_flags/guide/manage_flags_with_terraform/
+[33]: /feature_flags/guide/manage_environments_with_terraform/
