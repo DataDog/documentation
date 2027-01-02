@@ -225,3 +225,18 @@ entries:
       - GetOnCallTeamRoutingRules
       - SetOnCallTeamRoutingRules
     title: Document On-Call team routing transformations
+  - change_type: modified
+    date: '2026-12-23'
+    link: https://github.com/DataDog/documentation/pull/43351
+    operations:
+      - GetOnCallEscalationPolicy
+      - GetOnCallPage
+      - GetOnCallSchedule
+      - GetOnCallTeamRoutingRules
+      - GetScheduleOnCallResponders
+      - GetScheduleOnCallUser
+      - GetTeamOnCallUsers
+      - ListOnCallEscalationPolicies
+      - ListOnCallPages
+      - SetOnCallTeamRoutingRules
+    title: Explain On-Call routing hours and page notification state
