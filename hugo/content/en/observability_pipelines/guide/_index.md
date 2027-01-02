@@ -22,3 +22,7 @@ disable_toc: false
     {{< nextlink href="observability_pipelines/guide/remap_reserved_attributes" >}}Remap reserved attributes{{< /nextlink >}}
 
 {{< /whatsnext >}}
+
+{{< whatsnext desc="Third-party setup guides:" >}}
+    {{< nextlink href="observability_pipelines/guide/set_up_microsoft_sentinel" >}}Set up Microsoft Sentinel for Observability Pipelines{{< /nextlink >}}
+{{< /whatsnext >}}
