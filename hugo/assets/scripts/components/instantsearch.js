@@ -5,6 +5,7 @@ import { configure, searchBox, index } from 'instantsearch.js/es/widgets';
 import { searchbarHits, updateAskAISuggestionElement } from './instantsearch/searchbarHits';
 import { searchpageHits } from './instantsearch/searchpageHits';
 import { customPagination } from './instantsearch/customPagination';
+import { registerDocsSearchWebMcpTool } from './instantsearch/webmcpSearchTool';
 import { debounce } from '../utils/debounce';
 
 // Helper function to handle navigation with proper anchor scrolling
@@ -180,6 +181,23 @@ function loadInstantSearch(currentPageWasAsyncLoaded) {
     if (pageLanguage !== 'en') {
         basePathName += `${pageLanguage}/`;
     }
+
+    registerDocsSearchWebMcpTool({
+        searchClient,
+        indexName: docsIndex,
+        getBasePath: () => {
+            let path = '/';
+            if (document.documentElement.dataset.commitRef) {
+                path += `${document.documentElement.dataset.commitRef}/`;
+            }
+            const lang = getPageLanguage();
+            if (lang !== 'en') {
+                path += `${lang}/`;
+            }
+            return path;
+        },
+        getLanguage: getPageLanguage
+    });
 
     if (apiPage) {
         typesenseInstantSearchAdapter.updateConfiguration({
