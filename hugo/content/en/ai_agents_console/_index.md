@@ -49,6 +49,7 @@ The [Agent Console][1] provides centralized monitoring for AI tools across your 
 | ChatGPT Work | Knowledge agent | [OpenAI][13] integration |
 | Microsoft Copilot 365 (Preview) | Knowledge agent | Microsoft Copilot integration. To request access, contact your Datadog account team. |
 | Other coding and desktop agents | Coding agent | [Trajectory][6] |
+| Coding agents routed through LiteLLM, OpenRouter, Kong AI Gateway, or Cloudflare AI Gateway | Coding agent | Gateway OpenTelemetry traces. See [Third-Party AI Gateways][18]. |
 
 [Trajectory][6] is an open source tool that captures sessions from more than 30 coding and desktop agents, including Claude Desktop, Cline, Windsurf, Zed, and Goose. For the full list, see [Supported Clients][7].
 
@@ -169,3 +170,4 @@ Individual cards summarize activity for each Bits AI agent, including [Bits Inve
 [15]: /ai_agents_console/setup/#set-up-session-intelligence
 [16]: /ai_agents_console/setup/#claude-code-with-opentelemetry
 [17]: /ai_agents_console/setup/#other-coding-and-desktop-agents-with-trajectory
+[18]: /ai_agents_console/third_party_gateways/
