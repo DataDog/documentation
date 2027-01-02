@@ -168,6 +168,8 @@ site_support_ids:
   code_security:
     regions: [gov, gov2]
     url_paths:
+      - /api/latest/code-security/**
+      - /api/latest/static-analysis/**
       - /getting_started/code_security/**
       - /security/code_security/**
       - /ide_plugins/vscode/code_security/**
