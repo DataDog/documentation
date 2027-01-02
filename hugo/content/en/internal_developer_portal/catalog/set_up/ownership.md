@@ -19,6 +19,8 @@ Define ownership in Catalog to connect entities to the Datadog Teams responsible
 - Attribute Scorecards and Campaigns to the right owners.
 - Route notifications and on-call context to the correct team.
 
+{{< youtube id="GXdladYMw-w" title="How to Find Service Owners and Navigate Engineering Teams with Datadog" >}}
+
 ## Create a Team
 
 You can create a Team from your [Datadog Organization Settings][3] or directly from [Catalog][1]. For full instructions, see [Team set up and configuration][2]. 
