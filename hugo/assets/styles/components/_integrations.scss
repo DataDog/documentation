@@ -296,6 +296,12 @@ $screen-md-max: ($screen-lg-min - 1) !default;
         max-width: none;
         padding-bottom: 20px;
     }
+    // Skip style, layout, and paint for off-screen tiles. Tiles have a fixed width
+    // and height at every breakpoint, so this doesn't change the grid, and their
+    // content stays in the DOM for find-in-page, crawlers, and screen readers.
+    .integration {
+        content-visibility: auto;
+    }
     @media (min-width: 1200px) and (max-width: 1269px){
       .item {
             width: auto;
