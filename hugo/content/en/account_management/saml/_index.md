@@ -11,7 +11,7 @@ algolia:
   tags: ['saml']
 ---
 {{< site-region region="gov,gov2" >}}
-<div class="alert alert-danger">The Datadog for Government site only supports SAML login.</div>
+<div class="alert alert-danger">Datadog for Government supports login with SAML or a Datadog username and password.</div>
 {{< /site-region >}}
 
 ## Overview

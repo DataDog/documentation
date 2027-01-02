@@ -17,9 +17,13 @@ The following login methods are available:
 - Sign in with Google
 - [Sign in with SAML][2]
 
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-info">Sign in with Google is unavailable on Datadog for Government sites.</div>
+{{< /site-region >}}
+
 ## Enabling or disabling a default login method
 
-As an organization manager, you can enable or disable the default login methods for your organization. New organizations start with {{< ui >}}Datadog Username and Password{{< /ui >}} and {{< ui >}}Sign in with Google{{< /ui >}} enabled and configured for all organizations and users. After you configure SAML, {{< ui >}}Sign in with SAML{{< /ui >}} is also enabled.
+As an organization manager, you can enable or disable the default login methods for your organization. New organizations start with {{< ui >}}Datadog Username and Password{{< /ui >}} enabled. Where Google sign-in is supported, new organizations also start with {{< ui >}}Sign in with Google{{< /ui >}} enabled. After you configure SAML, {{< ui >}}Sign in with SAML{{< /ui >}} is also enabled.
 
 1. Navigate to [Login Methods][3].
 2. Set the {{< ui >}}Enabled by Default{{< /ui >}} setting for each method to {{< ui >}}On{{< /ui >}} or {{< ui >}}Off{{< /ui >}}, according to your organization's preference or policy requirements.
