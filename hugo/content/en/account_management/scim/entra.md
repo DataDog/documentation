@@ -130,7 +130,7 @@ To use Workload Identity Federation for other workloads, such as Terraform or th
         - **Note:** The `?aadOptscim062020` part of the Tenant URL is specifically for Entra ID. This is a flag that tells Entra to correct its SCIM behavior as outlined in this [Microsoft Entra documentation][2]. If you are not using Entra ID, you should not include this suffix on the URL.
     - {{< ui >}}Secret Token{{< /ui >}}: Use a Datadog [Service Access Token][3]. Create it on a [service account][4] and grant at least the `user_access_invite` and `user_access_manage` scopes.
 
-{{< img src="/account_management/scim/admin-credentials-entra-flag.png" alt="Azure AD Admin Credentials configuration screen">}}
+{{< img src="/account_management/scim/admin-credentials-entra-flag.png" alt="Admin Credentials configuration screen">}}
 
 5. Click {{< ui >}}Test Connection{{< /ui >}}, and wait for the message confirming that the credentials are authorized to enable provisioning.
 6. Click {{< ui >}}Save{{< /ui >}}. The mapping section appears. See the following section to configure mapping.
@@ -164,7 +164,7 @@ To use Workload Identity Federation for other workloads, such as Terraform or th
 | `displayName`                    | `name.formatted`               |
 | `AppRoleAssignmentsComplex([appRoleAssignments])` | `roles`               |
 
-   {{< img src="/account_management/scim/ad-users-2.png" alt="Attribute mapping configuration, Provision Azure Active Directory Users">}}
+   {{< img src="/account_management/scim/ad-users-2.png" alt="Attribute mapping configuration for user provisioning">}}
 
 7. After you set your mappings, click {{< ui >}}Save{{< /ui >}}.
 

@@ -105,7 +105,7 @@ If you are having trouble logging in because of a role-based error, contact your
 If you encounter an error coming from your IdP such as Google, Active Directory, Azure, Okta, and more:
 
 - If you encounter an issue in Google's Admin Console, see [SAML app error messages][10].
-- If you encounter an issue in Active Directory, see [Debug SAML-based single sign-on to applications in Azure Active Directory][11].
+- If you encounter an issue in Microsoft Entra ID, see [Debug SAML-based single sign-on to applications in Microsoft Entra ID][11].
 - If you encounter an issue in AuthO, see [Troubleshoot SAML Configurations][12].
 - If you encounter an issue in Azure, see [An app page shows an error message after the user signs in][13].
 - If you encounter an issue in Google, see [Datadog cloud application][14].
