@@ -9,3 +9,9 @@ entries:
       - ListOpenAIComplianceIntegrationAccounts
       - UpdateOpenAIComplianceIntegrationAccount
     title: Add Integration Accounts v2 API for OpenAI Compliance
+  - change_type: modified
+    date: '2026-12-30'
+    link: https://github.com/DataDog/documentation/pull/43464
+    operations:
+      - ListOpenAIComplianceIntegrationAccounts
+    title: Add Terraform data sources for OpenAI Compliance integration accounts
