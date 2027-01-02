@@ -2,7 +2,6 @@
 title: Respond to Threats
 description: Terminate processes and containers or block network traffic with automated and manual Workload Protection response actions.
 disable_toc: false
-site_support_id: workload_security_active_protection
 aliases:
   - /security/workload_protection/respond_and_report/active_protection
   - /security/workload_protection/respond_and_report/automated_response
@@ -33,6 +32,10 @@ Workload Protection acts on threats by terminating processes and containers or b
 ## Response requirements
 
 Response actions run in the Agent, so both automated and manual response depend on Agent settings and on the right RBAC permissions.
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-info"><strong>{{< region-param key="dd_site_name" >}} Remote Configuration requirements:</strong> Remote Configuration is not enabled by default on {{< region-param key="dd_site_name" >}}. Enable it in <a href="https://app.datadoghq.com/organization-settings/remote-config">Organization Settings &gt; Remote Configuration</a>, then set <code>remote_configuration.enabled: true</code> in <code>datadog.yaml</code> (or <code>DD_REMOTE_CONFIGURATION_ENABLED=true</code>) on each Agent.</div>
+{{< /site-region >}}
 
 ### Configure Agent enforcement
 
