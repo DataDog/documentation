@@ -74,7 +74,7 @@ To view your signals by MITRE ATT&CK Tactic and Technique:
       - `Under Review`: During an active investigation, change the triage status to `Under Review`. From the `Under Review` state, you can move the status to `Archived` or `Open` as needed.
       - `Archived`: When the detection that caused the signal has been resolved, update the status to `Archived`. When a signal is archived, you can give a reason and description for future reference. If an archived issue resurfaces, or if further investigation is necessary, the status can be changed back to `Open`. All signals are locked 30 days after they have been created.</ul>
    1. Click {{< ui >}}Assign Signal{{< /ui >}} to assign a signal to yourself or another Datadog user.
-   1. Under {{< ui >}}Take Action{{< /ui >}}, you can create a case, declare an incident, edit suppressions, or run workflows. Creating a case automatically sets the triage status to `Under Review`. For more information on associating cases with signals, see [Case Management](#case-management).
+   1. Under {{< ui >}}Take Action{{< /ui >}}, you can create a case, declare an incident, edit suppressions, or run workflows. Creating a case automatically sets the triage status to `Under Review`. For more information on associating cases with signals, see [Work Management](#work-management).
 
 {{< img src="security/security_monitoring/investigate_security_signals/signal_side_panel.png" alt="The signal side panel of a compromised AWS IAM user access key showing two IP addresses and their locations" style="width:90%;" >}}
 
@@ -85,7 +85,7 @@ Use bulk actions to triage multiple signals. To use bulk actions, first search a
 1. Click on the checkbox to the left of the signals that you want to take a bulk action on. To select all signals in the Signals Explorer list, select the checkbox next to the {{< ui >}}Status{{< /ui >}} column header.
 1. Click on the {{< ui >}}Bulk Actions{{< /ui >}} dropdown menu above the signals table and select the action you want to take.
 
-**Note**: The Signals Explorer stops dynamically updating when performing a bulk action.
+<div class="alert alert-info">The Signals Explorer stops dynamically updating when you perform a bulk action.</div>
 
 {{< img src="security/security_monitoring/investigate_security_signals/bulk_actions2.png" alt="The Signals Explorer showing the bulk action option" style="width:55%;" >}}
 
@@ -126,7 +126,7 @@ A {{< ui >}}Suggested Workflows{{< /ui >}} section appears in the side panel. It
 
 ## Investigate
 
-A signal contains important information to determine whether the threat detected is malicious. Additionally, you can add a signal to a case in [Case Management](#case-management) for further investigation.
+A signal contains important information to determine whether the threat detected is malicious. Additionally, you can add a signal to a case in [Work Management](#work-management) for further investigation.
 
 ### Logs
 
@@ -156,9 +156,9 @@ To view the suppression rules for the detection rule that generated the signal, 
 
 ## Collaborate
 
-### Case Management
+### Work Management
 
-Sometimes you need more information than what is available in a single signal to investigate the signal. Use [Case Management][6] to collect multiple signals, create timelines, discuss with colleagues, and keep a notebook of the analysis and findings.
+Sometimes you need more information than what is available in a single signal to investigate the signal. Use [Work Management][6] to collect multiple signals, create timelines, discuss with colleagues, and keep a notebook of the analysis and findings.
 
 #### Create and manage cases from the Signals Explorer
 
@@ -180,13 +180,22 @@ When a user creates a case, the following automatic changes happen by default:
 
 To change these defaults, see [Manage default behavior for signals and security cases](#manage-default-behavior-for-signals-and-security-cases).
 
-**Note**: If a case is determined to be critical after further investigation, click {{< ui >}}Declare Incident{{< /ui >}} in the case to escalate it to an incident.
+<div class="alert alert-info">
+
+If further investigation shows that a case is critical, click {{< ui >}}Declare Incident{{< /ui >}} in the case to escalate it to an incident.
+
+</div>
 
 #### Manage security-related cases
 
-The [Cases][12] page allows you to view cases specifically for your security projects. You can filter cases so you only see the ones that are assigned to or created by you, or cases that have a specific status or are in a specific project. You can also star projects to make them easier to navigate to.
+Use the [Security Cases][12] page to view cases specifically for your security projects. You can filter cases by criteria such as status, priority, project, assignee, or creator, and click a case to open a side panel with more details. You can also star projects to make them easier to navigate to.
 
-In the {{< ui >}}Security Signals{{< /ui >}} section for a case, you can view signals associated with it, and click {{< ui >}}Add Signals{{< /ui >}} to search for filters to associate with the case.
+In a case's side panel, in the {{< ui >}}Security Signals{{< /ui >}} section, you can view:
+- Observables (IPs, identities, hosts, and domains) and attributes from the case's signals
+- Signals associated with the case
+- An activity log showing when the case was created and when it was edited or commented on
+
+For manually created cases, you can also click the **Add** (**+**) button to open the Signals Explorer and select more signals to link to the case.
 
 #### Manage default behavior for signals and security cases
 
@@ -195,7 +204,7 @@ On the Cloud SIEM [Security cases][13] settings page, you can manage the default
 - **Case Project Settings**
 
   Select your default Cloud SIEM security case project, and other security projects to select from:
-  - **Default SIEM Security Case Project**: Select the project to appear by default when you're connecting security cases to a project. This project also appears as the default project on the Cloud SIEM [Cases][12] page.
+  - **Default SIEM Security Case Project**: Select the project to appear by default when you're connecting security cases to a project. This project also appears as the default project on the Cloud SIEM [Security Cases][12] page.
   - **Security Case project scoping**: Select up to 20 security case projects that you can choose from to connect security cases with.
 
 - **Case Creation Defaults**

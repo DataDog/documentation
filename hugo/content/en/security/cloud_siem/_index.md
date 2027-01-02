@@ -284,7 +284,7 @@ See which rules are the noisiest by calculating the percentage of signals that a
 [2]: https://www.datadoghq.com/product/cloud-siem/
 [3]: https://app.datadoghq.com/security/siem/home?
 [4]: /getting_started/security/cloud_siem/
-[5]: /security/cloud_siem/investigate_security_signals/#case-management
+[5]: /security/cloud_siem/triage_and_investigate/investigate_security_signals/#work-management
 [6]: /logs/log_configuration/indexes
 [7]: /logs/log_configuration/flex_logs/
 [8]: /logs/log_configuration/archives/
