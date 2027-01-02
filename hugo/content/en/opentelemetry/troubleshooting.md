@@ -107,16 +107,12 @@ processors:
    processors:
      k8sattributes:
        extract:
-         metadata: [node.name, k8s.node.name]
+         metadata: [k8s.node.name]
      transform:
        trace_statements:
          - context: resource
            statements:
              - set(attributes["datadog.host.use_as_metadata"], true)
-   
-   exporters:
-     datadog:
-       hostname_source: resource_attribute
    ```
 
 For more information, see [Mapping OpenTelemetry Semantic Conventions to Infrastructure List Host Information][3].
