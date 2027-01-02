@@ -53,14 +53,22 @@ Using [squash and merge][6] to integrate commits into the base branch causes the
 
 ## Test Impact Analysis incorrectly skipped a test
 
-Test Impact Analysis performs test impact analysis based on code coverage to determine which tests are impacted by a given commit or set of commits. While this strategy works for the majority of tests, there are known scenarios where Test Impact Analysis could skip a test that should have been run:
+Test Impact Analysis uses code coverage to determine which tests a commit impacts. Code coverage tracks executed source code files rather than non-code files read at runtime.
+
+In the following scenarios, Test Impact Analysis can skip a test that should run:
 
 - Changes in library dependencies.
 - Changes in compiler options.
 - Changes in external services.
-- Changes to data files in data-driven tests.
+- Changes to non-code data files without a code change. Test Impact Analysis can skip tests that depend on data files when only the data changes. Common examples include database seed or migration data files, test fixtures (JSON, YAML, and CSV), snapshot or golden files, and static configuration files.
 
-If you are authoring a commit that includes any of those cases, you can force-disable test skipping in Test Impact Analysis by adding `ITR:NoSkip` (case insensitive) anywhere in your Git commit message.
+Use the appropriate configuration option to prevent Test Impact Analysis from skipping impacted tests:
+
+- **Non-code data files, dependency files, and build configurations in your repository**: Configure them as [tracked files][9]. Every future change to a tracked file automatically runs all tests without relying on developers to add a commit tag.
+- **Tests that depend on external systems or must always run**: Mark these tests as unskippable in your test source code.
+- **One-off risky commits or external changes**: Add `ITR:NoSkip` (case insensitive) anywhere in your Git commit message to disable test skipping for that commit. Use this option for commits not covered by tracked files, such as external service changes.
+
+For all configuration options, including the `ITR:NoSkip` GitHub pull request label and excluded branches, see [Out-of-the-box configuration limitations][10].
 
 ### Packages incorrectly detected as third-party
 
@@ -80,3 +88,5 @@ To avoid this issue in older versions of `dd-trace-py`, you can set the `DD_THIR
 [6]: https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/about-pull-request-merges#squash-and-merge-your-commits
 [7]: /tests/test_impact_analysis/#scale-and-accuracy-limits
 [8]: /tests/test_parallelization/configuration/#environment-variables
+[9]: /cicd/features/test_impact_analysis/#tracked-files
+[10]: /cicd/features/test_impact_analysis/#out-of-the-box-configuration-limitations

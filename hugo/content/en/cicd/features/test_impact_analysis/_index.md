@@ -35,22 +35,22 @@ Tests skipped by Test Impact Analysis are not billed as test spans. For details,
 
 ### Out-of-the-box configuration limitations
 
-With the default configuration, there are known situations that can cause Test Impact Analysis to skip tests that should have been run. Specifically, Test Impact Analysis is not able to automatically detect changes in:
+With the default configuration, Test Impact Analysis can skip tests that should run. Specifically, Test Impact Analysis cannot automatically detect changes in:
 
 - Library dependencies
 - Compiler options
 - External services
-- Changes to data files in data-driven tests
+- Non-code data files, such as test fixtures (JSON, YAML, and CSV), database seed or migration data files, snapshot or golden files, and static configuration files
 
-In these scenarios, Test Impact Analysis might skip impacted tests with the out-of-the-box configuration.
+Test Impact Analysis uses code coverage to track executed source code files. When a commit modifies only a non-code data file without editing code, Test Impact Analysis cannot detect which tests read that file. As a result, Test Impact Analysis may skip impacted tests.
 
-There are several configuration mechanisms that you can use in these scenarios to ensure that no tests are skipped:
+Use the following configuration options to prevent Test Impact Analysis from skipping impacted tests:
 
-- You can mark certain files in your repository as [tracked files](#tracked-files), which causes all tests to run whenever these files are changed. Dockerfiles, Makefiles, dependency files, and other build configuration files are good candidates for tracked files.
-- You can mark certain tests in your source as unskippable to ensure they are always run. This is a good fit for data-driven tests or tests that interact with external systems. More information in the [setup page][3].
-- If you are authoring a risky commit and you'd like to run all tests, add `ITR:NoSkip` (case insensitive) anywhere in your Git commit message.
-- If GitHub is your source code management provider, use the `ITR:NoSkip` label (case insensitive) to prevent Test Impact Analysis from skipping tests in pull requests. To use this feature, configure the GitHub App using the [GitHub integration tile][9] with the `Software Delivery: Collect Pull Request Information` feature enabled. This mechanism does not work with tests executed on GitHub actions triggered by `pull_request` events.
-- You can add a list of [excluded branches](#excluded-branches), which disables Test Impact Analysis in those branches.
+- **[Tracked files](#tracked-files)**: Configure non-code repository files that can affect test results. Good candidates include build configurations (Dockerfiles and Makefiles) and dependency manifests. They also include data files such as JSON, YAML, and CSV fixtures, database seeds, snapshot or golden files, and static configuration files. Any change to a tracked file automatically runs all tests without relying on commit tags.
+- **Unskippable tests**: Mark specific tests in your source code as unskippable to run them regardless of which files change. Use this option for tests that interact with external systems (such as external APIs, services, or shared databases) or must always run. See the [Test Impact Analysis setup page][3] for language-specific instructions.
+- **`ITR:NoSkip` commit message**: Add `ITR:NoSkip` (case insensitive) anywhere in your Git commit message to run all tests for that commit. Use this option for one-off risky commits or changes not covered by tracked files, such as external service changes.
+- **`ITR:NoSkip` GitHub pull request label**: On GitHub, add the `ITR:NoSkip` label (case insensitive) to prevent Test Impact Analysis from skipping tests in a pull request. To use this label, configure the GitHub App in the [GitHub integration tile][9] with the `Software Delivery: Collect Pull Request Information` feature enabled. This label does not work with tests executed on GitHub Actions triggered by `pull_request` events.
+- **[Excluded branches](#excluded-branches)**: Add branches to the excluded list to disable Test Impact Analysis on those branches.
 
 ## Scale and accuracy limits
 
@@ -114,15 +114,25 @@ Excluded branches collect per-test code coverage, which has a performance impact
 
 ### Tracked files
 
-Tracked files are non-code files that can potentially impact your tests. Changes in tracked files could make your tests fail or change the code coverage of your tests. Examples of files that are good candidates to add as tracked files are:
+Tracked files are non-code files in your repository that can affect your tests. Changes to these files can cause tests to fail or alter test code coverage. Good candidates to add as tracked files include:
 
 - Dockerfiles used for the CI environment
-- Files that define your dependencies (for example, `pom.xml` in Maven, `requirements.txt` in Python, or `package.json` in Javascript)
+- Dependency manifest files (for example, `pom.xml` in Maven, `requirements.txt` in Python, or `package.json` in JavaScript)
 - Makefiles
+- Test fixture and data files, such as CSV, JSON, and YAML files
+- Database seed and migration data files
+- Snapshot and golden files used to assert expected test output
+- Static configuration files read by tests
 
-When you specify a set of tracked files, Test Impact Analysis runs all tests if any of these files change.
+When any tracked file changes, Test Impact Analysis runs all tests automatically.
 
-All file paths are considered to be relative to the root of the repository. You may use the `*` and `**` wildcard characters to match multiple files or directories. For instance, `**/*.mdx` matches any `.mdx` file in the repository.
+All file paths are relative to the repository root. You can use the `*` and `**` wildcard characters to match multiple files or directories. Example patterns include:
+
+- `**/*.mdx` matches any `.mdx` file in the repository.
+- `**/*.json` matches all JSON files in the repository.
+- `tests/fixtures/**` matches all fixture files under `tests/fixtures/`.
+- `db/seeds/**` matches all database seed files under `db/seeds/`.
+- `**/*.golden` and `**/__snapshots__/**` match golden and snapshot files.
 
 {{< img src="/getting_started/intelligent_test_runner/test-impact-analysis-gs-config-1.png" alt="Select branches to exclude and tracked files." style="width:80%" >}}
 
