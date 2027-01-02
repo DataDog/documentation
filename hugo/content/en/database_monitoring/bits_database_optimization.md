@@ -55,6 +55,14 @@ Each analyzed query counts toward this limit even when no optimization is found.
 
 Bits Database Optimization is priced according to AI credits. For details, see the [AI credits pricing page][5].
 
+## PostgreSQL
+
+### Limitations
+
+- Statements that run inside functions and procedures are analyzed only when `pg_stat_statements.track` is set to `all`. Query samples and explain plans are not collected for these statements, and optimizations do not show which function or procedure a statement came from.
+- Queries that read or write only temporary tables are not optimized, because temporary tables are not included in schema collection.
+- Give temporary tables a fixed name, rather than a new name on each call. When the name changes on each call, each call is recorded as a separate query that does not build up enough history to be selected for optimization.
+
 ## SQL Server
 
 ### Requirements
