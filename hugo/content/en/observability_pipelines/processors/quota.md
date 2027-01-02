@@ -18,20 +18,34 @@ You can also use field-based partitioning, such as `service`, `env`, `status`. E
 
 **Note**: The pipeline uses the name of the quota to identify the same quota across multiple Remote Configuration deployments of the Worker.
 
+### How quotas are counted
+
+- When the quota unit is `Volume`, each log is measured by its estimated JSON-encoded size, not by the number of bytes the Worker received. As a result, the volume counted by the quota can differ from the volume reported by your source or your log ingestion usage.
+- A quota's count is identified by the quota name, the unit (`Events` or `Volume`), and the partition values. This means:
+    - If you rename a quota or change its unit, the count restarts at zero.
+    - If two quota processors in the same pipeline have the same name and unit, they share the same count.
+
 ### Limits
 
-- Each pipeline can have up to 1000 buckets. If you need to increase the bucket limit, [contact support][5].
-- The quota processor is synchronized across all Workers in a Datadog organization. For the synchronization, there is a default rate limit of 100 Workers per organization (300 for worker versions 2.16+). When there are more than this limit of Workers for an organization:
+- Each pipeline can have up to 1000 buckets. The limit applies to all quota processors in the pipeline combined. An unpartitioned quota uses one bucket, and a partitioned quota uses one bucket for each unique combination of partition values. If you need to increase the bucket limit, [contact support][5].
+    - When the pipeline reaches the bucket limit, logs that would add a bucket are dropped. Logs that belong to existing buckets are not affected.
+    - When a log is dropped because of the bucket limit, the Worker prints `Event discarded due to too many buckets` warnings. Use the `pipelines.quotas_usage` metric to monitor how close the pipeline is to the bucket limit.
+- The quota processor is synchronized across all Workers running the same pipeline. For the synchronization, there is a default rate limit of 100 Workers per organization (300 for worker versions 2.16+). When there are more than this limit of Workers for an organization:
     - The processor continues to run, but does not sync correctly with the other Workers, which can result in logs being sent after the quota limit has been reached.
     - The Worker prints `Failed to sync quota state` errors.
     - [Contact support][5] if you want to increase the default number of Workers per organization.
-- The quota processor periodically synchronizes counts across Workers a few times per minute. The limit set on the processor can therefore be overshot, depending on the number of Workers and the logs throughput. Datadog recommends setting a limit that is at least one order of magnitude higher than the volume of logs that the processor is expected to receive per minute. You can use a throttle processor with the quota processor to control these short bursts by limiting the number of logs allowed per minute.
+- Each Worker synchronizes its counts with the other Workers approximately every 15 seconds. Between synchronizations, each Worker enforces the quota using the last synchronized count plus the logs it has processed locally. The limit set on the processor can therefore be overshot, depending on the number of Workers and the logs throughput. Datadog recommends setting a limit that is at least one order of magnitude higher than the volume of logs that the processor is expected to receive per minute. You can use a throttle processor with the quota processor to control these short bursts by limiting the number of logs allowed per minute.
+    - If synchronization fails, each Worker continues to enforce the quota using its last synchronized count and its local count, and retries on the next synchronization. The overshoot can be larger while synchronization is failing, because each Worker allows logs without accounting for the other Workers' traffic.
+    - A newly started Worker does not have the synchronized count until its first synchronization completes.
 
 ## Setup
 
 To set up the quota processor:
-1. Enter a name for the quota processor.
-1. Define a {{< ui >}}filter query{{< /ui >}}. Only logs that match the specified filter query are counted towards the daily limit. See [Search Syntax][6] for more information.
+1. Enter a name for the quota processor. The name must:
+    - Be 1 to 199 characters long.
+    - Start with a letter.
+    - Contain only letters, numbers, and the characters `_`, `-`, `:`, `.`, and `/`.
+1. Define a {{< ui >}}filter query{{< /ui >}}. Only logs that match the specified filter query are counted toward the daily limit. See [Search Syntax][6] for more information.
     - Logs that match the quota filter and are within the daily quota are sent to the next step in the pipeline.
     - Logs that do not match the quota filter are sent to the next step of the pipeline.
 1. In the {{< ui >}}Unit for quota{{< /ui >}} dropdown menu, select if you want to measure the quota by the number of `Events` or by the `Volume` in bytes.
@@ -44,6 +58,7 @@ To set up the quota processor:
          - Drag and drop your overrides CSV to upload it. You can also click {{< ui >}}Browse{{< /ui >}} to select the file to upload it. See the [Overrides example](#overrides-example) for more information.
    1. Click {{< ui >}}Add Field{{< /ui >}} if you want to add another partition.
 1. In the {{< ui >}}When quota is met{{< /ui >}} dropdown menu, select if you want to {{< ui >}}drop events{{< /ui >}}, {{< ui >}}keep events{{< /ui >}}, or {{< ui >}}send events to overflow destination{{< /ui >}}, when the quota has been met.
+   - If you select {{< ui >}}keep events{{< /ui >}}, logs continue through the pipeline after the quota is met. To get alerted when the quota is met, create a [metric monitor][1] on the `pipelines.quota_reached_events_total` metric, which counts logs received after the quota is met regardless of the action you select.
    1. If you select {{< ui >}}send events to overflow destination{{< /ui >}}, an overflow destination is added with the following cloud storage options: **Amazon S3**, **Azure Blob**, and **Google Cloud**.
    1. Select the cloud storage you want to send overflow logs to. See the setup instructions for your cloud storage: [Amazon S3][2], [Azure Blob Storage][3], or [Google Cloud Storage][4].
 
@@ -70,9 +85,14 @@ And the {{< ui >}}Ignore when missing{{< /ui >}} is selected, then the Worker:
 - creates a set for logs with `service:b` and `source:bar`
 - ignores the last three events
 
-The quota is applied to the two sets of logs and not to the last three events.
+The quota is applied to the two sets of logs and not to the last three events. A log is ignored if it is missing any of the partition fields, and ignored logs are sent to the next step in the pipeline without being counted toward the quota.
 
-If the {{< ui >}}Ignore when missing{{< /ui >}} is not selected, the quota is applied to all five events.
+If the {{< ui >}}Ignore when missing{{< /ui >}} is not selected, the quota is applied to all five events. A missing field is treated as the value `undefined`, so logs that are missing the same fields share a set. In this example, the Worker creates five sets:
+- `service:a` and `source:foo`
+- `service:b` and `source:bar`
+- `service:b` and `source:undefined`
+- `service:undefined` and `source:redis`
+- `service:undefined` and `source:undefined`
 
 #### Overrides example
 
@@ -82,6 +102,11 @@ If you are partitioning by `service` and have two services: `a` and `b`, you can
 | ------- | ------ | ----- |
 |  `a`    | Bytes  | 5,000 |
 |  `b`    | Events | 50    |
+
+When you use overrides:
+- If a log matches more than one override, the first matching override is applied.
+- The override value must exactly match the field value in the log, including its type. For example, an override value of the string `"200"` does not match a log where the field is the number `200`.
+- If an override uses a field name that is not a valid path, the override is ignored and the Worker logs a warning.
 
 ## Health metrics
 
@@ -93,11 +118,11 @@ For [component metrics][7] and [processor buffer metrics][8] emitted by all proc
 - The `component_type` tag is `quota` for these metrics.
 
 `pipelines.quota_reached_events_total`
-: **Description**: The number of events dropped because they were received after the configured quota limit was reached.
+: **Description**: The number of events received after the configured quota limit was reached. Events are counted whether they are dropped, kept, or sent to the overflow destination.
 : **Metric type**: count
 
 `pipelines.quota_reached_event_bytes_total`
-: **Description**: The size, in bytes, of events dropped because they were received after the configured quota limit was reached.
+: **Description**: The size, in bytes, of events received after the configured quota limit was reached. Events are counted whether they are dropped, kept, or sent to the overflow destination.
 : **Metric type**: count
 
 `pipelines.quota_overflow_destination_sent_events_total`
@@ -105,24 +130,30 @@ For [component metrics][7] and [processor buffer metrics][8] emitted by all proc
 : **Metric type**: count
 
 `pipelines.quota_fill`
-: **Description**: The current fill level of a rate-limiting quota bucket, value ranges from `0` to `100`.
+: **Description**: The current fill level of a quota bucket, as a percentage of its limit. The value ranges from `0` to `100`. Use the `quota_name` tag to filter by quota and the `partition` tag to filter by partition, such as `service:"a"`.
 : **Metric type**: gauge
 
 `pipelines.quotas_usage`
-: **Description**: Aggregate fill level across all quota buckets, value ranges from `0` to `100`.
+: **Description**: The number of buckets in the pipeline, as a percentage of the pipeline's bucket limit. The value ranges from `0` to `100`. When the value reaches `100`, logs that would add a bucket are dropped.
 : **Metric type**: gauge
 
 `pipelines.quota_limit_events`
-: **Description**: The configured maximum event throughput per interval for a quota rule.
+: **Description**: The quota limit, in events, configured for the processor. Limits set by overrides are not included.
 : **Metric type**: gauge
 
 `pipelines.quota_limit_bytes`
-: **Description**: The configured maximum byte throughput per interval for a quota rule.
+: **Description**: The quota limit, in bytes, configured for the processor. Limits set by overrides are not included.
 : **Metric type**: gauge
 
 `pipelines.quotas_count`
-: **Description**: The number of active rate-limiting quota buckets currently being tracked.
+: **Description**: The number of buckets in the pipeline, across all quota processors, as of the last synchronization.
 : **Metric type**: gauge
+
+The quota processor also reports the following tags on the `pipelines.component_discarded_events_total` and `pipelines.component_errors_total` [component metrics][7]:
+
+- `error_type:quota_full`: Logs dropped because the quota was met.
+- `error_type:too_many_buckets`: Logs dropped because the pipeline reached its bucket limit.
+- `error_type:quota_update_failed`: The Worker failed to synchronize quota counts with the other Workers. This error is reported on `pipelines.component_errors_total`.
 
 [1]: /monitors/types/metric/?tab=threshold
 [2]: /observability_pipelines/destinations/datadog_archives/
