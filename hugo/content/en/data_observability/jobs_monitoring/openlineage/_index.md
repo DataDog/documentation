@@ -11,6 +11,9 @@ further_reading:
     - link: '/monitors/types/data_observability/'
       tag: 'Documentation'
       text: 'Data Observability Monitor'
+    - link: "https://www.datadoghq.com/blog/openlineage-custom-jobs/"
+      tag: "Blog"
+      text: "Monitor custom and legacy data jobs with OpenLineage"
 ---
 
 ## Overview
