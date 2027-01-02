@@ -39,7 +39,6 @@ docker run -d --name dd-agent \
   -v /etc/group:/etc/group:ro \
   -v /:/host/root:ro \
   -v /sys/kernel/debug:/sys/kernel/debug \
-  -v /etc/os-release:/etc/os-release \
   -e DD_COMPLIANCE_CONFIG_ENABLED=true \
   -e DD_COMPLIANCE_CONFIG_HOST_BENCHMARKS_ENABLED=true \
   -e DD_RUNTIME_SECURITY_CONFIG_ENABLED=true \
