@@ -81,6 +81,7 @@ Click on a domain tab to see the correspondent subdomains:
 | `checks`         | Errors on required fulfillment of checks during the CI job execution.            | `Release note not found during changelog validation`                                                                                                  |
 | `setup`          | Errors on setting up the CI job.                                                 | `Execution failed during the TLS setup or client dialing process.`                                                                                    |
 | `script`         | Syntactic errors in the script in the CI job.                                    | `No tests ran due to file or directory not found.`                                                                                                    |
+| `timeout`        | Errors caused by the CI job exceeding its execution time limit.                  | `Job execution exceeded the timeout limit of 30 minutes.`                                                                                             |
 
 {{% /tab %}}
 {{% tab "Unknown" %}}
