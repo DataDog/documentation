@@ -39,10 +39,11 @@ The {{< ui >}}Edit Tags{{< /ui >}} popover allows:
 
 {{< img src="account_management/billing/usage_attribution/Edit-Tags-Popover.png" alt="Edit Tags in Usage Attribution" style="width:80%;" >}}
 
-- Once the tags are configured, it takes 24 hours for the first report to be generated.
-- The reports are generated on an ongoing basis.
-- If tags are changed, the new report reflects the new tags. However, the previous reports keep the old tags.
-- Monthly reports reflect the latest set of tags. If tags are changed in the middle of a month, partial month reports are created for each reporting period.
+### Report timing and tag changes
+
+Datadog generates the first report 24 hours after you configure tags and continues to generate reports on an ongoing basis.
+
+When you change your tag selection, new reports use the updated tags. Previous reports keep the tags they were generated with. If you change tags during a month, Datadog creates a partial monthly report for each reporting period.
 
 ## Total usage
 
