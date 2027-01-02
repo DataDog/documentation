@@ -9951,6 +9951,131 @@ components:
       x-enum-varnames:
         - INNER
         - LEFT
+    MonitorFormulaAndFunctionApmMetricDataSource:
+      description: Data source for APM metric queries.
+      enum:
+        - apm_metrics
+      example: "apm_metrics"
+      type: string
+      x-enum-varnames:
+        - APM_METRICS
+    MonitorFormulaAndFunctionApmMetricOperationMode:
+      description: Operation mode used for aggregate operation values.
+      enum:
+        - union
+        - primary
+      example: "union"
+      type: string
+      x-enum-varnames:
+        - UNION
+        - PRIMARY
+    MonitorFormulaAndFunctionApmMetricQueryDefinition:
+      description: A formula and functions APM metric query.
+      properties:
+        data_source:
+          $ref: "#/components/schemas/MonitorFormulaAndFunctionApmMetricDataSource"
+        group_by:
+          description: List of tags to group by.
+          example: ["operation_name"]
+          items:
+            description: A tag to group by.
+            type: string
+          type: array
+        name:
+          description: Name of the query for use in formulas.
+          example: "query1"
+          type: string
+        operation_mode:
+          $ref: "#/components/schemas/MonitorFormulaAndFunctionApmMetricOperationMode"
+        operation_name:
+          description: Name of the operation on the service. Must not be set when `operation_mode` is set.
+          example: "my-operation"
+          type: string
+        query_filter:
+          description: Query filter to apply to the APM metric query.
+          example: "env:prod"
+          type: string
+        resource_hash:
+          description: Hash of the resource name. Use this field to identify the resource instead of `resource_name`.
+          example: "abc123"
+          type: string
+        resource_name:
+          description: Name of the APM resource to query.
+          example: "my-resource"
+          type: string
+        service:
+          description: Name of the APM service to query.
+          example: "my-service"
+          type: string
+        span_kind:
+          $ref: "#/components/schemas/MonitorFormulaAndFunctionApmMetricSpanKind"
+        stat:
+          $ref: "#/components/schemas/MonitorFormulaAndFunctionApmMetricStat"
+      required:
+        - name
+        - data_source
+        - stat
+      type: object
+    MonitorFormulaAndFunctionApmMetricSpanKind:
+      description: Span kind to query. Required when `operation_mode` is `union`. Must not be set when `operation_mode` is `primary`.
+      enum:
+        - server
+        - client
+        - producer
+        - consumer
+        - internal
+      example: "server"
+      type: string
+      x-enum-varnames:
+        - SERVER
+        - CLIENT
+        - PRODUCER
+        - CONSUMER
+        - INTERNAL
+    MonitorFormulaAndFunctionApmMetricStat:
+      description: Statistic to compute for an APM metric query.
+      enum:
+        - error_rate
+        - errors_per_second
+        - hits_per_second
+        - apdex
+        - latency_avg
+        - latency_p50
+        - latency_p75
+        - latency_p90
+        - latency_p95
+        - latency_p99
+        - errors
+        - hits
+        - latency_max
+        - latency_p999
+        - latency_distribution
+        - total_time
+        - satisfied
+        - tolerating
+        - apdex_total
+      example: error_rate
+      type: string
+      x-enum-varnames:
+        - ERROR_RATE
+        - ERRORS_PER_SECOND
+        - HITS_PER_SECOND
+        - APDEX
+        - LATENCY_AVG
+        - LATENCY_P50
+        - LATENCY_P75
+        - LATENCY_P90
+        - LATENCY_P95
+        - LATENCY_P99
+        - ERRORS
+        - HITS
+        - LATENCY_MAX
+        - LATENCY_P999
+        - LATENCY_DISTRIBUTION
+        - TOTAL_TIME
+        - SATISFIED
+        - TOLERATING
+        - APDEX_TOTAL
     MonitorFormulaAndFunctionCostAggregator:
       description: Aggregation methods for metric queries.
       enum:
@@ -10608,6 +10733,7 @@ components:
         - $ref: "#/components/schemas/MonitorFormulaAndFunctionAggregateAugmentedQueryDefinition"
         - $ref: "#/components/schemas/MonitorFormulaAndFunctionAggregateFilteredQueryDefinition"
         - $ref: "#/components/schemas/MonitorFormulaAndFunctionMetricQueryDefinition"
+        - $ref: "#/components/schemas/MonitorFormulaAndFunctionApmMetricQueryDefinition"
     MonitorFormulaAndFunctionReferenceTableColumn:
       additionalProperties: false
       description: A column definition for reference table queries.
@@ -11448,6 +11574,7 @@ components:
         - "network-path alert"
         - "data-jobs alert"
         - "llm-observability alert"
+        - "apm-metric alert"
       example: "query alert"
       type: string
       x-enum-varnames:
@@ -11474,6 +11601,7 @@ components:
         - NETWORK_PATH_ALERT
         - DATA_JOBS_ALERT
         - LLM_OBSERVABILITY_ALERT
+        - APM_METRIC_ALERT
     MonitorUpdateRequest:
       description: Object describing a monitor update request.
       properties:

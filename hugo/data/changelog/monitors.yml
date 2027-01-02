@@ -192,3 +192,18 @@ entries:
       - ValidateExistingMonitor
       - ValidateMonitor
     title: Add model_instructions to data quality monitor model_configuration
+  - change_type: modified
+    date: '2026-12-23'
+    link: https://github.com/DataDog/documentation/pull/43233
+    operations:
+      - CreateMonitor
+      - GetMonitor
+      - ListMonitors
+      - MuteAllMonitors
+      - MuteMonitor
+      - SearchMonitors
+      - UnmuteMonitor
+      - UpdateMonitor
+      - ValidateExistingMonitor
+      - ValidateMonitor
+    title: Add apm-metric alert monitor type and APM metrics formula query
