@@ -90,3 +90,9 @@ entries:
       - GetErrorTrackingIssueImpactedUsers
     title: Document the GetErrorTrackingIssueImpactedAccounts and 
       GetErrorTrackingIssueImpactedUsers preview endpoints
+  - change_type: modified
+    date: '2026-12-24'
+    link: https://github.com/DataDog/documentation/pull/43391
+    operations:
+      - SearchIssues
+    title: Add the IMPACTED_USERS order to the Error Tracking issue search
