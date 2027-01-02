@@ -25,6 +25,19 @@ if [ -z "$branch" ]; then
   fi
 fi
 
+# Format shared/site_support.yaml when it is staged. lint-staged hides unstaged
+# changes while the formatter runs, then re-stages the result. The formatter
+# needs Hugo's and Astro's Node dependencies. Without them, skip and let the
+# site_support_format GitHub workflow catch it.
+if git diff --cached --name-only --diff-filter=ACM | grep -qx "shared/site_support.yaml"; then
+  if [ -x hugo/node_modules/.bin/lint-staged ] && [ -d astro/node_modules/yaml ]; then
+    echo "Formatting shared/site_support.yaml..."
+    hugo/node_modules/.bin/lint-staged || exit 1
+  else
+    echo "${YELLOW}Skipping shared/site_support.yaml formatting: run yarn install in hugo/ and astro/ to enable it.${ENDCOLOR}"
+  fi
+fi
+
 # Check for circular aliases in markdown files
 echo "Checking for circular aliases..."
 python3 .githooks/check-circular-aliases.py
