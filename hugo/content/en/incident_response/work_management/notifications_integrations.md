@@ -219,6 +219,39 @@ Slack thread mirroring is enabled by default for all Work Management projects. T
 - Multiple Slack threads can mirror comments into a single work item.
 - Mirroring is one-directional: messages flow from Slack to the work item, not from the work item to Slack.
 
+## GitHub
+
+With the [GitHub integration][11], you can link pull requests to work items for rich PR card enrichment, automatic PR linking, and automatic work item status synchronization.
+
+### Linking pull requests
+
+You can link a `github.com` pull request to a work item in four ways:
+- **Manually in Work Management**: Add the pull request URL as a linked resource on the work item.
+- **Auto-link from GitHub**: Include a work item key (for example, `CASE-123`) in a pull request's title or branch name. When the PR is opened or its title is edited, Datadog links it to the matching work item automatically.
+- **Auto-link from comments**: Paste a `github.com` pull request URL in a work item timeline comment.
+- **Programmatically (API or MCP)**: Attach the canonical pull request URL (`https://github.com/<owner>/<repo>/pull/<number>`) as an `EXTERNAL_URL` insight using the [Add insights to a work item][12] endpoint, passing the PR URL in both `ref` and `resource_id`.
+
+### Enrichment and status sync
+
+- **Pull request enrichment**: Linked GitHub pull requests render enriched cards on the work item with PR title, state, and author details.
+- **Automatic status sync**: When enabled, linked PR lifecycle events move the work item automatically:
+  - Opening a PR, reopening it, or marking it ready for review moves the work item to **In Progress**.
+  - Merging a PR moves the work item to **Closed** once no other linked open or draft PRs remain.
+  - Draft PRs do not move a work item on their own, and closing a PR without merging does not close the work item.
+
+### Configuration
+
+Make sure the [GitHub integration][11] is configured for your Datadog organization.
+
+To configure GitHub settings for a project:
+1. Navigate to [**Project Settings**][1] and click on a project to expand its settings.
+1. In the expanded menu, click **Integrations** > **GitHub**.
+1. Toggle **Auto-link pull requests** (enabled by default per project) and **Status sync** as needed.
+
+**Notes**:
+- Pull request auto-link and status sync support `github.com` repositories only.
+- Status sync reacts to future GitHub events and does not backfill historical PR activity.
+
 ## Further Reading
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -233,3 +266,5 @@ Slack thread mirroring is enabled by default for all Work Management projects. T
 [8]: /incident_response/work_management/notifications_integrations#notifications
 [9]: /integrations/slack/?tab=datadogforslack
 [10]: /incident_response/work_management/automation_rules/
+[11]: /integrations/github/
+[12]: /api/latest/case-management/add-insights-to-a-case/
