@@ -5,6 +5,9 @@ disable_toc: false
 aliases:
   - /observability_pipelines/set_up_pipelines/
 further_reading:
+- link: "observability_pipelines/how_observability_pipelines_works/"
+  tag: "Documentation"
+  text: "How Observability Pipelines works"
 - link: "observability_pipelines/configuration/pipeline_simulation/"
   tag: "Documentation"
   text: "Use Pipeline Simulation to add, update, and validate your processors"
