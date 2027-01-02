@@ -361,7 +361,7 @@ If you configure tags or dimensions in your query, these values are available fo
 
 All users can view all monitors, regardless of the team or role they are associated with. By default, only users attached to roles with the [Monitors Write permission][11] can edit monitors. [Datadog Admin Role and Datadog Standard Role][12] have the Monitors Write permission by default. If your organization uses [Custom Roles][13], other custom roles may have the Monitors Write permission. For more information on setting up RBAC for Monitors and migrating monitors from the locked setting to using role restrictions, see the guide on [How to set up RBAC for Monitors][14].
 
-You can further restrict your monitor by specifying a list of [teams][17], [roles][15], or users allowed to edit or mute it. The monitor's creator has edit rights on the monitor by default.
+You can further restrict your monitor by specifying a list of [teams][17], [roles][15], or users allowed to edit or mute it. When you create a restricted monitor, Datadog grants the creator edit access by default, but the restriction policy controls ongoing access—any Editor can update the policy to remove the creator.
 
 **Note**: The limitations are applied both in the UI and API.
 
@@ -406,6 +406,12 @@ To restore general access to a monitor with restricted access, follow the steps 
 1. Click {{< ui >}}Restore Full Access{{< /ui >}}.
 1. Click {{< ui >}}Save{{< /ui >}}.
 
+To recover edit access to a restricted monitor when no active users have {{< ui >}}Editor{{< /ui >}} access (for example, if the original creator or authorized users left your organization), a user with the `user_access_manage` permission can [elevate access][19]:
+1. While viewing the monitor, click the {{< ui >}}More{{< /ui >}} dropdown menu.
+1. Select {{< ui >}}Permissions{{< /ui >}}.
+1. Click {{< ui >}}Elevate Access{{< /ui >}} to add yourself as an {{< ui >}}Editor{{< /ui >}}.
+1. Add the teams, roles, or users that need access (or click {{< ui >}}Restore Full Access{{< /ui >}}), then click {{< ui >}}Save{{< /ui >}}.
+
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -428,3 +434,4 @@ To restore general access to a monitor with restricted access, follow the steps 
 [16]: /account_management/rbac/granular_access
 [17]: /account_management/teams/
 [18]: /monitors/downtimes/#permissions
+[19]: /account_management/rbac/granular_access/#elevate-access-to-individual-resources
