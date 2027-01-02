@@ -19,9 +19,7 @@ The [Payment Card Industry Data Security Standard (PCI DSS)][24] was created to 
 
 Use this guide to find which Datadog security products produce evidence for each PCI DSS requirement, so you can show your assessor how your Datadog deployment supports your compliance.
 
-<div class="alert alert-warning">The Datadog platform is a Connected PCI environment. It does not serve as a cardholder data environment (CDE). You must prevent cardholder data from entering Datadog. For more information, see <a href="/data_security/pci_compliance/">PCI DSS Compliance</a>.</div>
-
-<div class="alert alert-info">This guide describes how Datadog products support your PCI DSS program. It does not replace an assessment by a Qualified Security Assessor (QSA). Your organization is responsible for its own compliance.</div>
+**Note**: This guide describes how Datadog products support your PCI DSS program. It does not replace an assessment by a Qualified Security Assessor (QSA). Your organization is responsible for its own compliance.
 
 ## How Datadog helps
 
@@ -48,13 +46,14 @@ Select a requirement to see how each product supports it:
 | [2. Apply secure configurations to all system components](#requirement-2-apply-secure-configurations-to-all-system-components) | Cloud Security Misconfigurations, Cloud Security Vulnerabilities, Workload Protection |
 | [3. Protect stored account data](#requirement-3-protect-stored-account-data) | Cloud Security Misconfigurations, Sensitive Data Scanner, Code Security |
 | 4. Protect cardholder data with strong cryptography during transmission over open, public networks | Cloud Security Misconfigurations |
-| [5. Protect all systems and networks from malicious software](#requirement-5-protect-all-systems-and-networks-from-malicious-software) | Workload Protection |
-| [6. Develop and maintain secure systems and software](#requirement-6-develop-and-maintain-secure-systems-and-software) | Code Security, App and API Protection, Cloud Security Vulnerabilities, Sensitive Data Scanner |
+| [5. Protect all systems and networks from malicious software](#requirement-5-protect-all-systems-and-networks-from-malicious-software) | Cloud Security Misconfigurations, Workload Protection |
+| [6. Develop and maintain secure systems and software](#requirement-6-develop-and-maintain-secure-systems-and-software) | Cloud Security Misconfigurations, Code Security, App and API Protection, Cloud Security Vulnerabilities, Sensitive Data Scanner |
 | 7. Restrict access to system components and cardholder data by business need to know | Cloud Security Misconfigurations |
-| [8. Identify users and authenticate access to system components](#requirement-8-identify-users-and-authenticate-access-to-system-components) | App and API Protection, Sensitive Data Scanner, Code Security, Workload Protection, Cloud SIEM |
+| [8. Identify users and authenticate access to system components](#requirement-8-identify-users-and-authenticate-access-to-system-components) | Cloud Security Misconfigurations, App and API Protection, Sensitive Data Scanner, Code Security, Workload Protection, Cloud SIEM |
+| 9. Restrict physical access to cardholder data | Cloud Security Misconfigurations |
 | [10. Log and monitor all access to system components and cardholder data](#requirement-10-log-and-monitor-all-access-to-system-components-and-cardholder-data) | Cloud Security Misconfigurations, Cloud SIEM, Workload Protection |
-| [11. Test security of systems and networks regularly](#requirement-11-test-security-of-systems-and-networks-regularly) | Cloud Security Vulnerabilities, Workload Protection |
-| [12. Support information security with organizational policies and programs](#requirement-12-support-information-security-with-organizational-policies-and-programs) | App and API Protection, Sensitive Data Scanner, Cloud SIEM, Workload Protection |
+| [11. Test security of systems and networks regularly](#requirement-11-test-security-of-systems-and-networks-regularly) | Cloud Security Misconfigurations, Cloud Security Vulnerabilities, Workload Protection |
+| [12. Support information security with organizational policies and programs](#requirement-12-support-information-security-with-organizational-policies-and-programs) | Cloud Security Misconfigurations, App and API Protection, Sensitive Data Scanner, Cloud SIEM, Workload Protection |
 
 ### Requirement 1: Install and maintain network security controls
 
