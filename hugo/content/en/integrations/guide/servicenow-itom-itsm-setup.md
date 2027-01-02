@@ -232,6 +232,22 @@ sys_id from the templated handle passed in for user.
 
 {{% /collapse-content %}}
 
+#### Get alerted when monitor updates fail to sync {#notification-failures}
+
+When a monitor sends an update or resolve notification to ServiceNow, Datadog matches it to the ServiceNow incident that the monitor created. If Datadog can't find a matching incident, it logs an error event. The event message links to the Datadog event that sent the notification.
+
+To find these events, search the [Event Explorer][15] for:
+
+```text
+source:servicenow @title:"Error while trying to post to your ServiceNow instance."
+```
+
+To get notified when an update or resolve fails, create an [event monitor][16] that uses the same query.
+
+<TODO: common causes and how to fix them, confirmed with engineering>
+
+**Note**: Datadog doesn't log this event when a notification fails to create an incident, for example because of invalid credentials. For those errors, see [Troubleshooting](#troubleshooting-error-messages).
+
 ### Configure Datadog Work Management {#case-management}
 
 {{% site-region region="gov2" %}}
@@ -452,3 +468,5 @@ Need additional help? Contact [Datadog support][10].
 [12]: /incident_response/incident_management/integrations/servicenow
 [13]: /incident_response/on-call/routing_rules/
 [14]: /incident_response/on-call/integrations/servicenow/
+[15]: https://app.datadoghq.com/event/explorer
+[16]: /monitors/types/event/
