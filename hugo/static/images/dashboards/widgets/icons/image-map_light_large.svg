@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" viewBox="0 0 176 128">
+  <!-- Generator: Adobe Illustrator 30.5.1, SVG Export Plug-In . SVG Version: 2.1.4 Build 3)  -->
+  <defs>
+    <style>
+      .st0 {
+        fill: url(#linear-gradient);
+      }
+
+      .st1 {
+        fill: #bfb1ff;
+      }
+
+      .st2 {
+        fill: #60f;
+      }
+    </style>
+    <linearGradient id="linear-gradient" x1="120" y1="66" x2="148" y2="66" gradientTransform="translate(0 130) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#60f"/>
+      <stop offset="1" stop-color="#e65fff"/>
+    </linearGradient>
+  </defs>
+  <g id="Main">
+    <path class="st2" d="M164,4c4.41,0,8,3.59,8,8v104c0,4.41-3.59,8-8,8H12c-4.41,0-8-3.59-8-8V12c0-4.41,3.59-8,8-8h152M164,0H12C5.37,0,0,5.37,0,12v104c0,6.63,5.37,12,12,12h152c6.63,0,12-5.37,12-12V12c0-6.63-5.37-12-12-12h0Z"/>
+    <path class="st1" d="M16,12c-2.21,0-4,1.79-4,4v44h48V12H16ZM36,52c-8.82,0-16-7.18-16-16s7.18-16,16-16,16,7.18,16,16-7.18,16-16,16Z"/>
+    <circle class="st2" cx="36" cy="36" r="12"/>
+    <circle class="st0" cx="134" cy="64" r="14"/>
+    <g>
+      <path class="st1" d="M86.34,68h-18.34v8.53c6.89,1.78,12,8.03,12,15.47s-5.11,13.69-12,15.47v8.53h92c2.21,0,4-1.79,4-4v-16h-49.66l-28-28Z"/>
+      <path class="st1" d="M68,40v20h21.66l28,28h46.34v-48h-96ZM134,82c-9.92,0-18-8.08-18-18s8.08-18,18-18,18,8.08,18,18-8.08,18-18,18Z"/>
+    </g>
+    <path class="st1" d="M48,92c0-7.44,5.11-13.69,12-15.47v-8.53H12v44c0,2.21,1.79,4,4,4h44v-8.53c-6.89-1.78-12-8.03-12-15.47Z"/>
+    <circle class="st2" cx="64" cy="92" r="12"/>
+    <path class="st1" d="M68,12h92c2.21,0,4,1.79,4,4v16h-96V12h0Z"/>
+  </g>
+</svg>
