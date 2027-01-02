@@ -139,7 +139,65 @@ An active-period override expires when the period ends; the next period uses the
 
 A fixed-scope budget uses the API's `user_id`, `team_id`, or `tags` fields without a `selector`. It has one shared allowance. For these budgets, `apply_to_current_period: true` on a definition update also changes the active allowance. Selector-based budgets reject this option; use the period or instance operations instead. An override for all existing instances returns HTTP `409` if no instances exist yet.
 
-Scope and window policy cannot be changed on an existing budget. Create a replacement when either changes. Deleting a budget archives it and retains period history.
+Deleting a budget archives it and retains period history.
+
+### Change a budget's scope
+
+You can change which requests a budget covers without replacing it. The budget keeps its ID, monitor, spend, and history.
+
+1. Open the budget's details on the [{{< ui >}}Budgets{{< /ui >}}][9] page and click {{< ui >}}Edit{{< /ui >}}.
+2. Change the scope. Settings that can't change are shown but disabled.
+3. Optional: select {{< ui >}}Recount this period's spend using this scope{{< /ui >}}. See [Recount spend after a scope change](#recount-spend-after-a-scope-change).
+4. Click {{< ui >}}Save{{< /ui >}}, enter an optional reason, and confirm. The reason is recorded in [Audit Trail][budgets-6].
+
+What you can change depends on the budget:
+
+| Budget | Can change | Can't change |
+|---|---|---|
+| Fixed scope (`user_id`, `team_id`, or `tags`, without a `selector`) | The user, team, model, provider, and custom tags | The window |
+| Selector-based | The values of each existing selector entry | The window, the selector's dimensions, and each entry's `per_value` setting |
+
+For a selector-based budget, a per-value entry can switch between a list of values and any value, and its list must keep at least two values. A shared entry that lists values can't switch to any value, because that would remove the filter. To change anything in the {{< ui >}}Can't change{{< /ui >}} column, create a new budget.
+
+New requests start matching the new scope shortly after you save. Spend already counted in the current period stays unless you recount. If you remove a user, team, or value from a per-value budget, its instance keeps its spend until the period ends.
+
+To change the scope with the API, send the new scope fields in `PATCH /api/v2/budgets/<BUDGET_ID>`. Send `user_id`, `team_id`, and `tags` for a fixed-scope budget, or `selector` for a selector-based budget. An empty string clears `user_id` or `team_id`, and `{}` clears `tags`. To make sure you don't overwrite another editor's change, send the budget's `scope_updated_at` as `expected_scope_updated_at`, or an empty string if `scope_updated_at` is null:
+
+```shell
+curl -X PATCH "https://api.{{< region-param key="dd_site" code="true" >}}/api/v2/budgets/<BUDGET_ID>" \
+  -H "Content-Type: application/json" \
+  -H "DD-API-KEY: <DATADOG_API_KEY>" \
+  -H "DD-APPLICATION-KEY: <DATADOG_APP_KEY>" \
+  -d '{
+    "data": {
+      "type": "budgets",
+      "id": "<BUDGET_ID>",
+      "attributes": {
+        "tags": {"ai_agent": "support-bot"},
+        "expected_scope_updated_at": "<SCOPE_UPDATED_AT>",
+        "reason": "Cover the support bot"
+      }
+    }
+  }'
+```
+
+| Response | Meaning |
+|---|---|
+| HTTP `400` | A scope field doesn't apply to this budget, or the change would alter the window, a selector dimension, or a `per_value` setting. |
+| HTTP `403` | The current or new scope names a provider or model you can't view. |
+| HTTP `409` | Another budget already covers the same scope and window, or the scope changed since you read it. Read the budget again and reapply your change. |
+
+#### Recount spend after a scope change
+
+Set `track_existing: true` in the same update, or select the recount option in the UI, to recount the current period with the new scope. The recount adjusts each allowance by the difference between matching priced usage recorded in Agent Observability during the period and the usage already charged to the budget, and never takes spend below zero. Spend charged while the recount runs is kept, and repeating a recount doesn't count the same usage twice.
+
+A recount can only use usage that Agent Observability still has and that you can view:
+
+- Spans are kept for 15 days by default, or longer with a retention add-on. On a monthly budget, usage older than the retention period isn't added or removed by a recount.
+- [Data access controls][budgets-7] apply to the person who saves the change. Usage in applications hidden from them isn't added or removed.
+- The recount covers usage up to a few minutes before the update, so spans that are still being indexed are not counted twice.
+
+The update response includes `track_existing_status`. If it is `failed`, the scope change is still saved. Retry with another update that sets `track_existing: true` and sends the response's `scope_updated_at` as `expected_scope_updated_at`, so the retry recounts the same scope.
 
 ### Verify coverage and enforcement
 
@@ -513,6 +571,8 @@ AI Gateway cost is an estimate based on recorded usage and the configured price.
 [budgets-3]: /account_management/api-app-keys/
 [budgets-4]: https://app.datadoghq.com/llm/gateway/model-catalog
 [budgets-5]: /api/latest/ai-gateway/
+[budgets-6]: /account_management/audit_trail/
+[budgets-7]: /llm_observability/data_governance/access_control/
 [rate_limits-1]: /ai_gateway/spend_controls/#set-budgets
 [rate_limits-2]: /ai_gateway/getting_started/
 [rate_limits-3]: /account_management/api-app-keys/
