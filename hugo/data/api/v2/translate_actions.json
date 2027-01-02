@@ -2282,6 +2282,10 @@
     "request_description": "",
     "request_schema_description": "Request to create a SQL model that supplies metric data."
   },
+  "ListMetricSQLModelPropertyValues": {
+    "description": "List the known values of a metric SQL model property, most common first. Each value includes the `pipeline_column_suffix` that names its property breakout column in the warehouse: `aggregation_<AGGREGATION_SUFFIX>_<PROPERTY_SUFFIX>_<VALUE_SUFFIX>`. Values come from the last value discovery for the property.",
+    "summary": "List metric SQL model property values"
+  },
   "ListMetrics": {
     "description": "List metrics. Returns a paginated list of the experiment metrics defined for the organization.",
     "summary": "List metrics"
