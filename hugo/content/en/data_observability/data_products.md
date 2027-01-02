@@ -37,8 +37,8 @@ To create a data product:
 
 1. Go to {{< ui >}}Catalog{{< /ui >}} > {{< ui >}}Data products{{< /ui >}} and click {{< ui >}}Create data product{{< /ui >}}.
 2. Enter a name. Optionally, add a Markdown description, a domain, and owners (users or teams).
-3. Click {{< ui >}}Create Data Product{{< /ui >}}.
-4. On the data product's page, click {{< ui >}}Add Assets{{< /ui >}} and select the assets that make up the data product.
+3. Under {{< ui >}}Add assets{{< /ui >}}, select the assets that make up the data product.
+4. Click {{< ui >}}Create with N assets{{< /ui >}}, or {{< ui >}}Create without assets{{< /ui >}} to add them later.
 
 Adding an asset to a data product doesn't move or change it, and an asset can be in more than one data product. An asset's catalog page lists the data products it's in, and those data products' domains.
 
@@ -48,7 +48,7 @@ A data product's **public** assets are the ones people outside the data product 
 
 Public assets are listed on the data product's {{< ui >}}Summary{{< /ui >}} and labeled {{< ui >}}Public{{< /ui >}} in its lineage.
 
-To mark an asset public, turn on {{< ui >}}Public{{< /ui >}} for it on the data product's {{< ui >}}Assets{{< /ui >}} tab. You can also set it for each asset in {{< ui >}}Edit assets{{< /ui >}}. Turning off {{< ui >}}Public{{< /ui >}}, or removing the asset from the data product, unmarks it.
+To mark an asset public, turn on {{< ui >}}Public{{< /ui >}} for it on the data product's {{< ui >}}Assets{{< /ui >}} tab. You can also set it when you create the data product or click {{< ui >}}Edit assets{{< /ui >}}. Turning off {{< ui >}}Public{{< /ui >}}, or removing the asset from the data product, unmarks it.
 
 {{< img src="data_observability/data_products/public-assets.png" alt="A data product's Assets tab, with the Public toggle turned on for two Snowflake tables" style="width:100%;" >}}
 
@@ -90,7 +90,7 @@ Job failures
 
 {{< img src="data_observability/data_products/data-product-monitors.png" alt="A data product's Monitors tab, recommending Freshness, Row count, and dbt model failure monitors, next to a Custom monitor card" style="width:100%;" >}}
 
-Click {{< ui >}}Add monitor{{< /ui >}} and confirm the recipients, which start as the data product's owners. These monitors follow the data product's membership, so they cover assets you add later. If the data product contains a schema, they also cover the tables in it.
+Click {{< ui >}}Add monitor{{< /ui >}} and confirm the recipients and team, which start from the data product's owners. These monitors follow the data product's membership, so they cover assets you add later. If the data product contains a schema, they also cover the tables in it.
 
 To build any other monitor, click {{< ui >}}Create monitor{{< /ui >}} on the {{< ui >}}Custom monitor{{< /ui >}} card. The monitor starts out scoped to the data product's tables.
 
