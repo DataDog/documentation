@@ -11,7 +11,7 @@ further_reading:
 Slack actions are available in any Slack workspace with the Datadog App installed. Type `/dd` in the workspace to open an action tray listing all available actions. Alternatively, type the full command directly.
 
 ## Incidents
-You can declare an incident, declare a test incident, or list incidents from any channel. To manage a specific incident, run its commands in the incident channel. Use `/dd inc` as an alias for `/dd incident`. For details on action tray buttons and how to customize them, see [Integrate Slack with Datadog Incident Management][2].
+You can declare an incident, declare a test incident, or list incidents from any channel. To manage a specific incident, run its commands in the incident channel. Use `/dd inc` as an alias for `/dd incident`, and `/dd sp` as an alias for `/dd statuspage`. For details on action tray buttons and how to customize them, see [Integrate Slack with Datadog Incident Management][2].
 
 | Command | Description|
 | ------------------ | ---------- |
@@ -27,6 +27,9 @@ You can declare an incident, declare a test incident, or list incidents from any
 | `/dd inc public` | Make the incident and its timeline visible to anyone with incident-read permissions. |
 | `/dd followup` | Create a new follow-up.|
 | `/dd followup list`  | View and manage existing incident follow-ups. |
+| `/dd statuspage` or `/dd sp` | Publish a status page notice for the incident. This command is unavailable on US1-FED and US2-FED. |
+| `/dd sp update` | Update one of the incident's status page notices. This command is unavailable on US1-FED and US2-FED. |
+| `/dd sp list` | View the incident's status page notices. This command is unavailable on US1-FED and US2-FED. |
 | `/dd task` | Create an incident task.|
 | `/dd task list` | List incident tasks.|
 | `/dd shortcuts` | View Incident Actions.|
