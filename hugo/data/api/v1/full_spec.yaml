@@ -20655,11 +20655,33 @@ components:
         In TypeScript, these are available as `response.additionalProperties?.total` and
         `response.additionalProperties?.facets`.
       properties:
+        meta:
+          $ref: "#/components/schemas/SyntheticsListTestsResponseMeta"
         tests:
           description: Array of Synthetic tests configuration.
           items:
             $ref: "#/components/schemas/SyntheticsTestDetailsWithoutSteps"
           type: array
+      type: object
+    SyntheticsListTestsResponseMeta:
+      description: |-
+        Metadata for paginated responses from the Get the list of all Synthetic tests endpoint.
+        The Search Synthetic tests with filters endpoint does not return this metadata.
+      properties:
+        pagination:
+          $ref: "#/components/schemas/SyntheticsListTestsResponsePagination"
+      type: object
+    SyntheticsListTestsResponsePagination:
+      description: Numbered pagination metadata.
+      properties:
+        next_number:
+          description: |-
+            The next zero-based page number to request. An explicit `null` means there is no next numbered page.
+            When this field is omitted, continuation is unknown. The next page may contain no readable tests.
+          example: 1
+          format: int64
+          nullable: true
+          type: integer
       type: object
     SyntheticsLocalVariableParsingOptionsType:
       description: Property of the Synthetic Test Response to extract into a local variable.
@@ -40735,6 +40757,9 @@ paths:
         `total` counts matches before pagination and per-test access filtering. The length of `tests` is the
         number of entries returned on the requested page. Access filtering can leave a page short or empty even
         when later pages contain tests.
+
+        In paginated responses, `meta.pagination.next_number` gives the `page_number` for the next request,
+        when available.
       operationId: ListTests
       parameters:
         - description: Used for pagination. The number of tests returned in the page.
