@@ -780,6 +780,12 @@ multifiltersearch:
       recommendation_type: Downsize Databricks Job
       recommendation_description: Identifies overprovisioned Databricks jobs and suggests rightsizing to smaller instance types to reduce costs.
       recommendation_prerequisites: ""
+    - category: Configure
+      cloud_provider: Databricks
+      resource_type: Databricks SQL Warehouse
+      recommendation_type: Reduce Databricks SQL Warehouse Auto-Stop
+      recommendation_description: Analyzes start and stop cycles to identify Databricks SQL warehouses that keep running long after their last query. Recommends lowering the auto-stop setting so they stop sooner.
+      recommendation_prerequisites: '[`CAN MONITOR`](https://docs.databricks.com/aws/en/security/auth/access-control/#sql-warehouse-acls) on each SQL warehouse for the Databricks service principal, or Workspace Admin'
     - category: Terminate
       cloud_provider: GCP
       resource_type: BigQuery Dataset
@@ -954,6 +960,18 @@ multifiltersearch:
       recommendation_type: Reduce OpenAI Priority Processing
       recommendation_description: Identifies OpenAI API keys with significant priority-processing spend and recommends moving latency-tolerant traffic to standard to drop the priority premium.
       recommendation_prerequisites: ""
+    - category: Downsize
+      cloud_provider: Snowflake
+      resource_type: Snowflake Warehouse
+      recommendation_type: Downsize Snowflake Warehouse
+      recommendation_description: Recommends downsizing Snowflake warehouses that show little queueing or spilling over the past seven days and appear able to run on a smaller size. The widest scans may run slower after the resize.
+      recommendation_prerequisites: ""
+    - category: Configure
+      cloud_provider: Snowflake
+      resource_type: Snowflake Warehouse
+      recommendation_type: Reduce Snowflake Warehouse Auto-Suspend
+      recommendation_description: Analyzes suspend events to identify Snowflake warehouses that keep accruing charges long after their last query. Recommends lowering the AUTO_SUSPEND setting so they suspend sooner.
+      recommendation_prerequisites: ""
 ---
 
 
@@ -998,6 +1016,8 @@ The following are requirements necessary to receive Cloud Cost recommendations:
 - [GCP integration and resource collection][10] (for GCP recommendations)
 - [OpenAI integration][18] (for OpenAI recommendations)
 - [Anthropic integration][19] (for Anthropic recommendations)
+- [Snowflake integration][25] (for Snowflake recommendations)
+- [Databricks integration][26] (for Databricks recommendations)
 - [Datadog Agent integration][5] (for Downsize recommendations)
 
 ## Setup
@@ -1149,3 +1169,5 @@ To filter recommendations by linked ticket, click {{< ui >}}+ Filter{{< /ui >}} 
 [20]: /cloud_cost_management/cloud_cost_skill/#savings-analysis
 [21]: /incident_response/work_management/
 [24]: /incident_response/work_management/notifications_integrations/#third-party-tickets
+[25]: /cloud_cost_management/setup/saas_costs/?tab=snowflake#configure-your-saas-accounts
+[26]: /cloud_cost_management/setup/saas_costs/?tab=databricks#configure-your-saas-accounts
