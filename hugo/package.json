@@ -37,7 +37,7 @@
     },
     "homepage": "https://github.com/DataDog/Documentation#readme",
     "engines": {
-        "node": ">= 20.11.0"
+        "node": ">= 22.22.2"
     },
     "dependencies": {
         "@apidevtools/json-schema-ref-parser": "^8.0.0",
