@@ -123,6 +123,14 @@ The test framework compatibility is the same as [Test Optimization Compatibility
 
 {{% /tab %}}
 
+{{% tab "Rust" %}}
+
+`dd-test-rs >= 0.1.0`
+
+Under `cargo-nextest`, because each test runs in its own process, Early Flake Detection does not automatically abort when a large percentage of tests in the run are new. (Normally, Early Flake Detection aborts a session if more than 30 tests and a configured percentage of the session are new, to avoid retrying an entire suite when a baseline is missing.)
+
+{{% /tab %}}
+
 {{< /tabs >}}
 
 <div class="alert alert-warning">
@@ -140,6 +148,7 @@ The following Datadog library versions add pagination support on the known tests
 | `datadog-ci` (Ruby)    | 1.27.0          |
 | `ddtest` (Go)          | 1.14.0          |
 | `dd-sdk-swift-testing` | 2.6.7           |
+| `dd-test-rs` (Rust)    | 0.1.0           |
 
 ## Explore results in the Test Optimization Explorer
 
