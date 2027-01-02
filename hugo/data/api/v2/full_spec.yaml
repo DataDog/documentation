@@ -2871,6 +2871,16 @@ components:
         maxItems: 100
         type: array
       style: form
+    SecurityAgentSituationalKnowledgeFilterLearnedByBits:
+      description: |-
+        When `true`, only return entries Bits Security Analyst learned, including ones a person has since edited.
+        When `false`, only return entries from any other source. An empty value is read as no filter.
+      example: true
+      in: query
+      name: filter[learned_by_bits]
+      required: false
+      schema:
+        type: boolean
     SecurityAgentSituationalKnowledgeFilterQuery:
       description: |-
         Keyword filter on title and content, at most 256 characters. An empty value returns `400`. A whitespace-only
@@ -151577,8 +151587,12 @@ components:
           example: cloudtrail
           nullable: true
           type: string
+        author_type:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeAuthorType"
         author_uuid:
-          description: The UUID of the user who saved this version.
+          description: |-
+            The UUID of the user who saved this version. `00000000-0000-0000-0000-000000000000` when Bits Security
+            Analyst saved it (see `author_type`).
           example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
           type: string
         content:
@@ -151591,6 +151605,10 @@ components:
           format: date-time
           nullable: true
           type: string
+        learned_by_bits:
+          description: Whether Bits Security Analyst learned the entry. Stays `true` after a person edits it.
+          example: false
+          type: boolean
         modified_at:
           description: When this version was saved.
           example: "2026-12-10T09:00:00Z"
@@ -151626,6 +151644,18 @@ components:
         - author_uuid
         - modified_at
       type: object
+    SecurityAgentSituationalKnowledgeAuthorType:
+      description: |-
+        Who saved this version: `bits` when Bits Security Analyst wrote the entry and no person has changed it since,
+        otherwise `user`.
+      enum:
+        - user
+        - bits
+      example: user
+      type: string
+      x-enum-varnames:
+        - USER
+        - BITS
     SecurityAgentSituationalKnowledgeCreateAttributes:
       description: |-
         Attributes of a situational knowledge entry to create (a context entry, shown as Situational Context in
@@ -310281,6 +310311,7 @@ paths:
         - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeFilterAuthorUUID"
         - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeFilterExpiresBefore"
         - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeFilterExpiresAfter"
+        - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeFilterLearnedByBits"
         - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeSort"
         - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgePageNumber"
         - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgePageSize"
