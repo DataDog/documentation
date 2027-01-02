@@ -15,3 +15,9 @@ entries:
       - ListCIAppPipelineEvents
       - SearchCIAppPipelineEvents
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-22'
+    link: https://github.com/DataDog/documentation/pull/43331
+    operations:
+      - AggregateCIAppPipelineEvents
+    title: Fix CI Visibility aggregate sort examples to use type measure
