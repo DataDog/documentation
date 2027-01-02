@@ -18,7 +18,7 @@ further_reading:
 To instrument an application with OpenTelemetry for Datadog:
 
 1. **Add an OpenTelemetry SDK to the application process**: When the SDK loads, its zero-code instrumentation creates spans, metrics, and logs for the supported frameworks and libraries. Run one SDK per application process to avoid duplicate instrumentation.
-2. **Run an OpenTelemetry Collector** (recommended): The OpenTelemetry Collector receives your applications' telemetry over OTLP, enriches and processes it, and sends it to Datadog. Datadog recommends it on Kubernetes, hosts, and VMs. Where you can't run an OpenTelemetry Collector, such as in serverless functions and managed platforms, your applications can send OTLP directly to Datadog.
+2. **Run an OpenTelemetry Collector** (recommended): The OpenTelemetry Collector receives your applications' telemetry over OTLP, enriches and processes it, and sends it to Datadog. Datadog recommends it on Kubernetes, VMs, hosts, and bare metal. To get started or run a trial, and where you can't install an OpenTelemetry Collector, such as on some serverless and managed platforms, your applications can send OTLP directly to Datadog. See [Send OpenTelemetry Data Directly to Datadog][16].
 3. **Add custom instrumentation** (optional): Add your own spans, metrics, logs, and attributes for your business logic.
 
 Datadog recommends DDOT components for their Datadog-specific capabilities: [DDOT SDKs][6] and the [DDOT Collector][1], both in Preview. Upstream OpenTelemetry SDKs and the [upstream OpenTelemetry Collector][2] also work. You can also send OpenTelemetry data through the Datadog Agent. See [Send OpenTelemetry Data to Datadog][3].
@@ -119,3 +119,4 @@ Zero-code instrumentation covers the supported frameworks and libraries. For vis
 [13]: /opentelemetry/instrument/mixed_instrumentation/
 [14]: /opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons
 [15]: /opentelemetry/instrument/automatic_injection/#annotate-your-workloads
+[16]: /opentelemetry/instrument/manually_managed_sdks/send_directly/

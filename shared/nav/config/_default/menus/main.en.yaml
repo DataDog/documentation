@@ -790,6 +790,11 @@ menu:
       identifier: otel_manually_managed_sdks_go
       parent: otel_manually_managed_sdks
       weight: 3005
+    - name: Send Directly to Datadog
+      url: /opentelemetry/instrument/manually_managed_sdks/send_directly/
+      identifier: otel_manually_managed_sdks_send_directly
+      parent: otel_manually_managed_sdks
+      weight: 3006
     - name: Code-Based Instrumentation
       url: /opentelemetry/instrument/code_based_instrumentation/
       identifier: otel_code_based_instrumentation
